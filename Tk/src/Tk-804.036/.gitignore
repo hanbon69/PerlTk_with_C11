@@ -1,0 +1,34 @@
+# === Tk 빌드 산출물 (MakeMaker/configure 가 생성) ===
+
+# MakeMaker 생성물
+Makefile
+Makefile.old
+pm_to_blib
+blib/
+
+# 오브젝트·라이브러리
+*.o
+*.so
+*.bs
+*.a
+*.la
+.libs/
+
+# configure 생성물
+config.status
+config.log
+config.cache
+
+# Tk 자체 생성물
+pTk/tkConfig.h
+Tk/Config.pm
+
+# 번들 라이브러리(jpeg/png/zlib) 생성물
+JPEG/jpeg/Makefile
+JPEG/jpeg/jconfig.h
+PNG/libpng/Makefile
+PNG/libpng/libpng-config
+PNG/libpng/libpng.pc
+PNG/libpng/libpng12-config
+PNG/libpng/libpng12.pc
+PNG/zlib/Makefile

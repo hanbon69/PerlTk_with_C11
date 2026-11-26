@@ -188,24 +188,35 @@ foreach $arg (@ARGV)
 
 # Now we have possibly $Tk::MMtry::VERBOSE set, we can
 # use the try_compile stuff
-if (try_compile("config/perlrx.c", ["-I$Config{'archlibexp'}/CORE"], undef, ["-c"]))
+# Perl 내부 API 검출.
+# 대상 Perl(5.30+)에서는 아래 상태가 확정되어 있어 버전 기반으로 결정하고,
+# 그 이전 버전은 기존 컴파일 검사로 폴백한다.
+# (컴파일 검사는 GCC 14+의 경고 에러화로 오판할 수 있어, 알려진 버전은 우회)
+if ($] >= 5.030)
  {
-  $define{'USE_NEWSTYLE_REGEXP_STRUCT'} = 1;
+  $define{'USE_NEWSTYLE_REGEXP_STRUCT'} = 1;  # regexp->offs (5.8+)
+  $define{'USE_PREGCOMP_31027'} = 1;          # 2-arg pregcomp (5.22+)
+  $define{'USE_REGEXP_511'} = 1;              # REGEXP type (5.11+)
+  # HAS_PMOP_EXTRA_FLAGS 는 정의하지 않는다 (pmop 필드 제거됨, 5.22+)
  }
-
-if (try_compile("config/pmop.c", ["-I$Config{'archlibexp'}/CORE"]))
+else
  {
-  $define{'HAS_PMOP_EXTRA_FLAGS'} = 1;
- }
-
-if (try_compile("config/pregcomp2.c",  ["-I$Config{'archlibexp'}/CORE"], undef, ["-c"]))
- {
-  $define{'USE_PREGCOMP_31027'} = 1; # pregcomp after perl change 31027
- }
-
-if (try_compile("config/regexp511.c",  ["-I$Config{'archlibexp'}/CORE"], undef, ["-c"]))
- {
-  $define{'USE_REGEXP_511'} = 1; # REGEXP in perl 5.11.x
+  if (try_compile("config/perlrx.c", ["-I$Config{'archlibexp'}/CORE"], undef, ["-c"]))
+   {
+    $define{'USE_NEWSTYLE_REGEXP_STRUCT'} = 1;
+   }
+  if (try_compile("config/pmop.c", ["-I$Config{'archlibexp'}/CORE"]))
+   {
+    $define{'HAS_PMOP_EXTRA_FLAGS'} = 1;
+   }
+  if (try_compile("config/pregcomp2.c",  ["-I$Config{'archlibexp'}/CORE"], undef, ["-c"]))
+   {
+    $define{'USE_PREGCOMP_31027'} = 1; # pregcomp after perl change 31027
+   }
+  if (try_compile("config/regexp511.c",  ["-I$Config{'archlibexp'}/CORE"], undef, ["-c"]))
+   {
+    $define{'USE_REGEXP_511'} = 1; # REGEXP in perl 5.11.x
+   }
  }
 
 if (try_compile("config/signedchar.c"))
