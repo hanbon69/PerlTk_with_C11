@@ -9,6 +9,35 @@
 
 ---
 
+## 0. 진행 현황
+
+| Phase | 상태 | 핵심 산출물 |
+|---|---|---|
+| 0 준비 | ✅ 완료 | 업스트림 소스 + `INVENTORY.md` |
+| 1 빌드 시스템 | ✅ 완료 | 검출 정상화 + 번들 폴백 + myConfig 단순화 + .gitignore |
+| 2 C 표준 현대화 | ⏳ 대기 | — |
+| 3 Perl API 호환 | ⏳ 대기 | — |
+| 4 X11 호환 | ⏳ 대기 | — |
+| 5 클린 빌드 | ⏳ 대기 | — |
+| 6 테스트/검증 | ⏳ 대기 | — |
+| 7 패키징/릴리스 | ⏳ 대기 | — |
+
+### Phase 1 완료 내역
+
+| 변경 | 파일 | 내용 |
+|---|---|---|
+| 검출 오작동 수정 | `config/pregcomp2.c` | `regexp*` → `REGEXP*` |
+| C11 정리 | `config/perlrx.c`, `config/regexp511.c` | `int main(void)` |
+| 번들 폴백 | `JPEG/jpeg/configure` | `main(){return(0);}` → `int main(){return(0);}` |
+| 검출 단순화 | `myConfig` | Perl 5.30+ 버전 기반 결정 + 구버전 컴파일 검사 폴백 |
+| 산출물 정리 | `.gitignore` | MakeMaker/configure 생성물 제외 |
+
+**검증**: `perl Makefile.PL` 패치 없이 `USE_PREGCOMP_31027`/`USE_REGEXP_511`/
+`USE_NEWSTYLE_REGEXP_STRUCT` 올바르게 검출, `HAS_PMOP_EXTRA_FLAGS` 미정의.
+번들 jpeg 6b/png 1.2.12/zlib 1.2.3 모두 GCC 15에서 빌드 확인.
+
+---
+
 ## 1. 목표와 범위
 
 ### 1.1 목표 (Goal)
