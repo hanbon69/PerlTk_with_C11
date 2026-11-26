@@ -31,9 +31,7 @@ static HListElement *	Tix_HLGetColumn _ANSI_ARGS_((Tcl_Interp *interp,
 			    int mustExist));
 
 HListColumn *
-Tix_HLAllocColumn(wPtr, chPtr)
-    WidgetPtr wPtr;
-    HListElement * chPtr;
+Tix_HLAllocColumn(WidgetPtr wPtr, HListElement * chPtr)
 {
     HListColumn * column;
     int i;
@@ -52,12 +50,7 @@ Tix_HLAllocColumn(wPtr, chPtr)
 }
 
 static HListElement *
-Tix_HLGetColumn(interp, wPtr, argv, column_ret, mustExist)
-    Tcl_Interp *interp;
-    WidgetPtr wPtr;
-    char ** argv;
-    int * column_ret;
-    int mustExist;
+Tix_HLGetColumn(Tcl_Interp * interp, WidgetPtr wPtr, char ** argv, int * column_ret, int mustExist)
 {
     HListElement * chPtr;
     int column;

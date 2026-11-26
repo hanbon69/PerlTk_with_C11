@@ -397,12 +397,7 @@ TestcbindCmd(clientData, interp, argc, argv)
 }
 
 static int
-CBindingEvalProc(clientData, interp, eventPtr, tkwin, keySym)
-    ClientData clientData;
-    Tcl_Interp *interp;
-    XEvent *eventPtr;
-    Tk_Window tkwin;
-    KeySym keySym;
+CBindingEvalProc(ClientData clientData, Tcl_Interp * interp, XEvent * eventPtr, Tk_Window tkwin, KeySym keySym)
 {
     CBinding *cbindPtr;
 
@@ -412,8 +407,7 @@ CBindingEvalProc(clientData, interp, eventPtr, tkwin, keySym)
 }
 
 static void
-CBindingFreeProc(clientData)
-    ClientData clientData;
+CBindingFreeProc(ClientData clientData)
 {
     CBinding *cbindPtr = (CBinding *) clientData;
 
@@ -2508,31 +2502,20 @@ CustomOptionSet(clientData,interp, tkwin, value, recordPtr, internalOffset,
 }
 
 static Tcl_Obj *
-CustomOptionGet(clientData, tkwin, recordPtr, internalOffset)
-    ClientData clientData;
-    Tk_Window tkwin;
-    char *recordPtr;
-    int internalOffset;
+CustomOptionGet(ClientData clientData, Tk_Window tkwin, char * recordPtr, int internalOffset)
 {
     return (Tcl_NewStringObj(*(char **)(recordPtr + internalOffset), -1));
 }
 
 static void
-CustomOptionRestore(clientData, tkwin, internalPtr, saveInternalPtr)
-    ClientData clientData;
-    Tk_Window tkwin;
-    char *internalPtr;
-    char *saveInternalPtr;
+CustomOptionRestore(ClientData clientData, Tk_Window tkwin, char * internalPtr, char * saveInternalPtr)
 {
     *(char **)internalPtr = *(char **)saveInternalPtr;
     return;
 }
 
 static void
-CustomOptionFree(clientData, tkwin, internalPtr)
-    ClientData clientData;
-    Tk_Window tkwin;
-    char *internalPtr;
+CustomOptionFree(ClientData clientData, Tk_Window tkwin, char * internalPtr)
 {
     if (*(char **)internalPtr != NULL) {
 	ckfree(*(char **)internalPtr);

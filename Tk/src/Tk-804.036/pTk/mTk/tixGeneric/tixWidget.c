@@ -245,12 +245,7 @@ TIX_DEFINE_CMD(Tix_CreateWidgetCmd)
  *
  *----------------------------------------------------------------------
  */
-static int ParseOptions(interp, cPtr, widRec, argc, argv)
-    Tcl_Interp * interp;
-    TixClassRecord * cPtr;
-    char *widRec;
-    int argc;
-    char** argv;
+static int ParseOptions(Tcl_Interp * interp, TixClassRecord * cPtr, char * widRec, int argc, char** argv)
 {
     int i;
     TixConfigSpec *spec;

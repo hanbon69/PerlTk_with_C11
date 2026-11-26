@@ -171,8 +171,7 @@ EXPORT(int,Img_SafeInit)(interp)
  */
 
 static int
-char64(c)
-    int c;
+char64(int c)
 {
     switch(c) {
 	case 'A': return 0;	case 'B': return 1;	case 'C': return 2;

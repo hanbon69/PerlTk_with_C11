@@ -39,11 +39,7 @@
  */
 
 void
-Tk_SetCaretPos(tkwin, x, y, height)
-    Tk_Window tkwin;
-    int	      x;
-    int	      y;
-    int	      height;
+Tk_SetCaretPos(Tk_Window tkwin, int x, int y, int height)
 {
     TkCaret *caretPtr = &(((TkWindow *) tkwin)->dispPtr->caret);
 
@@ -184,10 +180,7 @@ TkpGetString(winPtr, eventPtr, dsPtr)
  */
 
 void
-TkpSetKeycodeAndState(tkwin, keySym, eventPtr)
-    Tk_Window tkwin;
-    KeySym keySym;
-    XEvent *eventPtr;
+TkpSetKeycodeAndState(Tk_Window tkwin, KeySym keySym, XEvent * eventPtr)
 {
     Display *display;
     int state;

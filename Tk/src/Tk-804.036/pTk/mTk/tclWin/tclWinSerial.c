@@ -1373,10 +1373,7 @@ SerialWriterThread(LPVOID arg)
  */
 
 HANDLE
-TclWinSerialReopen(handle, name, access)
-    HANDLE handle;
-    CONST TCHAR *name;
-    DWORD access;
+TclWinSerialReopen(HANDLE handle, CONST TCHAR * name, DWORD access)
 {
     ThreadSpecificData *tsdPtr;
 
@@ -1413,10 +1410,7 @@ TclWinSerialReopen(handle, name, access)
  */
 
 Tcl_Channel
-TclWinOpenSerialChannel(handle, channelName, permissions)
-    HANDLE handle;
-    char *channelName;
-    int permissions;
+TclWinOpenSerialChannel(HANDLE handle, char * channelName, int permissions)
 {
     SerialInfo *infoPtr;
     ThreadSpecificData *tsdPtr;

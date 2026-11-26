@@ -194,10 +194,7 @@ static int WinSymLinkDirectory(CONST TCHAR* LinkDirectory,
  *--------------------------------------------------------------------
  */
 static int
-WinLink(LinkSource, LinkTarget, linkAction)
-    CONST TCHAR* LinkSource;
-    CONST TCHAR* LinkTarget;
-    int linkAction;
+WinLink(CONST TCHAR* LinkSource, CONST TCHAR* LinkTarget, int linkAction)
 {
     WCHAR	tempFileName[MAX_PATH];
     TCHAR*	tempFilePart;
@@ -274,8 +271,7 @@ WinLink(LinkSource, LinkTarget, linkAction)
  *--------------------------------------------------------------------
  */
 static Tcl_Obj*
-WinReadLink(LinkSource)
-    CONST TCHAR* LinkSource;
+WinReadLink(CONST TCHAR* LinkSource)
 {
     WCHAR	tempFileName[MAX_PATH];
     TCHAR*	tempFilePart;
@@ -319,9 +315,7 @@ WinReadLink(LinkSource)
  *--------------------------------------------------------------------
  */
 static int
-WinSymLinkDirectory(LinkDirectory, LinkTarget)
-    CONST TCHAR* LinkDirectory;
-    CONST TCHAR* LinkTarget;
+WinSymLinkDirectory(CONST TCHAR* LinkDirectory, CONST TCHAR* LinkTarget)
 {
     DUMMY_REPARSE_BUFFER dummy;
     REPARSE_DATA_BUFFER *reparseBuffer = (REPARSE_DATA_BUFFER*)&dummy;
@@ -406,9 +400,7 @@ TclWinSymLinkCopyDirectory(LinkOriginal, LinkCopy)
  *--------------------------------------------------------------------
  */
 int
-TclWinSymLinkDelete(LinkOriginal, linkOnly)
-    CONST TCHAR* LinkOriginal;
-    int linkOnly;
+TclWinSymLinkDelete(CONST TCHAR* LinkOriginal, int linkOnly)
 {
     /* It is a symbolic link -- remove it */
     DUMMY_REPARSE_BUFFER dummy;
@@ -457,8 +449,7 @@ TclWinSymLinkDelete(LinkOriginal, linkOnly)
  *--------------------------------------------------------------------
  */
 static Tcl_Obj*
-WinReadLinkDirectory(LinkDirectory)
-    CONST TCHAR* LinkDirectory;
+WinReadLinkDirectory(CONST TCHAR* LinkDirectory)
 {
     int attr;
     DUMMY_REPARSE_BUFFER dummy;
@@ -619,9 +610,7 @@ NativeReadReparse(LinkDirectory, buffer)
  *--------------------------------------------------------------------
  */
 static int
-NativeWriteReparse(LinkDirectory, buffer)
-    CONST TCHAR* LinkDirectory;
-    REPARSE_DATA_BUFFER* buffer;
+NativeWriteReparse(CONST TCHAR* LinkDirectory, REPARSE_DATA_BUFFER* buffer)
 {
     HANDLE hFile;
     DWORD returnedLength;
@@ -1325,8 +1314,7 @@ NativeAccess(
  *----------------------------------------------------------------------
  */
 static int
-NativeIsExec(nativePath)
-    CONST TCHAR *nativePath;
+NativeIsExec(CONST TCHAR * nativePath)
 {
     if (tclWinProcs->useWide) {
 	CONST WCHAR *path;
@@ -1938,8 +1926,7 @@ TclWinResolveShortcut(bufferPtr)
 #endif
 
 Tcl_Obj*
-TclpObjGetCwd(interp)
-    Tcl_Interp *interp;
+TclpObjGetCwd(Tcl_Interp * interp)
 {
     Tcl_DString ds;
     if (TclpGetCwd(interp, &ds) != NULL) {
@@ -1953,17 +1940,13 @@ TclpObjGetCwd(interp)
 }
 
 int
-TclpObjAccess(pathPtr, mode)
-    Tcl_Obj *pathPtr;
-    int mode;
+TclpObjAccess(Tcl_Obj * pathPtr, int mode)
 {
     return NativeAccess((CONST TCHAR*) Tcl_FSGetNativePath(pathPtr), mode);
 }
 
 int
-TclpObjLstat(pathPtr, statPtr)
-    Tcl_Obj *pathPtr;
-    Tcl_StatBuf *statPtr;
+TclpObjLstat(Tcl_Obj * pathPtr, Tcl_StatBuf * statPtr)
 {
     /*
      * Ensure correct file sizes by forcing the OS to write any
@@ -1979,10 +1962,7 @@ TclpObjLstat(pathPtr, statPtr)
 #ifdef S_IFLNK
 
 Tcl_Obj*
-TclpObjLink(pathPtr, toPtr, linkAction)
-    Tcl_Obj *pathPtr;
-    Tcl_Obj *toPtr;
-    int linkAction;
+TclpObjLink(Tcl_Obj * pathPtr, Tcl_Obj * toPtr, int linkAction)
 {
     if (toPtr != NULL) {
 	int res;
@@ -2027,8 +2007,7 @@ TclpObjLink(pathPtr, toPtr, linkAction)
  *---------------------------------------------------------------------------
  */
 Tcl_Obj*
-TclpFilesystemPathType(pathObjPtr)
-    Tcl_Obj* pathObjPtr;
+TclpFilesystemPathType(Tcl_Obj* pathObjPtr)
 {
 #define VOL_BUF_SIZE 32
     int found;
@@ -2092,10 +2071,7 @@ TclpFilesystemPathType(pathObjPtr)
  */
 
 int
-TclpObjNormalizePath(interp, pathPtr, nextCheckpoint)
-    Tcl_Interp *interp;
-    Tcl_Obj *pathPtr;
-    int nextCheckpoint;
+TclpObjNormalizePath(Tcl_Interp * interp, Tcl_Obj * pathPtr, int nextCheckpoint)
 {
     char *lastValidPathEnd = NULL;
     /* This will hold the normalized string */

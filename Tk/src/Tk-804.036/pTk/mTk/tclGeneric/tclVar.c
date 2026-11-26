@@ -4335,9 +4335,7 @@ NewVar()
  */
 
 static int
-SetArraySearchObj(interp, objPtr)
-    Tcl_Interp *interp;
-    Tcl_Obj *objPtr;
+SetArraySearchObj(Tcl_Interp * interp, Tcl_Obj * objPtr)
 {
     char *string;
     char *end;
@@ -4999,8 +4997,7 @@ TclVarTraceExists(interp, varName)
 */
 
 static void
-FreeLocalVarName(objPtr)
-    Tcl_Obj *objPtr;
+FreeLocalVarName(Tcl_Obj * objPtr)
 {
     register Proc *procPtr = (Proc *) objPtr->internalRep.twoPtrValue.ptr1;
     procPtr->refCount--;
@@ -5010,9 +5007,7 @@ FreeLocalVarName(objPtr)
 }
 
 static void
-DupLocalVarName(srcPtr, dupPtr)
-    Tcl_Obj *srcPtr;
-    Tcl_Obj *dupPtr;
+DupLocalVarName(Tcl_Obj * srcPtr, Tcl_Obj * dupPtr)
 {
     register Proc *procPtr = (Proc *) srcPtr->internalRep.twoPtrValue.ptr1;
 
@@ -5023,8 +5018,7 @@ DupLocalVarName(srcPtr, dupPtr)
 }
 
 static void
-UpdateLocalVarName(objPtr)
-    Tcl_Obj *objPtr;
+UpdateLocalVarName(Tcl_Obj * objPtr)
 {
     Proc *procPtr = (Proc *) objPtr->internalRep.twoPtrValue.ptr1;
     unsigned int index = (unsigned int) objPtr->internalRep.twoPtrValue.ptr2;
@@ -5063,8 +5057,7 @@ UpdateLocalVarName(objPtr)
 */
 
 static void
-FreeNsVarName(objPtr)
-    Tcl_Obj *objPtr;
+FreeNsVarName(Tcl_Obj * objPtr)
 {
     register Var *varPtr = (Var *) objPtr->internalRep.twoPtrValue.ptr2;
 
@@ -5082,9 +5075,7 @@ FreeNsVarName(objPtr)
 }
 
 static void
-DupNsVarName(srcPtr, dupPtr)
-    Tcl_Obj *srcPtr;
-    Tcl_Obj *dupPtr;
+DupNsVarName(Tcl_Obj * srcPtr, Tcl_Obj * dupPtr)
 {
     Namespace *nsPtr = (Namespace *) srcPtr->internalRep.twoPtrValue.ptr1;
     register Var *varPtr = (Var *) srcPtr->internalRep.twoPtrValue.ptr2;
@@ -5107,8 +5098,7 @@ DupNsVarName(srcPtr, dupPtr)
  */
 
 static void
-FreeParsedVarName(objPtr)
-    Tcl_Obj *objPtr;
+FreeParsedVarName(Tcl_Obj * objPtr)
 {
     register Tcl_Obj *arrayPtr =
 	    (Tcl_Obj *) objPtr->internalRep.twoPtrValue.ptr1;
@@ -5121,9 +5111,7 @@ FreeParsedVarName(objPtr)
 }
 
 static void
-DupParsedVarName(srcPtr, dupPtr)
-    Tcl_Obj *srcPtr;
-    Tcl_Obj *dupPtr;
+DupParsedVarName(Tcl_Obj * srcPtr, Tcl_Obj * dupPtr)
 {
     register Tcl_Obj *arrayPtr =
 	    (Tcl_Obj *) srcPtr->internalRep.twoPtrValue.ptr1;
@@ -5146,8 +5134,7 @@ DupParsedVarName(srcPtr, dupPtr)
 }
 
 static void
-UpdateParsedVarName(objPtr)
-    Tcl_Obj *objPtr;
+UpdateParsedVarName(Tcl_Obj * objPtr)
 {
     Tcl_Obj *arrayPtr = (Tcl_Obj *) objPtr->internalRep.twoPtrValue.ptr1;
     char *part2 = (char *) objPtr->internalRep.twoPtrValue.ptr2;

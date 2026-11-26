@@ -1297,9 +1297,7 @@ EatGrabEvents(dispPtr, serial)
  */
 
 static Tk_RestrictAction
-GrabRestrictProc(arg, eventPtr)
-    ClientData arg;
-    XEvent *eventPtr;
+GrabRestrictProc(ClientData arg, XEvent * eventPtr)
 {
     GrabInfo *info = (GrabInfo *) arg;
     int mode, diff;

@@ -772,9 +772,7 @@ TclpCreateCommandChannel(readFile, writeFile, errorFile, numPids, pidPtr)
  */
 
 void
-TclGetAndDetachPids(interp, chan)
-    Tcl_Interp *interp;
-    Tcl_Channel chan;
+TclGetAndDetachPids(Tcl_Interp * interp, Tcl_Channel chan)
 {
     PipeState *pipePtr;
     Tcl_ChannelType *chanTypePtr;
@@ -1175,10 +1173,7 @@ PipeGetHandleProc(instanceData, direction, handlePtr)
  */
 
 Tcl_Pid
-Tcl_WaitPid(pid, statPtr, options)
-    Tcl_Pid pid;
-    int *statPtr;
-    int options;
+Tcl_WaitPid(Tcl_Pid pid, int * statPtr, int options)
 {
     int result;
     pid_t real_pid;

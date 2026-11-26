@@ -64,14 +64,7 @@ XDrawLine(display, d, gc, x1, y1, x2, y2)
  */
 
 void
-XFillRectangle(display, d, gc, x, y, width, height)
-    Display* display;
-    Drawable d;
-    GC gc;
-    int x;
-    int y;
-    unsigned int width;
-    unsigned int height;
+XFillRectangle(Display* display, Drawable d, GC gc, int x, int y, unsigned int width, unsigned int height)
 {
     XRectangle rectangle;
     rectangle.x = x;

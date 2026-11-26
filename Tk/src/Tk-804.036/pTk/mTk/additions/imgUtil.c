@@ -149,12 +149,7 @@ typedef struct Functions {
 #define IMG_FAILED ((VOID *) -114)
 
 int
-ImgLoadLib(interp, libName, handlePtr, symbols, num)
-    Tcl_Interp *interp;
-    CONST char *libName;
-    VOID **handlePtr;
-    char **symbols;
-    int num;
+ImgLoadLib(Tcl_Interp * interp, CONST char * libName, VOID ** handlePtr, char ** symbols, int num)
 {
     VOID *handle = (VOID *) NULL;
     Functions *lib = (Functions *) handlePtr;
@@ -242,8 +237,7 @@ ImgLoadLib(interp, libName, handlePtr, symbols, num)
  */
 
 void
-ImgLoadFailed(handlePtr)
-    VOID **handlePtr;
+ImgLoadFailed(VOID ** handlePtr)
 {
     if ((*handlePtr != NULL) && (*handlePtr != IMG_FAILED)) {
 	/* Oops, still loaded. First remove it from menory */

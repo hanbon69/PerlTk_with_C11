@@ -232,9 +232,7 @@ Tix_DItemInfo tix_ImageItemType = {
  *
  *----------------------------------------------------------------------
  */
-static Tix_DItem * Tix_ImageItemCreate(ddPtr, diTypePtr)
-    Tix_DispData * ddPtr;
-    Tix_DItemInfo * diTypePtr;
+static Tix_DItem * Tix_ImageItemCreate(Tix_DispData * ddPtr, Tix_DItemInfo * diTypePtr)
 {
     TixImageItem * itPtr;
 
@@ -255,8 +253,7 @@ static Tix_DItem * Tix_ImageItemCreate(ddPtr, diTypePtr)
     return (Tix_DItem *)itPtr;
 }
 
-static void Tix_ImageItemFree(iPtr)
-    Tix_DItem * iPtr;
+static void Tix_ImageItemFree(Tix_DItem * iPtr)
 {
     TixImageItem * itPtr = (TixImageItem *) iPtr;
 
@@ -272,11 +269,7 @@ static void Tix_ImageItemFree(iPtr)
     ckfree((char*)itPtr);
 }
 
-static int Tix_ImageItemConfigure(iPtr, argc, argv, flags)
-    Tix_DItem * iPtr;
-    int argc;
-    char ** argv;
-    int flags;
+static int Tix_ImageItemConfigure(Tix_DItem * iPtr, int argc, char ** argv, int flags)
 {
     TixImageItem * itPtr = (TixImageItem *) iPtr;
     TixImageStyle * oldStyle = itPtr->stylePtr;
@@ -317,15 +310,7 @@ static int Tix_ImageItemConfigure(iPtr, argc, argv, flags)
     return TCL_OK;
 }
 
-static void Tix_ImageItemDisplay(pixmap, gc, iPtr, x, y, width, height, flags)
-    Pixmap pixmap;
-    GC gc;
-    Tix_DItem * iPtr;
-    int x;
-    int y;
-    int width;
-    int height;
-    int flags;
+static void Tix_ImageItemDisplay(Pixmap pixmap, GC gc, Tix_DItem * iPtr, int x, int y, int width, int height, int flags)
 {
     TixImageItem *itPtr = (TixImageItem *)iPtr;
     GC foreGC, backGC;
@@ -367,8 +352,7 @@ static void Tix_ImageItemDisplay(pixmap, gc, iPtr, x, y, width, height, flags)
 	    &subReg);
 }
 
-static void Tix_ImageItemCalculateSize(iPtr)
-    Tix_DItem * iPtr;
+static void Tix_ImageItemCalculateSize(Tix_DItem * iPtr)
 {
     TixImageItem *itPtr = (TixImageItem *)iPtr;
 
@@ -386,10 +370,7 @@ static void Tix_ImageItemCalculateSize(iPtr)
     itPtr->size[1] += 2*itPtr->stylePtr->pad[1];
 }
 
-static char * Tix_ImageItemComponent(iPtr, x, y)
-    Tix_DItem * iPtr;
-    int x;
-    int y;
+static char * Tix_ImageItemComponent(Tix_DItem * iPtr, int x, int y)
 {
 #if 0
     TixImageItem *itPtr = (TixImageItem *)iPtr;
@@ -400,8 +381,7 @@ static char * Tix_ImageItemComponent(iPtr, x, y)
 }
 
 
-static void Tix_ImageItemStyleChanged(iPtr)
-    Tix_DItem * iPtr;
+static void Tix_ImageItemStyleChanged(Tix_DItem * iPtr)
 {
     TixImageItem *itPtr = (TixImageItem *)iPtr;
 
@@ -414,8 +394,7 @@ static void Tix_ImageItemStyleChanged(iPtr)
 	itPtr->ddPtr->sizeChangedProc(iPtr);
     }
 }
-static void Tix_ImageItemLostStyle(iPtr)
-    Tix_DItem * iPtr;
+static void Tix_ImageItemLostStyle(Tix_DItem * iPtr)
 {
     TixImageItem *itPtr = (TixImageItem *)iPtr;
 
@@ -468,11 +447,7 @@ ImageProc(clientData, x, y, width, height, imgWidth, imgHeight)
  *----------------------------------------------------------------------
  */
 static Tix_DItemStyle *
-Tix_ImageStyleCreate(interp, tkwin, diTypePtr, name)
-    Tcl_Interp * interp;
-    Tk_Window tkwin;
-    char * name;
-    Tix_DItemInfo * diTypePtr;
+Tix_ImageStyleCreate(Tcl_Interp * interp, Tk_Window tkwin, Tix_DItemInfo * diTypePtr, char * name)
 {
     int i;
     TixImageStyle * stylePtr =
@@ -493,11 +468,7 @@ Tix_ImageStyleCreate(interp, tkwin, diTypePtr, name)
 }
 
 static int
-Tix_ImageStyleConfigure(style, argc, argv, flags)
-    Tix_DItemStyle *style;
-    int argc;
-    char ** argv;
-    int flags;
+Tix_ImageStyleConfigure(Tix_DItemStyle * style, int argc, char ** argv, int flags)
 {
     TixImageStyle * stylePtr = (TixImageStyle *)style;
     XGCValues gcValues;
@@ -541,8 +512,7 @@ Tix_ImageStyleConfigure(style, argc, argv, flags)
     return TCL_OK;
 }
 
-static void Tix_ImageStyleFree(style)
-    Tix_DItemStyle *style;
+static void Tix_ImageStyleFree(Tix_DItemStyle * style)
 {
     TixImageStyle * stylePtr = (TixImageStyle *)style;
     int i;
@@ -575,9 +545,7 @@ static int fg_flags [4] = {
 };
 
 static void
-Tix_ImageStyleSetTemplate(style, tmplPtr)
-    Tix_DItemStyle* style;
-    Tix_StyleTemplate * tmplPtr;
+Tix_ImageStyleSetTemplate(Tix_DItemStyle* style, Tix_StyleTemplate * tmplPtr)
 {
     TixImageStyle * stylePtr = (TixImageStyle *)style;
     int i;

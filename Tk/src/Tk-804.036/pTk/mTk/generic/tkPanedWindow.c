@@ -2251,10 +2251,7 @@ AdjustForSticky(sticky, cavityWidth, cavityHeight, xPtr, yPtr,
  */
 
 static void
-MoveSash(pwPtr, sash, diff)
-    PanedWindow *pwPtr;
-    int sash;
-    int diff;
+MoveSash(PanedWindow * pwPtr, int sash, int diff)
 {
     int diffConsumed = 0, i, extra, maxCoord, currCoord;
     int *lengthPtr, newLength;

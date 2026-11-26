@@ -235,9 +235,7 @@ int *hitstopp;			/* record whether hit v->stop, if non-NULL */
  ^ static chr *lastcold(struct vars *, struct dfa *);
  */
 static chr *			/* endpoint, or NULL */
-lastcold(v, d)
-struct vars *v;
-struct dfa *d;
+lastcold(struct vars * v, struct dfa * d)
 {
 	struct sset *ss;
 	chr *nopr;
@@ -334,8 +332,7 @@ struct smalldfa *small;		/* preallocated space, may be NULL */
  ^ static VOID freedfa(struct dfa *);
  */
 static VOID
-freedfa(d)
-struct dfa *d;
+freedfa(struct dfa * d)
 {
 	if (d->cptsmalloced) {
 		if (d->ssets != NULL)
@@ -358,9 +355,7 @@ struct dfa *d;
  ^ static unsigned hash(unsigned *, int);
  */
 static unsigned
-hash(uv, n)
-unsigned *uv;
-int n;
+hash(unsigned * uv, int n)
 {
 	int i;
 	unsigned h;

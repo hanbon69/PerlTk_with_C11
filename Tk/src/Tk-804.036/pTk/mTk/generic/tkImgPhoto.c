@@ -2907,9 +2907,7 @@ ImgPhotoCmdDeletedProc(clientData)
  */
 
 static int
-ImgPhotoSetSize(masterPtr, width, height)
-    PhotoMaster *masterPtr;
-    int width, height;
+ImgPhotoSetSize(PhotoMaster * masterPtr, int width, int height)
 {
     unsigned char *newPix32 = NULL;
     int h, offset, pitch;
@@ -5647,10 +5645,7 @@ ImgGetPhoto(masterPtr, blockPtr, optPtr)
  */
 
 static int
-ImgStringWrite(interp, formatString, blockPtr)
-    Tcl_Interp *interp;
-    Tcl_Obj *formatString;
-    Tk_PhotoImageBlock *blockPtr;
+ImgStringWrite(Tcl_Interp * interp, Tcl_Obj * formatString, Tk_PhotoImageBlock * blockPtr)
 {
     int row,col;
     char *line, *linePtr;
@@ -5919,10 +5914,7 @@ ImgPhotoPostscript(clientData, interp, tkwin, psInfo,
  *----------------------------------------------------------------------
  */
 void
-Tk_PhotoPutBlock_NoComposite(handle, blockPtr, x, y, width, height)
-     Tk_PhotoHandle handle;
-     Tk_PhotoImageBlock *blockPtr;
-     int x, y, width, height;
+Tk_PhotoPutBlock_NoComposite(Tk_PhotoHandle handle, Tk_PhotoImageBlock * blockPtr, int x, int y, int width, int height)
 {
     Tk_PhotoPutBlock(handle, blockPtr, x, y, width, height,
 	    TK_PHOTO_COMPOSITE_OVERLAY);

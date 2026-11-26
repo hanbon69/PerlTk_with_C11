@@ -156,9 +156,7 @@ static Tcl_HashTable masterInfoHashTable;
  */
 static int initialized = 0;
 
-static int ReqSize(tkwin, axis)
-    Tk_Window tkwin;
-    int axis;
+static int ReqSize(Tk_Window tkwin, int axis)
 {
     if (axis == AXIS_X) {
 	return Tk_ReqWidth(tkwin);
@@ -309,8 +307,7 @@ static int TixFm_Forget(clientData, interp, argc, argv)
     return TCL_OK;
 }
 
-void TixFm_ForgetOneClient(clientPtr)
-    FormInfo * clientPtr;
+void TixFm_ForgetOneClient(FormInfo * clientPtr)
 {
     if (clientPtr != NULL) {
 	Tk_DeleteEventHandler(clientPtr->tkwin, StructureNotifyMask,
@@ -588,10 +585,7 @@ static int TixFm_SetClient(clientData, interp, argc, argv)
 /* The caller of this function needs to find out a pointer to a client
  * that is already managed by tixForm.
  */
-FormInfo * TixFm_FindClientPtrByName(interp, name, topLevel)
-    Tcl_Interp * interp;
-    char * name;
-    Tk_Window topLevel;
+FormInfo * TixFm_FindClientPtrByName(Tcl_Interp * interp, char * name, Tk_Window topLevel)
 {
     Tk_Window tkwin;
     FormInfo * clientPtr;
@@ -609,8 +603,7 @@ FormInfo * TixFm_FindClientPtrByName(interp, name, topLevel)
 }
 
 
-static int TestAndArrange(masterPtr)
-    MasterInfo *masterPtr;
+static int TestAndArrange(MasterInfo * masterPtr)
 {
     FormInfo *clientPtr;
     int i,j;
@@ -663,8 +656,7 @@ static int TestAndArrange(masterPtr)
  *	Unmap the client from the screen, using different methods according to
  *	the relationship between the client and slave.
  */
-static void UnmapClient(clientPtr)
-    FormInfo *clientPtr;
+static void UnmapClient(FormInfo * clientPtr)
 {
     if (clientPtr->master->tkwin == Tk_Parent(clientPtr->tkwin)) {
 	Tk_UnmapWindow(clientPtr->tkwin);
@@ -681,12 +673,7 @@ static void UnmapClient(clientPtr)
  *	Map the client to the screen, using different methods according to
  *	the relationship between the client and slave.
  */
-static void MapClient(clientPtr, x, y, width, height)
-    FormInfo *clientPtr;
-    int x;
-    int y;
-    int width;
-    int height;
+static void MapClient(FormInfo * clientPtr, int x, int y, int width, int height)
 {
     if (clientPtr->master->tkwin == Tk_Parent(clientPtr->tkwin)) {
 	Tk_MoveResizeWindow(clientPtr->tkwin, x, y, width, height);
@@ -699,8 +686,7 @@ static void MapClient(clientPtr, x, y, width, height)
     }
 }
 
-static void ArrangeWhenIdle(masterPtr)
-    MasterInfo * masterPtr;
+static void ArrangeWhenIdle(MasterInfo * masterPtr)
 {
     if (!(masterPtr->flags.repackPending || masterPtr->flags.isDeleted)) {
 	masterPtr->flags.repackPending = 1;
@@ -709,8 +695,7 @@ static void ArrangeWhenIdle(masterPtr)
 }
 
 static void
-CancelArrangeWhenIdle(masterPtr)
-    MasterInfo * masterPtr;
+CancelArrangeWhenIdle(MasterInfo * masterPtr)
 {
     if (masterPtr->flags.repackPending) {
 	Tcl_CancelIdleCall(ArrangeGeometry, (ClientData) masterPtr);
@@ -1014,8 +999,7 @@ static int PinnClientSide(clientPtr, axis, which, isSelf)
     return TCL_OK;
 }
 
-static int PinnClient(clientPtr)
-    FormInfo *clientPtr;
+static int PinnClient(FormInfo * clientPtr)
 {
     int i;
 
@@ -1048,8 +1032,7 @@ static int PinnClient(clientPtr)
  *
  *--------------------------------------------------------------
  */
-static void CalculateMasterSize(masterPtr)
-    MasterInfo *masterPtr;
+static void CalculateMasterSize(MasterInfo * masterPtr)
 {
     FormInfo *clientPtr;
     int i, cSize[2];
@@ -1293,8 +1276,7 @@ TixFm_LostSlaveProc(clientData, tkwin)
  * --> top, bottom cannot both attach to none.
  * Otherwise, top or left is always set to attach at {pixel 0}
  */
-static void CheckIntergrity(clientPtr)
-    FormInfo * clientPtr;
+static void CheckIntergrity(FormInfo * clientPtr)
 {
 #if 0
     /* Check the X axis */
@@ -1318,9 +1300,7 @@ static void CheckIntergrity(clientPtr)
  *
  *----------------------------------------------------------------------
  */
-void TixFm_AddToMaster(masterPtr, clientPtr)
-    MasterInfo *masterPtr;
-    FormInfo *clientPtr;
+void TixFm_AddToMaster(MasterInfo * masterPtr, FormInfo * clientPtr)
 {
     if (clientPtr->master == masterPtr) {
 	/* already in master */
@@ -1348,8 +1328,7 @@ void TixFm_AddToMaster(masterPtr, clientPtr)
     Tk_ManageGeometry(clientPtr->tkwin, &formType, (ClientData)clientPtr);
 }
 
-void TixFm_UnlinkFromMaster(clientPtr)
-    FormInfo *clientPtr;
+void TixFm_UnlinkFromMaster(FormInfo * clientPtr)
 {
     MasterInfo *masterPtr;
     FormInfo *ptr, *prev;
@@ -1406,15 +1385,13 @@ void TixFm_UnlinkFromMaster(clientPtr)
 }
 
 void
-TixFm_FreeMasterInfo(clientData)
-    char *clientData;
+TixFm_FreeMasterInfo(char * clientData)
 {
     MasterInfo *masterPtr = (MasterInfo *)clientData;
     ckfree((char*)masterPtr);
 }
 
-void TixFm_DeleteMaster(masterPtr)
-    MasterInfo *masterPtr;
+void TixFm_DeleteMaster(MasterInfo * masterPtr)
 {
     Tcl_HashEntry *hPtr;
     FormInfo *clientPtr, * toFree;
@@ -1443,8 +1420,7 @@ void TixFm_DeleteMaster(masterPtr)
 }
 
 
-void TixFm_Unlink(clientPtr)
-    FormInfo *clientPtr;
+void TixFm_Unlink(FormInfo * clientPtr)
 {
     Tcl_HashEntry *hPtr;
     MasterInfo *masterPtr;
@@ -1760,14 +1736,12 @@ AllocSpringLink()
 }
 
 static void
-FreeSpringLink(link)
-    SpringLink * link;
+FreeSpringLink(SpringLink * link)
 {
     ckfree((char*)link);
 }
 
-static void FreeSpringList(listPtr)
-    SpringList * listPtr;
+static void FreeSpringList(SpringList * listPtr)
 {
     SpringLink * link, * toFree;
 
@@ -1779,9 +1753,7 @@ static void FreeSpringList(listPtr)
 }
 
 static void
-AddRightSprings(listPtr, clientPtr)
-    SpringList * listPtr;
-    FormInfo *clientPtr;
+AddRightSprings(SpringList * listPtr, FormInfo * clientPtr)
 {
     SpringLink * link = AllocSpringLink();
 
@@ -1798,9 +1770,7 @@ AddRightSprings(listPtr, clientPtr)
 }
 
 static void
-AddLeftSprings(listPtr,clientPtr)
-    SpringList * listPtr;
-    FormInfo *clientPtr;
+AddLeftSprings(SpringList * listPtr, FormInfo * clientPtr)
 {
     SpringLink * link = AllocSpringLink();
 
@@ -2065,8 +2035,7 @@ static int PlaceClientSide(clientPtr, axis, which, isSelf)
     }
 }
 
-static int PlaceClient(clientPtr)
-    FormInfo *clientPtr;
+static int PlaceClient(FormInfo * clientPtr)
 {
     int i;
 
@@ -2082,8 +2051,7 @@ static int PlaceClient(clientPtr)
     return TCL_OK;
 }
 
-static int PlaceAllClients(masterPtr)
-    MasterInfo * masterPtr;
+static int PlaceAllClients(MasterInfo * masterPtr)
 {
     FormInfo *clientPtr;
     int i;

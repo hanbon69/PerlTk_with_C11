@@ -41,8 +41,7 @@
  */
 
 int
-TkpInit(interp)
-    Tcl_Interp *interp;
+TkpInit(Tcl_Interp * interp)
 {
     CONST char *libDir;
 

@@ -87,9 +87,7 @@ typedef struct ColormapData {	/* Hold color information for a window */
 
 #ifdef X_GetImage
 static int
-xerrorhandler(clientData, e)
-    ClientData clientData;
-    XErrorEvent *e;
+xerrorhandler(ClientData clientData, XErrorEvent * e)
 {
     return 0;
 }
@@ -113,12 +111,7 @@ xerrorhandler(clientData, e)
  *----------------------------------------------------------------------
  */
 
-static int ChanMatchWin(chan, filename, format, widthPtr, heightPtr, interp)
-    Tcl_Channel chan;
-    Tcl_Obj *filename;
-    Tcl_Obj *format;
-    int *widthPtr, *heightPtr;
-    Tcl_Interp *interp;
+static int ChanMatchWin(Tcl_Channel chan, Tcl_Obj * filename, Tcl_Obj * format, int * widthPtr, int * heightPtr, Tcl_Interp * interp)
 {
     return 0;
 }
@@ -140,11 +133,7 @@ static int ChanMatchWin(chan, filename, format, widthPtr, heightPtr, interp)
  *----------------------------------------------------------------------
  */
 
-static int ObjMatchWin(data, format, widthPtr, heightPtr, interp)
-    Tcl_Obj *data;
-    Tcl_Obj *format;
-    int *widthPtr, *heightPtr;
-    Tcl_Interp *interp;
+static int ObjMatchWin(Tcl_Obj * data, Tcl_Obj * format, int * widthPtr, int * heightPtr, Tcl_Interp * interp)
 {
     Tk_Window tkwin;
     char *name;

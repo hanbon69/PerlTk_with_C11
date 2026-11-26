@@ -22,38 +22,29 @@ static Tix_ListInfo simpleListInfo = {
     TIX_UNDEFINED,
 };
 
-void Tix_SimpleListInit(lPtr)
-    Tix_LinkList * lPtr;
+void Tix_SimpleListInit(Tix_LinkList * lPtr)
 {
     Tix_LinkListInit(lPtr);
 }
 
 
 void
-Tix_SimpleListAppend(lPtr, itemPtr, flags)
-    Tix_LinkList * lPtr;
-    char * itemPtr;
-    int flags;
+Tix_SimpleListAppend(Tix_LinkList * lPtr, char * itemPtr, int flags)
 {
     Tix_LinkListAppend(&simpleListInfo, lPtr, itemPtr, flags);
 }
 
-void Tix_SimpleListIteratorInit(liPtr)
-    Tix_ListIterator * liPtr;
+void Tix_SimpleListIteratorInit(Tix_ListIterator * liPtr)
 {
     Tix_LinkListIteratorInit(liPtr);
 }
 
-void Tix_SimpleListStart(lPtr, liPtr)
-    Tix_LinkList * lPtr;
-    Tix_ListIterator * liPtr;
+void Tix_SimpleListStart(Tix_LinkList * lPtr, Tix_ListIterator * liPtr)
 {
     Tix_LinkListStart(&simpleListInfo, lPtr, liPtr);
 }
 
-void Tix_SimpleListNext(lPtr, liPtr)
-    Tix_LinkList * lPtr;
-    Tix_ListIterator * liPtr;
+void Tix_SimpleListNext(Tix_LinkList * lPtr, Tix_ListIterator * liPtr)
 {
     Tix_LinkListNext(&simpleListInfo, lPtr, liPtr);
 }
@@ -61,9 +52,7 @@ void Tix_SimpleListNext(lPtr, liPtr)
 /*
  * To delete consecutive elements, you must delete, next, delete, next ...
  */
-void Tix_SimpleListDelete(lPtr, liPtr)
-    Tix_LinkList * lPtr;
-    Tix_ListIterator * liPtr;
+void Tix_SimpleListDelete(Tix_LinkList * lPtr, Tix_ListIterator * liPtr)
 {
     Tix_LinkListDelete(&simpleListInfo, lPtr, liPtr);
 }
@@ -74,10 +63,7 @@ void Tix_SimpleListDelete(lPtr, liPtr)
  *	Insert the item at the position indicated by liPtr
  *----------------------------------------------------------------------
  */
-void Tix_SimpleListInsert(lPtr, itemPtr, liPtr)
-    Tix_LinkList * lPtr;
-    char * itemPtr;
-    Tix_ListIterator * liPtr;
+void Tix_SimpleListInsert(Tix_LinkList * lPtr, char * itemPtr, Tix_ListIterator * liPtr)
 {
     Tix_LinkListInsert(&simpleListInfo, lPtr, itemPtr, liPtr);
 }
@@ -97,28 +83,18 @@ void Tix_SimpleListInsert(lPtr, itemPtr, liPtr)
  *	0 if element is not found
  *----------------------------------------------------------------------
  */
-int Tix_SimpleListFindAndDelete(lPtr, itemPtr, liPtr)
-    Tix_LinkList * lPtr;
-    char * itemPtr;
-    Tix_ListIterator * liPtr;
+int Tix_SimpleListFindAndDelete(Tix_LinkList * lPtr, char * itemPtr, Tix_ListIterator * liPtr)
 {
     return Tix_LinkListFindAndDelete(&simpleListInfo, lPtr, itemPtr, liPtr);
 }
 
-int Tix_SimpleListDeleteRange(lPtr, fromPtr, toPtr, liPtr)
-    Tix_LinkList * lPtr;
-    char * fromPtr;
-    char * toPtr;
-    Tix_ListIterator * liPtr;
+int Tix_SimpleListDeleteRange(Tix_LinkList * lPtr, char * fromPtr, char * toPtr, Tix_ListIterator * liPtr)
 {
     return Tix_LinkListDeleteRange(&simpleListInfo, lPtr,
 	fromPtr, toPtr, liPtr);
 }
 
-int Tix_SimpleListFind(lPtr, itemPtr, liPtr)
-    Tix_LinkList * lPtr;
-    char * itemPtr;
-    Tix_ListIterator * liPtr;
+int Tix_SimpleListFind(Tix_LinkList * lPtr, char * itemPtr, Tix_ListIterator * liPtr)
 {
     return Tix_LinkListFind(&simpleListInfo, lPtr, itemPtr, liPtr);
 }

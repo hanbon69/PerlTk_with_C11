@@ -112,11 +112,7 @@ int TixFm_Info(clientData, interp, argc, argv)
     return TCL_OK;
 }
 
-static void AttachInfo(interp, clientPtr, axis, which)
-    Tcl_Interp * interp;
-    FormInfo * clientPtr;
-    int axis;
-    int which;
+static void AttachInfo(Tcl_Interp * interp, FormInfo * clientPtr, int axis, int which)
 {
     char buff[256];
 
@@ -152,12 +148,7 @@ static void AttachInfo(interp, clientPtr, axis, which)
  *
  *----------------------------------------------------------------------
  */
-static int ConfigureAttachment(clientPtr, topLevel, interp, axis, which, avalue)
-    FormInfo *clientPtr;
-    Tk_Window topLevel;
-    Tcl_Interp* interp;
-    int axis, which;
-    Tcl_Obj * avalue;
+static int ConfigureAttachment(FormInfo * clientPtr, Tk_Window topLevel, Tcl_Interp* interp, int axis, int which, Tcl_Obj * avalue)
 {
     char *value = Tcl_GetString(avalue);
     Tk_Window tkwin;
@@ -283,12 +274,7 @@ static int ConfigureAttachment(clientPtr, topLevel, interp, axis, which, avalue)
     return code;
 }
 
-static int ConfigurePadding(clientPtr, tkwin, interp, axis, which, value)
-    FormInfo *clientPtr;
-    Tk_Window tkwin;
-    Tcl_Interp* interp;
-    int axis, which;
-    char *value;
+static int ConfigurePadding(FormInfo * clientPtr, Tk_Window tkwin, Tcl_Interp* interp, int axis, int which, char * value)
 {
     int p_value;
 
@@ -301,11 +287,7 @@ static int ConfigurePadding(clientPtr, tkwin, interp, axis, which, value)
     }
 }
 
-static int ConfigureFill(clientPtr, tkwin, interp, value)
-    FormInfo *clientPtr;
-    Tk_Window tkwin;
-    Tcl_Interp* interp;
-    char *value;
+static int ConfigureFill(FormInfo * clientPtr, Tk_Window tkwin, Tcl_Interp* interp, char * value)
 {
     size_t len = strlen(value);
 
@@ -334,12 +316,7 @@ static int ConfigureFill(clientPtr, tkwin, interp, value)
     return TCL_OK;
 }
 
-static int ConfigureSpring(clientPtr, topLevel, interp, axis, which, value)
-    FormInfo *clientPtr;
-    Tk_Window topLevel;
-    Tcl_Interp* interp;
-    int axis, which;
-    Tcl_Obj * value;
+static int ConfigureSpring(FormInfo * clientPtr, Tk_Window topLevel, Tcl_Interp* interp, int axis, int which, Tcl_Obj * value)
 {
     int         strength;
     int		i = axis, j = which;
@@ -372,12 +349,7 @@ static int ConfigureSpring(clientPtr, topLevel, interp, axis, which, value)
     return TCL_OK;
 }
 
-int TixFm_Configure(clientPtr, topLevel, interp, argc, argv)
-    FormInfo *clientPtr;
-    Tk_Window topLevel;
-    Tcl_Interp* interp;
-    int argc;
-    char **argv;
+int TixFm_Configure(FormInfo * clientPtr, Tk_Window topLevel, Tcl_Interp* interp, int argc, char ** argv)
 {
     int i, flag, value;
 

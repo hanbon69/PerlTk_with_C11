@@ -303,8 +303,7 @@ TkpFreeColor(tkColPtr)
  */
 
 int
-TkWinIndexOfColor(colorPtr)
-    XColor *colorPtr;
+TkWinIndexOfColor(XColor * colorPtr)
 {
     register WinColor *winColPtr = (WinColor *) colorPtr;
     if (winColPtr->info.magic == COLOR_MAGIC) {
@@ -331,10 +330,7 @@ TkWinIndexOfColor(colorPtr)
  */
 
 int
-XAllocColor(display, colormap, color)
-    Display* display;
-    Colormap colormap;
-    XColor* color;
+XAllocColor(Display* display, Colormap colormap, XColor* color)
 {
     TkWinColormap *cmap = (TkWinColormap *) colormap;
     PALETTEENTRY entry, closeEntry;
@@ -416,11 +412,7 @@ XAllocColor(display, colormap, color)
 
 
 void
-XQueryColors(display, colormap, color, ncolors)
-    Display* display;
-    Colormap colormap;
-    XColor* color;
-    int ncolors;
+XQueryColors(Display* display, Colormap colormap, XColor* color, int ncolors)
 {
     /* If I understand what happens above and in tkWinImage.c
        then ->pixel value is always an RGB value regardless of whether
@@ -454,12 +446,7 @@ XQueryColors(display, colormap, color, ncolors)
  */
 
 void
-XFreeColors(display, colormap, pixels, npixels, planes)
-    Display* display;
-    Colormap colormap;
-    unsigned long* pixels;
-    int npixels;
-    unsigned long planes;
+XFreeColors(Display* display, Colormap colormap, unsigned long* pixels, int npixels, unsigned long planes)
 {
     TkWinColormap *cmap = (TkWinColormap *) colormap;
     COLORREF cref;
@@ -527,11 +514,7 @@ XFreeColors(display, colormap, pixels, npixels, planes)
  */
 
 Colormap
-XCreateColormap(display, w, visual, alloc)
-    Display* display;
-    Window w;
-    Visual* visual;
-    int alloc;
+XCreateColormap(Display* display, Window w, Visual* visual, int alloc)
 {
     char logPalBuf[sizeof(LOGPALETTE) + 256 * sizeof(PALETTEENTRY)];
     LOGPALETTE *logPalettePtr;
@@ -591,9 +574,7 @@ XCreateColormap(display, w, visual, alloc)
  */
 
 void
-XFreeColormap(display, colormap)
-    Display* display;
-    Colormap colormap;
+XFreeColormap(Display* display, Colormap colormap)
 {
     TkWinColormap *cmap = (TkWinColormap *) colormap;
     if (!DeleteObject(cmap->palette)) {
@@ -623,9 +604,7 @@ XFreeColormap(display, colormap)
  */
 
 HPALETTE
-TkWinSelectPalette(dc, colormap)
-    HDC dc;
-    Colormap colormap;
+TkWinSelectPalette(HDC dc, Colormap colormap)
 {
     TkWinColormap *cmap = (TkWinColormap *) colormap;
     HPALETTE oldPalette;

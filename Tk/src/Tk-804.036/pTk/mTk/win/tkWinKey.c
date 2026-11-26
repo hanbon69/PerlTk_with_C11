@@ -149,10 +149,7 @@ TkpGetString(winPtr, eventPtr, dsPtr)
  */
 
 KeySym
-XKeycodeToKeysym(display, keycode, index)
-    Display* display;
-    unsigned int keycode;
-    int index;
+XKeycodeToKeysym(Display* display, unsigned int keycode, int index)
 {
     int state = 0;
 
@@ -183,10 +180,7 @@ XKeycodeToKeysym(display, keycode, index)
  */
 
 static KeySym
-KeycodeToKeysym(keycode, state, noascii)
-    unsigned int keycode;
-    int state;
-    int noascii;
+KeycodeToKeysym(unsigned int keycode, int state, int noascii)
 {
     BYTE keys[256];
     int result, deadkey, shift;
@@ -545,10 +539,7 @@ TkpInitKeymapInfo(dispPtr)
  */
 
 void
-TkpSetKeycodeAndState(tkwin, keySym, eventPtr)
-    Tk_Window tkwin;
-    KeySym keySym;
-    XEvent *eventPtr;
+TkpSetKeycodeAndState(Tk_Window tkwin, KeySym keySym, XEvent * eventPtr)
 {
     int i;
     SHORT result;
@@ -603,9 +594,7 @@ TkpSetKeycodeAndState(tkwin, keySym, eventPtr)
  */
 
 KeyCode
-XKeysymToKeycode(display, keysym)
-    Display* display;
-    KeySym keysym;
+XKeysymToKeycode(Display* display, KeySym keysym)
 {
     int i;
     SHORT result;
@@ -651,8 +640,7 @@ XKeysymToKeycode(display, keysym)
  */
 
 XModifierKeymap	*
-XGetModifierMapping(display)
-    Display* display;
+XGetModifierMapping(Display* display)
 {
     XModifierKeymap *map = (XModifierKeymap *)ckalloc(sizeof(XModifierKeymap));
 
@@ -687,8 +675,7 @@ XGetModifierMapping(display)
  */
 
 void
-XFreeModifiermap(modmap)
-    XModifierKeymap* modmap;
+XFreeModifiermap(XModifierKeymap* modmap)
 {
     ckfree((char *) modmap->modifiermap);
     ckfree((char *) modmap);
@@ -712,8 +699,7 @@ XFreeModifiermap(modmap)
  */
 
 KeySym
-XStringToKeysym(string)
-    _Xconst char *string;
+XStringToKeysym(_Xconst char * string)
 {
     return NoSymbol;
 }
@@ -735,8 +721,7 @@ XStringToKeysym(string)
  */
 
 char *
-XKeysymToString(keysym)
-    KeySym keysym;
+XKeysymToString(KeySym keysym)
 {
     return NULL;
 }

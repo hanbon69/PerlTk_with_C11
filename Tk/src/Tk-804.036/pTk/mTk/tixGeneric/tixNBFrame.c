@@ -986,10 +986,7 @@ WidgetCmdDeletedProc(clientData)
  *	Seraches for the Tab is the widget's tab list
  *----------------------------------------------------------------------
  */
-static Tab * FindTab(interp, wPtr, name)
-    Tcl_Interp * interp;
-    WidgetPtr wPtr;
-    char * name;
+static Tab * FindTab(Tcl_Interp * interp, WidgetPtr wPtr, char * name)
 {
     Tab *tPtr;
 
@@ -1004,11 +1001,7 @@ static Tab * FindTab(interp, wPtr, name)
 }
 
 
-static int TabConfigure(wPtr, tPtr, argv, argc)
-    WidgetPtr wPtr;
-    Tab *tPtr;
-    char ** argv;
-    int argc;
+static int TabConfigure(WidgetPtr wPtr, Tab * tPtr, char ** argv, int argc)
 {
     if (Tk_ConfigureWidget(wPtr->interp, wPtr->tkwin, tabConfigSpecs,
 	argc, argv, (char *)tPtr, TK_CONFIG_ARGV_ONLY) != TCL_OK) {
@@ -1117,8 +1110,7 @@ AddTab(wPtr, name, argv, argc)
     return TCL_OK;
 }
 
-static void DeleteTab(tPtr)
-    Tab * tPtr;
+static void DeleteTab(Tab * tPtr)
 {
     if (tPtr->wPtr->focus == tPtr) {
 	tPtr->wPtr->focus = 0;
@@ -1186,11 +1178,7 @@ CancelRedrawWhenIdle(wPtr)
     }
 }
 
-static void GetTabPoints(wPtr, tPtr, x, points)
-    WidgetPtr wPtr;
-    Tab * tPtr;
-    int x;
-    XPoint *points;
+static void GetTabPoints(WidgetPtr wPtr, Tab * tPtr, int x, XPoint * points)
 {
     points[0].x = x + wPtr->borderWidth;
     points[0].y = wPtr->tabsHeight;
@@ -1220,12 +1208,7 @@ static void GetTabPoints(wPtr, tPtr, x, points)
  *
  *----------------------------------------------------------------------
  */
-static void DrawTab(wPtr, tPtr, x, isActive, drawable)
-    WidgetPtr wPtr;
-    Tab * tPtr;
-    int x;
-    int isActive;
-    Drawable drawable;
+static void DrawTab(WidgetPtr wPtr, Tab * tPtr, int x, int isActive, Drawable drawable)
 {
     Tk_3DBorder border;
     XPoint points[NUM_TAB_POINTS];
@@ -1324,11 +1307,7 @@ static void DrawTab(wPtr, tPtr, x, isActive, drawable)
  *
  *----------------------------------------------------------------------
  */
-static void FocusTab(wPtr, tPtr, x, drawable)
-    WidgetPtr wPtr;
-    Tab * tPtr;
-    int x;
-    Drawable drawable;
+static void FocusTab(WidgetPtr wPtr, Tab * tPtr, int x, Drawable drawable)
 {
     Tk_3DBorder border;
 
@@ -1466,8 +1445,7 @@ WidgetDisplay(clientData)
  *--------------------------------------------------------------
  */
 static void
-ComputeGeometry(wPtr)
-    WidgetPtr wPtr;
+ComputeGeometry(WidgetPtr wPtr)
 {
     Tab * tPtr;
 
@@ -1533,8 +1511,7 @@ ComputeGeometry(wPtr)
  *--------------------------------------------------------------
  */
 static void
-WidgetComputeGeometry(wPtr)
-    WidgetPtr wPtr;
+WidgetComputeGeometry(WidgetPtr wPtr)
 {
     int width;
 

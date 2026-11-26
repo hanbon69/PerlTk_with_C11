@@ -81,10 +81,7 @@ void			Tix_GrFreeSortItems _ANSI_ARGS_((WidgetPtr wPtr,
 	/* ARGSUSED */
 
 Tcl_Obj *
-Tix_GrGetCellText(wPtr, x, y)
-    WidgetPtr wPtr;
-    int x;
-    int y;
+Tix_GrGetCellText(WidgetPtr wPtr, int x, int y)
 {
     TixGrEntry* chPtr;
 
@@ -103,12 +100,7 @@ Tix_GrGetCellText(wPtr, x, y)
 }
 
 Tix_GrSortItem *
-Tix_GrGetSortItems(wPtr, axis, start, end, sortKeyIndex)
-    WidgetPtr wPtr;
-    int axis;
-    int start;
-    int end;
-    int sortKeyIndex;
+Tix_GrGetSortItems(WidgetPtr wPtr, int axis, int start, int end, int sortKeyIndex)
 {
     int i, k, numItems;
     Tix_GrSortItem *items;
@@ -135,10 +127,7 @@ Tix_GrGetSortItems(wPtr, axis, start, end, sortKeyIndex)
 
 
 void
-Tix_GrFreeSortItems(wPtr, items, numItems)
-    WidgetPtr wPtr;
-    Tix_GrSortItem * items;
-    int numItems;
+Tix_GrFreeSortItems(WidgetPtr wPtr, Tix_GrSortItem * items, int numItems)
 {
     ckfree((char*)items);
 }

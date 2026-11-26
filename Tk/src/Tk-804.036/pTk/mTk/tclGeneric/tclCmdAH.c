@@ -1557,8 +1557,7 @@ StoreStatData(interp, varName, statPtr)
  */
 
 static char *
-GetTypeFromMode(mode)
-    int mode;
+GetTypeFromMode(int mode)
 {
     if (S_ISREG(mode)) {
 	return "file";

@@ -553,8 +553,7 @@ static void		WmUpdateGeom _ANSI_ARGS_((WmInfo *wmPtr,
  */
 
 static void
-TkWmFreeCmd(wmPtr)
-WmInfo *wmPtr;
+TkWmFreeCmd(WmInfo * wmPtr)
 {
     if (wmPtr->cmdArg) {
         Tcl_DecrRefCount(wmPtr->cmdArg);
@@ -1115,9 +1114,7 @@ TkWmSetClass(
 
 static
 void
-TopLevelLostSlaveProc(clientData, tkwin)
-ClientData clientData;
-Tk_Window tkwin;
+TopLevelLostSlaveProc(ClientData clientData, Tk_Window tkwin)
 {
     /* Don't do anything yet */
 }
@@ -7165,14 +7162,7 @@ TopLevelEventProc(clientData, eventPtr)
 }
 
 void
-ImageChangedProc(clientData, x, y, width, height, imageWidth, imageHeight)
-ClientData clientData;
-int x;
-int y;
-int width;
-int height;
-int imageWidth;
-int imageHeight;
+ImageChangedProc(ClientData clientData, int x, int y, int width, int height, int imageWidth, int imageHeight)
 {
     register TkWindow *winPtr = (TkWindow *) clientData;
     WmInfo *wmPtr = winPtr->wmInfoPtr;

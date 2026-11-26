@@ -60,8 +60,7 @@ typedef struct ProtocolHandler {
 static void ProtocolFree _ANSI_ARGS_((char *clientData));
 
 static void
-ProtocolFree(clientData)
-char *clientData;
+ProtocolFree(char * clientData)
 {
  ProtocolHandler *p = (ProtocolHandler *) clientData;
  LangFreeCallback(p->command);
@@ -950,10 +949,7 @@ InitWm(void)
  *----------------------------------------------------------------------
  */
 static int
-WinSetIcon(interp, titlebaricon, tkw)
-    Tcl_Interp *interp;
-    WinIconPtr titlebaricon;
-    Tk_Window tkw;
+WinSetIcon(Tcl_Interp * interp, WinIconPtr titlebaricon, Tk_Window tkw)
 {
     WmInfo *wmPtr;
     HWND hwnd;
@@ -1126,9 +1122,7 @@ WinSetIcon(interp, titlebaricon, tkw)
  *----------------------------------------------------------------------
  */
 static WinIconPtr
-ReadIconFromFile(interp, fileName)
-    Tcl_Interp *interp;
-    Tcl_Obj *fileName;
+ReadIconFromFile(Tcl_Interp * interp, Tcl_Obj * fileName)
 {
     WinIconPtr titlebaricon = NULL;
 
@@ -1221,9 +1215,7 @@ ReadIconFromFile(interp, fileName)
  *----------------------------------------------------------------------
  */
 static WinIconPtr
-GetIconFromPixmap(dsPtr, pixmap)
-    Display *dsPtr;
-    Pixmap pixmap;
+GetIconFromPixmap(Display * dsPtr, Pixmap pixmap)
 {
     WinIconPtr titlebaricon = NULL;
     TkWinDrawable* twdPtr = (TkWinDrawable*) pixmap;
@@ -1563,8 +1555,7 @@ ReadIconOrCursorFromFile(Tcl_Interp* interp, Tcl_Obj* fileName, BOOL isIcon) {
  *----------------------------------------------------------------------
  */
 static TkWindow *
-GetTopLevel(hwnd)
-    HWND hwnd;
+GetTopLevel(HWND hwnd)
 {
     ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
             Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
@@ -1603,9 +1594,7 @@ GetTopLevel(hwnd)
  */
 
 static void
-SetLimits(hwnd, info)
-    HWND hwnd;
-    MINMAXINFO *info;
+SetLimits(HWND hwnd, MINMAXINFO * info)
 {
     register WmInfo *wmPtr;
     int maxWidth, maxHeight;
@@ -1691,8 +1680,7 @@ SetLimits(hwnd, info)
  */
 
 void
-TkWinWmCleanup(hInstance)
-    HINSTANCE hInstance;
+TkWinWmCleanup(HINSTANCE hInstance)
 {
     ThreadSpecificData *tsdPtr;
 
@@ -4741,9 +4729,7 @@ WmWithdrawCmd(tkwin, winPtr, interp, objc, objv)
  * Schedules a geometry update.
  */
 static void
-WmUpdateGeom(wmPtr, winPtr)
-    WmInfo *wmPtr;
-    TkWindow *winPtr;
+WmUpdateGeom(WmInfo * wmPtr, TkWindow * winPtr)
 {
     if (!(wmPtr->flags & (WM_UPDATE_PENDING|WM_NEVER_MAPPED))) {
 	Tcl_DoWhenIdle(UpdateGeometryInfo, (ClientData) winPtr);
@@ -6154,8 +6140,7 @@ TkWinSetMenu(tkwin, hMenu)
  */
 
 static void
-ConfigureTopLevel(pos)
-    WINDOWPOS *pos;
+ConfigureTopLevel(WINDOWPOS * pos)
 {
     TkWindow *winPtr = GetTopLevel(pos->hwnd);
     WmInfo *wmPtr;
@@ -6355,8 +6340,7 @@ ConfigureTopLevel(pos)
  */
 
 static void
-GenerateConfigureNotify(winPtr)
-    TkWindow *winPtr;
+GenerateConfigureNotify(TkWindow * winPtr)
 {
     XEvent event;
 
@@ -6512,9 +6496,7 @@ InstallColormaps(hwnd, message, isForemost)
  */
 
 static void
-RefreshColormap(colormap, dispPtr)
-    Colormap colormap;
-    TkDisplay *dispPtr;
+RefreshColormap(Colormap colormap, TkDisplay * dispPtr)
 {
     WmInfo *wmPtr;
     int i;
@@ -6553,9 +6535,7 @@ RefreshColormap(colormap, dispPtr)
  */
 
 static void
-InvalidateSubTree(winPtr, colormap)
-    TkWindow *winPtr;
-    Colormap colormap;
+InvalidateSubTree(TkWindow * winPtr, Colormap colormap)
 {
     TkWindow *childPtr;
 
@@ -6767,11 +6747,7 @@ GetMaxSize(wmPtr, maxWidthPtr, maxHeightPtr)
  */
 
 static LRESULT CALLBACK
-TopLevelProc(hwnd, message, wParam, lParam)
-    HWND hwnd;
-    UINT message;
-    WPARAM wParam;
-    LPARAM lParam;
+TopLevelProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
 {
     if (message == WM_WINDOWPOSCHANGED) {
 	WINDOWPOS *pos = (WINDOWPOS *) lParam;
@@ -6820,11 +6796,7 @@ TopLevelProc(hwnd, message, wParam, lParam)
  */
 
 static LRESULT CALLBACK
-WmProc(hwnd, message, wParam, lParam)
-    HWND hwnd;
-    UINT message;
-    WPARAM wParam;
-    LPARAM lParam;
+WmProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
 {
     static int inMoveSize = 0;
     static int oldMode;	/* This static is set upon entering move/size mode
@@ -7162,14 +7134,7 @@ static void UnmanageGeometry(tkwin)
 }
 
 static void
-ImageChangedProc(clientData, x, y, width, height, imageWidth, imageHeight)
-ClientData clientData;
-int x;
-int y;
-int width;
-int height;
-int imageWidth;
-int imageHeight;
+ImageChangedProc(ClientData clientData, int x, int y, int width, int height, int imageWidth, int imageHeight)
 {
     register TkWindow *winPtr = (TkWindow *) clientData;
     WmInfo *wmPtr = winPtr->wmInfoPtr;
@@ -7196,8 +7161,7 @@ int imageHeight;
 #endif
 
 static void
-UpdateIcon(winPtr)
-TkWindow *winPtr;
+UpdateIcon(TkWindow * winPtr)
 {
     WmInfo *wmPtr = winPtr->wmInfoPtr;
     Pixmap pixmap= wmPtr->hints.icon_pixmap;
@@ -7275,11 +7239,7 @@ TkWindow *winPtr;
  */
 
 void
-XSetInputFocus(display, focus, revert_to, time)
-    Display* display;
-    Window focus;
-    int revert_to;
-    Time time;
+XSetInputFocus(Display* display, Window focus, int revert_to, Time time)
 {
     display->request++;
     if (focus != None) {
@@ -7323,8 +7283,7 @@ XSetInputFocus(display, focus, revert_to, time)
  */
 
 void
-TkWinSetForegroundWindow(winPtr)
-    TkWindow *winPtr;
+TkWinSetForegroundWindow(TkWindow * winPtr)
 {
     register WmInfo *wmPtr = winPtr->wmInfoPtr;
 

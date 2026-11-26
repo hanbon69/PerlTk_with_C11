@@ -12,9 +12,7 @@
 #include "tixInt.h"
 
 
-void Tix_InitScrollInfo(siPtr, type)
-    Tix_ScrollInfo * siPtr;
-    int type;
+void Tix_InitScrollInfo(Tix_ScrollInfo * siPtr, int type)
 {
 
     siPtr->command 	= NULL;
@@ -42,10 +40,7 @@ void Tix_InitScrollInfo(siPtr, type)
  * Compute the fractions of a scroll-able widget.
  *
  */
-void Tix_GetScrollFractions(siPtr, first_ret, last_ret)
-    Tix_ScrollInfo * siPtr;
-    double * first_ret;
-    double * last_ret;
+void Tix_GetScrollFractions(Tix_ScrollInfo * siPtr, double * first_ret, double * last_ret)
 {
     double total, window, first;
 
@@ -70,9 +65,7 @@ void Tix_GetScrollFractions(siPtr, first_ret, last_ret)
     }
 }
 
-void Tix_UpdateScrollBar(interp, siPtr)
-    Tcl_Interp *interp;
-    Tix_ScrollInfo * siPtr;
+void Tix_UpdateScrollBar(Tcl_Interp * interp, Tix_ScrollInfo * siPtr)
 {
     double d_first, d_last;
 

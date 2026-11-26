@@ -90,10 +90,7 @@ TkIntXlibStubs *tkIntXlibStubsPtr;
 #endif
 
 CONST char *
-Tk_InitStubs(interp, version, exact)
-    Tcl_Interp *interp;
-    char *version;
-    int exact;
+Tk_InitStubs(Tcl_Interp * interp, char * version, int exact)
 {
     CONST char *actualVersion;
 

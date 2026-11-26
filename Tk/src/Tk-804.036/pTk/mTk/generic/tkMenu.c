@@ -2678,8 +2678,7 @@ TkActivateMenuEntry(menuPtr, index)
  */
 
 int
-TkPostCommand(menuPtr)
-    TkMenu *menuPtr;
+TkPostCommand(TkMenu * menuPtr)
 {
     int result;
 
@@ -2902,10 +2901,7 @@ CloneMenu(menuPtr, newMenuNamePtr, newMenuTypePtr)
  */
 
 static int
-MenuDoYPosition(interp, menuPtr, objPtr)
-    Tcl_Interp *interp;
-    TkMenu *menuPtr;
-    Tcl_Obj *objPtr;
+MenuDoYPosition(Tcl_Interp * interp, TkMenu * menuPtr, Tcl_Obj * objPtr)
 {
     int index;
 

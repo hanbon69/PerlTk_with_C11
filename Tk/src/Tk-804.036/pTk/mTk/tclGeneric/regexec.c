@@ -257,10 +257,7 @@ int flags;
  ^ static int find(struct vars *, struct cnfa *, struct colormap *);
  */
 static int
-find(v, cnfa, cm)
-struct vars *v;
-struct cnfa *cnfa;
-struct colormap *cm;
+find(struct vars * v, struct cnfa * cnfa, struct colormap * cm)
 {
 	struct dfa *s;
 	struct dfa *d;
@@ -342,10 +339,7 @@ struct colormap *cm;
  ^ static int cfind(struct vars *, struct cnfa *, struct colormap *);
  */
 static int
-cfind(v, cnfa, cm)
-struct vars *v;
-struct cnfa *cnfa;
-struct colormap *cm;
+cfind(struct vars * v, struct cnfa * cnfa, struct colormap * cm)
 {
 	struct dfa *s;
 	struct dfa *d;
@@ -468,9 +462,7 @@ chr **coldp;			/* where to put coldstart pointer */
  ^ static VOID zapsubs(regmatch_t *, size_t);
  */
 static VOID
-zapsubs(p, n)
-regmatch_t *p;
-size_t n;
+zapsubs(regmatch_t * p, size_t n)
 {
 	size_t i;
 
@@ -485,9 +477,7 @@ size_t n;
  ^ static VOID zapmem(struct vars *, struct subre *);
  */
 static VOID
-zapmem(v, t)
-struct vars *v;
-struct subre *t;
+zapmem(struct vars * v, struct subre * t)
 {
 	if (t == NULL)
 		return;
@@ -511,11 +501,7 @@ struct subre *t;
  ^ static VOID subset(struct vars *, struct subre *, chr *, chr *);
  */
 static VOID
-subset(v, sub, begin, end)
-struct vars *v;
-struct subre *sub;
-chr *begin;
-chr *end;
+subset(struct vars * v, struct subre * sub, chr * begin, chr * end)
 {
 	int n = sub->subno;
 

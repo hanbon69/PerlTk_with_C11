@@ -202,8 +202,7 @@ TclFinalizeNotifier()
  */
 
 void
-Tcl_SetNotifier(notifierProcPtr)
-    Tcl_NotifierProcs *notifierProcPtr;
+Tcl_SetNotifier(Tcl_NotifierProcs * notifierProcPtr)
 {
 #if !defined(__WIN32__) && !defined(MAC_TCL) /* UNIX */
     tclStubs.tcl_CreateFileHandler = notifierProcPtr->createFileHandlerProc;

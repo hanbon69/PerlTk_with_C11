@@ -34,11 +34,7 @@ static char *			FormatConfigInfo _ANSI_ARGS_((
  * variable in the object. This is simpler compared to
  * [lindex [$w config -flag] 4]
  */
-int Tix_GetVar (interp, cPtr, widRec, flag)
-    Tcl_Interp *interp;
-    TixClassRecord *cPtr;
-    char * widRec;
-    char * flag;
+int Tix_GetVar (Tcl_Interp * interp, TixClassRecord * cPtr, char * widRec, char * flag)
 {
     TixConfigSpec * spec;
     char * value;
@@ -62,11 +58,7 @@ int Tix_GetVar (interp, cPtr, widRec, flag)
 }
 
 int
-Tix_QueryOneOption(interp, cPtr, widRec, flag)
-    Tcl_Interp *interp;
-    TixClassRecord *cPtr;
-    char *widRec;
-    char *flag;
+Tix_QueryOneOption(Tcl_Interp * interp, TixClassRecord * cPtr, char * widRec, char * flag)
 {
     TixConfigSpec * spec;
     char * list;
@@ -93,10 +85,7 @@ Tix_QueryOneOption(interp, cPtr, widRec, flag)
  *
  */
 int
-Tix_QueryAllOptions (interp, cPtr, widRec)
-    Tcl_Interp *interp;
-    TixClassRecord * cPtr;
-    char *widRec;
+Tix_QueryAllOptions (Tcl_Interp * interp, TixClassRecord * cPtr, char * widRec)
 {
     int		i, code = TCL_OK;
     char      * list;
@@ -117,10 +106,7 @@ Tix_QueryAllOptions (interp, cPtr, widRec)
 }
 
 TixConfigSpec *
-Tix_FindConfigSpecByName(interp, cPtr, flag)
-    Tcl_Interp * interp;
-    TixClassRecord * cPtr;
-    char * flag;
+Tix_FindConfigSpecByName(Tcl_Interp * interp, TixClassRecord * cPtr, char * flag)
 {
     char * classRec;
     char * key;
@@ -173,9 +159,7 @@ Tix_FindConfigSpecByName(interp, cPtr, flag)
     }
 }
 
-char * Tix_GetConfigSpecFullName(classRec, flag)
-    char * classRec;
-    char * flag;
+char * Tix_GetConfigSpecFullName(char * classRec, char * flag)
 {
     char * buff;
     int    max;
@@ -191,12 +175,7 @@ char * Tix_GetConfigSpecFullName(classRec, flag)
     return buff;
 }
 
-int Tix_ChangeOptions(interp, cPtr, widRec, argc, argv)
-    Tcl_Interp *interp;
-    TixClassRecord *cPtr;
-    char * widRec;
-    int argc;
-    char ** argv;
+int Tix_ChangeOptions(Tcl_Interp * interp, TixClassRecord * cPtr, char * widRec, int argc, char ** argv)
 {
     int i, code = TCL_OK;
     TixConfigSpec * spec;
@@ -236,12 +215,7 @@ int Tix_ChangeOptions(interp, cPtr, widRec, argc, argv)
     return code;
 }
 
-int Tix_CallConfigMethod(interp, cPtr, widRec, spec, value)
-    Tcl_Interp *interp;
-    TixClassRecord *cPtr;
-    char * widRec;
-    TixConfigSpec *spec;
-    char * value;
+int Tix_CallConfigMethod(Tcl_Interp * interp, TixClassRecord * cPtr, char * widRec, TixConfigSpec * spec, char * value)
 {
     char * argv[2];
     char method[200];
@@ -359,11 +333,7 @@ int Tix_ChangeOneOption(interp, cPtr, widRec, spec, value, isDefault, isInit)
     return code;
 }
 
-static char * FormatConfigInfo(interp, cPtr, widRec, sPtr)
-    Tcl_Interp *interp;
-    TixClassRecord *cPtr;
-    char * widRec;
-    TixConfigSpec * sPtr;
+static char * FormatConfigInfo(Tcl_Interp * interp, TixClassRecord * cPtr, char * widRec, TixConfigSpec * sPtr)
 {
     char *argv[6];
 

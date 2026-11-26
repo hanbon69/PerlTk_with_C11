@@ -998,8 +998,7 @@ ImgCmpGet(tkwin, masterData)
 }
 
 static void
-CalculateMasterSize(clientData)
-    ClientData clientData;
+CalculateMasterSize(ClientData clientData)
 {
     CmpMaster *masterPtr = (CmpMaster *)clientData;
     CmpLine *lPtr;
@@ -1081,8 +1080,7 @@ CalculateMasterSize(clientData)
 }
 
 static void
-ChangeImageWhenIdle(masterPtr)
-    CmpMaster *masterPtr;
+ChangeImageWhenIdle(CmpMaster * masterPtr)
 {
     if (!masterPtr->changing) {
 	masterPtr->changing = 1;
@@ -1264,9 +1262,7 @@ ImgCmpDisplay(clientData, display, drawable, imageX, imageY, width,
  */
 
 static void
-ImgCmpFree(clientData, display)
-    ClientData clientData;
-    Display *display;
+ImgCmpFree(ClientData clientData, Display * display)
 {
     CmpInstance *instance = (CmpInstance *) clientData;
     /* Free per-instance resources and data */
@@ -1274,16 +1270,14 @@ ImgCmpFree(clientData, display)
     ckfree((char *) instance);
 }
 
-static void FreeLine(lPtr)
-    CmpLine * lPtr;
+static void FreeLine(CmpLine * lPtr)
 {
     Tk_FreeOptions(lineConfigSpecs, (char *)lPtr,
 	Tk_Display(lPtr->masterPtr->tkwin), 0);
     ckfree((char *) lPtr);
 }
 
-static void FreeItem(p)
-    CmpItemPtr p;
+static void FreeItem(CmpItemPtr p)
 {
     Display *display = p.item->line->masterPtr->display;
 

@@ -187,9 +187,7 @@ typedef struct cleanup_info {
 } cleanup_info;
 
 static void
-tk_png_error(png_ptr, error_msg)
-    png_structp png_ptr;
-    png_const_charp error_msg;
+tk_png_error(png_structp png_ptr, png_const_charp error_msg)
 {
     cleanup_info *info;
 
@@ -203,18 +201,13 @@ tk_png_error(png_ptr, error_msg)
 }
 
 static void
-tk_png_warning(png_ptr, error_msg)
-    png_structp png_ptr;
-    png_const_charp error_msg;
+tk_png_warning(png_structp png_ptr, png_const_charp error_msg)
 {
     return;
 }
 
 static void
-tk_png_memread(png_ptr, data, length)
-    png_structp png_ptr;
-    png_bytep data;
-    png_size_t length;
+tk_png_memread(png_structp png_ptr, png_bytep data, png_size_t length)
 {
     if (ImgRead((MFile *) png.get_progressive_ptr(png_ptr),
 	    (char *) data, (size_t) length) != (int) length) {
@@ -223,10 +216,7 @@ tk_png_memread(png_ptr, data, length)
 }
 
 static void
-tk_png_memwrite(png_ptr, data, length)
-    png_structp png_ptr;
-    png_bytep data;
-    png_size_t length;
+tk_png_memwrite(png_structp png_ptr, png_bytep data, png_size_t length)
 {
     if (ImgWrite((MFile *) png.get_progressive_ptr(png_ptr),
 	    (char *) data, (size_t) length) != (int) length) {
@@ -235,10 +225,7 @@ tk_png_memwrite(png_ptr, data, length)
 }
 
 static void
-tk_png_chanread(png_ptr, data, length)
-    png_structp png_ptr;
-    png_bytep data;
-    png_size_t length;
+tk_png_chanread(png_structp png_ptr, png_bytep data, png_size_t length)
 {
     if (Tcl_Read((Tcl_Channel) png.get_progressive_ptr(png_ptr),
     	    (char *) data, (size_t) length) != (int) length) {
@@ -246,11 +233,7 @@ tk_png_chanread(png_ptr, data, length)
     }
 }
 
-static int ChnMatchPNG(chan, fileName, formatString, widthPtr, heightPtr)
-    Tcl_Channel chan;
-    char *fileName;
-    char *formatString;
-    int *widthPtr, *heightPtr;
+static int ChnMatchPNG(Tcl_Channel chan, char * fileName, char * formatString, int * widthPtr, int * heightPtr)
 {
     MFile handle;
 
@@ -260,11 +243,7 @@ static int ChnMatchPNG(chan, fileName, formatString, widthPtr, heightPtr)
     return CommonMatchPNG(&handle, widthPtr, heightPtr);
 }
 
-static int FileMatchPNG(f, fileName, formatString, widthPtr, heightPtr)
-    FILE *f;
-    char *fileName;
-    char *formatString;
-    int *widthPtr, *heightPtr;
+static int FileMatchPNG(FILE * f, char * fileName, char * formatString, int * widthPtr, int * heightPtr)
 {
     MFile handle;
 
@@ -274,10 +253,7 @@ static int FileMatchPNG(f, fileName, formatString, widthPtr, heightPtr)
     return CommonMatchPNG(&handle, widthPtr, heightPtr);
 }
 
-static int ObjMatchPNG(dataObj, formatString, widthPtr, heightPtr)
-    struct Tcl_Obj *dataObj;
-    char *formatString;
-    int *widthPtr, *heightPtr;
+static int ObjMatchPNG(struct Tcl_Obj * dataObj, char * formatString, int * widthPtr, int * heightPtr)
 {
     MFile handle;
 
@@ -287,9 +263,7 @@ static int ObjMatchPNG(dataObj, formatString, widthPtr, heightPtr)
     return CommonMatchPNG(&handle, widthPtr, heightPtr);
 }
 
-static int CommonMatchPNG(handle, widthPtr, heightPtr)
-    MFile *handle;
-    int *widthPtr, *heightPtr;
+static int CommonMatchPNG(MFile * handle, int * widthPtr, int * heightPtr)
 {
     unsigned char buf[8];
 
@@ -306,8 +280,7 @@ static int CommonMatchPNG(handle, widthPtr, heightPtr)
 }
 
 static int
-load_png_library(interp)
-    Tcl_Interp *interp;
+load_png_library(Tcl_Interp * interp)
 {
     if (ImgLoadLib(interp, PNG_LIB_NAME, &png.handle, symbols, 23)
 	    != TCL_OK) {
@@ -529,11 +502,7 @@ static int CommonReadPNG(png_ptr, formatString, imageHandle, destX, destY,
     return(TCL_OK);
 }
 
-static int FileWritePNG(interp, filename, formatString, blockPtr)
-    Tcl_Interp *interp;
-    char *filename;
-    char *formatString;
-    Tk_PhotoImageBlock *blockPtr;
+static int FileWritePNG(Tcl_Interp * interp, char * filename, char * formatString, Tk_PhotoImageBlock * blockPtr)
 {
     FILE *outfile = NULL;
     png_structp png_ptr;
@@ -581,11 +550,7 @@ static int FileWritePNG(interp, filename, formatString, blockPtr)
     return result;
 }
 
-static int StringWritePNG(interp, dataPtr, formatString, blockPtr)
-    Tcl_Interp *interp;
-    Tcl_DString *dataPtr;
-    char *formatString;
-    Tk_PhotoImageBlock *blockPtr;
+static int StringWritePNG(Tcl_Interp * interp, Tcl_DString * dataPtr, char * formatString, Tk_PhotoImageBlock * blockPtr)
 {
     png_structp png_ptr;
     png_infop info_ptr;
@@ -619,12 +584,7 @@ static int StringWritePNG(interp, dataPtr, formatString, blockPtr)
     return result;
 }
 
-static int CommonWritePNG(interp, png_ptr, info_ptr, formatString, blockPtr)
-    Tcl_Interp *interp;
-    png_structp png_ptr;
-    png_infop info_ptr;
-    char *formatString;
-    Tk_PhotoImageBlock *blockPtr;
+static int CommonWritePNG(Tcl_Interp * interp, png_structp png_ptr, png_infop info_ptr, char * formatString, Tk_PhotoImageBlock * blockPtr)
 {
     int greenOffset, blueOffset, alphaOffset;
     int tagcount = 0;

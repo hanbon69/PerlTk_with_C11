@@ -909,9 +909,7 @@ TkpGetFontFamilies(interp, tkwin)
  */
 
 void
-TkpGetSubFonts(interp, tkfont)
-    Tcl_Interp *interp;
-    Tk_Font tkfont;
+TkpGetSubFonts(Tcl_Interp * interp, Tk_Font tkfont)
 {
     int i;
     Tcl_Obj *objv[4];
@@ -2925,8 +2923,7 @@ ListFontOrAlias(display, faceName, numNamesPtr)
  */
 
 static int
-IdentifySymbolEncodings(faPtr)
-    FontAttributes *faPtr;
+IdentifySymbolEncodings(FontAttributes * faPtr)
 {
     int i, j;
     char **aliases, **symbolClass;

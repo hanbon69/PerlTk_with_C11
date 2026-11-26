@@ -228,8 +228,7 @@ TclpGetClicks()
  */
 
 int
-TclpGetTimeZone (currentTime)
-    unsigned long  currentTime;
+TclpGetTimeZone (unsigned long currentTime)
 {
     int timeZone;
 
@@ -556,9 +555,7 @@ TclpGetTZName(int dst)
  */
 
 struct tm *
-TclpGetDate(t, useGMT)
-    TclpTime_t t;
-    int useGMT;
+TclpGetDate(TclpTime_t t, int useGMT)
 {
     const time_t *tp = (const time_t *) t;
     struct tm *tmPtr;
@@ -649,8 +646,7 @@ TclpGetDate(t, useGMT)
  */
 
 static struct tm *
-ComputeGMT(tp)
-    const time_t *tp;
+ComputeGMT(const time_t * tp)
 {
     struct tm *tmPtr;
     long tmp, rem;

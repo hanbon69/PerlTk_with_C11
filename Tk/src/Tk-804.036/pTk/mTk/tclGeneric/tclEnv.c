@@ -715,8 +715,7 @@ TclFinalizeEnvironment()
  */
 
 static void
-TclCygwinPutenv(str)
-    const char *str;
+TclCygwinPutenv(const char * str)
 {
     char *name, *value;
 

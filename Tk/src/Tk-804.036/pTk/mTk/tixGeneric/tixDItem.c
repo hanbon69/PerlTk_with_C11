@@ -63,16 +63,13 @@ FORWARD Tcl_Obj *   DItemPrintProc _ANSI_ARGS_((
  */
 static Tix_DItemInfo * diTypes = NULL;
 
-void Tix_AddDItemType(diTypePtr)
-    Tix_DItemInfo * diTypePtr;
+void Tix_AddDItemType(Tix_DItemInfo * diTypePtr)
 {
     diTypePtr->next =  diTypes;
     diTypes = diTypePtr;
 }
 
-Tix_DItemInfo * Tix_GetDItemType(interp, type)
-    Tcl_Interp * interp;
-    char * type;
+Tix_DItemInfo * Tix_GetDItemType(Tcl_Interp * interp, char * type)
 {
     Tix_DItemInfo * diTypePtr;
 
@@ -96,9 +93,7 @@ Tix_DItemInfo * Tix_GetDItemType(interp, type)
  *
  *----------------------------------------------------------------------
  */
-Tix_DItem * Tix_DItemCreate(ddPtr, type)
-   Tix_DispData * ddPtr;
-   char * type;
+Tix_DItem * Tix_DItemCreate(Tix_DispData * ddPtr, char * type)
 {
     Tix_DItemInfo * diTypePtr;
 
@@ -116,32 +111,19 @@ Tix_DItem * Tix_DItemCreate(ddPtr, type)
  *
  *----------------------------------------------------------------------
  */
-int Tix_DItemConfigure(iPtr, argc, argv, flags)
-    Tix_DItem * iPtr;
-    int argc;
-    char ** argv;
-    int flags;
+int Tix_DItemConfigure(Tix_DItem * iPtr, int argc, char ** argv, int flags)
 {
     return iPtr->base.diTypePtr->configureProc(iPtr, argc, argv, flags);
 }
 
 
-void Tix_DItemDisplay(pixmap, gc, iPtr, x, y, width, height, flags)
-    Pixmap pixmap;
-    GC gc;
-    Tix_DItem * iPtr;
-    int x;
-    int y;
-    int width;
-    int height;
-    int flags;
+void Tix_DItemDisplay(Pixmap pixmap, GC gc, Tix_DItem * iPtr, int x, int y, int width, int height, int flags)
 {
     iPtr->base.diTypePtr->displayProc(pixmap, gc, iPtr, x, y,
 	width, height, flags);
 }
 
-void Tix_DItemFree(iPtr)
-    Tix_DItem * iPtr;
+void Tix_DItemFree(Tix_DItem * iPtr)
 {
     iPtr->base.diTypePtr->freeProc(iPtr);
 
@@ -150,16 +132,12 @@ void Tix_DItemFree(iPtr)
      */
 }
 
-void Tix_DItemCalculateSize(iPtr)
-    Tix_DItem * iPtr;
+void Tix_DItemCalculateSize(Tix_DItem * iPtr)
 {
     iPtr->base.diTypePtr->calculateSizeProc(iPtr);
 }
 
-char * Tix_DItemComponent(iPtr, x, y)
-    Tix_DItem * iPtr;
-    int x;
-    int y;
+char * Tix_DItemComponent(Tix_DItem * iPtr, int x, int y)
 {
     return (iPtr->base.diTypePtr->componentProc(iPtr, x, y));
 }
@@ -172,8 +150,7 @@ char * Tix_DItemComponent(iPtr, x, y)
  *----------------------------------------------------------------------
  */
 void
-Tix_FreeArgumentList(argListPtr)
-    Tix_ArgumentList *argListPtr;
+Tix_FreeArgumentList(Tix_ArgumentList * argListPtr)
 {
     int i;
 
@@ -504,13 +481,7 @@ Tk_CustomOption tixConfigItemType = {
  *----------------------------------------------------------------------
  */
 LINKAGE int
-DItemParseProc(clientData, interp, tkwin, value, widRec,offset)
-    ClientData clientData;
-    Tcl_Interp *interp;
-    Tk_Window tkwin;
-    Tcl_Obj * value;
-    char *widRec;
-    int offset;
+DItemParseProc(ClientData clientData, Tcl_Interp * interp, Tk_Window tkwin, Tcl_Obj * value, char * widRec, int offset)
 {
     Tix_DItemInfo  *newPtr;
     Tix_DItemInfo **ptr = (Tix_DItemInfo **)(widRec + offset);
@@ -529,12 +500,7 @@ DItemParseProc(clientData, interp, tkwin, value, widRec,offset)
 }
 
 LINKAGE Tcl_Obj *
-DItemPrintProc(clientData, tkwin, widRec,offset, freeProcPtr)
-    ClientData clientData;
-    Tk_Window tkwin;
-    char *widRec;
-    int offset;
-    Tcl_FreeProc **freeProcPtr;
+DItemPrintProc(ClientData clientData, Tk_Window tkwin, char * widRec, int offset, Tcl_FreeProc ** freeProcPtr)
 {
     Tix_DItemInfo *diTypePtr = *((Tix_DItemInfo**)(widRec+offset));
 
@@ -557,11 +523,7 @@ DItemPrintProc(clientData, tkwin, widRec,offset, freeProcPtr)
 
 /* The priority is selected > disabled > active > normal */
 
-void TixGetColorDItemGC(iPtr, backGC_ret, foreGC_ret, flags)
-    Tix_DItem * iPtr;
-    GC * backGC_ret;
-    GC * foreGC_ret;
-    int flags;
+void TixGetColorDItemGC(Tix_DItem * iPtr, GC * backGC_ret, GC * foreGC_ret, int flags)
 {
     TixColorStyle * stylePtr = (TixColorStyle *) iPtr->base.stylePtr;
 
@@ -605,16 +567,7 @@ void TixGetColorDItemGC(iPtr, backGC_ret, foreGC_ret, flags)
  *----------------------------------------------------------------------
  */
 void
-TixDItemGetAnchor(anchor, x, y, cav_w, cav_h, width, height, x_ret, y_ret)
-    Tk_Anchor anchor;
-    int x;
-    int y;
-    int cav_w;
-    int cav_h;
-    int width;
-    int height;
-    int * x_ret;
-    int * y_ret;
+TixDItemGetAnchor(Tk_Anchor anchor, int x, int y, int cav_w, int cav_h, int width, int height, int * x_ret, int * y_ret)
 {
     if (width > cav_w) {
 	* x_ret = x;
@@ -656,15 +609,7 @@ TixDItemGetAnchor(anchor, x, y, cav_w, cav_h, width, height, x_ret, y_ret)
     }
 }
 
-void Tix_DItemDrawBackground(pixmap, gc, iPtr, x, y, width, height, flags)
-    Pixmap pixmap;
-    GC gc;
-    Tix_DItem * iPtr;
-    int x;
-    int y;
-    int width;
-    int height;
-    int flags;
+void Tix_DItemDrawBackground(Pixmap pixmap, GC gc, Tix_DItem * iPtr, int x, int y, int width, int height, int flags)
 {
     GC foreGC, backGC;
 

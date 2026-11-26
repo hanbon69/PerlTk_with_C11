@@ -11,24 +11,13 @@ static Tcl_Obj *   DItemStylePrintProc _ANSI_ARGS_((
 		int offset, Tcl_FreeProc **freeProcPtr));
 
 static int
-DItemStyleParseProc(clientData, interp, tkwin, value, widRec,offset)
-    ClientData clientData;
-    Tcl_Interp *interp;
-    Tk_Window tkwin;
-    Tcl_Obj * value;
-    char *widRec;
-    int offset;
+DItemStyleParseProc(ClientData clientData, Tcl_Interp * interp, Tk_Window tkwin, Tcl_Obj * value, char * widRec, int offset)
 {
  return TixDItemStyleParseProc(clientData, interp, tkwin, value, widRec,offset);
 }
 
 static Tcl_Obj *
-DItemStylePrintProc(clientData, tkwin, widRec,offset, freeProcPtr)
-    ClientData clientData;
-    Tk_Window tkwin;
-    char *widRec;
-    int offset;
-    Tcl_FreeProc **freeProcPtr;
+DItemStylePrintProc(ClientData clientData, Tk_Window tkwin, char * widRec, int offset, Tcl_FreeProc ** freeProcPtr)
 {
  return TixDItemStylePrintProc(clientData, tkwin, widRec,offset, freeProcPtr);
 }

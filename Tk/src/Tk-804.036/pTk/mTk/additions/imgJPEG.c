@@ -364,8 +364,7 @@ static char *symbols[] = {
 
 
 static int
-load_jpeg_library(interp)
-    Tcl_Interp *interp;
+load_jpeg_library(Tcl_Interp * interp)
 {
     struct jpeg_compress_struct *cinfo; /* libjpeg's parameter structure */
     struct my_error_mgr jerror;	/* for controlling libjpeg error handling */
@@ -499,177 +498,132 @@ JDIMENSION Imgjpeg_write_scanlines _ANSI_ARGS_((j_compress_ptr,
 			JSAMPARRAY, JDIMENSION));
 
 static int
-CreateCompress(cinfo, version, size)
-    j_compress_ptr cinfo;
-    int version;
-    size_t size;
+CreateCompress(j_compress_ptr cinfo, int version, size_t size)
 {
     return jpeg.create_compress(cinfo);
 }
 
 static int
-CreateDecompress(cinfo, version, size)
-    j_decompress_ptr cinfo;
-    int version;
-    size_t size;
+CreateDecompress(j_decompress_ptr cinfo, int version, size_t size)
 {
     return jpeg.create_decompress(cinfo);
 }
 
 int
-Imgjpeg_CreateCompress(cinfo, version, size)
-    j_compress_ptr cinfo;
-    int version;
-    size_t size;
+Imgjpeg_CreateCompress(j_compress_ptr cinfo, int version, size_t size)
 {
     return jpeg.CreateCompress(cinfo, version, size);
 }
 
 int
-Imgjpeg_CreateDecompress(cinfo, version, size)
-    j_decompress_ptr cinfo;
-    int version;
-    size_t size;
+Imgjpeg_CreateDecompress(j_decompress_ptr cinfo, int version, size_t size)
 {
     return jpeg.CreateDecompress(cinfo, version, size);
 }
 
 int
-Imgjpeg_resync_to_restart(a,b)
-    j_decompress_ptr a;
-    int b;
+Imgjpeg_resync_to_restart(j_decompress_ptr a, int b)
 {
     return jpeg.resync_to_restart(a,b);
 }
 
 JDIMENSION
-Imgjpeg_read_scanlines(a,b,c)
-    j_decompress_ptr a;
-    JSAMPARRAY b;
-    JDIMENSION c;
+Imgjpeg_read_scanlines(j_decompress_ptr a, JSAMPARRAY b, JDIMENSION c)
 {
     return jpeg.read_scanlines(a,b,c);
 }
 
 int
-Imgjpeg_set_colorspace(a,b)
-    j_compress_ptr a;
-    J_COLOR_SPACE b;
+Imgjpeg_set_colorspace(j_compress_ptr a, J_COLOR_SPACE b)
 {
     return jpeg.set_colorspace(a,b);
 }
 
 int
-Imgjpeg_set_defaults(a)
-    j_compress_ptr a;
+Imgjpeg_set_defaults(j_compress_ptr a)
 {
     return jpeg.set_defaults(a);
 }
 
 int
-Imgjpeg_start_decompress(a)
-    j_decompress_ptr a;
+Imgjpeg_start_decompress(j_decompress_ptr a)
 {
     return jpeg.start_decompress(a);
 }
 
 void
-Imgjpeg_destroy(a)
-    j_common_ptr a;
+Imgjpeg_destroy(j_common_ptr a)
 {
     jpeg.destroy(a);
 }
 
 struct jpeg_error_mgr *
-Imgjpeg_std_error(a)
-    struct jpeg_error_mgr *a;
+Imgjpeg_std_error(struct jpeg_error_mgr * a)
 {
     return jpeg.std_error(a);
 }
 
-JDIMENSION Imgjpeg_write_raw_data(a,b,c)
-    j_compress_ptr a;
-    JSAMPIMAGE b;
-    JDIMENSION c;
+JDIMENSION Imgjpeg_write_raw_data(j_compress_ptr a, JSAMPIMAGE b, JDIMENSION c)
 {
     return jpeg.write_raw_data(a,b,c);
 }
 
 void
-Imgjpeg_suppress_tables(a,b)
-    j_compress_ptr a;
-    boolean b;
+Imgjpeg_suppress_tables(j_compress_ptr a, boolean b)
 {
     jpeg.suppress_tables(a,b);
 }
 
 void
-Imgjpeg_abort(a)
-    j_common_ptr a;
+Imgjpeg_abort(j_common_ptr a)
 {
     jpeg.abort(a);
 }
 
 int
-Imgjpeg_read_header(a,b)
-    j_decompress_ptr a;
-    int b;
+Imgjpeg_read_header(j_decompress_ptr a, int b)
 {
     return jpeg.read_header(a,b);
 }
 
 int
-Imgjpeg_start_compress(a,b)
-    j_compress_ptr a;
-    int b;
+Imgjpeg_start_compress(j_compress_ptr a, int b)
 {
     return jpeg.start_compress(a,b);
 }
 
 void
-Imgjpeg_write_tables(a)
-    j_compress_ptr a;
+Imgjpeg_write_tables(j_compress_ptr a)
 {
     jpeg.write_tables(a);
 }
 
 int
-Imgjpeg_finish_decompress(a)
-    j_decompress_ptr a;
+Imgjpeg_finish_decompress(j_decompress_ptr a)
 {
     return jpeg.finish_decompress(a);
 }
 
 int
-Imgjpeg_finish_compress(a)
-    j_compress_ptr a;
+Imgjpeg_finish_compress(j_compress_ptr a)
 {
     return jpeg.finish_compress(a);
 }
 
 JDIMENSION
-Imgjpeg_read_raw_data(a,b,c)
-    j_decompress_ptr a;
-    JSAMPIMAGE b;
-    JDIMENSION c;
+Imgjpeg_read_raw_data(j_decompress_ptr a, JSAMPIMAGE b, JDIMENSION c)
 {
     return jpeg.read_raw_data(a,b,c);
 }
 
 int
-Imgjpeg_set_quality(a,b,c)
-    j_compress_ptr a;
-    int b;
-    int c;
+Imgjpeg_set_quality(j_compress_ptr a, int b, int c)
 {
     return jpeg.set_quality(a,b,c);
 }
 
 JDIMENSION
-Imgjpeg_write_scanlines(a,b,c)
-    j_compress_ptr a;
-    JSAMPARRAY b;
-    JDIMENSION c;
+Imgjpeg_write_scanlines(j_compress_ptr a, JSAMPARRAY b, JDIMENSION c)
 {
     return jpeg.write_scanlines(a,b,c);
 }
@@ -1238,11 +1192,7 @@ CommonReadJPEG(interp, cinfo, formatString, imageHandle, destX, destY,
  */
 
 static int
-FileWriteJPEG(interp, fileName, formatString, blockPtr)
-    Tcl_Interp *interp;
-    char *fileName;
-    char *formatString;
-    Tk_PhotoImageBlock *blockPtr;
+FileWriteJPEG(Tcl_Interp * interp, char * fileName, char * formatString, Tk_PhotoImageBlock * blockPtr)
 {
     struct jpeg_compress_struct cinfo; /* libjpeg's parameter structure */
     struct my_error_mgr jerror;	/* for controlling libjpeg error handling */
@@ -1316,11 +1266,7 @@ FileWriteJPEG(interp, fileName, formatString, blockPtr)
  */
 
 static int
-StringWriteJPEG(interp, dataPtr, formatString, blockPtr)
-    Tcl_Interp *interp;
-    Tcl_DString *dataPtr;
-    char *formatString;
-    Tk_PhotoImageBlock *blockPtr;
+StringWriteJPEG(Tcl_Interp * interp, Tcl_DString * dataPtr, char * formatString, Tk_PhotoImageBlock * blockPtr)
 {
     struct jpeg_compress_struct cinfo; /* libjpeg's parameter structure */
     struct my_error_mgr jerror;	/* for controlling libjpeg error handling */
@@ -1373,11 +1319,7 @@ StringWriteJPEG(interp, dataPtr, formatString, blockPtr)
  */
 
 static int
-CommonWriteJPEG(interp, cinfo, formatString, blockPtr)
-    Tcl_Interp *interp;
-    j_compress_ptr cinfo;
-    char *formatString;
-    Tk_PhotoImageBlock *blockPtr;
+CommonWriteJPEG(Tcl_Interp * interp, j_compress_ptr cinfo, char * formatString, Tk_PhotoImageBlock * blockPtr)
 {
     JSAMPROW row_pointer[1];	/* pointer to original data scanlines */
     JSAMPARRAY buffer;		/* Intermediate row buffer */
@@ -1499,9 +1441,7 @@ CommonWriteJPEG(interp, cinfo, formatString, blockPtr)
  * libjpeg source manager for reading from base64-encoded strings.
  */
 static void
-jpeg_obj_src (cinfo, dataObj)
-    j_decompress_ptr cinfo;
-    struct Tcl_Obj *dataObj;
+jpeg_obj_src (j_decompress_ptr cinfo, struct Tcl_Obj * dataObj)
 {
   str_src_ptr src;
 
@@ -1523,8 +1463,7 @@ jpeg_obj_src (cinfo, dataObj)
 }
 
 static boolean
-str_fill_input_buffer(cinfo)
-    j_decompress_ptr cinfo;
+str_fill_input_buffer(j_decompress_ptr cinfo)
 {
   str_src_ptr src = (str_src_ptr) cinfo->src;
   int nbytes;
@@ -1550,9 +1489,7 @@ str_fill_input_buffer(cinfo)
 }
 
 static void
-str_skip_input_data(cinfo, num_bytes)
-    j_decompress_ptr cinfo;
-    long num_bytes;
+str_skip_input_data(j_decompress_ptr cinfo, long num_bytes)
 {
   str_src_ptr src = (str_src_ptr) cinfo->src;
 
@@ -1567,8 +1504,7 @@ str_skip_input_data(cinfo, num_bytes)
 }
 
 static void
-dummy_source(cinfo)
-    j_decompress_ptr cinfo;
+dummy_source(j_decompress_ptr cinfo)
 {
   /* no work necessary here */
 }
@@ -1577,9 +1513,7 @@ dummy_source(cinfo)
  * libjpeg source manager for reading from channels.
  */
 static void
-jpeg_channel_src (cinfo, chan)
-    j_decompress_ptr cinfo;
-    Tcl_Channel chan;
+jpeg_channel_src (j_decompress_ptr cinfo, Tcl_Channel chan)
 {
   chan_src_ptr src;
 
@@ -1601,15 +1535,13 @@ jpeg_channel_src (cinfo, chan)
 }
 
 static void
-chan_init_source(cinfo)
-    j_decompress_ptr cinfo;
+chan_init_source(j_decompress_ptr cinfo)
 {
   /* no work necessary here */
 }
 
 static boolean
-chan_fill_input_buffer(cinfo)
-    j_decompress_ptr cinfo;
+chan_fill_input_buffer(j_decompress_ptr cinfo)
 {
   chan_src_ptr src = (chan_src_ptr) cinfo->src;
   int nbytes;
@@ -1631,9 +1563,7 @@ chan_fill_input_buffer(cinfo)
 }
 
 static void
-chan_skip_input_data(cinfo, num_bytes)
-    j_decompress_ptr cinfo;
-    long num_bytes;
+chan_skip_input_data(j_decompress_ptr cinfo, long num_bytes)
 {
   chan_src_ptr src = (chan_src_ptr) cinfo->src;
 
@@ -1648,8 +1578,7 @@ chan_skip_input_data(cinfo, num_bytes)
 }
 
 static void
-chan_term_source(cinfo)
-    j_decompress_ptr cinfo;
+chan_term_source(j_decompress_ptr cinfo)
 {
   /* no work necessary here */
 }
@@ -1658,9 +1587,7 @@ chan_term_source(cinfo)
  * libjpeg destination manager for writing to base64-encoded strings.
  */
 static void
-jpeg_string_dest (cinfo, dstring)
-    j_compress_ptr cinfo;
-    Tcl_DString* dstring;
+jpeg_string_dest (j_compress_ptr cinfo, Tcl_DString* dstring)
 {
   str_dest_ptr dest;
 
@@ -1678,8 +1605,7 @@ jpeg_string_dest (cinfo, dstring)
 }
 
 static void
-str_init_destination (cinfo)
-    j_compress_ptr cinfo;
+str_init_destination (j_compress_ptr cinfo)
 {
   str_dest_ptr dest = (str_dest_ptr) cinfo->dest;
 
@@ -1692,8 +1618,7 @@ str_init_destination (cinfo)
 }
 
 static boolean
-str_empty_output_buffer (cinfo)
-    j_compress_ptr cinfo;
+str_empty_output_buffer (j_compress_ptr cinfo)
 {
   str_dest_ptr dest = (str_dest_ptr) cinfo->dest;
 
@@ -1708,8 +1633,7 @@ str_empty_output_buffer (cinfo)
 }
 
 static void
-str_term_destination (cinfo)
-    j_compress_ptr cinfo;
+str_term_destination (j_compress_ptr cinfo)
 {
   str_dest_ptr dest = (str_dest_ptr) cinfo->dest;
   int datacount = STRING_BUF_SIZE - (int) dest->pub.free_in_buffer;
@@ -1731,8 +1655,7 @@ str_term_destination (cinfo)
  */
 
 static void
-my_error_exit (cinfo)
-    j_common_ptr cinfo;
+my_error_exit (j_common_ptr cinfo)
 {
   struct my_error_mgr *myerr = (struct my_error_mgr *) cinfo->err;
   /* Exit back to outer level */
@@ -1740,9 +1663,7 @@ my_error_exit (cinfo)
 }
 
 static void
-append_jpeg_message (interp, cinfo)
-    Tcl_Interp *interp;
-    j_common_ptr cinfo;
+append_jpeg_message (Tcl_Interp * interp, j_common_ptr cinfo)
 {
   /* Append libjpeg error message to interp->result */
   char buffer[JMSG_LENGTH_MAX];
@@ -1751,8 +1672,7 @@ append_jpeg_message (interp, cinfo)
 }
 
 static void
-my_output_message (cinfo)
-    j_common_ptr cinfo;
+my_output_message (j_common_ptr cinfo)
 {
   /* Override libjpeg's output_message to do nothing.
    * This ensures that warning messages will not appear on stderr,

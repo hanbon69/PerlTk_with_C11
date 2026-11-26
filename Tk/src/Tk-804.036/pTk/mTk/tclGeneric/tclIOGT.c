@@ -559,9 +559,7 @@ TransformBlockModeProc (instanceData, mode)
  */
 
 static int
-TransformCloseProc (instanceData, interp)
-    ClientData  instanceData;
-    Tcl_Interp* interp;
+TransformCloseProc (ClientData instanceData, Tcl_Interp* interp)
 {
     TransformChannelData* dataPtr = (TransformChannelData*) instanceData;
 
@@ -640,11 +638,7 @@ TransformCloseProc (instanceData, interp)
  */
 
 static int
-TransformInputProc (instanceData, buf, toRead, errorCodePtr)
-    ClientData instanceData;
-    char*      buf;
-    int	       toRead;
-    int*       errorCodePtr;
+TransformInputProc (ClientData instanceData, char* buf, int toRead, int* errorCodePtr)
 {
     TransformChannelData* dataPtr = (TransformChannelData*) instanceData;
     int gotBytes, read, res, copied;
@@ -795,11 +789,7 @@ TransformInputProc (instanceData, buf, toRead, errorCodePtr)
  */
 
 static int
-TransformOutputProc (instanceData, buf, toWrite, errorCodePtr)
-    ClientData instanceData;
-    CONST char*      buf;
-    int        toWrite;
-    int*       errorCodePtr;
+TransformOutputProc (ClientData instanceData, CONST char* buf, int toWrite, int* errorCodePtr)
 {
     TransformChannelData* dataPtr = (TransformChannelData*) instanceData;
     int res;
@@ -1006,11 +996,7 @@ TransformWideSeekProc (instanceData, offset, mode, errorCodePtr)
  */
 
 static int
-TransformSetOptionProc (instanceData, interp, optionName, value)
-    ClientData instanceData;
-    Tcl_Interp *interp;
-    CONST char *optionName;
-    CONST char *value;
+TransformSetOptionProc (ClientData instanceData, Tcl_Interp * interp, CONST char * optionName, CONST char * value)
 {
     TransformChannelData* dataPtr = (TransformChannelData*) instanceData;
     Tcl_Channel downChan = Tcl_GetStackedChannel(dataPtr->self);
@@ -1044,11 +1030,7 @@ TransformSetOptionProc (instanceData, interp, optionName, value)
  */
 
 static int
-TransformGetOptionProc (instanceData, interp, optionName, dsPtr)
-    ClientData   instanceData;
-    Tcl_Interp*  interp;
-    CONST char*        optionName;
-    Tcl_DString* dsPtr;
+TransformGetOptionProc (ClientData instanceData, Tcl_Interp* interp, CONST char* optionName, Tcl_DString* dsPtr)
 {
     TransformChannelData* dataPtr = (TransformChannelData*) instanceData;
     Tcl_Channel downChan = Tcl_GetStackedChannel(dataPtr->self);

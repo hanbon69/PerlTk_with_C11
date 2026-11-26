@@ -276,8 +276,7 @@ ForgetSyncObject(objPtr, recPtr)
  */
 
 void
-TclRememberMutex(mutexPtr)
-    Tcl_Mutex *mutexPtr;
+TclRememberMutex(Tcl_Mutex * mutexPtr)
 {
     RememberSyncObject((char *)mutexPtr, &mutexRecord);
 }
@@ -300,8 +299,7 @@ TclRememberMutex(mutexPtr)
  */
 
 void
-Tcl_MutexFinalize(mutexPtr)
-    Tcl_Mutex *mutexPtr;
+Tcl_MutexFinalize(Tcl_Mutex * mutexPtr)
 {
 #ifdef TCL_THREADS
     TclpFinalizeMutex(mutexPtr);
@@ -326,8 +324,7 @@ Tcl_MutexFinalize(mutexPtr)
  */
 
 void
-TclRememberDataKey(keyPtr)
-    Tcl_ThreadDataKey *keyPtr;
+TclRememberDataKey(Tcl_ThreadDataKey * keyPtr)
 {
     RememberSyncObject((char *)keyPtr, &keyRecord);
 }
@@ -349,8 +346,7 @@ TclRememberDataKey(keyPtr)
  */
 
 void
-TclRememberCondition(condPtr)
-    Tcl_Condition *condPtr;
+TclRememberCondition(Tcl_Condition * condPtr)
 {
     RememberSyncObject((char *)condPtr, &condRecord);
 }
@@ -373,8 +369,7 @@ TclRememberCondition(condPtr)
  */
 
 void
-Tcl_ConditionFinalize(condPtr)
-    Tcl_Condition *condPtr;
+Tcl_ConditionFinalize(Tcl_Condition * condPtr)
 {
 #ifdef TCL_THREADS
     TclpFinalizeCondition(condPtr);
@@ -515,8 +510,7 @@ TclFinalizeSynchronization()
  */
 
 void
-Tcl_ExitThread(status)
-    int status;
+Tcl_ExitThread(int status)
 {
     Tcl_FinalizeThread();
 #ifdef TCL_THREADS
@@ -556,22 +550,19 @@ Tcl_ConditionWait(condPtr, mutexPtr, timePtr)
 
 #undef Tcl_ConditionNotify
 void
-Tcl_ConditionNotify(condPtr)
-    Tcl_Condition *condPtr;
+Tcl_ConditionNotify(Tcl_Condition * condPtr)
 {
 }
 
 #undef Tcl_MutexLock
 void
-Tcl_MutexLock(mutexPtr)
-    Tcl_Mutex *mutexPtr;
+Tcl_MutexLock(Tcl_Mutex * mutexPtr)
 {
 }
 
 #undef Tcl_MutexUnlock
 void
-Tcl_MutexUnlock(mutexPtr)
-    Tcl_Mutex *mutexPtr;
+Tcl_MutexUnlock(Tcl_Mutex * mutexPtr)
 {
 }
 #endif

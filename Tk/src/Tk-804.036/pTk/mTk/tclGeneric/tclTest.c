@@ -4562,8 +4562,7 @@ TestsaveresultCmd(dummy, interp, objc, objv)
  */
 
 static void
-TestsaveresultFree(blockPtr)
-    char *blockPtr;
+TestsaveresultFree(char * blockPtr)
 {
     freeCount++;
 }
@@ -4642,9 +4641,7 @@ TeststatprocCmd (dummy, interp, argc, argv)
     return retVal;
 }
 
-static int PretendTclpStat(path, buf)
-    CONST char *path;
-    struct stat *buf;
+static int PretendTclpStat(CONST char * path, struct stat * buf)
 {
     int ret;
     Tcl_Obj *pathPtr = Tcl_NewStringObj(path, -1);
@@ -4725,9 +4722,7 @@ static int PretendTclpStat(path, buf)
  */
 
 static int
-TestStatProc1(path, buf)
-    CONST char *path;
-    struct stat *buf;
+TestStatProc1(CONST char * path, struct stat * buf)
 {
     memset(buf, 0, sizeof(struct stat));
     buf->st_size = 1234;
@@ -4736,9 +4731,7 @@ TestStatProc1(path, buf)
 
 
 static int
-TestStatProc2(path, buf)
-    CONST char *path;
-    struct stat *buf;
+TestStatProc2(CONST char * path, struct stat * buf)
 {
     memset(buf, 0, sizeof(struct stat));
     buf->st_size = 2345;
@@ -4747,9 +4740,7 @@ TestStatProc2(path, buf)
 
 
 static int
-TestStatProc3(path, buf)
-    CONST char *path;
-    struct stat *buf;
+TestStatProc3(CONST char * path, struct stat * buf)
 {
     memset(buf, 0, sizeof(struct stat));
     buf->st_size = 3456;
@@ -4947,9 +4938,7 @@ TestaccessprocCmd (dummy, interp, argc, argv)
     return retVal;
 }
 
-static int PretendTclpAccess(path, mode)
-    CONST char *path;
-    int mode;
+static int PretendTclpAccess(CONST char * path, int mode)
 {
     int ret;
     Tcl_Obj *pathPtr = Tcl_NewStringObj(path, -1);
@@ -4960,27 +4949,21 @@ static int PretendTclpAccess(path, mode)
 }
 
 static int
-TestAccessProc1(path, mode)
-    CONST char *path;
-    int mode;
+TestAccessProc1(CONST char * path, int mode)
 {
     return ((strstr(path, "testAccess1%.fil") == NULL) ? -1 : 0);
 }
 
 
 static int
-TestAccessProc2(path, mode)
-    CONST char *path;
-    int mode;
+TestAccessProc2(CONST char * path, int mode)
 {
     return ((strstr(path, "testAccess2%.fil") == NULL) ? -1 : 0);
 }
 
 
 static int
-TestAccessProc3(path, mode)
-    CONST char *path;
-    int mode;
+TestAccessProc3(CONST char * path, int mode)
 {
     return ((strstr(path, "testAccess3%.fil") == NULL) ? -1 : 0);
 }
@@ -6033,10 +6016,7 @@ TestReportDupInternalRep(ClientData clientData) {
 }
 
 static void
-TestReport(cmd, path, arg2)
-    CONST char* cmd;
-    Tcl_Obj* path;
-    Tcl_Obj* arg2;
+TestReport(CONST char* cmd, Tcl_Obj* path, Tcl_Obj* arg2)
 {
     Tcl_Interp* interp = (Tcl_Interp*) Tcl_FSData(&testReportingFilesystem);
     if (interp == NULL) {
@@ -6126,8 +6106,7 @@ TestReportMatchInDirectory(interp, resultPtr, dirPtr, pattern, types)
     }
 }
 static int
-TestReportChdir(dirName)
-    Tcl_Obj *dirName;
+TestReportChdir(Tcl_Obj * dirName)
 {
     TestReport("chdir",dirName,NULL);
     return Tcl_FSChdir(TestReportGetNativePath(dirName));
@@ -6220,9 +6199,7 @@ TestReportRemoveDirectory(path, recursive, errorPtr)
 				 errorPtr);
 }
 static CONST char**
-TestReportFileAttrStrings(fileName, objPtrRef)
-    Tcl_Obj* fileName;
-    Tcl_Obj** objPtrRef;
+TestReportFileAttrStrings(Tcl_Obj* fileName, Tcl_Obj** objPtrRef)
 {
     TestReport("fileattributestrings",fileName,NULL);
     return Tcl_FSFileAttrStrings(TestReportGetNativePath(fileName), objPtrRef);
@@ -6250,18 +6227,13 @@ TestReportFileAttrsSet(interp, index, fileName, objPtr)
 			      TestReportGetNativePath(fileName), objPtr);
 }
 static int
-TestReportUtime (fileName, tval)
-    Tcl_Obj* fileName;
-    struct utimbuf *tval;
+TestReportUtime (Tcl_Obj* fileName, struct utimbuf * tval)
 {
     TestReport("utime",fileName,NULL);
     return Tcl_FSUtime(TestReportGetNativePath(fileName), tval);
 }
 static int
-TestReportNormalizePath(interp, pathPtr, nextCheckpoint)
-    Tcl_Interp *interp;
-    Tcl_Obj *pathPtr;
-    int nextCheckpoint;
+TestReportNormalizePath(Tcl_Interp * interp, Tcl_Obj * pathPtr, int nextCheckpoint)
 {
     TestReport("normalizepath",pathPtr,NULL);
     return nextCheckpoint;

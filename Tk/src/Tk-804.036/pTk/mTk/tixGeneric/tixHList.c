@@ -1498,10 +1498,7 @@ static int Tix_HLBBox(interp, wPtr, chPtr)
     }
 }
 
-static int Tix_HLSeeElement(wPtr, chPtr, callRedraw)
-    WidgetPtr wPtr;
-    HListElement * chPtr;
-    int callRedraw;
+static int Tix_HLSeeElement(WidgetPtr wPtr, HListElement * chPtr, int callRedraw)
 {
     int x, y;
     int cXSize, cYSize;		/* element size */
@@ -2260,8 +2257,7 @@ WidgetCmdDeletedProc(clientData)
  *--------------------------------------------------------------
  */
 void
-Tix_HLComputeGeometry(clientData)
-    ClientData clientData;
+Tix_HLComputeGeometry(ClientData clientData)
 {
     WidgetPtr wPtr = (WidgetPtr)clientData;
     int i, reqW, reqH;
@@ -2353,8 +2349,7 @@ Tix_HLComputeGeometry(clientData)
  *----------------------------------------------------------------------
  */
 void
-Tix_HLResizeWhenIdle(wPtr)
-    WidgetPtr wPtr;
+Tix_HLResizeWhenIdle(WidgetPtr wPtr)
 {
     if (wPtr->dispData.tkwin == NULL) {
 	panic("No tkwin");
@@ -2376,8 +2371,7 @@ Tix_HLResizeWhenIdle(wPtr)
  *----------------------------------------------------------------------
  */
 void
-Tix_HLResizeNow(wPtr)
-    WidgetPtr wPtr;
+Tix_HLResizeNow(WidgetPtr wPtr)
 {
     if (wPtr->resizing) {
 	wPtr->resizing = 0;
@@ -2392,8 +2386,7 @@ Tix_HLResizeNow(wPtr)
  *----------------------------------------------------------------------
  */
 void
-Tix_HLCancelResizeWhenIdle(wPtr)
-    WidgetPtr wPtr;
+Tix_HLCancelResizeWhenIdle(WidgetPtr wPtr)
 {
     if (wPtr->resizing) {
 	wPtr->resizing = 0;
@@ -2407,8 +2400,7 @@ Tix_HLCancelResizeWhenIdle(wPtr)
  *----------------------------------------------------------------------
  */
 static void
-RedrawWhenIdle(wPtr)
-    WidgetPtr wPtr;
+RedrawWhenIdle(WidgetPtr wPtr)
 {
     if (wPtr->dispData.tkwin == NULL) {
 	panic("No tkwin");
@@ -2427,8 +2419,7 @@ RedrawWhenIdle(wPtr)
  *----------------------------------------------------------------------
  */
 static void
-CancelRedrawWhenIdle(wPtr)
-    WidgetPtr wPtr;
+CancelRedrawWhenIdle(WidgetPtr wPtr)
 {
 
     if (wPtr->redrawing) {
@@ -2444,8 +2435,7 @@ CancelRedrawWhenIdle(wPtr)
  *	changes its size.
  *----------------------------------------------------------------------
  */
-static void DItemSizeChangedProc(iPtr)
-    Tix_DItem *iPtr;
+static void DItemSizeChangedProc(Tix_DItem * iPtr)
 {
     HLItemTypeInfo * info = (HLItemTypeInfo *)iPtr->base.clientData;
     HListColumn * colPtr;
@@ -2503,12 +2493,7 @@ static void DItemSizeChangedProc(iPtr)
  *--------------------------------------------------------------
  */
 static HListElement *
-AllocElement(wPtr, parent, pathName, name, ditemType)
-    WidgetPtr wPtr;
-    HListElement * parent;
-    char * pathName;
-    char * name;
-    char * ditemType;
+AllocElement(WidgetPtr wPtr, HListElement * parent, char * pathName, char * name, char * ditemType)
 {
     HListElement      * chPtr;
     Tcl_HashEntry     * hashPtr;
@@ -2589,9 +2574,7 @@ AllocElement(wPtr, parent, pathName, name, ditemType)
 }
 
 static void
-FreeElement(wPtr, chPtr)
-    WidgetPtr wPtr;
-    HListElement * chPtr;
+FreeElement(WidgetPtr wPtr, HListElement * chPtr)
 {
     Tcl_HashEntry * hashPtr;
     int i;
@@ -3041,9 +3024,7 @@ ConfigElement(wPtr, chPtr, argc, argv, flags, forced)
  *	None
  *--------------------------------------------------------------
  */
-static HListElement * FindElementAtPosition(wPtr, y)
-    WidgetPtr wPtr;
-    int y;
+static HListElement * FindElementAtPosition(WidgetPtr wPtr, int y)
 {
     HListElement * chPtr = wPtr->root;
     int top = 0;
@@ -3143,10 +3124,7 @@ static HListElement * FindElementAtPosition(wPtr, y)
  *	None
  *--------------------------------------------------------------
  */
-HListElement * Tix_HLFindElement(interp, wPtr, pathName)
-    Tcl_Interp * interp;
-    WidgetPtr wPtr;
-    char * pathName;
+HListElement * Tix_HLFindElement(Tcl_Interp * interp, WidgetPtr wPtr, char * pathName)
 {
     Tcl_HashEntry     * hashPtr;
 
@@ -3182,11 +3160,7 @@ HListElement * Tix_HLFindElement(interp, wPtr, pathName)
  *	Whether the selection was actually changed
  *--------------------------------------------------------------
  */
-static int SelectionModifyRange(wPtr, from, to, select)
-    WidgetPtr wPtr;
-    HListElement * from;
-    HListElement * to;
-    int select;
+static int SelectionModifyRange(WidgetPtr wPtr, HListElement * from, HListElement * to, int select)
 {
     int changed = 0;
 
@@ -3251,9 +3225,7 @@ static int SelectionModifyRange(wPtr, from, to, select)
  *
  *--------------------------------------------------------------
  */
-int Tix_HLElementTopOffset(wPtr, chPtr)
-    WidgetPtr wPtr;
-    HListElement * chPtr;
+int Tix_HLElementTopOffset(WidgetPtr wPtr, HListElement * chPtr)
 {
     int top;
     HListElement * ptr;
@@ -3283,9 +3255,7 @@ int Tix_HLElementTopOffset(wPtr, chPtr)
  *
  *--------------------------------------------------------------
  */
-int Tix_HLElementLeftOffset(wPtr, chPtr)
-    WidgetPtr wPtr;
-    HListElement * chPtr;
+int Tix_HLElementLeftOffset(WidgetPtr wPtr, HListElement * chPtr)
 {
     int left;
 
@@ -3308,10 +3278,7 @@ int Tix_HLElementLeftOffset(wPtr, chPtr)
  *
  *--------------------------------------------------------------
  */
-static int CurSelection(interp, wPtr, chPtr)
-    Tcl_Interp * interp;
-    WidgetPtr wPtr;
-    HListElement * chPtr;
+static int CurSelection(Tcl_Interp * interp, WidgetPtr wPtr, HListElement * chPtr)
 {
     HListElement * ptr;
 
@@ -3346,9 +3313,7 @@ static int CurSelection(interp, wPtr, chPtr)
  *	The element and all its ancestores are marked dirty
  *--------------------------------------------------------------
  */
-void Tix_HLMarkElementDirty(wPtr, chPtr)
-    WidgetPtr wPtr;
-    HListElement *chPtr;
+void Tix_HLMarkElementDirty(WidgetPtr wPtr, HListElement * chPtr)
 {
     HListElement *ptr;
 
@@ -3373,10 +3338,7 @@ void Tix_HLMarkElementDirty(wPtr, chPtr)
  *--------------------------------------------------------------
  */
 
-static void ComputeElementGeometry(wPtr, chPtr, indent)
-    WidgetPtr wPtr;
-    HListElement *chPtr;
-    int indent;
+static void ComputeElementGeometry(WidgetPtr wPtr, HListElement * chPtr, int indent)
 {
     HListElement *ptr;
     int i;
@@ -3436,10 +3398,7 @@ static void ComputeElementGeometry(wPtr, chPtr, indent)
  *	The chPtr->height fields are updated.
  *--------------------------------------------------------------
  */
-static void ComputeOneElementGeometry(wPtr, chPtr, indent)
-    WidgetPtr wPtr;
-    HListElement *chPtr;
-    int indent;
+static void ComputeOneElementGeometry(WidgetPtr wPtr, HListElement * chPtr, int indent)
 {
     int i;
 
@@ -3482,9 +3441,7 @@ static void ComputeOneElementGeometry(wPtr, chPtr, indent)
  *	The chPtr->branchX and chPtr->branchY fields are updated.
  *--------------------------------------------------------------
  */
-static void ComputeBranchPosition(wPtr, chPtr)
-    WidgetPtr wPtr;
-    HListElement *chPtr;
+static void ComputeBranchPosition(WidgetPtr wPtr, HListElement * chPtr)
 {
     Tix_DItem * iPtr = chPtr->col[0].iPtr;
     int branchX, branchY;
@@ -3760,14 +3717,7 @@ WidgetDisplay(clientData)
  * DrawElements --
  *--------------------------------------------------------------
  */
-static void DrawElements(wPtr, pixmap, gc, chPtr, x, y, xOffset)
-    WidgetPtr wPtr;
-    Pixmap pixmap;
-    GC gc;
-    HListElement * chPtr;
-    int x;
-    int y;
-    int xOffset;
+static void DrawElements(WidgetPtr wPtr, Pixmap pixmap, GC gc, HListElement * chPtr, int x, int y, int xOffset)
 {
     HListElement * ptr, * lastVisible;
     int myIconX = 0, myIconY = 0;		/* center of my icon */
@@ -3929,14 +3879,7 @@ static void DrawElements(wPtr, pixmap, gc, chPtr, x, y, xOffset)
  * DrawOneElement --
  *--------------------------------------------------------------
  */
-static void DrawOneElement(wPtr, pixmap, gc, chPtr, x, y, xOffset)
-    WidgetPtr wPtr;
-    Pixmap pixmap;
-    GC gc;
-    HListElement * chPtr;
-    int x;
-    int y;
-    int xOffset;
+static void DrawOneElement(WidgetPtr wPtr, Pixmap pixmap, GC gc, HListElement * chPtr, int x, int y, int xOffset)
 {
     int i;
     int flags = TIX_DITEM_NORMAL_FG, bgFlags = 0;
@@ -4068,9 +4011,7 @@ static void DrawOneElement(wPtr, pixmap, gc, chPtr, x, y, xOffset)
  * SelectionAdd --
  *--------------------------------------------------------------
  */
-static void SelectionAdd(wPtr, chPtr)
-    WidgetPtr wPtr;
-    HListElement * chPtr;
+static void SelectionAdd(WidgetPtr wPtr, HListElement * chPtr)
 {
     if (chPtr->selected) {		/* sanity check */
 	return;
@@ -4085,9 +4026,7 @@ static void SelectionAdd(wPtr, chPtr)
  * HL_SelectionClear --
  *--------------------------------------------------------------
  */
-static void HL_SelectionClear(wPtr, chPtr)
-    WidgetPtr wPtr;
-    HListElement * chPtr;
+static void HL_SelectionClear(WidgetPtr wPtr, HListElement * chPtr)
 {
     if (! chPtr->selected) {		/* sanity check */
 	return;
@@ -4102,10 +4041,7 @@ static void HL_SelectionClear(wPtr, chPtr)
  * HL_SelectionClearAll --
  *--------------------------------------------------------------
  */
-static void HL_SelectionClearAll(wPtr, chPtr, changed_ret)
-    WidgetPtr wPtr;
-    HListElement * chPtr;
-    int * changed_ret;
+static void HL_SelectionClearAll(WidgetPtr wPtr, HListElement * chPtr, int * changed_ret)
 {
     HListElement * ptr;
 
@@ -4139,9 +4075,7 @@ static void HL_SelectionClearAll(wPtr, chPtr, changed_ret)
  *	has changed.
  *--------------------------------------------------------------
  */
-static void SelectionNotifyAncestors(wPtr, chPtr)
-    WidgetPtr wPtr;
-    HListElement * chPtr;
+static void SelectionNotifyAncestors(WidgetPtr wPtr, HListElement * chPtr)
 {
     chPtr->numSelectedChild ++;
 
@@ -4155,9 +4089,7 @@ static void SelectionNotifyAncestors(wPtr, chPtr)
     }
 }
 
-static void HL_SelectionClearNotifyAncestors(wPtr, chPtr)
-    WidgetPtr wPtr;
-    HListElement * chPtr;
+static void HL_SelectionClearNotifyAncestors(WidgetPtr wPtr, HListElement * chPtr)
 {
     chPtr->numSelectedChild --;
 
@@ -4175,9 +4107,7 @@ static void HL_SelectionClearNotifyAncestors(wPtr, chPtr)
  * DeleteOffsprings --
  *--------------------------------------------------------------
  */
-static void DeleteOffsprings(wPtr, chPtr)
-    WidgetPtr wPtr;
-    HListElement * chPtr;
+static void DeleteOffsprings(WidgetPtr wPtr, HListElement * chPtr)
 {
     HListElement * ptr;
     HListElement * toFree;
@@ -4199,9 +4129,7 @@ static void DeleteOffsprings(wPtr, chPtr)
  * DeleteSiblings --
  *--------------------------------------------------------------
  */
-static void DeleteSiblings(wPtr, chPtr)
-    WidgetPtr wPtr;
-    HListElement * chPtr;
+static void DeleteSiblings(WidgetPtr wPtr, HListElement * chPtr)
 {
     HListElement * ptr;
 
@@ -4217,9 +4145,7 @@ static void DeleteSiblings(wPtr, chPtr)
  * DeleteNode --
  *--------------------------------------------------------------
  */
-static void DeleteNode(wPtr, chPtr)
-    WidgetPtr wPtr;
-    HListElement * chPtr;
+static void DeleteNode(WidgetPtr wPtr, HListElement * chPtr)
 {
     if (chPtr->parent == NULL) {
 	/*
@@ -4258,12 +4184,7 @@ static void DeleteNode(wPtr, chPtr)
  * UpdateOneScrollBar --
  *--------------------------------------------------------------
  */
-static void UpdateOneScrollBar(wPtr, command, total, window, first)
-    WidgetPtr wPtr;
-    LangCallback *command;
-    int total;
-    int window;
-    int first;
+static void UpdateOneScrollBar(WidgetPtr wPtr, LangCallback * command, int total, int window, int first)
 {
     double d_first, d_last;
 
@@ -4281,9 +4202,7 @@ static void UpdateOneScrollBar(wPtr, command, total, window, first)
  *  UpdateScrollBars
  *----------------------------------------------------------------------
  */
-static void UpdateScrollBars(wPtr, sizeChanged)
-    WidgetPtr wPtr;
-    int sizeChanged;
+static void UpdateScrollBars(WidgetPtr wPtr, int sizeChanged)
 {
     int total, window, first;
 
@@ -4323,9 +4242,7 @@ static void UpdateScrollBars(wPtr, sizeChanged)
  * XScrollByUnits
  *----------------------------------------------------------------------
  */
-static int XScrollByUnits(wPtr, count)
-    WidgetPtr wPtr;
-    int count;
+static int XScrollByUnits(WidgetPtr wPtr, int count)
 {
     return wPtr->leftPixel + count*wPtr->scrollUnit[0];
 }
@@ -4334,9 +4251,7 @@ static int XScrollByUnits(wPtr, count)
  * XScrollByPages
  *----------------------------------------------------------------------
  */
-static int XScrollByPages(wPtr, count)
-    WidgetPtr wPtr;
-    int count;
+static int XScrollByPages(WidgetPtr wPtr, int count)
 {
     return wPtr->leftPixel + count*Tk_Width(wPtr->dispData.tkwin);
 }
@@ -4345,9 +4260,7 @@ static int XScrollByPages(wPtr, count)
  * YScrollByUnits
  *----------------------------------------------------------------------
  */
-static int YScrollByUnits(wPtr, count)
-    WidgetPtr wPtr;
-    int count;
+static int YScrollByUnits(WidgetPtr wPtr, int count)
 {
     HListElement * chPtr;
     int height;
@@ -4367,9 +4280,7 @@ static int YScrollByUnits(wPtr, count)
  * YScrollByPages
  *----------------------------------------------------------------------
  */
-static int YScrollByPages(wPtr, count)
-    WidgetPtr wPtr;
-    int count;
+static int YScrollByPages(WidgetPtr wPtr, int count)
 {
     int window = Tk_Height(wPtr->dispData.tkwin)
       - 2*wPtr->borderWidth - 2*wPtr->highlightWidth;
@@ -4388,9 +4299,7 @@ static int YScrollByPages(wPtr, count)
  *	the bottom element will never be scrolled up by too much.
  *----------------------------------------------------------------------
  */
-static void CheckScrollBar(wPtr, which)
-    WidgetPtr wPtr;
-    int which;
+static void CheckScrollBar(WidgetPtr wPtr, int which)
 {
     int window;
     int total;
@@ -4435,12 +4344,7 @@ static void CheckScrollBar(wPtr, which)
  * Compute the fractions of a scroll-able widget.
  *
  */
-static void GetScrollFractions(total, window, first, first_ret, last_ret)
-    int total;
-    int window;
-    int first;
-    double * first_ret;
-    double * last_ret;
+static void GetScrollFractions(int total, int window, int first, double * first_ret, double * last_ret)
 {
     if (total == 0 || total < window) {
 	*first_ret = 0.0;
@@ -4457,9 +4361,7 @@ static void GetScrollFractions(total, window, first, first_ret, last_ret)
  *----------------------------------------------------------------------
  */
 static HListElement *
-FindNextEntry(wPtr, chPtr)
-    WidgetPtr wPtr;
-    HListElement * chPtr;
+FindNextEntry(WidgetPtr wPtr, HListElement * chPtr)
 {
     if (chPtr->childHead != NULL) {
 	return chPtr->childHead;
@@ -4486,9 +4388,7 @@ FindNextEntry(wPtr, chPtr)
  *----------------------------------------------------------------------
  */
 static HListElement *
-FindPrevEntry(wPtr, chPtr)
-    WidgetPtr wPtr;
-    HListElement * chPtr;
+FindPrevEntry(WidgetPtr wPtr, HListElement * chPtr)
 {
     if (chPtr->prev) {
 	/* Find the bottom of this sub-tree
@@ -4514,10 +4414,7 @@ FindPrevEntry(wPtr, chPtr)
  *----------------------------------------------------------------------
  */
 static void
-GetSelectedText(wPtr, chPtr, selection)
-     WidgetPtr wPtr;
-     HListElement * chPtr;
-     Tcl_DString * selection;
+GetSelectedText(WidgetPtr wPtr, HListElement * chPtr, Tcl_DString * selection)
 {
     register HListElement * ptr;
     int needTab, j;

@@ -51,8 +51,7 @@ static Tcl_PanicProc * CONST platformPanicProc = TclpPanic;
  */
 
 void
-Tcl_SetPanicProc(proc)
-    Tcl_PanicProc *proc;
+Tcl_SetPanicProc(Tcl_PanicProc * proc)
 {
     panicProc = proc;
 }

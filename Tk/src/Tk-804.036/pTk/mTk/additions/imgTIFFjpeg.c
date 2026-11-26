@@ -195,8 +195,7 @@ static const TIFFFieldInfo jpegFieldInfo[] = {
 static void TIFFjpeg_error_exit _ANSI_ARGS_((j_common_ptr));
 
 static void
-TIFFjpeg_error_exit(cinfo)
-    j_common_ptr cinfo;
+TIFFjpeg_error_exit(j_common_ptr cinfo)
 {
 	JPEGState *sp = (JPEGState *) cinfo;	/* NB: cinfo assumed first */
 	char buffer[JMSG_LENGTH_MAX];
@@ -215,8 +214,7 @@ TIFFjpeg_error_exit(cinfo)
 
 static void TIFFjpeg_output_message _ANSI_ARGS_((j_common_ptr));
 static void
-TIFFjpeg_output_message(cinfo)
-    j_common_ptr cinfo;
+TIFFjpeg_output_message(j_common_ptr cinfo)
 {
 }
 
@@ -233,8 +231,7 @@ TIFFjpeg_output_message(cinfo)
 static int TIFFjpeg_create_compress _ANSI_ARGS_((JPEGState*));
 
 static int
-TIFFjpeg_create_compress(sp)
-    JPEGState* sp;
+TIFFjpeg_create_compress(JPEGState* sp)
 {
 	/* initialize JPEG error handling */
 	sp->cinfo.c.err = Imgjpeg_std_error(&sp->err);
@@ -249,8 +246,7 @@ TIFFjpeg_create_compress(sp)
 static int TIFFjpeg_create_decompress _ANSI_ARGS_((JPEGState*));
 
 static int
-TIFFjpeg_create_decompress(sp)
-    JPEGState* sp;
+TIFFjpeg_create_decompress(JPEGState* sp)
 {
 	/* initialize JPEG error handling */
 	sp->cinfo.d.err = Imgjpeg_std_error(&sp->err);
@@ -264,8 +260,7 @@ TIFFjpeg_create_decompress(sp)
 static int TIFFjpeg_set_defaults _ANSI_ARGS_((JPEGState*));
 
 static int
-TIFFjpeg_set_defaults(sp)
-    JPEGState* sp;
+TIFFjpeg_set_defaults(JPEGState* sp)
 {
 	return CALLVJPEG(sp, Imgjpeg_set_defaults(&sp->cinfo.c));
 }
@@ -273,9 +268,7 @@ TIFFjpeg_set_defaults(sp)
 static int TIFFjpeg_set_colorspace _ANSI_ARGS_((JPEGState*, J_COLOR_SPACE));
 
 static int
-TIFFjpeg_set_colorspace(sp, colorspace)
-    JPEGState* sp;
-    J_COLOR_SPACE colorspace;
+TIFFjpeg_set_colorspace(JPEGState* sp, J_COLOR_SPACE colorspace)
 {
 	return CALLVJPEG(sp, Imgjpeg_set_colorspace(&sp->cinfo.c, colorspace));
 }
@@ -283,10 +276,7 @@ TIFFjpeg_set_colorspace(sp, colorspace)
 
 static int TIFFjpeg_set_quality _ANSI_ARGS_((JPEGState*, int, boolean));
 static int
-TIFFjpeg_set_quality(sp, quality, force_baseline)
-    JPEGState* sp;
-    int quality;
-    boolean force_baseline;
+TIFFjpeg_set_quality(JPEGState* sp, int quality, boolean force_baseline)
 {
 	return CALLVJPEG(sp,
 	    Imgjpeg_set_quality(&sp->cinfo.c, quality, force_baseline));
@@ -295,18 +285,14 @@ TIFFjpeg_set_quality(sp, quality, force_baseline)
 
 static int TIFFjpeg_suppress_tables _ANSI_ARGS_((JPEGState*, boolean));
 static int
-TIFFjpeg_suppress_tables(sp, suppress)
-    JPEGState* sp;
-    boolean suppress;
+TIFFjpeg_suppress_tables(JPEGState* sp, boolean suppress)
 {
 	return CALLVJPEG(sp, Imgjpeg_suppress_tables(&sp->cinfo.c, suppress));
 }
 
 static int TIFFjpeg_start_compress _ANSI_ARGS_((JPEGState*, boolean));
 static int
-TIFFjpeg_start_compress(sp, write_all_tables)
-    JPEGState* sp;
-    boolean write_all_tables;
+TIFFjpeg_start_compress(JPEGState* sp, boolean write_all_tables)
 {
 	return CALLVJPEG(sp,
 	    Imgjpeg_start_compress(&sp->cinfo.c, write_all_tables));
@@ -314,10 +300,7 @@ TIFFjpeg_start_compress(sp, write_all_tables)
 
 static int TIFFjpeg_write_scanlines _ANSI_ARGS_((JPEGState*, JSAMPARRAY, int));
 static int
-TIFFjpeg_write_scanlines(sp, scanlines, num_lines)
-    JPEGState* sp;
-    JSAMPARRAY scanlines;
-    int num_lines;
+TIFFjpeg_write_scanlines(JPEGState* sp, JSAMPARRAY scanlines, int num_lines)
 {
 	return CALLJPEG(sp, -1, (int) Imgjpeg_write_scanlines(&sp->cinfo.c,
 	    scanlines, (JDIMENSION) num_lines));
@@ -326,10 +309,7 @@ TIFFjpeg_write_scanlines(sp, scanlines, num_lines)
 
 static int TIFFjpeg_write_raw_data _ANSI_ARGS_((JPEGState*, JSAMPIMAGE, int));
 static int
-TIFFjpeg_write_raw_data(sp, data, num_lines)
-    JPEGState* sp;
-    JSAMPIMAGE data;
-    int num_lines;
+TIFFjpeg_write_raw_data(JPEGState* sp, JSAMPIMAGE data, int num_lines)
 {
 	return CALLJPEG(sp, -1, (int) Imgjpeg_write_raw_data(&sp->cinfo.c,
 	    data, (JDIMENSION) num_lines));
@@ -337,16 +317,14 @@ TIFFjpeg_write_raw_data(sp, data, num_lines)
 
 static int TIFFjpeg_finish_compress _ANSI_ARGS_((JPEGState* sp));
 static int
-TIFFjpeg_finish_compress(sp)
-    JPEGState* sp;
+TIFFjpeg_finish_compress(JPEGState* sp)
 {
 	return CALLVJPEG(sp, Imgjpeg_finish_compress(&sp->cinfo.c));
 }
 
 static int TIFFjpeg_write_tables _ANSI_ARGS_((JPEGState*));
 static int
-TIFFjpeg_write_tables(sp)
-    JPEGState* sp;
+TIFFjpeg_write_tables(JPEGState* sp)
 {
 	return CALLVJPEG(sp, Imgjpeg_write_tables(&sp->cinfo.c));
 }
@@ -354,27 +332,21 @@ TIFFjpeg_write_tables(sp)
 static int TIFFjpeg_read_header _ANSI_ARGS_((JPEGState*, boolean));
 
 static int
-TIFFjpeg_read_header(sp, require_image)
-    JPEGState* sp;
-    boolean require_image;
+TIFFjpeg_read_header(JPEGState* sp, boolean require_image)
 {
 	return CALLJPEG(sp, -1, Imgjpeg_read_header(&sp->cinfo.d, require_image));
 }
 
 static int TIFFjpeg_start_decompress _ANSI_ARGS_((JPEGState*));
 static int
-TIFFjpeg_start_decompress(sp)
-    JPEGState* sp;
+TIFFjpeg_start_decompress(JPEGState* sp)
 {
 	return CALLVJPEG(sp, Imgjpeg_start_decompress(&sp->cinfo.d));
 }
 
 static int TIFFjpeg_read_scanlines _ANSI_ARGS_((JPEGState*, JSAMPARRAY, int));
 static int
-TIFFjpeg_read_scanlines(sp, scanlines, max_lines)
-    JPEGState* sp;
-    JSAMPARRAY scanlines;
-    int max_lines;
+TIFFjpeg_read_scanlines(JPEGState* sp, JSAMPARRAY scanlines, int max_lines)
 {
 	return CALLJPEG(sp, -1, (int) Imgjpeg_read_scanlines(&sp->cinfo.d,
 	    scanlines, (JDIMENSION) max_lines));
@@ -382,10 +354,7 @@ TIFFjpeg_read_scanlines(sp, scanlines, max_lines)
 
 static int TIFFjpeg_read_raw_data _ANSI_ARGS_((JPEGState*, JSAMPIMAGE, int));
 static int
-TIFFjpeg_read_raw_data(sp, data, max_lines)
-    JPEGState* sp;
-    JSAMPIMAGE data;
-    int max_lines;
+TIFFjpeg_read_raw_data(JPEGState* sp, JSAMPIMAGE data, int max_lines)
 {
 	return CALLJPEG(sp, -1, (int) Imgjpeg_read_raw_data(&sp->cinfo.d,
 	    data, (JDIMENSION) max_lines));
@@ -393,24 +362,21 @@ TIFFjpeg_read_raw_data(sp, data, max_lines)
 
 static int TIFFjpeg_finish_decompress _ANSI_ARGS_((JPEGState*));
 static int
-TIFFjpeg_finish_decompress(sp)
-    JPEGState* sp;
+TIFFjpeg_finish_decompress(JPEGState* sp)
 {
 	return CALLJPEG(sp, -1, (int) Imgjpeg_finish_decompress(&sp->cinfo.d));
 }
 
 static int TIFFjpeg_abort _ANSI_ARGS_((JPEGState*));
 static int
-TIFFjpeg_abort(sp)
-    JPEGState* sp;
+TIFFjpeg_abort(JPEGState* sp)
 {
 	return CALLVJPEG(sp, Imgjpeg_abort(&sp->cinfo.comm));
 }
 
 static int TIFFjpeg_destroy _ANSI_ARGS_((JPEGState*));
 static int
-TIFFjpeg_destroy(sp)
-    JPEGState* sp;
+TIFFjpeg_destroy(JPEGState* sp)
 {
 	return CALLVJPEG(sp, Imgjpeg_destroy(&sp->cinfo.comm));
 }
@@ -418,11 +384,7 @@ TIFFjpeg_destroy(sp)
 static JSAMPARRAY TIFFjpeg_alloc_sarray _ANSI_ARGS_((JPEGState*,
 	int, JDIMENSION, JDIMENSION));
 static JSAMPARRAY
-TIFFjpeg_alloc_sarray(sp, pool_id, samplesperrow, numrows)
-    JPEGState* sp;
-    int pool_id;
-    JDIMENSION samplesperrow;
-    JDIMENSION numrows;
+TIFFjpeg_alloc_sarray(JPEGState* sp, int pool_id, JDIMENSION samplesperrow, JDIMENSION numrows)
 {
 	return CALLJPEG(sp, (JSAMPARRAY) NULL,
 	    (*sp->cinfo.comm.mem->alloc_sarray)
@@ -437,8 +399,7 @@ TIFFjpeg_alloc_sarray(sp, pool_id, samplesperrow, numrows)
 
 static void std_init_destination _ANSI_ARGS_((j_compress_ptr));
 static void
-std_init_destination(cinfo)
-    j_compress_ptr cinfo;
+std_init_destination(j_compress_ptr cinfo)
 {
 	JPEGState* sp = (JPEGState*) cinfo;
 	TIFF* tif = sp->tif;
@@ -449,8 +410,7 @@ std_init_destination(cinfo)
 
 static boolean std_empty_output_buffer _ANSI_ARGS_((j_compress_ptr));
 static boolean
-std_empty_output_buffer(cinfo)
-    j_compress_ptr cinfo;
+std_empty_output_buffer(j_compress_ptr cinfo)
 {
 	JPEGState* sp = (JPEGState*) cinfo;
 	TIFF* tif = sp->tif;
@@ -466,8 +426,7 @@ std_empty_output_buffer(cinfo)
 
 static void std_term_destination _ANSI_ARGS_((j_compress_ptr));
 static void
-std_term_destination(cinfo)
-    j_compress_ptr cinfo;
+std_term_destination(j_compress_ptr cinfo)
 {
 	JPEGState* sp = (JPEGState*) cinfo;
 	TIFF* tif = sp->tif;
@@ -480,9 +439,7 @@ std_term_destination(cinfo)
 
 static void TIFFjpeg_data_dest _ANSI_ARGS_((JPEGState*, TIFF*));
 static void
-TIFFjpeg_data_dest(sp, tif)
-    JPEGState* sp;
-    TIFF* tif;
+TIFFjpeg_data_dest(JPEGState* sp, TIFF* tif)
 {
 	(void) tif;
 	sp->cinfo.c.dest = &sp->dest;
@@ -497,8 +454,7 @@ TIFFjpeg_data_dest(sp, tif)
 
 static void tables_init_destination _ANSI_ARGS_((j_compress_ptr));
 static void
-tables_init_destination(cinfo)
-    j_compress_ptr cinfo;
+tables_init_destination(j_compress_ptr cinfo)
 {
 	JPEGState* sp = (JPEGState*) cinfo;
 
@@ -509,8 +465,7 @@ tables_init_destination(cinfo)
 
 static boolean tables_empty_output_buffer _ANSI_ARGS_((j_compress_ptr));
 static boolean
-tables_empty_output_buffer(cinfo)
-    j_compress_ptr cinfo;
+tables_empty_output_buffer(j_compress_ptr cinfo)
 {
 	JPEGState* sp = (JPEGState*) cinfo;
 	void* newbuf;
@@ -529,8 +484,7 @@ tables_empty_output_buffer(cinfo)
 
 static void tables_term_destination _ANSI_ARGS_((j_compress_ptr));
 static void
-tables_term_destination(cinfo)
-    j_compress_ptr cinfo;
+tables_term_destination(j_compress_ptr cinfo)
 {
 	JPEGState* sp = (JPEGState*) cinfo;
 
@@ -540,9 +494,7 @@ tables_term_destination(cinfo)
 
 static int TIFFjpeg_tables_dest _ANSI_ARGS_((JPEGState*, TIFF*));
 static int
-TIFFjpeg_tables_dest(sp, tif)
-    JPEGState* sp;
-    TIFF* tif;
+TIFFjpeg_tables_dest(JPEGState* sp, TIFF* tif)
 {
 	(void) tif;
 	/*
@@ -572,8 +524,7 @@ TIFFjpeg_tables_dest(sp, tif)
 
 static void std_init_source _ANSI_ARGS_((j_decompress_ptr));
 static void
-std_init_source(cinfo)
-    j_decompress_ptr cinfo;
+std_init_source(j_decompress_ptr cinfo)
 {
 	JPEGState* sp = (JPEGState*) cinfo;
 	TIFF* tif = sp->tif;
@@ -584,8 +535,7 @@ std_init_source(cinfo)
 
 static boolean std_fill_input_buffer _ANSI_ARGS_((j_decompress_ptr));
 static boolean
-std_fill_input_buffer(cinfo)
-    j_decompress_ptr cinfo;
+std_fill_input_buffer(j_decompress_ptr cinfo)
 {
 	JPEGState* sp = (JPEGState* ) cinfo;
 	static const JOCTET dummy_EOI[2] = { 0xFF, JPEG_EOI };
@@ -604,9 +554,7 @@ std_fill_input_buffer(cinfo)
 
 static void std_skip_input_data _ANSI_ARGS_((j_decompress_ptr, long));
 static void
-std_skip_input_data(cinfo, num_bytes)
-    j_decompress_ptr cinfo;
-    long num_bytes;
+std_skip_input_data(j_decompress_ptr cinfo, long num_bytes)
 {
 	JPEGState* sp = (JPEGState*) cinfo;
 
@@ -623,8 +571,7 @@ std_skip_input_data(cinfo, num_bytes)
 
 static void std_term_source _ANSI_ARGS_((j_decompress_ptr));
 static void
-std_term_source(cinfo)
-    j_decompress_ptr cinfo;
+std_term_source(j_decompress_ptr cinfo)
 {
 	/* No work necessary here */
 	/* Or must we update tif->tif_rawcp, tif->tif_rawcc ??? */
@@ -634,9 +581,7 @@ std_term_source(cinfo)
 
 static void TIFFjpeg_data_src _ANSI_ARGS_((JPEGState*, TIFF*));
 static void
-TIFFjpeg_data_src(sp, tif)
-    JPEGState* sp;
-    TIFF* tif;
+TIFFjpeg_data_src(JPEGState* sp, TIFF* tif)
 {
 	(void) tif;
 	sp->cinfo.d.src = &sp->src;
@@ -656,8 +601,7 @@ TIFFjpeg_data_src(sp, tif)
 
 static void tables_init_source _ANSI_ARGS_((j_decompress_ptr));
 static void
-tables_init_source(cinfo)
-    j_decompress_ptr cinfo;
+tables_init_source(j_decompress_ptr cinfo)
 {
 	JPEGState* sp = (JPEGState*) cinfo;
 
@@ -667,9 +611,7 @@ tables_init_source(cinfo)
 
 static void TIFFjpeg_tables_src _ANSI_ARGS_((JPEGState*, TIFF*));
 static void
-TIFFjpeg_tables_src(sp, tif)
-    JPEGState* sp;
-    TIFF* tif;
+TIFFjpeg_tables_src(JPEGState* sp, TIFF* tif)
 {
 	TIFFjpeg_data_src(sp, tif);
 	sp->src.init_source = tables_init_source;
@@ -686,10 +628,7 @@ TIFFjpeg_tables_src(sp, tif)
 static int alloc_downsampled_buffers _ANSI_ARGS_((TIFF*,
 	jpeg_component_info*, int));
 static int
-alloc_downsampled_buffers(tif, comp_info, num_components)
-    TIFF* tif;
-    jpeg_component_info* comp_info;
-    int num_components;
+alloc_downsampled_buffers(TIFF* tif, jpeg_component_info* comp_info, int num_components)
 {
 	JPEGState* sp = JState(tif);
 	int ci;
@@ -724,8 +663,7 @@ alloc_downsampled_buffers(tif, comp_info, num_components)
 static int JPEGSetupDecode _ANSI_ARGS_((TIFF* tif));
 
 static int
-JPEGSetupDecode(tif)
-    TIFF* tif;
+JPEGSetupDecode(TIFF* tif)
 {
 	JPEGState* sp = JState(tif);
 	TIFFDirectory *td = &tif->tif_dir;
@@ -1040,9 +978,7 @@ JPEGDecodeRaw(tif, buf, cc, s)
 
 static void unsuppress_quant_table _ANSI_ARGS_((JPEGState*, int));
 static void
-unsuppress_quant_table(sp, tblno)
-    JPEGState* sp;
-    int tblno;
+unsuppress_quant_table(JPEGState* sp, int tblno)
 {
 	JQUANT_TBL* qtbl;
 
@@ -1052,9 +988,7 @@ unsuppress_quant_table(sp, tblno)
 
 static void unsuppress_huff_table _ANSI_ARGS_((JPEGState*, int));
 static void
-unsuppress_huff_table(sp, tblno)
-    JPEGState* sp;
-    int tblno;
+unsuppress_huff_table(JPEGState* sp, int tblno)
 {
 	JHUFF_TBL* htbl;
 
@@ -1066,8 +1000,7 @@ unsuppress_huff_table(sp, tblno)
 
 static int prepare_JPEGTables _ANSI_ARGS_((TIFF*));
 static int
-prepare_JPEGTables(tif)
-    TIFF* tif;
+prepare_JPEGTables(TIFF* tif)
 {
 	JPEGState* sp = JState(tif);
 
@@ -1100,8 +1033,7 @@ prepare_JPEGTables(tif)
 
 static int JPEGSetupEncode _ANSI_ARGS_((TIFF* tif));
 static int
-JPEGSetupEncode(tif)
-    TIFF* tif;
+JPEGSetupEncode(TIFF* tif)
 {
 	JPEGState* sp = JState(tif);
 	TIFFDirectory *td = &tif->tif_dir;
@@ -1349,11 +1281,7 @@ JPEGPreEncode(tif, s)
 
 static int JPEGEncode _ANSI_ARGS_((TIFF*, tidata_t, tsize_t, tsample_t));
 static int
-JPEGEncode(tif, buf, cc, s)
-    TIFF* tif;
-    tidata_t buf;
-    tsize_t cc;
-    tsample_t s;
+JPEGEncode(TIFF* tif, tidata_t buf, tsize_t cc, tsample_t s)
 {
 	JPEGState *sp = JState(tif);
 	tsize_t nrows;
@@ -1382,11 +1310,7 @@ JPEGEncode(tif, buf, cc, s)
 
 static int JPEGEncodeRaw _ANSI_ARGS_((TIFF*, tidata_t, tsize_t, tsample_t));
 static int
-JPEGEncodeRaw(tif, buf, cc, s)
-    TIFF* tif;
-    tidata_t buf;
-    tsize_t cc;
-    tsample_t s;
+JPEGEncodeRaw(TIFF* tif, tidata_t buf, tsize_t cc, tsample_t s)
 {
 	JPEGState *sp = JState(tif);
 	JSAMPLE* inptr;
@@ -1463,8 +1387,7 @@ JPEGEncodeRaw(tif, buf, cc, s)
 
 static int JPEGPostEncode _ANSI_ARGS_((TIFF* tif));
 static int
-JPEGPostEncode(tif)
-    TIFF* tif;
+JPEGPostEncode(TIFF* tif)
 {
 	JPEGState *sp = JState(tif);
 
@@ -1500,8 +1423,7 @@ JPEGPostEncode(tif)
 
 static void JPEGCleanup _ANSI_ARGS_((TIFF*));
 static void
-JPEGCleanup(tif)
-    TIFF* tif;
+JPEGCleanup(TIFF* tif)
 {
 	if (tif->tif_data) {
 		JPEGState *sp = JState(tif);
@@ -1516,10 +1438,7 @@ JPEGCleanup(tif)
 static int JPEGVSetField _ANSI_ARGS_((TIFF* tif, ttag_t tag, va_list ap));
 
 static int
-JPEGVSetField(tif, tag, ap)
-    TIFF* tif;
-    ttag_t tag;
-    va_list ap;
+JPEGVSetField(TIFF* tif, ttag_t tag, va_list ap)
 {
 	JPEGState* sp = JState(tif);
 	TIFFDirectory* td = &tif->tif_dir;
@@ -1577,10 +1496,7 @@ JPEGVSetField(tif, tag, ap)
 static int JPEGVGetField _ANSI_ARGS_((TIFF* tif, ttag_t tag, va_list ap));
 
 static int
-JPEGVGetField(tif, tag, ap)
-    TIFF* tif;
-    ttag_t tag;
-    va_list ap;
+JPEGVGetField(TIFF* tif, ttag_t tag, va_list ap)
 {
 	JPEGState* sp = JState(tif);
 
@@ -1608,9 +1524,7 @@ JPEGVGetField(tif, tag, ap)
 
 static uint32 JPEGDefaultStripSize _ANSI_ARGS_((TIFF*, uint32));
 static uint32
-JPEGDefaultStripSize(tif, s)
-    TIFF* tif;
-    uint32 s;
+JPEGDefaultStripSize(TIFF* tif, uint32 s)
 {
 	JPEGState* sp = JState(tif);
 	TIFFDirectory *td = &tif->tif_dir;
@@ -1623,10 +1537,7 @@ JPEGDefaultStripSize(tif, s)
 
 static void JPEGDefaultTileSize _ANSI_ARGS_((TIFF*, uint32*, uint32*));
 static void
-JPEGDefaultTileSize(tif, tw, th)
-    TIFF* tif;
-    uint32* tw;
-    uint32* th;
+JPEGDefaultTileSize(TIFF* tif, uint32* tw, uint32* th)
 {
 	JPEGState* sp = JState(tif);
 	TIFFDirectory *td = &tif->tif_dir;
@@ -1637,9 +1548,7 @@ JPEGDefaultTileSize(tif, tw, th)
 }
 
 int
-ImgInitTIFFjpeg(handle, scheme)
-    VOID* handle;
-    int scheme;
+ImgInitTIFFjpeg(VOID* handle, int scheme)
 {
 	TIFF *tif = (TIFF *) handle;
 	JPEGState* sp;

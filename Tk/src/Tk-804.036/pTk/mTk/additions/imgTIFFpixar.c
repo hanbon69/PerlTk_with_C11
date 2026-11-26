@@ -161,12 +161,7 @@ extern tsize_t ImgTIFFScanlineSize _ANSI_ARGS_((TIFF *tif));
 extern void ImgTIFFNoPostDecode _ANSI_ARGS_((TIFF* tiff, tidata_t data, tsize_t size));
 
 static void
-horizontalAccumulateF(wp, n, stride, op, ToLinearF)
-    uint16 *wp;
-    int n;
-    int stride;
-    float *op;
-    float *ToLinearF;
+horizontalAccumulateF(uint16 * wp, int n, int stride, float * op, float * ToLinearF)
 {
     register unsigned int  cr, cg, cb, ca, mask;
     register float  t0, t1, t2, t3;
@@ -228,12 +223,7 @@ horizontalAccumulateF(wp, n, stride, op, ToLinearF)
 }
 
 static void
-horizontalAccumulate12(wp, n, stride, op, ToLinearF)
-    uint16 *wp;
-    int n;
-    int stride;
-    int16 *op;
-    float *ToLinearF;
+horizontalAccumulate12(uint16 * wp, int n, int stride, int16 * op, float * ToLinearF)
 {
     register unsigned int  cr, cg, cb, ca, mask;
     register float  t0, t1, t2, t3;
@@ -300,12 +290,7 @@ horizontalAccumulate12(wp, n, stride, op, ToLinearF)
 }
 
 static void
-horizontalAccumulate16(wp, n, stride, op, ToLinear16)
-    uint16 *wp;
-    int n;
-    int stride;
-    uint16 *op;
-    uint16 *ToLinear16;
+horizontalAccumulate16(uint16 * wp, int n, int stride, uint16 * op, uint16 * ToLinear16)
 {
     register unsigned int  cr, cg, cb, ca, mask;
 
@@ -356,11 +341,7 @@ horizontalAccumulate16(wp, n, stride, op, ToLinear16)
  * differencing undone.
  */
 static void
-horizontalAccumulate11(wp, n, stride, op)
-    uint16 *wp;
-    int n;
-    int stride;
-    uint16 *op;
+horizontalAccumulate11(uint16 * wp, int n, int stride, uint16 * op)
 {
     register unsigned int  cr, cg, cb, ca, mask;
 
@@ -403,12 +384,7 @@ horizontalAccumulate11(wp, n, stride, op)
 }
 
 static void
-horizontalAccumulate8(wp, n, stride, op, ToLinear8)
-    uint16 *wp;
-    int n;
-    int stride;
-    unsigned char *op;
-    unsigned char *ToLinear8;
+horizontalAccumulate8(uint16 * wp, int n, int stride, unsigned char * op, unsigned char * ToLinear8)
 {
     register unsigned int  cr, cg, cb, ca, mask;
 
@@ -456,12 +432,7 @@ horizontalAccumulate8(wp, n, stride, op, ToLinear8)
 
 
 static void
-horizontalAccumulate8abgr(wp, n, stride, op, ToLinear8)
-    uint16 *wp;
-    int n;
-    int stride;
-    unsigned char *op;
-    unsigned char *ToLinear8;
+horizontalAccumulate8abgr(uint16 * wp, int n, int stride, unsigned char * op, unsigned char * ToLinear8)
 {
     register unsigned int  cr, cg, cb, ca, mask;
     register unsigned char  t0, t1, t2, t3;
@@ -551,8 +522,7 @@ typedef	struct {
 } PixarLogState;
 
 static int
-PixarLogMakeTables(sp)
-    PixarLogState *sp;
+PixarLogMakeTables(PixarLogState * sp)
 {
 
 /*
@@ -673,8 +643,7 @@ PixarLogMakeTables(sp)
 #define PIXARLOGDATAFMT_UNKNOWN	-1
 
 static int
-PixarLogGuessDataFmt(td)
-    TIFFDirectory *td;
+PixarLogGuessDataFmt(TIFFDirectory * td)
 {
 	int guess = PIXARLOGDATAFMT_UNKNOWN;
 	int format = td->td_sampleformat;
@@ -709,8 +678,7 @@ PixarLogGuessDataFmt(td)
 }
 
 static int
-PixarLogSetupDecode(tif)
-    TIFF* tif;
+PixarLogSetupDecode(TIFF* tif)
 {
 	TIFFDirectory *td = &tif->tif_dir;
 	PixarLogState* sp = DecoderState(tif);
@@ -893,8 +861,7 @@ PixarLogDecode(tif, op, occ, s)
 }
 
 static int
-PixarLogSetupEncode(tif)
-    TIFF* tif;
+PixarLogSetupEncode(TIFF* tif)
 {
 	TIFFDirectory *td = &tif->tif_dir;
 	PixarLogState* sp = EncoderState(tif);
@@ -948,12 +915,7 @@ PixarLogPreEncode(tif, s)
 }
 
 static void
-horizontalDifferenceF(ip, n, stride, wp, FromLT2)
-    float *ip;
-    int n;
-    int stride;
-    uint16 *wp;
-    uint16 *FromLT2;
+horizontalDifferenceF(float * ip, int n, int stride, uint16 * wp, uint16 * FromLT2)
 {
 
     register int  r1, g1, b1, a1, r2, g2, b2, a2, mask;
@@ -1008,12 +970,7 @@ horizontalDifferenceF(ip, n, stride, wp, FromLT2)
 }
 
 static void
-horizontalDifference16(ip, n, stride, wp, From14)
-    unsigned short *ip;
-    int n;
-    int stride;
-    unsigned short *wp;
-    uint16 *From14;
+horizontalDifference16(unsigned short * ip, int n, int stride, unsigned short * wp, uint16 * From14)
 {
     register int  r1, g1, b1, a1, r2, g2, b2, a2, mask;
 
@@ -1066,12 +1023,7 @@ horizontalDifference16(ip, n, stride, wp, From14)
 
 
 static void
-horizontalDifference8(ip, n, stride, wp, From8)
-    unsigned char *ip;
-    int n;
-    int stride;
-    unsigned short *wp;
-    uint16 *From8;
+horizontalDifference8(unsigned char * ip, int n, int stride, unsigned short * wp, uint16 * From8)
 {
     register int  r1, g1, b1, a1, r2, g2, b2, a2, mask;
 
@@ -1219,8 +1171,7 @@ PixarLogEncode(tif, bp, cc, s)
  */
 
 static int
-PixarLogPostEncode(tif)
-    TIFF* tif;
+PixarLogPostEncode(TIFF* tif)
 {
 	PixarLogState *sp = EncoderState(tif);
 	static const char module[] = "PixarLogPostEncode";
@@ -1251,8 +1202,7 @@ PixarLogPostEncode(tif)
 }
 
 static void
-PixarLogClose(tif)
-    TIFF* tif;
+PixarLogClose(TIFF* tif)
 {
 	TIFFDirectory *td = &tif->tif_dir;
 
@@ -1267,8 +1217,7 @@ PixarLogClose(tif)
 }
 
 static void
-PixarLogCleanup(tif)
-    TIFF* tif;
+PixarLogCleanup(TIFF* tif)
 {
 	PixarLogState* sp = (PixarLogState*) tif->tif_data;
 
@@ -1293,10 +1242,7 @@ PixarLogCleanup(tif)
 }
 
 static int
-PixarLogVSetField(tif, tag, ap)
-    TIFF* tif;
-    ttag_t tag;
-    va_list ap;
+PixarLogVSetField(TIFF* tif, ttag_t tag, va_list ap)
 {
     PixarLogState *sp = (PixarLogState *)tif->tif_data;
     int result;
@@ -1358,10 +1304,7 @@ PixarLogVSetField(tif, tag, ap)
 }
 
 static int
-PixarLogVGetField(tif, tag, ap)
-    TIFF* tif;
-    ttag_t tag;
-    va_list ap;
+PixarLogVGetField(TIFF* tif, ttag_t tag, va_list ap)
 {
     PixarLogState *sp = (PixarLogState *)tif->tif_data;
 
@@ -1379,18 +1322,13 @@ PixarLogVGetField(tif, tag, ap)
 }
 
 static voidpf
-PixarLogAlloc(opaque, items, size)
-    voidpf opaque;
-    uInt items;
-    uInt size;
+PixarLogAlloc(voidpf opaque, uInt items, uInt size)
 {
     return (voidpf) ImgTIFFmalloc((tsize_t)(items * size));
 }
 
 static void
-PixarLogFree(opaque, address)
-    voidpf opaque;
-    voidpf address;
+PixarLogFree(voidpf opaque, voidpf address)
 {
     ImgTIFFfree((tdata_t) address);
 }
@@ -1401,9 +1339,7 @@ static const TIFFFieldInfo pixarlogFieldInfo[] = {
 };
 
 int
-ImgInitTIFFpixar(handle, scheme)
-    VOID * handle;
-    int scheme;
+ImgInitTIFFpixar(VOID * handle, int scheme)
 {
 	TIFF* tif = (TIFF *) handle;
 	PixarLogState* sp;

@@ -195,8 +195,7 @@ Tcl_JoinThread(threadId, state)
  */
 
 void
-TclpThreadExit(status)
-    int status;
+TclpThreadExit(int status)
 {
     pthread_exit((VOID *)status);
 }
@@ -461,8 +460,7 @@ Tcl_MutexUnlock(mutexPtr)
  */
 
 void
-TclpFinalizeMutex(mutexPtr)
-    Tcl_Mutex *mutexPtr;
+TclpFinalizeMutex(Tcl_Mutex * mutexPtr)
 {
     pthread_mutex_t *pmutexPtr = *(pthread_mutex_t **)mutexPtr;
     if (pmutexPtr != NULL) {
@@ -590,8 +588,7 @@ TclpThreadDataKeySet(keyPtr, data)
  */
 
 void
-TclpFinalizeThreadData(keyPtr)
-    Tcl_ThreadDataKey *keyPtr;
+TclpFinalizeThreadData(Tcl_ThreadDataKey * keyPtr)
 {
     VOID *result;
     pthread_key_t *pkeyPtr;
@@ -627,8 +624,7 @@ TclpFinalizeThreadData(keyPtr)
  */
 
 void
-TclpFinalizeThreadDataKey(keyPtr)
-    Tcl_ThreadDataKey *keyPtr;
+TclpFinalizeThreadDataKey(Tcl_ThreadDataKey * keyPtr)
 {
     pthread_key_t *pkeyPtr;
     if (*keyPtr != NULL) {
@@ -728,8 +724,7 @@ Tcl_ConditionWait(condPtr, mutexPtr, timePtr)
  */
 
 void
-Tcl_ConditionNotify(condPtr)
-    Tcl_Condition *condPtr;
+Tcl_ConditionNotify(Tcl_Condition * condPtr)
 {
     pthread_cond_t *pcondPtr = *((pthread_cond_t **)condPtr);
     if (pcondPtr != NULL) {
@@ -762,8 +757,7 @@ Tcl_ConditionNotify(condPtr)
  */
 
 void
-TclpFinalizeCondition(condPtr)
-    Tcl_Condition *condPtr;
+TclpFinalizeCondition(Tcl_Condition * condPtr)
 {
     pthread_cond_t *pcondPtr = *(pthread_cond_t **)condPtr;
     if (pcondPtr != NULL) {

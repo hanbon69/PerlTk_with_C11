@@ -47,9 +47,7 @@ static void		NotifyVisibility _ANSI_ARGS_((XEvent *eventPtr,
  */
 
 Window
-Tk_AttachHWND(tkwin, hwnd)
-    Tk_Window tkwin;
-    HWND hwnd;
+Tk_AttachHWND(Tk_Window tkwin, HWND hwnd)
 {
     int new;
     Tcl_HashEntry *entryPtr;
@@ -107,8 +105,7 @@ Tk_AttachHWND(tkwin, hwnd)
  */
 
 Tk_Window
-Tk_HWNDToWindow(hwnd)
-    HWND hwnd;
+Tk_HWNDToWindow(HWND hwnd)
 {
     Tcl_HashEntry *entryPtr;
     ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
@@ -142,8 +139,7 @@ Tk_HWNDToWindow(hwnd)
  */
 
 HWND
-Tk_GetHWND(window)
-    Window window;
+Tk_GetHWND(Window window)
 {
     if (window != None) {
 	TkWinDrawable *twdPtr = (TkWinDrawable *) window;
@@ -257,9 +253,7 @@ TkpScanWindowId(interp, string, idPtr)
  */
 
 Window
-TkpMakeWindow(winPtr, parent)
-    TkWindow *winPtr;
-    Window parent;
+TkpMakeWindow(TkWindow * winPtr, Window parent)
 {
     HWND parentWin;
     int style;
@@ -318,9 +312,7 @@ TkpMakeWindow(winPtr, parent)
  */
 
 void
-XDestroyWindow(display, w)
-    Display* display;
-    Window w;
+XDestroyWindow(Display* display, Window w)
 {
     Tcl_HashEntry *entryPtr;
     TkWinDrawable *twdPtr = (TkWinDrawable *)w;
@@ -373,9 +365,7 @@ XDestroyWindow(display, w)
  */
 
 void
-XMapWindow(display, w)
-    Display* display;
-    Window w;
+XMapWindow(Display* display, Window w)
 {
     XEvent event;
     TkWindow *parentPtr;
@@ -482,9 +472,7 @@ NotifyVisibility(eventPtr, winPtr)
  */
 
 void
-XUnmapWindow(display, w)
-    Display* display;
-    Window w;
+XUnmapWindow(Display* display, Window w)
 {
     XEvent event;
     TkWindow *winPtr = TkWinGetWinPtr(w);
@@ -557,11 +545,7 @@ XMoveResizeWindow(display, w, x, y, width, height)
  */
 
 void
-XMoveWindow(display, w, x, y)
-    Display* display;
-    Window w;
-    int x;
-    int y;
+XMoveWindow(Display* display, Window w, int x, int y)
 {
     TkWindow *winPtr = TkWinGetWinPtr(w);
 
@@ -588,11 +572,7 @@ XMoveWindow(display, w, x, y)
  */
 
 void
-XResizeWindow(display, w, width, height)
-    Display* display;
-    Window w;
-    unsigned int width;
-    unsigned int height;
+XResizeWindow(Display* display, Window w, unsigned int width, unsigned int height)
 {
     TkWindow *winPtr = TkWinGetWinPtr(w);
 
@@ -619,9 +599,7 @@ XResizeWindow(display, w, width, height)
  */
 
 void
-XRaiseWindow(display, w)
-    Display* display;
-    Window w;
+XRaiseWindow(Display* display, Window w)
 {
     HWND window = Tk_GetHWND(w);
     TkWinSetWindowPos(window, NULL, Above);
@@ -643,9 +621,7 @@ XRaiseWindow(display, w)
  *----------------------------------------------------------------------
  */
 void
-XLowerWindow(display, w)
-    Display* display;
-    Window w;
+XLowerWindow(Display* display, Window w)
 {
     HWND window = Tk_GetHWND(w);
     TkWinSetWindowPos(window, NULL, Below);
@@ -671,11 +647,7 @@ XLowerWindow(display, w)
  */
 
 void
-XConfigureWindow(display, w, value_mask, values)
-    Display* display;
-    Window w;
-    unsigned int value_mask;
-    XWindowChanges* values;
+XConfigureWindow(Display* display, Window w, unsigned int value_mask, XWindowChanges* values)
 {
     TkWindow *winPtr = TkWinGetWinPtr(w);
     HWND hwnd = Tk_GetHWND(w);
@@ -723,9 +695,7 @@ XConfigureWindow(display, w, value_mask, values)
  */
 
 void
-XClearWindow(display, w)
-    Display* display;
-    Window w;
+XClearWindow(Display* display, Window w)
 {
     RECT rc;
     HBRUSH brush;
@@ -771,11 +741,7 @@ XClearWindow(display, w)
  */
 
 void
-XChangeWindowAttributes(display, w, valueMask, attributes)
-    Display* display;
-    Window w;
-    unsigned long valueMask;
-    XSetWindowAttributes* attributes;
+XChangeWindowAttributes(Display* display, Window w, unsigned long valueMask, XSetWindowAttributes* attributes)
 {
     if (valueMask & CWCursor) {
 	XDefineCursor(display, w, attributes->cursor);
@@ -847,18 +813,13 @@ TkWinSetWindowPos(hwnd, siblingHwnd, pos)
  */
 
 int
-TkpWindowWasRecentlyDeleted(win, dispPtr)
-    Window win;
-    TkDisplay *dispPtr;
+TkpWindowWasRecentlyDeleted(Window win, TkDisplay * dispPtr)
 {
     return 0;
 }
 
 int
-XGetWindowAttributes(display, w, attrib)
-    Display* display;
-    Window w;
-    XWindowAttributes* attrib;
+XGetWindowAttributes(Display* display, Window w, XWindowAttributes* attrib)
 {
     HWND hwnd = Tk_GetHWND(w);
     memset(attrib,0,sizeof(*attrib));

@@ -603,10 +603,7 @@ TkpWindowWasRecentlyDeleted(win, dispPtr)
  */
 
 int
-TkpScanWindowId(interp, string, idPtr)
-    Tcl_Interp *interp;
-    Tcl_Obj *string;
-    Window *idPtr;
+TkpScanWindowId(Tcl_Interp * interp, Tcl_Obj * string, Window * idPtr)
 {
     int value;
     if (Tcl_GetIntFromObj(interp, string, &value) != TCL_OK) {

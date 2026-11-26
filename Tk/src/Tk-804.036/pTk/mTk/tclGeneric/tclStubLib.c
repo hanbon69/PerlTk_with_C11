@@ -44,8 +44,7 @@ TclIntPlatStubs *tclIntPlatStubsPtr = NULL;
 static TclStubs *	HasStubSupport _ANSI_ARGS_((Tcl_Interp *interp));
 
 static TclStubs *
-HasStubSupport (interp)
-    Tcl_Interp *interp;
+HasStubSupport (Tcl_Interp * interp)
 {
     Interp *iPtr = (Interp *) interp;
 
@@ -81,10 +80,7 @@ HasStubSupport (interp)
 #endif
 
 CONST char *
-Tcl_InitStubs (interp, version, exact)
-    Tcl_Interp *interp;
-    CONST char *version;
-    int exact;
+Tcl_InitStubs (Tcl_Interp * interp, CONST char * version, int exact)
 {
     CONST char *actualVersion = NULL;
     TclStubs *tmp;

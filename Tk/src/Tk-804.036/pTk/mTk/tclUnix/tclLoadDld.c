@@ -130,10 +130,7 @@ TclpDlopen(interp, pathPtr, loadHandle, unloadProcPtr)
  *----------------------------------------------------------------------
  */
 Tcl_PackageInitProc*
-TclpFindSymbol(interp, loadHandle, symbol)
-    Tcl_Interp *interp;
-    Tcl_LoadHandle loadHandle;
-    CONST char *symbol;
+TclpFindSymbol(Tcl_Interp * interp, Tcl_LoadHandle loadHandle, CONST char * symbol)
 {
     return (Tcl_PackageInitProc *) dld_get_func(symbol);
 }

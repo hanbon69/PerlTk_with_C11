@@ -391,9 +391,7 @@ Tk_CreateGenericHandler(proc, clientData)
  */
 
 void
-Tk_DeleteGenericHandler(proc, clientData)
-     Tk_GenericProc *proc;
-     ClientData clientData;
+Tk_DeleteGenericHandler(Tk_GenericProc * proc, ClientData clientData)
 {
     GenericHandler * handler;
     ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
@@ -471,8 +469,7 @@ Tk_CreateClientMessageHandler(proc)
  */
 
 void
-Tk_DeleteClientMessageHandler(proc)
-     Tk_ClientMessageProc *proc;
+Tk_DeleteClientMessageHandler(Tk_ClientMessageProc * proc)
 {
     GenericHandler * handler;
     ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
@@ -570,9 +567,7 @@ TkXErrorHandler (clientData, errEventPtr)
  */
 
 static Window
-ParentXId(display, w)
-    Display *display;
-    Window w;
+ParentXId(Display * display, Window w)
 {
     Tk_ErrorHandler handler;
     int gotXError;

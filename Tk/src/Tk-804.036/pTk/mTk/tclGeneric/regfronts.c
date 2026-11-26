@@ -38,10 +38,7 @@
  - regcomp - compile regular expression
  */
 int
-regcomp(re, str, flags)
-regex_t *re;
-CONST char *str;
-int flags;
+regcomp(regex_t * re, CONST char * str, int flags)
 {
 	size_t len;
 	int f = flags;

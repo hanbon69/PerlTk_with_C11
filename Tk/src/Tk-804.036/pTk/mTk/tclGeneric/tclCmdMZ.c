@@ -2547,10 +2547,7 @@ Tcl_SubstObjCmd(dummy, interp, objc, objv)
  */
 
 Tcl_Obj *
-Tcl_SubstObj(interp, objPtr, flags)
-    Tcl_Interp *interp;
-    Tcl_Obj *objPtr;
-    int flags;
+Tcl_SubstObj(Tcl_Interp * interp, Tcl_Obj * objPtr, int flags)
 {
     Tcl_Obj *resultObj;
     char *p, *old;

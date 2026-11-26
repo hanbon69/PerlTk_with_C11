@@ -2304,8 +2304,7 @@ CheckSlotData(masterPtr, slot, slotType, checkOnly)
  */
 
 static void
-InitMasterData(masterPtr)
-    Gridder *masterPtr;
+InitMasterData(Gridder * masterPtr)
 {
     size_t size;
     if (masterPtr->masterDataPtr == NULL) {
@@ -3019,8 +3018,7 @@ StickyToString(flags, result)
  */
 
 static int
-StringToSticky(string)
-    char *string;
+StringToSticky(char * string)
 {
     int sticky = 0;
     char c;

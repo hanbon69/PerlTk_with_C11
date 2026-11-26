@@ -48,8 +48,7 @@ Tk_ClassProcs tkpButtonProcs = {
  */
 
 TkButton *
-TkpCreateButton(tkwin)
-    Tk_Window tkwin;
+TkpCreateButton(Tk_Window tkwin)
 {
     UnixButton *butPtr = (UnixButton *)ckalloc(sizeof(UnixButton));
     return (TkButton *) butPtr;

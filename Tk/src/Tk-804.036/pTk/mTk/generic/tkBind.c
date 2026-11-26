@@ -1447,8 +1447,7 @@ Tk_DeleteAllBindings(bindingTable, object)
 
 
 Tk_Window
-Tk_EventWindow(eventPtr)
-XEvent *eventPtr;
+Tk_EventWindow(XEvent * eventPtr)
 {
  Tk_Window tkwin = Tk_IdToWindow(eventPtr->xany.display, eventPtr->xany.window);
  return tkwin;
@@ -4366,8 +4365,7 @@ NameToWindow(interp, mainWin, objPtr, tkwinPtr)
  *-------------------------------------------------------------------------
  */
 static void
-DoWarp(clientData)
-    ClientData clientData;
+DoWarp(ClientData clientData)
 {
     TkDisplay *dispPtr = (TkDisplay *) clientData;
 
@@ -4397,9 +4395,7 @@ DoWarp(clientData)
  *-------------------------------------------------------------------------
  */
 static Tk_Uid
-GetVirtualEventUid(interp, virtString)
-    Tcl_Interp *interp;
-    char *virtString;
+GetVirtualEventUid(Tcl_Interp * interp, char * virtString)
 {
     Tk_Uid uid;
     int length;
@@ -4905,9 +4901,7 @@ GetField(p, copy, size)
  *---------------------------------------------------------------------------
  */
 static void
-GetPatternString(psPtr, dsPtr)
-    PatSeq *psPtr;
-    Tcl_DString *dsPtr;
+GetPatternString(PatSeq * psPtr, Tcl_DString * dsPtr)
 {
     Pattern *patPtr;
     char c, buffer[TCL_INTEGER_SPACE];
@@ -5034,8 +5028,7 @@ GetPatternString(psPtr, dsPtr)
  */
 
 static void
-FreeTclBinding(clientData)
-    ClientData clientData;
+FreeTclBinding(ClientData clientData)
 {
     ckfree((char *) clientData);
 }
@@ -5099,8 +5092,7 @@ TkStringToKeysym(name)
  */
 
 char *
-TkKeysymToString(keysym)
-    KeySym keysym;
+TkKeysymToString(KeySym keysym)
 {
 #ifdef REDO_KEYSYM_LOOKUP
     Tcl_HashEntry *hPtr;

@@ -1249,11 +1249,7 @@ TclpGetDefaultStdChannel(type)
  */
 
 Tcl_Channel
-TclWinOpenFileChannel(handle, channelName, permissions, appendMode)
-    HANDLE handle;
-    char *channelName;
-    int permissions;
-    int appendMode;
+TclWinOpenFileChannel(HANDLE handle, char * channelName, int permissions, int appendMode)
 {
     FileInfo *infoPtr;
     ThreadSpecificData *tsdPtr;

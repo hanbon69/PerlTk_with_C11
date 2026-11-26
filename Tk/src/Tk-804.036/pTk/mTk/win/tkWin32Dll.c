@@ -69,10 +69,7 @@ DllEntryPoint(hInst, reason, reserved)
  */
 
 BOOL APIENTRY
-DllMain(hInstance, reason, reserved)
-    HINSTANCE hInstance;
-    DWORD reason;
-    LPVOID reserved;
+DllMain(HINSTANCE hInstance, DWORD reason, LPVOID reserved)
 {
     /*
      * If we are attaching to the DLL from a new process, tell Tk about

@@ -1751,9 +1751,7 @@ TclObjCommandComplete(objPtr)
  */
 
 int
-TclIsLocalScalar(src, len)
-    CONST char *src;
-    int len;
+TclIsLocalScalar(CONST char * src, int len)
 {
     CONST char *p;
     CONST char *lastChar = src + (len - 1);

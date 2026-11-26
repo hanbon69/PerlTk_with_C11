@@ -998,8 +998,7 @@ RecalScrollRegion(wPtr, winW, winH, scrollInfo)
  *--------------------------------------------------------------
  */
 static void
-WidgetComputeGeometry(clientData)
-    ClientData clientData;
+WidgetComputeGeometry(ClientData clientData)
 {
     WidgetPtr wPtr = (WidgetPtr)clientData;
     int i, k;
@@ -1037,8 +1036,7 @@ WidgetComputeGeometry(clientData)
 }
 
 static void
-Tix_GrResetRenderBlocks(wPtr)
-    WidgetPtr wPtr;
+Tix_GrResetRenderBlocks(WidgetPtr wPtr)
 {
     int winW, winH, exactW, exactH;
     Tk_Window tkwin = wPtr->dispData.tkwin;
@@ -1069,8 +1067,7 @@ Tix_GrResetRenderBlocks(wPtr)
  *----------------------------------------------------------------------
  */
 static void
-Tix_GrDItemSizeChanged(iPtr)
-    Tix_DItem *iPtr;
+Tix_GrDItemSizeChanged(Tix_DItem * iPtr)
 {
     WidgetPtr wPtr = (WidgetPtr)iPtr->base.clientData;
 
@@ -1086,9 +1083,7 @@ Tix_GrDItemSizeChanged(iPtr)
  *----------------------------------------------------------------------
  */
 void
-Tix_GrDoWhenIdle(wPtr, type)
-    WidgetPtr wPtr;
-    int type;
+Tix_GrDoWhenIdle(WidgetPtr wPtr, int type)
 {
     switch (type) {
       case TIX_GR_RESIZE:
@@ -1132,8 +1127,7 @@ IdleHandler(clientData)
  *----------------------------------------------------------------------
  */
 void
-Tix_GrCancelDoWhenIdle(wPtr)
-    WidgetPtr wPtr;
+Tix_GrCancelDoWhenIdle(WidgetPtr wPtr)
 {
     wPtr->toResize = 0;
     wPtr->toRedraw = 0;
@@ -1270,11 +1264,7 @@ WidgetDisplay(clientData)
  *
  *----------------------------------------------------------------------
  */
-static void Tix_GrDisplayMainBody(wPtr, buffer, winW, winH)
-    WidgetPtr wPtr;
-    Drawable buffer;
-    int winW;
-    int winH;
+static void Tix_GrDisplayMainBody(WidgetPtr wPtr, Drawable buffer, int winW, int winH)
 {
     Tk_Window tkwin = wPtr->dispData.tkwin;
     RenderInfo mainRI;			/* render info for main body */
@@ -1334,10 +1324,7 @@ static void Tix_GrDisplayMainBody(wPtr, buffer, winW, winH)
  *	Redraws the cells of the Grid
  *----------------------------------------------------------------------
  */
-static void Tix_GrDrawCells(wPtr, riPtr, drawable)
-    WidgetPtr wPtr;
-    RenderInfo * riPtr;
-    Drawable drawable;
+static void Tix_GrDrawCells(WidgetPtr wPtr, RenderInfo * riPtr, Drawable drawable)
 {
     int x, y, i, j;
     int x1, y1, x2, y2;
@@ -1442,10 +1429,7 @@ static void Tix_GrDrawCells(wPtr, riPtr, drawable)
  *	Redraws the special sites (anchor, drag, drop)
  *----------------------------------------------------------------------
  */
-static void Tix_GrDrawSites(wPtr, riPtr, drawable)
-    WidgetPtr wPtr;
-    RenderInfo * riPtr;
-    Drawable drawable;
+static void Tix_GrDrawSites(WidgetPtr wPtr, RenderInfo * riPtr, Drawable drawable)
 {
     int rect[2][2];
     int visible;
@@ -2340,10 +2324,7 @@ Tix_GrAddChangedRect(wPtr, changedRect, isSite)
     }
 }
 
-void Tix_GrScrollPage(wPtr, count, axis)
-    WidgetPtr wPtr;
-    int count;
-    int axis;
+void Tix_GrScrollPage(WidgetPtr wPtr, int count, int axis)
 {
     int k, i = axis;
     int winSize, sz, start, num;
@@ -2595,13 +2576,7 @@ Tix_GrView(clientData, interp, argc, argv)
  *----------------------------------------------------------------------
  */
 static int
-ConfigElement(wPtr, chPtr, argc, argv, flags, forced)
-    WidgetPtr wPtr;
-    TixGrEntry *chPtr;
-    int argc;
-    char ** argv;
-    int flags;
-    int forced;
+ConfigElement(WidgetPtr wPtr, TixGrEntry * chPtr, int argc, char ** argv, int flags, int forced)
 {
     int sizeChanged;
 
@@ -2631,9 +2606,7 @@ static char * areaNames[4] = {
 };
 
 static int
-Tix_GrCallFormatCmd(wPtr, which)
-    WidgetPtr wPtr;
-    int which;
+Tix_GrCallFormatCmd(WidgetPtr wPtr, int which)
 {
     int code;
 
@@ -2655,10 +2628,7 @@ Tix_GrCallFormatCmd(wPtr, which)
 }
 
 
-static void Tix_GrDrawBackground(wPtr, riPtr, drawable)
-    WidgetPtr wPtr;
-    RenderInfo * riPtr;
-    Drawable drawable;
+static void Tix_GrDrawBackground(WidgetPtr wPtr, RenderInfo * riPtr, Drawable drawable)
 {
     int mainSize[2];
     int visibleHdr[2];
@@ -2819,8 +2789,7 @@ Tix_GrComputeSubSelection(wPtr, rect, offs)
     }
 }
 
-static void Tix_GrComputeSelection(wPtr)
-    WidgetPtr wPtr;
+static void Tix_GrComputeSelection(WidgetPtr wPtr)
 {
     int rect[2][2], offs[2];
     int i, j;
@@ -2915,11 +2884,7 @@ static void Tix_GrComputeSelection(wPtr)
  *----------------------------------------------------------------------
  */
 static void
-GetScrollFractions(wPtr, siPtr, first_ret, last_ret)
-    WidgetPtr wPtr;
-    Tix_GridScrollInfo *siPtr;
-    double * first_ret;
-    double * last_ret;
+GetScrollFractions(WidgetPtr wPtr, Tix_GridScrollInfo * siPtr, double * first_ret, double * last_ret)
 {
     double first, last;
     double usuable;
@@ -2938,9 +2903,7 @@ GetScrollFractions(wPtr, siPtr, first_ret, last_ret)
     *last_ret  = last;
 }
 
-static void UpdateScrollBars(wPtr, sizeChanged)
-    WidgetPtr wPtr;
-    int sizeChanged;
+static void UpdateScrollBars(WidgetPtr wPtr, int sizeChanged)
 {
     int i;
     Tix_GridScrollInfo *siPtr;
@@ -2990,11 +2953,7 @@ static void UpdateScrollBars(wPtr, sizeChanged)
  */
 
 static TixGrEntry *
-Tix_GrFindCreateElem(interp, wPtr, x, y)
-    Tcl_Interp * interp;
-    WidgetPtr wPtr;
-    int x;
-    int y;
+Tix_GrFindCreateElem(Tcl_Interp * interp, WidgetPtr wPtr, int x, int y)
 {
     static TixGrEntry * defaultEntry = NULL;
     TixGrEntry * chPtr;
@@ -3049,9 +3008,7 @@ Tix_GrFreeElem(chPtr)
 }
 
 static void
-Tix_GrPropagateSize(wPtr, chPtr)
-    WidgetPtr wPtr;
-    TixGrEntry * chPtr;
+Tix_GrPropagateSize(WidgetPtr wPtr, TixGrEntry * chPtr)
 {
 #if 0
     int i;
@@ -3071,12 +3028,7 @@ Tix_GrPropagateSize(wPtr, chPtr)
 #endif
 }
 
-static RenderBlock * Tix_GrAllocateRenderBlock(wPtr, winW, winH, exactW,exactH)
-    WidgetPtr wPtr;
-    int winW;
-    int winH;
-    int * exactW;
-    int * exactH;
+static RenderBlock * Tix_GrAllocateRenderBlock(WidgetPtr wPtr, int winW, int winH, int * exactW, int * exactH)
 {
     RenderBlock * rbPtr;
     int i, j, k;
@@ -3219,9 +3171,7 @@ static RenderBlock * Tix_GrAllocateRenderBlock(wPtr, winW, winH, exactW,exactH)
 }
 
 static void
-Tix_GrFreeRenderBlock(wPtr, rbPtr)
-    WidgetPtr wPtr;
-    RenderBlock * rbPtr;
+Tix_GrFreeRenderBlock(WidgetPtr wPtr, RenderBlock * rbPtr)
 {
     int i;
 
@@ -3286,14 +3236,7 @@ static int Tix_GrBBox(interp, wPtr, x, y)
  */
 
 static int
-TranslateFromTo(interp, wPtr, argc, argv, from, to, which)
-    Tcl_Interp * interp;
-    WidgetPtr wPtr;
-    int argc;
-    char **argv;
-    int *from;
-    int *to;
-    int * which;
+TranslateFromTo(Tcl_Interp * interp, WidgetPtr wPtr, int argc, char ** argv, int * from, int * to, int * which)
 {
     int dummy = 0;
     size_t len = strlen(argv[0]);

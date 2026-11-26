@@ -116,10 +116,7 @@ static char *	Gets _ANSI_ARGS_((MFile *handle, char *buffer, int size));
  */
 
 static char *
-Gets(handle, buffer, size)
-    MFile *handle;
-    char *buffer;
-    int size;
+Gets(MFile * handle, char * buffer, int size)
 {
     char *p;
 
@@ -685,9 +682,7 @@ ReadXPMFileHeader(handle, widthPtr, heightPtr, numColors, byteSize)
     return 1;
 }
 
-static char * GetType(colorDefn, type_ret)
-    char * colorDefn;
-    int  * type_ret;
+static char * GetType(char * colorDefn, int * type_ret)
 {
     char * p = colorDefn;
 
@@ -809,11 +804,7 @@ static char * GetColor(colorDefn, colorName, type_ret)
  *----------------------------------------------------------------------
  */
 static int
-FileWriteXPM(interp, fileName, format, blockPtr)
-    Tcl_Interp *interp;
-    char *fileName;
-    Tcl_Obj *format;
-    Tk_PhotoImageBlock *blockPtr;
+FileWriteXPM(Tcl_Interp * interp, char * fileName, Tcl_Obj * format, Tk_PhotoImageBlock * blockPtr)
 {
     return CommonWriteXPM(interp, fileName, (Tcl_DString *)NULL, format, blockPtr);
 }
@@ -836,10 +827,7 @@ FileWriteXPM(interp, fileName, format, blockPtr)
  *----------------------------------------------------------------------
  */
 static int
-StringWriteXPM(interp, format, blockPtr)
-    Tcl_Interp *interp;
-    Tcl_Obj *format;
-    Tk_PhotoImageBlock *blockPtr;
+StringWriteXPM(Tcl_Interp * interp, Tcl_Obj * format, Tk_PhotoImageBlock * blockPtr)
 {
     int result;
     Tcl_DString data;
@@ -879,12 +867,7 @@ StringWriteXPM(interp, format, blockPtr)
  *----------------------------------------------------------------------
  */
 static int
-CommonWriteXPM(interp, fileName, dataPtr, format, blockPtr)
-    Tcl_Interp *interp;
-    CONST char *fileName;
-    Tcl_DString *dataPtr;
-    Tcl_Obj *format;
-    Tk_PhotoImageBlock *blockPtr;
+CommonWriteXPM(Tcl_Interp * interp, CONST char * fileName, Tcl_DString * dataPtr, Tcl_Obj * format, Tk_PhotoImageBlock * blockPtr)
 {
     int x, y, i;
     int found;

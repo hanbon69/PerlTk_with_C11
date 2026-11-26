@@ -654,10 +654,7 @@ ReadColorMap(handle, number, buffer)
 
 
 static int
-DoExtension(handle, label, transparent)
-     MFile    *handle;
-     int label;
-     int *transparent;
+DoExtension(MFile * handle, int label, int * transparent)
 {
     static unsigned char buf[256];
     int count;
@@ -699,9 +696,7 @@ DoExtension(handle, label, transparent)
 static int ZeroDataBlock = 0;
 
 static int
-GetDataBlock(handle, buf)
-     MFile *handle;
-     unsigned char *buf;
+GetDataBlock(MFile * handle, unsigned char * buf)
 {
     unsigned char count;
 
@@ -978,10 +973,7 @@ ReadImage(interp, imagePtr, handle, len, rows, cmap,
  */
 
 static int
-GetCode(handle, code_size, flag)
-     MFile    *handle;
-     int code_size;
-     int flag;
+GetCode(MFile * handle, int code_size, int flag)
 {
     static unsigned char buf[280];
     static int bytes = 0, done;
@@ -1147,10 +1139,7 @@ ChanWriteGIF (interp, filename, format, blockPtr)
 }
 
 static int
-StringWriteGIF(interp, format, blockPtr)
-    Tcl_Interp *interp;
-    Tcl_Obj *format;
-    Tk_PhotoImageBlock *blockPtr;
+StringWriteGIF(Tcl_Interp * interp, Tcl_Obj * format, Tk_PhotoImageBlock * blockPtr)
 {
     int result;
     MFile handle;
@@ -1172,11 +1161,7 @@ StringWriteGIF(interp, format, blockPtr)
 }
 
 static int
-CommonWriteGIF(interp, handle, format, blockPtr)
-    Tcl_Interp *interp;
-    MFile *handle;
-    Tcl_Obj *format;
-    Tk_PhotoImageBlock *blockPtr;
+CommonWriteGIF(Tcl_Interp * interp, MFile * handle, Tcl_Obj * format, Tk_PhotoImageBlock * blockPtr)
 {
     int  resolution;
     long  numcolormap;
@@ -1295,10 +1280,7 @@ CommonWriteGIF(interp, handle, format, blockPtr)
 }
 
 static int
-color(red, green, blue)
-    int red;
-    int green;
-    int blue;
+color(int red, int green, int blue)
 {
     int x;
     for (x=(alphaOffset != 0);x<=MAXCOLORMAPSIZE;x++) {
@@ -1501,9 +1483,7 @@ static int set_verbose(void)
 
 
 static CONST char *
-binformat(v, nbits)
-    unsigned int v;
-    int nbits;
+binformat(unsigned int v, int nbits)
 {
  static char bufs[8][64];
  static int bhand = 0;
@@ -1539,8 +1519,7 @@ static void write_block()
 }
 
 static void
-block_out(c)
-    unsigned char c;
+block_out(unsigned char c)
 {
  if (VERBOSE) printf("block_out %s\n",binformat(c,8));
  oblock[oblen++] = c;
@@ -1553,8 +1532,7 @@ static void block_flush()
  if (oblen > 0) write_block();
 }
 
-static void output(val)
-    int val;
+static void output(int val)
 {
  if (VERBOSE) printf("output %s [%s %d %d]\n",binformat(val,out_bits),binformat(obuf,obits),obits,out_bits);
  obuf |= val << obits;
@@ -1586,8 +1564,7 @@ static void did_clear()
 }
 
 static void
-output_plain(c)
-    int c;
+output_plain(int c)
 {
  if (VERBOSE) printf("output_plain %s\n",binformat(c,out_bits));
  just_cleared = 0;
@@ -1603,8 +1580,7 @@ output_plain(c)
   }
 }
 
-static unsigned int isqrt(x)
-    unsigned int x;
+static unsigned int isqrt(unsigned int x)
 {
  unsigned int r;
  unsigned int v;
@@ -1619,9 +1595,7 @@ static unsigned int isqrt(x)
 }
 
 static unsigned int
-compute_triangle_count(count, nrepcodes)
-    unsigned int count;
-    unsigned int nrepcodes;
+compute_triangle_count(unsigned int count, unsigned int nrepcodes)
 {
  unsigned int perrep;
  unsigned int cost;
@@ -1657,8 +1631,7 @@ static void reset_out_clear()
 }
 
 static void
-rl_flush_fromclear(count)
-    int count;
+rl_flush_fromclear(int count)
 {
  int n;
 
@@ -1693,8 +1666,7 @@ rl_flush_fromclear(count)
  if (VERBOSE) printf("rl_flush_fromclear leaving table_max=%d\n",rl_table_max);
 }
 
-static void rl_flush_clearorrep(count)
-    int count;
+static void rl_flush_clearorrep(int count)
 {
  int withclr;
 
@@ -1710,8 +1682,7 @@ static void rl_flush_clearorrep(count)
   }
 }
 
-static void rl_flush_withtable(count)
-    int count;
+static void rl_flush_withtable(int count)
 {
  int repmax;
  int repleft;

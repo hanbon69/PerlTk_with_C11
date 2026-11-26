@@ -816,9 +816,7 @@ static int	FindColor _ANSI_ARGS_((const char *name, XColor *colorPtr));
  */
 
 static int
-FindColor(name, colorPtr)
-    const char *name;
-    XColor *colorPtr;
+FindColor(const char * name, XColor * colorPtr)
 {
     int l, u, r, i;
 
@@ -877,11 +875,7 @@ FindColor(name, colorPtr)
  */
 
 int
-XParseColor(display, map, spec, colorPtr)
-    Display *display;
-    Colormap map;
-    const char* spec;
-    XColor *colorPtr;
+XParseColor(Display * display, Colormap map, const char* spec, XColor * colorPtr)
 {
     if (spec[0] == '#') {
 	char fmt[16];

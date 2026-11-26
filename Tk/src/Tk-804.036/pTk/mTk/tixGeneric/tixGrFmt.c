@@ -709,10 +709,7 @@ Tix_GrFormatGrid(clientData, interp, argc, argv)
 
 
 /* returns 1 if the caller can free the border/color */
-static int Tix_GrSaveColor(wPtr, type, ptr)
-    WidgetPtr wPtr;
-    int type;
-    void * ptr;
+static int Tix_GrSaveColor(WidgetPtr wPtr, int type, void * ptr)
 {
     Tk_3DBorder border = NULL;
     XColor * color = NULL;
@@ -758,9 +755,7 @@ static int Tix_GrSaveColor(wPtr, type, ptr)
 }
 
 void
-Tix_GrFreeUnusedColors(wPtr, freeAll)
-    WidgetPtr wPtr;
-    int freeAll;
+Tix_GrFreeUnusedColors(WidgetPtr wPtr, int freeAll)
 {
     Tix_ListIterator li;
     ColorInfo * cPtr;

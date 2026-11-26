@@ -3271,14 +3271,7 @@ ParseFontNameObj(interp, tkwin, objPtr, faPtr)
  *---------------------------------------------------------------------------
  */
 static LayoutChunk *
-NewChunk(layoutPtrPtr, maxPtr, start, numBytes, curX, newX, y)
-    TextLayout **layoutPtrPtr;
-    int *maxPtr;
-    CONST char *start;
-    int numBytes;
-    int curX;
-    int newX;
-    int y;
+NewChunk(TextLayout ** layoutPtrPtr, int * maxPtr, CONST char * start, int numBytes, int curX, int newX, int y)
 {
     TextLayout *layoutPtr;
     LayoutChunk *chunkPtr;

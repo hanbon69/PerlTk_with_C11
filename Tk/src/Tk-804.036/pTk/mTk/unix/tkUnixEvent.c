@@ -132,8 +132,7 @@ DisplayExitHandler(clientData)
  */
 
 TkDisplay *
-TkpOpenDisplay(display_name)
-    CONST char *display_name;
+TkpOpenDisplay(CONST char * display_name)
 {
     TkDisplay *dispPtr;
     Display *display = XOpenDisplay(display_name);
@@ -169,8 +168,7 @@ TkpOpenDisplay(display_name)
  */
 
 void
-TkpCloseDisplay(dispPtr)
-    TkDisplay *dispPtr;
+TkpCloseDisplay(TkDisplay * dispPtr)
 {
     TkSendCleanup(dispPtr);
 

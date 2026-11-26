@@ -180,10 +180,7 @@ TIX_DEFINE_CMD(Tix_GetMethodCmd)
  * a superclass of the class "context".
  */
 char *
-Tix_FindMethod(interp, context, method)
-    Tcl_Interp * interp;
-    char * context;
-    char * method;
+Tix_FindMethod(Tcl_Interp * interp, char * context, char * method)
 {
     char      * theContext;
     int    	isNew;
@@ -229,13 +226,7 @@ Tix_FindMethod(interp, context, method)
  *	Starting with class "context", find the first class that defines
  * the method. Call this method.
  */
-int Tix_CallMethod(interp, context, widRec, method, argc, argv)
-    Tcl_Interp * interp;
-    char * context;
-    char * widRec;
-    char * method;
-    int argc;
-    char ** argv;
+int Tix_CallMethod(Tcl_Interp * interp, char * context, char * widRec, char * method, int argc, char ** argv)
 {
     char * targetContext;
 
@@ -264,9 +255,7 @@ int Tix_CallMethod(interp, context, widRec, method, argc, argv)
 /* save the old context: calling a method of a superclass will
  * change the context of a widget.
  */
-static char * Tix_SaveContext(interp, widRec)
-    Tcl_Interp * interp;
-    char * widRec;
+static char * Tix_SaveContext(Tcl_Interp * interp, char * widRec)
 {
     char * context;
 
@@ -281,27 +270,19 @@ static char * Tix_SaveContext(interp, widRec)
     }
 }
 
-static void Tix_RestoreContext(interp, widRec, oldContext)
-    Tcl_Interp * interp;
-    char * widRec;
-    char * oldContext;
+static void Tix_RestoreContext(Tcl_Interp * interp, char * widRec, char * oldContext)
 {
     SET_RECORD(interp, widRec, "context", oldContext);
     ckfree(oldContext);
 }
 
-static void Tix_SetContext(interp, widRec, newContext)
-    Tcl_Interp * interp;
-    char * widRec;
-    char * newContext;
+static void Tix_SetContext(Tcl_Interp * interp, char * widRec, char * newContext)
 {
     SET_RECORD(interp, widRec, "context", newContext);
 }
 
 
-char * Tix_GetContext(interp, widRec)
-    Tcl_Interp * interp;
-    char * widRec;
+char * Tix_GetContext(Tcl_Interp * interp, char * widRec)
 {
     char * context;
 
@@ -315,10 +296,7 @@ char * Tix_GetContext(interp, widRec)
     }
 }
 
-int Tix_SuperClass(interp, class, superClass_ret)
-    Tcl_Interp * interp;
-    char * class;
-    char ** superClass_ret;
+int Tix_SuperClass(Tcl_Interp * interp, char * class, char ** superClass_ret)
 {
     char * superclass;
 
@@ -338,9 +316,7 @@ int Tix_SuperClass(interp, class, superClass_ret)
     return TCL_OK;
 }
 
-char * Tix_GetMethodFullName(context, method)
-    char * context;
-    char * method;
+char * Tix_GetMethodFullName(char * context, char * method)
 {
     char * buff;
     int    max;
@@ -384,10 +360,7 @@ char * Tix_GetMethodFullName(context, method)
  *
  *----------------------------------------------------------------------
  */
-int Tix_GetCommandInfo(interp, cmdName, infoPtr)
-    Tcl_Interp *interp;
-    char *cmdName;
-    Tcl_CmdInfo *infoPtr;
+int Tix_GetCommandInfo(Tcl_Interp * interp, char * cmdName, Tcl_CmdInfo * infoPtr)
 {
     register Interp *iPtr = (Interp *) interp;
     int result;
@@ -404,10 +377,7 @@ int Tix_GetCommandInfo(interp, cmdName, infoPtr)
 }
 #endif
 
-int Tix_ExistMethod(interp, context, method)
-    Tcl_Interp * interp;
-    char * context;
-    char * method;
+int Tix_ExistMethod(Tcl_Interp * interp, char * context, char * method)
 {
     char * cmdName;
     Tcl_CmdInfo dummy;
@@ -435,13 +405,7 @@ int Tix_ExistMethod(interp, context, method)
 /* %% There is a dirty version that uses the old argv, without having to
  * malloc a new argv.
  */
-static int Tix_CallMethodByContext(interp, context, widRec, method, argc, argv)
-    Tcl_Interp * interp;
-    char * context;
-    char * widRec;
-    char * method;
-    int    argc;
-    char ** argv;
+static int Tix_CallMethodByContext(Tcl_Interp * interp, char * context, char * widRec, char * method, int argc, char ** argv)
 {
     char  * cmdName;
     int     i, result;
@@ -482,11 +446,7 @@ EXTERN int		Tix_GlobalEvalArgv _ANSI_ARGS_((Tcl_Interp * interp,
 			    Tcl_CmdInfo * cmdInfoPtr, int argc));
 
 int
-Tix_GlobalEvalArgv(interp, cmdInfoPtr, argc, argv)
-    Tcl_Interp * interp;
-    Tcl_CmdInfo * cmdInfoPtr;
-    int argc;
-    char ** argv;
+Tix_GlobalEvalArgv(Tcl_Interp * interp, Tcl_CmdInfo * cmdInfoPtr, int argc, char ** argv)
 {
     register Interp *iPtr = (Interp *) interp;
     int result;
@@ -510,10 +470,7 @@ Tix_GlobalEvalArgv(interp, cmdInfoPtr, argc, argv)
 }
 #endif /* ITCL_2 */
 
-int Tix_EvalArgv(interp, argc, argv)
-    Tcl_Interp * interp;
-    int argc;
-    char ** argv;
+int Tix_EvalArgv(Tcl_Interp * interp, int argc, char ** argv)
 {
     Tcl_CmdInfo cmdInfo;
 
@@ -549,10 +506,7 @@ int Tix_EvalArgv(interp, argc, argv)
 }
 
 char *
-Tix_FindPublicMethod(interp, cPtr, method)
-    Tcl_Interp * interp;
-    TixClassRecord * cPtr;
-    char * method;
+Tix_FindPublicMethod(Tcl_Interp * interp, TixClassRecord * cPtr, char * method)
 {
     int i;
     int len = strlen(method);
@@ -583,9 +537,7 @@ Tix_FindPublicMethod(interp, cPtr, method)
  */
 
 static void
-MethodTableDeleteProc(clientData, interp)
-    ClientData clientData;
-    Tcl_Interp *interp;
+MethodTableDeleteProc(ClientData clientData, Tcl_Interp * interp)
 {
     Tcl_HashTable * methodTablePtr = (Tcl_HashTable*)clientData;
     Tcl_HashSearch hashSearch;

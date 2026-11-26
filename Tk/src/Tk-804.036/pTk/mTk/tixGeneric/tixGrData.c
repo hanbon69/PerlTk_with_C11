@@ -31,8 +31,7 @@ static int		RowColMaxSize _ANSI_ARGS_((WidgetPtr wPtr,
 			    TixGridSize * defSize));
 
 static TixGridRowCol *
-InitRowCol(index)
-    int index;
+InitRowCol(int index)
 {
     TixGridRowCol * rowCol = (TixGridRowCol *)ckalloc(sizeof(TixGridRowCol));
 
@@ -79,8 +78,7 @@ TixGridDataSetInit()
  */
 
 void
-TixGridDataSetFree(dataSet)
-    TixGridDataSet* dataSet;
+TixGridDataSetFree(TixGridDataSet* dataSet)
 {
     Tcl_HashSearch hashSearch;
     Tcl_HashEntry *hashPtr;
@@ -121,10 +119,7 @@ TixGridDataSetFree(dataSet)
  */
 
 char *
-TixGridDataFindEntry(dataSet, x, y)
-    TixGridDataSet * dataSet;
-    int x;
-    int y;
+TixGridDataFindEntry(TixGridDataSet * dataSet, int x, int y)
 {
     TixGridRowCol *col, *row;
     Tcl_HashEntry *hashPtr;
@@ -207,11 +202,7 @@ FindRowCol(dataSet, x, y, rowcol, hashPtrs)
  */
 
 char *
-TixGridDataCreateEntry(dataSet, x, y, defaultEntry)
-    TixGridDataSet * dataSet;
-    int x;
-    int y;
-    char * defaultEntry;
+TixGridDataCreateEntry(TixGridDataSet * dataSet, int x, int y, char * defaultEntry)
 {
     TixGridRowCol *rowcol[2];
     Tcl_HashEntry *hashPtr;
@@ -310,12 +301,7 @@ TixGridDataDeleteEntry(dataSet, x, y)
 
 /* return value: has the size of the grid changed as a result of sorting */
 int
-TixGridDataUpdateSort(dataSet, axis, start, end, items)
-    TixGridDataSet * dataSet;
-    int axis;
-    int start;
-    int end;
-    Tix_GrSortItem *items;
+TixGridDataUpdateSort(TixGridDataSet * dataSet, int axis, int start, int end, Tix_GrSortItem * items)
 {
     TixGridRowCol **ptr;
     Tcl_HashEntry *hashPtr;
@@ -465,13 +451,7 @@ TixGridDataGetRowColSize(wPtr, dataSet, which, index, defSize, pad0, pad1)
 }
 
 int
-TixGridDataGetIndex(interp, wPtr, xStr, yStr, xPtr, yPtr)
-    Tcl_Interp * interp;
-    WidgetPtr wPtr;
-    Tcl_Obj * xStr;
-    Tcl_Obj * yStr;
-    int * xPtr;
-    int * yPtr;
+TixGridDataGetIndex(Tcl_Interp * interp, WidgetPtr wPtr, Tcl_Obj * xStr, Tcl_Obj * yStr, int * xPtr, int * yPtr)
 {
     Tcl_Obj * str[2];
     int * ptr[2];
@@ -584,10 +564,7 @@ TixGridDataConfigRowColSize(interp, wPtr, dataSet, which, index, argc, argv,
  */
 
 void
-TixGridDataGetGridSize(dataSet, numCol_ret, numRow_ret)
-    TixGridDataSet * dataSet;
-    int *numCol_ret;
-    int *numRow_ret;
+TixGridDataGetGridSize(TixGridDataSet * dataSet, int * numCol_ret, int * numRow_ret)
 {
     int maxSize[2], i;
     Tcl_HashEntry *hashPtr;
@@ -630,9 +607,7 @@ TixGridDataGetGridSize(dataSet, numCol_ret, numRow_ret)
  */
 
 int
-TixGrDataFirstRow(dataSet, rowSearchPtr)
-    TixGridDataSet* dataSet;
-    Tix_GrDataRowSearch * rowSearchPtr;
+TixGrDataFirstRow(TixGridDataSet* dataSet, Tix_GrDataRowSearch * rowSearchPtr)
 {
     rowSearchPtr->hashPtr = Tcl_FirstHashEntry(&dataSet->index[0],
 	&rowSearchPtr->hashSearch);
@@ -648,8 +623,7 @@ TixGrDataFirstRow(dataSet, rowSearchPtr)
 }
 
 int
-TixGrDataNextRow(rowSearchPtr)
-    Tix_GrDataRowSearch * rowSearchPtr;
+TixGrDataNextRow(Tix_GrDataRowSearch * rowSearchPtr)
 {
     rowSearchPtr->hashPtr = Tcl_NextHashEntry(&rowSearchPtr->hashSearch);
 
@@ -664,9 +638,7 @@ TixGrDataNextRow(rowSearchPtr)
 }
 
 int
-TixGrDataFirstCell(rowSearchPtr, cellSearchPtr)
-    Tix_GrDataRowSearch * rowSearchPtr;
-    Tix_GrDataCellSearch * cellSearchPtr;
+TixGrDataFirstCell(Tix_GrDataRowSearch * rowSearchPtr, Tix_GrDataCellSearch * cellSearchPtr)
 {
     cellSearchPtr->hashPtr = Tcl_FirstHashEntry(&rowSearchPtr->row->table,
 	&cellSearchPtr->hashSearch);
@@ -682,8 +654,7 @@ TixGrDataFirstCell(rowSearchPtr, cellSearchPtr)
 }
 
 int
-TixGrDataNextCell(cellSearchPtr)
-    Tix_GrDataCellSearch * cellSearchPtr;
+TixGrDataNextCell(Tix_GrDataCellSearch * cellSearchPtr)
 {
     cellSearchPtr->hashPtr = Tcl_NextHashEntry(&cellSearchPtr->hashSearch);
 
@@ -711,8 +682,7 @@ TixGrDataNextCell(cellSearchPtr)
  */
 
 void
-TixGridDataDeleteSearchedEntry(cellSearchPtr)
-    Tix_GrDataCellSearch * cellSearchPtr;
+TixGridDataDeleteSearchedEntry(Tix_GrDataCellSearch * cellSearchPtr)
 {
     TixGrEntry * chPtr = (TixGrEntry *)cellSearchPtr->data;
 

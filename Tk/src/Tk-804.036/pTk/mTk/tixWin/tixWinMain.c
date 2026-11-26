@@ -60,11 +60,7 @@ static void		WishPanic _ANSI_ARGS_(TCL_VARARGS(char *,format));
  */
 
 int APIENTRY
-WinMain(hInstance, hPrevInstance, lpszCmdLine, nCmdShow)
-    HINSTANCE hInstance;
-    HINSTANCE hPrevInstance;
-    LPSTR lpszCmdLine;
-    int nCmdShow;
+WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpszCmdLine, int nCmdShow)
 {
     char **argv, **argvlist, *p;
     int argc, size, i;

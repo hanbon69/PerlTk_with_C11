@@ -712,8 +712,7 @@ TclpSetInitialEncodings()
  */
 
 void
-TclpSetVariables(interp)
-    Tcl_Interp *interp;
+TclpSetVariables(Tcl_Interp * interp)
 {
 #ifndef NO_UNAME
     struct utsname name;

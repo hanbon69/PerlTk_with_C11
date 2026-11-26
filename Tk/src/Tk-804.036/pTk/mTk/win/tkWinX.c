@@ -231,8 +231,7 @@ Tk_GetHINSTANCE()
  */
 
 void
-TkWinSetHINSTANCE(hInstance)
-    HINSTANCE hInstance;
+TkWinSetHINSTANCE(HINSTANCE hInstance)
 {
     tkInstance = hInstance;
 }
@@ -254,8 +253,7 @@ TkWinSetHINSTANCE(hInstance)
  */
 
 void
-TkWinXInit(hInstance)
-    HINSTANCE hInstance;
+TkWinXInit(HINSTANCE hInstance)
 {
     CHARSETINFO lpCs;
     DWORD lpCP;
@@ -362,8 +360,7 @@ TkWinXInit(hInstance)
  */
 
 void
-TkWinXCleanup(hInstance)
-    HINSTANCE hInstance;
+TkWinXCleanup(HINSTANCE hInstance)
 {
     /*
      * Clean up our own class.
@@ -466,8 +463,7 @@ TkGetDefaultScreenName(interp, screenName)
  */
 
 TkDisplay *
-TkpOpenDisplay(display_name)
-    CONST char *display_name;
+TkpOpenDisplay(CONST char * display_name)
 {
     Screen *screen;
     HDC dc;
@@ -608,8 +604,7 @@ TkpOpenDisplay(display_name)
  */
 
 void
-TkpCloseDisplay(dispPtr)
-    TkDisplay *dispPtr;
+TkpCloseDisplay(TkDisplay * dispPtr)
 {
     Display *display = dispPtr->display;
     HWND hwnd;
@@ -727,9 +722,7 @@ DisplayFileProc(clientData, flags)
  */
 
 void
-XBell(display, percent)
-    Display* display;
-    int percent;
+XBell(Display* display, int percent)
 {
     MessageBeep(MB_OK);
 }
@@ -752,11 +745,7 @@ XBell(display, percent)
  */
 
 LRESULT CALLBACK
-TkWinChildProc(hwnd, message, wParam, lParam)
-    HWND hwnd;
-    UINT message;
-    WPARAM wParam;
-    LPARAM lParam;
+TkWinChildProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
 {
     LRESULT result;
 
@@ -833,12 +822,7 @@ TkWinChildProc(hwnd, message, wParam, lParam)
  */
 
 int
-Tk_TranslateWinEvent(hwnd, message, wParam, lParam, resultPtr)
-    HWND hwnd;
-    UINT message;
-    WPARAM wParam;
-    LPARAM lParam;
-    LRESULT *resultPtr;
+Tk_TranslateWinEvent(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam, LRESULT * resultPtr)
 {
     *resultPtr = 0;
     switch (message) {
@@ -932,11 +916,7 @@ Tk_TranslateWinEvent(hwnd, message, wParam, lParam, resultPtr)
  */
 
 static void
-GenerateXEvent(hwnd, message, wParam, lParam)
-    HWND hwnd;
-    UINT message;
-    WPARAM wParam;
-    LPARAM lParam;
+GenerateXEvent(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
 {
     XEvent event;
     TkWindow *winPtr = (TkWindow *)Tk_HWNDToWindow(hwnd);
@@ -1300,8 +1280,7 @@ GetState(message, wParam, lParam)
  */
 
 static void
-GetTranslatedKey(xkey)
-    XKeyEvent *xkey;
+GetTranslatedKey(XKeyEvent * xkey)
 {
     MSG msg;
 
@@ -1367,8 +1346,7 @@ GetTranslatedKey(xkey)
  */
 
 static void
-UpdateInputLanguage(charset)
-    int charset;
+UpdateInputLanguage(int charset)
 {
     CHARSETINFO charsetInfo;
     Tcl_Encoding encoding;
@@ -1604,9 +1582,7 @@ HandleIMEComposition(hwnd, lParam)
  */
 
 void
-Tk_FreeXId(display, xid)
-    Display *display;
-    XID xid;
+Tk_FreeXId(Display * display, XID xid)
 {
 }
 
@@ -1628,10 +1604,7 @@ Tk_FreeXId(display, xid)
  */
 
 LRESULT
-TkWinResendEvent(wndproc, hwnd, eventPtr)
-    WNDPROC wndproc;
-    HWND hwnd;
-    XEvent *eventPtr;
+TkWinResendEvent(WNDPROC wndproc, HWND hwnd, XEvent * eventPtr)
 {
     UINT msg;
     WPARAM wparam;

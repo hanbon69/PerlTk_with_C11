@@ -109,9 +109,7 @@ static char * TIX_EMPTY_STRING = "";
  */
 
 static TixClassRecord *
-GetClassByName(interp, classRec)
-    Tcl_Interp * interp;
-    char * classRec;
+GetClassByName(Tcl_Interp * interp, char * classRec)
 {
     Tcl_HashEntry *hashPtr;
 
@@ -124,9 +122,7 @@ GetClassByName(interp, classRec)
 }
 
 static TixClassRecord *
-CreateClassByName(interp, classRec)
-    Tcl_Interp * interp;
-    char * classRec;
+CreateClassByName(Tcl_Interp * interp, char * classRec)
 {
     TixClassRecord * cPtr;
     TixInterpState state;
@@ -156,11 +152,7 @@ CreateClassByName(interp, classRec)
  */
 
 static TixClassRecord *
-CreateClassRecord(interp, classRec, mainWindow, isWidget)
-    Tcl_Interp * interp;
-    char * classRec;
-    Tk_Window mainWindow;
-    int isWidget;
+CreateClassRecord(Tcl_Interp * interp, char * classRec, Tk_Window mainWindow, int isWidget)
 {
     Tcl_HashEntry *hashPtr;
     int isNew;
@@ -324,10 +316,7 @@ done:
 }
 
 static int
-ParseClassOptions(interp, opts, parsePtr)
-    Tcl_Interp * interp;
-    char * opts;
-    TixClassParseStruct * parsePtr;
+ParseClassOptions(Tcl_Interp * interp, char * opts, TixClassParseStruct * parsePtr)
 {
     int	   i;
     char * buff, *s, *p;
@@ -447,8 +436,7 @@ ParseClassOptions(interp, opts, parsePtr)
 }
 
 static void
-FreeParseOptions(parsePtr)
-    TixClassParseStruct * parsePtr;
+FreeParseOptions(TixClassParseStruct * parsePtr)
 {
     if (parsePtr->optArgv) {
 	ckfree((char*)parsePtr->optArgv);
@@ -471,12 +459,7 @@ FreeParseOptions(parsePtr)
  */
 
 static int
-InitClass(interp, classRec, cPtr, scPtr, parsePtr)
-    Tcl_Interp * interp;
-    char * classRec;
-    TixClassRecord * cPtr;
-    TixClassRecord * scPtr;
-    TixClassParseStruct * parsePtr;
+InitClass(Tcl_Interp * interp, char * classRec, TixClassRecord * cPtr, TixClassRecord * scPtr, TixClassParseStruct * parsePtr)
 {
     int code = TCL_OK;
     int i, flag;
@@ -678,8 +661,7 @@ InitClass(interp, classRec, cPtr, scPtr, parsePtr)
  */
 
 static void
-FreeClassRecord(cPtr)
-    TixClassRecord *cPtr;
+FreeClassRecord(TixClassRecord * cPtr)
 {
     int i;
     Tix_ListIterator li;
@@ -961,10 +943,7 @@ TIX_DEFINE_CMD(Tix_InstanceCmd)
  *
  *----------------------------------------------------------------------
  */
-static int SetupMethod(interp, cPtr, s)
-    Tcl_Interp * interp;
-    TixClassRecord * cPtr;
-    char * s;
+static int SetupMethod(Tcl_Interp * interp, TixClassRecord * cPtr, char * s)
 {
     TixClassRecord * scPtr = cPtr->superClass;
     char ** listArgv;
@@ -1005,10 +984,7 @@ static int SetupMethod(interp, cPtr, s)
 }
 
 static int
-SetupDefault(interp, cPtr, s)
-    Tcl_Interp * interp;
-    TixClassRecord * cPtr;
-    char * s;
+SetupDefault(Tcl_Interp * interp, TixClassRecord * cPtr, char * s)
 {
     char ** listArgv;
     int listArgc, i;
@@ -1116,11 +1092,7 @@ SetupDefault(interp, cPtr, s)
 }
 
 static int
-SetupSpec(interp, cPtr, s, isWidget)
-    Tcl_Interp * interp;
-    TixClassRecord * cPtr;
-    char * s;
-    int isWidget;
+SetupSpec(Tcl_Interp * interp, TixClassRecord * cPtr, char * s, int isWidget)
 {
     TixClassRecord * scPtr = cPtr->superClass;
     char ** listArgv;
@@ -1211,10 +1183,7 @@ SetupSpec(interp, cPtr, s, isWidget)
 }
 
 static TixConfigSpec *
-InitSpec(interp, s, isWidget)
-    Tcl_Interp * interp;
-    char * s;
-    int isWidget;
+InitSpec(Tcl_Interp * interp, char * s, int isWidget)
 {
     char ** listArgv = NULL;
     int listArgc;
@@ -1377,11 +1346,7 @@ FreeSpec(sPtr)
  */
 
 static int
-SetupAttribute(interp, cPtr, s, which)
-    Tcl_Interp * interp;
-    TixClassRecord * cPtr;
-    char * s;
-    int which;
+SetupAttribute(Tcl_Interp * interp, TixClassRecord * cPtr, char * s, int which)
 {
     char ** listArgv;
     int listArgc, i;
@@ -1415,10 +1380,7 @@ SetupAttribute(interp, cPtr, s, which)
 }
 
 static int
-SetupAlias(interp, cPtr, s)
-    Tcl_Interp * interp;
-    TixClassRecord * cPtr;
-    char * s;
+SetupAlias(Tcl_Interp * interp, TixClassRecord * cPtr, char * s)
 {
     char ** listArgv;
     int listArgc, i;
@@ -1448,10 +1410,7 @@ SetupAlias(interp, cPtr, s)
 }
 
 static TixConfigSpec *
-InitAlias(interp, cPtr, s)
-    Tcl_Interp * interp;
-    TixClassRecord * cPtr;
-    char * s;
+InitAlias(Tcl_Interp * interp, TixClassRecord * cPtr, char * s)
 {
     char ** listArgv;
     int listArgc;
@@ -1479,9 +1438,7 @@ InitAlias(interp, cPtr, s)
 }
 
 static int
-InitHashEntries(interp, cPtr)
-    Tcl_Interp * interp;
-    TixClassRecord *cPtr;
+InitHashEntries(Tcl_Interp * interp, TixClassRecord * cPtr)
 {
     Tcl_HashEntry * hashPtr;
     int    	    isNew;
@@ -1508,12 +1465,7 @@ InitHashEntries(interp, cPtr)
  *----------------------------------------------------------------------
  */
 static int
-ParseInstanceOptions(interp, cPtr, widRec, argc, argv)
-    Tcl_Interp * interp;
-    TixClassRecord * cPtr;
-    char *widRec;
-    int argc;
-    char** argv;
+ParseInstanceOptions(Tcl_Interp * interp, TixClassRecord * cPtr, char * widRec, int argc, char** argv)
 {
     int i;
     TixConfigSpec *spec;
@@ -1569,9 +1521,7 @@ ParseInstanceOptions(interp, cPtr, widRec, argc, argv)
  */
 
 static void
-ClassTableDeleteProc(clientData, interp)
-    ClientData clientData;
-    Tcl_Interp *interp;
+ClassTableDeleteProc(ClientData clientData, Tcl_Interp * interp)
 {
     Tcl_HashTable * classTablePtr = (Tcl_HashTable*)clientData;
     Tcl_HashSearch hashSearch;
@@ -1604,8 +1554,7 @@ ClassTableDeleteProc(clientData, interp)
  *
  *----------------------------------------------------------------------
  */
-static void InitExportSpec(exPtr)
-    Tix_ExportSpec * exPtr;
+static void InitExportSpec(Tix_ExportSpec * exPtr)
 {
     Tix_SimpleListInit(&exPtr->exportCmds);
     Tix_SimpleListInit(&exPtr->restrictCmds);
@@ -1613,9 +1562,7 @@ static void InitExportSpec(exPtr)
     Tix_SimpleListInit(&exPtr->restrictOpts);
 }
 
-static Tix_LinkList * CopyStringList(list, newList)
-    Tix_LinkList * list;
-    Tix_LinkList * newList;
+static Tix_LinkList * CopyStringList(Tix_LinkList * list, Tix_LinkList * newList)
 {
     Tix_StringLink * ptr, * newLink;
 
@@ -1628,9 +1575,7 @@ static Tix_LinkList * CopyStringList(list, newList)
 }
 
 static void
-CopyExportSpec(src, dst)
-    Tix_ExportSpec * src;
-    Tix_ExportSpec * dst;
+CopyExportSpec(Tix_ExportSpec * src, Tix_ExportSpec * dst)
 {
     CopyStringList(&src->exportCmds,   &dst->exportCmds);
     CopyStringList(&src->restrictCmds, &dst->restrictCmds);
@@ -1644,9 +1589,7 @@ CopyExportSpec(src, dst)
  * (2) If either list have the item "all" -- an item whose string pointer is
  *     NULL -- the other list must be empty.
  */
-static int CheckMutualExclusion(list1, list2)
-    Tix_LinkList * list1;
-    Tix_LinkList * list2;
+static int CheckMutualExclusion(Tix_LinkList * list1, Tix_LinkList * list2)
 {
     Tix_StringLink * ptr, *ptr2;
 
@@ -1680,10 +1623,7 @@ static int CheckMutualExclusion(list1, list2)
     return TCL_ERROR;
 }
 
-static int AppendStrings(interp, list, string)
-    Tcl_Interp * interp;
-    Tix_LinkList * list;
-    char * string;
+static int AppendStrings(Tcl_Interp * interp, Tix_LinkList * list, char * string)
 {
     char ** listArgv = NULL;
     int listArgc, i;
@@ -1717,11 +1657,7 @@ static int AppendStrings(interp, list, string)
 }
 
 
-static int ConflictingSpec(interp, which, eList, rList)
-    Tcl_Interp * interp;
-    char * which;
-    Tix_LinkList * eList;
-    Tix_LinkList * rList;
+static int ConflictingSpec(Tcl_Interp * interp, char * which, Tix_LinkList * eList, Tix_LinkList * rList)
 {
     Tix_LinkList *lists[2];
     Tix_StringLink * ptr;
@@ -1754,11 +1690,7 @@ static int ConflictingSpec(interp, which, eList, rList)
 /*
  * Define or redefine the export control
  */
-static int DefineExport(interp, exPtr, name, spec)
-    Tcl_Interp * interp;
-    Tix_ExportSpec * exPtr;
-    char * name;
-    char * spec;
+static int DefineExport(Tcl_Interp * interp, Tix_ExportSpec * exPtr, char * name, char * spec)
 {
     char ** listArgv = NULL;
     int listArgc, i;
@@ -1852,9 +1784,7 @@ static int DefineExport(interp, exPtr, name, spec)
  *----------------------------------------------------------------------
  */
 static Tix_SubWidgetSpec *
-GetSubWidgetSpec(cPtr, name)
-    TixClassRecord * cPtr;
-    char * name;
+GetSubWidgetSpec(TixClassRecord * cPtr, char * name)
 {
     Tix_SubWidgetSpec *ptr;
 
@@ -1880,9 +1810,7 @@ AllocSubWidgetSpec()
 }
 
 static void
-CopySubWidgetSpecs(scPtr, cPtr)
-    TixClassRecord * scPtr;
-    TixClassRecord * cPtr;
+CopySubWidgetSpecs(TixClassRecord * scPtr, TixClassRecord * cPtr)
 {
     Tix_SubWidgetSpec *ssPtr;
 
@@ -1901,10 +1829,7 @@ CopySubWidgetSpecs(scPtr, cPtr)
 }
 
 static int
-SetupSubWidget(interp, cPtr, s)
-    Tcl_Interp * interp;
-    TixClassRecord * cPtr;
-    char * s;
+SetupSubWidget(Tcl_Interp * interp, TixClassRecord * cPtr, char * s)
 {
     char ** listArgv;
     TixClassRecord * scPtr = cPtr->superClass;

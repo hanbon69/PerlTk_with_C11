@@ -52,8 +52,7 @@ static Tk_GeomMgr geoType = {
  *----------------------------------------------------------------------
  */
 
-static void FreeClientStruct(clientData)
-    ClientData clientData;
+static void FreeClientStruct(ClientData clientData)
 {
     ClientStruct * cnPtr = (ClientStruct *) clientData;
 
@@ -129,9 +128,7 @@ GeoLostSlaveProc(clientData, tkwin)
 }
 
 
-static void StructureProc(clientData, eventPtr)
-    ClientData clientData;
-    XEvent *eventPtr;
+static void StructureProc(ClientData clientData, XEvent * eventPtr)
 {
     ClientStruct  * cnPtr = (ClientStruct *) clientData;
     Tcl_HashEntry * hashPtr;

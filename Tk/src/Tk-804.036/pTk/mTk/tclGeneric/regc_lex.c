@@ -66,8 +66,7 @@
  ^ static VOID lexstart(struct vars *);
  */
 static VOID
-lexstart(v)
-struct vars *v;
+lexstart(struct vars * v)
 {
 	prefixes(v);			/* may turn on new type bits etc. */
 	NOERR();
@@ -92,8 +91,7 @@ struct vars *v;
  ^ static VOID prefixes(struct vars *);
  */
 static VOID
-prefixes(v)
-struct vars *v;
+prefixes(struct vars * v)
 {
 	/* literal string doesn't get any of this stuff */
 	if (v->cflags&REG_QUOTE)
@@ -260,8 +258,7 @@ static chr brbackw[] = {	/* \w within brackets */
  ^ static VOID lexword(struct vars *);
  */
 static VOID
-lexword(v)
-struct vars *v;
+lexword(struct vars * v)
 {
 	lexnest(v, backw, ENDOF(backw));
 }
@@ -271,8 +268,7 @@ struct vars *v;
  ^ static int next(struct vars *);
  */
 static int			/* 1 normal, 0 failure */
-next(v)
-struct vars *v;
+next(struct vars * v)
 {
 	chr c;
 
@@ -656,8 +652,7 @@ struct vars *v;
  ^ static int lexescape(struct vars *);
  */
 static int			/* not actually used, but convenient for RETV */
-lexescape(v)
-struct vars *v;
+lexescape(struct vars * v)
 {
 	chr c;
 	static chr alert[] = {
@@ -811,11 +806,7 @@ struct vars *v;
  ^ static chr lexdigits(struct vars *, int, int, int);
  */
 static chr			/* chr value; errors signalled via ERR */
-lexdigits(v, base, minlen, maxlen)
-struct vars *v;
-int base;
-int minlen;
-int maxlen;
+lexdigits(struct vars * v, int base, int minlen, int maxlen)
 {
 	uchr n;			/* unsigned to avoid overflow misbehavior */
 	int len;
@@ -865,9 +856,7 @@ int maxlen;
  ^ static int brenext(struct vars *, pchr);
  */
 static int			/* 1 normal, 0 failure */
-brenext(v, pc)
-struct vars *v;
-pchr pc;
+brenext(struct vars * v, pchr pc)
 {
 	chr c = (chr)pc;
 
@@ -976,8 +965,7 @@ pchr pc;
  ^ static VOID skip(struct vars *);
  */
 static VOID
-skip(v)
-struct vars *v;
+skip(struct vars * v)
 {
 	chr *start = v->now;
 

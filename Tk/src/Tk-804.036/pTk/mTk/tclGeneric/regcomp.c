@@ -281,11 +281,7 @@ static struct fns functions = {
  ^ int compile(regex_t *, CONST chr *, size_t, int);
  */
 int
-compile(re, string, len, flags)
-regex_t *re;
-CONST chr *string;
-size_t len;
-int flags;
+compile(regex_t * re, CONST chr * string, size_t len, int flags)
 {
 	struct vars var;
 	struct vars *v = &var;
@@ -476,9 +472,7 @@ int wanted;			/* want enough room for this one */
  ^ static int freev(struct vars *, int);
  */
 static int
-freev(v, err)
-struct vars *v;
-int err;
+freev(struct vars * v, int err)
 {
 	if (v->re != NULL)
 		rfree(v->re);
@@ -509,9 +503,7 @@ int err;
  ^ static VOID makesearch(struct vars *, struct nfa *);
  */
 static VOID
-makesearch(v, nfa)
-struct vars *v;
-struct nfa *nfa;
+makesearch(struct vars * v, struct nfa * nfa)
 {
 	struct arc *a;
 	struct arc *b;
@@ -1143,8 +1135,7 @@ struct state *rp;
  ^ static int scannum(struct vars *);
  */
 static int			/* value, <= DUPMAX */
-scannum(v)
-struct vars *v;
+scannum(struct vars * v)
 {
 	int n = 0;
 
@@ -1170,12 +1161,7 @@ struct vars *v;
  ^ static VOID repeat(struct vars *, struct state *, struct state *, int, int);
  */
 static VOID
-repeat(v, lp, rp, m, n)
-struct vars *v;
-struct state *lp;
-struct state *rp;
-int m;
-int n;
+repeat(struct vars * v, struct state * lp, struct state * rp, int m, int n)
 {
 #	define	SOME	2
 #	define	INF	3
@@ -1257,10 +1243,7 @@ int n;
  ^ static VOID bracket(struct vars *, struct state *, struct state *);
  */
 static VOID
-bracket(v, lp, rp)
-struct vars *v;
-struct state *lp;
-struct state *rp;
+bracket(struct vars * v, struct state * lp, struct state * rp)
 {
 	assert(SEE('['));
 	NEXT();
@@ -1278,10 +1261,7 @@ struct state *rp;
  ^ static VOID cbracket(struct vars *, struct state *, struct state *);
  */
 static VOID
-cbracket(v, lp, rp)
-struct vars *v;
-struct state *lp;
-struct state *rp;
+cbracket(struct vars * v, struct state * lp, struct state * rp)
 {
 	struct state *left = newstate(v->nfa);
 	struct state *right = newstate(v->nfa);
@@ -1362,10 +1342,7 @@ struct state *rp;
  ^ static VOID brackpart(struct vars *, struct state *, struct state *);
  */
 static VOID
-brackpart(v, lp, rp)
-struct vars *v;
-struct state *lp;
-struct state *rp;
+brackpart(struct vars * v, struct state * lp, struct state * rp)
 {
 	celt startc;
 	celt endc;
@@ -1472,8 +1449,7 @@ struct state *rp;
  ^ static chr *scanplain(struct vars *);
  */
 static chr *			/* just after end of sequence */
-scanplain(v)
-struct vars *v;
+scanplain(struct vars * v)
 {
 	chr *endp;
 
@@ -1499,9 +1475,7 @@ struct vars *v;
  ^ static VOID leaders(struct vars *, struct cvec *);
  */
 static VOID
-leaders(v, cv)
-struct vars *v;
-struct cvec *cv;
+leaders(struct vars * v, struct cvec * cv)
 {
 	int mcce;
 	chr *p;
@@ -1542,11 +1516,7 @@ struct cvec *cv;
  ^ static VOID onechr(struct vars *, pchr, struct state *, struct state *);
  */
 static VOID
-onechr(v, c, lp, rp)
-struct vars *v;
-pchr c;
-struct state *lp;
-struct state *rp;
+onechr(struct vars * v, pchr c, struct state * lp, struct state * rp)
 {
 	if (!(v->cflags&REG_ICASE)) {
 		newarc(v->nfa, PLAIN, subcolor(v->cm, c), lp, rp);
@@ -1564,11 +1534,7 @@ struct state *rp;
  ^ 	struct state *);
  */
 static VOID
-dovec(v, cv, lp, rp)
-struct vars *v;
-struct cvec *cv;
-struct state *lp;
-struct state *rp;
+dovec(struct vars * v, struct cvec * cv, struct state * lp, struct state * rp)
 {
 	chr ch, from, to;
 	celt ce;
@@ -1684,10 +1650,7 @@ struct state *rp;
  ^ static celt nextleader(struct vars *, pchr, pchr);
  */
 static celt			/* NOCELT means none */
-nextleader(v, from, to)
-struct vars *v;
-pchr from;
-pchr to;
+nextleader(struct vars * v, pchr from, pchr to)
 {
 	int i;
 	chr *p;
@@ -1716,8 +1679,7 @@ pchr to;
  ^ static VOID wordchrs(struct vars *);
  */
 static VOID
-wordchrs(v)
-struct vars *v;
+wordchrs(struct vars * v)
 {
 	struct state *left;
 	struct state *right;
@@ -1747,12 +1709,7 @@ struct vars *v;
  ^	struct state *);
  */
 static struct subre *
-subre(v, op, flags, begin, end)
-struct vars *v;
-int op;
-int flags;
-struct state *begin;
-struct state *end;
+subre(struct vars * v, int op, int flags, struct state * begin, struct state * end)
 {
 	struct subre *ret;
 
@@ -1833,9 +1790,7 @@ struct subre *sr;
  ^ static VOID optst(struct vars *, struct subre *);
  */
 static VOID
-optst(v, t)
-struct vars *v;
-struct subre *t;
+optst(struct vars * v, struct subre * t)
 {
 	if (t == NULL)
 		return;
@@ -1874,8 +1829,7 @@ int start;			/* starting point for subtree numbers */
  ^ static VOID markst(struct subre *);
  */
 static VOID
-markst(t)
-struct subre *t;
+markst(struct subre * t)
 {
 	assert(t != NULL);
 
@@ -1891,8 +1845,7 @@ struct subre *t;
  ^ static VOID cleanst(struct vars *);
  */
 static VOID
-cleanst(v)
-struct vars *v;
+cleanst(struct vars * v)
 {
 	struct subre *t;
 	struct subre *next;
@@ -1964,11 +1917,7 @@ FILE *f;			/* for debug output */
  ^ static int newlacon(struct vars *, struct state *, struct state *, int);
  */
 static int			/* lacon number */
-newlacon(v, begin, end, pos)
-struct vars *v;
-struct state *begin;
-struct state *end;
-int pos;
+newlacon(struct vars * v, struct state * begin, struct state * end, int pos)
 {
 	int n;
 	struct subre *sub;
@@ -1999,9 +1948,7 @@ int pos;
  ^ static VOID freelacons(struct subre *, int);
  */
 static VOID
-freelacons(subs, n)
-struct subre *subs;
-int n;
+freelacons(struct subre * subs, int n)
 {
 	struct subre *sub;
 	int i;
@@ -2018,8 +1965,7 @@ int n;
  ^ static VOID rfree(regex_t *);
  */
 static VOID
-rfree(re)
-regex_t *re;
+rfree(regex_t * re)
 {
 	struct guts *g;
 
@@ -2046,9 +1992,7 @@ regex_t *re;
  ^ static VOID dump(regex_t *, FILE *);
  */
 static VOID
-dump(re, f)
-regex_t *re;
-FILE *f;
+dump(regex_t * re, FILE * f)
 {
 #ifdef REG_DEBUG
 	struct guts *g;
@@ -2157,10 +2101,7 @@ int nfapresent;			/* is the original NFA still around? */
  ^ static char *stid(struct subre *, char *, size_t);
  */
 static char *			/* points to buf or constant string */
-stid(t, buf, bufsize)
-struct subre *t;
-char *buf;
-size_t bufsize;
+stid(struct subre * t, char * buf, size_t bufsize)
 {
 	/* big enough for hex int or decimal t->retry? */
 	if (bufsize < sizeof(int)*2 + 3 || bufsize < sizeof(t->retry)*3 + 1)

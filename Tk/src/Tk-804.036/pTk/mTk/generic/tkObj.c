@@ -790,9 +790,7 @@ SetWindowFromAny(interp, objPtr)
  */
 
 static void
-DupWindowInternalRep(srcObjPtr, copyObjPtr)
-    register Tcl_Obj *srcObjPtr;
-    register Tcl_Obj *copyObjPtr;
+DupWindowInternalRep(register Tcl_Obj * srcObjPtr, register Tcl_Obj * copyObjPtr)
 {
     register WindowRep *oldPtr, *newPtr;
 

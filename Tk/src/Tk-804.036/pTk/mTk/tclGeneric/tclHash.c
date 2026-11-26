@@ -501,8 +501,7 @@ Tcl_CreateHashEntry(tablePtr, key, newPtr)
  */
 
 void
-Tcl_DeleteHashEntry(entryPtr)
-    Tcl_HashEntry *entryPtr;
+Tcl_DeleteHashEntry(Tcl_HashEntry * entryPtr)
 {
     register Tcl_HashEntry *prevPtr;
     Tcl_HashKeyType *typePtr;

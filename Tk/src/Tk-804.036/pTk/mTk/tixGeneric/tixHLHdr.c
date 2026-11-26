@@ -67,9 +67,7 @@ static Tk_ConfigSpec headerConfigSpecs[] = {
  */
 
 static HListHeader*
-AllocHeader(interp, wPtr)
-    Tcl_Interp *interp;
-    WidgetPtr wPtr;
+AllocHeader(Tcl_Interp * interp, WidgetPtr wPtr)
 {
     HListHeader * hPtr = (HListHeader*)ckalloc(sizeof(HListHeader));
     hPtr->type 		= HLTYPE_HEADER;
@@ -92,20 +90,14 @@ AllocHeader(interp, wPtr)
 }
 
 static void
-FreeWindowItem(interp, wPtr, hPtr)
-    Tcl_Interp  *interp;
-    WidgetPtr    wPtr;
-    HListHeader *hPtr;
+FreeWindowItem(Tcl_Interp * interp, WidgetPtr wPtr, HListHeader * hPtr)
 {
     Tix_WindowItemListRemove(&wPtr->mappedWindows,
 	hPtr->iPtr);
 }
 
 static void
-FreeHeader(interp, wPtr, hPtr)
-    Tcl_Interp  *interp;
-    WidgetPtr    wPtr;
-    HListHeader *hPtr;
+FreeHeader(Tcl_Interp * interp, WidgetPtr wPtr, HListHeader * hPtr)
 {
     if (hPtr->iPtr) {
 	if (Tix_DItemType(hPtr->iPtr) == TIX_DITEM_WINDOW) {
@@ -119,11 +111,7 @@ FreeHeader(interp, wPtr, hPtr)
 }
 
 static HListHeader*
-Tix_HLGetHeader(interp, wPtr, string, requireIPtr)
-    Tcl_Interp * interp;
-    WidgetPtr wPtr;
-    Tcl_Obj * string;
-    int requireIPtr;
+Tix_HLGetHeader(Tcl_Interp * interp, WidgetPtr wPtr, Tcl_Obj * string, int requireIPtr)
 {
     int column;
 
@@ -145,9 +133,7 @@ Tix_HLGetHeader(interp, wPtr, string, requireIPtr)
 }
 
 int
-Tix_HLCreateHeaders(interp, wPtr)
-    Tcl_Interp *interp;
-    WidgetPtr wPtr;
+Tix_HLCreateHeaders(Tcl_Interp * interp, WidgetPtr wPtr)
 {
     int i;
 
@@ -168,9 +154,7 @@ Tix_HLCreateHeaders(interp, wPtr)
     return TCL_OK;
 }
 
-void Tix_HLFreeHeaders(interp, wPtr)
-    Tcl_Interp *interp;
-    WidgetPtr wPtr;
+void Tix_HLFreeHeaders(Tcl_Interp * interp, WidgetPtr wPtr)
 {
     int i;
 
@@ -188,15 +172,7 @@ void Tix_HLFreeHeaders(interp, wPtr)
 }
 
 void
-Tix_HLDrawHeader(wPtr, pixmap, gc, hdrX, hdrY, hdrW, hdrH, xOffset)
-    WidgetPtr wPtr;
-    Pixmap pixmap;
-    GC gc;
-    int hdrX;
-    int hdrY;
-    int hdrW;
-    int hdrH;
-    int xOffset;
+Tix_HLDrawHeader(WidgetPtr wPtr, Pixmap pixmap, GC gc, int hdrX, int hdrY, int hdrW, int hdrH, int xOffset)
 {
     int i, x, y;
     int drawnWidth;		/* how much of the header have I drawn? */
@@ -293,8 +269,7 @@ Tix_HLDrawHeader(wPtr, pixmap, gc, hdrX, hdrY, hdrW, hdrH, xOffset)
     wPtr->needToRaise = 0;
 }
 
-void Tix_HLComputeHeaderGeometry(wPtr)
-    WidgetPtr wPtr;
+void Tix_HLComputeHeaderGeometry(WidgetPtr wPtr)
 {
     int i;
 

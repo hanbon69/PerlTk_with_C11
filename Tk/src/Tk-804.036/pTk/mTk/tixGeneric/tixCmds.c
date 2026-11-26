@@ -753,9 +753,7 @@ TIX_DEFINE_CMD(Tix_TrueCmd)
  *----------------------------------------------------------------------
  */
 
-static void EventProc(clientData, eventPtr)
-    ClientData clientData;
-    XEvent *eventPtr;
+static void EventProc(ClientData clientData, XEvent * eventPtr)
 {
     Tk_Window tkwin = (Tk_Window)clientData;
     Tcl_HashSearch hSearch;
@@ -895,8 +893,7 @@ static void MapEventProc(clientData, eventPtr)
 }
 
 static char *
-NameOfColor(colorPtr)
-   XColor * colorPtr;
+NameOfColor(XColor * colorPtr)
 {
     static char string[20];
     char *ptr;
@@ -914,10 +911,7 @@ NameOfColor(colorPtr)
 
 
 static XColor *
-ScaleColor(tkwin, color, scale)
-    Tk_Window tkwin;
-    XColor * color;
-    double scale;
+ScaleColor(Tk_Window tkwin, XColor * color, double scale)
 {
     XColor test;
 

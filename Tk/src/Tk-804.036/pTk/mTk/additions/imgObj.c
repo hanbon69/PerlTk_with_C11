@@ -26,8 +26,7 @@ static int initialized = 0;
 static Tcl_ObjType* byteArrayType = 0;
 
 int
-ImgObjInit(interp)
-    Tcl_Interp *interp;
+ImgObjInit(Tcl_Interp * interp)
 {
     Tcl_CmdInfo cmdInfo;
 #ifdef _LANG
@@ -219,11 +218,7 @@ ImgGetByteArrayFromObj(objPtr, lengthPtr)
  */
 
 int
-ImgListObjGetElements(interp, objPtr, objc, objv)
-    Tcl_Interp *interp;
-    Tcl_Obj *objPtr;
-    int *objc;
-    Tcl_Obj ***objv;
+ImgListObjGetElements(Tcl_Interp * interp, Tcl_Obj * objPtr, int * objc, Tcl_Obj *** objv)
 {
     static Tcl_Obj *staticObj = (Tcl_Obj *) NULL;
 
@@ -262,10 +257,7 @@ ImgListObjGetElements(interp, objPtr, objc, objv)
  */
 
 Tcl_Channel
-ImgOpenFileChannel(interp, fileName, permissions)
-    Tcl_Interp *interp;
-    CONST char *fileName;
-    int permissions;
+ImgOpenFileChannel(Tcl_Interp * interp, CONST char * fileName, int permissions)
 {
     Tcl_Channel chan = Tcl_OpenFileChannel(interp, (char *) fileName,
 	    permissions?"w":"r", permissions);
@@ -284,13 +276,7 @@ ImgOpenFileChannel(interp, fileName, permissions)
  */
 
 void
-ImgFixChanMatchProc(interp, chan, file, format, width, height)
-    Tcl_Interp **interp;
-    Tcl_Channel *chan;
-    Tcl_Obj **file;
-    Tcl_Obj **format;
-    int **width;
-    int **height;
+ImgFixChanMatchProc(Tcl_Interp ** interp, Tcl_Channel * chan, Tcl_Obj ** file, Tcl_Obj ** format, int ** width, int ** height)
 {
 #ifndef _LANG
     Tcl_Interp *tmp;
@@ -318,12 +304,7 @@ ImgFixChanMatchProc(interp, chan, file, format, width, height)
 
 
 void
-ImgFixObjMatchProc(interp, data, format, width, height)
-    Tcl_Interp **interp;
-    Tcl_Obj **data;
-    Tcl_Obj **format;
-    int **width;
-    int **height;
+ImgFixObjMatchProc(Tcl_Interp ** interp, Tcl_Obj ** data, Tcl_Obj ** format, int ** width, int ** height)
 {
 #ifndef _LANG
     Tcl_Interp *tmp;
@@ -348,12 +329,7 @@ ImgFixObjMatchProc(interp, data, format, width, height)
 }
 
 void
-ImgFixStringWriteProc(data, interp, dataPtr, format, blockPtr)
-    Tcl_DString *data;
-    Tcl_Interp **interp;
-    Tcl_DString **dataPtr;
-    Tcl_Obj **format;
-    Tk_PhotoImageBlock **blockPtr;
+ImgFixStringWriteProc(Tcl_DString * data, Tcl_Interp ** interp, Tcl_DString ** dataPtr, Tcl_Obj ** format, Tk_PhotoImageBlock ** blockPtr)
 {
     *dataPtr  = data;
     Tcl_DStringInit(data);

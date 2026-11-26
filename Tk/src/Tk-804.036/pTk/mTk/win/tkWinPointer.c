@@ -198,9 +198,7 @@ XGrabKeyboard(display, grab_window, owner_events, pointer_mode,
  */
 
 void
-XUngrabKeyboard(display, time)
-    Display* display;
-    Time time;
+XUngrabKeyboard(Display* display, Time time)
 {
     keyboardWinPtr = NULL;
 }
@@ -223,8 +221,7 @@ XUngrabKeyboard(display, time)
  */
 
 void
-MouseTimerProc(clientData)
-    ClientData clientData;
+MouseTimerProc(ClientData clientData)
 {
     POINT pos;
 
@@ -385,10 +382,7 @@ XWarpPointer(display, src_w, dest_w, src_x, src_y, src_width,
  */
 
 void
-XGetInputFocus(display, focus_return, revert_to_return)
-    Display *display;
-    Window *focus_return;
-    int *revert_to_return;
+XGetInputFocus(Display * display, Window * focus_return, int * revert_to_return)
 {
     Tk_Window tkwin = Tk_HWNDToWindow(GetFocus());
     *focus_return = tkwin ? Tk_WindowId(tkwin) : None;
@@ -417,11 +411,7 @@ XGetInputFocus(display, focus_return, revert_to_return)
 #ifndef _LANG
 /* Perl/Tk has better one in tkWinWm.c which also does activate of toplevel */
 void
-XSetInputFocus(display, focus, revert_to, time)
-    Display* display;
-    Window focus;
-    int revert_to;
-    Time time;
+XSetInputFocus(Display* display, Window focus, int revert_to, Time time)
 {
     display->request++;
     if (focus != None) {

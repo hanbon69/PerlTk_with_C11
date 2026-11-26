@@ -16,12 +16,7 @@
 #include "tixPort.h"
 #include "tixInt.h"
 
-int Tix_ArgcError(interp, argc, argv, prefixCount, message)
-    Tcl_Interp 	      * interp;
-    int			argc;
-    char     	     ** argv;
-    int			prefixCount;
-    char	      * message;
+int Tix_ArgcError(Tcl_Interp * interp, int argc, char ** argv, int prefixCount, char * message)
 {
     int i;
 
@@ -38,9 +33,7 @@ int Tix_ArgcError(interp, argc, argv, prefixCount, message)
 
 #if 0
 
-int Tix_ValueMissingError(interp, spec)
-    Tcl_Interp 	      * interp;
-    char	      * spec;
+int Tix_ValueMissingError(Tcl_Interp * interp, char * spec)
 {
     Tcl_AppendResult(interp, "value for \"", spec,
 	"\" missing", (char*)NULL);
@@ -55,11 +48,7 @@ int Tix_ValueMissingError(interp, spec)
  * ToDo: sort the list of commands.
  *----------------------------------------------------------------------
  */
-int Tix_UnknownPublicMethodError(interp, cPtr, widRec, method)
-    Tcl_Interp 	      * interp;
-    TixClassRecord    * cPtr;
-    char 	      * widRec;
-    char	      * method;
+int Tix_UnknownPublicMethodError(Tcl_Interp * interp, TixClassRecord * cPtr, char * widRec, char * method)
 {
     int     i;
     char  * lead = "";

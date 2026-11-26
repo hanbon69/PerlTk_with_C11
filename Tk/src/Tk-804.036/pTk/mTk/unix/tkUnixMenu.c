@@ -109,8 +109,7 @@ static void		GetTearoffEntryGeometry _ANSI_ARGS_((TkMenu *menuPtr,
  */
 
 int
-TkpNewMenu(menuPtr)
-    TkMenu *menuPtr;
+TkpNewMenu(TkMenu * menuPtr)
 {
     SetHelpMenu(menuPtr);
     return TCL_OK;
@@ -134,8 +133,7 @@ TkpNewMenu(menuPtr)
  */
 
 void
-TkpDestroyMenu(menuPtr)
-    TkMenu *menuPtr;
+TkpDestroyMenu(TkMenu * menuPtr)
 {
     /*
      * Nothing to do.
@@ -160,8 +158,7 @@ TkpDestroyMenu(menuPtr)
  */
 
 void
-TkpDestroyMenuEntry(mEntryPtr)
-    TkMenuEntry *mEntryPtr;
+TkpDestroyMenuEntry(TkMenuEntry * mEntryPtr)
 {
     /*
      * Nothing to do.
@@ -230,8 +227,7 @@ TkpConfigureMenuEntry(mePtr)
  */
 
 int
-TkpMenuNewEntry(mePtr)
-    TkMenuEntry *mePtr;
+TkpMenuNewEntry(TkMenuEntry * mePtr)
 {
     return TCL_OK;
 }
@@ -283,10 +279,7 @@ TkpSetWindowMenuBar(tkwin, menuPtr)
  */
 
 void
-TkpSetMainMenubar(interp, tkwin, menuName)
-    Tcl_Interp *interp;
-    Tk_Window tkwin;
-    char *menuName;
+TkpSetMainMenubar(Tcl_Interp * interp, Tk_Window tkwin, char * menuName)
 {
     /*
      * Nothing to do.
@@ -910,11 +903,7 @@ DrawMenuUnderline(menuPtr, mePtr, d, gc, tkfont, fmPtr, x, y, width, height)
  */
 
 int
-TkpPostMenu(interp, menuPtr, x, y)
-    Tcl_Interp *interp;
-    TkMenu *menuPtr;
-    int x;
-    int y;
+TkpPostMenu(Tcl_Interp * interp, TkMenu * menuPtr, int x, int y)
 {
     return TkPostTearoffMenu(interp, menuPtr, x, y);
 }

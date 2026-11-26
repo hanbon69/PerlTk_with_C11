@@ -146,10 +146,7 @@ static HPEN		SetUpGraphicsPort _ANSI_ARGS_((GC gc));
  */
 
 HDC
-TkWinGetDrawableDC(display, d, state)
-    Display *display;
-    Drawable d;
-    TkWinDCState* state;
+TkWinGetDrawableDC(Display * display, Drawable d, TkWinDCState* state)
 {
     HDC dc;
     TkWinDrawable *twdPtr = (TkWinDrawable *)d;
@@ -195,10 +192,7 @@ TkWinGetDrawableDC(display, d, state)
  */
 
 void
-TkWinReleaseDrawableDC(d, dc, state)
-    Drawable d;
-    HDC dc;
-    TkWinDCState *state;
+TkWinReleaseDrawableDC(Drawable d, HDC dc, TkWinDCState * state)
 {
     TkWinDrawable *twdPtr = (TkWinDrawable *)d;
     SetBkMode(dc, state->bkmode);
@@ -303,14 +297,7 @@ ConvertPoints(points, npoints, mode, bbox)
  */
 
 void
-XCopyArea(display, src, dest, gc, src_x, src_y, width, height, dest_x, dest_y)
-    Display* display;
-    Drawable src;
-    Drawable dest;
-    GC gc;
-    int src_x, src_y;
-    unsigned int width, height;
-    int dest_x, dest_y;
+XCopyArea(Display* display, Drawable src, Drawable dest, GC gc, int src_x, int src_y, unsigned int width, unsigned int height, int dest_x, int dest_y)
 {
     HDC srcDC, destDC;
     TkWinDCState srcState, destState;
@@ -621,12 +608,7 @@ TkPutImage(colors, ncolors, display, d, gc, image, src_x, src_y, dest_x,
  */
 
 void
-XFillRectangles(display, d, gc, rectangles, nrectangles)
-    Display* display;
-    Drawable d;
-    GC gc;
-    XRectangle* rectangles;
-    int nrectangles;
+XFillRectangles(Display* display, Drawable d, GC gc, XRectangle* rectangles, int nrectangles)
 {
     HDC dc;
     int i;
@@ -742,14 +724,7 @@ XFillRectangles(display, d, gc, rectangles, nrectangles)
  */
 
 static void
-RenderObject(dc, gc, points, npoints, mode, pen, func)
-    HDC dc;
-    GC gc;
-    XPoint* points;
-    int npoints;
-    int mode;
-    HPEN pen;
-    WinDrawFunc func;
+RenderObject(HDC dc, GC gc, XPoint* points, int npoints, int mode, HPEN pen, WinDrawFunc func)
 {
     RECT rect;
     HPEN oldPen;
@@ -872,13 +847,7 @@ RenderObject(dc, gc, points, npoints, mode, pen, func)
  */
 
 void
-XDrawLines(display, d, gc, points, npoints, mode)
-    Display* display;
-    Drawable d;
-    GC gc;
-    XPoint* points;
-    int npoints;
-    int mode;
+XDrawLines(Display* display, Drawable d, GC gc, XPoint* points, int npoints, int mode)
 {
     HPEN pen;
     TkWinDCState state;
@@ -899,13 +868,7 @@ XDrawLines(display, d, gc, points, npoints, mode)
 }
 
 
-void XDrawPoints(display, d, gc, points, npoints, mode)
-    Display*		display;
-    Drawable		d;
-    GC			gc;
-    XPoint*		points;
-    int			npoints;
-    int			mode;
+void XDrawPoints(Display* display, Drawable d, GC gc, XPoint* points, int npoints, int mode)
 {
     int i;
 
@@ -932,14 +895,7 @@ void XDrawPoints(display, d, gc, points, npoints, mode)
  */
 
 void
-XFillPolygon(display, d, gc, points, npoints, shape, mode)
-    Display* display;
-    Drawable d;
-    GC gc;
-    XPoint* points;
-    int npoints;
-    int shape;
-    int mode;
+XFillPolygon(Display* display, Drawable d, GC gc, XPoint* points, int npoints, int shape, int mode)
 {
     HPEN pen;
     TkWinDCState state;
@@ -974,14 +930,7 @@ XFillPolygon(display, d, gc, points, npoints, shape, mode)
  */
 
 void
-XDrawRectangle(display, d, gc, x, y, width, height)
-    Display* display;
-    Drawable d;
-    GC gc;
-    int x;
-    int y;
-    unsigned int width;
-    unsigned int height;
+XDrawRectangle(Display* display, Drawable d, GC gc, int x, int y, unsigned int width, unsigned int height)
 {
     HPEN pen, oldPen;
     TkWinDCState state;
@@ -1024,16 +973,7 @@ XDrawRectangle(display, d, gc, x, y, width, height)
  */
 
 void
-XDrawArc(display, d, gc, x, y, width, height, start, extent)
-    Display* display;
-    Drawable d;
-    GC gc;
-    int x;
-    int y;
-    unsigned int width;
-    unsigned int height;
-    int start;
-    int extent;
+XDrawArc(Display* display, Drawable d, GC gc, int x, int y, unsigned int width, unsigned int height, int start, int extent)
 {
     display->request++;
 
@@ -1057,16 +997,7 @@ XDrawArc(display, d, gc, x, y, width, height, start, extent)
  */
 
 void
-XFillArc(display, d, gc, x, y, width, height, start, extent)
-    Display* display;
-    Drawable d;
-    GC gc;
-    int x;
-    int y;
-    unsigned int width;
-    unsigned int height;
-    int start;
-    int extent;
+XFillArc(Display* display, Drawable d, GC gc, int x, int y, unsigned int width, unsigned int height, int start, int extent)
 {
     display->request++;
 
@@ -1199,8 +1130,7 @@ DrawOrFillArc(display, d, gc, x, y, width, height, start, extent, fill)
  */
 
 static HPEN
-SetUpGraphicsPort(gc)
-    GC gc;
+SetUpGraphicsPort(GC gc)
 {
     DWORD style;
 
@@ -1325,10 +1255,7 @@ TkScrollWindow(tkwin, gc, x, y, width, height, dx, dy, damageRgn)
  */
 
 void
-TkWinFillRect(dc, x, y, width, height, pixel)
-    HDC dc;
-    int x, y, width, height;
-    int pixel;
+TkWinFillRect(HDC dc, int x, int y, int width, int height, int pixel)
 {
     RECT rect;
     COLORREF oldColor;
@@ -1366,12 +1293,7 @@ TkWinFillRect(dc, x, y, width, height, pixel)
  */
 
 void
-TkpDrawHighlightBorder(tkwin, fgGC, bgGC, highlightWidth, drawable)
-    Tk_Window tkwin;
-    GC fgGC;
-    GC bgGC;
-    int highlightWidth;
-    Drawable drawable;
+TkpDrawHighlightBorder(Tk_Window tkwin, GC fgGC, GC bgGC, int highlightWidth, Drawable drawable)
 {
     TkDrawInsetFocusHighlight(tkwin, fgGC, highlightWidth, drawable, 0);
 }

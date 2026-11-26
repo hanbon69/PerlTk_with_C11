@@ -708,10 +708,7 @@ ReadColorMap(chan, number, buffer)
 
 
 static int
-DoExtension(chan, label, transparent)
-    Tcl_Channel chan;
-    int label;
-    int *transparent;
+DoExtension(Tcl_Channel chan, int label, int * transparent)
 {
     static unsigned char buf[256];
     int count;
@@ -751,9 +748,7 @@ DoExtension(chan, label, transparent)
 }
 
 static int
-GetDataBlock(chan, buf)
-    Tcl_Channel chan;
-    unsigned char *buf;
+GetDataBlock(Tcl_Channel chan, unsigned char * buf)
 {
     unsigned char count;
 
@@ -1052,10 +1047,7 @@ ReadImage(interp, imagePtr, chan, len, rows, cmap,
  */
 
 static int
-GetCode(chan, code_size, flag)
-    Tcl_Channel chan;
-    int code_size;
-    int flag;
+GetCode(Tcl_Channel chan, int code_size, int flag)
 {
     static unsigned char buf[280];
     static int bytes = 0, done;
@@ -1261,8 +1253,7 @@ Mgetc(handle)
  */
 
 static int
-char64(c)
-int c;
+char64(int c)
 {
     switch(c) {
     case 'A': return 0;  case 'B': return 1;  case 'C': return 2;
@@ -1430,11 +1421,7 @@ FileWriteGIF(interp, filename, format, blockPtr)
 #define Mputc(c,handle) Tcl_Write(handle,(char *) &c,1)
 
 static int
-CommonWriteGIF(interp, handle, format, blockPtr)
-    Tcl_Interp *interp;
-    Tcl_Channel handle;
-    Tcl_Obj *format;
-    Tk_PhotoImageBlock *blockPtr;
+CommonWriteGIF(Tcl_Interp * interp, Tcl_Channel handle, Tcl_Obj * format, Tk_PhotoImageBlock * blockPtr)
 {
     int  resolution;
 
@@ -1759,9 +1746,7 @@ set_verbose(void)
 }
 
 static CONST char *
-binformat(v, nbits)
-    unsigned int v;
-    int nbits;
+binformat(unsigned int v, int nbits)
 {
     static char bufs[8][64];
     static int bhand = 0;
@@ -1811,8 +1796,7 @@ write_block()
 }
 
 static void
-block_out(c)
-    unsigned char c;
+block_out(unsigned char c)
 {
     DEBUGMSG(("block_out %s\n", binformat(c, 8)));
     oblock[oblen++] = c;
@@ -1831,8 +1815,7 @@ block_flush()
 }
 
 static void
-output(val)
-    int val;
+output(int val)
 {
     DEBUGMSG(("output %s [%s %d %d]\n", binformat(val, out_bits),
 	    binformat(obuf, obits), obits, out_bits));
@@ -1869,8 +1852,7 @@ did_clear()
 }
 
 static void
-output_plain(c)
-    int c;
+output_plain(int c)
 {
     DEBUGMSG(("output_plain %s\n", binformat(c, out_bits)));
     just_cleared = 0;
@@ -1887,8 +1869,7 @@ output_plain(c)
 }
 
 static unsigned int
-isqrt(x)
-    unsigned int x;
+isqrt(unsigned int x)
 {
     unsigned int r;
     unsigned int v;
@@ -1907,9 +1888,7 @@ isqrt(x)
 }
 
 static unsigned int
-compute_triangle_count(count, nrepcodes)
-    unsigned int count;
-    unsigned int nrepcodes;
+compute_triangle_count(unsigned int count, unsigned int nrepcodes)
 {
     unsigned int perrep;
     unsigned int cost;
@@ -1951,8 +1930,7 @@ reset_out_clear()
 }
 
 static void
-rl_flush_fromclear(count)
-    int count;
+rl_flush_fromclear(int count)
 {
     int n;
 
@@ -1989,8 +1967,7 @@ rl_flush_fromclear(count)
 }
 
 static void
-rl_flush_clearorrep(count)
-    int count;
+rl_flush_clearorrep(int count)
 {
     int withclr;
 
@@ -2008,8 +1985,7 @@ rl_flush_clearorrep(count)
 }
 
 static void
-rl_flush_withtable(count)
-    int count;
+rl_flush_withtable(int count)
 {
     int repmax;
     int repleft;
@@ -2071,10 +2047,7 @@ rl_flush()
 
 
 static void
-compress(init_bits, handle, readValue)
-    int init_bits;
-    Tcl_Channel handle;
-    ifunptr readValue;
+compress(int init_bits, Tcl_Channel handle, ifunptr readValue)
 {
     int c;
 

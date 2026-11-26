@@ -264,13 +264,7 @@ Tk_CreateXSelHandler(tkwin, selection, target, proc, clientData, format)
 
 
 static int
-HandleCompat(clientData, offset, Xbuffer, maxBytes, type, tkwin)
-ClientData clientData;
-int offset;
-long *Xbuffer;
-int maxBytes;
-Atom type;
-Tk_Window tkwin;
+HandleCompat(ClientData clientData, int offset, long * Xbuffer, int maxBytes, Atom type, Tk_Window tkwin)
 {
     CompatHandler *cd = (CompatHandler *) clientData;
 
@@ -851,8 +845,7 @@ Tk_GetSelection(interp, tkwin, selection, target, proc, clientData)
 }
 
 static void
-FreeHandler(clientData)
-ClientData clientData;
+FreeHandler(ClientData clientData)
 {
  CompatHandler *cd = (CompatHandler *) clientData;
  if (cd->proc == HandleTclCommand)
@@ -1348,8 +1341,7 @@ TkSelGetInProgress _ANSI_ARGS_((void))
  *----------------------------------------------------------------------
  */
 void
-TkSelSetInProgress(pendingPtr)
-    TkSelInProgress *pendingPtr;
+TkSelSetInProgress(TkSelInProgress * pendingPtr)
 {
     ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
 	    Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
@@ -1892,8 +1884,7 @@ LostSelection(clientData)
 }
 
 static void
-FreeLost(clientData)
-ClientData clientData;
+FreeLost(ClientData clientData)
 {
     LostCommand *lostPtr = (LostCommand *) clientData;
     LangFreeCallback(lostPtr->command);

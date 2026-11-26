@@ -114,8 +114,7 @@ EXTERN XtAppContext	TclSetAppContext _ANSI_ARGS_((XtAppContext ctx));
  */
 
 XtAppContext
-TclSetAppContext(appContext)
-    XtAppContext	appContext;
+TclSetAppContext(XtAppContext appContext)
 {
     if (!initialized) {
         InitNotifier();
@@ -501,10 +500,7 @@ DeleteFileHandler(fd)
  */
 
 static void
-FileProc(clientData, fd, id)
-    caddr_t clientData;
-    int *fd;
-    XtInputId *id;
+FileProc(caddr_t clientData, int * fd, XtInputId * id)
 {
     FileHandler *filePtr = (FileHandler *)clientData;
     FileHandlerEvent *fileEvPtr;

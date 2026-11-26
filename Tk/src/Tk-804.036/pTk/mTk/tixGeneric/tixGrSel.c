@@ -155,24 +155,18 @@ Tix_GrSelIncludes(clientData, interp, argc, argv)
     return TCL_OK;
 }
 
-static int Intersect(s1, s2)
-    SelectBlock * s1;
-    SelectBlock * s2;
+static int Intersect(SelectBlock * s1, SelectBlock * s2)
 {
     return 0;
 }
 
-static int Include(s1, s2)
-    SelectBlock * s1;
-    SelectBlock * s2;
+static int Include(SelectBlock * s1, SelectBlock * s2)
 {
     return 0;
 }
 
 static void
-Tix_GrMergeSelection(wPtr, sbPtr)
-    WidgetPtr wPtr;
-    SelectBlock * sbPtr;
+Tix_GrMergeSelection(WidgetPtr wPtr, SelectBlock * sbPtr)
 {
     Tix_ListIterator li;
 
@@ -234,9 +228,7 @@ Tix_GrMergeSelection(wPtr, sbPtr)
 }
 
 static void
-Tix_GrAdjustSelection(wPtr, sbPtr)
-    WidgetPtr wPtr;
-    SelectBlock * sbPtr;
+Tix_GrAdjustSelection(WidgetPtr wPtr, SelectBlock * sbPtr)
 {
     int changed[2][2];
     SelectBlock * current;

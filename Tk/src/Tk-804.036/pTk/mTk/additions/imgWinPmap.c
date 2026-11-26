@@ -65,11 +65,7 @@ ImgInitPixmapInstance(masterPtr, instancePtr)
  *----------------------------------------------------------------------
  */
 void
-ImgXpmAllocTmpBuffer(masterPtr, instancePtr, imagePtr, maskPtr)
-    PixmapMaster * masterPtr;
-    PixmapInstance * instancePtr;
-    XImage ** imagePtr;
-    XImage ** maskPtr;
+ImgXpmAllocTmpBuffer(PixmapMaster * masterPtr, PixmapInstance * instancePtr, XImage ** imagePtr, XImage ** maskPtr)
 {
     XImage * image = NULL, * mask = NULL;
     Display *display = Tk_Display(instancePtr->tkwin);
@@ -96,11 +92,7 @@ ImgXpmAllocTmpBuffer(masterPtr, instancePtr, imagePtr, maskPtr)
 
 
 void
-ImgXpmFreeTmpBuffer(masterPtr, instancePtr, image, mask)
-    PixmapMaster * masterPtr;
-    PixmapInstance * instancePtr;
-    XImage * image;
-    XImage * mask;
+ImgXpmFreeTmpBuffer(PixmapMaster * masterPtr, PixmapInstance * instancePtr, XImage * image, XImage * mask)
 {
     if (image) {
 	ckfree((char*)image->data);
@@ -123,14 +115,7 @@ ImgXpmFreeTmpBuffer(masterPtr, instancePtr, image, mask)
  *----------------------------------------------------------------------
  */
 void
-ImgXpmSetPixel(instancePtr, image, mask, x, y, colorPtr, isTranspPtr)
-    PixmapInstance * instancePtr;
-    XImage * image;
-    XImage * mask;
-    int x;
-    int y;
-    XColor * colorPtr;
-    int * isTranspPtr;
+ImgXpmSetPixel(PixmapInstance * instancePtr, XImage * image, XImage * mask, int x, int y, XColor * colorPtr, int * isTranspPtr)
 {
     char * p;
     int n;

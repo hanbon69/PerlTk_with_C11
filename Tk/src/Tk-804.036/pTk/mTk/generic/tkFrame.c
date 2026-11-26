@@ -1980,9 +1980,7 @@ FrameLostSlaveProc(clientData, tkwin)
  */
 
 Tk_Window
-TkToplevelWindowForCommand(interp, cmdName)
-    Tcl_Interp *interp;
-    CONST char *cmdName;
+TkToplevelWindowForCommand(Tcl_Interp * interp, CONST char * cmdName)
 {
     Tcl_CmdInfo cmdInfo;
     Frame *framePtr;

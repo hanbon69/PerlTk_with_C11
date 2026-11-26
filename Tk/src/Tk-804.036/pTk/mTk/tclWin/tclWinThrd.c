@@ -213,8 +213,7 @@ Tcl_JoinThread(threadId, result)
  */
 
 void
-TclpThreadExit(status)
-    int status;
+TclpThreadExit(int status)
 {
     EnterCriticalSection(&joinLock);
     TclSignalExitThread (Tcl_GetCurrentThread (), status);
@@ -497,8 +496,7 @@ Tcl_MutexUnlock(mutexPtr)
  */
 
 void
-TclpFinalizeMutex(mutexPtr)
-    Tcl_Mutex *mutexPtr;
+TclpFinalizeMutex(Tcl_Mutex * mutexPtr)
 {
     CRITICAL_SECTION *csPtr = *(CRITICAL_SECTION **)mutexPtr;
     if (csPtr != NULL) {
@@ -640,8 +638,7 @@ TclpThreadDataKeySet(keyPtr, data)
  */
 
 void
-TclpFinalizeThreadData(keyPtr)
-    Tcl_ThreadDataKey *keyPtr;
+TclpFinalizeThreadData(Tcl_ThreadDataKey * keyPtr)
 {
     VOID *result;
     DWORD *indexPtr;
@@ -688,8 +685,7 @@ TclpFinalizeThreadData(keyPtr)
  */
 
 void
-TclpFinalizeThreadDataKey(keyPtr)
-    Tcl_ThreadDataKey *keyPtr;
+TclpFinalizeThreadDataKey(Tcl_ThreadDataKey * keyPtr)
 {
     DWORD *indexPtr;
     BOOL success;
@@ -901,8 +897,7 @@ Tcl_ConditionWait(condPtr, mutexPtr, timePtr)
  */
 
 void
-Tcl_ConditionNotify(condPtr)
-    Tcl_Condition *condPtr;
+Tcl_ConditionNotify(Tcl_Condition * condPtr)
 {
     WinCondition *winCondPtr;
     ThreadSpecificData *tsdPtr;
@@ -954,8 +949,7 @@ Tcl_ConditionNotify(condPtr)
  */
 
 static void
-FinalizeConditionEvent(data)
-    ClientData data;
+FinalizeConditionEvent(ClientData data)
 {
     ThreadSpecificData *tsdPtr = (ThreadSpecificData *)data;
     tsdPtr->flags = WIN_THREAD_DEAD;
@@ -982,8 +976,7 @@ FinalizeConditionEvent(data)
  */
 
 void
-TclpFinalizeCondition(condPtr)
-    Tcl_Condition *condPtr;
+TclpFinalizeCondition(Tcl_Condition * condPtr)
 {
     WinCondition *winCondPtr = *(WinCondition **)condPtr;
 

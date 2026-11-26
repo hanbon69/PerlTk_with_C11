@@ -135,8 +135,7 @@ extern int ImgTIFFFlushData1 _ANSI_ARGS_((TIFF *tif));
 static int ZIPSetupDecode _ANSI_ARGS_((TIFF* tif));
 
 static int
-ZIPSetupDecode(tif)
-    TIFF* tif;
+ZIPSetupDecode(TIFF* tif)
 {
 	ZIPState* sp = DecoderState(tif);
 	static char module[] = "ZIPSetupDecode";
@@ -318,8 +317,7 @@ ZIPEncode(tif, bp, cc, s)
 static int ZIPPostEncode _ANSI_ARGS_((TIFF* tif));
 
 static int
-ZIPPostEncode(tif)
-    TIFF* tif;
+ZIPPostEncode(TIFF* tif)
 {
 	ZIPState *sp = EncoderState(tif);
 	static char module[] = "ZIPPostEncode";
@@ -351,8 +349,7 @@ ZIPPostEncode(tif)
 static void ZIPCleanup _ANSI_ARGS_((TIFF* tif));
 
 static void
-ZIPCleanup(tif)
-    TIFF* tif;
+ZIPCleanup(TIFF* tif)
 {
 	ZIPState* sp = ZState(tif);
 	if (sp) {
@@ -368,10 +365,7 @@ ZIPCleanup(tif)
 static int ZIPVSetField _ANSI_ARGS_((TIFF* tif, ttag_t tag, va_list ap));
 
 static int
-ZIPVSetField(tif, tag, ap)
-    TIFF* tif;
-    ttag_t tag;
-    va_list ap;
+ZIPVSetField(TIFF* tif, ttag_t tag, va_list ap)
 {
 	ZIPState* sp = ZState(tif);
 	static char module[] = "ZIPVSetField";
@@ -397,10 +391,7 @@ ZIPVSetField(tif, tag, ap)
 static int ZIPVGetField _ANSI_ARGS_((TIFF* tif, ttag_t tag, va_list ap));
 
 static int
-ZIPVGetField(tif, tag, ap)
-    TIFF* tif;
-    ttag_t tag;
-    va_list ap;
+ZIPVGetField(TIFF* tif, ttag_t tag, va_list ap)
 {
 	ZIPState* sp = ZState(tif);
 
@@ -421,26 +412,19 @@ static CONST TIFFFieldInfo zipFieldInfo[] = {
 #define	N(a)	(sizeof (a) / sizeof (a[0]))
 
 static voidpf
-ZipAlloc(opaque, items, size)
-    voidpf opaque;
-    uInt items;
-    uInt size;
+ZipAlloc(voidpf opaque, uInt items, uInt size)
 {
     return (voidpf) ImgTIFFmalloc((tsize_t)(items * size));
 }
 
 static void
-ZipFree(opaque, address)
-    voidpf opaque;
-    voidpf address;
+ZipFree(voidpf opaque, voidpf address)
 {
     ImgTIFFfree((tdata_t) address);
 }
 
 int
-ImgInitTIFFzip(handle, scheme)
-    VOID * handle;
-    int scheme;
+ImgInitTIFFzip(VOID * handle, int scheme)
 {
 	TIFF* tif = (TIFF *) handle;
 	ZIPState* sp;

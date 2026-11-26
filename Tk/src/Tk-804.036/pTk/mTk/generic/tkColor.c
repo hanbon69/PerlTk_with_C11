@@ -752,8 +752,7 @@ InitColorObj(objPtr)
  */
 
 static void
-ColorInit(dispPtr)
-    TkDisplay *dispPtr;
+ColorInit(TkDisplay * dispPtr)
 {
     if (!dispPtr->colorInit) {
         dispPtr->colorInit = 1;

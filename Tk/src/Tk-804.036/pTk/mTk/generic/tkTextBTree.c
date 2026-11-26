@@ -212,8 +212,7 @@ Tk_SegType tkTextToggleOffType = {
  */
 
 TkTextBTree
-TkBTreeCreate(textPtr)
-    TkText *textPtr;
+TkBTreeCreate(TkText * textPtr)
 {
     register BTree *treePtr;
     register Node *rootPtr;
@@ -310,8 +309,7 @@ TkBTreeDestroy(tree)
  */
 
 static void
-DestroyNode(nodePtr)
-    register Node *nodePtr;
+DestroyNode(register Node * nodePtr)
 {
     if (nodePtr->level == 0) {
 	TkTextLine *linePtr;

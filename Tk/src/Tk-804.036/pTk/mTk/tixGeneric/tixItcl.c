@@ -33,9 +33,7 @@
  *----------------------------------------------------------------------
  */
 int
-TixItclSetGlobalNameSp(nameSpPtr, interp)
-    TixItclNameSp * nameSpPtr;
-    Tcl_Interp * interp;
+TixItclSetGlobalNameSp(TixItclNameSp * nameSpPtr, Tcl_Interp * interp)
 {
     Interp *p = nameSpPtr->iPtr;
     nameSpPtr->savedVarFramePtr = p->varFramePtr;
@@ -55,9 +53,7 @@ TixItclSetGlobalNameSp(nameSpPtr, interp)
  *----------------------------------------------------------------------
  */
 void
-TixItclRestoreGlobalNameSp(nameSpPtr, interp)
-    TixItclNameSp * nameSpPtr;
-    Tcl_Interp * interp;
+TixItclRestoreGlobalNameSp(TixItclNameSp * nameSpPtr, Tcl_Interp * interp)
 {
     nameSpPtr->iPtr->varFramePtr = nameSpPtr->savedVarFramePtr;
 }

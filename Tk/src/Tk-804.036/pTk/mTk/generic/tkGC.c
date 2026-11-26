@@ -386,8 +386,7 @@ TkGCCleanup(dispPtr)
  */
 
 static void
-GCInit(dispPtr)
-    TkDisplay *dispPtr;
+GCInit(TkDisplay * dispPtr)
 {
     if (dispPtr->gcInit < 0) {
 	panic("called GCInit after GCCleanup");

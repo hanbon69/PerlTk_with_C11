@@ -167,9 +167,7 @@ static Tk_GeomMgr windowItemGeomType = {
  *
  *----------------------------------------------------------------------
  */
-static Tix_DItem * Tix_WindowItemCreate(ddPtr, diTypePtr)
-    Tix_DispData * ddPtr;
-    Tix_DItemInfo * diTypePtr;
+static Tix_DItem * Tix_WindowItemCreate(Tix_DispData * ddPtr, Tix_DItemInfo * diTypePtr)
 {
     TixWindowItem * itPtr;
 
@@ -188,8 +186,7 @@ static Tix_DItem * Tix_WindowItemCreate(ddPtr, diTypePtr)
 }
 
 /* %% */
-static void Tix_WindowItemFree(iPtr)
-    Tix_DItem * iPtr;
+static void Tix_WindowItemFree(Tix_DItem * iPtr)
 {
     TixWindowItem * itPtr = (TixWindowItem *) iPtr;
 
@@ -221,9 +218,7 @@ static void Tix_WindowItemFree(iPtr)
  */
 
 static void
-ManageWindow(iPtr, tkwin)
-    Tix_DItem * iPtr;
-    Tk_Window tkwin;
+ManageWindow(Tix_DItem * iPtr, Tk_Window tkwin)
 {
     TixWindowItem * itPtr = (TixWindowItem *) iPtr;
 
@@ -246,9 +241,7 @@ ManageWindow(iPtr, tkwin)
  */
 
 static void
-UnmanageWindow(iPtr, tkwin)
-    Tix_DItem * iPtr;
-    Tk_Window tkwin;
+UnmanageWindow(Tix_DItem * iPtr, Tk_Window tkwin)
 {
     TixWindowItem * itPtr = (TixWindowItem *) iPtr;
 
@@ -259,11 +252,7 @@ UnmanageWindow(iPtr, tkwin)
     Tk_UnmapWindow(tkwin);
 }
 
-static int Tix_WindowItemConfigure(iPtr, argc, argv, flags)
-    Tix_DItem * iPtr;
-    int argc;
-    char ** argv;
-    int flags;
+static int Tix_WindowItemConfigure(Tix_DItem * iPtr, int argc, char ** argv, int flags)
 {
     TixWindowItem * itPtr = (TixWindowItem *) iPtr;
     TixWindowStyle * oldStyle = itPtr->stylePtr;
@@ -326,15 +315,7 @@ badWindow:
     return TCL_ERROR;
 }
 
-static void Tix_WindowItemDisplay(pixmap, gc, iPtr, x, y, width, height, flag)
-    Pixmap pixmap;
-    GC gc;
-    Tix_DItem * iPtr;
-    int x;
-    int y;
-    int width;
-    int height;
-    int flag;
+static void Tix_WindowItemDisplay(Pixmap pixmap, GC gc, Tix_DItem * iPtr, int x, int y, int width, int height, int flag)
 {
     TixWindowItem *itPtr = (TixWindowItem *)iPtr;
 
@@ -368,8 +349,7 @@ static void Tix_WindowItemDisplay(pixmap, gc, iPtr, x, y, width, height, flag)
     }
 }
 
-static void Tix_WindowItemCalculateSize(iPtr)
-    Tix_DItem * iPtr;
+static void Tix_WindowItemCalculateSize(Tix_DItem * iPtr)
 {
     TixWindowItem *itPtr = (TixWindowItem*)iPtr;
 
@@ -385,10 +365,7 @@ static void Tix_WindowItemCalculateSize(iPtr)
     itPtr->size[1] += 2*itPtr->stylePtr->pad[1];
 }
 
-static char * Tix_WindowItemComponent(iPtr, x, y)
-    Tix_DItem * iPtr;
-    int x;
-    int y;
+static char * Tix_WindowItemComponent(Tix_DItem * iPtr, int x, int y)
 {
 #if 0
     TixWindowItem *itPtr = (TixWindowItem *)iPtr;
@@ -399,8 +376,7 @@ static char * Tix_WindowItemComponent(iPtr, x, y)
 }
 
 
-static void Tix_WindowItemStyleChanged(iPtr)
-    Tix_DItem * iPtr;
+static void Tix_WindowItemStyleChanged(Tix_DItem * iPtr)
 {
     TixWindowItem *itPtr = (TixWindowItem *)iPtr;
 
@@ -413,8 +389,7 @@ static void Tix_WindowItemStyleChanged(iPtr)
 	itPtr->ddPtr->sizeChangedProc(iPtr);
     }
 }
-static void Tix_WindowItemLostStyle(iPtr)
-    Tix_DItem * iPtr;
+static void Tix_WindowItemLostStyle(Tix_DItem * iPtr)
 {
     TixWindowItem *itPtr = (TixWindowItem *)iPtr;
 
@@ -552,8 +527,7 @@ SubWindowLostSlaveProc(clientData, tkwin)
  *----------------------------------------------------------------------
  */
 static void
-Tix_WindowItemUnmap(itPtr)
-    TixWindowItem *itPtr;
+Tix_WindowItemUnmap(TixWindowItem * itPtr)
 {
     Tk_Window tkwin = itPtr->tkwin;
 
@@ -576,11 +550,7 @@ Tix_WindowItemUnmap(itPtr)
  *----------------------------------------------------------------------
  */
 static Tix_DItemStyle *
-Tix_WindowStyleCreate(interp, tkwin, diTypePtr, name)
-    Tcl_Interp * interp;
-    Tk_Window tkwin;
-    char * name;
-    Tix_DItemInfo * diTypePtr;
+Tix_WindowStyleCreate(Tcl_Interp * interp, Tk_Window tkwin, Tix_DItemInfo * diTypePtr, char * name)
 {
     TixWindowStyle * stylePtr =
       (TixWindowStyle *)ckalloc(sizeof(TixWindowStyle));
@@ -593,11 +563,7 @@ Tix_WindowStyleCreate(interp, tkwin, diTypePtr, name)
 }
 
 static int
-Tix_WindowStyleConfigure(style, argc, argv, flags)
-    Tix_DItemStyle *style;
-    int argc;
-    char ** argv;
-    int flags;
+Tix_WindowStyleConfigure(Tix_DItemStyle * style, int argc, char ** argv, int flags)
 {
     TixWindowStyle * stylePtr = (TixWindowStyle *)style;
     int oldPadX;
@@ -621,8 +587,7 @@ Tix_WindowStyleConfigure(style, argc, argv, flags)
     return TCL_OK;
 }
 
-static void Tix_WindowStyleFree(style)
-    Tix_DItemStyle *style;
+static void Tix_WindowStyleFree(Tix_DItemStyle * style)
 {
     TixWindowStyle * stylePtr = (TixWindowStyle *)style;
 
@@ -632,9 +597,7 @@ static void Tix_WindowStyleFree(style)
 }
 
 static void
-Tix_WindowStyleSetTemplate(style, tmplPtr)
-    Tix_DItemStyle* style;
-    Tix_StyleTemplate * tmplPtr;
+Tix_WindowStyleSetTemplate(Tix_DItemStyle* style, Tix_StyleTemplate * tmplPtr)
 {
     TixWindowStyle * stylePtr = (TixWindowStyle *)style;
 
@@ -663,10 +626,7 @@ Tix_WindowStyleSetTemplate(style, tmplPtr)
  *----------------------------------------------------------------------
  */
 
-void Tix_SetWindowItemSerial(lPtr, iPtr, serial)
-    Tix_LinkList * lPtr;
-    Tix_DItem * iPtr;
-    int serial;
+void Tix_SetWindowItemSerial(Tix_LinkList * lPtr, Tix_DItem * iPtr, int serial)
 {
     TixWindowItem * itPtr = (TixWindowItem *)iPtr;
     TixWindowItem * curr;
@@ -699,9 +659,7 @@ void Tix_SetWindowItemSerial(lPtr, iPtr, serial)
  *	around.
  *----------------------------------------------------------------------
  */
-void Tix_UnmapInvisibleWindowItems(lPtr, serial)
-    Tix_LinkList * lPtr;
-    int serial;
+void Tix_UnmapInvisibleWindowItems(Tix_LinkList * lPtr, int serial)
 {
     TixWindowItem * curr;
     Tix_ListIterator li;
@@ -720,9 +678,7 @@ void Tix_UnmapInvisibleWindowItems(lPtr, serial)
 }
 
 void
-Tix_WindowItemListRemove(lPtr, iPtr)
-    Tix_LinkList * lPtr;
-    Tix_DItem * iPtr;
+Tix_WindowItemListRemove(Tix_LinkList * lPtr, Tix_DItem * iPtr)
 {
     TixWindowItem * curr;
     Tix_ListIterator li;

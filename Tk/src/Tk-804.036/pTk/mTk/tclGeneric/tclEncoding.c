@@ -361,8 +361,7 @@ Tcl_GetDefaultEncodingDir()
  */
 
 void
-Tcl_SetDefaultEncodingDir(path)
-    CONST char *path;
+Tcl_SetDefaultEncodingDir(CONST char * path)
 {
     tclDefaultEncodingDir = (char *)ckalloc((unsigned) strlen(path) + 1);
     strcpy(tclDefaultEncodingDir, path);
@@ -439,8 +438,7 @@ Tcl_GetEncoding(interp, name)
  */
 
 void
-Tcl_FreeEncoding(encoding)
-    Tcl_Encoding encoding;
+Tcl_FreeEncoding(Tcl_Encoding encoding)
 {
     Tcl_MutexLock(&encodingMutex);
     FreeEncoding(encoding);
@@ -466,8 +464,7 @@ Tcl_FreeEncoding(encoding)
  */
 
 static void
-FreeEncoding(encoding)
-    Tcl_Encoding encoding;
+FreeEncoding(Tcl_Encoding encoding)
 {
     Encoding *encodingPtr;
 
@@ -2793,8 +2790,7 @@ GetTableEncoding(dataPtr, state)
  */
 
 static size_t
-unilen(src)
-    CONST char *src;
+unilen(CONST char * src)
 {
     unsigned short *p;
 

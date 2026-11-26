@@ -233,8 +233,7 @@ CharInSet(cset, c)
  */
 
 static void
-ReleaseCharSet(cset)
-    CharSet *cset;
+ReleaseCharSet(CharSet * cset)
 {
     ckfree((char *)cset->chars);
     if (cset->ranges) {

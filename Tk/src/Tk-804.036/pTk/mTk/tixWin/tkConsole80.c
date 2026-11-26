@@ -497,8 +497,7 @@ InterpreterCmd(clientData, interp, argc, argv)
  */
 
 void
-ConsoleDeleteProc(clientData)
-    ClientData clientData;
+ConsoleDeleteProc(ClientData clientData)
 {
     ConsoleInfo *info = (ConsoleInfo *) clientData;
 
@@ -526,9 +525,7 @@ ConsoleDeleteProc(clientData)
  */
 
 static void
-ConsoleEventProc(clientData, eventPtr)
-    ClientData clientData;
-    XEvent *eventPtr;
+ConsoleEventProc(ClientData clientData, XEvent * eventPtr)
 {
     ConsoleInfo *info = (ConsoleInfo *) clientData;
     Tcl_Interp *consoleInterp;

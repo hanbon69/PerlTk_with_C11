@@ -40,8 +40,7 @@
  */
 
 int
-TkpInit(interp)
-    Tcl_Interp *interp;
+TkpInit(Tcl_Interp * interp)
 {
     /*
      * This is necessary for static initialization, and is ok otherwise

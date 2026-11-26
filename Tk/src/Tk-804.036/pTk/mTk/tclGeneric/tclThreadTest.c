@@ -466,8 +466,7 @@ TclCreateThread(interp, script, joinable)
  *------------------------------------------------------------------------
  */
 Tcl_ThreadCreateType
-NewTestThread(clientData)
-    ClientData clientData;
+NewTestThread(ClientData clientData)
 {
     ThreadCtrl *ctrlPtr = (ThreadCtrl*)clientData;
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
@@ -587,8 +586,7 @@ ThreadErrorProc(interp)
  *------------------------------------------------------------------------
  */
 static void
-ListUpdateInner(tsdPtr)
-    ThreadSpecificData *tsdPtr;
+ListUpdateInner(ThreadSpecificData * tsdPtr)
 {
     if (tsdPtr == NULL) {
 	tsdPtr = TCL_TSD_INIT(&dataKey);
@@ -619,8 +617,7 @@ ListUpdateInner(tsdPtr)
  *------------------------------------------------------------------------
  */
 static void
-ListRemove(tsdPtr)
-    ThreadSpecificData *tsdPtr;
+ListRemove(ThreadSpecificData * tsdPtr)
 {
     if (tsdPtr == NULL) {
 	tsdPtr = TCL_TSD_INIT(&dataKey);
@@ -655,8 +652,7 @@ ListRemove(tsdPtr)
  *------------------------------------------------------------------------
  */
 int
-TclThreadList(interp)
-    Tcl_Interp *interp;
+TclThreadList(Tcl_Interp * interp)
 {
     ThreadSpecificData *tsdPtr;
     Tcl_Obj *listPtr;
@@ -917,8 +913,7 @@ ThreadEventProc(evPtr, mask)
  */
      /* ARGSUSED */
 static void
-ThreadFreeProc(clientData)
-    ClientData clientData;
+ThreadFreeProc(ClientData clientData)
 {
     if (clientData) {
 	ckfree((char *) clientData);
@@ -976,8 +971,7 @@ ThreadDeleteEvent(eventPtr, clientData)
  */
      /* ARGSUSED */
 static void
-ThreadExitProc(clientData)
-    ClientData clientData;
+ThreadExitProc(ClientData clientData)
 {
     char *threadEvalScript = (char *) clientData;
     ThreadEventResult *resultPtr, *nextPtr;

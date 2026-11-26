@@ -105,8 +105,7 @@ static Tcl_ChannelType consoleChannelType = {
  *
  *----------------------------------------------------------------------
  */
-static int ShouldUseConsoleChannel(type)
-    int type;
+static int ShouldUseConsoleChannel(int type)
 {
     DWORD handleId;		/* Standard handle to retrieve. */
     DCB dcb;
@@ -220,8 +219,7 @@ static int ShouldUseConsoleChannel(type)
  */
 
 void
-Tk_InitConsoleChannels(interp)
-    Tcl_Interp *interp;
+Tk_InitConsoleChannels(Tcl_Interp * interp)
 {
     Tcl_Channel consoleChannel;
 
@@ -691,8 +689,7 @@ InterpreterCmd(clientData, interp, argc, argv)
  */
 
 static void
-ConsoleDeleteProc(clientData)
-    ClientData clientData;
+ConsoleDeleteProc(ClientData clientData)
 {
     ConsoleInfo *info = (ConsoleInfo *) clientData;
 
@@ -720,9 +717,7 @@ ConsoleDeleteProc(clientData)
  */
 
 static void
-ConsoleEventProc(clientData, eventPtr)
-    ClientData clientData;
-    XEvent *eventPtr;
+ConsoleEventProc(ClientData clientData, XEvent * eventPtr)
 {
     ConsoleInfo *info = (ConsoleInfo *) clientData;
     Tcl_Interp *consoleInterp;

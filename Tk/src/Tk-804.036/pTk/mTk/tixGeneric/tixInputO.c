@@ -120,8 +120,7 @@ static void Tix_MakeInputOnlyWindowExist _ANSI_ARGS_((WidgetPtr wPtr));
 
 
 static
-void Tix_MakeInputOnlyWindowExist(wPtr)
-    WidgetPtr wPtr;
+void Tix_MakeInputOnlyWindowExist(WidgetPtr wPtr)
 {
     TkWindow* winPtr;
     Tcl_HashEntry *hPtr;

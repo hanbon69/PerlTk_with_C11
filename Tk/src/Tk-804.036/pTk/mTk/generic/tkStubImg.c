@@ -41,10 +41,7 @@
 #endif
 
 void
-Tk_InitImageArgs(interp, argc, argvPtr)
-    Tcl_Interp *interp;
-    int argc;
-    char ***argvPtr;
+Tk_InitImageArgs(Tcl_Interp * interp, int argc, char *** argvPtr)
 {
 #ifndef _LANG
     static int useNewImage = -1;

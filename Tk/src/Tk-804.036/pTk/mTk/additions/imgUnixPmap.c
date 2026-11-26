@@ -58,11 +58,7 @@ ImgInitPixmapInstance(masterPtr, instancePtr)
  */
 
 void
-ImgXpmAllocTmpBuffer(masterPtr, instancePtr, imagePtr, maskPtr)
-    PixmapMaster * masterPtr;
-    PixmapInstance * instancePtr;
-    XImage ** imagePtr;
-    XImage ** maskPtr;
+ImgXpmAllocTmpBuffer(PixmapMaster * masterPtr, PixmapInstance * instancePtr, XImage ** imagePtr, XImage ** maskPtr)
 {
     int pad;
     XImage * image = NULL, * mask = NULL;
@@ -102,11 +98,7 @@ ImgXpmAllocTmpBuffer(masterPtr, instancePtr, imagePtr, maskPtr)
 }
 
 void
-ImgXpmFreeTmpBuffer(masterPtr, instancePtr, image, mask)
-    PixmapMaster * masterPtr;
-    PixmapInstance * instancePtr;
-    XImage * image;
-    XImage * mask;
+ImgXpmFreeTmpBuffer(PixmapMaster * masterPtr, PixmapInstance * instancePtr, XImage * image, XImage * mask)
 {
     if (image) {
 	ckfree((char*)image->data);
@@ -128,14 +120,7 @@ ImgXpmFreeTmpBuffer(masterPtr, instancePtr, image, mask)
  *----------------------------------------------------------------------
  */
 void
-ImgXpmSetPixel(instancePtr, image, mask, x, y, colorPtr, isTranspPtr)
-    PixmapInstance * instancePtr;
-    XImage * image;
-    XImage * mask;
-    int x;
-    int y;
-    XColor * colorPtr;
-    int * isTranspPtr;
+ImgXpmSetPixel(PixmapInstance * instancePtr, XImage * image, XImage * mask, int x, int y, XColor * colorPtr, int * isTranspPtr)
 {
     if (colorPtr != NULL) {
 	XPutPixel(image, x, y, colorPtr->pixel);
@@ -155,12 +140,7 @@ ImgXpmSetPixel(instancePtr, image, mask, x, y, colorPtr, isTranspPtr)
  */
 
 void
-ImgXpmRealizePixmap(masterPtr, instancePtr, image, mask, isTransp)
-    PixmapMaster * masterPtr;
-    PixmapInstance * instancePtr;
-    XImage * image;
-    XImage * mask;
-    int isTransp;
+ImgXpmRealizePixmap(PixmapMaster * masterPtr, PixmapInstance * instancePtr, XImage * image, XImage * mask, int isTransp)
 {
     Display *display = Tk_Display(instancePtr->tkwin);
     int depth = Tk_Depth(instancePtr->tkwin);

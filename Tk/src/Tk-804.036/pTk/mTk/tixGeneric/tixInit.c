@@ -177,8 +177,7 @@ int 			Tix_EtInit _ANSI_ARGS_((Tcl_Interp * interp));
  *----------------------------------------------------------------------
  */
 static int
-ParseToolkitOptions(interp)
-    Tcl_Interp * interp;
+ParseToolkitOptions(Tcl_Interp * interp)
 {
     char buff[10];
     int flag;
@@ -263,9 +262,7 @@ ParseToolkitOptions(interp)
  */
 
 static int
-Tix_Init_Internal(interp, doSource)
-	 Tcl_Interp * interp;
-	 int doSource;
+Tix_Init_Internal(Tcl_Interp * interp, int doSource)
 {
     Tk_Window topLevel;
     char * appName;
@@ -409,8 +406,7 @@ Tix_Init_Internal(interp, doSource)
  */
 
 int
-Tix_Init(interp)
-    Tcl_Interp * interp;
+Tix_Init(Tcl_Interp * interp)
 {
     int code = Tix_Init_Internal(interp, 1);
 
@@ -448,8 +444,7 @@ Tix_Init(interp)
  * 	to run in stand-alone mode.
  *----------------------------------------------------------------------
  */
-int TixInitSam(interp)
-    Tcl_Interp * interp;
+int TixInitSam(Tcl_Interp * interp)
 {
     return Tix_Init_Internal(interp, 0);
 }
@@ -463,8 +458,7 @@ int TixInitSam(interp)
  */
 
 int
-Tix_SafeInit(interp)
-    Tcl_Interp * interp;
+Tix_SafeInit(Tcl_Interp * interp)
 {
     Tcl_SetVar2(interp, "tix_priv", "isSafe", "1", TCL_GLOBAL_ONLY);
     return Tix_Init(interp);
@@ -529,8 +523,7 @@ init";
 
 
 int
-TixLoadLibrary(interp)
-    Tcl_Interp * interp;
+TixLoadLibrary(Tcl_Interp * interp)
 {
     return Tcl_Eval(interp, tixStrDup(initScript));
 }

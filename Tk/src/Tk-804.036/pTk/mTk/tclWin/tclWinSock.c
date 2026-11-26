@@ -667,8 +667,7 @@ SocketThreadExitHandler(clientData)
  */
 
 int
-TclpHasSockets(interp)
-    Tcl_Interp *interp;
+TclpHasSockets(Tcl_Interp * interp)
 {
     Tcl_MutexLock(&socketMutex);
     InitSockets();
@@ -1026,8 +1025,7 @@ TcpCloseProc(instanceData, interp)
  */
 
 static SocketInfo *
-NewSocketInfo(socket)
-    SOCKET socket;
+NewSocketInfo(SOCKET socket)
 {
     SocketInfo *infoPtr;
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
@@ -2370,11 +2368,7 @@ SocketThread(LPVOID arg)
  */
 
 static LRESULT CALLBACK
-SocketProc(hwnd, message, wParam, lParam)
-    HWND hwnd;
-    UINT message;
-    WPARAM wParam;
-    LPARAM lParam;
+SocketProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
 {
     int event, error;
     SOCKET socket;

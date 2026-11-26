@@ -62,9 +62,7 @@ static Tcl_DString command;	/* Used to assemble lines of terminal input
  */
 
 void
-TixSaveInterpState(interp, statePtr)
-    Tcl_Interp * interp;
-    TixInterpState * statePtr;
+TixSaveInterpState(Tcl_Interp * interp, TixInterpState * statePtr)
 {
     char * p;
     if (interp->result) {
@@ -96,9 +94,7 @@ TixSaveInterpState(interp, statePtr)
  */
 
 void
-TixRestoreInterpState(interp, statePtr)
-    Tcl_Interp * interp;
-    TixInterpState * statePtr;
+TixRestoreInterpState(Tcl_Interp * interp, TixInterpState * statePtr)
 {
     if (statePtr->result) {
 	Tcl_SetResult(interp, statePtr->result, TCL_DYNAMIC);
@@ -263,9 +259,7 @@ int Tix_HandleSubCmds(cmdInfo, subCmdInfo, clientData, interp, argc, argv)
  *
  *----------------------------------------------------------------------
  */
-void Tix_Exit(interp, code)
-    Tcl_Interp* interp;
-    int code;
+void Tix_Exit(Tcl_Interp* interp, int code)
 {
     if (code != 0 && interp && interp->result != 0) {
 	fprintf(stderr, "%s\n", interp->result);
@@ -306,13 +300,7 @@ void Tix_Exit(interp, code)
 static char _format[] = "lappend auto_path $%s \nif [file exists $%s/%s] {\nsource $%s/%s\n} else {\nset msg \"\ncan't find $%s/%s;\\nperhaps you \"\nappend msg \"need to install %s\\nor set your %s \"\nappend msg \"environment variable?\"\nerror $msg\n}";
 
 int
-Tix_LoadTclLibrary(interp, envName, tclName, initFile, defDir, appName)
-    Tcl_Interp *interp;
-    char *envName;
-    char *tclName;
-    char *initFile;
-    char *defDir;
-    char *appName;
+Tix_LoadTclLibrary(Tcl_Interp * interp, char * envName, char * tclName, char * initFile, char * defDir, char * appName)
 {
     char * libDir, *initCmd;
     size_t size;
@@ -358,11 +346,7 @@ Tix_LoadTclLibrary(interp, envName, tclName, initFile, defDir, appName)
 
 static int initialized = 0;
 
-void Tix_CreateCommands(interp, commands, clientData, deleteProc)
-    Tcl_Interp *interp;
-    Tix_TclCmd *commands;
-    ClientData clientData;
-    Tcl_CmdDeleteProc *deleteProc;
+void Tix_CreateCommands(Tcl_Interp * interp, Tix_TclCmd * commands, ClientData clientData, Tcl_CmdDeleteProc * deleteProc)
 {
     Tix_TclCmd * cmdPtr;
 
@@ -400,14 +384,7 @@ void Tix_CreateCommands(interp, commands, clientData, deleteProc)
  *----------------------------------------------------------------------
  */
 
-void Tix_DrawAnchorLines(display, drawable, gc, x, y, w, h)
-    Display *display;
-    Drawable drawable;
-    GC gc;
-    int x;
-    int y;
-    int w;
-    int h;
+void Tix_DrawAnchorLines(Display * display, Drawable drawable, GC gc, int x, int y, int w, int h)
 {
     TixpDrawAnchorLines(display, drawable, gc, x, y, w, h);
 }
@@ -421,10 +398,7 @@ void Tix_DrawAnchorLines(display, drawable, gc, x, y, w, h)
  */
 
 Tk_Window
-Tix_CreateSubWindow(interp, tkwin, subPath)
-    Tcl_Interp * interp;
-    Tk_Window tkwin;
-    char * subPath;
+Tix_CreateSubWindow(Tcl_Interp * interp, Tk_Window tkwin, char * subPath)
 {
     Tcl_DString dString;
     Tk_Window subwin;
@@ -468,12 +442,7 @@ ErrorProc(clientData, errorEventPtr)
 					 * handled properly */
 }
 
-Drawable Tix_GetRenderBuffer(display, windowId, width, height, depth)
-    Display *display;
-    Window windowId;
-    int width;
-    int height;
-    int depth;
+Drawable Tix_GetRenderBuffer(Display * display, Window windowId, int width, int height, int depth)
 {
     Tk_ErrorHandler handler;
     Pixmap pixmap;
@@ -600,9 +569,7 @@ Tix_GlobalVarEval(iPtr, p, va_alist)
 static void		DeleteHashTableProc _ANSI_ARGS_((ClientData clientData,
 			    Tcl_Interp * interp));
 static void
-DeleteHashTableProc(clientData, interp)
-    ClientData clientData;
-    Tcl_Interp * interp;
+DeleteHashTableProc(ClientData clientData, Tcl_Interp * interp)
 {
     Tcl_HashTable * htPtr = (Tcl_HashTable *)clientData;
     Tcl_HashSearch hashSearch;
@@ -619,10 +586,7 @@ DeleteHashTableProc(clientData, interp)
 }
 
 Tcl_HashTable *
-TixGetHashTable(interp, name, deleteProc)
-    Tcl_Interp * interp;
-    char * name;
-    Tcl_InterpDeleteProc *deleteProc;
+TixGetHashTable(Tcl_Interp * interp, char * name, Tcl_InterpDeleteProc * deleteProc)
 {
     Tcl_HashTable * htPtr;
 
@@ -732,12 +696,7 @@ static int ReliefParseProc(clientData, interp, tkwin, avalue, widRec,offset)
 }
 
 static Tcl_Obj *
-ReliefPrintProc(clientData, tkwin, widRec,offset, freeProcPtr)
-    ClientData clientData;
-    Tk_Window tkwin;
-    char *widRec;
-    int offset;
-    Tix_FreeProc **freeProcPtr;
+ReliefPrintProc(ClientData clientData, Tk_Window tkwin, char * widRec, int offset, Tix_FreeProc ** freeProcPtr)
 {
     Tix_Relief *ptr = (Tix_Relief*)(widRec+offset);
     Tcl_Obj * result = NULL;
@@ -784,9 +743,7 @@ Tk_CustomOption tixConfigRelief = {
  *	different versions of Tclsh
  */
 #ifndef _LANG
-void Tix_SetRcFileName(interp, rcFileName)
-    Tcl_Interp * interp;
-    char * rcFileName;
+void Tix_SetRcFileName(Tcl_Interp * interp, char * rcFileName)
 {
 #ifdef TCL_7_5_OR_LATER
     /*
@@ -1155,11 +1112,7 @@ TixpStartSubRegionDraw(ddPtr, drawable, gc, subRegPtr, origX, origY,
  *----------------------------------------------------------------------
  */
 void
-TixpEndSubRegionDraw(display, drawable, gc, subRegPtr)
-    Display *display;
-    Drawable drawable;
-    GC gc;
-    TixpSubRegion * subRegPtr;
+TixpEndSubRegionDraw(Display * display, Drawable drawable, GC gc, TixpSubRegion * subRegPtr)
 {
     if (subRegPtr->pixmap != None) {
 	XCopyArea(display, subRegPtr->pixmap, drawable, gc, 0, 0,

@@ -72,8 +72,7 @@ static void		EmbedWindowDeleted _ANSI_ARGS_((TkWindow *winPtr));
 
 	/* ARGSUSED */
 static void
-CleanupContainerList(clientData)
-    ClientData clientData;
+CleanupContainerList(ClientData clientData)
 {
     Container *nextPtr;
     ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
@@ -106,11 +105,7 @@ CleanupContainerList(clientData)
 
 	/* ARGSUSED */
 int
-TkpTestembedCmd(clientData, interp, argc, argv)
-    ClientData clientData;
-    Tcl_Interp *interp;
-    int argc;
-    CONST char **argv;
+TkpTestembedCmd(ClientData clientData, Tcl_Interp * interp, int argc, CONST char ** argv)
 {
     return TCL_OK;
 }
@@ -274,8 +269,7 @@ TkpUseWindow(interp, tkwin, string)
  */
 
 void
-TkpMakeContainer(tkwin)
-    Tk_Window tkwin;
+TkpMakeContainer(Tk_Window tkwin)
 {
     TkWindow *winPtr = (TkWindow *) tkwin;
     Container *containerPtr;
@@ -374,11 +368,7 @@ EmbeddedEventProc(clientData, eventPtr)
  */
 
 LRESULT
-TkWinEmbeddedEventProc(hwnd, message, wParam, lParam)
-    HWND hwnd;
-    UINT message;
-    WPARAM wParam;
-    LPARAM lParam;
+TkWinEmbeddedEventProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
 {
     Container *containerPtr;
     ThreadSpecificData *tsdPtr = (ThreadSpecificData *)

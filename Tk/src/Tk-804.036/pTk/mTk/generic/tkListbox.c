@@ -3434,11 +3434,7 @@ ListboxListVarProc(clientData, interp, name1, name2, flags)
  */
 
 static void
-MigrateHashEntries(table, first, last, offset)
-    Tcl_HashTable *table;
-    int first;
-    int last;
-    int offset;
+MigrateHashEntries(Tcl_HashTable * table, int first, int last, int offset)
 {
     int i, new;
     Tcl_HashEntry *entry;

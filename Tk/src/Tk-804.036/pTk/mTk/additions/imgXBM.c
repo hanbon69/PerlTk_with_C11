@@ -539,11 +539,7 @@ getData:
  *----------------------------------------------------------------------
  */
 static int
-ChnWriteXBM(interp, fileName, format, blockPtr)
-    Tcl_Interp *interp;
-    char *fileName;
-    Tcl_Obj *format;
-    Tk_PhotoImageBlock *blockPtr;
+ChnWriteXBM(Tcl_Interp * interp, char * fileName, Tcl_Obj * format, Tk_PhotoImageBlock * blockPtr)
 {
     return CommonWriteXBM(interp, fileName, (Tcl_DString *)NULL, format, blockPtr);
 }
@@ -566,10 +562,7 @@ ChnWriteXBM(interp, fileName, format, blockPtr)
  *----------------------------------------------------------------------
  */
 static int
-StringWriteXBM(interp, format, blockPtr)
-    Tcl_Interp *interp;
-    Tcl_Obj *format;
-    Tk_PhotoImageBlock *blockPtr;
+StringWriteXBM(Tcl_Interp * interp, Tcl_Obj * format, Tk_PhotoImageBlock * blockPtr)
 {
     int result;
     Tcl_DString data;
@@ -608,12 +601,7 @@ StringWriteXBM(interp, format, blockPtr)
  *----------------------------------------------------------------------
  */
 static int
-CommonWriteXBM(interp, fileName, dataPtr, format, blockPtr)
-    Tcl_Interp *interp;
-    CONST char *fileName;
-    Tcl_DString *dataPtr;
-    Tcl_Obj *format;
-    Tk_PhotoImageBlock *blockPtr;
+CommonWriteXBM(Tcl_Interp * interp, CONST char * fileName, Tcl_DString * dataPtr, Tcl_Obj * format, Tk_PhotoImageBlock * blockPtr)
 {
     Tcl_Channel chan = (Tcl_Channel) NULL;
     char buffer[256];

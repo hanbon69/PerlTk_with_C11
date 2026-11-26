@@ -238,8 +238,7 @@ Tcl_OpenFileChannel(interp, path, modeString, permissions)
 
 /* Obsolete */
 int
-Tcl_Chdir(dirName)
-    CONST char *dirName;
+Tcl_Chdir(CONST char * dirName)
 {
     int ret;
     Tcl_Obj *pathPtr = Tcl_NewStringObj(dirName,-1);
@@ -251,9 +250,7 @@ Tcl_Chdir(dirName)
 
 /* Obsolete */
 char *
-Tcl_GetCwd(interp, cwdPtr)
-    Tcl_Interp *interp;
-    Tcl_DString *cwdPtr;
+Tcl_GetCwd(Tcl_Interp * interp, Tcl_DString * cwdPtr)
 {
     Tcl_Obj *cwd;
     cwd = Tcl_FSGetCwd(interp);
@@ -526,8 +523,7 @@ typedef struct FsDivertLoad {
 /* Now move on to the basic filesystem implementation */
 
 static void
-FsThrExitProc(cd)
-    ClientData cd;
+FsThrExitProc(ClientData cd)
 {
     ThreadSpecificData *tsdPtr = (ThreadSpecificData*)cd;
     FilesystemRecord *fsRecPtr = NULL, *tmpFsRecPtr = NULL;
@@ -548,8 +544,7 @@ FsThrExitProc(cd)
 }
 
 int
-TclFSCwdPointerEquals(objPtr)
-    Tcl_Obj* objPtr;
+TclFSCwdPointerEquals(Tcl_Obj* objPtr)
 {
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
 
@@ -654,8 +649,7 @@ FsGetFirstFilesystem(void) {
 }
 
 static void
-FsUpdateCwd(cwdObj)
-    Tcl_Obj *cwdObj;
+FsUpdateCwd(Tcl_Obj * cwdObj)
 {
     int len;
     char *str = NULL;
@@ -1225,8 +1219,7 @@ FsAddMountsToGlobResult(result, pathPtr, pattern, types)
  */
 
 void
-Tcl_FSMountsChanged(fsPtr)
-    Tcl_Filesystem *fsPtr;
+Tcl_FSMountsChanged(Tcl_Filesystem * fsPtr)
 {
     /*
      * We currently don't do anything with this parameter.  We
@@ -1439,11 +1432,7 @@ TclFSNormalizeAbsolutePath(interp, pathPtr, clientDataPtr)
  *---------------------------------------------------------------------------
  */
 int
-TclFSNormalizeToUniquePath(interp, pathPtr, startAt, clientDataPtr)
-    Tcl_Interp *interp;
-    Tcl_Obj *pathPtr;
-    int startAt;
-    ClientData *clientDataPtr;
+TclFSNormalizeToUniquePath(Tcl_Interp * interp, Tcl_Obj * pathPtr, int startAt, ClientData * clientDataPtr)
 {
     FilesystemRecord *fsRecPtr, *firstFsRecPtr;
     /* Ignore this variable */
@@ -2229,9 +2218,7 @@ Tcl_FSUtime (pathPtr, tval)
  */
 
 static CONST char**
-NativeFileAttrStrings(pathPtr, objPtrRef)
-    Tcl_Obj *pathPtr;
-    Tcl_Obj** objPtrRef;
+NativeFileAttrStrings(Tcl_Obj * pathPtr, Tcl_Obj** objPtrRef)
 {
     return tclpFileAttrStrings;
 }
@@ -2328,9 +2315,7 @@ NativeFileAttrsSet(interp, index, pathPtr, objPtr)
  */
 
 CONST char **
-Tcl_FSFileAttrStrings(pathPtr, objPtrRef)
-    Tcl_Obj* pathPtr;
-    Tcl_Obj** objPtrRef;
+Tcl_FSFileAttrStrings(Tcl_Obj* pathPtr, Tcl_Obj** objPtrRef)
 {
     Tcl_Filesystem *fsPtr = Tcl_FSGetFileSystemForPath(pathPtr);
     if (fsPtr != NULL) {
@@ -2462,8 +2447,7 @@ Tcl_FSFileAttrsSet(interp, index, pathPtr, objPtr)
  */
 
 Tcl_Obj*
-Tcl_FSGetCwd(interp)
-    Tcl_Interp *interp;
+Tcl_FSGetCwd(Tcl_Interp * interp)
 {
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
 
@@ -2594,8 +2578,7 @@ Tcl_FSGetCwd(interp)
  *----------------------------------------------------------------------
  */
 int
-Tcl_FSChdir(pathPtr)
-    Tcl_Obj *pathPtr;
+Tcl_FSChdir(Tcl_Obj * pathPtr)
 {
     Tcl_Filesystem *fsPtr;
     int retVal = -1;
@@ -3274,10 +3257,7 @@ Tcl_FSSplitPath(pathPtr, lenPtr)
 
 /* Simple helper function */
 Tcl_Obj*
-TclFSInternalToNormalized(fromFilesystem, clientData, fsRecPtrPtr)
-    Tcl_Filesystem *fromFilesystem;
-    ClientData clientData;
-    FilesystemRecord **fsRecPtrPtr;
+TclFSInternalToNormalized(Tcl_Filesystem * fromFilesystem, ClientData clientData, FilesystemRecord ** fsRecPtrPtr)
 {
     FilesystemRecord *fsRecPtr = FsGetFirstFilesystem();
 
@@ -3317,11 +3297,7 @@ TclFSInternalToNormalized(fromFilesystem, clientData, fsRecPtrPtr)
  */
 
 Tcl_PathType
-GetPathType(pathObjPtr, filesystemPtrPtr, driveNameLengthPtr, driveNameRef)
-    Tcl_Obj *pathObjPtr;
-    Tcl_Filesystem **filesystemPtrPtr;
-    int *driveNameLengthPtr;
-    Tcl_Obj **driveNameRef;
+GetPathType(Tcl_Obj * pathObjPtr, Tcl_Filesystem ** filesystemPtrPtr, int * driveNameLengthPtr, Tcl_Obj ** driveNameRef)
 {
     FilesystemRecord *fsRecPtr;
     int pathLen;
@@ -3768,8 +3744,7 @@ Tcl_FSRemoveDirectory(pathPtr, recursive, errorPtr)
  */
 
 Tcl_Filesystem*
-Tcl_FSGetFileSystemForPath(pathObjPtr)
-    Tcl_Obj* pathObjPtr;
+Tcl_FSGetFileSystemForPath(Tcl_Obj* pathObjPtr)
 {
     FilesystemRecord *fsRecPtr;
     Tcl_Filesystem* retVal = NULL;
@@ -3854,8 +3829,7 @@ Tcl_FSGetFileSystemForPath(pathObjPtr)
  */
 
 CONST char *
-Tcl_FSGetNativePath(pathObjPtr)
-    Tcl_Obj *pathObjPtr;
+Tcl_FSGetNativePath(Tcl_Obj * pathObjPtr)
 {
     return (CONST char *)Tcl_FSGetInternalRep(pathObjPtr, &tclNativeFilesystem);
 }
@@ -3876,8 +3850,7 @@ Tcl_FSGetNativePath(pathObjPtr)
  *---------------------------------------------------------------------------
  */
 static ClientData
-NativeCreateNativeRep(pathObjPtr)
-    Tcl_Obj* pathObjPtr;
+NativeCreateNativeRep(Tcl_Obj* pathObjPtr)
 {
     char *nativePathPtr;
     Tcl_DString ds;
@@ -3924,8 +3897,7 @@ NativeCreateNativeRep(pathObjPtr)
  *---------------------------------------------------------------------------
  */
 Tcl_Obj*
-TclpNativeToNormalized(clientData)
-    ClientData clientData;
+TclpNativeToNormalized(ClientData clientData)
 {
     Tcl_DString ds;
     Tcl_Obj *objPtr;
@@ -3982,8 +3954,7 @@ TclpNativeToNormalized(clientData)
  *---------------------------------------------------------------------------
  */
 ClientData
-NativeDupInternalRep(clientData)
-    ClientData clientData;
+NativeDupInternalRep(ClientData clientData)
 {
     ClientData copy;
     size_t len;
@@ -4026,8 +3997,7 @@ NativeDupInternalRep(clientData)
  *---------------------------------------------------------------------------
  */
 static void
-NativeFreeInternalRep(clientData)
-    ClientData clientData;
+NativeFreeInternalRep(ClientData clientData)
 {
     ckfree((char*)clientData);
 }
@@ -4051,8 +4021,7 @@ NativeFreeInternalRep(clientData)
  *---------------------------------------------------------------------------
  */
 Tcl_Obj*
-Tcl_FSFileSystemInfo(pathObjPtr)
-    Tcl_Obj* pathObjPtr;
+Tcl_FSFileSystemInfo(Tcl_Obj* pathObjPtr)
 {
     Tcl_Obj *resPtr;
     Tcl_FSFilesystemPathTypeProc *proc;
@@ -4097,8 +4066,7 @@ Tcl_FSFileSystemInfo(pathObjPtr)
  *---------------------------------------------------------------------------
  */
 Tcl_Obj*
-Tcl_FSPathSeparator(pathObjPtr)
-    Tcl_Obj* pathObjPtr;
+Tcl_FSPathSeparator(Tcl_Obj* pathObjPtr)
 {
     Tcl_Filesystem *fsPtr = Tcl_FSGetFileSystemForPath(pathObjPtr);
 
@@ -4129,8 +4097,7 @@ Tcl_FSPathSeparator(pathObjPtr)
  *---------------------------------------------------------------------------
  */
 static Tcl_Obj*
-NativeFilesystemSeparator(pathObjPtr)
-    Tcl_Obj* pathObjPtr;
+NativeFilesystemSeparator(Tcl_Obj* pathObjPtr)
 {
     char *separator = NULL; /* lint */
     switch (tclPlatform) {
@@ -4173,8 +4140,7 @@ NativeFilesystemSeparator(pathObjPtr)
  */
 
 int
-TclStatInsertProc (proc)
-    TclStatProc_ *proc;
+TclStatInsertProc (TclStatProc_ * proc)
 {
     int retVal = TCL_ERROR;
 
@@ -4217,8 +4183,7 @@ TclStatInsertProc (proc)
  */
 
 int
-TclStatDeleteProc (proc)
-    TclStatProc_ *proc;
+TclStatDeleteProc (TclStatProc_ * proc)
 {
     int retVal = TCL_ERROR;
     StatProc *tmpStatProcPtr;
@@ -4278,8 +4243,7 @@ TclStatDeleteProc (proc)
  */
 
 int
-TclAccessInsertProc(proc)
-    TclAccessProc_ *proc;
+TclAccessInsertProc(TclAccessProc_ * proc)
 {
     int retVal = TCL_ERROR;
 
@@ -4322,8 +4286,7 @@ TclAccessInsertProc(proc)
  */
 
 int
-TclAccessDeleteProc(proc)
-    TclAccessProc_ *proc;
+TclAccessDeleteProc(TclAccessProc_ * proc)
 {
     int retVal = TCL_ERROR;
     AccessProc *tmpAccessProcPtr;
@@ -4382,8 +4345,7 @@ TclAccessDeleteProc(proc)
  */
 
 int
-TclOpenFileChannelInsertProc(proc)
-    TclOpenFileChannelProc_ *proc;
+TclOpenFileChannelInsertProc(TclOpenFileChannelProc_ * proc)
 {
     int retVal = TCL_ERROR;
 
@@ -4427,8 +4389,7 @@ TclOpenFileChannelInsertProc(proc)
  */
 
 int
-TclOpenFileChannelDeleteProc(proc)
-    TclOpenFileChannelProc_ *proc;
+TclOpenFileChannelDeleteProc(TclOpenFileChannelProc_ * proc)
 {
     int retVal = TCL_ERROR;
     OpenFileChannelProc *tmpOpenFileChannelProcPtr = openFileChannelProcList;
@@ -4564,8 +4525,7 @@ typedef struct FsPath {
  */
 
 Tcl_PathType
-Tcl_FSGetPathType(pathObjPtr)
-    Tcl_Obj *pathObjPtr;
+Tcl_FSGetPathType(Tcl_Obj * pathObjPtr)
 {
     return FSGetPathType(pathObjPtr, NULL, NULL);
 }
@@ -4595,10 +4555,7 @@ Tcl_FSGetPathType(pathObjPtr)
  */
 
 Tcl_PathType
-FSGetPathType(pathObjPtr, filesystemPtrPtr, driveNameLengthPtr)
-    Tcl_Obj *pathObjPtr;
-    Tcl_Filesystem **filesystemPtrPtr;
-    int *driveNameLengthPtr;
+FSGetPathType(Tcl_Obj * pathObjPtr, Tcl_Filesystem ** filesystemPtrPtr, int * driveNameLengthPtr)
 {
     if (Tcl_FSConvertToPathType(NULL, pathObjPtr) != TCL_OK) {
 	return GetPathType(pathObjPtr, filesystemPtrPtr,
@@ -4639,9 +4596,7 @@ FSGetPathType(pathObjPtr, filesystemPtrPtr, driveNameLengthPtr)
  *---------------------------------------------------------------------------
  */
 Tcl_Obj*
-Tcl_FSJoinPath(listObj, elements)
-    Tcl_Obj *listObj;
-    int elements;
+Tcl_FSJoinPath(Tcl_Obj * listObj, int elements)
 {
     Tcl_Obj *res;
     int i;
@@ -4887,9 +4842,7 @@ Tcl_FSConvertToPathType(interp, objPtr)
  * directory delimiter in the path.
  */
 static int
-FindSplitPos(path, separator)
-    char *path;
-    char *separator;
+FindSplitPos(char * path, char * separator)
 {
     int count = 0;
     switch (tclPlatform) {
@@ -5180,9 +5133,7 @@ TclFSMakePathFromNormalized(interp, objPtr, nativeRep)
  */
 
 Tcl_Obj *
-Tcl_FSNewNativePath(fromFilesystem, clientData)
-    Tcl_Filesystem* fromFilesystem;
-    ClientData clientData;
+Tcl_FSNewNativePath(Tcl_Filesystem* fromFilesystem, ClientData clientData)
 {
     Tcl_Obj *objPtr;
     FsPath *fsPathPtr;
@@ -5250,9 +5201,7 @@ Tcl_FSNewNativePath(fromFilesystem, clientData)
  */
 
 Tcl_Obj*
-Tcl_FSGetTranslatedPath(interp, pathPtr)
-    Tcl_Interp *interp;
-    Tcl_Obj* pathPtr;
+Tcl_FSGetTranslatedPath(Tcl_Interp * interp, Tcl_Obj* pathPtr)
 {
     Tcl_Obj *retObj = NULL;
     FsPath *srcFsPathPtr;
@@ -5301,9 +5250,7 @@ Tcl_FSGetTranslatedPath(interp, pathPtr)
  *---------------------------------------------------------------------------
  */
 CONST char*
-Tcl_FSGetTranslatedStringPath(interp, pathPtr)
-    Tcl_Interp *interp;
-    Tcl_Obj* pathPtr;
+Tcl_FSGetTranslatedStringPath(Tcl_Interp * interp, Tcl_Obj* pathPtr)
 {
     Tcl_Obj *transPtr = Tcl_FSGetTranslatedPath(interp, pathPtr);
 
@@ -5340,9 +5287,7 @@ Tcl_FSGetTranslatedStringPath(interp, pathPtr)
  */
 
 Tcl_Obj*
-Tcl_FSGetNormalizedPath(interp, pathObjPtr)
-    Tcl_Interp *interp;
-    Tcl_Obj* pathObjPtr;
+Tcl_FSGetNormalizedPath(Tcl_Interp * interp, Tcl_Obj* pathObjPtr)
 {
     FsPath *fsPathPtr;
 
@@ -5645,9 +5590,7 @@ Tcl_FSGetNormalizedPath(interp, pathObjPtr)
  */
 
 ClientData
-Tcl_FSGetInternalRep(pathObjPtr, fsPtr)
-    Tcl_Obj* pathObjPtr;
-    Tcl_Filesystem *fsPtr;
+Tcl_FSGetInternalRep(Tcl_Obj* pathObjPtr, Tcl_Filesystem * fsPtr)
 {
     FsPath *srcFsPathPtr;
 
@@ -5743,9 +5686,7 @@ Tcl_FSGetInternalRep(pathObjPtr, fsPtr)
  */
 
 int
-TclFSEnsureEpochOk(pathObjPtr, fsPtrPtr)
-    Tcl_Obj* pathObjPtr;
-    Tcl_Filesystem **fsPtrPtr;
+TclFSEnsureEpochOk(Tcl_Obj* pathObjPtr, Tcl_Filesystem ** fsPtrPtr)
 {
     FsPath *srcFsPathPtr;
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
@@ -5788,10 +5729,7 @@ TclFSEnsureEpochOk(pathObjPtr, fsPtrPtr)
 }
 
 void
-TclFSSetPathDetails(pathObjPtr, fsRecPtr, clientData)
-    Tcl_Obj *pathObjPtr;
-    FilesystemRecord *fsRecPtr;
-    ClientData clientData;
+TclFSSetPathDetails(Tcl_Obj * pathObjPtr, FilesystemRecord * fsRecPtr, ClientData clientData)
 {
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
     /* We assume pathObjPtr is already of the correct type */
@@ -5822,9 +5760,7 @@ TclFSSetPathDetails(pathObjPtr, fsRecPtr, clientData)
  */
 
 int
-Tcl_FSEqualPaths(firstPtr, secondPtr)
-    Tcl_Obj* firstPtr;
-    Tcl_Obj* secondPtr;
+Tcl_FSEqualPaths(Tcl_Obj* firstPtr, Tcl_Obj* secondPtr)
 {
     if (firstPtr == secondPtr) {
 	return 1;
@@ -6252,9 +6188,7 @@ UpdateStringOfFsPath(objPtr)
  *---------------------------------------------------------------------------
  */
 int
-NativePathInFilesystem(pathPtr, clientDataPtr)
-    Tcl_Obj *pathPtr;
-    ClientData *clientDataPtr;
+NativePathInFilesystem(Tcl_Obj * pathPtr, ClientData * clientDataPtr)
 {
     /*
      * A special case is required to handle the empty path "".

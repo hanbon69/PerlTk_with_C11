@@ -241,9 +241,7 @@ Tix_MwmCmd(clientData, interp, argc, argv)
  */
 
 int
-TixMwmProtocolHandler(clientData, eventPtr)
-    ClientData clientData;
-    XEvent *eventPtr;
+TixMwmProtocolHandler(ClientData clientData, XEvent * eventPtr)
 {
     TkWindow *winPtr;
     Window handlerWindow;
@@ -265,9 +263,7 @@ TixMwmProtocolHandler(clientData, eventPtr)
 }
 
 static int
-MwmDecor(interp, string)
-    Tcl_Interp * interp;
-    char * string;
+MwmDecor(Tcl_Interp * interp, char * string)
 {
     size_t len = strlen(string);
 
@@ -293,8 +289,7 @@ MwmDecor(interp, string)
 
 
 static void
-QueryMwmHints(wmPtr)
-    Tix_MwmInfo * wmPtr;
+QueryMwmHints(Tix_MwmInfo * wmPtr)
 {
     Atom 		actualType;
     int 		actualFormat;
@@ -322,8 +317,7 @@ QueryMwmHints(wmPtr)
 }
 
 static void
-RemapWindow(clientData)
-    ClientData clientData;
+RemapWindow(ClientData clientData)
 {
     Tix_MwmInfo * wmPtr = (Tix_MwmInfo *)clientData;
 
@@ -333,8 +327,7 @@ RemapWindow(clientData)
 }
 
 static void
-RemapWindowWhenIdle(wmPtr)
-    Tix_MwmInfo * wmPtr;
+RemapWindowWhenIdle(Tix_MwmInfo * wmPtr)
 {
     if (!wmPtr->isremapping) {
 	wmPtr->isremapping = 1;
@@ -455,11 +448,7 @@ int SetMwmDecorations(interp, wmPtr, argc, argv)
     }
 }
 
-static int MwmProtocol(interp, wmPtr, argc, argv)
-    Tcl_Interp * interp;
-    Tix_MwmInfo * wmPtr;
-    int argc;
-    char ** argv;
+static int MwmProtocol(Tcl_Interp * interp, Tix_MwmInfo * wmPtr, int argc, char ** argv)
 {
     size_t len;
 
@@ -502,11 +491,7 @@ static int MwmProtocol(interp, wmPtr, argc, argv)
 }
 
 
-static void AddMwmProtocol(interp, wmPtr, name, message)
-    Tcl_Interp  *interp;
-    Tix_MwmInfo *wmPtr;
-    char * name;
-    char * message;
+static void AddMwmProtocol(Tcl_Interp * interp, Tix_MwmInfo * wmPtr, char * name, char * message)
 {
     Atom protocol;
     Tix_MwmProtocol *ptPtr;
@@ -529,10 +514,7 @@ static void AddMwmProtocol(interp, wmPtr, name, message)
     ResetProtocolsWhenIdle(wmPtr);
 }
 
-static void ActivateMwmProtocol(interp, wmPtr, name)
-    Tcl_Interp  *interp;
-    Tix_MwmInfo *wmPtr;
-    char * name;
+static void ActivateMwmProtocol(Tcl_Interp * interp, Tix_MwmInfo * wmPtr, char * name)
 {
     Atom protocol;
     Tix_MwmProtocol *ptPtr;
@@ -544,10 +526,7 @@ static void ActivateMwmProtocol(interp, wmPtr, name)
     ResetProtocolsWhenIdle(wmPtr);
 }
 
-static void DeactivateMwmProtocol(interp, wmPtr, name)
-    Tcl_Interp  *interp;
-    Tix_MwmInfo *wmPtr;
-    char * name;
+static void DeactivateMwmProtocol(Tcl_Interp * interp, Tix_MwmInfo * wmPtr, char * name)
 {
     Atom protocol;
     Tix_MwmProtocol *ptPtr;
@@ -566,10 +545,7 @@ static void DeactivateMwmProtocol(interp, wmPtr, name)
  *
  *	wm protocol SOME_JUNK_PROTOCOL {}
  */
-static void DeleteMwmProtocol(interp, wmPtr, name)
-    Tcl_Interp  *interp;
-    Tix_MwmInfo *wmPtr;
-    char * name;
+static void DeleteMwmProtocol(Tcl_Interp * interp, Tix_MwmInfo * wmPtr, char * name)
 {
     Atom protocol;
     Tix_MwmProtocol *ptPtr;
@@ -591,8 +567,7 @@ static void DeleteMwmProtocol(interp, wmPtr, name)
 
 
 static void
-ResetProtocolsWhenIdle(wmPtr)
-    Tix_MwmInfo * wmPtr;
+ResetProtocolsWhenIdle(Tix_MwmInfo * wmPtr)
 {
     if (!wmPtr->resetProtocol) {
 	wmPtr->resetProtocol = 1;
@@ -600,8 +575,7 @@ ResetProtocolsWhenIdle(wmPtr)
     }
 }
 
-static void ResetProtocols(clientData)
-    ClientData clientData;
+static void ResetProtocols(ClientData clientData)
 {
     Tix_MwmInfo       * wmPtr = (Tix_MwmInfo *) clientData;
     int 		numProtocols = wmPtr->protocols.numEntries;
@@ -766,9 +740,7 @@ StructureProc(clientData, eventPtr)
 }
 
 static Tix_MwmInfo *
-GetMwmInfo(interp, tkwin)
-    Tcl_Interp * interp;
-    Tk_Window tkwin;
+GetMwmInfo(Tcl_Interp * interp, Tk_Window tkwin)
 {
     static int inited = 0;
     Tcl_HashEntry *hashPtr;
@@ -812,10 +784,7 @@ GetMwmInfo(interp, tkwin)
 }
 
 static Tix_MwmProtocol *
-GetMwmProtocol(interp,  wmPtr, protocol)
-    Tcl_Interp * interp;
-    Tix_MwmInfo * wmPtr;
-    Atom protocol;
+GetMwmProtocol(Tcl_Interp * interp, Tix_MwmInfo * wmPtr, Atom protocol)
 {
     Tcl_HashEntry     * hashPtr;
     int			isNew;

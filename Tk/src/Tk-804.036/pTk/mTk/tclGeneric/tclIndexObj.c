@@ -343,8 +343,7 @@ SetIndexFromAny(interp, objPtr)
  */
 
 static void
-UpdateStringOfIndex(objPtr)
-    Tcl_Obj *objPtr;
+UpdateStringOfIndex(Tcl_Obj * objPtr)
 {
     IndexRep *indexRep = (IndexRep *) objPtr->internalRep.otherValuePtr;
     register char *buf;
@@ -377,8 +376,7 @@ UpdateStringOfIndex(objPtr)
  */
 
 static void
-DupIndex(srcPtr, dupPtr)
-    Tcl_Obj *srcPtr, *dupPtr;
+DupIndex(Tcl_Obj * srcPtr, Tcl_Obj * dupPtr)
 {
     IndexRep *srcIndexRep = (IndexRep *) srcPtr->internalRep.otherValuePtr;
     IndexRep *dupIndexRep = (IndexRep *) ckalloc(sizeof(IndexRep));
@@ -406,8 +404,7 @@ DupIndex(srcPtr, dupPtr)
  */
 
 static void
-FreeIndex(objPtr)
-    Tcl_Obj *objPtr;
+FreeIndex(Tcl_Obj * objPtr)
 {
     ckfree((char *) objPtr->internalRep.otherValuePtr);
 }

@@ -160,9 +160,7 @@ static char *		Realpath _ANSI_ARGS_((CONST char *path,
 			    char *resolved));
 
 char *
-Realpath(path, resolved)
-    CONST char *path;
-    char *resolved;
+Realpath(CONST char * path, char * resolved)
 {
     memset(resolved, 0, MAXPATHLEN);
     return realpath(path, resolved);
@@ -208,9 +206,7 @@ Realpath(path, resolved)
  */
 
 int
-TclpObjRenameFile(srcPathPtr, destPathPtr)
-    Tcl_Obj *srcPathPtr;
-    Tcl_Obj *destPathPtr;
+TclpObjRenameFile(Tcl_Obj * srcPathPtr, Tcl_Obj * destPathPtr)
 {
     return DoRenameFile(Tcl_FSGetNativePath(srcPathPtr),
 			Tcl_FSGetNativePath(destPathPtr));
@@ -324,9 +320,7 @@ DoRenameFile(src, dst)
  */
 
 int
-TclpObjCopyFile(srcPathPtr, destPathPtr)
-    Tcl_Obj *srcPathPtr;
-    Tcl_Obj *destPathPtr;
+TclpObjCopyFile(Tcl_Obj * srcPathPtr, Tcl_Obj * destPathPtr)
 {
     return DoCopyFile(Tcl_FSGetNativePath(srcPathPtr),
 		      Tcl_FSGetNativePath(destPathPtr));
@@ -519,8 +513,7 @@ CopyFile(src, dst, statBufPtr)
  */
 
 int
-TclpObjDeleteFile(pathPtr)
-    Tcl_Obj *pathPtr;
+TclpObjDeleteFile(Tcl_Obj * pathPtr)
 {
     return TclpDeleteFile(Tcl_FSGetNativePath(pathPtr));
 }
@@ -562,8 +555,7 @@ TclpDeleteFile(path)
  */
 
 int
-TclpObjCreateDirectory(pathPtr)
-    Tcl_Obj *pathPtr;
+TclpObjCreateDirectory(Tcl_Obj * pathPtr)
 {
     return DoCreateDirectory(Tcl_FSGetNativePath(pathPtr));
 }
@@ -616,10 +608,7 @@ DoCreateDirectory(path)
  */
 
 int
-TclpObjCopyDirectory(srcPathPtr, destPathPtr, errorPtr)
-    Tcl_Obj *srcPathPtr;
-    Tcl_Obj *destPathPtr;
-    Tcl_Obj **errorPtr;
+TclpObjCopyDirectory(Tcl_Obj * srcPathPtr, Tcl_Obj * destPathPtr, Tcl_Obj ** errorPtr)
 {
     Tcl_DString ds;
     Tcl_DString srcString, dstString;
@@ -682,10 +671,7 @@ TclpObjCopyDirectory(srcPathPtr, destPathPtr, errorPtr)
  */
 
 int
-TclpObjRemoveDirectory(pathPtr, recursive, errorPtr)
-    Tcl_Obj *pathPtr;
-    int recursive;
-    Tcl_Obj **errorPtr;
+TclpObjRemoveDirectory(Tcl_Obj * pathPtr, int recursive, Tcl_Obj ** errorPtr)
 {
     Tcl_DString ds;
     Tcl_DString pathString;
@@ -1666,10 +1652,7 @@ GetModeFromPermString(interp, modeStringPtr, modePtr)
  *---------------------------------------------------------------------------
  */
 int
-TclpObjNormalizePath(interp, pathPtr, nextCheckpoint)
-    Tcl_Interp *interp;
-    Tcl_Obj *pathPtr;
-    int nextCheckpoint;
+TclpObjNormalizePath(Tcl_Interp * interp, Tcl_Obj * pathPtr, int nextCheckpoint)
 {
     char *currentPathEndPosition;
     int pathLen;

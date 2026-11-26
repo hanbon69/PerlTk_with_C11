@@ -21,17 +21,13 @@
 static void 		SetNext _ANSI_ARGS_((Tix_ListInfo * info,
 			    char * ptr, char * next));
 
-static void SetNext(info, ptr, next)
-    Tix_ListInfo * info;
-    char * ptr;
-    char * next;
+static void SetNext(Tix_ListInfo * info, char * ptr, char * next)
 {
     char ** next_ptr = (char**)((ptr+(info->nextOffset)));
     * next_ptr = next;
 }
 
-void Tix_LinkListInit(lPtr)
-    Tix_LinkList * lPtr;
+void Tix_LinkListInit(Tix_LinkList * lPtr)
 {
     lPtr->numItems = 0;
     lPtr->head   = (char*)NULL;
@@ -40,11 +36,7 @@ void Tix_LinkListInit(lPtr)
 
 
 void
-Tix_LinkListAppend(infoPtr, lPtr, itemPtr, flags)
-    Tix_ListInfo * infoPtr;
-    Tix_LinkList * lPtr;
-    char * itemPtr;
-    int flags;
+Tix_LinkListAppend(Tix_ListInfo * infoPtr, Tix_LinkList * lPtr, char * itemPtr, int flags)
 {
     char * ptr;
 
@@ -69,16 +61,12 @@ Tix_LinkListAppend(infoPtr, lPtr, itemPtr, flags)
     ++ lPtr->numItems;
 }
 
-void Tix_LinkListIteratorInit(liPtr)
-    Tix_ListIterator * liPtr;
+void Tix_LinkListIteratorInit(Tix_ListIterator * liPtr)
 {
     liPtr->started = 0;
 }
 
-void Tix_LinkListStart(infoPtr, lPtr, liPtr)
-    Tix_ListInfo * infoPtr;
-    Tix_LinkList * lPtr;
-    Tix_ListIterator * liPtr;
+void Tix_LinkListStart(Tix_ListInfo * infoPtr, Tix_LinkList * lPtr, Tix_ListIterator * liPtr)
 {
     if (lPtr->head == NULL) {
 	liPtr->last = NULL;
@@ -90,10 +78,7 @@ void Tix_LinkListStart(infoPtr, lPtr, liPtr)
     liPtr->started = 1;
 }
 
-void Tix_LinkListNext(infoPtr, lPtr, liPtr)
-    Tix_ListInfo * infoPtr;
-    Tix_LinkList * lPtr;
-    Tix_ListIterator * liPtr;
+void Tix_LinkListNext(Tix_ListInfo * infoPtr, Tix_LinkList * lPtr, Tix_ListIterator * liPtr)
 {
     if (liPtr->curr == NULL) {
 	return;
@@ -135,10 +120,7 @@ void Tix_LinkListNext(infoPtr, lPtr, liPtr)
  *----------------------------------------------------------------------
  */
 void
-Tix_LinkListDelete(infoPtr, lPtr, liPtr)
-    Tix_ListInfo * infoPtr;
-    Tix_LinkList * lPtr;
-    Tix_ListIterator * liPtr;
+Tix_LinkListDelete(Tix_ListInfo * infoPtr, Tix_LinkList * lPtr, Tix_ListIterator * liPtr)
 {
     if (liPtr->curr == NULL) {
 	/* %% probably is a mistake */
@@ -177,11 +159,7 @@ Tix_LinkListDelete(infoPtr, lPtr, liPtr)
  *	Insert the item at the position indicated by liPtr
  *----------------------------------------------------------------------
  */
-void Tix_LinkListInsert(infoPtr, lPtr, itemPtr, liPtr)
-    Tix_ListInfo * infoPtr;
-    Tix_LinkList * lPtr;
-    char * itemPtr;
-    Tix_ListIterator * liPtr;
+void Tix_LinkListInsert(Tix_ListInfo * infoPtr, Tix_LinkList * lPtr, char * itemPtr, Tix_ListIterator * liPtr)
 {
     if (lPtr->numItems == 0) {
 	/* Just do an append
@@ -236,11 +214,7 @@ void Tix_LinkListInsert(infoPtr, lPtr, itemPtr, liPtr)
 extern int Tix_LinkListFindAndDelete _ANSI_ARGS_(( Tix_ListInfo * infoPtr, Tix_LinkList * lPtr,
                                             char * itemPtr, Tix_ListIterator * liPtr));
 
-int Tix_LinkListFindAndDelete(infoPtr, lPtr, itemPtr, liPtr)
-    Tix_ListInfo * infoPtr;
-    Tix_LinkList * lPtr;
-    char * itemPtr;
-    Tix_ListIterator * liPtr;
+int Tix_LinkListFindAndDelete(Tix_ListInfo * infoPtr, Tix_LinkList * lPtr, char * itemPtr, Tix_ListIterator * liPtr)
 {
     Tix_ListIterator defIterator;
 
@@ -261,12 +235,7 @@ int Tix_LinkListFindAndDelete(infoPtr, lPtr, itemPtr, liPtr)
     }
 }
 
-int Tix_LinkListDeleteRange(infoPtr, lPtr, fromPtr, toPtr, liPtr)
-    Tix_ListInfo * infoPtr;
-    Tix_LinkList * lPtr;
-    char * fromPtr;
-    char * toPtr;
-    Tix_ListIterator * liPtr;
+int Tix_LinkListDeleteRange(Tix_ListInfo * infoPtr, Tix_LinkList * lPtr, char * fromPtr, char * toPtr, Tix_ListIterator * liPtr)
 {
     Tix_ListIterator defIterator;
     int start = 0;
@@ -299,11 +268,7 @@ int Tix_LinkListDeleteRange(infoPtr, lPtr, fromPtr, toPtr, liPtr)
     return deleted;
 }
 
-int Tix_LinkListFind(infoPtr, lPtr, itemPtr, liPtr)
-    Tix_ListInfo * infoPtr;
-    Tix_LinkList * lPtr;
-    char * itemPtr;
-    Tix_ListIterator * liPtr;
+int Tix_LinkListFind(Tix_ListInfo * infoPtr, Tix_LinkList * lPtr, char * itemPtr, Tix_ListIterator * liPtr)
 {
     if (!liPtr->started) {
 	Tix_LinkListStart(infoPtr, lPtr, liPtr);

@@ -870,8 +870,7 @@ Tcl_GetAssocData(interp, name, procPtr)
  */
 
 int
-Tcl_InterpDeleted(interp)
-    Tcl_Interp *interp;
+Tcl_InterpDeleted(Tcl_Interp * interp)
 {
     return (((Interp *) interp)->flags & DELETED) ? 1 : 0;
 }
@@ -2847,9 +2846,7 @@ Tcl_GetMathFuncInfo(interp, name, numArgsPtr, argTypesPtr, procPtr,
  */
 
 Tcl_Obj *
-Tcl_ListMathFuncs(interp, pattern)
-    Tcl_Interp *interp;
-    CONST char *pattern;
+Tcl_ListMathFuncs(Tcl_Interp * interp, CONST char * pattern)
 {
     Interp *iPtr = (Interp *) interp;
     Tcl_Obj *resultList = Tcl_NewObj();
@@ -2891,8 +2888,7 @@ Tcl_ListMathFuncs(interp, pattern)
  */
 
 int
-TclInterpReady(interp)
-    Tcl_Interp *interp;
+TclInterpReady(Tcl_Interp * interp)
 {
     register Interp *iPtr = (Interp *) interp;
 
@@ -3908,18 +3904,14 @@ Tcl_Eval(interp, string)
 
 #undef Tcl_EvalObj
 int
-Tcl_EvalObj(interp, objPtr)
-    Tcl_Interp * interp;
-    Tcl_Obj * objPtr;
+Tcl_EvalObj(Tcl_Interp * interp, Tcl_Obj * objPtr)
 {
     return Tcl_EvalObjEx(interp, objPtr, 0);
 }
 
 #undef Tcl_GlobalEvalObj
 int
-Tcl_GlobalEvalObj(interp, objPtr)
-    Tcl_Interp * interp;
-    Tcl_Obj * objPtr;
+Tcl_GlobalEvalObj(Tcl_Interp * interp, Tcl_Obj * objPtr)
 {
     return Tcl_EvalObjEx(interp, objPtr, TCL_EVAL_GLOBAL);
 }
@@ -5423,11 +5415,7 @@ Tcl_AllowExceptions(interp)
  */
 
 void
-Tcl_GetVersion(majorV, minorV, patchLevelV, type)
-    int *majorV;
-    int *minorV;
-    int *patchLevelV;
-    int *type;
+Tcl_GetVersion(int * majorV, int * minorV, int * patchLevelV, int * type)
 {
     if (majorV != NULL) {
         *majorV = TCL_MAJOR_VERSION;

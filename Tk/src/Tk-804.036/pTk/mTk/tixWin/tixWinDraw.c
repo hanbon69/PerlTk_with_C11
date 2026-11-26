@@ -37,12 +37,7 @@
  */
 
 void
-TixpDrawTmpLine(x1, y1, x2, y2, tkwin)
-    int x1;
-    int y1;
-    int x2;
-    int y2;
-    Tk_Window tkwin;
+TixpDrawTmpLine(int x1, int y1, int x2, int y2, Tk_Window tkwin)
 {
 #ifdef __PM__
     panic("Not implemented: TixpDrawTmpLine");
@@ -77,14 +72,7 @@ TixpDrawTmpLine(x1, y1, x2, y2, tkwin)
 
 #ifndef __PM__
 void
-TixpDrawAnchorLines(display, drawable, gc, x, y, w, h)
-    Display *display;
-    Drawable drawable;
-    GC gc;
-    int x;
-    int y;
-    int w;
-    int h;
+TixpDrawAnchorLines(Display * display, Drawable drawable, GC gc, int x, int y, int w, int h)
 {
     HDC hdc;
     TkWinDCState state;

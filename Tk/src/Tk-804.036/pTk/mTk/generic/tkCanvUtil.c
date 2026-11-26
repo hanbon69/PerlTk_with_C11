@@ -587,9 +587,7 @@ typedef struct SmoothAssocData {
 } SmoothAssocData;
 
 void
-Tk_CreateSmoothMethod(interp, smooth)
-    Tcl_Interp *interp;
-    Tk_SmoothMethod *smooth;
+Tk_CreateSmoothMethod(Tcl_Interp * interp, Tk_SmoothMethod * smooth)
 {
     SmoothAssocData *methods, *typePtr2, *prevPtr, *ptr;
     methods = (SmoothAssocData *) Tcl_GetAssocData(interp, "smoothMethod",
@@ -869,8 +867,7 @@ Tk_GetDash(interp, ovalue, dash)
  *--------------------------------------------------------------
  */
 
-void Tk_CreateOutline(outline)
-    Tk_Outline *outline;
+void Tk_CreateOutline(Tk_Outline * outline)
 {
     outline->gc = None;
     outline->width = 1.0;
@@ -965,11 +962,7 @@ void Tk_DeleteOutline(display, outline)
  *--------------------------------------------------------------
  */
 
-int Tk_ConfigOutlineGC(gcValues, canvas, item, outline)
-    XGCValues *gcValues;
-    Tk_Canvas canvas;
-    Tk_Item *item;
-    Tk_Outline *outline;
+int Tk_ConfigOutlineGC(XGCValues * gcValues, Tk_Canvas canvas, Tk_Item * item, Tk_Outline * outline)
 {
     int mask = 0;
     double width;
@@ -1079,10 +1072,7 @@ int Tk_ConfigOutlineGC(gcValues, canvas, item, outline)
  */
 
 int
-Tk_ChangeOutlineGC(canvas, item, outline)
-    Tk_Canvas canvas;
-    Tk_Item *item;
-    Tk_Outline *outline;
+Tk_ChangeOutlineGC(Tk_Canvas canvas, Tk_Item * item, Tk_Outline * outline)
 {
     CONST char *p;
     double width;
@@ -1201,10 +1191,7 @@ Tk_ChangeOutlineGC(canvas, item, outline)
  *--------------------------------------------------------------
  */
 int
-Tk_ResetOutlineGC(canvas, item, outline)
-    Tk_Canvas canvas;
-    Tk_Item *item;
-    Tk_Outline *outline;
+Tk_ResetOutlineGC(Tk_Canvas canvas, Tk_Item * item, Tk_Outline * outline)
 {
     char dashList;
     double width;
@@ -1292,10 +1279,7 @@ Tk_ResetOutlineGC(canvas, item, outline)
  *--------------------------------------------------------------
  */
 int
-Tk_CanvasPsOutline(canvas, item, outline)
-    Tk_Canvas canvas;
-    Tk_Item *item;
-    Tk_Outline *outline;
+Tk_CanvasPsOutline(Tk_Canvas canvas, Tk_Item * item, Tk_Outline * outline)
 {
     char string[41];
     char pattern[11];
@@ -1430,11 +1414,7 @@ Tk_CanvasPsOutline(canvas, item, outline)
  */
 
 static int
-DashConvert (l, p, n, width)
-    char *l;
-    CONST char *p;
-    int n;
-    double width;
+DashConvert (char * l, CONST char * p, int n, double width)
 {
     int result = 0;
     int size, intWidth;

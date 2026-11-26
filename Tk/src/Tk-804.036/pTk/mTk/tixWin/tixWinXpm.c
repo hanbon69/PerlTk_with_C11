@@ -69,11 +69,7 @@ TixpInitPixmapInstance(masterPtr, instancePtr)
  *----------------------------------------------------------------------
  */
 void
-TixpXpmAllocTmpBuffer(masterPtr, instancePtr, imagePtr, maskPtr)
-    PixmapMaster * masterPtr;
-    PixmapInstance * instancePtr;
-    XImage ** imagePtr;
-    XImage ** maskPtr;
+TixpXpmAllocTmpBuffer(PixmapMaster * masterPtr, PixmapInstance * instancePtr, XImage ** imagePtr, XImage ** maskPtr)
 {
     XImage * image = NULL;		/* Unused. Always return NULL. */
     XImage * mask;
@@ -115,11 +111,7 @@ TixpXpmAllocTmpBuffer(masterPtr, instancePtr, imagePtr, maskPtr)
 
 
 void
-TixpXpmFreeTmpBuffer(masterPtr, instancePtr, image, mask)
-    PixmapMaster * masterPtr;
-    PixmapInstance * instancePtr;
-    XImage * image;
-    XImage * mask;
+TixpXpmFreeTmpBuffer(PixmapMaster * masterPtr, PixmapInstance * instancePtr, XImage * image, XImage * mask)
 {
     if (image) {
 	ckfree((char*)image->data);
@@ -142,14 +134,7 @@ TixpXpmFreeTmpBuffer(masterPtr, instancePtr, image, mask)
  *----------------------------------------------------------------------
  */
 void
-TixpXpmSetPixel(instancePtr, image, mask, x, y, colorPtr, isTranspPtr)
-    PixmapInstance * instancePtr;
-    XImage * image;
-    XImage * mask;
-    int x;
-    int y;
-    XColor * colorPtr;
-    int * isTranspPtr;
+TixpXpmSetPixel(PixmapInstance * instancePtr, XImage * image, XImage * mask, int x, int y, XColor * colorPtr, int * isTranspPtr)
 {
     char * p;
     int n;

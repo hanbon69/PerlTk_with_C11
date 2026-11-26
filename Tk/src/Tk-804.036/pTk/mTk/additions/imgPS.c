@@ -79,10 +79,7 @@ static int CommonWritePS _ANSI_ARGS_((Tcl_Interp *interp, MFile *handle,
 static int parseFormat _ANSI_ARGS_((Tcl_Obj *format, int *zoomx,
 	int *zoomy));
 
-static int parseFormat(format, zoomx, zoomy)
-     Tcl_Obj *format;
-     int *zoomx;
-     int *zoomy;
+static int parseFormat(Tcl_Obj * format, int * zoomx, int * zoomy)
 {
     int objc, i, length, index = 0;
     Tcl_Obj **objv = NULL;
@@ -139,12 +136,7 @@ static int parseFormat(format, zoomx, zoomy)
     return index;
 }
 
-static int ChanMatchPS(interp, chan, fileName, format, widthPtr, heightPtr)
-    Tcl_Interp *interp;
-    Tcl_Channel chan;
-    CONST char *fileName;
-    Tcl_Obj *format;
-    int *widthPtr, *heightPtr;
+static int ChanMatchPS(Tcl_Interp * interp, Tcl_Channel chan, CONST char * fileName, Tcl_Obj * format, int * widthPtr, int * heightPtr)
 {
     MFile handle;
 
@@ -156,11 +148,7 @@ static int ChanMatchPS(interp, chan, fileName, format, widthPtr, heightPtr)
     return CommonMatchPS(&handle, format, widthPtr, heightPtr);
 }
 
-static int ObjMatchPS(interp, data, format, widthPtr, heightPtr)
-    Tcl_Interp *interp;
-    Tcl_Obj *data;
-    Tcl_Obj *format;
-    int *widthPtr, *heightPtr;
+static int ObjMatchPS(Tcl_Interp * interp, Tcl_Obj * data, Tcl_Obj * format, int * widthPtr, int * heightPtr)
 {
     MFile handle;
 
@@ -172,10 +160,7 @@ static int ObjMatchPS(interp, data, format, widthPtr, heightPtr)
     return CommonMatchPS(&handle, format, widthPtr, heightPtr);
 }
 
-static int CommonMatchPS(handle, format, widthPtr, heightPtr)
-    MFile *handle;
-    Tcl_Obj *format;
-    int *widthPtr, *heightPtr;
+static int CommonMatchPS(MFile * handle, Tcl_Obj * format, int * widthPtr, int * heightPtr)
 {
     unsigned char buf[41];
 
@@ -481,11 +466,7 @@ static int ObjReadPDF(interp, data, format, imageHandle,
 	    destX, destY, width, height, srcX, srcY);
 }
 
-static int ChanWritePS(interp, filename, format, blockPtr)
-    Tcl_Interp *interp;
-    CONST char *filename;
-    Tcl_Obj *format;
-    Tk_PhotoImageBlock *blockPtr;
+static int ChanWritePS(Tcl_Interp * interp, CONST char * filename, Tcl_Obj * format, Tk_PhotoImageBlock * blockPtr)
 {
     Tcl_Channel chan;
     MFile handle;
@@ -506,11 +487,7 @@ static int ChanWritePS(interp, filename, format, blockPtr)
     return result;
 }
 
-static int StringWritePS(interp, dataPtr, format, blockPtr)
-    Tcl_Interp *interp;
-    Tcl_DString *dataPtr;
-    Tcl_Obj *format;
-    Tk_PhotoImageBlock *blockPtr;
+static int StringWritePS(Tcl_Interp * interp, Tcl_DString * dataPtr, Tcl_Obj * format, Tk_PhotoImageBlock * blockPtr)
 {
     MFile handle;
     int result;
@@ -525,21 +502,12 @@ static int StringWritePS(interp, dataPtr, format, blockPtr)
     return result;
 }
 
-static int CommonWritePS(interp, handle, format, blockPtr)
-    Tcl_Interp *interp;
-    MFile *handle;
-    Tcl_Obj *format;
-    Tk_PhotoImageBlock *blockPtr;
+static int CommonWritePS(Tcl_Interp * interp, MFile * handle, Tcl_Obj * format, Tk_PhotoImageBlock * blockPtr)
 {
     return TCL_OK;
 }
 
-static int ChanMatchPDF(interp, chan, fileName, format, widthPtr, heightPtr)
-    Tcl_Interp *interp;
-    Tcl_Channel chan;
-    CONST char *fileName;
-    Tcl_Obj *format;
-    int *widthPtr, *heightPtr;
+static int ChanMatchPDF(Tcl_Interp * interp, Tcl_Channel chan, CONST char * fileName, Tcl_Obj * format, int * widthPtr, int * heightPtr)
 {
     MFile handle;
 
@@ -551,11 +519,7 @@ static int ChanMatchPDF(interp, chan, fileName, format, widthPtr, heightPtr)
     return CommonMatchPDF(&handle, format, widthPtr, heightPtr);
 }
 
-static int ObjMatchPDF(interp, data, format, widthPtr, heightPtr)
-    Tcl_Interp *interp;
-    Tcl_Obj *data;
-    Tcl_Obj *format;
-    int *widthPtr, *heightPtr;
+static int ObjMatchPDF(Tcl_Interp * interp, Tcl_Obj * data, Tcl_Obj * format, int * widthPtr, int * heightPtr)
 {
     MFile handle;
 
@@ -568,10 +532,7 @@ static int ObjMatchPDF(interp, data, format, widthPtr, heightPtr)
     return CommonMatchPDF(&handle, format, widthPtr, heightPtr);
 }
 
-static int CommonMatchPDF(handle, format, widthPtr, heightPtr)
-    MFile *handle;
-    Tcl_Obj *format;
-    int *widthPtr, *heightPtr;
+static int CommonMatchPDF(MFile * handle, Tcl_Obj * format, int * widthPtr, int * heightPtr)
 {
     unsigned char buf[41];
     int zoomx, zoomy, w, h;

@@ -588,8 +588,7 @@ TclpObjLstat(pathPtr, bufPtr)
  */
 
 Tcl_Obj*
-TclpObjGetCwd(interp)
-    Tcl_Interp *interp;
+TclpObjGetCwd(Tcl_Interp * interp)
 {
     Tcl_DString ds;
     if (TclpGetCwd(interp, &ds) != NULL) {
@@ -706,10 +705,7 @@ TclpObjStat(pathPtr, bufPtr)
 #ifdef S_IFLNK
 
 Tcl_Obj*
-TclpObjLink(pathPtr, toPtr, linkAction)
-    Tcl_Obj *pathPtr;
-    Tcl_Obj *toPtr;
-    int linkAction;
+TclpObjLink(Tcl_Obj * pathPtr, Tcl_Obj * toPtr, int linkAction)
 {
     if (toPtr != NULL) {
 	CONST char *src = Tcl_FSGetNativePath(pathPtr);
@@ -793,8 +789,7 @@ TclpObjLink(pathPtr, toPtr, linkAction)
  *---------------------------------------------------------------------------
  */
 Tcl_Obj*
-TclpFilesystemPathType(pathObjPtr)
-    Tcl_Obj* pathObjPtr;
+TclpFilesystemPathType(Tcl_Obj* pathObjPtr)
 {
     /* All native paths are of the same type */
     return NULL;

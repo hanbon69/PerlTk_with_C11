@@ -87,8 +87,7 @@ static void		StdinProc _ANSI_ARGS_((ClientData clientData,
  *
  *----------------------------------------------------------------------
  */
-void TclSetStartupScriptPath(pathPtr)
-    Tcl_Obj *pathPtr;
+void TclSetStartupScriptPath(Tcl_Obj * pathPtr)
 {
     if (tclStartupScriptPath != NULL) {
 	Tcl_DecrRefCount(tclStartupScriptPath);
@@ -139,8 +138,7 @@ Tcl_Obj *TclGetStartupScriptPath()
  *
  *----------------------------------------------------------------------
  */
-void TclSetStartupScriptFileName(fileName)
-    CONST char *fileName;
+void TclSetStartupScriptFileName(CONST char * fileName)
 {
     Tcl_Obj *pathPtr = Tcl_NewStringObj(fileName,-1);
     TclSetStartupScriptPath(pathPtr);
@@ -539,8 +537,7 @@ Tcl_Main(argc, argv, appInitProc)
  */
 
 void
-Tcl_SetMainLoop(proc)
-    Tcl_MainLoopProc *proc;
+Tcl_SetMainLoop(Tcl_MainLoopProc * proc)
 {
     mainLoopProc = proc;
 }

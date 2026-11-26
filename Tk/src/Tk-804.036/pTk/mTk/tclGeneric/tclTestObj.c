@@ -86,8 +86,7 @@ typedef struct TestString {
  */
 
 int
-TclObjTest_Init(interp)
-    Tcl_Interp *interp;
+TclObjTest_Init(Tcl_Interp * interp)
 {
     register int i;
 

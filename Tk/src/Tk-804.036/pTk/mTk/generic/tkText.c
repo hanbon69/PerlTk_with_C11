@@ -3014,10 +3014,7 @@ TextEditCmd(textPtr, interp, argc, argv)
  */
 
 static void
-TextGetText(indexPtr1,indexPtr2, dsPtr)
-    TkTextIndex *indexPtr1;
-    TkTextIndex *indexPtr2;
-    Tcl_DString *dsPtr;
+TextGetText(TkTextIndex * indexPtr1, TkTextIndex * indexPtr2, Tcl_DString * dsPtr)
 {
     TkTextIndex tmpIndex;
     Tcl_DStringInit(dsPtr);

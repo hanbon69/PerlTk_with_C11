@@ -265,11 +265,7 @@ FileReadPPM(interp, chan, fileNameObj, formatString, imageHandle, destX, destY,
  */
 
 static int
-FileWritePPM(interp, fileName, formatString, blockPtr)
-    Tcl_Interp *interp;
-    char *fileName;
-    Tcl_Obj *formatString;
-    Tk_PhotoImageBlock *blockPtr;
+FileWritePPM(Tcl_Interp * interp, char * fileName, Tcl_Obj * formatString, Tk_PhotoImageBlock * blockPtr)
 {
     Tcl_Channel chan;
     int w, h;

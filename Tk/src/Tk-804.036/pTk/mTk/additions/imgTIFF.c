@@ -185,8 +185,7 @@ void ImgTIFFSwabArrayOfShort _ANSI_ARGS_((uint16*, unsigned long));
  * imgTIFFzip.c and imgTIFFjpeg.c as well.
  */
 
-void ImgTIFFfree (data)
-    tdata_t data;
+void ImgTIFFfree (tdata_t data)
 {
     if (tiff.free) {
 	tiff.free(data);
@@ -195,8 +194,7 @@ void ImgTIFFfree (data)
     }
 }
 
-tdata_t ImgTIFFmalloc(size)
-    tsize_t size;
+tdata_t ImgTIFFmalloc(tsize_t size)
 {
     if (tiff.malloc) {
 	return tiff.malloc(size);
@@ -205,9 +203,7 @@ tdata_t ImgTIFFmalloc(size)
     }
 }
 
-tdata_t ImgTIFFrealloc(data, size)
-    tdata_t data;
-    tsize_t size;
+tdata_t ImgTIFFrealloc(tdata_t data, tsize_t size)
 {
     if (tiff.realloc) {
 	return tiff.realloc(data, size);
@@ -217,10 +213,7 @@ tdata_t ImgTIFFrealloc(data, size)
 }
 
 tdata_t
-ImgTIFFmemcpy(a,b,c)
-     tdata_t a;
-     tdata_t b;
-     tsize_t c;
+ImgTIFFmemcpy(tdata_t a, tdata_t b, tsize_t c)
 {
     return tiff.memcpy(a,b,c);
 }
@@ -239,56 +232,43 @@ ImgTIFFError TCL_VARARGS_DEF(CONST char *, arg1)
 }
 
 int
-ImgTIFFPredictorInit(tif)
-    TIFF *tif;
+ImgTIFFPredictorInit(TIFF * tif)
 {
     return tiff.PredictorInit(tif);
 }
 
 void
-ImgTIFFMergeFieldInfo(tif, voidp, i)
-    TIFF* tif;
-    CONST VOID *voidp;
-    int i;
+ImgTIFFMergeFieldInfo(TIFF* tif, CONST VOID * voidp, int i)
 {
     tiff.MergeFieldInfo(tif, voidp, i);
 }
 
 int
-ImgTIFFFlushData1(tif)
-    TIFF *tif;
+ImgTIFFFlushData1(TIFF * tif)
 {
     return tiff.FlushData1(tif);
 }
 
 void
-ImgTIFFNoPostDecode(tif,a,b)
-    TIFF * tif;
-    VOID *a;
-    tsize_t b;
+ImgTIFFNoPostDecode(TIFF * tif, VOID * a, tsize_t b)
 {
     tiff.NoPostDecode(tif, a, b);
 }
 
 tsize_t
-ImgTIFFTileRowSize(tif)
-    TIFF * tif;
+ImgTIFFTileRowSize(TIFF * tif)
 {
     return tiff.TileRowSize(tif);
 }
 
 tsize_t
-ImgTIFFScanlineSize(tif)
-    TIFF *tif;
+ImgTIFFScanlineSize(TIFF * tif)
 {
     return tiff.ScanlineSize(tif);
 }
 
 void
-ImgTIFFsetByteArray(a,b,c)
-    VOID **a;
-    VOID *b;
-    long c;
+ImgTIFFsetByteArray(VOID ** a, VOID * b, long c)
 {
     tiff.setByteArray(a,b,c);
 }
@@ -309,16 +289,13 @@ ImgTIFFSetField TCL_VARARGS_DEF(TIFF*, arg1)
 }
 
 tsize_t
-ImgTIFFTileSize(tif)
-    TIFF* tif;
+ImgTIFFTileSize(TIFF* tif)
 {
     return tiff.TileSize(tif);
 }
 
 void
-ImgTIFFSwabArrayOfShort(p, l)
-    uint16* p;
-    unsigned long l;
+ImgTIFFSwabArrayOfShort(uint16* p, unsigned long l)
 {
     tiff.SwabArrayOfShort(p,l);
     return;
@@ -344,10 +321,7 @@ static toff_t  sizeString _ANSI_ARGS_((thandle_t));
 
 static char *errorMessage = NULL;
 
-static int getint(buf, format, order)
-    unsigned char *buf;
-    TIFFDataType format;
-    int order;
+static int getint(unsigned char * buf, TIFFDataType format, int order)
 {
     int result;
 
@@ -369,8 +343,7 @@ static int getint(buf, format, order)
 }
 
 static int
-load_tiff_library(interp)
-    Tcl_Interp *interp;
+load_tiff_library(Tcl_Interp * interp)
 {
     static int initialized = 0;
     if (errorMessage) {
@@ -401,10 +374,7 @@ load_tiff_library(interp)
     return TCL_OK;
 }
 
-static void _TIFFerr(module, fmt, ap)
-     CONST char *module;
-     CONST char *fmt;
-     va_list     ap;
+static void _TIFFerr(CONST char * module, CONST char * fmt, va_list ap)
 {
   char buf[2048];
   char *cp = buf;
@@ -423,67 +393,47 @@ static void _TIFFerr(module, fmt, ap)
 }
 
 /* warnings are not processed in Tcl */
-static void _TIFFwarn(module, fmt, ap)
-     CONST char *module;
-     CONST char *fmt;
-     va_list     ap;
+static void _TIFFwarn(CONST char * module, CONST char * fmt, va_list ap)
 {
 }
 
 static int
-mapDummy(fd, base, size)
-    thandle_t fd;
-    tdata_t *base;
-    toff_t *size;
+mapDummy(thandle_t fd, tdata_t * base, toff_t * size)
 {
     return (toff_t) 0;
 }
 
 static void
-unMapDummy(fd, base, size)
-    thandle_t fd;
-    tdata_t base;
-    toff_t size;
+unMapDummy(thandle_t fd, tdata_t base, toff_t size)
 {
 }
 
 static int
-closeDummy(fd)
-    thandle_t fd;
+closeDummy(thandle_t fd)
 {
     return 0;
 }
 
 static tsize_t
-writeDummy(fd, data, size)
-    thandle_t fd;
-    tdata_t data;
-    tsize_t size;
+writeDummy(thandle_t fd, tdata_t data, tsize_t size)
 {
    return size;
 }
 
 static tsize_t
-readMFile(fd, data, size)
-    thandle_t fd;
-    tdata_t data;
-    tsize_t size;
+readMFile(thandle_t fd, tdata_t data, tsize_t size)
 {
     return (tsize_t) ImgRead((MFile *) fd, (char *) data, (int) size) ;
 }
 
 static toff_t
-seekMFile(fd, off, whence)
-    thandle_t fd;
-    toff_t off;
-    int whence;
+seekMFile(thandle_t fd, toff_t off, int whence)
 {
     return Tcl_Seek((Tcl_Channel) ((MFile *) fd)->data, (int) off, whence);
 }
 
 static toff_t
-sizeMFile(fd)
-    thandle_t fd;
+sizeMFile(thandle_t fd)
 {
     int fsize;
     return (fsize = Tcl_Seek((Tcl_Channel) ((MFile *) fd)->data,
@@ -502,10 +452,7 @@ sizeMFile(fd)
  */
 
 static tsize_t
-readString(fd, data, size)
-    thandle_t fd;
-    tdata_t data;
-    tsize_t size;
+readString(thandle_t fd, tdata_t data, tsize_t size)
 {
     register MFile *handle = (MFile *) fd;
 
@@ -520,10 +467,7 @@ readString(fd, data, size)
 }
 
 static tsize_t
-writeString(fd, data, size)
-    thandle_t fd;
-    tdata_t data;
-    tsize_t size;
+writeString(thandle_t fd, tdata_t data, tsize_t size)
 {
     register MFile *handle = (MFile *) fd;
 
@@ -538,10 +482,7 @@ writeString(fd, data, size)
 }
 
 static toff_t
-seekString(fd, off, whence)
-    thandle_t fd;
-    toff_t off;
-    int whence;
+seekString(thandle_t fd, toff_t off, int whence)
 {
     register MFile *handle = (MFile *) fd;
 
@@ -564,8 +505,7 @@ seekString(fd, off, whence)
 }
 
 static toff_t
-sizeString(fd)
-    thandle_t fd;
+sizeString(thandle_t fd)
 {
     return ((MFile *) fd)->length;
 }
@@ -609,12 +549,7 @@ ObjMatchTIFF(interp, data, format, widthPtr, heightPtr)
     return CommonMatchTIFF(&handle, widthPtr, heightPtr);
 }
 
-static int ChnMatchTIFF(interp, chan, fileName, format, widthPtr, heightPtr)
-    Tcl_Interp *interp;
-    Tcl_Channel chan;
-    CONST char *fileName;
-    Tcl_Obj *format;
-    int *widthPtr, *heightPtr;
+static int ChnMatchTIFF(Tcl_Interp * interp, Tcl_Channel chan, CONST char * fileName, Tcl_Obj * format, int * widthPtr, int * heightPtr)
 {
     MFile handle;
 
@@ -626,9 +561,7 @@ static int ChnMatchTIFF(interp, chan, fileName, format, widthPtr, heightPtr)
     return CommonMatchTIFF(&handle, widthPtr, heightPtr);
 }
 
-static int CommonMatchTIFF(handle, widthPtr, heightPtr)
-    MFile *handle;
-    int *widthPtr, *heightPtr;
+static int CommonMatchTIFF(MFile * handle, int * widthPtr, int * heightPtr)
 {
     unsigned char buf[4096];
     int i, j, order, w = 0, h = 0;
@@ -902,11 +835,7 @@ static int CommonReadTIFF(interp, tif, format, imageHandle,
     return TCL_OK;
 }
 
-static int StringWriteTIFF(interp, dataPtr, format, blockPtr)
-    Tcl_Interp *interp;
-    Tcl_DString *dataPtr;
-    Tcl_Obj *format;
-    Tk_PhotoImageBlock *blockPtr;
+static int StringWriteTIFF(Tcl_Interp * interp, Tcl_DString * dataPtr, Tcl_Obj * format, Tk_PhotoImageBlock * blockPtr)
 {
     TIFF *tif;
     int result, comp;
@@ -983,11 +912,7 @@ static int StringWriteTIFF(interp, dataPtr, format, blockPtr)
     return result;
 }
 
-static int ChnWriteTIFF(interp, filename, format, blockPtr)
-    Tcl_Interp *interp;
-    char *filename;
-    Tcl_Obj *format;
-    Tk_PhotoImageBlock *blockPtr;
+static int ChnWriteTIFF(Tcl_Interp * interp, char * filename, Tcl_Obj * format, Tk_PhotoImageBlock * blockPtr)
 {
     TIFF *tif;
     int result, comp;
@@ -1022,11 +947,7 @@ static int ChnWriteTIFF(interp, filename, format, blockPtr)
     return result;
 }
 
-static int ParseWriteFormat(interp, format, comp, mode)
-    Tcl_Interp *interp;
-    Tcl_Obj *format;
-    int *comp;
-    char **mode;
+static int ParseWriteFormat(Tcl_Interp * interp, Tcl_Obj * format, int * comp, char ** mode)
 {
     static char *tiffWriteOptions[] = {"-compression", "-byteorder"};
     int objc, length, c, i, index;
@@ -1102,11 +1023,7 @@ static int ParseWriteFormat(interp, format, comp, mode)
     return TCL_OK;
 }
 
-static int CommonWriteTIFF(interp, tif, comp, blockPtr)
-    Tcl_Interp *interp;
-    TIFF *tif;
-    int comp;
-    Tk_PhotoImageBlock *blockPtr;
+static int CommonWriteTIFF(Tcl_Interp * interp, TIFF * tif, int comp, Tk_PhotoImageBlock * blockPtr)
 {
     int numsamples;
     unsigned char *data = NULL;

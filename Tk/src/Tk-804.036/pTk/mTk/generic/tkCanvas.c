@@ -2332,10 +2332,7 @@ CanvasWorldChanged(instanceData)
  */
 
 static int
-ItemHidden(canvasPtr, itemPtr, picking)
-    TkCanvas *canvasPtr;
-    Tk_Item *itemPtr;
-    int picking;
+ItemHidden(TkCanvas * canvasPtr, Tk_Item * itemPtr, int picking)
 {
     if (itemPtr->state == TK_STATE_HIDDEN ||
 	(picking && itemPtr->state == TK_STATE_DISABLED) ||
@@ -3302,8 +3299,7 @@ NextItem(searchPtr)
  */
 
 static void
-TagSearchExprInit(exprPtrPtr)
-TagSearchExpr **exprPtrPtr;
+TagSearchExprInit(TagSearchExpr ** exprPtrPtr)
 {
     TagSearchExpr* expr = *exprPtrPtr;
 
@@ -3334,8 +3330,7 @@ TagSearchExpr **exprPtrPtr;
      */
 
 static void
-TagSearchExprDestroy(expr)
-    TagSearchExpr *expr;
+TagSearchExprDestroy(TagSearchExpr * expr)
 {
     if (expr) {
 	if (expr->uids) {
@@ -5831,9 +5826,7 @@ GetStringsFromObjs(argc, objv)
  */
 /* ARGSUSED */
 static void
-TileChangedProc(clientData, tile)
-    ClientData clientData;
-    Tk_Tile tile;
+TileChangedProc(ClientData clientData, Tk_Tile tile)
 {
     TkCanvas *canvasPtr = (TkCanvas *)clientData;
     /* This a bit of a hack - call ConfigureCanvas with no args
@@ -6048,13 +6041,7 @@ Tk_CanvasPsPath(interp, canvas, coordPtr, numPoints)
 }
 
 static int
-CanvGroupParseProc(clientData, interp, tkwin, value, widgRec, offset)
-ClientData clientData;
-Tcl_Interp *interp;
-Tk_Window tkwin;
-Tcl_Obj * value;
-char *widgRec;
-int offset;
+CanvGroupParseProc(ClientData clientData, Tcl_Interp * interp, Tk_Window tkwin, Tcl_Obj * value, char * widgRec, int offset)
 {
     Tk_Canvas canvas = (Tk_Canvas) widgRec;
     TkCanvas *canvasPtr = (TkCanvas *) canvas;
@@ -6084,12 +6071,7 @@ int offset;
 }
 
 static Tcl_Obj *
-CanvGroupPrintProc(clientData, tkwin, widgRec, offset, freeProcPtr)
-ClientData clientData;
-Tk_Window tkwin;
-char *widgRec;
-int offset;
-Tcl_FreeProc **freeProcPtr;
+CanvGroupPrintProc(ClientData clientData, Tk_Window tkwin, char * widgRec, int offset, Tcl_FreeProc ** freeProcPtr)
 {
     Tk_Canvas canvas = (Tk_Canvas) widgRec;
     Tk_Item **valp = (Tk_Item **) (widgRec+offset);

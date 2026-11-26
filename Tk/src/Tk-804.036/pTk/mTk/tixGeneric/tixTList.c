@@ -789,8 +789,7 @@ WidgetCmdDeletedProc(clientData)
  *--------------------------------------------------------------
  */
 static void
-WidgetComputeGeometry(clientData)
-    ClientData clientData;
+WidgetComputeGeometry(ClientData clientData)
 {
     WidgetPtr wPtr = (WidgetPtr)clientData;
     int winW, winH;
@@ -813,8 +812,7 @@ WidgetComputeGeometry(clientData)
 }
 
 static void
-MakeGeomRequest(wPtr)
-    WidgetPtr wPtr;
+MakeGeomRequest(WidgetPtr wPtr)
 {
     int reqW, reqH;
 
@@ -834,8 +832,7 @@ MakeGeomRequest(wPtr)
  *----------------------------------------------------------------------
  */
 static void
-Tix_TLDItemSizeChanged(iPtr)
-    Tix_DItem *iPtr;
+Tix_TLDItemSizeChanged(Tix_DItem * iPtr)
 {
     WidgetPtr wPtr = (WidgetPtr)iPtr->base.clientData;
 
@@ -851,8 +848,7 @@ Tix_TLDItemSizeChanged(iPtr)
  *----------------------------------------------------------------------
  */
 static void
-ResizeWhenIdle(wPtr)
-    WidgetPtr wPtr;
+ResizeWhenIdle(WidgetPtr wPtr)
 {
     if (wPtr->redrawing) {
 	CancelRedrawWhenIdle(wPtr);
@@ -869,8 +865,7 @@ ResizeWhenIdle(wPtr)
  *----------------------------------------------------------------------
  */
 static void
-ResizeNow(wPtr)
-    WidgetPtr wPtr;
+ResizeNow(WidgetPtr wPtr)
 {
     if (wPtr->resizing) {
 	Tcl_CancelIdleCall(WidgetComputeGeometry, (ClientData)wPtr);
@@ -886,8 +881,7 @@ ResizeNow(wPtr)
  *----------------------------------------------------------------------
  */
 static void
-CancelResizeWhenIdle(wPtr)
-    WidgetPtr wPtr;
+CancelResizeWhenIdle(WidgetPtr wPtr)
 {
     if (wPtr->resizing) {
 	wPtr->resizing = 0;
@@ -901,8 +895,7 @@ CancelResizeWhenIdle(wPtr)
  *----------------------------------------------------------------------
  */
 static void
-RedrawWhenIdle(wPtr)
-    WidgetPtr wPtr;
+RedrawWhenIdle(WidgetPtr wPtr)
 {
     if (wPtr->resizing) {
 	/*
@@ -922,8 +915,7 @@ RedrawWhenIdle(wPtr)
  *----------------------------------------------------------------------
  */
 static void
-CancelRedrawWhenIdle(wPtr)
-    WidgetPtr wPtr;
+CancelRedrawWhenIdle(WidgetPtr wPtr)
 {
     if (wPtr->redrawing) {
 	wPtr->redrawing = 0;
@@ -1008,10 +1000,7 @@ WidgetDisplay(clientData)
  *----------------------------------------------------------------------
  */
 static int
-AddElement(wPtr, chPtr, at)
-    WidgetPtr wPtr;
-    ListEntry * chPtr;
-    int at;
+AddElement(WidgetPtr wPtr, ListEntry * chPtr, int at)
 {
     if (at >= wPtr->entList.numItems) {
 	/* The "end" position */
@@ -1046,8 +1035,7 @@ AddElement(wPtr, chPtr, at)
  *----------------------------------------------------------------------
  */
 static ListEntry *
-AllocEntry(wPtr)
-    WidgetPtr wPtr;
+AllocEntry(WidgetPtr wPtr)
 {
     ListEntry * chPtr;
 
@@ -1067,9 +1055,7 @@ AllocEntry(wPtr)
  *----------------------------------------------------------------------
  */
 static void
-FreeEntry(wPtr, chPtr)
-    WidgetPtr wPtr;
-    ListEntry * chPtr;
+FreeEntry(WidgetPtr wPtr, ListEntry * chPtr)
 {
 
     if (wPtr->seeElemPtr == chPtr) {
@@ -1220,10 +1206,7 @@ Tix_TLInsert(clientData, interp, argc, argv)
 }
 
 static int
-Tix_TLSpecialEntryInfo(wPtr, interp, chPtr)
-    WidgetPtr wPtr;
-    Tcl_Interp *interp;
-    ListEntry * chPtr;
+Tix_TLSpecialEntryInfo(WidgetPtr wPtr, Tcl_Interp * interp, ListEntry * chPtr)
 {
     char buff[100];
 
@@ -1587,10 +1570,7 @@ Tix_TLDelete(clientData, interp, argc, argv)
 }
 
 /* returns true if some element has been deleted */
-static int Tix_TLDeleteRange(wPtr, fromPtr, toPtr)
-    WidgetPtr wPtr;
-    ListEntry * fromPtr;
-    ListEntry *toPtr;
+static int Tix_TLDeleteRange(WidgetPtr wPtr, ListEntry * fromPtr, ListEntry * toPtr)
 {
     int started;
     Tix_ListIterator li;
@@ -1717,11 +1697,7 @@ Tix_TLNearest(clientData, interp, argc, argv)
     return TCL_OK;
 }
 
-static int Tix_TLGetAt(wPtr, interp, spec, at)
-    WidgetPtr wPtr;
-    Tcl_Interp *interp;
-    char * spec;
-    int *at;
+static int Tix_TLGetAt(WidgetPtr wPtr, Tcl_Interp * interp, char * spec, int * at)
 {
     int posn[2];
     char *p, *end;
@@ -1809,13 +1785,7 @@ static int Tix_TLGetNearest(wPtr, posn)
  *----------------------------------------------------------------------
  */
 static int
-Tix_TLGetFromTo(interp, wPtr, argc, argv, fromPtr_ret, toPtr_ret)
-    Tcl_Interp *interp;
-    WidgetPtr wPtr;
-    int argc;
-    char **argv;
-    ListEntry ** fromPtr_ret;
-    ListEntry ** toPtr_ret;
+Tix_TLGetFromTo(Tcl_Interp * interp, WidgetPtr wPtr, int argc, char ** argv, ListEntry ** fromPtr_ret, ListEntry ** toPtr_ret)
 {
     /*
      * ToDo: make it more efficient by saving the previous from and to
@@ -2142,13 +2112,7 @@ Tix_TLView(clientData, interp, argc, argv)
  *----------------------------------------------------------------------
  */
 static int
-ConfigElement(wPtr, chPtr, argc, argv, flags, forced)
-    WidgetPtr wPtr;
-    ListEntry *chPtr;
-    int argc;
-    char ** argv;
-    int flags;
-    int forced;
+ConfigElement(WidgetPtr wPtr, ListEntry * chPtr, int argc, char ** argv, int flags, int forced)
 {
     int sizeChanged;
 
@@ -2169,9 +2133,7 @@ ConfigElement(wPtr, chPtr, argc, argv, flags, forced)
 }
 
 static void
-Realloc(wPtr, new_size)
-    WidgetPtr wPtr;
-    int new_size;
+Realloc(WidgetPtr wPtr, int new_size)
 {
     if (new_size < 1) {
 	new_size = 1;
@@ -2326,9 +2288,7 @@ static void ResizeRows(wPtr, winW, winH)
  */
 
 static void
-RedrawRows(wPtr, pixmap)
-    WidgetPtr wPtr;
-    Drawable pixmap;
+RedrawRows(WidgetPtr wPtr, Drawable pixmap)
 {
     int r, n;
     int p[2];
@@ -2477,9 +2437,7 @@ RedrawRows(wPtr, pixmap)
  *  UpdateScrollBars
  *----------------------------------------------------------------------
  */
-static void UpdateScrollBars(wPtr, sizeChanged)
-    WidgetPtr wPtr;
-    int sizeChanged;
+static void UpdateScrollBars(WidgetPtr wPtr, int sizeChanged)
 {
     Tix_UpdateScrollBar(wPtr->dispData.interp,
 	(Tix_ScrollInfo*)&wPtr->scrollInfo[0]);

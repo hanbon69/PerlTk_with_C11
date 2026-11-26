@@ -272,9 +272,7 @@ Tix_DItemInfo tix_ImageTextItemType = {
  *
  *----------------------------------------------------------------------
  */
-static Tix_DItem * Tix_ImageTextItemCreate(ddPtr, diTypePtr)
-    Tix_DispData * ddPtr;
-    Tix_DItemInfo * diTypePtr;
+static Tix_DItem * Tix_ImageTextItemCreate(Tix_DispData * ddPtr, Tix_DItemInfo * diTypePtr)
 {
     TixImageTextItem * itPtr;
 
@@ -308,8 +306,7 @@ static Tix_DItem * Tix_ImageTextItemCreate(ddPtr, diTypePtr)
     return (Tix_DItem *)itPtr;
 }
 
-static void Tix_ImageTextItemFree(iPtr)
-    Tix_DItem * iPtr;
+static void Tix_ImageTextItemFree(Tix_DItem * iPtr)
 {
     TixImageTextItem * itPtr = (TixImageTextItem *) iPtr;
 
@@ -325,11 +322,7 @@ static void Tix_ImageTextItemFree(iPtr)
     ckfree((char*)itPtr);
 }
 
-static int Tix_ImageTextItemConfigure(iPtr, argc, argv, flags)
-    Tix_DItem * iPtr;
-    int argc;
-    char ** argv;
-    int flags;
+static int Tix_ImageTextItemConfigure(Tix_DItem * iPtr, int argc, char ** argv, int flags)
 {
     TixImageTextItem * itPtr = (TixImageTextItem *) iPtr;
     TixImageTextStyle * oldStyle = itPtr->stylePtr;
@@ -511,8 +504,7 @@ static void Tix_ImageTextItemDisplay(pixmap, gc, iPtr, x, y,
 	    &subReg);
 }
 
-static void Tix_ImageTextItemCalculateSize(iPtr)
-    Tix_DItem * iPtr;
+static void Tix_ImageTextItemCalculateSize(Tix_DItem * iPtr)
 {
     TixImageTextItem *itPtr = (TixImageTextItem *)iPtr;
 
@@ -583,10 +575,7 @@ static void Tix_ImageTextItemCalculateSize(iPtr)
     itPtr->size[1] += 2*itPtr->stylePtr->pad[1];
 }
 
-static char * Tix_ImageTextItemComponent(iPtr, x, y)
-    Tix_DItem * iPtr;
-    int x;
-    int y;
+static char * Tix_ImageTextItemComponent(Tix_DItem * iPtr, int x, int y)
 {
     /* Unimplemented */
 #if 0
@@ -599,8 +588,7 @@ static char * Tix_ImageTextItemComponent(iPtr, x, y)
 }
 
 
-static void Tix_ImageTextItemStyleChanged(iPtr)
-    Tix_DItem * iPtr;
+static void Tix_ImageTextItemStyleChanged(Tix_DItem * iPtr)
 {
     TixImageTextItem *itPtr = (TixImageTextItem *)iPtr;
 
@@ -613,8 +601,7 @@ static void Tix_ImageTextItemStyleChanged(iPtr)
 	itPtr->ddPtr->sizeChangedProc(iPtr);
     }
 }
-static void Tix_ImageTextItemLostStyle(iPtr)
-    Tix_DItem * iPtr;
+static void Tix_ImageTextItemLostStyle(Tix_DItem * iPtr)
 {
     TixImageTextItem *itPtr = (TixImageTextItem *)iPtr;
 
@@ -667,11 +654,7 @@ ImageProc(clientData, x, y, width, height, imgWidth, imgHeight)
  *----------------------------------------------------------------------
  */
 static Tix_DItemStyle *
-Tix_ImageTextStyleCreate(interp, tkwin, diTypePtr, name)
-    Tcl_Interp * interp;
-    Tk_Window tkwin;
-    char * name;
-    Tix_DItemInfo * diTypePtr;
+Tix_ImageTextStyleCreate(Tcl_Interp * interp, Tk_Window tkwin, Tix_DItemInfo * diTypePtr, char * name)
 {
     int i;
     TixImageTextStyle * stylePtr =
@@ -697,11 +680,7 @@ Tix_ImageTextStyleCreate(interp, tkwin, diTypePtr, name)
 }
 
 static int
-Tix_ImageTextStyleConfigure(style, argc, argv, flags)
-    Tix_DItemStyle *style;
-    int argc;
-    char ** argv;
-    int flags;
+Tix_ImageTextStyleConfigure(Tix_DItemStyle * style, int argc, char ** argv, int flags)
 {
     TixImageTextStyle * stylePtr = (TixImageTextStyle *)style;
     XGCValues gcValues;
@@ -757,8 +736,7 @@ Tix_ImageTextStyleConfigure(style, argc, argv, flags)
     return TCL_OK;
 }
 
-static void Tix_ImageTextStyleFree(style)
-    Tix_DItemStyle *style;
+static void Tix_ImageTextStyleFree(Tix_DItemStyle * style)
 {
     TixImageTextStyle * stylePtr = (TixImageTextStyle *)style;
     int i;
@@ -791,9 +769,7 @@ static int fg_flags [4] = {
 };
 
 static void
-Tix_ImageTextStyleSetTemplate(style, tmplPtr)
-    Tix_DItemStyle* style;
-    Tix_StyleTemplate * tmplPtr;
+Tix_ImageTextStyleSetTemplate(Tix_DItemStyle* style, Tix_StyleTemplate * tmplPtr)
 {
     TixImageTextStyle * stylePtr = (TixImageTextStyle *)style;
     int i;

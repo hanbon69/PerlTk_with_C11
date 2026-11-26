@@ -24,8 +24,7 @@
  * equivalents fot ckalloc()/ckfree()
  */
 
-char * tixStrDup(s)
-    CONST char * s;
+char * tixStrDup(CONST char * s)
 {
     size_t len = strlen(s)+1;
     char * new_string;
@@ -43,9 +42,7 @@ char * tixStrDup(s)
 
 int tixStrCaseCmp _ANSI_ARGS_((CONST char * a, CONST char * b));
 
-int tixStrCaseCmp(a, b)
-    CONST char * a;
-    CONST char * b;
+int tixStrCaseCmp(CONST char * a, CONST char * b)
 {
     while (1) {
 	if (*a== 0 && *b==0) {

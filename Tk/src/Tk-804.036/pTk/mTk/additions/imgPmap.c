@@ -376,10 +376,7 @@ ImgXpmGetData(interp, masterPtr)
     return code;
 }
 
-static char ** ImgXpmGetDataFromString(interp, string, numLines_return)
-    Tcl_Interp * interp;
-    char * string;
-    int * numLines_return;
+static char ** ImgXpmGetDataFromString(Tcl_Interp * interp, char * string, int * numLines_return)
 {
     int quoted;
     char * p, * list;
@@ -505,10 +502,7 @@ static char ** ImgXpmGetDataFromString(interp, string, numLines_return)
     return (char**) NULL;
 }
 
-static char ** ImgXpmGetDataFromFile(interp, fileName, numLines_return)
-    Tcl_Interp * interp;
-    char * fileName;
-    int * numLines_return;
+static char ** ImgXpmGetDataFromFile(Tcl_Interp * interp, char * fileName, int * numLines_return)
 {
     Tcl_Channel chan;
     int size;
@@ -546,9 +540,7 @@ static char ** ImgXpmGetDataFromFile(interp, fileName, numLines_return)
 
 
 static char *
-GetType(colorDefn, type_ret)
-    char * colorDefn;
-    int  * type_ret;
+GetType(char * colorDefn, int * type_ret)
 {
     char * p = colorDefn;
 
@@ -662,10 +654,7 @@ GetColor(colorDefn, colorName, type_ret)
  *----------------------------------------------------------------------
  */
 static void
-ImgXpmGetPixmapFromData(interp, masterPtr, instancePtr)
-    Tcl_Interp * interp;
-    PixmapMaster *masterPtr;
-    PixmapInstance *instancePtr;
+ImgXpmGetPixmapFromData(Tcl_Interp * interp, PixmapMaster * masterPtr, PixmapInstance * instancePtr)
 {
     XImage * image = NULL, * mask = NULL;
     int depth, i, j, k, lOffset, isTransp = 0, isMono;

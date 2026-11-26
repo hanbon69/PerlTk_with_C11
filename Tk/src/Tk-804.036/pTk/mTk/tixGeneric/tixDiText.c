@@ -260,9 +260,7 @@ Tix_DItemInfo tix_TextItemType = {
  *
  *----------------------------------------------------------------------
  */
-static Tix_DItem * Tix_TextItemCreate(ddPtr, diTypePtr)
-    Tix_DispData * ddPtr;
-    Tix_DItemInfo * diTypePtr;
+static Tix_DItem * Tix_TextItemCreate(Tix_DispData * ddPtr, Tix_DItemInfo * diTypePtr)
 {
     TixTextItem * itPtr;
 
@@ -289,8 +287,7 @@ static Tix_DItem * Tix_TextItemCreate(ddPtr, diTypePtr)
     return (Tix_DItem *)itPtr;
 }
 
-static void Tix_TextItemFree(iPtr)
-    Tix_DItem * iPtr;
+static void Tix_TextItemFree(Tix_DItem * iPtr)
 {
     TixTextItem * itPtr = (TixTextItem *) iPtr;
 
@@ -303,11 +300,7 @@ static void Tix_TextItemFree(iPtr)
     ckfree((char*)itPtr);
 }
 
-static int Tix_TextItemConfigure(iPtr, argc, argv, flags)
-    Tix_DItem * iPtr;
-    int argc;
-    char ** argv;
-    int flags;
+static int Tix_TextItemConfigure(Tix_DItem * iPtr, int argc, char ** argv, int flags)
 {
     TixTextItem * itPtr = (TixTextItem *) iPtr;
     TixTextStyle * oldStyle = itPtr->stylePtr;
@@ -333,15 +326,7 @@ static int Tix_TextItemConfigure(iPtr, argc, argv, flags)
     return TCL_OK;
 }
 
-static void Tix_TextItemDisplay(pixmap, gc, iPtr, x, y, width, height, flags)
-    Pixmap pixmap;
-    GC gc;
-    Tix_DItem * iPtr;
-    int x;
-    int y;
-    int width;
-    int height;
-    int flags;
+static void Tix_TextItemDisplay(Pixmap pixmap, GC gc, Tix_DItem * iPtr, int x, int y, int width, int height, int flags)
 {
     TixTextItem *itPtr = (TixTextItem *)iPtr;
     GC foreGC, backGC;
@@ -387,10 +372,7 @@ static void Tix_TextItemDisplay(pixmap, gc, iPtr, x, y, width, height, flags)
 	    &subReg);
 }
 
-static char * Tix_TextItemComponent(iPtr, x, y)
-    Tix_DItem * iPtr;
-    int x;
-    int y;
+static char * Tix_TextItemComponent(Tix_DItem * iPtr, int x, int y)
 {
 #if 0
     TixTextItem *itPtr = (TixTextItem *)iPtr;
@@ -401,8 +383,7 @@ static char * Tix_TextItemComponent(iPtr, x, y)
 }
 
 
-static void Tix_TextItemCalculateSize(iPtr)
-    Tix_DItem * iPtr;
+static void Tix_TextItemCalculateSize(Tix_DItem * iPtr)
 {
     TixTextItem *itPtr = (TixTextItem *)iPtr;
 
@@ -436,8 +417,7 @@ static void Tix_TextItemCalculateSize(iPtr)
 }
 
 static void
-Tix_TextItemStyleChanged(iPtr)
-    Tix_DItem * iPtr;
+Tix_TextItemStyleChanged(Tix_DItem * iPtr)
 {
     TixTextItem *itPtr = (TixTextItem *)iPtr;
 
@@ -452,8 +432,7 @@ Tix_TextItemStyleChanged(iPtr)
 }
 
 static void
-Tix_TextItemLostStyle(iPtr)
-    Tix_DItem * iPtr;
+Tix_TextItemLostStyle(Tix_DItem * iPtr)
 {
     TixTextItem *itPtr = (TixTextItem *)iPtr;
 
@@ -471,11 +450,7 @@ Tix_TextItemLostStyle(iPtr)
  *----------------------------------------------------------------------
  */
 static Tix_DItemStyle *
-Tix_TextStyleCreate(interp, tkwin, diTypePtr, name)
-    Tcl_Interp * interp;
-    Tk_Window tkwin;
-    char * name;
-    Tix_DItemInfo * diTypePtr;
+Tix_TextStyleCreate(Tcl_Interp * interp, Tk_Window tkwin, Tix_DItemInfo * diTypePtr, char * name)
 {
     TixTextStyle * stylePtr = (TixTextStyle *)ckalloc(sizeof(TixTextStyle));
     int i;
@@ -507,11 +482,7 @@ Tix_TextStyleCreate(interp, tkwin, diTypePtr, name)
 }
 
 static int
-Tix_TextStyleConfigure(style, argc, argv, flags)
-    Tix_DItemStyle *style;
-    int argc;
-    char ** argv;
-    int flags;
+Tix_TextStyleConfigure(Tix_DItemStyle * style, int argc, char ** argv, int flags)
 {
     TixTextStyle * stylePtr = (TixTextStyle *)style;
     XGCValues gcValues;
@@ -580,8 +551,7 @@ Tix_TextStyleConfigure(style, argc, argv, flags)
 }
 
 static void
-Tix_TextStyleFree(style)
-    Tix_DItemStyle *style;
+Tix_TextStyleFree(Tix_DItemStyle * style)
 {
     TixTextStyle * stylePtr = (TixTextStyle *)style;
     int i;
@@ -615,9 +585,7 @@ static int fg_flags [4] = {
 
 
 static void
-Tix_TextStyleSetTemplate(style, tmplPtr)
-    Tix_DItemStyle* style;
-    Tix_StyleTemplate * tmplPtr;
+Tix_TextStyleSetTemplate(Tix_DItemStyle* style, Tix_StyleTemplate * tmplPtr)
 {
     TixTextStyle * stylePtr = (TixTextStyle *)style;
     int i;

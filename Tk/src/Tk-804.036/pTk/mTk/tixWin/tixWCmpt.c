@@ -51,9 +51,7 @@ int strcasecmp(char * a, char *b)
  *----------------------------------------------------------------------
  */
 void
-XLowerWindow(display, w)
-    Display* display;
-    Window w;
+XLowerWindow(Display* display, Window w)
 {
     HWND window = TkWinGetHWND(w);
 
@@ -65,13 +63,7 @@ XLowerWindow(display, w)
 
 
 #if 1
-void XDrawPoints(display, d, gc, points, npoints, mode)
-    Display*		display;
-    Drawable		d;
-    GC			gc;
-    XPoint*		points;
-    int			npoints;
-    int			mode;
+void XDrawPoints(Display* display, Drawable d, GC gc, XPoint* points, int npoints, int mode)
 {
     int i;
 
@@ -136,10 +128,7 @@ DllEntryPoint(hInst, reason, reserved)
  */
 
 BOOL APIENTRY
-DllMain(hInstance, reason, reserved)
-    HINSTANCE hInstance;
-    DWORD reason;
-    LPVOID reserved;
+DllMain(HINSTANCE hInstance, DWORD reason, LPVOID reserved)
 {
     /*
      * If we are attaching to the DLL from a new process, tell Tk about

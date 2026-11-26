@@ -153,8 +153,7 @@ TclpGetClicks()
  */
 #if 0
 int
-TclpGetTimeZone (currentTime)
-    unsigned long  currentTime;
+TclpGetTimeZone (unsigned long currentTime)
 {
     /*
      * Determine how a timezone is obtained from "struct tm".  If there is no
@@ -319,9 +318,7 @@ Tcl_GetTime(timePtr)
  */
 
 struct tm *
-TclpGetDate(time, useGMT)
-    TclpTime_t time;
-    int useGMT;
+TclpGetDate(TclpTime_t time, int useGMT)
 {
     CONST time_t *tp = (CONST time_t *)time;
 
@@ -351,12 +348,7 @@ TclpGetDate(time, useGMT)
 
 #ifndef _LANG
 size_t
-TclpStrftime(s, maxsize, format, t, useGMT)
-    char *s;
-    size_t maxsize;
-    CONST char *format;
-    CONST struct tm *t;
-    int useGMT;
+TclpStrftime(char * s, size_t maxsize, CONST char * format, CONST struct tm * t, int useGMT)
 {
     if (format[0] == '%' && format[1] == 'Q') {
 	/* Format as a stardate */
