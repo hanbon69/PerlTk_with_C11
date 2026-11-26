@@ -300,13 +300,7 @@ Tk_ItemType tkLineType = {
  */
 
 static int
-CreateLine(interp, canvas, itemPtr, objc, objv)
-    Tcl_Interp *interp;                 /* Interpreter for error reporting. */
-    Tk_Canvas canvas;                   /* Canvas to hold new item. */
-    Tk_Item *itemPtr;                   /* Record to hold new item;  header
-					 * has been initialized by caller. */
-    int objc;                           /* Number of arguments in objv. */
-    Tcl_Obj *CONST objv[];              /* Arguments describing line. */
+CreateLine(Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item * itemPtr, int objc, Tcl_Obj *CONST objv[])
 {
     LineItem *linePtr = (LineItem *) itemPtr;
     int i;
@@ -380,15 +374,7 @@ CreateLine(interp, canvas, itemPtr, objc, objv)
  */
 
 static int
-LineCoords(interp, canvas, itemPtr, objc, objv)
-    Tcl_Interp *interp;                 /* Used for error reporting. */
-    Tk_Canvas canvas;                   /* Canvas containing item. */
-    Tk_Item *itemPtr;                   /* Item whose coordinates are to be
-					 * read or modified. */
-    int objc;                           /* Number of coordinates supplied in
-					 * objv. */
-    Tcl_Obj *CONST objv[];              /* Array of coordinates: x1, y1,
-					 * x2, y2, ... */
+LineCoords(Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item * itemPtr, int objc, Tcl_Obj *CONST objv[])
 {
     LineItem *linePtr = (LineItem *) itemPtr;
     int i, numPoints;
@@ -494,13 +480,7 @@ LineCoords(interp, canvas, itemPtr, objc, objv)
  */
 
 static int
-ConfigureLine(interp, canvas, itemPtr, objc, objv, flags)
-    Tcl_Interp *interp;         /* Used for error reporting. */
-    Tk_Canvas canvas;           /* Canvas containing itemPtr. */
-    Tk_Item *itemPtr;           /* Line item to reconfigure. */
-    int objc;                   /* Number of elements in objv.  */
-    Tcl_Obj *CONST objv[];      /* Arguments describing things to configure. */
-    int flags;                  /* Flags to pass to Tk_ConfigureWidget. */
+ConfigureLine(Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item * itemPtr, int objc, Tcl_Obj *CONST objv[], int flags)
 {
     LineItem *linePtr = (LineItem *) itemPtr;
     XGCValues gcValues;
@@ -623,11 +603,7 @@ ConfigureLine(interp, canvas, itemPtr, objc, objv, flags)
  */
 
 static void
-DeleteLine(canvas, itemPtr, display)
-    Tk_Canvas canvas;                   /* Info about overall canvas widget. */
-    Tk_Item *itemPtr;                   /* Item that is being deleted. */
-    Display *display;                   /* Display containing window for
-					 * canvas. */
+DeleteLine(Tk_Canvas canvas, Tk_Item * itemPtr, Display * display)
 {
     LineItem *linePtr = (LineItem *) itemPtr;
 
@@ -665,10 +641,7 @@ DeleteLine(canvas, itemPtr, display)
  */
 
 static void
-ComputeLineBbox(canvas, linePtr)
-    Tk_Canvas canvas;                   /* Canvas that contains item. */
-    LineItem *linePtr;                  /* Item whose bbos is to be
-					 * recomputed. */
+ComputeLineBbox(Tk_Canvas canvas, LineItem * linePtr)
 {
     double *coordPtr;
     int i, intWidth;
@@ -844,14 +817,7 @@ ComputeLineBbox(canvas, linePtr)
  */
 
 static void
-DisplayLine(canvas, itemPtr, display, drawable, x, y, width, height)
-    Tk_Canvas canvas;                   /* Canvas that contains item. */
-    Tk_Item *itemPtr;                   /* Item to be displayed. */
-    Display *display;                   /* Display on which to draw item. */
-    Drawable drawable;                  /* Pixmap or window in which to draw
-					 * item. */
-    int x, y, width, height;            /* Describes region of canvas that
-					 * must be redisplayed (not used). */
+DisplayLine(Tk_Canvas canvas, Tk_Item * itemPtr, Display * display, Drawable drawable, int x, int y, int width, int height)
 {
     LineItem *linePtr = (LineItem *) itemPtr;
     XPoint staticPoints[MAX_STATIC_POINTS*3];
@@ -971,12 +937,7 @@ DisplayLine(canvas, itemPtr, display, drawable, x, y, width, height)
  */
 
 static void
-LineInsert(canvas, itemPtr, beforeThis, obj)
-    Tk_Canvas canvas;           /* Canvas containing text item. */
-    Tk_Item *itemPtr;           /* Line item to be modified. */
-    int beforeThis;             /* Index before which new coordinates
-				 * are to be inserted. */
-    Tcl_Obj *obj;               /* New coordinates to be inserted. */
+LineInsert(Tk_Canvas canvas, Tk_Item * itemPtr, int beforeThis, Tcl_Obj * obj)
 {
     LineItem *linePtr = (LineItem *) itemPtr;
     int length, objc, i;
@@ -1141,11 +1102,7 @@ LineInsert(canvas, itemPtr, beforeThis, obj)
  */
 
 static void
-LineDeleteCoords(canvas, itemPtr, first, last)
-    Tk_Canvas canvas;           /* Canvas containing itemPtr. */
-    Tk_Item *itemPtr;           /* Item in which to delete characters. */
-    int first;                  /* Index of first character to delete. */
-    int last;                   /* Index of last character to delete. */
+LineDeleteCoords(Tk_Canvas canvas, Tk_Item * itemPtr, int first, int last)
 {
     LineItem *linePtr = (LineItem *) itemPtr;
     int count, i, first1, last1;
@@ -1292,10 +1249,7 @@ LineDeleteCoords(canvas, itemPtr, first, last)
 
 	/* ARGSUSED */
 static double
-LineToPoint(canvas, itemPtr, pointPtr)
-    Tk_Canvas canvas;           /* Canvas containing item. */
-    Tk_Item *itemPtr;           /* Item to check against point. */
-    double *pointPtr;           /* Pointer to x and y coordinates. */
+LineToPoint(Tk_Canvas canvas, Tk_Item * itemPtr, double * pointPtr)
 {
     Tk_State state = Tk_GetItemState(canvas, itemPtr);
     LineItem *linePtr = (LineItem *) itemPtr;
@@ -1521,10 +1475,7 @@ LineToPoint(canvas, itemPtr, pointPtr)
 
 	/* ARGSUSED */
 static int
-LineToArea(canvas, itemPtr, rectPtr)
-    Tk_Canvas canvas;           /* Canvas containing item. */
-    Tk_Item *itemPtr;           /* Item to check against line. */
-    double *rectPtr;
+LineToArea(Tk_Canvas canvas, Tk_Item * itemPtr, double * rectPtr)
 {
     LineItem *linePtr = (LineItem *) itemPtr;
     double staticSpace[2*MAX_STATIC_POINTS];
@@ -1644,12 +1595,7 @@ LineToArea(canvas, itemPtr, rectPtr)
  */
 
 static void
-ScaleLine(canvas, itemPtr, originX, originY, scaleX, scaleY)
-    Tk_Canvas canvas;                   /* Canvas containing line. */
-    Tk_Item *itemPtr;                   /* Line to be scaled. */
-    double originX, originY;            /* Origin about which to scale rect. */
-    double scaleX;                      /* Amount to scale in X direction. */
-    double scaleY;                      /* Amount to scale in Y direction. */
+ScaleLine(Tk_Canvas canvas, Tk_Item * itemPtr, double originX, double originY, double scaleX, double scaleY)
 {
     LineItem *linePtr = (LineItem *) itemPtr;
     double *coordPtr;
@@ -1707,14 +1653,7 @@ ScaleLine(canvas, itemPtr, originX, originY, scaleX, scaleY)
  */
 
 static int
-GetLineIndex(interp, canvas, itemPtr, obj, indexPtr)
-    Tcl_Interp *interp;         /* Used for error reporting. */
-    Tk_Canvas canvas;           /* Canvas containing item. */
-    Tk_Item *itemPtr;           /* Item for which the index is being
-				 * specified. */
-    Tcl_Obj *obj;               /* Specification of a particular coord
-				 * in itemPtr's line. */
-    int *indexPtr;              /* Where to store converted index. */
+GetLineIndex(Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item * itemPtr, Tcl_Obj * obj, int * indexPtr)
 {
     LineItem *linePtr = (LineItem *) itemPtr;
     int length;
@@ -1803,11 +1742,7 @@ GetLineIndex(interp, canvas, itemPtr, obj, indexPtr)
  */
 
 static void
-TranslateLine(canvas, itemPtr, deltaX, deltaY)
-    Tk_Canvas canvas;                   /* Canvas containing item. */
-    Tk_Item *itemPtr;                   /* Item that is being moved. */
-    double deltaX, deltaY;              /* Amount by which item is to be
-					 * moved. */
+TranslateLine(Tk_Canvas canvas, Tk_Item * itemPtr, double deltaX, double deltaY)
 {
     LineItem *linePtr = (LineItem *) itemPtr;
     double *coordPtr;
@@ -1856,15 +1791,7 @@ TranslateLine(canvas, itemPtr, deltaX, deltaY)
 
 	/* ARGSUSED */
 static int
-ParseArrowShape(clientData, interp, tkwin, value, recordPtr, offset)
-    ClientData clientData;      /* Not used. */
-    Tcl_Interp *interp;         /* Used for error reporting. */
-    Tk_Window tkwin;            /* Not used. */
-    Tcl_Obj * value;                  /* Textual specification of arrow shape. */
-    char *recordPtr;            /* Pointer to item record in which to
-				 * store arrow information. */
-    int offset;                 /* Offset of shape information in widget
-				 * record. */
+ParseArrowShape(ClientData clientData, Tcl_Interp * interp, Tk_Window tkwin, Tcl_Obj * value, char * recordPtr, int offset)
 {
     LineItem *linePtr = (LineItem *) recordPtr;
     double a, b, c;
@@ -1917,14 +1844,7 @@ ParseArrowShape(clientData, interp, tkwin, value, recordPtr, offset)
 
     /* ARGSUSED */
 static Tcl_Obj *
-PrintArrowShape(clientData, tkwin, recordPtr, offset, freeProcPtr)
-    ClientData clientData;      /* Not used. */
-    Tk_Window tkwin;            /* Window associated with linePtr's widget. */
-    char *recordPtr;            /* Pointer to item record containing current
-				 * shape information. */
-    int offset;                 /* Offset of arrow information in record. */
-    Tcl_FreeProc **freeProcPtr; /* Store address of procedure to call to
-				 * free string here. */
+PrintArrowShape(ClientData clientData, Tk_Window tkwin, char * recordPtr, int offset, Tcl_FreeProc ** freeProcPtr)
 {
     LineItem *linePtr = (LineItem *) recordPtr;
     Tcl_Obj * result = Tcl_NewListObj(0,NULL);
@@ -1954,13 +1874,7 @@ PrintArrowShape(clientData, tkwin, recordPtr, offset, freeProcPtr)
  */
 
 static int
-ArrowParseProc(clientData, interp, tkwin, ovalue, widgRec, offset)
-    ClientData clientData;              /* some flags.*/
-    Tcl_Interp *interp;                 /* Used for reporting errors. */
-    Tk_Window tkwin;                    /* Window containing canvas widget. */
-    Tcl_Obj * ovalue;                         /* Value of option. */
-    char *widgRec;                      /* Pointer to record for item. */
-    int offset;                         /* Offset into item. */
+ArrowParseProc(ClientData clientData, Tcl_Interp * interp, Tk_Window tkwin, Tcl_Obj * ovalue, char * widgRec, int offset)
 {
     int c;
     size_t length;
@@ -2023,14 +1937,7 @@ ArrowParseProc(clientData, interp, tkwin, ovalue, widgRec, offset)
  */
 
 static Tcl_Obj *
-ArrowPrintProc(clientData, tkwin, widgRec, offset, freeProcPtr)
-    ClientData clientData;              /* Ignored. */
-    Tk_Window tkwin;                    /* Window containing canvas widget. */
-    char *widgRec;                      /* Pointer to record for item. */
-    int offset;                         /* Offset into item. */
-    Tcl_FreeProc **freeProcPtr;         /* Pointer to variable to fill in with
-					 * information about how to reclaim
-					 * storage for return string. */
+ArrowPrintProc(ClientData clientData, Tk_Window tkwin, char * widgRec, int offset, Tcl_FreeProc ** freeProcPtr)
 {
     register Arrows *arrowPtr = (Arrows *) (widgRec + offset);
     Tcl_Obj * result = NULL;
@@ -2070,11 +1977,7 @@ ArrowPrintProc(clientData, tkwin, widgRec, offset, freeProcPtr)
 
 	/* ARGSUSED */
 static int
-ConfigureArrows(canvas, linePtr)
-    Tk_Canvas canvas;                   /* Canvas in which arrows will be
-					 * displayed (interp and tkwin
-					 * fields are needed). */
-    LineItem *linePtr;                  /* Item to configure for arrows. */
+ConfigureArrows(Tk_Canvas canvas, LineItem * linePtr)
 {
     double *poly, *coordPtr;
     double dx, dy, length, sinTheta, cosTheta, temp;
@@ -2228,15 +2131,7 @@ ConfigureArrows(canvas, linePtr)
  */
 
 static int
-LineToPostscript(interp, canvas, itemPtr, prepass)
-    Tcl_Interp *interp;                 /* Leave Postscript or error message
-					 * here. */
-    Tk_Canvas canvas;                   /* Information about overall canvas. */
-    Tk_Item *itemPtr;                   /* Item for which Postscript is
-					 * wanted. */
-    int prepass;                        /* 1 means this is a prepass to
-					 * collect font information;  0 means
-					 * final Postscript is being created. */
+LineToPostscript(Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item * itemPtr, int prepass)
 {
     LineItem *linePtr = (LineItem *) itemPtr;
     char buffer[64 + TCL_INTEGER_SPACE];
@@ -2411,14 +2306,7 @@ LineToPostscript(interp, canvas, itemPtr, prepass)
  */
 
 static int
-ArrowheadPostscript(interp, canvas, linePtr, arrowPtr)
-    Tcl_Interp *interp;                 /* Leave Postscript or error message
-					 * here. */
-    Tk_Canvas canvas;                   /* Information about overall canvas. */
-    LineItem *linePtr;                  /* Line item for which Postscript is
-					 * being generated. */
-    double *arrowPtr;                   /* Pointer to first of five points
-					 * describing arrowhead polygon. */
+ArrowheadPostscript(Tcl_Interp * interp, Tk_Canvas canvas, LineItem * linePtr, double * arrowPtr)
 {
     Pixmap stipple;
     Tk_State state = Tk_GetItemState(canvas, &linePtr->header);

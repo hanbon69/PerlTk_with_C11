@@ -66,12 +66,7 @@ static void FreeClientStruct(ClientData clientData)
  *
  */
 static void
-GeoReqProc(clientData, tkwin)
-    ClientData clientData;	/* Information about
-				 * window that got new preferred
-				 * geometry.  */
-    Tk_Window tkwin;		/* Other Tk-related information
-				 * about the window. */
+GeoReqProc(ClientData clientData, Tk_Window tkwin)
 {
     ClientStruct * cnPtr = (ClientStruct *) clientData;
     int result;
@@ -95,12 +90,7 @@ GeoReqProc(clientData, tkwin)
  * geometry manager. %% Should inform with a -lost call
  */
 static void
-GeoLostSlaveProc(clientData, tkwin)
-    ClientData clientData;	/* Information about
-				 * window that got new preferred
-				 * geometry.  */
-    Tk_Window tkwin;		/* Other Tk-related information
-				 * about the window. */
+GeoLostSlaveProc(ClientData clientData, Tk_Window tkwin)
 {
     ClientStruct  * cnPtr = (ClientStruct *) clientData;
     Tcl_HashEntry * hashPtr;

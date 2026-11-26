@@ -104,13 +104,7 @@ static int		TagSortProc _ANSI_ARGS_((CONST VOID *first,
  */
 
 int
-TkTextTagCmd(textPtr, interp, argc, argv)
-    register TkText *textPtr;	/* Information about text widget. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    CONST char **argv;		/* Argument strings.  Someone else has already
-				 * parsed this command enough to know that
-				 * argv[1] is "tag". */
+TkTextTagCmd(register TkText * textPtr, Tcl_Interp * interp, int argc, CONST char ** argv)
 {
     int c, i, addTag;
     size_t length;
@@ -807,9 +801,7 @@ TkTextTagCmd(textPtr, interp, argc, argv)
  */
 
 TkTextTag *
-TkTextCreateTag(textPtr, tagName)
-    TkText *textPtr;		/* Widget in which tag is being used. */
-    CONST char *tagName;	/* Name of desired tag. */
+TkTextCreateTag(TkText * textPtr, CONST char * tagName)
 {
     register TkTextTag *tagPtr;
     Tcl_HashEntry *hPtr;
@@ -892,12 +884,7 @@ TkTextCreateTag(textPtr, tagName)
  */
 
 static TkTextTag *
-FindTag(interp, textPtr, tagName)
-    Tcl_Interp *interp;		/* Interpreter to use for error message;
-				 * if NULL, then don't record an error
-				 * message. */
-    TkText *textPtr;		/* Widget in which tag is being used. */
-    CONST char *tagName;	/* Name of desired tag. */
+FindTag(Tcl_Interp * interp, TkText * textPtr, CONST char * tagName)
 {
     Tcl_HashEntry *hPtr;
 
@@ -930,9 +917,7 @@ FindTag(interp, textPtr, tagName)
  */
 
 void
-TkTextFreeTag(textPtr, tagPtr)
-    TkText *textPtr;			/* Info about overall widget. */
-    register TkTextTag *tagPtr;		/* Tag being deleted. */
+TkTextFreeTag(TkText * textPtr, register TkTextTag * tagPtr)
 {
     Tk_FreeOptions(tagConfigSpecs,(char *) tagPtr,textPtr->display, 0);
     /* Now added above these should be redundant */
@@ -1019,9 +1004,7 @@ TkTextFreeTag(textPtr, tagPtr)
  */
 
 static void
-SortTags(numTags, tagArrayPtr)
-    int numTags;		/* Number of tag pointers at *tagArrayPtr. */
-    TkTextTag **tagArrayPtr;	/* Pointer to array of pointers. */
+SortTags(int numTags, TkTextTag ** tagArrayPtr)
 {
     int i, j, prio;
     register TkTextTag **tagPtrPtr;
@@ -1071,8 +1054,7 @@ SortTags(numTags, tagArrayPtr)
  */
 
 static int
-TagSortProc(first, second)
-    CONST VOID *first, *second;		/* Elements to be compared. */
+TagSortProc(CONST VOID * first, CONST VOID * second)
 {
     TkTextTag *tagPtr1, *tagPtr2;
 
@@ -1103,11 +1085,7 @@ TagSortProc(first, second)
  */
 
 static void
-ChangeTagPriority(textPtr, tagPtr, prio)
-    TkText *textPtr;			/* Information about text widget. */
-    TkTextTag *tagPtr;			/* Tag whose priority is to be
-					 * changed. */
-    int prio;				/* New priority for tag. */
+ChangeTagPriority(TkText * textPtr, TkTextTag * tagPtr, int prio)
 {
     int low, high, delta;
     register TkTextTag *tagPtr2;
@@ -1160,10 +1138,7 @@ ChangeTagPriority(textPtr, tagPtr, prio)
  */
 
 void
-TkTextBindProc(clientData, eventPtr)
-    ClientData clientData;		/* Pointer to canvas structure. */
-    XEvent *eventPtr;			/* Pointer to X event that just
-					 * happened. */
+TkTextBindProc(ClientData clientData, XEvent * eventPtr)
 {
     TkText *textPtr = (TkText *) clientData;
     int repick  = 0;
@@ -1269,13 +1244,7 @@ TkTextBindProc(clientData, eventPtr)
  */
 
 void
-TkTextPickCurrent(textPtr, eventPtr)
-    register TkText *textPtr;		/* Text widget in which to select
-					 * current character. */
-    XEvent *eventPtr;			/* Event describing location of
-					 * mouse cursor.  Must be EnterWindow,
-					 * LeaveWindow, ButtonRelease, or
-					 * MotionNotify. */
+TkTextPickCurrent(register TkText * textPtr, XEvent * eventPtr)
 {
     TkTextIndex index;
     TkTextTag **oldArrayPtr, **newArrayPtr;

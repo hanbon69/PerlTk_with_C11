@@ -79,12 +79,7 @@ static KeySym		KeycodeToKeysym _ANSI_ARGS_((unsigned int keycode,
  */
 
 char *
-TkpGetString(winPtr, eventPtr, dsPtr)
-    TkWindow *winPtr;		/* Window where event occurred:  needed to
-				 * get input context. */
-    XEvent *eventPtr;		/* X keyboard event. */
-    Tcl_DString *dsPtr;		/* Uninitialized or empty string to hold
-				 * result. */
+TkpGetString(TkWindow * winPtr, XEvent * eventPtr, Tcl_DString * dsPtr)
 {
     KeySym keysym;
     XKeyEvent* keyEv = &eventPtr->xkey;
@@ -367,9 +362,7 @@ KeycodeToKeysym(unsigned int keycode, int state, int noascii)
  */
 
 KeySym
-TkpGetKeySym(dispPtr, eventPtr)
-    TkDisplay *dispPtr;		/* Display in which to map keycode. */
-    XEvent *eventPtr;		/* Description of X event. */
+TkpGetKeySym(TkDisplay * dispPtr, XEvent * eventPtr)
 {
     KeySym sym;
     int state = eventPtr->xkey.state;
@@ -420,9 +413,7 @@ TkpGetKeySym(dispPtr, eventPtr)
  */
 
 void
-TkpInitKeymapInfo(dispPtr)
-    TkDisplay *dispPtr;		/* Display for which to recompute keymap
-				 * information. */
+TkpInitKeymapInfo(TkDisplay * dispPtr)
 {
     XModifierKeymap *modMapPtr;
     KeyCode *codePtr;

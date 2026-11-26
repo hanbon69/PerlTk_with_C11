@@ -68,11 +68,7 @@ AuxDataType tclForeachInfoType = {
  */
 
 int
-TclCompileAppendCmd(interp, parsePtr, envPtr)
-    Tcl_Interp *interp;		/* Used for error reporting. */
-    Tcl_Parse *parsePtr;	/* Points to a parse structure for the
-				 * command created by Tcl_ParseCommand. */
-    CompileEnv *envPtr;		/* Holds resulting instructions. */
+TclCompileAppendCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envPtr)
 {
     Tcl_Token *varTokenPtr, *valueTokenPtr;
     int simpleVarName, isScalar, localIndex, numWords;
@@ -188,11 +184,7 @@ TclCompileAppendCmd(interp, parsePtr, envPtr)
  */
 
 int
-TclCompileBreakCmd(interp, parsePtr, envPtr)
-    Tcl_Interp *interp;		/* Used for error reporting. */
-    Tcl_Parse *parsePtr;	/* Points to a parse structure for the
-				 * command created by Tcl_ParseCommand. */
-    CompileEnv *envPtr;		/* Holds resulting instructions. */
+TclCompileBreakCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envPtr)
 {
     if (parsePtr->numWords != 1) {
 	Tcl_ResetResult(interp);
@@ -233,11 +225,7 @@ TclCompileBreakCmd(interp, parsePtr, envPtr)
  */
 
 int
-TclCompileCatchCmd(interp, parsePtr, envPtr)
-    Tcl_Interp *interp;		/* Used for error reporting. */
-    Tcl_Parse *parsePtr;	/* Points to a parse structure for the
-				 * command created by Tcl_ParseCommand. */
-    CompileEnv *envPtr;		/* Holds resulting instructions. */
+TclCompileCatchCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envPtr)
 {
     JumpFixup jumpFixup;
     Tcl_Token *cmdTokenPtr, *nameTokenPtr;
@@ -402,11 +390,7 @@ TclCompileCatchCmd(interp, parsePtr, envPtr)
  */
 
 int
-TclCompileContinueCmd(interp, parsePtr, envPtr)
-    Tcl_Interp *interp;		/* Used for error reporting. */
-    Tcl_Parse *parsePtr;	/* Points to a parse structure for the
-				 * command created by Tcl_ParseCommand. */
-    CompileEnv *envPtr;		/* Holds resulting instructions. */
+TclCompileContinueCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envPtr)
 {
     /*
      * There should be no argument after the "continue".
@@ -447,11 +431,7 @@ TclCompileContinueCmd(interp, parsePtr, envPtr)
  */
 
 int
-TclCompileExprCmd(interp, parsePtr, envPtr)
-    Tcl_Interp *interp;		/* Used for error reporting. */
-    Tcl_Parse *parsePtr;	/* Points to a parse structure for the
-				 * command created by Tcl_ParseCommand. */
-    CompileEnv *envPtr;		/* Holds resulting instructions. */
+TclCompileExprCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envPtr)
 {
     Tcl_Token *firstWordPtr;
 
@@ -487,11 +467,7 @@ TclCompileExprCmd(interp, parsePtr, envPtr)
  *----------------------------------------------------------------------
  */
 int
-TclCompileForCmd(interp, parsePtr, envPtr)
-    Tcl_Interp *interp;		/* Used for error reporting. */
-    Tcl_Parse *parsePtr;	/* Points to a parse structure for the
-				 * command created by Tcl_ParseCommand. */
-    CompileEnv *envPtr;		/* Holds resulting instructions. */
+TclCompileForCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envPtr)
 {
     Tcl_Token *startTokenPtr, *testTokenPtr, *nextTokenPtr, *bodyTokenPtr;
     JumpFixup jumpEvalCondFixup;
@@ -700,11 +676,7 @@ n*----------------------------------------------------------------------
  */
 
 int
-TclCompileForeachCmd(interp, parsePtr, envPtr)
-    Tcl_Interp *interp;		/* Used for error reporting. */
-    Tcl_Parse *parsePtr;	/* Points to a parse structure for the
-				 * command created by Tcl_ParseCommand. */
-    CompileEnv *envPtr;		/* Holds resulting instructions. */
+TclCompileForeachCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envPtr)
 {
     Proc *procPtr = envPtr->procPtr;
     ForeachInfo *infoPtr;	/* Points to the structure describing this
@@ -1036,9 +1008,7 @@ TclCompileForeachCmd(interp, parsePtr, envPtr)
  */
 
 static ClientData
-DupForeachInfo(clientData)
-    ClientData clientData;	/* The foreach command's compilation
-				 * auxiliary data to duplicate. */
+DupForeachInfo(ClientData clientData)
 {
     register ForeachInfo *srcPtr = (ForeachInfo *) clientData;
     ForeachInfo *dupPtr;
@@ -1086,9 +1056,7 @@ DupForeachInfo(clientData)
  */
 
 static void
-FreeForeachInfo(clientData)
-    ClientData clientData;	/* The foreach command's compilation
-				 * auxiliary data to free. */
+FreeForeachInfo(ClientData clientData)
 {
     register ForeachInfo *infoPtr = (ForeachInfo *) clientData;
     register ForeachVarList *listPtr;
@@ -1125,11 +1093,7 @@ FreeForeachInfo(clientData)
  *----------------------------------------------------------------------
  */
 int
-TclCompileIfCmd(interp, parsePtr, envPtr)
-    Tcl_Interp *interp;		/* Used for error reporting. */
-    Tcl_Parse *parsePtr;	/* Points to a parse structure for the
-				 * command created by Tcl_ParseCommand. */
-    CompileEnv *envPtr;		/* Holds resulting instructions. */
+TclCompileIfCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envPtr)
 {
     JumpFixupArray jumpFalseFixupArray;
     				/* Used to fix the ifFalse jump after each
@@ -1493,11 +1457,7 @@ TclCompileIfCmd(interp, parsePtr, envPtr)
  */
 
 int
-TclCompileIncrCmd(interp, parsePtr, envPtr)
-    Tcl_Interp *interp;		/* Used for error reporting. */
-    Tcl_Parse *parsePtr;	/* Points to a parse structure for the
-				 * command created by Tcl_ParseCommand. */
-    CompileEnv *envPtr;		/* Holds resulting instructions. */
+TclCompileIncrCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envPtr)
 {
     Tcl_Token *varTokenPtr, *incrTokenPtr;
     int simpleVarName, isScalar, localIndex, haveImmValue, immValue;
@@ -1641,11 +1601,7 @@ TclCompileIncrCmd(interp, parsePtr, envPtr)
  */
 
 int
-TclCompileLappendCmd(interp, parsePtr, envPtr)
-    Tcl_Interp *interp;		/* Used for error reporting. */
-    Tcl_Parse *parsePtr;	/* Points to a parse structure for the
-				 * command created by Tcl_ParseCommand. */
-    CompileEnv *envPtr;		/* Holds resulting instructions. */
+TclCompileLappendCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envPtr)
 {
     Tcl_Token *varTokenPtr, *valueTokenPtr;
     int simpleVarName, isScalar, localIndex, numWords;
@@ -1768,11 +1724,7 @@ TclCompileLappendCmd(interp, parsePtr, envPtr)
  */
 
 int
-TclCompileLindexCmd(interp, parsePtr, envPtr)
-    Tcl_Interp *interp;		/* Used for error reporting. */
-    Tcl_Parse *parsePtr;	/* Points to a parse structure for the
-				 * command created by Tcl_ParseCommand. */
-    CompileEnv *envPtr;		/* Holds resulting instructions. */
+TclCompileLindexCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envPtr)
 {
     Tcl_Token *varTokenPtr;
     int code, i;
@@ -1848,11 +1800,7 @@ TclCompileLindexCmd(interp, parsePtr, envPtr)
  */
 
 int
-TclCompileListCmd(interp, parsePtr, envPtr)
-    Tcl_Interp *interp;		/* Used for error reporting. */
-    Tcl_Parse *parsePtr;	/* Points to a parse structure for the
-				 * command created by Tcl_ParseCommand. */
-    CompileEnv *envPtr;		/* Holds resulting instructions. */
+TclCompileListCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envPtr)
 {
     /*
      * If we're not in a procedure, don't compile.
@@ -1919,11 +1867,7 @@ TclCompileListCmd(interp, parsePtr, envPtr)
  */
 
 int
-TclCompileLlengthCmd(interp, parsePtr, envPtr)
-    Tcl_Interp *interp;		/* Used for error reporting. */
-    Tcl_Parse *parsePtr;	/* Points to a parse structure for the
-				 * command created by Tcl_ParseCommand. */
-    CompileEnv *envPtr;		/* Holds resulting instructions. */
+TclCompileLlengthCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envPtr)
 {
     Tcl_Token *varTokenPtr;
     int code;
@@ -1999,11 +1943,7 @@ TclCompileLlengthCmd(interp, parsePtr, envPtr)
  */
 
 int
-TclCompileLsetCmd( interp, parsePtr, envPtr )
-    Tcl_Interp* interp;		/* Tcl interpreter for error reporting */
-    Tcl_Parse* parsePtr;	/* Points to a parse structure for
-				 * the command */
-    CompileEnv* envPtr;		/* Holds the resulting instructions */
+TclCompileLsetCmd(Tcl_Interp* interp, Tcl_Parse* parsePtr, CompileEnv* envPtr)
 {
 
     int tempDepth;		/* Depth used for emitting one part
@@ -2175,11 +2115,7 @@ TclCompileLsetCmd( interp, parsePtr, envPtr )
  */
 
 int
-TclCompileRegexpCmd(interp, parsePtr, envPtr)
-    Tcl_Interp* interp;		/* Tcl interpreter for error reporting */
-    Tcl_Parse* parsePtr;	/* Points to a parse structure for
-				 * the command */
-    CompileEnv* envPtr;		/* Holds the resulting instructions */
+TclCompileRegexpCmd(Tcl_Interp* interp, Tcl_Parse* parsePtr, CompileEnv* envPtr)
 {
     Tcl_Token *varTokenPtr;	/* Pointer to the Tcl_Token representing
 				 * the parse of the RE or string */
@@ -2373,11 +2309,7 @@ TclCompileRegexpCmd(interp, parsePtr, envPtr)
  */
 
 int
-TclCompileReturnCmd(interp, parsePtr, envPtr)
-    Tcl_Interp *interp;		/* Used for error reporting. */
-    Tcl_Parse *parsePtr;	/* Points to a parse structure for the
-				 * command created by Tcl_ParseCommand. */
-    CompileEnv *envPtr;		/* Holds resulting instructions. */
+TclCompileReturnCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envPtr)
 {
     Tcl_Token *varTokenPtr;
     int code;
@@ -2490,11 +2422,7 @@ TclCompileReturnCmd(interp, parsePtr, envPtr)
  */
 
 int
-TclCompileSetCmd(interp, parsePtr, envPtr)
-    Tcl_Interp *interp;		/* Used for error reporting. */
-    Tcl_Parse *parsePtr;	/* Points to a parse structure for the
-				 * command created by Tcl_ParseCommand. */
-    CompileEnv *envPtr;		/* Holds resulting instructions. */
+TclCompileSetCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envPtr)
 {
     Tcl_Token *varTokenPtr, *valueTokenPtr;
     int isAssignment, isScalar, simpleVarName, localIndex, numWords;
@@ -2610,11 +2538,7 @@ TclCompileSetCmd(interp, parsePtr, envPtr)
  */
 
 int
-TclCompileStringCmd(interp, parsePtr, envPtr)
-    Tcl_Interp *interp;		/* Used for error reporting. */
-    Tcl_Parse *parsePtr;	/* Points to a parse structure for the
-				 * command created by Tcl_ParseCommand. */
-    CompileEnv *envPtr;		/* Holds resulting instructions. */
+TclCompileStringCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envPtr)
 {
     Tcl_Token *opTokenPtr, *varTokenPtr;
     Tcl_Obj *opObj;
@@ -2854,11 +2778,7 @@ TclCompileStringCmd(interp, parsePtr, envPtr)
  *----------------------------------------------------------------------
  */
 int
-TclCompileVariableCmd(interp, parsePtr, envPtr)
-    Tcl_Interp *interp;		/* Used for error reporting. */
-    Tcl_Parse *parsePtr;	/* Points to a parse structure for the
-				 * command created by Tcl_ParseCommand. */
-    CompileEnv *envPtr;		/* Holds resulting instructions. */
+TclCompileVariableCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envPtr)
 {
     Tcl_Token *varTokenPtr;
     int i, numWords;
@@ -2915,11 +2835,7 @@ TclCompileVariableCmd(interp, parsePtr, envPtr)
  */
 
 int
-TclCompileWhileCmd(interp, parsePtr, envPtr)
-    Tcl_Interp *interp;		/* Used for error reporting. */
-    Tcl_Parse *parsePtr;	/* Points to a parse structure for the
-				 * command created by Tcl_ParseCommand. */
-    CompileEnv *envPtr;		/* Holds resulting instructions. */
+TclCompileWhileCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envPtr)
 {
     Tcl_Token *testTokenPtr, *bodyTokenPtr;
     JumpFixup jumpEvalCondFixup;

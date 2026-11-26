@@ -199,14 +199,7 @@ static void		mInit _ANSI_ARGS_((unsigned char *string,
  */
 
 static int
-FileMatchGIF(chan, fileName, format, widthPtr, heightPtr, interp)
-    Tcl_Channel chan;		/* The image file, open for reading. */
-    Tcl_Obj *fileName;		/* The name of the image file. */
-    Tcl_Obj *format;		/* User-specified format object, or NULL. */
-    int *widthPtr, *heightPtr;	/* The dimensions of the image are
-				 * returned here if the file is a valid
-				 * raw GIF file. */
-    Tcl_Interp *interp;		/* Interpreter to use for reporting errors. */
+FileMatchGIF(Tcl_Channel chan, Tcl_Obj * fileName, Tcl_Obj * format, int * widthPtr, int * heightPtr, Tcl_Interp * interp)
 {
 	return ReadGIFHeader(chan, widthPtr, heightPtr);
 }
@@ -526,12 +519,7 @@ FileReadGIF(interp, chan, fileName, format, imageHandle, destX, destY,
  */
 
 static int
-StringMatchGIF(dataObj, format, widthPtr, heightPtr, interp)
-    Tcl_Interp *interp;		/* Interpreter to use for reporting errors. */
-    Tcl_Obj *dataObj;		/* the object containing the image data */
-    Tcl_Obj *format;		/* the image format object, or NULL */
-    int *widthPtr;		/* where to put the string width */
-    int *heightPtr;		/* where to put the string height */
+StringMatchGIF(Tcl_Obj * dataObj, Tcl_Obj * format, int * widthPtr, int * heightPtr, Tcl_Interp * interp)
 {
     unsigned char *data, header[10];
     int got, length;
@@ -652,10 +640,7 @@ StringReadGIF(interp, dataObj, format, imageHandle,
  */
 
 static int
-ReadGIFHeader(chan, widthPtr, heightPtr)
-    Tcl_Channel chan;		/* Image file to read the header from */
-    int *widthPtr, *heightPtr;	/* The dimensions of the image are
-				 * returned here. */
+ReadGIFHeader(Tcl_Channel chan, int * widthPtr, int * heightPtr)
 {
     unsigned char buf[7];
 
@@ -1124,9 +1109,7 @@ GetCode(Tcl_Channel chan, int code_size, int flag)
  */
 
 static void
-mInit(string, handle)
-   unsigned char *string;	/* string containing initial mmencoded data */
-   MFile *handle;		/* mmdecode "file" handle */
+mInit(unsigned char * string, MFile * handle)
 {
    handle->data = string;
    handle->state = 0;
@@ -1152,11 +1135,7 @@ mInit(string, handle)
  */
 
 static int
-Mread(dst, chunkSize, numChunks, handle)
-   unsigned char *dst;	/* where to put the result */
-   size_t chunkSize;	/* size of each transfer */
-   size_t numChunks;	/* number of chunks */
-   MFile *handle;	/* mmdecode "file" handle */
+Mread(unsigned char * dst, size_t chunkSize, size_t numChunks, MFile * handle)
 {
    register int i, c;
    int count = chunkSize * numChunks;
@@ -1190,8 +1169,7 @@ Mread(dst, chunkSize, numChunks, handle)
  */
 
 static int
-Mgetc(handle)
-   MFile *handle;		/* Handle containing decoder data and state */
+Mgetc(MFile * handle)
 {
     int c;
     int result = 0;		/* Initialization needed only to prevent
@@ -1301,10 +1279,7 @@ char64(int c)
  */
 
 static int
-Fread(dst, hunk, count, chan)
-    unsigned char *dst;		/* where to put the result */
-    size_t hunk,count;		/* how many */
-    Tcl_Channel chan;
+Fread(unsigned char * dst, size_t hunk, size_t count, Tcl_Channel chan)
 {
     ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
 	    Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
@@ -1390,11 +1365,7 @@ static void savemap _ANSI_ARGS_((Tk_PhotoImageBlock *blockPtr,
 static int ReadValue _ANSI_ARGS_((void));
 
 static int
-FileWriteGIF(interp, filename, format, blockPtr)
-    Tcl_Interp *interp;		/* Interpreter to use for reporting errors. */
-    char	*filename;
-    Tcl_Obj	*format;
-    Tk_PhotoImageBlock *blockPtr;
+FileWriteGIF(Tcl_Interp * interp, char * filename, Tcl_Obj * format, Tk_PhotoImageBlock * blockPtr)
 {
     Tcl_Channel chan = NULL;
     int result;

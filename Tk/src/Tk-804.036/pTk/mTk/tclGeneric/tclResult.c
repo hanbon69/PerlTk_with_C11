@@ -47,9 +47,7 @@ static void		SetupAppendBuffer _ANSI_ARGS_((Interp *iPtr,
  */
 
 void
-Tcl_SaveResult(interp, statePtr)
-    Tcl_Interp *interp;		/* Interpreter to save. */
-    Tcl_SavedResult *statePtr;	/* Pointer to state structure. */
+Tcl_SaveResult(Tcl_Interp * interp, Tcl_SavedResult * statePtr)
 {
     Interp *iPtr = (Interp *) interp;
 
@@ -121,9 +119,7 @@ Tcl_SaveResult(interp, statePtr)
  */
 
 void
-Tcl_RestoreResult(interp, statePtr)
-    Tcl_Interp* interp;		/* Interpreter being restored. */
-    Tcl_SavedResult *statePtr;	/* State returned by Tcl_SaveResult. */
+Tcl_RestoreResult(Tcl_Interp* interp, Tcl_SavedResult * statePtr)
 {
     Interp *iPtr = (Interp *) interp;
 
@@ -190,8 +186,7 @@ Tcl_RestoreResult(interp, statePtr)
  */
 
 void
-Tcl_DiscardResult(statePtr)
-    Tcl_SavedResult *statePtr;	/* State returned by Tcl_SaveResult. */
+Tcl_DiscardResult(Tcl_SavedResult * statePtr)
 {
     TclDecrRefCount(statePtr->objResultPtr);
 
@@ -224,14 +219,7 @@ Tcl_DiscardResult(statePtr)
  */
 
 void
-Tcl_SetResult(interp, string, freeProc)
-    Tcl_Interp *interp;		/* Interpreter with which to associate the
-				 * return value. */
-    register char *string;	/* Value to be returned.  If NULL, the
-				 * result is set to an empty string. */
-    Tcl_FreeProc *freeProc;	/* Gives information about the string:
-				 * TCL_STATIC, TCL_VOLATILE, or the address
-				 * of a Tcl_FreeProc such as free. */
+Tcl_SetResult(Tcl_Interp * interp, register char * string, Tcl_FreeProc * freeProc)
 {
     Interp *iPtr = (Interp *) interp;
     int length;
@@ -296,8 +284,7 @@ Tcl_SetResult(interp, string, freeProc)
  */
 
 CONST char *
-Tcl_GetStringResult(interp)
-     register Tcl_Interp *interp; /* Interpreter whose result to return. */
+Tcl_GetStringResult(register Tcl_Interp * interp)
 {
     /*
      * If the string result is empty, move the object result to the
@@ -332,12 +319,7 @@ Tcl_GetStringResult(interp)
  */
 
 void
-Tcl_SetObjResult(interp, objPtr)
-    Tcl_Interp *interp;		/* Interpreter with which to associate the
-				 * return object value. */
-    register Tcl_Obj *objPtr;	/* Tcl object to be returned. If NULL, the
-				 * obj result is made an empty string
-				 * object. */
+Tcl_SetObjResult(Tcl_Interp * interp, register Tcl_Obj * objPtr)
 {
     register Interp *iPtr = (Interp *) interp;
     register Tcl_Obj *oldObjResult = iPtr->objResultPtr;
@@ -390,8 +372,7 @@ Tcl_SetObjResult(interp, objPtr)
  */
 
 Tcl_Obj *
-Tcl_GetObjResult(interp)
-    Tcl_Interp *interp;		/* Interpreter whose result to return. */
+Tcl_GetObjResult(Tcl_Interp * interp)
 {
     register Interp *iPtr = (Interp *) interp;
     Tcl_Obj *objResultPtr;
@@ -446,10 +427,7 @@ Tcl_GetObjResult(interp)
  */
 
 void
-Tcl_AppendResultVA (interp, argList)
-    Tcl_Interp *interp;		/* Interpreter with which to associate the
-				 * return value. */
-    va_list argList;		/* Variable argument list. */
+Tcl_AppendResultVA (Tcl_Interp * interp, va_list argList)
 {
 #define STATIC_LIST_SIZE 16
     Interp *iPtr = (Interp *) interp;
@@ -591,11 +569,7 @@ Tcl_AppendResult TCL_VARARGS_DEF(Tcl_Interp *,arg1)
  */
 
 void
-Tcl_AppendElement(interp, string)
-    Tcl_Interp *interp;		/* Interpreter whose result is to be
-				 * extended. */
-    CONST char *string;		/* String to convert to list element and
-				 * add to result. */
+Tcl_AppendElement(Tcl_Interp * interp, CONST char * string)
 {
     Interp *iPtr = (Interp *) interp;
     char *dst;
@@ -658,10 +632,7 @@ Tcl_AppendElement(interp, string)
  */
 
 static void
-SetupAppendBuffer(iPtr, newSpace)
-    Interp *iPtr;		/* Interpreter whose result is being set up. */
-    int newSpace;		/* Make sure that at least this many bytes
-				 * of new information may be added. */
+SetupAppendBuffer(Interp * iPtr, int newSpace)
 {
     int totalSpace;
 
@@ -741,8 +712,7 @@ SetupAppendBuffer(iPtr, newSpace)
  */
 
 void
-Tcl_FreeResult(interp)
-    register Tcl_Interp *interp; /* Interpreter for which to free result. */
+Tcl_FreeResult(register Tcl_Interp * interp)
 {
     register Interp *iPtr = (Interp *) interp;
 
@@ -779,8 +749,7 @@ Tcl_FreeResult(interp)
  */
 
 void
-Tcl_ResetResult(interp)
-    register Tcl_Interp *interp; /* Interpreter for which to clear result. */
+Tcl_ResetResult(register Tcl_Interp * interp)
 {
     register Interp *iPtr = (Interp *) interp;
 
@@ -817,9 +786,7 @@ Tcl_ResetResult(interp)
  */
 
 static void
-ResetObjResult(iPtr)
-    register Interp *iPtr;	/* Points to the interpreter whose result
-				 * object should be reset. */
+ResetObjResult(register Interp * iPtr)
 {
     register Tcl_Obj *objResultPtr = iPtr->objResultPtr;
 
@@ -865,10 +832,7 @@ ResetObjResult(iPtr)
  */
 
 void
-Tcl_SetErrorCodeVA (interp, argList)
-    Tcl_Interp *interp;		/* Interpreter in which to access the errorCode
-				 * variable. */
-    va_list argList;		/* Variable argument list. */
+Tcl_SetErrorCodeVA (Tcl_Interp * interp, va_list argList)
 {
     char *string;
     int flags;
@@ -990,17 +954,7 @@ Tcl_SetObjErrorCode(Tcl_Interp * interp, Tcl_Obj * errorObjPtr)
  */
 
 void
-TclTransferResult(sourceInterp, result, targetInterp)
-    Tcl_Interp *sourceInterp;	/* Interp whose result and error information
-				 * should be moved to the target interp.
-				 * After moving result, this interp's result
-				 * is reset. */
-    int result;			/* TCL_OK if just the result should be copied,
-				 * TCL_ERROR if both the result and error
-				 * information should be copied. */
-    Tcl_Interp *targetInterp;	/* Interp where result and error information
-				 * should be stored.  If source and target
-				 * are the same, nothing is done. */
+TclTransferResult(Tcl_Interp * sourceInterp, int result, Tcl_Interp * targetInterp)
 {
     Interp *iPtr;
     Tcl_Obj *objPtr;

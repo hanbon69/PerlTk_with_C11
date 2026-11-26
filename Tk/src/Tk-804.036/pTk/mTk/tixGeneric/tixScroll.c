@@ -110,12 +110,7 @@ void Tix_UpdateScrollBar(Tcl_Interp * interp, Tix_ScrollInfo * siPtr)
     }
 }
 
-int Tix_SetScrollBarView(interp, siPtr, argc, argv, compat)
-    Tcl_Interp *interp;		/* Current interpreter. */
-    Tix_ScrollInfo * siPtr;
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
-    int compat;			/* compatibility mode */
+int Tix_SetScrollBarView(Tcl_Interp * interp, Tix_ScrollInfo * siPtr, int argc, char ** argv, int compat)
 {
     int offset;
 

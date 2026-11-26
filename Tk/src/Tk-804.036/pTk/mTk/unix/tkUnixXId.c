@@ -75,9 +75,7 @@ static void		WindowIdCleanup2 _ANSI_ARGS_((ClientData clientData));
  */
 
 void
-TkInitXId(dispPtr)
-    TkDisplay *dispPtr;			/* Tk's information about the
-					 * display. */
+TkInitXId(TkDisplay * dispPtr)
 {
     dispPtr->idStackPtr = NULL;
     dispPtr->defaultAllocProc = (XID (*) _ANSI_ARGS_((Display *display)))
@@ -105,9 +103,7 @@ TkInitXId(dispPtr)
  */
 
 void
-TkFreeXId(dispPtr)
-    TkDisplay *dispPtr;			/* Tk's information about the
-					 * display. */
+TkFreeXId(TkDisplay * dispPtr)
 {
     TkIdStack *stackPtr, *freePtr;
 
@@ -150,8 +146,7 @@ TkFreeXId(dispPtr)
  */
 
 static XID
-AllocXId(display)
-    Display *display;			/* Display for which to allocate. */
+AllocXId(Display * display)
 {
     TkDisplay *dispPtr;
     TkIdStack *stackPtr;
@@ -209,11 +204,7 @@ AllocXId(display)
  */
 
 void
-Tk_FreeXId(display, xid)
-    Display *display;			/* Display for which xid was
-					 * allocated. */
-    XID xid;				/* Identifier that is no longer
-					 * in use. */
+Tk_FreeXId(Display * display, XID xid)
 {
     TkDisplay *dispPtr;
     TkIdStack *stackPtr;
@@ -302,9 +293,7 @@ Tk_FreeXId(display, xid)
  */
 
 void
-TkFreeWindowId(dispPtr, w)
-    TkDisplay *dispPtr;		/* Display that w belongs to. */
-    Window w;			/* X identifier for window on dispPtr. */
+TkFreeWindowId(TkDisplay * dispPtr, Window w)
 {
     TkIdStack *stackPtr;
 
@@ -362,8 +351,7 @@ TkFreeWindowId(dispPtr, w)
  */
 
 static void
-WindowIdCleanup(clientData)
-    ClientData clientData;	/* Pointer to TkDisplay for display */
+WindowIdCleanup(ClientData clientData)
 {
     TkDisplay *dispPtr = (TkDisplay *) clientData;
     int anyEvents, delta;
@@ -441,8 +429,7 @@ WindowIdCleanup(clientData)
  */
 
 static void
-WindowIdCleanup2(clientData)
-    ClientData clientData;	/* Pointer to TkIdStack list. */
+WindowIdCleanup2(ClientData clientData)
 {
     TkIdStack *stackPtr = (TkIdStack *) clientData;
     TkIdStack *lastPtr;
@@ -475,9 +462,7 @@ WindowIdCleanup2(clientData)
  */
 
 static Tk_RestrictAction
-CheckRestrictProc(clientData, eventPtr)
-    ClientData clientData;	/* Pointer to flag to set. */
-    XEvent *eventPtr;		/* Event to filter;  not used. */
+CheckRestrictProc(ClientData clientData, XEvent * eventPtr)
 {
     int *flag = (int *) clientData;
     *flag = 1;
@@ -502,11 +487,7 @@ CheckRestrictProc(clientData, eventPtr)
  */
 
 Pixmap
-Tk_GetPixmap(display, d, width, height, depth)
-    Display *display;		/* Display for new pixmap. */
-    Drawable d;			/* Drawable where pixmap will be used. */
-    int width, height;		/* Dimensions of pixmap. */
-    int depth;			/* Bits per pixel for pixmap. */
+Tk_GetPixmap(Display * display, Drawable d, int width, int height, int depth)
 {
     if (!width || !height)
      {
@@ -536,9 +517,7 @@ Tk_GetPixmap(display, d, width, height, depth)
  */
 
 void
-Tk_FreePixmap(display, pixmap)
-    Display *display;		/* Display for which pixmap was allocated. */
-    Pixmap pixmap;		/* Identifier for pixmap. */
+Tk_FreePixmap(Display * display, Pixmap pixmap)
 {
     XFreePixmap(display, pixmap);
     Tk_FreeXId(display, (XID) pixmap);
@@ -564,9 +543,7 @@ Tk_FreePixmap(display, pixmap)
  */
 
 int
-TkpWindowWasRecentlyDeleted(win, dispPtr)
-    Window win;		/* The window to check for. */
-    TkDisplay *dispPtr;	/* The window belongs to this display. */
+TkpWindowWasRecentlyDeleted(Window win, TkDisplay * dispPtr)
 {
     TkIdStack *stackPtr;
     int i;

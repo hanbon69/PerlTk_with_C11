@@ -139,20 +139,7 @@ typedef struct CompatHandler
  */
 
 void
-Tk_CreateXSelHandler(tkwin, selection, target, proc, clientData, format)
-    Tk_Window tkwin;            /* Token for window. */
-    Atom selection;             /* Selection to be handled. */
-    Atom target;                /* The kind of selection conversions
-				 * that can be handled by proc,
-				 * e.g. TARGETS or STRING. */
-    Tk_XSelectionProc *proc;    /* Procedure to invoke to convert
-				 * selection to type "target". */
-    ClientData clientData;      /* Value to pass to proc. */
-    Atom format;                /* Format in which the selection
-				 * information should be returned to
-				 * the requestor. XA_STRING is best by
-				 * far, but anything listed in the ICCCM
-				 * will be tolerated (blech). */
+Tk_CreateXSelHandler(Tk_Window tkwin, Atom selection, Atom target, Tk_XSelectionProc * proc, ClientData clientData, Atom format)
 {
     register TkSelHandler *selPtr;
     TkWindow *winPtr = (TkWindow *) tkwin;
@@ -291,20 +278,7 @@ HandleCompat(ClientData clientData, int offset, long * Xbuffer, int maxBytes, At
 
 
 void
-Tk_CreateSelHandler(tkwin, selection, target, proc, clientData, format)
-    Tk_Window tkwin;            /* Token for window. */
-    Atom selection;             /* Selection to be handled. */
-    Atom target;                /* The kind of selection conversions
-				 * that can be handled by proc,
-				 * e.g. TARGETS or STRING. */
-    Tk_SelectionProc *proc;     /* Procedure to invoke to convert
-				 * selection to type "target". */
-    ClientData clientData;      /* Value to pass to proc. */
-    Atom format;                /* Format in which the selection
-				 * information should be returned to
-				 * the requestor. XA_STRING is best by
-				 * far, but anything listed in the ICCCM
-				 * will be tolerated (blech). */
+Tk_CreateSelHandler(Tk_Window tkwin, Atom selection, Atom target, Tk_SelectionProc * proc, ClientData clientData, Atom format)
 {
  CompatHandler *cd = (CompatHandler *) ckalloc(sizeof(CompatHandler));
  cd->clientData = clientData;
@@ -332,12 +306,7 @@ Tk_CreateSelHandler(tkwin, selection, target, proc, clientData, format)
  */
 
 void
-Tk_DeleteSelHandler(tkwin, selection, target)
-    Tk_Window tkwin;                    /* Token for window. */
-    Atom selection;                     /* The selection whose handler
-					 * is to be removed. */
-    Atom target;                        /* The target whose selection
-					 * handler is to be removed. */
+Tk_DeleteSelHandler(Tk_Window tkwin, Atom selection, Atom target)
 {
     TkWindow *winPtr = (TkWindow *) tkwin;
     register TkSelHandler *selPtr, *prevPtr;
@@ -452,14 +421,7 @@ Tk_DeleteSelHandler(tkwin, selection, target)
  */
 
 void
-Tk_OwnSelection(tkwin, selection, proc, clientData)
-    Tk_Window tkwin;            /* Window to become new selection
-				 * owner. */
-    Atom selection;             /* Selection that window should own. */
-    Tk_LostSelProc *proc;       /* Procedure to call when selection
-				 * is taken away from tkwin. */
-    ClientData clientData;      /* Arbitrary one-word argument to
-				 * pass to proc. */
+Tk_OwnSelection(Tk_Window tkwin, Atom selection, Tk_LostSelProc * proc, ClientData clientData)
 {
     register TkWindow *winPtr = (TkWindow *) tkwin;
     TkDisplay *dispPtr = winPtr->dispPtr;
@@ -569,9 +531,7 @@ Tk_OwnSelection(tkwin, selection, proc, clientData)
  */
 
 void
-Tk_ClearSelection(tkwin, selection)
-    Tk_Window tkwin;            /* Window that selects a display. */
-    Atom selection;             /* Selection to be cancelled. */
+Tk_ClearSelection(Tk_Window tkwin, Atom selection)
 {
     register TkWindow *winPtr = (TkWindow *) tkwin;
     TkDisplay *dispPtr = winPtr->dispPtr;
@@ -658,18 +618,7 @@ Tk_ClearSelection(tkwin, selection)
  */
 
 int
-Tk_GetXSelection(interp, tkwin, selection, target, proc, clientData)
-    Tcl_Interp *interp;         /* Interpreter to use for reporting
-				 * errors. */
-    Tk_Window tkwin;            /* Window on whose behalf to retrieve
-				 * the selection (determines display
-				 * from which to retrieve). */
-    Atom selection;             /* Selection to retrieve. */
-    Atom target;                /* Desired form in which selection
-				 * is to be returned. */
-    Tk_GetXSelProc *proc;       /* Procedure to call to process the
-				 * selection, once it has been retrieved. */
-    ClientData clientData;      /* Arbitrary value to pass to proc. */
+Tk_GetXSelection(Tcl_Interp * interp, Tk_Window tkwin, Atom selection, Atom target, Tk_GetXSelProc * proc, ClientData clientData)
 {
     TkWindow *winPtr = (TkWindow *) tkwin;
     TkDisplay *dispPtr = winPtr->dispPtr;
@@ -825,18 +774,7 @@ Tk_Window tkwin;
 }
 
 int
-Tk_GetSelection(interp, tkwin, selection, target, proc, clientData)
-    Tcl_Interp *interp;         /* Interpreter to use for reporting
-				 * errors. */
-    Tk_Window tkwin;            /* Window on whose behalf to retrieve
-				 * the selection (determines display
-				 * from which to retrieve). */
-    Atom selection;             /* Selection to retrieve. */
-    Atom target;                /* Desired form in which selection
-				 * is to be returned. */
-    Tk_GetSelProc *proc;        /* Procedure to call to process the
-				 * selection, once it has been retrieved. */
-    ClientData clientData;      /* Arbitrary value to pass to proc. */
+Tk_GetSelection(Tcl_Interp * interp, Tk_Window tkwin, Atom selection, Atom target, Tk_GetSelProc * proc, ClientData clientData)
 {
     CompatInfo cd;
     cd.clientData = clientData;
@@ -877,12 +815,7 @@ FreeHandler(ClientData clientData)
  */
 
 int
-Tk_SelectionObjCmd(clientData, interp, objc, objv)
-    ClientData clientData;      /* Main window associated with
-				 * interpreter. */
-    Tcl_Interp *interp;         /* Current interpreter. */
-    int objc;                   /* Number of arguments. */
-    Tcl_Obj *CONST objv[];      /* Argument objects. */
+Tk_SelectionObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
     Tk_Window tkwin = (Tk_Window) clientData;
     char *path = NULL;
@@ -1367,8 +1300,7 @@ TkSelSetInProgress(TkSelInProgress * pendingPtr)
  */
 
 void
-TkSelDeadWindow(winPtr)
-    register TkWindow *winPtr;  /* Window that's being deleted. */
+TkSelDeadWindow(register TkWindow * winPtr)
 {
     register TkSelHandler *selPtr;
     register TkSelInProgress *ipPtr;
@@ -1437,9 +1369,7 @@ TkSelDeadWindow(winPtr)
  */
 
 void
-TkSelInit(tkwin)
-    Tk_Window tkwin;            /* Window token (used to find
-				 * display to initialize). */
+TkSelInit(Tk_Window tkwin)
 {
     register TkDisplay *dispPtr = ((TkWindow *) tkwin)->dispPtr;
 
@@ -1490,9 +1420,7 @@ TkSelInit(tkwin)
  */
 
 void
-TkSelClearSelection(tkwin, eventPtr)
-    Tk_Window tkwin;            /* Window for which event was targeted. */
-    register XEvent *eventPtr;  /* X SelectionClear event. */
+TkSelClearSelection(Tk_Window tkwin, register XEvent * eventPtr)
 {
     register TkWindow *winPtr = (TkWindow *) tkwin;
     TkDisplay *dispPtr = winPtr->dispPtr;
@@ -1558,12 +1486,7 @@ TkSelClearSelection(tkwin, eventPtr)
 
 	/* ARGSUSED */
 static int
-SelGetProc(clientData, interp, portion)
-    ClientData clientData;      /* Dynamic string holding partially
-				 * assembled selection. */
-    Tcl_Interp *interp;         /* Interpreter used for error
-				 * reporting (not used). */
-    char *portion;              /* New information to be appended. */
+SelGetProc(ClientData clientData, Tcl_Interp * interp, char * portion)
 {
     Tcl_DStringAppend((Tcl_DString *) clientData, portion, -1);
     return TCL_OK;
@@ -1588,12 +1511,7 @@ SelGetProc(clientData, interp, portion)
  */
 
 static int
-HandleTclCommand(clientData, offset, buffer, maxBytes)
-    ClientData clientData;      /* Information about command to execute. */
-    int offset;                 /* Return selection bytes starting at this
-				 * offset. */
-    char *buffer;               /* Place to store converted selection. */
-    int maxBytes;               /* Maximum # of bytes to store at buffer. */
+HandleTclCommand(ClientData clientData, int offset, char * buffer, int maxBytes)
 {
     CommandInfo *cmdInfoPtr = (CommandInfo *) clientData;
     int spaceNeeded, length;
@@ -1740,14 +1658,7 @@ HandleTclCommand(clientData, offset, buffer, maxBytes)
  */
 
 int
-TkSelDefaultSelection(infoPtr, target, lbuffer, maxBytes, typePtr, formatPtr)
-    TkSelectionInfo *infoPtr;   /* Info about selection being retrieved. */
-    Atom target;                /* Desired form of selection. */
-    long *lbuffer;              /* Place to put selection characters. */
-    int maxBytes;               /* Maximum # of bytes to store at buffer. */
-    Atom *typePtr;              /* Store here the type of the selection,
-				 * for use in converting to proper X format. */
-    int  *formatPtr;
+TkSelDefaultSelection(TkSelectionInfo * infoPtr, Atom target, long * lbuffer, int maxBytes, Atom * typePtr, int * formatPtr)
 {
     register TkWindow *winPtr = (TkWindow *) infoPtr->owner;
     TkDisplay *dispPtr = winPtr->dispPtr;
@@ -1846,8 +1757,7 @@ TkSelDefaultSelection(infoPtr, target, lbuffer, maxBytes, typePtr, formatPtr)
  */
 
 static void
-LostSelection(clientData)
-    ClientData clientData;              /* Pointer to LostCommand structure. */
+LostSelection(ClientData clientData)
 {
     LostCommand *lostPtr = (LostCommand *) clientData;
     Tcl_Obj *objPtr;

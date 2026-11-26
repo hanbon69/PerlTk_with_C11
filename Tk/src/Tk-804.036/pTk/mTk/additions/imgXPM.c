@@ -154,13 +154,7 @@ Gets(MFile * handle, char * buffer, int size)
  *----------------------------------------------------------------------
  */
 static int
-ObjMatchXPM(dataObj, format, widthPtr, heightPtr, interp)
-    Tcl_Obj *dataObj;		/* The data supplied by the image */
-    Tcl_Obj *format;		/* User-specified format object, or NULL. */
-    int *widthPtr, *heightPtr;	/* The dimensions of the image are
-				 * returned here if the file is a valid
-				 * raw XPM file. */
-    Tcl_Interp *interp;
+ObjMatchXPM(Tcl_Obj * dataObj, Tcl_Obj * format, int * widthPtr, int * heightPtr, Tcl_Interp * interp)
 {
     int numColors, byteSize;
     MFile handle;
@@ -193,14 +187,7 @@ ObjMatchXPM(dataObj, format, widthPtr, heightPtr, interp)
  */
 
 static int
-ChanMatchXPM(chan, fileName, format, widthPtr, heightPtr, interp)
-    Tcl_Channel chan;		/* The image channel, open for reading. */
-    Tcl_Obj *fileName;		/* The name of the image file. */
-    Tcl_Obj *format;		/* User-specified format object, or NULL. */
-    int *widthPtr, *heightPtr;	/* The dimensions of the image are
-				 * returned here if the file is a valid
-				 * raw XPM file. */
-    Tcl_Interp *interp;
+ChanMatchXPM(Tcl_Channel chan, Tcl_Obj * fileName, Tcl_Obj * format, int * widthPtr, int * heightPtr, Tcl_Interp * interp)
 {
     int numColors, byteSize;
     MFile handle;
@@ -615,12 +602,7 @@ ObjReadXPM(interp, data, format, imageHandle, destX, destY,
 #define UCHAR(c) ((unsigned char) (c))
 
 static int
-ReadXPMFileHeader(handle, widthPtr, heightPtr, numColors, byteSize)
-    MFile *handle;		/* handle to read the header from */
-    int *widthPtr, *heightPtr;	/* The dimensions of the image are
-				 * returned here. */
-    int *numColors;		/* the number of colors is returned here */
-    int *byteSize;		/* number of bytes per pixel */
+ReadXPMFileHeader(MFile * handle, int * widthPtr, int * heightPtr, int * numColors, int * byteSize)
 {
     char buffer[MAX_BUFFER];
     char *p;
@@ -727,10 +709,7 @@ static char * GetType(char * colorDefn, int * type_ret)
 }
 
 /* colorName is guaranteed to be big enough */
-static char * GetColor(colorDefn, colorName, type_ret)
-    char * colorDefn;
-    char * colorName;		/* if found, name is copied to this array */
-    int  * type_ret;
+static char * GetColor(char * colorDefn, char * colorName, int * type_ret)
 {
     int type;
     char * p;

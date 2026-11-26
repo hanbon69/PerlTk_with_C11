@@ -201,13 +201,7 @@ static void		LogSyntaxError _ANSI_ARGS_((ExprInfo *infoPtr));
  */
 
 int
-TclCompileExpr(interp, script, numBytes, envPtr)
-    Tcl_Interp *interp;		/* Used for error reporting. */
-    CONST char *script;		/* The source script to compile. */
-    int numBytes;		/* Number of bytes in script. If < 0, the
-				 * string consists of all bytes up to the
-				 * first null character. */
-    CompileEnv *envPtr;		/* Holds resulting instructions. */
+TclCompileExpr(Tcl_Interp * interp, CONST char * script, int numBytes, CompileEnv * envPtr)
 {
     ExprInfo info;
     Tcl_Parse parse;
@@ -332,12 +326,7 @@ TclFinalizeCompilation()
  */
 
 static int
-CompileSubExpr(exprTokenPtr, infoPtr, envPtr)
-    Tcl_Token *exprTokenPtr;	/* Points to TCL_TOKEN_SUB_EXPR token
-				 * to compile. */
-    ExprInfo *infoPtr;		/* Describes the compilation state for the
-				 * expression being compiled. */
-    CompileEnv *envPtr;		/* Holds resulting instructions. */
+CompileSubExpr(Tcl_Token * exprTokenPtr, ExprInfo * infoPtr, CompileEnv * envPtr)
 {
     Tcl_Interp *interp = infoPtr->interp;
     Tcl_Token *tokenPtr, *endPtr, *afterSubexprPtr;
@@ -579,17 +568,7 @@ CompileSubExpr(exprTokenPtr, infoPtr, envPtr)
  */
 
 static int
-CompileLandOrLorExpr(exprTokenPtr, opIndex, infoPtr, envPtr, endPtrPtr)
-    Tcl_Token *exprTokenPtr;	 /* Points to TCL_TOKEN_SUB_EXPR token
-				  * containing the "&&" or "||" operator. */
-    int opIndex;		 /* A code describing the expression
-				  * operator: either OP_LAND or OP_LOR. */
-    ExprInfo *infoPtr;		 /* Describes the compilation state for the
-				  * expression being compiled. */
-    CompileEnv *envPtr;		 /* Holds resulting instructions. */
-    Tcl_Token **endPtrPtr;	 /* If successful, a pointer to the token
-				  * just after the last token in the
-				  * subexpression is stored here. */
+CompileLandOrLorExpr(Tcl_Token * exprTokenPtr, int opIndex, ExprInfo * infoPtr, CompileEnv * envPtr, Tcl_Token ** endPtrPtr)
 {
     JumpFixup shortCircuitFixup; /* Used to fix up the short circuit jump
 				  * after the first subexpression. */
@@ -697,15 +676,7 @@ CompileLandOrLorExpr(exprTokenPtr, opIndex, infoPtr, envPtr, endPtrPtr)
  */
 
 static int
-CompileCondExpr(exprTokenPtr, infoPtr, envPtr, endPtrPtr)
-    Tcl_Token *exprTokenPtr;	/* Points to TCL_TOKEN_SUB_EXPR token
-				 * containing the "?" operator. */
-    ExprInfo *infoPtr;		/* Describes the compilation state for the
-				 * expression being compiled. */
-    CompileEnv *envPtr;		/* Holds resulting instructions. */
-    Tcl_Token **endPtrPtr;	/* If successful, a pointer to the token
-				 * just after the last token in the
-				 * subexpression is stored here. */
+CompileCondExpr(Tcl_Token * exprTokenPtr, ExprInfo * infoPtr, CompileEnv * envPtr, Tcl_Token ** endPtrPtr)
 {
     JumpFixup jumpAroundThenFixup, jumpAroundElseFixup;
 				/* Used to update or replace one-byte jumps
@@ -823,16 +794,7 @@ CompileCondExpr(exprTokenPtr, infoPtr, envPtr, endPtrPtr)
  */
 
 static int
-CompileMathFuncCall(exprTokenPtr, funcName, infoPtr, envPtr, endPtrPtr)
-    Tcl_Token *exprTokenPtr;	/* Points to TCL_TOKEN_SUB_EXPR token
-				 * containing the math function call. */
-    CONST char *funcName;	/* Name of the math function. */
-    ExprInfo *infoPtr;		/* Describes the compilation state for the
-				 * expression being compiled. */
-    CompileEnv *envPtr;		/* Holds resulting instructions. */
-    Tcl_Token **endPtrPtr;	/* If successful, a pointer to the token
-				 * just after the last token in the
-				 * subexpression is stored here. */
+CompileMathFuncCall(Tcl_Token * exprTokenPtr, CONST char * funcName, ExprInfo * infoPtr, CompileEnv * envPtr, Tcl_Token ** endPtrPtr)
 {
     Tcl_Interp *interp = infoPtr->interp;
     Interp *iPtr = (Interp *) interp;
@@ -948,9 +910,7 @@ CompileMathFuncCall(exprTokenPtr, funcName, infoPtr, envPtr, endPtrPtr)
  */
 
 static void
-LogSyntaxError(infoPtr)
-    ExprInfo *infoPtr;		/* Describes the compilation state for the
-				 * expression being compiled. */
+LogSyntaxError(ExprInfo * infoPtr)
 {
     int numBytes = (infoPtr->lastChar - infoPtr->expr);
     char buffer[100];

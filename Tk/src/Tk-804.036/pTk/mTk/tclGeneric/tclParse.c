@@ -208,24 +208,7 @@ static int		ParseTokens _ANSI_ARGS_((CONST char *src, int numBytes,
  */
 
 int
-Tcl_ParseCommand(interp, string, numBytes, nested, parsePtr)
-    Tcl_Interp *interp;		/* Interpreter to use for error reporting;
-				 * if NULL, then no error message is
-				 * provided. */
-    CONST char *string;		/* First character of string containing
-				 * one or more Tcl commands. */
-    register int numBytes;	/* Total number of bytes in string.  If < 0,
-				 * the script consists of all bytes up to
-				 * the first null character. */
-    int nested;			/* Non-zero means this is a nested command:
-				 * close bracket should be considered
-				 * a command terminator. If zero, then close
-				 * bracket has no special meaning. */
-    register Tcl_Parse *parsePtr;
-    				/* Structure to fill in with information
-				 * about the parsed command; any previous
-				 * information in the structure is
-				 * ignored. */
+Tcl_ParseCommand(Tcl_Interp * interp, CONST char * string, register int numBytes, int nested, register Tcl_Parse * parsePtr)
 {
     register CONST char *src;	/* Points to current character
 				 * in the command. */
@@ -434,15 +417,7 @@ Tcl_ParseCommand(interp, string, numBytes, nested, parsePtr)
  *----------------------------------------------------------------------
  */
 int
-TclParseWhiteSpace(src, numBytes, parsePtr, typePtr)
-    CONST char *src;		/* First character to parse. */
-    register int numBytes;	/* Max number of bytes to scan. */
-    Tcl_Parse *parsePtr;	/* Information about parse in progress.
-				 * Updated if parsing indicates
-				 * an incomplete command. */
-    char *typePtr;		/* Points to location to store character
-				 * type of character that ends run
-				 * of whitespace */
+TclParseWhiteSpace(CONST char * src, register int numBytes, Tcl_Parse * parsePtr, char * typePtr)
 {
     register char type = TYPE_NORMAL;
     register CONST char *p = src;
@@ -497,13 +472,7 @@ TclParseWhiteSpace(src, numBytes, parsePtr, typePtr)
  *----------------------------------------------------------------------
  */
 int
-TclParseHex(src, numBytes, resultPtr)
-    CONST char *src;		/* First character to parse. */
-    int numBytes;		/* Max number of byes to scan */
-    Tcl_UniChar *resultPtr;	/* Points to storage provided by
-				 * caller where the Tcl_UniChar
-				 * resulting from the conversion is
-				 * to be written. */
+TclParseHex(CONST char * src, int numBytes, Tcl_UniChar * resultPtr)
 {
     Tcl_UniChar result = 0;
     register CONST char *p = src;
@@ -552,16 +521,7 @@ TclParseHex(src, numBytes, resultPtr)
  *----------------------------------------------------------------------
  */
 int
-TclParseBackslash(src, numBytes, readPtr, dst)
-    CONST char * src;	/* Points to the backslash character of a
-			 * a backslash sequence */
-    int numBytes;	/* Max number of bytes to scan */
-    int *readPtr;	/* NULL, or points to storage where the
-			 * number of bytes scanned should be written. */
-    char *dst;		/* NULL, or points to buffer where the UTF-8
-			 * encoding of the backslash sequence is to be
-			 * written.  At most TCL_UTF_MAX bytes will be
-			 * written there. */
+TclParseBackslash(CONST char * src, int numBytes, int * readPtr, char * dst)
 {
     register CONST char *p = src+1;
     Tcl_UniChar result;
@@ -709,12 +669,7 @@ TclParseBackslash(src, numBytes, readPtr, dst)
  *----------------------------------------------------------------------
  */
 static int
-ParseComment(src, numBytes, parsePtr)
-    CONST char *src;		/* First character to parse. */
-    register int numBytes;	/* Max number of bytes to scan. */
-    Tcl_Parse *parsePtr;	/* Information about parse in progress.
-				 * Updated if parsing indicates
-				 * an incomplete command. */
+ParseComment(CONST char * src, register int numBytes, Tcl_Parse * parsePtr)
 {
     register CONST char *p = src;
     while (numBytes) {
@@ -785,16 +740,7 @@ ParseComment(src, numBytes, parsePtr)
  */
 
 static int
-ParseTokens(src, numBytes, mask, parsePtr)
-    register CONST char *src;	/* First character to parse. */
-    register int numBytes;	/* Max number of bytes to scan. */
-    int mask;			/* Specifies when to stop parsing.  The
-				 * parse stops at the first unquoted
-				 * character whose CHAR_TYPE contains
-				 * any of the bits in mask. */
-    Tcl_Parse *parsePtr;	/* Information about parse in progress.
-				 * Updated with additional tokens and
-				 * termination information. */
+ParseTokens(register CONST char * src, register int numBytes, int mask, Tcl_Parse * parsePtr)
 {
     char type;
     int originalTokens, varToken;
@@ -982,9 +928,7 @@ ParseTokens(src, numBytes, mask, parsePtr)
  */
 
 void
-Tcl_FreeParse(parsePtr)
-    Tcl_Parse *parsePtr;	/* Structure that was filled in by a
-				 * previous call to Tcl_ParseCommand. */
+Tcl_FreeParse(Tcl_Parse * parsePtr)
 {
     if (parsePtr->tokenPtr != parsePtr->staticTokens) {
 	ckfree((char *) parsePtr->tokenPtr);
@@ -1012,9 +956,7 @@ Tcl_FreeParse(parsePtr)
  */
 
 void
-TclExpandTokenArray(parsePtr)
-    Tcl_Parse *parsePtr;	/* Parse structure whose token space
-				 * has overflowed. */
+TclExpandTokenArray(Tcl_Parse * parsePtr)
 {
     int newCount;
     Tcl_Token *newPtr;
@@ -1060,21 +1002,7 @@ TclExpandTokenArray(parsePtr)
  */
 
 int
-Tcl_ParseVarName(interp, string, numBytes, parsePtr, append)
-    Tcl_Interp *interp;		/* Interpreter to use for error reporting;
-				 * if NULL, then no error message is
-				 * provided. */
-    CONST char *string;		/* String containing variable name.  First
-				 * character must be "$". */
-    register int numBytes;	/* Total number of bytes in string.  If < 0,
-				 * the string consists of all bytes up to the
-				 * first null character. */
-    Tcl_Parse *parsePtr;	/* Structure to fill in with information
-				 * about the variable name. */
-    int append;			/* Non-zero means append tokens to existing
-				 * information in parsePtr; zero means ignore
-				 * existing tokens in parsePtr and reinitialize
-				 * it. */
+Tcl_ParseVarName(Tcl_Interp * interp, CONST char * string, register int numBytes, Tcl_Parse * parsePtr, int append)
 {
     Tcl_Token *tokenPtr;
     register CONST char *src;
@@ -1567,26 +1495,7 @@ Tcl_ParseBraces(interp, string, numBytes, parsePtr, append, termPtr)
  */
 
 int
-Tcl_ParseQuotedString(interp, string, numBytes, parsePtr, append, termPtr)
-    Tcl_Interp *interp;		/* Interpreter to use for error reporting;
-				 * if NULL, then no error message is
-				 * provided. */
-    CONST char *string;		/* String containing the quoted string.
-				 * The first character must be '"'. */
-    register int numBytes;	/* Total number of bytes in string. If < 0,
-				 * the string consists of all bytes up to
-				 * the first null character. */
-    register Tcl_Parse *parsePtr;
-    				/* Structure to fill in with information
-				 * about the string. */
-    int append;			/* Non-zero means append tokens to existing
-				 * information in parsePtr; zero means
-				 * ignore existing tokens in parsePtr and
-				 * reinitialize it. */
-    CONST char **termPtr;	/* If non-NULL, points to word in which to
-				 * store a pointer to the character just
-				 * after the quoted string's terminating
-				 * close-quote if the parse succeeds. */
+Tcl_ParseQuotedString(Tcl_Interp * interp, CONST char * string, register int numBytes, register Tcl_Parse * parsePtr, int append, CONST char ** termPtr)
 {
     if ((numBytes == 0) || (string == NULL)) {
 	return TCL_ERROR;
@@ -1649,9 +1558,7 @@ Tcl_ParseQuotedString(interp, string, numBytes, parsePtr, append, termPtr)
  */
 
 static int
-CommandComplete(script, numBytes)
-    CONST char *script;			/* Script to check. */
-    int numBytes;			/* Number of bytes in script. */
+CommandComplete(CONST char * script, int numBytes)
 {
     Tcl_Parse parse;
     CONST char *p, *end;
@@ -1697,8 +1604,7 @@ CommandComplete(script, numBytes)
  */
 
 int
-Tcl_CommandComplete(script)
-    CONST char *script;			/* Script to check. */
+Tcl_CommandComplete(CONST char * script)
 {
     return CommandComplete(script, (int) strlen(script));
 }
@@ -1722,9 +1628,7 @@ Tcl_CommandComplete(script)
  */
 
 int
-TclObjCommandComplete(objPtr)
-    Tcl_Obj *objPtr;			/* Points to object holding script
-					 * to check. */
+TclObjCommandComplete(Tcl_Obj * objPtr)
 {
     CONST char *script;
     int length;

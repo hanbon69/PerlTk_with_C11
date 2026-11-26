@@ -419,9 +419,7 @@ static void Tix_WindowItemLostStyle(Tix_DItem * iPtr)
  *--------------------------------------------------------------
  */
 static void
-SubWindowStructureProc(clientData, eventPtr)
-    ClientData clientData;	/* Pointer to record describing window item. */
-    XEvent *eventPtr;		/* Describes what just happened. */
+SubWindowStructureProc(ClientData clientData, XEvent * eventPtr)
 {
     TixWindowItem * itPtr = (TixWindowItem *)clientData;
     int oldWidth, oldHeight;
@@ -459,10 +457,7 @@ SubWindowStructureProc(clientData, eventPtr)
  *--------------------------------------------------------------
  */
 static void
-SubWindowRequestProc(clientData, tkwin)
-    ClientData clientData;		/* Pointer to record for window item.*/
-    Tk_Window tkwin;			/* Window that changed its desired
-					 * size. */
+SubWindowRequestProc(ClientData clientData, Tk_Window tkwin)
 {
     TixWindowItem *itPtr = (TixWindowItem *) clientData;
 
@@ -490,10 +485,7 @@ SubWindowRequestProc(clientData, tkwin)
  */
 	/* ARGSUSED */
 static void
-SubWindowLostSlaveProc(clientData, tkwin)
-    ClientData clientData;	/* TixWindowItem structure for slave
-				 * window that was stolen away. */
-    Tk_Window tkwin;		/* Tk's handle for the slave window. */
+SubWindowLostSlaveProc(ClientData clientData, Tk_Window tkwin)
 {
     TixWindowItem *itPtr = (TixWindowItem *) clientData;
 

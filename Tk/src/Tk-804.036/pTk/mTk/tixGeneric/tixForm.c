@@ -182,12 +182,7 @@ static int ReqSize(Tk_Window tkwin, int axis)
  *--------------------------------------------------------------
  */
 int
-Tix_FormCmd(clientData, interp, argc, argv)
-    ClientData clientData;	/* Main window associated with
-				 * interpreter. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_FormCmd(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     static Tix_SubCmdInfo subCmdInfo[] = {
 	{TIX_DEFAULT_LEN, "check", 1, 1, TixFm_Check,
@@ -224,12 +219,7 @@ Tix_FormCmd(clientData, interp, argc, argv)
  *
  *----------------------------------------------------------------------
  */
-static int TixFm_SetGrid(clientData, interp, argc, argv)
-    ClientData clientData;	/* Main window associated with
-				 * interpreter. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+static int TixFm_SetGrid(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     char buff[100];
     Tk_Window   topLevel = (Tk_Window) clientData;
@@ -283,12 +273,7 @@ static int TixFm_SetGrid(clientData, interp, argc, argv)
  *
  *----------------------------------------------------------------------
  */
-static int TixFm_Forget(clientData, interp, argc, argv)
-    ClientData clientData;	/* Main window associated with
-				 * interpreter. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+static int TixFm_Forget(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     FormInfo * clientPtr;
     Tk_Window topLevel = (Tk_Window) clientData;
@@ -331,12 +316,7 @@ void TixFm_ForgetOneClient(FormInfo * clientPtr)
  *
  *----------------------------------------------------------------------
  */
-static int TixFm_Slaves(clientData, interp, argc, argv)
-    ClientData clientData;	/* Main window associated with
-				 * interpreter. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+static int TixFm_Slaves(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     Tk_Window   topLevel = (Tk_Window) clientData;
     Tk_Window   master;
@@ -372,12 +352,7 @@ static int TixFm_Slaves(clientData, interp, argc, argv)
  *
  *----------------------------------------------------------------------
  */
-static int TixFm_Spring(clientData, interp, argc, argv)
-    ClientData clientData;	/* Main window associated with
-				 * interpreter. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+static int TixFm_Spring(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     Tk_Window   topLevel = (Tk_Window) clientData;
     Tk_Window   tkwin;
@@ -453,12 +428,7 @@ static int TixFm_Spring(clientData, interp, argc, argv)
  *
  *----------------------------------------------------------------------
  */
-static int TixFm_Check(clientData, interp, argc, argv)
-    ClientData clientData;	/* Main window associated with
-				 * interpreter. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+static int TixFm_Check(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     MasterInfo * masterPtr;
     Tk_Window topLevel = (Tk_Window) clientData;
@@ -483,12 +453,7 @@ static int TixFm_Check(clientData, interp, argc, argv)
 
 /* Check the arguments to the default subcommand: TixFm_SetClient()
  */
-static int TixFm_CheckArgv(clientData, interp, argc, argv)
-    ClientData clientData;	/* Main window associated with
-				 * interpreter. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+static int TixFm_CheckArgv(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     if ((argc >=1) && (argv[0][0] != '.')) {
 	return 0;			/* sorry, we expect a window name */
@@ -498,12 +463,7 @@ static int TixFm_CheckArgv(clientData, interp, argc, argv)
 }
 
 
-static int TixFm_SetClient(clientData, interp, argc, argv)
-    ClientData clientData;	/* Main window associated with
-				 * interpreter. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+static int TixFm_SetClient(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     Tk_Window topLevel = (Tk_Window) clientData;
     Tk_Window client, master;
@@ -710,9 +670,7 @@ CancelArrangeWhenIdle(MasterInfo * masterPtr)
  *	the clients and the master, then arrange the clients inside the
  *	master according to their attachments.
  */
-static void ArrangeGeometry(clientData)
-    ClientData clientData;	/* Structure describing parent whose clients
-				 * are to be re-layed out. */
+static void ArrangeGeometry(ClientData clientData)
 {
     MasterInfo *masterPtr;
     FormInfo *clientPtr;
@@ -847,10 +805,7 @@ static void ArrangeGeometry(clientData)
 }
 
 static int
-PinnSide_AttNone(clientPtr, axis, which)
-    FormInfo *clientPtr;	/* The client to pinn down */
-    int axis;				/* 0 = x axis, 1 = yaxis */
-    int which;				/* 0 = min side, 1= max side */
+PinnSide_AttNone(FormInfo * clientPtr, int axis, int which)
 {
     int reqSize;
 
@@ -886,10 +841,7 @@ PinnSide_AttNone(clientPtr, axis, which)
 }
 
 static int
-PinnSide_AttPercent(clientPtr, axis, which)
-    FormInfo *clientPtr;	/* The client to pinn down */
-    int axis;				/* 0 = x axis, 1 = yaxis */
-    int which;				/* 0 = min side, 1= max side */
+PinnSide_AttPercent(FormInfo * clientPtr, int axis, int which)
 {
     clientPtr->side[axis][which].pcnt = clientPtr->att[axis][which].grid;
     clientPtr->side[axis][which].disp = clientPtr->off[axis][which];
@@ -898,10 +850,7 @@ PinnSide_AttPercent(clientPtr, axis, which)
 }
 
 static int
-PinnSide_AttOpposite(clientPtr, axis, which)
-    FormInfo *clientPtr;	/* The client to pinn down */
-    int axis;				/* 0 = x axis, 1 = yaxis */
-    int which;				/* 0 = min side, 1= max side */
+PinnSide_AttOpposite(FormInfo * clientPtr, int axis, int which)
 {
     FormInfo * attachPtr;
 
@@ -919,10 +868,7 @@ PinnSide_AttOpposite(clientPtr, axis, which)
 }
 
 static int
-PinnSide_AttParallel(clientPtr, axis, which)
-    FormInfo *clientPtr;	/* The client to pinn down */
-    int axis;				/* 0 = x axis, 1 = yaxis */
-    int which;				/* 0 = min side, 1= max side */
+PinnSide_AttParallel(FormInfo * clientPtr, int axis, int which)
 {
     FormInfo * attachPtr;
 
@@ -940,11 +886,7 @@ PinnSide_AttParallel(clientPtr, axis, which)
 }
 
 
-static int PinnClientSide(clientPtr, axis, which, isSelf)
-    FormInfo *clientPtr;	/* The client to pinn down */
-    int axis;				/* 0 = x axis, 1 = yaxis */
-    int which;				/* 0 = min side, 1= max side */
-    int isSelf;
+static int PinnClientSide(FormInfo * clientPtr, int axis, int which, int isSelf)
 {
     if ((which == SIDE0) && (clientPtr->sideFlags[axis] & PINNED_SIDE0)) {
 	/* already pinned */
@@ -1169,10 +1111,7 @@ static void CalculateMasterSize(MasterInfo * masterPtr)
  */
 
 void
-TixFm_StructureProc(clientData, eventPtr)
-    ClientData clientData;		/* Our information about window
-					 * referred to by eventPtr. */
-    XEvent *eventPtr;			/* Describes what just happened. */
+TixFm_StructureProc(ClientData clientData, XEvent * eventPtr)
 {
     FormInfo *clientPtr = (FormInfo *) clientData;
 
@@ -1196,12 +1135,7 @@ TixFm_StructureProc(clientData, eventPtr)
 }
 
 static void
-TixFm_ReqProc(clientData, tkwin)
-    ClientData clientData;	/* TixForm's information about
-				 * window that got new preferred
-				 * geometry.  */
-    Tk_Window tkwin;		/* Other Tk-related information
-				 * about the window. */
+TixFm_ReqProc(ClientData clientData, Tk_Window tkwin)
 {
     FormInfo *clientPtr = (FormInfo *) clientData;
 
@@ -1211,10 +1145,7 @@ TixFm_ReqProc(clientData, tkwin)
 }
 
 static void
-MasterStructureProc(clientData, eventPtr)
-    ClientData clientData;		/* Our information about window
-					 * referred to by eventPtr. */
-    XEvent *eventPtr;			/* Describes what just happened. */
+MasterStructureProc(ClientData clientData, XEvent * eventPtr)
 {
     MasterInfo *masterPtr = (MasterInfo *) clientData;
 
@@ -1254,10 +1185,7 @@ MasterStructureProc(clientData, eventPtr)
  *--------------------------------------------------------------
  */
 static void
-TixFm_LostSlaveProc(clientData, tkwin)
-    ClientData clientData;	/* Form structure for slave window that
-				 * was stolen away. */
-    Tk_Window tkwin;		/* Tk's handle for the slave window. */
+TixFm_LostSlaveProc(ClientData clientData, Tk_Window tkwin)
 {
     FormInfo *clientPtr = (FormInfo *) clientData;
 
@@ -1462,10 +1390,7 @@ void TixFm_Unlink(FormInfo * clientPtr)
  *--------------------------------------------------------------
  */
 FormInfo *
-TixFm_GetFormInfo(tkwin, create)
-    Tk_Window tkwin;		/* Token for window for which
-				 * FormInfo structure is desired. */
-    int create;
+TixFm_GetFormInfo(Tk_Window tkwin, int create)
 {
     FormInfo *clientPtr;
     Tcl_HashEntry *hPtr;
@@ -1528,11 +1453,7 @@ TixFm_GetFormInfo(tkwin, create)
 }
 
 static MasterInfo *
-GetMasterInfo(tkwin, create)
-    Tk_Window tkwin;		/* Token for window for which
-				 * FormInfo structure is desired. */
-    int create;			/* Should I create the MasterInfo if it
-				 * does not exist? */
+GetMasterInfo(Tk_Window tkwin, int create)
 {
     MasterInfo *masterPtr;
     Tcl_HashEntry *hPtr;
@@ -1599,10 +1520,7 @@ GetMasterInfo(tkwin, create)
  * PLace the clients
  *----------------------------------------------------------------------
  */
-static int PlaceSide_AttNone(clientPtr, axis, which)
-    FormInfo *clientPtr;	/* The client to Place down */
-    int axis;				/* 0 = x axis, 1 = yaxis */
-    int which;				/* 0 = min side, 1= max side */
+static int PlaceSide_AttNone(FormInfo * clientPtr, int axis, int which)
 {
     int reqSize;
 
@@ -1634,10 +1552,7 @@ static int PlaceSide_AttNone(clientPtr, axis, which)
     return TCL_OK;
 }
 
-static int PlaceSide_AttAbsolute(clientPtr, axis, which)
-    FormInfo *clientPtr;	/* The client to Place down */
-    int axis;				/* 0 = x axis, 1 = yaxis */
-    int which;				/* 0 = min side, 1= max side */
+static int PlaceSide_AttAbsolute(FormInfo * clientPtr, int axis, int which)
 {
     int mSize[2];
     MasterInfo * masterPtr = clientPtr->master;
@@ -1652,10 +1567,7 @@ static int PlaceSide_AttAbsolute(clientPtr, axis, which)
     return TCL_OK;
 }
 
-static int PlaceSide_AttOpposite(clientPtr, axis, which)
-    FormInfo *clientPtr;	/* The client to Place down */
-    int axis;				/* 0 = x axis, 1 = yaxis */
-    int which;				/* 0 = min side, 1= max side */
+static int PlaceSide_AttOpposite(FormInfo * clientPtr, int axis, int which)
 {
     FormInfo * attachPtr;
 
@@ -1668,10 +1580,7 @@ static int PlaceSide_AttOpposite(clientPtr, axis, which)
     return TCL_OK;
 }
 
-static int PlaceSide_AttParallel(clientPtr, axis, which)
-    FormInfo *clientPtr;	/* The client to Place down */
-    int axis;				/* 0 = x axis, 1 = yaxis */
-    int which;				/* 0 = min side, 1= max side */
+static int PlaceSide_AttParallel(FormInfo * clientPtr, int axis, int which)
 {
     FormInfo * attachPtr;
 
@@ -1686,10 +1595,7 @@ static int PlaceSide_AttParallel(clientPtr, axis, which)
 }
 
 
-static int PlaceSimpleCase(clientPtr, axis, which)
-    FormInfo *clientPtr;	/* The client to Place down */
-    int axis;				/* 0 = x axis, 1 = yaxis */
-    int which;				/* 0 = min side, 1= max side */
+static int PlaceSimpleCase(FormInfo * clientPtr, int axis, int which)
 {
     clientPtr->depend ++;
 
@@ -1782,10 +1688,7 @@ AddLeftSprings(SpringList * listPtr, FormInfo * clientPtr)
 }
 
 static int
-PlaceWithSpring(clientPtr, axis, which)
-    FormInfo *clientPtr;	/* The client to Place down */
-    int axis;				/* 0 = x axis, 1 = yaxis */
-    int which;				/* 0 = min side, 1= max side */
+PlaceWithSpring(FormInfo * clientPtr, int axis, int which)
 {
     SpringList springs;
     SpringLink * link;
@@ -1991,11 +1894,7 @@ PlaceWithSpring(clientPtr, axis, which)
     return TCL_ERROR;
 }
 
-static int PlaceClientSide(clientPtr, axis, which, isSelf)
-    FormInfo *clientPtr;	/* The client to Place down */
-    int axis;				/* 0 = x axis, 1 = yaxis */
-    int which;				/* 0 = min side, 1= max side */
-    int isSelf;
+static int PlaceClientSide(FormInfo * clientPtr, int axis, int which, int isSelf)
 {
     if ((which == SIDE0) && (clientPtr->sideFlags[axis] & PINNED_SIDE0)) {
 	/* already Placeed */

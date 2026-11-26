@@ -80,9 +80,7 @@ static int	ValidateFormat _ANSI_ARGS_((Tcl_Interp *interp, char *format,
  */
 
 static char *
-BuildCharSet(cset, format)
-    CharSet *cset;
-    char *format;		/* Points to first char of set. */
+BuildCharSet(CharSet * cset, char * format)
 {
     Tcl_UniChar ch, start;
     int offset, nranges;
@@ -191,10 +189,7 @@ BuildCharSet(cset, format)
  */
 
 static int
-CharInSet(cset, c)
-    CharSet *cset;
-    int c;			/* Character to test, passed as int because
-				 * of non-ANSI prototypes. */
+CharInSet(CharSet * cset, int c)
 {
     Tcl_UniChar ch = (Tcl_UniChar) c;
     int i, match = 0;
@@ -259,13 +254,7 @@ ReleaseCharSet(CharSet * cset)
  */
 
 static int
-ValidateFormat(interp, format, numVars, totalSubs)
-    Tcl_Interp *interp;		/* Current interpreter. */
-    char *format;		/* The format string. */
-    int numVars;		/* The number of variables passed to the
-				 * scan command. */
-    int *totalSubs;		/* The number of variables that will be
-				 * required. */
+ValidateFormat(Tcl_Interp * interp, char * format, int numVars, int * totalSubs)
 {
 #define STATIC_LIST_SIZE 16
     int gotXpg, gotSequential, value, i, flags;
@@ -563,11 +552,7 @@ ValidateFormat(interp, format, numVars, totalSubs)
 
 	/* ARGSUSED */
 int
-Tcl_ScanObjCmd(dummy, interp, objc, objv)
-    ClientData dummy;    	/* Not used. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int objc;			/* Number of arguments. */
-    Tcl_Obj *CONST objv[];	/* Argument objects. */
+Tcl_ScanObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
     char *format;
     int numVars, nconversions, totalVars = -1;

@@ -213,10 +213,7 @@ UpdateScrollbar(WinScrollbar * scrollPtr)
  */
 
 static Window
-CreateProc(tkwin, parentWin, instanceData)
-    Tk_Window tkwin;		/* Token for window. */
-    Window parentWin;		/* Parent of new window. */
-    ClientData instanceData;	/* Scrollbar instance data. */
+CreateProc(Tk_Window tkwin, Window parentWin, ClientData instanceData)
 {
     DWORD style;
     Window window;
@@ -288,8 +285,7 @@ CreateProc(tkwin, parentWin, instanceData)
  */
 
 void
-TkpDisplayScrollbar(clientData)
-    ClientData clientData;	/* Information about window. */
+TkpDisplayScrollbar(ClientData clientData)
 {
     WinScrollbar *scrollPtr = (WinScrollbar *) clientData;
     Tk_Window tkwin = scrollPtr->info.tkwin;
@@ -412,9 +408,7 @@ UpdateScrollbarMetrics()
  */
 
 void
-TkpComputeScrollbarGeometry(scrollPtr)
-    register TkScrollbar *scrollPtr;	/* Scrollbar whose geometry may
-					 * have changed. */
+TkpComputeScrollbarGeometry(register TkScrollbar * scrollPtr)
 {
     int fieldLength, minThumbSize;
 
@@ -605,10 +599,7 @@ ScrollbarProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
  */
 
 void
-TkpConfigureScrollbar(scrollPtr)
-    register TkScrollbar *scrollPtr;	/* Information about widget;  may or
-					 * may not already have values for
-					 * some fields. */
+TkpConfigureScrollbar(register TkScrollbar * scrollPtr)
 {
 }
 
@@ -699,10 +690,7 @@ ModalLoopProc(Tk_Window tkwin, XEvent * eventPtr)
  */
 
 int
-TkpScrollbarPosition(scrollPtr, x, y)
-    register TkScrollbar *scrollPtr;	/* Scrollbar widget record. */
-    int x, y;				/* Coordinates within scrollPtr's
-					 * window. */
+TkpScrollbarPosition(register TkScrollbar * scrollPtr, int x, int y)
 {
     int length, width, tmp;
 

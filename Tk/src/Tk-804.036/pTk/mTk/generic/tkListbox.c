@@ -478,11 +478,7 @@ static Tk_ClassProcs listboxClass = {
  */
 
 int
-Tk_ListboxObjCmd(clientData, interp, objc, objv)
-    ClientData clientData;	/* NULL. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int objc;			/* Number of arguments. */
-    Tcl_Obj *CONST objv[];	/* Argument objects. */
+Tk_ListboxObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
     register Listbox *listPtr;
     Tk_Window tkwin;
@@ -602,11 +598,7 @@ Tk_ListboxObjCmd(clientData, interp, objc, objv)
  */
 
 static int
-ListboxWidgetObjCmd(clientData, interp, objc, objv)
-    ClientData clientData;		/* Information about listbox widget. */
-    Tcl_Interp *interp;			/* Current interpreter. */
-    int objc;				/* Number of arguments. */
-    Tcl_Obj *CONST objv[];		/* Arguments as Tcl_Obj's. */
+ListboxWidgetObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
     register Listbox *listPtr = (Listbox *) clientData;
     int cmdIndex, index;
@@ -1095,10 +1087,7 @@ ListboxWidgetObjCmd(clientData, interp, objc, objv)
  */
 
 static int
-ListboxBboxSubCmd(interp, listPtr, index)
-    Tcl_Interp *interp;          /* Pointer to the calling Tcl interpreter */
-    Listbox *listPtr;            /* Information about the listbox */
-    int index;                   /* Index of the element to get bbox info on */
+ListboxBboxSubCmd(Tcl_Interp * interp, Listbox * listPtr, int index)
 {
     int lastVisibleIndex;
     /* Determine the index of the last visible item in the listbox */
@@ -1156,11 +1145,7 @@ ListboxBboxSubCmd(interp, listPtr, index)
  */
 
 static int
-ListboxSelectionSubCmd(interp, listPtr, objc, objv)
-    Tcl_Interp *interp;          /* Pointer to the calling Tcl interpreter */
-    Listbox *listPtr;            /* Information about the listbox */
-    int objc;                    /* Number of arguments in the objv array */
-    Tcl_Obj *CONST objv[];       /* Array of arguments to the procedure */
+ListboxSelectionSubCmd(Tcl_Interp * interp, Listbox * listPtr, int objc, Tcl_Obj *CONST objv[])
 {
     int selCmdIndex, first, last;
     int result = TCL_OK;
@@ -1250,11 +1235,7 @@ ListboxSelectionSubCmd(interp, listPtr, objc, objv)
  */
 
 static int
-ListboxXviewSubCmd(interp, listPtr, objc, objv)
-    Tcl_Interp *interp;          /* Pointer to the calling Tcl interpreter */
-    Listbox *listPtr;            /* Information about the listbox */
-    int objc;                    /* Number of arguments in the objv array */
-    Tcl_Obj *CONST objv[];       /* Array of arguments to the procedure */
+ListboxXviewSubCmd(Tcl_Interp * interp, Listbox * listPtr, int objc, Tcl_Obj *CONST objv[])
 {
 
     int index, count, type, windowWidth, windowUnits;
@@ -1324,11 +1305,7 @@ ListboxXviewSubCmd(interp, listPtr, objc, objv)
  */
 
 static int
-ListboxYviewSubCmd(interp, listPtr, objc, objv)
-    Tcl_Interp *interp;          /* Pointer to the calling Tcl interpreter */
-    Listbox *listPtr;            /* Information about the listbox */
-    int objc;                    /* Number of arguments in the objv array */
-    Tcl_Obj *CONST objv[];       /* Array of arguments to the procedure */
+ListboxYviewSubCmd(Tcl_Interp * interp, Listbox * listPtr, int objc, Tcl_Obj *CONST objv[])
 {
     int index, count, type;
     double fraction, fraction2;
@@ -1394,11 +1371,7 @@ ListboxYviewSubCmd(interp, listPtr, objc, objv)
  */
 
 static ItemAttr *
-ListboxGetItemAttributes(interp, listPtr, index)
-    Tcl_Interp *interp;          /* Pointer to the calling Tcl interpreter */
-    Listbox *listPtr;            /* Information about the listbox */
-    int index;                   /* Index of the item to retrieve attributes
-				  * for */
+ListboxGetItemAttributes(Tcl_Interp * interp, Listbox * listPtr, int index)
 {
     int new;
     Tcl_HashEntry *entry;
@@ -1438,8 +1411,7 @@ ListboxGetItemAttributes(interp, listPtr, index)
  */
 
 static void
-DestroyListbox(memPtr)
-    char *memPtr;	/* Info about listbox widget. */
+DestroyListbox(char * memPtr)
 {
     register Listbox *listPtr = (Listbox *) memPtr;
     Tcl_HashEntry *entry;
@@ -1511,9 +1483,7 @@ DestroyListbox(memPtr)
  */
 
 static void
-DestroyListboxOptionTables(clientData, interp)
-    ClientData clientData;	/* Pointer to the OptionTables struct */
-    Tcl_Interp *interp;		/* Pointer to the calling interp */
+DestroyListboxOptionTables(ClientData clientData, Tcl_Interp * interp)
 {
     ckfree((char *)clientData);
     return;
@@ -1541,13 +1511,7 @@ DestroyListboxOptionTables(clientData, interp)
  */
 
 static int
-ConfigureListbox(interp, listPtr, objc, objv, flags)
-    Tcl_Interp *interp;		/* Used for error reporting. */
-    register Listbox *listPtr;	/* Information about widget;  may or may
-				 * not already have values for some fields. */
-    int objc;			/* Number of valid entries in argv. */
-    Tcl_Obj *CONST objv[];	/* Arguments. */
-    int flags;			/* Flags to pass to Tk_ConfigureWidget. */
+ConfigureListbox(Tcl_Interp * interp, register Listbox * listPtr, int objc, Tcl_Obj *CONST objv[], int flags)
 {
     Tk_SavedOptions savedOptions;
     Tcl_Obj *oldListObj = NULL;
@@ -1696,14 +1660,7 @@ ConfigureListbox(interp, listPtr, objc, objv, flags)
  */
 
 static int
-ConfigureListboxItem(interp, listPtr, attrs, objc, objv, index)
-    Tcl_Interp *interp;		/* Used for error reporting. */
-    register Listbox *listPtr;	/* Information about widget;  may or may
-				 * not already have values for some fields. */
-    ItemAttr *attrs;		/* Information about the item to configure */
-    int objc;			/* Number of valid entries in argv. */
-    Tcl_Obj *CONST objv[];	/* Arguments. */
-    int index;			/* Index of the listbox item being configure */
+ConfigureListboxItem(Tcl_Interp * interp, register Listbox * listPtr, ItemAttr * attrs, int objc, Tcl_Obj *CONST objv[], int index)
 {
     Tk_SavedOptions savedOptions;
 
@@ -1741,8 +1698,7 @@ ConfigureListboxItem(interp, listPtr, attrs, objc, objv, index)
  */
 
 static void
-ListboxWorldChanged(instanceData)
-    ClientData instanceData;	/* Information about widget. */
+ListboxWorldChanged(ClientData instanceData)
 {
     XGCValues gcValues;
     GC gc;
@@ -1817,8 +1773,7 @@ ListboxWorldChanged(instanceData)
  */
 
 static void
-DisplayListbox(clientData)
-    ClientData clientData;	/* Information about window. */
+DisplayListbox(ClientData clientData)
 {
     register Listbox *listPtr = (Listbox *) clientData;
     register Tk_Window tkwin = listPtr->tkwin;
@@ -2151,19 +2106,7 @@ DisplayListbox(clientData)
  */
 
 static void
-ListboxComputeGeometry(listPtr, fontChanged, maxIsStale, updateGrid)
-    Listbox *listPtr;		/* Listbox whose geometry is to be
-				 * recomputed. */
-    int fontChanged;		/* Non-zero means the font may have changed
-				 * so per-element width information also
-				 * has to be computed. */
-    int maxIsStale;		/* Non-zero means the "maxWidth" field may
-				 * no longer be up-to-date and must
-				 * be recomputed.  If fontChanged is 1 then
-				 * this must be 1. */
-    int updateGrid;		/* Non-zero means call Tk_SetGrid or
-				 * Tk_UnsetGrid to update gridding for
-				 * the window. */
+ListboxComputeGeometry(Listbox * listPtr, int fontChanged, int maxIsStale, int updateGrid)
 {
     int width, height, pixelWidth, pixelHeight;
     Tk_FontMetrics fm;
@@ -2245,13 +2188,7 @@ ListboxComputeGeometry(listPtr, fontChanged, maxIsStale, updateGrid)
  */
 
 static int
-ListboxInsertSubCmd(listPtr, index, objc, objv)
-    register Listbox *listPtr;	/* Listbox that is to get the new
-				 * elements. */
-    int index;			/* Add the new elements before this
-				 * element. */
-    int objc;			/* Number of new elements to add. */
-    Tcl_Obj *CONST objv[];	/* New elements (one per entry). */
+ListboxInsertSubCmd(register Listbox * listPtr, int index, int objc, Tcl_Obj *CONST objv[])
 {
     int i, oldMaxWidth;
     Tcl_Obj *newListObj;
@@ -2373,10 +2310,7 @@ ListboxInsertSubCmd(listPtr, index, objc, objv)
  */
 
 static int
-ListboxDeleteSubCmd(listPtr, first, last)
-    register Listbox *listPtr;	/* Listbox widget to modify. */
-    int first;			/* Index of first element to delete. */
-    int last;			/* Index of last element to delete. */
+ListboxDeleteSubCmd(register Listbox * listPtr, int first, int last)
 {
     int count, i, widthChanged;
     Tcl_Obj *newListObj;
@@ -2537,9 +2471,7 @@ ListboxDeleteSubCmd(listPtr, first, last)
  */
 
 static void
-ListboxEventProc(clientData, eventPtr)
-    ClientData clientData;	/* Information about window. */
-    XEvent *eventPtr;		/* Information about event. */
+ListboxEventProc(ClientData clientData, XEvent * eventPtr)
 {
     Listbox *listPtr = (Listbox *) clientData;
 
@@ -2614,8 +2546,7 @@ ListboxEventProc(clientData, eventPtr)
  */
 
 static void
-ListboxCmdDeletedProc(clientData)
-    ClientData clientData;	/* Pointer to widget record for widget. */
+ListboxCmdDeletedProc(ClientData clientData)
 {
     Listbox *listPtr = (Listbox *) clientData;
 
@@ -2651,16 +2582,7 @@ ListboxCmdDeletedProc(clientData)
  */
 
 static int
-GetListboxIndex(interp, listPtr, indexObj, endIsSize, indexPtr)
-    Tcl_Interp *interp;		/* For error messages. */
-    Listbox *listPtr;		/* Listbox for which the index is being
-				 * specified. */
-    Tcl_Obj *indexObj;		/* Specifies an element in the listbox. */
-    int endIsSize;		/* If 1, "end" refers to the number of
-				 * entries in the listbox.  If 0, "end"
-				 * refers to 1 less than the number of
-				 * entries. */
-    int *indexPtr;		/* Where to store converted index. */
+GetListboxIndex(Tcl_Interp * interp, Listbox * listPtr, Tcl_Obj * indexObj, int endIsSize, int * indexPtr)
 {
     int result;
     int index;
@@ -2754,11 +2676,7 @@ GetListboxIndex(interp, listPtr, indexObj, endIsSize, indexPtr)
  */
 
 static void
-ChangeListboxView(listPtr, index)
-    register Listbox *listPtr;		/* Information about widget. */
-    int index;				/* Index of element in listPtr
-					 * that should now appear at the
-					 * top of the listbox. */
+ChangeListboxView(register Listbox * listPtr, int index)
 {
     if (index >= (listPtr->nElements - listPtr->fullLines)) {
 	index = listPtr->nElements - listPtr->fullLines;
@@ -2791,10 +2709,7 @@ ChangeListboxView(listPtr, index)
  */
 
 static void
-ChangeListboxOffset(listPtr, offset)
-    register Listbox *listPtr;		/* Information about widget. */
-    int offset;				/* Desired new "xOffset" for
-					 * listbox. */
+ChangeListboxOffset(register Listbox * listPtr, int offset)
 {
     int maxOffset;
 
@@ -2842,12 +2757,7 @@ ChangeListboxOffset(listPtr, offset)
  */
 
 static void
-ListboxScanTo(listPtr, x, y)
-    register Listbox *listPtr;		/* Information about widget. */
-    int x;				/* X-coordinate to use for scan
-					 * operation. */
-    int y;				/* Y-coordinate to use for scan
-					 * operation. */
+ListboxScanTo(register Listbox * listPtr, int x, int y)
 {
     int newTopIndex, newOffset, maxIndex, maxOffset;
 
@@ -2915,9 +2825,7 @@ ListboxScanTo(listPtr, x, y)
  */
 
 static int
-NearestListboxElement(listPtr, y)
-    register Listbox *listPtr;		/* Information about widget. */
-    int y;				/* Y-coordinate in listPtr's window. */
+NearestListboxElement(register Listbox * listPtr, int y)
 {
     int index;
 
@@ -2956,14 +2864,7 @@ NearestListboxElement(listPtr, y)
  */
 
 static int
-ListboxSelect(listPtr, first, last, select)
-    register Listbox *listPtr;		/* Information about widget. */
-    int first;				/* Index of first element to
-					 * select or deselect. */
-    int last;				/* Index of last element to
-					 * select or deselect. */
-    int select;				/* 1 means select items, 0 means
-					 * deselect them. */
+ListboxSelect(register Listbox * listPtr, int first, int last, int select)
 {
     int i, firstRedisplay, increment, oldCount;
     Tcl_HashEntry *entry;
@@ -3050,15 +2951,7 @@ ListboxSelect(listPtr, first, last, select)
  */
 
 static int
-ListboxFetchSelection(clientData, offset, buffer, maxBytes)
-    ClientData clientData;		/* Information about listbox widget. */
-    int offset;				/* Offset within selection of first
-					 * byte to be returned. */
-    char *buffer;			/* Location in which to place
-					 * selection. */
-    int maxBytes;			/* Maximum number of bytes to place
-					 * at buffer, not including terminating
-					 * NULL character. */
+ListboxFetchSelection(ClientData clientData, int offset, char * buffer, int maxBytes)
 {
     register Listbox *listPtr = (Listbox *) clientData;
     Tcl_DString selection;
@@ -3137,8 +3030,7 @@ ListboxFetchSelection(clientData, offset, buffer, maxBytes)
  */
 
 static void
-ListboxLostSelection(clientData)
-    ClientData clientData;		/* Information about listbox widget. */
+ListboxLostSelection(ClientData clientData)
 {
     register Listbox *listPtr = (Listbox *) clientData;
 
@@ -3165,14 +3057,7 @@ ListboxLostSelection(clientData)
  */
 
 static void
-EventuallyRedrawRange(listPtr, first, last)
-    register Listbox *listPtr;		/* Information about widget. */
-    int first;				/* Index of first element in list
-					 * that needs to be redrawn. */
-    int last;				/* Index of last element in list
-					 * that needs to be redrawn.  May
-					 * be less than first;
-					 * these just bracket a range. */
+EventuallyRedrawRange(register Listbox * listPtr, int first, int last)
 {
     /* We don't have to register a redraw callback if one is already pending,
      * or if the window doesn't exist, or if the window isn't mapped */
@@ -3206,8 +3091,7 @@ EventuallyRedrawRange(listPtr, first, last)
  */
 
 static void
-ListboxUpdateVScrollbar(listPtr)
-    register Listbox *listPtr;		/* Information about widget. */
+ListboxUpdateVScrollbar(register Listbox * listPtr)
 {
     char string[TCL_DOUBLE_SPACE * 2];
     double first, last;
@@ -3265,8 +3149,7 @@ ListboxUpdateVScrollbar(listPtr)
  */
 
 static void
-ListboxUpdateHScrollbar(listPtr)
-    register Listbox *listPtr;		/* Information about widget. */
+ListboxUpdateHScrollbar(register Listbox * listPtr)
 {
     char string[TCL_DOUBLE_SPACE * 2];
     int result, windowWidth;
@@ -3322,12 +3205,7 @@ ListboxUpdateHScrollbar(listPtr)
  */
 
 static char *
-ListboxListVarProc(clientData, interp, name1, name2, flags)
-    ClientData clientData;      /* Information about button. */
-    Tcl_Interp *interp;         /* Interpreter containing variable. */
-    Tcl_Obj *name1;             /* Not used. */
-    CONST char *name2;          /* Not used. */
-    int flags;                  /* Information about what happened. */
+ListboxListVarProc(ClientData clientData, Tcl_Interp * interp, Tcl_Obj * name1, CONST char * name2, int flags)
 {
     Listbox *listPtr = (Listbox *)clientData;
     Tcl_Obj *oldListObj, *varListObj;

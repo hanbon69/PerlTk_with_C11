@@ -278,16 +278,7 @@ Tk_ConfigureWidget(interp, tkwin, specs, argc, argv, widgRec, flags)
  */
 
 static Tk_ConfigSpec *
-FindConfigSpec(interp, specs, argvName, needFlags, hateFlags)
-    Tcl_Interp *interp;		/* Used for reporting errors. */
-    Tk_ConfigSpec *specs;	/* Pointer to table of configuration
-				 * specifications for a widget. */
-    CONST char *argvName;	/* Name (suitable for use in a "config"
-				 * command) identifying particular option. */
-    int needFlags;		/* Flags that must be present in matching
-				 * entry. */
-    int hateFlags;		/* Flags that must NOT be present in
-				 * matching entry. */
+FindConfigSpec(Tcl_Interp * interp, Tk_ConfigSpec * specs, CONST char * argvName, int needFlags, int hateFlags)
 {
     register Tk_ConfigSpec *specPtr;
     register char c;		/* First character of current argument. */
@@ -382,17 +373,7 @@ FindConfigSpec(interp, specs, argvName, needFlags, hateFlags)
  */
 
 static int
-DoConfig(interp, tkwin, specPtr, value, valueIsUid, widgRec)
-    Tcl_Interp *interp;		/* Interpreter for error reporting. */
-    Tk_Window tkwin;		/* Window containing widget (needed to
-				 * set up X resources). */
-    Tk_ConfigSpec *specPtr;	/* Specifier to apply. */
-    Tcl_Obj *value;		/* Value to use to fill in widgRec. */
-    int valueIsUid;		/* Non-zero means value is a Tk_Uid;
-				 * zero means it's an ordinary string. */
-    char *widgRec;		/* Record whose fields are to be
-				 * modified.  Values must be properly
-				 * initialized. */
+DoConfig(Tcl_Interp * interp, Tk_Window tkwin, Tk_ConfigSpec * specPtr, Tcl_Obj * value, int valueIsUid, char * widgRec)
 {
     char *ptr;
     Tk_Uid uid;
@@ -704,18 +685,7 @@ DoConfig(interp, tkwin, specPtr, value, valueIsUid, widgRec)
  */
 
 int
-Tk_ConfigureInfo(interp, tkwin, specs, widgRec, argvName, flags)
-    Tcl_Interp *interp;		/* Interpreter for error reporting. */
-    Tk_Window tkwin;		/* Window corresponding to widgRec. */
-    Tk_ConfigSpec *specs;	/* Describes legal options. */
-    char *widgRec;		/* Record whose fields contain current
-				 * values for options. */
-    CONST char *argvName;	/* If non-NULL, indicates a single option
-				 * whose info is to be returned.  Otherwise
-				 * info is returned for all options. */
-    int flags;			/* Used to specify additional flags
-				 * that must be present in config specs
-				 * for them to be considered. */
+Tk_ConfigureInfo(Tcl_Interp * interp, Tk_Window tkwin, Tk_ConfigSpec * specs, char * widgRec, CONST char * argvName, int flags)
 {
     register Tk_ConfigSpec *specPtr;
     int needFlags, hateFlags;
@@ -792,14 +762,7 @@ Tk_ConfigureInfo(interp, tkwin, specs, widgRec, argvName, flags)
  */
 
 static Tcl_Obj *
-FormatConfigInfo(interp, tkwin, specPtr, widgRec)
-    Tcl_Interp *interp;			/* Interpreter to use for things
-					 * like floating-point precision. */
-    Tk_Window tkwin;			/* Window corresponding to widget. */
-    register Tk_ConfigSpec *specPtr;	/* Pointer to information describing
-					 * option. */
-    char *widgRec;			/* Pointer to record holding current
-					 * values of info for widget. */
+FormatConfigInfo(Tcl_Interp * interp, Tk_Window tkwin, register Tk_ConfigSpec * specPtr, char * widgRec)
 {
     Tcl_Obj *args[5];
     Tcl_FreeProc *freeProc = (Tcl_FreeProc *) NULL;
@@ -854,16 +817,7 @@ FormatConfigInfo(interp, tkwin, specPtr, widgRec)
  */
 
 static Tcl_Obj *
-FormatConfigValue(interp, tkwin, specPtr, widgRec, freeProcPtr)
-    Tcl_Interp *interp;		/* Interpreter for use in real conversions. */
-    Tk_Window tkwin;		/* Window corresponding to widget. */
-    Tk_ConfigSpec *specPtr;	/* Pointer to information describing option.
-				 * Must not point to a synonym option. */
-    char *widgRec;		/* Pointer to record holding current
-				 * values of info for widget. */
-    Tcl_FreeProc **freeProcPtr;	/* Pointer to word to fill in with address
-				 * of procedure to free the result, or NULL
-				 * if result is static. */
+FormatConfigValue(Tcl_Interp * interp, Tk_Window tkwin, Tk_ConfigSpec * specPtr, char * widgRec, Tcl_FreeProc ** freeProcPtr)
 {
     CONST char *ptr;
     Tcl_Obj *result = NULL;
@@ -1004,17 +958,7 @@ FormatConfigValue(interp, tkwin, specPtr, widgRec, freeProcPtr)
  */
 
 int
-Tk_ConfigureValue(interp, tkwin, specs, widgRec, argvName, flags)
-    Tcl_Interp *interp;		/* Interpreter for error reporting. */
-    Tk_Window tkwin;		/* Window corresponding to widgRec. */
-    Tk_ConfigSpec *specs;	/* Describes legal options. */
-    char *widgRec;		/* Record whose fields contain current
-				 * values for options. */
-    CONST char *argvName;	/* Gives the command-line name for the
-				 * option whose value is to be returned. */
-    int flags;			/* Used to specify additional flags
-				 * that must be present in config specs
-				 * for them to be considered. */
+Tk_ConfigureValue(Tcl_Interp * interp, Tk_Window tkwin, Tk_ConfigSpec * specs, char * widgRec, CONST char * argvName, int flags)
 {
     Tk_ConfigSpec *specPtr;
     int needFlags, hateFlags;
@@ -1058,15 +1002,7 @@ Tk_ConfigureValue(interp, tkwin, specs, widgRec, argvName, flags)
 
 	/* ARGSUSED */
 void
-Tk_FreeOptions(specs, widgRec, display, needFlags)
-    Tk_ConfigSpec *specs;	/* Describes legal options. */
-    char *widgRec;		/* Record whose fields contain current
-				 * values for options. */
-    Display *display;		/* X display; needed for freeing some
-				 * resources. */
-    int needFlags;		/* Used to specify additional flags
-				 * that must be present in config specs
-				 * for them to be considered. */
+Tk_FreeOptions(Tk_ConfigSpec * specs, char * widgRec, Display * display, int needFlags)
 {
     register Tk_ConfigSpec *specPtr;
     char *ptr;

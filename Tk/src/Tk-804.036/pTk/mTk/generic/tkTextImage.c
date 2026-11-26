@@ -128,13 +128,7 @@ static Tk_ConfigSpec configSpecs[] = {
  */
 
 int
-TkTextImageCmd(textPtr, interp, argc, argv)
-    register TkText *textPtr;	/* Information about text widget. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings.  Someone else has already
-				 * parsed this command enough to know that
-				 * argv[1] is "image". */
+TkTextImageCmd(register TkText * textPtr, Tcl_Interp * interp, int argc, char ** argv)
 {
     size_t length;
     register TkTextSegment *eiPtr;
@@ -298,13 +292,7 @@ TkTextImageCmd(textPtr, interp, argc, argv)
  */
 
 static int
-EmbImageConfigure(textPtr, eiPtr, argc, argv)
-    TkText *textPtr;		/* Information about text widget that
-				 * contains embedded image. */
-    TkTextSegment *eiPtr;	/* Embedded image to be configured. */
-    int argc;			/* Number of strings in argv. */
-    char **argv;		/* Array of strings describing configuration
-				 * options. */
+EmbImageConfigure(TkText * textPtr, TkTextSegment * eiPtr, int argc, char ** argv)
 {
     Tk_Image image;
     Tcl_DString newName;
@@ -419,14 +407,7 @@ EmbImageConfigure(textPtr, eiPtr, argc, argv)
 
 	/* ARGSUSED */
 static int
-AlignParseProc(clientData, interp, tkwin, valuearg, widgRec, offset)
-    ClientData clientData;		/* Not used.*/
-    Tcl_Interp *interp;			/* Used for reporting errors. */
-    Tk_Window tkwin;			/* Window for text widget. */
-    Tcl_Obj *valuearg;			/* Value of option. */
-    char *widgRec;			/* Pointer to TkTextEmbWindow
-					 * structure. */
-    int offset;				/* Offset into item (ignored). */
+AlignParseProc(ClientData clientData, Tcl_Interp * interp, Tk_Window tkwin, Tcl_Obj * valuearg, char * widgRec, int offset)
 {
     char *value = Tcl_GetString(valuearg);
     register TkTextEmbImage *embPtr = (TkTextEmbImage *) widgRec;
@@ -469,15 +450,7 @@ AlignParseProc(clientData, interp, tkwin, valuearg, widgRec, offset)
 
 	/* ARGSUSED */
 Tcl_Obj *
-AlignPrintProc(clientData, tkwin, widgRec, offset, freeProcPtr)
-    ClientData clientData;		/* Ignored. */
-    Tk_Window tkwin;			/* Window for text widget. */
-    char *widgRec;			/* Pointer to TkTextEmbImage
-					 * structure. */
-    int offset;				/* Ignored. */
-    Tcl_FreeProc **freeProcPtr;		/* Pointer to variable to fill in with
-					 * information about how to reclaim
-					 * storage for return string. */
+AlignPrintProc(ClientData clientData, Tk_Window tkwin, char * widgRec, int offset, Tcl_FreeProc ** freeProcPtr)
 {
     Tcl_Obj * result = NULL;
     *freeProcPtr = (Tcl_FreeProc *) NULL;
@@ -520,12 +493,7 @@ AlignPrintProc(clientData, tkwin, widgRec, offset, freeProcPtr)
 
 	/* ARGSUSED */
 static int
-EmbImageDeleteProc(eiPtr, linePtr, treeGone)
-    TkTextSegment *eiPtr;		/* Segment being deleted. */
-    TkTextLine *linePtr;		/* Line containing segment. */
-    int treeGone;			/* Non-zero means the entire tree is
-					 * being deleted, so everything must
-					 * get cleaned up. */
+EmbImageDeleteProc(TkTextSegment * eiPtr, TkTextLine * linePtr, int treeGone)
 {
     Tcl_HashEntry *hPtr;
 
@@ -571,9 +539,7 @@ EmbImageDeleteProc(eiPtr, linePtr, treeGone)
  */
 
 static TkTextSegment *
-EmbImageCleanupProc(eiPtr, linePtr)
-    TkTextSegment *eiPtr;		/* Mark segment that's being moved. */
-    TkTextLine *linePtr;		/* Line that now contains segment. */
+EmbImageCleanupProc(TkTextSegment * eiPtr, TkTextLine * linePtr)
 {
     eiPtr->body.ei.linePtr = linePtr;
     return eiPtr;
@@ -687,9 +653,7 @@ EmbImageLayoutProc(textPtr, indexPtr, eiPtr, offset, maxX, maxChars,
  */
 
 static void
-EmbImageCheckProc(eiPtr, linePtr)
-    TkTextSegment *eiPtr;		/* Segment to check. */
-    TkTextLine *linePtr;		/* Line containing segment. */
+EmbImageCheckProc(TkTextSegment * eiPtr, TkTextLine * linePtr)
 {
     if (eiPtr->nextPtr == NULL) {
 	panic("EmbImageCheckProc: embedded image is last segment in line");
@@ -719,22 +683,7 @@ EmbImageCheckProc(eiPtr, linePtr)
  */
 
 static void
-EmbImageDisplayProc(chunkPtr, x, y, lineHeight, baseline, display, dst, screenY)
-    TkTextDispChunk *chunkPtr;		/* Chunk that is to be drawn. */
-    int x;				/* X-position in dst at which to
-					 * draw this chunk (differs from
-					 * the x-position in the chunk because
-					 * of scrolling). */
-    int y;				/* Top of rectangular bounding box
-					 * for line: tells where to draw this
-					 * chunk in dst (x-position is in
-					 * the chunk itself). */
-    int lineHeight;			/* Total height of line. */
-    int baseline;			/* Offset of baseline from y. */
-    Display *display;			/* Display to use for drawing. */
-    Drawable dst;			/* Pixmap or window in which to draw */
-    int screenY;			/* Y-coordinate in text window that
-					 * corresponds to y. */
+EmbImageDisplayProc(TkTextDispChunk * chunkPtr, int x, int y, int lineHeight, int baseline, Display * display, Drawable dst, int screenY)
 {
     TkTextSegment *eiPtr = (TkTextSegment *) chunkPtr->clientData;
     int lineX, imageX, imageY, width, height;
@@ -850,10 +799,7 @@ EmbImageBboxProc(chunkPtr, index, y, lineHeight, baseline, xPtr, yPtr,
  */
 
 int
-TkTextImageIndex(textPtr, name, indexPtr)
-    TkText *textPtr;		/* Text widget containing image. */
-    CONST char *name;			/* Name of image. */
-    TkTextIndex *indexPtr;	/* Index information gets stored here. */
+TkTextImageIndex(TkText * textPtr, CONST char * name, TkTextIndex * indexPtr)
 {
     Tcl_HashEntry *hPtr;
     TkTextSegment *eiPtr;

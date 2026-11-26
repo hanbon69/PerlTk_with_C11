@@ -61,11 +61,7 @@ Tcl_ObjType tclProcBodyType = {
 
 	/* ARGSUSED */
 int
-Tcl_ProcObjCmd(dummy, interp, objc, objv)
-    ClientData dummy;		/* Not used. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int objc;			/* Number of arguments. */
-    Tcl_Obj *CONST objv[];	/* Argument objects. */
+Tcl_ProcObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
     register Interp *iPtr = (Interp *) interp;
     Proc *procPtr;
@@ -230,13 +226,7 @@ Tcl_ProcObjCmd(dummy, interp, objc, objv)
  *----------------------------------------------------------------------
  */
 int
-TclCreateProc(interp, nsPtr, procName, argsPtr, bodyPtr, procPtrPtr)
-    Tcl_Interp *interp;         /* interpreter containing proc */
-    Namespace *nsPtr;           /* namespace containing this proc */
-    CONST char *procName;       /* unqualified name of this proc */
-    Tcl_Obj *argsPtr;           /* description of arguments */
-    Tcl_Obj *bodyPtr;           /* command body */
-    Proc **procPtrPtr;          /* returns:  pointer to proc data */
+TclCreateProc(Tcl_Interp * interp, Namespace * nsPtr, CONST char * procName, Tcl_Obj * argsPtr, Tcl_Obj * bodyPtr, Proc ** procPtrPtr)
 {
     Interp *iPtr = (Interp*)interp;
     CONST char **argArray = NULL;
@@ -550,11 +540,7 @@ procError:
  */
 
 int
-TclGetFrame(interp, string, framePtrPtr)
-    Tcl_Interp *interp;		/* Interpreter in which to find frame. */
-    CONST char *string;		/* String describing frame. */
-    CallFrame **framePtrPtr;	/* Store pointer to frame here (or NULL
-				 * if global frame indicated). */
+TclGetFrame(Tcl_Interp * interp, CONST char * string, CallFrame ** framePtrPtr)
 {
     register Interp *iPtr = (Interp *) interp;
     int curLevel, level, result;
@@ -627,11 +613,7 @@ TclGetFrame(interp, string, framePtrPtr)
 
 	/* ARGSUSED */
 int
-Tcl_UplevelObjCmd(dummy, interp, objc, objv)
-    ClientData dummy;		/* Not used. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int objc;			/* Number of arguments. */
-    Tcl_Obj *CONST objv[];	/* Argument objects. */
+Tcl_UplevelObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
     register Interp *iPtr = (Interp *) interp;
     char *optLevel;
@@ -722,9 +704,7 @@ Tcl_UplevelObjCmd(dummy, interp, objc, objv)
  */
 
 Proc *
-TclFindProc(iPtr, procName)
-    Interp *iPtr;		/* Interpreter in which to look. */
-    CONST char *procName;		/* Name of desired procedure. */
+TclFindProc(Interp * iPtr, CONST char * procName)
 {
     Tcl_Command cmd;
     Tcl_Command origCmd;
@@ -766,8 +746,7 @@ TclFindProc(iPtr, procName)
  */
 
 Proc *
-TclIsProc(cmdPtr)
-    Command *cmdPtr;		/* Command to test. */
+TclIsProc(Command * cmdPtr)
 {
     Tcl_Command origCmd;
 
@@ -799,14 +778,7 @@ TclIsProc(cmdPtr)
  */
 
 int
-TclProcInterpProc(clientData, interp, argc, argv)
-    ClientData clientData;	/* Record describing procedure to be
-				 * interpreted. */
-    Tcl_Interp *interp;		/* Interpreter in which procedure was
-				 * invoked. */
-    int argc;			/* Count of number of arguments to this
-				 * procedure. */
-    register CONST char **argv;	/* Argument values. */
+TclProcInterpProc(ClientData clientData, Tcl_Interp * interp, int argc, register CONST char ** argv)
 {
     register Tcl_Obj *objPtr;
     register int i;
@@ -892,14 +864,7 @@ TclProcInterpProc(clientData, interp, argc, argv)
  */
 
 int
-TclObjInterpProc(clientData, interp, objc, objv)
-    ClientData clientData; 	 /* Record describing procedure to be
-				  * interpreted. */
-    register Tcl_Interp *interp; /* Interpreter in which procedure was
-				  * invoked. */
-    int objc;			 /* Count of number of arguments to this
-				  * procedure. */
-    Tcl_Obj *CONST objv[];	 /* Argument value objects. */
+TclObjInterpProc(ClientData clientData, register Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
     Interp *iPtr = (Interp *) interp;
     register Proc *procPtr = (Proc *) clientData;
@@ -1125,15 +1090,7 @@ TclObjInterpProc(clientData, interp, objc, objv)
  */
 
 int
-TclProcCompileProc(interp, procPtr, bodyPtr, nsPtr, description, procName)
-    Tcl_Interp *interp;		/* Interpreter containing procedure. */
-    Proc *procPtr;		/* Data associated with procedure. */
-    Tcl_Obj *bodyPtr;		/* Body of proc. (Usually procPtr->bodyPtr,
- 				 * but could be any code fragment compiled
- 				 * in the context of this procedure.) */
-    Namespace *nsPtr;		/* Namespace containing procedure. */
-    CONST char *description;	/* string describing this body of code. */
-    CONST char *procName;	/* Name of this procedure. */
+TclProcCompileProc(Tcl_Interp * interp, Proc * procPtr, Tcl_Obj * bodyPtr, Namespace * nsPtr, CONST char * description, CONST char * procName)
 {
     Interp *iPtr = (Interp*)interp;
     int result;
@@ -1290,13 +1247,7 @@ TclProcCompileProc(interp, procPtr, bodyPtr, nsPtr, description, procName)
  */
 
 static int
-ProcessProcResultCode(interp, procName, nameLen, returnCode)
-    Tcl_Interp *interp;		/* The interpreter in which the procedure
-				 * was called and returned returnCode. */
-    char *procName;		/* Name of the procedure. Used for error
-				 * messages and trace information. */
-    int nameLen;		/* Number of bytes in procedure's name. */
-    int returnCode;		/* The unexpected result code. */
+ProcessProcResultCode(Tcl_Interp * interp, char * procName, int nameLen, int returnCode)
 {
     Interp *iPtr = (Interp *) interp;
     char msg[100 + TCL_INTEGER_SPACE];
@@ -1356,8 +1307,7 @@ ProcessProcResultCode(interp, procName, nameLen, returnCode)
  */
 
 void
-TclProcDeleteProc(clientData)
-    ClientData clientData;		/* Procedure to be deleted. */
+TclProcDeleteProc(ClientData clientData)
 {
     Proc *procPtr = (Proc *) clientData;
 
@@ -1386,8 +1336,7 @@ TclProcDeleteProc(clientData)
  */
 
 void
-TclProcCleanupProc(procPtr)
-    register Proc *procPtr;		/* Procedure to be deleted. */
+TclProcCleanupProc(register Proc * procPtr)
 {
     register CompiledLocal *localPtr;
     Tcl_Obj *bodyPtr = procPtr->bodyPtr;
@@ -1440,9 +1389,7 @@ TclProcCleanupProc(procPtr)
  */
 
 int
-TclUpdateReturnInfo(iPtr)
-    Interp *iPtr;		/* Interpreter for which TCL_RETURN
-				 * exception is being processed. */
+TclUpdateReturnInfo(Interp * iPtr)
 {
     int code;
     char *errorCode;
@@ -1535,9 +1482,7 @@ TclGetObjInterpProc()
  */
 
 Tcl_Obj *
-TclNewProcBodyObj(procPtr)
-    Proc *procPtr;	/* the Proc struct to store as the internal
-                         * representation. */
+TclNewProcBodyObj(Proc * procPtr)
 {
     Tcl_Obj *objPtr;
 
@@ -1575,9 +1520,7 @@ TclNewProcBodyObj(procPtr)
  *----------------------------------------------------------------------
  */
 
-static void ProcBodyDup(srcPtr, dupPtr)
-    Tcl_Obj *srcPtr;		/* object to copy */
-    Tcl_Obj *dupPtr;		/* target object for the duplication */
+static void ProcBodyDup(Tcl_Obj * srcPtr, Tcl_Obj * dupPtr)
 {
     Proc *procPtr = (Proc *) srcPtr->internalRep.otherValuePtr;
 
@@ -1605,8 +1548,7 @@ static void ProcBodyDup(srcPtr, dupPtr)
  */
 
 static void
-ProcBodyFree(objPtr)
-    Tcl_Obj *objPtr;		/* the object to clean up */
+ProcBodyFree(Tcl_Obj * objPtr)
 {
     Proc *procPtr = (Proc *) objPtr->internalRep.otherValuePtr;
     procPtr->refCount--;
@@ -1634,9 +1576,7 @@ ProcBodyFree(objPtr)
  */
 
 static int
-ProcBodySetFromAny(interp, objPtr)
-    Tcl_Interp *interp;			/* current interpreter */
-    Tcl_Obj *objPtr;			/* object pointer */
+ProcBodySetFromAny(Tcl_Interp * interp, Tcl_Obj * objPtr)
 {
     panic("called ProcBodySetFromAny");
 
@@ -1665,8 +1605,7 @@ ProcBodySetFromAny(interp, objPtr)
  */
 
 static void
-ProcBodyUpdateString(objPtr)
-    Tcl_Obj *objPtr;		/* the object to update */
+ProcBodyUpdateString(Tcl_Obj * objPtr)
 {
     panic("called ProcBodyUpdateString");
 }
@@ -1689,11 +1628,7 @@ ProcBodyUpdateString(objPtr)
  */
 
 static int
-TclCompileNoOp(interp, parsePtr, envPtr)
-    Tcl_Interp *interp;         /* Used for error reporting. */
-    Tcl_Parse *parsePtr;        /* Points to a parse structure for the
-                                 * command created by Tcl_ParseCommand. */
-    CompileEnv *envPtr;         /* Holds resulting instructions. */
+TclCompileNoOp(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envPtr)
 {
     Tcl_Token *tokenPtr;
     int i, code;

@@ -322,8 +322,7 @@ Tk_InitConsoleChannels(Tcl_Interp * interp)
  */
 
 int
-Tk_CreateConsoleWindow(interp)
-    Tcl_Interp *interp;			/* Interpreter to use for prompting. */
+Tk_CreateConsoleWindow(Tcl_Interp * interp)
 {
     Tcl_Interp *consoleInterp;
     ConsoleInfo *info;
@@ -401,11 +400,7 @@ Tk_CreateConsoleWindow(interp)
  */
 
 static int
-ConsoleOutput(instanceData, buf, toWrite, errorCode)
-    ClientData instanceData;		/* Indicates which device to use. */
-    CONST char *buf;			/* The data buffer. */
-    int toWrite;			/* How many bytes to write? */
-    int *errorCode;			/* Where to store error code. */
+ConsoleOutput(ClientData instanceData, CONST char * buf, int toWrite, int * errorCode)
 {
     ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
             Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
@@ -439,12 +434,7 @@ ConsoleOutput(instanceData, buf, toWrite, errorCode)
 
 	/* ARGSUSED */
 static int
-ConsoleInput(instanceData, buf, bufSize, errorCode)
-    ClientData instanceData;		/* Unused. */
-    char *buf;				/* Where to store data read. */
-    int bufSize;			/* How much space is available
-                                         * in the buffer? */
-    int *errorCode;			/* Where to store error code. */
+ConsoleInput(ClientData instanceData, char * buf, int bufSize, int * errorCode)
 {
     return 0;			/* Always return EOF. */
 }
@@ -467,9 +457,7 @@ ConsoleInput(instanceData, buf, bufSize, errorCode)
 
 	/* ARGSUSED */
 static int
-ConsoleClose(instanceData, interp)
-    ClientData instanceData;	/* Unused. */
-    Tcl_Interp *interp;		/* Unused. */
+ConsoleClose(ClientData instanceData, Tcl_Interp * interp)
 {
     ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
             Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
@@ -497,12 +485,7 @@ ConsoleClose(instanceData, interp)
 
 	/* ARGSUSED */
 static void
-ConsoleWatch(instanceData, mask)
-    ClientData instanceData;		/* Device ID for the channel. */
-    int mask;				/* OR-ed combination of
-                                         * TCL_READABLE, TCL_WRITABLE and
-                                         * TCL_EXCEPTION, for the events
-                                         * we are interested in. */
+ConsoleWatch(ClientData instanceData, int mask)
 {
 }
 
@@ -526,12 +509,7 @@ ConsoleWatch(instanceData, mask)
 
 	/* ARGSUSED */
 static int
-ConsoleHandle(instanceData, direction, handlePtr)
-    ClientData instanceData;	/* Device ID for the channel. */
-    int direction;		/* TCL_READABLE or TCL_WRITABLE to indicate
-				 * which direction of the channel is being
-				 * requested. */
-    ClientData *handlePtr;	/* Where to store handle */
+ConsoleHandle(ClientData instanceData, int direction, ClientData * handlePtr)
 {
     return TCL_ERROR;
 }
@@ -554,11 +532,7 @@ ConsoleHandle(instanceData, direction, handlePtr)
  */
 
 static int
-ConsoleCmd(clientData, interp, argc, argv)
-    ClientData clientData;		/* Not used. */
-    Tcl_Interp *interp;			/* Current interpreter. */
-    int argc;				/* Number of arguments. */
-    CONST char **argv;			/* Argument strings. */
+ConsoleCmd(ClientData clientData, Tcl_Interp * interp, int argc, CONST char ** argv)
 {
     ConsoleInfo *info = (ConsoleInfo *) clientData;
     char c;
@@ -631,11 +605,7 @@ ConsoleCmd(clientData, interp, argc, argv)
  */
 
 static int
-InterpreterCmd(clientData, interp, argc, argv)
-    ClientData clientData;		/* Not used. */
-    Tcl_Interp *interp;			/* Current interpreter. */
-    int argc;				/* Number of arguments. */
-    CONST char **argv;			/* Argument strings. */
+InterpreterCmd(ClientData clientData, Tcl_Interp * interp, int argc, CONST char ** argv)
 {
     ConsoleInfo *info = (ConsoleInfo *) clientData;
     char c;
@@ -766,12 +736,7 @@ ConsoleEventProc(ClientData clientData, XEvent * eventPtr)
  */
 
 void
-TkConsolePrint(interp, devId, buffer, size)
-    Tcl_Interp *interp;		/* Main interpreter. */
-    int devId;			/* TCL_STDOUT for stdout, TCL_STDERR for
-                                 * stderr. */
-    CONST char *buffer;		/* Text buffer. */
-    long size;			/* Size of text buffer. */
+TkConsolePrint(Tcl_Interp * interp, int devId, CONST char * buffer, long size)
 {
     Tcl_DString command, output;
     Tcl_CmdInfo cmdInfo;

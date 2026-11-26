@@ -180,10 +180,7 @@ InitBoxes()
  */
 
 void
-TkpButtonSetDefaults(specPtr)
-    Tk_OptionSpec *specPtr;	/* Points to an array of option specs,
-				 * terminated by one with type
-				 * TK_OPTION_END. */
+TkpButtonSetDefaults(Tk_OptionSpec * specPtr)
 {
     int width;
     ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
@@ -247,10 +244,7 @@ TkpCreateButton(Tk_Window tkwin)
  */
 
 static Window
-CreateProc(tkwin, parentWin, instanceData)
-    Tk_Window tkwin;		/* Token for window. */
-    Window parentWin;		/* Parent of new window. */
-    ClientData instanceData;	/* Button instance data. */
+CreateProc(Tk_Window tkwin, Window parentWin, ClientData instanceData)
 {
     Window window;
     HWND parent;
@@ -331,8 +325,7 @@ TkpDestroyButton(TkButton * butPtr)
  */
 
 void
-TkpDisplayButton(clientData)
-    ClientData clientData;	/* Information about widget. */
+TkpDisplayButton(ClientData clientData)
 {
     TkWinDCState state;
     HDC dc;
@@ -780,8 +773,7 @@ TkpDisplayButton(clientData)
  */
 
 void
-TkpComputeButtonGeometry(butPtr)
-    register TkButton *butPtr;	/* Button whose geometry may have changed. */
+TkpComputeButtonGeometry(register TkButton * butPtr)
 {
     int txtWidth, txtHeight;		/* Width and height of text */
     int imgWidth, imgHeight;		/* Width and height of image */

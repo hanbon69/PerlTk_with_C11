@@ -154,8 +154,7 @@ static void	ThreadExitProc _ANSI_ARGS_((ClientData clientData));
  */
 
 int
-TclThread_Init(interp)
-    Tcl_Interp *interp; /* The current Tcl interpreter */
+TclThread_Init(Tcl_Interp * interp)
 {
 
     Tcl_CreateObjCommand(interp,"testthread", Tcl_ThreadObjCmd,
@@ -195,11 +194,7 @@ TclThread_Init(interp)
 
 	/* ARGSUSED */
 int
-Tcl_ThreadObjCmd(dummy, interp, objc, objv)
-    ClientData dummy;			/* Not used. */
-    Tcl_Interp *interp;			/* Current interpreter. */
-    int objc;				/* Number of arguments. */
-    Tcl_Obj *CONST objv[];		/* Argument objects. */
+Tcl_ThreadObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
     int option;
@@ -403,10 +398,7 @@ Tcl_ThreadObjCmd(dummy, interp, objc, objv)
 
 	/* ARGSUSED */
 int
-TclCreateThread(interp, script, joinable)
-    Tcl_Interp *interp;			/* Current interpreter. */
-    char *script;			/* Script to execute */
-    int         joinable;		/* Flag, joinable thread or not */
+TclCreateThread(Tcl_Interp * interp, char * script, int joinable)
 {
     ThreadCtrl ctrl;
     Tcl_ThreadId id;
@@ -541,8 +533,7 @@ NewTestThread(ClientData clientData)
  *------------------------------------------------------------------------
  */
 static void
-ThreadErrorProc(interp)
-    Tcl_Interp *interp;		/* Interp that failed */
+ThreadErrorProc(Tcl_Interp * interp)
 {
     Tcl_Channel errChannel;
     CONST char *errorInfo, *argv[3];
@@ -685,11 +676,7 @@ TclThreadList(Tcl_Interp * interp)
  *------------------------------------------------------------------------
  */
 int
-TclThreadSend(interp, id, script, wait)
-    Tcl_Interp *interp;		/* The current interpreter. */
-    Tcl_ThreadId id;		/* Thread Id of other interpreter. */
-    char *script;		/* The script to evaluate. */
-    int wait;			/* If 1, we block for the result. */
+TclThreadSend(Tcl_Interp * interp, Tcl_ThreadId id, char * script, int wait)
 {
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
     ThreadEvent *threadEventPtr;
@@ -840,9 +827,7 @@ TclThreadSend(interp, id, script, wait)
  *------------------------------------------------------------------------
  */
 static int
-ThreadEventProc(evPtr, mask)
-    Tcl_Event *evPtr;		/* Really ThreadEvent */
-    int mask;
+ThreadEventProc(Tcl_Event * evPtr, int mask)
 {
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
     ThreadEvent *threadEventPtr = (ThreadEvent *)evPtr;
@@ -938,9 +923,7 @@ ThreadFreeProc(ClientData clientData)
  */
      /* ARGSUSED */
 static int
-ThreadDeleteEvent(eventPtr, clientData)
-    Tcl_Event *eventPtr;		/* Really ThreadEvent */
-    ClientData clientData;		/* dummy */
+ThreadDeleteEvent(Tcl_Event * eventPtr, ClientData clientData)
 {
     if (eventPtr->proc == ThreadEventProc) {
 	ckfree((char *) ((ThreadEvent *) eventPtr)->script);

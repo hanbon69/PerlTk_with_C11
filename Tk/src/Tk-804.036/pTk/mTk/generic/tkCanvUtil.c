@@ -42,8 +42,7 @@
  */
 
 Tk_Window
-Tk_CanvasTkwin(canvas)
-    Tk_Canvas canvas;                   /* Token for the canvas. */
+Tk_CanvasTkwin(Tk_Canvas canvas)
 {
     TkCanvas *canvasPtr = (TkCanvas *) canvas;
     return canvasPtr->tkwin;
@@ -72,11 +71,7 @@ Tk_CanvasTkwin(canvas)
  */
 
 void
-Tk_CanvasDrawableCoords(canvas, x, y, drawableXPtr, drawableYPtr)
-    Tk_Canvas canvas;                   /* Token for the canvas. */
-    double x, y;                        /* Coordinates in canvas space. */
-    short *drawableXPtr, *drawableYPtr; /* Screen coordinates are stored
-					 * here. */
+Tk_CanvasDrawableCoords(Tk_Canvas canvas, double x, double y, short * drawableXPtr, short * drawableYPtr)
 {
     TkCanvas *canvasPtr = (TkCanvas *) canvas;
     double tmp;
@@ -132,11 +127,7 @@ Tk_CanvasDrawableCoords(canvas, x, y, drawableXPtr, drawableYPtr)
  */
 
 void
-Tk_CanvasWindowCoords(canvas, x, y, screenXPtr, screenYPtr)
-    Tk_Canvas canvas;                   /* Token for the canvas. */
-    double x, y;                        /* Coordinates in canvas space. */
-    short *screenXPtr, *screenYPtr;     /* Screen coordinates are stored
-					 * here. */
+Tk_CanvasWindowCoords(Tk_Canvas canvas, double x, double y, short * screenXPtr, short * screenYPtr)
 {
     TkCanvas *canvasPtr = (TkCanvas *) canvas;
     double tmp;
@@ -192,12 +183,7 @@ Tk_CanvasWindowCoords(canvas, x, y, screenXPtr, screenYPtr)
  */
 
 int
-Tk_CanvasGetCoord(interp, canvas, string, doublePtr)
-    Tcl_Interp *interp;         /* Interpreter for error reporting. */
-    Tk_Canvas canvas;           /* Canvas to which coordinate applies. */
-    CONST char *string;         /* Describes coordinate (any screen
-				 * coordinate form may be used here). */
-    double *doublePtr;          /* Place to store converted coordinate. */
+Tk_CanvasGetCoord(Tcl_Interp * interp, Tk_Canvas canvas, CONST char * string, double * doublePtr)
 {
     TkCanvas *canvasPtr = (TkCanvas *) canvas;
     if (Tk_GetScreenMM(canvasPtr->interp, canvasPtr->tkwin, string,
@@ -230,12 +216,7 @@ Tk_CanvasGetCoord(interp, canvas, string, doublePtr)
  */
 
 int
-Tk_CanvasGetCoordFromObj(interp, canvas, obj, doublePtr)
-    Tcl_Interp *interp;         /* Interpreter for error reporting. */
-    Tk_Canvas canvas;           /* Canvas to which coordinate applies. */
-    Tcl_Obj *obj;               /* Describes coordinate (any screen
-				 * coordinate form may be used here). */
-    double *doublePtr;          /* Place to store converted coordinate. */
+Tk_CanvasGetCoordFromObj(Tcl_Interp * interp, Tk_Canvas canvas, Tcl_Obj * obj, double * doublePtr)
 {
     TkCanvas *canvasPtr = (TkCanvas *) canvas;
     if (Tk_GetMMFromObj(canvasPtr->interp, canvasPtr->tkwin, obj,
@@ -297,12 +278,7 @@ Tk_CanvasSetStippleOrigin(canvas, gc)
  */
 
 void
-Tk_CanvasSetOffset(canvas, gc, offset)
-    Tk_Canvas canvas;           /* Token for a canvas. */
-    GC gc;                      /* Graphics context that is about to be
-				 * used to draw a stippled pattern as
-				 * part of redisplaying the canvas. */
-    Tk_TSOffset *offset;        /* offset (may be NULL pointer)*/
+Tk_CanvasSetOffset(Tk_Canvas canvas, GC gc, Tk_TSOffset * offset)
 {
     TkCanvas *canvasPtr = (TkCanvas *) canvas;
     int flags = 0;
@@ -346,8 +322,7 @@ Tk_CanvasSetOffset(canvas, gc, offset)
  */
 
 Tk_CanvasTextInfo *
-Tk_CanvasGetTextInfo(canvas)
-    Tk_Canvas canvas;                   /* Token for the canvas widget. */
+Tk_CanvasGetTextInfo(Tk_Canvas canvas)
 {
     return &((TkCanvas *) canvas)->textInfo;
 }
@@ -371,14 +346,7 @@ Tk_CanvasGetTextInfo(canvas)
  */
 
 int
-Tk_CanvasTagsParseProc(clientData, interp, tkwin, arg, widgRec, offset)
-    ClientData clientData;              /* Not used.*/
-    Tcl_Interp *interp;                 /* Used for reporting errors. */
-    Tk_Window tkwin;                    /* Window containing canvas widget. */
-    Tcl_Obj *arg;                       /* Value of option (list of tag
-					 * names). */
-    char *widgRec;                      /* Pointer to record for item. */
-    int offset;                         /* Offset into item (ignored). */
+Tk_CanvasTagsParseProc(ClientData clientData, Tcl_Interp * interp, Tk_Window tkwin, Tcl_Obj * arg, char * widgRec, int offset)
 {
     register Tk_Item *itemPtr = (Tk_Item *) widgRec;
     int argc, i;
@@ -439,14 +407,7 @@ Tk_CanvasTagsParseProc(clientData, interp, tkwin, arg, widgRec, offset)
  */
 
 Tcl_Obj *
-Tk_CanvasTagsPrintProc(clientData, tkwin, widgRec, offset, freeProcPtr)
-    ClientData clientData;              /* Ignored. */
-    Tk_Window tkwin;                    /* Window containing canvas widget. */
-    char *widgRec;                      /* Pointer to record for item. */
-    int offset;                         /* Ignored. */
-    Tcl_FreeProc **freeProcPtr;         /* Pointer to variable to fill in with
-					 * information about how to reclaim
-					 * storage for return string. */
+Tk_CanvasTagsPrintProc(ClientData clientData, Tk_Window tkwin, char * widgRec, int offset, Tcl_FreeProc ** freeProcPtr)
 {
     register Tk_Item *itemPtr = (Tk_Item *) widgRec;
     Tcl_Obj *result = NULL;
@@ -485,13 +446,7 @@ static int      DashConvert _ANSI_ARGS_((char *l, CONST char *p,
  */
 
 int
-TkCanvasDashParseProc(clientData, interp, tkwin, value, widgRec, offset)
-    ClientData clientData;              /* Not used.*/
-    Tcl_Interp *interp;                 /* Used for reporting errors. */
-    Tk_Window tkwin;                    /* Window containing canvas widget. */
-    Tcl_Obj * value;                          /* Value of option. */
-    char *widgRec;                      /* Pointer to record for item. */
-    int offset;                         /* Offset into item. */
+TkCanvasDashParseProc(ClientData clientData, Tcl_Interp * interp, Tk_Window tkwin, Tcl_Obj * value, char * widgRec, int offset)
 {
     return Tk_GetDash(interp, value, (Tk_Dash *)(widgRec+offset));
 }
@@ -519,14 +474,7 @@ TkCanvasDashParseProc(clientData, interp, tkwin, value, widgRec, offset)
  */
 
 Tcl_Obj *
-TkCanvasDashPrintProc(clientData, tkwin, widgRec, offset, freeProcPtr)
-    ClientData clientData;              /* Ignored. */
-    Tk_Window tkwin;                    /* Window containing canvas widget. */
-    char *widgRec;                      /* Pointer to record for item. */
-    int offset;                         /* Offset in record for item. */
-    Tcl_FreeProc **freeProcPtr;         /* Pointer to variable to fill in with
-					 * information about how to reclaim
-					 * storage for return string. */
+TkCanvasDashPrintProc(ClientData clientData, Tk_Window tkwin, char * widgRec, int offset, Tcl_FreeProc ** freeProcPtr)
 {
     Tk_Dash *dash = (Tk_Dash *) (widgRec+offset);
     char *buffer = NULL;
@@ -635,10 +583,7 @@ Tk_CreateSmoothMethod(Tcl_Interp * interp, Tk_SmoothMethod * smooth)
  */
 
 static void
-SmoothMethodCleanupProc(clientData, interp)
-    ClientData clientData;      /* Points to "smoothMethod" AssocData
-				 * for the interpreter. */
-    Tcl_Interp *interp;         /* Interpreter that is being deleted. */
+SmoothMethodCleanupProc(ClientData clientData, Tcl_Interp * interp)
 {
     SmoothAssocData *ptr, *methods = (SmoothAssocData *) clientData;
 
@@ -666,13 +611,7 @@ SmoothMethodCleanupProc(clientData, interp)
  */
 
 int
-TkSmoothParseProc(clientData, interp, tkwin, ovalue, widgRec, offset)
-    ClientData clientData;              /* some flags.*/
-    Tcl_Interp *interp;                 /* Used for reporting errors. */
-    Tk_Window tkwin;                    /* Window containing canvas widget. */
-    Tcl_Obj * ovalue;                         /* Value of option. */
-    char *widgRec;                      /* Pointer to record for item. */
-    int offset;                         /* Offset into item. */
+TkSmoothParseProc(ClientData clientData, Tcl_Interp * interp, Tk_Window tkwin, Tcl_Obj * ovalue, char * widgRec, int offset)
 {
     register Tk_SmoothMethod **smoothPtr =
 	(Tk_SmoothMethod **) (widgRec + offset);
@@ -741,14 +680,7 @@ TkSmoothParseProc(clientData, interp, tkwin, ovalue, widgRec, offset)
  */
 
 Tcl_Obj *
-TkSmoothPrintProc(clientData, tkwin, widgRec, offset, freeProcPtr)
-    ClientData clientData;              /* Ignored. */
-    Tk_Window tkwin;                    /* Window containing canvas widget. */
-    char *widgRec;                      /* Pointer to record for item. */
-    int offset;                         /* Offset into item. */
-    Tcl_FreeProc **freeProcPtr;         /* Pointer to variable to fill in with
-					 * information about how to reclaim
-					 * storage for return string. */
+TkSmoothPrintProc(ClientData clientData, Tk_Window tkwin, char * widgRec, int offset, Tcl_FreeProc ** freeProcPtr)
 {
     register Tk_SmoothMethod **smoothPtr = (Tk_SmoothMethod **) (widgRec + offset);
     Tcl_Obj * result = NULL;
@@ -777,11 +709,7 @@ TkSmoothPrintProc(clientData, tkwin, widgRec, offset, freeProcPtr)
  */
 
 int
-Tk_GetDash(interp, ovalue, dash)
-    Tcl_Interp *interp;         /* Used for error reporting. */
-    Tcl_Obj * ovalue;                 /* Textual specification of dash list. */
-    Tk_Dash *dash;              /* Pointer to record in which to
-				 * store dash information. */
+Tk_GetDash(Tcl_Interp * interp, Tcl_Obj * ovalue, Tk_Dash * dash)
 {
     int argc, i;
     Tcl_Obj **largv = NULL;
@@ -905,9 +833,7 @@ void Tk_CreateOutline(Tk_Outline * outline)
  *--------------------------------------------------------------
  */
 
-void Tk_DeleteOutline(display, outline)
-    Display *display;                   /* Display containing window */
-    Tk_Outline *outline;
+void Tk_DeleteOutline(Display * display, Tk_Outline * outline)
 {
     if (outline->gc != None) {
 	Tk_FreeGC(display, outline->gc);
@@ -1484,11 +1410,7 @@ DashConvert (char * l, CONST char * p, int n, double width)
  */
 
 static void
-translateAndAppendCoords(canvPtr, x, y, outArr, numOut)
-    TkCanvas *canvPtr;                  /* The canvas. */
-    double x, y;                        /* Coordinates in canvas space. */
-    XPoint *outArr;                     /* Write results into this array */
-    int numOut;                         /* Num of prior entries in outArr[] */
+translateAndAppendCoords(TkCanvas * canvPtr, double x, double y, XPoint * outArr, int numOut)
 {
     double tmp;
 
@@ -1546,12 +1468,7 @@ translateAndAppendCoords(canvPtr, x, y, outArr, numOut)
  *--------------------------------------------------------------
  */
 int
-TkCanvTranslatePath (canvPtr, numVertex, coordArr, closedPath, outArr)
-    TkCanvas *canvPtr;  /* The canvas */
-    int numVertex;      /* Number of vertices specified by coordArr[] */
-    double *coordArr;   /* X and Y coordinates for each vertex */
-    int closedPath;     /* True if this is a closed polygon */
-    XPoint *outArr;     /* Write results here, if not NULL */
+TkCanvTranslatePath (TkCanvas * canvPtr, int numVertex, double * coordArr, int closedPath, XPoint * outArr)
 {
     int numOutput = 0;  /* Number of output coordinates */
     double lft, rgh;    /* Left and right sides of the bounding box */

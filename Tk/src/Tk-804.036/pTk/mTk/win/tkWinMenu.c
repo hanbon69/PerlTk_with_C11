@@ -187,9 +187,7 @@ static LRESULT CALLBACK	TkWinMenuProc _ANSI_ARGS_((HWND hwnd,
  */
 
 static int
-GetNewID(mePtr, menuIDPtr)
-    TkMenuEntry *mePtr;		/* The menu we are working with */
-    int *menuIDPtr;		/* The resulting id */
+GetNewID(TkMenuEntry * mePtr, int * menuIDPtr)
 {
     int found = 0;
     int newEntry;
@@ -275,9 +273,7 @@ FreeID(int commandID)
  */
 
 int
-TkpNewMenu(menuPtr)
-    TkMenu *menuPtr;	/* The common structure we are making the
-			 * platform structure for. */
+TkpNewMenu(TkMenu * menuPtr)
 {
     HMENU winMenuHdl;
     Tcl_HashEntry *hashEntryPtr;
@@ -323,8 +319,7 @@ TkpNewMenu(menuPtr)
  */
 
 void
-TkpDestroyMenu(menuPtr)
-    TkMenu *menuPtr;	    /* The common menu structure */
+TkpDestroyMenu(TkMenu * menuPtr)
 {
     HMENU winMenuHdl = (HMENU) menuPtr->platformData;
     char *searchName;
@@ -403,8 +398,7 @@ TkpDestroyMenu(menuPtr)
  */
 
 void
-TkpDestroyMenuEntry(mePtr)
-    TkMenuEntry *mePtr;		    /* The entry to destroy */
+TkpDestroyMenuEntry(TkMenuEntry * mePtr)
 {
     TkMenu *menuPtr = mePtr->menuPtr;
     HMENU winMenuHdl = (HMENU) menuPtr->platformData;
@@ -439,8 +433,7 @@ TkpDestroyMenuEntry(mePtr)
  */
 
 static char *
-GetEntryText(mePtr)
-    TkMenuEntry *mePtr;		/* A pointer to the menu entry. */
+GetEntryText(TkMenuEntry * mePtr)
 {
     char *itemText;
 
@@ -1212,9 +1205,7 @@ RecursivelyClearActiveMenu(
  */
 
 void
-TkpSetWindowMenuBar(tkwin, menuPtr)
-    Tk_Window tkwin;	    /* The window we are putting the menubar into.*/
-    TkMenu *menuPtr;	    /* The menu we are inserting */
+TkpSetWindowMenuBar(Tk_Window tkwin, TkMenu * menuPtr)
 {
     HMENU winMenuHdl;
     ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
@@ -1428,15 +1419,7 @@ GetMenuSeparatorGeometry (
  */
 
 static void
-DrawWindowsSystemBitmap(display, drawable, gc, rectPtr, bitmapID, alignFlags)
-    Display *display;			/* The display we are drawing into */
-    Drawable drawable;			/* The drawable we are working with */
-    GC gc;				/* The GC to draw with */
-    CONST RECT *rectPtr;		/* The rectangle to draw into */
-    int bitmapID;			/* The windows id of the system
-					 * bitmap to draw. */
-    int alignFlags;			/* How to align the bitmap inside the
-					 * rectangle. */
+DrawWindowsSystemBitmap(Display * display, Drawable drawable, GC gc, CONST RECT * rectPtr, int bitmapID, int alignFlags)
 {
     TkWinDCState state;
     HDC hdc = TkWinGetDrawableDC(display, drawable, &state);
@@ -1666,17 +1649,7 @@ DrawMenuEntryAccelerator(menuPtr, mePtr, d, gc, tkfont, fmPtr,
  *----------------------------------------------------------------------
  */
 void
-DrawMenuSeparator(menuPtr, mePtr, d, gc, tkfont, fmPtr, x, y, width, height)
-    TkMenu *menuPtr;			/* The menu we are drawing */
-    TkMenuEntry *mePtr;			/* The entry we are drawing */
-    Drawable d;				/* What we are drawing into */
-    GC gc;				/* The gc we are drawing with */
-    Tk_Font tkfont;			/* The precalculated font */
-    CONST Tk_FontMetrics *fmPtr;	/* The precalculated font metrics */
-    int x;				/* left edge */
-    int y;				/* top edge */
-    int width;				/* width of item */
-    int height;				/* height of item */
+DrawMenuSeparator(TkMenu * menuPtr, TkMenuEntry * mePtr, Drawable d, GC gc, Tk_Font tkfont, CONST Tk_FontMetrics * fmPtr, int x, int y, int width, int height)
 {
     XPoint points[2];
     Tk_3DBorder border;
@@ -1752,12 +1725,7 @@ DrawMenuUnderline(
  */
 
 static int
-MenuKeyBindProc(clientData, interp, eventPtr, tkwin, keySym)
-    ClientData clientData;	/* not used in this proc */
-    Tcl_Interp *interp;		/* The interpreter of the receiving window. */
-    XEvent *eventPtr;		/* The XEvent to process */
-    Tk_Window tkwin;		/* The window receiving the event */
-    KeySym keySym;		/* The key sym that is produced. */
+MenuKeyBindProc(ClientData clientData, Tcl_Interp * interp, XEvent * eventPtr, Tk_Window tkwin, KeySym keySym)
 {
     UINT scanCode;
     UINT virtualKey;
@@ -1854,9 +1822,7 @@ MenuKeyBindProc(clientData, interp, eventPtr, tkwin, keySym)
  */
 
 void
-TkpInitializeMenuBindings(interp, bindingTable)
-    Tcl_Interp *interp;		    /* The interpreter to set. */
-    Tk_BindingTable bindingTable;   /* The table to add to. */
+TkpInitializeMenuBindings(Tcl_Interp * interp, Tk_BindingTable bindingTable)
 {
     Tk_Uid uid = Tk_GetUid("all");
 
@@ -2068,8 +2034,7 @@ DrawMenuEntryLabel(
  */
 
 void
-TkpComputeMenubarGeometry(menuPtr)
-    TkMenu *menuPtr;		/* Structure describing menu. */
+TkpComputeMenubarGeometry(TkMenu * menuPtr)
 {
     TkpComputeStandardMenuGeometry(menuPtr);
 }
@@ -2092,17 +2057,7 @@ TkpComputeMenubarGeometry(menuPtr)
  */
 
 void
-DrawTearoffEntry(menuPtr, mePtr, d, gc, tkfont, fmPtr, x, y, width, height)
-    TkMenu *menuPtr;			/* The menu we are drawing */
-    TkMenuEntry *mePtr;			/* The entry we are drawing */
-    Drawable d;				/* The drawable we are drawing into */
-    GC gc;				/* The gc we are drawing with */
-    Tk_Font tkfont;			/* The font we are drawing with */
-    CONST Tk_FontMetrics *fmPtr;	/* The metrics we are drawing with */
-    int x;
-    int y;
-    int width;
-    int height;
+DrawTearoffEntry(TkMenu * menuPtr, TkMenuEntry * mePtr, Drawable d, GC gc, Tk_Font tkfont, CONST Tk_FontMetrics * fmPtr, int x, int y, int width, int height)
 {
     XPoint points[2];
     int segmentWidth, maxX;
@@ -2149,10 +2104,7 @@ DrawTearoffEntry(menuPtr, mePtr, d, gc, tkfont, fmPtr, x, y, width, height)
  */
 
 int
-TkpConfigureMenuEntry(mePtr)
-    register TkMenuEntry *mePtr;	/* Information about menu entry;  may
-					 * or may not already have values for
-					 * some fields. */
+TkpConfigureMenuEntry(register TkMenuEntry * mePtr)
 {
     TkMenu *menuPtr = mePtr->menuPtr;
 
@@ -2314,14 +2266,7 @@ TkpDrawMenuEntry(mePtr, d, tkfont, menuMetricsPtr, x, y, width, height,
  */
 
 static void
-GetMenuLabelGeometry(mePtr, tkfont, fmPtr, widthPtr, heightPtr)
-    TkMenuEntry *mePtr;			/* The entry we are computing */
-    Tk_Font tkfont;			/* The precalculated font */
-    CONST Tk_FontMetrics *fmPtr;	/* The precalculated metrics */
-    int *widthPtr;			/* The resulting width of the label
-					 * portion */
-    int *heightPtr;			/* The resulting height of the label
-					 * portion */
+GetMenuLabelGeometry(TkMenuEntry * mePtr, Tk_Font tkfont, CONST Tk_FontMetrics * fmPtr, int * widthPtr, int * heightPtr)
 {
     TkMenu *menuPtr = mePtr->menuPtr;
     int haveImage = 0, haveText = 0;

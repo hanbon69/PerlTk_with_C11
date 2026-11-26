@@ -148,8 +148,7 @@ WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpszCmdLine, int nCm
  */
 
 int
-Tcl_AppInit(interp)
-    Tcl_Interp *interp;		/* Interpreter for application. */
+Tcl_AppInit(Tcl_Interp * interp)
 {
     if (Tcl_Init(interp) == TCL_ERROR) {
 	goto error;
@@ -268,9 +267,7 @@ WishPanic TCL_VARARGS_DEF(CONST char *,arg1)
  */
 
 static void
-setargv(argcPtr, argvPtr)
-    int *argcPtr;		/* Filled with number of argument strings. */
-    char ***argvPtr;		/* Filled with argument strings (malloc'd). */
+setargv(int * argcPtr, char *** argvPtr)
 {
     char *cmdLine, *p, *arg, *argSpace;
     char **argv;

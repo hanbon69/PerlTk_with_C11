@@ -181,11 +181,7 @@ static int		SortCompare _ANSI_ARGS_((Tcl_Obj *firstPtr,
 
 	/* ARGSUSED */
 int
-Tcl_IfObjCmd(dummy, interp, objc, objv)
-    ClientData dummy;			/* Not used. */
-    Tcl_Interp *interp;			/* Current interpreter. */
-    int objc;				/* Number of arguments. */
-    Tcl_Obj *CONST objv[];		/* Argument objects. */
+Tcl_IfObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
     int thenScriptIndex = 0;	/* then script to be evaled after syntax check */
     int i, result, value;
@@ -302,11 +298,7 @@ Tcl_IfObjCmd(dummy, interp, objc, objv)
 
     /* ARGSUSED */
 int
-Tcl_IncrObjCmd(dummy, interp, objc, objv)
-    ClientData dummy;			/* Not used. */
-    Tcl_Interp *interp;			/* Current interpreter. */
-    int objc;				/* Number of arguments. */
-    Tcl_Obj *CONST objv[];		/* Argument objects. */
+Tcl_IncrObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
     long incrAmount;
     Tcl_Obj *newValuePtr;
@@ -390,11 +382,7 @@ Tcl_IncrObjCmd(dummy, interp, objc, objv)
 
 	/* ARGSUSED */
 int
-Tcl_InfoObjCmd(clientData, interp, objc, objv)
-    ClientData clientData;	/* Arbitrary value passed to the command. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int objc;			/* Number of arguments. */
-    Tcl_Obj *CONST objv[];	/* Argument objects. */
+Tcl_InfoObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
     static CONST char *subCmds[] = {
             "args", "body", "cmdcount", "commands",
@@ -512,11 +500,7 @@ Tcl_InfoObjCmd(clientData, interp, objc, objv)
  */
 
 static int
-InfoArgsCmd(dummy, interp, objc, objv)
-    ClientData dummy;		/* Not used. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int objc;			/* Number of arguments. */
-    Tcl_Obj *CONST objv[];	/* Argument objects. */
+InfoArgsCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
     register Interp *iPtr = (Interp *) interp;
     char *name;
@@ -574,11 +558,7 @@ InfoArgsCmd(dummy, interp, objc, objv)
  */
 
 static int
-InfoBodyCmd(dummy, interp, objc, objv)
-    ClientData dummy;		/* Not used. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int objc;			/* Number of arguments. */
-    Tcl_Obj *CONST objv[];	/* Argument objects. */
+InfoBodyCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
     register Interp *iPtr = (Interp *) interp;
     char *name;
@@ -643,11 +623,7 @@ InfoBodyCmd(dummy, interp, objc, objv)
  */
 
 static int
-InfoCmdCountCmd(dummy, interp, objc, objv)
-    ClientData dummy;		/* Not used. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int objc;			/* Number of arguments. */
-    Tcl_Obj *CONST objv[];	/* Argument objects. */
+InfoCmdCountCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
     Interp *iPtr = (Interp *) interp;
 
@@ -685,11 +661,7 @@ InfoCmdCountCmd(dummy, interp, objc, objv)
  */
 
 static int
-InfoCommandsCmd(dummy, interp, objc, objv)
-    ClientData dummy;		/* Not used. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int objc;			/* Number of arguments. */
-    Tcl_Obj *CONST objv[];	/* Argument objects. */
+InfoCommandsCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
     char *cmdName, *pattern;
     CONST char *simplePattern;
@@ -812,11 +784,7 @@ InfoCommandsCmd(dummy, interp, objc, objv)
  */
 
 static int
-InfoCompleteCmd(dummy, interp, objc, objv)
-    ClientData dummy;		/* Not used. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int objc;			/* Number of arguments. */
-    Tcl_Obj *CONST objv[];	/* Argument objects. */
+InfoCompleteCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
     if (objc != 3) {
         Tcl_WrongNumArgs(interp, 2, objv, "command");
@@ -854,11 +822,7 @@ InfoCompleteCmd(dummy, interp, objc, objv)
  */
 
 static int
-InfoDefaultCmd(dummy, interp, objc, objv)
-    ClientData dummy;		/* Not used. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int objc;			/* Number of arguments. */
-    Tcl_Obj *CONST objv[];	/* Argument objects. */
+InfoDefaultCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
     Interp *iPtr = (Interp *) interp;
     char *procName, *argName, *varName;
@@ -938,11 +902,7 @@ InfoDefaultCmd(dummy, interp, objc, objv)
  */
 
 static int
-InfoExistsCmd(dummy, interp, objc, objv)
-    ClientData dummy;		/* Not used. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int objc;			/* Number of arguments. */
-    Tcl_Obj *CONST objv[];	/* Argument objects. */
+InfoExistsCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
     char *varName;
     Var *varPtr;
@@ -984,11 +944,7 @@ InfoExistsCmd(dummy, interp, objc, objv)
  */
 
 static int
-InfoFunctionsCmd(dummy, interp, objc, objv)
-    ClientData dummy;		/* Not used. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int objc;			/* Number of arguments. */
-    Tcl_Obj *CONST objv[];	/* Argument objects. */
+InfoFunctionsCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
     char *pattern;
     Tcl_Obj *listPtr;
@@ -1032,11 +988,7 @@ InfoFunctionsCmd(dummy, interp, objc, objv)
  */
 
 static int
-InfoGlobalsCmd(dummy, interp, objc, objv)
-    ClientData dummy;		/* Not used. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int objc;			/* Number of arguments. */
-    Tcl_Obj *CONST objv[];	/* Argument objects. */
+InfoGlobalsCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
     char *varName, *pattern;
     Namespace *globalNsPtr = (Namespace *) Tcl_GetGlobalNamespace(interp);
@@ -1098,11 +1050,7 @@ InfoGlobalsCmd(dummy, interp, objc, objv)
  */
 
 static int
-InfoHostnameCmd(dummy, interp, objc, objv)
-    ClientData dummy;		/* Not used. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int objc;			/* Number of arguments. */
-    Tcl_Obj *CONST objv[];	/* Argument objects. */
+InfoHostnameCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
     CONST char *name;
     if (objc != 2) {
@@ -1142,11 +1090,7 @@ InfoHostnameCmd(dummy, interp, objc, objv)
  */
 
 static int
-InfoLevelCmd(dummy, interp, objc, objv)
-    ClientData dummy;		/* Not used. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int objc;			/* Number of arguments. */
-    Tcl_Obj *CONST objv[];	/* Argument objects. */
+InfoLevelCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
     Interp *iPtr = (Interp *) interp;
     int level;
@@ -1216,11 +1160,7 @@ InfoLevelCmd(dummy, interp, objc, objv)
  */
 
 static int
-InfoLibraryCmd(dummy, interp, objc, objv)
-    ClientData dummy;		/* Not used. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int objc;			/* Number of arguments. */
-    Tcl_Obj *CONST objv[];	/* Argument objects. */
+InfoLibraryCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
     CONST char *libDirName;
 
@@ -1261,11 +1201,7 @@ InfoLibraryCmd(dummy, interp, objc, objv)
  */
 
 static int
-InfoLoadedCmd(dummy, interp, objc, objv)
-    ClientData dummy;		/* Not used. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int objc;			/* Number of arguments. */
-    Tcl_Obj *CONST objv[];	/* Argument objects. */
+InfoLoadedCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
     char *interpName;
     int result;
@@ -1306,11 +1242,7 @@ InfoLoadedCmd(dummy, interp, objc, objv)
  */
 
 static int
-InfoLocalsCmd(dummy, interp, objc, objv)
-    ClientData dummy;		/* Not used. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int objc;			/* Number of arguments. */
-    Tcl_Obj *CONST objv[];	/* Argument objects. */
+InfoLocalsCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
     Interp *iPtr = (Interp *) interp;
     char *pattern;
@@ -1359,11 +1291,7 @@ InfoLocalsCmd(dummy, interp, objc, objv)
  */
 
 static void
-AppendLocals(interp, listPtr, pattern, includeLinks)
-    Tcl_Interp *interp;		/* Current interpreter. */
-    Tcl_Obj *listPtr;		/* List object to append names to. */
-    CONST char *pattern;	/* Pattern to match against. */
-    int includeLinks;		/* 1 if upvars should be included, else 0. */
+AppendLocals(Tcl_Interp * interp, Tcl_Obj * listPtr, CONST char * pattern, int includeLinks)
 {
     Interp *iPtr = (Interp *) interp;
     CompiledLocal *localPtr;
@@ -1436,11 +1364,7 @@ AppendLocals(interp, listPtr, pattern, includeLinks)
  */
 
 static int
-InfoNameOfExecutableCmd(dummy, interp, objc, objv)
-    ClientData dummy;		/* Not used. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int objc;			/* Number of arguments. */
-    Tcl_Obj *CONST objv[];	/* Argument objects. */
+InfoNameOfExecutableCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
     CONST char *nameOfExecutable;
 
@@ -1479,11 +1403,7 @@ InfoNameOfExecutableCmd(dummy, interp, objc, objv)
  */
 
 static int
-InfoPatchLevelCmd(dummy, interp, objc, objv)
-    ClientData dummy;		/* Not used. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int objc;			/* Number of arguments. */
-    Tcl_Obj *CONST objv[];	/* Argument objects. */
+InfoPatchLevelCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
     CONST char *patchlevel;
 
@@ -1526,11 +1446,7 @@ InfoPatchLevelCmd(dummy, interp, objc, objv)
  */
 
 static int
-InfoProcsCmd(dummy, interp, objc, objv)
-    ClientData dummy;		/* Not used. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int objc;			/* Number of arguments. */
-    Tcl_Obj *CONST objv[];	/* Argument objects. */
+InfoProcsCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
     char *cmdName, *pattern;
     CONST char *simplePattern;
@@ -1682,11 +1598,7 @@ InfoProcsCmd(dummy, interp, objc, objv)
  */
 
 static int
-InfoScriptCmd(dummy, interp, objc, objv)
-    ClientData dummy;		/* Not used. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int objc;			/* Number of arguments. */
-    Tcl_Obj *CONST objv[];	/* Argument objects. */
+InfoScriptCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
     Interp *iPtr = (Interp *) interp;
     if ((objc != 2) && (objc != 3)) {
@@ -1729,11 +1641,7 @@ InfoScriptCmd(dummy, interp, objc, objv)
  */
 
 static int
-InfoSharedlibCmd(dummy, interp, objc, objv)
-    ClientData dummy;		/* Not used. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int objc;			/* Number of arguments. */
-    Tcl_Obj *CONST objv[];	/* Argument objects. */
+InfoSharedlibCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
     if (objc != 2) {
         Tcl_WrongNumArgs(interp, 2, objv, NULL);
@@ -1767,11 +1675,7 @@ InfoSharedlibCmd(dummy, interp, objc, objv)
  */
 
 static int
-InfoTclVersionCmd(dummy, interp, objc, objv)
-    ClientData dummy;		/* Not used. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int objc;			/* Number of arguments. */
-    Tcl_Obj *CONST objv[];	/* Argument objects. */
+InfoTclVersionCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
     CONST char *version;
 
@@ -1814,11 +1718,7 @@ InfoTclVersionCmd(dummy, interp, objc, objv)
  */
 
 static int
-InfoVarsCmd(dummy, interp, objc, objv)
-    ClientData dummy;		/* Not used. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int objc;			/* Number of arguments. */
-    Tcl_Obj *CONST objv[];	/* Argument objects. */
+InfoVarsCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
     Interp *iPtr = (Interp *) interp;
     char *varName, *pattern;
@@ -1962,11 +1862,7 @@ InfoVarsCmd(dummy, interp, objc, objv)
 
 	/* ARGSUSED */
 int
-Tcl_JoinObjCmd(dummy, interp, objc, objv)
-    ClientData dummy;		/* Not used. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int objc;			/* Number of arguments. */
-    Tcl_Obj *CONST objv[];	/* The argument objects. */
+Tcl_JoinObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
     char *joinString, *bytes;
     int joinLength, listLen, length, i, result;
@@ -2029,11 +1925,7 @@ Tcl_JoinObjCmd(dummy, interp, objc, objv)
 
     /* ARGSUSED */
 int
-Tcl_LindexObjCmd(dummy, interp, objc, objv)
-    ClientData dummy;		/* Not used. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int objc;			/* Number of arguments. */
-    Tcl_Obj *CONST objv[];	/* Argument objects. */
+Tcl_LindexObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
 
     Tcl_Obj *elemPtr;		/* Pointer to the element being extracted */
@@ -2101,10 +1993,7 @@ Tcl_LindexObjCmd(dummy, interp, objc, objv)
  */
 
 Tcl_Obj *
-TclLindexList( interp, listPtr, argPtr )
-    Tcl_Interp* interp;		/* Tcl interpreter */
-    Tcl_Obj* listPtr;		/* List being unpacked */
-    Tcl_Obj* argPtr;		/* Index or index list */
+TclLindexList(Tcl_Interp* interp, Tcl_Obj* listPtr, Tcl_Obj* argPtr)
 {
 
     Tcl_Obj **elemPtrs;		/* Elements of the list being manipulated. */
@@ -2267,14 +2156,7 @@ TclLindexList( interp, listPtr, argPtr )
  */
 
 Tcl_Obj *
-TclLindexFlat( interp, listPtr, indexCount, indexArray )
-    Tcl_Interp* interp;		/* Tcl interpreter */
-    Tcl_Obj* listPtr;		/* Tcl object representing the list */
-    int indexCount;		/* Count of indices */
-    Tcl_Obj* CONST indexArray[];
-				/* Array of pointers to Tcl objects
-				 * representing the indices in the
-				 * list */
+TclLindexFlat(Tcl_Interp* interp, Tcl_Obj* listPtr, int indexCount, Tcl_Obj* CONST indexArray[])
 {
 
     int i;			/* Current list index */
@@ -2385,11 +2267,7 @@ TclLindexFlat( interp, listPtr, indexCount, indexArray )
 
 	/* ARGSUSED */
 int
-Tcl_LinsertObjCmd(dummy, interp, objc, objv)
-    ClientData dummy;		/* Not used. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    register int objc;		/* Number of arguments. */
-    Tcl_Obj *CONST objv[];	/* Argument objects. */
+Tcl_LinsertObjCmd(ClientData dummy, Tcl_Interp * interp, register int objc, Tcl_Obj *CONST objv[])
 {
     Tcl_Obj *listPtr;
     int index, isDuplicate, len, result;
@@ -2473,11 +2351,7 @@ Tcl_LinsertObjCmd(dummy, interp, objc, objv)
 
 	/* ARGSUSED */
 int
-Tcl_ListObjCmd(dummy, interp, objc, objv)
-    ClientData dummy;			/* Not used. */
-    Tcl_Interp *interp;			/* Current interpreter. */
-    register int objc;			/* Number of arguments. */
-    register Tcl_Obj *CONST objv[];	/* The argument objects. */
+Tcl_ListObjCmd(ClientData dummy, Tcl_Interp * interp, register int objc, register Tcl_Obj *CONST objv[])
 {
     /*
      * If there are no list elements, the result is an empty object.
@@ -2509,11 +2383,7 @@ Tcl_ListObjCmd(dummy, interp, objc, objv)
 
 	/* ARGSUSED */
 int
-Tcl_LlengthObjCmd(dummy, interp, objc, objv)
-    ClientData dummy;			/* Not used. */
-    Tcl_Interp *interp;			/* Current interpreter. */
-    int objc;				/* Number of arguments. */
-    register Tcl_Obj *CONST objv[];	/* Argument objects. */
+Tcl_LlengthObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, register Tcl_Obj *CONST objv[])
 {
     int listLen, result;
 
@@ -2555,11 +2425,7 @@ Tcl_LlengthObjCmd(dummy, interp, objc, objv)
 
 	/* ARGSUSED */
 int
-Tcl_LrangeObjCmd(notUsed, interp, objc, objv)
-    ClientData notUsed;			/* Not used. */
-    Tcl_Interp *interp;			/* Current interpreter. */
-    int objc;				/* Number of arguments. */
-    register Tcl_Obj *CONST objv[];	/* Argument objects. */
+Tcl_LrangeObjCmd(ClientData notUsed, Tcl_Interp * interp, int objc, register Tcl_Obj *CONST objv[])
 {
     Tcl_Obj *listPtr;
     Tcl_Obj **elemPtrs;
@@ -2650,11 +2516,7 @@ Tcl_LrangeObjCmd(notUsed, interp, objc, objv)
 
 	/* ARGSUSED */
 int
-Tcl_LreplaceObjCmd(dummy, interp, objc, objv)
-    ClientData dummy;		/* Not used. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int objc;			/* Number of arguments. */
-    Tcl_Obj *CONST objv[];	/* Argument objects. */
+Tcl_LreplaceObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
     register Tcl_Obj *listPtr;
     int isDuplicate, first, last, listLen, numToDelete, result;
@@ -2763,11 +2625,7 @@ Tcl_LreplaceObjCmd(dummy, interp, objc, objv)
  */
 
 int
-Tcl_LsearchObjCmd(clientData, interp, objc, objv)
-    ClientData clientData;	/* Not used. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int objc;			/* Number of arguments. */
-    Tcl_Obj *CONST objv[];	/* Argument values. */
+Tcl_LsearchObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
     char *bytes, *patternBytes;
     int i, match, mode, index, result, listc, length, elemLen;
@@ -3169,11 +3027,7 @@ Tcl_LsearchObjCmd(clientData, interp, objc, objv)
  */
 
 int
-Tcl_LsetObjCmd( clientData, interp, objc, objv )
-    ClientData clientData;	/* Not used. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int objc;			/* Number of arguments. */
-    Tcl_Obj *CONST objv[];	/* Argument values. */
+Tcl_LsetObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
 
     Tcl_Obj* listPtr;		/* Pointer to the list being altered. */
@@ -3249,11 +3103,7 @@ Tcl_LsetObjCmd( clientData, interp, objc, objv )
  */
 
 int
-Tcl_LsortObjCmd(clientData, interp, objc, objv)
-    ClientData clientData;	/* Not used. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int objc;			/* Number of arguments. */
-    Tcl_Obj *CONST objv[];	/* Argument values. */
+Tcl_LsortObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
     int i, index, unique;
     Tcl_Obj *resultPtr;
@@ -3425,10 +3275,7 @@ Tcl_LsortObjCmd(clientData, interp, objc, objv)
  */
 
 static SortElement *
-MergeSort(headPtr, infoPtr)
-    SortElement *headPtr;               /* First element on the list */
-    SortInfo *infoPtr;                  /* Information needed by the
-                                         * comparison operator */
+MergeSort(SortElement * headPtr, SortInfo * infoPtr)
 {
     /*
      * The subList array below holds pointers to temporary lists built
@@ -3483,13 +3330,7 @@ MergeSort(headPtr, infoPtr)
  */
 
 static SortElement *
-MergeLists(leftPtr, rightPtr, infoPtr)
-    SortElement *leftPtr;               /* First list to be merged; may be
-					 * NULL. */
-    SortElement *rightPtr;              /* Second list to be merged; may be
-					 * NULL. */
-    SortInfo *infoPtr;                  /* Information needed by the
-                                         * comparison operator. */
+MergeLists(SortElement * leftPtr, SortElement * rightPtr, SortInfo * infoPtr)
 {
     SortElement *headPtr;
     SortElement *tailPtr;
@@ -3558,10 +3399,7 @@ MergeLists(leftPtr, rightPtr, infoPtr)
  */
 
 static int
-SortCompare(objPtr1, objPtr2, infoPtr)
-    Tcl_Obj *objPtr1, *objPtr2;		/* Values to be compared. */
-    SortInfo *infoPtr;                  /* Information passed from the
-                                         * top-level "lsort" command */
+SortCompare(Tcl_Obj * objPtr1, Tcl_Obj * objPtr2, SortInfo * infoPtr)
 {
     int order, listLen, index;
     Tcl_Obj *objPtr;
@@ -3735,8 +3573,7 @@ SortCompare(objPtr1, objPtr2, infoPtr)
  */
 
 static int
-DictionaryCompare(left, right)
-    char *left, *right;          /* The strings to compare */
+DictionaryCompare(char * left, char * right)
 {
     Tcl_UniChar uniLeft, uniRight, uniLeftLower, uniRightLower;
     int diff, zeros;

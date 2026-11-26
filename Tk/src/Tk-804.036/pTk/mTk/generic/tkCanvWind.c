@@ -176,13 +176,7 @@ static Tk_GeomMgr canvasGeomType = {
  */
 
 static int
-CreateWinItem(interp, canvas, itemPtr, objc, objv)
-    Tcl_Interp *interp;                 /* Interpreter for error reporting. */
-    Tk_Canvas canvas;                   /* Canvas to hold new item. */
-    Tk_Item *itemPtr;                   /* Record to hold new item;  header
-					 * has been initialized by caller. */
-    int objc;                           /* Number of arguments in objv. */
-    Tcl_Obj *CONST objv[];              /* Arguments describing window. */
+CreateWinItem(Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item * itemPtr, int objc, Tcl_Obj *CONST objv[])
 {
     WindowItem *winItemPtr = (WindowItem *) itemPtr;
     int i;
@@ -247,15 +241,7 @@ CreateWinItem(interp, canvas, itemPtr, objc, objv)
  */
 
 static int
-WinItemCoords(interp, canvas, itemPtr, objc, objv)
-    Tcl_Interp *interp;                 /* Used for error reporting. */
-    Tk_Canvas canvas;                   /* Canvas containing item. */
-    Tk_Item *itemPtr;                   /* Item whose coordinates are to be
-					 * read or modified. */
-    int objc;                           /* Number of coordinates supplied in
-					 * objv. */
-    Tcl_Obj *CONST objv[];              /* Array of coordinates: x1, y1,
-					 * x2, y2, ... */
+WinItemCoords(Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item * itemPtr, int objc, Tcl_Obj *CONST objv[])
 {
     WindowItem *winItemPtr = (WindowItem *) itemPtr;
 
@@ -314,13 +300,7 @@ WinItemCoords(interp, canvas, itemPtr, objc, objv)
  */
 
 static int
-ConfigureWinItem(interp, canvas, itemPtr, objc, objv, flags)
-    Tcl_Interp *interp;         /* Used for error reporting. */
-    Tk_Canvas canvas;           /* Canvas containing itemPtr. */
-    Tk_Item *itemPtr;           /* Window item to reconfigure. */
-    int objc;                   /* Number of elements in objv.  */
-    Tcl_Obj *CONST objv[];      /* Arguments describing things to configure. */
-    int flags;                  /* Flags to pass to Tk_ConfigureWidget. */
+ConfigureWinItem(Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item * itemPtr, int objc, Tcl_Obj *CONST objv[], int flags)
 {
     WindowItem *winItemPtr = (WindowItem *) itemPtr;
     Tk_Window oldWindow;
@@ -415,11 +395,7 @@ ConfigureWinItem(interp, canvas, itemPtr, objc, objv, flags)
  */
 
 static void
-DeleteWinItem(canvas, itemPtr, display)
-    Tk_Canvas canvas;                   /* Overall info about widget. */
-    Tk_Item *itemPtr;                   /* Item that is being deleted. */
-    Display *display;                   /* Display containing window for
-					 * canvas. */
+DeleteWinItem(Tk_Canvas canvas, Tk_Item * itemPtr, Display * display)
 {
     WindowItem *winItemPtr = (WindowItem *) itemPtr;
     Tk_Window canvasTkwin = Tk_CanvasTkwin(canvas);
@@ -457,10 +433,7 @@ DeleteWinItem(canvas, itemPtr, display)
  */
 
 static void
-ComputeWindowBbox(canvas, winItemPtr)
-    Tk_Canvas canvas;                   /* Canvas that contains item. */
-    WindowItem *winItemPtr;             /* Item whose bbox is to be
-					 * recomputed. */
+ComputeWindowBbox(Tk_Canvas canvas, WindowItem * winItemPtr)
 {
     int width, height, x, y;
     Tk_State state = Tk_GetItemState(canvas, &winItemPtr->header);
@@ -659,10 +632,7 @@ DisplayWinItem(canvas, itemPtr, display, drawable, regionX, regionY,
  */
 
 static double
-WinItemToPoint(canvas, itemPtr, pointPtr)
-    Tk_Canvas canvas;           /* Canvas containing item. */
-    Tk_Item *itemPtr;           /* Item to check against point. */
-    double *pointPtr;           /* Pointer to x and y coordinates. */
+WinItemToPoint(Tk_Canvas canvas, Tk_Item * itemPtr, double * pointPtr)
 {
     WindowItem *winItemPtr = (WindowItem *) itemPtr;
     double x1, x2, y1, y2, xDiff, yDiff;
@@ -716,12 +686,7 @@ WinItemToPoint(canvas, itemPtr, pointPtr)
  */
 
 static int
-WinItemToArea(canvas, itemPtr, rectPtr)
-    Tk_Canvas canvas;           /* Canvas containing item. */
-    Tk_Item *itemPtr;           /* Item to check against rectangle. */
-    double *rectPtr;            /* Pointer to array of four coordinates
-				 * (x1, y1, x2, y2) describing rectangular
-				 * area.  */
+WinItemToArea(Tk_Canvas canvas, Tk_Item * itemPtr, double * rectPtr)
 {
     WindowItem *winItemPtr = (WindowItem *) itemPtr;
 
@@ -788,15 +753,7 @@ xerrorhandler(ClientData clientData, XErrorEvent * e)
  */
 
 static int
-WinItemToPostscript(interp, canvas, itemPtr, prepass)
-    Tcl_Interp *interp;                 /* Leave Postscript or error message
-					 * here. */
-    Tk_Canvas canvas;                   /* Information about overall canvas. */
-    Tk_Item *itemPtr;                   /* Item for which Postscript is
-					 * wanted. */
-    int prepass;                        /* 1 means this is a prepass to
-					 * collect font information;  0 means
-					 * final Postscript is being created.*/
+WinItemToPostscript(Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item * itemPtr, int prepass)
 {
     WindowItem *winItemPtr = (WindowItem *)itemPtr;
 
@@ -835,13 +792,7 @@ WinItemToPostscript(interp, canvas, itemPtr, prepass)
 }
 
 static int
-CanvasPsWindow(interp, tkwin, canvas, x, y, width, height)
-    Tcl_Interp *interp;                 /* Leave Postscript or error message
-					 * here. */
-    Tk_Window tkwin;                    /* window to be printed */
-    Tk_Canvas canvas;                   /* Information about overall canvas. */
-    double x, y;                        /* origin of window. */
-    int width, height;                  /* width/height of window. */
+CanvasPsWindow(Tcl_Interp * interp, Tk_Window tkwin, Tk_Canvas canvas, double x, double y, int width, int height)
 {
     char buffer[256];
     XImage *ximage;
@@ -949,12 +900,7 @@ CanvasPsWindow(interp, tkwin, canvas, x, y, width, height)
  */
 
 static void
-ScaleWinItem(canvas, itemPtr, originX, originY, scaleX, scaleY)
-    Tk_Canvas canvas;                   /* Canvas containing window. */
-    Tk_Item *itemPtr;                   /* Window to be scaled. */
-    double originX, originY;            /* Origin about which to scale window. */
-    double scaleX;                      /* Amount to scale in X direction. */
-    double scaleY;                      /* Amount to scale in Y direction. */
+ScaleWinItem(Tk_Canvas canvas, Tk_Item * itemPtr, double originX, double originY, double scaleX, double scaleY)
 {
     WindowItem *winItemPtr = (WindowItem *) itemPtr;
 
@@ -988,11 +934,7 @@ ScaleWinItem(canvas, itemPtr, originX, originY, scaleX, scaleY)
  */
 
 static void
-TranslateWinItem(canvas, itemPtr, deltaX, deltaY)
-    Tk_Canvas canvas;                   /* Canvas containing item. */
-    Tk_Item *itemPtr;                   /* Item that is being moved. */
-    double deltaX, deltaY;              /* Amount by which item is to be
-					 * moved. */
+TranslateWinItem(Tk_Canvas canvas, Tk_Item * itemPtr, double deltaX, double deltaY)
 {
     WindowItem *winItemPtr = (WindowItem *) itemPtr;
 
@@ -1022,9 +964,7 @@ TranslateWinItem(canvas, itemPtr, deltaX, deltaY)
  */
 
 static void
-WinItemStructureProc(clientData, eventPtr)
-    ClientData clientData;      /* Pointer to record describing window item. */
-    XEvent *eventPtr;           /* Describes what just happened. */
+WinItemStructureProc(ClientData clientData, XEvent * eventPtr)
 {
     WindowItem *winItemPtr = (WindowItem *) clientData;
 
@@ -1052,10 +992,7 @@ WinItemStructureProc(clientData, eventPtr)
  */
 
 static void
-WinItemRequestProc(clientData, tkwin)
-    ClientData clientData;              /* Pointer to record for window item. */
-    Tk_Window tkwin;                    /* Window that changed its desired
-					 * size. */
+WinItemRequestProc(ClientData clientData, Tk_Window tkwin)
 {
     WindowItem *winItemPtr = (WindowItem *) clientData;
 
@@ -1083,10 +1020,7 @@ WinItemRequestProc(clientData, tkwin)
 
 	/* ARGSUSED */
 static void
-WinItemLostSlaveProc(clientData, tkwin)
-    ClientData clientData;      /* WindowItem structure for slave window that
-				 * was stolen away. */
-    Tk_Window tkwin;            /* Tk's handle for the slave window. */
+WinItemLostSlaveProc(ClientData clientData, Tk_Window tkwin)
 {
     WindowItem *winItemPtr = (WindowItem *) clientData;
     Tk_Window canvasTkwin = Tk_CanvasTkwin(winItemPtr->canvas);

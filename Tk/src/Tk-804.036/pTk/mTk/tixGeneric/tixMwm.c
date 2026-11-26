@@ -167,12 +167,7 @@ static Tcl_HashTable mwmTable;
 
 /* ARGSUSED */
 int
-Tix_MwmCmd(clientData, interp, argc, argv)
-    ClientData clientData;	/* Main window associated with
-				 * interpreter. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_MwmCmd(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     Tk_Window tkwin = (Tk_Window) clientData;
     TkWindow *winPtr;
@@ -684,10 +679,7 @@ int SetMwmTransientFor(Tcl_Interp *interp, Tix_MwmInfo *wmPtr, TkWindow *mainWin
  *----------------------------------------------------------------------
  */
 static void
-StructureProc(clientData, eventPtr)
-    ClientData clientData;		/* Our information about window
-					 * referred to by eventPtr. */
-    XEvent *eventPtr;			/* Describes what just happened. */
+StructureProc(ClientData clientData, XEvent * eventPtr)
 {
     register Tix_MwmInfo * wmPtr = (Tix_MwmInfo *) clientData;
     Tcl_HashEntry *hashPtr;

@@ -152,11 +152,7 @@ static Tcl_ObjType windowObjType = {
  */
 
 int
-Tk_GetPixelsFromObj(interp, tkwin, objPtr, intPtr)
-    Tcl_Interp *interp;         /* Used for error reporting if not NULL. */
-    Tk_Window tkwin;
-    Tcl_Obj *objPtr;            /* The object from which to get pixels. */
-    int *intPtr;                /* Place to store resulting pixels. */
+Tk_GetPixelsFromObj(Tcl_Interp * interp, Tk_Window tkwin, Tcl_Obj * objPtr, int * intPtr)
 {
     int result;
     double d;
@@ -213,8 +209,7 @@ Tk_GetPixelsFromObj(interp, tkwin, objPtr, intPtr)
  */
 
 static void
-FreePixelInternalRep(objPtr)
-    Tcl_Obj *objPtr;            /* Pixel object with internal rep to free. */
+FreePixelInternalRep(Tcl_Obj * objPtr)
 {
     PixelRep *pixelPtr;
 
@@ -245,9 +240,7 @@ FreePixelInternalRep(objPtr)
  */
 
 static void
-DupPixelInternalRep(srcObjPtr, copyObjPtr)
-    register Tcl_Obj *srcObjPtr;        /* Object with internal rep to copy. */
-    register Tcl_Obj *copyObjPtr;       /* Object with internal rep to set. */
+DupPixelInternalRep(register Tcl_Obj * srcObjPtr, register Tcl_Obj * copyObjPtr)
 {
     PixelRep *oldPtr, *newPtr;
 
@@ -287,9 +280,7 @@ DupPixelInternalRep(srcObjPtr, copyObjPtr)
  */
 
 static int
-SetPixelFromAny(interp, objPtr)
-    Tcl_Interp *interp;         /* Used for error reporting if not NULL. */
-    Tcl_Obj *objPtr;            /* The object to convert. */
+SetPixelFromAny(Tcl_Interp * interp, Tcl_Obj * objPtr)
 {
     Tcl_ObjType *typePtr;
     char *string, *rest;
@@ -389,11 +380,7 @@ SetPixelFromAny(interp, objPtr)
  */
 
 int
-Tk_GetMMFromObj(interp, tkwin, objPtr, doublePtr)
-    Tcl_Interp *interp;         /* Used for error reporting if not NULL. */
-    Tk_Window tkwin;
-    Tcl_Obj *objPtr;            /* The object from which to get mms. */
-    double *doublePtr;          /* Place to store resulting millimeters. */
+Tk_GetMMFromObj(Tcl_Interp * interp, Tk_Window tkwin, Tcl_Obj * objPtr, double * doublePtr)
 {
     int result;
     double d;
@@ -445,8 +432,7 @@ Tk_GetMMFromObj(interp, tkwin, objPtr, doublePtr)
  */
 
 static void
-FreeMMInternalRep(objPtr)
-    Tcl_Obj *objPtr;            /* MM object with internal rep to free. */
+FreeMMInternalRep(Tcl_Obj * objPtr)
 {
     ckfree((char *) objPtr->internalRep.otherValuePtr);
     objPtr->internalRep.otherValuePtr = NULL;
@@ -472,9 +458,7 @@ FreeMMInternalRep(objPtr)
  */
 
 static void
-DupMMInternalRep(srcObjPtr, copyObjPtr)
-    register Tcl_Obj *srcObjPtr;        /* Object with internal rep to copy. */
-    register Tcl_Obj *copyObjPtr;       /* Object with internal rep to set. */
+DupMMInternalRep(register Tcl_Obj * srcObjPtr, register Tcl_Obj * copyObjPtr)
 {
     MMRep *oldPtr, *newPtr;
 
@@ -509,8 +493,7 @@ DupMMInternalRep(srcObjPtr, copyObjPtr)
  */
 
 static void
-UpdateStringOfMM(objPtr)
-    register Tcl_Obj *objPtr;   /* pixel obj with string rep to update. */
+UpdateStringOfMM(register Tcl_Obj * objPtr)
 {
 #ifndef _LANG
     MMRep *mmPtr;
@@ -556,9 +539,7 @@ UpdateStringOfMM(objPtr)
  */
 
 static int
-SetMMFromAny(interp, objPtr)
-    Tcl_Interp *interp;         /* Used for error reporting if not NULL. */
-    Tcl_Obj *objPtr;            /* The object to convert. */
+SetMMFromAny(Tcl_Interp * interp, Tcl_Obj * objPtr)
 {
     Tcl_ObjType *typePtr;
     char *string, *rest;
@@ -685,11 +666,7 @@ SetMMFromAny(interp, objPtr)
  */
 
 int
-TkGetWindowFromObj(interp, tkwin, objPtr, windowPtr)
-    Tcl_Interp *interp;         /* Used for error reporting if not NULL. */
-    Tk_Window tkwin;            /* A token to get the main window from. */
-    Tcl_Obj *objPtr;            /* The object from which to get window. */
-    Tk_Window *windowPtr;       /* Place to store resulting window. */
+TkGetWindowFromObj(Tcl_Interp * interp, Tk_Window tkwin, Tcl_Obj * objPtr, Tk_Window * windowPtr)
 {
     TkMainInfo *mainPtr = ((TkWindow *)tkwin)->mainPtr;
     register WindowRep *winPtr;
@@ -743,9 +720,7 @@ TkGetWindowFromObj(interp, tkwin, objPtr, windowPtr)
  */
 
 static int
-SetWindowFromAny(interp, objPtr)
-    Tcl_Interp *interp;         /* Used for error reporting if not NULL. */
-    register Tcl_Obj *objPtr;   /* The object to convert. */
+SetWindowFromAny(Tcl_Interp * interp, register Tcl_Obj * objPtr)
 {
     Tcl_ObjType *typePtr;
     WindowRep *winPtr;
@@ -822,8 +797,7 @@ DupWindowInternalRep(register Tcl_Obj * srcObjPtr, register Tcl_Obj * copyObjPtr
  */
 
 static void
-FreeWindowInternalRep(objPtr)
-    Tcl_Obj *objPtr;            /* Window object with internal rep to free. */
+FreeWindowInternalRep(Tcl_Obj * objPtr)
 {
     ckfree((char *) objPtr->internalRep.otherValuePtr);
     objPtr->internalRep.otherValuePtr = NULL;

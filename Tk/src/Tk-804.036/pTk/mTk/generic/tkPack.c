@@ -158,12 +158,7 @@ static int		YExpansion _ANSI_ARGS_((Packer *slavePtr,
  *--------------------------------------------------------------
  */
 void
-TkPrintPadAmount(interp, switchName, halfSpace, allSpace)
-    Tcl_Interp *interp;		/* The interpreter into which the result
-				 * is written. */
-    char *switchName;		/* One of "padx", "pady", "ipadx" or "ipady" */
-    int halfSpace;		/* The left or top padding amount */
-    int allSpace;		/* The total amount of padding */
+TkPrintPadAmount(Tcl_Interp * interp, char * switchName, int halfSpace, int allSpace)
 {
     char buffer[60 + 2*TCL_INTEGER_SPACE];
     sprintf(buffer, "-%.10s", switchName);
@@ -197,12 +192,7 @@ TkPrintPadAmount(interp, switchName, halfSpace, allSpace)
  */
 
 int
-Tk_PackObjCmd(clientData, interp, objc, objv)
-    ClientData clientData;	/* Main window associated with
-				 * interpreter. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int objc;			/* Number of arguments. */
-    Tcl_Obj *CONST objv[];	/* Argument objects. */
+Tk_PackObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
     Tk_Window tkwin = (Tk_Window) clientData;
     char *argv2;
@@ -477,12 +467,7 @@ Tk_PackObjCmd(clientData, interp, objc, objv)
 
 	/* ARGSUSED */
 static void
-PackReqProc(clientData, tkwin)
-    ClientData clientData;	/* Packer's information about
-				 * window that got new preferred
-				 * geometry.  */
-    Tk_Window tkwin;		/* Other Tk-related information
-				 * about the window. */
+PackReqProc(ClientData clientData, Tk_Window tkwin)
 {
     register Packer *packPtr = (Packer *) clientData;
 
@@ -512,10 +497,7 @@ PackReqProc(clientData, tkwin)
 
 	/* ARGSUSED */
 static void
-PackLostSlaveProc(clientData, tkwin)
-    ClientData clientData;	/* Packer structure for slave window that
-				 * was stolen away. */
-    Tk_Window tkwin;		/* Tk's handle for the slave window. */
+PackLostSlaveProc(ClientData clientData, Tk_Window tkwin)
 {
     register Packer *slavePtr = (Packer *) clientData;
 
@@ -548,9 +530,7 @@ PackLostSlaveProc(clientData, tkwin)
  */
 
 static void
-ArrangePacking(clientData)
-    ClientData clientData;	/* Structure describing parent whose slaves
-				 * are to be re-layed out. */
+ArrangePacking(ClientData clientData)
 {
     register Packer *masterPtr = (Packer *) clientData;
     register Packer *slavePtr;
@@ -882,11 +862,7 @@ ArrangePacking(clientData)
  */
 
 static int
-XExpansion(slavePtr, cavityWidth)
-    register Packer *slavePtr;		/* First in list of remaining
-					 * slaves. */
-    int cavityWidth;			/* Horizontal space left for all
-					 * remaining slaves. */
+XExpansion(register Packer * slavePtr, int cavityWidth)
 {
     int numExpand, minExpand, curExpand;
     int childWidth;
@@ -946,11 +922,7 @@ XExpansion(slavePtr, cavityWidth)
  */
 
 static int
-YExpansion(slavePtr, cavityHeight)
-    register Packer *slavePtr;		/* First in list of remaining
-					 * slaves. */
-    int cavityHeight;			/* Vertical space left for all
-					 * remaining slaves. */
+YExpansion(register Packer * slavePtr, int cavityHeight)
 {
     int numExpand, minExpand, curExpand;
     int childHeight;
@@ -1005,9 +977,7 @@ YExpansion(slavePtr, cavityHeight)
  */
 
 static Packer *
-GetPacker(tkwin)
-    Tk_Window tkwin;		/* Token for window for which
-				 * packer structure is desired. */
+GetPacker(Tk_Window tkwin)
 {
     register Packer *packPtr;
     Tcl_HashEntry *hPtr;
@@ -1071,13 +1041,7 @@ GetPacker(tkwin)
  */
 
 int
-TkParsePadAmount(interp, tkwin, specObj, halfPtr, allPtr)
-    Tcl_Interp *interp;		/* Interpreter for error reporting. */
-    Tk_Window tkwin;		/* A window.  Needed by Tk_GetPixels() */
-    Tcl_Obj *specObj;		/* The argument to "-padx", "-pady", "-ipadx",
-				 * or "-ipady".  The thing to be parsed. */
-    int *halfPtr;		/* Write the left/top part of padding here */
-    int *allPtr;		/* Write the total padding here */
+TkParsePadAmount(Tcl_Interp * interp, Tk_Window tkwin, Tcl_Obj * specObj, int * halfPtr, int * allPtr)
 {
     char *secondPart; 		/* The second pixel amount of the list */
     char *separator = 0;	/* Separator between 1st and 2nd pixel widths */
@@ -1147,16 +1111,7 @@ TkParsePadAmount(interp, tkwin, specObj, halfPtr, allPtr)
  */
 
 static int
-PackAfter(interp, prevPtr, masterPtr, objc, objv)
-    Tcl_Interp *interp;		/* Interpreter for error reporting. */
-    Packer *prevPtr;		/* Pack windows in argv just after this
-				 * window;  NULL means pack as first
-				 * child of masterPtr. */
-    Packer *masterPtr;		/* Master in which to pack windows. */
-    int objc;			/* Number of elements in objv. */
-    Tcl_Obj *CONST objv[];	/* Array of lists, each containing 2
-				 * elements:  window name and side
-				 * against which to pack. */
+PackAfter(Tcl_Interp * interp, Packer * prevPtr, Packer * masterPtr, int objc, Tcl_Obj *CONST objv[])
 {
     register Packer *packPtr;
     Tk_Window tkwin, ancestor, parent;
@@ -1370,8 +1325,7 @@ PackAfter(interp, prevPtr, masterPtr, objc, objv)
  */
 
 static void
-Unlink(packPtr)
-    register Packer *packPtr;		/* Window to unlink. */
+Unlink(register Packer * packPtr)
 {
     register Packer *masterPtr, *packPtr2;
 
@@ -1422,9 +1376,7 @@ Unlink(packPtr)
  */
 
 static void
-DestroyPacker(memPtr)
-    char *memPtr;		/* Info about packed window that
-				 * is now dead. */
+DestroyPacker(char * memPtr)
 {
     register Packer *packPtr = (Packer *) memPtr;
     ckfree((char *) packPtr);
@@ -1450,10 +1402,7 @@ DestroyPacker(memPtr)
  */
 
 static void
-PackStructureProc(clientData, eventPtr)
-    ClientData clientData;		/* Our information about window
-					 * referred to by eventPtr. */
-    XEvent *eventPtr;			/* Describes what just happened. */
+PackStructureProc(ClientData clientData, XEvent * eventPtr)
 {
     register Packer *packPtr = (Packer *) clientData;
 
@@ -1542,16 +1491,7 @@ PackStructureProc(clientData, eventPtr)
  */
 
 static int
-ConfigureSlaves(interp, tkwin, objc, objv)
-    Tcl_Interp *interp;		/* Interpreter for error reporting. */
-    Tk_Window tkwin;		/* Any window in application containing
-				 * slaves.  Used to look up slave names. */
-    int objc;			/* Number of elements in argv. */
-    Tcl_Obj *CONST objv[];	/* Argument objects:  contains one or more
-				 * window names followed by any number
-				 * of "option value" pairs.  Caller must
-				 * make sure that there is at least one
-				 * window name. */
+ConfigureSlaves(Tcl_Interp * interp, Tk_Window tkwin, int objc, Tcl_Obj *CONST objv[])
 {
     Packer *masterPtr, *slavePtr, *prevPtr, *otherPtr;
     Tk_Window other, slave, parent, ancestor;

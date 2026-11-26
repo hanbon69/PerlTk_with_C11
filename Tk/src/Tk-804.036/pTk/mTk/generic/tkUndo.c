@@ -89,8 +89,7 @@ int TkUndoInsertSeparator (TkUndoAtom ** stack)
  *    None.
  */
 
-void TkUndoClearStack ( stack )
-    TkUndoAtom ** stack;      /* An Undo or Redo stack */
+void TkUndoClearStack (TkUndoAtom ** stack)
 {
     TkUndoAtom * elem;
 
@@ -116,10 +115,7 @@ void TkUndoClearStack ( stack )
  *    None.
  */
 
-void TkUndoPushAction ( stack, actionScript, revertScript )
-    TkUndoRedoStack * stack;      /* An Undo or Redo stack */
-    Tcl_DString * actionScript; /* The script to get the action (redo) */
-    Tcl_DString * revertScript; /* The script to revert the action (undo) */
+void TkUndoPushAction (TkUndoRedoStack * stack, Tcl_DString * actionScript, Tcl_DString * revertScript)
 {
     TkUndoAtom * atom;
 
@@ -148,9 +144,7 @@ void TkUndoPushAction ( stack, actionScript, revertScript )
  *    None.
  */
 
-TkUndoRedoStack * TkUndoInitStack ( interp, maxdepth )
-    Tcl_Interp * interp;          /* The interpreter */
-    int          maxdepth;        /* The maximum stack depth */
+TkUndoRedoStack * TkUndoInitStack (Tcl_Interp * interp, int maxdepth)
 {
     TkUndoRedoStack * stack;      /* An Undo/Redo stack */
     stack = (TkUndoRedoStack *) ckalloc(sizeof(TkUndoRedoStack));
@@ -174,9 +168,7 @@ TkUndoRedoStack * TkUndoInitStack ( interp, maxdepth )
  *    None.
  */
 
-void TkUndoSetDepth ( stack, maxdepth )
-    TkUndoRedoStack * stack;           /* An Undo/Redo stack */
-    int               maxdepth;        /* The maximum stack depth */
+void TkUndoSetDepth (TkUndoRedoStack * stack, int maxdepth)
 {
     TkUndoAtom * elem;
     TkUndoAtom * prevelem;
@@ -218,8 +210,7 @@ void TkUndoSetDepth ( stack, maxdepth )
  *    None.
  */
 
-void TkUndoClearStacks ( stack )
-    TkUndoRedoStack * stack;      /* An Undo/Redo stack */
+void TkUndoClearStacks (TkUndoRedoStack * stack)
 {
     TkUndoClearStack(&(stack->undoStack));
     TkUndoClearStack(&(stack->redoStack));
@@ -239,8 +230,7 @@ void TkUndoClearStacks ( stack )
  *    None.
  */
 
-void TkUndoFreeStack ( stack )
-    TkUndoRedoStack * stack;      /* An Undo/Redo stack */
+void TkUndoFreeStack (TkUndoRedoStack * stack)
 {
    TkUndoClearStacks(stack);
 /*   ckfree((TkUndoRedoStack *) stack); */

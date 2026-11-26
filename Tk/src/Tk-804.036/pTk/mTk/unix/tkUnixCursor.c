@@ -145,11 +145,7 @@ static struct CursorName {
  */
 
 TkCursor *
-TkGetCursorByName(interp, tkwin, string)
-    Tcl_Interp *interp;		/* Interpreter to use for error reporting. */
-    Tk_Window tkwin;		/* Window in which cursor will be used. */
-    CONST char *string;			/* Description of cursor.  See manual entry
-				 * for details on legal syntax. */
+TkGetCursorByName(Tcl_Interp * interp, Tk_Window tkwin, CONST char * string)
 {
     TkUnixCursor *cursorPtr = NULL;
     Cursor cursor = None;

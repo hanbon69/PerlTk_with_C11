@@ -341,10 +341,7 @@ Tk_3DHorizontalBevel(tkwin, drawable, border, x, y, width, height,
  */
 
 void
-TkpGetShadows(borderPtr, tkwin)
-    TkBorder *borderPtr;		/* Information about border. */
-    Tk_Window tkwin;		/* Window where border will be used for
-				 * drawing. */
+TkpGetShadows(TkBorder * borderPtr, Tk_Window tkwin)
 {
     XColor lightColor, darkColor;
     int stressed, tmp1, tmp2;

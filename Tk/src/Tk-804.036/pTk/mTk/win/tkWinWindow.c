@@ -169,10 +169,7 @@ Tk_GetHWND(Window window)
  */
 
 void
-TkpPrintWindowId(buf, window)
-    char *buf;			/* Pointer to string large enough to hold
-				 * the hex representation of a pointer. */
-    Window window;		/* Window to be printed into buffer. */
+TkpPrintWindowId(char * buf, Window window)
 {
     HWND hwnd = (window) ? Tk_GetHWND(window) : 0;
     /*
@@ -205,11 +202,7 @@ TkpPrintWindowId(buf, window)
  */
 
 int
-TkpScanWindowId(interp, string, idPtr)
-    Tcl_Interp *interp;		/* Interpreter to use for error reporting. */
-    Tcl_Obj *string;		/* String containing a (possibly signed)
-				 * integer in a form acceptable to strtol. */
-    Window *idPtr;		/* Place to store converted result. */
+TkpScanWindowId(Tcl_Interp * interp, Tcl_Obj * string, Window * idPtr)
 {
     Tk_Window tkwin;
     Window number;
@@ -438,9 +431,7 @@ XMapWindow(Display* display, Window w)
  */
 
 static void
-NotifyVisibility(eventPtr, winPtr)
-    XEvent *eventPtr;		/* Initialized VisibilityNotify event. */
-    TkWindow *winPtr;		/* Window to notify. */
+NotifyVisibility(XEvent * eventPtr, TkWindow * winPtr)
 {
     if (winPtr->atts.event_mask & VisibilityChangeMask) {
 	eventPtr->xvisibility.window = winPtr->window;
@@ -516,13 +507,7 @@ XUnmapWindow(Display* display, Window w)
  */
 
 void
-XMoveResizeWindow(display, w, x, y, width, height)
-    Display* display;
-    Window w;
-    int x;			/* Position relative to parent. */
-    int y;
-    unsigned int width;
-    unsigned int height;
+XMoveResizeWindow(Display* display, Window w, int x, int y, unsigned int width, unsigned int height)
 {
     display->request++;
     MoveWindow(Tk_GetHWND(w), x, y, width, height, TRUE);
@@ -766,10 +751,7 @@ XChangeWindowAttributes(Display* display, Window w, unsigned long valueMask, XSe
  */
 
 void
-TkWinSetWindowPos(hwnd, siblingHwnd, pos)
-    HWND hwnd;			/* Window to restack. */
-    HWND siblingHwnd;		/* Sibling window. */
-    int pos;			/* One of Above or Below. */
+TkWinSetWindowPos(HWND hwnd, HWND siblingHwnd, int pos)
 {
     HWND temp;
 

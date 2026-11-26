@@ -530,12 +530,7 @@ sizeString(thandle_t fd)
  */
 
 static int
-ObjMatchTIFF(interp, data, format, widthPtr, heightPtr)
-    Tcl_Interp *interp;
-    Tcl_Obj *data;		/* the object containing the image data */
-    Tcl_Obj *format;		/* the image format string */
-    int *widthPtr;		/* where to put the string width */
-    int *heightPtr;		/* where to put the string height */
+ObjMatchTIFF(Tcl_Interp * interp, Tcl_Obj * data, Tcl_Obj * format, int * widthPtr, int * heightPtr)
 {
     MFile handle;
 

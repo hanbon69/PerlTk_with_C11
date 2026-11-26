@@ -85,14 +85,7 @@ static void		MaintainSlaveProc _ANSI_ARGS_((ClientData clientData,
  */
 
 void
-Tk_ManageGeometry(tkwin, mgrPtr, clientData)
-    Tk_Window tkwin;		/* Window whose geometry is to
-				 * be managed by proc.  */
-    Tk_GeomMgr *mgrPtr;		/* Static structure describing the
-				 * geometry manager.  This structure
-				 * must never go away. */
-    ClientData clientData;	/* Arbitrary one-word argument to
-				 * pass to geometry manager procedures. */
+Tk_ManageGeometry(Tk_Window tkwin, Tk_GeomMgr * mgrPtr, ClientData clientData)
 {
     register TkWindow *winPtr = (TkWindow *) tkwin;
 
@@ -132,11 +125,7 @@ Tk_ManageGeometry(tkwin, mgrPtr, clientData)
  */
 
 void
-Tk_GeometryRequest(tkwin, reqWidth, reqHeight)
-    Tk_Window tkwin;		/* Window that geometry information
-				 * pertains to. */
-    int reqWidth, reqHeight;	/* Minimum desired dimensions for
-				 * window, in pixels. */
+Tk_GeometryRequest(Tk_Window tkwin, int reqWidth, int reqHeight)
 {
     register TkWindow *winPtr = (TkWindow *) tkwin;
 
@@ -183,10 +172,7 @@ Tk_GeometryRequest(tkwin, reqWidth, reqHeight)
  */
 
 void
-Tk_SetInternalBorderEx(tkwin, left, right, top, bottom)
-    Tk_Window tkwin;		/* Window that will have internal border. */
-    int left, right;		/* Width of internal border, in pixels. */
-    int top, bottom;
+Tk_SetInternalBorderEx(Tk_Window tkwin, int left, int right, int top, int bottom)
 {
     register TkWindow *winPtr = (TkWindow *) tkwin;
     register int changed = 0;
@@ -256,9 +242,7 @@ Tk_SetInternalBorderEx(tkwin, left, right, top, bottom)
  */
 
 void
-Tk_SetInternalBorder(tkwin, width)
-    Tk_Window tkwin;		/* Window that will have internal border. */
-    int width;			/* Width of internal border, in pixels. */
+Tk_SetInternalBorder(Tk_Window tkwin, int width)
 {
     Tk_SetInternalBorderEx(tkwin, width, width, width, width);
 }
@@ -282,9 +266,7 @@ Tk_SetInternalBorder(tkwin, width)
  */
 
 void
-Tk_SetMinimumRequestSize(tkwin, minWidth, minHeight)
-    Tk_Window tkwin;		/* Window that will have internal border. */
-    int minWidth, minHeight;	/* Minimum requested size, in pixels. */
+Tk_SetMinimumRequestSize(Tk_Window tkwin, int minWidth, int minHeight)
 {
     register TkWindow *winPtr = (TkWindow *) tkwin;
 
@@ -335,12 +317,7 @@ Tk_SetMinimumRequestSize(tkwin, minWidth, minHeight)
  */
 
 void
-Tk_MaintainGeometry(slave, master, x, y, width, height)
-    Tk_Window slave;		/* Slave for geometry management. */
-    Tk_Window master;		/* Master for slave; must be a descendant
-				 * of slave's parent. */
-    int x, y;			/* Desired position of slave within master. */
-    int width, height;		/* Desired dimensions for slave. */
+Tk_MaintainGeometry(Tk_Window slave, Tk_Window master, int x, int y, int width, int height)
 {
     Tcl_HashEntry *hPtr;
     MaintainMaster *masterPtr;
@@ -482,10 +459,7 @@ Tk_MaintainGeometry(slave, master, x, y, width, height)
  */
 
 void
-Tk_UnmaintainGeometry(slave, master)
-    Tk_Window slave;		/* Slave for geometry management. */
-    Tk_Window master;		/* Master for slave; must be a descendant
-				 * of slave's parent. */
+Tk_UnmaintainGeometry(Tk_Window slave, Tk_Window master)
 {
     Tcl_HashEntry *hPtr;
     MaintainMaster *masterPtr;
@@ -573,10 +547,7 @@ Tk_UnmaintainGeometry(slave, master)
  */
 
 static void
-MaintainMasterProc(clientData, eventPtr)
-    ClientData clientData;		/* Pointer to MaintainMaster structure
-					 * for the master window. */
-    XEvent *eventPtr;			/* Describes what just happened. */
+MaintainMasterProc(ClientData clientData, XEvent * eventPtr)
 {
     MaintainMaster *masterPtr = (MaintainMaster *) clientData;
     MaintainSlave *slavePtr;
@@ -627,10 +598,7 @@ MaintainMasterProc(clientData, eventPtr)
  */
 
 static void
-MaintainSlaveProc(clientData, eventPtr)
-    ClientData clientData;		/* Pointer to MaintainSlave structure
-					 * for master-slave pair. */
-    XEvent *eventPtr;			/* Describes what just happened. */
+MaintainSlaveProc(ClientData clientData, XEvent * eventPtr)
 {
     MaintainSlave *slavePtr = (MaintainSlave *) clientData;
 
@@ -661,9 +629,7 @@ MaintainSlaveProc(clientData, eventPtr)
  */
 
 static void
-MaintainCheckProc(clientData)
-    ClientData clientData;		/* Pointer to MaintainMaster structure
-					 * for the master window. */
+MaintainCheckProc(ClientData clientData)
 {
     MaintainMaster *masterPtr = (MaintainMaster *) clientData;
     MaintainSlave *slavePtr;

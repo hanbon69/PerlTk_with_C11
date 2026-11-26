@@ -300,8 +300,7 @@ Tcl_InitNotifier()
  */
 
 void
-Tcl_FinalizeNotifier(clientData)
-    ClientData clientData;              /* Not used. */
+Tcl_FinalizeNotifier(ClientData clientData)
 {
 #ifdef TCL_THREADS
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
@@ -397,8 +396,7 @@ Tcl_AlertNotifier(ClientData clientData)
  */
 
 void
-Tcl_SetTimer(timePtr)
-    Tcl_Time *timePtr;          /* Timeout value, may be NULL. */
+Tcl_SetTimer(Tcl_Time * timePtr)
 {
     /*
      * The interval timer doesn't do anything in this implementation,
@@ -428,9 +426,7 @@ Tcl_SetTimer(timePtr)
  */
 
 void
-Tcl_ServiceModeHook(mode)
-    int mode;                   /* Either TCL_SERVICE_ALL, or
-				 * TCL_SERVICE_NONE. */
+Tcl_ServiceModeHook(int mode)
 {
 }
 
@@ -451,15 +447,7 @@ Tcl_ServiceModeHook(mode)
  */
 
 void
-Tcl_CreateFileHandler(fd, mask, proc, clientData)
-    int fd;                     /* Handle of stream to watch. */
-    int mask;                   /* OR'ed combination of TCL_READABLE,
-				 * TCL_WRITABLE, and TCL_EXCEPTION:
-				 * indicates conditions under which
-				 * proc should be called. */
-    Tcl_FileProc *proc;         /* Procedure to call for each
-				 * selected event. */
-    ClientData clientData;      /* Arbitrary data to pass to proc. */
+Tcl_CreateFileHandler(int fd, int mask, Tcl_FileProc * proc, ClientData clientData)
 {
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
     FileHandler *filePtr;
@@ -528,8 +516,7 @@ Tcl_CreateFileHandler(fd, mask, proc, clientData)
  */
 
 void
-Tcl_DeleteFileHandler(fd)
-    int fd;             /* Stream id for which to remove callback procedure. */
+Tcl_DeleteFileHandler(int fd)
 {
     FileHandler *filePtr, *prevPtr;
     int i;
@@ -624,10 +611,7 @@ int (*Tcl_WaitForEventProc)(int, fd_mask *, Tcl_Time *) = NULL;
  */
 
 static int
-FileHandlerEventProc(evPtr, flags)
-    Tcl_Event *evPtr;           /* Event to service. */
-    int flags;                  /* Flags that indicate what events to
-				 * handle, such as TCL_FILE_EVENTS. */
+FileHandlerEventProc(Tcl_Event * evPtr, int flags)
 {
     int mask;
     FileHandler *filePtr;
@@ -694,8 +678,7 @@ FileHandlerEventProc(evPtr, flags)
  */
 
 int
-Tcl_WaitForEvent(timePtr)
-    Tcl_Time *timePtr;          /* Maximum block time, or NULL. */
+Tcl_WaitForEvent(Tcl_Time * timePtr)
 {
     FileHandler *filePtr;
     FileHandlerEvent *fileEvPtr;
@@ -912,8 +895,7 @@ Tcl_WaitForEvent(timePtr)
  */
 
 static void
-NotifierThreadProc(clientData)
-    ClientData clientData;      /* Not used. */
+NotifierThreadProc(ClientData clientData)
 {
     ThreadSpecificData *tsdPtr;
     fd_set readableMask;

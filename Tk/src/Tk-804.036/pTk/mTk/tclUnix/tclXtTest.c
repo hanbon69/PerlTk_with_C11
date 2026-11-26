@@ -39,8 +39,7 @@ extern void	InitNotifier _ANSI_ARGS_((void));
  */
 
 int
-Tclxttest_Init(interp)
-    Tcl_Interp *interp;		/* Interpreter for application. */
+Tclxttest_Init(Tcl_Interp * interp)
 {
     if (Tcl_InitStubs(interp, TCL_VERSION, 0) == NULL) {
 	return TCL_ERROR;
@@ -71,11 +70,7 @@ Tclxttest_Init(interp)
  */
 
 static int
-TesteventloopCmd(clientData, interp, argc, argv)
-    ClientData clientData;		/* Not used. */
-    Tcl_Interp *interp;			/* Current interpreter. */
-    int argc;				/* Number of arguments. */
-    CONST char **argv;			/* Argument strings. */
+TesteventloopCmd(ClientData clientData, Tcl_Interp * interp, int argc, CONST char ** argv)
 {
     static int *framePtr = NULL; /* Pointer to integer on stack frame of
 				  * innermost invocation of the "wait"

@@ -213,11 +213,7 @@ TclpObjRenameFile(Tcl_Obj * srcPathPtr, Tcl_Obj * destPathPtr)
 }
 
 static int
-DoRenameFile(src, dst)
-    CONST char *src;		/* Pathname of file or dir to be renamed
-				 * (native). */
-    CONST char *dst;		/* New pathname of file or directory
-				 * (native). */
+DoRenameFile(CONST char * src, CONST char * dst)
 {
     if (rename(src, dst) == 0) {			/* INTL: Native. */
 	return TCL_OK;
@@ -327,9 +323,7 @@ TclpObjCopyFile(Tcl_Obj * srcPathPtr, Tcl_Obj * destPathPtr)
 }
 
 static int
-DoCopyFile(src, dst)
-    CONST char *src;	/* Pathname of file to be copied (native). */
-    CONST char *dst;	/* Pathname of file to copy to (native). */
+DoCopyFile(CONST char * src, CONST char * dst)
 {
     Tcl_StatBuf srcStatBuf, dstStatBuf;
 
@@ -418,12 +412,7 @@ DoCopyFile(src, dst)
  */
 
 static int
-CopyFile(src, dst, statBufPtr)
-    CONST char *src;		/* Pathname of file to copy (native). */
-    CONST char *dst;		/* Pathname of file to create/overwrite
-				 * (native). */
-    CONST Tcl_StatBuf *statBufPtr;
-				/* Used to determine mode and blocksize. */
+CopyFile(CONST char * src, CONST char * dst, CONST Tcl_StatBuf * statBufPtr)
 {
     int srcFd;
     int dstFd;
@@ -519,8 +508,7 @@ TclpObjDeleteFile(Tcl_Obj * pathPtr)
 }
 
 int
-TclpDeleteFile(path)
-    CONST char *path;	/* Pathname of file to be removed (native). */
+TclpDeleteFile(CONST char * path)
 {
     if (unlink(path) != 0) {				/* INTL: Native. */
 	return TCL_ERROR;
@@ -561,8 +549,7 @@ TclpObjCreateDirectory(Tcl_Obj * pathPtr)
 }
 
 static int
-DoCreateDirectory(path)
-    CONST char *path;	/* Pathname of directory to create (native). */
+DoCreateDirectory(CONST char * path)
 {
     mode_t mode;
 
@@ -696,15 +683,7 @@ TclpObjRemoveDirectory(Tcl_Obj * pathPtr, int recursive, Tcl_Obj ** errorPtr)
 }
 
 static int
-DoRemoveDirectory(pathPtr, recursive, errorPtr)
-    Tcl_DString *pathPtr;	/* Pathname of directory to be removed
-				 * (native). */
-    int recursive;		/* If non-zero, removes directories that
-				 * are nonempty.  Otherwise, will only remove
-				 * empty directories. */
-    Tcl_DString *errorPtr;	/* If non-NULL, uninitialized or free
-				 * DString filled with UTF-8 name of file
-				 * causing error. */
+DoRemoveDirectory(Tcl_DString * pathPtr, int recursive, Tcl_DString * errorPtr)
 {
     CONST char *path;
     mode_t oldPerm = 0;
@@ -779,16 +758,7 @@ DoRemoveDirectory(pathPtr, recursive, errorPtr)
  */
 
 static int
-TraverseUnixTree(traverseProc, sourcePtr, targetPtr, errorPtr)
-    TraversalProc *traverseProc;/* Function to call for every file and
-				 * directory in source hierarchy. */
-    Tcl_DString *sourcePtr;	/* Pathname of source directory to be
-				 * traversed (native). */
-    Tcl_DString *targetPtr;	/* Pathname of directory to traverse in
-				 * parallel with source directory (native). */
-    Tcl_DString *errorPtr;	/* If non-NULL, uninitialized or free
-				 * DString filled with UTF-8 name of file
-				 * causing error. */
+TraverseUnixTree(TraversalProc * traverseProc, Tcl_DString * sourcePtr, Tcl_DString * targetPtr, Tcl_DString * errorPtr)
 {
     Tcl_StatBuf statBuf;
     CONST char *source, *errfile;
@@ -918,15 +888,7 @@ TraverseUnixTree(traverseProc, sourcePtr, targetPtr, errorPtr)
  */
 
 static int
-TraversalCopy(srcPtr, dstPtr, statBufPtr, type, errorPtr)
-    Tcl_DString *srcPtr;	/* Source pathname to copy (native). */
-    Tcl_DString *dstPtr;	/* Destination pathname of copy (native). */
-    CONST Tcl_StatBuf *statBufPtr;
-				/* Stat info for file specified by srcPtr. */
-    int type;                   /* Reason for call - see TraverseUnixTree(). */
-    Tcl_DString *errorPtr;	/* If non-NULL, uninitialized or free
-				 * DString filled with UTF-8 name of file
-				 * causing error. */
+TraversalCopy(Tcl_DString * srcPtr, Tcl_DString * dstPtr, CONST Tcl_StatBuf * statBufPtr, int type, Tcl_DString * errorPtr)
 {
     switch (type) {
 	case DOTREE_F:
@@ -983,15 +945,7 @@ TraversalCopy(srcPtr, dstPtr, statBufPtr, type, errorPtr)
  */
 
 static int
-TraversalDelete(srcPtr, ignore, statBufPtr, type, errorPtr)
-    Tcl_DString *srcPtr;	/* Source pathname (native). */
-    Tcl_DString *ignore;	/* Destination pathname (not used). */
-    CONST Tcl_StatBuf *statBufPtr;
-				/* Stat info for file specified by srcPtr. */
-    int type;                   /* Reason for call - see TraverseUnixTree(). */
-    Tcl_DString *errorPtr;	/* If non-NULL, uninitialized or free
-				 * DString filled with UTF-8 name of file
-				 * causing error. */
+TraversalDelete(Tcl_DString * srcPtr, Tcl_DString * ignore, CONST Tcl_StatBuf * statBufPtr, int type, Tcl_DString * errorPtr)
 {
     switch (type) {
         case DOTREE_F: {
@@ -1037,11 +991,7 @@ TraversalDelete(srcPtr, ignore, statBufPtr, type, errorPtr)
  */
 
 static int
-CopyFileAtts(src, dst, statBufPtr)
-    CONST char *src;		/* Path name of source file (native). */
-    CONST char *dst;		/* Path name of target file (native). */
-    CONST Tcl_StatBuf *statBufPtr;
-				/* Stat info for source file */
+CopyFileAtts(CONST char * src, CONST char * dst, CONST Tcl_StatBuf * statBufPtr)
 {
     struct utimbuf tval;
     mode_t newMode;
@@ -1093,11 +1043,7 @@ CopyFileAtts(src, dst, statBufPtr)
  */
 
 static int
-GetGroupAttribute(interp, objIndex, fileName, attributePtrPtr)
-    Tcl_Interp *interp;		/* The interp we are using for errors. */
-    int objIndex;		/* The index of the attribute. */
-    Tcl_Obj *fileName;  	/* The name of the file (UTF-8). */
-    Tcl_Obj **attributePtrPtr;	/* A pointer to return the object with. */
+GetGroupAttribute(Tcl_Interp * interp, int objIndex, Tcl_Obj * fileName, Tcl_Obj ** attributePtrPtr)
 {
     Tcl_StatBuf statBuf;
     struct group *groupPtr;
@@ -1145,11 +1091,7 @@ GetGroupAttribute(interp, objIndex, fileName, attributePtrPtr)
  */
 
 static int
-GetOwnerAttribute(interp, objIndex, fileName, attributePtrPtr)
-    Tcl_Interp *interp;		/* The interp we are using for errors. */
-    int objIndex;		/* The index of the attribute. */
-    Tcl_Obj *fileName;  	/* The name of the file (UTF-8). */
-    Tcl_Obj **attributePtrPtr;	/* A pointer to return the object with. */
+GetOwnerAttribute(Tcl_Interp * interp, int objIndex, Tcl_Obj * fileName, Tcl_Obj ** attributePtrPtr)
 {
     Tcl_StatBuf statBuf;
     struct passwd *pwPtr;
@@ -1197,11 +1139,7 @@ GetOwnerAttribute(interp, objIndex, fileName, attributePtrPtr)
  */
 
 static int
-GetPermissionsAttribute(interp, objIndex, fileName, attributePtrPtr)
-    Tcl_Interp *interp;		    /* The interp we are using for errors. */
-    int objIndex;		    /* The index of the attribute. */
-    Tcl_Obj *fileName;  	    /* The name of the file (UTF-8). */
-    Tcl_Obj **attributePtrPtr;	    /* A pointer to return the object with. */
+GetPermissionsAttribute(Tcl_Interp * interp, int objIndex, Tcl_Obj * fileName, Tcl_Obj ** attributePtrPtr)
 {
     Tcl_StatBuf statBuf;
     char returnString[7];
@@ -1240,11 +1178,7 @@ GetPermissionsAttribute(interp, objIndex, fileName, attributePtrPtr)
  */
 
 static int
-SetGroupAttribute(interp, objIndex, fileName, attributePtr)
-    Tcl_Interp *interp;		    /* The interp for error reporting. */
-    int objIndex;		    /* The index of the attribute. */
-    Tcl_Obj *fileName;	            /* The name of the file (UTF-8). */
-    Tcl_Obj *attributePtr;	    /* New group for file. */
+SetGroupAttribute(Tcl_Interp * interp, int objIndex, Tcl_Obj * fileName, Tcl_Obj * attributePtr)
 {
     long gid;
     int result;
@@ -1303,11 +1237,7 @@ SetGroupAttribute(interp, objIndex, fileName, attributePtr)
  */
 
 static int
-SetOwnerAttribute(interp, objIndex, fileName, attributePtr)
-    Tcl_Interp *interp;		    /* The interp for error reporting. */
-    int objIndex;		    /* The index of the attribute. */
-    Tcl_Obj *fileName;   	    /* The name of the file (UTF-8). */
-    Tcl_Obj *attributePtr;	    /* New owner for file. */
+SetOwnerAttribute(Tcl_Interp * interp, int objIndex, Tcl_Obj * fileName, Tcl_Obj * attributePtr)
 {
     long uid;
     int result;
@@ -1364,11 +1294,7 @@ SetOwnerAttribute(interp, objIndex, fileName, attributePtr)
  */
 
 static int
-SetPermissionsAttribute(interp, objIndex, fileName, attributePtr)
-    Tcl_Interp *interp;		    /* The interp we are using for errors. */
-    int objIndex;		    /* The index of the attribute. */
-    Tcl_Obj *fileName;  	    /* The name of the file (UTF-8). */
-    Tcl_Obj *attributePtr;	    /* The attribute to set. */
+SetPermissionsAttribute(Tcl_Interp * interp, int objIndex, Tcl_Obj * fileName, Tcl_Obj * attributePtr)
 {
     long mode;
     mode_t newMode;
@@ -1463,10 +1389,7 @@ TclpObjListVolumes(void)
  */
 
 static int
-GetModeFromPermString(interp, modeStringPtr, modePtr)
-    Tcl_Interp *interp;		/* The interp we are using for errors. */
-    char *modeStringPtr;	/* Permissions string */
-    mode_t *modePtr;		/* pointer to the mode value */
+GetModeFromPermString(Tcl_Interp * interp, char * modeStringPtr, mode_t * modePtr)
 {
     mode_t newMode;
     mode_t oldMode;		/* Storage for the value of the old mode

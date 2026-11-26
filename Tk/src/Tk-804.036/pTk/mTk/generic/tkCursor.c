@@ -92,12 +92,7 @@ Tcl_ObjType tkCursorObjType = {
  */
 
 Tk_Cursor
-Tk_AllocCursorFromObj(interp, tkwin, objPtr)
-    Tcl_Interp *interp;         /* Interp for error results. */
-    Tk_Window tkwin;            /* Window in which the cursor will be used.*/
-    Tcl_Obj *objPtr;            /* Object describing cursor; see manual
-				 * entry for description of legal
-				 * syntax of this obj's string rep. */
+Tk_AllocCursorFromObj(Tcl_Interp * interp, Tk_Window tkwin, Tcl_Obj * objPtr)
 {
     TkCursor *cursorPtr;
 
@@ -186,11 +181,7 @@ Tk_AllocCursorFromObj(interp, tkwin, objPtr)
  */
 
 Tk_Cursor
-Tk_GetCursor(interp, tkwin, string)
-    Tcl_Interp *interp;         /* Interpreter to use for error reporting. */
-    Tk_Window tkwin;            /* Window in which cursor will be used. */
-    Tk_Uid string;              /* Description of cursor.  See manual entry
-				 * for details on legal syntax. */
+Tk_GetCursor(Tcl_Interp * interp, Tk_Window tkwin, Tk_Uid string)
 {
     TkCursor *cursorPtr = TkcGetCursor(interp, tkwin, string);
     if (cursorPtr == NULL) {
@@ -227,11 +218,7 @@ Tk_GetCursor(interp, tkwin, string)
  */
 
 static TkCursor *
-TkcGetCursor(interp, tkwin, string)
-    Tcl_Interp *interp;         /* Interpreter to use for error reporting. */
-    Tk_Window tkwin;            /* Window in which cursor will be used. */
-    CONST char *string;         /* Description of cursor.  See manual entry
-				 * for details on legal syntax. */
+TkcGetCursor(Tcl_Interp * interp, Tk_Window tkwin, CONST char * string)
 {
     Tcl_HashEntry *nameHashPtr;
     register TkCursor *cursorPtr;
@@ -419,10 +406,7 @@ Tk_GetCursorFromData(interp, tkwin, source, mask, width, height,
  */
 
 CONST char *
-Tk_NameOfCursor(display, cursor)
-    Display *display;           /* Display for which cursor was allocated. */
-    Tk_Cursor cursor;           /* Identifier for cursor whose name is
-				 * wanted. */
+Tk_NameOfCursor(Display * display, Tk_Cursor cursor)
 {
     Tcl_HashEntry *idHashPtr;
     TkCursor *cursorPtr;
@@ -467,8 +451,7 @@ Tk_NameOfCursor(display, cursor)
  */
 
 static void
-FreeCursor(cursorPtr)
-    TkCursor *cursorPtr;        /* Cursor to be released. */
+FreeCursor(TkCursor * cursorPtr)
 {
     TkCursor *prevPtr;
 
@@ -516,9 +499,7 @@ FreeCursor(cursorPtr)
  */
 
 void
-Tk_FreeCursor(display, cursor)
-    Display *display;           /* Display for which cursor was allocated. */
-    Tk_Cursor cursor;           /* Identifier for cursor to be released. */
+Tk_FreeCursor(Display * display, Tk_Cursor cursor)
 {
     Tcl_HashEntry *idHashPtr;
     TkDisplay *dispPtr = TkGetDisplay(display);
@@ -556,10 +537,7 @@ Tk_FreeCursor(display, cursor)
  */
 
 void
-Tk_FreeCursorFromObj(tkwin, objPtr)
-    Tk_Window tkwin;            /* The window this cursor lives in. Needed
-				 * for the display value. */
-    Tcl_Obj *objPtr;            /* The Tcl_Obj * to be freed. */
+Tk_FreeCursorFromObj(Tk_Window tkwin, Tcl_Obj * objPtr)
 {
     FreeCursor(GetCursorFromObj(tkwin, objPtr));
     FreeCursorObjProc(objPtr);
@@ -586,8 +564,7 @@ Tk_FreeCursorFromObj(tkwin, objPtr)
  */
 
 static void
-FreeCursorObjProc(objPtr)
-    Tcl_Obj *objPtr;            /* The object we are releasing. */
+FreeCursorObjProc(Tcl_Obj * objPtr)
 {
     TkCursor *cursorPtr = (TkCursor *) objPtr->internalRep.twoPtrValue.ptr1;
 
@@ -620,9 +597,7 @@ FreeCursorObjProc(objPtr)
  */
 
 static void
-DupCursorObjProc(srcObjPtr, dupObjPtr)
-    Tcl_Obj *srcObjPtr;         /* The object we are copying from. */
-    Tcl_Obj *dupObjPtr;         /* The object we are copying to. */
+DupCursorObjProc(Tcl_Obj * srcObjPtr, Tcl_Obj * dupObjPtr)
 {
     TkCursor *cursorPtr = (TkCursor *) srcObjPtr->internalRep.twoPtrValue.ptr1;
 
@@ -655,9 +630,7 @@ DupCursorObjProc(srcObjPtr, dupObjPtr)
  */
 
 Tk_Cursor
-Tk_GetCursorFromObj(tkwin, objPtr)
-    Tk_Window tkwin;
-    Tcl_Obj *objPtr;            /* The object from which to get pixels. */
+Tk_GetCursorFromObj(Tk_Window tkwin, Tcl_Obj * objPtr)
 {
     TkCursor *cursorPtr = GetCursorFromObj(tkwin, objPtr);
     /* GetCursorFromObj should never return NULL */
@@ -685,10 +658,7 @@ Tk_GetCursorFromObj(tkwin, objPtr)
  */
 
 static TkCursor *
-GetCursorFromObj(tkwin, objPtr)
-    Tk_Window tkwin;            /* Window in which the cursor will be used. */
-    Tcl_Obj *objPtr;            /* The object that describes the desired
-				 * cursor. */
+GetCursorFromObj(Tk_Window tkwin, Tcl_Obj * objPtr)
 {
     TkCursor *cursorPtr;
     Tcl_HashEntry *hashPtr;
@@ -756,8 +726,7 @@ GetCursorFromObj(tkwin, objPtr)
  */
 
 static void
-InitCursorObj(objPtr)
-    Tcl_Obj *objPtr;            /* The object to convert. */
+InitCursorObj(Tcl_Obj * objPtr)
 {
     Tcl_ObjType *typePtr;
 
@@ -791,8 +760,7 @@ InitCursorObj(objPtr)
  */
 
 static void
-CursorInit(dispPtr)
-    TkDisplay *dispPtr;   /* Display used to store thread-specific data. */
+CursorInit(TkDisplay * dispPtr)
 {
     Tcl_InitHashTable(&dispPtr->cursorNameTable, TCL_STRING_KEYS);
     Tcl_InitHashTable(&dispPtr->cursorDataTable, sizeof(DataKey)/sizeof(int));
@@ -838,10 +806,7 @@ CursorInit(dispPtr)
  */
 
 Tcl_Obj *
-TkDebugCursor(tkwin, name)
-    Tk_Window tkwin;            /* The window in which the cursor will be
-				 * used (not currently used). */
-    char *name;                 /* Name of the desired color. */
+TkDebugCursor(Tk_Window tkwin, char * name)
 {
     TkCursor *cursorPtr;
     Tcl_HashEntry *hashPtr;

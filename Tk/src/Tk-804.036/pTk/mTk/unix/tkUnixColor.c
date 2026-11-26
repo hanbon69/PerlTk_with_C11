@@ -68,10 +68,7 @@ static void		FindClosestColor _ANSI_ARGS_((Tk_Window tkwin,
  */
 
 void
-TkpFreeColor(tkColPtr)
-    TkColor *tkColPtr;		/* Color to be released.  Must have been
-				 * allocated by TkpGetColor or
-				 * TkpGetColorByValue. */
+TkpFreeColor(TkColor * tkColPtr)
 {
     Visual *visual;
     Screen *screen = tkColPtr->screen;
@@ -121,10 +118,7 @@ TkpFreeColor(tkColPtr)
  */
 
 TkColor *
-TkpGetColor(tkwin, name)
-    Tk_Window tkwin;		/* Window in which color will be used. */
-    Tk_Uid name;		/* Name of color to allocated (in form
-				 * suitable for passing to XParseColor). */
+TkpGetColor(Tk_Window tkwin, Tk_Uid name)
 {
     Display *display = Tk_Display(tkwin);
     Colormap colormap = Tk_Colormap(tkwin);
@@ -197,10 +191,7 @@ TkpGetColor(tkwin, name)
  */
 
 TkColor *
-TkpGetColorByValue(tkwin, colorPtr)
-    Tk_Window tkwin;		/* Window in which color will be used. */
-    XColor *colorPtr;		/* Red, green, and blue fields indicate
-				 * desired color. */
+TkpGetColorByValue(Tk_Window tkwin, XColor * colorPtr)
 {
     Display *display = Tk_Display(tkwin);
     Colormap colormap = Tk_Colormap(tkwin);
@@ -240,13 +231,7 @@ TkpGetColorByValue(tkwin, colorPtr)
  */
 
 static void
-FindClosestColor(tkwin, desiredColorPtr, actualColorPtr)
-    Tk_Window tkwin;			/* Window where color will be used. */
-    XColor *desiredColorPtr;		/* RGB values of color that was
-					 * wanted (but unavailable). */
-    XColor *actualColorPtr;		/* Structure to fill in with RGB and
-					 * pixel for closest available
-					 * color. */
+FindClosestColor(Tk_Window tkwin, XColor * desiredColorPtr, XColor * actualColorPtr)
 {
     TkStressedCmap *stressPtr;
     double tmp, distance, closestDistance;
@@ -365,10 +350,7 @@ FindClosestColor(tkwin, desiredColorPtr, actualColorPtr)
  */
 
 static void
-DeleteStressedCmap(display, colormap)
-    Display *display;		/* Xlib's handle for the display
-				 * containing the colormap. */
-    Colormap colormap;		/* Colormap to flush. */
+DeleteStressedCmap(Display * display, Colormap colormap)
 {
     TkStressedCmap *prevPtr, *stressPtr;
     TkDisplay *dispPtr = TkGetDisplay(display);
@@ -407,10 +389,7 @@ DeleteStressedCmap(display, colormap)
  */
 
 int
-TkpCmapStressed(tkwin, colormap)
-    Tk_Window tkwin;		/* Window that identifies the display
-				 * containing the colormap. */
-    Colormap colormap;		/* Colormap to check for stress. */
+TkpCmapStressed(Tk_Window tkwin, Colormap colormap)
 {
     TkStressedCmap *stressPtr;
 

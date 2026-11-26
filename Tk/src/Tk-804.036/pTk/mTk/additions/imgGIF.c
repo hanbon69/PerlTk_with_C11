@@ -145,14 +145,7 @@ static int		ReadImage _ANSI_ARGS_((Tcl_Interp *interp,
  */
 
 static int
-ChanMatchGIF(chan, fileName, format, widthPtr, heightPtr, interp)
-    Tcl_Channel chan;		/* The image channel, open for reading. */
-    struct Tcl_Obj *fileName;	/* The name of the image file. */
-    struct Tcl_Obj *format;	/* User-specified format object, or NULL. */
-    int *widthPtr, *heightPtr;	/* The dimensions of the image are
-				 * returned here if the file is a valid
-				 * raw GIF file. */
-    Tcl_Interp *interp;
+ChanMatchGIF(Tcl_Channel chan, struct Tcl_Obj * fileName, struct Tcl_Obj * format, int * widthPtr, int * heightPtr, Tcl_Interp * interp)
 {
     MFile handle;
 
@@ -521,12 +514,7 @@ CommonReadGIF(interp, handle, fileName, format, imageHandle, destX, destY,
  */
 
 static int
-ObjMatchGIF(data, format, widthPtr, heightPtr, interp)
-    Tcl_Obj *data;		/* the object containing the image data */
-    Tcl_Obj *format;		/* the image format object */
-    int *widthPtr;		/* where to put the image width */
-    int *heightPtr;		/* where to put the image height */
-    Tcl_Interp *interp;		/* interpreter */
+ObjMatchGIF(Tcl_Obj * data, Tcl_Obj * format, int * widthPtr, int * heightPtr, Tcl_Interp * interp)
 {
     MFile handle;
 
@@ -598,10 +586,7 @@ ObjReadGIF(interp, data, format, imageHandle,
  */
 
 static int
-ReadGIFHeader(handle, widthPtr, heightPtr)
-    MFile *handle;		/* Image file to read the header from */
-    int *widthPtr, *heightPtr;	/* The dimensions of the image are
-				 * returned here. */
+ReadGIFHeader(MFile * handle, int * widthPtr, int * heightPtr)
 {
     unsigned char buf[7];
 
@@ -1110,11 +1095,7 @@ static int ReadValue _ANSI_ARGS_((void));
 static int no_bits _ANSI_ARGS_((int colors));
 
 static int
-ChanWriteGIF (interp, filename, format, blockPtr)
-    Tcl_Interp *interp;		/* Interpreter to use for reporting errors. */
-    char	*filename;
-    Tcl_Obj *format;
-    Tk_PhotoImageBlock *blockPtr;
+ChanWriteGIF (Tcl_Interp * interp, char * filename, Tcl_Obj * format, Tk_PhotoImageBlock * blockPtr)
 {
     Tcl_Channel chan = NULL;
     MFile handle;

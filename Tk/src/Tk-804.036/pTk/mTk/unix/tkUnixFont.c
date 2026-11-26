@@ -333,8 +333,7 @@ FontPkgCleanup(ClientData clientData)
  */
 
 void
-TkpFontPkgInit(mainPtr)
-    TkMainInfo *mainPtr;	/* The application being created. */
+TkpFontPkgInit(TkMainInfo * mainPtr)
 {
     ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
             Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
@@ -677,9 +676,7 @@ UtfToUcs2beProc(clientData, src, srcLen, flags, statePtr, dst, dstLen,
  */
 
 TkFont *
-TkpGetNativeFont(tkwin, name)
-    Tk_Window tkwin;		/* For display where font will be used. */
-    CONST char *name;		/* Platform-specific font name. */
+TkpGetNativeFont(Tk_Window tkwin, CONST char * name)
 {
     UnixFont *fontPtr;
     XFontStruct *fontStructPtr;
@@ -777,16 +774,7 @@ TkpGetNativeFont(tkwin, name)
  *---------------------------------------------------------------------------
  */
 TkFont *
-TkpGetFontFromAttributes(tkFontPtr, tkwin, faPtr)
-    TkFont *tkFontPtr;		/* If non-NULL, store the information in
-				 * this existing TkFont structure, rather than
-				 * allocating a new structure to hold the
-				 * font; the existing contents of the font
-				 * will be released.  If NULL, a new TkFont
-				 * structure is allocated. */
-    Tk_Window tkwin;		/* For display where font will be used. */
-    CONST TkFontAttributes *faPtr;
-				/* Set of attributes to match. */
+TkpGetFontFromAttributes(TkFont * tkFontPtr, Tk_Window tkwin, CONST TkFontAttributes * faPtr)
 {
     UnixFont *fontPtr;
     TkXLFDAttributes xa;
@@ -829,8 +817,7 @@ TkpGetFontFromAttributes(tkFontPtr, tkwin, faPtr)
  */
 
 void
-TkpDeleteFont(tkFontPtr)
-    TkFont *tkFontPtr;		/* Token of font to be deleted. */
+TkpDeleteFont(TkFont * tkFontPtr)
 {
     UnixFont *fontPtr;
 
@@ -857,9 +844,7 @@ TkpDeleteFont(tkFontPtr)
  */
 
 void
-TkpGetFontFamilies(interp, tkwin)
-    Tcl_Interp *interp;		/* Interp to hold result. */
-    Tk_Window tkwin;		/* For display to query. */
+TkpGetFontFamilies(Tcl_Interp * interp, Tk_Window tkwin)
 {
     int i, new, numNames;
     char *family;
@@ -957,27 +942,7 @@ TkpGetSubFonts(Tcl_Interp * interp, Tk_Font tkfont)
  */
 
 int
-Tk_MeasureChars(tkfont, source, numBytes, maxLength, flags, lengthPtr)
-    Tk_Font tkfont;		/* Font in which characters will be drawn. */
-    CONST char *source;		/* UTF-8 string to be displayed.  Need not be
-				 * '\0' terminated. */
-    int numBytes;		/* Maximum number of bytes to consider
-				 * from source string. */
-    int maxLength;		/* If >= 0, maxLength specifies the longest
-				 * permissible line length in pixels; don't
-				 * consider any character that would cross
-				 * this x-position.  If < 0, then line length
-				 * is unbounded and the flags argument is
-				 * ignored. */
-    int flags;			/* Various flag bits OR-ed together:
-				 * TK_PARTIAL_OK means include the last char
-				 * which only partially fit on this line.
-				 * TK_WHOLE_WORDS means stop on a word
-				 * boundary, if possible.
-				 * TK_AT_LEAST_ONE means return at least one
-				 * character even if no characters fit. */
-    int *lengthPtr;		/* Filled with x-location just after the
-				 * terminating character. */
+Tk_MeasureChars(Tk_Font tkfont, CONST char * source, int numBytes, int maxLength, int flags, int * lengthPtr)
 {
     UnixFont *fontPtr;
     SubFont *lastSubFontPtr;
@@ -1164,22 +1129,7 @@ Tk_MeasureChars(tkfont, source, numBytes, maxLength, flags, lengthPtr)
  */
 
 void
-Tk_DrawChars(display, drawable, gc, tkfont, source, numBytes, x, y)
-    Display *display;		/* Display on which to draw. */
-    Drawable drawable;		/* Window or pixmap in which to draw. */
-    GC gc;			/* Graphics context for drawing characters. */
-    Tk_Font tkfont;		/* Font in which characters will be drawn;
-				 * must be the same as font used in GC. */
-    CONST char *source;		/* UTF-8 string to be displayed.  Need not be
-				 * '\0' terminated.  All Tk meta-characters
-				 * (tabs, control characters, and newlines)
-				 * should be stripped out of the string that
-				 * is passed to this function.  If they are
-				 * not stripped out, they will be displayed as
-				 * regular printing characters. */
-    int numBytes;		/* Number of bytes in string. */
-    int x, y;			/* Coordinates at which to place origin of
-				 * string when drawing. */
+Tk_DrawChars(Display * display, Drawable drawable, GC gc, Tk_Font tkfont, CONST char * source, int numBytes, int x, int y)
 {
     UnixFont *fontPtr;
     SubFont *thisSubFontPtr, *lastSubFontPtr;
@@ -1313,12 +1263,7 @@ Tk_DrawChars(display, drawable, gc, tkfont, source, numBytes, x, y)
  */
 
 static XFontStruct *
-CreateClosestFont(tkwin, faPtr, xaPtr)
-    Tk_Window tkwin;		/* For display where font will be used. */
-    CONST TkFontAttributes *faPtr;
-				/* Set of generic attributes to match. */
-    CONST TkXLFDAttributes *xaPtr;
-				/* Set of X-specific attributes to match. */
+CreateClosestFont(Tk_Window tkwin, CONST TkFontAttributes * faPtr, CONST TkXLFDAttributes * xaPtr)
 {
     FontAttributes want;
     char **nameList;
@@ -1441,11 +1386,7 @@ CreateClosestFont(tkwin, faPtr, xaPtr)
  */
 
 static void
-InitFont(tkwin, fontStructPtr, fontPtr)
-    Tk_Window tkwin;		/* For screen where font will be used. */
-    XFontStruct *fontStructPtr;	/* X information about font. */
-    UnixFont *fontPtr;		/* Filled with information constructed from
-				 * the above arguments. */
+InitFont(Tk_Window tkwin, XFontStruct * fontStructPtr, UnixFont * fontPtr)
 {
     ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
             Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
@@ -1598,8 +1539,7 @@ InitFont(tkwin, fontStructPtr, fontPtr)
  */
 
 static void
-ReleaseFont(fontPtr)
-    UnixFont *fontPtr;		/* The font to delete. */
+ReleaseFont(UnixFont * fontPtr)
 {
     int i;
 
@@ -1630,13 +1570,7 @@ ReleaseFont(fontPtr)
  */
 
 static void
-InitSubFont(display, fontStructPtr, base, subFontPtr)
-    Display *display;		/* Display in which font will be used. */
-    XFontStruct *fontStructPtr;	/* The screen font. */
-    int base;			/* Non-zero if this SubFont is being used
-				 * as the base font for a font object. */
-    SubFont *subFontPtr;	/* Filled with SubFont constructed from
-    				 * above attributes. */
+InitSubFont(Display * display, XFontStruct * fontStructPtr, int base, SubFont * subFontPtr)
 {
     subFontPtr->fontStructPtr = fontStructPtr;
     subFontPtr->familyPtr   = AllocFontFamily(display, fontStructPtr, base);
@@ -1663,9 +1597,7 @@ InitSubFont(display, fontStructPtr, base, subFontPtr)
  */
 
 static void
-ReleaseSubFont(display, subFontPtr)
-    Display *display;		/* Display which owns screen font. */
-    SubFont *subFontPtr;	/* The SubFont to delete. */
+ReleaseSubFont(Display * display, SubFont * subFontPtr)
 {
     XFreeFont(display, subFontPtr->fontStructPtr);
     FreeFontFamily(subFontPtr->familyPtr);
@@ -1704,12 +1636,7 @@ ReleaseSubFont(display, subFontPtr)
  */
 
 static FontFamily *
-AllocFontFamily(display, fontStructPtr, base)
-    Display *display;		/* Display in which font will be used. */
-    XFontStruct *fontStructPtr;	/* Screen font whose FontFamily is to be
-				 * returned. */
-    int base;			/* Non-zero if this font family is to be
-				 * used in the base font of a font object. */
+AllocFontFamily(Display * display, XFontStruct * fontStructPtr, int base)
 {
     FontFamily *familyPtr;
     FontAttributes fa;
@@ -1788,8 +1715,7 @@ AllocFontFamily(display, fontStructPtr, base)
  */
 
 static void
-FreeFontFamily(familyPtr)
-    FontFamily *familyPtr;	/* The FontFamily to delete. */
+FreeFontFamily(FontFamily * familyPtr)
 {
     FontFamily **familyPtrPtr;
     ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
@@ -1851,12 +1777,7 @@ FreeFontFamily(familyPtr)
  */
 
 static SubFont *
-FindSubFontForChar(fontPtr, ch, fixSubFontPtrPtr)
-    UnixFont *fontPtr;		/* The font object with which the character
-				 * will be displayed. */
-    int ch;			/* The Unicode character to be displayed. */
-    SubFont **fixSubFontPtrPtr;	/* Subfont reference to fix up if we
-				 * reallocate our subfont table. */
+FindSubFontForChar(UnixFont * fontPtr, int ch, SubFont ** fixSubFontPtrPtr)
 {
     int i, j, k, numNames;
     Tk_Uid faceName;
@@ -2015,10 +1936,7 @@ FindSubFontForChar(fontPtr, ch, fixSubFontPtrPtr)
  */
 
 static int
-FontMapLookup(subFontPtr, ch)
-    SubFont *subFontPtr;	/* Contains font mapping cache to be queried
-				 * and possibly updated. */
-    int ch;			/* Character to be tested. */
+FontMapLookup(SubFont * subFontPtr, int ch)
 {
     int row, bitOffset;
 
@@ -2056,10 +1974,7 @@ FontMapLookup(subFontPtr, ch)
  */
 
 static void
-FontMapInsert(subFontPtr, ch)
-    SubFont *subFontPtr;	/* Contains font mapping cache to be
-				 * updated. */
-    int ch;			/* Character to be added to cache. */
+FontMapInsert(SubFont * subFontPtr, int ch)
 {
     int row, bitOffset;
 
@@ -2090,11 +2005,7 @@ FontMapInsert(subFontPtr, ch)
  *-------------------------------------------------------------------------
  */
 static void
-FontMapLoadPage(subFontPtr, row)
-    SubFont *subFontPtr;	/* Contains font mapping cache to be
-				 * updated. */
-    int row;			/* Index of the page to be loaded into
-				 * the cache. */
+FontMapLoadPage(SubFont * subFontPtr, int row)
 {
     char src[TCL_UTF_MAX], buf[16];
     int minHi, maxHi, minLo, maxLo, scale, checkLo;
@@ -2248,10 +2159,7 @@ CanUseFallbackWithAliases(fontPtr, faceName, ch, nameTriedPtr,
  */
 
 static int
-SeenName(name, dsPtr)
-    CONST char *name;		/* The name to check. */
-    Tcl_DString *dsPtr;		/* Contains names that have already been
-				 * seen. */
+SeenName(CONST char * name, Tcl_DString * dsPtr)
 {
     CONST char *seen, *end;
 
@@ -2297,14 +2205,7 @@ SeenName(name, dsPtr)
  */
 
 static SubFont *
-CanUseFallback(fontPtr, faceName, ch, fixSubFontPtrPtr)
-    UnixFont *fontPtr;		/* The font object that will own the new
-				 * screen font. */
-    CONST char *faceName;	/* Desired face name for new screen font. */
-    int ch;			/* The Unicode character that the new
-				 * screen font must be able to display. */
-    SubFont **fixSubFontPtrPtr;	/* Subfont reference to fix up if we
-				 * reallocate our subfont table. */
+CanUseFallback(UnixFont * fontPtr, CONST char * faceName, int ch, SubFont ** fixSubFontPtrPtr)
 {
     int i, nameIdx, numNames, srcLen;
     Tk_Uid hateFoundry;
@@ -2580,11 +2481,7 @@ CanUseFallback(fontPtr, faceName, ch, fixSubFontPtrPtr)
  */
 
 static unsigned int
-RankAttributes(wantPtr, gotPtr, ch, name)
-    FontAttributes *wantPtr;	/* The desired attributes. */
-    FontAttributes *gotPtr;	/* The attributes we have to live with. */
-    int ch;			/* character we want */
-    const char *name;		/* Font we are trying */
+RankAttributes(FontAttributes * wantPtr, FontAttributes * gotPtr, int ch, const char * name)
 {
     unsigned int penalty;
 
@@ -2678,17 +2575,7 @@ RankAttributes(wantPtr, gotPtr, ch, name)
  */
 
 static XFontStruct *
-GetScreenFont(display, wantPtr, nameList, bestIdx, bestScore, indexPtr)
-    Display *display;		/* Display for new XFontStruct. */
-    FontAttributes *wantPtr;	/* Contains desired actual pixel-size if the
-				 * best font was scalable. */
-    char **nameList;		/* Array of XLFDs. */
-    int bestIdx[2];		/* Indices into above array for XLFD of
-				 * best bitmapped and best scalable font. */
-    unsigned int bestScore[2];	/* Scores of best bitmapped and best
-				 * scalable font.  XLFD corresponding to
-				 * lowest score will be constructed. */
-    int *indexPtr;  	    	/* Return index of name we used */				
+GetScreenFont(Display * display, FontAttributes * wantPtr, char ** nameList, int bestIdx[2], unsigned int bestScore[2], int * indexPtr)
 {
     XFontStruct *fontStructPtr;
 
@@ -2772,8 +2659,7 @@ GetScreenFont(display, wantPtr, nameList, bestIdx, bestScore, indexPtr)
  */
 
 static XFontStruct *
-GetSystemFont(display)
-    Display *display;		/* Display for new XFontStruct. */
+GetSystemFont(Display * display)
 {
     XFontStruct *fontStructPtr;
 
@@ -2805,10 +2691,7 @@ GetSystemFont(display)
  */
 
 static int
-GetFontAttributes(display, fontStructPtr, faPtr)
-    Display *display;		/* Display that owns the screen font. */
-    XFontStruct *fontStructPtr;	/* Screen font to query. */
-    FontAttributes *faPtr;	/* For storing attributes of screen font. */
+GetFontAttributes(Display * display, XFontStruct * fontStructPtr, FontAttributes * faPtr)
 {
     unsigned long value;
     char *name;
@@ -2858,11 +2741,7 @@ GetFontAttributes(display, fontStructPtr, faPtr)
  */
 
 static char **
-ListFonts(display, faceName, numNamesPtr)
-    Display *display;		/* Display to query. */
-    CONST char *faceName;	/* Desired face name, or "*" for all. */
-    int *numNamesPtr;		/* Filled with length of returned array, or
-				 * 0 if no names were found. */
+ListFonts(Display * display, CONST char * faceName, int * numNamesPtr)
 {
     char buf[256];
 
@@ -2871,11 +2750,7 @@ ListFonts(display, faceName, numNamesPtr)
 }
 
 static char **
-ListFontOrAlias(display, faceName, numNamesPtr)
-    Display *display;		/* Display to query. */
-    CONST char *faceName;	/* Desired face name, or "*" for all. */
-    int *numNamesPtr;		/* Filled with length of returned array, or
-				 * 0 if no names were found. */
+ListFontOrAlias(Display * display, CONST char * faceName, int * numNamesPtr)
 {
     char **nameList, **aliases;
     int i;
@@ -2966,8 +2841,7 @@ IdentifySymbolEncodings(FontAttributes * faPtr)
  */
 
 static CONST char *
-GetEncodingAlias(name)
-    CONST char *name;		/* The name to look up. */
+GetEncodingAlias(CONST char * name)
 {
     EncodingAlias *aliasPtr;
 

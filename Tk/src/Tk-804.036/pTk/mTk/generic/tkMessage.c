@@ -231,11 +231,7 @@ static Tk_ClassProcs messageClass = {
  */
 
 int
-Tk_MessageObjCmd(clientData, interp, objc, objv)
-    ClientData clientData;	/* NULL. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int objc;			/* Number of arguments. */
-    Tcl_Obj *CONST objv[];	/* Argument strings. */
+Tk_MessageObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
     register Message *msgPtr;
     Tk_OptionTable optionTable;
@@ -317,11 +313,7 @@ Tk_MessageObjCmd(clientData, interp, objc, objv)
  */
 
 static int
-MessageWidgetObjCmd(clientData, interp, objc, objv)
-    ClientData clientData;	/* Information about message widget. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int objc;			/* Number of arguments. */
-    Tcl_Obj *CONST objv[];	/* Argument strings. */
+MessageWidgetObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
     register Message *msgPtr = (Message *) clientData;
     static CONST char *optionStrings[] = { "cget", "configure", (char *) NULL };
@@ -400,8 +392,7 @@ MessageWidgetObjCmd(clientData, interp, objc, objv)
  */
 
 static void
-DestroyMessage(memPtr)
-    char *memPtr;		/* Info about message widget. */
+DestroyMessage(char * memPtr)
 {
     register Message *msgPtr = (Message *) memPtr;
 
@@ -456,13 +447,7 @@ DestroyMessage(memPtr)
  */
 
 static int
-ConfigureMessage(interp, msgPtr, objc, objv, flags)
-    Tcl_Interp *interp;		/* Used for error reporting. */
-    register Message *msgPtr;	/* Information about widget;  may or may
-				 * not already have values for some fields. */
-    int objc;			/* Number of valid entries in argv. */
-    Tcl_Obj *CONST objv[];	/* Arguments. */
-    int flags;			/* Flags to pass to Tk_ConfigureWidget. */
+ConfigureMessage(Tcl_Interp * interp, register Message * msgPtr, int objc, Tcl_Obj *CONST objv[], int flags)
 {
     Tk_SavedOptions savedOptions;
 
@@ -545,8 +530,7 @@ ConfigureMessage(interp, msgPtr, objc, objv, flags)
  */
 
 static void
-MessageWorldChanged(instanceData)
-    ClientData instanceData;	/* Information about widget. */
+MessageWorldChanged(ClientData instanceData)
 {
     XGCValues gcValues;
     GC gc = None;
@@ -608,8 +592,7 @@ MessageWorldChanged(instanceData)
  */
 
 static void
-ComputeMessageGeometry(msgPtr)
-    register Message *msgPtr;	/* Information about window. */
+ComputeMessageGeometry(register Message * msgPtr)
 {
     int width, inc, height;
     int thisWidth, thisHeight, maxWidth;
@@ -691,8 +674,7 @@ ComputeMessageGeometry(msgPtr)
  */
 
 static void
-DisplayMessage(clientData)
-    ClientData clientData;	/* Information about window. */
+DisplayMessage(ClientData clientData)
 {
     register Message *msgPtr = (Message *) clientData;
     register Tk_Window tkwin = msgPtr->tkwin;
@@ -766,9 +748,7 @@ DisplayMessage(clientData)
  */
 
 static void
-MessageEventProc(clientData, eventPtr)
-    ClientData clientData;	/* Information about window. */
-    XEvent *eventPtr;		/* Information about event. */
+MessageEventProc(ClientData clientData, XEvent * eventPtr)
 {
     Message *msgPtr = (Message *) clientData;
 
@@ -820,8 +800,7 @@ MessageEventProc(clientData, eventPtr)
  */
 
 static void
-MessageCmdDeletedProc(clientData)
-    ClientData clientData;	/* Pointer to widget record for widget. */
+MessageCmdDeletedProc(ClientData clientData)
 {
     Message *msgPtr = (Message *) clientData;
 
@@ -857,12 +836,7 @@ MessageCmdDeletedProc(clientData)
 
 	/* ARGSUSED */
 static char *
-MessageTextVarProc(clientData, interp, name1, name2, flags)
-    ClientData clientData;	/* Information about message. */
-    Tcl_Interp *interp;		/* Interpreter containing variable. */
-    Var  name1;			/* Name of variable. */
-    CONST char *name2;		/* Second part of variable name. */
-    int flags;			/* Information about what happened. */
+MessageTextVarProc(ClientData clientData, Tcl_Interp * interp, Var name1, CONST char * name2, int flags)
 {
     register Message *msgPtr = (Message *) clientData;
     CONST char *value;

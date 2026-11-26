@@ -142,9 +142,7 @@ static char *           VwaitVarProc _ANSI_ARGS_((ClientData clientData,
  */
 
 void
-Tcl_BackgroundError(interp)
-    Tcl_Interp *interp;         /* Interpreter in which an error has
-				 * occurred. */
+Tcl_BackgroundError(Tcl_Interp * interp)
 {
     BgError *errPtr;
     CONST char *errResult, *varValue;
@@ -225,8 +223,7 @@ Tcl_BackgroundError(interp)
  */
 
 static void
-HandleBgErrors(clientData)
-    ClientData clientData;      /* Pointer to ErrAssocData structure. */
+HandleBgErrors(ClientData clientData)
 {
     Tcl_Interp *interp;
     CONST char *argv[2];
@@ -374,9 +371,7 @@ doneWithInterp:
  */
 
 static void
-BgErrorDeleteProc(clientData, interp)
-    ClientData clientData;      /* Pointer to ErrAssocData structure. */
-    Tcl_Interp *interp;         /* Interpreter being deleted. */
+BgErrorDeleteProc(ClientData clientData, Tcl_Interp * interp)
 {
     ErrAssocData *assocPtr = (ErrAssocData *) clientData;
     BgError *errPtr;
@@ -414,9 +409,7 @@ BgErrorDeleteProc(clientData, interp)
 
 
 void
-Tcl_CreateExitHandler(proc, clientData)
-    Tcl_ExitProc *proc;         /* Procedure to invoke. */
-    ClientData clientData;      /* Arbitrary value to pass to proc. */
+Tcl_CreateExitHandler(Tcl_ExitProc * proc, ClientData clientData)
 {
     ExitHandler *exitPtr;
 
@@ -449,9 +442,7 @@ Tcl_CreateExitHandler(proc, clientData)
  */
 
 void
-Tcl_DeleteExitHandler(proc, clientData)
-    Tcl_ExitProc *proc;         /* Procedure that was previously registered. */
-    ClientData clientData;      /* Arbitrary value to pass to proc. */
+Tcl_DeleteExitHandler(Tcl_ExitProc * proc, ClientData clientData)
 {
     ExitHandler *exitPtr, *prevPtr;
 
@@ -492,9 +483,7 @@ Tcl_DeleteExitHandler(proc, clientData)
  */
 
 void
-Tcl_CreateThreadExitHandler(proc, clientData)
-    Tcl_ExitProc *proc;         /* Procedure to invoke. */
-    ClientData clientData;      /* Arbitrary value to pass to proc. */
+Tcl_CreateThreadExitHandler(Tcl_ExitProc * proc, ClientData clientData)
 {
     ExitHandler *exitPtr;
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
@@ -526,9 +515,7 @@ Tcl_CreateThreadExitHandler(proc, clientData)
  */
 
 void
-Tcl_DeleteThreadExitHandler(proc, clientData)
-    Tcl_ExitProc *proc;         /* Procedure that was previously registered. */
-    ClientData clientData;      /* Arbitrary value to pass to proc. */
+Tcl_DeleteThreadExitHandler(Tcl_ExitProc * proc, ClientData clientData)
 {
     ExitHandler *exitPtr, *prevPtr;
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
@@ -566,9 +553,7 @@ Tcl_DeleteThreadExitHandler(proc, clientData)
  */
 
 void
-Tcl_Exit(status)
-    int status;                 /* Exit status for application;  typically
-				 * 0 for normal return, 1 for error return. */
+Tcl_Exit(int status)
 {
     Tcl_Finalize();
     TclpExit(status);
@@ -598,9 +583,7 @@ Tcl_Exit(status)
 
 #ifndef _LANG
 void
-TclSetLibraryPath(pathPtr)
-    Tcl_Obj *pathPtr;           /* A Tcl list object whose elements are
-				 * the new library path. */
+TclSetLibraryPath(Tcl_Obj * pathPtr)
 {
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
 
@@ -684,9 +667,7 @@ TclGetLibraryPath()
  */
 
 void
-TclInitSubsystems(argv0)
-    CONST char *argv0;          /* Name of executable from argv[0] to main()
-				 * in native multi-byte encoding. */
+TclInitSubsystems(CONST char * argv0)
 {
     ThreadSpecificData *tsdPtr;
 
@@ -1040,11 +1021,7 @@ TclInThreadExit()
 
 	/* ARGSUSED */
 int
-Tcl_VwaitObjCmd(clientData, interp, objc, objv)
-    ClientData clientData;      /* Not used. */
-    Tcl_Interp *interp;         /* Current interpreter. */
-    int objc;                   /* Number of arguments. */
-    Tcl_Obj *CONST objv[];      /* Argument objects. */
+Tcl_VwaitObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
     int done, foundEvent;
 
@@ -1082,12 +1059,7 @@ Tcl_VwaitObjCmd(clientData, interp, objc, objv)
 
 	/* ARGSUSED */
 static char *
-VwaitVarProc(clientData, interp, name1, name2, flags)
-    ClientData clientData;      /* Pointer to integer to set to 1. */
-    Tcl_Interp *interp;         /* Interpreter containing variable. */
-    Var name1;                  /* Name of variable. */
-    CONST char *name2;          /* Second part of variable name. */
-    int flags;                  /* Information about what happened. */
+VwaitVarProc(ClientData clientData, Tcl_Interp * interp, Var name1, CONST char * name2, int flags)
 {
     int *donePtr = (int *) clientData;
 
@@ -1114,11 +1086,7 @@ VwaitVarProc(clientData, interp, name1, name2, flags)
 
 	/* ARGSUSED */
 int
-Tcl_UpdateObjCmd(clientData, interp, objc, objv)
-    ClientData clientData;      /* Not used. */
-    Tcl_Interp *interp;         /* Current interpreter. */
-    int objc;                   /* Number of arguments. */
-    Tcl_Obj *CONST objv[];      /* Argument objects. */
+Tcl_UpdateObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
     int optionIndex;
     int flags = 0;              /* Initialized to avoid compiler warning. */

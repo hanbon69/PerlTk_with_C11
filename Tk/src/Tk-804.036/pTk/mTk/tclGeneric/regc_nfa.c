@@ -44,10 +44,7 @@
  ^ static struct nfa *newnfa(struct vars *, struct colormap *, struct nfa *);
  */
 static struct nfa *		/* the NFA, or NULL */
-newnfa(v, cm, parent)
-struct vars *v;
-struct colormap *cm;
-struct nfa *parent;		/* NULL if primary NFA */
+newnfa(struct vars * v, struct colormap * cm, struct nfa * parent)
 {
 	struct nfa *nfa;
 
@@ -500,10 +497,7 @@ cloneouts(struct nfa * nfa, struct state * old, struct state * from, struct stat
  ^ static VOID delsub(struct nfa *, struct state *, struct state *);
  */
 static VOID
-delsub(nfa, lp, rp)
-struct nfa *nfa;
-struct state *lp;	/* the sub-NFA goes from here... */
-struct state *rp;	/* ...to here, *not* inclusive */
+delsub(struct nfa * nfa, struct state * lp, struct state * rp)
 {
 	assert(lp != rp);
 
@@ -562,12 +556,7 @@ deltraverse(struct nfa * nfa, struct state * leftend, struct state * s)
  ^ 	struct state *, struct state *);
  */
 static VOID
-dupnfa(nfa, start, stop, from, to)
-struct nfa *nfa;
-struct state *start;		/* duplicate of subNFA starting here */
-struct state *stop;		/* and stopping here */
-struct state *from;		/* stringing duplicate from here */
-struct state *to;		/* to here */
+dupnfa(struct nfa * nfa, struct state * start, struct state * stop, struct state * from, struct state * to)
 {
 	if (start == stop) {
 		newarc(nfa, EMPTY, 0, from, to);
@@ -587,10 +576,7 @@ struct state *to;		/* to here */
  ^ static VOID duptraverse(struct nfa *, struct state *, struct state *);
  */
 static VOID
-duptraverse(nfa, s, stmp)
-struct nfa *nfa;
-struct state *s;
-struct state *stmp;		/* s's duplicate, or NULL */
+duptraverse(struct nfa * nfa, struct state * s, struct state * stmp)
 {
 	struct arc *a;
 
@@ -657,9 +643,7 @@ specialcolors(struct nfa * nfa)
  ^ static long optimize(struct nfa *, FILE *);
  */
 static long			/* re_info bits */
-optimize(nfa, f)
-struct nfa *nfa;
-FILE *f;			/* for debug output; NULL none */
+optimize(struct nfa * nfa, FILE * f)
 {
 	int verbose = (f != NULL) ? 1 : 0;
 
@@ -686,9 +670,7 @@ FILE *f;			/* for debug output; NULL none */
  ^ static VOID pullback(struct nfa *, FILE *);
  */
 static VOID
-pullback(nfa, f)
-struct nfa *nfa;
-FILE *f;			/* for debug output; NULL none */
+pullback(struct nfa * nfa, FILE * f)
 {
 	struct state *s;
 	struct state *nexts;
@@ -802,9 +784,7 @@ pull(struct nfa * nfa, struct arc * con)
  ^ static VOID pushfwd(struct nfa *, FILE *);
  */
 static VOID
-pushfwd(nfa, f)
-struct nfa *nfa;
-FILE *f;			/* for debug output; NULL none */
+pushfwd(struct nfa * nfa, FILE * f)
 {
 	struct state *s;
 	struct state *nexts;
@@ -973,9 +953,7 @@ combine(struct arc * con, struct arc * a)
  ^ static VOID fixempties(struct nfa *, FILE *);
  */
 static VOID
-fixempties(nfa, f)
-struct nfa *nfa;
-FILE *f;			/* for debug output; NULL none */
+fixempties(struct nfa * nfa, FILE * f)
 {
 	struct state *s;
 	struct state *nexts;
@@ -1089,11 +1067,7 @@ cleanup(struct nfa * nfa)
  ^ 	struct state *);
  */
 static VOID
-markreachable(nfa, s, okay, mark)
-struct nfa *nfa;
-struct state *s;
-struct state *okay;		/* consider only states with this mark */
-struct state *mark;		/* the value to mark with */
+markreachable(struct nfa * nfa, struct state * s, struct state * okay, struct state * mark)
 {
 	struct arc *a;
 
@@ -1111,11 +1085,7 @@ struct state *mark;		/* the value to mark with */
  ^ 	struct state *);
  */
 static VOID
-markcanreach(nfa, s, okay, mark)
-struct nfa *nfa;
-struct state *s;
-struct state *okay;		/* consider only states with this mark */
-struct state *mark;		/* the value to mark with */
+markcanreach(struct nfa * nfa, struct state * s, struct state * okay, struct state * mark)
 {
 	struct arc *a;
 
@@ -1348,11 +1318,7 @@ dumparcs(struct state * s, FILE * f)
  ^ static int dumprarcs(struct arc *, struct state *, FILE *, int);
  */
 static int			/* resulting print position */
-dumprarcs(a, s, f, pos)
-struct arc *a;
-struct state *s;
-FILE *f;
-int pos;			/* initial print position */
+dumprarcs(struct arc * a, struct state * s, FILE * f, int pos)
 {
 	if (a->outchain != NULL)
 		pos = dumprarcs(a->outchain, s, f, pos);

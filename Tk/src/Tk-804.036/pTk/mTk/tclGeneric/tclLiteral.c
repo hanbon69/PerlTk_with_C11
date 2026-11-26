@@ -58,9 +58,7 @@ static void		RebuildLiteralTable _ANSI_ARGS_((
  */
 
 void
-TclInitLiteralTable(tablePtr)
-    register LiteralTable *tablePtr; /* Pointer to table structure, which
-				      * is supplied by the caller. */
+TclInitLiteralTable(register LiteralTable * tablePtr)
 {
 #if (TCL_SMALL_HASH_TABLE != 4)
     panic("TclInitLiteralTable: TCL_SMALL_HASH_TABLE is %d, not 4\n",
@@ -97,10 +95,7 @@ TclInitLiteralTable(tablePtr)
  */
 
 void
-TclDeleteLiteralTable(interp, tablePtr)
-    Tcl_Interp *interp;		/* Interpreter containing shared literals
-				 * referenced by the table to delete. */
-    LiteralTable *tablePtr;	/* Points to the literal table to delete. */
+TclDeleteLiteralTable(Tcl_Interp * interp, LiteralTable * tablePtr)
 {
     LiteralEntry *entryPtr;
     int i, start;
@@ -165,18 +160,7 @@ TclDeleteLiteralTable(interp, tablePtr)
  */
 
 int
-TclRegisterLiteral(envPtr, bytes, length, onHeap)
-    CompileEnv *envPtr;		/* Points to the CompileEnv in whose object
-				 * array an object is found or created. */
-    register char *bytes;	/* Points to string for which to find or
-				 * create an object in CompileEnv's object
-				 * array. */
-    int length;			/* Number of bytes in the string. If < 0,
-				 * the string consists of all bytes up to
-				 * the first null character. */
-    int onHeap;			/* If 1 then the caller already malloc'd
-				 * bytes and ownership is passed to this
-				 * procedure. */
+TclRegisterLiteral(CompileEnv * envPtr, register char * bytes, int length, int onHeap)
 {
     Interp *iPtr = envPtr->iPtr;
     LiteralTable *globalTablePtr = &(iPtr->literalTable);
@@ -353,12 +337,7 @@ TclRegisterLiteral(envPtr, bytes, length, onHeap)
  */
 
 LiteralEntry *
-TclLookupLiteralEntry(interp, objPtr)
-    Tcl_Interp *interp;		/* Interpreter for which objPtr was created
-                                 * to hold a literal. */
-    register Tcl_Obj *objPtr;	/* Points to a Tcl object holding a
-                                 * literal that was previously created by a
-                                 * call to TclRegisterLiteral. */
+TclLookupLiteralEntry(Tcl_Interp * interp, register Tcl_Obj * objPtr)
 {
     Interp *iPtr = (Interp *) interp;
     LiteralTable *globalTablePtr = &(iPtr->literalTable);
@@ -398,13 +377,7 @@ TclLookupLiteralEntry(interp, objPtr)
  */
 
 void
-TclHideLiteral(interp, envPtr, index)
-    Tcl_Interp *interp;		 /* Interpreter for which objPtr was created
-                                  * to hold a literal. */
-    register CompileEnv *envPtr; /* Points to CompileEnv whose literal array
-				  * contains the entry being hidden. */
-    int index;			 /* The index of the entry in the literal
-				  * array. */
+TclHideLiteral(Tcl_Interp * interp, register CompileEnv * envPtr, int index)
 {
     LiteralEntry **nextPtrPtr, *entryPtr, *lPtr;
     LiteralTable *localTablePtr = &(envPtr->localLitTable);
@@ -464,13 +437,7 @@ TclHideLiteral(interp, envPtr, index)
  */
 
 int
-TclAddLiteralObj(envPtr, objPtr, litPtrPtr)
-    register CompileEnv *envPtr; /* Points to CompileEnv in whose literal
-				  * array the object is to be inserted. */
-    Tcl_Obj *objPtr;		 /* The object to insert into the array. */
-    LiteralEntry **litPtrPtr;	 /* The location where the pointer to the
-				  * new literal entry should be stored.
-				  * May be NULL. */
+TclAddLiteralObj(register CompileEnv * envPtr, Tcl_Obj * objPtr, LiteralEntry ** litPtrPtr)
 {
     register LiteralEntry *lPtr;
     int objIndex;
@@ -515,12 +482,7 @@ TclAddLiteralObj(envPtr, objPtr, litPtrPtr)
  */
 
 static int
-AddLocalLiteralEntry(envPtr, globalPtr, localHash)
-    register CompileEnv *envPtr; /* Points to CompileEnv in whose literal
-				  * array the object is to be inserted. */
-    LiteralEntry *globalPtr;	 /* Points to the global LiteralEntry for
-				  * the literal to add to the CompileEnv. */
-    int localHash;		 /* Hash value for the literal's string. */
+AddLocalLiteralEntry(register CompileEnv * envPtr, LiteralEntry * globalPtr, int localHash)
 {
     register LiteralTable *localTablePtr = &(envPtr->localLitTable);
     LiteralEntry *localPtr;
@@ -593,9 +555,7 @@ AddLocalLiteralEntry(envPtr, globalPtr, localHash)
  */
 
 static void
-ExpandLocalLiteralArray(envPtr)
-    register CompileEnv *envPtr; /* Points to the CompileEnv whose object
-				  * array must be enlarged. */
+ExpandLocalLiteralArray(register CompileEnv * envPtr)
 {
     /*
      * The current allocated local literal entries are stored between
@@ -666,12 +626,7 @@ ExpandLocalLiteralArray(envPtr)
  */
 
 void
-TclReleaseLiteral(interp, objPtr)
-    Tcl_Interp *interp;		/* Interpreter for which objPtr was created
-				 * to hold a literal. */
-    register Tcl_Obj *objPtr;	/* Points to a literal object that was
-				 * previously created by a call to
-				 * TclRegisterLiteral. */
+TclReleaseLiteral(Tcl_Interp * interp, register Tcl_Obj * objPtr)
 {
     Interp *iPtr = (Interp *) interp;
     LiteralTable *globalTablePtr = &(iPtr->literalTable);
@@ -764,10 +719,7 @@ TclReleaseLiteral(interp, objPtr)
  */
 
 static unsigned int
-HashString(bytes, length)
-    register CONST char *bytes; /* String for which to compute hash
-				 * value. */
-    int length;			/* Number of bytes in the string. */
+HashString(register CONST char * bytes, int length)
 {
     register unsigned int result;
     register int i;
@@ -814,8 +766,7 @@ HashString(bytes, length)
  */
 
 static void
-RebuildLiteralTable(tablePtr)
-    register LiteralTable *tablePtr; /* Local or global table to enlarge. */
+RebuildLiteralTable(register LiteralTable * tablePtr)
 {
     LiteralEntry **oldBuckets;
     register LiteralEntry **oldChainPtr, **newChainPtr;
@@ -892,8 +843,7 @@ RebuildLiteralTable(tablePtr)
  */
 
 char *
-TclLiteralStats(tablePtr)
-    LiteralTable *tablePtr;	/* Table for which to produce stats. */
+TclLiteralStats(LiteralTable * tablePtr)
 {
 #define NUM_COUNTERS 10
     int count[NUM_COUNTERS], overflow, i, j;
@@ -965,9 +915,7 @@ TclLiteralStats(tablePtr)
  */
 
 void
-TclVerifyLocalLiteralTable(envPtr)
-    CompileEnv *envPtr;		/* Points to CompileEnv whose literal
-				 * table is to be validated. */
+TclVerifyLocalLiteralTable(CompileEnv * envPtr)
 {
     register LiteralTable *localTablePtr = &(envPtr->localLitTable);
     register LiteralEntry *localPtr;
@@ -1020,9 +968,7 @@ TclVerifyLocalLiteralTable(envPtr)
  */
 
 void
-TclVerifyGlobalLiteralTable(iPtr)
-    Interp *iPtr;		/* Points to interpreter whose global
-				 * literal table is to be validated. */
+TclVerifyGlobalLiteralTable(Interp * iPtr)
 {
     register LiteralTable *globalTablePtr = &(iPtr->literalTable);
     register LiteralEntry *globalPtr;

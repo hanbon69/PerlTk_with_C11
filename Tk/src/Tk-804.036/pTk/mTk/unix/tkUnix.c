@@ -34,11 +34,7 @@
  */
 
 void
-TkGetServerInfo(interp, tkwin)
-    Tcl_Interp *interp;		/* The server information is returned in
-				 * this interpreter's result. */
-    Tk_Window tkwin;		/* Token for window;  this selects a
-				 * particular display and server. */
+TkGetServerInfo(Tcl_Interp * interp, Tk_Window tkwin)
 {
     char buffer[8 + TCL_INTEGER_SPACE * 2];
     char buffer2[TCL_INTEGER_SPACE];
@@ -69,9 +65,7 @@ TkGetServerInfo(interp, tkwin)
  */
 
 CONST char *
-TkGetDefaultScreenName(interp, screenName)
-    Tcl_Interp *interp;		/* Interp used to find environment variables. */
-    CONST char *screenName;	/* Screen name from command line, or NULL. */
+TkGetDefaultScreenName(Tcl_Interp * interp, CONST char * screenName)
 {
     if ((screenName == NULL) || (screenName[0] == '\0')) {
 #if 0
@@ -100,11 +94,7 @@ TkGetDefaultScreenName(interp, screenName)
  */
 
 void
-Tk_UpdatePointer(tkwin, x, y, state)
-    Tk_Window tkwin;		/* Window to which pointer event
-				 * is reported. May be NULL. */
-    int x, y;			/* Pointer location in root coords. */
-    int state;			/* Modifier state mask. */
+Tk_UpdatePointer(Tk_Window tkwin, int x, int y, int state)
 {
   /*
    * This function intentionally left blank

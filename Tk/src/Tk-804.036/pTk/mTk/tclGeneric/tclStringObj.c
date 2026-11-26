@@ -181,13 +181,7 @@ typedef struct String {
 #undef Tcl_NewStringObj
 
 Tcl_Obj *
-Tcl_NewStringObj(bytes, length)
-    CONST char *bytes;		/* Points to the first of the length bytes
-				 * used to initialize the new object. */
-    int length;			/* The number of bytes to copy from "bytes"
-				 * when initializing the new object. If
-				 * negative, use bytes up to the first
-				 * NULL byte. */
+Tcl_NewStringObj(CONST char * bytes, int length)
 {
     return Tcl_DbNewStringObj(bytes, length, "unknown", 0);
 }
@@ -195,13 +189,7 @@ Tcl_NewStringObj(bytes, length)
 #else /* if not TCL_MEM_DEBUG */
 
 Tcl_Obj *
-Tcl_NewStringObj(bytes, length)
-    CONST char *bytes;		/* Points to the first of the length bytes
-				 * used to initialize the new object. */
-    int length;			/* The number of bytes to copy from "bytes"
-				 * when initializing the new object. If
-				 * negative, use bytes up to the first
-				 * NULL byte. */
+Tcl_NewStringObj(CONST char * bytes, int length)
 {
     register Tcl_Obj *objPtr;
 
@@ -247,17 +235,7 @@ Tcl_NewStringObj(bytes, length)
 #ifdef TCL_MEM_DEBUG
 
 Tcl_Obj *
-Tcl_DbNewStringObj(bytes, length, file, line)
-    CONST char *bytes;		/* Points to the first of the length bytes
-				 * used to initialize the new object. */
-    int length;			/* The number of bytes to copy from "bytes"
-				 * when initializing the new object. If
-				 * negative, use bytes up to the first
-				 * NULL byte. */
-    CONST char *file;		/* The name of the source file calling this
-				 * procedure; used for debugging. */
-    int line;			/* Line number in the source file; used
-				 * for debugging. */
+Tcl_DbNewStringObj(CONST char * bytes, int length, CONST char * file, int line)
 {
     register Tcl_Obj *objPtr;
 
@@ -272,17 +250,7 @@ Tcl_DbNewStringObj(bytes, length, file, line)
 #else /* if not TCL_MEM_DEBUG */
 
 Tcl_Obj *
-Tcl_DbNewStringObj(bytes, length, file, line)
-    CONST char *bytes;		/* Points to the first of the length bytes
-				 * used to initialize the new object. */
-    register int length;	/* The number of bytes to copy from "bytes"
-				 * when initializing the new object. If
-				 * negative, use bytes up to the first
-				 * NULL byte. */
-    CONST char *file;		/* The name of the source file calling this
-				 * procedure; used for debugging. */
-    int line;			/* Line number in the source file; used
-				 * for debugging. */
+Tcl_DbNewStringObj(CONST char * bytes, register int length, CONST char * file, int line)
 {
     return Tcl_NewStringObj(bytes, length);
 }
@@ -309,11 +277,7 @@ Tcl_DbNewStringObj(bytes, length, file, line)
  */
 
 Tcl_Obj *
-Tcl_NewUnicodeObj(unicode, numChars)
-    CONST Tcl_UniChar *unicode;	/* The unicode string used to initialize
-				 * the new object. */
-    int numChars;		/* Number of characters in the unicode
-				 * string. */
+Tcl_NewUnicodeObj(CONST Tcl_UniChar * unicode, int numChars)
 {
     Tcl_Obj *objPtr;
     String *stringPtr;
@@ -364,8 +328,7 @@ Tcl_NewUnicodeObj(unicode, numChars)
  */
 
 int
-Tcl_GetCharLength(objPtr)
-    Tcl_Obj *objPtr;	/* The String object to get the num chars of. */
+Tcl_GetCharLength(Tcl_Obj * objPtr)
 {
     String *stringPtr;
 
@@ -444,9 +407,7 @@ Tcl_GetCharLength(objPtr)
  */
 
 Tcl_UniChar
-Tcl_GetUniChar(objPtr, index)
-    Tcl_Obj *objPtr;	/* The object to get the Unicode charater from. */
-    int index;		/* Get the index'th Unicode character. */
+Tcl_GetUniChar(Tcl_Obj * objPtr, int index)
 {
     Tcl_UniChar unichar;
     String *stringPtr;
@@ -506,8 +467,7 @@ Tcl_GetUniChar(objPtr, index)
  */
 
 Tcl_UniChar *
-Tcl_GetUnicode(objPtr)
-    Tcl_Obj *objPtr;	/* The object to find the unicode string for. */
+Tcl_GetUnicode(Tcl_Obj * objPtr)
 {
     String *stringPtr;
 
@@ -556,11 +516,7 @@ Tcl_GetUnicode(objPtr)
  */
 
 Tcl_UniChar *
-Tcl_GetUnicodeFromObj(objPtr, lengthPtr)
-    Tcl_Obj *objPtr;	/* The object to find the unicode string for. */
-    int *lengthPtr;	/* If non-NULL, the location where the
-			 * string rep's unichar length should be
-			 * stored. If NULL, no length is stored. */
+Tcl_GetUnicodeFromObj(Tcl_Obj * objPtr, int * lengthPtr)
 {
     String *stringPtr;
 
@@ -613,10 +569,7 @@ Tcl_GetUnicodeFromObj(objPtr, lengthPtr)
  */
 
 Tcl_Obj *
-Tcl_GetRange(objPtr, first, last)
-    Tcl_Obj *objPtr;		/* The Tcl object to find the range of. */
-    int first;			/* First index of the range. */
-    int last;			/* Last index of the range. */
+Tcl_GetRange(Tcl_Obj * objPtr, int first, int last)
 {
     Tcl_Obj *newObjPtr;		/* The Tcl object to find the range of. */
     String *stringPtr;
@@ -690,14 +643,7 @@ Tcl_GetRange(objPtr, first, last)
  */
 
 void
-Tcl_SetStringObj(objPtr, bytes, length)
-    register Tcl_Obj *objPtr;	/* Object whose internal rep to init. */
-    CONST char *bytes;		/* Points to the first of the length bytes
-				 * used to initialize the object. */
-    register int length;	/* The number of bytes to copy from "bytes"
-				 * when initializing the object. If
-				 * negative, use bytes up to the first
-				 * NULL byte.*/
+Tcl_SetStringObj(register Tcl_Obj * objPtr, CONST char * bytes, register int length)
 {
     register Tcl_ObjType *oldTypePtr = objPtr->typePtr;
 
@@ -751,12 +697,7 @@ Tcl_SetStringObj(objPtr, bytes, length)
  */
 
 void
-Tcl_SetObjLength(objPtr, length)
-    register Tcl_Obj *objPtr;	/* Pointer to object.  This object must
-				 * not currently be shared. */
-    register int length;	/* Number of bytes desired for string
-				 * representation of object, not including
-				 * terminating null byte. */
+Tcl_SetObjLength(register Tcl_Obj * objPtr, register int length)
 {
     String *stringPtr;
 
@@ -846,12 +787,7 @@ Tcl_SetObjLength(objPtr, length)
  */
 
 int
-Tcl_AttemptSetObjLength(objPtr, length)
-    register Tcl_Obj *objPtr;	/* Pointer to object.  This object must
-				 * not currently be shared. */
-    register int length;	/* Number of bytes desired for string
-				 * representation of object, not including
-				 * terminating null byte. */
+Tcl_AttemptSetObjLength(register Tcl_Obj * objPtr, register int length)
 {
     String *stringPtr;
 
@@ -943,12 +879,7 @@ Tcl_AttemptSetObjLength(objPtr, length)
  */
 
 void
-Tcl_SetUnicodeObj(objPtr, unicode, numChars)
-    Tcl_Obj *objPtr;		/* The object to set the string of. */
-    CONST Tcl_UniChar *unicode;	/* The unicode string used to initialize
-				 * the object. */
-    int numChars;		/* Number of characters in the unicode
-				 * string. */
+Tcl_SetUnicodeObj(Tcl_Obj * objPtr, CONST Tcl_UniChar * unicode, int numChars)
 {
     Tcl_ObjType *typePtr;
     String *stringPtr;
@@ -1006,13 +937,7 @@ Tcl_SetUnicodeObj(objPtr, unicode, numChars)
  */
 
 void
-Tcl_AppendToObj(objPtr, bytes, length)
-    register Tcl_Obj *objPtr;	/* Points to the object to append to. */
-    CONST char *bytes;		/* Points to the bytes to append to the
-				 * object. */
-    register int length;	/* The number of bytes to append from
-				 * "bytes". If < 0, then append all bytes
-				 * up to NULL byte. */
+Tcl_AppendToObj(register Tcl_Obj * objPtr, CONST char * bytes, register int length)
 {
     String *stringPtr;
 
@@ -1063,11 +988,7 @@ Tcl_AppendToObj(objPtr, bytes, length)
  */
 
 void
-Tcl_AppendUnicodeToObj(objPtr, unicode, length)
-    register Tcl_Obj *objPtr;	/* Points to the object to append to. */
-    CONST Tcl_UniChar *unicode;	/* The unicode string to append to the
-			         * object. */
-    int length;			/* Number of chars in "unicode". */
+Tcl_AppendUnicodeToObj(register Tcl_Obj * objPtr, CONST Tcl_UniChar * unicode, int length)
 {
     String *stringPtr;
 
@@ -1114,9 +1035,7 @@ Tcl_AppendUnicodeToObj(objPtr, unicode, length)
  */
 
 void
-Tcl_AppendObjToObj(objPtr, appendObjPtr)
-    Tcl_Obj *objPtr;		/* Points to the object to append to. */
-    Tcl_Obj *appendObjPtr;	/* Object to append. */
+Tcl_AppendObjToObj(Tcl_Obj * objPtr, Tcl_Obj * appendObjPtr)
 {
     String *stringPtr;
     int length, numChars, allOneByteChars;
@@ -1202,10 +1121,7 @@ Tcl_AppendObjToObj(objPtr, appendObjPtr)
  */
 
 static void
-AppendUnicodeToUnicodeRep(objPtr, unicode, appendNumChars)
-    Tcl_Obj *objPtr;	        /* Points to the object to append to. */
-    CONST Tcl_UniChar *unicode; /* String to append. */
-    int appendNumChars;	        /* Number of chars of "unicode" to append. */
+AppendUnicodeToUnicodeRep(Tcl_Obj * objPtr, CONST Tcl_UniChar * unicode, int appendNumChars)
 {
     String *stringPtr, *tmpString;
     size_t numChars;
@@ -1279,10 +1195,7 @@ AppendUnicodeToUnicodeRep(objPtr, unicode, appendNumChars)
  */
 
 static void
-AppendUnicodeToUtfRep(objPtr, unicode, numChars)
-    Tcl_Obj *objPtr;	        /* Points to the object to append to. */
-    CONST Tcl_UniChar *unicode; /* String to convert to UTF. */
-    int numChars;	        /* Number of chars of "unicode" to convert. */
+AppendUnicodeToUtfRep(Tcl_Obj * objPtr, CONST Tcl_UniChar * unicode, int numChars)
 {
     Tcl_DString dsPtr;
     CONST char *bytes;
@@ -1322,10 +1235,7 @@ AppendUnicodeToUtfRep(objPtr, unicode, numChars)
  */
 
 static void
-AppendUtfToUnicodeRep(objPtr, bytes, numBytes)
-    Tcl_Obj *objPtr;	/* Points to the object to append to. */
-    CONST char *bytes;	/* String to convert to Unicode. */
-    int numBytes;	/* Number of bytes of "bytes" to convert. */
+AppendUtfToUnicodeRep(Tcl_Obj * objPtr, CONST char * bytes, int numBytes)
 {
     Tcl_DString dsPtr;
     int numChars;
@@ -1363,10 +1273,7 @@ AppendUtfToUnicodeRep(objPtr, bytes, numBytes)
  */
 
 static void
-AppendUtfToUtfRep(objPtr, bytes, numBytes)
-    Tcl_Obj *objPtr;	/* Points to the object to append to. */
-    CONST char *bytes;	/* String to append. */
-    int numBytes;	/* Number of bytes of "bytes" to append. */
+AppendUtfToUtfRep(Tcl_Obj * objPtr, CONST char * bytes, int numBytes)
 {
     String *stringPtr;
     int newLength, oldLength;
@@ -1435,9 +1342,7 @@ AppendUtfToUtfRep(objPtr, bytes, numBytes)
  */
 
 void
-Tcl_AppendStringsToObjVA (objPtr, argList)
-    Tcl_Obj *objPtr;		/* Points to the object to append to. */
-    va_list argList;		/* Variable argument list. */
+Tcl_AppendStringsToObjVA (Tcl_Obj * objPtr, va_list argList)
 {
 #define STATIC_LIST_SIZE 16
     String *stringPtr;
@@ -1607,8 +1512,7 @@ Tcl_AppendStringsToObj TCL_VARARGS_DEF(Tcl_Obj *,arg1)
  */
 
 static void
-FillUnicodeRep(objPtr)
-    Tcl_Obj *objPtr;	/* The object in which to fill the unicode rep. */
+FillUnicodeRep(Tcl_Obj * objPtr)
 {
     String *stringPtr;
     size_t uallocated;
@@ -1678,11 +1582,7 @@ FillUnicodeRep(objPtr)
  */
 
 static void
-DupStringInternalRep(srcPtr, copyPtr)
-    register Tcl_Obj *srcPtr;	/* Object with internal rep to copy.  Must
-				 * have an internal rep of type "String". */
-    register Tcl_Obj *copyPtr;	/* Object with internal rep to set.  Must
-				 * not currently have an internal rep.*/
+DupStringInternalRep(register Tcl_Obj * srcPtr, register Tcl_Obj * copyPtr)
 {
     String *srcStringPtr = GET_STRING(srcPtr);
     String *copyStringPtr = NULL;
@@ -1741,9 +1641,7 @@ DupStringInternalRep(srcPtr, copyPtr)
  */
 
 static int
-SetStringFromAny(interp, objPtr)
-    Tcl_Interp *interp;		/* Used for error reporting if not NULL. */
-    register Tcl_Obj *objPtr;	/* The object to convert. */
+SetStringFromAny(Tcl_Interp * interp, register Tcl_Obj * objPtr)
 {
     /*
      * The Unicode object is optimized for the case where each UTF char
@@ -1803,8 +1701,7 @@ SetStringFromAny(interp, objPtr)
  */
 
 static void
-UpdateStringOfString(objPtr)
-    Tcl_Obj *objPtr;		/* Object with string rep to update. */
+UpdateStringOfString(Tcl_Obj * objPtr)
 {
     int i, size;
     Tcl_UniChar *unicode;
@@ -1870,8 +1767,7 @@ UpdateStringOfString(objPtr)
  */
 
 static void
-FreeStringInternalRep(objPtr)
-    Tcl_Obj *objPtr;		/* Object with internal rep to free. */
+FreeStringInternalRep(Tcl_Obj * objPtr)
 {
     ckfree((char *) GET_STRING(objPtr));
 }

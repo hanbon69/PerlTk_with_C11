@@ -185,10 +185,7 @@ TkpDestroyMenuEntry(TkMenuEntry * mEntryPtr)
  */
 
 int
-TkpConfigureMenuEntry(mePtr)
-    register TkMenuEntry *mePtr;	/* Information about menu entry;  may
-					 * or may not already have values for
-					 * some fields. */
+TkpConfigureMenuEntry(register TkMenuEntry * mePtr)
 {
     /*
      * If this is a cascade menu, and the child menu exists, check to
@@ -249,9 +246,7 @@ TkpMenuNewEntry(TkMenuEntry * mePtr)
  */
 
 void
-TkpSetWindowMenuBar(tkwin, menuPtr)
-    Tk_Window tkwin;			/* The window we are setting */
-    TkMenu *menuPtr;			/* The menu we are setting */
+TkpSetWindowMenuBar(Tk_Window tkwin, TkMenu * menuPtr)
 {
     if (menuPtr == NULL) {
 	TkUnixSetMenubar(tkwin, NULL);
@@ -306,13 +301,7 @@ TkpSetMainMenubar(Tcl_Interp * interp, Tk_Window tkwin, char * menuName)
  */
 
 static void
-GetMenuIndicatorGeometry(menuPtr, mePtr, tkfont, fmPtr, widthPtr, heightPtr)
-    TkMenu *menuPtr;			/* The menu we are drawing. */
-    TkMenuEntry *mePtr;			/* The entry we are interested in. */
-    Tk_Font tkfont;			/* The precalculated font */
-    CONST Tk_FontMetrics *fmPtr;	/* The precalculated metrics */
-    int *widthPtr;			/* The resulting width */
-    int *heightPtr;			/* The resulting height */
+GetMenuIndicatorGeometry(TkMenu * menuPtr, TkMenuEntry * mePtr, Tk_Font tkfont, CONST Tk_FontMetrics * fmPtr, int * widthPtr, int * heightPtr)
 {
     if ((mePtr->type == CHECK_BUTTON_ENTRY)
 	    || (mePtr->type == RADIO_BUTTON_ENTRY)) {
@@ -375,13 +364,7 @@ GetMenuIndicatorGeometry(menuPtr, mePtr, tkfont, fmPtr, widthPtr, heightPtr)
  */
 
 static void
-GetMenuAccelGeometry(menuPtr, mePtr, tkfont, fmPtr, widthPtr, heightPtr)
-    TkMenu *menuPtr;		/* The menu was are drawing */
-    TkMenuEntry *mePtr;		/* The entry we are getting the geometry for */
-    Tk_Font tkfont;		/* The precalculated font */
-    CONST Tk_FontMetrics *fmPtr;/* The precalculated font metrics */
-    int *widthPtr;		/* The width of the acclerator area */
-    int *heightPtr;		/* The height of the accelerator area */
+GetMenuAccelGeometry(TkMenu * menuPtr, TkMenuEntry * mePtr, Tk_Font tkfont, CONST Tk_FontMetrics * fmPtr, int * widthPtr, int * heightPtr)
 {
     *heightPtr = fmPtr->linespace;
     if (mePtr->type == CASCADE_ENTRY) {
@@ -638,17 +621,7 @@ DrawMenuEntryIndicator(menuPtr, mePtr, d, gc, indicatorGC, tkfont, fmPtr,
  */
 
 static void
-DrawMenuSeparator(menuPtr, mePtr, d, gc, tkfont, fmPtr, x, y, width, height)
-    TkMenu *menuPtr;			/* The menu we are drawing */
-    TkMenuEntry *mePtr;			/* The entry we are drawing */
-    Drawable d;				/* The drawable we are using */
-    GC gc;				/* The gc to draw into */
-    Tk_Font tkfont;			/* The font to draw with */
-    CONST Tk_FontMetrics *fmPtr;	/* The font metrics from the font */
-    int x;
-    int y;
-    int width;
-    int height;
+DrawMenuSeparator(TkMenu * menuPtr, TkMenuEntry * mePtr, Drawable d, GC gc, Tk_Font tkfont, CONST Tk_FontMetrics * fmPtr, int x, int y, int width, int height)
 {
     XPoint points[2];
     Tk_3DBorder border;
@@ -684,17 +657,7 @@ DrawMenuSeparator(menuPtr, mePtr, d, gc, tkfont, fmPtr, x, y, width, height)
  */
 
 static void
-DrawMenuEntryLabel(menuPtr, mePtr, d, gc, tkfont, fmPtr, x, y, width, height)
-    TkMenu *menuPtr;		/* The menu we are drawing. */
-    TkMenuEntry *mePtr;		/* The entry we are drawing. */
-    Drawable d;			/* What we are drawing into. */
-    GC gc;			/* The gc we are drawing into.*/
-    Tk_Font tkfont;		/* The precalculated font. */
-    CONST Tk_FontMetrics *fmPtr;/* The precalculated font metrics. */
-    int x;			/* Left edge. */
-    int y;			/* Top edge. */
-    int width;			/* width of entry. */
-    int height;			/* height of entry. */
+DrawMenuEntryLabel(TkMenu * menuPtr, TkMenuEntry * mePtr, Drawable d, GC gc, Tk_Font tkfont, CONST Tk_FontMetrics * fmPtr, int x, int y, int width, int height)
 {
     int indicatorSpace =  mePtr->indicatorSpace;
     int activeBorderWidth;
@@ -852,17 +815,7 @@ DrawMenuEntryLabel(menuPtr, mePtr, d, gc, tkfont, fmPtr, x, y, width, height)
  */
 
 static void
-DrawMenuUnderline(menuPtr, mePtr, d, gc, tkfont, fmPtr, x, y, width, height)
-    TkMenu *menuPtr;			/* The menu to draw into */
-    TkMenuEntry *mePtr;			/* The entry we are drawing */
-    Drawable d;				/* What we are drawing into */
-    GC gc;				/* The gc to draw into */
-    Tk_Font tkfont;			/* The precalculated font */
-    CONST Tk_FontMetrics *fmPtr;	/* The precalculated font metrics */
-    int x;
-    int y;
-    int width;
-    int height;
+DrawMenuUnderline(TkMenu * menuPtr, TkMenuEntry * mePtr, Drawable d, GC gc, Tk_Font tkfont, CONST Tk_FontMetrics * fmPtr, int x, int y, int width, int height)
 {
     int indicatorSpace = mePtr->indicatorSpace;
 
@@ -955,13 +908,7 @@ GetMenuSeparatorGeometry(menuPtr, mePtr, tkfont, fmPtr, widthPtr,
  */
 
 static void
-GetTearoffEntryGeometry(menuPtr, mePtr, tkfont, fmPtr, widthPtr, heightPtr)
-    TkMenu *menuPtr;			/* The menu we are drawing */
-    TkMenuEntry *mePtr;			/* The entry we are measuring */
-    Tk_Font tkfont;			/* The precalculated font */
-    CONST Tk_FontMetrics *fmPtr;	/* The precalculated font metrics */
-    int *widthPtr;			/* The resulting width */
-    int *heightPtr;			/* The resulting height */
+GetTearoffEntryGeometry(TkMenu * menuPtr, TkMenuEntry * mePtr, Tk_Font tkfont, CONST Tk_FontMetrics * fmPtr, int * widthPtr, int * heightPtr)
 {
     if (menuPtr->menuType != MASTER_MENU) {
 	*heightPtr = 0;
@@ -992,8 +939,7 @@ GetTearoffEntryGeometry(menuPtr, mePtr, tkfont, fmPtr, widthPtr, heightPtr)
  */
 
 void
-TkpComputeMenubarGeometry(menuPtr)
-    TkMenu *menuPtr;		/* Structure describing menu. */
+TkpComputeMenubarGeometry(TkMenu * menuPtr)
 {
     Tk_Font tkfont;
     Tk_FontMetrics menuMetrics, entryMetrics, *fmPtr;
@@ -1193,17 +1139,7 @@ TkpComputeMenubarGeometry(menuPtr)
  */
 
 static void
-DrawTearoffEntry(menuPtr, mePtr, d, gc, tkfont, fmPtr, x, y, width, height)
-    TkMenu *menuPtr;			/* The menu we are drawing */
-    TkMenuEntry *mePtr;			/* The entry we are drawing */
-    Drawable d;				/* The drawable we are drawing into */
-    GC gc;				/* The gc we are drawing with */
-    Tk_Font tkfont;			/* The font we are drawing with */
-    CONST Tk_FontMetrics *fmPtr;	/* The metrics we are drawing with */
-    int x;
-    int y;
-    int width;
-    int height;
+DrawTearoffEntry(TkMenu * menuPtr, TkMenuEntry * mePtr, Drawable d, GC gc, Tk_Font tkfont, CONST Tk_FontMetrics * fmPtr, int x, int y, int width, int height)
 {
     XPoint points[2];
     int segmentWidth, maxX;
@@ -1251,9 +1187,7 @@ DrawTearoffEntry(menuPtr, mePtr, d, gc, tkfont, fmPtr, x, y, width, height)
  */
 
 void
-TkpInitializeMenuBindings(interp, bindingTable)
-    Tcl_Interp *interp;		    /* The interpreter to set. */
-    Tk_BindingTable bindingTable;   /* The table to add to. */
+TkpInitializeMenuBindings(Tcl_Interp * interp, Tk_BindingTable bindingTable)
 {
     /*
      * Nothing to do.
@@ -1279,8 +1213,7 @@ TkpInitializeMenuBindings(interp, bindingTable)
  */
 
 static void
-SetHelpMenu(menuPtr)
-     TkMenu *menuPtr;		/* The menu we are checking */
+SetHelpMenu(TkMenu * menuPtr)
 {
     TkMenuEntry *cascadeEntryPtr;
 
@@ -1461,14 +1394,7 @@ TkpDrawMenuEntry(mePtr, d, tkfont, menuMetricsPtr, x, y, width, height,
  */
 
 static void
-GetMenuLabelGeometry(mePtr, tkfont, fmPtr, widthPtr, heightPtr)
-    TkMenuEntry *mePtr;			/* The entry we are computing */
-    Tk_Font tkfont;			/* The precalculated font */
-    CONST Tk_FontMetrics *fmPtr;	/* The precalculated metrics */
-    int *widthPtr;			/* The resulting width of the label
-					 * portion */
-    int *heightPtr;			/* The resulting height of the label
-					 * portion */
+GetMenuLabelGeometry(TkMenuEntry * mePtr, Tk_Font tkfont, CONST Tk_FontMetrics * fmPtr, int * widthPtr, int * heightPtr)
 {
     TkMenu *menuPtr = mePtr->menuPtr;
     int haveImage = 0;
@@ -1743,10 +1669,7 @@ TkpComputeStandardMenuGeometry(
  */
 
 void
-TkpMenuNotifyToplevelCreate(interp, menuName)
-    Tcl_Interp *interp;			/* The interp the menu lives in. */
-    char *menuName;			/* The name of the menu to
-					 * reconfigure. */
+TkpMenuNotifyToplevelCreate(Tcl_Interp * interp, char * menuName)
 {
     /*
      * Nothing to do.

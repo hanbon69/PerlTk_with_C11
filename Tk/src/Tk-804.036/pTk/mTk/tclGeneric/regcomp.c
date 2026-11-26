@@ -438,9 +438,7 @@ compile(regex_t * re, CONST chr * string, size_t len, int flags)
  ^ static VOID moresubs(struct vars *, int);
  */
 static VOID
-moresubs(v, wanted)
-struct vars *v;
-int wanted;			/* want enough room for this one */
+moresubs(struct vars * v, int wanted)
 {
 	struct subre **p;
 	size_t n;
@@ -579,12 +577,7 @@ makesearch(struct vars * v, struct nfa * nfa)
  ^ 	struct state *);
  */
 static struct subre *
-parse(v, stopper, type, init, final)
-struct vars *v;
-int stopper;			/* EOS or ')' */
-int type;			/* LACON (lookahead subRE) or PLAIN */
-struct state *init;		/* initial state */
-struct state *final;		/* final state */
+parse(struct vars * v, int stopper, int type, struct state * init, struct state * final)
 {
 	struct state *left;	/* scaffolding for branch */
 	struct state *right;
@@ -654,13 +647,7 @@ struct state *final;		/* final state */
  ^ 	struct state *, int);
  */
 static struct subre *
-parsebranch(v, stopper, type, left, right, partial)
-struct vars *v;
-int stopper;			/* EOS or ')' */
-int type;			/* LACON (lookahead subRE) or PLAIN */
-struct state *left;		/* leftmost state */
-struct state *right;		/* rightmost state */
-int partial;			/* is this only part of a branch? */
+parsebranch(struct vars * v, int stopper, int type, struct state * left, struct state * right, int partial)
 {
 	struct state *lp;	/* left end of current construct */
 	int seencontent;	/* is there anything in this branch yet? */
@@ -701,13 +688,7 @@ int partial;			/* is this only part of a branch? */
  ^ 	struct state *, struct subre *);
  */
 static VOID
-parseqatom(v, stopper, type, lp, rp, top)
-struct vars *v;
-int stopper;			/* EOS or ')' */
-int type;			/* LACON (lookahead subRE) or PLAIN */
-struct state *lp;		/* left state to hang it on */
-struct state *rp;		/* right state to hang it on */
-struct subre *top;		/* subtree top */
+parseqatom(struct vars * v, int stopper, int type, struct state * lp, struct state * rp, struct subre * top)
 {
 	struct state *s;	/* temporaries for new states */
 	struct state *s2;
@@ -1099,11 +1080,7 @@ struct subre *top;		/* subtree top */
  ^ static VOID nonword(struct vars *, int, struct state *, struct state *);
  */
 static VOID
-nonword(v, dir, lp, rp)
-struct vars *v;
-int dir;			/* AHEAD or BEHIND */
-struct state *lp;
-struct state *rp;
+nonword(struct vars * v, int dir, struct state * lp, struct state * rp)
 {
 	int anchor = (dir == AHEAD) ? '$' : '^';
 
@@ -1119,11 +1096,7 @@ struct state *rp;
  ^ static VOID word(struct vars *, int, struct state *, struct state *);
  */
 static VOID
-word(v, dir, lp, rp)
-struct vars *v;
-int dir;			/* AHEAD or BEHIND */
-struct state *lp;
-struct state *rp;
+word(struct vars * v, int dir, struct state * lp, struct state * rp)
 {
 	assert(dir == AHEAD || dir == BEHIND);
 	cloneouts(v->nfa, v->wordchrs, lp, rp, dir);
@@ -1747,9 +1720,7 @@ subre(struct vars * v, int op, int flags, struct state * begin, struct state * e
  ^ static VOID freesubre(struct vars *, struct subre *);
  */
 static VOID
-freesubre(v, sr)
-struct vars *v;			/* might be NULL */
-struct subre *sr;
+freesubre(struct vars * v, struct subre * sr)
 {
 	if (sr == NULL)
 		return;
@@ -1767,9 +1738,7 @@ struct subre *sr;
  ^ static VOID freesrnode(struct vars *, struct subre *);
  */
 static VOID
-freesrnode(v, sr)
-struct vars *v;			/* might be NULL */
-struct subre *sr;
+freesrnode(struct vars * v, struct subre * sr)
 {
 	if (sr == NULL)
 		return;
@@ -1807,9 +1776,7 @@ optst(struct vars * v, struct subre * t)
  ^ static int numst(struct subre *, int);
  */
 static int			/* next number */
-numst(t, start)
-struct subre *t;
-int start;			/* starting point for subtree numbers */
+numst(struct subre * t, int start)
 {
 	int i;
 
@@ -1864,10 +1831,7 @@ cleanst(struct vars * v)
  ^ static long nfatree(struct vars *, struct subre *, FILE *);
  */
 static long			/* optimize results from top node */
-nfatree(v, t, f)
-struct vars *v;
-struct subre *t;
-FILE *f;			/* for debug output */
+nfatree(struct vars * v, struct subre * t, FILE * f)
 {
 	assert(t != NULL && t->begin != NULL);
 
@@ -1884,10 +1848,7 @@ FILE *f;			/* for debug output */
  ^ static long nfanode(struct vars *, struct subre *, FILE *);
  */
 static long			/* optimize results */
-nfanode(v, t, f)
-struct vars *v;
-struct subre *t;
-FILE *f;			/* for debug output */
+nfanode(struct vars * v, struct subre * t, FILE * f)
 {
 	struct nfa *nfa;
 	long ret = 0;
@@ -2034,10 +1995,7 @@ dump(regex_t * re, FILE * f)
  ^ static VOID dumpst(struct subre *, FILE *, int);
  */
 static VOID
-dumpst(t, f, nfapresent)
-struct subre *t;
-FILE *f;
-int nfapresent;			/* is the original NFA still around? */
+dumpst(struct subre * t, FILE * f, int nfapresent)
 {
 	if (t == NULL)
 		fprintf(f, "null tree\n");
@@ -2051,10 +2009,7 @@ int nfapresent;			/* is the original NFA still around? */
  ^ static VOID stdump(struct subre *, FILE *, int);
  */
 static VOID
-stdump(t, f, nfapresent)
-struct subre *t;
-FILE *f;
-int nfapresent;			/* is the original NFA still around? */
+stdump(struct subre * t, FILE * f, int nfapresent)
 {
 	char idbuf[50];
 

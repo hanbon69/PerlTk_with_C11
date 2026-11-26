@@ -397,8 +397,7 @@ Tcl_ObjType tkFontObjType = {
  *---------------------------------------------------------------------------
  */
 void
-TkFontPkgInit(mainPtr)
-    TkMainInfo *mainPtr;	/* The application being created. */
+TkFontPkgInit(TkMainInfo * mainPtr)
 {
     TkFontInfo *fiPtr;
 
@@ -431,8 +430,7 @@ TkFontPkgInit(mainPtr)
  */
 
 void
-TkFontPkgFree(mainPtr)
-    TkMainInfo *mainPtr;	/* The application being deleted. */
+TkFontPkgFree(TkMainInfo * mainPtr)
 {
     TkFontInfo *fiPtr;
     Tcl_HashEntry *hPtr, *searchPtr;
@@ -486,11 +484,7 @@ TkFontPkgFree(mainPtr)
  */
 
 int
-Tk_FontObjCmd(clientData, interp, objc, objv)
-    ClientData clientData;	/* Main window associated with interpreter. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int objc;			/* Number of arguments. */
-    Tcl_Obj *CONST objv[];	/* Argument objects. */
+Tk_FontObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
     int index;
     Tk_Window tkwin;
@@ -821,10 +815,7 @@ Tk_FontObjCmd(clientData, interp, objc, objv)
  */
 
 static void
-UpdateDependentFonts(fiPtr, tkwin, namedHashPtr)
-    TkFontInfo *fiPtr;		/* Info about application's fonts. */
-    Tk_Window tkwin;		/* A window in the application. */
-    Tcl_HashEntry *namedHashPtr;/* The named font that is changing. */
+UpdateDependentFonts(TkFontInfo * fiPtr, Tk_Window tkwin, Tcl_HashEntry * namedHashPtr)
 {
     Tcl_HashEntry *cacheHashPtr;
     Tcl_HashSearch search;
@@ -858,8 +849,7 @@ UpdateDependentFonts(fiPtr, tkwin, namedHashPtr)
 }
 
 static void
-TheWorldHasChanged(clientData)
-    ClientData clientData;	/* Info about application's fonts. */
+TheWorldHasChanged(ClientData clientData)
 {
     TkFontInfo *fiPtr;
 
@@ -870,8 +860,7 @@ TheWorldHasChanged(clientData)
 }
 
 static void
-RecomputeWidgets(winPtr)
-    TkWindow *winPtr;		/* Window to which command is sent. */
+RecomputeWidgets(TkWindow * winPtr)
 {
     Tk_ClassWorldChangedProc *proc;
     proc = Tk_GetClassProc(winPtr->classProcsPtr, worldChangedProc);
@@ -927,11 +916,7 @@ RecomputeWidgets(winPtr)
  */
 
 static int
-CreateNamedFont(interp, tkwin, name, faPtr)
-    Tcl_Interp *interp;		/* Interp for error return. */
-    Tk_Window tkwin;		/* A window associated with interp. */
-    CONST char *name;		/* Name for the new named font. */
-    TkFontAttributes *faPtr;	/* Attributes for the new named font. */
+CreateNamedFont(Tcl_Interp * interp, Tk_Window tkwin, CONST char * name, TkFontAttributes * faPtr)
 {
     TkFontInfo *fiPtr;
     Tcl_HashEntry *namedHashPtr;
@@ -994,11 +979,7 @@ CreateNamedFont(interp, tkwin, name, faPtr)
  */
 
 Tk_Font
-Tk_GetFont(interp, tkwin, string)
-    Tcl_Interp *interp;		/* Interp for database and error return. */
-    Tk_Window tkwin;		/* For display on which font will be used. */
-    CONST char *string;		/* String describing font, as: named font,
-				 * native format, or parseable string. */
+Tk_GetFont(Tcl_Interp * interp, Tk_Window tkwin, CONST char * string)
 {
     Tk_Font tkfont;
     Tcl_Obj *strPtr;
@@ -1033,11 +1014,7 @@ Tk_GetFont(interp, tkwin, string)
  */
 
 Tk_Font
-Tk_AllocFontFromObj(interp, tkwin, objPtr)
-    Tcl_Interp *interp;		/* Interp for database and error return. */
-    Tk_Window tkwin;		/* For screen on which font will be used. */
-    Tcl_Obj *objPtr;		/* Object describing font, as: named font,
-				 * native format, or parseable string. */
+Tk_AllocFontFromObj(Tcl_Interp * interp, Tk_Window tkwin, Tcl_Obj * objPtr)
 {
     TkFontInfo *fiPtr;
     Tcl_HashEntry *cacheHashPtr, *namedHashPtr;
@@ -1219,9 +1196,7 @@ Tk_AllocFontFromObj(interp, tkwin, objPtr)
  */
 
 Tk_Font
-Tk_GetFontFromObj(tkwin, objPtr)
-    Tk_Window tkwin;		/* The window that the font will be used in. */
-    Tcl_Obj *objPtr;		/* The object from which to get the font. */
+Tk_GetFontFromObj(Tk_Window tkwin, Tcl_Obj * objPtr)
 {
     TkFontInfo *fiPtr = ((TkWindow *) tkwin)->mainPtr->fontInfoPtr;
     TkFont *fontPtr;
@@ -1292,9 +1267,7 @@ Tk_GetFontFromObj(tkwin, objPtr)
  */
 
 static int
-SetFontFromAny(interp, objPtr)
-    Tcl_Interp *interp;		/* Used for error reporting if not NULL. */
-    Tcl_Obj *objPtr;		/* The object to convert. */
+SetFontFromAny(Tcl_Interp * interp, Tcl_Obj * objPtr)
 {
     Tcl_ObjType *typePtr;
 
@@ -1333,8 +1306,7 @@ SetFontFromAny(interp, objPtr)
  */
 
 CONST char *
-Tk_NameOfFont(tkfont)
-    Tk_Font tkfont;		/* Font whose name is desired. */
+Tk_NameOfFont(Tk_Font tkfont)
 {
     TkFont *fontPtr;
 
@@ -1360,8 +1332,7 @@ Tk_NameOfFont(tkfont)
  */
 
 void
-Tk_FreeFont(tkfont)
-    Tk_Font tkfont;		/* Font to be released. */
+Tk_FreeFont(Tk_Font tkfont)
 {
     TkFont *fontPtr, *prevPtr;
     NamedFont *nfPtr;
@@ -1428,10 +1399,7 @@ Tk_FreeFont(tkfont)
  */
 
 void
-Tk_FreeFontFromObj(tkwin, objPtr)
-    Tk_Window tkwin;		/* The window this font lives in. Needed
-				 * for the screen value. */
-    Tcl_Obj *objPtr;		/* The Tcl_Obj * to be freed. */
+Tk_FreeFontFromObj(Tk_Window tkwin, Tcl_Obj * objPtr)
 {
     Tk_FreeFont(Tk_GetFontFromObj(tkwin, objPtr));
 }
@@ -1457,8 +1425,7 @@ Tk_FreeFontFromObj(tkwin, objPtr)
  */
 
 static void
-FreeFontObjProc(objPtr)
-    Tcl_Obj *objPtr;		/* The object we are releasing. */
+FreeFontObjProc(Tcl_Obj * objPtr)
 {
     TkFont *fontPtr = (TkFont *) objPtr->internalRep.twoPtrValue.ptr1;
 
@@ -1490,9 +1457,7 @@ FreeFontObjProc(objPtr)
  */
 
 static void
-DupFontObjProc(srcObjPtr, dupObjPtr)
-    Tcl_Obj *srcObjPtr;		/* The object we are copying from. */
-    Tcl_Obj *dupObjPtr;		/* The object we are copying to. */
+DupFontObjProc(Tcl_Obj * srcObjPtr, Tcl_Obj * dupObjPtr)
 {
     TkFont *fontPtr = (TkFont *) srcObjPtr->internalRep.twoPtrValue.ptr1;
 
@@ -1524,8 +1489,7 @@ DupFontObjProc(srcObjPtr, dupObjPtr)
  */
 
 Font
-Tk_FontId(tkfont)
-    Tk_Font tkfont;	/* Font that is going to be selected into GC. */
+Tk_FontId(Tk_Font tkfont)
 {
     TkFont *fontPtr;
 
@@ -1554,10 +1518,7 @@ Tk_FontId(tkfont)
  *---------------------------------------------------------------------------
  */
 void
-Tk_GetFontMetrics(tkfont, fmPtr)
-    Tk_Font tkfont;		/* Font in which metrics are calculated. */
-    Tk_FontMetrics *fmPtr;	/* Pointer to structure in which font
-				 * metrics for tkfont will be stored. */
+Tk_GetFontMetrics(Tk_Font tkfont, Tk_FontMetrics * fmPtr)
 {
     TkFont *fontPtr;
 
@@ -1596,11 +1557,7 @@ Tk_GetFontMetrics(tkfont, fmPtr)
  */
 
 int
-Tk_PostscriptFontName(tkfont, dsPtr)
-    Tk_Font tkfont;		/* Font in which text will be printed. */
-    Tcl_DString *dsPtr;		/* Pointer to an initialized Tcl_DString to
-				 * which the name of the Postscript font that
-				 * corresponds to tkfont will be appended. */
+Tk_PostscriptFontName(Tk_Font tkfont, Tcl_DString * dsPtr)
 {
     TkFont *fontPtr;
     Tk_Uid family, weightString, slantString;
@@ -1760,11 +1717,7 @@ Tk_PostscriptFontName(tkfont, dsPtr)
  */
 
 int
-Tk_TextWidth(tkfont, string, numBytes)
-    Tk_Font tkfont;		/* Font in which text will be measured. */
-    CONST char *string;		/* String whose width will be computed. */
-    int numBytes;		/* Number of bytes to consider from
-				 * string, or < 0 for strlen(). */
+Tk_TextWidth(Tk_Font tkfont, CONST char * string, int numBytes)
 {
     int width;
 
@@ -2169,8 +2122,7 @@ Tk_ComputeTextLayout(tkfont, string, numChars, wrapLength, justify, flags,
  */
 
 void
-Tk_FreeTextLayout(textLayout)
-    Tk_TextLayout textLayout;	/* The text layout to be released. */
+Tk_FreeTextLayout(Tk_TextLayout textLayout)
 {
     TextLayout *layoutPtr;
 
@@ -2202,20 +2154,7 @@ Tk_FreeTextLayout(textLayout)
  */
 
 void
-Tk_DrawTextLayout(display, drawable, gc, layout, x, y, firstChar, lastChar)
-    Display *display;		/* Display on which to draw. */
-    Drawable drawable;		/* Window or pixmap in which to draw. */
-    GC gc;			/* Graphics context to use for drawing text. */
-    Tk_TextLayout layout;	/* Layout information, from a previous call
-				 * to Tk_ComputeTextLayout(). */
-    int x, y;			/* Upper-left hand corner of rectangle in
-				 * which to draw (pixels). */
-    int firstChar;		/* The index of the first character to draw
-				 * from the given text item.  0 specfies the
-				 * beginning. */
-    int lastChar;		/* The index just after the last character
-				 * to draw from the given text item.  A number
-				 * < 0 means to draw all characters. */
+Tk_DrawTextLayout(Display * display, Drawable drawable, GC gc, Tk_TextLayout layout, int x, int y, int firstChar, int lastChar)
 {
     TextLayout *layoutPtr;
     int i, numDisplayChars, drawX;
@@ -2286,16 +2225,7 @@ Tk_DrawTextLayout(display, drawable, gc, layout, x, y, firstChar, lastChar)
  */
 
 void
-Tk_UnderlineTextLayout(display, drawable, gc, layout, x, y, underline)
-    Display *display;		/* Display on which to draw. */
-    Drawable drawable;		/* Window or pixmap in which to draw. */
-    GC gc;			/* Graphics context to use for drawing text. */
-    Tk_TextLayout layout;	/* Layout information, from a previous call
-				 * to Tk_ComputeTextLayout(). */
-    int x, y;			/* Upper-left hand corner of rectangle in
-				 * which to draw (pixels). */
-    int underline;		/* Index of the single character to
-				 * underline, or -1 for no underline. */
+Tk_UnderlineTextLayout(Display * display, Drawable drawable, GC gc, Tk_TextLayout layout, int x, int y, int underline)
 {
     TextLayout *layoutPtr;
     TkFont *fontPtr;
@@ -2345,12 +2275,7 @@ Tk_UnderlineTextLayout(display, drawable, gc, layout, x, y, underline)
  */
 
 int
-Tk_PointToChar(layout, x, y)
-    Tk_TextLayout layout;	/* Layout information, from a previous call
-				 * to Tk_ComputeTextLayout(). */
-    int x, y;			/* Coordinates of point to check, with
-				 * respect to the upper-left corner of the
-				 * text layout. */
+Tk_PointToChar(Tk_TextLayout layout, int x, int y)
 {
     TextLayout *layoutPtr;
     LayoutChunk *chunkPtr, *lastPtr;
@@ -2488,18 +2413,7 @@ Tk_PointToChar(layout, x, y)
  */
 
 int
-Tk_CharBbox(layout, index, xPtr, yPtr, widthPtr, heightPtr)
-    Tk_TextLayout layout;   /* Layout information, from a previous call to
-			     * Tk_ComputeTextLayout(). */
-    int index;		    /* The index of the character whose bbox is
-			     * desired. */
-    int *xPtr, *yPtr;	    /* Filled with the upper-left hand corner, in
-			     * pixels, of the bounding box for the character
-			     * specified by index, if non-NULL. */
-    int *widthPtr, *heightPtr;
-			    /* Filled with the width and height of the
-			     * bounding box for the character specified by
-			     * index, if non-NULL. */
+Tk_CharBbox(Tk_TextLayout layout, int index, int * xPtr, int * yPtr, int * widthPtr, int * heightPtr)
 {
     TextLayout *layoutPtr;
     LayoutChunk *chunkPtr;
@@ -2605,12 +2519,7 @@ Tk_CharBbox(layout, index, xPtr, yPtr, widthPtr, heightPtr)
  */
 
 int
-Tk_DistanceToTextLayout(layout, x, y)
-    Tk_TextLayout layout;	/* Layout information, from a previous call
-				 * to Tk_ComputeTextLayout(). */
-    int x, y;			/* Coordinates of point to check, with
-				 * respect to the upper-left corner of the
-				 * text layout (in pixels). */
+Tk_DistanceToTextLayout(Tk_TextLayout layout, int x, int y)
 {
     int i, x1, x2, y1, y2, xDiff, yDiff, dist, minDist, ascent, descent;
     LayoutChunk *chunkPtr;
@@ -2689,16 +2598,7 @@ Tk_DistanceToTextLayout(layout, x, y)
  */
 
 int
-Tk_IntersectTextLayout(layout, x, y, width, height)
-    Tk_TextLayout layout;	/* Layout information, from a previous call
-				 * to Tk_ComputeTextLayout(). */
-    int x, y;			/* Upper-left hand corner, in pixels, of
-				 * rectangular area to compare with text
-				 * layout.  Coordinates are with respect to
-				 * the upper-left hand corner of the text
-				 * layout itself. */
-    int width, height;		/* The width and height of the above
-				 * rectangular area, in pixels. */
+Tk_IntersectTextLayout(Tk_TextLayout layout, int x, int y, int width, int height)
 {
     int result, i, x1, y1, x2, y2;
     TextLayout *layoutPtr;
@@ -2799,9 +2699,7 @@ Tk_IntersectTextLayout(layout, x, y, width, height)
  */
 
 void
-Tk_TextLayoutToPostscript(interp, layout)
-    Tcl_Interp *interp;		/* Filled with Postscript code. */
-    Tk_TextLayout layout;	/* The layout to be rendered. */
+Tk_TextLayoutToPostscript(Tcl_Interp * interp, Tk_TextLayout layout)
 {
 #define MAXUSE 128
     char buf[MAXUSE+30];
@@ -2932,14 +2830,7 @@ Tk_TextLayoutToPostscript(interp, layout)
  */
 
 static int
-ConfigAttributesObj(interp, tkwin, objc, objv, faPtr)
-    Tcl_Interp *interp;		/* Interp for error return. */
-    Tk_Window tkwin;		/* For display on which font will be used. */
-    int objc;			/* Number of elements in argv. */
-    Tcl_Obj *CONST objv[];	/* Command line options. */
-    TkFontAttributes *faPtr;	/* Font attributes structure whose fields
-				 * are to be modified.  Structure must already
-				 * be properly initialized. */
+ConfigAttributesObj(Tcl_Interp * interp, Tk_Window tkwin, int objc, Tcl_Obj *CONST objv[], TkFontAttributes * faPtr)
 {
     int i, n, index;
     Tcl_Obj *optionPtr, *valuePtr;
@@ -3039,13 +2930,7 @@ ConfigAttributesObj(interp, tkwin, objc, objv, faPtr)
  */
 
 static int
-GetAttributeInfoObj(interp, faPtr, objPtr)
-    Tcl_Interp *interp;		  	/* Interp to hold result. */
-    CONST TkFontAttributes *faPtr;	/* The font attributes to inspect. */
-    Tcl_Obj *objPtr;		  	/* If non-NULL, indicates the single
-					 * option whose value is to be
-					 * returned. Otherwise information is
-					 * returned for all options. */
+GetAttributeInfoObj(Tcl_Interp * interp, CONST TkFontAttributes * faPtr, Tcl_Obj * objPtr)
 {
     int i, index, start, end;
     CONST char *str;
@@ -3131,15 +3016,7 @@ GetAttributeInfoObj(interp, faPtr, objPtr)
  */
 
 static int
-ParseFontNameObj(interp, tkwin, objPtr, faPtr)
-    Tcl_Interp *interp;		/* Interp for error return.  Must not be
-				 * NULL. */
-    Tk_Window tkwin;		/* For display on which font is used. */
-    Tcl_Obj *objPtr;		/* Parseable font description object. */
-    TkFontAttributes *faPtr;	/* Filled with attributes parsed from font
-				 * name.  Any attributes that were not
-				 * specified in font name are filled with
-				 * default values. */
+ParseFontNameObj(Tcl_Interp * interp, Tk_Window tkwin, Tcl_Obj * objPtr, TkFontAttributes * faPtr)
 {
     char *dash;
     int objc, result, i, n;
@@ -3322,17 +3199,7 @@ NewChunk(TextLayout ** layoutPtrPtr, int * maxPtr, CONST char * start, int numBy
  */
 
 int
-TkFontParseXLFD(string, faPtr, xaPtr)
-    CONST char *string;		/* Parseable font description string. */
-    TkFontAttributes *faPtr;	/* Filled with attributes parsed from font
-				 * name.  Any attributes that were not
-				 * specified in font name are filled with
-				 * default values. */
-    TkXLFDAttributes *xaPtr;	/* Filled with X-specific attributes parsed
-				 * from font name.  Any attributes that were
-				 * not specified in font name are filled with
-				 * default values.  May be NULL if such
-				 * information is not desired. */
+TkFontParseXLFD(CONST char * string, TkFontAttributes * faPtr, TkXLFDAttributes * xaPtr)
 {
     char *src;
     CONST char *str;
@@ -3525,11 +3392,7 @@ TkFontParseXLFD(string, faPtr, xaPtr)
  */
 
 static int
-FieldSpecified(field)
-    CONST char *field;	/* The field of the XLFD to check.  Strictly
-			 * speaking, only when the string is "*" does it mean
-			 * don't-care.  However, an unspecified or question
-			 * mark is also interpreted as don't-care. */
+FieldSpecified(CONST char * field)
 {
     char ch;
 
@@ -3558,9 +3421,7 @@ FieldSpecified(field)
  */
 
 int
-TkFontGetPixels(screen, size)
-    Screen *screen;		/* For point->pixel conversion factor. */
-    int size;			/* Font size. */
+TkFontGetPixels(Screen * screen, int size)
 {
     double d;
 
@@ -3592,9 +3453,7 @@ TkFontGetPixels(screen, size)
  */
 
 int
-TkFontGetPoints(screen, size)
-    Screen *screen;		/* For pixel->point conversion factor. */
-    int size;			/* Font size. */
+TkFontGetPoints(Screen * screen, int size)
 {
     double d;
 
@@ -3628,8 +3487,7 @@ TkFontGetPoints(screen, size)
  */
 
 char **
-TkFontGetAliasList(faceName)
-    CONST char *faceName;	/* Font name to test for aliases. */
+TkFontGetAliasList(CONST char * faceName)
 {
     int i, j;
 
@@ -3735,10 +3593,7 @@ TkFontGetSymbolClass()
  */
 
 Tcl_Obj *
-TkDebugFont(tkwin, name)
-    Tk_Window tkwin;		/* The window in which the font will be
-				 * used (not currently used). */
-    char *name;			/* Name of the desired color. */
+TkDebugFont(Tk_Window tkwin, char * name)
 {
     TkFont *fontPtr;
     Tcl_HashEntry *hashPtr;

@@ -38,11 +38,7 @@
 
 #if 0
 
-static int EvalArgv(interp, cmdName, argc, argv)
-    Tcl_Interp *interp;		/* Current interpreter. */
-    char * cmdName;		/* Name of the TCL command to call */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+static int EvalArgv(Tcl_Interp * interp, char * cmdName, int argc, char ** argv)
 {
     Tcl_CmdInfo cmdInfo;
 
@@ -107,11 +103,7 @@ static int EvalArgv(interp, cmdName, argc, argv)
  */
 
 int
-Tk_ChooseColorCmd(clientData, interp, argc, argv)
-    ClientData clientData;	/* Main window associated with interpreter. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tk_ChooseColorCmd(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     return EvalArgv(interp, "tk::ColorDialog", argc, argv);
 }
@@ -138,11 +130,7 @@ Tk_ChooseColorCmd(clientData, interp, argc, argv)
  */
 
 int
-Tk_GetOpenFileCmd(clientData, interp, argc, argv)
-    ClientData clientData;	/* Main window associated with interpreter. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tk_GetOpenFileCmd(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     Tk_Window tkwin = (Tk_Window)clientData;
 
@@ -171,11 +159,7 @@ Tk_GetOpenFileCmd(clientData, interp, argc, argv)
  */
 
 int
-Tk_GetSaveFileCmd(clientData, interp, argc, argv)
-    ClientData clientData;	/* Main window associated with interpreter. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tk_GetSaveFileCmd(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     Tk_Window tkwin = (Tk_Window)clientData;
 
@@ -206,11 +190,7 @@ Tk_GetSaveFileCmd(clientData, interp, argc, argv)
  */
 
 int
-Tk_MessageBoxCmd(clientData, interp, argc, argv)
-    ClientData clientData;	/* Main window associated with interpreter. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tk_MessageBoxCmd(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     return EvalArgv(interp, "tk::MessageBox", argc, argv);
 }

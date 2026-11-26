@@ -34,11 +34,7 @@ static int 		Include _ANSI_ARGS_((SelectBlock * s1,
 			    SelectBlock * s2));
 
 int
-Tix_GrSelection(clientData, interp, argc, argv)
-    ClientData clientData;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_GrSelection(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     static Tix_SubCmdInfo subCmdInfo[] = {
 	{TIX_DEFAULT_LEN, "adjust",   2, 4, Tix_GrSelModify,
@@ -93,11 +89,7 @@ Selected(WidgetPtr wPtr, int row, int col)
 }
 
 static int
-Tix_GrSelIncludes(clientData, interp, argc, argv)
-    ClientData clientData;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_GrSelIncludes(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     int row;
     int col;
@@ -271,11 +263,7 @@ Tix_GrAdjustSelection(WidgetPtr wPtr, SelectBlock * sbPtr)
 }
 
 static int
-Tix_GrSelModify(clientData, interp, argc, argv)
-    ClientData clientData;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_GrSelModify(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
     int type = 0, adjust = 0;

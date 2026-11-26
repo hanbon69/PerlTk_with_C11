@@ -66,13 +66,7 @@ static CONST char *justifyStrings[] = {
  */
 
 int
-Tk_GetAnchorFromObj(interp, objPtr, anchorPtr)
-    Tcl_Interp *interp;		/* Used for error reporting. */
-    Tcl_Obj *objPtr;		/* The object we are trying to get the
-				 * value from. */
-    Tk_Anchor *anchorPtr;	/* Where to place the Tk_Anchor that
-				 * corresponds to the string value of
-				 * objPtr. */
+Tk_GetAnchorFromObj(Tcl_Interp * interp, Tcl_Obj * objPtr, Tk_Anchor * anchorPtr)
 {
     int index, code;
 
@@ -105,11 +99,7 @@ Tk_GetAnchorFromObj(interp, objPtr, anchorPtr)
  */
 
 int
-Tk_GetAnchor(interp, string, anchorPtr)
-    Tcl_Interp *interp;		/* Use this for error reporting. */
-    CONST char *string;		/* String describing a direction. */
-    Tk_Anchor *anchorPtr;	/* Where to store Tk_Anchor corresponding
-				 * to string. */
+Tk_GetAnchor(Tcl_Interp * interp, CONST char * string, Tk_Anchor * anchorPtr)
 {
     switch (string[0]) {
 	case 'n':
@@ -182,9 +172,7 @@ Tk_GetAnchor(interp, string, anchorPtr)
  */
 
 CONST char *
-Tk_NameOfAnchor(anchor)
-    Tk_Anchor anchor;		/* Anchor for which identifying string
-				 * is desired. */
+Tk_NameOfAnchor(Tk_Anchor anchor)
 {
     switch (anchor) {
 	case TK_ANCHOR_N: return "n";
@@ -221,11 +209,7 @@ Tk_NameOfAnchor(anchor)
  */
 
 int
-Tk_GetJoinStyle(interp, string, joinPtr)
-    Tcl_Interp *interp;		/* Use this for error reporting. */
-    CONST char *string;		/* String describing a justification style. */
-    int *joinPtr;		/* Where to store join style corresponding
-				 * to string. */
+Tk_GetJoinStyle(Tcl_Interp * interp, CONST char * string, int * joinPtr)
 {
     int c;
     size_t length;
@@ -270,9 +254,7 @@ Tk_GetJoinStyle(interp, string, joinPtr)
  */
 
 CONST char *
-Tk_NameOfJoinStyle(join)
-    int join;			/* Join style for which identifying string
-				 * is desired. */
+Tk_NameOfJoinStyle(int join)
 {
     switch (join) {
 	case JoinBevel: return "bevel";
@@ -303,11 +285,7 @@ Tk_NameOfJoinStyle(join)
  */
 
 int
-Tk_GetCapStyle(interp, string, capPtr)
-    Tcl_Interp *interp;		/* Use this for error reporting. */
-    CONST char *string;		/* String describing a justification style. */
-    int *capPtr;		/* Where to store cap style corresponding
-				 * to string. */
+Tk_GetCapStyle(Tcl_Interp * interp, CONST char * string, int * capPtr)
 {
     int c;
     size_t length;
@@ -352,9 +330,7 @@ Tk_GetCapStyle(interp, string, capPtr)
  */
 
 CONST char *
-Tk_NameOfCapStyle(cap)
-    int cap;			/* Cap style for which identifying string
-				 * is desired. */
+Tk_NameOfCapStyle(int cap)
 {
     switch (cap) {
 	case CapButt: return "butt";
@@ -383,13 +359,7 @@ Tk_NameOfCapStyle(cap)
  */
 
 int
-Tk_GetJustifyFromObj(interp, objPtr, justifyPtr)
-    Tcl_Interp *interp;		/* Used for error reporting. */
-    Tcl_Obj *objPtr;		/* The object we are trying to get the
-				 * value from. */
-    Tk_Justify *justifyPtr;	/* Where to place the Tk_Justify that
-				 * corresponds to the string value of
-				 * objPtr. */
+Tk_GetJustifyFromObj(Tcl_Interp * interp, Tcl_Obj * objPtr, Tk_Justify * justifyPtr)
 {
     int index, code;
 
@@ -422,11 +392,7 @@ Tk_GetJustifyFromObj(interp, objPtr, justifyPtr)
  */
 
 int
-Tk_GetJustify(interp, string, justifyPtr)
-    Tcl_Interp *interp;		/* Use this for error reporting. */
-    CONST char *string;		/* String describing a justification style. */
-    Tk_Justify *justifyPtr;	/* Where to store Tk_Justify corresponding
-				 * to string. */
+Tk_GetJustify(Tcl_Interp * interp, CONST char * string, Tk_Justify * justifyPtr)
 {
     int c;
     size_t length;
@@ -471,9 +437,7 @@ Tk_GetJustify(interp, string, justifyPtr)
  */
 
 CONST char *
-Tk_NameOfJustify(justify)
-    Tk_Justify justify;		/* Justification style for which
-				 * identifying string is desired. */
+Tk_NameOfJustify(Tk_Justify justify)
 {
     switch (justify) {
 	case TK_JUSTIFY_LEFT: return "left";
@@ -500,8 +464,7 @@ Tk_NameOfJustify(justify)
  */
 
 static void
-FreeUidThreadExitProc(clientData)
-    ClientData clientData;		/* Not used. */
+FreeUidThreadExitProc(ClientData clientData)
 {
     ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
             Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
@@ -534,8 +497,7 @@ FreeUidThreadExitProc(clientData)
 
 #ifndef _LANG
 Tk_Uid
-Tk_GetUid(string)
-    CONST char *string;		/* String to convert. */
+Tk_GetUid(CONST char * string)
 {
     int dummy;
     ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
@@ -575,13 +537,7 @@ Tk_GetUid(string)
  */
 
 int
-Tk_GetScreenMM(interp, tkwin, string, doublePtr)
-    Tcl_Interp *interp;		/* Use this for error reporting. */
-    Tk_Window tkwin;		/* Window whose screen determines conversion
-				 * from centimeters and other absolute
-				 * units. */
-    CONST char *string;		/* String describing a screen distance. */
-    double *doublePtr;		/* Place to store converted result. */
+Tk_GetScreenMM(Tcl_Interp * interp, Tk_Window tkwin, CONST char * string, double * doublePtr)
 {
     char *end;
     double d;
@@ -651,13 +607,7 @@ Tk_GetScreenMM(interp, tkwin, string, doublePtr)
  */
 
 int
-Tk_GetPixels(interp, tkwin, string, intPtr)
-    Tcl_Interp *interp;		/* Use this for error reporting. */
-    Tk_Window tkwin;		/* Window whose screen determines conversion
-				 * from centimeters and other absolute
-				 * units. */
-    CONST char *string;		/* String describing a number of pixels. */
-    int *intPtr;		/* Place to store converted result. */
+Tk_GetPixels(Tcl_Interp * interp, Tk_Window tkwin, CONST char * string, int * intPtr)
 {
     double d;
 
@@ -694,13 +644,7 @@ Tk_GetPixels(interp, tkwin, string, intPtr)
  */
 
 int
-TkGetDoublePixels(interp, tkwin, string, doublePtr)
-    Tcl_Interp *interp;		/* Use this for error reporting. */
-    Tk_Window tkwin;		/* Window whose screen determines conversion
-				 * from centimeters and other absolute
-				 * units. */
-    CONST char *string;		/* String describing a number of pixels. */
-    double *doublePtr;		/* Place to store converted result. */
+TkGetDoublePixels(Tcl_Interp * interp, Tk_Window tkwin, CONST char * string, double * doublePtr)
 {
     char *end;
     double d;

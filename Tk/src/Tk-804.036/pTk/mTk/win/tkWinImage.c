@@ -36,8 +36,7 @@ static int		PutPixel _ANSI_ARGS_((XImage *image, int x, int y,
  */
 
 static int
-DestroyImage(imagePtr)
-     XImage *imagePtr;		/* image to free */
+DestroyImage(XImage * imagePtr)
 {
     if (imagePtr) {
 	if (imagePtr->data) {

@@ -1267,8 +1267,7 @@ InitSpec(Tcl_Interp * interp, char * s, int isWidget)
 }
 
 static TixConfigSpec *
-CopySpec(sPtr)
-    TixConfigSpec *sPtr;	/* The spec record from the super class. */
+CopySpec(TixConfigSpec * sPtr)
 {
     TixConfigSpec *nPtr = (TixConfigSpec *)ckalloc(sizeof(TixConfigSpec));
 
@@ -1309,8 +1308,7 @@ CopySpec(sPtr)
 }
 
 static void
-FreeSpec(sPtr)
-    TixConfigSpec *sPtr;	/* The spec record to free. */
+FreeSpec(TixConfigSpec * sPtr)
 {
     if (sPtr->argvName != NULL && sPtr->argvName != TIX_EMPTY_STRING) {
 	ckfree(sPtr->argvName);

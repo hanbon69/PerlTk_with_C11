@@ -82,23 +82,13 @@ static Package *	FindPackage _ANSI_ARGS_((Tcl_Interp *interp,
  */
 
 int
-Tcl_PkgProvide(interp, name, version)
-    Tcl_Interp *interp;		/* Interpreter in which package is now
-				 * available. */
-    CONST char *name;		/* Name of package. */
-    CONST char *version;	/* Version string for package. */
+Tcl_PkgProvide(Tcl_Interp * interp, CONST char * name, CONST char * version)
 {
     return Tcl_PkgProvideEx(interp, name, version, (ClientData) NULL);
 }
 
 int
-Tcl_PkgProvideEx(interp, name, version, clientData)
-    Tcl_Interp *interp;		/* Interpreter in which package is now
-				 * available. */
-    CONST char *name;		/* Name of package. */
-    CONST char *version;	/* Version string for package. */
-    ClientData clientData;      /* clientdata for this package (normally
-                                 * used for C callback function table) */
+Tcl_PkgProvideEx(Tcl_Interp * interp, CONST char * name, CONST char * version, ClientData clientData)
 {
     Package *pkgPtr;
 
@@ -150,35 +140,13 @@ Tcl_PkgProvideEx(interp, name, version, clientData)
  */
 
 CONST char *
-Tcl_PkgRequire(interp, name, version, exact)
-    Tcl_Interp *interp;		/* Interpreter in which package is now
-				 * available. */
-    CONST char *name;		/* Name of desired package. */
-    CONST char *version;	/* Version string for desired version;
-				 * NULL means use the latest version
-				 * available. */
-    int exact;			/* Non-zero means that only the particular
-				 * version given is acceptable. Zero means
-				 * use the latest compatible version. */
+Tcl_PkgRequire(Tcl_Interp * interp, CONST char * name, CONST char * version, int exact)
 {
     return Tcl_PkgRequireEx(interp, name, version, exact, (ClientData *) NULL);
 }
 
 CONST char *
-Tcl_PkgRequireEx(interp, name, version, exact, clientDataPtr)
-    Tcl_Interp *interp;		/* Interpreter in which package is now
-				 * available. */
-    CONST char *name;		/* Name of desired package. */
-    CONST char *version;	/* Version string for desired version;
-				 * NULL means use the latest version
-				 * available. */
-    int exact;			/* Non-zero means that only the particular
-				 * version given is acceptable. Zero means
-				 * use the latest compatible version. */
-    ClientData *clientDataPtr;	/* Used to return the client data for this
-				 * package. If it is NULL then the client
-				 * data is not returned. This is unchanged
-				 * if this call fails for any reason. */
+Tcl_PkgRequireEx(Tcl_Interp * interp, CONST char * name, CONST char * version, int exact, ClientData * clientDataPtr)
 {
     Package *pkgPtr;
     PkgAvail *availPtr, *bestPtr;
@@ -412,35 +380,13 @@ Tcl_PkgRequireEx(interp, name, version, exact, clientDataPtr)
  */
 
 CONST char *
-Tcl_PkgPresent(interp, name, version, exact)
-    Tcl_Interp *interp;		/* Interpreter in which package is now
-				 * available. */
-    CONST char *name;		/* Name of desired package. */
-    CONST char *version;	/* Version string for desired version;
-				 * NULL means use the latest version
-				 * available. */
-    int exact;			/* Non-zero means that only the particular
-				 * version given is acceptable. Zero means
-				 * use the latest compatible version. */
+Tcl_PkgPresent(Tcl_Interp * interp, CONST char * name, CONST char * version, int exact)
 {
     return Tcl_PkgPresentEx(interp, name, version, exact, (ClientData *) NULL);
 }
 
 CONST char *
-Tcl_PkgPresentEx(interp, name, version, exact, clientDataPtr)
-    Tcl_Interp *interp;		/* Interpreter in which package is now
-				 * available. */
-    CONST char *name;		/* Name of desired package. */
-    CONST char *version;	/* Version string for desired version;
-				 * NULL means use the latest version
-				 * available. */
-    int exact;			/* Non-zero means that only the particular
-				 * version given is acceptable. Zero means
-				 * use the latest compatible version. */
-    ClientData *clientDataPtr;	/* Used to return the client data for this
-				 * package. If it is NULL then the client
-				 * data is not returned. This is unchanged
-				 * if this call fails for any reason. */
+Tcl_PkgPresentEx(Tcl_Interp * interp, CONST char * name, CONST char * version, int exact, ClientData * clientDataPtr)
 {
     Interp *iPtr = (Interp *) interp;
     Tcl_HashEntry *hPtr;
@@ -508,11 +454,7 @@ Tcl_PkgPresentEx(interp, name, version, exact, clientDataPtr)
 
 	/* ARGSUSED */
 int
-Tcl_PackageObjCmd(dummy, interp, objc, objv)
-    ClientData dummy;			/* Not used. */
-    Tcl_Interp *interp;			/* Current interpreter. */
-    int objc;				/* Number of arguments. */
-    Tcl_Obj *CONST objv[];	/* Argument objects. */
+Tcl_PackageObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
     static CONST char *pkgOptions[] = {
 	"forget", "ifneeded", "names", "present", "provide", "require",
@@ -820,9 +762,7 @@ Tcl_PackageObjCmd(dummy, interp, objc, objv)
  */
 
 static Package *
-FindPackage(interp, name)
-    Tcl_Interp *interp;		/* Interpreter to use for package lookup. */
-    CONST char *name;		/* Name of package to fine. */
+FindPackage(Tcl_Interp * interp, CONST char * name)
 {
     Interp *iPtr = (Interp *) interp;
     Tcl_HashEntry *hPtr;
@@ -861,8 +801,7 @@ FindPackage(interp, name)
  */
 
 void
-TclFreePackageInfo(iPtr)
-    Interp *iPtr;		/* Interpereter that is being deleted. */
+TclFreePackageInfo(Interp * iPtr)
 {
     Package *pkgPtr;
     Tcl_HashSearch search;
@@ -910,11 +849,7 @@ TclFreePackageInfo(iPtr)
  */
 
 static int
-CheckVersion(interp, string)
-    Tcl_Interp *interp;		/* Used for error reporting. */
-    CONST char *string;		/* Supposedly a version number, which is
-				 * groups of decimal digits separated
-				 * by dots. */
+CheckVersion(Tcl_Interp * interp, CONST char * string)
 {
     CONST char *p = string;
     char prevChar;
@@ -960,15 +895,7 @@ CheckVersion(interp, string)
  */
 
 static int
-ComparePkgVersions(v1, v2, satPtr)
-    CONST char *v1;
-    CONST char *v2;		/* Versions strings, of form 2.1.3 (any
-				 * number of version numbers). */
-    int *satPtr;		/* If non-null, the word pointed to is
-				 * filled in with a 0/1 value.  1 means
-				 * v1 "satisfies" v2:  v1 is greater than
-				 * or equal to v2 and both version numbers
-				 * have the same major number. */
+ComparePkgVersions(CONST char * v1, CONST char * v2, int * satPtr)
 {
     int thisIsMajor, n1, n2;
 

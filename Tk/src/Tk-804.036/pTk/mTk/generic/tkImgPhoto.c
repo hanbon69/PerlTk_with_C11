@@ -469,8 +469,7 @@ static void             PhotoOptionCleanupProc _ANSI_ARGS_((
  */
 
 static void
-PhotoFormatThreadExitProc(clientData)
-    ClientData clientData;      /* not used */
+PhotoFormatThreadExitProc(ClientData clientData)
 {
     Tk_PhotoImageFormat *freePtr;
     ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
@@ -510,12 +509,7 @@ PhotoFormatThreadExitProc(clientData)
  *----------------------------------------------------------------------
  */
 void
-Tk_CreateOldPhotoImageFormat(formatPtr)
-    Tk_PhotoImageFormat *formatPtr;
-				/* Structure describing the format.  All of
-				 * the fields except "nextPtr" must be filled
-				 * in by caller.  Must not have been passed
-				 * to Tk_CreatePhotoImageFormat previously. */
+Tk_CreateOldPhotoImageFormat(Tk_PhotoImageFormat * formatPtr)
 {
     Tk_PhotoImageFormat *copyPtr;
     ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
@@ -534,12 +528,7 @@ Tk_CreateOldPhotoImageFormat(formatPtr)
 }
 
 void
-Tk_CreatePhotoImageFormat(formatPtr)
-    Tk_PhotoImageFormat *formatPtr;
-				/* Structure describing the format.  All of
-				 * the fields except "nextPtr" must be filled
-				 * in by caller.  Must not have been passed
-				 * to Tk_CreatePhotoImageFormat previously. */
+Tk_CreatePhotoImageFormat(Tk_PhotoImageFormat * formatPtr)
 {
     Tk_PhotoImageFormat *copyPtr;
     ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
@@ -581,18 +570,7 @@ Tk_CreatePhotoImageFormat(formatPtr)
  */
 
 static int
-ImgPhotoCreate(interp, name, objc, objv, typePtr, master, clientDataPtr)
-    Tcl_Interp *interp;         /* Interpreter for application containing
-				 * image. */
-    char *name;                 /* Name to use for image. */
-    int objc;                   /* Number of arguments. */
-    Tcl_Obj *CONST objv[];      /* Argument objects for options (doesn't
-				 * include image name or type). */
-    Tk_ImageType *typePtr;      /* Pointer to our type record (not used). */
-    Tk_ImageMaster master;      /* Token for image, to be used by us in
-				 * later callbacks. */
-    ClientData *clientDataPtr;  /* Store manager's token for image here;
-				 * it will be returned in later callbacks. */
+ImgPhotoCreate(Tcl_Interp * interp, char * name, int objc, Tcl_Obj *CONST objv[], Tk_ImageType * typePtr, Tk_ImageMaster master, ClientData * clientDataPtr)
 {
     PhotoMaster *masterPtr;
 
@@ -645,11 +623,7 @@ ImgPhotoCreate(interp, name, objc, objv, typePtr, master, clientDataPtr)
  */
 
 static int
-ImgPhotoCmd(clientData, interp, objc, objv)
-    ClientData clientData;      /* Information about photo master. */
-    Tcl_Interp *interp;         /* Current interpreter. */
-    int objc;                   /* Number of arguments. */
-    Tcl_Obj *CONST objv[];      /* Argument objects. */
+ImgPhotoCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
     int oldformat = 0;
     static CONST char *photoOptions[] = {
@@ -1564,18 +1538,7 @@ ImgPhotoCmd(clientData, interp, objc, objv)
  */
 
 static int
-ParseSubcommandOptions(optPtr, interp, allowedOptions, optIndexPtr, objc, objv)
-    struct SubcommandOptions *optPtr;
-				/* Information about the options specified
-				 * and the values given is returned here. */
-    Tcl_Interp *interp;         /* Interpreter to use for reporting errors. */
-    int allowedOptions;         /* Indicates which options are valid for
-				 * the current command. */
-    int *optIndexPtr;           /* Points to a variable containing the
-				 * current index in objv; this variable is
-				 * updated by this procedure. */
-    int objc;                   /* Number of arguments in objv[]. */
-    Tcl_Obj *CONST objv[];      /* Arguments to be parsed. */
+ParseSubcommandOptions(struct SubcommandOptions * optPtr, Tcl_Interp * interp, int allowedOptions, int * optIndexPtr, int objc, Tcl_Obj *CONST objv[])
 {
     int index, c, bit, currentBit;
     int length;
@@ -1839,14 +1802,7 @@ ParseSubcommandOptions(optPtr, interp, allowedOptions, optIndexPtr, objc, objv)
  */
 
 static int
-ImgPhotoConfigureMaster(interp, masterPtr, objc, objv, flags)
-    Tcl_Interp *interp;         /* Interpreter to use for reporting errors. */
-    PhotoMaster *masterPtr;     /* Pointer to data structure describing
-				 * overall photo image to (re)configure. */
-    int objc;                   /* Number of entries in objv. */
-    Tcl_Obj *CONST objv[];      /* Pairs of configuration options for image. */
-    int flags;                  /* Flags to pass to Tk_ConfigureWidget,
-				 * such as TK_CONFIG_ARGV_ONLY. */
+ImgPhotoConfigureMaster(Tcl_Interp * interp, PhotoMaster * masterPtr, int objc, Tcl_Obj *CONST objv[], int flags)
 {
     PhotoInstance *instancePtr;
     Tcl_Obj *oldFileString;
@@ -2140,8 +2096,7 @@ ImgPhotoConfigureMaster(interp, masterPtr, objc, objv, flags)
  */
 
 static void
-ImgPhotoConfigureInstance(instancePtr)
-    PhotoInstance *instancePtr; /* Instance to reconfigure. */
+ImgPhotoConfigureInstance(PhotoInstance * instancePtr)
 {
     PhotoMaster *masterPtr = instancePtr->masterPtr;
     XImage *imagePtr;
@@ -2281,11 +2236,7 @@ ImgPhotoConfigureInstance(instancePtr)
  */
 
 static ClientData
-ImgPhotoGet(tkwin, masterData)
-    Tk_Window tkwin;            /* Window in which the instance will be
-				 * used. */
-    ClientData masterData;      /* Pointer to our master structure for the
-				 * image. */
+ImgPhotoGet(Tk_Window tkwin, ClientData masterData)
 {
     PhotoMaster *masterPtr = (PhotoMaster *) masterData;
     PhotoInstance *instancePtr;
@@ -2775,10 +2726,7 @@ ImgPhotoDisplay(clientData, display, drawable, imageX, imageY, width,
  */
 
 static void
-ImgPhotoFree(clientData, display)
-    ClientData clientData;      /* Pointer to PhotoInstance structure for
-				 * for instance to be displayed. */
-    Display *display;           /* Display containing window that used image. */
+ImgPhotoFree(ClientData clientData, Display * display)
 {
     PhotoInstance *instancePtr = (PhotoInstance *) clientData;
     ColorTable *colorPtr;
@@ -2821,9 +2769,7 @@ ImgPhotoFree(clientData, display)
  */
 
 static void
-ImgPhotoDelete(masterData)
-    ClientData masterData;      /* Pointer to PhotoMaster structure for
-				 * image.  Must not have any more instances. */
+ImgPhotoDelete(ClientData masterData)
 {
     PhotoMaster *masterPtr = (PhotoMaster *) masterData;
     PhotoInstance *instancePtr;
@@ -2875,9 +2821,7 @@ ImgPhotoDelete(masterData)
  */
 
 static void
-ImgPhotoCmdDeletedProc(clientData)
-    ClientData clientData;      /* Pointer to PhotoMaster structure for
-				 * image. */
+ImgPhotoCmdDeletedProc(ClientData clientData)
 {
     PhotoMaster *masterPtr = (PhotoMaster *) clientData;
 
@@ -3096,9 +3040,7 @@ ImgPhotoSetSize(PhotoMaster * masterPtr, int width, int height)
  */
 
 static void
-ImgPhotoInstanceSetSize(instancePtr)
-    PhotoInstance *instancePtr;         /* Instance whose size is to be
-					 * changed. */
+ImgPhotoInstanceSetSize(PhotoInstance * instancePtr)
 {
     PhotoMaster *masterPtr;
     schar *newError;
@@ -3238,10 +3180,7 @@ ImgPhotoInstanceSetSize(instancePtr)
  */
 
 static int
-IsValidPalette(instancePtr, palette)
-    PhotoInstance *instancePtr;         /* Instance to which the palette
-					 * specification is to be applied. */
-    CONST char *palette;                /* Palette specification string. */
+IsValidPalette(PhotoInstance * instancePtr, CONST char * palette)
 {
     int nRed, nGreen, nBlue, mono, numColors;
     char *endp;
@@ -3325,8 +3264,7 @@ IsValidPalette(instancePtr, palette)
  */
 
 static int
-CountBits(mask)
-    pixel mask;                 /* Value to count the 1 bits in. */
+CountBits(pixel mask)
 {
     int n;
 
@@ -3360,8 +3298,7 @@ CountBits(mask)
  */
 
 static void
-GetColorTable(instancePtr)
-    PhotoInstance *instancePtr;         /* Instance needing a color table. */
+GetColorTable(PhotoInstance * instancePtr)
 {
     ColorTable *colorPtr;
     Tcl_HashEntry *entry;
@@ -3457,10 +3394,7 @@ GetColorTable(instancePtr)
  */
 
 static void
-FreeColorTable(colorPtr, force)
-    ColorTable *colorPtr;       /* Pointer to the color table which is
-				 * no longer required by an instance. */
-    int force;                  /* Force free to happen immediately. */
+FreeColorTable(ColorTable * colorPtr, int force)
 {
     colorPtr->refCount--;
     if (colorPtr->refCount > 0) {
@@ -3498,9 +3432,7 @@ FreeColorTable(colorPtr, force)
  */
 
 static void
-AllocateColors(colorPtr)
-    ColorTable *colorPtr;       /* Pointer to the color table requiring
-				 * colors to be allocated. */
+AllocateColors(ColorTable * colorPtr)
 {
     int i, r, g, b, rMult, mono;
     int numColors, nRed, nGreen, nBlue;
@@ -3779,9 +3711,7 @@ AllocateColors(colorPtr)
  */
 
 static void
-DisposeColorTable(clientData)
-    ClientData clientData;      /* Pointer to the ColorTable whose
-				 * colors are to be released. */
+DisposeColorTable(ClientData clientData)
 {
     ColorTable *colorPtr;
     Tcl_HashEntry *entry;
@@ -3827,10 +3757,7 @@ DisposeColorTable(clientData)
  *---------------------------------------------------------------------- */
 
 static int
-ReclaimColors(id, numColors)
-    ColorTableId *id;           /* Pointer to information identifying
-				 * the color table which needs more colors. */
-    int numColors;              /* Number of colors required. */
+ReclaimColors(ColorTableId * id, int numColors)
 {
     Tcl_HashSearch srch;
     Tcl_HashEntry *entry;
@@ -3918,9 +3845,7 @@ ReclaimColors(id, numColors)
  */
 
 static void
-DisposeInstance(clientData)
-    ClientData clientData;      /* Pointer to the instance whose resources
-				 * are to be released. */
+DisposeInstance(ClientData clientData)
 {
     PhotoInstance *instancePtr = (PhotoInstance *) clientData;
     PhotoInstance *prevPtr;
@@ -3977,9 +3902,7 @@ DisposeInstance(clientData)
  */
 
 char *
-Tk_PhotoFormatName(interp, formatString)
-Tcl_Interp *interp;             /* Interpreter to use for reporting errors. */
-Tcl_Obj * formatString;               /* User-specified format string, or NULL. */
+Tk_PhotoFormatName(Tcl_Interp * interp, Tcl_Obj * formatString)
 {
     int objc = 0;
     Tcl_Obj **objv;
@@ -4238,10 +4161,7 @@ MatchStringFormat(interp, data, formatObj, imageFormatPtr,
  */
 
 Tk_PhotoHandle
-Tk_FindPhoto(interp, imageName)
-    Tcl_Interp *interp;         /* Interpreter (application) in which image
-				 * exists. */
-    CONST char *imageName;      /* Name of the desired photo image. */
+Tk_FindPhoto(Tcl_Interp * interp, CONST char * imageName)
 {
     ClientData clientData;
     Tk_ImageType *typePtr;
@@ -4270,18 +4190,7 @@ Tk_FindPhoto(interp, imageName)
  *---------------------------------------------------------------------- */
 
 void
-Tk_PhotoPutBlock(handle, blockPtr, x, y, width, height, compRule)
-    Tk_PhotoHandle handle;      /* Opaque handle for the photo image
-				 * to be updated. */
-    register Tk_PhotoImageBlock *blockPtr;
-				/* Pointer to a structure describing the
-				 * pixel data to be copied into the image. */
-    int x, y;                   /* Coordinates of the top-left pixel to
-				 * be updated in the image. */
-    int width, height;          /* Dimensions of the area of the image
-				 * to be updated. */
-    int compRule;               /* Compositing rule to use when processing
-				 * transparent pixels. */
+Tk_PhotoPutBlock(Tk_PhotoHandle handle, register Tk_PhotoImageBlock * blockPtr, int x, int y, int width, int height, int compRule)
 {
     register PhotoMaster *masterPtr;
     int xEnd, yEnd;
@@ -4839,12 +4748,7 @@ Tk_PhotoPutZoomedBlock(handle, blockPtr, x, y, width, height, zoomX, zoomY,
  */
 
 void
-Tk_DitherPhoto(photo, x, y, width, height)
-    Tk_PhotoHandle photo;       /* Image master whose instances are
-				 * to be updated. */
-    int x, y;                   /* Coordinates of the top-left pixel
-				 * in the area to be dithered. */
-    int width, height;          /* Dimensions of the area to be dithered. */
+Tk_DitherPhoto(Tk_PhotoHandle photo, int x, int y, int width, int height)
 {
     PhotoMaster *masterPtr = (PhotoMaster *) photo;
     PhotoInstance *instancePtr;
@@ -4918,11 +4822,7 @@ Tk_DitherPhoto(photo, x, y, width, height)
  */
 
 static void
-DitherInstance(instancePtr, xStart, yStart, width, height)
-    PhotoInstance *instancePtr; /* The instance to be updated. */
-    int xStart, yStart;         /* Coordinates of the top-left pixel in the
-				 * block to be dithered. */
-    int width, height;          /* Dimensions of the block to be dithered. */
+DitherInstance(PhotoInstance * instancePtr, int xStart, int yStart, int width, int height)
 {
     PhotoMaster *masterPtr;
     ColorTable *colorPtr;
@@ -5259,8 +5159,7 @@ DitherInstance(instancePtr, xStart, yStart, width, height)
  */
 
 void
-Tk_PhotoBlank(handle)
-    Tk_PhotoHandle handle;      /* Handle for the image to be blanked. */
+Tk_PhotoBlank(Tk_PhotoHandle handle)
 {
     PhotoMaster *masterPtr;
     PhotoInstance *instancePtr;
@@ -5324,9 +5223,7 @@ Tk_PhotoBlank(handle)
  */
 
 void
-Tk_PhotoExpand(handle, width, height)
-    Tk_PhotoHandle handle;      /* Handle for the image to be expanded. */
-    int width, height;          /* Desired minimum dimensions of the image. */
+Tk_PhotoExpand(Tk_PhotoHandle handle, int width, int height)
 {
     PhotoMaster *masterPtr;
 
@@ -5367,11 +5264,7 @@ Tk_PhotoExpand(handle, width, height)
  */
 
 void
-Tk_PhotoGetSize(handle, widthPtr, heightPtr)
-    Tk_PhotoHandle handle;      /* Handle for the image whose dimensions
-				 * are requested. */
-    int *widthPtr, *heightPtr;  /* The dimensions of the image are returned
-				 * here. */
+Tk_PhotoGetSize(Tk_PhotoHandle handle, int * widthPtr, int * heightPtr)
 {
     PhotoMaster *masterPtr;
 
@@ -5400,10 +5293,7 @@ Tk_PhotoGetSize(handle, widthPtr, heightPtr)
  */
 
 void
-Tk_PhotoSetSize(handle, width, height)
-    Tk_PhotoHandle handle;      /* Handle for the image whose size is to
-				 * be set. */
-    int width, height;          /* New dimensions for the image. */
+Tk_PhotoSetSize(Tk_PhotoHandle handle, int width, int height)
 {
     PhotoMaster *masterPtr;
 
@@ -5440,9 +5330,7 @@ Tk_PhotoSetSize(handle, width, height)
  */
 
 TkRegion
-TkPhotoGetValidRegion(handle)
-    Tk_PhotoHandle handle; /* Handle for the image whose valid region
-			    * is to obtained. */
+TkPhotoGetValidRegion(Tk_PhotoHandle handle)
 {
     PhotoMaster *masterPtr;
 
@@ -5472,13 +5360,7 @@ TkPhotoGetValidRegion(handle)
  */
 
 static char *
-ImgGetPhoto(masterPtr, blockPtr, optPtr)
-    PhotoMaster *masterPtr;     /* Handle for the photo image from which
-				 * image data is desired. */
-    Tk_PhotoImageBlock *blockPtr;
-				/* Information about the address and layout
-				 * of the image data is returned here. */
-    struct SubcommandOptions *optPtr;
+ImgGetPhoto(PhotoMaster * masterPtr, Tk_PhotoImageBlock * blockPtr, struct SubcommandOptions * optPtr)
 {
     unsigned char *pixelPtr;
     int x, y, greenOffset, blueOffset, alphaOffset;
@@ -5698,12 +5580,7 @@ ImgStringWrite(Tcl_Interp * interp, Tcl_Obj * formatString, Tk_PhotoImageBlock *
  */
 
 int
-Tk_PhotoGetImage(handle, blockPtr)
-    Tk_PhotoHandle handle;      /* Handle for the photo image from which
-				 * image data is desired. */
-    Tk_PhotoImageBlock *blockPtr;
-				/* Information about the address and layout
-				 * of the image data is returned here. */
+Tk_PhotoGetImage(Tk_PhotoHandle handle, Tk_PhotoImageBlock * blockPtr)
 {
     PhotoMaster *masterPtr;
 
@@ -5744,9 +5621,7 @@ typedef struct OptionAssocData {
 } OptionAssocData;
 
 static Tcl_ObjCmdProc *
-PhotoOptionFind(interp, obj)
-    Tcl_Interp *interp;         /* Interpreter that is being deleted. */
-    Tcl_Obj *obj;                       /* Name of option to be found. */
+PhotoOptionFind(Tcl_Interp * interp, Tcl_Obj * obj)
 {
     size_t length;
     char *name = Tcl_GetStringFromObj(obj, (int *) &length);
@@ -5798,10 +5673,7 @@ PhotoOptionFind(interp, obj)
  */
 
 static void
-PhotoOptionCleanupProc(clientData, interp)
-    ClientData clientData;      /* Points to "photoVisitor" AssocData
-				 * for the interpreter. */
-    Tcl_Interp *interp;         /* Interpreter that is being deleted. */
+PhotoOptionCleanupProc(ClientData clientData, Tcl_Interp * interp)
 {
     OptionAssocData *list = (OptionAssocData *) clientData;
     OptionAssocData *ptr;
@@ -5831,10 +5703,7 @@ PhotoOptionCleanupProc(clientData, interp)
  */
 
 void
-Tk_CreatePhotoOption(interp, name, proc)
-    Tcl_Interp *interp;                 /* interpreter */
-    CONST char *name;                   /* option name */
-    Tcl_ObjCmdProc *proc;               /* proc to execute command */
+Tk_CreatePhotoOption(Tcl_Interp * interp, CONST char * name, Tcl_ObjCmdProc * proc)
 {
     OptionAssocData *typePtr2, *prevPtr, *ptr;
     OptionAssocData *list;

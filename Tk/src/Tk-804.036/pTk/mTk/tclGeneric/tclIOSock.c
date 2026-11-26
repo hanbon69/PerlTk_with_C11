@@ -35,11 +35,7 @@
  */
 
 int
-TclSockGetPort(interp, string, proto, portPtr)
-    Tcl_Interp *interp;
-    char *string;		/* Integer or service name */
-    char *proto;		/* "tcp" or "udp", typically */
-    int *portPtr;		/* Return port number */
+TclSockGetPort(Tcl_Interp * interp, char * string, char * proto, int * portPtr)
 {
     struct servent *sp;		/* Protocol info for named services */
     Tcl_DString ds;
@@ -86,9 +82,7 @@ TclSockGetPort(interp, string, proto, portPtr)
  */
 
 int
-TclSockMinimumBuffers(sock, size)
-    int sock;			/* Socket file descriptor */
-    int size;			/* Minimum buffer size */
+TclSockMinimumBuffers(int sock, int size)
 {
     int current;
     socklen_t len;

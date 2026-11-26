@@ -330,12 +330,7 @@ static int		TabConfigure _ANSI_ARGS_((WidgetPtr wPtr,
  *--------------------------------------------------------------
  */
 int
-Tix_NoteBookFrameCmd(clientData, interp, argc, argv)
-    ClientData clientData;	/* Main window associated with
-				 * interpreter. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_NoteBookFrameCmd(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     Tk_Window mainw = (Tk_Window) clientData;
     WidgetPtr wPtr;
@@ -424,11 +419,7 @@ Tix_NoteBookFrameCmd(clientData, interp, argc, argv)
  */
 
 static int
-WidgetCommand(clientData, interp, argc, argv)
-    ClientData clientData;		/* Information about the widget. */
-    Tcl_Interp *interp;			/* Current interpreter. */
-    int argc;				/* Number of arguments. */
-    char **argv;			/* Argument strings. */
+WidgetCommand(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
     int result = TCL_OK;
@@ -727,13 +718,7 @@ WidgetCommand(clientData, interp, argc, argv)
  *----------------------------------------------------------------------
  */
 static int
-WidgetConfigure(interp, wPtr, argc, argv, flags)
-    Tcl_Interp *interp;			/* Used for error reporting. */
-    WidgetPtr wPtr;			/* Information about widget. */
-    int argc;				/* Number of valid entries in argv. */
-    char **argv;			/* Arguments. */
-    int flags;				/* Flags to pass to
-					 * Tk_ConfigureWidget. */
+WidgetConfigure(Tcl_Interp * interp, WidgetPtr wPtr, int argc, char ** argv, int flags)
 {
     XGCValues gcValues;
     GC newGC;
@@ -848,9 +833,7 @@ WidgetConfigure(interp, wPtr, argc, argv, flags)
  */
 
 static void
-WidgetEventProc(clientData, eventPtr)
-    ClientData clientData;	/* Information about window. */
-    XEvent *eventPtr;		/* Information about event. */
+WidgetEventProc(ClientData clientData, XEvent * eventPtr)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
 
@@ -908,8 +891,7 @@ WidgetEventProc(clientData, eventPtr)
  */
 
 static void
-WidgetDestroy(clientData)
-    char *clientData;	/* Info about my widget. */
+WidgetDestroy(char * clientData)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
     Tab * tPtr;
@@ -960,8 +942,7 @@ WidgetDestroy(clientData)
  *----------------------------------------------------------------------
  */
 static void
-WidgetCmdDeletedProc(clientData)
-    ClientData clientData;	/* Pointer to widget record for widget. */
+WidgetCmdDeletedProc(ClientData clientData)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
 
@@ -1066,11 +1047,7 @@ static int TabConfigure(WidgetPtr wPtr, Tab * tPtr, char ** argv, int argc)
  *----------------------------------------------------------------------
  */
 static int
-AddTab(wPtr, name, argv, argc)
-    WidgetPtr wPtr;			/* Information about widget. */
-    char * name;			/* Arguments. */
-    char ** argv;
-    int argc;
+AddTab(WidgetPtr wPtr, char * name, char ** argv, int argc)
 {
     Tab * tPtr;
 
@@ -1146,8 +1123,7 @@ static void DeleteTab(Tab * tPtr)
  *----------------------------------------------------------------------
  */
 static void
-RedrawWhenIdle(wPtr)
-    WidgetPtr wPtr;			/* Information about widget. */
+RedrawWhenIdle(WidgetPtr wPtr)
 {
     if (! wPtr->redrawing && Tk_IsMapped(wPtr->tkwin)) {
 	wPtr->redrawing = 1;
@@ -1169,8 +1145,7 @@ RedrawWhenIdle(wPtr)
  *----------------------------------------------------------------------
  */
 static void
-CancelRedrawWhenIdle(wPtr)
-    WidgetPtr wPtr;			/* Information about widget. */
+CancelRedrawWhenIdle(WidgetPtr wPtr)
 {
     if (wPtr->redrawing) {
 	wPtr->redrawing = 0;
@@ -1345,8 +1320,7 @@ static void FocusTab(WidgetPtr wPtr, Tab * tPtr, int x, Drawable drawable)
  *----------------------------------------------------------------------
  */
 static void
-WidgetDisplay(clientData)
-    ClientData clientData;			/* Information about widget. */
+WidgetDisplay(ClientData clientData)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
     Tab * tPtr;
@@ -1545,13 +1519,7 @@ WidgetComputeGeometry(WidgetPtr wPtr)
  *----------------------------------------------------------------------
  */
 static void
-ImageProc(clientData, x, y, width, height, imgWidth, imgHeight)
-    ClientData clientData;		/* Pointer to widget record. */
-    int x, y;				/* Upper left pixel (within image)
-					 * that must be redisplayed. */
-    int width, height;			/* Dimensions of area to redisplay
-					 * (may be <= 0). */
-    int imgWidth, imgHeight;		/* New dimensions of image. */
+ImageProc(ClientData clientData, int x, int y, int width, int height, int imgWidth, int imgHeight)
 {
     Tab * tPtr;
 

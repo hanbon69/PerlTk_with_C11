@@ -30,11 +30,7 @@ static TIX_DECLARE_SUBCMD(Tix_HLIndSize);
  *----------------------------------------------------------------------
  */
 int
-Tix_HLIndicator(clientData, interp, argc, argv)
-    ClientData clientData;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_HLIndicator(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     static Tix_SubCmdInfo subCmdInfo[] = {
 	{TIX_DEFAULT_LEN, "cget", 2, 2, Tix_HLIndCGet,
@@ -63,11 +59,7 @@ Tix_HLIndicator(clientData, interp, argc, argv)
  *----------------------------------------------------------------------
  */
 static int
-Tix_HLIndCGet(clientData, interp, argc, argv)
-    ClientData clientData;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_HLIndCGet(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
     HListElement * chPtr;
@@ -90,11 +82,7 @@ Tix_HLIndCGet(clientData, interp, argc, argv)
  *----------------------------------------------------------------------
  */
 static int
-Tix_HLIndConfig(clientData, interp, argc, argv)
-    ClientData clientData;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_HLIndConfig(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
     HListElement * chPtr;
@@ -129,11 +117,7 @@ Tix_HLIndConfig(clientData, interp, argc, argv)
  *----------------------------------------------------------------------
  */
 static int
-Tix_HLIndCreate(clientData, interp, argc, argv)
-    ClientData clientData;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_HLIndCreate(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
     HListElement * chPtr;
@@ -191,11 +175,7 @@ Tix_HLIndCreate(clientData, interp, argc, argv)
  *----------------------------------------------------------------------
  */
 static int
-Tix_HLIndDelete(clientData, interp, argc, argv)
-    ClientData clientData;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_HLIndDelete(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
     HListElement * chPtr;
@@ -229,11 +209,7 @@ Tix_HLIndDelete(clientData, interp, argc, argv)
  *----------------------------------------------------------------------
  */
 static int
-Tix_HLIndExists(clientData, interp, argc, argv)
-    ClientData clientData;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_HLIndExists(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
     HListElement * chPtr;
@@ -255,11 +231,7 @@ Tix_HLIndExists(clientData, interp, argc, argv)
  *----------------------------------------------------------------------
  */
 static int
-Tix_HLIndSize(clientData, interp, argc, argv)
-    ClientData clientData;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_HLIndSize(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
     HListElement * chPtr;

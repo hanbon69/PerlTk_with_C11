@@ -352,11 +352,7 @@ static TIX_DECLARE_SUBCMD(Tix_HLYView);
  *--------------------------------------------------------------
  */
 int
-Tix_HListCmd(clientData, interp, argc, argv)
-    ClientData clientData;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_HListCmd(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     Tk_Window mainw = (Tk_Window) clientData;
     WidgetPtr wPtr;
@@ -513,11 +509,7 @@ Tix_HListCmd(clientData, interp, argc, argv)
  */
 
 static int
-WidgetCommand(clientData, interp, argc, argv)
-    ClientData clientData;		/* Information about the widget. */
-    Tcl_Interp *interp;			/* Current interpreter. */
-    int argc;				/* Number of arguments. */
-    char **argv;			/* Argument strings. */
+WidgetCommand(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     int code;
 
@@ -589,11 +581,7 @@ WidgetCommand(clientData, interp, argc, argv)
  *----------------------------------------------------------------------
  */
 static int
-Tix_HLAdd(clientData, interp, argc, argv)
-    ClientData clientData;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_HLAdd(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
     HListElement * chPtr;
@@ -642,11 +630,7 @@ cleanup:
  *----------------------------------------------------------------------
  */
 static int
-Tix_HLAddChild(clientData, interp, argc, argv)
-    ClientData clientData;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_HLAddChild(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
     HListElement * chPtr;
@@ -696,11 +680,7 @@ cleanup:
  *----------------------------------------------------------------------
  */
 static int
-Tix_HLSetSite(clientData, interp, argc, argv)
-    ClientData clientData;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_HLSetSite(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     int changed = 0;
     WidgetPtr wPtr = (WidgetPtr) clientData;
@@ -763,11 +743,7 @@ Tix_HLSetSite(clientData, interp, argc, argv)
  *----------------------------------------------------------------------
  */
 static int
-Tix_HLCGet(clientData, interp, argc, argv)
-    ClientData clientData;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_HLCGet(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
 
@@ -780,11 +756,7 @@ Tix_HLCGet(clientData, interp, argc, argv)
  *----------------------------------------------------------------------
  */
 static int
-Tix_HLConfig(clientData, interp, argc, argv)
-    ClientData clientData;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_HLConfig(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
 
@@ -805,11 +777,7 @@ Tix_HLConfig(clientData, interp, argc, argv)
  *----------------------------------------------------------------------
  */
 static int
-Tix_HLDelete(clientData, interp, argc, argv)
-    ClientData clientData;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_HLDelete(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
     HListElement * chPtr;
@@ -879,11 +847,7 @@ wrong_option:
  *----------------------------------------------------------------------
  */
 static int
-Tix_HLEntryCget(clientData, interp, argc, argv)
-    ClientData clientData;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_HLEntryCget(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
     HListElement * chPtr;
@@ -905,11 +869,7 @@ Tix_HLEntryCget(clientData, interp, argc, argv)
  *----------------------------------------------------------------------
  */
 static int
-Tix_HLEntryConfig(clientData, interp, argc, argv)
-    ClientData clientData;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_HLEntryConfig(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
     HListElement * chPtr;
@@ -937,11 +897,7 @@ Tix_HLEntryConfig(clientData, interp, argc, argv)
  *----------------------------------------------------------------------
  */
 static int
-Tix_HLGeometryInfo(clientData, interp, argc, argv)
-    ClientData clientData;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_HLGeometryInfo(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
     int qSize[2];
@@ -990,11 +946,7 @@ Tix_HLGeometryInfo(clientData, interp, argc, argv)
 /* %% ToDo: implement the siblings ... etc options, to match those of "delete"
  */
 static int
-Tix_HLHide(clientData, interp, argc, argv)
-    ClientData clientData;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_HLHide(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
     HListElement * chPtr;
@@ -1015,11 +967,7 @@ Tix_HLHide(clientData, interp, argc, argv)
  *----------------------------------------------------------------------
  */
 static int
-Tix_HLShow(clientData, interp, argc, argv)
-    ClientData clientData;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_HLShow(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
     HListElement * chPtr;
@@ -1040,11 +988,7 @@ Tix_HLShow(clientData, interp, argc, argv)
  *----------------------------------------------------------------------
  */
 static int
-Tix_HLInfo(clientData, interp, argc, argv)
-    ClientData clientData;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_HLInfo(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
     HListElement * chPtr;
@@ -1208,11 +1152,7 @@ Tix_HLInfo(clientData, interp, argc, argv)
  *----------------------------------------------------------------------
  */
 int
-Tix_HLItemInfo(interp, wPtr, argc, argv)
-    Tcl_Interp *interp;		/* Current interpreter. */
-    WidgetPtr wPtr;		/* HList widget */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_HLItemInfo(Tcl_Interp * interp, WidgetPtr wPtr, int argc, char ** argv)
 {
     HListElement * chPtr;
     int itemX, itemY;
@@ -1344,11 +1284,7 @@ none:
  *----------------------------------------------------------------------
  */
 static int
-Tix_HLNearest(clientData, interp, argc, argv)
-    ClientData clientData;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_HLNearest(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
     HListElement * chPtr;
@@ -1377,11 +1313,7 @@ Tix_HLNearest(clientData, interp, argc, argv)
  *----------------------------------------------------------------------
  */
 static int
-Tix_HLSee(clientData, interp, argc, argv)
-    ClientData clientData;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_HLSee(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
     HListElement * chPtr;
@@ -1417,10 +1349,7 @@ Tix_HLSee(clientData, interp, argc, argv)
  *----------------------------------------------------------------------
  */
 
-static int Tix_HLBBox(interp, wPtr, chPtr)
-    Tcl_Interp * interp;	/* Interpreter to report the bbox. */
-    WidgetPtr wPtr;		/* HList widget. */
-    HListElement * chPtr;	/* Get the BBox for this element.*/
+static int Tix_HLBBox(Tcl_Interp * interp, WidgetPtr wPtr, HListElement * chPtr)
 {
     int y, height;
     int wXSize, wYSize;		/* size of the listbox window area */
@@ -1585,11 +1514,7 @@ static int Tix_HLSeeElement(WidgetPtr wPtr, HListElement * chPtr, int callRedraw
  *----------------------------------------------------------------------
  */
 static int
-Tix_HLSelection(clientData, interp, argc, argv)
-    ClientData clientData;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_HLSelection(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
     HListElement * chPtr;
@@ -1705,11 +1630,7 @@ Tix_HLSelection(clientData, interp, argc, argv)
  *----------------------------------------------------------------------
  */
 static int
-Tix_HLXView(clientData, interp, argc, argv)
-    ClientData clientData;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_HLXView(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
     HListElement * chPtr;
@@ -1768,11 +1689,7 @@ Tix_HLXView(clientData, interp, argc, argv)
  *----------------------------------------------------------------------
  */
 static int
-Tix_HLYView(clientData, interp, argc, argv)
-    ClientData clientData;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_HLYView(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
     HListElement * chPtr;
@@ -1847,13 +1764,7 @@ Tix_HLYView(clientData, interp, argc, argv)
  *----------------------------------------------------------------------
  */
 static int
-WidgetConfigure(interp, wPtr, argc, argv, flags)
-    Tcl_Interp *interp;			/* Used for error reporting. */
-    WidgetPtr wPtr;			/* Information about widget. */
-    int argc;				/* Number of valid entries in argv. */
-    char **argv;			/* Arguments. */
-    int flags;				/* Flags to pass to
-					 * Tk_ConfigureWidget. */
+WidgetConfigure(Tcl_Interp * interp, WidgetPtr wPtr, int argc, char ** argv, int flags)
 {
     XGCValues gcValues;
     GC newGC;
@@ -2041,9 +1952,7 @@ WidgetConfigure(interp, wPtr, argc, argv, flags)
  *--------------------------------------------------------------
  */
 static void
-WidgetEventProc(clientData, eventPtr)
-    ClientData clientData;	/* Information about window. */
-    XEvent *eventPtr;		/* Information about event. */
+WidgetEventProc(ClientData clientData, XEvent * eventPtr)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
 
@@ -2091,9 +2000,7 @@ WidgetEventProc(clientData, eventPtr)
  *--------------------------------------------------------------
  */
 static void
-SubWindowEventProc(clientData, eventPtr)
-    ClientData clientData;	/* Information about window. */
-    XEvent *eventPtr;		/* Information about event. */
+SubWindowEventProc(ClientData clientData, XEvent * eventPtr)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
     Tk_FakeWin * fw;
@@ -2141,8 +2048,7 @@ SubWindowEventProc(clientData, eventPtr)
  *----------------------------------------------------------------------
  */
 static void
-WidgetDestroy(clientData)
-    char *clientData;	/* Info about my widget. */
+WidgetDestroy(char * clientData)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
 
@@ -2220,8 +2126,7 @@ WidgetDestroy(clientData)
  *----------------------------------------------------------------------
  */
 static void
-WidgetCmdDeletedProc(clientData)
-    ClientData clientData;	/* Pointer to widget record for widget. */
+WidgetCmdDeletedProc(ClientData clientData)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
 
@@ -2639,16 +2544,7 @@ FreeElement(WidgetPtr wPtr, HListElement * chPtr)
 }
 
 static void
-AppendList(wPtr, parent, chPtr, at, afterPtr, beforePtr)
-    WidgetPtr wPtr;
-    HListElement *parent;
-    HListElement *chPtr;
-    int at;			/* At what position should this entry be added
-				 * default is "-1": add at the end */
-    HListElement *afterPtr;	/* after which entry should this entry be
-				 * added. Default is NULL : ignore */
-    HListElement *beforePtr;	/* before which entry should this entry be
-				 * added. Default is NULL : ignore */
+AppendList(WidgetPtr wPtr, HListElement * parent, HListElement * chPtr, int at, HListElement * afterPtr, HListElement * beforePtr)
 {
     if (parent->childHead == NULL) {
 	parent->childHead = chPtr;
@@ -2980,14 +2876,7 @@ NewElement(interp, wPtr, argc, argv, pathName, defParentName, newArgc, newArgv)
  */
 
 static int
-ConfigElement(wPtr, chPtr, argc, argv, flags, forced)
-    WidgetPtr wPtr;
-    HListElement *chPtr;
-    int argc;
-    char ** argv;
-    int flags;
-    int forced;			/* We need a "forced" configure to ensure that
-				 * the DItem is initialized properly */
+ConfigElement(WidgetPtr wPtr, HListElement * chPtr, int argc, char ** argv, int flags, int forced)
 {
     int sizeChanged;
 
@@ -3554,8 +3443,7 @@ static void ComputeBranchPosition(WidgetPtr wPtr, HListElement * chPtr)
  *----------------------------------------------------------------------
  */
 static void
-WidgetDisplay(clientData)
-    ClientData clientData;	/* Info about my widget. */
+WidgetDisplay(ClientData clientData)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
     Drawable buffer;
@@ -4478,15 +4366,7 @@ GetSelectedText(WidgetPtr wPtr, HListElement * chPtr, Tcl_DString * selection)
  */
 
 static int
-HListFetchSelection(clientData, offset, buffer, maxBytes)
-    ClientData clientData;		/* Information about hlist widget. */
-    int offset;				/* Offset within selection of first
-					 * byte to be returned. */
-    char *buffer;			/* Location in which to place
-					 * selection. */
-    int maxBytes;			/* Maximum number of bytes to place
-					 * at buffer, not including terminating
-					 * NULL character. */
+HListFetchSelection(ClientData clientData, int offset, char * buffer, int maxBytes)
 {
     register WidgetPtr wPtr = (WidgetPtr ) clientData;
     Tcl_DString selection;
@@ -4547,8 +4427,7 @@ HListFetchSelection(clientData, offset, buffer, maxBytes)
  */
 
 static void
-HListLostSelection(clientData)
-    ClientData clientData;		/* Information about listbox widget. */
+HListLostSelection(ClientData clientData)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
     int changed = 0;

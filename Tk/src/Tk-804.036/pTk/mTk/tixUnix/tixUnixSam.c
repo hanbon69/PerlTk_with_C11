@@ -16,8 +16,7 @@
 int		SamTix_Init _ANSI_ARGS_((Tcl_Interp *interp));
 
 int
-Tixsam_Init(interp)
-    Tcl_Interp *interp;		/* Interpreter to initialize. */
+Tixsam_Init(Tcl_Interp * interp)
 {
     Tcl_Interp * Et_Interp = interp;
 
@@ -35,8 +34,7 @@ Tixsam_Init(interp)
 }
 
 int
-Tixsam_SafeInit(interp)
-    Tcl_Interp *interp;		/* Interpreter to initialize. */
+Tixsam_SafeInit(Tcl_Interp * interp)
 {
     return Tixsam_Init(interp);
 }

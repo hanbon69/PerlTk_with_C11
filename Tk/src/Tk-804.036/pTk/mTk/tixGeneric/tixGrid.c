@@ -302,11 +302,7 @@ static TIX_DECLARE_SUBCMD(Tix_GrUnset);
  *--------------------------------------------------------------
  */
 int
-Tix_GridCmd(clientData, interp, argc, argv)
-    ClientData clientData;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_GridCmd(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     Tk_Window mainw = (Tk_Window) clientData;
     WidgetPtr wPtr;
@@ -451,13 +447,7 @@ Tix_GridCmd(clientData, interp, argc, argv)
  *----------------------------------------------------------------------
  */
 static int
-WidgetConfigure(interp, wPtr, argc, argv, flags)
-    Tcl_Interp *interp;			/* Used for error reporting. */
-    WidgetPtr wPtr;			/* Information about widget. */
-    int argc;				/* Number of valid entries in argv. */
-    char **argv;			/* Arguments. */
-    int flags;				/* Flags to pass to
-					 * Tk_ConfigureWidget. */
+WidgetConfigure(Tcl_Interp * interp, WidgetPtr wPtr, int argc, char ** argv, int flags)
 {
     XGCValues gcValues;
     GC newGC;
@@ -618,11 +608,7 @@ WidgetConfigure(interp, wPtr, argc, argv, flags)
  */
 
 static int
-WidgetCommand(clientData, interp, argc, argv)
-    ClientData clientData;		/* Information about the widget. */
-    Tcl_Interp *interp;			/* Current interpreter. */
-    int argc;				/* Number of arguments. */
-    char **argv;			/* Argument strings. */
+WidgetCommand(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     int code;
 
@@ -710,9 +696,7 @@ WidgetCommand(clientData, interp, argc, argv)
  */
 
 static void
-WidgetEventProc(clientData, eventPtr)
-    ClientData clientData;	/* Information about window. */
-    XEvent *eventPtr;		/* Information about event. */
+WidgetEventProc(ClientData clientData, XEvent * eventPtr)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
     int x2, y2;
@@ -789,8 +773,7 @@ WidgetEventProc(clientData, eventPtr)
  */
 
 static void
-WidgetDestroy(clientData)
-    char *clientData;	/* Info about the Grid widget. */
+WidgetDestroy(char * clientData)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
 
@@ -865,8 +848,7 @@ WidgetDestroy(clientData)
  *----------------------------------------------------------------------
  */
 static void
-WidgetCmdDeletedProc(clientData)
-    ClientData clientData;	/* Info about Grid widget. */
+WidgetCmdDeletedProc(ClientData clientData)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
 
@@ -884,11 +866,7 @@ WidgetCmdDeletedProc(clientData)
 }
 
 static void
-RecalScrollRegion(wPtr, winW, winH, scrollInfo)
-    WidgetPtr wPtr;		/* Info about Grid widget. */
-    int winW;
-    int winH;
-    Tix_GridScrollInfo *scrollInfo;
+RecalScrollRegion(WidgetPtr wPtr, int winW, int winH, Tix_GridScrollInfo * scrollInfo)
 {
     int gridSize[2];
     int winSize[2];
@@ -1101,8 +1079,7 @@ Tix_GrDoWhenIdle(WidgetPtr wPtr, int type)
 }
 
 static void
-IdleHandler(clientData)
-    ClientData clientData;	/* Info about my widget. */
+IdleHandler(ClientData clientData)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
 
@@ -1146,8 +1123,7 @@ Tix_GrCancelDoWhenIdle(WidgetPtr wPtr)
  *----------------------------------------------------------------------
  */
 static void
-WidgetDisplay(clientData)
-    ClientData clientData;	/* Info about my widget. */
+WidgetDisplay(ClientData clientData)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
     Drawable buffer = None;
@@ -1470,15 +1446,7 @@ static void Tix_GrDrawSites(WidgetPtr wPtr, RenderInfo * riPtr, Drawable drawabl
  */
 
 int
-Tix_GrGetElementPosn(wPtr, x, y, rect, clipOK, isSite, isScr, nearest)
-    WidgetPtr wPtr;
-    int x;
-    int y;
-    int rect[2][2];
-    int clipOK;		/* %% ignored */
-    int isSite;
-    int isScr;
-    int nearest;
+Tix_GrGetElementPosn(WidgetPtr wPtr, int x, int y, int rect[2][2], int clipOK, int isSite, int isScr, int nearest)
 {
     int i, j, pos[2];
     int axis = 0;
@@ -1560,11 +1528,7 @@ Tix_GrGetElementPosn(wPtr, x, y, rect, clipOK, isSite, isScr, nearest)
  *----------------------------------------------------------------------
  */
 static int
-Tix_GrBdType(clientData, interp, argc, argv)
-    ClientData clientData;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_GrBdType(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
     Tk_Window tkwin = wPtr->dispData.tkwin;
@@ -1689,11 +1653,7 @@ Tix_GrBdType(clientData, interp, argc, argv)
  *----------------------------------------------------------------------
  */
 static int
-Tix_GrSet(clientData, interp, argc, argv)
-    ClientData clientData;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_GrSet(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
     TixGrEntry * chPtr = NULL;
@@ -1777,11 +1737,7 @@ Tix_GrSet(clientData, interp, argc, argv)
  */
 
 static int
-Tix_GrUnset(clientData, interp, argc, argv)
-    ClientData clientData;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_GrUnset(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
     TixGrEntry * chPtr;
@@ -1806,11 +1762,7 @@ Tix_GrUnset(clientData, interp, argc, argv)
  *----------------------------------------------------------------------
  */
 static int
-Tix_GrCGet(clientData, interp, argc, argv)
-    ClientData clientData;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_GrCGet(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
 
@@ -1823,11 +1775,7 @@ Tix_GrCGet(clientData, interp, argc, argv)
  *----------------------------------------------------------------------
  */
 static int
-Tix_GrConfig(clientData, interp, argc, argv)
-    ClientData clientData;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_GrConfig(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
 
@@ -1848,11 +1796,7 @@ Tix_GrConfig(clientData, interp, argc, argv)
  *----------------------------------------------------------------------
  */
 static int
-Tix_GrDelete(clientData, interp, argc, argv)
-    ClientData clientData;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_GrDelete(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
     int from, to, which;
@@ -1919,11 +1863,7 @@ Tix_GrEdit(clientData, interp, argc, argv)
  *----------------------------------------------------------------------
  */
 static int
-Tix_GrEntryCget(clientData, interp, argc, argv)
-    ClientData clientData;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_GrEntryCget(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
     int x, y;
@@ -1949,11 +1889,7 @@ Tix_GrEntryCget(clientData, interp, argc, argv)
  *----------------------------------------------------------------------
  */
 static int
-Tix_GrEntryConfig(clientData, interp, argc, argv)
-    ClientData clientData;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_GrEntryConfig(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
     int x, y;
@@ -1987,11 +1923,7 @@ Tix_GrEntryConfig(clientData, interp, argc, argv)
  *----------------------------------------------------------------------
  */
 static int
-Tix_GrGeometryInfo(clientData, interp, argc, argv)
-    ClientData clientData;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_GrGeometryInfo(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
     int qSize[2];
@@ -2030,11 +1962,7 @@ Tix_GrGeometryInfo(clientData, interp, argc, argv)
  *----------------------------------------------------------------------
  */
 static int
-Tix_GrIndex(clientData, interp, argc, argv)
-    ClientData clientData;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_GrIndex(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
     int x, y;
@@ -2051,11 +1979,7 @@ Tix_GrIndex(clientData, interp, argc, argv)
  *----------------------------------------------------------------------
  */
 static int
-Tix_GrInfo(clientData, interp, argc, argv)
-    ClientData clientData;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_GrInfo(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
     size_t len = strlen(argv[0]);
@@ -2100,11 +2024,7 @@ Tix_GrInfo(clientData, interp, argc, argv)
  *----------------------------------------------------------------------
  */
 static int
-Tix_GrMove(clientData, interp, argc, argv)
-    ClientData clientData;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_GrMove(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
     int from, to, which, by;
@@ -2126,11 +2046,7 @@ Tix_GrMove(clientData, interp, argc, argv)
  *----------------------------------------------------------------------
  */
 static int
-Tix_GrNearest(clientData, interp, argc, argv)
-    ClientData clientData;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_GrNearest(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
     Tk_Window tkwin = wPtr->dispData.tkwin;
@@ -2183,11 +2099,7 @@ Tix_GrNearest(clientData, interp, argc, argv)
  *----------------------------------------------------------------------
  */
 static int
-Tix_GrSetSite(clientData, interp, argc, argv)
-    ClientData clientData;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_GrSetSite(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     int changed = 0;
     WidgetPtr wPtr = (WidgetPtr) clientData;
@@ -2414,11 +2326,7 @@ void Tix_GrScrollPage(WidgetPtr wPtr, int count, int axis)
  *----------------------------------------------------------------------
  */
 static int
-Tix_GrSee(clientData, interp, argc, argv)
-    ClientData clientData;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_GrSee(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
     int x, y;
@@ -2473,11 +2381,7 @@ Tix_GrSee(clientData, interp, argc, argv)
  *----------------------------------------------------------------------
  */
 static int
-Tix_GrView(clientData, interp, argc, argv)
-    ClientData clientData;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_GrView(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
     int axis, oldXOff, oldYOff;
@@ -2974,11 +2878,7 @@ Tix_GrFindCreateElem(Tcl_Interp * interp, WidgetPtr wPtr, int x, int y)
  *----------------------------------------------------------------------
  */
 static TixGrEntry *
-Tix_GrFindElem(interp, wPtr, x, y)
-    Tcl_Interp * interp;	/* Used for error reporting */
-    WidgetPtr wPtr;		/* The grid widget */
-    int x;			/* X coord of the entry */
-    int y;			/* Y coord of the entry */
+Tix_GrFindElem(Tcl_Interp * interp, WidgetPtr wPtr, int x, int y)
 {
     return (TixGrEntry*)TixGridDataFindEntry(wPtr->dataSet, x, y);
 }
@@ -2992,8 +2892,7 @@ Tix_GrFindElem(interp, wPtr, x, y)
  */
 
 void
-Tix_GrFreeElem(chPtr)
-    TixGrEntry * chPtr;		/* The element fo free */
+Tix_GrFreeElem(TixGrEntry * chPtr)
 {
     if (chPtr->iPtr) {
 	Tix_DItemFree(chPtr->iPtr);
@@ -3191,11 +3090,7 @@ Tix_GrFreeRenderBlock(WidgetPtr wPtr, RenderBlock * rbPtr)
  *----------------------------------------------------------------------
  */
 
-static int Tix_GrBBox(interp, wPtr, x, y)
-    Tcl_Interp * interp;	/* Interpreter to report the bbox. */
-    WidgetPtr wPtr;		/* HList widget. */
-    int x;			/* X coordinate of the entry.*/
-    int y;			/* Y coordinate of the entry.*/
+static int Tix_GrBBox(Tcl_Interp * interp, WidgetPtr wPtr, int x, int y)
 {
     int rect[2][2];
     int visible;

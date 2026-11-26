@@ -79,11 +79,7 @@ Tcl_ObjType tkBorderObjType = {
  */
 
 Tk_3DBorder
-Tk_Alloc3DBorderFromObj(interp, tkwin, objPtr)
-    Tcl_Interp *interp;		/* Interp for error results. */
-    Tk_Window tkwin;		/* Need the screen the border is used on.*/
-    Tcl_Obj *objPtr;		/* Object giving name of color for window
-				 * background. */
+Tk_Alloc3DBorderFromObj(Tcl_Interp * interp, Tk_Window tkwin, Tcl_Obj * objPtr)
 {
     TkBorder *borderPtr;
 
@@ -182,12 +178,7 @@ Tk_Alloc3DBorderFromObj(interp, tkwin, objPtr)
  */
 
 Tk_3DBorder
-Tk_Get3DBorder(interp, tkwin, colorName)
-    Tcl_Interp *interp;		/* Place to store an error message. */
-    Tk_Window tkwin;		/* Token for window in which border will
-				 * be drawn. */
-    Tk_Uid colorName;		/* String giving name of color
-				 * for window background. */
+Tk_Get3DBorder(Tcl_Interp * interp, Tk_Window tkwin, Tk_Uid colorName)
 {
     Tcl_HashEntry *hashPtr;
     TkBorder *borderPtr, *existingBorderPtr;
@@ -325,8 +316,7 @@ Tk_Draw3DRectangle(tkwin, drawable, border, x, y, width, height,
  */
 
 CONST char *
-Tk_NameOf3DBorder(border)
-    Tk_3DBorder border;		/* Token for border. */
+Tk_NameOf3DBorder(Tk_3DBorder border)
 {
     TkBorder *borderPtr = (TkBorder *) border;
 
@@ -350,8 +340,7 @@ Tk_NameOf3DBorder(border)
  *--------------------------------------------------------------------
  */
 XColor *
-Tk_3DBorderColor(border)
-    Tk_3DBorder border;		/* Border whose color is wanted. */
+Tk_3DBorderColor(Tk_3DBorder border)
 {
     return(((TkBorder *) border)->bgColorPtr);
 }
@@ -373,12 +362,7 @@ Tk_3DBorderColor(border)
  *--------------------------------------------------------------------
  */
 GC
-Tk_3DBorderGC(tkwin, border, which)
-    Tk_Window tkwin;		/* Window for which border was allocated. */
-    Tk_3DBorder border;		/* Border whose GC is wanted. */
-    int which;			/* Selects one of the border's 3 GC's:
-				 * TK_3D_FLAT_GC, TK_3D_LIGHT_GC, or
-				 * TK_3D_DARK_GC. */
+Tk_3DBorderGC(Tk_Window tkwin, Tk_3DBorder border, int which)
 {
     TkBorder * borderPtr = (TkBorder *) border;
 
@@ -422,8 +406,7 @@ Tk_3DBorderGC(tkwin, border, which)
  */
 
 void
-Tk_Free3DBorder(border)
-    Tk_3DBorder border;		/* Token for border to be released. */
+Tk_Free3DBorder(Tk_3DBorder border)
 {
     TkBorder *borderPtr = (TkBorder *) border;
     Display *display = DisplayOfScreen(borderPtr->screen);
@@ -496,10 +479,7 @@ Tk_Free3DBorder(border)
  */
 
 void
-Tk_Free3DBorderFromObj(tkwin, objPtr)
-    Tk_Window tkwin;		/* The window this border lives in. Needed
-				 * for the screen and colormap values. */
-    Tcl_Obj *objPtr;		/* The Tcl_Obj * to be freed. */
+Tk_Free3DBorderFromObj(Tk_Window tkwin, Tcl_Obj * objPtr)
 {
     Tk_Free3DBorder(Tk_Get3DBorderFromObj(tkwin, objPtr));
     FreeBorderObjProc(objPtr);
@@ -526,8 +506,7 @@ Tk_Free3DBorderFromObj(tkwin, objPtr)
  */
 
 static void
-FreeBorderObjProc(objPtr)
-    Tcl_Obj *objPtr;		/* The object we are releasing. */
+FreeBorderObjProc(Tcl_Obj * objPtr)
 {
     TkBorder *borderPtr = (TkBorder *) TclObjInternal(objPtr)->twoPtrValue.ptr1;
 
@@ -560,9 +539,7 @@ FreeBorderObjProc(objPtr)
  */
 
 static void
-DupBorderObjProc(srcObjPtr, dupObjPtr)
-    Tcl_Obj *srcObjPtr;		/* The object we are copying from. */
-    Tcl_Obj *dupObjPtr;		/* The object we are copying to. */
+DupBorderObjProc(Tcl_Obj * srcObjPtr, Tcl_Obj * dupObjPtr)
 {
     TkBorder *borderPtr = (TkBorder *) srcObjPtr->internalRep.twoPtrValue.ptr1;
 
@@ -592,9 +569,7 @@ DupBorderObjProc(srcObjPtr, dupObjPtr)
  */
 
 void
-Tk_SetBackgroundFromBorder(tkwin, border)
-    Tk_Window tkwin;		/* Window whose background is to be set. */
-    Tk_3DBorder border;		/* Token for border. */
+Tk_SetBackgroundFromBorder(Tk_Window tkwin, Tk_3DBorder border)
 {
     register TkBorder *borderPtr = (TkBorder *) border;
 
@@ -620,11 +595,7 @@ Tk_SetBackgroundFromBorder(tkwin, border)
  */
 
 int
-Tk_GetReliefFromObj(interp, objPtr, resultPtr)
-    Tcl_Interp *interp;		/* Used for error reporting. */
-    Tcl_Obj *objPtr;		/* The object we are trying to get the
-				 * value from. */
-    int *resultPtr;		/* Where to place the answer. */
+Tk_GetReliefFromObj(Tcl_Interp * interp, Tcl_Obj * objPtr, int * resultPtr)
 {
     return Tcl_GetIndexFromObj(interp, objPtr, reliefStrings, "relief", 0,
 	    resultPtr);
@@ -650,10 +621,7 @@ Tk_GetReliefFromObj(interp, objPtr, resultPtr)
  */
 
 int
-Tk_GetRelief(interp, name, reliefPtr)
-    Tcl_Interp *interp;		/* For error messages. */
-    CONST char *name;		/* Name of a relief type. */
-    int *reliefPtr;		/* Where to store converted relief. */
+Tk_GetRelief(Tcl_Interp * interp, CONST char * name, int * reliefPtr)
 {
     char c;
     size_t length;
@@ -704,9 +672,7 @@ Tk_GetRelief(interp, name, reliefPtr)
  */
 
 CONST char *
-Tk_NameOfRelief(relief)
-    int relief;		/* One of TK_RELIEF_FLAT, TK_RELIEF_RAISED,
-			 * or TK_RELIEF_SUNKEN. */
+Tk_NameOfRelief(int relief)
 {
     if (relief == TK_RELIEF_FLAT) {
 	return "flat";
@@ -1066,8 +1032,7 @@ Tk_Fill3DPolygon(tkwin, drawable, border, pointPtr, numPoints,
  */
 
 static void
-BorderInit(dispPtr)
-     TkDisplay * dispPtr;     /* Used to access thread-specific data. */
+BorderInit(TkDisplay * dispPtr)
 {
     dispPtr->borderInit = 1;
     Tcl_InitHashTable(&dispPtr->borderTable, TCL_STRING_KEYS);
@@ -1092,15 +1057,7 @@ BorderInit(dispPtr)
  */
 
 static void
-ShiftLine(p1Ptr, p2Ptr, distance, p3Ptr)
-    XPoint *p1Ptr;		/* First point on line. */
-    XPoint *p2Ptr;		/* Second point on line. */
-    int distance;		/* New line is to be this many
-				 * units to the left of original
-				 * line, when looking from p1 to
-				 * p2.  May be negative. */
-    XPoint *p3Ptr;		/* Store coords of point on new
-				 * line here. */
+ShiftLine(XPoint * p1Ptr, XPoint * p2Ptr, int distance, XPoint * p3Ptr)
 {
     int dx, dy, dxNeg, dyNeg;
 
@@ -1185,12 +1142,7 @@ ShiftLine(p1Ptr, p2Ptr, distance, p3Ptr)
  */
 
 static int
-Intersect(a1Ptr, a2Ptr, b1Ptr, b2Ptr, iPtr)
-    XPoint *a1Ptr;		/* First point of first line. */
-    XPoint *a2Ptr;		/* Second point of first line. */
-    XPoint *b1Ptr;		/* First point of second line. */
-    XPoint *b2Ptr;		/* Second point of second line. */
-    XPoint *iPtr;		/* Filled in with intersection point. */
+Intersect(XPoint * a1Ptr, XPoint * a2Ptr, XPoint * b1Ptr, XPoint * b2Ptr, XPoint * iPtr)
 {
     int dxadyb, dxbdya, dxadxb, dyadyb, p, q;
 
@@ -1254,10 +1206,7 @@ Intersect(a1Ptr, a2Ptr, b1Ptr, b2Ptr, iPtr)
  */
 
 Tk_3DBorder
-Tk_Get3DBorderFromObj(tkwin, objPtr)
-    Tk_Window tkwin;
-    Tcl_Obj *objPtr;		/* The object whose string value selects
-				 * a border. */
+Tk_Get3DBorderFromObj(Tk_Window tkwin, Tcl_Obj * objPtr)
 {
     TkBorder *borderPtr = NULL;
     Tcl_HashEntry *hashPtr;
@@ -1342,8 +1291,7 @@ Tk_Get3DBorderFromObj(tkwin, objPtr)
  */
 
 static void
-InitBorderObj(objPtr)
-    Tcl_Obj *objPtr;		/* The object to convert. */
+InitBorderObj(Tcl_Obj * objPtr)
 {
     Tcl_ObjType *typePtr;
 
@@ -1380,10 +1328,7 @@ InitBorderObj(objPtr)
  */
 
 Tcl_Obj *
-TkDebugBorder(tkwin, name)
-    Tk_Window tkwin;		/* The window in which the border will be
-				 * used (not currently used). */
-    char *name;			/* Name of the desired color. */
+TkDebugBorder(Tk_Window tkwin, char * name)
 {
     TkBorder *borderPtr;
     Tcl_HashEntry *hashPtr;

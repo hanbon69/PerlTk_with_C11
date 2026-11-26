@@ -104,8 +104,7 @@ TkCreateXEventSource()
  */
 
 static void
-DisplayExitHandler(clientData)
-    ClientData clientData;	/* Not used. */
+DisplayExitHandler(ClientData clientData)
 {
     ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
             Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
@@ -258,9 +257,7 @@ TkpCloseDisplay(TkDisplay * dispPtr)
  */
 
 static void
-DisplaySetupProc(clientData, flags)
-    ClientData clientData;	/* Not used. */
-    int flags;
+DisplaySetupProc(ClientData clientData, int flags)
 {
     TkDisplay *dispPtr;
     static Tcl_Time blockTime = { 0, 0 };
@@ -344,9 +341,7 @@ TransferXEventsToTcl(
  */
 
 static void
-DisplayCheckProc(clientData, flags)
-    ClientData clientData;	/* Not used. */
-    int flags;
+DisplayCheckProc(ClientData clientData, int flags)
 {
     TkDisplay *dispPtr;
 
@@ -379,9 +374,7 @@ DisplayCheckProc(clientData, flags)
  */
 
 static void
-DisplayFileProc(clientData, flags)
-    ClientData clientData;		/* The display pointer. */
-    int flags;				/* Should be TCL_READABLE. */
+DisplayFileProc(ClientData clientData, int flags)
 {
     TkDisplay *dispPtr = (TkDisplay *) clientData;
     Display *display = dispPtr->display;
@@ -448,9 +441,7 @@ DisplayFileProc(clientData, flags)
  */
 
 int
-TkUnixDoOneXEvent(timePtr)
-    Tcl_Time *timePtr;		/* Specifies the absolute time when the
-				 * call should time out. */
+TkUnixDoOneXEvent(Tcl_Time * timePtr)
 {
     TkDisplay *dispPtr;
     static fd_mask readMask[MASK_SIZE];
@@ -581,8 +572,7 @@ TkUnixDoOneXEvent(timePtr)
  */
 
 void
-TkpSync(display)
-    Display *display;		/* Display to sync. */
+TkpSync(Display * display)
 {
     XSync(display, False);
 
@@ -613,8 +603,7 @@ TkpSync(display)
  */
 
 static void
-OpenIM(dispPtr)
-    TkDisplay *dispPtr;		/* Tk's structure for the display. */
+OpenIM(TkDisplay * dispPtr)
 {
     unsigned short i;
     XIMStyles *stylePtr;

@@ -390,12 +390,7 @@ static Tk_ClassProcs canvasClass = {
  */
 
 int
-Tk_CanvasObjCmd(clientData, interp, argc, objv)
-    ClientData clientData;              /* Main window associated with
-				 * interpreter. */
-    Tcl_Interp *interp;         /* Current interpreter. */
-    int argc;                   /* Number of arguments. */
-    Tcl_Obj *CONST objv[];      /* Argument objects. */
+Tk_CanvasObjCmd(ClientData clientData, Tcl_Interp * interp, int argc, Tcl_Obj *CONST objv[])
 {
     Tk_Window tkwin = (Tk_Window) clientData;
     TkCanvas *canvasPtr;
@@ -547,12 +542,7 @@ Tk_CanvasObjCmd(clientData, interp, argc, objv)
  */
 
 static int
-CanvasWidgetCmd(clientData, interp, objc, objv)
-    ClientData clientData;              /* Information about canvas
-					 * widget. */
-    Tcl_Interp *interp;                 /* Current interpreter. */
-    int objc;                           /* Number of arguments. */
-    Tcl_Obj *CONST objv[];              /* Argument objects. */
+CanvasWidgetCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
     TkCanvas *canvasPtr = (TkCanvas *) clientData;
     unsigned int length;
@@ -2051,8 +2041,7 @@ CanvasWidgetCmd(clientData, interp, objc, objv)
  */
 
 static void
-DestroyCanvas(memPtr)
-    char *memPtr;               /* Info about canvas widget. */
+DestroyCanvas(char * memPtr)
 {
     TkCanvas *canvasPtr = (TkCanvas *) memPtr;
     Tk_Item *itemPtr;
@@ -2136,13 +2125,7 @@ DestroyCanvas(memPtr)
  */
 
 static int
-ConfigureCanvas(interp, canvasPtr, objc, objv, flags)
-    Tcl_Interp *interp;         /* Used for error reporting. */
-    TkCanvas *canvasPtr;        /* Information about widget;  may or may
-				 * not already have values for some fields. */
-    int objc;                   /* Number of valid entries in objv. */
-    Tcl_Obj *CONST objv[];      /* Argument objects. */
-    int flags;                  /* Flags to pass to Tk_ConfigureWidget. */
+ConfigureCanvas(Tcl_Interp * interp, TkCanvas * canvasPtr, int objc, Tcl_Obj *CONST objv[], int flags)
 {
     XGCValues gcValues;
     GC new;
@@ -2302,8 +2285,7 @@ ConfigureCanvas(interp, canvasPtr, objc, objv, flags)
  */
 
 static void
-CanvasWorldChanged(instanceData)
-    ClientData instanceData;    /* Information about widget. */
+CanvasWorldChanged(ClientData instanceData)
 {
     TkCanvas *canvasPtr;
     Tk_Item *itemPtr;
@@ -2378,8 +2360,7 @@ ItemHidden(TkCanvas * canvasPtr, Tk_Item * itemPtr, int picking)
  */
 
 static void
-DisplayCanvas(clientData)
-    ClientData clientData;      /* Information about widget. */
+DisplayCanvas(ClientData clientData)
 {
     TkCanvas *canvasPtr = (TkCanvas *) clientData;
     Tk_Window tkwin = canvasPtr->tkwin;
@@ -2697,9 +2678,7 @@ DisplayCanvas(clientData)
  */
 
 static void
-CanvasEventProc(clientData, eventPtr)
-    ClientData clientData;      /* Information about window. */
-    XEvent *eventPtr;           /* Information about event. */
+CanvasEventProc(ClientData clientData, XEvent * eventPtr)
 {
     TkCanvas *canvasPtr = (TkCanvas *) clientData;
 
@@ -2791,8 +2770,7 @@ CanvasEventProc(clientData, eventPtr)
  */
 
 static void
-CanvasCmdDeletedProc(clientData)
-    ClientData clientData;      /* Pointer to widget record for widget. */
+CanvasCmdDeletedProc(ClientData clientData)
 {
     TkCanvas *canvasPtr = (TkCanvas *) clientData;
     Tk_Window tkwin = canvasPtr->tkwin;
@@ -2828,12 +2806,7 @@ CanvasCmdDeletedProc(clientData)
  */
 
 void
-Tk_CanvasEventuallyRedraw(canvas, x1, y1, x2, y2)
-    Tk_Canvas canvas;           /* Information about widget. */
-    int x1, y1;                 /* Upper left corner of area to redraw.
-				 * Pixels on edge are redrawn. */
-    int x2, y2;                 /* Lower right corner of area to redraw.
-				 * Pixels on edge are not redrawn. */
+Tk_CanvasEventuallyRedraw(Tk_Canvas canvas, int x1, int y1, int x2, int y2)
 {
     TkCanvas *canvasPtr = (TkCanvas *) canvas;
     /*
@@ -2894,9 +2867,7 @@ Tk_CanvasEventuallyRedraw(canvas, x1, y1, x2, y2)
  */
 
 static void
-EventuallyRedrawItem(canvas, itemPtr)
-    Tk_Canvas canvas;           /* Information about widget. */
-    Tk_Item *itemPtr;           /* item to be redrawn. */
+EventuallyRedrawItem(Tk_Canvas canvas, Tk_Item * itemPtr)
 {
     TkCanvas *canvasPtr = (TkCanvas *) canvas;
     if (itemPtr->group) {
@@ -2970,10 +2941,7 @@ EventuallyRedrawItem(canvas, itemPtr)
  */
 
 void
-Tk_CreateItemType(typePtr)
-    Tk_ItemType *typePtr;               /* Information about item type;
-					 * storage must be statically
-					 * allocated (must live forever). */
+Tk_CreateItemType(Tk_ItemType * typePtr)
 {
     Tk_ItemType *typePtr2, *prevPtr;
 
@@ -3102,12 +3070,7 @@ InitCanvas()
  */
 
 static Tk_Item *
-StartTagSearch(canvasPtr, tagObj, searchPtr)
-    TkCanvas *canvasPtr;                /* Canvas whose items are to be
-					 * searched. */
-    Tcl_Obj *tagObj;                    /* Object giving tag value. */
-    TagSearch *searchPtr;               /* Record describing tag search;
-					 * will be initialized here. */
+StartTagSearch(TkCanvas * canvasPtr, Tcl_Obj * tagObj, TagSearch * searchPtr)
 {
     int id;
     Tk_Item *itemPtr, *lastPtr;
@@ -3217,9 +3180,7 @@ StartTagSearch(canvasPtr, tagObj, searchPtr)
  */
 
 static Tk_Item *
-NextItem(searchPtr)
-    TagSearch *searchPtr;               /* Record describing search in
-					 * progress. */
+NextItem(TagSearch * searchPtr)
 {
     Tk_Item *itemPtr, *lastPtr;
     int count;
@@ -3366,12 +3327,7 @@ TagSearchExprDestroy(TagSearchExpr * expr)
  */
 
 static int
-TagSearchScan(canvasPtr, tagObj, searchPtrPtr)
-    TkCanvas *canvasPtr;                /* Canvas whose items are to be
-					 * searched. */
-    Tcl_Obj *tagObj;                    /* Object giving tag value. */
-    TagSearch **searchPtrPtr;           /* Record describing tag search;
-					 * will be initialized here. */
+TagSearchScan(TkCanvas * canvasPtr, Tcl_Obj * tagObj, TagSearch ** searchPtrPtr)
 {
     char *tag = Tcl_GetStringFromObj(tagObj,NULL);
     int i;
@@ -3514,8 +3470,7 @@ TagSearchScan(canvasPtr, tagObj, searchPtrPtr)
  */
 
 static void
-TagSearchDestroy(searchPtr)
-    TagSearch *searchPtr;               /* Record describing tag search */
+TagSearchDestroy(TagSearch * searchPtr)
 {
     if (searchPtr) {
 	TagSearchExprDestroy(searchPtr->expr);
@@ -3546,10 +3501,7 @@ TagSearchDestroy(searchPtr)
  */
 
 static int
-TagSearchScanExpr(interp, searchPtr, expr)
-    Tcl_Interp *interp;         /* Current interpreter. */
-    TagSearch *searchPtr;       /* Search data */
-    TagSearchExpr *expr;        /* compiled expression result */
+TagSearchScanExpr(Tcl_Interp * interp, TagSearch * searchPtr, TagSearchExpr * expr)
 {
     int looking_for_tag;        /* When true, scanner expects
 				 * next char(s) to be a tag,
@@ -3773,9 +3725,7 @@ TagSearchScanExpr(interp, searchPtr, expr)
  */
 
 static int
-TagSearchEvalExpr(expr, itemPtr)
-    TagSearchExpr *expr;        /* Search expression */
-    Tk_Item *itemPtr;           /* Item being test for match */
+TagSearchEvalExpr(TagSearchExpr * expr, Tk_Item * itemPtr)
 {
     int looking_for_tag;        /* When true, scanner expects
 				 * next char(s) to be a tag,
@@ -3928,8 +3878,7 @@ TagSearchEvalExpr(expr, itemPtr)
  */
 
 static Tk_Item *
-TagSearchFirst(searchPtr)
-    TagSearch *searchPtr;               /* Record describing tag search */
+TagSearchFirst(TagSearch * searchPtr)
 {
     Tk_Item *itemPtr, *lastPtr;
     Tk_Uid uid, *tagPtr;
@@ -4042,9 +3991,7 @@ TagSearchFirst(searchPtr)
  */
 
 static Tk_Item *
-TagSearchNext(searchPtr)
-    TagSearch *searchPtr;               /* Record describing search in
-					 * progress. */
+TagSearchNext(TagSearch * searchPtr)
 {
     Tk_Item *itemPtr, *lastPtr;
     Tk_Uid uid, *tagPtr;
@@ -4150,12 +4097,7 @@ TagSearchNext(searchPtr)
  */
 
 static void
-DoItem(interp, itemPtr, tag)
-    Tcl_Interp *interp;                 /* Interpreter in which to (possibly)
-					 * record item id. */
-    Tk_Item *itemPtr;                   /* Item to (possibly) modify. */
-    Tk_Uid tag;                         /* Tag to add to those already
-					 * present for item, or NULL. */
+DoItem(Tcl_Interp * interp, Tk_Item * itemPtr, Tk_Uid tag)
 {
     Tk_Uid *tagPtr;
     int count;
@@ -4530,21 +4472,7 @@ FindItems(interp, canvasPtr, argc, objv, newTag, first, searchPtrPtr)
  */
 
 static int
-FindArea(interp, canvasPtr, args, uid, enclosed)
-    Tcl_Interp *interp;                 /* Interpreter for error reporting
-					 * and result storing. */
-    TkCanvas *canvasPtr;                /* Canvas whose items are to be
-					 * searched. */
-    Tcl_Obj *CONST *args;               /* Array of four arguments that
-					 * give the coordinates of the
-					 * rectangular area to search. */
-    Tk_Uid uid;                         /* If non-NULL, gives new tag to set
-					 * on all found items;  if NULL, then
-					 * ids of found items are returned
-					 * in the interp's result. */
-    int enclosed;                       /* 0 means overlapping or enclosed
-					 * items are OK, 1 means only enclosed
-					 * items are OK. */
+FindArea(Tcl_Interp * interp, TkCanvas * canvasPtr, Tcl_Obj *CONST * args, Tk_Uid uid, int enclosed)
 {
     double rect[4], tmp;
     int x1, y1, x2, y2;
@@ -4742,10 +4670,7 @@ RelinkItems(canvasPtr, tag, prevPtr, searchPtrPtr)
  */
 
 static void
-CanvasBindProc(clientData, eventPtr)
-    ClientData clientData;              /* Pointer to canvas structure. */
-    XEvent *eventPtr;                   /* Pointer to X event that just
-					 * happened. */
+CanvasBindProc(ClientData clientData, XEvent * eventPtr)
 {
     TkCanvas *canvasPtr = (TkCanvas *) clientData;
 
@@ -4856,13 +4781,7 @@ CanvasBindProc(clientData, eventPtr)
  */
 
 static void
-PickCurrentItem(canvasPtr, eventPtr)
-    TkCanvas *canvasPtr;                /* Canvas widget in which to select
-					 * current item. */
-    XEvent *eventPtr;                   /* Event describing location of
-					 * mouse cursor.  Must be EnterWindow,
-					 * LeaveWindow, ButtonRelease, or
-					 * MotionNotify. */
+PickCurrentItem(TkCanvas * canvasPtr, XEvent * eventPtr)
 {
     double coords[2];
     int buttonDown;
@@ -5071,10 +4990,7 @@ PickCurrentItem(canvasPtr, eventPtr)
  */
 
 static Tk_Item *
-CanvasFindClosest(canvasPtr, coords)
-    TkCanvas *canvasPtr;                /* Canvas widget to search. */
-    double coords[2];                   /* Desired x,y position in canvas,
-					 * not screen, coordinates.) */
+CanvasFindClosest(TkCanvas * canvasPtr, double coords[2])
 {
     Tk_Item *itemPtr;
     Tk_Item *bestPtr;
@@ -5124,11 +5040,7 @@ CanvasFindClosest(canvasPtr, coords)
  */
 
 static void
-CanvasDoEvent(canvasPtr, eventPtr)
-    TkCanvas *canvasPtr;                /* Canvas widget in which event
-					 * occurred. */
-    XEvent *eventPtr;                   /* Real or simulated X event that
-					 * is to be processed. */
+CanvasDoEvent(TkCanvas * canvasPtr, XEvent * eventPtr)
 {
 #define NUM_STATIC 3
     ClientData staticObjects[NUM_STATIC];
@@ -5253,8 +5165,7 @@ CanvasDoEvent(canvasPtr, eventPtr)
  */
 
 static void
-CanvasBlinkProc(clientData)
-    ClientData clientData;      /* Pointer to record describing entry. */
+CanvasBlinkProc(ClientData clientData)
 {
     TkCanvas *canvasPtr = (TkCanvas *) clientData;
 
@@ -5297,10 +5208,7 @@ CanvasBlinkProc(clientData)
  */
 
 static void
-CanvasFocusProc(canvasPtr, gotFocus)
-    TkCanvas *canvasPtr;        /* Canvas that just got or lost focus. */
-    int gotFocus;               /* 1 means window is getting focus, 0 means
-				 * it's losing it. */
+CanvasFocusProc(TkCanvas * canvasPtr, int gotFocus)
 {
     Tcl_DeleteTimerHandler(canvasPtr->insertBlinkHandler);
     if (gotFocus) {
@@ -5347,11 +5255,7 @@ CanvasFocusProc(canvasPtr, gotFocus)
  */
 
 static void
-CanvasSelectTo(canvasPtr, itemPtr, index)
-    TkCanvas *canvasPtr;        /* Information about widget. */
-    Tk_Item *itemPtr;           /* Item that is to hold selection. */
-    int index;                  /* Index of element that is to become the
-				 * "other" end of the selection. */
+CanvasSelectTo(TkCanvas * canvasPtr, Tk_Item * itemPtr, int index)
 {
     int oldFirst, oldLast;
     Tk_Item *oldSelPtr;
@@ -5413,15 +5317,7 @@ CanvasSelectTo(canvasPtr, itemPtr, index)
  */
 
 static int
-CanvasFetchSelection(clientData, offset, buffer, maxBytes)
-    ClientData clientData;              /* Information about canvas widget. */
-    int offset;                         /* Offset within selection of first
-					 * character to be returned. */
-    char *buffer;                       /* Location in which to place
-					 * selection. */
-    int maxBytes;                       /* Maximum number of bytes to place
-					 * at buffer, not including terminating
-					 * NULL character. */
+CanvasFetchSelection(ClientData clientData, int offset, char * buffer, int maxBytes)
 {
     TkCanvas *canvasPtr = (TkCanvas *) clientData;
 
@@ -5455,8 +5351,7 @@ CanvasFetchSelection(clientData, offset, buffer, maxBytes)
  */
 
 static void
-CanvasLostSelection(clientData)
-    ClientData clientData;              /* Information about entry widget. */
+CanvasLostSelection(ClientData clientData)
 {
     TkCanvas *canvasPtr = (TkCanvas *) clientData;
 
@@ -5487,10 +5382,7 @@ CanvasLostSelection(clientData)
  */
 
 static double
-GridAlign(coord, spacing)
-    double coord;               /* Coordinate to grid-align. */
-    double spacing;             /* Spacing between grid lines.   If <= 0
-				 * then no alignment is done. */
+GridAlign(double coord, double spacing)
 {
     if (spacing <= 0.0) {
 	return coord;
@@ -5523,11 +5415,7 @@ GridAlign(coord, spacing)
  */
 
 static Tcl_Obj *
-ScrollFractions(screen1, screen2, object1, object2)
-    int screen1;                /* Lowest coordinate visible in the window. */
-    int screen2;                /* Highest coordinate visible in the window. */
-    int object1;                /* Lowest coordinate in the object. */
-    int object2;                /* Highest coordinate in the object. */
+ScrollFractions(int screen1, int screen2, int object1, int object2)
 {
     Tcl_Obj *result = Tcl_NewListObj(0,NULL);
     double range, f1, f2;
@@ -5576,8 +5464,7 @@ ScrollFractions(screen1, screen2, object1, object2)
  */
 
 static void
-CanvasUpdateScrollbars(canvasPtr)
-    TkCanvas *canvasPtr;                /* Information about canvas. */
+CanvasUpdateScrollbars(TkCanvas * canvasPtr)
 {
     int result;
     Tcl_Interp *interp;
@@ -5667,14 +5554,7 @@ CanvasUpdateScrollbars(canvasPtr)
  */
 
 static void
-CanvasSetOrigin(canvasPtr, xOrigin, yOrigin)
-    TkCanvas *canvasPtr;        /* Information about canvas. */
-    int xOrigin;                /* New X origin for canvas (canvas x-coord
-				 * corresponding to left edge of canvas
-				 * window). */
-    int yOrigin;                /* New Y origin for canvas (canvas y-coord
-				 * corresponding to top edge of canvas
-				 * window). */
+CanvasSetOrigin(TkCanvas * canvasPtr, int xOrigin, int yOrigin)
 {
     int left, right, top, bottom, delta;
 
@@ -5862,11 +5742,7 @@ TileChangedProc(ClientData clientData, Tk_Tile tile)
  */
 
 int
-Tk_CanvasPsColor(interp, canvas, colorPtr)
-    Tcl_Interp *interp;                 /* Interpreter for returning Postscript
-					 * or error message. */
-    Tk_Canvas canvas;                   /* Information about canvas. */
-    XColor *colorPtr;                   /* Information about color. */
+Tk_CanvasPsColor(Tcl_Interp * interp, Tk_Canvas canvas, XColor * colorPtr)
 {
     return Tk_PostscriptColor(interp, ((TkCanvas *) canvas)->psInfo,
 	    colorPtr);
@@ -5896,12 +5772,7 @@ Tk_CanvasPsColor(interp, canvas, colorPtr)
  */
 
 int
-Tk_CanvasPsFont(interp, canvas, tkfont)
-    Tcl_Interp *interp;                 /* Interpreter for returning Postscript
-					 * or error message. */
-    Tk_Canvas canvas;                   /* Information about canvas. */
-    Tk_Font tkfont;                     /* Information about font in which text
-					 * is to be printed. */
+Tk_CanvasPsFont(Tcl_Interp * interp, Tk_Canvas canvas, Tk_Font tkfont)
 {
     return Tk_PostscriptFont(interp, ((TkCanvas *) canvas)->psInfo, tkfont);
 }
@@ -5929,15 +5800,7 @@ Tk_CanvasPsFont(interp, canvas, tkfont)
  */
 
 int
-Tk_CanvasPsBitmap(interp, canvas, bitmap, startX, startY, width, height)
-    Tcl_Interp *interp;                 /* Interpreter for returning Postscript
-					 * or error message. */
-    Tk_Canvas canvas;                   /* Information about canvas. */
-    Pixmap bitmap;                      /* Bitmap for which to generate
-					 * Postscript. */
-    int startX, startY;                 /* Coordinates of upper-left corner
-					 * of rectangular region to output. */
-    int width, height;                  /* Height of rectangular region. */
+Tk_CanvasPsBitmap(Tcl_Interp * interp, Tk_Canvas canvas, Pixmap bitmap, int startX, int startY, int width, int height)
 {
     return Tk_PostscriptBitmap(interp, ((TkCanvas *) canvas)->tkwin,
 	    ((TkCanvas *) canvas)->psInfo, bitmap, startX, startY,
@@ -5969,11 +5832,7 @@ Tk_CanvasPsBitmap(interp, canvas, bitmap, startX, startY, width, height)
  */
 
 int
-Tk_CanvasPsStipple(interp, canvas, bitmap)
-    Tcl_Interp *interp;                 /* Interpreter for returning Postscript
-					 * or error message. */
-    Tk_Canvas canvas;                   /* Information about canvas. */
-    Pixmap bitmap;                      /* Bitmap to use for stippling. */
+Tk_CanvasPsStipple(Tcl_Interp * interp, Tk_Canvas canvas, Pixmap bitmap)
 {
     return Tk_PostscriptStipple(interp, ((TkCanvas *) canvas)->tkwin,
 	    ((TkCanvas *) canvas)->psInfo, bitmap);
@@ -5998,10 +5857,7 @@ Tk_CanvasPsStipple(interp, canvas, bitmap)
  */
 
 double
-Tk_CanvasPsY(canvas, y)
-    Tk_Canvas canvas;                   /* Token for canvas on whose behalf
-					 * Postscript is being generated. */
-    double y;                           /* Y-coordinate in canvas coords. */
+Tk_CanvasPsY(Tk_Canvas canvas, double y)
 {
     return Tk_PostscriptY(y, ((TkCanvas *) canvas)->psInfo);
 }
@@ -6024,15 +5880,7 @@ Tk_CanvasPsY(canvas, y)
  */
 
 void
-Tk_CanvasPsPath(interp, canvas, coordPtr, numPoints)
-    Tcl_Interp *interp;                 /* Put generated Postscript in this
-					 * interpreter's result field. */
-    Tk_Canvas canvas;                   /* Canvas on whose behalf Postscript
-					 * is being generated. */
-    double *coordPtr;                   /* Pointer to first in array of
-					 * 2*numPoints coordinates giving
-					 * points for path. */
-    int numPoints;                      /* Number of points at *coordPtr. */
+Tk_CanvasPsPath(Tcl_Interp * interp, Tk_Canvas canvas, double * coordPtr, int numPoints)
 {
     Tk_PostscriptPath(interp, ((TkCanvas *) canvas)->psInfo,
 	    coordPtr, numPoints);

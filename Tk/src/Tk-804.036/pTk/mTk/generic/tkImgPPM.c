@@ -95,14 +95,7 @@ static int		ReadPPMFileHeader _ANSI_ARGS_((Tcl_Channel chan,
  */
 
 static int
-FileMatchPPM(chan, fileName, formatString, widthPtr, heightPtr, interp)
-    Tcl_Channel chan;		/* The image file, open for reading. */
-    Tcl_Obj *fileName;		/* The name of the image file. */
-    Tcl_Obj *formatString;	/* User-specified format string, or NULL. */
-    int *widthPtr, *heightPtr;	/* The dimensions of the image are
-				 * returned here if the file is a valid
-				 * raw PPM file. */
-    Tcl_Interp *interp;
+FileMatchPPM(Tcl_Channel chan, Tcl_Obj * fileName, Tcl_Obj * formatString, int * widthPtr, int * heightPtr, Tcl_Interp * interp)
 {
     int dummy;
 
@@ -354,12 +347,7 @@ FileWritePPM(Tcl_Interp * interp, char * fileName, Tcl_Obj * formatString, Tk_Ph
  */
 
 static int
-ReadPPMFileHeader(chan, widthPtr, heightPtr, maxIntensityPtr)
-    Tcl_Channel chan;		/* Image file to read the header from */
-    int *widthPtr, *heightPtr;	/* The dimensions of the image are
-				 * returned here. */
-    int *maxIntensityPtr;	/* The maximum intensity value for
-				 * the image is stored here. */
+ReadPPMFileHeader(Tcl_Channel chan, int * widthPtr, int * heightPtr, int * maxIntensityPtr)
 {
 #define BUFFER_SIZE 1000
     char buffer[BUFFER_SIZE];

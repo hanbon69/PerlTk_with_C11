@@ -242,9 +242,7 @@ TclpInitPlatform()
  */
 
 void
-TclpInitLibraryPath(path)
-CONST char *path;		/* Path to the executable in native
-				 * multi-byte encoding. */
+TclpInitLibraryPath(CONST char * path)
 {
 #define LIBRARY_SIZE	    32
     Tcl_Obj *pathPtr, *objPtr;
@@ -871,13 +869,7 @@ TclpSetVariables(Tcl_Interp * interp)
  */
 
 int
-TclpFindVariable(name, lengthPtr)
-    CONST char *name;		/* Name of desired environment variable
-				 * (native). */
-    int *lengthPtr;		/* Used to return length of name (for
-				 * successful searches) or number of non-NULL
-				 * entries in environ (for unsuccessful
-				 * searches). */
+TclpFindVariable(CONST char * name, int * lengthPtr)
 {
     int i, result = -1;
     register CONST char *env, *p1, *p2;
@@ -927,8 +919,7 @@ TclpFindVariable(name, lengthPtr)
  */
 
 int
-Tcl_Init(interp)
-    Tcl_Interp *interp;		/* Interpreter to initialize. */
+Tcl_Init(Tcl_Interp * interp)
 {
     Tcl_Obj *pathPtr;
 
@@ -965,8 +956,7 @@ Tcl_Init(interp)
  */
 
 void
-Tcl_SourceRCFile(interp)
-    Tcl_Interp *interp;		/* Interpreter to source rc file into. */
+Tcl_SourceRCFile(Tcl_Interp * interp)
 {
     Tcl_DString temp;
     CONST char *fileName;

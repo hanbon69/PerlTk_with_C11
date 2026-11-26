@@ -143,8 +143,7 @@ Tcl_GetHostName()
  */
 
 int
-TclpHasSockets(interp)
-    Tcl_Interp *interp;		/* Not used. */
+TclpHasSockets(Tcl_Interp * interp)
 {
     return TCL_OK;
 }

@@ -161,12 +161,7 @@ Tcl_ObjType tkBitmapObjType = {
  */
 
 Pixmap
-Tk_AllocBitmapFromObj(interp, tkwin, objPtr)
-    Tcl_Interp *interp;		/* Interp for error results. This may
-				 * be NULL. */
-    Tk_Window tkwin;		/* Need the screen the bitmap is used on.*/
-    Tcl_Obj *objPtr;		/* Object describing bitmap; see manual
-				 * entry for legal syntax of string value. */
+Tk_AllocBitmapFromObj(Tcl_Interp * interp, Tk_Window tkwin, Tcl_Obj * objPtr)
 {
     TkBitmap *bitmapPtr;
 
@@ -257,12 +252,7 @@ Tk_AllocBitmapFromObj(interp, tkwin, objPtr)
  */
 
 Pixmap
-Tk_GetBitmap(interp, tkwin, string)
-    Tcl_Interp *interp;		/* Interpreter to use for error reporting,
-				 * this may be NULL. */
-    Tk_Window tkwin;		/* Window in which bitmap will be used. */
-    CONST char *string;		/* Description of bitmap.  See manual entry
-				 * for details on legal syntax. */
+Tk_GetBitmap(Tcl_Interp * interp, Tk_Window tkwin, CONST char * string)
 {
     TkBitmap *bitmapPtr = GetBitmap(interp, tkwin, string);
     if (bitmapPtr == NULL) {
@@ -299,12 +289,7 @@ Tk_GetBitmap(interp, tkwin, string)
  */
 
 static TkBitmap *
-GetBitmap(interp, tkwin, string)
-    Tcl_Interp *interp;		/* Interpreter to use for error reporting,
-				 * this may be NULL. */
-    Tk_Window tkwin;		/* Window in which bitmap will be used. */
-    CONST char *string;		/* Description of bitmap.  See manual entry
-				 * for details on legal syntax. */
+GetBitmap(Tcl_Interp * interp, Tk_Window tkwin, CONST char * string)
 {
     Tcl_HashEntry *nameHashPtr, *predefHashPtr;
     TkBitmap *bitmapPtr, *existingBitmapPtr;
@@ -466,13 +451,7 @@ GetBitmap(interp, tkwin, string)
  */
 
 int
-Tk_DefineBitmap(interp, name, source, width, height)
-    Tcl_Interp *interp;		/* Interpreter to use for error reporting. */
-    CONST char *name;		/* Name to use for bitmap.  Must not already
-				 * be defined as a bitmap. */
-    CONST char *source;		/* Address of bits for bitmap. */
-    int width;			/* Width of bitmap. */
-    int height;			/* Height of bitmap. */
+Tk_DefineBitmap(Tcl_Interp * interp, CONST char * name, CONST char * source, int width, int height)
 {
     int new;
     Tcl_HashEntry *predefHashPtr;
@@ -526,10 +505,7 @@ Tk_DefineBitmap(interp, name, source, width, height)
  */
 
 CONST char *
-Tk_NameOfBitmap(display, bitmap)
-    Display *display;			/* Display for which bitmap was
-					 * allocated. */
-    Pixmap bitmap;			/* Bitmap whose name is wanted. */
+Tk_NameOfBitmap(Display * display, Pixmap bitmap)
 {
     Tcl_HashEntry *idHashPtr;
     TkBitmap *bitmapPtr;
@@ -568,12 +544,7 @@ Tk_NameOfBitmap(display, bitmap)
  */
 
 void
-Tk_SizeOfBitmap(display, bitmap, widthPtr, heightPtr)
-    Display *display;			/* Display for which bitmap was
-					 * allocated. */
-    Pixmap bitmap;			/* Bitmap whose size is wanted. */
-    int *widthPtr;			/* Store bitmap width here. */
-    int *heightPtr;			/* Store bitmap height here. */
+Tk_SizeOfBitmap(Display * display, Pixmap bitmap, int * widthPtr, int * heightPtr)
 {
     Tcl_HashEntry *idHashPtr;
     TkBitmap *bitmapPtr;
@@ -613,8 +584,7 @@ Tk_SizeOfBitmap(display, bitmap, widthPtr, heightPtr)
  */
 
 static void
-FreeBitmap(bitmapPtr)
-    TkBitmap *bitmapPtr;			/* Bitmap to be released. */
+FreeBitmap(TkBitmap * bitmapPtr)
 {
     TkBitmap *prevPtr;
 
@@ -662,10 +632,7 @@ FreeBitmap(bitmapPtr)
  */
 
 void
-Tk_FreeBitmap(display, bitmap)
-    Display *display;			/* Display for which bitmap was
-					 * allocated. */
-    Pixmap bitmap;			/* Bitmap to be released. */
+Tk_FreeBitmap(Display * display, Pixmap bitmap)
 {
     Tcl_HashEntry *idHashPtr;
     TkDisplay *dispPtr = TkGetDisplay(display);
@@ -703,10 +670,7 @@ Tk_FreeBitmap(display, bitmap)
  */
 
 void
-Tk_FreeBitmapFromObj(tkwin, objPtr)
-    Tk_Window tkwin;		/* The window this bitmap lives in. Needed
-				 * for the display value. */
-    Tcl_Obj *objPtr;		/* The Tcl_Obj * to be freed. */
+Tk_FreeBitmapFromObj(Tk_Window tkwin, Tcl_Obj * objPtr)
 {
     FreeBitmap(GetBitmapFromObj(tkwin, objPtr));
 }
@@ -732,8 +696,7 @@ Tk_FreeBitmapFromObj(tkwin, objPtr)
  */
 
 static void
-FreeBitmapObjProc(objPtr)
-    Tcl_Obj *objPtr;		/* The object we are releasing. */
+FreeBitmapObjProc(Tcl_Obj * objPtr)
 {
     TkBitmap *bitmapPtr = (TkBitmap *) objPtr->internalRep.twoPtrValue.ptr1;
 
@@ -766,9 +729,7 @@ FreeBitmapObjProc(objPtr)
  */
 
 static void
-DupBitmapObjProc(srcObjPtr, dupObjPtr)
-    Tcl_Obj *srcObjPtr;		/* The object we are copying from. */
-    Tcl_Obj *dupObjPtr;		/* The object we are copying to. */
+DupBitmapObjProc(Tcl_Obj * srcObjPtr, Tcl_Obj * dupObjPtr)
 {
     TkBitmap *bitmapPtr = (TkBitmap *) srcObjPtr->internalRep.twoPtrValue.ptr1;
 
@@ -808,11 +769,7 @@ DupBitmapObjProc(srcObjPtr, dupObjPtr)
 
 	/* ARGSUSED */
 Pixmap
-Tk_GetBitmapFromData(interp, tkwin, source, width, height)
-    Tcl_Interp *interp;		/* Interpreter to use for error reporting. */
-    Tk_Window tkwin;		/* Window in which bitmap will be used. */
-    CONST char *source;		/* Bitmap data for bitmap shape. */
-    int width, height;		/* Dimensions of bitmap. */
+Tk_GetBitmapFromData(Tcl_Interp * interp, Tk_Window tkwin, CONST char * source, int width, int height)
 {
     DataKey nameKey;
     Tcl_HashEntry *dataHashPtr;
@@ -864,9 +821,7 @@ Tk_GetBitmapFromData(interp, tkwin, source, width, height)
  */
 
 Pixmap
-Tk_GetBitmapFromObj(tkwin, objPtr)
-    Tk_Window tkwin;
-    Tcl_Obj *objPtr;		/* The object from which to get pixels. */
+Tk_GetBitmapFromObj(Tk_Window tkwin, Tcl_Obj * objPtr)
 {
     TkBitmap *bitmapPtr = GetBitmapFromObj(tkwin, objPtr);
     return bitmapPtr->bitmap;
@@ -893,10 +848,7 @@ Tk_GetBitmapFromObj(tkwin, objPtr)
  */
 
 static TkBitmap *
-GetBitmapFromObj(tkwin, objPtr)
-    Tk_Window tkwin;		/* Window in which the bitmap will be used. */
-    Tcl_Obj *objPtr;		/* The object that describes the desired
-				 * bitmap. */
+GetBitmapFromObj(Tk_Window tkwin, Tcl_Obj * objPtr)
 {
     TkBitmap *bitmapPtr;
     Tcl_HashEntry *hashPtr;
@@ -963,8 +915,7 @@ GetBitmapFromObj(tkwin, objPtr)
  */
 
 static void
-InitBitmapObj(objPtr)
-    Tcl_Obj *objPtr;		/* The object to convert. */
+InitBitmapObj(Tcl_Obj * objPtr)
 {
     Tcl_ObjType *typePtr;
 
@@ -1000,10 +951,7 @@ InitBitmapObj(objPtr)
  */
 
 static void
-BitmapInit(dispPtr)
-    TkDisplay *dispPtr;         /* TkDisplay structure encapsulating
-				 * thread-specific data used by this
-				 * module, or NULL if unavailable. */
+BitmapInit(TkDisplay * dispPtr)
 {
     Tcl_Interp *dummy;
     ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
@@ -1139,10 +1087,7 @@ TkReadBitmapFile(interp, display, d, filename, width_return, height_return,
  */
 
 Tcl_Obj *
-TkDebugBitmap(tkwin, name)
-    Tk_Window tkwin;		/* The window in which the bitmap will be
-				 * used (not currently used). */
-    char *name;			/* Name of the desired color. */
+TkDebugBitmap(Tk_Window tkwin, char * name)
 {
     TkBitmap *bitmapPtr;
     Tcl_HashEntry *hashPtr;

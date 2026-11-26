@@ -81,11 +81,7 @@ Tix_HLGetColumn(Tcl_Interp * interp, WidgetPtr wPtr, char ** argv, int * column_
  *----------------------------------------------------------------------
  */
 int
-Tix_HLItem(clientData, interp, argc, argv)
-    ClientData clientData;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_HLItem(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     static Tix_SubCmdInfo subCmdInfo[] = {
 	{TIX_DEFAULT_LEN, "cget", 3, 3, Tix_HLItemCGet,
@@ -112,11 +108,7 @@ Tix_HLItem(clientData, interp, argc, argv)
  *----------------------------------------------------------------------
  */
 static int
-Tix_HLItemCGet(clientData, interp, argc, argv)
-    ClientData clientData;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_HLItemCGet(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
     HListElement * chPtr;
@@ -136,11 +128,7 @@ Tix_HLItemCGet(clientData, interp, argc, argv)
  *----------------------------------------------------------------------
  */
 static int
-Tix_HLItemConfig(clientData, interp, argc, argv)
-    ClientData clientData;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_HLItemConfig(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
     HListElement * chPtr;
@@ -172,11 +160,7 @@ Tix_HLItemConfig(clientData, interp, argc, argv)
  *----------------------------------------------------------------------
  */
 static int
-Tix_HLItemCreate(clientData, interp, argc, argv)
-    ClientData clientData;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_HLItemCreate(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
     HListElement * chPtr;
@@ -232,11 +216,7 @@ Tix_HLItemCreate(clientData, interp, argc, argv)
  *----------------------------------------------------------------------
  */
 static int
-Tix_HLItemDelete(clientData, interp, argc, argv)
-    ClientData clientData;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_HLItemDelete(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
     HListElement * chPtr;
@@ -271,11 +251,7 @@ Tix_HLItemDelete(clientData, interp, argc, argv)
  *----------------------------------------------------------------------
  */
 static int
-Tix_HLItemExists(clientData, interp, argc, argv)
-    ClientData clientData;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_HLItemExists(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
     HListElement * chPtr;
@@ -298,11 +274,7 @@ Tix_HLItemExists(clientData, interp, argc, argv)
  *----------------------------------------------------------------------
  */
 int
-Tix_HLColumn(clientData, interp, argc, argv)
-    ClientData clientData;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_HLColumn(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     static Tix_SubCmdInfo subCmdInfo[] = {
 	{TIX_DEFAULT_LEN, "width", 1, 3, Tix_HLColWidth,
@@ -321,11 +293,7 @@ Tix_HLColumn(clientData, interp, argc, argv)
  *----------------------------------------------------------------------
  */
 static int
-Tix_HLColWidth(clientData, interp, argc, argv)
-    ClientData clientData;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_HLColWidth(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
     int column;

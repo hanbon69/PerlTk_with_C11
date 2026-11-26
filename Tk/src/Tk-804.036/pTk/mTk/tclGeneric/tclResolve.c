@@ -257,8 +257,7 @@ Tcl_RemoveInterpResolvers(interp, name)
  */
 
 static void
-BumpCmdRefEpochs(nsPtr)
-    Namespace *nsPtr;			/* Namespace being modified. */
+BumpCmdRefEpochs(Namespace * nsPtr)
 {
     Tcl_HashEntry *entry;
     Tcl_HashSearch search;
@@ -346,15 +345,7 @@ BumpCmdRefEpochs(nsPtr)
  */
 
 void
-Tcl_SetNamespaceResolvers(namespacePtr, cmdProc, varProc, compiledVarProc)
-    Tcl_Namespace *namespacePtr;	/* Namespace whose resolution rules
-					 * are being modified. */
-    Tcl_ResolveCmdProc *cmdProc;	/* Procedure for command resolution */
-    Tcl_ResolveVarProc *varProc;	/* Procedure for variable resolution
-					 * at runtime */
-    Tcl_ResolveCompiledVarProc *compiledVarProc;
-					/* Procedure for variable resolution
-					 * at compile time. */
+Tcl_SetNamespaceResolvers(Tcl_Namespace * namespacePtr, Tcl_ResolveCmdProc * cmdProc, Tcl_ResolveVarProc * varProc, Tcl_ResolveCompiledVarProc * compiledVarProc)
 {
     Namespace *nsPtr = (Namespace*)namespacePtr;
 

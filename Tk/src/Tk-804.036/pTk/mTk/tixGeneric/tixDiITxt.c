@@ -629,13 +629,7 @@ static void Tix_ImageTextItemLostStyle(Tix_DItem * iPtr)
  *----------------------------------------------------------------------
  */
 static void
-ImageProc(clientData, x, y, width, height, imgWidth, imgHeight)
-    ClientData clientData;		/* Pointer to widget record. */
-    int x, y;				/* Upper left pixel (within image)
-					 * that must be redisplayed. */
-    int width, height;			/* Dimensions of area to redisplay
-					 * (may be <= 0). */
-    int imgWidth, imgHeight;		/* New dimensions of image. */
+ImageProc(ClientData clientData, int x, int y, int width, int height, int imgWidth, int imgHeight)
 {
     TixImageTextItem *itPtr = (TixImageTextItem *)clientData;
 

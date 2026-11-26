@@ -255,8 +255,7 @@ TclFinalizeAllocSubsystem()
  */
 
 char *
-TclpAlloc(nbytes)
-    unsigned int nbytes;	/* Number of bytes to allocate. */
+TclpAlloc(unsigned int nbytes)
 {
     register union overhead *op;
     register long bucket;
@@ -379,8 +378,7 @@ TclpAlloc(nbytes)
  */
 
 static void
-MoreCore(bucket)
-    int bucket;		/* What bucket to allocat to. */
+MoreCore(int bucket)
 {
     register union overhead *op;
     register long sz;		/* size of desired block */
@@ -439,8 +437,7 @@ MoreCore(bucket)
  */
 
 void
-TclpFree(cp)
-    char *cp;		/* Pointer to memory to free. */
+TclpFree(char * cp)
 {
     register long size;
     register union overhead *op;
@@ -500,9 +497,7 @@ TclpFree(cp)
  */
 
 char *
-TclpRealloc(cp, nbytes)
-    char *cp;			/* Pointer to alloced block. */
-    unsigned int nbytes;	/* New size of memory. */
+TclpRealloc(char * cp, unsigned int nbytes)
 {
     int i;
     union overhead *op;
@@ -626,8 +621,7 @@ TclpRealloc(cp, nbytes)
 
 #ifdef MSTATS
 void
-mstats(s)
-    char *s;	/* Where to write info. */
+mstats(char * s)
 {
     register int i, j;
     register union overhead *p;
@@ -673,8 +667,7 @@ mstats(s)
  */
 
 char *
-TclpAlloc(nbytes)
-    unsigned int nbytes;	/* Number of bytes to allocate. */
+TclpAlloc(unsigned int nbytes)
 {
     return (char*) malloc(nbytes);
 }
@@ -696,8 +689,7 @@ TclpAlloc(nbytes)
  */
 
 void
-TclpFree(cp)
-    char *cp;		/* Pointer to memory to free. */
+TclpFree(char * cp)
 {
     free(cp);
     return;
@@ -720,9 +712,7 @@ TclpFree(cp)
  */
 
 char *
-TclpRealloc(cp, nbytes)
-    char *cp;			/* Pointer to alloced block. */
-    unsigned int nbytes;	/* New size of memory. */
+TclpRealloc(char * cp, unsigned int nbytes)
 {
     return (char*) realloc(cp, nbytes);
 }

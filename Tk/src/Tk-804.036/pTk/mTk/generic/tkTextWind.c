@@ -149,13 +149,7 @@ static Tk_ConfigSpec configSpecs[] = {
  */
 
 int
-TkTextWindowCmd(textPtr, interp, argc, argv)
-    register TkText *textPtr;	/* Information about text widget. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    CONST char **argv;		/* Argument strings.  Someone else has already
-				 * parsed this command enough to know that
-				 * argv[1] is "window". */
+TkTextWindowCmd(register TkText * textPtr, Tcl_Interp * interp, int argc, CONST char ** argv)
 {
     size_t length;
     register TkTextSegment *ewPtr;
@@ -320,13 +314,7 @@ TkTextWindowCmd(textPtr, interp, argc, argv)
  */
 
 static int
-EmbWinConfigure(textPtr, ewPtr, argc, argv)
-    TkText *textPtr;		/* Information about text widget that
-				 * contains embedded window. */
-    TkTextSegment *ewPtr;	/* Embedded window to be configured. */
-    int argc;			/* Number of strings in argv. */
-    CONST char **argv;		/* Array of strings describing configuration
-				 * options. */
+EmbWinConfigure(TkText * textPtr, TkTextSegment * ewPtr, int argc, CONST char ** argv)
 {
     Tk_Window oldWindow;
     Tcl_HashEntry *hPtr;
@@ -429,14 +417,7 @@ EmbWinConfigure(textPtr, ewPtr, argc, argv)
 
 	/* ARGSUSED */
 static int
-AlignParseProc(clientData, interp, tkwin, arg, widgRec, offset)
-    ClientData clientData;		/* Not used.*/
-    Tcl_Interp *interp;			/* Used for reporting errors. */
-    Tk_Window tkwin;			/* Window for text widget. */
-    Tcl_Obj *arg;			/* Value of option. */
-    char *widgRec;			/* Pointer to TkTextEmbWindow
-					 * structure. */
-    int offset;				/* Offset into item (ignored). */
+AlignParseProc(ClientData clientData, Tcl_Interp * interp, Tk_Window tkwin, Tcl_Obj * arg, char * widgRec, int offset)
 {
     char *value = Tcl_GetString(arg);
     register TkTextEmbWindow *embPtr = (TkTextEmbWindow *) widgRec;
@@ -479,15 +460,7 @@ AlignParseProc(clientData, interp, tkwin, arg, widgRec, offset)
 
 	/* ARGSUSED */
 static Tcl_Obj *
-AlignPrintProc(clientData, tkwin, widgRec, offset, freeProcPtr)
-    ClientData clientData;		/* Ignored. */
-    Tk_Window tkwin;			/* Window for text widget. */
-    char *widgRec;			/* Pointer to TkTextEmbWindow
-					 * structure. */
-    int offset;				/* Ignored. */
-    Tcl_FreeProc **freeProcPtr;		/* Pointer to variable to fill in with
-					 * information about how to reclaim
-					 * storage for return string. */
+AlignPrintProc(ClientData clientData, Tk_Window tkwin, char * widgRec, int offset, Tcl_FreeProc ** freeProcPtr)
 {
     Tcl_Obj * result = NULL;
     LangSetDefault(&result, "");
@@ -534,9 +507,7 @@ AlignPrintProc(clientData, tkwin, widgRec, offset, freeProcPtr)
  */
 
 static void
-EmbWinStructureProc(clientData, eventPtr)
-    ClientData clientData;	/* Pointer to record describing window item. */
-    XEvent *eventPtr;		/* Describes what just happened. */
+EmbWinStructureProc(ClientData clientData, XEvent * eventPtr)
 {
     register TkTextSegment *ewPtr = (TkTextSegment *) clientData;
     TkTextIndex index;
@@ -574,10 +545,7 @@ EmbWinStructureProc(clientData, eventPtr)
 
 	/* ARGSUSED */
 static void
-EmbWinRequestProc(clientData, tkwin)
-    ClientData clientData;		/* Pointer to record for window item. */
-    Tk_Window tkwin;			/* Window that changed its desired
-					 * size. */
+EmbWinRequestProc(ClientData clientData, Tk_Window tkwin)
 {
     TkTextSegment *ewPtr = (TkTextSegment *) clientData;
     TkTextIndex index;
@@ -608,10 +576,7 @@ EmbWinRequestProc(clientData, tkwin)
  */
 
 static void
-EmbWinLostSlaveProc(clientData, tkwin)
-    ClientData clientData;	/* Pointer to record describing window item. */
-    Tk_Window tkwin;		/* Window that was claimed away by another
-				 * geometry manager. */
+EmbWinLostSlaveProc(ClientData clientData, Tk_Window tkwin)
 {
     register TkTextSegment *ewPtr = (TkTextSegment *) clientData;
     TkTextIndex index;
@@ -653,12 +618,7 @@ EmbWinLostSlaveProc(clientData, tkwin)
 
 	/* ARGSUSED */
 static int
-EmbWinDeleteProc(ewPtr, linePtr, treeGone)
-    TkTextSegment *ewPtr;		/* Segment being deleted. */
-    TkTextLine *linePtr;		/* Line containing segment. */
-    int treeGone;			/* Non-zero means the entire tree is
-					 * being deleted, so everything must
-					 * get cleaned up. */
+EmbWinDeleteProc(TkTextSegment * ewPtr, TkTextLine * linePtr, int treeGone)
 {
     Tcl_HashEntry *hPtr;
 
@@ -712,9 +672,7 @@ EmbWinDeleteProc(ewPtr, linePtr, treeGone)
  */
 
 static TkTextSegment *
-EmbWinCleanupProc(ewPtr, linePtr)
-    TkTextSegment *ewPtr;		/* Mark segment that's being moved. */
-    TkTextLine *linePtr;		/* Line that now contains segment. */
+EmbWinCleanupProc(TkTextSegment * ewPtr, TkTextLine * linePtr)
 {
     ewPtr->body.ew.linePtr = linePtr;
     return ewPtr;
@@ -894,9 +852,7 @@ EmbWinLayoutProc(textPtr, indexPtr, ewPtr, offset, maxX, maxChars,
  */
 
 static void
-EmbWinCheckProc(ewPtr, linePtr)
-    TkTextSegment *ewPtr;		/* Segment to check. */
-    TkTextLine *linePtr;		/* Line containing segment. */
+EmbWinCheckProc(TkTextSegment * ewPtr, TkTextLine * linePtr)
 {
     if (ewPtr->nextPtr == NULL) {
 	panic("EmbWinCheckProc: embedded window is last segment in line");
@@ -926,22 +882,7 @@ EmbWinCheckProc(ewPtr, linePtr)
  */
 
 static void
-EmbWinDisplayProc(chunkPtr, x, y, lineHeight, baseline, display, dst, screenY)
-    TkTextDispChunk *chunkPtr;		/* Chunk that is to be drawn. */
-    int x;				/* X-position in dst at which to
-					 * draw this chunk (differs from
-					 * the x-position in the chunk because
-					 * of scrolling). */
-    int y;				/* Top of rectangular bounding box
-					 * for line: tells where to draw this
-					 * chunk in dst (x-position is in
-					 * the chunk itself). */
-    int lineHeight;			/* Total height of line. */
-    int baseline;			/* Offset of baseline from y. */
-    Display *display;			/* Display to use for drawing. */
-    Drawable dst;			/* Pixmap or window in which to draw */
-    int screenY;			/* Y-coordinate in text window that
-					 * corresponds to y. */
+EmbWinDisplayProc(TkTextDispChunk * chunkPtr, int x, int y, int lineHeight, int baseline, Display * display, Drawable dst, int screenY)
 {
     TkTextSegment *ewPtr = (TkTextSegment *) chunkPtr->clientData;
     int lineX, windowX, windowY, width, height;
@@ -1011,10 +952,7 @@ EmbWinDisplayProc(chunkPtr, x, y, lineHeight, baseline, display, dst, screenY)
  */
 
 static void
-EmbWinUndisplayProc(textPtr, chunkPtr)
-    TkText *textPtr;			/* Overall information about text
-					 * widget. */
-    TkTextDispChunk *chunkPtr;		/* Chunk that is about to be freed. */
+EmbWinUndisplayProc(TkText * textPtr, TkTextDispChunk * chunkPtr)
 {
     TkTextSegment *ewPtr = (TkTextSegment *) chunkPtr->clientData;
 
@@ -1129,9 +1067,7 @@ EmbWinBboxProc(chunkPtr, index, y, lineHeight, baseline, xPtr, yPtr,
  */
 
 static void
-EmbWinDelayedUnmap(clientData)
-    ClientData clientData;		/* Token for the window to
-					 * be unmapped. */
+EmbWinDelayedUnmap(ClientData clientData)
 {
     TkTextSegment *ewPtr = (TkTextSegment *) clientData;
 
@@ -1166,10 +1102,7 @@ EmbWinDelayedUnmap(clientData)
  */
 
 int
-TkTextWindowIndex(textPtr, name, indexPtr)
-    TkText *textPtr;		/* Text widget containing window. */
-    CONST char *name;		/* Name of window. */
-    TkTextIndex *indexPtr;	/* Index information gets stored here. */
+TkTextWindowIndex(TkText * textPtr, CONST char * name, TkTextIndex * indexPtr)
 {
     Tcl_HashEntry *hPtr;
     TkTextSegment *ewPtr;

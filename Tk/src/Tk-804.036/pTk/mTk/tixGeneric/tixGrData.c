@@ -165,11 +165,7 @@ TixGridDataFindEntry(TixGridDataSet * dataSet, int x, int y)
  */
 
 static int
-FindRowCol(dataSet, x, y, rowcol, hashPtrs)
-    TixGridDataSet * dataSet;	/* The Grid dataset. */
-    int x, y;			/* Location of the cell. */
-    TixGridRowCol * rowcol[2];	/* Returns information about the row/col. */
-    Tcl_HashEntry * hashPtrs[2];/* Returns hash table info about the row/col.*/
+FindRowCol(TixGridDataSet * dataSet, int x, int y, TixGridRowCol * rowcol[2], Tcl_HashEntry * hashPtrs[2])
 {
     hashPtrs[0] = Tcl_FindHashEntry(&dataSet->index[0], FIX(x));
     if (hashPtrs[0] != NULL) {
@@ -262,10 +258,7 @@ TixGridDataCreateEntry(TixGridDataSet * dataSet, int x, int y, char * defaultEnt
  */
 
 int
-TixGridDataDeleteEntry(dataSet, x, y)
-    TixGridDataSet * dataSet;	/* The Grid dataset. */
-    int x;			/* Column number of the entry. */
-    int y;			/* Row number of the entry. */
+TixGridDataDeleteEntry(TixGridDataSet * dataSet, int x, int y)
 {
     TixGridRowCol *rowcol[2];
     Tcl_HashEntry *hashPtrs[2];	/* Hash entries of the row/col. */
@@ -352,11 +345,7 @@ TixGridDataUpdateSort(TixGridDataSet * dataSet, int axis, int start, int end, Ti
 
 
 static int
-RowColMaxSize(wPtr, which, rowCol, defSize)
-    WidgetPtr wPtr;
-    int which;				/* 0=cols, 1=rows */
-    TixGridRowCol *rowCol;
-    TixGridSize * defSize;
+RowColMaxSize(WidgetPtr wPtr, int which, TixGridRowCol * rowCol, TixGridSize * defSize)
 {
     Tcl_HashSearch hashSearch;
     Tcl_HashEntry *hashPtr;
@@ -395,14 +384,7 @@ RowColMaxSize(wPtr, which, rowCol, defSize)
  */
 
 int
-TixGridDataGetRowColSize(wPtr, dataSet, which, index, defSize, pad0, pad1)
-    WidgetPtr wPtr;		/* Info about Grid widget */
-    TixGridDataSet * dataSet;	/* Dataset of the Grid */
-    int which;			/* 0=cols, 1=rows */
-    int index;			/* Column or row number */
-    TixGridSize * defSize;	/* The default size for the grid cells */
-    int *pad0;			/* Holds return value of horizontal padding. */
-    int *pad1;			/* Holds return value of vertical padding. */
+TixGridDataGetRowColSize(WidgetPtr wPtr, TixGridDataSet * dataSet, int which, int index, TixGridSize * defSize, int * pad0, int * pad1)
 {
     TixGridRowCol *rowCol;
     Tcl_HashEntry *hashPtr;
@@ -705,12 +687,7 @@ TixGridDataDeleteSearchedEntry(Tix_GrDataCellSearch * cellSearchPtr)
  */
 
 void
-TixGridDataDeleteRange(wPtr, dataSet, which, from, to)
-    WidgetPtr wPtr;		/* Info about the grid widget. */
-    TixGridDataSet * dataSet;	/* Dataset of the Grid */
-    int which;			/* 0=cols, 1=rows */
-    int from;			/* Starting column/row. */
-    int to;			/* Ending column/row (inclusive). */
+TixGridDataDeleteRange(WidgetPtr wPtr, TixGridDataSet * dataSet, int which, int from, int to)
 {
     int tmp, i, other, deleted = 0;
 
@@ -787,13 +764,7 @@ TixGridDataDeleteRange(wPtr, dataSet, which, from, to)
  */
 
 void
-TixGridDataMoveRange(wPtr, dataSet, which, from, to, by)
-    WidgetPtr wPtr;		/* Info about the grid widget. */
-    TixGridDataSet * dataSet;	/* Dataset of the Grid */
-    int which;			/* 0=cols, 1=rows */
-    int from;			/* Starting column/row. */
-    int to;			/* Ending column/row (inclusive). */
-    int by;			/* The distance of the move. */
+TixGridDataMoveRange(WidgetPtr wPtr, TixGridDataSet * dataSet, int which, int from, int to, int by)
 {
     int tmp, i, s, e, incr;
     int df, dt;			/* Rows inside this range will be deleted

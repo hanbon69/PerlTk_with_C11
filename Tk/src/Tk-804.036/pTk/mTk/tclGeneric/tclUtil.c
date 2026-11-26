@@ -356,10 +356,7 @@ TclFindElement(interp, list, listLength, elementPtr, nextPtr, sizePtr,
  */
 
 int
-TclCopyAndCollapse(count, src, dst)
-    int count;			/* Number of characters to copy from src. */
-    CONST char *src;		/* Copy from here... */
-    char *dst;			/* ... to here. */
+TclCopyAndCollapse(int count, CONST char * src, char * dst)
 {
     register char c;
     int numRead;
@@ -414,14 +411,7 @@ TclCopyAndCollapse(count, src, dst)
  */
 
 int
-Tcl_SplitList(interp, list, argcPtr, argvPtr)
-    Tcl_Interp *interp;		/* Interpreter to use for error reporting.
-				 * If NULL, no error message is left. */
-    CONST char *list;		/* Pointer to string with list structure. */
-    int *argcPtr;		/* Pointer to location to fill in with
-				 * the number of elements in the list. */
-    CONST char ***argvPtr;	/* Pointer to place to store pointer to
-				 * array of pointers to list elements. */
+Tcl_SplitList(Tcl_Interp * interp, CONST char * list, int * argcPtr, CONST char *** argvPtr)
 {
     CONST char **argv;
     CONST char *l;
@@ -509,10 +499,7 @@ Tcl_SplitList(interp, list, argcPtr, argvPtr)
  */
 
 int
-Tcl_ScanElement(string, flagPtr)
-    register CONST char *string; /* String to convert to list element. */
-    register int *flagPtr;	 /* Where to store information to guide
-				  * Tcl_ConvertCountedElement. */
+Tcl_ScanElement(register CONST char * string, register int * flagPtr)
 {
     return Tcl_ScanCountedElement(string, -1, flagPtr);
 }
@@ -543,11 +530,7 @@ Tcl_ScanElement(string, flagPtr)
  */
 
 int
-Tcl_ScanCountedElement(string, length, flagPtr)
-    CONST char *string;		/* String to convert to Tcl list element. */
-    int length;			/* Number of bytes in string, or -1. */
-    int *flagPtr;		/* Where to store information to guide
-				 * Tcl_ConvertElement. */
+Tcl_ScanCountedElement(CONST char * string, int length, int * flagPtr)
 {
     int flags, nestingLevel;
     register CONST char *p, *lastChar;
@@ -677,10 +660,7 @@ Tcl_ScanCountedElement(string, length, flagPtr)
  */
 
 int
-Tcl_ConvertElement(src, dst, flags)
-    register CONST char *src;	/* Source information for list element. */
-    register char *dst;		/* Place to put list-ified element. */
-    register int flags;		/* Flags produced by Tcl_ScanElement. */
+Tcl_ConvertElement(register CONST char * src, register char * dst, register int flags)
 {
     return Tcl_ConvertCountedElement(src, -1, dst, flags);
 }
@@ -709,11 +689,7 @@ Tcl_ConvertElement(src, dst, flags)
  */
 
 int
-Tcl_ConvertCountedElement(src, length, dst, flags)
-    register CONST char *src;	/* Source information for list element. */
-    int length;			/* Number of bytes in src, or -1. */
-    char *dst;			/* Place to put list-ified element. */
-    int flags;			/* Flags produced by Tcl_ScanElement. */
+Tcl_ConvertCountedElement(register CONST char * src, int length, char * dst, int flags)
 {
     register char *p = dst;
     register CONST char *lastChar;
@@ -845,9 +821,7 @@ Tcl_ConvertCountedElement(src, length, dst, flags)
  */
 
 char *
-Tcl_Merge(argc, argv)
-    int argc;			/* How many strings to merge. */
-    CONST char * CONST *argv;	/* Array of string values. */
+Tcl_Merge(int argc, CONST char * CONST * argv)
 {
 #   define LOCAL_SIZE 20
     int localFlags[LOCAL_SIZE], *flagPtr;
@@ -914,11 +888,7 @@ Tcl_Merge(argc, argv)
  */
 
 char
-Tcl_Backslash(src, readPtr)
-    CONST char *src;		/* Points to the backslash character of
-				 * a backslash sequence. */
-    int *readPtr;		/* Fill in with number of characters read
-				 * from src, unless NULL. */
+Tcl_Backslash(CONST char * src, int * readPtr)
 {
     char buf[TCL_UTF_MAX];
     Tcl_UniChar ch;
@@ -948,9 +918,7 @@ Tcl_Backslash(src, readPtr)
  */
 
 char *
-Tcl_Concat(argc, argv)
-    int argc;			/* Number of strings to concatenate. */
-    CONST char * CONST *argv;	/* Array of strings to concatenate. */
+Tcl_Concat(int argc, CONST char * CONST * argv)
 {
     int totalSize, i;
     char *p;
@@ -1020,9 +988,7 @@ Tcl_Concat(argc, argv)
  */
 
 Tcl_Obj *
-Tcl_ConcatObj(objc, objv)
-    int objc;			/* Number of objects to concatenate. */
-    Tcl_Obj *CONST objv[];	/* Array of objects to concatenate. */
+Tcl_ConcatObj(int objc, Tcl_Obj *CONST objv[])
 {
     int allocSize, finalSize, length, elemLength, i;
     char *p;
@@ -1156,10 +1122,7 @@ Tcl_ConcatObj(objc, objv)
  */
 
 int
-Tcl_StringMatch(string, pattern)
-    CONST char *string;		/* String. */
-    CONST char *pattern;	/* Pattern, which may contain special
-				 * characters. */
+Tcl_StringMatch(CONST char * string, CONST char * pattern)
 {
     return Tcl_StringCaseMatch(string, pattern, 0);
 }
@@ -1185,11 +1148,7 @@ Tcl_StringMatch(string, pattern)
  */
 
 int
-Tcl_StringCaseMatch(string, pattern, nocase)
-    CONST char *string;		/* String. */
-    CONST char *pattern;	/* Pattern, which may contain special
-				 * characters. */
-    int nocase;			/* 0 for case sensitive, 1 for insensitive */
+Tcl_StringCaseMatch(CONST char * string, CONST char * pattern, int nocase)
 {
     int p, charLen;
     CONST char *pstart = pattern;
@@ -1411,8 +1370,7 @@ Tcl_StringCaseMatch(string, pattern, nocase)
  */
 
 void
-Tcl_DStringInit(dsPtr)
-    Tcl_DString *dsPtr;		/* Pointer to structure for dynamic string. */
+Tcl_DStringInit(Tcl_DString * dsPtr)
 {
     dsPtr->string = dsPtr->staticSpace;
     dsPtr->length = 0;
@@ -1439,13 +1397,7 @@ Tcl_DStringInit(dsPtr)
  */
 
 char *
-Tcl_DStringAppend(dsPtr, string, length)
-    Tcl_DString *dsPtr;		/* Structure describing dynamic string. */
-    CONST char *string;		/* String to append.  If length is -1 then
-				 * this must be null-terminated. */
-    int length;			/* Number of characters from string to
-				 * append.  If < 0, then append all of string,
-				 * up to null at end. */
+Tcl_DStringAppend(Tcl_DString * dsPtr, CONST char * string, int length)
 {
     int newSize;
     char *dst;
@@ -1510,10 +1462,7 @@ Tcl_DStringAppend(dsPtr, string, length)
  */
 
 char *
-Tcl_DStringAppendElement(dsPtr, string)
-    Tcl_DString *dsPtr;		/* Structure describing dynamic string. */
-    CONST char *string;		/* String to append.  Must be
-				 * null-terminated. */
+Tcl_DStringAppendElement(Tcl_DString * dsPtr, CONST char * string)
 {
     int newSize, flags, strSize;
     char *dst;
@@ -1582,9 +1531,7 @@ Tcl_DStringAppendElement(dsPtr, string)
  */
 
 void
-Tcl_DStringSetLength(dsPtr, length)
-    Tcl_DString *dsPtr;		/* Structure describing dynamic string. */
-    int length;			/* New length for dynamic string. */
+Tcl_DStringSetLength(Tcl_DString * dsPtr, int length)
 {
     int newsize;
 
@@ -1644,8 +1591,7 @@ Tcl_DStringSetLength(dsPtr, length)
  *---------------------------------------------------------------------- */
 
 void
-Tcl_DStringFree(dsPtr)
-    Tcl_DString *dsPtr;		/* Structure describing dynamic string. */
+Tcl_DStringFree(Tcl_DString * dsPtr)
 {
     if (dsPtr->string != dsPtr->staticSpace) {
 	ckfree(dsPtr->string);
@@ -1677,10 +1623,7 @@ Tcl_DStringFree(dsPtr)
  */
 
 void
-Tcl_DStringResult(interp, dsPtr)
-    Tcl_Interp *interp;		/* Interpreter whose result is to be reset. */
-    Tcl_DString *dsPtr;		/* Dynamic string that is to become the
-				 * result of interp. */
+Tcl_DStringResult(Tcl_Interp * interp, Tcl_DString * dsPtr)
 {
     Tcl_ResetResult(interp);
 
@@ -1721,10 +1664,7 @@ Tcl_DStringResult(interp, dsPtr)
  */
 
 void
-Tcl_DStringGetResult(interp, dsPtr)
-    Tcl_Interp *interp;		/* Interpreter whose result is to be reset. */
-    Tcl_DString *dsPtr;		/* Dynamic string that is to become the
-				 * result of interp. */
+Tcl_DStringGetResult(Tcl_Interp * interp, Tcl_DString * dsPtr)
 {
     Interp *iPtr = (Interp *) interp;
 
@@ -1788,8 +1728,7 @@ Tcl_DStringGetResult(interp, dsPtr)
  */
 
 void
-Tcl_DStringStartSublist(dsPtr)
-    Tcl_DString *dsPtr;			/* Dynamic string. */
+Tcl_DStringStartSublist(Tcl_DString * dsPtr)
 {
     if (TclNeedSpace(dsPtr->string, dsPtr->string + dsPtr->length)) {
 	Tcl_DStringAppend(dsPtr, " {", -1);
@@ -1818,8 +1757,7 @@ Tcl_DStringStartSublist(dsPtr)
  */
 
 void
-Tcl_DStringEndSublist(dsPtr)
-    Tcl_DString *dsPtr;			/* Dynamic string. */
+Tcl_DStringEndSublist(Tcl_DString * dsPtr)
 {
     Tcl_DStringAppend(dsPtr, "}", -1);
 }
@@ -1845,14 +1783,7 @@ Tcl_DStringEndSublist(dsPtr)
  */
 
 void
-Tcl_PrintDouble(interp, value, dst)
-    Tcl_Interp *interp;			/* Interpreter whose tcl_precision
-					 * variable used to be used to control
-					 * printing.  It's ignored now. */
-    double value;			/* Value to print as string. */
-    char *dst;				/* Where to store converted value;
-					 * must have at least TCL_DOUBLE_SPACE
-					 * characters. */
+Tcl_PrintDouble(Tcl_Interp * interp, double value, char * dst)
 {
     char *p, c;
     Tcl_UniChar ch;
@@ -1906,12 +1837,7 @@ Tcl_PrintDouble(interp, value, dst)
 
 	/* ARGSUSED */
 char *
-TclPrecTraceProc(clientData, interp, name1, name2, flags)
-    ClientData clientData;	/* Not used. */
-    Tcl_Interp *interp;		/* Interpreter containing variable. */
-    CONST char *name1;		/* Name of variable. */
-    CONST char *name2;		/* Second part of variable name. */
-    int flags;			/* Information about what happened. */
+TclPrecTraceProc(ClientData clientData, Tcl_Interp * interp, CONST char * name1, CONST char * name2, int flags)
 {
     CONST char *value;
     char *end;
@@ -1996,10 +1922,7 @@ TclPrecTraceProc(clientData, interp, name1, name2, flags)
  */
 
 int
-TclNeedSpace(start, end)
-    CONST char *start;		/* First character in string. */
-    CONST char *end;		/* End of string (place where space will
-				 * be added, if appropriate). */
+TclNeedSpace(CONST char * start, CONST char * end)
 {
     /*
      * A space is needed unless either
@@ -2087,10 +2010,7 @@ TclNeedSpace(start, end)
  */
 
 int
-TclFormatInt(buffer, n)
-    char *buffer;		/* Points to the storage into which the
-				 * formatted characters are written. */
-    long n;			/* The integer to format. */
+TclFormatInt(char * buffer, long n)
 {
     long intVal;
     int i;
@@ -2170,12 +2090,7 @@ TclFormatInt(buffer, n)
  */
 
 int
-TclLooksLikeInt(bytes, length)
-    register CONST char *bytes;	/* Points to first byte of the string. */
-    int length;			/* Number of bytes in the string. If < 0
-				 * bytes up to the first null byte are
-				 * considered (if they may appear in an
-				 * integer). */
+TclLooksLikeInt(register CONST char * bytes, int length)
 {
     register CONST char *p;
 
@@ -2228,16 +2143,7 @@ TclLooksLikeInt(bytes, length)
  */
 
 int
-TclGetIntForIndex(interp, objPtr, endValue, indexPtr)
-    Tcl_Interp *interp;		/* Interpreter to use for error reporting.
-				 * If NULL, then no error message is left
-				 * after errors. */
-    Tcl_Obj *objPtr;		/* Points to an object containing either
-				 * "end" or an integer. */
-    int endValue;		/* The value to be stored at "indexPtr" if
-				 * "objPtr" holds "end". */
-    int *indexPtr;		/* Location filled in with an integer
-				 * representing an index. */
+TclGetIntForIndex(Tcl_Interp * interp, Tcl_Obj * objPtr, int endValue, int * indexPtr)
 {
     char *bytes;
     int offset;
@@ -2377,9 +2283,7 @@ UpdateStringOfEndOffset(register Tcl_Obj* objPtr)
  */
 
 static int
-SetEndOffsetFromAny(interp, objPtr)
-     Tcl_Interp* interp;	/* Tcl interpreter or NULL */
-     Tcl_Obj* objPtr;		/* Pointer to the object to parse */
+SetEndOffsetFromAny(Tcl_Interp* interp, Tcl_Obj* objPtr)
 {
     int offset;			/* Offset in the "end-offset" expression */
     Tcl_ObjType* oldTypePtr = objPtr->typePtr;
@@ -2468,11 +2372,7 @@ SetEndOffsetFromAny(interp, objPtr)
  */
 
 int
-TclCheckBadOctal(interp, value)
-    Tcl_Interp *interp;		/* Interpreter to use for error reporting.
-				 * If NULL, then no error message is left
-				 * after errors. */
-    CONST char *value;		/* String to check. */
+TclCheckBadOctal(Tcl_Interp * interp, CONST char * value)
 {
     register CONST char *p = value;
 

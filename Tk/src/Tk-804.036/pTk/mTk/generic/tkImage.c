@@ -110,11 +110,7 @@ static void     EventuallyDeleteImage _ANSI_ARGS_((ImageMaster *masterPtr,
  */
 
 void
-Tk_CreateOldImageType(typePtr)
-    Tk_ImageType *typePtr;      /* Structure describing the type.  All of
-				 * the fields except "nextPtr" must be filled
-				 * in by caller.  Must not have been passed
-				 * to Tk_CreateImageType previously. */
+Tk_CreateOldImageType(Tk_ImageType * typePtr)
 {
     ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
 	    Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
@@ -124,11 +120,7 @@ Tk_CreateOldImageType(typePtr)
 }
 
 void
-Tk_CreateImageType(typePtr)
-    Tk_ImageType *typePtr;      /* Structure describing the type.  All of
-				 * the fields except "nextPtr" must be filled
-				 * in by caller.  Must not have been passed
-				 * to Tk_CreateImageType previously. */
+Tk_CreateImageType(Tk_ImageType * typePtr)
 {
     ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
 	    Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
@@ -155,11 +147,7 @@ Tk_CreateImageType(typePtr)
  */
 
 int
-Tk_ImageObjCmd(clientData, interp, objc, objv)
-    ClientData clientData;      /* Main window associated with interpreter. */
-    Tcl_Interp *interp;         /* Current interpreter. */
-    int objc;                   /* Number of arguments. */
-    Tcl_Obj *CONST objv[];      /* Argument strings. */
+Tk_ImageObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
     static CONST char *imageOptions[] = {
 	"create", "delete", "height", "inuse", "names", "type", "types",
@@ -524,8 +512,7 @@ Tk_ImageChanged(imageMaster, x, y, width, height, imageWidth,
  */
 
 CONST char *
-Tk_NameOfImage(imageMaster)
-    Tk_ImageMaster imageMaster;         /* Token for image. */
+Tk_NameOfImage(Tk_ImageMaster imageMaster)
 {
     ImageMaster *masterPtr = (ImageMaster *) imageMaster;
 
@@ -559,17 +546,7 @@ Tk_NameOfImage(imageMaster)
  */
 
 Tk_Image
-Tk_GetImage(interp, tkwin, name, changeProc, clientData)
-    Tcl_Interp *interp;         /* Place to leave error message if image
-				 * can't be found. */
-    Tk_Window tkwin;            /* Token for window in which image will
-				 * be used. */
-    CONST char *name;           /* Name of desired image. */
-    Tk_ImageChangedProc *changeProc;
-				/* Procedure to invoke when redisplay is
-				 * needed because image's pixels or size
-				 * changed. */
-    ClientData clientData;      /* One-word argument to pass to damageProc. */
+Tk_GetImage(Tcl_Interp * interp, Tk_Window tkwin, CONST char * name, Tk_ImageChangedProc * changeProc, ClientData clientData)
 {
     Tcl_HashEntry *hPtr;
     ImageMaster *masterPtr;
@@ -620,9 +597,7 @@ Tk_GetImage(interp, tkwin, name, changeProc, clientData)
  */
 
 void
-Tk_FreeImage(image)
-    Tk_Image image;             /* Token for image that is no longer
-				 * needed by a widget. */
+Tk_FreeImage(Tk_Image image)
 {
     Image *imagePtr = (Image *) image;
     ImageMaster *masterPtr = imagePtr->masterPtr;
@@ -680,15 +655,7 @@ Tk_FreeImage(image)
  */
 
 int
-Tk_PostscriptImage(image, interp, tkwin, psinfo, x, y, width, height, prepass)
-    Tk_Image image;             /* Token for image to redisplay. */
-    Tcl_Interp *interp;
-    Tk_Window tkwin;
-    Tk_PostscriptInfo psinfo;   /* postscript info */
-    int x, y;                   /* Upper-left pixel of region in image that
-				 * needs to be redisplayed. */
-    int width, height;          /* Dimensions of region to redraw. */
-    int prepass;
+Tk_PostscriptImage(Tk_Image image, Tcl_Interp * interp, Tk_Window tkwin, Tk_PostscriptInfo psinfo, int x, int y, int width, int height, int prepass)
 {
     Image *imagePtr = (Image *) image;
     int result;
@@ -842,10 +809,7 @@ Tk_RedrawImage(image, imageX, imageY, width, height, drawable,
  */
 
 void
-Tk_SizeOfImage(image, widthPtr, heightPtr)
-    Tk_Image image;             /* Token for image whose size is wanted. */
-    int *widthPtr;              /* Return width of image here. */
-    int *heightPtr;             /* Return height of image here. */
+Tk_SizeOfImage(Tk_Image image, int * widthPtr, int * heightPtr)
 {
     Image *imagePtr = (Image *) image;
 
@@ -873,10 +837,7 @@ Tk_SizeOfImage(image, widthPtr, heightPtr)
  */
 
 void
-Tk_DeleteImage(interp, name)
-    Tcl_Interp *interp;         /* Interpreter in which the image was
-				 * created. */
-    CONST char *name;           /* Name of image. */
+Tk_DeleteImage(Tcl_Interp * interp, CONST char * name)
 {
     Tcl_HashEntry *hPtr;
     TkWindow *winPtr;
@@ -911,8 +872,7 @@ Tk_DeleteImage(interp, name)
  */
 
 static void
-DeleteImage(masterPtr)
-    ImageMaster *masterPtr;     /* Pointer to main data structure for image. */
+DeleteImage(ImageMaster * masterPtr)
 {
     Image *imagePtr;
     Tk_ImageType *typePtr;
@@ -958,9 +918,7 @@ DeleteImage(masterPtr)
  */
 
 static void
-EventuallyDeleteImage(masterPtr, forgetHashEntryNow)
-    ImageMaster *masterPtr;     /* Pointer to main data structure for image. */
-    int forgetHashEntryNow;
+EventuallyDeleteImage(ImageMaster * masterPtr, int forgetHashEntryNow)
 {
     if (forgetHashEntryNow) {
 	masterPtr->hPtr = NULL;
@@ -992,9 +950,7 @@ EventuallyDeleteImage(masterPtr, forgetHashEntryNow)
  */
 
 void
-TkDeleteAllImages(mainPtr)
-    TkMainInfo *mainPtr;        /* Structure describing application that is
-				 * going away. */
+TkDeleteAllImages(TkMainInfo * mainPtr)
 {
     Tcl_HashSearch search;
     Tcl_HashEntry *hPtr;
@@ -1028,12 +984,7 @@ TkDeleteAllImages(mainPtr)
  */
 
 ClientData
-Tk_GetImageMasterData(interp, name, typePtrPtr)
-    Tcl_Interp *interp;         /* Interpreter in which the image was
-				 * created. */
-    CONST char *name;           /* Name of image. */
-    Tk_ImageType **typePtrPtr;  /* Points to location to fill in with
-				 * pointer to type information for image. */
+Tk_GetImageMasterData(Tcl_Interp * interp, CONST char * name, Tk_ImageType ** typePtrPtr)
 {
     Tcl_HashEntry *hPtr;
     TkWindow *winPtr;
@@ -1133,10 +1084,7 @@ int height;
  *----------------------------------------------------------------------
  */
 Tk_Tile
-Tk_GetTile(interp, tkwin, imageName)
-    Tcl_Interp *interp;         /* Interpreter to report results back to */
-    Tk_Window tkwin;            /* Window on the same display as tile */
-    CONST char *imageName;      /* Name of image */
+Tk_GetTile(Tcl_Interp * interp, Tk_Window tkwin, CONST char * imageName)
 {
     Tk_Tile tile = (Tk_Tile) ckalloc(sizeof(struct Tk_Tile_));
     memset(tile,0,sizeof(*tile));
@@ -1166,8 +1114,7 @@ Tk_GetTile(interp, tkwin, imageName)
  *
  */
 void
-Tk_FreeTile(tile)
-    Tk_Tile tile;               /* Tile to be deleted */
+Tk_FreeTile(Tk_Tile tile)
 {
  if (tile->image)
   Tk_FreeImage(tile->image);
@@ -1196,8 +1143,7 @@ Tk_FreeTile(tile)
  *----------------------------------------------------------------------
  */
 CONST char *
-Tk_NameOfTile(tile)
-    Tk_Tile tile;               /* Tile to query */
+Tk_NameOfTile(Tk_Tile tile)
 {
  if (tile)
   {
@@ -1220,8 +1166,7 @@ Tk_NameOfTile(tile)
  *----------------------------------------------------------------------
  */
 Pixmap
-Tk_PixmapOfTile(tile)
-    Tk_Tile tile;               /* Tile to query */
+Tk_PixmapOfTile(Tk_Tile tile)
 {
     if (tile) {
 	if (tile->image && tile->pixmap == None) {
@@ -1258,9 +1203,7 @@ Tk_PixmapOfTile(tile)
  *----------------------------------------------------------------------
  */
 void
-Tk_SizeOfTile(tile, widthPtr, heightPtr)
-    Tk_Tile tile;               /* Tile to query */
-    int *widthPtr, *heightPtr;  /* Returned dimensions of the tile (out) */
+Tk_SizeOfTile(Tk_Tile tile, int * widthPtr, int * heightPtr)
 {
     if (tile) {
 	if (tile->image && tile->pixmap == None) {
@@ -1295,10 +1238,7 @@ Tk_SizeOfTile(tile, widthPtr, heightPtr)
  *----------------------------------------------------------------------
  */
 void
-Tk_SetTileChangedProc(tile, changeProc, clientData)
-    Tk_Tile tile;               /* Tile to query */
-    Tk_TileChangedProc *changeProc;
-    ClientData clientData;
+Tk_SetTileChangedProc(Tk_Tile tile, Tk_TileChangedProc * changeProc, ClientData clientData)
 {
     if (tile) {
 	Tk_TileChange **link = &tile->handlers;

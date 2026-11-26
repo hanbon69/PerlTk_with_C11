@@ -148,8 +148,7 @@ Tcl_InitNotifier()
  */
 
 void
-Tcl_FinalizeNotifier(clientData)
-    ClientData clientData;      /* Pointer to notifier data. */
+Tcl_FinalizeNotifier(ClientData clientData)
 {
     ThreadSpecificData *tsdPtr = (ThreadSpecificData *) clientData;
 
@@ -216,8 +215,7 @@ Tcl_FinalizeNotifier(clientData)
  */
 
 void
-Tcl_AlertNotifier(clientData)
-    ClientData clientData;      /* Pointer to thread data. */
+Tcl_AlertNotifier(ClientData clientData)
 {
     ThreadSpecificData *tsdPtr = (ThreadSpecificData *) clientData;
 
@@ -333,9 +331,7 @@ Tcl_SetTimer(
  */
 
 void
-Tcl_ServiceModeHook(mode)
-    int mode;                   /* Either TCL_SERVICE_ALL, or
-				 * TCL_SERVICE_NONE. */
+Tcl_ServiceModeHook(int mode)
 {
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
 
@@ -528,8 +524,7 @@ Tcl_WaitForEvent(
  */
 
 void
-Tcl_Sleep(ms)
-    int ms;                     /* Number of milliseconds to sleep. */
+Tcl_Sleep(int ms)
 {
     /*
      * Simply calling 'Sleep' for the requisite number of milliseconds

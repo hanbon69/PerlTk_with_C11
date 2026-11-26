@@ -104,9 +104,7 @@ static Tcl_ChannelType pipeChannelType = {
  */
 
 TclFile
-TclpMakeFile(channel, direction)
-    Tcl_Channel channel;	/* Channel to get file from. */
-    int direction;		/* Either TCL_READABLE or TCL_WRITABLE. */
+TclpMakeFile(Tcl_Channel channel, int direction)
 {
     ClientData data;
 
@@ -135,9 +133,7 @@ TclpMakeFile(channel, direction)
  */
 
 TclFile
-TclpOpenFile(fname, mode)
-    CONST char *fname;		/* The name of the file to open. */
-    int mode;			/* In what mode to open the file? */
+TclpOpenFile(CONST char * fname, int mode)
 {
     int fd;
     CONST char *native;
@@ -187,8 +183,7 @@ TclpOpenFile(fname, mode)
  */
 
 TclFile
-TclpCreateTempFile(contents)
-    CONST char *contents;	/* String to write into temp file, or NULL. */
+TclpCreateTempFile(CONST char * contents)
 {
     char fileName[L_tmpnam + 9];
     CONST char *native;
@@ -285,11 +280,7 @@ TclpTempFileName()
  */
 
 int
-TclpCreatePipe(readPipe, writePipe)
-    TclFile *readPipe;		/* Location to store file handle for
-				 * read side of pipe. */
-    TclFile *writePipe;		/* Location to store file handle for
-				 * write side of pipe. */
+TclpCreatePipe(TclFile * readPipe, TclFile * writePipe)
 {
     int pipeIds[2];
 
@@ -322,8 +313,7 @@ TclpCreatePipe(readPipe, writePipe)
  */
 
 int
-TclpCloseFile(file)
-    TclFile file;	/* The file to close. */
+TclpCloseFile(TclFile file)
 {
     int fd = GetFd(file);
 
@@ -614,9 +604,7 @@ RestoreSignals()
  */
 
 static int
-SetupStdFile(file, type)
-    TclFile file;		/* File to dup, or NULL. */
-    int type;			/* One of TCL_STDIN, TCL_STDOUT, TCL_STDERR */
+SetupStdFile(TclFile file, int type)
 {
     Tcl_Channel channel;
     int fd;
@@ -694,16 +682,7 @@ SetupStdFile(file, type)
  */
 
 Tcl_Channel
-TclpCreateCommandChannel(readFile, writeFile, errorFile, numPids, pidPtr)
-    TclFile readFile;		/* If non-null, gives the file for reading. */
-    TclFile writeFile;		/* If non-null, gives the file for writing. */
-    TclFile errorFile;		/* If non-null, gives the file where errors
-				 * can be read. */
-    int numPids;		/* The number of pids in the pid array. */
-    Tcl_Pid *pidPtr;		/* An array of process identifiers.
-                                 * Allocated by the caller, freed when
-                                 * the channel is closed or the processes
-                                 * are detached (in a background exec). */
+TclpCreateCommandChannel(TclFile readFile, TclFile writeFile, TclFile errorFile, int numPids, Tcl_Pid * pidPtr)
 {
     char channelName[16 + TCL_INTEGER_SPACE];
     int channelId;
@@ -819,11 +798,7 @@ TclGetAndDetachPids(Tcl_Interp * interp, Tcl_Channel chan)
 
 	/* ARGSUSED */
 static int
-PipeBlockModeProc(instanceData, mode)
-    ClientData instanceData;		/* Pipe state. */
-    int mode;				/* The mode to set. Can be one of
-                                         * TCL_MODE_BLOCKING or
-                                         * TCL_MODE_NONBLOCKING. */
+PipeBlockModeProc(ClientData instanceData, int mode)
 {
     PipeState *psPtr = (PipeState *) instanceData;
     int curStatus;
@@ -906,9 +881,7 @@ PipeBlockModeProc(instanceData, mode)
 
 	/* ARGSUSED */
 static int
-PipeCloseProc(instanceData, interp)
-    ClientData instanceData;	/* The pipe to close. */
-    Tcl_Interp *interp;		/* For error reporting. */
+PipeCloseProc(ClientData instanceData, Tcl_Interp * interp)
 {
     PipeState *pipePtr;
     Tcl_Channel errChan;
@@ -988,12 +961,7 @@ PipeCloseProc(instanceData, interp)
  */
 
 static int
-PipeInputProc(instanceData, buf, toRead, errorCodePtr)
-    ClientData instanceData;		/* Pipe state. */
-    char *buf;				/* Where to store data read. */
-    int toRead;				/* How much space is available
-                                         * in the buffer? */
-    int *errorCodePtr;			/* Where to store error code. */
+PipeInputProc(ClientData instanceData, char * buf, int toRead, int * errorCodePtr)
 {
     PipeState *psPtr = (PipeState *) instanceData;
     int bytesRead;			/* How many bytes were actually
@@ -1042,11 +1010,7 @@ PipeInputProc(instanceData, buf, toRead, errorCodePtr)
  */
 
 static int
-PipeOutputProc(instanceData, buf, toWrite, errorCodePtr)
-    ClientData instanceData;		/* Pipe state. */
-    CONST char *buf;			/* The data buffer. */
-    int toWrite;			/* How many bytes to write? */
-    int *errorCodePtr;			/* Where to store error code. */
+PipeOutputProc(ClientData instanceData, CONST char * buf, int toWrite, int * errorCodePtr)
 {
     PipeState *psPtr = (PipeState *) instanceData;
     int written;
@@ -1088,11 +1052,7 @@ PipeOutputProc(instanceData, buf, toWrite, errorCodePtr)
  */
 
 static void
-PipeWatchProc(instanceData, mask)
-    ClientData instanceData;		/* The pipe state. */
-    int mask;				/* Events of interest; an OR-ed
-                                         * combination of TCL_READABLE,
-                                         * TCL_WRITABEL and TCL_EXCEPTION. */
+PipeWatchProc(ClientData instanceData, int mask)
 {
     PipeState *psPtr = (PipeState *) instanceData;
     int newmask;
@@ -1138,10 +1098,7 @@ PipeWatchProc(instanceData, mask)
  */
 
 static int
-PipeGetHandleProc(instanceData, direction, handlePtr)
-    ClientData instanceData;	/* The pipe state. */
-    int direction;		/* TCL_READABLE or TCL_WRITABLE */
-    ClientData *handlePtr;	/* Where to store the handle.  */
+PipeGetHandleProc(ClientData instanceData, int direction, ClientData * handlePtr)
 {
     PipeState *psPtr = (PipeState *) instanceData;
 
@@ -1206,11 +1163,7 @@ Tcl_WaitPid(Tcl_Pid pid, int * statPtr, int options)
 
 	/* ARGSUSED */
 int
-Tcl_PidObjCmd(dummy, interp, objc, objv)
-    ClientData dummy;		/* Not used. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int objc;			/* Number of arguments. */
-    Tcl_Obj *CONST *objv;	/* Argument strings. */
+Tcl_PidObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST * objv)
 {
     Tcl_Channel chan;
     Tcl_ChannelType *chanTypePtr;

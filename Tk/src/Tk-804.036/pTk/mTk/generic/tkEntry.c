@@ -767,11 +767,7 @@ static Tk_ClassProcs entryClass = {
  */
 
 int
-Tk_EntryObjCmd(clientData, interp, objc, objv)
-    ClientData clientData;      /* NULL. */
-    Tcl_Interp *interp;         /* Current interpreter. */
-    int objc;                   /* Number of arguments. */
-    Tcl_Obj *CONST objv[];      /* Argument objects. */
+Tk_EntryObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
     register Entry *entryPtr;
     Tk_OptionTable optionTable;
@@ -878,11 +874,7 @@ Tk_EntryObjCmd(clientData, interp, objc, objv)
  */
 
 static int
-EntryWidgetObjCmd(clientData, interp, objc, objv)
-    ClientData clientData;      /* Information about entry widget. */
-    Tcl_Interp *interp;         /* Current interpreter. */
-    int objc;                   /* Number of arguments. */
-    Tcl_Obj *CONST objv[];      /* Argument objects. */
+EntryWidgetObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
     Entry *entryPtr = (Entry *) clientData;
     int cmdIndex, selIndex, result;
@@ -1320,8 +1312,7 @@ EntryWidgetObjCmd(clientData, interp, objc, objv)
  */
 
 static void
-DestroyEntry(memPtr)
-    char *memPtr;               /* Info about entry widget. */
+DestroyEntry(char * memPtr)
 {
     Entry *entryPtr = (Entry *) memPtr;
 
@@ -1390,13 +1381,7 @@ DestroyEntry(memPtr)
  */
 
 static int
-ConfigureEntry(interp, entryPtr, objc, objv, flags)
-    Tcl_Interp *interp;         /* Used for error reporting. */
-    Entry *entryPtr;            /* Information about widget; may or may not
-				 * already have values for some fields. */
-    int objc;                   /* Number of valid entries in argv. */
-    Tcl_Obj *CONST objv[];      /* Argument objects. */
-    int flags;                  /* Flags to pass to Tk_ConfigureWidget. */
+ConfigureEntry(Tcl_Interp * interp, Entry * entryPtr, int objc, Tcl_Obj *CONST objv[], int flags)
 {
     Tk_SavedOptions savedOptions;
     Tk_3DBorder border;
@@ -1694,8 +1679,7 @@ ConfigureEntry(interp, entryPtr, objc, objv, flags)
  */
 
 static void
-EntryWorldChanged(instanceData)
-    ClientData instanceData;    /* Information about widget. */
+EntryWorldChanged(ClientData instanceData)
 {
     XGCValues gcValues;
     GC gc = None;
@@ -1791,8 +1775,7 @@ EntryWorldChanged(instanceData)
  */
 
 static void
-DisplayEntry(clientData)
-    ClientData clientData;      /* Information about window. */
+DisplayEntry(ClientData clientData)
 {
     Entry *entryPtr = (Entry *) clientData;
     Tk_Window tkwin = entryPtr->tkwin;
@@ -2093,8 +2076,7 @@ DisplayEntry(clientData)
  */
 
 static void
-EntryComputeGeometry(entryPtr)
-    Entry *entryPtr;            /* Widget record for entry. */
+EntryComputeGeometry(Entry * entryPtr)
 {
     int totalLength, overflow, maxOffScreen, rightX;
     int height, width, i;
@@ -2226,12 +2208,7 @@ EntryComputeGeometry(entryPtr)
  */
 
 static void
-InsertChars(entryPtr, index, value)
-    Entry *entryPtr;            /* Entry that is to get the new elements. */
-    int index;                  /* Add the new elements before this
-				 * character index. */
-    char *value;                /* New characters to add (NULL-terminated
-				 * string). */
+InsertChars(Entry * entryPtr, int index, char * value)
 {
     int byteIndex, byteCount, oldChars, charsAdded, newByteCount;
     CONST char *string;
@@ -2326,10 +2303,7 @@ InsertChars(entryPtr, index, value)
  */
 
 static void
-DeleteChars(entryPtr, index, count)
-    Entry *entryPtr;            /* Entry widget to modify. */
-    int index;                  /* Index of first character to delete. */
-    int count;                  /* How many characters to delete. */
+DeleteChars(Entry * entryPtr, int index, int count)
 {
     int byteIndex, byteCount, newByteCount;
     CONST char *string;
@@ -2443,10 +2417,7 @@ DeleteChars(entryPtr, index, count)
  */
 
 static void
-EntryValueChanged(entryPtr, newValue)
-    Entry *entryPtr;            /* Entry whose value just changed. */
-    CONST char *newValue;       /* If this value is not NULL, we first
-				 * force the value of the entry to this */
+EntryValueChanged(Entry * entryPtr, CONST char * newValue)
 {
     if (newValue != NULL) {
 	EntrySetValue(entryPtr, newValue);
@@ -2505,9 +2476,7 @@ EntryValueChanged(entryPtr, newValue)
  */
 
 static void
-EntrySetValue(entryPtr, value)
-    Entry *entryPtr;            /* Entry whose value is to be changed. */
-    CONST char *value;          /* New text to display in entry. */
+EntrySetValue(Entry * entryPtr, CONST char * value)
 {
     CONST char *oldSource;
     int valueLen, malloced = 0;
@@ -2609,9 +2578,7 @@ EntrySetValue(entryPtr, value)
  */
 
 static void
-EntryEventProc(clientData, eventPtr)
-    ClientData clientData;      /* Information about window. */
-    XEvent *eventPtr;           /* Information about event. */
+EntryEventProc(ClientData clientData, XEvent * eventPtr)
 {
     Entry *entryPtr = (Entry *) clientData;
 
@@ -2692,8 +2659,7 @@ EntryEventProc(clientData, eventPtr)
  */
 
 static void
-EntryCmdDeletedProc(clientData)
-    ClientData clientData;      /* Pointer to widget record for widget. */
+EntryCmdDeletedProc(ClientData clientData)
 {
     Entry *entryPtr = (Entry *) clientData;
 
@@ -2731,12 +2697,7 @@ EntryCmdDeletedProc(clientData)
  */
 
 static int
-GetEntryIndex(interp, entryPtr, arg, indexPtr)
-    Tcl_Interp *interp;         /* For error messages. */
-    Entry *entryPtr;            /* Entry for which the index is being
-				 * specified. */
-    Tcl_Obj *arg;               /* Specifies character in entryPtr. */
-    int *indexPtr;              /* Where to store converted index. */
+GetEntryIndex(Tcl_Interp * interp, Entry * entryPtr, Tcl_Obj * arg, int * indexPtr)
 {
     size_t length;
     char *string = Tcl_GetString(arg);
@@ -2854,9 +2815,7 @@ GetEntryIndex(interp, entryPtr, arg, indexPtr)
  */
 
 static void
-EntryScanTo(entryPtr, x)
-    Entry *entryPtr;            /* Information about widget. */
-    int x;                      /* X-coordinate to use for scan operation. */
+EntryScanTo(Entry * entryPtr, int x)
 {
     int newLeftIndex;
 
@@ -2912,10 +2871,7 @@ EntryScanTo(entryPtr, x)
  */
 
 static void
-EntrySelectTo(entryPtr, index)
-    Entry *entryPtr;            /* Information about widget. */
-    int index;                  /* Character index of element that is to
-				 * become the "other" end of the selection. */
+EntrySelectTo(Entry * entryPtr, int index)
 {
     int newFirst, newLast;
 
@@ -2977,14 +2933,7 @@ EntrySelectTo(entryPtr, index)
  */
 
 static int
-EntryFetchSelection(clientData, offset, buffer, maxBytes)
-    ClientData clientData;      /* Information about entry widget. */
-    int offset;                 /* Byte offset within selection of first
-				 * character to be returned. */
-    char *buffer;               /* Location in which to place selection. */
-    int maxBytes;               /* Maximum number of bytes to place at
-				 * buffer, not including terminating NULL
-				 * character. */
+EntryFetchSelection(ClientData clientData, int offset, char * buffer, int maxBytes)
 {
     Entry *entryPtr = (Entry *) clientData;
     int byteCount;
@@ -3029,8 +2978,7 @@ EntryFetchSelection(clientData, offset, buffer, maxBytes)
  */
 
 static void
-EntryLostSelection(clientData)
-    ClientData clientData;      /* Information about entry widget. */
+EntryLostSelection(ClientData clientData)
 {
     Entry *entryPtr = (Entry *) clientData;
 
@@ -3071,8 +3019,7 @@ EntryLostSelection(clientData)
  */
 
 static void
-EventuallyRedraw(entryPtr)
-    Entry *entryPtr;            /* Information about widget. */
+EventuallyRedraw(Entry * entryPtr)
 {
     if ((entryPtr->flags & ENTRY_DELETED) || !Tk_IsMapped(entryPtr->tkwin)) {
 	return;
@@ -3110,12 +3057,7 @@ EventuallyRedraw(entryPtr)
  */
 
 static void
-EntryVisibleRange(entryPtr, firstPtr, lastPtr)
-    Entry *entryPtr;            /* Information about widget. */
-    double *firstPtr;           /* Return position of first visible
-				 * character in widget. */
-    double *lastPtr;            /* Return position of char just after last
-				 * visible one. */
+EntryVisibleRange(Entry * entryPtr, double * firstPtr, double * lastPtr)
 {
     int charsInWindow;
 
@@ -3161,8 +3103,7 @@ EntryVisibleRange(entryPtr, firstPtr, lastPtr)
  */
 
 static void
-EntryUpdateScrollbar(entryPtr)
-    Entry *entryPtr;                    /* Information about widget. */
+EntryUpdateScrollbar(Entry * entryPtr)
 {
     char args[TCL_DOUBLE_SPACE * 2];
     int code;
@@ -3207,8 +3148,7 @@ EntryUpdateScrollbar(entryPtr)
  */
 
 static void
-EntryBlinkProc(clientData)
-    ClientData clientData;      /* Pointer to record describing entry. */
+EntryBlinkProc(ClientData clientData)
 {
     Entry *entryPtr = (Entry *) clientData;
 
@@ -3248,10 +3188,7 @@ EntryBlinkProc(clientData)
  */
 
 static void
-EntryFocusProc(entryPtr, gotFocus)
-    Entry *entryPtr;            /* Entry that got or lost focus. */
-    int gotFocus;               /* 1 means window is getting focus, 0 means
-				 * it's losing it. */
+EntryFocusProc(Entry * entryPtr, int gotFocus)
 {
     Tcl_DeleteTimerHandler(entryPtr->insertBlinkHandler);
     if (gotFocus) {
@@ -3300,12 +3237,7 @@ EntryFocusProc(entryPtr, gotFocus)
 
 	/* ARGSUSED */
 static char *
-EntryTextVarProc(clientData, interp, name1, name2, flags)
-    ClientData clientData;      /* Information about button. */
-    Tcl_Interp *interp;         /* Interpreter containing variable. */
-    Tcl_Obj *name1;             /* Not used. */
-    CONST char *name2;          /* Not used. */
-    int flags;                  /* Information about what happened. */
+EntryTextVarProc(ClientData clientData, Tcl_Interp * interp, Tcl_Obj * name1, CONST char * name2, int flags)
 {
     Entry *entryPtr = (Entry *) clientData;
     CONST char *value;
@@ -3373,11 +3305,7 @@ EntryTextVarProc(clientData, interp, name1, name2, flags)
 
 #ifndef _LANG
 static int
-EntryValidate(entryPtr, cmd, string)
-     register Entry *entryPtr;  /* Entry that needs validation. */
-     register LangCallback *cmd;        /* Validation command (NULL-terminated
-				 * string). */
-     char *string;
+EntryValidate(register Entry * entryPtr, register LangCallback * cmd, char * string)
 {
     register Tcl_Interp *interp = entryPtr->interp;
     int code, bool;
@@ -3434,14 +3362,7 @@ EntryValidate(entryPtr, cmd, string)
  */
 
 static int
-EntryValidateChange(entryPtr, change, new, index, type)
-     register Entry *entryPtr;  /* Entry that needs validation. */
-     char *change;              /* Characters to be added/deleted
-				 * (NULL-terminated string). */
-     CONST char *new;           /* Potential new value of entry string */
-     int index;                 /* index of insert/delete, -1 otherwise */
-     int type;                  /* forced, delete, insert,
-				 * focusin or focusout */
+EntryValidateChange(register Entry * entryPtr, char * change, CONST char * new, int index, int type)
 {
     int code, varValidate = (entryPtr->flags & VALIDATE_VAR);
     char *p;
@@ -3615,18 +3536,7 @@ done:
 
 #ifndef _LANG
 static void
-ExpandPercents(entryPtr, before, change, new, index, type, dsPtr)
-     register Entry *entryPtr;  /* Entry that needs validation. */
-     register CONST char *before;
-				/* Command containing percent
-				 * expressions to be replaced. */
-     char *change;              /* Characters to added/deleted
-				 * (NULL-terminated string). */
-     CONST char *new;           /* Potential new value of entry string */
-     int index;                 /* index of insert/delete */
-     int type;                  /* INSERT or DELETE */
-     Tcl_DString *dsPtr;        /* Dynamic string in which to append
-				 * new command. */
+ExpandPercents(register Entry * entryPtr, register CONST char * before, char * change, CONST char * new, int index, int type, Tcl_DString * dsPtr)
 {
     int spaceNeeded, cvtFlags;  /* Used to substitute string as proper Tcl
 				 * list element. */
@@ -3776,11 +3686,7 @@ ExpandPercents(entryPtr, before, change, new, index, type, dsPtr)
  */
 
 int
-Tk_SpinboxObjCmd(clientData, interp, objc, objv)
-    ClientData clientData;      /* NULL. */
-    Tcl_Interp *interp;         /* Current interpreter. */
-    int objc;                   /* Number of arguments. */
-    Tcl_Obj *CONST objv[];      /* Argument objects. */
+Tk_SpinboxObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
     register Entry *entryPtr;
     register Spinbox *sbPtr;
@@ -3907,11 +3813,7 @@ Tk_SpinboxObjCmd(clientData, interp, objc, objv)
  */
 
 static int
-SpinboxWidgetObjCmd(clientData, interp, objc, objv)
-    ClientData clientData;      /* Information about spinbox widget. */
-    Tcl_Interp *interp;         /* Current interpreter. */
-    int objc;                   /* Number of arguments. */
-    Tcl_Obj *CONST objv[];      /* Argument objects. */
+SpinboxWidgetObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
     Entry *entryPtr = (Entry *) clientData;
     Spinbox *sbPtr = (Spinbox *) clientData;
@@ -4422,11 +4324,7 @@ SpinboxWidgetObjCmd(clientData, interp, objc, objv)
  */
 
 static int
-GetSpinboxElement(sbPtr, x, y)
-    Spinbox *sbPtr;             /* Spinbox for which the index is being
-				 * specified. */
-    int x;                      /* x coord */
-    int y;                      /* y coord */
+GetSpinboxElement(Spinbox * sbPtr, int x, int y)
 {
     Entry *entryPtr = (Entry *) sbPtr;
 
@@ -4464,11 +4362,7 @@ GetSpinboxElement(sbPtr, x, y)
  */
 
 static int
-SpinboxInvoke(interp, sbPtr, element)
-    register Tcl_Interp *interp;        /* Current interpreter. */
-    register Spinbox *sbPtr;            /* Spinbox to invoke. */
-    int element;                        /* element to invoke, either the "up"
-					 * or "down" button. */
+SpinboxInvoke(register Tcl_Interp * interp, register Spinbox * sbPtr, int element)
 {
     Entry *entryPtr = (Entry *) sbPtr;
     char *type;
@@ -4631,8 +4525,7 @@ SpinboxInvoke(interp, sbPtr, element)
  *----------------------------------------------------------------------
  */
 static int
-ComputeFormat(sbPtr)
-     Spinbox *sbPtr;                    /* Information about dial widget. */
+ComputeFormat(Spinbox * sbPtr)
 {
     double maxValue, x;
     int mostSigDigit, numDigits, leastSigDigit, afterDecimal;

@@ -391,11 +391,7 @@ static Tcl_ChannelType tcpChannelType = {
 
 	/* ARGSUSED */
 static int
-FileBlockModeProc(instanceData, mode)
-    ClientData instanceData;		/* File state. */
-    int mode;				/* The mode to set. Can be one of
-					 * TCL_MODE_BLOCKING or
-					 * TCL_MODE_NONBLOCKING. */
+FileBlockModeProc(ClientData instanceData, int mode)
 {
     FileState *fsPtr = (FileState *) instanceData;
     int curStatus;
@@ -443,12 +439,7 @@ FileBlockModeProc(instanceData, mode)
  */
 
 static int
-FileInputProc(instanceData, buf, toRead, errorCodePtr)
-    ClientData instanceData;		/* File state. */
-    char *buf;				/* Where to store data read. */
-    int toRead;				/* How much space is available
-					 * in the buffer? */
-    int *errorCodePtr;			/* Where to store error code. */
+FileInputProc(ClientData instanceData, char * buf, int toRead, int * errorCodePtr)
 {
     FileState *fsPtr = (FileState *) instanceData;
     int bytesRead;			/* How many bytes were actually
@@ -491,11 +482,7 @@ FileInputProc(instanceData, buf, toRead, errorCodePtr)
  */
 
 static int
-FileOutputProc(instanceData, buf, toWrite, errorCodePtr)
-    ClientData instanceData;		/* File state. */
-    CONST char *buf;			/* The data buffer. */
-    int toWrite;			/* How many bytes to write? */
-    int *errorCodePtr;			/* Where to store error code. */
+FileOutputProc(ClientData instanceData, CONST char * buf, int toWrite, int * errorCodePtr)
 {
     FileState *fsPtr = (FileState *) instanceData;
     int written;
@@ -538,9 +525,7 @@ FileOutputProc(instanceData, buf, toWrite, errorCodePtr)
  */
 
 static int
-FileCloseProc(instanceData, interp)
-    ClientData instanceData;	/* File state. */
-    Tcl_Interp *interp;		/* For error reporting - unused. */
+FileCloseProc(ClientData instanceData, Tcl_Interp * interp)
 {
     FileState *fsPtr = (FileState *) instanceData;
     int errorCode = 0;
@@ -585,12 +570,7 @@ FileCloseProc(instanceData, interp)
  */
 
 static int
-FileSeekProc(instanceData, offset, mode, errorCodePtr)
-    ClientData instanceData;	/* File state. */
-    long offset;		/* Offset to seek to. */
-    int mode;			/* Relative to where should we seek? Can be
-				 * one of SEEK_START, SEEK_SET or SEEK_END. */
-    int *errorCodePtr;		/* To store error code. */
+FileSeekProc(ClientData instanceData, long offset, int mode, int * errorCodePtr)
 {
     FileState *fsPtr = (FileState *) instanceData;
     Tcl_WideInt oldLoc, newLoc;
@@ -644,12 +624,7 @@ FileSeekProc(instanceData, offset, mode, errorCodePtr)
  */
 
 static Tcl_WideInt
-FileWideSeekProc(instanceData, offset, mode, errorCodePtr)
-    ClientData instanceData;	/* File state. */
-    Tcl_WideInt offset;		/* Offset to seek to. */
-    int mode;			/* Relative to where should we seek? Can be
-				 * one of SEEK_START, SEEK_CUR or SEEK_END. */
-    int *errorCodePtr;		/* To store error code. */
+FileWideSeekProc(ClientData instanceData, Tcl_WideInt offset, int mode, int * errorCodePtr)
 {
     FileState *fsPtr = (FileState *) instanceData;
     Tcl_WideInt newLoc;
@@ -678,11 +653,7 @@ FileWideSeekProc(instanceData, offset, mode, errorCodePtr)
  */
 
 static void
-FileWatchProc(instanceData, mask)
-    ClientData instanceData;		/* The file state. */
-    int mask;				/* Events of interest; an OR-ed
-					 * combination of TCL_READABLE,
-					 * TCL_WRITABLE and TCL_EXCEPTION. */
+FileWatchProc(ClientData instanceData, int mask)
 {
     FileState *fsPtr = (FileState *) instanceData;
 
@@ -721,10 +692,7 @@ FileWatchProc(instanceData, mask)
  */
 
 static int
-FileGetHandleProc(instanceData, direction, handlePtr)
-    ClientData instanceData;	/* The file state. */
-    int direction;		/* TCL_READABLE or TCL_WRITABLE */
-    ClientData *handlePtr;	/* Where to store the handle.  */
+FileGetHandleProc(ClientData instanceData, int direction, ClientData * handlePtr)
 {
     FileState *fsPtr = (FileState *) instanceData;
 
@@ -755,9 +723,7 @@ FileGetHandleProc(instanceData, direction, handlePtr)
  *----------------------------------------------------------------------
  */
 static int
-TtyCloseProc(instanceData, interp)
-    ClientData instanceData;	/* Tty state. */
-    Tcl_Interp *interp;		/* For error reporting - unused. */
+TtyCloseProc(ClientData instanceData, Tcl_Interp * interp)
 {
 #if BAD_TIP35_FLUSH
     TtyState *ttyPtr = (TtyState *) instanceData;
@@ -805,11 +771,7 @@ TtyCloseProc(instanceData, interp)
 
 #if BAD_TIP35_FLUSH
 static int
-TtyOutputProc(instanceData, buf, toWrite, errorCodePtr)
-    ClientData instanceData;		/* File state. */
-    CONST char *buf;			/* The data buffer. */
-    int toWrite;			/* How many bytes to write? */
-    int *errorCodePtr;			/* Where to store error code. */
+TtyOutputProc(ClientData instanceData, CONST char * buf, int toWrite, int * errorCodePtr)
 {
     if (TclInExit()) {
 	/*
@@ -834,9 +796,7 @@ TtyOutputProc(instanceData, buf, toWrite, errorCodePtr)
  *----------------------------------------------------------------------
  */
 static void
-TtyModemStatusStr(status, dsPtr)
-    int status;		   /* RS232 modem status */
-    Tcl_DString *dsPtr;	   /* Where to store string */
+TtyModemStatusStr(int status, Tcl_DString * dsPtr)
 {
 #ifdef TIOCM_CTS
     Tcl_DStringAppendElement(dsPtr, "CTS");
@@ -876,11 +836,7 @@ TtyModemStatusStr(status, dsPtr)
  */
 
 static int
-TtySetOptionProc(instanceData, interp, optionName, value)
-    ClientData instanceData;	/* File state. */
-    Tcl_Interp *interp;		/* For error reporting - can be NULL. */
-    CONST char *optionName;	/* Which option to set? */
-    CONST char *value;		/* New value for option. */
+TtySetOptionProc(ClientData instanceData, Tcl_Interp * interp, CONST char * optionName, CONST char * value)
 {
     FileState *fsPtr = (FileState *) instanceData;
     unsigned int len, vlen;
@@ -1087,11 +1043,7 @@ TtySetOptionProc(instanceData, interp, optionName, value)
  */
 
 static int
-TtyGetOptionProc(instanceData, interp, optionName, dsPtr)
-    ClientData instanceData;	/* File state. */
-    Tcl_Interp *interp;		/* For error reporting - can be NULL. */
-    CONST char *optionName;	/* Option to get. */
-    Tcl_DString *dsPtr;		/* Where to store value(s). */
+TtyGetOptionProc(ClientData instanceData, Tcl_Interp * interp, CONST char * optionName, Tcl_DString * dsPtr)
 {
     FileState *fsPtr = (FileState *) instanceData;
     unsigned int len;
@@ -1307,8 +1259,7 @@ static struct {int baud; unsigned long speed;} speeds[] = {
  */
 
 static unsigned long
-TtyGetSpeed(baud)
-    int baud;			/* The baud rate to look up. */
+TtyGetSpeed(int baud)
 {
     int bestIdx, bestDiff, i, diff;
 
@@ -1352,8 +1303,7 @@ TtyGetSpeed(baud)
  */
 
 static int
-TtyGetBaud(speed)
-    unsigned long speed;	/* Speed mask value to look up. */
+TtyGetBaud(unsigned long speed)
 {
     int i;
 
@@ -1385,11 +1335,7 @@ TtyGetBaud(speed)
  */
 
 static void
-TtyGetAttributes(fd, ttyPtr)
-    int fd;			/* Open file descriptor for serial port to
-				 * be queried. */
-    TtyAttrs *ttyPtr;		/* Buffer filled with serial port
-				 * attributes. */
+TtyGetAttributes(int fd, TtyAttrs * ttyPtr)
 {
     IOSTATE iostate;
     int baud, parity, data, stop;
@@ -1475,11 +1421,7 @@ TtyGetAttributes(fd, ttyPtr)
  */
 
 static void
-TtySetAttributes(fd, ttyPtr)
-    int fd;			/* Open file descriptor for serial port to
-				 * be modified. */
-    TtyAttrs *ttyPtr;		/* Buffer containing new attributes for
-				 * serial port. */
+TtySetAttributes(int fd, TtyAttrs * ttyPtr)
 {
     IOSTATE iostate;
 
@@ -1584,13 +1526,7 @@ TtySetAttributes(fd, ttyPtr)
  */
 
 static int
-TtyParseMode(interp, mode, speedPtr, parityPtr, dataPtr, stopPtr)
-    Tcl_Interp *interp;		/* If non-NULL, interp for error return. */
-    CONST char *mode;		/* Mode string to be parsed. */
-    int *speedPtr;		/* Filled with baud rate from mode string. */
-    int *parityPtr;		/* Filled with parity from mode string. */
-    int *dataPtr;		/* Filled with data bits from mode string. */
-    int *stopPtr;		/* Filled with stop bits from mode string. */
+TtyParseMode(Tcl_Interp * interp, CONST char * mode, int * speedPtr, int * parityPtr, int * dataPtr, int * stopPtr)
 {
     int i, end;
     char parity;
@@ -1670,10 +1606,7 @@ TtyParseMode(interp, mode, speedPtr, parityPtr, dataPtr, stopPtr)
  */
 
 static FileState *
-TtyInit(fd, initialize)
-    int fd;			/* Open file descriptor for serial port to
-				 * be initialized. */
-    int initialize;
+TtyInit(int fd, int initialize)
 {
     TtyState *ttyPtr;
 
@@ -1742,14 +1675,7 @@ TtyInit(fd, initialize)
  */
 
 Tcl_Channel
-TclpOpenFileChannel(interp, pathPtr, mode, permissions)
-    Tcl_Interp *interp;			/* Interpreter for error reporting;
-					 * can be NULL. */
-    Tcl_Obj *pathPtr;			/* Name of file to open. */
-    int mode;				/* POSIX open mode. */
-    int permissions;			/* If the open involves creating a
-					 * file, with what modes to create
-					 * it? */
+TclpOpenFileChannel(Tcl_Interp * interp, Tcl_Obj * pathPtr, int mode, int permissions)
 {
     int fd, channelPermissions;
     FileState *fsPtr;
@@ -1877,10 +1803,7 @@ TclpOpenFileChannel(interp, pathPtr, mode, permissions)
  */
 
 Tcl_Channel
-Tcl_MakeFileChannel(handle, mode)
-    ClientData handle;		/* OS level handle. */
-    int mode;			/* ORed combination of TCL_READABLE and
-				 * TCL_WRITABLE to indicate file mode. */
+Tcl_MakeFileChannel(ClientData handle, int mode)
 {
     FileState *fsPtr;
     char channelName[16 + TCL_INTEGER_SPACE];
@@ -1963,11 +1886,7 @@ Tcl_MakeFileChannel(handle, mode)
 
 	/* ARGSUSED */
 static int
-TcpBlockModeProc(instanceData, mode)
-    ClientData instanceData;		/* Socket state. */
-    int mode;				/* The mode to set. Can be one of
-					 * TCL_MODE_BLOCKING or
-					 * TCL_MODE_NONBLOCKING. */
+TcpBlockModeProc(ClientData instanceData, int mode)
 {
     TcpState *statePtr = (TcpState *) instanceData;
     int setting;
@@ -2021,9 +1940,7 @@ TcpBlockModeProc(instanceData, mode)
  */
 
 static int
-WaitForConnect(statePtr, errorCodePtr)
-    TcpState *statePtr;		/* State of the socket. */
-    int *errorCodePtr;		/* Where to store errors? */
+WaitForConnect(TcpState * statePtr, int * errorCodePtr)
 {
     int timeOut;		/* How long to wait. */
     int state;			/* Of calling TclWaitForFile. */
@@ -2090,12 +2007,7 @@ WaitForConnect(statePtr, errorCodePtr)
 
 	/* ARGSUSED */
 static int
-TcpInputProc(instanceData, buf, bufSize, errorCodePtr)
-    ClientData instanceData;		/* Socket state. */
-    char *buf;				/* Where to store data read. */
-    int bufSize;			/* How much space is available
-					 * in the buffer? */
-    int *errorCodePtr;			/* Where to store error code. */
+TcpInputProc(ClientData instanceData, char * buf, int bufSize, int * errorCodePtr)
 {
     TcpState *statePtr = (TcpState *) instanceData;
     int bytesRead, state;
@@ -2142,11 +2054,7 @@ TcpInputProc(instanceData, buf, bufSize, errorCodePtr)
  */
 
 static int
-TcpOutputProc(instanceData, buf, toWrite, errorCodePtr)
-    ClientData instanceData;		/* Socket state. */
-    CONST char *buf;			/* The data buffer. */
-    int toWrite;			/* How many bytes to write? */
-    int *errorCodePtr;			/* Where to store error code. */
+TcpOutputProc(ClientData instanceData, CONST char * buf, int toWrite, int * errorCodePtr)
 {
     TcpState *statePtr = (TcpState *) instanceData;
     int written;
@@ -2185,9 +2093,7 @@ TcpOutputProc(instanceData, buf, toWrite, errorCodePtr)
 
 	/* ARGSUSED */
 static int
-TcpCloseProc(instanceData, interp)
-    ClientData instanceData;	/* The socket to close. */
-    Tcl_Interp *interp;		/* For error reporting - unused. */
+TcpCloseProc(ClientData instanceData, Tcl_Interp * interp)
 {
     TcpState *statePtr = (TcpState *) instanceData;
     int errorCode = 0;
@@ -2233,15 +2139,7 @@ TcpCloseProc(instanceData, interp)
  */
 
 static int
-TcpGetOptionProc(instanceData, interp, optionName, dsPtr)
-    ClientData instanceData;	 /* Socket state. */
-    Tcl_Interp *interp;		 /* For error reporting - can be NULL. */
-    CONST char *optionName;	 /* Name of the option to
-				  * retrieve the value for, or
-				  * NULL to get all options and
-				  * their values. */
-    Tcl_DString *dsPtr;		 /* Where to store the computed
-				  * value; initialized by caller. */
+TcpGetOptionProc(ClientData instanceData, Tcl_Interp * interp, CONST char * optionName, Tcl_DString * dsPtr)
 {
     TcpState *statePtr = (TcpState *) instanceData;
     struct sockaddr_in sockname;
@@ -2379,11 +2277,7 @@ TcpGetOptionProc(instanceData, interp, optionName, dsPtr)
  */
 
 static void
-TcpWatchProc(instanceData, mask)
-    ClientData instanceData;		/* The socket state. */
-    int mask;				/* Events of interest; an OR-ed
-					 * combination of TCL_READABLE,
-					 * TCL_WRITABLE and TCL_EXCEPTION. */
+TcpWatchProc(ClientData instanceData, int mask)
 {
     TcpState *statePtr = (TcpState *) instanceData;
 
@@ -2424,10 +2318,7 @@ TcpWatchProc(instanceData, mask)
 
 	/* ARGSUSED */
 static int
-TcpGetHandleProc(instanceData, direction, handlePtr)
-    ClientData instanceData;	/* The socket state. */
-    int direction;		/* Not used. */
-    ClientData *handlePtr;	/* Where to store the handle.  */
+TcpGetHandleProc(ClientData instanceData, int direction, ClientData * handlePtr)
 {
     TcpState *statePtr = (TcpState *) instanceData;
 
@@ -2454,18 +2345,7 @@ TcpGetHandleProc(instanceData, direction, handlePtr)
  */
 
 static TcpState *
-CreateSocket(interp, port, host, server, myaddr, myport, async)
-    Tcl_Interp *interp;		/* For error reporting; can be NULL. */
-    int port;			/* Port number to open. */
-    CONST char *host;		/* Name of host on which to open port.
-				 * NULL implies INADDR_ANY */
-    int server;			/* 1 if socket should be a server socket,
-				 * else 0 for a client socket. */
-    CONST char *myaddr;		/* Optional client-side address */
-    int myport;			/* Optional client-side port */
-    int async;			/* If nonzero and creating a client socket,
-				 * attempt to do an async connect. Otherwise
-				 * do a synchronous connect or bind. */
+CreateSocket(Tcl_Interp * interp, int port, CONST char * host, int server, CONST char * myaddr, int myport, int async)
 {
     int status, sock, asyncConnect, curState, origState;
     struct sockaddr_in sockaddr;	/* socket address */
@@ -2631,10 +2511,7 @@ addressError:
  */
 
 static int
-CreateSocketAddress(sockaddrPtr, host, port)
-    struct sockaddr_in *sockaddrPtr;	/* Socket address */
-    CONST char *host;			/* Host.  NULL implies INADDR_ANY */
-    int port;				/* Port number */
+CreateSocketAddress(struct sockaddr_in * sockaddrPtr, CONST char * host, int port)
 {
     struct hostent *hostent;		/* Host database entry */
     struct in_addr addr;		/* For 64/32 bit madness */
@@ -2712,15 +2589,7 @@ CreateSocketAddress(sockaddrPtr, host, port)
  */
 
 Tcl_Channel
-Tcl_OpenTcpClient(interp, port, host, myaddr, myport, async)
-    Tcl_Interp *interp;			/* For error reporting; can be NULL. */
-    int port;				/* Port number to open. */
-    CONST char *host;			/* Host on which to open port. */
-    CONST char *myaddr;			/* Client-side address */
-    int myport;				/* Client-side port */
-    int async;				/* If nonzero, attempt to do an
-					 * asynchronous connect. Otherwise
-					 * we do a blocking connect. */
+Tcl_OpenTcpClient(Tcl_Interp * interp, int port, CONST char * host, CONST char * myaddr, int myport, int async)
 {
     TcpState *statePtr;
     char channelName[16 + TCL_INTEGER_SPACE];
@@ -2766,8 +2635,7 @@ Tcl_OpenTcpClient(interp, port, host, myaddr, myport, async)
  */
 
 Tcl_Channel
-Tcl_MakeTcpClientChannel(sock)
-    ClientData sock;		/* The socket to wrap up into a channel. */
+Tcl_MakeTcpClientChannel(ClientData sock)
 {
     return MakeTcpClientChannelMode(sock, (TCL_READABLE | TCL_WRITABLE));
 }
@@ -2790,10 +2658,7 @@ Tcl_MakeTcpClientChannel(sock)
  */
 
 static Tcl_Channel
-MakeTcpClientChannelMode(sock, mode)
-    ClientData sock;		/* The socket to wrap up into a channel. */
-    int mode;			/* ORed combination of TCL_READABLE and
-				 * TCL_WRITABLE to indicate file mode. */
+MakeTcpClientChannelMode(ClientData sock, int mode)
 {
     TcpState *statePtr;
     char channelName[16 + TCL_INTEGER_SPACE];
@@ -2835,14 +2700,7 @@ MakeTcpClientChannelMode(sock, mode)
  */
 
 Tcl_Channel
-Tcl_OpenTcpServer(interp, port, myHost, acceptProc, acceptProcData)
-    Tcl_Interp *interp;			/* For error reporting - may be
-					 * NULL. */
-    int port;				/* Port number to open. */
-    CONST char *myHost;			/* Name of local host. */
-    Tcl_TcpAcceptProc *acceptProc;	/* Callback for accepting connections
-					 * from new clients. */
-    ClientData acceptProcData;		/* Data for the callback. */
+Tcl_OpenTcpServer(Tcl_Interp * interp, int port, CONST char * myHost, Tcl_TcpAcceptProc * acceptProc, ClientData acceptProcData)
 {
     TcpState *statePtr;
     char channelName[16 + TCL_INTEGER_SPACE];
@@ -2890,9 +2748,7 @@ Tcl_OpenTcpServer(interp, port, myHost, acceptProc, acceptProcData)
 
 	/* ARGSUSED */
 static void
-TcpAccept(data, mask)
-    ClientData data;			/* Callback token. */
-    int mask;				/* Not used. */
+TcpAccept(ClientData data, int mask)
 {
     TcpState *sockState;		/* Client data of server socket. */
     int newsock;			/* The new client socket */
@@ -2956,8 +2812,7 @@ TcpAccept(data, mask)
  */
 
 Tcl_Channel
-TclpGetDefaultStdChannel(type)
-    int type;			/* One of TCL_STDIN, TCL_STDOUT, TCL_STDERR. */
+TclpGetDefaultStdChannel(int type)
 {
     Tcl_Channel channel = NULL;
     int fd = 0;			/* Initializations needed to prevent */
@@ -3047,17 +2902,7 @@ TclpGetDefaultStdChannel(type)
  */
 
 int
-Tcl_GetOpenFile(interp, string, forWriting, checkUsage, filePtr)
-    Tcl_Interp *interp;		/* Interpreter in which to find file. */
-    CONST char *string;		/* String that identifies file. */
-    int forWriting;		/* 1 means the file is going to be used
-				 * for writing, 0 means for reading. */
-    int checkUsage;		/* 1 means verify that the file was opened
-				 * in a mode that allows the access specified
-				 * by "forWriting". Ignored, we always
-				 * check that the channel is open for the
-				 * requested mode. */
-    ClientData *filePtr;	/* Store pointer to FILE structure here. */
+Tcl_GetOpenFile(Tcl_Interp * interp, CONST char * string, int forWriting, int checkUsage, ClientData * filePtr)
 {
     Tcl_Channel chan;
     int chanMode;
@@ -3145,16 +2990,7 @@ Tcl_GetOpenFile(interp, string, forWriting, checkUsage, filePtr)
  */
 
 int
-TclUnixWaitForFile(fd, mask, timeout)
-    int fd;			/* Handle for file on which to wait. */
-    int mask;			/* What to wait for: OR'ed combination of
-				 * TCL_READABLE, TCL_WRITABLE, and
-				 * TCL_EXCEPTION. */
-    int timeout;		/* Maximum amount of time to wait for one
-				 * of the conditions in mask to occur, in
-				 * milliseconds.  A value of 0 means don't
-				 * wait at all, and a value of -1 means
-				 * wait forever. */
+TclUnixWaitForFile(int fd, int mask, int timeout)
 {
     Tcl_Time abortTime, now;
     struct timeval blockTime, *timeoutPtr;
@@ -3289,10 +3125,7 @@ TclUnixWaitForFile(fd, mask, timeout)
  */
 
 void
-TclpCutFileChannel(chan)
-    Tcl_Channel chan;			/* The channel being removed. Must
-                                         * not be referenced in any
-                                         * interpreter. */
+TclpCutFileChannel(Tcl_Channel chan)
 {
 #ifdef DEPRECATED
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
@@ -3345,10 +3178,7 @@ TclpCutFileChannel(chan)
  */
 
 void
-TclpSpliceFileChannel(chan)
-    Tcl_Channel chan;			/* The channel being removed. Must
-                                         * not be referenced in any
-                                         * interpreter. */
+TclpSpliceFileChannel(Tcl_Channel chan)
 {
 #ifdef DEPRECATED
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);

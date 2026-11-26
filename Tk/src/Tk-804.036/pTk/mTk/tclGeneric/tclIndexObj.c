@@ -95,15 +95,7 @@ typedef struct {
  */
 
 int
-Tcl_GetIndexFromObj(interp, objPtr, tablePtr, msg, flags, indexPtr)
-    Tcl_Interp *interp; 	/* Used for error reporting if not NULL. */
-    Tcl_Obj *objPtr;		/* Object containing the string to lookup. */
-    CONST char **tablePtr;	/* Array of strings to compare against the
-				 * value of objPtr; last entry must be NULL
-				 * and there must not be duplicate entries. */
-    CONST char *msg;		/* Identifying word to use in error messages. */
-    int flags;			/* 0 or TCL_EXACT */
-    int *indexPtr;		/* Place to store resulting integer index. */
+Tcl_GetIndexFromObj(Tcl_Interp * interp, Tcl_Obj * objPtr, CONST char ** tablePtr, CONST char * msg, int flags, int * indexPtr)
 {
 
     /*
@@ -314,9 +306,7 @@ Tcl_GetIndexFromObjStruct(interp, objPtr, tablePtr, offset, msg, flags,
  */
 
 static int
-SetIndexFromAny(interp, objPtr)
-    Tcl_Interp *interp;		/* Used for error reporting if not NULL. */
-    register Tcl_Obj *objPtr;	/* The object to convert. */
+SetIndexFromAny(Tcl_Interp * interp, register Tcl_Obj * objPtr)
 {
     Tcl_AppendToObj(Tcl_GetObjResult(interp),
 	    "can't convert value to index except via Tcl_GetIndexFromObj API",
@@ -434,16 +424,7 @@ FreeIndex(Tcl_Obj * objPtr)
  */
 
 void
-Tcl_WrongNumArgs(interp, objc, objv, message)
-    Tcl_Interp *interp;			/* Current interpreter. */
-    int objc;				/* Number of arguments to print
-					 * from objv. */
-    Tcl_Obj *CONST objv[];		/* Initial argument objects, which
-					 * should be included in the error
-					 * message. */
-    CONST char *message;		/* Error message to print after the
-					 * leading objects in objv. The
-					 * message may be NULL. */
+Tcl_WrongNumArgs(Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[], CONST char * message)
 {
     Tcl_Obj *objPtr;
     int i;

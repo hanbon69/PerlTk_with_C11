@@ -83,13 +83,7 @@ static pthread_mutex_t *allocLockPtr = &allocLock;
  */
 
 int
-Tcl_CreateThread(idPtr, proc, clientData, stackSize, flags)
-    Tcl_ThreadId *idPtr;		/* Return, the ID of the thread */
-    Tcl_ThreadCreateProc proc;		/* Main() function of the thread */
-    ClientData clientData;		/* The one argument to Main() */
-    int stackSize;			/* Size of stack for the new thread */
-    int flags;				/* Flags controlling behaviour of
-					 * the new thread */
+Tcl_CreateThread(Tcl_ThreadId * idPtr, Tcl_ThreadCreateProc proc, ClientData clientData, int stackSize, int flags)
 {
 #ifdef TCL_THREADS
     pthread_attr_t attr;
@@ -161,11 +155,7 @@ Tcl_CreateThread(idPtr, proc, clientData, stackSize, flags)
  */
 
 int
-Tcl_JoinThread(threadId, state)
-    Tcl_ThreadId threadId; /* Id of the thread to wait upon */
-    int*     state;	   /* Reference to the storage the result
-			    * of the thread we wait upon will be
-			    * written into. */
+Tcl_JoinThread(Tcl_ThreadId threadId, int* state)
 {
 #ifdef TCL_THREADS
     int result;
@@ -391,8 +381,7 @@ Tcl_GetAllocMutex()
  */
 
 void
-Tcl_MutexLock(mutexPtr)
-    Tcl_Mutex *mutexPtr;	/* Really (pthread_mutex_t **) */
+Tcl_MutexLock(Tcl_Mutex * mutexPtr)
 {
     pthread_mutex_t *pmutexPtr;
     if (*mutexPtr == NULL) {
@@ -432,8 +421,7 @@ Tcl_MutexLock(mutexPtr)
  */
 
 void
-Tcl_MutexUnlock(mutexPtr)
-    Tcl_Mutex *mutexPtr;	/* Really (pthread_mutex_t **) */
+Tcl_MutexUnlock(Tcl_Mutex * mutexPtr)
 {
     pthread_mutex_t *pmutexPtr = *(pthread_mutex_t **)mutexPtr;
     pthread_mutex_unlock(pmutexPtr);
@@ -496,9 +484,7 @@ TclpFinalizeMutex(Tcl_Mutex * mutexPtr)
  */
 
 void
-TclpThreadDataKeyInit(keyPtr)
-    Tcl_ThreadDataKey *keyPtr;	/* Identifier for the data chunk,
-				 * really (pthread_key_t **) */
+TclpThreadDataKeyInit(Tcl_ThreadDataKey * keyPtr)
 {
     pthread_key_t *pkeyPtr;
 
@@ -530,9 +516,7 @@ TclpThreadDataKeyInit(keyPtr)
  */
 
 VOID *
-TclpThreadDataKeyGet(keyPtr)
-    Tcl_ThreadDataKey *keyPtr;	/* Identifier for the data chunk,
-				 * really (pthread_key_t **) */
+TclpThreadDataKeyGet(Tcl_ThreadDataKey * keyPtr)
 {
     pthread_key_t *pkeyPtr = *(pthread_key_t **)keyPtr;
     if (pkeyPtr == NULL) {
@@ -561,10 +545,7 @@ TclpThreadDataKeyGet(keyPtr)
  */
 
 void
-TclpThreadDataKeySet(keyPtr, data)
-    Tcl_ThreadDataKey *keyPtr;	/* Identifier for the data chunk,
-				 * really (pthread_key_t **) */
-    VOID *data;			/* Thread local storage */
+TclpThreadDataKeySet(Tcl_ThreadDataKey * keyPtr, VOID * data)
 {
     pthread_key_t *pkeyPtr = *(pthread_key_t **)keyPtr;
     pthread_setspecific(*pkeyPtr, data);
@@ -659,10 +640,7 @@ TclpFinalizeThreadDataKey(Tcl_ThreadDataKey * keyPtr)
  */
 
 void
-Tcl_ConditionWait(condPtr, mutexPtr, timePtr)
-    Tcl_Condition *condPtr;	/* Really (pthread_cond_t **) */
-    Tcl_Mutex *mutexPtr;	/* Really (pthread_mutex_t **) */
-    Tcl_Time *timePtr;		/* Timeout on waiting period */
+Tcl_ConditionWait(Tcl_Condition * condPtr, Tcl_Mutex * mutexPtr, Tcl_Time * timePtr)
 {
     pthread_cond_t *pcondPtr;
     pthread_mutex_t *pmutexPtr;

@@ -106,13 +106,7 @@ static int	NextBitmapWord _ANSI_ARGS_((ParseInfo *parseInfoPtr));
  *----------------------------------------------------------------------
  */
 static int
-ObjMatchXBM(data, format, widthPtr, heightPtr, interp)
-    Tcl_Obj *data;		/* The data supplied by the image */
-    Tcl_Obj *format;		/* User-specified format string, or NULL. */
-    int *widthPtr, *heightPtr;	/* The dimensions of the image are
-				 * returned here if the file is a valid
-				 * raw XBM file. */
-    Tcl_Interp *interp;
+ObjMatchXBM(Tcl_Obj * data, Tcl_Obj * format, int * widthPtr, int * heightPtr, Tcl_Interp * interp)
 {
     ParseInfo parseInfo;
 
@@ -144,14 +138,7 @@ ObjMatchXBM(data, format, widthPtr, heightPtr, interp)
  */
 
 static int
-ChnMatchXBM(chan, fileName, format, widthPtr, heightPtr, interp)
-    Tcl_Channel chan;		/* The image channel, open for reading. */
-    Tcl_Obj *fileName;		/* The name of the image file. */
-    Tcl_Obj *format;		/* User-specified format object, or NULL. */
-    int *widthPtr, *heightPtr;	/* The dimensions of the image are
-				 * returned here if the file is a valid
-				 * raw XBM file. */
-    Tcl_Interp *interp;
+ChnMatchXBM(Tcl_Channel chan, Tcl_Obj * fileName, Tcl_Obj * format, int * widthPtr, int * heightPtr, Tcl_Interp * interp)
 {
     ParseInfo parseInfo;
 
@@ -395,9 +382,7 @@ ObjReadXBM(interp, data, format, imageHandle, destX, destY,
  */
 
 static int
-NextBitmapWord(parseInfoPtr)
-    ParseInfo *parseInfoPtr;		/* Describes what we're reading
-					 * and where we are in it. */
+NextBitmapWord(ParseInfo * parseInfoPtr)
 {
     char *dst, buf;
     int num;
@@ -432,10 +417,7 @@ NextBitmapWord(parseInfoPtr)
 }
 
 static int
-ReadXBMFileHeader(pi, widthPtr, heightPtr)
-    ParseInfo *pi;
-    int *widthPtr, *heightPtr;	/* The dimensions of the image are
-				 * returned here. */
+ReadXBMFileHeader(ParseInfo * pi, int * widthPtr, int * heightPtr)
 {
     int width, height, hotX, hotY;
     char *end;

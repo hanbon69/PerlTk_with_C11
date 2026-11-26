@@ -244,10 +244,7 @@ struct TransformChannelData {
 
 	/* ARGSUSED */
 int
-TclChannelTransform(interp, chan, cmdObjPtr)
-    Tcl_Interp	*interp;	/* Interpreter for result. */
-    Tcl_Channel chan;		/* Channel to transform. */
-    Tcl_Obj	*cmdObjPtr;	/* Script to use for transform. */
+TclChannelTransform(Tcl_Interp * interp, Tcl_Channel chan, Tcl_Obj * cmdObjPtr)
 {
     Channel			*chanPtr;	/* The actual channel. */
     ChannelState		*statePtr;	/* state info for channel */
@@ -360,18 +357,7 @@ TclChannelTransform(interp, chan, cmdObjPtr)
  */
 
 static int
-ExecuteCallback (dataPtr, interp, op, buf, bufLen, transmit, preserve)
-    TransformChannelData* dataPtr;  /* Transformation with the callback */
-    Tcl_Interp*           interp;   /* Current interpreter, possibly NULL */
-    unsigned char*        op;       /* Operation invoking the callback */
-    unsigned char*        buf;      /* Buffer to give to the script. */
-    int			  bufLen;   /* Ands its length */
-    int                   transmit; /* Flag, determines whether the result
-				     * of the callback is sent to the
-				     * underlying channel or not. */
-    int                   preserve; /* Flag. If true the procedure will
-				     * preserver the result state of all
-				     * accessed interpreters. */
+ExecuteCallback (TransformChannelData* dataPtr, Tcl_Interp* interp, unsigned char* op, unsigned char* buf, int bufLen, int transmit, int preserve)
 {
     /*
      * Step 1, create the complete command to execute. Do this by appending
@@ -526,9 +512,7 @@ ExecuteCallback (dataPtr, interp, op, buf, bufLen, transmit, preserve)
  */
 
 static int
-TransformBlockModeProc (instanceData, mode)
-    ClientData  instanceData; /* State of transformation */
-    int         mode;         /* New blocking mode */
+TransformBlockModeProc (ClientData instanceData, int mode)
 {
     TransformChannelData* dataPtr = (TransformChannelData*) instanceData;
 
@@ -838,11 +822,7 @@ TransformOutputProc (ClientData instanceData, CONST char* buf, int toWrite, int*
  */
 
 static int
-TransformSeekProc (instanceData, offset, mode, errorCodePtr)
-    ClientData  instanceData;	/* The channel to manipulate */
-    long	offset;		/* Size of movement. */
-    int         mode;		/* How to move */
-    int*        errorCodePtr;	/* Location of error flag. */
+TransformSeekProc (ClientData instanceData, long offset, int mode, int* errorCodePtr)
 {
     TransformChannelData* dataPtr	= (TransformChannelData*) instanceData;
     Tcl_Channel           parent        = Tcl_GetStackedChannel(dataPtr->self);
@@ -902,11 +882,7 @@ TransformSeekProc (instanceData, offset, mode, errorCodePtr)
  */
 
 static Tcl_WideInt
-TransformWideSeekProc (instanceData, offset, mode, errorCodePtr)
-    ClientData  instanceData;	/* The channel to manipulate */
-    Tcl_WideInt offset;		/* Size of movement. */
-    int         mode;		/* How to move */
-    int*        errorCodePtr;	/* Location of error flag. */
+TransformWideSeekProc (ClientData instanceData, Tcl_WideInt offset, int mode, int* errorCodePtr)
 {
     TransformChannelData* dataPtr =
 	(TransformChannelData*) instanceData;
@@ -1071,9 +1047,7 @@ TransformGetOptionProc (ClientData instanceData, Tcl_Interp* interp, CONST char*
  */
 	/* ARGSUSED */
 static void
-TransformWatchProc (instanceData, mask)
-    ClientData instanceData;	/* Channel to watch */
-    int        mask;		/* Events of interest */
+TransformWatchProc (ClientData instanceData, int mask)
 {
     /* The caller expressed interest in events occuring for this
      * channel. We are forwarding the call to the underlying
@@ -1145,10 +1119,7 @@ TransformWatchProc (instanceData, mask)
  *------------------------------------------------------*
  */
 static int
-TransformGetFileHandleProc (instanceData, direction, handlePtr)
-    ClientData  instanceData;	/* Channel to query */
-    int         direction;	/* Direction of interest */
-    ClientData* handlePtr;	/* Place to store the handle into */
+TransformGetFileHandleProc (ClientData instanceData, int direction, ClientData* handlePtr)
 {
     /*
      * Return the handle belonging to parent channel.
@@ -1181,9 +1152,7 @@ TransformGetFileHandleProc (instanceData, direction, handlePtr)
  */
 
 static int
-TransformNotifyProc (clientData, mask)
-    ClientData	   clientData; /* The state of the notified transformation */
-    int		   mask;       /* The mask of occuring events */
+TransformNotifyProc (ClientData clientData, int mask)
 {
     TransformChannelData* dataPtr = (TransformChannelData*) clientData;
 
@@ -1227,8 +1196,7 @@ TransformNotifyProc (clientData, mask)
  */
 
 static void
-TransformChannelHandlerTimer (clientData)
-    ClientData clientData; /* Transformation to query */
+TransformChannelHandlerTimer (ClientData clientData)
 {
     TransformChannelData* dataPtr = (TransformChannelData*) clientData;
 
@@ -1264,8 +1232,7 @@ TransformChannelHandlerTimer (clientData)
  */
 
 static void
-ResultClear (r)
-    ResultBuffer* r; /* Reference to the buffer to clear out */
+ResultClear (ResultBuffer* r)
 {
     r->used = 0;
 
@@ -1295,8 +1262,7 @@ ResultClear (r)
  */
 
 static void
-ResultInit (r)
-    ResultBuffer* r; /* Reference to the structure to initialize */
+ResultInit (ResultBuffer* r)
 {
     r->used      = 0;
     r->allocated = 0;
@@ -1320,8 +1286,7 @@ ResultInit (r)
  */
 
 static int
-ResultLength (r)
-    ResultBuffer* r; /* The structure to query */
+ResultLength (ResultBuffer* r)
 {
     return r->used;
 }
@@ -1347,10 +1312,7 @@ ResultLength (r)
  */
 
 static int
-ResultCopy (r, buf, toRead)
-    ResultBuffer*  r;      /* The buffer to read from */
-    unsigned char* buf;    /* The buffer to copy into */
-    int		   toRead; /* Number of requested bytes */
+ResultCopy (ResultBuffer* r, unsigned char* buf, int toRead)
 {
     if (r->used == 0) {
         /* Nothing to copy in the case of an empty buffer.
@@ -1410,10 +1372,7 @@ ResultCopy (r, buf, toRead)
  */
 
 static void
-ResultAdd (r, buf, toWrite)
-    ResultBuffer*  r;       /* The buffer to extend */
-    unsigned char* buf;     /* The buffer to read from */
-    int		   toWrite; /* The number of bytes in 'buf' */
+ResultAdd (ResultBuffer* r, unsigned char* buf, int toWrite)
 {
     if ((r->used + toWrite) > r->allocated) {
         /* Extension of the internal buffer is required.

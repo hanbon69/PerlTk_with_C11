@@ -67,15 +67,7 @@ static void		GCInit _ANSI_ARGS_((TkDisplay *dispPtr));
  */
 
 GC
-Tk_GetGC(tkwin, valueMask, valuePtr)
-    Tk_Window tkwin;		/* Window in which GC will be used. */
-    register unsigned long valueMask;
-				/* 1 bits correspond to values specified
-				 * in *valuesPtr;  other values are set
-				 * from defaults. */
-    register XGCValues *valuePtr;
-				/* Values are specified here for bits set
-				 * in valueMask. */
+Tk_GetGC(Tk_Window tkwin, register unsigned long valueMask, register XGCValues * valuePtr)
 {
     ValueKey valueKey;
     Tcl_HashEntry *valueHashPtr, *idHashPtr;
@@ -289,9 +281,7 @@ Tk_GetGC(tkwin, valueMask, valuePtr)
  */
 
 void
-Tk_FreeGC(display, gc)
-    Display *display;		/* Display for which gc was allocated. */
-    GC gc;			/* Graphics context to be released. */
+Tk_FreeGC(Display * display, GC gc)
 {
     Tcl_HashEntry *idHashPtr;
     register TkGC *gcPtr;
@@ -343,8 +333,7 @@ Tk_FreeGC(display, gc)
  */
 
 void
-TkGCCleanup(dispPtr)
-    TkDisplay *dispPtr;	/* display to clean up resources in */
+TkGCCleanup(TkDisplay * dispPtr)
 {
     Tcl_HashEntry *entryPtr;
     Tcl_HashSearch search;

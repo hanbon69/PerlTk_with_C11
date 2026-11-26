@@ -133,11 +133,7 @@ Tix_GrFreeSortItems(WidgetPtr wPtr, Tix_GrSortItem * items, int numItems)
 }
 
 int
-Tix_GrSort(clientData, interp, argc, argv)
-    ClientData clientData;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_GrSort(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
     int i, axis, otherAxis, start, end;
@@ -352,8 +348,7 @@ Tix_GrSort(clientData, interp, argc, argv)
  */
 
 static int
-SortCompareProc(first, second)
-    CONST VOID *first, *second;		/* Elements to be compared. */
+SortCompareProc(CONST VOID * first, CONST VOID * second)
 {
     int order;
     Tcl_Obj * firstString  = ((Tix_GrSortItem*)first )->data;

@@ -91,8 +91,7 @@ TkpCreateScrollbar(Tk_Window tkwin)
  */
 
 void
-TkpDisplayScrollbar(clientData)
-    ClientData clientData;	/* Information about window. */
+TkpDisplayScrollbar(ClientData clientData)
 {
     register TkScrollbar *scrollPtr = (TkScrollbar *) clientData;
     register Tk_Window tkwin = scrollPtr->tkwin;
@@ -273,9 +272,7 @@ TkpDisplayScrollbar(clientData)
  */
 
 extern void
-TkpComputeScrollbarGeometry(scrollPtr)
-    register TkScrollbar *scrollPtr;	/* Scrollbar whose geometry may
-					 * have changed. */
+TkpComputeScrollbarGeometry(register TkScrollbar * scrollPtr)
 {
     int width, fieldLength;
 
@@ -385,10 +382,7 @@ TkpDestroyScrollbar(TkScrollbar * scrollPtr)
  */
 
 void
-TkpConfigureScrollbar(scrollPtr)
-    register TkScrollbar *scrollPtr;	/* Information about widget;  may or
-					 * may not already have values for
-					 * some fields. */
+TkpConfigureScrollbar(register TkScrollbar * scrollPtr)
 {
     XGCValues gcValues;
     GC new;
@@ -430,10 +424,7 @@ TkpConfigureScrollbar(scrollPtr)
  */
 
 int
-TkpScrollbarPosition(scrollPtr, x, y)
-    register TkScrollbar *scrollPtr;	/* Scrollbar widget record. */
-    int x, y;				/* Coordinates within scrollPtr's
-					 * window. */
+TkpScrollbarPosition(register TkScrollbar * scrollPtr, int x, int y)
 {
     int length, width, tmp;
 

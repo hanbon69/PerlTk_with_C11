@@ -479,13 +479,7 @@ ImgCmpCreate(interp, name, argc, objv, typePtr, master, clientDataPtr)
  *----------------------------------------------------------------------
  */
 static int
-ImgCmpConfigureMaster(masterPtr, argc, argv, flags)
-    CmpMaster *masterPtr;	/* Pointer to data structure describing
-				 * overall bitmap image to (reconfigure). */
-    int argc;			/* Number of entries in argv. */
-    char **argv;		/* Pairs of configuration options for image. */
-    int flags;			/* Flags to pass to Tk_ConfigureWidget,
-				 * such as TK_CONFIG_ARGV_ONLY. */
+ImgCmpConfigureMaster(CmpMaster * masterPtr, int argc, char ** argv, int flags)
 {
     XGCValues gcValues;
     GC newGC;
@@ -554,11 +548,7 @@ ImgCmpConfigureMaster(masterPtr, argc, argv, flags)
  *--------------------------------------------------------------
  */
 static int
-ImgCmpCmd(clientData, interp, argc, argv)
-    ClientData clientData;	/* Information about button widget. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+ImgCmpCmd(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     CmpMaster *masterPtr = (CmpMaster *) clientData;
     int c, code;
@@ -694,10 +684,7 @@ ImgCmpCmd(clientData, interp, argc, argv)
  *----------------------------------------------------------------------
  */
 CmpLine *
-AddNewLine(masterPtr, argc, argv)
-    CmpMaster *masterPtr;
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+AddNewLine(CmpMaster * masterPtr, int argc, char ** argv)
 {
     CmpLine * lPtr = (CmpLine *)ckalloc(sizeof(CmpLine));
 
@@ -738,11 +725,7 @@ AddNewLine(masterPtr, argc, argv)
  *----------------------------------------------------------------------
  */
 CmpBitmapItem *
-AddNewBitmap(masterPtr, line, argc, argv)
-    CmpMaster *masterPtr;
-    CmpLine *line;
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+AddNewBitmap(CmpMaster * masterPtr, CmpLine * line, int argc, char ** argv)
 {
     CmpItemPtr p;
     XGCValues gcValues;
@@ -798,11 +781,7 @@ AddNewBitmap(masterPtr, line, argc, argv)
  *----------------------------------------------------------------------
  */
 CmpImageItem *
-AddNewImage(masterPtr, line, argc, argv)
-    CmpMaster *masterPtr;
-    CmpLine *line;
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+AddNewImage(CmpMaster * masterPtr, CmpLine * line, int argc, char ** argv)
 {
     CmpItemPtr p;
 
@@ -849,11 +828,7 @@ AddNewImage(masterPtr, line, argc, argv)
  *----------------------------------------------------------------------
  */
 CmpSpaceItem *
-AddNewSpace(masterPtr, line, argc, argv)
-    CmpMaster *masterPtr;
-    CmpLine *line;
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+AddNewSpace(CmpMaster * masterPtr, CmpLine * line, int argc, char ** argv)
 {
     CmpItemPtr p;
 
@@ -887,11 +862,7 @@ AddNewSpace(masterPtr, line, argc, argv)
  *----------------------------------------------------------------------
  */
 CmpTextItem *
-AddNewText(masterPtr, line, argc, argv)
-    CmpMaster *masterPtr;
-    CmpLine *line;
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+AddNewText(CmpMaster * masterPtr, CmpLine * line, int argc, char ** argv)
 {
     CmpItemPtr p;
     XGCValues gcValues;
@@ -966,11 +937,7 @@ AddNewText(masterPtr, line, argc, argv)
  *----------------------------------------------------------------------
  */
 static ClientData
-ImgCmpGet(tkwin, masterData)
-    Tk_Window tkwin;		/* Window in which the instance will be
-				 * used. */
-    ClientData masterData;	/* Pointer to our master structure for the
-				 * image. */
+ImgCmpGet(Tk_Window tkwin, ClientData masterData)
 {
     CmpMaster *masterPtr = (CmpMaster *)masterData;
 
@@ -1334,9 +1301,7 @@ static void FreeItem(CmpItemPtr p)
  *----------------------------------------------------------------------
  */
 static void
-ImgCmpFreeResources(masterData)
-    ClientData masterData;	/* Pointer to CmpMaster structure for
-				 * image.  Must not have any more instances. */
+ImgCmpFreeResources(ClientData masterData)
 {
     CmpMaster *masterPtr = (CmpMaster *) masterData;
     CmpLine * lPtr;
@@ -1405,9 +1370,7 @@ ImgCmpFreeResources(masterData)
  *----------------------------------------------------------------------
  */
 static void
-ImgCmpDelete(masterData)
-    ClientData masterData;	/* Pointer to CmpMaster structure for
-				 * image.  Must not have any more instances. */
+ImgCmpDelete(ClientData masterData)
 {
     CmpMaster *masterPtr = (CmpMaster *) masterData;
     ImgCmpFreeResources(masterData);
@@ -1431,9 +1394,7 @@ ImgCmpDelete(masterData)
  *----------------------------------------------------------------------
  */
 static void
-ImgCmpCmdDeletedProc(clientData)
-    ClientData clientData;	/* Pointer to CmpMaster structure for
-				 * image. */
+ImgCmpCmdDeletedProc(ClientData clientData)
 {
     CmpMaster *masterPtr = (CmpMaster *) clientData;
 
@@ -1462,13 +1423,7 @@ ImgCmpCmdDeletedProc(clientData)
  *----------------------------------------------------------------------
  */
 static void
-ImageProc(clientData, x, y, width, height, imgWidth, imgHeight)
-    ClientData clientData;		/* Pointer to widget record. */
-    int x, y;				/* Upper left pixel (within image)
-					 * that must be redisplayed. */
-    int width, height;			/* Dimensions of area to redisplay
-					 * (may be <= 0). */
-    int imgWidth, imgHeight;		/* New dimensions of image. */
+ImageProc(ClientData clientData, int x, int y, int width, int height, int imgWidth, int imgHeight)
 {
     CmpItemPtr p;
 

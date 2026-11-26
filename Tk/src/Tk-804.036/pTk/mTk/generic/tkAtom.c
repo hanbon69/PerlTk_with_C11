@@ -77,10 +77,7 @@ static void	AtomInit _ANSI_ARGS_((TkDisplay *dispPtr));
  */
 
 Atom
-Tk_InternAtom(tkwin, name)
-    Tk_Window tkwin;		/* Window token;  map name to atom
-				 * for this window's display. */
-    CONST char *name;		/* Name to turn into atom. */
+Tk_InternAtom(Tk_Window tkwin, CONST char * name)
 {
     register TkDisplay *dispPtr;
     register Tcl_HashEntry *hPtr;
@@ -128,11 +125,7 @@ Tk_InternAtom(tkwin, name)
  */
 
 CONST char *
-Tk_GetAtomName(tkwin, atom)
-    Tk_Window tkwin;		/* Window token;  map atom to name
-				 * relative to this window's
-				 * display. */
-    Atom atom;			/* Atom whose name is wanted. */
+Tk_GetAtomName(Tk_Window tkwin, Atom atom)
 {
     register TkDisplay *dispPtr;
     register Tcl_HashEntry *hPtr;
@@ -188,8 +181,7 @@ Tk_GetAtomName(tkwin, atom)
  */
 
 static void
-AtomInit(dispPtr)
-    register TkDisplay *dispPtr;	/* Display to initialize. */
+AtomInit(register TkDisplay * dispPtr)
 {
     Tcl_HashEntry *hPtr;
     Atom atom;

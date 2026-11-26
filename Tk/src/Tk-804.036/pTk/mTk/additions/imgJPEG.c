@@ -648,13 +648,7 @@ Imgjpeg_write_scanlines(j_compress_ptr a, JSAMPARRAY b, JDIMENSION c)
  */
 
 static int
-FileMatchJPEG(f, fileName, formatString, widthPtr, heightPtr)
-    FILE *f;			/* The image file, open for reading. */
-    char *fileName;		/* The name of the image file. */
-    char *formatString;		/* User-specified format string, or NULL. */
-    int *widthPtr, *heightPtr;	/* The dimensions of the image are
-				 * returned here if the file is a valid
-				 * JPEG file. */
+FileMatchJPEG(FILE * f, char * fileName, char * formatString, int * widthPtr, int * heightPtr)
 {
     MFile handle;
     handle.data = (char *) f;
@@ -682,13 +676,7 @@ FileMatchJPEG(f, fileName, formatString, widthPtr, heightPtr)
  */
 
 static int
-ChnMatchJPEG(chan, fileName, formatString, widthPtr, heightPtr)
-    Tcl_Channel chan;		/* The image channel, open for reading. */
-    char *fileName;		/* The name of the image file. */
-    char *formatString;		/* User-specified format string, or NULL. */
-    int *widthPtr, *heightPtr;	/* The dimensions of the image are
-				 * returned here if the file is a valid
-				 * JPEG file. */
+ChnMatchJPEG(Tcl_Channel chan, char * fileName, char * formatString, int * widthPtr, int * heightPtr)
 {
     MFile handle;
     handle.data = (char *) chan;
@@ -716,12 +704,7 @@ ChnMatchJPEG(chan, fileName, formatString, widthPtr, heightPtr)
  */
 
 static int
-ObjMatchJPEG(dataObj, formatString, widthPtr, heightPtr)
-    struct Tcl_Obj *dataObj;	/* the object containing the image data */
-    char *formatString;		/* User-specified format string, or NULL. */
-    int *widthPtr, *heightPtr;	/* The dimensions of the image are
-				 * returned here if the string is a valid
-				 * JPEG image. */
+ObjMatchJPEG(struct Tcl_Obj * dataObj, char * formatString, int * widthPtr, int * heightPtr)
 {
     MFile handle;
     ImgReadInit(dataObj, '\377', &handle);
@@ -748,11 +731,7 @@ ObjMatchJPEG(dataObj, formatString, widthPtr, heightPtr)
  */
 
 static int
-CommonMatchJPEG(handle, widthPtr, heightPtr)
-    MFile *handle;		/* the "file" handle */
-    int *widthPtr, *heightPtr;	/* The dimensions of the image are
-				 * returned here if the string is a valid
-				 * JPEG image. */
+CommonMatchJPEG(MFile * handle, int * widthPtr, int * heightPtr)
 {
     char buf[256];
     int i;

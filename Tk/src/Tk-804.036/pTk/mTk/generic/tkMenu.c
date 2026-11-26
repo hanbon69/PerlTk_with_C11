@@ -403,9 +403,7 @@ static Tk_ClassProcs menuClass = {
  */
 
 int
-TkCreateMenuCmd(interp)
-    Tcl_Interp *interp;		/* Interpreter we are creating the
-				 * command in. */
+TkCreateMenuCmd(Tcl_Interp * interp)
 {
     TkMenuOptionTables *optionTablesPtr =
 	    (TkMenuOptionTables *) ckalloc(sizeof(TkMenuOptionTables));
@@ -457,12 +455,7 @@ TkCreateMenuCmd(interp)
 static
 #endif
 int
-MenuCmd(clientData, interp, objc, objv)
-    ClientData clientData;	/* Main window associated with
-				 * interpreter. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int objc;			/* Number of arguments. */
-    Tcl_Obj *CONST objv[];	/* Argument strings. */
+MenuCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
     Tk_Window tkwin = Tk_MainWindow(interp);
     Tk_Window new;
@@ -700,11 +693,7 @@ MenuCmd(clientData, interp, objc, objv)
  */
 
 static int
-MenuWidgetObjCmd(clientData, interp, objc, objv)
-    ClientData clientData;	/* Information about menu widget. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int objc;			/* Number of arguments. */
-    Tcl_Obj *CONST objv[];	/* Argument strings. */
+MenuWidgetObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
     register TkMenu *menuPtr = (TkMenu *) clientData;
     register TkMenuEntry *mePtr;
@@ -1077,11 +1066,7 @@ MenuWidgetObjCmd(clientData, interp, objc, objv)
  */
 
 int
-TkInvokeMenu(interp, menuPtr, index)
-    Tcl_Interp *interp;		/* The interp that the menu lives in. */
-    TkMenu *menuPtr;		/* The menu we are invoking. */
-    int index;			/* The zero based index of the item we
-    				 * are invoking */
+TkInvokeMenu(Tcl_Interp * interp, TkMenu * menuPtr, int index)
 {
     int result = TCL_OK;
     TkMenuEntry *mePtr;
@@ -1177,8 +1162,7 @@ TkInvokeMenu(interp, menuPtr, index)
  */
 
 static void
-DestroyMenuInstance(menuPtr)
-    TkMenu *menuPtr;	/* Info about menu widget. */
+DestroyMenuInstance(TkMenu * menuPtr)
 {
     int i;
     TkMenu *menuInstancePtr;
@@ -1300,8 +1284,7 @@ DestroyMenuInstance(menuPtr)
  */
 
 void
-TkDestroyMenu(menuPtr)
-    TkMenu *menuPtr;	/* Info about menu widget. */
+TkDestroyMenu(TkMenu * menuPtr)
 {
     TkMenu *menuInstancePtr;
     TkMenuTopLevelList *topLevelListPtr, *nextTopLevelPtr;
@@ -1376,9 +1359,7 @@ TkDestroyMenu(menuPtr)
  */
 
 static void
-UnhookCascadeEntry(mePtr)
-    TkMenuEntry *mePtr;			/* The cascade entry we are removing
-					 * from the cascade list. */
+UnhookCascadeEntry(TkMenuEntry * mePtr)
 {
     TkMenuEntry *cascadeEntryPtr;
     TkMenuEntry *prevCascadePtr;
@@ -1457,8 +1438,7 @@ UnhookCascadeEntry(mePtr)
  */
 
 static void
-DestroyMenuEntry(memPtr)
-    char *memPtr;		/* Pointer to entry to be freed. */
+DestroyMenuEntry(char * memPtr)
 {
     register TkMenuEntry *mePtr = (TkMenuEntry *) memPtr;
     TkMenu *menuPtr = mePtr->menuPtr;
@@ -1554,8 +1534,7 @@ DestroyMenuEntry(memPtr)
  */
 
 static void
-MenuWorldChanged(instanceData)
-    ClientData instanceData;	/* Information about widget. */
+MenuWorldChanged(ClientData instanceData)
 {
     TkMenu *menuPtr = (TkMenu *) instanceData;
     int i;
@@ -1589,12 +1568,7 @@ MenuWorldChanged(instanceData)
  */
 
 static int
-ConfigureMenu(interp, menuPtr, objc, objv)
-    Tcl_Interp *interp;		/* Used for error reporting. */
-    register TkMenu *menuPtr;	/* Information about widget;  may or may
-				 * not already have values for some fields. */
-    int objc;			/* Number of valid entries in argv. */
-    Tcl_Obj *CONST objv[];	/* Arguments. */
+ConfigureMenu(Tcl_Interp * interp, register TkMenu * menuPtr, int objc, Tcl_Obj *CONST objv[])
 {
     int i;
     TkMenu *menuListPtr, *cleanupPtr;
@@ -1744,8 +1718,7 @@ ConfigureMenu(interp, menuPtr, objc, objv)
  */
 
 static int
-PostProcessEntry(mePtr)
-    TkMenuEntry *mePtr;			/* The entry we are configuring. */
+PostProcessEntry(TkMenuEntry * mePtr)
 {
     TkMenu *menuPtr = mePtr->menuPtr;
     int index = mePtr->index;
@@ -1962,12 +1935,7 @@ PostProcessEntry(mePtr)
  */
 
 static int
-ConfigureMenuEntry(mePtr, objc, objv)
-    register TkMenuEntry *mePtr;	/* Information about menu entry;  may
-					 * or may not already have values for
-					 * some fields. */
-    int objc;				/* Number of valid entries in argv. */
-    Tcl_Obj *CONST objv[];		/* Arguments. */
+ConfigureMenuEntry(register TkMenuEntry * mePtr, int objc, Tcl_Obj *CONST objv[])
 {
     TkMenu *menuPtr = mePtr->menuPtr;
     Tk_SavedOptions errorStruct;
@@ -2025,13 +1993,7 @@ ConfigureMenuEntry(mePtr, objc, objv)
  */
 
 static int
-ConfigureMenuCloneEntries(interp, menuPtr, index, objc, objv)
-    Tcl_Interp *interp;			/* Used for error reporting. */
-    TkMenu *menuPtr;			/* Information about whole menu. */
-    int index;				/* Index of mePtr within menuPtr's
-					 * entries. */
-    int objc;				/* Number of valid entries in argv. */
-    Tcl_Obj *CONST objv[];		/* Arguments. */
+ConfigureMenuCloneEntries(Tcl_Interp * interp, TkMenu * menuPtr, int index, int objc, Tcl_Obj *CONST objv[])
 {
     TkMenuEntry *mePtr;
     TkMenu *menuListPtr;
@@ -2168,15 +2130,7 @@ ConfigureMenuCloneEntries(interp, menuPtr, index, objc, objv)
  */
 
 int
-TkGetMenuIndex(interp, menuPtr, objPtr, lastOK, indexPtr)
-    Tcl_Interp *interp;		/* For error messages. */
-    TkMenu *menuPtr;		/* Menu for which the index is being
-				 * specified. */
-    Tcl_Obj *objPtr;		/* Specification of an entry in menu.  See
-				 * manual entry for valid .*/
-    int lastOK;			/* Non-zero means its OK to return index
-				 * just *after* last entry. */
-    int *indexPtr;		/* Where to store converted index. */
+TkGetMenuIndex(Tcl_Interp * interp, TkMenu * menuPtr, Tcl_Obj * objPtr, int lastOK, int * indexPtr)
 {
     int i;
     char *string = Tcl_GetStringFromObj(objPtr, NULL);
@@ -2260,8 +2214,7 @@ success:
  */
 
 static void
-MenuCmdDeletedProc(clientData)
-    ClientData clientData;	/* Pointer to widget record for widget. */
+MenuCmdDeletedProc(ClientData clientData)
 {
     TkMenu *menuPtr = (TkMenu *) clientData;
     Tk_Window tkwin = menuPtr->tkwin;
@@ -2302,11 +2255,7 @@ MenuCmdDeletedProc(clientData)
  */
 
 static TkMenuEntry *
-MenuNewEntry(menuPtr, index, type)
-    TkMenu *menuPtr;		/* Menu that will hold the new entry. */
-    int index;			/* Where in the menu the new entry is to
-				 * go. */
-    int type;			/* The type of the new entry. */
+MenuNewEntry(TkMenu * menuPtr, int index, int type)
 {
     TkMenuEntry *mePtr;
     TkMenuEntry **newEntries;
@@ -2398,17 +2347,7 @@ MenuNewEntry(menuPtr, index, type)
  */
 
 static int
-MenuAddOrInsert(interp, menuPtr, indexPtr, objc, objv)
-    Tcl_Interp *interp;			/* Used for error reporting. */
-    TkMenu *menuPtr;			/* Widget in which to create new
-					 * entry. */
-    Tcl_Obj *indexPtr;			/* Object describing index at which
-					 * to insert.  NULL means insert at
-					 * end. */
-    int objc;				/* Number of elements in objv. */
-    Tcl_Obj *CONST objv[];		/* Arguments to command:  first arg
-					 * is type of entry, others are
-					 * config options. */
+MenuAddOrInsert(Tcl_Interp * interp, TkMenu * menuPtr, Tcl_Obj * indexPtr, int objc, Tcl_Obj *CONST objv[])
 {
     int type, index;
     TkMenuEntry *mePtr;
@@ -2547,12 +2486,7 @@ MenuAddOrInsert(interp, menuPtr, indexPtr, objc, objv)
  */
 
 static char *
-MenuVarProc(clientData, interp, name1, name2, flags)
-    ClientData clientData;	/* Information about menu entry. */
-    Tcl_Interp *interp;		/* Interpreter containing variable. */
-    Var name1;			/* First part of variable's name. */
-    CONST char *name2;		/* Second part of variable's name. */
-    int flags;			/* Describes what just happened. */
+MenuVarProc(ClientData clientData, Tcl_Interp * interp, Var name1, CONST char * name2, int flags)
 {
     TkMenuEntry *mePtr = (TkMenuEntry *) clientData;
     TkMenu *menuPtr;
@@ -2629,10 +2563,7 @@ MenuVarProc(clientData, interp, name1, name2, flags)
  */
 
 int
-TkActivateMenuEntry(menuPtr, index)
-    register TkMenu *menuPtr;		/* Menu in which to activate. */
-    int index;				/* Index of entry to activate, or
-					 * -1 to deactivate all entries. */
+TkActivateMenuEntry(register TkMenu * menuPtr, int index)
 {
     register TkMenuEntry *mePtr;
     int result = TCL_OK;
@@ -2725,11 +2656,7 @@ TkPostCommand(TkMenu * menuPtr)
 
 
 static int
-CloneMenu(menuPtr, newMenuNamePtr, newMenuTypePtr)
-    TkMenu *menuPtr;		/* The menu we are going to clone */
-    Tcl_Obj *newMenuNamePtr;	/* The name to give the new menu */
-    Tcl_Obj *newMenuTypePtr;	/* What kind of menu is this, a normal menu
-    				 * a menubar, or a tearoff? */
+CloneMenu(TkMenu * menuPtr, Tcl_Obj * newMenuNamePtr, Tcl_Obj * newMenuTypePtr)
 {
     int returnResult;
     int menuType, i;
@@ -2942,11 +2869,7 @@ error:
  */
 
 static int
-GetIndexFromCoords(interp, menuPtr, string, indexPtr)
-    Tcl_Interp *interp;		/* interp of menu */
-    TkMenu *menuPtr;		/* the menu we are searching */
-    char *string;		/* The @string we are parsing */
-    int *indexPtr;		/* The index of the item that matches */
+GetIndexFromCoords(Tcl_Interp * interp, TkMenu * menuPtr, char * string, int * indexPtr)
 {
     int x, y, i;
     char *p, *end;
@@ -3008,8 +2931,7 @@ GetIndexFromCoords(interp, menuPtr, string, indexPtr)
  */
 
 static void
-RecursivelyDeleteMenu(menuPtr)
-    TkMenu *menuPtr;		/* The menubar instance we are deleting */
+RecursivelyDeleteMenu(TkMenu * menuPtr)
 {
     int i;
     TkMenuEntry *mePtr;
@@ -3054,10 +2976,7 @@ RecursivelyDeleteMenu(menuPtr)
  */
 
 Tcl_Obj *
-TkNewMenuName(interp, parentPtr, menuPtr)
-    Tcl_Interp *interp;		/* The interp the new name has to live in.*/
-    Tcl_Obj *parentPtr;		/* The prefix path of the new name. */
-    TkMenu *menuPtr;		/* The menu we are cloning. */
+TkNewMenuName(Tcl_Interp * interp, Tcl_Obj * parentPtr, TkMenu * menuPtr)
 {
     Tcl_Obj *resultPtr = NULL;	/* Initialization needed only to prevent
 				 * compiler warning. */
@@ -3134,15 +3053,7 @@ TkNewMenuName(interp, parentPtr, menuPtr)
  *----------------------------------------------------------------------
  */
 void
-TkSetWindowMenuBar(interp, tkwin, oldMenuName, menuName)
-    Tcl_Interp *interp;		/* The interpreter the toplevel lives in. */
-    Tk_Window tkwin;		/* The toplevel window */
-    Tcl_Obj *oldMenuName;		/* The name of the menubar previously set in
-    				 * this toplevel. NULL means no menu was
-				 * set previously. */
-    Tcl_Obj *menuName;		/* The name of the new menubar that the
-				 * toplevel needs to be set to. NULL means
-				 * that their is no menu now. */
+TkSetWindowMenuBar(Tcl_Interp * interp, Tk_Window tkwin, Tcl_Obj * oldMenuName, Tcl_Obj * menuName)
 {
     TkMenuTopLevelList *topLevelListPtr, *prevTopLevelPtr;
     TkMenu *menuPtr;
@@ -3301,9 +3212,7 @@ TkSetWindowMenuBar(interp, tkwin, oldMenuName, menuName)
  */
 
 static void
-DestroyMenuHashTable(clientData, interp)
-    ClientData clientData;	/* The menu hash table we are destroying */
-    Tcl_Interp *interp;		/* The interpreter we are destroying */
+DestroyMenuHashTable(ClientData clientData, Tcl_Interp * interp)
 {
     Tcl_DeleteHashTable((Tcl_HashTable *) clientData);
     ckfree((char *) clientData);
@@ -3328,8 +3237,7 @@ DestroyMenuHashTable(clientData, interp)
  */
 
 Tcl_HashTable *
-TkGetMenuHashTable(interp)
-    Tcl_Interp *interp;		/* The interp we need the hash table in.*/
+TkGetMenuHashTable(Tcl_Interp * interp)
 {
     Tcl_HashTable *menuTablePtr;
 
@@ -3365,9 +3273,7 @@ TkGetMenuHashTable(interp)
  */
 
 TkMenuReferences *
-TkCreateMenuReferences(interp, pathName)
-    Tcl_Interp *interp;
-    char *pathName;		/* The path of the menu widget */
+TkCreateMenuReferences(Tcl_Interp * interp, char * pathName)
 {
     Tcl_HashEntry *hashEntryPtr;
     TkMenuReferences *menuRefPtr;
@@ -3409,9 +3315,7 @@ TkCreateMenuReferences(interp, pathName)
  */
 
 TkMenuReferences *
-TkFindMenuReferences(interp, pathName)
-    Tcl_Interp *interp;		/* The interp the menu is living in. */
-    char *pathName;		/* The path of the menu widget */
+TkFindMenuReferences(Tcl_Interp * interp, char * pathName)
 {
     Tcl_HashEntry *hashEntryPtr;
     TkMenuReferences *menuRefPtr = NULL;
@@ -3446,9 +3350,7 @@ TkFindMenuReferences(interp, pathName)
  */
 
 TkMenuReferences *
-TkFindMenuReferencesObj(interp, objPtr)
-    Tcl_Interp *interp;		/* The interp the menu is living in. */
-    Tcl_Obj *objPtr;		/* The path of the menu widget */
+TkFindMenuReferencesObj(Tcl_Interp * interp, Tcl_Obj * objPtr)
 {
     char *pathName = Tcl_GetStringFromObj(objPtr, NULL);
     return TkFindMenuReferences(interp, pathName);
@@ -3474,9 +3376,7 @@ TkFindMenuReferencesObj(interp, objPtr)
  */
 
 int
-TkFreeMenuReferences(menuRefPtr)
-    TkMenuReferences *menuRefPtr;		/* The menu reference to
-						 * free */
+TkFreeMenuReferences(TkMenuReferences * menuRefPtr)
 {
     if ((menuRefPtr->menuPtr == NULL)
     	    && (menuRefPtr->parentEntryPtr == NULL)
@@ -3506,11 +3406,7 @@ TkFreeMenuReferences(menuRefPtr)
  */
 
 static void
-DeleteMenuCloneEntries(menuPtr, first, last)
-    TkMenu *menuPtr;		    /* the menu the command was issued with */
-    int	first;			    /* the zero-based first entry in the set
-				     * of entries to delete. */
-    int last;			    /* the zero-based last entry */
+DeleteMenuCloneEntries(TkMenu * menuPtr, int first, int last)
 {
 
     TkMenu *menuListPtr;

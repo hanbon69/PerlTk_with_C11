@@ -321,10 +321,7 @@ TclFinalizeCompExecEnv()
  */
 
 void
-Tcl_RegisterObjType(typePtr)
-    Tcl_ObjType *typePtr;	/* Information about object type;
-				 * storage must be statically
-				 * allocated (must live forever). */
+Tcl_RegisterObjType(Tcl_ObjType * typePtr)
 {
     register Tcl_HashEntry *hPtr;
     int new;
@@ -375,11 +372,7 @@ Tcl_RegisterObjType(typePtr)
  */
 
 int
-Tcl_AppendAllObjTypes(interp, objPtr)
-    Tcl_Interp *interp;		/* Interpreter used for error reporting. */
-    Tcl_Obj *objPtr;		/* Points to the Tcl object onto which the
-				 * name of each registered type is appended
-				 * as a list element. */
+Tcl_AppendAllObjTypes(Tcl_Interp * interp, Tcl_Obj * objPtr)
 {
     register Tcl_HashEntry *hPtr;
     Tcl_HashSearch search;
@@ -424,8 +417,7 @@ Tcl_AppendAllObjTypes(interp, objPtr)
  */
 
 Tcl_ObjType *
-Tcl_GetObjType(typeName)
-    CONST char *typeName;	/* Name of Tcl object type to look up. */
+Tcl_GetObjType(CONST char * typeName)
 {
     register Tcl_HashEntry *hPtr;
     Tcl_ObjType *typePtr;
@@ -462,10 +454,7 @@ Tcl_GetObjType(typeName)
  */
 
 int
-Tcl_ConvertToType(interp, objPtr, typePtr)
-    Tcl_Interp *interp;		/* Used for error reporting if not NULL. */
-    Tcl_Obj *objPtr;		/* The object to convert. */
-    Tcl_ObjType *typePtr;	/* The target type. */
+Tcl_ConvertToType(Tcl_Interp * interp, Tcl_Obj * objPtr, Tcl_ObjType * typePtr)
 {
     if (objPtr->typePtr == typePtr) {
 	return TCL_OK;
@@ -562,11 +551,7 @@ Tcl_NewObj()
 #ifdef TCL_MEM_DEBUG
 
 Tcl_Obj *
-Tcl_DbNewObj(file, line)
-    register CONST char *file;	/* The name of the source file calling this
-				 * procedure; used for debugging. */
-    register int line;		/* Line number in the source file; used
-				 * for debugging. */
+Tcl_DbNewObj(register CONST char * file, register int line)
 {
     register Tcl_Obj *objPtr;
 
@@ -581,11 +566,7 @@ Tcl_DbNewObj(file, line)
 #else /* if not TCL_MEM_DEBUG */
 
 Tcl_Obj *
-Tcl_DbNewObj(file, line)
-    CONST char *file;		/* The name of the source file calling this
-				 * procedure; used for debugging. */
-    int line;			/* Line number in the source file; used
-				 * for debugging. */
+Tcl_DbNewObj(CONST char * file, int line)
 {
     return Tcl_NewObj();
 }
@@ -669,8 +650,7 @@ TclAllocateFreeObjects()
  */
 
 void
-TclFreeObj(objPtr)
-    register Tcl_Obj *objPtr;	/* The object to be freed. */
+TclFreeObj(register Tcl_Obj * objPtr)
 {
     register Tcl_ObjType *typePtr = objPtr->typePtr;
 
@@ -739,8 +719,7 @@ TclFreeObj(objPtr)
  */
 
 Tcl_Obj *
-Tcl_DuplicateObj(objPtr)
-    register Tcl_Obj *objPtr;		/* The object to duplicate. */
+Tcl_DuplicateObj(register Tcl_Obj * objPtr)
 {
     register Tcl_ObjType *typePtr = objPtr->typePtr;
     register Tcl_Obj *dupPtr;
@@ -786,9 +765,7 @@ Tcl_DuplicateObj(objPtr)
  */
 
 char *
-Tcl_GetString(objPtr)
-    register Tcl_Obj *objPtr;	/* Object whose string rep byte pointer
-				 * should be returned. */
+Tcl_GetString(register Tcl_Obj * objPtr)
 {
     if (objPtr->bytes != NULL) {
 	return objPtr->bytes;
@@ -826,12 +803,7 @@ Tcl_GetString(objPtr)
  */
 
 char *
-Tcl_GetStringFromObj(objPtr, lengthPtr)
-    register Tcl_Obj *objPtr;	/* Object whose string rep byte pointer should
-				 * be returned. */
-    register int *lengthPtr;	/* If non-NULL, the location where the string
-				 * rep's byte array length should * be stored.
-				 * If NULL, no length is stored. */
+Tcl_GetStringFromObj(register Tcl_Obj * objPtr, register int * lengthPtr)
 {
     if (objPtr->bytes == NULL) {
 	if (objPtr->typePtr->updateStringProc == NULL) {
@@ -866,9 +838,7 @@ Tcl_GetStringFromObj(objPtr, lengthPtr)
  */
 
 void
-Tcl_InvalidateStringRep(objPtr)
-     register Tcl_Obj *objPtr;	/* Object whose string rep byte pointer
-				 * should be freed. */
+Tcl_InvalidateStringRep(register Tcl_Obj * objPtr)
 {
     if (objPtr->bytes != NULL) {
 	if (objPtr->bytes != tclEmptyStringRep) {
@@ -905,8 +875,7 @@ Tcl_InvalidateStringRep(objPtr)
 #undef Tcl_NewBooleanObj
 
 Tcl_Obj *
-Tcl_NewBooleanObj(boolValue)
-    register int boolValue;	/* Boolean used to initialize new object. */
+Tcl_NewBooleanObj(register int boolValue)
 {
     return Tcl_DbNewBooleanObj(boolValue, "unknown", 0);
 }
@@ -914,8 +883,7 @@ Tcl_NewBooleanObj(boolValue)
 #else /* if not TCL_MEM_DEBUG */
 
 Tcl_Obj *
-Tcl_NewBooleanObj(boolValue)
-    register int boolValue;	/* Boolean used to initialize new object. */
+Tcl_NewBooleanObj(register int boolValue)
 {
     register Tcl_Obj *objPtr;
 
@@ -957,12 +925,7 @@ Tcl_NewBooleanObj(boolValue)
 #ifdef TCL_MEM_DEBUG
 
 Tcl_Obj *
-Tcl_DbNewBooleanObj(boolValue, file, line)
-    register int boolValue;	/* Boolean used to initialize new object. */
-    CONST char *file;		/* The name of the source file calling this
-				 * procedure; used for debugging. */
-    int line;			/* Line number in the source file; used
-				 * for debugging. */
+Tcl_DbNewBooleanObj(register int boolValue, CONST char * file, int line)
 {
     register Tcl_Obj *objPtr;
 
@@ -977,12 +940,7 @@ Tcl_DbNewBooleanObj(boolValue, file, line)
 #else /* if not TCL_MEM_DEBUG */
 
 Tcl_Obj *
-Tcl_DbNewBooleanObj(boolValue, file, line)
-    register int boolValue;	/* Boolean used to initialize new object. */
-    CONST char *file;		/* The name of the source file calling this
-				 * procedure; used for debugging. */
-    int line;			/* Line number in the source file; used
-				 * for debugging. */
+Tcl_DbNewBooleanObj(register int boolValue, CONST char * file, int line)
 {
     return Tcl_NewBooleanObj(boolValue);
 }
@@ -1007,9 +965,7 @@ Tcl_DbNewBooleanObj(boolValue, file, line)
  */
 
 void
-Tcl_SetBooleanObj(objPtr, boolValue)
-    register Tcl_Obj *objPtr;	/* Object whose internal rep to init. */
-    register int boolValue;	/* Boolean used to set object's value. */
+Tcl_SetBooleanObj(register Tcl_Obj * objPtr, register int boolValue)
 {
     register Tcl_ObjType *oldTypePtr = objPtr->typePtr;
 
@@ -1048,10 +1004,7 @@ Tcl_SetBooleanObj(objPtr, boolValue)
  */
 
 int
-Tcl_GetBooleanFromObj(interp, objPtr, boolPtr)
-    Tcl_Interp *interp; 	/* Used for error reporting if not NULL. */
-    register Tcl_Obj *objPtr;	/* The object from which to get boolean. */
-    register int *boolPtr;	/* Place to store resulting boolean. */
+Tcl_GetBooleanFromObj(Tcl_Interp * interp, register Tcl_Obj * objPtr, register int * boolPtr)
 {
     register int result;
 
@@ -1088,9 +1041,7 @@ Tcl_GetBooleanFromObj(interp, objPtr, boolPtr)
  */
 
 static int
-SetBooleanFromAny(interp, objPtr)
-    Tcl_Interp *interp;		/* Used for error reporting if not NULL. */
-    register Tcl_Obj *objPtr;	/* The object to convert. */
+SetBooleanFromAny(Tcl_Interp * interp, register Tcl_Obj * objPtr)
 {
     Tcl_ObjType *oldTypePtr = objPtr->typePtr;
     char *string, *end;
@@ -1288,8 +1239,7 @@ SetBooleanFromAny(interp, objPtr)
  */
 
 static void
-UpdateStringOfBoolean(objPtr)
-    register Tcl_Obj *objPtr;	/* Int object whose string rep to update. */
+UpdateStringOfBoolean(register Tcl_Obj * objPtr)
 {
     char *s = ckalloc((unsigned) 2);
 
@@ -1325,8 +1275,7 @@ UpdateStringOfBoolean(objPtr)
 #undef Tcl_NewDoubleObj
 
 Tcl_Obj *
-Tcl_NewDoubleObj(dblValue)
-    register double dblValue;	/* Double used to initialize the object. */
+Tcl_NewDoubleObj(register double dblValue)
 {
     return Tcl_DbNewDoubleObj(dblValue, "unknown", 0);
 }
@@ -1334,8 +1283,7 @@ Tcl_NewDoubleObj(dblValue)
 #else /* if not TCL_MEM_DEBUG */
 
 Tcl_Obj *
-Tcl_NewDoubleObj(dblValue)
-    register double dblValue;	/* Double used to initialize the object. */
+Tcl_NewDoubleObj(register double dblValue)
 {
     register Tcl_Obj *objPtr;
 
@@ -1377,12 +1325,7 @@ Tcl_NewDoubleObj(dblValue)
 #ifdef TCL_MEM_DEBUG
 
 Tcl_Obj *
-Tcl_DbNewDoubleObj(dblValue, file, line)
-    register double dblValue;	/* Double used to initialize the object. */
-    CONST char *file;		/* The name of the source file calling this
-				 * procedure; used for debugging. */
-    int line;			/* Line number in the source file; used
-				 * for debugging. */
+Tcl_DbNewDoubleObj(register double dblValue, CONST char * file, int line)
 {
     register Tcl_Obj *objPtr;
 
@@ -1397,12 +1340,7 @@ Tcl_DbNewDoubleObj(dblValue, file, line)
 #else /* if not TCL_MEM_DEBUG */
 
 Tcl_Obj *
-Tcl_DbNewDoubleObj(dblValue, file, line)
-    register double dblValue;	/* Double used to initialize the object. */
-    CONST char *file;		/* The name of the source file calling this
-				 * procedure; used for debugging. */
-    int line;			/* Line number in the source file; used
-				 * for debugging. */
+Tcl_DbNewDoubleObj(register double dblValue, CONST char * file, int line)
 {
     return Tcl_NewDoubleObj(dblValue);
 }
@@ -1427,9 +1365,7 @@ Tcl_DbNewDoubleObj(dblValue, file, line)
  */
 
 void
-Tcl_SetDoubleObj(objPtr, dblValue)
-    register Tcl_Obj *objPtr;	/* Object whose internal rep to init. */
-    register double dblValue;	/* Double used to set the object's value. */
+Tcl_SetDoubleObj(register Tcl_Obj * objPtr, register double dblValue)
 {
     register Tcl_ObjType *oldTypePtr = objPtr->typePtr;
 
@@ -1468,10 +1404,7 @@ Tcl_SetDoubleObj(objPtr, dblValue)
  */
 
 int
-Tcl_GetDoubleFromObj(interp, objPtr, dblPtr)
-    Tcl_Interp *interp; 	/* Used for error reporting if not NULL. */
-    register Tcl_Obj *objPtr;	/* The object from which to get a double. */
-    register double *dblPtr;	/* Place to store resulting double. */
+Tcl_GetDoubleFromObj(Tcl_Interp * interp, register Tcl_Obj * objPtr, register double * dblPtr)
 {
     register int result;
 
@@ -1508,9 +1441,7 @@ Tcl_GetDoubleFromObj(interp, objPtr, dblPtr)
  */
 
 static int
-SetDoubleFromAny(interp, objPtr)
-    Tcl_Interp *interp;		/* Used for error reporting if not NULL. */
-    register Tcl_Obj *objPtr;	/* The object to convert. */
+SetDoubleFromAny(Tcl_Interp * interp, register Tcl_Obj * objPtr)
 {
     Tcl_ObjType *oldTypePtr = objPtr->typePtr;
     char *string, *end;
@@ -1604,8 +1535,7 @@ SetDoubleFromAny(interp, objPtr)
  */
 
 static void
-UpdateStringOfDouble(objPtr)
-    register Tcl_Obj *objPtr;	/* Double obj with string rep to update. */
+UpdateStringOfDouble(register Tcl_Obj * objPtr)
 {
     char buffer[TCL_DOUBLE_SPACE];
     register int len;
@@ -1653,8 +1583,7 @@ UpdateStringOfDouble(objPtr)
 #undef Tcl_NewIntObj
 
 Tcl_Obj *
-Tcl_NewIntObj(intValue)
-    register int intValue;	/* Int used to initialize the new object. */
+Tcl_NewIntObj(register int intValue)
 {
     return Tcl_DbNewLongObj((long)intValue, "unknown", 0);
 }
@@ -1662,8 +1591,7 @@ Tcl_NewIntObj(intValue)
 #else /* if not TCL_MEM_DEBUG */
 
 Tcl_Obj *
-Tcl_NewIntObj(intValue)
-    register int intValue;	/* Int used to initialize the new object. */
+Tcl_NewIntObj(register int intValue)
 {
     register Tcl_Obj *objPtr;
 
@@ -1695,9 +1623,7 @@ Tcl_NewIntObj(intValue)
  */
 
 void
-Tcl_SetIntObj(objPtr, intValue)
-    register Tcl_Obj *objPtr;	/* Object whose internal rep to init. */
-    register int intValue;	/* Integer used to set object's value. */
+Tcl_SetIntObj(register Tcl_Obj * objPtr, register int intValue)
 {
     register Tcl_ObjType *oldTypePtr = objPtr->typePtr;
 
@@ -1741,10 +1667,7 @@ Tcl_SetIntObj(objPtr, intValue)
  */
 
 int
-Tcl_GetIntFromObj(interp, objPtr, intPtr)
-    Tcl_Interp *interp; 	/* Used for error reporting if not NULL. */
-    register Tcl_Obj *objPtr;	/* The object from which to get a int. */
-    register int *intPtr;	/* Place to store resulting int. */
+Tcl_GetIntFromObj(Tcl_Interp * interp, register Tcl_Obj * objPtr, register int * intPtr)
 {
     register long l;
     int result;
@@ -1789,9 +1712,7 @@ Tcl_GetIntFromObj(interp, objPtr, intPtr)
  */
 
 static int
-SetIntFromAny(interp, objPtr)
-    Tcl_Interp *interp;		/* Used for error reporting if not NULL. */
-    register Tcl_Obj *objPtr;	/* The object to convert. */
+SetIntFromAny(Tcl_Interp * interp, register Tcl_Obj * objPtr)
 {
     Tcl_ObjType *oldTypePtr = objPtr->typePtr;
     char *string, *end;
@@ -1902,8 +1823,7 @@ SetIntFromAny(interp, objPtr)
  */
 
 static void
-UpdateStringOfInt(objPtr)
-    register Tcl_Obj *objPtr;	/* Int object whose string rep to update. */
+UpdateStringOfInt(register Tcl_Obj * objPtr)
 {
     char buffer[TCL_INTEGER_SPACE];
     register int len;
@@ -1949,9 +1869,7 @@ UpdateStringOfInt(objPtr)
 #undef Tcl_NewLongObj
 
 Tcl_Obj *
-Tcl_NewLongObj(longValue)
-    register long longValue;	/* Long integer used to initialize the
-				 * new object. */
+Tcl_NewLongObj(register long longValue)
 {
     return Tcl_DbNewLongObj(longValue, "unknown", 0);
 }
@@ -1959,9 +1877,7 @@ Tcl_NewLongObj(longValue)
 #else /* if not TCL_MEM_DEBUG */
 
 Tcl_Obj *
-Tcl_NewLongObj(longValue)
-    register long longValue;	/* Long integer used to initialize the
-				 * new object. */
+Tcl_NewLongObj(register long longValue)
 {
     register Tcl_Obj *objPtr;
 
@@ -2010,13 +1926,7 @@ Tcl_NewLongObj(longValue)
 #ifdef TCL_MEM_DEBUG
 
 Tcl_Obj *
-Tcl_DbNewLongObj(longValue, file, line)
-    register long longValue;	/* Long integer used to initialize the
-				 * new object. */
-    CONST char *file;		/* The name of the source file calling this
-				 * procedure; used for debugging. */
-    int line;			/* Line number in the source file; used
-				 * for debugging. */
+Tcl_DbNewLongObj(register long longValue, CONST char * file, int line)
 {
     register Tcl_Obj *objPtr;
 
@@ -2031,13 +1941,7 @@ Tcl_DbNewLongObj(longValue, file, line)
 #else /* if not TCL_MEM_DEBUG */
 
 Tcl_Obj *
-Tcl_DbNewLongObj(longValue, file, line)
-    register long longValue;	/* Long integer used to initialize the
-				 * new object. */
-    CONST char *file;		/* The name of the source file calling this
-				 * procedure; used for debugging. */
-    int line;			/* Line number in the source file; used
-				 * for debugging. */
+Tcl_DbNewLongObj(register long longValue, CONST char * file, int line)
 {
     return Tcl_NewLongObj(longValue);
 }
@@ -2062,10 +1966,7 @@ Tcl_DbNewLongObj(longValue, file, line)
  */
 
 void
-Tcl_SetLongObj(objPtr, longValue)
-    register Tcl_Obj *objPtr;	/* Object whose internal rep to init. */
-    register long longValue;	/* Long integer used to initialize the
-				 * object's value. */
+Tcl_SetLongObj(register Tcl_Obj * objPtr, register long longValue)
 {
     register Tcl_ObjType *oldTypePtr = objPtr->typePtr;
 
@@ -2104,10 +2005,7 @@ Tcl_SetLongObj(objPtr, longValue)
  */
 
 int
-Tcl_GetLongFromObj(interp, objPtr, longPtr)
-    Tcl_Interp *interp; 	/* Used for error reporting if not NULL. */
-    register Tcl_Obj *objPtr;	/* The object from which to get a long. */
-    register long *longPtr;	/* Place to store resulting long. */
+Tcl_GetLongFromObj(Tcl_Interp * interp, register Tcl_Obj * objPtr, register long * longPtr)
 {
     register int result;
 
@@ -2143,9 +2041,7 @@ Tcl_GetLongFromObj(interp, objPtr, longPtr)
  */
 
 static int
-SetWideIntFromAny(interp, objPtr)
-    Tcl_Interp *interp;		/* Used for error reporting if not NULL. */
-    register Tcl_Obj *objPtr;	/* The object to convert. */
+SetWideIntFromAny(Tcl_Interp * interp, register Tcl_Obj * objPtr)
 {
 #ifndef TCL_WIDE_INT_IS_LONG
     Tcl_ObjType *oldTypePtr = objPtr->typePtr;
@@ -2263,8 +2159,7 @@ SetWideIntFromAny(interp, objPtr)
 
 #ifndef TCL_WIDE_INT_IS_LONG
 static void
-UpdateStringOfWideInt(objPtr)
-    register Tcl_Obj *objPtr;	/* Int object whose string rep to update. */
+UpdateStringOfWideInt(register Tcl_Obj * objPtr)
 {
     char buffer[TCL_INTEGER_SPACE+2];
     register unsigned len;
@@ -2313,9 +2208,7 @@ UpdateStringOfWideInt(objPtr)
 #undef Tcl_NewWideIntObj
 
 Tcl_Obj *
-Tcl_NewWideIntObj(wideValue)
-    register Tcl_WideInt wideValue;	/* Wide integer used to initialize
-					 * the new object. */
+Tcl_NewWideIntObj(register Tcl_WideInt wideValue)
 {
     return Tcl_DbNewWideIntObj(wideValue, "unknown", 0);
 }
@@ -2323,9 +2216,7 @@ Tcl_NewWideIntObj(wideValue)
 #else /* if not TCL_MEM_DEBUG */
 
 Tcl_Obj *
-Tcl_NewWideIntObj(wideValue)
-    register Tcl_WideInt wideValue;	/* Wide integer used to initialize
-					 * the new object. */
+Tcl_NewWideIntObj(register Tcl_WideInt wideValue)
 {
     register Tcl_Obj *objPtr;
 
@@ -2375,14 +2266,7 @@ Tcl_NewWideIntObj(wideValue)
 #ifdef TCL_MEM_DEBUG
 
 Tcl_Obj *
-Tcl_DbNewWideIntObj(wideValue, file, line)
-    register Tcl_WideInt wideValue;	/* Wide integer used to initialize
-					 * the new object. */
-    CONST char *file;			/* The name of the source file
-					 * calling this procedure; used for
-					 * debugging. */
-    int line;				/* Line number in the source file;
-					 * used for debugging. */
+Tcl_DbNewWideIntObj(register Tcl_WideInt wideValue, CONST char * file, int line)
 {
     register Tcl_Obj *objPtr;
 
@@ -2397,14 +2281,7 @@ Tcl_DbNewWideIntObj(wideValue, file, line)
 #else /* if not TCL_MEM_DEBUG */
 
 Tcl_Obj *
-Tcl_DbNewWideIntObj(wideValue, file, line)
-    register Tcl_WideInt wideValue;	/* Long integer used to initialize
-					 * the new object. */
-    CONST char *file;			/* The name of the source file
-					 * calling this procedure; used for
-					 * debugging. */
-    int line;				/* Line number in the source file;
-					 * used for debugging. */
+Tcl_DbNewWideIntObj(register Tcl_WideInt wideValue, CONST char * file, int line)
 {
     return Tcl_NewWideIntObj(wideValue);
 }
@@ -2429,10 +2306,7 @@ Tcl_DbNewWideIntObj(wideValue, file, line)
  */
 
 void
-Tcl_SetWideIntObj(objPtr, wideValue)
-    register Tcl_Obj *objPtr;		/* Object w. internal rep to init. */
-    register Tcl_WideInt wideValue;	/* Wide integer used to initialize
-					 * the object's value. */
+Tcl_SetWideIntObj(register Tcl_Obj * objPtr, register Tcl_WideInt wideValue)
 {
     register Tcl_ObjType *oldTypePtr = objPtr->typePtr;
 
@@ -2471,10 +2345,7 @@ Tcl_SetWideIntObj(objPtr, wideValue)
  */
 
 int
-Tcl_GetWideIntFromObj(interp, objPtr, wideIntPtr)
-    Tcl_Interp *interp; 	/* Used for error reporting if not NULL. */
-    register Tcl_Obj *objPtr;	/* Object from which to get a wide int. */
-    register Tcl_WideInt *wideIntPtr; /* Place to store resulting long. */
+Tcl_GetWideIntFromObj(Tcl_Interp * interp, register Tcl_Obj * objPtr, register Tcl_WideInt * wideIntPtr)
 {
     register int result;
 
@@ -2511,13 +2382,7 @@ Tcl_GetWideIntFromObj(interp, objPtr, wideIntPtr)
  */
 
 void
-Tcl_DbIncrRefCount(objPtr, file, line)
-    register Tcl_Obj *objPtr;	/* The object we are registering a
-				 * reference to. */
-    CONST char *file;		/* The name of the source file calling this
-				 * procedure; used for debugging. */
-    int line;			/* Line number in the source file; used
-				 * for debugging. */
+Tcl_DbIncrRefCount(register Tcl_Obj * objPtr, CONST char * file, int line)
 {
 #ifdef TCL_MEM_DEBUG
     if (objPtr->refCount == 0x61616161) {
@@ -2551,13 +2416,7 @@ Tcl_DbIncrRefCount(objPtr, file, line)
  */
 
 void
-Tcl_DbDecrRefCount(objPtr, file, line)
-    register Tcl_Obj *objPtr;	/* The object we are releasing a reference
-				 * to. */
-    CONST char *file;		/* The name of the source file calling this
-				 * procedure; used for debugging. */
-    int line;			/* Line number in the source file; used
-				 * for debugging. */
+Tcl_DbDecrRefCount(register Tcl_Obj * objPtr, CONST char * file, int line)
 {
 #ifdef TCL_MEM_DEBUG
     if (objPtr->refCount == 0x61616161) {
@@ -2593,12 +2452,7 @@ Tcl_DbDecrRefCount(objPtr, file, line)
  */
 
 int
-Tcl_DbIsShared(objPtr, file, line)
-    register Tcl_Obj *objPtr;	/* The object to test for being shared. */
-    CONST char *file;		/* The name of the source file calling this
-				 * procedure; used for debugging. */
-    int line;			/* Line number in the source file; used
-				 * for debugging. */
+Tcl_DbIsShared(register Tcl_Obj * objPtr, CONST char * file, int line)
 {
 #ifdef TCL_MEM_DEBUG
     if (objPtr->refCount == 0x61616161) {
@@ -2640,9 +2494,7 @@ Tcl_DbIsShared(objPtr, file, line)
  */
 
 void
-Tcl_InitObjHashTable(tablePtr)
-    register Tcl_HashTable *tablePtr;	/* Pointer to table record, which
-					 * is supplied by the caller. */
+Tcl_InitObjHashTable(register Tcl_HashTable * tablePtr)
 {
     Tcl_InitCustomHashTable(tablePtr, TCL_CUSTOM_PTR_KEYS,
 	    &tclObjHashKeyType);
@@ -2665,9 +2517,7 @@ Tcl_InitObjHashTable(tablePtr)
  */
 
 static Tcl_HashEntry *
-AllocObjEntry(tablePtr, keyPtr)
-    Tcl_HashTable *tablePtr;	/* Hash table. */
-    VOID *keyPtr;		/* Key to store in the hash table entry. */
+AllocObjEntry(Tcl_HashTable * tablePtr, VOID * keyPtr)
 {
     Tcl_Obj *objPtr = (Tcl_Obj *) keyPtr;
     Tcl_HashEntry *hPtr;
@@ -2697,9 +2547,7 @@ AllocObjEntry(tablePtr, keyPtr)
  */
 
 static int
-CompareObjKeys(keyPtr, hPtr)
-    VOID *keyPtr;		/* New key to compare. */
-    Tcl_HashEntry *hPtr;		/* Existing key to compare. */
+CompareObjKeys(VOID * keyPtr, Tcl_HashEntry * hPtr)
 {
     Tcl_Obj *objPtr1 = (Tcl_Obj *) keyPtr;
     Tcl_Obj *objPtr2 = (Tcl_Obj *) hPtr->key.oneWordValue;
@@ -2756,8 +2604,7 @@ CompareObjKeys(keyPtr, hPtr)
  */
 
 static void
-FreeObjEntry(hPtr)
-    Tcl_HashEntry *hPtr;	/* Hash entry to free. */
+FreeObjEntry(Tcl_HashEntry * hPtr)
 {
     Tcl_Obj *objPtr = (Tcl_Obj *) hPtr->key.oneWordValue;
 
@@ -2784,9 +2631,7 @@ FreeObjEntry(hPtr)
  */
 
 static unsigned int
-HashObjKey(tablePtr, keyPtr)
-    Tcl_HashTable *tablePtr;	/* Hash table. */
-    VOID *keyPtr;		/* Key from which to compute hash value. */
+HashObjKey(Tcl_HashTable * tablePtr, VOID * keyPtr)
 {
     Tcl_Obj *objPtr = (Tcl_Obj *) keyPtr;
     register CONST char *string;
@@ -2846,14 +2691,7 @@ HashObjKey(tablePtr, keyPtr)
  */
 
 Tcl_Command
-Tcl_GetCommandFromObj(interp, objPtr)
-    Tcl_Interp *interp;		/* The interpreter in which to resolve the
-				 * command and to report errors. */
-    register Tcl_Obj *objPtr;	/* The object containing the command's
-				 * name. If the name starts with "::", will
-				 * be looked up in global namespace. Else,
-				 * looked up first in the current namespace,
-				 * then in global namespace. */
+Tcl_GetCommandFromObj(Tcl_Interp * interp, register Tcl_Obj * objPtr)
 {
     Interp *iPtr = (Interp *) interp;
     register ResolvedCmdName *resPtr;
@@ -2959,13 +2797,7 @@ Tcl_GetCommandFromObj(interp, objPtr)
  */
 
 void
-TclSetCmdNameObj(interp, objPtr, cmdPtr)
-    Tcl_Interp *interp;		/* Points to interpreter containing command
-				 * that should be cached in objPtr. */
-    register Tcl_Obj *objPtr;	/* Points to Tcl object to be changed to
-				 * a CmdName object. */
-    Command *cmdPtr;		/* Points to Command structure that the
-				 * CmdName object should refer to. */
+TclSetCmdNameObj(Tcl_Interp * interp, register Tcl_Obj * objPtr, Command * cmdPtr)
 {
     Interp *iPtr = (Interp *) interp;
     register ResolvedCmdName *resPtr;
@@ -3025,9 +2857,7 @@ TclSetCmdNameObj(interp, objPtr, cmdPtr)
  */
 
 static void
-FreeCmdNameInternalRep(objPtr)
-    register Tcl_Obj *objPtr;	/* CmdName object with internal
-				 * representation to free. */
+FreeCmdNameInternalRep(register Tcl_Obj * objPtr)
 {
     register ResolvedCmdName *resPtr =
 	(ResolvedCmdName *) objPtr->internalRep.twoPtrValue.ptr1;
@@ -3074,9 +2904,7 @@ FreeCmdNameInternalRep(objPtr)
  */
 
 static void
-DupCmdNameInternalRep(srcPtr, copyPtr)
-    Tcl_Obj *srcPtr;		/* Object with internal rep to copy. */
-    register Tcl_Obj *copyPtr;	/* Object with internal rep to set. */
+DupCmdNameInternalRep(Tcl_Obj * srcPtr, register Tcl_Obj * copyPtr)
 {
     register ResolvedCmdName *resPtr =
         (ResolvedCmdName *) srcPtr->internalRep.twoPtrValue.ptr1;
@@ -3111,9 +2939,7 @@ DupCmdNameInternalRep(srcPtr, copyPtr)
  */
 
 static int
-SetCmdNameFromAny(interp, objPtr)
-    Tcl_Interp *interp;		/* Used for error reporting if not NULL. */
-    register Tcl_Obj *objPtr;	/* The object to convert. */
+SetCmdNameFromAny(Tcl_Interp * interp, register Tcl_Obj * objPtr)
 {
     Interp *iPtr = (Interp *) interp;
     char *name;

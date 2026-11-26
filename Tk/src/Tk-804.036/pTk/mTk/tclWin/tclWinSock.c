@@ -576,8 +576,7 @@ SocketsEnabled()
 
     /* ARGSUSED */
 static void
-SocketExitHandler(clientData)
-    ClientData clientData;              /* Not used. */
+SocketExitHandler(ClientData clientData)
 {
     Tcl_MutexLock(&socketMutex);
     if (winSock.hModule) {
@@ -615,8 +614,7 @@ SocketExitHandler(clientData)
 
     /* ARGSUSED */
 static void
-SocketThreadExitHandler(clientData)
-    ClientData clientData;              /* Not used. */
+SocketThreadExitHandler(ClientData clientData)
 {
     ThreadSpecificData *tsdPtr =
 	(ThreadSpecificData *)TclThreadDataKeyGet(&dataKey);
@@ -701,9 +699,7 @@ TclpHasSockets(Tcl_Interp * interp)
  */
 
 void
-SocketSetupProc(data, flags)
-    ClientData data;		/* Not used. */
-    int flags;			/* Event flags as passed to Tcl_DoOneEvent. */
+SocketSetupProc(ClientData data, int flags)
 {
     SocketInfo *infoPtr;
     Tcl_Time blockTime = { 0, 0 };
@@ -746,9 +742,7 @@ SocketSetupProc(data, flags)
  */
 
 static void
-SocketCheckProc(data, flags)
-    ClientData data;		/* Not used. */
-    int flags;			/* Event flags as passed to Tcl_DoOneEvent. */
+SocketCheckProc(ClientData data, int flags)
 {
     SocketInfo *infoPtr;
     SocketEvent *evPtr;
@@ -801,10 +795,7 @@ SocketCheckProc(data, flags)
  */
 
 static int
-SocketEventProc(evPtr, flags)
-    Tcl_Event *evPtr;		/* Event to service. */
-    int flags;			/* Flags that indicate what events to
-				 * handle, such as TCL_FILE_EVENTS. */
+SocketEventProc(Tcl_Event * evPtr, int flags)
 {
     SocketInfo *infoPtr;
     SocketEvent *eventPtr = (SocketEvent *) evPtr;
@@ -924,10 +915,7 @@ SocketEventProc(evPtr, flags)
  */
 
 static int
-TcpBlockProc(instanceData, mode)
-    ClientData	instanceData;	/* The socket to block/un-block. */
-    int mode;			/* TCL_MODE_BLOCKING or
-                                 * TCL_MODE_NONBLOCKING. */
+TcpBlockProc(ClientData instanceData, int mode)
 {
     SocketInfo *infoPtr = (SocketInfo *) instanceData;
 
@@ -959,9 +947,7 @@ TcpBlockProc(instanceData, mode)
 
     /* ARGSUSED */
 static int
-TcpCloseProc(instanceData, interp)
-    ClientData instanceData;	/* The socket to close. */
-    Tcl_Interp *interp;		/* Unused. */
+TcpCloseProc(ClientData instanceData, Tcl_Interp * interp)
 {
     SocketInfo *infoPtr = (SocketInfo *) instanceData;
     SocketInfo **nextPtrPtr;
@@ -1066,16 +1052,7 @@ NewSocketInfo(SOCKET socket)
  */
 
 static SocketInfo *
-CreateSocket(interp, port, host, server, myaddr, myport, async)
-    Tcl_Interp *interp;		/* For error reporting; can be NULL. */
-    int port;			/* Port number to open. */
-    CONST char *host;		/* Name of host on which to open port. */
-    int server;			/* 1 if socket should be a server socket,
-				 * else 0 for a client socket. */
-    CONST char *myaddr;		/* Optional client-side address */
-    int myport;			/* Optional client-side port */
-    int async;			/* If nonzero, connect client socket
-				 * asynchronously. */
+CreateSocket(Tcl_Interp * interp, int port, CONST char * host, int server, CONST char * myaddr, int myport, int async)
 {
     u_long flag = 1;		/* Indicates nonblocking mode. */
     int asyncConnect = 0;	/* Will be 1 if async connect is
@@ -1264,10 +1241,7 @@ error:
  */
 
 static int
-CreateSocketAddress(sockaddrPtr, host, port)
-    LPSOCKADDR_IN sockaddrPtr;		/* Socket address */
-    CONST char *host;			/* Host.  NULL implies INADDR_ANY */
-    int port;				/* Port number */
+CreateSocketAddress(LPSOCKADDR_IN sockaddrPtr, CONST char * host, int port)
 {
     struct hostent *hostent;		/* Host database entry */
     struct in_addr addr;		/* For 64/32 bit madness */
@@ -1337,10 +1311,7 @@ CreateSocketAddress(sockaddrPtr, host, port)
  */
 
 static int
-WaitForSocketEvent(infoPtr, events, errorCodePtr)
-    SocketInfo *infoPtr;	/* Information about this socket. */
-    int events;			/* Events to look for. */
-    int *errorCodePtr;		/* Where to store errors? */
+WaitForSocketEvent(SocketInfo * infoPtr, int events, int * errorCodePtr)
 {
     int result = 1;
     int oldMode;
@@ -1405,14 +1376,7 @@ WaitForSocketEvent(infoPtr, events, errorCodePtr)
  */
 
 Tcl_Channel
-Tcl_OpenTcpClient(interp, port, host, myaddr, myport, async)
-    Tcl_Interp *interp;			/* For error reporting; can be NULL. */
-    int port;				/* Port number to open. */
-    CONST char *host;			/* Host on which to open port. */
-    CONST char *myaddr;			/* Client-side address */
-    int myport;				/* Client-side port */
-    int async;				/* If nonzero, should connect
-                                         * client socket asynchronously. */
+Tcl_OpenTcpClient(Tcl_Interp * interp, int port, CONST char * host, CONST char * myaddr, int myport, int async)
 {
     SocketInfo *infoPtr;
     char channelName[16 + TCL_INTEGER_SPACE];
@@ -1466,8 +1430,7 @@ Tcl_OpenTcpClient(interp, port, host, myaddr, myport, async)
  */
 
 Tcl_Channel
-Tcl_MakeTcpClientChannel(sock)
-    ClientData sock;		/* The socket to wrap up into a channel. */
+Tcl_MakeTcpClientChannel(ClientData sock)
 {
     SocketInfo *infoPtr;
     char channelName[16 + TCL_INTEGER_SPACE];
@@ -1520,14 +1483,7 @@ Tcl_MakeTcpClientChannel(sock)
  */
 
 Tcl_Channel
-Tcl_OpenTcpServer(interp, port, host, acceptProc, acceptProcData)
-    Tcl_Interp *interp;			/* For error reporting - may be
-                                         * NULL. */
-    int port;				/* Port number to open. */
-    CONST char *host;			/* Name of local host. */
-    Tcl_TcpAcceptProc *acceptProc;	/* Callback for accepting connections
-                                         * from new clients. */
-    ClientData acceptProcData;		/* Data for the callback. */
+Tcl_OpenTcpServer(Tcl_Interp * interp, int port, CONST char * host, Tcl_TcpAcceptProc * acceptProc, ClientData acceptProcData)
 {
     SocketInfo *infoPtr;
     char channelName[16 + TCL_INTEGER_SPACE];
@@ -1579,8 +1535,7 @@ Tcl_OpenTcpServer(interp, port, host, acceptProc, acceptProcData)
  */
 
 static void
-TcpAccept(infoPtr)
-    SocketInfo *infoPtr;	/* Socket to accept. */
+TcpAccept(SocketInfo * infoPtr)
 {
     SOCKET newSocket;
     SocketInfo *newInfoPtr;
@@ -1688,11 +1643,7 @@ TcpAccept(infoPtr)
  */
 
 static int
-TcpInputProc(instanceData, buf, toRead, errorCodePtr)
-    ClientData instanceData;		/* The socket state. */
-    char *buf;				/* Where to store data. */
-    int toRead;				/* Maximum number of bytes to read. */
-    int *errorCodePtr;			/* Where to store error codes. */
+TcpInputProc(ClientData instanceData, char * buf, int toRead, int * errorCodePtr)
 {
     SocketInfo *infoPtr = (SocketInfo *) instanceData;
     int bytesRead;
@@ -1819,11 +1770,7 @@ TcpInputProc(instanceData, buf, toRead, errorCodePtr)
  */
 
 static int
-TcpOutputProc(instanceData, buf, toWrite, errorCodePtr)
-    ClientData instanceData;		/* The socket state. */
-    CONST char *buf;			/* Where to get data. */
-    int toWrite;			/* Maximum number of bytes to write. */
-    int *errorCodePtr;			/* Where to store error codes. */
+TcpOutputProc(ClientData instanceData, CONST char * buf, int toWrite, int * errorCodePtr)
 {
     SocketInfo *infoPtr = (SocketInfo *) instanceData;
     int bytesWritten;
@@ -2021,15 +1968,7 @@ TcpSetOptionProc (
  */
 
 static int
-TcpGetOptionProc(instanceData, interp, optionName, dsPtr)
-    ClientData instanceData;		/* Socket state. */
-    Tcl_Interp *interp;                 /* For error reporting - can be NULL */
-    CONST char *optionName;		/* Name of the option to
-                                         * retrieve the value for, or
-                                         * NULL to get all options and
-                                         * their values. */
-    Tcl_DString *dsPtr;			/* Where to store the computed
-                                         * value; initialized by caller. */
+TcpGetOptionProc(ClientData instanceData, Tcl_Interp * interp, CONST char * optionName, Tcl_DString * dsPtr)
 {
     SocketInfo *infoPtr;
     SOCKADDR_IN sockname;
@@ -2237,11 +2176,7 @@ TcpGetOptionProc(instanceData, interp, optionName, dsPtr)
  */
 
 static void
-TcpWatchProc(instanceData, mask)
-    ClientData instanceData;		/* The socket state. */
-    int mask;				/* Events of interest; an OR-ed
-                                         * combination of TCL_READABLE,
-                                         * TCL_WRITABLE and TCL_EXCEPTION. */
+TcpWatchProc(ClientData instanceData, int mask)
 {
     SocketInfo *infoPtr = (SocketInfo *) instanceData;
 
@@ -2289,10 +2224,7 @@ TcpWatchProc(instanceData, mask)
  */
 
 static int
-TcpGetHandleProc(instanceData, direction, handlePtr)
-    ClientData instanceData;	/* The socket state. */
-    int direction;		/* Not used. */
-    ClientData *handlePtr;	/* Where to store the handle.  */
+TcpGetHandleProc(ClientData instanceData, int direction, ClientData * handlePtr)
 {
     SocketInfo *statePtr = (SocketInfo *) instanceData;
 

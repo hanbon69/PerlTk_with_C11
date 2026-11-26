@@ -100,10 +100,7 @@ static int	FindSystemColor _ANSI_ARGS_((const char *name,
  */
 
 static int
-FindSystemColor(name, colorPtr, indexPtr)
-    const char *name;		/* Color name. */
-    XColor *colorPtr;		/* Where to store results. */
-    int *indexPtr;		/* Out parameter to store color index. */
+FindSystemColor(const char * name, XColor * colorPtr, int * indexPtr)
 {
     int l, u, r, i;
     ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
@@ -185,10 +182,7 @@ FindSystemColor(name, colorPtr, indexPtr)
  */
 
 TkColor *
-TkpGetColor(tkwin, name)
-    Tk_Window tkwin;		/* Window in which color will be used. */
-    Tk_Uid name;		/* Name of color to allocated (in form
-				 * suitable for passing to XParseColor). */
+TkpGetColor(Tk_Window tkwin, Tk_Uid name)
 {
     WinColor *winColPtr;
     XColor color;
@@ -238,10 +232,7 @@ TkpGetColor(tkwin, name)
  */
 
 TkColor *
-TkpGetColorByValue(tkwin, colorPtr)
-    Tk_Window tkwin;		/* Window in which color will be used. */
-    XColor *colorPtr;		/* Red, green, and blue fields indicate
-				 * desired color. */
+TkpGetColorByValue(Tk_Window tkwin, XColor * colorPtr)
 {
     WinColor *tkColPtr = (WinColor *) ckalloc(sizeof(WinColor));
 
@@ -272,10 +263,7 @@ TkpGetColorByValue(tkwin, colorPtr)
  */
 
 void
-TkpFreeColor(tkColPtr)
-    TkColor *tkColPtr;		/* Color to be released.  Must have been
-				 * allocated by TkpGetColor or
-				 * TkpGetColorByValue. */
+TkpFreeColor(TkColor * tkColPtr)
 {
     Screen *screen = tkColPtr->screen;
 

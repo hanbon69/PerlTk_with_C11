@@ -179,12 +179,7 @@ void Tix_MakeInputOnlyWindowExist(WidgetPtr wPtr)
  *--------------------------------------------------------------
  */
 int
-Tix_InputOnlyCmd(clientData, interp, argc, argv)
-    ClientData clientData;	/* Main window associated with
-				 * interpreter. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_InputOnlyCmd(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     Tk_Window mainw = (Tk_Window) clientData;
     WidgetPtr wPtr;
@@ -248,11 +243,7 @@ Tix_InputOnlyCmd(clientData, interp, argc, argv)
  *--------------------------------------------------------------
  */
 static int
-WidgetCommand(clientData, interp, argc, argv)
-    ClientData clientData;		/* Information about the widget. */
-    Tcl_Interp *interp;			/* Current interpreter. */
-    int argc;				/* Number of arguments. */
-    char **argv;			/* Argument strings. */
+WidgetCommand(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
     int result = TCL_OK;
@@ -322,13 +313,7 @@ WidgetCommand(clientData, interp, argc, argv)
  *----------------------------------------------------------------------
  */
 static int
-WidgetConfigure(interp, wPtr, argc, argv, flags)
-    Tcl_Interp *interp;			/* Used for error reporting. */
-    WidgetPtr wPtr;			/* Information about widget. */
-    int argc;				/* Number of valid entries in argv. */
-    char **argv;			/* Arguments. */
-    int flags;				/* Flags to pass to
-					 * Tk_ConfigureWidget. */
+WidgetConfigure(Tcl_Interp * interp, WidgetPtr wPtr, int argc, char ** argv, int flags)
 {
     if (Tk_ConfigureWidget(interp, wPtr->tkwin, configSpecs,
 	argc, argv, (char *) wPtr, flags) != TCL_OK) {
@@ -360,9 +345,7 @@ WidgetConfigure(interp, wPtr, argc, argv, flags)
  */
 
 static void
-WidgetEventProc(clientData, eventPtr)
-    ClientData clientData;	/* Information about window. */
-    XEvent *eventPtr;		/* Information about event. */
+WidgetEventProc(ClientData clientData, XEvent * eventPtr)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
 
@@ -401,8 +384,7 @@ WidgetEventProc(clientData, eventPtr)
  */
 
 static void
-WidgetDestroy(clientData)
-    char *clientData;	/* Info about my widget. */
+WidgetDestroy(char * clientData)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
 
@@ -428,8 +410,7 @@ WidgetDestroy(clientData)
  *----------------------------------------------------------------------
  */
 static void
-WidgetCmdDeletedProc(clientData)
-    ClientData clientData;	/* Pointer to widget record for widget. */
+WidgetCmdDeletedProc(ClientData clientData)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
 

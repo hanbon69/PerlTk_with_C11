@@ -70,9 +70,7 @@ int *tclDummyMathPtr = (int *) matherr;
  */
 
 int
-main(argc, argv)
-    int argc;			/* Number of command-line arguments. */
-    char **argv;		/* Values of command-line arguments. */
+main(int argc, char ** argv)
 {
 #ifdef USE_TK
     Tk_Main(argc, argv, Tcl_AppInit);
@@ -103,8 +101,7 @@ main(argc, argv)
  */
 
 int
-Tcl_AppInit(interp)
-    Tcl_Interp *interp;		/* Interpreter for application. */
+Tcl_AppInit(Tcl_Interp * interp)
 {
     if (Tclsam_Init(interp) == TCL_ERROR) {
 	return TCL_ERROR;

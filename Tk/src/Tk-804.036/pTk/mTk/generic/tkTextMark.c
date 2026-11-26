@@ -95,13 +95,7 @@ Tk_SegType tkTextLeftMarkType = {
  */
 
 int
-TkTextMarkCmd(textPtr, interp, argc, argv)
-    register TkText *textPtr;	/* Information about text widget. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings.  Someone else has already
-				 * parsed this command enough to know that
-				 * argv[1] is "mark". */
+TkTextMarkCmd(register TkText * textPtr, Tcl_Interp * interp, int argc, char ** argv)
 {
     int c, i;
     size_t length;
@@ -233,10 +227,7 @@ TkTextMarkCmd(textPtr, interp, argc, argv)
  */
 
 TkTextSegment *
-TkTextSetMark(textPtr, name, indexPtr)
-    TkText *textPtr;		/* Text widget in which to create mark. */
-    CONST char *name;			/* Name of mark to set. */
-    TkTextIndex *indexPtr;	/* Where to set mark. */
+TkTextSetMark(TkText * textPtr, CONST char * name, TkTextIndex * indexPtr)
 {
     Tcl_HashEntry *hPtr;
     TkTextSegment *markPtr;
@@ -310,10 +301,7 @@ TkTextSetMark(textPtr, name, indexPtr)
  */
 
 void
-TkTextMarkSegToIndex(textPtr, markPtr, indexPtr)
-    TkText *textPtr;		/* Text widget containing mark. */
-    TkTextSegment *markPtr;	/* Mark segment. */
-    TkTextIndex *indexPtr;	/* Index information gets stored here.  */
+TkTextMarkSegToIndex(TkText * textPtr, TkTextSegment * markPtr, TkTextIndex * indexPtr)
 {
     TkTextSegment *segPtr;
 
@@ -348,10 +336,7 @@ TkTextMarkSegToIndex(textPtr, markPtr, indexPtr)
  */
 
 int
-TkTextMarkNameToIndex(textPtr, name, indexPtr)
-    TkText *textPtr;		/* Text widget containing mark. */
-    CONST char *name;		/* Name of mark. */
-    TkTextIndex *indexPtr;	/* Index information gets stored here. */
+TkTextMarkNameToIndex(TkText * textPtr, CONST char * name, TkTextIndex * indexPtr)
 {
     Tcl_HashEntry *hPtr;
 
@@ -384,12 +369,7 @@ TkTextMarkNameToIndex(textPtr, name, indexPtr)
 
 	/* ARGSUSED */
 static int
-MarkDeleteProc(segPtr, linePtr, treeGone)
-    TkTextSegment *segPtr;		/* Segment being deleted. */
-    TkTextLine *linePtr;		/* Line containing segment. */
-    int treeGone;			/* Non-zero means the entire tree is
-					 * being deleted, so everything must
-					 * get cleaned up. */
+MarkDeleteProc(TkTextSegment * segPtr, TkTextLine * linePtr, int treeGone)
 {
     return 1;
 }
@@ -412,9 +392,7 @@ MarkDeleteProc(segPtr, linePtr, treeGone)
  */
 
 static TkTextSegment *
-MarkCleanupProc(markPtr, linePtr)
-    TkTextSegment *markPtr;		/* Mark segment that's being moved. */
-    TkTextLine *linePtr;		/* Line that now contains segment. */
+MarkCleanupProc(TkTextSegment * markPtr, TkTextLine * linePtr)
 {
     markPtr->body.mark.linePtr = linePtr;
     return markPtr;
@@ -504,22 +482,7 @@ MarkLayoutProc(textPtr, indexPtr, segPtr, offset, maxX, maxChars,
 
 	/* ARGSUSED */
 void
-TkTextInsertDisplayProc(chunkPtr, x, y, height, baseline, display, dst, screenY)
-    TkTextDispChunk *chunkPtr;		/* Chunk that is to be drawn. */
-    int x;				/* X-position in dst at which to
-					 * draw this chunk (may differ from
-					 * the x-position in the chunk because
-					 * of scrolling). */
-    int y;				/* Y-position at which to draw this
-					 * chunk in dst (x-position is in
-					 * the chunk itself). */
-    int height;				/* Total height of line. */
-    int baseline;			/* Offset of baseline from y. */
-    Display *display;			/* Display to use for drawing. */
-    Drawable dst;			/* Pixmap or window in which to draw
-					 * chunk. */
-    int screenY;			/* Y-coordinate in text window that
-					 * corresponds to y. */
+TkTextInsertDisplayProc(TkTextDispChunk * chunkPtr, int x, int y, int height, int baseline, Display * display, Drawable dst, int screenY)
 {
     TkText *textPtr = (TkText *) chunkPtr->clientData;
     int halfWidth = textPtr->insertWidth/2;
@@ -575,10 +538,7 @@ TkTextInsertDisplayProc(chunkPtr, x, y, height, baseline, display, dst, screenY)
 
 	/* ARGSUSED */
 static void
-InsertUndisplayProc(textPtr, chunkPtr)
-    TkText *textPtr;			/* Overall information about text
-					 * widget. */
-    TkTextDispChunk *chunkPtr;		/* Chunk that is about to be freed. */
+InsertUndisplayProc(TkText * textPtr, TkTextDispChunk * chunkPtr)
 {
     return;
 }
@@ -602,9 +562,7 @@ InsertUndisplayProc(textPtr, chunkPtr)
  */
 
 static void
-MarkCheckProc(markPtr, linePtr)
-    TkTextSegment *markPtr;		/* Segment to check. */
-    TkTextLine *linePtr;		/* Line containing segment. */
+MarkCheckProc(TkTextSegment * markPtr, TkTextLine * linePtr)
 {
     Tcl_HashSearch search;
     Tcl_HashEntry *hPtr;
@@ -644,10 +602,7 @@ MarkCheckProc(markPtr, linePtr)
  */
 
 static int
-MarkFindNext(interp, textPtr, string)
-    Tcl_Interp *interp;			/* For error reporting */
-    TkText *textPtr;			/* The widget */
-    CONST char *string;			/* The starting index or mark name */
+MarkFindNext(Tcl_Interp * interp, TkText * textPtr, CONST char * string)
 {
     TkTextIndex index;
     Tcl_HashEntry *hPtr;
@@ -718,10 +673,7 @@ MarkFindNext(interp, textPtr, string)
  */
 
 static int
-MarkFindPrev(interp, textPtr, string)
-    Tcl_Interp *interp;			/* For error reporting */
-    TkText *textPtr;			/* The widget */
-    CONST char *string;			/* The starting index or mark name */
+MarkFindPrev(Tcl_Interp * interp, TkText * textPtr, CONST char * string)
 {
     TkTextIndex index;
     Tcl_HashEntry *hPtr;

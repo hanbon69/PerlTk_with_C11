@@ -79,11 +79,7 @@ static struct CursorName {
  */
 
 TkCursor *
-TkGetCursorByName(interp, tkwin, string)
-    Tcl_Interp *interp;		/* Interpreter to use for error reporting. */
-    Tk_Window tkwin;		/* Window in which cursor will be used. */
-    Tk_Uid string;		/* Description of cursor.  See manual entry
-				 * for details on legal syntax. */
+TkGetCursorByName(Tcl_Interp * interp, Tk_Window tkwin, Tk_Uid string)
 {
     struct CursorName *namePtr;
     TkWinCursor *cursorPtr;

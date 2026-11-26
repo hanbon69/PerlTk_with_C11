@@ -49,10 +49,7 @@ static int		FileForceOption _ANSI_ARGS_((Tcl_Interp *interp,
  */
 
 int
-TclFileRenameCmd(interp, objc, objv)
-    Tcl_Interp *interp;		/* Interp for error reporting. */
-    int objc;			/* Number of arguments. */
-    Tcl_Obj *CONST objv[];	/* Argument strings passed to Tcl_FileCmd. */
+TclFileRenameCmd(Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
     return FileCopyRename(interp, objc, objv, 0);
 }
@@ -77,10 +74,7 @@ TclFileRenameCmd(interp, objc, objv)
  */
 
 int
-TclFileCopyCmd(interp, objc, objv)
-    Tcl_Interp *interp;		/* Used for error reporting */
-    int objc;			/* Number of arguments. */
-    Tcl_Obj *CONST objv[];	/* Argument strings passed to Tcl_FileCmd. */
+TclFileCopyCmd(Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
     return FileCopyRename(interp, objc, objv, 1);
 }
@@ -103,12 +97,7 @@ TclFileCopyCmd(interp, objc, objv)
  */
 
 static int
-FileCopyRename(interp, objc, objv, copyFlag)
-    Tcl_Interp *interp;		/* Used for error reporting. */
-    int objc;			/* Number of arguments. */
-    Tcl_Obj *CONST objv[];	/* Argument strings passed to Tcl_FileCmd. */
-    int copyFlag;		/* If non-zero, copy source(s).  Otherwise,
-				 * rename them. */
+FileCopyRename(Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[], int copyFlag)
 {
     int i, result, force;
     Tcl_StatBuf statBuf;
@@ -220,10 +209,7 @@ FileCopyRename(interp, objc, objv, copyFlag)
  *----------------------------------------------------------------------
  */
 int
-TclFileMakeDirsCmd(interp, objc, objv)
-    Tcl_Interp *interp;		/* Used for error reporting. */
-    int objc;			/* Number of arguments */
-    Tcl_Obj *CONST objv[];	/* Argument strings passed to Tcl_FileCmd. */
+TclFileMakeDirsCmd(Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
     Tcl_Obj *errfile;
     int result, i, j, pobjc;
@@ -308,10 +294,7 @@ TclFileMakeDirsCmd(interp, objc, objv)
  */
 
 int
-TclFileDeleteCmd(interp, objc, objv)
-    Tcl_Interp *interp;		/* Used for error reporting */
-    int objc;			/* Number of arguments */
-    Tcl_Obj *CONST objv[];	/* Argument strings passed to Tcl_FileCmd. */
+TclFileDeleteCmd(Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
     int i, force, result;
     Tcl_Obj *errfile;
@@ -434,17 +417,7 @@ TclFileDeleteCmd(interp, objc, objv)
  */
 
 static int
-CopyRenameOneFile(interp, source, target, copyFlag, force)
-    Tcl_Interp *interp;		/* Used for error reporting. */
-    Tcl_Obj *source;		/* Pathname of file to copy.  May need to
-				 * be translated. */
-    Tcl_Obj *target;		/* Pathname of file to create/overwrite.
-				 * May need to be translated. */
-    int copyFlag;		/* If non-zero, copy files.  Otherwise,
-				 * rename them. */
-    int force;			/* If non-zero, overwrite target file if it
-				 * exists.  Otherwise, error if target already
-				 * exists. */
+CopyRenameOneFile(Tcl_Interp * interp, Tcl_Obj * source, Tcl_Obj * target, int copyFlag, int force)
 {
     int result;
     Tcl_Obj *errfile, *errorBuffer;
@@ -736,13 +709,7 @@ CopyRenameOneFile(interp, source, target, copyFlag, force)
  */
 
 static int
-FileForceOption(interp, objc, objv, forcePtr)
-    Tcl_Interp *interp;		/* Interp, for error return. */
-    int objc;			/* Number of arguments. */
-    Tcl_Obj *CONST objv[];	/* Argument strings.  First command line
-				 * option, if it exists, begins at 0. */
-    int *forcePtr;		/* If the "-force" was specified, *forcePtr
-				 * is filled with 1, otherwise with 0. */
+FileForceOption(Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[], int * forcePtr)
 {
     int force, i;
 
@@ -787,9 +754,7 @@ FileForceOption(interp, objc, objv, forcePtr)
  */
 
 static Tcl_Obj *
-FileBasename(interp, pathPtr)
-    Tcl_Interp *interp;		/* Interp, for error return. */
-    Tcl_Obj *pathPtr;		/* Path whose basename to extract. */
+FileBasename(Tcl_Interp * interp, Tcl_Obj * pathPtr)
 {
     int objc;
     Tcl_Obj *splitPtr;
@@ -863,10 +828,7 @@ FileBasename(interp, pathPtr)
  */
 
 int
-TclFileAttrsCmd(interp, objc, objv)
-    Tcl_Interp *interp;		/* The interpreter for error reporting. */
-    int objc;			/* Number of command line arguments. */
-    Tcl_Obj *CONST objv[];	/* The command line objects. */
+TclFileAttrsCmd(Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
     int result;
     CONST char ** attributeStrings;

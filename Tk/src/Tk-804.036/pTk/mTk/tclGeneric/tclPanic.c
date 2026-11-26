@@ -73,10 +73,7 @@ Tcl_SetPanicProc(Tcl_PanicProc * proc)
  */
 
 void
-Tcl_PanicVA (format, argList)
-    CONST char *format;		/* Format string, suitable for passing to
-				 * fprintf. */
-    va_list argList;		/* Variable argument list. */
+Tcl_PanicVA (CONST char * format, va_list argList)
 {
     char *arg1, *arg2, *arg3, *arg4;	/* Additional arguments (variable in
 					 * number) to pass to fprintf. */

@@ -109,10 +109,7 @@ freecm(struct colormap * cm)
  ^ static VOID cmtreefree(struct colormap *, union tree *, int);
  */
 static VOID
-cmtreefree(cm, tree, level)
-struct colormap *cm;
-union tree *tree;
-int level;			/* level number (top == 0) of this block */
+cmtreefree(struct colormap * cm, union tree * tree, int level)
 {
 	int i;
 	union tree *t;
@@ -415,11 +412,7 @@ subrange(struct vars * v, pchr from, pchr to, struct state * lp, struct state * 
  ^ static VOID subblock(struct vars *, pchr, struct state *, struct state *);
  */
 static VOID
-subblock(v, start, lp, rp)
-struct vars *v;
-pchr start;			/* first of BYTTAB chrs */
-struct state *lp;
-struct state *rp;
+subblock(struct vars * v, pchr start, struct state * lp, struct state * rp)
 {
 	uchr uc = start;
 	struct colormap *cm = v->cm;
@@ -609,13 +602,7 @@ singleton(struct colormap * cm, pchr c)
  ^ 	struct state *, struct state *);
  */
 static VOID
-rainbow(nfa, cm, type, but, from, to)
-struct nfa *nfa;
-struct colormap *cm;
-int type;
-pcolor but;			/* COLORLESS if no exceptions */
-struct state *from;
-struct state *to;
+rainbow(struct nfa * nfa, struct colormap * cm, int type, pcolor but, struct state * from, struct state * to)
 {
 	struct colordesc *cd;
 	struct colordesc *end = CDEND(cm);
@@ -634,13 +621,7 @@ struct state *to;
  ^ 	struct state *, struct state *, struct state *);
  */
 static VOID
-colorcomplement(nfa, cm, type, of, from, to)
-struct nfa *nfa;
-struct colormap *cm;
-int type;
-struct state *of;		/* complements of this guy's PLAIN outarcs */
-struct state *from;
-struct state *to;
+colorcomplement(struct nfa * nfa, struct colormap * cm, int type, struct state * of, struct state * from, struct state * to)
 {
 	struct colordesc *cd;
 	struct colordesc *end = CDEND(cm);
@@ -702,11 +683,7 @@ dumpcolors(struct colormap * cm, FILE * f)
  ^ static VOID fillcheck(struct colormap *, union tree *, int, FILE *);
  */
 static VOID
-fillcheck(cm, tree, level, f)
-struct colormap *cm;
-union tree *tree;
-int level;			/* level number (top == 0) of this block */
-FILE *f;
+fillcheck(struct colormap * cm, union tree * tree, int level, FILE * f)
 {
 	int i;
 	union tree *t;

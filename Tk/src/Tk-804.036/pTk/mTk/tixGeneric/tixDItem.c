@@ -170,15 +170,7 @@ Tix_FreeArgumentList(Tix_ArgumentList * argListPtr)
  *----------------------------------------------------------------------
  */
 int
-Tix_SplitConfig(interp, tkwin, specsList, numLists, argc, argv, argListPtr)
-    Tcl_Interp * interp;
-    Tk_Window tkwin;
-    Tk_ConfigSpec  ** specsList;	/* a list of two or more config spec
-					 * arrays */
-    int numLists;
-    int argc;
-    char ** argv;
-    Tix_ArgumentList * argListPtr;
+Tix_SplitConfig(Tcl_Interp * interp, Tk_Window tkwin, Tk_ConfigSpec ** specsList, int numLists, int argc, char ** argv, Tix_ArgumentList * argListPtr)
 {
     Tix_Argument *arg;
     int i, n, code = TCL_OK;

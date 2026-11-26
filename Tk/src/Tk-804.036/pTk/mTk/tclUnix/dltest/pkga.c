@@ -41,11 +41,7 @@ static int    Pkga_QuoteObjCmd _ANSI_ARGS_((ClientData clientData,
  */
 
 static int
-Pkga_EqObjCmd(dummy, interp, objc, objv)
-    ClientData dummy;		/* Not used. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int objc;			/* Number of arguments. */
-    Tcl_Obj * CONST objv[];	/* Argument objects. */
+Pkga_EqObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj * CONST objv[])
 {
     int result;
     CONST char *str1, *str2;
@@ -85,11 +81,7 @@ Pkga_EqObjCmd(dummy, interp, objc, objv)
  */
 
 static int
-Pkga_QuoteObjCmd(dummy, interp, objc, objv)
-    ClientData dummy;			/* Not used. */
-    Tcl_Interp *interp;			/* Current interpreter. */
-    int objc;                         /* Number of arguments. */
-    Tcl_Obj * CONST objv[];           /* Argument strings. */
+Pkga_QuoteObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj * CONST objv[])
 {
     if (objc != 2) {
 	Tcl_WrongNumArgs(interp, 1, objv, "value");
@@ -117,9 +109,7 @@ Pkga_QuoteObjCmd(dummy, interp, objc, objv)
  */
 
 int
-Pkga_Init(interp)
-    Tcl_Interp *interp;		/* Interpreter in which the package is
-				 * to be made available. */
+Pkga_Init(Tcl_Interp * interp)
 {
     int code;
 

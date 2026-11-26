@@ -266,8 +266,7 @@ NotifierExitHandler(
  */
 
 static void
-SetTimer(timePtr)
-    Tcl_Time *timePtr;		/* Timeout value, may be NULL. */
+SetTimer(Tcl_Time * timePtr)
 {
     long timeout;
 
@@ -307,9 +306,7 @@ SetTimer(timePtr)
  */
 
 static void
-TimerProc(data, id)
-    caddr_t data;		/* Not used. */
-    XtIntervalId *id;
+TimerProc(caddr_t data, XtIntervalId * id)
 {
     if (*id != notifier.currentTimeout) {
 	return;
@@ -337,15 +334,7 @@ TimerProc(data, id)
  */
 
 static void
-CreateFileHandler(fd, mask, proc, clientData)
-    int fd;			/* Handle of stream to watch. */
-    int mask;			/* OR'ed combination of TCL_READABLE,
-				 * TCL_WRITABLE, and TCL_EXCEPTION:
-				 * indicates conditions under which
-				 * proc should be called. */
-    Tcl_FileProc *proc;		/* Procedure to call for each
-				 * selected event. */
-    ClientData clientData;	/* Arbitrary data to pass to proc. */
+CreateFileHandler(int fd, int mask, Tcl_FileProc * proc, ClientData clientData)
 {
     FileHandler *filePtr;
 
@@ -433,9 +422,7 @@ CreateFileHandler(fd, mask, proc, clientData)
  */
 
 static void
-DeleteFileHandler(fd)
-    int fd;			/* Stream id for which to remove
-				 * callback procedure. */
+DeleteFileHandler(int fd)
 {
     FileHandler *filePtr, *prevPtr;
 
@@ -566,10 +553,7 @@ FileProc(caddr_t clientData, int * fd, XtInputId * id)
  */
 
 static int
-FileHandlerEventProc(evPtr, flags)
-    Tcl_Event *evPtr;		/* Event to service. */
-    int flags;			/* Flags that indicate what events to
-				 * handle, such as TCL_FILE_EVENTS. */
+FileHandlerEventProc(Tcl_Event * evPtr, int flags)
 {
     FileHandler *filePtr;
     FileHandlerEvent *fileEvPtr = (FileHandlerEvent *) evPtr;

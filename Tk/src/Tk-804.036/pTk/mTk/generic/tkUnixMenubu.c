@@ -66,8 +66,7 @@ TkpCreateMenuButton(Tk_Window tkwin)
  */
 
 void
-TkpDisplayMenuButton(clientData)
-    ClientData clientData;	/* Information about widget. */
+TkpDisplayMenuButton(ClientData clientData)
 {
     register TkMenuButton *mbPtr = (TkMenuButton *) clientData;
     GC gc;
@@ -344,8 +343,7 @@ TkpDestroyMenuButton(TkMenuButton * mbPtr)
  */
 
 void
-TkpComputeMenuButtonGeometry(mbPtr)
-    TkMenuButton *mbPtr;	/* Widget record for menu button. */
+TkpComputeMenuButtonGeometry(TkMenuButton * mbPtr)
 {
     int width, height, mm, pixels;
     int  avgWidth, txtWidth, txtHeight;

@@ -601,8 +601,7 @@ Tcl_CreateInterp()
  */
 
 int
-TclHideUnsafeCommands(interp)
-    Tcl_Interp *interp;		/* Hide commands in this interpreter. */
+TclHideUnsafeCommands(Tcl_Interp * interp)
 {
     register CmdInfo *cmdInfoPtr;
 
@@ -641,11 +640,7 @@ TclHideUnsafeCommands(interp)
  */
 
 void
-Tcl_CallWhenDeleted(interp, proc, clientData)
-    Tcl_Interp *interp;		/* Interpreter to watch. */
-    Tcl_InterpDeleteProc *proc;	/* Procedure to call when interpreter
-				 * is about to be deleted. */
-    ClientData clientData;	/* One-word value to pass to proc. */
+Tcl_CallWhenDeleted(Tcl_Interp * interp, Tcl_InterpDeleteProc * proc, ClientData clientData)
 {
     Interp *iPtr = (Interp *) interp;
     static int assocDataCounter = 0;
@@ -693,11 +688,7 @@ Tcl_CallWhenDeleted(interp, proc, clientData)
  */
 
 void
-Tcl_DontCallWhenDeleted(interp, proc, clientData)
-    Tcl_Interp *interp;		/* Interpreter to watch. */
-    Tcl_InterpDeleteProc *proc;	/* Procedure to call when interpreter
-				 * is about to be deleted. */
-    ClientData clientData;	/* One-word value to pass to proc. */
+Tcl_DontCallWhenDeleted(Tcl_Interp * interp, Tcl_InterpDeleteProc * proc, ClientData clientData)
 {
     Interp *iPtr = (Interp *) interp;
     Tcl_HashTable *hTablePtr;
@@ -740,12 +731,7 @@ Tcl_DontCallWhenDeleted(interp, proc, clientData)
  */
 
 void
-Tcl_SetAssocData(interp, name, proc, clientData)
-    Tcl_Interp *interp;		/* Interpreter to associate with. */
-    CONST char *name;		/* Name for association. */
-    Tcl_InterpDeleteProc *proc;	/* Proc to call when interpreter is
-                                 * about to be deleted. */
-    ClientData clientData;	/* One-word value to pass to proc. */
+Tcl_SetAssocData(Tcl_Interp * interp, CONST char * name, Tcl_InterpDeleteProc * proc, ClientData clientData)
 {
     Interp *iPtr = (Interp *) interp;
     AssocData *dPtr;
@@ -786,9 +772,7 @@ Tcl_SetAssocData(interp, name, proc, clientData)
  */
 
 void
-Tcl_DeleteAssocData(interp, name)
-    Tcl_Interp *interp;			/* Interpreter to associate with. */
-    CONST char *name;			/* Name of association. */
+Tcl_DeleteAssocData(Tcl_Interp * interp, CONST char * name)
 {
     Interp *iPtr = (Interp *) interp;
     AssocData *dPtr;
@@ -828,11 +812,7 @@ Tcl_DeleteAssocData(interp, name)
  */
 
 ClientData
-Tcl_GetAssocData(interp, name, procPtr)
-    Tcl_Interp *interp;			/* Interpreter associated with. */
-    CONST char *name;			/* Name of association. */
-    Tcl_InterpDeleteProc **procPtr;	/* Pointer to place to store address
-					 * of current deletion callback. */
+Tcl_GetAssocData(Tcl_Interp * interp, CONST char * name, Tcl_InterpDeleteProc ** procPtr)
 {
     Interp *iPtr = (Interp *) interp;
     AssocData *dPtr;
@@ -899,9 +879,7 @@ Tcl_InterpDeleted(Tcl_Interp * interp)
  */
 
 void
-Tcl_DeleteInterp(interp)
-    Tcl_Interp *interp;		/* Token for command interpreter (returned
-				 * by a previous call to Tcl_CreateInterp). */
+Tcl_DeleteInterp(Tcl_Interp * interp)
 {
     Interp *iPtr = (Interp *) interp;
 
@@ -949,8 +927,7 @@ Tcl_DeleteInterp(interp)
  */
 
 static void
-DeleteInterpProc(interp)
-    Tcl_Interp *interp;			/* Interpreter to delete. */
+DeleteInterpProc(Tcl_Interp * interp)
 {
     Interp *iPtr = (Interp *) interp;
     Tcl_HashEntry *hPtr;
@@ -1119,10 +1096,7 @@ DeleteInterpProc(interp)
  */
 
 int
-Tcl_HideCommand(interp, cmdName, hiddenCmdToken)
-    Tcl_Interp *interp;		/* Interpreter in which to hide command. */
-    CONST char *cmdName;	/* Name of command to hide. */
-    CONST char *hiddenCmdToken;	/* Token name of the to-be-hidden command. */
+Tcl_HideCommand(Tcl_Interp * interp, CONST char * cmdName, CONST char * hiddenCmdToken)
 {
     Interp *iPtr = (Interp *) interp;
     Tcl_Command cmd;
@@ -1281,11 +1255,7 @@ Tcl_HideCommand(interp, cmdName, hiddenCmdToken)
  */
 
 int
-Tcl_ExposeCommand(interp, hiddenCmdToken, cmdName)
-    Tcl_Interp *interp;		/* Interpreter in which to make command
-                                 * callable. */
-    CONST char *hiddenCmdToken;	/* Name of hidden command. */
-    CONST char *cmdName;	/* Name of to-be-exposed command. */
+Tcl_ExposeCommand(Tcl_Interp * interp, CONST char * hiddenCmdToken, CONST char * cmdName)
 {
     Interp *iPtr = (Interp *) interp;
     Command *cmdPtr;
@@ -1435,18 +1405,7 @@ Tcl_ExposeCommand(interp, hiddenCmdToken, cmdName)
  */
 
 Tcl_Command
-Tcl_CreateCommand(interp, cmdName, proc, clientData, deleteProc)
-    Tcl_Interp *interp;		/* Token for command interpreter returned by
-				 * a previous call to Tcl_CreateInterp. */
-    CONST char *cmdName;	/* Name of command. If it contains namespace
-				 * qualifiers, the new command is put in the
-				 * specified namespace; otherwise it is put
-				 * in the global namespace. */
-    Tcl_CmdProc *proc;		/* Procedure to associate with cmdName. */
-    ClientData clientData;	/* Arbitrary value passed to string proc. */
-    Tcl_CmdDeleteProc *deleteProc;
-				/* If not NULL, gives a procedure to call
-				 * when this command is deleted. */
+Tcl_CreateCommand(Tcl_Interp * interp, CONST char * cmdName, Tcl_CmdProc * proc, ClientData clientData, Tcl_CmdDeleteProc * deleteProc)
 {
     Interp *iPtr = (Interp *) interp;
     ImportRef *oldRefPtr = NULL;
@@ -1580,20 +1539,7 @@ Tcl_CreateCommand(interp, cmdName, proc, clientData, deleteProc)
  */
 
 Tcl_Command
-Tcl_CreateObjCommand(interp, cmdName, proc, clientData, deleteProc)
-    Tcl_Interp *interp;		/* Token for command interpreter (returned
-				 * by previous call to Tcl_CreateInterp). */
-    CONST char *cmdName;	/* Name of command. If it contains namespace
-				 * qualifiers, the new command is put in the
-				 * specified namespace; otherwise it is put
-				 * in the global namespace. */
-    Tcl_ObjCmdProc *proc;	/* Object-based procedure to associate with
-				 * name. */
-    ClientData clientData;	/* Arbitrary value to pass to object
-    				 * procedure. */
-    Tcl_CmdDeleteProc *deleteProc;
-				/* If not NULL, gives a procedure to call
-				 * when this command is deleted. */
+Tcl_CreateObjCommand(Tcl_Interp * interp, CONST char * cmdName, Tcl_ObjCmdProc * proc, ClientData clientData, Tcl_CmdDeleteProc * deleteProc)
 {
     Interp *iPtr = (Interp *) interp;
     ImportRef *oldRefPtr = NULL;
@@ -1735,11 +1681,7 @@ Tcl_CreateObjCommand(interp, cmdName, proc, clientData, deleteProc)
  */
 
 int
-TclInvokeStringCommand(clientData, interp, objc, objv)
-    ClientData clientData;	/* Points to command's Command structure. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    register int objc;		/* Number of arguments. */
-    Tcl_Obj *CONST objv[];	/* Argument objects. */
+TclInvokeStringCommand(ClientData clientData, Tcl_Interp * interp, register int objc, Tcl_Obj *CONST objv[])
 {
     register Command *cmdPtr = (Command *) clientData;
     register int i;
@@ -1809,11 +1751,7 @@ TclInvokeStringCommand(clientData, interp, objc, objv)
  */
 
 int
-TclInvokeObjectCommand(clientData, interp, argc, argv)
-    ClientData clientData;	/* Points to command's Command structure. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    register CONST char **argv;	/* Argument strings. */
+TclInvokeObjectCommand(ClientData clientData, Tcl_Interp * interp, int argc, register CONST char ** argv)
 {
     Command *cmdPtr = (Command *) clientData;
     register Tcl_Obj *objPtr;
@@ -1904,10 +1842,7 @@ TclInvokeObjectCommand(clientData, interp, argc, argv)
  */
 
 int
-TclRenameCommand(interp, oldName, newName)
-    Tcl_Interp *interp;                 /* Current interpreter. */
-    char *oldName;                      /* Existing command name. */
-    char *newName;                      /* New command name. */
+TclRenameCommand(Tcl_Interp * interp, char * oldName, char * newName)
 {
     Interp *iPtr = (Interp *) interp;
     CONST char *newTail;
@@ -2086,12 +2021,7 @@ TclRenameCommand(interp, oldName, newName)
  */
 
 int
-Tcl_SetCommandInfo(interp, cmdName, infoPtr)
-    Tcl_Interp *interp;			/* Interpreter in which to look
-					 * for command. */
-    CONST char *cmdName;		/* Name of desired command. */
-    CONST Tcl_CmdInfo *infoPtr;		/* Where to find information
-					 * to store in the command. */
+Tcl_SetCommandInfo(Tcl_Interp * interp, CONST char * cmdName, CONST Tcl_CmdInfo * infoPtr)
 {
     Tcl_Command cmd;
 
@@ -2172,12 +2102,7 @@ Tcl_SetCommandInfoFromToken(Tcl_Command cmd, CONST Tcl_CmdInfo* infoPtr)
  */
 
 int
-Tcl_GetCommandInfo(interp, cmdName, infoPtr)
-    Tcl_Interp *interp;			/* Interpreter in which to look
-					 * for command. */
-    CONST char *cmdName;		/* Name of desired command. */
-    Tcl_CmdInfo *infoPtr;		/* Where to store information about
-					 * command. */
+Tcl_GetCommandInfo(Tcl_Interp * interp, CONST char * cmdName, Tcl_CmdInfo * infoPtr)
 {
     Tcl_Command cmd;
 
@@ -2255,11 +2180,7 @@ Tcl_GetCommandInfoFromToken(Tcl_Command cmd, Tcl_CmdInfo* infoPtr)
  */
 
 CONST char *
-Tcl_GetCommandName(interp, command)
-    Tcl_Interp *interp;		/* Interpreter containing the command. */
-    Tcl_Command command;	/* Token for command returned by a previous
-				 * call to Tcl_CreateCommand. The command
-				 * must not have been deleted. */
+Tcl_GetCommandName(Tcl_Interp * interp, Tcl_Command command)
 {
     Command *cmdPtr = (Command *) command;
 
@@ -2348,10 +2269,7 @@ Tcl_GetCommandFullName(interp, command, objPtr)
  */
 
 int
-Tcl_DeleteCommand(interp, cmdName)
-    Tcl_Interp *interp;		/* Token for command interpreter (returned
-				 * by a previous Tcl_CreateInterp call). */
-    CONST char *cmdName;	/* Name of command to remove. */
+Tcl_DeleteCommand(Tcl_Interp * interp, CONST char * cmdName)
 {
     Tcl_Command cmd;
 
@@ -2388,10 +2306,7 @@ Tcl_DeleteCommand(interp, cmdName)
  */
 
 int
-Tcl_DeleteCommandFromToken(interp, cmd)
-    Tcl_Interp *interp;		/* Token for command interpreter returned by
-				 * a previous call to Tcl_CreateInterp. */
-    Tcl_Command cmd;            /* Token for command to delete. */
+Tcl_DeleteCommandFromToken(Tcl_Interp * interp, Tcl_Command cmd)
 {
     Interp *iPtr = (Interp *) interp;
     Command *cmdPtr = (Command *) cmd;
@@ -2537,17 +2452,7 @@ Tcl_DeleteCommandFromToken(interp, cmd)
 }
 
 static char *
-CallCommandTraces(iPtr, cmdPtr, oldName, newName, flags)
-    Interp *iPtr;		/* Interpreter containing command. */
-    Command *cmdPtr;		/* Command whose traces are to be
-				 * invoked. */
-    CONST char *oldName;        /* Command's old name, or NULL if we
-                                 * must get the name from cmdPtr */
-    CONST char *newName;        /* Command's new name, or NULL if
-                                 * the command is not being renamed */
-    int flags;			/* Flags indicating the type of traces
-				 * to trigger, either TCL_TRACE_DELETE
-				 * or TCL_TRACE_RENAME. */
+CallCommandTraces(Interp * iPtr, Command * cmdPtr, CONST char * oldName, CONST char * newName, int flags)
 {
     register CommandTrace *tracePtr;
     ActiveCommandTrace active;
@@ -2657,9 +2562,7 @@ CallCommandTraces(iPtr, cmdPtr, oldName, newName, flags)
  */
 
 void
-TclCleanupCommand(cmdPtr)
-    register Command *cmdPtr;	/* Points to the Command structure to
-				 * be freed. */
+TclCleanupCommand(register Command * cmdPtr)
 {
     cmdPtr->refCount--;
     if (cmdPtr->refCount <= 0) {
@@ -2691,18 +2594,7 @@ TclCleanupCommand(cmdPtr)
  */
 
 void
-Tcl_CreateMathFunc(interp, name, numArgs, argTypes, proc, clientData)
-    Tcl_Interp *interp;			/* Interpreter in which function is
-					 * to be available. */
-    CONST char *name;			/* Name of function (e.g. "sin"). */
-    int numArgs;			/* Nnumber of arguments required by
-					 * function. */
-    Tcl_ValueType *argTypes;		/* Array of types acceptable for
-					 * each argument. */
-    Tcl_MathProc *proc;			/* Procedure that implements the
-					 * math function. */
-    ClientData clientData;		/* Additional value to pass to the
-					 * function. */
+Tcl_CreateMathFunc(Tcl_Interp * interp, CONST char * name, int numArgs, Tcl_ValueType * argTypes, Tcl_MathProc * proc, ClientData clientData)
 {
     Interp *iPtr = (Interp *) interp;
     Tcl_HashEntry *hPtr;
@@ -3149,17 +3041,7 @@ TclEvalObjvInternal(interp, objc, objv, command, length, flags)
  */
 
 int
-Tcl_EvalObjv(interp, objc, objv, flags)
-    Tcl_Interp *interp;		/* Interpreter in which to evaluate the
-				 * command.  Also used for error
-				 * reporting. */
-    int objc;			/* Number of words in command. */
-    Tcl_Obj *CONST objv[];	/* An array of pointers to objects that are
-				 * the words that make up the command. */
-    int flags;			/* Collection of OR-ed bits that control
-				 * the evaluation of the script.  Only
-				 * TCL_EVAL_GLOBAL and TCL_EVAL_INVOKE
-				 * are  currently supported. */
+Tcl_EvalObjv(Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[], int flags)
 {
     Interp *iPtr = (Interp *)interp;
     Trace *tracePtr;
@@ -3258,14 +3140,7 @@ Tcl_EvalObjv(interp, objc, objv, flags)
  */
 
 void
-Tcl_LogCommandInfo(interp, script, command, length)
-    Tcl_Interp *interp;		/* Interpreter in which to log information. */
-    CONST char *script;		/* First character in script containing
-				 * command (must be <= command). */
-    CONST char *command;	/* First character in command that
-				 * generated the error. */
-    int length;			/* Number of bytes in command (-1 means
-				 * use all bytes up to first null byte). */
+Tcl_LogCommandInfo(Tcl_Interp * interp, CONST char * script, CONST char * command, int length)
 {
     char buffer[200];
     register CONST char *p;
@@ -3345,14 +3220,7 @@ Tcl_LogCommandInfo(interp, script, command, length)
  */
 
 int
-Tcl_EvalTokensStandard(interp, tokenPtr, count)
-    Tcl_Interp *interp;		/* Interpreter in which to lookup
-				 * variables, execute nested commands,
-				 * and report errors. */
-    Tcl_Token *tokenPtr;	/* Pointer to first in an array of tokens
-				 * to evaluate and concatenate. */
-    int count;			/* Number of tokens to consider at tokenPtr.
-				 * Must be at least 1. */
+Tcl_EvalTokensStandard(Tcl_Interp * interp, Tcl_Token * tokenPtr, int count)
 {
     Tcl_Obj *resultPtr, *indexPtr, *valuePtr;
     char buffer[TCL_UTF_MAX];
@@ -3522,14 +3390,7 @@ Tcl_EvalTokensStandard(interp, tokenPtr, count)
  */
 
 Tcl_Obj *
-Tcl_EvalTokens(interp, tokenPtr, count)
-    Tcl_Interp *interp;		/* Interpreter in which to lookup
-				 * variables, execute nested commands,
-				 * and report errors. */
-    Tcl_Token *tokenPtr;	/* Pointer to first in an array of tokens
-				 * to evaluate and concatenate. */
-    int count;			/* Number of tokens to consider at tokenPtr.
-				 * Must be at least 1. */
+Tcl_EvalTokens(Tcl_Interp * interp, Tcl_Token * tokenPtr, int count)
 {
     int code;
     Tcl_Obj *resPtr;
@@ -3568,17 +3429,7 @@ Tcl_EvalTokens(interp, tokenPtr, count)
  */
 
 int
-Tcl_EvalEx(interp, script, numBytes, flags)
-    Tcl_Interp *interp;		/* Interpreter in which to evaluate the
-				 * script.  Also used for error reporting. */
-    CONST char *script;		/* First character of script to evaluate. */
-    int numBytes;		/* Number of bytes in script.  If < 0, the
-				 * script consists of all bytes up to the
-				 * first null character. */
-    int flags;			/* Collection of OR-ed bits that control
-				 * the evaluation of the script.  Only
-				 * TCL_EVAL_GLOBAL is currently
-				 * supported. */
+Tcl_EvalEx(Tcl_Interp * interp, CONST char * script, int numBytes, int flags)
 {
     Interp *iPtr = (Interp *) interp;
     CONST char *p, *next;
@@ -3863,10 +3714,7 @@ Tcl_EvalEx(interp, script, numBytes, flags)
  */
 
 int
-Tcl_Eval(interp, string)
-    Tcl_Interp *interp;		/* Token for command interpreter (returned
-				 * by previous call to Tcl_CreateInterp). */
-    CONST char *string;		/* Pointer to TCL command to execute. */
+Tcl_Eval(Tcl_Interp * interp, CONST char * string)
 {
     int code = Tcl_EvalEx(interp, string, -1, 0);
 
@@ -3939,17 +3787,7 @@ Tcl_GlobalEvalObj(Tcl_Interp * interp, Tcl_Obj * objPtr)
  */
 
 int
-Tcl_EvalObjEx(interp, objPtr, flags)
-    Tcl_Interp *interp;			/* Token for command interpreter
-					 * (returned by a previous call to
-					 * Tcl_CreateInterp). */
-    register Tcl_Obj *objPtr;		/* Pointer to object containing
-					 * commands to execute. */
-    int flags;				/* Collection of OR-ed bits that
-					 * control the evaluation of the
-					 * script.  Supported values are
-					 * TCL_EVAL_GLOBAL and
-					 * TCL_EVAL_DIRECT. */
+Tcl_EvalObjEx(Tcl_Interp * interp, register Tcl_Obj * objPtr, int flags)
 {
     register Interp *iPtr = (Interp *) interp;
     char *script;
@@ -4054,10 +3892,7 @@ Tcl_EvalObjEx(interp, objPtr, flags)
  */
 
 static void
-ProcessUnexpectedResult(interp, returnCode)
-    Tcl_Interp *interp;		/* The interpreter in which the unexpected
-				 * result code was returned. */
-    int returnCode;		/* The unexpected result code. */
+ProcessUnexpectedResult(Tcl_Interp * interp, int returnCode)
 {
     Tcl_ResetResult(interp);
     if (returnCode == TCL_BREAK) {
@@ -4096,11 +3931,7 @@ ProcessUnexpectedResult(interp, returnCode)
  */
 
 int
-Tcl_ExprLong(interp, string, ptr)
-    Tcl_Interp *interp;		/* Context in which to evaluate the
-				 * expression. */
-    CONST char *string;		/* Expression to evaluate. */
-    long *ptr;			/* Where to store result. */
+Tcl_ExprLong(Tcl_Interp * interp, CONST char * string, long * ptr)
 {
     register Tcl_Obj *exprPtr;
     Tcl_Obj *resultPtr;
@@ -4147,11 +3978,7 @@ Tcl_ExprLong(interp, string, ptr)
 }
 
 int
-Tcl_ExprDouble(interp, string, ptr)
-    Tcl_Interp *interp;		/* Context in which to evaluate the
-				 * expression. */
-    CONST char *string;		/* Expression to evaluate. */
-    double *ptr;		/* Where to store result. */
+Tcl_ExprDouble(Tcl_Interp * interp, CONST char * string, double * ptr)
 {
     register Tcl_Obj *exprPtr;
     Tcl_Obj *resultPtr;
@@ -4198,11 +4025,7 @@ Tcl_ExprDouble(interp, string, ptr)
 }
 
 int
-Tcl_ExprBoolean(interp, string, ptr)
-    Tcl_Interp *interp;		/* Context in which to evaluate the
-			         * expression. */
-    CONST char *string;		/* Expression to evaluate. */
-    int *ptr;			/* Where to store 0/1 result. */
+Tcl_ExprBoolean(Tcl_Interp * interp, CONST char * string, int * ptr)
 {
     register Tcl_Obj *exprPtr;
     Tcl_Obj *resultPtr;
@@ -4270,11 +4093,7 @@ Tcl_ExprBoolean(interp, string, ptr)
  */
 
 int
-Tcl_ExprLongObj(interp, objPtr, ptr)
-    Tcl_Interp *interp;			/* Context in which to evaluate the
-					 * expression. */
-    register Tcl_Obj *objPtr;		/* Expression to evaluate. */
-    long *ptr;				/* Where to store long result. */
+Tcl_ExprLongObj(Tcl_Interp * interp, register Tcl_Obj * objPtr, long * ptr)
 {
     Tcl_Obj *resultPtr;
     int result;
@@ -4297,11 +4116,7 @@ Tcl_ExprLongObj(interp, objPtr, ptr)
 }
 
 int
-Tcl_ExprDoubleObj(interp, objPtr, ptr)
-    Tcl_Interp *interp;			/* Context in which to evaluate the
-					 * expression. */
-    register Tcl_Obj *objPtr;		/* Expression to evaluate. */
-    double *ptr;			/* Where to store double result. */
+Tcl_ExprDoubleObj(Tcl_Interp * interp, register Tcl_Obj * objPtr, double * ptr)
 {
     Tcl_Obj *resultPtr;
     int result;
@@ -4324,11 +4139,7 @@ Tcl_ExprDoubleObj(interp, objPtr, ptr)
 }
 
 int
-Tcl_ExprBooleanObj(interp, objPtr, ptr)
-    Tcl_Interp *interp;			/* Context in which to evaluate the
-					 * expression. */
-    register Tcl_Obj *objPtr;		/* Expression to evaluate. */
-    int *ptr;				/* Where to store 0/1 result. */
+Tcl_ExprBooleanObj(Tcl_Interp * interp, register Tcl_Obj * objPtr, int * ptr)
 {
     Tcl_Obj *resultPtr;
     int result;
@@ -4367,14 +4178,7 @@ Tcl_ExprBooleanObj(interp, objPtr, ptr)
  */
 
 int
-TclInvoke(interp, argc, argv, flags)
-    Tcl_Interp *interp;		/* Where to invoke the command. */
-    int argc;			/* Count of args. */
-    register CONST char **argv;	/* The arg strings; argv[0] is the name of
-                                 * the command to invoke. */
-    int flags;			/* Combination of flags controlling the
-				 * call: TCL_INVOKE_HIDDEN and
-				 * TCL_INVOKE_NO_UNKNOWN. */
+TclInvoke(Tcl_Interp * interp, int argc, register CONST char ** argv, int flags)
 {
     register Tcl_Obj *objPtr;
     register int i;
@@ -4464,14 +4268,7 @@ TclInvoke(interp, argc, argv, flags)
  */
 
 int
-TclGlobalInvoke(interp, argc, argv, flags)
-    Tcl_Interp *interp;		/* Where to invoke the command. */
-    int argc;			/* Count of args. */
-    register CONST char **argv;	/* The arg strings; argv[0] is the name of
-                                 * the command to invoke. */
-    int flags;			/* Combination of flags controlling the
-				 * call: TCL_INVOKE_HIDDEN and
-				 * TCL_INVOKE_NO_UNKNOWN. */
+TclGlobalInvoke(Tcl_Interp * interp, int argc, register CONST char ** argv, int flags)
 {
     register Interp *iPtr = (Interp *) interp;
     int result;
@@ -4506,16 +4303,7 @@ TclGlobalInvoke(interp, argc, argv, flags)
  */
 
 int
-TclObjInvokeGlobal(interp, objc, objv, flags)
-    Tcl_Interp *interp;		/* Interpreter in which command is to be
-				 * invoked. */
-    int objc;			/* Count of arguments. */
-    Tcl_Obj *CONST objv[];	/* Argument objects; objv[0] points to the
-				 * name of the command to invoke. */
-    int flags;			/* Combination of flags controlling the
-				 * call: TCL_INVOKE_HIDDEN,
-				 * TCL_INVOKE_NO_UNKNOWN, or
-				 * TCL_INVOKE_NO_TRACEBACK. */
+TclObjInvokeGlobal(Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[], int flags)
 {
     register Interp *iPtr = (Interp *) interp;
     int result;
@@ -4546,16 +4334,7 @@ TclObjInvokeGlobal(interp, objc, objv, flags)
  */
 
 int
-TclObjInvoke(interp, objc, objv, flags)
-    Tcl_Interp *interp;		/* Interpreter in which command is to be
-				 * invoked. */
-    int objc;			/* Count of arguments. */
-    Tcl_Obj *CONST objv[];	/* Argument objects; objv[0] points to the
-				 * name of the command to invoke. */
-    int flags;			/* Combination of flags controlling the
-				 * call: TCL_INVOKE_HIDDEN,
-				 * TCL_INVOKE_NO_UNKNOWN, or
-				 * TCL_INVOKE_NO_TRACEBACK. */
+TclObjInvoke(Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[], int flags)
 {
     register Interp *iPtr = (Interp *) interp;
     Tcl_HashTable *hTblPtr;	/* Table of hidden commands. */
@@ -4730,10 +4509,7 @@ TclObjInvoke(interp, objc, objv, flags)
  */
 
 int
-Tcl_ExprString(interp, string)
-    Tcl_Interp *interp;		/* Context in which to evaluate the
-				 * expression. */
-    CONST char *string;		/* Expression to evaluate. */
+Tcl_ExprString(Tcl_Interp * interp, CONST char * string)
 {
     register Tcl_Obj *exprPtr;
     Tcl_Obj *resultPtr;
@@ -4850,14 +4626,7 @@ Tcl_ExprString(interp, string)
  */
 
 Tcl_Trace
-Tcl_CreateObjTrace( interp, level, flags, proc, clientData, delProc )
-    Tcl_Interp* interp;		/* Tcl interpreter */
-    int level;			/* Maximum nesting level */
-    int flags;			/* Flags, see above */
-    Tcl_CmdObjTraceProc* proc;	/* Trace callback */
-    ClientData clientData;	/* Client data for the callback */
-    Tcl_CmdObjTraceDeleteProc* delProc;
-				/* Procedure to call when trace is deleted */
+Tcl_CreateObjTrace(Tcl_Interp* interp, int level, int flags, Tcl_CmdObjTraceProc* proc, ClientData clientData, Tcl_CmdObjTraceDeleteProc* delProc)
 {
     register Trace *tracePtr;
     register Interp *iPtr = (Interp *) interp;
@@ -4940,13 +4709,7 @@ Tcl_CreateObjTrace( interp, level, flags, proc, clientData, delProc )
  */
 
 Tcl_Trace
-Tcl_CreateTrace(interp, level, proc, clientData)
-    Tcl_Interp *interp;		/* Interpreter in which to create trace. */
-    int level;			/* Only call proc for commands at nesting
-				 * level<=argument level (1=>top level). */
-    Tcl_CmdTraceProc *proc;	/* Procedure to call before executing each
-				 * command. */
-    ClientData clientData;	/* Arbitrary value word to pass to proc. */
+Tcl_CreateTrace(Tcl_Interp * interp, int level, Tcl_CmdTraceProc * proc, ClientData clientData)
 {
     StringTraceData* data;
     data = (StringTraceData*) ckalloc( sizeof( *data ));
@@ -5049,10 +4812,7 @@ StringTraceDeleteProc(ClientData clientData)
  */
 
 void
-Tcl_DeleteTrace(interp, trace)
-    Tcl_Interp *interp;		/* Interpreter that contains trace. */
-    Tcl_Trace trace;		/* Token for trace (returned previously by
-				 * Tcl_CreateTrace). */
+Tcl_DeleteTrace(Tcl_Interp * interp, Tcl_Trace trace)
 {
     Interp *iPtr = (Interp *) interp;
     Trace *tracePtr = (Trace *) trace;
@@ -5121,10 +4881,7 @@ Tcl_DeleteTrace(interp, trace)
  */
 
 void
-Tcl_AddErrorInfo(interp, message)
-    Tcl_Interp *interp;		/* Interpreter to which error information
-				 * pertains. */
-    CONST char *message;	/* Message to record. */
+Tcl_AddErrorInfo(Tcl_Interp * interp, CONST char * message)
 {
     Tcl_AddObjErrorInfo(interp, message, -1);
 }
@@ -5153,14 +4910,7 @@ Tcl_AddErrorInfo(interp, message)
  */
 
 void
-Tcl_AddObjErrorInfo(interp, message, length)
-    Tcl_Interp *interp;		/* Interpreter to which error information
-				 * pertains. */
-    CONST char *message;	/* Points to the first byte of an array of
-				 * bytes of the message. */
-    int length;			/* The number of bytes in the message.
-				 * If < 0, then append all bytes up to a
-				 * NULL byte. */
+Tcl_AddObjErrorInfo(Tcl_Interp * interp, CONST char * message, int length)
 {
     register Interp *iPtr = (Interp *) interp;
     Tcl_Obj *messagePtr;
@@ -5224,9 +4974,7 @@ Tcl_AddObjErrorInfo(interp, message, length)
  */
 
 int
-Tcl_VarEvalVA (interp, argList)
-    Tcl_Interp *interp;		/* Interpreter in which to evaluate command. */
-    va_list argList;		/* Variable argument list. */
+Tcl_VarEvalVA (Tcl_Interp * interp, va_list argList)
 {
     Tcl_DString buf;
     char *string;
@@ -5306,9 +5054,7 @@ Tcl_VarEval TCL_VARARGS_DEF(Tcl_Interp *,arg1)
  */
 
 int
-Tcl_GlobalEval(interp, command)
-    Tcl_Interp *interp;		/* Interpreter in which to evaluate command. */
-    CONST char *command;	/* Command to evaluate. */
+Tcl_GlobalEval(Tcl_Interp * interp, CONST char * command)
 {
     register Interp *iPtr = (Interp *) interp;
     int result;
@@ -5339,10 +5085,7 @@ Tcl_GlobalEval(interp, command)
  */
 
 int
-Tcl_SetRecursionLimit(interp, depth)
-    Tcl_Interp *interp;			/* Interpreter whose nesting limit
-					 * is to be set. */
-    int depth;				/* New value for maximimum depth. */
+Tcl_SetRecursionLimit(Tcl_Interp * interp, int depth)
 {
     Interp *iPtr = (Interp *) interp;
     int old;
@@ -5375,8 +5118,7 @@ Tcl_SetRecursionLimit(interp, depth)
  */
 
 void
-Tcl_AllowExceptions(interp)
-    Tcl_Interp *interp;		/* Interpreter in which to set flag. */
+Tcl_AllowExceptions(Tcl_Interp * interp)
 {
     Interp *iPtr = (Interp *) interp;
 

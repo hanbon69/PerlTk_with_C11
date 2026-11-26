@@ -130,14 +130,7 @@ TixRestoreInterpState(Tcl_Interp * interp, TixInterpState * statePtr)
  *----------------------------------------------------------------------
  */
 
-int Tix_HandleSubCmds(cmdInfo, subCmdInfo, clientData, interp, argc, argv)
-    Tix_CmdInfo * cmdInfo;
-    Tix_SubCmdInfo * subCmdInfo;
-    ClientData clientData;	/* Main window associated with
-				 * interpreter. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+int Tix_HandleSubCmds(Tix_CmdInfo * cmdInfo, Tix_SubCmdInfo * subCmdInfo, ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
 
     int i;
@@ -431,9 +424,7 @@ Tix_CreateSubWindow(Tcl_Interp * interp, Tk_Window tkwin, char * subPath)
  */
 
 static int
-ErrorProc(clientData, errorEventPtr)
-    ClientData clientData;
-    XErrorEvent *errorEventPtr;		/* unused */
+ErrorProc(ClientData clientData, XErrorEvent * errorEventPtr)
 {
     int * badAllocPtr = (int*) clientData;
 
@@ -609,9 +600,7 @@ TixGetHashTable(Tcl_Interp * interp, char * name, Tcl_InterpDeleteProc * deleteP
 #else
 
 Tcl_HashTable *
-TixGetHashTable(interp, name)
-    Tcl_Interp * interp;	/* Current interpreter. */
-    char * name;		/* Textual name of the hash table. */
+TixGetHashTable(Tcl_Interp * interp, char * name)
 {
     static int inited = 0;
     static Tcl_HashTable classTable;
@@ -651,13 +640,7 @@ TixGetHashTable(interp, name)
  *	inside the widget record.
  *----------------------------------------------------------------------
  */
-static int ReliefParseProc(clientData, interp, tkwin, avalue, widRec,offset)
-    ClientData clientData;
-    Tcl_Interp *interp;
-    Tk_Window tkwin;
-    Tcl_Obj * avalue;
-    char *widRec;		/* Must point to a valid Tix_DItem struct */
-    int offset;
+static int ReliefParseProc(ClientData clientData, Tcl_Interp * interp, Tk_Window tkwin, Tcl_Obj * avalue, char * widRec, int offset)
 {
     Tix_Relief * ptr = (Tix_Relief *)(widRec + offset);
     Tix_Relief   newVal;
@@ -992,12 +975,7 @@ typedef struct Tcl_Obj {
 
 
 char *
-TixGetStringFromObj(objPtr, lengthPtr)
-    char *objPtr;		/* Object whose string rep byte pointer
-				 * should be returned, or NULL */
-    register int *lengthPtr;	/* If non-NULL, the location where the
-				 * string rep's byte array length should be
-				 * stored. If NULL, no length is stored. */
+TixGetStringFromObj(char * objPtr, register int * lengthPtr)
 {
     Tcl_Obj *obj = (Tcl_Obj *) objPtr;
     int length;
@@ -1179,15 +1157,7 @@ TixpSubRegDisplayText(display, drawable, gc, subRegPtr, font, string,
  */
 
 void
-TixpSubRegFillRectangle(display, drawable, gc, subRegPtr, x, y, width, height)
-    Display *display;		/* X display to use for drawing rectangle. */
-    Drawable drawable;		/* Window or pixmap in which to draw the
-				 * rectangle. */
-    GC gc;			/* Graphics context to use for drawing. */
-    TixpSubRegion * subRegPtr;	/* Information about the subregion */
-    int x, y;			/* Pixel coordinates within drawable of
-				 * upper left corner of display area. */
-    int width, height;		/* Size of the rectangle. */
+TixpSubRegFillRectangle(Display * display, Drawable drawable, GC gc, TixpSubRegion * subRegPtr, int x, int y, int width, int height)
 {
     if (subRegPtr->pixmap != None) {
 	XFillRectangle(display, subRegPtr->pixmap, gc,

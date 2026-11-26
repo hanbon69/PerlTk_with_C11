@@ -191,10 +191,7 @@ prefixes(struct vars * v)
  ^ static VOID lexnest(struct vars *, chr *, chr *);
  */
 static VOID
-lexnest(v, beginp, endp)
-struct vars *v;
-chr *beginp;				/* start of interpolation */
-chr *endp;				/* one past end of interpolation */
+lexnest(struct vars * v, chr * beginp, chr * endp)
 {
 	assert(v->savenow == NULL);	/* only one level of nesting */
 	v->savenow = v->now;
@@ -1022,11 +1019,7 @@ ch()
  ^ static chr chrnamed(struct vars *, chr *, chr *, pchr);
  */
 static chr
-chrnamed(v, startp, endp, lastresort)
-struct vars *v;
-chr *startp;			/* start of name */
-chr *endp;			/* just past end of name */
-pchr lastresort;		/* what to return if name lookup fails */
+chrnamed(struct vars * v, chr * startp, chr * endp, pchr lastresort)
 {
 	celt c;
 	int errsave;

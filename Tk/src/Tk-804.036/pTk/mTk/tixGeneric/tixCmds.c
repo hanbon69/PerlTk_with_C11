@@ -787,8 +787,7 @@ static void EventProc(ClientData clientData, XEvent * eventPtr)
  *----------------------------------------------------------------------
  */
 
-static void IdleHandler(clientData)
-    ClientData clientData;	/* TCL command to evaluate */
+static void IdleHandler(ClientData clientData)
 {
     Tcl_HashEntry * hashPtr;
     IdleStruct * iPtr;
@@ -831,10 +830,7 @@ static void IdleHandler(clientData)
  *	options given by the "optArgv" array.
  *----------------------------------------------------------------------
  */
-static int IsOption(option, optArgc, optArgv)
-    char *option;		/* Number of arguments. */
-    int optArgc;		/* Number of arguments. */
-    char **optArgv;		/* Argument strings. */
+static int IsOption(char * option, int optArgc, char ** optArgv)
 {
     int i;
 
@@ -847,9 +843,7 @@ static int IsOption(option, optArgc, optArgv)
 }
 
 
-static void MapEventProc(clientData, eventPtr)
-    ClientData clientData;	/* TCL command to evaluate */
-    XEvent *eventPtr;		/* Information about event. */
+static void MapEventProc(ClientData clientData, XEvent * eventPtr)
 {
     Tcl_HashEntry     * hashPtr;
     MapEventStruct    * mPtr;

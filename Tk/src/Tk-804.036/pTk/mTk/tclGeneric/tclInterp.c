@@ -219,8 +219,7 @@ static int		SlaveRecursionLimit _ANSI_ARGS_((Tcl_Interp *interp,
  */
 
 int
-TclInterpInit(interp)
-    Tcl_Interp *interp;			/* Interpreter to initialize. */
+TclInterpInit(Tcl_Interp * interp)
 {
     InterpInfo *interpInfoPtr;
     Master *masterPtr;
@@ -265,10 +264,7 @@ TclInterpInit(interp)
  */
 
 static void
-InterpInfoDeleteProc(clientData, interp)
-    ClientData clientData;	/* Ignored. */
-    Tcl_Interp *interp;		/* Interp being deleted.  All commands for
-				 * slave interps should already be deleted. */
+InterpInfoDeleteProc(ClientData clientData, Tcl_Interp * interp)
 {
     InterpInfo *interpInfoPtr;
     Slave *slavePtr;
@@ -348,11 +344,7 @@ InterpInfoDeleteProc(clientData, interp)
  */
 	/* ARGSUSED */
 int
-Tcl_InterpObjCmd(clientData, interp, objc, objv)
-    ClientData clientData;		/* Unused. */
-    Tcl_Interp *interp;			/* Current interpreter. */
-    int objc;				/* Number of arguments. */
-    Tcl_Obj *CONST objv[];		/* Argument objects. */
+Tcl_InterpObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
     int index;
     static CONST char *options[] = {
@@ -798,11 +790,7 @@ Tcl_InterpObjCmd(clientData, interp, objc, objv)
  */
 
 static Tcl_Interp *
-GetInterp2(interp, objc, objv)
-    Tcl_Interp *interp;		/* Default interp if no interp was specified
-				 * on the command line. */
-    int objc;			/* Number of arguments. */
-    Tcl_Obj *CONST objv[];	/* Argument objects. */
+GetInterp2(Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
     if (objc == 2) {
 	return interp;
@@ -831,13 +819,7 @@ GetInterp2(interp, objc, objv)
  */
 
 int
-Tcl_CreateAlias(slaveInterp, slaveCmd, targetInterp, targetCmd, argc, argv)
-    Tcl_Interp *slaveInterp;	/* Interpreter for source command. */
-    CONST char *slaveCmd;	/* Command to install in slave. */
-    Tcl_Interp *targetInterp;	/* Interpreter for target command. */
-    CONST char *targetCmd;	/* Name of target command. */
-    int argc;			/* How many additional arguments? */
-    CONST char * CONST *argv;	/* These are the additional args. */
+Tcl_CreateAlias(Tcl_Interp * slaveInterp, CONST char * slaveCmd, Tcl_Interp * targetInterp, CONST char * targetCmd, int argc, CONST char * CONST * argv)
 {
     Tcl_Obj *slaveObjPtr, *targetObjPtr;
     Tcl_Obj **objv;
@@ -886,13 +868,7 @@ Tcl_CreateAlias(slaveInterp, slaveCmd, targetInterp, targetCmd, argc, argv)
  */
 
 int
-Tcl_CreateAliasObj(slaveInterp, slaveCmd, targetInterp, targetCmd, objc, objv)
-    Tcl_Interp *slaveInterp;	/* Interpreter for source command. */
-    CONST char *slaveCmd;	/* Command to install in slave. */
-    Tcl_Interp *targetInterp;	/* Interpreter for target command. */
-    CONST char *targetCmd;	/* Name of target command. */
-    int objc;			/* How many additional arguments? */
-    Tcl_Obj *CONST objv[];	/* Argument vector. */
+Tcl_CreateAliasObj(Tcl_Interp * slaveInterp, CONST char * slaveCmd, Tcl_Interp * targetInterp, CONST char * targetCmd, int objc, Tcl_Obj *CONST objv[])
 {
     Tcl_Obj *slaveObjPtr, *targetObjPtr;
     int result;
@@ -1054,12 +1030,7 @@ Tcl_GetAliasObj(interp, aliasName, targetInterpPtr, targetNamePtr, objcPtr,
  */
 
 int
-TclPreventAliasLoop(interp, cmdInterp, cmd)
-    Tcl_Interp *interp;			/* Interp in which to report errors. */
-    Tcl_Interp *cmdInterp;		/* Interp in which the command is
-                                         * being defined. */
-    Tcl_Command cmd;                    /* Tcl command we are attempting
-                                         * to define. */
+TclPreventAliasLoop(Tcl_Interp * interp, Tcl_Interp * cmdInterp, Tcl_Command cmd)
 {
     Command *cmdPtr = (Command *) cmd;
     Alias *aliasPtr, *nextAliasPtr;
@@ -1302,10 +1273,7 @@ AliasCreate(interp, slaveInterp, masterInterp, namePtr, targetNamePtr,
  */
 
 static int
-AliasDelete(interp, slaveInterp, namePtr)
-    Tcl_Interp *interp;		/* Interpreter for result & errors. */
-    Tcl_Interp *slaveInterp;	/* Interpreter containing alias. */
-    Tcl_Obj *namePtr;		/* Name of alias to delete. */
+AliasDelete(Tcl_Interp * interp, Tcl_Interp * slaveInterp, Tcl_Obj * namePtr)
 {
     Slave *slavePtr;
     Alias *aliasPtr;
@@ -1349,10 +1317,7 @@ AliasDelete(interp, slaveInterp, namePtr)
  */
 
 static int
-AliasDescribe(interp, slaveInterp, namePtr)
-    Tcl_Interp *interp;		/* Interpreter for result & errors. */
-    Tcl_Interp *slaveInterp;	/* Interpreter containing alias. */
-    Tcl_Obj *namePtr;		/* Name of alias to describe. */
+AliasDescribe(Tcl_Interp * interp, Tcl_Interp * slaveInterp, Tcl_Obj * namePtr)
 {
     Slave *slavePtr;
     Tcl_HashEntry *hPtr;
@@ -1393,9 +1358,7 @@ AliasDescribe(interp, slaveInterp, namePtr)
  */
 
 static int
-AliasList(interp, slaveInterp)
-    Tcl_Interp *interp;		/* Interp for data return. */
-    Tcl_Interp *slaveInterp;	/* Interp whose aliases to compute. */
+AliasList(Tcl_Interp * interp, Tcl_Interp * slaveInterp)
 {
     Tcl_HashEntry *entryPtr;
     Tcl_HashSearch hashSearch;
@@ -1437,11 +1400,7 @@ AliasList(interp, slaveInterp)
  */
 
 static int
-AliasObjCmd(clientData, interp, objc, objv)
-    ClientData clientData;	/* Alias record. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int objc;			/* Number of arguments. */
-    Tcl_Obj *CONST objv[];	/* Argument vector. */
+AliasObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
 #define ALIAS_CMDV_PREALLOC 10
     Tcl_Interp *targetInterp;
@@ -1515,8 +1474,7 @@ AliasObjCmd(clientData, interp, objc, objv)
  */
 
 static void
-AliasObjCmdDeleteProc(clientData)
-    ClientData clientData;	/* The alias record for this alias. */
+AliasObjCmdDeleteProc(ClientData clientData)
 {
     Alias *aliasPtr;
     Target *targetPtr;
@@ -1563,10 +1521,7 @@ AliasObjCmdDeleteProc(clientData)
  */
 
 Tcl_Interp *
-Tcl_CreateSlave(interp, slavePath, isSafe)
-    Tcl_Interp *interp;		/* Interpreter to start search at. */
-    CONST char *slavePath;	/* Name of slave to create. */
-    int isSafe;			/* Should new slave be "safe" ? */
+Tcl_CreateSlave(Tcl_Interp * interp, CONST char * slavePath, int isSafe)
 {
     Tcl_Obj *pathPtr;
     Tcl_Interp *slaveInterp;
@@ -1596,9 +1551,7 @@ Tcl_CreateSlave(interp, slavePath, isSafe)
  */
 
 Tcl_Interp *
-Tcl_GetSlave(interp, slavePath)
-    Tcl_Interp *interp;		/* Interpreter to start search from. */
-    CONST char *slavePath;	/* Path of slave to find. */
+Tcl_GetSlave(Tcl_Interp * interp, CONST char * slavePath)
 {
     Tcl_Obj *pathPtr;
     Tcl_Interp *slaveInterp;
@@ -1627,8 +1580,7 @@ Tcl_GetSlave(interp, slavePath)
  */
 
 Tcl_Interp *
-Tcl_GetMaster(interp)
-    Tcl_Interp *interp;		/* Get the master of this interpreter. */
+Tcl_GetMaster(Tcl_Interp * interp)
 {
     Slave *slavePtr;		/* Slave record of this interpreter. */
 
@@ -1666,9 +1618,7 @@ Tcl_GetMaster(interp)
  */
 
 int
-Tcl_GetInterpPath(askingInterp, targetInterp)
-    Tcl_Interp *askingInterp;	/* Interpreter to start search from. */
-    Tcl_Interp *targetInterp;	/* Interpreter to find. */
+Tcl_GetInterpPath(Tcl_Interp * askingInterp, Tcl_Interp * targetInterp)
 {
     InterpInfo *iiPtr;
 
@@ -1706,10 +1656,7 @@ Tcl_GetInterpPath(askingInterp, targetInterp)
  */
 
 static Tcl_Interp *
-GetInterp(interp, pathPtr)
-    Tcl_Interp *interp;		/* Interp. to start search from. */
-    Tcl_Obj *pathPtr;		/* List object containing name of interp. to
-				 * be found. */
+GetInterp(Tcl_Interp * interp, Tcl_Obj * pathPtr)
 {
     Tcl_HashEntry *hPtr;	/* Search element. */
     Slave *slavePtr;		/* Interim slave record. */
@@ -1765,10 +1712,7 @@ GetInterp(interp, pathPtr)
  */
 
 static Tcl_Interp *
-SlaveCreate(interp, pathPtr, safe)
-    Tcl_Interp *interp;		/* Interp. to start search from. */
-    Tcl_Obj *pathPtr;		/* Path (name) of slave to create. */
-    int safe;			/* Should we make it "safe"? */
+SlaveCreate(Tcl_Interp * interp, Tcl_Obj * pathPtr, int safe)
 {
     Tcl_Interp *masterInterp, *slaveInterp;
     Slave *slavePtr;
@@ -1866,11 +1810,7 @@ SlaveCreate(interp, pathPtr, safe)
  */
 
 static int
-SlaveObjCmd(clientData, interp, objc, objv)
-    ClientData clientData;	/* Slave interpreter. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int objc;			/* Number of arguments. */
-    Tcl_Obj *CONST objv[];	/* Argument objects. */
+SlaveObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
     Tcl_Interp *slaveInterp;
     int index;
@@ -2032,8 +1972,7 @@ SlaveObjCmd(clientData, interp, objc, objv)
  */
 
 static void
-SlaveObjCmdDeleteProc(clientData)
-    ClientData clientData;		/* The SlaveRecord for the command. */
+SlaveObjCmdDeleteProc(ClientData clientData)
 {
     Slave *slavePtr;			/* Interim storage for Slave record. */
     Tcl_Interp *slaveInterp;		/* And for a slave interp. */
@@ -2077,12 +2016,7 @@ SlaveObjCmdDeleteProc(clientData)
  */
 
 static int
-SlaveEval(interp, slaveInterp, objc, objv)
-    Tcl_Interp *interp;		/* Interp for error return. */
-    Tcl_Interp *slaveInterp;	/* The slave interpreter in which command
-				 * will be evaluated. */
-    int objc;			/* Number of arguments. */
-    Tcl_Obj *CONST objv[];	/* Argument objects. */
+SlaveEval(Tcl_Interp * interp, Tcl_Interp * slaveInterp, int objc, Tcl_Obj *CONST objv[])
 {
     int result;
     Tcl_Obj *objPtr;
@@ -2122,11 +2056,7 @@ SlaveEval(interp, slaveInterp, objc, objv)
  */
 
 static int
-SlaveExpose(interp, slaveInterp, objc, objv)
-    Tcl_Interp *interp;		/* Interp for error return. */
-    Tcl_Interp	*slaveInterp;	/* Interp in which command will be exposed. */
-    int objc;			/* Number of arguments. */
-    Tcl_Obj *CONST objv[];	/* Argument strings. */
+SlaveExpose(Tcl_Interp * interp, Tcl_Interp * slaveInterp, int objc, Tcl_Obj *CONST objv[])
 {
     char *name;
 
@@ -2164,11 +2094,7 @@ SlaveExpose(interp, slaveInterp, objc, objv)
  */
 
 static int
-SlaveRecursionLimit(interp, slaveInterp, objc, objv)
-    Tcl_Interp *interp;		/* Interp for error return. */
-    Tcl_Interp	*slaveInterp;	/* Interp in which limit is set/queried. */
-    int objc;			/* Set or Query. */
-    Tcl_Obj *CONST objv[];	/* Argument strings. */
+SlaveRecursionLimit(Tcl_Interp * interp, Tcl_Interp * slaveInterp, int objc, Tcl_Obj *CONST objv[])
 {
     Interp *iPtr;
     int limit;
@@ -2223,11 +2149,7 @@ SlaveRecursionLimit(interp, slaveInterp, objc, objv)
  */
 
 static int
-SlaveHide(interp, slaveInterp, objc, objv)
-    Tcl_Interp *interp;		/* Interp for error return. */
-    Tcl_Interp	*slaveInterp;	/* Interp in which command will be exposed. */
-    int objc;			/* Number of arguments. */
-    Tcl_Obj *CONST objv[];	/* Argument strings. */
+SlaveHide(Tcl_Interp * interp, Tcl_Interp * slaveInterp, int objc, Tcl_Obj *CONST objv[])
 {
     char *name;
 
@@ -2265,9 +2187,7 @@ SlaveHide(interp, slaveInterp, objc, objv)
  */
 
 static int
-SlaveHidden(interp, slaveInterp)
-    Tcl_Interp *interp;		/* Interp for data return. */
-    Tcl_Interp *slaveInterp;	/* Interp whose hidden commands to query. */
+SlaveHidden(Tcl_Interp * interp, Tcl_Interp * slaveInterp)
 {
     Tcl_Obj *listObjPtr;		/* Local object pointer. */
     Tcl_HashTable *hTblPtr;		/* For local searches. */
@@ -2305,13 +2225,7 @@ SlaveHidden(interp, slaveInterp)
  */
 
 static int
-SlaveInvokeHidden(interp, slaveInterp, global, objc, objv)
-    Tcl_Interp *interp;		/* Interp for error return. */
-    Tcl_Interp *slaveInterp;	/* The slave interpreter in which command
-				 * will be invoked. */
-    int global;			/* Non-zero to invoke in global namespace. */
-    int objc;			/* Number of arguments. */
-    Tcl_Obj *CONST objv[];	/* Argument objects. */
+SlaveInvokeHidden(Tcl_Interp * interp, Tcl_Interp * slaveInterp, int global, int objc, Tcl_Obj *CONST objv[])
 {
     int result;
 
@@ -2356,10 +2270,7 @@ SlaveInvokeHidden(interp, slaveInterp, global, objc, objv)
  */
 
 static int
-SlaveMarkTrusted(interp, slaveInterp)
-    Tcl_Interp *interp;		/* Interp for error return. */
-    Tcl_Interp *slaveInterp;	/* The slave interpreter which will be
-				 * marked trusted. */
+SlaveMarkTrusted(Tcl_Interp * interp, Tcl_Interp * slaveInterp)
 {
     if (Tcl_IsSafe(interp)) {
 	Tcl_AppendStringsToObj(Tcl_GetObjResult(interp),
@@ -2388,8 +2299,7 @@ SlaveMarkTrusted(interp, slaveInterp)
  */
 
 int
-Tcl_IsSafe(interp)
-    Tcl_Interp *interp;		/* Is this interpreter "safe" ? */
+Tcl_IsSafe(Tcl_Interp * interp)
 {
     Interp *iPtr;
 
@@ -2421,8 +2331,7 @@ Tcl_IsSafe(interp)
  */
 
 int
-Tcl_MakeSafe(interp)
-    Tcl_Interp *interp;		/* Interpreter to be made safe. */
+Tcl_MakeSafe(Tcl_Interp * interp)
 {
     Tcl_Channel chan;				/* Channel to remove from
                                                  * safe interpreter. */

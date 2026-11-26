@@ -47,12 +47,7 @@ static int		ConfigureSpring _ANSI_ARGS_((FormInfo *clientPtr,
  *	Return the information about the attachment of a client window
  *----------------------------------------------------------------------
  */
-int TixFm_Info(clientData, interp, argc, argv)
-    ClientData clientData;	/* Main window associated with
-				 * interpreter. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+int TixFm_Info(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     Tk_Window topLevel = (Tk_Window) clientData;
     FormInfo * clientPtr;

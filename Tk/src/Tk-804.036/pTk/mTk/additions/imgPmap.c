@@ -115,18 +115,7 @@ Tk_ImageType imgPixmapImageType = {
  *----------------------------------------------------------------------
  */
 static int
-ImgXpmCreate(interp, name, argc, objv, typePtr, master, clientDataPtr)
-    Tcl_Interp *interp;		/* Interpreter for application containing
-				 * image. */
-    char *name;			/* Name to use for image. */
-    int argc;			/* Number of arguments. */
-    Tcl_Obj *objv[];		/* Argument strings for options (doesn't
-				 * include image name or type). */
-    Tk_ImageType *typePtr;	/* Pointer to our type record (not used). */
-    Tk_ImageMaster master;	/* Token for image, to be used by us in
-				 * later callbacks. */
-    ClientData *clientDataPtr;	/* Store manager's token for image here;
-				 * it will be returned in later callbacks. */
+ImgXpmCreate(Tcl_Interp * interp, char * name, int argc, Tcl_Obj * objv[], Tk_ImageType * typePtr, Tk_ImageMaster master, ClientData * clientDataPtr)
 {
     PixmapMaster *masterPtr;
     int i;
@@ -198,13 +187,7 @@ ImgXpmCreate(interp, name, argc, objv, typePtr, master, clientDataPtr)
  *----------------------------------------------------------------------
  */
 static int
-ImgXpmConfigureMaster(masterPtr, argc, argv, flags)
-    PixmapMaster *masterPtr;	/* Pointer to data structure describing
-				 * overall pixmap image to (reconfigure). */
-    int argc;			/* Number of entries in argv. */
-    char **argv;		/* Pairs of configuration options for image. */
-    int flags;			/* Flags to pass to Tk_ConfigureWidget,
-				 * such as TK_CONFIG_ARGV_ONLY. */
+ImgXpmConfigureMaster(PixmapMaster * masterPtr, int argc, char ** argv, int flags)
 {
     PixmapInstance *instancePtr;
     char * oldData, * oldFile;
@@ -281,9 +264,7 @@ ImgXpmConfigureMaster(masterPtr, argc, argv, flags)
  *----------------------------------------------------------------------
  */
 static int
-ImgXpmGetData(interp, masterPtr)
-    Tcl_Interp *interp;			/* For reporting errors. */
-    PixmapMaster *masterPtr;
+ImgXpmGetData(Tcl_Interp * interp, PixmapMaster * masterPtr)
 {
     char ** data = NULL;
     int  isAllocated = 0;		/* do we need to free "data"? */
@@ -588,10 +569,7 @@ GetType(char * colorDefn, int * type_ret)
  * colorName is guaranteed to be big enough
  */
 static char *
-GetColor(colorDefn, colorName, type_ret)
-    char * colorDefn;
-    char * colorName;		/* if found, name is copied to this array */
-    int  * type_ret;
+GetColor(char * colorDefn, char * colorName, int * type_ret)
 {
     int type;
     char * p;
@@ -840,8 +818,7 @@ ImgXpmGetPixmapFromData(Tcl_Interp * interp, PixmapMaster * masterPtr, PixmapIns
  *----------------------------------------------------------------------
  */
 static void
-ImgXpmConfigureInstance(instancePtr)
-    PixmapInstance *instancePtr;	/* Instance to reconfigure. */
+ImgXpmConfigureInstance(PixmapInstance * instancePtr)
 {
     PixmapMaster *masterPtr = instancePtr->masterPtr;
 
@@ -895,11 +872,7 @@ ImgXpmConfigureInstance(instancePtr)
  */
 
 static int
-ImgXpmCmd(clientData, interp, argc, argv)
-    ClientData clientData;	/* Information about button widget. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+ImgXpmCmd(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     PixmapMaster *masterPtr = (PixmapMaster *) clientData;
     int c, code;
@@ -984,11 +957,7 @@ ImgXpmCmd(clientData, interp, argc, argv)
  */
 
 static ClientData
-ImgXpmGet(tkwin, masterData)
-    Tk_Window tkwin;		/* Window in which the instance will be
-				 * used. */
-    ClientData masterData;	/* Pointer to our master structure for the
-				 * image. */
+ImgXpmGet(Tk_Window tkwin, ClientData masterData)
 {
     PixmapMaster *masterPtr = (PixmapMaster *) masterData;
     PixmapInstance *instancePtr;
@@ -1089,10 +1058,7 @@ ImgXpmDisplay(clientData, display, drawable, imageX, imageY, width,
  */
 
 static void
-ImgXpmFree(clientData, display)
-    ClientData clientData;	/* Pointer to PixmapInstance structure for
-				 * for instance to be displayed. */
-    Display *display;		/* Display containing window that used image.*/
+ImgXpmFree(ClientData clientData, Display * display)
 {
     PixmapInstance *instancePtr = (PixmapInstance *) clientData;
     PixmapInstance *prevPtr;
@@ -1154,9 +1120,7 @@ ImgXpmFree(clientData, display)
  */
 
 static void
-ImgXpmDelete(masterData)
-    ClientData masterData;	/* Pointer to PixmapMaster structure for
-				 * image.  Must not have any more instances. */
+ImgXpmDelete(ClientData masterData)
 {
     PixmapMaster *masterPtr = (PixmapMaster *) masterData;
 
@@ -1194,9 +1158,7 @@ ImgXpmDelete(masterData)
  *----------------------------------------------------------------------
  */
 static void
-ImgXpmCmdDeletedProc(clientData)
-    ClientData clientData;	/* Pointer to PixmapMaster structure for
-				 * image. */
+ImgXpmCmdDeletedProc(ClientData clientData)
 {
     PixmapMaster *masterPtr = (PixmapMaster *) clientData;
 

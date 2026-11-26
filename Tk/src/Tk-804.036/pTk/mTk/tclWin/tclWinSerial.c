@@ -1491,9 +1491,7 @@ TclWinOpenSerialChannel(HANDLE handle, char * channelName, int permissions)
  *----------------------------------------------------------------------
  */
 static void
-SerialErrorStr(error, dsPtr)
-    DWORD error;           /* Win32 serial error code */
-    Tcl_DString *dsPtr;    /* Where to store string */
+SerialErrorStr(DWORD error, Tcl_DString * dsPtr)
 {
     if( (error & CE_RXOVER) != 0) {
                 Tcl_DStringAppendElement(dsPtr, "RXOVER");
@@ -1532,9 +1530,7 @@ SerialErrorStr(error, dsPtr)
  *----------------------------------------------------------------------
  */
 static void
-SerialModemStatusStr(status, dsPtr)
-    DWORD status;          /* Win32 modem status */
-    Tcl_DString *dsPtr;    /* Where to store string */
+SerialModemStatusStr(DWORD status, Tcl_DString * dsPtr)
 {
     Tcl_DStringAppendElement(dsPtr, "CTS");
     Tcl_DStringAppendElement(dsPtr, (status & MS_CTS_ON)  ?  "1" : "0");
@@ -1563,11 +1559,7 @@ SerialModemStatusStr(status, dsPtr)
  *----------------------------------------------------------------------
  */
 static int
-SerialSetOptionProc(instanceData, interp, optionName, value)
-    ClientData instanceData;    /* File state. */
-    Tcl_Interp *interp;         /* For error reporting - can be NULL. */
-    CONST char *optionName;     /* Which option to set? */
-    CONST char *value;          /* New value for option. */
+SerialSetOptionProc(ClientData instanceData, Tcl_Interp * interp, CONST char * optionName, CONST char * value)
 {
     SerialInfo *infoPtr;
     DCB dcb;
@@ -1904,11 +1896,7 @@ SerialSetOptionProc(instanceData, interp, optionName, value)
  *----------------------------------------------------------------------
  */
 static int
-SerialGetOptionProc(instanceData, interp, optionName, dsPtr)
-    ClientData instanceData;    /* File state. */
-    Tcl_Interp *interp;         /* For error reporting - can be NULL. */
-    CONST char *optionName;     /* Option to get. */
-    Tcl_DString *dsPtr;         /* Where to store value(s). */
+SerialGetOptionProc(ClientData instanceData, Tcl_Interp * interp, CONST char * optionName, Tcl_DString * dsPtr)
 {
     SerialInfo *infoPtr;
     DCB dcb;

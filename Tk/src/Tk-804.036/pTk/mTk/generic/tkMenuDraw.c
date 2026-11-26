@@ -43,8 +43,7 @@ static void		DisplayMenu _ANSI_ARGS_((ClientData clientData));
  */
 
 void
-TkMenuInitializeDrawingFields(menuPtr)
-    TkMenu *menuPtr;		/* The menu we are initializing. */
+TkMenuInitializeDrawingFields(TkMenu * menuPtr)
 {
     menuPtr->textGC = None;
     menuPtr->gray = None;
@@ -73,8 +72,7 @@ TkMenuInitializeDrawingFields(menuPtr)
  */
 
 void
-TkMenuInitializeEntryDrawingFields(mePtr)
-    TkMenuEntry *mePtr;		/* The menu we are initializing. */
+TkMenuInitializeEntryDrawingFields(TkMenuEntry * mePtr)
 {
     mePtr->width = 0;
     mePtr->height = 0;
@@ -180,8 +178,7 @@ TkMenuEntryFreeDrawOptions(TkMenuEntry * mePtr)
  */
 
 void
-TkMenuConfigureDrawOptions(menuPtr)
-    TkMenu *menuPtr;		/* The menu we are configuring. */
+TkMenuConfigureDrawOptions(TkMenu * menuPtr)
 {
     XGCValues gcValues;
     GC newGC;
@@ -481,10 +478,7 @@ TkRecomputeMenu(TkMenu * menuPtr)
  */
 
 void
-TkEventuallyRedrawMenu(menuPtr, mePtr)
-    register TkMenu *menuPtr;	/* Information about menu to redraw. */
-    register TkMenuEntry *mePtr;/* Entry to redraw.  NULL means redraw
-				 * all the entries in the menu. */
+TkEventuallyRedrawMenu(register TkMenu * menuPtr, register TkMenuEntry * mePtr)
 {
     int i;
 
@@ -528,8 +522,7 @@ TkEventuallyRedrawMenu(menuPtr, mePtr)
  */
 
 static void
-ComputeMenuGeometry(clientData)
-    ClientData clientData;		/* Structure describing menu. */
+ComputeMenuGeometry(ClientData clientData)
 {
     TkMenu *menuPtr = (TkMenu *) clientData;
 
@@ -617,8 +610,7 @@ TkMenuSelectImageProc(clientData, x, y, width, height, imgWidth,
  */
 
 static void
-DisplayMenu(clientData)
-    ClientData clientData;	/* Information about widget. */
+DisplayMenu(ClientData clientData)
 {
     register TkMenu *menuPtr = (TkMenu *) clientData;
     register TkMenuEntry *mePtr;
@@ -746,9 +738,7 @@ DisplayMenu(clientData)
  */
 
 void
-TkMenuEventProc(clientData, eventPtr)
-    ClientData clientData;	/* Information about window. */
-    XEvent *eventPtr;		/* Information about event. */
+TkMenuEventProc(ClientData clientData, XEvent * eventPtr)
 {
     TkMenu *menuPtr = (TkMenu *) clientData;
 
@@ -844,13 +834,7 @@ TkMenuImageProc(clientData, x, y, width, height, imgWidth,
  */
 
 int
-TkPostTearoffMenu(interp, menuPtr, x, y)
-    Tcl_Interp *interp;			/* The interpreter of the menu */
-    TkMenu *menuPtr;			/* The menu we are posting */
-    int x;				/* The root X coordinate where we
-					 * are posting */
-    int y;				/* The root Y coordinate where we
-					 * are posting */
+TkPostTearoffMenu(Tcl_Interp * interp, TkMenu * menuPtr, int x, int y)
 {
     int vRootX, vRootY, vRootWidth, vRootHeight;
     int tmp, result;
@@ -944,13 +928,7 @@ TkPostTearoffMenu(interp, menuPtr, x, y)
  */
 
 int
-TkPostSubmenu(interp, menuPtr, mePtr)
-    Tcl_Interp *interp;		/* Used for invoking sub-commands and
-				 * reporting errors. */
-    register TkMenu *menuPtr;	/* Information about menu as a whole. */
-    register TkMenuEntry *mePtr;	/* Info about submenu that is to be
-				 * posted.  NULL means make sure that
-				 * no submenu is posted. */
+TkPostSubmenu(Tcl_Interp * interp, register TkMenu * menuPtr, register TkMenuEntry * mePtr)
 {
     int result, x, y;
 

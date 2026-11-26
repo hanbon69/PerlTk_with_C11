@@ -4,15 +4,19 @@ K&R → C11 함수 프로토타입 변환기 (Perl/Tk 포팅 도구)
 
 Perl::Tk 804.036의 mTk/*.c 소스에 있는 K&R 함수 정의를 C11 프로토타입으로 변환한다.
 
-K&R:
-    Window XmuClientWindow (dpy, win)
-        Display *dpy;
-        Window win;
-    {
+    K&R:
+        static int
+        TkcCreateBitmap(interp, canvas)
+            Tcl_Interp *interp;   /* comment */
+            Tk_Canvas canvas;
+        {
 
-C11:
-    Window XmuClientWindow (Display *dpy, Window win)
-    {
+    C11:
+        static int
+        TkcCreateBitmap(Tcl_Interp *interp, Tk_Canvas canvas)
+        {
+
+파라미터 선언 뒤의 주석(단일/다중 행)을 처리한다.
 
 사용법:
     python3 kr2c11.py FILE.c ...      # 파일(들)을 제자리 변환
@@ -22,7 +26,7 @@ import re
 import sys
 import os
 
-# K&R 헤더: NAME(param1, param2, ...)  — 괄호 안에 타입(별표/키워드)이 없음
+# K&R 헤더: NAME(param1, param2, ...) — 괄호 안에 타입(별표/키워드)이 없음
 # 괄호 내부 공백(예: "( stack, elem )")도 허용
 HEADER = re.compile(
     r'^(\s*[A-Za-z_]\w*(?:[ *]+[A-Za-z_]\w*)*\s*\()'   # (1) 이름 부분: "Window TryChildren ("
@@ -31,17 +35,20 @@ HEADER = re.compile(
 )
 
 
-def build_prototype(params, decl_lines):
-    """매개변수 이름 목록과 타입 선언 줄들로부터 C11 프로토타입 문자열을 만든다.
+def strip_comments(text):
+    """/* ... */ (다중 행 포함)과 // 주석 제거."""
+    text = re.sub(r'/\*.*?\*/', ' ', text, flags=re.DOTALL)
+    text = re.sub(r'//[^\n]*', ' ', text)
+    return text
 
-    각 선언은 "TYPE NAME[, NAME...];" 형태. 쉼표로 나눠 (type, name) 쌍을 만들고,
-    매개변수 이름 순서대로 타입을 매칭한다. 처리 못 하면 None.
+
+def build_prototype(params, decls):
+    """매개변수 이름 목록과 (주석 제거·';' 분해된) 타입 선언들로 프로토타입을 만든다.
+
+    각 선언은 "TYPE NAME[, NAME...]" 형태. 처리 못 하면 None.
     """
-    items = []  # (type, name, array_suffix) 순서대로
-    for dl in decl_lines:
-        dl = dl.strip().rstrip(';').strip()
-        if not dl:
-            continue
+    items = []  # (type, name, array_suffix)
+    for dl in decls:
         segs = [s.strip() for s in dl.split(',') if s.strip()]
         base_type = None
         for idx, seg in enumerate(segs):
@@ -53,7 +60,6 @@ def build_prototype(params, decl_lines):
             while name_tok.startswith('*'):
                 stars += '*'
                 name_tok = name_tok[1:]
-            # 배열 차원([])은 이름 뒤로 분리
             array = ''
             while name_tok.endswith(']'):
                 lb = name_tok.rfind('[')
@@ -78,7 +84,7 @@ def build_prototype(params, decl_lines):
     result = []
     for p in params:
         if p not in name_to:
-            return None  # 매개변수 타입을 찾지 못함
+            return None
         t, array = name_to[p]
         s = (f"{t} {p}".strip() if t else p) + array
         result.append(s)
@@ -97,26 +103,29 @@ def convert_text(text):
         m = HEADER.match(stripped)
         if m and m.group(2):
             params = [x.strip() for x in m.group(2).split(',')]
-            # 다음 줄들: 타입 선언(';'로 끝나는)들
+            # 헤더 다음부터 '{'까지를 선언 블록으로 수집
             j = i + 1
-            decl_lines = []
+            block_lines = []
+            has_directive = False
             while j < n:
                 dl = lines[j].rstrip('\r\n').strip()
-                if dl == '':
+                if dl == '' or dl == '{':
                     break
-                if dl.endswith(';'):
-                    decl_lines.append(dl)
-                    j += 1
-                else:
+                if dl.startswith('#'):
+                    # 전처리기 지시문(#ifdef 등)이 있는 함수는 건너뛴다 (조건부 시그니처)
+                    has_directive = True
                     break
-            # 그 다음이 '{' 이어야 함수 정의
-            if j < n and lines[j].strip() == '{' and decl_lines:
-                proto = build_prototype(params, decl_lines)
+                block_lines.append(lines[j])
+                j += 1
+            if (not has_directive) and j < n and lines[j].strip() == '{' and block_lines:
+                block = strip_comments(''.join(block_lines))
+                decls = [d.strip() for d in block.split(';') if d.strip()]
+                proto = build_prototype(params, decls)
                 if proto is not None:
                     indent = ' ' * (len(stripped) - len(stripped.lstrip()))
                     out.append(f"{indent}{m.group(1)}{proto}{m.group(3)}\n")
                     count += 1
-                    i = j  # '{' 줄로 이동 (선언 줄들 건너뜀)
+                    i = j  # '{' 줄로 이동
                     continue
         out.append(line)
         i += 1

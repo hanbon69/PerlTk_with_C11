@@ -341,12 +341,7 @@ Tcl_ObjType tclByteCodeType = {
  */
 
 int
-TclSetByteCodeFromAny(interp, objPtr, hookProc, clientData)
-    Tcl_Interp *interp;		/* The interpreter for which the code is
-				 * being compiled.  Must not be NULL. */
-    Tcl_Obj *objPtr;		/* The object to make a ByteCode object. */
-    CompileHookProc *hookProc;	/* Procedure to invoke after compilation. */
-    ClientData clientData;	/* Hook procedure private data. */
+TclSetByteCodeFromAny(Tcl_Interp * interp, Tcl_Obj * objPtr, CompileHookProc * hookProc, ClientData clientData)
 {
     Interp *iPtr = (Interp *) interp;
     CompileEnv compEnv;		/* Compilation environment structure
@@ -469,10 +464,7 @@ TclSetByteCodeFromAny(interp, objPtr, hookProc, clientData)
  */
 
 static int
-SetByteCodeFromAny(interp, objPtr)
-    Tcl_Interp *interp;		/* The interpreter for which the code is
-				 * being compiled.  Must not be NULL. */
-    Tcl_Obj *objPtr;		/* The object to make a ByteCode object. */
+SetByteCodeFromAny(Tcl_Interp * interp, Tcl_Obj * objPtr)
 {
     return TclSetByteCodeFromAny(interp, objPtr,
 	    (CompileHookProc *) NULL, (ClientData) NULL);
@@ -498,9 +490,7 @@ SetByteCodeFromAny(interp, objPtr)
  */
 
 static void
-DupByteCodeInternalRep(srcPtr, copyPtr)
-    Tcl_Obj *srcPtr;		/* Object with internal rep to copy. */
-    Tcl_Obj *copyPtr;		/* Object with internal rep to set. */
+DupByteCodeInternalRep(Tcl_Obj * srcPtr, Tcl_Obj * copyPtr)
 {
     return;
 }
@@ -527,8 +517,7 @@ DupByteCodeInternalRep(srcPtr, copyPtr)
  */
 
 static void
-FreeByteCodeInternalRep(objPtr)
-    register Tcl_Obj *objPtr;	/* Object whose internal rep to free. */
+FreeByteCodeInternalRep(register Tcl_Obj * objPtr)
 {
     register ByteCode *codePtr =
 	    (ByteCode *) objPtr->internalRep.otherValuePtr;
@@ -562,8 +551,7 @@ FreeByteCodeInternalRep(objPtr)
  */
 
 void
-TclCleanupByteCode(codePtr)
-    register ByteCode *codePtr;	/* Points to the ByteCode to free. */
+TclCleanupByteCode(register ByteCode * codePtr)
 {
     Tcl_Interp *interp = (Tcl_Interp *) *codePtr->interpHandle;
     int numLitObjects = codePtr->numLitObjects;
@@ -685,13 +673,7 @@ TclCleanupByteCode(codePtr)
  */
 
 void
-TclInitCompileEnv(interp, envPtr, string, numBytes)
-    Tcl_Interp *interp;		 /* The interpreter for which a CompileEnv
-				  * structure is initialized. */
-    register CompileEnv *envPtr; /* Points to the CompileEnv structure to
-				  * initialize. */
-    char *string;		 /* The source string to be compiled. */
-    int numBytes;		 /* Number of bytes in source string. */
+TclInitCompileEnv(Tcl_Interp * interp, register CompileEnv * envPtr, char * string, int numBytes)
 {
     Interp *iPtr = (Interp *) interp;
 
@@ -754,8 +736,7 @@ TclInitCompileEnv(interp, envPtr, string, numBytes)
  */
 
 void
-TclFreeCompileEnv(envPtr)
-    register CompileEnv *envPtr; /* Points to the CompileEnv structure. */
+TclFreeCompileEnv(register CompileEnv * envPtr)
 {
     if (envPtr->mallocedCodeArray) {
 	ckfree((char *) envPtr->codeStart);
@@ -797,19 +778,7 @@ TclFreeCompileEnv(envPtr)
  */
 
 int
-TclCompileScript(interp, script, numBytes, nested, envPtr)
-    Tcl_Interp *interp;		/* Used for error and status reporting.
-				 * Also serves as context for finding and
-				 * compiling commands.  May not be NULL. */
-    CONST char *script;		/* The source script to compile. */
-    int numBytes;		/* Number of bytes in script. If < 0, the
-				 * script consists of all bytes up to the
-				 * first null character. */
-    int nested;			/* Non-zero means this is a nested command:
-				 * close bracket ']' should be considered a
-				 * command terminator. If zero, close
-				 * bracket has no special meaning. */
-    CompileEnv *envPtr;		/* Holds resulting instructions. */
+TclCompileScript(Tcl_Interp * interp, CONST char * script, int numBytes, int nested, CompileEnv * envPtr)
 {
     Interp *iPtr = (Interp *) interp;
     Tcl_Parse parse;
@@ -1166,13 +1135,7 @@ TclCompileScript(interp, script, numBytes, nested, envPtr)
  */
 
 int
-TclCompileTokens(interp, tokenPtr, count, envPtr)
-    Tcl_Interp *interp;		/* Used for error and status reporting. */
-    Tcl_Token *tokenPtr;	/* Pointer to first in an array of tokens
-				 * to compile. */
-    int count;			/* Number of tokens to consider at tokenPtr.
-				 * Must be at least 1. */
-    CompileEnv *envPtr;		/* Holds the resulting instructions. */
+TclCompileTokens(Tcl_Interp * interp, Tcl_Token * tokenPtr, int count, CompileEnv * envPtr)
 {
     Tcl_DString textBuffer;	/* Holds concatenated chars from adjacent
 				 * TCL_TOKEN_TEXT, TCL_TOKEN_BS tokens. */
@@ -1387,13 +1350,7 @@ TclCompileTokens(interp, tokenPtr, count, envPtr)
  */
 
 int
-TclCompileCmdWord(interp, tokenPtr, count, envPtr)
-    Tcl_Interp *interp;		/* Used for error and status reporting. */
-    Tcl_Token *tokenPtr;	/* Pointer to first in an array of tokens
-				 * for a command word to compile inline. */
-    int count;			/* Number of tokens to consider at tokenPtr.
-				 * Must be at least 1. */
-    CompileEnv *envPtr;		/* Holds the resulting instructions. */
+TclCompileCmdWord(Tcl_Interp * interp, Tcl_Token * tokenPtr, int count, CompileEnv * envPtr)
 {
     int code;
 
@@ -1444,15 +1401,7 @@ TclCompileCmdWord(interp, tokenPtr, count, envPtr)
  */
 
 int
-TclCompileExprWords(interp, tokenPtr, numWords, envPtr)
-    Tcl_Interp *interp;		/* Used for error and status reporting. */
-    Tcl_Token *tokenPtr;	/* Points to first in an array of word
-				 * tokens tokens for the expression to
-				 * compile inline. */
-    int numWords;		/* Number of word tokens starting at
-				 * tokenPtr. Must be at least 1. Each word
-				 * token contains one or more subtokens. */
-    CompileEnv *envPtr;		/* Holds the resulting instructions. */
+TclCompileExprWords(Tcl_Interp * interp, Tcl_Token * tokenPtr, int numWords, CompileEnv * envPtr)
 {
     Tcl_Token *wordPtr;
     int numBytes, i, code;
@@ -1531,12 +1480,7 @@ TclCompileExprWords(interp, tokenPtr, numWords, envPtr)
  */
 
 void
-TclInitByteCodeObj(objPtr, envPtr)
-    Tcl_Obj *objPtr;		 /* Points object that should be
-				  * initialized, and whose string rep
-				  * contains the source code. */
-    register CompileEnv *envPtr; /* Points to the CompileEnv structure from
-				  * which to create a ByteCode structure. */
+TclInitByteCodeObj(Tcl_Obj * objPtr, register CompileEnv * envPtr)
 {
     register ByteCode *codePtr;
     size_t codeBytes, objArrayBytes, exceptArrayBytes, cmdLocBytes;
@@ -1680,15 +1624,7 @@ TclInitByteCodeObj(objPtr, envPtr)
  */
 
 static void
-LogCompilationInfo(interp, script, command, length)
-    Tcl_Interp *interp;		/* Interpreter in which to log the
-				 * information. */
-    CONST char *script;		/* First character in script containing
-				 * command (must be <= command). */
-    CONST char *command;	/* First character in command that
-				 * generated the error. */
-    int length;			/* Number of bytes in command (-1 means
-				 * use all bytes up to first null byte). */
+LogCompilationInfo(Tcl_Interp * interp, CONST char * script, CONST char * command, int length)
 {
     char buffer[200];
     register CONST char *p;
@@ -1767,18 +1703,7 @@ LogCompilationInfo(interp, script, command, length)
  */
 
 int
-TclFindCompiledLocal(name, nameBytes, create, flags, procPtr)
-    register CONST char *name;	/* Points to first character of the name of
-				 * a scalar or array variable. If NULL, a
-				 * temporary var should be created. */
-    int nameBytes;		/* Number of bytes in the name. */
-    int create;			/* If 1, allocate a local frame entry for
-				 * the variable if it is new. */
-    int flags;			/* Flag bits for the compiled local if
-				 * created. Only VAR_SCALAR, VAR_ARRAY, and
-				 * VAR_LINK make sense. */
-    register Proc *procPtr;	/* Points to structure describing procedure
-				 * containing the variable reference. */
+TclFindCompiledLocal(register CONST char * name, int nameBytes, int create, int flags, register Proc * procPtr)
 {
     register CompiledLocal *localPtr;
     int localVar = -1;
@@ -1858,10 +1783,7 @@ TclFindCompiledLocal(name, nameBytes, create, flags, procPtr)
  */
 
 void
-TclInitCompiledLocals(interp, framePtr, nsPtr)
-    Tcl_Interp *interp;		/* Current interpreter. */
-    CallFrame *framePtr;	/* Call frame to initialize. */
-    Namespace *nsPtr;		/* Pointer to current namespace. */
+TclInitCompiledLocals(Tcl_Interp * interp, CallFrame * framePtr, Namespace * nsPtr)
 {
     register CompiledLocal *localPtr;
     Interp *iPtr = (Interp*) interp;
@@ -1973,9 +1895,7 @@ TclInitCompiledLocals(interp, framePtr, nsPtr)
  */
 
 void
-TclExpandCodeArray(envArgPtr)
-    void *envArgPtr;		/* Points to the CompileEnv whose code array
-				 * must be enlarged. */
+TclExpandCodeArray(void * envArgPtr)
 {
     CompileEnv *envPtr = (CompileEnv*) envArgPtr;	/* Points to the CompileEnv whose code array
 							 * must be enlarged. */
@@ -2026,14 +1946,7 @@ TclExpandCodeArray(envArgPtr)
  */
 
 static void
-EnterCmdStartData(envPtr, cmdIndex, srcOffset, codeOffset)
-    CompileEnv *envPtr;		/* Points to the compilation environment
-				 * structure in which to enter command
-				 * location information. */
-    int cmdIndex;		/* Index of the command whose start data
-				 * is being set. */
-    int srcOffset;		/* Offset of first char of the command. */
-    int codeOffset;		/* Offset of first byte of command code. */
+EnterCmdStartData(CompileEnv * envPtr, int cmdIndex, int srcOffset, int codeOffset)
 {
     CmdLocation *cmdLocPtr;
 
@@ -2103,14 +2016,7 @@ EnterCmdStartData(envPtr, cmdIndex, srcOffset, codeOffset)
  */
 
 static void
-EnterCmdExtentData(envPtr, cmdIndex, numSrcBytes, numCodeBytes)
-    CompileEnv *envPtr;		/* Points to the compilation environment
-				 * structure in which to enter command
-				 * location information. */
-    int cmdIndex;		/* Index of the command whose source and
-				 * code length data is being set. */
-    int numSrcBytes;		/* Number of command source chars. */
-    int numCodeBytes;		/* Offset of last byte of command code. */
+EnterCmdExtentData(CompileEnv * envPtr, int cmdIndex, int numSrcBytes, int numCodeBytes)
 {
     CmdLocation *cmdLocPtr;
 
@@ -2150,10 +2056,7 @@ EnterCmdExtentData(envPtr, cmdIndex, numSrcBytes, numCodeBytes)
  */
 
 int
-TclCreateExceptRange(type, envPtr)
-    ExceptionRangeType type;	/* The kind of ExceptionRange desired. */
-    register CompileEnv *envPtr;/* Points to CompileEnv for which to
-				 * create a new ExceptionRange structure. */
+TclCreateExceptRange(ExceptionRangeType type, register CompileEnv * envPtr)
 {
     register ExceptionRange *rangePtr;
     int index = envPtr->exceptArrayNext;
@@ -2224,12 +2127,7 @@ TclCreateExceptRange(type, envPtr)
  */
 
 int
-TclCreateAuxData(clientData, typePtr, envPtr)
-    ClientData clientData;	/* The compilation auxiliary data to store
-				 * in the new aux data record. */
-    AuxDataType *typePtr;	/* Pointer to the type to attach to this AuxData */
-    register CompileEnv *envPtr;/* Points to the CompileEnv for which a new
-				 * aux data structure is to be allocated. */
+TclCreateAuxData(ClientData clientData, AuxDataType * typePtr, register CompileEnv * envPtr)
 {
     int index;			/* Index for the new AuxData structure. */
     register AuxData *auxDataPtr;
@@ -2288,10 +2186,7 @@ TclCreateAuxData(clientData, typePtr, envPtr)
  */
 
 void
-TclInitJumpFixupArray(fixupArrayPtr)
-    register JumpFixupArray *fixupArrayPtr;
-				 /* Points to the JumpFixupArray structure
-				  * to initialize. */
+TclInitJumpFixupArray(register JumpFixupArray * fixupArrayPtr)
 {
     fixupArrayPtr->fixup = fixupArrayPtr->staticFixupSpace;
     fixupArrayPtr->next = 0;
@@ -2320,10 +2215,7 @@ TclInitJumpFixupArray(fixupArrayPtr)
  */
 
 void
-TclExpandJumpFixupArray(fixupArrayPtr)
-    register JumpFixupArray *fixupArrayPtr;
-				 /* Points to the JumpFixupArray structure
-				  * to enlarge. */
+TclExpandJumpFixupArray(register JumpFixupArray * fixupArrayPtr)
 {
     /*
      * The currently allocated jump fixup entries are stored from fixup[0]
@@ -2367,10 +2259,7 @@ TclExpandJumpFixupArray(fixupArrayPtr)
  */
 
 void
-TclFreeJumpFixupArray(fixupArrayPtr)
-    register JumpFixupArray *fixupArrayPtr;
-				 /* Points to the JumpFixupArray structure
-				  * to free. */
+TclFreeJumpFixupArray(register JumpFixupArray * fixupArrayPtr)
 {
     if (fixupArrayPtr->mallocedArray) {
 	ckfree((char *) fixupArrayPtr->fixup);
@@ -2400,14 +2289,7 @@ TclFreeJumpFixupArray(fixupArrayPtr)
  */
 
 void
-TclEmitForwardJump(envPtr, jumpType, jumpFixupPtr)
-    CompileEnv *envPtr;		/* Points to the CompileEnv structure that
-				 * holds the resulting instruction. */
-    TclJumpType jumpType;	/* Indicates the kind of jump: if true or
-				 * false or unconditional. */
-    JumpFixup *jumpFixupPtr;	/* Points to the JumpFixup structure to
-				 * initialize with information about this
-				 * forward jump. */
+TclEmitForwardJump(CompileEnv * envPtr, TclJumpType jumpType, JumpFixup * jumpFixupPtr)
 {
     /*
      * Initialize the JumpFixup structure:
@@ -2463,15 +2345,7 @@ TclEmitForwardJump(envPtr, jumpType, jumpFixupPtr)
  */
 
 int
-TclFixupForwardJump(envPtr, jumpFixupPtr, jumpDist, distThreshold)
-    CompileEnv *envPtr;		/* Points to the CompileEnv structure that
-				 * holds the resulting instruction. */
-    JumpFixup *jumpFixupPtr;    /* Points to the JumpFixup structure that
-				 * describes the forward jump. */
-    int jumpDist;		/* Jump distance to set in jump
-				 * instruction. */
-    int distThreshold;		/* Maximum distance before the two byte
-				 * jump is grown to five bytes. */
+TclFixupForwardJump(CompileEnv * envPtr, JumpFixup * jumpFixupPtr, int jumpDist, int distThreshold)
 {
     unsigned char *jumpPc, *p;
     int firstCmd, lastCmd, firstRange, lastRange, k;
@@ -2604,10 +2478,7 @@ TclGetInstructionTable()
  */
 
 void
-TclRegisterAuxDataType(typePtr)
-    AuxDataType *typePtr;	/* Information about object type;
-                             * storage must be statically
-                             * allocated (must live forever). */
+TclRegisterAuxDataType(AuxDataType * typePtr)
 {
     register Tcl_HashEntry *hPtr;
     int new;
@@ -2655,8 +2526,7 @@ TclRegisterAuxDataType(typePtr)
  */
 
 AuxDataType *
-TclGetAuxDataType(typeName)
-    char *typeName;		/* Name of AuxData type to look up. */
+TclGetAuxDataType(char * typeName)
 {
     register Tcl_HashEntry *hPtr;
     AuxDataType *typePtr = NULL;
@@ -2759,10 +2629,7 @@ TclFinalizeAuxDataTypeTable()
  */
 
 static int
-GetCmdLocEncodingSize(envPtr)
-     CompileEnv *envPtr;	/* Points to compilation environment
-				 * structure containing the CmdLocation
-				 * structure to encode. */
+GetCmdLocEncodingSize(CompileEnv * envPtr)
 {
     register CmdLocation *mapPtr = envPtr->cmdMapPtr;
     int numCmds = envPtr->numCommands;
@@ -2838,15 +2705,7 @@ GetCmdLocEncodingSize(envPtr)
  */
 
 static unsigned char *
-EncodeCmdLocMap(envPtr, codePtr, startPtr)
-     CompileEnv *envPtr;	/* Points to compilation environment
-				 * structure containing the CmdLocation
-				 * structure to encode. */
-     ByteCode *codePtr;		/* ByteCode in which to encode envPtr's
-				 * command location information. */
-     unsigned char *startPtr;	/* Points to the first byte in codePtr's
-				 * memory block where the location
-				 * information is to be stored. */
+EncodeCmdLocMap(CompileEnv * envPtr, ByteCode * codePtr, unsigned char * startPtr)
 {
     register CmdLocation *mapPtr = envPtr->cmdMapPtr;
     int numCmds = envPtr->numCommands;
@@ -2958,9 +2817,7 @@ EncodeCmdLocMap(envPtr, codePtr, startPtr)
  */
 
 void
-TclPrintByteCodeObj(interp, objPtr)
-    Tcl_Interp *interp;		/* Used only for Tcl_GetStringFromObj. */
-    Tcl_Obj *objPtr;		/* The bytecode object to disassemble. */
+TclPrintByteCodeObj(Tcl_Interp * interp, Tcl_Obj * objPtr)
 {
     ByteCode* codePtr = (ByteCode *) objPtr->internalRep.otherValuePtr;
     unsigned char *codeStart, *codeLimit, *pc;
@@ -3232,9 +3089,7 @@ TclPrintByteCodeObj(interp, objPtr)
  */
 
 int
-TclPrintInstruction(codePtr, pc)
-    ByteCode* codePtr;		/* Bytecode containing the instruction. */
-    unsigned char *pc;		/* Points to first byte of instruction. */
+TclPrintInstruction(ByteCode* codePtr, unsigned char * pc)
 {
     Proc *procPtr = codePtr->procPtr;
     unsigned char opCode = *pc;
@@ -3353,11 +3208,7 @@ TclPrintInstruction(codePtr, pc)
  */
 
 void
-TclPrintObject(outFile, objPtr, maxChars)
-    FILE *outFile;		/* The file to print the source to. */
-    Tcl_Obj *objPtr;		/* Points to the Tcl object whose string
-				 * representation should be printed. */
-    int maxChars;		/* Maximum number of chars to print. */
+TclPrintObject(FILE * outFile, Tcl_Obj * objPtr, int maxChars)
 {
     char *bytes;
     int length;
@@ -3385,10 +3236,7 @@ TclPrintObject(outFile, objPtr, maxChars)
  */
 
 void
-TclPrintSource(outFile, string, maxChars)
-    FILE *outFile;		/* The file to print the source to. */
-    CONST char *string;		/* The string to print. */
-    int maxChars;		/* Maximum number of chars to print. */
+TclPrintSource(FILE * outFile, CONST char * string, int maxChars)
 {
     register CONST char *p;
     register int i = 0;
@@ -3450,9 +3298,7 @@ TclPrintSource(outFile, string, maxChars)
  */
 
 void
-RecordByteCodeStats(codePtr)
-    ByteCode *codePtr;		/* Points to ByteCode structure with info
-				 * to add to accumulated statistics. */
+RecordByteCodeStats(ByteCode * codePtr)
 {
     Interp *iPtr = (Interp *) *codePtr->interpHandle;
     register ByteCodeStats *statsPtr = &(iPtr->stats);

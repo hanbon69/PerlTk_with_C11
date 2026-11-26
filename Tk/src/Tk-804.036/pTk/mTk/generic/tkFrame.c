@@ -390,33 +390,21 @@ static Tk_GeomMgr frameGeomType = {
  */
 
 int
-Tk_FrameObjCmd(clientData, interp, objc, objv)
-    ClientData clientData;      /* Either NULL or pointer to option table. */
-    Tcl_Interp *interp;         /* Current interpreter. */
-    int objc;                   /* Number of arguments. */
-    Tcl_Obj *CONST objv[];      /* Argument objects. */
+Tk_FrameObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
     return CreateFrame(clientData, interp, objc, objv, TYPE_FRAME,
 	    (char *) NULL);
 }
 
 int
-Tk_ToplevelObjCmd(clientData, interp, objc, objv)
-    ClientData clientData;      /* Either NULL or pointer to option table. */
-    Tcl_Interp *interp;         /* Current interpreter. */
-    int objc;                   /* Number of arguments. */
-    Tcl_Obj *CONST objv[];      /* Argument objects. */
+Tk_ToplevelObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
     return CreateFrame(clientData, interp, objc, objv, TYPE_TOPLEVEL,
 	    (char *) NULL);
 }
 
 int
-Tk_LabelframeObjCmd(clientData, interp, objc, objv)
-    ClientData clientData;      /* Either NULL or pointer to option table. */
-    Tcl_Interp *interp;         /* Current interpreter. */
-    int objc;                   /* Number of arguments. */
-    Tcl_Obj *CONST objv[];      /* Argument objects. */
+Tk_LabelframeObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
     return CreateFrame(clientData, interp, objc, objv, TYPE_LABELFRAME,
 	    (char *) NULL);
@@ -442,17 +430,7 @@ Tk_LabelframeObjCmd(clientData, interp, objc, objv)
  */
 
 int
-TkCreateFrame(clientData, interp, argc, argv, toplevel, appName)
-    ClientData clientData;      /* Either NULL or pointer to option table. */
-    Tcl_Interp *interp;         /* Current interpreter. */
-    int argc;                   /* Number of arguments. */
-    char **argv;                /* Argument strings. */
-    int toplevel;               /* Non-zero means create a toplevel window,
-				 * zero means create a frame. */
-    char *appName;              /* Should only be non-NULL if there is no main
-				 * window associated with the interpreter.
-				 * Gives the base name to use for the
-				 * new application. */
+TkCreateFrame(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv, int toplevel, char * appName)
 {
     int result, i;
 #ifndef _LANG
@@ -475,16 +453,7 @@ TkCreateFrame(clientData, interp, argc, argv, toplevel, appName)
 }
 
 static int
-CreateFrame(clientData, interp, objc, objv, type, appName)
-    ClientData clientData;      /* NULL. */
-    Tcl_Interp *interp;         /* Current interpreter. */
-    int objc;                   /* Number of arguments. */
-    Tcl_Obj *CONST objv[];      /* Argument objects. */
-    enum FrameType type;        /* What widget type to create. */
-    char *appName;              /* Should only be non-NULL if there are no
-				 * Main window associated with the interpreter.
-				 * Gives the base name to use for the
-				 * new application. */
+CreateFrame(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[], enum FrameType type, char * appName)
 {
     Tk_Window tkwin;
     Frame *framePtr;
@@ -735,11 +704,7 @@ CreateFrame(clientData, interp, objc, objv, type, appName)
  */
 
 static int
-FrameWidgetObjCmd(clientData, interp, objc, objv)
-    ClientData clientData;      /* Information about frame widget. */
-    Tcl_Interp *interp;         /* Current interpreter. */
-    int objc;                   /* Number of arguments. */
-    Tcl_Obj *CONST objv[];      /* Argument objects. */
+FrameWidgetObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
     static CONST char *frameOptions[] = {
 	"cget", "configure", (char *) NULL
@@ -853,8 +818,7 @@ FrameWidgetObjCmd(clientData, interp, objc, objv)
  */
 
 static void
-DestroyFrame(memPtr)
-    char *memPtr;               /* Info about frame widget. */
+DestroyFrame(char * memPtr)
 {
     register Frame *framePtr = (Frame *) memPtr;
     register Labelframe *labelframePtr = (Labelframe *) memPtr;
@@ -891,8 +855,7 @@ DestroyFrame(memPtr)
  */
 
 static void
-DestroyFramePartly(framePtr)
-    Frame *framePtr;            /* Info about frame widget. */
+DestroyFramePartly(Frame * framePtr)
 {
     register Labelframe *labelframePtr = (Labelframe *) framePtr;
 
@@ -934,12 +897,7 @@ DestroyFramePartly(framePtr)
  */
 
 static int
-ConfigureFrame(interp, framePtr, objc, objv)
-    Tcl_Interp *interp;         /* Used for error reporting. */
-    register Frame *framePtr;   /* Information about widget;  may or may
-				 * not already have values for some fields. */
-    int objc;                   /* Number of valid entries in objv. */
-    Tcl_Obj *CONST objv[];      /* Arguments. */
+ConfigureFrame(Tcl_Interp * interp, register Frame * framePtr, int objc, Tcl_Obj *CONST objv[])
 {
     Tk_SavedOptions savedOptions;
     Tcl_Obj *oldMenuName;
@@ -1099,8 +1057,7 @@ ConfigureFrame(interp, framePtr, objc, objv)
  */
 
 static void
-FrameWorldChanged(instanceData)
-    ClientData instanceData;    /* Information about widget. */
+FrameWorldChanged(ClientData instanceData)
 {
     Frame *framePtr = (Frame *) instanceData;
     Labelframe *labelframePtr = (Labelframe *) framePtr;
@@ -1266,8 +1223,7 @@ FrameWorldChanged(instanceData)
  */
 
 static void
-ComputeFrameGeometry(framePtr)
-    register Frame *framePtr;           /* Information about widget. */
+ComputeFrameGeometry(register Frame * framePtr)
 {
     int otherWidth, otherHeight, otherWidthT, otherHeightT, padding;
     int maxWidth, maxHeight;
@@ -1407,8 +1363,7 @@ ComputeFrameGeometry(framePtr)
  */
 
 static void
-DisplayFrame(clientData)
-    ClientData clientData;      /* Information about widget. */
+DisplayFrame(ClientData clientData)
 {
     register Frame *framePtr = (Frame *) clientData;
     register Tk_Window tkwin = framePtr->tkwin;
@@ -1632,9 +1587,7 @@ DisplayFrame(clientData)
  */
 
 static void
-FrameEventProc(clientData, eventPtr)
-    ClientData clientData;      /* Information about window. */
-    register XEvent *eventPtr;  /* Information about event. */
+FrameEventProc(ClientData clientData, register XEvent * eventPtr)
 {
     register Frame *framePtr = (Frame *) clientData;
 
@@ -1726,8 +1679,7 @@ FrameEventProc(clientData, eventPtr)
  */
 
 static void
-FrameCmdDeletedProc(clientData)
-    ClientData clientData;      /* Pointer to widget record for widget. */
+FrameCmdDeletedProc(ClientData clientData)
 {
     Frame *framePtr = (Frame *) clientData;
     Tk_Window tkwin = framePtr->tkwin;
@@ -1777,8 +1729,7 @@ FrameCmdDeletedProc(clientData)
  */
 
 static void
-MapFrame(clientData)
-    ClientData clientData;              /* Pointer to frame structure. */
+MapFrame(ClientData clientData)
 {
     Frame *framePtr = (Frame *) clientData;
 
@@ -1830,8 +1781,7 @@ MapFrame(clientData)
  */
 
 void
-TkInstallFrameMenu(tkwin)
-    Tk_Window tkwin;            /* The window that was just created. */
+TkInstallFrameMenu(Tk_Window tkwin)
 {
     TkWindow *winPtr = (TkWindow *) tkwin;
 
@@ -1867,9 +1817,7 @@ TkInstallFrameMenu(tkwin)
  */
 
 static void
-FrameStructureProc(clientData, eventPtr)
-    ClientData clientData;      /* Pointer to record describing frame. */
-    XEvent *eventPtr;           /* Describes what just happened. */
+FrameStructureProc(ClientData clientData, XEvent * eventPtr)
 {
     Labelframe *labelframePtr = (Labelframe *) clientData;
 
@@ -1905,10 +1853,7 @@ FrameStructureProc(clientData, eventPtr)
  */
 
 static void
-FrameRequestProc(clientData, tkwin)
-    ClientData clientData;              /* Pointer to record for frame. */
-    Tk_Window tkwin;                    /* Window that changed its desired
-					 * size. */
+FrameRequestProc(ClientData clientData, Tk_Window tkwin)
 {
     Frame *framePtr = (Frame *) clientData;
 
@@ -1933,10 +1878,7 @@ FrameRequestProc(clientData, tkwin)
  */
 
 static void
-FrameLostSlaveProc(clientData, tkwin)
-    ClientData clientData;      /* Frame structure for slave window that
-				 * was stolen away. */
-    Tk_Window tkwin;            /* Tk's handle for the slave window. */
+FrameLostSlaveProc(ClientData clientData, Tk_Window tkwin)
 {
     Frame *framePtr = (Frame *) clientData;
     Labelframe *labelframePtr = (Labelframe *) clientData;

@@ -77,9 +77,7 @@ static void		ForgetSyncObject _ANSI_ARGS_((char *objPtr,
  */
 
 VOID *
-Tcl_GetThreadData(keyPtr, size)
-    Tcl_ThreadDataKey *keyPtr;	/* Identifier for the data chunk */
-    int size;			/* Size of storage block */
+Tcl_GetThreadData(Tcl_ThreadDataKey * keyPtr, int size)
 {
     VOID *result;
 #ifdef TCL_THREADS
@@ -132,9 +130,7 @@ Tcl_GetThreadData(keyPtr, size)
  */
 
 VOID *
-TclThreadDataKeyGet(keyPtr)
-    Tcl_ThreadDataKey *keyPtr;	/* Identifier for the data chunk,
-				 * really (pthread_key_t **) */
+TclThreadDataKeyGet(Tcl_ThreadDataKey * keyPtr)
 {
 #ifdef TCL_THREADS
     return (VOID *)TclpThreadDataKeyGet(keyPtr);
@@ -162,10 +158,7 @@ TclThreadDataKeyGet(keyPtr)
  */
 
 void
-TclThreadDataKeySet(keyPtr, data)
-    Tcl_ThreadDataKey *keyPtr;	/* Identifier for the data chunk,
-				 * really (pthread_key_t **) */
-    VOID *data;			/* Thread local storage */
+TclThreadDataKeySet(Tcl_ThreadDataKey * keyPtr, VOID * data)
 {
 #ifdef TCL_THREADS
     if (*keyPtr == NULL) {
@@ -197,9 +190,7 @@ TclThreadDataKeySet(keyPtr, data)
  */
 
 static void
-RememberSyncObject(objPtr, recPtr)
-    char *objPtr;		/* Pointer to sync object */
-    SyncObjRecord *recPtr;	/* Record of sync objects */
+RememberSyncObject(char * objPtr, SyncObjRecord * recPtr)
 {
     char **newList;
     int i, j;
@@ -245,9 +236,7 @@ RememberSyncObject(objPtr, recPtr)
  */
 
 static void
-ForgetSyncObject(objPtr, recPtr)
-    char *objPtr;		/* Pointer to sync object */
-    SyncObjRecord *recPtr;	/* Record of sync objects */
+ForgetSyncObject(char * objPtr, SyncObjRecord * recPtr)
 {
     int i;
 
@@ -541,10 +530,7 @@ Tcl_ExitThread(int status)
 
 #undef Tcl_ConditionWait
 void
-Tcl_ConditionWait(condPtr, mutexPtr, timePtr)
-    Tcl_Condition *condPtr;	/* Really (pthread_cond_t **) */
-    Tcl_Mutex *mutexPtr;	/* Really (pthread_mutex_t **) */
-    Tcl_Time *timePtr;		/* Timeout on waiting period */
+Tcl_ConditionWait(Tcl_Condition * condPtr, Tcl_Mutex * mutexPtr, Tcl_Time * timePtr)
 {
 }
 

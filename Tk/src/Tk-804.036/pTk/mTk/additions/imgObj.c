@@ -100,12 +100,7 @@ typedef struct ByteArray {
  */
 
 char *
-ImgGetStringFromObj(objPtr, lengthPtr)
-    register Tcl_Obj *objPtr;	/* Object whose string rep byte pointer
-				 * should be returned, or NULL */
-    register int *lengthPtr;	/* If non-NULL, the location where the
-				 * string rep's byte array length should be
-				 * stored. If NULL, no length is stored. */
+ImgGetStringFromObj(register Tcl_Obj * objPtr, register int * lengthPtr)
 {
     if (!objPtr) {
 	if (lengthPtr != NULL) {
@@ -156,12 +151,7 @@ ImgGetStringFromObj(objPtr, lengthPtr)
  *----------------------------------------------------------------------
  */
 char *
-ImgGetByteArrayFromObj(objPtr, lengthPtr)
-    register Tcl_Obj *objPtr;	/* Object whose string rep byte pointer
-				 * should be returned, or NULL */
-    register int *lengthPtr;	/* If non-NULL, the location where the
-				 * string rep's byte array length should be
-				 * stored. If NULL, no length is stored. */
+ImgGetByteArrayFromObj(register Tcl_Obj * objPtr, register int * lengthPtr)
 {
 #ifdef _LANG
     char *string = Tcl_GetString(objPtr);

@@ -82,9 +82,7 @@ static void		TclCygwinPutenv _ANSI_ARGS_((CONST char *string));
  */
 
 void
-TclSetupEnv(interp)
-    Tcl_Interp *interp;		/* Interpreter whose "env" array is to be
-				 * managed. */
+TclSetupEnv(Tcl_Interp * interp)
 {
     Tcl_DString envString;
     char *p1, *p2;
@@ -170,10 +168,7 @@ TclSetupEnv(interp)
  */
 
 void
-TclSetEnv(name, value)
-    CONST char *name;		/* Name of variable whose value is to be
-				 * set (UTF-8). */
-    CONST char *value;		/* New value for variable (UTF-8). */
+TclSetEnv(CONST char * name, CONST char * value)
 {
     Tcl_DString envString;
     int index, length, nameLength;
@@ -321,9 +316,7 @@ TclSetEnv(name, value)
  */
 
 int
-Tcl_PutEnv(string)
-    CONST char *string;		/* Info about environment variable in the
-				 * form NAME=value. (native) */
+Tcl_PutEnv(CONST char * string)
 {
     Tcl_DString nameString;
     CONST char *name;
@@ -372,8 +365,7 @@ Tcl_PutEnv(string)
  */
 
 void
-TclUnsetEnv(name)
-    CONST char *name;		/* Name of variable to remove (UTF-8). */
+TclUnsetEnv(CONST char * name)
 {
     char *oldValue;
     int length;
@@ -469,12 +461,7 @@ TclUnsetEnv(name)
  */
 
 CONST char *
-TclGetEnv(name, valuePtr)
-    CONST char *name;		/* Name of environment variable to find
-				 * (UTF-8). */
-    Tcl_DString *valuePtr;	/* Uninitialized or free DString in which
-				 * the value of the environment variable is
-				 * stored. */
+TclGetEnv(CONST char * name, Tcl_DString * valuePtr)
 {
     int length, index;
     CONST char *result;
@@ -524,14 +511,7 @@ TclGetEnv(name, valuePtr)
 
 	/* ARGSUSED */
 static char *
-EnvTraceProc(clientData, interp, name1, name2, flags)
-    ClientData clientData;	/* Not used. */
-    Tcl_Interp *interp;		/* Interpreter whose "env" variable is
-				 * being modified. */
-    CONST char *name1;		/* Better be "env". */
-    CONST char *name2;		/* Name of variable being modified, or NULL
-				 * if whole array is being deleted (UTF-8). */
-    int flags;			/* Indicates what's happening. */
+EnvTraceProc(ClientData clientData, Tcl_Interp * interp, CONST char * name1, CONST char * name2, int flags)
 {
     /*
      * For array traces, let TclSetupEnv do all the work.
@@ -606,9 +586,7 @@ EnvTraceProc(clientData, interp, name1, name2, flags)
  */
 
 static void
-ReplaceString(oldStr, newStr)
-    CONST char *oldStr;		/* Old environment string. */
-    char *newStr;		/* New environment string. */
+ReplaceString(CONST char * oldStr, char * newStr)
 {
     int i;
     char **newCache;

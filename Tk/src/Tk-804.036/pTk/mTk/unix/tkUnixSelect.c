@@ -130,18 +130,7 @@ static int              HandleCompat _ANSI_ARGS_((ClientData clientData,
  */
 
 int
-TkSelGetSelection(interp, tkwin, selection, target, proc, clientData)
-    Tcl_Interp *interp;         /* Interpreter to use for reporting
-				 * errors. */
-    Tk_Window tkwin;            /* Window on whose behalf to retrieve
-				 * the selection (determines display
-				 * from which to retrieve). */
-    Atom selection;             /* Selection to retrieve. */
-    Atom target;                /* Desired form in which selection
-				 * is to be returned. */
-    Tk_GetXSelProc *proc;       /* Procedure to call to process the
-				 * selection, once it has been retrieved. */
-    ClientData clientData;      /* Arbitrary value to pass to proc. */
+TkSelGetSelection(Tcl_Interp * interp, Tk_Window tkwin, Atom selection, Atom target, Tk_GetXSelProc * proc, ClientData clientData)
 {
     TkSelRetrievalInfo retr;
     TkWindow *winPtr = (TkWindow *) tkwin;
@@ -248,8 +237,7 @@ TkSelGetSelection(interp, tkwin, selection, target, proc, clientData)
  *----------------------------------------------------------------------
  */
 void
-TkSelPropProc(eventPtr)
-    register XEvent *eventPtr;          /* X PropertyChange event. */
+TkSelPropProc(register XEvent * eventPtr)
 {
     register IncrInfo *incrPtr;
     register TkSelHandler *selPtr;
@@ -565,12 +553,7 @@ TkSelPropProc(eventPtr)
  */
 
 void
-TkSelEventProc(tkwin, eventPtr)
-    Tk_Window tkwin;            /* Window for which event was
-				 * targeted. */
-    register XEvent *eventPtr;  /* X event:  either SelectionClear,
-				 * SelectionRequest, or
-				 * SelectionNotify. */
+TkSelEventProc(Tk_Window tkwin, register XEvent * eventPtr)
 {
     register TkWindow *winPtr = (TkWindow *) tkwin;
     TkDisplay *dispPtr = winPtr->dispPtr;
@@ -795,9 +778,7 @@ TkSelEventProc(tkwin, eventPtr)
  */
 
 static void
-SelTimeoutProc(clientData)
-    ClientData clientData;              /* Information about retrieval
-					 * in progress. */
+SelTimeoutProc(ClientData clientData)
 {
     register TkSelRetrievalInfo *retrPtr = (TkSelRetrievalInfo *) clientData;
 
@@ -849,13 +830,7 @@ SelTimeoutProc(clientData)
  */
 
 static void
-ConvertSelection(winPtr, eventPtr)
-    TkWindow *winPtr;                   /* Window that received the
-					 * conversion request;  may not be
-					 * selection's current owner, be we
-					 * set it to the current owner. */
-    register XSelectionRequestEvent *eventPtr;
-					/* Event describing request. */
+ConvertSelection(TkWindow * winPtr, register XSelectionRequestEvent * eventPtr)
 {
     XSelectionEvent reply;              /* Used to notify requestor that
 					 * selection info is ready. */
@@ -1209,9 +1184,7 @@ ConvertSelection(winPtr, eventPtr)
  */
 
 static void
-SelRcvIncrProc(clientData, eventPtr)
-    ClientData clientData;              /* Information about retrieval. */
-    register XEvent *eventPtr;          /* X PropertyChange event. */
+SelRcvIncrProc(ClientData clientData, register XEvent * eventPtr)
 {
     register TkSelRetrievalInfo *retrPtr = (TkSelRetrievalInfo *) clientData;
     char *propInfo;
@@ -1419,11 +1392,7 @@ SelRcvIncrProc(clientData, eventPtr)
  */
 
 static int
-SelectionSize(selPtr, type, tkwin)
-    TkSelHandler *selPtr;       /* Information about how to retrieve
-				 * the selection whose size is wanted. */
-    Atom type;
-    Tk_Window tkwin;
+SelectionSize(TkSelHandler * selPtr, Atom type, Tk_Window tkwin)
 {
     long buffer[TK_SEL_WORDS_AT_ONCE];
     int size, chunkSize;
@@ -1467,10 +1436,7 @@ SelectionSize(selPtr, type, tkwin)
  */
 
 static void
-IncrTimeoutProc(clientData)
-    ClientData clientData;              /* Information about INCR-mode
-					 * selection retrieval for which
-					 * we are selection owner. */
+IncrTimeoutProc(ClientData clientData)
 {
     register IncrInfo *incrPtr = (IncrInfo *) clientData;
 
@@ -1506,16 +1472,7 @@ IncrTimeoutProc(clientData)
  */
 
 int
-TkSelCvtToX(propPtr, string, type, tkwin, maxBytes)
-    long *propPtr;
-    char *string;               /* String representation of selection. */
-    Atom type;                  /* Atom specifying the X format that is
-				 * desired for the selection.  Should not
-				 * be XA_STRING (if so, don't bother calling
-				 * this procedure at all). */
-    Tk_Window tkwin;            /* Window that governs atom conversion. */
-    int maxBytes;               /* Number of 32-bit words contained in the
-				 * result. */
+TkSelCvtToX(long * propPtr, char * string, Atom type, Tk_Window tkwin, int maxBytes)
 {
     register char *p;
     char *field;
@@ -1599,13 +1556,7 @@ TkSelCvtToX(propPtr, string, type, tkwin, maxBytes)
  */
 
 char *
-TkSelCvtFromX(propPtr, numValues, type, tkwin)
-    register long *propPtr;     /* Property value from X. */
-    int numValues;              /* Number of 32-bit values in property. */
-    Atom type;                  /* Type of property  Should not be
-				 * XA_STRING (if so, don't bother calling
-				 * this procedure at all). */
-    Tk_Window tkwin;            /* Window to use for atom conversion. */
+TkSelCvtFromX(register long * propPtr, int numValues, Atom type, Tk_Window tkwin)
 {
     char *result;
     int resultSpace, curSize, fieldSize;

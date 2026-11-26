@@ -284,11 +284,7 @@ static TIX_DECLARE_SUBCMD(Tix_TLView);
  *--------------------------------------------------------------
  */
 int
-Tix_TListCmd(clientData, interp, argc, argv)
-    ClientData clientData;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_TListCmd(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     Tk_Window mainw = (Tk_Window) clientData;
     WidgetPtr wPtr;
@@ -395,13 +391,7 @@ Tix_TListCmd(clientData, interp, argc, argv)
  *----------------------------------------------------------------------
  */
 static int
-WidgetConfigure(interp, wPtr, argc, argv, flags)
-    Tcl_Interp *interp;			/* Used for error reporting. */
-    WidgetPtr wPtr;			/* Information about widget. */
-    int argc;				/* Number of valid entries in argv. */
-    char **argv;			/* Arguments. */
-    int flags;				/* Flags to pass to
-					 * Tk_ConfigureWidget. */
+WidgetConfigure(Tcl_Interp * interp, WidgetPtr wPtr, int argc, char ** argv, int flags)
 {
     XGCValues gcValues;
     GC newGC;
@@ -556,11 +546,7 @@ WidgetConfigure(interp, wPtr, argc, argv, flags)
  */
 
 static int
-WidgetCommand(clientData, interp, argc, argv)
-    ClientData clientData;		/* Information about the widget. */
-    Tcl_Interp *interp;			/* Current interpreter. */
-    int argc;				/* Number of arguments. */
-    char **argv;			/* Argument strings. */
+WidgetCommand(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     int code;
 
@@ -633,9 +619,7 @@ WidgetCommand(clientData, interp, argc, argv)
  *--------------------------------------------------------------
  */
 static void
-WidgetEventProc(clientData, eventPtr)
-    ClientData clientData;	/* Information about window. */
-    XEvent *eventPtr;		/* Information about event. */
+WidgetEventProc(ClientData clientData, XEvent * eventPtr)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
 
@@ -691,8 +675,7 @@ WidgetEventProc(clientData, eventPtr)
  */
 
 static void
-WidgetDestroy(clientData)
-    char *clientData;	/* Info about my widget. */
+WidgetDestroy(char * clientData)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
 
@@ -752,8 +735,7 @@ WidgetDestroy(clientData)
  *----------------------------------------------------------------------
  */
 static void
-WidgetCmdDeletedProc(clientData)
-    ClientData clientData;	/* Pointer to widget record for widget. */
+WidgetCmdDeletedProc(ClientData clientData)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
 
@@ -938,8 +920,7 @@ CancelRedrawWhenIdle(WidgetPtr wPtr)
  *----------------------------------------------------------------------
  */
 static void
-WidgetDisplay(clientData)
-    ClientData clientData;	/* Info about my widget. */
+WidgetDisplay(ClientData clientData)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
     Pixmap pixmap;
@@ -1113,11 +1094,7 @@ FreeEntry(WidgetPtr wPtr, ListEntry * chPtr)
  *----------------------------------------------------------------------
  */
 static int
-Tix_TLInsert(clientData, interp, argc, argv)
-    ClientData clientData;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_TLInsert(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
     ListEntry * chPtr = NULL;
@@ -1240,11 +1217,7 @@ Tix_TLSpecialEntryInfo(WidgetPtr wPtr, Tcl_Interp * interp, ListEntry * chPtr)
  *----------------------------------------------------------------------
  */
 static int
-Tix_TLIndex(clientData, interp, argc, argv)
-    ClientData clientData;	/* TList widget record. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_TLIndex(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
     int index;
@@ -1264,11 +1237,7 @@ Tix_TLIndex(clientData, interp, argc, argv)
  *----------------------------------------------------------------------
  */
 static int
-Tix_TLInfo(clientData, interp, argc, argv)
-    ClientData clientData;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_TLInfo(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
     size_t len = strlen(argv[0]);
@@ -1323,13 +1292,7 @@ Tix_TLInfo(clientData, interp, argc, argv)
 }
 
 static int
-Tix_TranslateIndex(wPtr, interp, string, index, isInsert)
-    WidgetPtr wPtr;		/* TList widget record. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    Tcl_Obj * string;		/* String representation of the index. */
-    int * index;		/* Returns the index value (0 = 1st element).*/
-    int isInsert;		/* Is this function called by an "insert"
-				 * operation? */
+Tix_TranslateIndex(WidgetPtr wPtr, Tcl_Interp * interp, Tcl_Obj * string, int * index, int isInsert)
 {
     if (strcmp(Tcl_GetString(string), "end") == 0) {
 	*index = wPtr->entList.numItems;
@@ -1377,12 +1340,7 @@ Tix_TranslateIndex(wPtr, interp, string, index, isInsert)
     return TCL_OK;
 }
 
-static int Tix_TLGetNeighbor(wPtr, interp, type, argc, argv)
-    WidgetPtr wPtr;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int type;
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+static int Tix_TLGetNeighbor(WidgetPtr wPtr, Tcl_Interp * interp, int type, int argc, char ** argv)
 {
     int index;
     int dst = 0;
@@ -1447,11 +1405,7 @@ static int Tix_TLGetNeighbor(wPtr, interp, type, argc, argv)
  *----------------------------------------------------------------------
  */
 static int
-Tix_TLCGet(clientData, interp, argc, argv)
-    ClientData clientData;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_TLCGet(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
 
@@ -1464,11 +1418,7 @@ Tix_TLCGet(clientData, interp, argc, argv)
  *----------------------------------------------------------------------
  */
 static int
-Tix_TLConfig(clientData, interp, argc, argv)
-    ClientData clientData;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_TLConfig(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
 
@@ -1489,11 +1439,7 @@ Tix_TLConfig(clientData, interp, argc, argv)
  *----------------------------------------------------------------------
  */
 static int
-Tix_TLGeometryInfo(clientData, interp, argc, argv)
-    ClientData clientData;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_TLGeometryInfo(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
     int qSize[2];
@@ -1537,11 +1483,7 @@ Tix_TLGeometryInfo(clientData, interp, argc, argv)
  *----------------------------------------------------------------------
  */
 static int
-Tix_TLDelete(clientData, interp, argc, argv)
-    ClientData clientData;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_TLDelete(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
     ListEntry * fromPtr, *toPtr;
@@ -1603,11 +1545,7 @@ static int Tix_TLDeleteRange(WidgetPtr wPtr, ListEntry * fromPtr, ListEntry * to
  *----------------------------------------------------------------------
  */
 static int
-Tix_TLEntryCget(clientData, interp, argc, argv)
-    ClientData clientData;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_TLEntryCget(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
     ListEntry * chPtr, * dummy;
@@ -1632,11 +1570,7 @@ Tix_TLEntryCget(clientData, interp, argc, argv)
  *----------------------------------------------------------------------
  */
 static int
-Tix_TLEntryConfig(clientData, interp, argc, argv)
-    ClientData clientData;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_TLEntryConfig(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
     ListEntry * chPtr, * dummy;
@@ -1669,11 +1603,7 @@ Tix_TLEntryConfig(clientData, interp, argc, argv)
  *----------------------------------------------------------------------
  */
 static int
-Tix_TLNearest(clientData, interp, argc, argv)
-    ClientData clientData;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_TLNearest(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
     int posn[2];
@@ -1843,11 +1773,7 @@ Tix_TLGetFromTo(Tcl_Interp * interp, WidgetPtr wPtr, int argc, char ** argv, Lis
 }
 
 static int
-Tix_TLSelection(clientData, interp, argc, argv)
-    ClientData clientData;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_TLSelection(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
     size_t len = strlen(argv[0]);
@@ -1955,11 +1881,7 @@ Tix_TLSelection(clientData, interp, argc, argv)
  *----------------------------------------------------------------------
  */
 static int
-Tix_TLSee(clientData, interp, argc, argv)
-    ClientData clientData;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_TLSee(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
     ListEntry * chPtr, * dummy;
@@ -1988,11 +1910,7 @@ Tix_TLSee(clientData, interp, argc, argv)
  *----------------------------------------------------------------------
  */
 static int
-Tix_TLSetSite(clientData, interp, argc, argv)
-    ClientData clientData;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_TLSetSite(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     int changed = 0;
     WidgetPtr wPtr = (WidgetPtr) clientData;
@@ -2061,11 +1979,7 @@ Tix_TLSetSite(clientData, interp, argc, argv)
  *----------------------------------------------------------------------
  */
 static int
-Tix_TLView(clientData, interp, argc, argv)
-    ClientData clientData;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_TLView(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
     int axis;
@@ -2144,10 +2058,7 @@ Realloc(WidgetPtr wPtr, int new_size)
     wPtr->numRowAllocd = new_size;
 }
 
-static void ResizeRows(wPtr, winW, winH)
-    WidgetPtr wPtr;
-    int winW;			/* -1 == current width */
-    int winH;			/* -1 == current height */
+static void ResizeRows(WidgetPtr wPtr, int winW, int winH)
 {
     ListEntry * chPtr;
     ListEntry * rowHead;

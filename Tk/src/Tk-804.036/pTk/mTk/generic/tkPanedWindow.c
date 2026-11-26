@@ -332,11 +332,7 @@ static Tk_OptionSpec slaveOptionSpecs[] = {
  */
 
 int
-Tk_PanedWindowObjCmd(clientData, interp, objc, objv)
-    ClientData clientData;	/* NULL. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int objc;			/* Number of arguments. */
-    Tcl_Obj * CONST objv[];	/* Argument objects. */
+Tk_PanedWindowObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj * CONST objv[])
 {
     PanedWindow *pwPtr;
     Tk_Window tkwin, parent;
@@ -464,11 +460,7 @@ Tk_PanedWindowObjCmd(clientData, interp, objc, objv)
  */
 
 static int
-PanedWindowWidgetObjCmd(clientData, interp, objc, objv)
-    ClientData clientData;		/* Information about square widget. */
-    Tcl_Interp *interp;			/* Current interpreter. */
-    int objc;				/* Number of arguments. */
-    Tcl_Obj * CONST objv[];		/* Argument objects. */
+PanedWindowWidgetObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj * CONST objv[])
 {
     PanedWindow *pwPtr = (PanedWindow *) clientData;
     int result = TCL_OK;
@@ -709,11 +701,7 @@ PanedWindowWidgetObjCmd(clientData, interp, objc, objv)
  */
 
 static int
-ConfigureSlaves(pwPtr, interp, objc, objv)
-    PanedWindow *pwPtr;			/* Information about paned window. */
-    Tcl_Interp *interp;			/* Current interpreter. */
-    int objc;				/* Number of arguments. */
-    Tcl_Obj * CONST objv[];		/* Argument objects. */
+ConfigureSlaves(PanedWindow * pwPtr, Tcl_Interp * interp, int objc, Tcl_Obj * CONST objv[])
 {
     int i, firstOptionArg, j, found, doubleBw, index, numNewSlaves, haveLoc;
     int insertIndex;
@@ -1012,11 +1000,7 @@ ConfigureSlaves(pwPtr, interp, objc, objv)
  */
 
 static int
-PanedWindowSashCommand(pwPtr, interp, objc, objv)
-    PanedWindow *pwPtr;		/* Pointer to paned window information. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int objc;			/* Number of arguments. */
-    Tcl_Obj * CONST objv[];	/* Argument objects. */
+PanedWindowSashCommand(PanedWindow * pwPtr, Tcl_Interp * interp, int objc, Tcl_Obj * CONST objv[])
 {
     static CONST char *sashOptionStrings[] = { "coord", "dragto", "mark",
 					     "place", (char *) NULL };
@@ -1165,11 +1149,7 @@ PanedWindowSashCommand(pwPtr, interp, objc, objv)
  */
 
 static int
-ConfigurePanedWindow(interp, pwPtr, objc, objv)
-    Tcl_Interp *interp;		/* Used for error reporting. */
-    PanedWindow *pwPtr;		/* Information about widget. */
-    int objc;			/* Number of arguments. */
-    Tcl_Obj *CONST objv[];	/* Argument values. */
+ConfigurePanedWindow(Tcl_Interp * interp, PanedWindow * pwPtr, int objc, Tcl_Obj *CONST objv[])
 {
     Tk_SavedOptions savedOptions;
     int typemask = 0;
@@ -1215,8 +1195,7 @@ ConfigurePanedWindow(interp, pwPtr, objc, objv)
  */
 
 void
-PanedWindowWorldChanged(instanceData)
-    ClientData instanceData;	/* Information about the paned window. */
+PanedWindowWorldChanged(ClientData instanceData)
 {
     XGCValues gcValues;
     GC newGC;
@@ -1273,9 +1252,7 @@ PanedWindowWorldChanged(instanceData)
  */
 
 static void
-PanedWindowEventProc(clientData, eventPtr)
-    ClientData clientData;	/* Information about window. */
-    XEvent *eventPtr;		/* Information about event. */
+PanedWindowEventProc(ClientData clientData, XEvent * eventPtr)
 {
     PanedWindow *pwPtr = (PanedWindow *) clientData;
 
@@ -1314,8 +1291,7 @@ PanedWindowEventProc(clientData, eventPtr)
  */
 
 static void
-PanedWindowCmdDeletedProc(clientData)
-    ClientData clientData;	/* Pointer to widget record for widget. */
+PanedWindowCmdDeletedProc(ClientData clientData)
 {
     PanedWindow *pwPtr = (PanedWindow *) clientData;
 
@@ -1351,8 +1327,7 @@ PanedWindowCmdDeletedProc(clientData)
  */
 
 static void
-DisplayPanedWindow(clientData)
-    ClientData clientData;	/* Information about window. */
+DisplayPanedWindow(ClientData clientData)
 {
     PanedWindow *pwPtr = (PanedWindow *) clientData;
     Pixmap pixmap;
@@ -1440,8 +1415,7 @@ DisplayPanedWindow(clientData)
  */
 
 static void
-DestroyPanedWindow(pwPtr)
-    PanedWindow *pwPtr;		/* Info about paned window widget. */
+DestroyPanedWindow(PanedWindow * pwPtr)
 {
     int i;
 
@@ -1520,12 +1494,7 @@ DestroyPanedWindow(pwPtr)
  */
 
 static void
-PanedWindowReqProc(clientData, tkwin)
-    ClientData clientData;	/* Paned window's information about
-				 * window that got new preferred
-				 * geometry.  */
-    Tk_Window tkwin;		/* Other Tk-related information
-				 * about the window. */
+PanedWindowReqProc(ClientData clientData, Tk_Window tkwin)
 {
     Slave *slavePtr = (Slave *) clientData;
     PanedWindow *pwPtr = (PanedWindow *) (slavePtr->masterPtr);
@@ -1565,10 +1534,7 @@ PanedWindowReqProc(clientData, tkwin)
  */
 
 static void
-PanedWindowLostSlaveProc(clientData, tkwin)
-    ClientData clientData;	/* Grid structure for slave window that
-				 * was stolen away. */
-    Tk_Window tkwin;		/* Tk's handle for the slave window. */
+PanedWindowLostSlaveProc(ClientData clientData, Tk_Window tkwin)
 {
     register Slave *slavePtr = (Slave *) clientData;
     PanedWindow *pwPtr = (PanedWindow *) (slavePtr->masterPtr);
@@ -1605,9 +1571,7 @@ PanedWindowLostSlaveProc(clientData, tkwin)
  */
 
 static void
-ArrangePanes(clientData)
-    ClientData clientData;	/* Structure describing parent whose slaves
-				 * are to be re-layed out. */
+ArrangePanes(ClientData clientData)
 {
     register PanedWindow *pwPtr = (PanedWindow *) clientData;
     register Slave *slavePtr;
@@ -1723,8 +1687,7 @@ ArrangePanes(clientData)
  */
 
 static void
-Unlink(slavePtr)
-    register Slave *slavePtr;		/* Window to unlink. */
+Unlink(register Slave * slavePtr)
 {
     register PanedWindow *masterPtr;
     int i, j;
@@ -1782,9 +1745,7 @@ Unlink(slavePtr)
  */
 
 static Slave *
-GetPane(pwPtr, tkwin)
-    PanedWindow *pwPtr;		/* Pointer to the paned window info. */
-    Tk_Window tkwin;		/* Window to search for. */
+GetPane(PanedWindow * pwPtr, Tk_Window tkwin)
 {
     int i;
     for (i = 0; i < pwPtr->numSlaves; i++) {
@@ -1817,9 +1778,7 @@ GetPane(pwPtr, tkwin)
  */
 
 static void
-SlaveStructureProc(clientData, eventPtr)
-    ClientData clientData;	/* Pointer to record describing window item. */
-    XEvent *eventPtr;		/* Describes what just happened. */
+SlaveStructureProc(ClientData clientData, XEvent * eventPtr)
 {
     Slave *slavePtr = (Slave *) clientData;
     PanedWindow *pwPtr = slavePtr->masterPtr;
@@ -1850,8 +1809,7 @@ SlaveStructureProc(clientData, eventPtr)
  */
 
 static void
-ComputeGeometry(pwPtr)
-    PanedWindow *pwPtr;		/* Pointer to the Paned Window structure. */
+ComputeGeometry(PanedWindow * pwPtr)
 {
     int i, x, y, doubleBw, internalBw;
     int reqWidth, reqHeight, sashWidth, sxOff, syOff, hxOff, hyOff, dim;
@@ -2023,9 +1981,7 @@ ComputeGeometry(pwPtr)
  */
 
 static void
-DestroyOptionTables(clientData, interp)
-    ClientData clientData;	/* Pointer to the OptionTables struct */
-    Tcl_Interp *interp;		/* Pointer to the calling interp */
+DestroyOptionTables(ClientData clientData, Tcl_Interp * interp)
 {
     ckfree((char *)clientData);
     return;
@@ -2049,12 +2005,7 @@ DestroyOptionTables(clientData, interp)
  */
 
 static Tcl_Obj *
-GetSticky(clientData, tkwin, recordPtr, internalOffset)
-    ClientData clientData;
-    Tk_Window tkwin;
-    char *recordPtr;		/* Pointer to widget record. */
-    int internalOffset;		/* Offset within *recordPtr containing the
-				 * sticky value. */
+GetSticky(ClientData clientData, Tk_Window tkwin, char * recordPtr, int internalOffset)
 {
     int sticky = *(int *)(recordPtr + internalOffset);
     static char buffer[5];
@@ -2168,11 +2119,7 @@ SetSticky(clientData, interp, tkwin, value, recordPtr, internalOffset,
  */
 
 static void
-RestoreSticky(clientData, tkwin, internalPtr, oldInternalPtr)
-    ClientData clientData;
-    Tk_Window tkwin;
-    char *internalPtr;		/* Pointer to storage for value. */
-    char *oldInternalPtr;	/* Pointer to old value. */
+RestoreSticky(ClientData clientData, Tk_Window tkwin, char * internalPtr, char * oldInternalPtr)
 {
     *(int *)internalPtr = *(int *)oldInternalPtr;
 }
@@ -2403,9 +2350,7 @@ MoveSash(PanedWindow * pwPtr, int sash, int diff)
  */
 
 static void
-ProxyWindowEventProc(clientData, eventPtr)
-    ClientData clientData;	/* Information about window. */
-    XEvent *eventPtr;		/* Information about event. */
+ProxyWindowEventProc(ClientData clientData, XEvent * eventPtr)
 {
     PanedWindow *pwPtr = (PanedWindow *) clientData;
 
@@ -2436,8 +2381,7 @@ ProxyWindowEventProc(clientData, eventPtr)
  */
 
 static void
-DisplayProxyWindow(clientData)
-    ClientData clientData;	/* Information about window. */
+DisplayProxyWindow(ClientData clientData)
 {
     PanedWindow *pwPtr = (PanedWindow *) clientData;
     Pixmap pixmap;
@@ -2487,11 +2431,7 @@ DisplayProxyWindow(clientData)
  */
 
 static int
-PanedWindowProxyCommand(pwPtr, interp, objc, objv)
-    PanedWindow *pwPtr;		/* Pointer to paned window information. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int objc;			/* Number of arguments. */
-    Tcl_Obj * CONST objv[];	/* Argument objects. */
+PanedWindowProxyCommand(PanedWindow * pwPtr, Tcl_Interp * interp, int objc, Tcl_Obj * CONST objv[])
 {
     static CONST char *optionStrings[] = { "coord", "forget", "place",
 					 (char *) NULL };
@@ -2614,8 +2554,7 @@ PanedWindowProxyCommand(pwPtr, interp, objc, objv)
  */
 
 static int
-ObjectIsEmpty(objPtr)
-    Tcl_Obj *objPtr;		/* Object to test.  May be NULL. */
+ObjectIsEmpty(Tcl_Obj * objPtr)
 {
     int length;
 
@@ -2653,9 +2592,7 @@ ObjectIsEmpty(objPtr)
  */
 
 static char *
-ComputeSlotAddress(recordPtr, offset)
-    char *recordPtr;	/* Pointer to the start of a record. */
-    int offset;		/* Offset of a slot within that record; may be < 0. */
+ComputeSlotAddress(char * recordPtr, int offset)
 {
     if (offset >= 0) {
 	return recordPtr + offset;
@@ -2684,10 +2621,7 @@ ComputeSlotAddress(recordPtr, offset)
  */
 
 static int
-PanedWindowIdentifyCoords(pwPtr, interp, x, y)
-    PanedWindow *pwPtr;		/* Information about the widget. */
-    Tcl_Interp *interp;		/* Interpreter in which to store result. */
-    int x, y;			/* Coordinates of the point to identify. */
+PanedWindowIdentifyCoords(PanedWindow * pwPtr, Tcl_Interp * interp, int x, int y)
 {
     Tcl_Obj *list;
     int i, sashHeight, sashWidth, thisx, thisy;

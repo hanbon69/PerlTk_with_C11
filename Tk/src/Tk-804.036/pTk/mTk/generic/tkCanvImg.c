@@ -161,13 +161,7 @@ Tk_ItemType tkImageType = {
  */
 
 static int
-CreateImage(interp, canvas, itemPtr, objc, objv)
-    Tcl_Interp *interp;                 /* Interpreter for error reporting. */
-    Tk_Canvas canvas;                   /* Canvas to hold new item. */
-    Tk_Item *itemPtr;                   /* Record to hold new item;  header
-					 * has been initialized by caller. */
-    int objc;                           /* Number of arguments in objv. */
-    Tcl_Obj *CONST objv[];              /* Arguments describing rectangle. */
+CreateImage(Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item * itemPtr, int objc, Tcl_Obj *CONST objv[])
 {
     ImageItem *imgPtr = (ImageItem *) itemPtr;
     int i;
@@ -234,15 +228,7 @@ CreateImage(interp, canvas, itemPtr, objc, objv)
  */
 
 static int
-ImageCoords(interp, canvas, itemPtr, objc, objv)
-    Tcl_Interp *interp;                 /* Used for error reporting. */
-    Tk_Canvas canvas;                   /* Canvas containing item. */
-    Tk_Item *itemPtr;                   /* Item whose coordinates are to be
-					 * read or modified. */
-    int objc;                           /* Number of coordinates supplied in
-					 * objv. */
-    Tcl_Obj *CONST objv[];              /* Array of coordinates: x1, y1,
-					 * x2, y2, ... */
+ImageCoords(Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item * itemPtr, int objc, Tcl_Obj *CONST objv[])
 {
     ImageItem *imgPtr = (ImageItem *) itemPtr;
 
@@ -301,13 +287,7 @@ ImageCoords(interp, canvas, itemPtr, objc, objv)
  */
 
 static int
-ConfigureImage(interp, canvas, itemPtr, objc, objv, flags)
-    Tcl_Interp *interp;         /* Used for error reporting. */
-    Tk_Canvas canvas;           /* Canvas containing itemPtr. */
-    Tk_Item *itemPtr;           /* Image item to reconfigure. */
-    int objc;                   /* Number of elements in objv.  */
-    Tcl_Obj *CONST objv[];      /* Arguments describing things to configure. */
-    int flags;                  /* Flags to pass to Tk_ConfigureWidget. */
+ConfigureImage(Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item * itemPtr, int objc, Tcl_Obj *CONST objv[], int flags)
 {
     ImageItem *imgPtr = (ImageItem *) itemPtr;
     Tk_Window tkwin;
@@ -392,11 +372,7 @@ ConfigureImage(interp, canvas, itemPtr, objc, objv, flags)
  */
 
 static void
-DeleteImage(canvas, itemPtr, display)
-    Tk_Canvas canvas;                   /* Info about overall canvas widget. */
-    Tk_Item *itemPtr;                   /* Item that is being deleted. */
-    Display *display;                   /* Display containing window for
-					 * canvas. */
+DeleteImage(Tk_Canvas canvas, Tk_Item * itemPtr, Display * display)
 {
     ImageItem *imgPtr = (ImageItem *) itemPtr;
 
@@ -442,10 +418,7 @@ DeleteImage(canvas, itemPtr, display)
 
 	/* ARGSUSED */
 static void
-ComputeImageBbox(canvas, imgPtr)
-    Tk_Canvas canvas;                   /* Canvas that contains item. */
-    ImageItem *imgPtr;                  /* Item whose bbox is to be
-					 * recomputed. */
+ComputeImageBbox(Tk_Canvas canvas, ImageItem * imgPtr)
 {
     int width, height;
     int x, y;
@@ -539,14 +512,7 @@ ComputeImageBbox(canvas, imgPtr)
  */
 
 static void
-DisplayImage(canvas, itemPtr, display, drawable, x, y, width, height)
-    Tk_Canvas canvas;                   /* Canvas that contains item. */
-    Tk_Item *itemPtr;                   /* Item to be displayed. */
-    Display *display;                   /* Display on which to draw item. */
-    Drawable drawable;                  /* Pixmap or window in which to draw
-					 * item. */
-    int x, y, width, height;            /* Describes region of canvas that
-					 * must be redisplayed (not used). */
+DisplayImage(Tk_Canvas canvas, Tk_Item * itemPtr, Display * display, Drawable drawable, int x, int y, int width, int height)
 {
     ImageItem *imgPtr = (ImageItem *) itemPtr;
     short drawableX, drawableY;
@@ -599,10 +565,7 @@ DisplayImage(canvas, itemPtr, display, drawable, x, y, width, height)
  */
 
 static double
-ImageToPoint(canvas, itemPtr, coordPtr)
-    Tk_Canvas canvas;           /* Canvas containing item. */
-    Tk_Item *itemPtr;           /* Item to check against point. */
-    double *coordPtr;           /* Pointer to x and y coordinates. */
+ImageToPoint(Tk_Canvas canvas, Tk_Item * itemPtr, double * coordPtr)
 {
     ImageItem *imgPtr = (ImageItem *) itemPtr;
     double x1, x2, y1, y2, xDiff, yDiff;
@@ -656,12 +619,7 @@ ImageToPoint(canvas, itemPtr, coordPtr)
  */
 
 static int
-ImageToArea(canvas, itemPtr, rectPtr)
-    Tk_Canvas canvas;           /* Canvas containing item. */
-    Tk_Item *itemPtr;           /* Item to check against rectangle. */
-    double *rectPtr;            /* Pointer to array of four coordinates
-				 * (x1, y1, x2, y2) describing rectangular
-				 * area.  */
+ImageToArea(Tk_Canvas canvas, Tk_Item * itemPtr, double * rectPtr)
 {
     ImageItem *imgPtr = (ImageItem *) itemPtr;
 
@@ -702,15 +660,7 @@ ImageToArea(canvas, itemPtr, rectPtr)
  */
 
 static int
-ImageToPostscript(interp, canvas, itemPtr, prepass)
-    Tcl_Interp *interp;                 /* Leave Postscript or error message
-					 * here. */
-    Tk_Canvas canvas;                   /* Information about overall canvas. */
-    Tk_Item *itemPtr;                   /* Item for which Postscript is
-					 * wanted. */
-    int prepass;                        /* 1 means this is a prepass to
-					 * collect font information;  0 means
-					 * final Postscript is being created.*/
+ImageToPostscript(Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item * itemPtr, int prepass)
 {
     ImageItem *imgPtr = (ImageItem *)itemPtr;
     Tk_Window canvasWin = Tk_CanvasTkwin(canvas);
@@ -786,12 +736,7 @@ ImageToPostscript(interp, canvas, itemPtr, prepass)
  */
 
 static void
-ScaleImage(canvas, itemPtr, originX, originY, scaleX, scaleY)
-    Tk_Canvas canvas;                   /* Canvas containing rectangle. */
-    Tk_Item *itemPtr;                   /* Rectangle to be scaled. */
-    double originX, originY;            /* Origin about which to scale rect. */
-    double scaleX;                      /* Amount to scale in X direction. */
-    double scaleY;                      /* Amount to scale in Y direction. */
+ScaleImage(Tk_Canvas canvas, Tk_Item * itemPtr, double originX, double originY, double scaleX, double scaleY)
 {
     ImageItem *imgPtr = (ImageItem *) itemPtr;
 
@@ -819,11 +764,7 @@ ScaleImage(canvas, itemPtr, originX, originY, scaleX, scaleY)
  */
 
 static void
-TranslateImage(canvas, itemPtr, deltaX, deltaY)
-    Tk_Canvas canvas;                   /* Canvas containing item. */
-    Tk_Item *itemPtr;                   /* Item that is being moved. */
-    double deltaX, deltaY;              /* Amount by which item is to be
-					 * moved. */
+TranslateImage(Tk_Canvas canvas, Tk_Item * itemPtr, double deltaX, double deltaY)
 {
     ImageItem *imgPtr = (ImageItem *) itemPtr;
 
@@ -851,13 +792,7 @@ TranslateImage(canvas, itemPtr, deltaX, deltaY)
  */
 
 static void
-ImageChangedProc(clientData, x, y, width, height, imgWidth, imgHeight)
-    ClientData clientData;              /* Pointer to canvas item for image. */
-    int x, y;                           /* Upper left pixel (within image)
-					 * that must be redisplayed. */
-    int width, height;                  /* Dimensions of area to redisplay
-					 * (may be <= 0). */
-    int imgWidth, imgHeight;            /* New dimensions of image. */
+ImageChangedProc(ClientData clientData, int x, int y, int width, int height, int imgWidth, int imgHeight)
 {
     ImageItem *imgPtr = (ImageItem *) clientData;
 

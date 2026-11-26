@@ -89,9 +89,7 @@ static CONST CmdTable safeCommands[] =
  */
 
 int
-Procbodytest_Init(interp)
-    Tcl_Interp *interp;		/* the Tcl interpreter for which the package
-                                 * is initialized */
+Procbodytest_Init(Tcl_Interp * interp)
 {
     return ProcBodyTestInitInternal(interp, 0);
 }
@@ -113,9 +111,7 @@ Procbodytest_Init(interp)
  */
 
 int
-Procbodytest_SafeInit(interp)
-    Tcl_Interp *interp;		/* the Tcl interpreter for which the package
-                                 * is initialized */
+Procbodytest_SafeInit(Tcl_Interp * interp)
 {
     return ProcBodyTestInitInternal(interp, 1);
 }
@@ -136,12 +132,7 @@ Procbodytest_SafeInit(interp)
  *----------------------------------------------------------------------
  */
 
-static int RegisterCommand(interp, namespace, cmdTablePtr)
-    Tcl_Interp* interp;			/* the Tcl interpreter for which the
-                                         * operation is performed */
-    char *namespace;			/* the namespace in which the command
-                                         * is registered */
-    CONST CmdTable *cmdTablePtr;	/* the command to register */
+static int RegisterCommand(Tcl_Interp* interp, char * namespace, CONST CmdTable * cmdTablePtr)
 {
     char buf[128];
 
@@ -176,10 +167,7 @@ static int RegisterCommand(interp, namespace, cmdTablePtr)
  */
 
 static int
-ProcBodyTestInitInternal(interp, isSafe)
-    Tcl_Interp *interp;		/* the Tcl interpreter for which the package
-                                 * is initialized */
-    int isSafe;			/* 1 if this is a safe interpreter */
+ProcBodyTestInitInternal(Tcl_Interp * interp, int isSafe)
 {
     CONST CmdTable *cmdTablePtr;
 
@@ -227,11 +215,7 @@ ProcBodyTestInitInternal(interp, isSafe)
  */
 
 static int
-ProcBodyTestProcObjCmd (dummy, interp, objc, objv)
-    ClientData dummy;		/* context; not used */
-    Tcl_Interp *interp;		/* the current interpreter */
-    int objc;			/* argument count */
-    Tcl_Obj *CONST objv[];	/* arguments */
+ProcBodyTestProcObjCmd (ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
     char *fullName;
     Tcl_Command procCmd;

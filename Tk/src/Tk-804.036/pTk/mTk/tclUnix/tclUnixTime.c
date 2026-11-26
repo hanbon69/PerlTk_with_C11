@@ -284,8 +284,7 @@ TclpGetTimeZone (unsigned long currentTime)
  */
 
 void
-Tcl_GetTime(timePtr)
-    Tcl_Time *timePtr;		/* Location to store time information. */
+Tcl_GetTime(Tcl_Time * timePtr)
 {
 #ifdef NO_GETTOD
     /* Do something with times() and epoch adjustment ? */

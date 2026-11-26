@@ -216,14 +216,7 @@ Tk_CustomOption textWrapModeOption = {
  */
 
 static int
-WrapModeParseProc(clientData, interp, tkwin, ovalue, widgRec, offset)
-    ClientData clientData;		/* some flags.*/
-    Tcl_Interp *interp;			/* Used for reporting errors. */
-    Tk_Window tkwin;			/* Window containing canvas widget. */
-    Tcl_Obj *ovalue;			/* Value of option (list of tag
-					 * names). */
-    char *widgRec;			/* Pointer to record for item. */
-    int offset;				/* Offset into item. */
+WrapModeParseProc(ClientData clientData, Tcl_Interp * interp, Tk_Window tkwin, Tcl_Obj * ovalue, char * widgRec, int offset)
 {
     int c;
     size_t length;
@@ -281,14 +274,7 @@ WrapModeParseProc(clientData, interp, tkwin, ovalue, widgRec, offset)
  */
 
 static Tcl_Obj *
-WrapModePrintProc(clientData, tkwin, widgRec, offset, freeProcPtr)
-    ClientData clientData;		/* Ignored. */
-    Tk_Window tkwin;			/* Window containing canvas widget. */
-    char *widgRec;			/* Pointer to record for item. */
-    int offset;				/* Ignored. */
-    Tcl_FreeProc **freeProcPtr;		/* Pointer to variable to fill in with
-					 * information about how to reclaim
-					 * storage for return string. */
+WrapModePrintProc(ClientData clientData, Tk_Window tkwin, char * widgRec, int offset, Tcl_FreeProc ** freeProcPtr)
 {
     register TkWrapMode *wrapPtr = (TkWrapMode *) (widgRec + offset);
 
@@ -492,11 +478,7 @@ Tk_TextCmd(clientData, interp, argc, argv)
  */
 
 static int
-TextWidgetCmd(clientData, interp, argc, argv)
-    ClientData clientData;	/* Information about text widget. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+TextWidgetCmd(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     register TkText *textPtr = (TkText *) clientData;
     int c, result = TCL_OK;
@@ -935,8 +917,7 @@ TextWidgetCmd(clientData, interp, argc, argv)
  */
 
 static int
-TextIndexSortProc(first, second)
-    CONST VOID *first, *second;		/* Elements to be compared. */
+TextIndexSortProc(CONST VOID * first, CONST VOID * second)
 {
     TkTextIndex *pair1 = (TkTextIndex *) first;
     TkTextIndex *pair2 = (TkTextIndex *) second;
@@ -977,8 +958,7 @@ TextIndexSortProc(first, second)
  */
 
 static void
-DestroyText(memPtr)
-    char *memPtr;		/* Info about text widget. */
+DestroyText(char * memPtr)
 {
     register TkText *textPtr = (TkText *) memPtr;
     Tcl_HashSearch search;
@@ -1052,13 +1032,7 @@ DestroyText(memPtr)
  */
 
 static int
-ConfigureText(interp, textPtr, argc, argv, flags)
-    Tcl_Interp *interp;		/* Used for error reporting. */
-    register TkText *textPtr;	/* Information about widget;  may or may
-				 * not already have values for some fields. */
-    int argc;			/* Number of valid entries in argv. */
-    char **argv;		/* Arguments. */
-    int flags;			/* Flags to pass to Tk_ConfigureWidget. */
+ConfigureText(Tcl_Interp * interp, register TkText * textPtr, int argc, char ** argv, int flags)
 {
     int oldExport = textPtr->exportSelection;
 
@@ -1222,8 +1196,7 @@ ConfigureText(interp, textPtr, argc, argv, flags)
  */
 
 static void
-TextWorldChanged(instanceData)
-    ClientData instanceData;	/* Information about widget. */
+TextWorldChanged(ClientData instanceData)
 {
     TkText *textPtr;
     Tk_FontMetrics fm;
@@ -1273,9 +1246,7 @@ TextWorldChanged(instanceData)
  */
 
 static void
-TextEventProc(clientData, eventPtr)
-    ClientData clientData;	/* Information about window. */
-    register XEvent *eventPtr;	/* Information about event. */
+TextEventProc(ClientData clientData, register XEvent * eventPtr)
 {
     register TkText *textPtr = (TkText *) clientData;
     TkTextIndex index, index2;
@@ -1348,8 +1319,7 @@ TextEventProc(clientData, eventPtr)
  */
 
 static void
-TextCmdDeletedProc(clientData)
-    ClientData clientData;	/* Pointer to widget record for widget. */
+TextCmdDeletedProc(ClientData clientData)
 {
     TkText *textPtr = (TkText *) clientData;
     Tk_Window tkwin = textPtr->tkwin;
@@ -1389,12 +1359,7 @@ TextCmdDeletedProc(clientData)
  */
 
 static void
-InsertChars(textPtr, indexPtr, string)
-    TkText *textPtr;		/* Overall information about text widget. */
-    TkTextIndex *indexPtr;	/* Where to insert new characters.  May be
-				 * modified and/or invalidated. */
-    CONST char *string;		/* Null-terminated string containing new
-				 * information to add to text. */
+InsertChars(TkText * textPtr, TkTextIndex * indexPtr, CONST char * string)
 {
     int lineIndex, resetView, offset;
     TkTextIndex newTop;
@@ -1523,20 +1488,7 @@ InsertChars(textPtr, indexPtr, string)
  */
 
 static int
-DeleteChars(textPtr, index1String, index2String, indexPtr1, indexPtr2)
-    TkText *textPtr;		/* Overall information about text widget. */
-    CONST char *index1String;	/* String describing location of first
-				 * character to delete. */
-    CONST char *index2String;	/* String describing location of last
-				 * character to delete.  NULL means just
-				 * delete the one character given by
-				 * index1String. */
-    TkTextIndex *indexPtr1;	/* index describing location of first
-				 * character to delete. */
-    TkTextIndex *indexPtr2;	/* index describing location of last
-				 * character to delete.  NULL means just
-				 * delete the one character given by
-				 * indexPtr1. */
+DeleteChars(TkText * textPtr, CONST char * index1String, CONST char * index2String, TkTextIndex * indexPtr1, TkTextIndex * indexPtr2)
 {
     int line1, line2, line, byteIndex, resetView;
     TkTextIndex index1, index2;
@@ -1762,15 +1714,7 @@ DeleteChars(textPtr, index1String, index2String, indexPtr1, indexPtr2)
  */
 
 static int
-TextFetchSelection(clientData, offset, buffer, maxBytes)
-    ClientData clientData;		/* Information about text widget. */
-    int offset;				/* Offset within selection of first
-					 * character to be returned. */
-    char *buffer;			/* Location in which to place
-					 * selection. */
-    int maxBytes;			/* Maximum number of bytes to place
-					 * at buffer, not including terminating
-					 * NULL character. */
+TextFetchSelection(ClientData clientData, int offset, char * buffer, int maxBytes)
 {
     register TkText *textPtr = (TkText *) clientData;
     TkTextIndex eof;
@@ -1900,8 +1844,7 @@ TextFetchSelection(clientData, offset, buffer, maxBytes)
  */
 
 void
-TkTextLostSelection(clientData)
-    ClientData clientData;		/* Information about text widget. */
+TkTextLostSelection(ClientData clientData)
 {
     register TkText *textPtr = (TkText *) clientData;
     XEvent event;
@@ -1960,8 +1903,7 @@ TkTextLostSelection(clientData)
  */
 
 static void
-TextBlinkProc(clientData)
-    ClientData clientData;	/* Pointer to record describing text. */
+TextBlinkProc(ClientData clientData)
 {
     register TkText *textPtr = (TkText *) clientData;
     TkTextIndex index;
@@ -2006,11 +1948,7 @@ TextBlinkProc(clientData)
  */
 
 static int
-TextSearchCmd(textPtr, interp, argc, argv)
-    TkText *textPtr;		/* Information about text widget. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+TextSearchCmd(TkText * textPtr, Tcl_Interp * interp, int argc, char ** argv)
 {
     int backwards, exact, searchElide, c, i, argsLeft, noCase, leftToScan;
     size_t length;
@@ -2436,12 +2374,7 @@ TextSearchCmd(textPtr, interp, argc, argv)
  */
 
 TkTextTabArray *
-TkTextGetTabs(interp, tkwin, arg)
-    Tcl_Interp *interp;			/* Used for error reporting. */
-    Tk_Window tkwin;			/* Window in which the tabs will be
-					 * used. */
-    Tcl_Obj * arg;				/* Description of the tab stops.  See
-					 * the text manual entry for details. */
+TkTextGetTabs(Tcl_Interp * interp, Tk_Window tkwin, Tcl_Obj * arg)
 {
     int argc, i, count, c;
     Tcl_Obj **objv;
@@ -2542,13 +2475,7 @@ TkTextGetTabs(interp, tkwin, arg)
  */
 
 static int
-TextDumpCmd(textPtr, interp, argc, argv)
-    register TkText *textPtr;	/* Information about text widget. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings.  Someone else has already
-				 * parsed this command enough to know that
-				 * argv[1] is "dump". */
+TextDumpCmd(register TkText * textPtr, Tcl_Interp * interp, int argc, char ** argv)
 {
     TkTextIndex index1, index2;
     int arg;
@@ -2669,14 +2596,7 @@ error:
  *	None, but see DumpSegment.
  */
 static void
-DumpLine(interp, textPtr, what, linePtr, startByte, endByte, lineno, command)
-    Tcl_Interp *interp;
-    TkText *textPtr;
-    int what;			/* bit flags to select segment types */
-    TkTextLine *linePtr;	/* The current line */
-    int startByte, endByte;	/* Byte range to dump */
-    int lineno;			/* Line number for indices dump */
-    LangCallback *command;	/* Script to apply to the segment */
+DumpLine(Tcl_Interp * interp, TkText * textPtr, int what, TkTextLine * linePtr, int startByte, int endByte, int lineno, LangCallback * command)
 {
     int offset;
     TkTextSegment *segPtr;
@@ -2769,14 +2689,7 @@ DumpLine(interp, textPtr, what, linePtr, startByte, endByte, lineno, command)
  *	Either evals the callback or appends elements to the result string.
  */
 static int
-DumpSegment(interp, key, value, arg, command, index, what)
-    Tcl_Interp *interp;
-    char *key;			/* Segment type key */
-    char *value;		/* Segment value */
-    Tcl_Obj *arg;		/* Segment as an Tcl_Obj * */
-    LangCallback *command;	/* Script callback */
-    TkTextIndex *index;         /* index with line/byte position info */
-    int what;			/* Look for TK_DUMP_INDEX bit */
+DumpSegment(Tcl_Interp * interp, char * key, char * value, Tcl_Obj * arg, LangCallback * command, TkTextIndex * index, int what)
 {
     char buffer[TCL_INTEGER_SPACE*2];
     TkTextPrintIndex(index, buffer);
@@ -2826,8 +2739,7 @@ DumpSegment(interp, key, value, arg, command, index, what)
  */
 
 static int
-TextEditUndo(textPtr)
-    TkText     * textPtr;          /* Overall information about text widget. */
+TextEditUndo(TkText * textPtr)
 {
     int status;
 
@@ -2865,8 +2777,7 @@ TextEditUndo(textPtr)
  */
 
 static int
-TextEditRedo(textPtr)
-    TkText     * textPtr;       /* Overall information about text widget. */
+TextEditRedo(TkText * textPtr)
 {
     int status;
 
@@ -2900,11 +2811,7 @@ TextEditRedo(textPtr)
  */
 
 static int
-TextEditCmd(textPtr, interp, argc, argv)
-    TkText *textPtr;          /* Information about text widget. */
-    Tcl_Interp *interp;       /* Current interpreter. */
-    int argc;                 /* Number of arguments. */
-    char **argv;        /* Argument strings. */
+TextEditCmd(TkText * textPtr, Tcl_Interp * interp, int argc, char ** argv)
 {
     int      c, setModified;
     size_t   length;
@@ -3060,8 +2967,7 @@ TextGetText(TkTextIndex * indexPtr1, TkTextIndex * indexPtr2, Tcl_DString * dsPt
  *    None.
  */
 
-static void updateDirtyFlag (textPtr)
-    TkText *textPtr;          /* Information about text widget. */
+static void updateDirtyFlag (TkText * textPtr)
 {
     int oldDirtyFlag;
 

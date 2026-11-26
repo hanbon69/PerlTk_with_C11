@@ -196,8 +196,7 @@ static Tcl_ObjType styleObjType = {
  */
 
 void
-TkStylePkgInit(mainPtr)
-    TkMainInfo *mainPtr;	/* The application being created. */
+TkStylePkgInit(TkMainInfo * mainPtr)
 {
     ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
             Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
@@ -250,8 +249,7 @@ TkStylePkgInit(mainPtr)
  */
 
 void
-TkStylePkgFree(mainPtr)
-    TkMainInfo *mainPtr;	/* The application being deleted. */
+TkStylePkgFree(TkMainInfo * mainPtr)
 {
     ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
             Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
@@ -316,11 +314,7 @@ TkStylePkgFree(mainPtr)
  */
 
 Tk_StyleEngine
-Tk_RegisterStyleEngine(name, parent)
-    CONST char *name;		/* Name of the engine to create. NULL or empty
-				 * means the default system engine. */
-    Tk_StyleEngine parent;	/* The engine's parent. NULL means the default
-				 * system engine. */
+Tk_RegisterStyleEngine(CONST char * name, Tk_StyleEngine parent)
 {
     ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
             Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
@@ -371,13 +365,7 @@ Tk_RegisterStyleEngine(name, parent)
  */
 
 static void
-InitStyleEngine(enginePtr, name, parentPtr)
-    StyleEngine *enginePtr;	/* Points to an uninitialized engine. */
-    CONST char *name;		/* Name of the registered engine. NULL or empty
-				 * means the default system engine. Usually
-				 * points to the hash key. */
-    StyleEngine *parentPtr;	/* The engine's parent. NULL means the default
-				 * system engine. */
+InitStyleEngine(StyleEngine * enginePtr, CONST char * name, StyleEngine * parentPtr)
 {
     ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
             Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
@@ -433,8 +421,7 @@ InitStyleEngine(enginePtr, name, parentPtr)
  */
 
 static void
-FreeStyleEngine(enginePtr)
-    StyleEngine *enginePtr;	/* The style engine to free. */
+FreeStyleEngine(StyleEngine * enginePtr)
 {
     ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
             Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
@@ -469,9 +456,7 @@ FreeStyleEngine(enginePtr)
  */
 
 Tk_StyleEngine
-Tk_GetStyleEngine(name)
-    CONST char *name;		/* Name of the engine to retrieve. NULL or
-				 * empty means the default system engine. */
+Tk_GetStyleEngine(CONST char * name)
 {
     ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
             Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
@@ -506,15 +491,7 @@ Tk_GetStyleEngine(name)
  */
 
 static void
-InitElement(elementPtr, name, id, genericId, created)
-    Element *elementPtr;	/* Points to an uninitialized element.*/
-    CONST char *name;		/* Name of the registered element. Usually
-				 * points to the hash key. */
-    int id;			/* Unique element ID. */
-    int genericId;		/* ID of generic element. -1 means none. */
-    int created;		/* Boolean, whether the element was created
-				 * explicitly (was registered) or implicitly
-				 * (by a derived element). */
+InitElement(Element * elementPtr, CONST char * name, int id, int genericId, int created)
 {
     elementPtr->name = name;
     elementPtr->id = id;
@@ -539,8 +516,7 @@ InitElement(elementPtr, name, id, genericId, created)
  */
 
 static void
-FreeElement(elementPtr)
-    Element *elementPtr;	/* The element to free. */
+FreeElement(Element * elementPtr)
 {
     /* Nothing to do. */
 }
@@ -562,8 +538,7 @@ FreeElement(elementPtr)
  */
 
 static void
-InitStyledElement(elementPtr)
-    StyledElement *elementPtr;	/* Points to an uninitialized element.*/
+InitStyledElement(StyledElement * elementPtr)
 {
     memset(elementPtr, 0, sizeof(StyledElement));
 }
@@ -585,8 +560,7 @@ InitStyledElement(elementPtr)
  */
 
 static void
-FreeStyledElement(elementPtr)
-    StyledElement *elementPtr;	/* The styled element to free. */
+FreeStyledElement(StyledElement * elementPtr)
 {
     int i;
 
@@ -617,11 +591,7 @@ FreeStyledElement(elementPtr)
  */
 
 static int
-CreateElement(name, create)
-    CONST char *name;	/* Name of the element. */
-    int create;		/* Boolean, whether the element is being created
-			 * explicitly (being registered) or implicitly (by a
-			 * derived element). */
+CreateElement(CONST char * name, int create)
 {
     ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
             Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
@@ -704,8 +674,7 @@ CreateElement(name, create)
  */
 
 int
-Tk_GetElementId(name)
-    CONST char *name;		/* Name of the element. */
+Tk_GetElementId(CONST char * name)
 {
     ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
             Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
@@ -770,11 +739,7 @@ Tk_GetElementId(name)
  */
 
 int
-Tk_RegisterStyledElement(engine, templatePtr)
-    Tk_StyleEngine engine;		/* Style engine providing the
-					 * implementation. */
-    Tk_ElementSpec *templatePtr;	/* Static template information about
-					 * the element. */
+Tk_RegisterStyledElement(Tk_StyleEngine engine, Tk_ElementSpec * templatePtr)
 {
     int elementId;
     StyledElement *elementPtr;
@@ -917,11 +882,7 @@ GetStyledElement(enginePtr, elementId)
  */
 
 static void
-InitWidgetSpec(widgetSpecPtr, elementPtr, optionTable)
-    StyledWidgetSpec *widgetSpecPtr;	/* Points to an uninitialized widget
-					 * spec. */
-    StyledElement *elementPtr;		/* Styled element descriptor. */
-    Tk_OptionTable optionTable;		/* The widget's option table. */
+InitWidgetSpec(StyledWidgetSpec * widgetSpecPtr, StyledElement * elementPtr, Tk_OptionTable optionTable)
 {
     int i, nbOptions;
     Tk_ElementOptionSpec *elementOptionPtr;
@@ -981,8 +942,7 @@ InitWidgetSpec(widgetSpecPtr, elementPtr, optionTable)
  */
 
 static void
-FreeWidgetSpec(widgetSpecPtr)
-    StyledWidgetSpec *widgetSpecPtr;	/* The widget spec to free. */
+FreeWidgetSpec(StyledWidgetSpec * widgetSpecPtr)
 {
     ckfree((char *) widgetSpecPtr->optionsPtr);
 }
@@ -1005,9 +965,7 @@ FreeWidgetSpec(widgetSpecPtr)
  */
 
 static StyledWidgetSpec *
-GetWidgetSpec(elementPtr, optionTable)
-    StyledElement *elementPtr;		/* Styled element descriptor. */
-    Tk_OptionTable optionTable;		/* The widget's option table. */
+GetWidgetSpec(StyledElement * elementPtr, Tk_OptionTable optionTable)
 {
     StyledWidgetSpec *widgetSpecPtr;
     int i;
@@ -1054,10 +1012,7 @@ GetWidgetSpec(elementPtr, optionTable)
  */
 
 Tk_StyledElement
-Tk_GetStyledElement(style, elementId, optionTable)
-    Tk_Style style;		/* The widget style. */
-    int elementId;		/* Unique element ID. */
-    Tk_OptionTable optionTable;	/* Option table for the widget. */
+Tk_GetStyledElement(Tk_Style style, int elementId, Tk_OptionTable optionTable)
 {
     Style *stylePtr = (Style *) style;
     StyledElement *elementPtr;
@@ -1179,12 +1134,7 @@ Tk_GetElementBox(style, element, recordPtr, tkwin, x, y, width, height, inner,
  */
 
 int
-Tk_GetElementBorderWidth(style, element, recordPtr, tkwin)
-    Tk_Style style;			/* The widget style. */
-    Tk_StyledElement element;		/* The styled element, previously
-					 * returned by Tk_GetStyledElement. */
-    char *recordPtr;			/* The widget record. */
-    Tk_Window tkwin;			/* The widget window. */
+Tk_GetElementBorderWidth(Tk_Style style, Tk_StyledElement element, char * recordPtr, Tk_Window tkwin)
 {
     Style *stylePtr = (Style *) style;
     StyledWidgetSpec *widgetSpecPtr = (StyledWidgetSpec *) element;
@@ -1210,16 +1160,7 @@ Tk_GetElementBorderWidth(style, element, recordPtr, tkwin)
  */
 
 void
-Tk_DrawElement(style, element, recordPtr, tkwin, d, x, y, width, height, state)
-    Tk_Style style;			/* The widget style. */
-    Tk_StyledElement element;		/* The styled element, previously
-					 * returned by Tk_GetStyledElement. */
-    char *recordPtr;			/* The widget record. */
-    Tk_Window tkwin;			/* The widget window. */
-    Drawable d;				/* Where to draw element. */
-    int x, y;				/* Top left corner of element. */
-    int width, height;			/* Size of element. */
-    int state;				/* Drawing state flags. */
+Tk_DrawElement(Tk_Style style, Tk_StyledElement element, char * recordPtr, Tk_Window tkwin, Drawable d, int x, int y, int width, int height, int state)
 {
     Style *stylePtr = (Style *) style;
     StyledWidgetSpec *widgetSpecPtr = (StyledWidgetSpec *) element;
@@ -1248,11 +1189,7 @@ Tk_DrawElement(style, element, recordPtr, tkwin, d, x, y, width, height, state)
  */
 
 Tk_Style
-Tk_CreateStyle(name, engine, clientData)
-    CONST char *name;		/* Name of the style to create. NULL or empty
-				 * means the default system style. */
-    Tk_StyleEngine engine;	/* The style engine. */
-    ClientData clientData;	/* Private data passed as is to engine code. */
+Tk_CreateStyle(CONST char * name, Tk_StyleEngine engine, ClientData clientData)
 {
     ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
             Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
@@ -1307,8 +1244,7 @@ Tk_CreateStyle(name, engine, clientData)
  */
 
 CONST char *
-Tk_NameOfStyle(style)
-    Tk_Style style;		/* Style whose name is desired. */
+Tk_NameOfStyle(Tk_Style style)
 {
     Style *stylePtr = (Style *) style;
 
@@ -1332,14 +1268,7 @@ Tk_NameOfStyle(style)
  */
 
 static void
-InitStyle(stylePtr, hashPtr, name, enginePtr, clientData)
-    Style *stylePtr;		/* Points to an uninitialized style. */
-    Tcl_HashEntry *hashPtr;	/* Hash entry for the registered style. */
-    CONST char *name;		/* Name of the registered style. NULL or empty
-				 * means the default system style. Usually
-				 * points to the hash key. */
-    StyleEngine *enginePtr;	/* The style engine. */
-    ClientData clientData;	/* Private data passed as is to engine code. */
+InitStyle(Style * stylePtr, Tcl_HashEntry * hashPtr, CONST char * name, StyleEngine * enginePtr, ClientData clientData)
 {
     stylePtr->refCount = 0;
     stylePtr->hashPtr = hashPtr;
@@ -1365,8 +1294,7 @@ InitStyle(stylePtr, hashPtr, name, enginePtr, clientData)
  */
 
 static void
-FreeStyle(stylePtr)
-    Style *stylePtr;		/* The style to free. */
+FreeStyle(Style * stylePtr)
 {
     /* Nothing to do. */
 }
@@ -1390,10 +1318,7 @@ FreeStyle(stylePtr)
  */
 
 Tk_Style
-Tk_GetStyle(interp, name)
-    Tcl_Interp *interp;		/* Interp for error return. */
-    CONST char *name;		/* Name of the style to retrieve. NULL or empty
-				 * means the default system style. */
+Tk_GetStyle(Tcl_Interp * interp, CONST char * name)
 {
     ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
             Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
@@ -1435,8 +1360,7 @@ Tk_GetStyle(interp, name)
  */
 
 void
-Tk_FreeStyle(style)
-    Tk_Style style;		/* The style to free. */
+Tk_FreeStyle(Tk_Style style)
 {
     Style *stylePtr = (Style *) style;
 
@@ -1485,10 +1409,7 @@ Tk_FreeStyle(style)
  */
 
 Tk_Style
-Tk_AllocStyleFromObj(interp, objPtr)
-    Tcl_Interp *interp;		/* Interp for error return. */
-    Tcl_Obj *objPtr;		/* Object containing name of the style to
-				 * retrieve. */
+Tk_AllocStyleFromObj(Tcl_Interp * interp, Tcl_Obj * objPtr)
 {
     Style *stylePtr;
 
@@ -1523,8 +1444,7 @@ Tk_AllocStyleFromObj(interp, objPtr)
  */
 
 Tk_Style
-Tk_GetStyleFromObj(objPtr)
-    Tcl_Obj *objPtr;		/* The object from which to get the style. */
+Tk_GetStyleFromObj(Tcl_Obj * objPtr)
 {
     if (objPtr->typePtr != &styleObjType) {
 	SetStyleFromAny((Tcl_Interp *) NULL, objPtr);
@@ -1551,8 +1471,7 @@ Tk_GetStyleFromObj(objPtr)
  */
 
 void
-Tk_FreeStyleFromObj(objPtr)
-    Tcl_Obj *objPtr;		/* The Tcl_Obj * to be freed. */
+Tk_FreeStyleFromObj(Tcl_Obj * objPtr)
 {
     if (objPtr->typePtr == &styleObjType) {
 	FreeStyleObjProc(objPtr);
@@ -1580,9 +1499,7 @@ Tk_FreeStyleFromObj(objPtr)
  */
 
 static int
-SetStyleFromAny(interp, objPtr)
-    Tcl_Interp *interp;		/* Used for error reporting if not NULL. */
-    Tcl_Obj *objPtr;		/* The object to convert. */
+SetStyleFromAny(Tcl_Interp * interp, Tcl_Obj * objPtr)
 {
     Tcl_ObjType *typePtr;
     char *name;
@@ -1621,8 +1538,7 @@ SetStyleFromAny(interp, objPtr)
  */
 
 static void
-FreeStyleObjProc(objPtr)
-    Tcl_Obj *objPtr;		/* The object we are releasing. */
+FreeStyleObjProc(Tcl_Obj * objPtr)
 {
     Style *stylePtr = (Style *) objPtr->internalRep.otherValuePtr;
 
@@ -1651,9 +1567,7 @@ FreeStyleObjProc(objPtr)
  */
 
 static void
-DupStyleObjProc(srcObjPtr, dupObjPtr)
-    Tcl_Obj *srcObjPtr;		/* The object we are copying from. */
-    Tcl_Obj *dupObjPtr;		/* The object we are copying to. */
+DupStyleObjProc(Tcl_Obj * srcObjPtr, Tcl_Obj * dupObjPtr)
 {
     Style *stylePtr = (Style *) srcObjPtr->internalRep.otherValuePtr;
 

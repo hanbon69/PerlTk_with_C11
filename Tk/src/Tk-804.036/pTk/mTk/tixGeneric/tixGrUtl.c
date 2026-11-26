@@ -25,10 +25,7 @@
 
 /* string must be a real number plus "char". E.g, "3.0char" */
 int
-Tix_GetChars(interp, string, doublePtr)
-    Tcl_Interp *interp;		/* Use this for error reporting. */
-    char *string;		/* String describing a justification style. */
-    double *doublePtr;		/* Place to store converted result. */
+Tix_GetChars(Tcl_Interp * interp, char * string, double * doublePtr)
 {
     char *end;
     double d;

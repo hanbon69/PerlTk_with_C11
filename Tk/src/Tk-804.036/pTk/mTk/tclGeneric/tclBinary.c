@@ -145,11 +145,7 @@ typedef struct ByteArray {
 
 
 Tcl_Obj *
-Tcl_NewByteArrayObj(bytes, length)
-    CONST unsigned char *bytes;	/* The array of bytes used to initialize
-				 * the new object. */
-    int length;			/* Length of the array of bytes, which must
-				 * be >= 0. */
+Tcl_NewByteArrayObj(CONST unsigned char * bytes, int length)
 {
     return Tcl_DbNewByteArrayObj(bytes, length, "unknown", 0);
 }
@@ -157,11 +153,7 @@ Tcl_NewByteArrayObj(bytes, length)
 #else /* if not TCL_MEM_DEBUG */
 
 Tcl_Obj *
-Tcl_NewByteArrayObj(bytes, length)
-    CONST unsigned char *bytes;	/* The array of bytes used to initialize
-				 * the new object. */
-    int length;			/* Length of the array of bytes, which must
-				 * be >= 0. */
+Tcl_NewByteArrayObj(CONST unsigned char * bytes, int length)
 {
     Tcl_Obj *objPtr;
 
@@ -200,15 +192,7 @@ Tcl_NewByteArrayObj(bytes, length)
 #ifdef TCL_MEM_DEBUG
 
 Tcl_Obj *
-Tcl_DbNewByteArrayObj(bytes, length, file, line)
-    CONST unsigned char *bytes;	/* The array of bytes used to initialize
-				 * the new object. */
-    int length;			/* Length of the array of bytes, which must
-				 * be >= 0. */
-    CONST char *file;		/* The name of the source file calling this
-				 * procedure; used for debugging. */
-    int line;			/* Line number in the source file; used
-				 * for debugging. */
+Tcl_DbNewByteArrayObj(CONST unsigned char * bytes, int length, CONST char * file, int line)
 {
     Tcl_Obj *objPtr;
 
@@ -220,15 +204,7 @@ Tcl_DbNewByteArrayObj(bytes, length, file, line)
 #else /* if not TCL_MEM_DEBUG */
 
 Tcl_Obj *
-Tcl_DbNewByteArrayObj(bytes, length, file, line)
-    CONST unsigned char *bytes;	/* The array of bytes used to initialize
-				 * the new object. */
-    int length;			/* Length of the array of bytes, which must
-				 * be >= 0. */
-    CONST char *file;		/* The name of the source file calling this
-				 * procedure; used for debugging. */
-    int line;			/* Line number in the source file; used
-				 * for debugging. */
+Tcl_DbNewByteArrayObj(CONST unsigned char * bytes, int length, CONST char * file, int line)
 {
     return Tcl_NewByteArrayObj(bytes, length);
 }
@@ -253,12 +229,7 @@ Tcl_DbNewByteArrayObj(bytes, length, file, line)
  */
 
 void
-Tcl_SetByteArrayObj(objPtr, bytes, length)
-    Tcl_Obj *objPtr;		/* Object to initialize as a ByteArray. */
-    CONST unsigned char *bytes;	/* The array of bytes to use as the new
-				 * value. */
-    int length;			/* Length of the array of bytes, which must
-				 * be >= 0. */
+Tcl_SetByteArrayObj(Tcl_Obj * objPtr, CONST unsigned char * bytes, int length)
 {
     Tcl_ObjType *typePtr;
     ByteArray *byteArrayPtr;
@@ -300,10 +271,7 @@ Tcl_SetByteArrayObj(objPtr, bytes, length)
  */
 
 unsigned char *
-Tcl_GetByteArrayFromObj(objPtr, lengthPtr)
-    Tcl_Obj *objPtr;		/* The ByteArray object. */
-    int *lengthPtr;		/* If non-NULL, filled with length of the
-				 * array of bytes in the ByteArray object. */
+Tcl_GetByteArrayFromObj(Tcl_Obj * objPtr, int * lengthPtr)
 {
     ByteArray *baPtr;
 
@@ -339,9 +307,7 @@ Tcl_GetByteArrayFromObj(objPtr, lengthPtr)
  */
 
 unsigned char *
-Tcl_SetByteArrayLength(objPtr, length)
-    Tcl_Obj *objPtr;		/* The ByteArray object. */
-    int length;			/* New length for internal byte array. */
+Tcl_SetByteArrayLength(Tcl_Obj * objPtr, int length)
 {
     ByteArray *byteArrayPtr, *newByteArrayPtr;
 
@@ -385,9 +351,7 @@ Tcl_SetByteArrayLength(objPtr, length)
  */
 
 static int
-SetByteArrayFromAny(interp, objPtr)
-    Tcl_Interp *interp;		/* Not used. */
-    Tcl_Obj *objPtr;		/* The object to convert to type ByteArray. */
+SetByteArrayFromAny(Tcl_Interp * interp, Tcl_Obj * objPtr)
 {
     Tcl_ObjType *typePtr;
     int length;
@@ -437,8 +401,7 @@ SetByteArrayFromAny(interp, objPtr)
  */
 
 static void
-FreeByteArrayInternalRep(objPtr)
-    Tcl_Obj *objPtr;		/* Object with internal rep to free. */
+FreeByteArrayInternalRep(Tcl_Obj * objPtr)
 {
     ckfree((char *) GET_BYTEARRAY(objPtr));
 }
@@ -462,9 +425,7 @@ FreeByteArrayInternalRep(objPtr)
  */
 
 static void
-DupByteArrayInternalRep(srcPtr, copyPtr)
-    Tcl_Obj *srcPtr;		/* Object with internal rep to copy. */
-    Tcl_Obj *copyPtr;		/* Object with internal rep to set. */
+DupByteArrayInternalRep(Tcl_Obj * srcPtr, Tcl_Obj * copyPtr)
 {
     int length;
     ByteArray *srcArrayPtr, *copyArrayPtr;
@@ -505,9 +466,7 @@ DupByteArrayInternalRep(srcPtr, copyPtr)
  */
 
 static void
-UpdateStringOfByteArray(objPtr)
-    Tcl_Obj *objPtr;		/* ByteArray object whose string rep to
-				 * update. */
+UpdateStringOfByteArray(Tcl_Obj * objPtr)
 {
     int i, length, size;
     unsigned char *src;
@@ -561,11 +520,7 @@ UpdateStringOfByteArray(objPtr)
  */
 
 int
-Tcl_BinaryObjCmd(dummy, interp, objc, objv)
-    ClientData dummy;		/* Not used. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int objc;			/* Number of arguments. */
-    Tcl_Obj *CONST objv[];	/* Argument objects. */
+Tcl_BinaryObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
     int arg;			/* Index of next argument to consume. */
     int value = 0;		/* Current integer value to be packed.
@@ -1402,10 +1357,7 @@ Tcl_BinaryObjCmd(dummy, interp, objc, objv)
  */
 
 static int
-GetFormatSpec(formatPtr, cmdPtr, countPtr)
-    char **formatPtr;		/* Pointer to format string. */
-    char *cmdPtr;		/* Pointer to location of command char. */
-    int *countPtr;		/* Pointer to repeat count value. */
+GetFormatSpec(char ** formatPtr, char * cmdPtr, int * countPtr)
 {
     /*
      * Skip any leading blanks.
@@ -1458,12 +1410,7 @@ GetFormatSpec(formatPtr, cmdPtr, countPtr)
  */
 
 static int
-FormatNumber(interp, type, src, cursorPtr)
-    Tcl_Interp *interp;		/* Current interpreter, used to report
-				 * errors. */
-    int type;			/* Type of number to format. */
-    Tcl_Obj *src;		/* Number to format. */
-    unsigned char **cursorPtr;	/* Pointer to index into destination buffer. */
+FormatNumber(Tcl_Interp * interp, int type, Tcl_Obj * src, unsigned char ** cursorPtr)
 {
     long value;
     double dvalue;
@@ -1579,13 +1526,7 @@ FormatNumber(interp, type, src, cursorPtr)
  */
 
 static Tcl_Obj *
-ScanNumber(buffer, type, numberCachePtrPtr)
-    unsigned char *buffer;	/* Buffer to scan number from. */
-    int type;			/* Format character from "binary scan" */
-    Tcl_HashTable **numberCachePtrPtr;
-				/* Place to look for cache of scanned
-				 * value objects, or NULL if too many
-				 * different numbers have been scanned. */
+ScanNumber(unsigned char * buffer, int type, Tcl_HashTable ** numberCachePtrPtr)
 {
     long value;
     Tcl_WideUInt uwvalue;

@@ -166,11 +166,7 @@ static Tk_ConfigSpec gridConfigSpecs[] = {
 };
 
 int
-Tix_GrFormat(clientData, interp, argc, argv)
-    ClientData clientData;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_GrFormat(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     static Tix_SubCmdInfo subCmdInfo[] = {
 	{TIX_DEFAULT_LEN, "border", 4, TIX_VAR_ARGS, Tix_GrFormatBorder,
@@ -196,13 +192,7 @@ Tix_GrFormat(clientData, interp, argc, argv)
 
 
 static int
-GetInfo(wPtr, interp, argc, argv, infoPtr, configSpecs)
-    WidgetPtr wPtr;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
-    FormatStruct * infoPtr;
-    Tk_ConfigSpec * configSpecs;
+GetInfo(WidgetPtr wPtr, Tcl_Interp * interp, int argc, char ** argv, FormatStruct * infoPtr, Tk_ConfigSpec * configSpecs)
 {
     int temp;
 
@@ -269,16 +259,7 @@ GetInfo(wPtr, interp, argc, argv, infoPtr, configSpecs)
 }
 
 static void
-GetBlockPosn(wPtr, x1, y1, x2, y2, bx1, by1, bx2, by2)
-    WidgetPtr wPtr;
-    int x1;		/* cell index */
-    int x2;
-    int y1;
-    int y2;
-    int * bx1;		/* block index */
-    int * by1;
-    int * bx2;
-    int * by2;
+GetBlockPosn(WidgetPtr wPtr, int x1, int y1, int x2, int y2, int * bx1, int * by1, int * bx2, int * by2)
 {
     *bx1 = x1;
     *bx2 = x2;
@@ -306,16 +287,7 @@ GetBlockPosn(wPtr, x1, y1, x2, y2, bx1, by1, bx2, by2)
 }
 
 static void
-GetRenderPosn(wPtr, bx1, by1, bx2, by2, rx1, ry1, rx2, ry2)
-    WidgetPtr wPtr;
-    int bx1;		/* block index */
-    int by1;
-    int bx2;
-    int by2;
-    int * rx1;		/* render buffer position */
-    int * ry1;
-    int * rx2;
-    int * ry2;
+GetRenderPosn(WidgetPtr wPtr, int bx1, int by1, int bx2, int by2, int * rx1, int * ry1, int * rx2, int * ry2)
 {
     int x, y, i;
 
@@ -438,11 +410,7 @@ Tix_GrFillCells(wPtr, border, selectBorder, bx1, by1, bx2, by2,
 }
 
 static int
-Tix_GrFormatBorder(clientData, interp, argc, argv)
-    ClientData clientData;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_GrFormatBorder(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
     BorderFmtStruct info;
@@ -532,11 +500,7 @@ Tix_GrFormatBorder(clientData, interp, argc, argv)
 }
 
 static int
-Tix_GrFormatGrid(clientData, interp, argc, argv)
-    ClientData clientData;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_GrFormatGrid(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
     GridFmtStruct info;

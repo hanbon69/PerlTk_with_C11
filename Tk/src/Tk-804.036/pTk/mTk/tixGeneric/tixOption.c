@@ -240,18 +240,7 @@ int Tix_CallConfigMethod(Tcl_Interp * interp, TixClassRecord * cPtr, char * widR
     return TCL_OK;
 }
 
-int Tix_ChangeOneOption(interp, cPtr, widRec, spec, value, isDefault, isInit)
-    Tcl_Interp *interp;
-    TixClassRecord *cPtr;
-    char * widRec;
-    TixConfigSpec *spec;
-    char * value;
-    int isDefault;		/* Set to be true when Tix tries to set
-				 * the options according to their default
-				 * values */
-    int isInit;			/* Set to true only if the option was
-				 * specified at the widget creation command
-				 */
+int Tix_ChangeOneOption(Tcl_Interp * interp, TixClassRecord * cPtr, char * widRec, TixConfigSpec * spec, char * value, int isDefault, int isInit)
 {
     int code = TCL_OK;
     char * newValue = NULL;

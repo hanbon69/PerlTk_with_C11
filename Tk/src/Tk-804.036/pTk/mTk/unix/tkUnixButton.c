@@ -73,8 +73,7 @@ TkpCreateButton(Tk_Window tkwin)
  */
 
 void
-TkpDisplayButton(clientData)
-    ClientData clientData;	/* Information about widget. */
+TkpDisplayButton(ClientData clientData)
 {
     register TkButton *butPtr = (TkButton *) clientData;
     GC gc;
@@ -563,8 +562,7 @@ TkpDisplayButton(clientData)
  */
 
 void
-TkpComputeButtonGeometry(butPtr)
-    register TkButton *butPtr;	/* Button whose geometry may have changed. */
+TkpComputeButtonGeometry(register TkButton * butPtr)
 {
     int width, height, avgWidth, txtWidth, txtHeight;
     int haveImage = 0, haveText = 0;

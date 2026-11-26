@@ -172,12 +172,7 @@ Tcl_ObjType tkOptionObjType = {
  */
 
 Tk_OptionTable
-Tk_CreateOptionTable(interp, templatePtr)
-    Tcl_Interp *interp;			/* Interpreter associated with the
-					 * application in which this table
-					 * will be used. */
-    CONST Tk_OptionSpec *templatePtr;	/* Static information about the
-					 * configuration options. */
+Tk_CreateOptionTable(Tcl_Interp * interp, CONST Tk_OptionSpec * templatePtr)
 {
     Tcl_HashTable *hashTablePtr;
     Tcl_HashEntry *hashEntryPtr;
@@ -346,8 +341,7 @@ Tk_CreateOptionTable(interp, templatePtr)
  */
 
 void
-Tk_DeleteOptionTable(optionTable)
-    Tk_OptionTable optionTable;		/* The option table to delete. */
+Tk_DeleteOptionTable(Tk_OptionTable optionTable)
 {
     OptionTable *tablePtr = (OptionTable *) optionTable;
     Option *optionPtr;
@@ -398,9 +392,7 @@ Tk_DeleteOptionTable(optionTable)
  */
 
 static void
-DestroyOptionHashTable(clientData, interp)
-    ClientData clientData;	/* The hash table we are destroying */
-    Tcl_Interp *interp;		/* The interpreter we are destroying */
+DestroyOptionHashTable(ClientData clientData, Tcl_Interp * interp)
 {
     Tcl_HashTable *hashTablePtr = (Tcl_HashTable *) clientData;
     Tcl_HashSearch search;
@@ -454,21 +446,7 @@ DestroyOptionHashTable(clientData, interp)
  */
 
 int
-Tk_InitOptions(interp, recordPtr, optionTable, tkwin)
-    Tcl_Interp *interp;		/* Interpreter for error reporting.    NULL
-				 * means don't leave an error message. */
-    char *recordPtr;		/* Pointer to the record to configure.
-				 * Note: the caller should have properly
-				 * initialized the record with NULL
-				 * pointers for each option value. */
-    Tk_OptionTable optionTable;	/* The token which matches the config
-				 * specs for the widget in question. */
-    Tk_Window tkwin;		/* Certain options types (such as
-				 * TK_OPTION_COLOR) need fields out
-				 * of the window they are used in to
-				 * be able to calculate their values.
-				 * Not needed unless one of these
-				 * options is in the configSpecs record. */
+Tk_InitOptions(Tcl_Interp * interp, char * recordPtr, Tk_OptionTable optionTable, Tk_Window tkwin)
 {
     OptionTable *tablePtr = (OptionTable *) optionTable;
     Option *optionPtr;
@@ -628,25 +606,7 @@ Tk_InitOptions(interp, recordPtr, optionTable, tkwin)
  */
 
 static int
-DoObjConfig(interp, recordPtr, optionPtr, valuePtr, tkwin, savedOptionPtr)
-    Tcl_Interp *interp;		/* Interpreter for error reporting.  If
-				 * NULL, then no message is left if an error
-				 * occurs. */
-    char *recordPtr;		/* The record to modify to hold the new
-				 * option value. */
-    Option *optionPtr;		/* Pointer to information about the
-				 * option. */
-    Tcl_Obj *valuePtr;		/* New value for option. */
-    Tk_Window tkwin;		/* Window in which option will be used (needed
-				 * to allocate resources for some options).
-				 * May be NULL if the option doesn't
-				 * require window-related resources. */
-    Tk_SavedOption *savedOptionPtr;
-				/* If NULL, the old value for the option will
-				 * be freed. If non-NULL, the old value will
-				 * be stored here, and it becomes the property
-				 * of the caller (the caller must eventually
-				 * free the old value). */
+DoObjConfig(Tcl_Interp * interp, char * recordPtr, Option * optionPtr, Tcl_Obj * valuePtr, Tk_Window tkwin, Tk_SavedOption * savedOptionPtr)
 {
     Tcl_Obj **slotPtrPtr, *oldPtr;
     char *internalPtr;		/* Points to location in record where
@@ -1062,8 +1022,7 @@ DoObjConfig(interp, recordPtr, optionPtr, valuePtr, tkwin, savedOptionPtr)
  */
 
 static int
-ObjectIsEmpty(objPtr)
-    Tcl_Obj *objPtr;		/* Object to test.  May be NULL. */
+ObjectIsEmpty(Tcl_Obj * objPtr)
 {
     int length;
 
@@ -1105,10 +1064,7 @@ ObjectIsEmpty(objPtr)
  */
 
 static Option *
-GetOption(name, tablePtr)
-    CONST char *name;		/* String balue to be looked up in the
-				 * option table. */
-    OptionTable *tablePtr;	/* Table in which to look up name. */
+GetOption(CONST char * name, OptionTable * tablePtr)
 {
     Option *bestPtr, *optionPtr;
     OptionTable *tablePtr2;
@@ -1196,12 +1152,7 @@ GetOption(name, tablePtr)
  */
 
 static Option *
-GetOptionFromObj(interp, objPtr, tablePtr)
-    Tcl_Interp *interp;         /* Used only for error reporting; if NULL
-                                 * no message is left after an error. */
-    Tcl_Obj *objPtr;            /* Object whose string value is to be
-                                 * looked up in the option table. */
-    OptionTable *tablePtr;      /* Table in which to look up objPtr. */
+GetOptionFromObj(Tcl_Interp * interp, Tcl_Obj * objPtr, OptionTable * tablePtr)
 {
     Option *bestPtr;
     char *name;
@@ -1268,9 +1219,7 @@ GetOptionFromObj(interp, objPtr, tablePtr)
  */
 
 CONST Tk_OptionSpec *
-TkGetOptionSpec(name, optionTable)
-    CONST char *name;			/* String value to be looked up. */
-    Tk_OptionTable optionTable;		/* Table in which to look up name. */
+TkGetOptionSpec(CONST char * name, Tk_OptionTable optionTable)
 {
     Option *optionPtr;
 
@@ -1302,9 +1251,7 @@ TkGetOptionSpec(name, optionTable)
  */
 
 static int
-SetOptionFromAny(interp, objPtr)
-    Tcl_Interp *interp;		/* Used for error reporting if not NULL. */
-    register Tcl_Obj *objPtr;	/* The object to convert. */
+SetOptionFromAny(Tcl_Interp * interp, register Tcl_Obj * objPtr)
 {
     Tcl_AppendToObj(Tcl_GetObjResult(interp),
 	    "can't convert value to option except via GetOptionFromObj API",
@@ -1489,9 +1436,7 @@ Tk_SetOptions(interp, recordPtr, optionTable, objc, objv, tkwin, savePtr,
  */
 
 void
-Tk_RestoreSavedOptions(savePtr)
-    Tk_SavedOptions *savePtr;	/* Holds saved option information; must
-				 * have been passed to Tk_SetOptions. */
+Tk_RestoreSavedOptions(Tk_SavedOptions * savePtr)
 {
     int i;
     Option *optionPtr;
@@ -1681,9 +1626,7 @@ Tk_RestoreSavedOptions(savePtr)
  */
 
 void
-Tk_FreeSavedOptions(savePtr)
-    Tk_SavedOptions *savePtr;	/* Contains options saved in a previous
-				 * call to Tk_SetOptions. */
+Tk_FreeSavedOptions(Tk_SavedOptions * savePtr)
 {
     int count;
     Tk_SavedOption *savedOptionPtr;
@@ -1724,12 +1667,7 @@ Tk_FreeSavedOptions(savePtr)
 
 	/* ARGSUSED */
 void
-Tk_FreeConfigOptions(recordPtr, optionTable, tkwin)
-    char *recordPtr;		/* Record whose fields contain current
-				 * values for options. */
-    Tk_OptionTable optionTable;	/* Describes legal options. */
-    Tk_Window tkwin;		/* Window associated with recordPtr; needed
-				 * for freeing some options. */
+Tk_FreeConfigOptions(char * recordPtr, Tk_OptionTable optionTable, Tk_Window tkwin)
 {
     OptionTable *tablePtr;
     Option *optionPtr;
@@ -1787,15 +1725,7 @@ Tk_FreeConfigOptions(recordPtr, optionTable, tkwin)
  */
 
 static void
-FreeResources(optionPtr, objPtr, internalPtr, tkwin)
-    Option *optionPtr;		/* Description of the configuration option. */
-    Tcl_Obj *objPtr;		/* The current value of the option, specified
-				 * as an object. */
-    char *internalPtr;		/* A pointer to an internal representation for
-				 * the option's value, such as an int or
-				 * (XColor *).  Only valid if
-				 * optionPtr->specPtr->internalOffset >= 0. */
-    Tk_Window tkwin;		/* The window in which this option is used. */
+FreeResources(Option * optionPtr, Tcl_Obj * objPtr, char * internalPtr, Tk_Window tkwin)
 {
     int internalFormExists;
 
@@ -1931,19 +1861,7 @@ FreeResources(optionPtr, objPtr, internalPtr, tkwin)
  */
 
 Tcl_Obj *
-Tk_GetOptionInfo(interp, recordPtr, optionTable, namePtr, tkwin)
-    Tcl_Interp *interp;		/* Interpreter for error reporting.  If
-				 * NULL, then no error message is created. */
-    char *recordPtr;		/* Record whose fields contain current
-				 * values for options. */
-    Tk_OptionTable optionTable;	/* Describes all the legal options. */
-    Tcl_Obj *namePtr;		/* If non-NULL, the string value selects
-				 * a single option whose info is to be
-				 * returned.  Otherwise info is returned for
-				 * all options in optionTable. */
-    Tk_Window tkwin;		/* Window associated with recordPtr; needed
-				 * to compute correct default value for some
-				 * options. */
+Tk_GetOptionInfo(Tcl_Interp * interp, char * recordPtr, Tk_OptionTable optionTable, Tcl_Obj * namePtr, Tk_Window tkwin)
 {
     Tcl_Obj *resultPtr;
     OptionTable *tablePtr = (OptionTable *) optionTable;
@@ -2001,13 +1919,7 @@ Tk_GetOptionInfo(interp, recordPtr, optionTable, namePtr, tkwin)
  */
 
 static Tcl_Obj *
-GetConfigList(interp, recordPtr, optionPtr, tkwin)
-    Tcl_Interp *interp;
-    char *recordPtr;		/* Pointer to record holding current
-				 * values of configuration options. */
-    Option *optionPtr;		/* Pointer to information describing a
-				 * particular option. */
-    Tk_Window tkwin;		/* Window corresponding to recordPtr. */
+GetConfigList(Tcl_Interp * interp, char * recordPtr, Option * optionPtr, Tk_Window tkwin)
 {
     Tcl_Obj *listPtr, *elementPtr;
 
@@ -2085,14 +1997,7 @@ GetConfigList(interp, recordPtr, optionPtr, tkwin)
  */
 
 static Tcl_Obj *
-GetObjectForOption(interp, recordPtr, optionPtr, tkwin)
-    Tcl_Interp *interp;
-    char *recordPtr;		/* Pointer to record holding current
-				 * values of configuration options. */
-    Option *optionPtr;		/* Pointer to information describing an
-				 * option whose internal value is stored
-				 * in *recordPtr. */
-    Tk_Window tkwin;		/* Window corresponding to recordPtr. */
+GetObjectForOption(Tcl_Interp * interp, char * recordPtr, Option * optionPtr, Tk_Window tkwin)
 {
     Tcl_Obj *objPtr;
     char *internalPtr;		/* Points to internal value of option in
@@ -2258,16 +2163,7 @@ GetObjectForOption(interp, recordPtr, optionPtr, tkwin)
  */
 
 Tcl_Obj *
-Tk_GetOptionValue(interp, recordPtr, optionTable, namePtr, tkwin)
-    Tcl_Interp *interp;		/* Interpreter for error reporting.  If
-				 * NULL then no messages are provided for
-				 * errors. */
-    char *recordPtr;		/* Record whose fields contain current
-				 * values for options. */
-    Tk_OptionTable optionTable;	/* Describes legal options. */
-    Tcl_Obj *namePtr;		/* Gives the command-line name for the
-				 * option whose value is to be returned. */
-    Tk_Window tkwin;		/* Window corresponding to recordPtr. */
+Tk_GetOptionValue(Tcl_Interp * interp, char * recordPtr, Tk_OptionTable optionTable, Tcl_Obj * namePtr, Tk_Window tkwin)
 {
     OptionTable *tablePtr = (OptionTable *) optionTable;
     Option *optionPtr;
@@ -2325,12 +2221,7 @@ Tk_GetOptionValue(interp, recordPtr, optionTable, namePtr, tkwin)
  */
 
 Tcl_Obj *
-TkDebugConfig(interp, table)
-    Tcl_Interp *interp;			/* Interpreter in which the table is
-					 * defined. */
-    Tk_OptionTable table;		/* Table about which information is to
-					 * be returned.  May not necessarily
-					 * exist in the interpreter anymore. */
+TkDebugConfig(Tcl_Interp * interp, Tk_OptionTable table)
 {
     OptionTable *tablePtr = (OptionTable *) table;
     Tcl_HashTable *hashTablePtr;

@@ -129,13 +129,7 @@ typedef struct WinCondition {
  */
 
 int
-Tcl_CreateThread(idPtr, proc, clientData, stackSize, flags)
-    Tcl_ThreadId *idPtr;		/* Return, the ID of the thread */
-    Tcl_ThreadCreateProc proc;		/* Main() function of the thread */
-    ClientData clientData;		/* The one argument to Main() */
-    int stackSize;			/* Size of stack for the new thread */
-    int flags;				/* Flags controlling behaviour of
-					 * the new thread */
+Tcl_CreateThread(Tcl_ThreadId * idPtr, Tcl_ThreadCreateProc proc, ClientData clientData, int stackSize, int flags)
 {
     HANDLE tHandle;
 
@@ -187,11 +181,7 @@ Tcl_CreateThread(idPtr, proc, clientData, stackSize, flags)
  */
 
 int
-Tcl_JoinThread(threadId, result)
-    Tcl_ThreadId threadId;  /* Id of the thread to wait upon */
-    int*     result;	    /* Reference to the storage the result
-			     * of the thread we wait upon will be
-			     * written into. */
+Tcl_JoinThread(Tcl_ThreadId threadId, int* result)
 {
     return TclJoinThread (threadId, result);
 }
@@ -431,8 +421,7 @@ static void FinalizeConditionEvent(ClientData data);
  */
 
 void
-Tcl_MutexLock(mutexPtr)
-    Tcl_Mutex *mutexPtr;	/* The lock */
+Tcl_MutexLock(Tcl_Mutex * mutexPtr)
 {
     CRITICAL_SECTION *csPtr;
     if (*mutexPtr == NULL) {
@@ -471,8 +460,7 @@ Tcl_MutexLock(mutexPtr)
  */
 
 void
-Tcl_MutexUnlock(mutexPtr)
-    Tcl_Mutex *mutexPtr;	/* The lock */
+Tcl_MutexUnlock(Tcl_Mutex * mutexPtr)
 {
     CRITICAL_SECTION *csPtr = *((CRITICAL_SECTION **)mutexPtr);
     LeaveCriticalSection(csPtr);
@@ -532,9 +520,7 @@ TclpFinalizeMutex(Tcl_Mutex * mutexPtr)
  */
 
 void
-TclpThreadDataKeyInit(keyPtr)
-    Tcl_ThreadDataKey *keyPtr;	/* Identifier for the data chunk,
-				 * really (DWORD **) */
+TclpThreadDataKeyInit(Tcl_ThreadDataKey * keyPtr)
 {
     DWORD *indexPtr;
     DWORD newKey;
@@ -572,9 +558,7 @@ TclpThreadDataKeyInit(keyPtr)
  */
 
 VOID *
-TclpThreadDataKeyGet(keyPtr)
-    Tcl_ThreadDataKey *keyPtr;	/* Identifier for the data chunk,
-				 * really (DWORD **) */
+TclpThreadDataKeyGet(Tcl_ThreadDataKey * keyPtr)
 {
     DWORD *indexPtr = *(DWORD **)keyPtr;
     LPVOID result;
@@ -607,10 +591,7 @@ TclpThreadDataKeyGet(keyPtr)
  */
 
 void
-TclpThreadDataKeySet(keyPtr, data)
-    Tcl_ThreadDataKey *keyPtr;	/* Identifier for the data chunk,
-				 * really (pthread_key_t **) */
-    VOID *data;			/* Thread local storage */
+TclpThreadDataKeySet(Tcl_ThreadDataKey * keyPtr, VOID * data)
 {
     DWORD *indexPtr = *(DWORD **)keyPtr;
     BOOL success;
@@ -723,10 +704,7 @@ TclpFinalizeThreadDataKey(Tcl_ThreadDataKey * keyPtr)
  */
 
 void
-Tcl_ConditionWait(condPtr, mutexPtr, timePtr)
-    Tcl_Condition *condPtr;	/* Really (WinCondition **) */
-    Tcl_Mutex *mutexPtr;	/* Really (CRITICAL_SECTION **) */
-    Tcl_Time *timePtr;		/* Timeout on waiting period */
+Tcl_ConditionWait(Tcl_Condition * condPtr, Tcl_Mutex * mutexPtr, Tcl_Time * timePtr)
 {
     WinCondition *winCondPtr;	/* Per-condition queue head */
     CRITICAL_SECTION *csPtr;	/* Caller's Mutex, after casting */

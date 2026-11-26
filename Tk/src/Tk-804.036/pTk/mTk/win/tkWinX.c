@@ -149,11 +149,7 @@ static int              HandleIMEComposition _ANSI_ARGS_((HWND hwnd,
  */
 
 void
-TkGetServerInfo(interp, tkwin)
-    Tcl_Interp *interp;         /* The server information is returned in
-				 * this interpreter's result. */
-    Tk_Window tkwin;            /* Token for window;  this selects a
-				 * particular display and server. */
+TkGetServerInfo(Tcl_Interp * interp, Tk_Window tkwin)
 {
     char buffer[60];
     OSVERSIONINFO os;
@@ -435,9 +431,7 @@ TkWinGetPlatformId()
  */
 
 CONST char *
-TkGetDefaultScreenName(interp, screenName)
-    Tcl_Interp *interp;         /* Not used. */
-    CONST char *screenName;     /* If NULL, use default string. */
+TkGetDefaultScreenName(Tcl_Interp * interp, CONST char * screenName)
 {
     if ((screenName == NULL) || (screenName[0] == '\0')) {
 	screenName = winScreenName;
@@ -677,9 +671,7 @@ TkpCloseDisplay(TkDisplay * dispPtr)
  */
 
 static void
-DisplayFileProc(clientData, flags)
-    ClientData clientData;              /* The display pointer. */
-    int flags;                          /* Should be TCL_READABLE. */
+DisplayFileProc(ClientData clientData, int flags)
 {
     TkDisplay *dispPtr = (TkDisplay *) clientData;
     Display *display = dispPtr->display;
@@ -1204,10 +1196,7 @@ GenerateXEvent(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
  */
 
 static unsigned int
-GetState(message, wParam, lParam)
-    UINT message;               /* Win32 message type */
-    WPARAM wParam;              /* wParam of message, used if key message */
-    LPARAM lParam;              /* lParam of message, used if key message */
+GetState(UINT message, WPARAM wParam, LPARAM lParam)
 {
     int mask;
     int prevState;              /* 1 if key was previously down */
@@ -1460,10 +1449,7 @@ TkWinGetUnicodeEncoding()
  */
 
 static int
-HandleIMEComposition(hwnd, lParam)
-    HWND hwnd;                          /* Window receiving the message. */
-    LPARAM lParam;                      /* Flags for the WM_IME_COMPOSITION
-					 * message */
+HandleIMEComposition(HWND hwnd, LPARAM lParam)
 {
     HIMC hIMC;
     int i, n;

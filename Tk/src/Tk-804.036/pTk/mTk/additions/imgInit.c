@@ -220,10 +220,7 @@ char64(int c)
  */
 
 int
-ImgRead(handle, dst, count)
-    MFile *handle;	/* mmdecode "file" handle */
-    char *dst;		/* where to put the result */
-    int count;		/* number of bytes */
+ImgRead(MFile * handle, char * dst, int count)
 {
     register int i, c;
     switch (handle->state) {
@@ -264,8 +261,7 @@ ImgRead(handle, dst, count)
  */
 
 int
-ImgGetc(handle)
-   MFile *handle;			/* Input stream handle */
+ImgGetc(MFile * handle)
 {
     int c;
     int result = 0;			/* Initialization needed only to prevent
@@ -333,10 +329,7 @@ ImgGetc(handle)
  */
 
 int
-ImgWrite(handle, src, count)
-    MFile *handle;	/* mmencode "file" handle */
-    CONST char *src;	/* where to get the data */
-    int count;		/* number of bytes */
+ImgWrite(MFile * handle, CONST char * src, int count)
 {
     register int i;
     int curcount, bufcount;
@@ -387,9 +380,7 @@ static char base64_table[64] = {
 };
 
 int
-ImgPutc(c, handle)
-    register int c;		/* character to be written */
-    register MFile *handle;	/* handle containing decoder data and state */
+ImgPutc(register int c, register MFile * handle)
 {
     /* In fact, here should be checked first if the dynamic
      * string contains enough space for the next character.
@@ -463,9 +454,7 @@ ImgPutc(c, handle)
  */
 
 void
-ImgWriteInit(buffer, handle)
-    Tcl_DString *buffer;
-    MFile *handle;		/* mmencode "file" handle */
+ImgWriteInit(Tcl_DString * buffer, MFile * handle)
 {
     Tcl_DStringSetLength(buffer, 200);
     handle->buffer = buffer;
@@ -490,10 +479,7 @@ ImgWriteInit(buffer, handle)
 
 
 int
-ImgReadInit(data, c, handle)
-    Tcl_Obj *data;		/* string containing initial mmencoded data */
-    int c;
-    MFile *handle;		/* mmdecode "file" handle */
+ImgReadInit(Tcl_Obj * data, int c, MFile * handle)
 {
     handle->data = ImgGetByteArrayFromObj(data, &handle->length);
     if (*handle->data == c) {

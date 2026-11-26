@@ -7070,9 +7070,7 @@ TkpGetWrapperWindow(
  *
  *----------------------------------------------------------------------
  */
-static void UnmanageGeometry(tkwin)
-    Tk_Window tkwin;		/* Window whose geometry is to
-				 * be unmanaged.*/
+static void UnmanageGeometry(Tk_Window tkwin)
 {
     register TkWindow *winPtr = (TkWindow *) tkwin;
 
@@ -7104,9 +7102,7 @@ static void UnmanageGeometry(tkwin)
  */
 
 static void
-TopLevelEventProc(clientData, eventPtr)
-    ClientData clientData;		/* Window for which event occurred. */
-    XEvent *eventPtr;			/* Event that just happened. */
+TopLevelEventProc(ClientData clientData, XEvent * eventPtr)
 {
     register TkWindow *winPtr = (TkWindow *) clientData;
     WmInfo *wmPtr = winPtr->wmInfoPtr;
@@ -7344,12 +7340,7 @@ TkpWmSetState(
  */
 
 static int
-WmIconimageCmd(tkwin, winPtr, interp, objc, objv)
-    Tk_Window tkwin;		/* Main window of the application. */
-    TkWindow *winPtr;           /* Toplevel to work with */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int objc;			/* Number of arguments. */
-    Tcl_Obj *CONST objv[];	/* Argument objects. */
+WmIconimageCmd(Tk_Window tkwin, TkWindow * winPtr, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
     register WmInfo *wmPtr = winPtr->wmInfoPtr;
     Pixmap pixmap;
@@ -7397,12 +7388,7 @@ WmIconimageCmd(tkwin, winPtr, interp, objc, objv)
 }
 
 static int
-WmCaptureCmd(tkwin, winPtr, interp, objc, objv)
-Tk_Window tkwin;		/* Main window of the application. */
-TkWindow *winPtr;		/* Toplevel to work with */
-Tcl_Interp *interp;		/* Current interpreter. */
-int objc;			/* Number of arguments. */
-Tcl_Obj *CONST objv[];		/* Argument objects. */
+WmCaptureCmd(Tk_Window tkwin, TkWindow * winPtr, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
     register WmInfo *wmPtr = winPtr->wmInfoPtr;
 
@@ -7538,12 +7524,7 @@ Tcl_Obj *CONST objv[];		/* Argument objects. */
 }
 
 static int
-WmReleaseCmd(tkwin, winPtr, interp, objc, objv)
-Tk_Window tkwin;		/* Main window of the application. */
-TkWindow *winPtr;		/* Toplevel to work with */
-Tcl_Interp *interp;		/* Current interpreter. */
-int objc;			/* Number of arguments. */
-Tcl_Obj *CONST objv[];		/* Argument objects. */
+WmReleaseCmd(Tk_Window tkwin, TkWindow * winPtr, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
 
     register WmInfo *wmPtr = winPtr->wmInfoPtr;
@@ -7591,12 +7572,7 @@ Tcl_Obj *CONST objv[];		/* Argument objects. */
 }
 
 static int
-WmWrapperCmd(tkwin, winPtr, interp, objc, objv)
-Tk_Window tkwin;		/* Main window of the application. */
-TkWindow *winPtr;		/* Toplevel to work with */
-Tcl_Interp *interp;		/* Current interpreter. */
-int objc;			/* Number of arguments. */
-Tcl_Obj *CONST objv[];		/* Argument objects. */
+WmWrapperCmd(Tk_Window tkwin, TkWindow * winPtr, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
     register WmInfo *wmPtr = winPtr->wmInfoPtr;
 

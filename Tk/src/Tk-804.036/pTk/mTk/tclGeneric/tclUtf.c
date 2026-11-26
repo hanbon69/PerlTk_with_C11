@@ -112,8 +112,7 @@ static int UtfCount _ANSI_ARGS_((int ch));
  */
 
 INLINE static int
-UtfCount(ch)
-    int ch;			/* The Tcl_UniChar whose size is returned. */
+UtfCount(int ch)
 {
     if ((ch > 0) && (ch < UNICODE_SELF)) {
 	return 1;
@@ -157,13 +156,7 @@ UtfCount(ch)
  */
 
 INLINE int
-Tcl_UniCharToUtf(ch, str)
-    int ch;			/* The Tcl_UniChar to be stored in the
-				 * buffer. */
-    char *str;			/* Buffer in which the UTF-8 representation
-				 * of the Tcl_UniChar is stored.  Buffer must
-				 * be large enough to hold the UTF-8 character
-				 * (at most TCL_UTF_MAX bytes). */
+Tcl_UniCharToUtf(int ch, char * str)
 {
     if ((ch > 0) && (ch < UNICODE_SELF)) {
 	str[0] = (char) ch;
@@ -232,13 +225,7 @@ Tcl_UniCharToUtf(ch, str)
  */
 
 char *
-Tcl_UniCharToUtfDString(wString, numChars, dsPtr)
-    CONST Tcl_UniChar *wString;	/* Unicode string to convert to UTF-8. */
-    int numChars;		/* Length of Unicode string in Tcl_UniChars
-				 * (must be >= 0). */
-    Tcl_DString *dsPtr;		/* UTF-8 representation of string is
-				 * appended to this previously initialized
-				 * DString. */
+Tcl_UniCharToUtfDString(CONST Tcl_UniChar * wString, int numChars, Tcl_DString * dsPtr)
 {
     CONST Tcl_UniChar *w, *wEnd;
     char *p, *string;
@@ -291,10 +278,7 @@ Tcl_UniCharToUtfDString(wString, numChars, dsPtr)
  */
 
 int
-Tcl_UtfToUniChar(str, chPtr)
-    register CONST char *str;	 /* The UTF-8 string. */
-    register Tcl_UniChar *chPtr; /* Filled with the Tcl_UniChar represented
-				  * by the UTF-8 string. */
+Tcl_UtfToUniChar(register CONST char * str, register Tcl_UniChar * chPtr)
 {
     register int byte;
 
@@ -394,13 +378,7 @@ Tcl_UtfToUniChar(str, chPtr)
  */
 
 Tcl_UniChar *
-Tcl_UtfToUniCharDString(string, length, dsPtr)
-    CONST char *string;		/* UTF-8 string to convert to Unicode. */
-    int length;			/* Length of UTF-8 string in bytes, or -1
-				 * for strlen(). */
-    Tcl_DString *dsPtr;		/* Unicode representation of string is
-				 * appended to this previously initialized
-				 * DString. */
+Tcl_UtfToUniCharDString(CONST char * string, int length, Tcl_DString * dsPtr)
 {
     Tcl_UniChar *w, *wString;
     CONST char *p, *end;
@@ -453,10 +431,7 @@ Tcl_UtfToUniCharDString(string, length, dsPtr)
  */
 
 int
-Tcl_UtfCharComplete(str, len)
-    CONST char *str;		/* String to check if first few bytes
-				 * contain a complete UTF-8 character. */
-    int len;			/* Length of above string in bytes. */
+Tcl_UtfCharComplete(CONST char * str, int len)
 {
     int ch;
 
@@ -483,10 +458,7 @@ Tcl_UtfCharComplete(str, len)
  */
 
 int
-Tcl_NumUtfChars(str, len)
-    register CONST char *str;	/* The UTF-8 string to measure. */
-    int len;			/* The length of the string in bytes, or -1
-				 * for strlen(string). */
+Tcl_NumUtfChars(register CONST char * str, int len)
 {
     Tcl_UniChar ch;
     register Tcl_UniChar *chPtr = &ch;
@@ -543,9 +515,7 @@ Tcl_NumUtfChars(str, len)
  *---------------------------------------------------------------------------
  */
 CONST char *
-Tcl_UtfFindFirst(string, ch)
-    CONST char *string;		/* The UTF-8 string to be searched. */
-    int ch;			/* The Tcl_UniChar to search for. */
+Tcl_UtfFindFirst(CONST char * string, int ch)
 {
     int len;
     Tcl_UniChar find;
@@ -583,9 +553,7 @@ Tcl_UtfFindFirst(string, ch)
  */
 
 CONST char *
-Tcl_UtfFindLast(string, ch)
-    CONST char *string;		/* The UTF-8 string to be searched. */
-    int ch;			/* The Tcl_UniChar to search for. */
+Tcl_UtfFindLast(CONST char * string, int ch)
 {
     int len;
     Tcl_UniChar find;
@@ -626,8 +594,7 @@ Tcl_UtfFindLast(string, ch)
  */
 
 CONST char *
-Tcl_UtfNext(str)
-    CONST char *str;		    /* The current location in the string. */
+Tcl_UtfNext(CONST char * str)
 {
     Tcl_UniChar ch;
 
@@ -656,11 +623,7 @@ Tcl_UtfNext(str)
  */
 
 CONST char *
-Tcl_UtfPrev(str, start)
-    CONST char *str;		    /* The current location in the string. */
-    CONST char *start;		    /* Pointer to the beginning of the
-				     * string, to avoid going backwards too
-				     * far. */
+Tcl_UtfPrev(CONST char * str, CONST char * start)
 {
     CONST char *look;
     int i, byte;
@@ -704,9 +667,7 @@ Tcl_UtfPrev(str, start)
  */
 
 Tcl_UniChar
-Tcl_UniCharAtIndex(src, index)
-    register CONST char *src;	/* The UTF-8 string to dereference. */
-    register int index;		/* The position of the desired character. */
+Tcl_UniCharAtIndex(register CONST char * src, register int index)
 {
     Tcl_UniChar ch;
 
@@ -735,9 +696,7 @@ Tcl_UniCharAtIndex(src, index)
  */
 
 CONST char *
-Tcl_UtfAtIndex(src, index)
-    register CONST char *src;	/* The UTF-8 string. */
-    register int index;		/* The position of the desired character. */
+Tcl_UtfAtIndex(register CONST char * src, register int index)
 {
     Tcl_UniChar ch;
 
@@ -776,13 +735,7 @@ Tcl_UtfAtIndex(src, index)
  */
 
 int
-Tcl_UtfBackslash(src, readPtr, dst)
-    CONST char *src;		/* Points to the backslash character of
-				 * a backslash sequence. */
-    int *readPtr;		/* Fill in with number of characters read
-				 * from src, unless NULL. */
-    char *dst;			/* Filled with the bytes represented by the
-				 * backslash sequence. */
+Tcl_UtfBackslash(CONST char * src, int * readPtr, char * dst)
 {
 #define LINE_LENGTH 128
     int numRead;
@@ -818,8 +771,7 @@ Tcl_UtfBackslash(src, readPtr, dst)
  */
 
 int
-Tcl_UtfToUpper(str)
-    char *str;			/* String to convert in place. */
+Tcl_UtfToUpper(char * str)
 {
     Tcl_UniChar ch, upChar;
     char *src, *dst;
@@ -871,8 +823,7 @@ Tcl_UtfToUpper(str)
  */
 
 int
-Tcl_UtfToLower(str)
-    char *str;			/* String to convert in place. */
+Tcl_UtfToLower(char * str)
 {
     Tcl_UniChar ch, lowChar;
     char *src, *dst;
@@ -925,8 +876,7 @@ Tcl_UtfToLower(str)
  */
 
 int
-Tcl_UtfToTitle(str)
-    char *str;			/* String to convert in place. */
+Tcl_UtfToTitle(char * str)
 {
     Tcl_UniChar ch, titleChar, lowChar;
     char *src, *dst;
@@ -985,10 +935,7 @@ Tcl_UtfToTitle(str)
  */
 
 int
-TclpUtfNcmp2(cs, ct, n)
-    CONST char *cs;		/* UTF string to compare to ct. */
-    CONST char *ct;		/* UTF string cs is compared to. */
-    unsigned long n;		/* Number of *bytes* to compare. */
+TclpUtfNcmp2(CONST char * cs, CONST char * ct, unsigned long n)
 {
     /*
      * We can't simply call 'memcmp(cs, ct, n);' because we need to check
@@ -1030,10 +977,7 @@ TclpUtfNcmp2(cs, ct, n)
  */
 
 int
-Tcl_UtfNcmp(cs, ct, n)
-    CONST char *cs;		/* UTF string to compare to ct. */
-    CONST char *ct;		/* UTF string cs is compared to. */
-    unsigned long n;		/* Number of UTF chars to compare. */
+Tcl_UtfNcmp(CONST char * cs, CONST char * ct, unsigned long n)
 {
     Tcl_UniChar ch1, ch2;
     /*
@@ -1075,10 +1019,7 @@ Tcl_UtfNcmp(cs, ct, n)
  */
 
 int
-Tcl_UtfNcasecmp(cs, ct, n)
-    CONST char *cs;		/* UTF string to compare to ct. */
-    CONST char *ct;		/* UTF string cs is compared to. */
-    unsigned long n;			/* Number of UTF chars to compare. */
+Tcl_UtfNcasecmp(CONST char * cs, CONST char * ct, unsigned long n)
 {
     Tcl_UniChar ch1, ch2;
     while (n-- > 0) {
@@ -1117,8 +1058,7 @@ Tcl_UtfNcasecmp(cs, ct, n)
  */
 
 Tcl_UniChar
-Tcl_UniCharToUpper(ch)
-    int ch;			/* Unicode character to convert. */
+Tcl_UniCharToUpper(int ch)
 {
     int info = GetUniCharInfo(ch);
 
@@ -1146,8 +1086,7 @@ Tcl_UniCharToUpper(ch)
  */
 
 Tcl_UniChar
-Tcl_UniCharToLower(ch)
-    int ch;			/* Unicode character to convert. */
+Tcl_UniCharToLower(int ch)
 {
     int info = GetUniCharInfo(ch);
 
@@ -1175,8 +1114,7 @@ Tcl_UniCharToLower(ch)
  */
 
 Tcl_UniChar
-Tcl_UniCharToTitle(ch)
-    int ch;			/* Unicode character to convert. */
+Tcl_UniCharToTitle(int ch)
 {
     int info = GetUniCharInfo(ch);
     int mode = GetCaseType(info);
@@ -1212,8 +1150,7 @@ Tcl_UniCharToTitle(ch)
  */
 
 int
-Tcl_UniCharLen(str)
-    CONST Tcl_UniChar *str;	/* Unicode string to find length of. */
+Tcl_UniCharLen(CONST Tcl_UniChar * str)
 {
     int len = 0;
 
@@ -1242,10 +1179,7 @@ Tcl_UniCharLen(str)
  */
 
 int
-Tcl_UniCharNcmp(cs, ct, n)
-    CONST Tcl_UniChar *cs;		/* Unicode string to compare to ct. */
-    CONST Tcl_UniChar *ct;		/* Unicode string cs is compared to. */
-    unsigned long n;			/* Number of unichars to compare. */
+Tcl_UniCharNcmp(CONST Tcl_UniChar * cs, CONST Tcl_UniChar * ct, unsigned long n)
 {
 #ifdef WORDS_BIGENDIAN
     /*
@@ -1285,10 +1219,7 @@ Tcl_UniCharNcmp(cs, ct, n)
  */
 
 int
-Tcl_UniCharNcasecmp(cs, ct, n)
-    CONST Tcl_UniChar *cs;		/* Unicode string to compare to ct. */
-    CONST Tcl_UniChar *ct;		/* Unicode string cs is compared to. */
-    unsigned long n;			/* Number of unichars to compare. */
+Tcl_UniCharNcasecmp(CONST Tcl_UniChar * cs, CONST Tcl_UniChar * ct, unsigned long n)
 {
     for ( ; n != 0; n--, cs++, ct++) {
 	if (*cs != *ct) {
@@ -1319,8 +1250,7 @@ Tcl_UniCharNcasecmp(cs, ct, n)
  */
 
 int
-Tcl_UniCharIsAlnum(ch)
-    int ch;			/* Unicode character to test. */
+Tcl_UniCharIsAlnum(int ch)
 {
     register int category = (GetUniCharInfo(ch) & UNICODE_CATEGORY_MASK);
 
@@ -1344,8 +1274,7 @@ Tcl_UniCharIsAlnum(ch)
  */
 
 int
-Tcl_UniCharIsAlpha(ch)
-    int ch;			/* Unicode character to test. */
+Tcl_UniCharIsAlpha(int ch)
 {
     register int category = (GetUniCharInfo(ch) & UNICODE_CATEGORY_MASK);
     return ((ALPHA_BITS >> category) & 1);
@@ -1368,8 +1297,7 @@ Tcl_UniCharIsAlpha(ch)
  */
 
 int
-Tcl_UniCharIsControl(ch)
-    int ch;			/* Unicode character to test. */
+Tcl_UniCharIsControl(int ch)
 {
     return ((GetUniCharInfo(ch) & UNICODE_CATEGORY_MASK) == CONTROL);
 }
@@ -1391,8 +1319,7 @@ Tcl_UniCharIsControl(ch)
  */
 
 int
-Tcl_UniCharIsDigit(ch)
-    int ch;			/* Unicode character to test. */
+Tcl_UniCharIsDigit(int ch)
 {
     return ((GetUniCharInfo(ch) & UNICODE_CATEGORY_MASK)
 	    == DECIMAL_DIGIT_NUMBER);
@@ -1415,8 +1342,7 @@ Tcl_UniCharIsDigit(ch)
  */
 
 int
-Tcl_UniCharIsGraph(ch)
-    int ch;			/* Unicode character to test. */
+Tcl_UniCharIsGraph(int ch)
 {
     register int category = (GetUniCharInfo(ch) & UNICODE_CATEGORY_MASK);
     return (((PRINT_BITS >> category) & 1) && ((unsigned char) ch != ' '));
@@ -1439,8 +1365,7 @@ Tcl_UniCharIsGraph(ch)
  */
 
 int
-Tcl_UniCharIsLower(ch)
-    int ch;			/* Unicode character to test. */
+Tcl_UniCharIsLower(int ch)
 {
     return ((GetUniCharInfo(ch) & UNICODE_CATEGORY_MASK) == LOWERCASE_LETTER);
 }
@@ -1462,8 +1387,7 @@ Tcl_UniCharIsLower(ch)
  */
 
 int
-Tcl_UniCharIsPrint(ch)
-    int ch;			/* Unicode character to test. */
+Tcl_UniCharIsPrint(int ch)
 {
     register int category = (GetUniCharInfo(ch) & UNICODE_CATEGORY_MASK);
     return ((PRINT_BITS >> category) & 1);
@@ -1486,8 +1410,7 @@ Tcl_UniCharIsPrint(ch)
  */
 
 int
-Tcl_UniCharIsPunct(ch)
-    int ch;			/* Unicode character to test. */
+Tcl_UniCharIsPunct(int ch)
 {
     register int category = (GetUniCharInfo(ch) & UNICODE_CATEGORY_MASK);
     return ((PUNCT_BITS >> category) & 1);
@@ -1510,8 +1433,7 @@ Tcl_UniCharIsPunct(ch)
  */
 
 int
-Tcl_UniCharIsSpace(ch)
-    int ch;			/* Unicode character to test. */
+Tcl_UniCharIsSpace(int ch)
 {
     register int category;
 
@@ -1545,8 +1467,7 @@ Tcl_UniCharIsSpace(ch)
  */
 
 int
-Tcl_UniCharIsUpper(ch)
-    int ch;			/* Unicode character to test. */
+Tcl_UniCharIsUpper(int ch)
 {
     return ((GetUniCharInfo(ch) & UNICODE_CATEGORY_MASK) == UPPERCASE_LETTER);
 }
@@ -1569,8 +1490,7 @@ Tcl_UniCharIsUpper(ch)
  */
 
 int
-Tcl_UniCharIsWordChar(ch)
-    int ch;			/* Unicode character to test. */
+Tcl_UniCharIsWordChar(int ch)
 {
     register int category = (GetUniCharInfo(ch) & UNICODE_CATEGORY_MASK);
 
@@ -1602,11 +1522,7 @@ Tcl_UniCharIsWordChar(ch)
  */
 
 int
-Tcl_UniCharCaseMatch(string, pattern, nocase)
-    CONST Tcl_UniChar *string;	/* Unicode String. */
-    CONST Tcl_UniChar *pattern;	/* Pattern, which may contain special
-				 * characters. */
-    int nocase;			/* 0 for case sensitive, 1 for insensitive */
+Tcl_UniCharCaseMatch(CONST Tcl_UniChar * string, CONST Tcl_UniChar * pattern, int nocase)
 {
     Tcl_UniChar ch1, p;
 
@@ -1782,13 +1698,7 @@ Tcl_UniCharCaseMatch(string, pattern, nocase)
  */
 
 int
-TclUniCharMatch(string, strLen, pattern, ptnLen, nocase)
-    CONST Tcl_UniChar *string;	/* Unicode String. */
-    int strLen;			/* length of String */
-    CONST Tcl_UniChar *pattern;	/* Pattern, which may contain special
-				 * characters. */
-    int ptnLen;			/* length of Pattern */
-    int nocase;			/* 0 for case sensitive, 1 for insensitive */
+TclUniCharMatch(CONST Tcl_UniChar * string, int strLen, CONST Tcl_UniChar * pattern, int ptnLen, int nocase)
 {
     CONST Tcl_UniChar *stringEnd, *patternEnd;
     Tcl_UniChar p;

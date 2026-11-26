@@ -305,11 +305,7 @@ void Tix_HLComputeHeaderGeometry(WidgetPtr wPtr)
  *----------------------------------------------------------------------
  */
 int
-Tix_HLHeader(clientData, interp, argc, argv)
-    ClientData clientData;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_HLHeader(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     static Tix_SubCmdInfo subCmdInfo[] = {
 	{TIX_DEFAULT_LEN, "cget", 2, 2, Tix_HLHdrCGet,
@@ -340,11 +336,7 @@ Tix_HLHeader(clientData, interp, argc, argv)
  *----------------------------------------------------------------------
  */
 static int
-Tix_HLHdrCGet(clientData, interp, argc, argv)
-    ClientData clientData;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_HLHdrCGet(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
     HListHeader * hPtr;
@@ -362,11 +354,7 @@ Tix_HLHdrCGet(clientData, interp, argc, argv)
  *----------------------------------------------------------------------
  */
 static int
-Tix_HLHdrConfig(clientData, interp, argc, argv)
-    ClientData clientData;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_HLHdrConfig(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
     HListHeader * hPtr;
@@ -405,11 +393,7 @@ Tix_HLHdrConfig(clientData, interp, argc, argv)
  *----------------------------------------------------------------------
  */
 static int
-Tix_HLHdrCreate(clientData, interp, argc, argv)
-    ClientData clientData;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_HLHdrCreate(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
     HListHeader * hPtr;
@@ -474,11 +458,7 @@ Tix_HLHdrCreate(clientData, interp, argc, argv)
  *----------------------------------------------------------------------
  */
 static int
-Tix_HLHdrDelete(clientData, interp, argc, argv)
-    ClientData clientData;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_HLHdrDelete(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
     HListHeader * hPtr;
@@ -505,11 +485,7 @@ Tix_HLHdrDelete(clientData, interp, argc, argv)
  *----------------------------------------------------------------------
  */
 static int
-Tix_HLHdrExist(clientData, interp, argc, argv)
-    ClientData clientData;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_HLHdrExist(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
     HListHeader * hPtr;
@@ -532,11 +508,7 @@ Tix_HLHdrExist(clientData, interp, argc, argv)
  *----------------------------------------------------------------------
  */
 static int
-Tix_HLHdrSize(clientData, interp, argc, argv)
-    ClientData clientData;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_HLHdrSize(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
     HListHeader * hPtr;
@@ -561,11 +533,7 @@ Tix_HLHdrSize(clientData, interp, argc, argv)
  *----------------------------------------------------------------------
  */
 static int
-Tix_HLHdrHeight(clientData, interp, argc, argv)
-    ClientData clientData;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_HLHdrHeight(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
 

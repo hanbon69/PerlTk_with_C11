@@ -92,10 +92,7 @@ FileHandleSetupProc(ClientData data, int flags)
 }
 
 static int
-FileHandlerEventProc(evPtr, flags)
-    Tcl_Event *evPtr;		/* Event to service. */
-    int flags;			/* Flags that indicate what events to
-				 * handle, such as TCL_FILE_EVENTS. */
+FileHandlerEventProc(Tcl_Event * evPtr, int flags)
 {
     FileHandler *filePtr;
     FileHandlerEvent *fileEvPtr = (FileHandlerEvent *) evPtr;
@@ -142,9 +139,7 @@ FileHandlerEventProc(evPtr, flags)
 }
 
 static void
-FileHandleCheckProc(data, flags)
-    ClientData data;		/* Not used. */
-    int flags;			/* Event flags as passed to Tcl_DoOneEvent. */
+FileHandleCheckProc(ClientData data, int flags)
 {
 
     FileHandlerEvent *fileEvPtr;
@@ -186,15 +181,7 @@ FileHandleEventInit(void)
 
 
 void
-Tcl_CreateFileHandler(fd, mask, proc, clientData)
-    int fd;			/* UNIX-like "FileHandle" of stream to watch. */
-    int mask;			/* OR'ed combination of TCL_READABLE,
-				 * TCL_WRITABLE, and TCL_EXCEPTION:
-				 * indicates conditions under which
-				 * proc should be called. */
-    Tcl_FileProc *proc;		/* Procedure to call for each
-				 * selected event. */
-    ClientData clientData;	/* Arbitrary data to pass to proc. */
+Tcl_CreateFileHandler(int fd, int mask, Tcl_FileProc * proc, ClientData clientData)
 {
     FileHandler *filePtr;
 
@@ -224,8 +211,7 @@ Tcl_CreateFileHandler(fd, mask, proc, clientData)
 }
 
 void
-Tcl_DeleteFileHandler(fd)
-    int fd;		/* Stream id for which to remove callback procedure. */
+Tcl_DeleteFileHandler(int fd)
 {
     FileHandler *filePtr, *prevPtr;
     int index, bit, i;

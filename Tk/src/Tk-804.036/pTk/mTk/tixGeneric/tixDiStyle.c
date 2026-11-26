@@ -181,11 +181,7 @@ void TixDItemStyleFree(Tix_DItem * iPtr, Tix_DItemStyle * stylePtr)
  *--------------------------------------------------------------
  */
 int
-Tix_ItemStyleCmd(clientData, interp, argc, argv)
-    ClientData clientData;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+Tix_ItemStyleCmd(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     Tix_DItemInfo * diTypePtr;
     Tk_Window tkwin = (Tk_Window)clientData;
@@ -311,11 +307,7 @@ StyleCmd(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
  *----------------------------------------------------------------------
  */
 static int
-StyleCGetCmd(clientData, interp, argc, argv)
-    ClientData clientData;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+StyleCGetCmd(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     Tix_DItemStyle* stylePtr= (Tix_DItemStyle*) clientData;
 
@@ -329,11 +321,7 @@ StyleCGetCmd(clientData, interp, argc, argv)
  *----------------------------------------------------------------------
  */
 static int
-StyleConfigCmd(clientData, interp, argc, argv)
-    ClientData clientData;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+StyleConfigCmd(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     Tix_DItemStyle* stylePtr= (Tix_DItemStyle*) clientData;
 
@@ -356,11 +344,7 @@ StyleConfigCmd(clientData, interp, argc, argv)
  *----------------------------------------------------------------------
  */
 static int
-StyleDeleteCmd(clientData, interp, argc, argv)
-    ClientData clientData;
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+StyleDeleteCmd(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     Tix_DItemStyle* stylePtr= (Tix_DItemStyle*) clientData;
 
@@ -375,13 +359,7 @@ StyleDeleteCmd(clientData, interp, argc, argv)
 }
 
 static int
-StyleConfigure(interp, stylePtr, argc, argv, flags)
-    Tcl_Interp *interp;		/* Used for error reporting. */
-    Tix_DItemStyle* stylePtr;	/* Information about the style;  may or may
-				 * not already have values for some fields. */
-    int argc;			/* Number of valid entries in argv. */
-    char **argv;		/* Arguments. */
-    int flags;			/* Flags to pass to Tk_ConfigureWidget. */
+StyleConfigure(Tcl_Interp * interp, Tix_DItemStyle* stylePtr, int argc, char ** argv, int flags)
 {
     Tix_DItemInfo * diTypePtr = stylePtr->base.diTypePtr;
 
@@ -556,11 +534,7 @@ static void SetDefaultStyle(Tix_DItemInfo * diTypePtr, Tk_Window tkwin, Tix_DIte
  */
 
 Tix_DItemStyle*
-TixGetDefaultDItemStyle(ddPtr, diTypePtr, iPtr, oldStylePtr)
-    Tix_DispData * ddPtr;		/* Info about the display. */
-    Tix_DItemInfo * diTypePtr;		/* Info about the DItem type. */
-    Tix_DItem *iPtr;			/* Get default style for this DItem. */
-    Tix_DItemStyle* oldStylePtr;	/* ?? */
+TixGetDefaultDItemStyle(Tix_DispData * ddPtr, Tix_DItemInfo * diTypePtr, Tix_DItem * iPtr, Tix_DItemStyle* oldStylePtr)
 {
     Tcl_DString dString;
     Tix_DItemStyle* stylePtr;
@@ -690,9 +664,7 @@ GetDItemStyle(Tix_DispData * ddPtr, Tix_DItemInfo * diTypePtr, char * styleName,
     return stylePtr;
 }
 
-static Tix_DItemStyle* FindStyle(styleName, interp)
-    char *styleName;
-    Tcl_Interp *interp;		/* Current interpreter. */
+static Tix_DItemStyle* FindStyle(char * styleName, Tcl_Interp * interp)
 {
     Tcl_HashEntry *hashPtr;
 
@@ -807,9 +779,7 @@ ListDeleteAll(Tix_DItemStyle * stylePtr)
  */
 
 static void
-DefWindowStructureProc(clientData, eventPtr)
-    ClientData clientData;	/* Pointer to record describing window item. */
-    XEvent *eventPtr;		/* Describes what just happened. */
+DefWindowStructureProc(ClientData clientData, XEvent * eventPtr)
 {
     Tk_Window tkwin = (Tk_Window)clientData;
     TkWindow *winPtr = (TkWindow *) tkwin;
@@ -855,9 +825,7 @@ DefWindowStructureProc(clientData, eventPtr)
  */
 
 static void
-RefWindowStructureProc(clientData, eventPtr)
-    ClientData clientData;	/* Pointer to record describing window item. */
-    XEvent *eventPtr;		/* Describes what just happened. */
+RefWindowStructureProc(ClientData clientData, XEvent * eventPtr)
 {
     Tix_DItemStyle * stylePtr = (Tix_DItemStyle *)clientData;
 
@@ -896,13 +864,7 @@ Tk_CustomOption tixConfigItemStyle = {
  *	inside the widget record.
  *----------------------------------------------------------------------
  */
-LINKAGE int DItemStyleParseProc(clientData, interp, tkwin, value, widRec,offset)
-    ClientData clientData;
-    Tcl_Interp *interp;
-    Tk_Window tkwin;
-    Tcl_Obj * value;
-    char *widRec;		/* Must point to a valid Tix_DItem struct */
-    int offset;
+LINKAGE int DItemStyleParseProc(ClientData clientData, Tcl_Interp * interp, Tk_Window tkwin, Tcl_Obj * value, char * widRec, int offset)
 {
     Tix_DItem       * iPtr = (Tix_DItem *)widRec;
     Tix_DItemStyle ** ptr = (Tix_DItemStyle **)(widRec + offset);

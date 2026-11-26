@@ -73,9 +73,7 @@ TkpInit(Tcl_Interp * interp)
  */
 
 void
-TkpGetAppName(interp, namePtr)
-    Tcl_Interp *interp;
-    Tcl_DString *namePtr;	/* A previously initialized Tcl_DString. */
+TkpGetAppName(Tcl_Interp * interp, Tcl_DString * namePtr)
 {
     int argc, namelength;
     CONST char *name = NULL;
@@ -129,9 +127,7 @@ TkpGetAppName(interp, namePtr)
  */
 
 void
-TkpDisplayWarning(msg, title)
-    CONST char *msg;		/* Message to be displayed. */
-    CONST char *title;		/* Title of warning. */
+TkpDisplayWarning(CONST char * msg, CONST char * title)
 {
     Tcl_DString msgString, titleString;
     Tcl_Encoding unicodeEncoding = TkWinGetUnicodeEncoding();

@@ -36,9 +36,7 @@ typedef struct PixmapData {
  */
 
 void
-ImgInitPixmapInstance(masterPtr, instancePtr)
-    PixmapMaster *masterPtr;	/* Pointer to master for image. */
-    PixmapInstance *instancePtr;/* The pixmap instance. */
+ImgInitPixmapInstance(PixmapMaster * masterPtr, PixmapInstance * instancePtr)
 {
     PixmapData * dataPtr;
 
@@ -192,10 +190,7 @@ ImgXpmRealizePixmap(PixmapMaster * masterPtr, PixmapInstance * instancePtr, XIma
 }
 
 void
-ImgXpmFreeInstanceData(instancePtr, delete)
-    PixmapInstance *instancePtr;	/* Pixmap instance. */
-    int delete;				/* Should the instance data structure
-					 * be deleted as well? */
+ImgXpmFreeInstanceData(PixmapInstance * instancePtr, int delete)
 {
     PixmapData *dataPtr = (PixmapData*)instancePtr->clientData;
 

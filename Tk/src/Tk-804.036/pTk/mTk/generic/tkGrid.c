@@ -325,12 +325,7 @@ static Tk_GeomMgr gridMgrType = {
  */
 
 int
-Tk_GridObjCmd(clientData, interp, objc, objv)
-    ClientData clientData;	/* Main window associated with
-				 * interpreter. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int objc;			/* Number of arguments. */
-    Tcl_Obj *CONST objv[];	/* Argument objects. */
+Tk_GridObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
     Tk_Window tkwin = (Tk_Window) clientData;
     static CONST char *optionStrings[] = {
@@ -416,11 +411,7 @@ Tk_GridObjCmd(clientData, interp, objc, objv)
  */
 
 static int
-GridBboxCommand(tkwin, interp, objc, objv)
-    Tk_Window tkwin;		/* Main window of the application. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int objc;			/* Number of arguments. */
-    Tcl_Obj *CONST objv[];	/* Argument objects. */
+GridBboxCommand(Tk_Window tkwin, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
     Tk_Window master;
     Gridder *masterPtr;		/* master grid record */
@@ -541,11 +532,7 @@ GridBboxCommand(tkwin, interp, objc, objv)
  */
 
 static int
-GridForgetRemoveCommand(tkwin, interp, objc, objv)
-    Tk_Window tkwin;		/* Main window of the application. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int objc;			/* Number of arguments. */
-    Tcl_Obj *CONST objv[];	/* Argument objects. */
+GridForgetRemoveCommand(Tk_Window tkwin, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
     Tk_Window slave;
     Gridder *slavePtr;
@@ -610,11 +597,7 @@ GridForgetRemoveCommand(tkwin, interp, objc, objv)
  */
 
 static int
-GridInfoCommand(tkwin, interp, objc, objv)
-    Tk_Window tkwin;		/* Main window of the application. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int objc;			/* Number of arguments. */
-    Tcl_Obj *CONST objv[];	/* Argument objects. */
+GridInfoCommand(Tk_Window tkwin, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
     register Gridder *slavePtr;
     Tk_Window slave;
@@ -673,11 +656,7 @@ GridInfoCommand(tkwin, interp, objc, objv)
  */
 
 static int
-GridLocationCommand(tkwin, interp, objc, objv)
-    Tk_Window tkwin;		/* Main window of the application. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int objc;			/* Number of arguments. */
-    Tcl_Obj *CONST objv[];	/* Argument objects. */
+GridLocationCommand(Tk_Window tkwin, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
     Tk_Window master;
     Gridder *masterPtr;		/* master grid record */
@@ -766,11 +745,7 @@ GridLocationCommand(tkwin, interp, objc, objv)
  */
 
 static int
-GridPropagateCommand(tkwin, interp, objc, objv)
-    Tk_Window tkwin;		/* Main window of the application. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int objc;			/* Number of arguments. */
-    Tcl_Obj *CONST objv[];	/* Argument objects. */
+GridPropagateCommand(Tk_Window tkwin, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
     Tk_Window master;
     Gridder *masterPtr;
@@ -839,11 +814,7 @@ GridPropagateCommand(tkwin, interp, objc, objv)
  */
 
 static int
-GridRowColumnConfigureCommand(tkwin, interp, objc, objv)
-    Tk_Window tkwin;		/* Main window of the application. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int objc;			/* Number of arguments. */
-    Tcl_Obj *CONST objv[];	/* Argument objects. */
+GridRowColumnConfigureCommand(Tk_Window tkwin, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
     Tk_Window master;
     Gridder *masterPtr;
@@ -1063,11 +1034,7 @@ GridRowColumnConfigureCommand(tkwin, interp, objc, objv)
  */
 
 static int
-GridSizeCommand(tkwin, interp, objc, objv)
-    Tk_Window tkwin;		/* Main window of the application. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int objc;			/* Number of arguments. */
-    Tcl_Obj *CONST objv[];	/* Argument objects. */
+GridSizeCommand(Tk_Window tkwin, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
     Tk_Window master;
     Gridder *masterPtr;
@@ -1114,11 +1081,7 @@ GridSizeCommand(tkwin, interp, objc, objv)
  */
 
 static int
-GridSlavesCommand(tkwin, interp, objc, objv)
-    Tk_Window tkwin;		/* Main window of the application. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int objc;			/* Number of arguments. */
-    Tcl_Obj *CONST objv[];	/* Argument objects. */
+GridSlavesCommand(Tk_Window tkwin, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
     Tk_Window master;
     Gridder *masterPtr;		/* master grid record */
@@ -1201,12 +1164,7 @@ GridSlavesCommand(tkwin, interp, objc, objv)
  */
 
 static void
-GridReqProc(clientData, tkwin)
-    ClientData clientData;	/* Grid's information about
-				 * window that got new preferred
-				 * geometry.  */
-    Tk_Window tkwin;		/* Other Tk-related information
-				 * about the window. */
+GridReqProc(ClientData clientData, Tk_Window tkwin)
 {
     register Gridder *gridPtr = (Gridder *) clientData;
 
@@ -1235,10 +1193,7 @@ GridReqProc(clientData, tkwin)
  */
 
 static void
-GridLostSlaveProc(clientData, tkwin)
-    ClientData clientData;	/* Grid structure for slave window that
-				 * was stolen away. */
-    Tk_Window tkwin;		/* Tk's handle for the slave window. */
+GridLostSlaveProc(ClientData clientData, Tk_Window tkwin)
 {
     register Gridder *slavePtr = (Gridder *) clientData;
 
@@ -1271,10 +1226,7 @@ GridLostSlaveProc(clientData, tkwin)
  */
 
 static int
-AdjustOffsets(size, slots, slotPtr)
-    int size;			/* The total layout size (in pixels). */
-    int slots;			/* Number of slots. */
-    register SlotInfo *slotPtr;	/* Pointer to slot array. */
+AdjustOffsets(int size, int slots, register SlotInfo * slotPtr)
 {
     register int slot;		/* Current slot. */
     int diff;			/* Extra pixels needed to add to the layout. */
@@ -1434,12 +1386,7 @@ AdjustOffsets(size, slots, slotPtr)
  */
 
 static void
-AdjustForSticky(slavePtr, xPtr, yPtr, widthPtr, heightPtr)
-    Gridder *slavePtr;	/* Slave window to arrange in its cavity. */
-    int *xPtr;		/* Pixel location of the left edge of the cavity. */
-    int *yPtr;		/* Pixel location of the top edge of the cavity. */
-    int *widthPtr;	/* Width of the cavity (in pixels). */
-    int *heightPtr;	/* Height of the cavity (in pixels). */
+AdjustForSticky(Gridder * slavePtr, int * xPtr, int * yPtr, int * widthPtr, int * heightPtr)
 {
     int diffx=0;	/* Cavity width - slave width. */
     int diffy=0;	/* Cavity hight - slave height. */
@@ -1495,9 +1442,7 @@ AdjustForSticky(slavePtr, xPtr, yPtr, widthPtr, heightPtr)
  */
 
 static void
-ArrangeGrid(clientData)
-    ClientData clientData;	/* Structure describing parent whose slaves
-				 * are to be re-layed out. */
+ArrangeGrid(ClientData clientData)
 {
     register Gridder *masterPtr = (Gridder *) clientData;
     register Gridder *slavePtr;
@@ -1678,11 +1623,7 @@ ArrangeGrid(clientData)
  */
 
 static int
-ResolveConstraints(masterPtr, slotType, maxOffset)
-    Gridder *masterPtr;		/* The geometry master for this grid. */
-    int slotType;		/* Either ROW or COLUMN. */
-    int maxOffset;		/* The actual maximum size of this layout
-    				 * in pixels,  or 0 (not currently used). */
+ResolveConstraints(Gridder * masterPtr, int slotType, int maxOffset)
 {
     register SlotInfo *slotPtr;	/* Pointer to row/col constraints. */
     register Gridder *slavePtr;	/* List of slave windows in this grid. */
@@ -2111,9 +2052,7 @@ ResolveConstraints(masterPtr, slotType, maxOffset)
  */
 
 static Gridder *
-GetGrid(tkwin)
-    Tk_Window tkwin;		/* Token for window for which
-				 * grid structure is desired. */
+GetGrid(Tk_Window tkwin)
 {
     register Gridder *gridPtr;
     Tcl_HashEntry *hPtr;
@@ -2181,8 +2120,7 @@ GetGrid(tkwin)
  */
 
 static void
-SetGridSize(masterPtr)
-    Gridder *masterPtr;			/* The geometry master for this grid. */
+SetGridSize(Gridder * masterPtr)
 {
     register Gridder *slavePtr;		/* Current slave window. */
     int maxX = 0, maxY = 0;
@@ -2219,11 +2157,7 @@ SetGridSize(masterPtr)
  */
 
 static int
-CheckSlotData(masterPtr, slot, slotType, checkOnly)
-    Gridder *masterPtr;	/* the geometry master for this grid */
-    int slot;		/* which slot to look at */
-    int slotType;	/* ROW or COLUMN */
-    int checkOnly;	/* don't allocate new space if true */
+CheckSlotData(Gridder * masterPtr, int slot, int slotType, int checkOnly)
 {
     int numSlot;        /* number of slots already allocated (Space) */
     int end;	        /* last used constraint */
@@ -2346,8 +2280,7 @@ InitMasterData(Gridder * masterPtr)
  */
 
 static void
-Unlink(slavePtr)
-    register Gridder *slavePtr;		/* Window to unlink. */
+Unlink(register Gridder * slavePtr)
 {
     register Gridder *masterPtr, *slavePtr2;
 
@@ -2402,8 +2335,7 @@ Unlink(slavePtr)
  */
 
 static void
-DestroyGrid(memPtr)
-    char *memPtr;		/* Info about window that is now dead. */
+DestroyGrid(char * memPtr)
 {
     register Gridder *gridPtr = (Gridder *) memPtr;
 
@@ -2439,10 +2371,7 @@ DestroyGrid(memPtr)
  */
 
 static void
-GridStructureProc(clientData, eventPtr)
-    ClientData clientData;		/* Our information about window
-					 * referred to by eventPtr. */
-    XEvent *eventPtr;			/* Describes what just happened. */
+GridStructureProc(ClientData clientData, XEvent * eventPtr)
 {
     register Gridder *gridPtr = (Gridder *) clientData;
     TkDisplay *dispPtr = ((TkWindow *) gridPtr->tkwin)->dispPtr;
@@ -2517,16 +2446,7 @@ GridStructureProc(clientData, eventPtr)
  */
 
 static int
-ConfigureSlaves(interp, tkwin, objc, objv)
-    Tcl_Interp *interp;		/* Interpreter for error reporting. */
-    Tk_Window tkwin;		/* Any window in application containing
-				 * slaves.  Used to look up slave names. */
-    int objc;			/* Number of elements in argv. */
-    Tcl_Obj *CONST objv[];	/* Argument objects: contains one or more
-				 * window names followed by any number
-				 * of "option value" pairs.  Caller must
-				 * make sure that there is at least one
-				 * window name. */
+ConfigureSlaves(Tcl_Interp * interp, Tk_Window tkwin, int objc, Tcl_Obj *CONST objv[])
 {
     Gridder *masterPtr;
     Gridder *slavePtr;
@@ -2971,9 +2891,7 @@ ConfigureSlaves(interp, tkwin, objc, objv)
  */
 
 static void
-StickyToString(flags, result)
-    int flags;		/* the sticky flags */
-    char *result;	/* where to put the result */
+StickyToString(int flags, char * result)
 {
     int count = 0;
     if (flags&STICK_NORTH) {
@@ -3053,9 +2971,7 @@ StringToSticky(char * string)
  */
 
 static Tcl_Obj *
-NewPairObj(interp, val1, val2)
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int val1, val2;
+NewPairObj(Tcl_Interp * interp, int val1, int val2)
 {
     Tcl_Obj *res = Tcl_NewListObj(0, NULL);
     Tcl_ListObjAppendElement(interp, res, Tcl_NewIntObj(val1));
@@ -3080,9 +2996,7 @@ NewPairObj(interp, val1, val2)
  */
 
 static Tcl_Obj *
-NewQuadObj(interp, val1, val2, val3, val4)
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int val1, val2, val3, val4;
+NewQuadObj(Tcl_Interp * interp, int val1, int val2, int val3, int val4)
 {
     Tcl_Obj *res = Tcl_NewListObj(0, NULL);
     Tcl_ListObjAppendElement(interp, res, Tcl_NewIntObj(val1));

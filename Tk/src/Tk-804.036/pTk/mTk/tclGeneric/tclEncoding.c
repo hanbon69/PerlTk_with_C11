@@ -393,9 +393,7 @@ Tcl_SetDefaultEncodingDir(CONST char * path)
  */
 
 Tcl_Encoding
-Tcl_GetEncoding(interp, name)
-    Tcl_Interp *interp;		/* Interp for error reporting, if not NULL. */
-    CONST char *name;		/* The name of the desired encoding. */
+Tcl_GetEncoding(Tcl_Interp * interp, CONST char * name)
 {
     Tcl_HashEntry *hPtr;
     Encoding *encodingPtr;
@@ -503,8 +501,7 @@ FreeEncoding(Tcl_Encoding encoding)
  */
 
 CONST char *
-Tcl_GetEncodingName(encoding)
-    Tcl_Encoding encoding;	/* The encoding whose name to fetch. */
+Tcl_GetEncodingName(Tcl_Encoding encoding)
 {
     Encoding *encodingPtr;
 
@@ -535,8 +532,7 @@ Tcl_GetEncodingName(encoding)
 
 #ifndef _LANG
 void
-Tcl_GetEncodingNames(interp)
-    Tcl_Interp *interp;		/* Interp to hold result. */
+Tcl_GetEncodingNames(Tcl_Interp * interp)
 {
     Tcl_HashSearch search;
     Tcl_HashEntry *hPtr;
@@ -661,10 +657,7 @@ Tcl_GetEncodingNames(interp)
  */
 
 int
-Tcl_SetSystemEncoding(interp, name)
-    Tcl_Interp *interp;		/* Interp for error reporting, if not NULL. */
-    CONST char *name;		/* The name of the desired encoding, or NULL
-				 * to reset to default encoding. */
+Tcl_SetSystemEncoding(Tcl_Interp * interp, CONST char * name)
 {
     Tcl_Encoding encoding;
     Encoding *encodingPtr;
@@ -717,8 +710,7 @@ Tcl_SetSystemEncoding(interp, name)
  */
 
 Tcl_Encoding
-Tcl_CreateEncoding(typePtr)
-    Tcl_EncodingType *typePtr;	/* The encoding type. */
+Tcl_CreateEncoding(Tcl_EncodingType * typePtr)
 {
     Tcl_HashEntry *hPtr;
     int new;
@@ -782,14 +774,7 @@ Tcl_CreateEncoding(typePtr)
  */
 
 char *
-Tcl_ExternalToUtfDString(encoding, src, srcLen, dstPtr)
-    Tcl_Encoding encoding;	/* The encoding for the source string, or
-				 * NULL for the default system encoding. */
-    CONST char *src;		/* Source string in specified encoding. */
-    int srcLen;			/* Source string length in bytes, or < 0 for
-				 * encoding-specific string length. */
-    Tcl_DString *dstPtr;	/* Uninitialized or free DString in which
-				 * the converted string is stored. */
+Tcl_ExternalToUtfDString(Tcl_Encoding encoding, CONST char * src, int srcLen, Tcl_DString * dstPtr)
 {
     char *dst;
     Tcl_EncodingState state;
@@ -945,14 +930,7 @@ Tcl_ExternalToUtf(interp, encoding, src, srcLen, flags, statePtr, dst,
  */
 
 char *
-Tcl_UtfToExternalDString(encoding, src, srcLen, dstPtr)
-    Tcl_Encoding encoding;	/* The encoding for the converted string,
-				 * or NULL for the default system encoding. */
-    CONST char *src;		/* Source string in UTF-8. */
-    int srcLen;			/* Source string length in bytes, or < 0 for
-				 * strlen(). */
-    Tcl_DString *dstPtr;	/* Uninitialized or free DString in which
-				 * the converted string is stored. */
+Tcl_UtfToExternalDString(Tcl_Encoding encoding, CONST char * src, int srcLen, Tcl_DString * dstPtr)
 {
     char *dst;
     Tcl_EncodingState state;
@@ -1107,9 +1085,7 @@ Tcl_UtfToExternal(interp, encoding, src, srcLen, flags, statePtr, dst,
  */
 
 void
-Tcl_FindExecutable(argv0)
-    CONST char *argv0;		/* The value of the application's argv[0]
-				 * (native). */
+Tcl_FindExecutable(CONST char * argv0)
 {
     CONST char *name;
     Tcl_DString buffer, nameString;
@@ -1178,10 +1154,7 @@ Tcl_FindExecutable(argv0)
  */
 
 static Tcl_Encoding
-LoadEncodingFile(interp, name)
-    Tcl_Interp *interp;		/* Interp for error reporting, if not NULL. */
-    CONST char *name;		/* The name of the encoding file on disk
-				 * and also the name for new encoding. */
+LoadEncodingFile(Tcl_Interp * interp, CONST char * name)
 {
     int objc, i, ch;
     Tcl_Obj **objv;
@@ -1328,11 +1301,7 @@ OpenEncodingFile(dir, name)
  */
 
 static Tcl_Encoding
-LoadTableEncoding(interp, name, type, chan)
-    Tcl_Interp *interp;		/* Interp for temporary obj while reading. */
-    CONST char *name;		/* Name for new encoding. */
-    int type;			/* Type of encoding (ENCODING_?????). */
-    Tcl_Channel chan;		/* File containing new encoding. */
+LoadTableEncoding(Tcl_Interp * interp, CONST char * name, int type, Tcl_Channel chan)
 {
     Tcl_DString lineString;
     Tcl_Obj *objPtr;
@@ -1609,9 +1578,7 @@ LoadTableEncoding(interp, name, type, chan)
  */
 
 static Tcl_Encoding
-LoadEscapeEncoding(name, chan)
-    CONST char *name;		/* Name for new encoding. */
-    Tcl_Channel chan;		/* File containing new encoding. */
+LoadEscapeEncoding(CONST char * name, Tcl_Channel chan)
 {
     int i;
     unsigned int size;
@@ -2263,9 +2230,7 @@ TableFromUtfProc(clientData, src, srcLen, flags, statePtr, dst, dstLen,
  */
 
 static void
-TableFreeProc(clientData)
-    ClientData clientData;	/* TableEncodingData that specifies
-				 * encoding. */
+TableFreeProc(ClientData clientData)
 {
     TableEncodingData *dataPtr;
 
@@ -2711,8 +2676,7 @@ EscapeFromUtfProc(clientData, src, srcLen, flags, statePtr, dst, dstLen,
  */
 
 static void
-EscapeFreeProc(clientData)
-    ClientData clientData;	/* EscapeEncodingData that specifies encoding. */
+EscapeFreeProc(ClientData clientData)
 {
     EscapeEncodingData *dataPtr;
     EscapeSubTable *subTablePtr;
@@ -2751,9 +2715,7 @@ EscapeFreeProc(clientData)
  */
 
 static Encoding *
-GetTableEncoding(dataPtr, state)
-    EscapeEncodingData *dataPtr;/* Contains names of encodings. */
-    int state;			/* Index in dataPtr of desired Encoding. */
+GetTableEncoding(EscapeEncodingData * dataPtr, int state)
 {
     EscapeSubTable *subTablePtr;
     Encoding *encodingPtr;
@@ -2821,9 +2783,7 @@ unilen(CONST char * src)
  */
 
 void
-TclFindEncodings(argv0)
-    CONST char *argv0;		/* Name of executable from argv[0] to main()
-				 * in native multi-byte encoding. */
+TclFindEncodings(CONST char * argv0)
 {
     if (encodingsInitialized == 0) {
 	/*

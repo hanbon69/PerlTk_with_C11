@@ -41,10 +41,7 @@ BOOL APIENTRY           DllMain _ANSI_ARGS_((HINSTANCE hInst,
  */
 
 BOOL APIENTRY
-DllEntryPoint(hInst, reason, reserved)
-    HINSTANCE hInst;            /* Library instance handle. */
-    DWORD reason;               /* Reason this function is being called. */
-    LPVOID reserved;            /* Not used. */
+DllEntryPoint(HINSTANCE hInst, DWORD reason, LPVOID reserved)
 {
     return DllMain(hInst, reason, reserved);
 }

@@ -138,17 +138,7 @@ static void UnlinkSymbolTable _ANSI_ARGS_((void));
  */
 
 int
-TclpDlopen(interp, pathPtr, loadHandle, unloadProcPtr)
-    Tcl_Interp *interp;		/* Used for error reporting. */
-    Tcl_Obj *pathPtr;		/* Name of the file containing the desired
-				 * code (UTF-8). */
-    Tcl_LoadHandle *loadHandle;	/* Filled with token for dynamically loaded
-				 * file which will be passed back to
-				 * (*unloadProcPtr)() to unload the file. */
-    Tcl_FSUnloadFileProc **unloadProcPtr;
-				/* Filled with address of Tcl_FSUnloadFileProc
-				 * function which should be used for
-				 * this file. */
+TclpDlopen(Tcl_Interp * interp, Tcl_Obj * pathPtr, Tcl_LoadHandle * loadHandle, Tcl_FSUnloadFileProc ** unloadProcPtr)
 {
     char * inputSymbolTable;	/* Name of the file containing the
 				 * symbol table from the last link. */
@@ -351,10 +341,7 @@ TclpFindSymbol(Tcl_Interp * interp, Tcl_LoadHandle loadHandle, CONST char * symb
  */
 
 static int
-FindLibraries (interp, pathPtr, buf)
-    Tcl_Interp * interp;	/* Used for error reporting */
-    Tcl_Obj * pathPtr;		/* Name of the load module */
-    Tcl_DString * buf;		/* Buffer where the -l an -L flags */
+FindLibraries (Tcl_Interp * interp, Tcl_Obj * pathPtr, Tcl_DString * buf)
 {
     FILE * f;			/* The load module */
     int c = 0;			/* Byte from the load module */
@@ -460,11 +447,7 @@ UnlinkSymbolTable ()
  */
 
 void
-TclpUnloadFile(loadHandle)
-    Tcl_LoadHandle loadHandle;	/* loadHandle returned by a previous call
-				 * to TclpDlopen().  The loadHandle is
-				 * a token that represents the loaded
-				 * file. */
+TclpUnloadFile(Tcl_LoadHandle loadHandle)
 {
 }
 
@@ -489,11 +472,7 @@ TclpUnloadFile(loadHandle)
  */
 
 int
-TclGuessPackageName(fileName, bufPtr)
-    CONST char *fileName;	/* Name of file containing package (already
-				 * translated to local form if needed). */
-    Tcl_DString *bufPtr;	/* Initialized empty dstring.  Append
-				 * package name to this if possible. */
+TclGuessPackageName(CONST char * fileName, Tcl_DString * bufPtr)
 {
     CONST char *p, *q;
     char *r;

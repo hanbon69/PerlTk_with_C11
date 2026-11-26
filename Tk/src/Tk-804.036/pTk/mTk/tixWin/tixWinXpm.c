@@ -47,9 +47,7 @@ static void		CopyTransparent _ANSI_ARGS_((Display* display,
  */
 
 void
-TixpInitPixmapInstance(masterPtr, instancePtr)
-    PixmapMaster *masterPtr;	/* Pointer to master for image. */
-    PixmapInstance *instancePtr;/* The pixmap instance. */
+TixpInitPixmapInstance(PixmapMaster * masterPtr, PixmapInstance * instancePtr)
 {
     PixmapData * dataPtr;
 
@@ -225,11 +223,7 @@ TixpXpmRealizePixmap(masterPtr, instancePtr, image, mask, isTransp)
 }
 
 void
-TixpXpmFreeInstanceData(instancePtr, delete, display)
-    PixmapInstance *instancePtr;	/* Pixmap instance. */
-    int delete;				/* Should the instance data structure
-					 * be deleted as well? */
-    Display * display;			/* Unused on Windows. */
+TixpXpmFreeInstanceData(PixmapInstance * instancePtr, int delete, Display * display)
 {
     PixmapData *dataPtr = (PixmapData*)instancePtr->clientData;
 
