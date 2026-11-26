@@ -2,7 +2,8 @@
 #include <perl.h>
 #include <XSUB.h>
 
-int main() {
+int main(void) {
     SV* sv = newSViv(0);
-    regexp* rx = pregcomp(sv, 0);
+    REGEXP* rx = pregcomp(sv, 0);
+    return rx != 0;
 }

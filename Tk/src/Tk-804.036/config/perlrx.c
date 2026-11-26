@@ -2,7 +2,7 @@
 #include <perl.h>
 #include <XSUB.h>
 
-int main() {
+int main(void) {
     regexp re;
     void *p;
     p = re.offs;
