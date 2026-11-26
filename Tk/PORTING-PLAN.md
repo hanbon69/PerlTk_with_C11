@@ -17,7 +17,7 @@
 | 빌드 | `-std=c11`(또는 `-std=gnu11`)로 `-Wno-*` **우회 플래그 없이** 경고·오류 없이 빌드 |
 | 대상 Perl | 5.44 (이상적인 목표: 5.30~5.44 지원) |
 | 대상 컴파일러 | GCC 14/15, clang 16+ |
-| 번들 라이브러리 | 구식 번들(jpeg 6b/png 1.2.12/zlib 1.2.3) 제거 → **시스템 라이브러리** 사용 |
+| 번들 라이브러리 | **시스템 우선 + 내부 폴백**: 시스템 jpeg/png/zlib가 있으면 사용, 없으면 C11로 포팅한 내부 번들로 컴파일 |
 | 회귀 | 기존 Tk 테스트 스위트(`make test`) 및 GUI 스모크 테스트 통과 |
 
 ### 1.2 비목표 (Non-goals)
@@ -38,7 +38,7 @@ C11 표준에 맞도록 고치는 것이다. 즉:
 - `()` 선언(불특정 인자) → `(void)` 또는 명시적 인자
 - Perl 내부 API 변경(`pregcomp`, `regexp`→`REGEXP`, `pmop`) → 버전 조건부 또는 새 API
 - X11 API 시그니처 변경 → 올바른 타입 사용
-- 구식 번들 라이브러리 → 시스템 라이브러리
+- 구식 번들 라이브러리 → 시스템 우선 사용, 없으면 내부 번들(포팅) 폴백
 
 ---
 
@@ -51,7 +51,7 @@ C11 표준에 맞도록 고치는 것이다. 즉:
 | **A. C 표준 문법** | K&R 함수 정의(`TryChildren` 등), 암시적 `int`(`main(){}`), `()` 불특정 인자 | C23에서 제거됨, C11에선 경고/오류 |
 | **B. Perl 내부 API** | `pregcomp` 2인자, `regexp`→`REGEXP`, `struct pmop` 필드 제거, `SvANY`, `sv_setref_pv` | Perl 5.11~5.24 사이 변경 |
 | **C. X11 API** | `XKeycodeToKeysym(Display*, unsigned int, int)` → `(Display*, KeyCode, int)`, deprecated 함수 | Xlib.h 시그니처 변경 |
-| **D. 번들 라이브러리** | jpeg 6b, png 1.2.12, zlib 1.2.3 (고대) | 시스템 libjpeg/libpng/zlib로 대체 |
+| **D. 번들 라이브러리** | jpeg 6b, png 1.2.12, zlib 1.2.3 (고대 C89, K&R·암시적 int 다수) | 시스템 우선, 없으면 내부 번들 C11 포팅으로 폴백 |
 | **E. 빌드 시스템** | `Tk/MMtry.pm` 검출이 GCC 14+ `warning-as-error`로 오판 | 검출 로직 현대화 |
 
 ---
@@ -64,13 +64,15 @@ C11 표준에 맞도록 고치는 것이다. 즉:
 2. **검증 가능한 단계**: 각 단계는 `make` 성공 + 테스트 통과로 완료를 확인한다.
 3. **`#if` 대신 올바른 코드**: Perl 버전 조건부(`#if PERL_VERSION` 등)를 사용하되,
    가능하면 단일 코드 경로로 수렴한다.
-4. **시스템 라이브러리 우선**: 번들을 제거하고 `pkg-config`/시스템 헤더를 쓴다.
+4. **시스템 우선 + 내부 폴백**: 이미지 코덱(jpeg/png/zlib)은 일차로 시스템
+   라이브러리를 사용하고, 시스템에 없으면 내부 번들을 C11로 포팅해
+   어느 환경에서도 컴파일되게 한다.
 
 ### 3.2 단계 구분 (Phased approach)
 
 ```
 Phase 0  준비          : fork/기준 빌드/테스트 하니스
-Phase 1  빌드 시스템    : 번들 제거 + 검출 스크립트 현대화
+Phase 1  빌드 시스템    : 시스템 우선 + 내부 번들 폴백 + 검출 스크립트 현대화
 Phase 2  C 표준 현대화  : K&R → 프로토타입, 암시적 int 제거
 Phase 3  Perl API 호환  : pregcomp/regexp/pmop 등
 Phase 4  X11 호환      : XKeycodeToKeysym 등
@@ -96,18 +98,46 @@ Phase 7  패키징/릴리스  : 패치셋/포크 정리
 
 ### Phase 1 — 빌드 시스템 정비
 
-- **목표**: 번들 라이브러리 제거, 검출 스크립트의 오작동 제거.
+- **목표**: 이미지 코덱(jpeg/png/zlib)을 **시스템 우선 + 내부 번들 폴백**으로
+  처리하고, 검출 스크립트의 오작동을 제거한다.
 - **작업**:
-  1. `JPEG/`, `PNG/`, `zlib/` 번들 빌드 경로 제거 → `Makefile.PL`이
-     `libjpeg`, `libpng`, `zlib` 시스템 라이브러리(`-ljpeg -lpng -lz`)를 강제 사용.
+  1. `Makefile.PL`이 시스템 jpeg/png/zlib(헤더+라이브러리)를 감지해 있으면
+     `-ljpeg -lpng -lz`로 링크(기존 Tk 동작 유지). **없으면** 내부 번들
+     (jpeg 6b/png 1.2.12/zlib 1.2.3)을 C11로 포팅(Phase 1-1)해 정적 빌드·링크.
   2. `Tk/MMtry.pm`의 `try_compile`/`try_run`에 `-std=gnu11` 기본 적용(검출용).
      → **궁극적으로는** 검출 테스트 파일(`config/*.c`) 자체를 C11로 고쳐
      플래그 주입이 불필요하게 만든다.
   3. `config/pregcomp2.c`, `config/regexp511.c`, `config/pmop.c`, `config/perlrx.c`를
      올바른 타입(`REGEXP*`, `struct pmop` 필드 확인 등)으로 재작성.
   4. `myConfig`의 검출 로직을 Perl 버전 기반(`$]` 비교) 우선으로 단순화.
-- **완료 기준**: `perl Makefile.PL`이 패치 없이 올바른 `pTk/tkConfig.h` 생성
-  (`USE_PREGCOMP_31027=1`, `USE_REGEXP_511=1`, `HAS_PMOP_EXTRA_FLAGS` 미정의 확인).
+- **완료 기준**: 시스템 jpeg/png/zlib 유무와 무관하게 `make` 성공 + 올바른
+  `pTk/tkConfig.h` 생성 (`USE_PREGCOMP_31027=1`, `USE_REGEXP_511=1`,
+  `HAS_PMOP_EXTRA_FLAGS` 미정의 확인).
+
+### Phase 1-1 — 내부 번들(jpeg/png/zlib) 폴백용 C11 포팅 상세
+
+시스템에 jpeg/png/zlib가 **없을 때만** 사용되는 폴백 경로다.
+각 번들은 고대 C89 코드라 K&R 함수 정의와 암시적 `int`가 다수 존재하므로,
+이를 C11로 포팅해 Tk 내부에서 정적으로 빌드·링크한다.
+
+| 번들 | 버전 | 주요 문제 | 포팅 작업 |
+|---|---|---|---|
+| zlib | 1.2.3 | K&R 정의, 암시적 int | 프로토타입화, `int main(void)` 등 |
+| libpng | 1.2.12 | K&R, 구식 autoconf, `u_int` 등 비표준 타입 | C11 문법 정리 + configure 현대화(또는 정적 Makefile 대체) |
+| libjpeg | 6b | configure 테스트 `main(){}`(암시적 int), K&R | `int main(void)`, 프로토타입화, `jconfig.h` 현대화 |
+
+**공통 작업**:
+1. 각 번들의 자체 `configure`(고대 autoconf)를 제거하거나 최소화하고,
+   Tk `Makefile.PL`에서 정적 라이브러리(`libz.a`/`libpng.a`/`libjpeg.a`)를
+   직접 빌드·링크하도록 통합.
+2. 번들 소스의 K&R → C11 프로토타입, 암시적 `int` → 명시 타입 일괄 변환.
+3. 이미지 모듈(`Tk::PNG`, `Tk::JPEG`, `Tk::Photo`)이 내장 정적 라이브러리와
+   링크되도록 `MYEXTLIB`/`LIBS` 정리.
+
+**완료 기준**: 시스템 코덱이 없는 환경에서 `-std=c11`으로 번들 포함 전체 빌드
+성공 + `ldd Tk.so`에서 `libjpeg/libpng/libz` 동적 의존이 없음을 확인.
+
+> 주의: 구식 코덱을 내장하면 보안(CVE) 리스크가 있다(6절 참고).
 
 ### Phase 2 — C 표준 현대화
 
@@ -179,7 +209,7 @@ Phase 0에서 확정하되, 현재 알려진 범위를 우선 정리한다.
 ### 5.1 빌드/검출
 | 파일 | 상태 | 조치 |
 |---|---|---|
-| `Makefile.PL` | 번들 빌드 포함 | 시스템 lib 강제 |
+| `Makefile.PL` | 번들 빌드 포함 | 시스템 감지 → 없으면 내부 번들 폴백 |
 | `myConfig` | 구식 검출 | 버전 기반 단순화 |
 | `Tk/MMtry.pm`, `Tk/MMutil.pm` | warning-as-error 오판 | gnu11 기본 + 테스트 파일 C11화 |
 | `config/*.c` (pregcomp2, regexp511, pmop, perlrx 등) | 구식 타입 | 재작성 |
@@ -204,12 +234,13 @@ Phase 0에서 확정하되, 현재 알려진 범위를 우선 정리한다.
 | `Xlib/Xlib_f.c` | 함수 포인터 테이블 타입 |
 | `Xlib/X.xs` | `_ANSI_ARGS_` |
 
-### 5.5 번들 라이브러리 (제거 대상)
-| 디렉토리 | 조치 |
-|---|---|
-| `JPEG/` | 시스템 libjpeg 사용 |
-| `PNG/` | 시스템 libpng 사용 |
-| `zlib/` | 시스템 zlib 사용 |
+### 5.5 번들 라이브러리 (폴백용 포팅 대상)
+시스템에 jpeg/png/zlib가 없을 때만 사용한다.
+| 디렉토리 | 버전 | 조치 |
+|---|---|---|
+| `JPEG/` | 6b | C11 포팅 후 폴백 내장 |
+| `PNG/` | 1.2.12 | C11 포팅 후 폴백 내장 |
+| `zlib/` | 1.2.3 | C11 포팅 후 폴백 내장 |
 
 ---
 
@@ -221,6 +252,7 @@ Phase 0에서 확정하되, 현재 알려진 범위를 우선 정리한다.
 | pTk(Tcl/Tk 코어) 방대함 | C 표준 현대화 작업량 큼 | 기계적 변환 + 단계별 검증 |
 | 미관리 모듈이라 업스트림 병합 불가 | 포크 유지보수 부담 | fork로 명시, 문서화 |
 | Tcl/Tk 이벤트 루프와 Perl 스레드/최신 API 충돌 | 런타임 불안정 | 스모크 테스트 확대 |
+| 폴백 시 구식 코덱 내장(jpeg 6b/png 1.2.12/zlib 1.2.3) | 보안 CVE 노출 | 시스템 라이브러리 우선으로 노출 최소화, 폴백은 최신 버전 교체 검토 |
 
 ### 대안 검토
 
@@ -249,8 +281,9 @@ Phase 0에서 확정하되, 현재 알려진 범위를 우선 정리한다.
 
 - `Tk/` 디렉토리 내:
   - 포팅된 소스 (패치셋 또는 포크 저장소)
+  - 내부 번들(jpeg/png/zlib) C11 포팅본 — 시스템 라이브러리 부재 시 폴백용
   - `PORTING-PLAN.md` (본 문서)
   - `INVENTORY.md` (Phase 0 파일 인벤토리)
   - `BUILD.md` (C11 빌드 방법)
   - `TEST-REPORT.md` (Phase 6 결과)
-- `perl-tk-porting.md` 갱신 (우회 → C11 포팅)
+- `perl-tk-porting.md` 갱신 (우회 → C11 포팅, 시스템 우선/폴백 반영)
