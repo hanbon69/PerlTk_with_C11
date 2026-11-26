@@ -1127,8 +1127,7 @@ TkEventDeadWindow(TkWindow * winPtr)
  */
 
 Time
-TkCurrentTime(dispPtr, fallbackCurrent)
-    TkDisplay *dispPtr;		/* Display for which the time is desired. */
+TkCurrentTime(TkDisplay *dispPtr, int fallbackCurrent)
 {
     register XEvent *eventPtr;
     ThreadSpecificData *tsdPtr = (ThreadSpecificData *)

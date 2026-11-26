@@ -1028,12 +1028,7 @@ static void             TileImageChanged _ANSI_ARGS_((ClientData clientData,
 			    int imgWidth, int imgHeight));
 
 void
-TileImageChanged(clientData, x, y, width, height, imgWidth, imgHeight)
-ClientData clientData;
-int x;
-int y;
-int width;
-int height;
+TileImageChanged(ClientData clientData, int x, int y, int width, int height, int imgWidth, int imgHeight)
 {
     Tk_Tile tile = (Tk_Tile) clientData;
     Tk_TileChange *handler;

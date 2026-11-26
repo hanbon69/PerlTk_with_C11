@@ -49,6 +49,7 @@
 #   include <stdlib.h>
 #endif
 #include <string.h>
+#include <strings.h>
 #include <sys/types.h>
 #include <sys/file.h>
 #ifdef HAVE_SYS_SELECT_H

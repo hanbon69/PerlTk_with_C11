@@ -32,3 +32,5 @@ PNG/libpng/libpng.pc
 PNG/libpng/libpng12-config
 PNG/libpng/libpng12.pc
 PNG/zlib/Makefile
+MYMETA.json
+MYMETA.yml
