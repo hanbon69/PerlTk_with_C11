@@ -1,0 +1,256 @@
+# Perl/Tk C11 포팅 계획 (Porting Plan)
+
+> 대상: Perl::Tk **804.036** (CPAN 최종 릴리스, 2013년 이후 미관리)
+> 목표: 최신 **Perl 5.44** + **GCC 15** 환경에서 `-std=c11`(gnu11)으로 **클린 빌드**되도록
+> 소스 코드를 현대화한다. (컴파일 플래그 우회가 아닌 **소스 레벨 이식**)
+>
+> 참조 문서: [`perl-tk-porting.md`](../perl-tk-porting.md) — 현재까지의 우회 빌드 방법 정리
+
+---
+
+## 1. 목표와 범위
+
+### 1.1 목표 (Goal)
+
+| 항목 | 목표 |
+|---|---|
+| 빌드 | `-std=c11`(또는 `-std=gnu11`)로 `-Wno-*` **우회 플래그 없이** 경고·오류 없이 빌드 |
+| 대상 Perl | 5.44 (이상적인 목표: 5.30~5.44 지원) |
+| 대상 컴파일러 | GCC 14/15, clang 16+ |
+| 번들 라이브러리 | 구식 번들(jpeg 6b/png 1.2.12/zlib 1.2.3) 제거 → **시스템 라이브러리** 사용 |
+| 회귀 | 기존 Tk 테스트 스위트(`make test`) 및 GUI 스모크 테스트 통과 |
+
+### 1.2 비목표 (Non-goals)
+
+- Tk의 동작/기능 변경 (버그 수정은 별도)
+- Tcl/Tk 코어(pTk)의 대규모 리팩터링 (최소 변경 원칙)
+- Windows/MSWin32 지원 (1차 목표는 Unix/X11)
+- CPAN 공식 배포 (필요시 fork 형태로 별도 릴리스)
+
+### 1.3 "C11 기준"의 의미
+
+기존 우회 빌드(`perl-tk-porting.md`)는 `-std=gnu17 -Wno-implicit-int -Wno-incompatible-pointer-types …`
+플래그로 **경고를 억제**했다. 포팅의 목표는 이 플래그들을 **제거**하고 소스 자체가
+C11 표준에 맞도록 고치는 것이다. 즉:
+
+- K&R 함수 정의 → C11 프로토타입
+- 암시적 `int` 반환/인자 → 명시적 타입
+- `()` 선언(불특정 인자) → `(void)` 또는 명시적 인자
+- Perl 내부 API 변경(`pregcomp`, `regexp`→`REGEXP`, `pmop`) → 버전 조건부 또는 새 API
+- X11 API 시그니처 변경 → 올바른 타입 사용
+- 구식 번들 라이브러리 → 시스템 라이브러리
+
+---
+
+## 2. 문제 인벤토리 (분류)
+
+`perl-tk-porting.md`에서 확인된 문제를 C11 포팅 관점에서 5개 축으로 재분류한다.
+
+| 축 | 문제 | 비고 |
+|---|---|---|
+| **A. C 표준 문법** | K&R 함수 정의(`TryChildren` 등), 암시적 `int`(`main(){}`), `()` 불특정 인자 | C23에서 제거됨, C11에선 경고/오류 |
+| **B. Perl 내부 API** | `pregcomp` 2인자, `regexp`→`REGEXP`, `struct pmop` 필드 제거, `SvANY`, `sv_setref_pv` | Perl 5.11~5.24 사이 변경 |
+| **C. X11 API** | `XKeycodeToKeysym(Display*, unsigned int, int)` → `(Display*, KeyCode, int)`, deprecated 함수 | Xlib.h 시그니처 변경 |
+| **D. 번들 라이브러리** | jpeg 6b, png 1.2.12, zlib 1.2.3 (고대) | 시스템 libjpeg/libpng/zlib로 대체 |
+| **E. 빌드 시스템** | `Tk/MMtry.pm` 검출이 GCC 14+ `warning-as-error`로 오판 | 검출 로직 현대화 |
+
+---
+
+## 3. 포팅 전략
+
+### 3.1 기본 원칙
+
+1. **최소 변경**: 기능은 그대로, 문법/타입만 C11에 맞춘다.
+2. **검증 가능한 단계**: 각 단계는 `make` 성공 + 테스트 통과로 완료를 확인한다.
+3. **`#if` 대신 올바른 코드**: Perl 버전 조건부(`#if PERL_VERSION` 등)를 사용하되,
+   가능하면 단일 코드 경로로 수렴한다.
+4. **시스템 라이브러리 우선**: 번들을 제거하고 `pkg-config`/시스템 헤더를 쓴다.
+
+### 3.2 단계 구분 (Phased approach)
+
+```
+Phase 0  준비          : fork/기준 빌드/테스트 하니스
+Phase 1  빌드 시스템    : 번들 제거 + 검출 스크립트 현대화
+Phase 2  C 표준 현대화  : K&R → 프로토타입, 암시적 int 제거
+Phase 3  Perl API 호환  : pregcomp/regexp/pmop 등
+Phase 4  X11 호환      : XKeycodeToKeysym 등
+Phase 5  클린 빌드      : -std=c11로 -Wno-* 없이 빌드
+Phase 6  테스트/검증    : 테스트 스위트 + GUI 스모크
+Phase 7  패키징/릴리스  : 패치셋/포크 정리
+```
+
+---
+
+## 4. 단계별 상세 계획
+
+### Phase 0 — 준비
+
+- **목표**: 기준(baseline) 확보와 작업 환경 구성.
+- **작업**:
+  1. 소스 압축 해제 후 로컬 git 저장소 초기화 (포팅 브랜치).
+  2. 현재 우회 빌드(`perl-tk-porting.md` 절차)로 **기준 빌드 성공** 확인.
+  3. `make test` 기준 결과 기록 (통과/실패 목록).
+  4. 소스 파일 인벤토리 생성: 전체 `.c`/`.h`/`.xs` 목록과 각 파일의
+     K&R/암시적-int 사용량 집계 (아래 5절 체크리스트).
+- **완료 기준**: 우회 빌드 + 기준 테스트 결과가 문서로 기록됨.
+
+### Phase 1 — 빌드 시스템 정비
+
+- **목표**: 번들 라이브러리 제거, 검출 스크립트의 오작동 제거.
+- **작업**:
+  1. `JPEG/`, `PNG/`, `zlib/` 번들 빌드 경로 제거 → `Makefile.PL`이
+     `libjpeg`, `libpng`, `zlib` 시스템 라이브러리(`-ljpeg -lpng -lz`)를 강제 사용.
+  2. `Tk/MMtry.pm`의 `try_compile`/`try_run`에 `-std=gnu11` 기본 적용(검출용).
+     → **궁극적으로는** 검출 테스트 파일(`config/*.c`) 자체를 C11로 고쳐
+     플래그 주입이 불필요하게 만든다.
+  3. `config/pregcomp2.c`, `config/regexp511.c`, `config/pmop.c`, `config/perlrx.c`를
+     올바른 타입(`REGEXP*`, `struct pmop` 필드 확인 등)으로 재작성.
+  4. `myConfig`의 검출 로직을 Perl 버전 기반(`$]` 비교) 우선으로 단순화.
+- **완료 기준**: `perl Makefile.PL`이 패치 없이 올바른 `pTk/tkConfig.h` 생성
+  (`USE_PREGCOMP_31027=1`, `USE_REGEXP_511=1`, `HAS_PMOP_EXTRA_FLAGS` 미정의 확인).
+
+### Phase 2 — C 표준 현대화
+
+- **목표**: C11 문법 위반(K&R, 암시적 int)을 모두 제거.
+- **작업**:
+  1. 전수 조사로 K&R 정의/선언 목록 확보 (아래 5절 체크리스트 기준).
+  2. `ClientWin.c`의 `static Window TryChildren();` + K&R 정의 → 프로토타입화.
+  3. `_ANSI_ARGS_` 매크로 사용부를 C11 프로토타입으로 치환 (Xlib.xs, Xlib_f.c 등).
+  4. `main(){...}` → `int main(void){...}` (번들 제거 후엔 대부분 소멸).
+  5. `()` 불특정 인자 선언 → `(void)`/명시 인자.
+- **완료 기준**: `-std=c11`으로 **B축(A. C 표준 문법) 오류 0건**.
+
+### Phase 3 — Perl API 호환
+
+- **목표**: Perl 5.44 내부 API 변경 대응.
+- **작업**:
+  1. `tkGlue.c` `do_comp`: `pregcomp(p->source, p->flags)` 2인자 경로 사용
+     (`USE_PREGCOMP_31027=1` 경로를 기본으로, 구식 경로 제거).
+  2. `regexp *` → `REGEXP *` (또는 `#ifdef USE_REGEXP_511` 정리).
+  3. `struct pmop`의 `op_pmdynflags`/`op_pmpermflags` 의존 제거 → `re->flags` 경로.
+  4. `SvANY`, `sv_setref_pv`의 정수→포인터 캐스트 정리 (Wint-to-pointer-cast 제거).
+  5. `Tcl_GetStringFromObj` 등 오래된 매크로 확인.
+- **완료 기준**: Perl 5.44 헤더로 **경고 0**(`-Wall` 기준 B축).
+
+### Phase 4 — X11 호환
+
+- **목표**: 현대 X11(Xlib.h) 시그니처에 맞춤.
+- **작업**:
+  1. `XKeycodeToKeysym` 래퍼의 인자 타입을 `KeyCode`로 수정.
+  2. deprecated 경고 대상(`XKeycodeToKeysym` 등)은 래퍼로 격리하고,
+     대체 API(`XkbKeycodeToKeysym`) 사용 검토.
+  3. `Xlib_f.c`의 함수 포인터 테이블 타입 정합성 확보.
+- **완료 기준**: X11 관련 경고 0건.
+
+### Phase 5 — 클린 빌드 달성
+
+- **목표**: `-std=c11`(또는 gnu11)로 **`-Wno-*` 없이** 전체 빌드.
+- **작업**:
+  1. CCFLAGS에서 `-Wno-implicit-int -Wno-incompatible-pointer-types …` 제거.
+  2. `-Wall -Wextra`로 남은 경고 정리(단계적으로).
+  3. 필요 시 `-fcommon` 제거(전역 변수 중복 정의를 `extern`+단일 정의로 정리).
+- **완료 기준**: `CCFLAGS="-std=c11"`만으로 `make` 성공, `-Wall` 경고 0(허용선 명시).
+
+### Phase 6 — 테스트 및 검증
+
+- **목표**: 동작 회귀 없음을 확인.
+- **작업**:
+  1. `make test` 전체 통과 (기준 결과와 비교).
+  2. GUI 스모크 테스트: `MainWindow` 생성, 주요 위젯(Button/Label/Entry/Text/Canvas) 렌더링.
+  3. `ptksh`, `widget`, `gedi` 데모 실행.
+  4. 다중 Perl 버전(가능 시 5.40/5.44) 빌드 매트릭스.
+- **완료 기준**: 기준 테스트 전부 통과 + 신규 스모크 통과.
+
+### Phase 7 — 패키징 및 릴리스
+
+- **목표**: 재사용 가능한 산출물 정리.
+- **작업**:
+  1. 포팅 패치를 `git` 커밋 단위로 정리 (Phase별 커밋).
+  2. `perl-tk-porting.md` 갱신: "우회 빌드" → "C11 포팅 빌드"로 재작성.
+  3. (선택) 포크 저장소 + CPAN 재배포 검토 (네임스페이스 `Tk::C11` 등).
+- **완료 기준**: 패치셋이 재현 가능하게 정리되고 문서가 갱신됨.
+
+---
+
+## 5. 파일 분류 체크리스트 (인벤토리 기준)
+
+Phase 0에서 확정하되, 현재 알려진 범위를 우선 정리한다.
+
+### 5.1 빌드/검출
+| 파일 | 상태 | 조치 |
+|---|---|---|
+| `Makefile.PL` | 번들 빌드 포함 | 시스템 lib 강제 |
+| `myConfig` | 구식 검출 | 버전 기반 단순화 |
+| `Tk/MMtry.pm`, `Tk/MMutil.pm` | warning-as-error 오판 | gnu11 기본 + 테스트 파일 C11화 |
+| `config/*.c` (pregcomp2, regexp511, pmop, perlrx 등) | 구식 타입 | 재작성 |
+
+### 5.2 코어 XS (최상위)
+| 파일 | 문제 |
+|---|---|
+| `Tk.xs` | `_ANSI_ARGS_`, 타입 캐스트 |
+| `tkGlue.c` | `pregcomp`, `regexp`→`REGEXP`, `pmop` |
+| `tkGlue_f.c`, `chnGlue.c`, `encGlue.c`, `evtGlue.c`, `objGlue.c`, `tixGlue.c`, `tkWin32Dll.c` | K&R/타입 점검 |
+
+### 5.3 pTk (Tcl/Tk C 코어)
+| 파일 | 문제 |
+|---|---|
+| `pTk/ClientWin.c` | K&R `TryChildren` |
+| `pTk/Lang_f.c` | K&R |
+| `pTk/Xlib_f.c` | `XKeycodeToKeysym` 타입, deprecated |
+
+### 5.4 Xlib 바인딩
+| 파일 | 문제 |
+|---|---|
+| `Xlib/Xlib_f.c` | 함수 포인터 테이블 타입 |
+| `Xlib/X.xs` | `_ANSI_ARGS_` |
+
+### 5.5 번들 라이브러리 (제거 대상)
+| 디렉토리 | 조치 |
+|---|---|
+| `JPEG/` | 시스템 libjpeg 사용 |
+| `PNG/` | 시스템 libpng 사용 |
+| `zlib/` | 시스템 zlib 사용 |
+
+---
+
+## 6. 리스크와 대안
+
+| 리스크 | 영향 | 완화 |
+|---|---|---|
+| Perl 내부 API가 또 변경될 수 있음 | 매 Perl 마이너 버전마다 재포팅 필요 | 버전 조건부 최소화, 코어 API 대신 공개 API 사용 |
+| pTk(Tcl/Tk 코어) 방대함 | C 표준 현대화 작업량 큼 | 기계적 변환 + 단계별 검증 |
+| 미관리 모듈이라 업스트림 병합 불가 | 포크 유지보수 부담 | fork로 명시, 문서화 |
+| Tcl/Tk 이벤트 루프와 Perl 스레드/최신 API 충돌 | 런타임 불안정 | 스모크 테스트 확대 |
+
+### 대안 검토
+
+1. **우회 빌드 유지** (현재 상태): 플래그로 빌드만 함. 유지보수 불안정.
+2. **C11 소스 포팅** (본 계획): 안정적·재현 가능. 작업량 큼.
+3. **대체 모듈 사용**: `Tkx`(Tcl/Tk 바인딩), `Prima`, `GTK` 계열. 기능 마이그레이션 필요.
+
+→ 본 계획은 **2번(C11 소스 포팅)**을 채택하되, Phase 6 검증에서 3번 대안을
+병행 평가한다.
+
+---
+
+## 7. 우선순위와 일정(제안)
+
+| 순위 | Phase | 핵심 산출물 |
+|---|---|---|
+| P0 | Phase 0, 1 | 기준 빌드 + 빌드 시스템 정비 |
+| P0 | Phase 2, 3 | C11 문법 + Perl API (빌드 성공의 핵심) |
+| P1 | Phase 4, 5 | X11 + 클린 빌드 |
+| P1 | Phase 6 | 테스트/검증 |
+| P2 | Phase 7 | 패키징/릴리스 |
+
+---
+
+## 8. 산출물
+
+- `Tk/` 디렉토리 내:
+  - 포팅된 소스 (패치셋 또는 포크 저장소)
+  - `PORTING-PLAN.md` (본 문서)
+  - `INVENTORY.md` (Phase 0 파일 인벤토리)
+  - `BUILD.md` (C11 빌드 방법)
+  - `TEST-REPORT.md` (Phase 6 결과)
+- `perl-tk-porting.md` 갱신 (우회 → C11 포팅)
