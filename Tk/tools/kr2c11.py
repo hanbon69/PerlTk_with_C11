@@ -1,0 +1,151 @@
+#!/usr/bin/env python3
+"""
+K&R → C11 함수 프로토타입 변환기 (Perl/Tk 포팅 도구)
+
+Perl::Tk 804.036의 mTk/*.c 소스에 있는 K&R 함수 정의를 C11 프로토타입으로 변환한다.
+
+K&R:
+    Window XmuClientWindow (dpy, win)
+        Display *dpy;
+        Window win;
+    {
+
+C11:
+    Window XmuClientWindow (Display *dpy, Window win)
+    {
+
+사용법:
+    python3 kr2c11.py FILE.c ...      # 파일(들)을 제자리 변환
+    python3 kr2c11.py --check DIR     # 변환 대상 검출만 (변경 없음)
+"""
+import re
+import sys
+import os
+
+# K&R 헤더: NAME(param1, param2, ...)  — 괄호 안에 타입(별표/키워드)이 없음
+HEADER = re.compile(
+    r'^(\s*[A-Za-z_]\w*(?:[ *]+[A-Za-z_]\w*)*\s*\()'   # (1) 이름 부분: "Window TryChildren ("
+    r'([A-Za-z_]\w*(?:\s*,\s*[A-Za-z_]\w*)*)'            # (2) 매개변수 이름 목록
+    r'(\s*\))\s*$'                                        # (3) 닫는 괄호
+)
+
+
+def build_prototype(params, decl_lines):
+    """매개변수 이름 목록과 타입 선언 줄들로부터 C11 프로토타입 문자열을 만든다.
+
+    각 선언은 "TYPE NAME[, NAME...];" 형태. 쉼표로 나눠 (type, name) 쌍을 만들고,
+    매개변수 이름 순서대로 타입을 매칭한다. 처리 못 하면 None.
+    """
+    pairs = []  # (type, name) 순서대로
+    for dl in decl_lines:
+        dl = dl.strip().rstrip(';').strip()
+        if not dl:
+            continue
+        segs = [s.strip() for s in dl.split(',') if s.strip()]
+        base_type = None
+        for idx, seg in enumerate(segs):
+            toks = seg.split()
+            if not toks:
+                return None
+            name_tok = toks[-1]
+            stars = ''
+            while name_tok.startswith('*'):
+                stars += '*'
+                name_tok = name_tok[1:]
+            if not name_tok:
+                return None
+            # 배열([])·함수 포인터는 보수적으로 건너뛴다
+            if '[' in name_tok or '(' in name_tok:
+                return None
+            type_prefix = ' '.join(toks[:-1])
+            if idx == 0:
+                base_type = type_prefix
+                full_type = (type_prefix + ' ' + stars).strip() if type_prefix else stars
+            else:
+                full_type = ((base_type or '') + ' ' + stars).strip()
+            pairs.append((full_type, name_tok))
+
+    name_to_type = {}
+    for t, name in pairs:
+        name_to_type[name] = t
+
+    result = []
+    for p in params:
+        if p not in name_to_type:
+            return None  # 매개변수 타입을 찾지 못함
+        t = name_to_type[p]
+        result.append(f"{t} {p}".strip() if t else p)
+    return ', '.join(result)
+
+
+def convert_text(text):
+    lines = text.splitlines(keepends=True)
+    out = []
+    i = 0
+    n = len(lines)
+    count = 0
+    while i < n:
+        line = lines[i]
+        stripped = line.rstrip('\r\n')
+        m = HEADER.match(stripped)
+        if m and m.group(2):
+            params = [x.strip() for x in m.group(2).split(',')]
+            # 다음 줄들: 타입 선언(';'로 끝나는)들
+            j = i + 1
+            decl_lines = []
+            while j < n:
+                dl = lines[j].rstrip('\r\n').strip()
+                if dl == '':
+                    break
+                if dl.endswith(';'):
+                    decl_lines.append(dl)
+                    j += 1
+                else:
+                    break
+            # 그 다음이 '{' 이어야 함수 정의
+            if j < n and lines[j].strip() == '{' and decl_lines:
+                proto = build_prototype(params, decl_lines)
+                if proto is not None:
+                    indent = ' ' * (len(stripped) - len(stripped.lstrip()))
+                    out.append(f"{indent}{m.group(1)}{proto}{m.group(3)}\n")
+                    count += 1
+                    i = j  # '{' 줄로 이동 (선언 줄들 건너뜀)
+                    continue
+        out.append(line)
+        i += 1
+    return ''.join(out), count
+
+
+def main():
+    args = sys.argv[1:]
+    check_only = '--check' in args
+    args = [a for a in args if a != '--check']
+
+    total = 0
+    for path in args:
+        if os.path.isdir(path):
+            files = []
+            for dp, _, fn in os.walk(path):
+                for f in fn:
+                    if f.endswith('.c'):
+                        files.append(os.path.join(dp, f))
+        else:
+            files = [path]
+
+        for f in sorted(files):
+            with open(f, encoding='utf-8', errors='replace') as fh:
+                text = fh.read()
+            new, cnt = convert_text(text)
+            if cnt:
+                total += cnt
+                if check_only:
+                    print(f"{cnt:4d}  {f}")
+                else:
+                    with open(f, 'w', encoding='utf-8') as fh:
+                        fh.write(new)
+                    print(f"변환 {cnt:4d}  {f}")
+    print(f"합계: {total}개 K&R 함수")
+
+
+if __name__ == '__main__':
+    main()
