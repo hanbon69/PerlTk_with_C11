@@ -1062,10 +1062,7 @@ SplitMacPath(path)
  */
 
 Tcl_Obj*
-Tcl_FSJoinToPath(basePtr, objc, objv)
-    Tcl_Obj *basePtr;
-    int objc;
-    Tcl_Obj *CONST objv[];
+Tcl_FSJoinToPath(Tcl_Obj * basePtr, int objc, Tcl_Obj *CONST objv[])
 {
     int i;
     Tcl_Obj *lobj, *ret;

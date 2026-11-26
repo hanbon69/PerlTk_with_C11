@@ -161,14 +161,7 @@ static struct sset *pickss _ANSI_ARGS_((struct vars *, struct dfa *, chr *, chr 
  ^					size_t, regmatch_t [], int);
  */
 int
-exec(re, string, len, details, nmatch, pmatch, flags)
-regex_t *re;
-CONST chr *string;
-size_t len;
-rm_detail_t *details;
-size_t nmatch;
-regmatch_t pmatch[];
-int flags;
+exec(regex_t * re, CONST chr * string, size_t len, rm_detail_t * details, size_t nmatch, regmatch_t pmatch[], int flags)
 {
 	struct vars var;
 	register struct vars *v = &var;

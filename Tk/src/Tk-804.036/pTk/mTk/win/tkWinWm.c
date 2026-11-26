@@ -7296,12 +7296,7 @@ TkWinSetForegroundWindow(TkWindow * winPtr)
 
 
 static int
-WmIconimageCmd(tkwin, winPtr, interp, objc, objv)
-Tk_Window tkwin;
-TkWindow *winPtr;
-Tcl_Interp *interp;
-int objc;
-Tcl_Obj *CONST objv[];
+WmIconimageCmd(Tk_Window tkwin, TkWindow * winPtr, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
     register WmInfo *wmPtr = winPtr->wmInfoPtr;
 	Pixmap pixmap;
@@ -7349,12 +7344,7 @@ Tcl_Obj *CONST objv[];
 
 
 static int
-WmWrapperCmd(tkwin, winPtr, interp, objc, objv)
-Tk_Window tkwin;
-TkWindow *winPtr;
-Tcl_Interp *interp;
-int objc;
-Tcl_Obj *CONST objv[];
+WmWrapperCmd(Tk_Window tkwin, TkWindow * winPtr, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
     register WmInfo *wmPtr = winPtr->wmInfoPtr;
 

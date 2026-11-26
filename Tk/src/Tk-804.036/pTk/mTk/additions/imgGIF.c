@@ -628,10 +628,7 @@ ReadGIFHeader(handle, widthPtr, heightPtr)
  */
 
 static int
-ReadColorMap(handle, number, buffer)
-     MFile *handle;
-     int number;
-     unsigned char buffer[MAXCOLORMAPSIZE][4];
+ReadColorMap(MFile * handle, int number, unsigned char buffer[MAXCOLORMAPSIZE][4])
 {
 	int i;
 	unsigned char rgb[3];
@@ -1294,9 +1291,7 @@ color(int red, int green, int blue)
 
 
 static int
-nuevo(red, green, blue, mapa)
-    int red,green,blue;
-    unsigned char mapa[MAXCOLORMAPSIZE][3];
+nuevo(int red, int green, int blue, unsigned char mapa[MAXCOLORMAPSIZE][3])
 {
     int x;
     for (x=(alphaOffset != 0);x<num;x++) {
@@ -1309,9 +1304,7 @@ nuevo(red, green, blue, mapa)
 }
 
 static int
-savemap(blockPtr,mapa)
-    Tk_PhotoImageBlock *blockPtr;
-    unsigned char mapa[MAXCOLORMAPSIZE][3];
+savemap(Tk_PhotoImageBlock * blockPtr, unsigned char mapa[MAXCOLORMAPSIZE][3])
 {
     unsigned char  *colores;
     int x,y;
@@ -1378,8 +1371,7 @@ ReadValue()
  * number of colors ( ex: 256 colors => 7 ).
  */
 static int
-no_bits( colors )
-int colors;
+no_bits(int colors)
 {
     register int bits = 0;
 
@@ -1743,10 +1735,7 @@ static void rl_flush()
 }
 
 
-static void compress( init_bits, handle, readValue )
-    int init_bits;
-    MFile *handle;
-    ifunptr readValue;
+static void compress(int init_bits, MFile * handle, ifunptr readValue)
 {
  int c;
 

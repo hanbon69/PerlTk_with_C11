@@ -341,11 +341,7 @@ RemapWindowWhenIdle(Tix_MwmInfo * wmPtr)
  *
  */
 static
-int SetMwmDecorations(interp, wmPtr, argc, argv)
-    Tcl_Interp *interp;
-    Tix_MwmInfo*wmPtr;
-    int 	argc;
-    char     ** argv;
+int SetMwmDecorations(Tcl_Interp *interp, Tix_MwmInfo *wmPtr, int argc, char **argv)
 {
     int			i;
     int			decor;
@@ -647,12 +643,7 @@ static void ResetProtocols(ClientData clientData)
 
 
 static
-int SetMwmTransientFor(interp, wmPtr, mainWindow, argc, argv)
-    Tcl_Interp *interp;
-    Tix_MwmInfo*wmPtr;
-    TkWindow   *mainWindow;
-    int 	argc;
-    char     ** argv;
+int SetMwmTransientFor(Tcl_Interp *interp, Tix_MwmInfo *wmPtr, TkWindow *mainWindow, int argc, char **argv)
 {
     Atom 	transfor_atom;
     TkWindow  *	master;
@@ -808,9 +799,7 @@ GetMwmProtocol(Tcl_Interp * interp, Tix_MwmInfo * wmPtr, Atom protocol)
 
 
 static int
-IsMwmRunning(interp, wmPtr)
-    Tcl_Interp *interp;
-    Tix_MwmInfo*wmPtr;
+IsMwmRunning(Tcl_Interp *interp, Tix_MwmInfo *wmPtr)
 {
     Atom motif_wm_info_atom;
     Atom actual_type;

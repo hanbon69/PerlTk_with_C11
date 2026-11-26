@@ -530,11 +530,7 @@ ImgReadInit(data, c, handle)
  */
 
 #ifdef ALLOW_B64
-int tob64(clientData, interp, argc, objv)
-    ClientData clientData;
-    Tcl_Interp *interp;
-    int argc;
-    Tcl_Obj *CONST objv[];
+int tob64(ClientData clientData, Tcl_Interp * interp, int argc, Tcl_Obj *CONST objv[])
 {
     Tcl_DString dstring;
     MFile handle;
@@ -588,11 +584,7 @@ int tob64(clientData, interp, argc, objv)
  *-------------------------------------------------------------------------
  */
 
-int fromb64(clientData, interp, argc, objv)
-    ClientData clientData;
-    Tcl_Interp *interp;
-    int argc;
-    Tcl_Obj *CONST objv[];
+int fromb64(ClientData clientData, Tcl_Interp * interp, int argc, Tcl_Obj *CONST objv[])
 {
     MFile handle;
     Tcl_Channel chan;

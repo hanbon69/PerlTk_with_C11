@@ -5795,9 +5795,7 @@ CanvasSetOrigin(canvasPtr, xOrigin, yOrigin)
  */
 /* ARGSUSED */
 static CONST char **
-GetStringsFromObjs(argc, objv)
-    int argc;
-    Tcl_Obj *CONST objv[];
+GetStringsFromObjs(int argc, Tcl_Obj *CONST objv[])
 {
     register int i;
     CONST char **argvv;

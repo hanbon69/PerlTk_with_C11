@@ -23,10 +23,11 @@ import sys
 import os
 
 # K&R 헤더: NAME(param1, param2, ...)  — 괄호 안에 타입(별표/키워드)이 없음
+# 괄호 내부 공백(예: "( stack, elem )")도 허용
 HEADER = re.compile(
     r'^(\s*[A-Za-z_]\w*(?:[ *]+[A-Za-z_]\w*)*\s*\()'   # (1) 이름 부분: "Window TryChildren ("
-    r'([A-Za-z_]\w*(?:\s*,\s*[A-Za-z_]\w*)*)'            # (2) 매개변수 이름 목록
-    r'(\s*\))\s*$'                                        # (3) 닫는 괄호
+    r'\s*([A-Za-z_]\w*(?:\s*,\s*[A-Za-z_]\w*)*)\s*'     # (2) 매개변수 이름 목록
+    r'(\))\s*$'                                          # (3) 닫는 괄호
 )
 
 
@@ -36,7 +37,7 @@ def build_prototype(params, decl_lines):
     각 선언은 "TYPE NAME[, NAME...];" 형태. 쉼표로 나눠 (type, name) 쌍을 만들고,
     매개변수 이름 순서대로 타입을 매칭한다. 처리 못 하면 None.
     """
-    pairs = []  # (type, name) 순서대로
+    items = []  # (type, name, array_suffix) 순서대로
     for dl in decl_lines:
         dl = dl.strip().rstrip(';').strip()
         if not dl:
@@ -52,29 +53,35 @@ def build_prototype(params, decl_lines):
             while name_tok.startswith('*'):
                 stars += '*'
                 name_tok = name_tok[1:]
-            if not name_tok:
-                return None
-            # 배열([])·함수 포인터는 보수적으로 건너뛴다
-            if '[' in name_tok or '(' in name_tok:
-                return None
+            # 배열 차원([])은 이름 뒤로 분리
+            array = ''
+            while name_tok.endswith(']'):
+                lb = name_tok.rfind('[')
+                if lb < 0:
+                    return None
+                array = name_tok[lb:] + array
+                name_tok = name_tok[:lb]
+            if not name_tok or '(' in name_tok:
+                return None  # 함수 포인터는 건너뛴다
             type_prefix = ' '.join(toks[:-1])
             if idx == 0:
                 base_type = type_prefix
-                full_type = (type_prefix + ' ' + stars).strip() if type_prefix else stars
+                t = (type_prefix + ' ' + stars).strip() if type_prefix else stars
             else:
-                full_type = ((base_type or '') + ' ' + stars).strip()
-            pairs.append((full_type, name_tok))
+                t = ((base_type or '') + ' ' + stars).strip()
+            items.append((t, name_tok, array))
 
-    name_to_type = {}
-    for t, name in pairs:
-        name_to_type[name] = t
+    name_to = {}
+    for t, name, array in items:
+        name_to[name] = (t, array)
 
     result = []
     for p in params:
-        if p not in name_to_type:
+        if p not in name_to:
             return None  # 매개변수 타입을 찾지 못함
-        t = name_to_type[p]
-        result.append(f"{t} {p}".strip() if t else p)
+        t, array = name_to[p]
+        s = (f"{t} {p}".strip() if t else p) + array
+        result.append(s)
     return ', '.join(result)
 
 

@@ -2279,10 +2279,7 @@ Tix_GrSetSite(clientData, interp, argc, argv)
  *----------------------------------------------------------------------
  */
 void
-Tix_GrAddChangedRect(wPtr, changedRect, isSite)
-    WidgetPtr wPtr;
-    int changedRect[2][2];
-    int isSite;
+Tix_GrAddChangedRect(WidgetPtr wPtr, int changedRect[2][2], int isSite)
 {
     int rect[2][2];
     int visible;
@@ -2716,10 +2713,7 @@ static void Tix_GrDrawBackground(WidgetPtr wPtr, RenderInfo * riPtr, Drawable dr
 }
 
 static void
-Tix_GrComputeSubSelection(wPtr, rect, offs)
-    WidgetPtr wPtr;
-    int rect[2][2];
-    int offs[2];
+Tix_GrComputeSubSelection(WidgetPtr wPtr, int rect[2][2], int offs[2])
 {
     int iMin, iMax, jMin, jMax;
     Tix_ListIterator li;

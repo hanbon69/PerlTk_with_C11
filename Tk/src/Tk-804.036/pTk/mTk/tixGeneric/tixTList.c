@@ -1721,9 +1721,7 @@ static int Tix_TLGetAt(WidgetPtr wPtr, Tcl_Interp * interp, char * spec, int * a
     return TCL_OK;
 }
 
-static int Tix_TLGetNearest(wPtr, posn)
-    WidgetPtr wPtr;
-    int posn[2];
+static int Tix_TLGetNearest(WidgetPtr wPtr, int posn[2])
 {
     int i, j, index;
     int maxX, maxY;

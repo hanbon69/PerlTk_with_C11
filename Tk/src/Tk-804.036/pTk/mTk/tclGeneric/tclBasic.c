@@ -2125,9 +2125,7 @@ Tcl_SetCommandInfo(interp, cmdName, infoPtr)
  */
 
 int
-Tcl_SetCommandInfoFromToken( cmd, infoPtr )
-    Tcl_Command cmd;
-    CONST Tcl_CmdInfo* infoPtr;
+Tcl_SetCommandInfoFromToken(Tcl_Command cmd, CONST Tcl_CmdInfo* infoPtr)
 {
     Command* cmdPtr;		/* Internal representation of the command */
 
@@ -2209,9 +2207,7 @@ Tcl_GetCommandInfo(interp, cmdName, infoPtr)
  */
 
 int
-Tcl_GetCommandInfoFromToken( cmd, infoPtr )
-    Tcl_Command cmd;
-    Tcl_CmdInfo* infoPtr;
+Tcl_GetCommandInfoFromToken(Tcl_Command cmd, Tcl_CmdInfo* infoPtr)
 {
 
     Command* cmdPtr;		/* Internal representation of the command */
@@ -4978,14 +4974,7 @@ Tcl_CreateTrace(interp, level, proc, clientData)
  */
 
 static int
-StringTraceProc( clientData, interp, level, command, commandInfo, objc, objv )
-    ClientData clientData;
-    Tcl_Interp* interp;
-    int level;
-    CONST char* command;
-    Tcl_Command commandInfo;
-    int objc;
-    Tcl_Obj *CONST *objv;
+StringTraceProc(ClientData clientData, Tcl_Interp* interp, int level, CONST char* command, Tcl_Command commandInfo, int objc, Tcl_Obj *CONST * objv)
 {
     StringTraceData* data = (StringTraceData*) clientData;
     Command* cmdPtr = (Command*) commandInfo;
@@ -5037,8 +5026,7 @@ StringTraceProc( clientData, interp, level, command, commandInfo, objc, objv )
  */
 
 static void
-StringTraceDeleteProc( clientData )
-    ClientData clientData;
+StringTraceDeleteProc(ClientData clientData)
 {
     ckfree( (char*) clientData );
 }

@@ -24,9 +24,7 @@
  *    None.
  */
 
-void TkUndoPushStack ( stack, elem )
-    TkUndoAtom ** stack;
-    TkUndoAtom *  elem;
+void TkUndoPushStack (TkUndoAtom ** stack, TkUndoAtom * elem)
 {
     elem->next = *stack;
     *stack = elem;
@@ -44,8 +42,7 @@ void TkUndoPushStack ( stack, elem )
  *    None.
  */
 
-TkUndoAtom * TkUndoPopStack ( stack )
-    TkUndoAtom ** stack ;
+TkUndoAtom * TkUndoPopStack (TkUndoAtom ** stack)
 {
     TkUndoAtom * elem = NULL;
     if (*stack != NULL ) {
@@ -67,8 +64,7 @@ TkUndoAtom * TkUndoPopStack ( stack )
  *    None.
  */
 
-int TkUndoInsertSeparator ( stack )
-    TkUndoAtom ** stack;
+int TkUndoInsertSeparator (TkUndoAtom ** stack)
 {
     TkUndoAtom * separator;
 
@@ -264,8 +260,7 @@ void TkUndoFreeStack ( stack )
  *    None.
  */
 
-void TkUndoInsertUndoSeparator ( stack )
-    TkUndoRedoStack * stack;
+void TkUndoInsertUndoSeparator (TkUndoRedoStack * stack)
 {
 /*    TkUndoAtom * elem;
     TkUndoAtom * prevelem;
@@ -308,8 +303,7 @@ void TkUndoInsertUndoSeparator ( stack )
  *    None.
  */
 
-int TkUndoRevert ( stack )
-    TkUndoRedoStack * stack;
+int TkUndoRevert (TkUndoRedoStack * stack)
 {
     TkUndoAtom * elem;
 
@@ -359,8 +353,7 @@ int TkUndoRevert ( stack )
  *    None.
  */
 
-int TkUndoApply ( stack )
-    TkUndoRedoStack * stack;
+int TkUndoApply (TkUndoRedoStack * stack)
 {
     TkUndoAtom *elem;
 

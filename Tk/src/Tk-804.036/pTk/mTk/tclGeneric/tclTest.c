@@ -1237,8 +1237,7 @@ ObjTraceProc( clientData, interp, level, command, token, objc, objv )
 }
 
 static void
-ObjTraceDeleteProc( clientData )
-    ClientData clientData;
+ObjTraceDeleteProc(ClientData clientData)
 {
     int * intPtr = (int *) clientData;
     *intPtr = 1;		/* Record that the trace was deleted */
@@ -5935,11 +5934,7 @@ TestGetIndexFromObjStructObjCmd(dummy, interp, objc, objv)
  */
 
 static int
-TestFilesystemObjCmd(dummy, interp, objc, objv)
-    ClientData dummy;
-    Tcl_Interp *interp;
-    int		objc;
-    Tcl_Obj	*CONST objv[];
+TestFilesystemObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
     int res, boolVal;
     char *msg;
@@ -6279,11 +6274,7 @@ static Tcl_Obj *tempFile = NULL;
  * Finally: this fs can only be used from one interpreter.
  */
 static int
-TestSimpleFilesystemObjCmd(dummy, interp, objc, objv)
-    ClientData dummy;
-    Tcl_Interp *interp;
-    int		objc;
-    Tcl_Obj	*CONST objv[];
+TestSimpleFilesystemObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
     int res, boolVal;
     char *msg;
@@ -6429,11 +6420,7 @@ SimpleListVolumes(void)
  * Used to check correct string-length determining in Tcl_NumUtfChars
  */
 static int
-TestNumUtfCharsCmd(clientData, interp, objc, objv)
-    ClientData clientData;
-    Tcl_Interp *interp;
-    int objc;
-    Tcl_Obj *CONST objv[];
+TestNumUtfCharsCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
     if (objc > 1) {
 	int len = -1;

@@ -682,10 +682,7 @@ ReadGIFHeader(chan, widthPtr, heightPtr)
  */
 
 static int
-ReadColorMap(chan, number, buffer)
-    Tcl_Channel chan;
-    int number;
-    unsigned char buffer[MAXCOLORMAPSIZE][4];
+ReadColorMap(Tcl_Channel chan, int number, unsigned char buffer[MAXCOLORMAPSIZE][4])
 {
     int i;
     unsigned char rgb[3];
@@ -1555,11 +1552,7 @@ CommonWriteGIF(Tcl_Interp * interp, Tcl_Channel handle, Tcl_Obj * format, Tk_Pho
 }
 
 static int
-color(red, green, blue, mapa)
-    int red;
-    int green;
-    int blue;
-    unsigned char mapa[MAXCOLORMAPSIZE][3];
+color(int red, int green, int blue, unsigned char mapa[MAXCOLORMAPSIZE][3])
 {
     int x;
     for (x=(alphaOffset != 0) ; x<=MAXCOLORMAPSIZE ; x++) {
@@ -1573,9 +1566,7 @@ color(red, green, blue, mapa)
 
 
 static int
-nuevo(red, green, blue, mapa)
-    int red,green,blue;
-    unsigned char mapa[MAXCOLORMAPSIZE][3];
+nuevo(int red, int green, int blue, unsigned char mapa[MAXCOLORMAPSIZE][3])
 {
     int x = (alphaOffset != 0);
     for (; x<=num ; x++) {
@@ -1588,9 +1579,7 @@ nuevo(red, green, blue, mapa)
 }
 
 static void
-savemap(blockPtr,mapa)
-    Tk_PhotoImageBlock *blockPtr;
-    unsigned char mapa[MAXCOLORMAPSIZE][3];
+savemap(Tk_PhotoImageBlock * blockPtr, unsigned char mapa[MAXCOLORMAPSIZE][3])
 {
     unsigned char *colores;
     int x,y;

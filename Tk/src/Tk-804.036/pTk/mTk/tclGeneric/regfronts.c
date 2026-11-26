@@ -56,12 +56,7 @@ regcomp(regex_t * re, CONST char * str, int flags)
  - regexec - execute regular expression
  */
 int
-regexec(re, str, nmatch, pmatch, flags)
-regex_t *re;
-CONST char *str;
-size_t nmatch;
-regmatch_t pmatch[];
-int flags;
+regexec(regex_t * re, CONST char * str, size_t nmatch, regmatch_t pmatch[], int flags)
 {
 	CONST char *start;
 	size_t len;
