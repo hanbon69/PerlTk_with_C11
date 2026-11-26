@@ -15,7 +15,7 @@
 |---|---|---|
 | 0 준비 | ✅ 완료 | 업스트림 소스 + `INVENTORY.md` |
 | 1 빌드 시스템 | ✅ 완료 | 검출 정상화 + 번들 폴백 + myConfig 단순화 + .gitignore |
-| 2 C 표준 현대화 | ⏳ 대기 | — |
+| 2 C 표준 현대화 | ✅ 완료 | K&R→C11 변환 + 암시적 int 제거 |
 | 3 Perl API 호환 | ⏳ 대기 | — |
 | 4 X11 호환 | ⏳ 대기 | — |
 | 5 클린 빌드 | ⏳ 대기 | — |
@@ -35,6 +35,23 @@
 **검증**: `perl Makefile.PL` 패치 없이 `USE_PREGCOMP_31027`/`USE_REGEXP_511`/
 `USE_NEWSTYLE_REGEXP_STRUCT` 올바르게 검출, `HAS_PMOP_EXTRA_FLAGS` 미정의.
 번들 jpeg 6b/png 1.2.12/zlib 1.2.3 모두 GCC 15에서 빌드 확인.
+
+### Phase 2 완료 내역
+
+| 변경 | 내용 |
+|---|---|
+| K&R → C11 프로토타입 | `kr2c11.py`로 mTk 전역 변환 (주석·배열·공백 처리) |
+| 암시적 int 제거 | `TkCurrentTime`·`TileImageChanged` 등 파라미터·반환 타입 명시 |
+| POSIX 헤더 | `tkUnixPort.h`에 `#include <strings.h>` 추가 |
+
+**검증**: `-std=gnu11`로 A축 우회 플래그(`-Wno-implicit-int`·`-Wno-implicit-function-declaration`)
+없이 빌드 성공 + 스모크 테스트 통과.
+
+**잔여(의도적 스킵)**: 가변인자(`va_alist`) 2개, `#ifdef` 조건부 시그니처 소수.
+이들은 C11에서 폐기 예정(obsolescent)이지만 여전히 유효하며, 수동 변환이 필요하다(Phase 5).
+
+**결정**: `_ANSI_ARGS_` 매크로는 **유지**. 빌드 시스템(`mkVFunc`)이 이를 마커로 파싱하므로
+제거하면 `tk.h` 파싱이 깨진다. C11(`__STDC__`)에서 정상 확장되므로 정확성 문제도 없다.
 
 ---
 
