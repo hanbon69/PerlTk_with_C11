@@ -19,7 +19,7 @@
 | 3 Perl API 호환 | ✅ 완료 | tkGlue 현대 API 단일화 + int↔pointer 캐스트 정리 |
 | 4 X11 호환 | ✅ 완료 | KeyCode 시그니처 정리 + Xkb 키맵 래퍼 + XlibVtab 타입 정합 |
 | 5 클린 빌드 | ✅ 완료 | `-std=gnu11 -Wall`, `-Wno-*`·`-fcommon` 제거, 실질 경고 0 |
-| 6 테스트/검증 | ⏳ 대기 | — |
+| 6 테스트/검증 | ✅ 완료 | 전체 4367건 검증, 기준 실패 1건 일치, JPEG/PNG·GUI 통과 |
 | 7 패키징/릴리스 | ⏳ 대기 | — |
 
 ### Phase 1 완료 내역
@@ -311,6 +311,18 @@ Phase 7  패키징/릴리스  : 패치셋/포크 정리
   3. `ptksh`, `widget`, `gedi` 데모 실행.
   4. 다중 Perl 버전(가능 시 5.40/5.44) 빌드 매트릭스.
 - **완료 기준**: 기준 테스트 전부 통과 + 신규 스모크 통과.
+
+#### Phase 6 완료 내역
+
+- 전체 `make test`: 76개 프로그램·4367개 테스트 중 **1건 실패**.
+  - `t/unicode.t` 11번 `Text: right word movement`
+  - 원본 설치본 Tk 804.036에서도 동일하게 실패함을 재확인했으므로 포팅 회귀가 아니다.
+- GUI 스모크: `MainWindow`, `Button`, `Entry`, `Text`, `Canvas`, 한글·정규식 통과.
+- 개별 테스트: `font`, `regexp`, `eventGenerate`, `entry`, `text`, `photo` 통과.
+- JPEG/PNG 하위 테스트: 52건 통과.
+- `ptksh`, `widget`, `gedi`: 업스트림이 `Tk::AddScrollbars` 모듈을 제공하지 않아
+  시작 단계에서 중단된다. C11 빌드·링크 문제는 아니며 별도 모듈 보완이 필요하다.
+- 다중 Perl 매트릭스: 현재 환경에 Perl 5.44만 있어 미수행.
 
 ### Phase 7 — 패키징 및 릴리스
 

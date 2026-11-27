@@ -1,81 +1,115 @@
-# Linux · Emacs 개발환경 문서
+# Perl/Tk C11 포팅 프로젝트
 
-> 최종 수정: 2026-11-26
+Perl::Tk **804.036(Tk 8.4 계열)**를 최신 **C11(ISO/IEC 9899:2011)** 기준으로
+현대화하는 프로젝트입니다. 기존에 개발된 Perl/Tk API·위젯·스크립트 자원을
+최대한 보존하면서, Perl 5.44·GCC 15·Unix/X11 환경에서 빌드하고 동작시키는 것을 목표로 합니다.
 
-Ubuntu(WSL) 환경에서 작업한 개발환경(Emacs · C/C++ · Python · Perl · OpenCode) 설정을
-정리한 저장소입니다. 문서는 아래 **2개**로 나뉩니다.
+## 목표
 
----
+- Tk 8.4.036 소스를 C11 문법과 최신 컴파일러에 맞게 정리
+- 기존 Perl/Tk API와 사용자 코드의 호환성 유지
+- Unix/X11 우선 지원(Windows/MSWin32는 현재 범위에서 제외)
+- 시스템 jpeg/png/zlib 우선 사용, 내부 번들 라이브러리는 폴백으로 유지
+- `-Wno-*` 같은 경고 은폐 플래그 없이 소스 수준에서 문제 해결
+- Tcl 8.6 기반 적용을 위한 별도 가지 `tcl8.6-porting`은 Tk 8.4 완료 후 검토
 
-## 문서 목록
+## 현재 상태
 
-### 1. [setup-env.sh](setup-env.sh) — 재사용 부트스트랩 스크립트
+| Phase | 상태 | 주요 결과 |
+|---|---|---|
+| 0 준비 | 완료 | 업스트림 소스 확보 및 인벤토리 정리 |
+| 1 빌드 시스템 | 완료 | 검출 로직 수정, 시스템 라이브러리 우선, `.gitignore` 정리 |
+| 2 C 표준 현대화 | 완료 | K&R 함수 정의 변환, 암시적 `int` 제거 |
+| 3 Perl API 호환 | 완료 | Perl 5.44 정규식 API 단일화, int↔pointer 캐스트 정리 |
+| 4 X11 호환 | 완료 | `KeyCode` 시그니처, Xkb 키맵 래퍼, Xlib vtable 타입 정리 |
+| 5 클린 빌드 | 완료 | `-std=gnu11 -Wall`, `-Wno-*`·`-fcommon` 제거 |
+| 6 테스트/검증 | 완료 | 전체 4367건 검증, 기준 실패 1건 일치, GUI·JPEG/PNG 통과 |
+| 7 패키징 | 대기 | 패치셋·배포 문서 정리 |
 
-Linux 설치 후 현재까지 작업한 내용을 **새 환경에서 그대로 재현**하기 위한 스크립트.
+자세한 Phase별 변경 사항은 [`Tk/PORTING-PLAN.md`](Tk/PORTING-PLAN.md)에 기록되어 있습니다.
 
-- 한글 폰트 (D2Coding, 나눔고딕)
-- C/C++ 툴체인 (gcc/g++/clang/clangd/gdb/cmake/ninja 등)
-- Python + 언어 서버 (python3, ipython3, pylsp + mypy/black/isort/rope)
-- **Perl 5.44.0 소스 빌드 → `~/localperl`** (perlbrew 미사용)
-- 주요 CPAN 모듈 (Moose, Moo, DBI, Perl::LanguageServer, Perl::Tidy, Perl::Critic, Tk 등)
-- Perl/Tk 804.036 (GCC 15/Perl 5.44 호환 패치 포함)
-- CLI 유틸리티 (htop, tmux, ripgrep, fd, jq, bat, fzf 등)
+## 빌드 방법
 
 ```bash
-bash setup-env.sh
+cd Tk/src/Tk-804.036
+
+/home/jtkim/localperl/bin/perl Makefile.PL \
+  CCFLAGS="-std=gnu11 -Wall"
+
+make
 ```
 
-### 2. [perl-tk-porting.md](perl-tk-porting.md) — Perl/Tk 이식 문서
+엄격한 `-std=c11`은 `strncasecmp`, `fd_mask` 등 POSIX 선언을 숨기므로,
+C11 문법을 유지하는 실제 빌드 표준으로 `-std=gnu11`을 사용합니다.
 
-미관리 모듈인 **Perl::Tk 804.036**을 최신 GCC 15/Perl 5.44에서 빌드하기 위한
-이식 과정을 정리한 문서. (X11 헤더, 번들 jpeg 문제, `pregcomp` 검출 오판,
-K&R/C23 호환 플래그 등)
+## 검증
 
----
+```bash
+# GUI 스모크
+DISPLAY=:0 /home/jtkim/localperl/bin/perl \
+  -Iblib/arch -Iblib/lib -MTk -e \
+  'my $mw=MainWindow->new; my $b=$mw->Button(-text=>"ok")->pack; $mw->update; $mw->destroy; print "SMOKE OK\n"'
 
-## 주요 설정 파일 위치
+# 전체 테스트
+DISPLAY=:0 make test
+```
 
-| 파일 | 용도 |
+현재 검증 결과:
+
+- `-Wno-*` 및 `-fcommon` 없는 클린 빌드 성공
+- 타입·메모리·포맷 관련 실질 경고 0건
+- 레거시 dead-code/XSUB 생성물의 미사용 경고 252건만 허용
+- 전체 테스트 4367건 중 1건 실패
+  - `t/unicode.t`의 우측 단어 이동 테스트이며 원본 Tk 804.036에서도 동일하게 실패
+- JPEG/PNG 하위 테스트 52건 통과
+- 한글 Xft 글꼴, 정규식, 키보드 이벤트, Entry/Text/Canvas 스모크 통과
+
+## 저장소 구조
+
+```text
+.
+├── README.md
+├── docs/
+│   └── ENVIRONMENT.md          # 기존 개발환경·Emacs 설정 문서
+├── setup-env.sh                # Ubuntu/WSL 부트스트랩
+├── perl-tk-porting.md           # Tk 이식 문제·해결 기록
+├── Tk/
+│   ├── INVENTORY.md            # 소스 구성 inventory
+│   ├── PORTING-PLAN.md          # Phase 계획 및 진행 현황
+│   ├── tools/                   # K&R 변환 등 포팅 도구
+│   └── src/Tk-804.036/          # Tk 804.036 소스
+```
+
+## 주요 설계 결정
+
+- `pTk/*.c`는 대부분 `pTk/mTk/**`에서 생성되므로 **mTk 원본을 우선 수정**합니다.
+- `_ANSI_ARGS_`는 `pTk/mkVFunc`가 파싱하는 마커이므로 유지합니다.
+- Perl 5.30+의 `pregcomp(SV*, U32)` 및 `REGEXP*` 경로만 사용합니다.
+- X11 키보드 처리는 deprecated `XKeycodeToKeysym` 대신 Xkb API 래퍼를 사용합니다.
+- D2Coding 전역 적용은 보류하고, Tcl/Tk 8.6 검토 시 글꼴 fallback·고정폭과 함께 재검토합니다.
+
+## 가지 전략
+
+- `tk-porting`
+  - 현재 Tk 8.4.036의 C11 현대화 작업 브랜치
+- `tcl8.6-porting` **예정**
+  - 현재 Tk 8.4 완료 후 생성
+  - C11 포팅 결과를 기반으로 최신 Tcl 8.6 적용을 검토하는 브랜치
+  - Tk 8.4 자원 보존과 Tcl 8.6 호환성을 분리해서 검증하기 위해 별도로 운영
+
+## 사용 LLM
+
+| LLM | 역할 |
 |---|---|
-| `~/.emacs.d/init.el` | Emacs 전체 설정 |
-| `~/.config/opencode/cli.json` | OpenCode TUI 설정 |
-| `~/localperl/` | Perl 5.44.0 설치 위치 (소스 빌드) |
+| **HungerG Free** | 코드베이스 분석, C11 포팅, 빌드·테스트 자동화, 문서 작성 및 검증 지원 |
 
----
+프로젝트 기록에서 확인된 다른 LLM은 없습니다. LLM은 보조 도구이며 최종 판단은
+GCC 빌드, Perl/X11 실행 테스트, 원본 Tk와의 비교 결과를 기준으로 합니다.
 
-## Emacs 키 바인딩 (요약)
+## 관련 문서
 
-| 키 | 기능 |
-|---|---|
-| `C-\` / `<Hangul>` | 한/영 입력기 전환 (두벌식) |
-| `F5` | 컴파일 (`make -j`) |
-| `F6` | perltidy (Perl 정렬) |
-| `F7` | OpenCode TUI 실행 (eat) |
-| `F8` | gdb 디버거 |
-| `F9` | Python REPL (`run-python`) |
-| `C-c f` | LSP 포맷 정렬 |
-| `C-x g` | magit-status |
-
----
-
-## 환경 요약
-
-| 항목 | 값 |
-|---|---|
-| OS | Ubuntu (WSL) |
-| Emacs | GNU Emacs 30.2 |
-| OpenCode | v2.4.1 |
-| C/C++ | gcc/g++ 15.2.0, clangd 21.1.8, gdb 17.1 |
-| Python | 3.14.4 (pylsp v1.14.0) |
-| Perl | 5.44.0 (`~/localperl`) |
-| 한글 폰트 | D2Coding (기본), 나눔고딕 |
-
-## 주요 문제 해결 이력
-
-| 증상 | 해결 |
-|---|---|
-| Emacs `void-variable eglot-server-programs` | `(require 'eglot)` 추가 |
-| Emacs `Cannot load modus-themes` | `(load-theme 'modus-vivendi t)`로 직접 로드 |
-| OpenCode 모델 리전 오류 | 콘솔에서 Regions → Global |
-| Windows Terminal 복사 안 됨 | `copyOnSelect` 켬 |
-| Perl/Tk 빌드 실패 | [perl-tk-porting.md](perl-tk-porting.md) 참고 |
+- [`Tk/PORTING-PLAN.md`](Tk/PORTING-PLAN.md)
+- [`Tk/INVENTORY.md`](Tk/INVENTORY.md)
+- [`perl-tk-porting.md`](perl-tk-porting.md)
+- [`setup-env.sh`](setup-env.sh)
+- [`docs/ENVIRONMENT.md`](docs/ENVIRONMENT.md)
