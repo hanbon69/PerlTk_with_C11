@@ -279,12 +279,7 @@ sub EditGrid_format
 		-xon 1 -yon 1 -xoff 0 -yoff 0 -anchor se/
 		);
       }
-    elsif ($area eq 'y-margin')
-      {
-	$w->format('border', $x1, $y1, $x2, $y2, -bg=>$bg{$area},
-		qw/-filled 1 -relief raised -bd 1 -selectbackground gray80/);
-      }
-    else
+    elsif ($area =~ /^(x|y|s)-margin$/)
       {
 	$w->format('border', $x1, $y1, $x2, $y2, -bg=>$bg{$area},
 		qw/-filled 1 -relief raised -bd 1 -selectbackground gray80/);

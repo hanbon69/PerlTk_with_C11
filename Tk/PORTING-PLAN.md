@@ -19,7 +19,7 @@
 | 3 Perl API 호환 | ✅ 완료 | tkGlue 현대 API 단일화 + int↔pointer 캐스트 정리 |
 | 4 X11 호환 | ✅ 완료 | KeyCode 시그니처 정리 + Xkb 키맵 래퍼 + XlibVtab 타입 정합 |
 | 5 클린 빌드 | ✅ 완료 | `-std=gnu11 -Wall`, `-Wno-*`·`-fcommon` 제거, 실질 경고 0 |
-| 6 테스트/검증 | ✅ 완료 | 전체 4368건 통과 + 데모 3종·JPEG/PNG·GUI 검증 |
+| 6 테스트/검증 | ✅ 완료 | 전체 4370건 통과 + 데모 3종·JPEG/PNG·GUI 검증 |
 | 7 패키징/릴리스 | ✅ 완료 | Phase별 커밋 + C11 빌드 스크립트 + 최종 이식 문서 |
 
 ### Phase 1 완료 내역
@@ -230,7 +230,7 @@ Phase 7  패키징/릴리스  : 패치셋/포크 정리
 **후속 해결 내역**:
 - `-Wformat-overflow`/`-Wstringop-overflow`는 Phase 5에서 모두 제거했다.
 - `unicode`·`progbar`·`wm-tcl`의 간헐적 실패는 테스트 동기화와 WM 타이밍 점검 후,
-  Phase 6에서 전체 4368건 통과를 확인했다.
+  Phase 6에서 전체 4370건 통과를 확인했다.
 
 **호환성**: 이제 `pregcomp` 2인자 경로가 유일하므로 최소 Perl 5.22+가 필요하다(목표 5.30~5.44).
 
@@ -312,7 +312,7 @@ Phase 7  패키징/릴리스  : 패치셋/포크 정리
 
 #### Phase 6 완료 내역
 
-- 전체 `make test`: 76개 프로그램·**4368개 테스트 모두 통과**.
+- 전체 `make test`: 76개 프로그램·**4370개 테스트 모두 통과**.
 - `t/unicode.t` 우측 단어 이동 실패를 해결했다.
   - `event generate`는 기본적으로 동기 처리이므로 `-when=>'now'`를 명시했다.
   - 불필요한 `after(100); update`를 제거해 앞선 FBox 타이머가 포커스를 빼앗는 경합을 없앴다.
@@ -322,6 +322,10 @@ Phase 7  패키징/릴리스  : 패치셋/포크 정리
 - `ptksh`, `widget`, `gedi`: 모두 정상 시작·실행 확인(timeout까지 유지).
   - `Tk::Frame`의 `__END__`를 실제 코드 끝으로 이동해 `AddScrollbars` 계열 메서드를 활성화했다.
   - AUTOLOAD 호환을 위해 `Tk/AddScrollbars.pm`을 추가했다.
+- XBM 파서가 데이터 영역의 C 스타일 주석(`/* ... */`, `// ...`)을 건너뛰도록 수정하고,
+  잘못된 데이터에 대해 빈 메시지 대신 명시적인 오류를 반환한다.
+- `TixGrid/tgdemo_edit`의 format 콜백이 정의되지 않은 영역까지 빈 색상으로 처리하지 않도록 수정해
+  검은색 배경과 `unknown color name ""` 오류를 제거했다.
 - 다중 Perl 매트릭스: 현재 환경에 Perl 5.44만 있어 미수행.
 
 ### Phase 7 — 패키징 및 릴리스

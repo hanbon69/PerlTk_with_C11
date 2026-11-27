@@ -87,6 +87,7 @@ Tk_PhotoImageFormat imgFmtXBM = {
 static int	ReadXBMFileHeader _ANSI_ARGS_((ParseInfo *parseInfo,
 			int *widthPtr, int *heightPtr));
 static int	NextBitmapWord _ANSI_ARGS_((ParseInfo *parseInfoPtr));
+static int	ReadBitmapChar _ANSI_ARGS_((ParseInfo *parseInfoPtr, char *chPtr));
 
 /*
  *----------------------------------------------------------------------
@@ -199,7 +200,10 @@ CommonReadXBM(interp, parseInfo, format, imageHandle, destX, destY,
     unsigned char *data, *pixelPtr;
     char *end;
 
-    ReadXBMFileHeader(parseInfo, &fileWidth, &fileHeight);
+    if (!ReadXBMFileHeader(parseInfo, &fileWidth, &fileHeight)) {
+	Tcl_SetResult(interp, "invalid XBM bitmap header", TCL_STATIC);
+	return TCL_ERROR;
+    }
 
     if ((srcX + width) > fileWidth) {
 	width = fileWidth - srcX;
@@ -230,12 +234,14 @@ CommonReadXBM(interp, parseInfo, format, imageHandle, destX, destY,
         for (col = 0; col<(numBytes/32); col++) {
 	    if (NextBitmapWord(parseInfo) != TCL_OK) {
 		ckfree((char *) data);
+		Tcl_SetResult(interp, "truncated XBM bitmap data", TCL_STATIC);
 		return TCL_ERROR;
 	    }
 	    value = (int) strtol(parseInfo->word, &end, 0);
 	    if (end == parseInfo->word) {
-	    	ckfree((char *) data);
-	    	return TCL_ERROR;
+		ckfree((char *) data);
+		Tcl_SetResult(interp, "invalid XBM bitmap data", TCL_STATIC);
+		return TCL_ERROR;
 	    }
 	    for (i=0; i<8; i++) {
 	        *pixelPtr++ = 0;
@@ -365,48 +371,98 @@ ObjReadXBM(interp, data, format, imageHandle, destX, destY,
 /*
  *----------------------------------------------------------------------
  *
- * NextBitmapWord --
+ * ReadBitmapChar --
  *
- *	This procedure retrieves the next word of information (stuff
- *	between commas or white space) from a bitmap description.
+ *	Read one character for the XBM tokenizer, skipping C-style comments.
  *
  * Results:
- *	Returns TCL_OK if all went well.  In this case the next word,
- *	and its length, will be availble in *parseInfoPtr.  If the end
- *	of the bitmap description was reached then TCL_ERROR is returned.
+ *	Returns TCL_OK and stores the character in *chPtr, or TCL_ERROR at EOF.
  *
  * Side effects:
- *	None.
+ *	Advances the bitmap input and treats comments as white space.
  *
  *----------------------------------------------------------------------
  */
 
 static int
+ReadBitmapChar(ParseInfo * parseInfoPtr, char * chPtr)
+{
+    char ch, next;
+    int num;
+
+    for (;;) {
+	num = ImgRead(&parseInfoPtr->handle, &ch, 1);
+	if (num != 1) {
+	    return TCL_ERROR;
+	}
+	if (!isspace(UCHAR(ch)) && (ch != ',')) {
+	    if (ch != '/') {
+		*chPtr = ch;
+		return TCL_OK;
+	    }
+
+	    num = ImgRead(&parseInfoPtr->handle, &next, 1);
+	    if (num != 1) {
+		return TCL_ERROR;
+	    }
+	    if (next == '*') {
+		int previous = 0;
+		do {
+		    num = ImgRead(&parseInfoPtr->handle, &next, 1);
+		    if (num != 1) {
+			return TCL_ERROR;
+		    }
+		    if ((previous == '*') && (next == '/')) {
+			break;
+		    }
+		    previous = next;
+		} while (1);
+		*chPtr = ' ';
+		return TCL_OK;
+	    }
+	    if (next == '/') {
+		do {
+		    num = ImgRead(&parseInfoPtr->handle, &next, 1);
+		    if (num != 1) {
+			return TCL_ERROR;
+		    }
+		} while (next != '\n');
+		*chPtr = ' ';
+		return TCL_OK;
+	    }
+	    return TCL_ERROR;
+	}
+	*chPtr = ch;
+	return TCL_OK;
+    }
+}
+
+/*
+ * Retrieve the next token from an XBM bitmap description.
+ */
+static int
 NextBitmapWord(ParseInfo * parseInfoPtr)
 {
-    char *dst, buf;
-    int num;
+    char *dst, ch;
+    int haveChar;
 
     parseInfoPtr->wordLength = 0;
     dst = parseInfoPtr->word;
 
-    for (num=ImgRead(&parseInfoPtr->handle,&buf,1); isspace(UCHAR(buf)) || (buf == ',');
-	    num=ImgRead(&parseInfoPtr->handle,&buf,1)) {
-	if (num == 0 || buf == EOF) {
+    do {
+	haveChar = (ReadBitmapChar(parseInfoPtr, &ch) == TCL_OK);
+    } while (haveChar && (isspace(UCHAR(ch)) || (ch == ',')));
+    while (haveChar && !isspace(UCHAR(ch)) && (ch != ',')) {
+	if (UCHAR(ch) < ' ' || UCHAR(ch) > '~') {
 	    return TCL_ERROR;
 	}
-    }
-    for ( ; !isspace(UCHAR(buf)) && (buf != ',') && (num != 0);
-	    num=ImgRead(&parseInfoPtr->handle,&buf,1)) {
-	if (UCHAR(buf) < ' ' || UCHAR(buf) > '~') {
-	    return TCL_ERROR;
-	}
-	*dst = buf;
+	*dst = ch;
 	dst++;
 	parseInfoPtr->wordLength++;
-	if (num == 0 || parseInfoPtr->wordLength > MAX_WORD_LENGTH) {
+	if (parseInfoPtr->wordLength > MAX_WORD_LENGTH) {
 	    return TCL_ERROR;
 	}
+	haveChar = (ReadBitmapChar(parseInfoPtr, &ch) == TCL_OK);
     }
 
     if (parseInfoPtr->wordLength == 0) {

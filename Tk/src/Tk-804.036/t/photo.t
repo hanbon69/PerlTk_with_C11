@@ -15,7 +15,7 @@ $numFormats++ unless $@;
 my $mw  = MainWindow->new();
 $mw->geometry('+100+100');
 
-plan tests => (2*(7 * $numFormats) + 2 + 2 + 1 + 2 + 2 + 2 + 2);
+plan tests => (2*(7 * $numFormats) + 2 + 2 + 1 + 2 + 2 + 2 + 2 + 2);
 
 my @files = ();
 
@@ -184,6 +184,20 @@ static char *noname[] = {
 EOF
     like $@, qr{^\QXPM image file is truncated; still 1 line(s) need to be read}, 'Expected error message about truncation';
     ok !$image, "Truncated image was not created";
+}
+
+{
+    my $image = eval { $mw->Photo(-format => 'XBM', -data => <<'EOF') };
+#define comment_width 2
+#define comment_height 2
+static char comment_bits[] = {
+  0xFF, /* first row */ 0x00,
+  0x00, /* second row */ 0xFF,
+};
+EOF
+    is $@, '', 'XBM data with C comments loads';
+    ok $image && $image->width == 2 && $image->height == 2,
+        'XBM data with C comments has correct dimensions';
 }
 
 $mw->after(2500,[destroy => $mw]);

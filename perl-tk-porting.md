@@ -85,12 +85,14 @@ sudo apt install -y \
 
 ### Phase 6 — 검증
 
-- 전체 `make test`: 76개 프로그램·**4368개 테스트 모두 통과**
+- 전체 `make test`: 76개 프로그램·**4370개 테스트 모두 통과**
 - `t/unicode.t`: `-when=>'now'`로 synthetic 키 이벤트를 동기 처리하고
   불필요한 `after(100); update`를 제거해 포커스 경합을 해결
 - `Tk::Frame`: `__END__`를 파일 끝으로 이동해 `AddScrollbars` 계열 구현을 활성화
 - `Tk/AddScrollbars.pm` 호환 모듈 추가로 AUTOLOAD 경로 복구
 - `ptksh`, `widget`, `gedi`, `t/JP.t` 모두 통과
+- XBM 파서: C 스타일 주석을 건너뛰고 잘못된 데이터의 오류 메시지를 명시
+- `TixGrid/tgdemo_edit`: 알 수 없는 format 영역을 무시해 빈 색상·검은색 배경 오류 제거
 - GUI·한글·정규식·키보드·Entry·Text·Canvas 스모크 통과
 - JPEG/PNG 하위 테스트 52건 통과
 

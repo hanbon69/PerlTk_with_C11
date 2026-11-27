@@ -23,7 +23,7 @@ Perl::Tk **804.036(Tk 8.4 계열)**를 최신 **C11(ISO/IEC 9899:2011)** 기준�
 | 3 Perl API 호환 | 완료 | Perl 5.44 정규식 API 단일화, int↔pointer 캐스트 정리 |
 | 4 X11 호환 | 완료 | `KeyCode` 시그니처, Xkb 키맵 래퍼, Xlib vtable 타입 정리 |
 | 5 클린 빌드 | 완료 | `-std=gnu11 -Wall`, `-Wno-*`·`-fcommon` 제거 |
-| 6 테스트/검증 | 완료 | 전체 4368건 통과, 데모 3종·JPEG/PNG·GUI 검증 |
+| 6 테스트/검증 | 완료 | 전체 4370건 통과, 데모 3종·JPEG/PNG·GUI 검증 |
 | 7 패키징 | 대기 | 패치셋·배포 문서 정리 |
 
 자세한 Phase별 변경 사항은 [`Tk/PORTING-PLAN.md`](Tk/PORTING-PLAN.md)에 기록되어 있습니다.
@@ -65,9 +65,11 @@ DISPLAY=:0 make test
 - `-Wno-*` 및 `-fcommon` 없는 클린 빌드 성공
 - 타입·메모리·포맷 관련 실질 경고 0건
 - 레거시 dead-code/XSUB 생성물의 미사용 경고 252건만 허용
-- 전체 테스트 **4368건 모두 통과**
+- 전체 테스트 **4370건 모두 통과**
 - `t/unicode.t`의 동기 키 이벤트 처리와 `Tk::Frame::AddScrollbars` 구현 복구로
   기존 실패·데모 실행 제한 해결
+- XBM 데이터의 C 주석 파싱과 명시적 오류 메시지 지원
+- TixGrid 편집 데모의 빈 색상 처리로 인한 검은색 배경·색상 오류 제거
 - JPEG/PNG 하위 테스트 52건 통과
 - 한글 Xft 글꼴, 정규식, 키보드 이벤트, Entry/Text/Canvas 스모크 통과
 
