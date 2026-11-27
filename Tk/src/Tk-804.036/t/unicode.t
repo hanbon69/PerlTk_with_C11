@@ -147,9 +147,7 @@ catch_grabs {
     {
 	@warnings = ();
 	local $SIG{__WARN__} = sub { push @warnings, @_ };
-	$t->eventGenerate('<Control-KeyPress>', -keysym=>'Left');
-	$t->after(100);
-	$t->update;
+	$t->eventGenerate('<Control-KeyPress>', -keysym=>'Left', -when=>'now');
 
     }
     is("@warnings", "", "No utf-8 warnings");
@@ -158,9 +156,7 @@ catch_grabs {
     {
 	@warnings = ();
 	local $SIG{__WARN__} = sub { push @warnings, @_ };
-	$t->eventGenerate('<Control-KeyPress>', -keysym=>'Right');
-     	$t->after(100);
-	$t->update;
+	$t->eventGenerate('<Control-KeyPress>', -keysym=>'Right', -when=>'now');
     }
     is("@warnings", "", "No utf-8 warnings");
     is($t->index("insert"), "1.20", "Text: right word movement"); # XXX 1.20 correct?

@@ -2092,6 +2092,7 @@ Tk.pod
 Tk.xs
 Tk/act_folder.xbm
 Tk/act_folder.xpm
+Tk/AddScrollbars.pm
 Tk/Adjuster.pm
 Tk/After.pm
 Tk/anim.gif

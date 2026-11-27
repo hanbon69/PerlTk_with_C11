@@ -65,6 +65,9 @@ if ((CLEAN)); then
 fi
 
 "$PERL" Makefile.PL CCFLAGS="-std=gnu11 -Wall"
-make -j"$JOBS"
+if ! make -j"$JOBS"; then
+    # MakeMaker may request one rerun after regenerating its Makefile.
+    make -j"$JOBS"
+fi
 
 printf '\nC11 build completed: %s\n' "$SRC"

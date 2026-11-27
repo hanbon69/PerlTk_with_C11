@@ -116,8 +116,6 @@ sub Menubar
 
 1;
 
-__END__
-
 sub labelPack
 {
  my ($cw,$val) = @_;
@@ -374,5 +372,5 @@ sub FindMenu
  return undef;
 }
 
-
+__END__
 

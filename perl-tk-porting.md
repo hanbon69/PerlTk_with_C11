@@ -85,8 +85,12 @@ sudo apt install -y \
 
 ### Phase 6 — 검증
 
-- 전체 `make test`: 76개 프로그램·4367개 테스트 중 1건 실패
-- `t/unicode.t`의 우측 단어 이동 테스트는 원본 Tk 804.036에서도 동일하게 실패
+- 전체 `make test`: 76개 프로그램·**4368개 테스트 모두 통과**
+- `t/unicode.t`: `-when=>'now'`로 synthetic 키 이벤트를 동기 처리하고
+  불필요한 `after(100); update`를 제거해 포커스 경합을 해결
+- `Tk::Frame`: `__END__`를 파일 끝으로 이동해 `AddScrollbars` 계열 구현을 활성화
+- `Tk/AddScrollbars.pm` 호환 모듈 추가로 AUTOLOAD 경로 복구
+- `ptksh`, `widget`, `gedi`, `t/JP.t` 모두 통과
 - GUI·한글·정규식·키보드·Entry·Text·Canvas 스모크 통과
 - JPEG/PNG 하위 테스트 52건 통과
 
@@ -108,11 +112,9 @@ sudo apt install -y \
 
 ### 알려진 제한
 
-- `t/unicode.t` 11번 실패는 원본 설치본에서도 재현되는 기존 테스트 문제다.
-- `ptksh`, `widget`, `gedi`는 업스트림이 `Tk::AddScrollbars` 모듈을 제공하지 않아
-  시작 단계에서 중단된다. C11 빌드·링크 문제는 아니다.
 - Windows/MSWin32는 현재 범위에서 제외한다.
 - D2Coding 전역 적용은 보류하고 Tcl/Tk 8.6 검토 때 함께 비교한다.
+- 다중 Perl 버전 빌드 매트릭스는 Perl 5.44 환경만 확보되어 미수행했다.
 
 ---
 

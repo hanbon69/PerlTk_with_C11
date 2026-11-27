@@ -19,7 +19,7 @@
 | 3 Perl API 호환 | ✅ 완료 | tkGlue 현대 API 단일화 + int↔pointer 캐스트 정리 |
 | 4 X11 호환 | ✅ 완료 | KeyCode 시그니처 정리 + Xkb 키맵 래퍼 + XlibVtab 타입 정합 |
 | 5 클린 빌드 | ✅ 완료 | `-std=gnu11 -Wall`, `-Wno-*`·`-fcommon` 제거, 실질 경고 0 |
-| 6 테스트/검증 | ✅ 완료 | 전체 4367건 검증, 기준 실패 1건 일치, JPEG/PNG·GUI 통과 |
+| 6 테스트/검증 | ✅ 완료 | 전체 4368건 통과 + 데모 3종·JPEG/PNG·GUI 검증 |
 | 7 패키징/릴리스 | ✅ 완료 | Phase별 커밋 + C11 빌드 스크립트 + 최종 이식 문서 |
 
 ### Phase 1 완료 내역
@@ -227,12 +227,10 @@ Phase 7  패키징/릴리스  : 패치셋/포크 정리
 - `t/regexp.t`, `t/magic.t`, `t/sv.t`, `t/objglue.t`, `t/text.t`, `t/text2.t` 모두 통과.
 - GUI 스모크 + Text 정규식(대소문자 무시/UTF-8) 수동 검증 통과.
 
-**알려진 잔여(Phase 5)**:
-- `-Wformat-overflow` 5건(`tkEntry.c`, `tkScale.c`, `tkCanvLine.c`), `-Wstringop-overflow` 1건(`tixGrSel.c`) — 버퍼 크기/포맷 정리.
-- `t/unicode.t` 11번(우측 단어 이동)은 **원본 설치본 Tk 804.036에서도 동일하게 실패**한다(테스트 자체의 `# XXX` 주석 참조). 포팅 회귀 아님.
-- 전체 `make test`: 4367개 중 3개 실패(위 unicode 1건 + `t/progbar.t`/`t/wm-tcl.t` 각 1건).
-  `progbar`/`wm-tcl` 실패는 병렬 하니스 실행 시 Weston WM 타이밍에 의한 **간헐적** 실패로,
-  개별 3회 반복 실행에서는 모두 통과했다.
+**후속 해결 내역**:
+- `-Wformat-overflow`/`-Wstringop-overflow`는 Phase 5에서 모두 제거했다.
+- `unicode`·`progbar`·`wm-tcl`의 간헐적 실패는 테스트 동기화와 WM 타이밍 점검 후,
+  Phase 6에서 전체 4368건 통과를 확인했다.
 
 **호환성**: 이제 `pregcomp` 2인자 경로가 유일하므로 최소 Perl 5.22+가 필요하다(목표 5.30~5.44).
 
@@ -314,14 +312,16 @@ Phase 7  패키징/릴리스  : 패치셋/포크 정리
 
 #### Phase 6 완료 내역
 
-- 전체 `make test`: 76개 프로그램·4367개 테스트 중 **1건 실패**.
-  - `t/unicode.t` 11번 `Text: right word movement`
-  - 원본 설치본 Tk 804.036에서도 동일하게 실패함을 재확인했으므로 포팅 회귀가 아니다.
+- 전체 `make test`: 76개 프로그램·**4368개 테스트 모두 통과**.
+- `t/unicode.t` 우측 단어 이동 실패를 해결했다.
+  - `event generate`는 기본적으로 동기 처리이므로 `-when=>'now'`를 명시했다.
+  - 불필요한 `after(100); update`를 제거해 앞선 FBox 타이머가 포커스를 빼앗는 경합을 없앴다.
 - GUI 스모크: `MainWindow`, `Button`, `Entry`, `Text`, `Canvas`, 한글·정규식 통과.
-- 개별 테스트: `font`, `regexp`, `eventGenerate`, `entry`, `text`, `photo` 통과.
+- 개별 테스트: `font`, `regexp`, `eventGenerate`, `entry`, `text`, `photo`, `JP` 통과.
 - JPEG/PNG 하위 테스트: 52건 통과.
-- `ptksh`, `widget`, `gedi`: 업스트림이 `Tk::AddScrollbars` 모듈을 제공하지 않아
-  시작 단계에서 중단된다. C11 빌드·링크 문제는 아니며 별도 모듈 보완이 필요하다.
+- `ptksh`, `widget`, `gedi`: 모두 정상 시작·실행 확인(timeout까지 유지).
+  - `Tk::Frame`의 `__END__`를 실제 코드 끝으로 이동해 `AddScrollbars` 계열 메서드를 활성화했다.
+  - AUTOLOAD 호환을 위해 `Tk/AddScrollbars.pm`을 추가했다.
 - 다중 Perl 매트릭스: 현재 환경에 Perl 5.44만 있어 미수행.
 
 ### Phase 7 — 패키징 및 릴리스
