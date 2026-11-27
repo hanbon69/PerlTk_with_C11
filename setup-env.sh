@@ -66,7 +66,7 @@ sudo apt install -y \
   cpanminus libperl-dev libaio-dev libev-dev
 
 log "Perl/Tk(GUI) 빌드 의존성 설치"
-sudo apt install -y libx11-dev libxext-dev libjpeg-dev libpng-dev
+sudo apt install -y libx11-dev libxext-dev libxft-dev libfontconfig1-dev libjpeg-dev libpng-dev
 
 log "CLI 유틸리티 설치"
 sudo apt install -y htop tree tmux ripgrep fd-find jq bat fzf

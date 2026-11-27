@@ -13,10 +13,13 @@ Perl/Tk 804.036은 2013년 이후로 업데이트되지 않아, 최신 GCC·Perl
 
 ```bash
 sudo apt install -y libx11-dev libxext-dev   # X11 헤더 (Tk는 X11 위에서 동작)
+sudo apt install -y libxft-dev libfontconfig1-dev   # Xft/한글 글꼴 렌더링
 sudo apt install -y libjpeg-dev libpng-dev   # 시스템 jpeg/png (번들 회피용)
 ```
 
 - `libx11-dev`/`libxext-dev`: `X11/Xlib.h` 등 창 시스템 헤더.
+- `libxft-dev`/`libfontconfig1-dev`: Xft 글꼴 경로 활성화. 없으면 Tk가 X11 기본
+  `fixed` 글꼴만 사용해 한글을 `\ud55c` 같은 문자 코드로 표시한다.
 - `libjpeg-dev`/`libpng-dev`: Tk는 자체에 **구식 번들 jpeg/libpng**를 내장하고 있는데,
   시스템 라이브러리가 있으면 그것을 사용해 번들 빌드를 건너뛴다 (아래 3절 참고).
 
@@ -99,6 +102,19 @@ tkGlue.c:5262: error: macro 'pregcomp' passed 3 arguments, but takes just 2
 > **gnu17로 낮추면** K&R 문법을 허용하면서 Perl 헤더가 요구하는 C99 문법도 지원한다.
 > (`-std=gnu89`는 너무 오래되어 Perl 헤더의 C99 `for` 선언과 충돌하므로 쓰면 안 된다.)
 
+### 3.5 한글이 `\ud55c` 같은 숫자로 보임
+
+- **증상**: 한글 글리프 대신 `\ud55c`, `\uae00` 같은 ASCII escape가 화면에 표시됨.
+- **원인**: `libxft-dev`/`libfontconfig1-dev`가 없어 `USE_XFT_FONTS`가 켜지지 않음.
+  X11 기본 글꼴은 `iso8859-1`만 제공하고, Tk는 표시 불가능한 유니코드 문자를
+  `ControlUtfProc()`로 `\uXXXX` 형태로 확장한다.
+- **해결**: `sudo apt install -y libxft-dev libfontconfig1-dev` 후 Tk를 클린 재빌드한다.
+- **확인**:
+  ```bash
+  grep USE_XFT_FONTS pTk/tkConfig.h       # #define USE_XFT_FONTS 1
+  ldd blib/arch/auto/Tk/Tk.so | grep Xft  # libXft.so.2 연결
+  ```
+
 ---
 
 ## 4. 검출 스크립트 패치 (`Tk/MMtry.pm`)
@@ -150,6 +166,11 @@ DISPLAY=:0 perl -MTk -e 'print "Tk $Tk::VERSION\n"'   # → Tk 804.036
 DISPLAY=:0 perl -MTk -e 'my $mw = MainWindow->new(-title=>"test");
                           print "MainWindow OK\n"; $mw->destroy'
 
+# 한글 글꼴/Xft 경로 확인
+DISPLAY=:0 perl -MTk -e 'my $mw=MainWindow->new;
+  print join("\n", grep {/Nanum/} $mw->fontFamilies), "\n";
+  $mw->destroy'
+
 # 다른 모듈과 함께 로드
 DISPLAY=:0 perl -e 'use Moo; use Moose; use DateTime; use Tk;
                     my $mw = MainWindow->new; $mw->destroy; print "OK\n"'
@@ -164,7 +185,7 @@ DISPLAY=:0 perl -e 'use Moo; use Moose; use DateTime; use Tk;
 
 | 단계 | 내용 |
 |---|---|
-| 1 | `libx11-dev libxext-dev libjpeg-dev libpng-dev` 설치 |
+| 1 | `libx11-dev libxext-dev libxft-dev libfontconfig1-dev libjpeg-dev libpng-dev` 설치 |
 | 2 | `Tk/MMtry.pm` 검출 스크립트에 완화 플래그 패치 |
 | 3 | `CCFLAGS="-fcommon -std=gnu17 -Wno-…"`로 `Makefile.PL` → `make` → `make install` |
 

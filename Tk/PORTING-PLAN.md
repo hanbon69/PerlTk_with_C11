@@ -16,7 +16,7 @@
 | 0 준비 | ✅ 완료 | 업스트림 소스 + `INVENTORY.md` |
 | 1 빌드 시스템 | ✅ 완료 | 검출 정상화 + 번들 폴백 + myConfig 단순화 + .gitignore |
 | 2 C 표준 현대화 | ✅ 완료 | K&R→C11 변환 + 암시적 int 제거 |
-| 3 Perl API 호환 | ⏳ 대기 | — |
+| 3 Perl API 호환 | ✅ 완료 | tkGlue 현대 API 단일화 + int↔pointer 캐스트 정리 |
 | 4 X11 호환 | ⏳ 대기 | — |
 | 5 클린 빌드 | ⏳ 대기 | — |
 | 6 테스트/검증 | ⏳ 대기 | — |
@@ -210,9 +210,40 @@ Phase 7  패키징/릴리스  : 패치셋/포크 정리
   5. `Tcl_GetStringFromObj` 등 오래된 매크로 확인.
 - **완료 기준**: Perl 5.44 헤더로 **경고 0**(`-Wall` 기준 B축).
 
+#### Phase 3 완료 내역
+
+| 변경 | 파일 | 내용 |
+|---|---|---|
+| 정규식 API 단일화 | `tkGlue.c` | `USE_PREGCOMP_31027`/`USE_REGEXP_511`/`HAS_PMOP_EXTRA_FLAGS` 분기 제거, `pregcomp(SV*, U32)`·`REGEXP*`·`re->offs` 단일 경로 |
+| UTF-8 매치 | `tkGlue.c` | 구식 `ROPT_MATCH_UTF8` 가드 제거, `RX_MATCH_UTF8_on` 항상 적용 |
+| 경고 상태 타입 | `tkGlue.c` | `COP_WARNINGS_TYPE`(STRLEN*) 대신 `void *` 사용 (5.44 `cop_warnings`는 `char *`) |
+| 포인터 저장 | `tkGlue.c` | `sv_setref_pv` 정수→포인터를 `INT2PTR(void *, (IV))`로 |
+| int↔pointer | mTk 13개 파일 | `(char *)int` / `(int)ptr` / `(VOID *)int` → `(intptr_t)` 경유 (67건) |
+| 공통 헤더 | `mTk/unix/tkUnixPort.h` | `<stdint.h>` 추가 (`intptr_t`) |
+
+**검증**:
+- `-std=gnu11`(A축 우회 플래그 없음) 클린 빌드 성공, `int-to-pointer-cast`/`pointer-to-int-cast` **0건**.
+- `tkGlue.c`를 `-Wall`로 별도 컴파일: B축(Perl API) 오류·경고 0건. 남은 것은 `unused-variable` 등 Phase 5 대상.
+- `t/regexp.t`, `t/magic.t`, `t/sv.t`, `t/objglue.t`, `t/text.t`, `t/text2.t` 모두 통과.
+- GUI 스모크 + Text 정규식(대소문자 무시/UTF-8) 수동 검증 통과.
+
+**알려진 잔여(Phase 5)**:
+- `-Wformat-overflow` 5건(`tkEntry.c`, `tkScale.c`, `tkCanvLine.c`), `-Wstringop-overflow` 1건(`tixGrSel.c`) — 버퍼 크기/포맷 정리.
+- `t/unicode.t` 11번(우측 단어 이동)은 **원본 설치본 Tk 804.036에서도 동일하게 실패**한다(테스트 자체의 `# XXX` 주석 참조). 포팅 회귀 아님.
+- 전체 `make test`: 4367개 중 3개 실패(위 unicode 1건 + `t/progbar.t`/`t/wm-tcl.t` 각 1건).
+  `progbar`/`wm-tcl` 실패는 병렬 하니스 실행 시 Weston WM 타이밍에 의한 **간헐적** 실패로,
+  개별 3회 반복 실행에서는 모두 통과했다.
+
+**호환성**: 이제 `pregcomp` 2인자 경로가 유일하므로 최소 Perl 5.22+가 필요하다(목표 5.30~5.44).
+
 ### Phase 4 — X11 호환
 
 - **목표**: 현대 X11(Xlib.h) 시그니처에 맞춤.
+- **선행 글꼴 조치**:
+  - `libxft-dev`/`libfontconfig1-dev` 설치로 `USE_XFT_FONTS` 활성화.
+  - Xft 미활성 시 한글이 `\ud55c` 형태로 표시되던 문제 해결.
+  - `XftListFonts` sentinel을 `NULL`로 명시해 GCC 15 `-Wformat=` 경고 제거.
+  - `t/font.t`, `t/regexp.t` 및 한글 스모크 통과.
 - **작업**:
   1. `XKeycodeToKeysym` 래퍼의 인자 타입을 `KeyCode`로 수정.
   2. deprecated 경고 대상(`XKeycodeToKeysym` 등)은 래퍼로 격리하고,
