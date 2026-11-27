@@ -11,14 +11,6 @@ extern "C" {
 
 #include <X11/X.h>
 
-static int
-not_here(s)
-char *s;
-{
-    croak("%s not implemented on this architecture", s);
-    return -1;
-}
-
 static double
 constant(name, arg)
 char *name;
@@ -2150,10 +2142,13 @@ int arg;
 	break;
     }
     errno = EINVAL;
-    return 0;
+    goto not_there;
 
 not_there:
-    errno = ENOENT;
+    if (errno == 0)
+     {
+      errno = ENOENT;
+     }
     return 0;
 }
 

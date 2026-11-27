@@ -46,7 +46,7 @@
  */
 
 double
-TkLineToPoint(double end1Ptr[2], double end2Ptr[2], double pointPtr[2])
+TkLineToPoint(double *end1Ptr, double *end2Ptr, double *pointPtr)
 {
     double x, y;
 
@@ -147,7 +147,7 @@ TkLineToPoint(double end1Ptr[2], double end2Ptr[2], double pointPtr[2])
  */
 
 int
-TkLineToArea(double end1Ptr[2], double end2Ptr[2], double rectPtr[4])
+TkLineToArea(double *end1Ptr, double *end2Ptr, double *rectPtr)
 {
     int inside1, inside2;
 
@@ -639,7 +639,7 @@ TkPolygonToArea(double * polyPtr, int numPoints, register double * rectPtr)
 
 	/* ARGSUSED */
 double
-TkOvalToPoint(double ovalPtr[4], double width, int filled, double pointPtr[2])
+TkOvalToPoint(double *ovalPtr, double width, int filled, double *pointPtr)
 {
     double xDelta, yDelta, scaledDistance, distToOutline, distToCenter;
     double xDiam, yDiam;

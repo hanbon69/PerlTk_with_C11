@@ -479,16 +479,8 @@ static int CommonReadPNG(png_ptr, format, imageHandle, destX, destY,
 
     Tk_PhotoGetImage(imageHandle, &block);
 
-    if (png_set_strip_16 != NULL) {
-	png_set_strip_16(png_ptr);
-    } else if (bit_depth == 16) {
-	block.offset[1] = 2;
-	block.offset[2] = 4;
-    }
-
-    if (png_set_expand != NULL) {
-	png_set_expand(png_ptr);
-    }
+    png_set_strip_16(png_ptr);
+    png_set_expand(png_ptr);
 
 #if defined(PNG_sRGB_SUPPORTED) || defined(PNG_gAMA_SUPPORTED)
 #if defined(PNG_sRGB_SUPPORTED)

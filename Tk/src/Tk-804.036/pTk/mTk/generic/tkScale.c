@@ -856,9 +856,11 @@ ComputeFormat(TkScale * scalePtr)
 	fDigits++;			/* Zero to left of decimal point. */
     }
     if (fDigits <= eDigits) {
-	sprintf(scalePtr->format, "%%.%df", afterDecimal);
+	snprintf(scalePtr->format, sizeof(scalePtr->format),
+		"%%.%df", afterDecimal);
     } else {
-	sprintf(scalePtr->format, "%%.%de", numDigits-1);
+	snprintf(scalePtr->format, sizeof(scalePtr->format),
+		"%%.%de", numDigits-1);
     }
 }
 

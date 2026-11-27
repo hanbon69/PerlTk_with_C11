@@ -1145,13 +1145,16 @@ HandleSignals(pTHX)
 
 XS(XS_Tk__Callback_Call)
 {
+#ifndef GIMME_V
+#define GIMME_V GIMME
+#endif
  dXSARGS;
  STRLEN na;
  int i;
  int count;
  SV *cb = ST(0);
  SV *err;
- int wantarray = GIMME;
+ int wantarray = GIMME_V;
  if (!items)
   {
    croak("No arguments");
@@ -1168,7 +1171,7 @@ XS(XS_Tk__Callback_Call)
   }
  PUTBACK;
 
- count = LangCallCallback(cb,GIMME|G_EVAL);
+ count = LangCallCallback(cb,GIMME_V|G_EVAL);
  SPAGAIN;
 
  err = ERRSV;
@@ -1532,8 +1535,8 @@ PROTOTYPES: DISABLE
 BOOT:
  {
 #ifdef pWARN_NONE
-  SV *old_warn = PL_curcop->cop_warnings;
-  PL_curcop->cop_warnings = pWARN_NONE;
+  void *old_warn = PL_curcop->cop_warnings;
+  PL_curcop->cop_warnings = (void *) pWARN_NONE;
 #endif
   newXS("Tk::Event::INIT", XS_Tk__Event_INIT, file);
 #ifdef pWARN_NONE

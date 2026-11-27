@@ -142,7 +142,7 @@ ClipboardAppHandler(ClientData clientData, int offset, char * buffer, int maxByt
     if (length > (size_t) maxBytes) {
 	length = maxBytes;
     }
-    strncpy(buffer, p, length);
+    memcpy(buffer, p, length);
     return length;
 }
 

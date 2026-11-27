@@ -225,7 +225,7 @@ typedef struct {
 				 * value that the users requests. Malloc'ed. */
     char *valueFormat;          /* Sprintf conversion specifier used for
 				 * the value. */
-    char digitFormat[10];       /* Sprintf conversion specifier computed from
+    char digitFormat[32];       /* Sprintf conversion specifier computed from
 				 * digits and other information; used for
 				 * the value. */
 
@@ -4585,9 +4585,11 @@ ComputeFormat(Spinbox * sbPtr)
 	fDigits++;                      /* Zero to left of decimal point. */
     }
     if (fDigits <= eDigits) {
-	sprintf(sbPtr->digitFormat, "%%.%df", afterDecimal);
+	snprintf(sbPtr->digitFormat, sizeof(sbPtr->digitFormat),
+		"%%.%df", afterDecimal);
     } else {
-	sprintf(sbPtr->digitFormat, "%%.%de", numDigits-1);
+	snprintf(sbPtr->digitFormat, sizeof(sbPtr->digitFormat),
+		"%%.%de", numDigits-1);
     }
     sbPtr->valueFormat = sbPtr->digitFormat;
     return TCL_OK;

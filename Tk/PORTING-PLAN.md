@@ -18,7 +18,7 @@
 | 2 C 표준 현대화 | ✅ 완료 | K&R→C11 변환 + 암시적 int 제거 |
 | 3 Perl API 호환 | ✅ 완료 | tkGlue 현대 API 단일화 + int↔pointer 캐스트 정리 |
 | 4 X11 호환 | ✅ 완료 | KeyCode 시그니처 정리 + Xkb 키맵 래퍼 + XlibVtab 타입 정합 |
-| 5 클린 빌드 | ⏳ 대기 | — |
+| 5 클린 빌드 | ✅ 완료 | `-std=gnu11 -Wall`, `-Wno-*`·`-fcommon` 제거, 실질 경고 0 |
 | 6 테스트/검증 | ⏳ 대기 | — |
 | 7 패키징/릴리스 | ⏳ 대기 | — |
 
@@ -273,6 +273,34 @@ Phase 7  패키징/릴리스  : 패치셋/포크 정리
   2. `-Wall -Wextra`로 남은 경고 정리(단계적으로).
   3. 필요 시 `-fcommon` 제거(전역 변수 중복 정의를 `extern`+단일 정의로 정리).
 - **완료 기준**: `CCFLAGS="-std=c11"`만으로 `make` 성공, `-Wall` 경고 0(허용선 명시).
+
+#### Phase 5 완료 내역
+
+- **최종 빌드**: `CCFLAGS="-std=gnu11 -Wall"` 클린 빌드 성공.
+  `-Wno-*`와 `-fcommon` 모두 제거했고 multiple-definition 오류는 없었다.
+- **실질 경고 0**: format/stringop overflow, array bounds, strict-aliasing,
+  pointer-sign, deprecated-declaration, maybe-uninitialized 등 모두 제거.
+- **허용 경고**: 레거시 dead-code·XSUB 생성물의 미사용 항목만 남았다.
+  ```text
+  -Wunused-variable        199
+  -Wunused-but-set-variable 27
+  -Wunused-function         26
+  ```
+  기능·타입·메모리 안전성 관련 경고는 없으며, 은폐를 위해 `-Wno-*`는 사용하지 않았다.
+- **주요 수정**:
+  - `Tcl_GetStringFromObj`/`SvPV` 길이 타입을 `int`/`STRLEN`에 맞춤.
+  - `tkEntry`/`tkScale` 포맷 버퍼 확대 및 `snprintf` 사용.
+  - `tkConfig` 저장값 복원을 타입 펀닝 대신 `memcpy`로 변경.
+  - JPEG/PNG의 항상 참인 함수 주소 검사 제거, BMP/Perl/Tcl 포인터 signedness 정리.
+  - Tix Form의 범위 초과 인덱스와 Grid Selection 버퍼 경고 수정.
+  - Canvas/TkInt 배열 파라미터 선언을 포인터로 통일.
+  - Event의 `cop_warnings` 타입과 `GIMME_V` 사용 정리.
+- **검증**: GUI·한글·정규식 스모크, `t/font.t`, `t/regexp.t`,
+  `t/eventGenerate.t`, `t/entry.t`, `t/text.t`, `t/photo.t` 통과.
+  JPEG/PNG 하위 테스트 52건 통과.
+
+> 엄격한 `-std=c11`은 `strncasecmp`/`fd_mask` 등 POSIX 선언을 숨기므로,
+> C11 문법을 유지하는 실제 대상으로 `-std=gnu11`을 사용한다.
 
 ### Phase 6 — 테스트 및 검증
 

@@ -573,7 +573,7 @@ CODE:
    if (len == height * byte_line)
     {
      Tcl_ResetResult(interp);
-     if (Tk_DefineBitmap(interp, Tk_GetUid(name), data, width, height) != TCL_OK)
+     if (Tk_DefineBitmap(interp, Tk_GetUid(name), (char *) data, width, height) != TCL_OK)
       croak("%s",Tcl_GetStringResult(interp));
     }
    else

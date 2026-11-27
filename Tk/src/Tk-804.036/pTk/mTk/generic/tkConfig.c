@@ -1439,6 +1439,7 @@ void
 Tk_RestoreSavedOptions(Tk_SavedOptions * savePtr)
 {
     int i;
+    size_t pointerSize = sizeof(void *);
     Option *optionPtr;
     Tcl_Obj *newPtr;		/* New object value of option, which we
 				 * replace with old value and free.  Taken
@@ -1495,85 +1496,85 @@ Tk_RestoreSavedOptions(Tk_SavedOptions * savePtr)
 	if (specPtr->internalOffset >= 0) {
 	    switch (specPtr->type) {
 		case TK_OPTION_BOOLEAN: {
-		    *((int *) internalPtr)
-			    = *((int *) &savePtr->items[i].internalForm);
+		    memcpy(internalPtr, &savePtr->items[i].internalForm,
+			    sizeof(int));
 		    break;
 		}
 		case TK_OPTION_INT: {
-		    *((int *) internalPtr)
-			    = *((int *) &savePtr->items[i].internalForm);
+		    memcpy(internalPtr, &savePtr->items[i].internalForm,
+			    sizeof(int));
 		    break;
 		}
 		case TK_OPTION_DOUBLE: {
-		    *((double *) internalPtr)
-			    = *((double *) &savePtr->items[i].internalForm);
+		    memcpy(internalPtr, &savePtr->items[i].internalForm,
+			    sizeof(double));
 		    break;
 		}
 		case TK_OPTION_STRING: {
-		    *((char **) internalPtr)
-			    = *((char **) &savePtr->items[i].internalForm);
+		    memcpy(internalPtr, &savePtr->items[i].internalForm,
+			    pointerSize);
 		    break;
 		}
 		case TK_OPTION_STRING_TABLE: {
-		    *((int *) internalPtr)
-			    = *((int *) &savePtr->items[i].internalForm);
+		    memcpy(internalPtr, &savePtr->items[i].internalForm,
+			    sizeof(int));
 		    break;
 		}
 		case TK_OPTION_COLOR: {
-		    *((XColor **) internalPtr)
-			    = *((XColor **) &savePtr->items[i].internalForm);
+		    memcpy(internalPtr, &savePtr->items[i].internalForm,
+			    pointerSize);
 		    break;
 		}
 		case TK_OPTION_FONT: {
-		    *((Tk_Font *) internalPtr)
-			    = *((Tk_Font *) &savePtr->items[i].internalForm);
+		    memcpy(internalPtr, &savePtr->items[i].internalForm,
+			    pointerSize);
 		    break;
 		}
 		case TK_OPTION_STYLE: {
-		    *((Tk_Style *) internalPtr)
-			    = *((Tk_Style *) &savePtr->items[i].internalForm);
+		    memcpy(internalPtr, &savePtr->items[i].internalForm,
+			    pointerSize);
 		    break;
 		}
 		case TK_OPTION_BITMAP: {
-		    *((Pixmap *) internalPtr)
-			    = *((Pixmap *) &savePtr->items[i].internalForm);
+		    memcpy(internalPtr, &savePtr->items[i].internalForm,
+			    sizeof(Pixmap));
 		    break;
 		}
 		case TK_OPTION_BORDER: {
-		    *((Tk_3DBorder *) internalPtr)
-			    = *((Tk_3DBorder *) &savePtr->items[i].internalForm);
+		    memcpy(internalPtr, &savePtr->items[i].internalForm,
+			    pointerSize);
 		    break;
 		}
 		case TK_OPTION_RELIEF: {
-		    *((int *) internalPtr)
-			    = *((int *) &savePtr->items[i].internalForm);
+		    memcpy(internalPtr, &savePtr->items[i].internalForm,
+			    sizeof(int));
 		    break;
 		}
 		case TK_OPTION_CURSOR: {
-		    *((Tk_Cursor *) internalPtr)
-			    = *((Tk_Cursor *) &savePtr->items[i].internalForm);
+		    memcpy(internalPtr, &savePtr->items[i].internalForm,
+			    pointerSize);
 		    Tk_DefineCursor(savePtr->tkwin,
 			    *((Tk_Cursor *) internalPtr));
 		    break;
 		}
 		case TK_OPTION_JUSTIFY: {
-		    *((Tk_Justify *) internalPtr)
-			    = *((Tk_Justify *) &savePtr->items[i].internalForm);
+		    memcpy(internalPtr, &savePtr->items[i].internalForm,
+			    sizeof(Tk_Justify));
 		    break;
 		}
 		case TK_OPTION_ANCHOR: {
-		    *((Tk_Anchor *) internalPtr)
-			    = *((Tk_Anchor *) &savePtr->items[i].internalForm);
+		    memcpy(internalPtr, &savePtr->items[i].internalForm,
+			    sizeof(Tk_Anchor));
 		    break;
 		}
 		case TK_OPTION_PIXELS: {
-		    *((int *) internalPtr)
-			    = *((int *) &savePtr->items[i].internalForm);
+		    memcpy(internalPtr, &savePtr->items[i].internalForm,
+			    sizeof(int));
 		    break;
 		}
 		case TK_OPTION_WINDOW: {
-		    *((Tk_Window *) internalPtr)
-			    = *((Tk_Window *) &savePtr->items[i].internalForm);
+		    memcpy(internalPtr, &savePtr->items[i].internalForm,
+			    pointerSize);
 		    break;
 		}
 		case TK_OPTION_SCALARVAR:
@@ -1581,8 +1582,8 @@ Tk_RestoreSavedOptions(Tk_SavedOptions * savePtr)
 		case TK_OPTION_HASHVAR:
 		case TK_OPTION_CALLBACK:
 		case TK_OPTION_OBJ: {
-		    *((Tcl_Obj **) internalPtr)
-			    = *((Tcl_Obj **) &savePtr->items[i].internalForm);
+		    memcpy(internalPtr, &savePtr->items[i].internalForm,
+			    pointerSize);
 #if 0
 		    LangDebug("restore %s's %s\n",
 			Tk_Class(savePtr->tkwin), optionPtr->specPtr->optionName);

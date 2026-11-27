@@ -41,36 +41,36 @@ EXTERN Tk_ItemType *	Tk_GetItemTypes _ANSI_ARGS_((void));
 
 /* These are from tkInt.h */
 
-extern void		TkBezierPoints _ANSI_ARGS_((double control[],
+extern void		TkBezierPoints _ANSI_ARGS_((double *control,
 			    int numSteps, double *coordPtr));
 extern void		TkBezierScreenPoints _ANSI_ARGS_((Tk_Canvas canvas,
-			    double control[], int numSteps,
+			    double *control, int numSteps,
 			    XPoint *xPointPtr));
 extern void		TkFillPolygon _ANSI_ARGS_((Tk_Canvas canvas,
 			    double *coordPtr, int numPoints, Display *display,
 			    Drawable drawable, GC gc, GC outlineGC));
 extern int		TkMakeBezierCurve _ANSI_ARGS_((Tk_Canvas canvas,
 			    double *pointPtr, int numPoints, int numSteps,
-			    XPoint xPoints[], double dblPoints[]));
+			    XPoint *xPoints, double *dblPoints));
 extern void		TkMakeBezierPostscript _ANSI_ARGS_((Tcl_Interp *interp,
 			    Tk_Canvas canvas, double *pointPtr,
 			    int numPoints));
 extern void		TkIncludePoint _ANSI_ARGS_((Tk_Item *itemPtr,
 			    double *pointPtr));
-extern void		TkGetButtPoints _ANSI_ARGS_((double p1[], double p2[],
-			    double width, int project, double m1[],
-			    double m2[]));
-extern int		TkGetMiterPoints _ANSI_ARGS_((double p1[], double p2[],
-			    double p3[], double width, double m1[],
-			    double m2[]));
-extern int		TkLineToArea _ANSI_ARGS_((double end1Ptr[2],
-			    double end2Ptr[2], double rectPtr[4]));
-extern double		TkLineToPoint _ANSI_ARGS_((double end1Ptr[2],
-			    double end2Ptr[2], double pointPtr[2]));
+extern void		TkGetButtPoints _ANSI_ARGS_((double *p1, double *p2,
+			    double width, int project, double *m1,
+			    double *m2));
+extern int		TkGetMiterPoints _ANSI_ARGS_((double *p1, double *p2,
+			    double *p3, double width, double *m1,
+			    double *m2));
+extern int		TkLineToArea _ANSI_ARGS_((double *end1Ptr,
+			    double *end2Ptr, double *rectPtr));
+extern double		TkLineToPoint _ANSI_ARGS_((double *end1Ptr,
+			    double *end2Ptr, double *pointPtr));
 extern int		TkOvalToArea _ANSI_ARGS_((double *ovalPtr,
 			    double *rectPtr));
-extern double		TkOvalToPoint _ANSI_ARGS_((double ovalPtr[4],
-			    double width, int filled, double pointPtr[2]));
+extern double		TkOvalToPoint _ANSI_ARGS_((double *ovalPtr,
+			    double width, int filled, double *pointPtr));
 extern int		TkPolygonToArea _ANSI_ARGS_((double *polyPtr,
 			    int numPoints, double *rectPtr));
 extern double		TkPolygonToPoint _ANSI_ARGS_((double *polyPtr,

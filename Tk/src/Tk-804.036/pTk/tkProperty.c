@@ -181,7 +181,7 @@ long unsigned int *count;
       }
      if (result != TCL_OK)
       {
-       ckfree(*prop);
+       ckfree((char *) *prop);
        *prop = NULL;
        *count = 0;
       }
@@ -400,7 +400,7 @@ Tcl_Obj * *args;                        /* Argument strings. */
          XChangeProperty(Tk_Display(tkwin), xid, atom, type, format,
                          PropModeReplace, prop, count);
          if (prop)
-          ckfree(prop);
+          ckfree((char *) prop);
         }
       }
     }

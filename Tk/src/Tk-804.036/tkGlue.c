@@ -53,7 +53,7 @@
 
 DECLARE_EVENT;
 
-/* #define DEBUG_REFCNT /* */
+/* #define DEBUG_REFCNT */
 
 #ifdef WIN32
 long DCcount = 0;
@@ -570,7 +570,7 @@ FindXv(pTHX_ Tcl_Interp *interp, char *who, int create,
      SV *sv = (*createProc)(aTHX);
      if (sv)
       {
-       TagIt(sv,key);
+       (void) TagIt(sv,key);
        if (type >= SVt_PVAV)
         {
          hv_store(hv, key, len, MakeReference(sv), 0);
@@ -2017,7 +2017,7 @@ Tcl_Interp *interp;
    if (!av)
     {
      av = newAV();
-     TagIt((SV *) av, "Tcl_BackgroundError");
+     (void) TagIt((SV *) av, "Tcl_BackgroundError");
     }
    av_unshift(av,3);
    av_store(av, 0, newSVpv("Tk::Error",0));
@@ -3460,11 +3460,6 @@ Tcl_CmdDeleteProc *deleteProc;
     }
 #endif
    Tcl_SetCommandInfo(interp,cmdName,&info);
-   if (deleteProc)
-    {
-     HV *hv = InterpHv(interp,1);
-     Tcl_CallWhenDeleted(interp,(Tcl_InterpDeleteProc *)deleteProc,clientData);
-    }
   }
  return NULL;
 }

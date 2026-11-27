@@ -38,11 +38,11 @@
 EXTERN TkWindow *	TkAllocWindow _ANSI_ARGS_((TkDisplay * dispPtr,
 				int screenNum, TkWindow * parentPtr));
 /* 1 */
-EXTERN void		TkBezierPoints _ANSI_ARGS_((double control[],
+EXTERN void		TkBezierPoints _ANSI_ARGS_((double * control,
 				int numSteps, double * coordPtr));
 /* 2 */
 EXTERN void		TkBezierScreenPoints _ANSI_ARGS_((Tk_Canvas canvas,
-				double control[], int numSteps,
+				double * control, int numSteps,
 				XPoint * xPointPtr));
 /* 3 */
 EXTERN void		TkBindDeadWindow _ANSI_ARGS_((TkWindow * winPtr));
@@ -135,9 +135,9 @@ EXTERN char *		TkGetBitmapData _ANSI_ARGS_((Tcl_Interp * interp,
 				int * widthPtr, int * heightPtr,
 				int * hotXPtr, int * hotYPtr));
 /* 31 */
-EXTERN void		TkGetButtPoints _ANSI_ARGS_((double p1[],
-				double p2[], double width, int project,
-				double m1[], double m2[]));
+EXTERN void		TkGetButtPoints _ANSI_ARGS_((double * p1,
+				double * p2, double width, int project,
+				double * m1, double * m2));
 /* 32 */
 EXTERN TkCursor *	TkGetCursorByName _ANSI_ARGS_((Tcl_Interp * interp,
 				Tk_Window tkwin, Tk_Uid string));
@@ -156,9 +156,9 @@ EXTERN TkWindow *	TkGetFocusWin _ANSI_ARGS_((TkWindow * winPtr));
 EXTERN int		TkGetInterpNames _ANSI_ARGS_((Tcl_Interp * interp,
 				Tk_Window tkwin));
 /* 38 */
-EXTERN int		TkGetMiterPoints _ANSI_ARGS_((double p1[],
-				double p2[], double p3[], double width,
-				double m1[], double m2[]));
+EXTERN int		TkGetMiterPoints _ANSI_ARGS_((double * p1,
+				double * p2, double * p3, double width,
+				double * m1, double * m2));
 /* 39 */
 EXTERN void		TkGetPointerCoords _ANSI_ARGS_((Tk_Window tkwin,
 				int * xPtr, int * yPtr));
@@ -182,16 +182,16 @@ EXTERN void		TkInstallFrameMenu _ANSI_ARGS_((Tk_Window tkwin));
 /* 46 */
 EXTERN char *		TkKeysymToString _ANSI_ARGS_((KeySym keysym));
 /* 47 */
-EXTERN int		TkLineToArea _ANSI_ARGS_((double end1Ptr[],
-				double end2Ptr[], double rectPtr[]));
+EXTERN int		TkLineToArea _ANSI_ARGS_((double * end1Ptr,
+				double * end2Ptr, double * rectPtr));
 /* 48 */
-EXTERN double		TkLineToPoint _ANSI_ARGS_((double end1Ptr[],
-				double end2Ptr[], double pointPtr[]));
+EXTERN double		TkLineToPoint _ANSI_ARGS_((double * end1Ptr,
+				double * end2Ptr, double * pointPtr));
 /* 49 */
 EXTERN int		TkMakeBezierCurve _ANSI_ARGS_((Tk_Canvas canvas,
 				double * pointPtr, int numPoints,
-				int numSteps, XPoint xPoints[],
-				double dblPoints[]));
+				int numSteps, XPoint * xPoints,
+				double * dblPoints));
 /* 50 */
 EXTERN void		TkMakeBezierPostscript _ANSI_ARGS_((
 				Tcl_Interp * interp, Tk_Canvas canvas,
@@ -208,8 +208,8 @@ EXTERN void		TkOptionDeadWindow _ANSI_ARGS_((TkWindow * winPtr));
 EXTERN int		TkOvalToArea _ANSI_ARGS_((double * ovalPtr,
 				double * rectPtr));
 /* 54 */
-EXTERN double		TkOvalToPoint _ANSI_ARGS_((double ovalPtr[],
-				double width, int filled, double pointPtr[]));
+EXTERN double		TkOvalToPoint _ANSI_ARGS_((double * ovalPtr,
+				double width, int filled, double * pointPtr));
 /* 55 */
 EXTERN int		TkpChangeFocus _ANSI_ARGS_((TkWindow * winPtr,
 				int force));

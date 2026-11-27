@@ -1283,9 +1283,9 @@ void TixFm_UnlinkFromMaster(FormInfo * clientPtr)
 			}
 			break;
 		    }
-		}
-		if (ptr->strWidget[i][j] == clientPtr) {
-		    ptr->strWidget[i][j] = 0;
+		    if (ptr->strWidget[i][j] == clientPtr) {
+			ptr->strWidget[i][j] = 0;
+		    }
 		}
 	    }
 	}

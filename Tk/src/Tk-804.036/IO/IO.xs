@@ -168,6 +168,8 @@ int	&mode = NO_INIT
 int	&newmode  = NO_INIT
 CODE:
  {
+  mode = 0;
+  newmode = 0;
   make_nonblock(aTHX_ f,&mode,&newmode);
  }
 OUTPUT:
@@ -191,8 +193,8 @@ int	len
 int	offset
  CODE:
   {
-   int mode;
-   int newmode;
+   int mode = 0;
+   int newmode = 0;
    int count = make_nonblock(aTHX_ f,&mode,&newmode);
    /* Copy stuff out of PerlIO *  */
    ST(0) = &PL_sv_undef;
@@ -235,8 +237,8 @@ readline(f)
 InputStream	f
  CODE:
   {
-   int mode;
-   int newmode;
+   int mode = 0;
+   int newmode = 0;
    int count = make_nonblock(aTHX_ f,&mode,&newmode);
    /* Copy stuff out of PerlIO *  */
    ST(0) = &PL_sv_undef;

@@ -413,13 +413,7 @@ load_jpeg_library(interp)
 int
 ImgLoadJpegLibrary()
 {
-    if ((load_jpeg_library(NULL) == TCL_OK)
-	    && jpeg_destroy
-	    && jpeg_write_raw_data
-	    && jpeg_suppress_tables
-	    && jpeg_write_tables
-	    && jpeg_read_raw_data
-	    && jpeg_abort) {
+    if (load_jpeg_library(NULL) == TCL_OK) {
 	return TCL_OK;
     }
     return TCL_ERROR;
@@ -1316,10 +1310,8 @@ CommonWriteJPEG(interp, cinfo, format, blockPtr)
 		    break;
 		}
 		case 2: {
-		    if (jpeg_simple_progression != NULL) {
-			/* Select simple progressive mode. */
-			jpeg_simple_progression(cinfo);
-		    }
+		    /* Select simple progressive mode. */
+		    jpeg_simple_progression(cinfo);
 		    break;
 		}
 		case 3: {
@@ -1355,8 +1347,7 @@ CommonWriteJPEG(interp, cinfo, format, blockPtr)
     pixLinePtr = blockPtr->pixelPtr + blockPtr->offset[0];
     greenOffset = blockPtr->offset[1] - blockPtr->offset[0];
     blueOffset = blockPtr->offset[2] - blockPtr->offset[0];
-    if ((jpeg_set_colorspace != NULL) &&
-	    (grayscale || (!greenOffset && !blueOffset))) {
+    if (grayscale || (!greenOffset && !blueOffset)) {
 	/* Generate monochrome JPEG file if source block is grayscale. */
 	jpeg_set_colorspace(cinfo, JCS_GRAYSCALE);
     }
@@ -1440,7 +1431,7 @@ fill_input_buffer(cinfo)
   src_ptr src = (src_ptr) cinfo->src;
   int nbytes;
 
-  nbytes = ImgRead(&src->handle, src->buffer, STRING_BUF_SIZE);
+  nbytes = ImgRead(&src->handle, (char *) src->buffer, STRING_BUF_SIZE);
 
   if (nbytes <= 0) {
     /* Insert a fake EOI marker */

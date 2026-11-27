@@ -1170,7 +1170,7 @@ static int
 GetTextIndex(Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item * itemPtr, Tcl_Obj * obj, int * indexPtr)
 {
     TextItem *textPtr = (TextItem *) itemPtr;
-    size_t length;
+    int length;
     int c;
     TkCanvas *canvasPtr = (TkCanvas *) canvas;
     Tk_CanvasTextInfo *textInfoPtr = textPtr->textInfoPtr;

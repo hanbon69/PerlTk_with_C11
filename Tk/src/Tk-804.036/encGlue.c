@@ -43,8 +43,7 @@
 #define MAX(a,b) ((a)>(b)?(a):(b))
 
 /* -------------------------------------------------------------------------- */
-/* UTF8-ness routines
-/* -------------------------------------------------------------------------- */
+/* UTF-8 routines. */
 
 int
 Tcl_UtfCharComplete(str, len)
@@ -294,8 +293,7 @@ Tcl_UtfToUpper(char * src)
 
 #else
 /* -------------------------------------------------------------------------- */
-/* Dummy UTF8-ness routines
-/* -------------------------------------------------------------------------- */
+/* Dummy UTF-8 routines. */
 
 Tcl_UniChar
 Tcl_UniCharToUpper(int ch)
@@ -735,13 +733,13 @@ CallEncode(Tcl_Interp * interp,
       */
      UV ch = utf8n_to_uvchr(s, send-s, &len, UTF8_ALLOW_ANY|UTF8_CHECK_ONLY);
 #endif
-     sv_setpvn(stmp,s,len);
-     if (has_highbit(s,len))
+     sv_setpvn(stmp,(char *) s,len);
+     if (has_highbit((char *) s,len))
       SvUTF8_on(stmp);
     }
    else
     {
-     sv_setpvn(stmp,s,len);
+     sv_setpvn(stmp,(char *) s,len);
     }
    SPAGAIN;
    PUSHMARK(sp);

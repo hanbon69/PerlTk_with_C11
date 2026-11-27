@@ -1283,7 +1283,8 @@ Tk_QueueWindowEvent(XEvent * eventPtr, Tcl_QueuePosition position)
        */
       Window root = DefaultRootWindow(eventPtr->xany.display);
       Window child = None;
-      int rx, ry, wx, wy, mask;
+      int rx, ry, wx, wy;
+      unsigned int mask;
       if (!XQueryPointer(eventPtr->xany.display, root, &root, &child, &rx, &ry, &wx, &wy, &mask) || child == None)
        child = root;
       while (child != None)

@@ -2134,7 +2134,7 @@ static int
 LineToPostscript(Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item * itemPtr, int prepass)
 {
     LineItem *linePtr = (LineItem *) itemPtr;
-    char buffer[64 + TCL_INTEGER_SPACE];
+    char buffer[128 + TCL_INTEGER_SPACE];
     char *style;
 
     double width;
@@ -2172,7 +2172,7 @@ LineToPostscript(Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item * itemPtr, int p
     }
 
     if (linePtr->numPoints==1) {
-	sprintf(buffer, "%.15g %.15g translate %.15g %.15g",
+	snprintf(buffer, sizeof(buffer), "%.15g %.15g translate %.15g %.15g",
 		linePtr->coordPtr[0], Tk_CanvasPsY(canvas, linePtr->coordPtr[1]),
 		width/2.0, width/2.0);
 	Tcl_AppendResult(interp, "matrix currentmatrix\n",buffer,

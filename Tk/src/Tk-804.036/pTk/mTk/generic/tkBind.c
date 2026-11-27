@@ -2944,11 +2944,13 @@ Tk_EventInfo(int letter, Tk_Window tkwin, XEvent * eventPtr, KeySym keySym, int 
           *type = TK_EVENTTYPE_WINDOW;
          goto doNumeric;
 
+#if 0
         doDisplay:
          if (type)
           *type = TK_EVENTTYPE_DISPLAY;
          string = DisplayString((Display *)(intptr_t) number);
          goto doNumeric;
+#endif
 
         doAtom:
          {Tk_Window tkwin;
@@ -3002,7 +3004,9 @@ Tk_EventInfo(int letter, Tk_Window tkwin, XEvent * eventPtr, KeySym keySym, int 
 
         doNumber:
          if (type)
-          *type = TK_EVENTTYPE_NUMBER;
+          {
+           *type = TK_EVENTTYPE_NUMBER;
+          }
           sprintf(string = numStorage, "%d", number);
         doNumeric:
          if (isNum)

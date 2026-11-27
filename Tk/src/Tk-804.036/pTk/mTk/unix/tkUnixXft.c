@@ -317,7 +317,7 @@ TkpGetNativeFont(
 	    return TkpGetFontFromAttributes(NULL, tkwin, &fa);
 	}
     } else if (strpbrk(name,":,=") || !strpbrk(name," {")) {
-	pattern = FcNameParse (name);
+	pattern = FcNameParse ((FcChar8 *) name);
     } else {
 	/* Tcl/Tk version */
 	pattern = XftXlfdParse(name, FcFalse, FcFalse);

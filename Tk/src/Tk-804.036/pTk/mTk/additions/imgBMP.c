@@ -226,7 +226,7 @@ static int CommonReadBMP(interp, handle, imageHandle, destX, destY,
     line = (unsigned char *) ckalloc(bytesPerLine);
 
     for(y=srcY+height; y<fileHeight; y++) {
-	ImgRead(handle, line, bytesPerLine);
+	ImgRead(handle, (char *) line, bytesPerLine);
     }
     block.pixelSize = 3;
     block.pitch = bytesPerLine;
@@ -240,7 +240,7 @@ static int CommonReadBMP(interp, handle, imageHandle, destX, destY,
 	case 24:
 	    block.pixelPtr = line + srcX*3;
 	    for( y = height-1; y>=0; y--) {
-		ImgRead(handle, line, bytesPerLine);
+		ImgRead(handle, (char *) line, bytesPerLine);
 		Tk_PhotoPutBlock(imageHandle, &block, destX, destY+y,
 			width,1, TK_PHOTO_COMPOSITE_SET);
 	    }
@@ -248,7 +248,7 @@ static int CommonReadBMP(interp, handle, imageHandle, destX, destY,
 	case 8:
 	    block.pixelPtr = expline = (unsigned char *) ckalloc(3*width);
 	    for( y = height-1; y>=0; y--) {
-		ImgRead(handle, line, bytesPerLine);
+		ImgRead(handle, (char *) line, bytesPerLine);
 		for (x = srcX; x < (srcX+width); x++) {
 		    memcpy(expline, colorMap+(3*line[x]),3);
 		    expline += 3;
@@ -262,7 +262,7 @@ static int CommonReadBMP(interp, handle, imageHandle, destX, destY,
 	    block.pixelPtr = expline = (unsigned char *) ckalloc(3*width);
 	    for( y = height-1; y>=0; y--) {
 	    	int c;
-		ImgRead(handle, line, bytesPerLine);
+		ImgRead(handle, (char *) line, bytesPerLine);
 		for (x = srcX; x < (srcX+width); x++) {
 		    if (x&1) {
 		    	c = line[x/2] & 0x0f;
@@ -281,7 +281,7 @@ static int CommonReadBMP(interp, handle, imageHandle, destX, destY,
 	    block.pixelPtr = expline = (unsigned char *) ckalloc(3*width);
 	    for( y = height-1; y>=0; y--) {
 	    	int c;
-		ImgRead(handle, line, bytesPerLine);
+		ImgRead(handle, (char *) line, bytesPerLine);
 		for (x = srcX; x < (srcX+width); x++) {
 		    c = (line[x/8] >> (7-(x%8))) & 1;
 		    memcpy(expline, colorMap+(3*c),3);

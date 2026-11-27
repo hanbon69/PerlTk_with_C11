@@ -28,11 +28,11 @@ declare 0 generic {
 }
 
 declare 1 generic {
-    void TkBezierPoints (double control[], int numSteps, double *coordPtr)
+    void TkBezierPoints (double *control, int numSteps, double *coordPtr)
 }
 
 declare 2 generic {
-    void TkBezierScreenPoints (Tk_Canvas canvas, double control[], \
+    void TkBezierScreenPoints (Tk_Canvas canvas, double *control, \
 	    int numSteps, XPoint *xPointPtr)
 }
 
@@ -168,8 +168,8 @@ declare 30 generic {
 }
 
 declare 31 generic {
-    void TkGetButtPoints (double p1[], double p2[], \
-	    double width, int project, double m1[], double m2[])
+    void TkGetButtPoints (double *p1, double *p2, \
+	    double width, int project, double *m1, double *m2)
 }
 
 declare 32 generic {
@@ -200,8 +200,8 @@ declare 37 generic {
 }
 
 declare 38 generic {
-    int TkGetMiterPoints (double p1[], double p2[], double p3[], \
-	    double width, double m1[],double m2[])
+    int TkGetMiterPoints (double *p1, double *p2, double *p3, \
+	    double width, double *m1,double *m2)
 }
 
 declare 39 generic {
@@ -239,18 +239,18 @@ declare 46 generic {
 }
 
 declare 47 generic {
-    int TkLineToArea (double end1Ptr[], double end2Ptr[], double rectPtr[])
+    int TkLineToArea (double *end1Ptr, double *end2Ptr, double *rectPtr)
 }
 
 declare 48 generic {
-    double TkLineToPoint (double end1Ptr[], \
-	    double end2Ptr[], double pointPtr[])
+    double TkLineToPoint (double *end1Ptr, \
+	    double *end2Ptr, double *pointPtr)
 }
 
 declare 49 generic {
     int TkMakeBezierCurve (Tk_Canvas canvas, \
 	    double *pointPtr, int numPoints, int numSteps, \
-	    XPoint xPoints[], double dblPoints[])
+	    XPoint *xPoints, double *dblPoints)
 }
 
 declare 50 generic {
@@ -271,8 +271,8 @@ declare 53 generic {
 }
 
 declare 54 generic {
-    double TkOvalToPoint (double ovalPtr[], \
-	    double width, int filled, double pointPtr[])
+    double TkOvalToPoint (double *ovalPtr, \
+	    double width, int filled, double *pointPtr)
 }
 
 declare 55 generic {

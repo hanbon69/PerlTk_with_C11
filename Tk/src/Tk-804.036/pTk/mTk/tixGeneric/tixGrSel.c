@@ -216,7 +216,11 @@ Tix_GrMergeSelection(WidgetPtr wPtr, SelectBlock * sbPtr)
 #endif
 
   done:
-    Tix_GrAddChangedRect(wPtr, sbPtr->range, 0);
+    {
+     int changedRect[2][2];
+     memcpy(changedRect, sbPtr->range, sizeof(changedRect));
+     Tix_GrAddChangedRect(wPtr, changedRect, 0);
+    }
 }
 
 static void

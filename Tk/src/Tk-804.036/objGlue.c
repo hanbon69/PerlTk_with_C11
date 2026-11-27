@@ -497,13 +497,13 @@ LangString(SV *sv)
         }
       } /* Object */
      s = SvPV(sv, len);
-     if (!is_utf8_string(s,len))
+     if (!is_utf8_string((const U8 *) s,len))
       {
        sv_setpvn(sv,s,len);
        sv_utf8_upgrade(sv);
        s = SvPV(sv, len);
       }
-     if (!is_utf8_string(s,len))
+     if (!is_utf8_string((const U8 *) s,len))
       {
        LangDebug("%s @ %d not utf8 '%.*s'\n",__FUNCTION__,__LINE__,(int) len, s);
        sv_dump(sv);
@@ -561,14 +561,14 @@ Tcl_GetStringFromObj (Tcl_Obj *objPtr, int *lengthPtr)
 #endif
      s = SvPV(objPtr, len);
 #ifdef SvUTF8
-     if (!is_utf8_string(s,len))
+     if (!is_utf8_string((const U8 *) s,len))
       {
      /*
        LangDebug("%s @ %d not utf8\n",__FUNCTION__,__LINE__);
        sv_dump(objPtr);
      */
        s = SvPV(objPtr, len);
-       if (!is_utf8_string(s,len))
+       if (!is_utf8_string((const U8 *) s,len))
         {
          U8 *p = (U8 *) s;
 	 U8 *e = p + len;
@@ -589,12 +589,12 @@ Tcl_GetStringFromObj (Tcl_Obj *objPtr, int *lengthPtr)
      s = LangString(objPtr);
 #ifdef SvUTF8
 # ifdef NEED_FIX_BUGGY_UTF8_STRING
-     if (!is_utf8_string(s,strlen(s)))
+     if (!is_utf8_string((const U8 *) s,strlen(s)))
       {
        s = FixBuggyUTF8String(objPtr);
       }
 # endif
-     if (!is_utf8_string(s,strlen(s)))
+     if (!is_utf8_string((const U8 *) s,strlen(s)))
       {
        LangDebug("%s @ %d not utf8\n",__FUNCTION__,__LINE__);
        sv_dump(objPtr);
@@ -624,10 +624,13 @@ Tcl_GetByteArrayFromObj(Tcl_Obj * objPtr, int * lengthPtr)
   */
  /* SRT: Is this correct? */
  dTHX;
+ STRLEN len;
  sv_utf8_downgrade(objPtr, 0);
  if (lengthPtr)
   {
-   return (unsigned char *) SvPV(objPtr, *lengthPtr);
+   char *string = SvPV(objPtr, len);
+   *lengthPtr = (int) len;
+   return (unsigned char *) string;
   }
  else
   {
@@ -716,7 +719,7 @@ ForceList(pTHX_ Tcl_Interp *interp, Tcl_Obj *sv)
              s++;
             }
           }
-         av_store(av,i++,Tcl_NewStringObj(base,(s-base)));
+         av_store(av,i++,Tcl_NewStringObj((char *) base,(s-base)));
          if (*s == '}')
           s++;
         }
