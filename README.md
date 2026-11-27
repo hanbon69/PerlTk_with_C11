@@ -39,6 +39,12 @@ cd Tk/src/Tk-804.036
 make
 ```
 
+클린 재현 빌드는 다음 스크립트를 사용할 수 있습니다.
+
+```bash
+Tk/tools/build-c11.sh --clean
+```
+
 엄격한 `-std=c11`은 `strncasecmp`, `fd_mask` 등 POSIX 선언을 숨기므로,
 C11 문법을 유지하는 실제 빌드 표준으로 `-std=gnu11`을 사용합니다.
 
