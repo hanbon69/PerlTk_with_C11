@@ -13,6 +13,17 @@
  */
 
 #include "tkInt.h"
+#include <X11/XKBlib.h>
+
+/*
+ * XKeycodeToKeysym() is deprecated in modern Xlib headers.  Keep the
+ * historical four-slot keymap semantics while using the XKB API.
+ */
+static KeySym
+TkpKeycodeToKeysym(Display *display, KeyCode keycode, int index)
+{
+    return XkbKeycodeToKeysym(display, keycode, index / 2, index & 1);
+}
 
 /*
  * Prototypes for local procedures defined in this file:
@@ -190,7 +201,7 @@ TkpSetKeycodeAndState(Tk_Window tkwin, KeySym keySym, XEvent * eventPtr)
     }
     if (keycode != 0) {
 	for (state = 0; state < 4; state++) {
-	    if (XKeycodeToKeysym(display, keycode, state) == keySym) {
+	    if (TkpKeycodeToKeysym(display, keycode, state) == keySym) {
 		if (state & 1) {
 		    eventPtr->xkey.state |= ShiftMask;
 		}
@@ -256,7 +267,7 @@ TkpGetKeySym(TkDisplay * dispPtr, XEvent * eventPtr)
 	    && (eventPtr->xkey.state & LockMask))) {
 	index += 1;
     }
-    sym = XKeycodeToKeysym(dispPtr->display, eventPtr->xkey.keycode, index);
+    sym = TkpKeycodeToKeysym(dispPtr->display, eventPtr->xkey.keycode, index);
 
     /*
      * Special handling:  if the key was shifted because of Lock, but
@@ -271,7 +282,7 @@ TkpGetKeySym(TkDisplay * dispPtr, XEvent * eventPtr)
 		|| ((sym >= XK_Agrave) && (sym <= XK_Odiaeresis))
 		|| ((sym >= XK_Ooblique) && (sym <= XK_Thorn)))) {
 	    index &= ~1;
-	    sym = XKeycodeToKeysym(dispPtr->display, eventPtr->xkey.keycode,
+	    sym = TkpKeycodeToKeysym(dispPtr->display, eventPtr->xkey.keycode,
 		    index);
 	}
     }
@@ -282,7 +293,7 @@ TkpGetKeySym(TkDisplay * dispPtr, XEvent * eventPtr)
      */
 
     if ((index & 1) && (sym == NoSymbol)) {
-	sym = XKeycodeToKeysym(dispPtr->display, eventPtr->xkey.keycode,
+	sym = TkpKeycodeToKeysym(dispPtr->display, eventPtr->xkey.keycode,
 		index & ~1);
     }
     return sym;
@@ -331,7 +342,7 @@ TkpInitKeymapInfo(TkDisplay * dispPtr)
 	if (*codePtr == 0) {
 	    continue;
 	}
-	keysym = XKeycodeToKeysym(dispPtr->display, *codePtr, 0);
+	keysym = TkpKeycodeToKeysym(dispPtr->display, *codePtr, 0);
 	if (keysym == XK_Shift_Lock) {
 	    dispPtr->lockUsage = LU_SHIFT;
 	    break;
@@ -357,7 +368,7 @@ TkpInitKeymapInfo(TkDisplay * dispPtr)
 	if (*codePtr == 0) {
 	    continue;
 	}
-	keysym = XKeycodeToKeysym(dispPtr->display, *codePtr, 0);
+	keysym = TkpKeycodeToKeysym(dispPtr->display, *codePtr, 0);
 	if (keysym == XK_Mode_switch) {
 	    dispPtr->modeModMask |= ShiftMask << (i/modMapPtr->max_keypermod);
 	}

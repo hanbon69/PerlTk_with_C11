@@ -17,7 +17,7 @@
 | 1 빌드 시스템 | ✅ 완료 | 검출 정상화 + 번들 폴백 + myConfig 단순화 + .gitignore |
 | 2 C 표준 현대화 | ✅ 완료 | K&R→C11 변환 + 암시적 int 제거 |
 | 3 Perl API 호환 | ✅ 완료 | tkGlue 현대 API 단일화 + int↔pointer 캐스트 정리 |
-| 4 X11 호환 | ⏳ 대기 | — |
+| 4 X11 호환 | ✅ 완료 | KeyCode 시그니처 정리 + Xkb 키맵 래퍼 + XlibVtab 타입 정합 |
 | 5 클린 빌드 | ⏳ 대기 | — |
 | 6 테스트/검증 | ⏳ 대기 | — |
 | 7 패키징/릴리스 | ⏳ 대기 | — |
@@ -250,6 +250,20 @@ Phase 7  패키징/릴리스  : 패치셋/포크 정리
      대체 API(`XkbKeycodeToKeysym`) 사용 검토.
   3. `Xlib_f.c`의 함수 포인터 테이블 타입 정합성 확보.
 - **완료 기준**: X11 관련 경고 0건.
+
+#### Phase 4 완료 내역
+
+| 변경 | 파일 | 내용 |
+|---|---|---|
+| 키코드 타입 | `pTk/Xlib.h`, `pTk/Xlib.t` | `XKeycodeToKeysym` 두 번째 인자를 `unsigned int` → `KeyCode`로 수정 |
+| 키보드 API | `mTk/unix/tkUnixKey.c` | deprecated `XKeycodeToKeysym` 호출을 `XkbKeycodeToKeysym` 래퍼로 교체 |
+| vtable 호환 | `pTk/Xlib_f.c` | 3인자 레거시 ABI는 유지하되 필드에 Xkb 래퍼 설치, deprecated 초기화 참조는 국소 격리 |
+
+**검증**:
+- Xkb 매핑 `index = group * 2 + level`이 기존 4-slot 동작과 동일함을 keycode 8~255·index 0~3의 992건 비교로 확인.
+- `Xlib_f.c`, `tkUnixKey.c`를 `-Wall -Wextra`로 별도 컴파일해 X11 관련 경고 0건 확인.
+- `t/eventGenerate.t`, `t/entry.t`, `t/text.t` 통과.
+- `eventGenerate(-keysym => "a"/"A")` 바인딩 스모크 통과.
 
 ### Phase 5 — 클린 빌드 달성
 
