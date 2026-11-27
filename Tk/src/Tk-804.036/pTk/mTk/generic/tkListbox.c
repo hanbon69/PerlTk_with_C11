@@ -719,7 +719,7 @@ ListboxWidgetObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Ob
 	     * if they are selected
 	     */
 	    for (i = 0; i < listPtr->nElements; i++) {
-		if (Tcl_FindHashEntry(listPtr->selection, (char *)i) != NULL) {
+		if (Tcl_FindHashEntry(listPtr->selection, (char *)(intptr_t)i) != NULL) {
 		    sprintf(indexStringRep, "%d", i);
 		    Tcl_AppendElement(interp, indexStringRep);
 		}
@@ -1206,7 +1206,7 @@ ListboxSelectionSubCmd(Tcl_Interp * interp, Listbox * listPtr, int objc, Tcl_Obj
 	    }
 	    Tcl_SetObjResult(interp,
 		    Tcl_NewBooleanObj((Tcl_FindHashEntry(listPtr->selection,
-			    (char *)first) != NULL)));
+			    (char *)(intptr_t)first) != NULL)));
 	    result = TCL_OK;
 	    break;
 	}
@@ -1377,7 +1377,7 @@ ListboxGetItemAttributes(Tcl_Interp * interp, Listbox * listPtr, int index)
     Tcl_HashEntry *entry;
     ItemAttr *attrs;
 
-    entry = Tcl_CreateHashEntry(listPtr->itemAttrTable, (char *)index, &new);
+    entry = Tcl_CreateHashEntry(listPtr->itemAttrTable, (char *)(intptr_t)index, &new);
     if (new) {
 	attrs = (ItemAttr *) ckalloc(sizeof(ItemAttr));
 	attrs->border = NULL;
@@ -1860,7 +1860,7 @@ DisplayListbox(ClientData clientData)
 	 * Lookup this item in the item attributes table, to see if it has
 	 * special foreground/background colors
 	 */
-	entry = Tcl_FindHashEntry(listPtr->itemAttrTable, (char *)i);
+	entry = Tcl_FindHashEntry(listPtr->itemAttrTable, (char *)(intptr_t)i);
 
 	/*
 	 * If the listbox is enabled, items may be drawn differently;
@@ -1868,7 +1868,7 @@ DisplayListbox(ClientData clientData)
 	 * or background colors.
 	 */
 	if (listPtr->state & STATE_NORMAL) {
-	    if (Tcl_FindHashEntry(listPtr->selection, (char *)i) != NULL) {
+	    if (Tcl_FindHashEntry(listPtr->selection, (char *)(intptr_t)i) != NULL) {
 		/* Selected items are drawn differently. */
 		gc = listPtr->selTextGC;
 		width = Tk_Width(tkwin) - 2*listPtr->inset;
@@ -1937,7 +1937,7 @@ DisplayListbox(ClientData clientData)
 		/* Draw bottom bevel */
 		if (i + 1 == listPtr->nElements ||
 			Tcl_FindHashEntry(listPtr->selection,
-				(char *)(i + 1)) == NULL ) {
+				(char *)(intptr_t)(i + 1)) == NULL ) {
 		    Tk_3DHorizontalBevel(tkwin, pixmap, selectedBg, x-left,
 			    y + listPtr->lineHeight - listPtr->selBorderWidth,
 			    width+left+right, listPtr->selBorderWidth, 0, 0, 0,
@@ -2347,13 +2347,13 @@ ListboxDeleteSubCmd(register Listbox * listPtr, int first, int last)
     widthChanged = 0;
     for (i = first; i <= last; i++) {
 	/* Remove selection information */
-	entry = Tcl_FindHashEntry(listPtr->selection, (char *)i);
+	entry = Tcl_FindHashEntry(listPtr->selection, (char *)(intptr_t)i);
 	if (entry != NULL) {
 	    listPtr->numSelected--;
 	    Tcl_DeleteHashEntry(entry);
 	}
 
-	entry = Tcl_FindHashEntry(listPtr->itemAttrTable, (char *)i);
+	entry = Tcl_FindHashEntry(listPtr->itemAttrTable, (char *)(intptr_t)i);
 	if (entry != NULL) {
 	    ckfree((char *)Tcl_GetHashValue(entry));
 	    Tcl_DeleteHashEntry(entry);
@@ -2894,7 +2894,7 @@ ListboxSelect(register Listbox * listPtr, int first, int last, int select)
      * be, remove it.
      */
     for (i = first; i <= last; i++) {
-	entry = Tcl_FindHashEntry(listPtr->selection, (char *)i);
+	entry = Tcl_FindHashEntry(listPtr->selection, (char *)(intptr_t)i);
 	if (entry != NULL) {
 	    if (!select) {
 		Tcl_DeleteHashEntry(entry);
@@ -2906,7 +2906,7 @@ ListboxSelect(register Listbox * listPtr, int first, int last, int select)
 	} else {
 	    if (select) {
 		entry = Tcl_CreateHashEntry(listPtr->selection,
-			(char *)i, &new);
+			(char *)(intptr_t)i, &new);
 		Tcl_SetHashValue(entry, (ClientData) NULL);
 		listPtr->numSelected++;
 		if (firstRedisplay < 0) {
@@ -2973,7 +2973,7 @@ ListboxFetchSelection(ClientData clientData, int offset, char * buffer, int maxB
     needNewline = 0;
     Tcl_DStringInit(&selection);
     for (i = 0; i < listPtr->nElements; i++) {
-	entry = Tcl_FindHashEntry(listPtr->selection, (char *)i);
+	entry = Tcl_FindHashEntry(listPtr->selection, (char *)(intptr_t)i);
 	if (entry != NULL) {
 	    if (needNewline) {
 		Tcl_DStringAppend(&selection, "\n", 1);
@@ -3254,14 +3254,14 @@ ListboxListVarProc(ClientData clientData, Tcl_Interp * interp, Tcl_Obj * name1, 
     if (listPtr->nElements < oldLength) {
 	for (i = listPtr->nElements; i < oldLength; i++) {
 	    /* Clean up selection */
-	    entry = Tcl_FindHashEntry(listPtr->selection, (char *)i);
+	    entry = Tcl_FindHashEntry(listPtr->selection, (char *)(intptr_t)i);
 	    if (entry != NULL) {
 		listPtr->numSelected--;
 		Tcl_DeleteHashEntry(entry);
 	    }
 
 	    /* Clean up attributes */
-	    entry = Tcl_FindHashEntry(listPtr->itemAttrTable, (char *)i);
+	    entry = Tcl_FindHashEntry(listPtr->itemAttrTable, (char *)(intptr_t)i);
 	    if (entry != NULL) {
 		ckfree((char *)Tcl_GetHashValue(entry));
 		Tcl_DeleteHashEntry(entry);
@@ -3326,21 +3326,21 @@ MigrateHashEntries(Tcl_HashTable * table, int first, int last, int offset)
      * inside the for loops */
     if (offset > 0) {
 	for (i = last; i >= first; i--) {
-	    entry = Tcl_FindHashEntry(table, (char *)i);
+	    entry = Tcl_FindHashEntry(table, (char *)(intptr_t)i);
 	    if (entry != NULL) {
 		clientData = Tcl_GetHashValue(entry);
 		Tcl_DeleteHashEntry(entry);
-		entry = Tcl_CreateHashEntry(table, (char *)(i + offset), &new);
+		entry = Tcl_CreateHashEntry(table, (char *)(intptr_t)(i + offset), &new);
 		Tcl_SetHashValue(entry, clientData);
 	    }
 	}
     } else {
 	for (i = first; i <= last; i++) {
-	    entry = Tcl_FindHashEntry(table, (char *)i);
+	    entry = Tcl_FindHashEntry(table, (char *)(intptr_t)i);
 	    if (entry != NULL) {
 		clientData = Tcl_GetHashValue(entry);
 		Tcl_DeleteHashEntry(entry);
-		entry = Tcl_CreateHashEntry(table, (char *)(i + offset), &new);
+		entry = Tcl_CreateHashEntry(table, (char *)(intptr_t)(i + offset), &new);
 		Tcl_SetHashValue(entry, clientData);
 	    }
 	}

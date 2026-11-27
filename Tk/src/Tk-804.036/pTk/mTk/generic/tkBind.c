@@ -2947,7 +2947,7 @@ Tk_EventInfo(int letter, Tk_Window tkwin, XEvent * eventPtr, KeySym keySym, int 
         doDisplay:
          if (type)
           *type = TK_EVENTTYPE_DISPLAY;
-         string = DisplayString((Display *) number);
+         string = DisplayString((Display *)(intptr_t) number);
          goto doNumeric;
 
         doAtom:

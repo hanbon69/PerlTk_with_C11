@@ -693,7 +693,7 @@ CanvasWidgetCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *C
 	    if (*end != 0) {
 		goto bindByTag;
 	    }
-	    entryPtr = Tcl_FindHashEntry(&canvasPtr->idTable, (char *) id);
+	    entryPtr = Tcl_FindHashEntry(&canvasPtr->idTable, (char *)(intptr_t) id);
 	    if (entryPtr != NULL) {
 		itemPtr = (Tk_Item *) Tcl_GetHashValue(entryPtr);
 		object = (ClientData) itemPtr;
@@ -716,7 +716,7 @@ CanvasWidgetCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *C
 	if (searchPtr->type == 1) {
 	    Tcl_HashEntry *entryPtr;
 
-	    entryPtr = Tcl_FindHashEntry(&canvasPtr->idTable, (char *) searchPtr->id);
+	    entryPtr = Tcl_FindHashEntry(&canvasPtr->idTable, (char *)(intptr_t) searchPtr->id);
 	    if (entryPtr != NULL) {
 		itemPtr = (Tk_Item *) Tcl_GetHashValue(entryPtr);
 		object = (ClientData) itemPtr;
@@ -1014,7 +1014,7 @@ CanvasWidgetCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *C
 	}
 	itemPtr->nextPtr = NULL;
 	entryPtr = Tcl_CreateHashEntry(&canvasPtr->idTable,
-		(char *) itemPtr->id, &isNew);
+		(char *)(intptr_t) itemPtr->id, &isNew);
 	Tcl_SetHashValue(entryPtr, itemPtr);
 	itemPtr->prevPtr = canvasPtr->lastItemPtr;
 	canvasPtr->hotPtr = itemPtr;
@@ -1129,7 +1129,7 @@ CanvasWidgetCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *C
 		    ckfree((char *) itemPtr->tagPtr);
 		}
 		entryPtr = Tcl_FindHashEntry(&canvasPtr->idTable,
-			(char *) itemPtr->id);
+			(char *)(intptr_t) itemPtr->id);
 		Tcl_DeleteHashEntry(entryPtr);
 		if (itemPtr->nextPtr != NULL) {
 		    itemPtr->nextPtr->prevPtr = itemPtr->prevPtr;
@@ -3110,7 +3110,7 @@ StartTagSearch(TkCanvas * canvasPtr, Tcl_Obj * tagObj, TagSearch * searchPtr)
 	    if ((itemPtr == NULL) || (itemPtr->id != id) || (lastPtr == NULL)
 		    || (lastPtr->nextPtr != itemPtr)) {
 		dispPtr->numSlowSearches++;
-		entryPtr = Tcl_FindHashEntry(&canvasPtr->idTable, (char *) id);
+		entryPtr = Tcl_FindHashEntry(&canvasPtr->idTable, (char *)(intptr_t) id);
 		if (entryPtr != NULL) {
 		    itemPtr = (Tk_Item *)Tcl_GetHashValue(entryPtr);
 		    lastPtr = itemPtr->prevPtr;
@@ -3904,7 +3904,7 @@ TagSearchFirst(TagSearch * searchPtr)
 	if ((itemPtr == NULL) || (itemPtr->id != searchPtr->id) || (lastPtr == NULL)
 	    || (lastPtr->nextPtr != itemPtr)) {
 	    entryPtr = Tcl_FindHashEntry(&searchPtr->canvasPtr->idTable,
-		(char *) searchPtr->id);
+		(char *)(intptr_t) searchPtr->id);
 	    if (entryPtr != NULL) {
 		itemPtr = (Tk_Item *)Tcl_GetHashValue(entryPtr);
 		lastPtr = itemPtr->prevPtr;
@@ -5900,7 +5900,7 @@ CanvGroupParseProc(ClientData clientData, Tcl_Interp * interp, Tk_Window tkwin, 
 	    *valp = NULL;
 	    return TCL_OK;
 	}
-	entryPtr = Tcl_FindHashEntry(&canvasPtr->idTable, (char *) id);
+	entryPtr = Tcl_FindHashEntry(&canvasPtr->idTable, (char *)(intptr_t) id);
 	if (entryPtr != NULL && (itemPtr = (Tk_Item *) Tcl_GetHashValue(entryPtr)) != NULL) {
 	    if (strcmp(itemPtr->typePtr->name,"group") == 0) {
 		*valp = itemPtr;

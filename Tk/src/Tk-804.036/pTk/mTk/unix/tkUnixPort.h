@@ -43,6 +43,7 @@
 #endif
 #include <math.h>
 #include <pwd.h>
+#include <stdint.h>
 #ifdef NO_STDLIB_H
 #   include "compat/stdlib.h"
 #else

@@ -53,7 +53,7 @@ int
 Tk_StateParseProc(ClientData clientData, Tcl_Interp * interp, Tk_Window tkwin, Tcl_Obj * ovalue, char * widgRec, int offset)
 {
     int c;
-    int flags = (int)clientData;
+    int flags = (int)(intptr_t)clientData;
     size_t length;
     char *value = Tcl_GetString(ovalue);
 
@@ -313,7 +313,7 @@ TkOffsetParseProc(ClientData clientData, Tcl_Interp * interp, Tk_Window tkwin, T
 
     switch(value[0]) {
 	case '#':
-	    if (((int)clientData) & TK_OFFSET_RELATIVE) {
+	    if (((int)(intptr_t)clientData) & TK_OFFSET_RELATIVE) {
 		tsoffset.flags = TK_OFFSET_RELATIVE;
 		argc--;
 		args++;
@@ -368,7 +368,7 @@ TkOffsetParseProc(ClientData clientData, Tcl_Interp * interp, Tk_Window tkwin, T
 	    goto goodTSOffset;
     }
     if (argc == 1) {
-	if (((int)clientData) & TK_OFFSET_INDEX) {
+	if (((int)(intptr_t)clientData) & TK_OFFSET_INDEX) {
 	    if (Tcl_GetIntFromObj(interp, args[0], &tsoffset.flags) != TCL_OK) {
 		Tcl_ResetResult(interp);
 		goto badTSOffset;
@@ -404,10 +404,10 @@ goodTSOffset:
 badTSOffset:
     Tcl_AppendResult(interp, "bad offset \"", value,
 	    "\": expected \"x,y\"", (char *) NULL);
-    if (((int) clientData) & TK_OFFSET_RELATIVE) {
+    if (((int)(intptr_t) clientData) & TK_OFFSET_RELATIVE) {
 	Tcl_AppendResult(interp, ", \"#x,y\"", (char *) NULL);
     }
-    if (((int) clientData) & TK_OFFSET_INDEX) {
+    if (((int)(intptr_t) clientData) & TK_OFFSET_INDEX) {
 	Tcl_AppendResult(interp, ", <index>", (char *) NULL);
     }
     Tcl_AppendResult(interp, ", n, ne, e, se, s, sw, w, nw, or center",
@@ -887,7 +887,7 @@ TkFindStateNumObj(Tcl_Interp * interp, Tcl_Obj * optionPtr, CONST TkStateMap * m
 
     if ((TclObjGetType(keyObjPtr) == &tkStateKeyObjType)
 	    && (keyObjPtr->internalRep.twoPtrValue.ptr1 == (VOID *) mapPtr)) {
-	return (int) keyObjPtr->internalRep.twoPtrValue.ptr2;
+	return (int)(intptr_t) keyObjPtr->internalRep.twoPtrValue.ptr2;
     }
 
     key = Tcl_GetStringFromObj(keyObjPtr, NULL);
@@ -898,7 +898,7 @@ TkFindStateNumObj(Tcl_Interp * interp, Tcl_Obj * optionPtr, CONST TkStateMap * m
 		(*typePtr->freeIntRepProc)(keyObjPtr);
 	    }
 	    keyObjPtr->internalRep.twoPtrValue.ptr1 = (VOID *) mapPtr;
-	    keyObjPtr->internalRep.twoPtrValue.ptr2 = (VOID *) mPtr->numKey;
+	    keyObjPtr->internalRep.twoPtrValue.ptr2 = (VOID *)(intptr_t) mPtr->numKey;
 	    keyObjPtr->typePtr = &tkStateKeyObjType;
 	    return mPtr->numKey;
 	}

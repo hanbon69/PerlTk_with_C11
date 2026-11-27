@@ -265,7 +265,7 @@ Tcl_CreateTimerHandler(int milliseconds, Tcl_TimerProc * proc, ClientData client
     timerHandlerPtr->proc = proc;
     timerHandlerPtr->clientData = clientData;
     tsdPtr->lastTimerId++;
-    timerHandlerPtr->token = (Tcl_TimerToken) tsdPtr->lastTimerId;
+    timerHandlerPtr->token = (Tcl_TimerToken)(intptr_t) tsdPtr->lastTimerId;
 
     /*
      * Add the event to the queue in the correct position
@@ -535,7 +535,7 @@ TimerHandlerEventProc(Tcl_Event * evPtr, int flags)
 	 * Bail out if the next timer is of a newer generation.
 	 */
 
-	if ((currentTimerId - (int)timerHandlerPtr->token) < 0) {
+	if ((currentTimerId - (int)(intptr_t)timerHandlerPtr->token) < 0) {
 	    break;
 	}
 

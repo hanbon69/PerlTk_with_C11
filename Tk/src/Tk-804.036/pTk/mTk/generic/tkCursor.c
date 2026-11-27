@@ -417,7 +417,7 @@ Tk_NameOfCursor(Display * display, Tk_Cursor cursor)
     if (!dispPtr->cursorInit) {
 	printid:
 	sprintf(dispPtr->cursorString, "cursor id 0x%x",
-		(unsigned int) cursor);
+		(unsigned int)(intptr_t) cursor);
 	return dispPtr->cursorString;
     }
     idHashPtr = Tcl_FindHashEntry(&dispPtr->cursorIdTable, (char *) cursor);
