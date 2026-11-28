@@ -16,7 +16,7 @@ my %widget_pm = map { $_ => '$(INST_LIB)/Tk/Tk86/' . $_ } qw(
     Binary.pm Button.pm Canvas.pm Checkbutton.pm Entry.pm FontChooser.pm
     Frame.pm Label.pm Labelframe.pm Listbox.pm MainWindow.pm Message.pm
     Panedwindow.pm Photo.pm Radiobutton.pm Scale.pm Scrollbar.pm Spinbox.pm
-    Text.pm Widget.pm
+    Text.pm Variable.pm Widget.pm
 );
 
 my @ttk_modules = qw(

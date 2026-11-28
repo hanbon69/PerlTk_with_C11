@@ -12,6 +12,8 @@ our $AUTOLOAD;
 
 sub _tcl_value ($value) {
     return $value->Name
+        if blessed ($value) && $value->isa ('Tk::Tk86::Variable');
+    return $value->Name
         if blessed ($value) && $value->isa ('Tk::Tk86::Photo');
     return $value->PathName
         if blessed ($value) && $value->isa ('Tk::Tk86::Widget');
@@ -46,7 +48,14 @@ sub _clear_callbacks ($self) {
     return;
 }
 
-sub _prepare_options ( $self, $newCallbacks, %args ) {
+sub _clear_variables ($self) {
+    $_->_clear_variables for values %{ $self->{_children}  // {} };
+    $_->Release          for values %{ $self->{_variables} // {} };
+    $self->{_variables} = {};
+    return;
+}
+
+sub _prepare_options ( $self, $newCallbacks, $newVariables, %args ) {
     my @options;
     my $ok = eval {
         for my $name ( sort keys %args ) {
@@ -55,6 +64,11 @@ sub _prepare_options ( $self, $newCallbacks, %args ) {
                 my $command = Tk::Tk86::callback ($value);
                 $newCallbacks->{$name} = $command;
                 push @options, $name, $command;
+            }
+            elsif ( $name =~ /variable\z/i && ref($value) eq 'SCALAR' ) {
+                my $variable = Tk::Tk86::variable ($value);
+                $newVariables->{$name} = $variable;
+                push @options, $name, $variable->Name;
             }
             else {
                 push @options, $name, _tcl_value ($value);
@@ -65,6 +79,7 @@ sub _prepare_options ( $self, $newCallbacks, %args ) {
     if ( !$ok ) {
         my $error = $@;
         $self->_delete_callback ($_) for values %{$newCallbacks};
+        $_->Release for values %{$newVariables};
         croak ($error);
     }
     return @options;
@@ -91,17 +106,21 @@ sub _create ( $class, $parent, $command, $pathName, %args ) {
         _destroyed        => 0,
         _option_callbacks => {},
         _bind_callbacks   => {},
+        _variables        => {},
     }, $class;
 
     my %newCallbacks;
-    my @options = $self->_prepare_options ( \%newCallbacks, %args );
+    my %newVariables;
+    my @options = $self->_prepare_options ( \%newCallbacks, \%newVariables, %args );
     my $ok      = eval { Tk::Tk86::invoke ( $command, $path, @options ); 1 };
     if ( !$ok ) {
         my $error = $@;
         $self->_delete_callback ($_) for values %newCallbacks;
+        $_->Release for values %newVariables;
         croak ($error);
     }
-    $self->{_option_callbacks} = \%newCallbacks;
+    $self->{_option_callbacks}  = \%newCallbacks;
+    $self->{_variables}         = \%newVariables;
     $parent->{_children}{$path} = $self;
     return $self;
 }
@@ -145,24 +164,38 @@ sub _dispatch ( $self, $method, @args ) {
 sub configure ( $self, %args ) {
     $self->_require_alive;
     my %newCallbacks;
-    my @options = $self->_prepare_options ( \%newCallbacks, %args );
+    my %newVariables;
+    my @options = $self->_prepare_options ( \%newCallbacks, \%newVariables, %args );
     my $ok      = eval { Tk::Tk86::invoke ( $self->{_path}, 'configure', @options ); 1 };
     if ( !$ok ) {
         my $error = $@;
         $self->_delete_callback ($_) for values %newCallbacks;
+        $_->Release for values %newVariables;
         croak ($error);
     }
     for my $name ( keys %args ) {
         $self->_delete_callback ( delete $self->{_option_callbacks}{$name} );
         $self->{_option_callbacks}{$name} = $newCallbacks{$name}
             if exists $newCallbacks{$name};
+        if ( my $oldVariable = delete $self->{_variables}{$name} ) {
+            $oldVariable->Release;
+        }
+        $self->{_variables}{$name} = $newVariables{$name}
+            if exists $newVariables{$name};
     }
     return $self;
 }
 
 sub cget ( $self, $option ) {
     $self->_require_alive;
-    return Tk::Tk86::invoke ( $self->{_path}, 'cget', $option );
+    my $value = Tk::Tk86::invoke ( $self->{_path}, 'cget', $option );
+    if ( $option =~ /variable\z/i && defined($value) ) {
+        require Tk::Tk86::Variable;
+        if ( my $variable = Tk::Tk86::Variable->Lookup ($value) ) {
+            return $variable->Ref;
+        }
+    }
+    return $value;
 }
 
 sub pack ( $self, @args ) {
@@ -284,6 +317,7 @@ sub destroy ($self) {
         croak ($error);
     }
     $self->_clear_callbacks;
+    $self->_clear_variables;
     $self->{_destroying} = 0;
     delete $self->{_parent}{_children}{ $self->{_path} } if $self->{_parent};
     $self->_mark_destroyed;

@@ -2108,6 +2108,7 @@ Tk86/Scale.pm
 Tk86/Scrollbar.pm
 Tk86/Spinbox.pm
 Tk86/Text.pm
+Tk86/Variable.pm
 Tk86/Tk86.pm
 Tk86/Tk86.xs
 Tk86/Ttk.pm
@@ -2143,6 +2144,7 @@ Tk86/t/pgm.t
 Tk86/t/photo86.t
 Tk86/t/tcl86.t
 Tk86/t/ttk.t
+Tk86/t/variable.t
 Tk86/t/widget.t
 Tk.pm				"Base" class/package
 Tk.pod

@@ -199,18 +199,45 @@ $mw->destroy;
 
 ### 검증과 현재 제한
 
-- Tcl/Tk 8.6.18 참조 빌드: **12개 프로그램·190건 통과**
-- 시스템 Tcl/Tk 8.6.17: **12개 프로그램·190건 통과**
-- Tk86 ASan/UBSan: **12개 프로그램·190건 통과**, 오류 보고 0건
+- Tcl/Tk 8.6.18 참조 빌드: **13개 프로그램·224건 통과**
+- 시스템 Tcl/Tk 8.6.17: **13개 프로그램·224건 통과**
+- Tk86 ASan/UBSan: **13개 프로그램·224건 통과**, 오류 보고 0건
 - 기본 Tk 8.4 클린 빌드·전체 회귀: **76개 프로그램·4371건 통과**
 - ttk 18개 위젯 생성·조작, PNG 바이너리 왕복, 한글 인자·콜백, 콜백 예외,
   Canvas/Text 8.6 API, Tcl 8.6 언어 기능 검증
 - raw PGM 그라데이션 읽기·확대 복사와 Tk84/Tk86 화면 캡처에서 R/G/B·회색 표시 검증
-- Tcl 변수 추적(`-textvariable`의 Perl 스칼라 참조)은 아직 구현하지 않았다
+- Phase 3에서 Perl 스칼라 참조 기반 Tcl 변수 동기화를 구현했다
+- 배열·해시 변수 참조와 수동 Tcl `unset` 후 재연결은 후속 과제로 남긴다
 - 파일 핸들러와 완전한 Perl/Tk 이벤트 모델은 다음 단계로 남긴다
 - `Tk::Tk86`은 아직 최종 `Tk` 네임스페이스가 아니며 API 패리티도 진행 중이다
 
-## 7. 재현 방법
+## 7. Phase 3 결과
+
+`Tk::Tk86::Variable`을 추가해 Perl 스칼라 참조와 Tcl 변수를 양방향으로 연결했다.
+
+- `-textvariable`, `-variable`, `-listvariable` 등 `variable`로 끝나는 옵션에
+  Perl 스칼라 참조를 전달하면 내부 Tcl 변수를 자동 생성
+- Tcl 쓰기 추적이 Perl 스칼라를 갱신하고, Perl 스칼라의 `tie` 저장이 Tcl 변수를 갱신
+- `cget`은 관리 중인 변수 옵션에 대해 원래 Perl 스칼라 참조를 반환
+- 여러 위젯이 같은 스칼라 참조를 공유할 수 있으며, 마지막 사용자가 해제될 때 정리
+- `configure` 교체 실패 시 기존 변수 연결을 유지하고 새 연결만 해제
+- 위젯·MainWindow 파괴 시 추적과 Tcl 변수를 함께 제거
+- 공개 API: `Tk::Tk86::variable`, `variableGet`, `variableSet`
+- 변수 객체 API: `Name`, `Ref`, `Get`, `Set`, `Acquire`, `Release`
+
+```perl
+my $text = '초기';
+my $entry = $mw->TtkEntry(-textvariable => \$text)->pack;
+
+$text = 'Perl에서 변경';
+$entry->insert('end', ' 및 Tcl에서 변경');
+```
+
+`-listvariable`는 현재 Tcl 리스트 문자열을 담은 스칼라 참조를 지원한다.
+배열·해시 참조와 사용자가 직접 Tcl 변수를 `unset`한 뒤 재생성하는 경우는
+후속 과제로 남긴다.
+
+## 8. 재현 방법
 
 ```bash
 # 업스트림 Tcl/Tk 8.6.x 독립 빌드(기본 참조 버전 8.6.18)
@@ -238,9 +265,9 @@ TK86_PREFIX="$TK86_PREFIX" DISPLAY=:0 \
 Perl `SV`로 변환한다. Tcl 명령에서는 Perl CV를 `ClientData`로 보관해 콜백을
 호출한다. Phase 2에서는 Tcl 리스트와 PNG 바이너리의 기본 왕복도 검증했다.
 
-## 8. 다음 단계
+## 9. 다음 단계
 
-- Tcl 변수·추적과 Perl 스칼라 참조의 양방향 동기화
+- 배열·해시 변수 참조와 수동 Tcl `unset` 후 재연결
 - Tcl 파일 핸들러·이벤트·타이머를 Perl/Tk 이벤트 모델과 완전히 연결
 - 기존 `Tk.xs`/글루 함수를 새 백엔드 구현으로 점진 교체
 - Tix·Canvas group/grid·XBM·JPEG/PNG 회귀 검증

@@ -19,6 +19,8 @@ static Tcl_Interp *tk86Interp;
 static Tk86Callback **callbacks;
 static int callbackCount;
 static unsigned long callbackNextID;
+static SV **variableTraces;
+static int variableTraceCount;
 static int tk86EvalDepth;
 static int tk86DestroyRequested;
 
@@ -76,6 +78,66 @@ static Tcl_Obj *SVToTclObj(pTHX_ SV *sv) {
     return Tcl_NewStringObj(value, (int) length);
 }
 
+static char *PerlVariableTrace(ClientData clientData, Tcl_Interp *interp,
+                               const char *name1, const char *name2, int flags) {
+    dTHX;
+    SV *target = (SV *) clientData;
+    dSP;
+    int count;
+    char *error = NULL;
+    (void) name2;
+
+    ENTER;
+    SAVETMPS;
+    PUSHMARK(sp);
+    XPUSHs(target);
+    if (flags & TCL_TRACE_UNSETS) {
+        XPUSHs(sv_2mortal(newSV(0)));
+    } else {
+        Tcl_Obj *value = Tcl_GetVar2Ex(interp, name1, name2, TCL_GLOBAL_ONLY);
+        XPUSHs(sv_2mortal(value ? TclObjToSV(aTHX_ value) : newSV(0)));
+    }
+    PUTBACK;
+    count = call_method("_store_from_tcl", G_SCALAR | G_EVAL);
+    SPAGAIN;
+    if (SvTRUE(ERRSV)) {
+        error = "Perl variable trace callback failed";
+    } else if (count > 0) {
+        (void) POPs;
+    }
+    PUTBACK;
+    FREETMPS;
+    LEAVE;
+    return error;
+}
+
+static void TrackVariableTrace(SV *target) {
+    Renew(variableTraces, variableTraceCount + 1, SV *);
+    variableTraces[variableTraceCount++] = target;
+    SvREFCNT_inc(target);
+}
+
+static void UntrackVariableTrace(SV *target) {
+    int i;
+
+    for (i = 0; i < variableTraceCount; i++) {
+        if (variableTraces[i] == target) {
+            int last = --variableTraceCount;
+            SvREFCNT_dec(target);
+            if (i != last) {
+                variableTraces[i] = variableTraces[last];
+            }
+            if (variableTraceCount == 0) {
+                Safefree(variableTraces);
+                variableTraces = NULL;
+            } else {
+                Renew(variableTraces, variableTraceCount, SV *);
+            }
+            return;
+        }
+    }
+}
+
 static void RequireInterp(pTHX_) {
     if (tk86Interp == NULL) {
         croak("Tk::Tk86 interpreter is not initialized");
@@ -101,6 +163,12 @@ static void DeleteInterpNow(void) {
     callbacks = NULL;
     callbackCount = 0;
     callbackNextID = 0;
+    for (i = 0; i < variableTraceCount; i++) {
+        SvREFCNT_dec(variableTraces[i]);
+    }
+    Safefree(variableTraces);
+    variableTraces = NULL;
+    variableTraceCount = 0;
     Tcl_DeleteInterp(tk86Interp);
     tk86Interp = NULL;
     tk86EvalDepth = 0;
@@ -387,6 +455,94 @@ CODE:
     RETVAL = DeleteCallback(command);
 OUTPUT:
     RETVAL
+
+void
+variableCreate(name, value, target)
+    const char *name
+    SV *value
+    SV *target
+CODE:
+    {
+        Tcl_Obj *valueObj;
+        Tcl_Obj *stored;
+        int flags = TCL_TRACE_WRITES | TCL_TRACE_UNSETS | TCL_GLOBAL_ONLY;
+        RequireInterp(aTHX);
+        if (!sv_isobject(target) || !sv_derived_from(target, "Tk::Tk86::Variable")) {
+            croak("Tk86 variable trace target is invalid");
+        }
+        CheckSVLength(aTHX_ value);
+        valueObj = SVToTclObj(aTHX_ value);
+        stored = Tcl_SetVar2Ex(tk86Interp, name, NULL, valueObj, TCL_GLOBAL_ONLY);
+        if (stored == NULL) {
+            Tcl_DecrRefCount(valueObj);
+            croak("cannot create Tcl variable: %s", Tcl_GetStringResult(tk86Interp));
+        }
+        if (stored != valueObj) {
+            Tcl_DecrRefCount(valueObj);
+        }
+        if (Tcl_TraceVar(tk86Interp, name, flags, PerlVariableTrace,
+                         (ClientData) target) != TCL_OK) {
+            croak("cannot trace Tcl variable: %s", Tcl_GetStringResult(tk86Interp));
+        }
+        TrackVariableTrace(target);
+    }
+    XSRETURN_YES;
+
+void
+variableSet(name, value)
+    const char *name
+    SV *value
+CODE:
+    {
+        Tcl_Obj *valueObj;
+        Tcl_Obj *stored;
+        RequireInterp(aTHX);
+        CheckSVLength(aTHX_ value);
+        valueObj = SVToTclObj(aTHX_ value);
+        stored = Tcl_SetVar2Ex(tk86Interp, name, NULL, valueObj, TCL_GLOBAL_ONLY);
+        if (stored == NULL) {
+            Tcl_DecrRefCount(valueObj);
+            croak("cannot set Tcl variable: %s", Tcl_GetStringResult(tk86Interp));
+        }
+        if (stored != valueObj) {
+            Tcl_DecrRefCount(valueObj);
+        }
+    }
+    XSRETURN_YES;
+
+SV *
+variableGet(name)
+    const char *name
+CODE:
+    {
+        Tcl_Obj *value;
+        RequireInterp(aTHX);
+        value = Tcl_GetVar2Ex(tk86Interp, name, NULL, TCL_GLOBAL_ONLY);
+        if (value == NULL) {
+            XSRETURN_UNDEF;
+        }
+        RETVAL = TclObjToSV(aTHX_ value);
+    }
+OUTPUT:
+    RETVAL
+
+void
+variableDestroy(name, target)
+    const char *name
+    SV *target
+CODE:
+    {
+        int flags = TCL_TRACE_WRITES | TCL_TRACE_UNSETS | TCL_GLOBAL_ONLY;
+        if (tk86Interp != NULL) {
+            Tcl_UntraceVar(tk86Interp, name, flags, PerlVariableTrace,
+                           (ClientData) target);
+        }
+        UntrackVariableTrace(target);
+        if (tk86Interp != NULL) {
+            (void) Tcl_UnsetVar(tk86Interp, name, TCL_GLOBAL_ONLY);
+        }
+    }
+    XSRETURN_YES;
 
 SV *
 list(...)

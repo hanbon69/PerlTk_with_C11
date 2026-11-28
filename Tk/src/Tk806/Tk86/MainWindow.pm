@@ -64,6 +64,7 @@ sub destroy ($self) {
         croak ($error);
     }
     $self->_clear_callbacks;
+    $self->_clear_variables;
     Tk::Tk86::destroy             ();
     Tk::Tk86::resetAfterCallbacks ();
     $self->{_destroying} = 0;

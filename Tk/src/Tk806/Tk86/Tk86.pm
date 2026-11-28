@@ -20,6 +20,11 @@ sub binary ($value) {
     return Tk::Tk86::Binary->new ($value);
 }
 
+sub variable ($target) {
+    require Tk::Tk86::Variable;
+    return Tk::Tk86::Variable->new ($target);
+}
+
 sub splitList ($value) {
     my $list = _split_list ($value);
     return wantarray ? @{$list} : $list;
