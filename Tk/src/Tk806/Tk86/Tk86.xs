@@ -85,15 +85,24 @@ static char *PerlVariableTrace(ClientData clientData, Tcl_Interp *interp,
     dSP;
     int count;
     char *error = NULL;
-    (void) name2;
+
+    if (flags & (TCL_TRACE_UNSETS | TCL_TRACE_DESTROYED)) {
+        int traceFlags = TCL_TRACE_WRITES | TCL_TRACE_UNSETS | TCL_GLOBAL_ONLY;
+        if (flags & TCL_INTERP_DESTROYED) {
+            return NULL;
+        }
+        if (Tcl_TraceVar2(interp, name1, name2, traceFlags, PerlVariableTrace,
+                          clientData) != TCL_OK) {
+            return "cannot restore Tk86 variable trace";
+        }
+        return NULL;
+    }
 
     ENTER;
     SAVETMPS;
     PUSHMARK(sp);
     XPUSHs(target);
-    if (flags & TCL_TRACE_UNSETS) {
-        XPUSHs(sv_2mortal(newSV(0)));
-    } else {
+    {
         Tcl_Obj *value = Tcl_GetVar2Ex(interp, name1, name2, TCL_GLOBAL_ONLY);
         XPUSHs(sv_2mortal(value ? TclObjToSV(aTHX_ value) : newSV(0)));
     }
@@ -370,7 +379,7 @@ CODE:
     XSRETURN_YES;
 
 void
-destroy()
+_destroy()
 CODE:
     if (tk86Interp != NULL) {
         tk86DestroyRequested = 1;

@@ -93,5 +93,18 @@ sub resetAfterCallbacks () {
     return;
 }
 
+sub resetVariables () {
+    require Tk::Tk86::Variable;
+    Tk::Tk86::Variable->ResetAll;
+    return;
+}
+
+sub destroy () {
+    resetVariables      ();
+    resetAfterCallbacks ();
+    _destroy ();
+    return;
+}
+
 XSLoader::load ( __PACKAGE__, $VERSION );
 1;

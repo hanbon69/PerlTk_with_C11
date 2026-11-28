@@ -10,8 +10,20 @@ my %NAMES;
 my $NEXT_ID = 0;
 
 sub new ( $class, $target ) {
-    croak ("Tk86 variable target must be a scalar reference")
-        unless ref($target) eq 'SCALAR';
+    my $type = ref($target);
+    my $implementation;
+    if ( $type eq 'SCALAR' ) {
+        $implementation = 'Tk::Tk86::Variable';
+    }
+    elsif ( $type eq 'ARRAY' ) {
+        $implementation = 'Tk::Tk86::ListVariable';
+    }
+    elsif ( $type eq 'HASH' ) {
+        $implementation = 'Tk::Tk86::HashVariable';
+    }
+    else {
+        croak ("Tk86 variable target must be a scalar, array, or hash reference");
+    }
 
     my $key = refaddr ($target);
     if ( my $existing = $VARIABLES{$key} ) {
@@ -19,11 +31,45 @@ sub new ( $class, $target ) {
     }
 
     my $name = '::perlVar' . $NEXT_ID++;
-    my $self = tie( $$target, $class, $target, $name );
-    my $ok   = eval { Tk::Tk86::variableCreate ( $name, $$target, $self ); 1 };
+    my $initial;
+    if ( $type eq 'SCALAR' ) {
+        $initial = $$target;
+    }
+    elsif ( $type eq 'ARRAY' ) {
+        $initial = Tk::Tk86::list ( @{$target} );
+    }
+    else {
+        $initial = Tk::Tk86::list ( map { ( $_, $target->{$_} ) } sort keys %{$target} );
+    }
+
+    my $self;
+    my $ok = eval {
+        if ( $type eq 'SCALAR' ) {
+            $self = tie( $$target, $implementation, $target, $name );
+        }
+        elsif ( $type eq 'ARRAY' ) {
+            $self = tie( @{$target}, $implementation, $target, $name );
+        }
+        else {
+            $self = tie( %{$target}, $implementation, $target, $name );
+        }
+        Tk::Tk86::variableCreate ( $name, $initial, $self );
+        1;
+    };
     if ( !$ok ) {
         my $error = $@;
-        untie($$target) if defined( tied($$target) );
+        {
+            no warnings 'untie';
+            if ( $type eq 'SCALAR' ) {
+                untie($$target);
+            }
+            elsif ( $type eq 'ARRAY' ) {
+                untie( @{$target} );
+            }
+            else {
+                untie( %{$target} );
+            }
+        }
         delete( $NAMES{$name} );
         croak ($error);
     }
@@ -36,11 +82,11 @@ sub Lookup ( $class, $name ) {
     return $NAMES{$name};
 }
 
-sub TIESCALAR ( $class, $target, $name ) {
+sub _tied_object ( $class, $target, $name, $value ) {
     my $self = bless {
         _target    => $target,
         _name      => $name,
-        _value     => $$target,
+        _value     => $value,
         _refs      => 0,
         _syncing   => 0,
         _destroyed => 0,
@@ -50,6 +96,30 @@ sub TIESCALAR ( $class, $target, $name ) {
     return $self;
 }
 
+sub _sync_to_tcl ($self) {
+    return if $self->{_syncing} || $self->{_destroyed};
+    $self->{_syncing} = 1;
+    my $ok    = eval { Tk::Tk86::variableSet ( $self->{_name}, $self->_tcl_value ); 1 };
+    my $error = $@;
+    $self->{_syncing} = 0;
+    croak ($error) if !$ok;
+    return;
+}
+
+sub _tcl_value ($self) {
+    return $self->{_value};
+}
+
+sub _store_from_tcl ( $self, $value ) {
+    return if $self->{_syncing} || $self->{_destroyed};
+    $self->{_value} = $value;
+    return;
+}
+
+sub TIESCALAR ( $class, $target, $name ) {
+    return $class->_tied_object ( $target, $name, $$target );
+}
+
 sub FETCH ($self) {
     return $self->{_value};
 }
@@ -57,22 +127,14 @@ sub FETCH ($self) {
 sub STORE ( $self, $value ) {
     return $value if $self->{_syncing} || $self->{_destroyed};
     my $previous = $self->{_value};
-    $self->{_value}   = $value;
-    $self->{_syncing} = 1;
-    my $ok    = eval { Tk::Tk86::variableSet ( $self->{_name}, $value ); 1 };
+    $self->{_value} = $value;
+    my $ok    = eval { $self->_sync_to_tcl; 1 };
     my $error = $@;
-    $self->{_syncing} = 0;
     if ( !$ok ) {
         $self->{_value} = $previous;
         croak ($error);
     }
     return $value;
-}
-
-sub _store_from_tcl ( $self, $value ) {
-    return if $self->{_syncing} || $self->{_destroyed};
-    $self->{_value} = $value;
-    return;
 }
 
 sub Acquire ($self) {
@@ -90,18 +152,49 @@ sub Release ($self) {
         $self->{_refs} = 0;
         croak ("Tk86 variable released too many times");
     }
+    $self->Detach;
+    return;
+}
 
+sub Detach ($self) {
+    return if $self->{_destroyed};
     my $target = $self->{_target};
+    my $type   = ref($target);
     {
         no warnings 'untie';
-        untie($$target);
+        if ( $type eq 'SCALAR' ) {
+            untie($$target);
+        }
+        elsif ( $type eq 'ARRAY' ) {
+            untie( @{$target} );
+        }
+        else {
+            untie( %{$target} );
+        }
     }
-    $$target = $self->{_value};
+    if ( $type eq 'SCALAR' ) {
+        $$target = $self->{_value};
+    }
+    elsif ( $type eq 'ARRAY' ) {
+        @{$target} = @{ $self->{_value} };
+    }
+    else {
+        %{$target} = %{ $self->{_value} };
+    }
     Tk::Tk86::variableDestroy ( $self->{_name}, $self );
     delete( $NAMES{ $self->{_name} } );
     delete( $VARIABLES{ refaddr ($target) } );
     $self->{_destroyed} = 1;
+    $self->{_refs}      = 0;
     $self->{_target}    = undef;
+    return;
+}
+
+sub ResetAll ($class) {
+    my @variables = grep { defined($_) } values %NAMES;
+    $_->Detach for @variables;
+    %VARIABLES = ();
+    %NAMES     = ();
     return;
 }
 
@@ -116,7 +209,7 @@ sub Ref ($self) {
 }
 
 sub Get ($self) {
-    return $self->FETCH;
+    return $self->{_value};
 }
 
 sub Set ( $self, $value ) {
@@ -125,5 +218,195 @@ sub Set ( $self, $value ) {
 }
 
 sub DESTROY ($self) { return }
+
+package Tk::Tk86::ListVariable;
+use v5.44;
+use Carp;
+use parent -norequire, 'Tk::Tk86::Variable';
+
+sub TIEARRAY ( $class, $target, $name ) {
+    return $class->_tied_object ( $target, $name, [ @{$target} ] );
+}
+
+sub FETCH ( $self, $index ) {
+    return $self->{_value}[$index];
+}
+
+sub STORE ( $self, $index, $value ) {
+    $self->{_value}[$index] = $value;
+    $self->_sync_to_tcl;
+    return $value;
+}
+
+sub FETCHSIZE ($self) {
+    return scalar @{ $self->{_value} };
+}
+
+sub STORESIZE ( $self, $size ) {
+    croak ("Tk86 array variable size must not be negative") if $size < 0;
+    $#{ $self->{_value} } = $size - 1;
+    $self->_sync_to_tcl;
+    return $size;
+}
+
+sub EXISTS ( $self, $index ) {
+    return exists $self->{_value}[$index];
+}
+
+sub DELETE ( $self, $index ) {
+    my $value = delete $self->{_value}[$index];
+    $self->_sync_to_tcl;
+    return $value;
+}
+
+sub CLEAR ($self) {
+    $self->{_value} = [];
+    $self->_sync_to_tcl;
+    return;
+}
+
+sub PUSH ( $self, @values ) {
+    push @{ $self->{_value} }, @values;
+    $self->_sync_to_tcl;
+    return scalar @{ $self->{_value} };
+}
+
+sub POP ($self) {
+    my $value = pop @{ $self->{_value} };
+    $self->_sync_to_tcl;
+    return $value;
+}
+
+sub SHIFT ($self) {
+    my $value = shift @{ $self->{_value} };
+    $self->_sync_to_tcl;
+    return $value;
+}
+
+sub UNSHIFT ( $self, @values ) {
+    unshift @{ $self->{_value} }, @values;
+    $self->_sync_to_tcl;
+    return scalar @{ $self->{_value} };
+}
+
+sub SPLICE ( $self, $offset, $length, @values ) {
+    my $size = scalar @{ $self->{_value} };
+    $offset = $size + $offset if $offset < 0;
+    $offset = 0               if $offset < 0;
+    $offset = $size           if $offset > $size;
+    if ( !defined $length ) {
+        $length = $size - $offset;
+    }
+    elsif ( $length < 0 ) {
+        $length = $size - $offset;
+    }
+    my @removed = splice @{ $self->{_value} }, $offset, $length, @values;
+    $self->_sync_to_tcl;
+    return wantarray ? @removed : ( defined $removed[-1] ? $removed[-1] : undef );
+}
+
+sub _tcl_value ($self) {
+    return Tk::Tk86::list ( @{ $self->{_value} } );
+}
+
+sub _store_from_tcl ( $self, $value ) {
+    return if $self->{_syncing} || $self->{_destroyed};
+    my @values = Tk::Tk86::splitList ($value);
+    $self->{_value} = \@values;
+    return;
+}
+
+sub Get ($self) {
+    return [ @{ $self->{_value} } ];
+}
+
+sub Set ( $self, @values ) {
+    my $list = @values == 1 && ref( $values[0] ) eq 'ARRAY' ? $values[0] : \@values;
+    $self->{_value} = [ @{$list} ];
+    $self->_sync_to_tcl;
+    return $self->Get;
+}
+
+package Tk::Tk86::HashVariable;
+use v5.44;
+use Carp;
+use parent -norequire, 'Tk::Tk86::Variable';
+
+sub TIEHASH ( $class, $target, $name ) {
+    return $class->_tied_object ( $target, $name, { %{$target} } );
+}
+
+sub FETCH ( $self, $key ) {
+    return $self->{_value}{$key};
+}
+
+sub STORE ( $self, $key, $value ) {
+    $self->{_value}{$key} = $value;
+    $self->_sync_to_tcl;
+    return $value;
+}
+
+sub EXISTS ( $self, $key ) {
+    return exists $self->{_value}{$key};
+}
+
+sub DELETE ( $self, $key ) {
+    my $value = delete $self->{_value}{$key};
+    $self->_sync_to_tcl;
+    return $value;
+}
+
+sub CLEAR ($self) {
+    $self->{_value} = {};
+    $self->_sync_to_tcl;
+    return;
+}
+
+sub FIRSTKEY ($self) {
+    $self->{_keys}  = [ sort keys %{ $self->{_value} } ];
+    $self->{_index} = 0;
+    return $self->NEXTKEY;
+}
+
+sub NEXTKEY ( $self, $lastkey = undef ) {
+    my $keys = $self->{_keys} // [];
+    return undef if $self->{_index} >= @{$keys};
+    return $keys->[ $self->{_index}++ ];
+}
+
+sub SCALAR ($self) {
+    return scalar keys %{ $self->{_value} };
+}
+
+sub _tcl_value ($self) {
+    return Tk::Tk86::list ( map { ( $_, $self->{_value}{$_} ) } sort keys %{ $self->{_value} } );
+}
+
+sub _store_from_tcl ( $self, $value ) {
+    return if $self->{_syncing} || $self->{_destroyed};
+    my @items = Tk::Tk86::splitList ($value);
+    croak ("Tk86 hash variable requires an even Tcl list") if @items % 2;
+    my %value = @items;
+    $self->{_value} = \%value;
+    return;
+}
+
+sub Get ($self) {
+    return { %{ $self->{_value} } };
+}
+
+sub Set ( $self, @values ) {
+    my $hash;
+    if ( @values == 1 && ref( $values[0] ) eq 'HASH' ) {
+        $hash = $values[0];
+    }
+    else {
+        croak ("Tk86 hash variable requires key/value pairs") if @values % 2;
+        $hash = {@values};
+    }
+    $self->{_value} = { %{$hash} };
+    $self->_sync_to_tcl;
+    return $self->Get;
+}
 
 1;

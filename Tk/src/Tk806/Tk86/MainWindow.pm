@@ -65,8 +65,7 @@ sub destroy ($self) {
     }
     $self->_clear_callbacks;
     $self->_clear_variables;
-    Tk::Tk86::destroy             ();
-    Tk::Tk86::resetAfterCallbacks ();
+    Tk::Tk86::destroy ();
     $self->{_destroying} = 0;
     $self->_mark_destroyed;
     $_->{_destroyed} = 1 for values %{ $self->{_images} };

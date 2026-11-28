@@ -119,8 +119,8 @@ sudo apt install -y \
 - `Tk::Tk86`에 Perl 위젯·Photo·ttk 18개 위젯과 테마·스타일 API 구현
 - Tk 8.6의 PNG, busy, fontchooser, Canvas/Text 신규 API와 Tcl 8.6 언어 기능 검증
 - 콜백 중 창 파괴 안전화, 콜백 누수 제거, raw PGM·화면 캡처 검증
-- Perl 스칼라 참조와 Tcl 변수의 양방향 동기화·공유·파괴 정리 검증
-- 8.6.18 참조 빌드와 시스템 8.6.17 각각에서 13개 프로그램·224건 통과
+- Perl 스칼라·배열·해시 참조와 Tcl 변수의 양방향 동기화·공유·파괴 정리 검증
+- 8.6.18 참조 빌드와 시스템 8.6.17 각각에서 13개 프로그램·252건 통과
 - 상세 내용은 `docs/TK86-PORTING.md`와 `Tk/TEST-REPORT.md` 참조
 
 ---

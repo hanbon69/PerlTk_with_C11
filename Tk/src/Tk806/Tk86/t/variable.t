@@ -6,6 +6,13 @@ use Tk::Tk86::MainWindow;
 
 plan skip_all => 'DISPLAY is required for Tk 8.6' if !$ENV{DISPLAY};
 
+sub variable_name ($target) {
+    my $variable = Tk::Tk86::variable ($target);
+    my $name     = $variable->Name;
+    $variable->Release;
+    return $name;
+}
+
 my $mw = Tk::Tk86::MainWindow->new;
 
 my $text  = '초기';
@@ -79,11 +86,58 @@ is ( $ttkText, 'ttk 초기 값', 'ttk Entry writes Perl scalar' );
 $ttkText = 'ttk Perl';
 is ( $ttkEntry->get, 'ttk Perl', 'Perl scalar writes ttk Entry' );
 
+my $ttkName = variable_name ( \$ttkText );
+Tk::Tk86::eval ("unset $ttkName");
+is             ( Tk::Tk86::eval ("info exists $ttkName"), 0, 'Tcl variable can be unset manually' );
+Tk::Tk86::eval ("set $ttkName {다시 연결}");
+is             ( $ttkText,       '다시 연결', 'Tcl variable trace reconnects after unset' );
+is             ( $ttkEntry->get, '다시 연결', 'widget reconnects after manual unset' );
+
 my $items = 'one two';
 my $list  = $mw->Listbox ( -listvariable => \$items )->pack;
 is ( $list->size, 2, 'listvariable initializes Listbox' );
 $items = 'a b c';
 is ( $list->size, 3, 'Perl list string updates Listbox' );
+
+my @arrayItems = ( 'one', 'two' );
+my $arrayList  = $mw->Listbox ( -listvariable => \@arrayItems )->pack;
+isa_ok ( $arrayList->cget ('-listvariable'), 'ARRAY', 'listvariable returns array reference' );
+is     ( $arrayList->size, 2, 'array reference initializes Listbox' );
+push @arrayItems, 'three';
+is ( $arrayList->size, 3, 'Perl array push updates Listbox' );
+$arrayList->delete (0);
+is_deeply ( \@arrayItems, [ 'two', 'three' ], 'Listbox delete updates Perl array' );
+$arrayList->insert ( 'end', 'four' );
+is_deeply ( \@arrayItems, [ 'two', 'three', 'four' ], 'Listbox insert updates Perl array' );
+splice @arrayItems, 1, 1, 'replacement';
+is_deeply ( [ $arrayList->get (1) ], ['replacement'], 'Perl array splice updates Listbox' );
+
+my $arrayName = variable_name ( \@arrayItems );
+Tk::Tk86::eval ("set $arrayName {alpha beta gamma}");
+is_deeply      ( \@arrayItems, [ 'alpha', 'beta', 'gamma' ], 'Tcl list write updates Perl array' );
+Tk::Tk86::eval ("unset $arrayName");
+Tk::Tk86::eval ("set $arrayName {delta epsilon}");
+is_deeply      ( \@arrayItems, [ 'delta', 'epsilon' ], 'array trace reconnects after unset' );
+
+my %hash         = ( a => 1, b => 2 );
+my $hashVariable = Tk::Tk86::variable ( \%hash );
+isa_ok ( $hashVariable, 'Tk::Tk86::HashVariable', 'hash variable implementation' );
+my $hashName = $hashVariable->Name;
+is ( Tk::Tk86::variableGet ($hashName), 'a 1 b 2', 'hash initializes Tcl dictionary' );
+Tk::Tk86::variableSet ( $hashName, 'c 3 a 1' );
+is_deeply             ( \%hash, { a => 1, c => 3 }, 'Tcl dictionary write updates Perl hash' );
+$hash{d} = 4;
+is ( Tk::Tk86::variableGet ($hashName), 'a 1 c 3 d 4', 'Perl hash write updates Tcl dictionary' );
+delete $hash{a};
+is ( Tk::Tk86::variableGet ($hashName), 'c 3 d 4', 'Perl hash delete updates Tcl dictionary' );
+$hashVariable->Set ( { x => 9 } );
+is_deeply ( \%hash, { x => 9 }, 'hash variable Set replaces contents' );
+$ok = eval { Tk::Tk86::eval ("set $hashName odd"); 1 };
+ok        ( !$ok, 'invalid Tcl dictionary is rejected' );
+like      ( $@, qr/trace callback failed/, 'invalid dictionary reports trace error' );
+is_deeply ( \%hash, { x => 9 }, 'invalid dictionary leaves Perl hash unchanged' );
+$hashVariable->Release;
+ok ( !tied(%hash), 'hash variable release unties hash' );
 
 my $publicValue = 'A';
 my $variable    = Tk::Tk86::variable ( \$publicValue );
@@ -98,9 +152,26 @@ ok ( !tied($publicValue), 'public variable release unties scalar' );
 is ( Tk::Tk86::eval ("info exists $publicName"), 0,
     'public variable release removes Tcl variable' );
 
+my $staleValue    = 'first';
+my $staleVariable = Tk::Tk86::variable ( \$staleValue );
+
 $mw->destroy;
-ok ( !tied($shared),  'MainWindow destroy releases shared variable' );
-ok ( !tied($ttkText), 'MainWindow destroy releases ttk variable' );
-ok ( !tied($items),   'MainWindow destroy releases listvariable' );
+ok ( !tied($shared),     'MainWindow destroy releases shared variable' );
+ok ( !tied($ttkText),    'MainWindow destroy releases ttk variable' );
+ok ( !tied($items),      'MainWindow destroy releases listvariable' );
+ok ( !tied(@arrayItems), 'MainWindow destroy releases array listvariable' );
+ok ( !tied($staleValue), 'MainWindow destroy detaches public variable' );
+$ok = eval { $staleVariable->Name; 1 };
+ok ( !$ok, 'public variable object is invalid after interpreter destroy' );
+
+my $mw2    = Tk::Tk86::MainWindow->new;
+my $entry2 = $mw2->Entry ( -textvariable => \$staleValue )->pack;
+is ( $entry2->get, 'first', 'scalar reference can be reused in a new interpreter' );
+$staleValue = 'second';
+is ( $entry2->get, 'second', 'reused variable synchronizes in new interpreter' );
+$entry2->insert ( 'end', ' 값' );
+is ( $staleValue, 'second 값', 'reused variable receives Tcl writes' );
+$mw2->destroy;
+ok ( !tied($staleValue), 'new interpreter destroy releases reused variable' );
 
 done_testing;
