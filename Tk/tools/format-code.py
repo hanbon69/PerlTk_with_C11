@@ -13,7 +13,7 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[2]
-SOURCE_ROOT = "Tk/src/Tk-804.036/"
+SOURCE_ROOT = "Tk/src/Tk806/"
 VENDOR_PREFIXES = (
     SOURCE_ROOT + "JPEG/jpeg/",
     SOURCE_ROOT + "PNG/libpng/",

@@ -33,7 +33,7 @@ Perl::Tk **804.036(Tk 8.4 계열)**를 최신 **C11(ISO/IEC 9899:2011)** 기준�
 ## 빌드 방법
 
 ```bash
-cd Tk/src/Tk-804.036
+cd Tk/src/Tk806
 
 /home/jtkim/localperl/bin/perl Makefile.PL \
   CCFLAGS="-std=gnu11 -Wall"
@@ -93,7 +93,7 @@ DISPLAY=:0 make test
 │   ├── INVENTORY.md            # 소스 구성 inventory
 │   ├── PORTING-PLAN.md          # Phase 계획 및 진행 현황
 │   ├── tools/                   # K&R 변환 등 포팅 도구
-│   └── src/Tk-804.036/          # Tk 804.036 소스
+│   └── src/Tk806/               # Tcl/Tk 8.6 포팅 소스
 ```
 
 ## 주요 설계 결정
@@ -119,7 +119,7 @@ DISPLAY=:0 make test
   - 8.6.18은 참조 빌드 버전이며, 8.6 제품군 전체를 지원 대상으로 함
   - 선택적 `Tk::Tk86` 백엔드와 기존 Tk 8.4 간 배타성 가드 추가
   - Phase 2: Perl 위젯·Photo·ttk 18개 위젯과 Tcl/Tk 8.6 신규 기능 구현
-  - 8.6.18·8.6.17 각각에서 Tk86 테스트 12개 프로그램·180건 통과
+  - 8.6.18·8.6.17 각각에서 Tk86 테스트 12개 프로그램·190건 통과
   - 기존 Tk 8.4 API·자원 보존과 8.6 엔진을 분리해 검증
 
 ## 사용 LLM

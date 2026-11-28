@@ -140,6 +140,7 @@ Phase 1에서는 이 프로토타입의 타입·소유권 경계를 실제 Perl/
 - 콜백 안에서 발생한 Perl 예외를 Tcl 오류로 변환해 호출자에게 전달
 - 콜백·타이머·이벤트 루프 안의 `MainWindow` 파괴를 Tcl 평가 종료 후로 지연
 - `call`, 일회성 `after`, 위젯 옵션·바인딩의 교체형 콜백을 사용 후 정리
+- `configure`·`bind` 교체 실패 시 기존 콜백을 보존하고 `<Destroy>` 이벤트는 실행 후 정리
 - `Tk::Tk86::binary`로 PNG 같은 바이너리를 UTF-8 변환 없이 전달
 - `after`, `afterCancel`, `afterInfo`, `mainLoop`로 기본 타이머와 이벤트 루프 진입 API 제공
 - `splitList` 결과는 문맥에 따라 Perl 리스트 또는 배열 참조로 반환
@@ -198,9 +199,9 @@ $mw->destroy;
 
 ### 검증과 현재 제한
 
-- Tcl/Tk 8.6.18 참조 빌드: **12개 프로그램·180건 통과**
-- 시스템 Tcl/Tk 8.6.17: **12개 프로그램·180건 통과**
-- Tk86 ASan/UBSan: **12개 프로그램·180건 통과**, 오류 보고 0건
+- Tcl/Tk 8.6.18 참조 빌드: **12개 프로그램·190건 통과**
+- 시스템 Tcl/Tk 8.6.17: **12개 프로그램·190건 통과**
+- Tk86 ASan/UBSan: **12개 프로그램·190건 통과**, 오류 보고 0건
 - 기본 Tk 8.4 클린 빌드·전체 회귀: **76개 프로그램·4371건 통과**
 - ttk 18개 위젯 생성·조작, PNG 바이너리 왕복, 한글 인자·콜백, 콜백 예외,
   Canvas/Text 8.6 API, Tcl 8.6 언어 기능 검증
@@ -218,7 +219,7 @@ TK86_PREFIX="$HOME/.local/tcltk-$TCLTK_VERSION"
 Tk/tools/build-tcltk86.sh --jobs 2
 
 # WITH_TK86 전환 시 make realclean 후 기본 Tk 8.4 설정에 백엔드를 선택적으로 포함
-cd Tk/src/Tk-804.036
+cd Tk/src/Tk806
 make realclean
 WITH_TK86=1 TK86_PREFIX="$TK86_PREFIX" \
   /home/jtkim/localperl/bin/perl Makefile.PL CCFLAGS="-std=gnu11 -Wall"

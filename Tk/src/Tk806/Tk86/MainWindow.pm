@@ -55,11 +55,18 @@ sub mainLoop ($self) {
 }
 
 sub destroy ($self) {
-    return if $self->{_destroyed};
+    return if $self->{_destroyed} || $self->{_destroying};
+    $self->{_destroying} = 1;
+    my $ok = eval { Tk::Tk86::invoke ( 'destroy', '.' ); 1 };
+    if ( !$ok ) {
+        my $error = $@;
+        $self->{_destroying} = 0;
+        croak ($error);
+    }
     $self->_clear_callbacks;
-    Tk::Tk86::invoke              ( 'destroy', '.' );
     Tk::Tk86::destroy             ();
     Tk::Tk86::resetAfterCallbacks ();
+    $self->{_destroying} = 0;
     $self->_mark_destroyed;
     $_->{_destroyed} = 1 for values %{ $self->{_images} };
     %{ $self->{_children} } = ();

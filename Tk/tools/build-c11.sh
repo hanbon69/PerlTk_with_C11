@@ -3,7 +3,7 @@
 set -euo pipefail
 
 ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
-SRC="$ROOT/src/Tk-804.036"
+SRC="$ROOT/src/Tk806"
 PERL=${PERL:-/home/jtkim/localperl/bin/perl}
 JOBS=${JOBS:-$(nproc)}
 CLEAN=0

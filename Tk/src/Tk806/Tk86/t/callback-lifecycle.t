@@ -37,16 +37,50 @@ is ( callback_count (),                0,  'cancelled after removes callback' );
 $mw->destroy;
 
 $mw = Tk::Tk86::MainWindow->new;
-my $button = $mw->Button ( -command => sub { } )->pack;
+my ( $oldCommand, $newCommand ) = ( 0, 0 );
+my $button = $mw->Button ( -command => sub { $oldCommand++ } )->pack;
 is ( callback_count (), 1, 'widget option callback registered' );
-$button->configure ( -command => sub { } );
+$ok = eval {
+    $button->configure ( -bogus => 1, -command => sub { $newCommand++ } );
+    1;
+};
+ok ( !$ok, 'failed configure reports an error' );
+is ( callback_count (), 1, 'failed configure removes only the new callback' );
+$button->invoke;
+is ( $oldCommand, 1, 'failed configure keeps the previous command' );
+is ( $newCommand, 0, 'failed configure does not install the new command' );
+$button->configure ( -command => sub { $newCommand++ } );
 is ( callback_count (), 1, 'configure replaces option callback' );
-$button->bind ( '<Button-1>', sub { } );
-$button->bind ( '<Button-1>', sub { } );
-is ( callback_count (), 2, 'bind replaces previous callback' );
+
+my $oldBind = 0;
+$mw->update;
+Tk::Tk86::invoke ( 'event', 'add', '<<PerlBindTest>>', '<Control-Key-p>' );
+$button->bind ( '<<PerlBindTest>>', sub { $oldBind++ } );
+$ok = eval {
+    $button->bind ( '<<PerlBindTest', sub { } );
+    1;
+};
+ok ( !$ok, 'failed bind reports an error' );
+is ( callback_count (), 2, 'failed bind removes only the new callback' );
+$button->eventGenerate ('<<PerlBindTest>>');
+is ( $oldBind, 1, 'failed bind keeps the previous binding' );
+$button->bind ( '<<PerlBindTest>>', sub { } );
+is               ( callback_count (), 2, 'bind replaces previous callback' );
+Tk::Tk86::invoke ( 'event', 'delete', '<<PerlBindTest>>' );
 $button->destroy;
 is ( callback_count (), 0, 'widget destroy removes callbacks' );
+
+my $destroyed     = 0;
+my $destroyButton = $mw->Button;
+$destroyButton->bind ( '<Destroy>', sub { $destroyed++ } );
+$destroyButton->destroy;
+is ( $destroyed,        1, 'Destroy binding runs before callback cleanup' );
+is ( callback_count (), 0, 'Destroy binding is removed after execution' );
+
+my $mainDestroyed = 0;
+$mw->bind ( '<Destroy>', sub { $mainDestroyed++ } );
 $mw->destroy;
+is ( $mainDestroyed, 1, 'MainWindow Destroy binding runs' );
 
 $mw     = Tk::Tk86::MainWindow->new;
 $button = $mw->Button ( -command => sub { $mw->destroy } )->pack;
