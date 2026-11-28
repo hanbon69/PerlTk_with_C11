@@ -99,7 +99,7 @@ LeakSanitizer는 Perl 인터프리터가 계장되지 않아 인터프리터 자
 
 ## 6. 코드 스타일
 
-- C/H 483개, Perl 334개, first-party 셸 2개 파일에 스타일 적용
+- C/H 483개, Perl 380개, first-party 셸 2개 파일에 스타일 적용
 - `python3 Tk/tools/format-code.py --check` 통과
 - 클린 C11 빌드: 오류·경고 0건
 - 전체 테스트: 76개 프로그램·4370건 통과
@@ -118,7 +118,22 @@ LeakSanitizer는 Perl 인터프리터가 계장되지 않아 인터프리터 자
 - 기본 전체 테스트: 76개 프로그램·4371건 통과
 - `WITH_TK86` 전환 시 `make realclean` 필요
 
-## 8. 남은 제한
+## 8. Tk86 Phase 2
+
+- Perl 위젯 API와 ttk 18개 위젯·테마·스타일 API 추가
+- 8.6의 `ttk::spinbox`, Treeview 태그, Canvas 이동·각도·문자 교체 API 검증
+- Photo 기본 PNG 읽기·쓰기, 알파/투명도, 바이너리 왕복 검증
+- `tk busy`, `fontchooser`, `wm attributes -type`, 가상 이벤트·타이머 검증
+- Tcl 8.6 언어 기능(`dict map`, `lmap`, `try`, `tailcall`, 코루틴, OO, zlib) 검증
+- 콜백 예외를 Tcl 오류로 변환하고 손상된 결과 객체를 만들지 않도록 참조계수 수정
+- Tcl/Tk 8.6.18 참조 빌드: **10개 프로그램·154건 통과**
+- 시스템 Tcl/Tk 8.6.17: **10개 프로그램·154건 통과**
+- Tk86 빌드: 오류·경고 0건
+- Tk86 ASan/UBSan: **10개 프로그램·154건 통과**, 오류 보고 0건
+- 기본 Tk 8.4 클린 빌드·전체 회귀: **76개 프로그램·4371건 통과**, 오류·경고 0건
+- Tcl 변수 추적, 파일 핸들러, 완전한 이벤트 모델과 API 패리티는 후속 과제
+
+## 9. 남은 제한
 
 - Windows/MSWin32는 현재 범위에서 제외한다.
 - 32비트는 배제하지 않았지만 현재 빌드·런타임 검증은 **x86_64에서만** 수행했다.

@@ -12,6 +12,20 @@ die "Tcl/Tk 8.6 prefix not found: $prefix\n"
 my $libs =
     "-L$prefix/lib -Wl,-rpath,$prefix/lib " . "-ltk8.6 -ltcl8.6 -lX11 -lXft -lfontconfig -lm";
 
+my %widget_pm = map { $_ => '$(INST_LIB)/Tk/Tk86/' . $_ } qw(
+    Binary.pm Button.pm Canvas.pm Checkbutton.pm Entry.pm FontChooser.pm
+    Frame.pm Label.pm Labelframe.pm Listbox.pm MainWindow.pm Message.pm
+    Panedwindow.pm Photo.pm Radiobutton.pm Scale.pm Scrollbar.pm Spinbox.pm
+    Text.pm Widget.pm
+);
+
+my @ttk_modules = qw(
+    Button Combobox Checkbutton Entry Frame Label Labelframe Menubutton
+    Notebook Panedwindow Progressbar Radiobutton Scale Scrollbar Separator
+    Sizegrip Spinbox Style Treeview Widget
+);
+my %ttk_pm = map { ( "Ttk/$_.pm" => '$(INST_LIB)/Tk/Tk86/Ttk/' . $_ . '.pm' ) } @ttk_modules;
+
 WriteMakefile (
     NAME    => 'Tk::Tk86',
     VERSION => '0.01',
@@ -19,6 +33,9 @@ WriteMakefile (
     PM      => {
         '../TkBackendGuard.pm' => '$(INST_LIB)/TkBackendGuard.pm',
         'Tk86.pm'              => '$(INST_LIB)/Tk/Tk86.pm',
+        'Ttk.pm'               => '$(INST_LIB)/Tk/Tk86/Ttk.pm',
+        %widget_pm,
+        %ttk_pm,
     },
     INC       => "-I$prefix/include -I$Config{archlibexp}/CORE",
     LIBS      => [$libs],

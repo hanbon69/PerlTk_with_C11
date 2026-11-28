@@ -127,7 +127,86 @@ Phase 1에서는 이 프로토타입의 타입·소유권 경계를 실제 Perl/
 - 참조 8.6.18과 시스템 8.6.17에서 각각 검증 통과
 - 8.5/9.x는 지원 대상이 아님
 
-## 6. 재현 방법
+## 6. Phase 2 결과
+
+개발용 공개 이름은 `Tk::Tk86`을 유지한다. 최종 승격 전에는 기존 `Tk`와 한
+프로세스에서 함께 사용할 수 없지만, Perl 위젯 객체와 Tcl 8.6 기능은 이
+네임스페이스에서 바로 사용할 수 있다.
+
+### 8.6 브리지
+
+- `eval`, `invoke`, `binaryInvoke`, `list`, `splitList` 제공
+- Perl 콜백을 Tcl 명령으로 등록하고 인자·결과를 UTF-8 문자열로 변환
+- 콜백 안에서 발생한 Perl 예외를 Tcl 오류로 변환해 호출자에게 전달
+- `Tk::Tk86::binary`로 PNG 같은 바이너리를 UTF-8 변환 없이 전달
+- `after`, `afterCancel`, `afterInfo`, `mainLoop`로 기본 타이머와 이벤트 루프 진입 API 제공
+- `splitList` 결과는 문맥에 따라 Perl 리스트 또는 배열 참조로 반환
+
+### Perl 위젯 API
+
+- `MainWindow`, `Widget`, `Button`, `Checkbutton`, `Entry`, `Frame`, `Label`,
+  `Labelframe`, `Listbox`, `Message`, `Panedwindow`, `Radiobutton`, `Scale`,
+  `Scrollbar`, `Spinbox`, `Text`, `Canvas` 구현
+- `configure`, `cget`, `pack`, `grid`, `place`, `bind`, `eventGenerate`,
+  `busyHold`, `busyForget`, `destroy` 등 공통 메서드 제공
+- Canvas의 `createLine`·`createText`, Text의 `tagAdd`·`tagConfigure`처럼
+  Perl/Tk식 이름을 Tcl 하위 명령으로 변환
+- `Photo`의 `put`, `data`, `read`, `write`, `copy`, `transparency` 구현
+- `FontChooser`와 `tk busy` 래퍼 제공
+
+### ttk 위젯
+
+Ttk 자체는 Tk 8.5에서 도입됐다. 8.4에서 8.6으로 올라오는 사용 경험을 위해
+8.6의 전체 ttk 위젯을 제공한다.
+
+- `Button`, `Checkbutton`, `Combobox`, `Entry`, `Frame`, `Label`, `Labelframe`,
+  `Menubutton`, `Notebook`, `Panedwindow`, `Progressbar`, `Radiobutton`,
+  `Scale`, `Scrollbar`, `Separator`, `Sizegrip`, `Spinbox`, `Treeview`
+- `Tk::Tk86::Ttk`의 테마·스타일 API와 `Tk::Tk86::Ttk::Style` 제공
+- `ttk::spinbox`는 Tk 8.6에서 추가된 위젯이다
+- Treeview의 `tag names/add/remove`는 Tk 8.6에서 추가된 하위 명령이다
+
+### 8.6에서 추가된 기능
+
+- Photo의 기본 PNG 읽기·쓰기와 알파 채널
+- `tk busy`, `tk fontchooser`
+- Canvas `moveto`, `imove`, `rchars`와 Canvas 텍스트 항목의 `-angle`
+- Text `-insertunfocussed`
+- `wm attributes -type`
+- Tcl 8.6의 `dict map`, `lmap`, `try`, `tailcall`, `coroutine`, `oo::class`,
+  `zlib`, `chan pipe`
+
+### 사용 예
+
+```perl
+use v5.44;
+use Tk::Tk86::MainWindow;
+use Tk::Tk86::Ttk;
+
+my $mw = Tk::Tk86::MainWindow->new(-title => 'Tk 8.6');
+my $button = $mw->TtkButton(-text => '한글')->pack;
+my $combo = $mw->TtkCombobox(-values => ['하나', '둘'])->pack;
+my $spin = $mw->TtkSpinbox(-from => 0, -to => 10)->pack;
+
+my $photo = $mw->Photo(-file => 'icon.png');
+$button->configure(-image => $photo);
+$mw->update;
+$mw->destroy;
+```
+
+### 검증과 현재 제한
+
+- Tcl/Tk 8.6.18 참조 빌드: **10개 프로그램·154건 통과**
+- 시스템 Tcl/Tk 8.6.17: **10개 프로그램·154건 통과**
+- Tk86 ASan/UBSan: **10개 프로그램·154건 통과**, 오류 보고 0건
+- 기본 Tk 8.4 클린 빌드·전체 회귀: **76개 프로그램·4371건 통과**
+- ttk 18개 위젯 생성·조작, PNG 바이너리 왕복, 한글 인자·콜백, 콜백 예외,
+  Canvas/Text 8.6 API, Tcl 8.6 언어 기능 검증
+- Tcl 변수 추적(`-textvariable`의 Perl 스칼라 참조)은 아직 구현하지 않았다
+- 파일 핸들러와 완전한 Perl/Tk 이벤트 모델은 다음 단계로 남긴다
+- `Tk::Tk86`은 아직 최종 `Tk` 네임스페이스가 아니며 API 패리티도 진행 중이다
+
+## 7. 재현 방법
 
 ```bash
 # 업스트림 Tcl/Tk 8.6.x 독립 빌드(기본 참조 버전 8.6.18)
@@ -135,8 +214,9 @@ TCLTK_VERSION=8.6.18
 TK86_PREFIX="$HOME/.local/tcltk-$TCLTK_VERSION"
 Tk/tools/build-tcltk86.sh --jobs 2
 
-# 기존 Tk 8.4와 Tk::Tk86 백엔드를 함께 빌드
+# WITH_TK86 전환 시 make realclean 후 기본 Tk 8.4 설정에 백엔드를 선택적으로 포함
 cd Tk/src/Tk-804.036
+make realclean
 WITH_TK86=1 TK86_PREFIX="$TK86_PREFIX" \
   /home/jtkim/localperl/bin/perl Makefile.PL CCFLAGS="-std=gnu11 -Wall"
 make -j2
@@ -152,14 +232,13 @@ TK86_PREFIX="$TK86_PREFIX" DISPLAY=:0 \
 
 프로브는 입력 스크립트를 `Tcl_EvalEx()`로 평가하고 결과를 실제 `Tcl_Obj`에서
 Perl `SV`로 변환한다. Tcl 명령에서는 Perl CV를 `ClientData`로 보관해 콜백을
-호출한다. 기본 UTF-8 문자열 경로는 검증했으며, 리스트·바이너리·복잡한 소유권
-규칙은 다음 단계에서 확장한다.
+호출한다. Phase 2에서는 Tcl 리스트와 PNG 바이너리의 기본 왕복도 검증했다.
 
-## 7. 다음 단계
+## 8. 다음 단계
 
-- `Tk::Tk86`에 MainWindow·Button·Entry·Text·Canvas·Photo API 확장
-- `Tcl_Obj` 입력과 리스트 반환의 참조계수·소유권 규칙 검증
-- Tcl 이벤트·타이머·파일 핸들러를 Perl/Tk 이벤트 모델과 연결
+- Tcl 변수·추적과 Perl 스칼라 참조의 양방향 동기화
+- Tcl 파일 핸들러·이벤트·타이머를 Perl/Tk 이벤트 모델과 완전히 연결
 - 기존 `Tk.xs`/글루 함수를 새 백엔드 구현으로 점진 교체
 - Tix·Canvas group/grid·XBM·JPEG/PNG 회귀 검증
-- 기준선 4370건 테스트와 비교
+- API 패리티 검증 후 `Tk86`을 최종 `Tk` 네임스페이스로 승격
+- 기준선 4370건 테스트와 최종 네임스페이스에서 비교

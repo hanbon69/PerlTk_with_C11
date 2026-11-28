@@ -109,10 +109,17 @@ sudo apt install -y \
 
 ### Phase 9 — 코드 스타일
 
-- C/H 483개, Perl 334개, first-party 셸 2개 파일에 스타일 적용
+- C/H 483개, Perl 380개, first-party 셸 2개 파일에 스타일 적용
 - `.clang-format`, `.perltidyrc`, `.editorconfig`와 `Tk/tools/format-code.py` 추가
 - XS·생성물·번들 라이브러리 예외는 `docs/CODE-STYLE.md`에 명시
 - 스타일 검사, 클린 C11 빌드, 전체 4370건 통과
+
+### Tk86 Phase 2 — 8.6 위젯·기능
+
+- `Tk::Tk86`에 Perl 위젯·Photo·ttk 18개 위젯과 테마·스타일 API 구현
+- Tk 8.6의 PNG, busy, fontchooser, Canvas/Text 신규 API와 Tcl 8.6 언어 기능 검증
+- 8.6.18 참조 빌드와 시스템 8.6.17 각각에서 10개 프로그램·154건 통과
+- 상세 내용은 `docs/TK86-PORTING.md`와 `Tk/TEST-REPORT.md` 참조
 
 ---
 

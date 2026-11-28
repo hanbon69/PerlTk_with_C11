@@ -1,0 +1,208 @@
+package Tk::Tk86::Widget;
+use v5.44;
+use utf8;
+use Carp;
+use Tk::Tk86 ();
+
+my %WIDGETS = map { $_ => 1 } qw(
+    Button Canvas Checkbutton Entry Frame Label Labelframe Listbox Message
+    Panedwindow Radiobutton Scale Scrollbar Spinbox Text
+);
+our $AUTOLOAD;
+
+sub _tcl_value ($value) {
+    return $value->Name
+        if blessed ($value) && $value->isa ('Tk::Tk86::Photo');
+    return $value->PathName
+        if blessed ($value) && $value->isa ('Tk::Tk86::Widget');
+    return $value
+        if blessed ($value) && $value->isa ('Tk::Tk86::Binary');
+    return Tk::Tk86::callback ($value) if ref($value) eq 'CODE';
+    return Tk::Tk86::list ( map { _tcl_value ($_) } @{$value} )
+        if ref($value) eq 'ARRAY';
+    croak ("unsupported Tk86 option value reference") if ref($value);
+    return defined($value) ? $value : '';
+}
+
+sub _options (%args) {
+    my @options;
+    for my $name ( sort keys %args ) {
+        push @options, $name, _tcl_value ( $args{$name} );
+    }
+    return @options;
+}
+
+sub new ( $class, $parent, %args ) {
+    croak ("parent must be a Tk::Tk86::Widget")
+        unless blessed ($parent) && $parent->isa ('Tk::Tk86::Widget');
+
+    my ($command) = $class =~ /([^:]+)$/;
+    $command = lcfirst($command);
+    return $class->_create ( $parent, $command, $command, %args );
+}
+
+sub _create ( $class, $parent, $command, $pathName, %args ) {
+    my $count  = $parent->{_child_counts}{$command}++;
+    my $suffix = $count ? $count : '';
+    my $base   = $parent->{_path};
+    my $path   = $base eq '.' ? ".$pathName$suffix" : "$base.$pathName$suffix";
+
+    Tk::Tk86::invoke ( $command, $path, _options (%args) );
+    my $self = bless {
+        _parent    => $parent,
+        _path      => $path,
+        _command   => $command,
+        _destroyed => 0,
+    }, $class;
+    $parent->{_children}{$path} = $self;
+    return $self;
+}
+
+sub AUTOLOAD ( $self, @args ) {
+    my $method = $AUTOLOAD;
+    $method =~ s/.*:://;
+
+    if ( $method eq 'Photo' ) {
+        require Tk::Tk86::Photo;
+        return Tk::Tk86::Photo->new ( $self, @args );
+    }
+    if ( $WIDGETS{$method} ) {
+        my $file = "Tk/Tk86/$method.pm";
+        require $file;
+        return "Tk::Tk86::$method"->new ( $self, @args );
+    }
+    if ( $method =~ /^Ttk([A-Z]\w*)$/ ) {
+        my $widget = $1;
+        require "Tk/Tk86/Ttk/$widget.pm";
+        return "Tk::Tk86::Ttk::$widget"->new ( $self, @args );
+    }
+
+    return $self->_dispatch ( $method, @args );
+}
+
+sub _require_alive ($self) {
+    croak ("cannot operate on a destroyed widget") if $self->{_destroyed};
+    return;
+}
+
+sub _invoke_parts ( $self, $subcommand, @args ) {
+    $self->_require_alive;
+    return Tk::Tk86::invoke ( $self->{_path}, $subcommand, map { _tcl_value ($_) } @args );
+}
+
+sub _dispatch ( $self, $method, @args ) {
+    return $self->_invoke_parts ( $method, @args );
+}
+
+sub configure ( $self, %args ) {
+    $self->_require_alive;
+    Tk::Tk86::invoke ( $self->{_path}, 'configure', _options (%args) );
+    return $self;
+}
+
+sub cget ( $self, $option ) {
+    $self->_require_alive;
+    return Tk::Tk86::invoke ( $self->{_path}, 'cget', $option );
+}
+
+sub pack ( $self, @args ) {
+    $self->_require_alive;
+    Tk::Tk86::invoke ( 'pack', $self->{_path}, map { _tcl_value ($_) } @args );
+    return $self;
+}
+
+sub grid ( $self, @args ) {
+    $self->_require_alive;
+    Tk::Tk86::invoke ( 'grid', $self->{_path}, map { _tcl_value ($_) } @args );
+    return $self;
+}
+
+sub place ( $self, @args ) {
+    $self->_require_alive;
+    Tk::Tk86::invoke ( 'place', $self->{_path}, map { _tcl_value ($_) } @args );
+    return $self;
+}
+
+sub bind ( $self, $sequence, $callback ) {
+    $self->_require_alive;
+    my $command = defined($callback) ? Tk::Tk86::callback ($callback) : '';
+    Tk::Tk86::invoke ( 'bind', $self->{_path}, $sequence, $command );
+    return $self;
+}
+
+sub eventGenerate ( $self, $event, %options ) {
+    $self->_require_alive;
+    my @eventOptions = _options (%options);
+    Tk::Tk86::invoke ( 'event', 'generate', $self->{_path}, $event,
+        @eventOptions ? ( '--', @eventOptions ) : () );
+    return $self;
+}
+
+sub busyHold ( $self, @windows ) {
+    $self->_require_alive;
+    Tk::Tk86::invoke ( 'tk', 'busy', 'hold', $self->PathName, map { _tcl_value ($_) } @windows );
+    return $self;
+}
+
+sub busyForget ( $self, @windows ) {
+    $self->_require_alive;
+    Tk::Tk86::invoke ( 'tk', 'busy', 'forget', $self->PathName, map { _tcl_value ($_) } @windows );
+    return $self;
+}
+
+sub busyIsPresent ($self) {
+    $self->_require_alive;
+    return Tk::Tk86::invoke ( 'tk', 'busy', 'status', $self->PathName );
+}
+
+sub PathName   ($self) { return $self->{_path} }
+sub TkPathName ($self) { return $self->{_path} }
+
+sub Exists ($self) {
+    return 0 if $self->{_destroyed};
+    return Tk::Tk86::invoke ( 'winfo', 'exists', $self->{_path} );
+}
+
+sub Width ($self) {
+    $self->_require_alive;
+    return Tk::Tk86::invoke ( 'winfo', 'width', $self->{_path} );
+}
+
+sub Height ($self) {
+    $self->_require_alive;
+    return Tk::Tk86::invoke ( 'winfo', 'height', $self->{_path} );
+}
+
+sub focus ($self) {
+    $self->_require_alive;
+    return Tk::Tk86::invoke ( 'focus', $self->{_path} );
+}
+
+sub lift ($self) {
+    $self->_require_alive;
+    return Tk::Tk86::invoke ( 'lift', $self->{_path} );
+}
+
+sub lower ($self) {
+    $self->_require_alive;
+    return Tk::Tk86::invoke ( 'lower', $self->{_path} );
+}
+
+sub _mark_destroyed ($self) {
+    return if $self->{_destroyed};
+    $self->{_destroyed} = 1;
+    $_->_mark_destroyed for values %{ $self->{_children} // {} };
+    return;
+}
+
+sub destroy ($self) {
+    return if $self->{_destroyed};
+    Tk::Tk86::invoke ( 'destroy', $self->{_path} );
+    delete $self->{_parent}{_children}{ $self->{_path} } if $self->{_parent};
+    $self->_mark_destroyed;
+    return;
+}
+
+sub DESTROY ($self) { return }
+
+1;
