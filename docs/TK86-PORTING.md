@@ -82,14 +82,36 @@ tk8.6.18-src.tar.gz    95cd528a80f5e4bdb557af9b14a7197d6860793a3894e25e7c9fad2ed
 프로토타입으로 실제 `Tcl_Obj`/`Tcl_Interp`와 Perl 콜백의 기본 왕복은 확인했다.
 Phase 1에서는 이 프로토타입의 타입·소유권 경계를 실제 Perl/Tk 브리지로 확장한다.
 
-## 5. 재현 방법
+## 5. Phase 1 결과
+
+선택적 외부 백엔드 모듈 `Tk::Tk86`을 추가했다.
+
+- `WITH_TK86=1`과 `TK86_PREFIX`가 있을 때만 빌드 대상에 포함
+- 기본 Tk 8.4 빌드 설정은 그대로 유지
+- 외부 Tcl/Tk 8.6.18에 실제 `Tcl_Interp`/`Tcl_Obj`로 연결
+- `Tk::Tk86::eval`, `Tk::Tk86::call` 제공
+- Perl `SV` 인자를 Tcl 명령 인자로 변환하고 콜백 결과를 다시 `SV`로 변환
+- 기존 Tk 8.4와 `Tk::Tk86`을 같은 프로세스에서 로드해도 한글 Label·콜백 통과
+- 백엔드 테스트 2개 프로그램·5건 통과
+- 기존 Tk 8.4와의 선택 빌드는 오류·경고 0건
+
+`Tk::Tk86`은 아직 전체 Perl/Tk API를 대체하지 않는 내부 백엔드 출발점이다.
+
+## 6. 재현 방법
 
 ```bash
 # 업스트림 Tcl/Tk 8.6.18 독립 빌드
 Tk/tools/build-tcltk86.sh --jobs 2
 
-# Perl 5.44 XS 왕복 프로브
-cd Tk/tools/tk86-probe
+# 기존 Tk 8.4와 Tk::Tk86 백엔드를 함께 빌드
+cd Tk/src/Tk-804.036
+WITH_TK86=1 TK86_PREFIX="$HOME/.local/tcltk-8.6.18" \
+  /home/jtkim/localperl/bin/perl Makefile.PL CCFLAGS="-std=gnu11 -Wall"
+make -j2
+TK86_PREFIX="$HOME/.local/tcltk-8.6.18" DISPLAY=:0 make -C Tk86 test
+
+# 독립 XS 왕복 프로브
+cd ../../tools/tk86-probe
 TK86_PREFIX="$HOME/.local/tcltk-8.6.18" /home/jtkim/localperl/bin/perl Makefile.PL
 make
 TK86_PREFIX="$HOME/.local/tcltk-8.6.18" DISPLAY=:0 \
@@ -101,10 +123,11 @@ Perl `SV`로 변환한다. Tcl 명령에서는 Perl CV를 `ClientData`로 보관
 호출한다. `Tcl_Obj` 입력 자체의 소유권 규칙은 Phase 1 브리지에서 별도로
 검증한다.
 
-## 6. 다음 단계
+## 7. 다음 단계
 
-- `pTk/mTk/tcl8.6`, `pTk/mTk/tk8.6` 또는 외부 8.6 개발 파일 사용 방식 확정
-- `pTk/mTk/tcl8.6`, `pTk/mTk/tk8.6` 소스 배치
-- Perl/Tk 브리지 타입·소유권 경계 설계
-- 최소 MainWindow/Button/Photo 프로토타입
+- `Tk::Tk86`에 MainWindow·Button·Entry·Text·Canvas·Photo API 확장
+- `Tcl_Obj` 입력과 리스트 반환의 참조계수·소유권 규칙 검증
+- Tcl 이벤트·타이머·파일 핸들러를 Perl/Tk 이벤트 모델과 연결
+- 기존 `Tk.xs`/글루 함수를 새 백엔드 구현으로 점진 교체
+- Tix·Canvas group/grid·XBM·JPEG/PNG 회귀 검증
 - 기준선 4370건 테스트와 비교

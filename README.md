@@ -112,6 +112,7 @@ DISPLAY=:0 make test
 - `tk86-porting` **진행 중**
   - `/home/jtkim/tk86-porting`의 독립 저장소에서 운영
   - Tcl/Tk 8.6.18 업스트림 기반으로 Perl/Tk 브리지를 재설계
+  - 선택적 `Tk::Tk86` 백엔드와 기존 Tk 8.4 공존 테스트 추가
   - 기존 Tk 8.4 API·자원 보존과 8.6 엔진을 분리해 검증
 
 ## 사용 LLM
