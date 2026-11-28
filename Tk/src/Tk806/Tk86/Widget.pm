@@ -267,6 +267,26 @@ sub busyIsPresent ($self) {
     return Tk::Tk86::invoke ( 'tk', 'busy', 'status', $self->PathName );
 }
 
+sub fileevent ( $self, $file, $mode, $callback = undef ) {
+    $self->_require_alive;
+    return Tk::Tk86::fileevent ( $file, $mode, $callback );
+}
+
+sub fileeventCancel ( $self, $file, $mode = undef ) {
+    $self->_require_alive;
+    return Tk::Tk86::fileeventCancel ( $file, $mode );
+}
+
+sub fileeventInfo ( $self, $file ) {
+    $self->_require_alive;
+    return Tk::Tk86::fileeventInfo ($file);
+}
+
+sub doOneEvent ( $self, $flags = Tk::Tk86::ALL_EVENTS ) {
+    $self->_require_alive;
+    return Tk::Tk86::doOneEvent ($flags);
+}
+
 sub PathName   ($self) { return $self->{_path} }
 sub TkPathName ($self) { return $self->{_path} }
 

@@ -72,7 +72,7 @@ DISPLAY=:0 make test
 - 발견한 XS 이중 mortal화, BMP 헤더 미초기화, Tix/HList 수명·null 접근,
   Photo 0크기 재할당, Frame 길이 타입 혼동 등을 수정
 - 32비트는 배제하지 않았지만 현재 검증은 x86_64 환경에서만 수행
-- 코드 스타일 검사: C/H 483개, Perl 384개, 셸 2개 파일 통과
+- 코드 스타일 검사: C/H 483개, Perl 385개, 셸 2개 파일 통과
 - `t/unicode.t`의 동기 키 이벤트 처리와 `Tk::Frame::AddScrollbars` 구현 복구로
   기존 실패·데모 실행 제한 해결
 - XBM 데이터의 C 주석 파싱과 명시적 오류 메시지 지원
@@ -120,7 +120,8 @@ DISPLAY=:0 make test
   - 선택적 `Tk::Tk86` 백엔드와 기존 Tk 8.4 간 배타성 가드 추가
   - Phase 2: Perl 위젯·Photo·ttk 18개 위젯과 Tcl/Tk 8.6 신규 기능 구현
   - Phase 3: Perl 스칼라·배열·해시 참조와 Tcl 변수 양방향 동기화
-  - 8.6.18·8.6.17 각각에서 Tk86 테스트 13개 프로그램·252건 통과
+  - Phase 4: `fileevent`·`doOneEvent` 기반 파일 이벤트 연동
+  - 8.6.18·8.6.17 각각에서 Tk86 테스트 14개 프로그램·275건 통과
   - 기존 Tk 8.4 API·자원 보존과 8.6 엔진을 분리해 검증
 
 ## 사용 LLM

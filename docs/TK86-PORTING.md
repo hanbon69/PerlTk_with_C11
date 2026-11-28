@@ -199,9 +199,9 @@ $mw->destroy;
 
 ### 검증과 현재 제한
 
-- Tcl/Tk 8.6.18 참조 빌드: **13개 프로그램·252건 통과**
-- 시스템 Tcl/Tk 8.6.17: **13개 프로그램·252건 통과**
-- Tk86 ASan/UBSan: **13개 프로그램·252건 통과**, 오류 보고 0건
+- Tcl/Tk 8.6.18 참조 빌드: **14개 프로그램·275건 통과**
+- 시스템 Tcl/Tk 8.6.17: **14개 프로그램·275건 통과**
+- Tk86 ASan/UBSan: **14개 프로그램·275건 통과**, 오류 보고 0건
 - 기본 Tk 8.4 클린 빌드·전체 회귀: **76개 프로그램·4371건 통과**
 - ttk 18개 위젯 생성·조작, PNG 바이너리 왕복, 한글 인자·콜백, 콜백 예외,
   Canvas/Text 8.6 API, Tcl 8.6 언어 기능 검증
@@ -242,7 +242,37 @@ my $variable = Tk::Tk86::variable(\%options);
 `-listvariable`는 Tcl 리스트 문자열을 담은 스칼라 참조와 배열 참조를 모두 지원한다.
 해시 참조는 공개 변수 API와 Tcl 딕셔너리 동기화에 사용한다.
 
-## 8. 재현 방법
+## 8. Phase 4 결과
+
+Tcl 파일 처리기를 Perl/Tk 스타일 `fileevent` API로 연결했다.
+
+- `fileevent(filehandle, readable|writable|exception, callback)` 지원
+- 파일핸들 참조와 숫자 파일 디스크립터를 모두 수용
+- CODE 콜백과 `[$object, 'method', @args]` 형태 콜백 지원
+- 같은 fd의 읽기·쓰기·예외 마스크를 하나의 Tcl 처리기로 통합 관리
+- 콜백 조회·교체·취소와 `fileeventInfo` 제공
+- 교체 실패 시 기존 콜백을 유지하고 새 콜백만 정리
+- 콜백 오류는 해당 모드를 제거하고 Tcl `bgerror`로 전달
+- `doOneEvent`와 `DONT_WAIT`, `WINDOW_EVENTS`, `FILE_EVENTS`,
+  `TIMER_EVENTS`, `IDLE_EVENTS`, `ALL_EVENTS` 상수 제공
+- MainWindow·위젯·백엔드 파괴 시 파일 처리기와 콜백을 정리
+
+```perl
+pipe(my $reader, my $writer) or die $!;
+$mw->fileevent($reader, 'readable', sub {
+    my $buffer;
+    sysread($reader, $buffer, 1024);
+    say "받은 데이터: $buffer";
+});
+syswrite($writer, "hello\n");
+$mw->doOneEvent(Tk::Tk86::FILE_EVENTS);
+$mw->fileeventCancel($reader);
+```
+
+현재 Unix raw fd 기반이므로 파일핸을 닫을 때 자동 취소되는 기능은 아직 구현하지
+않았다. 명시적 `fileeventCancel` 또는 백엔드 파괴로 정리해야 한다.
+
+## 9. 재현 방법
 
 ```bash
 # 업스트림 Tcl/Tk 8.6.x 독립 빌드(기본 참조 버전 8.6.18)
@@ -270,9 +300,10 @@ TK86_PREFIX="$TK86_PREFIX" DISPLAY=:0 \
 Perl `SV`로 변환한다. Tcl 명령에서는 Perl CV를 `ClientData`로 보관해 콜백을
 호출한다. Phase 2에서는 Tcl 리스트와 PNG 바이너리의 기본 왕복도 검증했다.
 
-## 9. 다음 단계
+## 10. 다음 단계
 
-- Tcl 파일 핸들러·이벤트·타이머를 Perl/Tk 이벤트 모델과 완전히 연결
+- 파일핸 닫기 감지·자동 `fileevent` 취소와 기존 `Tk::Event::IO` 호환
+- Tcl 채널 기반 버퍼 IO와 Perl/Tk `Tk::IO` 연동
 - 기존 `Tk.xs`/글루 함수를 새 백엔드 구현으로 점진 교체
 - Tix·Canvas group/grid·XBM·JPEG/PNG 회귀 검증
 - API 패리티 검증 후 `Tk86`을 최종 `Tk` 네임스페이스로 승격

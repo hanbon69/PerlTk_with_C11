@@ -15,10 +15,19 @@ typedef struct Tk86Callback {
     int oneShot;
 } Tk86Callback;
 
+typedef struct Tk86FileHandler {
+    int fd;
+    int refs;
+    int registered;
+    Tk86Callback *callbacks[3];
+} Tk86FileHandler;
+
 static Tcl_Interp *tk86Interp;
 static Tk86Callback **callbacks;
 static int callbackCount;
 static unsigned long callbackNextID;
+static Tk86FileHandler **fileHandlers;
+static int fileHandlerCount;
 static SV **variableTraces;
 static int variableTraceCount;
 static int tk86EvalDepth;
@@ -154,6 +163,7 @@ static void RequireInterp(pTHX_) {
 }
 
 static int DeleteCallback(const char *name);
+static void CancelAllFileHandlers(void);
 
 static void DeleteInterpNow(void) {
     int i;
@@ -162,6 +172,7 @@ static void DeleteInterpNow(void) {
         tk86DestroyRequested = 0;
         return;
     }
+    CancelAllFileHandlers();
     for (i = 0; i < callbackCount; i++) {
         Tcl_DeleteCommand(tk86Interp, callbacks[i]->name);
         SvREFCNT_dec(callbacks[i]->cv);
@@ -273,6 +284,17 @@ static SV *RegisterCallback(pTHX_ CV *cv, int oneShot) {
     return newSVpv(name, 0);
 }
 
+static Tk86Callback *FindCallback(const char *name) {
+    int i;
+
+    for (i = 0; i < callbackCount; i++) {
+        if (strcmp(callbacks[i]->name, name) == 0) {
+            return callbacks[i];
+        }
+    }
+    return NULL;
+}
+
 static int DeleteCallback(const char *name) {
     int i;
 
@@ -300,6 +322,135 @@ static int DeleteCallback(const char *name) {
         }
     }
     return 0;
+}
+
+static int FileHandlerMask(const Tk86FileHandler *entry) {
+    static const int masks[3] = {TCL_READABLE, TCL_WRITABLE, TCL_EXCEPTION};
+    int mask = 0;
+    int i;
+
+    for (i = 0; i < 3; i++) {
+        if (entry->callbacks[i] != NULL) {
+            mask |= masks[i];
+        }
+    }
+    return mask;
+}
+
+static void ReleaseFileHandler(Tk86FileHandler *entry) {
+    entry->refs--;
+    if (entry->refs == 0) {
+        Safefree(entry);
+    }
+}
+
+static void RemoveFileHandler(Tk86FileHandler *entry) {
+    int i;
+
+    if (!entry->registered) {
+        return;
+    }
+    entry->registered = 0;
+    Tcl_DeleteFileHandler(entry->fd);
+    for (i = 0; i < fileHandlerCount; i++) {
+        if (fileHandlers[i] == entry) {
+            int last = --fileHandlerCount;
+            if (i != last) {
+                fileHandlers[i] = fileHandlers[last];
+            }
+            if (fileHandlerCount == 0) {
+                Safefree(fileHandlers);
+                fileHandlers = NULL;
+            } else {
+                Renew(fileHandlers, fileHandlerCount, Tk86FileHandler *);
+            }
+            break;
+        }
+    }
+    for (i = 0; i < 3; i++) {
+        entry->callbacks[i] = NULL;
+    }
+    ReleaseFileHandler(entry);
+}
+
+static void PerlFileHandler(ClientData clientData, int readyMask);
+
+static void UpdateFileHandler(Tk86FileHandler *entry) {
+    int mask;
+
+    if (!entry->registered) {
+        return;
+    }
+    mask = FileHandlerMask(entry);
+    if (mask == 0) {
+        RemoveFileHandler(entry);
+    } else {
+        Tcl_CreateFileHandler(entry->fd, mask, PerlFileHandler, (ClientData) entry);
+    }
+}
+
+static Tk86FileHandler *FindFileHandler(int fd) {
+    int i;
+
+    for (i = 0; i < fileHandlerCount; i++) {
+        if (fileHandlers[i]->fd == fd) {
+            return fileHandlers[i];
+        }
+    }
+    return NULL;
+}
+
+static void PerlFileHandler(ClientData clientData, int readyMask) {
+    dTHX;
+    Tk86FileHandler *entry = (Tk86FileHandler *) clientData;
+    static const int masks[3] = {TCL_READABLE, TCL_WRITABLE, TCL_EXCEPTION};
+    CV *localCallbacks[3] = {NULL, NULL, NULL};
+    char localNames[3][64] = {{0}, {0}, {0}};
+    int i;
+
+    entry->refs++;
+    for (i = 0; i < 3; i++) {
+        if (entry->callbacks[i] != NULL) {
+            localCallbacks[i] = entry->callbacks[i]->cv;
+            snprintf(localNames[i], sizeof(localNames[i]), "%s", entry->callbacks[i]->name);
+            SvREFCNT_inc(localCallbacks[i]);
+        }
+    }
+    ENTER;
+    SAVETMPS;
+    for (i = 0; i < 3; i++) {
+        if ((readyMask & masks[i]) && localCallbacks[i] != NULL && entry->registered) {
+            call_sv((SV *) localCallbacks[i], G_VOID | G_EVAL);
+            if (SvTRUE(ERRSV)) {
+                STRLEN length;
+                char *error = SvPVutf8(ERRSV, length);
+                entry->callbacks[i] = NULL;
+                DeleteCallback(localNames[i]);
+                UpdateFileHandler(entry);
+                if (length > INT_MAX) {
+                    Tcl_SetObjResult(tk86Interp,
+                                     Tcl_NewStringObj("file event callback error is too large", -1));
+                } else {
+                    Tcl_SetObjResult(tk86Interp, Tcl_NewStringObj(error, (int) length));
+                }
+                Tcl_BackgroundError(tk86Interp);
+            }
+        }
+    }
+    FREETMPS;
+    LEAVE;
+    for (i = 0; i < 3; i++) {
+        if (localCallbacks[i] != NULL) {
+            SvREFCNT_dec(localCallbacks[i]);
+        }
+    }
+    ReleaseFileHandler(entry);
+}
+
+static void CancelAllFileHandlers(void) {
+    while (fileHandlerCount > 0) {
+        RemoveFileHandler(fileHandlers[0]);
+    }
 }
 
 static SV *EvalCommand(pTHX_ SV *command, SV **args, int first, int items,
@@ -462,6 +613,92 @@ callbackDelete(command)
     const char *command
 CODE:
     RETVAL = DeleteCallback(command);
+OUTPUT:
+    RETVAL
+
+void
+fileeventSet(fd, index, command)
+    int fd
+    int index
+    const char *command
+CODE:
+    {
+        Tk86FileHandler *entry;
+        RequireInterp(aTHX);
+        if (fd < 0 || index < 0 || index > 2) {
+            croak("invalid Tk86 file event descriptor");
+        }
+        entry = FindFileHandler(fd);
+        if (entry == NULL) {
+            Newx(entry, 1, Tk86FileHandler);
+            entry->fd = fd;
+            entry->refs = 1;
+            entry->registered = 1;
+            entry->callbacks[0] = NULL;
+            entry->callbacks[1] = NULL;
+            entry->callbacks[2] = NULL;
+            Renew(fileHandlers, fileHandlerCount + 1, Tk86FileHandler *);
+            fileHandlers[fileHandlerCount++] = entry;
+        }
+        if (command[0] == '\0') {
+            entry->callbacks[index] = NULL;
+        } else {
+            Tk86Callback *callback = FindCallback(command);
+            if (callback == NULL) {
+                croak("unknown Tk86 file event callback");
+            }
+            entry->callbacks[index] = callback;
+        }
+        UpdateFileHandler(entry);
+    }
+    XSRETURN_YES;
+
+void
+_fileevent_cancel_fd(fd)
+    int fd
+CODE:
+    {
+        Tk86FileHandler *entry = FindFileHandler(fd);
+        if (entry != NULL) {
+            RemoveFileHandler(entry);
+        }
+    }
+    XSRETURN_YES;
+
+void
+fileeventCancelAll()
+CODE:
+    CancelAllFileHandlers();
+    XSRETURN_YES;
+
+SV *
+fileeventGet(fd, index)
+    int fd
+    int index
+CODE:
+    {
+        Tk86FileHandler *entry;
+        if (fd < 0 || index < 0 || index > 2) {
+            croak("invalid Tk86 file event descriptor");
+        }
+        entry = FindFileHandler(fd);
+        if (entry == NULL || entry->callbacks[index] == NULL) {
+            XSRETURN_UNDEF;
+        }
+        RETVAL = newSVpv(entry->callbacks[index]->name, 0);
+    }
+OUTPUT:
+    RETVAL
+
+int
+_do_one_event(flags)
+    int flags
+CODE:
+    RequireInterp(aTHX);
+    tk86EvalDepth++;
+    RETVAL = Tcl_DoOneEvent(flags);
+    tk86EvalDepth--;
+    FinishDeferredDestroy();
 OUTPUT:
     RETVAL
 

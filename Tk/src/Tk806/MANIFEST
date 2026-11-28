@@ -2139,6 +2139,7 @@ Tk86/t/exclusive-event.t
 Tk86/t/exclusive-tk-first.t
 Tk86/t/exclusive-tk86-first.t
 Tk86/t/features86.t
+Tk86/t/fileevent.t
 Tk86/t/guard.t
 Tk86/t/pgm.t
 Tk86/t/photo86.t

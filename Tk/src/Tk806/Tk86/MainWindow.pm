@@ -8,6 +8,7 @@ use Tk::Tk86 ();
 sub new ( $class, %args ) {
     Tk::Tk86::new                 ();
     Tk::Tk86::resetAfterCallbacks ();
+    Tk::Tk86::resetFileEvents     ();
     my $self = bless {
         _path         => '.',
         _command      => '',

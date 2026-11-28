@@ -109,7 +109,7 @@ sudo apt install -y \
 
 ### Phase 9 — 코드 스타일
 
-- C/H 483개, Perl 384개, first-party 셸 2개 파일에 스타일 적용
+- C/H 483개, Perl 385개, first-party 셸 2개 파일에 스타일 적용
 - `.clang-format`, `.perltidyrc`, `.editorconfig`와 `Tk/tools/format-code.py` 추가
 - XS·생성물·번들 라이브러리 예외는 `docs/CODE-STYLE.md`에 명시
 - 스타일 검사, 클린 C11 빌드, 전체 4370건 통과
@@ -120,7 +120,8 @@ sudo apt install -y \
 - Tk 8.6의 PNG, busy, fontchooser, Canvas/Text 신규 API와 Tcl 8.6 언어 기능 검증
 - 콜백 중 창 파괴 안전화, 콜백 누수 제거, raw PGM·화면 캡처 검증
 - Perl 스칼라·배열·해시 참조와 Tcl 변수의 양방향 동기화·공유·파괴 정리 검증
-- 8.6.18 참조 빌드와 시스템 8.6.17 각각에서 13개 프로그램·252건 통과
+- `fileevent`·`doOneEvent` 파일 이벤트와 콜백 오류·정리 검증
+- 8.6.18 참조 빌드와 시스템 8.6.17 각각에서 14개 프로그램·275건 통과
 - 상세 내용은 `docs/TK86-PORTING.md`와 `Tk/TEST-REPORT.md` 참조
 
 ---
