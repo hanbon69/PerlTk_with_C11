@@ -7,6 +7,12 @@
 
 static Tcl_Interp *probeInterp;
 
+static SV *TclStringToSV(pTHX_ const char *value, int length) {
+    SV *sv = newSVpvn(value, length);
+    SvUTF8_on(sv);
+    return sv;
+}
+
 static int PerlCallbackCmd(ClientData clientData, Tcl_Interp *interp, int objc,
                            Tcl_Obj *CONST objv[]) {
     dTHX;
@@ -26,7 +32,9 @@ static int PerlCallbackCmd(ClientData clientData, Tcl_Interp *interp, int objc,
     SPAGAIN;
     if (count > 0) {
         SV *result = POPs;
-        Tcl_SetObjResult(probeInterp, Tcl_NewStringObj(SvPV_nolen(result), -1));
+        STRLEN length;
+        char *value = SvPVutf8(result, length);
+        Tcl_SetObjResult(probeInterp, Tcl_NewStringObj(value, (int) length));
     } else {
         Tcl_SetObjResult(probeInterp, Tcl_NewStringObj("no-result", 9));
     }
@@ -43,8 +51,9 @@ new()
 CODE:
     probeInterp = Tcl_CreateInterp();
     if (probeInterp == NULL || Tcl_Init(probeInterp) != TCL_OK ||
-        Tk_Init(probeInterp) != TCL_OK) {
-        croak("Tcl/Tk init failed: %s",
+        Tk_Init(probeInterp) != TCL_OK || Tcl_InitStubs(probeInterp, "8.6", 0) == NULL ||
+        Tk_InitStubs(probeInterp, "8.6", 0) == NULL) {
+        croak("Tcl/Tk 8.6 init failed: %s",
               probeInterp ? Tcl_GetStringResult(probeInterp) : "no interp");
     }
     XSRETURN_YES;
@@ -72,7 +81,7 @@ CODE:
         if (code != TCL_OK) {
             croak("Tcl error: %s", value);
         }
-        RETVAL = newSVpvn(value, length);
+        RETVAL = TclStringToSV(aTHX_ value, length);
     }
 OUTPUT:
     RETVAL
@@ -94,7 +103,7 @@ CODE:
         {
             int length = 0;
             const char *value = Tcl_GetStringFromObj(result, &length);
-            RETVAL = newSVpvn(value, length);
+            RETVAL = TclStringToSV(aTHX_ value, length);
         }
     }
 OUTPUT:

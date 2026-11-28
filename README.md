@@ -11,7 +11,7 @@ Perl::Tk **804.036(Tk 8.4 계열)**를 최신 **C11(ISO/IEC 9899:2011)** 기준�
 - Unix/X11 우선 지원(Windows/MSWin32는 현재 범위에서 제외)
 - 시스템 jpeg/png/zlib 우선 사용, 내부 번들 라이브러리는 폴백으로 유지
 - `-Wno-*` 같은 경고 은폐 플래그 없이 소스 수준에서 문제 해결
-- Tcl/Tk 8.6 기반 포팅은 독립 가지 `tk86-porting`에서 진행
+- Tcl/Tk 8.6.x 기반 포팅은 독립 가지 `tk86-porting`에서 진행
 
 ## 현재 상태
 
@@ -72,7 +72,7 @@ DISPLAY=:0 make test
 - 발견한 XS 이중 mortal화, BMP 헤더 미초기화, Tix/HList 수명·null 접근,
   Photo 0크기 재할당, Frame 길이 타입 혼동 등을 수정
 - 32비트는 배제하지 않았지만 현재 검증은 x86_64 환경에서만 수행
-- 코드 스타일 검사: C/H 482개, Perl 323개, 셸 2개 파일 통과
+- 코드 스타일 검사: C/H 483개, Perl 334개, 셸 2개 파일 통과
 - `t/unicode.t`의 동기 키 이벤트 처리와 `Tk::Frame::AddScrollbars` 구현 복구로
   기존 실패·데모 실행 제한 해결
 - XBM 데이터의 C 주석 파싱과 명시적 오류 메시지 지원
@@ -102,6 +102,10 @@ DISPLAY=:0 make test
 - `_ANSI_ARGS_`는 `pTk/mkVFunc`가 파싱하는 마커이므로 유지합니다.
 - 공식 빌드·검증 기준은 **Perl 5.44 최신 버전**입니다. Perl 5.30+의
   `pregcomp(SV*, U32)` 및 `REGEXP*` 경로는 보조 호환성으로만 유지합니다.
+- 새 Perl 코드는 `use v5.44`, 서명, `say`, `builtin::true/false` 등을 사용하고,
+  OOP는 Moose/Moo 없이 Perl 코어 `bless`·메서드 방식으로 구현합니다.
+- Tcl/Tk 호환성 기준은 **8.6 제품군 전체**이며, 특정 패치 버전에 고정하지 않는다.
+  8.6.18은 참조 빌드 버전으로만 사용한다.
 - X11 키보드 처리는 deprecated `XKeycodeToKeysym` 대신 Xkb API 래퍼를 사용합니다.
 - D2Coding 전역 적용은 보류하고, Tcl/Tk 8.6 포팅 시 글꼴 fallback·고정폭과 함께 재검토합니다.
 
@@ -111,8 +115,9 @@ DISPLAY=:0 make test
   - 현재 Tk 8.4.036의 C11 현대화 작업 브랜치
 - `tk86-porting` **진행 중**
   - `/home/jtkim/tk86-porting`의 독립 저장소에서 운영
-  - Tcl/Tk 8.6.18 업스트림 기반으로 Perl/Tk 브리지를 재설계
-  - 선택적 `Tk::Tk86` 백엔드와 기존 Tk 8.4 공존 테스트 추가
+  - Tcl/Tk 8.6.x 업스트림 기반으로 Perl/Tk 브리지를 재설계
+  - 8.6.18은 참조 빌드 버전이며, 8.6 제품군 전체를 지원 대상으로 함
+  - 선택적 `Tk::Tk86` 백엔드와 기존 Tk 8.4 간 배타성 가드 추가
   - 기존 Tk 8.4 API·자원 보존과 8.6 엔진을 분리해 검증
 
 ## 사용 LLM

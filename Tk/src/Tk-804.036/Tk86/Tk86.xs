@@ -4,8 +4,15 @@
 #include <XSUB.h>
 #include <tcl.h>
 #include <tk.h>
+#include "../backendGuard.h"
 
 static Tcl_Interp *tk86Interp;
+
+static SV *TclStringToSV(pTHX_ const char *value, int length) {
+    SV *sv = newSVpvn(value, length);
+    SvUTF8_on(sv);
+    return sv;
+}
 
 static int PerlCallCmd(ClientData clientData, Tcl_Interp *interp, int objc,
                        Tcl_Obj *CONST objv[]) {
@@ -22,7 +29,7 @@ static int PerlCallCmd(ClientData clientData, Tcl_Interp *interp, int objc,
     for (i = 0; i < objc; i++) {
         int length = 0;
         const char *value = Tcl_GetStringFromObj(objv[i], &length);
-        XPUSHs(sv_2mortal(newSVpvn(value, length)));
+        XPUSHs(sv_2mortal(TclStringToSV(aTHX_ value, length)));
     }
     PUTBACK;
     count = call_sv((SV *) cv, G_SCALAR);
@@ -46,8 +53,9 @@ new()
 CODE:
     tk86Interp = Tcl_CreateInterp();
     if (tk86Interp == NULL || Tcl_Init(tk86Interp) != TCL_OK ||
-        Tk_Init(tk86Interp) != TCL_OK) {
-        croak("Tcl/Tk init failed: %s",
+        Tk_Init(tk86Interp) != TCL_OK || Tcl_InitStubs(tk86Interp, "8.6", 0) == NULL ||
+        Tk_InitStubs(tk86Interp, "8.6", 0) == NULL) {
+        croak("Tcl/Tk 8.6 init failed: %s",
               tk86Interp ? Tcl_GetStringResult(tk86Interp) : "no interp");
     }
     XSRETURN_YES;
@@ -73,7 +81,7 @@ CODE:
         if (code != TCL_OK) {
             croak("Tcl error: %s", value);
         }
-        RETVAL = newSVpvn(value, length);
+        RETVAL = TclStringToSV(aTHX_ value, length);
     }
 OUTPUT:
     RETVAL
@@ -94,7 +102,7 @@ CODE:
         Tcl_IncrRefCount(objv[0]);
         for (i = 1; i < items; i++) {
             STRLEN svlen;
-            char *arg = SvPV(ST(i), svlen);
+            char *arg = SvPVutf8(ST(i), svlen);
             objv[i] = Tcl_NewStringObj(arg, (int) svlen);
             Tcl_IncrRefCount(objv[i]);
         }
@@ -104,14 +112,14 @@ CODE:
         result = Tcl_GetObjResult(tk86Interp);
         value = Tcl_GetStringFromObj(result, &length);
         if (code != TCL_OK) {
-            SV *error = newSVpvn(value, length);
+            SV *error = TclStringToSV(aTHX_ value, length);
             for (i = 0; i < items; i++) {
                 Tcl_DecrRefCount(objv[i]);
             }
             ckfree(objv);
             croak("Tcl call error: %s", SvPV_nolen(error));
         }
-        RETVAL = newSVpvn(value, length);
+        RETVAL = TclStringToSV(aTHX_ value, length);
         for (i = 0; i < items; i++) {
             Tcl_DecrRefCount(objv[i]);
         }
@@ -119,3 +127,6 @@ CODE:
     }
 OUTPUT:
     RETVAL
+
+BOOT:
+    TkBackendClaim(aTHX_ "Tk86");

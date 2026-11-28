@@ -66,6 +66,8 @@
 | 기준 표준 | **C11** (ISO/IEC 9899:2011) |
 | 빌드 | `-std=c11`(또는 `-std=gnu11`)로 `-Wno-*` **우회 플래그 없이** 경고·오류 없이 빌드 |
 | 대상 Perl | 5.44 최신 기반(공식 빌드·검증 기준) |
+| Perl 문법/OOP | `use v5.44`·서명·`say`·`builtin`, 코어 `bless` 기반 OOP |
+| Tcl/Tk 호환성 | 8.6 제품군 전체(8.6.x), 8.6.18은 참조 빌드 버전 |
 | 검증 컴파일러 | GCC 14/15, clang 16+ (C11 준수 확인 수단) |
 | 번들 라이브러리 | **시스템 우선 + 내부 폴백**: 시스템 jpeg/png/zlib가 있으면 사용, 없으면 C11로 포팅한 내부 번들로 컴파일 |
 | 회귀 | 기존 Tk 테스트 스위트(`make test`) 및 GUI 스모크 테스트 통과 |
@@ -372,7 +374,7 @@ Phase 7  패키징/릴리스  : 패치셋/포크 정리
 ### Phase 9 — 코드 스타일 통일
 
 - **결정**: Tcl/Tk 계열의 공백 4칸 C/H 스타일과 Perl/Tk의 공백 4칸 Perl 스타일을 사용.
-- **적용**: first-party C/H 482개, Perl 323개, 셸 2개 파일에 포맷/검사 적용.
+- **적용**: first-party C/H 483개, Perl 334개, 셸 2개 파일에 포맷/검사 적용.
 - **도구**: `.clang-format`, `.perltidyrc`, `.editorconfig`, `Tk/tools/format-code.py`.
 - **예외**: 번들 jpeg/png/zlib, mkVFunc/xsubpp 생성물, XS 전용 선언은 자동 포맷 제외.
 - **검증**: 스타일 검사 통과, 클린 C11 빌드 오류·경고 0건, 전체 4370건 통과.

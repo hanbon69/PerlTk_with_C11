@@ -9,7 +9,12 @@
 # derivation from Tk8.0 sources.
 #
 package Tk;
-require 5.007;
+require 5.044;
+
+BEGIN {
+    require TkBackendGuard;
+    TkBackendGuard::claim ('Tk');
+}
 use Tk::Event  ();
 use AutoLoader qw(AUTOLOAD);
 use DynaLoader;

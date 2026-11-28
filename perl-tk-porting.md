@@ -109,7 +109,7 @@ sudo apt install -y \
 
 ### Phase 9 — 코드 스타일
 
-- C/H 482개, Perl 323개, first-party 셸 2개 파일에 스타일 적용
+- C/H 483개, Perl 334개, first-party 셸 2개 파일에 스타일 적용
 - `.clang-format`, `.perltidyrc`, `.editorconfig`와 `Tk/tools/format-code.py` 추가
 - XS·생성물·번들 라이브러리 예외는 `docs/CODE-STYLE.md`에 명시
 - 스타일 검사, 클린 C11 빌드, 전체 4370건 통과
@@ -162,6 +162,8 @@ DISPLAY=:0 make -C PNG test
 
 - 기존 Perl/Tk API·위젯·스크립트 자원을 우선 보존한다.
 - Perl 5.44 최신 기반을 공식 대상으로 하며, 구버전 호환 경로는 보조적으로만 유지한다.
+- 새 Perl 코드는 5.44 문법과 코어 OOP를 사용하고 외부 OOP 프레임워크에 의존하지 않는다.
+- Tcl/Tk 8.6.x 전체를 대상으로 하며, 특정 마이너·패치 버전에 고정하지 않는다.
 - `pTk/*.c`는 `pTk/mTk/**`에서 생성되므로 가능한 한 mTk 원본만 수정한다.
 - `_ANSI_ARGS_`는 `pTk/mkVFunc`가 사용하는 마커이므로 유지한다.
 - Tk 8.4 C11 포팅을 완료한 뒤, 독립 저장소와 `tk86-porting` 가지에서 Tcl/Tk 8.6을 적용한다.

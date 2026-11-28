@@ -1,4 +1,5 @@
 add_version
+backendGuard.h
 bin/defs
 bin/defunc
 bin/newstyle
@@ -2087,9 +2088,18 @@ Tixish/Tree.pm
 TixPixmap/Makefile.PL
 TixPixmap/Pixmap.pm
 TixPixmap/Pixmap.xs
+Tk86/Makefile.PL
+Tk86/Tk86.pm
+Tk86/Tk86.xs
+Tk86/t/basic.t
+Tk86/t/exclusive-event.t
+Tk86/t/exclusive-tk-first.t
+Tk86/t/exclusive-tk86-first.t
+Tk86/t/guard.t
 Tk.pm				"Base" class/package
 Tk.pod
 Tk.xs
+TkBackendGuard.pm
 Tk/act_folder.xbm
 Tk/act_folder.xpm
 Tk/AddScrollbars.pm

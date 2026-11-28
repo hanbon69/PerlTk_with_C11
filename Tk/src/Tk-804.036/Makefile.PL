@@ -87,11 +87,15 @@ Tk::MMutil::TkExtMakefile (
         ? ' pTk/dllInit$(LIB_EXT)'
         : ''
         ),
-    'LIBS'      => \@libs,
-    'OBJECT'    => '$(O_FILES)',
+    'LIBS'   => \@libs,
+    'OBJECT' => '$(O_FILES)',
+    'PM'     => {
+        'TkBackendGuard.pm' => '$(INST_LIB)/TkBackendGuard.pm',
+    },
     'PREREQ_PM' => {
-        'Encode'     => 0,
-        'Test::More' => 0,
+        'Encode'         => 0,
+        'Test::More'     => 0,
+        'TkBackendGuard' => 0,
     },
     'clean'   => { FILES => 'pTk/tkConfig.h Tk/Config.pm' },
     'LICENSE' => 'unrestricted',

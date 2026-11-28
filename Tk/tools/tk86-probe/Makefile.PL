@@ -1,5 +1,4 @@
-use strict;
-use warnings;
+use v5.44;
 use Config;
 use ExtUtils::MakeMaker;
 

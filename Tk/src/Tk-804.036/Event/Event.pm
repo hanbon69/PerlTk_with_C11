@@ -1,4 +1,9 @@
 package Tk::Event;
+
+BEGIN {
+    require TkBackendGuard;
+    TkBackendGuard::claim ('Tk');
+}
 use vars qw($VERSION $XS_VERSION @EXPORT_OK);
 END { CleanupGlue () }
 $VERSION    = '4.040';

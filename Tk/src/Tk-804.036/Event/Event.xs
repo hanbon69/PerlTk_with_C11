@@ -7,6 +7,7 @@
 #include <EXTERN.h>
 #include <perl.h>
 #include <XSUB.h>
+#include "backendGuard.h"
 #include "tkGlue.def"
 
 /* #define DO_CHECK_TCL_ALLOC */
@@ -1508,6 +1509,7 @@ PROTOTYPES: DISABLE
 
 BOOT:
  {
+  TkBackendClaim(aTHX_ "Tk");
 #ifdef pWARN_NONE
   void *old_warn = PL_curcop->cop_warnings;
   PL_curcop->cop_warnings = (void *) pWARN_NONE;

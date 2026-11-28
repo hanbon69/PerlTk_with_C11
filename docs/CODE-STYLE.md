@@ -47,6 +47,9 @@
 - 함수 호출 괄호 앞에는 공백을 둔다.
 - 긴 문자열과 주석의 outdent는 비활성화해 기존 문단을 보존한다.
 - POD와 `__END__`/`__DATA__` 이후 내용은 포맷 대상에서 제외한다.
+- 새 코드는 `use v5.44`를 사용하고 서명, `say`, `builtin::true/false` 등을 우선한다.
+- OOP는 Moose/Moo 없이 Perl 코어 `bless`·메서드·역할 기반으로 구현한다.
+- Perl 5.44의 `class`/`method` 문법은 실험적이므로 기본 코드에는 사용하지 않는다.
 
 ## 셸/파이썬/Markdown
 

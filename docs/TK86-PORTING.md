@@ -5,18 +5,27 @@
 > 조사일: 2026-11-28
 >
 > **기본 전제:** 공식 빌드·검증 대상 Perl은 **5.44 최신 버전**이다.
+> 새 Perl 코드는 5.44 문법과 Perl 코어 OOP를 사용한다.
 
-## 1. 목표 버전
+## 1. 호환성 목표
 
-Tcl/Tk **8.6.18**을 기준으로 한다. 8.6.18은 2026-05-11에 공개된 8.6 계열의
-최종 안정 릴리스다.
+- 대상 제품군: **Tcl/Tk 8.6.x**
+- 최소 목표: 8.6.0
+- 참조 빌드: 8.6.18(2026-05-11)
+- 8.5.x와 9.x는 별도 포팅 대상으로 한다.
+- 런타임은 `Tcl_InitStubs(interp, "8.6", 0)`와
+  `Tk_InitStubs(interp, "8.6", 0)`를 사용해 패치 버전 차이를 흡수한다.
+- 이후 마이너 버전에서 추가된 API는 기능 검출로 처리하고, 필요한 최소 버전을
+  조용히 올리지 않는다.
 
-내려받은 소스의 SHA-256:
+참조용 8.6.18 소스의 SHA-256:
 
 ```text
 tcl8.6.18-src.tar.gz  14f9af32b1767ff718477a8f974ad03c34341097e6b43f4ce54644ee974e268e
 tk8.6.18-src.tar.gz    95cd528a80f5e4bdb557af9b14a7197d6860793a3894e25e7c9fad2ed05d4c3c
 ```
+
+검증 매트릭스는 최소 8.6.x, 시스템 8.6.x, 참조 8.6.18로 운영한다.
 
 ## 2. Phase 0 결과
 
@@ -88,40 +97,63 @@ Phase 1에서는 이 프로토타입의 타입·소유권 경계를 실제 Perl/
 
 - `WITH_TK86=1`과 `TK86_PREFIX`가 있을 때만 빌드 대상에 포함
 - 기본 Tk 8.4 빌드 설정은 그대로 유지
-- 외부 Tcl/Tk 8.6.18에 실제 `Tcl_Interp`/`Tcl_Obj`로 연결
+- 외부 Tcl/Tk 8.6.x에 실제 `Tcl_Interp`/`Tcl_Obj`로 연결
 - `Tk::Tk86::eval`, `Tk::Tk86::call` 제공
-- Perl `SV` 인자를 Tcl 명령 인자로 변환하고 콜백 결과를 다시 `SV`로 변환
-- 기존 Tk 8.4와 `Tk::Tk86`을 같은 프로세스에서 로드해도 한글 Label·콜백 통과
-- 백엔드 테스트 2개 프로그램·5건 통과
-- 기존 Tk 8.4와의 선택 빌드는 오류·경고 0건
+- Perl `SV` ↔ Tcl UTF-8 문자열 변환과 콜백 결과 변환
+- `TkBackendGuard`의 Perl BEGIN + XS BOOT 2단계 배타성 가드 적용
+- `Tk` 로드 후 `Tk::Tk86`, `Tk::Tk86` 로드 후 `Tk`/`Tk::Event`를 모두 차단
+- 같은 백엔드의 반복 로드는 허용
+- 백엔드 테스트 5개 프로그램·16건 통과
+- 기존 Tk 8.4 클린 빌드·전체 테스트 통과
+- 참조 Tcl/Tk 8.6.18과 시스템 Tcl/Tk 8.6.17에서 각각 기본·콜백 테스트 통과
 
 `Tk::Tk86`은 아직 전체 Perl/Tk API를 대체하지 않는 내부 백엔드 출발점이다.
+
+### 배타성
+
+`Tk`와 `Tk::Tk86`은 한 Perl 프로세스에서 함께 사용할 수 없다.
+
+- `Tk.pm`와 `Event.pm`는 XS 로드 전에 `TkBackendGuard::claim('Tk')` 호출
+- `Tk::Tk86`은 XS 로드 전에 `claim('Tk86')` 호출
+- `Tk.xs`, `Event.xs`, `Tk86.xs`의 BOOT 단계에서도 C 가드 실행
+- 일반 `use`/`require`와 저수준 XS 부트 모두 차단
+- 충돌 시 백엔드 초기화 전에 명확한 예외 발생
+
+### 8.6.x 호환성
+
+- 런타임 버전 검사는 `Tcl_InitStubs(..., "8.6", 0)`와
+  `Tk_InitStubs(..., "8.6", 0)`로 수행
+- Tcl/Tk 초기화 후 stub 검사를 수행해 8.6.x 패치 차이를 허용
+- 참조 8.6.18과 시스템 8.6.17에서 각각 검증 통과
+- 8.5/9.x는 지원 대상이 아님
 
 ## 6. 재현 방법
 
 ```bash
-# 업스트림 Tcl/Tk 8.6.18 독립 빌드
+# 업스트림 Tcl/Tk 8.6.x 독립 빌드(기본 참조 버전 8.6.18)
+TCLTK_VERSION=8.6.18
+TK86_PREFIX="$HOME/.local/tcltk-$TCLTK_VERSION"
 Tk/tools/build-tcltk86.sh --jobs 2
 
 # 기존 Tk 8.4와 Tk::Tk86 백엔드를 함께 빌드
 cd Tk/src/Tk-804.036
-WITH_TK86=1 TK86_PREFIX="$HOME/.local/tcltk-8.6.18" \
+WITH_TK86=1 TK86_PREFIX="$TK86_PREFIX" \
   /home/jtkim/localperl/bin/perl Makefile.PL CCFLAGS="-std=gnu11 -Wall"
 make -j2
-TK86_PREFIX="$HOME/.local/tcltk-8.6.18" DISPLAY=:0 make -C Tk86 test
+TK86_PREFIX="$TK86_PREFIX" DISPLAY=:0 make -C Tk86 test
 
 # 독립 XS 왕복 프로브
 cd ../../tools/tk86-probe
-TK86_PREFIX="$HOME/.local/tcltk-8.6.18" /home/jtkim/localperl/bin/perl Makefile.PL
+TK86_PREFIX="$TK86_PREFIX" /home/jtkim/localperl/bin/perl Makefile.PL
 make
-TK86_PREFIX="$HOME/.local/tcltk-8.6.18" DISPLAY=:0 \
+TK86_PREFIX="$TK86_PREFIX" DISPLAY=:0 \
   /home/jtkim/localperl/bin/perl -Iblib/arch -Iblib/lib smoke.pl
 ```
 
 프로브는 입력 스크립트를 `Tcl_EvalEx()`로 평가하고 결과를 실제 `Tcl_Obj`에서
 Perl `SV`로 변환한다. Tcl 명령에서는 Perl CV를 `ClientData`로 보관해 콜백을
-호출한다. `Tcl_Obj` 입력 자체의 소유권 규칙은 Phase 1 브리지에서 별도로
-검증한다.
+호출한다. 기본 UTF-8 문자열 경로는 검증했으며, 리스트·바이너리·복잡한 소유권
+규칙은 다음 단계에서 확장한다.
 
 ## 7. 다음 단계
 

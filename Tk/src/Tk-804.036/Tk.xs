@@ -8,6 +8,7 @@
 #include <perl.h>
 #include <XSUB.h>
 #include <patchlevel.h>
+#include "backendGuard.h"
 
 #include "tkGlue.def"
 
@@ -1182,6 +1183,7 @@ SV *	win
 
 BOOT:
  {
+  TkBackendClaim(aTHX_ "Tk");
   Boot_Glue(aTHX);
 #ifdef WIN32
   /* Force inclusion of DllMain() */
