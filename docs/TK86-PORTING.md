@@ -1,0 +1,110 @@
+# Tcl/Tk 8.6 포팅 조사
+
+> 대상 브랜치: `tk86-porting`
+> 기준선: `tk84-c11-baseline` (`c71bcf9`)
+> 조사일: 2026-11-28
+>
+> **기본 전제:** 공식 빌드·검증 대상 Perl은 **5.44 최신 버전**이다.
+
+## 1. 목표 버전
+
+Tcl/Tk **8.6.18**을 기준으로 한다. 8.6.18은 2026-05-11에 공개된 8.6 계열의
+최종 안정 릴리스다.
+
+내려받은 소스의 SHA-256:
+
+```text
+tcl8.6.18-src.tar.gz  14f9af32b1767ff718477a8f974ad03c34341097e6b43f4ce54644ee974e268e
+tk8.6.18-src.tar.gz    95cd528a80f5e4bdb557af9b14a7197d6860793a3894e25e7c9fad2ed05d4c3c
+```
+
+## 2. Phase 0 결과
+
+### 업스트림 독립 빌드
+
+- Tcl 8.6.18: 공유 라이브러리 빌드·설치 성공
+- Tk 8.6.18: X11 공유 라이브러리 빌드·설치 성공
+- `wish8.6`: `info patchlevel`이 `8.6.18` 반환
+- 외부 `libtcl8.6.so`/`libtk8.6.so`에 링크한 C 프로토타입 성공
+- 한글 Label 생성·갱신·종료 스모크 통과
+- Perl 5.44 XS 프로토타입에서 실제 `Tcl_Obj`/`Tcl_Interp` 사용
+- Perl `SV` 문자열을 Tcl 명령으로 전달하고, Tcl 명령에서 Perl 콜백을 호출한 뒤
+  결과를 Perl로 반환하는 왕복 경로 통과
+
+### 현재 Perl/Tk와의 ABI 충돌
+
+현재 Perl/Tk는 `tkGlue.def`에서 다음 타입을 Perl 내부 타입으로 치환한다.
+
+```c
+#define Tcl_Interp  HV
+#define Tcl_Command struct Lang_CmdInfo *
+#define Tcl_Obj     SV
+#define Tcl_DString SV *
+```
+
+업스트림 Tcl/Tk 8.6은 각각의 실제 C 구조체를 사용한다. 따라서 현재 헤더와
+업스트림 헤더를 함께 포함하면 `Tcl_Interp`, `Tcl_Command`, `Tcl_Obj`,
+`Tcl_DString` 충돌이 발생한다.
+
+이것은 단순한 선언 차이가 아니라 다음 코드 전체에 걸친 소유권·레이아웃 차이다.
+
+- `objGlue.c`는 `Tcl_Obj` API를 Perl `SV` 위에 구현
+- `tkGlue.c`는 `Tcl_Interp`를 `HV`로 취급
+- Tcl 명령·이벤트·DString도 Perl/Tk 전용 구조체를 사용
+
+결론적으로 **기존 코드에 `-ltcl8.6 -ltk8.6`만 추가하는 방식은 불가능**하다.
+
+## 3. 아키텍처 선택
+
+### A. 업스트림 Tcl/Tk 8.6 완전 이식 — 선택됨
+
+- 실제 `Tcl_Obj`, `Tcl_Interp`, `Tcl_Command`를 사용
+- Perl/Tk 브리지를 새로 작성하거나 대규모로 개조
+- XS 경계에서 `SV`와 `Tcl_Obj` 변환·참조계수 관리 필요
+- 가장 크지만 실제 업스트림 8.6 기반이라는 목표에 부합
+
+### B. SV 기반 호환 코어 유지
+
+- 현재 Tcl/Tk 커스텀 코어의 구조는 유지
+- 8.6 API·기능·보안 수정을 선별 적용
+- 변경 범위와 회귀 위험은 작음
+- 업스트림 8.6 바이너리 기반이라고 부르기 어려움
+
+### C. 외부 8.6 래퍼
+
+- 외부 라이브러리는 유지하고 Perl/Tk 내부에서 변환 계층을 제공
+- A/B의 중간이나 양쪽 복잡도가 모두 필요
+- 성능과 소유권 관리 문제가 커 실용성이 낮음
+
+## 4. 확정 방향
+
+**A안인 업스트림 Tcl/Tk 8.6 완전 이식**으로 진행한다. Phase 0의 Perl 5.44 XS
+프로토타입으로 실제 `Tcl_Obj`/`Tcl_Interp`와 Perl 콜백의 기본 왕복은 확인했다.
+Phase 1에서는 이 프로토타입의 타입·소유권 경계를 실제 Perl/Tk 브리지로 확장한다.
+
+## 5. 재현 방법
+
+```bash
+# 업스트림 Tcl/Tk 8.6.18 독립 빌드
+Tk/tools/build-tcltk86.sh --jobs 2
+
+# Perl 5.44 XS 왕복 프로브
+cd Tk/tools/tk86-probe
+TK86_PREFIX="$HOME/.local/tcltk-8.6.18" /home/jtkim/localperl/bin/perl Makefile.PL
+make
+TK86_PREFIX="$HOME/.local/tcltk-8.6.18" DISPLAY=:0 \
+  /home/jtkim/localperl/bin/perl -Iblib/arch -Iblib/lib smoke.pl
+```
+
+프로브는 입력 스크립트를 `Tcl_EvalEx()`로 평가하고 결과를 실제 `Tcl_Obj`에서
+Perl `SV`로 변환한다. Tcl 명령에서는 Perl CV를 `ClientData`로 보관해 콜백을
+호출한다. `Tcl_Obj` 입력 자체의 소유권 규칙은 Phase 1 브리지에서 별도로
+검증한다.
+
+## 6. 다음 단계
+
+- `pTk/mTk/tcl8.6`, `pTk/mTk/tk8.6` 또는 외부 8.6 개발 파일 사용 방식 확정
+- `pTk/mTk/tcl8.6`, `pTk/mTk/tk8.6` 소스 배치
+- Perl/Tk 브리지 타입·소유권 경계 설계
+- 최소 MainWindow/Button/Photo 프로토타입
+- 기준선 4370건 테스트와 비교

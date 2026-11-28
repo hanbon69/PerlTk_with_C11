@@ -2,7 +2,7 @@
 
 Perl::Tk **804.036(Tk 8.4 계열)**를 최신 **C11(ISO/IEC 9899:2011)** 기준으로
 현대화하는 프로젝트입니다. 기존에 개발된 Perl/Tk API·위젯·스크립트 자원을
-최대한 보존하면서, Perl 5.44·GCC 15·Unix/X11 환경에서 빌드하고 동작시키는 것을 목표로 합니다.
+최대한 보존하면서, **Perl 5.44 최신 기반**·GCC 15·Unix/X11 환경에서 빌드하고 동작시키는 것을 목표로 합니다.
 
 ## 목표
 
@@ -11,7 +11,7 @@ Perl::Tk **804.036(Tk 8.4 계열)**를 최신 **C11(ISO/IEC 9899:2011)** 기준�
 - Unix/X11 우선 지원(Windows/MSWin32는 현재 범위에서 제외)
 - 시스템 jpeg/png/zlib 우선 사용, 내부 번들 라이브러리는 폴백으로 유지
 - `-Wno-*` 같은 경고 은폐 플래그 없이 소스 수준에서 문제 해결
-- Tcl 8.6 기반 적용을 위한 별도 가지 `tcl8.6-porting`은 Tk 8.4 완료 후 검토
+- Tcl/Tk 8.6 기반 포팅은 독립 가지 `tk86-porting`에서 진행
 
 ## 현재 상태
 
@@ -100,18 +100,19 @@ DISPLAY=:0 make test
 
 - `pTk/*.c`는 대부분 `pTk/mTk/**`에서 생성되므로 **mTk 원본을 우선 수정**합니다.
 - `_ANSI_ARGS_`는 `pTk/mkVFunc`가 파싱하는 마커이므로 유지합니다.
-- Perl 5.30+의 `pregcomp(SV*, U32)` 및 `REGEXP*` 경로만 사용합니다.
+- 공식 빌드·검증 기준은 **Perl 5.44 최신 버전**입니다. Perl 5.30+의
+  `pregcomp(SV*, U32)` 및 `REGEXP*` 경로는 보조 호환성으로만 유지합니다.
 - X11 키보드 처리는 deprecated `XKeycodeToKeysym` 대신 Xkb API 래퍼를 사용합니다.
-- D2Coding 전역 적용은 보류하고, Tcl/Tk 8.6 검토 시 글꼴 fallback·고정폭과 함께 재검토합니다.
+- D2Coding 전역 적용은 보류하고, Tcl/Tk 8.6 포팅 시 글꼴 fallback·고정폭과 함께 재검토합니다.
 
 ## 가지 전략
 
 - `tk-porting`
   - 현재 Tk 8.4.036의 C11 현대화 작업 브랜치
-- `tcl8.6-porting` **예정**
-  - 현재 Tk 8.4 완료 후 생성
-  - C11 포팅 결과를 기반으로 최신 Tcl 8.6 적용을 검토하는 브랜치
-  - Tk 8.4 자원 보존과 Tcl 8.6 호환성을 분리해서 검증하기 위해 별도로 운영
+- `tk86-porting` **진행 중**
+  - `/home/jtkim/tk86-porting`의 독립 저장소에서 운영
+  - Tcl/Tk 8.6.18 업스트림 기반으로 Perl/Tk 브리지를 재설계
+  - 기존 Tk 8.4 API·자원 보존과 8.6 엔진을 분리해 검증
 
 ## 사용 LLM
 
@@ -127,6 +128,7 @@ GCC 빌드, Perl/X11 실행 테스트, 원본 Tk와의 비교 결과를 기준�
 - [`Tk/PORTING-PLAN.md`](Tk/PORTING-PLAN.md)
 - [`Tk/TEST-REPORT.md`](Tk/TEST-REPORT.md)
 - [`docs/CODE-STYLE.md`](docs/CODE-STYLE.md)
+- [`docs/TK86-PORTING.md`](docs/TK86-PORTING.md)
 - [`Tk/INVENTORY.md`](Tk/INVENTORY.md)
 - [`perl-tk-porting.md`](perl-tk-porting.md)
 - [`setup-env.sh`](setup-env.sh)

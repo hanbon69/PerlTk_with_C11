@@ -3,6 +3,7 @@
 > 검증일: 2026-11-28
 > 대상: `tk-porting` 가지의 Perl::Tk 804.036(Tk 8.4 계열)
 > 환경: Ubuntu/WSL, GCC 15.2.0, Perl 5.44.0, Unix/X11, Weston WM
+> 공식 빌드·검증 기준: **Perl 5.44 최신 버전**
 
 ## 1. 최종 C11 빌드
 
