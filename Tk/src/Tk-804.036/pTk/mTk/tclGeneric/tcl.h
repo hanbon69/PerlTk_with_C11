@@ -30,9 +30,9 @@ extern "C" {
  * The following defines are used to indicate the various release levels.
  */
 
-#define TCL_ALPHA_RELEASE	0
-#define TCL_BETA_RELEASE	1
-#define TCL_FINAL_RELEASE	2
+#define TCL_ALPHA_RELEASE 0
+#define TCL_BETA_RELEASE 1
+#define TCL_FINAL_RELEASE 2
 
 /*
  * When version numbers change here, must also go into the following files
@@ -56,13 +56,13 @@ extern "C" {
  * tools/tclSplash.bmp	(not patchlevel)
  */
 
-#define TCL_MAJOR_VERSION   8
-#define TCL_MINOR_VERSION   3
-#define TCL_RELEASE_LEVEL   TCL_FINAL_RELEASE
-#define TCL_RELEASE_SERIAL  2
+#define TCL_MAJOR_VERSION 8
+#define TCL_MINOR_VERSION 3
+#define TCL_RELEASE_LEVEL TCL_FINAL_RELEASE
+#define TCL_RELEASE_SERIAL 2
 
-#define TCL_VERSION	    "8.3"
-#define TCL_PATCH_LEVEL	    "8.3.2"
+#define TCL_VERSION "8.3"
+#define TCL_PATCH_LEVEL "8.3.2"
 
 /*
  * The following definitions set up the proper options for Windows
@@ -70,33 +70,33 @@ extern "C" {
  */
 
 #ifndef __WIN32__
-#   if defined(_WIN32) || defined(WIN32)
-#	define __WIN32__
-#   endif
+#if defined(_WIN32) || defined(WIN32)
+#define __WIN32__
+#endif
 #endif
 
 #ifdef __WIN32__
-#   ifndef STRICT
-#	define STRICT
-#   endif
-#   ifndef USE_PROTOTYPE
-#	define USE_PROTOTYPE 1
-#   endif
-#   ifndef HAS_STDARG
-#	define HAS_STDARG 1
-#   endif
-#   ifndef USE_PROTOTYPE
-#	define USE_PROTOTYPE 1
-#   endif
+#ifndef STRICT
+#define STRICT
+#endif
+#ifndef USE_PROTOTYPE
+#define USE_PROTOTYPE 1
+#endif
+#ifndef HAS_STDARG
+#define HAS_STDARG 1
+#endif
+#ifndef USE_PROTOTYPE
+#define USE_PROTOTYPE 1
+#endif
 
 /*
  * Under Windows we need to call Tcl_Alloc in all cases to avoid competing
  * C run-time library issues.
  */
 
-#   ifndef USE_TCLALLOC
-#	define USE_TCLALLOC 1
-#   endif
+#ifndef USE_TCLALLOC
+#define USE_TCLALLOC 1
+#endif
 #endif /* __WIN32__ */
 
 /*
@@ -105,16 +105,16 @@ extern "C" {
  */
 
 #ifdef MAC_TCL
-#   ifndef HAS_STDARG
-#	define HAS_STDARG 1
-#   endif
-#   ifndef USE_TCLALLOC
-#	define USE_TCLALLOC 1
-#   endif
-#   ifndef NO_STRERROR
-#	define NO_STRERROR 1
-#   endif
-#   define INLINE
+#ifndef HAS_STDARG
+#define HAS_STDARG 1
+#endif
+#ifndef USE_TCLALLOC
+#define USE_TCLALLOC 1
+#endif
+#ifndef NO_STRERROR
+#define NO_STRERROR 1
+#endif
+#define INLINE
 #endif
 
 /*
@@ -124,25 +124,25 @@ extern "C" {
 
 #define VERBATIM(x) x
 #ifdef _MSC_VER
-# define STRINGIFY(x) STRINGIFY1(x)
-# define STRINGIFY1(x) #x
-# define JOIN(a,b) JOIN1(a,b)
-# define JOIN1(a,b) a##b
+#define STRINGIFY(x) STRINGIFY1(x)
+#define STRINGIFY1(x) #x
+#define JOIN(a, b) JOIN1(a, b)
+#define JOIN1(a, b) a##b
 #else
-# ifdef RESOURCE_INCLUDED
-#  define STRINGIFY(x) STRINGIFY1(x)
-#  define STRINGIFY1(x) #x
-#  define JOIN(a,b) JOIN1(a,b)
-#  define JOIN1(a,b) a##b
-# else
-#  ifdef __STDC__
-#   define STRINGIFY(x) #x
-#   define JOIN(a,b) a##b
-#  else
-#   define STRINGIFY(x) "x"
-#   define JOIN(a,b) VERBATIM(a)VERBATIM(b)
-#  endif
-# endif
+#ifdef RESOURCE_INCLUDED
+#define STRINGIFY(x) STRINGIFY1(x)
+#define STRINGIFY1(x) #x
+#define JOIN(a, b) JOIN1(a, b)
+#define JOIN1(a, b) a##b
+#else
+#ifdef __STDC__
+#define STRINGIFY(x) #x
+#define JOIN(a, b) a##b
+#else
+#define STRINGIFY(x) "x"
+#define JOIN(a, b) VERBATIM(a) VERBATIM(b)
+#endif
+#endif
 #endif
 
 /*
@@ -194,23 +194,22 @@ extern "C" {
  */
 
 #if defined(__STDC__) || defined(HAS_STDARG)
-#   include <stdarg.h>
+#include <stdarg.h>
 
-#   define TCL_VARARGS(type, name) (type name, ...)
-#   define TCL_VARARGS_DEF(type, name) (type name, ...)
-#   define TCL_VARARGS_START(type, name, list) (va_start(list, name), name)
+#define TCL_VARARGS(type, name) (type name, ...)
+#define TCL_VARARGS_DEF(type, name) (type name, ...)
+#define TCL_VARARGS_START(type, name, list) (va_start(list, name), name)
 #else
-#   include <varargs.h>
+#include <varargs.h>
 
-#   ifdef __cplusplus
-#	define TCL_VARARGS(type, name) (type name, ...)
-#	define TCL_VARARGS_DEF(type, name) (type va_alist, ...)
-#   else
-#	define TCL_VARARGS(type, name) ()
-#	define TCL_VARARGS_DEF(type, name) (va_alist)
-#   endif
-#   define TCL_VARARGS_START(type, name, list) \
-	(va_start(list), va_arg(list, type))
+#ifdef __cplusplus
+#define TCL_VARARGS(type, name) (type name, ...)
+#define TCL_VARARGS_DEF(type, name) (type va_alist, ...)
+#else
+#define TCL_VARARGS(type, name) ()
+#define TCL_VARARGS_DEF(type, name) (va_alist)
+#endif
+#define TCL_VARARGS_START(type, name, list) (va_start(list), va_arg(list, type))
 #endif
 
 /*
@@ -222,16 +221,16 @@ extern "C" {
  */
 
 #ifdef STATIC_BUILD
-# define DLLIMPORT
-# define DLLEXPORT
+#define DLLIMPORT
+#define DLLEXPORT
 #else
-# if defined(__WIN32__) && (defined(_MSC_VER) || (defined(__GNUC__) && defined(__declspec)))
-#   define DLLIMPORT __declspec(dllimport)
-#   define DLLEXPORT __declspec(dllexport)
-# else
-#  define DLLIMPORT
-#  define DLLEXPORT
-# endif
+#if defined(__WIN32__) && (defined(_MSC_VER) || (defined(__GNUC__) && defined(__declspec)))
+#define DLLIMPORT __declspec(dllimport)
+#define DLLEXPORT __declspec(dllexport)
+#else
+#define DLLIMPORT
+#define DLLEXPORT
+#endif
 #endif
 
 /*
@@ -252,13 +251,13 @@ extern "C" {
 
 #undef TCL_STORAGE_CLASS
 #ifdef BUILD_tcl
-# define TCL_STORAGE_CLASS DLLEXPORT
+#define TCL_STORAGE_CLASS DLLEXPORT
 #else
-# ifdef USE_TCL_STUBS
-#  define TCL_STORAGE_CLASS
-# else
-#  define TCL_STORAGE_CLASS DLLIMPORT
-# endif
+#ifdef USE_TCL_STUBS
+#define TCL_STORAGE_CLASS
+#else
+#define TCL_STORAGE_CLASS DLLIMPORT
+#endif
 #endif
 
 /*
@@ -269,16 +268,17 @@ extern "C" {
 #undef _ANSI_ARGS_
 #undef CONST
 #ifndef INLINE
-#   define INLINE
+#define INLINE
 #endif
 
-#if ((defined(__STDC__) || defined(SABER)) && !defined(NO_PROTOTYPE)) || defined(__cplusplus) || defined(USE_PROTOTYPE)
-#   define _USING_PROTOTYPES_ 1
-#   define _ANSI_ARGS_(x)	x
-#   define CONST const
+#if ((defined(__STDC__) || defined(SABER)) && !defined(NO_PROTOTYPE)) || defined(__cplusplus) ||   \
+    defined(USE_PROTOTYPE)
+#define _USING_PROTOTYPES_ 1
+#define _ANSI_ARGS_(x) x
+#define CONST const
 #else
-#   define _ANSI_ARGS_(x)	()
-#   define CONST
+#define _ANSI_ARGS_(x) ()
+#define CONST
 #endif
 
 /*
@@ -289,9 +289,9 @@ extern "C" {
 #endif /* EXTERN */
 
 #ifdef __cplusplus
-#   define EXTERN extern "C" TCL_STORAGE_CLASS
+#define EXTERN extern "C" TCL_STORAGE_CLASS
 #else
-#   define EXTERN extern TCL_STORAGE_CLASS
+#define EXTERN extern TCL_STORAGE_CLASS
 #endif
 
 /*
@@ -301,11 +301,11 @@ extern "C" {
  */
 #ifndef __WIN32__
 #ifndef VOID
-#   ifdef __STDC__
-#       define VOID void
-#   else
-#       define VOID char
-#   endif
+#ifdef __STDC__
+#define VOID void
+#else
+#define VOID char
+#endif
 #endif
 #else /* __WIN32__ */
 /*
@@ -328,11 +328,11 @@ typedef long LONG;
 #endif
 
 #ifndef _CLIENTDATA
-#   if defined(__STDC__) || defined(__cplusplus)
-    typedef void *ClientData;
-#   else
-    typedef int *ClientData;
-#   endif /* __STDC__ */
+#if defined(__STDC__) || defined(__cplusplus)
+typedef void *ClientData;
+#else
+typedef int *ClientData;
+#endif /* __STDC__ */
 #define _CLIENTDATA
 #endif
 
@@ -356,17 +356,17 @@ typedef long LONG;
  */
 
 typedef struct Tcl_Interp {
-    char *result;		/* If the last command returned a string
+    char *result; /* If the last command returned a string
 				 * result, this points to it. */
-    void (*freeProc) _ANSI_ARGS_((char *blockPtr));
-				/* Zero means the string result is
+    void(*freeProc) _ANSI_ARGS_((char *blockPtr));
+    /* Zero means the string result is
 				 * statically allocated. TCL_DYNAMIC means
 				 * it was allocated with ckalloc and should
 				 * be freed with ckfree. Other values give
 				 * the address of procedure to invoke to
 				 * free the result. Tcl_Eval must free it
 				 * before executing next command. */
-    int errorLine;              /* When TCL_ERROR is returned, this gives
+    int errorLine; /* When TCL_ERROR is returned, this gives
                                  * the line number within the command where
                                  * the error occurred (1 if first line). */
 } Tcl_Interp;
@@ -396,13 +396,12 @@ typedef struct Tcl_ChannelTypeVersion_ *Tcl_ChannelTypeVersion;
  */
 
 #ifdef MAC_TCL
-typedef pascal void *(Tcl_ThreadCreateProc) _ANSI_ARGS_((ClientData clientData));
+typedef pascal void *(Tcl_ThreadCreateProc)_ANSI_ARGS_((ClientData clientData));
 #elif defined __WIN32__
-typedef unsigned (__stdcall Tcl_ThreadCreateProc) _ANSI_ARGS_((ClientData clientData));
+typedef unsigned(__stdcall Tcl_ThreadCreateProc) _ANSI_ARGS_((ClientData clientData));
 #else
-typedef void (Tcl_ThreadCreateProc) _ANSI_ARGS_((ClientData clientData));
+typedef void(Tcl_ThreadCreateProc) _ANSI_ARGS_((ClientData clientData));
 #endif
-
 
 /*
  * Threading function return types used for abstracting away platform
@@ -410,44 +409,44 @@ typedef void (Tcl_ThreadCreateProc) _ANSI_ARGS_((ClientData clientData));
  * function in generic/tclThreadTest.c for it's usage.
  */
 #ifdef MAC_TCL
-#   define Tcl_ThreadCreateType		pascal void *
-#   define TCL_THREAD_CREATE_RETURN	return NULL
+#define Tcl_ThreadCreateType pascal void *
+#define TCL_THREAD_CREATE_RETURN return NULL
 #elif defined __WIN32__
-#   define Tcl_ThreadCreateType		unsigned __stdcall
-#   define TCL_THREAD_CREATE_RETURN	return 0
+#define Tcl_ThreadCreateType unsigned __stdcall
+#define TCL_THREAD_CREATE_RETURN return 0
 #else
-#   define Tcl_ThreadCreateType		void
-#   define TCL_THREAD_CREATE_RETURN
+#define Tcl_ThreadCreateType void
+#define TCL_THREAD_CREATE_RETURN
 #endif
-
-
 
 /*
  * Definition of values for default stacksize and the possible flags to be
  * given to Tcl_CreateThread.
  */
 
-#define TCL_THREAD_STACK_DEFAULT (0)    /* Use default size for stack */
-#define TCL_THREAD_NOFLAGS       (0000) /* Standard flags, default behaviour */
-#define TCL_THREAD_JOINABLE      (0001) /* Mark the thread as joinable */
+#define TCL_THREAD_STACK_DEFAULT (0) /* Use default size for stack */
+#define TCL_THREAD_NOFLAGS (0000)    /* Standard flags, default behaviour */
+#define TCL_THREAD_JOINABLE (0001)   /* Mark the thread as joinable */
 
 /*
  * Flag values passed to Tcl_GetRegExpFromObj.
  */
 
-#define	TCL_REG_BASIC		000000	/* BREs (convenience) */
-#define	TCL_REG_EXTENDED	000001	/* EREs */
-#define	TCL_REG_ADVF		000002	/* advanced features in EREs */
-#define	TCL_REG_ADVANCED	000003	/* AREs (which are also EREs) */
-#define	TCL_REG_QUOTE		000004	/* no special characters, none */
-#define	TCL_REG_NOCASE		000010	/* ignore case */
-#define	TCL_REG_NOSUB		000020	/* don't care about subexpressions */
-#define	TCL_REG_EXPANDED	000040	/* expanded format, white space &
+#define TCL_REG_BASIC 000000    /* BREs (convenience) */
+#define TCL_REG_EXTENDED 000001 /* EREs */
+#define TCL_REG_ADVF 000002     /* advanced features in EREs */
+#define TCL_REG_ADVANCED 000003 /* AREs (which are also EREs) */
+#define TCL_REG_QUOTE 000004    /* no special characters, none */
+#define TCL_REG_NOCASE 000010   /* ignore case */
+#define TCL_REG_NOSUB 000020    /* don't care about subexpressions */
+#define TCL_REG_EXPANDED                                                                           \
+    000040                     /* expanded format, white space &
 					 * comments */
-#define	TCL_REG_NLSTOP		000100  /* \n doesn't match . or [^ ] */
-#define	TCL_REG_NLANCH		000200  /* ^ matches after \n, $ before */
-#define	TCL_REG_NEWLINE		000300  /* newlines are line terminators */
-#define	TCL_REG_CANMATCH	001000  /* report details on partial/limited
+#define TCL_REG_NLSTOP 000100  /* \n doesn't match . or [^ ] */
+#define TCL_REG_NLANCH 000200  /* ^ matches after \n, $ before */
+#define TCL_REG_NEWLINE 000300 /* newlines are line terminators */
+#define TCL_REG_CANMATCH                                                                           \
+    001000 /* report details on partial/limited
 					 * matches */
 
 /*
@@ -455,7 +454,8 @@ typedef void (Tcl_ThreadCreateProc) _ANSI_ARGS_((ClientData clientData));
  * will probably go away in a later release.
  */
 
-#define TCL_REG_BOSONLY		002000	/* prepend \A to pattern so it only
+#define TCL_REG_BOSONLY                                                                            \
+    002000 /* prepend \A to pattern so it only
 					 * matches at the beginning of the
 					 * string. */
 
@@ -463,8 +463,8 @@ typedef void (Tcl_ThreadCreateProc) _ANSI_ARGS_((ClientData clientData));
  * Flags values passed to Tcl_RegExpExecObj.
  */
 
-#define	TCL_REG_NOTBOL	0001	/* Beginning of string does not match ^.  */
-#define	TCL_REG_NOTEOL	0002	/* End of string does not match $. */
+#define TCL_REG_NOTBOL 0001 /* Beginning of string does not match ^.  */
+#define TCL_REG_NOTEOL 0002 /* End of string does not match $. */
 
 /*
  * Structures filled in by Tcl_RegExpInfo.  Note that all offset values are
@@ -473,19 +473,19 @@ typedef void (Tcl_ThreadCreateProc) _ANSI_ARGS_((ClientData clientData));
  */
 
 typedef struct Tcl_RegExpIndices {
-    long start;		/* character offset of first character in match */
-    long end;		/* character offset of first character after the
+    long start; /* character offset of first character in match */
+    long end;   /* character offset of first character after the
 			 * match. */
 } Tcl_RegExpIndices;
 
 typedef struct Tcl_RegExpInfo {
-    int nsubs;			/* number of subexpressions in the
+    int nsubs;                  /* number of subexpressions in the
 				 * compiled expression */
-    Tcl_RegExpIndices *matches;	/* array of nsubs match offset
+    Tcl_RegExpIndices *matches; /* array of nsubs match offset
 				 * pairs */
-    long extendStart;		/* The offset at which a subsequent
+    long extendStart;           /* The offset at which a subsequent
 				 * match might begin. */
-    long reserved;		/* Reserved for later use. */
+    long reserved;              /* Reserved for later use. */
 } Tcl_RegExpInfo;
 
 /*
@@ -516,11 +516,11 @@ typedef struct stat *Tcl_Stat_;
  *			the interpreter's result is meaningless.
  */
 
-#define TCL_OK		0
-#define TCL_ERROR	1
-#define TCL_RETURN	2
-#define TCL_BREAK	3
-#define TCL_CONTINUE	4
+#define TCL_OK 0
+#define TCL_ERROR 1
+#define TCL_RETURN 2
+#define TCL_BREAK 3
+#define TCL_CONTINUE 4
 
 #define TCL_RESULT_SIZE 200
 
@@ -528,12 +528,16 @@ typedef struct stat *Tcl_Stat_;
  * Argument descriptors for math function callbacks in expressions:
  */
 
-typedef enum {TCL_INT, TCL_DOUBLE, TCL_EITHER} Tcl_ValueType;
+typedef enum {
+    TCL_INT,
+    TCL_DOUBLE,
+    TCL_EITHER
+} Tcl_ValueType;
 typedef struct Tcl_Value {
-    Tcl_ValueType type;		/* Indicates intValue or doubleValue is
+    Tcl_ValueType type; /* Indicates intValue or doubleValue is
 				 * valid, or both. */
-    long intValue;		/* Integer value. */
-    double doubleValue;		/* Double-precision floating value. */
+    long intValue;      /* Integer value. */
+    double doubleValue; /* Double-precision floating value. */
 } Tcl_Value;
 
 /*
@@ -548,57 +552,50 @@ typedef struct Tcl_Obj Tcl_Obj;
  * Procedure types defined by Tcl:
  */
 
-typedef int (Tcl_AppInitProc) _ANSI_ARGS_((Tcl_Interp *interp));
-typedef int (Tcl_AsyncProc) _ANSI_ARGS_((ClientData clientData,
-	Tcl_Interp *interp, int code));
-typedef void (Tcl_ChannelProc) _ANSI_ARGS_((ClientData clientData, int mask));
-typedef void (Tcl_CloseProc) _ANSI_ARGS_((ClientData data));
-typedef void (Tcl_CmdDeleteProc) _ANSI_ARGS_((ClientData clientData));
-typedef int (Tcl_CmdProc) _ANSI_ARGS_((ClientData clientData,
-	Tcl_Interp *interp, int argc, char *argv[]));
-typedef void (Tcl_CmdTraceProc) _ANSI_ARGS_((ClientData clientData,
-	Tcl_Interp *interp, int level, char *command, Tcl_CmdProc *proc,
-	ClientData cmdClientData, int argc, char *argv[]));
-typedef void (Tcl_DupInternalRepProc) _ANSI_ARGS_((struct Tcl_Obj *srcPtr,
-        struct Tcl_Obj *dupPtr));
-typedef int (Tcl_EncodingConvertProc)_ANSI_ARGS_((ClientData clientData,
-	CONST char *src, int srcLen, int flags, Tcl_EncodingState *statePtr,
-	char *dst, int dstLen, int *srcReadPtr, int *dstWrotePtr,
-	int *dstCharsPtr));
-typedef void (Tcl_EncodingFreeProc)_ANSI_ARGS_((ClientData clientData));
-typedef int (Tcl_EventProc) _ANSI_ARGS_((Tcl_Event *evPtr, int flags));
-typedef void (Tcl_EventCheckProc) _ANSI_ARGS_((ClientData clientData,
-	int flags));
-typedef int (Tcl_EventDeleteProc) _ANSI_ARGS_((Tcl_Event *evPtr,
-        ClientData clientData));
-typedef void (Tcl_EventSetupProc) _ANSI_ARGS_((ClientData clientData,
-	int flags));
-typedef void (Tcl_ExitProc) _ANSI_ARGS_((ClientData clientData));
-typedef void (Tcl_FileProc) _ANSI_ARGS_((ClientData clientData, int mask));
-typedef void (Tcl_FileFreeProc) _ANSI_ARGS_((ClientData clientData));
-typedef void (Tcl_FreeInternalRepProc) _ANSI_ARGS_((struct Tcl_Obj *objPtr));
-typedef void (Tcl_FreeProc) _ANSI_ARGS_((char *blockPtr));
-typedef void (Tcl_IdleProc) _ANSI_ARGS_((ClientData clientData));
-typedef void (Tcl_InterpDeleteProc) _ANSI_ARGS_((ClientData clientData,
-	Tcl_Interp *interp));
-typedef int (Tcl_MathProc) _ANSI_ARGS_((ClientData clientData,
-	Tcl_Interp *interp, Tcl_Value *args, Tcl_Value *resultPtr));
-typedef void (Tcl_NamespaceDeleteProc) _ANSI_ARGS_((ClientData clientData));
-typedef int (Tcl_ObjCmdProc) _ANSI_ARGS_((ClientData clientData,
-	Tcl_Interp *interp, int objc, struct Tcl_Obj *CONST objv[]));
-typedef int (Tcl_PackageInitProc) _ANSI_ARGS_((Tcl_Interp *interp));
-typedef void (Tcl_PanicProc) _ANSI_ARGS_(TCL_VARARGS(char *, format));
-typedef void (Tcl_TcpAcceptProc) _ANSI_ARGS_((ClientData callbackData,
-        Tcl_Channel chan, char *address, int port));
-typedef void (Tcl_TimerProc) _ANSI_ARGS_((ClientData clientData));
-typedef int (Tcl_SetFromAnyProc) _ANSI_ARGS_((Tcl_Interp *interp,
-	struct Tcl_Obj *objPtr));
-typedef void (Tcl_UpdateStringProc) _ANSI_ARGS_((struct Tcl_Obj *objPtr));
-typedef char *(Tcl_VarTraceProc) _ANSI_ARGS_((ClientData clientData,
-	Tcl_Interp *interp, char *part1, char *part2, int flags));
-typedef void (Tcl_CreateFileHandlerProc) _ANSI_ARGS_((int fd, int mask,
-	Tcl_FileProc *proc, ClientData clientData));
-typedef void (Tcl_DeleteFileHandlerProc) _ANSI_ARGS_((int fd));
+typedef int(Tcl_AppInitProc) _ANSI_ARGS_((Tcl_Interp * interp));
+typedef int(Tcl_AsyncProc) _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int code));
+typedef void(Tcl_ChannelProc) _ANSI_ARGS_((ClientData clientData, int mask));
+typedef void(Tcl_CloseProc) _ANSI_ARGS_((ClientData data));
+typedef void(Tcl_CmdDeleteProc) _ANSI_ARGS_((ClientData clientData));
+typedef int(Tcl_CmdProc)
+    _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int argc, char *argv[]));
+typedef void(Tcl_CmdTraceProc)
+    _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int level, char *command,
+                 Tcl_CmdProc *proc, ClientData cmdClientData, int argc, char *argv[]));
+typedef void(Tcl_DupInternalRepProc) _ANSI_ARGS_((struct Tcl_Obj * srcPtr, struct Tcl_Obj *dupPtr));
+typedef int(Tcl_EncodingConvertProc)
+    _ANSI_ARGS_((ClientData clientData, CONST char *src, int srcLen, int flags,
+                 Tcl_EncodingState *statePtr, char *dst, int dstLen, int *srcReadPtr,
+                 int *dstWrotePtr, int *dstCharsPtr));
+typedef void(Tcl_EncodingFreeProc) _ANSI_ARGS_((ClientData clientData));
+typedef int(Tcl_EventProc) _ANSI_ARGS_((Tcl_Event * evPtr, int flags));
+typedef void(Tcl_EventCheckProc) _ANSI_ARGS_((ClientData clientData, int flags));
+typedef int(Tcl_EventDeleteProc) _ANSI_ARGS_((Tcl_Event * evPtr, ClientData clientData));
+typedef void(Tcl_EventSetupProc) _ANSI_ARGS_((ClientData clientData, int flags));
+typedef void(Tcl_ExitProc) _ANSI_ARGS_((ClientData clientData));
+typedef void(Tcl_FileProc) _ANSI_ARGS_((ClientData clientData, int mask));
+typedef void(Tcl_FileFreeProc) _ANSI_ARGS_((ClientData clientData));
+typedef void(Tcl_FreeInternalRepProc) _ANSI_ARGS_((struct Tcl_Obj * objPtr));
+typedef void(Tcl_FreeProc) _ANSI_ARGS_((char *blockPtr));
+typedef void(Tcl_IdleProc) _ANSI_ARGS_((ClientData clientData));
+typedef void(Tcl_InterpDeleteProc) _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp));
+typedef int(Tcl_MathProc)
+    _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, Tcl_Value *args, Tcl_Value *resultPtr));
+typedef void(Tcl_NamespaceDeleteProc) _ANSI_ARGS_((ClientData clientData));
+typedef int(Tcl_ObjCmdProc) _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                         struct Tcl_Obj *CONST objv[]));
+typedef int(Tcl_PackageInitProc) _ANSI_ARGS_((Tcl_Interp * interp));
+typedef void(Tcl_PanicProc) _ANSI_ARGS_(TCL_VARARGS(char *, format));
+typedef void(Tcl_TcpAcceptProc)
+    _ANSI_ARGS_((ClientData callbackData, Tcl_Channel chan, char *address, int port));
+typedef void(Tcl_TimerProc) _ANSI_ARGS_((ClientData clientData));
+typedef int(Tcl_SetFromAnyProc) _ANSI_ARGS_((Tcl_Interp * interp, struct Tcl_Obj *objPtr));
+typedef void(Tcl_UpdateStringProc) _ANSI_ARGS_((struct Tcl_Obj * objPtr));
+typedef char *(Tcl_VarTraceProc)_ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, char *part1,
+                                             char *part2, int flags));
+typedef void(Tcl_CreateFileHandlerProc)
+    _ANSI_ARGS_((int fd, int mask, Tcl_FileProc *proc, ClientData clientData));
+typedef void(Tcl_DeleteFileHandlerProc) _ANSI_ARGS_((int fd));
 
 /*
  * The following structure represents a type of object, which is a
@@ -607,19 +604,19 @@ typedef void (Tcl_DeleteFileHandlerProc) _ANSI_ARGS_((int fd));
  */
 
 typedef struct Tcl_ObjType {
-    char *name;			/* Name of the type, e.g. "int". */
+    char *name; /* Name of the type, e.g. "int". */
     Tcl_FreeInternalRepProc *freeIntRepProc;
-				/* Called to free any storage for the type's
+    /* Called to free any storage for the type's
 				 * internal rep. NULL if the internal rep
 				 * does not need freeing. */
     Tcl_DupInternalRepProc *dupIntRepProc;
-    				/* Called to create a new object as a copy
+    /* Called to create a new object as a copy
 				 * of an existing object. */
     Tcl_UpdateStringProc *updateStringProc;
-    				/* Called to update the string rep from the
+    /* Called to update the string rep from the
 				 * type's internal representation. */
     Tcl_SetFromAnyProc *setFromAnyProc;
-    				/* Called to convert the object's internal
+    /* Called to convert the object's internal
 				 * rep to this type. Frees the internal rep
 				 * of the old type. Returns TCL_ERROR on
 				 * failure. */
@@ -632,8 +629,8 @@ typedef struct Tcl_ObjType {
  */
 
 struct Tcl_Obj {
-    int refCount;		/* When 0 the object will be freed. */
-    char *bytes;		/* This points to the first byte of the
+    int refCount;            /* When 0 the object will be freed. */
+    char *bytes;             /* This points to the first byte of the
 				 * object's string representation. The array
 				 * must be followed by a null byte (i.e., at
 				 * offset length) but may also contain
@@ -644,20 +641,20 @@ struct Tcl_Obj {
 				 * Clients should use Tcl_GetStringFromObj
 				 * or Tcl_GetString to get a pointer to the
 				 * byte array as a readonly value. */
-    int length;			/* The number of bytes at *bytes, not
+    int length;              /* The number of bytes at *bytes, not
 				 * including the terminating null. */
-    Tcl_ObjType *typePtr;	/* Denotes the object's type. Always
+    Tcl_ObjType *typePtr;    /* Denotes the object's type. Always
 				 * corresponds to the type of the object's
 				 * internal rep. NULL indicates the object
 				 * has no internal rep (has no type). */
-    union {			/* The internal representation: */
-	long longValue;		/*   - an long integer value */
-	double doubleValue;	/*   - a double-precision floating value */
-	VOID *otherValuePtr;	/*   - another, type-specific value */
-	struct {		/*   - internal rep as two pointers */
-	    VOID *ptr1;
-	    VOID *ptr2;
-	} twoPtrValue;
+    union {                  /* The internal representation: */
+        long longValue;      /*   - an long integer value */
+        double doubleValue;  /*   - a double-precision floating value */
+        VOID *otherValuePtr; /*   - another, type-specific value */
+        struct {             /*   - internal rep as two pointers */
+            VOID *ptr1;
+            VOID *ptr2;
+        } twoPtrValue;
     } internalRep;
 };
 
@@ -672,24 +669,20 @@ struct Tcl_Obj {
  * expression that is expensive to compute or has side effects.
  */
 
-void		Tcl_IncrRefCount _ANSI_ARGS_((Tcl_Obj *objPtr));
-void		Tcl_DecrRefCount _ANSI_ARGS_((Tcl_Obj *objPtr));
-int		Tcl_IsShared _ANSI_ARGS_((Tcl_Obj *objPtr));
+void Tcl_IncrRefCount _ANSI_ARGS_((Tcl_Obj * objPtr));
+void Tcl_DecrRefCount _ANSI_ARGS_((Tcl_Obj * objPtr));
+int Tcl_IsShared _ANSI_ARGS_((Tcl_Obj * objPtr));
 
 #ifdef TCL_MEM_DEBUG
-#   define Tcl_IncrRefCount(objPtr) \
-	Tcl_DbIncrRefCount(objPtr, __FILE__, __LINE__)
-#   define Tcl_DecrRefCount(objPtr) \
-	Tcl_DbDecrRefCount(objPtr, __FILE__, __LINE__)
-#   define Tcl_IsShared(objPtr) \
-	Tcl_DbIsShared(objPtr, __FILE__, __LINE__)
+#define Tcl_IncrRefCount(objPtr) Tcl_DbIncrRefCount(objPtr, __FILE__, __LINE__)
+#define Tcl_DecrRefCount(objPtr) Tcl_DbDecrRefCount(objPtr, __FILE__, __LINE__)
+#define Tcl_IsShared(objPtr) Tcl_DbIsShared(objPtr, __FILE__, __LINE__)
 #else
-#   define Tcl_IncrRefCount(objPtr) \
-	++(objPtr)->refCount
-#   define Tcl_DecrRefCount(objPtr) \
-	if (--(objPtr)->refCount <= 0) TclFreeObj(objPtr)
-#   define Tcl_IsShared(objPtr) \
-	((objPtr)->refCount > 1)
+#define Tcl_IncrRefCount(objPtr) ++(objPtr)->refCount
+#define Tcl_DecrRefCount(objPtr)                                                                   \
+    if (--(objPtr)->refCount <= 0)                                                                 \
+    TclFreeObj(objPtr)
+#define Tcl_IsShared(objPtr) ((objPtr)->refCount > 1)
 #endif
 
 /*
@@ -699,22 +692,14 @@ int		Tcl_IsShared _ANSI_ARGS_((Tcl_Obj *objPtr));
  */
 
 #ifdef TCL_MEM_DEBUG
-#  define Tcl_NewBooleanObj(val) \
-     Tcl_DbNewBooleanObj(val, __FILE__, __LINE__)
-#  define Tcl_NewByteArrayObj(bytes, len) \
-     Tcl_DbNewByteArrayObj(bytes, len, __FILE__, __LINE__)
-#  define Tcl_NewDoubleObj(val) \
-     Tcl_DbNewDoubleObj(val, __FILE__, __LINE__)
-#  define Tcl_NewIntObj(val) \
-     Tcl_DbNewLongObj(val, __FILE__, __LINE__)
-#  define Tcl_NewListObj(objc, objv) \
-     Tcl_DbNewListObj(objc, objv, __FILE__, __LINE__)
-#  define Tcl_NewLongObj(val) \
-     Tcl_DbNewLongObj(val, __FILE__, __LINE__)
-#  define Tcl_NewObj() \
-     Tcl_DbNewObj(__FILE__, __LINE__)
-#  define Tcl_NewStringObj(bytes, len) \
-     Tcl_DbNewStringObj(bytes, len, __FILE__, __LINE__)
+#define Tcl_NewBooleanObj(val) Tcl_DbNewBooleanObj(val, __FILE__, __LINE__)
+#define Tcl_NewByteArrayObj(bytes, len) Tcl_DbNewByteArrayObj(bytes, len, __FILE__, __LINE__)
+#define Tcl_NewDoubleObj(val) Tcl_DbNewDoubleObj(val, __FILE__, __LINE__)
+#define Tcl_NewIntObj(val) Tcl_DbNewLongObj(val, __FILE__, __LINE__)
+#define Tcl_NewListObj(objc, objv) Tcl_DbNewListObj(objc, objv, __FILE__, __LINE__)
+#define Tcl_NewLongObj(val) Tcl_DbNewLongObj(val, __FILE__, __LINE__)
+#define Tcl_NewObj() Tcl_DbNewObj(__FILE__, __LINE__)
+#define Tcl_NewStringObj(bytes, len) Tcl_DbNewStringObj(bytes, len, __FILE__, __LINE__)
 #endif /* TCL_MEM_DEBUG */
 
 /*
@@ -730,9 +715,8 @@ typedef struct Tcl_SavedResult {
     char *appendResult;
     int appendAvl;
     int appendUsed;
-    char resultSpace[TCL_RESULT_SIZE+1];
+    char resultSpace[TCL_RESULT_SIZE + 1];
 } Tcl_SavedResult;
-
 
 /*
  * The following definitions support Tcl's namespace facility.
@@ -741,19 +725,19 @@ typedef struct Tcl_SavedResult {
  */
 
 typedef struct Tcl_Namespace {
-    char *name;                 /* The namespace's name within its parent
+    char *name;            /* The namespace's name within its parent
 				 * namespace. This contains no ::'s. The
 				 * name of the global namespace is ""
 				 * although "::" is an synonym. */
-    char *fullName;             /* The namespace's fully qualified name.
+    char *fullName;        /* The namespace's fully qualified name.
 				 * This starts with ::. */
-    ClientData clientData;      /* Arbitrary value associated with this
+    ClientData clientData; /* Arbitrary value associated with this
 				 * namespace. */
-    Tcl_NamespaceDeleteProc* deleteProc;
-                                /* Procedure invoked when deleting the
+    Tcl_NamespaceDeleteProc *deleteProc;
+    /* Procedure invoked when deleting the
 				 * namespace to, e.g., free clientData. */
-    struct Tcl_Namespace* parentPtr;
-                                /* Points to the namespace that contains
+    struct Tcl_Namespace *parentPtr;
+    /* Points to the namespace that contains
 				 * this one. NULL if this is the global
 				 * namespace. */
 } Tcl_Namespace;
@@ -791,7 +775,7 @@ typedef struct Tcl_CallFrame {
     char *dummy7;
     char *dummy8;
     int dummy9;
-    char* dummy10;
+    char *dummy10;
 } Tcl_CallFrame;
 
 /*
@@ -810,18 +794,18 @@ typedef struct Tcl_CallFrame {
  */
 
 typedef struct Tcl_CmdInfo {
-    int isNativeObjectProc;	 /* 1 if objProc was registered by a call to
+    int isNativeObjectProc;   /* 1 if objProc was registered by a call to
 				  * Tcl_CreateObjCommand; 0 otherwise.
 				  * Tcl_SetCmdInfo does not modify this
 				  * field. */
-    Tcl_ObjCmdProc *objProc;	 /* Command's object-based procedure. */
-    ClientData objClientData;	 /* ClientData for object proc. */
-    Tcl_CmdProc *proc;		 /* Command's string-based procedure. */
-    ClientData clientData;	 /* ClientData for string proc. */
+    Tcl_ObjCmdProc *objProc;  /* Command's object-based procedure. */
+    ClientData objClientData; /* ClientData for object proc. */
+    Tcl_CmdProc *proc;        /* Command's string-based procedure. */
+    ClientData clientData;    /* ClientData for string proc. */
     Tcl_CmdDeleteProc *deleteProc;
-                                 /* Procedure to call when command is
+    /* Procedure to call when command is
                                   * deleted. */
-    ClientData deleteData;	 /* Value to pass to deleteProc (usually
+    ClientData deleteData;       /* Value to pass to deleteProc (usually
 				  * the same as clientData). */
     Tcl_Namespace *namespacePtr; /* Points to the namespace that contains
 				  * this command. Note that Tcl_SetCmdInfo
@@ -838,14 +822,14 @@ typedef struct Tcl_CmdInfo {
 
 #define TCL_DSTRING_STATIC_SIZE 200
 typedef struct Tcl_DString {
-    char *string;		/* Points to beginning of string:  either
+    char *string; /* Points to beginning of string:  either
 				 * staticSpace below or a malloced array. */
-    int length;			/* Number of non-NULL characters in the
+    int length;   /* Number of non-NULL characters in the
 				 * string. */
-    int spaceAvl;		/* Total number of bytes available for the
+    int spaceAvl; /* Total number of bytes available for the
 				 * string and its terminating NULL char. */
     char staticSpace[TCL_DSTRING_STATIC_SIZE];
-				/* Space to use in common case where string
+    /* Space to use in common case where string
 				 * is small. */
 } Tcl_DString;
 
@@ -860,7 +844,7 @@ typedef struct Tcl_DString {
  */
 
 #define TCL_MAX_PREC 17
-#define TCL_DOUBLE_SPACE (TCL_MAX_PREC+10)
+#define TCL_DOUBLE_SPACE (TCL_MAX_PREC + 10)
 
 /*
  * Definition for a number of bytes of buffer space sufficient to hold the
@@ -868,7 +852,7 @@ typedef struct Tcl_DString {
  * of 64-bit integers).
  */
 
-#define TCL_INTEGER_SPACE	24
+#define TCL_INTEGER_SPACE 24
 
 /*
  * Flag that may be passed to Tcl_ConvertElement to force it not to
@@ -876,14 +860,14 @@ typedef struct Tcl_DString {
  * the definitions at the front of tclUtil.c).
  */
 
-#define TCL_DONT_USE_BRACES	1
+#define TCL_DONT_USE_BRACES 1
 
 /*
  * Flag that may be passed to Tcl_GetIndexFromObj to force it to disallow
  * abbreviated strings.
  */
 
-#define TCL_EXACT	1
+#define TCL_EXACT 1
 
 /*
  * Flag values passed to Tcl_RecordAndEval and/or Tcl_EvalObj.
@@ -891,34 +875,34 @@ typedef struct Tcl_DString {
  * for evalFlag bits in tclInt.h!!
  */
 
-#define TCL_NO_EVAL		0x10000
-#define TCL_EVAL_GLOBAL		0x20000
-#define TCL_EVAL_DIRECT		0x40000
+#define TCL_NO_EVAL 0x10000
+#define TCL_EVAL_GLOBAL 0x20000
+#define TCL_EVAL_DIRECT 0x40000
 
 /*
  * Special freeProc values that may be passed to Tcl_SetResult (see
  * the man page for details):
  */
 
-#define TCL_VOLATILE	((Tcl_FreeProc *) 1)
-#define TCL_STATIC	((Tcl_FreeProc *) 0)
-#define TCL_DYNAMIC	((Tcl_FreeProc *) 3)
+#define TCL_VOLATILE ((Tcl_FreeProc *)1)
+#define TCL_STATIC ((Tcl_FreeProc *)0)
+#define TCL_DYNAMIC ((Tcl_FreeProc *)3)
 
 /*
  * Flag values passed to variable-related procedures.
  */
 
-#define TCL_GLOBAL_ONLY		 1
-#define TCL_NAMESPACE_ONLY	 2
-#define TCL_APPEND_VALUE	 4
-#define TCL_LIST_ELEMENT	 8
-#define TCL_TRACE_READS		 0x10
-#define TCL_TRACE_WRITES	 0x20
-#define TCL_TRACE_UNSETS	 0x40
-#define TCL_TRACE_DESTROYED	 0x80
-#define TCL_INTERP_DESTROYED	 0x100
-#define TCL_LEAVE_ERR_MSG	 0x200
-#define TCL_TRACE_ARRAY		 0x800
+#define TCL_GLOBAL_ONLY 1
+#define TCL_NAMESPACE_ONLY 2
+#define TCL_APPEND_VALUE 4
+#define TCL_LIST_ELEMENT 8
+#define TCL_TRACE_READS 0x10
+#define TCL_TRACE_WRITES 0x20
+#define TCL_TRACE_UNSETS 0x40
+#define TCL_TRACE_DESTROYED 0x80
+#define TCL_INTERP_DESTROYED 0x100
+#define TCL_LEAVE_ERR_MSG 0x200
+#define TCL_TRACE_ARRAY 0x800
 
 /*
  * The TCL_PARSE_PART1 flag is deprecated and has no effect.
@@ -928,19 +912,18 @@ typedef struct Tcl_DString {
  *  flag)
  */
 #ifndef TCL_NO_DEPRECATED
-#define TCL_PARSE_PART1          0x400
+#define TCL_PARSE_PART1 0x400
 #endif
-
 
 /*
  * Types for linked variables:
  */
 
-#define TCL_LINK_INT		1
-#define TCL_LINK_DOUBLE		2
-#define TCL_LINK_BOOLEAN	3
-#define TCL_LINK_STRING		4
-#define TCL_LINK_READ_ONLY	0x80
+#define TCL_LINK_INT 1
+#define TCL_LINK_DOUBLE 2
+#define TCL_LINK_BOOLEAN 3
+#define TCL_LINK_STRING 4
+#define TCL_LINK_READ_ONLY 0x80
 
 /*
  * Forward declaration of Tcl_HashTable.  Needed by some C++ compilers
@@ -959,25 +942,25 @@ struct Tcl_HashTable;
  */
 
 typedef struct Tcl_HashEntry {
-    struct Tcl_HashEntry *nextPtr;	/* Pointer to next entry in this
+    struct Tcl_HashEntry *nextPtr;    /* Pointer to next entry in this
 					 * hash bucket, or NULL for end of
 					 * chain. */
-    struct Tcl_HashTable *tablePtr;	/* Pointer to table containing entry. */
-    struct Tcl_HashEntry **bucketPtr;	/* Pointer to bucket that points to
+    struct Tcl_HashTable *tablePtr;   /* Pointer to table containing entry. */
+    struct Tcl_HashEntry **bucketPtr; /* Pointer to bucket that points to
 					 * first entry in this entry's chain:
 					 * used for deleting the entry. */
-    ClientData clientData;		/* Application stores something here
+    ClientData clientData;            /* Application stores something here
 					 * with Tcl_SetHashValue. */
-    union {				/* Key has one of these forms: */
-	char *oneWordValue;		/* One-word value for key. */
-	int words[1];			/* Multiple integer words for key.
+    union {                           /* Key has one of these forms: */
+        char *oneWordValue;           /* One-word value for key. */
+        int words[1];                 /* Multiple integer words for key.
 					 * The actual size will be as large
 					 * as necessary for this table's
 					 * keys. */
-	char string[4];			/* String for key.  The actual size
+        char string[4];               /* String for key.  The actual size
 					 * will be as large as needed to hold
 					 * the key. */
-    } key;				/* MUST BE LAST FIELD IN RECORD!! */
+    } key;                            /* MUST BE LAST FIELD IN RECORD!! */
 } Tcl_HashEntry;
 
 /*
@@ -988,33 +971,32 @@ typedef struct Tcl_HashEntry {
 
 #define TCL_SMALL_HASH_TABLE 4
 typedef struct Tcl_HashTable {
-    Tcl_HashEntry **buckets;		/* Pointer to bucket array.  Each
+    Tcl_HashEntry **buckets; /* Pointer to bucket array.  Each
 					 * element points to first entry in
 					 * bucket's hash chain, or NULL. */
     Tcl_HashEntry *staticBuckets[TCL_SMALL_HASH_TABLE];
-					/* Bucket array used for small tables
+    /* Bucket array used for small tables
 					 * (to avoid mallocs and frees). */
-    int numBuckets;			/* Total number of buckets allocated
+    int numBuckets;  /* Total number of buckets allocated
 					 * at **bucketPtr. */
-    int numEntries;			/* Total number of entries present
+    int numEntries;  /* Total number of entries present
 					 * in table. */
-    int rebuildSize;			/* Enlarge table when numEntries gets
+    int rebuildSize; /* Enlarge table when numEntries gets
 					 * to be this large. */
-    int downShift;			/* Shift count used in hashing
+    int downShift;   /* Shift count used in hashing
 					 * function.  Designed to use high-
 					 * order bits of randomized keys. */
-    int mask;				/* Mask value used in hashing
+    int mask;        /* Mask value used in hashing
 					 * function. */
-    int keyType;			/* Type of keys used in this table.
+    int keyType;     /* Type of keys used in this table.
 					 * It's either TCL_STRING_KEYS,
 					 * TCL_ONE_WORD_KEYS, or an integer
 					 * giving the number of ints that
                                          * is the size of the key.
 					 */
-    Tcl_HashEntry *(*findProc) _ANSI_ARGS_((struct Tcl_HashTable *tablePtr,
-	    CONST char *key));
-    Tcl_HashEntry *(*createProc) _ANSI_ARGS_((struct Tcl_HashTable *tablePtr,
-	    CONST char *key, int *newPtr));
+    Tcl_HashEntry *(*findProc)_ANSI_ARGS_((struct Tcl_HashTable * tablePtr, CONST char *key));
+    Tcl_HashEntry *(*createProc)_ANSI_ARGS_((struct Tcl_HashTable * tablePtr, CONST char *key,
+                                             int *newPtr));
 } Tcl_HashTable;
 
 /*
@@ -1023,10 +1005,10 @@ typedef struct Tcl_HashTable {
  */
 
 typedef struct Tcl_HashSearch {
-    Tcl_HashTable *tablePtr;		/* Table being searched. */
-    int nextIndex;			/* Index of next bucket to be
+    Tcl_HashTable *tablePtr;     /* Table being searched. */
+    int nextIndex;               /* Index of next bucket to be
 					 * enumerated after present one. */
-    Tcl_HashEntry *nextEntryPtr;	/* Next entry to be enumerated in the
+    Tcl_HashEntry *nextEntryPtr; /* Next entry to be enumerated in the
 					 * the current bucket. */
 } Tcl_HashSearch;
 
@@ -1034,40 +1016,38 @@ typedef struct Tcl_HashSearch {
  * Acceptable key types for hash tables:
  */
 
-#define TCL_STRING_KEYS		0
-#define TCL_ONE_WORD_KEYS	1
+#define TCL_STRING_KEYS 0
+#define TCL_ONE_WORD_KEYS 1
 
 /*
  * Macros for clients to use to access fields of hash entries:
  */
 
 #define Tcl_GetHashValue(h) ((h)->clientData)
-#define Tcl_SetHashValue(h, value) ((h)->clientData = (ClientData) (value))
-#define Tcl_GetHashKey(tablePtr, h) \
-    ((char *) (((tablePtr)->keyType == TCL_ONE_WORD_KEYS) ? (h)->key.oneWordValue \
-						: (h)->key.string))
+#define Tcl_SetHashValue(h, value) ((h)->clientData = (ClientData)(value))
+#define Tcl_GetHashKey(tablePtr, h)                                                                \
+    ((char *)(((tablePtr)->keyType == TCL_ONE_WORD_KEYS) ? (h)->key.oneWordValue : (h)->key.string))
 
 /*
  * Macros to use for clients to use to invoke find and create procedures
  * for hash tables:
  */
 
-#define Tcl_FindHashEntry(tablePtr, key) \
-	(*((tablePtr)->findProc))(tablePtr, key)
-#define Tcl_CreateHashEntry(tablePtr, key, newPtr) \
-	(*((tablePtr)->createProc))(tablePtr, key, newPtr)
+#define Tcl_FindHashEntry(tablePtr, key) (*((tablePtr)->findProc))(tablePtr, key)
+#define Tcl_CreateHashEntry(tablePtr, key, newPtr)                                                 \
+    (*((tablePtr)->createProc))(tablePtr, key, newPtr)
 
 /*
  * Flag values to pass to Tcl_DoOneEvent to disable searches
  * for some kinds of events:
  */
 
-#define TCL_DONT_WAIT		(1<<1)
-#define TCL_WINDOW_EVENTS	(1<<2)
-#define TCL_FILE_EVENTS		(1<<3)
-#define TCL_TIMER_EVENTS	(1<<4)
-#define TCL_IDLE_EVENTS		(1<<5)	/* WAS 0x10 ???? */
-#define TCL_ALL_EVENTS		(~TCL_DONT_WAIT)
+#define TCL_DONT_WAIT (1 << 1)
+#define TCL_WINDOW_EVENTS (1 << 2)
+#define TCL_FILE_EVENTS (1 << 3)
+#define TCL_TIMER_EVENTS (1 << 4)
+#define TCL_IDLE_EVENTS (1 << 5) /* WAS 0x10 ???? */
+#define TCL_ALL_EVENTS (~TCL_DONT_WAIT)
 
 /*
  * The following structure defines a generic event for the Tcl event
@@ -1080,8 +1060,8 @@ typedef struct Tcl_HashSearch {
  */
 
 struct Tcl_Event {
-    Tcl_EventProc *proc;	/* Procedure to call to service this event. */
-    struct Tcl_Event *nextPtr;	/* Next in list of pending events, or NULL. */
+    Tcl_EventProc *proc;       /* Procedure to call to service this event. */
+    struct Tcl_Event *nextPtr; /* Next in list of pending events, or NULL. */
 };
 
 /*
@@ -1089,7 +1069,9 @@ struct Tcl_Event {
  */
 
 typedef enum {
-    TCL_QUEUE_TAIL, TCL_QUEUE_HEAD, TCL_QUEUE_MARK
+    TCL_QUEUE_TAIL,
+    TCL_QUEUE_HEAD,
+    TCL_QUEUE_MARK
 } Tcl_QueuePosition;
 
 /*
@@ -1108,21 +1090,21 @@ typedef enum {
  */
 
 typedef struct Tcl_Time {
-    long sec;			/* Seconds. */
-    long usec;			/* Microseconds. */
+    long sec;  /* Seconds. */
+    long usec; /* Microseconds. */
 } Tcl_Time;
 
-typedef void (Tcl_SetTimerProc) _ANSI_ARGS_((Tcl_Time *timePtr));
-typedef int (Tcl_WaitForEventProc) _ANSI_ARGS_((Tcl_Time *timePtr));
+typedef void(Tcl_SetTimerProc) _ANSI_ARGS_((Tcl_Time * timePtr));
+typedef int(Tcl_WaitForEventProc) _ANSI_ARGS_((Tcl_Time * timePtr));
 
 /*
  * Bits to pass to Tcl_CreateFileHandler and Tcl_CreateChannelHandler
  * to indicate what sorts of events are of interest:
  */
 
-#define TCL_READABLE	(1<<1)
-#define TCL_WRITABLE	(1<<2)
-#define TCL_EXCEPTION	(1<<3)
+#define TCL_READABLE (1 << 1)
+#define TCL_WRITABLE (1 << 2)
+#define TCL_EXCEPTION (1 << 3)
 
 /*
  * Flag values to pass to Tcl_OpenCommandChannel to indicate the
@@ -1130,64 +1112,56 @@ typedef int (Tcl_WaitForEventProc) _ANSI_ARGS_((Tcl_Time *timePtr));
  * are also used in Tcl_GetStdChannel.
  */
 
-#define TCL_STDIN		(1<<1)
-#define TCL_STDOUT		(1<<2)
-#define TCL_STDERR		(1<<3)
-#define TCL_ENFORCE_MODE	(1<<4)
+#define TCL_STDIN (1 << 1)
+#define TCL_STDOUT (1 << 2)
+#define TCL_STDERR (1 << 3)
+#define TCL_ENFORCE_MODE (1 << 4)
 
 /*
  * Bits passed to Tcl_DriverClose2Proc to indicate which side of a channel
  * should be closed.
  */
 
-#define TCL_CLOSE_READ		(1<<1)
-#define TCL_CLOSE_WRITE		(1<<2)
+#define TCL_CLOSE_READ (1 << 1)
+#define TCL_CLOSE_WRITE (1 << 2)
 
 /*
  * Value to use as the closeProc for a channel that supports the
  * close2Proc interface.
  */
 
-#define TCL_CLOSE2PROC	((Tcl_DriverCloseProc *)1)
+#define TCL_CLOSE2PROC ((Tcl_DriverCloseProc *)1)
 
 /*
  * Channel version tag.  This was introduced in 8.3.2/8.4.
  */
 
-#define TCL_CHANNEL_VERSION_1	((Tcl_ChannelTypeVersion) 0x1)
-#define TCL_CHANNEL_VERSION_2	((Tcl_ChannelTypeVersion) 0x2)
+#define TCL_CHANNEL_VERSION_1 ((Tcl_ChannelTypeVersion)0x1)
+#define TCL_CHANNEL_VERSION_2 ((Tcl_ChannelTypeVersion)0x2)
 
 /*
  * Typedefs for the various operations in a channel type:
  */
 
-typedef int	(Tcl_DriverBlockModeProc) _ANSI_ARGS_((
-		    ClientData instanceData, int mode));
-typedef int	(Tcl_DriverCloseProc) _ANSI_ARGS_((ClientData instanceData,
-		    Tcl_Interp *interp));
-typedef int	(Tcl_DriverClose2Proc) _ANSI_ARGS_((ClientData instanceData,
-		    Tcl_Interp *interp, int flags));
-typedef int	(Tcl_DriverInputProc) _ANSI_ARGS_((ClientData instanceData,
-		    char *buf, int toRead, int *errorCodePtr));
-typedef int	(Tcl_DriverOutputProc) _ANSI_ARGS_((ClientData instanceData,
-		    char *buf, int toWrite, int *errorCodePtr));
-typedef int	(Tcl_DriverSeekProc) _ANSI_ARGS_((ClientData instanceData,
-		    long offset, int mode, int *errorCodePtr));
-typedef int	(Tcl_DriverSetOptionProc) _ANSI_ARGS_((
-		    ClientData instanceData, Tcl_Interp *interp,
-	            char *optionName, char *value));
-typedef int	(Tcl_DriverGetOptionProc) _ANSI_ARGS_((
-		    ClientData instanceData, Tcl_Interp *interp,
-		    char *optionName, Tcl_DString *dsPtr));
-typedef void	(Tcl_DriverWatchProc) _ANSI_ARGS_((
-		    ClientData instanceData, int mask));
-typedef int	(Tcl_DriverGetHandleProc) _ANSI_ARGS_((
-		    ClientData instanceData, int direction,
-		    ClientData *handlePtr));
-typedef int	(Tcl_DriverFlushProc) _ANSI_ARGS_((
-		    ClientData instanceData));
-typedef int	(Tcl_DriverHandlerProc) _ANSI_ARGS_((
-		    ClientData instanceData, int interestMask));
+typedef int(Tcl_DriverBlockModeProc) _ANSI_ARGS_((ClientData instanceData, int mode));
+typedef int(Tcl_DriverCloseProc) _ANSI_ARGS_((ClientData instanceData, Tcl_Interp *interp));
+typedef int(Tcl_DriverClose2Proc)
+    _ANSI_ARGS_((ClientData instanceData, Tcl_Interp *interp, int flags));
+typedef int(Tcl_DriverInputProc)
+    _ANSI_ARGS_((ClientData instanceData, char *buf, int toRead, int *errorCodePtr));
+typedef int(Tcl_DriverOutputProc)
+    _ANSI_ARGS_((ClientData instanceData, char *buf, int toWrite, int *errorCodePtr));
+typedef int(Tcl_DriverSeekProc)
+    _ANSI_ARGS_((ClientData instanceData, long offset, int mode, int *errorCodePtr));
+typedef int(Tcl_DriverSetOptionProc)
+    _ANSI_ARGS_((ClientData instanceData, Tcl_Interp *interp, char *optionName, char *value));
+typedef int(Tcl_DriverGetOptionProc) _ANSI_ARGS_((ClientData instanceData, Tcl_Interp *interp,
+                                                  char *optionName, Tcl_DString *dsPtr));
+typedef void(Tcl_DriverWatchProc) _ANSI_ARGS_((ClientData instanceData, int mask));
+typedef int(Tcl_DriverGetHandleProc)
+    _ANSI_ARGS_((ClientData instanceData, int direction, ClientData *handlePtr));
+typedef int(Tcl_DriverFlushProc) _ANSI_ARGS_((ClientData instanceData));
+typedef int(Tcl_DriverHandlerProc) _ANSI_ARGS_((ClientData instanceData, int interestMask));
 
 /*
  * The following declarations either map ckalloc and ckfree to
@@ -1197,9 +1171,9 @@ typedef int	(Tcl_DriverHandlerProc) _ANSI_ARGS_((
 
 #ifdef TCL_MEM_DEBUG
 
-#   define ckalloc(x) Tcl_DbCkalloc(x, __FILE__, __LINE__)
-#   define ckfree(x)  Tcl_DbCkfree(x, __FILE__, __LINE__)
-#   define ckrealloc(x,y) Tcl_DbCkrealloc((x), (y),__FILE__, __LINE__)
+#define ckalloc(x) Tcl_DbCkalloc(x, __FILE__, __LINE__)
+#define ckfree(x) Tcl_DbCkfree(x, __FILE__, __LINE__)
+#define ckrealloc(x, y) Tcl_DbCkrealloc((x), (y), __FILE__, __LINE__)
 
 #else /* !TCL_MEM_DEBUG */
 
@@ -1210,12 +1184,12 @@ typedef int	(Tcl_DriverHandlerProc) _ANSI_ARGS_((
  * Tcl library.
  */
 
-#   define ckalloc(x) Tcl_Alloc(x)
-#   define ckfree(x) Tcl_Free(x)
-#   define ckrealloc(x,y) Tcl_Realloc(x,y)
-#   define Tcl_InitMemory(x)
-#   define Tcl_DumpActiveMemory(x)
-#   define Tcl_ValidateAllMemory(x,y)
+#define ckalloc(x) Tcl_Alloc(x)
+#define ckfree(x) Tcl_Free(x)
+#define ckrealloc(x, y) Tcl_Realloc(x, y)
+#define Tcl_InitMemory(x)
+#define Tcl_DumpActiveMemory(x)
+#define Tcl_ValidateAllMemory(x, y)
 
 #endif /* !TCL_MEM_DEBUG */
 
@@ -1224,10 +1198,10 @@ typedef int	(Tcl_DriverHandlerProc) _ANSI_ARGS_((
  */
 
 typedef enum Tcl_EolTranslation {
-    TCL_TRANSLATE_AUTO,			/* Eol == \r, \n and \r\n. */
-    TCL_TRANSLATE_CR,			/* Eol == \r. */
-    TCL_TRANSLATE_LF,			/* Eol == \n. */
-    TCL_TRANSLATE_CRLF			/* Eol == \r\n. */
+    TCL_TRANSLATE_AUTO, /* Eol == \r, \n and \r\n. */
+    TCL_TRANSLATE_CR,   /* Eol == \r. */
+    TCL_TRANSLATE_LF,   /* Eol == \n. */
+    TCL_TRANSLATE_CRLF  /* Eol == \r\n. */
 } Tcl_EolTranslation;
 
 /*
@@ -1242,42 +1216,42 @@ typedef enum Tcl_EolTranslation {
  */
 
 typedef struct Tcl_ChannelType {
-    char *typeName;			/* The name of the channel type in Tcl
+    char *typeName;                   /* The name of the channel type in Tcl
 					 * commands. This storage is owned by
 					 * channel type. */
-    Tcl_ChannelTypeVersion version;	/* Version of the channel type. */
-    Tcl_DriverCloseProc *closeProc;	/* Procedure to call to close the
+    Tcl_ChannelTypeVersion version;   /* Version of the channel type. */
+    Tcl_DriverCloseProc *closeProc;   /* Procedure to call to close the
 					 * channel, or TCL_CLOSE2PROC if the
 					 * close2Proc should be used
 					 * instead. */
-    Tcl_DriverInputProc *inputProc;	/* Procedure to call for input
+    Tcl_DriverInputProc *inputProc;   /* Procedure to call for input
 					 * on channel. */
-    Tcl_DriverOutputProc *outputProc;	/* Procedure to call for output
+    Tcl_DriverOutputProc *outputProc; /* Procedure to call for output
 					 * on channel. */
-    Tcl_DriverSeekProc *seekProc;	/* Procedure to call to seek
+    Tcl_DriverSeekProc *seekProc;     /* Procedure to call to seek
 					 * on the channel. May be NULL. */
     Tcl_DriverSetOptionProc *setOptionProc;
-					/* Set an option on a channel. */
+    /* Set an option on a channel. */
     Tcl_DriverGetOptionProc *getOptionProc;
-					/* Get an option from a channel. */
-    Tcl_DriverWatchProc *watchProc;	/* Set up the notifier to watch
+    /* Get an option from a channel. */
+    Tcl_DriverWatchProc *watchProc; /* Set up the notifier to watch
 					 * for events on this channel. */
     Tcl_DriverGetHandleProc *getHandleProc;
-					/* Get an OS handle from the channel
+    /* Get an OS handle from the channel
 					 * or NULL if not supported. */
-    Tcl_DriverClose2Proc *close2Proc;	/* Procedure to call to close the
+    Tcl_DriverClose2Proc *close2Proc; /* Procedure to call to close the
 					 * channel if the device supports
 					 * closing the read & write sides
 					 * independently. */
     Tcl_DriverBlockModeProc *blockModeProc;
-					/* Set blocking mode for the
+    /* Set blocking mode for the
 					 * raw channel. May be NULL. */
     /*
      * Only valid in TCL_CHANNEL_VERSION_2 channels
      */
-    Tcl_DriverFlushProc *flushProc;	/* Procedure to call to flush a
+    Tcl_DriverFlushProc *flushProc;     /* Procedure to call to flush a
 					 * channel. May be NULL. */
-    Tcl_DriverHandlerProc *handlerProc;	/* Procedure to call to handle a
+    Tcl_DriverHandlerProc *handlerProc; /* Procedure to call to handle a
 					 * channel event.  This will be passed
 					 * up the stacked channel chain. */
 } Tcl_ChannelType;
@@ -1288,8 +1262,9 @@ typedef struct Tcl_ChannelType {
  * as arguments to the blockModeProc procedure in the above structure.
  */
 
-#define TCL_MODE_BLOCKING	0	/* Put channel into blocking mode. */
-#define TCL_MODE_NONBLOCKING	1	/* Put channel into nonblocking
+#define TCL_MODE_BLOCKING 0 /* Put channel into blocking mode. */
+#define TCL_MODE_NONBLOCKING                                                                       \
+    1 /* Put channel into nonblocking
 					 * mode. */
 
 /*
@@ -1320,21 +1295,21 @@ typedef struct Tcl_NotifierProcs {
  */
 
 typedef struct Tcl_EncodingType {
-    CONST char *encodingName;	/* The name of the encoding, e.g.  "euc-jp".
+    CONST char *encodingName; /* The name of the encoding, e.g.  "euc-jp".
 				 * This name is the unique key for this
 				 * encoding type. */
     Tcl_EncodingConvertProc *toUtfProc;
-				/* Procedure to convert from external
+    /* Procedure to convert from external
 				 * encoding into UTF-8. */
     Tcl_EncodingConvertProc *fromUtfProc;
-				/* Procedure to convert from UTF-8 into
+    /* Procedure to convert from UTF-8 into
 				 * external encoding. */
     Tcl_EncodingFreeProc *freeProc;
-				/* If non-NULL, procedure to call when this
+    /* If non-NULL, procedure to call when this
 				 * encoding is deleted. */
-    ClientData clientData;	/* Arbitrary value associated with encoding
+    ClientData clientData; /* Arbitrary value associated with encoding
 				 * type.  Passed to conversion procedures. */
-    int nullSize;		/* Number of zero bytes that signify
+    int nullSize;          /* Number of zero bytes that signify
 				 * end-of-string in this encoding.  This
 				 * number is used to determine the source
 				 * string length when the srcLen argument is
@@ -1373,9 +1348,9 @@ typedef struct Tcl_EncodingType {
  *				to sonvert the source.
  */
 
-#define TCL_ENCODING_START		0x01
-#define TCL_ENCODING_END		0x02
-#define TCL_ENCODING_STOPONERROR	0x04
+#define TCL_ENCODING_START 0x01
+#define TCL_ENCODING_END 0x02
+#define TCL_ENCODING_STOPONERROR 0x04
 
 /*
  *----------------------------------------------------------------
@@ -1391,11 +1366,11 @@ typedef struct Tcl_EncodingType {
  */
 
 typedef struct Tcl_Token {
-    int type;			/* Type of token, such as TCL_TOKEN_WORD;
+    int type;          /* Type of token, such as TCL_TOKEN_WORD;
 				 * see below for valid types. */
-    char *start;		/* First character in token. */
-    int size;			/* Number of bytes in token. */
-    int numComponents;		/* If this token is composed of other
+    char *start;       /* First character in token. */
+    int size;          /* Number of bytes in token. */
+    int numComponents; /* If this token is composed of other
 				 * tokens, this field tells how many of
 				 * them there are (including components of
 				 * components, etc.).  The component tokens
@@ -1476,14 +1451,14 @@ typedef struct Tcl_Token {
  *				always 0.
  */
 
-#define TCL_TOKEN_WORD		1
-#define TCL_TOKEN_SIMPLE_WORD	2
-#define TCL_TOKEN_TEXT		4
-#define TCL_TOKEN_BS		8
-#define TCL_TOKEN_COMMAND	16
-#define TCL_TOKEN_VARIABLE	32
-#define TCL_TOKEN_SUB_EXPR	64
-#define TCL_TOKEN_OPERATOR	128
+#define TCL_TOKEN_WORD 1
+#define TCL_TOKEN_SIMPLE_WORD 2
+#define TCL_TOKEN_TEXT 4
+#define TCL_TOKEN_BS 8
+#define TCL_TOKEN_COMMAND 16
+#define TCL_TOKEN_VARIABLE 32
+#define TCL_TOKEN_SUB_EXPR 64
+#define TCL_TOKEN_OPERATOR 128
 
 /*
  * Parsing error types.  On any parsing error, one of these values
@@ -1491,16 +1466,16 @@ typedef struct Tcl_Token {
  * defined below.
  */
 
-#define TCL_PARSE_SUCCESS		0
-#define TCL_PARSE_QUOTE_EXTRA		1
-#define TCL_PARSE_BRACE_EXTRA		2
-#define TCL_PARSE_MISSING_BRACE		3
-#define TCL_PARSE_MISSING_BRACKET	4
-#define TCL_PARSE_MISSING_PAREN		5
-#define TCL_PARSE_MISSING_QUOTE		6
-#define TCL_PARSE_MISSING_VAR_BRACE	7
-#define TCL_PARSE_SYNTAX		8
-#define TCL_PARSE_BAD_NUMBER		9
+#define TCL_PARSE_SUCCESS 0
+#define TCL_PARSE_QUOTE_EXTRA 1
+#define TCL_PARSE_BRACE_EXTRA 2
+#define TCL_PARSE_MISSING_BRACE 3
+#define TCL_PARSE_MISSING_BRACKET 4
+#define TCL_PARSE_MISSING_PAREN 5
+#define TCL_PARSE_MISSING_QUOTE 6
+#define TCL_PARSE_MISSING_VAR_BRACE 7
+#define TCL_PARSE_SYNTAX 8
+#define TCL_PARSE_BAD_NUMBER 9
 
 /*
  * A structure of the following type is filled in by Tcl_ParseCommand.
@@ -1510,29 +1485,29 @@ typedef struct Tcl_Token {
 #define NUM_STATIC_TOKENS 20
 
 typedef struct Tcl_Parse {
-    char *commentStart;		/* Pointer to # that begins the first of
+    char *commentStart;  /* Pointer to # that begins the first of
 				 * one or more comments preceding the
 				 * command. */
-    int commentSize;		/* Number of bytes in comments (up through
+    int commentSize;     /* Number of bytes in comments (up through
 				 * newline character that terminates the
 				 * last comment).  If there were no
 				 * comments, this field is 0. */
-    char *commandStart;		/* First character in first word of command. */
-    int commandSize;		/* Number of bytes in command, including
+    char *commandStart;  /* First character in first word of command. */
+    int commandSize;     /* Number of bytes in command, including
 				 * first character of first word, up
 				 * through the terminating newline,
 				 * close bracket, or semicolon. */
-    int numWords;		/* Total number of words in command.  May
+    int numWords;        /* Total number of words in command.  May
 				 * be 0. */
-    Tcl_Token *tokenPtr;	/* Pointer to first token representing
+    Tcl_Token *tokenPtr; /* Pointer to first token representing
 				 * the words of the command.  Initially
 				 * points to staticTokens, but may change
 				 * to point to malloc-ed space if command
 				 * exceeds space in staticTokens. */
-    int numTokens;		/* Total number of tokens in command. */
-    int tokensAvailable;	/* Total number of tokens available at
+    int numTokens;       /* Total number of tokens in command. */
+    int tokensAvailable; /* Total number of tokens available at
 				 * *tokenPtr. */
-    int errorType;		/* One of the parsing error types defined
+    int errorType;       /* One of the parsing error types defined
 				 * above. */
 
     /*
@@ -1541,24 +1516,24 @@ typedef struct Tcl_Parse {
      * Tcl_ParseCommand.
      */
 
-    char *string;		/* The original command string passed to
+    char *string;       /* The original command string passed to
 				 * Tcl_ParseCommand. */
-    char *end;			/* Points to the character just after the
+    char *end;          /* Points to the character just after the
 				 * last one in the command string. */
-    Tcl_Interp *interp;		/* Interpreter to use for error reporting,
+    Tcl_Interp *interp; /* Interpreter to use for error reporting,
 				 * or NULL. */
-    char *term;			/* Points to character in string that
+    char *term;         /* Points to character in string that
 				 * terminated most recent token.  Filled in
 				 * by ParseTokens.  If an error occurs,
 				 * points to beginning of region where the
 				 * error occurred (e.g. the open brace if
 				 * the close brace is missing). */
-    int incomplete;		/* This field is set to 1 by Tcl_ParseCommand
+    int incomplete;     /* This field is set to 1 by Tcl_ParseCommand
 				 * if the command appears to be incomplete.
 				 * This information is used by
 				 * Tcl_CommandComplete. */
     Tcl_Token staticTokens[NUM_STATIC_TOKENS];
-				/* Initial space for tokens for command.
+    /* Initial space for tokens for command.
 				 * This space should be large enough to
 				 * accommodate most commands; dynamic
 				 * space is allocated for very large
@@ -1597,17 +1572,17 @@ typedef struct Tcl_Parse {
  *				TCL_ENCODING_STOPONERROR was specified.
  */
 
-#define TCL_CONVERT_MULTIBYTE		-1
-#define TCL_CONVERT_SYNTAX		-2
-#define TCL_CONVERT_UNKNOWN		-3
-#define TCL_CONVERT_NOSPACE		-4
+#define TCL_CONVERT_MULTIBYTE -1
+#define TCL_CONVERT_SYNTAX -2
+#define TCL_CONVERT_UNKNOWN -3
+#define TCL_CONVERT_NOSPACE -4
 
 /*
  * The maximum number of bytes that are necessary to represent a single
  * Unicode character in UTF-8.
  */
 
-#define TCL_UTF_MAX		3
+#define TCL_UTF_MAX 3
 
 /*
  * This represents a Unicode character.
@@ -1620,9 +1595,8 @@ typedef unsigned short Tcl_UniChar;
  */
 
 #ifndef TCL_NO_DEPRECATED
-#define Tcl_EvalObj(interp,objPtr) Tcl_EvalObjEx((interp),(objPtr),0)
-#define Tcl_GlobalEvalObj(interp,objPtr) \
-	Tcl_EvalObjEx((interp),(objPtr),TCL_EVAL_GLOBAL)
+#define Tcl_EvalObj(interp, objPtr) Tcl_EvalObjEx((interp), (objPtr), 0)
+#define Tcl_GlobalEvalObj(interp, objPtr) Tcl_EvalObjEx((interp), (objPtr), TCL_EVAL_GLOBAL)
 #endif
 
 /*
@@ -1658,8 +1632,7 @@ typedef unsigned short Tcl_UniChar;
  * linked into an application.
  */
 
-EXTERN char *		Tcl_InitStubs _ANSI_ARGS_((Tcl_Interp *interp,
-			    char *version, int exact));
+EXTERN char *Tcl_InitStubs _ANSI_ARGS_((Tcl_Interp * interp, char *version, int exact));
 
 #ifndef USE_TCL_STUBS
 
@@ -1667,11 +1640,9 @@ EXTERN char *		Tcl_InitStubs _ANSI_ARGS_((Tcl_Interp *interp,
  * When not using stubs, make it a macro.
  */
 
-#define Tcl_InitStubs(interp, version, exact) \
-    Tcl_PkgRequire(interp, "Tcl", version, exact)
+#define Tcl_InitStubs(interp, version, exact) Tcl_PkgRequire(interp, "Tcl", version, exact)
 
 #endif
-
 
 /*
  * Include the public function declarations that are accessible via
@@ -1684,8 +1655,7 @@ EXTERN char *		Tcl_InitStubs _ANSI_ARGS_((Tcl_Interp *interp,
  * Public functions that are not accessible via the stubs table.
  */
 
-EXTERN void Tcl_Main _ANSI_ARGS_((int argc, char **argv,
-	Tcl_AppInitProc *appInitProc));
+EXTERN void Tcl_Main _ANSI_ARGS_((int argc, char **argv, Tcl_AppInitProc *appInitProc));
 
 /*
  * Convenience declaration of Tcl_AppInit for backwards compatibility.
@@ -1696,7 +1666,7 @@ EXTERN void Tcl_Main _ANSI_ARGS_((int argc, char **argv,
 #undef TCL_STORAGE_CLASS
 #define TCL_STORAGE_CLASS
 
-EXTERN int		Tcl_AppInit _ANSI_ARGS_((Tcl_Interp *interp));
+EXTERN int Tcl_AppInit _ANSI_ARGS_((Tcl_Interp * interp));
 
 #endif /* RESOURCE_INCLUDED */
 

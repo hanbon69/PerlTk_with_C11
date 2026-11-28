@@ -37,12 +37,12 @@
 
 /* constants used only in this file */
 
-#define XPM_MONO		1
-#define XPM_GRAY_4		2
-#define XPM_GRAY		3
-#define XPM_COLOR		4
-#define XPM_SYMBOLIC		5
-#define XPM_UNKNOWN		6
+#define XPM_MONO 1
+#define XPM_GRAY_4 2
+#define XPM_GRAY 3
+#define XPM_COLOR 4
+#define XPM_SYMBOLIC 5
+#define XPM_UNKNOWN 6
 
 #define MAX_BUFFER 4096
 
@@ -50,52 +50,46 @@
  * The format record for the XPM file format:
  */
 
-static int		ChanMatchXPM _ANSI_ARGS_((Tcl_Channel chan,
-			    Tcl_Obj *fileName, Tcl_Obj *format, int *widthPtr,
-			    int *heightPtr, Tcl_Interp *interp));
-static int      	ObjMatchXPM _ANSI_ARGS_((Tcl_Obj *dataObj,
-		            Tcl_Obj *format, int *widthPtr, int *heightPt, Tcl_Interp *interp));
-static int		ChanReadXPM  _ANSI_ARGS_((Tcl_Interp *interp,
-			    Tcl_Channel chan, Tcl_Obj *fileName,
-			    Tcl_Obj *format, Tk_PhotoHandle imageHandle,
-			    int destX, int destY, int width, int height,
-			    int srcX, int srcY));
-static int	        ObjReadXPM _ANSI_ARGS_((Tcl_Interp *interp,
-			    Tcl_Obj *dataObj, Tcl_Obj *format,
-              		    Tk_PhotoHandle imageHandle, int destX, int destY,
-		            int width, int height, int srcX, int srcY));
-static int		CommonReadXPM _ANSI_ARGS_((Tcl_Interp *interp, MFile *handle,
-			    Tcl_Obj *format, Tk_PhotoHandle imageHandle,
-			    int destX, int destY, int width, int height,
-			    int srcX, int srcY));
-static int	        StringWriteXPM _ANSI_ARGS_((Tcl_Interp *interp,
-			    Tcl_Obj *format, Tk_PhotoImageBlock *blockPtr));
-static int              FileWriteXPM _ANSI_ARGS_((Tcl_Interp *interp,
-                            char *fileName, Tcl_Obj *format,
-                            Tk_PhotoImageBlock *blockPtr));
-static int		CommonWriteXPM _ANSI_ARGS_((Tcl_Interp *interp, CONST char *fileName,
-			    Tcl_DString *dataPtr, Tcl_Obj *format,
-			    Tk_PhotoImageBlock *blockPtr));
+static int ChanMatchXPM _ANSI_ARGS_((Tcl_Channel chan, Tcl_Obj *fileName, Tcl_Obj *format,
+                                     int *widthPtr, int *heightPtr, Tcl_Interp *interp));
+static int ObjMatchXPM _ANSI_ARGS_((Tcl_Obj * dataObj, Tcl_Obj *format, int *widthPtr,
+                                    int *heightPt, Tcl_Interp *interp));
+static int ChanReadXPM _ANSI_ARGS_((Tcl_Interp * interp, Tcl_Channel chan, Tcl_Obj *fileName,
+                                    Tcl_Obj *format, Tk_PhotoHandle imageHandle, int destX,
+                                    int destY, int width, int height, int srcX, int srcY));
+static int ObjReadXPM _ANSI_ARGS_((Tcl_Interp * interp, Tcl_Obj *dataObj, Tcl_Obj *format,
+                                   Tk_PhotoHandle imageHandle, int destX, int destY, int width,
+                                   int height, int srcX, int srcY));
+static int CommonReadXPM _ANSI_ARGS_((Tcl_Interp * interp, MFile *handle, Tcl_Obj *format,
+                                      Tk_PhotoHandle imageHandle, int destX, int destY, int width,
+                                      int height, int srcX, int srcY));
+static int StringWriteXPM _ANSI_ARGS_((Tcl_Interp * interp, Tcl_Obj *format,
+                                       Tk_PhotoImageBlock *blockPtr));
+static int FileWriteXPM _ANSI_ARGS_((Tcl_Interp * interp, char *fileName, Tcl_Obj *format,
+                                     Tk_PhotoImageBlock *blockPtr));
+static int CommonWriteXPM _ANSI_ARGS_((Tcl_Interp * interp, CONST char *fileName,
+                                       Tcl_DString *dataPtr, Tcl_Obj *format,
+                                       Tk_PhotoImageBlock *blockPtr));
 
 Tk_PhotoImageFormat imgFmtXPM = {
-    "xpm",					/* name */
-    ChanMatchXPM,	/* fileMatchProc */
-    ObjMatchXPM,	/* stringMatchProc */
-    ChanReadXPM,	/* fileReadProc */
-    ObjReadXPM,	/* stringReadProc */
-    FileWriteXPM,	/* fileWriteProc */
-    StringWriteXPM	/* stringWriteProc */
+    "xpm",         /* name */
+    ChanMatchXPM,  /* fileMatchProc */
+    ObjMatchXPM,   /* stringMatchProc */
+    ChanReadXPM,   /* fileReadProc */
+    ObjReadXPM,    /* stringReadProc */
+    FileWriteXPM,  /* fileWriteProc */
+    StringWriteXPM /* stringWriteProc */
 };
 
 /*
  * Prototypes for local procedures defined in this file:
  */
 
-static int	ReadXPMFileHeader _ANSI_ARGS_((MFile *handle,
-			int *widthPtr, int *heightPtr, int *numColors, int *byteSize));
-static char *	GetType _ANSI_ARGS_((char *colorDefn, int *type_ret));
-static char *	GetColor _ANSI_ARGS_((char *colorDefn, char *colorName, int *type_ret));
-static char *	Gets _ANSI_ARGS_((MFile *handle, char *buffer, int size));
+static int ReadXPMFileHeader _ANSI_ARGS_((MFile * handle, int *widthPtr, int *heightPtr,
+                                          int *numColors, int *byteSize));
+static char *GetType _ANSI_ARGS_((char *colorDefn, int *type_ret));
+static char *GetColor _ANSI_ARGS_((char *colorDefn, char *colorName, int *type_ret));
+static char *Gets _ANSI_ARGS_((MFile * handle, char *buffer, int size));
 
 /*
  *----------------------------------------------------------------------
@@ -115,26 +109,25 @@ static char *	Gets _ANSI_ARGS_((MFile *handle, char *buffer, int size));
  *----------------------------------------------------------------------
  */
 
-static char *
-Gets(MFile * handle, char * buffer, int size)
+static char *Gets(MFile *handle, char *buffer, int size)
 {
     char *p;
 
     /* read data from MFile */
     p = buffer;
     while ((ImgRead(handle, p, 1) == 1)) {
-	if (--size <= 0) {
-	    *p = 0; return buffer;
-	}
-	if (*p++ == '\n') {
-	    *p = 0;
-	    return buffer;
-	}
+        if (--size <= 0) {
+            *p = 0;
+            return buffer;
+        }
+        if (*p++ == '\n') {
+            *p = 0;
+            return buffer;
+        }
     }
     *p = 0;
-    return (p != buffer) ? buffer :(char *) NULL;
+    return (p != buffer) ? buffer : (char *)NULL;
 }
-
 
 /*
  *----------------------------------------------------------------------
@@ -153,8 +146,8 @@ Gets(MFile * handle, char * buffer, int size)
  *
  *----------------------------------------------------------------------
  */
-static int
-ObjMatchXPM(Tcl_Obj * dataObj, Tcl_Obj * format, int * widthPtr, int * heightPtr, Tcl_Interp * interp)
+static int ObjMatchXPM(Tcl_Obj *dataObj, Tcl_Obj *format, int *widthPtr, int *heightPtr,
+                       Tcl_Interp *interp)
 {
     int numColors, byteSize;
     MFile handle;
@@ -166,7 +159,6 @@ ObjMatchXPM(Tcl_Obj * dataObj, Tcl_Obj * format, int * widthPtr, int * heightPtr
 
     return ReadXPMFileHeader(&handle, widthPtr, heightPtr, &numColors, &byteSize);
 }
-
 
 /*
  *----------------------------------------------------------------------
@@ -186,20 +178,19 @@ ObjMatchXPM(Tcl_Obj * dataObj, Tcl_Obj * format, int * widthPtr, int * heightPtr
  *----------------------------------------------------------------------
  */
 
-static int
-ChanMatchXPM(Tcl_Channel chan, Tcl_Obj * fileName, Tcl_Obj * format, int * widthPtr, int * heightPtr, Tcl_Interp * interp)
+static int ChanMatchXPM(Tcl_Channel chan, Tcl_Obj *fileName, Tcl_Obj *format, int *widthPtr,
+                        int *heightPtr, Tcl_Interp *interp)
 {
     int numColors, byteSize;
     MFile handle;
 
     ImgFixChanMatchProc(&interp, &chan, &fileName, &format, &widthPtr, &heightPtr);
 
-    handle.data = (char *) chan;
+    handle.data = (char *)chan;
     handle.state = IMG_CHAN;
 
     return ReadXPMFileHeader(&handle, widthPtr, heightPtr, &numColors, &byteSize);
 }
-
 
 /*
  *----------------------------------------------------------------------
@@ -227,18 +218,17 @@ typedef struct myblock {
 		  in Tk_PhotoImageBlock */
 } myblock;
 
-static int
-CommonReadXPM(interp, handle, format, imageHandle, destX, destY,
-	width, height, srcX, srcY)
-    Tcl_Interp *interp;		/* Interpreter to use for reporting errors. */
-    MFile *handle;		/* The image channel, open for reading. */
-    Tcl_Obj *format;		/* User-specified format object, or NULL. */
-    Tk_PhotoHandle imageHandle;	/* The photo image to write into. */
-    int destX, destY;		/* Coordinates of top-left pixel in
+static int CommonReadXPM(interp, handle, format, imageHandle, destX, destY, width, height, srcX,
+                         srcY)
+Tcl_Interp *interp;         /* Interpreter to use for reporting errors. */
+MFile *handle;              /* The image channel, open for reading. */
+Tcl_Obj *format;            /* User-specified format object, or NULL. */
+Tk_PhotoHandle imageHandle; /* The photo image to write into. */
+int destX, destY;           /* Coordinates of top-left pixel in
 				 * photo image to be written to. */
-    int width, height;		/* Dimensions of block of photo image to
+int width, height;          /* Dimensions of block of photo image to
 				 * be written to. */
-    int srcX, srcY;		/* Coordinates of top-left pixel to be used
+int srcX, srcY;             /* Coordinates of top-left pixel to be used
 				 * in image being read. */
 {
     int fileWidth = 0, fileHeight = 0, numColors = 0, byteSize = 0;
@@ -260,141 +250,143 @@ CommonReadXPM(interp, handle, format, imageHandle, destX, destY,
     Tcl_InitHashTable(&colorTable, TCL_ONE_WORD_KEYS);
 
     switch ((Tk_Visual(tkwin))->class) {
-      case StaticGray:
-      case GrayScale:
-	isMono = 1;
-	break;
-      default:
-	isMono = 0;
+    case StaticGray:
+    case GrayScale:
+        isMono = 1;
+        break;
+    default:
+        isMono = 0;
     }
 
     type = ReadXPMFileHeader(handle, &fileWidth, &fileHeight, &numColors, &byteSize);
     if (type == 0) {
-	Tcl_AppendResult(interp, "couldn't read raw XPM header", NULL);
-	return TCL_ERROR;
+        Tcl_AppendResult(interp, "couldn't read raw XPM header", NULL);
+        return TCL_ERROR;
     }
     if ((fileWidth <= 0) || (fileHeight <= 0)) {
-	Tcl_AppendResult(interp, "XPM image file has dimension(s) <= 0",
-		(char *) NULL);
-	return TCL_ERROR;
+        Tcl_AppendResult(interp, "XPM image file has dimension(s) <= 0", (char *)NULL);
+        return TCL_ERROR;
     }
     if ((byteSize < 1) || (byteSize > 4)) {
-	Tcl_AppendResult(interp, "XPM image file has invalid byte size ",
-		"(should be 1, 2, 3 or 4)", (char *) NULL);
-	return TCL_ERROR;
+        Tcl_AppendResult(interp, "XPM image file has invalid byte size ",
+                         "(should be 1, 2, 3 or 4)", (char *)NULL);
+        return TCL_ERROR;
     }
 
     if ((srcX + width) > fileWidth) {
-	width = fileWidth - srcX;
+        width = fileWidth - srcX;
     }
     if ((srcY + height) > fileHeight) {
-	height = fileHeight - srcY;
+        height = fileHeight - srcY;
     }
-    if ((width <= 0) || (height <= 0)
-	|| (srcX >= fileWidth) || (srcY >= fileHeight)) {
-	return TCL_OK;
+    if ((width <= 0) || (height <= 0) || (srcX >= fileWidth) || (srcY >= fileHeight)) {
+        return TCL_OK;
     }
 
-    for (i=0; i<numColors; i++) {
-	char * colorDefn;		/* the color definition line */
-	char * colorName;		/* temp place to hold the color name
+    for (i = 0; i < numColors; i++) {
+        char *colorDefn; /* the color definition line */
+        char *colorName; /* temp place to hold the color name
 					 * defined for one type of visual */
-	char * useName;			/* the color name used for this
+        char *useName;   /* the color name used for this
 					 * color. If there are many names
 					 * defined, choose the name that is
 					 * "best" for the target visual
 					 */
-	XColor color;
-	int found;
+        XColor color;
+        int found;
 
-	p = Gets(handle, buffer,MAX_BUFFER);
-	while (((p = strchr(p,'\"')) == NULL)) {
-	    p = Gets(handle, buffer,MAX_BUFFER);
-	    if (p == NULL) {
-		return TCL_ERROR;
-	    }
-	    p = buffer;
-	}
-	colorDefn = p + byteSize + 1;
-	colorName = (char*)ckalloc(strlen(colorDefn)+1);
-	useName   = (char*)ckalloc(strlen(colorDefn)+1);
-	found     = 0;
-	color1 = 0;
-	data = 0;
+        p = Gets(handle, buffer, MAX_BUFFER);
+        while (((p = strchr(p, '\"')) == NULL)) {
+            p = Gets(handle, buffer, MAX_BUFFER);
+            if (p == NULL) {
+                return TCL_ERROR;
+            }
+            p = buffer;
+        }
+        colorDefn = p + byteSize + 1;
+        colorName = (char *)ckalloc(strlen(colorDefn) + 1);
+        useName = (char *)ckalloc(strlen(colorDefn) + 1);
+        found = 0;
+        color1 = 0;
+        data = 0;
 
-	while (colorDefn && *colorDefn) {
-	    int type;
+        while (colorDefn && *colorDefn) {
+            int type;
 
-	    if ((colorDefn=GetColor(colorDefn, colorName, &type)) == NULL) {
-		break;
-	    }
-	    if (colorName[0] == '\0') {
-		continue;
-	    }
+            if ((colorDefn = GetColor(colorDefn, colorName, &type)) == NULL) {
+                break;
+            }
+            if (colorName[0] == '\0') {
+                continue;
+            }
 
-	    switch (type) {
-	      case XPM_MONO:
-		if (isMono && depth == 1) {
-		    strcpy(useName, colorName);
-		    found = 1; goto gotcolor;
-		}
-		break;
-	      case XPM_GRAY_4:
-		if (isMono && depth == 4) {
-		    strcpy(useName, colorName);
-		    found = 1; goto gotcolor;
-		}
-		break;
-	      case XPM_GRAY:
-		if (isMono && depth > 4) {
-		    strcpy(useName, colorName);
-		    found = 1; goto gotcolor;
-		}
-		break;
-	      case XPM_COLOR:
-		if (!isMono) {
-		    strcpy(useName, colorName);
-		    found = 1; goto gotcolor;
-		}
-		break;
-	    }
-	    if (type != XPM_SYMBOLIC && type != XPM_UNKNOWN) {
-		if (!found) {			/* use this color as default */
-		    strcpy(useName, colorName);
-		    found = 1;
-		}
-	    }
-	}
+            switch (type) {
+            case XPM_MONO:
+                if (isMono && depth == 1) {
+                    strcpy(useName, colorName);
+                    found = 1;
+                    goto gotcolor;
+                }
+                break;
+            case XPM_GRAY_4:
+                if (isMono && depth == 4) {
+                    strcpy(useName, colorName);
+                    found = 1;
+                    goto gotcolor;
+                }
+                break;
+            case XPM_GRAY:
+                if (isMono && depth > 4) {
+                    strcpy(useName, colorName);
+                    found = 1;
+                    goto gotcolor;
+                }
+                break;
+            case XPM_COLOR:
+                if (!isMono) {
+                    strcpy(useName, colorName);
+                    found = 1;
+                    goto gotcolor;
+                }
+                break;
+            }
+            if (type != XPM_SYMBOLIC && type != XPM_UNKNOWN) {
+                if (!found) { /* use this color as default */
+                    strcpy(useName, colorName);
+                    found = 1;
+                }
+            }
+        }
 
-      gotcolor:
+    gotcolor:
 
-	memcpy(&color1, p+1, byteSize);
-	p = useName;
-	while ((*p != 0) && (*p != '"') && (*p != ' ') && (*p != 't')) {
-	    p++;
-	}
-	*p = 0;
+        memcpy(&color1, p + 1, byteSize);
+        p = useName;
+        while ((*p != 0) && (*p != '"') && (*p != ' ') && (*p != 't')) {
+            p++;
+        }
+        *p = 0;
 
-	data = 0;
-	if (strncasecmp(useName, "none",5)) {
-	  if (XParseColor(display, colormap, useName, &color) == 0) {
-	    color.red = color.green = color.blue = 0;
-	  }
-	  ((unsigned char *) &data)[0] = color.red>>8;
-	  ((unsigned char *) &data)[1] = color.green>>8;
-	  ((unsigned char *) &data)[2] = color.blue>>8;
-	  ((unsigned char *) &data)[3] = 255;
-	}
+        data = 0;
+        if (strncasecmp(useName, "none", 5)) {
+            if (XParseColor(display, colormap, useName, &color) == 0) {
+                color.red = color.green = color.blue = 0;
+            }
+            ((unsigned char *)&data)[0] = color.red >> 8;
+            ((unsigned char *)&data)[1] = color.green >> 8;
+            ((unsigned char *)&data)[2] = color.blue >> 8;
+            ((unsigned char *)&data)[3] = 255;
+        }
 
-	hPtr = Tcl_CreateHashEntry(&colorTable, (char *)(intptr_t) color1, &found);
-	Tcl_SetHashValue(hPtr, (char *)(intptr_t) data);
+        hPtr = Tcl_CreateHashEntry(&colorTable, (char *)(intptr_t)color1, &found);
+        Tcl_SetHashValue(hPtr, (char *)(intptr_t)data);
 
-	ckfree(colorName);
-	ckfree(useName);
+        ckfree(colorName);
+        ckfree(useName);
     }
 
     Tk_PhotoGetImage(imageHandle, &block.pub);
-	 /* in case Tk_PhotoGetImage doesn't set this */
+    /* in case Tk_PhotoGetImage doesn't set this */
     block.pub.offset[0] = 0;
     block.pub.offset[1] = 1;
     block.pub.offset[2] = 2;
@@ -402,93 +394,92 @@ CommonReadXPM(interp, handle, format, imageHandle, destX, destY,
     block.pub.width = width;
     block.pub.pitch = block.pub.pixelSize * fileWidth;
     block.pub.height = 1;
-    block.pub.pixelPtr = (unsigned char *) ckalloc((unsigned) block.pub.pixelSize * width);
+    block.pub.pixelPtr = (unsigned char *)ckalloc((unsigned)block.pub.pixelSize * width);
 
     Tk_PhotoExpand(imageHandle, destX + width, destY + height);
 
     i = srcY;
     while (i-- > 0) {
-	p = Gets(handle, buffer,MAX_BUFFER);
-	while (((p = strchr(p,'\"')) == NULL)) {
-	    p = Gets(handle, buffer,MAX_BUFFER);
-	    if (p == NULL) {
-		return TCL_ERROR;
-	    }
-	    p = buffer;
-	}
+        p = Gets(handle, buffer, MAX_BUFFER);
+        while (((p = strchr(p, '\"')) == NULL)) {
+            p = Gets(handle, buffer, MAX_BUFFER);
+            if (p == NULL) {
+                return TCL_ERROR;
+            }
+            p = buffer;
+        }
     }
 
-
     for (h = height; h > 0; h--) {
-	p = Gets(handle, buffer,MAX_BUFFER);
-	while (((p = strchr(p,'\"')) == NULL)) {
-	    p = Gets(handle, buffer,MAX_BUFFER);
-	    if (p == NULL) {
-		sprintf(buffer, "%d", h);
-		Tcl_AppendResult(interp, "XPM image file is truncated; still ", buffer, " line(s) need to be read",
-				 (char *) NULL);
-		return TCL_ERROR;
-	    }
-	    p = buffer;
-	}
-	p += byteSize * srcX + 1;
-	pixelPtr = block.pub.pixelPtr;
+        p = Gets(handle, buffer, MAX_BUFFER);
+        while (((p = strchr(p, '\"')) == NULL)) {
+            p = Gets(handle, buffer, MAX_BUFFER);
+            if (p == NULL) {
+                sprintf(buffer, "%d", h);
+                Tcl_AppendResult(interp, "XPM image file is truncated; still ", buffer,
+                                 " line(s) need to be read", (char *)NULL);
+                return TCL_ERROR;
+            }
+            p = buffer;
+        }
+        p += byteSize * srcX + 1;
+        pixelPtr = block.pub.pixelPtr;
 
-	for (i = 0; i < width; ) {
-	    unsigned int col;
+        for (i = 0; i < width;) {
+            unsigned int col;
 
-	    memcpy((char *) &color1, p, byteSize);
-	    hPtr = Tcl_FindHashEntry(&colorTable, (char *)(intptr_t) color1);
+            memcpy((char *)&color1, p, byteSize);
+            hPtr = Tcl_FindHashEntry(&colorTable, (char *)(intptr_t)color1);
 
-	    /*
+            /*
 	     * if hPtr == NULL, we have an invalid color entry in the XPM
 	     * file. We use transparant as default color
 	     */
-	    if (hPtr != (Tcl_HashEntry *)NULL)
-	        col = (unsigned int)(intptr_t)Tcl_GetHashValue(hPtr);
-	    else
-	        col = (int)0;
+            if (hPtr != (Tcl_HashEntry *)NULL)
+                col = (unsigned int)(intptr_t)Tcl_GetHashValue(hPtr);
+            else
+                col = (int)0;
 
-	    /*
+            /*
 	     * we've found a non-transparent pixel, let's search the next
 	     * transparent pixel and copy this block to the image
 	     */
-	    if (col) {
-	        int len = 0, j;
+            if (col) {
+                int len = 0, j;
 
-		j = i;
-		pixelPtr = block.pub.pixelPtr;
-		do {
-		    memcpy(pixelPtr, &col, block.pub.pixelSize);
-		    pixelPtr += block.pub.pixelSize;
-		    i++;
-		    len++;
-		    p += byteSize;
+                j = i;
+                pixelPtr = block.pub.pixelPtr;
+                do {
+                    memcpy(pixelPtr, &col, block.pub.pixelSize);
+                    pixelPtr += block.pub.pixelSize;
+                    i++;
+                    len++;
+                    p += byteSize;
 
-		    if (i < width) {
-		        memcpy((char *) &color1, p, byteSize);
-			hPtr = Tcl_FindHashEntry(&colorTable, (char *)(intptr_t) color1);
-			if (hPtr != (Tcl_HashEntry *)NULL)
-			    col = (unsigned int)(intptr_t)Tcl_GetHashValue(hPtr);
-			else
-			    col = (int)0;
-		    }
-		} while ((i < width) && col);
-		Tk_PhotoPutBlock(imageHandle, &block.pub, destX+j, destY, len, 1, TK_PHOTO_COMPOSITE_SET);
-	    } else {
-	        p += byteSize;
-	        i++;
-	    }
-	}
-	destY++;
+                    if (i < width) {
+                        memcpy((char *)&color1, p, byteSize);
+                        hPtr = Tcl_FindHashEntry(&colorTable, (char *)(intptr_t)color1);
+                        if (hPtr != (Tcl_HashEntry *)NULL)
+                            col = (unsigned int)(intptr_t)Tcl_GetHashValue(hPtr);
+                        else
+                            col = (int)0;
+                    }
+                } while ((i < width) && col);
+                Tk_PhotoPutBlock(imageHandle, &block.pub, destX + j, destY, len, 1,
+                                 TK_PHOTO_COMPOSITE_SET);
+            } else {
+                p += byteSize;
+                i++;
+            }
+        }
+        destY++;
     }
 
     Tcl_DeleteHashTable(&colorTable);
 
-    ckfree((char *) block.pub.pixelPtr);
+    ckfree((char *)block.pub.pixelPtr);
     return TCL_OK;
 }
-
 
 /*
  *----------------------------------------------------------------------
@@ -510,30 +501,28 @@ CommonReadXPM(interp, handle, format, imageHandle, destX, destY,
  *----------------------------------------------------------------------
  */
 
-static int
-ChanReadXPM(interp, chan, fileName, format, imageHandle, destX, destY,
-	width, height, srcX, srcY)
-    Tcl_Interp *interp;		/* Interpreter to use for reporting errors. */
-    Tcl_Channel chan;		/* The image channel, open for reading. */
-    Tcl_Obj *fileName;		/* The name of the image file. */
-    Tcl_Obj *format;		/* User-specified format object, or NULL. */
-    Tk_PhotoHandle imageHandle;	/* The photo image to write into. */
-    int destX, destY;		/* Coordinates of top-left pixel in
+static int ChanReadXPM(interp, chan, fileName, format, imageHandle, destX, destY, width, height,
+                       srcX, srcY)
+Tcl_Interp *interp;         /* Interpreter to use for reporting errors. */
+Tcl_Channel chan;           /* The image channel, open for reading. */
+Tcl_Obj *fileName;          /* The name of the image file. */
+Tcl_Obj *format;            /* User-specified format object, or NULL. */
+Tk_PhotoHandle imageHandle; /* The photo image to write into. */
+int destX, destY;           /* Coordinates of top-left pixel in
 				 * photo image to be written to. */
-    int width, height;		/* Dimensions of block of photo image to
+int width, height;          /* Dimensions of block of photo image to
 				 * be written to. */
-    int srcX, srcY;		/* Coordinates of top-left pixel to be used
+int srcX, srcY;             /* Coordinates of top-left pixel to be used
 				 * in image being read. */
 {
     MFile handle;
 
-    handle.data = (char *) chan;
+    handle.data = (char *)chan;
     handle.state = IMG_CHAN;
 
-    return CommonReadXPM(interp, &handle, format, imageHandle,
-		 destX, destY, width, height, srcX, srcY);
+    return CommonReadXPM(interp, &handle, format, imageHandle, destX, destY, width, height, srcX,
+                         srcY);
 }
-
 
 /*
  *----------------------------------------------------------------------
@@ -554,18 +543,16 @@ ChanReadXPM(interp, chan, fileName, format, imageHandle, destX, destY,
  *----------------------------------------------------------------------
  */
 
-static int
-ObjReadXPM(interp, data, format, imageHandle, destX, destY,
-	width, height, srcX, srcY)
-    Tcl_Interp *interp;		/* Interpreter to use for reporting errors. */
-    Tcl_Obj *data;
-    Tcl_Obj *format;		/* User-specified format object, or NULL. */
-    Tk_PhotoHandle imageHandle;	/* The photo image to write into. */
-    int destX, destY;		/* Coordinates of top-left pixel in
+static int ObjReadXPM(interp, data, format, imageHandle, destX, destY, width, height, srcX, srcY)
+Tcl_Interp *interp; /* Interpreter to use for reporting errors. */
+Tcl_Obj *data;
+Tcl_Obj *format;            /* User-specified format object, or NULL. */
+Tk_PhotoHandle imageHandle; /* The photo image to write into. */
+int destX, destY;           /* Coordinates of top-left pixel in
 				 * photo image to be written to. */
-    int width, height;		/* Dimensions of block of photo image to
+int width, height;          /* Dimensions of block of photo image to
 				 * be written to. */
-    int srcX, srcY;		/* Coordinates of top-left pixel to be used
+int srcX, srcY;             /* Coordinates of top-left pixel to be used
 				 * in image being read. */
 {
     MFile handle;
@@ -573,10 +560,9 @@ ObjReadXPM(interp, data, format, imageHandle, destX, destY,
     handle.data = ImgGetStringFromObj(data, &handle.length);
     handle.state = IMG_STRING;
 
-    return CommonReadXPM(interp, &handle, format, imageHandle,
-	    destX, destY, width, height, srcX, srcY);
+    return CommonReadXPM(interp, &handle, format, imageHandle, destX, destY, width, height, srcX,
+                         srcY);
 }
-
 
 /*
  *----------------------------------------------------------------------
@@ -599,164 +585,153 @@ ObjReadXPM(interp, data, format, imageHandle, destX, destY,
  *----------------------------------------------------------------------
  */
 
-#define UCHAR(c) ((unsigned char) (c))
+#define UCHAR(c) ((unsigned char)(c))
 
-static int
-ReadXPMFileHeader(MFile * handle, int * widthPtr, int * heightPtr, int * numColors, int * byteSize)
+static int ReadXPMFileHeader(MFile *handle, int *widthPtr, int *heightPtr, int *numColors,
+                             int *byteSize)
 {
     char buffer[MAX_BUFFER];
     char *p;
 
-    p = Gets(handle, buffer,MAX_BUFFER);
+    p = Gets(handle, buffer, MAX_BUFFER);
     if (p == NULL) {
-	return 0;
+        return 0;
     }
     p = buffer;
     while (*p && isspace(UCHAR(*p))) {
-	p++;
+        p++;
     }
     if (strncmp("/* XPM", p, 6) != 0) {
-	return 0;
+        return 0;
     }
-    while ((p = strchr(p,'{')) == NULL) {
-	p = Gets(handle, buffer,MAX_BUFFER);
-	if (p == NULL) {
-	    return 0;
-	}
-	p = buffer;
+    while ((p = strchr(p, '{')) == NULL) {
+        p = Gets(handle, buffer, MAX_BUFFER);
+        if (p == NULL) {
+            return 0;
+        }
+        p = buffer;
     }
-    while ((p = strchr(p,'"')) == NULL) {
-	p = Gets(handle, buffer,MAX_BUFFER);
-	if (p == NULL) {
-	    return 0;
-	}
-	p = buffer;
+    while ((p = strchr(p, '"')) == NULL) {
+        p = Gets(handle, buffer, MAX_BUFFER);
+        if (p == NULL) {
+            return 0;
+        }
+        p = buffer;
     }
     p++;
     while (p && *p && isspace(UCHAR(*p))) {
-	p++;
+        p++;
     }
     *widthPtr = strtoul(p, &p, 0);
     if (p == NULL) {
-	return 0;
+        return 0;
     }
     while (p && *p && isspace(UCHAR(*p))) {
-	p++;
+        p++;
     }
     *heightPtr = strtoul(p, &p, 0);
     if (p == NULL) {
-	return 0;
+        return 0;
     }
     while (p && *p && isspace(UCHAR(*p))) {
-	p++;
+        p++;
     }
     *numColors = strtoul(p, &p, 0);
     if (p == NULL) {
-	return 0;
+        return 0;
     }
     while (p && *p && isspace(UCHAR(*p))) {
-	p++;
+        p++;
     }
     *byteSize = strtoul(p, &p, 0);
     if (p == NULL) {
-	return 0;
+        return 0;
     }
     return 1;
 }
 
-static char * GetType(char * colorDefn, int * type_ret)
+static char *GetType(char *colorDefn, int *type_ret)
 {
-    char * p = colorDefn;
+    char *p = colorDefn;
 
     /* skip white spaces */
     while (*p && isspace(UCHAR(*p))) {
-	p ++;
+        p++;
     }
 
     /* parse the type */
-    if (p[0] != '\0' && p[0] == 'm' &&
-	p[1] != '\0' && isspace(UCHAR(p[1]))) {
-	*type_ret = XPM_MONO;
-	p += 2;
-    }
-    else if (p[0] != '\0' && p[0] == 'g' &&
-	     p[1] != '\0' && p[1] == '4' &&
-	     p[2] != '\0' && isspace(UCHAR(p[2]))) {
-	*type_ret = XPM_GRAY_4;
-	p += 3;
-    }
-    else if (p[0] != '\0' && p[0] == 'g' &&
-	     p[1] != '\0' && isspace(UCHAR(p[1]))) {
-	*type_ret = XPM_GRAY;
-	p += 2;
-    }
-    else if (p[0] != '\0' && p[0] == 'c' &&
-	     p[1] != '\0' && isspace(UCHAR(p[1]))) {
-	*type_ret = XPM_COLOR;
-	p += 2;
-    }
-    else if (p[0] != '\0' && p[0] == 's' &&
-	     p[1] != '\0' && isspace(UCHAR(p[1]))) {
-	*type_ret = XPM_SYMBOLIC;
-	p += 2;
-    }
-    else {
-	*type_ret = XPM_UNKNOWN;
-	return NULL;
+    if (p[0] != '\0' && p[0] == 'm' && p[1] != '\0' && isspace(UCHAR(p[1]))) {
+        *type_ret = XPM_MONO;
+        p += 2;
+    } else if (p[0] != '\0' && p[0] == 'g' && p[1] != '\0' && p[1] == '4' && p[2] != '\0' &&
+               isspace(UCHAR(p[2]))) {
+        *type_ret = XPM_GRAY_4;
+        p += 3;
+    } else if (p[0] != '\0' && p[0] == 'g' && p[1] != '\0' && isspace(UCHAR(p[1]))) {
+        *type_ret = XPM_GRAY;
+        p += 2;
+    } else if (p[0] != '\0' && p[0] == 'c' && p[1] != '\0' && isspace(UCHAR(p[1]))) {
+        *type_ret = XPM_COLOR;
+        p += 2;
+    } else if (p[0] != '\0' && p[0] == 's' && p[1] != '\0' && isspace(UCHAR(p[1]))) {
+        *type_ret = XPM_SYMBOLIC;
+        p += 2;
+    } else {
+        *type_ret = XPM_UNKNOWN;
+        return NULL;
     }
 
     return p;
 }
 
 /* colorName is guaranteed to be big enough */
-static char * GetColor(char * colorDefn, char * colorName, int * type_ret)
+static char *GetColor(char *colorDefn, char *colorName, int *type_ret)
 {
     int type;
-    char * p;
+    char *p;
 
     if (!colorDefn) {
-	return NULL;
+        return NULL;
     }
 
     if ((colorDefn = GetType(colorDefn, &type)) == NULL) {
-	/* unknown type */
-	return NULL;
-    }
-    else {
-	*type_ret = type;
+        /* unknown type */
+        return NULL;
+    } else {
+        *type_ret = type;
     }
 
     /* skip white spaces */
     while (*colorDefn && isspace(UCHAR(*colorDefn))) {
-	colorDefn ++;
+        colorDefn++;
     }
 
     p = colorName;
 
     while (1) {
-	int dummy;
+        int dummy;
 
-	while (*colorDefn && !isspace(UCHAR(*colorDefn))) {
-	    *p++ = *colorDefn++;
-	}
+        while (*colorDefn && !isspace(UCHAR(*colorDefn))) {
+            *p++ = *colorDefn++;
+        }
 
-	if (!*colorDefn) {
-	    break;
-	}
+        if (!*colorDefn) {
+            break;
+        }
 
-	if (GetType(colorDefn, &dummy) == NULL) {
-	    /* the next string should also be considered as a part of a color
+        if (GetType(colorDefn, &dummy) == NULL) {
+            /* the next string should also be considered as a part of a color
 	     * name */
 
-	    while (*colorDefn && isspace(UCHAR(*colorDefn))) {
-		*p++ = *colorDefn++;
-	    }
-	} else {
-	    break;
-	}
-	if (!*colorDefn) {
-	    break;
-	}
+            while (*colorDefn && isspace(UCHAR(*colorDefn))) {
+                *p++ = *colorDefn++;
+            }
+        } else {
+            break;
+        }
+        if (!*colorDefn) {
+            break;
+        }
     }
 
     /* Mark the end of the colorName */
@@ -764,7 +739,6 @@ static char * GetColor(char * colorDefn, char * colorName, int * type_ret)
 
     return colorDefn;
 }
-
 
 /*
  *----------------------------------------------------------------------
@@ -782,12 +756,11 @@ static char * GetColor(char * colorDefn, char * colorName, int * type_ret)
  *
  *----------------------------------------------------------------------
  */
-static int
-FileWriteXPM(Tcl_Interp * interp, char * fileName, Tcl_Obj * format, Tk_PhotoImageBlock * blockPtr)
+static int FileWriteXPM(Tcl_Interp *interp, char *fileName, Tcl_Obj *format,
+                        Tk_PhotoImageBlock *blockPtr)
 {
     return CommonWriteXPM(interp, fileName, (Tcl_DString *)NULL, format, blockPtr);
 }
-
 
 /*
  *----------------------------------------------------------------------
@@ -805,8 +778,7 @@ FileWriteXPM(Tcl_Interp * interp, char * fileName, Tcl_Obj * format, Tk_PhotoIma
  *
  *----------------------------------------------------------------------
  */
-static int
-StringWriteXPM(Tcl_Interp * interp, Tcl_Obj * format, Tk_PhotoImageBlock * blockPtr)
+static int StringWriteXPM(Tcl_Interp *interp, Tcl_Obj *format, Tk_PhotoImageBlock *blockPtr)
 {
     int result;
     Tcl_DString data;
@@ -814,16 +786,21 @@ StringWriteXPM(Tcl_Interp * interp, Tcl_Obj * format, Tk_PhotoImageBlock * block
     ImgFixStringWriteProc(&data, &interp, &dataPtr, &format, &blockPtr);
     result = CommonWriteXPM(interp, "unknown", dataPtr, format, blockPtr);
     if ((result == TCL_OK) && (dataPtr == &data)) {
-	Tcl_DStringResult(interp, dataPtr);
+        Tcl_DStringResult(interp, dataPtr);
     }
     return result;
 }
 
-
 /*
  * Yes, I know these macros are dangerous. But it should work fine
  */
-#define WRITE(buf) { if (!dataPtr) Tcl_Write(chan, buf, -1); else Tcl_DStringAppend(dataPtr, buf, -1);}
+#define WRITE(buf)                                                                                 \
+    {                                                                                              \
+        if (!dataPtr)                                                                              \
+            Tcl_Write(chan, buf, -1);                                                              \
+        else                                                                                       \
+            Tcl_DStringAppend(dataPtr, buf, -1);                                                   \
+    }
 
 /*
  *----------------------------------------------------------------------
@@ -845,12 +822,12 @@ StringWriteXPM(Tcl_Interp * interp, Tcl_Obj * format, Tk_PhotoImageBlock * block
  *
  *----------------------------------------------------------------------
  */
-static int
-CommonWriteXPM(Tcl_Interp * interp, CONST char * fileName, Tcl_DString * dataPtr, Tcl_Obj * format, Tk_PhotoImageBlock * blockPtr)
+static int CommonWriteXPM(Tcl_Interp *interp, CONST char *fileName, Tcl_DString *dataPtr,
+                          Tcl_Obj *format, Tk_PhotoImageBlock *blockPtr)
 {
     int x, y, i;
     int found;
-    Tcl_Channel chan = (Tcl_Channel) NULL;
+    Tcl_Channel chan = (Tcl_Channel)NULL;
     Tcl_HashTable colors;
     Tcl_HashEntry *entry;
     Tcl_HashSearch search;
@@ -858,61 +835,62 @@ CommonWriteXPM(Tcl_Interp * interp, CONST char * fileName, Tcl_DString * dataPtr
     int ncolors, chars_per_pixel;
     int greenOffset, blueOffset, alphaOffset;
     union {
-	ClientData value;
-	char component[3];
+        ClientData value;
+        char component[3];
     } col;
     union {
-	ClientData value;
-	char component[5];
+        ClientData value;
+        char component[5];
     } temp;
     char buffer[256], *p;
 
     /*
      * xpm_chars[] must be 64 chars long
      */
-    static char xpm_chars[] =
-	    ".#abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+    static char xpm_chars[] = ".#abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
 
     greenOffset = blockPtr->offset[1] - blockPtr->offset[0];
     blueOffset = blockPtr->offset[2] - blockPtr->offset[0];
     alphaOffset = blockPtr->offset[0];
-    if (alphaOffset < blockPtr->offset[1]) alphaOffset = blockPtr->offset[1];
-    if (alphaOffset < blockPtr->offset[2]) alphaOffset = blockPtr->offset[2];
+    if (alphaOffset < blockPtr->offset[1])
+        alphaOffset = blockPtr->offset[1];
+    if (alphaOffset < blockPtr->offset[2])
+        alphaOffset = blockPtr->offset[2];
     if (++alphaOffset < blockPtr->pixelSize) {
-	alphaOffset -= blockPtr->offset[0];
+        alphaOffset -= blockPtr->offset[0];
     } else {
-	alphaOffset = 0;
+        alphaOffset = 0;
     }
 
     /* open the output file (if needed) */
     if (!dataPtr) {
-      chan = Tcl_OpenFileChannel(interp, (char *) fileName, "w", 0644);
-      if (!chan) {
-	return TCL_ERROR;
-      }
+        chan = Tcl_OpenFileChannel(interp, (char *)fileName, "w", 0644);
+        if (!chan) {
+            return TCL_ERROR;
+        }
     }
 
     /* compute image name */
 
     p = strrchr(fileName, '/');
     if (p) {
-	fileName = p+1;
+        fileName = p + 1;
     }
     p = strrchr(fileName, '\\');
     if (p) {
-	fileName = p+1;
+        fileName = p + 1;
     }
     p = strrchr(fileName, ':');
     if (p) {
-	fileName = p+1;
+        fileName = p + 1;
     }
     p = strchr(fileName, '.');
     if (p) {
-	*p = '\0';
+        *p = '\0';
     }
     sprintf(buffer, "/* XPM */\nstatic char * %s[] = {\n", fileName);
     if (p) {
-	*p = '.';
+        *p = '.';
     }
     WRITE(buffer);
 
@@ -923,89 +901,87 @@ CommonWriteXPM(Tcl_Interp * interp, CONST char * fileName, Tcl_DString * dataPtr
     ncolors = 0;
     col.value = 0;
     for (y = 0; y < blockPtr->height; y++) {
-	pp = blockPtr->pixelPtr + y * blockPtr->pitch + blockPtr->offset[0];
-	for (x = blockPtr->width; x >0; x--) {
-	    if (!alphaOffset || pp[alphaOffset]) {
-		col.component[0] = pp[0];
-		col.component[1] = pp[greenOffset];
-		col.component[2] = pp[blueOffset];
-		if (Tcl_FindHashEntry(&colors, (char *) col.value) == NULL) {
-		    ncolors++;
-		    entry = Tcl_CreateHashEntry(&colors, (char *) col.value,
-		    	    &found);
-		}
-	    }
-	    pp += blockPtr->pixelSize;
-	}
+        pp = blockPtr->pixelPtr + y * blockPtr->pitch + blockPtr->offset[0];
+        for (x = blockPtr->width; x > 0; x--) {
+            if (!alphaOffset || pp[alphaOffset]) {
+                col.component[0] = pp[0];
+                col.component[1] = pp[greenOffset];
+                col.component[2] = pp[blueOffset];
+                if (Tcl_FindHashEntry(&colors, (char *)col.value) == NULL) {
+                    ncolors++;
+                    entry = Tcl_CreateHashEntry(&colors, (char *)col.value, &found);
+                }
+            }
+            pp += blockPtr->pixelSize;
+        }
     }
 
     /* compute number of characters per pixel */
     chars_per_pixel = 1;
     i = ncolors;
-    while(i > 64) {
-	chars_per_pixel++;
-	i /= 64;
+    while (i > 64) {
+        chars_per_pixel++;
+        i /= 64;
     }
 
     /* write image info into XPM */
     sprintf(buffer, "\"%d %d %d %d\",\n", blockPtr->width, blockPtr->height,
-	    ncolors+(alphaOffset != 0), chars_per_pixel);
+            ncolors + (alphaOffset != 0), chars_per_pixel);
     WRITE(buffer);
 
     /* write transparent color id if transparency is available*/
     if (alphaOffset) {
-	strcpy(temp.component, "    ");
-	temp.component[chars_per_pixel] = 0;
- 	sprintf(buffer, "\"%s s None c None\",\n", temp.component);
-	WRITE(buffer);
+        strcpy(temp.component, "    ");
+        temp.component[chars_per_pixel] = 0;
+        sprintf(buffer, "\"%s s None c None\",\n", temp.component);
+        WRITE(buffer);
     }
 
     /* write colormap strings */
     entry = Tcl_FirstHashEntry(&colors, &search);
     y = 0;
     temp.component[chars_per_pixel] = 0;
-    while(entry) {
-	/* compute a color identifier for color #y */
-	for (i = 0, x = y++; i < chars_per_pixel; i++, x /= 64)
-	    temp.component[i] = xpm_chars[x & 63];
+    while (entry) {
+        /* compute a color identifier for color #y */
+        for (i = 0, x = y++; i < chars_per_pixel; i++, x /= 64)
+            temp.component[i] = xpm_chars[x & 63];
 
-	/*
+        /*
 	 * and put it in the hashtable
 	 * this is a little bit tricky
 	 */
-	Tcl_SetHashValue(entry, (char *) temp.value);
-	pp = (unsigned char *)&entry->key.oneWordValue;
-	sprintf(buffer, "\"%s c #%02x%02x%02x\",\n",
-		temp.component, pp[0], pp[1], pp[2]);
-	WRITE(buffer);
-	entry = Tcl_NextHashEntry(&search);
+        Tcl_SetHashValue(entry, (char *)temp.value);
+        pp = (unsigned char *)&entry->key.oneWordValue;
+        sprintf(buffer, "\"%s c #%02x%02x%02x\",\n", temp.component, pp[0], pp[1], pp[2]);
+        WRITE(buffer);
+        entry = Tcl_NextHashEntry(&search);
     }
 
     /* write image itself */
     pp = blockPtr->pixelPtr + blockPtr->offset[0];
     buffer[chars_per_pixel] = 0;
     for (y = 0; y < blockPtr->height; y++) {
-	WRITE("\"");
-	for (x = 0; x < blockPtr->width; x++) {
-	    if (!alphaOffset || pp[alphaOffset]) {
-		col.component[0] = pp[0];
-		col.component[1] = pp[greenOffset];
-		col.component[2] = pp[blueOffset];
-		entry = Tcl_FindHashEntry(&colors, (char *) col.value);
-		temp.value = Tcl_GetHashValue(entry);
-		memcpy(buffer, temp.component, chars_per_pixel);
-	    } else {
-		/* make transparent pixel */
-		memcpy(buffer, "    ", chars_per_pixel);
-	    }
-	    pp += blockPtr->pixelSize;
-	    WRITE(buffer);
-	}
-	if (y == blockPtr->height - 1) {
-	    WRITE("\"};");
-	} else {
-	    WRITE("\",\n");
-	}
+        WRITE("\"");
+        for (x = 0; x < blockPtr->width; x++) {
+            if (!alphaOffset || pp[alphaOffset]) {
+                col.component[0] = pp[0];
+                col.component[1] = pp[greenOffset];
+                col.component[2] = pp[blueOffset];
+                entry = Tcl_FindHashEntry(&colors, (char *)col.value);
+                temp.value = Tcl_GetHashValue(entry);
+                memcpy(buffer, temp.component, chars_per_pixel);
+            } else {
+                /* make transparent pixel */
+                memcpy(buffer, "    ", chars_per_pixel);
+            }
+            pp += blockPtr->pixelSize;
+            WRITE(buffer);
+        }
+        if (y == blockPtr->height - 1) {
+            WRITE("\"};");
+        } else {
+            WRITE("\",\n");
+        }
     }
 
     /* Delete the hash table */
@@ -1013,8 +989,7 @@ CommonWriteXPM(Tcl_Interp * interp, CONST char * fileName, Tcl_DString * dataPtr
 
     /* close the file */
     if (chan) {
-	Tcl_Close(interp, chan);
+        Tcl_Close(interp, chan);
     }
     return TCL_OK;
 }
-

@@ -13,7 +13,6 @@
 
 #include "tkInt.h"
 
-
 /*
  *----------------------------------------------------------------------
  *
@@ -35,17 +34,17 @@
  *----------------------------------------------------------------------
  */
 
-Pixmap
-XCreateBitmapFromData(Display* display, Drawable d, _Xconst char* data, unsigned int width, unsigned int height)
+Pixmap XCreateBitmapFromData(Display *display, Drawable d, _Xconst char *data, unsigned int width,
+                             unsigned int height)
 {
     XImage ximage;
     GC gc;
     Pixmap pix;
 
-    pix = Tk_GetPixmap(display, d, (int) width, (int) height, 1);
+    pix = Tk_GetPixmap(display, d, (int)width, (int)height, 1);
     gc = XCreateGC(display, pix, 0, NULL);
     if (gc == NULL) {
-	return None;
+        return None;
     }
     ximage.height = height;
     ximage.width = width;
@@ -58,7 +57,7 @@ XCreateBitmapFromData(Display* display, Drawable d, _Xconst char* data, unsigned
     ximage.bitmap_unit = 8;
     ximage.bitmap_bit_order = LSBFirst;
     ximage.bitmap_pad = 8;
-    ximage.bytes_per_line = (width+7)/8;
+    ximage.bytes_per_line = (width + 7) / 8;
 
     TkPutImage(NULL, 0, display, pix, gc, &ximage, 0, 0, 0, 0, width, height);
     XFreeGC(display, gc);

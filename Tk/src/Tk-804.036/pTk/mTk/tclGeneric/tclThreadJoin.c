@@ -23,28 +23,28 @@
  */
 
 typedef struct JoinableThread {
-  Tcl_ThreadId  id;                     /* The id of the joinable thread */
-  int           result;                 /* A place for the result after the
+    Tcl_ThreadId id;                      /* The id of the joinable thread */
+    int result;                           /* A place for the result after the
 					 * demise of the thread */
-  int           done;                   /* Boolean flag. Initialized to 0
+    int done;                             /* Boolean flag. Initialized to 0
 					 * and set to 1 after the exit of
 					 * the thread. This allows a thread
 					 * requesting a join to detect when
 					 * waiting is not necessary. */
-  int           waitedUpon;             /* Boolean flag. Initialized to 0
+    int waitedUpon;                       /* Boolean flag. Initialized to 0
 					 * and set to 1 by the thread waiting
 					 * for this one via Tcl_JoinThread.
 					 * Used to lock any other thread
 					 * trying to wait on this one.
 					 */
-  Tcl_Mutex     threadMutex;            /* The mutex used to serialize access
+    Tcl_Mutex threadMutex;                /* The mutex used to serialize access
 					 * to this structure. */
-  Tcl_Condition cond;                   /* This is the condition a thread has
+    Tcl_Condition cond;                   /* This is the condition a thread has
 					 * to wait upon to get notified of the
 					 * end of the described thread. It is
 					 * signaled indirectly by
 					 * Tcl_ExitThread. */
-  struct JoinableThread* nextThreadPtr; /* Reference to the next thread in the
+    struct JoinableThread *nextThreadPtr; /* Reference to the next thread in the
 					 * list of joinable threads */
 } JoinableThread;
 
@@ -55,9 +55,7 @@ typedef struct JoinableThread {
 
 TCL_DECLARE_MUTEX(joinMutex)
 
-static JoinableThread* firstThreadPtr;
-
-
+static JoinableThread *firstThreadPtr;
 
 /*
  *----------------------------------------------------------------------
@@ -80,8 +78,7 @@ static JoinableThread* firstThreadPtr;
  *----------------------------------------------------------------------
  */
 
-int
-TclJoinThread(Tcl_ThreadId id, int* result)
+int TclJoinThread(Tcl_ThreadId id, int *result)
 {
     /* Steps done here:
      * i.    Acquire the joinMutex and search for the thread.
@@ -98,23 +95,22 @@ TclJoinThread(Tcl_ThreadId id, int* result)
      * xi.   and delete it.
      */
 
-    JoinableThread* threadPtr;
+    JoinableThread *threadPtr;
 
-    Tcl_MutexLock (&joinMutex);
+    Tcl_MutexLock(&joinMutex);
 
-    for (threadPtr = firstThreadPtr;
-	 (threadPtr != (JoinableThread*) NULL) && (threadPtr->id != id);
-	 threadPtr = threadPtr->nextThreadPtr)
+    for (threadPtr = firstThreadPtr; (threadPtr != (JoinableThread *)NULL) && (threadPtr->id != id);
+         threadPtr = threadPtr->nextThreadPtr)
         /* empty body */
-      ;
+        ;
 
-    if (threadPtr == (JoinableThread*) NULL) {
+    if (threadPtr == (JoinableThread *)NULL) {
         /* Thread not found. Either not joinable, or already waited
 	 * upon and exited. Whatever, an error is in order.
 	 */
 
-      Tcl_MutexUnlock (&joinMutex);
-      return TCL_ERROR;
+        Tcl_MutexUnlock(&joinMutex);
+        return TCL_ERROR;
     }
 
     /* [1] If we don't lock the structure before giving up exclusive access
@@ -123,8 +119,8 @@ TclJoinThread(Tcl_ThreadId id, int* result)
      * dangling pointer.
      */
 
-    Tcl_MutexLock   (&threadPtr->threadMutex);
-    Tcl_MutexUnlock (&joinMutex);
+    Tcl_MutexLock(&threadPtr->threadMutex);
+    Tcl_MutexUnlock(&joinMutex);
 
     /* [2] Now that we have the structure mutex any other thread that just
      * tries to delete structure will wait at location [3] until we are
@@ -134,8 +130,8 @@ TclJoinThread(Tcl_ThreadId id, int* result)
      */
 
     if (threadPtr->waitedUpon) {
-        Tcl_MutexUnlock (&threadPtr->threadMutex);
-	return TCL_ERROR;
+        Tcl_MutexUnlock(&threadPtr->threadMutex);
+        return TCL_ERROR;
     }
 
     /* We are waiting now, let other threads recognize this
@@ -144,7 +140,7 @@ TclJoinThread(Tcl_ThreadId id, int* result)
     threadPtr->waitedUpon = 1;
 
     while (!threadPtr->done) {
-      Tcl_ConditionWait (&threadPtr->cond, &threadPtr->threadMutex, NULL);
+        Tcl_ConditionWait(&threadPtr->cond, &threadPtr->threadMutex, NULL);
     }
 
     /* We have to release the structure before trying to access the list
@@ -156,8 +152,8 @@ TclJoinThread(Tcl_ThreadId id, int* result)
      * thread came here before us and is able to delete the structure.
      */
 
-    Tcl_MutexUnlock (&threadPtr->threadMutex);
-    Tcl_MutexLock   (&joinMutex);
+    Tcl_MutexUnlock(&threadPtr->threadMutex);
+    Tcl_MutexLock(&joinMutex);
 
     /* We have to search the list again as its structure may (may, almost
      * certainly) have changed while we were waiting. Especially now is the
@@ -168,18 +164,17 @@ TclJoinThread(Tcl_ThreadId id, int* result)
     if (firstThreadPtr == threadPtr) {
         firstThreadPtr = threadPtr->nextThreadPtr;
     } else {
-        JoinableThread* prevThreadPtr;
+        JoinableThread *prevThreadPtr;
 
-	for (prevThreadPtr = firstThreadPtr;
-	     prevThreadPtr->nextThreadPtr != threadPtr;
-	     prevThreadPtr = prevThreadPtr->nextThreadPtr)
-	    /* empty body */
-	  ;
+        for (prevThreadPtr = firstThreadPtr; prevThreadPtr->nextThreadPtr != threadPtr;
+             prevThreadPtr = prevThreadPtr->nextThreadPtr)
+            /* empty body */
+            ;
 
-	prevThreadPtr->nextThreadPtr = threadPtr->nextThreadPtr;
+        prevThreadPtr->nextThreadPtr = threadPtr->nextThreadPtr;
     }
 
-    Tcl_MutexUnlock (&joinMutex);
+    Tcl_MutexUnlock(&joinMutex);
 
     /* [3] Now that the structure is not part of the list anymore no other
      * thread can acquire its mutex from now on. But it is possible that
@@ -188,8 +183,8 @@ TclJoinThread(Tcl_ThreadId id, int* result)
      * to finish. We can (and have to) release the mutex immediately.
      */
 
-    Tcl_MutexLock   (&threadPtr->threadMutex);
-    Tcl_MutexUnlock (&threadPtr->threadMutex);
+    Tcl_MutexLock(&threadPtr->threadMutex);
+    Tcl_MutexUnlock(&threadPtr->threadMutex);
 
     /* Copy the result to us, finalize the synchronisation objects, then
      * free the structure and return.
@@ -197,9 +192,9 @@ TclJoinThread(Tcl_ThreadId id, int* result)
 
     *result = threadPtr->result;
 
-    Tcl_ConditionFinalize (&threadPtr->cond);
-    Tcl_MutexFinalize (&threadPtr->threadMutex);
-    ckfree ((VOID*) threadPtr);
+    Tcl_ConditionFinalize(&threadPtr->cond);
+    Tcl_MutexFinalize(&threadPtr->threadMutex);
+    ckfree((VOID *)threadPtr);
 
     return TCL_OK;
 }
@@ -224,24 +219,23 @@ TclJoinThread(Tcl_ThreadId id, int* result)
  *----------------------------------------------------------------------
  */
 
-VOID
-TclRememberJoinableThread(Tcl_ThreadId id)
+VOID TclRememberJoinableThread(Tcl_ThreadId id)
 {
-    JoinableThread* threadPtr;
+    JoinableThread *threadPtr;
 
-    threadPtr = (JoinableThread*) ckalloc (sizeof (JoinableThread));
-    threadPtr->id          = id;
-    threadPtr->done        = 0;
-    threadPtr->waitedUpon  = 0;
-    threadPtr->threadMutex = (Tcl_Mutex) NULL;
-    threadPtr->cond        = (Tcl_Condition) NULL;
+    threadPtr = (JoinableThread *)ckalloc(sizeof(JoinableThread));
+    threadPtr->id = id;
+    threadPtr->done = 0;
+    threadPtr->waitedUpon = 0;
+    threadPtr->threadMutex = (Tcl_Mutex)NULL;
+    threadPtr->cond = (Tcl_Condition)NULL;
 
-    Tcl_MutexLock (&joinMutex);
+    Tcl_MutexLock(&joinMutex);
 
     threadPtr->nextThreadPtr = firstThreadPtr;
-    firstThreadPtr           = threadPtr;
+    firstThreadPtr = threadPtr;
 
-    Tcl_MutexUnlock (&joinMutex);
+    Tcl_MutexUnlock(&joinMutex);
 }
 
 /*
@@ -262,25 +256,23 @@ TclRememberJoinableThread(Tcl_ThreadId id)
  *----------------------------------------------------------------------
  */
 
-VOID
-TclSignalExitThread(Tcl_ThreadId id, int result)
+VOID TclSignalExitThread(Tcl_ThreadId id, int result)
 {
-    JoinableThread* threadPtr;
+    JoinableThread *threadPtr;
 
-    Tcl_MutexLock (&joinMutex);
+    Tcl_MutexLock(&joinMutex);
 
-    for (threadPtr = firstThreadPtr;
-	 (threadPtr != (JoinableThread*) NULL) && (threadPtr->id != id);
-	 threadPtr = threadPtr->nextThreadPtr)
+    for (threadPtr = firstThreadPtr; (threadPtr != (JoinableThread *)NULL) && (threadPtr->id != id);
+         threadPtr = threadPtr->nextThreadPtr)
         /* empty body */
-      ;
+        ;
 
-    if (threadPtr == (JoinableThread*) NULL) {
+    if (threadPtr == (JoinableThread *)NULL) {
         /* Thread not found. Not joinable. No problem, nothing to do.
 	 */
 
-        Tcl_MutexUnlock (&joinMutex);
-	return;
+        Tcl_MutexUnlock(&joinMutex);
+        return;
     }
 
     /* Switch over the exclusive access from the list to the structure,
@@ -289,17 +281,17 @@ TclSignalExitThread(Tcl_ThreadId id, int result)
      * thread entering 'TclJoinThread' will not interfere with us.
      */
 
-    Tcl_MutexLock   (&threadPtr->threadMutex);
-    Tcl_MutexUnlock (&joinMutex);
+    Tcl_MutexLock(&threadPtr->threadMutex);
+    Tcl_MutexUnlock(&joinMutex);
 
-    threadPtr->done   = 1;
+    threadPtr->done = 1;
     threadPtr->result = result;
 
     if (threadPtr->waitedUpon) {
-      Tcl_ConditionNotify (&threadPtr->cond);
+        Tcl_ConditionNotify(&threadPtr->cond);
     }
 
-    Tcl_MutexUnlock (&threadPtr->threadMutex);
+    Tcl_MutexUnlock(&threadPtr->threadMutex);
 }
 
 #endif /* WIN32 || MAC_TCL */

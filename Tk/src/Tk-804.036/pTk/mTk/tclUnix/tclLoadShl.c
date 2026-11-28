@@ -20,7 +20,7 @@
  */
 
 #ifdef EXTERN
-#   undef EXTERN
+#undef EXTERN
 #endif
 
 #include "tclInt.h"
@@ -43,8 +43,8 @@
  *----------------------------------------------------------------------
  */
 
-int
-TclpDlopen(Tcl_Interp * interp, Tcl_Obj * pathPtr, Tcl_LoadHandle * loadHandle, Tcl_FSUnloadFileProc ** unloadProcPtr)
+int TclpDlopen(Tcl_Interp *interp, Tcl_Obj *pathPtr, Tcl_LoadHandle *loadHandle,
+               Tcl_FSUnloadFileProc **unloadProcPtr)
 {
     shl_t handle;
     CONST char *native;
@@ -60,35 +60,32 @@ TclpDlopen(Tcl_Interp * interp, Tcl_Obj * pathPtr, Tcl_LoadHandle * loadHandle, 
      * when they are build."
      */
 
-
     /*
      * First try the full path the user gave us.  This is particularly
      * important if the cwd is inside a vfs, and we are trying to load
      * using a relative path.
      */
     native = Tcl_FSGetNativePath(pathPtr);
-    handle = shl_load(native,
-		      BIND_DEFERRED|BIND_VERBOSE|DYNAMIC_PATH, 0L);
+    handle = shl_load(native, BIND_DEFERRED | BIND_VERBOSE | DYNAMIC_PATH, 0L);
 
     if (handle == NULL) {
-	/*
+        /*
 	 * Let the OS loader examine the binary search path for
 	 * whatever string the user gave us which hopefully refers
 	 * to a file on the binary path
 	 */
-	Tcl_DString ds;
-	native = Tcl_UtfToExternalDString(NULL, fileName, -1, &ds);
-	handle = shl_load(native,
-			  BIND_DEFERRED|BIND_VERBOSE|DYNAMIC_PATH, 0L);
-	Tcl_DStringFree(&ds);
+        Tcl_DString ds;
+        native = Tcl_UtfToExternalDString(NULL, fileName, -1, &ds);
+        handle = shl_load(native, BIND_DEFERRED | BIND_VERBOSE | DYNAMIC_PATH, 0L);
+        Tcl_DStringFree(&ds);
     }
 
     if (handle == NULL) {
-	Tcl_AppendResult(interp, "couldn't load file \"", fileName,
-		"\": ", Tcl_PosixError(interp), (char *) NULL);
-	return TCL_ERROR;
+        Tcl_AppendResult(interp, "couldn't load file \"", fileName, "\": ", Tcl_PosixError(interp),
+                         (char *)NULL);
+        return TCL_ERROR;
     }
-    *loadHandle = (Tcl_LoadHandle) handle;
+    *loadHandle = (Tcl_LoadHandle)handle;
     *unloadProcPtr = &TclpUnloadFile;
     return TCL_OK;
 }
@@ -108,11 +105,11 @@ TclpDlopen(Tcl_Interp * interp, Tcl_Obj * pathPtr, Tcl_LoadHandle * loadHandle, 
  *
  *----------------------------------------------------------------------
  */
-Tcl_PackageInitProc*
-TclpFindSymbol(Tcl_Interp * interp, Tcl_LoadHandle loadHandle, CONST char * symbol)
+Tcl_PackageInitProc *TclpFindSymbol(Tcl_Interp *interp, Tcl_LoadHandle loadHandle,
+                                    CONST char *symbol)
 {
     Tcl_DString newName;
-    Tcl_PackageInitProc *proc=NULL;
+    Tcl_PackageInitProc *proc = NULL;
     shl_t handle = (shl_t)loadHandle;
     /*
      * Some versions of the HP system software still use "_" at the
@@ -120,16 +117,15 @@ TclpFindSymbol(Tcl_Interp * interp, Tcl_LoadHandle loadHandle, CONST char * symb
      * forms of each name.
      */
 
-    if (shl_findsym(&handle, symbol, (short) TYPE_PROCEDURE, (void *) &proc)
-	    != 0) {
-	Tcl_DStringInit(&newName);
-	Tcl_DStringAppend(&newName, "_", 1);
-	Tcl_DStringAppend(&newName, symbol, -1);
-	if (shl_findsym(&handle, Tcl_DStringValue(&newName),
-		(short) TYPE_PROCEDURE, (void *) &proc) != 0) {
-	    proc = NULL;
-	}
-	Tcl_DStringFree(&newName);
+    if (shl_findsym(&handle, symbol, (short)TYPE_PROCEDURE, (void *)&proc) != 0) {
+        Tcl_DStringInit(&newName);
+        Tcl_DStringAppend(&newName, "_", 1);
+        Tcl_DStringAppend(&newName, symbol, -1);
+        if (shl_findsym(&handle, Tcl_DStringValue(&newName), (short)TYPE_PROCEDURE,
+                        (void *)&proc) != 0) {
+            proc = NULL;
+        }
+        Tcl_DStringFree(&newName);
     }
     return proc;
 }
@@ -152,12 +148,11 @@ TclpFindSymbol(Tcl_Interp * interp, Tcl_LoadHandle loadHandle, CONST char * symb
  *----------------------------------------------------------------------
  */
 
-void
-TclpUnloadFile(Tcl_LoadHandle loadHandle)
+void TclpUnloadFile(Tcl_LoadHandle loadHandle)
 {
     shl_t handle;
 
-    handle = (shl_t) loadHandle;
+    handle = (shl_t)loadHandle;
     shl_unload(handle);
 }
 
@@ -181,8 +176,7 @@ TclpUnloadFile(Tcl_LoadHandle loadHandle)
  *----------------------------------------------------------------------
  */
 
-int
-TclGuessPackageName(CONST char * fileName, Tcl_DString * bufPtr)
+int TclGuessPackageName(CONST char *fileName, Tcl_DString *bufPtr)
 {
     return 0;
 }

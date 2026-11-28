@@ -30,8 +30,8 @@
 #define TCL_WIN_STACK_THRESHOLD 0x2000
 
 #ifdef BUILD_tcl
-# undef TCL_STORAGE_CLASS
-# define TCL_STORAGE_CLASS DLLEXPORT
+#undef TCL_STORAGE_CLASS
+#define TCL_STORAGE_CLASS DLLEXPORT
 #endif
 
 /*
@@ -57,38 +57,36 @@ typedef union {
 typedef struct TclWinProcs {
     int useWide;
 
-    BOOL (WINAPI *buildCommDCBProc)(CONST TCHAR *, LPDCB);
+    BOOL(WINAPI *buildCommDCBProc)(CONST TCHAR *, LPDCB);
     TCHAR *(WINAPI *charLowerProc)(TCHAR *);
-    BOOL (WINAPI *copyFileProc)(CONST TCHAR *, CONST TCHAR *, BOOL);
-    BOOL (WINAPI *createDirectoryProc)(CONST TCHAR *, LPSECURITY_ATTRIBUTES);
-    HANDLE (WINAPI *createFileProc)(CONST TCHAR *, DWORD, DWORD,
-	    LPSECURITY_ATTRIBUTES, DWORD, DWORD, HANDLE);
-    BOOL (WINAPI *createProcessProc)(CONST TCHAR *, TCHAR *,
-	    LPSECURITY_ATTRIBUTES, LPSECURITY_ATTRIBUTES, BOOL, DWORD,
-	    LPVOID, CONST TCHAR *, LPSTARTUPINFOA, LPPROCESS_INFORMATION);
-    BOOL (WINAPI *deleteFileProc)(CONST TCHAR *);
-    HANDLE (WINAPI *findFirstFileProc)(CONST TCHAR *, WIN32_FIND_DATAT *);
-    BOOL (WINAPI *findNextFileProc)(HANDLE, WIN32_FIND_DATAT *);
-    BOOL (WINAPI *getComputerNameProc)(WCHAR *, LPDWORD);
-    DWORD (WINAPI *getCurrentDirectoryProc)(DWORD, WCHAR *);
-    DWORD (WINAPI *getFileAttributesProc)(CONST TCHAR *);
-    DWORD (WINAPI *getFullPathNameProc)(CONST TCHAR *, DWORD nBufferLength,
-	    WCHAR *, TCHAR **);
-    DWORD (WINAPI *getModuleFileNameProc)(HMODULE, WCHAR *, int);
-    DWORD (WINAPI *getShortPathNameProc)(CONST TCHAR *, WCHAR *, DWORD);
-    UINT (WINAPI *getTempFileNameProc)(CONST TCHAR *, CONST TCHAR *, UINT,
-	    WCHAR *);
-    DWORD (WINAPI *getTempPathProc)(DWORD, WCHAR *);
-    BOOL (WINAPI *getVolumeInformationProc)(CONST TCHAR *, WCHAR *, DWORD,
-	    LPDWORD, LPDWORD, LPDWORD, WCHAR *, DWORD);
-    HINSTANCE (WINAPI *loadLibraryProc)(CONST TCHAR *);
-    TCHAR (WINAPI *lstrcpyProc)(WCHAR *, CONST TCHAR *);
-    BOOL (WINAPI *moveFileProc)(CONST TCHAR *, CONST TCHAR *);
-    BOOL (WINAPI *removeDirectoryProc)(CONST TCHAR *);
-    DWORD (WINAPI *searchPathProc)(CONST TCHAR *, CONST TCHAR *,
-	    CONST TCHAR *, DWORD, WCHAR *, TCHAR **);
-    BOOL (WINAPI *setCurrentDirectoryProc)(CONST TCHAR *);
-    BOOL (WINAPI *setFileAttributesProc)(CONST TCHAR *, DWORD);
+    BOOL(WINAPI *copyFileProc)(CONST TCHAR *, CONST TCHAR *, BOOL);
+    BOOL(WINAPI *createDirectoryProc)(CONST TCHAR *, LPSECURITY_ATTRIBUTES);
+    HANDLE(WINAPI *createFileProc)(CONST TCHAR *, DWORD, DWORD, LPSECURITY_ATTRIBUTES, DWORD, DWORD,
+                                   HANDLE);
+    BOOL(WINAPI *createProcessProc)(CONST TCHAR *, TCHAR *, LPSECURITY_ATTRIBUTES,
+                                    LPSECURITY_ATTRIBUTES, BOOL, DWORD, LPVOID, CONST TCHAR *,
+                                    LPSTARTUPINFOA, LPPROCESS_INFORMATION);
+    BOOL(WINAPI *deleteFileProc)(CONST TCHAR *);
+    HANDLE(WINAPI *findFirstFileProc)(CONST TCHAR *, WIN32_FIND_DATAT *);
+    BOOL(WINAPI *findNextFileProc)(HANDLE, WIN32_FIND_DATAT *);
+    BOOL(WINAPI *getComputerNameProc)(WCHAR *, LPDWORD);
+    DWORD(WINAPI *getCurrentDirectoryProc)(DWORD, WCHAR *);
+    DWORD(WINAPI *getFileAttributesProc)(CONST TCHAR *);
+    DWORD(WINAPI *getFullPathNameProc)(CONST TCHAR *, DWORD nBufferLength, WCHAR *, TCHAR **);
+    DWORD(WINAPI *getModuleFileNameProc)(HMODULE, WCHAR *, int);
+    DWORD(WINAPI *getShortPathNameProc)(CONST TCHAR *, WCHAR *, DWORD);
+    UINT(WINAPI *getTempFileNameProc)(CONST TCHAR *, CONST TCHAR *, UINT, WCHAR *);
+    DWORD(WINAPI *getTempPathProc)(DWORD, WCHAR *);
+    BOOL(WINAPI *getVolumeInformationProc)(CONST TCHAR *, WCHAR *, DWORD, LPDWORD, LPDWORD, LPDWORD,
+                                           WCHAR *, DWORD);
+    HINSTANCE(WINAPI *loadLibraryProc)(CONST TCHAR *);
+    TCHAR(WINAPI *lstrcpyProc)(WCHAR *, CONST TCHAR *);
+    BOOL(WINAPI *moveFileProc)(CONST TCHAR *, CONST TCHAR *);
+    BOOL(WINAPI *removeDirectoryProc)(CONST TCHAR *);
+    DWORD(WINAPI *searchPathProc)(CONST TCHAR *, CONST TCHAR *, CONST TCHAR *, DWORD, WCHAR *,
+                                  TCHAR **);
+    BOOL(WINAPI *setCurrentDirectoryProc)(CONST TCHAR *);
+    BOOL(WINAPI *setFileAttributesProc)(CONST TCHAR *, DWORD);
     /*
      * These two function pointers will only be set when
      * Tcl_FindExecutable is called.  If you don't ever call that
@@ -96,17 +94,13 @@ typedef struct TclWinProcs {
      * functions through these null pointers.  That is not a bug in Tcl
      * -- Tcl_FindExecutable is obligatory in recent Tcl releases.
      */
-    BOOL (WINAPI *getFileAttributesExProc)(CONST TCHAR *,
-	    GET_FILEEX_INFO_LEVELS, LPVOID);
-    BOOL (WINAPI *createHardLinkProc)(CONST TCHAR*, CONST TCHAR*,
-				      LPSECURITY_ATTRIBUTES);
+    BOOL(WINAPI *getFileAttributesExProc)(CONST TCHAR *, GET_FILEEX_INFO_LEVELS, LPVOID);
+    BOOL(WINAPI *createHardLinkProc)(CONST TCHAR *, CONST TCHAR *, LPSECURITY_ATTRIBUTES);
 
-    INT (__cdecl *utimeProc)(CONST TCHAR*, struct _utimbuf *);
+    INT(__cdecl *utimeProc)(CONST TCHAR *, struct _utimbuf *);
     /* These two are also NULL at start; see comment above */
-    HANDLE (WINAPI *findFirstFileExProc)(CONST TCHAR*, UINT,
-					 LPVOID, UINT,
-					 LPVOID, DWORD);
-    BOOL (WINAPI *getVolumeNameForVMPProc)(CONST TCHAR*, TCHAR*, DWORD);
+    HANDLE(WINAPI *findFirstFileExProc)(CONST TCHAR *, UINT, LPVOID, UINT, LPVOID, DWORD);
+    BOOL(WINAPI *getVolumeNameForVMPProc)(CONST TCHAR *, TCHAR *, DWORD);
 } TclWinProcs;
 
 EXTERN TclWinProcs *tclWinProcs;
@@ -116,20 +110,18 @@ EXTERN TclWinProcs *tclWinProcs;
  * stubs table.
  */
 
-EXTERN void		TclWinEncodingsCleanup();
-EXTERN void		TclWinResetInterfaceEncodings();
-EXTERN void		TclWinInit(HINSTANCE hInst);
-EXTERN int              TclWinSymLinkCopyDirectory(CONST TCHAR* LinkOriginal,
-						   CONST TCHAR* LinkCopy);
-EXTERN int              TclWinSymLinkDelete(CONST TCHAR* LinkOriginal,
-					    int linkOnly);
+EXTERN void TclWinEncodingsCleanup();
+EXTERN void TclWinResetInterfaceEncodings();
+EXTERN void TclWinInit(HINSTANCE hInst);
+EXTERN int TclWinSymLinkCopyDirectory(CONST TCHAR *LinkOriginal, CONST TCHAR *LinkCopy);
+EXTERN int TclWinSymLinkDelete(CONST TCHAR *LinkOriginal, int linkOnly);
 EXTERN char TclWinDriveLetterForVolMountPoint(CONST WCHAR *mountPoint);
 #if defined(TCL_THREADS) && defined(USE_THREAD_ALLOC)
-EXTERN void		TclWinFreeAllocCache(void);
-EXTERN void		TclFreeAllocCache(void *);
-EXTERN Tcl_Mutex	*TclpNewAllocMutex(void);
-EXTERN void		*TclpGetAllocCache(void);
-EXTERN void		TclpSetAllocCache(void *);
+EXTERN void TclWinFreeAllocCache(void);
+EXTERN void TclFreeAllocCache(void *);
+EXTERN Tcl_Mutex *TclpNewAllocMutex(void);
+EXTERN void *TclpGetAllocCache(void);
+EXTERN void TclpSetAllocCache(void *);
 #endif /* TCL_THREADS */
 
 /* Needed by tclWinFile.c and tclWinFCmd.c */
@@ -139,7 +131,7 @@ EXTERN void		TclpSetAllocCache(void *);
 
 #include "tclIntPlatDecls.h"
 
-# undef TCL_STORAGE_CLASS
-# define TCL_STORAGE_CLASS DLLIMPORT
+#undef TCL_STORAGE_CLASS
+#define TCL_STORAGE_CLASS DLLIMPORT
 
-#endif	/* _TCLWININT */
+#endif /* _TCLWININT */

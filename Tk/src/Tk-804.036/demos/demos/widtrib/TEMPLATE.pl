@@ -3,15 +3,15 @@
 use vars qw/$TOP/;
 
 sub TEMPLATE {
-    my($demo) = @_;
-    $TOP = $MW->WidgetDemo(
+    my ($demo) = @_;
+    $TOP = $MW->WidgetDemo (
         -name             => $demo,
         -text             => 'Learn how to write a widget demonstration!',
-	-geometry_manager => 'grid',
+        -geometry_manager => 'grid',
         -title            => 'WidgetDemo Example',
         -iconname         => 'WidgetDemo',
     );
-    $TOP->Label(-text => 'Click "See Code".')->grid;
+    $TOP->Label ( -text => 'Click "See Code".' )->grid;
 }
 __END__
 

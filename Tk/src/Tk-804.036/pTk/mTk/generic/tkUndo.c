@@ -24,7 +24,7 @@
  *    None.
  */
 
-void TkUndoPushStack (TkUndoAtom ** stack, TkUndoAtom * elem)
+void TkUndoPushStack(TkUndoAtom **stack, TkUndoAtom *elem)
 {
     elem->next = *stack;
     *stack = elem;
@@ -42,11 +42,11 @@ void TkUndoPushStack (TkUndoAtom ** stack, TkUndoAtom * elem)
  *    None.
  */
 
-TkUndoAtom * TkUndoPopStack (TkUndoAtom ** stack)
+TkUndoAtom *TkUndoPopStack(TkUndoAtom **stack)
 {
-    TkUndoAtom * elem = NULL;
-    if (*stack != NULL ) {
-        elem   = *stack;
+    TkUndoAtom *elem = NULL;
+    if (*stack != NULL) {
+        elem = *stack;
         *stack = elem->next;
     }
     return elem;
@@ -64,14 +64,14 @@ TkUndoAtom * TkUndoPopStack (TkUndoAtom ** stack)
  *    None.
  */
 
-int TkUndoInsertSeparator (TkUndoAtom ** stack)
+int TkUndoInsertSeparator(TkUndoAtom **stack)
 {
-    TkUndoAtom * separator;
+    TkUndoAtom *separator;
 
-    if ( *stack != NULL && (*stack)->type != TK_UNDO_SEPARATOR ) {
-        separator = (TkUndoAtom *) ckalloc(sizeof(TkUndoAtom));
+    if (*stack != NULL && (*stack)->type != TK_UNDO_SEPARATOR) {
+        separator = (TkUndoAtom *)ckalloc(sizeof(TkUndoAtom));
         separator->type = TK_UNDO_SEPARATOR;
-        TkUndoPushStack(stack,separator);
+        TkUndoPushStack(stack, separator);
         return 1;
     } else {
         return 0;
@@ -89,12 +89,12 @@ int TkUndoInsertSeparator (TkUndoAtom ** stack)
  *    None.
  */
 
-void TkUndoClearStack (TkUndoAtom ** stack)
+void TkUndoClearStack(TkUndoAtom **stack)
 {
-    TkUndoAtom * elem;
+    TkUndoAtom *elem;
 
-    while ( (elem = TkUndoPopStack(stack)) ) {
-        if ( elem->type != TK_UNDO_SEPARATOR ) {
+    while ((elem = TkUndoPopStack(stack))) {
+        if (elem->type != TK_UNDO_SEPARATOR) {
             Tcl_DecrRefCount(elem->apply);
             Tcl_DecrRefCount(elem->revert);
         }
@@ -115,24 +115,24 @@ void TkUndoClearStack (TkUndoAtom ** stack)
  *    None.
  */
 
-void TkUndoPushAction (TkUndoRedoStack * stack, Tcl_DString * actionScript, Tcl_DString * revertScript)
+void TkUndoPushAction(TkUndoRedoStack *stack, Tcl_DString *actionScript, Tcl_DString *revertScript)
 {
-    TkUndoAtom * atom;
+    TkUndoAtom *atom;
 
-    atom = (TkUndoAtom *) ckalloc(sizeof(TkUndoAtom));
+    atom = (TkUndoAtom *)ckalloc(sizeof(TkUndoAtom));
     atom->type = TK_UNDO_ACTION;
 
-    atom->apply = Tcl_NewStringObj(Tcl_DStringValue(actionScript),Tcl_DStringLength(actionScript));
+    atom->apply = Tcl_NewStringObj(Tcl_DStringValue(actionScript), Tcl_DStringLength(actionScript));
     Tcl_IncrRefCount(atom->apply);
 
-    atom->revert = Tcl_NewStringObj(Tcl_DStringValue(revertScript),Tcl_DStringLength(revertScript));
+    atom->revert =
+        Tcl_NewStringObj(Tcl_DStringValue(revertScript), Tcl_DStringLength(revertScript));
     Tcl_IncrRefCount(atom->revert);
 
     TkUndoPushStack(&(stack->undoStack), atom);
     TkUndoClearStack(&(stack->redoStack));
 }
 
-
 /*
  * TkUndoInitStack
  *    Initialize a new undo/redo stack
@@ -144,19 +144,18 @@ void TkUndoPushAction (TkUndoRedoStack * stack, Tcl_DString * actionScript, Tcl_
  *    None.
  */
 
-TkUndoRedoStack * TkUndoInitStack (Tcl_Interp * interp, int maxdepth)
+TkUndoRedoStack *TkUndoInitStack(Tcl_Interp *interp, int maxdepth)
 {
-    TkUndoRedoStack * stack;      /* An Undo/Redo stack */
-    stack = (TkUndoRedoStack *) ckalloc(sizeof(TkUndoRedoStack));
+    TkUndoRedoStack *stack; /* An Undo/Redo stack */
+    stack = (TkUndoRedoStack *)ckalloc(sizeof(TkUndoRedoStack));
     stack->undoStack = NULL;
     stack->redoStack = NULL;
-    stack->interp    = interp;
-    stack->maxdepth  = maxdepth;
-    stack->depth     = 0;
+    stack->interp = interp;
+    stack->maxdepth = maxdepth;
+    stack->depth = 0;
     return stack;
 }
 
-
 /*
  * TkUndoInitStack
  *    Initialize a new undo/redo stack
@@ -168,10 +167,10 @@ TkUndoRedoStack * TkUndoInitStack (Tcl_Interp * interp, int maxdepth)
  *    None.
  */
 
-void TkUndoSetDepth (TkUndoRedoStack * stack, int maxdepth)
+void TkUndoSetDepth(TkUndoRedoStack *stack, int maxdepth)
 {
-    TkUndoAtom * elem;
-    TkUndoAtom * prevelem;
+    TkUndoAtom *elem;
+    TkUndoAtom *prevelem;
     int sepNumber = 0;
 
     stack->maxdepth = maxdepth;
@@ -181,23 +180,22 @@ void TkUndoSetDepth (TkUndoRedoStack * stack, int maxdepth)
            elements on the stack */
         elem = stack->undoStack;
         prevelem = NULL;
-        while ( sepNumber <= stack->maxdepth ) {
-            if (elem != NULL && (elem->type == TK_UNDO_SEPARATOR) ) {
+        while (sepNumber <= stack->maxdepth) {
+            if (elem != NULL && (elem->type == TK_UNDO_SEPARATOR)) {
                 sepNumber++;
             }
             prevelem = elem;
             elem = elem->next;
         }
         prevelem->next = NULL;
-        while ( elem ) {
-           prevelem = elem;
-           elem = elem->next;
-           ckfree((char *) elem);
+        while (elem) {
+            prevelem = elem;
+            elem = elem->next;
+            ckfree((char *)elem);
         }
         stack->depth = stack->maxdepth;
     }
 }
-
 
 /*
  * TkUndoClearStacks
@@ -210,13 +208,12 @@ void TkUndoSetDepth (TkUndoRedoStack * stack, int maxdepth)
  *    None.
  */
 
-void TkUndoClearStacks (TkUndoRedoStack * stack)
+void TkUndoClearStacks(TkUndoRedoStack *stack)
 {
     TkUndoClearStack(&(stack->undoStack));
     TkUndoClearStack(&(stack->redoStack));
     stack->depth = 0;
 }
-
 
 /*
  * TkUndoFreeStack
@@ -230,13 +227,12 @@ void TkUndoClearStacks (TkUndoRedoStack * stack)
  *    None.
  */
 
-void TkUndoFreeStack (TkUndoRedoStack * stack)
+void TkUndoFreeStack(TkUndoRedoStack *stack)
 {
-   TkUndoClearStacks(stack);
-/*   ckfree((TkUndoRedoStack *) stack); */
-   ckfree((char *) stack);
+    TkUndoClearStacks(stack);
+    /*   ckfree((TkUndoRedoStack *) stack); */
+    ckfree((char *)stack);
 }
-
 
 /*
  * TkUndoInsertUndoSeparator --
@@ -250,17 +246,17 @@ void TkUndoFreeStack (TkUndoRedoStack * stack)
  *    None.
  */
 
-void TkUndoInsertUndoSeparator (TkUndoRedoStack * stack)
+void TkUndoInsertUndoSeparator(TkUndoRedoStack *stack)
 {
-/*    TkUndoAtom * elem;
+    /*    TkUndoAtom * elem;
     TkUndoAtom * prevelem;
     int sepNumber = 0;
 */
 
-    if ( TkUndoInsertSeparator(&(stack->undoStack)) ) {
+    if (TkUndoInsertSeparator(&(stack->undoStack))) {
         ++(stack->depth);
-        TkUndoSetDepth(stack,stack->maxdepth);
-/*        if ((stack->maxdepth > 0) && (stack->depth > stack->maxdepth)) {
+        TkUndoSetDepth(stack, stack->maxdepth);
+        /*        if ((stack->maxdepth > 0) && (stack->depth > stack->maxdepth)) {
             elem = stack->undoStack;
             prevelem = NULL;
             while ( sepNumber < stack->depth ) {
@@ -281,7 +277,6 @@ void TkUndoInsertUndoSeparator (TkUndoRedoStack * stack)
     }
 }
 
-
 /*
  * TkUndoRevert --
  *    Undo a compound action on the stack.
@@ -293,9 +288,9 @@ void TkUndoInsertUndoSeparator (TkUndoRedoStack * stack)
  *    None.
  */
 
-int TkUndoRevert (TkUndoRedoStack * stack)
+int TkUndoRevert(TkUndoRedoStack *stack)
 {
-    TkUndoAtom * elem;
+    TkUndoAtom *elem;
 
     /* insert a separator on the undo and the redo stack */
 
@@ -306,19 +301,19 @@ int TkUndoRevert (TkUndoRedoStack * stack)
 
     elem = TkUndoPopStack(&(stack->undoStack));
 
-    if ( elem == NULL ) {
+    if (elem == NULL) {
         return TCL_ERROR;
     }
 
-    if ( ( elem != NULL ) && ( elem->type == TK_UNDO_SEPARATOR ) ) {
-        ckfree((char *) elem);
+    if ((elem != NULL) && (elem->type == TK_UNDO_SEPARATOR)) {
+        ckfree((char *)elem);
         elem = TkUndoPopStack(&(stack->undoStack));
     }
 
-    while ( elem && (elem->type != TK_UNDO_SEPARATOR) ) {
-        Tcl_EvalObjEx(stack->interp,elem->revert,TCL_EVAL_GLOBAL);
+    while (elem && (elem->type != TK_UNDO_SEPARATOR)) {
+        Tcl_EvalObjEx(stack->interp, elem->revert, TCL_EVAL_GLOBAL);
 
-        TkUndoPushStack(&(stack->redoStack),elem);
+        TkUndoPushStack(&(stack->redoStack), elem);
         elem = TkUndoPopStack(&(stack->undoStack));
     }
 
@@ -331,7 +326,6 @@ int TkUndoRevert (TkUndoRedoStack * stack)
     return TCL_OK;
 }
 
-
 /*
  * TkUndoApply --
  *    Redo a compound action on the stack.
@@ -343,7 +337,7 @@ int TkUndoRevert (TkUndoRedoStack * stack)
  *    None.
  */
 
-int TkUndoApply (TkUndoRedoStack * stack)
+int TkUndoApply(TkUndoRedoStack *stack)
 {
     TkUndoAtom *elem;
 
@@ -355,17 +349,17 @@ int TkUndoApply (TkUndoRedoStack * stack)
 
     elem = TkUndoPopStack(&(stack->redoStack));
 
-    if ( elem == NULL ) {
-       return TCL_ERROR;
+    if (elem == NULL) {
+        return TCL_ERROR;
     }
 
-    if ( ( elem != NULL ) && ( elem->type == TK_UNDO_SEPARATOR ) ) {
-        ckfree((char *) elem);
+    if ((elem != NULL) && (elem->type == TK_UNDO_SEPARATOR)) {
+        ckfree((char *)elem);
         elem = TkUndoPopStack(&(stack->redoStack));
     }
 
-    while ( elem && (elem->type != TK_UNDO_SEPARATOR) ) {
-        Tcl_EvalObjEx(stack->interp,elem->apply,TCL_EVAL_GLOBAL);
+    while (elem && (elem->type != TK_UNDO_SEPARATOR)) {
+        Tcl_EvalObjEx(stack->interp, elem->apply, TCL_EVAL_GLOBAL);
 
         TkUndoPushStack(&(stack->undoStack), elem);
         elem = TkUndoPopStack(&(stack->redoStack));
@@ -379,5 +373,3 @@ int TkUndoApply (TkUndoRedoStack * stack)
 
     return TCL_OK;
 }
-
-

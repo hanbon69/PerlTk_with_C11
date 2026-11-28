@@ -29,20 +29,23 @@ VFUNC(int,XBell,V_XBell,_ANSI_ARGS_((Display *, int)))
 #endif /* #ifndef XBell */
 
 #ifndef XChangeGC
-VFUNC(int,XChangeGC,V_XChangeGC,_ANSI_ARGS_(( Display*, GC, unsigned long, XGCValues *)))
+VFUNC(int,XChangeGC,V_XChangeGC,_ANSI_ARGS_((Display *, GC, unsigned long, XGCValues *)))
 #endif /* #ifndef XChangeGC */
 
 #ifndef XChangeProperty
-VFUNC(int,XChangeProperty,V_XChangeProperty,_ANSI_ARGS_((Display *, Window, Atom, Atom, int, int, const unsigned char *, int)))
+VFUNC(int,XChangeProperty,V_XChangeProperty,_ANSI_ARGS_((Display *, Window, Atom, Atom, int, int,
+                                        const unsigned char *, int)))
 #endif /* #ifndef XChangeProperty */
 
 #ifndef XChangeWindowAttributes
-VFUNC(int,XChangeWindowAttributes,V_XChangeWindowAttributes,_ANSI_ARGS_((Display *, Window, long unsigned int, XSetWindowAttributes *)))
+VFUNC(int,XChangeWindowAttributes,V_XChangeWindowAttributes,_ANSI_ARGS_((Display *, Window, long unsigned int,
+                                                XSetWindowAttributes *)))
 #endif /* #ifndef XChangeWindowAttributes */
 
 #ifndef DO_X_EXCLUDE
 #ifndef XCheckIfEvent
-VFUNC(int,XCheckIfEvent,V_XCheckIfEvent,_ANSI_ARGS_((Display *, XEvent *, int (*) (Display *, XEvent *, char *), char *)))
+VFUNC(int,XCheckIfEvent,V_XCheckIfEvent,_ANSI_ARGS_((Display *, XEvent *, int (*)(Display *, XEvent *, char *),
+                                      char *)))
 #endif /* #ifndef XCheckIfEvent */
 #endif /* !DO_X_EXCLUDE */
 
@@ -73,15 +76,18 @@ VFUNC(int,XConvertSelection,V_XConvertSelection,_ANSI_ARGS_((Display *, Atom, At
 #endif /* !DO_X_EXCLUDE */
 
 #ifndef XCopyArea
-VFUNC(int,XCopyArea,V_XCopyArea,_ANSI_ARGS_((Display *, Drawable, Drawable, GC, int, int, unsigned int, unsigned int, int, int)))
+VFUNC(int,XCopyArea,V_XCopyArea,_ANSI_ARGS_((Display *, Drawable, Drawable, GC, int, int, unsigned int,
+                                  unsigned int, int, int)))
 #endif /* #ifndef XCopyArea */
 
 #ifndef XCopyPlane
-VFUNC(int,XCopyPlane,V_XCopyPlane,_ANSI_ARGS_((Display *, Drawable, Drawable, GC, int, int, unsigned int, unsigned int, int, int, long unsigned int)))
+VFUNC(int,XCopyPlane,V_XCopyPlane,_ANSI_ARGS_((Display *, Drawable, Drawable, GC, int, int, unsigned int,
+                                   unsigned int, int, int, long unsigned int)))
 #endif /* #ifndef XCopyPlane */
 
 #ifndef XCreateBitmapFromData
-VFUNC(Pixmap,XCreateBitmapFromData,V_XCreateBitmapFromData,_ANSI_ARGS_((Display *, Drawable, const char *, unsigned int, unsigned int)))
+VFUNC(Pixmap,XCreateBitmapFromData,V_XCreateBitmapFromData,_ANSI_ARGS_((Display *, Drawable, const char *, unsigned int,
+                                                 unsigned int)))
 #endif /* #ifndef XCreateBitmapFromData */
 
 #ifndef XCreateColormap
@@ -93,15 +99,18 @@ VFUNC(GC,XCreateGC,V_XCreateGC,_ANSI_ARGS_((Display *, Drawable, long unsigned i
 #endif /* #ifndef XCreateGC */
 
 #ifndef XCreateGlyphCursor
-VFUNC(Cursor,XCreateGlyphCursor,V_XCreateGlyphCursor,_ANSI_ARGS_((Display *, Font, Font, unsigned int, unsigned int, XColor const *, XColor const *)))
+VFUNC(Cursor,XCreateGlyphCursor,V_XCreateGlyphCursor,_ANSI_ARGS_((Display *, Font, Font, unsigned int, unsigned int,
+                                              XColor const *, XColor const *)))
 #endif /* #ifndef XCreateGlyphCursor */
 
 #ifndef XCreateImage
-VFUNC(XImage *,XCreateImage,V_XCreateImage,_ANSI_ARGS_((Display *, Visual *, unsigned int, int, int, char *, unsigned int, unsigned int, int, int)))
+VFUNC(XImage *,XCreateImage,V_XCreateImage,_ANSI_ARGS_((Display *, Visual *, unsigned int, int, int, char *,
+                                         unsigned int, unsigned int, int, int)))
 #endif /* #ifndef XCreateImage */
 
 #ifndef XCreatePixmapCursor
-VFUNC(Cursor,XCreatePixmapCursor,V_XCreatePixmapCursor,_ANSI_ARGS_((Display *, Pixmap, Pixmap, XColor *, XColor *, unsigned int, unsigned int)))
+VFUNC(Cursor,XCreatePixmapCursor,V_XCreatePixmapCursor,_ANSI_ARGS_((Display *, Pixmap, Pixmap, XColor *, XColor *,
+                                               unsigned int, unsigned int)))
 #endif /* #ifndef XCreatePixmapCursor */
 
 #ifndef DO_X_EXCLUDE
@@ -112,7 +121,9 @@ VFUNC(Region,XCreateRegion,V_XCreateRegion,_ANSI_ARGS_((void)))
 
 #ifndef DO_X_EXCLUDE
 #ifndef XCreateWindow
-VFUNC(Window,XCreateWindow,V_XCreateWindow,_ANSI_ARGS_((Display *, Window, int, int, unsigned int, unsigned int, unsigned int, int, unsigned int, Visual *, long unsigned int, XSetWindowAttributes *)))
+VFUNC(Window,XCreateWindow,V_XCreateWindow,_ANSI_ARGS_((Display *, Window, int, int, unsigned int, unsigned int,
+                                         unsigned int, int, unsigned int, Visual *,
+                                         long unsigned int, XSetWindowAttributes *)))
 #endif /* #ifndef XCreateWindow */
 #endif /* !DO_X_EXCLUDE */
 
@@ -159,7 +170,8 @@ VFUNC(int,XDestroyWindow,V_XDestroyWindow,_ANSI_ARGS_((Display *, Window)))
 #endif /* #ifndef XDestroyWindow */
 
 #ifndef XDrawArc
-VFUNC(int,XDrawArc,V_XDrawArc,_ANSI_ARGS_((Display *, Drawable, GC, int, int, unsigned int, unsigned int, int, int)))
+VFUNC(int,XDrawArc,V_XDrawArc,_ANSI_ARGS_((Display *, Drawable, GC, int, int, unsigned int, unsigned int, int,
+                                 int)))
 #endif /* #ifndef XDrawArc */
 
 #ifndef DO_X_EXCLUDE
@@ -177,11 +189,12 @@ VFUNC(int,XDrawLines,V_XDrawLines,_ANSI_ARGS_((Display *, Drawable, GC, XPoint *
 #endif /* #ifndef XDrawLines */
 
 #ifndef XDrawPoints
-VFUNC(int,XDrawPoints,V_XDrawPoints,_ANSI_ARGS_(( Display*, Drawable, GC, XPoint*, int, int)))
+VFUNC(int,XDrawPoints,V_XDrawPoints,_ANSI_ARGS_((Display *, Drawable, GC, XPoint *, int, int)))
 #endif /* #ifndef XDrawPoints */
 
 #ifndef XDrawRectangle
-VFUNC(int,XDrawRectangle,V_XDrawRectangle,_ANSI_ARGS_((Display *, Drawable, GC, int, int, unsigned int, unsigned int)))
+VFUNC(int,XDrawRectangle,V_XDrawRectangle,_ANSI_ARGS_((Display *, Drawable, GC, int, int, unsigned int,
+                                       unsigned int)))
 #endif /* #ifndef XDrawRectangle */
 
 #ifndef DO_X_EXCLUDE
@@ -197,7 +210,8 @@ VFUNC(int,XEventsQueued,V_XEventsQueued,_ANSI_ARGS_((Display *, int)))
 #endif /* !DO_X_EXCLUDE */
 
 #ifndef XFillArc
-VFUNC(int,XFillArc,V_XFillArc,_ANSI_ARGS_((Display *, Drawable, GC, int, int, unsigned int, unsigned int, int, int)))
+VFUNC(int,XFillArc,V_XFillArc,_ANSI_ARGS_((Display *, Drawable, GC, int, int, unsigned int, unsigned int, int,
+                                 int)))
 #endif /* #ifndef XFillArc */
 
 #ifndef XFillPolygon
@@ -205,7 +219,8 @@ VFUNC(int,XFillPolygon,V_XFillPolygon,_ANSI_ARGS_((Display *, Drawable, GC, XPoi
 #endif /* #ifndef XFillPolygon */
 
 #ifndef XFillRectangle
-VFUNC(int,XFillRectangle,V_XFillRectangle,_ANSI_ARGS_((Display *, Drawable, GC, int, int, unsigned int, unsigned int)))
+VFUNC(int,XFillRectangle,V_XFillRectangle,_ANSI_ARGS_((Display *, Drawable, GC, int, int, unsigned int,
+                                       unsigned int)))
 #endif /* #ifndef XFillRectangle */
 
 #ifndef XFillRectangles
@@ -225,7 +240,8 @@ VFUNC(int,XFreeColormap,V_XFreeColormap,_ANSI_ARGS_((Display *, Colormap)))
 #endif /* #ifndef XFreeColormap */
 
 #ifndef XFreeColors
-VFUNC(int,XFreeColors,V_XFreeColors,_ANSI_ARGS_((Display *, Colormap, long unsigned int *, int, long unsigned int)))
+VFUNC(int,XFreeColors,V_XFreeColors,_ANSI_ARGS_((Display *, Colormap, long unsigned int *, int,
+                                    long unsigned int)))
 #endif /* #ifndef XFreeColors */
 
 #ifndef XFreeCursor
@@ -267,11 +283,13 @@ VFUNC(int,XGetFontProperty,V_XGetFontProperty,_ANSI_ARGS_((XFontStruct *, Atom, 
 #endif /* !DO_X_EXCLUDE */
 
 #ifndef XGetGeometry
-VFUNC(int,XGetGeometry,V_XGetGeometry,_ANSI_ARGS_((Display *, Drawable, Window *, int *, int *, unsigned int *, unsigned int *, unsigned int *, unsigned int *)))
+VFUNC(int,XGetGeometry,V_XGetGeometry,_ANSI_ARGS_((Display *, Drawable, Window *, int *, int *, unsigned int *,
+                                     unsigned int *, unsigned int *, unsigned int *)))
 #endif /* #ifndef XGetGeometry */
 
 #ifndef XGetImage
-VFUNC(XImage *,XGetImage,V_XGetImage,_ANSI_ARGS_((Display *, Drawable, int, int, unsigned int, unsigned int, long unsigned int, int)))
+VFUNC(XImage *,XGetImage,V_XGetImage,_ANSI_ARGS_((Display *, Drawable, int, int, unsigned int, unsigned int,
+                                      long unsigned int, int)))
 #endif /* #ifndef XGetImage */
 
 #ifndef XGetInputFocus
@@ -301,7 +319,9 @@ VFUNC(int,XGetWindowAttributes,V_XGetWindowAttributes,_ANSI_ARGS_((Display *, Wi
 #endif /* #ifndef XGetWindowAttributes */
 
 #ifndef XGetWindowProperty
-VFUNC(int,XGetWindowProperty,V_XGetWindowProperty,_ANSI_ARGS_((Display *, Window, Atom, long int, long int, int, Atom, Atom *, int *, long unsigned int *, long unsigned int *, unsigned char **)))
+VFUNC(int,XGetWindowProperty,V_XGetWindowProperty,_ANSI_ARGS_((Display *, Window, Atom, long int, long int, int, Atom,
+                                           Atom *, int *, long unsigned int *, long unsigned int *,
+                                           unsigned char **)))
 #endif /* #ifndef XGetWindowProperty */
 
 #ifndef XGrabKeyboard
@@ -309,7 +329,8 @@ VFUNC(int,XGrabKeyboard,V_XGrabKeyboard,_ANSI_ARGS_((Display *, Window, int, int
 #endif /* #ifndef XGrabKeyboard */
 
 #ifndef XGrabPointer
-VFUNC(int,XGrabPointer,V_XGrabPointer,_ANSI_ARGS_((Display *, Window, int, unsigned int, int, int, Window, Cursor, Time)))
+VFUNC(int,XGrabPointer,V_XGrabPointer,_ANSI_ARGS_((Display *, Window, int, unsigned int, int, int, Window, Cursor,
+                                     Time)))
 #endif /* #ifndef XGrabPointer */
 
 #ifndef XGrabServer
@@ -340,7 +361,7 @@ VFUNC(char *,XKeysymToString,V_XKeysymToString,_ANSI_ARGS_((KeySym)))
 
 #ifndef DO_X_EXCLUDE
 #ifndef XListFonts
-VFUNC(char **,XListFonts,V_XListFonts,_ANSI_ARGS_(( Display*, const char *, int, int *)))
+VFUNC(char **,XListFonts,V_XListFonts,_ANSI_ARGS_((Display *, const char *, int, int *)))
 #endif /* #ifndef XListFonts */
 #endif /* !DO_X_EXCLUDE */
 
@@ -414,7 +435,8 @@ VFUNC(int,XPutBackEvent,V_XPutBackEvent,_ANSI_ARGS_((Display *, XEvent *)))
 
 #ifndef DO_X_EXCLUDE
 #ifndef XPutImage
-VFUNC(int,XPutImage,V_XPutImage,_ANSI_ARGS_((Display *, Drawable, GC, XImage *, int, int, int, int, unsigned int, unsigned int)))
+VFUNC(int,XPutImage,V_XPutImage,_ANSI_ARGS_((Display *, Drawable, GC, XImage *, int, int, int, int,
+                                  unsigned int, unsigned int)))
 #endif /* #ifndef XPutImage */
 #endif /* !DO_X_EXCLUDE */
 
@@ -423,11 +445,13 @@ VFUNC(int,XQueryColors,V_XQueryColors,_ANSI_ARGS_((Display *, Colormap, XColor *
 #endif /* #ifndef XQueryColors */
 
 #ifndef XQueryPointer
-VFUNC(int,XQueryPointer,V_XQueryPointer,_ANSI_ARGS_((Display *, Window, Window *, Window *, int *, int *, int *, int *, unsigned int *)))
+VFUNC(int,XQueryPointer,V_XQueryPointer,_ANSI_ARGS_((Display *, Window, Window *, Window *, int *, int *, int *,
+                                      int *, unsigned int *)))
 #endif /* #ifndef XQueryPointer */
 
 #ifndef XQueryTree
-VFUNC(int,XQueryTree,V_XQueryTree,_ANSI_ARGS_((Display *, Window, Window *, Window *, Window **, unsigned int *)))
+VFUNC(int,XQueryTree,V_XQueryTree,_ANSI_ARGS_((Display *, Window, Window *, Window *, Window **,
+                                   unsigned int *)))
 #endif /* #ifndef XQueryTree */
 
 #ifndef XRaiseWindow
@@ -436,12 +460,13 @@ VFUNC(int,XRaiseWindow,V_XRaiseWindow,_ANSI_ARGS_((Display *, Window)))
 
 #ifndef DO_X_EXCLUDE
 #ifndef XReadBitmapFile
-VFUNC(int,XReadBitmapFile,V_XReadBitmapFile,_ANSI_ARGS_((Display *, Drawable, const char *, unsigned int *, unsigned int *, Pixmap *, int *, int *)))
+VFUNC(int,XReadBitmapFile,V_XReadBitmapFile,_ANSI_ARGS_((Display *, Drawable, const char *, unsigned int *,
+                                        unsigned int *, Pixmap *, int *, int *)))
 #endif /* #ifndef XReadBitmapFile */
 #endif /* !DO_X_EXCLUDE */
 
 #ifndef XRectInRegion
-VFUNC(int,XRectInRegion,V_XRectInRegion,_ANSI_ARGS_((Region,int,int,unsigned,unsigned)))
+VFUNC(int,XRectInRegion,V_XRectInRegion,_ANSI_ARGS_((Region, int, int, unsigned, unsigned)))
 #endif /* #ifndef XRectInRegion */
 
 #ifndef XRefreshKeyboardMapping
@@ -596,7 +621,8 @@ VFUNC(int,XSync,V_XSync,_ANSI_ARGS_((Display *, int)))
 
 #ifndef DO_X_EXCLUDE
 #ifndef XTextExtents
-VFUNC(int,XTextExtents,V_XTextExtents,_ANSI_ARGS_((XFontStruct *, const char *, int, int *, int *, int *, XCharStruct *)))
+VFUNC(int,XTextExtents,V_XTextExtents,_ANSI_ARGS_((XFontStruct *, const char *, int, int *, int *, int *,
+                                     XCharStruct *)))
 #endif /* #ifndef XTextExtents */
 #endif /* !DO_X_EXCLUDE */
 
@@ -607,7 +633,8 @@ VFUNC(int,XTextWidth,V_XTextWidth,_ANSI_ARGS_((XFontStruct *, const char *, int)
 #endif /* !DO_X_EXCLUDE */
 
 #ifndef XTranslateCoordinates
-VFUNC(int,XTranslateCoordinates,V_XTranslateCoordinates,_ANSI_ARGS_((Display *, Window, Window, int, int, int *, int *, Window *)))
+VFUNC(int,XTranslateCoordinates,V_XTranslateCoordinates,_ANSI_ARGS_((Display *, Window, Window, int, int, int *, int *,
+                                              Window *)))
 #endif /* #ifndef XTranslateCoordinates */
 
 #ifndef XUngrabKeyboard
@@ -638,7 +665,8 @@ VFUNC(VisualID,XVisualIDFromVisual,V_XVisualIDFromVisual,_ANSI_ARGS_((Visual *))
 
 #ifndef DO_X_EXCLUDE
 #ifndef XWarpPointer
-VFUNC(int,XWarpPointer,V_XWarpPointer,_ANSI_ARGS_(( Display *, Window, Window, int, int, unsigned int, unsigned int, int, int )))
+VFUNC(int,XWarpPointer,V_XWarpPointer,_ANSI_ARGS_((Display *, Window, Window, int, int, unsigned int,
+                                     unsigned int, int, int)))
 #endif /* #ifndef XWarpPointer */
 #endif /* !DO_X_EXCLUDE */
 
@@ -651,7 +679,7 @@ VFUNC(int,XWithdrawWindow,V_XWithdrawWindow,_ANSI_ARGS_((Display *, Window, int)
 #endif /* #ifndef XWithdrawWindow */
 
 #ifndef _XInitImageFuncPtrs
-VFUNC(int,_XInitImageFuncPtrs,V__XInitImageFuncPtrs,_ANSI_ARGS_((XImage *image)))
+VFUNC(int,_XInitImageFuncPtrs,V__XInitImageFuncPtrs,_ANSI_ARGS_((XImage * image)))
 #endif /* #ifndef _XInitImageFuncPtrs */
 
 #endif /* _XLIB */

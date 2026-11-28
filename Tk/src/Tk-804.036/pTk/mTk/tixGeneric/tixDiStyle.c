@@ -30,62 +30,47 @@
 #define LINKAGE static
 #endif
 
-
-
 typedef struct StyleLink {
-    Tix_DItemInfo * diTypePtr;
-    Tix_DItemStyle* stylePtr;
-    struct StyleLink * next;
+    Tix_DItemInfo *diTypePtr;
+    Tix_DItemStyle *stylePtr;
+    struct StyleLink *next;
 } StyleLink;
 
 typedef struct StyleInfo {
-    Tix_StyleTemplate * tmplPtr;
+    Tix_StyleTemplate *tmplPtr;
     Tix_StyleTemplate tmpl;
-    StyleLink * linkHead;
+    StyleLink *linkHead;
 } StyleInfo;
 
-
-FORWARD int   		DItemStyleParseProc _ANSI_ARGS_((ClientData clientData,
-			    Tcl_Interp *interp, Tk_Window tkwin,
-			    Tcl_Obj * value,char *widRec, int offset));
-FORWARD Tcl_Obj * 		DItemStylePrintProc _ANSI_ARGS_((
-			    ClientData clientData, Tk_Window tkwin,
-			    char *widRec, int offset,
-			    Tcl_FreeProc **freeProcPtr));
-static Tix_DItemStyle*	FindDefaultStyle _ANSI_ARGS_((Tcl_Interp *interp,
-			    Tix_DItemInfo * diTypePtr, Tk_Window tkwin));
-static Tix_DItemStyle*	FindStyle _ANSI_ARGS_((
-			    char *styleName, Tcl_Interp *interp));
-static Tix_DItemStyle* 	GetDItemStyle  _ANSI_ARGS_((
-			    Tix_DispData * ddPtr, Tix_DItemInfo * diTypePtr,
-			    char * styleName, int *isNew_ret));
-static void 		InitHashTables _ANSI_ARGS_((void));
-static void		ListAdd _ANSI_ARGS_((Tix_DItemStyle * stylePtr,
-			    Tix_DItem *iPtr));
-static void		ListDelete _ANSI_ARGS_((Tix_DItemStyle * stylePtr,
-			    Tix_DItem *iPtr));
-static void		ListDeleteAll _ANSI_ARGS_((Tix_DItemStyle * stylePtr));
-static void		StyleCmdDeletedProc _ANSI_ARGS_((
-			    ClientData clientData));
-static int		StyleCmd _ANSI_ARGS_((ClientData clientData,
-			    Tcl_Interp *interp, int argc, char **argv));
-static int		StyleConfigure _ANSI_ARGS_((Tcl_Interp *interp,
-			    Tix_DItemStyle* stylePtr, int argc,
-			    char **argv, int flags));
-static void		StyleDestroy _ANSI_ARGS_((char *clientData));
-static void		DeleteStyle _ANSI_ARGS_((Tix_DItemStyle * stylePtr));
-static void		DefWindowStructureProc _ANSI_ARGS_((
-			    ClientData clientData, XEvent *eventPtr));
-static void		RefWindowStructureProc _ANSI_ARGS_((
-			    ClientData clientData, XEvent *eventPtr));
-static void		SetDefaultStyle _ANSI_ARGS_((Tix_DItemInfo *diTypePtr,
-			    Tk_Window tkwin, Tix_DItemStyle * stylePtr));
-static Tcl_HashTable *	GetDefaultTable _ANSI_ARGS_((Tcl_Interp *interp));
-static Tcl_HashTable *	GetStyleTable   _ANSI_ARGS_((Tcl_Interp *interp));
-void                    DestroyDefaultTable _ANSI_ARGS_((ClientData clientData,
-			     Tcl_Interp *interp));
-void                    DestroyStyleTable _ANSI_ARGS_((ClientData clientData,
-			     Tcl_Interp *interp));
+FORWARD int DItemStyleParseProc _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp,
+                                             Tk_Window tkwin, Tcl_Obj *value, char *widRec,
+                                             int offset));
+FORWARD Tcl_Obj *DItemStylePrintProc _ANSI_ARGS_((ClientData clientData, Tk_Window tkwin,
+                                                  char *widRec, int offset,
+                                                  Tcl_FreeProc **freeProcPtr));
+static Tix_DItemStyle *FindDefaultStyle _ANSI_ARGS_((Tcl_Interp * interp, Tix_DItemInfo *diTypePtr,
+                                                     Tk_Window tkwin));
+static Tix_DItemStyle *FindStyle _ANSI_ARGS_((char *styleName, Tcl_Interp *interp));
+static Tix_DItemStyle *GetDItemStyle _ANSI_ARGS_((Tix_DispData * ddPtr, Tix_DItemInfo *diTypePtr,
+                                                  char *styleName, int *isNew_ret));
+static void InitHashTables _ANSI_ARGS_((void));
+static void ListAdd _ANSI_ARGS_((Tix_DItemStyle * stylePtr, Tix_DItem *iPtr));
+static void ListDelete _ANSI_ARGS_((Tix_DItemStyle * stylePtr, Tix_DItem *iPtr));
+static void ListDeleteAll _ANSI_ARGS_((Tix_DItemStyle * stylePtr));
+static void StyleCmdDeletedProc _ANSI_ARGS_((ClientData clientData));
+static int StyleCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int argc, char **argv));
+static int StyleConfigure _ANSI_ARGS_((Tcl_Interp * interp, Tix_DItemStyle *stylePtr, int argc,
+                                       char **argv, int flags));
+static void StyleDestroy _ANSI_ARGS_((char *clientData));
+static void DeleteStyle _ANSI_ARGS_((Tix_DItemStyle * stylePtr));
+static void DefWindowStructureProc _ANSI_ARGS_((ClientData clientData, XEvent *eventPtr));
+static void RefWindowStructureProc _ANSI_ARGS_((ClientData clientData, XEvent *eventPtr));
+static void SetDefaultStyle _ANSI_ARGS_((Tix_DItemInfo * diTypePtr, Tk_Window tkwin,
+                                         Tix_DItemStyle *stylePtr));
+static Tcl_HashTable *GetDefaultTable _ANSI_ARGS_((Tcl_Interp * interp));
+static Tcl_HashTable *GetStyleTable _ANSI_ARGS_((Tcl_Interp * interp));
+void DestroyDefaultTable _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp));
+void DestroyStyleTable _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp));
 
 static TIX_DECLARE_SUBCMD(StyleConfigCmd);
 static TIX_DECLARE_SUBCMD(StyleCGetCmd);
@@ -94,51 +79,42 @@ extern TIX_DECLARE_SUBCMD(Tix_ItemStyleCmd);
 
 static int tableInited = 0;
 
-void
-DestroyDefaultTable(ClientData clientData, Tcl_Interp * interp)
+void DestroyDefaultTable(ClientData clientData, Tcl_Interp *interp)
 {
-    Tcl_DeleteHashTable((Tcl_HashTable *) clientData);
-    ckfree((char *) clientData);
+    Tcl_DeleteHashTable((Tcl_HashTable *)clientData);
+    ckfree((char *)clientData);
 }
 
-void
-DestroyStyleTable(ClientData clientData, Tcl_Interp * interp)
+void DestroyStyleTable(ClientData clientData, Tcl_Interp *interp)
 {
-    Tcl_DeleteHashTable((Tcl_HashTable *) clientData);
-    ckfree((char *) clientData);
+    Tcl_DeleteHashTable((Tcl_HashTable *)clientData);
+    ckfree((char *)clientData);
 }
 
-Tcl_HashTable *
-GetDefaultTable(Tcl_Interp * interp)
+Tcl_HashTable *GetDefaultTable(Tcl_Interp *interp)
 {
-     Tcl_HashTable *table = (Tcl_HashTable *) Tcl_GetAssocData(interp, "TixDefaultStyle", NULL);
-     if (table == NULL) {
-	table  = (Tcl_HashTable *) ckalloc(sizeof(Tcl_HashTable));
-	Tcl_InitHashTable(table, TCL_ONE_WORD_KEYS);
-	Tcl_SetAssocData(interp, "TixDefaultStyle", DestroyDefaultTable,
-		(ClientData) table);
-     }
-     return table;
+    Tcl_HashTable *table = (Tcl_HashTable *)Tcl_GetAssocData(interp, "TixDefaultStyle", NULL);
+    if (table == NULL) {
+        table = (Tcl_HashTable *)ckalloc(sizeof(Tcl_HashTable));
+        Tcl_InitHashTable(table, TCL_ONE_WORD_KEYS);
+        Tcl_SetAssocData(interp, "TixDefaultStyle", DestroyDefaultTable, (ClientData)table);
+    }
+    return table;
 }
 
-void
-InitHashTables _ANSI_ARGS_((void))
-{
-}
+void InitHashTables _ANSI_ARGS_((void))
+{}
 
-Tcl_HashTable *
-GetStyleTable(Tcl_Interp * interp)
+Tcl_HashTable *GetStyleTable(Tcl_Interp *interp)
 {
-     Tcl_HashTable *table = (Tcl_HashTable *) Tcl_GetAssocData(interp, "TixStyles", NULL);
-     if (table == NULL) {
-	table  = (Tcl_HashTable *) ckalloc(sizeof(Tcl_HashTable));
-	Tcl_InitHashTable(table, TCL_STRING_KEYS);
-	Tcl_SetAssocData(interp, "TixStyles", DestroyStyleTable,
-		(ClientData) table);
-     }
-     return table;
+    Tcl_HashTable *table = (Tcl_HashTable *)Tcl_GetAssocData(interp, "TixStyles", NULL);
+    if (table == NULL) {
+        table = (Tcl_HashTable *)ckalloc(sizeof(Tcl_HashTable));
+        Tcl_InitHashTable(table, TCL_STRING_KEYS);
+        Tcl_SetAssocData(interp, "TixStyles", DestroyStyleTable, (ClientData)table);
+    }
+    return table;
 }
-
 
 /*
  *--------------------------------------------------------------
@@ -159,7 +135,7 @@ GetStyleTable(Tcl_Interp * interp)
  *
  *--------------------------------------------------------------
  */
-void TixDItemStyleFree(Tix_DItem * iPtr, Tix_DItemStyle * stylePtr)
+void TixDItemStyleFree(Tix_DItem *iPtr, Tix_DItemStyle *stylePtr)
 {
     ListDelete(stylePtr, iPtr);
 }
@@ -180,25 +156,23 @@ void TixDItemStyleFree(Tix_DItem * iPtr, Tix_DItemStyle * stylePtr)
  *
  *--------------------------------------------------------------
  */
-int
-Tix_ItemStyleCmd(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
+int Tix_ItemStyleCmd(ClientData clientData, Tcl_Interp *interp, int argc, char **argv)
 {
-    Tix_DItemInfo * diTypePtr;
+    Tix_DItemInfo *diTypePtr;
     Tk_Window tkwin = (Tk_Window)clientData;
-    char * styleName = NULL;
+    char *styleName = NULL;
     Tix_DispData dispData;
     char buff[100];
     int i, n;
     static int counter = 0;
-    Tix_DItemStyle * stylePtr;
+    Tix_DItemStyle *stylePtr;
 
     if (argc < 2) {
-	return Tix_ArgcError(interp, argc, argv, 1,
-	    "itemtype ?option value ...");
+        return Tix_ArgcError(interp, argc, argv, 1, "itemtype ?option value ...");
     }
 
-    if ((diTypePtr=Tix_GetDItemType(interp, argv[1])) == NULL) {
-	return TCL_ERROR;
+    if ((diTypePtr = Tix_GetDItemType(interp, argv[1])) == NULL) {
+        return TCL_ERROR;
     }
 
     /*
@@ -208,95 +182,90 @@ Tix_ItemStyleCmd(ClientData clientData, Tcl_Interp * interp, int argc, char ** a
      * holds the display items which are controlled by this style.
      */
     if (argc > 2) {
-	size_t len;
-	if (argc %2 != 0) {
-	    Tcl_AppendResult(interp, "value for \"", argv[argc-1],
-		"\" missing", NULL);
-	    return TCL_ERROR;
-	}
-	for (n=i=2; i<argc; i+=2) {
-	    len = strlen(argv[i]);
-	    if (strncmp(argv[i], "-refwindow", len) == 0) {
-		if ((tkwin=Tk_NameToWindow(interp,argv[i+1],tkwin)) == NULL) {
-		    return TCL_ERROR;
-		}
-		continue;
-	    }
-	    if (strncmp(argv[i], "-stylename", len) == 0) {
-		styleName = argv[i+1];
-		if (FindStyle(styleName, interp) != NULL) {
-		    Tcl_AppendResult(interp, "style \"", argv[i+1],
-			"\" already exist", NULL);
-		    return TCL_ERROR;
-		}
-		continue;
-	    }
+        size_t len;
+        if (argc % 2 != 0) {
+            Tcl_AppendResult(interp, "value for \"", argv[argc - 1], "\" missing", NULL);
+            return TCL_ERROR;
+        }
+        for (n = i = 2; i < argc; i += 2) {
+            len = strlen(argv[i]);
+            if (strncmp(argv[i], "-refwindow", len) == 0) {
+                if ((tkwin = Tk_NameToWindow(interp, argv[i + 1], tkwin)) == NULL) {
+                    return TCL_ERROR;
+                }
+                continue;
+            }
+            if (strncmp(argv[i], "-stylename", len) == 0) {
+                styleName = argv[i + 1];
+                if (FindStyle(styleName, interp) != NULL) {
+                    Tcl_AppendResult(interp, "style \"", argv[i + 1], "\" already exist", NULL);
+                    return TCL_ERROR;
+                }
+                continue;
+            }
 
-	    if (n!=i) {
+            if (n != i) {
 #if 0
 		objv[n]   = objv[i];
 		objv[n+1] = objv[i+1];
 #else
-		Tcl_SetStringObj(objv[n],Tcl_GetString(objv[i]),-1);
-		Tcl_SetStringObj(objv[n+1],Tcl_GetString(objv[i+1]),-1);
-		/* XXX ??? return TCL_ERROR; */
+                Tcl_SetStringObj(objv[n], Tcl_GetString(objv[i]), -1);
+                Tcl_SetStringObj(objv[n + 1], Tcl_GetString(objv[i + 1]), -1);
+                /* XXX ??? return TCL_ERROR; */
 #endif
-	    }
-	    n+=2;
-	}
-	argc = n;
+            }
+            n += 2;
+        }
+        argc = n;
     }
 
     if (styleName == NULL) {
-	/*
+        /*
 	 * No name is given, we'll make a unique name by default
 	 * (ToDo: check if the name has already been used)
 	 */
-	sprintf(buff, "tixStyle%d", counter++);
-	styleName = buff;
+        sprintf(buff, "tixStyle%d", counter++);
+        styleName = buff;
     }
 
-    dispData.interp  = interp;
+    dispData.interp = interp;
     dispData.display = Tk_Display(tkwin);
-    dispData.tkwin   = tkwin;
+    dispData.tkwin = tkwin;
 
-    if ((stylePtr = GetDItemStyle(&dispData, diTypePtr,
-	 styleName, NULL)) == NULL) {
-	return TCL_ERROR;
+    if ((stylePtr = GetDItemStyle(&dispData, diTypePtr, styleName, NULL)) == NULL) {
+        return TCL_ERROR;
     }
-    if (StyleConfigure(interp, stylePtr, argc-2, argv+2, 0) != TCL_OK) {
-	DeleteStyle(stylePtr);
-	return TCL_ERROR;
+    if (StyleConfigure(interp, stylePtr, argc - 2, argv + 2, 0) != TCL_OK) {
+        DeleteStyle(stylePtr);
+        return TCL_ERROR;
     }
-    Tk_CreateEventHandler(tkwin, StructureNotifyMask,
-	    RefWindowStructureProc, (ClientData)stylePtr);
+    Tk_CreateEventHandler(tkwin, StructureNotifyMask, RefWindowStructureProc, (ClientData)stylePtr);
 
     Tcl_ResetResult(interp);
-    Tcl_SetObjResult(interp, LangObjectObj( interp, styleName));
+    Tcl_SetObjResult(interp, LangObjectObj(interp, styleName));
     return TCL_OK;
 }
 
-static int
-StyleCmd(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
+static int StyleCmd(ClientData clientData, Tcl_Interp *interp, int argc, char **argv)
 {
     int code;
 
     static Tix_SubCmdInfo subCmdInfo[] = {
-	{TIX_DEFAULT_LEN, "cget", 1, 1, StyleCGetCmd,
-	   "option"},
-	{TIX_DEFAULT_LEN, "configure", 0, TIX_VAR_ARGS, StyleConfigCmd,
-	   "?option? ?value? ?option value ... ?"},
-	{TIX_DEFAULT_LEN, "delete", 0, 0, StyleDeleteCmd,
-	   ""},
+        { TIX_DEFAULT_LEN, "cget", 1, 1, StyleCGetCmd, "option" },
+        { TIX_DEFAULT_LEN, "configure", 0, TIX_VAR_ARGS, StyleConfigCmd,
+          "?option? ?value? ?option value ... ?" },
+        { TIX_DEFAULT_LEN, "delete", 0, 0, StyleDeleteCmd, "" },
     };
 
     static Tix_CmdInfo cmdInfo = {
-	Tix_ArraySize(subCmdInfo), 1, TIX_VAR_ARGS, "?option? arg ?arg ...?",
+        Tix_ArraySize(subCmdInfo),
+        1,
+        TIX_VAR_ARGS,
+        "?option? arg ?arg ...?",
     };
 
     Tcl_Preserve(clientData);
-    code = Tix_HandleSubCmds(&cmdInfo, subCmdInfo, clientData,
-	interp, argc, argv);
+    code = Tix_HandleSubCmds(&cmdInfo, subCmdInfo, clientData, interp, argc, argv);
     Tcl_Release(clientData);
 
     return code;
@@ -306,36 +275,33 @@ StyleCmd(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
  * "cget" sub command
  *----------------------------------------------------------------------
  */
-static int
-StyleCGetCmd(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
+static int StyleCGetCmd(ClientData clientData, Tcl_Interp *interp, int argc, char **argv)
 {
-    Tix_DItemStyle* stylePtr= (Tix_DItemStyle*) clientData;
+    Tix_DItemStyle *stylePtr = (Tix_DItemStyle *)clientData;
 
     return Tk_ConfigureValue(interp, stylePtr->base.tkwin,
-	stylePtr->base.diTypePtr->styleConfigSpecs,
-	(char *)stylePtr, argv[0], 0);
+                             stylePtr->base.diTypePtr->styleConfigSpecs, (char *)stylePtr, argv[0],
+                             0);
 }
 
 /*----------------------------------------------------------------------
  * "configure" sub command
  *----------------------------------------------------------------------
  */
-static int
-StyleConfigCmd(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
+static int StyleConfigCmd(ClientData clientData, Tcl_Interp *interp, int argc, char **argv)
 {
-    Tix_DItemStyle* stylePtr= (Tix_DItemStyle*) clientData;
+    Tix_DItemStyle *stylePtr = (Tix_DItemStyle *)clientData;
 
     if (argc == 0) {
-	return Tk_ConfigureInfo(interp, stylePtr->base.tkwin,
-	    stylePtr->base.diTypePtr->styleConfigSpecs,
-	    (char *)stylePtr, (char *) NULL, 0);
+        return Tk_ConfigureInfo(interp, stylePtr->base.tkwin,
+                                stylePtr->base.diTypePtr->styleConfigSpecs, (char *)stylePtr,
+                                (char *)NULL, 0);
     } else if (argc == 1) {
-	return Tk_ConfigureInfo(interp, stylePtr->base.tkwin,
-	    stylePtr->base.diTypePtr->styleConfigSpecs,
-	    (char *)stylePtr, argv[0], 0);
+        return Tk_ConfigureInfo(interp, stylePtr->base.tkwin,
+                                stylePtr->base.diTypePtr->styleConfigSpecs, (char *)stylePtr,
+                                argv[0], 0);
     } else {
-	return StyleConfigure(interp, stylePtr, argc, argv,
-	    TK_CONFIG_ARGV_ONLY);
+        return StyleConfigure(interp, stylePtr, argc, argv, TK_CONFIG_ARGV_ONLY);
     }
 }
 
@@ -343,28 +309,26 @@ StyleConfigCmd(ClientData clientData, Tcl_Interp * interp, int argc, char ** arg
  * "delete" sub command
  *----------------------------------------------------------------------
  */
-static int
-StyleDeleteCmd(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
+static int StyleDeleteCmd(ClientData clientData, Tcl_Interp *interp, int argc, char **argv)
 {
-    Tix_DItemStyle* stylePtr= (Tix_DItemStyle*) clientData;
+    Tix_DItemStyle *stylePtr = (Tix_DItemStyle *)clientData;
 
     if (stylePtr->base.flags & TIX_STYLE_DEFAULT) {
-	Tcl_AppendResult(interp, "Cannot delete default item style",
-	    NULL);
-	return TCL_ERROR;
+        Tcl_AppendResult(interp, "Cannot delete default item style", NULL);
+        return TCL_ERROR;
     }
 
     DeleteStyle(stylePtr);
     return TCL_OK;
 }
 
-static int
-StyleConfigure(Tcl_Interp * interp, Tix_DItemStyle* stylePtr, int argc, char ** argv, int flags)
+static int StyleConfigure(Tcl_Interp *interp, Tix_DItemStyle *stylePtr, int argc, char **argv,
+                          int flags)
 {
-    Tix_DItemInfo * diTypePtr = stylePtr->base.diTypePtr;
+    Tix_DItemInfo *diTypePtr = stylePtr->base.diTypePtr;
 
     if (diTypePtr->styleConfigureProc(stylePtr, argc, argv, flags) != TCL_OK) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
     return TCL_OK;
 }
@@ -375,20 +339,19 @@ StyleConfigure(Tcl_Interp * interp, Tix_DItemStyle* stylePtr, int argc, char ** 
  *	Destroy a display style.
  *----------------------------------------------------------------------
  */
-static void
-StyleDestroy(char * clientData)
+static void StyleDestroy(char *clientData)
 {
-    Tix_DItemStyle* stylePtr= (Tix_DItemStyle*) clientData;
+    Tix_DItemStyle *stylePtr = (Tix_DItemStyle *)clientData;
 
     if ((stylePtr->base.flags & TIX_STYLE_DEFAULT)) {
-	/*
+        /*
 	 * If this is the default style for the display items, we
 	 * can't tell the display items that it has lost its style,
 	 * otherwise the ditem will just attempt to create the default
 	 * style again, and we will go into an infinite loop
 	 */
-	if (stylePtr->base.refCount != 0) {
-	    /*
+        if (stylePtr->base.refCount != 0) {
+            /*
 	     * If the refcount is not zero, this style will NOT be
 	     * destroyed.  The real destroy will be triggered if all
 	     * DItems associated with this style is destroyed (in the
@@ -400,53 +363,50 @@ StyleDestroy(char * clientData)
 	     * destroyed but some default styles associated with it still
 	     * exist
 	     */
-	    return;
-	}
+            return;
+        }
     } else {
-	stylePtr->base.refCount = 0;
+        stylePtr->base.refCount = 0;
     }
 
     Tcl_DeleteHashTable(&stylePtr->base.items);
-    ckfree((char*)stylePtr->base.name);
+    ckfree((char *)stylePtr->base.name);
     stylePtr->base.diTypePtr->styleFreeProc(stylePtr);
 }
 
-static void
-StyleCmdDeletedProc(ClientData clientData)
+static void StyleCmdDeletedProc(ClientData clientData)
 {
-    Tix_DItemStyle * stylePtr = (Tix_DItemStyle *)clientData;
+    Tix_DItemStyle *stylePtr = (Tix_DItemStyle *)clientData;
 
     stylePtr->base.styleCmd = NULL;
     if (stylePtr->base.flags & TIX_STYLE_DEFAULT) {
-	/*
+        /*
 	 * Don't do anything
 	 * ToDo: maybe should give a background warning:
 	 */
     } else {
-	DeleteStyle(stylePtr);
+        DeleteStyle(stylePtr);
     }
 }
 
-static void
-DeleteStyle(Tix_DItemStyle * stylePtr)
+static void DeleteStyle(Tix_DItemStyle *stylePtr)
 {
-    Tcl_HashEntry * hashPtr;
+    Tcl_HashEntry *hashPtr;
 
     if (!(stylePtr->base.flags & TIX_STYLE_DELETED)) {
-	stylePtr->base.flags |= TIX_STYLE_DELETED;
+        stylePtr->base.flags |= TIX_STYLE_DELETED;
 
-	if (stylePtr->base.styleCmd != NULL) {
-	    Tcl_DeleteCommand(stylePtr->base.interp,
-	        Tcl_GetCommandName(stylePtr->base.interp,
-	        stylePtr->base.styleCmd));
-	}
-	hashPtr=Tcl_FindHashEntry(GetStyleTable(stylePtr->base.interp), stylePtr->base.name);
-	if (hashPtr != NULL) {
-	    Tcl_DeleteHashEntry(hashPtr);
-	}
-	ListDeleteAll(stylePtr);
+        if (stylePtr->base.styleCmd != NULL) {
+            Tcl_DeleteCommand(stylePtr->base.interp,
+                              Tcl_GetCommandName(stylePtr->base.interp, stylePtr->base.styleCmd));
+        }
+        hashPtr = Tcl_FindHashEntry(GetStyleTable(stylePtr->base.interp), stylePtr->base.name);
+        if (hashPtr != NULL) {
+            Tcl_DeleteHashEntry(hashPtr);
+        }
+        ListDeleteAll(stylePtr);
 
-	Tcl_EventuallyFree((ClientData)stylePtr, StyleDestroy);
+        Tcl_EventuallyFree((ClientData)stylePtr, StyleDestroy);
     }
 }
 
@@ -465,54 +425,53 @@ DeleteStyle(Tix_DItemStyle * stylePtr)
  *----------------------------------------------------------------------
  */
 
-static Tix_DItemStyle*
-FindDefaultStyle(Tcl_Interp * interp, Tix_DItemInfo * diTypePtr, Tk_Window tkwin)
+static Tix_DItemStyle *FindDefaultStyle(Tcl_Interp *interp, Tix_DItemInfo *diTypePtr,
+                                        Tk_Window tkwin)
 {
     Tcl_HashEntry *hashPtr;
-    StyleInfo * infoPtr;
-    StyleLink * linkPtr;
+    StyleInfo *infoPtr;
+    StyleLink *linkPtr;
 
-    if ((hashPtr=Tcl_FindHashEntry(GetDefaultTable(interp), (char*)tkwin)) == NULL) {
-	return NULL;
+    if ((hashPtr = Tcl_FindHashEntry(GetDefaultTable(interp), (char *)tkwin)) == NULL) {
+        return NULL;
     }
     infoPtr = (StyleInfo *)Tcl_GetHashValue(hashPtr);
-    for (linkPtr = infoPtr->linkHead; linkPtr; linkPtr=linkPtr->next) {
-	if (linkPtr->diTypePtr == diTypePtr) {
-	    return linkPtr->stylePtr;
-	}
+    for (linkPtr = infoPtr->linkHead; linkPtr; linkPtr = linkPtr->next) {
+        if (linkPtr->diTypePtr == diTypePtr) {
+            return linkPtr->stylePtr;
+        }
     }
     return NULL;
 }
 
-static void SetDefaultStyle(Tix_DItemInfo * diTypePtr, Tk_Window tkwin, Tix_DItemStyle * stylePtr)
+static void SetDefaultStyle(Tix_DItemInfo *diTypePtr, Tk_Window tkwin, Tix_DItemStyle *stylePtr)
 {
     Tcl_HashEntry *hashPtr;
-    StyleInfo * infoPtr;
-    StyleLink * newPtr;
+    StyleInfo *infoPtr;
+    StyleLink *newPtr;
     int isNew;
 
     newPtr = (StyleLink *)ckalloc(sizeof(StyleLink));
     newPtr->diTypePtr = diTypePtr;
-    newPtr->stylePtr  = stylePtr;
+    newPtr->stylePtr = stylePtr;
 
-    hashPtr = Tcl_CreateHashEntry(GetDefaultTable(stylePtr->base.interp), (char*)tkwin, &isNew);
+    hashPtr = Tcl_CreateHashEntry(GetDefaultTable(stylePtr->base.interp), (char *)tkwin, &isNew);
 
     if (!isNew) {
-	infoPtr = (StyleInfo *)Tcl_GetHashValue(hashPtr);
-	if (infoPtr->tmplPtr) {
-	    if (diTypePtr->styleSetTemplateProc != NULL) {
-		diTypePtr->styleSetTemplateProc(stylePtr,
-		    infoPtr->tmplPtr);
-	    }
-	}
+        infoPtr = (StyleInfo *)Tcl_GetHashValue(hashPtr);
+        if (infoPtr->tmplPtr) {
+            if (diTypePtr->styleSetTemplateProc != NULL) {
+                diTypePtr->styleSetTemplateProc(stylePtr, infoPtr->tmplPtr);
+            }
+        }
     } else {
-	infoPtr = (StyleInfo *)ckalloc(sizeof(StyleInfo));
-	infoPtr->linkHead = NULL;
-	infoPtr->tmplPtr  = NULL;
+        infoPtr = (StyleInfo *)ckalloc(sizeof(StyleInfo));
+        infoPtr->linkHead = NULL;
+        infoPtr->tmplPtr = NULL;
 
-	Tk_CreateEventHandler(tkwin, StructureNotifyMask,
-	    DefWindowStructureProc, (ClientData)tkwin);
-	Tcl_SetHashValue(hashPtr, (char*)infoPtr);
+        Tk_CreateEventHandler(tkwin, StructureNotifyMask, DefWindowStructureProc,
+                              (ClientData)tkwin);
+        Tcl_SetHashValue(hashPtr, (char *)infoPtr);
     }
     newPtr->next = infoPtr->linkHead;
     infoPtr->linkHead = newPtr;
@@ -533,80 +492,79 @@ static void SetDefaultStyle(Tix_DItemInfo * diTypePtr, Tk_Window tkwin, Tix_DIte
  *----------------------------------------------------------------------
  */
 
-Tix_DItemStyle*
-TixGetDefaultDItemStyle(Tix_DispData * ddPtr, Tix_DItemInfo * diTypePtr, Tix_DItem * iPtr, Tix_DItemStyle* oldStylePtr)
+Tix_DItemStyle *TixGetDefaultDItemStyle(Tix_DispData *ddPtr, Tix_DItemInfo *diTypePtr,
+                                        Tix_DItem *iPtr, Tix_DItemStyle *oldStylePtr)
 {
     Tcl_DString dString;
-    Tix_DItemStyle* stylePtr;
+    Tix_DItemStyle *stylePtr;
     int isNew;
 
     stylePtr = FindDefaultStyle(ddPtr->interp, diTypePtr, ddPtr->tkwin);
     if (stylePtr == NULL) {
-	/*
+        /*
 	 * Format default name for this style+window
 	 */
-	Tcl_DStringInit(&dString);
-	Tcl_DStringAppend(&dString, "style", 5);
-	if (ddPtr->tkwin) {
-	    Tcl_DStringAppend(&dString, Tk_PathName(ddPtr->tkwin),
-		strlen(Tk_PathName(ddPtr->tkwin)));
-	}
-	Tcl_DStringAppend(&dString, ":", 1);
-	Tcl_DStringAppend(&dString, diTypePtr->name, strlen(diTypePtr->name));
+        Tcl_DStringInit(&dString);
+        Tcl_DStringAppend(&dString, "style", 5);
+        if (ddPtr->tkwin) {
+            Tcl_DStringAppend(&dString, Tk_PathName(ddPtr->tkwin),
+                              strlen(Tk_PathName(ddPtr->tkwin)));
+        }
+        Tcl_DStringAppend(&dString, ":", 1);
+        Tcl_DStringAppend(&dString, diTypePtr->name, strlen(diTypePtr->name));
 
-	/*
+        /*
 	 * Create the new style
 	 */
-	stylePtr = GetDItemStyle(ddPtr, diTypePtr, Tcl_DStringValue(&dString), &isNew);
-	if (isNew) {
-	    diTypePtr->styleConfigureProc(stylePtr, 0, NULL, 0);
-	    stylePtr->base.flags |= TIX_STYLE_DEFAULT;
-	}
+        stylePtr = GetDItemStyle(ddPtr, diTypePtr, Tcl_DStringValue(&dString), &isNew);
+        if (isNew) {
+            diTypePtr->styleConfigureProc(stylePtr, 0, NULL, 0);
+            stylePtr->base.flags |= TIX_STYLE_DEFAULT;
+        }
 
-	SetDefaultStyle(diTypePtr, ddPtr->tkwin, stylePtr);
-	Tcl_DStringFree(&dString);
+        SetDefaultStyle(diTypePtr, ddPtr->tkwin, stylePtr);
+        Tcl_DStringFree(&dString);
     }
 
     if (oldStylePtr) {
-	ListDelete(oldStylePtr, iPtr);
+        ListDelete(oldStylePtr, iPtr);
     }
     if (stylePtr) {
-	ListAdd(stylePtr, iPtr);
+        ListAdd(stylePtr, iPtr);
     }
 
     return stylePtr;
 }
 
-void Tix_SetDefaultStyleTemplate(Tk_Window tkwin, Tix_StyleTemplate * tmplPtr)
+void Tix_SetDefaultStyleTemplate(Tk_Window tkwin, Tix_StyleTemplate *tmplPtr)
 {
-    TkWindow *winPtr = (TkWindow *) tkwin;
+    TkWindow *winPtr = (TkWindow *)tkwin;
     Tcl_Interp *interp = winPtr->mainPtr->interp;
-    Tcl_HashEntry * hashPtr;
-    StyleInfo * infoPtr;
-    StyleLink * linkPtr;
+    Tcl_HashEntry *hashPtr;
+    StyleInfo *infoPtr;
+    StyleLink *linkPtr;
     int isNew;
 
-    hashPtr=Tcl_CreateHashEntry(GetDefaultTable(interp), (char*)tkwin, &isNew);
+    hashPtr = Tcl_CreateHashEntry(GetDefaultTable(interp), (char *)tkwin, &isNew);
     if (!isNew) {
-	infoPtr = (StyleInfo *)Tcl_GetHashValue(hashPtr);
-	infoPtr->tmplPtr = &infoPtr->tmpl;
-	infoPtr->tmpl = *tmplPtr;
+        infoPtr = (StyleInfo *)Tcl_GetHashValue(hashPtr);
+        infoPtr->tmplPtr = &infoPtr->tmpl;
+        infoPtr->tmpl = *tmplPtr;
 
-	for (linkPtr = infoPtr->linkHead; linkPtr; linkPtr=linkPtr->next) {
-	    if (linkPtr->diTypePtr->styleSetTemplateProc != NULL) {
-		linkPtr->diTypePtr->styleSetTemplateProc(linkPtr->stylePtr,
-		    tmplPtr);
-	    }
-	}
+        for (linkPtr = infoPtr->linkHead; linkPtr; linkPtr = linkPtr->next) {
+            if (linkPtr->diTypePtr->styleSetTemplateProc != NULL) {
+                linkPtr->diTypePtr->styleSetTemplateProc(linkPtr->stylePtr, tmplPtr);
+            }
+        }
     } else {
-	infoPtr = (StyleInfo *)ckalloc(sizeof(StyleInfo));
-	infoPtr->linkHead = NULL;
-	infoPtr->tmplPtr = &infoPtr->tmpl;
-	infoPtr->tmpl = *tmplPtr;
+        infoPtr = (StyleInfo *)ckalloc(sizeof(StyleInfo));
+        infoPtr->linkHead = NULL;
+        infoPtr->tmplPtr = &infoPtr->tmpl;
+        infoPtr->tmpl = *tmplPtr;
 
-	Tk_CreateEventHandler(tkwin, StructureNotifyMask,
-	    DefWindowStructureProc, (ClientData)tkwin);
-	Tcl_SetHashValue(hashPtr, (char*)infoPtr);
+        Tk_CreateEventHandler(tkwin, StructureNotifyMask, DefWindowStructureProc,
+                              (ClientData)tkwin);
+        Tcl_SetHashValue(hashPtr, (char *)infoPtr);
     }
 }
 
@@ -624,55 +582,53 @@ void Tix_SetDefaultStyleTemplate(Tk_Window tkwin, Tix_StyleTemplate * tmplPtr)
  *----------------------------------------------------------------------
  */
 
-static Tix_DItemStyle*
-GetDItemStyle(Tix_DispData * ddPtr, Tix_DItemInfo * diTypePtr, char * styleName, int * isNew_ret)
+static Tix_DItemStyle *GetDItemStyle(Tix_DispData *ddPtr, Tix_DItemInfo *diTypePtr, char *styleName,
+                                     int *isNew_ret)
 {
     Tcl_HashEntry *hashPtr;
     int isNew;
-    Tix_DItemStyle * stylePtr;
+    Tix_DItemStyle *stylePtr;
 
     if (tableInited == 0) {
-	InitHashTables();
+        InitHashTables();
     }
 
     hashPtr = Tcl_CreateHashEntry(GetStyleTable(ddPtr->interp), styleName, &isNew);
     if (!isNew) {
-	stylePtr = (Tix_DItemStyle *)Tcl_GetHashValue(hashPtr);
-    }
-    else {
-	stylePtr = diTypePtr->styleCreateProc(ddPtr->interp,
-	    ddPtr->tkwin, diTypePtr, styleName);
-	stylePtr->base.styleCmd = Lang_CreateObject(ddPtr->interp,
-	    styleName, StyleCmd, (ClientData)stylePtr, StyleCmdDeletedProc);
-	stylePtr->base.interp 	 = ddPtr->interp;
-	stylePtr->base.tkwin  	 = ddPtr->tkwin;
-	stylePtr->base.diTypePtr = diTypePtr;
-	stylePtr->base.name      = tixStrDup(styleName);
-	stylePtr->base.pad[0] 	 = 0;
-	stylePtr->base.pad[1] 	 = 0;
-	stylePtr->base.anchor 	 = TK_ANCHOR_CENTER;
-	stylePtr->base.refCount  = 0;
-	stylePtr->base.flags     = 0;
-	Tcl_InitHashTable(&stylePtr->base.items, TCL_ONE_WORD_KEYS);
+        stylePtr = (Tix_DItemStyle *)Tcl_GetHashValue(hashPtr);
+    } else {
+        stylePtr = diTypePtr->styleCreateProc(ddPtr->interp, ddPtr->tkwin, diTypePtr, styleName);
+        stylePtr->base.styleCmd = Lang_CreateObject(ddPtr->interp, styleName, StyleCmd,
+                                                    (ClientData)stylePtr, StyleCmdDeletedProc);
+        stylePtr->base.interp = ddPtr->interp;
+        stylePtr->base.tkwin = ddPtr->tkwin;
+        stylePtr->base.diTypePtr = diTypePtr;
+        stylePtr->base.name = tixStrDup(styleName);
+        stylePtr->base.pad[0] = 0;
+        stylePtr->base.pad[1] = 0;
+        stylePtr->base.anchor = TK_ANCHOR_CENTER;
+        stylePtr->base.refCount = 0;
+        stylePtr->base.flags = 0;
+        Tcl_InitHashTable(&stylePtr->base.items, TCL_ONE_WORD_KEYS);
 
-	Tcl_SetHashValue(hashPtr, (char*)stylePtr);
+        Tcl_SetHashValue(hashPtr, (char *)stylePtr);
     }
 
     if (isNew_ret != NULL) {
-	* isNew_ret = isNew;
+        *isNew_ret = isNew;
     }
     return stylePtr;
 }
 
-static Tix_DItemStyle* FindStyle(char * styleName, Tcl_Interp * interp)
+static Tix_DItemStyle *FindStyle(char *styleName, Tcl_Interp *interp)
 {
     Tcl_HashEntry *hashPtr;
 
     if (tableInited == 0) {
-	InitHashTables();
+        InitHashTables();
     }
-    if ((hashPtr=Tcl_FindHashEntry(GetStyleTable(interp), styleName)) == NULL) {
-	return NULL;
+    if ((hashPtr = Tcl_FindHashEntry(GetStyleTable(interp), styleName)) == NULL) {
+        return NULL;
     }
 
     return (Tix_DItemStyle *)Tcl_GetHashValue(hashPtr);
@@ -687,18 +643,16 @@ static Tix_DItemStyle* FindStyle(char * styleName, Tcl_Interp * interp)
  *----------------------------------------------------------------------
  */
 
-void TixDItemStyleChanged(Tix_DItemInfo * diTypePtr, Tix_DItemStyle * stylePtr)
+void TixDItemStyleChanged(Tix_DItemInfo *diTypePtr, Tix_DItemStyle *stylePtr)
 {
     Tcl_HashSearch hashSearch;
     Tcl_HashEntry *hashPtr;
-    Tix_DItem * iPtr;
+    Tix_DItem *iPtr;
 
-    for (hashPtr = Tcl_FirstHashEntry(&stylePtr->base.items, &hashSearch);
-	 hashPtr;
-	 hashPtr = Tcl_NextHashEntry(&hashSearch)) {
-
-	iPtr = (Tix_DItem *)Tcl_GetHashValue(hashPtr);
-	diTypePtr->styleChangedProc(iPtr);
+    for (hashPtr = Tcl_FirstHashEntry(&stylePtr->base.items, &hashSearch); hashPtr;
+         hashPtr = Tcl_NextHashEntry(&hashSearch)) {
+        iPtr = (Tix_DItem *)Tcl_GetHashValue(hashPtr);
+        diTypePtr->styleChangedProc(iPtr);
     }
 }
 
@@ -709,56 +663,50 @@ void TixDItemStyleChanged(Tix_DItemInfo * diTypePtr, Tix_DItemStyle * stylePtr)
  *----------------------------------------------------------------------
  */
 
-static void
-ListAdd(Tix_DItemStyle * stylePtr, Tix_DItem * iPtr)
+static void ListAdd(Tix_DItemStyle *stylePtr, Tix_DItem *iPtr)
 {
     Tcl_HashEntry *hashPtr;
     int isNew;
 
-    hashPtr = Tcl_CreateHashEntry(&stylePtr->base.items, (char*)iPtr, &isNew);
+    hashPtr = Tcl_CreateHashEntry(&stylePtr->base.items, (char *)iPtr, &isNew);
     if (!isNew) {
-	panic("DItem is already associated with style");
+        panic("DItem is already associated with style");
     } else {
-	Tcl_SetHashValue(hashPtr, (char*)iPtr);
+        Tcl_SetHashValue(hashPtr, (char *)iPtr);
     }
-    ++ stylePtr->base.refCount;
+    ++stylePtr->base.refCount;
 }
 
-static void
-ListDelete(Tix_DItemStyle * stylePtr, Tix_DItem * iPtr)
+static void ListDelete(Tix_DItemStyle *stylePtr, Tix_DItem *iPtr)
 {
     Tcl_HashEntry *hashPtr;
 
-    hashPtr = Tcl_FindHashEntry(&stylePtr->base.items, (char*)iPtr);
+    hashPtr = Tcl_FindHashEntry(&stylePtr->base.items, (char *)iPtr);
     if (hashPtr == NULL) {
-	panic("DItem is not associated with style");
+        panic("DItem is not associated with style");
     }
     Tcl_DeleteHashEntry(hashPtr);
     stylePtr->base.refCount--;
 
-    if ((stylePtr->base.refCount == 0) &&
-            (stylePtr->base.flags & TIX_STYLE_DELETED) &&
-	    (stylePtr->base.flags & TIX_STYLE_DEFAULT)) {
-	Tcl_EventuallyFree((ClientData)stylePtr, (Tix_FreeProc *)StyleDestroy);
+    if ((stylePtr->base.refCount == 0) && (stylePtr->base.flags & TIX_STYLE_DELETED) &&
+        (stylePtr->base.flags & TIX_STYLE_DEFAULT)) {
+        Tcl_EventuallyFree((ClientData)stylePtr, (Tix_FreeProc *)StyleDestroy);
     }
 }
 
-static void
-ListDeleteAll(Tix_DItemStyle * stylePtr)
+static void ListDeleteAll(Tix_DItemStyle *stylePtr)
 {
     Tcl_HashSearch hashSearch;
     Tcl_HashEntry *hashPtr;
-    Tix_DItem * iPtr;
+    Tix_DItem *iPtr;
 
-    for (hashPtr = Tcl_FirstHashEntry(&stylePtr->base.items, &hashSearch);
-	 hashPtr;
-	 hashPtr = Tcl_NextHashEntry(&hashSearch)) {
-
-	iPtr = (Tix_DItem *)Tcl_GetHashValue(hashPtr);
-	if (stylePtr->base.diTypePtr->lostStyleProc != NULL) {
-	    stylePtr->base.diTypePtr->lostStyleProc(iPtr);
-	}
-	Tcl_DeleteHashEntry(hashPtr);
+    for (hashPtr = Tcl_FirstHashEntry(&stylePtr->base.items, &hashSearch); hashPtr;
+         hashPtr = Tcl_NextHashEntry(&hashSearch)) {
+        iPtr = (Tix_DItem *)Tcl_GetHashValue(hashPtr);
+        if (stylePtr->base.diTypePtr->lostStyleProc != NULL) {
+            stylePtr->base.diTypePtr->lostStyleProc(iPtr);
+        }
+        Tcl_DeleteHashEntry(hashPtr);
     }
 }
 /*
@@ -778,32 +726,31 @@ ListDeleteAll(Tix_DItemStyle * stylePtr)
  *--------------------------------------------------------------
  */
 
-static void
-DefWindowStructureProc(ClientData clientData, XEvent * eventPtr)
+static void DefWindowStructureProc(ClientData clientData, XEvent *eventPtr)
 {
     Tk_Window tkwin = (Tk_Window)clientData;
-    TkWindow *winPtr = (TkWindow *) tkwin;
+    TkWindow *winPtr = (TkWindow *)tkwin;
     Tcl_Interp *interp = winPtr->mainPtr->interp;
     Tcl_HashEntry *hashPtr;
-    StyleInfo * infoPtr;
-    StyleLink * linkPtr, *toFree;
+    StyleInfo *infoPtr;
+    StyleLink *linkPtr, *toFree;
 
     if (eventPtr->type != DestroyNotify) {
-	return;
+        return;
     }
-    if ((hashPtr=Tcl_FindHashEntry(GetDefaultTable(interp), (char*)tkwin)) == NULL) {
-	return;
+    if ((hashPtr = Tcl_FindHashEntry(GetDefaultTable(interp), (char *)tkwin)) == NULL) {
+        return;
     }
     infoPtr = (StyleInfo *)Tcl_GetHashValue(hashPtr);
-    for (linkPtr = infoPtr->linkHead; linkPtr; ) {
-	toFree = linkPtr;
-	linkPtr=linkPtr->next;
+    for (linkPtr = infoPtr->linkHead; linkPtr;) {
+        toFree = linkPtr;
+        linkPtr = linkPtr->next;
 
-	DeleteStyle(toFree->stylePtr);
-	ckfree((char*)toFree);
+        DeleteStyle(toFree->stylePtr);
+        ckfree((char *)toFree);
     }
 
-    ckfree((char*)infoPtr);
+    ckfree((char *)infoPtr);
     Tcl_DeleteHashEntry(hashPtr);
 }
 
@@ -824,17 +771,16 @@ DefWindowStructureProc(ClientData clientData, XEvent * eventPtr)
  *--------------------------------------------------------------
  */
 
-static void
-RefWindowStructureProc(ClientData clientData, XEvent * eventPtr)
+static void RefWindowStructureProc(ClientData clientData, XEvent *eventPtr)
 {
-    Tix_DItemStyle * stylePtr = (Tix_DItemStyle *)clientData;
+    Tix_DItemStyle *stylePtr = (Tix_DItemStyle *)clientData;
 
     if (eventPtr->type == DestroyNotify) {
-	/*
+        /*
 	 * If some DItems are still associated with this window, they
 	 * will receive a "LostStyle" notification.
 	 */
-	DeleteStyle(stylePtr);
+        DeleteStyle(stylePtr);
     }
 }
 
@@ -853,7 +799,9 @@ RefWindowStructureProc(ClientData clientData, XEvent * eventPtr)
 
 #ifndef _LANG
 Tk_CustomOption tixConfigItemStyle = {
-    DItemStyleParseProc, DItemStylePrintProc, 0,
+    DItemStyleParseProc,
+    DItemStylePrintProc,
+    0,
 };
 #endif
 
@@ -864,70 +812,66 @@ Tk_CustomOption tixConfigItemStyle = {
  *	inside the widget record.
  *----------------------------------------------------------------------
  */
-LINKAGE int DItemStyleParseProc(ClientData clientData, Tcl_Interp * interp, Tk_Window tkwin, Tcl_Obj * value, char * widRec, int offset)
+LINKAGE int DItemStyleParseProc(ClientData clientData, Tcl_Interp *interp, Tk_Window tkwin,
+                                Tcl_Obj *value, char *widRec, int offset)
 {
-    Tix_DItem       * iPtr = (Tix_DItem *)widRec;
-    Tix_DItemStyle ** ptr = (Tix_DItemStyle **)(widRec + offset);
-    Tix_DItemStyle  * oldPtr = *ptr;
-    Tix_DItemStyle  * newPtr;
+    Tix_DItem *iPtr = (Tix_DItem *)widRec;
+    Tix_DItemStyle **ptr = (Tix_DItemStyle **)(widRec + offset);
+    Tix_DItemStyle *oldPtr = *ptr;
+    Tix_DItemStyle *newPtr;
 
     if (value == NULL || strlen(Tcl_GetString(value)) == 0) {
-	/*
+        /*
 	 * User gives a NULL string -- meaning he wants the default
 	 * style
 	 */
-	if (oldPtr && oldPtr->base.flags & TIX_STYLE_DEFAULT) {
-	    /*
+        if (oldPtr && oldPtr->base.flags & TIX_STYLE_DEFAULT) {
+            /*
 	     * This ditem is already associated with a default style. Let's
 	     * keep it.
 	     */
-	    newPtr = oldPtr;
-	} else {
-	    if (oldPtr) {
-		ListDelete(oldPtr, iPtr);
-	    }
-	    newPtr = NULL;
-	}
+            newPtr = oldPtr;
+        } else {
+            if (oldPtr) {
+                ListDelete(oldPtr, iPtr);
+            }
+            newPtr = NULL;
+        }
     } else {
-	if ((newPtr = FindStyle(Tcl_GetString(value), interp)) == NULL) {
-	    goto not_found;
-	}
-	if (newPtr->base.flags & TIX_STYLE_DELETED) {
-	    goto not_found;
-	}
-	if (newPtr->base.diTypePtr != iPtr->base.diTypePtr) {
-	    Tcl_AppendResult(interp, "Style type mismatch ",
-	        "Needed ", iPtr->base.diTypePtr->name, " style but got ",
-	        newPtr->base.diTypePtr->name, " style", NULL);
-	    return TCL_ERROR;
-	}
-	if (oldPtr != newPtr) {
-	    if (oldPtr != NULL) {
-		ListDelete(oldPtr, iPtr);
-	    }
-	    ListAdd(newPtr, iPtr);
-	}
+        if ((newPtr = FindStyle(Tcl_GetString(value), interp)) == NULL) {
+            goto not_found;
+        }
+        if (newPtr->base.flags & TIX_STYLE_DELETED) {
+            goto not_found;
+        }
+        if (newPtr->base.diTypePtr != iPtr->base.diTypePtr) {
+            Tcl_AppendResult(interp, "Style type mismatch ", "Needed ", iPtr->base.diTypePtr->name,
+                             " style but got ", newPtr->base.diTypePtr->name, " style", NULL);
+            return TCL_ERROR;
+        }
+        if (oldPtr != newPtr) {
+            if (oldPtr != NULL) {
+                ListDelete(oldPtr, iPtr);
+            }
+            ListAdd(newPtr, iPtr);
+        }
     }
 
     *ptr = newPtr;
     return TCL_OK;
 
 not_found:
-    Tcl_AppendResult(interp, "Display style \"", Tcl_GetString(value),
-	"\" not found", NULL);
+    Tcl_AppendResult(interp, "Display style \"", Tcl_GetString(value), "\" not found", NULL);
     return TCL_ERROR;
 }
 
-LINKAGE Tcl_Obj *
-DItemStylePrintProc(ClientData clientData, Tk_Window tkwin, char * widRec, int offset, Tcl_FreeProc ** freeProcPtr)
+LINKAGE Tcl_Obj *DItemStylePrintProc(ClientData clientData, Tk_Window tkwin, char *widRec,
+                                     int offset, Tcl_FreeProc **freeProcPtr)
 {
-    Tix_DItemStyle *stylePtr = *((Tix_DItemStyle**)(widRec+offset));
-    Tcl_Obj * result = NULL;
+    Tix_DItemStyle *stylePtr = *((Tix_DItemStyle **)(widRec + offset));
+    Tcl_Obj *result = NULL;
     if (stylePtr != NULL && !(stylePtr->base.flags & TIX_STYLE_DEFAULT)) {
-        LangSetObj(&result,LangObjectObj(stylePtr->base.interp,
-                                         stylePtr->base.name));
+        LangSetObj(&result, LangObjectObj(stylePtr->base.interp, stylePtr->base.name));
     }
     return result;
 }
-
-

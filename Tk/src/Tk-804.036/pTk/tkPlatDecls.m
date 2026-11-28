@@ -74,10 +74,6 @@
 #  define Tk_MacOSXIsAppInFront (*TkplatdeclsVptr->V_Tk_MacOSXIsAppInFront)
 #endif
 
-#ifndef Tk_MacOSXSetEmbedHandler
-#  define Tk_MacOSXSetEmbedHandler (*TkplatdeclsVptr->V_Tk_MacOSXSetEmbedHandler)
-#endif
-
 #ifndef Tk_MacOSXSetupTkNotifier
 #  define Tk_MacOSXSetupTkNotifier (*TkplatdeclsVptr->V_Tk_MacOSXSetupTkNotifier)
 #endif
@@ -88,10 +84,6 @@
 
 #ifndef Tk_MacOSXTurnOffMenus
 #  define Tk_MacOSXTurnOffMenus (*TkplatdeclsVptr->V_Tk_MacOSXTurnOffMenus)
-#endif
-
-#ifndef Tk_MacSetEmbedHandler
-#  define Tk_MacSetEmbedHandler (*TkplatdeclsVptr->V_Tk_MacSetEmbedHandler)
 #endif
 
 #ifndef Tk_MacTkOwnsCursor

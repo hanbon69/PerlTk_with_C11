@@ -21,113 +21,93 @@
  * embedded window geometry manager:
  */
 
-static void		EmbWinRequestProc _ANSI_ARGS_((ClientData clientData,
-			    Tk_Window tkwin));
-static void		EmbWinLostSlaveProc _ANSI_ARGS_((ClientData clientData,
-			    Tk_Window tkwin));
+static void EmbWinRequestProc _ANSI_ARGS_((ClientData clientData, Tk_Window tkwin));
+static void EmbWinLostSlaveProc _ANSI_ARGS_((ClientData clientData, Tk_Window tkwin));
 
 static Tk_GeomMgr textGeomType = {
-    "text",			/* name */
-    EmbWinRequestProc,		/* requestProc */
-    EmbWinLostSlaveProc,	/* lostSlaveProc */
+    "text",              /* name */
+    EmbWinRequestProc,   /* requestProc */
+    EmbWinLostSlaveProc, /* lostSlaveProc */
 };
 
 /*
  * Definitions for alignment values:
  */
 
-#define ALIGN_BOTTOM		0
-#define ALIGN_CENTER		1
-#define ALIGN_TOP		2
-#define ALIGN_BASELINE		3
+#define ALIGN_BOTTOM 0
+#define ALIGN_CENTER 1
+#define ALIGN_TOP 2
+#define ALIGN_BASELINE 3
 
 /*
  * Macro that determines the size of an embedded window segment:
  */
 
-#define EW_SEG_SIZE ((unsigned) (Tk_Offset(TkTextSegment, body) \
-	+ sizeof(TkTextEmbWindow)))
+#define EW_SEG_SIZE ((unsigned)(Tk_Offset(TkTextSegment, body) + sizeof(TkTextEmbWindow)))
 
 /*
  * Prototypes for procedures defined in this file:
  */
 
-static int		AlignParseProc _ANSI_ARGS_((ClientData clientData,
-			    Tcl_Interp *interp, Tk_Window tkwin, 
-			    Tcl_Obj *value,  char *widgRec, int offset));
-static Tcl_Obj *	AlignPrintProc _ANSI_ARGS_((ClientData clientData,
-			    Tk_Window tkwin, char *widgRec, int offset,
-			    Tcl_FreeProc **freeProcPtr));
-static TkTextSegment *	EmbWinCleanupProc _ANSI_ARGS_((TkTextSegment *segPtr,
-			    TkTextLine *linePtr));
-static void		EmbWinCheckProc _ANSI_ARGS_((TkTextSegment *segPtr,
-			    TkTextLine *linePtr));
-static void		EmbWinBboxProc _ANSI_ARGS_((TkTextDispChunk *chunkPtr,
-			    int index, int y, int lineHeight, int baseline,
-			    int *xPtr, int *yPtr, int *widthPtr,
-			    int *heightPtr));
-static int		EmbWinConfigure _ANSI_ARGS_((TkText *textPtr,
-			    TkTextSegment *ewPtr, int argc, CONST char **argv));
-static void		EmbWinDelayedUnmap _ANSI_ARGS_((
-			    ClientData clientData));
-static int		EmbWinDeleteProc _ANSI_ARGS_((TkTextSegment *segPtr,
-			    TkTextLine *linePtr, int treeGone));
-static void		EmbWinDisplayProc _ANSI_ARGS_((
-			    TkTextDispChunk *chunkPtr, int x, int y,
-			    int lineHeight, int baseline, Display *display,
-			    Drawable dst, int screenY));
-static int		EmbWinLayoutProc _ANSI_ARGS_((TkText *textPtr,
-			    TkTextIndex *indexPtr, TkTextSegment *segPtr,
-			    int offset, int maxX, int maxChars,
-			    int noCharsYet, TkWrapMode wrapMode,
-			    TkTextDispChunk *chunkPtr));
-static void		EmbWinStructureProc _ANSI_ARGS_((ClientData clientData,
-			    XEvent *eventPtr));
-static void		EmbWinUndisplayProc _ANSI_ARGS_((TkText *textPtr,
-			    TkTextDispChunk *chunkPtr));
+static int AlignParseProc _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, Tk_Window tkwin,
+                                       Tcl_Obj *value, char *widgRec, int offset));
+static Tcl_Obj *AlignPrintProc _ANSI_ARGS_((ClientData clientData, Tk_Window tkwin, char *widgRec,
+                                            int offset, Tcl_FreeProc **freeProcPtr));
+static TkTextSegment *EmbWinCleanupProc _ANSI_ARGS_((TkTextSegment * segPtr, TkTextLine *linePtr));
+static void EmbWinCheckProc _ANSI_ARGS_((TkTextSegment * segPtr, TkTextLine *linePtr));
+static void EmbWinBboxProc _ANSI_ARGS_((TkTextDispChunk * chunkPtr, int index, int y,
+                                        int lineHeight, int baseline, int *xPtr, int *yPtr,
+                                        int *widthPtr, int *heightPtr));
+static int EmbWinConfigure _ANSI_ARGS_((TkText * textPtr, TkTextSegment *ewPtr, int argc,
+                                        CONST char **argv));
+static void EmbWinDelayedUnmap _ANSI_ARGS_((ClientData clientData));
+static int EmbWinDeleteProc _ANSI_ARGS_((TkTextSegment * segPtr, TkTextLine *linePtr,
+                                         int treeGone));
+static void EmbWinDisplayProc _ANSI_ARGS_((TkTextDispChunk * chunkPtr, int x, int y, int lineHeight,
+                                           int baseline, Display *display, Drawable dst,
+                                           int screenY));
+static int EmbWinLayoutProc _ANSI_ARGS_((TkText * textPtr, TkTextIndex *indexPtr,
+                                         TkTextSegment *segPtr, int offset, int maxX, int maxChars,
+                                         int noCharsYet, TkWrapMode wrapMode,
+                                         TkTextDispChunk *chunkPtr));
+static void EmbWinStructureProc _ANSI_ARGS_((ClientData clientData, XEvent *eventPtr));
+static void EmbWinUndisplayProc _ANSI_ARGS_((TkText * textPtr, TkTextDispChunk *chunkPtr));
 
 /*
  * The following structure declares the "embedded window" segment type.
  */
 
 static Tk_SegType tkTextEmbWindowType = {
-    "window",					/* name */
-    0,						/* leftGravity */
-    (Tk_SegSplitProc *) NULL,			/* splitProc */
-    EmbWinDeleteProc,				/* deleteProc */
-    EmbWinCleanupProc,				/* cleanupProc */
-    (Tk_SegLineChangeProc *) NULL,		/* lineChangeProc */
-    EmbWinLayoutProc,				/* layoutProc */
-    EmbWinCheckProc				/* checkProc */
+    "window",                     /* name */
+    0,                            /* leftGravity */
+    (Tk_SegSplitProc *)NULL,      /* splitProc */
+    EmbWinDeleteProc,             /* deleteProc */
+    EmbWinCleanupProc,            /* cleanupProc */
+    (Tk_SegLineChangeProc *)NULL, /* lineChangeProc */
+    EmbWinLayoutProc,             /* layoutProc */
+    EmbWinCheckProc               /* checkProc */
 };
 
 /*
  * Information used for parsing window configuration options:
  */
 
-static Tk_CustomOption alignOption = {AlignParseProc, AlignPrintProc,
-	(ClientData) NULL};
+static Tk_CustomOption alignOption = { AlignParseProc, AlignPrintProc, (ClientData)NULL };
 
 static Tk_ConfigSpec configSpecs[] = {
-    {TK_CONFIG_CUSTOM, "-align", (char *) NULL, (char *) NULL,
-	"center", 0, TK_CONFIG_DONT_SET_DEFAULT, &alignOption},
-    {TK_CONFIG_CALLBACK, "-create", (char *) NULL, (char *) NULL,
-	(char *) NULL, Tk_Offset(TkTextEmbWindow, create),
-	TK_CONFIG_DONT_SET_DEFAULT|TK_CONFIG_NULL_OK},
-    {TK_CONFIG_INT, "-padx", (char *) NULL, (char *) NULL,
-	"0", Tk_Offset(TkTextEmbWindow, padX),
-	TK_CONFIG_DONT_SET_DEFAULT},
-    {TK_CONFIG_INT, "-pady", (char *) NULL, (char *) NULL,
-	"0", Tk_Offset(TkTextEmbWindow, padY),
-	TK_CONFIG_DONT_SET_DEFAULT},
-    {TK_CONFIG_BOOLEAN, "-stretch", (char *) NULL, (char *) NULL,
-	"0", Tk_Offset(TkTextEmbWindow, stretch),
-	TK_CONFIG_DONT_SET_DEFAULT},
-    {TK_CONFIG_WINDOW, "-window", (char *) NULL, (char *) NULL,
-	(char *) NULL, Tk_Offset(TkTextEmbWindow, tkwin),
-	TK_CONFIG_DONT_SET_DEFAULT|TK_CONFIG_NULL_OK},
-    {TK_CONFIG_END, (char *) NULL, (char *) NULL, (char *) NULL,
-	(char *) NULL, 0, 0}
+    { TK_CONFIG_CUSTOM, "-align", (char *)NULL, (char *)NULL, "center", 0,
+      TK_CONFIG_DONT_SET_DEFAULT, &alignOption },
+    { TK_CONFIG_CALLBACK, "-create", (char *)NULL, (char *)NULL, (char *)NULL,
+      Tk_Offset(TkTextEmbWindow, create), TK_CONFIG_DONT_SET_DEFAULT | TK_CONFIG_NULL_OK },
+    { TK_CONFIG_INT, "-padx", (char *)NULL, (char *)NULL, "0", Tk_Offset(TkTextEmbWindow, padX),
+      TK_CONFIG_DONT_SET_DEFAULT },
+    { TK_CONFIG_INT, "-pady", (char *)NULL, (char *)NULL, "0", Tk_Offset(TkTextEmbWindow, padY),
+      TK_CONFIG_DONT_SET_DEFAULT },
+    { TK_CONFIG_BOOLEAN, "-stretch", (char *)NULL, (char *)NULL, "0",
+      Tk_Offset(TkTextEmbWindow, stretch), TK_CONFIG_DONT_SET_DEFAULT },
+    { TK_CONFIG_WINDOW, "-window", (char *)NULL, (char *)NULL, (char *)NULL,
+      Tk_Offset(TkTextEmbWindow, tkwin), TK_CONFIG_DONT_SET_DEFAULT | TK_CONFIG_NULL_OK },
+    { TK_CONFIG_END, (char *)NULL, (char *)NULL, (char *)NULL, (char *)NULL, 0, 0 }
 };
 
 /*
@@ -148,147 +128,139 @@ static Tk_ConfigSpec configSpecs[] = {
  *--------------------------------------------------------------
  */
 
-int
-TkTextWindowCmd(register TkText * textPtr, Tcl_Interp * interp, int argc, CONST char ** argv)
+int TkTextWindowCmd(register TkText *textPtr, Tcl_Interp *interp, int argc, CONST char **argv)
 {
     size_t length;
     register TkTextSegment *ewPtr;
 
     if (argc < 3) {
-	Tcl_AppendResult(interp, "wrong # args: should be \"",
-		argv[0], " window option ?arg arg ...?\"", (char *) NULL);
-	return TCL_ERROR;
+        Tcl_AppendResult(interp, "wrong # args: should be \"", argv[0],
+                         " window option ?arg arg ...?\"", (char *)NULL);
+        return TCL_ERROR;
     }
     length = strlen(argv[2]);
     if ((strncmp(argv[2], "cget", length) == 0) && (length >= 2)) {
-	TkTextIndex index;
-	TkTextSegment *ewPtr;
+        TkTextIndex index;
+        TkTextSegment *ewPtr;
 
-	if (argc != 5) {
-	    Tcl_AppendResult(interp, "wrong # args: should be \"",
-		    argv[0], " window cget index option\"",
-		    (char *) NULL);
-	    return TCL_ERROR;
-	}
-	if (TkTextGetIndex(interp, textPtr, argv[3], &index) != TCL_OK) {
-	    return TCL_ERROR;
-	}
-	ewPtr = TkTextIndexToSeg(&index, (int *) NULL);
-	if (ewPtr->typePtr != &tkTextEmbWindowType) {
-	    Tcl_AppendResult(interp, "no embedded window at index \"",
-		    argv[3], "\"", (char *) NULL);
-	    return TCL_ERROR;
-	}
-	return Tk_ConfigureValue(interp, textPtr->tkwin, configSpecs,
-		(char *) &ewPtr->body.ew, argv[4], 0);
+        if (argc != 5) {
+            Tcl_AppendResult(interp, "wrong # args: should be \"", argv[0],
+                             " window cget index option\"", (char *)NULL);
+            return TCL_ERROR;
+        }
+        if (TkTextGetIndex(interp, textPtr, argv[3], &index) != TCL_OK) {
+            return TCL_ERROR;
+        }
+        ewPtr = TkTextIndexToSeg(&index, (int *)NULL);
+        if (ewPtr->typePtr != &tkTextEmbWindowType) {
+            Tcl_AppendResult(interp, "no embedded window at index \"", argv[3], "\"", (char *)NULL);
+            return TCL_ERROR;
+        }
+        return Tk_ConfigureValue(interp, textPtr->tkwin, configSpecs, (char *)&ewPtr->body.ew,
+                                 argv[4], 0);
     } else if ((strncmp(argv[2], "configure", length) == 0) && (length >= 2)) {
-	TkTextIndex index;
-	TkTextSegment *ewPtr;
+        TkTextIndex index;
+        TkTextSegment *ewPtr;
 
-	if (argc < 4) {
-	    Tcl_AppendResult(interp, "wrong # args: should be \"",
-		    argv[0], " window configure index ?option value ...?\"",
-		    (char *) NULL);
-	    return TCL_ERROR;
-	}
-	if (TkTextGetIndex(interp, textPtr, argv[3], &index) != TCL_OK) {
-	    return TCL_ERROR;
-	}
-	ewPtr = TkTextIndexToSeg(&index, (int *) NULL);
-	if (ewPtr->typePtr != &tkTextEmbWindowType) {
-	    Tcl_AppendResult(interp, "no embedded window at index \"",
-		    argv[3], "\"", (char *) NULL);
-	    return TCL_ERROR;
-	}
-	if (argc == 4) {
-	    return Tk_ConfigureInfo(interp, textPtr->tkwin, configSpecs,
-		    (char *) &ewPtr->body.ew, (char *) NULL, 0);
-	} else if (argc == 5) {
-	    return Tk_ConfigureInfo(interp, textPtr->tkwin, configSpecs,
-		    (char *) &ewPtr->body.ew, argv[4], 0);
-	} else {
-	    TkTextChanged(textPtr, &index, &index);
-	    return EmbWinConfigure(textPtr, ewPtr, argc-4, argv+4);
-	}
+        if (argc < 4) {
+            Tcl_AppendResult(interp, "wrong # args: should be \"", argv[0],
+                             " window configure index ?option value ...?\"", (char *)NULL);
+            return TCL_ERROR;
+        }
+        if (TkTextGetIndex(interp, textPtr, argv[3], &index) != TCL_OK) {
+            return TCL_ERROR;
+        }
+        ewPtr = TkTextIndexToSeg(&index, (int *)NULL);
+        if (ewPtr->typePtr != &tkTextEmbWindowType) {
+            Tcl_AppendResult(interp, "no embedded window at index \"", argv[3], "\"", (char *)NULL);
+            return TCL_ERROR;
+        }
+        if (argc == 4) {
+            return Tk_ConfigureInfo(interp, textPtr->tkwin, configSpecs, (char *)&ewPtr->body.ew,
+                                    (char *)NULL, 0);
+        } else if (argc == 5) {
+            return Tk_ConfigureInfo(interp, textPtr->tkwin, configSpecs, (char *)&ewPtr->body.ew,
+                                    argv[4], 0);
+        } else {
+            TkTextChanged(textPtr, &index, &index);
+            return EmbWinConfigure(textPtr, ewPtr, argc - 4, argv + 4);
+        }
     } else if ((strncmp(argv[2], "create", length) == 0) && (length >= 2)) {
-	TkTextIndex index;
-	int lineIndex;
+        TkTextIndex index;
+        int lineIndex;
 
-	/*
+        /*
 	 * Add a new window.  Find where to put the new window, and
 	 * mark that position for redisplay.
 	 */
 
-	if (argc < 4) {
-	    Tcl_AppendResult(interp, "wrong # args: should be \"",
-		    argv[0], " window create index ?option value ...?\"",
-		    (char *) NULL);
-	    return TCL_ERROR;
-	}
-	if (TkTextGetIndex(interp, textPtr, argv[3], &index) != TCL_OK) {
-	    return TCL_ERROR;
-	}
+        if (argc < 4) {
+            Tcl_AppendResult(interp, "wrong # args: should be \"", argv[0],
+                             " window create index ?option value ...?\"", (char *)NULL);
+            return TCL_ERROR;
+        }
+        if (TkTextGetIndex(interp, textPtr, argv[3], &index) != TCL_OK) {
+            return TCL_ERROR;
+        }
 
-	/*
+        /*
 	 * Don't allow insertions on the last (dummy) line of the text.
 	 */
 
-	lineIndex = TkBTreeLineIndex(index.linePtr);
-	if (lineIndex == TkBTreeNumLines(textPtr->tree)) {
-	    lineIndex--;
-	    TkTextMakeByteIndex(textPtr->tree, lineIndex, 1000000, &index);
-	}
+        lineIndex = TkBTreeLineIndex(index.linePtr);
+        if (lineIndex == TkBTreeNumLines(textPtr->tree)) {
+            lineIndex--;
+            TkTextMakeByteIndex(textPtr->tree, lineIndex, 1000000, &index);
+        }
 
-	/*
+        /*
 	 * Create the new window segment and initialize it.
 	 */
 
-	ewPtr = (TkTextSegment *) ckalloc(EW_SEG_SIZE);
-	ewPtr->typePtr = &tkTextEmbWindowType;
-	ewPtr->size = 1;
-	ewPtr->body.ew.textPtr = textPtr;
-	ewPtr->body.ew.linePtr = NULL;
-	ewPtr->body.ew.tkwin = NULL;
-	ewPtr->body.ew.create = NULL;
-	ewPtr->body.ew.align = ALIGN_CENTER;
-	ewPtr->body.ew.padX = ewPtr->body.ew.padY = 0;
-	ewPtr->body.ew.stretch = 0;
-	ewPtr->body.ew.chunkCount = 0;
-	ewPtr->body.ew.displayed = 0;
+        ewPtr = (TkTextSegment *)ckalloc(EW_SEG_SIZE);
+        ewPtr->typePtr = &tkTextEmbWindowType;
+        ewPtr->size = 1;
+        ewPtr->body.ew.textPtr = textPtr;
+        ewPtr->body.ew.linePtr = NULL;
+        ewPtr->body.ew.tkwin = NULL;
+        ewPtr->body.ew.create = NULL;
+        ewPtr->body.ew.align = ALIGN_CENTER;
+        ewPtr->body.ew.padX = ewPtr->body.ew.padY = 0;
+        ewPtr->body.ew.stretch = 0;
+        ewPtr->body.ew.chunkCount = 0;
+        ewPtr->body.ew.displayed = 0;
 
-	/*
+        /*
 	 * Link the segment into the text widget, then configure it (delete
 	 * it again if the configuration fails).
 	 */
 
-	TkTextChanged(textPtr, &index, &index);
-	TkBTreeLinkSegment(ewPtr, &index);
-	if (EmbWinConfigure(textPtr, ewPtr, argc-4, argv+4) != TCL_OK) {
-	    TkTextIndex index2;
+        TkTextChanged(textPtr, &index, &index);
+        TkBTreeLinkSegment(ewPtr, &index);
+        if (EmbWinConfigure(textPtr, ewPtr, argc - 4, argv + 4) != TCL_OK) {
+            TkTextIndex index2;
 
-	    TkTextIndexForwChars(&index, 1, &index2);
-	    TkBTreeDeleteChars(&index, &index2);
-	    return TCL_ERROR;
-	}
+            TkTextIndexForwChars(&index, 1, &index2);
+            TkBTreeDeleteChars(&index, &index2);
+            return TCL_ERROR;
+        }
     } else if (strncmp(argv[2], "names", length) == 0) {
-	Tcl_HashSearch search;
-	Tcl_HashEntry *hPtr;
+        Tcl_HashSearch search;
+        Tcl_HashEntry *hPtr;
 
-	if (argc != 3) {
-	    Tcl_AppendResult(interp, "wrong # args: should be \"",
-		    argv[0], " window names\"", (char *) NULL);
-	    return TCL_ERROR;
-	}
-	for (hPtr = Tcl_FirstHashEntry(&textPtr->windowTable, &search);
-		hPtr != NULL; hPtr = Tcl_NextHashEntry(&search)) {
-	    Tcl_AppendElement(interp,
-		    Tcl_GetHashKey(&textPtr->markTable, hPtr));
-	}
+        if (argc != 3) {
+            Tcl_AppendResult(interp, "wrong # args: should be \"", argv[0], " window names\"",
+                             (char *)NULL);
+            return TCL_ERROR;
+        }
+        for (hPtr = Tcl_FirstHashEntry(&textPtr->windowTable, &search); hPtr != NULL;
+             hPtr = Tcl_NextHashEntry(&search)) {
+            Tcl_AppendElement(interp, Tcl_GetHashKey(&textPtr->markTable, hPtr));
+        }
     } else {
-	Tcl_AppendResult(interp, "bad window option \"", argv[2],
-		"\": must be cget, configure, create, or names",
-		(char *) NULL);
-	return TCL_ERROR;
+        Tcl_AppendResult(interp, "bad window option \"", argv[2],
+                         "\": must be cget, configure, create, or names", (char *)NULL);
+        return TCL_ERROR;
     }
     return TCL_OK;
 }
@@ -313,74 +285,68 @@ TkTextWindowCmd(register TkText * textPtr, Tcl_Interp * interp, int argc, CONST 
  *--------------------------------------------------------------
  */
 
-static int
-EmbWinConfigure(TkText * textPtr, TkTextSegment * ewPtr, int argc, CONST char ** argv)
+static int EmbWinConfigure(TkText *textPtr, TkTextSegment *ewPtr, int argc, CONST char **argv)
 {
     Tk_Window oldWindow;
     Tcl_HashEntry *hPtr;
     int new;
 
     oldWindow = ewPtr->body.ew.tkwin;
-    if (Tk_ConfigureWidget(textPtr->interp, textPtr->tkwin, configSpecs,
-	    argc, argv, (char *) &ewPtr->body.ew, TK_CONFIG_ARGV_ONLY)
-	    != TCL_OK) {
-	return TCL_ERROR;
+    if (Tk_ConfigureWidget(textPtr->interp, textPtr->tkwin, configSpecs, argc, argv,
+                           (char *)&ewPtr->body.ew, TK_CONFIG_ARGV_ONLY) != TCL_OK) {
+        return TCL_ERROR;
     }
     if (oldWindow != ewPtr->body.ew.tkwin) {
-	if (oldWindow != NULL) {
-	    Tcl_DeleteHashEntry(Tcl_FindHashEntry(&textPtr->windowTable,
-		    Tk_PathName(oldWindow)));
-	    Tk_DeleteEventHandler(oldWindow, StructureNotifyMask,
-		    EmbWinStructureProc, (ClientData) ewPtr);
-	    Tk_ManageGeometry(oldWindow, (Tk_GeomMgr *) NULL,
-		    (ClientData) NULL);
-	    if (textPtr->tkwin != Tk_Parent(oldWindow)) {
-		Tk_UnmaintainGeometry(oldWindow, textPtr->tkwin);
-	    } else {
-		Tk_UnmapWindow(oldWindow);
-	    }
-	}
-	if (ewPtr->body.ew.tkwin != NULL) {
-	    Tk_Window ancestor, parent;
+        if (oldWindow != NULL) {
+            Tcl_DeleteHashEntry(Tcl_FindHashEntry(&textPtr->windowTable, Tk_PathName(oldWindow)));
+            Tk_DeleteEventHandler(oldWindow, StructureNotifyMask, EmbWinStructureProc,
+                                  (ClientData)ewPtr);
+            Tk_ManageGeometry(oldWindow, (Tk_GeomMgr *)NULL, (ClientData)NULL);
+            if (textPtr->tkwin != Tk_Parent(oldWindow)) {
+                Tk_UnmaintainGeometry(oldWindow, textPtr->tkwin);
+            } else {
+                Tk_UnmapWindow(oldWindow);
+            }
+        }
+        if (ewPtr->body.ew.tkwin != NULL) {
+            Tk_Window ancestor, parent;
 
-	    /*
+            /*
 	     * Make sure that the text is either the parent of the
 	     * embedded window or a descendant of that parent.  Also,
 	     * don't allow a top-level window to be managed inside
 	     * a text.
 	     */
 
-	    parent = Tk_Parent(ewPtr->body.ew.tkwin);
-	    for (ancestor = textPtr->tkwin; ;
-		    ancestor = Tk_Parent(ancestor)) {
-		if (ancestor == parent) {
-		    break;
-		}
-		if (Tk_TopWinHierarchy(ancestor)) {
-		    badMaster:
-		    Tcl_AppendResult(textPtr->interp, "can't embed ",
-			    Tk_PathName(ewPtr->body.ew.tkwin), " in ",
-			    Tk_PathName(textPtr->tkwin), (char *) NULL);
-		    ewPtr->body.ew.tkwin = NULL;
-		    return TCL_ERROR;
-		}
-	    }
-	    if (Tk_TopWinHierarchy(ewPtr->body.ew.tkwin)
-		    || (ewPtr->body.ew.tkwin == textPtr->tkwin)) {
-		goto badMaster;
-	    }
+            parent = Tk_Parent(ewPtr->body.ew.tkwin);
+            for (ancestor = textPtr->tkwin;; ancestor = Tk_Parent(ancestor)) {
+                if (ancestor == parent) {
+                    break;
+                }
+                if (Tk_TopWinHierarchy(ancestor)) {
+                badMaster:
+                    Tcl_AppendResult(textPtr->interp, "can't embed ",
+                                     Tk_PathName(ewPtr->body.ew.tkwin), " in ",
+                                     Tk_PathName(textPtr->tkwin), (char *)NULL);
+                    ewPtr->body.ew.tkwin = NULL;
+                    return TCL_ERROR;
+                }
+            }
+            if (Tk_TopWinHierarchy(ewPtr->body.ew.tkwin) ||
+                (ewPtr->body.ew.tkwin == textPtr->tkwin)) {
+                goto badMaster;
+            }
 
-	    /*
+            /*
 	     * Take over geometry management for the window, plus create
 	     * an event handler to find out when it is deleted.
 	     */
 
-	    Tk_ManageGeometry(ewPtr->body.ew.tkwin, &textGeomType,
-		    (ClientData) ewPtr);
-	    Tk_CreateEventHandler(ewPtr->body.ew.tkwin, StructureNotifyMask,
-		    EmbWinStructureProc, (ClientData) ewPtr);
+            Tk_ManageGeometry(ewPtr->body.ew.tkwin, &textGeomType, (ClientData)ewPtr);
+            Tk_CreateEventHandler(ewPtr->body.ew.tkwin, StructureNotifyMask, EmbWinStructureProc,
+                                  (ClientData)ewPtr);
 
-	    /*
+            /*
 	     * Special trick!  Must enter into the hash table *after*
 	     * calling Tk_ManageGeometry:  if the window was already managed
 	     * elsewhere in this text, the Tk_ManageGeometry call will cause
@@ -388,11 +354,10 @@ EmbWinConfigure(TkText * textPtr, TkTextSegment * ewPtr, int argc, CONST char **
 	     * entry.
 	     */
 
-	    hPtr = Tcl_CreateHashEntry(&textPtr->windowTable,
-		    Tk_PathName(ewPtr->body.ew.tkwin), &new);
-	    Tcl_SetHashValue(hPtr, ewPtr);
-
-	}
+            hPtr =
+                Tcl_CreateHashEntry(&textPtr->windowTable, Tk_PathName(ewPtr->body.ew.tkwin), &new);
+            Tcl_SetHashValue(hPtr, ewPtr);
+        }
     }
     return TCL_OK;
 }
@@ -415,26 +380,25 @@ EmbWinConfigure(TkText * textPtr, TkTextSegment * ewPtr, int argc, CONST char **
  *--------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-static int
-AlignParseProc(ClientData clientData, Tcl_Interp * interp, Tk_Window tkwin, Tcl_Obj * arg, char * widgRec, int offset)
+/* ARGSUSED */
+static int AlignParseProc(ClientData clientData, Tcl_Interp *interp, Tk_Window tkwin, Tcl_Obj *arg,
+                          char *widgRec, int offset)
 {
     char *value = Tcl_GetString(arg);
-    register TkTextEmbWindow *embPtr = (TkTextEmbWindow *) widgRec;
+    register TkTextEmbWindow *embPtr = (TkTextEmbWindow *)widgRec;
 
     if (strcmp(value, "baseline") == 0) {
-	embPtr->align = ALIGN_BASELINE;
+        embPtr->align = ALIGN_BASELINE;
     } else if (strcmp(value, "bottom") == 0) {
-	embPtr->align = ALIGN_BOTTOM;
+        embPtr->align = ALIGN_BOTTOM;
     } else if (strcmp(value, "center") == 0) {
-	embPtr->align = ALIGN_CENTER;
+        embPtr->align = ALIGN_CENTER;
     } else if (strcmp(value, "top") == 0) {
-	embPtr->align = ALIGN_TOP;
+        embPtr->align = ALIGN_TOP;
     } else {
-	Tcl_AppendResult(interp, "bad alignment \"", value,
-		"\": must be baseline, bottom, center, or top",
-		(char *) NULL);
-	return TCL_ERROR;
+        Tcl_AppendResult(interp, "bad alignment \"", value,
+                         "\": must be baseline, bottom, center, or top", (char *)NULL);
+        return TCL_ERROR;
     }
     return TCL_OK;
 }
@@ -458,30 +422,30 @@ AlignParseProc(ClientData clientData, Tcl_Interp * interp, Tk_Window tkwin, Tcl_
  *--------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-static Tcl_Obj *
-AlignPrintProc(ClientData clientData, Tk_Window tkwin, char * widgRec, int offset, Tcl_FreeProc ** freeProcPtr)
+/* ARGSUSED */
+static Tcl_Obj *AlignPrintProc(ClientData clientData, Tk_Window tkwin, char *widgRec, int offset,
+                               Tcl_FreeProc **freeProcPtr)
 {
-    Tcl_Obj * result = NULL;
+    Tcl_Obj *result = NULL;
     LangSetDefault(&result, "");
     /* freeProc set correct for Tcl */
     *freeProcPtr = TCL_STATIC;
 
-    switch (((TkTextEmbWindow *) widgRec)->align) {
-	case ALIGN_BASELINE:
-            LangSetString(&result, "baseline");
-            break;
-	case ALIGN_BOTTOM:
-            LangSetString(&result, "bottom");
-	    break;
-	case ALIGN_CENTER:
-            LangSetString(&result, "centre");
-	    break;
-	case ALIGN_TOP:
-            LangSetString(&result, "top");
-	    break;
-	default:
-	    break;
+    switch (((TkTextEmbWindow *)widgRec)->align) {
+    case ALIGN_BASELINE:
+        LangSetString(&result, "baseline");
+        break;
+    case ALIGN_BOTTOM:
+        LangSetString(&result, "bottom");
+        break;
+    case ALIGN_CENTER:
+        LangSetString(&result, "centre");
+        break;
+    case ALIGN_TOP:
+        LangSetString(&result, "top");
+        break;
+    default:
+        break;
     }
     return result;
 }
@@ -506,18 +470,17 @@ AlignPrintProc(ClientData clientData, Tk_Window tkwin, char * widgRec, int offse
  *--------------------------------------------------------------
  */
 
-static void
-EmbWinStructureProc(ClientData clientData, XEvent * eventPtr)
+static void EmbWinStructureProc(ClientData clientData, XEvent *eventPtr)
 {
-    register TkTextSegment *ewPtr = (TkTextSegment *) clientData;
+    register TkTextSegment *ewPtr = (TkTextSegment *)clientData;
     TkTextIndex index;
 
     if (eventPtr->type != DestroyNotify) {
-	return;
+        return;
     }
 
-    Tcl_DeleteHashEntry(Tcl_FindHashEntry(&ewPtr->body.ew.textPtr->windowTable,
-	    Tk_PathName(ewPtr->body.ew.tkwin)));
+    Tcl_DeleteHashEntry(
+        Tcl_FindHashEntry(&ewPtr->body.ew.textPtr->windowTable, Tk_PathName(ewPtr->body.ew.tkwin)));
     ewPtr->body.ew.tkwin = NULL;
     index.tree = ewPtr->body.ew.textPtr->tree;
     index.linePtr = ewPtr->body.ew.linePtr;
@@ -543,11 +506,10 @@ EmbWinStructureProc(ClientData clientData, XEvent * eventPtr)
  *--------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-static void
-EmbWinRequestProc(ClientData clientData, Tk_Window tkwin)
+/* ARGSUSED */
+static void EmbWinRequestProc(ClientData clientData, Tk_Window tkwin)
 {
-    TkTextSegment *ewPtr = (TkTextSegment *) clientData;
+    TkTextSegment *ewPtr = (TkTextSegment *)clientData;
     TkTextIndex index;
 
     index.tree = ewPtr->body.ew.textPtr->tree;
@@ -575,22 +537,21 @@ EmbWinRequestProc(ClientData clientData, Tk_Window tkwin)
  *--------------------------------------------------------------
  */
 
-static void
-EmbWinLostSlaveProc(ClientData clientData, Tk_Window tkwin)
+static void EmbWinLostSlaveProc(ClientData clientData, Tk_Window tkwin)
 {
-    register TkTextSegment *ewPtr = (TkTextSegment *) clientData;
+    register TkTextSegment *ewPtr = (TkTextSegment *)clientData;
     TkTextIndex index;
 
-    Tk_DeleteEventHandler(ewPtr->body.ew.tkwin, StructureNotifyMask,
-	    EmbWinStructureProc, (ClientData) ewPtr);
-    Tcl_CancelIdleCall(EmbWinDelayedUnmap, (ClientData) ewPtr);
+    Tk_DeleteEventHandler(ewPtr->body.ew.tkwin, StructureNotifyMask, EmbWinStructureProc,
+                          (ClientData)ewPtr);
+    Tcl_CancelIdleCall(EmbWinDelayedUnmap, (ClientData)ewPtr);
     if (ewPtr->body.ew.textPtr->tkwin != Tk_Parent(tkwin)) {
-	Tk_UnmaintainGeometry(tkwin, ewPtr->body.ew.textPtr->tkwin);
+        Tk_UnmaintainGeometry(tkwin, ewPtr->body.ew.textPtr->tkwin);
     } else {
-	Tk_UnmapWindow(tkwin);
+        Tk_UnmapWindow(tkwin);
     }
-    Tcl_DeleteHashEntry(Tcl_FindHashEntry(&ewPtr->body.ew.textPtr->windowTable,
-	    Tk_PathName(ewPtr->body.ew.tkwin)));
+    Tcl_DeleteHashEntry(
+        Tcl_FindHashEntry(&ewPtr->body.ew.textPtr->windowTable, Tk_PathName(ewPtr->body.ew.tkwin)));
     ewPtr->body.ew.tkwin = NULL;
     index.tree = ewPtr->body.ew.textPtr->tree;
     index.linePtr = ewPtr->body.ew.linePtr;
@@ -616,40 +577,38 @@ EmbWinLostSlaveProc(ClientData clientData, Tk_Window tkwin)
  *--------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-static int
-EmbWinDeleteProc(TkTextSegment * ewPtr, TkTextLine * linePtr, int treeGone)
+/* ARGSUSED */
+static int EmbWinDeleteProc(TkTextSegment *ewPtr, TkTextLine *linePtr, int treeGone)
 {
     Tcl_HashEntry *hPtr;
 
     if (ewPtr->body.ew.tkwin != NULL) {
-	hPtr = Tcl_FindHashEntry(&ewPtr->body.ew.textPtr->windowTable,
-		Tk_PathName(ewPtr->body.ew.tkwin));
-	if (hPtr != NULL) {
-	    /*
+        hPtr = Tcl_FindHashEntry(&ewPtr->body.ew.textPtr->windowTable,
+                                 Tk_PathName(ewPtr->body.ew.tkwin));
+        if (hPtr != NULL) {
+            /*
 	     * (It's possible for there to be no hash table entry for this
 	     * window, if an error occurred while creating the window segment
 	     * but before the window got added to the table)
 	     */
 
-	    Tcl_DeleteHashEntry(hPtr);
-	}
+            Tcl_DeleteHashEntry(hPtr);
+        }
 
-	/*
+        /*
 	 * Delete the event handler for the window before destroying
 	 * the window, so that EmbWinStructureProc doesn't get called
 	 * (we'll already do everything that it would have done, and
 	 * it will just get confused).
 	 */
 
-	Tk_DeleteEventHandler(ewPtr->body.ew.tkwin, StructureNotifyMask,
-		EmbWinStructureProc, (ClientData) ewPtr);
-	Tk_DestroyWindow(ewPtr->body.ew.tkwin);
+        Tk_DeleteEventHandler(ewPtr->body.ew.tkwin, StructureNotifyMask, EmbWinStructureProc,
+                              (ClientData)ewPtr);
+        Tk_DestroyWindow(ewPtr->body.ew.tkwin);
     }
-    Tcl_CancelIdleCall(EmbWinDelayedUnmap, (ClientData) ewPtr);
-    Tk_FreeOptions(configSpecs, (char *) &ewPtr->body.ew,
-	    ewPtr->body.ew.textPtr->display, 0);
-    ckfree((char *) ewPtr);
+    Tcl_CancelIdleCall(EmbWinDelayedUnmap, (ClientData)ewPtr);
+    Tk_FreeOptions(configSpecs, (char *)&ewPtr->body.ew, ewPtr->body.ew.textPtr->display, 0);
+    ckfree((char *)ewPtr);
     return 0;
 }
 
@@ -671,8 +630,7 @@ EmbWinDeleteProc(TkTextSegment * ewPtr, TkTextLine * linePtr, int treeGone)
  *--------------------------------------------------------------
  */
 
-static TkTextSegment *
-EmbWinCleanupProc(TkTextSegment * ewPtr, TkTextLine * linePtr)
+static TkTextSegment *EmbWinCleanupProc(TkTextSegment *ewPtr, TkTextLine *linePtr)
 {
     ewPtr->body.ew.linePtr = linePtr;
     return ewPtr;
@@ -696,41 +654,40 @@ EmbWinCleanupProc(TkTextSegment * ewPtr, TkTextLine * linePtr)
  *--------------------------------------------------------------
  */
 
-	/*ARGSUSED*/
-static int
-EmbWinLayoutProc(textPtr, indexPtr, ewPtr, offset, maxX, maxChars,
-	noCharsYet, wrapMode, chunkPtr)
-    TkText *textPtr;		/* Text widget being layed out. */
-    TkTextIndex *indexPtr;	/* Identifies first character in chunk. */
-    TkTextSegment *ewPtr;	/* Segment corresponding to indexPtr. */
-    int offset;			/* Offset within segPtr corresponding to
+/*ARGSUSED*/
+static int EmbWinLayoutProc(textPtr, indexPtr, ewPtr, offset, maxX, maxChars, noCharsYet, wrapMode,
+                            chunkPtr)
+TkText *textPtr;       /* Text widget being layed out. */
+TkTextIndex *indexPtr; /* Identifies first character in chunk. */
+TkTextSegment *ewPtr;  /* Segment corresponding to indexPtr. */
+int offset;            /* Offset within segPtr corresponding to
 				 * indexPtr (always 0). */
-    int maxX;			/* Chunk must not occupy pixels at this
+int maxX;              /* Chunk must not occupy pixels at this
 				 * position or higher. */
-    int maxChars;		/* Chunk must not include more than this
+int maxChars;          /* Chunk must not include more than this
 				 * many characters. */
-    int noCharsYet;		/* Non-zero means no characters have been
+int noCharsYet;        /* Non-zero means no characters have been
 				 * assigned to this line yet. */
-    TkWrapMode wrapMode;	/* Wrap mode to use for line: TEXT_WRAPMODE_CHAR,
+TkWrapMode wrapMode;   /* Wrap mode to use for line: TEXT_WRAPMODE_CHAR,
 				 * TEXT_WRAPMODE_NONE, or TEXT_WRAPMODE_WORD. */
-    register TkTextDispChunk *chunkPtr;
-				/* Structure to fill in with information
+register TkTextDispChunk *chunkPtr;
+/* Structure to fill in with information
 				 * about this chunk.  The x field has already
 				 * been set by the caller. */
 {
     int width, height;
 
     if (offset != 0) {
-	panic("Non-zero offset in EmbWinLayoutProc");
+        panic("Non-zero offset in EmbWinLayoutProc");
     }
 
     if ((ewPtr->body.ew.tkwin == NULL) && (ewPtr->body.ew.create != NULL)) {
-	int code, new;
-	Tcl_Obj *name;
-	Tk_Window ancestor;
-	Tcl_HashEntry *hPtr;
+        int code, new;
+        Tcl_Obj *name;
+        Tk_Window ancestor;
+        Tcl_HashEntry *hPtr;
 
-	/*
+        /*
 	 * The window doesn't currently exist.  Create it by evaluating
 	 * the creation script.  The script must return the window's
 	 * path name:  look up that name to get back to the window
@@ -738,46 +695,42 @@ EmbWinLayoutProc(textPtr, indexPtr, ewPtr, offset, maxX, maxChars,
 	 * the window.
 	 */
 
-	code = LangDoCallback(textPtr->interp, ewPtr->body.ew.create, 1, 0);
-	if (code != TCL_OK) {
-	    createError:
-	    Tcl_BackgroundError(textPtr->interp);
-	    goto gotWindow;
-	}
-	name = Tcl_GetObjResult(textPtr->interp);
-	Tcl_IncrRefCount(name);
-	Tcl_ResetResult(textPtr->interp);
-	ewPtr->body.ew.tkwin = Tk_NameToWindow(textPtr->interp,
-		Tcl_GetString(name), textPtr->tkwin);
-	Tcl_DecrRefCount(name);
-	if (ewPtr->body.ew.tkwin == NULL) {
-	    goto createError;
-	}
-	for (ancestor = textPtr->tkwin; ;
-		ancestor = Tk_Parent(ancestor)) {
-	    if (ancestor == Tk_Parent(ewPtr->body.ew.tkwin)) {
-		break;
-	    }
-	    if (Tk_TopWinHierarchy(ancestor)) {
-		badMaster:
-		Tcl_AppendResult(textPtr->interp, "can't embed ",
-			Tk_PathName(ewPtr->body.ew.tkwin), " relative to ",
-			Tk_PathName(textPtr->tkwin), (char *) NULL);
-		Tcl_BackgroundError(textPtr->interp);
-		ewPtr->body.ew.tkwin = NULL;
-		goto gotWindow;
-	    }
-	}
-	if (Tk_TopWinHierarchy(ewPtr->body.ew.tkwin)
-		|| (textPtr->tkwin == ewPtr->body.ew.tkwin)) {
-	    goto badMaster;
-	}
-	Tk_ManageGeometry(ewPtr->body.ew.tkwin, &textGeomType,
-		(ClientData) ewPtr);
-	Tk_CreateEventHandler(ewPtr->body.ew.tkwin, StructureNotifyMask,
-		EmbWinStructureProc, (ClientData) ewPtr);
+        code = LangDoCallback(textPtr->interp, ewPtr->body.ew.create, 1, 0);
+        if (code != TCL_OK) {
+        createError:
+            Tcl_BackgroundError(textPtr->interp);
+            goto gotWindow;
+        }
+        name = Tcl_GetObjResult(textPtr->interp);
+        Tcl_IncrRefCount(name);
+        Tcl_ResetResult(textPtr->interp);
+        ewPtr->body.ew.tkwin =
+            Tk_NameToWindow(textPtr->interp, Tcl_GetString(name), textPtr->tkwin);
+        Tcl_DecrRefCount(name);
+        if (ewPtr->body.ew.tkwin == NULL) {
+            goto createError;
+        }
+        for (ancestor = textPtr->tkwin;; ancestor = Tk_Parent(ancestor)) {
+            if (ancestor == Tk_Parent(ewPtr->body.ew.tkwin)) {
+                break;
+            }
+            if (Tk_TopWinHierarchy(ancestor)) {
+            badMaster:
+                Tcl_AppendResult(textPtr->interp, "can't embed ", Tk_PathName(ewPtr->body.ew.tkwin),
+                                 " relative to ", Tk_PathName(textPtr->tkwin), (char *)NULL);
+                Tcl_BackgroundError(textPtr->interp);
+                ewPtr->body.ew.tkwin = NULL;
+                goto gotWindow;
+            }
+        }
+        if (Tk_TopWinHierarchy(ewPtr->body.ew.tkwin) || (textPtr->tkwin == ewPtr->body.ew.tkwin)) {
+            goto badMaster;
+        }
+        Tk_ManageGeometry(ewPtr->body.ew.tkwin, &textGeomType, (ClientData)ewPtr);
+        Tk_CreateEventHandler(ewPtr->body.ew.tkwin, StructureNotifyMask, EmbWinStructureProc,
+                              (ClientData)ewPtr);
 
-	/*
+        /*
 	 * Special trick!  Must enter into the hash table *after*
 	 * calling Tk_ManageGeometry:  if the window was already managed
 	 * elsewhere in this text, the Tk_ManageGeometry call will cause
@@ -785,26 +738,25 @@ EmbWinLayoutProc(textPtr, indexPtr, ewPtr, offset, maxX, maxChars,
 	 * entry.
 	 */
 
-	hPtr = Tcl_CreateHashEntry(&textPtr->windowTable,
-		Tk_PathName(ewPtr->body.ew.tkwin), &new);
-	Tcl_SetHashValue(hPtr, ewPtr);
+        hPtr = Tcl_CreateHashEntry(&textPtr->windowTable, Tk_PathName(ewPtr->body.ew.tkwin), &new);
+        Tcl_SetHashValue(hPtr, ewPtr);
     }
 
     /*
      * See if there's room for this window on this line.
      */
 
-    gotWindow:
+gotWindow:
     if (ewPtr->body.ew.tkwin == NULL) {
-	width = 0;
-	height = 0;
+        width = 0;
+        height = 0;
     } else {
-	width = Tk_ReqWidth(ewPtr->body.ew.tkwin) + 2*ewPtr->body.ew.padX;
-	height = Tk_ReqHeight(ewPtr->body.ew.tkwin) + 2*ewPtr->body.ew.padY;
+        width = Tk_ReqWidth(ewPtr->body.ew.tkwin) + 2 * ewPtr->body.ew.padX;
+        height = Tk_ReqHeight(ewPtr->body.ew.tkwin) + 2 * ewPtr->body.ew.padY;
     }
-    if ((width > (maxX - chunkPtr->x))
-	    && !noCharsYet && (textPtr->wrapMode != TEXT_WRAPMODE_NONE)) {
-	return 0;
+    if ((width > (maxX - chunkPtr->x)) && !noCharsYet &&
+        (textPtr->wrapMode != TEXT_WRAPMODE_NONE)) {
+        return 0;
     }
 
     /*
@@ -813,22 +765,22 @@ EmbWinLayoutProc(textPtr, indexPtr, ewPtr, offset, maxX, maxChars,
 
     chunkPtr->displayProc = EmbWinDisplayProc;
     chunkPtr->undisplayProc = EmbWinUndisplayProc;
-    chunkPtr->measureProc = (Tk_ChunkMeasureProc *) NULL;
+    chunkPtr->measureProc = (Tk_ChunkMeasureProc *)NULL;
     chunkPtr->bboxProc = EmbWinBboxProc;
     chunkPtr->numBytes = 1;
     if (ewPtr->body.ew.align == ALIGN_BASELINE) {
-	chunkPtr->minAscent = height - ewPtr->body.ew.padY;
-	chunkPtr->minDescent = ewPtr->body.ew.padY;
-	chunkPtr->minHeight = 0;
+        chunkPtr->minAscent = height - ewPtr->body.ew.padY;
+        chunkPtr->minDescent = ewPtr->body.ew.padY;
+        chunkPtr->minHeight = 0;
     } else {
-	chunkPtr->minAscent = 0;
-	chunkPtr->minDescent = 0;
-	chunkPtr->minHeight = height;
+        chunkPtr->minAscent = 0;
+        chunkPtr->minDescent = 0;
+        chunkPtr->minHeight = height;
     }
     chunkPtr->width = width;
     chunkPtr->breakIndex = -1;
     chunkPtr->breakIndex = 1;
-    chunkPtr->clientData = (ClientData) ewPtr;
+    chunkPtr->clientData = (ClientData)ewPtr;
     ewPtr->body.ew.chunkCount += 1;
     return 1;
 }
@@ -851,14 +803,13 @@ EmbWinLayoutProc(textPtr, indexPtr, ewPtr, offset, maxX, maxChars,
  *--------------------------------------------------------------
  */
 
-static void
-EmbWinCheckProc(TkTextSegment * ewPtr, TkTextLine * linePtr)
+static void EmbWinCheckProc(TkTextSegment *ewPtr, TkTextLine *linePtr)
 {
     if (ewPtr->nextPtr == NULL) {
-	panic("EmbWinCheckProc: embedded window is last segment in line");
+        panic("EmbWinCheckProc: embedded window is last segment in line");
     }
     if (ewPtr->size != 1) {
-	panic("EmbWinCheckProc: embedded window has size %d", ewPtr->size);
+        panic("EmbWinCheckProc: embedded window has size %d", ewPtr->size);
     }
 }
 
@@ -881,28 +832,28 @@ EmbWinCheckProc(TkTextSegment * ewPtr, TkTextLine * linePtr)
  *--------------------------------------------------------------
  */
 
-static void
-EmbWinDisplayProc(TkTextDispChunk * chunkPtr, int x, int y, int lineHeight, int baseline, Display * display, Drawable dst, int screenY)
+static void EmbWinDisplayProc(TkTextDispChunk *chunkPtr, int x, int y, int lineHeight, int baseline,
+                              Display *display, Drawable dst, int screenY)
 {
-    TkTextSegment *ewPtr = (TkTextSegment *) chunkPtr->clientData;
+    TkTextSegment *ewPtr = (TkTextSegment *)chunkPtr->clientData;
     int lineX, windowX, windowY, width, height;
     Tk_Window tkwin;
 
     tkwin = ewPtr->body.ew.tkwin;
     if (tkwin == NULL) {
-	return;
+        return;
     }
     if ((x + chunkPtr->width) <= 0) {
-	/*
+        /*
 	 * The window is off-screen;  just unmap it.
 	 */
 
-	if (ewPtr->body.ew.textPtr->tkwin != Tk_Parent(tkwin)) {
-	    Tk_UnmaintainGeometry(tkwin, ewPtr->body.ew.textPtr->tkwin);
-	} else {
-	    Tk_UnmapWindow(tkwin);
-	}
-	return;
+        if (ewPtr->body.ew.textPtr->tkwin != Tk_Parent(tkwin)) {
+            Tk_UnmaintainGeometry(tkwin, ewPtr->body.ew.textPtr->tkwin);
+        } else {
+            Tk_UnmapWindow(tkwin);
+        }
+        return;
     }
 
     /*
@@ -910,20 +861,17 @@ EmbWinDisplayProc(TkTextDispChunk * chunkPtr, int x, int y, int lineHeight, int 
      * into account the align and stretch values for the window.
      */
 
-    EmbWinBboxProc(chunkPtr, 0, screenY, lineHeight, baseline, &lineX,
-	    &windowY, &width, &height);
+    EmbWinBboxProc(chunkPtr, 0, screenY, lineHeight, baseline, &lineX, &windowY, &width, &height);
     windowX = lineX - chunkPtr->x + x;
 
     if (ewPtr->body.ew.textPtr->tkwin == Tk_Parent(tkwin)) {
-	if ((windowX != Tk_X(tkwin)) || (windowY != Tk_Y(tkwin))
-		|| (Tk_ReqWidth(tkwin) != Tk_Width(tkwin))
-		|| (height != Tk_Height(tkwin))) {
-	    Tk_MoveResizeWindow(tkwin, windowX, windowY, width, height);
-	}
-	Tk_MapWindow(tkwin);
+        if ((windowX != Tk_X(tkwin)) || (windowY != Tk_Y(tkwin)) ||
+            (Tk_ReqWidth(tkwin) != Tk_Width(tkwin)) || (height != Tk_Height(tkwin))) {
+            Tk_MoveResizeWindow(tkwin, windowX, windowY, width, height);
+        }
+        Tk_MapWindow(tkwin);
     } else {
-	Tk_MaintainGeometry(tkwin, ewPtr->body.ew.textPtr->tkwin,
-		windowX, windowY, width, height);
+        Tk_MaintainGeometry(tkwin, ewPtr->body.ew.textPtr->tkwin, windowX, windowY, width, height);
     }
 
     /*
@@ -951,14 +899,13 @@ EmbWinDisplayProc(TkTextDispChunk * chunkPtr, int x, int y, int lineHeight, int 
  *--------------------------------------------------------------
  */
 
-static void
-EmbWinUndisplayProc(TkText * textPtr, TkTextDispChunk * chunkPtr)
+static void EmbWinUndisplayProc(TkText *textPtr, TkTextDispChunk *chunkPtr)
 {
-    TkTextSegment *ewPtr = (TkTextSegment *) chunkPtr->clientData;
+    TkTextSegment *ewPtr = (TkTextSegment *)chunkPtr->clientData;
 
     ewPtr->body.ew.chunkCount--;
     if (ewPtr->body.ew.chunkCount == 0) {
-	/*
+        /*
 	 * Don't unmap the window immediately, since there's a good chance
 	 * that it will immediately be redisplayed, perhaps even in the
 	 * same place.  Instead, schedule the window to be unmapped later;
@@ -966,8 +913,8 @@ EmbWinUndisplayProc(TkText * textPtr, TkTextDispChunk * chunkPtr)
 	 * event that the unmap becomes unnecessary.
 	 */
 
-	ewPtr->body.ew.displayed = 0;
-	Tcl_DoWhenIdle(EmbWinDelayedUnmap, (ClientData) ewPtr);
+        ewPtr->body.ew.displayed = 0;
+        Tcl_DoWhenIdle(EmbWinDelayedUnmap, (ClientData)ewPtr);
     }
 }
 
@@ -995,55 +942,54 @@ EmbWinUndisplayProc(TkText * textPtr, TkTextDispChunk * chunkPtr)
  */
 
 static void
-EmbWinBboxProc(chunkPtr, index, y, lineHeight, baseline, xPtr, yPtr,
-	widthPtr, heightPtr)
-    TkTextDispChunk *chunkPtr;		/* Chunk containing desired char. */
-    int index;				/* Index of desired character within
+    EmbWinBboxProc(chunkPtr, index, y, lineHeight, baseline, xPtr, yPtr, widthPtr,
+                   heightPtr) TkTextDispChunk *chunkPtr; /* Chunk containing desired char. */
+int index;                                               /* Index of desired character within
 					 * the chunk. */
-    int y;				/* Topmost pixel in area allocated
+int y;                                                   /* Topmost pixel in area allocated
 					 * for this line. */
-    int lineHeight;			/* Total height of line. */
-    int baseline;			/* Location of line's baseline, in
+int lineHeight;                                          /* Total height of line. */
+int baseline;                                            /* Location of line's baseline, in
 					 * pixels measured down from y. */
-    int *xPtr, *yPtr;			/* Gets filled in with coords of
+int *xPtr, *yPtr;                                        /* Gets filled in with coords of
 					 * character's upper-left pixel. */
-    int *widthPtr;			/* Gets filled in with width of
+int *widthPtr;                                           /* Gets filled in with width of
 					 * character, in pixels. */
-    int *heightPtr;			/* Gets filled in with height of
+int *heightPtr;                                          /* Gets filled in with height of
 					 * character, in pixels. */
 {
-    TkTextSegment *ewPtr = (TkTextSegment *) chunkPtr->clientData;
+    TkTextSegment *ewPtr = (TkTextSegment *)chunkPtr->clientData;
     Tk_Window tkwin;
 
     tkwin = ewPtr->body.ew.tkwin;
     if (tkwin != NULL) {
-	*widthPtr = Tk_ReqWidth(tkwin);
-	*heightPtr = Tk_ReqHeight(tkwin);
+        *widthPtr = Tk_ReqWidth(tkwin);
+        *heightPtr = Tk_ReqHeight(tkwin);
     } else {
-	*widthPtr = 0;
-	*heightPtr = 0;
+        *widthPtr = 0;
+        *heightPtr = 0;
     }
     *xPtr = chunkPtr->x + ewPtr->body.ew.padX;
     if (ewPtr->body.ew.stretch) {
-	if (ewPtr->body.ew.align == ALIGN_BASELINE) {
-	    *heightPtr = baseline - ewPtr->body.ew.padY;
-	} else {
-	    *heightPtr = lineHeight - 2*ewPtr->body.ew.padY;
-	}
+        if (ewPtr->body.ew.align == ALIGN_BASELINE) {
+            *heightPtr = baseline - ewPtr->body.ew.padY;
+        } else {
+            *heightPtr = lineHeight - 2 * ewPtr->body.ew.padY;
+        }
     }
     switch (ewPtr->body.ew.align) {
-	case ALIGN_BOTTOM:
-	    *yPtr = y + (lineHeight - *heightPtr - ewPtr->body.ew.padY);
-	    break;
-	case ALIGN_CENTER:
-	    *yPtr = y + (lineHeight - *heightPtr)/2;
-	    break;
-	case ALIGN_TOP:
-	    *yPtr = y + ewPtr->body.ew.padY;
-	    break;
-	case ALIGN_BASELINE:
-	    *yPtr = y + (baseline - *heightPtr);
-	    break;
+    case ALIGN_BOTTOM:
+        *yPtr = y + (lineHeight - *heightPtr - ewPtr->body.ew.padY);
+        break;
+    case ALIGN_CENTER:
+        *yPtr = y + (lineHeight - *heightPtr) / 2;
+        break;
+    case ALIGN_TOP:
+        *yPtr = y + ewPtr->body.ew.padY;
+        break;
+    case ALIGN_BASELINE:
+        *yPtr = y + (baseline - *heightPtr);
+        break;
     }
 }
 
@@ -1066,18 +1012,16 @@ EmbWinBboxProc(chunkPtr, index, y, lineHeight, baseline, xPtr, yPtr,
  *--------------------------------------------------------------
  */
 
-static void
-EmbWinDelayedUnmap(ClientData clientData)
+static void EmbWinDelayedUnmap(ClientData clientData)
 {
-    TkTextSegment *ewPtr = (TkTextSegment *) clientData;
+    TkTextSegment *ewPtr = (TkTextSegment *)clientData;
 
     if (!ewPtr->body.ew.displayed && (ewPtr->body.ew.tkwin != NULL)) {
-	if (ewPtr->body.ew.textPtr->tkwin != Tk_Parent(ewPtr->body.ew.tkwin)) {
-	    Tk_UnmaintainGeometry(ewPtr->body.ew.tkwin,
-		    ewPtr->body.ew.textPtr->tkwin);
-	} else {
-	    Tk_UnmapWindow(ewPtr->body.ew.tkwin);
-	}
+        if (ewPtr->body.ew.textPtr->tkwin != Tk_Parent(ewPtr->body.ew.tkwin)) {
+            Tk_UnmaintainGeometry(ewPtr->body.ew.tkwin, ewPtr->body.ew.textPtr->tkwin);
+        } else {
+            Tk_UnmapWindow(ewPtr->body.ew.tkwin);
+        }
     }
 }
 
@@ -1101,20 +1045,18 @@ EmbWinDelayedUnmap(ClientData clientData)
  *--------------------------------------------------------------
  */
 
-int
-TkTextWindowIndex(TkText * textPtr, CONST char * name, TkTextIndex * indexPtr)
+int TkTextWindowIndex(TkText *textPtr, CONST char *name, TkTextIndex *indexPtr)
 {
     Tcl_HashEntry *hPtr;
     TkTextSegment *ewPtr;
 
     hPtr = Tcl_FindHashEntry(&textPtr->windowTable, name);
     if (hPtr == NULL) {
-	return 0;
+        return 0;
     }
-    ewPtr = (TkTextSegment *) Tcl_GetHashValue(hPtr);
+    ewPtr = (TkTextSegment *)Tcl_GetHashValue(hPtr);
     indexPtr->tree = textPtr->tree;
     indexPtr->linePtr = ewPtr->body.ew.linePtr;
     indexPtr->byteIndex = TkTextSegToOffset(ewPtr, indexPtr->linePtr);
     return 1;
 }
-

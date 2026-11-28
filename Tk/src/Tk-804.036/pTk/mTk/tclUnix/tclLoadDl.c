@@ -15,9 +15,9 @@
 
 #include "tclInt.h"
 #ifdef NO_DLFCN_H
-#   include "../compat/dlfcn.h"
+#include "../compat/dlfcn.h"
 #else
-#   include <dlfcn.h>
+#include <dlfcn.h>
 #endif
 
 /*
@@ -28,11 +28,11 @@
  */
 
 #ifndef RTLD_NOW
-#   define RTLD_NOW 1
+#define RTLD_NOW 1
 #endif
 
 #ifndef RTLD_GLOBAL
-#   define RTLD_GLOBAL 0
+#define RTLD_GLOBAL 0
 #endif
 
 /*
@@ -53,8 +53,8 @@
  *---------------------------------------------------------------------------
  */
 
-int
-TclpDlopen(Tcl_Interp * interp, Tcl_Obj * pathPtr, Tcl_LoadHandle * loadHandle, Tcl_FSUnloadFileProc ** unloadProcPtr)
+int TclpDlopen(Tcl_Interp *interp, Tcl_Obj *pathPtr, Tcl_LoadHandle *loadHandle,
+               Tcl_FSUnloadFileProc **unloadProcPtr)
 {
     VOID *handle;
     CONST char *native;
@@ -67,23 +67,22 @@ TclpDlopen(Tcl_Interp * interp, Tcl_Obj * pathPtr, Tcl_LoadHandle * loadHandle, 
     native = Tcl_FSGetNativePath(pathPtr);
     handle = dlopen(native, RTLD_NOW | RTLD_GLOBAL);
     if (handle == NULL) {
-	/*
+        /*
 	 * Let the OS loader examine the binary search path for
 	 * whatever string the user gave us which hopefully refers
 	 * to a file on the binary path
 	 */
-	Tcl_DString ds;
-	char *fileName = Tcl_GetString(pathPtr);
-	native = Tcl_UtfToExternalDString(NULL, fileName, -1, &ds);
-	handle = dlopen(native, RTLD_NOW | RTLD_GLOBAL);
-	Tcl_DStringFree(&ds);
+        Tcl_DString ds;
+        char *fileName = Tcl_GetString(pathPtr);
+        native = Tcl_UtfToExternalDString(NULL, fileName, -1, &ds);
+        handle = dlopen(native, RTLD_NOW | RTLD_GLOBAL);
+        Tcl_DStringFree(&ds);
     }
 
     if (handle == NULL) {
-	Tcl_AppendResult(interp, "couldn't load file \"",
-			 Tcl_GetString(pathPtr),
-			 "\": ", dlerror(), (char *) NULL);
-	return TCL_ERROR;
+        Tcl_AppendResult(interp, "couldn't load file \"", Tcl_GetString(pathPtr), "\": ", dlerror(),
+                         (char *)NULL);
+        return TCL_ERROR;
     }
 
     *unloadProcPtr = &TclpUnloadFile;
@@ -106,12 +105,12 @@ TclpDlopen(Tcl_Interp * interp, Tcl_Obj * pathPtr, Tcl_LoadHandle * loadHandle, 
  *
  *----------------------------------------------------------------------
  */
-Tcl_PackageInitProc*
-TclpFindSymbol(Tcl_Interp * interp, Tcl_LoadHandle loadHandle, CONST char * symbol)
+Tcl_PackageInitProc *TclpFindSymbol(Tcl_Interp *interp, Tcl_LoadHandle loadHandle,
+                                    CONST char *symbol)
 {
     CONST char *native;
     Tcl_DString newName, ds;
-    VOID *handle = (VOID*)loadHandle;
+    VOID *handle = (VOID *)loadHandle;
     Tcl_PackageInitProc *proc;
     /*
      * Some platforms still add an underscore to the beginning of symbol
@@ -120,15 +119,15 @@ TclpFindSymbol(Tcl_Interp * interp, Tcl_LoadHandle loadHandle, CONST char * symb
      */
 
     native = Tcl_UtfToExternalDString(NULL, symbol, -1, &ds);
-    proc = (Tcl_PackageInitProc *) dlsym(handle,	/* INTL: Native. */
-	    native);
+    proc = (Tcl_PackageInitProc *)dlsym(handle, /* INTL: Native. */
+                                        native);
     if (proc == NULL) {
-	Tcl_DStringInit(&newName);
-	Tcl_DStringAppend(&newName, "_", 1);
-	native = Tcl_DStringAppend(&newName, native, -1);
-	proc = (Tcl_PackageInitProc *) dlsym(handle, /* INTL: Native. */
-		native);
-	Tcl_DStringFree(&newName);
+        Tcl_DStringInit(&newName);
+        Tcl_DStringAppend(&newName, "_", 1);
+        native = Tcl_DStringAppend(&newName, native, -1);
+        proc = (Tcl_PackageInitProc *)dlsym(handle, /* INTL: Native. */
+                                            native);
+        Tcl_DStringFree(&newName);
     }
     Tcl_DStringFree(&ds);
 
@@ -153,12 +152,11 @@ TclpFindSymbol(Tcl_Interp * interp, Tcl_LoadHandle loadHandle, CONST char * symb
  *----------------------------------------------------------------------
  */
 
-void
-TclpUnloadFile(Tcl_LoadHandle loadHandle)
+void TclpUnloadFile(Tcl_LoadHandle loadHandle)
 {
     VOID *handle;
 
-    handle = (VOID *) loadHandle;
+    handle = (VOID *)loadHandle;
     dlclose(handle);
 }
 
@@ -182,8 +180,7 @@ TclpUnloadFile(Tcl_LoadHandle loadHandle)
  *----------------------------------------------------------------------
  */
 
-int
-TclGuessPackageName(CONST char * fileName, Tcl_DString * bufPtr)
+int TclGuessPackageName(CONST char *fileName, Tcl_DString *bufPtr)
 {
     return 0;
 }

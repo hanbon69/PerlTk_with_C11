@@ -38,10 +38,10 @@ TCL_DECLARE_MUTEX(pipeMutex)
  * run under windows.  There is special case code for the various types.
  */
 
-#define APPL_NONE	0
-#define APPL_DOS	1
-#define APPL_WIN3X	2
-#define APPL_WIN32	3
+#define APPL_NONE 0
+#define APPL_DOS 1
+#define APPL_WIN3X 2
+#define APPL_WIN32 3
 
 /*
  * The following constants and structures are used to encapsulate the state
@@ -49,7 +49,7 @@ TCL_DECLARE_MUTEX(pipeMutex)
  * This used to have a 1 && 2 that supported Win32s.
  */
 
-#define WIN_FILE 3		/* Basic Win32 file. */
+#define WIN_FILE 3 /* Basic Win32 file. */
 
 /*
  * This structure encapsulates the common state associated with all file
@@ -57,8 +57,8 @@ TCL_DECLARE_MUTEX(pipeMutex)
  */
 
 typedef struct WinFile {
-    int type;			/* One of the file types defined above. */
-    HANDLE handle;		/* Open file handle. */
+    int type;      /* One of the file types defined above. */
+    HANDLE handle; /* Open file handle. */
 } WinFile;
 
 /*
@@ -77,74 +77,74 @@ static ProcInfo *procList;
  * Bit masks used in the flags field of the PipeInfo structure below.
  */
 
-#define PIPE_PENDING	(1<<0)	/* Message is pending in the queue. */
-#define PIPE_ASYNC	(1<<1)	/* Channel is non-blocking. */
+#define PIPE_PENDING (1 << 0) /* Message is pending in the queue. */
+#define PIPE_ASYNC (1 << 1)   /* Channel is non-blocking. */
 
 /*
  * Bit masks used in the sharedFlags field of the PipeInfo structure below.
  */
 
-#define PIPE_EOF	(1<<2)	/* Pipe has reached EOF. */
-#define PIPE_EXTRABYTE	(1<<3)	/* The reader thread has consumed one byte. */
+#define PIPE_EOF (1 << 2)       /* Pipe has reached EOF. */
+#define PIPE_EXTRABYTE (1 << 3) /* The reader thread has consumed one byte. */
 
 /*
  * This structure describes per-instance data for a pipe based channel.
  */
 
 typedef struct PipeInfo {
-    struct PipeInfo *nextPtr;	/* Pointer to next registered pipe. */
-    Tcl_Channel channel;	/* Pointer to channel structure. */
-    int validMask;		/* OR'ed combination of TCL_READABLE,
+    struct PipeInfo *nextPtr; /* Pointer to next registered pipe. */
+    Tcl_Channel channel;      /* Pointer to channel structure. */
+    int validMask;            /* OR'ed combination of TCL_READABLE,
 				 * TCL_WRITABLE, or TCL_EXCEPTION: indicates
 				 * which operations are valid on the file. */
-    int watchMask;		/* OR'ed combination of TCL_READABLE,
+    int watchMask;            /* OR'ed combination of TCL_READABLE,
 				 * TCL_WRITABLE, or TCL_EXCEPTION: indicates
 				 * which events should be reported. */
-    int flags;			/* State flags, see above for a list. */
-    TclFile readFile;		/* Output from pipe. */
-    TclFile writeFile;		/* Input from pipe. */
-    TclFile errorFile;		/* Error output from pipe. */
-    int numPids;		/* Number of processes attached to pipe. */
-    Tcl_Pid *pidPtr;		/* Pids of attached processes. */
-    Tcl_ThreadId threadId;	/* Thread to which events should be reported.
+    int flags;                /* State flags, see above for a list. */
+    TclFile readFile;         /* Output from pipe. */
+    TclFile writeFile;        /* Input from pipe. */
+    TclFile errorFile;        /* Error output from pipe. */
+    int numPids;              /* Number of processes attached to pipe. */
+    Tcl_Pid *pidPtr;          /* Pids of attached processes. */
+    Tcl_ThreadId threadId;    /* Thread to which events should be reported.
 				 * This value is used by the reader/writer
 				 * threads. */
-    HANDLE writeThread;		/* Handle to writer thread. */
-    HANDLE readThread;		/* Handle to reader thread. */
-    HANDLE writable;		/* Manual-reset event to signal when the
+    HANDLE writeThread;       /* Handle to writer thread. */
+    HANDLE readThread;        /* Handle to reader thread. */
+    HANDLE writable;          /* Manual-reset event to signal when the
 				 * writer thread has finished waiting for
 				 * the current buffer to be written. */
-    HANDLE readable;		/* Manual-reset event to signal when the
+    HANDLE readable;          /* Manual-reset event to signal when the
 				 * reader thread has finished waiting for
 				 * input. */
-    HANDLE startWriter;		/* Auto-reset event used by the main thread to
+    HANDLE startWriter;       /* Auto-reset event used by the main thread to
 				 * signal when the writer thread should attempt
 				 * to write to the pipe. */
-    HANDLE stopWriter;		/* Manual-reset event used to alert the reader
+    HANDLE stopWriter;        /* Manual-reset event used to alert the reader
 				 * thread to fall-out and exit */
-    HANDLE startReader;		/* Auto-reset event used by the main thread to
+    HANDLE startReader;       /* Auto-reset event used by the main thread to
 				 * signal when the reader thread should attempt
 				 * to read from the pipe. */
-    HANDLE stopReader;		/* Manual-reset event used to alert the reader
+    HANDLE stopReader;        /* Manual-reset event used to alert the reader
 				 * thread to fall-out and exit */
-    DWORD writeError;		/* An error caused by the last background
+    DWORD writeError;         /* An error caused by the last background
 				 * write.  Set to 0 if no error has been
 				 * detected.  This word is shared with the
 				 * writer thread so access must be
 				 * synchronized with the writable object.
 				 */
-    char *writeBuf;		/* Current background output buffer.
+    char *writeBuf;           /* Current background output buffer.
 				 * Access is synchronized with the writable
 				 * object. */
-    int writeBufLen;		/* Size of write buffer.  Access is
+    int writeBufLen;          /* Size of write buffer.  Access is
 				 * synchronized with the writable
 				 * object. */
-    int toWrite;		/* Current amount to be written.  Access is
+    int toWrite;              /* Current amount to be written.  Access is
 				 * synchronized with the writable object. */
-    int readFlags;		/* Flags that are shared with the reader
+    int readFlags;            /* Flags that are shared with the reader
 				 * thread.  Access is synchronized with the
 				 * readable object.  */
-    char extraByte;		/* Buffer for extra character consumed by
+    char extraByte;           /* Buffer for extra character consumed by
 				 * reader thread.  This byte is shared with
 				 * the reader thread so access must be
 				 * synchronized with the readable object. */
@@ -167,9 +167,9 @@ static Tcl_ThreadDataKey dataKey;
  */
 
 typedef struct PipeEvent {
-    Tcl_Event header;		/* Information that is standard for
+    Tcl_Event header;  /* Information that is standard for
 				 * all events. */
-    PipeInfo *infoPtr;		/* Pointer to pipe info structure.  Note
+    PipeInfo *infoPtr; /* Pointer to pipe info structure.  Note
 				 * that we still have to verify that the
 				 * pipe exists before dereferencing this
 				 * pointer. */
@@ -179,31 +179,26 @@ typedef struct PipeEvent {
  * Declarations for functions used only in this file.
  */
 
-static int		ApplicationType(Tcl_Interp *interp,
-			    const char *fileName, char *fullName);
-static void		BuildCommandLine(const char *executable, int argc,
-			    CONST char **argv, Tcl_DString *linePtr);
-static BOOL		HasConsole(void);
-static int		PipeBlockModeProc(ClientData instanceData, int mode);
-static void		PipeCheckProc(ClientData clientData, int flags);
-static int		PipeClose2Proc(ClientData instanceData,
-			    Tcl_Interp *interp, int flags);
-static int		PipeEventProc(Tcl_Event *evPtr, int flags);
-static void		PipeExitHandler(ClientData clientData);
-static int		PipeGetHandleProc(ClientData instanceData,
-			    int direction, ClientData *handlePtr);
-static void		PipeInit(void);
-static int		PipeInputProc(ClientData instanceData, char *buf,
-			    int toRead, int *errorCode);
-static int		PipeOutputProc(ClientData instanceData,
-			    CONST char *buf, int toWrite, int *errorCode);
-static DWORD WINAPI	PipeReaderThread(LPVOID arg);
-static void		PipeSetupProc(ClientData clientData, int flags);
-static void		PipeWatchProc(ClientData instanceData, int mask);
-static DWORD WINAPI	PipeWriterThread(LPVOID arg);
-static void		ProcExitHandler(ClientData clientData);
-static int		TempFileName(WCHAR name[MAX_PATH]);
-static int		WaitForRead(PipeInfo *infoPtr, int blocking);
+static int ApplicationType(Tcl_Interp *interp, const char *fileName, char *fullName);
+static void BuildCommandLine(const char *executable, int argc, CONST char **argv,
+                             Tcl_DString *linePtr);
+static BOOL HasConsole(void);
+static int PipeBlockModeProc(ClientData instanceData, int mode);
+static void PipeCheckProc(ClientData clientData, int flags);
+static int PipeClose2Proc(ClientData instanceData, Tcl_Interp *interp, int flags);
+static int PipeEventProc(Tcl_Event *evPtr, int flags);
+static void PipeExitHandler(ClientData clientData);
+static int PipeGetHandleProc(ClientData instanceData, int direction, ClientData *handlePtr);
+static void PipeInit(void);
+static int PipeInputProc(ClientData instanceData, char *buf, int toRead, int *errorCode);
+static int PipeOutputProc(ClientData instanceData, CONST char *buf, int toWrite, int *errorCode);
+static DWORD WINAPI PipeReaderThread(LPVOID arg);
+static void PipeSetupProc(ClientData clientData, int flags);
+static void PipeWatchProc(ClientData instanceData, int mask);
+static DWORD WINAPI PipeWriterThread(LPVOID arg);
+static void ProcExitHandler(ClientData clientData);
+static int TempFileName(WCHAR name[MAX_PATH]);
+static int WaitForRead(PipeInfo *infoPtr, int blocking);
 
 /*
  * This structure describes the channel type structure for command pipe
@@ -211,20 +206,20 @@ static int		WaitForRead(PipeInfo *infoPtr, int blocking);
  */
 
 static Tcl_ChannelType pipeChannelType = {
-    "pipe",			/* Type name. */
-    TCL_CHANNEL_VERSION_2,	/* v2 channel */
-    TCL_CLOSE2PROC,		/* Close proc. */
-    PipeInputProc,		/* Input proc. */
-    PipeOutputProc,		/* Output proc. */
-    NULL,			/* Seek proc. */
-    NULL,			/* Set option proc. */
-    NULL,			/* Get option proc. */
-    PipeWatchProc,		/* Set up notifier to watch the channel. */
-    PipeGetHandleProc,		/* Get an OS handle from channel. */
-    PipeClose2Proc,		/* close2proc */
-    PipeBlockModeProc,		/* Set blocking or non-blocking mode.*/
-    NULL,			/* flush proc. */
-    NULL,			/* handler proc. */
+    "pipe",                /* Type name. */
+    TCL_CHANNEL_VERSION_2, /* v2 channel */
+    TCL_CLOSE2PROC,        /* Close proc. */
+    PipeInputProc,         /* Input proc. */
+    PipeOutputProc,        /* Output proc. */
+    NULL,                  /* Seek proc. */
+    NULL,                  /* Set option proc. */
+    NULL,                  /* Get option proc. */
+    PipeWatchProc,         /* Set up notifier to watch the channel. */
+    PipeGetHandleProc,     /* Get an OS handle from channel. */
+    PipeClose2Proc,        /* close2proc */
+    PipeBlockModeProc,     /* Set blocking or non-blocking mode.*/
+    NULL,                  /* flush proc. */
+    NULL,                  /* handler proc. */
 };
 
 /*
@@ -243,8 +238,7 @@ static Tcl_ChannelType pipeChannelType = {
  *----------------------------------------------------------------------
  */
 
-static void
-PipeInit()
+static void PipeInit()
 {
     ThreadSpecificData *tsdPtr;
 
@@ -254,21 +248,21 @@ PipeInit()
      */
 
     if (!initialized) {
-	Tcl_MutexLock(&pipeMutex);
-	if (!initialized) {
-	    initialized = 1;
-	    procList = NULL;
-	    Tcl_CreateExitHandler(ProcExitHandler, NULL);
-	}
-	Tcl_MutexUnlock(&pipeMutex);
+        Tcl_MutexLock(&pipeMutex);
+        if (!initialized) {
+            initialized = 1;
+            procList = NULL;
+            Tcl_CreateExitHandler(ProcExitHandler, NULL);
+        }
+        Tcl_MutexUnlock(&pipeMutex);
     }
 
     tsdPtr = (ThreadSpecificData *)TclThreadDataKeyGet(&dataKey);
     if (tsdPtr == NULL) {
-	tsdPtr = TCL_TSD_INIT(&dataKey);
-	tsdPtr->firstPipePtr = NULL;
-	Tcl_CreateEventSource(PipeSetupProc, PipeCheckProc, NULL);
-	Tcl_CreateThreadExitHandler(PipeExitHandler, NULL);
+        tsdPtr = TCL_TSD_INIT(&dataKey);
+        tsdPtr->firstPipePtr = NULL;
+        Tcl_CreateEventSource(PipeSetupProc, PipeCheckProc, NULL);
+        Tcl_CreateThreadExitHandler(PipeExitHandler, NULL);
     }
 }
 
@@ -289,9 +283,7 @@ PipeInit()
  *----------------------------------------------------------------------
  */
 
-static void
-PipeExitHandler(
-    ClientData clientData)	/* Old window proc */
+static void PipeExitHandler(ClientData clientData) /* Old window proc */
 {
     Tcl_DeleteEventSource(PipeSetupProc, PipeCheckProc, NULL);
 }
@@ -313,9 +305,7 @@ PipeExitHandler(
  *----------------------------------------------------------------------
  */
 
-static void
-ProcExitHandler(
-    ClientData clientData)	/* Old window proc */
+static void ProcExitHandler(ClientData clientData) /* Old window proc */
 {
     Tcl_MutexLock(&pipeMutex);
     initialized = 0;
@@ -339,10 +329,8 @@ ProcExitHandler(
  *----------------------------------------------------------------------
  */
 
-void
-PipeSetupProc(
-    ClientData data,		/* Not used. */
-    int flags)			/* Event flags as passed to Tcl_DoOneEvent. */
+void PipeSetupProc(ClientData data, /* Not used. */
+                   int flags)       /* Event flags as passed to Tcl_DoOneEvent. */
 {
     PipeInfo *infoPtr;
     Tcl_Time blockTime = { 0, 0 };
@@ -351,30 +339,29 @@ PipeSetupProc(
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
 
     if (!(flags & TCL_FILE_EVENTS)) {
-	return;
+        return;
     }
 
     /*
      * Look to see if any events are already pending.  If they are, poll.
      */
 
-    for (infoPtr = tsdPtr->firstPipePtr; infoPtr != NULL;
-	    infoPtr = infoPtr->nextPtr) {
-	if (infoPtr->watchMask & TCL_WRITABLE) {
-	    filePtr = (WinFile*) infoPtr->writeFile;
-	    if (WaitForSingleObject(infoPtr->writable, 0) != WAIT_TIMEOUT) {
-		block = 0;
-	    }
-	}
-	if (infoPtr->watchMask & TCL_READABLE) {
-	    filePtr = (WinFile*) infoPtr->readFile;
-	    if (WaitForRead(infoPtr, 0) >= 0) {
-		block = 0;
-	    }
-	}
+    for (infoPtr = tsdPtr->firstPipePtr; infoPtr != NULL; infoPtr = infoPtr->nextPtr) {
+        if (infoPtr->watchMask & TCL_WRITABLE) {
+            filePtr = (WinFile *)infoPtr->writeFile;
+            if (WaitForSingleObject(infoPtr->writable, 0) != WAIT_TIMEOUT) {
+                block = 0;
+            }
+        }
+        if (infoPtr->watchMask & TCL_READABLE) {
+            filePtr = (WinFile *)infoPtr->readFile;
+            if (WaitForRead(infoPtr, 0) >= 0) {
+                block = 0;
+            }
+        }
     }
     if (!block) {
-	Tcl_SetMaxBlockTime(&blockTime);
+        Tcl_SetMaxBlockTime(&blockTime);
     }
 }
 
@@ -395,10 +382,8 @@ PipeSetupProc(
  *----------------------------------------------------------------------
  */
 
-static void
-PipeCheckProc(
-    ClientData data,		/* Not used. */
-    int flags)			/* Event flags as passed to Tcl_DoOneEvent. */
+static void PipeCheckProc(ClientData data, /* Not used. */
+                          int flags)       /* Event flags as passed to Tcl_DoOneEvent. */
 {
     PipeInfo *infoPtr;
     PipeEvent *evPtr;
@@ -407,7 +392,7 @@ PipeCheckProc(
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
 
     if (!(flags & TCL_FILE_EVENTS)) {
-	return;
+        return;
     }
 
     /*
@@ -415,36 +400,34 @@ PipeCheckProc(
      * queued.
      */
 
-    for (infoPtr = tsdPtr->firstPipePtr; infoPtr != NULL;
-	    infoPtr = infoPtr->nextPtr) {
-	if (infoPtr->flags & PIPE_PENDING) {
-	    continue;
-	}
+    for (infoPtr = tsdPtr->firstPipePtr; infoPtr != NULL; infoPtr = infoPtr->nextPtr) {
+        if (infoPtr->flags & PIPE_PENDING) {
+            continue;
+        }
 
-	/*
+        /*
 	 * Queue an event if the pipe is signaled for reading or writing.
 	 */
 
-	needEvent = 0;
-	filePtr = (WinFile*) infoPtr->writeFile;
-	if ((infoPtr->watchMask & TCL_WRITABLE) &&
-		(WaitForSingleObject(infoPtr->writable, 0) != WAIT_TIMEOUT)) {
-	    needEvent = 1;
-	}
+        needEvent = 0;
+        filePtr = (WinFile *)infoPtr->writeFile;
+        if ((infoPtr->watchMask & TCL_WRITABLE) &&
+            (WaitForSingleObject(infoPtr->writable, 0) != WAIT_TIMEOUT)) {
+            needEvent = 1;
+        }
 
-	filePtr = (WinFile*) infoPtr->readFile;
-	if ((infoPtr->watchMask & TCL_READABLE) &&
-		(WaitForRead(infoPtr, 0) >= 0)) {
-	    needEvent = 1;
-	}
+        filePtr = (WinFile *)infoPtr->readFile;
+        if ((infoPtr->watchMask & TCL_READABLE) && (WaitForRead(infoPtr, 0) >= 0)) {
+            needEvent = 1;
+        }
 
-	if (needEvent) {
-	    infoPtr->flags |= PIPE_PENDING;
-	    evPtr = (PipeEvent *) ckalloc(sizeof(PipeEvent));
-	    evPtr->header.proc = PipeEventProc;
-	    evPtr->infoPtr = infoPtr;
-	    Tcl_QueueEvent((Tcl_Event *) evPtr, TCL_QUEUE_TAIL);
-	}
+        if (needEvent) {
+            infoPtr->flags |= PIPE_PENDING;
+            evPtr = (PipeEvent *)ckalloc(sizeof(PipeEvent));
+            evPtr->header.proc = PipeEventProc;
+            evPtr->infoPtr = infoPtr;
+            Tcl_QueueEvent((Tcl_Event *)evPtr, TCL_QUEUE_TAIL);
+        }
     }
 }
 
@@ -465,13 +448,11 @@ PipeCheckProc(
  *----------------------------------------------------------------------
  */
 
-TclFile
-TclWinMakeFile(
-    HANDLE handle)		/* Type-specific data. */
+TclFile TclWinMakeFile(HANDLE handle) /* Type-specific data. */
 {
     WinFile *filePtr;
 
-    filePtr = (WinFile *) ckalloc(sizeof(WinFile));
+    filePtr = (WinFile *)ckalloc(sizeof(WinFile));
     filePtr->type = WIN_FILE;
     filePtr->handle = handle;
 
@@ -499,27 +480,24 @@ TclWinMakeFile(
  *----------------------------------------------------------------------
  */
 
-static int
-TempFileName(WCHAR name[MAX_PATH])
+static int TempFileName(WCHAR name[MAX_PATH])
 {
     TCHAR *prefix;
 
-    prefix = (tclWinProcs->useWide) ? (TCHAR *) L"TCL" : (TCHAR *) "TCL";
+    prefix = (tclWinProcs->useWide) ? (TCHAR *)L"TCL" : (TCHAR *)"TCL";
     if ((*tclWinProcs->getTempPathProc)(MAX_PATH, name) != 0) {
-	if ((*tclWinProcs->getTempFileNameProc)((TCHAR *) name, prefix, 0,
-		name) != 0) {
-	    return 1;
-	}
+        if ((*tclWinProcs->getTempFileNameProc)((TCHAR *)name, prefix, 0, name) != 0) {
+            return 1;
+        }
     }
     if (tclWinProcs->useWide) {
-	((WCHAR *) name)[0] = '.';
-	((WCHAR *) name)[1] = '\0';
+        ((WCHAR *)name)[0] = '.';
+        ((WCHAR *)name)[1] = '\0';
     } else {
-	((char *) name)[0] = '.';
-	((char *) name)[1] = '\0';
+        ((char *)name)[0] = '.';
+        ((char *)name)[1] = '\0';
     }
-    return (*tclWinProcs->getTempFileNameProc)((TCHAR *) name, prefix, 0,
-	    name);
+    return (*tclWinProcs->getTempFileNameProc)((TCHAR *)name, prefix, 0, name);
 }
 
 /*
@@ -538,16 +516,14 @@ TempFileName(WCHAR name[MAX_PATH])
  *----------------------------------------------------------------------
  */
 
-TclFile
-TclpMakeFile(Tcl_Channel channel, int direction)
+TclFile TclpMakeFile(Tcl_Channel channel, int direction)
 {
     HANDLE handle;
 
-    if (Tcl_GetChannelHandle(channel, direction,
-	    (ClientData *) &handle) == TCL_OK) {
-	return TclWinMakeFile(handle);
+    if (Tcl_GetChannelHandle(channel, direction, (ClientData *)&handle) == TCL_OK) {
+        return TclWinMakeFile(handle);
     } else {
-	return (TclFile) NULL;
+        return (TclFile)NULL;
     }
 }
 
@@ -568,8 +544,7 @@ TclpMakeFile(Tcl_Channel channel, int direction)
  *----------------------------------------------------------------------
  */
 
-TclFile
-TclpOpenFile(CONST char * path, int mode)
+TclFile TclpOpenFile(CONST char *path, int mode)
 {
     HANDLE handle;
     DWORD accessMode, createMode, shareMode, flags;
@@ -581,18 +556,18 @@ TclpOpenFile(CONST char * path, int mode)
      */
 
     switch (mode & (O_RDONLY | O_WRONLY | O_RDWR)) {
-	case O_RDONLY:
-	    accessMode = GENERIC_READ;
-	    break;
-	case O_WRONLY:
-	    accessMode = GENERIC_WRITE;
-	    break;
-	case O_RDWR:
-	    accessMode = (GENERIC_READ | GENERIC_WRITE);
-	    break;
-	default:
-	    TclWinConvertError(ERROR_INVALID_FUNCTION);
-	    return NULL;
+    case O_RDONLY:
+        accessMode = GENERIC_READ;
+        break;
+    case O_WRONLY:
+        accessMode = GENERIC_WRITE;
+        break;
+    case O_RDWR:
+        accessMode = (GENERIC_READ | GENERIC_WRITE);
+        break;
+    default:
+        TclWinConvertError(ERROR_INVALID_FUNCTION);
+        return NULL;
     }
 
     /*
@@ -600,23 +575,23 @@ TclpOpenFile(CONST char * path, int mode)
      */
 
     switch (mode & (O_CREAT | O_EXCL | O_TRUNC)) {
-	case (O_CREAT | O_EXCL):
-	case (O_CREAT | O_EXCL | O_TRUNC):
-	    createMode = CREATE_NEW;
-	    break;
-	case (O_CREAT | O_TRUNC):
-	    createMode = CREATE_ALWAYS;
-	    break;
-	case O_CREAT:
-	    createMode = OPEN_ALWAYS;
-	    break;
-	case O_TRUNC:
-	case (O_TRUNC | O_EXCL):
-	    createMode = TRUNCATE_EXISTING;
-	    break;
-	default:
-	    createMode = OPEN_EXISTING;
-	    break;
+    case (O_CREAT | O_EXCL):
+    case (O_CREAT | O_EXCL | O_TRUNC):
+        createMode = CREATE_NEW;
+        break;
+    case (O_CREAT | O_TRUNC):
+        createMode = CREATE_ALWAYS;
+        break;
+    case O_CREAT:
+        createMode = OPEN_ALWAYS;
+        break;
+    case O_TRUNC:
+    case (O_TRUNC | O_EXCL):
+        createMode = TRUNCATE_EXISTING;
+        break;
+    default:
+        createMode = OPEN_EXISTING;
+        break;
     }
 
     nativePath = Tcl_WinUtfToTChar(path, -1, &ds);
@@ -627,10 +602,10 @@ TclpOpenFile(CONST char * path, int mode)
 
     flags = 0;
     if (!(mode & O_CREAT)) {
-	flags = (*tclWinProcs->getFileAttributesProc)(nativePath);
-	if (flags == 0xFFFFFFFF) {
-	    flags = 0;
-	}
+        flags = (*tclWinProcs->getFileAttributesProc)(nativePath);
+        if (flags == 0xFFFFFFFF) {
+            flags = 0;
+        }
     }
 
     /*
@@ -643,17 +618,17 @@ TclpOpenFile(CONST char * path, int mode)
      * Now we get to create the file.
      */
 
-    handle = (*tclWinProcs->createFileProc)(nativePath, accessMode,
-	    shareMode, NULL, createMode, flags, NULL);
+    handle = (*tclWinProcs->createFileProc)(nativePath, accessMode, shareMode, NULL, createMode,
+                                            flags, NULL);
     Tcl_DStringFree(&ds);
 
     if (handle == INVALID_HANDLE_VALUE) {
-	DWORD err;
+        DWORD err;
 
-	err = GetLastError();
-	if ((err & 0xffffL) == ERROR_OPEN_FAILED) {
-	    err = (mode & O_CREAT) ? ERROR_FILE_EXISTS : ERROR_FILE_NOT_FOUND;
-	}
+        err = GetLastError();
+        if ((err & 0xffffL) == ERROR_OPEN_FAILED) {
+            err = (mode & O_CREAT) ? ERROR_FILE_EXISTS : ERROR_FILE_NOT_FOUND;
+        }
         TclWinConvertError(err);
         return NULL;
     }
@@ -663,7 +638,7 @@ TclpOpenFile(CONST char * path, int mode)
      */
 
     if (mode & O_WRONLY) {
-	SetFilePointer(handle, 0, NULL, FILE_END);
+        SetFilePointer(handle, 0, NULL, FILE_END);
     }
 
     return TclWinMakeFile(handle);
@@ -687,8 +662,7 @@ TclpOpenFile(CONST char * path, int mode)
  *----------------------------------------------------------------------
  */
 
-TclFile
-TclpCreateTempFile(CONST char * contents)
+TclFile TclpCreateTempFile(CONST char *contents)
 {
     WCHAR name[MAX_PATH];
     CONST char *native;
@@ -696,14 +670,14 @@ TclpCreateTempFile(CONST char * contents)
     HANDLE handle;
 
     if (TempFileName(name) == 0) {
-	return NULL;
+        return NULL;
     }
 
-    handle = (*tclWinProcs->createFileProc)((TCHAR *) name,
-	    GENERIC_READ | GENERIC_WRITE, 0, NULL, CREATE_ALWAYS,
-	    FILE_ATTRIBUTE_TEMPORARY|FILE_FLAG_DELETE_ON_CLOSE, NULL);
+    handle = (*tclWinProcs->createFileProc)(
+        (TCHAR *)name, GENERIC_READ | GENERIC_WRITE, 0, NULL, CREATE_ALWAYS,
+        FILE_ATTRIBUTE_TEMPORARY | FILE_FLAG_DELETE_ON_CLOSE, NULL);
     if (handle == INVALID_HANDLE_VALUE) {
-	goto error;
+        goto error;
     }
 
     /*
@@ -711,51 +685,51 @@ TclpCreateTempFile(CONST char * contents)
      */
 
     if (contents != NULL) {
-	DWORD result, length;
-	CONST char *p;
+        DWORD result, length;
+        CONST char *p;
 
-	/*
+        /*
 	 * Convert the contents from UTF to native encoding
 	 */
-	native = Tcl_UtfToExternalDString(NULL, contents, -1, &dstring);
+        native = Tcl_UtfToExternalDString(NULL, contents, -1, &dstring);
 
-	for (p = native; *p != '\0'; p++) {
-	    if (*p == '\n') {
-		length = p - native;
-		if (length > 0) {
-		    if (!WriteFile(handle, native, length, &result, NULL)) {
-			goto error;
-		    }
-		}
-		if (!WriteFile(handle, "\r\n", 2, &result, NULL)) {
-		    goto error;
-		}
-		native = p+1;
-	    }
-	}
-	length = p - native;
-	if (length > 0) {
-	    if (!WriteFile(handle, native, length, &result, NULL)) {
-		goto error;
-	    }
-	}
-	Tcl_DStringFree(&dstring);
-	if (SetFilePointer(handle, 0, NULL, FILE_BEGIN) == 0xFFFFFFFF) {
-	    goto error;
-	}
+        for (p = native; *p != '\0'; p++) {
+            if (*p == '\n') {
+                length = p - native;
+                if (length > 0) {
+                    if (!WriteFile(handle, native, length, &result, NULL)) {
+                        goto error;
+                    }
+                }
+                if (!WriteFile(handle, "\r\n", 2, &result, NULL)) {
+                    goto error;
+                }
+                native = p + 1;
+            }
+        }
+        length = p - native;
+        if (length > 0) {
+            if (!WriteFile(handle, native, length, &result, NULL)) {
+                goto error;
+            }
+        }
+        Tcl_DStringFree(&dstring);
+        if (SetFilePointer(handle, 0, NULL, FILE_BEGIN) == 0xFFFFFFFF) {
+            goto error;
+        }
     }
 
     return TclWinMakeFile(handle);
 
-  error:
+error:
     /* Free the native representation of the contents if necessary */
     if (contents != NULL) {
-	Tcl_DStringFree(&dstring);
+        Tcl_DStringFree(&dstring);
     }
 
     TclWinConvertError(GetLastError());
     CloseHandle(handle);
-    (*tclWinProcs->deleteFileProc)((TCHAR *) name);
+    (*tclWinProcs->deleteFileProc)((TCHAR *)name);
     return NULL;
 }
 
@@ -775,16 +749,15 @@ TclpCreateTempFile(CONST char * contents)
  *----------------------------------------------------------------------
  */
 
-Tcl_Obj*
-TclpTempFileName()
+Tcl_Obj *TclpTempFileName()
 {
     WCHAR fileName[MAX_PATH];
 
     if (TempFileName(fileName) == 0) {
-	return NULL;
+        return NULL;
     }
 
-    return TclpNativeToNormalized((ClientData) fileName);
+    return TclpNativeToNormalized((ClientData)fileName);
 }
 
 /*
@@ -803,19 +776,17 @@ TclpTempFileName()
  *----------------------------------------------------------------------
  */
 
-int
-TclpCreatePipe(
-    TclFile *readPipe,	/* Location to store file handle for
+int TclpCreatePipe(TclFile *readPipe,  /* Location to store file handle for
 				 * read side of pipe. */
-    TclFile *writePipe)	/* Location to store file handle for
+                   TclFile *writePipe) /* Location to store file handle for
 				 * write side of pipe. */
 {
     HANDLE readHandle, writeHandle;
 
     if (CreatePipe(&readHandle, &writeHandle, NULL, 0) != 0) {
-	*readPipe = TclWinMakeFile(readHandle);
-	*writePipe = TclWinMakeFile(writeHandle);
-	return 1;
+        *readPipe = TclWinMakeFile(readHandle);
+        *writePipe = TclWinMakeFile(writeHandle);
+        return 1;
     }
 
     TclWinConvertError(GetLastError());
@@ -839,38 +810,34 @@ TclpCreatePipe(
  *----------------------------------------------------------------------
  */
 
-int
-TclpCloseFile(
-    TclFile file)	/* The file to close. */
+int TclpCloseFile(TclFile file) /* The file to close. */
 {
-    WinFile *filePtr = (WinFile *) file;
+    WinFile *filePtr = (WinFile *)file;
 
     switch (filePtr->type) {
-	case WIN_FILE:
-	    /*
+    case WIN_FILE:
+        /*
 	     * Don't close the Win32 handle if the handle is a standard channel
 	     * during the thread exit process.  Otherwise, one thread may kill
 	     * the stdio of another.
 	     */
 
-	    if (!TclInThreadExit()
-		    || ((GetStdHandle(STD_INPUT_HANDLE) != filePtr->handle)
-			    && (GetStdHandle(STD_OUTPUT_HANDLE) != filePtr->handle)
-			    && (GetStdHandle(STD_ERROR_HANDLE) != filePtr->handle))) {
-		if (filePtr->handle != NULL &&
-			CloseHandle(filePtr->handle) == FALSE) {
-		    TclWinConvertError(GetLastError());
-		    ckfree((char *) filePtr);
-		    return -1;
-		}
-	    }
-	    break;
+        if (!TclInThreadExit() || ((GetStdHandle(STD_INPUT_HANDLE) != filePtr->handle) &&
+                                   (GetStdHandle(STD_OUTPUT_HANDLE) != filePtr->handle) &&
+                                   (GetStdHandle(STD_ERROR_HANDLE) != filePtr->handle))) {
+            if (filePtr->handle != NULL && CloseHandle(filePtr->handle) == FALSE) {
+                TclWinConvertError(GetLastError());
+                ckfree((char *)filePtr);
+                return -1;
+            }
+        }
+        break;
 
-	default:
-	    panic("TclpCloseFile: unexpected file type");
+    default:
+        panic("TclpCloseFile: unexpected file type");
     }
 
-    ckfree((char *) filePtr);
+    ckfree((char *)filePtr);
     return 0;
 }
 
@@ -893,21 +860,19 @@ TclpCloseFile(
  *--------------------------------------------------------------------------
  */
 
-unsigned long
-TclpGetPid(
-    Tcl_Pid pid)		/* The HANDLE of the child process. */
+unsigned long TclpGetPid(Tcl_Pid pid) /* The HANDLE of the child process. */
 {
     ProcInfo *infoPtr;
 
     Tcl_MutexLock(&pipeMutex);
     for (infoPtr = procList; infoPtr != NULL; infoPtr = infoPtr->nextPtr) {
-	if (infoPtr->hProcess == (HANDLE) pid) {
-	    Tcl_MutexUnlock(&pipeMutex);
-	    return infoPtr->dwProcessId;
-	}
+        if (infoPtr->hProcess == (HANDLE)pid) {
+            Tcl_MutexUnlock(&pipeMutex);
+            return infoPtr->dwProcessId;
+        }
     }
     Tcl_MutexUnlock(&pipeMutex);
-    return (unsigned long) -1;
+    return (unsigned long)-1;
 }
 
 /*
@@ -937,38 +902,36 @@ TclpGetPid(
  *----------------------------------------------------------------------
  */
 
-int
-TclpCreateProcess(
-    Tcl_Interp *interp,		/* Interpreter in which to leave errors that
+int TclpCreateProcess(Tcl_Interp *interp, /* Interpreter in which to leave errors that
 				 * occurred when creating the child process.
 				 * Error messages from the child process
 				 * itself are sent to errorFile. */
-    int argc,			/* Number of arguments in following array. */
-    CONST char **argv,		/* Array of argument strings.  argv[0]
+                      int argc,           /* Number of arguments in following array. */
+                      CONST char **argv,  /* Array of argument strings.  argv[0]
 				 * contains the name of the executable
 				 * converted to native format (using the
 				 * Tcl_TranslateFileName call).  Additional
 				 * arguments have not been converted. */
-    TclFile inputFile,		/* If non-NULL, gives the file to use as
+                      TclFile inputFile,  /* If non-NULL, gives the file to use as
 				 * input for the child process.  If inputFile
 				 * file is not readable or is NULL, the child
 				 * will receive no standard input. */
-    TclFile outputFile,		/* If non-NULL, gives the file that
+                      TclFile outputFile, /* If non-NULL, gives the file that
 				 * receives output from the child process.  If
 				 * outputFile file is not writeable or is
 				 * NULL, output from the child will be
 				 * discarded. */
-    TclFile errorFile,		/* If non-NULL, gives the file that
+                      TclFile errorFile,  /* If non-NULL, gives the file that
 				 * receives errors from the child process.  If
 				 * errorFile file is not writeable or is NULL,
 				 * errors from the child will be discarded.
 				 * errorFile may be the same as outputFile. */
-    Tcl_Pid *pidPtr)		/* If this procedure is successful, pidPtr
+                      Tcl_Pid *pidPtr)    /* If this procedure is successful, pidPtr
 				 * is filled with the process id of the child
 				 * process. */
 {
     int result, applType, createFlags;
-    Tcl_DString cmdLine;	/* Complete command line (TCHAR). */
+    Tcl_DString cmdLine; /* Complete command line (TCHAR). */
     STARTUPINFOA startInfo;
     PROCESS_INFORMATION procInfo;
     SECURITY_ATTRIBUTES secAtts;
@@ -980,7 +943,7 @@ TclpCreateProcess(
 
     applType = ApplicationType(interp, argv[0], execPath);
     if (applType == APPL_NONE) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
 
     result = TCL_ERROR;
@@ -995,9 +958,9 @@ TclpCreateProcess(
 
     ZeroMemory(&startInfo, sizeof(startInfo));
     startInfo.cb = sizeof(startInfo);
-    startInfo.dwFlags   = STARTF_USESTDHANDLES;
-    startInfo.hStdInput	= INVALID_HANDLE_VALUE;
-    startInfo.hStdOutput= INVALID_HANDLE_VALUE;
+    startInfo.dwFlags = STARTF_USESTDHANDLES;
+    startInfo.hStdInput = INVALID_HANDLE_VALUE;
+    startInfo.hStdOutput = INVALID_HANDLE_VALUE;
     startInfo.hStdError = INVALID_HANDLE_VALUE;
 
     secAtts.nLength = sizeof(SECURITY_ATTRIBUTES);
@@ -1011,24 +974,24 @@ TclpCreateProcess(
 
     inputHandle = INVALID_HANDLE_VALUE;
     if (inputFile != NULL) {
-	filePtr = (WinFile *)inputFile;
-	if (filePtr->type == WIN_FILE) {
-	    inputHandle = filePtr->handle;
-	}
+        filePtr = (WinFile *)inputFile;
+        if (filePtr->type == WIN_FILE) {
+            inputHandle = filePtr->handle;
+        }
     }
     outputHandle = INVALID_HANDLE_VALUE;
     if (outputFile != NULL) {
-	filePtr = (WinFile *)outputFile;
-	if (filePtr->type == WIN_FILE) {
-	    outputHandle = filePtr->handle;
-	}
+        filePtr = (WinFile *)outputFile;
+        if (filePtr->type == WIN_FILE) {
+            outputHandle = filePtr->handle;
+        }
     }
     errorHandle = INVALID_HANDLE_VALUE;
     if (errorFile != NULL) {
-	filePtr = (WinFile *)errorFile;
-	if (filePtr->type == WIN_FILE) {
-	    errorHandle = filePtr->handle;
-	}
+        filePtr = (WinFile *)errorFile;
+        if (filePtr->type == WIN_FILE) {
+            errorHandle = filePtr->handle;
+        }
     }
 
     /*
@@ -1038,7 +1001,7 @@ TclpCreateProcess(
      */
 
     if (inputHandle == INVALID_HANDLE_VALUE) {
-	/*
+        /*
 	 * If handle was not set, stdin should return immediate EOF.
 	 * Under Windows95, some applications (both 16 and 32 bit!)
 	 * cannot read from the NUL device; they read from console
@@ -1051,22 +1014,22 @@ TclpCreateProcess(
 	 * child process.
 	 */
 
-	if (CreatePipe(&startInfo.hStdInput, &h, &secAtts, 0) != FALSE) {
-	    CloseHandle(h);
-	}
+        if (CreatePipe(&startInfo.hStdInput, &h, &secAtts, 0) != FALSE) {
+            CloseHandle(h);
+        }
     } else {
-	DuplicateHandle(hProcess, inputHandle, hProcess, &startInfo.hStdInput,
-		0, TRUE, DUPLICATE_SAME_ACCESS);
+        DuplicateHandle(hProcess, inputHandle, hProcess, &startInfo.hStdInput, 0, TRUE,
+                        DUPLICATE_SAME_ACCESS);
     }
     if (startInfo.hStdInput == INVALID_HANDLE_VALUE) {
-	TclWinConvertError(GetLastError());
-	Tcl_AppendResult(interp, "couldn't duplicate input handle: ",
-		Tcl_PosixError(interp), (char *) NULL);
-	goto end;
+        TclWinConvertError(GetLastError());
+        Tcl_AppendResult(interp, "couldn't duplicate input handle: ", Tcl_PosixError(interp),
+                         (char *)NULL);
+        goto end;
     }
 
     if (outputHandle == INVALID_HANDLE_VALUE) {
-	/*
+        /*
 	 * If handle was not set, output should be sent to an infinitely
 	 * deep sink.  Under Windows 95, some 16 bit applications cannot
 	 * have stdout redirected to NUL; they send their output to
@@ -1081,43 +1044,42 @@ TclpCreateProcess(
 	 * as a sink.
 	 */
 
-	if ((TclWinGetPlatformId() == VER_PLATFORM_WIN32_WINDOWS)
-		&& (applType == APPL_DOS)) {
-	    if (CreatePipe(&h, &startInfo.hStdOutput, &secAtts, 0) != FALSE) {
-		CloseHandle(h);
-	    }
-	} else {
-	    startInfo.hStdOutput = CreateFileA("NUL:", GENERIC_WRITE, 0,
-		    &secAtts, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
-	}
+        if ((TclWinGetPlatformId() == VER_PLATFORM_WIN32_WINDOWS) && (applType == APPL_DOS)) {
+            if (CreatePipe(&h, &startInfo.hStdOutput, &secAtts, 0) != FALSE) {
+                CloseHandle(h);
+            }
+        } else {
+            startInfo.hStdOutput = CreateFileA("NUL:", GENERIC_WRITE, 0, &secAtts, OPEN_ALWAYS,
+                                               FILE_ATTRIBUTE_NORMAL, NULL);
+        }
     } else {
-	DuplicateHandle(hProcess, outputHandle, hProcess, &startInfo.hStdOutput,
-		0, TRUE, DUPLICATE_SAME_ACCESS);
+        DuplicateHandle(hProcess, outputHandle, hProcess, &startInfo.hStdOutput, 0, TRUE,
+                        DUPLICATE_SAME_ACCESS);
     }
     if (startInfo.hStdOutput == INVALID_HANDLE_VALUE) {
-	TclWinConvertError(GetLastError());
-	Tcl_AppendResult(interp, "couldn't duplicate output handle: ",
-		Tcl_PosixError(interp), (char *) NULL);
-	goto end;
+        TclWinConvertError(GetLastError());
+        Tcl_AppendResult(interp, "couldn't duplicate output handle: ", Tcl_PosixError(interp),
+                         (char *)NULL);
+        goto end;
     }
 
     if (errorHandle == INVALID_HANDLE_VALUE) {
-	/*
+        /*
 	 * If handle was not set, errors should be sent to an infinitely
 	 * deep sink.
 	 */
 
-	startInfo.hStdError = CreateFileA("NUL:", GENERIC_WRITE, 0,
-		&secAtts, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+        startInfo.hStdError = CreateFileA("NUL:", GENERIC_WRITE, 0, &secAtts, OPEN_EXISTING,
+                                          FILE_ATTRIBUTE_NORMAL, NULL);
     } else {
-	DuplicateHandle(hProcess, errorHandle, hProcess, &startInfo.hStdError,
-		0, TRUE, DUPLICATE_SAME_ACCESS);
+        DuplicateHandle(hProcess, errorHandle, hProcess, &startInfo.hStdError, 0, TRUE,
+                        DUPLICATE_SAME_ACCESS);
     }
     if (startInfo.hStdError == INVALID_HANDLE_VALUE) {
-	TclWinConvertError(GetLastError());
-	Tcl_AppendResult(interp, "couldn't duplicate error handle: ",
-		Tcl_PosixError(interp), (char *) NULL);
-	goto end;
+        TclWinConvertError(GetLastError());
+        Tcl_AppendResult(interp, "couldn't duplicate error handle: ", Tcl_PosixError(interp),
+                         (char *)NULL);
+        goto end;
     }
     /*
      * If we do not have a console window, then we must run DOS and
@@ -1135,10 +1097,10 @@ TclpCreateProcess(
      */
 
     if (TclWinGetPlatformId() == VER_PLATFORM_WIN32_NT) {
-	if (HasConsole()) {
-	    createFlags = 0;
-	} else if (applType == APPL_DOS) {
-	    /*
+        if (HasConsole()) {
+            createFlags = 0;
+        } else if (applType == APPL_DOS) {
+            /*
 	     * Under NT, 16-bit DOS applications will not run unless they
 	     * can be attached to a console.  If we are running without a
 	     * console, run the 16-bit program as an normal process inside
@@ -1146,22 +1108,22 @@ TclpCreateProcess(
 	     * console as a detached process.
 	     */
 
-	    startInfo.wShowWindow = SW_HIDE;
-	    startInfo.dwFlags |= STARTF_USESHOWWINDOW;
-	    createFlags = CREATE_NEW_CONSOLE;
-	    Tcl_DStringAppend(&cmdLine, "cmd.exe /c ", -1);
-	} else {
-	    createFlags = DETACHED_PROCESS;
-	}
+            startInfo.wShowWindow = SW_HIDE;
+            startInfo.dwFlags |= STARTF_USESHOWWINDOW;
+            createFlags = CREATE_NEW_CONSOLE;
+            Tcl_DStringAppend(&cmdLine, "cmd.exe /c ", -1);
+        } else {
+            createFlags = DETACHED_PROCESS;
+        }
     } else {
-	if (HasConsole()) {
-	    createFlags = 0;
-	} else {
-	    createFlags = DETACHED_PROCESS;
-	}
+        if (HasConsole()) {
+            createFlags = 0;
+        } else {
+            createFlags = DETACHED_PROCESS;
+        }
 
-	if (applType == APPL_DOS) {
-	    /*
+        if (applType == APPL_DOS) {
+            /*
 	     * Under Windows 95, 16-bit DOS applications do not work well
 	     * with pipes:
 	     *
@@ -1189,44 +1151,43 @@ TclpCreateProcess(
 	     * the tcl dll.
 	     */
 
-	    if (createFlags != 0) {
-		startInfo.wShowWindow = SW_HIDE;
-		startInfo.dwFlags |= STARTF_USESHOWWINDOW;
-		createFlags = CREATE_NEW_CONSOLE;
-	    }
+            if (createFlags != 0) {
+                startInfo.wShowWindow = SW_HIDE;
+                startInfo.dwFlags |= STARTF_USESHOWWINDOW;
+                createFlags = CREATE_NEW_CONSOLE;
+            }
 
-	    {
-		Tcl_Obj *tclExePtr, *pipeDllPtr;
-		int i, fileExists;
-		char *start,*end;
-		Tcl_DString pipeDll;
-		Tcl_DStringInit(&pipeDll);
-		Tcl_DStringAppend(&pipeDll, TCL_PIPE_DLL, -1);
-		tclExePtr = Tcl_NewStringObj(TclpFindExecutable(""), -1);
-		start = Tcl_GetStringFromObj(tclExePtr, &i);
-		for (end = start + (i-1); end > start; end--) {
-		    if (*end == '/')
-		        break;
-		}
-		if (*end != '/')
-		    panic("no / in executable path name");
-		i = (end - start) + 1;
-		pipeDllPtr = Tcl_NewStringObj(start, i);
-		Tcl_AppendToObj(pipeDllPtr, Tcl_DStringValue(&pipeDll), -1);
-		Tcl_IncrRefCount(pipeDllPtr);
-		if (Tcl_FSConvertToPathType(interp, pipeDllPtr) != TCL_OK)
-		    panic("Tcl_FSConvertToPathType failed");
-		fileExists = (Tcl_FSAccess(pipeDllPtr, F_OK) == 0);
-		if (!fileExists) {
-		    panic("Tcl pipe dll \"%s\" not found",
-		        Tcl_DStringValue(&pipeDll));
-		}
-		Tcl_DStringAppend(&cmdLine, Tcl_DStringValue(&pipeDll), -1);
-		Tcl_DecrRefCount(tclExePtr);
-		Tcl_DecrRefCount(pipeDllPtr);
-		Tcl_DStringFree(&pipeDll);
-	    }
-	}
+            {
+                Tcl_Obj *tclExePtr, *pipeDllPtr;
+                int i, fileExists;
+                char *start, *end;
+                Tcl_DString pipeDll;
+                Tcl_DStringInit(&pipeDll);
+                Tcl_DStringAppend(&pipeDll, TCL_PIPE_DLL, -1);
+                tclExePtr = Tcl_NewStringObj(TclpFindExecutable(""), -1);
+                start = Tcl_GetStringFromObj(tclExePtr, &i);
+                for (end = start + (i - 1); end > start; end--) {
+                    if (*end == '/')
+                        break;
+                }
+                if (*end != '/')
+                    panic("no / in executable path name");
+                i = (end - start) + 1;
+                pipeDllPtr = Tcl_NewStringObj(start, i);
+                Tcl_AppendToObj(pipeDllPtr, Tcl_DStringValue(&pipeDll), -1);
+                Tcl_IncrRefCount(pipeDllPtr);
+                if (Tcl_FSConvertToPathType(interp, pipeDllPtr) != TCL_OK)
+                    panic("Tcl_FSConvertToPathType failed");
+                fileExists = (Tcl_FSAccess(pipeDllPtr, F_OK) == 0);
+                if (!fileExists) {
+                    panic("Tcl pipe dll \"%s\" not found", Tcl_DStringValue(&pipeDll));
+                }
+                Tcl_DStringAppend(&cmdLine, Tcl_DStringValue(&pipeDll), -1);
+                Tcl_DecrRefCount(tclExePtr);
+                Tcl_DecrRefCount(pipeDllPtr);
+                Tcl_DStringFree(&pipeDll);
+            }
+        }
     }
 
     /*
@@ -1250,13 +1211,13 @@ TclpCreateProcess(
 
     BuildCommandLine(execPath, argc, argv, &cmdLine);
 
-    if ((*tclWinProcs->createProcessProc)(NULL,
-	    (TCHAR *) Tcl_DStringValue(&cmdLine), NULL, NULL, TRUE,
-	    (DWORD) createFlags, NULL, NULL, &startInfo, &procInfo) == 0) {
-	TclWinConvertError(GetLastError());
-	Tcl_AppendResult(interp, "couldn't execute \"", argv[0],
-		"\": ", Tcl_PosixError(interp), (char *) NULL);
-	goto end;
+    if ((*tclWinProcs->createProcessProc)(NULL, (TCHAR *)Tcl_DStringValue(&cmdLine), NULL, NULL,
+                                          TRUE, (DWORD)createFlags, NULL, NULL, &startInfo,
+                                          &procInfo) == 0) {
+        TclWinConvertError(GetLastError());
+        Tcl_AppendResult(interp, "couldn't execute \"", argv[0], "\": ", Tcl_PosixError(interp),
+                         (char *)NULL);
+        goto end;
     }
 
     /*
@@ -1265,7 +1226,7 @@ TclpCreateProcess(
      */
 
     if (applType == APPL_DOS) {
-	WaitForSingleObject(procInfo.hProcess, 50);
+        WaitForSingleObject(procInfo.hProcess, 50);
     }
 
     /*
@@ -1280,13 +1241,13 @@ TclpCreateProcess(
     WaitForInputIdle(procInfo.hProcess, 5000);
     CloseHandle(procInfo.hThread);
 
-    *pidPtr = (Tcl_Pid) procInfo.hProcess;
+    *pidPtr = (Tcl_Pid)procInfo.hProcess;
     if (*pidPtr != 0) {
-	TclWinAddProcess(procInfo.hProcess, procInfo.dwProcessId);
+        TclWinAddProcess(procInfo.hProcess, procInfo.dwProcessId);
     }
     result = TCL_OK;
 
-    end:
+end:
     Tcl_DStringFree(&cmdLine);
     if (startInfo.hStdInput != INVALID_HANDLE_VALUE) {
         CloseHandle(startInfo.hStdInput);
@@ -1295,11 +1256,10 @@ TclpCreateProcess(
         CloseHandle(startInfo.hStdOutput);
     }
     if (startInfo.hStdError != INVALID_HANDLE_VALUE) {
-	CloseHandle(startInfo.hStdError);
+        CloseHandle(startInfo.hStdError);
     }
     return result;
 }
-
 
 /*
  *----------------------------------------------------------------------
@@ -1318,17 +1278,16 @@ TclpCreateProcess(
  *----------------------------------------------------------------------
  */
 
-static BOOL
-HasConsole()
+static BOOL HasConsole()
 {
     HANDLE handle;
 
-    handle = CreateFileA("CONOUT$", GENERIC_WRITE, FILE_SHARE_WRITE,
-	    NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+    handle = CreateFileA("CONOUT$", GENERIC_WRITE, FILE_SHARE_WRITE, NULL, OPEN_EXISTING,
+                         FILE_ATTRIBUTE_NORMAL, NULL);
 
     if (handle != INVALID_HANDLE_VALUE) {
         CloseHandle(handle);
-	return TRUE;
+        return TRUE;
     } else {
         return FALSE;
     }
@@ -1370,8 +1329,7 @@ HasConsole()
  *----------------------------------------------------------------------
  */
 
-static int
-ApplicationType(Tcl_Interp * interp, const char * originalName, char fullName[])
+static int ApplicationType(Tcl_Interp *interp, const char *originalName, char fullName[])
 {
     int applType, i, nameLen, found;
     HANDLE hFile;
@@ -1383,7 +1341,7 @@ ApplicationType(Tcl_Interp * interp, const char * originalName, char fullName[])
     Tcl_DString nameBuf, ds;
     CONST TCHAR *nativeName;
     WCHAR nativeFullPath[MAX_PATH];
-    static char extensions[][5] = {"", ".com", ".exe", ".bat"};
+    static char extensions[][5] = { "", ".com", ".exe", ".bat" };
 
     /* Look for the program as an external program.  First try the name
      * as it is, then try adding .com, .exe, and .bat, in that order, to
@@ -1403,47 +1361,47 @@ ApplicationType(Tcl_Interp * interp, const char * originalName, char fullName[])
     Tcl_DStringAppend(&nameBuf, originalName, -1);
     nameLen = Tcl_DStringLength(&nameBuf);
 
-    for (i = 0; i < (int) (sizeof(extensions) / sizeof(extensions[0])); i++) {
-	Tcl_DStringSetLength(&nameBuf, nameLen);
-	Tcl_DStringAppend(&nameBuf, extensions[i], -1);
-        nativeName = Tcl_WinUtfToTChar(Tcl_DStringValue(&nameBuf),
-		Tcl_DStringLength(&nameBuf), &ds);
-	found = (*tclWinProcs->searchPathProc)(NULL, nativeName, NULL,
-		MAX_PATH, nativeFullPath, &rest);
-	Tcl_DStringFree(&ds);
-	if (found == 0) {
-	    continue;
-	}
+    for (i = 0; i < (int)(sizeof(extensions) / sizeof(extensions[0])); i++) {
+        Tcl_DStringSetLength(&nameBuf, nameLen);
+        Tcl_DStringAppend(&nameBuf, extensions[i], -1);
+        nativeName =
+            Tcl_WinUtfToTChar(Tcl_DStringValue(&nameBuf), Tcl_DStringLength(&nameBuf), &ds);
+        found =
+            (*tclWinProcs->searchPathProc)(NULL, nativeName, NULL, MAX_PATH, nativeFullPath, &rest);
+        Tcl_DStringFree(&ds);
+        if (found == 0) {
+            continue;
+        }
 
-	/*
+        /*
 	 * Ignore matches on directories or data files, return if identified
 	 * a known type.
 	 */
 
-	attr = (*tclWinProcs->getFileAttributesProc)((TCHAR *) nativeFullPath);
-	if ((attr == 0xffffffff) || (attr & FILE_ATTRIBUTE_DIRECTORY)) {
-	    continue;
-	}
-	strcpy(fullName, Tcl_WinTCharToUtf((TCHAR *) nativeFullPath, -1, &ds));
-	Tcl_DStringFree(&ds);
+        attr = (*tclWinProcs->getFileAttributesProc)((TCHAR *)nativeFullPath);
+        if ((attr == 0xffffffff) || (attr & FILE_ATTRIBUTE_DIRECTORY)) {
+            continue;
+        }
+        strcpy(fullName, Tcl_WinTCharToUtf((TCHAR *)nativeFullPath, -1, &ds));
+        Tcl_DStringFree(&ds);
 
-	ext = strrchr(fullName, '.');
-	if ((ext != NULL) && (stricmp(ext, ".bat") == 0)) {
-	    applType = APPL_DOS;
-	    break;
-	}
+        ext = strrchr(fullName, '.');
+        if ((ext != NULL) && (stricmp(ext, ".bat") == 0)) {
+            applType = APPL_DOS;
+            break;
+        }
 
-	hFile = (*tclWinProcs->createFileProc)((TCHAR *) nativeFullPath,
-		GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING,
-		FILE_ATTRIBUTE_NORMAL, NULL);
-	if (hFile == INVALID_HANDLE_VALUE) {
-	    continue;
-	}
+        hFile =
+            (*tclWinProcs->createFileProc)((TCHAR *)nativeFullPath, GENERIC_READ, FILE_SHARE_READ,
+                                           NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+        if (hFile == INVALID_HANDLE_VALUE) {
+            continue;
+        }
 
-	header.e_magic = 0;
-	ReadFile(hFile, (void *) &header, sizeof(header), &read, NULL);
-	if (header.e_magic != IMAGE_DOS_SIGNATURE) {
-	    /*
+        header.e_magic = 0;
+        ReadFile(hFile, (void *)&header, sizeof(header), &read, NULL);
+        if (header.e_magic != IMAGE_DOS_SIGNATURE) {
+            /*
 	     * Doesn't have the magic number for relocatable executables.  If
 	     * filename ends with .com, assume it's a DOS application anyhow.
 	     * Note that we didn't make this assumption at first, because some
@@ -1451,40 +1409,40 @@ ApplicationType(Tcl_Interp * interp, const char * originalName, char fullName[])
 	     * magic numbers and everything.
 	     */
 
-	    CloseHandle(hFile);
-	    if ((ext != NULL) && (stricmp(ext, ".com") == 0)) {
-		applType = APPL_DOS;
-		break;
-	    }
-	    continue;
-	}
-	if (header.e_lfarlc != sizeof(header)) {
-	    /*
+            CloseHandle(hFile);
+            if ((ext != NULL) && (stricmp(ext, ".com") == 0)) {
+                applType = APPL_DOS;
+                break;
+            }
+            continue;
+        }
+        if (header.e_lfarlc != sizeof(header)) {
+            /*
 	     * All Windows 3.X and Win32 and some DOS programs have this value
 	     * set here.  If it doesn't, assume that since it already had the
 	     * other magic number it was a DOS application.
 	     */
 
-	    CloseHandle(hFile);
-	    applType = APPL_DOS;
-	    break;
-	}
+            CloseHandle(hFile);
+            applType = APPL_DOS;
+            break;
+        }
 
-	/*
+        /*
 	 * The DWORD at header.e_lfanew points to yet another magic number.
 	 */
 
-	buf[0] = '\0';
-	SetFilePointer(hFile, header.e_lfanew, NULL, FILE_BEGIN);
-	ReadFile(hFile, (void *) buf, 2, &read, NULL);
-	CloseHandle(hFile);
+        buf[0] = '\0';
+        SetFilePointer(hFile, header.e_lfanew, NULL, FILE_BEGIN);
+        ReadFile(hFile, (void *)buf, 2, &read, NULL);
+        CloseHandle(hFile);
 
-	if ((buf[0] == 'N') && (buf[1] == 'E')) {
-	    applType = APPL_WIN3X;
-	} else if ((buf[0] == 'P') && (buf[1] == 'E')) {
-	    applType = APPL_WIN32;
-	} else {
-	    /*
+        if ((buf[0] == 'N') && (buf[1] == 'E')) {
+            applType = APPL_WIN3X;
+        } else if ((buf[0] == 'P') && (buf[1] == 'E')) {
+            applType = APPL_WIN32;
+        } else {
+            /*
 	     * Strictly speaking, there should be a test that there
 	     * is an 'L' and 'E' at buf[0..1], to identify the type as
 	     * DOS, but of course we ran into a DOS executable that
@@ -1492,31 +1450,30 @@ ApplicationType(Tcl_Interp * interp, const char * originalName, char fullName[])
 	     * compiled using the Lahey Fortran90 compiler.
 	     */
 
-	    applType = APPL_DOS;
-	}
-	break;
+            applType = APPL_DOS;
+        }
+        break;
     }
     Tcl_DStringFree(&nameBuf);
 
     if (applType == APPL_NONE) {
-	TclWinConvertError(GetLastError());
-	Tcl_AppendResult(interp, "couldn't execute \"", originalName,
-		"\": ", Tcl_PosixError(interp), (char *) NULL);
-	return APPL_NONE;
+        TclWinConvertError(GetLastError());
+        Tcl_AppendResult(interp, "couldn't execute \"", originalName,
+                         "\": ", Tcl_PosixError(interp), (char *)NULL);
+        return APPL_NONE;
     }
 
     if ((applType == APPL_DOS) || (applType == APPL_WIN3X)) {
-	/*
+        /*
 	 * Replace long path name of executable with short path name for
 	 * 16-bit applications.  Otherwise the application may not be able
 	 * to correctly parse its own command line to separate off the
 	 * application name from the arguments.
 	 */
 
-	(*tclWinProcs->getShortPathNameProc)((TCHAR *) nativeFullPath,
-		nativeFullPath, MAX_PATH);
-	strcpy(fullName, Tcl_WinTCharToUtf((TCHAR *) nativeFullPath, -1, &ds));
-	Tcl_DStringFree(&ds);
+        (*tclWinProcs->getShortPathNameProc)((TCHAR *)nativeFullPath, nativeFullPath, MAX_PATH);
+        strcpy(fullName, Tcl_WinTCharToUtf((TCHAR *)nativeFullPath, -1, &ds));
+        Tcl_DStringFree(&ds);
     }
     return applType;
 }
@@ -1540,13 +1497,11 @@ ApplicationType(Tcl_Interp * interp, const char * originalName, char fullName[])
  *----------------------------------------------------------------------
  */
 
-static void
-BuildCommandLine(
-    CONST char *executable,	/* Full path of executable (including
+static void BuildCommandLine(CONST char *executable, /* Full path of executable (including
 				 * extension).  Replacement for argv[0]. */
-    int argc,			/* Number of arguments. */
-    CONST char **argv,		/* Argument strings in UTF. */
-    Tcl_DString *linePtr)	/* Initialized Tcl_DString that receives the
+                             int argc,               /* Number of arguments. */
+                             CONST char **argv,      /* Argument strings in UTF. */
+                             Tcl_DString *linePtr)   /* Initialized Tcl_DString that receives the
 				 * command line (TCHAR). */
 {
     CONST char *arg, *start, *special;
@@ -1562,75 +1517,75 @@ BuildCommandLine(
     Tcl_DStringAppend(&ds, Tcl_DStringValue(linePtr), -1);
 
     for (i = 0; i < argc; i++) {
-	if (i == 0) {
-	    arg = executable;
-	} else {
-	    arg = argv[i];
-	}
+        if (i == 0) {
+            arg = executable;
+        } else {
+            arg = argv[i];
+        }
 
-	if(Tcl_DStringLength(&ds) > 0) Tcl_DStringAppend(&ds, " ", 1);
+        if (Tcl_DStringLength(&ds) > 0)
+            Tcl_DStringAppend(&ds, " ", 1);
 
-	quote = 0;
-	if (arg[0] == '\0') {
-	    quote = 1;
-	} else {
-	    int count;
-	    Tcl_UniChar ch;
-	    for (start = arg; *start != '\0'; start += count) {
-	        count = Tcl_UtfToUniChar(start, &ch);
-		if (Tcl_UniCharIsSpace(ch)) { /* INTL: ISO space. */
-		    quote = 1;
-		    break;
-		}
-	    }
-	}
-	if (quote) {
-	    Tcl_DStringAppend(&ds, "\"", 1);
-	}
+        quote = 0;
+        if (arg[0] == '\0') {
+            quote = 1;
+        } else {
+            int count;
+            Tcl_UniChar ch;
+            for (start = arg; *start != '\0'; start += count) {
+                count = Tcl_UtfToUniChar(start, &ch);
+                if (Tcl_UniCharIsSpace(ch)) { /* INTL: ISO space. */
+                    quote = 1;
+                    break;
+                }
+            }
+        }
+        if (quote) {
+            Tcl_DStringAppend(&ds, "\"", 1);
+        }
 
-	start = arg;
-	for (special = arg; ; ) {
-	    if ((*special == '\\') &&
-		    (special[1] == '\\' || special[1] == '"')) {
-		Tcl_DStringAppend(&ds, start, special - start);
-		start = special;
-		while (1) {
-		    special++;
-		    if (*special == '"') {
-			/*
+        start = arg;
+        for (special = arg;;) {
+            if ((*special == '\\') && (special[1] == '\\' || special[1] == '"')) {
+                Tcl_DStringAppend(&ds, start, special - start);
+                start = special;
+                while (1) {
+                    special++;
+                    if (*special == '"') {
+                        /*
 			 * N backslashes followed a quote -> insert
 			 * N * 2 + 1 backslashes then a quote.
 			 */
 
-			Tcl_DStringAppend(&ds, start, special - start);
-			break;
-		    }
-		    if (*special != '\\') {
-			break;
-		    }
-		}
-		Tcl_DStringAppend(&ds, start, special - start);
-		start = special;
-	    }
-	    if (*special == '"') {
-		Tcl_DStringAppend(&ds, start, special - start);
-		Tcl_DStringAppend(&ds, "\\\"", 2);
-		start = special + 1;
-	    }
-	    if (*special == '{') {
-		Tcl_DStringAppend(&ds, start, special - start);
-		Tcl_DStringAppend(&ds, "\\{", 2);
-		start = special + 1;
-	    }
-	    if (*special == '\0') {
-		break;
-	    }
-	    special++;
-	}
-	Tcl_DStringAppend(&ds, start, special - start);
-	if (quote) {
-	    Tcl_DStringAppend(&ds, "\"", 1);
-	}
+                        Tcl_DStringAppend(&ds, start, special - start);
+                        break;
+                    }
+                    if (*special != '\\') {
+                        break;
+                    }
+                }
+                Tcl_DStringAppend(&ds, start, special - start);
+                start = special;
+            }
+            if (*special == '"') {
+                Tcl_DStringAppend(&ds, start, special - start);
+                Tcl_DStringAppend(&ds, "\\\"", 2);
+                start = special + 1;
+            }
+            if (*special == '{') {
+                Tcl_DStringAppend(&ds, start, special - start);
+                Tcl_DStringAppend(&ds, "\\{", 2);
+                start = special + 1;
+            }
+            if (*special == '\0') {
+                break;
+            }
+            special++;
+        }
+        Tcl_DStringAppend(&ds, start, special - start);
+        if (quote) {
+            Tcl_DStringAppend(&ds, "\"", 1);
+        }
     }
     Tcl_DStringFree(linePtr);
     Tcl_WinUtfToTChar(Tcl_DStringValue(&ds), Tcl_DStringLength(&ds), linePtr);
@@ -1656,18 +1611,17 @@ BuildCommandLine(
  */
 
 Tcl_Channel
-TclpCreateCommandChannel(
-    TclFile readFile,		/* If non-null, gives the file for reading. */
-    TclFile writeFile,		/* If non-null, gives the file for writing. */
-    TclFile errorFile,		/* If non-null, gives the file where errors
+TclpCreateCommandChannel(TclFile readFile,  /* If non-null, gives the file for reading. */
+                         TclFile writeFile, /* If non-null, gives the file for writing. */
+                         TclFile errorFile, /* If non-null, gives the file where errors
 				 * can be read. */
-    int numPids,		/* The number of pids in the pid array. */
-    Tcl_Pid *pidPtr)		/* An array of process identifiers. */
+                         int numPids,       /* The number of pids in the pid array. */
+                         Tcl_Pid *pidPtr)   /* An array of process identifiers. */
 {
     char channelName[16 + TCL_INTEGER_SPACE];
     int channelId;
     DWORD id;
-    PipeInfo *infoPtr = (PipeInfo *) ckalloc((unsigned) sizeof(PipeInfo));
+    PipeInfo *infoPtr = (PipeInfo *)ckalloc((unsigned)sizeof(PipeInfo));
 
     PipeInit();
 
@@ -1689,13 +1643,13 @@ TclpCreateCommandChannel(
      */
 
     if (readFile) {
-	channelId = (int) ((WinFile*)readFile)->handle;
+        channelId = (int)((WinFile *)readFile)->handle;
     } else if (writeFile) {
-	channelId = (int) ((WinFile*)writeFile)->handle;
+        channelId = (int)((WinFile *)writeFile)->handle;
     } else if (errorFile) {
-	channelId = (int) ((WinFile*)errorFile)->handle;
+        channelId = (int)((WinFile *)errorFile)->handle;
     } else {
-	channelId = 0;
+        channelId = 0;
     }
 
     infoPtr->validMask = 0;
@@ -1703,31 +1657,29 @@ TclpCreateCommandChannel(
     infoPtr->threadId = Tcl_GetCurrentThread();
 
     if (readFile != NULL) {
-	/*
+        /*
 	 * Start the background reader thread.
 	 */
 
-	infoPtr->readable = CreateEvent(NULL, TRUE, TRUE, NULL);
-	infoPtr->startReader = CreateEvent(NULL, FALSE, FALSE, NULL);
-	infoPtr->stopReader = CreateEvent(NULL, TRUE, FALSE, NULL);
-	infoPtr->readThread = CreateThread(NULL, 256, PipeReaderThread,
-		infoPtr, 0, &id);
-	SetThreadPriority(infoPtr->readThread, THREAD_PRIORITY_HIGHEST);
+        infoPtr->readable = CreateEvent(NULL, TRUE, TRUE, NULL);
+        infoPtr->startReader = CreateEvent(NULL, FALSE, FALSE, NULL);
+        infoPtr->stopReader = CreateEvent(NULL, TRUE, FALSE, NULL);
+        infoPtr->readThread = CreateThread(NULL, 256, PipeReaderThread, infoPtr, 0, &id);
+        SetThreadPriority(infoPtr->readThread, THREAD_PRIORITY_HIGHEST);
         infoPtr->validMask |= TCL_READABLE;
     } else {
-	infoPtr->readThread = 0;
+        infoPtr->readThread = 0;
     }
     if (writeFile != NULL) {
-	/*
+        /*
 	 * Start the background writer thread.
 	 */
 
-	infoPtr->writable = CreateEvent(NULL, TRUE, TRUE, NULL);
-	infoPtr->startWriter = CreateEvent(NULL, FALSE, FALSE, NULL);
-	infoPtr->stopWriter = CreateEvent(NULL, TRUE, FALSE, NULL);
-	infoPtr->writeThread = CreateThread(NULL, 256, PipeWriterThread,
-		infoPtr, 0, &id);
-	SetThreadPriority(infoPtr->readThread, THREAD_PRIORITY_HIGHEST);
+        infoPtr->writable = CreateEvent(NULL, TRUE, TRUE, NULL);
+        infoPtr->startWriter = CreateEvent(NULL, FALSE, FALSE, NULL);
+        infoPtr->stopWriter = CreateEvent(NULL, TRUE, FALSE, NULL);
+        infoPtr->writeThread = CreateThread(NULL, 256, PipeWriterThread, infoPtr, 0, &id);
+        SetThreadPriority(infoPtr->readThread, THREAD_PRIORITY_HIGHEST);
         infoPtr->validMask |= TCL_WRITABLE;
     }
 
@@ -1740,8 +1692,8 @@ TclpCreateCommandChannel(
      */
 
     wsprintfA(channelName, "file%lx", infoPtr);
-    infoPtr->channel = Tcl_CreateChannel(&pipeChannelType, channelName,
-            (ClientData) infoPtr, infoPtr->validMask);
+    infoPtr->channel =
+        Tcl_CreateChannel(&pipeChannelType, channelName, (ClientData)infoPtr, infoPtr->validMask);
 
     /*
      * Pipes have AUTO translation mode on Windows and ^Z eof char, which
@@ -1749,10 +1701,8 @@ TclpCreateCommandChannel(
      * for Windows programs that expect a ^Z at EOF.
      */
 
-    Tcl_SetChannelOption((Tcl_Interp *) NULL, infoPtr->channel,
-	    "-translation", "auto");
-    Tcl_SetChannelOption((Tcl_Interp *) NULL, infoPtr->channel,
-	    "-eofchar", "\032 {}");
+    Tcl_SetChannelOption((Tcl_Interp *)NULL, infoPtr->channel, "-translation", "auto");
+    Tcl_SetChannelOption((Tcl_Interp *)NULL, infoPtr->channel, "-eofchar", "\032 {}");
     return infoPtr->channel;
 }
 
@@ -1773,10 +1723,7 @@ TclpCreateCommandChannel(
  *----------------------------------------------------------------------
  */
 
-void
-TclGetAndDetachPids(
-    Tcl_Interp *interp,
-    Tcl_Channel chan)
+void TclGetAndDetachPids(Tcl_Interp *interp, Tcl_Channel chan)
 {
     PipeInfo *pipePtr;
     Tcl_ChannelType *chanTypePtr;
@@ -1792,14 +1739,14 @@ TclGetAndDetachPids(
         return;
     }
 
-    pipePtr = (PipeInfo *) Tcl_GetChannelInstanceData(chan);
+    pipePtr = (PipeInfo *)Tcl_GetChannelInstanceData(chan);
     for (i = 0; i < pipePtr->numPids; i++) {
         wsprintfA(buf, "%lu", TclpGetPid(pipePtr->pidPtr[i]));
         Tcl_AppendElement(interp, buf);
         Tcl_DetachPids(1, &(pipePtr->pidPtr[i]));
     }
     if (pipePtr->numPids > 0) {
-        ckfree((char *) pipePtr->pidPtr);
+        ckfree((char *)pipePtr->pidPtr);
         pipePtr->numPids = 0;
     }
 }
@@ -1820,13 +1767,11 @@ TclGetAndDetachPids(
  *----------------------------------------------------------------------
  */
 
-static int
-PipeBlockModeProc(
-    ClientData instanceData,	/* Instance data for channel. */
-    int mode)			/* TCL_MODE_BLOCKING or
+static int PipeBlockModeProc(ClientData instanceData, /* Instance data for channel. */
+                             int mode)                /* TCL_MODE_BLOCKING or
                                  * TCL_MODE_NONBLOCKING. */
 {
-    PipeInfo *infoPtr = (PipeInfo *) instanceData;
+    PipeInfo *infoPtr = (PipeInfo *)instanceData;
 
     /*
      * Pipes on Windows can not be switched between blocking and nonblocking,
@@ -1836,9 +1781,9 @@ PipeBlockModeProc(
      */
 
     if (mode == TCL_MODE_NONBLOCKING) {
-	infoPtr->flags |= PIPE_ASYNC;
+        infoPtr->flags |= PIPE_ASYNC;
     } else {
-	infoPtr->flags &= ~(PIPE_ASYNC);
+        infoPtr->flags &= ~(PIPE_ASYNC);
     }
     return 0;
 }
@@ -1859,13 +1804,11 @@ PipeBlockModeProc(
  *----------------------------------------------------------------------
  */
 
-static int
-PipeClose2Proc(
-    ClientData instanceData,	/* Pointer to PipeInfo structure. */
-    Tcl_Interp *interp,		/* For error reporting. */
-    int flags)			/* Flags that indicate which side to close. */
+static int PipeClose2Proc(ClientData instanceData, /* Pointer to PipeInfo structure. */
+                          Tcl_Interp *interp,      /* For error reporting. */
+                          int flags)               /* Flags that indicate which side to close. */
 {
-    PipeInfo *pipePtr = (PipeInfo *) instanceData;
+    PipeInfo *pipePtr = (PipeInfo *)instanceData;
     Tcl_Channel errChan;
     int errorCode, result;
     PipeInfo *infoPtr, **nextPtrPtr;
@@ -1873,38 +1816,36 @@ PipeClose2Proc(
     DWORD exitCode;
 
     errorCode = 0;
-    if ((!flags || (flags == TCL_CLOSE_READ))
-	    && (pipePtr->readFile != NULL)) {
-	/*
+    if ((!flags || (flags == TCL_CLOSE_READ)) && (pipePtr->readFile != NULL)) {
+        /*
 	 * Clean up the background thread if necessary.  Note that this
 	 * must be done before we can close the file, since the
 	 * thread may be blocking trying to read from the pipe.
 	 */
 
-	if (pipePtr->readThread) {
-	    /*
+        if (pipePtr->readThread) {
+            /*
 	     * The thread may already have closed on it's own.  Check it's
 	     * exit code.
 	     */
 
-	    GetExitCodeThread(pipePtr->readThread, &exitCode);
+            GetExitCodeThread(pipePtr->readThread, &exitCode);
 
-	    if (exitCode == STILL_ACTIVE) {
-		/*
+            if (exitCode == STILL_ACTIVE) {
+                /*
 		 * Set the stop event so that if the reader thread is blocked
 		 * in PipeReaderThread on WaitForMultipleEvents, it will exit
 		 * cleanly.
 		 */
 
-		SetEvent(pipePtr->stopReader);
+                SetEvent(pipePtr->stopReader);
 
-		/*
+                /*
 		 * Wait at most 20 milliseconds for the reader thread to close.
 		 */
 
-		if (WaitForSingleObject(pipePtr->readThread, 20)
-			== WAIT_TIMEOUT) {
-		    /*
+                if (WaitForSingleObject(pipePtr->readThread, 20) == WAIT_TIMEOUT) {
+                    /*
 		     * The thread must be blocked waiting for the pipe to
 		     * become readable in ReadFile().  There isn't a clean way
 		     * to exit the thread from this condition.  We should
@@ -1918,62 +1859,59 @@ PipeClose2Proc(
 		     * because it won't be able to release the notifier lock.
 		     */
 
-		    Tcl_MutexLock(&pipeMutex);
+                    Tcl_MutexLock(&pipeMutex);
 
-		    /* BUG: this leaks memory */
-		    TerminateThread(pipePtr->readThread, 0);
-		    Tcl_MutexUnlock(&pipeMutex);
-		}
-	    }
+                    /* BUG: this leaks memory */
+                    TerminateThread(pipePtr->readThread, 0);
+                    Tcl_MutexUnlock(&pipeMutex);
+                }
+            }
 
-	    CloseHandle(pipePtr->readThread);
-	    CloseHandle(pipePtr->readable);
-	    CloseHandle(pipePtr->startReader);
-	    CloseHandle(pipePtr->stopReader);
-	    pipePtr->readThread = NULL;
-	}
-	if (TclpCloseFile(pipePtr->readFile) != 0) {
-	    errorCode = errno;
-	}
-	pipePtr->validMask &= ~TCL_READABLE;
-	pipePtr->readFile = NULL;
+            CloseHandle(pipePtr->readThread);
+            CloseHandle(pipePtr->readable);
+            CloseHandle(pipePtr->startReader);
+            CloseHandle(pipePtr->stopReader);
+            pipePtr->readThread = NULL;
+        }
+        if (TclpCloseFile(pipePtr->readFile) != 0) {
+            errorCode = errno;
+        }
+        pipePtr->validMask &= ~TCL_READABLE;
+        pipePtr->readFile = NULL;
     }
-    if ((!flags || (flags & TCL_CLOSE_WRITE))
-	    && (pipePtr->writeFile != NULL)) {
-
-	if (pipePtr->writeThread) {
-	    /*
+    if ((!flags || (flags & TCL_CLOSE_WRITE)) && (pipePtr->writeFile != NULL)) {
+        if (pipePtr->writeThread) {
+            /*
 	     * Wait for the writer thread to finish the current buffer,
 	     * then terminate the thread and close the handles.  If the
 	     * channel is nonblocking, there should be no pending write
 	     * operations.
 	     */
 
-	    WaitForSingleObject(pipePtr->writable, INFINITE);
+            WaitForSingleObject(pipePtr->writable, INFINITE);
 
-	    /*
+            /*
 	     * The thread may already have closed on it's own.  Check it's
 	     * exit code.
 	     */
 
-	    GetExitCodeThread(pipePtr->writeThread, &exitCode);
+            GetExitCodeThread(pipePtr->writeThread, &exitCode);
 
-	    if (exitCode == STILL_ACTIVE) {
-		/*
+            if (exitCode == STILL_ACTIVE) {
+                /*
 		 * Set the stop event so that if the reader thread is blocked
 		 * in PipeReaderThread on WaitForMultipleEvents, it will exit
 		 * cleanly.
 		 */
 
-		SetEvent(pipePtr->stopWriter);
+                SetEvent(pipePtr->stopWriter);
 
-		/*
+                /*
 		 * Wait at most 20 milliseconds for the reader thread to close.
 		 */
 
-		if (WaitForSingleObject(pipePtr->writeThread, 20)
-			== WAIT_TIMEOUT) {
-		    /*
+                if (WaitForSingleObject(pipePtr->writeThread, 20) == WAIT_TIMEOUT) {
+                    /*
 		     * The thread must be blocked waiting for the pipe to
 		     * consume input in WriteFile().  There isn't a clean way
 		     * to exit the thread from this condition.  We should
@@ -1987,27 +1925,27 @@ PipeClose2Proc(
 		     * because it won't be able to release the notifier lock.
 		     */
 
-		    Tcl_MutexLock(&pipeMutex);
+                    Tcl_MutexLock(&pipeMutex);
 
-		    /* BUG: this leaks memory */
-		    TerminateThread(pipePtr->writeThread, 0);
-		    Tcl_MutexUnlock(&pipeMutex);
-		}
-	    }
+                    /* BUG: this leaks memory */
+                    TerminateThread(pipePtr->writeThread, 0);
+                    Tcl_MutexUnlock(&pipeMutex);
+                }
+            }
 
-	    CloseHandle(pipePtr->writeThread);
-	    CloseHandle(pipePtr->writable);
-	    CloseHandle(pipePtr->startWriter);
-	    CloseHandle(pipePtr->stopWriter);
-	    pipePtr->writeThread = NULL;
-	}
-	if (TclpCloseFile(pipePtr->writeFile) != 0) {
-	    if (errorCode == 0) {
-		errorCode = errno;
-	    }
-	}
-	pipePtr->validMask &= ~TCL_WRITABLE;
-	pipePtr->writeFile = NULL;
+            CloseHandle(pipePtr->writeThread);
+            CloseHandle(pipePtr->writable);
+            CloseHandle(pipePtr->startWriter);
+            CloseHandle(pipePtr->stopWriter);
+            pipePtr->writeThread = NULL;
+        }
+        if (TclpCloseFile(pipePtr->writeFile) != 0) {
+            if (errorCode == 0) {
+                errorCode = errno;
+            }
+        }
+        pipePtr->validMask &= ~TCL_WRITABLE;
+        pipePtr->writeFile = NULL;
     }
 
     pipePtr->watchMask &= pipePtr->validMask;
@@ -2017,20 +1955,19 @@ PipeClose2Proc(
      */
 
     if (flags) {
-	return errorCode;
+        return errorCode;
     }
 
     /*
      * Remove the file from the list of watched files.
      */
 
-    for (nextPtrPtr = &(tsdPtr->firstPipePtr), infoPtr = *nextPtrPtr;
-	    infoPtr != NULL;
-	    nextPtrPtr = &infoPtr->nextPtr, infoPtr = *nextPtrPtr) {
-	if (infoPtr == (PipeInfo *)pipePtr) {
-	    *nextPtrPtr = infoPtr->nextPtr;
-	    break;
-	}
+    for (nextPtrPtr = &(tsdPtr->firstPipePtr), infoPtr = *nextPtrPtr; infoPtr != NULL;
+         nextPtrPtr = &infoPtr->nextPtr, infoPtr = *nextPtrPtr) {
+        if (infoPtr == (PipeInfo *)pipePtr) {
+            *nextPtrPtr = infoPtr->nextPtr;
+            break;
+        }
     }
 
     /*
@@ -2039,28 +1976,26 @@ PipeClose2Proc(
      */
 
     if (pipePtr->errorFile) {
-	WinFile *filePtr;
+        WinFile *filePtr;
 
-	filePtr = (WinFile*)pipePtr->errorFile;
-	errChan = Tcl_MakeFileChannel((ClientData) filePtr->handle,
-		TCL_READABLE);
-	ckfree((char *) filePtr);
+        filePtr = (WinFile *)pipePtr->errorFile;
+        errChan = Tcl_MakeFileChannel((ClientData)filePtr->handle, TCL_READABLE);
+        ckfree((char *)filePtr);
     } else {
         errChan = NULL;
     }
 
-    result = TclCleanupChildren(interp, pipePtr->numPids, pipePtr->pidPtr,
-            errChan);
+    result = TclCleanupChildren(interp, pipePtr->numPids, pipePtr->pidPtr, errChan);
 
     if (pipePtr->numPids > 0) {
-        ckfree((char *) pipePtr->pidPtr);
+        ckfree((char *)pipePtr->pidPtr);
     }
 
     if (pipePtr->writeBuf != NULL) {
-	ckfree(pipePtr->writeBuf);
+        ckfree(pipePtr->writeBuf);
     }
 
-    ckfree((char*) pipePtr);
+    ckfree((char *)pipePtr);
 
     if (errorCode == 0) {
         return result;
@@ -2086,16 +2021,14 @@ PipeClose2Proc(
  *----------------------------------------------------------------------
  */
 
-static int
-PipeInputProc(
-    ClientData instanceData,		/* Pipe state. */
-    char *buf,				/* Where to store data read. */
-    int bufSize,			/* How much space is available
+static int PipeInputProc(ClientData instanceData, /* Pipe state. */
+                         char *buf,               /* Where to store data read. */
+                         int bufSize,             /* How much space is available
                                          * in the buffer? */
-    int *errorCode)			/* Where to store error code. */
+                         int *errorCode)          /* Where to store error code. */
 {
-    PipeInfo *infoPtr = (PipeInfo *) instanceData;
-    WinFile *filePtr = (WinFile*) infoPtr->readFile;
+    PipeInfo *infoPtr = (PipeInfo *)instanceData;
+    WinFile *filePtr = (WinFile *)infoPtr->readFile;
     DWORD count, bytesRead = 0;
     int result;
 
@@ -2111,29 +2044,29 @@ PipeInputProc(
      */
 
     if (result == -1) {
-	*errorCode = errno;
-	return -1;
+        *errorCode = errno;
+        return -1;
     }
 
     if (infoPtr->readFlags & PIPE_EXTRABYTE) {
-	/*
+        /*
 	 * The reader thread consumed 1 byte as a side effect of
 	 * waiting so we need to move it into the buffer.
 	 */
 
-	*buf = infoPtr->extraByte;
-	infoPtr->readFlags &= ~PIPE_EXTRABYTE;
-	buf++;
-	bufSize--;
-	bytesRead = 1;
+        *buf = infoPtr->extraByte;
+        infoPtr->readFlags &= ~PIPE_EXTRABYTE;
+        buf++;
+        bufSize--;
+        bytesRead = 1;
 
-	/*
+        /*
 	 * If further read attempts would block, return what we have.
 	 */
 
-	if (result == 0) {
-	    return bytesRead;
-	}
+        if (result == 0) {
+            return bytesRead;
+        }
     }
 
     /*
@@ -2142,21 +2075,21 @@ PipeInputProc(
      * at least one byte is available or an EOF occurs.
      */
 
-    if (ReadFile(filePtr->handle, (LPVOID) buf, (DWORD) bufSize, &count,
-	    (LPOVERLAPPED) NULL) == TRUE) {
-	return bytesRead + count;
+    if (ReadFile(filePtr->handle, (LPVOID)buf, (DWORD)bufSize, &count, (LPOVERLAPPED)NULL) ==
+        TRUE) {
+        return bytesRead + count;
     } else if (bytesRead) {
-	/*
+        /*
 	 * Ignore errors if we have data to return.
 	 */
 
-	return bytesRead;
+        return bytesRead;
     }
 
     TclWinConvertError(GetLastError());
     if (errno == EPIPE) {
-	infoPtr->readFlags |= PIPE_EOF;
-	return 0;
+        infoPtr->readFlags |= PIPE_EOF;
+        return 0;
     }
     *errorCode = errno;
     return -1;
@@ -2180,27 +2113,25 @@ PipeInputProc(
  *----------------------------------------------------------------------
  */
 
-static int
-PipeOutputProc(
-    ClientData instanceData,		/* Pipe state. */
-    CONST char *buf,			/* The data buffer. */
-    int toWrite,			/* How many bytes to write? */
-    int *errorCode)			/* Where to store error code. */
+static int PipeOutputProc(ClientData instanceData, /* Pipe state. */
+                          CONST char *buf,         /* The data buffer. */
+                          int toWrite,             /* How many bytes to write? */
+                          int *errorCode)          /* Where to store error code. */
 {
-    PipeInfo *infoPtr = (PipeInfo *) instanceData;
-    WinFile *filePtr = (WinFile*) infoPtr->writeFile;
+    PipeInfo *infoPtr = (PipeInfo *)instanceData;
+    WinFile *filePtr = (WinFile *)infoPtr->writeFile;
     DWORD bytesWritten, timeout;
 
     *errorCode = 0;
     timeout = (infoPtr->flags & PIPE_ASYNC) ? 0 : INFINITE;
     if (WaitForSingleObject(infoPtr->writable, timeout) == WAIT_TIMEOUT) {
-	/*
+        /*
 	 * The writer thread is blocked waiting for a write to complete
 	 * and the channel is in non-blocking mode.
 	 */
 
-	errno = EAGAIN;
-	goto error;
+        errno = EAGAIN;
+        goto error;
     }
 
     /*
@@ -2208,51 +2139,50 @@ PipeOutputProc(
      */
 
     if (infoPtr->writeError) {
-	TclWinConvertError(infoPtr->writeError);
-	infoPtr->writeError = 0;
-	goto error;
+        TclWinConvertError(infoPtr->writeError);
+        infoPtr->writeError = 0;
+        goto error;
     }
 
     if (infoPtr->flags & PIPE_ASYNC) {
-	/*
+        /*
 	 * The pipe is non-blocking, so copy the data into the output
 	 * buffer and restart the writer thread.
 	 */
 
-	if (toWrite > infoPtr->writeBufLen) {
-	    /*
+        if (toWrite > infoPtr->writeBufLen) {
+            /*
 	     * Reallocate the buffer to be large enough to hold the data.
 	     */
 
-	    if (infoPtr->writeBuf) {
-		ckfree(infoPtr->writeBuf);
-	    }
-	    infoPtr->writeBufLen = toWrite;
-	    infoPtr->writeBuf = ckalloc((unsigned int) toWrite);
-	}
-	memcpy(infoPtr->writeBuf, buf, (size_t) toWrite);
-	infoPtr->toWrite = toWrite;
-	ResetEvent(infoPtr->writable);
-	SetEvent(infoPtr->startWriter);
-	bytesWritten = toWrite;
+            if (infoPtr->writeBuf) {
+                ckfree(infoPtr->writeBuf);
+            }
+            infoPtr->writeBufLen = toWrite;
+            infoPtr->writeBuf = ckalloc((unsigned int)toWrite);
+        }
+        memcpy(infoPtr->writeBuf, buf, (size_t)toWrite);
+        infoPtr->toWrite = toWrite;
+        ResetEvent(infoPtr->writable);
+        SetEvent(infoPtr->startWriter);
+        bytesWritten = toWrite;
     } else {
-	/*
+        /*
 	 * In the blocking case, just try to write the buffer directly.
 	 * This avoids an unnecessary copy.
 	 */
 
-	if (WriteFile(filePtr->handle, (LPVOID) buf, (DWORD) toWrite,
-		&bytesWritten, (LPOVERLAPPED) NULL) == FALSE) {
-	    TclWinConvertError(GetLastError());
-	    goto error;
-	}
+        if (WriteFile(filePtr->handle, (LPVOID)buf, (DWORD)toWrite, &bytesWritten,
+                      (LPOVERLAPPED)NULL) == FALSE) {
+            TclWinConvertError(GetLastError());
+            goto error;
+        }
     }
     return bytesWritten;
 
-    error:
+error:
     *errorCode = errno;
     return -1;
-
 }
 
 /*
@@ -2276,10 +2206,8 @@ PipeOutputProc(
  *----------------------------------------------------------------------
  */
 
-static int
-PipeEventProc(
-    Tcl_Event *evPtr,		/* Event to service. */
-    int flags)			/* Flags that indicate what events to
+static int PipeEventProc(Tcl_Event *evPtr, /* Event to service. */
+                         int flags)        /* Flags that indicate what events to
 				 * handle, such as TCL_FILE_EVENTS. */
 {
     PipeEvent *pipeEvPtr = (PipeEvent *)evPtr;
@@ -2289,7 +2217,7 @@ PipeEventProc(
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
 
     if (!(flags & TCL_FILE_EVENTS)) {
-	return 0;
+        return 0;
     }
 
     /*
@@ -2299,12 +2227,11 @@ PipeEventProc(
      * event is in the queue.
      */
 
-    for (infoPtr = tsdPtr->firstPipePtr; infoPtr != NULL;
-	    infoPtr = infoPtr->nextPtr) {
-	if (pipeEvPtr->infoPtr == infoPtr) {
-	    infoPtr->flags &= ~(PIPE_PENDING);
-	    break;
-	}
+    for (infoPtr = tsdPtr->firstPipePtr; infoPtr != NULL; infoPtr = infoPtr->nextPtr) {
+        if (pipeEvPtr->infoPtr == infoPtr) {
+            infoPtr->flags &= ~(PIPE_PENDING);
+            break;
+        }
     }
 
     /*
@@ -2312,7 +2239,7 @@ PipeEventProc(
      */
 
     if (!infoPtr) {
-	return 1;
+        return 1;
     }
 
     /*
@@ -2321,21 +2248,20 @@ PipeEventProc(
      * as being writable unless we have detected EOF.
      */
 
-    filePtr = (WinFile*) ((PipeInfo*)infoPtr)->writeFile;
+    filePtr = (WinFile *)((PipeInfo *)infoPtr)->writeFile;
     mask = 0;
     if ((infoPtr->watchMask & TCL_WRITABLE) &&
-	    (WaitForSingleObject(infoPtr->writable, 0) != WAIT_TIMEOUT)) {
-	mask = TCL_WRITABLE;
+        (WaitForSingleObject(infoPtr->writable, 0) != WAIT_TIMEOUT)) {
+        mask = TCL_WRITABLE;
     }
 
-    filePtr = (WinFile*) ((PipeInfo*)infoPtr)->readFile;
-    if ((infoPtr->watchMask & TCL_READABLE) &&
-	    (WaitForRead(infoPtr, 0) >= 0)) {
-	if (infoPtr->readFlags & PIPE_EOF) {
-	    mask = TCL_READABLE;
-	} else {
-	    mask |= TCL_READABLE;
-	}
+    filePtr = (WinFile *)((PipeInfo *)infoPtr)->readFile;
+    if ((infoPtr->watchMask & TCL_READABLE) && (WaitForRead(infoPtr, 0) >= 0)) {
+        if (infoPtr->readFlags & PIPE_EOF) {
+            mask = TCL_READABLE;
+        } else {
+            mask |= TCL_READABLE;
+        }
     }
 
     /*
@@ -2363,15 +2289,13 @@ PipeEventProc(
  *----------------------------------------------------------------------
  */
 
-static void
-PipeWatchProc(
-    ClientData instanceData,		/* Pipe state. */
-    int mask)				/* What events to watch for, OR-ed
+static void PipeWatchProc(ClientData instanceData, /* Pipe state. */
+                          int mask)                /* What events to watch for, OR-ed
                                          * combination of TCL_READABLE,
                                          * TCL_WRITABLE and TCL_EXCEPTION. */
 {
     PipeInfo **nextPtrPtr, *ptr;
-    PipeInfo *infoPtr = (PipeInfo *) instanceData;
+    PipeInfo *infoPtr = (PipeInfo *)instanceData;
     int oldMask = infoPtr->watchMask;
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
 
@@ -2383,27 +2307,26 @@ PipeWatchProc(
 
     infoPtr->watchMask = mask & infoPtr->validMask;
     if (infoPtr->watchMask) {
-	Tcl_Time blockTime = { 0, 0 };
-	if (!oldMask) {
-	    infoPtr->nextPtr = tsdPtr->firstPipePtr;
-	    tsdPtr->firstPipePtr = infoPtr;
-	}
-	Tcl_SetMaxBlockTime(&blockTime);
+        Tcl_Time blockTime = { 0, 0 };
+        if (!oldMask) {
+            infoPtr->nextPtr = tsdPtr->firstPipePtr;
+            tsdPtr->firstPipePtr = infoPtr;
+        }
+        Tcl_SetMaxBlockTime(&blockTime);
     } else {
-	if (oldMask) {
-	    /*
+        if (oldMask) {
+            /*
 	     * Remove the pipe from the list of watched pipes.
 	     */
 
-	    for (nextPtrPtr = &(tsdPtr->firstPipePtr), ptr = *nextPtrPtr;
-		 ptr != NULL;
-		 nextPtrPtr = &ptr->nextPtr, ptr = *nextPtrPtr) {
-		if (infoPtr == ptr) {
-		    *nextPtrPtr = ptr->nextPtr;
-		    break;
-		}
-	    }
-	}
+            for (nextPtrPtr = &(tsdPtr->firstPipePtr), ptr = *nextPtrPtr; ptr != NULL;
+                 nextPtrPtr = &ptr->nextPtr, ptr = *nextPtrPtr) {
+                if (infoPtr == ptr) {
+                    *nextPtrPtr = ptr->nextPtr;
+                    break;
+                }
+            }
+        }
     }
 }
 
@@ -2425,24 +2348,22 @@ PipeWatchProc(
  *----------------------------------------------------------------------
  */
 
-static int
-PipeGetHandleProc(
-    ClientData instanceData,	/* The pipe state. */
-    int direction,		/* TCL_READABLE or TCL_WRITABLE */
-    ClientData *handlePtr)	/* Where to store the handle.  */
+static int PipeGetHandleProc(ClientData instanceData, /* The pipe state. */
+                             int direction,           /* TCL_READABLE or TCL_WRITABLE */
+                             ClientData *handlePtr)   /* Where to store the handle.  */
 {
-    PipeInfo *infoPtr = (PipeInfo *) instanceData;
+    PipeInfo *infoPtr = (PipeInfo *)instanceData;
     WinFile *filePtr;
 
     if (direction == TCL_READABLE && infoPtr->readFile) {
-	filePtr = (WinFile*) infoPtr->readFile;
-	*handlePtr = (ClientData) filePtr->handle;
-	return TCL_OK;
+        filePtr = (WinFile *)infoPtr->readFile;
+        *handlePtr = (ClientData)filePtr->handle;
+        return TCL_OK;
     }
     if (direction == TCL_WRITABLE && infoPtr->writeFile) {
-	filePtr = (WinFile*) infoPtr->writeFile;
-	*handlePtr = (ClientData) filePtr->handle;
-	return TCL_OK;
+        filePtr = (WinFile *)infoPtr->writeFile;
+        *handlePtr = (ClientData)filePtr->handle;
+        return TCL_OK;
     }
     return TCL_ERROR;
 }
@@ -2466,11 +2387,7 @@ PipeGetHandleProc(
  *----------------------------------------------------------------------
  */
 
-Tcl_Pid
-Tcl_WaitPid(
-    Tcl_Pid pid,
-    int *statPtr,
-    int options)
+Tcl_Pid Tcl_WaitPid(Tcl_Pid pid, int *statPtr, int options)
 {
     ProcInfo *infoPtr, **prevPtrPtr;
     DWORD flags;
@@ -2484,8 +2401,8 @@ Tcl_WaitPid(
      */
 
     if (pid == 0) {
-	*statPtr = 0;
-	return 0;
+        *statPtr = 0;
+        return 0;
     }
 
     /*
@@ -2495,10 +2412,10 @@ Tcl_WaitPid(
     Tcl_MutexLock(&pipeMutex);
     prevPtrPtr = &procList;
     for (infoPtr = procList; infoPtr != NULL;
-	    prevPtrPtr = &infoPtr->nextPtr, infoPtr = infoPtr->nextPtr) {
-	 if (infoPtr->hProcess == (HANDLE) pid) {
-	    break;
-	}
+         prevPtrPtr = &infoPtr->nextPtr, infoPtr = infoPtr->nextPtr) {
+        if (infoPtr->hProcess == (HANDLE)pid) {
+            break;
+        }
     }
     Tcl_MutexUnlock(&pipeMutex);
 
@@ -2509,7 +2426,7 @@ Tcl_WaitPid(
 
     if (infoPtr == NULL) {
         *statPtr = 0;
-	return 0;
+        return 0;
     }
 
     /*
@@ -2518,73 +2435,73 @@ Tcl_WaitPid(
      */
 
     if (options & WNOHANG) {
-	flags = 0;
+        flags = 0;
     } else {
-	flags = INFINITE;
+        flags = INFINITE;
     }
     ret = WaitForSingleObject(infoPtr->hProcess, flags);
     if (ret == WAIT_TIMEOUT) {
-	*statPtr = 0;
-	if (options & WNOHANG) {
-	    return 0;
-	} else {
-	    result = 0;
-	}
+        *statPtr = 0;
+        if (options & WNOHANG) {
+            return 0;
+        } else {
+            result = 0;
+        }
     } else if (ret == WAIT_OBJECT_0) {
-	GetExitCodeProcess(infoPtr->hProcess, &exitCode);
-	if (exitCode & 0xC0000000) {
-	    /*
+        GetExitCodeProcess(infoPtr->hProcess, &exitCode);
+        if (exitCode & 0xC0000000) {
+            /*
 	     * A fatal exception occured.
 	     */
-	    switch (exitCode) {
-		case EXCEPTION_FLT_DENORMAL_OPERAND:
-		case EXCEPTION_FLT_DIVIDE_BY_ZERO:
-		case EXCEPTION_FLT_INEXACT_RESULT:
-		case EXCEPTION_FLT_INVALID_OPERATION:
-		case EXCEPTION_FLT_OVERFLOW:
-		case EXCEPTION_FLT_STACK_CHECK:
-		case EXCEPTION_FLT_UNDERFLOW:
-		case EXCEPTION_INT_DIVIDE_BY_ZERO:
-		case EXCEPTION_INT_OVERFLOW:
-		    *statPtr = SIGFPE;
-		    break;
+            switch (exitCode) {
+            case EXCEPTION_FLT_DENORMAL_OPERAND:
+            case EXCEPTION_FLT_DIVIDE_BY_ZERO:
+            case EXCEPTION_FLT_INEXACT_RESULT:
+            case EXCEPTION_FLT_INVALID_OPERATION:
+            case EXCEPTION_FLT_OVERFLOW:
+            case EXCEPTION_FLT_STACK_CHECK:
+            case EXCEPTION_FLT_UNDERFLOW:
+            case EXCEPTION_INT_DIVIDE_BY_ZERO:
+            case EXCEPTION_INT_OVERFLOW:
+                *statPtr = SIGFPE;
+                break;
 
-		case EXCEPTION_PRIV_INSTRUCTION:
-		case EXCEPTION_ILLEGAL_INSTRUCTION:
-		    *statPtr = SIGILL;
-		    break;
+            case EXCEPTION_PRIV_INSTRUCTION:
+            case EXCEPTION_ILLEGAL_INSTRUCTION:
+                *statPtr = SIGILL;
+                break;
 
-		case EXCEPTION_ACCESS_VIOLATION:
-		case EXCEPTION_DATATYPE_MISALIGNMENT:
-		case EXCEPTION_ARRAY_BOUNDS_EXCEEDED:
-		case EXCEPTION_STACK_OVERFLOW:
-		case EXCEPTION_NONCONTINUABLE_EXCEPTION:
-		case EXCEPTION_INVALID_DISPOSITION:
-		case EXCEPTION_GUARD_PAGE:
-		case EXCEPTION_INVALID_HANDLE:
-		    *statPtr = SIGSEGV;
-		    break;
+            case EXCEPTION_ACCESS_VIOLATION:
+            case EXCEPTION_DATATYPE_MISALIGNMENT:
+            case EXCEPTION_ARRAY_BOUNDS_EXCEEDED:
+            case EXCEPTION_STACK_OVERFLOW:
+            case EXCEPTION_NONCONTINUABLE_EXCEPTION:
+            case EXCEPTION_INVALID_DISPOSITION:
+            case EXCEPTION_GUARD_PAGE:
+            case EXCEPTION_INVALID_HANDLE:
+                *statPtr = SIGSEGV;
+                break;
 
-		case CONTROL_C_EXIT:
-		    *statPtr = SIGINT;
-		    break;
+            case CONTROL_C_EXIT:
+                *statPtr = SIGINT;
+                break;
 
-		default:
-		    *statPtr = SIGABRT;
-		    break;
-	    }
-	} else {
-	    /*
+            default:
+                *statPtr = SIGABRT;
+                break;
+            }
+        } else {
+            /*
 	     * Non exception, normal, exit code.  Note that the exit code
 	     * is truncated to a byte range.
 	     */
-	    *statPtr = ((exitCode << 8) & 0xff00);
-	}
-	result = pid;
+            *statPtr = ((exitCode << 8) & 0xff00);
+        }
+        result = pid;
     } else {
-	errno = ECHILD;
+        errno = ECHILD;
         *statPtr = ECHILD;
-	result = (Tcl_Pid) -1;
+        result = (Tcl_Pid)-1;
     }
 
     /*
@@ -2593,7 +2510,7 @@ Tcl_WaitPid(
 
     CloseHandle(infoPtr->hProcess);
     *prevPtrPtr = infoPtr->nextPtr;
-    ckfree((char*)infoPtr);
+    ckfree((char *)infoPtr);
 
     return result;
 }
@@ -2616,10 +2533,9 @@ Tcl_WaitPid(
  *----------------------------------------------------------------------
  */
 
-void
-TclWinAddProcess(HANDLE hProcess, DWORD id)
+void TclWinAddProcess(HANDLE hProcess, DWORD id)
 {
-    ProcInfo *procPtr = (ProcInfo *) ckalloc(sizeof(ProcInfo));
+    ProcInfo *procPtr = (ProcInfo *)ckalloc(sizeof(ProcInfo));
 
     PipeInit();
 
@@ -2648,13 +2564,11 @@ TclWinAddProcess(HANDLE hProcess, DWORD id)
  *----------------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-int
-Tcl_PidObjCmd(
-    ClientData dummy,		/* Not used. */
-    Tcl_Interp *interp,		/* Current interpreter. */
-    int objc,			/* Number of arguments. */
-    Tcl_Obj *CONST *objv)	/* Argument strings. */
+/* ARGSUSED */
+int Tcl_PidObjCmd(ClientData dummy,       /* Not used. */
+                  Tcl_Interp *interp,     /* Current interpreter. */
+                  int objc,               /* Number of arguments. */
+                  Tcl_Obj * CONST * objv) /* Argument strings. */
 {
     Tcl_Channel chan;
     Tcl_ChannelType *chanTypePtr;
@@ -2664,31 +2578,29 @@ Tcl_PidObjCmd(
     char buf[TCL_INTEGER_SPACE];
 
     if (objc > 2) {
-	Tcl_WrongNumArgs(interp, 1, objv, "?channelId?");
-	return TCL_ERROR;
+        Tcl_WrongNumArgs(interp, 1, objv, "?channelId?");
+        return TCL_ERROR;
     }
     if (objc == 1) {
-	resultPtr = Tcl_GetObjResult(interp);
-	wsprintfA(buf, "%lu", (unsigned long) getpid());
-	Tcl_SetStringObj(resultPtr, buf, -1);
+        resultPtr = Tcl_GetObjResult(interp);
+        wsprintfA(buf, "%lu", (unsigned long)getpid());
+        Tcl_SetStringObj(resultPtr, buf, -1);
     } else {
-        chan = Tcl_GetChannel(interp, Tcl_GetStringFromObj(objv[1], NULL),
-		NULL);
-        if (chan == (Tcl_Channel) NULL) {
-	    return TCL_ERROR;
-	}
-	chanTypePtr = Tcl_GetChannelType(chan);
-	if (chanTypePtr != &pipeChannelType) {
-	    return TCL_OK;
-	}
+        chan = Tcl_GetChannel(interp, Tcl_GetStringFromObj(objv[1], NULL), NULL);
+        if (chan == (Tcl_Channel)NULL) {
+            return TCL_ERROR;
+        }
+        chanTypePtr = Tcl_GetChannelType(chan);
+        if (chanTypePtr != &pipeChannelType) {
+            return TCL_OK;
+        }
 
-        pipePtr = (PipeInfo *) Tcl_GetChannelInstanceData(chan);
-	resultPtr = Tcl_GetObjResult(interp);
+        pipePtr = (PipeInfo *)Tcl_GetChannelInstanceData(chan);
+        resultPtr = Tcl_GetObjResult(interp);
         for (i = 0; i < pipePtr->numPids; i++) {
-	    wsprintfA(buf, "%lu", TclpGetPid(pipePtr->pidPtr[i]));
-	    Tcl_ListObjAppendElement(/*interp*/ NULL, resultPtr,
-		    Tcl_NewStringObj(buf, -1));
-	}
+            wsprintfA(buf, "%lu", TclpGetPid(pipePtr->pidPtr[i]));
+            Tcl_ListObjAppendElement(/*interp*/ NULL, resultPtr, Tcl_NewStringObj(buf, -1));
+        }
     }
     return TCL_OK;
 }
@@ -2716,96 +2628,93 @@ Tcl_PidObjCmd(
  *----------------------------------------------------------------------
  */
 
-static int
-WaitForRead(
-    PipeInfo *infoPtr,		/* Pipe state. */
-    int blocking)		/* Indicates whether call should be
+static int WaitForRead(PipeInfo *infoPtr, /* Pipe state. */
+                       int blocking)      /* Indicates whether call should be
 				 * blocking or not. */
 {
     DWORD timeout, count;
-    HANDLE *handle = ((WinFile *) infoPtr->readFile)->handle;
+    HANDLE *handle = ((WinFile *)infoPtr->readFile)->handle;
 
     while (1) {
-	/*
+        /*
 	 * Synchronize with the reader thread.
 	 */
 
-	timeout = blocking ? INFINITE : 0;
-	if (WaitForSingleObject(infoPtr->readable, timeout) == WAIT_TIMEOUT) {
-	    /*
+        timeout = blocking ? INFINITE : 0;
+        if (WaitForSingleObject(infoPtr->readable, timeout) == WAIT_TIMEOUT) {
+            /*
 	     * The reader thread is blocked waiting for data and the channel
 	     * is in non-blocking mode.
 	     */
 
-	    errno = EAGAIN;
-	    return -1;
-	}
+            errno = EAGAIN;
+            return -1;
+        }
 
-	/*
+        /*
 	 * At this point, the two threads are synchronized, so it is safe
 	 * to access shared state.
 	 */
 
-
-	/*
+        /*
 	 * If the pipe has hit EOF, it is always readable.
 	 */
 
-	if (infoPtr->readFlags & PIPE_EOF) {
-	    return 1;
-	}
+        if (infoPtr->readFlags & PIPE_EOF) {
+            return 1;
+        }
 
-	/*
+        /*
 	 * Check to see if there is any data sitting in the pipe.
 	 */
 
-	if (PeekNamedPipe(handle, (LPVOID) NULL, (DWORD) 0,
-		(LPDWORD) NULL, &count, (LPDWORD) NULL) != TRUE) {
-	    TclWinConvertError(GetLastError());
-	    /*
+        if (PeekNamedPipe(handle, (LPVOID)NULL, (DWORD)0, (LPDWORD)NULL, &count, (LPDWORD)NULL) !=
+            TRUE) {
+            TclWinConvertError(GetLastError());
+            /*
 	     * Check to see if the peek failed because of EOF.
 	     */
 
-	    if (errno == EPIPE) {
-		infoPtr->readFlags |= PIPE_EOF;
-		return 1;
-	    }
+            if (errno == EPIPE) {
+                infoPtr->readFlags |= PIPE_EOF;
+                return 1;
+            }
 
-	    /*
+            /*
 	     * Ignore errors if there is data in the buffer.
 	     */
 
-	    if (infoPtr->readFlags & PIPE_EXTRABYTE) {
-		return 0;
-	    } else {
-		return -1;
-	    }
-	}
+            if (infoPtr->readFlags & PIPE_EXTRABYTE) {
+                return 0;
+            } else {
+                return -1;
+            }
+        }
 
-	/*
+        /*
 	 * We found some data in the pipe, so it must be readable.
 	 */
 
-	if (count > 0) {
-	    return 1;
-	}
+        if (count > 0) {
+            return 1;
+        }
 
-	/*
+        /*
 	 * The pipe isn't readable, but there is some data sitting
 	 * in the buffer, so return immediately.
 	 */
 
-	if (infoPtr->readFlags & PIPE_EXTRABYTE) {
-	    return 0;
-	}
+        if (infoPtr->readFlags & PIPE_EXTRABYTE) {
+            return 0;
+        }
 
-	/*
+        /*
 	 * There wasn't any data available, so reset the thread and
 	 * try again.
 	 */
 
-	ResetEvent(infoPtr->readable);
-	SetEvent(infoPtr->startReader);
+        ResetEvent(infoPtr->readable);
+        SetEvent(infoPtr->startReader);
     }
 }
 
@@ -2830,11 +2739,10 @@ WaitForRead(
  *----------------------------------------------------------------------
  */
 
-static DWORD WINAPI
-PipeReaderThread(LPVOID arg)
+static DWORD WINAPI PipeReaderThread(LPVOID arg)
 {
     PipeInfo *infoPtr = (PipeInfo *)arg;
-    HANDLE *handle = ((WinFile *) infoPtr->readFile)->handle;
+    HANDLE *handle = ((WinFile *)infoPtr->readFile)->handle;
     DWORD count, err;
     int done = 0;
     HANDLE wEvents[2];
@@ -2844,86 +2752,83 @@ PipeReaderThread(LPVOID arg)
     wEvents[1] = infoPtr->startReader;
 
     while (!done) {
-	/*
+        /*
 	 * Wait for the main thread to signal before attempting to wait
 	 * on the pipe becoming readable.
 	 */
 
-	waitResult = WaitForMultipleObjects(2, wEvents, FALSE, INFINITE);
+        waitResult = WaitForMultipleObjects(2, wEvents, FALSE, INFINITE);
 
-	if (waitResult != (WAIT_OBJECT_0 + 1)) {
-	    /*
+        if (waitResult != (WAIT_OBJECT_0 + 1)) {
+            /*
 	     * The start event was not signaled.  It might be the stop event
 	     * or an error, so exit.
 	     */
 
-	    break;
-	}
+            break;
+        }
 
-	/*
+        /*
 	 * Try waiting for 0 bytes.  This will block until some data is
 	 * available on NT, but will return immediately on Win 95.  So,
 	 * if no data is available after the first read, we block until
 	 * we can read a single byte off of the pipe.
 	 */
 
-	if ((ReadFile(handle, NULL, 0, &count, NULL) == FALSE)
-		|| (PeekNamedPipe(handle, NULL, 0, NULL, &count,
-			NULL) == FALSE)) {
-	    /*
+        if ((ReadFile(handle, NULL, 0, &count, NULL) == FALSE) ||
+            (PeekNamedPipe(handle, NULL, 0, NULL, &count, NULL) == FALSE)) {
+            /*
 	     * The error is a result of an EOF condition, so set the
 	     * EOF bit before signalling the main thread.
 	     */
 
-	    err = GetLastError();
-	    if (err == ERROR_BROKEN_PIPE) {
-		infoPtr->readFlags |= PIPE_EOF;
-		done = 1;
-	    } else if (err == ERROR_INVALID_HANDLE) {
-		break;
-	    }
-	} else if (count == 0) {
-	    if (ReadFile(handle, &(infoPtr->extraByte), 1, &count, NULL)
-		    != FALSE) {
-		/*
+            err = GetLastError();
+            if (err == ERROR_BROKEN_PIPE) {
+                infoPtr->readFlags |= PIPE_EOF;
+                done = 1;
+            } else if (err == ERROR_INVALID_HANDLE) {
+                break;
+            }
+        } else if (count == 0) {
+            if (ReadFile(handle, &(infoPtr->extraByte), 1, &count, NULL) != FALSE) {
+                /*
 		 * One byte was consumed as a side effect of waiting
 		 * for the pipe to become readable.
 		 */
 
-		infoPtr->readFlags |= PIPE_EXTRABYTE;
-	    } else {
-		err = GetLastError();
-		if (err == ERROR_BROKEN_PIPE) {
-		    /*
+                infoPtr->readFlags |= PIPE_EXTRABYTE;
+            } else {
+                err = GetLastError();
+                if (err == ERROR_BROKEN_PIPE) {
+                    /*
 		     * The error is a result of an EOF condition, so set the
 		     * EOF bit before signalling the main thread.
 		     */
 
-		    infoPtr->readFlags |= PIPE_EOF;
-		    done = 1;
-		} else if (err == ERROR_INVALID_HANDLE) {
-		    break;
-		}
-	    }
-	}
+                    infoPtr->readFlags |= PIPE_EOF;
+                    done = 1;
+                } else if (err == ERROR_INVALID_HANDLE) {
+                    break;
+                }
+            }
+        }
 
-
-	/*
+        /*
 	 * Signal the main thread by signalling the readable event and
 	 * then waking up the notifier thread.
 	 */
 
-	SetEvent(infoPtr->readable);
+        SetEvent(infoPtr->readable);
 
-	/*
+        /*
 	 * Alert the foreground thread.  Note that we need to treat this like
 	 * a critical section so the foreground thread does not terminate
 	 * this thread while we are holding a mutex in the notifier code.
 	 */
 
-	Tcl_MutexLock(&pipeMutex);
-	Tcl_ThreadAlert(infoPtr->threadId);
-	Tcl_MutexUnlock(&pipeMutex);
+        Tcl_MutexLock(&pipeMutex);
+        Tcl_ThreadAlert(infoPtr->threadId);
+        Tcl_MutexUnlock(&pipeMutex);
     }
 
     return 0;
@@ -2947,12 +2852,10 @@ PipeReaderThread(LPVOID arg)
  *----------------------------------------------------------------------
  */
 
-static DWORD WINAPI
-PipeWriterThread(LPVOID arg)
+static DWORD WINAPI PipeWriterThread(LPVOID arg)
 {
-
     PipeInfo *infoPtr = (PipeInfo *)arg;
-    HANDLE *handle = ((WinFile *) infoPtr->writeFile)->handle;
+    HANDLE *handle = ((WinFile *)infoPtr->writeFile)->handle;
     DWORD count, toWrite;
     char *buf;
     int done = 0;
@@ -2963,57 +2866,56 @@ PipeWriterThread(LPVOID arg)
     wEvents[1] = infoPtr->startWriter;
 
     while (!done) {
-	/*
+        /*
 	 * Wait for the main thread to signal before attempting to write.
 	 */
 
-	waitResult = WaitForMultipleObjects(2, wEvents, FALSE, INFINITE);
+        waitResult = WaitForMultipleObjects(2, wEvents, FALSE, INFINITE);
 
-	if (waitResult != (WAIT_OBJECT_0 + 1)) {
-	    /*
+        if (waitResult != (WAIT_OBJECT_0 + 1)) {
+            /*
 	     * The start event was not signaled.  It might be the stop event
 	     * or an error, so exit.
 	     */
 
-	    break;
-	}
+            break;
+        }
 
-	buf = infoPtr->writeBuf;
-	toWrite = infoPtr->toWrite;
+        buf = infoPtr->writeBuf;
+        toWrite = infoPtr->toWrite;
 
-	/*
+        /*
 	 * Loop until all of the bytes are written or an error occurs.
 	 */
 
-	while (toWrite > 0) {
-	    if (WriteFile(handle, buf, toWrite, &count, NULL) == FALSE) {
-		infoPtr->writeError = GetLastError();
-		done = 1;
-		break;
-	    } else {
-		toWrite -= count;
-		buf += count;
-	    }
-	}
+        while (toWrite > 0) {
+            if (WriteFile(handle, buf, toWrite, &count, NULL) == FALSE) {
+                infoPtr->writeError = GetLastError();
+                done = 1;
+                break;
+            } else {
+                toWrite -= count;
+                buf += count;
+            }
+        }
 
-	/*
+        /*
 	 * Signal the main thread by signalling the writable event and
 	 * then waking up the notifier thread.
 	 */
 
-	SetEvent(infoPtr->writable);
+        SetEvent(infoPtr->writable);
 
-	/*
+        /*
 	 * Alert the foreground thread.  Note that we need to treat this like
 	 * a critical section so the foreground thread does not terminate
 	 * this thread while we are holding a mutex in the notifier code.
 	 */
 
-	Tcl_MutexLock(&pipeMutex);
-	Tcl_ThreadAlert(infoPtr->threadId);
-	Tcl_MutexUnlock(&pipeMutex);
+        Tcl_MutexLock(&pipeMutex);
+        Tcl_ThreadAlert(infoPtr->threadId);
+        Tcl_MutexUnlock(&pipeMutex);
     }
 
     return 0;
 }
-

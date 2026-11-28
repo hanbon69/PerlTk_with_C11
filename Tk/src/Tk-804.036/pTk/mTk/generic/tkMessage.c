@@ -26,69 +26,69 @@
  */
 
 typedef struct {
-    Tk_Window tkwin;		/* Window that embodies the message.  NULL
+    Tk_Window tkwin;            /* Window that embodies the message.  NULL
 				 * means that the window has been destroyed
 				 * but the data structures haven't yet been
 				 * cleaned up.*/
-    Tk_OptionTable optionTable;	/* Table that defines options available for
+    Tk_OptionTable optionTable; /* Table that defines options available for
 				 * this widget. */
-    Display *display;		/* Display containing widget.  Used, among
+    Display *display;           /* Display containing widget.  Used, among
 				 * other things, so that resources can be
 				 * freed even after tkwin has gone away. */
-    Tcl_Interp *interp;		/* Interpreter associated with message. */
-    Tcl_Command widgetCmd;	/* Token for message's widget command. */
+    Tcl_Interp *interp;         /* Interpreter associated with message. */
+    Tcl_Command widgetCmd;      /* Token for message's widget command. */
 
     /*
      * Information used when displaying widget:
      */
 
-    char *string;		/* String displayed in message. */
-    int numChars;		/* Number of characters in string, not
+    char *string;       /* String displayed in message. */
+    int numChars;       /* Number of characters in string, not
 				 * including terminating NULL character. */
-    Var textVarName;		/* Name of variable (malloc'ed) or NULL.
+    Var textVarName;    /* Name of variable (malloc'ed) or NULL.
 				 * If non-NULL, message displays the contents
 				 * of this variable. */
-    Tk_3DBorder border;		/* Structure used to draw 3-D border and
+    Tk_3DBorder border; /* Structure used to draw 3-D border and
 				 * background.  NULL means a border hasn't
 				 * been created yet. */
-    int borderWidth;		/* Width of border. */
-    int relief;			/* 3-D effect: TK_RELIEF_RAISED, etc. */
-    int highlightWidth;		/* Width in pixels of highlight to draw
+    int borderWidth;    /* Width of border. */
+    int relief;         /* 3-D effect: TK_RELIEF_RAISED, etc. */
+    int highlightWidth; /* Width in pixels of highlight to draw
 				 * around widget when it has the focus.
 				 * <= 0 means don't draw a highlight. */
     XColor *highlightBgColorPtr;
-				/* Color for drawing traversal highlight
+    /* Color for drawing traversal highlight
 				 * area when highlight is off. */
-    XColor *highlightColorPtr;	/* Color for drawing traversal highlight. */
-    Tk_Font tkfont;		/* Information about text font, or NULL. */
-    XColor *fgColorPtr;		/* Foreground color in normal mode. */
-    Tcl_Obj *padXPtr, *padYPtr;	/* Tcl_Obj rep's of padX, padY values. */
-    int padX, padY;		/* User-requested extra space around text. */
-    int width;			/* User-requested width, in pixels.  0 means
+    XColor *highlightColorPtr;  /* Color for drawing traversal highlight. */
+    Tk_Font tkfont;             /* Information about text font, or NULL. */
+    XColor *fgColorPtr;         /* Foreground color in normal mode. */
+    Tcl_Obj *padXPtr, *padYPtr; /* Tcl_Obj rep's of padX, padY values. */
+    int padX, padY;             /* User-requested extra space around text. */
+    int width;                  /* User-requested width, in pixels.  0 means
 				 * compute width using aspect ratio below. */
-    int aspect;			/* Desired aspect ratio for window
+    int aspect;                 /* Desired aspect ratio for window
 				 * (100*width/height). */
-    int msgWidth;		/* Width in pixels needed to display
+    int msgWidth;               /* Width in pixels needed to display
 				 * message. */
-    int msgHeight;		/* Height in pixels needed to display
+    int msgHeight;              /* Height in pixels needed to display
 				 * message. */
-    Tk_Anchor anchor;		/* Where to position text within window region
+    Tk_Anchor anchor;           /* Where to position text within window region
 				 * if window is larger or smaller than
 				 * needed. */
-    Tk_Justify justify;		/* Justification for text. */
+    Tk_Justify justify;         /* Justification for text. */
 
-    GC textGC;			/* GC for drawing text in normal mode. */
-    Tk_TextLayout textLayout;	/* Saved layout information. */
+    GC textGC;                /* GC for drawing text in normal mode. */
+    Tk_TextLayout textLayout; /* Saved layout information. */
 
     /*
      * Miscellaneous information:
      */
 
-    Tk_Cursor cursor;		/* Current cursor for window, or None. */
-    char *takeFocus;		/* Value of -takefocus option;  not used in
+    Tk_Cursor cursor; /* Current cursor for window, or None. */
+    char *takeFocus;  /* Value of -takefocus option;  not used in
 				 * the C code, but used by keyboard traversal
 				 * scripts.  Malloc'ed, but may be NULL. */
-    int flags;			/* Various flags;  see below for
+    int flags;        /* Various flags;  see below for
 				 * definitions. */
 } Message;
 
@@ -103,93 +103,76 @@ typedef struct {
  * MESSAGE_DELETED:		The message has been effectively deleted.
  */
 
-#define REDRAW_PENDING		1
-#define GOT_FOCUS		4
-#define MESSAGE_DELETED		8
+#define REDRAW_PENDING 1
+#define GOT_FOCUS 4
+#define MESSAGE_DELETED 8
 
 /*
  * Information used for argv parsing.
  */
 
 static Tk_OptionSpec optionSpecs[] = {
-    {TK_OPTION_ANCHOR, "-anchor", "anchor", "Anchor", DEF_MESSAGE_ANCHOR,
-	 -1, Tk_Offset(Message, anchor), 0, 0, 0},
-    {TK_OPTION_INT, "-aspect", "aspect", "Aspect", DEF_MESSAGE_ASPECT,
-	 -1, Tk_Offset(Message, aspect), 0, 0, 0},
-    {TK_OPTION_BORDER, "-background", "background", "Background",
-	 DEF_MESSAGE_BG_COLOR, -1, Tk_Offset(Message, border), 0,
-	 (ClientData) DEF_MESSAGE_BG_MONO, 0},
-    {TK_OPTION_SYNONYM, "-bd", (char *) NULL, (char *) NULL, (char *) NULL,
-	 0, -1, 0, (ClientData) "-borderwidth", 0},
-    {TK_OPTION_SYNONYM, "-bg", (char *) NULL, (char *) NULL, (char *) NULL,
-	 0, -1, 0, (ClientData) "-background", 0},
-    {TK_OPTION_PIXELS, "-borderwidth", "borderWidth", "BorderWidth",
-	 DEF_MESSAGE_BORDER_WIDTH, -1,
-	 Tk_Offset(Message, borderWidth), 0, 0, 0},
-    {TK_OPTION_CURSOR, "-cursor", "cursor", "Cursor",
-	 DEF_MESSAGE_CURSOR, -1, Tk_Offset(Message, cursor),
-	 TK_OPTION_NULL_OK, 0, 0},
-    {TK_OPTION_SYNONYM, "-fg", (char *) NULL, (char *) NULL, (char *) NULL,
-	 0, -1, 0, (ClientData) "-foreground", 0},
-    {TK_OPTION_FONT, "-font", "font", "Font",
-	DEF_MESSAGE_FONT, -1, Tk_Offset(Message, tkfont), 0, 0, 0},
-    {TK_OPTION_COLOR, "-foreground", "foreground", "Foreground",
-	DEF_MESSAGE_FG, -1, Tk_Offset(Message, fgColorPtr), 0, 0, 0},
-    {TK_OPTION_COLOR, "-highlightbackground", "highlightBackground",
-	 "HighlightBackground", DEF_MESSAGE_HIGHLIGHT_BG, -1,
-	 Tk_Offset(Message, highlightBgColorPtr), 0, 0},
-    {TK_OPTION_COLOR, "-highlightcolor", "highlightColor", "HighlightColor",
-	 DEF_MESSAGE_HIGHLIGHT, -1, Tk_Offset(Message, highlightColorPtr),
-	 0, 0, 0},
-    {TK_OPTION_PIXELS, "-highlightthickness", "highlightThickness",
-	"HighlightThickness", DEF_MESSAGE_HIGHLIGHT_WIDTH, -1,
-	 Tk_Offset(Message, highlightWidth), 0, 0, 0},
-    {TK_OPTION_JUSTIFY, "-justify", "justify", "Justify",
-	DEF_MESSAGE_JUSTIFY, -1, Tk_Offset(Message, justify), 0, 0, 0},
-    {TK_OPTION_PIXELS, "-padx", "padX", "Pad",
-	 DEF_MESSAGE_PADX, Tk_Offset(Message, padXPtr),
-	 Tk_Offset(Message, padX), 0, 0, 0},
-    {TK_OPTION_PIXELS, "-pady", "padY", "Pad",
-	 DEF_MESSAGE_PADY, Tk_Offset(Message, padYPtr),
-	 Tk_Offset(Message, padY), 0, 0, 0},
-    {TK_OPTION_RELIEF, "-relief", "relief", "Relief",
-	DEF_MESSAGE_RELIEF, -1, Tk_Offset(Message, relief), 0, 0, 0},
-    {TK_OPTION_STRING, "-takefocus", "takeFocus", "TakeFocus",
-	DEF_MESSAGE_TAKE_FOCUS, -1, Tk_Offset(Message, takeFocus),
-	TK_OPTION_NULL_OK, 0, 0},
-    {TK_OPTION_STRING, "-text", "text", "Text",
-	DEF_MESSAGE_TEXT, -1, Tk_Offset(Message, string), 0, 0, 0},
-    {TK_OPTION_OBJ, "-textvariable", "textVariable", "Variable",
-	DEF_MESSAGE_TEXT_VARIABLE, -1, Tk_Offset(Message, textVarName),
-	TK_OPTION_NULL_OK, 0, 0},
-    {TK_OPTION_PIXELS, "-width", "width", "Width",
-	DEF_MESSAGE_WIDTH, -1, Tk_Offset(Message, width), 0, 0 ,0},
-    {TK_OPTION_END, (char *) NULL, (char *) NULL, (char *) NULL,
-	(char *) NULL, 0, 0, 0, 0}
+    { TK_OPTION_ANCHOR, "-anchor", "anchor", "Anchor", DEF_MESSAGE_ANCHOR, -1,
+      Tk_Offset(Message, anchor), 0, 0, 0 },
+    { TK_OPTION_INT, "-aspect", "aspect", "Aspect", DEF_MESSAGE_ASPECT, -1,
+      Tk_Offset(Message, aspect), 0, 0, 0 },
+    { TK_OPTION_BORDER, "-background", "background", "Background", DEF_MESSAGE_BG_COLOR, -1,
+      Tk_Offset(Message, border), 0, (ClientData)DEF_MESSAGE_BG_MONO, 0 },
+    { TK_OPTION_SYNONYM, "-bd", (char *)NULL, (char *)NULL, (char *)NULL, 0, -1, 0,
+      (ClientData) "-borderwidth", 0 },
+    { TK_OPTION_SYNONYM, "-bg", (char *)NULL, (char *)NULL, (char *)NULL, 0, -1, 0,
+      (ClientData) "-background", 0 },
+    { TK_OPTION_PIXELS, "-borderwidth", "borderWidth", "BorderWidth", DEF_MESSAGE_BORDER_WIDTH, -1,
+      Tk_Offset(Message, borderWidth), 0, 0, 0 },
+    { TK_OPTION_CURSOR, "-cursor", "cursor", "Cursor", DEF_MESSAGE_CURSOR, -1,
+      Tk_Offset(Message, cursor), TK_OPTION_NULL_OK, 0, 0 },
+    { TK_OPTION_SYNONYM, "-fg", (char *)NULL, (char *)NULL, (char *)NULL, 0, -1, 0,
+      (ClientData) "-foreground", 0 },
+    { TK_OPTION_FONT, "-font", "font", "Font", DEF_MESSAGE_FONT, -1, Tk_Offset(Message, tkfont), 0,
+      0, 0 },
+    { TK_OPTION_COLOR, "-foreground", "foreground", "Foreground", DEF_MESSAGE_FG, -1,
+      Tk_Offset(Message, fgColorPtr), 0, 0, 0 },
+    { TK_OPTION_COLOR, "-highlightbackground", "highlightBackground", "HighlightBackground",
+      DEF_MESSAGE_HIGHLIGHT_BG, -1, Tk_Offset(Message, highlightBgColorPtr), 0, 0 },
+    { TK_OPTION_COLOR, "-highlightcolor", "highlightColor", "HighlightColor", DEF_MESSAGE_HIGHLIGHT,
+      -1, Tk_Offset(Message, highlightColorPtr), 0, 0, 0 },
+    { TK_OPTION_PIXELS, "-highlightthickness", "highlightThickness", "HighlightThickness",
+      DEF_MESSAGE_HIGHLIGHT_WIDTH, -1, Tk_Offset(Message, highlightWidth), 0, 0, 0 },
+    { TK_OPTION_JUSTIFY, "-justify", "justify", "Justify", DEF_MESSAGE_JUSTIFY, -1,
+      Tk_Offset(Message, justify), 0, 0, 0 },
+    { TK_OPTION_PIXELS, "-padx", "padX", "Pad", DEF_MESSAGE_PADX, Tk_Offset(Message, padXPtr),
+      Tk_Offset(Message, padX), 0, 0, 0 },
+    { TK_OPTION_PIXELS, "-pady", "padY", "Pad", DEF_MESSAGE_PADY, Tk_Offset(Message, padYPtr),
+      Tk_Offset(Message, padY), 0, 0, 0 },
+    { TK_OPTION_RELIEF, "-relief", "relief", "Relief", DEF_MESSAGE_RELIEF, -1,
+      Tk_Offset(Message, relief), 0, 0, 0 },
+    { TK_OPTION_STRING, "-takefocus", "takeFocus", "TakeFocus", DEF_MESSAGE_TAKE_FOCUS, -1,
+      Tk_Offset(Message, takeFocus), TK_OPTION_NULL_OK, 0, 0 },
+    { TK_OPTION_STRING, "-text", "text", "Text", DEF_MESSAGE_TEXT, -1, Tk_Offset(Message, string),
+      0, 0, 0 },
+    { TK_OPTION_OBJ, "-textvariable", "textVariable", "Variable", DEF_MESSAGE_TEXT_VARIABLE, -1,
+      Tk_Offset(Message, textVarName), TK_OPTION_NULL_OK, 0, 0 },
+    { TK_OPTION_PIXELS, "-width", "width", "Width", DEF_MESSAGE_WIDTH, -1,
+      Tk_Offset(Message, width), 0, 0, 0 },
+    { TK_OPTION_END, (char *)NULL, (char *)NULL, (char *)NULL, (char *)NULL, 0, 0, 0, 0 }
 };
 
 /*
  * Forward declarations for procedures defined later in this file:
  */
 
-static void		MessageCmdDeletedProc _ANSI_ARGS_((
-			    ClientData clientData));
-static void		MessageEventProc _ANSI_ARGS_((ClientData clientData,
-			    XEvent *eventPtr));
-static char *		MessageTextVarProc _ANSI_ARGS_((ClientData clientData,
-			    Tcl_Interp *interp, Var name1,
-			    CONST char *name2, int flags));
-static int		MessageWidgetObjCmd _ANSI_ARGS_((ClientData clientData,
-			    Tcl_Interp *interp, int objc,
-	                    Tcl_Obj *CONST objv[]));
-static void		MessageWorldChanged _ANSI_ARGS_((
-			    ClientData instanceData));
-static void		ComputeMessageGeometry _ANSI_ARGS_((Message *msgPtr));
-static int		ConfigureMessage _ANSI_ARGS_((Tcl_Interp *interp,
-			    Message *msgPtr, int objc, Tcl_Obj *CONST objv[],
-			    int flags));
-static void		DestroyMessage _ANSI_ARGS_((char *memPtr));
-static void		DisplayMessage _ANSI_ARGS_((ClientData clientData));
+static void MessageCmdDeletedProc _ANSI_ARGS_((ClientData clientData));
+static void MessageEventProc _ANSI_ARGS_((ClientData clientData, XEvent *eventPtr));
+static char *MessageTextVarProc _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, Var name1,
+                                             CONST char *name2, int flags));
+static int MessageWidgetObjCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                            Tcl_Obj *CONST objv[]));
+static void MessageWorldChanged _ANSI_ARGS_((ClientData instanceData));
+static void ComputeMessageGeometry _ANSI_ARGS_((Message * msgPtr));
+static int ConfigureMessage _ANSI_ARGS_((Tcl_Interp * interp, Message *msgPtr, int objc,
+                                         Tcl_Obj *CONST objv[], int flags));
+static void DestroyMessage _ANSI_ARGS_((char *memPtr));
+static void DisplayMessage _ANSI_ARGS_((ClientData clientData));
 
 /*
  * The structure below defines message class behavior by means of procedures
@@ -197,10 +180,9 @@ static void		DisplayMessage _ANSI_ARGS_((ClientData clientData));
  */
 
 static Tk_ClassProcs messageClass = {
-    sizeof(Tk_ClassProcs),	/* size */
-    MessageWorldChanged,	/* worldChangedProc */
+    sizeof(Tk_ClassProcs), /* size */
+    MessageWorldChanged,   /* worldChangedProc */
 };
-
 
 /*
  *--------------------------------------------------------------
@@ -220,22 +202,21 @@ static Tk_ClassProcs messageClass = {
  *--------------------------------------------------------------
  */
 
-int
-Tk_MessageObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+int Tk_MessageObjCmd(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
     register Message *msgPtr;
     Tk_OptionTable optionTable;
     Tk_Window tkwin;
 
     if (objc < 2) {
-	Tcl_WrongNumArgs(interp, 1, objv, "pathName ?options?");
-	return TCL_ERROR;
+        Tcl_WrongNumArgs(interp, 1, objv, "pathName ?options?");
+        return TCL_ERROR;
     }
 
-    tkwin = Tk_CreateWindowFromPath(interp, Tk_MainWindow(interp),
-	    Tcl_GetString(objv[1]), (char *) NULL);
+    tkwin = Tk_CreateWindowFromPath(interp, Tk_MainWindow(interp), Tcl_GetString(objv[1]),
+                                    (char *)NULL);
     if (tkwin == NULL) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
 
     /*
@@ -245,39 +226,38 @@ Tk_MessageObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *
 
     optionTable = Tk_CreateOptionTable(interp, optionSpecs);
 
-    msgPtr = (Message *) ckalloc(sizeof(Message));
-    memset(msgPtr, 0, (size_t) sizeof(Message));
+    msgPtr = (Message *)ckalloc(sizeof(Message));
+    memset(msgPtr, 0, (size_t)sizeof(Message));
 
     /*
      * Set values for those fields that don't take a 0 or NULL value.
      */
-    msgPtr->tkwin		= tkwin;
-    msgPtr->display		= Tk_Display(tkwin);
-    msgPtr->interp		= interp;
-    msgPtr->widgetCmd		= Tcl_CreateObjCommand(interp,
-	    Tk_PathName(msgPtr->tkwin), MessageWidgetObjCmd,
-	    (ClientData) msgPtr, MessageCmdDeletedProc);
-    msgPtr->optionTable		= optionTable;
-    msgPtr->relief		= TK_RELIEF_FLAT;
-    msgPtr->textGC		= None;
-    msgPtr->anchor		= TK_ANCHOR_CENTER;
-    msgPtr->aspect		= 150;
-    msgPtr->justify		= TK_JUSTIFY_LEFT;
-    msgPtr->cursor		= None;
+    msgPtr->tkwin = tkwin;
+    msgPtr->display = Tk_Display(tkwin);
+    msgPtr->interp = interp;
+    msgPtr->widgetCmd =
+        Tcl_CreateObjCommand(interp, Tk_PathName(msgPtr->tkwin), MessageWidgetObjCmd,
+                             (ClientData)msgPtr, MessageCmdDeletedProc);
+    msgPtr->optionTable = optionTable;
+    msgPtr->relief = TK_RELIEF_FLAT;
+    msgPtr->textGC = None;
+    msgPtr->anchor = TK_ANCHOR_CENTER;
+    msgPtr->aspect = 150;
+    msgPtr->justify = TK_JUSTIFY_LEFT;
+    msgPtr->cursor = None;
 
     Tk_SetClass(msgPtr->tkwin, "Message");
-    Tk_SetClassProcs(msgPtr->tkwin, &messageClass, (ClientData) msgPtr);
-    Tk_CreateEventHandler(msgPtr->tkwin,
-	    ExposureMask|StructureNotifyMask|FocusChangeMask,
-	    MessageEventProc, (ClientData) msgPtr);
+    Tk_SetClassProcs(msgPtr->tkwin, &messageClass, (ClientData)msgPtr);
+    Tk_CreateEventHandler(msgPtr->tkwin, ExposureMask | StructureNotifyMask | FocusChangeMask,
+                          MessageEventProc, (ClientData)msgPtr);
     if (Tk_InitOptions(interp, (char *)msgPtr, optionTable, tkwin) != TCL_OK) {
-	Tk_DestroyWindow(msgPtr->tkwin);
-	return TCL_ERROR;
+        Tk_DestroyWindow(msgPtr->tkwin);
+        return TCL_ERROR;
     }
 
-    if (ConfigureMessage(interp, msgPtr, objc-2, objv+2, 0) != TCL_OK) {
-	Tk_DestroyWindow(msgPtr->tkwin);
-	return TCL_ERROR;
+    if (ConfigureMessage(interp, msgPtr, objc - 2, objv + 2, 0) != TCL_OK) {
+        Tk_DestroyWindow(msgPtr->tkwin);
+        return TCL_ERROR;
     }
 
     Tcl_SetResult(interp, Tk_PathName(msgPtr->tkwin), TCL_STATIC);
@@ -302,64 +282,64 @@ Tk_MessageObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *
  *--------------------------------------------------------------
  */
 
-static int
-MessageWidgetObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+static int MessageWidgetObjCmd(ClientData clientData, Tcl_Interp *interp, int objc,
+                               Tcl_Obj *CONST objv[])
 {
-    register Message *msgPtr = (Message *) clientData;
-    static CONST char *optionStrings[] = { "cget", "configure", (char *) NULL };
-    enum options { MESSAGE_CGET, MESSAGE_CONFIGURE };
+    register Message *msgPtr = (Message *)clientData;
+    static CONST char *optionStrings[] = { "cget", "configure", (char *)NULL };
+    enum options {
+        MESSAGE_CGET,
+        MESSAGE_CONFIGURE
+    };
     int index;
     int result = TCL_OK;
     Tcl_Obj *objPtr;
 
     if (objc < 2) {
-	Tcl_WrongNumArgs(interp, 1, objv, "option ?arg arg ...?");
-	return TCL_ERROR;
+        Tcl_WrongNumArgs(interp, 1, objv, "option ?arg arg ...?");
+        return TCL_ERROR;
     }
 
-    if (Tcl_GetIndexFromObj(interp, objv[1], optionStrings, "option", 0,
-	    &index) != TCL_OK) {
-	return TCL_ERROR;
+    if (Tcl_GetIndexFromObj(interp, objv[1], optionStrings, "option", 0, &index) != TCL_OK) {
+        return TCL_ERROR;
     }
 
-    Tcl_Preserve((ClientData) msgPtr);
+    Tcl_Preserve((ClientData)msgPtr);
 
-    switch ((enum options) index) {
-	case MESSAGE_CGET: {
-	    if (objc != 3) {
-		Tcl_WrongNumArgs(interp, 2, objv, "option");
-		return TCL_ERROR;
-	    }
-	    objPtr = Tk_GetOptionValue(interp, (char *) msgPtr,
-		    msgPtr->optionTable, objv[2], msgPtr->tkwin);
-	    if (objPtr == NULL) {
-		result = TCL_ERROR;
-	    } else {
-		Tcl_SetObjResult(interp, objPtr);
-		result = TCL_OK;
-	    }
-	    break;
-	}
-	case MESSAGE_CONFIGURE: {
-	    if (objc <= 3) {
-		objPtr = Tk_GetOptionInfo(interp, (char *) msgPtr,
-			msgPtr->optionTable,
-			(objc == 3) ? objv[2] : (Tcl_Obj *) NULL,
-			msgPtr->tkwin);
-		if (objPtr == NULL) {
-		    result = TCL_ERROR;
-		} else {
-		    Tcl_SetObjResult(interp, objPtr);
-		    result = TCL_OK;
-		}
-	    } else {
-		result = ConfigureMessage(interp, msgPtr, objc-2, objv+2, 0);
-	    }
-	    break;
-	}
+    switch ((enum options)index) {
+    case MESSAGE_CGET: {
+        if (objc != 3) {
+            Tcl_WrongNumArgs(interp, 2, objv, "option");
+            return TCL_ERROR;
+        }
+        objPtr =
+            Tk_GetOptionValue(interp, (char *)msgPtr, msgPtr->optionTable, objv[2], msgPtr->tkwin);
+        if (objPtr == NULL) {
+            result = TCL_ERROR;
+        } else {
+            Tcl_SetObjResult(interp, objPtr);
+            result = TCL_OK;
+        }
+        break;
+    }
+    case MESSAGE_CONFIGURE: {
+        if (objc <= 3) {
+            objPtr = Tk_GetOptionInfo(interp, (char *)msgPtr, msgPtr->optionTable,
+                                      (objc == 3) ? objv[2] : (Tcl_Obj *)NULL, msgPtr->tkwin);
+            if (objPtr == NULL) {
+                result = TCL_ERROR;
+            } else {
+                Tcl_SetObjResult(interp, objPtr);
+                result = TCL_OK;
+            }
+        } else {
+            result = ConfigureMessage(interp, msgPtr, objc - 2, objv + 2, 0);
+        }
+        break;
+    }
     }
 
-    Tcl_Release((ClientData) msgPtr);
+    Tcl_Release((ClientData)msgPtr);
     return result;
 }
 
@@ -381,16 +361,15 @@ MessageWidgetObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Ob
  *----------------------------------------------------------------------
  */
 
-static void
-DestroyMessage(char * memPtr)
+static void DestroyMessage(char *memPtr)
 {
-    register Message *msgPtr = (Message *) memPtr;
+    register Message *msgPtr = (Message *)memPtr;
 
     msgPtr->flags |= MESSAGE_DELETED;
 
     Tcl_DeleteCommandFromToken(msgPtr->interp, msgPtr->widgetCmd);
     if (msgPtr->flags & REDRAW_PENDING) {
-	Tcl_CancelIdleCall(DisplayMessage, (ClientData) msgPtr);
+        Tcl_CancelIdleCall(DisplayMessage, (ClientData)msgPtr);
     }
 
     /*
@@ -400,19 +379,19 @@ DestroyMessage(char * memPtr)
      */
 
     if (msgPtr->textGC != None) {
-	Tk_FreeGC(msgPtr->display, msgPtr->textGC);
+        Tk_FreeGC(msgPtr->display, msgPtr->textGC);
     }
     if (msgPtr->textLayout != NULL) {
-	Tk_FreeTextLayout(msgPtr->textLayout);
+        Tk_FreeTextLayout(msgPtr->textLayout);
     }
     if (msgPtr->textVarName != NULL) {
-	Lang_UntraceVar(msgPtr->interp, msgPtr->textVarName,
-		TCL_GLOBAL_ONLY|TCL_TRACE_WRITES|TCL_TRACE_UNSETS,
-		MessageTextVarProc, (ClientData) msgPtr);
+        Lang_UntraceVar(msgPtr->interp, msgPtr->textVarName,
+                        TCL_GLOBAL_ONLY | TCL_TRACE_WRITES | TCL_TRACE_UNSETS, MessageTextVarProc,
+                        (ClientData)msgPtr);
     }
-    Tk_FreeConfigOptions((char *) msgPtr, msgPtr->optionTable, msgPtr->tkwin);
+    Tk_FreeConfigOptions((char *)msgPtr, msgPtr->optionTable, msgPtr->tkwin);
     msgPtr->tkwin = NULL;
-    ckfree((char *) msgPtr);
+    ckfree((char *)msgPtr);
 }
 
 /*
@@ -436,8 +415,8 @@ DestroyMessage(char * memPtr)
  *----------------------------------------------------------------------
  */
 
-static int
-ConfigureMessage(Tcl_Interp * interp, register Message * msgPtr, int objc, Tcl_Obj *CONST objv[], int flags)
+static int ConfigureMessage(Tcl_Interp *interp, register Message *msgPtr, int objc,
+                            Tcl_Obj *CONST objv[], int flags)
 {
     Tk_SavedOptions savedOptions;
 
@@ -446,17 +425,16 @@ ConfigureMessage(Tcl_Interp * interp, register Message * msgPtr, int objc, Tcl_O
      */
 
     if (msgPtr->textVarName != NULL) {
-	Lang_UntraceVar(interp, msgPtr->textVarName,
-		TCL_GLOBAL_ONLY|TCL_TRACE_WRITES|TCL_TRACE_UNSETS,
-		MessageTextVarProc, (ClientData) msgPtr);
+        Lang_UntraceVar(interp, msgPtr->textVarName,
+                        TCL_GLOBAL_ONLY | TCL_TRACE_WRITES | TCL_TRACE_UNSETS, MessageTextVarProc,
+                        (ClientData)msgPtr);
     }
 
-    if (Tk_SetOptions(interp, (char *) msgPtr, msgPtr->optionTable, objc, objv,
-	    msgPtr->tkwin, &savedOptions, (int *)NULL) != TCL_OK) {
-	Tk_RestoreSavedOptions(&savedOptions);
-	return TCL_ERROR;
+    if (Tk_SetOptions(interp, (char *)msgPtr, msgPtr->optionTable, objc, objv, msgPtr->tkwin,
+                      &savedOptions, (int *)NULL) != TCL_OK) {
+        Tk_RestoreSavedOptions(&savedOptions);
+        return TCL_ERROR;
     }
-
 
     /*
      * If the message is to display the value of a variable, then set up
@@ -465,23 +443,22 @@ ConfigureMessage(Tcl_Interp * interp, register Message * msgPtr, int objc, Tcl_O
      */
 
     if (msgPtr->textVarName != NULL) {
-	CONST char *value;
+        CONST char *value;
 
-	value = Tcl_GetString(Tcl_ObjGetVar2(interp, msgPtr->textVarName, NULL, TCL_GLOBAL_ONLY));
-	if (value == NULL) {
-	    Tcl_Obj *temp = Tcl_NewStringObj(msgPtr->string,-1);
-	    Tcl_ObjSetVar2(interp, msgPtr->textVarName, NULL, temp,
-		    TCL_GLOBAL_ONLY);
-	    Tcl_DecrRefCount(temp);
-	} else {
-	    if (msgPtr->string != NULL) {
-		ckfree(msgPtr->string);
-	    }
-	    msgPtr->string = strcpy(ckalloc(strlen(value) + 1), value);
-	}
-	Lang_TraceVar(interp, msgPtr->textVarName,
-		TCL_GLOBAL_ONLY|TCL_TRACE_WRITES|TCL_TRACE_UNSETS,
-		MessageTextVarProc, (ClientData) msgPtr);
+        value = Tcl_GetString(Tcl_ObjGetVar2(interp, msgPtr->textVarName, NULL, TCL_GLOBAL_ONLY));
+        if (value == NULL) {
+            Tcl_Obj *temp = Tcl_NewStringObj(msgPtr->string, -1);
+            Tcl_ObjSetVar2(interp, msgPtr->textVarName, NULL, temp, TCL_GLOBAL_ONLY);
+            Tcl_DecrRefCount(temp);
+        } else {
+            if (msgPtr->string != NULL) {
+                ckfree(msgPtr->string);
+            }
+            msgPtr->string = strcpy(ckalloc(strlen(value) + 1), value);
+        }
+        Lang_TraceVar(interp, msgPtr->textVarName,
+                      TCL_GLOBAL_ONLY | TCL_TRACE_WRITES | TCL_TRACE_UNSETS, MessageTextVarProc,
+                      (ClientData)msgPtr);
     }
 
     /*
@@ -493,11 +470,11 @@ ConfigureMessage(Tcl_Interp * interp, register Message * msgPtr, int objc, Tcl_O
     msgPtr->numChars = Tcl_NumUtfChars(msgPtr->string, -1);
 
     if (msgPtr->highlightWidth < 0) {
-	msgPtr->highlightWidth = 0;
+        msgPtr->highlightWidth = 0;
     }
 
     Tk_FreeSavedOptions(&savedOptions);
-    MessageWorldChanged((ClientData) msgPtr);
+    MessageWorldChanged((ClientData)msgPtr);
     return TCL_OK;
 }
 
@@ -519,34 +496,33 @@ ConfigureMessage(Tcl_Interp * interp, register Message * msgPtr, int objc, Tcl_O
  *---------------------------------------------------------------------------
  */
 
-static void
-MessageWorldChanged(ClientData instanceData)
+static void MessageWorldChanged(ClientData instanceData)
 {
     XGCValues gcValues;
     GC gc = None;
     Tk_FontMetrics fm;
     Message *msgPtr;
 
-    msgPtr = (Message *) instanceData;
+    msgPtr = (Message *)instanceData;
 
     if (msgPtr->border != NULL) {
-	Tk_SetBackgroundFromBorder(msgPtr->tkwin, msgPtr->border);
+        Tk_SetBackgroundFromBorder(msgPtr->tkwin, msgPtr->border);
     }
 
     gcValues.font = Tk_FontId(msgPtr->tkfont);
     gcValues.foreground = msgPtr->fgColorPtr->pixel;
     gc = Tk_GetGC(msgPtr->tkwin, GCForeground | GCFont, &gcValues);
     if (msgPtr->textGC != None) {
-	Tk_FreeGC(msgPtr->display, msgPtr->textGC);
+        Tk_FreeGC(msgPtr->display, msgPtr->textGC);
     }
     msgPtr->textGC = gc;
 
     Tk_GetFontMetrics(msgPtr->tkfont, &fm);
     if (msgPtr->padX < 0) {
-	msgPtr->padX = fm.ascent / 2;
+        msgPtr->padX = fm.ascent / 2;
     }
     if (msgPtr->padY == -1) {
-	msgPtr->padY = fm.ascent / 4;
+        msgPtr->padY = fm.ascent / 4;
     }
 
     /*
@@ -555,10 +531,10 @@ MessageWorldChanged(ClientData instanceData)
      */
 
     ComputeMessageGeometry(msgPtr);
-    if ((msgPtr->tkwin != NULL) && Tk_IsMapped(msgPtr->tkwin)
-	    && !(msgPtr->flags & REDRAW_PENDING)) {
-	Tcl_DoWhenIdle(DisplayMessage, (ClientData) msgPtr);
-	msgPtr->flags |= REDRAW_PENDING;
+    if ((msgPtr->tkwin != NULL) && Tk_IsMapped(msgPtr->tkwin) &&
+        !(msgPtr->flags & REDRAW_PENDING)) {
+        Tcl_DoWhenIdle(DisplayMessage, (ClientData)msgPtr);
+        msgPtr->flags |= REDRAW_PENDING;
     }
 }
 
@@ -581,8 +557,7 @@ MessageWorldChanged(ClientData instanceData)
  *--------------------------------------------------------------
  */
 
-static void
-ComputeMessageGeometry(register Message * msgPtr)
+static void ComputeMessageGeometry(register Message *msgPtr)
 {
     int width, inc, height;
     int thisWidth, thisHeight, maxWidth;
@@ -596,9 +571,9 @@ ComputeMessageGeometry(register Message * msgPtr)
      * Compute acceptable bounds for the final aspect ratio.
      */
 
-    aspect = msgPtr->aspect/10;
+    aspect = msgPtr->aspect / 10;
     if (aspect < 5) {
-	aspect = 5;
+        aspect = 5;
     }
     lowerBound = msgPtr->aspect - aspect;
     upperBound = msgPtr->aspect + aspect;
@@ -613,33 +588,33 @@ ComputeMessageGeometry(register Message * msgPtr)
      */
 
     if (msgPtr->width > 0) {
-	width = msgPtr->width;
-	inc = 0;
+        width = msgPtr->width;
+        inc = 0;
     } else {
-	width = WidthOfScreen(Tk_Screen(msgPtr->tkwin))/2;
-	inc = width/2;
+        width = WidthOfScreen(Tk_Screen(msgPtr->tkwin)) / 2;
+        inc = width / 2;
     }
 
-    for ( ; ; inc /= 2) {
-	msgPtr->textLayout = Tk_ComputeTextLayout(msgPtr->tkfont,
-		msgPtr->string, msgPtr->numChars, width, msgPtr->justify,
-		0, &thisWidth, &thisHeight);
-	maxWidth = thisWidth + 2 * (inset + msgPtr->padX);
-	height = thisHeight + 2 * (inset + msgPtr->padY);
+    for (;; inc /= 2) {
+        msgPtr->textLayout =
+            Tk_ComputeTextLayout(msgPtr->tkfont, msgPtr->string, msgPtr->numChars, width,
+                                 msgPtr->justify, 0, &thisWidth, &thisHeight);
+        maxWidth = thisWidth + 2 * (inset + msgPtr->padX);
+        height = thisHeight + 2 * (inset + msgPtr->padY);
 
-	if (inc <= 2) {
-	    break;
-	}
-	aspect = (100 * maxWidth) / height;
+        if (inc <= 2) {
+            break;
+        }
+        aspect = (100 * maxWidth) / height;
 
-	if (aspect < lowerBound) {
-	    width += inc;
-	} else if (aspect > upperBound) {
-	    width -= inc;
-	} else {
-	    break;
-	}
-	Tk_FreeTextLayout(msgPtr->textLayout);
+        if (aspect < lowerBound) {
+            width += inc;
+        } else if (aspect > upperBound) {
+            width -= inc;
+        } else {
+            break;
+        }
+        Tk_FreeTextLayout(msgPtr->textLayout);
     }
     msgPtr->msgWidth = thisWidth;
     msgPtr->msgHeight = thisHeight;
@@ -663,59 +638,53 @@ ComputeMessageGeometry(register Message * msgPtr)
  *--------------------------------------------------------------
  */
 
-static void
-DisplayMessage(ClientData clientData)
+static void DisplayMessage(ClientData clientData)
 {
-    register Message *msgPtr = (Message *) clientData;
+    register Message *msgPtr = (Message *)clientData;
     register Tk_Window tkwin = msgPtr->tkwin;
     int x, y;
     int borderWidth = msgPtr->highlightWidth;
 
     msgPtr->flags &= ~REDRAW_PENDING;
     if ((msgPtr->tkwin == NULL) || !Tk_IsMapped(tkwin)) {
-	return;
+        return;
     }
     if (msgPtr->border != NULL) {
-	borderWidth += msgPtr->borderWidth;
+        borderWidth += msgPtr->borderWidth;
     }
     if (msgPtr->relief == TK_RELIEF_FLAT) {
-	borderWidth = msgPtr->highlightWidth;
+        borderWidth = msgPtr->highlightWidth;
     }
-    Tk_Fill3DRectangle(tkwin, Tk_WindowId(tkwin), msgPtr->border,
-	    borderWidth, borderWidth,
-	    Tk_Width(tkwin) - 2 * borderWidth,
-	    Tk_Height(tkwin) - 2 * borderWidth,
-	    0, TK_RELIEF_FLAT);
+    Tk_Fill3DRectangle(tkwin, Tk_WindowId(tkwin), msgPtr->border, borderWidth, borderWidth,
+                       Tk_Width(tkwin) - 2 * borderWidth, Tk_Height(tkwin) - 2 * borderWidth, 0,
+                       TK_RELIEF_FLAT);
 
     /*
      * Compute starting y-location for message based on message size
      * and anchor option.
      */
 
-    TkComputeAnchor(msgPtr->anchor, tkwin, msgPtr->padX, msgPtr->padY,
-	    msgPtr->msgWidth, msgPtr->msgHeight, &x, &y);
-    Tk_DrawTextLayout(Tk_Display(tkwin), Tk_WindowId(tkwin), msgPtr->textGC,
-	    msgPtr->textLayout, x, y, 0, -1);
+    TkComputeAnchor(msgPtr->anchor, tkwin, msgPtr->padX, msgPtr->padY, msgPtr->msgWidth,
+                    msgPtr->msgHeight, &x, &y);
+    Tk_DrawTextLayout(Tk_Display(tkwin), Tk_WindowId(tkwin), msgPtr->textGC, msgPtr->textLayout, x,
+                      y, 0, -1);
 
     if (borderWidth > msgPtr->highlightWidth) {
-	Tk_Draw3DRectangle(tkwin, Tk_WindowId(tkwin), msgPtr->border,
-		msgPtr->highlightWidth, msgPtr->highlightWidth,
-		Tk_Width(tkwin) - 2*msgPtr->highlightWidth,
-		Tk_Height(tkwin) - 2*msgPtr->highlightWidth,
-		msgPtr->borderWidth, msgPtr->relief);
+        Tk_Draw3DRectangle(tkwin, Tk_WindowId(tkwin), msgPtr->border, msgPtr->highlightWidth,
+                           msgPtr->highlightWidth, Tk_Width(tkwin) - 2 * msgPtr->highlightWidth,
+                           Tk_Height(tkwin) - 2 * msgPtr->highlightWidth, msgPtr->borderWidth,
+                           msgPtr->relief);
     }
     if (msgPtr->highlightWidth != 0) {
-	GC fgGC, bgGC;
+        GC fgGC, bgGC;
 
-	bgGC = Tk_GCForColor(msgPtr->highlightBgColorPtr, Tk_WindowId(tkwin));
-	if (msgPtr->flags & GOT_FOCUS) {
-	    fgGC = Tk_GCForColor(msgPtr->highlightColorPtr, Tk_WindowId(tkwin));
-	    TkpDrawHighlightBorder(tkwin, fgGC, bgGC, msgPtr->highlightWidth,
-		    Tk_WindowId(tkwin));
-	} else {
-	    TkpDrawHighlightBorder(tkwin, bgGC, bgGC, msgPtr->highlightWidth,
-		    Tk_WindowId(tkwin));
-	}
+        bgGC = Tk_GCForColor(msgPtr->highlightBgColorPtr, Tk_WindowId(tkwin));
+        if (msgPtr->flags & GOT_FOCUS) {
+            fgGC = Tk_GCForColor(msgPtr->highlightColorPtr, Tk_WindowId(tkwin));
+            TkpDrawHighlightBorder(tkwin, fgGC, bgGC, msgPtr->highlightWidth, Tk_WindowId(tkwin));
+        } else {
+            TkpDrawHighlightBorder(tkwin, bgGC, bgGC, msgPtr->highlightWidth, Tk_WindowId(tkwin));
+        }
     }
 }
 
@@ -737,37 +706,36 @@ DisplayMessage(ClientData clientData)
  *--------------------------------------------------------------
  */
 
-static void
-MessageEventProc(ClientData clientData, XEvent * eventPtr)
+static void MessageEventProc(ClientData clientData, XEvent *eventPtr)
 {
-    Message *msgPtr = (Message *) clientData;
+    Message *msgPtr = (Message *)clientData;
 
-    if (((eventPtr->type == Expose) && (eventPtr->xexpose.count == 0))
-	    || (eventPtr->type == ConfigureNotify)) {
-	goto redraw;
+    if (((eventPtr->type == Expose) && (eventPtr->xexpose.count == 0)) ||
+        (eventPtr->type == ConfigureNotify)) {
+        goto redraw;
     } else if (eventPtr->type == DestroyNotify) {
-	DestroyMessage((char *) clientData);
+        DestroyMessage((char *)clientData);
     } else if (eventPtr->type == FocusIn) {
-	if (eventPtr->xfocus.detail != NotifyInferior) {
-	    msgPtr->flags |= GOT_FOCUS;
-	    if (msgPtr->highlightWidth > 0) {
-		goto redraw;
-	    }
-	}
+        if (eventPtr->xfocus.detail != NotifyInferior) {
+            msgPtr->flags |= GOT_FOCUS;
+            if (msgPtr->highlightWidth > 0) {
+                goto redraw;
+            }
+        }
     } else if (eventPtr->type == FocusOut) {
-	if (eventPtr->xfocus.detail != NotifyInferior) {
-	    msgPtr->flags &= ~GOT_FOCUS;
-	    if (msgPtr->highlightWidth > 0) {
-		goto redraw;
-	    }
-	}
+        if (eventPtr->xfocus.detail != NotifyInferior) {
+            msgPtr->flags &= ~GOT_FOCUS;
+            if (msgPtr->highlightWidth > 0) {
+                goto redraw;
+            }
+        }
     }
     return;
 
-    redraw:
+redraw:
     if ((msgPtr->tkwin != NULL) && !(msgPtr->flags & REDRAW_PENDING)) {
-	Tcl_DoWhenIdle(DisplayMessage, (ClientData) msgPtr);
-	msgPtr->flags |= REDRAW_PENDING;
+        Tcl_DoWhenIdle(DisplayMessage, (ClientData)msgPtr);
+        msgPtr->flags |= REDRAW_PENDING;
     }
 }
 
@@ -789,10 +757,9 @@ MessageEventProc(ClientData clientData, XEvent * eventPtr)
  *----------------------------------------------------------------------
  */
 
-static void
-MessageCmdDeletedProc(ClientData clientData)
+static void MessageCmdDeletedProc(ClientData clientData)
 {
-    Message *msgPtr = (Message *) clientData;
+    Message *msgPtr = (Message *)clientData;
 
     /*
      * This procedure could be invoked either because the window was
@@ -802,7 +769,7 @@ MessageCmdDeletedProc(ClientData clientData)
      */
 
     if (!(msgPtr->flags & MESSAGE_DELETED)) {
-	Tk_DestroyWindow(msgPtr->tkwin);
+        Tk_DestroyWindow(msgPtr->tkwin);
     }
 }
 
@@ -824,11 +791,11 @@ MessageCmdDeletedProc(ClientData clientData)
  *--------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-static char *
-MessageTextVarProc(ClientData clientData, Tcl_Interp * interp, Var name1, CONST char * name2, int flags)
+/* ARGSUSED */
+static char *MessageTextVarProc(ClientData clientData, Tcl_Interp *interp, Var name1,
+                                CONST char *name2, int flags)
 {
-    register Message *msgPtr = (Message *) clientData;
+    register Message *msgPtr = (Message *)clientData;
     CONST char *value;
 
     /*
@@ -837,36 +804,33 @@ MessageTextVarProc(ClientData clientData, Tcl_Interp * interp, Var name1, CONST 
      */
 
     if (flags & TCL_TRACE_UNSETS) {
-	if ((flags & TCL_TRACE_DESTROYED) && !(flags & TCL_INTERP_DESTROYED)) {
-	    Tcl_Obj *temp = Tcl_NewStringObj(msgPtr->string,-1);
-	    Tcl_ObjSetVar2(interp, msgPtr->textVarName, NULL, temp,
-		    TCL_GLOBAL_ONLY);
-	    Tcl_DecrRefCount(temp);
-	    Lang_TraceVar(interp, msgPtr->textVarName,
-		    TCL_GLOBAL_ONLY|TCL_TRACE_WRITES|TCL_TRACE_UNSETS,
-		    MessageTextVarProc, clientData);
-	}
-	return (char *) NULL;
+        if ((flags & TCL_TRACE_DESTROYED) && !(flags & TCL_INTERP_DESTROYED)) {
+            Tcl_Obj *temp = Tcl_NewStringObj(msgPtr->string, -1);
+            Tcl_ObjSetVar2(interp, msgPtr->textVarName, NULL, temp, TCL_GLOBAL_ONLY);
+            Tcl_DecrRefCount(temp);
+            Lang_TraceVar(interp, msgPtr->textVarName,
+                          TCL_GLOBAL_ONLY | TCL_TRACE_WRITES | TCL_TRACE_UNSETS, MessageTextVarProc,
+                          clientData);
+        }
+        return (char *)NULL;
     }
 
     value = Tcl_GetString(Tcl_ObjGetVar2(interp, msgPtr->textVarName, NULL, TCL_GLOBAL_ONLY));
     if (value == NULL) {
-	value = "";
+        value = "";
     }
     if (msgPtr->string != NULL) {
-	ckfree(msgPtr->string);
+        ckfree(msgPtr->string);
     }
     msgPtr->numChars = Tcl_NumUtfChars(value, -1);
-    msgPtr->string = (char *) ckalloc((unsigned) (strlen(value) + 1));
+    msgPtr->string = (char *)ckalloc((unsigned)(strlen(value) + 1));
     strcpy(msgPtr->string, value);
     ComputeMessageGeometry(msgPtr);
 
-    if ((msgPtr->tkwin != NULL) && Tk_IsMapped(msgPtr->tkwin)
-	    && !(msgPtr->flags & REDRAW_PENDING)) {
-	Tcl_DoWhenIdle(DisplayMessage, (ClientData) msgPtr);
-	msgPtr->flags |= REDRAW_PENDING;
+    if ((msgPtr->tkwin != NULL) && Tk_IsMapped(msgPtr->tkwin) &&
+        !(msgPtr->flags & REDRAW_PENDING)) {
+        Tcl_DoWhenIdle(DisplayMessage, (ClientData)msgPtr);
+        msgPtr->flags |= REDRAW_PENDING;
     }
-    return (char *) NULL;
+    return (char *)NULL;
 }
-
-

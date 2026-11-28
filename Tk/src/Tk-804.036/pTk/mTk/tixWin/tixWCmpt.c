@@ -12,25 +12,26 @@
 #include "tixInt.h"
 
 #ifndef strcasecmp
-int strcasecmp(char * a, char *b)
+int strcasecmp(char *a, char *b)
 {
     while (1) {
-	if (*a== 0 && *b==0) {
-	    return 0;
-	}
-	if (*a==0) {
-	    return (1);
-	}
-	if (*b==0) {
-	    return (-1);
-	}
-	if (tolower(*a)>tolower(*b)) {
-	    return (-1);
-	}
-	if (tolower(*b)>tolower(*a)) {
-	    return (1);
-	}
-	a++; b++;
+        if (*a == 0 && *b == 0) {
+            return 0;
+        }
+        if (*a == 0) {
+            return (1);
+        }
+        if (*b == 0) {
+            return (-1);
+        }
+        if (tolower(*a) > tolower(*b)) {
+            return (-1);
+        }
+        if (tolower(*b) > tolower(*a)) {
+            return (1);
+        }
+        a++;
+        b++;
     }
 }
 #endif
@@ -50,26 +51,21 @@ int strcasecmp(char * a, char *b)
  *
  *----------------------------------------------------------------------
  */
-void
-XLowerWindow(Display* display, Window w)
+void XLowerWindow(Display *display, Window w)
 {
     HWND window = TkWinGetHWND(w);
 
     display->request++;
-    SetWindowPos(window, HWND_TOPMOST, 0, 0, 0, 0,
-	    SWP_NOMOVE | SWP_NOSIZE);
+    SetWindowPos(window, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE);
 }
 
-
-
 #if 1
-void XDrawPoints(Display* display, Drawable d, GC gc, XPoint* points, int npoints, int mode)
+void XDrawPoints(Display *display, Drawable d, GC gc, XPoint *points, int npoints, int mode)
 {
     int i;
 
-    for (i=0; i<npoints; i++) {
-	XDrawLine(display, d, gc, points[i].x, points[i].y,
-	    points[i].x, points[i].y);
+    for (i = 0; i < npoints; i++) {
+        XDrawLine(display, d, gc, points[i].x, points[i].y, points[i].x, points[i].y);
     }
 }
 
@@ -81,8 +77,7 @@ void XDrawPoints(Display* display, Drawable d, GC gc, XPoint* points, int npoint
  * The following declaration is for the VC++ DLL entry point.
  */
 
-BOOL APIENTRY		DllMain _ANSI_ARGS_((HINSTANCE hInst,
-			    DWORD reason, LPVOID reserved));
+BOOL APIENTRY DllMain _ANSI_ARGS_((HINSTANCE hInst, DWORD reason, LPVOID reserved));
 
 /*
  *----------------------------------------------------------------------
@@ -102,8 +97,7 @@ BOOL APIENTRY		DllMain _ANSI_ARGS_((HINSTANCE hInst,
  *----------------------------------------------------------------------
  */
 
-BOOL APIENTRY
-DllEntryPoint(HINSTANCE hInst, DWORD reason, LPVOID reserved)
+BOOL APIENTRY DllEntryPoint(HINSTANCE hInst, DWORD reason, LPVOID reserved)
 {
     return DllMain(hInst, reason, reserved);
 }
@@ -124,8 +118,7 @@ DllEntryPoint(HINSTANCE hInst, DWORD reason, LPVOID reserved)
  *----------------------------------------------------------------------
  */
 
-BOOL APIENTRY
-DllMain(HINSTANCE hInstance, DWORD reason, LPVOID reserved)
+BOOL APIENTRY DllMain(HINSTANCE hInstance, DWORD reason, LPVOID reserved)
 {
     /*
      * If we are attaching to the DLL from a new process, tell Tk about
@@ -133,21 +126,20 @@ DllMain(HINSTANCE hInstance, DWORD reason, LPVOID reserved)
      * data structures related to this DLL.
      */
 
-    return(TRUE);
+    return (TRUE);
 }
 #else
 
-#define DllExport	__declspec( dllexport )
+#define DllExport __declspec(dllexport)
 
-DllExport
-DllEntryPoint(HINSTANCE hInst, DWORD reason, LPVOID reserved)
+DllExport DllEntryPoint(HINSTANCE hInst, DWORD reason, LPVOID reserved)
 {
     return TRUE;
 }
 
 #endif
 
-int TixPlatformInit(Tcl_Interp * interp)
+int TixPlatformInit(Tcl_Interp *interp)
 {
     return Tcl_GlobalEval(interp, "set tix(isWindows) 1");
 }

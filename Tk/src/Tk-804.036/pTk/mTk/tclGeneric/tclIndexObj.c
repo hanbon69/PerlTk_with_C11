@@ -59,12 +59,10 @@ typedef struct {
 /*
  * The following macros greatly simplify moving through a table...
  */
-#define STRING_AT(table, offset, index) \
-	(*((CONST char * CONST *)(((char *)(table)) + ((offset) * (index)))))
-#define NEXT_ENTRY(table, offset) \
-	(&(STRING_AT(table, offset, 1)))
-#define EXPAND_OF(indexRep) \
-	STRING_AT((indexRep)->tablePtr, (indexRep)->offset, (indexRep)->index)
+#define STRING_AT(table, offset, index)                                                            \
+    (*((CONST char *CONST *)(((char *)(table)) + ((offset) * (index)))))
+#define NEXT_ENTRY(table, offset) (&(STRING_AT(table, offset, 1)))
+#define EXPAND_OF(indexRep) STRING_AT((indexRep)->tablePtr, (indexRep)->offset, (indexRep)->index)
 
 
 /*
@@ -461,4 +459,3 @@ Tcl_WrongNumArgs(Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[], CONST cha
     }
     Tcl_AppendStringsToObj(objPtr, "\"", (char *) NULL);
 }
-

@@ -33,17 +33,13 @@
  * each month, where index 1 is January.
  */
 
-static int normalDays[] = {
-    -1, 30, 58, 89, 119, 150, 180, 211, 242, 272, 303, 333, 364
-};
+static int normalDays[] = { -1, 30, 58, 89, 119, 150, 180, 211, 242, 272, 303, 333, 364 };
 
-static int leapDays[] = {
-    -1, 30, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334, 365
-};
+static int leapDays[] = { -1, 30, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334, 365 };
 
 typedef struct ThreadSpecificData {
-    char tzName[64];		/* Time zone name */
-    struct tm tm;		/* time information */
+    char tzName[64]; /* Time zone name */
+    struct tm tm;    /* time information */
 } ThreadSpecificData;
 static Tcl_ThreadDataKey dataKey;
 
@@ -52,28 +48,27 @@ static Tcl_ThreadDataKey dataKey;
  */
 
 typedef struct TimeInfo {
+    CRITICAL_SECTION cs; /* Mutex guarding this structure */
 
-    CRITICAL_SECTION cs;	/* Mutex guarding this structure */
-
-    int initialized;		/* Flag == 1 if this structure is
+    int initialized; /* Flag == 1 if this structure is
 				 * initialized. */
 
-    int perfCounterAvailable;	/* Flag == 1 if the hardware has a
+    int perfCounterAvailable; /* Flag == 1 if the hardware has a
 				 * performance counter */
 
-    HANDLE calibrationThread;	/* Handle to the thread that keeps the
+    HANDLE calibrationThread; /* Handle to the thread that keeps the
 				 * virtual clock calibrated. */
 
-    HANDLE readyEvent;		/* System event used to
+    HANDLE readyEvent; /* System event used to
 				 * trigger the requesting thread
 				 * when the clock calibration procedure
 				 * is initialized for the first time */
 
-    HANDLE exitEvent; 		/* Event to signal out of an exit handler
+    HANDLE exitEvent; /* Event to signal out of an exit handler
 				 * to tell the calibration loop to
 				 * terminate */
 
-    LARGE_INTEGER nominalFreq;	/* Nominal frequency of the system
+    LARGE_INTEGER nominalFreq; /* Nominal frequency of the system
 				 * performance counter, that is, the value
 				 * returned from QueryPerformanceFrequency. */
 
@@ -95,36 +90,33 @@ typedef struct TimeInfo {
      * frequency
      */
     Tcl_WideUInt fileTimeSample[SAMPLES];
-				/* Last 64 samples of system time */
+    /* Last 64 samples of system time */
     Tcl_WideInt perfCounterSample[SAMPLES];
-				/* Last 64 samples of performance counter */
-    int sampleNo;		/* Current sample number */
-
+    /* Last 64 samples of performance counter */
+    int sampleNo; /* Current sample number */
 
 } TimeInfo;
 
-static TimeInfo timeInfo = {
-    { NULL },
-    0,
-    0,
-    (HANDLE) NULL,
-    (HANDLE) NULL,
-    (HANDLE) NULL,
+static TimeInfo timeInfo = { { NULL },
+                             0,
+                             0,
+                             (HANDLE)NULL,
+                             (HANDLE)NULL,
+                             (HANDLE)NULL,
 #ifdef HAVE_CAST_TO_UNION
-    (LARGE_INTEGER) (Tcl_WideInt) 0,
-    (ULARGE_INTEGER) (DWORDLONG) 0,
-    (LARGE_INTEGER) (Tcl_WideInt) 0,
-    (LARGE_INTEGER) (Tcl_WideInt) 0,
+                             (LARGE_INTEGER)(Tcl_WideInt)0,
+                             (ULARGE_INTEGER)(DWORDLONG)0,
+                             (LARGE_INTEGER)(Tcl_WideInt)0,
+                             (LARGE_INTEGER)(Tcl_WideInt)0,
 #else
-    0,
-    0,
-    0,
-    0,
+                             0,
+                             0,
+                             0,
+                             0,
 #endif
-    { 0 },
-    { 0 },
-    0
-};
+                             { 0 },
+                             { 0 },
+                             0 };
 
 CONST static FILETIME posixEpoch = { 0xD53E8000, 0x019DB1DE };
 
@@ -132,19 +124,13 @@ CONST static FILETIME posixEpoch = { 0xD53E8000, 0x019DB1DE };
  * Declarations for functions defined later in this file.
  */
 
-static struct tm *	ComputeGMT _ANSI_ARGS_((const time_t *tp));
-static void		StopCalibration _ANSI_ARGS_(( ClientData ));
-static DWORD WINAPI     CalibrationThread _ANSI_ARGS_(( LPVOID arg ));
-static void 		UpdateTimeEachSecond _ANSI_ARGS_(( void ));
-static void		ResetCounterSamples _ANSI_ARGS_((
-			    Tcl_WideUInt fileTime,
-                            Tcl_WideInt perfCounter,
-			    Tcl_WideInt perfFreq
-			));
-static Tcl_WideInt		AccumulateSample _ANSI_ARGS_((
-			    Tcl_WideInt perfCounter,
-			    Tcl_WideUInt fileTime
-			));
+static struct tm *ComputeGMT _ANSI_ARGS_((const time_t *tp));
+static void StopCalibration _ANSI_ARGS_((ClientData));
+static DWORD WINAPI CalibrationThread _ANSI_ARGS_((LPVOID arg));
+static void UpdateTimeEachSecond _ANSI_ARGS_((void));
+static void ResetCounterSamples _ANSI_ARGS_((Tcl_WideUInt fileTime, Tcl_WideInt perfCounter,
+                                             Tcl_WideInt perfFreq));
+static Tcl_WideInt AccumulateSample _ANSI_ARGS_((Tcl_WideInt perfCounter, Tcl_WideUInt fileTime));
 
 /*
  *----------------------------------------------------------------------
@@ -163,11 +149,10 @@ static Tcl_WideInt		AccumulateSample _ANSI_ARGS_((
  *----------------------------------------------------------------------
  */
 
-unsigned long
-TclpGetSeconds()
+unsigned long TclpGetSeconds()
 {
     Tcl_Time t;
-    Tcl_GetTime( &t );
+    Tcl_GetTime(&t);
     return t.sec;
 }
 
@@ -191,21 +176,19 @@ TclpGetSeconds()
  *----------------------------------------------------------------------
  */
 
-unsigned long
-TclpGetClicks()
+unsigned long TclpGetClicks()
 {
     /*
      * Use the Tcl_GetTime abstraction to get the time in microseconds,
      * as nearly as we can, and return it.
      */
 
-    Tcl_Time now;		/* Current Tcl time */
-    unsigned long retval;	/* Value to return */
+    Tcl_Time now;         /* Current Tcl time */
+    unsigned long retval; /* Value to return */
 
-    Tcl_GetTime( &now );
-    retval = ( now.sec * 1000000 ) + now.usec;
+    Tcl_GetTime(&now);
+    retval = (now.sec * 1000000) + now.usec;
     return retval;
-
 }
 
 #ifndef _LANG
@@ -227,8 +210,7 @@ TclpGetClicks()
  *----------------------------------------------------------------------
  */
 
-int
-TclpGetTimeZone (unsigned long currentTime)
+int TclpGetTimeZone(unsigned long currentTime)
 {
     int timeZone;
 
@@ -262,13 +244,11 @@ TclpGetTimeZone (unsigned long currentTime)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_GetTime(Tcl_Time * timePtr)
+void Tcl_GetTime(Tcl_Time *timePtr)
 {
-
     struct timeb t;
 
-    int useFtime = 1;		/* Flag == TRUE if we need to fall back
+    int useFtime = 1; /* Flag == TRUE if we need to fall back
 				 * on ftime rather than using the perf
 				 * counter */
 
@@ -279,13 +259,12 @@ Tcl_GetTime(Tcl_Time * timePtr)
      * since it avoids an extra mutex lock in the common case.
      */
 
-    if ( !timeInfo.initialized ) {
-	TclpInitLock();
-	if ( !timeInfo.initialized ) {
-	    timeInfo.perfCounterAvailable
-		= QueryPerformanceFrequency( &timeInfo.nominalFreq );
+    if (!timeInfo.initialized) {
+        TclpInitLock();
+        if (!timeInfo.initialized) {
+            timeInfo.perfCounterAvailable = QueryPerformanceFrequency(&timeInfo.nominalFreq);
 
-	    /*
+            /*
 	     * Some hardware abstraction layers use the CPU clock
 	     * in place of the real-time clock as a performance counter
 	     * reference.  This results in:
@@ -309,79 +288,73 @@ Tcl_GetTime(Tcl_Time * timePtr)
 	     * we use the latter rule rather than an exact match.
 	     */
 
-	    if ( timeInfo.perfCounterAvailable
-		 /* The following lines would do an exact match on
+            if (timeInfo.perfCounterAvailable
+                /* The following lines would do an exact match on
 		  * crystal frequency:
 		  * && timeInfo.nominalFreq.QuadPart != (Tcl_WideInt) 1193182
 		  * && timeInfo.nominalFreq.QuadPart != (Tcl_WideInt) 3579545
 		  */
-		 && timeInfo.nominalFreq.QuadPart > (Tcl_WideInt) 15000000 ) {
-		timeInfo.perfCounterAvailable = FALSE;
-	    }
+                && timeInfo.nominalFreq.QuadPart > (Tcl_WideInt)15000000) {
+                timeInfo.perfCounterAvailable = FALSE;
+            }
 
-	    /*
+            /*
 	     * If the performance counter is available, start a thread to
 	     * calibrate it.
 	     */
 
-	    if ( timeInfo.perfCounterAvailable ) {
-		DWORD id;
-		InitializeCriticalSection( &timeInfo.cs );
-		timeInfo.readyEvent = CreateEvent( NULL, FALSE, FALSE, NULL );
-		timeInfo.exitEvent = CreateEvent( NULL, FALSE, FALSE, NULL );
-		timeInfo.calibrationThread = CreateThread( NULL,
-							   256,
-							   CalibrationThread,
-							   (LPVOID) NULL,
-							   0,
-							   &id );
-		SetThreadPriority( timeInfo.calibrationThread,
-				   THREAD_PRIORITY_HIGHEST );
+            if (timeInfo.perfCounterAvailable) {
+                DWORD id;
+                InitializeCriticalSection(&timeInfo.cs);
+                timeInfo.readyEvent = CreateEvent(NULL, FALSE, FALSE, NULL);
+                timeInfo.exitEvent = CreateEvent(NULL, FALSE, FALSE, NULL);
+                timeInfo.calibrationThread =
+                    CreateThread(NULL, 256, CalibrationThread, (LPVOID)NULL, 0, &id);
+                SetThreadPriority(timeInfo.calibrationThread, THREAD_PRIORITY_HIGHEST);
 
-		/*
+                /*
 		 * Wait for the thread just launched to start running,
 		 * and create an exit handler that kills it so that it
 		 * doesn't outlive unloading tclXX.dll
 		 */
 
-		WaitForSingleObject( timeInfo.readyEvent, INFINITE );
-		CloseHandle( timeInfo.readyEvent );
-		Tcl_CreateExitHandler( StopCalibration, (ClientData) NULL );
-	    }
-	    timeInfo.initialized = TRUE;
-	}
-	TclpInitUnlock();
+                WaitForSingleObject(timeInfo.readyEvent, INFINITE);
+                CloseHandle(timeInfo.readyEvent);
+                Tcl_CreateExitHandler(StopCalibration, (ClientData)NULL);
+            }
+            timeInfo.initialized = TRUE;
+        }
+        TclpInitUnlock();
     }
 
-    if ( timeInfo.perfCounterAvailable ) {
-
-	/*
+    if (timeInfo.perfCounterAvailable) {
+        /*
 	 * Query the performance counter and use it to calculate the
 	 * current time.
 	 */
 
-	LARGE_INTEGER curCounter;
-				/* Current performance counter */
+        LARGE_INTEGER curCounter;
+        /* Current performance counter */
 
-	Tcl_WideInt curFileTime;
-				/* Current estimated time, expressed
+        Tcl_WideInt curFileTime;
+        /* Current estimated time, expressed
 				 * as 100-ns ticks since the Windows epoch */
 
-	static LARGE_INTEGER posixEpoch;
-				/* Posix epoch expressed as 100-ns ticks
+        static LARGE_INTEGER posixEpoch;
+        /* Posix epoch expressed as 100-ns ticks
 				 * since the windows epoch */
 
-	Tcl_WideInt usecSincePosixEpoch;
-				/* Current microseconds since Posix epoch */
+        Tcl_WideInt usecSincePosixEpoch;
+        /* Current microseconds since Posix epoch */
 
-	posixEpoch.LowPart = 0xD53E8000;
-	posixEpoch.HighPart = 0x019DB1DE;
+        posixEpoch.LowPart = 0xD53E8000;
+        posixEpoch.HighPart = 0x019DB1DE;
 
-	EnterCriticalSection( &timeInfo.cs );
+        EnterCriticalSection(&timeInfo.cs);
 
-	QueryPerformanceCounter( &curCounter );
+        QueryPerformanceCounter(&curCounter);
 
-	/*
+        /*
 	 * If it appears to be more than 1.1 seconds since the last trip
 	 * through the calibration loop, the performance counter may
 	 * have jumped forward. (See MSDN Knowledge Base article
@@ -390,30 +363,28 @@ Tcl_GetTime(Tcl_Time * timePtr)
 	 * to use it directly. Instead, we must return system time.
 	 * Eventually, the calibration loop should recover.
 	 */
-	if ( curCounter.QuadPart - timeInfo.perfCounterLastCall.QuadPart
-	     < 11 * timeInfo.curCounterFreq.QuadPart / 10 ) {
+        if (curCounter.QuadPart - timeInfo.perfCounterLastCall.QuadPart <
+            11 * timeInfo.curCounterFreq.QuadPart / 10) {
+            curFileTime = timeInfo.fileTimeLastCall.QuadPart +
+                          ((curCounter.QuadPart - timeInfo.perfCounterLastCall.QuadPart) *
+                           10000000 / timeInfo.curCounterFreq.QuadPart);
+            timeInfo.fileTimeLastCall.QuadPart = curFileTime;
+            timeInfo.perfCounterLastCall.QuadPart = curCounter.QuadPart;
+            usecSincePosixEpoch = (curFileTime - posixEpoch.QuadPart) / 10;
+            timePtr->sec = (time_t)(usecSincePosixEpoch / 1000000);
+            timePtr->usec = (unsigned long)(usecSincePosixEpoch % 1000000);
+            useFtime = 0;
+        }
 
-	    curFileTime = timeInfo.fileTimeLastCall.QuadPart
-		+ ( ( curCounter.QuadPart - timeInfo.perfCounterLastCall.QuadPart )
-		    * 10000000 / timeInfo.curCounterFreq.QuadPart );
-	    timeInfo.fileTimeLastCall.QuadPart = curFileTime;
-	    timeInfo.perfCounterLastCall.QuadPart = curCounter.QuadPart;
-	    usecSincePosixEpoch = ( curFileTime - posixEpoch.QuadPart ) / 10;
-	    timePtr->sec = (time_t) ( usecSincePosixEpoch / 1000000 );
-	    timePtr->usec = (unsigned long ) ( usecSincePosixEpoch % 1000000 );
-	    useFtime = 0;
-	}
-
-	LeaveCriticalSection( &timeInfo.cs );
+        LeaveCriticalSection(&timeInfo.cs);
     }
 
-    if ( useFtime ) {
+    if (useFtime) {
+        /* High resolution timer is not available.  Just use ftime */
 
-	/* High resolution timer is not available.  Just use ftime */
-
-	ftime(&t);
-	timePtr->sec = t.time;
-	timePtr->usec = t.millitm * 1000;
+        ftime(&t);
+        timePtr->sec = t.time;
+        timePtr->usec = t.millitm * 1000;
     }
 }
 
@@ -435,14 +406,13 @@ Tcl_GetTime(Tcl_Time * timePtr)
  *----------------------------------------------------------------------
  */
 
-static void
-StopCalibration( ClientData unused )
-				/* Client data is unused */
+static void StopCalibration(ClientData unused)
+/* Client data is unused */
 {
-    SetEvent( timeInfo.exitEvent );
-    WaitForSingleObject( timeInfo.calibrationThread, INFINITE );
-    CloseHandle( timeInfo.exitEvent );
-    CloseHandle( timeInfo.calibrationThread );
+    SetEvent(timeInfo.exitEvent);
+    WaitForSingleObject(timeInfo.calibrationThread, INFINITE);
+    CloseHandle(timeInfo.exitEvent);
+    CloseHandle(timeInfo.calibrationThread);
 }
 
 /*
@@ -462,8 +432,7 @@ StopCalibration( ClientData unused )
  */
 
 #ifndef _LANG
-char *
-TclpGetTZName(int dst)
+char *TclpGetTZName(int dst)
 {
     int len;
     char *zone, *p;
@@ -485,7 +454,7 @@ TclpGetTZName(int dst)
 
     zone = getenv("TZ");
     if (zone != NULL) {
-	/*
+        /*
 	 * TZ is of form "NST-4:30NDT", where "NST" would be the
 	 * name of the standard time zone for this area, "-4:30" is
 	 * the offset from GMT in hours, and "NDT is the name of
@@ -493,46 +462,44 @@ TclpGetTZName(int dst)
 	 * and DST strings are optional.
 	 */
 
-	len = strlen(zone);
-	if (len > 3) {
-	    len = 3;
-	}
-	if (dst != 0) {
-	    /*
+        len = strlen(zone);
+        if (len > 3) {
+            len = 3;
+        }
+        if (dst != 0) {
+            /*
 	     * Skip the offset string and get the DST string.
 	     */
 
-	    p = zone + len;
-	    p += strspn(p, "+-:0123456789");
-	    if (*p != '\0') {
-		zone = p;
-		len = strlen(zone);
-		if (len > 3) {
-		    len = 3;
-		}
-	    }
-	}
-	Tcl_ExternalToUtf(NULL, NULL, zone, len, 0, NULL, name,
-		sizeof(tsdPtr->tzName), NULL, NULL, NULL);
+            p = zone + len;
+            p += strspn(p, "+-:0123456789");
+            if (*p != '\0') {
+                zone = p;
+                len = strlen(zone);
+                if (len > 3) {
+                    len = 3;
+                }
+            }
+        }
+        Tcl_ExternalToUtf(NULL, NULL, zone, len, 0, NULL, name, sizeof(tsdPtr->tzName), NULL, NULL,
+                          NULL);
     }
     if (name[0] == '\0') {
-	if (GetTimeZoneInformation(&tz) == TIME_ZONE_ID_UNKNOWN) {
-	    /*
+        if (GetTimeZoneInformation(&tz) == TIME_ZONE_ID_UNKNOWN) {
+            /*
 	     * MSDN: On NT this is returned if DST is not used in
 	     * the current TZ
 	     */
-	    dst = 0;
-	}
-	encoding = Tcl_GetEncoding(NULL, "unicode");
-	Tcl_ExternalToUtf(NULL, encoding,
-		(char *) ((dst) ? tz.DaylightName : tz.StandardName), -1,
-		0, NULL, name, sizeof(tsdPtr->tzName), NULL, NULL, NULL);
-	Tcl_FreeEncoding(encoding);
+            dst = 0;
+        }
+        encoding = Tcl_GetEncoding(NULL, "unicode");
+        Tcl_ExternalToUtf(NULL, encoding, (char *)((dst) ? tz.DaylightName : tz.StandardName), -1,
+                          0, NULL, name, sizeof(tsdPtr->tzName), NULL, NULL, NULL);
+        Tcl_FreeEncoding(encoding);
     }
     return name;
 }
 #endif
-
 
 #ifndef _LANG
 /*
@@ -553,75 +520,73 @@ TclpGetTZName(int dst)
  *----------------------------------------------------------------------
  */
 
-struct tm *
-TclpGetDate(TclpTime_t t, int useGMT)
+struct tm *TclpGetDate(TclpTime_t t, int useGMT)
 {
-    const time_t *tp = (const time_t *) t;
+    const time_t *tp = (const time_t *)t;
     struct tm *tmPtr;
     long time;
 
     if (!useGMT) {
-	tzset();
+        tzset();
 
-	/*
+        /*
 	 * If we are in the valid range, let the C run-time library
 	 * handle it.  Otherwise we need to fake it.  Note that this
 	 * algorithm ignores daylight savings time before the epoch.
 	 */
 
-	if (*tp >= 0) {
-	    return localtime(tp);
-	}
+        if (*tp >= 0) {
+            return localtime(tp);
+        }
 
-	time = *tp - _timezone;
+        time = *tp - _timezone;
 
-	/*
+        /*
 	 * If we aren't near to overflowing the long, just add the bias and
 	 * use the normal calculation.  Otherwise we will need to adjust
 	 * the result at the end.
 	 */
 
-	if (*tp < (LONG_MAX - 2 * SECSPERDAY)
-		&& *tp > (LONG_MIN + 2 * SECSPERDAY)) {
-	    tmPtr = ComputeGMT(&time);
-	} else {
-	    tmPtr = ComputeGMT(tp);
+        if (*tp < (LONG_MAX - 2 * SECSPERDAY) && *tp > (LONG_MIN + 2 * SECSPERDAY)) {
+            tmPtr = ComputeGMT(&time);
+        } else {
+            tmPtr = ComputeGMT(tp);
 
-	    tzset();
+            tzset();
 
-	    /*
+            /*
 	     * Add the bias directly to the tm structure to avoid overflow.
 	     * Propagate seconds overflow into minutes, hours and days.
 	     */
 
-	    time = tmPtr->tm_sec - _timezone;
-	    tmPtr->tm_sec = (int)(time % 60);
-	    if (tmPtr->tm_sec < 0) {
-		tmPtr->tm_sec += 60;
-		time -= 60;
-	    }
+            time = tmPtr->tm_sec - _timezone;
+            tmPtr->tm_sec = (int)(time % 60);
+            if (tmPtr->tm_sec < 0) {
+                tmPtr->tm_sec += 60;
+                time -= 60;
+            }
 
-	    time = tmPtr->tm_min + time/60;
-	    tmPtr->tm_min = (int)(time % 60);
-	    if (tmPtr->tm_min < 0) {
-		tmPtr->tm_min += 60;
-		time -= 60;
-	    }
+            time = tmPtr->tm_min + time / 60;
+            tmPtr->tm_min = (int)(time % 60);
+            if (tmPtr->tm_min < 0) {
+                tmPtr->tm_min += 60;
+                time -= 60;
+            }
 
-	    time = tmPtr->tm_hour + time/60;
-	    tmPtr->tm_hour = (int)(time % 24);
-	    if (tmPtr->tm_hour < 0) {
-		tmPtr->tm_hour += 24;
-		time -= 24;
-	    }
+            time = tmPtr->tm_hour + time / 60;
+            tmPtr->tm_hour = (int)(time % 24);
+            if (tmPtr->tm_hour < 0) {
+                tmPtr->tm_hour += 24;
+                time -= 24;
+            }
 
-	    time /= 24;
-	    tmPtr->tm_mday += time;
-	    tmPtr->tm_yday += time;
-	    tmPtr->tm_wday = (tmPtr->tm_wday + time) % 7;
-	}
+            time /= 24;
+            tmPtr->tm_mday += time;
+            tmPtr->tm_yday += time;
+            tmPtr->tm_wday = (tmPtr->tm_wday + time) % 7;
+        }
     } else {
-	tmPtr = ComputeGMT(tp);
+        tmPtr = ComputeGMT(tp);
     }
     return tmPtr;
 }
@@ -644,8 +609,7 @@ TclpGetDate(TclpTime_t t, int useGMT)
  *----------------------------------------------------------------------
  */
 
-static struct tm *
-ComputeGMT(const time_t * tp)
+static struct tm *ComputeGMT(const time_t *tp)
 {
     struct tm *tmPtr;
     long tmp, rem;
@@ -667,8 +631,8 @@ ComputeGMT(const time_t * tp)
      */
 
     if (rem < 0) {
-	tmp--;
-	rem += SECSPER4YEAR;
+        tmp--;
+        rem += SECSPER4YEAR;
     }
 
     /*
@@ -679,19 +643,19 @@ ComputeGMT(const time_t * tp)
 
     tmp = (tmp * 4) + 70;
     isLeap = 0;
-    if (rem >= SECSPERYEAR) {			  /* 1971, etc. */
-	tmp++;
-	rem -= SECSPERYEAR;
-	if (rem >= SECSPERYEAR) {		  /* 1972, etc. */
-	    tmp++;
-	    rem -= SECSPERYEAR;
-	    if (rem >= SECSPERYEAR + SECSPERDAY) { /* 1973, etc. */
-		tmp++;
-		rem -= SECSPERYEAR + SECSPERDAY;
-	    } else {
-		isLeap = 1;
-	    }
-	}
+    if (rem >= SECSPERYEAR) { /* 1971, etc. */
+        tmp++;
+        rem -= SECSPERYEAR;
+        if (rem >= SECSPERYEAR) { /* 1972, etc. */
+            tmp++;
+            rem -= SECSPERYEAR;
+            if (rem >= SECSPERYEAR + SECSPERDAY) { /* 1973, etc. */
+                tmp++;
+                rem -= SECSPERYEAR + SECSPERDAY;
+            } else {
+                isLeap = 1;
+            }
+        }
     }
     tmPtr->tm_year = tmp;
 
@@ -728,11 +692,11 @@ ComputeGMT(const time_t * tp)
 
     tmPtr->tm_wday = (*tp / SECSPERDAY) + 4;
     if ((*tp % SECSPERDAY) < 0) {
-	tmPtr->tm_wday--;
+        tmPtr->tm_wday--;
     }
     tmPtr->tm_wday %= 7;
     if (tmPtr->tm_wday < 0) {
-	tmPtr->tm_wday += 7;
+        tmPtr->tm_wday += 7;
     }
 
     return tmPtr;
@@ -764,46 +728,43 @@ ComputeGMT(const time_t * tp)
  *----------------------------------------------------------------------
  */
 
-static DWORD WINAPI
-CalibrationThread( LPVOID arg )
+static DWORD WINAPI CalibrationThread(LPVOID arg)
 {
     FILETIME curFileTime;
     DWORD waitResult;
 
     /* Get initial system time and performance counter */
 
-    GetSystemTimeAsFileTime( &curFileTime );
-    QueryPerformanceCounter( &timeInfo.perfCounterLastCall );
-    QueryPerformanceFrequency( &timeInfo.curCounterFreq );
+    GetSystemTimeAsFileTime(&curFileTime);
+    QueryPerformanceCounter(&timeInfo.perfCounterLastCall);
+    QueryPerformanceFrequency(&timeInfo.curCounterFreq);
     timeInfo.fileTimeLastCall.LowPart = curFileTime.dwLowDateTime;
     timeInfo.fileTimeLastCall.HighPart = curFileTime.dwHighDateTime;
 
-    ResetCounterSamples( timeInfo.fileTimeLastCall.QuadPart,
-			 timeInfo.perfCounterLastCall.QuadPart,
-			 timeInfo.curCounterFreq.QuadPart );
+    ResetCounterSamples(timeInfo.fileTimeLastCall.QuadPart, timeInfo.perfCounterLastCall.QuadPart,
+                        timeInfo.curCounterFreq.QuadPart);
 
     /*
      * Wake up the calling thread.  When it wakes up, it will release the
      * initialization lock.
      */
 
-    SetEvent( timeInfo.readyEvent );
+    SetEvent(timeInfo.readyEvent);
 
     /* Run the calibration once a second */
 
-    for ( ; ; ) {
+    for (;;) {
+        /* If the exitEvent is set, break out of the loop. */
 
-	/* If the exitEvent is set, break out of the loop. */
-
-	waitResult = WaitForSingleObjectEx(timeInfo.exitEvent, 1000, FALSE);
-	if ( waitResult == WAIT_OBJECT_0 ) {
-	    break;
-	}
-	UpdateTimeEachSecond();
+        waitResult = WaitForSingleObjectEx(timeInfo.exitEvent, 1000, FALSE);
+        if (waitResult == WAIT_OBJECT_0) {
+            break;
+        }
+        UpdateTimeEachSecond();
     }
 
     /* lint */
-    return (DWORD) 0;
+    return (DWORD)0;
 }
 
 /*
@@ -826,40 +787,38 @@ CalibrationThread( LPVOID arg )
  *----------------------------------------------------------------------
  */
 
-static void
-UpdateTimeEachSecond()
+static void UpdateTimeEachSecond()
 {
-
     LARGE_INTEGER curPerfCounter;
-				/* Current value returned from
+    /* Current value returned from
 				 * QueryPerformanceCounter */
 
-    FILETIME curSysTime;	/* Current system time */
+    FILETIME curSysTime; /* Current system time */
 
-    LARGE_INTEGER curFileTime;	/* File time at the time this callback
+    LARGE_INTEGER curFileTime; /* File time at the time this callback
 				 * was scheduled. */
 
-    Tcl_WideInt estFreq;	/* Estimated perf counter frequency */
+    Tcl_WideInt estFreq; /* Estimated perf counter frequency */
 
-    Tcl_WideInt vt0;		/* Tcl time right now */
-    Tcl_WideInt vt1;		/* Tcl time one second from now */
+    Tcl_WideInt vt0; /* Tcl time right now */
+    Tcl_WideInt vt1; /* Tcl time one second from now */
 
-    Tcl_WideInt tdiff;		/* Difference between system clock and
+    Tcl_WideInt tdiff; /* Difference between system clock and
 				 * Tcl time. */
 
-    Tcl_WideInt driftFreq;	/* Frequency needed to drift virtual time
+    Tcl_WideInt driftFreq; /* Frequency needed to drift virtual time
 				 * into step over 1 second */
 
     /*
      * Sample performance counter and system time.
      */
 
-    QueryPerformanceCounter( &curPerfCounter );
-    GetSystemTimeAsFileTime( &curSysTime );
+    QueryPerformanceCounter(&curPerfCounter);
+    GetSystemTimeAsFileTime(&curSysTime);
     curFileTime.LowPart = curSysTime.dwLowDateTime;
     curFileTime.HighPart = curSysTime.dwHighDateTime;
 
-    EnterCriticalSection( &timeInfo.cs );
+    EnterCriticalSection(&timeInfo.cs);
 
     /*
      * Several things may have gone wrong here that have to
@@ -879,8 +838,7 @@ UpdateTimeEachSecond()
      * and estimate the performance counter frequency.
      */
 
-    estFreq = AccumulateSample( curPerfCounter.QuadPart,
-				(Tcl_WideUInt) curFileTime.QuadPart );
+    estFreq = AccumulateSample(curPerfCounter.QuadPart, (Tcl_WideUInt)curFileTime.QuadPart);
 
     /*
      * We want to adjust things so that time appears to be continuous.
@@ -899,10 +857,9 @@ UpdateTimeEachSecond()
      * place is estFreq * 20000000 / ( vt1 - vt0 )
      */
 
-    vt0 = 10000000 * ( curPerfCounter.QuadPart
-		       - timeInfo.perfCounterLastCall.QuadPart )
-	/ timeInfo.curCounterFreq.QuadPart
-	+ timeInfo.fileTimeLastCall.QuadPart;
+    vt0 = 10000000 * (curPerfCounter.QuadPart - timeInfo.perfCounterLastCall.QuadPart) /
+              timeInfo.curCounterFreq.QuadPart +
+          timeInfo.fileTimeLastCall.QuadPart;
     vt1 = 20000000 + curFileTime.QuadPart;
 
     /*
@@ -913,25 +870,24 @@ UpdateTimeEachSecond()
      */
 
     tdiff = vt0 - curFileTime.QuadPart;
-    if ( tdiff > 10000000 || tdiff < -10000000 ) {
-	timeInfo.fileTimeLastCall.QuadPart = curFileTime.QuadPart;
-	timeInfo.curCounterFreq.QuadPart = estFreq;
+    if (tdiff > 10000000 || tdiff < -10000000) {
+        timeInfo.fileTimeLastCall.QuadPart = curFileTime.QuadPart;
+        timeInfo.curCounterFreq.QuadPart = estFreq;
     } else {
-	driftFreq = estFreq * 20000000 / ( vt1 - vt0 );
-	if ( driftFreq > 1003 * estFreq / 1000 ) {
-	    driftFreq = 1003 * estFreq / 1000;
-	}
-	if ( driftFreq < 997 * estFreq / 1000 ) {
-	    driftFreq = 997 * estFreq / 1000;
-	}
-	timeInfo.fileTimeLastCall.QuadPart = vt0;
-	timeInfo.curCounterFreq.QuadPart = driftFreq;
+        driftFreq = estFreq * 20000000 / (vt1 - vt0);
+        if (driftFreq > 1003 * estFreq / 1000) {
+            driftFreq = 1003 * estFreq / 1000;
+        }
+        if (driftFreq < 997 * estFreq / 1000) {
+            driftFreq = 997 * estFreq / 1000;
+        }
+        timeInfo.fileTimeLastCall.QuadPart = vt0;
+        timeInfo.curCounterFreq.QuadPart = driftFreq;
     }
 
     timeInfo.perfCounterLastCall.QuadPart = curPerfCounter.QuadPart;
 
-    LeaveCriticalSection( &timeInfo.cs );
-
+    LeaveCriticalSection(&timeInfo.cs);
 }
 
 /*
@@ -953,20 +909,19 @@ UpdateTimeEachSecond()
  *----------------------------------------------------------------------
  */
 
-static void
-ResetCounterSamples( Tcl_WideUInt fileTime,
-				/* Current file time */
-		     Tcl_WideInt perfCounter,
-				/* Current performance counter */
-		     Tcl_WideInt perfFreq )
-				/* Target performance frequency */
+static void ResetCounterSamples(Tcl_WideUInt fileTime,
+                                /* Current file time */
+                                Tcl_WideInt perfCounter,
+                                /* Current performance counter */
+                                Tcl_WideInt perfFreq)
+/* Target performance frequency */
 {
     int i;
-    for ( i = SAMPLES-1; i >= 0; --i ) {
-	timeInfo.perfCounterSample[i] = perfCounter;
-	timeInfo.fileTimeSample[i] = fileTime;
-	perfCounter -= perfFreq;
-	fileTime -= 10000000;
+    for (i = SAMPLES - 1; i >= 0; --i) {
+        timeInfo.perfCounterSample[i] = perfCounter;
+        timeInfo.fileTimeSample[i] = fileTime;
+        perfCounter -= perfFreq;
+        fileTime -= 10000000;
     }
     timeInfo.sampleNo = 0;
 }
@@ -998,68 +953,58 @@ ResetCounterSamples( Tcl_WideUInt fileTime,
  * probably run slow in the first case).
  */
 
-static Tcl_WideInt
-AccumulateSample( Tcl_WideInt perfCounter,
-		  Tcl_WideUInt fileTime )
+static Tcl_WideInt AccumulateSample(Tcl_WideInt perfCounter, Tcl_WideUInt fileTime)
 {
-    Tcl_WideUInt workFTSample;	/* File time sample being removed
+    Tcl_WideUInt workFTSample; /* File time sample being removed
 				 * from or added to the circular buffer */
 
-    Tcl_WideInt workPCSample;	/* Performance counter sample being
+    Tcl_WideInt workPCSample; /* Performance counter sample being
 				 * removed from or added to the circular
 				 * buffer */
 
-    Tcl_WideUInt lastFTSample;	/* Last file time sample recorded */
+    Tcl_WideUInt lastFTSample; /* Last file time sample recorded */
 
-    Tcl_WideInt lastPCSample;	/* Last performance counter sample recorded */
+    Tcl_WideInt lastPCSample; /* Last performance counter sample recorded */
 
-    Tcl_WideInt FTdiff;		/* Difference between last FT and current */
+    Tcl_WideInt FTdiff; /* Difference between last FT and current */
 
-    Tcl_WideInt PCdiff;		/* Difference between last PC and current */
+    Tcl_WideInt PCdiff; /* Difference between last PC and current */
 
-    Tcl_WideInt estFreq;	/* Estimated performance counter frequency */
+    Tcl_WideInt estFreq; /* Estimated performance counter frequency */
 
     /* Test for jumps and reset the samples if we have one. */
 
-    if ( timeInfo.sampleNo == 0 ) {
-	lastPCSample = timeInfo.perfCounterSample[ timeInfo.sampleNo
-						   + SAMPLES - 1 ];
-	lastFTSample = timeInfo.fileTimeSample[ timeInfo.sampleNo
-						+ SAMPLES - 1 ];
+    if (timeInfo.sampleNo == 0) {
+        lastPCSample = timeInfo.perfCounterSample[timeInfo.sampleNo + SAMPLES - 1];
+        lastFTSample = timeInfo.fileTimeSample[timeInfo.sampleNo + SAMPLES - 1];
     } else {
-	lastPCSample = timeInfo.perfCounterSample[ timeInfo.sampleNo - 1 ];
-	lastFTSample = timeInfo.fileTimeSample[ timeInfo.sampleNo - 1 ];
+        lastPCSample = timeInfo.perfCounterSample[timeInfo.sampleNo - 1];
+        lastFTSample = timeInfo.fileTimeSample[timeInfo.sampleNo - 1];
     }
     PCdiff = perfCounter - lastPCSample;
     FTdiff = fileTime - lastFTSample;
-    if ( PCdiff < timeInfo.nominalFreq.QuadPart * 9 / 10
-	 || PCdiff > timeInfo.nominalFreq.QuadPart * 11 / 10
-	 || FTdiff < 9000000
-	 || FTdiff > 11000000 ) {
-	ResetCounterSamples( fileTime, perfCounter,
-			     timeInfo.nominalFreq.QuadPart );
-	return timeInfo.nominalFreq.QuadPart;
+    if (PCdiff < timeInfo.nominalFreq.QuadPart * 9 / 10 ||
+        PCdiff > timeInfo.nominalFreq.QuadPart * 11 / 10 || FTdiff < 9000000 || FTdiff > 11000000) {
+        ResetCounterSamples(fileTime, perfCounter, timeInfo.nominalFreq.QuadPart);
+        return timeInfo.nominalFreq.QuadPart;
 
     } else {
+        /* Estimate the frequency */
 
-	/* Estimate the frequency */
+        workPCSample = timeInfo.perfCounterSample[timeInfo.sampleNo];
+        workFTSample = timeInfo.fileTimeSample[timeInfo.sampleNo];
+        estFreq = 10000000 * (perfCounter - workPCSample) / (fileTime - workFTSample);
+        timeInfo.perfCounterSample[timeInfo.sampleNo] = perfCounter;
+        timeInfo.fileTimeSample[timeInfo.sampleNo] = (Tcl_WideInt)fileTime;
 
-	workPCSample = timeInfo.perfCounterSample[ timeInfo.sampleNo ];
-	workFTSample = timeInfo.fileTimeSample[ timeInfo.sampleNo ];
-	estFreq = 10000000 * ( perfCounter - workPCSample )
-	    / ( fileTime - workFTSample );
-	timeInfo.perfCounterSample[ timeInfo.sampleNo ] = perfCounter;
-	timeInfo.fileTimeSample[ timeInfo.sampleNo ] = (Tcl_WideInt) fileTime;
+        /* Advance the sample number */
 
-	/* Advance the sample number */
+        if (++timeInfo.sampleNo >= SAMPLES) {
+            timeInfo.sampleNo = 0;
+        }
 
-	if ( ++timeInfo.sampleNo >= SAMPLES ) {
-	    timeInfo.sampleNo = 0;
-	}
-
-	return estFreq;
+        return estFreq;
     }
 }
 
 #endif
-

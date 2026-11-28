@@ -5,11 +5,11 @@ package Tk::Message;
 use strict;
 
 use vars qw($VERSION);
-$VERSION = '4.006'; # $Id: //depot/Tkutf8/Tk/Message.pm#6 $
+$VERSION = '4.006';    # $Id: //depot/Tkutf8/Tk/Message.pm#6 $
 
 require Tk::Widget;
 
-use base  qw(Tk::Widget);
+use base qw(Tk::Widget);
 
 Construct Tk::Widget 'Message';
 

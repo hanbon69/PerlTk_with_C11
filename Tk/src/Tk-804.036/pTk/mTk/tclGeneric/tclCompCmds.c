@@ -21,17 +21,17 @@
  * Prototypes for procedures defined later in this file:
  */
 
-static ClientData	DupForeachInfo _ANSI_ARGS_((ClientData clientData));
-static void		FreeForeachInfo _ANSI_ARGS_((ClientData clientData));
-static int		TclPushVarName _ANSI_ARGS_((Tcl_Interp *interp,
-	Tcl_Token *varTokenPtr, CompileEnv *envPtr, int flags,
-	int *localIndexPtr, int *simpleVarNamePtr, int *isScalarPtr));
+static ClientData DupForeachInfo _ANSI_ARGS_((ClientData clientData));
+static void FreeForeachInfo _ANSI_ARGS_((ClientData clientData));
+static int TclPushVarName _ANSI_ARGS_((Tcl_Interp * interp, Tcl_Token *varTokenPtr,
+                                       CompileEnv *envPtr, int flags, int *localIndexPtr,
+                                       int *simpleVarNamePtr, int *isScalarPtr));
 
 /*
  * Flags bits used by TclPushVarName.
  */
 
-#define TCL_CREATE_VAR     1 /* Create a compiled local if none is found */
+#define TCL_CREATE_VAR 1     /* Create a compiled local if none is found */
 #define TCL_NO_LARGE_INDEX 2 /* Do not return localIndex value > 255 */
 
 /*
@@ -39,9 +39,9 @@ static int		TclPushVarName _ANSI_ARGS_((Tcl_Interp *interp,
  */
 
 AuxDataType tclForeachInfoType = {
-    "ForeachInfo",				/* name */
-    DupForeachInfo,				/* dupProc */
-    FreeForeachInfo				/* freeProc */
+    "ForeachInfo",  /* name */
+    DupForeachInfo, /* dupProc */
+    FreeForeachInfo /* freeProc */
 };
 
 /*
@@ -67,8 +67,7 @@ AuxDataType tclForeachInfoType = {
  *----------------------------------------------------------------------
  */
 
-int
-TclCompileAppendCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envPtr)
+int TclCompileAppendCmd(Tcl_Interp *interp, Tcl_Parse *parsePtr, CompileEnv *envPtr)
 {
     Tcl_Token *varTokenPtr, *valueTokenPtr;
     int simpleVarName, isScalar, localIndex, numWords;
@@ -76,18 +75,17 @@ TclCompileAppendCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envP
 
     numWords = parsePtr->numWords;
     if (numWords == 1) {
-	Tcl_ResetResult(interp);
-	Tcl_AppendToObj(Tcl_GetObjResult(interp),
-		"wrong # args: should be \"append varName ?value value ...?\"",
-		-1);
-	return TCL_ERROR;
+        Tcl_ResetResult(interp);
+        Tcl_AppendToObj(Tcl_GetObjResult(interp),
+                        "wrong # args: should be \"append varName ?value value ...?\"", -1);
+        return TCL_ERROR;
     } else if (numWords == 2) {
-	/*
+        /*
 	 * append varName === set varName
 	 */
         return TclCompileSetCmd(interp, parsePtr, envPtr);
     } else if (numWords > 3) {
-	/*
+        /*
 	 * APPEND instructions currently only handle one value
 	 */
         return TCL_OUT_LINE_COMPILE;
@@ -101,13 +99,12 @@ TclCompileAppendCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envP
      * namespace qualifiers.
      */
 
-    varTokenPtr = parsePtr->tokenPtr
-	    + (parsePtr->tokenPtr->numComponents + 1);
+    varTokenPtr = parsePtr->tokenPtr + (parsePtr->tokenPtr->numComponents + 1);
 
-    code = TclPushVarName(interp, varTokenPtr, envPtr, TCL_CREATE_VAR,
-	    &localIndex, &simpleVarName, &isScalar);
+    code = TclPushVarName(interp, varTokenPtr, envPtr, TCL_CREATE_VAR, &localIndex, &simpleVarName,
+                          &isScalar);
     if (code != TCL_OK) {
-	goto done;
+        goto done;
     }
 
     /*
@@ -117,17 +114,18 @@ TclCompileAppendCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envP
      */
 
     if (numWords > 2) {
-	valueTokenPtr = varTokenPtr + (varTokenPtr->numComponents + 1);
-	if (valueTokenPtr->type == TCL_TOKEN_SIMPLE_WORD) {
-	    TclEmitPush(TclRegisterNewLiteral(envPtr,
-		    valueTokenPtr[1].start, valueTokenPtr[1].size), envPtr);
-	} else {
-	    code = TclCompileTokens(interp, valueTokenPtr+1,
-	            valueTokenPtr->numComponents, envPtr);
-	    if (code != TCL_OK) {
-		goto done;
-	    }
-	}
+        valueTokenPtr = varTokenPtr + (varTokenPtr->numComponents + 1);
+        if (valueTokenPtr->type == TCL_TOKEN_SIMPLE_WORD) {
+            TclEmitPush(
+                TclRegisterNewLiteral(envPtr, valueTokenPtr[1].start, valueTokenPtr[1].size),
+                envPtr);
+        } else {
+            code =
+                TclCompileTokens(interp, valueTokenPtr + 1, valueTokenPtr->numComponents, envPtr);
+            if (code != TCL_OK) {
+                goto done;
+            }
+        }
     }
 
     /*
@@ -135,32 +133,32 @@ TclCompileAppendCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envP
      */
 
     if (simpleVarName) {
-	if (isScalar) {
-	    if (localIndex >= 0) {
-		if (localIndex <= 255) {
-		    TclEmitInstInt1(INST_APPEND_SCALAR1, localIndex, envPtr);
-		} else {
-		    TclEmitInstInt4(INST_APPEND_SCALAR4, localIndex, envPtr);
-		}
-	    } else {
-		TclEmitOpcode(INST_APPEND_STK, envPtr);
-	    }
-	} else {
-	    if (localIndex >= 0) {
-		if (localIndex <= 255) {
-		    TclEmitInstInt1(INST_APPEND_ARRAY1, localIndex, envPtr);
-		} else {
-		    TclEmitInstInt4(INST_APPEND_ARRAY4, localIndex, envPtr);
-		}
-	    } else {
-		TclEmitOpcode(INST_APPEND_ARRAY_STK, envPtr);
-	    }
-	}
+        if (isScalar) {
+            if (localIndex >= 0) {
+                if (localIndex <= 255) {
+                    TclEmitInstInt1(INST_APPEND_SCALAR1, localIndex, envPtr);
+                } else {
+                    TclEmitInstInt4(INST_APPEND_SCALAR4, localIndex, envPtr);
+                }
+            } else {
+                TclEmitOpcode(INST_APPEND_STK, envPtr);
+            }
+        } else {
+            if (localIndex >= 0) {
+                if (localIndex <= 255) {
+                    TclEmitInstInt1(INST_APPEND_ARRAY1, localIndex, envPtr);
+                } else {
+                    TclEmitInstInt4(INST_APPEND_ARRAY4, localIndex, envPtr);
+                }
+            } else {
+                TclEmitOpcode(INST_APPEND_ARRAY_STK, envPtr);
+            }
+        }
     } else {
-	TclEmitOpcode(INST_APPEND_STK, envPtr);
+        TclEmitOpcode(INST_APPEND_STK, envPtr);
     }
 
-    done:
+done:
     return code;
 }
 
@@ -183,14 +181,12 @@ TclCompileAppendCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envP
  *----------------------------------------------------------------------
  */
 
-int
-TclCompileBreakCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envPtr)
+int TclCompileBreakCmd(Tcl_Interp *interp, Tcl_Parse *parsePtr, CompileEnv *envPtr)
 {
     if (parsePtr->numWords != 1) {
-	Tcl_ResetResult(interp);
-	Tcl_AppendToObj(Tcl_GetObjResult(interp),
-	        "wrong # args: should be \"break\"", -1);
-	return TCL_ERROR;
+        Tcl_ResetResult(interp);
+        Tcl_AppendToObj(Tcl_GetObjResult(interp), "wrong # args: should be \"break\"", -1);
+        return TCL_ERROR;
     }
 
     /*
@@ -224,8 +220,7 @@ TclCompileBreakCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envPt
  *----------------------------------------------------------------------
  */
 
-int
-TclCompileCatchCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envPtr)
+int TclCompileCatchCmd(Tcl_Interp *interp, Tcl_Parse *parsePtr, CompileEnv *envPtr)
 {
     JumpFixup jumpFixup;
     Tcl_Token *cmdTokenPtr, *nameTokenPtr;
@@ -235,10 +230,10 @@ TclCompileCatchCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envPt
     int savedStackDepth = envPtr->currStackDepth;
 
     if ((parsePtr->numWords != 2) && (parsePtr->numWords != 3)) {
-	Tcl_ResetResult(interp);
-	Tcl_AppendToObj(Tcl_GetObjResult(interp),
-	        "wrong # args: should be \"catch command ?varName?\"", -1);
-	return TCL_ERROR;
+        Tcl_ResetResult(interp);
+        Tcl_AppendToObj(Tcl_GetObjResult(interp),
+                        "wrong # args: should be \"catch command ?varName?\"", -1);
+        return TCL_ERROR;
     }
 
     /*
@@ -248,7 +243,7 @@ TclCompileCatchCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envPt
      */
 
     if ((parsePtr->numWords == 3) && (envPtr->procPtr == NULL)) {
-	return TCL_OUT_LINE_COMPILE;
+        return TCL_OUT_LINE_COMPILE;
     }
 
     /*
@@ -257,22 +252,21 @@ TclCompileCatchCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envPt
      */
 
     localIndex = -1;
-    cmdTokenPtr = parsePtr->tokenPtr
-	    + (parsePtr->tokenPtr->numComponents + 1);
+    cmdTokenPtr = parsePtr->tokenPtr + (parsePtr->tokenPtr->numComponents + 1);
     if (parsePtr->numWords == 3) {
-	nameTokenPtr = cmdTokenPtr + (cmdTokenPtr->numComponents + 1);
-	if (nameTokenPtr->type == TCL_TOKEN_SIMPLE_WORD) {
-	    name = nameTokenPtr[1].start;
-	    nameChars = nameTokenPtr[1].size;
-	    if (!TclIsLocalScalar(name, nameChars)) {
-		return TCL_OUT_LINE_COMPILE;
-	    }
-	    localIndex = TclFindCompiledLocal(nameTokenPtr[1].start,
-		    nameTokenPtr[1].size, /*create*/ 1,
-		    /*flags*/ VAR_SCALAR, envPtr->procPtr);
-	} else {
-	   return TCL_OUT_LINE_COMPILE;
-	}
+        nameTokenPtr = cmdTokenPtr + (cmdTokenPtr->numComponents + 1);
+        if (nameTokenPtr->type == TCL_TOKEN_SIMPLE_WORD) {
+            name = nameTokenPtr[1].start;
+            nameChars = nameTokenPtr[1].size;
+            if (!TclIsLocalScalar(name, nameChars)) {
+                return TCL_OUT_LINE_COMPILE;
+            }
+            localIndex =
+                TclFindCompiledLocal(nameTokenPtr[1].start, nameTokenPtr[1].size, /*create*/ 1,
+                                     /*flags*/ VAR_SCALAR, envPtr->procPtr);
+        } else {
+            return TCL_OUT_LINE_COMPILE;
+        }
     }
 
     /*
@@ -281,8 +275,7 @@ TclCompileCatchCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envPt
      */
 
     envPtr->exceptDepth++;
-    envPtr->maxExceptDepth =
-	TclMax(envPtr->exceptDepth, envPtr->maxExceptDepth);
+    envPtr->maxExceptDepth = TclMax(envPtr->exceptDepth, envPtr->maxExceptDepth);
     range = TclCreateExceptRange(CATCH_EXCEPTION_RANGE, envPtr);
     TclEmitInstInt4(INST_BEGIN_CATCH4, range, envPtr);
 
@@ -297,22 +290,21 @@ TclCompileCatchCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envPt
      */
 
     if (cmdTokenPtr->type == TCL_TOKEN_SIMPLE_WORD) {
-	startOffset = (envPtr->codeNext - envPtr->codeStart);
-	code = TclCompileCmdWord(interp, cmdTokenPtr+1, 1, envPtr);
+        startOffset = (envPtr->codeNext - envPtr->codeStart);
+        code = TclCompileCmdWord(interp, cmdTokenPtr + 1, 1, envPtr);
     } else {
-	code = TclCompileTokens(interp, cmdTokenPtr+1,
-	        cmdTokenPtr->numComponents, envPtr);
-	startOffset = (envPtr->codeNext - envPtr->codeStart);
-	TclEmitOpcode(INST_EVAL_STK, envPtr);
+        code = TclCompileTokens(interp, cmdTokenPtr + 1, cmdTokenPtr->numComponents, envPtr);
+        startOffset = (envPtr->codeNext - envPtr->codeStart);
+        TclEmitOpcode(INST_EVAL_STK, envPtr);
     }
     envPtr->exceptArrayPtr[range].codeOffset = startOffset;
 
     if (code != TCL_OK) {
-	code = TCL_OUT_LINE_COMPILE;
-	goto done;
+        code = TCL_OUT_LINE_COMPILE;
+        goto done;
     }
     envPtr->exceptArrayPtr[range].numCodeBytes =
-	    (envPtr->codeNext - envPtr->codeStart) - startOffset;
+        (envPtr->codeNext - envPtr->codeStart) - startOffset;
 
     /*
      * The "no errors" epilogue code: store the body's result into the
@@ -321,11 +313,11 @@ TclCompileCatchCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envPt
      */
 
     if (localIndex != -1) {
-	if (localIndex <= 255) {
-	    TclEmitInstInt1(INST_STORE_SCALAR1, localIndex, envPtr);
-	} else {
-	    TclEmitInstInt4(INST_STORE_SCALAR4, localIndex, envPtr);
-	}
+        if (localIndex <= 255) {
+            TclEmitInstInt1(INST_STORE_SCALAR1, localIndex, envPtr);
+        } else {
+            TclEmitInstInt4(INST_STORE_SCALAR4, localIndex, envPtr);
+        }
     }
     TclEmitOpcode(INST_POP, envPtr);
     TclEmitPush(TclRegisterNewLiteral(envPtr, "0", 1), envPtr);
@@ -338,33 +330,30 @@ TclCompileCatchCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envPt
      */
 
     envPtr->currStackDepth = savedStackDepth;
-    envPtr->exceptArrayPtr[range].catchOffset =
-	    (envPtr->codeNext - envPtr->codeStart);
+    envPtr->exceptArrayPtr[range].catchOffset = (envPtr->codeNext - envPtr->codeStart);
     if (localIndex != -1) {
-	TclEmitOpcode(INST_PUSH_RESULT, envPtr);
-	if (localIndex <= 255) {
-	    TclEmitInstInt1(INST_STORE_SCALAR1, localIndex, envPtr);
-	} else {
-	    TclEmitInstInt4(INST_STORE_SCALAR4, localIndex, envPtr);
-	}
-	TclEmitOpcode(INST_POP, envPtr);
+        TclEmitOpcode(INST_PUSH_RESULT, envPtr);
+        if (localIndex <= 255) {
+            TclEmitInstInt1(INST_STORE_SCALAR1, localIndex, envPtr);
+        } else {
+            TclEmitInstInt4(INST_STORE_SCALAR4, localIndex, envPtr);
+        }
+        TclEmitOpcode(INST_POP, envPtr);
     }
     TclEmitOpcode(INST_PUSH_RETURN_CODE, envPtr);
-
 
     /*
      * Update the target of the jump after the "no errors" code, then emit
      * an endCatch instruction at the end of the catch command.
      */
 
-    jumpDist = (envPtr->codeNext - envPtr->codeStart)
-	    - jumpFixup.codeOffset;
+    jumpDist = (envPtr->codeNext - envPtr->codeStart) - jumpFixup.codeOffset;
     if (TclFixupForwardJump(envPtr, &jumpFixup, jumpDist, 127)) {
-	panic("TclCompileCatchCmd: bad jump distance %d\n", jumpDist);
+        panic("TclCompileCatchCmd: bad jump distance %d\n", jumpDist);
     }
     TclEmitOpcode(INST_END_CATCH, envPtr);
 
-    done:
+done:
     envPtr->currStackDepth = savedStackDepth + 1;
     envPtr->exceptDepth--;
     return code;
@@ -389,18 +378,16 @@ TclCompileCatchCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envPt
  *----------------------------------------------------------------------
  */
 
-int
-TclCompileContinueCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envPtr)
+int TclCompileContinueCmd(Tcl_Interp *interp, Tcl_Parse *parsePtr, CompileEnv *envPtr)
 {
     /*
      * There should be no argument after the "continue".
      */
 
     if (parsePtr->numWords != 1) {
-	Tcl_ResetResult(interp);
-	Tcl_AppendToObj(Tcl_GetObjResult(interp),
-	        "wrong # args: should be \"continue\"", -1);
-	return TCL_ERROR;
+        Tcl_ResetResult(interp);
+        Tcl_AppendToObj(Tcl_GetObjResult(interp), "wrong # args: should be \"continue\"", -1);
+        return TCL_ERROR;
     }
 
     /*
@@ -430,22 +417,19 @@ TclCompileContinueCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * en
  *----------------------------------------------------------------------
  */
 
-int
-TclCompileExprCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envPtr)
+int TclCompileExprCmd(Tcl_Interp *interp, Tcl_Parse *parsePtr, CompileEnv *envPtr)
 {
     Tcl_Token *firstWordPtr;
 
     if (parsePtr->numWords == 1) {
-	Tcl_ResetResult(interp);
-	Tcl_AppendToObj(Tcl_GetObjResult(interp),
-	        "wrong # args: should be \"expr arg ?arg ...?\"", -1);
+        Tcl_ResetResult(interp);
+        Tcl_AppendToObj(Tcl_GetObjResult(interp), "wrong # args: should be \"expr arg ?arg ...?\"",
+                        -1);
         return TCL_ERROR;
     }
 
-    firstWordPtr = parsePtr->tokenPtr
-	    + (parsePtr->tokenPtr->numComponents + 1);
-    return TclCompileExprWords(interp, firstWordPtr, (parsePtr->numWords-1),
-	    envPtr);
+    firstWordPtr = parsePtr->tokenPtr + (parsePtr->tokenPtr->numComponents + 1);
+    return TclCompileExprWords(interp, firstWordPtr, (parsePtr->numWords - 1), envPtr);
 }
 
 /*
@@ -466,8 +450,7 @@ TclCompileExprCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envPtr
  *
  *----------------------------------------------------------------------
  */
-int
-TclCompileForCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envPtr)
+int TclCompileForCmd(Tcl_Interp *interp, Tcl_Parse *parsePtr, CompileEnv *envPtr)
 {
     Tcl_Token *startTokenPtr, *testTokenPtr, *nextTokenPtr, *bodyTokenPtr;
     JumpFixup jumpEvalCondFixup;
@@ -477,10 +460,10 @@ TclCompileForCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envPtr)
     int savedStackDepth = envPtr->currStackDepth;
 
     if (parsePtr->numWords != 5) {
-	Tcl_ResetResult(interp);
-	Tcl_AppendToObj(Tcl_GetObjResult(interp),
-	        "wrong # args: should be \"for start test next command\"", -1);
-	return TCL_ERROR;
+        Tcl_ResetResult(interp);
+        Tcl_AppendToObj(Tcl_GetObjResult(interp),
+                        "wrong # args: should be \"for start test next command\"", -1);
+        return TCL_ERROR;
     }
 
     /*
@@ -489,11 +472,10 @@ TclCompileForCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envPtr)
      * execute or execute forever, as in "for {} "$x > 5" {incr x} {}".
      */
 
-    startTokenPtr = parsePtr->tokenPtr
-	    + (parsePtr->tokenPtr->numComponents + 1);
+    startTokenPtr = parsePtr->tokenPtr + (parsePtr->tokenPtr->numComponents + 1);
     testTokenPtr = startTokenPtr + (startTokenPtr->numComponents + 1);
     if (testTokenPtr->type != TCL_TOKEN_SIMPLE_WORD) {
-	return TCL_OUT_LINE_COMPILE;
+        return TCL_OUT_LINE_COMPILE;
     }
 
     /*
@@ -503,9 +485,9 @@ TclCompileForCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envPtr)
 
     nextTokenPtr = testTokenPtr + (testTokenPtr->numComponents + 1);
     bodyTokenPtr = nextTokenPtr + (nextTokenPtr->numComponents + 1);
-    if ((nextTokenPtr->type != TCL_TOKEN_SIMPLE_WORD)
-	    || (bodyTokenPtr->type != TCL_TOKEN_SIMPLE_WORD)) {
-	return TCL_OUT_LINE_COMPILE;
+    if ((nextTokenPtr->type != TCL_TOKEN_SIMPLE_WORD) ||
+        (bodyTokenPtr->type != TCL_TOKEN_SIMPLE_WORD)) {
+        return TCL_OUT_LINE_COMPILE;
     }
 
     /*
@@ -515,8 +497,7 @@ TclCompileForCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envPtr)
      */
 
     envPtr->exceptDepth++;
-    envPtr->maxExceptDepth =
-	    TclMax(envPtr->exceptDepth, envPtr->maxExceptDepth);
+    envPtr->maxExceptDepth = TclMax(envPtr->exceptDepth, envPtr->maxExceptDepth);
     bodyRange = TclCreateExceptRange(LOOP_EXCEPTION_RANGE, envPtr);
     nextRange = TclCreateExceptRange(LOOP_EXCEPTION_RANGE, envPtr);
 
@@ -524,14 +505,12 @@ TclCompileForCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envPtr)
      * Inline compile the initial command.
      */
 
-    code = TclCompileCmdWord(interp, startTokenPtr+1,
-	    startTokenPtr->numComponents, envPtr);
+    code = TclCompileCmdWord(interp, startTokenPtr + 1, startTokenPtr->numComponents, envPtr);
     if (code != TCL_OK) {
-	if (code == TCL_ERROR) {
-            Tcl_AddObjErrorInfo(interp,
-	            "\n    (\"for\" initial command)", -1);
+        if (code == TCL_ERROR) {
+            Tcl_AddObjErrorInfo(interp, "\n    (\"for\" initial command)", -1);
         }
-	goto done;
+        goto done;
     }
     TclEmitOpcode(INST_POP, envPtr);
 
@@ -555,21 +534,18 @@ TclCompileForCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envPtr)
 
     bodyCodeOffset = (envPtr->codeNext - envPtr->codeStart);
 
-    code = TclCompileCmdWord(interp, bodyTokenPtr+1,
-	    bodyTokenPtr->numComponents, envPtr);
+    code = TclCompileCmdWord(interp, bodyTokenPtr + 1, bodyTokenPtr->numComponents, envPtr);
     envPtr->currStackDepth = savedStackDepth + 1;
     if (code != TCL_OK) {
-	if (code == TCL_ERROR) {
-	    sprintf(buffer, "\n    (\"for\" body line %d)",
-		    interp->errorLine);
+        if (code == TCL_ERROR) {
+            sprintf(buffer, "\n    (\"for\" body line %d)", interp->errorLine);
             Tcl_AddObjErrorInfo(interp, buffer, -1);
         }
-	goto done;
+        goto done;
     }
     envPtr->exceptArrayPtr[bodyRange].numCodeBytes =
-	    (envPtr->codeNext - envPtr->codeStart) - bodyCodeOffset;
+        (envPtr->codeNext - envPtr->codeStart) - bodyCodeOffset;
     TclEmitOpcode(INST_POP, envPtr);
-
 
     /*
      * Compile the "next" subcommand.
@@ -578,19 +554,16 @@ TclCompileForCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envPtr)
     nextCodeOffset = (envPtr->codeNext - envPtr->codeStart);
 
     envPtr->currStackDepth = savedStackDepth;
-    code = TclCompileCmdWord(interp, nextTokenPtr+1,
-	    nextTokenPtr->numComponents, envPtr);
+    code = TclCompileCmdWord(interp, nextTokenPtr + 1, nextTokenPtr->numComponents, envPtr);
     envPtr->currStackDepth = savedStackDepth + 1;
     if (code != TCL_OK) {
-	if (code == TCL_ERROR) {
-	    Tcl_AddObjErrorInfo(interp,
-	            "\n    (\"for\" loop-end command)", -1);
-	}
-	goto done;
+        if (code == TCL_ERROR) {
+            Tcl_AddObjErrorInfo(interp, "\n    (\"for\" loop-end command)", -1);
+        }
+        goto done;
     }
     envPtr->exceptArrayPtr[nextRange].numCodeBytes =
-	    (envPtr->codeNext - envPtr->codeStart)
-	    - nextCodeOffset;
+        (envPtr->codeNext - envPtr->codeStart) - nextCodeOffset;
     TclEmitOpcode(INST_POP, envPtr);
     envPtr->currStackDepth = savedStackDepth;
 
@@ -603,27 +576,26 @@ TclCompileForCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envPtr)
 
     jumpDist = testCodeOffset - jumpEvalCondFixup.codeOffset;
     if (TclFixupForwardJump(envPtr, &jumpEvalCondFixup, jumpDist, 127)) {
-	bodyCodeOffset += 3;
-	nextCodeOffset += 3;
-	testCodeOffset += 3;
+        bodyCodeOffset += 3;
+        nextCodeOffset += 3;
+        testCodeOffset += 3;
     }
 
     envPtr->currStackDepth = savedStackDepth;
     code = TclCompileExprWords(interp, testTokenPtr, 1, envPtr);
     if (code != TCL_OK) {
-	if (code == TCL_ERROR) {
-	    Tcl_AddObjErrorInfo(interp,
-				"\n    (\"for\" test expression)", -1);
-	}
-	goto done;
+        if (code == TCL_ERROR) {
+            Tcl_AddObjErrorInfo(interp, "\n    (\"for\" test expression)", -1);
+        }
+        goto done;
     }
     envPtr->currStackDepth = savedStackDepth + 1;
 
     jumpDist = (envPtr->codeNext - envPtr->codeStart) - bodyCodeOffset;
     if (jumpDist > 127) {
-	TclEmitInstInt4(INST_JUMP_TRUE4, -jumpDist, envPtr);
+        TclEmitInstInt4(INST_JUMP_TRUE4, -jumpDist, envPtr);
     } else {
-	TclEmitInstInt1(INST_JUMP_TRUE1, -jumpDist, envPtr);
+        TclEmitInstInt1(INST_JUMP_TRUE1, -jumpDist, envPtr);
     }
 
     /*
@@ -635,9 +607,8 @@ TclCompileForCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envPtr)
 
     envPtr->exceptArrayPtr[nextRange].codeOffset = nextCodeOffset;
 
-    envPtr->exceptArrayPtr[bodyRange].breakOffset =
-            envPtr->exceptArrayPtr[nextRange].breakOffset =
-	    (envPtr->codeNext - envPtr->codeStart);
+    envPtr->exceptArrayPtr[bodyRange].breakOffset = envPtr->exceptArrayPtr[nextRange].breakOffset =
+        (envPtr->codeNext - envPtr->codeStart);
 
     /*
      * The for command's result is an empty string.
@@ -647,7 +618,7 @@ TclCompileForCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envPtr)
     TclEmitPush(TclRegisterNewLiteral(envPtr, "", 0), envPtr);
     code = TCL_OK;
 
-    done:
+done:
     envPtr->exceptDepth--;
     return code;
 }
@@ -675,16 +646,15 @@ TclCompileForCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envPtr)
 n*----------------------------------------------------------------------
  */
 
-int
-TclCompileForeachCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envPtr)
+int TclCompileForeachCmd(Tcl_Interp *interp, Tcl_Parse *parsePtr, CompileEnv *envPtr)
 {
     Proc *procPtr = envPtr->procPtr;
-    ForeachInfo *infoPtr;	/* Points to the structure describing this
+    ForeachInfo *infoPtr; /* Points to the structure describing this
 				 * foreach command. Stored in a AuxData
 				 * record in the ByteCode. */
-    int firstValueTemp;		/* Index of the first temp var in the frame
+    int firstValueTemp;   /* Index of the first temp var in the frame
 				 * used to point to a value list. */
-    int loopCtTemp;		/* Index of temp var holding the loop's
+    int loopCtTemp;       /* Index of temp var holding the loop's
 				 * iteration count. */
     Tcl_Token *tokenPtr, *bodyTokenPtr;
     unsigned char *jumpPc;
@@ -712,14 +682,15 @@ TclCompileForeachCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * env
      */
 
     if (procPtr == NULL) {
-	return TCL_OUT_LINE_COMPILE;
+        return TCL_OUT_LINE_COMPILE;
     }
 
     numWords = parsePtr->numWords;
-    if ((numWords < 4) || (numWords%2 != 0)) {
-	Tcl_ResetResult(interp);
-	Tcl_AppendToObj(Tcl_GetObjResult(interp),
-	        "wrong # args: should be \"foreach varList list ?varList list ...? command\"", -1);
+    if ((numWords < 4) || (numWords % 2 != 0)) {
+        Tcl_ResetResult(interp);
+        Tcl_AppendToObj(
+            Tcl_GetObjResult(interp),
+            "wrong # args: should be \"foreach varList list ?varList list ...? command\"", -1);
         return TCL_ERROR;
     }
 
@@ -727,25 +698,24 @@ TclCompileForeachCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * env
      * Bail out if the body requires substitutions
      * in order to insure correct behaviour [Bug 219166]
      */
-    for (i = 0, tokenPtr = parsePtr->tokenPtr;
-	    i < numWords-1;
-	    i++, tokenPtr += (tokenPtr->numComponents + 1)) {
+    for (i = 0, tokenPtr = parsePtr->tokenPtr; i < numWords - 1;
+         i++, tokenPtr += (tokenPtr->numComponents + 1)) {
     }
     bodyTokenPtr = tokenPtr;
     if (bodyTokenPtr->type != TCL_TOKEN_SIMPLE_WORD) {
-	return TCL_OUT_LINE_COMPILE;
+        return TCL_OUT_LINE_COMPILE;
     }
 
     /*
      * Allocate storage for the varcList and varvList arrays if necessary.
      */
 
-    numLists = (numWords - 2)/2;
+    numLists = (numWords - 2) / 2;
     if (numLists > STATIC_VAR_LIST_SIZE) {
-        varcList = (int *) ckalloc(numLists * sizeof(int));
-        varvList = (CONST char ***) ckalloc(numLists * sizeof(CONST char **));
+        varcList = (int *)ckalloc(numLists * sizeof(int));
+        varvList = (CONST char ***)ckalloc(numLists * sizeof(CONST char **));
     }
-    for (loopIndex = 0;  loopIndex < numLists;  loopIndex++) {
+    for (loopIndex = 0; loopIndex < numLists; loopIndex++) {
         varcList[loopIndex] = 0;
         varvList[loopIndex] = NULL;
     }
@@ -755,8 +725,7 @@ TclCompileForeachCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * env
      */
 
     envPtr->exceptDepth++;
-    envPtr->maxExceptDepth =
-	TclMax(envPtr->exceptDepth, envPtr->maxExceptDepth);
+    envPtr->maxExceptDepth = TclMax(envPtr->exceptDepth, envPtr->maxExceptDepth);
 
     /*
      * Break up each var list and set the varcList and varvList arrays.
@@ -765,39 +734,37 @@ TclCompileForeachCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * env
      */
 
     loopIndex = 0;
-    for (i = 0, tokenPtr = parsePtr->tokenPtr;
-	    i < numWords-1;
-	    i++, tokenPtr += (tokenPtr->numComponents + 1)) {
-	if (i%2 == 1) {
-	    if (tokenPtr->type != TCL_TOKEN_SIMPLE_WORD) {
-		code = TCL_OUT_LINE_COMPILE;
-		goto done;
-	    } else {
-		/* Lots of copying going on here.  Need a ListObj wizard
+    for (i = 0, tokenPtr = parsePtr->tokenPtr; i < numWords - 1;
+         i++, tokenPtr += (tokenPtr->numComponents + 1)) {
+        if (i % 2 == 1) {
+            if (tokenPtr->type != TCL_TOKEN_SIMPLE_WORD) {
+                code = TCL_OUT_LINE_COMPILE;
+                goto done;
+            } else {
+                /* Lots of copying going on here.  Need a ListObj wizard
 		 * to show a better way. */
 
-		Tcl_DString varList;
+                Tcl_DString varList;
 
-		Tcl_DStringInit(&varList);
-		Tcl_DStringAppend(&varList, tokenPtr[1].start,
-			tokenPtr[1].size);
-		code = Tcl_SplitList(interp, Tcl_DStringValue(&varList),
-			&varcList[loopIndex], &varvList[loopIndex]);
-		Tcl_DStringFree(&varList);
-		if (code != TCL_OK) {
-		    goto done;
-		}
-		numVars = varcList[loopIndex];
-		for (j = 0;  j < numVars;  j++) {
-		    CONST char *varName = varvList[loopIndex][j];
-		    if (!TclIsLocalScalar(varName, (int) strlen(varName))) {
-			code = TCL_OUT_LINE_COMPILE;
-			goto done;
-		    }
-		}
-	    }
-	    loopIndex++;
-	}
+                Tcl_DStringInit(&varList);
+                Tcl_DStringAppend(&varList, tokenPtr[1].start, tokenPtr[1].size);
+                code = Tcl_SplitList(interp, Tcl_DStringValue(&varList), &varcList[loopIndex],
+                                     &varvList[loopIndex]);
+                Tcl_DStringFree(&varList);
+                if (code != TCL_OK) {
+                    goto done;
+                }
+                numVars = varcList[loopIndex];
+                for (j = 0; j < numVars; j++) {
+                    CONST char *varName = varvList[loopIndex][j];
+                    if (!TclIsLocalScalar(varName, (int)strlen(varName))) {
+                        code = TCL_OUT_LINE_COMPILE;
+                        goto done;
+                    }
+                }
+            }
+            loopIndex++;
+        }
     }
 
     /*
@@ -810,15 +777,15 @@ TclCompileForeachCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * env
      */
 
     firstValueTemp = -1;
-    for (loopIndex = 0;  loopIndex < numLists;  loopIndex++) {
-	tempVar = TclFindCompiledLocal(NULL, /*nameChars*/ 0,
-		/*create*/ 1, /*flags*/ VAR_SCALAR, procPtr);
-	if (loopIndex == 0) {
-	    firstValueTemp = tempVar;
-	}
+    for (loopIndex = 0; loopIndex < numLists; loopIndex++) {
+        tempVar = TclFindCompiledLocal(NULL, /*nameChars*/ 0,
+                                       /*create*/ 1, /*flags*/ VAR_SCALAR, procPtr);
+        if (loopIndex == 0) {
+            firstValueTemp = tempVar;
+        }
     }
     loopCtTemp = TclFindCompiledLocal(NULL, /*nameChars*/ 0,
-	    /*create*/ 1, /*flags*/ VAR_SCALAR, procPtr);
+                                      /*create*/ 1, /*flags*/ VAR_SCALAR, procPtr);
 
     /*
      * Create and initialize the ForeachInfo and ForeachVarList data
@@ -826,26 +793,26 @@ TclCompileForeachCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * env
      * pointing to the ForeachInfo structure.
      */
 
-    infoPtr = (ForeachInfo *) ckalloc((unsigned)
-	    (sizeof(ForeachInfo) + (numLists * sizeof(ForeachVarList *))));
+    infoPtr = (ForeachInfo *)ckalloc(
+        (unsigned)(sizeof(ForeachInfo) + (numLists * sizeof(ForeachVarList *))));
     infoPtr->numLists = numLists;
     infoPtr->firstValueTemp = firstValueTemp;
     infoPtr->loopCtTemp = loopCtTemp;
-    for (loopIndex = 0;  loopIndex < numLists;  loopIndex++) {
-	ForeachVarList *varListPtr;
-	numVars = varcList[loopIndex];
-	varListPtr = (ForeachVarList *) ckalloc((unsigned)
-	        sizeof(ForeachVarList) + (numVars * sizeof(int)));
-	varListPtr->numVars = numVars;
-	for (j = 0;  j < numVars;  j++) {
-	    CONST char *varName = varvList[loopIndex][j];
-	    int nameChars = strlen(varName);
-	    varListPtr->varIndexes[j] = TclFindCompiledLocal(varName,
-		    nameChars, /*create*/ 1, /*flags*/ VAR_SCALAR, procPtr);
-	}
-	infoPtr->varLists[loopIndex] = varListPtr;
+    for (loopIndex = 0; loopIndex < numLists; loopIndex++) {
+        ForeachVarList *varListPtr;
+        numVars = varcList[loopIndex];
+        varListPtr =
+            (ForeachVarList *)ckalloc((unsigned)sizeof(ForeachVarList) + (numVars * sizeof(int)));
+        varListPtr->numVars = numVars;
+        for (j = 0; j < numVars; j++) {
+            CONST char *varName = varvList[loopIndex][j];
+            int nameChars = strlen(varName);
+            varListPtr->varIndexes[j] = TclFindCompiledLocal(varName, nameChars, /*create*/ 1,
+                                                             /*flags*/ VAR_SCALAR, procPtr);
+        }
+        infoPtr->varLists[loopIndex] = varListPtr;
     }
-    infoIndex = TclCreateAuxData((ClientData) infoPtr, &tclForeachInfoType, envPtr);
+    infoIndex = TclCreateAuxData((ClientData)infoPtr, &tclForeachInfoType, envPtr);
 
     /*
      * Evaluate then store each value list in the associated temporary.
@@ -854,25 +821,23 @@ TclCompileForeachCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * env
     range = TclCreateExceptRange(LOOP_EXCEPTION_RANGE, envPtr);
 
     loopIndex = 0;
-    for (i = 0, tokenPtr = parsePtr->tokenPtr;
-	    i < numWords-1;
-	    i++, tokenPtr += (tokenPtr->numComponents + 1)) {
-	if ((i%2 == 0) && (i > 0)) {
-	    code = TclCompileTokens(interp, tokenPtr+1,
-		    tokenPtr->numComponents, envPtr);
-	    if (code != TCL_OK) {
-		goto done;
-	    }
+    for (i = 0, tokenPtr = parsePtr->tokenPtr; i < numWords - 1;
+         i++, tokenPtr += (tokenPtr->numComponents + 1)) {
+        if ((i % 2 == 0) && (i > 0)) {
+            code = TclCompileTokens(interp, tokenPtr + 1, tokenPtr->numComponents, envPtr);
+            if (code != TCL_OK) {
+                goto done;
+            }
 
-	    tempVar = (firstValueTemp + loopIndex);
-	    if (tempVar <= 255) {
-		TclEmitInstInt1(INST_STORE_SCALAR1, tempVar, envPtr);
-	    } else {
-		TclEmitInstInt4(INST_STORE_SCALAR4, tempVar, envPtr);
-	    }
-	    TclEmitOpcode(INST_POP, envPtr);
-	    loopIndex++;
-	}
+            tempVar = (firstValueTemp + loopIndex);
+            if (tempVar <= 255) {
+                TclEmitInstInt1(INST_STORE_SCALAR1, tempVar, envPtr);
+            } else {
+                TclEmitInstInt4(INST_STORE_SCALAR4, tempVar, envPtr);
+            }
+            TclEmitOpcode(INST_POP, envPtr);
+            loopIndex++;
+        }
     }
 
     /*
@@ -886,8 +851,7 @@ TclCompileForeachCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * env
      * to terminate the loop.
      */
 
-    envPtr->exceptArrayPtr[range].continueOffset =
-	    (envPtr->codeNext - envPtr->codeStart);
+    envPtr->exceptArrayPtr[range].continueOffset = (envPtr->codeNext - envPtr->codeStart);
     TclEmitInstInt4(INST_FOREACH_STEP4, infoIndex, envPtr);
     TclEmitForwardJump(envPtr, TCL_FALSE_JUMP, &jumpFalseFixup);
 
@@ -895,22 +859,18 @@ TclCompileForeachCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * env
      * Inline compile the loop body.
      */
 
-    envPtr->exceptArrayPtr[range].codeOffset =
-	    (envPtr->codeNext - envPtr->codeStart);
-    code = TclCompileCmdWord(interp, bodyTokenPtr+1,
-	    bodyTokenPtr->numComponents, envPtr);
+    envPtr->exceptArrayPtr[range].codeOffset = (envPtr->codeNext - envPtr->codeStart);
+    code = TclCompileCmdWord(interp, bodyTokenPtr + 1, bodyTokenPtr->numComponents, envPtr);
     envPtr->currStackDepth = savedStackDepth + 1;
     if (code != TCL_OK) {
-	if (code == TCL_ERROR) {
-	    sprintf(buffer, "\n    (\"foreach\" body line %d)",
-		    interp->errorLine);
+        if (code == TCL_ERROR) {
+            sprintf(buffer, "\n    (\"foreach\" body line %d)", interp->errorLine);
             Tcl_AddObjErrorInfo(interp, buffer, -1);
         }
-	goto done;
+        goto done;
     }
     envPtr->exceptArrayPtr[range].numCodeBytes =
-	    (envPtr->codeNext - envPtr->codeStart)
-	    - envPtr->exceptArrayPtr[range].codeOffset;
+        (envPtr->codeNext - envPtr->codeStart) - envPtr->exceptArrayPtr[range].codeOffset;
     TclEmitOpcode(INST_POP, envPtr);
 
     /*
@@ -921,48 +881,45 @@ TclCompileForeachCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * env
      */
 
     jumpBackOffset = (envPtr->codeNext - envPtr->codeStart);
-    jumpBackDist =
-	(jumpBackOffset - envPtr->exceptArrayPtr[range].continueOffset);
+    jumpBackDist = (jumpBackOffset - envPtr->exceptArrayPtr[range].continueOffset);
     if (jumpBackDist > 120) {
-	TclEmitInstInt4(INST_JUMP4, -jumpBackDist, envPtr);
+        TclEmitInstInt4(INST_JUMP4, -jumpBackDist, envPtr);
     } else {
-	TclEmitInstInt1(INST_JUMP1, -jumpBackDist, envPtr);
+        TclEmitInstInt1(INST_JUMP1, -jumpBackDist, envPtr);
     }
 
     /*
      * Fix the target of the jump after the foreach_step test.
      */
 
-    jumpDist = (envPtr->codeNext - envPtr->codeStart)
-	    - jumpFalseFixup.codeOffset;
+    jumpDist = (envPtr->codeNext - envPtr->codeStart) - jumpFalseFixup.codeOffset;
     if (TclFixupForwardJump(envPtr, &jumpFalseFixup, jumpDist, 127)) {
-	/*
+        /*
 	 * Update the loop body's starting PC offset since it moved down.
 	 */
 
-	envPtr->exceptArrayPtr[range].codeOffset += 3;
+        envPtr->exceptArrayPtr[range].codeOffset += 3;
 
-	/*
+        /*
 	 * Update the jump back to the test at the top of the loop since it
 	 * also moved down 3 bytes.
 	 */
 
-	jumpBackOffset += 3;
-	jumpPc = (envPtr->codeStart + jumpBackOffset);
-	jumpBackDist += 3;
-	if (jumpBackDist > 120) {
-	    TclUpdateInstInt4AtPc(INST_JUMP4, -jumpBackDist, jumpPc);
-	} else {
-	    TclUpdateInstInt1AtPc(INST_JUMP1, -jumpBackDist, jumpPc);
-	}
+        jumpBackOffset += 3;
+        jumpPc = (envPtr->codeStart + jumpBackOffset);
+        jumpBackDist += 3;
+        if (jumpBackDist > 120) {
+            TclUpdateInstInt4AtPc(INST_JUMP4, -jumpBackDist, jumpPc);
+        } else {
+            TclUpdateInstInt1AtPc(INST_JUMP1, -jumpBackDist, jumpPc);
+        }
     }
 
     /*
      * Set the loop's break target.
      */
 
-    envPtr->exceptArrayPtr[range].breakOffset =
-	    (envPtr->codeNext - envPtr->codeStart);
+    envPtr->exceptArrayPtr[range].breakOffset = (envPtr->codeNext - envPtr->codeStart);
 
     /*
      * The foreach command's result is an empty string.
@@ -972,15 +929,15 @@ TclCompileForeachCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * env
     TclEmitPush(TclRegisterNewLiteral(envPtr, "", 0), envPtr);
     envPtr->currStackDepth = savedStackDepth + 1;
 
-    done:
-    for (loopIndex = 0;  loopIndex < numLists;  loopIndex++) {
-	if (varvList[loopIndex] != (CONST char **) NULL) {
-	    ckfree((char *) varvList[loopIndex]);
-	}
+done:
+    for (loopIndex = 0; loopIndex < numLists; loopIndex++) {
+        if (varvList[loopIndex] != (CONST char **)NULL) {
+            ckfree((char *)varvList[loopIndex]);
+        }
     }
     if (varcList != varcListStaticSpace) {
-	ckfree((char *) varcList);
-        ckfree((char *) varvList);
+        ckfree((char *)varcList);
+        ckfree((char *)varvList);
     }
     envPtr->exceptDepth--;
     return code;
@@ -1007,33 +964,32 @@ TclCompileForeachCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * env
  *----------------------------------------------------------------------
  */
 
-static ClientData
-DupForeachInfo(ClientData clientData)
+static ClientData DupForeachInfo(ClientData clientData)
 {
-    register ForeachInfo *srcPtr = (ForeachInfo *) clientData;
+    register ForeachInfo *srcPtr = (ForeachInfo *)clientData;
     ForeachInfo *dupPtr;
     register ForeachVarList *srcListPtr, *dupListPtr;
     int numLists = srcPtr->numLists;
     int numVars, i, j;
 
-    dupPtr = (ForeachInfo *) ckalloc((unsigned)
-	    (sizeof(ForeachInfo) + (numLists * sizeof(ForeachVarList *))));
+    dupPtr = (ForeachInfo *)ckalloc(
+        (unsigned)(sizeof(ForeachInfo) + (numLists * sizeof(ForeachVarList *))));
     dupPtr->numLists = numLists;
     dupPtr->firstValueTemp = srcPtr->firstValueTemp;
     dupPtr->loopCtTemp = srcPtr->loopCtTemp;
 
-    for (i = 0;  i < numLists;  i++) {
-	srcListPtr = srcPtr->varLists[i];
-	numVars = srcListPtr->numVars;
-	dupListPtr = (ForeachVarList *) ckalloc((unsigned)
-	        sizeof(ForeachVarList) + numVars*sizeof(int));
-	dupListPtr->numVars = numVars;
-	for (j = 0;  j < numVars;  j++) {
-	    dupListPtr->varIndexes[j] =	srcListPtr->varIndexes[j];
-	}
-	dupPtr->varLists[i] = dupListPtr;
+    for (i = 0; i < numLists; i++) {
+        srcListPtr = srcPtr->varLists[i];
+        numVars = srcListPtr->numVars;
+        dupListPtr =
+            (ForeachVarList *)ckalloc((unsigned)sizeof(ForeachVarList) + numVars * sizeof(int));
+        dupListPtr->numVars = numVars;
+        for (j = 0; j < numVars; j++) {
+            dupListPtr->varIndexes[j] = srcListPtr->varIndexes[j];
+        }
+        dupPtr->varLists[i] = dupListPtr;
     }
-    return (ClientData) dupPtr;
+    return (ClientData)dupPtr;
 }
 
 /*
@@ -1055,19 +1011,18 @@ DupForeachInfo(ClientData clientData)
  *----------------------------------------------------------------------
  */
 
-static void
-FreeForeachInfo(ClientData clientData)
+static void FreeForeachInfo(ClientData clientData)
 {
-    register ForeachInfo *infoPtr = (ForeachInfo *) clientData;
+    register ForeachInfo *infoPtr = (ForeachInfo *)clientData;
     register ForeachVarList *listPtr;
     int numLists = infoPtr->numLists;
     register int i;
 
-    for (i = 0;  i < numLists;  i++) {
-	listPtr = infoPtr->varLists[i];
-	ckfree((char *) listPtr);
+    for (i = 0; i < numLists; i++) {
+        listPtr = infoPtr->varLists[i];
+        ckfree((char *)listPtr);
     }
-    ckfree((char *) infoPtr);
+    ckfree((char *)infoPtr);
 }
 
 /*
@@ -1092,28 +1047,27 @@ FreeForeachInfo(ClientData clientData)
  *
  *----------------------------------------------------------------------
  */
-int
-TclCompileIfCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envPtr)
+int TclCompileIfCmd(Tcl_Interp *interp, Tcl_Parse *parsePtr, CompileEnv *envPtr)
 {
     JumpFixupArray jumpFalseFixupArray;
-    				/* Used to fix the ifFalse jump after each
+    /* Used to fix the ifFalse jump after each
 				 * test when its target PC is determined. */
     JumpFixupArray jumpEndFixupArray;
-				/* Used to fix the jump after each "then"
+    /* Used to fix the jump after each "then"
 				 * body to the end of the "if" when that PC
 				 * is determined. */
     Tcl_Token *tokenPtr, *testTokenPtr;
     int jumpDist, jumpFalseDist;
-    int jumpIndex = 0;          /* avoid compiler warning. */
+    int jumpIndex = 0; /* avoid compiler warning. */
     int numWords, wordIdx, numBytes, j, code;
     CONST char *word;
     char buffer[100];
     int savedStackDepth = envPtr->currStackDepth;
-                                /* Saved stack depth at the start of the first
+    /* Saved stack depth at the start of the first
 				 * test; the envPtr current depth is restored
 				 * to this value at the start of each test. */
-    int realCond = 1;           /* set to 0 for static conditions: "if 0 {..}" */
-    int boolVal;                /* value of static condition */
+    int realCond = 1; /* set to 0 for static conditions: "if 0 {..}" */
+    int boolVal;      /* value of static condition */
     int compileScripts = 1;
 
     /*
@@ -1126,12 +1080,11 @@ TclCompileIfCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envPtr)
     numWords = parsePtr->numWords;
 
     for (wordIdx = 0; wordIdx < numWords; wordIdx++) {
-	if (tokenPtr->type != TCL_TOKEN_SIMPLE_WORD) {
-	    return TCL_OUT_LINE_COMPILE;
-	}
-	tokenPtr += 2;
+        if (tokenPtr->type != TCL_TOKEN_SIMPLE_WORD) {
+            return TCL_OUT_LINE_COMPILE;
+        }
+        tokenPtr += 2;
     }
-
 
     TclInitJumpFixupArray(&jumpFalseFixupArray);
     TclInitJumpFixupArray(&jumpEndFixupArray);
@@ -1145,141 +1098,131 @@ TclCompileIfCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envPtr)
     tokenPtr = parsePtr->tokenPtr;
     wordIdx = 0;
     while (wordIdx < numWords) {
-	/*
+        /*
 	 * Stop looping if the token isn't "if" or "elseif".
 	 */
 
-	word = tokenPtr[1].start;
-	numBytes = tokenPtr[1].size;
-	if ((tokenPtr == parsePtr->tokenPtr)
-	        || ((numBytes == 6) && (strncmp(word, "elseif", 6) == 0))) {
-	    tokenPtr += (tokenPtr->numComponents + 1);
-	    wordIdx++;
-	} else {
-	    break;
-	}
-	if (wordIdx >= numWords) {
-	    sprintf(buffer,
-	            "wrong # args: no expression after \"%.*s\" argument",
-		    (numBytes > 50 ? 50 : numBytes), word);
-	    Tcl_ResetResult(interp);
-	    Tcl_AppendToObj(Tcl_GetObjResult(interp), buffer, -1);
-	    code = TCL_ERROR;
-	    goto done;
-	}
+        word = tokenPtr[1].start;
+        numBytes = tokenPtr[1].size;
+        if ((tokenPtr == parsePtr->tokenPtr) ||
+            ((numBytes == 6) && (strncmp(word, "elseif", 6) == 0))) {
+            tokenPtr += (tokenPtr->numComponents + 1);
+            wordIdx++;
+        } else {
+            break;
+        }
+        if (wordIdx >= numWords) {
+            sprintf(buffer, "wrong # args: no expression after \"%.*s\" argument",
+                    (numBytes > 50 ? 50 : numBytes), word);
+            Tcl_ResetResult(interp);
+            Tcl_AppendToObj(Tcl_GetObjResult(interp), buffer, -1);
+            code = TCL_ERROR;
+            goto done;
+        }
 
-	/*
+        /*
 	 * Compile the test expression then emit the conditional jump
 	 * around the "then" part.
 	 */
 
-	envPtr->currStackDepth = savedStackDepth;
-	testTokenPtr = tokenPtr;
+        envPtr->currStackDepth = savedStackDepth;
+        testTokenPtr = tokenPtr;
 
-
-	if (realCond) {
-	    /*
+        if (realCond) {
+            /*
 	     * Find out if the condition is a constant.
 	     */
 
-	    Tcl_Obj *boolObj = Tcl_NewStringObj(testTokenPtr[1].start,
-		    testTokenPtr[1].size);
-	    Tcl_IncrRefCount(boolObj);
-	    code = Tcl_GetBooleanFromObj(NULL, boolObj, &boolVal);
-	    Tcl_DecrRefCount(boolObj);
-	    if (code == TCL_OK) {
-		/*
+            Tcl_Obj *boolObj = Tcl_NewStringObj(testTokenPtr[1].start, testTokenPtr[1].size);
+            Tcl_IncrRefCount(boolObj);
+            code = Tcl_GetBooleanFromObj(NULL, boolObj, &boolVal);
+            Tcl_DecrRefCount(boolObj);
+            if (code == TCL_OK) {
+                /*
 		 * A static condition
 		 */
-		realCond = 0;
-		if (!boolVal) {
-		    compileScripts = 0;
-		}
-	    } else {
-		Tcl_ResetResult(interp);
-		code = TclCompileExprWords(interp, testTokenPtr, 1, envPtr);
-		if (code != TCL_OK) {
-		    if (code == TCL_ERROR) {
-			Tcl_AddObjErrorInfo(interp,
-			        "\n    (\"if\" test expression)", -1);
-		    }
-		    goto done;
-		}
-		if (jumpFalseFixupArray.next >= jumpFalseFixupArray.end) {
-		    TclExpandJumpFixupArray(&jumpFalseFixupArray);
-		}
-		jumpIndex = jumpFalseFixupArray.next;
-		jumpFalseFixupArray.next++;
-		TclEmitForwardJump(envPtr, TCL_FALSE_JUMP,
-			       &(jumpFalseFixupArray.fixup[jumpIndex]));
-	    }
-	}
+                realCond = 0;
+                if (!boolVal) {
+                    compileScripts = 0;
+                }
+            } else {
+                Tcl_ResetResult(interp);
+                code = TclCompileExprWords(interp, testTokenPtr, 1, envPtr);
+                if (code != TCL_OK) {
+                    if (code == TCL_ERROR) {
+                        Tcl_AddObjErrorInfo(interp, "\n    (\"if\" test expression)", -1);
+                    }
+                    goto done;
+                }
+                if (jumpFalseFixupArray.next >= jumpFalseFixupArray.end) {
+                    TclExpandJumpFixupArray(&jumpFalseFixupArray);
+                }
+                jumpIndex = jumpFalseFixupArray.next;
+                jumpFalseFixupArray.next++;
+                TclEmitForwardJump(envPtr, TCL_FALSE_JUMP, &(jumpFalseFixupArray.fixup[jumpIndex]));
+            }
+        }
 
-
-	/*
+        /*
 	 * Skip over the optional "then" before the then clause.
 	 */
 
-	tokenPtr = testTokenPtr + (testTokenPtr->numComponents + 1);
-	wordIdx++;
-	if (wordIdx >= numWords) {
-	    sprintf(buffer,
-		    "wrong # args: no script following \"%.*s\" argument",
-		    (testTokenPtr->size > 50 ? 50 : testTokenPtr->size),
-		    testTokenPtr->start);
-	    Tcl_ResetResult(interp);
-	    Tcl_AppendToObj(Tcl_GetObjResult(interp), buffer, -1);
-	    code = TCL_ERROR;
-	    goto done;
-	}
-	if (tokenPtr->type == TCL_TOKEN_SIMPLE_WORD) {
-	    word = tokenPtr[1].start;
-	    numBytes = tokenPtr[1].size;
-	    if ((numBytes == 4) && (strncmp(word, "then", 4) == 0)) {
-		tokenPtr += (tokenPtr->numComponents + 1);
-		wordIdx++;
-		if (wordIdx >= numWords) {
-		    Tcl_ResetResult(interp);
-		    Tcl_AppendToObj(Tcl_GetObjResult(interp),
-		            "wrong # args: no script following \"then\" argument", -1);
-		    code = TCL_ERROR;
-		    goto done;
-		}
-	    }
-	}
+        tokenPtr = testTokenPtr + (testTokenPtr->numComponents + 1);
+        wordIdx++;
+        if (wordIdx >= numWords) {
+            sprintf(buffer, "wrong # args: no script following \"%.*s\" argument",
+                    (testTokenPtr->size > 50 ? 50 : testTokenPtr->size), testTokenPtr->start);
+            Tcl_ResetResult(interp);
+            Tcl_AppendToObj(Tcl_GetObjResult(interp), buffer, -1);
+            code = TCL_ERROR;
+            goto done;
+        }
+        if (tokenPtr->type == TCL_TOKEN_SIMPLE_WORD) {
+            word = tokenPtr[1].start;
+            numBytes = tokenPtr[1].size;
+            if ((numBytes == 4) && (strncmp(word, "then", 4) == 0)) {
+                tokenPtr += (tokenPtr->numComponents + 1);
+                wordIdx++;
+                if (wordIdx >= numWords) {
+                    Tcl_ResetResult(interp);
+                    Tcl_AppendToObj(Tcl_GetObjResult(interp),
+                                    "wrong # args: no script following \"then\" argument", -1);
+                    code = TCL_ERROR;
+                    goto done;
+                }
+            }
+        }
 
-	/*
+        /*
 	 * Compile the "then" command body.
 	 */
 
-	if (compileScripts) {
-	    envPtr->currStackDepth = savedStackDepth;
-	    code = TclCompileCmdWord(interp, tokenPtr+1,
-	            tokenPtr->numComponents, envPtr);
-	    if (code != TCL_OK) {
-		if (code == TCL_ERROR) {
-		    sprintf(buffer, "\n    (\"if\" then script line %d)",
-		            interp->errorLine);
-		    Tcl_AddObjErrorInfo(interp, buffer, -1);
-		}
-		goto done;
-	    }
-	}
+        if (compileScripts) {
+            envPtr->currStackDepth = savedStackDepth;
+            code = TclCompileCmdWord(interp, tokenPtr + 1, tokenPtr->numComponents, envPtr);
+            if (code != TCL_OK) {
+                if (code == TCL_ERROR) {
+                    sprintf(buffer, "\n    (\"if\" then script line %d)", interp->errorLine);
+                    Tcl_AddObjErrorInfo(interp, buffer, -1);
+                }
+                goto done;
+            }
+        }
 
-	if (realCond) {
-	    /*
+        if (realCond) {
+            /*
 	     * Jump to the end of the "if" command. Both jumpFalseFixupArray and
 	     * jumpEndFixupArray are indexed by "jumpIndex".
 	     */
 
-	    if (jumpEndFixupArray.next >= jumpEndFixupArray.end) {
-		TclExpandJumpFixupArray(&jumpEndFixupArray);
-	    }
-	    jumpEndFixupArray.next++;
-	    TclEmitForwardJump(envPtr, TCL_UNCONDITIONAL_JUMP,
-	            &(jumpEndFixupArray.fixup[jumpIndex]));
+            if (jumpEndFixupArray.next >= jumpEndFixupArray.end) {
+                TclExpandJumpFixupArray(&jumpEndFixupArray);
+            }
+            jumpEndFixupArray.next++;
+            TclEmitForwardJump(envPtr, TCL_UNCONDITIONAL_JUMP,
+                               &(jumpEndFixupArray.fixup[jumpIndex]));
 
-	    /*
+            /*
 	     * Fix the target of the jumpFalse after the test. Generate a 4 byte
 	     * jump if the distance is > 120 bytes. This is conservative, and
 	     * ensures that we won't have to replace this jump if we later also
@@ -1287,36 +1230,36 @@ TclCompileIfCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envPtr)
 	     * 4 byte jump.
 	     */
 
-	    jumpDist = (envPtr->codeNext - envPtr->codeStart)
-	            - jumpFalseFixupArray.fixup[jumpIndex].codeOffset;
-	    if (TclFixupForwardJump(envPtr,
-	            &(jumpFalseFixupArray.fixup[jumpIndex]), jumpDist, 120)) {
-		/*
+            jumpDist = (envPtr->codeNext - envPtr->codeStart) -
+                       jumpFalseFixupArray.fixup[jumpIndex].codeOffset;
+            if (TclFixupForwardJump(envPtr, &(jumpFalseFixupArray.fixup[jumpIndex]), jumpDist,
+                                    120)) {
+                /*
 		 * Adjust the code offset for the proceeding jump to the end
 		 * of the "if" command.
 		 */
 
-		jumpEndFixupArray.fixup[jumpIndex].codeOffset += 3;
-	    }
-	} else if (boolVal) {
-	    /*
+                jumpEndFixupArray.fixup[jumpIndex].codeOffset += 3;
+            }
+        } else if (boolVal) {
+            /*
 	     *We were processing an "if 1 {...}"; stop compiling
 	     * scripts
 	     */
 
-	    compileScripts = 0;
-	} else {
-	    /*
+            compileScripts = 0;
+        } else {
+            /*
 	     *We were processing an "if 0 {...}"; reset so that
 	     * the rest (elseif, else) is compiled correctly
 	     */
 
-	    realCond = 1;
-	    compileScripts = 1;
-	}
+            realCond = 1;
+            compileScripts = 1;
+        }
 
-	tokenPtr += (tokenPtr->numComponents + 1);
-	wordIdx++;
+        tokenPtr += (tokenPtr->numComponents + 1);
+        wordIdx++;
     }
 
     /*
@@ -1331,102 +1274,99 @@ TclCompileIfCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envPtr)
      * anything if this was an "if 1 {...}" case.
      */
 
-    if ((wordIdx < numWords)
-	    && (tokenPtr->type == TCL_TOKEN_SIMPLE_WORD)) {
-	/*
+    if ((wordIdx < numWords) && (tokenPtr->type == TCL_TOKEN_SIMPLE_WORD)) {
+        /*
 	 * There is an else clause. Skip over the optional "else" word.
 	 */
 
-	word = tokenPtr[1].start;
-	numBytes = tokenPtr[1].size;
-	if ((numBytes == 4) && (strncmp(word, "else", 4) == 0)) {
-	    tokenPtr += (tokenPtr->numComponents + 1);
-	    wordIdx++;
-	    if (wordIdx >= numWords) {
-		Tcl_ResetResult(interp);
-		Tcl_AppendToObj(Tcl_GetObjResult(interp),
-		        "wrong # args: no script following \"else\" argument", -1);
-		code = TCL_ERROR;
-		goto done;
-	    }
-	}
+        word = tokenPtr[1].start;
+        numBytes = tokenPtr[1].size;
+        if ((numBytes == 4) && (strncmp(word, "else", 4) == 0)) {
+            tokenPtr += (tokenPtr->numComponents + 1);
+            wordIdx++;
+            if (wordIdx >= numWords) {
+                Tcl_ResetResult(interp);
+                Tcl_AppendToObj(Tcl_GetObjResult(interp),
+                                "wrong # args: no script following \"else\" argument", -1);
+                code = TCL_ERROR;
+                goto done;
+            }
+        }
 
-	if (compileScripts) {
-	    /*
+        if (compileScripts) {
+            /*
 	     * Compile the else command body.
 	     */
 
-	    code = TclCompileCmdWord(interp, tokenPtr+1,
-		    tokenPtr->numComponents, envPtr);
-	    if (code != TCL_OK) {
-		if (code == TCL_ERROR) {
-		    sprintf(buffer, "\n    (\"if\" else script line %d)",
-			    interp->errorLine);
-		    Tcl_AddObjErrorInfo(interp, buffer, -1);
-		}
-		goto done;
-	    }
-	}
+            code = TclCompileCmdWord(interp, tokenPtr + 1, tokenPtr->numComponents, envPtr);
+            if (code != TCL_OK) {
+                if (code == TCL_ERROR) {
+                    sprintf(buffer, "\n    (\"if\" else script line %d)", interp->errorLine);
+                    Tcl_AddObjErrorInfo(interp, buffer, -1);
+                }
+                goto done;
+            }
+        }
 
-	/*
+        /*
 	 * Make sure there are no words after the else clause.
 	 */
 
-	wordIdx++;
-	if (wordIdx < numWords) {
-	    Tcl_ResetResult(interp);
-	    Tcl_AppendToObj(Tcl_GetObjResult(interp),
-		    "wrong # args: extra words after \"else\" clause in \"if\" command", -1);
-	    code = TCL_ERROR;
-	    goto done;
-	}
+        wordIdx++;
+        if (wordIdx < numWords) {
+            Tcl_ResetResult(interp);
+            Tcl_AppendToObj(Tcl_GetObjResult(interp),
+                            "wrong # args: extra words after \"else\" clause in \"if\" command",
+                            -1);
+            code = TCL_ERROR;
+            goto done;
+        }
     } else {
-	/*
+        /*
 	 * No else clause: the "if" command's result is an empty string.
 	 */
 
-	if (compileScripts) {
-	    TclEmitPush(TclRegisterNewLiteral(envPtr, "", 0), envPtr);
-	}
+        if (compileScripts) {
+            TclEmitPush(TclRegisterNewLiteral(envPtr, "", 0), envPtr);
+        }
     }
 
     /*
      * Fix the unconditional jumps to the end of the "if" command.
      */
 
-    for (j = jumpEndFixupArray.next;  j > 0;  j--) {
-	jumpIndex = (j - 1);	/* i.e. process the closest jump first */
-	jumpDist = (envPtr->codeNext - envPtr->codeStart)
-	        - jumpEndFixupArray.fixup[jumpIndex].codeOffset;
-	if (TclFixupForwardJump(envPtr,
-	        &(jumpEndFixupArray.fixup[jumpIndex]), jumpDist, 127)) {
-	    /*
+    for (j = jumpEndFixupArray.next; j > 0; j--) {
+        jumpIndex = (j - 1); /* i.e. process the closest jump first */
+        jumpDist =
+            (envPtr->codeNext - envPtr->codeStart) - jumpEndFixupArray.fixup[jumpIndex].codeOffset;
+        if (TclFixupForwardJump(envPtr, &(jumpEndFixupArray.fixup[jumpIndex]), jumpDist, 127)) {
+            /*
 	     * Adjust the immediately preceeding "ifFalse" jump. We moved
 	     * it's target (just after this jump) down three bytes.
 	     */
 
-	    unsigned char *ifFalsePc = envPtr->codeStart
-	            + jumpFalseFixupArray.fixup[jumpIndex].codeOffset;
-	    unsigned char opCode = *ifFalsePc;
-	    if (opCode == INST_JUMP_FALSE1) {
-		jumpFalseDist = TclGetInt1AtPtr(ifFalsePc + 1);
-		jumpFalseDist += 3;
-		TclStoreInt1AtPtr(jumpFalseDist, (ifFalsePc + 1));
-	    } else if (opCode == INST_JUMP_FALSE4) {
-		jumpFalseDist = TclGetInt4AtPtr(ifFalsePc + 1);
-		jumpFalseDist += 3;
-		TclStoreInt4AtPtr(jumpFalseDist, (ifFalsePc + 1));
-	    } else {
-		panic("TclCompileIfCmd: unexpected opcode updating ifFalse jump");
-	    }
-	}
+            unsigned char *ifFalsePc =
+                envPtr->codeStart + jumpFalseFixupArray.fixup[jumpIndex].codeOffset;
+            unsigned char opCode = *ifFalsePc;
+            if (opCode == INST_JUMP_FALSE1) {
+                jumpFalseDist = TclGetInt1AtPtr(ifFalsePc + 1);
+                jumpFalseDist += 3;
+                TclStoreInt1AtPtr(jumpFalseDist, (ifFalsePc + 1));
+            } else if (opCode == INST_JUMP_FALSE4) {
+                jumpFalseDist = TclGetInt4AtPtr(ifFalsePc + 1);
+                jumpFalseDist += 3;
+                TclStoreInt4AtPtr(jumpFalseDist, (ifFalsePc + 1));
+            } else {
+                panic("TclCompileIfCmd: unexpected opcode updating ifFalse jump");
+            }
+        }
     }
 
     /*
      * Free the jumpFixupArray array if malloc'ed storage was used.
      */
 
-    done:
+done:
     envPtr->currStackDepth = savedStackDepth + 1;
     TclFreeJumpFixupArray(&jumpFalseFixupArray);
     TclFreeJumpFixupArray(&jumpEndFixupArray);
@@ -1456,28 +1396,25 @@ TclCompileIfCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envPtr)
  *----------------------------------------------------------------------
  */
 
-int
-TclCompileIncrCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envPtr)
+int TclCompileIncrCmd(Tcl_Interp *interp, Tcl_Parse *parsePtr, CompileEnv *envPtr)
 {
     Tcl_Token *varTokenPtr, *incrTokenPtr;
     int simpleVarName, isScalar, localIndex, haveImmValue, immValue;
     int code = TCL_OK;
 
     if ((parsePtr->numWords != 2) && (parsePtr->numWords != 3)) {
-	Tcl_ResetResult(interp);
-	Tcl_AppendToObj(Tcl_GetObjResult(interp),
-	        "wrong # args: should be \"incr varName ?increment?\"", -1);
-	return TCL_ERROR;
+        Tcl_ResetResult(interp);
+        Tcl_AppendToObj(Tcl_GetObjResult(interp),
+                        "wrong # args: should be \"incr varName ?increment?\"", -1);
+        return TCL_ERROR;
     }
 
-    varTokenPtr = parsePtr->tokenPtr
-	    + (parsePtr->tokenPtr->numComponents + 1);
+    varTokenPtr = parsePtr->tokenPtr + (parsePtr->tokenPtr->numComponents + 1);
 
-    code = TclPushVarName(interp, varTokenPtr, envPtr,
-	    (TCL_NO_LARGE_INDEX | TCL_CREATE_VAR),
-	    &localIndex, &simpleVarName, &isScalar);
+    code = TclPushVarName(interp, varTokenPtr, envPtr, (TCL_NO_LARGE_INDEX | TCL_CREATE_VAR),
+                          &localIndex, &simpleVarName, &isScalar);
     if (code != TCL_OK) {
-	goto done;
+        goto done;
     }
 
     /*
@@ -1488,45 +1425,43 @@ TclCompileIncrCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envPtr
     haveImmValue = 0;
     immValue = 0;
     if (parsePtr->numWords == 3) {
-	incrTokenPtr = varTokenPtr + (varTokenPtr->numComponents + 1);
-	if (incrTokenPtr->type == TCL_TOKEN_SIMPLE_WORD) {
-	    CONST char *word = incrTokenPtr[1].start;
-	    int numBytes = incrTokenPtr[1].size;
-	    int validLength = TclParseInteger(word, numBytes);
-	    long n;
+        incrTokenPtr = varTokenPtr + (varTokenPtr->numComponents + 1);
+        if (incrTokenPtr->type == TCL_TOKEN_SIMPLE_WORD) {
+            CONST char *word = incrTokenPtr[1].start;
+            int numBytes = incrTokenPtr[1].size;
+            int validLength = TclParseInteger(word, numBytes);
+            long n;
 
-	    /*
+            /*
 	     * Note there is a danger that modifying the string could have
 	     * undesirable side effects.  In this case, TclLooksLikeInt and
 	     * TclGetLong do not have any dependencies on shared strings so we
 	     * should be safe.
 	     */
 
-	    if (validLength == numBytes) {
-		int code;
-		Tcl_Obj *longObj = Tcl_NewStringObj(word, numBytes);
-		Tcl_IncrRefCount(longObj);
-		code = Tcl_GetLongFromObj(NULL, longObj, &n);
-		Tcl_DecrRefCount(longObj);
-		if ((code == TCL_OK) && (-127 <= n) && (n <= 127)) {
-		    haveImmValue = 1;
-		    immValue = n;
-		}
-	    }
-	    if (!haveImmValue) {
-		TclEmitPush(
-			TclRegisterNewLiteral(envPtr, word, numBytes), envPtr);
-	    }
-	} else {
-	    code = TclCompileTokens(interp, incrTokenPtr+1,
-	            incrTokenPtr->numComponents, envPtr);
-	    if (code != TCL_OK) {
-		goto done;
-	    }
-	}
-    } else {			/* no incr amount given so use 1 */
-	haveImmValue = 1;
-	immValue = 1;
+            if (validLength == numBytes) {
+                int code;
+                Tcl_Obj *longObj = Tcl_NewStringObj(word, numBytes);
+                Tcl_IncrRefCount(longObj);
+                code = Tcl_GetLongFromObj(NULL, longObj, &n);
+                Tcl_DecrRefCount(longObj);
+                if ((code == TCL_OK) && (-127 <= n) && (n <= 127)) {
+                    haveImmValue = 1;
+                    immValue = n;
+                }
+            }
+            if (!haveImmValue) {
+                TclEmitPush(TclRegisterNewLiteral(envPtr, word, numBytes), envPtr);
+            }
+        } else {
+            code = TclCompileTokens(interp, incrTokenPtr + 1, incrTokenPtr->numComponents, envPtr);
+            if (code != TCL_OK) {
+                goto done;
+            }
+        }
+    } else { /* no incr amount given so use 1 */
+        haveImmValue = 1;
+        immValue = 1;
     }
 
     /*
@@ -1534,46 +1469,46 @@ TclCompileIncrCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envPtr
      */
 
     if (simpleVarName) {
-	if (isScalar) {
-	    if (localIndex >= 0) {
-		if (haveImmValue) {
-		    TclEmitInstInt1(INST_INCR_SCALAR1_IMM, localIndex, envPtr);
-		    TclEmitInt1(immValue, envPtr);
-		} else {
-		    TclEmitInstInt1(INST_INCR_SCALAR1, localIndex, envPtr);
-		}
-	    } else {
-		if (haveImmValue) {
-		    TclEmitInstInt1(INST_INCR_SCALAR_STK_IMM, immValue, envPtr);
-		} else {
-		    TclEmitOpcode(INST_INCR_SCALAR_STK, envPtr);
-		}
-	    }
-	} else {
-	    if (localIndex >= 0) {
-		if (haveImmValue) {
-		    TclEmitInstInt1(INST_INCR_ARRAY1_IMM, localIndex, envPtr);
-		    TclEmitInt1(immValue, envPtr);
-		} else {
-		    TclEmitInstInt1(INST_INCR_ARRAY1, localIndex, envPtr);
-		}
-	    } else {
-		if (haveImmValue) {
-		    TclEmitInstInt1(INST_INCR_ARRAY_STK_IMM, immValue, envPtr);
-		} else {
-		    TclEmitOpcode(INST_INCR_ARRAY_STK, envPtr);
-		}
-	    }
-	}
-    } else {			/* non-simple variable name */
-	if (haveImmValue) {
-	    TclEmitInstInt1(INST_INCR_STK_IMM, immValue, envPtr);
-	} else {
-	    TclEmitOpcode(INST_INCR_STK, envPtr);
-	}
+        if (isScalar) {
+            if (localIndex >= 0) {
+                if (haveImmValue) {
+                    TclEmitInstInt1(INST_INCR_SCALAR1_IMM, localIndex, envPtr);
+                    TclEmitInt1(immValue, envPtr);
+                } else {
+                    TclEmitInstInt1(INST_INCR_SCALAR1, localIndex, envPtr);
+                }
+            } else {
+                if (haveImmValue) {
+                    TclEmitInstInt1(INST_INCR_SCALAR_STK_IMM, immValue, envPtr);
+                } else {
+                    TclEmitOpcode(INST_INCR_SCALAR_STK, envPtr);
+                }
+            }
+        } else {
+            if (localIndex >= 0) {
+                if (haveImmValue) {
+                    TclEmitInstInt1(INST_INCR_ARRAY1_IMM, localIndex, envPtr);
+                    TclEmitInt1(immValue, envPtr);
+                } else {
+                    TclEmitInstInt1(INST_INCR_ARRAY1, localIndex, envPtr);
+                }
+            } else {
+                if (haveImmValue) {
+                    TclEmitInstInt1(INST_INCR_ARRAY_STK_IMM, immValue, envPtr);
+                } else {
+                    TclEmitOpcode(INST_INCR_ARRAY_STK, envPtr);
+                }
+            }
+        }
+    } else { /* non-simple variable name */
+        if (haveImmValue) {
+            TclEmitInstInt1(INST_INCR_STK_IMM, immValue, envPtr);
+        } else {
+            TclEmitOpcode(INST_INCR_STK, envPtr);
+        }
     }
 
-    done:
+done:
     return code;
 }
 
@@ -1600,8 +1535,7 @@ TclCompileIncrCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envPtr
  *----------------------------------------------------------------------
  */
 
-int
-TclCompileLappendCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envPtr)
+int TclCompileLappendCmd(Tcl_Interp *interp, Tcl_Parse *parsePtr, CompileEnv *envPtr)
 {
     Tcl_Token *varTokenPtr, *valueTokenPtr;
     int simpleVarName, isScalar, localIndex, numWords;
@@ -1611,18 +1545,18 @@ TclCompileLappendCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * env
      * If we're not in a procedure, don't compile.
      */
     if (envPtr->procPtr == NULL) {
-	return TCL_OUT_LINE_COMPILE;
+        return TCL_OUT_LINE_COMPILE;
     }
 
     numWords = parsePtr->numWords;
     if (numWords == 1) {
-	Tcl_ResetResult(interp);
-	Tcl_AppendToObj(Tcl_GetObjResult(interp),
-		"wrong # args: should be \"lappend varName ?value value ...?\"", -1);
-	return TCL_ERROR;
+        Tcl_ResetResult(interp);
+        Tcl_AppendToObj(Tcl_GetObjResult(interp),
+                        "wrong # args: should be \"lappend varName ?value value ...?\"", -1);
+        return TCL_ERROR;
     }
     if (numWords != 3) {
-	/*
+        /*
 	 * LAPPEND instructions currently only handle one value appends
 	 */
         return TCL_OUT_LINE_COMPILE;
@@ -1636,13 +1570,12 @@ TclCompileLappendCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * env
      * namespace qualifiers.
      */
 
-    varTokenPtr = parsePtr->tokenPtr
-	    + (parsePtr->tokenPtr->numComponents + 1);
+    varTokenPtr = parsePtr->tokenPtr + (parsePtr->tokenPtr->numComponents + 1);
 
-    code = TclPushVarName(interp, varTokenPtr, envPtr, TCL_CREATE_VAR,
-	    &localIndex, &simpleVarName, &isScalar);
+    code = TclPushVarName(interp, varTokenPtr, envPtr, TCL_CREATE_VAR, &localIndex, &simpleVarName,
+                          &isScalar);
     if (code != TCL_OK) {
-	goto done;
+        goto done;
     }
 
     /*
@@ -1651,17 +1584,18 @@ TclCompileLappendCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * env
      */
 
     if (numWords > 2) {
-	valueTokenPtr = varTokenPtr + (varTokenPtr->numComponents + 1);
-	if (valueTokenPtr->type == TCL_TOKEN_SIMPLE_WORD) {
-	    TclEmitPush(TclRegisterNewLiteral(envPtr,
-		    valueTokenPtr[1].start, valueTokenPtr[1].size), envPtr);
-	} else {
-	    code = TclCompileTokens(interp, valueTokenPtr+1,
-	            valueTokenPtr->numComponents, envPtr);
-	    if (code != TCL_OK) {
-		goto done;
-	    }
-	}
+        valueTokenPtr = varTokenPtr + (varTokenPtr->numComponents + 1);
+        if (valueTokenPtr->type == TCL_TOKEN_SIMPLE_WORD) {
+            TclEmitPush(
+                TclRegisterNewLiteral(envPtr, valueTokenPtr[1].start, valueTokenPtr[1].size),
+                envPtr);
+        } else {
+            code =
+                TclCompileTokens(interp, valueTokenPtr + 1, valueTokenPtr->numComponents, envPtr);
+            if (code != TCL_OK) {
+                goto done;
+            }
+        }
     }
 
     /*
@@ -1673,32 +1607,32 @@ TclCompileLappendCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * env
      * LOAD/STORE instructions.
      */
     if (simpleVarName) {
-	if (isScalar) {
-	    if (localIndex >= 0) {
-		if (localIndex <= 255) {
-		    TclEmitInstInt1(INST_LAPPEND_SCALAR1, localIndex, envPtr);
-		} else {
-		    TclEmitInstInt4(INST_LAPPEND_SCALAR4, localIndex, envPtr);
-		}
-	    } else {
-		TclEmitOpcode(INST_LAPPEND_STK, envPtr);
-	    }
-	} else {
-	    if (localIndex >= 0) {
-		if (localIndex <= 255) {
-		    TclEmitInstInt1(INST_LAPPEND_ARRAY1, localIndex, envPtr);
-		} else {
-		    TclEmitInstInt4(INST_LAPPEND_ARRAY4, localIndex, envPtr);
-		}
-	    } else {
-		TclEmitOpcode(INST_LAPPEND_ARRAY_STK, envPtr);
-	    }
-	}
+        if (isScalar) {
+            if (localIndex >= 0) {
+                if (localIndex <= 255) {
+                    TclEmitInstInt1(INST_LAPPEND_SCALAR1, localIndex, envPtr);
+                } else {
+                    TclEmitInstInt4(INST_LAPPEND_SCALAR4, localIndex, envPtr);
+                }
+            } else {
+                TclEmitOpcode(INST_LAPPEND_STK, envPtr);
+            }
+        } else {
+            if (localIndex >= 0) {
+                if (localIndex <= 255) {
+                    TclEmitInstInt1(INST_LAPPEND_ARRAY1, localIndex, envPtr);
+                } else {
+                    TclEmitInstInt4(INST_LAPPEND_ARRAY4, localIndex, envPtr);
+                }
+            } else {
+                TclEmitOpcode(INST_LAPPEND_ARRAY_STK, envPtr);
+            }
+        }
     } else {
-	TclEmitOpcode(INST_LAPPEND_STK, envPtr);
+        TclEmitOpcode(INST_LAPPEND_STK, envPtr);
     }
 
-    done:
+done:
     return code;
 }
 
@@ -1723,8 +1657,7 @@ TclCompileLappendCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * env
  *----------------------------------------------------------------------
  */
 
-int
-TclCompileLindexCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envPtr)
+int TclCompileLindexCmd(Tcl_Interp *interp, Tcl_Parse *parsePtr, CompileEnv *envPtr)
 {
     Tcl_Token *varTokenPtr;
     int code, i;
@@ -1736,30 +1669,27 @@ TclCompileLindexCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envP
      * Quit if too few args
      */
 
-    if ( numWords <= 1 ) {
-	return TCL_OUT_LINE_COMPILE;
+    if (numWords <= 1) {
+        return TCL_OUT_LINE_COMPILE;
     }
 
-    varTokenPtr = parsePtr->tokenPtr
-	+ (parsePtr->tokenPtr->numComponents + 1);
+    varTokenPtr = parsePtr->tokenPtr + (parsePtr->tokenPtr->numComponents + 1);
 
     /*
      * Push the operands onto the stack.
      */
 
-    for ( i = 1 ; i < numWords ; i++ ) {
-	if (varTokenPtr->type == TCL_TOKEN_SIMPLE_WORD) {
-	    TclEmitPush(
-		    TclRegisterNewLiteral( envPtr, varTokenPtr[1].start,
-		    varTokenPtr[1].size), envPtr);
-	} else {
-	    code = TclCompileTokens(interp, varTokenPtr+1,
-				    varTokenPtr->numComponents, envPtr);
-	    if (code != TCL_OK) {
-		return code;
-	    }
-	}
-	varTokenPtr = varTokenPtr + (varTokenPtr->numComponents + 1);
+    for (i = 1; i < numWords; i++) {
+        if (varTokenPtr->type == TCL_TOKEN_SIMPLE_WORD) {
+            TclEmitPush(TclRegisterNewLiteral(envPtr, varTokenPtr[1].start, varTokenPtr[1].size),
+                        envPtr);
+        } else {
+            code = TclCompileTokens(interp, varTokenPtr + 1, varTokenPtr->numComponents, envPtr);
+            if (code != TCL_OK) {
+                return code;
+            }
+        }
+        varTokenPtr = varTokenPtr + (varTokenPtr->numComponents + 1);
     }
 
     /*
@@ -1767,10 +1697,10 @@ TclCompileLindexCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envP
      * if there are multiple index args.
      */
 
-    if ( numWords == 3 ) {
-	TclEmitOpcode( INST_LIST_INDEX, envPtr );
+    if (numWords == 3) {
+        TclEmitOpcode(INST_LIST_INDEX, envPtr);
     } else {
- 	TclEmitInstInt4( INST_LIST_INDEX_MULTI, numWords-1, envPtr );
+        TclEmitInstInt4(INST_LIST_INDEX_MULTI, numWords - 1, envPtr);
     }
 
     return TCL_OK;
@@ -1799,47 +1729,46 @@ TclCompileLindexCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envP
  *----------------------------------------------------------------------
  */
 
-int
-TclCompileListCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envPtr)
+int TclCompileListCmd(Tcl_Interp *interp, Tcl_Parse *parsePtr, CompileEnv *envPtr)
 {
     /*
      * If we're not in a procedure, don't compile.
      */
     if (envPtr->procPtr == NULL) {
-	return TCL_OUT_LINE_COMPILE;
+        return TCL_OUT_LINE_COMPILE;
     }
 
     if (parsePtr->numWords == 1) {
-	/*
+        /*
 	 * Empty args case
 	 */
 
-	TclEmitPush(TclRegisterNewLiteral(envPtr, "", 0), envPtr);
+        TclEmitPush(TclRegisterNewLiteral(envPtr, "", 0), envPtr);
     } else {
-	/*
+        /*
 	 * Push the all values onto the stack.
 	 */
-	Tcl_Token *valueTokenPtr;
-	int i, code, numWords;
+        Tcl_Token *valueTokenPtr;
+        int i, code, numWords;
 
-	numWords = parsePtr->numWords;
+        numWords = parsePtr->numWords;
 
-	valueTokenPtr = parsePtr->tokenPtr
-	    + (parsePtr->tokenPtr->numComponents + 1);
-	for (i = 1; i < numWords; i++) {
-	    if (valueTokenPtr->type == TCL_TOKEN_SIMPLE_WORD) {
-		TclEmitPush(TclRegisterNewLiteral(envPtr,
-			valueTokenPtr[1].start, valueTokenPtr[1].size), envPtr);
-	    } else {
-		code = TclCompileTokens(interp, valueTokenPtr+1,
-			valueTokenPtr->numComponents, envPtr);
-		if (code != TCL_OK) {
-		    return code;
-		}
-	    }
-	    valueTokenPtr = valueTokenPtr + (valueTokenPtr->numComponents + 1);
-	}
-	TclEmitInstInt4(INST_LIST, numWords - 1, envPtr);
+        valueTokenPtr = parsePtr->tokenPtr + (parsePtr->tokenPtr->numComponents + 1);
+        for (i = 1; i < numWords; i++) {
+            if (valueTokenPtr->type == TCL_TOKEN_SIMPLE_WORD) {
+                TclEmitPush(
+                    TclRegisterNewLiteral(envPtr, valueTokenPtr[1].start, valueTokenPtr[1].size),
+                    envPtr);
+            } else {
+                code = TclCompileTokens(interp, valueTokenPtr + 1, valueTokenPtr->numComponents,
+                                        envPtr);
+                if (code != TCL_OK) {
+                    return code;
+                }
+            }
+            valueTokenPtr = valueTokenPtr + (valueTokenPtr->numComponents + 1);
+        }
+        TclEmitInstInt4(INST_LIST, numWords - 1, envPtr);
     }
 
     return TCL_OK;
@@ -1866,33 +1795,29 @@ TclCompileListCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envPtr
  *----------------------------------------------------------------------
  */
 
-int
-TclCompileLlengthCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envPtr)
+int TclCompileLlengthCmd(Tcl_Interp *interp, Tcl_Parse *parsePtr, CompileEnv *envPtr)
 {
     Tcl_Token *varTokenPtr;
     int code;
 
     if (parsePtr->numWords != 2) {
-	Tcl_SetResult(interp, "wrong # args: should be \"llength list\"",
-		TCL_STATIC);
-	return TCL_ERROR;
+        Tcl_SetResult(interp, "wrong # args: should be \"llength list\"", TCL_STATIC);
+        return TCL_ERROR;
     }
-    varTokenPtr = parsePtr->tokenPtr
-	+ (parsePtr->tokenPtr->numComponents + 1);
+    varTokenPtr = parsePtr->tokenPtr + (parsePtr->tokenPtr->numComponents + 1);
 
     if (varTokenPtr->type == TCL_TOKEN_SIMPLE_WORD) {
-	/*
+        /*
 	 * We could simply count the number of elements here and push
 	 * that value, but that is too rare a case to waste the code space.
 	 */
-	TclEmitPush(TclRegisterNewLiteral(envPtr, varTokenPtr[1].start,
-		varTokenPtr[1].size), envPtr);
+        TclEmitPush(TclRegisterNewLiteral(envPtr, varTokenPtr[1].start, varTokenPtr[1].size),
+                    envPtr);
     } else {
-	code = TclCompileTokens(interp, varTokenPtr+1,
-		varTokenPtr->numComponents, envPtr);
-	if (code != TCL_OK) {
-	    return code;
-	}
+        code = TclCompileTokens(interp, varTokenPtr + 1, varTokenPtr->numComponents, envPtr);
+        if (code != TCL_OK) {
+            return code;
+        }
     }
     TclEmitOpcode(INST_LIST_LENGTH, envPtr);
     return TCL_OK;
@@ -1942,28 +1867,26 @@ TclCompileLlengthCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * env
  *----------------------------------------------------------------------
  */
 
-int
-TclCompileLsetCmd(Tcl_Interp* interp, Tcl_Parse* parsePtr, CompileEnv* envPtr)
+int TclCompileLsetCmd(Tcl_Interp *interp, Tcl_Parse *parsePtr, CompileEnv *envPtr)
 {
-
-    int tempDepth;		/* Depth used for emitting one part
+    int tempDepth;          /* Depth used for emitting one part
 				 * of the code burst. */
-    Tcl_Token* varTokenPtr;	/* Pointer to the Tcl_Token representing
+    Tcl_Token *varTokenPtr; /* Pointer to the Tcl_Token representing
 				 * the parse of the variable name */
 
-    int result;			/* Status return from library calls */
+    int result; /* Status return from library calls */
 
-    int localIndex;		/* Index of var in local var table */
-    int simpleVarName;		/* Flag == 1 if var name is simple */
-    int isScalar;		/* Flag == 1 if scalar, 0 if array */
+    int localIndex;    /* Index of var in local var table */
+    int simpleVarName; /* Flag == 1 if var name is simple */
+    int isScalar;      /* Flag == 1 if scalar, 0 if array */
 
     int i;
 
     /* Check argument count */
 
-    if ( parsePtr->numWords < 3 ) {
-	/* Fail at run time, not in compilation */
-	return TCL_OUT_LINE_COMPILE;
+    if (parsePtr->numWords < 3) {
+        /* Fail at run time, not in compilation */
+        return TCL_OUT_LINE_COMPILE;
     }
 
     /*
@@ -1974,122 +1897,118 @@ TclCompileLsetCmd(Tcl_Interp* interp, Tcl_Parse* parsePtr, CompileEnv* envPtr)
      * namespace qualifiers.
      */
 
-    varTokenPtr = parsePtr->tokenPtr
-	    + (parsePtr->tokenPtr->numComponents + 1);
-    result = TclPushVarName( interp, varTokenPtr, envPtr,
-            TCL_CREATE_VAR, &localIndex, &simpleVarName, &isScalar );
+    varTokenPtr = parsePtr->tokenPtr + (parsePtr->tokenPtr->numComponents + 1);
+    result = TclPushVarName(interp, varTokenPtr, envPtr, TCL_CREATE_VAR, &localIndex,
+                            &simpleVarName, &isScalar);
     if (result != TCL_OK) {
-	return result;
+        return result;
     }
 
     /* Push the "index" args and the new element value. */
 
-    for ( i = 2; i < parsePtr->numWords; ++i ) {
+    for (i = 2; i < parsePtr->numWords; ++i) {
+        /* Advance to next arg */
 
-	/* Advance to next arg */
+        varTokenPtr = varTokenPtr + (varTokenPtr->numComponents + 1);
 
-	varTokenPtr = varTokenPtr + (varTokenPtr->numComponents + 1);
+        /* Push an arg */
 
-	/* Push an arg */
-
-	if (varTokenPtr->type == TCL_TOKEN_SIMPLE_WORD) {
-	    TclEmitPush(TclRegisterNewLiteral( envPtr, varTokenPtr[1].start,
-		    varTokenPtr[1].size), envPtr);
-	} else {
-	    result = TclCompileTokens(interp, varTokenPtr+1,
-				      varTokenPtr->numComponents, envPtr);
-	    if ( result != TCL_OK ) {
-		return result;
-	    }
-	}
+        if (varTokenPtr->type == TCL_TOKEN_SIMPLE_WORD) {
+            TclEmitPush(TclRegisterNewLiteral(envPtr, varTokenPtr[1].start, varTokenPtr[1].size),
+                        envPtr);
+        } else {
+            result = TclCompileTokens(interp, varTokenPtr + 1, varTokenPtr->numComponents, envPtr);
+            if (result != TCL_OK) {
+                return result;
+            }
+        }
     }
 
     /*
      * Duplicate the variable name if it's been pushed.
      */
 
-    if ( !simpleVarName || localIndex < 0 ) {
-	if ( !simpleVarName || isScalar ) {
-	    tempDepth = parsePtr->numWords - 2;
-	} else {
-	    tempDepth = parsePtr->numWords - 1;
-	}
-	TclEmitInstInt4( INST_OVER, tempDepth, envPtr );
+    if (!simpleVarName || localIndex < 0) {
+        if (!simpleVarName || isScalar) {
+            tempDepth = parsePtr->numWords - 2;
+        } else {
+            tempDepth = parsePtr->numWords - 1;
+        }
+        TclEmitInstInt4(INST_OVER, tempDepth, envPtr);
     }
 
     /*
      * Duplicate an array index if one's been pushed
      */
 
-    if ( simpleVarName && !isScalar ) {
-	if ( localIndex < 0 ) {
-	    tempDepth = parsePtr->numWords - 1;
-	} else {
-	    tempDepth = parsePtr->numWords - 2;
-	}
-	TclEmitInstInt4( INST_OVER, tempDepth, envPtr );
+    if (simpleVarName && !isScalar) {
+        if (localIndex < 0) {
+            tempDepth = parsePtr->numWords - 1;
+        } else {
+            tempDepth = parsePtr->numWords - 2;
+        }
+        TclEmitInstInt4(INST_OVER, tempDepth, envPtr);
     }
 
     /*
      * Emit code to load the variable's value.
      */
 
-    if ( !simpleVarName ) {
-	TclEmitOpcode( INST_LOAD_STK, envPtr );
-    } else if ( isScalar ) {
-	if ( localIndex < 0 ) {
-	    TclEmitOpcode( INST_LOAD_SCALAR_STK, envPtr );
-	} else if ( localIndex < 0x100 ) {
-	    TclEmitInstInt1( INST_LOAD_SCALAR1, localIndex, envPtr );
-	} else {
-	    TclEmitInstInt4( INST_LOAD_SCALAR4, localIndex, envPtr );
-	}
+    if (!simpleVarName) {
+        TclEmitOpcode(INST_LOAD_STK, envPtr);
+    } else if (isScalar) {
+        if (localIndex < 0) {
+            TclEmitOpcode(INST_LOAD_SCALAR_STK, envPtr);
+        } else if (localIndex < 0x100) {
+            TclEmitInstInt1(INST_LOAD_SCALAR1, localIndex, envPtr);
+        } else {
+            TclEmitInstInt4(INST_LOAD_SCALAR4, localIndex, envPtr);
+        }
     } else {
-	if ( localIndex < 0 ) {
-	    TclEmitOpcode( INST_LOAD_ARRAY_STK, envPtr );
-	} else if ( localIndex < 0x100 ) {
-	    TclEmitInstInt1( INST_LOAD_ARRAY1, localIndex, envPtr );
-	} else {
-	    TclEmitInstInt4( INST_LOAD_ARRAY4, localIndex, envPtr );
-	}
+        if (localIndex < 0) {
+            TclEmitOpcode(INST_LOAD_ARRAY_STK, envPtr);
+        } else if (localIndex < 0x100) {
+            TclEmitInstInt1(INST_LOAD_ARRAY1, localIndex, envPtr);
+        } else {
+            TclEmitInstInt4(INST_LOAD_ARRAY4, localIndex, envPtr);
+        }
     }
 
     /*
      * Emit the correct variety of 'lset' instruction
      */
 
-    if ( parsePtr->numWords == 4 ) {
-	TclEmitOpcode( INST_LSET_LIST, envPtr );
+    if (parsePtr->numWords == 4) {
+        TclEmitOpcode(INST_LSET_LIST, envPtr);
     } else {
-	TclEmitInstInt4( INST_LSET_FLAT, (parsePtr->numWords - 1), envPtr );
+        TclEmitInstInt4(INST_LSET_FLAT, (parsePtr->numWords - 1), envPtr);
     }
 
     /*
      * Emit code to put the value back in the variable
      */
 
-    if ( !simpleVarName ) {
-	TclEmitOpcode( INST_STORE_STK, envPtr );
-    } else if ( isScalar ) {
-	if ( localIndex < 0 ) {
-	    TclEmitOpcode( INST_STORE_SCALAR_STK, envPtr );
-	} else if ( localIndex < 0x100 ) {
-	    TclEmitInstInt1( INST_STORE_SCALAR1, localIndex, envPtr );
-	} else {
-	    TclEmitInstInt4( INST_STORE_SCALAR4, localIndex, envPtr );
-	}
+    if (!simpleVarName) {
+        TclEmitOpcode(INST_STORE_STK, envPtr);
+    } else if (isScalar) {
+        if (localIndex < 0) {
+            TclEmitOpcode(INST_STORE_SCALAR_STK, envPtr);
+        } else if (localIndex < 0x100) {
+            TclEmitInstInt1(INST_STORE_SCALAR1, localIndex, envPtr);
+        } else {
+            TclEmitInstInt4(INST_STORE_SCALAR4, localIndex, envPtr);
+        }
     } else {
-	if ( localIndex < 0 ) {
-	    TclEmitOpcode( INST_STORE_ARRAY_STK, envPtr );
-	} else if ( localIndex < 0x100 ) {
-	    TclEmitInstInt1( INST_STORE_ARRAY1, localIndex, envPtr );
-	} else {
-	    TclEmitInstInt4( INST_STORE_ARRAY4, localIndex, envPtr );
-	}
+        if (localIndex < 0) {
+            TclEmitOpcode(INST_STORE_ARRAY_STK, envPtr);
+        } else if (localIndex < 0x100) {
+            TclEmitInstInt1(INST_STORE_ARRAY1, localIndex, envPtr);
+        } else {
+            TclEmitInstInt4(INST_STORE_ARRAY4, localIndex, envPtr);
+        }
     }
 
     return TCL_OK;
-
 }
 
 /*
@@ -2114,10 +2033,9 @@ TclCompileLsetCmd(Tcl_Interp* interp, Tcl_Parse* parsePtr, CompileEnv* envPtr)
  *----------------------------------------------------------------------
  */
 
-int
-TclCompileRegexpCmd(Tcl_Interp* interp, Tcl_Parse* parsePtr, CompileEnv* envPtr)
+int TclCompileRegexpCmd(Tcl_Interp *interp, Tcl_Parse *parsePtr, CompileEnv *envPtr)
 {
-    Tcl_Token *varTokenPtr;	/* Pointer to the Tcl_Token representing
+    Tcl_Token *varTokenPtr; /* Pointer to the Tcl_Token representing
 				 * the parse of the RE or string */
     int i, len, code, nocase, anchorLeft, anchorRight, start;
     char *str;
@@ -2129,7 +2047,7 @@ TclCompileRegexpCmd(Tcl_Interp* interp, Tcl_Parse* parsePtr, CompileEnv* envPtr)
      *   regexp ?-nocase? ?--? {^staticString$} $var
      */
     if (parsePtr->numWords < 3) {
-	return TCL_OUT_LINE_COMPILE;
+        return TCL_OUT_LINE_COMPILE;
     }
 
     nocase = 0;
@@ -2141,28 +2059,27 @@ TclCompileRegexpCmd(Tcl_Interp* interp, Tcl_Parse* parsePtr, CompileEnv* envPtr)
      * runtime option handling, but satisfies our stricter needs.
      */
     for (i = 1; i < parsePtr->numWords - 2; i++) {
-	varTokenPtr = varTokenPtr + (varTokenPtr->numComponents + 1);
-	if (varTokenPtr->type != TCL_TOKEN_SIMPLE_WORD) {
-	    /* Not a simple string - punt to runtime. */
-	    return TCL_OUT_LINE_COMPILE;
-	}
-	str = (char *) varTokenPtr[1].start;
-	len = varTokenPtr[1].size;
-	if ((len == 2) && (str[0] == '-') && (str[1] == '-')) {
-	    i++;
-	    break;
-	} else if ((len > 1)
-		&& (strncmp(str, "-nocase", (unsigned) len) == 0)) {
-	    nocase = 1;
-	} else {
-	    /* Not an option we recognize. */
-	    return TCL_OUT_LINE_COMPILE;
-	}
+        varTokenPtr = varTokenPtr + (varTokenPtr->numComponents + 1);
+        if (varTokenPtr->type != TCL_TOKEN_SIMPLE_WORD) {
+            /* Not a simple string - punt to runtime. */
+            return TCL_OUT_LINE_COMPILE;
+        }
+        str = (char *)varTokenPtr[1].start;
+        len = varTokenPtr[1].size;
+        if ((len == 2) && (str[0] == '-') && (str[1] == '-')) {
+            i++;
+            break;
+        } else if ((len > 1) && (strncmp(str, "-nocase", (unsigned)len) == 0)) {
+            nocase = 1;
+        } else {
+            /* Not an option we recognize. */
+            return TCL_OUT_LINE_COMPILE;
+        }
     }
 
     if ((parsePtr->numWords - i) != 2) {
-	/* We don't support capturing to variables */
-	return TCL_OUT_LINE_COMPILE;
+        /* We don't support capturing to variables */
+        return TCL_OUT_LINE_COMPILE;
     }
 
     /*
@@ -2170,26 +2087,26 @@ TclCompileRegexpCmd(Tcl_Interp* interp, Tcl_Parse* parsePtr, CompileEnv* envPtr)
      * If it has a '-', it could be an incorrectly formed regexp command.
      */
     varTokenPtr = varTokenPtr + (varTokenPtr->numComponents + 1);
-    str = (char *) varTokenPtr[1].start;
+    str = (char *)varTokenPtr[1].start;
     len = varTokenPtr[1].size;
     if ((varTokenPtr->type != TCL_TOKEN_SIMPLE_WORD) || (*str == '-')) {
-	return TCL_OUT_LINE_COMPILE;
+        return TCL_OUT_LINE_COMPILE;
     }
 
     if (len == 0) {
-	/*
+        /*
 	 * The semantics of regexp are always match on re == "".
 	 */
-	TclEmitPush(TclRegisterNewLiteral(envPtr, "1", 1), envPtr);
-	return TCL_OK;
+        TclEmitPush(TclRegisterNewLiteral(envPtr, "1", 1), envPtr);
+        return TCL_OK;
     }
 
     /*
      * Make a copy of the string that is null-terminated for checks which
      * require such.
      */
-    str = (char *) ckalloc((unsigned) len + 1);
-    strncpy(str, varTokenPtr[1].start, (size_t) len);
+    str = (char *)ckalloc((unsigned)len + 1);
+    strncpy(str, varTokenPtr[1].start, (size_t)len);
     str[len] = '\0';
     start = 0;
 
@@ -2198,31 +2115,31 @@ TclCompileRegexpCmd(Tcl_Interp* interp, Tcl_Parse* parsePtr, CompileEnv* envPtr)
      * possible. Do not alter the start of str so we can free it correctly.
      */
     if (str[0] == '^') {
-	start++;
-	anchorLeft = 1;
+        start++;
+        anchorLeft = 1;
     } else {
-	anchorLeft = 0;
+        anchorLeft = 0;
     }
-    if ((str[len-1] == '$') && ((len == 1) || (str[len-2] != '\\'))) {
-	anchorRight = 1;
-	str[--len] = '\0';
+    if ((str[len - 1] == '$') && ((len == 1) || (str[len - 2] != '\\'))) {
+        anchorRight = 1;
+        str[--len] = '\0';
     } else {
-	anchorRight = 0;
+        anchorRight = 0;
     }
 
     /*
      * On the first (pattern) arg, check to see if any RE special characters
      * are in the word.  If not, this is the same as 'string equal'.
      */
-    if ((len > (1+start)) && (str[start] == '.') && (str[start+1] == '*')) {
-	start += 2;
-	anchorLeft = 0;
+    if ((len > (1 + start)) && (str[start] == '.') && (str[start + 1] == '*')) {
+        start += 2;
+        anchorLeft = 0;
     }
-    if ((len > (2+start)) && (str[len-3] != '\\')
-	    && (str[len-2] == '.') && (str[len-1] == '*')) {
-	len -= 2;
-	str[len] = '\0';
-	anchorRight = 0;
+    if ((len > (2 + start)) && (str[len - 3] != '\\') && (str[len - 2] == '.') &&
+        (str[len - 1] == '*')) {
+        len -= 2;
+        str[len] = '\0';
+        anchorRight = 0;
     }
 
     /*
@@ -2230,56 +2147,54 @@ TclCompileRegexpCmd(Tcl_Interp* interp, Tcl_Parse* parsePtr, CompileEnv* envPtr)
      * this is a bad RE (do this at the end because it can be expensive).
      * If so, let it complain at runtime.
      */
-    if ((strpbrk(str + start, "*+?{}()[].\\|^$") != NULL)
-	    || (Tcl_RegExpCompile(NULL, str) == NULL)) {
-	ckfree((char *) str);
-	return TCL_OUT_LINE_COMPILE;
+    if ((strpbrk(str + start, "*+?{}()[].\\|^$") != NULL) ||
+        (Tcl_RegExpCompile(NULL, str) == NULL)) {
+        ckfree((char *)str);
+        return TCL_OUT_LINE_COMPILE;
     }
 
     if (anchorLeft && anchorRight) {
-	TclEmitPush(TclRegisterNewLiteral(envPtr, str+start, len-start),
-		envPtr);
+        TclEmitPush(TclRegisterNewLiteral(envPtr, str + start, len - start), envPtr);
     } else {
-	/*
+        /*
 	 * This needs to find the substring anywhere in the string, so
 	 * use string match and *foo*, with appropriate anchoring.
 	 */
-	char *newStr  = ckalloc((unsigned) len + 3);
-	len -= start;
-	if (anchorLeft) {
-	    strncpy(newStr, str + start, (size_t) len);
-	} else {
-	    newStr[0] = '*';
-	    strncpy(newStr + 1, str + start, (size_t) len++);
-	}
-	if (!anchorRight) {
-	    newStr[len++] = '*';
-	}
-	newStr[len] = '\0';
-	TclEmitPush(TclRegisterNewLiteral(envPtr, newStr, len), envPtr);
-	ckfree((char *) newStr);
+        char *newStr = ckalloc((unsigned)len + 3);
+        len -= start;
+        if (anchorLeft) {
+            strncpy(newStr, str + start, (size_t)len);
+        } else {
+            newStr[0] = '*';
+            strncpy(newStr + 1, str + start, (size_t)len++);
+        }
+        if (!anchorRight) {
+            newStr[len++] = '*';
+        }
+        newStr[len] = '\0';
+        TclEmitPush(TclRegisterNewLiteral(envPtr, newStr, len), envPtr);
+        ckfree((char *)newStr);
     }
-    ckfree((char *) str);
+    ckfree((char *)str);
 
     /*
      * Push the string arg
      */
     varTokenPtr = varTokenPtr + (varTokenPtr->numComponents + 1);
     if (varTokenPtr->type == TCL_TOKEN_SIMPLE_WORD) {
-	TclEmitPush(TclRegisterNewLiteral(envPtr,
-		varTokenPtr[1].start, varTokenPtr[1].size), envPtr);
+        TclEmitPush(TclRegisterNewLiteral(envPtr, varTokenPtr[1].start, varTokenPtr[1].size),
+                    envPtr);
     } else {
-	code = TclCompileTokens(interp, varTokenPtr+1,
-		varTokenPtr->numComponents, envPtr);
-	if (code != TCL_OK) {
-	    return code;
-	}
+        code = TclCompileTokens(interp, varTokenPtr + 1, varTokenPtr->numComponents, envPtr);
+        if (code != TCL_OK) {
+            return code;
+        }
     }
 
     if (anchorLeft && anchorRight && !nocase) {
-	TclEmitOpcode(INST_STR_EQ, envPtr);
+        TclEmitOpcode(INST_STR_EQ, envPtr);
     } else {
-	TclEmitInstInt1(INST_STR_MATCH, nocase, envPtr);
+        TclEmitInstInt1(INST_STR_MATCH, nocase, envPtr);
     }
 
     return TCL_OK;
@@ -2308,8 +2223,7 @@ TclCompileRegexpCmd(Tcl_Interp* interp, Tcl_Parse* parsePtr, CompileEnv* envPtr)
  *----------------------------------------------------------------------
  */
 
-int
-TclCompileReturnCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envPtr)
+int TclCompileReturnCmd(Tcl_Interp *interp, Tcl_Parse *parsePtr, CompileEnv *envPtr)
 {
     Tcl_Token *varTokenPtr;
     int code;
@@ -2320,7 +2234,7 @@ TclCompileReturnCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envP
      */
 
     if (envPtr->procPtr == NULL) {
-	return TCL_OUT_LINE_COMPILE;
+        return TCL_OUT_LINE_COMPILE;
     }
 
     /*
@@ -2331,62 +2245,59 @@ TclCompileReturnCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envP
      */
 
     while (index >= 0) {
-	ExceptionRange range = envPtr->exceptArrayPtr[index];
-	if ((range.type == CATCH_EXCEPTION_RANGE)
-		&& (range.catchOffset == -1)) {
-	    return TCL_OUT_LINE_COMPILE;
-	}
-	index--;
+        ExceptionRange range = envPtr->exceptArrayPtr[index];
+        if ((range.type == CATCH_EXCEPTION_RANGE) && (range.catchOffset == -1)) {
+            return TCL_OUT_LINE_COMPILE;
+        }
+        index--;
     }
 
     switch (parsePtr->numWords) {
-	case 1: {
-	    /*
+    case 1: {
+        /*
 	     * Simple case:  [return]
 	     * Just push the literal string "".
 	     */
-	    TclEmitPush(TclRegisterNewLiteral(envPtr, "", 0), envPtr);
-	    break;
-	}
-	case 2: {
-	    /*
+        TclEmitPush(TclRegisterNewLiteral(envPtr, "", 0), envPtr);
+        break;
+    }
+    case 2: {
+        /*
 	     * More complex cases:
 	     * [return "foo"]
 	     * [return $value]
 	     * [return [otherCmd]]
 	     */
-	    varTokenPtr = parsePtr->tokenPtr
-		+ (parsePtr->tokenPtr->numComponents + 1);
-	    if (varTokenPtr->type == TCL_TOKEN_SIMPLE_WORD) {
-		/*
+        varTokenPtr = parsePtr->tokenPtr + (parsePtr->tokenPtr->numComponents + 1);
+        if (varTokenPtr->type == TCL_TOKEN_SIMPLE_WORD) {
+            /*
 		 * [return "foo"] case:  the parse token is a simple word,
 		 * so just push it.
 		 */
-		TclEmitPush(TclRegisterNewLiteral(envPtr, varTokenPtr[1].start,
-			varTokenPtr[1].size), envPtr);
-	    } else {
-		/*
+            TclEmitPush(TclRegisterNewLiteral(envPtr, varTokenPtr[1].start, varTokenPtr[1].size),
+                        envPtr);
+        } else {
+            /*
 		 * Parse token is more complex, so compile it; this handles the
 		 * variable reference and nested command cases.  If the
 		 * parse token can be byte-compiled, then this instance of
 		 * "return" will be byte-compiled; otherwise it will be
 		 * out line compiled.
 		 */
-		code = TclCompileTokens(interp, varTokenPtr+1,
-			varTokenPtr->numComponents, envPtr);
-		if (code != TCL_OK) {
-		    return code;
-		}
-	    }
-	    break;
-	}
-	default: {
-	    /*
+            code = TclCompileTokens(interp, varTokenPtr + 1, varTokenPtr->numComponents, envPtr);
+            if (code != TCL_OK) {
+                return code;
+            }
+        }
+        break;
+    }
+    default: {
+        /*
 	     * Most complex return cases: everything else, including
 	     * [return -code error], etc.
 	     */
-	    return TCL_OUT_LINE_COMPILE;
-	}
+        return TCL_OUT_LINE_COMPILE;
+    }
     }
 
     /*
@@ -2421,8 +2332,7 @@ TclCompileReturnCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envP
  *----------------------------------------------------------------------
  */
 
-int
-TclCompileSetCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envPtr)
+int TclCompileSetCmd(Tcl_Interp *interp, Tcl_Parse *parsePtr, CompileEnv *envPtr)
 {
     Tcl_Token *varTokenPtr, *valueTokenPtr;
     int isAssignment, isScalar, simpleVarName, localIndex, numWords;
@@ -2430,9 +2340,9 @@ TclCompileSetCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envPtr)
 
     numWords = parsePtr->numWords;
     if ((numWords != 2) && (numWords != 3)) {
-	Tcl_ResetResult(interp);
-	Tcl_AppendToObj(Tcl_GetObjResult(interp),
-	        "wrong # args: should be \"set varName ?newValue?\"", -1);
+        Tcl_ResetResult(interp);
+        Tcl_AppendToObj(Tcl_GetObjResult(interp),
+                        "wrong # args: should be \"set varName ?newValue?\"", -1);
         return TCL_ERROR;
     }
     isAssignment = (numWords == 3);
@@ -2445,13 +2355,12 @@ TclCompileSetCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envPtr)
      * namespace qualifiers.
      */
 
-    varTokenPtr = parsePtr->tokenPtr
-	    + (parsePtr->tokenPtr->numComponents + 1);
+    varTokenPtr = parsePtr->tokenPtr + (parsePtr->tokenPtr->numComponents + 1);
 
-    code = TclPushVarName(interp, varTokenPtr, envPtr, TCL_CREATE_VAR,
-	    &localIndex, &simpleVarName, &isScalar);
+    code = TclPushVarName(interp, varTokenPtr, envPtr, TCL_CREATE_VAR, &localIndex, &simpleVarName,
+                          &isScalar);
     if (code != TCL_OK) {
-	goto done;
+        goto done;
     }
 
     /*
@@ -2459,17 +2368,18 @@ TclCompileSetCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envPtr)
      */
 
     if (isAssignment) {
-	valueTokenPtr = varTokenPtr + (varTokenPtr->numComponents + 1);
-	if (valueTokenPtr->type == TCL_TOKEN_SIMPLE_WORD) {
-	    TclEmitPush(TclRegisterNewLiteral(envPtr, valueTokenPtr[1].start,
-		    valueTokenPtr[1].size), envPtr);
-	} else {
-	    code = TclCompileTokens(interp, valueTokenPtr+1,
-	            valueTokenPtr->numComponents, envPtr);
-	    if (code != TCL_OK) {
-		goto done;
-	    }
-	}
+        valueTokenPtr = varTokenPtr + (varTokenPtr->numComponents + 1);
+        if (valueTokenPtr->type == TCL_TOKEN_SIMPLE_WORD) {
+            TclEmitPush(
+                TclRegisterNewLiteral(envPtr, valueTokenPtr[1].start, valueTokenPtr[1].size),
+                envPtr);
+        } else {
+            code =
+                TclCompileTokens(interp, valueTokenPtr + 1, valueTokenPtr->numComponents, envPtr);
+            if (code != TCL_OK) {
+                goto done;
+            }
+        }
     }
 
     /*
@@ -2477,42 +2387,37 @@ TclCompileSetCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envPtr)
      */
 
     if (simpleVarName) {
-	if (isScalar) {
-	    if (localIndex >= 0) {
-		if (localIndex <= 255) {
-		    TclEmitInstInt1((isAssignment?
-		            INST_STORE_SCALAR1 : INST_LOAD_SCALAR1),
-			    localIndex, envPtr);
-		} else {
-		    TclEmitInstInt4((isAssignment?
-			    INST_STORE_SCALAR4 : INST_LOAD_SCALAR4),
-			    localIndex, envPtr);
-		}
-	    } else {
-		TclEmitOpcode((isAssignment?
-		        INST_STORE_SCALAR_STK : INST_LOAD_SCALAR_STK), envPtr);
-	    }
-	} else {
-	    if (localIndex >= 0) {
-		if (localIndex <= 255) {
-		    TclEmitInstInt1((isAssignment?
-		            INST_STORE_ARRAY1 : INST_LOAD_ARRAY1),
-			    localIndex, envPtr);
-		} else {
-		    TclEmitInstInt4((isAssignment?
-			    INST_STORE_ARRAY4 : INST_LOAD_ARRAY4),
-			    localIndex, envPtr);
-		}
-	    } else {
-		TclEmitOpcode((isAssignment?
-		        INST_STORE_ARRAY_STK : INST_LOAD_ARRAY_STK), envPtr);
-	    }
-	}
+        if (isScalar) {
+            if (localIndex >= 0) {
+                if (localIndex <= 255) {
+                    TclEmitInstInt1((isAssignment ? INST_STORE_SCALAR1 : INST_LOAD_SCALAR1),
+                                    localIndex, envPtr);
+                } else {
+                    TclEmitInstInt4((isAssignment ? INST_STORE_SCALAR4 : INST_LOAD_SCALAR4),
+                                    localIndex, envPtr);
+                }
+            } else {
+                TclEmitOpcode((isAssignment ? INST_STORE_SCALAR_STK : INST_LOAD_SCALAR_STK),
+                              envPtr);
+            }
+        } else {
+            if (localIndex >= 0) {
+                if (localIndex <= 255) {
+                    TclEmitInstInt1((isAssignment ? INST_STORE_ARRAY1 : INST_LOAD_ARRAY1),
+                                    localIndex, envPtr);
+                } else {
+                    TclEmitInstInt4((isAssignment ? INST_STORE_ARRAY4 : INST_LOAD_ARRAY4),
+                                    localIndex, envPtr);
+                }
+            } else {
+                TclEmitOpcode((isAssignment ? INST_STORE_ARRAY_STK : INST_LOAD_ARRAY_STK), envPtr);
+            }
+        }
     } else {
-	TclEmitOpcode((isAssignment? INST_STORE_STK : INST_LOAD_STK), envPtr);
+        TclEmitOpcode((isAssignment ? INST_STORE_STK : INST_LOAD_STK), envPtr);
     }
 
-    done:
+done:
     return code;
 }
 
@@ -2537,192 +2442,200 @@ TclCompileSetCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envPtr)
  *----------------------------------------------------------------------
  */
 
-int
-TclCompileStringCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envPtr)
+int TclCompileStringCmd(Tcl_Interp *interp, Tcl_Parse *parsePtr, CompileEnv *envPtr)
 {
     Tcl_Token *opTokenPtr, *varTokenPtr;
     Tcl_Obj *opObj;
     int index;
     int code;
 
-    static CONST char *options[] = {
-	"bytelength",	"compare",	"equal",	"first",
-	"index",	"is",		"last",		"length",
-	"map",		"match",	"range",	"repeat",
-	"replace",	"tolower",	"toupper",	"totitle",
-	"trim",		"trimleft",	"trimright",
-	"wordend",	"wordstart",	(char *) NULL
-    };
+    static CONST char *options[] = { "bytelength", "compare",   "equal",    "first",     "index",
+                                     "is",         "last",      "length",   "map",       "match",
+                                     "range",      "repeat",    "replace",  "tolower",   "toupper",
+                                     "totitle",    "trim",      "trimleft", "trimright", "wordend",
+                                     "wordstart",  (char *)NULL };
     enum options {
-	STR_BYTELENGTH,	STR_COMPARE,	STR_EQUAL,	STR_FIRST,
-	STR_INDEX,	STR_IS,		STR_LAST,	STR_LENGTH,
-	STR_MAP,	STR_MATCH,	STR_RANGE,	STR_REPEAT,
-	STR_REPLACE,	STR_TOLOWER,	STR_TOUPPER,	STR_TOTITLE,
-	STR_TRIM,	STR_TRIMLEFT,	STR_TRIMRIGHT,
-	STR_WORDEND,	STR_WORDSTART
+        STR_BYTELENGTH,
+        STR_COMPARE,
+        STR_EQUAL,
+        STR_FIRST,
+        STR_INDEX,
+        STR_IS,
+        STR_LAST,
+        STR_LENGTH,
+        STR_MAP,
+        STR_MATCH,
+        STR_RANGE,
+        STR_REPEAT,
+        STR_REPLACE,
+        STR_TOLOWER,
+        STR_TOUPPER,
+        STR_TOTITLE,
+        STR_TRIM,
+        STR_TRIMLEFT,
+        STR_TRIMRIGHT,
+        STR_WORDEND,
+        STR_WORDSTART
     };
 
     if (parsePtr->numWords < 2) {
-	/* Fail at run time, not in compilation */
-	return TCL_OUT_LINE_COMPILE;
+        /* Fail at run time, not in compilation */
+        return TCL_OUT_LINE_COMPILE;
     }
-    opTokenPtr = parsePtr->tokenPtr
-	+ (parsePtr->tokenPtr->numComponents + 1);
+    opTokenPtr = parsePtr->tokenPtr + (parsePtr->tokenPtr->numComponents + 1);
 
     opObj = Tcl_NewStringObj(opTokenPtr->start, opTokenPtr->size);
-    if (Tcl_GetIndexFromObj(interp, opObj, options, "option", 0,
-	    &index) != TCL_OK) {
-	Tcl_DecrRefCount(opObj);
-	Tcl_ResetResult(interp);
-	return TCL_OUT_LINE_COMPILE;
+    if (Tcl_GetIndexFromObj(interp, opObj, options, "option", 0, &index) != TCL_OK) {
+        Tcl_DecrRefCount(opObj);
+        Tcl_ResetResult(interp);
+        return TCL_OUT_LINE_COMPILE;
     }
     Tcl_DecrRefCount(opObj);
 
     varTokenPtr = opTokenPtr + (opTokenPtr->numComponents + 1);
 
-    switch ((enum options) index) {
-	case STR_BYTELENGTH:
-	case STR_FIRST:
-	case STR_IS:
-	case STR_LAST:
-	case STR_MAP:
-	case STR_RANGE:
-	case STR_REPEAT:
-	case STR_REPLACE:
-	case STR_TOLOWER:
-	case STR_TOUPPER:
-	case STR_TOTITLE:
-	case STR_TRIM:
-	case STR_TRIMLEFT:
-	case STR_TRIMRIGHT:
-	case STR_WORDEND:
-	case STR_WORDSTART:
-	    /*
+    switch ((enum options)index) {
+    case STR_BYTELENGTH:
+    case STR_FIRST:
+    case STR_IS:
+    case STR_LAST:
+    case STR_MAP:
+    case STR_RANGE:
+    case STR_REPEAT:
+    case STR_REPLACE:
+    case STR_TOLOWER:
+    case STR_TOUPPER:
+    case STR_TOTITLE:
+    case STR_TRIM:
+    case STR_TRIMLEFT:
+    case STR_TRIMRIGHT:
+    case STR_WORDEND:
+    case STR_WORDSTART:
+        /*
 	     * All other cases: compile out of line.
 	     */
-	    return TCL_OUT_LINE_COMPILE;
+        return TCL_OUT_LINE_COMPILE;
 
-	case STR_COMPARE:
-	case STR_EQUAL: {
-	    int i;
-	    /*
+    case STR_COMPARE:
+    case STR_EQUAL: {
+        int i;
+        /*
 	     * If there are any flags to the command, we can't byte compile it
 	     * because the INST_STR_EQ bytecode doesn't support flags.
 	     */
 
-	    if (parsePtr->numWords != 4) {
-		return TCL_OUT_LINE_COMPILE;
-	    }
+        if (parsePtr->numWords != 4) {
+            return TCL_OUT_LINE_COMPILE;
+        }
 
-	    /*
+        /*
 	     * Push the two operands onto the stack.
 	     */
 
-	    for (i = 0; i < 2; i++) {
-		if (varTokenPtr->type == TCL_TOKEN_SIMPLE_WORD) {
-		    TclEmitPush(TclRegisterNewLiteral(envPtr,
-			    varTokenPtr[1].start, varTokenPtr[1].size), envPtr);
-		} else {
-		    code = TclCompileTokens(interp, varTokenPtr+1,
-			    varTokenPtr->numComponents, envPtr);
-		    if (code != TCL_OK) {
-			return code;
-		    }
-		}
-		varTokenPtr = varTokenPtr + (varTokenPtr->numComponents + 1);
-	    }
+        for (i = 0; i < 2; i++) {
+            if (varTokenPtr->type == TCL_TOKEN_SIMPLE_WORD) {
+                TclEmitPush(
+                    TclRegisterNewLiteral(envPtr, varTokenPtr[1].start, varTokenPtr[1].size),
+                    envPtr);
+            } else {
+                code =
+                    TclCompileTokens(interp, varTokenPtr + 1, varTokenPtr->numComponents, envPtr);
+                if (code != TCL_OK) {
+                    return code;
+                }
+            }
+            varTokenPtr = varTokenPtr + (varTokenPtr->numComponents + 1);
+        }
 
-	    TclEmitOpcode(((((enum options) index) == STR_COMPARE) ?
-		    INST_STR_CMP : INST_STR_EQ), envPtr);
-	    return TCL_OK;
-	}
-	case STR_INDEX: {
-	    int i;
+        TclEmitOpcode(((((enum options)index) == STR_COMPARE) ? INST_STR_CMP : INST_STR_EQ),
+                      envPtr);
+        return TCL_OK;
+    }
+    case STR_INDEX: {
+        int i;
 
-	    if (parsePtr->numWords != 4) {
-		/* Fail at run time, not in compilation */
-		return TCL_OUT_LINE_COMPILE;
-	    }
+        if (parsePtr->numWords != 4) {
+            /* Fail at run time, not in compilation */
+            return TCL_OUT_LINE_COMPILE;
+        }
 
-	    /*
+        /*
 	     * Push the two operands onto the stack.
 	     */
 
-	    for (i = 0; i < 2; i++) {
-		if (varTokenPtr->type == TCL_TOKEN_SIMPLE_WORD) {
-		    TclEmitPush(TclRegisterNewLiteral(envPtr,
-			    varTokenPtr[1].start, varTokenPtr[1].size), envPtr);
-		} else {
-		    code = TclCompileTokens(interp, varTokenPtr+1,
-			    varTokenPtr->numComponents, envPtr);
-		    if (code != TCL_OK) {
-			return code;
-		    }
-		}
-		varTokenPtr = varTokenPtr + (varTokenPtr->numComponents + 1);
-	    }
+        for (i = 0; i < 2; i++) {
+            if (varTokenPtr->type == TCL_TOKEN_SIMPLE_WORD) {
+                TclEmitPush(
+                    TclRegisterNewLiteral(envPtr, varTokenPtr[1].start, varTokenPtr[1].size),
+                    envPtr);
+            } else {
+                code =
+                    TclCompileTokens(interp, varTokenPtr + 1, varTokenPtr->numComponents, envPtr);
+                if (code != TCL_OK) {
+                    return code;
+                }
+            }
+            varTokenPtr = varTokenPtr + (varTokenPtr->numComponents + 1);
+        }
 
-	    TclEmitOpcode(INST_STR_INDEX, envPtr);
-	    return TCL_OK;
-	}
-	case STR_LENGTH: {
-	    if (parsePtr->numWords != 3) {
-		/* Fail at run time, not in compilation */
-		return TCL_OUT_LINE_COMPILE;
-	    }
+        TclEmitOpcode(INST_STR_INDEX, envPtr);
+        return TCL_OK;
+    }
+    case STR_LENGTH: {
+        if (parsePtr->numWords != 3) {
+            /* Fail at run time, not in compilation */
+            return TCL_OUT_LINE_COMPILE;
+        }
 
-	    if (varTokenPtr->type == TCL_TOKEN_SIMPLE_WORD) {
-		/*
+        if (varTokenPtr->type == TCL_TOKEN_SIMPLE_WORD) {
+            /*
 		 * Here someone is asking for the length of a static string.
 		 * Just push the actual character (not byte) length.
 		 */
-		char buf[TCL_INTEGER_SPACE];
-		int len = Tcl_NumUtfChars(varTokenPtr[1].start,
-			varTokenPtr[1].size);
-		len = sprintf(buf, "%d", len);
-		TclEmitPush(TclRegisterNewLiteral(envPtr, buf, len), envPtr);
-		return TCL_OK;
-	    } else {
-		code = TclCompileTokens(interp, varTokenPtr+1,
-			varTokenPtr->numComponents, envPtr);
-		if (code != TCL_OK) {
-		    return code;
-		}
-	    }
-	    TclEmitOpcode(INST_STR_LEN, envPtr);
-	    return TCL_OK;
-	}
-	case STR_MATCH: {
-	    int i, length, exactMatch = 0, nocase = 0;
-	    CONST char *str;
+            char buf[TCL_INTEGER_SPACE];
+            int len = Tcl_NumUtfChars(varTokenPtr[1].start, varTokenPtr[1].size);
+            len = sprintf(buf, "%d", len);
+            TclEmitPush(TclRegisterNewLiteral(envPtr, buf, len), envPtr);
+            return TCL_OK;
+        } else {
+            code = TclCompileTokens(interp, varTokenPtr + 1, varTokenPtr->numComponents, envPtr);
+            if (code != TCL_OK) {
+                return code;
+            }
+        }
+        TclEmitOpcode(INST_STR_LEN, envPtr);
+        return TCL_OK;
+    }
+    case STR_MATCH: {
+        int i, length, exactMatch = 0, nocase = 0;
+        CONST char *str;
 
-	    if (parsePtr->numWords < 4 || parsePtr->numWords > 5) {
-		/* Fail at run time, not in compilation */
-		return TCL_OUT_LINE_COMPILE;
-	    }
+        if (parsePtr->numWords < 4 || parsePtr->numWords > 5) {
+            /* Fail at run time, not in compilation */
+            return TCL_OUT_LINE_COMPILE;
+        }
 
-	    if (parsePtr->numWords == 5) {
-		if (varTokenPtr->type != TCL_TOKEN_SIMPLE_WORD) {
-		    return TCL_OUT_LINE_COMPILE;
-		}
-		str    = varTokenPtr[1].start;
-		length = varTokenPtr[1].size;
-		if ((length > 1) &&
-			strncmp(str, "-nocase", (size_t) length) == 0) {
-		    nocase = 1;
-		} else {
-		    /* Fail at run time, not in compilation */
-		    return TCL_OUT_LINE_COMPILE;
-		}
-		varTokenPtr = varTokenPtr + (varTokenPtr->numComponents + 1);
-	    }
+        if (parsePtr->numWords == 5) {
+            if (varTokenPtr->type != TCL_TOKEN_SIMPLE_WORD) {
+                return TCL_OUT_LINE_COMPILE;
+            }
+            str = varTokenPtr[1].start;
+            length = varTokenPtr[1].size;
+            if ((length > 1) && strncmp(str, "-nocase", (size_t)length) == 0) {
+                nocase = 1;
+            } else {
+                /* Fail at run time, not in compilation */
+                return TCL_OUT_LINE_COMPILE;
+            }
+            varTokenPtr = varTokenPtr + (varTokenPtr->numComponents + 1);
+        }
 
-	    for (i = 0; i < 2; i++) {
-		if (varTokenPtr->type == TCL_TOKEN_SIMPLE_WORD) {
-		    str = varTokenPtr[1].start;
-		    length = varTokenPtr[1].size;
-		    if (!nocase && (i == 0)) {
-			/*
+        for (i = 0; i < 2; i++) {
+            if (varTokenPtr->type == TCL_TOKEN_SIMPLE_WORD) {
+                str = varTokenPtr[1].start;
+                length = varTokenPtr[1].size;
+                if (!nocase && (i == 0)) {
+                    /*
 			 * On the first (pattern) arg, check to see if any
 			 * glob special characters are in the word '*[]?\\'.
 			 * If not, this is the same as 'string equal'.  We
@@ -2731,31 +2644,29 @@ TclCompileStringCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envP
 			 * we can't do this because INST_STR_EQ has no support
 			 * for nocase.
 			 */
-			Tcl_Obj *copy = Tcl_NewStringObj(str, length);
-			Tcl_IncrRefCount(copy);
-			exactMatch = (strpbrk(Tcl_GetString(copy),
-				"*[]?\\") == NULL);
-			Tcl_DecrRefCount(copy);
-		    }
-		    TclEmitPush(
-			    TclRegisterNewLiteral(envPtr, str, length), envPtr);
-		} else {
-		    code = TclCompileTokens(interp, varTokenPtr+1,
-			    varTokenPtr->numComponents, envPtr);
-		    if (code != TCL_OK) {
-			return code;
-		    }
-		}
-		varTokenPtr = varTokenPtr + (varTokenPtr->numComponents + 1);
-	    }
+                    Tcl_Obj *copy = Tcl_NewStringObj(str, length);
+                    Tcl_IncrRefCount(copy);
+                    exactMatch = (strpbrk(Tcl_GetString(copy), "*[]?\\") == NULL);
+                    Tcl_DecrRefCount(copy);
+                }
+                TclEmitPush(TclRegisterNewLiteral(envPtr, str, length), envPtr);
+            } else {
+                code =
+                    TclCompileTokens(interp, varTokenPtr + 1, varTokenPtr->numComponents, envPtr);
+                if (code != TCL_OK) {
+                    return code;
+                }
+            }
+            varTokenPtr = varTokenPtr + (varTokenPtr->numComponents + 1);
+        }
 
-	    if (exactMatch) {
-		TclEmitOpcode(INST_STR_EQ, envPtr);
-	    } else {
-		TclEmitInstInt1(INST_STR_MATCH, nocase, envPtr);
-	    }
-	    return TCL_OK;
-	}
+        if (exactMatch) {
+            TclEmitOpcode(INST_STR_EQ, envPtr);
+        } else {
+            TclEmitInstInt1(INST_STR_MATCH, nocase, envPtr);
+        }
+        return TCL_OK;
+    }
     }
 
     return TCL_OK;
@@ -2777,36 +2688,35 @@ TclCompileStringCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envP
  *
  *----------------------------------------------------------------------
  */
-int
-TclCompileVariableCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envPtr)
+int TclCompileVariableCmd(Tcl_Interp *interp, Tcl_Parse *parsePtr, CompileEnv *envPtr)
 {
     Tcl_Token *varTokenPtr;
     int i, numWords;
     CONST char *varName, *tail;
 
     if (envPtr->procPtr == NULL) {
-	return TCL_OUT_LINE_COMPILE;
+        return TCL_OUT_LINE_COMPILE;
     }
 
     numWords = parsePtr->numWords;
 
-    varTokenPtr = parsePtr->tokenPtr
-	+ (parsePtr->tokenPtr->numComponents + 1);
+    varTokenPtr = parsePtr->tokenPtr + (parsePtr->tokenPtr->numComponents + 1);
     for (i = 1; i < numWords; i += 2) {
-	if (varTokenPtr->type == TCL_TOKEN_SIMPLE_WORD) {
-	    varName = varTokenPtr[1].start;
-	    tail = varName + varTokenPtr[1].size - 1;
-	    if ((*tail == ')') || (tail < varName)) continue;
-	    while ((tail > varName) && ((*tail != ':') || (*(tail-1) != ':'))) {
-		tail--;
-	    }
-	    if ((*tail == ':') && (tail > varName)) {
-		tail++;
-	    }
-	    (void) TclFindCompiledLocal(tail, (tail-varName+1),
-		    /*create*/ 1, /*flags*/ 0, envPtr->procPtr);
-	    varTokenPtr = varTokenPtr + (varTokenPtr->numComponents + 1);
-	}
+        if (varTokenPtr->type == TCL_TOKEN_SIMPLE_WORD) {
+            varName = varTokenPtr[1].start;
+            tail = varName + varTokenPtr[1].size - 1;
+            if ((*tail == ')') || (tail < varName))
+                continue;
+            while ((tail > varName) && ((*tail != ':') || (*(tail - 1) != ':'))) {
+                tail--;
+            }
+            if ((*tail == ':') && (tail > varName)) {
+                tail++;
+            }
+            (void)TclFindCompiledLocal(tail, (tail - varName + 1),
+                                       /*create*/ 1, /*flags*/ 0, envPtr->procPtr);
+            varTokenPtr = varTokenPtr + (varTokenPtr->numComponents + 1);
+        }
     }
     return TCL_OUT_LINE_COMPILE;
 }
@@ -2834,8 +2744,7 @@ TclCompileVariableCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * en
  *----------------------------------------------------------------------
  */
 
-int
-TclCompileWhileCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envPtr)
+int TclCompileWhileCmd(Tcl_Interp *interp, Tcl_Parse *parsePtr, CompileEnv *envPtr)
 {
     Tcl_Token *testTokenPtr, *bodyTokenPtr;
     JumpFixup jumpEvalCondFixup;
@@ -2843,16 +2752,16 @@ TclCompileWhileCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envPt
     int range, code;
     char buffer[32 + TCL_INTEGER_SPACE];
     int savedStackDepth = envPtr->currStackDepth;
-    int loopMayEnd = 1;         /* This is set to 0 if it is recognized as
+    int loopMayEnd = 1; /* This is set to 0 if it is recognized as
 				 * an infinite loop. */
     Tcl_Obj *boolObj;
     int boolVal;
 
     if (parsePtr->numWords != 3) {
-	Tcl_ResetResult(interp);
-	Tcl_AppendToObj(Tcl_GetObjResult(interp),
-	        "wrong # args: should be \"while test command\"", -1);
-	return TCL_ERROR;
+        Tcl_ResetResult(interp);
+        Tcl_AppendToObj(Tcl_GetObjResult(interp), "wrong # args: should be \"while test command\"",
+                        -1);
+        return TCL_ERROR;
     }
 
     /*
@@ -2864,12 +2773,11 @@ TclCompileWhileCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envPt
      * in order to insure correct behaviour [Bug 219166]
      */
 
-    testTokenPtr = parsePtr->tokenPtr
-	    + (parsePtr->tokenPtr->numComponents + 1);
+    testTokenPtr = parsePtr->tokenPtr + (parsePtr->tokenPtr->numComponents + 1);
     bodyTokenPtr = testTokenPtr + (testTokenPtr->numComponents + 1);
-    if ((testTokenPtr->type != TCL_TOKEN_SIMPLE_WORD)
-	    || (bodyTokenPtr->type != TCL_TOKEN_SIMPLE_WORD)) {
-	return TCL_OUT_LINE_COMPILE;
+    if ((testTokenPtr->type != TCL_TOKEN_SIMPLE_WORD) ||
+        (bodyTokenPtr->type != TCL_TOKEN_SIMPLE_WORD)) {
+        return TCL_OUT_LINE_COMPILE;
     }
 
     /*
@@ -2881,20 +2789,20 @@ TclCompileWhileCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envPt
     code = Tcl_GetBooleanFromObj(NULL, boolObj, &boolVal);
     Tcl_DecrRefCount(boolObj);
     if (code == TCL_OK) {
-	if (boolVal) {
-	    /*
+        if (boolVal) {
+            /*
 	     * it is an infinite loop
 	     */
 
-	    loopMayEnd = 0;
-	} else {
-	    /*
+            loopMayEnd = 0;
+        } else {
+            /*
 	     * This is an empty loop: "while 0 {...}" or such.
 	     * Compile no bytecodes.
 	     */
 
-	    goto pushResult;
-	}
+            goto pushResult;
+        }
     }
 
     /*
@@ -2903,8 +2811,7 @@ TclCompileWhileCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envPt
      */
 
     envPtr->exceptDepth++;
-    envPtr->maxExceptDepth =
-	TclMax(envPtr->exceptDepth, envPtr->maxExceptDepth);
+    envPtr->maxExceptDepth = TclMax(envPtr->exceptDepth, envPtr->maxExceptDepth);
     range = TclCreateExceptRange(LOOP_EXCEPTION_RANGE, envPtr);
 
     /*
@@ -2922,31 +2829,28 @@ TclCompileWhileCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envPt
      */
 
     if (loopMayEnd) {
-	TclEmitForwardJump(envPtr, TCL_UNCONDITIONAL_JUMP, &jumpEvalCondFixup);
-	testCodeOffset = 0; /* avoid compiler warning */
+        TclEmitForwardJump(envPtr, TCL_UNCONDITIONAL_JUMP, &jumpEvalCondFixup);
+        testCodeOffset = 0; /* avoid compiler warning */
     } else {
-	testCodeOffset = (envPtr->codeNext - envPtr->codeStart);
+        testCodeOffset = (envPtr->codeNext - envPtr->codeStart);
     }
-
 
     /*
      * Compile the loop body.
      */
 
     bodyCodeOffset = (envPtr->codeNext - envPtr->codeStart);
-    code = TclCompileCmdWord(interp, bodyTokenPtr+1,
-	    bodyTokenPtr->numComponents, envPtr);
+    code = TclCompileCmdWord(interp, bodyTokenPtr + 1, bodyTokenPtr->numComponents, envPtr);
     envPtr->currStackDepth = savedStackDepth + 1;
     if (code != TCL_OK) {
-	if (code == TCL_ERROR) {
-	    sprintf(buffer, "\n    (\"while\" body line %d)",
-		    interp->errorLine);
+        if (code == TCL_ERROR) {
+            sprintf(buffer, "\n    (\"while\" body line %d)", interp->errorLine);
             Tcl_AddObjErrorInfo(interp, buffer, -1);
         }
-	goto error;
+        goto error;
     }
     envPtr->exceptArrayPtr[range].numCodeBytes =
-	    (envPtr->codeNext - envPtr->codeStart) - bodyCodeOffset;
+        (envPtr->codeNext - envPtr->codeStart) - bodyCodeOffset;
     TclEmitOpcode(INST_POP, envPtr);
 
     /*
@@ -2955,38 +2859,36 @@ TclCompileWhileCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envPt
      */
 
     if (loopMayEnd) {
-	testCodeOffset = (envPtr->codeNext - envPtr->codeStart);
-	jumpDist = testCodeOffset - jumpEvalCondFixup.codeOffset;
-	if (TclFixupForwardJump(envPtr, &jumpEvalCondFixup, jumpDist, 127)) {
-	    bodyCodeOffset += 3;
-	    testCodeOffset += 3;
-	}
-	envPtr->currStackDepth = savedStackDepth;
-	code = TclCompileExprWords(interp, testTokenPtr, 1, envPtr);
-	if (code != TCL_OK) {
-	    if (code == TCL_ERROR) {
-		Tcl_AddObjErrorInfo(interp,
-				    "\n    (\"while\" test expression)", -1);
-	    }
-	    goto error;
-	}
-	envPtr->currStackDepth = savedStackDepth + 1;
+        testCodeOffset = (envPtr->codeNext - envPtr->codeStart);
+        jumpDist = testCodeOffset - jumpEvalCondFixup.codeOffset;
+        if (TclFixupForwardJump(envPtr, &jumpEvalCondFixup, jumpDist, 127)) {
+            bodyCodeOffset += 3;
+            testCodeOffset += 3;
+        }
+        envPtr->currStackDepth = savedStackDepth;
+        code = TclCompileExprWords(interp, testTokenPtr, 1, envPtr);
+        if (code != TCL_OK) {
+            if (code == TCL_ERROR) {
+                Tcl_AddObjErrorInfo(interp, "\n    (\"while\" test expression)", -1);
+            }
+            goto error;
+        }
+        envPtr->currStackDepth = savedStackDepth + 1;
 
-	jumpDist = (envPtr->codeNext - envPtr->codeStart) - bodyCodeOffset;
-	if (jumpDist > 127) {
-	    TclEmitInstInt4(INST_JUMP_TRUE4, -jumpDist, envPtr);
-	} else {
-	    TclEmitInstInt1(INST_JUMP_TRUE1, -jumpDist, envPtr);
-	}
+        jumpDist = (envPtr->codeNext - envPtr->codeStart) - bodyCodeOffset;
+        if (jumpDist > 127) {
+            TclEmitInstInt4(INST_JUMP_TRUE4, -jumpDist, envPtr);
+        } else {
+            TclEmitInstInt1(INST_JUMP_TRUE1, -jumpDist, envPtr);
+        }
     } else {
-	jumpDist = (envPtr->codeNext - envPtr->codeStart) - bodyCodeOffset;
-	if (jumpDist > 127) {
-	    TclEmitInstInt4(INST_JUMP4, -jumpDist, envPtr);
-	} else {
-	    TclEmitInstInt1(INST_JUMP1, -jumpDist, envPtr);
-	}
+        jumpDist = (envPtr->codeNext - envPtr->codeStart) - bodyCodeOffset;
+        if (jumpDist > 127) {
+            TclEmitInstInt4(INST_JUMP4, -jumpDist, envPtr);
+        } else {
+            TclEmitInstInt1(INST_JUMP1, -jumpDist, envPtr);
+        }
     }
-
 
     /*
      * Set the loop's body, continue and break offsets.
@@ -2994,20 +2896,19 @@ TclCompileWhileCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envPt
 
     envPtr->exceptArrayPtr[range].continueOffset = testCodeOffset;
     envPtr->exceptArrayPtr[range].codeOffset = bodyCodeOffset;
-    envPtr->exceptArrayPtr[range].breakOffset =
-	    (envPtr->codeNext - envPtr->codeStart);
+    envPtr->exceptArrayPtr[range].breakOffset = (envPtr->codeNext - envPtr->codeStart);
 
     /*
      * The while command's result is an empty string.
      */
 
-    pushResult:
+pushResult:
     envPtr->currStackDepth = savedStackDepth;
     TclEmitPush(TclRegisterNewLiteral(envPtr, "", 0), envPtr);
     envPtr->exceptDepth--;
     return TCL_OK;
 
-    error:
+error:
     envPtr->exceptDepth--;
     return code;
 }
@@ -3032,17 +2933,16 @@ TclCompileWhileCmd(Tcl_Interp * interp, Tcl_Parse * parsePtr, CompileEnv * envPt
  *----------------------------------------------------------------------
  */
 
-static int
-TclPushVarName(interp, varTokenPtr, envPtr, flags, localIndexPtr,
-	simpleVarNamePtr, isScalarPtr)
-    Tcl_Interp *interp;		/* Used for error reporting. */
-    Tcl_Token *varTokenPtr;	/* Points to a variable token. */
-    CompileEnv *envPtr;		/* Holds resulting instructions. */
-    int flags;			/* takes TCL_CREATE_VAR or
+static int TclPushVarName(interp, varTokenPtr, envPtr, flags, localIndexPtr, simpleVarNamePtr,
+                          isScalarPtr)
+Tcl_Interp *interp;     /* Used for error reporting. */
+Tcl_Token *varTokenPtr; /* Points to a variable token. */
+CompileEnv *envPtr;     /* Holds resulting instructions. */
+int flags;              /* takes TCL_CREATE_VAR or
 				 * TCL_NO_LARGE_INDEX */
-    int *localIndexPtr;		/* must not be NULL */
-    int *simpleVarNamePtr;	/* must not be NULL */
-    int *isScalarPtr;		/* must not be NULL */
+int *localIndexPtr;     /* must not be NULL */
+int *simpleVarNamePtr;  /* must not be NULL */
+int *isScalarPtr;       /* must not be NULL */
 {
     register CONST char *p;
     CONST char *name, *elName;
@@ -3076,77 +2976,73 @@ TclPushVarName(interp, varTokenPtr, envPtr, flags, localIndexPtr,
      * which raises an undefined var error if we are not careful here.
      */
 
-    if ((varTokenPtr->type == TCL_TOKEN_SIMPLE_WORD) &&
-	    (varTokenPtr->start[0] != '{')) {
-	/*
+    if ((varTokenPtr->type == TCL_TOKEN_SIMPLE_WORD) && (varTokenPtr->start[0] != '{')) {
+        /*
 	 * A simple variable name. Divide it up into "name" and "elName"
 	 * strings. If it is not a local variable, look it up at runtime.
 	 */
-	simpleVarName = 1;
+        simpleVarName = 1;
 
-	name = varTokenPtr[1].start;
-	nameChars = varTokenPtr[1].size;
-	if ( *(name + nameChars - 1) == ')') {
-	    /*
+        name = varTokenPtr[1].start;
+        nameChars = varTokenPtr[1].size;
+        if (*(name + nameChars - 1) == ')') {
+            /*
 	     * last char is ')' => potential array reference.
 	     */
 
-	    for (i = 0, p = name;  i < nameChars;  i++, p++) {
-		if (*p == '(') {
-		    elName = p + 1;
-		    elNameChars = nameChars - i - 2;
-		    nameChars = i ;
-		    break;
-		}
-	    }
+            for (i = 0, p = name; i < nameChars; i++, p++) {
+                if (*p == '(') {
+                    elName = p + 1;
+                    elNameChars = nameChars - i - 2;
+                    nameChars = i;
+                    break;
+                }
+            }
 
-	    if ((elName != NULL) && elNameChars) {
-		/*
+            if ((elName != NULL) && elNameChars) {
+                /*
 		 * An array element, the element name is a simple
 		 * string: assemble the corresponding token.
 		 */
 
-		elemTokenPtr = (Tcl_Token *) ckalloc(sizeof(Tcl_Token));
-		allocedTokens = 1;
-		elemTokenPtr->type = TCL_TOKEN_TEXT;
-		elemTokenPtr->start = elName;
-		elemTokenPtr->size = elNameChars;
-		elemTokenPtr->numComponents = 0;
-		elemTokenCount = 1;
-	    }
-	}
-    } else if (((n = varTokenPtr->numComponents) > 1)
-	    && (varTokenPtr[1].type == TCL_TOKEN_TEXT)
-            && (varTokenPtr[n].type == TCL_TOKEN_TEXT)
-            && (varTokenPtr[n].start[varTokenPtr[n].size - 1] == ')')) {
-
+                elemTokenPtr = (Tcl_Token *)ckalloc(sizeof(Tcl_Token));
+                allocedTokens = 1;
+                elemTokenPtr->type = TCL_TOKEN_TEXT;
+                elemTokenPtr->start = elName;
+                elemTokenPtr->size = elNameChars;
+                elemTokenPtr->numComponents = 0;
+                elemTokenCount = 1;
+            }
+        }
+    } else if (((n = varTokenPtr->numComponents) > 1) && (varTokenPtr[1].type == TCL_TOKEN_TEXT) &&
+               (varTokenPtr[n].type == TCL_TOKEN_TEXT) &&
+               (varTokenPtr[n].start[varTokenPtr[n].size - 1] == ')')) {
         /*
 	 * Check for parentheses inside first token
 	 */
 
         simpleVarName = 0;
-        for (i = 0, p = varTokenPtr[1].start;
-	     i < varTokenPtr[1].size; i++, p++) {
+        for (i = 0, p = varTokenPtr[1].start; i < varTokenPtr[1].size; i++, p++) {
             if (*p == '(') {
                 simpleVarName = 1;
                 break;
             }
         }
         if (simpleVarName) {
-	    int remainingChars;
+            int remainingChars;
 
-	    /*
+            /*
 	     * Check the last token: if it is just ')', do not count
 	     * it. Otherwise, remove the ')' and flag so that it is
 	     * restored at the end.
 	     */
 
-	    if (varTokenPtr[n].size == 1) {
-		--n;
-	    } else {
-		--varTokenPtr[n].size;
-		removedParen = n;
-	    }
+            if (varTokenPtr[n].size == 1) {
+                --n;
+            } else {
+                --varTokenPtr[n].size;
+                removedParen = n;
+            }
 
             name = varTokenPtr[1].start;
             nameChars = p - varTokenPtr[1].start;
@@ -3154,106 +3050,104 @@ TclPushVarName(interp, varTokenPtr, envPtr, flags, localIndexPtr,
             remainingChars = (varTokenPtr[2].start - p) - 1;
             elNameChars = (varTokenPtr[n].start - p) + varTokenPtr[n].size - 2;
 
-	    if (remainingChars) {
-		/*
+            if (remainingChars) {
+                /*
 		 * Make a first token with the extra characters in the first
 		 * token.
 		 */
 
-		elemTokenPtr = (Tcl_Token *) ckalloc(n * sizeof(Tcl_Token));
-		allocedTokens = 1;
-		elemTokenPtr->type = TCL_TOKEN_TEXT;
-		elemTokenPtr->start = elName;
-		elemTokenPtr->size = remainingChars;
-		elemTokenPtr->numComponents = 0;
-		elemTokenCount = n;
+                elemTokenPtr = (Tcl_Token *)ckalloc(n * sizeof(Tcl_Token));
+                allocedTokens = 1;
+                elemTokenPtr->type = TCL_TOKEN_TEXT;
+                elemTokenPtr->start = elName;
+                elemTokenPtr->size = remainingChars;
+                elemTokenPtr->numComponents = 0;
+                elemTokenCount = n;
 
-		/*
+                /*
 		 * Copy the remaining tokens.
 		 */
 
-		memcpy((void *) (elemTokenPtr+1), (void *) (&varTokenPtr[2]),
-		       ((n-1) * sizeof(Tcl_Token)));
-	    } else {
-		/*
+                memcpy((void *)(elemTokenPtr + 1), (void *)(&varTokenPtr[2]),
+                       ((n - 1) * sizeof(Tcl_Token)));
+            } else {
+                /*
 		 * Use the already available tokens.
 		 */
 
-		elemTokenPtr = &varTokenPtr[2];
-		elemTokenCount = n - 1;
-	    }
-	}
+                elemTokenPtr = &varTokenPtr[2];
+                elemTokenCount = n - 1;
+            }
+        }
     }
 
     if (simpleVarName) {
-	/*
+        /*
 	 * See whether name has any namespace separators (::'s).
 	 */
 
-	int hasNsQualifiers = 0;
-	for (i = 0, p = name;  i < nameChars;  i++, p++) {
-	    if ((*p == ':') && ((i+1) < nameChars) && (*(p+1) == ':')) {
-		hasNsQualifiers = 1;
-		break;
-	    }
-	}
+        int hasNsQualifiers = 0;
+        for (i = 0, p = name; i < nameChars; i++, p++) {
+            if ((*p == ':') && ((i + 1) < nameChars) && (*(p + 1) == ':')) {
+                hasNsQualifiers = 1;
+                break;
+            }
+        }
 
-	/*
+        /*
 	 * Look up the var name's index in the array of local vars in the
 	 * proc frame. If retrieving the var's value and it doesn't already
 	 * exist, push its name and look it up at runtime.
 	 */
 
-	if ((envPtr->procPtr != NULL) && !hasNsQualifiers) {
-	    localIndex = TclFindCompiledLocal(name, nameChars,
-		    /*create*/ (flags & TCL_CREATE_VAR),
-                    /*flags*/ ((elName==NULL)? VAR_SCALAR : VAR_ARRAY),
-		    envPtr->procPtr);
-	    if ((flags & TCL_NO_LARGE_INDEX) && (localIndex > 255)) {
-		/* we'll push the name */
-		localIndex = -1;
-	    }
-	}
-	if (localIndex < 0) {
-	    TclEmitPush(TclRegisterNewLiteral(envPtr, name, nameChars), envPtr);
-	}
+        if ((envPtr->procPtr != NULL) && !hasNsQualifiers) {
+            localIndex = TclFindCompiledLocal(name, nameChars,
+                                              /*create*/ (flags & TCL_CREATE_VAR),
+                                              /*flags*/ ((elName == NULL) ? VAR_SCALAR : VAR_ARRAY),
+                                              envPtr->procPtr);
+            if ((flags & TCL_NO_LARGE_INDEX) && (localIndex > 255)) {
+                /* we'll push the name */
+                localIndex = -1;
+            }
+        }
+        if (localIndex < 0) {
+            TclEmitPush(TclRegisterNewLiteral(envPtr, name, nameChars), envPtr);
+        }
 
-	/*
+        /*
 	 * Compile the element script, if any.
 	 */
 
-	if (elName != NULL) {
-	    if (elNameChars) {
-		code = TclCompileTokens(interp, elemTokenPtr,
-                        elemTokenCount, envPtr);
-		if (code != TCL_OK) {
-		    goto done;
-		}
-	    } else {
-		TclEmitPush(TclRegisterNewLiteral(envPtr, "", 0), envPtr);
-	    }
-	}
+        if (elName != NULL) {
+            if (elNameChars) {
+                code = TclCompileTokens(interp, elemTokenPtr, elemTokenCount, envPtr);
+                if (code != TCL_OK) {
+                    goto done;
+                }
+            } else {
+                TclEmitPush(TclRegisterNewLiteral(envPtr, "", 0), envPtr);
+            }
+        }
     } else {
-	/*
+        /*
 	 * The var name isn't simple: compile and push it.
 	 */
 
-	code = TclCompileTokens(interp, varTokenPtr+1,
-		varTokenPtr->numComponents, envPtr);
-	if (code != TCL_OK) {
-	    goto done;
-	}
+        code = TclCompileTokens(interp, varTokenPtr + 1, varTokenPtr->numComponents, envPtr);
+        if (code != TCL_OK) {
+            goto done;
+        }
     }
 
-    done:
+done:
     if (removedParen) {
-	++varTokenPtr[removedParen].size;
+        ++varTokenPtr[removedParen].size;
     }
     if (allocedTokens) {
-        ckfree((char *) elemTokenPtr);
+        ckfree((char *)elemTokenPtr);
     }
-    *localIndexPtr	= localIndex;
-    *simpleVarNamePtr	= simpleVarName;
-    *isScalarPtr	= (elName == NULL);
+    *localIndexPtr = localIndex;
+    *simpleVarNamePtr = simpleVarName;
+    *isScalarPtr = (elName == NULL);
     return code;
 }

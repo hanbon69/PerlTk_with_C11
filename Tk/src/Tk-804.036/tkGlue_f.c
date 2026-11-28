@@ -12,15 +12,20 @@
 #include "pTk/Xlib_f.h"
 #include "tkGlue.h"
 #include "tkGlue_f.h"
-static unsigned TkglueVSize(void) { return sizeof(TkglueVtab);}
-static TkglueVtab TkglueVtable =
+static unsigned TkglueVSize(void)
 {
- TkglueVSize,
-#define VFUNC(type,name,mem,args) name,
-#define VVAR(type,name,mem)      &name,
+    return sizeof(TkglueVtab);
+}
+static TkglueVtab TkglueVtable = {
+    TkglueVSize,
+#define VFUNC(type, name, mem, args) name,
+#define VVAR(type, name, mem) &name,
 #include "tkGlue.t"
 #undef VFUNC
 #undef VVAR
 };
 TkglueVtab *TkglueVptr;
-TkglueVtab *TkglueVGet() { return TkglueVptr = &TkglueVtable;}
+TkglueVtab *TkglueVGet()
+{
+    return TkglueVptr = &TkglueVtable;
+}

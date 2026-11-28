@@ -32,10 +32,6 @@
 #  define LangEventHook (*LangVptr->V_LangEventHook)
 #endif
 
-#ifndef LangFontRank
-#  define LangFontRank (*LangVptr->V_LangFontRank)
-#endif
-
 #ifndef LangFreeArg
 #  define LangFreeArg (*LangVptr->V_LangFreeArg)
 #endif

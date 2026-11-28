@@ -32,10 +32,10 @@ extern void TclpSetAllocCache(void *);
  */
 
 #ifndef RCHECK
-#ifdef  NDEBUG
-#define RCHECK		0
+#ifdef NDEBUG
+#define RCHECK 0
 #else
-#define RCHECK		1
+#define RCHECK 1
 #endif
 #endif
 
@@ -46,16 +46,16 @@ extern void TclpSetAllocCache(void *);
  *
  */
 
-#define NOBJALLOC	 800
-#define NOBJHIGH	1200
+#define NOBJALLOC 800
+#define NOBJHIGH 1200
 
 /*
  * The following defines the number of buckets in the bucket
  * cache and those block sizes from (1<<4) to (1<<(3+NBUCKETS))
  */
 
-#define NBUCKETS	  11
-#define MAXALLOC	  16284
+#define NBUCKETS 11
+#define MAXALLOC 16284
 
 /*
  * The following union stores accounting information for
@@ -67,21 +67,21 @@ extern void TclpSetAllocCache(void *);
 
 typedef struct Block {
     union {
-    	struct Block *next;	  /* Next in free list. */
-    	struct {
-	    unsigned char magic1; /* First magic number. */
-	    unsigned char bucket; /* Bucket block allocated from. */
-	    unsigned char unused; /* Padding. */
-	    unsigned char magic2; /* Second magic number. */
+        struct Block *next; /* Next in free list. */
+        struct {
+            unsigned char magic1; /* First magic number. */
+            unsigned char bucket; /* Bucket block allocated from. */
+            unsigned char unused; /* Padding. */
+            unsigned char magic2; /* Second magic number. */
         } b_s;
     } b_u;
-    size_t b_reqsize;		  /* Requested allocation size. */
+    size_t b_reqsize; /* Requested allocation size. */
 } Block;
-#define b_next		b_u.next
-#define b_bucket	b_u.b_s.bucket
-#define b_magic1	b_u.b_s.magic1
-#define b_magic2	b_u.b_s.magic2
-#define MAGIC		0xef
+#define b_next b_u.next
+#define b_bucket b_u.b_s.bucket
+#define b_magic1 b_u.b_s.magic1
+#define b_magic2 b_u.b_s.magic2
+#define MAGIC 0xef
 
 /*
  * The following structure defines a bucket of blocks with
@@ -103,12 +103,12 @@ typedef struct Bucket {
  */
 
 typedef struct Cache {
-    struct Cache  *nextPtr;
-    Tcl_ThreadId   owner;
-    Tcl_Obj       *firstObjPtr;
-    int            nobjs;
-    int	           nsysalloc;
-    Bucket         buckets[NBUCKETS];
+    struct Cache *nextPtr;
+    Tcl_ThreadId owner;
+    Tcl_Obj *firstObjPtr;
+    int nobjs;
+    int nsysalloc;
+    Bucket buckets[NBUCKETS];
 } Cache;
 
 /*
@@ -118,22 +118,14 @@ typedef struct Cache {
  */
 
 struct binfo {
-    size_t blocksize;	/* Bucket blocksize. */
-    int maxblocks;	/* Max blocks before move to share. */
-    int nmove;		/* Num blocks to move to share. */
+    size_t blocksize;   /* Bucket blocksize. */
+    int maxblocks;      /* Max blocks before move to share. */
+    int nmove;          /* Num blocks to move to share. */
     Tcl_Mutex *lockPtr; /* Share bucket lock. */
 } binfo[NBUCKETS] = {
-    {   16, 1024, 512, NULL},
-    {   32,  512, 256, NULL},
-    {   64,  256, 128, NULL},
-    {  128,  128,  64, NULL},
-    {  256,   64,  32, NULL},
-    {  512,   32,  16, NULL},
-    { 1024,   16,   8, NULL},
-    { 2048,    8,   4, NULL},
-    { 4096,    4,   2, NULL},
-    { 8192,    2,   1, NULL},
-    {16284,    1,   1, NULL},
+    { 16, 1024, 512, NULL }, { 32, 512, 256, NULL }, { 64, 256, 128, NULL }, { 128, 128, 64, NULL },
+    { 256, 64, 32, NULL },   { 512, 32, 16, NULL },  { 1024, 16, 8, NULL },  { 2048, 8, 4, NULL },
+    { 4096, 4, 2, NULL },    { 8192, 2, 1, NULL },   { 16284, 1, 1, NULL },
 };
 
 /*
@@ -143,7 +135,7 @@ struct binfo {
 static void LockBucket(Cache *cachePtr, int bucket);
 static void UnlockBucket(Cache *cachePtr, int bucket);
 static void PutBlocks(Cache *cachePtr, int bucket, int nmove);
-static int  GetBlocks(Cache *cachePtr, int bucket);
+static int GetBlocks(Cache *cachePtr, int bucket);
 static Block *Ptr2Block(char *ptr);
 static char *Block2Ptr(Block *blockPtr, int bucket, unsigned int reqsize);
 static void MoveObjs(Cache *fromPtr, Cache *toPtr, int nmove);
@@ -155,10 +147,9 @@ static void MoveObjs(Cache *fromPtr, Cache *toPtr, int nmove);
 
 static Tcl_Mutex *listLockPtr;
 static Tcl_Mutex *objLockPtr;
-static Cache     sharedCache;
-static Cache    *sharedPtr = &sharedCache;
-static Cache    *firstCachePtr = &sharedCache;
-
+static Cache sharedCache;
+static Cache *sharedPtr = &sharedCache;
+static Cache *firstCachePtr = &sharedCache;
 
 /*
  *----------------------------------------------------------------------
@@ -176,8 +167,7 @@ static Cache    *firstCachePtr = &sharedCache;
  *----------------------------------------------------------------------
  */
 
-static Cache *
-GetCache(void)
+static Cache *GetCache(void)
 {
     Cache *cachePtr;
 
@@ -186,19 +176,19 @@ GetCache(void)
      */
 
     if (listLockPtr == NULL) {
-	Tcl_Mutex *initLockPtr;
-    	int i;
+        Tcl_Mutex *initLockPtr;
+        int i;
 
-	initLockPtr = Tcl_GetAllocMutex();
-	Tcl_MutexLock(initLockPtr);
-	if (listLockPtr == NULL) {
-	    listLockPtr = TclpNewAllocMutex();
-	    objLockPtr = TclpNewAllocMutex();
-	    for (i = 0; i < NBUCKETS; ++i) {
-	        binfo[i].lockPtr = TclpNewAllocMutex();
-	    }
-	}
-	Tcl_MutexUnlock(initLockPtr);
+        initLockPtr = Tcl_GetAllocMutex();
+        Tcl_MutexLock(initLockPtr);
+        if (listLockPtr == NULL) {
+            listLockPtr = TclpNewAllocMutex();
+            objLockPtr = TclpNewAllocMutex();
+            for (i = 0; i < NBUCKETS; ++i) {
+                binfo[i].lockPtr = TclpNewAllocMutex();
+            }
+        }
+        Tcl_MutexUnlock(initLockPtr);
     }
 
     /*
@@ -207,20 +197,19 @@ GetCache(void)
 
     cachePtr = TclpGetAllocCache();
     if (cachePtr == NULL) {
-    	cachePtr = calloc(1, sizeof(Cache));
-    	if (cachePtr == NULL) {
-	    panic("alloc: could not allocate new cache");
-    	}
-    	Tcl_MutexLock(listLockPtr);
-    	cachePtr->nextPtr = firstCachePtr;
-    	firstCachePtr = cachePtr;
-    	Tcl_MutexUnlock(listLockPtr);
-    	cachePtr->owner = Tcl_GetCurrentThread();
-	TclpSetAllocCache(cachePtr);
+        cachePtr = calloc(1, sizeof(Cache));
+        if (cachePtr == NULL) {
+            panic("alloc: could not allocate new cache");
+        }
+        Tcl_MutexLock(listLockPtr);
+        cachePtr->nextPtr = firstCachePtr;
+        firstCachePtr = cachePtr;
+        Tcl_MutexUnlock(listLockPtr);
+        cachePtr->owner = Tcl_GetCurrentThread();
+        TclpSetAllocCache(cachePtr);
     }
     return cachePtr;
 }
-
 
 /*
  *----------------------------------------------------------------------
@@ -238,21 +227,20 @@ GetCache(void)
  *----------------------------------------------------------------------
  */
 
-void
-TclFreeAllocCache(void *arg)
+void TclFreeAllocCache(void *arg)
 {
     Cache *cachePtr = arg;
     Cache **nextPtrPtr;
-    register int   bucket;
+    register int bucket;
 
     /*
      * Flush blocks.
      */
 
     for (bucket = 0; bucket < NBUCKETS; ++bucket) {
-	if (cachePtr->buckets[bucket].nfree > 0) {
-	    PutBlocks(cachePtr, bucket, cachePtr->buckets[bucket].nfree);
-	}
+        if (cachePtr->buckets[bucket].nfree > 0) {
+            PutBlocks(cachePtr, bucket, cachePtr->buckets[bucket].nfree);
+        }
     }
 
     /*
@@ -260,9 +248,9 @@ TclFreeAllocCache(void *arg)
      */
 
     if (cachePtr->nobjs > 0) {
-    	Tcl_MutexLock(objLockPtr);
-    	MoveObjs(cachePtr, sharedPtr, cachePtr->nobjs);
-    	Tcl_MutexUnlock(objLockPtr);
+        Tcl_MutexLock(objLockPtr);
+        MoveObjs(cachePtr, sharedPtr, cachePtr->nobjs);
+        Tcl_MutexUnlock(objLockPtr);
     }
 
     /*
@@ -272,14 +260,13 @@ TclFreeAllocCache(void *arg)
     Tcl_MutexLock(listLockPtr);
     nextPtrPtr = &firstCachePtr;
     while (*nextPtrPtr != cachePtr) {
-	nextPtrPtr = &(*nextPtrPtr)->nextPtr;
+        nextPtrPtr = &(*nextPtrPtr)->nextPtr;
     }
     *nextPtrPtr = cachePtr->nextPtr;
     cachePtr->nextPtr = NULL;
     Tcl_MutexUnlock(listLockPtr);
     free(cachePtr);
 }
-
 
 /*
  *----------------------------------------------------------------------
@@ -297,16 +284,15 @@ TclFreeAllocCache(void *arg)
  *----------------------------------------------------------------------
  */
 
-char *
-TclpAlloc(unsigned int reqsize)
+char *TclpAlloc(unsigned int reqsize)
 {
-    Cache         *cachePtr = TclpGetAllocCache();
-    Block         *blockPtr;
-    register int   bucket;
-    size_t  	   size;
+    Cache *cachePtr = TclpGetAllocCache();
+    Block *blockPtr;
+    register int bucket;
+    size_t size;
 
     if (cachePtr == NULL) {
-	cachePtr = GetCache();
+        cachePtr = GetCache();
     }
 
     /*
@@ -323,30 +309,29 @@ TclpAlloc(unsigned int reqsize)
     ++size;
 #endif
     if (size > MAXALLOC) {
-	bucket = NBUCKETS;
-    	blockPtr = malloc(size);
-	if (blockPtr != NULL) {
-	    cachePtr->nsysalloc += reqsize;
-	}
+        bucket = NBUCKETS;
+        blockPtr = malloc(size);
+        if (blockPtr != NULL) {
+            cachePtr->nsysalloc += reqsize;
+        }
     } else {
-    	bucket = 0;
-    	while (binfo[bucket].blocksize < size) {
-    	    ++bucket;
-    	}
-    	if (cachePtr->buckets[bucket].nfree || GetBlocks(cachePtr, bucket)) {
-	    blockPtr = cachePtr->buckets[bucket].firstPtr;
-	    cachePtr->buckets[bucket].firstPtr = blockPtr->b_next;
-	    --cachePtr->buckets[bucket].nfree;
-    	    ++cachePtr->buckets[bucket].nget;
-	    cachePtr->buckets[bucket].nrequest += reqsize;
-	}
+        bucket = 0;
+        while (binfo[bucket].blocksize < size) {
+            ++bucket;
+        }
+        if (cachePtr->buckets[bucket].nfree || GetBlocks(cachePtr, bucket)) {
+            blockPtr = cachePtr->buckets[bucket].firstPtr;
+            cachePtr->buckets[bucket].firstPtr = blockPtr->b_next;
+            --cachePtr->buckets[bucket].nfree;
+            ++cachePtr->buckets[bucket].nget;
+            cachePtr->buckets[bucket].nrequest += reqsize;
+        }
     }
     if (blockPtr == NULL) {
-    	return NULL;
+        return NULL;
     }
     return Block2Ptr(blockPtr, bucket, reqsize);
 }
-
 
 /*
  *----------------------------------------------------------------------
@@ -364,19 +349,18 @@ TclpAlloc(unsigned int reqsize)
  *----------------------------------------------------------------------
  */
 
-void
-TclpFree(char *ptr)
+void TclpFree(char *ptr)
 {
     if (ptr != NULL) {
-	Cache  *cachePtr = TclpGetAllocCache();
-	Block *blockPtr;
-	int bucket;
+        Cache *cachePtr = TclpGetAllocCache();
+        Block *blockPtr;
+        int bucket;
 
-	if (cachePtr == NULL) {
-	    cachePtr = GetCache();
-	}
+        if (cachePtr == NULL) {
+            cachePtr = GetCache();
+        }
 
-	/*
+        /*
 	 * Get the block back from the user pointer and
 	 * call system free directly for large blocks.
 	 * Otherwise, push the block back on the bucket and
@@ -384,25 +368,24 @@ TclpFree(char *ptr)
 	 * too many free.
 	 */
 
-	blockPtr = Ptr2Block(ptr);
-	bucket = blockPtr->b_bucket;
-	if (bucket == NBUCKETS) {
-	    cachePtr->nsysalloc -= blockPtr->b_reqsize;
-	    free(blockPtr);
-	} else {
-	    cachePtr->buckets[bucket].nrequest -= blockPtr->b_reqsize;
-	    blockPtr->b_next = cachePtr->buckets[bucket].firstPtr;
-	    cachePtr->buckets[bucket].firstPtr = blockPtr;
-	    ++cachePtr->buckets[bucket].nfree;
-	    ++cachePtr->buckets[bucket].nput;
-	    if (cachePtr != sharedPtr &&
-		    cachePtr->buckets[bucket].nfree > binfo[bucket].maxblocks) {
-		PutBlocks(cachePtr, bucket, binfo[bucket].nmove);
-	    }
-	}
+        blockPtr = Ptr2Block(ptr);
+        bucket = blockPtr->b_bucket;
+        if (bucket == NBUCKETS) {
+            cachePtr->nsysalloc -= blockPtr->b_reqsize;
+            free(blockPtr);
+        } else {
+            cachePtr->buckets[bucket].nrequest -= blockPtr->b_reqsize;
+            blockPtr->b_next = cachePtr->buckets[bucket].firstPtr;
+            cachePtr->buckets[bucket].firstPtr = blockPtr;
+            ++cachePtr->buckets[bucket].nfree;
+            ++cachePtr->buckets[bucket].nput;
+            if (cachePtr != sharedPtr &&
+                cachePtr->buckets[bucket].nfree > binfo[bucket].maxblocks) {
+                PutBlocks(cachePtr, bucket, binfo[bucket].nmove);
+            }
+        }
     }
 }
-
 
 /*
  *----------------------------------------------------------------------
@@ -420,8 +403,7 @@ TclpFree(char *ptr)
  *----------------------------------------------------------------------
  */
 
-char *
-TclpRealloc(char *ptr, unsigned int reqsize)
+char *TclpRealloc(char *ptr, unsigned int reqsize)
 {
     Cache *cachePtr = TclpGetAllocCache();
     Block *blockPtr;
@@ -430,11 +412,11 @@ TclpRealloc(char *ptr, unsigned int reqsize)
     int bucket;
 
     if (ptr == NULL) {
-	return TclpAlloc(reqsize);
+        return TclpAlloc(reqsize);
     }
 
     if (cachePtr == NULL) {
-	cachePtr = GetCache();
+        cachePtr = GetCache();
     }
 
     /*
@@ -451,24 +433,24 @@ TclpRealloc(char *ptr, unsigned int reqsize)
 #endif
     bucket = blockPtr->b_bucket;
     if (bucket != NBUCKETS) {
-	if (bucket > 0) {
-	    min = binfo[bucket-1].blocksize;
-	} else {
-	    min = 0;
-	}
-	if (size > min && size <= binfo[bucket].blocksize) {
-	    cachePtr->buckets[bucket].nrequest -= blockPtr->b_reqsize;
-	    cachePtr->buckets[bucket].nrequest += reqsize;
-	    return Block2Ptr(blockPtr, bucket, reqsize);
-	}
+        if (bucket > 0) {
+            min = binfo[bucket - 1].blocksize;
+        } else {
+            min = 0;
+        }
+        if (size > min && size <= binfo[bucket].blocksize) {
+            cachePtr->buckets[bucket].nrequest -= blockPtr->b_reqsize;
+            cachePtr->buckets[bucket].nrequest += reqsize;
+            return Block2Ptr(blockPtr, bucket, reqsize);
+        }
     } else if (size > MAXALLOC) {
-	cachePtr->nsysalloc -= blockPtr->b_reqsize;
-	cachePtr->nsysalloc += reqsize;
-	blockPtr = realloc(blockPtr, size);
-	if (blockPtr == NULL) {
-	    return NULL;
-	}
-	return Block2Ptr(blockPtr, NBUCKETS, reqsize);
+        cachePtr->nsysalloc -= blockPtr->b_reqsize;
+        cachePtr->nsysalloc += reqsize;
+        blockPtr = realloc(blockPtr, size);
+        if (blockPtr == NULL) {
+            return NULL;
+        }
+        return Block2Ptr(blockPtr, NBUCKETS, reqsize);
     }
 
     /*
@@ -477,15 +459,14 @@ TclpRealloc(char *ptr, unsigned int reqsize)
 
     new = TclpAlloc(reqsize);
     if (new != NULL) {
-	if (reqsize > blockPtr->b_reqsize) {
-	    reqsize = blockPtr->b_reqsize;
-	}
-    	memcpy(new, ptr, reqsize);
-    	TclpFree(ptr);
+        if (reqsize > blockPtr->b_reqsize) {
+            reqsize = blockPtr->b_reqsize;
+        }
+        memcpy(new, ptr, reqsize);
+        TclpFree(ptr);
     }
     return new;
 }
-
 
 /*
  *----------------------------------------------------------------------
@@ -504,8 +485,7 @@ TclpRealloc(char *ptr, unsigned int reqsize)
  *----------------------------------------------------------------------
  */
 
-Tcl_Obj *
-TclThreadAllocObj(void)
+Tcl_Obj *TclThreadAllocObj(void)
 {
     register Cache *cachePtr = TclpGetAllocCache();
     register int nmove;
@@ -513,7 +493,7 @@ TclThreadAllocObj(void)
     Tcl_Obj *newObjsPtr;
 
     if (cachePtr == NULL) {
-	cachePtr = GetCache();
+        cachePtr = GetCache();
     }
 
     /*
@@ -522,27 +502,27 @@ TclThreadAllocObj(void)
      */
 
     if (cachePtr->nobjs == 0) {
-    	Tcl_MutexLock(objLockPtr);
-	nmove = sharedPtr->nobjs;
-	if (nmove > 0) {
-	    if (nmove > NOBJALLOC) {
-		nmove = NOBJALLOC;
-	    }
-	    MoveObjs(sharedPtr, cachePtr, nmove);
-	}
-    	Tcl_MutexUnlock(objLockPtr);
-	if (cachePtr->nobjs == 0) {
-	    cachePtr->nobjs = nmove = NOBJALLOC;
-	    newObjsPtr = malloc(sizeof(Tcl_Obj) * nmove);
-	    if (newObjsPtr == NULL) {
-		panic("alloc: could not allocate %d new objects", nmove);
-	    }
-	    while (--nmove >= 0) {
-		objPtr = &newObjsPtr[nmove];
-		objPtr->internalRep.otherValuePtr = cachePtr->firstObjPtr;
-		cachePtr->firstObjPtr = objPtr;
-	    }
-	}
+        Tcl_MutexLock(objLockPtr);
+        nmove = sharedPtr->nobjs;
+        if (nmove > 0) {
+            if (nmove > NOBJALLOC) {
+                nmove = NOBJALLOC;
+            }
+            MoveObjs(sharedPtr, cachePtr, nmove);
+        }
+        Tcl_MutexUnlock(objLockPtr);
+        if (cachePtr->nobjs == 0) {
+            cachePtr->nobjs = nmove = NOBJALLOC;
+            newObjsPtr = malloc(sizeof(Tcl_Obj) * nmove);
+            if (newObjsPtr == NULL) {
+                panic("alloc: could not allocate %d new objects", nmove);
+            }
+            while (--nmove >= 0) {
+                objPtr = &newObjsPtr[nmove];
+                objPtr->internalRep.otherValuePtr = cachePtr->firstObjPtr;
+                cachePtr->firstObjPtr = objPtr;
+            }
+        }
     }
 
     /*
@@ -554,7 +534,6 @@ TclThreadAllocObj(void)
     --cachePtr->nobjs;
     return objPtr;
 }
-
 
 /*
  *----------------------------------------------------------------------
@@ -573,13 +552,12 @@ TclThreadAllocObj(void)
  *----------------------------------------------------------------------
  */
 
-void
-TclThreadFreeObj(Tcl_Obj *objPtr)
+void TclThreadFreeObj(Tcl_Obj *objPtr)
 {
     Cache *cachePtr = TclpGetAllocCache();
 
     if (cachePtr == NULL) {
-	cachePtr = GetCache();
+        cachePtr = GetCache();
     }
 
     /*
@@ -596,12 +574,11 @@ TclThreadFreeObj(Tcl_Obj *objPtr)
      */
 
     if (cachePtr->nobjs > NOBJHIGH) {
-	Tcl_MutexLock(objLockPtr);
-	MoveObjs(cachePtr, sharedPtr, NOBJALLOC);
-	Tcl_MutexUnlock(objLockPtr);
+        Tcl_MutexLock(objLockPtr);
+        MoveObjs(cachePtr, sharedPtr, NOBJALLOC);
+        Tcl_MutexUnlock(objLockPtr);
     }
 }
-
 
 /*
  *----------------------------------------------------------------------
@@ -619,8 +596,7 @@ TclThreadFreeObj(Tcl_Obj *objPtr)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_GetMemoryInfo(Tcl_DString *dsPtr)
+void Tcl_GetMemoryInfo(Tcl_DString *dsPtr)
 {
     Cache *cachePtr;
     char buf[200];
@@ -629,30 +605,25 @@ Tcl_GetMemoryInfo(Tcl_DString *dsPtr)
     Tcl_MutexLock(listLockPtr);
     cachePtr = firstCachePtr;
     while (cachePtr != NULL) {
-	Tcl_DStringStartSublist(dsPtr);
-	if (cachePtr == sharedPtr) {
-    	    Tcl_DStringAppendElement(dsPtr, "shared");
-	} else {
-	    sprintf(buf, "thread%d", (int) cachePtr->owner);
-    	    Tcl_DStringAppendElement(dsPtr, buf);
-	}
-	for (n = 0; n < NBUCKETS; ++n) {
-    	    sprintf(buf, "%d %d %d %d %d %d %d",
-		(int) binfo[n].blocksize,
-		cachePtr->buckets[n].nfree,
-		cachePtr->buckets[n].nget,
-		cachePtr->buckets[n].nput,
-		cachePtr->buckets[n].nrequest,
-		cachePtr->buckets[n].nlock,
-		cachePtr->buckets[n].nwait);
-	    Tcl_DStringAppendElement(dsPtr, buf);
-	}
-	Tcl_DStringEndSublist(dsPtr);
-	    cachePtr = cachePtr->nextPtr;
+        Tcl_DStringStartSublist(dsPtr);
+        if (cachePtr == sharedPtr) {
+            Tcl_DStringAppendElement(dsPtr, "shared");
+        } else {
+            sprintf(buf, "thread%d", (int)cachePtr->owner);
+            Tcl_DStringAppendElement(dsPtr, buf);
+        }
+        for (n = 0; n < NBUCKETS; ++n) {
+            sprintf(buf, "%d %d %d %d %d %d %d", (int)binfo[n].blocksize,
+                    cachePtr->buckets[n].nfree, cachePtr->buckets[n].nget,
+                    cachePtr->buckets[n].nput, cachePtr->buckets[n].nrequest,
+                    cachePtr->buckets[n].nlock, cachePtr->buckets[n].nwait);
+            Tcl_DStringAppendElement(dsPtr, buf);
+        }
+        Tcl_DStringEndSublist(dsPtr);
+        cachePtr = cachePtr->nextPtr;
     }
     Tcl_MutexUnlock(listLockPtr);
 }
-
 
 /*
  *----------------------------------------------------------------------
@@ -670,8 +641,7 @@ Tcl_GetMemoryInfo(Tcl_DString *dsPtr)
  *----------------------------------------------------------------------
  */
 
-static void
-MoveObjs(Cache *fromPtr, Cache *toPtr, int nmove)
+static void MoveObjs(Cache *fromPtr, Cache *toPtr, int nmove)
 {
     register Tcl_Obj *objPtr = fromPtr->firstObjPtr;
     Tcl_Obj *fromFirstObjPtr = objPtr;
@@ -686,7 +656,7 @@ MoveObjs(Cache *fromPtr, Cache *toPtr, int nmove)
      */
 
     while (--nmove) {
-	objPtr = objPtr->internalRep.otherValuePtr;
+        objPtr = objPtr->internalRep.otherValuePtr;
     }
     fromPtr->firstObjPtr = objPtr->internalRep.otherValuePtr;
 
@@ -698,7 +668,6 @@ MoveObjs(Cache *fromPtr, Cache *toPtr, int nmove)
     objPtr->internalRep.otherValuePtr = toPtr->firstObjPtr;
     toPtr->firstObjPtr = fromFirstObjPtr;
 }
-
 
 /*
  *----------------------------------------------------------------------
@@ -716,39 +685,35 @@ MoveObjs(Cache *fromPtr, Cache *toPtr, int nmove)
  *----------------------------------------------------------------------
  */
 
-static char *
-Block2Ptr(Block *blockPtr, int bucket, unsigned int reqsize)
+static char *Block2Ptr(Block *blockPtr, int bucket, unsigned int reqsize)
 {
     register void *ptr;
 
     blockPtr->b_magic1 = blockPtr->b_magic2 = MAGIC;
     blockPtr->b_bucket = bucket;
     blockPtr->b_reqsize = reqsize;
-    ptr = ((void *) (blockPtr + 1));
+    ptr = ((void *)(blockPtr + 1));
 #if RCHECK
     ((unsigned char *)(ptr))[reqsize] = MAGIC;
 #endif
-    return (char *) ptr;
+    return (char *)ptr;
 }
 
-static Block *
-Ptr2Block(char *ptr)
+static Block *Ptr2Block(char *ptr)
 {
     register Block *blockPtr;
 
-    blockPtr = (((Block *) ptr) - 1);
+    blockPtr = (((Block *)ptr) - 1);
     if (blockPtr->b_magic1 != MAGIC
 #if RCHECK
-	|| ((unsigned char *) ptr)[blockPtr->b_reqsize] != MAGIC
+        || ((unsigned char *)ptr)[blockPtr->b_reqsize] != MAGIC
 #endif
-	|| blockPtr->b_magic2 != MAGIC) {
-	panic("alloc: invalid block: %p: %x %x %x\n",
-	    blockPtr, blockPtr->b_magic1, blockPtr->b_magic2,
-	    ((unsigned char *) ptr)[blockPtr->b_reqsize]);
+        || blockPtr->b_magic2 != MAGIC) {
+        panic("alloc: invalid block: %p: %x %x %x\n", blockPtr, blockPtr->b_magic1,
+              blockPtr->b_magic2, ((unsigned char *)ptr)[blockPtr->b_reqsize]);
     }
     return blockPtr;
 }
-
 
 /*
  *----------------------------------------------------------------------
@@ -767,8 +732,7 @@ Ptr2Block(char *ptr)
  *----------------------------------------------------------------------
  */
 
-static void
-LockBucket(Cache *cachePtr, int bucket)
+static void LockBucket(Cache *cachePtr, int bucket)
 {
 #if 0
     if (Tcl_MutexTryLock(binfo[bucket].lockPtr) != TCL_OK) {
@@ -783,13 +747,10 @@ LockBucket(Cache *cachePtr, int bucket)
     ++sharedPtr->buckets[bucket].nlock;
 }
 
-
-static void
-UnlockBucket(Cache *cachePtr, int bucket)
+static void UnlockBucket(Cache *cachePtr, int bucket)
 {
     Tcl_MutexUnlock(binfo[bucket].lockPtr);
 }
-
 
 /*
  *----------------------------------------------------------------------
@@ -807,8 +768,7 @@ UnlockBucket(Cache *cachePtr, int bucket)
  *----------------------------------------------------------------------
  */
 
-static void
-PutBlocks(Cache *cachePtr, int bucket, int nmove)
+static void PutBlocks(Cache *cachePtr, int bucket, int nmove)
 {
     register Block *lastPtr, *firstPtr;
     register int n = nmove;
@@ -820,7 +780,7 @@ PutBlocks(Cache *cachePtr, int bucket, int nmove)
 
     firstPtr = lastPtr = cachePtr->buckets[bucket].firstPtr;
     while (--n > 0) {
-	lastPtr = lastPtr->b_next;
+        lastPtr = lastPtr->b_next;
     }
     cachePtr->buckets[bucket].firstPtr = lastPtr->b_next;
     cachePtr->buckets[bucket].nfree -= nmove;
@@ -836,7 +796,6 @@ PutBlocks(Cache *cachePtr, int bucket, int nmove)
     sharedPtr->buckets[bucket].nfree += nmove;
     UnlockBucket(cachePtr, bucket);
 }
-
 
 /*
  *----------------------------------------------------------------------
@@ -854,8 +813,7 @@ PutBlocks(Cache *cachePtr, int bucket, int nmove)
  *----------------------------------------------------------------------
  */
 
-static int
-GetBlocks(Cache *cachePtr, int bucket)
+static int GetBlocks(Cache *cachePtr, int bucket)
 {
     register Block *blockPtr;
     register int n;
@@ -869,82 +827,77 @@ GetBlocks(Cache *cachePtr, int bucket)
      */
 
     if (cachePtr != sharedPtr && sharedPtr->buckets[bucket].nfree > 0) {
-	LockBucket(cachePtr, bucket);
-	if (sharedPtr->buckets[bucket].nfree > 0) {
-
-	    /*
+        LockBucket(cachePtr, bucket);
+        if (sharedPtr->buckets[bucket].nfree > 0) {
+            /*
 	     * Either move the entire list or walk the list to find
 	     * the last block to move.
 	     */
 
-	    n = binfo[bucket].nmove;
-	    if (n >= sharedPtr->buckets[bucket].nfree) {
-		cachePtr->buckets[bucket].firstPtr =
-		    sharedPtr->buckets[bucket].firstPtr;
-		cachePtr->buckets[bucket].nfree =
-		    sharedPtr->buckets[bucket].nfree;
-		sharedPtr->buckets[bucket].firstPtr = NULL;
-		sharedPtr->buckets[bucket].nfree = 0;
-	    } else {
-		blockPtr = sharedPtr->buckets[bucket].firstPtr;
-		cachePtr->buckets[bucket].firstPtr = blockPtr;
-		sharedPtr->buckets[bucket].nfree -= n;
-		cachePtr->buckets[bucket].nfree = n;
-		while (--n > 0) {
-    		    blockPtr = blockPtr->b_next;
-		}
-		sharedPtr->buckets[bucket].firstPtr = blockPtr->b_next;
-		blockPtr->b_next = NULL;
-	    }
-	}
-	UnlockBucket(cachePtr, bucket);
+            n = binfo[bucket].nmove;
+            if (n >= sharedPtr->buckets[bucket].nfree) {
+                cachePtr->buckets[bucket].firstPtr = sharedPtr->buckets[bucket].firstPtr;
+                cachePtr->buckets[bucket].nfree = sharedPtr->buckets[bucket].nfree;
+                sharedPtr->buckets[bucket].firstPtr = NULL;
+                sharedPtr->buckets[bucket].nfree = 0;
+            } else {
+                blockPtr = sharedPtr->buckets[bucket].firstPtr;
+                cachePtr->buckets[bucket].firstPtr = blockPtr;
+                sharedPtr->buckets[bucket].nfree -= n;
+                cachePtr->buckets[bucket].nfree = n;
+                while (--n > 0) {
+                    blockPtr = blockPtr->b_next;
+                }
+                sharedPtr->buckets[bucket].firstPtr = blockPtr->b_next;
+                blockPtr->b_next = NULL;
+            }
+        }
+        UnlockBucket(cachePtr, bucket);
     }
 
     if (cachePtr->buckets[bucket].nfree == 0) {
-
-	/*
+        /*
 	 * If no blocks could be moved from shared, first look for a
 	 * larger block in this cache to split up.
 	 */
 
-    	blockPtr = NULL;
-	n = NBUCKETS;
-	size = 0; /* lint */
-	while (--n > bucket) {
-    	    if (cachePtr->buckets[n].nfree > 0) {
-		size = binfo[n].blocksize;
-		blockPtr = cachePtr->buckets[n].firstPtr;
-		cachePtr->buckets[n].firstPtr = blockPtr->b_next;
-		--cachePtr->buckets[n].nfree;
-		break;
-	    }
-	}
+        blockPtr = NULL;
+        n = NBUCKETS;
+        size = 0; /* lint */
+        while (--n > bucket) {
+            if (cachePtr->buckets[n].nfree > 0) {
+                size = binfo[n].blocksize;
+                blockPtr = cachePtr->buckets[n].firstPtr;
+                cachePtr->buckets[n].firstPtr = blockPtr->b_next;
+                --cachePtr->buckets[n].nfree;
+                break;
+            }
+        }
 
-	/*
+        /*
 	 * Otherwise, allocate a big new block directly.
 	 */
 
-	if (blockPtr == NULL) {
-	    size = MAXALLOC;
-	    blockPtr = malloc(size);
-	    if (blockPtr == NULL) {
-		return 0;
-	    }
-	}
+        if (blockPtr == NULL) {
+            size = MAXALLOC;
+            blockPtr = malloc(size);
+            if (blockPtr == NULL) {
+                return 0;
+            }
+        }
 
-	/*
+        /*
 	 * Split the larger block into smaller blocks for this bucket.
 	 */
 
-	n = size / binfo[bucket].blocksize;
-	cachePtr->buckets[bucket].nfree = n;
-	cachePtr->buckets[bucket].firstPtr = blockPtr;
-	while (--n > 0) {
-	    blockPtr->b_next = (Block *)
-		((char *) blockPtr + binfo[bucket].blocksize);
-	    blockPtr = blockPtr->b_next;
-	}
-	blockPtr->b_next = NULL;
+        n = size / binfo[bucket].blocksize;
+        cachePtr->buckets[bucket].nfree = n;
+        cachePtr->buckets[bucket].firstPtr = blockPtr;
+        while (--n > 0) {
+            blockPtr->b_next = (Block *)((char *)blockPtr + binfo[bucket].blocksize);
+            blockPtr = blockPtr->b_next;
+        }
+        blockPtr->b_next = NULL;
     }
     return 1;
 }

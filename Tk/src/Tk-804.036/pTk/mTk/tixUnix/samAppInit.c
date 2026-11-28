@@ -19,9 +19,9 @@
 #include <tcl.h>
 
 #ifdef USE_TIX
-#  ifndef USE_TK
-#  define USE_TK
-#  endif
+#ifndef USE_TK
+#define USE_TK
+#endif
 #endif
 
 #ifdef USE_TK
@@ -29,20 +29,20 @@
 #endif
 
 #ifdef USE_TIX
-#  include <tix.h>
+#include <tix.h>
 #else
-#  if (TCL_MAJOR_VERSION > 7)
-#    define TCL_7_5_OR_LATER
-#  else
-#    if ((TCL_MAJOR_VERSION == 7) && (TCL_MINOR_VERSION >= 5))
-#      define TCL_7_5_OR_LATER
-#    endif
-#  endif
+#if (TCL_MAJOR_VERSION > 7)
+#define TCL_7_5_OR_LATER
+#else
+#if ((TCL_MAJOR_VERSION == 7) && (TCL_MINOR_VERSION >= 5))
+#define TCL_7_5_OR_LATER
+#endif
+#endif
 #endif
 
-EXTERN int		Tclsam_Init _ANSI_ARGS_((Tcl_Interp *interp));
-EXTERN int		Tksam_Init _ANSI_ARGS_((Tcl_Interp *interp));
-EXTERN int		Tixsam_Init _ANSI_ARGS_((Tcl_Interp *interp));
+EXTERN int Tclsam_Init _ANSI_ARGS_((Tcl_Interp * interp));
+EXTERN int Tksam_Init _ANSI_ARGS_((Tcl_Interp * interp));
+EXTERN int Tixsam_Init _ANSI_ARGS_((Tcl_Interp * interp));
 
 /*
  * The following variable is a special hack that is needed in order for
@@ -50,8 +50,8 @@ EXTERN int		Tixsam_Init _ANSI_ARGS_((Tcl_Interp *interp));
  */
 
 extern int matherr();
-int *tclDummyMathPtr = (int *) matherr;
-
+int *tclDummyMathPtr = (int *)matherr;
+
 /*
  *----------------------------------------------------------------------
  *
@@ -69,8 +69,7 @@ int *tclDummyMathPtr = (int *) matherr;
  *----------------------------------------------------------------------
  */
 
-int
-main(int argc, char ** argv)
+int main(int argc, char **argv)
 {
 #ifdef USE_TK
     Tk_Main(argc, argv, Tcl_AppInit);
@@ -78,9 +77,9 @@ main(int argc, char ** argv)
     Tcl_Main(argc, argv, Tcl_AppInit);
 #endif
 
-    return 0;			/* Needed only to prevent compiler warning. */
+    return 0; /* Needed only to prevent compiler warning. */
 }
-
+
 /*
  *----------------------------------------------------------------------
  *
@@ -100,32 +99,31 @@ main(int argc, char ** argv)
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_AppInit(Tcl_Interp * interp)
+int Tcl_AppInit(Tcl_Interp *interp)
 {
     if (Tclsam_Init(interp) == TCL_ERROR) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
 #ifdef USE_TK
     if (Tksam_Init(interp) == TCL_ERROR) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
 #endif
 
 #ifdef USE_TIX
     if (Tixsam_Init(interp) == TCL_ERROR) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
 #endif
 
 #ifdef TCL_7_5_OR_LATER
     Tcl_StaticPackage(interp, "Tclsam", Tclsam_Init, NULL);
 #ifdef USE_TK
-    Tcl_StaticPackage(interp, "Tk",     Tk_Init,     NULL);
-    Tcl_StaticPackage(interp, "Tksam",  Tksam_Init,  NULL);
+    Tcl_StaticPackage(interp, "Tk", Tk_Init, NULL);
+    Tcl_StaticPackage(interp, "Tksam", Tksam_Init, NULL);
 #endif
 #ifdef USE_TIX
-    Tcl_StaticPackage(interp, "Tix",    Tix_Init,    NULL);
+    Tcl_StaticPackage(interp, "Tix", Tix_Init, NULL);
     Tcl_StaticPackage(interp, "Tixsam", Tixsam_Init, NULL);
 #endif
 #endif
@@ -153,13 +151,13 @@ Tcl_AppInit(Tcl_Interp * interp)
      * then no user-specific startup file will be run under any conditions.
      */
 #if defined(USE_TIX)
-#  define RC_FILENAME "~/.tixwishrc"
+#define RC_FILENAME "~/.tixwishrc"
 #else
-#  if defined(USE_TK)
-#    define RC_FILENAME "~/.wishrc"
-#  else
-#    define RC_FILENAME "~/.tclshrc"
-#  endif
+#if defined(USE_TK)
+#define RC_FILENAME "~/.wishrc"
+#else
+#define RC_FILENAME "~/.tclshrc"
+#endif
 #endif
 
 #ifdef TCL_7_5_OR_LATER

@@ -31,9 +31,8 @@ static Tcl_PanicProc *panicProc = NULL;
  * a macro. )
  */
 
-static Tcl_PanicProc * CONST platformPanicProc = TclpPanic;
+static Tcl_PanicProc *CONST platformPanicProc = TclpPanic;
 
-
 /*
  *----------------------------------------------------------------------
  *
@@ -50,12 +49,11 @@ static Tcl_PanicProc * CONST platformPanicProc = TclpPanic;
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_SetPanicProc(Tcl_PanicProc * proc)
+void Tcl_SetPanicProc(Tcl_PanicProc *proc)
 {
     panicProc = proc;
 }
-
+
 /*
  *----------------------------------------------------------------------
  *
@@ -72,10 +70,9 @@ Tcl_SetPanicProc(Tcl_PanicProc * proc)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_PanicVA (CONST char * format, va_list argList)
+void Tcl_PanicVA(CONST char *format, va_list argList)
 {
-    char *arg1, *arg2, *arg3, *arg4;	/* Additional arguments (variable in
+    char *arg1, *arg2, *arg3, *arg4; /* Additional arguments (variable in
 					 * number) to pass to fprintf. */
     char *arg5, *arg6, *arg7, *arg8;
 
@@ -87,22 +84,19 @@ Tcl_PanicVA (CONST char * format, va_list argList)
     arg6 = va_arg(argList, char *);
     arg7 = va_arg(argList, char *);
     arg8 = va_arg(argList, char *);
-    
+
     if (panicProc != NULL) {
-	(void) (*panicProc)(format, arg1, arg2, arg3, arg4,
-		arg5, arg6, arg7, arg8);
+        (void)(*panicProc)(format, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8);
     } else if (platformPanicProc != NULL) {
-	(void) (*platformPanicProc)(format, arg1, arg2, arg3, arg4,
-		arg5, arg6, arg7, arg8);
+        (void)(*platformPanicProc)(format, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8);
     } else {
-	(void) fprintf(stderr, format, arg1, arg2, arg3, arg4, arg5, arg6,
-		arg7, arg8);
-	(void) fprintf(stderr, "\n");
-	(void) fflush(stderr);
-	abort();
+        (void)fprintf(stderr, format, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8);
+        (void)fprintf(stderr, "\n");
+        (void)fflush(stderr);
+        abort();
     }
 }
-
+
 /*
  *----------------------------------------------------------------------
  *
@@ -119,14 +113,13 @@ Tcl_PanicVA (CONST char * format, va_list argList)
  *----------------------------------------------------------------------
  */
 
-	/* VARARGS ARGSUSED */
-void
-Tcl_Panic TCL_VARARGS_DEF(CONST char *,arg1)
+/* VARARGS ARGSUSED */
+void Tcl_Panic TCL_VARARGS_DEF(CONST char *, arg1)
 {
     va_list argList;
     CONST char *format;
 
-    format = TCL_VARARGS_START(CONST char *,arg1,argList);
+    format = TCL_VARARGS_START(CONST char *, arg1, argList);
     Tcl_PanicVA(format, argList);
-    va_end (argList);
+    va_end(argList);
 }

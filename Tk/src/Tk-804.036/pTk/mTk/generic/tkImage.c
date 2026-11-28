@@ -24,24 +24,24 @@
  */
 
 typedef struct Image {
-    Tk_Window tkwin;            /* Window passed to Tk_GetImage (needed to
+    Tk_Window tkwin;  /* Window passed to Tk_GetImage (needed to
 				 * "re-get" the image later if the manager
 				 * changes). */
-    Display *display;           /* Display for tkwin.  Needed because when
+    Display *display; /* Display for tkwin.  Needed because when
 				 * the image is eventually freed tkwin may
 				 * not exist anymore. */
     struct ImageMaster *masterPtr;
-				/* Master for this image (identifiers image
+    /* Master for this image (identifiers image
 				 * manager, for example). */
     ClientData instanceData;
-				/* One word argument to pass to image manager
+    /* One word argument to pass to image manager
 				 * when dealing with this image instance. */
     Tk_ImageChangedProc *changeProc;
-				/* Code in widget to call when image changes
+    /* Code in widget to call when image changes
 				 * in a way that affects redisplay. */
     ClientData widgetClientData;
-				/* Argument to pass to changeProc. */
-    struct Image *nextPtr;      /* Next in list of all image instances
+    /* Argument to pass to changeProc. */
+    struct Image *nextPtr; /* Next in list of all image instances
 				 * associated with the same name. */
 
 } Image;
@@ -54,30 +54,30 @@ typedef struct Image {
  */
 
 typedef struct ImageMaster {
-    Tk_ImageType *typePtr;      /* Information about image type.  NULL means
+    Tk_ImageType *typePtr;   /* Information about image type.  NULL means
 				 * that no image manager owns this image:  the
 				 * image was deleted. */
-    ClientData masterData;      /* One-word argument to pass to image mgr
+    ClientData masterData;   /* One-word argument to pass to image mgr
 				 * when dealing with the master, as opposed
 				 * to instances. */
-    int width, height;          /* Last known dimensions for image. */
-    Tcl_HashTable *tablePtr;    /* Pointer to hash table containing image
+    int width, height;       /* Last known dimensions for image. */
+    Tcl_HashTable *tablePtr; /* Pointer to hash table containing image
 				 * (the imageTable field in some TkMainInfo
 				 * structure). */
-    Tcl_HashEntry *hPtr;        /* Hash entry in mainPtr->imageTable for
+    Tcl_HashEntry *hPtr;     /* Hash entry in mainPtr->imageTable for
 				 * this structure (used to delete the hash
 				 * entry). */
-    Image *instancePtr;         /* Pointer to first in list of instances
+    Image *instancePtr;      /* Pointer to first in list of instances
 				 * derived from this name. */
-    int deleted;                /* Flag set when image is being deleted. */
-    TkWindow *winPtr;           /* Main window of interpreter (used to
+    int deleted;             /* Flag set when image is being deleted. */
+    TkWindow *winPtr;        /* Main window of interpreter (used to
 				 * detect when the world is falling apart.) */
 } ImageMaster;
 
 typedef struct ThreadSpecificData {
-    Tk_ImageType *imageTypeList;/* First in a list of all known image
+    Tk_ImageType *imageTypeList;    /* First in a list of all known image
 				 * types. */
-    Tk_ImageType *oldImageTypeList;/* First in a list of all known old-style image
+    Tk_ImageType *oldImageTypeList; /* First in a list of all known old-style image
 				 * types. */
 } ThreadSpecificData;
 static Tcl_ThreadDataKey dataKey;
@@ -86,9 +86,8 @@ static Tcl_ThreadDataKey dataKey;
  * Prototypes for local procedures:
  */
 
-static void     DeleteImage _ANSI_ARGS_((ImageMaster *masterPtr));
-static void     EventuallyDeleteImage _ANSI_ARGS_((ImageMaster *masterPtr,
-						   int forgetHashEntryNow));
+static void DeleteImage _ANSI_ARGS_((ImageMaster * masterPtr));
+static void EventuallyDeleteImage _ANSI_ARGS_((ImageMaster * masterPtr, int forgetHashEntryNow));
 
 /*
  *----------------------------------------------------------------------
@@ -109,21 +108,19 @@ static void     EventuallyDeleteImage _ANSI_ARGS_((ImageMaster *masterPtr,
  *----------------------------------------------------------------------
  */
 
-void
-Tk_CreateOldImageType(Tk_ImageType * typePtr)
+void Tk_CreateOldImageType(Tk_ImageType *typePtr)
 {
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-	    Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
 
     typePtr->nextPtr = tsdPtr->oldImageTypeList;
     tsdPtr->oldImageTypeList = typePtr;
 }
 
-void
-Tk_CreateImageType(Tk_ImageType * typePtr)
+void Tk_CreateImageType(Tk_ImageType *typePtr)
 {
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-	    Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
 
     typePtr->nextPtr = tsdPtr->imageTypeList;
     tsdPtr->imageTypeList = typePtr;
@@ -146,19 +143,22 @@ Tk_CreateImageType(Tk_ImageType * typePtr)
  *----------------------------------------------------------------------
  */
 
-int
-Tk_ImageObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+int Tk_ImageObjCmd(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
-    static CONST char *imageOptions[] = {
-	"create", "delete", "height", "inuse", "names", "type", "types",
-	    "width", (char *) NULL
-    };
+    static CONST char *imageOptions[] = { "create", "delete", "height", "inuse",     "names",
+                                          "type",   "types",  "width",  (char *)NULL };
     enum options {
-	IMAGE_CREATE, IMAGE_DELETE, IMAGE_HEIGHT, IMAGE_INUSE, IMAGE_NAMES,
-	IMAGE_TYPE, IMAGE_TYPES, IMAGE_WIDTH
+        IMAGE_CREATE,
+        IMAGE_DELETE,
+        IMAGE_HEIGHT,
+        IMAGE_INUSE,
+        IMAGE_NAMES,
+        IMAGE_TYPE,
+        IMAGE_TYPES,
+        IMAGE_WIDTH
     };
-    TkWindow *winPtr = (TkWindow *) clientData;
-    int i, new, firstOption,  index;
+    TkWindow *winPtr = (TkWindow *)clientData;
+    int i, new, firstOption, index;
     Tk_ImageType *typePtr;
     ImageMaster *masterPtr;
     Image *imagePtr;
@@ -166,285 +166,268 @@ Tk_ImageObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CO
     Tcl_HashSearch search;
     char idString[16 + TCL_INTEGER_SPACE], *name;
     TkDisplay *dispPtr = winPtr->dispPtr;
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-	    Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
 
     if (objc < 2) {
-	Tcl_WrongNumArgs(interp, 1, objv, "option ?args?");
-	return TCL_ERROR;
+        Tcl_WrongNumArgs(interp, 1, objv, "option ?args?");
+        return TCL_ERROR;
     }
 
-    if (Tcl_GetIndexFromObj(interp, objv[1], imageOptions, "option", 0,
-	    &index) != TCL_OK) {
-	return TCL_ERROR;
+    if (Tcl_GetIndexFromObj(interp, objv[1], imageOptions, "option", 0, &index) != TCL_OK) {
+        return TCL_ERROR;
     }
-    switch ((enum options) index) {
-	case IMAGE_CREATE: {
-	    char *arg;
-	    Tcl_Obj **args;
-	    int oldimage = 0;
-	    if (objc < 3) {
-		Tcl_WrongNumArgs(interp, 2, objv, "type ?name? ?options?");
-		return TCL_ERROR;
-	    }
+    switch ((enum options)index) {
+    case IMAGE_CREATE: {
+        char *arg;
+        Tcl_Obj **args;
+        int oldimage = 0;
+        if (objc < 3) {
+            Tcl_WrongNumArgs(interp, 2, objv, "type ?name? ?options?");
+            return TCL_ERROR;
+        }
 
-	    /*
+        /*
 	     * Look up the image type.
 	     */
 
-	    arg = Tcl_GetString(objv[2]);
-	    for (typePtr = tsdPtr->imageTypeList; typePtr != NULL;
-		 typePtr = typePtr->nextPtr) {
-		if ((*arg == typePtr->name[0])
-			&& (strcmp(arg, typePtr->name) == 0)) {
-		    break;
-		}
-	    }
-	    if (typePtr == NULL) {
-		oldimage = 1;
-		for (typePtr = tsdPtr->oldImageTypeList; typePtr != NULL;
-		     typePtr = typePtr->nextPtr) {
-		    if ((*arg == typePtr->name[0])
-			    && (strcmp(arg, typePtr->name) == 0)) {
-			break;
-		    }
-		}
-	    }
-	    if (typePtr == NULL) {
-		Tcl_AppendResult(interp, "image type \"", arg,
-			"\" doesn't exist", (char *) NULL);
-		return TCL_ERROR;
-	    }
+        arg = Tcl_GetString(objv[2]);
+        for (typePtr = tsdPtr->imageTypeList; typePtr != NULL; typePtr = typePtr->nextPtr) {
+            if ((*arg == typePtr->name[0]) && (strcmp(arg, typePtr->name) == 0)) {
+                break;
+            }
+        }
+        if (typePtr == NULL) {
+            oldimage = 1;
+            for (typePtr = tsdPtr->oldImageTypeList; typePtr != NULL; typePtr = typePtr->nextPtr) {
+                if ((*arg == typePtr->name[0]) && (strcmp(arg, typePtr->name) == 0)) {
+                    break;
+                }
+            }
+        }
+        if (typePtr == NULL) {
+            Tcl_AppendResult(interp, "image type \"", arg, "\" doesn't exist", (char *)NULL);
+            return TCL_ERROR;
+        }
 
-	    /*
+        /*
 	     * Figure out a name to use for the new image.
 	     */
 
-	    if ((objc == 3) || (*(arg = Tcl_GetString(objv[3])) == '-')) {
-                Tcl_CmdInfo dummy;
-                do {
-		    dispPtr->imageId++;
-		    sprintf(idString, "image%d", dispPtr->imageId);
-		    name = idString;
-                } while (Tcl_GetCommandInfo(interp, name, &dummy) != 0);
-		firstOption = 3;
-	    } else {
-		TkWindow *topWin;
+        if ((objc == 3) || (*(arg = Tcl_GetString(objv[3])) == '-')) {
+            Tcl_CmdInfo dummy;
+            do {
+                dispPtr->imageId++;
+                sprintf(idString, "image%d", dispPtr->imageId);
+                name = idString;
+            } while (Tcl_GetCommandInfo(interp, name, &dummy) != 0);
+            firstOption = 3;
+        } else {
+            TkWindow *topWin;
 
-		name = arg;
-		firstOption = 4;
-		/*
+            name = arg;
+            firstOption = 4;
+            /*
 		 * Need to check if the _command_ that we are about to
 		 * create is the name of the current master widget
 		 * command (normally "." but could have been renamed)
 		 * and fail in that case before a really nasty and
 		 * hard to stop crash happens.
 		 */
-		topWin = (TkWindow *) TkToplevelWindowForCommand(interp, name);
-		if (topWin != NULL && winPtr->mainPtr->winPtr == topWin) {
-		    Tcl_AppendResult(interp, "images may not be named the ",
-			    "same as the main window", (char *) NULL);
-		    return TCL_ERROR;
-		}
-	    }
+            topWin = (TkWindow *)TkToplevelWindowForCommand(interp, name);
+            if (topWin != NULL && winPtr->mainPtr->winPtr == topWin) {
+                Tcl_AppendResult(interp, "images may not be named the ", "same as the main window",
+                                 (char *)NULL);
+                return TCL_ERROR;
+            }
+        }
 
-	    /*
+        /*
 	     * Create the data structure for the new image.
 	     */
 
-	    hPtr = Tcl_CreateHashEntry(&winPtr->mainPtr->imageTable,
-		    name, &new);
-	    if (new) {
-		masterPtr = (ImageMaster *) ckalloc(sizeof(ImageMaster));
-		masterPtr->typePtr = NULL;
-		masterPtr->masterData = NULL;
-		masterPtr->width = masterPtr->height = 1;
-		masterPtr->tablePtr = &winPtr->mainPtr->imageTable;
-		masterPtr->hPtr = hPtr;
-		masterPtr->instancePtr = NULL;
-		masterPtr->deleted = 0;
-		masterPtr->winPtr = winPtr->mainPtr->winPtr;
-		Tcl_Preserve((ClientData) masterPtr->winPtr);
-		Tcl_SetHashValue(hPtr, masterPtr);
-	    } else {
-		/*
+        hPtr = Tcl_CreateHashEntry(&winPtr->mainPtr->imageTable, name, &new);
+        if (new) {
+            masterPtr = (ImageMaster *)ckalloc(sizeof(ImageMaster));
+            masterPtr->typePtr = NULL;
+            masterPtr->masterData = NULL;
+            masterPtr->width = masterPtr->height = 1;
+            masterPtr->tablePtr = &winPtr->mainPtr->imageTable;
+            masterPtr->hPtr = hPtr;
+            masterPtr->instancePtr = NULL;
+            masterPtr->deleted = 0;
+            masterPtr->winPtr = winPtr->mainPtr->winPtr;
+            Tcl_Preserve((ClientData)masterPtr->winPtr);
+            Tcl_SetHashValue(hPtr, masterPtr);
+        } else {
+            /*
 		 * An image already exists by this name.  Disconnect the
 		 * instances from the master.
 		 */
 
-		masterPtr = (ImageMaster *) Tcl_GetHashValue(hPtr);
-		if (masterPtr->typePtr != NULL) {
-		    for (imagePtr = masterPtr->instancePtr; imagePtr != NULL;
-			 imagePtr = imagePtr->nextPtr) {
-			(*masterPtr->typePtr->freeProc)(
-			    imagePtr->instanceData, imagePtr->display);
-			(*imagePtr->changeProc)(imagePtr->widgetClientData,
-				0, 0, masterPtr->width, masterPtr->height,
-				masterPtr->width, masterPtr->height);
-		    }
-		    (*masterPtr->typePtr->deleteProc)(masterPtr->masterData);
-		    masterPtr->typePtr = NULL;
-		}
-	    }
+            masterPtr = (ImageMaster *)Tcl_GetHashValue(hPtr);
+            if (masterPtr->typePtr != NULL) {
+                for (imagePtr = masterPtr->instancePtr; imagePtr != NULL;
+                     imagePtr = imagePtr->nextPtr) {
+                    (*masterPtr->typePtr->freeProc)(imagePtr->instanceData, imagePtr->display);
+                    (*imagePtr->changeProc)(imagePtr->widgetClientData, 0, 0, masterPtr->width,
+                                            masterPtr->height, masterPtr->width, masterPtr->height);
+                }
+                (*masterPtr->typePtr->deleteProc)(masterPtr->masterData);
+                masterPtr->typePtr = NULL;
+            }
+        }
 
-	    /*
+        /*
 	     * Call the image type manager so that it can perform its own
 	     * initialization, then re-"get" for any existing instances of
 	     * the image.
 	     */
 
-	    objv += firstOption;
-	    objc -= firstOption;
-	    args = (Tcl_Obj **) objv;
-	    if (oldimage) {
-		int i;
-		args = (Tcl_Obj **) ckalloc((objc+1) * sizeof(char *));
-		for (i = 0; i < objc; i++) {
-		    args[i] = (Tcl_Obj *) Tcl_GetString(objv[i]);
-		}
-		args[objc] = NULL;
-	    }
-	    Tcl_Preserve((ClientData) masterPtr);
-	    if ((*typePtr->createProc)(interp, name, objc,
-		    args, typePtr, (Tk_ImageMaster) masterPtr,
-		    &masterPtr->masterData) != TCL_OK) {
-		EventuallyDeleteImage(masterPtr, 0);
-		Tcl_Release((ClientData) masterPtr);
-		if (oldimage) {
-		    ckfree((char *) args);
-		}
-		return TCL_ERROR;
-	    }
-	    Tcl_Release((ClientData) masterPtr);
-	    if (oldimage) {
-		ckfree((char *) args);
-	    }
-	    masterPtr->typePtr = typePtr;
-	    for (imagePtr = masterPtr->instancePtr; imagePtr != NULL;
-		 imagePtr = imagePtr->nextPtr) {
-		imagePtr->instanceData = (*typePtr->getProc)(
-		    imagePtr->tkwin, masterPtr->masterData);
-	    }
-            Tcl_SetObjResult(interp, LangObjectObj( interp, Tcl_GetHashKey(&winPtr->mainPtr->imageTable, hPtr)));
-	    break;
-	}
-	case IMAGE_DELETE: {
-	    for (i = 2; i < objc; i++) {
-		char *arg = Tcl_GetString(objv[i]);
-		hPtr = Tcl_FindHashEntry(&winPtr->mainPtr->imageTable, arg);
-		if (hPtr == NULL) {
-		    Tcl_AppendResult(interp, "image \"", arg,
-			    "\" doesn't exist", (char *) NULL);
-		    return TCL_ERROR;
-		}
-		DeleteImage((ImageMaster *) Tcl_GetHashValue(hPtr));
-	    }
-	    break;
-	}
-	case IMAGE_HEIGHT: {
-	    char *arg;
-	    if (objc != 3) {
-		Tcl_WrongNumArgs(interp, 2, objv, "name");
-		return TCL_ERROR;
-	    }
-	    arg = Tcl_GetString(objv[2]);
-	    hPtr = Tcl_FindHashEntry(&winPtr->mainPtr->imageTable, arg);
-	    if (hPtr == NULL) {
-		Tcl_AppendResult(interp, "image \"", arg,
-			"\" doesn't exist", (char *) NULL);
-		return TCL_ERROR;
-	    }
-	    masterPtr = (ImageMaster *) Tcl_GetHashValue(hPtr);
-	    Tcl_SetIntObj(Tcl_GetObjResult(interp), masterPtr->height);
-	    break;
-	}
+        objv += firstOption;
+        objc -= firstOption;
+        args = (Tcl_Obj **)objv;
+        if (oldimage) {
+            int i;
+            args = (Tcl_Obj **)ckalloc((objc + 1) * sizeof(char *));
+            for (i = 0; i < objc; i++) {
+                args[i] = (Tcl_Obj *)Tcl_GetString(objv[i]);
+            }
+            args[objc] = NULL;
+        }
+        Tcl_Preserve((ClientData)masterPtr);
+        if ((*typePtr->createProc)(interp, name, objc, args, typePtr, (Tk_ImageMaster)masterPtr,
+                                   &masterPtr->masterData) != TCL_OK) {
+            EventuallyDeleteImage(masterPtr, 0);
+            Tcl_Release((ClientData)masterPtr);
+            if (oldimage) {
+                ckfree((char *)args);
+            }
+            return TCL_ERROR;
+        }
+        Tcl_Release((ClientData)masterPtr);
+        if (oldimage) {
+            ckfree((char *)args);
+        }
+        masterPtr->typePtr = typePtr;
+        for (imagePtr = masterPtr->instancePtr; imagePtr != NULL; imagePtr = imagePtr->nextPtr) {
+            imagePtr->instanceData = (*typePtr->getProc)(imagePtr->tkwin, masterPtr->masterData);
+        }
+        Tcl_SetObjResult(interp,
+                         LangObjectObj(interp, Tcl_GetHashKey(&winPtr->mainPtr->imageTable, hPtr)));
+        break;
+    }
+    case IMAGE_DELETE: {
+        for (i = 2; i < objc; i++) {
+            char *arg = Tcl_GetString(objv[i]);
+            hPtr = Tcl_FindHashEntry(&winPtr->mainPtr->imageTable, arg);
+            if (hPtr == NULL) {
+                Tcl_AppendResult(interp, "image \"", arg, "\" doesn't exist", (char *)NULL);
+                return TCL_ERROR;
+            }
+            DeleteImage((ImageMaster *)Tcl_GetHashValue(hPtr));
+        }
+        break;
+    }
+    case IMAGE_HEIGHT: {
+        char *arg;
+        if (objc != 3) {
+            Tcl_WrongNumArgs(interp, 2, objv, "name");
+            return TCL_ERROR;
+        }
+        arg = Tcl_GetString(objv[2]);
+        hPtr = Tcl_FindHashEntry(&winPtr->mainPtr->imageTable, arg);
+        if (hPtr == NULL) {
+            Tcl_AppendResult(interp, "image \"", arg, "\" doesn't exist", (char *)NULL);
+            return TCL_ERROR;
+        }
+        masterPtr = (ImageMaster *)Tcl_GetHashValue(hPtr);
+        Tcl_SetIntObj(Tcl_GetObjResult(interp), masterPtr->height);
+        break;
+    }
 
-	case IMAGE_INUSE: {
-	    int count = 0;
-	    char *arg;
-	    if (objc != 3) {
-		Tcl_WrongNumArgs(interp, 2, objv, "name");
-		return TCL_ERROR;
-	    }
-	    arg = Tcl_GetString(objv[2]);
-	    hPtr = Tcl_FindHashEntry(&winPtr->mainPtr->imageTable, arg);
-	    if (hPtr == NULL) {
-		Tcl_AppendResult(interp, "image \"", arg,
-			"\" doesn't exist", (char *) NULL);
-		return TCL_ERROR;
-	    }
-	    masterPtr = (ImageMaster *) Tcl_GetHashValue(hPtr);
-	    if (masterPtr->typePtr != NULL && masterPtr->instancePtr != NULL) {
-		count = 1;
-	    }
-	    Tcl_SetBooleanObj(Tcl_GetObjResult(interp), count);
-	    break;
-	}
+    case IMAGE_INUSE: {
+        int count = 0;
+        char *arg;
+        if (objc != 3) {
+            Tcl_WrongNumArgs(interp, 2, objv, "name");
+            return TCL_ERROR;
+        }
+        arg = Tcl_GetString(objv[2]);
+        hPtr = Tcl_FindHashEntry(&winPtr->mainPtr->imageTable, arg);
+        if (hPtr == NULL) {
+            Tcl_AppendResult(interp, "image \"", arg, "\" doesn't exist", (char *)NULL);
+            return TCL_ERROR;
+        }
+        masterPtr = (ImageMaster *)Tcl_GetHashValue(hPtr);
+        if (masterPtr->typePtr != NULL && masterPtr->instancePtr != NULL) {
+            count = 1;
+        }
+        Tcl_SetBooleanObj(Tcl_GetObjResult(interp), count);
+        break;
+    }
 
-	case IMAGE_NAMES: {
-	    if (objc != 2) {
-		Tcl_WrongNumArgs(interp, 2, objv, NULL);
-		return TCL_ERROR;
-	    }
-	    hPtr = Tcl_FirstHashEntry(&winPtr->mainPtr->imageTable, &search);
-	    for ( ; hPtr != NULL; hPtr = Tcl_NextHashEntry(&search)) {
-		Tcl_ListObjAppendElement(interp, Tcl_GetObjResult(interp),
-			LangObjectObj(interp,Tcl_GetHashKey(&winPtr->mainPtr->imageTable, hPtr)));
-	    }
-	    break;
-	}
+    case IMAGE_NAMES: {
+        if (objc != 2) {
+            Tcl_WrongNumArgs(interp, 2, objv, NULL);
+            return TCL_ERROR;
+        }
+        hPtr = Tcl_FirstHashEntry(&winPtr->mainPtr->imageTable, &search);
+        for (; hPtr != NULL; hPtr = Tcl_NextHashEntry(&search)) {
+            Tcl_ListObjAppendElement(
+                interp, Tcl_GetObjResult(interp),
+                LangObjectObj(interp, Tcl_GetHashKey(&winPtr->mainPtr->imageTable, hPtr)));
+        }
+        break;
+    }
 
-	case IMAGE_TYPE: {
-	    char *arg;
-	    if (objc != 3) {
-		Tcl_WrongNumArgs(interp, 2, objv, "name");
-		return TCL_ERROR;
-	    }
-	    arg = Tcl_GetString(objv[2]);
-	    hPtr = Tcl_FindHashEntry(&winPtr->mainPtr->imageTable, arg);
-	    if (hPtr == NULL) {
-		Tcl_AppendResult(interp, "image \"", arg,
-			"\" doesn't exist", (char *) NULL);
-		return TCL_ERROR;
-	    }
-	    masterPtr = (ImageMaster *) Tcl_GetHashValue(hPtr);
-	    if (masterPtr->typePtr != NULL) {
-		Tcl_SetResult(interp, masterPtr->typePtr->name, TCL_STATIC);
-	    }
-	    break;
-	}
-	case IMAGE_TYPES: {
-	    if (objc != 2) {
-		Tcl_WrongNumArgs(interp, 2, objv, NULL);
-		return TCL_ERROR;
-	    }
-	    for (typePtr = tsdPtr->imageTypeList; typePtr != NULL;
-		 typePtr = typePtr->nextPtr) {
-		Tcl_AppendElement(interp, typePtr->name);
-	    }
-	    for (typePtr = tsdPtr->oldImageTypeList; typePtr != NULL;
-		 typePtr = typePtr->nextPtr) {
-		Tcl_AppendElement(interp, typePtr->name);
-	    }
-	    break;
-	}
-	case IMAGE_WIDTH: {
-	    char *arg;
-	    if (objc != 3) {
-		Tcl_WrongNumArgs(interp, 2, objv, "name");
-		return TCL_ERROR;
-	    }
-	    arg = Tcl_GetString(objv[2]);
-	    hPtr = Tcl_FindHashEntry(&winPtr->mainPtr->imageTable, arg);
-	    if (hPtr == NULL) {
-		Tcl_AppendResult(interp, "image \"", arg,
-			"\" doesn't exist", (char *) NULL);
-		return TCL_ERROR;
-	    }
-	    masterPtr = (ImageMaster *) Tcl_GetHashValue(hPtr);
-	    Tcl_SetIntObj(Tcl_GetObjResult(interp), masterPtr->width);
-	    break;
-	}
+    case IMAGE_TYPE: {
+        char *arg;
+        if (objc != 3) {
+            Tcl_WrongNumArgs(interp, 2, objv, "name");
+            return TCL_ERROR;
+        }
+        arg = Tcl_GetString(objv[2]);
+        hPtr = Tcl_FindHashEntry(&winPtr->mainPtr->imageTable, arg);
+        if (hPtr == NULL) {
+            Tcl_AppendResult(interp, "image \"", arg, "\" doesn't exist", (char *)NULL);
+            return TCL_ERROR;
+        }
+        masterPtr = (ImageMaster *)Tcl_GetHashValue(hPtr);
+        if (masterPtr->typePtr != NULL) {
+            Tcl_SetResult(interp, masterPtr->typePtr->name, TCL_STATIC);
+        }
+        break;
+    }
+    case IMAGE_TYPES: {
+        if (objc != 2) {
+            Tcl_WrongNumArgs(interp, 2, objv, NULL);
+            return TCL_ERROR;
+        }
+        for (typePtr = tsdPtr->imageTypeList; typePtr != NULL; typePtr = typePtr->nextPtr) {
+            Tcl_AppendElement(interp, typePtr->name);
+        }
+        for (typePtr = tsdPtr->oldImageTypeList; typePtr != NULL; typePtr = typePtr->nextPtr) {
+            Tcl_AppendElement(interp, typePtr->name);
+        }
+        break;
+    }
+    case IMAGE_WIDTH: {
+        char *arg;
+        if (objc != 3) {
+            Tcl_WrongNumArgs(interp, 2, objv, "name");
+            return TCL_ERROR;
+        }
+        arg = Tcl_GetString(objv[2]);
+        hPtr = Tcl_FindHashEntry(&winPtr->mainPtr->imageTable, arg);
+        if (hPtr == NULL) {
+            Tcl_AppendResult(interp, "image \"", arg, "\" doesn't exist", (char *)NULL);
+            return TCL_ERROR;
+        }
+        masterPtr = (ImageMaster *)Tcl_GetHashValue(hPtr);
+        Tcl_SetIntObj(Tcl_GetObjResult(interp), masterPtr->width);
+        break;
+    }
     }
     return TCL_OK;
 }
@@ -468,29 +451,26 @@ Tk_ImageObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CO
  *----------------------------------------------------------------------
  */
 
-void
-Tk_ImageChanged(imageMaster, x, y, width, height, imageWidth,
-	imageHeight)
-    Tk_ImageMaster imageMaster; /* Image that needs redisplay. */
-    int x, y;                   /* Coordinates of upper-left pixel of
+void Tk_ImageChanged(imageMaster, x, y, width, height, imageWidth,
+                     imageHeight) Tk_ImageMaster imageMaster; /* Image that needs redisplay. */
+int x, y;                                                     /* Coordinates of upper-left pixel of
 				 * region of image that needs to be
 				 * redrawn. */
-    int width, height;          /* Dimensions (in pixels) of region of
+int width, height;                                            /* Dimensions (in pixels) of region of
 				 * image to redraw.  If either dimension
 				 * is zero then the image doesn't need to
 				 * be redrawn (perhaps all that happened is
 				 * that its size changed). */
-    int imageWidth, imageHeight;/* New dimensions of image. */
+int imageWidth, imageHeight;                                  /* New dimensions of image. */
 {
-    ImageMaster *masterPtr = (ImageMaster *) imageMaster;
+    ImageMaster *masterPtr = (ImageMaster *)imageMaster;
     Image *imagePtr;
 
     masterPtr->width = imageWidth;
     masterPtr->height = imageHeight;
-    for (imagePtr = masterPtr->instancePtr; imagePtr != NULL;
-	 imagePtr = imagePtr->nextPtr) {
-	(*imagePtr->changeProc)(imagePtr->widgetClientData, x, y,
-		width, height, imageWidth, imageHeight);
+    for (imagePtr = masterPtr->instancePtr; imagePtr != NULL; imagePtr = imagePtr->nextPtr) {
+        (*imagePtr->changeProc)(imagePtr->widgetClientData, x, y, width, height, imageWidth,
+                                imageHeight);
     }
 }
 
@@ -511,13 +491,12 @@ Tk_ImageChanged(imageMaster, x, y, width, height, imageWidth,
  *----------------------------------------------------------------------
  */
 
-CONST char *
-Tk_NameOfImage(Tk_ImageMaster imageMaster)
+CONST char *Tk_NameOfImage(Tk_ImageMaster imageMaster)
 {
-    ImageMaster *masterPtr = (ImageMaster *) imageMaster;
+    ImageMaster *masterPtr = (ImageMaster *)imageMaster;
 
     if (masterPtr->hPtr == NULL) {
-	return NULL;
+        return NULL;
     }
     return Tcl_GetHashKey(masterPtr->tablePtr, masterPtr->hPtr);
 }
@@ -545,36 +524,34 @@ Tk_NameOfImage(Tk_ImageMaster imageMaster)
  *----------------------------------------------------------------------
  */
 
-Tk_Image
-Tk_GetImage(Tcl_Interp * interp, Tk_Window tkwin, CONST char * name, Tk_ImageChangedProc * changeProc, ClientData clientData)
+Tk_Image Tk_GetImage(Tcl_Interp *interp, Tk_Window tkwin, CONST char *name,
+                     Tk_ImageChangedProc *changeProc, ClientData clientData)
 {
     Tcl_HashEntry *hPtr;
     ImageMaster *masterPtr;
     Image *imagePtr;
 
-    hPtr = Tcl_FindHashEntry(&((TkWindow *) tkwin)->mainPtr->imageTable, name);
+    hPtr = Tcl_FindHashEntry(&((TkWindow *)tkwin)->mainPtr->imageTable, name);
     if (hPtr == NULL) {
-	goto noSuchImage;
+        goto noSuchImage;
     }
-    masterPtr = (ImageMaster *) Tcl_GetHashValue(hPtr);
+    masterPtr = (ImageMaster *)Tcl_GetHashValue(hPtr);
     if (masterPtr->typePtr == NULL) {
-	goto noSuchImage;
+        goto noSuchImage;
     }
-    imagePtr = (Image *) ckalloc(sizeof(Image));
+    imagePtr = (Image *)ckalloc(sizeof(Image));
     imagePtr->tkwin = tkwin;
     imagePtr->display = Tk_Display(tkwin);
     imagePtr->masterPtr = masterPtr;
-    imagePtr->instanceData =
-	    (*masterPtr->typePtr->getProc)(tkwin, masterPtr->masterData);
+    imagePtr->instanceData = (*masterPtr->typePtr->getProc)(tkwin, masterPtr->masterData);
     imagePtr->changeProc = changeProc;
     imagePtr->widgetClientData = clientData;
     imagePtr->nextPtr = masterPtr->instancePtr;
     masterPtr->instancePtr = imagePtr;
-    return (Tk_Image) imagePtr;
+    return (Tk_Image)imagePtr;
 
-    noSuchImage:
-    Tcl_AppendResult(interp, "image \"", name, "\" doesn't exist",
-	    (char *) NULL);
+noSuchImage:
+    Tcl_AppendResult(interp, "image \"", name, "\" doesn't exist", (char *)NULL);
     return NULL;
 }
 
@@ -596,10 +573,9 @@ Tk_GetImage(Tcl_Interp * interp, Tk_Window tkwin, CONST char * name, Tk_ImageCha
  *----------------------------------------------------------------------
  */
 
-void
-Tk_FreeImage(Tk_Image image)
+void Tk_FreeImage(Tk_Image image)
 {
-    Image *imagePtr = (Image *) image;
+    Image *imagePtr = (Image *)image;
     ImageMaster *masterPtr = imagePtr->masterPtr;
     Image *prevPtr;
 
@@ -608,19 +584,18 @@ Tk_FreeImage(Tk_Image image)
      */
 
     if (masterPtr->typePtr != NULL) {
-	(*masterPtr->typePtr->freeProc)(imagePtr->instanceData,
-		imagePtr->display);
+        (*masterPtr->typePtr->freeProc)(imagePtr->instanceData, imagePtr->display);
     }
     prevPtr = masterPtr->instancePtr;
     if (prevPtr == imagePtr) {
-	masterPtr->instancePtr = imagePtr->nextPtr;
+        masterPtr->instancePtr = imagePtr->nextPtr;
     } else {
-	while (prevPtr->nextPtr != imagePtr) {
-	    prevPtr = prevPtr->nextPtr;
-	}
-	prevPtr->nextPtr = imagePtr->nextPtr;
+        while (prevPtr->nextPtr != imagePtr) {
+            prevPtr = prevPtr->nextPtr;
+        }
+        prevPtr->nextPtr = imagePtr->nextPtr;
     }
-    ckfree((char *) imagePtr);
+    ckfree((char *)imagePtr);
 
     /*
      * If there are no more instances left for the master, and if the
@@ -628,11 +603,11 @@ Tk_FreeImage(Tk_Image image)
      */
 
     if ((masterPtr->typePtr == NULL) && (masterPtr->instancePtr == NULL)) {
-	if (masterPtr->hPtr != NULL) {
-	    Tcl_DeleteHashEntry(masterPtr->hPtr);
-	}
-	Tcl_Release(masterPtr->winPtr);
-	ckfree((char *) masterPtr);
+        if (masterPtr->hPtr != NULL) {
+            Tcl_DeleteHashEntry(masterPtr->hPtr);
+        }
+        Tcl_Release(masterPtr->winPtr);
+        ckfree((char *)masterPtr);
     }
 }
 
@@ -654,10 +629,10 @@ Tk_FreeImage(Tk_Image image)
  *----------------------------------------------------------------------
  */
 
-int
-Tk_PostscriptImage(Tk_Image image, Tcl_Interp * interp, Tk_Window tkwin, Tk_PostscriptInfo psinfo, int x, int y, int width, int height, int prepass)
+int Tk_PostscriptImage(Tk_Image image, Tcl_Interp *interp, Tk_Window tkwin,
+                       Tk_PostscriptInfo psinfo, int x, int y, int width, int height, int prepass)
 {
-    Image *imagePtr = (Image *) image;
+    Image *imagePtr = (Image *)image;
     int result;
     XImage *ximage;
     Pixmap pmap;
@@ -665,10 +640,10 @@ Tk_PostscriptImage(Tk_Image image, Tcl_Interp * interp, Tk_Window tkwin, Tk_Post
     XGCValues gcValues;
 
     if (imagePtr->masterPtr->typePtr == NULL) {
-	/*
+        /*
 	 * No master for image, so nothing to display on postscript.
 	 */
-	return TCL_OK;
+        return TCL_OK;
     }
 
     /*
@@ -677,13 +652,12 @@ Tk_PostscriptImage(Tk_Image image, Tcl_Interp * interp, Tk_Window tkwin, Tk_Post
      */
 
     if (imagePtr->masterPtr->typePtr->postscriptProc != NULL) {
-	return (*imagePtr->masterPtr->typePtr->postscriptProc)(
-	    imagePtr->masterPtr->masterData, interp, tkwin, psinfo,
-	    x, y, width, height, prepass);
+        return (*imagePtr->masterPtr->typePtr->postscriptProc)(
+            imagePtr->masterPtr->masterData, interp, tkwin, psinfo, x, y, width, height, prepass);
     }
 
     if (prepass) {
-	return TCL_OK;
+        return TCL_OK;
     }
 
     /*
@@ -692,32 +666,30 @@ Tk_PostscriptImage(Tk_Image image, Tcl_Interp * interp, Tk_Window tkwin, Tk_Post
      * values out of the XImage.
      */
 
-    pmap = Tk_GetPixmap(Tk_Display(tkwin), Tk_WindowId(tkwin),
-			width, height, Tk_Depth(tkwin));
+    pmap = Tk_GetPixmap(Tk_Display(tkwin), Tk_WindowId(tkwin), width, height, Tk_Depth(tkwin));
 
     gcValues.foreground = WhitePixelOfScreen(Tk_Screen(tkwin));
     newGC = Tk_GetGC(tkwin, GCForeground, &gcValues);
     if (newGC != None) {
-	XFillRectangle(Tk_Display(tkwin), pmap, newGC,
-		0, 0, (unsigned int)width, (unsigned int)height);
-	Tk_FreeGC(Tk_Display(tkwin), newGC);
+        XFillRectangle(Tk_Display(tkwin), pmap, newGC, 0, 0, (unsigned int)width,
+                       (unsigned int)height);
+        Tk_FreeGC(Tk_Display(tkwin), newGC);
     }
 
     Tk_RedrawImage(image, x, y, width, height, pmap, 0, 0);
 
-    ximage = XGetImage(Tk_Display(tkwin), pmap, 0, 0,
-	    (unsigned int)width, (unsigned int)height, AllPlanes, ZPixmap);
+    ximage = XGetImage(Tk_Display(tkwin), pmap, 0, 0, (unsigned int)width, (unsigned int)height,
+                       AllPlanes, ZPixmap);
 
     Tk_FreePixmap(Tk_Display(tkwin), pmap);
 
     if (ximage == NULL) {
-	/* The XGetImage() function is apparently not
+        /* The XGetImage() function is apparently not
 	 * implemented on this system. Just ignore it.
 	 */
-	return TCL_OK;
+        return TCL_OK;
     }
-    result = TkPostscriptImage(interp, tkwin, psinfo, ximage, x, y,
-	    width, height);
+    result = TkPostscriptImage(interp, tkwin, psinfo, ximage, x, y, width, height);
 
     XDestroyImage(ximage);
     return result;
@@ -741,29 +713,27 @@ Tk_PostscriptImage(Tk_Image image, Tcl_Interp * interp, Tk_Window tkwin, Tk_Post
  *----------------------------------------------------------------------
  */
 
-void
-Tk_RedrawImage(image, imageX, imageY, width, height, drawable,
-	drawableX, drawableY)
-    Tk_Image image;             /* Token for image to redisplay. */
-    int imageX, imageY;         /* Upper-left pixel of region in image that
+void Tk_RedrawImage(image, imageX, imageY, width, height, drawable, drawableX,
+                    drawableY) Tk_Image image; /* Token for image to redisplay. */
+int imageX, imageY;                            /* Upper-left pixel of region in image that
 				 * needs to be redisplayed. */
-    int width, height;          /* Dimensions of region to redraw. */
-    Drawable drawable;          /* Drawable in which to display image
+int width, height;                             /* Dimensions of region to redraw. */
+Drawable drawable;                             /* Drawable in which to display image
 				 * (window or pixmap).  If this is a pixmap,
 				 * it must have the same depth as the window
 				 * used in the Tk_GetImage call for the
 				 * image. */
-    int drawableX, drawableY;   /* Coordinates in drawable that correspond
+int drawableX, drawableY;                      /* Coordinates in drawable that correspond
 				 * to imageX and imageY. */
 {
-    Image *imagePtr = (Image *) image;
+    Image *imagePtr = (Image *)image;
 
     if (imagePtr->masterPtr->typePtr == NULL) {
-	/*
+        /*
 	 * No master for image, so nothing to display.
 	 */
 
-	return;
+        return;
     }
 
     /*
@@ -771,24 +741,24 @@ Tk_RedrawImage(image, imageX, imageY, width, height, drawable,
      */
 
     if (imageX < 0) {
-	width += imageX;
-	drawableX -= imageX;
-	imageX = 0;
+        width += imageX;
+        drawableX -= imageX;
+        imageX = 0;
     }
     if (imageY < 0) {
-	height += imageY;
-	drawableY -= imageY;
-	imageY = 0;
+        height += imageY;
+        drawableY -= imageY;
+        imageY = 0;
     }
     if ((imageX + width) > imagePtr->masterPtr->width) {
-	width = imagePtr->masterPtr->width - imageX;
+        width = imagePtr->masterPtr->width - imageX;
     }
     if ((imageY + height) > imagePtr->masterPtr->height) {
-	height = imagePtr->masterPtr->height - imageY;
+        height = imagePtr->masterPtr->height - imageY;
     }
-    (*imagePtr->masterPtr->typePtr->displayProc)(
-	    imagePtr->instanceData, imagePtr->display, drawable,
-	    imageX, imageY, width, height, drawableX, drawableY);
+    (*imagePtr->masterPtr->typePtr->displayProc)(imagePtr->instanceData, imagePtr->display,
+                                                 drawable, imageX, imageY, width, height, drawableX,
+                                                 drawableY);
 }
 
 /*
@@ -808,10 +778,9 @@ Tk_RedrawImage(image, imageX, imageY, width, height, drawable,
  *----------------------------------------------------------------------
  */
 
-void
-Tk_SizeOfImage(Tk_Image image, int * widthPtr, int * heightPtr)
+void Tk_SizeOfImage(Tk_Image image, int *widthPtr, int *heightPtr)
 {
-    Image *imagePtr = (Image *) image;
+    Image *imagePtr = (Image *)image;
 
     *widthPtr = imagePtr->masterPtr->width;
     *heightPtr = imagePtr->masterPtr->height;
@@ -836,19 +805,18 @@ Tk_SizeOfImage(Tk_Image image, int * widthPtr, int * heightPtr)
  *----------------------------------------------------------------------
  */
 
-void
-Tk_DeleteImage(Tcl_Interp * interp, CONST char * name)
+void Tk_DeleteImage(Tcl_Interp *interp, CONST char *name)
 {
     Tcl_HashEntry *hPtr;
     TkWindow *winPtr;
 
-    winPtr = (TkWindow *) Tk_MainWindow(interp);
+    winPtr = (TkWindow *)Tk_MainWindow(interp);
     if (winPtr == NULL) {
-	return;
+        return;
     }
     hPtr = Tcl_FindHashEntry(&winPtr->mainPtr->imageTable, name);
     if (hPtr == NULL) {
-	return;
+        return;
     }
     DeleteImage((ImageMaster *)Tcl_GetHashValue(hPtr));
 }
@@ -871,8 +839,7 @@ Tk_DeleteImage(Tcl_Interp * interp, CONST char * name)
  *----------------------------------------------------------------------
  */
 
-static void
-DeleteImage(ImageMaster * masterPtr)
+static void DeleteImage(ImageMaster *masterPtr)
 {
     Image *imagePtr;
     Tk_ImageType *typePtr;
@@ -880,22 +847,19 @@ DeleteImage(ImageMaster * masterPtr)
     typePtr = masterPtr->typePtr;
     masterPtr->typePtr = NULL;
     if (typePtr != NULL) {
-	for (imagePtr = masterPtr->instancePtr; imagePtr != NULL;
-		imagePtr = imagePtr->nextPtr) {
-	   (*typePtr->freeProc)(imagePtr->instanceData,
-		   imagePtr->display);
-	   (*imagePtr->changeProc)(imagePtr->widgetClientData, 0, 0,
-		    masterPtr->width, masterPtr->height, masterPtr->width,
-		    masterPtr->height);
-	}
-	(*typePtr->deleteProc)(masterPtr->masterData);
+        for (imagePtr = masterPtr->instancePtr; imagePtr != NULL; imagePtr = imagePtr->nextPtr) {
+            (*typePtr->freeProc)(imagePtr->instanceData, imagePtr->display);
+            (*imagePtr->changeProc)(imagePtr->widgetClientData, 0, 0, masterPtr->width,
+                                    masterPtr->height, masterPtr->width, masterPtr->height);
+        }
+        (*typePtr->deleteProc)(masterPtr->masterData);
     }
     if (masterPtr->instancePtr == NULL) {
-	if (masterPtr->hPtr != NULL) {
-	    Tcl_DeleteHashEntry(masterPtr->hPtr);
-	}
-	Tcl_Release((ClientData) masterPtr->winPtr);
-	ckfree((char *) masterPtr);
+        if (masterPtr->hPtr != NULL) {
+            Tcl_DeleteHashEntry(masterPtr->hPtr);
+        }
+        Tcl_Release((ClientData)masterPtr->winPtr);
+        ckfree((char *)masterPtr);
     }
 }
 
@@ -917,16 +881,14 @@ DeleteImage(ImageMaster * masterPtr)
  *----------------------------------------------------------------------
  */
 
-static void
-EventuallyDeleteImage(ImageMaster * masterPtr, int forgetHashEntryNow)
+static void EventuallyDeleteImage(ImageMaster *masterPtr, int forgetHashEntryNow)
 {
     if (forgetHashEntryNow) {
-	masterPtr->hPtr = NULL;
+        masterPtr->hPtr = NULL;
     }
     if (!masterPtr->deleted) {
-	masterPtr->deleted = 1;
-	Tcl_EventuallyFree((ClientData) masterPtr,
-		(Tcl_FreeProc *)DeleteImage);
+        masterPtr->deleted = 1;
+        Tcl_EventuallyFree((ClientData)masterPtr, (Tcl_FreeProc *)DeleteImage);
     }
 }
 
@@ -949,15 +911,14 @@ EventuallyDeleteImage(ImageMaster * masterPtr, int forgetHashEntryNow)
  *----------------------------------------------------------------------
  */
 
-void
-TkDeleteAllImages(TkMainInfo * mainPtr)
+void TkDeleteAllImages(TkMainInfo *mainPtr)
 {
     Tcl_HashSearch search;
     Tcl_HashEntry *hPtr;
 
-    for (hPtr = Tcl_FirstHashEntry(&mainPtr->imageTable, &search);
-	    hPtr != NULL; hPtr = Tcl_NextHashEntry(&search)) {
-	EventuallyDeleteImage((ImageMaster *) Tcl_GetHashValue(hPtr), 1);
+    for (hPtr = Tcl_FirstHashEntry(&mainPtr->imageTable, &search); hPtr != NULL;
+         hPtr = Tcl_NextHashEntry(&search)) {
+        EventuallyDeleteImage((ImageMaster *)Tcl_GetHashValue(hPtr), 1);
     }
     Tcl_DeleteHashTable(&mainPtr->imageTable);
 }
@@ -983,80 +944,72 @@ TkDeleteAllImages(TkMainInfo * mainPtr)
  *----------------------------------------------------------------------
  */
 
-ClientData
-Tk_GetImageMasterData(Tcl_Interp * interp, CONST char * name, Tk_ImageType ** typePtrPtr)
+ClientData Tk_GetImageMasterData(Tcl_Interp *interp, CONST char *name, Tk_ImageType **typePtrPtr)
 {
     Tcl_HashEntry *hPtr;
     TkWindow *winPtr;
     ImageMaster *masterPtr;
 
-    winPtr = (TkWindow *) Tk_MainWindow(interp);
+    winPtr = (TkWindow *)Tk_MainWindow(interp);
     hPtr = Tcl_FindHashEntry(&winPtr->mainPtr->imageTable, name);
     if (hPtr == NULL) {
-	*typePtrPtr = NULL;
-	return NULL;
+        *typePtrPtr = NULL;
+        return NULL;
     }
-    masterPtr = (ImageMaster *) Tcl_GetHashValue(hPtr);
+    masterPtr = (ImageMaster *)Tcl_GetHashValue(hPtr);
     *typePtrPtr = masterPtr->typePtr;
     return masterPtr->masterData;
 }
-
 
 /*========================================================================
  * Tile support - reimplemented avoiding BLTisms
  *========================================================================*/
 
-typedef struct Tk_TileChange_
-{
- struct Tk_TileChange_ *next;
- Tk_TileChangedProc *changeProc;
- ClientData clientData;
+typedef struct Tk_TileChange_ {
+    struct Tk_TileChange_ *next;
+    Tk_TileChangedProc *changeProc;
+    ClientData clientData;
 } Tk_TileChange;
 
-struct Tk_Tile_
-{
- Tk_Image image;
- int width;
- int height;
- Tk_Window tkwin;
- Pixmap   pixmap;
- Tk_TileChange *handlers;
+struct Tk_Tile_ {
+    Tk_Image image;
+    int width;
+    int height;
+    Tk_Window tkwin;
+    Pixmap pixmap;
+    Tk_TileChange *handlers;
 };
 
-static void             TileImageChanged _ANSI_ARGS_((ClientData clientData,
-			    int x, int y, int width, int height,
-			    int imgWidth, int imgHeight));
+static void TileImageChanged _ANSI_ARGS_((ClientData clientData, int x, int y, int width,
+                                          int height, int imgWidth, int imgHeight));
 
-void
-TileImageChanged(ClientData clientData, int x, int y, int width, int height, int imgWidth, int imgHeight)
+void TileImageChanged(ClientData clientData, int x, int y, int width, int height, int imgWidth,
+                      int imgHeight)
 {
-    Tk_Tile tile = (Tk_Tile) clientData;
+    Tk_Tile tile = (Tk_Tile)clientData;
     Tk_TileChange *handler;
-    if (tile->pixmap == None ||
-        tile->width != imgWidth || tile->height != imgHeight) {
-	Tk_Window tkwin = tile->tkwin;
-	if (tile->pixmap) {
-	    Tk_FreePixmap(Tk_Display(tkwin),tile->pixmap);
-	    tile->width  = 0;
-	    tile->height = 0;
-	    tile->pixmap = None;
-	}
-	if (imgWidth >= 0 && imgHeight >= 0) {
-	    tile->pixmap = Tk_GetPixmap(Tk_Display(tkwin), Tk_WindowId(tkwin),
-				imgWidth, imgHeight, Tk_Depth(tkwin));
-	    if (tile->pixmap) {
-		tile->width  = imgWidth;
-		tile->height = imgHeight;
-	    }
-	}
+    if (tile->pixmap == None || tile->width != imgWidth || tile->height != imgHeight) {
+        Tk_Window tkwin = tile->tkwin;
+        if (tile->pixmap) {
+            Tk_FreePixmap(Tk_Display(tkwin), tile->pixmap);
+            tile->width = 0;
+            tile->height = 0;
+            tile->pixmap = None;
+        }
+        if (imgWidth >= 0 && imgHeight >= 0) {
+            tile->pixmap = Tk_GetPixmap(Tk_Display(tkwin), Tk_WindowId(tkwin), imgWidth, imgHeight,
+                                        Tk_Depth(tkwin));
+            if (tile->pixmap) {
+                tile->width = imgWidth;
+                tile->height = imgHeight;
+            }
+        }
     }
     if (tile->pixmap != None) {
-	Tk_RedrawImage(tile->image, 0, 0, tile->width, tile->height,
-		       tile->pixmap, 0, 0);
+        Tk_RedrawImage(tile->image, 0, 0, tile->width, tile->height, tile->pixmap, 0, 0);
     }
     for (handler = tile->handlers; handler != NULL; handler = handler->next) {
-	(*handler->changeProc)(handler->clientData, tile);
-
+        (*handler->changeProc)(handler->clientData, tile);
     }
 }
 
@@ -1078,17 +1031,15 @@ TileImageChanged(ClientData clientData, int x, int y, int width, int height, int
  *
  *----------------------------------------------------------------------
  */
-Tk_Tile
-Tk_GetTile(Tcl_Interp * interp, Tk_Window tkwin, CONST char * imageName)
+Tk_Tile Tk_GetTile(Tcl_Interp *interp, Tk_Window tkwin, CONST char *imageName)
 {
-    Tk_Tile tile = (Tk_Tile) ckalloc(sizeof(struct Tk_Tile_));
-    memset(tile,0,sizeof(*tile));
+    Tk_Tile tile = (Tk_Tile)ckalloc(sizeof(struct Tk_Tile_));
+    memset(tile, 0, sizeof(*tile));
     tile->tkwin = tkwin;
-    tile->image = Tk_GetImage(interp, tkwin, (char *) imageName,
-			TileImageChanged, (ClientData) tile);
+    tile->image = Tk_GetImage(interp, tkwin, (char *)imageName, TileImageChanged, (ClientData)tile);
     if (!tile->image) {
-	Tk_FreeTile(tile);
-	return NULL;
+        Tk_FreeTile(tile);
+        return NULL;
     }
     return tile;
 }
@@ -1108,19 +1059,18 @@ Tk_GetTile(Tcl_Interp * interp, Tk_Window tkwin, CONST char * imageName)
  *      about the tile (i.e. width, height, and name) is discarded.
  *
  */
-void
-Tk_FreeTile(Tk_Tile tile)
+void Tk_FreeTile(Tk_Tile tile)
 {
- if (tile->image)
-  Tk_FreeImage(tile->image);
- if (tile->pixmap)
-  Tk_FreePixmap(Tk_Display(tile->tkwin),tile->pixmap);
- while (tile->handlers) {
-    Tk_TileChange *handler = tile->handlers;
-    tile->handlers = handler->next;
-    ckfree((char *) handler);
- }
- ckfree((char *) tile);
+    if (tile->image)
+        Tk_FreeImage(tile->image);
+    if (tile->pixmap)
+        Tk_FreePixmap(Tk_Display(tile->tkwin), tile->pixmap);
+    while (tile->handlers) {
+        Tk_TileChange *handler = tile->handlers;
+        tile->handlers = handler->next;
+        ckfree((char *)handler);
+    }
+    ckfree((char *)tile);
 }
 
 /*
@@ -1137,15 +1087,13 @@ Tk_FreeTile(Tk_Tile tile)
  *
  *----------------------------------------------------------------------
  */
-CONST char *
-Tk_NameOfTile(Tk_Tile tile)
+CONST char *Tk_NameOfTile(Tk_Tile tile)
 {
- if (tile)
-  {
-   Image *imagePtr = (Image *) tile->image;
-   return Tk_NameOfImage((Tk_ImageMaster)(imagePtr->masterPtr));
-  }
- return NULL;
+    if (tile) {
+        Image *imagePtr = (Image *)tile->image;
+        return Tk_NameOfImage((Tk_ImageMaster)(imagePtr->masterPtr));
+    }
+    return NULL;
 }
 
 /*
@@ -1160,27 +1108,26 @@ Tk_NameOfTile(Tk_Tile tile)
  *
  *----------------------------------------------------------------------
  */
-Pixmap
-Tk_PixmapOfTile(Tk_Tile tile)
+Pixmap Tk_PixmapOfTile(Tk_Tile tile)
 {
     if (tile) {
-	if (tile->image && tile->pixmap == None) {
-	    Tk_Window tkwin = tile->tkwin;
-	    int width  = 0;
-	    int height = 0;
-	    Tk_SizeOfImage(tile->image,&width,&height);
-	    if (width >= 0 && height >= 0) {
-		Tk_MakeWindowExist(tkwin);
-		tile->pixmap = Tk_GetPixmap(Tk_Display(tkwin), Tk_WindowId(tkwin),
-				width, height, Tk_Depth(tkwin));
-		if (tile->pixmap != None) {
-		    tile->width  = width;
-		    tile->height = height;
-		    Tk_RedrawImage(tile->image, 0, 0, width, height,  tile->pixmap, 0, 0);
-		}
-	    }
-	}
-	return tile->pixmap;
+        if (tile->image && tile->pixmap == None) {
+            Tk_Window tkwin = tile->tkwin;
+            int width = 0;
+            int height = 0;
+            Tk_SizeOfImage(tile->image, &width, &height);
+            if (width >= 0 && height >= 0) {
+                Tk_MakeWindowExist(tkwin);
+                tile->pixmap = Tk_GetPixmap(Tk_Display(tkwin), Tk_WindowId(tkwin), width, height,
+                                            Tk_Depth(tkwin));
+                if (tile->pixmap != None) {
+                    tile->width = width;
+                    tile->height = height;
+                    Tk_RedrawImage(tile->image, 0, 0, width, height, tile->pixmap, 0, 0);
+                }
+            }
+        }
+        return tile->pixmap;
     }
     return None;
 }
@@ -1197,21 +1144,18 @@ Tk_PixmapOfTile(Tk_Tile tile)
  *
  *----------------------------------------------------------------------
  */
-void
-Tk_SizeOfTile(Tk_Tile tile, int * widthPtr, int * heightPtr)
+void Tk_SizeOfTile(Tk_Tile tile, int *widthPtr, int *heightPtr)
 {
     if (tile) {
-	if (tile->image && tile->pixmap == None) {
-	    Tk_SizeOfImage(tile->image,widthPtr,heightPtr);
-	}
-	else {
-	    *widthPtr  = tile->height;
-	    *heightPtr = tile->width;
-	}
-    }
-    else {
-	*widthPtr  = 0;
-	*heightPtr = 0;
+        if (tile->image && tile->pixmap == None) {
+            Tk_SizeOfImage(tile->image, widthPtr, heightPtr);
+        } else {
+            *widthPtr = tile->height;
+            *heightPtr = tile->width;
+        }
+    } else {
+        *widthPtr = 0;
+        *heightPtr = 0;
     }
 }
 
@@ -1232,38 +1176,35 @@ Tk_SizeOfTile(Tk_Tile tile, int * widthPtr, int * heightPtr)
  *
  *----------------------------------------------------------------------
  */
-void
-Tk_SetTileChangedProc(Tk_Tile tile, Tk_TileChangedProc * changeProc, ClientData clientData)
+void Tk_SetTileChangedProc(Tk_Tile tile, Tk_TileChangedProc *changeProc, ClientData clientData)
 {
     if (tile) {
-	Tk_TileChange **link = &tile->handlers;
-	Tk_TileChange *handler;
+        Tk_TileChange **link = &tile->handlers;
+        Tk_TileChange *handler;
 
-	while ((handler = *link)) {
-	    if (handler->clientData == clientData) {
-		break;
-	    }
-	    link = &handler->next;
-	}
-	if (changeProc == NULL ) {
-	    if (handler) {
-		*link = handler->next;
-		ckfree((char *) handler);
-	    }
-	}
-	else {
-	    if (handler == NULL) {
-		handler = (Tk_TileChange *) ckalloc(sizeof(Tk_TileChange));
-		memset(handler,0,sizeof(*handler));
-		handler->next = NULL;
-		*link = handler;
-		handler->clientData = clientData;
-	    }
-	    handler->changeProc = changeProc;
-	}
+        while ((handler = *link)) {
+            if (handler->clientData == clientData) {
+                break;
+            }
+            link = &handler->next;
+        }
+        if (changeProc == NULL) {
+            if (handler) {
+                *link = handler->next;
+                ckfree((char *)handler);
+            }
+        } else {
+            if (handler == NULL) {
+                handler = (Tk_TileChange *)ckalloc(sizeof(Tk_TileChange));
+                memset(handler, 0, sizeof(*handler));
+                handler->next = NULL;
+                *link = handler;
+                handler->clientData = clientData;
+            }
+            handler->changeProc = changeProc;
+        }
     }
 }
-
 
 /*
  *----------------------------------------------------------------------
@@ -1286,15 +1227,12 @@ Tk_SetTileChangedProc(Tk_Tile tile, Tk_TileChangedProc * changeProc, ClientData 
  *----------------------------------------------------------------------
  */
 /*ARGSUSED*/
-void
-Tk_SetTSOrigin(Tk_Window tkwin, GC gc, int x, int y)
+void Tk_SetTSOrigin(Tk_Window tkwin, GC gc, int x, int y)
 {
     while (!Tk_TopWinHierarchy(tkwin)) {
-	x -= Tk_X(tkwin) + Tk_Changes(tkwin)->border_width;
-	y -= Tk_Y(tkwin) + Tk_Changes(tkwin)->border_width;
-	tkwin = Tk_Parent(tkwin);
+        x -= Tk_X(tkwin) + Tk_Changes(tkwin)->border_width;
+        y -= Tk_Y(tkwin) + Tk_Changes(tkwin)->border_width;
+        tkwin = Tk_Parent(tkwin);
     }
     XSetTSOrigin(Tk_Display(tkwin), gc, x, y);
 }
-
-

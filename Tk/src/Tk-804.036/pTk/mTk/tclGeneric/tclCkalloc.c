@@ -19,8 +19,8 @@
 #include "tclInt.h"
 #include "tclPort.h"
 
-#define FALSE	0
-#define TRUE	1
+#define FALSE 0
+#define TRUE 1
 
 #ifdef TCL_MEM_DEBUG
 
@@ -30,16 +30,16 @@
  */
 
 typedef struct MemTag {
-    int refCount;		/* Number of mem_headers referencing
+    int refCount;   /* Number of mem_headers referencing
 				 * this tag. */
-    char string[4];		/* Actual size of string will be as
+    char string[4]; /* Actual size of string will be as
 				 * large as needed for actual tag.  This
 				 * must be the last field in the structure. */
 } MemTag;
 
-#define TAG_SIZE(bytesInString) ((unsigned) sizeof(MemTag) + bytesInString - 3)
+#define TAG_SIZE(bytesInString) ((unsigned)sizeof(MemTag) + bytesInString - 3)
 
-static MemTag *curTagPtr = NULL;/* Tag to use in all future mem_headers
+static MemTag *curTagPtr = NULL; /* Tag to use in all future mem_headers
 				 * (set by "memory tag" command). */
 
 /*
@@ -48,27 +48,27 @@ static MemTag *curTagPtr = NULL;/* Tag to use in all future mem_headers
  * about the chunk and to help detect chunk under-runs.
  */
 
-#define LOW_GUARD_SIZE (8 + (32 - (sizeof(long) + sizeof(int)))%8)
+#define LOW_GUARD_SIZE (8 + (32 - (sizeof(long) + sizeof(int))) % 8)
 struct mem_header {
     struct mem_header *flink;
     struct mem_header *blink;
-    MemTag *tagPtr;		/* Tag from "memory tag" command;  may be
+    MemTag *tagPtr; /* Tag from "memory tag" command;  may be
 				 * NULL. */
     CONST char *file;
     long length;
     int line;
     unsigned char low_guard[LOW_GUARD_SIZE];
-				/* Aligns body on 8-byte boundary, plus
+    /* Aligns body on 8-byte boundary, plus
 				 * provides at least 8 additional guard bytes
 				 * to detect underruns. */
-    char body[1];		/* First byte of client's space.  Actual
+    char body[1]; /* First byte of client's space.  Actual
 				 * size of this field will be larger than
 				 * one. */
 };
 
-static struct mem_header *allocHead = NULL;  /* List of allocated structures */
+static struct mem_header *allocHead = NULL; /* List of allocated structures */
 
-#define GUARD_VALUE  0141
+#define GUARD_VALUE 0141
 
 /*
  * The following macro determines the amount of guard space *above* each
@@ -83,8 +83,7 @@ static struct mem_header *allocHead = NULL;  /* List of allocated structures */
  * body pointer that's used by clients.
  */
 
-#define BODY_OFFSET \
-	((unsigned long) (&((struct mem_header *) 0)->body))
+#define BODY_OFFSET ((unsigned long)(&((struct mem_header *)0)->body))
 
 static int total_mallocs = 0;
 static int total_frees = 0;
@@ -94,12 +93,12 @@ static int current_malloc_packets = 0;
 static int maximum_malloc_packets = 0;
 static int break_on_malloc = 0;
 static int trace_on_at_malloc = 0;
-static int  alloc_tracing = FALSE;
-static int  init_malloced_bodies = TRUE;
+static int alloc_tracing = FALSE;
+static int init_malloced_bodies = TRUE;
 #ifdef MEM_VALIDATE
-    static int  validate_memory = TRUE;
+static int validate_memory = TRUE;
 #else
-    static int  validate_memory = FALSE;
+static int validate_memory = FALSE;
 #endif
 
 /*
@@ -112,7 +111,7 @@ static int  init_malloced_bodies = TRUE;
 char *tclMemDumpFileName = NULL;
 
 static char *onExitMemDumpFileName = NULL;
-static char dumpFile[100];	/* Records where to dump memory allocation
+static char dumpFile[100]; /* Records where to dump memory allocation
 				 * information. */
 
 /*
@@ -127,13 +126,12 @@ static int ckallocInit = 0;
  * Prototypes for procedures defined in this file:
  */
 
-static int		CheckmemCmd _ANSI_ARGS_((ClientData clientData,
-			    Tcl_Interp *interp, int argc, CONST char *argv[]));
-static int		MemoryCmd _ANSI_ARGS_((ClientData clientData,
-			    Tcl_Interp *interp, int argc, CONST char **argv));
-static void		ValidateMemory _ANSI_ARGS_((
-			    struct mem_header *memHeaderP, CONST char *file,
-			    int line, int nukeGuards));
+static int CheckmemCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int argc,
+                                    CONST char *argv[]));
+static int MemoryCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int argc,
+                                  CONST char **argv));
+static void ValidateMemory _ANSI_ARGS_((struct mem_header * memHeaderP, CONST char *file, int line,
+                                        int nukeGuards));
 
 /*
  *----------------------------------------------------------------------
@@ -145,12 +143,11 @@ static void		ValidateMemory _ANSI_ARGS_((
  *
  *----------------------------------------------------------------------
  */
-void
-TclInitDbCkalloc()
+void TclInitDbCkalloc()
 {
     if (!ckallocInit) {
-	ckallocInit = 1;
-	ckallocMutexPtr = Tcl_GetAllocMutex();
+        ckallocInit = 1;
+        ckallocMutexPtr = Tcl_GetAllocMutex();
     }
 }
 
@@ -162,23 +159,15 @@ TclInitDbCkalloc()
  *
  *----------------------------------------------------------------------
  */
-void
-TclDumpMemoryInfo(FILE * outFile)
+void TclDumpMemoryInfo(FILE *outFile)
 {
-    fprintf(outFile,"total mallocs             %10d\n",
-	    total_mallocs);
-    fprintf(outFile,"total frees               %10d\n",
-	    total_frees);
-    fprintf(outFile,"current packets allocated %10d\n",
-	    current_malloc_packets);
-    fprintf(outFile,"current bytes allocated   %10d\n",
-	    current_bytes_malloced);
-    fprintf(outFile,"maximum packets allocated %10d\n",
-	    maximum_malloc_packets);
-    fprintf(outFile,"maximum bytes allocated   %10d\n",
-	    maximum_bytes_malloced);
+    fprintf(outFile, "total mallocs             %10d\n", total_mallocs);
+    fprintf(outFile, "total frees               %10d\n", total_frees);
+    fprintf(outFile, "current packets allocated %10d\n", current_malloc_packets);
+    fprintf(outFile, "current bytes allocated   %10d\n", current_bytes_malloced);
+    fprintf(outFile, "maximum packets allocated %10d\n", maximum_malloc_packets);
+    fprintf(outFile, "maximum bytes allocated   %10d\n", maximum_bytes_malloced);
 }
-
 
 /*
  *----------------------------------------------------------------------
@@ -197,12 +186,12 @@ TclDumpMemoryInfo(FILE * outFile)
  *----------------------------------------------------------------------
  */
 
-static void
-ValidateMemory(struct mem_header * memHeaderP, CONST char * file, int line, int nukeGuards)
+static void ValidateMemory(struct mem_header *memHeaderP, CONST char *file, int line,
+                           int nukeGuards)
 {
     unsigned char *hiPtr;
-    int   idx;
-    int   guard_failed = FALSE;
+    int idx;
+    int guard_failed = FALSE;
     int byte;
 
     for (idx = 0; idx < LOW_GUARD_SIZE; idx++) {
@@ -210,19 +199,19 @@ ValidateMemory(struct mem_header * memHeaderP, CONST char * file, int line, int 
         if (byte != GUARD_VALUE) {
             guard_failed = TRUE;
             fflush(stdout);
-	    byte &= 0xff;
+            byte &= 0xff;
             fprintf(stderr, "low guard byte %d is 0x%x  \t%c\n", idx, byte,
-		    (isprint(UCHAR(byte)) ? byte : ' ')); /* INTL: bytes */
+                    (isprint(UCHAR(byte)) ? byte : ' ')); /* INTL: bytes */
         }
     }
     if (guard_failed) {
-        TclDumpMemoryInfo (stderr);
-        fprintf(stderr, "low guard failed at %lx, %s %d\n",
-                 (long unsigned int) memHeaderP->body, file, line);
-        fflush(stderr);  /* In case name pointer is bad. */
-        fprintf(stderr, "%ld bytes allocated at (%s %d)\n", memHeaderP->length,
-		memHeaderP->file, memHeaderP->line);
-        panic ("Memory validation failure");
+        TclDumpMemoryInfo(stderr);
+        fprintf(stderr, "low guard failed at %lx, %s %d\n", (long unsigned int)memHeaderP->body,
+                file, line);
+        fflush(stderr); /* In case name pointer is bad. */
+        fprintf(stderr, "%ld bytes allocated at (%s %d)\n", memHeaderP->length, memHeaderP->file,
+                memHeaderP->line);
+        panic("Memory validation failure");
     }
 
     hiPtr = (unsigned char *)memHeaderP->body + memHeaderP->length;
@@ -230,29 +219,27 @@ ValidateMemory(struct mem_header * memHeaderP, CONST char * file, int line, int 
         byte = *(hiPtr + idx);
         if (byte != GUARD_VALUE) {
             guard_failed = TRUE;
-            fflush (stdout);
-	    byte &= 0xff;
+            fflush(stdout);
+            byte &= 0xff;
             fprintf(stderr, "hi guard byte %d is 0x%x  \t%c\n", idx, byte,
-		    (isprint(UCHAR(byte)) ? byte : ' ')); /* INTL: bytes */
+                    (isprint(UCHAR(byte)) ? byte : ' ')); /* INTL: bytes */
         }
     }
 
     if (guard_failed) {
-        TclDumpMemoryInfo (stderr);
-        fprintf(stderr, "high guard failed at %lx, %s %d\n",
-                 (long unsigned int) memHeaderP->body, file, line);
-        fflush(stderr);  /* In case name pointer is bad. */
-        fprintf(stderr, "%ld bytes allocated at (%s %d)\n",
-		memHeaderP->length, memHeaderP->file,
-		memHeaderP->line);
+        TclDumpMemoryInfo(stderr);
+        fprintf(stderr, "high guard failed at %lx, %s %d\n", (long unsigned int)memHeaderP->body,
+                file, line);
+        fflush(stderr); /* In case name pointer is bad. */
+        fprintf(stderr, "%ld bytes allocated at (%s %d)\n", memHeaderP->length, memHeaderP->file,
+                memHeaderP->line);
         panic("Memory validation failure");
     }
 
     if (nukeGuards) {
-        memset ((char *) memHeaderP->low_guard, 0, LOW_GUARD_SIZE);
-        memset ((char *) hiPtr, 0, HIGH_GUARD_SIZE);
+        memset((char *)memHeaderP->low_guard, 0, LOW_GUARD_SIZE);
+        memset((char *)hiPtr, 0, HIGH_GUARD_SIZE);
     }
-
 }
 
 /*
@@ -270,13 +257,12 @@ ValidateMemory(struct mem_header * memHeaderP, CONST char * file, int line, int 
  *
  *----------------------------------------------------------------------
  */
-void
-Tcl_ValidateAllMemory (CONST char * file, int line)
+void Tcl_ValidateAllMemory(CONST char *file, int line)
 {
     struct mem_header *memScanP;
 
     if (!ckallocInit) {
-	TclInitDbCkalloc();
+        TclInitDbCkalloc();
     }
     Tcl_MutexLock(ckallocMutexPtr);
     for (memScanP = allocHead; memScanP != NULL; memScanP = memScanP->flink) {
@@ -298,36 +284,33 @@ Tcl_ValidateAllMemory (CONST char * file, int line)
  *	will have the file error number left in it.
  *----------------------------------------------------------------------
  */
-int
-Tcl_DumpActiveMemory (CONST char * fileName)
+int Tcl_DumpActiveMemory(CONST char *fileName)
 {
-    FILE              *fileP;
+    FILE *fileP;
     struct mem_header *memScanP;
-    char              *address;
+    char *address;
 
     if (fileName == NULL) {
-	fileP = stderr;
+        fileP = stderr;
     } else {
-	fileP = fopen(fileName, "w");
-	if (fileP == NULL) {
-	    return TCL_ERROR;
-	}
+        fileP = fopen(fileName, "w");
+        if (fileP == NULL) {
+            return TCL_ERROR;
+        }
     }
 
     Tcl_MutexLock(ckallocMutexPtr);
     for (memScanP = allocHead; memScanP != NULL; memScanP = memScanP->flink) {
-        address = &memScanP->body [0];
-        fprintf(fileP, "%8lx - %8lx  %7ld @ %s %d %s",
-		(long unsigned int) address,
-                 (long unsigned int) address + memScanP->length - 1,
-		 memScanP->length, memScanP->file, memScanP->line,
-		 (memScanP->tagPtr == NULL) ? "" : memScanP->tagPtr->string);
-	(void) fputc('\n', fileP);
+        address = &memScanP->body[0];
+        fprintf(fileP, "%8lx - %8lx  %7ld @ %s %d %s", (long unsigned int)address,
+                (long unsigned int)address + memScanP->length - 1, memScanP->length, memScanP->file,
+                memScanP->line, (memScanP->tagPtr == NULL) ? "" : memScanP->tagPtr->string);
+        (void)fputc('\n', fileP);
     }
     Tcl_MutexUnlock(ckallocMutexPtr);
 
     if (fileP != stderr) {
-	fclose (fileP);
+        fclose(fileP);
     }
     return TCL_OK;
 }
@@ -350,16 +333,15 @@ Tcl_DumpActiveMemory (CONST char * fileName)
  *
  *----------------------------------------------------------------------
  */
-char *
-Tcl_DbCkalloc(unsigned int size, CONST char * file, int line)
+char *Tcl_DbCkalloc(unsigned int size, CONST char *file, int line)
 {
     struct mem_header *result;
 
     if (validate_memory)
-        Tcl_ValidateAllMemory (file, line);
+        Tcl_ValidateAllMemory(file, line);
 
-    result = (struct mem_header *) TclpAlloc((unsigned)size +
-                              sizeof(struct mem_header) + HIGH_GUARD_SIZE);
+    result = (struct mem_header *)TclpAlloc((unsigned)size + sizeof(struct mem_header) +
+                                            HIGH_GUARD_SIZE);
     if (result == NULL) {
         fflush(stdout);
         TclDumpMemoryInfo(stderr);
@@ -372,20 +354,19 @@ Tcl_DbCkalloc(unsigned int size, CONST char * file, int line)
      * Link into allocated list.
      */
     if (init_malloced_bodies) {
-        memset ((VOID *) result, GUARD_VALUE,
-		size + sizeof(struct mem_header) + HIGH_GUARD_SIZE);
+        memset((VOID *)result, GUARD_VALUE, size + sizeof(struct mem_header) + HIGH_GUARD_SIZE);
     } else {
-	memset ((char *) result->low_guard, GUARD_VALUE, LOW_GUARD_SIZE);
-	memset (result->body + size, GUARD_VALUE, HIGH_GUARD_SIZE);
+        memset((char *)result->low_guard, GUARD_VALUE, LOW_GUARD_SIZE);
+        memset(result->body + size, GUARD_VALUE, HIGH_GUARD_SIZE);
     }
     if (!ckallocInit) {
-	TclInitDbCkalloc();
+        TclInitDbCkalloc();
     }
     Tcl_MutexLock(ckallocMutexPtr);
     result->length = size;
     result->tagPtr = curTagPtr;
     if (curTagPtr != NULL) {
-	curTagPtr->refCount++;
+        curTagPtr->refCount++;
     }
     result->file = file;
     result->line = line;
@@ -398,26 +379,24 @@ Tcl_DbCkalloc(unsigned int size, CONST char * file, int line)
 
     total_mallocs++;
     if (trace_on_at_malloc && (total_mallocs >= trace_on_at_malloc)) {
-        (void) fflush(stdout);
-        fprintf(stderr, "reached malloc trace enable point (%d)\n",
-                total_mallocs);
+        (void)fflush(stdout);
+        fprintf(stderr, "reached malloc trace enable point (%d)\n", total_mallocs);
         fflush(stderr);
         alloc_tracing = TRUE;
         trace_on_at_malloc = 0;
     }
 
     if (alloc_tracing)
-        fprintf(stderr,"ckalloc %lx %u %s %d\n",
-		(long unsigned int) result->body, size, file, line);
+        fprintf(stderr, "ckalloc %lx %u %s %d\n", (long unsigned int)result->body, size, file,
+                line);
 
     if (break_on_malloc && (total_mallocs >= break_on_malloc)) {
         break_on_malloc = 0;
-        (void) fflush(stdout);
-        fprintf(stderr,"reached malloc break limit (%d)\n",
-                total_mallocs);
+        (void)fflush(stdout);
+        fprintf(stderr, "reached malloc break limit (%d)\n", total_mallocs);
         fprintf(stderr, "program will now enter C debugger\n");
-        (void) fflush(stderr);
-	abort();
+        (void)fflush(stderr);
+        abort();
     }
 
     current_malloc_packets++;
@@ -432,20 +411,19 @@ Tcl_DbCkalloc(unsigned int size, CONST char * file, int line)
     return result->body;
 }
 
-char *
-Tcl_AttemptDbCkalloc(unsigned int size, CONST char * file, int line)
+char *Tcl_AttemptDbCkalloc(unsigned int size, CONST char *file, int line)
 {
     struct mem_header *result;
 
     if (validate_memory)
-        Tcl_ValidateAllMemory (file, line);
+        Tcl_ValidateAllMemory(file, line);
 
-    result = (struct mem_header *) TclpAlloc((unsigned)size +
-                              sizeof(struct mem_header) + HIGH_GUARD_SIZE);
+    result = (struct mem_header *)TclpAlloc((unsigned)size + sizeof(struct mem_header) +
+                                            HIGH_GUARD_SIZE);
     if (result == NULL) {
         fflush(stdout);
         TclDumpMemoryInfo(stderr);
-	return NULL;
+        return NULL;
     }
 
     /*
@@ -454,20 +432,19 @@ Tcl_AttemptDbCkalloc(unsigned int size, CONST char * file, int line)
      * Link into allocated list.
      */
     if (init_malloced_bodies) {
-        memset ((VOID *) result, GUARD_VALUE,
-		size + sizeof(struct mem_header) + HIGH_GUARD_SIZE);
+        memset((VOID *)result, GUARD_VALUE, size + sizeof(struct mem_header) + HIGH_GUARD_SIZE);
     } else {
-	memset ((char *) result->low_guard, GUARD_VALUE, LOW_GUARD_SIZE);
-	memset (result->body + size, GUARD_VALUE, HIGH_GUARD_SIZE);
+        memset((char *)result->low_guard, GUARD_VALUE, LOW_GUARD_SIZE);
+        memset(result->body + size, GUARD_VALUE, HIGH_GUARD_SIZE);
     }
     if (!ckallocInit) {
-	TclInitDbCkalloc();
+        TclInitDbCkalloc();
     }
     Tcl_MutexLock(ckallocMutexPtr);
     result->length = size;
     result->tagPtr = curTagPtr;
     if (curTagPtr != NULL) {
-	curTagPtr->refCount++;
+        curTagPtr->refCount++;
     }
     result->file = file;
     result->line = line;
@@ -480,26 +457,24 @@ Tcl_AttemptDbCkalloc(unsigned int size, CONST char * file, int line)
 
     total_mallocs++;
     if (trace_on_at_malloc && (total_mallocs >= trace_on_at_malloc)) {
-        (void) fflush(stdout);
-        fprintf(stderr, "reached malloc trace enable point (%d)\n",
-                total_mallocs);
+        (void)fflush(stdout);
+        fprintf(stderr, "reached malloc trace enable point (%d)\n", total_mallocs);
         fflush(stderr);
         alloc_tracing = TRUE;
         trace_on_at_malloc = 0;
     }
 
     if (alloc_tracing)
-        fprintf(stderr,"ckalloc %lx %u %s %d\n",
-		(long unsigned int) result->body, size, file, line);
+        fprintf(stderr, "ckalloc %lx %u %s %d\n", (long unsigned int)result->body, size, file,
+                line);
 
     if (break_on_malloc && (total_mallocs >= break_on_malloc)) {
         break_on_malloc = 0;
-        (void) fflush(stdout);
-        fprintf(stderr,"reached malloc break limit (%d)\n",
-                total_mallocs);
+        (void)fflush(stdout);
+        fprintf(stderr, "reached malloc break limit (%d)\n", total_mallocs);
         fprintf(stderr, "program will now enter C debugger\n");
-        (void) fflush(stderr);
-	abort();
+        (void)fflush(stderr);
+        abort();
     }
 
     current_malloc_packets++;
@@ -513,7 +488,6 @@ Tcl_AttemptDbCkalloc(unsigned int size, CONST char * file, int line)
 
     return result->body;
 }
-
 
 /*
  *----------------------------------------------------------------------
@@ -534,13 +508,12 @@ Tcl_AttemptDbCkalloc(unsigned int size, CONST char * file, int line)
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_DbCkfree(char * ptr, CONST char * file, int line)
+int Tcl_DbCkfree(char *ptr, CONST char *file, int line)
 {
     struct mem_header *memp;
 
     if (ptr == NULL) {
-	return 0;
+        return 0;
     }
 
     /*
@@ -551,11 +524,11 @@ Tcl_DbCkfree(char * ptr, CONST char * file, int line)
      * even though BODY_OFFSET is in words on these machines).
      */
 
-    memp = (struct mem_header *) (((unsigned long) ptr) - BODY_OFFSET);
+    memp = (struct mem_header *)(((unsigned long)ptr) - BODY_OFFSET);
 
     if (alloc_tracing) {
-        fprintf(stderr, "ckfree %lx %ld %s %d\n",
-		(long unsigned int) memp->body, memp->length, file, line);
+        fprintf(stderr, "ckfree %lx %ld %s %d\n", (long unsigned int)memp->body, memp->length, file,
+                line);
     }
 
     if (validate_memory) {
@@ -565,7 +538,7 @@ Tcl_DbCkfree(char * ptr, CONST char * file, int line)
     Tcl_MutexLock(ckallocMutexPtr);
     ValidateMemory(memp, file, line, TRUE);
     if (init_malloced_bodies) {
-	memset((VOID *) ptr, GUARD_VALUE, (size_t) memp->length);
+        memset((VOID *)ptr, GUARD_VALUE, (size_t)memp->length);
     }
 
     total_frees++;
@@ -573,10 +546,10 @@ Tcl_DbCkfree(char * ptr, CONST char * file, int line)
     current_bytes_malloced -= memp->length;
 
     if (memp->tagPtr != NULL) {
-	memp->tagPtr->refCount--;
-	if ((memp->tagPtr->refCount == 0) && (curTagPtr != memp->tagPtr)) {
-	    TclpFree((char *) memp->tagPtr);
-	}
+        memp->tagPtr->refCount--;
+        if ((memp->tagPtr->refCount == 0) && (curTagPtr != memp->tagPtr)) {
+            TclpFree((char *)memp->tagPtr);
+        }
     }
 
     /*
@@ -588,7 +561,7 @@ Tcl_DbCkfree(char * ptr, CONST char * file, int line)
         memp->blink->flink = memp->flink;
     if (allocHead == memp)
         allocHead = memp->flink;
-    TclpFree((char *) memp);
+    TclpFree((char *)memp);
     Tcl_MutexUnlock(ckallocMutexPtr);
 
     return 0;
@@ -606,15 +579,14 @@ Tcl_DbCkfree(char * ptr, CONST char * file, int line)
  *
  *--------------------------------------------------------------------
  */
-char *
-Tcl_DbCkrealloc(char * ptr, unsigned int size, CONST char * file, int line)
+char *Tcl_DbCkrealloc(char *ptr, unsigned int size, CONST char *file, int line)
 {
     char *new;
     unsigned int copySize;
     struct mem_header *memp;
 
     if (ptr == NULL) {
-	return Tcl_DbCkalloc(size, file, line);
+        return Tcl_DbCkalloc(size, file, line);
     }
 
     /*
@@ -622,27 +594,26 @@ Tcl_DbCkrealloc(char * ptr, unsigned int size, CONST char * file, int line)
      * line.
      */
 
-    memp = (struct mem_header *) (((unsigned long) ptr) - BODY_OFFSET);
+    memp = (struct mem_header *)(((unsigned long)ptr) - BODY_OFFSET);
 
     copySize = size;
-    if (copySize > (unsigned int) memp->length) {
-	copySize = memp->length;
+    if (copySize > (unsigned int)memp->length) {
+        copySize = memp->length;
     }
     new = Tcl_DbCkalloc(size, file, line);
-    memcpy((VOID *) new, (VOID *) ptr, (size_t) copySize);
+    memcpy((VOID *)new, (VOID *)ptr, (size_t)copySize);
     Tcl_DbCkfree(ptr, file, line);
     return new;
 }
 
-char *
-Tcl_AttemptDbCkrealloc(char * ptr, unsigned int size, CONST char * file, int line)
+char *Tcl_AttemptDbCkrealloc(char *ptr, unsigned int size, CONST char *file, int line)
 {
     char *new;
     unsigned int copySize;
     struct mem_header *memp;
 
     if (ptr == NULL) {
-	return Tcl_AttemptDbCkalloc(size, file, line);
+        return Tcl_AttemptDbCkalloc(size, file, line);
     }
 
     /*
@@ -650,21 +621,20 @@ Tcl_AttemptDbCkrealloc(char * ptr, unsigned int size, CONST char * file, int lin
      * line.
      */
 
-    memp = (struct mem_header *) (((unsigned long) ptr) - BODY_OFFSET);
+    memp = (struct mem_header *)(((unsigned long)ptr) - BODY_OFFSET);
 
     copySize = size;
-    if (copySize > (unsigned int) memp->length) {
-	copySize = memp->length;
+    if (copySize > (unsigned int)memp->length) {
+        copySize = memp->length;
     }
     new = Tcl_AttemptDbCkalloc(size, file, line);
     if (new == NULL) {
-	return NULL;
+        return NULL;
     }
-    memcpy((VOID *) new, (VOID *) ptr, (size_t) copySize);
+    memcpy((VOID *)new, (VOID *)ptr, (size_t)copySize);
     Tcl_DbCkfree(ptr, file, line);
     return new;
 }
-
 
 /*
  *----------------------------------------------------------------------
@@ -689,31 +659,26 @@ Tcl_AttemptDbCkrealloc(char * ptr, unsigned int size, CONST char * file, int lin
 #undef Tcl_AttemptAlloc
 #undef Tcl_AttemptRealloc
 
-char *
-Tcl_Alloc(unsigned int size)
+char *Tcl_Alloc(unsigned int size)
 {
     return Tcl_DbCkalloc(size, "unknown", 0);
 }
 
-char *
-Tcl_AttemptAlloc(unsigned int size)
+char *Tcl_AttemptAlloc(unsigned int size)
 {
     return Tcl_AttemptDbCkalloc(size, "unknown", 0);
 }
 
-void
-Tcl_Free(char * ptr)
+void Tcl_Free(char *ptr)
 {
     Tcl_DbCkfree(ptr, "unknown", 0);
 }
 
-char *
-Tcl_Realloc(char * ptr, unsigned int size)
+char *Tcl_Realloc(char *ptr, unsigned int size)
 {
     return Tcl_DbCkrealloc(ptr, size, "unknown", 0);
 }
-char *
-Tcl_AttemptRealloc(char * ptr, unsigned int size)
+char *Tcl_AttemptRealloc(char *ptr, unsigned int size)
 {
     return Tcl_AttemptDbCkrealloc(ptr, size, "unknown", 0);
 }
@@ -739,133 +704,130 @@ Tcl_AttemptRealloc(char * ptr, unsigned int size)
  *
  *----------------------------------------------------------------------
  */
-	/* ARGSUSED */
-static int
-MemoryCmd (ClientData clientData, Tcl_Interp * interp, int argc, CONST char ** argv)
+/* ARGSUSED */
+static int MemoryCmd(ClientData clientData, Tcl_Interp *interp, int argc, CONST char **argv)
 {
     CONST char *fileName;
     Tcl_DString buffer;
     int result;
 
     if (argc < 2) {
-	Tcl_AppendResult(interp, "wrong # args: should be \"",
-		argv[0], " option [args..]\"", (char *) NULL);
-	return TCL_ERROR;
+        Tcl_AppendResult(interp, "wrong # args: should be \"", argv[0], " option [args..]\"",
+                         (char *)NULL);
+        return TCL_ERROR;
     }
 
-    if ((strcmp(argv[1],"active") == 0) || (strcmp(argv[1],"display") == 0)) {
+    if ((strcmp(argv[1], "active") == 0) || (strcmp(argv[1], "display") == 0)) {
         if (argc != 3) {
-	    Tcl_AppendResult(interp, "wrong # args: should be \"",
-		    argv[0], " ", argv[1], " file\"", (char *) NULL);
-	    return TCL_ERROR;
-	}
-	fileName = Tcl_TranslateFileName(interp, argv[2], &buffer);
-	if (fileName == NULL) {
-	    return TCL_ERROR;
-	}
-	result = Tcl_DumpActiveMemory (fileName);
-	Tcl_DStringFree(&buffer);
-	if (result != TCL_OK) {
-	    Tcl_AppendResult(interp, "error accessing ", argv[2],
-		    (char *) NULL);
-	    return TCL_ERROR;
-	}
-	return TCL_OK;
+            Tcl_AppendResult(interp, "wrong # args: should be \"", argv[0], " ", argv[1], " file\"",
+                             (char *)NULL);
+            return TCL_ERROR;
+        }
+        fileName = Tcl_TranslateFileName(interp, argv[2], &buffer);
+        if (fileName == NULL) {
+            return TCL_ERROR;
+        }
+        result = Tcl_DumpActiveMemory(fileName);
+        Tcl_DStringFree(&buffer);
+        if (result != TCL_OK) {
+            Tcl_AppendResult(interp, "error accessing ", argv[2], (char *)NULL);
+            return TCL_ERROR;
+        }
+        return TCL_OK;
     }
-    if (strcmp(argv[1],"break_on_malloc") == 0) {
+    if (strcmp(argv[1], "break_on_malloc") == 0) {
         if (argc != 3) {
             goto argError;
-	}
+        }
         if (Tcl_GetInt(interp, argv[2], &break_on_malloc) != TCL_OK) {
-	    return TCL_ERROR;
-	}
+            return TCL_ERROR;
+        }
         return TCL_OK;
     }
-    if (strcmp(argv[1],"info") == 0) {
-	char buf[400];
-	sprintf(buf, "%-25s %10d\n%-25s %10d\n%-25s %10d\n%-25s %10d\n%-25s %10d\n%-25s %10d\n",
-	    "total mallocs", total_mallocs, "total frees", total_frees,
-	    "current packets allocated", current_malloc_packets,
-	    "current bytes allocated", current_bytes_malloced,
-	    "maximum packets allocated", maximum_malloc_packets,
-	    "maximum bytes allocated", maximum_bytes_malloced);
-	Tcl_SetResult(interp, buf, TCL_VOLATILE);
+    if (strcmp(argv[1], "info") == 0) {
+        char buf[400];
+        sprintf(buf, "%-25s %10d\n%-25s %10d\n%-25s %10d\n%-25s %10d\n%-25s %10d\n%-25s %10d\n",
+                "total mallocs", total_mallocs, "total frees", total_frees,
+                "current packets allocated", current_malloc_packets, "current bytes allocated",
+                current_bytes_malloced, "maximum packets allocated", maximum_malloc_packets,
+                "maximum bytes allocated", maximum_bytes_malloced);
+        Tcl_SetResult(interp, buf, TCL_VOLATILE);
         return TCL_OK;
     }
-    if (strcmp(argv[1],"init") == 0) {
+    if (strcmp(argv[1], "init") == 0) {
         if (argc != 3) {
             goto bad_suboption;
-	}
-        init_malloced_bodies = (strcmp(argv[2],"on") == 0);
+        }
+        init_malloced_bodies = (strcmp(argv[2], "on") == 0);
         return TCL_OK;
     }
-    if (strcmp(argv[1],"onexit") == 0) {
+    if (strcmp(argv[1], "onexit") == 0) {
         if (argc != 3) {
-	    Tcl_AppendResult(interp, "wrong # args: should be \"",
-		    argv[0], " onexit file\"", (char *) NULL);
-	    return TCL_ERROR;
-	}
-	fileName = Tcl_TranslateFileName(interp, argv[2], &buffer);
-	if (fileName == NULL) {
-	    return TCL_ERROR;
-	}
-	onExitMemDumpFileName = dumpFile;
-	strcpy(onExitMemDumpFileName,fileName);
-	Tcl_DStringFree(&buffer);
-	return TCL_OK;
+            Tcl_AppendResult(interp, "wrong # args: should be \"", argv[0], " onexit file\"",
+                             (char *)NULL);
+            return TCL_ERROR;
+        }
+        fileName = Tcl_TranslateFileName(interp, argv[2], &buffer);
+        if (fileName == NULL) {
+            return TCL_ERROR;
+        }
+        onExitMemDumpFileName = dumpFile;
+        strcpy(onExitMemDumpFileName, fileName);
+        Tcl_DStringFree(&buffer);
+        return TCL_OK;
     }
-    if (strcmp(argv[1],"tag") == 0) {
-	if (argc != 3) {
-	    Tcl_AppendResult(interp, "wrong # args: should be \"", argv[0],
-		    " tag string\"", (char *) NULL);
-	    return TCL_ERROR;
-	}
-	if ((curTagPtr != NULL) && (curTagPtr->refCount == 0)) {
-	    TclpFree((char *) curTagPtr);
-	}
-	curTagPtr = (MemTag *) TclpAlloc(TAG_SIZE(strlen(argv[2])));
-	curTagPtr->refCount = 0;
-	strcpy(curTagPtr->string, argv[2]);
-	return TCL_OK;
+    if (strcmp(argv[1], "tag") == 0) {
+        if (argc != 3) {
+            Tcl_AppendResult(interp, "wrong # args: should be \"", argv[0], " tag string\"",
+                             (char *)NULL);
+            return TCL_ERROR;
+        }
+        if ((curTagPtr != NULL) && (curTagPtr->refCount == 0)) {
+            TclpFree((char *)curTagPtr);
+        }
+        curTagPtr = (MemTag *)TclpAlloc(TAG_SIZE(strlen(argv[2])));
+        curTagPtr->refCount = 0;
+        strcpy(curTagPtr->string, argv[2]);
+        return TCL_OK;
     }
-    if (strcmp(argv[1],"trace") == 0) {
+    if (strcmp(argv[1], "trace") == 0) {
         if (argc != 3) {
             goto bad_suboption;
-	}
-        alloc_tracing = (strcmp(argv[2],"on") == 0);
+        }
+        alloc_tracing = (strcmp(argv[2], "on") == 0);
         return TCL_OK;
     }
 
-    if (strcmp(argv[1],"trace_on_at_malloc") == 0) {
+    if (strcmp(argv[1], "trace_on_at_malloc") == 0) {
         if (argc != 3) {
             goto argError;
-	}
+        }
         if (Tcl_GetInt(interp, argv[2], &trace_on_at_malloc) != TCL_OK) {
-	    return TCL_ERROR;
-	}
-	return TCL_OK;
+            return TCL_ERROR;
+        }
+        return TCL_OK;
     }
-    if (strcmp(argv[1],"validate") == 0) {
+    if (strcmp(argv[1], "validate") == 0) {
         if (argc != 3) {
-	    goto bad_suboption;
-	}
-        validate_memory = (strcmp(argv[2],"on") == 0);
+            goto bad_suboption;
+        }
+        validate_memory = (strcmp(argv[2], "on") == 0);
         return TCL_OK;
     }
 
     Tcl_AppendResult(interp, "bad option \"", argv[1],
-	    "\": should be active, break_on_malloc, info, init, onexit, ",
-	    "tag, trace, trace_on_at_malloc, or validate", (char *) NULL);
+                     "\": should be active, break_on_malloc, info, init, onexit, ",
+                     "tag, trace, trace_on_at_malloc, or validate", (char *)NULL);
     return TCL_ERROR;
 
 argError:
-    Tcl_AppendResult(interp, "wrong # args: should be \"", argv[0],
-	    " ", argv[1], " count\"", (char *) NULL);
+    Tcl_AppendResult(interp, "wrong # args: should be \"", argv[0], " ", argv[1], " count\"",
+                     (char *)NULL);
     return TCL_ERROR;
 
 bad_suboption:
-    Tcl_AppendResult(interp, "wrong # args: should be \"", argv[0],
-	    " ", argv[1], " on|off\"", (char *) NULL);
+    Tcl_AppendResult(interp, "wrong # args: should be \"", argv[0], " ", argv[1], " on|off\"",
+                     (char *)NULL);
     return TCL_ERROR;
 }
 
@@ -888,13 +850,12 @@ bad_suboption:
  *----------------------------------------------------------------------
  */
 
-static int
-CheckmemCmd(ClientData clientData, Tcl_Interp * interp, int argc, CONST char * argv[])
+static int CheckmemCmd(ClientData clientData, Tcl_Interp *interp, int argc, CONST char *argv[])
 {
     if (argc != 2) {
-	Tcl_AppendResult(interp, "wrong # args: should be \"", argv[0],
-		" fileName\"", (char *) NULL);
-	return TCL_ERROR;
+        Tcl_AppendResult(interp, "wrong # args: should be \"", argv[0], " fileName\"",
+                         (char *)NULL);
+        return TCL_ERROR;
     }
     tclMemDumpFileName = dumpFile;
     strcpy(tclMemDumpFileName, argv[1]);
@@ -918,25 +879,20 @@ CheckmemCmd(ClientData clientData, Tcl_Interp * interp, int argc, CONST char * a
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_InitMemory(Tcl_Interp * interp)
+void Tcl_InitMemory(Tcl_Interp *interp)
 {
     TclInitDbCkalloc();
-    Tcl_CreateCommand (interp, "memory", MemoryCmd, (ClientData) NULL,
-	    (Tcl_CmdDeleteProc *) NULL);
-    Tcl_CreateCommand(interp, "checkmem", CheckmemCmd, (ClientData) 0,
-	    (Tcl_CmdDeleteProc *) NULL);
+    Tcl_CreateCommand(interp, "memory", MemoryCmd, (ClientData)NULL, (Tcl_CmdDeleteProc *)NULL);
+    Tcl_CreateCommand(interp, "checkmem", CheckmemCmd, (ClientData)0, (Tcl_CmdDeleteProc *)NULL);
 }
 
-
-#else	/* TCL_MEM_DEBUG */
+#else /* TCL_MEM_DEBUG */
 
 /* This is the !TCL_MEM_DEBUG case */
 
 #undef Tcl_InitMemory
 #undef Tcl_DumpActiveMemory
 #undef Tcl_ValidateAllMemory
-
 
 /*
  *----------------------------------------------------------------------
@@ -948,8 +904,7 @@ Tcl_InitMemory(Tcl_Interp * interp)
  *----------------------------------------------------------------------
  */
 
-char *
-Tcl_Alloc (unsigned int size)
+char *Tcl_Alloc(unsigned int size)
 {
     char *result;
 
@@ -964,17 +919,16 @@ Tcl_Alloc (unsigned int size)
      * a special pointer on failure, but we only check for NULL
      */
     if ((result == NULL) && size) {
-	panic("unable to alloc %u bytes", size);
+        panic("unable to alloc %u bytes", size);
     }
     return result;
 }
 
-char *
-Tcl_DbCkalloc(unsigned int size, CONST char * file, int line)
+char *Tcl_DbCkalloc(unsigned int size, CONST char *file, int line)
 {
     char *result;
 
-    result = (char *) TclpAlloc(size);
+    result = (char *)TclpAlloc(size);
 
     if ((result == NULL) && size) {
         fflush(stdout);
@@ -993,8 +947,7 @@ Tcl_DbCkalloc(unsigned int size, CONST char * file, int line)
  *----------------------------------------------------------------------
  */
 
-char *
-Tcl_AttemptAlloc (unsigned int size)
+char *Tcl_AttemptAlloc(unsigned int size)
 {
     char *result;
 
@@ -1002,15 +955,13 @@ Tcl_AttemptAlloc (unsigned int size)
     return result;
 }
 
-char *
-Tcl_AttemptDbCkalloc(unsigned int size, CONST char * file, int line)
+char *Tcl_AttemptDbCkalloc(unsigned int size, CONST char *file, int line)
 {
     char *result;
 
-    result = (char *) TclpAlloc(size);
+    result = (char *)TclpAlloc(size);
     return result;
 }
-
 
 /*
  *----------------------------------------------------------------------
@@ -1022,25 +973,23 @@ Tcl_AttemptDbCkalloc(unsigned int size, CONST char * file, int line)
  *----------------------------------------------------------------------
  */
 
-char *
-Tcl_Realloc(char * ptr, unsigned int size)
+char *Tcl_Realloc(char *ptr, unsigned int size)
 {
     char *result;
 
     result = TclpRealloc(ptr, size);
 
     if ((result == NULL) && size) {
-	panic("unable to realloc %u bytes", size);
+        panic("unable to realloc %u bytes", size);
     }
     return result;
 }
 
-char *
-Tcl_DbCkrealloc(char * ptr, unsigned int size, CONST char * file, int line)
+char *Tcl_DbCkrealloc(char *ptr, unsigned int size, CONST char *file, int line)
 {
     char *result;
 
-    result = (char *) TclpRealloc(ptr, size);
+    result = (char *)TclpRealloc(ptr, size);
 
     if ((result == NULL) && size) {
         fflush(stdout);
@@ -1059,8 +1008,7 @@ Tcl_DbCkrealloc(char * ptr, unsigned int size, CONST char * file, int line)
  *----------------------------------------------------------------------
  */
 
-char *
-Tcl_AttemptRealloc(char * ptr, unsigned int size)
+char *Tcl_AttemptRealloc(char *ptr, unsigned int size)
 {
     char *result;
 
@@ -1068,12 +1016,11 @@ Tcl_AttemptRealloc(char * ptr, unsigned int size)
     return result;
 }
 
-char *
-Tcl_AttemptDbCkrealloc(char * ptr, unsigned int size, CONST char * file, int line)
+char *Tcl_AttemptDbCkrealloc(char *ptr, unsigned int size, CONST char *file, int line)
 {
     char *result;
 
-    result = (char *) TclpRealloc(ptr, size);
+    result = (char *)TclpRealloc(ptr, size);
     return result;
 }
 
@@ -1088,14 +1035,12 @@ Tcl_AttemptDbCkrealloc(char * ptr, unsigned int size, CONST char * file, int lin
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_Free (char * ptr)
+void Tcl_Free(char *ptr)
 {
     TclpFree(ptr);
 }
 
-int
-Tcl_DbCkfree(char * ptr, CONST char * file, int line)
+int Tcl_DbCkfree(char *ptr, CONST char *file, int line)
 {
     TclpFree(ptr);
     return 0;
@@ -1110,29 +1055,22 @@ Tcl_DbCkfree(char * ptr, CONST char * file, int line)
  *
  *----------------------------------------------------------------------
  */
-	/* ARGSUSED */
-void
-Tcl_InitMemory(Tcl_Interp * interp)
-{
-}
+/* ARGSUSED */
+void Tcl_InitMemory(Tcl_Interp *interp)
+{}
 
-int
-Tcl_DumpActiveMemory(CONST char * fileName)
+int Tcl_DumpActiveMemory(CONST char *fileName)
 {
     return TCL_OK;
 }
 
-void
-Tcl_ValidateAllMemory(CONST char * file, int line)
-{
-}
+void Tcl_ValidateAllMemory(CONST char *file, int line)
+{}
 
-void
-TclDumpMemoryInfo(FILE * outFile)
-{
-}
+void TclDumpMemoryInfo(FILE *outFile)
+{}
 
-#endif	/* TCL_MEM_DEBUG */
+#endif /* TCL_MEM_DEBUG */
 
 /*
  *---------------------------------------------------------------------------
@@ -1154,19 +1092,18 @@ TclDumpMemoryInfo(FILE * outFile)
  *---------------------------------------------------------------------------
  */
 
-void
-TclFinalizeMemorySubsystem()
+void TclFinalizeMemorySubsystem()
 {
 #ifdef TCL_MEM_DEBUG
     if (tclMemDumpFileName != NULL) {
-	Tcl_DumpActiveMemory(tclMemDumpFileName);
+        Tcl_DumpActiveMemory(tclMemDumpFileName);
     } else if (onExitMemDumpFileName != NULL) {
-	Tcl_DumpActiveMemory(onExitMemDumpFileName);
+        Tcl_DumpActiveMemory(onExitMemDumpFileName);
     }
     Tcl_MutexLock(ckallocMutexPtr);
     if (curTagPtr != NULL) {
-	TclpFree((char *) curTagPtr);
-	curTagPtr = NULL;
+        TclpFree((char *)curTagPtr);
+        curTagPtr = NULL;
     }
     allocHead = NULL;
     Tcl_MutexUnlock(ckallocMutexPtr);

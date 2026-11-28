@@ -25,23 +25,19 @@ typedef struct PixelRep {
     int returnValue;
 } PixelRep;
 
-#define SIMPLE_PIXELREP(objPtr)                         \
-    (TclObjInternal(objPtr)->twoPtrValue.ptr2 == 0)
+#define SIMPLE_PIXELREP(objPtr) (TclObjInternal(objPtr)->twoPtrValue.ptr2 == 0)
 
-#define SET_SIMPLEPIXEL(objPtr, intval)                 \
-    TclObjInternal(objPtr)->twoPtrValue.ptr1 = (VOID *)(intptr_t)(intval);       \
+#define SET_SIMPLEPIXEL(objPtr, intval)                                                            \
+    TclObjInternal(objPtr)->twoPtrValue.ptr1 = (VOID *)(intptr_t)(intval);                         \
     TclObjInternal(objPtr)->twoPtrValue.ptr2 = 0
 
-#define GET_SIMPLEPIXEL(objPtr)                         \
-    ((int)(intptr_t) TclObjInternal(objPtr)->twoPtrValue.ptr1)
+#define GET_SIMPLEPIXEL(objPtr) ((int)(intptr_t)TclObjInternal(objPtr)->twoPtrValue.ptr1)
 
-#define SET_COMPLEXPIXEL(objPtr, repPtr)                \
-    TclObjInternal(objPtr)->twoPtrValue.ptr1 = 0;               \
-    TclObjInternal(objPtr)->twoPtrValue.ptr2 = (VOID *) repPtr
+#define SET_COMPLEXPIXEL(objPtr, repPtr)                                                           \
+    TclObjInternal(objPtr)->twoPtrValue.ptr1 = 0;                                                  \
+    TclObjInternal(objPtr)->twoPtrValue.ptr2 = (VOID *)repPtr
 
-#define GET_COMPLEXPIXEL(objPtr)                        \
-    ((PixelRep *) TclObjInternal(objPtr)->twoPtrValue.ptr2)
-
+#define GET_COMPLEXPIXEL(objPtr) ((PixelRep *)TclObjInternal(objPtr)->twoPtrValue.ptr2)
 
 /*
  * The following structure is the internal representation for mm objects.
@@ -60,9 +56,9 @@ typedef struct MMRep {
  * if tkwin is NULL or if mainPtr->deletionEpoch does not match epoch.
  */
 typedef struct WindowRep {
-    Tk_Window tkwin;            /* Cached window; NULL if not found */
-    TkMainInfo *mainPtr;        /* MainWindow associated with tkwin */
-    long epoch;                 /* Value of mainPtr->deletionEpoch at last
+    Tk_Window tkwin;     /* Cached window; NULL if not found */
+    TkMainInfo *mainPtr; /* MainWindow associated with tkwin */
+    long epoch;          /* Value of mainPtr->deletionEpoch at last
 				 * successful lookup.  */
 } WindowRep;
 
@@ -70,22 +66,16 @@ typedef struct WindowRep {
  * Prototypes for procedures defined later in this file:
  */
 
-static void             DupMMInternalRep _ANSI_ARGS_((Tcl_Obj *srcPtr,
-			    Tcl_Obj *copyPtr));
-static void             DupPixelInternalRep _ANSI_ARGS_((Tcl_Obj *srcPtr,
-			    Tcl_Obj *copyPtr));
-static void             DupWindowInternalRep _ANSI_ARGS_((Tcl_Obj *srcPtr,
-			    Tcl_Obj *copyPtr));
-static void             FreeMMInternalRep _ANSI_ARGS_((Tcl_Obj *objPtr));
-static void             FreePixelInternalRep _ANSI_ARGS_((Tcl_Obj *objPtr));
-static void             FreeWindowInternalRep _ANSI_ARGS_((Tcl_Obj *objPtr));
-static void             UpdateStringOfMM _ANSI_ARGS_((Tcl_Obj *objPtr));
-static int              SetMMFromAny _ANSI_ARGS_((Tcl_Interp *interp,
-			    Tcl_Obj *objPtr));
-static int              SetPixelFromAny _ANSI_ARGS_((Tcl_Interp *interp,
-			    Tcl_Obj *objPtr));
-static int              SetWindowFromAny _ANSI_ARGS_((Tcl_Interp *interp,
-			    Tcl_Obj *objPtr));
+static void DupMMInternalRep _ANSI_ARGS_((Tcl_Obj * srcPtr, Tcl_Obj *copyPtr));
+static void DupPixelInternalRep _ANSI_ARGS_((Tcl_Obj * srcPtr, Tcl_Obj *copyPtr));
+static void DupWindowInternalRep _ANSI_ARGS_((Tcl_Obj * srcPtr, Tcl_Obj *copyPtr));
+static void FreeMMInternalRep _ANSI_ARGS_((Tcl_Obj * objPtr));
+static void FreePixelInternalRep _ANSI_ARGS_((Tcl_Obj * objPtr));
+static void FreeWindowInternalRep _ANSI_ARGS_((Tcl_Obj * objPtr));
+static void UpdateStringOfMM _ANSI_ARGS_((Tcl_Obj * objPtr));
+static int SetMMFromAny _ANSI_ARGS_((Tcl_Interp * interp, Tcl_Obj *objPtr));
+static int SetPixelFromAny _ANSI_ARGS_((Tcl_Interp * interp, Tcl_Obj *objPtr));
+static int SetWindowFromAny _ANSI_ARGS_((Tcl_Interp * interp, Tcl_Obj *objPtr));
 
 /*
  * The following structure defines the implementation of the "pixel"
@@ -94,11 +84,11 @@ static int              SetWindowFromAny _ANSI_ARGS_((Tcl_Interp *interp,
  */
 
 static Tcl_ObjType pixelObjType = {
-    "pixel",                    /* name */
-    FreePixelInternalRep,       /* freeIntRepProc */
-    DupPixelInternalRep,        /* dupIntRepProc */
-    NULL,                       /* updateStringProc */
-    SetPixelFromAny             /* setFromAnyProc */
+    "pixel",              /* name */
+    FreePixelInternalRep, /* freeIntRepProc */
+    DupPixelInternalRep,  /* dupIntRepProc */
+    NULL,                 /* updateStringProc */
+    SetPixelFromAny       /* setFromAnyProc */
 };
 
 /*
@@ -108,11 +98,11 @@ static Tcl_ObjType pixelObjType = {
  */
 
 static Tcl_ObjType mmObjType = {
-    "mm",                       /* name */
-    FreeMMInternalRep,          /* freeIntRepProc */
-    DupMMInternalRep,           /* dupIntRepProc */
-    UpdateStringOfMM,           /* updateStringProc */
-    SetMMFromAny                /* setFromAnyProc */
+    "mm",              /* name */
+    FreeMMInternalRep, /* freeIntRepProc */
+    DupMMInternalRep,  /* dupIntRepProc */
+    UpdateStringOfMM,  /* updateStringProc */
+    SetMMFromAny       /* setFromAnyProc */
 };
 
 /*
@@ -121,14 +111,12 @@ static Tcl_ObjType mmObjType = {
  */
 
 static Tcl_ObjType windowObjType = {
-    "window",                           /* name */
-    FreeWindowInternalRep,              /* freeIntRepProc */
-    DupWindowInternalRep,               /* dupIntRepProc */
-    NULL,                               /* updateStringProc */
-    SetWindowFromAny                    /* setFromAnyProc */
+    "window",              /* name */
+    FreeWindowInternalRep, /* freeIntRepProc */
+    DupWindowInternalRep,  /* dupIntRepProc */
+    NULL,                  /* updateStringProc */
+    SetWindowFromAny       /* setFromAnyProc */
 };
-
-
 
 /*
  *----------------------------------------------------------------------
@@ -151,41 +139,38 @@ static Tcl_ObjType windowObjType = {
  *----------------------------------------------------------------------
  */
 
-int
-Tk_GetPixelsFromObj(Tcl_Interp * interp, Tk_Window tkwin, Tcl_Obj * objPtr, int * intPtr)
+int Tk_GetPixelsFromObj(Tcl_Interp *interp, Tk_Window tkwin, Tcl_Obj *objPtr, int *intPtr)
 {
     int result;
     double d;
     PixelRep *pixelPtr;
-    static double bias[] = {
-	1.0,    10.0,   25.4,   25.4 / 72.0
-    };
+    static double bias[] = { 1.0, 10.0, 25.4, 25.4 / 72.0 };
 
     if (objPtr->typePtr != &pixelObjType) {
-	result = SetPixelFromAny(interp, objPtr);
-	if (result != TCL_OK) {
-	    return result;
-	}
+        result = SetPixelFromAny(interp, objPtr);
+        if (result != TCL_OK) {
+            return result;
+        }
     }
 
     if (SIMPLE_PIXELREP(objPtr)) {
-	*intPtr = GET_SIMPLEPIXEL(objPtr);
+        *intPtr = GET_SIMPLEPIXEL(objPtr);
     } else {
-	pixelPtr = GET_COMPLEXPIXEL(objPtr);
-	if (pixelPtr->tkwin != tkwin) {
-	    d = pixelPtr->value;
-	    if (pixelPtr->units >= 0) {
-		d *= bias[pixelPtr->units] * WidthOfScreen(Tk_Screen(tkwin));
-		d /= WidthMMOfScreen(Tk_Screen(tkwin));
-	    }
-	    if (d < 0) {
-		pixelPtr->returnValue = (int) (d - 0.5);
-	    } else {
-		pixelPtr->returnValue = (int) (d + 0.5);
-	    }
-	    pixelPtr->tkwin = tkwin;
-	}
-	*intPtr = pixelPtr->returnValue;
+        pixelPtr = GET_COMPLEXPIXEL(objPtr);
+        if (pixelPtr->tkwin != tkwin) {
+            d = pixelPtr->value;
+            if (pixelPtr->units >= 0) {
+                d *= bias[pixelPtr->units] * WidthOfScreen(Tk_Screen(tkwin));
+                d /= WidthMMOfScreen(Tk_Screen(tkwin));
+            }
+            if (d < 0) {
+                pixelPtr->returnValue = (int)(d - 0.5);
+            } else {
+                pixelPtr->returnValue = (int)(d + 0.5);
+            }
+            pixelPtr->tkwin = tkwin;
+        }
+        *intPtr = pixelPtr->returnValue;
     }
     return TCL_OK;
 }
@@ -208,14 +193,13 @@ Tk_GetPixelsFromObj(Tcl_Interp * interp, Tk_Window tkwin, Tcl_Obj * objPtr, int 
  *----------------------------------------------------------------------
  */
 
-static void
-FreePixelInternalRep(Tcl_Obj * objPtr)
+static void FreePixelInternalRep(Tcl_Obj *objPtr)
 {
     PixelRep *pixelPtr;
 
     if (!SIMPLE_PIXELREP(objPtr)) {
-	pixelPtr = GET_COMPLEXPIXEL(objPtr);
-	ckfree((char *) pixelPtr);
+        pixelPtr = GET_COMPLEXPIXEL(objPtr);
+        ckfree((char *)pixelPtr);
     }
     SET_SIMPLEPIXEL(objPtr, 0);
     objPtr->typePtr = NULL;
@@ -239,23 +223,22 @@ FreePixelInternalRep(Tcl_Obj * objPtr)
  *----------------------------------------------------------------------
  */
 
-static void
-DupPixelInternalRep(register Tcl_Obj * srcObjPtr, register Tcl_Obj * copyObjPtr)
+static void DupPixelInternalRep(register Tcl_Obj *srcObjPtr, register Tcl_Obj *copyObjPtr)
 {
     PixelRep *oldPtr, *newPtr;
 
     copyObjPtr->typePtr = srcObjPtr->typePtr;
 
     if (SIMPLE_PIXELREP(srcObjPtr)) {
-	SET_SIMPLEPIXEL(copyObjPtr, GET_SIMPLEPIXEL(srcObjPtr));
+        SET_SIMPLEPIXEL(copyObjPtr, GET_SIMPLEPIXEL(srcObjPtr));
     } else {
-	oldPtr = GET_COMPLEXPIXEL(srcObjPtr);
-	newPtr = (PixelRep *) ckalloc(sizeof(PixelRep));
-	newPtr->value = oldPtr->value;
-	newPtr->units = oldPtr->units;
-	newPtr->tkwin = oldPtr->tkwin;
-	newPtr->returnValue = oldPtr->returnValue;
-	SET_COMPLEXPIXEL(copyObjPtr, newPtr);
+        oldPtr = GET_COMPLEXPIXEL(srcObjPtr);
+        newPtr = (PixelRep *)ckalloc(sizeof(PixelRep));
+        newPtr->value = oldPtr->value;
+        newPtr->units = oldPtr->units;
+        newPtr->tkwin = oldPtr->tkwin;
+        newPtr->returnValue = oldPtr->returnValue;
+        SET_COMPLEXPIXEL(copyObjPtr, newPtr);
     }
 }
 
@@ -279,8 +262,7 @@ DupPixelInternalRep(register Tcl_Obj * srcObjPtr, register Tcl_Obj * copyObjPtr)
  *----------------------------------------------------------------------
  */
 
-static int
-SetPixelFromAny(Tcl_Interp * interp, Tcl_Obj * objPtr)
+static int SetPixelFromAny(Tcl_Interp *interp, Tcl_Obj *objPtr)
 {
     Tcl_ObjType *typePtr;
     char *string, *rest;
@@ -292,45 +274,45 @@ SetPixelFromAny(Tcl_Interp * interp, Tcl_Obj * objPtr)
 
     d = strtod(string, &rest);
     if (rest == string) {
-	/*
+        /*
 	 * Must copy string before resetting the result in case a caller
 	 * is trying to convert the interpreter's result to pixels.
 	 */
 
-	char buf[100];
+        char buf[100];
 
-	error:
-	sprintf(buf, "bad screen distance \"%.50s\"", string);
-	Tcl_ResetResult(interp);
-	Tcl_AppendResult(interp, buf, NULL);
-	return TCL_ERROR;
+    error:
+        sprintf(buf, "bad screen distance \"%.50s\"", string);
+        Tcl_ResetResult(interp);
+        Tcl_AppendResult(interp, buf, NULL);
+        return TCL_ERROR;
     }
     while ((*rest != '\0') && isspace(UCHAR(*rest))) {
-	rest++;
+        rest++;
     }
     switch (*rest) {
-	case '\0':
-	    units = -1;
-	    break;
+    case '\0':
+        units = -1;
+        break;
 
-	case 'm':
-	    units = 0;
-	    break;
+    case 'm':
+        units = 0;
+        break;
 
-	case 'c':
-	    units = 1;
-	    break;
+    case 'c':
+        units = 1;
+        break;
 
-	case 'i':
-	    units = 2;
-	    break;
+    case 'i':
+        units = 2;
+        break;
 
-	case 'p':
-	    units = 3;
-	    break;
+    case 'p':
+        units = 3;
+        break;
 
-	default:
-	    goto error;
+    default:
+        goto error;
     }
 
     /*
@@ -339,21 +321,21 @@ SetPixelFromAny(Tcl_Interp * interp, Tcl_Obj * objPtr)
 
     typePtr = objPtr->typePtr;
     if ((typePtr != NULL) && (typePtr->freeIntRepProc != NULL)) {
-	(*typePtr->freeIntRepProc)(objPtr);
+        (*typePtr->freeIntRepProc)(objPtr);
     }
 
-    TclObjSetType(objPtr,&pixelObjType);
+    TclObjSetType(objPtr, &pixelObjType);
 
-    i = (int) d;
+    i = (int)d;
     if ((units < 0) && (i == d)) {
-	SET_SIMPLEPIXEL(objPtr, i);
+        SET_SIMPLEPIXEL(objPtr, i);
     } else {
-	pixelPtr = (PixelRep *) ckalloc(sizeof(PixelRep));
-	pixelPtr->value = d;
-	pixelPtr->units = units;
-	pixelPtr->tkwin = NULL;
-	pixelPtr->returnValue = i;
-	SET_COMPLEXPIXEL(objPtr, pixelPtr);
+        pixelPtr = (PixelRep *)ckalloc(sizeof(PixelRep));
+        pixelPtr->value = d;
+        pixelPtr->units = units;
+        pixelPtr->tkwin = NULL;
+        pixelPtr->returnValue = i;
+        SET_COMPLEXPIXEL(objPtr, pixelPtr);
     }
     return TCL_OK;
 }
@@ -379,34 +361,31 @@ SetPixelFromAny(Tcl_Interp * interp, Tcl_Obj * objPtr)
  *----------------------------------------------------------------------
  */
 
-int
-Tk_GetMMFromObj(Tcl_Interp * interp, Tk_Window tkwin, Tcl_Obj * objPtr, double * doublePtr)
+int Tk_GetMMFromObj(Tcl_Interp *interp, Tk_Window tkwin, Tcl_Obj *objPtr, double *doublePtr)
 {
     int result;
     double d;
     MMRep *mmPtr;
-    static double bias[] = {
-	10.0,   25.4,   1.0,    25.4 / 72.0
-    };
+    static double bias[] = { 10.0, 25.4, 1.0, 25.4 / 72.0 };
 
     if (objPtr->typePtr != &mmObjType) {
-	result = SetMMFromAny(interp, objPtr);
-	if (result != TCL_OK) {
-	    return result;
-	}
+        result = SetMMFromAny(interp, objPtr);
+        if (result != TCL_OK) {
+            return result;
+        }
     }
 
-    mmPtr = (MMRep *) objPtr->internalRep.otherValuePtr;
+    mmPtr = (MMRep *)objPtr->internalRep.otherValuePtr;
     if (mmPtr->tkwin != tkwin) {
-	d = mmPtr->value;
-	if (mmPtr->units == -1) {
-	    d /= WidthOfScreen(Tk_Screen(tkwin));
-	    d *= WidthMMOfScreen(Tk_Screen(tkwin));
-	} else {
-	    d *= bias[mmPtr->units];
-	}
-	mmPtr->tkwin = tkwin;
-	mmPtr->returnValue = d;
+        d = mmPtr->value;
+        if (mmPtr->units == -1) {
+            d /= WidthOfScreen(Tk_Screen(tkwin));
+            d *= WidthMMOfScreen(Tk_Screen(tkwin));
+        } else {
+            d *= bias[mmPtr->units];
+        }
+        mmPtr->tkwin = tkwin;
+        mmPtr->returnValue = d;
     }
     *doublePtr = mmPtr->returnValue;
 
@@ -431,10 +410,9 @@ Tk_GetMMFromObj(Tcl_Interp * interp, Tk_Window tkwin, Tcl_Obj * objPtr, double *
  *----------------------------------------------------------------------
  */
 
-static void
-FreeMMInternalRep(Tcl_Obj * objPtr)
+static void FreeMMInternalRep(Tcl_Obj *objPtr)
 {
-    ckfree((char *) objPtr->internalRep.otherValuePtr);
+    ckfree((char *)objPtr->internalRep.otherValuePtr);
     objPtr->internalRep.otherValuePtr = NULL;
     objPtr->typePtr = NULL;
 }
@@ -457,19 +435,18 @@ FreeMMInternalRep(Tcl_Obj * objPtr)
  *----------------------------------------------------------------------
  */
 
-static void
-DupMMInternalRep(register Tcl_Obj * srcObjPtr, register Tcl_Obj * copyObjPtr)
+static void DupMMInternalRep(register Tcl_Obj *srcObjPtr, register Tcl_Obj *copyObjPtr)
 {
     MMRep *oldPtr, *newPtr;
 
     copyObjPtr->typePtr = srcObjPtr->typePtr;
-    oldPtr = (MMRep *) srcObjPtr->internalRep.otherValuePtr;
-    newPtr = (MMRep *) ckalloc(sizeof(MMRep));
+    oldPtr = (MMRep *)srcObjPtr->internalRep.otherValuePtr;
+    newPtr = (MMRep *)ckalloc(sizeof(MMRep));
     newPtr->value = oldPtr->value;
     newPtr->units = oldPtr->units;
     newPtr->tkwin = oldPtr->tkwin;
     newPtr->returnValue = oldPtr->returnValue;
-    copyObjPtr->internalRep.otherValuePtr = (VOID *) newPtr;
+    copyObjPtr->internalRep.otherValuePtr = (VOID *)newPtr;
 }
 
 /*
@@ -492,24 +469,23 @@ DupMMInternalRep(register Tcl_Obj * srcObjPtr, register Tcl_Obj * copyObjPtr)
  *----------------------------------------------------------------------
  */
 
-static void
-UpdateStringOfMM(register Tcl_Obj * objPtr)
+static void UpdateStringOfMM(register Tcl_Obj *objPtr)
 {
 #ifndef _LANG
     MMRep *mmPtr;
     char buffer[TCL_DOUBLE_SPACE];
     register int len;
 
-    mmPtr = (MMRep *) objPtr->internalRep.otherValuePtr;
+    mmPtr = (MMRep *)objPtr->internalRep.otherValuePtr;
     /* assert( mmPtr->units == -1 && objPtr->bytes == NULL ); */
     if ((mmPtr->units != -1) || (objPtr->bytes != NULL)) {
-	panic("UpdateStringOfMM: false precondition");
+        panic("UpdateStringOfMM: false precondition");
     }
 
-    Tcl_PrintDouble((Tcl_Interp *) NULL, mmPtr->value, buffer);
+    Tcl_PrintDouble((Tcl_Interp *)NULL, mmPtr->value, buffer);
     len = strlen(buffer);
 
-    objPtr->bytes = (char *) ckalloc((unsigned) len + 1);
+    objPtr->bytes = (char *)ckalloc((unsigned)len + 1);
     strcpy(objPtr->bytes, buffer);
     objPtr->length = len;
 #else
@@ -538,8 +514,7 @@ UpdateStringOfMM(register Tcl_Obj * objPtr)
  *----------------------------------------------------------------------
  */
 
-static int
-SetMMFromAny(Tcl_Interp * interp, Tcl_Obj * objPtr)
+static int SetMMFromAny(Tcl_Interp *interp, Tcl_Obj *objPtr)
 {
     Tcl_ObjType *typePtr;
     char *string, *rest;
@@ -551,75 +526,74 @@ SetMMFromAny(Tcl_Interp * interp, Tcl_Obj * objPtr)
     static Tcl_ObjType *tclIntObjType = NULL;
 
     if (tclDoubleObjType == NULL) {
-	/*
+        /*
 	 * Cache the object types for comaprison below.
 	 * This allows optimized checks for standard cases.
 	 */
 
-	tclDoubleObjType = Tcl_GetObjType("double");
-	tclIntObjType    = Tcl_GetObjType("int");
+        tclDoubleObjType = Tcl_GetObjType("double");
+        tclIntObjType = Tcl_GetObjType("int");
     }
 
     if (objPtr->typePtr == tclDoubleObjType) {
-	Tcl_GetDoubleFromObj(interp, objPtr, &d);
-	units = -1;
+        Tcl_GetDoubleFromObj(interp, objPtr, &d);
+        units = -1;
     } else if (objPtr->typePtr == tclIntObjType) {
-	Tcl_GetIntFromObj(interp, objPtr, &units);
-	d = (double) units;
-	units = -1;
+        Tcl_GetIntFromObj(interp, objPtr, &units);
+        d = (double)units;
+        units = -1;
 
-	/*
+        /*
 	 * In the case of ints, we need to ensure that a valid
 	 * string exists in order for int-but-not-string objects
 	 * to be converted back to ints again from mm obj types.
 	 */
-	(void) Tcl_GetStringFromObj(objPtr, NULL);
+        (void)Tcl_GetStringFromObj(objPtr, NULL);
     } else {
-	/*
+        /*
 	 * It wasn't a known int or double, so parse it.
 	 */
 
-	string = Tcl_GetStringFromObj(objPtr, NULL);
+        string = Tcl_GetStringFromObj(objPtr, NULL);
 
-	d = strtod(string, &rest);
-	if (rest == string) {
-	    /*
+        d = strtod(string, &rest);
+        if (rest == string) {
+            /*
 	     * Must copy string before resetting the result in case a caller
 	     * is trying to convert the interpreter's result to mms.
 	     */
 
-	    error:
-	    Tcl_AppendResult(interp, "bad screen distance \"", string,
-		    "\"", (char *) NULL);
-	    return TCL_ERROR;
-	}
-	while ((*rest != '\0') && isspace(UCHAR(*rest))) {
-	    rest++;
-	}
-	switch (*rest) {
-	    case '\0':
-		units = -1;
-		break;
+        error:
+            Tcl_AppendResult(interp, "bad screen distance \"", string, "\"", (char *)NULL);
+            return TCL_ERROR;
+        }
+        while ((*rest != '\0') && isspace(UCHAR(*rest))) {
+            rest++;
+        }
+        switch (*rest) {
+        case '\0':
+            units = -1;
+            break;
 
-	    case 'c':
-		units = 0;
-		break;
+        case 'c':
+            units = 0;
+            break;
 
-	    case 'i':
-		units = 1;
-		break;
+        case 'i':
+            units = 1;
+            break;
 
-	    case 'm':
-		units = 2;
-		break;
+        case 'm':
+            units = 2;
+            break;
 
-	    case 'p':
-		units = 3;
-		break;
+        case 'p':
+            units = 3;
+            break;
 
-	    default:
-		goto error;
-	}
+        default:
+            goto error;
+        }
     }
 
     /*
@@ -628,18 +602,18 @@ SetMMFromAny(Tcl_Interp * interp, Tcl_Obj * objPtr)
 
     typePtr = objPtr->typePtr;
     if ((typePtr != NULL) && (typePtr->freeIntRepProc != NULL)) {
-	(*typePtr->freeIntRepProc)(objPtr);
+        (*typePtr->freeIntRepProc)(objPtr);
     }
 
-    objPtr->typePtr     = &mmObjType;
+    objPtr->typePtr = &mmObjType;
 
-    mmPtr               = (MMRep *) ckalloc(sizeof(MMRep));
-    mmPtr->value        = d;
-    mmPtr->units        = units;
-    mmPtr->tkwin        = NULL;
-    mmPtr->returnValue  = d;
+    mmPtr = (MMRep *)ckalloc(sizeof(MMRep));
+    mmPtr->value = d;
+    mmPtr->units = units;
+    mmPtr->tkwin = NULL;
+    mmPtr->returnValue = d;
 
-    objPtr->internalRep.otherValuePtr = (VOID *) mmPtr;
+    objPtr->internalRep.otherValuePtr = (VOID *)mmPtr;
 
     return TCL_OK;
 }
@@ -665,8 +639,7 @@ SetMMFromAny(Tcl_Interp * interp, Tcl_Obj * objPtr)
  *----------------------------------------------------------------------
  */
 
-int
-TkGetWindowFromObj(Tcl_Interp * interp, Tk_Window tkwin, Tcl_Obj * objPtr, Tk_Window * windowPtr)
+int TkGetWindowFromObj(Tcl_Interp *interp, Tk_Window tkwin, Tcl_Obj *objPtr, Tk_Window *windowPtr)
 {
     TkMainInfo *mainPtr = ((TkWindow *)tkwin)->mainPtr;
     register WindowRep *winPtr;
@@ -674,28 +647,24 @@ TkGetWindowFromObj(Tcl_Interp * interp, Tk_Window tkwin, Tcl_Obj * objPtr, Tk_Wi
 
     result = Tcl_ConvertToType(interp, objPtr, &windowObjType);
     if (result != TCL_OK) {
-	return result;
+        return result;
     }
 
-    winPtr = (WindowRep *) objPtr->internalRep.otherValuePtr;
-    if (    winPtr->tkwin == NULL
-	 || winPtr->mainPtr == NULL
-	 || winPtr->mainPtr != mainPtr
-	 || winPtr->epoch != mainPtr->deletionEpoch)
-    {
-	/* Cache is invalid.
+    winPtr = (WindowRep *)objPtr->internalRep.otherValuePtr;
+    if (winPtr->tkwin == NULL || winPtr->mainPtr == NULL || winPtr->mainPtr != mainPtr ||
+        winPtr->epoch != mainPtr->deletionEpoch) {
+        /* Cache is invalid.
 	 */
-	winPtr->tkwin = Tk_NameToWindow(interp,
-		Tcl_GetStringFromObj(objPtr, NULL), tkwin);
-	winPtr->mainPtr = mainPtr;
-	winPtr->epoch = mainPtr ? mainPtr->deletionEpoch : 0;
+        winPtr->tkwin = Tk_NameToWindow(interp, Tcl_GetStringFromObj(objPtr, NULL), tkwin);
+        winPtr->mainPtr = mainPtr;
+        winPtr->epoch = mainPtr ? mainPtr->deletionEpoch : 0;
     }
 
     *windowPtr = winPtr->tkwin;
 
     if (winPtr->tkwin == NULL) {
-	/* ASSERT: Tk_NameToWindow has left error message in interp */
-	return TCL_ERROR;
+        /* ASSERT: Tk_NameToWindow has left error message in interp */
+        return TCL_ERROR;
     }
     return TCL_OK;
 }
@@ -719,8 +688,7 @@ TkGetWindowFromObj(Tcl_Interp * interp, Tk_Window tkwin, Tcl_Obj * objPtr, Tk_Wi
  *----------------------------------------------------------------------
  */
 
-static int
-SetWindowFromAny(Tcl_Interp * interp, register Tcl_Obj * objPtr)
+static int SetWindowFromAny(Tcl_Interp *interp, register Tcl_Obj *objPtr)
 {
     Tcl_ObjType *typePtr;
     WindowRep *winPtr;
@@ -732,16 +700,16 @@ SetWindowFromAny(Tcl_Interp * interp, register Tcl_Obj * objPtr)
     Tcl_GetStringFromObj(objPtr, NULL);
     typePtr = objPtr->typePtr;
     if ((typePtr != NULL) && (typePtr->freeIntRepProc != NULL)) {
-	(*typePtr->freeIntRepProc)(objPtr);
+        (*typePtr->freeIntRepProc)(objPtr);
     }
 
-    winPtr = (WindowRep *) ckalloc(sizeof(WindowRep));
+    winPtr = (WindowRep *)ckalloc(sizeof(WindowRep));
     winPtr->tkwin = NULL;
     winPtr->mainPtr = NULL;
     winPtr->epoch = 0;
 
-    objPtr->internalRep.otherValuePtr = (VOID*)winPtr;
-    TclObjSetType(objPtr,&windowObjType);
+    objPtr->internalRep.otherValuePtr = (VOID *)winPtr;
+    TclObjSetType(objPtr, &windowObjType);
 
     return TCL_OK;
 }
@@ -764,13 +732,12 @@ SetWindowFromAny(Tcl_Interp * interp, register Tcl_Obj * objPtr)
  *----------------------------------------------------------------------
  */
 
-static void
-DupWindowInternalRep(register Tcl_Obj * srcObjPtr, register Tcl_Obj * copyObjPtr)
+static void DupWindowInternalRep(register Tcl_Obj *srcObjPtr, register Tcl_Obj *copyObjPtr)
 {
     register WindowRep *oldPtr, *newPtr;
 
     oldPtr = srcObjPtr->internalRep.otherValuePtr;
-    newPtr = (WindowRep *) ckalloc(sizeof(WindowRep));
+    newPtr = (WindowRep *)ckalloc(sizeof(WindowRep));
     newPtr->tkwin = oldPtr->tkwin;
     newPtr->mainPtr = oldPtr->mainPtr;
     newPtr->epoch = oldPtr->epoch;
@@ -796,10 +763,9 @@ DupWindowInternalRep(register Tcl_Obj * srcObjPtr, register Tcl_Obj * copyObjPtr
  *----------------------------------------------------------------------
  */
 
-static void
-FreeWindowInternalRep(Tcl_Obj * objPtr)
+static void FreeWindowInternalRep(Tcl_Obj *objPtr)
 {
-    ckfree((char *) objPtr->internalRep.otherValuePtr);
+    ckfree((char *)objPtr->internalRep.otherValuePtr);
     objPtr->internalRep.otherValuePtr = NULL;
     objPtr->typePtr = NULL;
 }
@@ -821,8 +787,7 @@ FreeWindowInternalRep(Tcl_Obj * objPtr)
  *----------------------------------------------------------------------
  */
 
-void
-TkRegisterObjTypes()
+void TkRegisterObjTypes()
 {
     Tcl_RegisterObjType(&tkBorderObjType);
     Tcl_RegisterObjType(&tkBitmapObjType);
@@ -835,5 +800,3 @@ TkRegisterObjTypes()
     Tcl_RegisterObjType(&tkStateKeyObjType);
     Tcl_RegisterObjType(&windowObjType);
 }
-
-

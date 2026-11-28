@@ -16,8 +16,7 @@
 #include "tixPort.h"
 #include "tixUnixInt.h"
 
-int
-TixpSetWindowParent(Tcl_Interp * interp, Tk_Window tkwin, Tk_Window newParent, int parentId)
+int TixpSetWindowParent(Tcl_Interp *interp, Tk_Window tkwin, Tk_Window newParent, int parentId)
 {
     return TCL_OK;
 }

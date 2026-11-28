@@ -22,7 +22,7 @@
  */
 
 extern int matherr();
-int *tclDummyMathPtr = (int *) matherr;
+int *tclDummyMathPtr = (int *)matherr;
 
 /*
  *----------------------------------------------------------------------
@@ -41,11 +41,10 @@ int *tclDummyMathPtr = (int *) matherr;
  *----------------------------------------------------------------------
  */
 
-int
-main(int argc, char ** argv)
+int main(int argc, char **argv)
 {
     Tk_Main(argc, argv, Tcl_AppInit);
-    return 0;			/* Needed only to prevent compiler warning. */
+    return 0; /* Needed only to prevent compiler warning. */
 }
 
 /*
@@ -67,19 +66,18 @@ main(int argc, char ** argv)
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_AppInit(Tcl_Interp * interp)
+int Tcl_AppInit(Tcl_Interp *interp)
 {
     Tk_Window main;
 
     if (Tcl_Init(interp) == TCL_ERROR) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
     if (Tk_Init(interp) == TCL_ERROR) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
     if (Tix_Init(interp) == TCL_ERROR) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
 
     /*

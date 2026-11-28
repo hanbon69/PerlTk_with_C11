@@ -4,7 +4,7 @@ use strict;
 use Test::More;
 use Tk;
 
-if ($^O eq 'MSWin32' || $^O eq 'cygwin') {
+if ( $^O eq 'MSWin32' || $^O eq 'cygwin' ) {
     print "1..0 # skip No real fork on Windows-like systems\n";
     exit;
 }
@@ -12,16 +12,18 @@ if ($^O eq 'MSWin32' || $^O eq 'cygwin') {
 plan tests => 3;
 
 my $mw = tkinit;
-$mw->geometry("+10+10");
-ok Tk::IsParentProcess(), 'This is the parent';
-pipe(my($rdr,$wtr));
-if (fork == 0) {
+$mw->geometry ("+10+10");
+ok Tk::IsParentProcess (), 'This is the parent';
+pipe( my ( $rdr, $wtr ) );
+if ( fork == 0 ) {
     close $rdr;
-    select $wtr; $| = 1; select STDOUT; # autoflush, needed because of POSIX::_exit
-    print $wtr (Tk::IsParentProcess() ? 'parent' : 'child'), "\n";
+    select $wtr;
+    $| = 1;
+    select STDOUT;    # autoflush, needed because of POSIX::_exit
+    print $wtr ( Tk::IsParentProcess () ? 'parent' : 'child' ), "\n";
     print "# Child $$\n";
     require POSIX;
-    POSIX::_exit(0);
+    POSIX::_exit (0);
 }
 else {
     close $wtr;
@@ -29,7 +31,8 @@ else {
 }
 my $child_result = <$rdr>;
 like $child_result, qr{^child}, 'Child is not the parent process';
-# Pause to allow child to exit, and to collect the 
+
+# Pause to allow child to exit, and to collect the
 select undef, undef, undef, 0.5;
 $mw->update;
 pass 'No segfaults';

@@ -26,29 +26,26 @@
  */
 
 typedef struct {
-    CONST char *source;         /* Cursor bits. */
-    CONST char *mask;           /* Mask bits. */
-    int width, height;          /* Dimensions of cursor (and data
+    CONST char *source; /* Cursor bits. */
+    CONST char *mask;   /* Mask bits. */
+    int width, height;  /* Dimensions of cursor (and data
 				 * and mask). */
-    int xHot, yHot;             /* Location of cursor hot-spot. */
-    Tk_Uid fg, bg;              /* Colors for cursor. */
-    Display *display;           /* Display on which cursor will be used. */
+    int xHot, yHot;     /* Location of cursor hot-spot. */
+    Tk_Uid fg, bg;      /* Colors for cursor. */
+    Display *display;   /* Display on which cursor will be used. */
 } DataKey;
 
 /*
  * Forward declarations for procedures defined in this file:
  */
 
-static void             CursorInit _ANSI_ARGS_((TkDisplay *dispPtr));
-static void             DupCursorObjProc _ANSI_ARGS_((Tcl_Obj *srcObjPtr,
-			    Tcl_Obj *dupObjPtr));
-static void             FreeCursor _ANSI_ARGS_((TkCursor *cursorPtr));
-static void             FreeCursorObjProc _ANSI_ARGS_((Tcl_Obj *objPtr));
-static TkCursor *       TkcGetCursor _ANSI_ARGS_((Tcl_Interp *interp,
-			    Tk_Window tkwin, CONST char *name));
-static TkCursor *       GetCursorFromObj _ANSI_ARGS_((Tk_Window tkwin,
-			    Tcl_Obj *objPtr));
-static void             InitCursorObj _ANSI_ARGS_((Tcl_Obj *objPtr));
+static void CursorInit _ANSI_ARGS_((TkDisplay * dispPtr));
+static void DupCursorObjProc _ANSI_ARGS_((Tcl_Obj * srcObjPtr, Tcl_Obj *dupObjPtr));
+static void FreeCursor _ANSI_ARGS_((TkCursor * cursorPtr));
+static void FreeCursorObjProc _ANSI_ARGS_((Tcl_Obj * objPtr));
+static TkCursor *TkcGetCursor _ANSI_ARGS_((Tcl_Interp * interp, Tk_Window tkwin, CONST char *name));
+static TkCursor *GetCursorFromObj _ANSI_ARGS_((Tk_Window tkwin, Tcl_Obj *objPtr));
+static void InitCursorObj _ANSI_ARGS_((Tcl_Obj * objPtr));
 
 /*
  * The following structure defines the implementation of the "cursor" Tcl
@@ -59,11 +56,11 @@ static void             InitCursorObj _ANSI_ARGS_((Tcl_Obj *objPtr));
  */
 
 Tcl_ObjType tkCursorObjType = {
-    "cursor",                   /* name */
-    FreeCursorObjProc,          /* freeIntRepProc */
-    DupCursorObjProc,           /* dupIntRepProc */
-    NULL,                       /* updateStringProc */
-    NULL                        /* setFromAnyProc */
+    "cursor",          /* name */
+    FreeCursorObjProc, /* freeIntRepProc */
+    DupCursorObjProc,  /* dupIntRepProc */
+    NULL,              /* updateStringProc */
+    NULL               /* setFromAnyProc */
 };
 
 /*
@@ -91,15 +88,14 @@ Tcl_ObjType tkCursorObjType = {
  *----------------------------------------------------------------------
  */
 
-Tk_Cursor
-Tk_AllocCursorFromObj(Tcl_Interp * interp, Tk_Window tkwin, Tcl_Obj * objPtr)
+Tk_Cursor Tk_AllocCursorFromObj(Tcl_Interp *interp, Tk_Window tkwin, Tcl_Obj *objPtr)
 {
     TkCursor *cursorPtr;
 
     if (TclObjGetType(objPtr) != &tkCursorObjType) {
-	InitCursorObj(objPtr);
+        InitCursorObj(objPtr);
     }
-    cursorPtr = (TkCursor *) TclObjInternal(objPtr)->twoPtrValue.ptr1;
+    cursorPtr = (TkCursor *)TclObjInternal(objPtr)->twoPtrValue.ptr1;
 
     /*
      * If the object currently points to a TkCursor, see if it's the
@@ -107,17 +103,17 @@ Tk_AllocCursorFromObj(Tcl_Interp * interp, Tk_Window tkwin, Tcl_Obj * objPtr)
      */
 
     if (cursorPtr != NULL) {
-	if (cursorPtr->resourceRefCount == 0) {
-	    /*
+        if (cursorPtr->resourceRefCount == 0) {
+            /*
 	     * This is a stale reference: it refers to a TkCursor that's
 	     * no longer in use.  Clear the reference.
 	     */
-	    FreeCursorObjProc(objPtr);
-	    cursorPtr = NULL;
-	} else if (Tk_Display(tkwin) == cursorPtr->display) {
-	    cursorPtr->resourceRefCount++;
-	    return cursorPtr->cursor;
-	}
+            FreeCursorObjProc(objPtr);
+            cursorPtr = NULL;
+        } else if (Tk_Display(tkwin) == cursorPtr->display) {
+            cursorPtr->resourceRefCount++;
+            return cursorPtr->cursor;
+        }
     }
 
     /*
@@ -127,18 +123,16 @@ Tk_AllocCursorFromObj(Tcl_Interp * interp, Tk_Window tkwin, Tcl_Obj * objPtr)
      */
 
     if (cursorPtr != NULL) {
-	TkCursor *firstCursorPtr =
-		(TkCursor *) Tcl_GetHashValue(cursorPtr->hashPtr);
-	FreeCursorObjProc(objPtr);
-	for (cursorPtr = firstCursorPtr;  cursorPtr != NULL;
-		cursorPtr = cursorPtr->nextPtr) {
-	    if (Tk_Display(tkwin) == cursorPtr->display) {
-		cursorPtr->resourceRefCount++;
-		cursorPtr->objRefCount++;
-		TclObjInternal(objPtr)->twoPtrValue.ptr1 = (VOID *) cursorPtr;
-		return cursorPtr->cursor;
-	    }
-	}
+        TkCursor *firstCursorPtr = (TkCursor *)Tcl_GetHashValue(cursorPtr->hashPtr);
+        FreeCursorObjProc(objPtr);
+        for (cursorPtr = firstCursorPtr; cursorPtr != NULL; cursorPtr = cursorPtr->nextPtr) {
+            if (Tk_Display(tkwin) == cursorPtr->display) {
+                cursorPtr->resourceRefCount++;
+                cursorPtr->objRefCount++;
+                TclObjInternal(objPtr)->twoPtrValue.ptr1 = (VOID *)cursorPtr;
+                return cursorPtr->cursor;
+            }
+        }
     }
 
     /*
@@ -146,12 +140,12 @@ Tk_AllocCursorFromObj(Tcl_Interp * interp, Tk_Window tkwin, Tcl_Obj * objPtr)
      */
 
     cursorPtr = TkcGetCursor(interp, tkwin, Tcl_GetString(objPtr));
-    objPtr->internalRep.twoPtrValue.ptr1 = (VOID *) cursorPtr;
+    objPtr->internalRep.twoPtrValue.ptr1 = (VOID *)cursorPtr;
     if (cursorPtr == NULL) {
-	return None;
+        return None;
     } else {
-	cursorPtr->objRefCount++;
-	return cursorPtr->cursor;
+        cursorPtr->objRefCount++;
+        return cursorPtr->cursor;
     }
 }
 
@@ -180,12 +174,11 @@ Tk_AllocCursorFromObj(Tcl_Interp * interp, Tk_Window tkwin, Tcl_Obj * objPtr)
  *----------------------------------------------------------------------
  */
 
-Tk_Cursor
-Tk_GetCursor(Tcl_Interp * interp, Tk_Window tkwin, Tk_Uid string)
+Tk_Cursor Tk_GetCursor(Tcl_Interp *interp, Tk_Window tkwin, Tk_Uid string)
 {
     TkCursor *cursorPtr = TkcGetCursor(interp, tkwin, string);
     if (cursorPtr == NULL) {
-	return None;
+        return None;
     }
     return cursorPtr->cursor;
 }
@@ -217,41 +210,38 @@ Tk_GetCursor(Tcl_Interp * interp, Tk_Window tkwin, Tk_Uid string)
  *----------------------------------------------------------------------
  */
 
-static TkCursor *
-TkcGetCursor(Tcl_Interp * interp, Tk_Window tkwin, CONST char * string)
+static TkCursor *TkcGetCursor(Tcl_Interp *interp, Tk_Window tkwin, CONST char *string)
 {
     Tcl_HashEntry *nameHashPtr;
     register TkCursor *cursorPtr;
     TkCursor *existingCursorPtr = NULL;
     int new;
-    TkDisplay *dispPtr = ((TkWindow *) tkwin)->dispPtr;
+    TkDisplay *dispPtr = ((TkWindow *)tkwin)->dispPtr;
 
     if (!dispPtr->cursorInit) {
-	CursorInit(dispPtr);
+        CursorInit(dispPtr);
     }
 
-    nameHashPtr = Tcl_CreateHashEntry(&dispPtr->cursorNameTable,
-	    string, &new);
+    nameHashPtr = Tcl_CreateHashEntry(&dispPtr->cursorNameTable, string, &new);
     if (!new) {
-	existingCursorPtr = (TkCursor *) Tcl_GetHashValue(nameHashPtr);
-	for (cursorPtr = existingCursorPtr; cursorPtr != NULL;
-		cursorPtr = cursorPtr->nextPtr) {
-	    if (Tk_Display(tkwin) == cursorPtr->display) {
-		cursorPtr->resourceRefCount++;
-		return cursorPtr;
-	    }
-	}
+        existingCursorPtr = (TkCursor *)Tcl_GetHashValue(nameHashPtr);
+        for (cursorPtr = existingCursorPtr; cursorPtr != NULL; cursorPtr = cursorPtr->nextPtr) {
+            if (Tk_Display(tkwin) == cursorPtr->display) {
+                cursorPtr->resourceRefCount++;
+                return cursorPtr;
+            }
+        }
     } else {
-	existingCursorPtr = NULL;
+        existingCursorPtr = NULL;
     }
 
     cursorPtr = TkGetCursorByName(interp, tkwin, string);
 
     if (cursorPtr == NULL) {
-	if (new) {
-	    Tcl_DeleteHashEntry(nameHashPtr);
-	}
-	return NULL;
+        if (new) {
+            Tcl_DeleteHashEntry(nameHashPtr);
+        }
+        return NULL;
     }
 
     /*
@@ -264,10 +254,10 @@ TkcGetCursor(Tcl_Interp * interp, Tk_Window tkwin, CONST char * string)
     cursorPtr->otherTable = &dispPtr->cursorNameTable;
     cursorPtr->hashPtr = nameHashPtr;
     cursorPtr->nextPtr = existingCursorPtr;
-    cursorPtr->idHashPtr = Tcl_CreateHashEntry(&dispPtr->cursorIdTable,
-	    (char *) cursorPtr->cursor, &new);
+    cursorPtr->idHashPtr =
+        Tcl_CreateHashEntry(&dispPtr->cursorIdTable, (char *)cursorPtr->cursor, &new);
     if (!new) {
-	panic("cursor already registered in Tk_GetCursor");
+        panic("cursor already registered in Tk_GetCursor");
     }
     Tcl_SetHashValue(nameHashPtr, cursorPtr);
     Tcl_SetHashValue(cursorPtr->idHashPtr, cursorPtr);
@@ -300,28 +290,25 @@ TkcGetCursor(Tcl_Interp * interp, Tk_Window tkwin, CONST char * string)
  *----------------------------------------------------------------------
  */
 
-Tk_Cursor
-Tk_GetCursorFromData(interp, tkwin, source, mask, width, height,
-	xHot, yHot, fg, bg)
-    Tcl_Interp *interp;         /* Interpreter to use for error reporting. */
-    Tk_Window tkwin;            /* Window in which cursor will be used. */
-    CONST char *source;         /* Bitmap data for cursor shape. */
-    CONST char *mask;           /* Bitmap data for cursor mask. */
-    int width, height;          /* Dimensions of cursor. */
-    int xHot, yHot;             /* Location of hot-spot in cursor. */
-    Tk_Uid fg;                  /* Foreground color for cursor. */
-    Tk_Uid bg;                  /* Background color for cursor. */
+Tk_Cursor Tk_GetCursorFromData(interp, tkwin, source, mask, width, height, xHot, yHot, fg, bg)
+Tcl_Interp *interp; /* Interpreter to use for error reporting. */
+Tk_Window tkwin;    /* Window in which cursor will be used. */
+CONST char *source; /* Bitmap data for cursor shape. */
+CONST char *mask;   /* Bitmap data for cursor mask. */
+int width, height;  /* Dimensions of cursor. */
+int xHot, yHot;     /* Location of hot-spot in cursor. */
+Tk_Uid fg;          /* Foreground color for cursor. */
+Tk_Uid bg;          /* Background color for cursor. */
 {
     DataKey dataKey;
     Tcl_HashEntry *dataHashPtr;
     register TkCursor *cursorPtr;
     int new;
     XColor fgColor, bgColor;
-    TkDisplay *dispPtr = ((TkWindow *) tkwin)->dispPtr;
-
+    TkDisplay *dispPtr = ((TkWindow *)tkwin)->dispPtr;
 
     if (!dispPtr->cursorInit) {
-	CursorInit(dispPtr);
+        CursorInit(dispPtr);
     }
 
     dataKey.source = source;
@@ -333,12 +320,11 @@ Tk_GetCursorFromData(interp, tkwin, source, mask, width, height,
     dataKey.fg = fg;
     dataKey.bg = bg;
     dataKey.display = Tk_Display(tkwin);
-    dataHashPtr = Tcl_CreateHashEntry(&dispPtr->cursorDataTable,
-	    (char *) &dataKey, &new);
+    dataHashPtr = Tcl_CreateHashEntry(&dispPtr->cursorDataTable, (char *)&dataKey, &new);
     if (!new) {
-	cursorPtr = (TkCursor *) Tcl_GetHashValue(dataHashPtr);
-	cursorPtr->resourceRefCount++;
-	return cursorPtr->cursor;
+        cursorPtr = (TkCursor *)Tcl_GetHashValue(dataHashPtr);
+        cursorPtr->resourceRefCount++;
+        return cursorPtr->cursor;
     }
 
     /*
@@ -347,39 +333,37 @@ Tk_GetCursorFromData(interp, tkwin, source, mask, width, height,
      */
 
     if (XParseColor(dataKey.display, Tk_Colormap(tkwin), fg, &fgColor) == 0) {
-	Tcl_AppendResult(interp, "invalid color name \"", fg, "\"",
-		(char *) NULL);
-	goto error;
+        Tcl_AppendResult(interp, "invalid color name \"", fg, "\"", (char *)NULL);
+        goto error;
     }
     if (XParseColor(dataKey.display, Tk_Colormap(tkwin), bg, &bgColor) == 0) {
-	Tcl_AppendResult(interp, "invalid color name \"", bg, "\"",
-		(char *) NULL);
-	goto error;
+        Tcl_AppendResult(interp, "invalid color name \"", bg, "\"", (char *)NULL);
+        goto error;
     }
 
-    cursorPtr = TkCreateCursorFromData(tkwin, source, mask, width, height,
-	    xHot, yHot, fgColor, bgColor);
+    cursorPtr =
+        TkCreateCursorFromData(tkwin, source, mask, width, height, xHot, yHot, fgColor, bgColor);
 
     if (cursorPtr == NULL) {
-	goto error;
+        goto error;
     }
 
     cursorPtr->resourceRefCount = 1;
     cursorPtr->otherTable = &dispPtr->cursorDataTable;
     cursorPtr->hashPtr = dataHashPtr;
     cursorPtr->objRefCount = 0;
-    cursorPtr->idHashPtr = Tcl_CreateHashEntry(&dispPtr->cursorIdTable,
-	    (char *) cursorPtr->cursor, &new);
+    cursorPtr->idHashPtr =
+        Tcl_CreateHashEntry(&dispPtr->cursorIdTable, (char *)cursorPtr->cursor, &new);
     cursorPtr->nextPtr = NULL;
 
     if (!new) {
-	panic("cursor already registered in Tk_GetCursorFromData");
+        panic("cursor already registered in Tk_GetCursorFromData");
     }
     Tcl_SetHashValue(dataHashPtr, cursorPtr);
     Tcl_SetHashValue(cursorPtr->idHashPtr, cursorPtr);
     return cursorPtr->cursor;
 
-    error:
+error:
     Tcl_DeleteHashEntry(dataHashPtr);
     return None;
 }
@@ -405,8 +389,7 @@ Tk_GetCursorFromData(interp, tkwin, source, mask, width, height,
  *--------------------------------------------------------------
  */
 
-CONST char *
-Tk_NameOfCursor(Display * display, Tk_Cursor cursor)
+CONST char *Tk_NameOfCursor(Display *display, Tk_Cursor cursor)
 {
     Tcl_HashEntry *idHashPtr;
     TkCursor *cursorPtr;
@@ -415,18 +398,17 @@ Tk_NameOfCursor(Display * display, Tk_Cursor cursor)
     dispPtr = TkGetDisplay(display);
 
     if (!dispPtr->cursorInit) {
-	printid:
-	sprintf(dispPtr->cursorString, "cursor id 0x%x",
-		(unsigned int)(intptr_t) cursor);
-	return dispPtr->cursorString;
+    printid:
+        sprintf(dispPtr->cursorString, "cursor id 0x%x", (unsigned int)(intptr_t)cursor);
+        return dispPtr->cursorString;
     }
-    idHashPtr = Tcl_FindHashEntry(&dispPtr->cursorIdTable, (char *) cursor);
+    idHashPtr = Tcl_FindHashEntry(&dispPtr->cursorIdTable, (char *)cursor);
     if (idHashPtr == NULL) {
-	goto printid;
+        goto printid;
     }
-    cursorPtr = (TkCursor *) Tcl_GetHashValue(idHashPtr);
+    cursorPtr = (TkCursor *)Tcl_GetHashValue(idHashPtr);
     if (cursorPtr->otherTable != &dispPtr->cursorNameTable) {
-	goto printid;
+        goto printid;
     }
     return cursorPtr->hashPtr->key.string;
 }
@@ -450,33 +432,32 @@ Tk_NameOfCursor(Display * display, Tk_Cursor cursor)
  *----------------------------------------------------------------------
  */
 
-static void
-FreeCursor(TkCursor * cursorPtr)
+static void FreeCursor(TkCursor *cursorPtr)
 {
     TkCursor *prevPtr;
 
     cursorPtr->resourceRefCount--;
     if (cursorPtr->resourceRefCount > 0) {
-	return;
+        return;
     }
 
     Tcl_DeleteHashEntry(cursorPtr->idHashPtr);
-    prevPtr = (TkCursor *) Tcl_GetHashValue(cursorPtr->hashPtr);
+    prevPtr = (TkCursor *)Tcl_GetHashValue(cursorPtr->hashPtr);
     if (prevPtr == cursorPtr) {
-	if (cursorPtr->nextPtr == NULL) {
-	    Tcl_DeleteHashEntry(cursorPtr->hashPtr);
-	} else {
-	    Tcl_SetHashValue(cursorPtr->hashPtr, cursorPtr->nextPtr);
-	}
+        if (cursorPtr->nextPtr == NULL) {
+            Tcl_DeleteHashEntry(cursorPtr->hashPtr);
+        } else {
+            Tcl_SetHashValue(cursorPtr->hashPtr, cursorPtr->nextPtr);
+        }
     } else {
-	while (prevPtr->nextPtr != cursorPtr) {
-	    prevPtr = prevPtr->nextPtr;
-	}
-	prevPtr->nextPtr = cursorPtr->nextPtr;
+        while (prevPtr->nextPtr != cursorPtr) {
+            prevPtr = prevPtr->nextPtr;
+        }
+        prevPtr->nextPtr = cursorPtr->nextPtr;
     }
     TkpFreeCursor(cursorPtr);
     if (cursorPtr->objRefCount == 0) {
-	ckfree((char *) cursorPtr);
+        ckfree((char *)cursorPtr);
     }
 }
 
@@ -498,21 +479,20 @@ FreeCursor(TkCursor * cursorPtr)
  *----------------------------------------------------------------------
  */
 
-void
-Tk_FreeCursor(Display * display, Tk_Cursor cursor)
+void Tk_FreeCursor(Display *display, Tk_Cursor cursor)
 {
     Tcl_HashEntry *idHashPtr;
     TkDisplay *dispPtr = TkGetDisplay(display);
 
     if (!dispPtr->cursorInit) {
-	panic("Tk_FreeCursor called before Tk_GetCursor");
+        panic("Tk_FreeCursor called before Tk_GetCursor");
     }
 
-    idHashPtr = Tcl_FindHashEntry(&dispPtr->cursorIdTable, (char *) cursor);
+    idHashPtr = Tcl_FindHashEntry(&dispPtr->cursorIdTable, (char *)cursor);
     if (idHashPtr == NULL) {
-	panic("Tk_FreeCursor received unknown cursor argument");
+        panic("Tk_FreeCursor received unknown cursor argument");
     }
-    FreeCursor((TkCursor *) Tcl_GetHashValue(idHashPtr));
+    FreeCursor((TkCursor *)Tcl_GetHashValue(idHashPtr));
 }
 
 /*
@@ -536,8 +516,7 @@ Tk_FreeCursor(Display * display, Tk_Cursor cursor)
  *----------------------------------------------------------------------
  */
 
-void
-Tk_FreeCursorFromObj(Tk_Window tkwin, Tcl_Obj * objPtr)
+void Tk_FreeCursorFromObj(Tk_Window tkwin, Tcl_Obj *objPtr)
 {
     FreeCursor(GetCursorFromObj(tkwin, objPtr));
     FreeCursorObjProc(objPtr);
@@ -563,18 +542,16 @@ Tk_FreeCursorFromObj(Tk_Window tkwin, Tcl_Obj * objPtr)
  *---------------------------------------------------------------------------
  */
 
-static void
-FreeCursorObjProc(Tcl_Obj * objPtr)
+static void FreeCursorObjProc(Tcl_Obj *objPtr)
 {
-    TkCursor *cursorPtr = (TkCursor *) objPtr->internalRep.twoPtrValue.ptr1;
+    TkCursor *cursorPtr = (TkCursor *)objPtr->internalRep.twoPtrValue.ptr1;
 
     if (cursorPtr != NULL) {
-	cursorPtr->objRefCount--;
-	if ((cursorPtr->objRefCount == 0)
-		&& (cursorPtr->resourceRefCount == 0)) {
-	    ckfree((char *) cursorPtr);
-	}
-	objPtr->internalRep.twoPtrValue.ptr1 = (VOID *) NULL;
+        cursorPtr->objRefCount--;
+        if ((cursorPtr->objRefCount == 0) && (cursorPtr->resourceRefCount == 0)) {
+            ckfree((char *)cursorPtr);
+        }
+        objPtr->internalRep.twoPtrValue.ptr1 = (VOID *)NULL;
     }
 }
 
@@ -596,16 +573,15 @@ FreeCursorObjProc(Tcl_Obj * objPtr)
  *---------------------------------------------------------------------------
  */
 
-static void
-DupCursorObjProc(Tcl_Obj * srcObjPtr, Tcl_Obj * dupObjPtr)
+static void DupCursorObjProc(Tcl_Obj *srcObjPtr, Tcl_Obj *dupObjPtr)
 {
-    TkCursor *cursorPtr = (TkCursor *) srcObjPtr->internalRep.twoPtrValue.ptr1;
+    TkCursor *cursorPtr = (TkCursor *)srcObjPtr->internalRep.twoPtrValue.ptr1;
 
     dupObjPtr->typePtr = srcObjPtr->typePtr;
-    dupObjPtr->internalRep.twoPtrValue.ptr1 = (VOID *) cursorPtr;
+    dupObjPtr->internalRep.twoPtrValue.ptr1 = (VOID *)cursorPtr;
 
     if (cursorPtr != NULL) {
-	cursorPtr->objRefCount++;
+        cursorPtr->objRefCount++;
     }
 }
 
@@ -629,8 +605,7 @@ DupCursorObjProc(Tcl_Obj * srcObjPtr, Tcl_Obj * dupObjPtr)
  *----------------------------------------------------------------------
  */
 
-Tk_Cursor
-Tk_GetCursorFromObj(Tk_Window tkwin, Tcl_Obj * objPtr)
+Tk_Cursor Tk_GetCursorFromObj(Tk_Window tkwin, Tcl_Obj *objPtr)
 {
     TkCursor *cursorPtr = GetCursorFromObj(tkwin, objPtr);
     /* GetCursorFromObj should never return NULL */
@@ -657,15 +632,14 @@ Tk_GetCursorFromObj(Tk_Window tkwin, Tcl_Obj * objPtr)
  *----------------------------------------------------------------------
  */
 
-static TkCursor *
-GetCursorFromObj(Tk_Window tkwin, Tcl_Obj * objPtr)
+static TkCursor *GetCursorFromObj(Tk_Window tkwin, Tcl_Obj *objPtr)
 {
     TkCursor *cursorPtr;
     Tcl_HashEntry *hashPtr;
-    TkDisplay *dispPtr = ((TkWindow *) tkwin)->dispPtr;
+    TkDisplay *dispPtr = ((TkWindow *)tkwin)->dispPtr;
 
     if (TclObjGetType(objPtr) != &tkCursorObjType) {
-	InitCursorObj(objPtr);
+        InitCursorObj(objPtr);
     }
 
     /*
@@ -674,9 +648,9 @@ GetCursorFromObj(Tk_Window tkwin, Tcl_Obj * objPtr)
      * for each cursor name; one cursor for each display.  Check to
      * see if the cursor we have cached is the one that is needed.
      */
-    cursorPtr = (TkCursor *) objPtr->internalRep.twoPtrValue.ptr1;
+    cursorPtr = (TkCursor *)objPtr->internalRep.twoPtrValue.ptr1;
     if ((cursorPtr != NULL) && (Tk_Display(tkwin) == cursorPtr->display)) {
-	return cursorPtr;
+        return cursorPtr;
     }
 
     /*
@@ -684,22 +658,21 @@ GetCursorFromObj(Tk_Window tkwin, Tcl_Obj * objPtr)
      * Try to look up the cursor in the TkDisplay structure of the window.
      */
 
-    hashPtr = Tcl_FindHashEntry(&dispPtr->cursorNameTable,
-	    Tcl_GetString(objPtr));
+    hashPtr = Tcl_FindHashEntry(&dispPtr->cursorNameTable, Tcl_GetString(objPtr));
     if (hashPtr == NULL) {
-	goto error;
+        goto error;
     }
-    for (cursorPtr = (TkCursor *) Tcl_GetHashValue(hashPtr);
-	    cursorPtr != NULL; cursorPtr = cursorPtr->nextPtr) {
-	if (Tk_Display(tkwin) == cursorPtr->display) {
-	    FreeCursorObjProc(objPtr);
-	    objPtr->internalRep.twoPtrValue.ptr1 = (VOID *) cursorPtr;
-	    cursorPtr->objRefCount++;
-	    return cursorPtr;
-	}
+    for (cursorPtr = (TkCursor *)Tcl_GetHashValue(hashPtr); cursorPtr != NULL;
+         cursorPtr = cursorPtr->nextPtr) {
+        if (Tk_Display(tkwin) == cursorPtr->display) {
+            FreeCursorObjProc(objPtr);
+            objPtr->internalRep.twoPtrValue.ptr1 = (VOID *)cursorPtr;
+            cursorPtr->objRefCount++;
+            return cursorPtr;
+        }
     }
 
-    error:
+error:
     panic("GetCursorFromObj called with non-existent cursor!");
     /*
      * The following code isn't reached; it's just there to please compilers.
@@ -725,8 +698,7 @@ GetCursorFromObj(Tk_Window tkwin, Tcl_Obj * objPtr)
  *----------------------------------------------------------------------
  */
 
-static void
-InitCursorObj(Tcl_Obj * objPtr)
+static void InitCursorObj(Tcl_Obj *objPtr)
 {
     Tcl_ObjType *typePtr;
 
@@ -737,10 +709,10 @@ InitCursorObj(Tcl_Obj * objPtr)
     Tcl_GetString(objPtr);
     typePtr = TclObjGetType(objPtr);
     if ((typePtr != NULL) && (typePtr->freeIntRepProc != NULL)) {
-	(*typePtr->freeIntRepProc)(objPtr);
+        (*typePtr->freeIntRepProc)(objPtr);
     }
-    TclObjSetType(objPtr,&tkCursorObjType);
-    objPtr->internalRep.twoPtrValue.ptr1 = (VOID *) NULL;
+    TclObjSetType(objPtr, &tkCursorObjType);
+    objPtr->internalRep.twoPtrValue.ptr1 = (VOID *)NULL;
 }
 
 /*
@@ -759,11 +731,10 @@ InitCursorObj(Tcl_Obj * objPtr)
  *----------------------------------------------------------------------
  */
 
-static void
-CursorInit(TkDisplay * dispPtr)
+static void CursorInit(TkDisplay *dispPtr)
 {
     Tcl_InitHashTable(&dispPtr->cursorNameTable, TCL_STRING_KEYS);
-    Tcl_InitHashTable(&dispPtr->cursorDataTable, sizeof(DataKey)/sizeof(int));
+    Tcl_InitHashTable(&dispPtr->cursorDataTable, sizeof(DataKey) / sizeof(int));
 
     /*
      * The call below is tricky:  can't use sizeof(IdKey) because it
@@ -805,30 +776,26 @@ CursorInit(TkDisplay * dispPtr)
  *----------------------------------------------------------------------
  */
 
-Tcl_Obj *
-TkDebugCursor(Tk_Window tkwin, char * name)
+Tcl_Obj *TkDebugCursor(Tk_Window tkwin, char *name)
 {
     TkCursor *cursorPtr;
     Tcl_HashEntry *hashPtr;
     Tcl_Obj *resultPtr, *objPtr;
-    TkDisplay *dispPtr = ((TkWindow *) tkwin)->dispPtr;
+    TkDisplay *dispPtr = ((TkWindow *)tkwin)->dispPtr;
 
     resultPtr = Tcl_NewObj();
     hashPtr = Tcl_FindHashEntry(&dispPtr->cursorNameTable, name);
     if (hashPtr != NULL) {
-	cursorPtr = (TkCursor *) Tcl_GetHashValue(hashPtr);
-	if (cursorPtr == NULL) {
-	    panic("TkDebugCursor found empty hash table entry");
-	}
-	for ( ; (cursorPtr != NULL); cursorPtr = cursorPtr->nextPtr) {
-	    objPtr = Tcl_NewObj();
-	    Tcl_ListObjAppendElement(NULL, objPtr,
-		    Tcl_NewIntObj(cursorPtr->resourceRefCount));
-	    Tcl_ListObjAppendElement(NULL, objPtr,
-		    Tcl_NewIntObj(cursorPtr->objRefCount));
-	    Tcl_ListObjAppendElement(NULL, resultPtr, objPtr);
-	}
+        cursorPtr = (TkCursor *)Tcl_GetHashValue(hashPtr);
+        if (cursorPtr == NULL) {
+            panic("TkDebugCursor found empty hash table entry");
+        }
+        for (; (cursorPtr != NULL); cursorPtr = cursorPtr->nextPtr) {
+            objPtr = Tcl_NewObj();
+            Tcl_ListObjAppendElement(NULL, objPtr, Tcl_NewIntObj(cursorPtr->resourceRefCount));
+            Tcl_ListObjAppendElement(NULL, objPtr, Tcl_NewIntObj(cursorPtr->objRefCount));
+            Tcl_ListObjAppendElement(NULL, resultPtr, objPtr);
+        }
     }
     return resultPtr;
 }
-

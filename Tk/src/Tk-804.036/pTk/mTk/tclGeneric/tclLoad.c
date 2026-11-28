@@ -24,36 +24,36 @@
  */
 
 typedef struct LoadedPackage {
-    char *fileName;		/* Name of the file from which the
+    char *fileName;            /* Name of the file from which the
 				 * package was loaded.  An empty string
 				 * means the package is loaded statically.
 				 * Malloc-ed. */
-    char *packageName;		/* Name of package prefix for the package,
+    char *packageName;         /* Name of package prefix for the package,
 				 * properly capitalized (first letter UC,
 				 * others LC), no "_", as in "Net".
 				 * Malloc-ed. */
-    Tcl_LoadHandle loadHandle;	/* Token for the loaded file which should be
+    Tcl_LoadHandle loadHandle; /* Token for the loaded file which should be
 				 * passed to (*unLoadProcPtr)() when the file
 				 * is no longer needed.  If fileName is NULL,
 				 * then this field is irrelevant. */
     Tcl_PackageInitProc *initProc;
-				/* Initialization procedure to call to
+    /* Initialization procedure to call to
 				 * incorporate this package into a trusted
 				 * interpreter. */
     Tcl_PackageInitProc *safeInitProc;
-				/* Initialization procedure to call to
+    /* Initialization procedure to call to
 				 * incorporate this package into a safe
 				 * interpreter (one that will execute
 				 * untrusted scripts).   NULL means the
 				 * package can't be used in unsafe
 				 * interpreters. */
     Tcl_FSUnloadFileProc *unLoadProcPtr;
-				/* Procedure to use to unload this package.
+    /* Procedure to use to unload this package.
 				 * If NULL, then we do not attempt to unload
 				 * the package.  If fileName is NULL, then
 				 * this field is irrelevant. */
     struct LoadedPackage *nextPtr;
-				/* Next in list of all packages loaded into
+    /* Next in list of all packages loaded into
 				 * this application process.  NULL means
 				 * end of list. */
 } LoadedPackage;
@@ -65,7 +65,7 @@ typedef struct LoadedPackage {
  */
 
 static LoadedPackage *firstPackagePtr = NULL;
-				/* First in list of all packages loaded into
+/* First in list of all packages loaded into
 				 * this process. */
 
 TCL_DECLARE_MUTEX(packageMutex)
@@ -79,10 +79,10 @@ TCL_DECLARE_MUTEX(packageMutex)
  */
 
 typedef struct InterpPackage {
-    LoadedPackage *pkgPtr;	/* Points to detailed information about
+    LoadedPackage *pkgPtr; /* Points to detailed information about
 				 * package. */
     struct InterpPackage *nextPtr;
-				/* Next package in this interpreter, or
+    /* Next package in this interpreter, or
 				 * NULL for end of list. */
 } InterpPackage;
 
@@ -90,8 +90,7 @@ typedef struct InterpPackage {
  * Prototypes for procedures that are private to this file:
  */
 
-static void		LoadCleanupProc _ANSI_ARGS_((ClientData clientData,
-			    Tcl_Interp *interp));
+static void LoadCleanupProc _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp));
 
 /*
  *----------------------------------------------------------------------
@@ -110,8 +109,7 @@ static void		LoadCleanupProc _ANSI_ARGS_((ClientData clientData,
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_LoadObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+int Tcl_LoadObjCmd(ClientData dummy, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
     Tcl_Interp *target;
     LoadedPackage *pkgPtr, *defaultPtr;
@@ -127,10 +125,10 @@ Tcl_LoadObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST o
 
     if ((objc < 2) || (objc > 4)) {
         Tcl_WrongNumArgs(interp, 1, objv, "fileName ?packageName? ?interp?");
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
     if (Tcl_FSConvertToPathType(interp, objv[1]) != TCL_OK) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
     fullFileName = Tcl_GetString(objv[1]);
 
@@ -141,17 +139,15 @@ Tcl_LoadObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST o
 
     packageName = NULL;
     if (objc >= 3) {
-	packageName = Tcl_GetString(objv[2]);
-	if (packageName[0] == '\0') {
-	    packageName = NULL;
-	}
+        packageName = Tcl_GetString(objv[2]);
+        if (packageName[0] == '\0') {
+            packageName = NULL;
+        }
     }
     if ((fullFileName[0] == 0) && (packageName == NULL)) {
-	Tcl_SetResult(interp,
-		"must specify either file name or package name",
-		TCL_STATIC);
-	code = TCL_ERROR;
-	goto done;
+        Tcl_SetResult(interp, "must specify either file name or package name", TCL_STATIC);
+        code = TCL_ERROR;
+        goto done;
     }
 
     /*
@@ -160,12 +156,12 @@ Tcl_LoadObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST o
 
     target = interp;
     if (objc == 4) {
-	char *slaveIntName;
-	slaveIntName = Tcl_GetString(objv[3]);
-	target = Tcl_GetSlave(interp, slaveIntName);
-	if (target == NULL) {
-	    return TCL_ERROR;
-	}
+        char *slaveIntName;
+        slaveIntName = Tcl_GetString(objv[3]);
+        target = Tcl_GetSlave(interp, slaveIntName);
+        if (target == NULL) {
+            return TCL_ERROR;
+        }
     }
 
     /*
@@ -181,48 +177,46 @@ Tcl_LoadObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST o
 
     defaultPtr = NULL;
     for (pkgPtr = firstPackagePtr; pkgPtr != NULL; pkgPtr = pkgPtr->nextPtr) {
-	if (packageName == NULL) {
-	    namesMatch = 0;
-	} else {
-	    Tcl_DStringSetLength(&pkgName, 0);
-	    Tcl_DStringAppend(&pkgName, packageName, -1);
-	    Tcl_DStringSetLength(&tmp, 0);
-	    Tcl_DStringAppend(&tmp, pkgPtr->packageName, -1);
-	    Tcl_UtfToLower(Tcl_DStringValue(&pkgName));
-	    Tcl_UtfToLower(Tcl_DStringValue(&tmp));
-	    if (strcmp(Tcl_DStringValue(&tmp),
-		    Tcl_DStringValue(&pkgName)) == 0) {
-		namesMatch = 1;
-	    } else {
-		namesMatch = 0;
-	    }
-	}
-	Tcl_DStringSetLength(&pkgName, 0);
+        if (packageName == NULL) {
+            namesMatch = 0;
+        } else {
+            Tcl_DStringSetLength(&pkgName, 0);
+            Tcl_DStringAppend(&pkgName, packageName, -1);
+            Tcl_DStringSetLength(&tmp, 0);
+            Tcl_DStringAppend(&tmp, pkgPtr->packageName, -1);
+            Tcl_UtfToLower(Tcl_DStringValue(&pkgName));
+            Tcl_UtfToLower(Tcl_DStringValue(&tmp));
+            if (strcmp(Tcl_DStringValue(&tmp), Tcl_DStringValue(&pkgName)) == 0) {
+                namesMatch = 1;
+            } else {
+                namesMatch = 0;
+            }
+        }
+        Tcl_DStringSetLength(&pkgName, 0);
 
-	filesMatch = (strcmp(pkgPtr->fileName, fullFileName) == 0);
-	if (filesMatch && (namesMatch || (packageName == NULL))) {
-	    break;
-	}
-	if (namesMatch && (fullFileName[0] == 0)) {
-	    defaultPtr = pkgPtr;
-	}
-	if (filesMatch && !namesMatch && (fullFileName[0] != 0)) {
-	    /*
+        filesMatch = (strcmp(pkgPtr->fileName, fullFileName) == 0);
+        if (filesMatch && (namesMatch || (packageName == NULL))) {
+            break;
+        }
+        if (namesMatch && (fullFileName[0] == 0)) {
+            defaultPtr = pkgPtr;
+        }
+        if (filesMatch && !namesMatch && (fullFileName[0] != 0)) {
+            /*
 	     * Can't have two different packages loaded from the same
 	     * file.
 	     */
 
-	    Tcl_AppendResult(interp, "file \"", fullFileName,
-		    "\" is already loaded for package \"",
-		    pkgPtr->packageName, "\"", (char *) NULL);
-	    code = TCL_ERROR;
-	    Tcl_MutexUnlock(&packageMutex);
-	    goto done;
-	}
+            Tcl_AppendResult(interp, "file \"", fullFileName, "\" is already loaded for package \"",
+                             pkgPtr->packageName, "\"", (char *)NULL);
+            code = TCL_ERROR;
+            Tcl_MutexUnlock(&packageMutex);
+            goto done;
+        }
     }
     Tcl_MutexUnlock(&packageMutex);
     if (pkgPtr == NULL) {
-	pkgPtr = defaultPtr;
+        pkgPtr = defaultPtr;
     }
 
     /*
@@ -232,48 +226,48 @@ Tcl_LoadObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST o
      */
 
     if (pkgPtr != NULL) {
-	ipFirstPtr = (InterpPackage *) Tcl_GetAssocData(target, "tclLoad",
-		(Tcl_InterpDeleteProc **) NULL);
-	for (ipPtr = ipFirstPtr; ipPtr != NULL; ipPtr = ipPtr->nextPtr) {
-	    if (ipPtr->pkgPtr == pkgPtr) {
-		code = TCL_OK;
-		goto done;
-	    }
-	}
+        ipFirstPtr =
+            (InterpPackage *)Tcl_GetAssocData(target, "tclLoad", (Tcl_InterpDeleteProc **)NULL);
+        for (ipPtr = ipFirstPtr; ipPtr != NULL; ipPtr = ipPtr->nextPtr) {
+            if (ipPtr->pkgPtr == pkgPtr) {
+                code = TCL_OK;
+                goto done;
+            }
+        }
     }
 
     if (pkgPtr == NULL) {
-	/*
+        /*
 	 * The desired file isn't currently loaded, so load it.  It's an
 	 * error if the desired package is a static one.
 	 */
 
-	if (fullFileName[0] == 0) {
-	    Tcl_AppendResult(interp, "package \"", packageName,
-		    "\" isn't loaded statically", (char *) NULL);
-	    code = TCL_ERROR;
-	    goto done;
-	}
+        if (fullFileName[0] == 0) {
+            Tcl_AppendResult(interp, "package \"", packageName, "\" isn't loaded statically",
+                             (char *)NULL);
+            code = TCL_ERROR;
+            goto done;
+        }
 
-	/*
+        /*
 	 * Figure out the module name if it wasn't provided explicitly.
 	 */
 
-	if (packageName != NULL) {
-	    Tcl_DStringAppend(&pkgName, packageName, -1);
-	} else {
-	    int retc;
-	    /*
+        if (packageName != NULL) {
+            Tcl_DStringAppend(&pkgName, packageName, -1);
+        } else {
+            int retc;
+            /*
 	     * Threading note - this call used to be protected by a mutex.
 	     */
-	    retc = TclGuessPackageName(fullFileName, &pkgName);
-	    if (!retc) {
-		Tcl_Obj *splitPtr;
-		Tcl_Obj *pkgGuessPtr;
-		int pElements;
-		char *pkgGuess;
+            retc = TclGuessPackageName(fullFileName, &pkgName);
+            if (!retc) {
+                Tcl_Obj *splitPtr;
+                Tcl_Obj *pkgGuessPtr;
+                int pElements;
+                char *pkgGuess;
 
-		/*
+                /*
 		 * The platform-specific code couldn't figure out the
 		 * module name.  Make a guess by taking the last element
 		 * of the file name, stripping off any leading "lib",
@@ -281,95 +275,89 @@ Tcl_LoadObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST o
 		 * characters that follow that.
 		 */
 
-		splitPtr = Tcl_FSSplitPath(objv[1], &pElements);
-		Tcl_ListObjIndex(NULL, splitPtr, pElements -1, &pkgGuessPtr);
-		pkgGuess = Tcl_GetString(pkgGuessPtr);
-		if ((pkgGuess[0] == 'l') && (pkgGuess[1] == 'i')
-			&& (pkgGuess[2] == 'b')) {
-		    pkgGuess += 3;
-		}
-		for (p = pkgGuess; *p != 0; p += offset) {
-		    offset = Tcl_UtfToUniChar(p, &ch);
-		    if ((ch > 0x100)
-			    || !(isalpha(UCHAR(ch)) /* INTL: ISO only */
-				    || (UCHAR(ch) == '_'))) {
-			break;
-		    }
-		}
-		if (p == pkgGuess) {
-		    Tcl_DecrRefCount(splitPtr);
-		    Tcl_AppendResult(interp,
-			    "couldn't figure out package name for ",
-			    fullFileName, (char *) NULL);
-		    code = TCL_ERROR;
-		    goto done;
-		}
-		Tcl_DStringAppend(&pkgName, pkgGuess, (p - pkgGuess));
-		Tcl_DecrRefCount(splitPtr);
-	    }
-	}
+                splitPtr = Tcl_FSSplitPath(objv[1], &pElements);
+                Tcl_ListObjIndex(NULL, splitPtr, pElements - 1, &pkgGuessPtr);
+                pkgGuess = Tcl_GetString(pkgGuessPtr);
+                if ((pkgGuess[0] == 'l') && (pkgGuess[1] == 'i') && (pkgGuess[2] == 'b')) {
+                    pkgGuess += 3;
+                }
+                for (p = pkgGuess; *p != 0; p += offset) {
+                    offset = Tcl_UtfToUniChar(p, &ch);
+                    if ((ch > 0x100) || !(isalpha(UCHAR(ch)) /* INTL: ISO only */
+                                          || (UCHAR(ch) == '_'))) {
+                        break;
+                    }
+                }
+                if (p == pkgGuess) {
+                    Tcl_DecrRefCount(splitPtr);
+                    Tcl_AppendResult(interp, "couldn't figure out package name for ", fullFileName,
+                                     (char *)NULL);
+                    code = TCL_ERROR;
+                    goto done;
+                }
+                Tcl_DStringAppend(&pkgName, pkgGuess, (p - pkgGuess));
+                Tcl_DecrRefCount(splitPtr);
+            }
+        }
 
-	/*
+        /*
 	 * Fix the capitalization in the package name so that the first
 	 * character is in caps (or title case) but the others are all
 	 * lower-case.
 	 */
 
-	Tcl_DStringSetLength(&pkgName,
-		Tcl_UtfToTitle(Tcl_DStringValue(&pkgName)));
+        Tcl_DStringSetLength(&pkgName, Tcl_UtfToTitle(Tcl_DStringValue(&pkgName)));
 
-	/*
+        /*
 	 * Compute the names of the two initialization procedures,
 	 * based on the package name.
 	 */
 
-	Tcl_DStringAppend(&initName, Tcl_DStringValue(&pkgName), -1);
-	Tcl_DStringAppend(&initName, "_Init", 5);
-	Tcl_DStringAppend(&safeInitName, Tcl_DStringValue(&pkgName), -1);
-	Tcl_DStringAppend(&safeInitName, "_SafeInit", 9);
+        Tcl_DStringAppend(&initName, Tcl_DStringValue(&pkgName), -1);
+        Tcl_DStringAppend(&initName, "_Init", 5);
+        Tcl_DStringAppend(&safeInitName, Tcl_DStringValue(&pkgName), -1);
+        Tcl_DStringAppend(&safeInitName, "_SafeInit", 9);
 
-	/*
+        /*
 	 * Call platform-specific code to load the package and find the
 	 * two initialization procedures.
 	 */
 
-	Tcl_MutexLock(&packageMutex);
-	code = Tcl_FSLoadFile(interp, objv[1], Tcl_DStringValue(&initName),
-		Tcl_DStringValue(&safeInitName), &initProc, &safeInitProc,
-		&loadHandle,&unLoadProcPtr);
-	Tcl_MutexUnlock(&packageMutex);
-	if (code != TCL_OK) {
-	    goto done;
-	}
-	if (initProc == NULL) {
-	    Tcl_AppendResult(interp, "couldn't find procedure ",
-		    Tcl_DStringValue(&initName), (char *) NULL);
-	    if (unLoadProcPtr != NULL) {
-		(*unLoadProcPtr)(loadHandle);
-	    }
-	    code = TCL_ERROR;
-	    goto done;
-	}
+        Tcl_MutexLock(&packageMutex);
+        code = Tcl_FSLoadFile(interp, objv[1], Tcl_DStringValue(&initName),
+                              Tcl_DStringValue(&safeInitName), &initProc, &safeInitProc,
+                              &loadHandle, &unLoadProcPtr);
+        Tcl_MutexUnlock(&packageMutex);
+        if (code != TCL_OK) {
+            goto done;
+        }
+        if (initProc == NULL) {
+            Tcl_AppendResult(interp, "couldn't find procedure ", Tcl_DStringValue(&initName),
+                             (char *)NULL);
+            if (unLoadProcPtr != NULL) {
+                (*unLoadProcPtr)(loadHandle);
+            }
+            code = TCL_ERROR;
+            goto done;
+        }
 
-	/*
+        /*
 	 * Create a new record to describe this package.
 	 */
 
-	pkgPtr = (LoadedPackage *) ckalloc(sizeof(LoadedPackage));
-	pkgPtr->fileName	= (char *) ckalloc((unsigned)
-		(strlen(fullFileName) + 1));
-	strcpy(pkgPtr->fileName, fullFileName);
-	pkgPtr->packageName	= (char *) ckalloc((unsigned)
-		(Tcl_DStringLength(&pkgName) + 1));
-	strcpy(pkgPtr->packageName, Tcl_DStringValue(&pkgName));
-	pkgPtr->loadHandle	= loadHandle;
-	pkgPtr->unLoadProcPtr	= unLoadProcPtr;
-	pkgPtr->initProc	= initProc;
-	pkgPtr->safeInitProc	= safeInitProc;
-	Tcl_MutexLock(&packageMutex);
-	pkgPtr->nextPtr		= firstPackagePtr;
-	firstPackagePtr		= pkgPtr;
-	Tcl_MutexUnlock(&packageMutex);
+        pkgPtr = (LoadedPackage *)ckalloc(sizeof(LoadedPackage));
+        pkgPtr->fileName = (char *)ckalloc((unsigned)(strlen(fullFileName) + 1));
+        strcpy(pkgPtr->fileName, fullFileName);
+        pkgPtr->packageName = (char *)ckalloc((unsigned)(Tcl_DStringLength(&pkgName) + 1));
+        strcpy(pkgPtr->packageName, Tcl_DStringValue(&pkgName));
+        pkgPtr->loadHandle = loadHandle;
+        pkgPtr->unLoadProcPtr = unLoadProcPtr;
+        pkgPtr->initProc = initProc;
+        pkgPtr->safeInitProc = safeInitProc;
+        Tcl_MutexLock(&packageMutex);
+        pkgPtr->nextPtr = firstPackagePtr;
+        firstPackagePtr = pkgPtr;
+        Tcl_MutexUnlock(&packageMutex);
     }
 
     /*
@@ -379,18 +367,16 @@ Tcl_LoadObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST o
      */
 
     if (Tcl_IsSafe(target)) {
-	if (pkgPtr->safeInitProc != NULL) {
-	    code = (*pkgPtr->safeInitProc)(target);
-	} else {
-	    Tcl_AppendResult(interp,
-		    "can't use package in a safe interpreter: ",
-		    "no ", pkgPtr->packageName, "_SafeInit procedure",
-		    (char *) NULL);
-	    code = TCL_ERROR;
-	    goto done;
-	}
+        if (pkgPtr->safeInitProc != NULL) {
+            code = (*pkgPtr->safeInitProc)(target);
+        } else {
+            Tcl_AppendResult(interp, "can't use package in a safe interpreter: ", "no ",
+                             pkgPtr->packageName, "_SafeInit procedure", (char *)NULL);
+            code = TCL_ERROR;
+            goto done;
+        }
     } else {
-	code = (*pkgPtr->initProc)(target);
+        code = (*pkgPtr->initProc)(target);
     }
 
     /*
@@ -399,23 +385,22 @@ Tcl_LoadObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST o
      */
 
     if (code == TCL_OK) {
-	/*
+        /*
 	 * Refetch ipFirstPtr: loading the package may have introduced
 	 * additional static packages at the head of the linked list!
 	 */
 
-	ipFirstPtr = (InterpPackage *) Tcl_GetAssocData(target, "tclLoad",
-		(Tcl_InterpDeleteProc **) NULL);
-	ipPtr = (InterpPackage *) ckalloc(sizeof(InterpPackage));
-	ipPtr->pkgPtr = pkgPtr;
-	ipPtr->nextPtr = ipFirstPtr;
-	Tcl_SetAssocData(target, "tclLoad", LoadCleanupProc,
-		(ClientData) ipPtr);
+        ipFirstPtr =
+            (InterpPackage *)Tcl_GetAssocData(target, "tclLoad", (Tcl_InterpDeleteProc **)NULL);
+        ipPtr = (InterpPackage *)ckalloc(sizeof(InterpPackage));
+        ipPtr->pkgPtr = pkgPtr;
+        ipPtr->nextPtr = ipFirstPtr;
+        Tcl_SetAssocData(target, "tclLoad", LoadCleanupProc, (ClientData)ipPtr);
     } else {
-	TclTransferResult(target, code, interp);
+        TclTransferResult(target, code, interp);
     }
 
-    done:
+done:
     Tcl_DStringFree(&pkgName);
     Tcl_DStringFree(&initName);
     Tcl_DStringFree(&safeInitName);
@@ -441,8 +426,8 @@ Tcl_LoadObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST o
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_StaticPackage(Tcl_Interp * interp, CONST char * pkgName, Tcl_PackageInitProc * initProc, Tcl_PackageInitProc * safeInitProc)
+void Tcl_StaticPackage(Tcl_Interp *interp, CONST char *pkgName, Tcl_PackageInitProc *initProc,
+                       Tcl_PackageInitProc *safeInitProc)
 {
     LoadedPackage *pkgPtr;
     InterpPackage *ipPtr, *ipFirstPtr;
@@ -454,11 +439,10 @@ Tcl_StaticPackage(Tcl_Interp * interp, CONST char * pkgName, Tcl_PackageInitProc
 
     Tcl_MutexLock(&packageMutex);
     for (pkgPtr = firstPackagePtr; pkgPtr != NULL; pkgPtr = pkgPtr->nextPtr) {
-	if ((pkgPtr->initProc == initProc)
-		&& (pkgPtr->safeInitProc == safeInitProc)
-		&& (strcmp(pkgPtr->packageName, pkgName) == 0)) {
-	    break;
-	}
+        if ((pkgPtr->initProc == initProc) && (pkgPtr->safeInitProc == safeInitProc) &&
+            (strcmp(pkgPtr->packageName, pkgName) == 0)) {
+            break;
+        }
     }
     Tcl_MutexUnlock(&packageMutex);
 
@@ -467,47 +451,44 @@ Tcl_StaticPackage(Tcl_Interp * interp, CONST char * pkgName, Tcl_PackageInitProc
      * add it to the list now.
      */
 
-    if ( pkgPtr == NULL ) {
-	pkgPtr = (LoadedPackage *) ckalloc(sizeof(LoadedPackage));
-	pkgPtr->fileName	= (char *) ckalloc((unsigned) 1);
-	pkgPtr->fileName[0]	= 0;
-	pkgPtr->packageName	= (char *) ckalloc((unsigned)
-						   (strlen(pkgName) + 1));
-	strcpy(pkgPtr->packageName, pkgName);
-	pkgPtr->loadHandle	= NULL;
-	pkgPtr->initProc	= initProc;
-	pkgPtr->safeInitProc	= safeInitProc;
-	Tcl_MutexLock(&packageMutex);
-	pkgPtr->nextPtr		= firstPackagePtr;
-	firstPackagePtr		= pkgPtr;
-	Tcl_MutexUnlock(&packageMutex);
+    if (pkgPtr == NULL) {
+        pkgPtr = (LoadedPackage *)ckalloc(sizeof(LoadedPackage));
+        pkgPtr->fileName = (char *)ckalloc((unsigned)1);
+        pkgPtr->fileName[0] = 0;
+        pkgPtr->packageName = (char *)ckalloc((unsigned)(strlen(pkgName) + 1));
+        strcpy(pkgPtr->packageName, pkgName);
+        pkgPtr->loadHandle = NULL;
+        pkgPtr->initProc = initProc;
+        pkgPtr->safeInitProc = safeInitProc;
+        Tcl_MutexLock(&packageMutex);
+        pkgPtr->nextPtr = firstPackagePtr;
+        firstPackagePtr = pkgPtr;
+        Tcl_MutexUnlock(&packageMutex);
     }
 
     if (interp != NULL) {
-
-	/*
+        /*
 	 * If we're loading the package into an interpreter,
 	 * determine whether it's already loaded.
 	 */
 
-	ipFirstPtr = (InterpPackage *) Tcl_GetAssocData(interp, "tclLoad",
-		(Tcl_InterpDeleteProc **) NULL);
-	for ( ipPtr = ipFirstPtr; ipPtr != NULL; ipPtr = ipPtr->nextPtr ) {
-	    if ( ipPtr->pkgPtr == pkgPtr ) {
-		return;
-	    }
-	}
+        ipFirstPtr =
+            (InterpPackage *)Tcl_GetAssocData(interp, "tclLoad", (Tcl_InterpDeleteProc **)NULL);
+        for (ipPtr = ipFirstPtr; ipPtr != NULL; ipPtr = ipPtr->nextPtr) {
+            if (ipPtr->pkgPtr == pkgPtr) {
+                return;
+            }
+        }
 
-	/*
+        /*
 	 * Package isn't loade in the current interp yet. Mark it as
 	 * now being loaded.
 	 */
 
-	ipPtr = (InterpPackage *) ckalloc(sizeof(InterpPackage));
-	ipPtr->pkgPtr = pkgPtr;
-	ipPtr->nextPtr = ipFirstPtr;
-	Tcl_SetAssocData(interp, "tclLoad", LoadCleanupProc,
-		(ClientData) ipPtr);
+        ipPtr = (InterpPackage *)ckalloc(sizeof(InterpPackage));
+        ipPtr->pkgPtr = pkgPtr;
+        ipPtr->nextPtr = ipFirstPtr;
+        Tcl_SetAssocData(interp, "tclLoad", LoadCleanupProc, (ClientData)ipPtr);
     }
 }
 
@@ -534,8 +515,7 @@ Tcl_StaticPackage(Tcl_Interp * interp, CONST char * pkgName, Tcl_PackageInitProc
  *----------------------------------------------------------------------
  */
 
-int
-TclGetLoadedPackages(Tcl_Interp * interp, char * targetName)
+int TclGetLoadedPackages(Tcl_Interp *interp, char *targetName)
 {
     Tcl_Interp *target;
     LoadedPackage *pkgPtr;
@@ -543,22 +523,21 @@ TclGetLoadedPackages(Tcl_Interp * interp, char * targetName)
     char *prefix;
 
     if (targetName == NULL) {
-	/*
+        /*
 	 * Return information about all of the available packages.
 	 */
 
-	prefix = "{";
-	Tcl_MutexLock(&packageMutex);
-	for (pkgPtr = firstPackagePtr; pkgPtr != NULL;
-		pkgPtr = pkgPtr->nextPtr) {
-	    Tcl_AppendResult(interp, prefix, (char *) NULL);
-	    Tcl_AppendElement(interp, pkgPtr->fileName);
-	    Tcl_AppendElement(interp, pkgPtr->packageName);
-	    Tcl_AppendResult(interp, "}", (char *) NULL);
-	    prefix = " {";
-	}
-	Tcl_MutexUnlock(&packageMutex);
-	return TCL_OK;
+        prefix = "{";
+        Tcl_MutexLock(&packageMutex);
+        for (pkgPtr = firstPackagePtr; pkgPtr != NULL; pkgPtr = pkgPtr->nextPtr) {
+            Tcl_AppendResult(interp, prefix, (char *)NULL);
+            Tcl_AppendElement(interp, pkgPtr->fileName);
+            Tcl_AppendElement(interp, pkgPtr->packageName);
+            Tcl_AppendResult(interp, "}", (char *)NULL);
+            prefix = " {";
+        }
+        Tcl_MutexUnlock(&packageMutex);
+        return TCL_OK;
     }
 
     /*
@@ -568,18 +547,17 @@ TclGetLoadedPackages(Tcl_Interp * interp, char * targetName)
 
     target = Tcl_GetSlave(interp, targetName);
     if (target == NULL) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
-    ipPtr = (InterpPackage *) Tcl_GetAssocData(target, "tclLoad",
-	    (Tcl_InterpDeleteProc **) NULL);
+    ipPtr = (InterpPackage *)Tcl_GetAssocData(target, "tclLoad", (Tcl_InterpDeleteProc **)NULL);
     prefix = "{";
-    for ( ; ipPtr != NULL; ipPtr = ipPtr->nextPtr) {
-	pkgPtr = ipPtr->pkgPtr;
-	Tcl_AppendResult(interp, prefix, (char *) NULL);
-	Tcl_AppendElement(interp, pkgPtr->fileName);
-	Tcl_AppendElement(interp, pkgPtr->packageName);
-	Tcl_AppendResult(interp, "}", (char *) NULL);
-	prefix = " {";
+    for (; ipPtr != NULL; ipPtr = ipPtr->nextPtr) {
+        pkgPtr = ipPtr->pkgPtr;
+        Tcl_AppendResult(interp, prefix, (char *)NULL);
+        Tcl_AppendElement(interp, pkgPtr->fileName);
+        Tcl_AppendElement(interp, pkgPtr->packageName);
+        Tcl_AppendResult(interp, "}", (char *)NULL);
+        prefix = " {";
     }
     return TCL_OK;
 }
@@ -603,16 +581,15 @@ TclGetLoadedPackages(Tcl_Interp * interp, char * targetName)
  *----------------------------------------------------------------------
  */
 
-static void
-LoadCleanupProc(ClientData clientData, Tcl_Interp * interp)
+static void LoadCleanupProc(ClientData clientData, Tcl_Interp *interp)
 {
     InterpPackage *ipPtr, *nextPtr;
 
-    ipPtr = (InterpPackage *) clientData;
+    ipPtr = (InterpPackage *)clientData;
     while (ipPtr != NULL) {
-	nextPtr = ipPtr->nextPtr;
-	ckfree((char *) ipPtr);
-	ipPtr = nextPtr;
+        nextPtr = ipPtr->nextPtr;
+        ckfree((char *)ipPtr);
+        ipPtr = nextPtr;
     }
 }
 
@@ -633,8 +610,7 @@ LoadCleanupProc(ClientData clientData, Tcl_Interp * interp)
  *----------------------------------------------------------------------
  */
 
-void
-TclFinalizeLoad()
+void TclFinalizeLoad()
 {
     LoadedPackage *pkgPtr;
 
@@ -648,24 +624,24 @@ TclFinalizeLoad()
      */
 
     while (firstPackagePtr != NULL) {
-	pkgPtr = firstPackagePtr;
-	firstPackagePtr = pkgPtr->nextPtr;
+        pkgPtr = firstPackagePtr;
+        firstPackagePtr = pkgPtr->nextPtr;
 #if defined(TCL_UNLOAD_DLLS) || defined(__WIN32__)
-	/*
+        /*
 	 * Some Unix dlls are poorly behaved - registering things like
 	 * atexit calls that can't be unregistered.  If you unload
 	 * such dlls, you get a core on exit because it wants to
 	 * call a function in the dll after it's been unloaded.
 	 */
-	if (pkgPtr->fileName[0] != '\0') {
-	    Tcl_FSUnloadFileProc *unLoadProcPtr = pkgPtr->unLoadProcPtr;
-	    if (unLoadProcPtr != NULL) {
-	        (*unLoadProcPtr)(pkgPtr->loadHandle);
-	    }
-	}
+        if (pkgPtr->fileName[0] != '\0') {
+            Tcl_FSUnloadFileProc *unLoadProcPtr = pkgPtr->unLoadProcPtr;
+            if (unLoadProcPtr != NULL) {
+                (*unLoadProcPtr)(pkgPtr->loadHandle);
+            }
+        }
 #endif
-	ckfree(pkgPtr->fileName);
-	ckfree(pkgPtr->packageName);
-	ckfree((char *) pkgPtr);
+        ckfree(pkgPtr->fileName);
+        ckfree(pkgPtr->packageName);
+        ckfree((char *)pkgPtr);
     }
 }

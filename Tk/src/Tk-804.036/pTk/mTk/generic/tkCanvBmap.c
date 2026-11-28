@@ -20,23 +20,23 @@
  * The structure below defines the record for each bitmap item.
  */
 
-typedef struct BitmapItem  {
-    Tk_Item header;		/* Generic stuff that's the same for all
+typedef struct BitmapItem {
+    Tk_Item header;          /* Generic stuff that's the same for all
 				 * types.  MUST BE FIRST IN STRUCTURE. */
-    double x, y;		/* Coordinates of positioning point for
+    double x, y;             /* Coordinates of positioning point for
 				 * bitmap. */
-    Tk_Anchor anchor;		/* Where to anchor bitmap relative to
+    Tk_Anchor anchor;        /* Where to anchor bitmap relative to
 				 * (x,y). */
-    Pixmap bitmap;		/* Bitmap to display in window. */
-    Pixmap activeBitmap;	/* Bitmap to display in window. */
-    Pixmap disabledBitmap;	/* Bitmap to display in window. */
-    XColor *fgColor;		/* Foreground color to use for bitmap. */
-    XColor *activeFgColor;	/* Foreground color to use for bitmap. */
-    XColor *disabledFgColor;	/* Foreground color to use for bitmap. */
-    XColor *bgColor;		/* Background color to use for bitmap. */
-    XColor *activeBgColor;	/* Background color to use for bitmap. */
-    XColor *disabledBgColor;	/* Background color to use for bitmap. */
-    GC gc;			/* Graphics context to use for drawing
+    Pixmap bitmap;           /* Bitmap to display in window. */
+    Pixmap activeBitmap;     /* Bitmap to display in window. */
+    Pixmap disabledBitmap;   /* Bitmap to display in window. */
+    XColor *fgColor;         /* Foreground color to use for bitmap. */
+    XColor *activeFgColor;   /* Foreground color to use for bitmap. */
+    XColor *disabledFgColor; /* Foreground color to use for bitmap. */
+    XColor *bgColor;         /* Background color to use for bitmap. */
+    XColor *activeBgColor;   /* Background color to use for bitmap. */
+    XColor *disabledBgColor; /* Background color to use for bitmap. */
+    GC gc;                   /* Graphics context to use for drawing
 				 * bitmap on screen. */
 } BitmapItem;
 
@@ -44,81 +44,62 @@ typedef struct BitmapItem  {
  * Information used for parsing configuration specs:
  */
 
-static Tk_CustomOption stateOption = {
-    TkStateParseProc,
-    TkStatePrintProc, (ClientData) 2
-};
-static Tk_CustomOption tagsOption = {
-    Tk_CanvasTagsParseProc,
-    Tk_CanvasTagsPrintProc, (ClientData) NULL
-};
+static Tk_CustomOption stateOption = { TkStateParseProc, TkStatePrintProc, (ClientData)2 };
+static Tk_CustomOption tagsOption = { Tk_CanvasTagsParseProc, Tk_CanvasTagsPrintProc,
+                                      (ClientData)NULL };
 
 static Tk_ConfigSpec configSpecs[] = {
-    {TK_CONFIG_COLOR, "-activebackground", (char *) NULL, (char *) NULL,
-	(char *) NULL, Tk_Offset(BitmapItem, activeBgColor), TK_CONFIG_NULL_OK},
-    {TK_CONFIG_BITMAP, "-activebitmap", (char *) NULL, (char *) NULL,
-	(char *) NULL, Tk_Offset(BitmapItem, activeBitmap), TK_CONFIG_NULL_OK},
-    {TK_CONFIG_COLOR, "-activeforeground", (char *) NULL, (char *) NULL,
-	(char *) NULL, Tk_Offset(BitmapItem, activeFgColor), TK_CONFIG_NULL_OK},
-    {TK_CONFIG_ANCHOR, "-anchor", (char *) NULL, (char *) NULL,
-	"center", Tk_Offset(BitmapItem, anchor), TK_CONFIG_DONT_SET_DEFAULT},
-    {TK_CONFIG_COLOR, "-background", (char *) NULL, (char *) NULL,
-	(char *) NULL, Tk_Offset(BitmapItem, bgColor), TK_CONFIG_NULL_OK},
-    {TK_CONFIG_BITMAP, "-bitmap", (char *) NULL, (char *) NULL,
-	(char *) NULL, Tk_Offset(BitmapItem, bitmap), TK_CONFIG_NULL_OK},
-    {TK_CONFIG_COLOR, "-disabledbackground", (char *) NULL, (char *) NULL,
-	(char *) NULL, Tk_Offset(BitmapItem, disabledBgColor),
-	TK_CONFIG_NULL_OK},
-    {TK_CONFIG_BITMAP, "-disabledbitmap", (char *) NULL, (char *) NULL,
-	(char *) NULL, Tk_Offset(BitmapItem, disabledBitmap),
-	TK_CONFIG_NULL_OK},
-    {TK_CONFIG_COLOR, "-disabledforeground", (char *) NULL, (char *) NULL,
-	(char *) NULL, Tk_Offset(BitmapItem, disabledFgColor),
-	TK_CONFIG_NULL_OK},
-    {TK_CONFIG_COLOR, "-foreground", (char *) NULL, (char *) NULL,
-	"black", Tk_Offset(BitmapItem, fgColor), 0},
-    {TK_CONFIG_CUSTOM, "-state", (char *) NULL, (char *) NULL,
-	(char *) NULL, Tk_Offset(Tk_Item, state), TK_CONFIG_NULL_OK,
-	&stateOption},
-    {TK_CONFIG_CUSTOM, "-tags", (char *) NULL, (char *) NULL,
-	(char *) NULL, 0, TK_CONFIG_NULL_OK, &tagsOption},
-    {TK_CONFIG_CALLBACK, "-updatecommand", (char *) NULL, (char *) NULL,
-	(char *) NULL, Tk_Offset(Tk_Item, updateCmd), TK_CONFIG_NULL_OK},
-    {TK_CONFIG_END, (char *) NULL, (char *) NULL, (char *) NULL,
-	(char *) NULL, 0, 0}
+    { TK_CONFIG_COLOR, "-activebackground", (char *)NULL, (char *)NULL, (char *)NULL,
+      Tk_Offset(BitmapItem, activeBgColor), TK_CONFIG_NULL_OK },
+    { TK_CONFIG_BITMAP, "-activebitmap", (char *)NULL, (char *)NULL, (char *)NULL,
+      Tk_Offset(BitmapItem, activeBitmap), TK_CONFIG_NULL_OK },
+    { TK_CONFIG_COLOR, "-activeforeground", (char *)NULL, (char *)NULL, (char *)NULL,
+      Tk_Offset(BitmapItem, activeFgColor), TK_CONFIG_NULL_OK },
+    { TK_CONFIG_ANCHOR, "-anchor", (char *)NULL, (char *)NULL, "center",
+      Tk_Offset(BitmapItem, anchor), TK_CONFIG_DONT_SET_DEFAULT },
+    { TK_CONFIG_COLOR, "-background", (char *)NULL, (char *)NULL, (char *)NULL,
+      Tk_Offset(BitmapItem, bgColor), TK_CONFIG_NULL_OK },
+    { TK_CONFIG_BITMAP, "-bitmap", (char *)NULL, (char *)NULL, (char *)NULL,
+      Tk_Offset(BitmapItem, bitmap), TK_CONFIG_NULL_OK },
+    { TK_CONFIG_COLOR, "-disabledbackground", (char *)NULL, (char *)NULL, (char *)NULL,
+      Tk_Offset(BitmapItem, disabledBgColor), TK_CONFIG_NULL_OK },
+    { TK_CONFIG_BITMAP, "-disabledbitmap", (char *)NULL, (char *)NULL, (char *)NULL,
+      Tk_Offset(BitmapItem, disabledBitmap), TK_CONFIG_NULL_OK },
+    { TK_CONFIG_COLOR, "-disabledforeground", (char *)NULL, (char *)NULL, (char *)NULL,
+      Tk_Offset(BitmapItem, disabledFgColor), TK_CONFIG_NULL_OK },
+    { TK_CONFIG_COLOR, "-foreground", (char *)NULL, (char *)NULL, "black",
+      Tk_Offset(BitmapItem, fgColor), 0 },
+    { TK_CONFIG_CUSTOM, "-state", (char *)NULL, (char *)NULL, (char *)NULL,
+      Tk_Offset(Tk_Item, state), TK_CONFIG_NULL_OK, &stateOption },
+    { TK_CONFIG_CUSTOM, "-tags", (char *)NULL, (char *)NULL, (char *)NULL, 0, TK_CONFIG_NULL_OK,
+      &tagsOption },
+    { TK_CONFIG_CALLBACK, "-updatecommand", (char *)NULL, (char *)NULL, (char *)NULL,
+      Tk_Offset(Tk_Item, updateCmd), TK_CONFIG_NULL_OK },
+    { TK_CONFIG_END, (char *)NULL, (char *)NULL, (char *)NULL, (char *)NULL, 0, 0 }
 };
 
 /*
  * Prototypes for procedures defined in this file:
  */
 
-static int		BitmapCoords _ANSI_ARGS_((Tcl_Interp *interp,
-			    Tk_Canvas canvas, Tk_Item *itemPtr, int objc,
-			    Tcl_Obj *CONST objv[]));
-static int		BitmapToArea _ANSI_ARGS_((Tk_Canvas canvas,
-			    Tk_Item *itemPtr, double *rectPtr));
-static double		BitmapToPoint _ANSI_ARGS_((Tk_Canvas canvas,
-			    Tk_Item *itemPtr, double *coordPtr));
-static int		BitmapToPostscript _ANSI_ARGS_((Tcl_Interp *interp,
-			    Tk_Canvas canvas, Tk_Item *itemPtr, int prepass));
-static void		ComputeBitmapBbox _ANSI_ARGS_((Tk_Canvas canvas,
-			    BitmapItem *bmapPtr));
-static int		ConfigureBitmap _ANSI_ARGS_((Tcl_Interp *interp,
-			    Tk_Canvas canvas, Tk_Item *itemPtr, int objc,
-			    Tcl_Obj *CONST objv[], int flags));
-static int		TkcCreateBitmap _ANSI_ARGS_((Tcl_Interp *interp,
-			    Tk_Canvas canvas, struct Tk_Item *itemPtr,
-			    int objc, Tcl_Obj *CONST objv[]));
-static void		DeleteBitmap _ANSI_ARGS_((Tk_Canvas canvas,
-			    Tk_Item *itemPtr, Display *display));
-static void		DisplayBitmap _ANSI_ARGS_((Tk_Canvas canvas,
-			    Tk_Item *itemPtr, Display *display, Drawable dst,
-			    int x, int y, int width, int height));
-static void		ScaleBitmap _ANSI_ARGS_((Tk_Canvas canvas,
-			    Tk_Item *itemPtr, double originX, double originY,
-			    double scaleX, double scaleY));
-static void		TranslateBitmap _ANSI_ARGS_((Tk_Canvas canvas,
-			    Tk_Item *itemPtr, double deltaX, double deltaY));
+static int BitmapCoords _ANSI_ARGS_((Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item *itemPtr,
+                                     int objc, Tcl_Obj *CONST objv[]));
+static int BitmapToArea _ANSI_ARGS_((Tk_Canvas canvas, Tk_Item *itemPtr, double *rectPtr));
+static double BitmapToPoint _ANSI_ARGS_((Tk_Canvas canvas, Tk_Item *itemPtr, double *coordPtr));
+static int BitmapToPostscript _ANSI_ARGS_((Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item *itemPtr,
+                                           int prepass));
+static void ComputeBitmapBbox _ANSI_ARGS_((Tk_Canvas canvas, BitmapItem *bmapPtr));
+static int ConfigureBitmap _ANSI_ARGS_((Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item *itemPtr,
+                                        int objc, Tcl_Obj *CONST objv[], int flags));
+static int TkcCreateBitmap _ANSI_ARGS_((Tcl_Interp * interp, Tk_Canvas canvas,
+                                        struct Tk_Item *itemPtr, int objc, Tcl_Obj *CONST objv[]));
+static void DeleteBitmap _ANSI_ARGS_((Tk_Canvas canvas, Tk_Item *itemPtr, Display *display));
+static void DisplayBitmap _ANSI_ARGS_((Tk_Canvas canvas, Tk_Item *itemPtr, Display *display,
+                                       Drawable dst, int x, int y, int width, int height));
+static void ScaleBitmap _ANSI_ARGS_((Tk_Canvas canvas, Tk_Item *itemPtr, double originX,
+                                     double originY, double scaleX, double scaleY));
+static void TranslateBitmap _ANSI_ARGS_((Tk_Canvas canvas, Tk_Item *itemPtr, double deltaX,
+                                         double deltaY));
 
 /*
  * The structures below defines the bitmap item type in terms of
@@ -126,26 +107,26 @@ static void		TranslateBitmap _ANSI_ARGS_((Tk_Canvas canvas,
  */
 
 Tk_ItemType tkBitmapType = {
-    "bitmap",				/* name */
-    sizeof(BitmapItem),			/* itemSize */
-    TkcCreateBitmap,			/* createProc */
-    configSpecs,			/* configSpecs */
-    ConfigureBitmap,			/* configureProc */
-    BitmapCoords,			/* coordProc */
-    DeleteBitmap,			/* deleteProc */
-    DisplayBitmap,			/* displayProc */
-    TK_CONFIG_OBJS,			/* flags */
-    BitmapToPoint,			/* pointProc */
-    BitmapToArea,			/* areaProc */
-    BitmapToPostscript,			/* postscriptProc */
-    ScaleBitmap,			/* scaleProc */
-    TranslateBitmap,			/* translateProc */
-    (Tk_ItemIndexProc *) NULL,		/* indexProc */
-    (Tk_ItemCursorProc *) NULL,		/* icursorProc */
-    (Tk_ItemSelectionProc *) NULL,	/* selectionProc */
-    (Tk_ItemInsertProc *) NULL,		/* insertProc */
-    (Tk_ItemDCharsProc *) NULL,		/* dTextProc */
-    (Tk_ItemType *) NULL,		/* nextPtr */
+    "bitmap",                     /* name */
+    sizeof(BitmapItem),           /* itemSize */
+    TkcCreateBitmap,              /* createProc */
+    configSpecs,                  /* configSpecs */
+    ConfigureBitmap,              /* configureProc */
+    BitmapCoords,                 /* coordProc */
+    DeleteBitmap,                 /* deleteProc */
+    DisplayBitmap,                /* displayProc */
+    TK_CONFIG_OBJS,               /* flags */
+    BitmapToPoint,                /* pointProc */
+    BitmapToArea,                 /* areaProc */
+    BitmapToPostscript,           /* postscriptProc */
+    ScaleBitmap,                  /* scaleProc */
+    TranslateBitmap,              /* translateProc */
+    (Tk_ItemIndexProc *)NULL,     /* indexProc */
+    (Tk_ItemCursorProc *)NULL,    /* icursorProc */
+    (Tk_ItemSelectionProc *)NULL, /* selectionProc */
+    (Tk_ItemInsertProc *)NULL,    /* insertProc */
+    (Tk_ItemDCharsProc *)NULL,    /* dTextProc */
+    (Tk_ItemType *)NULL,          /* nextPtr */
 };
 
 /*
@@ -168,14 +149,14 @@ Tk_ItemType tkBitmapType = {
  *--------------------------------------------------------------
  */
 
-static int
-TkcCreateBitmap(Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item * itemPtr, int objc, Tcl_Obj *CONST objv[])
+static int TkcCreateBitmap(Tcl_Interp *interp, Tk_Canvas canvas, Tk_Item *itemPtr, int objc,
+                           Tcl_Obj *CONST objv[])
 {
-    BitmapItem *bmapPtr = (BitmapItem *) itemPtr;
+    BitmapItem *bmapPtr = (BitmapItem *)itemPtr;
     int i;
 
     if (objc == 0) {
-	panic("canvas did not pass any coords\n");
+        panic("canvas did not pass any coords\n");
     }
 
     /*
@@ -200,23 +181,22 @@ TkcCreateBitmap(Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item * itemPtr, int ob
      */
 
     if (objc == 1) {
-	i = 1;
+        i = 1;
     } else {
-	char *arg = Tcl_GetString(objv[1]);
-	i = 2;
-	if ((arg[0] == '-') && (arg[1] >= 'a') && (arg[1] <= 'z')) {
-	    i = 1;
-	}
+        char *arg = Tcl_GetString(objv[1]);
+        i = 2;
+        if ((arg[0] == '-') && (arg[1] >= 'a') && (arg[1] <= 'z')) {
+            i = 1;
+        }
     }
     if (BitmapCoords(interp, canvas, itemPtr, i, objv) != TCL_OK) {
-	goto error;
+        goto error;
     }
-    if (ConfigureBitmap(interp, canvas, itemPtr, objc-i, objv+i, 0)
-	    == TCL_OK) {
-	return TCL_OK;
+    if (ConfigureBitmap(interp, canvas, itemPtr, objc - i, objv + i, 0) == TCL_OK) {
+        return TCL_OK;
     }
 
-    error:
+error:
     DeleteBitmap(canvas, itemPtr, Tk_Display(Tk_CanvasTkwin(canvas)));
     return TCL_ERROR;
 }
@@ -239,44 +219,41 @@ TkcCreateBitmap(Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item * itemPtr, int ob
  *--------------------------------------------------------------
  */
 
-static int
-BitmapCoords(Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item * itemPtr, int objc, Tcl_Obj *CONST objv[])
+static int BitmapCoords(Tcl_Interp *interp, Tk_Canvas canvas, Tk_Item *itemPtr, int objc,
+                        Tcl_Obj *CONST objv[])
 {
-    BitmapItem *bmapPtr = (BitmapItem *) itemPtr;
+    BitmapItem *bmapPtr = (BitmapItem *)itemPtr;
 
     if (objc == 0) {
-	Tcl_Obj *obj = Tcl_NewObj();
-	Tcl_Obj *subobj = Tcl_NewDoubleObj(bmapPtr->x);
-	Tcl_ListObjAppendElement(interp, obj, subobj);
-	subobj = Tcl_NewDoubleObj(bmapPtr->y);
-	Tcl_ListObjAppendElement(interp, obj, subobj);
-	Tcl_SetObjResult(interp, obj);
+        Tcl_Obj *obj = Tcl_NewObj();
+        Tcl_Obj *subobj = Tcl_NewDoubleObj(bmapPtr->x);
+        Tcl_ListObjAppendElement(interp, obj, subobj);
+        subobj = Tcl_NewDoubleObj(bmapPtr->y);
+        Tcl_ListObjAppendElement(interp, obj, subobj);
+        Tcl_SetObjResult(interp, obj);
     } else if (objc < 3) {
-	if (objc == 1) {
-	    if (Tcl_ListObjGetElements(interp, objv[0], &objc,
-		    (Tcl_Obj ***) &objv) != TCL_OK) {
-		return TCL_ERROR;
-	    } else if (objc != 2) {
-		char buf[64 + TCL_INTEGER_SPACE];
+        if (objc == 1) {
+            if (Tcl_ListObjGetElements(interp, objv[0], &objc, (Tcl_Obj ***)&objv) != TCL_OK) {
+                return TCL_ERROR;
+            } else if (objc != 2) {
+                char buf[64 + TCL_INTEGER_SPACE];
 
-		sprintf(buf, "wrong # coordinates: expected 2, got %d", objc);
-		Tcl_SetResult(interp, buf, TCL_VOLATILE);
-		return TCL_ERROR;
-	    }
-	}
-	if ((Tk_CanvasGetCoordFromObj(interp, canvas, objv[0],
-		&bmapPtr->x) != TCL_OK)
-		|| (Tk_CanvasGetCoordFromObj(interp, canvas, objv[1],
-			&bmapPtr->y) != TCL_OK)) {
-	    return TCL_ERROR;
-	}
-	ComputeBitmapBbox(canvas, bmapPtr);
+                sprintf(buf, "wrong # coordinates: expected 2, got %d", objc);
+                Tcl_SetResult(interp, buf, TCL_VOLATILE);
+                return TCL_ERROR;
+            }
+        }
+        if ((Tk_CanvasGetCoordFromObj(interp, canvas, objv[0], &bmapPtr->x) != TCL_OK) ||
+            (Tk_CanvasGetCoordFromObj(interp, canvas, objv[1], &bmapPtr->y) != TCL_OK)) {
+            return TCL_ERROR;
+        }
+        ComputeBitmapBbox(canvas, bmapPtr);
     } else {
-	char buf[64 + TCL_INTEGER_SPACE];
+        char buf[64 + TCL_INTEGER_SPACE];
 
-	sprintf(buf, "wrong # coordinates: expected 0 or 2, got %d", objc);
-	Tcl_SetResult(interp, buf, TCL_VOLATILE);
-	return TCL_ERROR;
+        sprintf(buf, "wrong # coordinates: expected 0 or 2, got %d", objc);
+        Tcl_SetResult(interp, buf, TCL_VOLATILE);
+        return TCL_ERROR;
     }
     return TCL_OK;
 }
@@ -299,10 +276,10 @@ BitmapCoords(Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item * itemPtr, int objc,
  *--------------------------------------------------------------
  */
 
-static int
-ConfigureBitmap(Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item * itemPtr, int objc, Tcl_Obj *CONST objv[], int flags)
+static int ConfigureBitmap(Tcl_Interp *interp, Tk_Canvas canvas, Tk_Item *itemPtr, int objc,
+                           Tcl_Obj *CONST objv[], int flags)
 {
-    BitmapItem *bmapPtr = (BitmapItem *) itemPtr;
+    BitmapItem *bmapPtr = (BitmapItem *)itemPtr;
     XGCValues gcValues;
     GC newGC;
     Tk_Window tkwin;
@@ -315,9 +292,9 @@ ConfigureBitmap(Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item * itemPtr, int ob
     int width1, height1;
 
     tkwin = Tk_CanvasTkwin(canvas);
-    if (TCL_OK != Tk_ConfigureWidget(interp, tkwin, configSpecs, objc, 
-	    objv, (char *) bmapPtr, flags|TK_CONFIG_OBJS)) {
-	return TCL_ERROR;
+    if (TCL_OK != Tk_ConfigureWidget(interp, tkwin, configSpecs, objc, objv, (char *)bmapPtr,
+                                     flags | TK_CONFIG_OBJS)) {
+        return TCL_ERROR;
     }
 
     /*
@@ -327,89 +304,85 @@ ConfigureBitmap(Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item * itemPtr, int ob
 
     state = Tk_GetItemState(canvas, itemPtr);
 
-    if (bmapPtr->activeFgColor!=NULL ||
-	    bmapPtr->activeBgColor!=NULL ||
-	    bmapPtr->activeBitmap!=None) {
-	itemPtr->redraw_flags |= TK_ITEM_STATE_DEPENDANT;
+    if (bmapPtr->activeFgColor != NULL || bmapPtr->activeBgColor != NULL ||
+        bmapPtr->activeBitmap != None) {
+        itemPtr->redraw_flags |= TK_ITEM_STATE_DEPENDANT;
     } else {
-	itemPtr->redraw_flags &= ~TK_ITEM_STATE_DEPENDANT;
+        itemPtr->redraw_flags &= ~TK_ITEM_STATE_DEPENDANT;
     }
 
     /* Check that bitmaps have same width and height. This avoids problems
        due to wrong position relative to the anchor point, displaying only
        part of one of the bitmaps, etc.
      */
-    Tk_SizeOfBitmap(Tk_Display(Tk_CanvasTkwin(canvas)), bmapPtr->bitmap,
-	    &width, &height);
-    if (bmapPtr->activeBitmap!=None) {
-        Tk_SizeOfBitmap(Tk_Display(Tk_CanvasTkwin(canvas)),
-                        bmapPtr->activeBitmap,
-	                &width1, &height1);
+    Tk_SizeOfBitmap(Tk_Display(Tk_CanvasTkwin(canvas)), bmapPtr->bitmap, &width, &height);
+    if (bmapPtr->activeBitmap != None) {
+        Tk_SizeOfBitmap(Tk_Display(Tk_CanvasTkwin(canvas)), bmapPtr->activeBitmap, &width1,
+                        &height1);
         if (width != width1 || height != height1) {
-	    Tcl_SetResult(interp, "active bitmap dimensions differ", TCL_STATIC);
+            Tcl_SetResult(interp, "active bitmap dimensions differ", TCL_STATIC);
             return TCL_ERROR;
         }
     }
-    if (bmapPtr->disabledBitmap!=None) {
-        Tk_SizeOfBitmap(Tk_Display(Tk_CanvasTkwin(canvas)),
-                        bmapPtr->disabledBitmap,
-	                &width1, &height1);
+    if (bmapPtr->disabledBitmap != None) {
+        Tk_SizeOfBitmap(Tk_Display(Tk_CanvasTkwin(canvas)), bmapPtr->disabledBitmap, &width1,
+                        &height1);
         if (width != width1 || height != height1) {
-	    Tcl_SetResult(interp, "disabled bitmap dimensions differ", TCL_STATIC);
+            Tcl_SetResult(interp, "disabled bitmap dimensions differ", TCL_STATIC);
             return TCL_ERROR;
         }
     }
 
-    if (state==TK_STATE_HIDDEN) {
-	ComputeBitmapBbox(canvas, bmapPtr);
-	return TCL_OK;
+    if (state == TK_STATE_HIDDEN) {
+        ComputeBitmapBbox(canvas, bmapPtr);
+        return TCL_OK;
     }
     fgColor = bmapPtr->fgColor;
     bgColor = bmapPtr->bgColor;
     bitmap = bmapPtr->bitmap;
     if (((TkCanvas *)canvas)->currentItemPtr == itemPtr) {
-	if (bmapPtr->activeFgColor!=NULL) {
-	    fgColor = bmapPtr->activeFgColor;
-	}
-	if (bmapPtr->activeBgColor!=NULL) {
-	    bgColor = bmapPtr->activeBgColor;
-	}
-	if (bmapPtr->activeBitmap!=None) {
-	    bitmap = bmapPtr->activeBitmap;
-	}
-    } else if (state==TK_STATE_DISABLED) {
-	if (bmapPtr->disabledFgColor!=NULL) {
-	    fgColor = bmapPtr->disabledFgColor;
-	}
-	if (bmapPtr->disabledBgColor!=NULL) {
-	    bgColor = bmapPtr->disabledBgColor;
-	}
-	if (bmapPtr->disabledBitmap!=None) {
-	    bitmap = bmapPtr->disabledBitmap;
-	}
+        if (bmapPtr->activeFgColor != NULL) {
+            fgColor = bmapPtr->activeFgColor;
+        }
+        if (bmapPtr->activeBgColor != NULL) {
+            bgColor = bmapPtr->activeBgColor;
+        }
+        if (bmapPtr->activeBitmap != None) {
+            bitmap = bmapPtr->activeBitmap;
+        }
+    } else if (state == TK_STATE_DISABLED) {
+        if (bmapPtr->disabledFgColor != NULL) {
+            fgColor = bmapPtr->disabledFgColor;
+        }
+        if (bmapPtr->disabledBgColor != NULL) {
+            bgColor = bmapPtr->disabledBgColor;
+        }
+        if (bmapPtr->disabledBitmap != None) {
+            bitmap = bmapPtr->disabledBitmap;
+        }
     }
 
     if (bitmap == None) {
-	ComputeBitmapBbox(canvas, bmapPtr);
-	return TCL_OK;
+        ComputeBitmapBbox(canvas, bmapPtr);
+        return TCL_OK;
     }
 
     gcValues.foreground = fgColor->pixel;
     mask = GCForeground;
     if (bgColor != NULL) {
-	gcValues.background = bgColor->pixel;
-	mask |= GCBackground;
+        gcValues.background = bgColor->pixel;
+        mask |= GCBackground;
     } else {
-	gcValues.clip_mask = bitmap;
-	mask |= GCClipMask;
+        gcValues.clip_mask = bitmap;
+        mask |= GCClipMask;
     }
     if (bitmap == None) {
-	newGC = None;
+        newGC = None;
     } else {
-	newGC = Tk_GetGC(tkwin, mask, &gcValues);
+        newGC = Tk_GetGC(tkwin, mask, &gcValues);
     }
     if (bmapPtr->gc != None) {
-	Tk_FreeGC(Tk_Display(tkwin), bmapPtr->gc);
+        Tk_FreeGC(Tk_Display(tkwin), bmapPtr->gc);
     }
     bmapPtr->gc = newGC;
 
@@ -435,40 +408,39 @@ ConfigureBitmap(Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item * itemPtr, int ob
  *--------------------------------------------------------------
  */
 
-static void
-DeleteBitmap(Tk_Canvas canvas, Tk_Item * itemPtr, Display * display)
+static void DeleteBitmap(Tk_Canvas canvas, Tk_Item *itemPtr, Display *display)
 {
-    BitmapItem *bmapPtr = (BitmapItem *) itemPtr;
+    BitmapItem *bmapPtr = (BitmapItem *)itemPtr;
 
     if (bmapPtr->bitmap != None) {
-	Tk_FreeBitmap(display, bmapPtr->bitmap);
+        Tk_FreeBitmap(display, bmapPtr->bitmap);
     }
     if (bmapPtr->activeBitmap != None) {
-	Tk_FreeBitmap(display, bmapPtr->activeBitmap);
+        Tk_FreeBitmap(display, bmapPtr->activeBitmap);
     }
     if (bmapPtr->disabledBitmap != None) {
-	Tk_FreeBitmap(display, bmapPtr->disabledBitmap);
+        Tk_FreeBitmap(display, bmapPtr->disabledBitmap);
     }
     if (bmapPtr->fgColor != NULL) {
-	Tk_FreeColor(bmapPtr->fgColor);
+        Tk_FreeColor(bmapPtr->fgColor);
     }
     if (bmapPtr->activeFgColor != NULL) {
-	Tk_FreeColor(bmapPtr->activeFgColor);
+        Tk_FreeColor(bmapPtr->activeFgColor);
     }
     if (bmapPtr->disabledFgColor != NULL) {
-	Tk_FreeColor(bmapPtr->disabledFgColor);
+        Tk_FreeColor(bmapPtr->disabledFgColor);
     }
     if (bmapPtr->bgColor != NULL) {
-	Tk_FreeColor(bmapPtr->bgColor);
+        Tk_FreeColor(bmapPtr->bgColor);
     }
     if (bmapPtr->activeBgColor != NULL) {
-	Tk_FreeColor(bmapPtr->activeBgColor);
+        Tk_FreeColor(bmapPtr->activeBgColor);
     }
     if (bmapPtr->disabledBgColor != NULL) {
-	Tk_FreeColor(bmapPtr->disabledBgColor);
+        Tk_FreeColor(bmapPtr->disabledBgColor);
     }
     if (bmapPtr->gc != NULL) {
-	Tk_FreeGC(display, bmapPtr->gc);
+        Tk_FreeGC(display, bmapPtr->gc);
     }
 }
 
@@ -492,9 +464,8 @@ DeleteBitmap(Tk_Canvas canvas, Tk_Item * itemPtr, Display * display)
  *--------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-static void
-ComputeBitmapBbox(Tk_Canvas canvas, BitmapItem * bmapPtr)
+/* ARGSUSED */
+static void ComputeBitmapBbox(Tk_Canvas canvas, BitmapItem *bmapPtr)
 {
     int width, height;
     int x, y;
@@ -503,61 +474,60 @@ ComputeBitmapBbox(Tk_Canvas canvas, BitmapItem * bmapPtr)
 
     bitmap = bmapPtr->bitmap;
     if (((TkCanvas *)canvas)->currentItemPtr == (Tk_Item *)bmapPtr) {
-	if (bmapPtr->activeBitmap!=None) {
-	    bitmap = bmapPtr->activeBitmap;
-	}
-    } else if (state==TK_STATE_DISABLED) {
-	if (bmapPtr->disabledBitmap!=None) {
-	    bitmap = bmapPtr->disabledBitmap;
-	}
+        if (bmapPtr->activeBitmap != None) {
+            bitmap = bmapPtr->activeBitmap;
+        }
+    } else if (state == TK_STATE_DISABLED) {
+        if (bmapPtr->disabledBitmap != None) {
+            bitmap = bmapPtr->disabledBitmap;
+        }
     }
 
-    x = (int) (bmapPtr->x + ((bmapPtr->x >= 0) ? 0.5 : - 0.5));
-    y = (int) (bmapPtr->y + ((bmapPtr->y >= 0) ? 0.5 : - 0.5));
+    x = (int)(bmapPtr->x + ((bmapPtr->x >= 0) ? 0.5 : -0.5));
+    y = (int)(bmapPtr->y + ((bmapPtr->y >= 0) ? 0.5 : -0.5));
 
-    if (state==TK_STATE_HIDDEN || bitmap == None) {
-	bmapPtr->header.x1 = bmapPtr->header.x2 = x;
-	bmapPtr->header.y1 = bmapPtr->header.y2 = y;
-	return;
+    if (state == TK_STATE_HIDDEN || bitmap == None) {
+        bmapPtr->header.x1 = bmapPtr->header.x2 = x;
+        bmapPtr->header.y1 = bmapPtr->header.y2 = y;
+        return;
     }
 
     /*
      * Compute location and size of bitmap, using anchor information.
      */
 
-    Tk_SizeOfBitmap(Tk_Display(Tk_CanvasTkwin(canvas)), bmapPtr->bitmap,
-	    &width, &height);
+    Tk_SizeOfBitmap(Tk_Display(Tk_CanvasTkwin(canvas)), bmapPtr->bitmap, &width, &height);
     switch (bmapPtr->anchor) {
-	case TK_ANCHOR_N:
-	    x -= width/2;
-	    break;
-	case TK_ANCHOR_NE:
-	    x -= width;
-	    break;
-	case TK_ANCHOR_E:
-	    x -= width;
-	    y -= height/2;
-	    break;
-	case TK_ANCHOR_SE:
-	    x -= width;
-	    y -= height;
-	    break;
-	case TK_ANCHOR_S:
-	    x -= width/2;
-	    y -= height;
-	    break;
-	case TK_ANCHOR_SW:
-	    y -= height;
-	    break;
-	case TK_ANCHOR_W:
-	    y -= height/2;
-	    break;
-	case TK_ANCHOR_NW:
-	    break;
-	case TK_ANCHOR_CENTER:
-	    x -= width/2;
-	    y -= height/2;
-	    break;
+    case TK_ANCHOR_N:
+        x -= width / 2;
+        break;
+    case TK_ANCHOR_NE:
+        x -= width;
+        break;
+    case TK_ANCHOR_E:
+        x -= width;
+        y -= height / 2;
+        break;
+    case TK_ANCHOR_SE:
+        x -= width;
+        y -= height;
+        break;
+    case TK_ANCHOR_S:
+        x -= width / 2;
+        y -= height;
+        break;
+    case TK_ANCHOR_SW:
+        y -= height;
+        break;
+    case TK_ANCHOR_W:
+        y -= height / 2;
+        break;
+    case TK_ANCHOR_NW:
+        break;
+    case TK_ANCHOR_CENTER:
+        x -= width / 2;
+        y -= height / 2;
+        break;
     }
 
     /*
@@ -588,10 +558,10 @@ ComputeBitmapBbox(Tk_Canvas canvas, BitmapItem * bmapPtr)
  *--------------------------------------------------------------
  */
 
-static void
-DisplayBitmap(Tk_Canvas canvas, Tk_Item * itemPtr, Display * display, Drawable drawable, int x, int y, int width, int height)
+static void DisplayBitmap(Tk_Canvas canvas, Tk_Item *itemPtr, Display *display, Drawable drawable,
+                          int x, int y, int width, int height)
 {
-    BitmapItem *bmapPtr = (BitmapItem *) itemPtr;
+    BitmapItem *bmapPtr = (BitmapItem *)itemPtr;
     int bmapX, bmapY, bmapWidth, bmapHeight;
     short drawableX, drawableY;
     Pixmap bitmap;
@@ -605,55 +575,51 @@ DisplayBitmap(Tk_Canvas canvas, Tk_Item * itemPtr, Display * display, Drawable d
 
     bitmap = bmapPtr->bitmap;
     if (((TkCanvas *)canvas)->currentItemPtr == itemPtr) {
-	if (bmapPtr->activeBitmap!=None) {
-	    bitmap = bmapPtr->activeBitmap;
-	}
-    } else if (state==TK_STATE_DISABLED) {
-	if (bmapPtr->disabledBitmap!=None) {
-	    bitmap = bmapPtr->disabledBitmap;
-	}
+        if (bmapPtr->activeBitmap != None) {
+            bitmap = bmapPtr->activeBitmap;
+        }
+    } else if (state == TK_STATE_DISABLED) {
+        if (bmapPtr->disabledBitmap != None) {
+            bitmap = bmapPtr->disabledBitmap;
+        }
     }
 
     if (bitmap != None) {
-	if (x > bmapPtr->header.x1) {
-	    bmapX = x - bmapPtr->header.x1;
-	    bmapWidth = bmapPtr->header.x2 - x;
-	} else {
-	    bmapX = 0;
-	    if ((x+width) < bmapPtr->header.x2) {
-		bmapWidth = x + width - bmapPtr->header.x1;
-	    } else {
-		bmapWidth = bmapPtr->header.x2 - bmapPtr->header.x1;
-	    }
-	}
-	if (y > bmapPtr->header.y1) {
-	    bmapY = y - bmapPtr->header.y1;
-	    bmapHeight = bmapPtr->header.y2 - y;
-	} else {
-	    bmapY = 0;
-	    if ((y+height) < bmapPtr->header.y2) {
-		bmapHeight = y + height - bmapPtr->header.y1;
-	    } else {
-		bmapHeight = bmapPtr->header.y2 - bmapPtr->header.y1;
-	    }
-	}
-	Tk_CanvasDrawableCoords(canvas,
-		(double) (bmapPtr->header.x1 + bmapX),
-		(double) (bmapPtr->header.y1 + bmapY),
-		&drawableX, &drawableY);
+        if (x > bmapPtr->header.x1) {
+            bmapX = x - bmapPtr->header.x1;
+            bmapWidth = bmapPtr->header.x2 - x;
+        } else {
+            bmapX = 0;
+            if ((x + width) < bmapPtr->header.x2) {
+                bmapWidth = x + width - bmapPtr->header.x1;
+            } else {
+                bmapWidth = bmapPtr->header.x2 - bmapPtr->header.x1;
+            }
+        }
+        if (y > bmapPtr->header.y1) {
+            bmapY = y - bmapPtr->header.y1;
+            bmapHeight = bmapPtr->header.y2 - y;
+        } else {
+            bmapY = 0;
+            if ((y + height) < bmapPtr->header.y2) {
+                bmapHeight = y + height - bmapPtr->header.y1;
+            } else {
+                bmapHeight = bmapPtr->header.y2 - bmapPtr->header.y1;
+            }
+        }
+        Tk_CanvasDrawableCoords(canvas, (double)(bmapPtr->header.x1 + bmapX),
+                                (double)(bmapPtr->header.y1 + bmapY), &drawableX, &drawableY);
 
-	/*
+        /*
 	 * Must modify the mask origin within the graphics context
 	 * to line up with the bitmap's origin (in order to make
 	 * bitmaps with "-background {}" work right).
 	 */
 
-	XSetClipOrigin(display, bmapPtr->gc, drawableX - bmapX,
-		drawableY - bmapY);
-	XCopyPlane(display, bitmap, drawable,
-		bmapPtr->gc, bmapX, bmapY, (unsigned int) bmapWidth,
-		(unsigned int) bmapHeight, drawableX, drawableY, 1);
-	XSetClipOrigin(display, bmapPtr->gc, 0, 0);
+        XSetClipOrigin(display, bmapPtr->gc, drawableX - bmapX, drawableY - bmapY);
+        XCopyPlane(display, bitmap, drawable, bmapPtr->gc, bmapX, bmapY, (unsigned int)bmapWidth,
+                   (unsigned int)bmapHeight, drawableX, drawableY, 1);
+        XSetClipOrigin(display, bmapPtr->gc, 0, 0);
     }
 }
 
@@ -677,11 +643,10 @@ DisplayBitmap(Tk_Canvas canvas, Tk_Item * itemPtr, Display * display, Drawable d
  *--------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-static double
-BitmapToPoint(Tk_Canvas canvas, Tk_Item * itemPtr, double * coordPtr)
+/* ARGSUSED */
+static double BitmapToPoint(Tk_Canvas canvas, Tk_Item *itemPtr, double *coordPtr)
 {
-    BitmapItem *bmapPtr = (BitmapItem *) itemPtr;
+    BitmapItem *bmapPtr = (BitmapItem *)itemPtr;
     double x1, x2, y1, y2, xDiff, yDiff;
 
     x1 = bmapPtr->header.x1;
@@ -694,19 +659,19 @@ BitmapToPoint(Tk_Canvas canvas, Tk_Item * itemPtr, double * coordPtr)
      */
 
     if (coordPtr[0] < x1) {
-	xDiff = x1 - coordPtr[0];
-    } else if (coordPtr[0] > x2)  {
-	xDiff = coordPtr[0] - x2;
+        xDiff = x1 - coordPtr[0];
+    } else if (coordPtr[0] > x2) {
+        xDiff = coordPtr[0] - x2;
     } else {
-	xDiff = 0;
+        xDiff = 0;
     }
 
     if (coordPtr[1] < y1) {
-	yDiff = y1 - coordPtr[1];
-    } else if (coordPtr[1] > y2)  {
-	yDiff = coordPtr[1] - y2;
+        yDiff = y1 - coordPtr[1];
+    } else if (coordPtr[1] > y2) {
+        yDiff = coordPtr[1] - y2;
     } else {
-	yDiff = 0;
+        yDiff = 0;
     }
 
     return hypot(xDiff, yDiff);
@@ -732,23 +697,18 @@ BitmapToPoint(Tk_Canvas canvas, Tk_Item * itemPtr, double * coordPtr)
  *--------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-static int
-BitmapToArea(Tk_Canvas canvas, Tk_Item * itemPtr, double * rectPtr)
+/* ARGSUSED */
+static int BitmapToArea(Tk_Canvas canvas, Tk_Item *itemPtr, double *rectPtr)
 {
-    BitmapItem *bmapPtr = (BitmapItem *) itemPtr;
+    BitmapItem *bmapPtr = (BitmapItem *)itemPtr;
 
-    if ((rectPtr[2] <= bmapPtr->header.x1)
-	    || (rectPtr[0] >= bmapPtr->header.x2)
-	    || (rectPtr[3] <= bmapPtr->header.y1)
-	    || (rectPtr[1] >= bmapPtr->header.y2)) {
-	return -1;
+    if ((rectPtr[2] <= bmapPtr->header.x1) || (rectPtr[0] >= bmapPtr->header.x2) ||
+        (rectPtr[3] <= bmapPtr->header.y1) || (rectPtr[1] >= bmapPtr->header.y2)) {
+        return -1;
     }
-    if ((rectPtr[0] <= bmapPtr->header.x1)
-	    && (rectPtr[1] <= bmapPtr->header.y1)
-	    && (rectPtr[2] >= bmapPtr->header.x2)
-	    && (rectPtr[3] >= bmapPtr->header.y2)) {
-	return 1;
+    if ((rectPtr[0] <= bmapPtr->header.x1) && (rectPtr[1] <= bmapPtr->header.y1) &&
+        (rectPtr[2] >= bmapPtr->header.x2) && (rectPtr[3] >= bmapPtr->header.y2)) {
+        return 1;
     }
     return 0;
 }
@@ -774,13 +734,13 @@ BitmapToArea(Tk_Canvas canvas, Tk_Item * itemPtr, double * rectPtr)
  *--------------------------------------------------------------
  */
 
-static void
-ScaleBitmap(Tk_Canvas canvas, Tk_Item * itemPtr, double originX, double originY, double scaleX, double scaleY)
+static void ScaleBitmap(Tk_Canvas canvas, Tk_Item *itemPtr, double originX, double originY,
+                        double scaleX, double scaleY)
 {
-    BitmapItem *bmapPtr = (BitmapItem *) itemPtr;
+    BitmapItem *bmapPtr = (BitmapItem *)itemPtr;
 
-    bmapPtr->x = originX + scaleX*(bmapPtr->x - originX);
-    bmapPtr->y = originY + scaleY*(bmapPtr->y - originY);
+    bmapPtr->x = originX + scaleX * (bmapPtr->x - originX);
+    bmapPtr->y = originY + scaleY * (bmapPtr->y - originY);
     ComputeBitmapBbox(canvas, bmapPtr);
 }
 
@@ -802,10 +762,9 @@ ScaleBitmap(Tk_Canvas canvas, Tk_Item * itemPtr, double originX, double originY,
  *--------------------------------------------------------------
  */
 
-static void
-TranslateBitmap(Tk_Canvas canvas, Tk_Item * itemPtr, double deltaX, double deltaY)
+static void TranslateBitmap(Tk_Canvas canvas, Tk_Item *itemPtr, double deltaX, double deltaY)
 {
-    BitmapItem *bmapPtr = (BitmapItem *) itemPtr;
+    BitmapItem *bmapPtr = (BitmapItem *)itemPtr;
 
     bmapPtr->x += deltaX;
     bmapPtr->y += deltaY;
@@ -833,17 +792,16 @@ TranslateBitmap(Tk_Canvas canvas, Tk_Item * itemPtr, double deltaX, double delta
  *--------------------------------------------------------------
  */
 
-static int
-BitmapToPostscript(Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item * itemPtr, int prepass)
+static int BitmapToPostscript(Tcl_Interp *interp, Tk_Canvas canvas, Tk_Item *itemPtr, int prepass)
 {
-    BitmapItem *bmapPtr = (BitmapItem *) itemPtr;
+    BitmapItem *bmapPtr = (BitmapItem *)itemPtr;
     double x, y;
     int width, height, rowsAtOnce, rowsThisTime;
     int curRow;
     char buffer[100 + TCL_DOUBLE_SPACE * 2 + TCL_INTEGER_SPACE * 4];
 
     if (bmapPtr->bitmap == None) {
-	return TCL_OK;
+        return TCL_OK;
     }
 
     /*
@@ -853,18 +811,38 @@ BitmapToPostscript(Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item * itemPtr, int
 
     x = bmapPtr->x;
     y = Tk_CanvasPsY(canvas, bmapPtr->y);
-    Tk_SizeOfBitmap(Tk_Display(Tk_CanvasTkwin(canvas)), bmapPtr->bitmap,
-	    &width, &height);
+    Tk_SizeOfBitmap(Tk_Display(Tk_CanvasTkwin(canvas)), bmapPtr->bitmap, &width, &height);
     switch (bmapPtr->anchor) {
-	case TK_ANCHOR_NW:			y -= height;		break;
-	case TK_ANCHOR_N:	x -= width/2.0; y -= height;		break;
-	case TK_ANCHOR_NE:	x -= width;	y -= height;		break;
-	case TK_ANCHOR_E:	x -= width;	y -= height/2.0;	break;
-	case TK_ANCHOR_SE:	x -= width;				break;
-	case TK_ANCHOR_S:	x -= width/2.0;				break;
-	case TK_ANCHOR_SW:						break;
-	case TK_ANCHOR_W:			y -= height/2.0;	break;
-	case TK_ANCHOR_CENTER:	x -= width/2.0; y -= height/2.0;	break;
+    case TK_ANCHOR_NW:
+        y -= height;
+        break;
+    case TK_ANCHOR_N:
+        x -= width / 2.0;
+        y -= height;
+        break;
+    case TK_ANCHOR_NE:
+        x -= width;
+        y -= height;
+        break;
+    case TK_ANCHOR_E:
+        x -= width;
+        y -= height / 2.0;
+        break;
+    case TK_ANCHOR_SE:
+        x -= width;
+        break;
+    case TK_ANCHOR_S:
+        x -= width / 2.0;
+        break;
+    case TK_ANCHOR_SW:
+        break;
+    case TK_ANCHOR_W:
+        y -= height / 2.0;
+        break;
+    case TK_ANCHOR_CENTER:
+        x -= width / 2.0;
+        y -= height / 2.0;
+        break;
     }
 
     /*
@@ -872,14 +850,13 @@ BitmapToPostscript(Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item * itemPtr, int
      */
 
     if (bmapPtr->bgColor != NULL) {
-	sprintf(buffer,
-		"%.15g %.15g moveto %d 0 rlineto 0 %d rlineto %d %s\n",
-		x, y, width, height, -width, "0 rlineto closepath");
-	Tcl_AppendResult(interp, buffer, (char *) NULL);
-	if (Tk_CanvasPsColor(interp, canvas, bmapPtr->bgColor) != TCL_OK) {
-	    return TCL_ERROR;
-	}
-	Tcl_AppendResult(interp, "fill\n", (char *) NULL);
+        sprintf(buffer, "%.15g %.15g moveto %d 0 rlineto 0 %d rlineto %d %s\n", x, y, width, height,
+                -width, "0 rlineto closepath");
+        Tcl_AppendResult(interp, buffer, (char *)NULL);
+        if (Tk_CanvasPsColor(interp, canvas, bmapPtr->bgColor) != TCL_OK) {
+            return TCL_ERROR;
+        }
+        Tcl_AppendResult(interp, "fill\n", (char *)NULL);
     }
 
     /*
@@ -890,37 +867,35 @@ BitmapToPostscript(Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item * itemPtr, int
      */
 
     if (bmapPtr->fgColor != NULL) {
-	if (Tk_CanvasPsColor(interp, canvas, bmapPtr->fgColor) != TCL_OK) {
-	    return TCL_ERROR;
-	}
-	if (width > 60000) {
-	    Tcl_ResetResult(interp);
-	    Tcl_AppendResult(interp, "can't generate Postscript",
-		    " for bitmaps more than 60000 pixels wide",
-		    (char *) NULL);
-	    return TCL_ERROR;
-	}
-	rowsAtOnce = 60000/width;
-	if (rowsAtOnce < 1) {
-	    rowsAtOnce = 1;
-	}
-	sprintf(buffer, "%.15g %.15g translate\n", x, y+height);
-	Tcl_AppendResult(interp, buffer, (char *) NULL);
-	for (curRow = 0; curRow < height; curRow += rowsAtOnce) {
-	    rowsThisTime = rowsAtOnce;
-	    if (rowsThisTime > (height - curRow)) {
-		rowsThisTime = height - curRow;
-	    }
-	    sprintf(buffer, "0 -%.15g translate\n%d %d true matrix {\n",
-		    (double) rowsThisTime, width, rowsThisTime);
-	    Tcl_AppendResult(interp, buffer, (char *) NULL);
-	    if (Tk_CanvasPsBitmap(interp, canvas, bmapPtr->bitmap,
-		    0, curRow, width, rowsThisTime) != TCL_OK) {
-		return TCL_ERROR;
-	    }
-	    Tcl_AppendResult(interp, "\n} imagemask\n", (char *) NULL);
-	}
+        if (Tk_CanvasPsColor(interp, canvas, bmapPtr->fgColor) != TCL_OK) {
+            return TCL_ERROR;
+        }
+        if (width > 60000) {
+            Tcl_ResetResult(interp);
+            Tcl_AppendResult(interp, "can't generate Postscript",
+                             " for bitmaps more than 60000 pixels wide", (char *)NULL);
+            return TCL_ERROR;
+        }
+        rowsAtOnce = 60000 / width;
+        if (rowsAtOnce < 1) {
+            rowsAtOnce = 1;
+        }
+        sprintf(buffer, "%.15g %.15g translate\n", x, y + height);
+        Tcl_AppendResult(interp, buffer, (char *)NULL);
+        for (curRow = 0; curRow < height; curRow += rowsAtOnce) {
+            rowsThisTime = rowsAtOnce;
+            if (rowsThisTime > (height - curRow)) {
+                rowsThisTime = height - curRow;
+            }
+            sprintf(buffer, "0 -%.15g translate\n%d %d true matrix {\n", (double)rowsThisTime,
+                    width, rowsThisTime);
+            Tcl_AppendResult(interp, buffer, (char *)NULL);
+            if (Tk_CanvasPsBitmap(interp, canvas, bmapPtr->bitmap, 0, curRow, width,
+                                  rowsThisTime) != TCL_OK) {
+                return TCL_ERROR;
+            }
+            Tcl_AppendResult(interp, "\n} imagemask\n", (char *)NULL);
+        }
     }
     return TCL_OK;
 }
-

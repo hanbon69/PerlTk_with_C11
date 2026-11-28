@@ -25,13 +25,13 @@
  * and windows.
  */
 
-typedef struct TkColormapData {	/* Hold color information for a window */
-    int separated;		/* Whether to use separate color bands */
-    int color;			/* Whether window is color or black/white */
-    int ncolors;		/* Number of color values stored */
-    XColor *colors;		/* Pixel value -> RGB mappings */
-    int red_mask, green_mask, blue_mask;	/* Masks and shifts for each */
-    int red_shift, green_shift, blue_shift;	/* color band */
+typedef struct TkColormapData {             /* Hold color information for a window */
+    int separated;                          /* Whether to use separate color bands */
+    int color;                              /* Whether window is color or black/white */
+    int ncolors;                            /* Number of color values stored */
+    XColor *colors;                         /* Pixel value -> RGB mappings */
+    int red_mask, green_mask, blue_mask;    /* Masks and shifts for each */
+    int red_shift, green_shift, blue_shift; /* color band */
 } TkColormapData;
 
 /*
@@ -41,46 +41,46 @@ typedef struct TkColormapData {	/* Hold color information for a window */
  */
 
 typedef struct TkPostscriptInfo {
-    int x, y, width, height;	/* Area to print, in canvas pixel
+    int x, y, width, height; /* Area to print, in canvas pixel
 				 * coordinates. */
-    int x2, y2;			/* x+width and y+height. */
-    char *pageXString;		/* String value of "-pagex" option or NULL. */
-    char *pageYString;		/* String value of "-pagey" option or NULL. */
-    double pageX, pageY;	/* Postscript coordinates (in points)
+    int x2, y2;              /* x+width and y+height. */
+    char *pageXString;       /* String value of "-pagex" option or NULL. */
+    char *pageYString;       /* String value of "-pagey" option or NULL. */
+    double pageX, pageY;     /* Postscript coordinates (in points)
 				 * corresponding to pageXString and
 				 * pageYString. Don't forget that y-values
 				 * grow upwards for Postscript! */
-    char *pageWidthString;	/* Printed width of output. */
-    char *pageHeightString;	/* Printed height of output. */
-    double scale;		/* Scale factor for conversion: each pixel
+    char *pageWidthString;   /* Printed width of output. */
+    char *pageHeightString;  /* Printed height of output. */
+    double scale;            /* Scale factor for conversion: each pixel
 				 * maps into this many points. */
-    Tk_Anchor pageAnchor;	/* How to anchor bbox on Postscript page. */
-    int rotate;			/* Non-zero means output should be rotated
+    Tk_Anchor pageAnchor;    /* How to anchor bbox on Postscript page. */
+    int rotate;              /* Non-zero means output should be rotated
 				 * on page (landscape mode). */
-    Var fontVar;		/* If non-NULL, gives name of global variable
+    Var fontVar;             /* If non-NULL, gives name of global variable
 				 * containing font mapping information.
 				 * Malloc'ed. */
-    Var colorVar;		/* If non-NULL, give name of global variable
+    Var colorVar;            /* If non-NULL, give name of global variable
 				 * containing color mapping information.
 				 * Malloc'ed. */
-    char *colorMode;		/* Mode for handling colors:  "monochrome",
+    char *colorMode;         /* Mode for handling colors:  "monochrome",
 				 * "gray", or "color".  Malloc'ed. */
-    int colorLevel;		/* Numeric value corresponding to colorMode:
+    int colorLevel;          /* Numeric value corresponding to colorMode:
 				 * 0 for mono, 1 for gray, 2 for color. */
-    char *fileName;		/* Name of file in which to write Postscript;
+    char *fileName;          /* Name of file in which to write Postscript;
 				 * NULL means return Postscript info as
 				 * result. Malloc'ed. */
-    char *channelName;		/* If -channel is specified, the name of
+    char *channelName;       /* If -channel is specified, the name of
                                  * the channel to use. */
-    Tcl_Channel chan;		/* Open channel corresponding to fileName. */
-    Tcl_HashTable fontTable;	/* Hash table containing names of all font
+    Tcl_Channel chan;        /* Open channel corresponding to fileName. */
+    Tcl_HashTable fontTable; /* Hash table containing names of all font
 				 * families used in output.  The hash table
 				 * values are not used. */
-    int prepass;		/* Non-zero means that we're currently in
+    int prepass;             /* Non-zero means that we're currently in
 				 * the pre-pass that collects font information,
 				 * so the Postscript generated isn't
 				 * relevant. */
-    int prolog;			/* Non-zero means output should contain
+    int prolog;              /* Non-zero means output should contain
 				   the file prolog.ps in the header. */
 } TkPostscriptInfo;
 
@@ -91,48 +91,44 @@ typedef struct TkPostscriptInfo {
  */
 
 static Tk_ConfigSpec configSpecs[] = {
-    {TK_CONFIG_HASHVAR, "-colormap", (char *) NULL, (char *) NULL,
-	"", Tk_Offset(TkPostscriptInfo, colorVar), 0},
-    {TK_CONFIG_STRING, "-colormode", (char *) NULL, (char *) NULL,
-	"", Tk_Offset(TkPostscriptInfo, colorMode), 0},
-    {TK_CONFIG_STRING, "-file", (char *) NULL, (char *) NULL,
-	"", Tk_Offset(TkPostscriptInfo, fileName), 0},
-    {TK_CONFIG_STRING, "-channel", (char *) NULL, (char *) NULL,
-	"", Tk_Offset(TkPostscriptInfo, channelName), 0},
-    {TK_CONFIG_HASHVAR, "-fontmap", (char *) NULL, (char *) NULL,
-	"", Tk_Offset(TkPostscriptInfo, fontVar), 0},
-    {TK_CONFIG_PIXELS, "-height", (char *) NULL, (char *) NULL,
-	"", Tk_Offset(TkPostscriptInfo, height), 0},
-    {TK_CONFIG_ANCHOR, "-pageanchor", (char *) NULL, (char *) NULL,
-	"", Tk_Offset(TkPostscriptInfo, pageAnchor), 0},
-    {TK_CONFIG_STRING, "-pageheight", (char *) NULL, (char *) NULL,
-	"", Tk_Offset(TkPostscriptInfo, pageHeightString), 0},
-    {TK_CONFIG_STRING, "-pagewidth", (char *) NULL, (char *) NULL,
-	"", Tk_Offset(TkPostscriptInfo, pageWidthString), 0},
-    {TK_CONFIG_STRING, "-pagex", (char *) NULL, (char *) NULL,
-	"", Tk_Offset(TkPostscriptInfo, pageXString), 0},
-    {TK_CONFIG_STRING, "-pagey", (char *) NULL, (char *) NULL,
-	"", Tk_Offset(TkPostscriptInfo, pageYString), 0},
-    {TK_CONFIG_BOOLEAN, "-prolog", (char *) NULL, (char *) NULL,
-	"", Tk_Offset(TkPostscriptInfo, prolog), 0},
-    {TK_CONFIG_BOOLEAN, "-rotate", (char *) NULL, (char *) NULL,
-	"", Tk_Offset(TkPostscriptInfo, rotate), 0},
-    {TK_CONFIG_PIXELS, "-width", (char *) NULL, (char *) NULL,
-	"", Tk_Offset(TkPostscriptInfo, width), 0},
-    {TK_CONFIG_PIXELS, "-x", (char *) NULL, (char *) NULL,
-	"", Tk_Offset(TkPostscriptInfo, x), 0},
-    {TK_CONFIG_PIXELS, "-y", (char *) NULL, (char *) NULL,
-	"", Tk_Offset(TkPostscriptInfo, y), 0},
-    {TK_CONFIG_END, (char *) NULL, (char *) NULL, (char *) NULL,
-	(char *) NULL, 0, 0}
+    { TK_CONFIG_HASHVAR, "-colormap", (char *)NULL, (char *)NULL, "",
+      Tk_Offset(TkPostscriptInfo, colorVar), 0 },
+    { TK_CONFIG_STRING, "-colormode", (char *)NULL, (char *)NULL, "",
+      Tk_Offset(TkPostscriptInfo, colorMode), 0 },
+    { TK_CONFIG_STRING, "-file", (char *)NULL, (char *)NULL, "",
+      Tk_Offset(TkPostscriptInfo, fileName), 0 },
+    { TK_CONFIG_STRING, "-channel", (char *)NULL, (char *)NULL, "",
+      Tk_Offset(TkPostscriptInfo, channelName), 0 },
+    { TK_CONFIG_HASHVAR, "-fontmap", (char *)NULL, (char *)NULL, "",
+      Tk_Offset(TkPostscriptInfo, fontVar), 0 },
+    { TK_CONFIG_PIXELS, "-height", (char *)NULL, (char *)NULL, "",
+      Tk_Offset(TkPostscriptInfo, height), 0 },
+    { TK_CONFIG_ANCHOR, "-pageanchor", (char *)NULL, (char *)NULL, "",
+      Tk_Offset(TkPostscriptInfo, pageAnchor), 0 },
+    { TK_CONFIG_STRING, "-pageheight", (char *)NULL, (char *)NULL, "",
+      Tk_Offset(TkPostscriptInfo, pageHeightString), 0 },
+    { TK_CONFIG_STRING, "-pagewidth", (char *)NULL, (char *)NULL, "",
+      Tk_Offset(TkPostscriptInfo, pageWidthString), 0 },
+    { TK_CONFIG_STRING, "-pagex", (char *)NULL, (char *)NULL, "",
+      Tk_Offset(TkPostscriptInfo, pageXString), 0 },
+    { TK_CONFIG_STRING, "-pagey", (char *)NULL, (char *)NULL, "",
+      Tk_Offset(TkPostscriptInfo, pageYString), 0 },
+    { TK_CONFIG_BOOLEAN, "-prolog", (char *)NULL, (char *)NULL, "",
+      Tk_Offset(TkPostscriptInfo, prolog), 0 },
+    { TK_CONFIG_BOOLEAN, "-rotate", (char *)NULL, (char *)NULL, "",
+      Tk_Offset(TkPostscriptInfo, rotate), 0 },
+    { TK_CONFIG_PIXELS, "-width", (char *)NULL, (char *)NULL, "",
+      Tk_Offset(TkPostscriptInfo, width), 0 },
+    { TK_CONFIG_PIXELS, "-x", (char *)NULL, (char *)NULL, "", Tk_Offset(TkPostscriptInfo, x), 0 },
+    { TK_CONFIG_PIXELS, "-y", (char *)NULL, (char *)NULL, "", Tk_Offset(TkPostscriptInfo, y), 0 },
+    { TK_CONFIG_END, (char *)NULL, (char *)NULL, (char *)NULL, (char *)NULL, 0, 0 }
 };
 
 /*
  * Forward declarations for procedures defined later in this file:
  */
 
-static int		GetPostscriptPoints _ANSI_ARGS_((Tcl_Interp *interp,
-			    char *string, double *doublePtr));
+static int GetPostscriptPoints _ANSI_ARGS_((Tcl_Interp * interp, char *string, double *doublePtr));
 
 /*
  *--------------------------------------------------------------
@@ -152,13 +148,12 @@ static int		GetPostscriptPoints _ANSI_ARGS_((Tcl_Interp *interp,
  *--------------------------------------------------------------
  */
 
-    /* ARGSUSED */
-int
-TkCanvPostscriptCmd(canvasPtr, interp, argc, argv)
-    TkCanvas *canvasPtr;		/* Information about canvas widget. */
-    Tcl_Interp *interp;			/* Current interpreter. */
-    int argc;				/* Number of arguments. */
-    CONST84 Tcl_Obj *CONST *objv;	/* Argument strings.  Caller has
+/* ARGSUSED */
+int TkCanvPostscriptCmd(canvasPtr, interp, argc, argv)
+TkCanvas *canvasPtr;            /* Information about canvas widget. */
+Tcl_Interp *interp;             /* Current interpreter. */
+int argc;                       /* Number of arguments. */
+CONST84 Tcl_Obj * CONST * objv; /* Argument strings.  Caller has
 					 * already parsed this command enough
 					 * to know that argv[1] is
 					 * "postscript". */
@@ -168,12 +163,12 @@ TkCanvPostscriptCmd(canvasPtr, interp, argc, argv)
     int result;
     Tk_Item *itemPtr;
 #define STRING_LENGTH 400
-    char string[STRING_LENGTH+1];
+    char string[STRING_LENGTH + 1];
     CONST char *p;
     time_t now;
     size_t length;
     Tk_Window tkwin = canvasPtr->tkwin;
-    int deltaX = 0, deltaY = 0;		/* Offset of lower-left corner of
+    int deltaX = 0, deltaY = 0; /* Offset of lower-left corner of
 					 * area to be marked up, measured
 					 * in canvas units from the positioning
 					 * point on the page (reflects
@@ -184,7 +179,7 @@ TkCanvPostscriptCmd(canvasPtr, interp, argc, argv)
     Tcl_HashEntry *hPtr;
     Tcl_DString buffer;
 #ifndef _LANG
-    char psenccmd[]="::tk::ensure_psenc_is_loaded";
+    char psenccmd[] = "::tk::ensure_psenc_is_loaded";
 
     /*
      *----------------------------------------------------------------
@@ -192,21 +187,21 @@ TkCanvPostscriptCmd(canvasPtr, interp, argc, argv)
      * then process all the arguments to fill the data structure in.
      *----------------------------------------------------------------
      */
-    result = Tcl_EvalEx(interp,psenccmd,-1,TCL_EVAL_GLOBAL);
+    result = Tcl_EvalEx(interp, psenccmd, -1, TCL_EVAL_GLOBAL);
     if (result != TCL_OK) {
         return result;
     }
 #endif
     oldInfoPtr = canvasPtr->psInfo;
-    canvasPtr->psInfo = (Tk_PostscriptInfo) &psInfo;
+    canvasPtr->psInfo = (Tk_PostscriptInfo)&psInfo;
     psInfo.x = canvasPtr->xOrigin;
     psInfo.y = canvasPtr->yOrigin;
     psInfo.width = -1;
     psInfo.height = -1;
     psInfo.pageXString = NULL;
     psInfo.pageYString = NULL;
-    psInfo.pageX = 72*4.25;
-    psInfo.pageY = 72*5.5;
+    psInfo.pageX = 72 * 4.25;
+    psInfo.pageY = 72 * 5.5;
     psInfo.pageWidthString = NULL;
     psInfo.pageHeightString = NULL;
     psInfo.scale = 1.0;
@@ -222,112 +217,104 @@ TkCanvPostscriptCmd(canvasPtr, interp, argc, argv)
     psInfo.prepass = 0;
     psInfo.prolog = 1;
     Tcl_InitHashTable(&psInfo.fontTable, TCL_STRING_KEYS);
-    result = Tk_ConfigureWidget(interp, tkwin,
-	    configSpecs, argc-2, argv+2, (char *) &psInfo,
-	    TK_CONFIG_ARGV_ONLY);
+    result = Tk_ConfigureWidget(interp, tkwin, configSpecs, argc - 2, argv + 2, (char *)&psInfo,
+                                TK_CONFIG_ARGV_ONLY);
     if (result != TCL_OK) {
-	goto cleanup;
+        goto cleanup;
     }
 
     if (psInfo.width == -1) {
-	psInfo.width = Tk_Width(tkwin);
+        psInfo.width = Tk_Width(tkwin);
     }
     if (psInfo.height == -1) {
-	psInfo.height = Tk_Height(tkwin);
+        psInfo.height = Tk_Height(tkwin);
     }
     psInfo.x2 = psInfo.x + psInfo.width;
     psInfo.y2 = psInfo.y + psInfo.height;
 
     if (psInfo.pageXString != NULL) {
-	if (GetPostscriptPoints(interp, psInfo.pageXString,
-		&psInfo.pageX) != TCL_OK) {
-	    goto cleanup;
-	}
+        if (GetPostscriptPoints(interp, psInfo.pageXString, &psInfo.pageX) != TCL_OK) {
+            goto cleanup;
+        }
     }
     if (psInfo.pageYString != NULL) {
-	if (GetPostscriptPoints(interp, psInfo.pageYString,
-		&psInfo.pageY) != TCL_OK) {
-	    goto cleanup;
-	}
+        if (GetPostscriptPoints(interp, psInfo.pageYString, &psInfo.pageY) != TCL_OK) {
+            goto cleanup;
+        }
     }
     if (psInfo.pageWidthString != NULL) {
-	if (GetPostscriptPoints(interp, psInfo.pageWidthString,
-		&psInfo.scale) != TCL_OK) {
-	    goto cleanup;
-	}
-	psInfo.scale /= psInfo.width;
+        if (GetPostscriptPoints(interp, psInfo.pageWidthString, &psInfo.scale) != TCL_OK) {
+            goto cleanup;
+        }
+        psInfo.scale /= psInfo.width;
     } else if (psInfo.pageHeightString != NULL) {
-	if (GetPostscriptPoints(interp, psInfo.pageHeightString,
-		&psInfo.scale) != TCL_OK) {
-	    goto cleanup;
-	}
-	psInfo.scale /= psInfo.height;
+        if (GetPostscriptPoints(interp, psInfo.pageHeightString, &psInfo.scale) != TCL_OK) {
+            goto cleanup;
+        }
+        psInfo.scale /= psInfo.height;
     } else {
-	psInfo.scale = (72.0/25.4)*WidthMMOfScreen(Tk_Screen(tkwin));
-	psInfo.scale /= WidthOfScreen(Tk_Screen(tkwin));
+        psInfo.scale = (72.0 / 25.4) * WidthMMOfScreen(Tk_Screen(tkwin));
+        psInfo.scale /= WidthOfScreen(Tk_Screen(tkwin));
     }
     switch (psInfo.pageAnchor) {
-	case TK_ANCHOR_NW:
-	case TK_ANCHOR_W:
-	case TK_ANCHOR_SW:
-	    deltaX = 0;
-	    break;
-	case TK_ANCHOR_N:
-	case TK_ANCHOR_CENTER:
-	case TK_ANCHOR_S:
-	    deltaX = -psInfo.width/2;
-	    break;
-	case TK_ANCHOR_NE:
-	case TK_ANCHOR_E:
-	case TK_ANCHOR_SE:
-	    deltaX = -psInfo.width;
-	    break;
+    case TK_ANCHOR_NW:
+    case TK_ANCHOR_W:
+    case TK_ANCHOR_SW:
+        deltaX = 0;
+        break;
+    case TK_ANCHOR_N:
+    case TK_ANCHOR_CENTER:
+    case TK_ANCHOR_S:
+        deltaX = -psInfo.width / 2;
+        break;
+    case TK_ANCHOR_NE:
+    case TK_ANCHOR_E:
+    case TK_ANCHOR_SE:
+        deltaX = -psInfo.width;
+        break;
     }
     switch (psInfo.pageAnchor) {
-	case TK_ANCHOR_NW:
-	case TK_ANCHOR_N:
-	case TK_ANCHOR_NE:
-	    deltaY = - psInfo.height;
-	    break;
-	case TK_ANCHOR_W:
-	case TK_ANCHOR_CENTER:
-	case TK_ANCHOR_E:
-	    deltaY = -psInfo.height/2;
-	    break;
-	case TK_ANCHOR_SW:
-	case TK_ANCHOR_S:
-	case TK_ANCHOR_SE:
-	    deltaY = 0;
-	    break;
+    case TK_ANCHOR_NW:
+    case TK_ANCHOR_N:
+    case TK_ANCHOR_NE:
+        deltaY = -psInfo.height;
+        break;
+    case TK_ANCHOR_W:
+    case TK_ANCHOR_CENTER:
+    case TK_ANCHOR_E:
+        deltaY = -psInfo.height / 2;
+        break;
+    case TK_ANCHOR_SW:
+    case TK_ANCHOR_S:
+    case TK_ANCHOR_SE:
+        deltaY = 0;
+        break;
     }
 
     if (psInfo.colorMode == NULL) {
-	psInfo.colorLevel = 2;
+        psInfo.colorLevel = 2;
     } else {
-	length = strlen(psInfo.colorMode);
-	if (strncmp(psInfo.colorMode, "monochrome", length) == 0) {
-	    psInfo.colorLevel = 0;
-	} else if (strncmp(psInfo.colorMode, "gray", length) == 0) {
-	    psInfo.colorLevel = 1;
-	} else if (strncmp(psInfo.colorMode, "color", length) == 0) {
-	    psInfo.colorLevel = 2;
-	} else {
-	    Tcl_AppendResult(interp, "bad color mode \"",
-		    psInfo.colorMode, "\": must be monochrome, ",
-		    "gray, or color", (char *) NULL);
-	    goto cleanup;
-	}
+        length = strlen(psInfo.colorMode);
+        if (strncmp(psInfo.colorMode, "monochrome", length) == 0) {
+            psInfo.colorLevel = 0;
+        } else if (strncmp(psInfo.colorMode, "gray", length) == 0) {
+            psInfo.colorLevel = 1;
+        } else if (strncmp(psInfo.colorMode, "color", length) == 0) {
+            psInfo.colorLevel = 2;
+        } else {
+            Tcl_AppendResult(interp, "bad color mode \"", psInfo.colorMode,
+                             "\": must be monochrome, ", "gray, or color", (char *)NULL);
+            goto cleanup;
+        }
     }
 
     if (psInfo.fileName != NULL) {
-
         /*
          * Check that -file and -channel are not both specified.
          */
 
         if (psInfo.channelName != NULL) {
-            Tcl_AppendResult(interp, "can't specify both -file",
-                    " and -channel", (char *) NULL);
+            Tcl_AppendResult(interp, "can't specify both -file", " and -channel", (char *)NULL);
             result = TCL_ERROR;
             goto cleanup;
         }
@@ -338,21 +325,20 @@ TkCanvPostscriptCmd(canvasPtr, interp, argc, argv)
          */
 
         if (Tcl_IsSafe(interp)) {
-            Tcl_AppendResult(interp, "can't specify -file in a",
-                    " safe interpreter", (char *) NULL);
+            Tcl_AppendResult(interp, "can't specify -file in a", " safe interpreter", (char *)NULL);
             result = TCL_ERROR;
             goto cleanup;
         }
 
-	p = Tcl_TranslateFileName(interp, psInfo.fileName, &buffer);
-	if (p == NULL) {
-	    goto cleanup;
-	}
-	psInfo.chan = Tcl_OpenFileChannel(interp, p, "w", 0666);
-	Tcl_DStringFree(&buffer);
-	if (psInfo.chan == NULL) {
-	    goto cleanup;
-	}
+        p = Tcl_TranslateFileName(interp, psInfo.fileName, &buffer);
+        if (p == NULL) {
+            goto cleanup;
+        }
+        psInfo.chan = Tcl_OpenFileChannel(interp, p, "w", 0666);
+        Tcl_DStringFree(&buffer);
+        if (psInfo.chan == NULL) {
+            goto cleanup;
+        }
     }
 
     if (psInfo.channelName != NULL) {
@@ -363,16 +349,14 @@ TkCanvPostscriptCmd(canvasPtr, interp, argc, argv)
          * is open for writing.
          */
 
-        psInfo.chan = Tcl_GetChannel(interp, psInfo.channelName,
-                &mode);
-        if (psInfo.chan == (Tcl_Channel) NULL) {
+        psInfo.chan = Tcl_GetChannel(interp, psInfo.channelName, &mode);
+        if (psInfo.chan == (Tcl_Channel)NULL) {
             result = TCL_ERROR;
             goto cleanup;
         }
         if ((mode & TCL_WRITABLE) == 0) {
-            Tcl_AppendResult(interp, "channel \"",
-                    psInfo.channelName, "\" wasn't opened for writing",
-                    (char *) NULL);
+            Tcl_AppendResult(interp, "channel \"", psInfo.channelName,
+                             "\" wasn't opened for writing", (char *)NULL);
             result = TCL_ERROR;
             goto cleanup;
         }
@@ -389,31 +373,29 @@ TkCanvPostscriptCmd(canvasPtr, interp, argc, argv)
      */
 
     psInfo.prepass = 1;
-    for (itemPtr = canvasPtr->firstItemPtr; itemPtr != NULL;
-	    itemPtr = itemPtr->nextPtr) {
-	if ((itemPtr->x1 >= psInfo.x2) || (itemPtr->x2 < psInfo.x)
-		|| (itemPtr->y1 >= psInfo.y2) || (itemPtr->y2 < psInfo.y)) {
-	    continue;
-	}
-	if (itemPtr->group != canvasPtr->activeGroup) {
-	    continue;
-	}
-	if (itemPtr->typePtr->postscriptProc == NULL) {
-	    continue;
-	}
-	result = (*itemPtr->typePtr->postscriptProc)(interp,
-		(Tk_Canvas) canvasPtr, itemPtr, 1);
-	Tcl_ResetResult(interp);
-	if (result != TCL_OK) {
-	    /*
+    for (itemPtr = canvasPtr->firstItemPtr; itemPtr != NULL; itemPtr = itemPtr->nextPtr) {
+        if ((itemPtr->x1 >= psInfo.x2) || (itemPtr->x2 < psInfo.x) || (itemPtr->y1 >= psInfo.y2) ||
+            (itemPtr->y2 < psInfo.y)) {
+            continue;
+        }
+        if (itemPtr->group != canvasPtr->activeGroup) {
+            continue;
+        }
+        if (itemPtr->typePtr->postscriptProc == NULL) {
+            continue;
+        }
+        result = (*itemPtr->typePtr->postscriptProc)(interp, (Tk_Canvas)canvasPtr, itemPtr, 1);
+        Tcl_ResetResult(interp);
+        if (result != TCL_OK) {
+            /*
 	     * An error just occurred.  Just skip out of this loop.
 	     * There's no need to report the error now;  it can be
 	     * reported later (errors can happen later that don't
 	     * happen now, so we still have to check for errors later
 	     * anyway).
 	     */
-	    break;
-	}
+            break;
+        }
     }
     psInfo.prepass = 0;
 
@@ -424,82 +406,71 @@ TkCanvPostscriptCmd(canvasPtr, interp, argc, argv)
      */
 
     if (psInfo.prolog) {
-      Tcl_AppendResult(interp, "%!PS-Adobe-3.0 EPSF-3.0\n",
-		       "%%Creator: Tk Canvas Widget\n", (char *) NULL);
+        Tcl_AppendResult(interp, "%!PS-Adobe-3.0 EPSF-3.0\n", "%%Creator: Tk Canvas Widget\n",
+                         (char *)NULL);
 #ifdef HAVE_PW_GECOS
-    if (!Tcl_IsSafe(interp)) {
-	struct passwd *pwPtr = getpwuid(getuid());	/* INTL: Native. */
-	Tcl_AppendResult(interp, "%%For: ",
-		(pwPtr != NULL) ? pwPtr->pw_gecos : "Unknown", "\n",
-		(char *) NULL);
-	endpwent();
-    }
+        if (!Tcl_IsSafe(interp)) {
+            struct passwd *pwPtr = getpwuid(getuid()); /* INTL: Native. */
+            Tcl_AppendResult(interp, "%%For: ", (pwPtr != NULL) ? pwPtr->pw_gecos : "Unknown", "\n",
+                             (char *)NULL);
+            endpwent();
+        }
 #endif /* HAVE_PW_GECOS */
-    Tcl_AppendResult(interp, "%%Title: Window ",
-	    Tk_PathName(tkwin), "\n", (char *) NULL);
-    time(&now);
-    Tcl_AppendResult(interp, "%%CreationDate: ",
-	    ctime(&now), (char *) NULL);		/* INTL: Native. */
-    if (!psInfo.rotate) {
-	sprintf(string, "%d %d %d %d",
-		(int) (psInfo.pageX + psInfo.scale*deltaX),
-		(int) (psInfo.pageY + psInfo.scale*deltaY),
-		(int) (psInfo.pageX + psInfo.scale*(deltaX + psInfo.width)
-			+ 1.0),
-		(int) (psInfo.pageY + psInfo.scale*(deltaY + psInfo.height)
-			+ 1.0));
-    } else {
-	sprintf(string, "%d %d %d %d",
-		(int) (psInfo.pageX - psInfo.scale*(deltaY + psInfo.height)),
-		(int) (psInfo.pageY + psInfo.scale*deltaX),
-		(int) (psInfo.pageX - psInfo.scale*deltaY + 1.0),
-		(int) (psInfo.pageY + psInfo.scale*(deltaX + psInfo.width)
-			+ 1.0));
-    }
-    Tcl_AppendResult(interp, "%%BoundingBox: ", string,
-	    "\n", (char *) NULL);
-    Tcl_AppendResult(interp, "%%Pages: 1\n",
-	    "%%DocumentData: Clean7Bit\n", (char *) NULL);
-    Tcl_AppendResult(interp, "%%Orientation: ",
-	    psInfo.rotate ? "Landscape\n" : "Portrait\n", (char *) NULL);
-    p = "%%DocumentNeededResources: font ";
-    for (hPtr = Tcl_FirstHashEntry(&psInfo.fontTable, &search);
-	    hPtr != NULL; hPtr = Tcl_NextHashEntry(&search)) {
-	Tcl_AppendResult(interp, p,
-		Tcl_GetHashKey(&psInfo.fontTable, hPtr),
-		"\n", (char *) NULL);
-	p = "%%+ font ";
-    }
-    Tcl_AppendResult(interp, "%%EndComments\n\n", (char *) NULL);
+        Tcl_AppendResult(interp, "%%Title: Window ", Tk_PathName(tkwin), "\n", (char *)NULL);
+        time(&now);
+        Tcl_AppendResult(interp, "%%CreationDate: ", ctime(&now), (char *)NULL); /* INTL: Native. */
+        if (!psInfo.rotate) {
+            sprintf(string, "%d %d %d %d", (int)(psInfo.pageX + psInfo.scale * deltaX),
+                    (int)(psInfo.pageY + psInfo.scale * deltaY),
+                    (int)(psInfo.pageX + psInfo.scale * (deltaX + psInfo.width) + 1.0),
+                    (int)(psInfo.pageY + psInfo.scale * (deltaY + psInfo.height) + 1.0));
+        } else {
+            sprintf(string, "%d %d %d %d",
+                    (int)(psInfo.pageX - psInfo.scale * (deltaY + psInfo.height)),
+                    (int)(psInfo.pageY + psInfo.scale * deltaX),
+                    (int)(psInfo.pageX - psInfo.scale * deltaY + 1.0),
+                    (int)(psInfo.pageY + psInfo.scale * (deltaX + psInfo.width) + 1.0));
+        }
+        Tcl_AppendResult(interp, "%%BoundingBox: ", string, "\n", (char *)NULL);
+        Tcl_AppendResult(interp, "%%Pages: 1\n", "%%DocumentData: Clean7Bit\n", (char *)NULL);
+        Tcl_AppendResult(interp, "%%Orientation: ", psInfo.rotate ? "Landscape\n" : "Portrait\n",
+                         (char *)NULL);
+        p = "%%DocumentNeededResources: font ";
+        for (hPtr = Tcl_FirstHashEntry(&psInfo.fontTable, &search); hPtr != NULL;
+             hPtr = Tcl_NextHashEntry(&search)) {
+            Tcl_AppendResult(interp, p, Tcl_GetHashKey(&psInfo.fontTable, hPtr), "\n",
+                             (char *)NULL);
+            p = "%%+ font ";
+        }
+        Tcl_AppendResult(interp, "%%EndComments\n\n", (char *)NULL);
 
-    /*
+        /*
      * Insert the prolog
      */
-    Tcl_AppendResult(interp, Tcl_GetVar(interp,"::tk::ps_preamable",
-	    TCL_GLOBAL_ONLY), (char *) NULL);
+        Tcl_AppendResult(interp, Tcl_GetVar(interp, "::tk::ps_preamable", TCL_GLOBAL_ONLY),
+                         (char *)NULL);
 
-    if (psInfo.chan != NULL) {
-        Tcl_Write(psInfo.chan, Tcl_GetStringResult(interp), -1);
-	Tcl_ResetResult(canvasPtr->interp);
-    }
+        if (psInfo.chan != NULL) {
+            Tcl_Write(psInfo.chan, Tcl_GetStringResult(interp), -1);
+            Tcl_ResetResult(canvasPtr->interp);
+        }
 
-    /*
+        /*
      *-----------------------------------------------------------
      * Document setup:  set the color level and include fonts.
      *-----------------------------------------------------------
      */
 
-    sprintf(string, "/CL %d def\n", psInfo.colorLevel);
-    Tcl_AppendResult(interp, "%%BeginSetup\n", string,
-	    (char *) NULL);
-    for (hPtr = Tcl_FirstHashEntry(&psInfo.fontTable, &search);
-	    hPtr != NULL; hPtr = Tcl_NextHashEntry(&search)) {
-	Tcl_AppendResult(interp, "%%IncludeResource: font ",
-		Tcl_GetHashKey(&psInfo.fontTable, hPtr), "\n", (char *) NULL);
-    }
-    Tcl_AppendResult(interp, "%%EndSetup\n\n", (char *) NULL);
+        sprintf(string, "/CL %d def\n", psInfo.colorLevel);
+        Tcl_AppendResult(interp, "%%BeginSetup\n", string, (char *)NULL);
+        for (hPtr = Tcl_FirstHashEntry(&psInfo.fontTable, &search); hPtr != NULL;
+             hPtr = Tcl_NextHashEntry(&search)) {
+            Tcl_AppendResult(interp, "%%IncludeResource: font ",
+                             Tcl_GetHashKey(&psInfo.fontTable, hPtr), "\n", (char *)NULL);
+        }
+        Tcl_AppendResult(interp, "%%EndSetup\n\n", (char *)NULL);
 
-    /*
+        /*
      *-----------------------------------------------------------
      * Page setup:  move to page positioning point, rotate if
      * needed, set scale factor, offset for proper anchor position,
@@ -507,32 +478,26 @@ TkCanvPostscriptCmd(canvasPtr, interp, argc, argv)
      *-----------------------------------------------------------
      */
 
-    Tcl_AppendResult(interp, "%%Page: 1 1\n", "save\n",
-	    (char *) NULL);
-    sprintf(string, "%.1f %.1f translate\n", psInfo.pageX, psInfo.pageY);
-    Tcl_AppendResult(interp, string, (char *) NULL);
-    if (psInfo.rotate) {
-	Tcl_AppendResult(interp, "90 rotate\n", (char *) NULL);
-    }
-    sprintf(string, "%.4g %.4g scale\n", psInfo.scale, psInfo.scale);
-    Tcl_AppendResult(interp, string, (char *) NULL);
-    sprintf(string, "%d %d translate\n", deltaX - psInfo.x, deltaY);
-    Tcl_AppendResult(interp, string, (char *) NULL);
-    sprintf(string, "%d %.15g moveto %d %.15g lineto %d %.15g lineto %d %.15g",
-	    psInfo.x,
-	    Tk_PostscriptY((double) psInfo.y, (Tk_PostscriptInfo) &psInfo),
-	    psInfo.x2,
-	    Tk_PostscriptY((double) psInfo.y, (Tk_PostscriptInfo) &psInfo),
-	    psInfo.x2,
-	    Tk_PostscriptY((double) psInfo.y2, (Tk_PostscriptInfo) &psInfo),
-	    psInfo.x,
-	    Tk_PostscriptY((double) psInfo.y2, (Tk_PostscriptInfo) &psInfo));
-    Tcl_AppendResult(interp, string,
-	" lineto closepath clip newpath\n", (char *) NULL);
+        Tcl_AppendResult(interp, "%%Page: 1 1\n", "save\n", (char *)NULL);
+        sprintf(string, "%.1f %.1f translate\n", psInfo.pageX, psInfo.pageY);
+        Tcl_AppendResult(interp, string, (char *)NULL);
+        if (psInfo.rotate) {
+            Tcl_AppendResult(interp, "90 rotate\n", (char *)NULL);
+        }
+        sprintf(string, "%.4g %.4g scale\n", psInfo.scale, psInfo.scale);
+        Tcl_AppendResult(interp, string, (char *)NULL);
+        sprintf(string, "%d %d translate\n", deltaX - psInfo.x, deltaY);
+        Tcl_AppendResult(interp, string, (char *)NULL);
+        sprintf(string, "%d %.15g moveto %d %.15g lineto %d %.15g lineto %d %.15g", psInfo.x,
+                Tk_PostscriptY((double)psInfo.y, (Tk_PostscriptInfo)&psInfo), psInfo.x2,
+                Tk_PostscriptY((double)psInfo.y, (Tk_PostscriptInfo)&psInfo), psInfo.x2,
+                Tk_PostscriptY((double)psInfo.y2, (Tk_PostscriptInfo)&psInfo), psInfo.x,
+                Tk_PostscriptY((double)psInfo.y2, (Tk_PostscriptInfo)&psInfo));
+        Tcl_AppendResult(interp, string, " lineto closepath clip newpath\n", (char *)NULL);
     }
     if (psInfo.chan != NULL) {
-	Tcl_Write(psInfo.chan, Tcl_GetStringResult(interp), -1);
-	Tcl_ResetResult(canvasPtr->interp);
+        Tcl_Write(psInfo.chan, Tcl_GetStringResult(interp), -1);
+        Tcl_ResetResult(canvasPtr->interp);
     }
 
     /*
@@ -543,37 +508,34 @@ TkCanvPostscriptCmd(canvasPtr, interp, argc, argv)
      */
 
     result = TCL_OK;
-    for (itemPtr = canvasPtr->firstItemPtr; itemPtr != NULL;
-	    itemPtr = itemPtr->nextPtr) {
-	if ((itemPtr->x1 >= psInfo.x2) || (itemPtr->x2 < psInfo.x)
-		|| (itemPtr->y1 >= psInfo.y2) || (itemPtr->y2 < psInfo.y)) {
-	    continue;
-	}
-	if (itemPtr->group != canvasPtr->activeGroup) {
-	    continue;
-	}
-	if (itemPtr->typePtr->postscriptProc == NULL) {
-	    continue;
-	}
-	if (itemPtr->state == TK_STATE_HIDDEN) {
-	    continue;
-	}
-	Tcl_AppendResult(interp, "gsave\n", (char *) NULL);
-	result = (*itemPtr->typePtr->postscriptProc)(interp,
-		(Tk_Canvas) canvasPtr, itemPtr, 0);
-	if (result != TCL_OK) {
-	    char msg[64 + TCL_INTEGER_SPACE];
+    for (itemPtr = canvasPtr->firstItemPtr; itemPtr != NULL; itemPtr = itemPtr->nextPtr) {
+        if ((itemPtr->x1 >= psInfo.x2) || (itemPtr->x2 < psInfo.x) || (itemPtr->y1 >= psInfo.y2) ||
+            (itemPtr->y2 < psInfo.y)) {
+            continue;
+        }
+        if (itemPtr->group != canvasPtr->activeGroup) {
+            continue;
+        }
+        if (itemPtr->typePtr->postscriptProc == NULL) {
+            continue;
+        }
+        if (itemPtr->state == TK_STATE_HIDDEN) {
+            continue;
+        }
+        Tcl_AppendResult(interp, "gsave\n", (char *)NULL);
+        result = (*itemPtr->typePtr->postscriptProc)(interp, (Tk_Canvas)canvasPtr, itemPtr, 0);
+        if (result != TCL_OK) {
+            char msg[64 + TCL_INTEGER_SPACE];
 
-	    sprintf(msg, "\n    (generating Postscript for item %d)",
-		    itemPtr->id);
-	    Tcl_AddErrorInfo(interp, msg);
-	    goto cleanup;
-	}
-	Tcl_AppendResult(interp, "grestore\n", (char *) NULL);
-	if (psInfo.chan != NULL) {
-	    Tcl_Write(psInfo.chan, Tcl_GetStringResult(interp), -1);
-	    Tcl_ResetResult(interp);
-	}
+            sprintf(msg, "\n    (generating Postscript for item %d)", itemPtr->id);
+            Tcl_AddErrorInfo(interp, msg);
+            goto cleanup;
+        }
+        Tcl_AppendResult(interp, "grestore\n", (char *)NULL);
+        if (psInfo.chan != NULL) {
+            Tcl_Write(psInfo.chan, Tcl_GetStringResult(interp), -1);
+            Tcl_ResetResult(interp);
+        }
     }
 
     /*
@@ -584,51 +546,50 @@ TkCanvPostscriptCmd(canvasPtr, interp, argc, argv)
      */
 
     if (psInfo.prolog) {
-      Tcl_AppendResult(interp, "restore showpage\n\n",
-	    "%%Trailer\nend\n%%EOF\n", (char *) NULL);
+        Tcl_AppendResult(interp, "restore showpage\n\n", "%%Trailer\nend\n%%EOF\n", (char *)NULL);
     }
     if (psInfo.chan != NULL) {
-	Tcl_Write(psInfo.chan, Tcl_GetStringResult(interp), -1);
-	Tcl_ResetResult(canvasPtr->interp);
+        Tcl_Write(psInfo.chan, Tcl_GetStringResult(interp), -1);
+        Tcl_ResetResult(canvasPtr->interp);
     }
 
     /*
      * Clean up psInfo to release malloc'ed stuff.
      */
 
-    cleanup:
+cleanup:
     if (psInfo.pageXString != NULL) {
-	ckfree(psInfo.pageXString);
+        ckfree(psInfo.pageXString);
     }
     if (psInfo.pageYString != NULL) {
-	ckfree(psInfo.pageYString);
+        ckfree(psInfo.pageYString);
     }
     if (psInfo.pageWidthString != NULL) {
-	ckfree(psInfo.pageWidthString);
+        ckfree(psInfo.pageWidthString);
     }
     if (psInfo.pageHeightString != NULL) {
-	ckfree(psInfo.pageHeightString);
+        ckfree(psInfo.pageHeightString);
     }
     if (psInfo.fontVar != NULL) {
-	LangFreeVar(psInfo.fontVar);
+        LangFreeVar(psInfo.fontVar);
     }
     if (psInfo.colorVar != NULL) {
-	LangFreeVar(psInfo.colorVar);
+        LangFreeVar(psInfo.colorVar);
     }
     if (psInfo.colorMode != NULL) {
-	ckfree(psInfo.colorMode);
+        ckfree(psInfo.colorMode);
     }
     if (psInfo.fileName != NULL) {
-	ckfree(psInfo.fileName);
+        ckfree(psInfo.fileName);
     }
     if ((psInfo.chan != NULL) && (psInfo.channelName == NULL)) {
-	Tcl_Close(interp, psInfo.chan);
+        Tcl_Close(interp, psInfo.chan);
     }
     if (psInfo.channelName != NULL) {
         ckfree(psInfo.channelName);
     }
     Tcl_DeleteHashTable(&psInfo.fontTable);
-    canvasPtr->psInfo = (Tk_PostscriptInfo) oldInfoPtr;
+    canvasPtr->psInfo = (Tk_PostscriptInfo)oldInfoPtr;
     return result;
 }
 
@@ -654,16 +615,15 @@ TkCanvPostscriptCmd(canvasPtr, interp, argc, argv)
  *--------------------------------------------------------------
  */
 
-int
-Tk_PostscriptColor(Tcl_Interp * interp, Tk_PostscriptInfo psInfo, XColor * colorPtr)
+int Tk_PostscriptColor(Tcl_Interp *interp, Tk_PostscriptInfo psInfo, XColor *colorPtr)
 {
-    TkPostscriptInfo *psInfoPtr = (TkPostscriptInfo *) psInfo;
+    TkPostscriptInfo *psInfoPtr = (TkPostscriptInfo *)psInfo;
     int tmp;
     double red, green, blue;
     char string[200];
 
     if (psInfoPtr->prepass) {
-	return TCL_OK;
+        return TCL_OK;
     }
 
     /*
@@ -673,16 +633,16 @@ Tk_PostscriptColor(Tcl_Interp * interp, Tk_PostscriptInfo psInfo, XColor * color
      */
 
     if (psInfoPtr->colorVar != NULL) {
-	Tcl_Obj * cmdString;
-	Tcl_Obj *name = Tcl_NewStringObj(Tk_NameOfColor(colorPtr),-1);
+        Tcl_Obj *cmdString;
+        Tcl_Obj *name = Tcl_NewStringObj(Tk_NameOfColor(colorPtr), -1);
 
-	cmdString = Tcl_ObjGetVar2(interp, psInfoPtr->colorVar, name,0);
+        cmdString = Tcl_ObjGetVar2(interp, psInfoPtr->colorVar, name, 0);
         Tcl_DecrRefCount(name);
 
-	if (cmdString != NULL) {
-	    Tcl_AppendResult(interp, Tcl_GetString(cmdString), "\n", (char *) NULL);
-	    return TCL_OK;
-	}
+        if (cmdString != NULL) {
+            Tcl_AppendResult(interp, Tcl_GetString(cmdString), "\n", (char *)NULL);
+            return TCL_OK;
+        }
     }
 
     /*
@@ -699,14 +659,13 @@ Tk_PostscriptColor(Tcl_Interp * interp, Tk_PostscriptInfo psInfo, XColor * color
      */
 
     tmp = colorPtr->red;
-    red = ((double) (tmp >> 8))/255.0;
+    red = ((double)(tmp >> 8)) / 255.0;
     tmp = colorPtr->green;
-    green = ((double) (tmp >> 8))/255.0;
+    green = ((double)(tmp >> 8)) / 255.0;
     tmp = colorPtr->blue;
-    blue = ((double) (tmp >> 8))/255.0;
-    sprintf(string, "%.3f %.3f %.3f setrgbcolor AdjustColor\n",
-	    red, green, blue);
-    Tcl_AppendResult(interp, string, (char *) NULL);
+    blue = ((double)(tmp >> 8)) / 255.0;
+    sprintf(string, "%.3f %.3f %.3f setrgbcolor AdjustColor\n", red, green, blue);
+    Tcl_AppendResult(interp, string, (char *)NULL);
     return TCL_OK;
 }
 
@@ -733,10 +692,9 @@ Tk_PostscriptColor(Tcl_Interp * interp, Tk_PostscriptInfo psInfo, XColor * color
  *--------------------------------------------------------------
  */
 
-int
-Tk_PostscriptFont(Tcl_Interp * interp, Tk_PostscriptInfo psInfo, Tk_Font tkfont)
+int Tk_PostscriptFont(Tcl_Interp *interp, Tk_PostscriptInfo psInfo, Tk_Font tkfont)
 {
-    TkPostscriptInfo *psInfoPtr = (TkPostscriptInfo *) psInfo;
+    TkPostscriptInfo *psInfoPtr = (TkPostscriptInfo *)psInfo;
     char pointString[TCL_INTEGER_SPACE];
     Tcl_DString ds;
     int i, points;
@@ -750,50 +708,49 @@ Tk_PostscriptFont(Tcl_Interp * interp, Tk_PostscriptInfo psInfo, Tk_Font tkfont)
     Tcl_DStringInit(&ds);
 
     if (psInfoPtr->fontVar != NULL) {
-	Tcl_Obj *list;
-	int argc;
-	double size;
-	Tcl_Obj **objv;
-	Tcl_Obj *name;
+        Tcl_Obj *list;
+        int argc;
+        double size;
+        Tcl_Obj **objv;
+        Tcl_Obj *name;
 
-	name = Tcl_NewStringObj(Tk_NameOfFont(tkfont),-1);
-	list = Tcl_ObjGetVar2(interp, psInfoPtr->fontVar, name, 0);
+        name = Tcl_NewStringObj(Tk_NameOfFont(tkfont), -1);
+        list = Tcl_ObjGetVar2(interp, psInfoPtr->fontVar, name, 0);
         Tcl_DecrRefCount(name);
-	if (list != NULL) {
-	    if (Tcl_ListObjGetElements(interp, list, &argc, &argv)
-		    != TCL_OK) {
-		badMapEntry:
-		Tcl_ResetResult(interp);
-		Tcl_AppendResult(interp, "bad font map entry for \"", name,
-			"\": \"", list, "\"", (char *) NULL);
-		return TCL_ERROR;
-	    }
-	    if (argc != 2) {
-		goto badMapEntry;
-	    }
-	    if (Tcl_GetDoubleFromObj(interp, objv[1], &size) != TCL_OK) {
-		goto badMapEntry;
-	    }
+        if (list != NULL) {
+            if (Tcl_ListObjGetElements(interp, list, &argc, &argv) != TCL_OK) {
+            badMapEntry:
+                Tcl_ResetResult(interp);
+                Tcl_AppendResult(interp, "bad font map entry for \"", name, "\": \"", list, "\"",
+                                 (char *)NULL);
+                return TCL_ERROR;
+            }
+            if (argc != 2) {
+                goto badMapEntry;
+            }
+            if (Tcl_GetDoubleFromObj(interp, objv[1], &size) != TCL_OK) {
+                goto badMapEntry;
+            }
 
-	    Tcl_DStringAppend(&ds, argv[0], -1);
-	    points = (int) size;
+            Tcl_DStringAppend(&ds, argv[0], -1);
+            points = (int)size;
 #ifdef FIXME
-	    ckfree((char *) argv);
+            ckfree((char *)argv);
 #endif
-	    goto findfont;
-	}
+            goto findfont;
+        }
     }
 
     points = Tk_PostscriptFontName(tkfont, &ds);
 
-    findfont:
+findfont:
     sprintf(pointString, "%d", points);
-    Tcl_AppendResult(interp, "/", Tcl_DStringValue(&ds), " findfont ",
-	    pointString, " scalefont ", (char *) NULL);
+    Tcl_AppendResult(interp, "/", Tcl_DStringValue(&ds), " findfont ", pointString, " scalefont ",
+                     (char *)NULL);
     if (strncasecmp(Tcl_DStringValue(&ds), "Symbol", 7) != 0) {
-	Tcl_AppendResult(interp, "ISOEncode ", (char *) NULL);
+        Tcl_AppendResult(interp, "ISOEncode ", (char *)NULL);
     }
-    Tcl_AppendResult(interp, "setfont\n", (char *) NULL);
+    Tcl_AppendResult(interp, "setfont\n", (char *)NULL);
     Tcl_CreateHashEntry(&psInfoPtr->fontTable, Tcl_DStringValue(&ds), &i);
     Tcl_DStringFree(&ds);
 
@@ -823,19 +780,17 @@ Tk_PostscriptFont(Tcl_Interp * interp, Tk_PostscriptInfo psInfo, Tk_Font tkfont)
  */
 
 #undef TkGetProlog
-int
-Tk_PostscriptBitmap(interp, tkwin, psInfo, bitmap, startX, startY, width,
-	height)
-    Tcl_Interp *interp;
-    Tk_Window tkwin;
-    Tk_PostscriptInfo psInfo;		/* Postscript info. */
-    Pixmap bitmap;			/* Bitmap for which to generate
+int Tk_PostscriptBitmap(interp, tkwin, psInfo, bitmap, startX, startY, width, height)
+Tcl_Interp *interp;
+Tk_Window tkwin;
+Tk_PostscriptInfo psInfo; /* Postscript info. */
+Pixmap bitmap;            /* Bitmap for which to generate
 					 * Postscript. */
-    int startX, startY;			/* Coordinates of upper-left corner
+int startX, startY;       /* Coordinates of upper-left corner
 					 * of rectangular region to output. */
-    int width, height;			/* Height of rectangular region. */
+int width, height;        /* Height of rectangular region. */
 {
-    TkPostscriptInfo *psInfoPtr = (TkPostscriptInfo *) psInfo;
+    TkPostscriptInfo *psInfoPtr = (TkPostscriptInfo *)psInfo;
     XImage *imagePtr;
     int charsInLine, x, y, lastX, lastY, value, mask;
     unsigned int totalWidth, totalHeight;
@@ -845,7 +800,7 @@ Tk_PostscriptBitmap(interp, tkwin, psInfo, bitmap, startX, startY, width,
     unsigned dummyBorderwidth, dummyDepth;
 
     if (psInfoPtr->prepass) {
-	return TCL_OK;
+        return TCL_OK;
     }
 
     /*
@@ -856,44 +811,43 @@ Tk_PostscriptBitmap(interp, tkwin, psInfo, bitmap, startX, startY, width,
      * it shouldn't matter here.
      */
 
-    XGetGeometry(Tk_Display(tkwin), bitmap, &dummyRoot,
-	    (int *) &dummyX, (int *) &dummyY, (unsigned int *) &totalWidth,
-	    (unsigned int *) &totalHeight, &dummyBorderwidth, &dummyDepth);
-    imagePtr = XGetImage(Tk_Display(tkwin), bitmap, 0, 0,
-	    totalWidth, totalHeight, 1, XYPixmap);
-    Tcl_AppendResult(interp, "<", (char *) NULL);
+    XGetGeometry(Tk_Display(tkwin), bitmap, &dummyRoot, (int *)&dummyX, (int *)&dummyY,
+                 (unsigned int *)&totalWidth, (unsigned int *)&totalHeight, &dummyBorderwidth,
+                 &dummyDepth);
+    imagePtr = XGetImage(Tk_Display(tkwin), bitmap, 0, 0, totalWidth, totalHeight, 1, XYPixmap);
+    Tcl_AppendResult(interp, "<", (char *)NULL);
     mask = 0x80;
     value = 0;
     charsInLine = 0;
     lastX = startX + width - 1;
     lastY = startY + height - 1;
     for (y = lastY; y >= startY; y--) {
-	for (x = startX; x <= lastX; x++) {
-	    if (XGetPixel(imagePtr, x, y)) {
-		value |= mask;
-	    }
-	    mask >>= 1;
-	    if (mask == 0) {
-		sprintf(string, "%02x", value);
-		Tcl_AppendResult(interp, string, (char *) NULL);
-		mask = 0x80;
-		value = 0;
-		charsInLine += 2;
-		if (charsInLine >= 60) {
-		    Tcl_AppendResult(interp, "\n", (char *) NULL);
-		    charsInLine = 0;
-		}
-	    }
-	}
-	if (mask != 0x80) {
-	    sprintf(string, "%02x", value);
-	    Tcl_AppendResult(interp, string, (char *) NULL);
-	    mask = 0x80;
-	    value = 0;
-	    charsInLine += 2;
-	}
+        for (x = startX; x <= lastX; x++) {
+            if (XGetPixel(imagePtr, x, y)) {
+                value |= mask;
+            }
+            mask >>= 1;
+            if (mask == 0) {
+                sprintf(string, "%02x", value);
+                Tcl_AppendResult(interp, string, (char *)NULL);
+                mask = 0x80;
+                value = 0;
+                charsInLine += 2;
+                if (charsInLine >= 60) {
+                    Tcl_AppendResult(interp, "\n", (char *)NULL);
+                    charsInLine = 0;
+                }
+            }
+        }
+        if (mask != 0x80) {
+            sprintf(string, "%02x", value);
+            Tcl_AppendResult(interp, string, (char *)NULL);
+            mask = 0x80;
+            value = 0;
+            charsInLine += 2;
+        }
     }
-    Tcl_AppendResult(interp, ">", (char *) NULL);
+    Tcl_AppendResult(interp, ">", (char *)NULL);
     XDestroyImage(imagePtr);
     return TCL_OK;
 }
@@ -922,10 +876,10 @@ Tk_PostscriptBitmap(interp, tkwin, psInfo, bitmap, startX, startY, width,
  *--------------------------------------------------------------
  */
 
-int
-Tk_PostscriptStipple(Tcl_Interp * interp, Tk_Window tkwin, Tk_PostscriptInfo psInfo, Pixmap bitmap)
+int Tk_PostscriptStipple(Tcl_Interp *interp, Tk_Window tkwin, Tk_PostscriptInfo psInfo,
+                         Pixmap bitmap)
 {
-    TkPostscriptInfo *psInfoPtr = (TkPostscriptInfo *) psInfo;
+    TkPostscriptInfo *psInfoPtr = (TkPostscriptInfo *)psInfo;
     int width, height;
     char string[TCL_INTEGER_SPACE * 2];
     Window dummyRoot;
@@ -933,7 +887,7 @@ Tk_PostscriptStipple(Tcl_Interp * interp, Tk_Window tkwin, Tk_PostscriptInfo psI
     unsigned dummyBorderwidth, dummyDepth;
 
     if (psInfoPtr->prepass) {
-	return TCL_OK;
+        return TCL_OK;
     }
 
     /*
@@ -944,16 +898,14 @@ Tk_PostscriptStipple(Tcl_Interp * interp, Tk_Window tkwin, Tk_PostscriptInfo psI
      * it shouldn't matter here.
      */
 
-    XGetGeometry(Tk_Display(tkwin), bitmap, &dummyRoot,
-	    (int *) &dummyX, (int *) &dummyY, (unsigned *) &width,
-	    (unsigned *) &height, &dummyBorderwidth, &dummyDepth);
+    XGetGeometry(Tk_Display(tkwin), bitmap, &dummyRoot, (int *)&dummyX, (int *)&dummyY,
+                 (unsigned *)&width, (unsigned *)&height, &dummyBorderwidth, &dummyDepth);
     sprintf(string, "%d %d ", width, height);
-    Tcl_AppendResult(interp, string, (char *) NULL);
-    if (Tk_PostscriptBitmap(interp, tkwin, psInfo, bitmap, 0, 0,
-	    width, height) != TCL_OK) {
-	return TCL_ERROR;
+    Tcl_AppendResult(interp, string, (char *)NULL);
+    if (Tk_PostscriptBitmap(interp, tkwin, psInfo, bitmap, 0, 0, width, height) != TCL_OK) {
+        return TCL_ERROR;
     }
-    Tcl_AppendResult(interp, " StippleFill\n", (char *) NULL);
+    Tcl_AppendResult(interp, " StippleFill\n", (char *)NULL);
     return TCL_OK;
 }
 
@@ -975,10 +927,9 @@ Tk_PostscriptStipple(Tcl_Interp * interp, Tk_Window tkwin, Tk_PostscriptInfo psI
  *--------------------------------------------------------------
  */
 
-double
-Tk_PostscriptY(double y, Tk_PostscriptInfo psInfo)
+double Tk_PostscriptY(double y, Tk_PostscriptInfo psInfo)
 {
-    TkPostscriptInfo *psInfoPtr = (TkPostscriptInfo *) psInfo;
+    TkPostscriptInfo *psInfoPtr = (TkPostscriptInfo *)psInfo;
 
     return psInfoPtr->y2 - y;
 }
@@ -1000,23 +951,20 @@ Tk_PostscriptY(double y, Tk_PostscriptInfo psInfo)
  *--------------------------------------------------------------
  */
 
-void
-Tk_PostscriptPath(Tcl_Interp * interp, Tk_PostscriptInfo psInfo, double * coordPtr, int numPoints)
+void Tk_PostscriptPath(Tcl_Interp *interp, Tk_PostscriptInfo psInfo, double *coordPtr,
+                       int numPoints)
 {
-    TkPostscriptInfo *psInfoPtr = (TkPostscriptInfo *) psInfo;
+    TkPostscriptInfo *psInfoPtr = (TkPostscriptInfo *)psInfo;
     char buffer[200];
 
     if (psInfoPtr->prepass) {
-	return;
+        return;
     }
-    sprintf(buffer, "%.15g %.15g moveto\n", coordPtr[0],
-	    Tk_PostscriptY(coordPtr[1], psInfo));
-    Tcl_AppendResult(interp, buffer, (char *) NULL);
-    for (numPoints--, coordPtr += 2; numPoints > 0;
-	    numPoints--, coordPtr += 2) {
-	sprintf(buffer, "%.15g %.15g lineto\n", coordPtr[0],
-		Tk_PostscriptY(coordPtr[1], psInfo));
-	Tcl_AppendResult(interp, buffer, (char *) NULL);
+    sprintf(buffer, "%.15g %.15g moveto\n", coordPtr[0], Tk_PostscriptY(coordPtr[1], psInfo));
+    Tcl_AppendResult(interp, buffer, (char *)NULL);
+    for (numPoints--, coordPtr += 2; numPoints > 0; numPoints--, coordPtr += 2) {
+        sprintf(buffer, "%.15g %.15g lineto\n", coordPtr[0], Tk_PostscriptY(coordPtr[1], psInfo));
+        Tcl_AppendResult(interp, buffer, (char *)NULL);
     }
 }
 
@@ -1041,48 +989,46 @@ Tk_PostscriptPath(Tcl_Interp * interp, Tk_PostscriptInfo psInfo, double * coordP
  *--------------------------------------------------------------
  */
 
-static int
-GetPostscriptPoints(Tcl_Interp * interp, char * string, double * doublePtr)
+static int GetPostscriptPoints(Tcl_Interp *interp, char *string, double *doublePtr)
 {
     char *end;
     double d;
 
     d = strtod(string, &end);
     if (end == string) {
-	error:
-	Tcl_AppendResult(interp, "bad distance \"", string,
-		"\"", (char *) NULL);
-	return TCL_ERROR;
+    error:
+        Tcl_AppendResult(interp, "bad distance \"", string, "\"", (char *)NULL);
+        return TCL_ERROR;
     }
     while ((*end != '\0') && isspace(UCHAR(*end))) {
-	end++;
+        end++;
     }
     switch (*end) {
-	case 'c':
-	    d *= 72.0/2.54;
-	    end++;
-	    break;
-	case 'i':
-	    d *= 72.0;
-	    end++;
-	    break;
-	case 'm':
-	    d *= 72.0/25.4;
-	    end++;
-	    break;
-	case 0:
-	    break;
-	case 'p':
-	    end++;
-	    break;
-	default:
-	    goto error;
+    case 'c':
+        d *= 72.0 / 2.54;
+        end++;
+        break;
+    case 'i':
+        d *= 72.0;
+        end++;
+        break;
+    case 'm':
+        d *= 72.0 / 25.4;
+        end++;
+        break;
+    case 0:
+        break;
+    case 'p':
+        end++;
+        break;
+    default:
+        goto error;
     }
     while ((*end != '\0') && isspace(UCHAR(*end))) {
-	end++;
+        end++;
     }
     if (*end != 0) {
-	goto error;
+        goto error;
     }
     *doublePtr = d;
     return TCL_OK;
@@ -1124,28 +1070,28 @@ GetPostscriptPoints(Tcl_Interp * interp, char * string, double * doublePtr)
  #define GetBValue(rgb)	((BYTE)((rgb)>>16))
 */
 
-static void
-TkImageGetColor(TkColormapData * cdata, unsigned long pixel, double * red, double * green, double * blue)
+static void TkImageGetColor(TkColormapData *cdata, unsigned long pixel, double *red, double *green,
+                            double *blue)
 {
-    *red   = (double) GetRValue(pixel) / 255.0;
-    *green = (double) GetGValue(pixel) / 255.0;
-    *blue  = (double) GetBValue(pixel) / 255.0;
+    *red = (double)GetRValue(pixel) / 255.0;
+    *green = (double)GetGValue(pixel) / 255.0;
+    *blue = (double)GetBValue(pixel) / 255.0;
 }
 #else
-static void
-TkImageGetColor(TkColormapData * cdata, unsigned long pixel, double * red, double * green, double * blue)
+static void TkImageGetColor(TkColormapData *cdata, unsigned long pixel, double *red, double *green,
+                            double *blue)
 {
     if (cdata->separated) {
-	int r = (pixel & cdata->red_mask) >> cdata->red_shift;
-	int g = (pixel & cdata->green_mask) >> cdata->green_shift;
-	int b = (pixel & cdata->blue_mask) >> cdata->blue_shift;
-	*red   = cdata->colors[r].red / 65535.0;
-	*green = cdata->colors[g].green / 65535.0;
-	*blue  = cdata->colors[b].blue / 65535.0;
+        int r = (pixel & cdata->red_mask) >> cdata->red_shift;
+        int g = (pixel & cdata->green_mask) >> cdata->green_shift;
+        int b = (pixel & cdata->blue_mask) >> cdata->blue_shift;
+        *red = cdata->colors[r].red / 65535.0;
+        *green = cdata->colors[g].green / 65535.0;
+        *blue = cdata->colors[b].blue / 65535.0;
     } else {
-	*red   = cdata->colors[pixel].red / 65535.0;
-	*green = cdata->colors[pixel].green / 65535.0;
-	*blue  = cdata->colors[pixel].blue / 65535.0;
+        *red = cdata->colors[pixel].red / 65535.0;
+        *green = cdata->colors[pixel].green / 65535.0;
+        *blue = cdata->colors[pixel].blue / 65535.0;
     }
 }
 #endif
@@ -1173,14 +1119,14 @@ TkImageGetColor(TkColormapData * cdata, unsigned long pixel, double * red, doubl
  *--------------------------------------------------------------
  */
 
-int
-TkPostscriptImage(Tcl_Interp * interp, Tk_Window tkwin, Tk_PostscriptInfo psInfo, XImage * ximage, int x, int y, int width, int height)
+int TkPostscriptImage(Tcl_Interp *interp, Tk_Window tkwin, Tk_PostscriptInfo psInfo, XImage *ximage,
+                      int x, int y, int width, int height)
 {
-    TkPostscriptInfo *psInfoPtr = (TkPostscriptInfo *) psInfo;
+    TkPostscriptInfo *psInfoPtr = (TkPostscriptInfo *)psInfo;
     char buffer[256];
     int xx, yy, band, maxRows;
     double red, green, blue;
-    int bytesPerLine=0, maxWidth=0;
+    int bytesPerLine = 0, maxWidth = 0;
     int level = psInfoPtr->colorLevel;
     Colormap cmap;
     int i, ncolors;
@@ -1188,7 +1134,7 @@ TkPostscriptImage(Tcl_Interp * interp, Tk_Window tkwin, Tk_PostscriptInfo psInfo
     TkColormapData cdata;
 
     if (psInfoPtr->prepass) {
-	return TCL_OK;
+        return TCL_OK;
     }
 
     cmap = Tk_Colormap(tkwin);
@@ -1201,37 +1147,36 @@ TkPostscriptImage(Tcl_Interp * interp, Tk_Window tkwin, Tk_PostscriptInfo psInfo
      */
 
     ncolors = visual->map_entries;
-    cdata.colors = (XColor *) ckalloc(sizeof(XColor) * ncolors);
+    cdata.colors = (XColor *)ckalloc(sizeof(XColor) * ncolors);
     cdata.ncolors = ncolors;
 
     if (visual->class == DirectColor || visual->class == TrueColor) {
-	cdata.separated = 1;
-	cdata.red_mask = visual->red_mask;
-	cdata.green_mask = visual->green_mask;
-	cdata.blue_mask = visual->blue_mask;
-	cdata.red_shift = 0;
-	cdata.green_shift = 0;
-	cdata.blue_shift = 0;
-	while ((0x0001 & (cdata.red_mask >> cdata.red_shift)) == 0)
-	    cdata.red_shift ++;
-	while ((0x0001 & (cdata.green_mask >> cdata.green_shift)) == 0)
-	    cdata.green_shift ++;
-	while ((0x0001 & (cdata.blue_mask >> cdata.blue_shift)) == 0)
-	    cdata.blue_shift ++;
-	for (i = 0; i < ncolors; i ++)
-	    cdata.colors[i].pixel =
-		((i << cdata.red_shift) & cdata.red_mask) |
-		((i << cdata.green_shift) & cdata.green_mask) |
-		((i << cdata.blue_shift) & cdata.blue_mask);
+        cdata.separated = 1;
+        cdata.red_mask = visual->red_mask;
+        cdata.green_mask = visual->green_mask;
+        cdata.blue_mask = visual->blue_mask;
+        cdata.red_shift = 0;
+        cdata.green_shift = 0;
+        cdata.blue_shift = 0;
+        while ((0x0001 & (cdata.red_mask >> cdata.red_shift)) == 0)
+            cdata.red_shift++;
+        while ((0x0001 & (cdata.green_mask >> cdata.green_shift)) == 0)
+            cdata.green_shift++;
+        while ((0x0001 & (cdata.blue_mask >> cdata.blue_shift)) == 0)
+            cdata.blue_shift++;
+        for (i = 0; i < ncolors; i++)
+            cdata.colors[i].pixel = ((i << cdata.red_shift) & cdata.red_mask) |
+                                    ((i << cdata.green_shift) & cdata.green_mask) |
+                                    ((i << cdata.blue_shift) & cdata.blue_mask);
     } else {
-	cdata.separated=0;
-	for (i = 0; i < ncolors; i ++)
-	    cdata.colors[i].pixel = i;
+        cdata.separated = 0;
+        for (i = 0; i < ncolors; i++)
+            cdata.colors[i].pixel = i;
     }
     if (visual->class == StaticGray || visual->class == GrayScale)
-	cdata.color = 0;
+        cdata.color = 0;
     else
-	cdata.color = 1;
+        cdata.color = 1;
 
     XQueryColors(Tk_Display(tkwin), cmap, cdata.colors, ncolors);
 
@@ -1242,11 +1187,11 @@ TkPostscriptImage(Tcl_Interp * interp, Tk_Window tkwin, Tk_PostscriptInfo psInfo
      */
 
     if (!cdata.color && level == 2) {
-	level = 1;
+        level = 1;
     }
 
     if (!cdata.color && cdata.ncolors == 2) {
-	level = 0;
+        level = 0;
     }
 
     /*
@@ -1256,129 +1201,136 @@ TkPostscriptImage(Tcl_Interp * interp, Tk_Window tkwin, Tk_PostscriptInfo psInfo
      */
 
     switch (level) {
-	case 0: bytesPerLine = (width + 7) / 8;  maxWidth = 240000;  break;
-	case 1: bytesPerLine = width;  maxWidth = 60000;  break;
-	case 2: bytesPerLine = 3 * width;  maxWidth = 20000;  break;
+    case 0:
+        bytesPerLine = (width + 7) / 8;
+        maxWidth = 240000;
+        break;
+    case 1:
+        bytesPerLine = width;
+        maxWidth = 60000;
+        break;
+    case 2:
+        bytesPerLine = 3 * width;
+        maxWidth = 20000;
+        break;
     }
 
     if (bytesPerLine > 60000) {
-	Tcl_ResetResult(interp);
-	sprintf(buffer,
-		"Can't generate Postscript for images more than %d pixels wide",
-		maxWidth);
-	Tcl_AppendResult(interp, buffer, (char *) NULL);
-	ckfree((char *) cdata.colors);
-	return TCL_ERROR;
+        Tcl_ResetResult(interp);
+        sprintf(buffer, "Can't generate Postscript for images more than %d pixels wide", maxWidth);
+        Tcl_AppendResult(interp, buffer, (char *)NULL);
+        ckfree((char *)cdata.colors);
+        return TCL_ERROR;
     }
 
     maxRows = 60000 / bytesPerLine;
 
-    for (band = height-1; band >= 0; band -= maxRows) {
-	int rows = (band >= maxRows) ? maxRows : band + 1;
-	int lineLen = 0;
-	switch (level) {
-	    case 0:
-		sprintf(buffer, "%d %d 1 matrix {\n<", width, rows);
-		Tcl_AppendResult(interp, buffer, (char *) NULL);
-		break;
-	    case 1:
-		sprintf(buffer, "%d %d 8 matrix {\n<", width, rows);
-		Tcl_AppendResult(interp, buffer, (char *) NULL);
-		break;
-	    case 2:
-		sprintf(buffer, "%d %d 8 matrix {\n<",
-			width, rows);
-		Tcl_AppendResult(interp, buffer, (char *) NULL);
-		break;
-	}
-	for (yy = band; yy > band - rows; yy--) {
-	    switch (level) {
-		case 0: {
-		    /*
+    for (band = height - 1; band >= 0; band -= maxRows) {
+        int rows = (band >= maxRows) ? maxRows : band + 1;
+        int lineLen = 0;
+        switch (level) {
+        case 0:
+            sprintf(buffer, "%d %d 1 matrix {\n<", width, rows);
+            Tcl_AppendResult(interp, buffer, (char *)NULL);
+            break;
+        case 1:
+            sprintf(buffer, "%d %d 8 matrix {\n<", width, rows);
+            Tcl_AppendResult(interp, buffer, (char *)NULL);
+            break;
+        case 2:
+            sprintf(buffer, "%d %d 8 matrix {\n<", width, rows);
+            Tcl_AppendResult(interp, buffer, (char *)NULL);
+            break;
+        }
+        for (yy = band; yy > band - rows; yy--) {
+            switch (level) {
+            case 0: {
+                /*
 		     * Generate data for image in monochrome mode.
 		     * No attempt at dithering is made--instead, just
 		     * set a threshold.
 		     */
-		    unsigned char mask=0x80;
-		    unsigned char data=0x00;
-		    for (xx = x; xx< x+width; xx++) {
-			TkImageGetColor(&cdata, XGetPixel(ximage, xx, yy),
-					&red, &green, &blue);
-			if (0.30 * red + 0.59 * green + 0.11 * blue > 0.5)
-			    data |= mask;
-			mask >>= 1;
-			if (mask == 0) {
-			    sprintf(buffer, "%02X", data);
-			    Tcl_AppendResult(interp, buffer, (char *) NULL);
-			    lineLen += 2;
-			    if (lineLen > 60) {
-			        lineLen = 0;
-			        Tcl_AppendResult(interp, "\n", (char *) NULL);
-			    }
-			    mask=0x80;
-			    data=0x00;
-			}
-		    }
-		    if ((width % 8) != 0) {
-		        sprintf(buffer, "%02X", data);
-		        Tcl_AppendResult(interp, buffer, (char *) NULL);
-		        mask=0x80;
-		        data=0x00;
-		    }
-		    break;
-		}
-		case 1: {
-		    /*
+                unsigned char mask = 0x80;
+                unsigned char data = 0x00;
+                for (xx = x; xx < x + width; xx++) {
+                    TkImageGetColor(&cdata, XGetPixel(ximage, xx, yy), &red, &green, &blue);
+                    if (0.30 * red + 0.59 * green + 0.11 * blue > 0.5)
+                        data |= mask;
+                    mask >>= 1;
+                    if (mask == 0) {
+                        sprintf(buffer, "%02X", data);
+                        Tcl_AppendResult(interp, buffer, (char *)NULL);
+                        lineLen += 2;
+                        if (lineLen > 60) {
+                            lineLen = 0;
+                            Tcl_AppendResult(interp, "\n", (char *)NULL);
+                        }
+                        mask = 0x80;
+                        data = 0x00;
+                    }
+                }
+                if ((width % 8) != 0) {
+                    sprintf(buffer, "%02X", data);
+                    Tcl_AppendResult(interp, buffer, (char *)NULL);
+                    mask = 0x80;
+                    data = 0x00;
+                }
+                break;
+            }
+            case 1: {
+                /*
 		     * Generate data in gray mode--in this case, take a
 		     * weighted sum of the red, green, and blue values.
 		     */
-		    for (xx = x; xx < x+width; xx ++) {
-			TkImageGetColor(&cdata, XGetPixel(ximage, xx, yy),
-					&red, &green, &blue);
-			sprintf(buffer, "%02X", (int) floor(0.5 + 255.0 *
-				(0.30 * red + 0.59 * green + 0.11 * blue)));
-			Tcl_AppendResult(interp, buffer, (char *) NULL);
-			lineLen += 2;
-			if (lineLen > 60) {
-			    lineLen = 0;
-			    Tcl_AppendResult(interp, "\n", (char *) NULL);
-			}
-		    }
-		    break;
-		}
-		case 2: {
-		    /*
+                for (xx = x; xx < x + width; xx++) {
+                    TkImageGetColor(&cdata, XGetPixel(ximage, xx, yy), &red, &green, &blue);
+                    sprintf(buffer, "%02X",
+                            (int)floor(0.5 + 255.0 * (0.30 * red + 0.59 * green + 0.11 * blue)));
+                    Tcl_AppendResult(interp, buffer, (char *)NULL);
+                    lineLen += 2;
+                    if (lineLen > 60) {
+                        lineLen = 0;
+                        Tcl_AppendResult(interp, "\n", (char *)NULL);
+                    }
+                }
+                break;
+            }
+            case 2: {
+                /*
 		     * Finally, color mode.  Here, just output the red, green,
 		     * and blue values directly.
 		     */
-		    for (xx = x; xx < x+width; xx++) {
-			TkImageGetColor(&cdata, XGetPixel(ximage, xx, yy),
-				&red, &green, &blue);
-			sprintf(buffer, "%02X%02X%02X",
-				(int) floor(0.5 + 255.0 * red),
-				(int) floor(0.5 + 255.0 * green),
-				(int) floor(0.5 + 255.0 * blue));
-			Tcl_AppendResult(interp, buffer, (char *) NULL);
-			lineLen += 6;
-			if (lineLen > 60) {
-			    lineLen = 0;
-			    Tcl_AppendResult(interp, "\n", (char *) NULL);
-			}
-		    }
-		    break;
-		}
-	    }
-	}
-	switch (level) {
-	    case 0: sprintf(buffer, ">\n} image\n"); break;
-	    case 1: sprintf(buffer, ">\n} image\n"); break;
-	    case 2: sprintf(buffer, ">\n} false 3 colorimage\n"); break;
-	}
-	Tcl_AppendResult(interp, buffer, (char *) NULL);
-	sprintf(buffer, "0 %d translate\n", rows);
-	Tcl_AppendResult(interp, buffer, (char *) NULL);
+                for (xx = x; xx < x + width; xx++) {
+                    TkImageGetColor(&cdata, XGetPixel(ximage, xx, yy), &red, &green, &blue);
+                    sprintf(buffer, "%02X%02X%02X", (int)floor(0.5 + 255.0 * red),
+                            (int)floor(0.5 + 255.0 * green), (int)floor(0.5 + 255.0 * blue));
+                    Tcl_AppendResult(interp, buffer, (char *)NULL);
+                    lineLen += 6;
+                    if (lineLen > 60) {
+                        lineLen = 0;
+                        Tcl_AppendResult(interp, "\n", (char *)NULL);
+                    }
+                }
+                break;
+            }
+            }
+        }
+        switch (level) {
+        case 0:
+            sprintf(buffer, ">\n} image\n");
+            break;
+        case 1:
+            sprintf(buffer, ">\n} image\n");
+            break;
+        case 2:
+            sprintf(buffer, ">\n} false 3 colorimage\n");
+            break;
+        }
+        Tcl_AppendResult(interp, buffer, (char *)NULL);
+        sprintf(buffer, "0 %d translate\n", rows);
+        Tcl_AppendResult(interp, buffer, (char *)NULL);
     }
-    ckfree((char *) cdata.colors);
+    ckfree((char *)cdata.colors);
     return TCL_OK;
 }
 
@@ -1403,10 +1355,10 @@ TkPostscriptImage(Tcl_Interp * interp, Tk_Window tkwin, Tk_PostscriptInfo psInfo
  *
  *--------------------------------------------------------------
  */
-int
-Tk_PostscriptPhoto(Tcl_Interp * interp, Tk_PhotoImageBlock * blockPtr, Tk_PostscriptInfo psInfo, int width, int height)
+int Tk_PostscriptPhoto(Tcl_Interp *interp, Tk_PhotoImageBlock *blockPtr, Tk_PostscriptInfo psInfo,
+                       int width, int height)
 {
-    TkPostscriptInfo *psInfoPtr = (TkPostscriptInfo *) psInfo;
+    TkPostscriptInfo *psInfoPtr = (TkPostscriptInfo *)psInfo;
     int colorLevel = psInfoPtr->colorLevel;
     static int codeIncluded = 0;
 
@@ -1416,15 +1368,15 @@ Tk_PostscriptPhoto(Tcl_Interp * interp, Tk_PhotoImageBlock * blockPtr, Tk_Postsc
     int xx, yy, lineLen;
     float red, green, blue;
     int alpha;
-    int bytesPerLine=0, maxWidth=0;
+    int bytesPerLine = 0, maxWidth = 0;
 
     unsigned char opaque = 255;
     unsigned char *alphaPtr;
     int alphaOffset, alphaPitch, alphaIncr;
 
     if (psInfoPtr->prepass) {
-	codeIncluded = 0;
-	return TCL_OK;
+        codeIncluded = 0;
+        return TCL_OK;
     }
 
     /*
@@ -1435,126 +1387,71 @@ Tk_PostscriptPhoto(Tcl_Interp * interp, Tk_PhotoImageBlock * blockPtr, Tk_Postsc
      * version that uses the imagemask command instead of image.
      */
 
-    if( !codeIncluded && (colorLevel != 0) ) {
-	/*
+    if (!codeIncluded && (colorLevel != 0)) {
+        /*
 	 * Color and gray-scale code.
 	 */
 
-	codeIncluded = !0;
-	Tcl_AppendResult( interp,
-		"/TkPhoto { \n",
-		"  gsave \n",
-		"  32 dict begin \n",
-		"  /tinteger exch def \n",
-		"  /transparent 1 string def \n",
-		"  transparent 0 tinteger put \n",
-		"  /olddict exch def \n",
-		"  olddict /DataSource get dup type /filetype ne { \n",
-		"    olddict /DataSource 3 -1 roll \n",
-		"    0 () /SubFileDecode filter put \n",
-		"  } { \n",
-		"    pop \n",
-		"  } ifelse \n",
-		"  /newdict olddict maxlength dict def \n",
-		"  olddict newdict copy pop \n",
-		"  /w newdict /Width get def \n",
-		"  /crpp newdict /Decode get length 2 idiv def \n",
-		"  /str w string def \n",
-		"  /pix w crpp mul string def \n",
-		"  /substrlen 2 w log 2 log div floor exp cvi def \n",
-		"  /substrs [ \n",
-		"  { \n",
-		"     substrlen string \n",
-		"     0 1 substrlen 1 sub { \n",
-		"       1 index exch tinteger put \n",
-		"     } for \n",
-		"     /substrlen substrlen 2 idiv def \n",
-		"     substrlen 0 eq {exit} if \n",
-		"  } loop \n",
-		"  ] def \n",
-		"  /h newdict /Height get def \n",
-		"  1 w div 1 h div matrix scale \n",
-		"  olddict /ImageMatrix get exch matrix concatmatrix \n",
-		"  matrix invertmatrix concat \n",
-		"  newdict /Height 1 put \n",
-		"  newdict /DataSource pix put \n",
-		"  /mat [w 0 0 h 0 0] def \n",
-		"  newdict /ImageMatrix mat put \n",
-		"  0 1 h 1 sub { \n",
-		"    mat 5 3 -1 roll neg put \n",
-		"    olddict /DataSource get str readstring pop pop \n",
-		"    /tail str def \n",
-		"    /x 0 def \n",
-		"    olddict /DataSource get pix readstring pop pop \n",
-		"    { \n",
-		"      tail transparent search dup /done exch not def \n",
-		"      {exch pop exch pop} if \n",
-		"      /w1 exch length def \n",
-		"      w1 0 ne { \n",
-		"        newdict /DataSource ",
-		          " pix x crpp mul w1 crpp mul getinterval put \n",
-		"        newdict /Width w1 put \n",
-		"        mat 4 x neg put \n",
-		"        /x x w1 add def \n",
-		"        newdict image \n",
-		"        /tail tail w1 tail length w1 sub getinterval def \n",
-		"      } if \n",
-		"      done {exit} if \n",
-		"      tail substrs { \n",
-		"        anchorsearch {pop} if \n",
-		"      } forall \n",
-		"      /tail exch def \n",
-		"      tail length 0 eq {exit} if \n",
-		"      /x w tail length sub def \n",
-		"    } loop \n",
-		"  } for \n",
-		"  end \n",
-		"  grestore \n",
-		"} bind def \n\n\n", (char *) NULL);
-    } else if( !codeIncluded && (colorLevel == 0) ) {
-	/*
+        codeIncluded = !0;
+        Tcl_AppendResult(
+            interp, "/TkPhoto { \n", "  gsave \n", "  32 dict begin \n", "  /tinteger exch def \n",
+            "  /transparent 1 string def \n", "  transparent 0 tinteger put \n",
+            "  /olddict exch def \n", "  olddict /DataSource get dup type /filetype ne { \n",
+            "    olddict /DataSource 3 -1 roll \n", "    0 () /SubFileDecode filter put \n",
+            "  } { \n", "    pop \n", "  } ifelse \n", "  /newdict olddict maxlength dict def \n",
+            "  olddict newdict copy pop \n", "  /w newdict /Width get def \n",
+            "  /crpp newdict /Decode get length 2 idiv def \n", "  /str w string def \n",
+            "  /pix w crpp mul string def \n",
+            "  /substrlen 2 w log 2 log div floor exp cvi def \n", "  /substrs [ \n", "  { \n",
+            "     substrlen string \n", "     0 1 substrlen 1 sub { \n",
+            "       1 index exch tinteger put \n", "     } for \n",
+            "     /substrlen substrlen 2 idiv def \n", "     substrlen 0 eq {exit} if \n",
+            "  } loop \n", "  ] def \n", "  /h newdict /Height get def \n",
+            "  1 w div 1 h div matrix scale \n",
+            "  olddict /ImageMatrix get exch matrix concatmatrix \n",
+            "  matrix invertmatrix concat \n", "  newdict /Height 1 put \n",
+            "  newdict /DataSource pix put \n", "  /mat [w 0 0 h 0 0] def \n",
+            "  newdict /ImageMatrix mat put \n", "  0 1 h 1 sub { \n",
+            "    mat 5 3 -1 roll neg put \n",
+            "    olddict /DataSource get str readstring pop pop \n", "    /tail str def \n",
+            "    /x 0 def \n", "    olddict /DataSource get pix readstring pop pop \n", "    { \n",
+            "      tail transparent search dup /done exch not def \n",
+            "      {exch pop exch pop} if \n", "      /w1 exch length def \n", "      w1 0 ne { \n",
+            "        newdict /DataSource ", " pix x crpp mul w1 crpp mul getinterval put \n",
+            "        newdict /Width w1 put \n", "        mat 4 x neg put \n",
+            "        /x x w1 add def \n", "        newdict image \n",
+            "        /tail tail w1 tail length w1 sub getinterval def \n", "      } if \n",
+            "      done {exit} if \n", "      tail substrs { \n",
+            "        anchorsearch {pop} if \n", "      } forall \n", "      /tail exch def \n",
+            "      tail length 0 eq {exit} if \n", "      /x w tail length sub def \n",
+            "    } loop \n", "  } for \n", "  end \n", "  grestore \n", "} bind def \n\n\n",
+            (char *)NULL);
+    } else if (!codeIncluded && (colorLevel == 0)) {
+        /*
 	 * Monochrome-only code
 	 */
 
-	codeIncluded = !0;
-	Tcl_AppendResult( interp,
-		"/TkPhoto { \n",
-		"  gsave \n",
-		"  32 dict begin \n",
-		"  /dummyInteger exch def \n",
-		"  /olddict exch def \n",
-		"  olddict /DataSource get dup type /filetype ne { \n",
-		"    olddict /DataSource 3 -1 roll \n",
-		"    0 () /SubFileDecode filter put \n",
-		"  } { \n",
-		"    pop \n",
-		"  } ifelse \n",
-		"  /newdict olddict maxlength dict def \n",
-		"  olddict newdict copy pop \n",
-		"  /w newdict /Width get def \n",
-		"  /pix w 7 add 8 idiv string def \n",
-		"  /h newdict /Height get def \n",
-		"  1 w div 1 h div matrix scale \n",
-		"  olddict /ImageMatrix get exch matrix concatmatrix \n",
-		"  matrix invertmatrix concat \n",
-		"  newdict /Height 1 put \n",
-		"  newdict /DataSource pix put \n",
-		"  /mat [w 0 0 h 0 0] def \n",
-		"  newdict /ImageMatrix mat put \n",
-		"  0 1 h 1 sub { \n",
-		"    mat 5 3 -1 roll neg put \n",
-		"    0.000 0.000 0.000 setrgbcolor \n",
-		"    olddict /DataSource get pix readstring pop pop \n",
-		"    newdict /DataSource pix put \n",
-		"    newdict imagemask \n",
-		"    1.000 1.000 1.000 setrgbcolor \n",
-		"    olddict /DataSource get pix readstring pop pop \n",
-		"    newdict /DataSource pix put \n",
-		"    newdict imagemask \n",
-		"  } for \n",
-		"  end \n",
-		"  grestore \n",
-		"} bind def \n\n\n", (char *) NULL);
+        codeIncluded = !0;
+        Tcl_AppendResult(
+            interp, "/TkPhoto { \n", "  gsave \n", "  32 dict begin \n",
+            "  /dummyInteger exch def \n", "  /olddict exch def \n",
+            "  olddict /DataSource get dup type /filetype ne { \n",
+            "    olddict /DataSource 3 -1 roll \n", "    0 () /SubFileDecode filter put \n",
+            "  } { \n", "    pop \n", "  } ifelse \n", "  /newdict olddict maxlength dict def \n",
+            "  olddict newdict copy pop \n", "  /w newdict /Width get def \n",
+            "  /pix w 7 add 8 idiv string def \n", "  /h newdict /Height get def \n",
+            "  1 w div 1 h div matrix scale \n",
+            "  olddict /ImageMatrix get exch matrix concatmatrix \n",
+            "  matrix invertmatrix concat \n", "  newdict /Height 1 put \n",
+            "  newdict /DataSource pix put \n", "  /mat [w 0 0 h 0 0] def \n",
+            "  newdict /ImageMatrix mat put \n", "  0 1 h 1 sub { \n",
+            "    mat 5 3 -1 roll neg put \n", "    0.000 0.000 0.000 setrgbcolor \n",
+            "    olddict /DataSource get pix readstring pop pop \n",
+            "    newdict /DataSource pix put \n", "    newdict imagemask \n",
+            "    1.000 1.000 1.000 setrgbcolor \n",
+            "    olddict /DataSource get pix readstring pop pop \n",
+            "    newdict /DataSource pix put \n", "    newdict imagemask \n", "  } for \n",
+            "  end \n", "  grestore \n", "} bind def \n\n\n", (char *)NULL);
     }
 
     /*
@@ -1563,19 +1460,25 @@ Tk_PostscriptPhoto(Tcl_Interp * interp, Tk_PhotoImageBlock * blockPtr, Tk_Postsc
      * Postscript interpreter).
      */
 
-    switch (colorLevel)
-	{
-	    case 0: bytesPerLine = (width + 7) / 8;  maxWidth = 240000;  break;
-	    case 1: bytesPerLine = width;  maxWidth = 60000;  break;
-	    case 2: bytesPerLine = 3 * width;  maxWidth = 20000;  break;
-	}
+    switch (colorLevel) {
+    case 0:
+        bytesPerLine = (width + 7) / 8;
+        maxWidth = 240000;
+        break;
+    case 1:
+        bytesPerLine = width;
+        maxWidth = 60000;
+        break;
+    case 2:
+        bytesPerLine = 3 * width;
+        maxWidth = 20000;
+        break;
+    }
     if (bytesPerLine > 60000) {
-	Tcl_ResetResult(interp);
-	sprintf(buffer,
-		"Can't generate Postscript for images more than %d pixels wide",
-		maxWidth);
-	Tcl_AppendResult(interp, buffer, (char *) NULL);
-	return TCL_ERROR;
+        Tcl_ResetResult(interp);
+        sprintf(buffer, "Can't generate Postscript for images more than %d pixels wide", maxWidth);
+        Tcl_AppendResult(interp, buffer, (char *)NULL);
+        return TCL_ERROR;
     }
 
     /*
@@ -1583,41 +1486,31 @@ Tk_PostscriptPhoto(Tcl_Interp * interp, Tk_PhotoImageBlock * blockPtr, Tk_Postsc
      */
 
     switch (colorLevel) {
-	case 0:
-	    strcpy( cspace, "/DeviceGray");
-	    strcpy( decode, "[1 0]");
-	    bpc = 1;
-	    break;
-	case 1:
-	    strcpy( cspace, "/DeviceGray");
-	    strcpy( decode, "[0 1]");
-	    bpc = 8;
-	    break;
-	default:
-	    strcpy( cspace, "/DeviceRGB");
-	    strcpy( decode, "[0 1 0 1 0 1]");
-	    bpc = 8;
-	    break;
+    case 0:
+        strcpy(cspace, "/DeviceGray");
+        strcpy(decode, "[1 0]");
+        bpc = 1;
+        break;
+    case 1:
+        strcpy(cspace, "/DeviceGray");
+        strcpy(decode, "[0 1]");
+        bpc = 8;
+        break;
+    default:
+        strcpy(cspace, "/DeviceRGB");
+        strcpy(decode, "[0 1 0 1 0 1]");
+        bpc = 8;
+        break;
     }
 
+    Tcl_AppendResult(interp, cspace, " setcolorspace\n\n", (char *)NULL);
 
-    Tcl_AppendResult(interp,
-	    cspace, " setcolorspace\n\n", (char *) NULL);
+    sprintf(buffer, "  /Width %d\n  /Height %d\n  /BitsPerComponent %d\n", width, height, bpc);
+    Tcl_AppendResult(interp, "<<\n  /ImageType 1\n", buffer, "  /DataSource currentfile",
+                     "  /ASCIIHexDecode filter\n", (char *)NULL);
 
-    sprintf(buffer,
-	    "  /Width %d\n  /Height %d\n  /BitsPerComponent %d\n",
-	    width, height,  bpc);
-    Tcl_AppendResult(interp,
-	    "<<\n  /ImageType 1\n", buffer,
-	    "  /DataSource currentfile",
-	    "  /ASCIIHexDecode filter\n", (char *) NULL);
-
-
-    sprintf(buffer,
-	    "  /ImageMatrix [1 0 0 -1 0 %d]\n", height);
-    Tcl_AppendResult(interp, buffer,
-	    "  /Decode ", decode, "\n>>\n1 TkPhoto\n", (char *) NULL);
-
+    sprintf(buffer, "  /ImageMatrix [1 0 0 -1 0 %d]\n", height);
+    Tcl_AppendResult(interp, buffer, "  /Decode ", decode, "\n>>\n1 TkPhoto\n", (char *)NULL);
 
     /*
      * Check the PhotoImageBlock information.
@@ -1627,28 +1520,27 @@ Tk_PostscriptPhoto(Tcl_Interp * interp, Tk_PhotoImageBlock * blockPtr, Tk_Postsc
      */
 
     if (blockPtr->pixelSize == 3) {
-	/*
+        /*
 	 * No alpha information: the whole image is opaque.
 	 */
 
-	alphaPtr = &opaque;
-	alphaPitch = alphaIncr = alphaOffset = 0;
+        alphaPtr = &opaque;
+        alphaPitch = alphaIncr = alphaOffset = 0;
     } else {
-	/*
+        /*
 	 * Set up alpha handling.
 	 */
 
-	alphaPtr = blockPtr->pixelPtr;
-	alphaPitch = blockPtr->pitch;
-	alphaIncr = blockPtr->pixelSize;
-	alphaOffset = blockPtr->offset[3];
+        alphaPtr = blockPtr->pixelPtr;
+        alphaPitch = blockPtr->pitch;
+        alphaIncr = blockPtr->pixelSize;
+        alphaOffset = blockPtr->offset[3];
     }
 
-
-    for (yy = 0, lineLen=0; yy < height; yy++) {
-	switch (colorLevel) {
-	    case 0: {
-		/*
+    for (yy = 0, lineLen = 0; yy < height; yy++) {
+        switch (colorLevel) {
+        case 0: {
+            /*
 		 * Generate data for image in monochrome mode.
 		 * No attempt at dithering is made--instead, just
 		 * set a threshold.
@@ -1656,192 +1548,164 @@ Tk_PostscriptPhoto(Tcl_Interp * interp, Tk_PhotoImageBlock * blockPtr, Tk_Postsc
 		 * one for the black pixels, one for the white ones.
 		 */
 
-		unsigned char mask=0x80;
-		unsigned char data=0x00;
-		for (xx = 0; xx< width; xx ++) {
-		    pixelPtr = blockPtr->pixelPtr
-			+ (yy * blockPtr->pitch)
-			+ (xx *blockPtr->pixelSize);
+            unsigned char mask = 0x80;
+            unsigned char data = 0x00;
+            for (xx = 0; xx < width; xx++) {
+                pixelPtr = blockPtr->pixelPtr + (yy * blockPtr->pitch) + (xx * blockPtr->pixelSize);
 
-		    red = pixelPtr[blockPtr->offset[0]];
-		    green = pixelPtr[blockPtr->offset[1]];
-		    blue = pixelPtr[blockPtr->offset[2]];
+                red = pixelPtr[blockPtr->offset[0]];
+                green = pixelPtr[blockPtr->offset[1]];
+                blue = pixelPtr[blockPtr->offset[2]];
 
-		    alpha = *(alphaPtr + (yy * alphaPitch)
-			    + (xx * alphaIncr) + alphaOffset);
+                alpha = *(alphaPtr + (yy * alphaPitch) + (xx * alphaIncr) + alphaOffset);
 
-		    /*
+                /*
 		     * If pixel is less than threshold, then it is black.
 		     */
 
-		    if ((alpha != 0) &&
-			    ( 0.3086 * red
-				    + 0.6094 * green
-				    + 0.082 * blue < 128)) {
-			data |= mask;
-		    }
-		    mask >>= 1;
-		    if (mask == 0) {
-			sprintf(buffer, "%02X", data);
-			Tcl_AppendResult(interp, buffer, (char *) NULL);
-			lineLen += 2;
-			if (lineLen >= 60) {
-			    lineLen = 0;
-			    Tcl_AppendResult(interp, "\n", (char *) NULL);
-			}
-			mask=0x80;
-			data=0x00;
-		    }
-		}
-		if ((width % 8) != 0) {
-		    sprintf(buffer, "%02X", data);
-		    Tcl_AppendResult(interp, buffer, (char *) NULL);
-		    mask=0x80;
-		    data=0x00;
-		}
+                if ((alpha != 0) && (0.3086 * red + 0.6094 * green + 0.082 * blue < 128)) {
+                    data |= mask;
+                }
+                mask >>= 1;
+                if (mask == 0) {
+                    sprintf(buffer, "%02X", data);
+                    Tcl_AppendResult(interp, buffer, (char *)NULL);
+                    lineLen += 2;
+                    if (lineLen >= 60) {
+                        lineLen = 0;
+                        Tcl_AppendResult(interp, "\n", (char *)NULL);
+                    }
+                    mask = 0x80;
+                    data = 0x00;
+                }
+            }
+            if ((width % 8) != 0) {
+                sprintf(buffer, "%02X", data);
+                Tcl_AppendResult(interp, buffer, (char *)NULL);
+                mask = 0x80;
+                data = 0x00;
+            }
 
-		mask=0x80;
-		data=0x00;
-		for (xx = 0; xx< width; xx ++) {
-		    pixelPtr = blockPtr->pixelPtr
-			+ (yy * blockPtr->pitch)
-			+ (xx *blockPtr->pixelSize);
+            mask = 0x80;
+            data = 0x00;
+            for (xx = 0; xx < width; xx++) {
+                pixelPtr = blockPtr->pixelPtr + (yy * blockPtr->pitch) + (xx * blockPtr->pixelSize);
 
-		    red = pixelPtr[blockPtr->offset[0]];
-		    green = pixelPtr[blockPtr->offset[1]];
-		    blue = pixelPtr[blockPtr->offset[2]];
+                red = pixelPtr[blockPtr->offset[0]];
+                green = pixelPtr[blockPtr->offset[1]];
+                blue = pixelPtr[blockPtr->offset[2]];
 
-		    alpha = *(alphaPtr + (yy * alphaPitch)
-			    + (xx * alphaIncr) + alphaOffset);
+                alpha = *(alphaPtr + (yy * alphaPitch) + (xx * alphaIncr) + alphaOffset);
 
-		    /*
+                /*
 		     * If pixel is greater than threshold, then it is white.
 		     */
 
-		    if ((alpha != 0) &&
-			    (  0.3086 * red
-				    + 0.6094 * green
-				    + 0.082 * blue >= 128)) {
-			data |= mask;
-		    }
-		    mask >>= 1;
-		    if (mask == 0) {
-			sprintf(buffer, "%02X", data);
-			Tcl_AppendResult(interp, buffer, (char *) NULL);
-			lineLen += 2;
-			if (lineLen >= 60) {
-			    lineLen = 0;
-			    Tcl_AppendResult(interp, "\n", (char *) NULL);
-			}
-			mask=0x80;
-			data=0x00;
-		    }
-		}
-		if ((width % 8) != 0) {
-		    sprintf(buffer, "%02X", data);
-		    Tcl_AppendResult(interp, buffer, (char *) NULL);
-		    mask=0x80;
-		    data=0x00;
-		}
-		break;
-	    }
-	    case 1: {
-		/*
+                if ((alpha != 0) && (0.3086 * red + 0.6094 * green + 0.082 * blue >= 128)) {
+                    data |= mask;
+                }
+                mask >>= 1;
+                if (mask == 0) {
+                    sprintf(buffer, "%02X", data);
+                    Tcl_AppendResult(interp, buffer, (char *)NULL);
+                    lineLen += 2;
+                    if (lineLen >= 60) {
+                        lineLen = 0;
+                        Tcl_AppendResult(interp, "\n", (char *)NULL);
+                    }
+                    mask = 0x80;
+                    data = 0x00;
+                }
+            }
+            if ((width % 8) != 0) {
+                sprintf(buffer, "%02X", data);
+                Tcl_AppendResult(interp, buffer, (char *)NULL);
+                mask = 0x80;
+                data = 0x00;
+            }
+            break;
+        }
+        case 1: {
+            /*
 		 * Generate transparency data.
 		 * We must prevent a transparent value of 0
 		 * because of a bug in some HP printers.
 		 */
 
-		for (xx = 0; xx < width; xx ++) {
-		    alpha = *(alphaPtr + (yy * alphaPitch)
-			    + (xx * alphaIncr) + alphaOffset);
-		    sprintf(buffer, "%02X", alpha | 0x01);
-		    Tcl_AppendResult(interp, buffer, (char *) NULL);
-		    lineLen += 2;
-		    if (lineLen >= 60) {
-			lineLen = 0;
-			Tcl_AppendResult(interp, "\n", (char *) NULL);
-		    }
-		}
+            for (xx = 0; xx < width; xx++) {
+                alpha = *(alphaPtr + (yy * alphaPitch) + (xx * alphaIncr) + alphaOffset);
+                sprintf(buffer, "%02X", alpha | 0x01);
+                Tcl_AppendResult(interp, buffer, (char *)NULL);
+                lineLen += 2;
+                if (lineLen >= 60) {
+                    lineLen = 0;
+                    Tcl_AppendResult(interp, "\n", (char *)NULL);
+                }
+            }
 
-
-		/*
+            /*
 		 * Generate data in gray mode--in this case, take a
 		 * weighted sum of the red, green, and blue values.
 		 */
 
-		for (xx = 0; xx < width; xx ++) {
-		    pixelPtr = blockPtr->pixelPtr
-			+ (yy * blockPtr->pitch)
-			+ (xx *blockPtr->pixelSize);
+            for (xx = 0; xx < width; xx++) {
+                pixelPtr = blockPtr->pixelPtr + (yy * blockPtr->pitch) + (xx * blockPtr->pixelSize);
 
-		    red = pixelPtr[blockPtr->offset[0]];
-		    green = pixelPtr[blockPtr->offset[1]];
-		    blue = pixelPtr[blockPtr->offset[2]];
+                red = pixelPtr[blockPtr->offset[0]];
+                green = pixelPtr[blockPtr->offset[1]];
+                blue = pixelPtr[blockPtr->offset[2]];
 
-		    sprintf(buffer, "%02X", (int) floor(0.5 +
-			    ( 0.3086 * red + 0.6094 * green + 0.0820 * blue)));
-		    Tcl_AppendResult(interp, buffer, (char *) NULL);
-		    lineLen += 2;
-		    if (lineLen >= 60) {
-			lineLen = 0;
-			Tcl_AppendResult(interp, "\n", (char *) NULL);
-		    }
-		}
-		break;
-	    }
-	    default: {
-		/*
+                sprintf(buffer, "%02X",
+                        (int)floor(0.5 + (0.3086 * red + 0.6094 * green + 0.0820 * blue)));
+                Tcl_AppendResult(interp, buffer, (char *)NULL);
+                lineLen += 2;
+                if (lineLen >= 60) {
+                    lineLen = 0;
+                    Tcl_AppendResult(interp, "\n", (char *)NULL);
+                }
+            }
+            break;
+        }
+        default: {
+            /*
 		 * Generate transparency data.
 		 * We must prevent a transparent value of 0
 		 * because of a bug in some HP printers.
 		 */
 
-		for (xx = 0; xx < width; xx ++) {
-		    alpha = *(alphaPtr + (yy * alphaPitch)
-			    + (xx * alphaIncr) + alphaOffset);
-		    sprintf(buffer, "%02X", alpha | 0x01);
-		    Tcl_AppendResult(interp, buffer, (char *) NULL);
-		    lineLen += 2;
-		    if (lineLen >= 60) {
-			lineLen = 0;
-			Tcl_AppendResult(interp, "\n", (char *) NULL);
-		    }
-		}
+            for (xx = 0; xx < width; xx++) {
+                alpha = *(alphaPtr + (yy * alphaPitch) + (xx * alphaIncr) + alphaOffset);
+                sprintf(buffer, "%02X", alpha | 0x01);
+                Tcl_AppendResult(interp, buffer, (char *)NULL);
+                lineLen += 2;
+                if (lineLen >= 60) {
+                    lineLen = 0;
+                    Tcl_AppendResult(interp, "\n", (char *)NULL);
+                }
+            }
 
-
-		/*
+            /*
 		 * Finally, color mode.  Here, just output the red, green,
 		 * and blue values directly.
 		 */
 
-		for (xx = 0; xx < width; xx ++) {
-		    pixelPtr = blockPtr->pixelPtr
-			+ (yy * blockPtr->pitch)
-			+ (xx *blockPtr->pixelSize);
+            for (xx = 0; xx < width; xx++) {
+                pixelPtr = blockPtr->pixelPtr + (yy * blockPtr->pitch) + (xx * blockPtr->pixelSize);
 
-		    sprintf(buffer, "%02X%02X%02X",
-			    pixelPtr[blockPtr->offset[0]],
-			    pixelPtr[blockPtr->offset[1]],
-			    pixelPtr[blockPtr->offset[2]]);
-		    Tcl_AppendResult(interp, buffer, (char *) NULL);
-		    lineLen += 6;
-		    if (lineLen >= 60) {
-			lineLen = 0;
-			Tcl_AppendResult(interp, "\n", (char *) NULL);
-		    }
-		}
-		break;
-	    }
-	}
+                sprintf(buffer, "%02X%02X%02X", pixelPtr[blockPtr->offset[0]],
+                        pixelPtr[blockPtr->offset[1]], pixelPtr[blockPtr->offset[2]]);
+                Tcl_AppendResult(interp, buffer, (char *)NULL);
+                lineLen += 6;
+                if (lineLen >= 60) {
+                    lineLen = 0;
+                    Tcl_AppendResult(interp, "\n", (char *)NULL);
+                }
+            }
+            break;
+        }
+        }
     }
 
-    Tcl_AppendResult(interp, ">\n", (char *) NULL);
+    Tcl_AppendResult(interp, ">\n", (char *)NULL);
     return TCL_OK;
 }
-
-
-
-
-
-

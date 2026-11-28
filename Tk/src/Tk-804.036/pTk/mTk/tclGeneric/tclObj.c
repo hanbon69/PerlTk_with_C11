@@ -23,7 +23,7 @@
  */
 
 static Tcl_HashTable typeTable;
-static int typeTableInitialized = 0;    /* 0 means not yet initialized. */
+static int typeTableInitialized = 0; /* 0 means not yet initialized. */
 TCL_DECLARE_MUTEX(tableMutex)
 
 /*
@@ -54,46 +54,33 @@ char *tclEmptyStringRep = &tclEmptyString;
  * Prototypes for procedures defined later in this file:
  */
 
-static int		SetBooleanFromAny _ANSI_ARGS_((Tcl_Interp *interp,
-			    Tcl_Obj *objPtr));
-static int		SetDoubleFromAny _ANSI_ARGS_((Tcl_Interp *interp,
-			    Tcl_Obj *objPtr));
-static int		SetIntFromAny _ANSI_ARGS_((Tcl_Interp *interp,
-			    Tcl_Obj *objPtr));
-static void		UpdateStringOfBoolean _ANSI_ARGS_((Tcl_Obj *objPtr));
-static void		UpdateStringOfDouble _ANSI_ARGS_((Tcl_Obj *objPtr));
-static void		UpdateStringOfInt _ANSI_ARGS_((Tcl_Obj *objPtr));
-static int		SetWideIntFromAny _ANSI_ARGS_((Tcl_Interp *interp,
-			    Tcl_Obj *objPtr));
+static int SetBooleanFromAny _ANSI_ARGS_((Tcl_Interp * interp, Tcl_Obj *objPtr));
+static int SetDoubleFromAny _ANSI_ARGS_((Tcl_Interp * interp, Tcl_Obj *objPtr));
+static int SetIntFromAny _ANSI_ARGS_((Tcl_Interp * interp, Tcl_Obj *objPtr));
+static void UpdateStringOfBoolean _ANSI_ARGS_((Tcl_Obj * objPtr));
+static void UpdateStringOfDouble _ANSI_ARGS_((Tcl_Obj * objPtr));
+static void UpdateStringOfInt _ANSI_ARGS_((Tcl_Obj * objPtr));
+static int SetWideIntFromAny _ANSI_ARGS_((Tcl_Interp * interp, Tcl_Obj *objPtr));
 #ifndef TCL_WIDE_INT_IS_LONG
-static void		UpdateStringOfWideInt _ANSI_ARGS_((Tcl_Obj *objPtr));
+static void UpdateStringOfWideInt _ANSI_ARGS_((Tcl_Obj * objPtr));
 #endif
 
 /*
  * Prototypes for the array hash key methods.
  */
 
-static Tcl_HashEntry *	AllocObjEntry _ANSI_ARGS_((
-			    Tcl_HashTable *tablePtr, VOID *keyPtr));
-static int		CompareObjKeys _ANSI_ARGS_((
-			    VOID *keyPtr, Tcl_HashEntry *hPtr));
-static void		FreeObjEntry _ANSI_ARGS_((
-			    Tcl_HashEntry *hPtr));
-static unsigned int	HashObjKey _ANSI_ARGS_((
-			    Tcl_HashTable *tablePtr,
-			    VOID *keyPtr));
+static Tcl_HashEntry *AllocObjEntry _ANSI_ARGS_((Tcl_HashTable * tablePtr, VOID *keyPtr));
+static int CompareObjKeys _ANSI_ARGS_((VOID * keyPtr, Tcl_HashEntry *hPtr));
+static void FreeObjEntry _ANSI_ARGS_((Tcl_HashEntry * hPtr));
+static unsigned int HashObjKey _ANSI_ARGS_((Tcl_HashTable * tablePtr, VOID *keyPtr));
 
 /*
  * Prototypes for the CommandName object type.
  */
 
-static void		DupCmdNameInternalRep _ANSI_ARGS_((Tcl_Obj *objPtr,
-			    Tcl_Obj *copyPtr));
-static void		FreeCmdNameInternalRep _ANSI_ARGS_((
-    			    Tcl_Obj *objPtr));
-static int		SetCmdNameFromAny _ANSI_ARGS_((Tcl_Interp *interp,
-			    Tcl_Obj *objPtr));
-
+static void DupCmdNameInternalRep _ANSI_ARGS_((Tcl_Obj * objPtr, Tcl_Obj *copyPtr));
+static void FreeCmdNameInternalRep _ANSI_ARGS_((Tcl_Obj * objPtr));
+static int SetCmdNameFromAny _ANSI_ARGS_((Tcl_Interp * interp, Tcl_Obj *objPtr));
 
 /*
  * The structures below defines the Tcl object types defined in this file by
@@ -103,51 +90,51 @@ static int		SetCmdNameFromAny _ANSI_ARGS_((Tcl_Interp *interp,
  */
 
 Tcl_ObjType tclBooleanType = {
-    "boolean",				/* name */
-    (Tcl_FreeInternalRepProc *) NULL,   /* freeIntRepProc */
-    (Tcl_DupInternalRepProc *) NULL,	/* dupIntRepProc */
-    UpdateStringOfBoolean,		/* updateStringProc */
-    SetBooleanFromAny			/* setFromAnyProc */
+    "boolean",                       /* name */
+    (Tcl_FreeInternalRepProc *)NULL, /* freeIntRepProc */
+    (Tcl_DupInternalRepProc *)NULL,  /* dupIntRepProc */
+    UpdateStringOfBoolean,           /* updateStringProc */
+    SetBooleanFromAny                /* setFromAnyProc */
 };
 
 Tcl_ObjType tclDoubleType = {
-    "double",				/* name */
-    (Tcl_FreeInternalRepProc *) NULL,   /* freeIntRepProc */
-    (Tcl_DupInternalRepProc *) NULL,	/* dupIntRepProc */
-    UpdateStringOfDouble,		/* updateStringProc */
-    SetDoubleFromAny			/* setFromAnyProc */
+    "double",                        /* name */
+    (Tcl_FreeInternalRepProc *)NULL, /* freeIntRepProc */
+    (Tcl_DupInternalRepProc *)NULL,  /* dupIntRepProc */
+    UpdateStringOfDouble,            /* updateStringProc */
+    SetDoubleFromAny                 /* setFromAnyProc */
 };
 
 Tcl_ObjType tclIntType = {
-    "int",				/* name */
-    (Tcl_FreeInternalRepProc *) NULL,   /* freeIntRepProc */
-    (Tcl_DupInternalRepProc *) NULL,	/* dupIntRepProc */
-    UpdateStringOfInt,			/* updateStringProc */
-    SetIntFromAny			/* setFromAnyProc */
+    "int",                           /* name */
+    (Tcl_FreeInternalRepProc *)NULL, /* freeIntRepProc */
+    (Tcl_DupInternalRepProc *)NULL,  /* dupIntRepProc */
+    UpdateStringOfInt,               /* updateStringProc */
+    SetIntFromAny                    /* setFromAnyProc */
 };
 
 Tcl_ObjType tclWideIntType = {
-    "wideInt",				/* name */
-    (Tcl_FreeInternalRepProc *) NULL,   /* freeIntRepProc */
-    (Tcl_DupInternalRepProc *) NULL,	/* dupIntRepProc */
+    "wideInt",                       /* name */
+    (Tcl_FreeInternalRepProc *)NULL, /* freeIntRepProc */
+    (Tcl_DupInternalRepProc *)NULL,  /* dupIntRepProc */
 #ifdef TCL_WIDE_INT_IS_LONG
-    UpdateStringOfInt,			/* updateStringProc */
-#else /* !TCL_WIDE_INT_IS_LONG */
-    UpdateStringOfWideInt,		/* updateStringProc */
+    UpdateStringOfInt, /* updateStringProc */
+#else                  /* !TCL_WIDE_INT_IS_LONG */
+    UpdateStringOfWideInt, /* updateStringProc */
 #endif
-    SetWideIntFromAny			/* setFromAnyProc */
+    SetWideIntFromAny /* setFromAnyProc */
 };
 
 /*
  * The structure below defines the Tcl obj hash key type.
  */
 Tcl_HashKeyType tclObjHashKeyType = {
-    TCL_HASH_KEY_TYPE_VERSION,		/* version */
-    0,					/* flags */
-    HashObjKey,				/* hashKeyProc */
-    CompareObjKeys,			/* compareKeysProc */
-    AllocObjEntry,			/* allocEntryProc */
-    FreeObjEntry			/* freeEntryProc */
+    TCL_HASH_KEY_TYPE_VERSION, /* version */
+    0,                         /* flags */
+    HashObjKey,                /* hashKeyProc */
+    CompareObjKeys,            /* compareKeysProc */
+    AllocObjEntry,             /* allocEntryProc */
+    FreeObjEntry               /* freeEntryProc */
 };
 
 /*
@@ -166,13 +153,12 @@ Tcl_HashKeyType tclObjHashKeyType = {
  */
 
 static Tcl_ObjType tclCmdNameType = {
-    "cmdName",				/* name */
-    FreeCmdNameInternalRep,		/* freeIntRepProc */
-    DupCmdNameInternalRep,		/* dupIntRepProc */
-    (Tcl_UpdateStringProc *) NULL,	/* updateStringProc */
-    SetCmdNameFromAny			/* setFromAnyProc */
+    "cmdName",                    /* name */
+    FreeCmdNameInternalRep,       /* freeIntRepProc */
+    DupCmdNameInternalRep,        /* dupIntRepProc */
+    (Tcl_UpdateStringProc *)NULL, /* updateStringProc */
+    SetCmdNameFromAny             /* setFromAnyProc */
 };
-
 
 /*
  * Structure containing a cached pointer to a command that is the result
@@ -182,33 +168,32 @@ static Tcl_ObjType tclCmdNameType = {
  */
 
 typedef struct ResolvedCmdName {
-    Command *cmdPtr;		/* A cached Command pointer. */
-    Namespace *refNsPtr;	/* Points to the namespace containing the
+    Command *cmdPtr;     /* A cached Command pointer. */
+    Namespace *refNsPtr; /* Points to the namespace containing the
 				 * reference (not the namespace that
 				 * contains the referenced command). */
-    long refNsId;		/* refNsPtr's unique namespace id. Used to
+    long refNsId;        /* refNsPtr's unique namespace id. Used to
 				 * verify that refNsPtr is still valid
 				 * (e.g., it's possible that the cmd's
 				 * containing namespace was deleted and a
 				 * new one created at the same address). */
-    int refNsCmdEpoch;		/* Value of the referencing namespace's
+    int refNsCmdEpoch;   /* Value of the referencing namespace's
 				 * cmdRefEpoch when the pointer was cached.
 				 * Before using the cached pointer, we check
 				 * if the namespace's epoch was incremented;
 				 * if so, this cached pointer is invalid. */
-    int cmdEpoch;		/* Value of the command's cmdEpoch when this
+    int cmdEpoch;        /* Value of the command's cmdEpoch when this
 				 * pointer was cached. Before using the
 				 * cached pointer, we check if the cmd's
 				 * epoch was incremented; if so, the cmd was
 				 * renamed, deleted, hidden, or exposed, and
 				 * so the pointer is invalid. */
-    int refCount;		/* Reference count: 1 for each cmdName
+    int refCount;        /* Reference count: 1 for each cmdName
 				 * object that has a pointer to this
 				 * ResolvedCmdName structure as its internal
 				 * rep. This structure can be freed when
 				 * refCount becomes zero. */
 } ResolvedCmdName;
-
 
 /*
  *-------------------------------------------------------------------------
@@ -229,8 +214,7 @@ typedef struct ResolvedCmdName {
  *-------------------------------------------------------------------------
  */
 
-void
-TclInitObjSubsystem()
+void TclInitObjSubsystem()
 {
     Tcl_MutexLock(&tableMutex);
     typeTableInitialized = 1;
@@ -257,10 +241,10 @@ TclInitObjSubsystem()
     tclObjsAlloced = 0;
     tclObjsFreed = 0;
     {
-	int i;
-	for (i = 0;  i < TCL_MAX_SHARED_OBJ_STATS;  i++) {
-	    tclObjsShared[i] = 0;
-	}
+        int i;
+        for (i = 0; i < TCL_MAX_SHARED_OBJ_STATS; i++) {
+            tclObjsShared[i] = 0;
+        }
     }
     Tcl_MutexUnlock(&tclObjMutex);
 #endif
@@ -284,8 +268,7 @@ TclInitObjSubsystem()
  *----------------------------------------------------------------------
  */
 
-void
-TclFinalizeCompExecEnv()
+void TclFinalizeCompExecEnv()
 {
     Tcl_MutexLock(&tableMutex);
     if (typeTableInitialized) {
@@ -320,8 +303,7 @@ TclFinalizeCompExecEnv()
  *--------------------------------------------------------------
  */
 
-void
-Tcl_RegisterObjType(Tcl_ObjType * typePtr)
+void Tcl_RegisterObjType(Tcl_ObjType *typePtr)
 {
     register Tcl_HashEntry *hPtr;
     int new;
@@ -331,7 +313,7 @@ Tcl_RegisterObjType(Tcl_ObjType * typePtr)
      */
     Tcl_MutexLock(&tableMutex);
     hPtr = Tcl_FindHashEntry(&typeTable, typePtr->name);
-    if (hPtr != (Tcl_HashEntry *) NULL) {
+    if (hPtr != (Tcl_HashEntry *)NULL) {
         Tcl_DeleteHashEntry(hPtr);
     }
 
@@ -341,7 +323,7 @@ Tcl_RegisterObjType(Tcl_ObjType * typePtr)
 
     hPtr = Tcl_CreateHashEntry(&typeTable, typePtr->name, &new);
     if (new) {
-	Tcl_SetHashValue(hPtr, typePtr);
+        Tcl_SetHashValue(hPtr, typePtr);
     }
     Tcl_MutexUnlock(&tableMutex);
 }
@@ -371,8 +353,7 @@ Tcl_RegisterObjType(Tcl_ObjType * typePtr)
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_AppendAllObjTypes(Tcl_Interp * interp, Tcl_Obj * objPtr)
+int Tcl_AppendAllObjTypes(Tcl_Interp *interp, Tcl_Obj *objPtr)
 {
     register Tcl_HashEntry *hPtr;
     Tcl_HashSearch search;
@@ -384,15 +365,14 @@ Tcl_AppendAllObjTypes(Tcl_Interp * interp, Tcl_Obj * objPtr)
      */
 
     Tcl_MutexLock(&tableMutex);
-    for (hPtr = Tcl_FirstHashEntry(&typeTable, &search);
-	    hPtr != NULL;  hPtr = Tcl_NextHashEntry(&search)) {
-        typePtr = (Tcl_ObjType *) Tcl_GetHashValue(hPtr);
-	result = Tcl_ListObjAppendElement(interp, objPtr,
-	        Tcl_NewStringObj(typePtr->name, -1));
-	if (result == TCL_ERROR) {
-	    Tcl_MutexUnlock(&tableMutex);
-	    return result;
-	}
+    for (hPtr = Tcl_FirstHashEntry(&typeTable, &search); hPtr != NULL;
+         hPtr = Tcl_NextHashEntry(&search)) {
+        typePtr = (Tcl_ObjType *)Tcl_GetHashValue(hPtr);
+        result = Tcl_ListObjAppendElement(interp, objPtr, Tcl_NewStringObj(typePtr->name, -1));
+        if (result == TCL_ERROR) {
+            Tcl_MutexUnlock(&tableMutex);
+            return result;
+        }
     }
     Tcl_MutexUnlock(&tableMutex);
     return TCL_OK;
@@ -416,18 +396,17 @@ Tcl_AppendAllObjTypes(Tcl_Interp * interp, Tcl_Obj * objPtr)
  *----------------------------------------------------------------------
  */
 
-Tcl_ObjType *
-Tcl_GetObjType(CONST char * typeName)
+Tcl_ObjType *Tcl_GetObjType(CONST char *typeName)
 {
     register Tcl_HashEntry *hPtr;
     Tcl_ObjType *typePtr;
 
     Tcl_MutexLock(&tableMutex);
     hPtr = Tcl_FindHashEntry(&typeTable, typeName);
-    if (hPtr != (Tcl_HashEntry *) NULL) {
-        typePtr = (Tcl_ObjType *) Tcl_GetHashValue(hPtr);
-	Tcl_MutexUnlock(&tableMutex);
-	return typePtr;
+    if (hPtr != (Tcl_HashEntry *)NULL) {
+        typePtr = (Tcl_ObjType *)Tcl_GetHashValue(hPtr);
+        Tcl_MutexUnlock(&tableMutex);
+        return typePtr;
     }
     Tcl_MutexUnlock(&tableMutex);
     return NULL;
@@ -453,11 +432,10 @@ Tcl_GetObjType(CONST char * typeName)
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_ConvertToType(Tcl_Interp * interp, Tcl_Obj * objPtr, Tcl_ObjType * typePtr)
+int Tcl_ConvertToType(Tcl_Interp *interp, Tcl_Obj *objPtr, Tcl_ObjType *typePtr)
 {
     if (objPtr->typePtr == typePtr) {
-	return TCL_OK;
+        return TCL_OK;
     }
 
     /*
@@ -498,16 +476,14 @@ Tcl_ConvertToType(Tcl_Interp * interp, Tcl_Obj * objPtr, Tcl_ObjType * typePtr)
 #ifdef TCL_MEM_DEBUG
 #undef Tcl_NewObj
 
-Tcl_Obj *
-Tcl_NewObj()
+Tcl_Obj *Tcl_NewObj()
 {
     return Tcl_DbNewObj("unknown", 0);
 }
 
-#else /* if not TCL_MEM_DEBUG */
+#else  /* if not TCL_MEM_DEBUG */
 
-Tcl_Obj *
-Tcl_NewObj()
+Tcl_Obj *Tcl_NewObj()
 {
     register Tcl_Obj *objPtr;
 
@@ -550,8 +526,7 @@ Tcl_NewObj()
 
 #ifdef TCL_MEM_DEBUG
 
-Tcl_Obj *
-Tcl_DbNewObj(register CONST char * file, register int line)
+Tcl_Obj *Tcl_DbNewObj(register CONST char *file, register int line)
 {
     register Tcl_Obj *objPtr;
 
@@ -563,10 +538,9 @@ Tcl_DbNewObj(register CONST char * file, register int line)
     TclDbNewObj(objPtr, file, line);
     return objPtr;
 }
-#else /* if not TCL_MEM_DEBUG */
+#else  /* if not TCL_MEM_DEBUG */
 
-Tcl_Obj *
-Tcl_DbNewObj(CONST char * file, int line)
+Tcl_Obj *Tcl_DbNewObj(CONST char *file, int line)
 {
     return Tcl_NewObj();
 }
@@ -595,8 +569,7 @@ Tcl_DbNewObj(CONST char * file, int line)
 
 #define OBJS_TO_ALLOC_EACH_TIME 100
 
-void
-TclAllocateFreeObjects()
+void TclAllocateFreeObjects()
 {
     size_t bytesToAlloc = (OBJS_TO_ALLOC_EACH_TIME * sizeof(Tcl_Obj));
     char *basePtr;
@@ -610,15 +583,15 @@ TclAllocateFreeObjects()
      * actually freeing the memory.  These never do get freed properly.
      */
 
-    basePtr = (char *) ckalloc(bytesToAlloc);
+    basePtr = (char *)ckalloc(bytesToAlloc);
     memset(basePtr, 0, bytesToAlloc);
 
     prevPtr = NULL;
-    objPtr = (Tcl_Obj *) basePtr;
+    objPtr = (Tcl_Obj *)basePtr;
     for (i = 0; i < OBJS_TO_ALLOC_EACH_TIME; i++) {
-	objPtr->internalRep.otherValuePtr = (VOID *) prevPtr;
-	prevPtr = objPtr;
-	objPtr++;
+        objPtr->internalRep.otherValuePtr = (VOID *)prevPtr;
+        prevPtr = objPtr;
+        objPtr++;
     }
     tclFreeObjList = prevPtr;
 }
@@ -649,19 +622,18 @@ TclAllocateFreeObjects()
  *----------------------------------------------------------------------
  */
 
-void
-TclFreeObj(register Tcl_Obj * objPtr)
+void TclFreeObj(register Tcl_Obj *objPtr)
 {
     register Tcl_ObjType *typePtr = objPtr->typePtr;
 
 #ifdef TCL_MEM_DEBUG
     if ((objPtr)->refCount < -1) {
-	panic("Reference count for %lx was negative", objPtr);
+        panic("Reference count for %lx was negative", objPtr);
     }
 #endif /* TCL_MEM_DEBUG */
 
     if ((typePtr != NULL) && (typePtr->freeIntRepProc != NULL)) {
-	typePtr->freeIntRepProc(objPtr);
+        typePtr->freeIntRepProc(objPtr);
     }
     Tcl_InvalidateStringRep(objPtr);
 
@@ -673,13 +645,13 @@ TclFreeObj(register Tcl_Obj * objPtr)
 
 #if defined(TCL_MEM_DEBUG) || defined(PURIFY)
     Tcl_MutexLock(&tclObjMutex);
-    ckfree((char *) objPtr);
+    ckfree((char *)objPtr);
     Tcl_MutexUnlock(&tclObjMutex);
 #elif defined(TCL_THREADS) && defined(USE_THREAD_ALLOC)
     TclThreadFreeObj(objPtr);
 #else
     Tcl_MutexLock(&tclObjMutex);
-    objPtr->internalRep.otherValuePtr = (VOID *) tclFreeObjList;
+    objPtr->internalRep.otherValuePtr = (VOID *)tclFreeObjList;
     tclFreeObjList = objPtr;
     Tcl_MutexUnlock(&tclObjMutex);
 #endif /* TCL_MEM_DEBUG */
@@ -718,8 +690,7 @@ TclFreeObj(register Tcl_Obj * objPtr)
  *----------------------------------------------------------------------
  */
 
-Tcl_Obj *
-Tcl_DuplicateObj(register Tcl_Obj * objPtr)
+Tcl_Obj *Tcl_DuplicateObj(register Tcl_Obj *objPtr)
 {
     register Tcl_ObjType *typePtr = objPtr->typePtr;
     register Tcl_Obj *dupPtr;
@@ -727,18 +698,18 @@ Tcl_DuplicateObj(register Tcl_Obj * objPtr)
     TclNewObj(dupPtr);
 
     if (objPtr->bytes == NULL) {
-	dupPtr->bytes = NULL;
+        dupPtr->bytes = NULL;
     } else if (objPtr->bytes != tclEmptyStringRep) {
-	TclInitStringRep(dupPtr, objPtr->bytes, objPtr->length);
+        TclInitStringRep(dupPtr, objPtr->bytes, objPtr->length);
     }
 
     if (typePtr != NULL) {
-	if (typePtr->dupIntRepProc == NULL) {
-	    dupPtr->internalRep = objPtr->internalRep;
-	    dupPtr->typePtr = typePtr;
-	} else {
-	    (*typePtr->dupIntRepProc)(objPtr, dupPtr);
-	}
+        if (typePtr->dupIntRepProc == NULL) {
+            dupPtr->internalRep = objPtr->internalRep;
+            dupPtr->typePtr = typePtr;
+        } else {
+            (*typePtr->dupIntRepProc)(objPtr, dupPtr);
+        }
     }
     return dupPtr;
 }
@@ -764,16 +735,14 @@ Tcl_DuplicateObj(register Tcl_Obj * objPtr)
  *----------------------------------------------------------------------
  */
 
-char *
-Tcl_GetString(register Tcl_Obj * objPtr)
+char *Tcl_GetString(register Tcl_Obj *objPtr)
 {
     if (objPtr->bytes != NULL) {
-	return objPtr->bytes;
+        return objPtr->bytes;
     }
 
     if (objPtr->typePtr->updateStringProc == NULL) {
-	panic("UpdateStringProc should not be invoked for type %s",
-		objPtr->typePtr->name);
+        panic("UpdateStringProc should not be invoked for type %s", objPtr->typePtr->name);
     }
     (*objPtr->typePtr->updateStringProc)(objPtr);
     return objPtr->bytes;
@@ -802,19 +771,17 @@ Tcl_GetString(register Tcl_Obj * objPtr)
  *----------------------------------------------------------------------
  */
 
-char *
-Tcl_GetStringFromObj(register Tcl_Obj * objPtr, register int * lengthPtr)
+char *Tcl_GetStringFromObj(register Tcl_Obj *objPtr, register int *lengthPtr)
 {
     if (objPtr->bytes == NULL) {
-	if (objPtr->typePtr->updateStringProc == NULL) {
-	    panic("UpdateStringProc should not be invoked for type %s",
-		    objPtr->typePtr->name);
-	}
-	(*objPtr->typePtr->updateStringProc)(objPtr);
+        if (objPtr->typePtr->updateStringProc == NULL) {
+            panic("UpdateStringProc should not be invoked for type %s", objPtr->typePtr->name);
+        }
+        (*objPtr->typePtr->updateStringProc)(objPtr);
     }
 
     if (lengthPtr != NULL) {
-	*lengthPtr = objPtr->length;
+        *lengthPtr = objPtr->length;
     }
     return objPtr->bytes;
 }
@@ -837,14 +804,13 @@ Tcl_GetStringFromObj(register Tcl_Obj * objPtr, register int * lengthPtr)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_InvalidateStringRep(register Tcl_Obj * objPtr)
+void Tcl_InvalidateStringRep(register Tcl_Obj *objPtr)
 {
     if (objPtr->bytes != NULL) {
-	if (objPtr->bytes != tclEmptyStringRep) {
-	    ckfree((char *) objPtr->bytes);
-	}
-	objPtr->bytes = NULL;
+        if (objPtr->bytes != tclEmptyStringRep) {
+            ckfree((char *)objPtr->bytes);
+        }
+        objPtr->bytes = NULL;
     }
 }
 
@@ -874,23 +840,21 @@ Tcl_InvalidateStringRep(register Tcl_Obj * objPtr)
 #ifdef TCL_MEM_DEBUG
 #undef Tcl_NewBooleanObj
 
-Tcl_Obj *
-Tcl_NewBooleanObj(register int boolValue)
+Tcl_Obj *Tcl_NewBooleanObj(register int boolValue)
 {
     return Tcl_DbNewBooleanObj(boolValue, "unknown", 0);
 }
 
-#else /* if not TCL_MEM_DEBUG */
+#else  /* if not TCL_MEM_DEBUG */
 
-Tcl_Obj *
-Tcl_NewBooleanObj(register int boolValue)
+Tcl_Obj *Tcl_NewBooleanObj(register int boolValue)
 {
     register Tcl_Obj *objPtr;
 
     TclNewObj(objPtr);
     objPtr->bytes = NULL;
 
-    objPtr->internalRep.longValue = (boolValue? 1 : 0);
+    objPtr->internalRep.longValue = (boolValue ? 1 : 0);
     objPtr->typePtr = &tclBooleanType;
     return objPtr;
 }
@@ -924,23 +888,21 @@ Tcl_NewBooleanObj(register int boolValue)
 
 #ifdef TCL_MEM_DEBUG
 
-Tcl_Obj *
-Tcl_DbNewBooleanObj(register int boolValue, CONST char * file, int line)
+Tcl_Obj *Tcl_DbNewBooleanObj(register int boolValue, CONST char *file, int line)
 {
     register Tcl_Obj *objPtr;
 
     TclDbNewObj(objPtr, file, line);
     objPtr->bytes = NULL;
 
-    objPtr->internalRep.longValue = (boolValue? 1 : 0);
+    objPtr->internalRep.longValue = (boolValue ? 1 : 0);
     objPtr->typePtr = &tclBooleanType;
     return objPtr;
 }
 
-#else /* if not TCL_MEM_DEBUG */
+#else  /* if not TCL_MEM_DEBUG */
 
-Tcl_Obj *
-Tcl_DbNewBooleanObj(register int boolValue, CONST char * file, int line)
+Tcl_Obj *Tcl_DbNewBooleanObj(register int boolValue, CONST char *file, int line)
 {
     return Tcl_NewBooleanObj(boolValue);
 }
@@ -964,20 +926,19 @@ Tcl_DbNewBooleanObj(register int boolValue, CONST char * file, int line)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_SetBooleanObj(register Tcl_Obj * objPtr, register int boolValue)
+void Tcl_SetBooleanObj(register Tcl_Obj *objPtr, register int boolValue)
 {
     register Tcl_ObjType *oldTypePtr = objPtr->typePtr;
 
     if (Tcl_IsShared(objPtr)) {
-	panic("Tcl_SetBooleanObj called with shared object");
+        panic("Tcl_SetBooleanObj called with shared object");
     }
 
     if ((oldTypePtr != NULL) && (oldTypePtr->freeIntRepProc != NULL)) {
-	oldTypePtr->freeIntRepProc(objPtr);
+        oldTypePtr->freeIntRepProc(objPtr);
     }
 
-    objPtr->internalRep.longValue = (boolValue? 1 : 0);
+    objPtr->internalRep.longValue = (boolValue ? 1 : 0);
     objPtr->typePtr = &tclBooleanType;
     Tcl_InvalidateStringRep(objPtr);
 }
@@ -1003,19 +964,18 @@ Tcl_SetBooleanObj(register Tcl_Obj * objPtr, register int boolValue)
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_GetBooleanFromObj(Tcl_Interp * interp, register Tcl_Obj * objPtr, register int * boolPtr)
+int Tcl_GetBooleanFromObj(Tcl_Interp *interp, register Tcl_Obj *objPtr, register int *boolPtr)
 {
     register int result;
 
     if (objPtr->typePtr == &tclBooleanType) {
-	result = TCL_OK;
+        result = TCL_OK;
     } else {
-	result = SetBooleanFromAny(interp, objPtr);
+        result = SetBooleanFromAny(interp, objPtr);
     }
 
     if (result == TCL_OK) {
-	*boolPtr = (int) objPtr->internalRep.longValue;
+        *boolPtr = (int)objPtr->internalRep.longValue;
     }
     return result;
 }
@@ -1040,8 +1000,7 @@ Tcl_GetBooleanFromObj(Tcl_Interp * interp, register Tcl_Obj * objPtr, register i
  *----------------------------------------------------------------------
  */
 
-static int
-SetBooleanFromAny(Tcl_Interp * interp, register Tcl_Obj * objPtr)
+static int SetBooleanFromAny(Tcl_Interp *interp, register Tcl_Obj *objPtr)
 {
     Tcl_ObjType *oldTypePtr = objPtr->typePtr;
     char *string, *end;
@@ -1062,105 +1021,103 @@ SetBooleanFromAny(Tcl_Interp * interp, register Tcl_Obj * objPtr)
      */
 
     if (objPtr->typePtr == &tclIntType) {
-	newBool = (objPtr->internalRep.longValue != 0);
+        newBool = (objPtr->internalRep.longValue != 0);
     } else if (objPtr->typePtr == &tclDoubleType) {
-	newBool = (objPtr->internalRep.doubleValue != 0.0);
+        newBool = (objPtr->internalRep.doubleValue != 0.0);
     } else if (objPtr->typePtr == &tclWideIntType) {
 #ifdef TCL_WIDE_INT_IS_LONG
-	newBool = (objPtr->internalRep.longValue != 0);
-#else /* !TCL_WIDE_INT_IS_LONG */
-	newBool = (objPtr->internalRep.wideValue != Tcl_LongAsWide(0));
+        newBool = (objPtr->internalRep.longValue != 0);
+#else  /* !TCL_WIDE_INT_IS_LONG */
+        newBool = (objPtr->internalRep.wideValue != Tcl_LongAsWide(0));
 #endif /* TCL_WIDE_INT_IS_LONG */
     } else {
-	/*
+        /*
 	 * Copy the string converting its characters to lower case.
 	 */
 
-	for (i = 0;  (i < 9) && (i < length);  i++) {
-	    c = string[i];
-	    /*
+        for (i = 0; (i < 9) && (i < length); i++) {
+            c = string[i];
+            /*
 	     * Weed out international characters so we can safely operate
 	     * on single bytes.
 	     */
 
-	    if (c & 0x80) {
-		goto badBoolean;
-	    }
-	    if (Tcl_UniCharIsUpper(UCHAR(c))) {
-		c = (char) Tcl_UniCharToLower(UCHAR(c));
-	    }
-	    lowerCase[i] = c;
-	}
-	lowerCase[i] = 0;
+            if (c & 0x80) {
+                goto badBoolean;
+            }
+            if (Tcl_UniCharIsUpper(UCHAR(c))) {
+                c = (char)Tcl_UniCharToLower(UCHAR(c));
+            }
+            lowerCase[i] = c;
+        }
+        lowerCase[i] = 0;
 
-	/*
+        /*
 	 * Parse the string as a boolean. We use an implementation here that
 	 * doesn't report errors in interp if interp is NULL.
 	 */
 
-	c = lowerCase[0];
-	if ((c == '0') && (lowerCase[1] == '\0')) {
-	    newBool = 0;
-	} else if ((c == '1') && (lowerCase[1] == '\0')) {
-	    newBool = 1;
-	} else if ((c == 'y') && (strncmp(lowerCase, "yes", (size_t) length) == 0)) {
-	    newBool = 1;
-	} else if ((c == 'n') && (strncmp(lowerCase, "no", (size_t) length) == 0)) {
-	    newBool = 0;
-	} else if ((c == 't') && (strncmp(lowerCase, "true", (size_t) length) == 0)) {
-	    newBool = 1;
-	} else if ((c == 'f') && (strncmp(lowerCase, "false", (size_t) length) == 0)) {
-	    newBool = 0;
-	} else if ((c == 'o') && (length >= 2)) {
-	    if (strncmp(lowerCase, "on", (size_t) length) == 0) {
-		newBool = 1;
-	    } else if (strncmp(lowerCase, "off", (size_t) length) == 0) {
-		newBool = 0;
-	    } else {
-		goto badBoolean;
-	    }
-	} else {
-	    double dbl;
-	    /*
+        c = lowerCase[0];
+        if ((c == '0') && (lowerCase[1] == '\0')) {
+            newBool = 0;
+        } else if ((c == '1') && (lowerCase[1] == '\0')) {
+            newBool = 1;
+        } else if ((c == 'y') && (strncmp(lowerCase, "yes", (size_t)length) == 0)) {
+            newBool = 1;
+        } else if ((c == 'n') && (strncmp(lowerCase, "no", (size_t)length) == 0)) {
+            newBool = 0;
+        } else if ((c == 't') && (strncmp(lowerCase, "true", (size_t)length) == 0)) {
+            newBool = 1;
+        } else if ((c == 'f') && (strncmp(lowerCase, "false", (size_t)length) == 0)) {
+            newBool = 0;
+        } else if ((c == 'o') && (length >= 2)) {
+            if (strncmp(lowerCase, "on", (size_t)length) == 0) {
+                newBool = 1;
+            } else if (strncmp(lowerCase, "off", (size_t)length) == 0) {
+                newBool = 0;
+            } else {
+                goto badBoolean;
+            }
+        } else {
+            double dbl;
+            /*
 	     * Boolean values can be extracted from ints or doubles.  Note
 	     * that we don't use strtoul or strtoull here because we don't
 	     * care about what the value is, just whether it is equal to
 	     * zero or not.
 	     */
 #ifdef TCL_WIDE_INT_IS_LONG
-	    newBool = strtol(string, &end, 0);
-	    if (end != string) {
-		/*
+            newBool = strtol(string, &end, 0);
+            if (end != string) {
+                /*
 		 * Make sure the string has no garbage after the end of
 		 * the int.
 		 */
-		while ((end < (string+length))
-		       && isspace(UCHAR(*end))) { /* INTL: ISO only */
-		    end++;
-		}
-		if (end == (string+length)) {
-		    newBool = (newBool != 0);
-		    goto goodBoolean;
-		}
-	    }
-#else /* !TCL_WIDE_INT_IS_LONG */
-	    Tcl_WideInt wide = strtoll(string, &end, 0);
-	    if (end != string) {
-		/*
+                while ((end < (string + length)) && isspace(UCHAR(*end))) { /* INTL: ISO only */
+                    end++;
+                }
+                if (end == (string + length)) {
+                    newBool = (newBool != 0);
+                    goto goodBoolean;
+                }
+            }
+#else  /* !TCL_WIDE_INT_IS_LONG */
+            Tcl_WideInt wide = strtoll(string, &end, 0);
+            if (end != string) {
+                /*
 		 * Make sure the string has no garbage after the end of
 		 * the wide int.
 		 */
-		while ((end < (string+length))
-		       && isspace(UCHAR(*end))) { /* INTL: ISO only */
-		    end++;
-		}
-		if (end == (string+length)) {
-		    newBool = (wide != Tcl_LongAsWide(0));
-		    goto goodBoolean;
-		}
-	    }
+                while ((end < (string + length)) && isspace(UCHAR(*end))) { /* INTL: ISO only */
+                    end++;
+                }
+                if (end == (string + length)) {
+                    newBool = (wide != Tcl_LongAsWide(0));
+                    goto goodBoolean;
+                }
+            }
 #endif /* TCL_WIDE_INT_IS_LONG */
-	    /*
+            /*
 	     * Still might be a string containing the characters representing an
 	     * int or double that wasn't handled above. This would be a string
 	     * like "27" or "1.0" that is non-zero and not "1". Such a string
@@ -1169,24 +1126,23 @@ SetBooleanFromAny(Tcl_Interp * interp, register Tcl_Obj * objPtr)
 	     * have a "true". Note that numbers can't have embedded NULLs.
 	     */
 
-	    dbl = strtod(string, &end);
-	    if (end == string) {
-		goto badBoolean;
-	    }
+            dbl = strtod(string, &end);
+            if (end == string) {
+                goto badBoolean;
+            }
 
-	    /*
+            /*
 	     * Make sure the string has no garbage after the end of the double.
 	     */
 
-	    while ((end < (string+length))
-		   && isspace(UCHAR(*end))) { /* INTL: ISO only */
-		end++;
-	    }
-	    if (end != (string+length)) {
-		goto badBoolean;
-	    }
-	    newBool = (dbl != 0.0);
-	}
+            while ((end < (string + length)) && isspace(UCHAR(*end))) { /* INTL: ISO only */
+                end++;
+            }
+            if (end != (string + length)) {
+                goto badBoolean;
+            }
+            newBool = (dbl != 0.0);
+        }
     }
 
     /*
@@ -1195,26 +1151,26 @@ SetBooleanFromAny(Tcl_Interp * interp, register Tcl_Obj * objPtr)
      * Tcl_GetStringFromObj, to use that old internalRep.
      */
 
-    goodBoolean:
-    if ((oldTypePtr != NULL) &&	(oldTypePtr->freeIntRepProc != NULL)) {
-	oldTypePtr->freeIntRepProc(objPtr);
+goodBoolean:
+    if ((oldTypePtr != NULL) && (oldTypePtr->freeIntRepProc != NULL)) {
+        oldTypePtr->freeIntRepProc(objPtr);
     }
 
     objPtr->internalRep.longValue = newBool;
     objPtr->typePtr = &tclBooleanType;
     return TCL_OK;
 
-    badBoolean:
+badBoolean:
     if (interp != NULL) {
-	/*
+        /*
 	 * Must copy string before resetting the result in case a caller
 	 * is trying to convert the interpreter's result to a boolean.
 	 */
 
-	char buf[100];
-	sprintf(buf, "expected boolean value but got \"%.50s\"", string);
-	Tcl_ResetResult(interp);
-	Tcl_AppendToObj(Tcl_GetObjResult(interp), buf, -1);
+        char buf[100];
+        sprintf(buf, "expected boolean value but got \"%.50s\"", string);
+        Tcl_ResetResult(interp);
+        Tcl_AppendToObj(Tcl_GetObjResult(interp), buf, -1);
     }
     return TCL_ERROR;
 }
@@ -1238,12 +1194,11 @@ SetBooleanFromAny(Tcl_Interp * interp, register Tcl_Obj * objPtr)
  *----------------------------------------------------------------------
  */
 
-static void
-UpdateStringOfBoolean(register Tcl_Obj * objPtr)
+static void UpdateStringOfBoolean(register Tcl_Obj *objPtr)
 {
-    char *s = ckalloc((unsigned) 2);
+    char *s = ckalloc((unsigned)2);
 
-    s[0] = (char) (objPtr->internalRep.longValue? '1' : '0');
+    s[0] = (char)(objPtr->internalRep.longValue ? '1' : '0');
     s[1] = '\0';
     objPtr->bytes = s;
     objPtr->length = 1;
@@ -1274,16 +1229,14 @@ UpdateStringOfBoolean(register Tcl_Obj * objPtr)
 #ifdef TCL_MEM_DEBUG
 #undef Tcl_NewDoubleObj
 
-Tcl_Obj *
-Tcl_NewDoubleObj(register double dblValue)
+Tcl_Obj *Tcl_NewDoubleObj(register double dblValue)
 {
     return Tcl_DbNewDoubleObj(dblValue, "unknown", 0);
 }
 
-#else /* if not TCL_MEM_DEBUG */
+#else  /* if not TCL_MEM_DEBUG */
 
-Tcl_Obj *
-Tcl_NewDoubleObj(register double dblValue)
+Tcl_Obj *Tcl_NewDoubleObj(register double dblValue)
 {
     register Tcl_Obj *objPtr;
 
@@ -1324,8 +1277,7 @@ Tcl_NewDoubleObj(register double dblValue)
 
 #ifdef TCL_MEM_DEBUG
 
-Tcl_Obj *
-Tcl_DbNewDoubleObj(register double dblValue, CONST char * file, int line)
+Tcl_Obj *Tcl_DbNewDoubleObj(register double dblValue, CONST char *file, int line)
 {
     register Tcl_Obj *objPtr;
 
@@ -1337,10 +1289,9 @@ Tcl_DbNewDoubleObj(register double dblValue, CONST char * file, int line)
     return objPtr;
 }
 
-#else /* if not TCL_MEM_DEBUG */
+#else  /* if not TCL_MEM_DEBUG */
 
-Tcl_Obj *
-Tcl_DbNewDoubleObj(register double dblValue, CONST char * file, int line)
+Tcl_Obj *Tcl_DbNewDoubleObj(register double dblValue, CONST char *file, int line)
 {
     return Tcl_NewDoubleObj(dblValue);
 }
@@ -1364,17 +1315,16 @@ Tcl_DbNewDoubleObj(register double dblValue, CONST char * file, int line)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_SetDoubleObj(register Tcl_Obj * objPtr, register double dblValue)
+void Tcl_SetDoubleObj(register Tcl_Obj *objPtr, register double dblValue)
 {
     register Tcl_ObjType *oldTypePtr = objPtr->typePtr;
 
     if (Tcl_IsShared(objPtr)) {
-	panic("Tcl_SetDoubleObj called with shared object");
+        panic("Tcl_SetDoubleObj called with shared object");
     }
 
     if ((oldTypePtr != NULL) && (oldTypePtr->freeIntRepProc != NULL)) {
-	oldTypePtr->freeIntRepProc(objPtr);
+        oldTypePtr->freeIntRepProc(objPtr);
     }
 
     objPtr->internalRep.doubleValue = dblValue;
@@ -1403,19 +1353,18 @@ Tcl_SetDoubleObj(register Tcl_Obj * objPtr, register double dblValue)
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_GetDoubleFromObj(Tcl_Interp * interp, register Tcl_Obj * objPtr, register double * dblPtr)
+int Tcl_GetDoubleFromObj(Tcl_Interp *interp, register Tcl_Obj *objPtr, register double *dblPtr)
 {
     register int result;
 
     if (objPtr->typePtr == &tclDoubleType) {
-	*dblPtr = objPtr->internalRep.doubleValue;
-	return TCL_OK;
+        *dblPtr = objPtr->internalRep.doubleValue;
+        return TCL_OK;
     }
 
     result = SetDoubleFromAny(interp, objPtr);
     if (result == TCL_OK) {
-	*dblPtr = objPtr->internalRep.doubleValue;
+        *dblPtr = objPtr->internalRep.doubleValue;
     }
     return result;
 }
@@ -1440,8 +1389,7 @@ Tcl_GetDoubleFromObj(Tcl_Interp * interp, register Tcl_Obj * objPtr, register do
  *----------------------------------------------------------------------
  */
 
-static int
-SetDoubleFromAny(Tcl_Interp * interp, register Tcl_Obj * objPtr)
+static int SetDoubleFromAny(Tcl_Interp *interp, register Tcl_Obj *objPtr)
 {
     Tcl_ObjType *oldTypePtr = objPtr->typePtr;
     char *string, *end;
@@ -1463,38 +1411,36 @@ SetDoubleFromAny(Tcl_Interp * interp, register Tcl_Obj * objPtr)
     errno = 0;
     newDouble = strtod(string, &end);
     if (end == string) {
-	badDouble:
-	if (interp != NULL) {
-	    /*
+    badDouble:
+        if (interp != NULL) {
+            /*
 	     * Must copy string before resetting the result in case a caller
 	     * is trying to convert the interpreter's result to an int.
 	     */
 
-	    char buf[100];
-	    sprintf(buf, "expected floating-point number but got \"%.50s\"",
-	            string);
-	    Tcl_ResetResult(interp);
-	    Tcl_AppendToObj(Tcl_GetObjResult(interp), buf, -1);
-	}
-	return TCL_ERROR;
+            char buf[100];
+            sprintf(buf, "expected floating-point number but got \"%.50s\"", string);
+            Tcl_ResetResult(interp);
+            Tcl_AppendToObj(Tcl_GetObjResult(interp), buf, -1);
+        }
+        return TCL_ERROR;
     }
     if (errno != 0) {
-	if (interp != NULL) {
-	    TclExprFloatError(interp, newDouble);
-	}
-	return TCL_ERROR;
+        if (interp != NULL) {
+            TclExprFloatError(interp, newDouble);
+        }
+        return TCL_ERROR;
     }
 
     /*
      * Make sure that the string has no garbage after the end of the double.
      */
 
-    while ((end < (string+length))
-	    && isspace(UCHAR(*end))) { /* INTL: ISO space. */
-	end++;
+    while ((end < (string + length)) && isspace(UCHAR(*end))) { /* INTL: ISO space. */
+        end++;
     }
-    if (end != (string+length)) {
-	goto badDouble;
+    if (end != (string + length)) {
+        goto badDouble;
     }
 
     /*
@@ -1504,8 +1450,8 @@ SetDoubleFromAny(Tcl_Interp * interp, register Tcl_Obj * objPtr)
      * internalRep.
      */
 
-    if ((oldTypePtr != NULL) &&	(oldTypePtr->freeIntRepProc != NULL)) {
-	oldTypePtr->freeIntRepProc(objPtr);
+    if ((oldTypePtr != NULL) && (oldTypePtr->freeIntRepProc != NULL)) {
+        oldTypePtr->freeIntRepProc(objPtr);
     }
 
     objPtr->internalRep.doubleValue = newDouble;
@@ -1534,17 +1480,15 @@ SetDoubleFromAny(Tcl_Interp * interp, register Tcl_Obj * objPtr)
  *----------------------------------------------------------------------
  */
 
-static void
-UpdateStringOfDouble(register Tcl_Obj * objPtr)
+static void UpdateStringOfDouble(register Tcl_Obj *objPtr)
 {
     char buffer[TCL_DOUBLE_SPACE];
     register int len;
 
-    Tcl_PrintDouble((Tcl_Interp *) NULL, objPtr->internalRep.doubleValue,
-	    buffer);
+    Tcl_PrintDouble((Tcl_Interp *)NULL, objPtr->internalRep.doubleValue, buffer);
     len = strlen(buffer);
 
-    objPtr->bytes = (char *) ckalloc((unsigned) len + 1);
+    objPtr->bytes = (char *)ckalloc((unsigned)len + 1);
     strcpy(objPtr->bytes, buffer);
     objPtr->length = len;
 }
@@ -1582,16 +1526,14 @@ UpdateStringOfDouble(register Tcl_Obj * objPtr)
 #ifdef TCL_MEM_DEBUG
 #undef Tcl_NewIntObj
 
-Tcl_Obj *
-Tcl_NewIntObj(register int intValue)
+Tcl_Obj *Tcl_NewIntObj(register int intValue)
 {
     return Tcl_DbNewLongObj((long)intValue, "unknown", 0);
 }
 
-#else /* if not TCL_MEM_DEBUG */
+#else  /* if not TCL_MEM_DEBUG */
 
-Tcl_Obj *
-Tcl_NewIntObj(register int intValue)
+Tcl_Obj *Tcl_NewIntObj(register int intValue)
 {
     register Tcl_Obj *objPtr;
 
@@ -1622,20 +1564,19 @@ Tcl_NewIntObj(register int intValue)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_SetIntObj(register Tcl_Obj * objPtr, register int intValue)
+void Tcl_SetIntObj(register Tcl_Obj *objPtr, register int intValue)
 {
     register Tcl_ObjType *oldTypePtr = objPtr->typePtr;
 
     if (Tcl_IsShared(objPtr)) {
-	panic("Tcl_SetIntObj called with shared object");
+        panic("Tcl_SetIntObj called with shared object");
     }
 
     if ((oldTypePtr != NULL) && (oldTypePtr->freeIntRepProc != NULL)) {
-	oldTypePtr->freeIntRepProc(objPtr);
+        oldTypePtr->freeIntRepProc(objPtr);
     }
 
-    objPtr->internalRep.longValue = (long) intValue;
+    objPtr->internalRep.longValue = (long)intValue;
     objPtr->typePtr = &tclIntType;
     Tcl_InvalidateStringRep(objPtr);
 }
@@ -1666,27 +1607,26 @@ Tcl_SetIntObj(register Tcl_Obj * objPtr, register int intValue)
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_GetIntFromObj(Tcl_Interp * interp, register Tcl_Obj * objPtr, register int * intPtr)
+int Tcl_GetIntFromObj(Tcl_Interp *interp, register Tcl_Obj *objPtr, register int *intPtr)
 {
     register long l;
     int result;
 
     if (objPtr->typePtr != &tclIntType) {
-	result = SetIntFromAny(interp, objPtr);
-	if (result != TCL_OK) {
-	    return result;
-	}
+        result = SetIntFromAny(interp, objPtr);
+        if (result != TCL_OK) {
+            return result;
+        }
     }
     l = objPtr->internalRep.longValue;
     if (((long)((int)l)) == l) {
-	*intPtr = (int)objPtr->internalRep.longValue;
-	return TCL_OK;
+        *intPtr = (int)objPtr->internalRep.longValue;
+        return TCL_OK;
     }
     if (interp != NULL) {
-	Tcl_ResetResult(interp);
-	Tcl_AppendToObj(Tcl_GetObjResult(interp),
-		"integer value too large to represent as non-long integer", -1);
+        Tcl_ResetResult(interp);
+        Tcl_AppendToObj(Tcl_GetObjResult(interp),
+                        "integer value too large to represent as non-long integer", -1);
     }
     return TCL_ERROR;
 }
@@ -1711,8 +1651,7 @@ Tcl_GetIntFromObj(Tcl_Interp * interp, register Tcl_Obj * objPtr, register int *
  *----------------------------------------------------------------------
  */
 
-static int
-SetIntFromAny(Tcl_Interp * interp, register Tcl_Obj * objPtr)
+static int SetIntFromAny(Tcl_Interp *interp, register Tcl_Obj *objPtr)
 {
     Tcl_ObjType *oldTypePtr = objPtr->typePtr;
     char *string, *end;
@@ -1736,55 +1675,54 @@ SetIntFromAny(Tcl_Interp * interp, register Tcl_Obj * objPtr)
 
     errno = 0;
 #ifdef TCL_STRTOUL_SIGN_CHECK
-    for ( ;  isspace(UCHAR(*p));  p++) { /* INTL: ISO space. */
-	/* Empty loop body. */
+    for (; isspace(UCHAR(*p)); p++) { /* INTL: ISO space. */
+                                      /* Empty loop body. */
     }
     if (*p == '-') {
-	p++;
-	newLong = -((long)strtoul(p, &end, 0));
+        p++;
+        newLong = -((long)strtoul(p, &end, 0));
     } else if (*p == '+') {
-	p++;
-	newLong = strtoul(p, &end, 0);
+        p++;
+        newLong = strtoul(p, &end, 0);
     } else
 #else
-	newLong = strtoul(p, &end, 0);
+    newLong = strtoul(p, &end, 0);
 #endif
-    if (end == p) {
-	badInteger:
-	if (interp != NULL) {
-	    /*
+        if (end == p) {
+    badInteger:
+        if (interp != NULL) {
+            /*
 	     * Must copy string before resetting the result in case a caller
 	     * is trying to convert the interpreter's result to an int.
 	     */
 
-	    char buf[100];
-	    sprintf(buf, "expected integer but got \"%.50s\"", string);
-	    Tcl_ResetResult(interp);
-	    Tcl_AppendToObj(Tcl_GetObjResult(interp), buf, -1);
-	    TclCheckBadOctal(interp, string);
-	}
-	return TCL_ERROR;
+            char buf[100];
+            sprintf(buf, "expected integer but got \"%.50s\"", string);
+            Tcl_ResetResult(interp);
+            Tcl_AppendToObj(Tcl_GetObjResult(interp), buf, -1);
+            TclCheckBadOctal(interp, string);
+        }
+        return TCL_ERROR;
     }
     if (errno == ERANGE) {
-	if (interp != NULL) {
-	    char *s = "integer value too large to represent";
-	    Tcl_ResetResult(interp);
-	    Tcl_AppendToObj(Tcl_GetObjResult(interp), s, -1);
-	    Tcl_SetErrorCode(interp, "ARITH", "IOVERFLOW", s, (char *) NULL);
-	}
-	return TCL_ERROR;
+        if (interp != NULL) {
+            char *s = "integer value too large to represent";
+            Tcl_ResetResult(interp);
+            Tcl_AppendToObj(Tcl_GetObjResult(interp), s, -1);
+            Tcl_SetErrorCode(interp, "ARITH", "IOVERFLOW", s, (char *)NULL);
+        }
+        return TCL_ERROR;
     }
 
     /*
      * Make sure that the string has no garbage after the end of the int.
      */
 
-    while ((end < (string+length))
-	    && isspace(UCHAR(*end))) { /* INTL: ISO space. */
-	end++;
+    while ((end < (string + length)) && isspace(UCHAR(*end))) { /* INTL: ISO space. */
+        end++;
     }
-    if (end != (string+length)) {
-	goto badInteger;
+    if (end != (string + length)) {
+        goto badInteger;
     }
 
     /*
@@ -1794,8 +1732,8 @@ SetIntFromAny(Tcl_Interp * interp, register Tcl_Obj * objPtr)
      * internalRep.
      */
 
-    if ((oldTypePtr != NULL) &&	(oldTypePtr->freeIntRepProc != NULL)) {
-	oldTypePtr->freeIntRepProc(objPtr);
+    if ((oldTypePtr != NULL) && (oldTypePtr->freeIntRepProc != NULL)) {
+        oldTypePtr->freeIntRepProc(objPtr);
     }
 
     objPtr->internalRep.longValue = newLong;
@@ -1822,15 +1760,14 @@ SetIntFromAny(Tcl_Interp * interp, register Tcl_Obj * objPtr)
  *----------------------------------------------------------------------
  */
 
-static void
-UpdateStringOfInt(register Tcl_Obj * objPtr)
+static void UpdateStringOfInt(register Tcl_Obj *objPtr)
 {
     char buffer[TCL_INTEGER_SPACE];
     register int len;
 
     len = TclFormatInt(buffer, objPtr->internalRep.longValue);
 
-    objPtr->bytes = ckalloc((unsigned) len + 1);
+    objPtr->bytes = ckalloc((unsigned)len + 1);
     strcpy(objPtr->bytes, buffer);
     objPtr->length = len;
 }
@@ -1868,16 +1805,14 @@ UpdateStringOfInt(register Tcl_Obj * objPtr)
 #ifdef TCL_MEM_DEBUG
 #undef Tcl_NewLongObj
 
-Tcl_Obj *
-Tcl_NewLongObj(register long longValue)
+Tcl_Obj *Tcl_NewLongObj(register long longValue)
 {
     return Tcl_DbNewLongObj(longValue, "unknown", 0);
 }
 
-#else /* if not TCL_MEM_DEBUG */
+#else  /* if not TCL_MEM_DEBUG */
 
-Tcl_Obj *
-Tcl_NewLongObj(register long longValue)
+Tcl_Obj *Tcl_NewLongObj(register long longValue)
 {
     register Tcl_Obj *objPtr;
 
@@ -1925,8 +1860,7 @@ Tcl_NewLongObj(register long longValue)
 
 #ifdef TCL_MEM_DEBUG
 
-Tcl_Obj *
-Tcl_DbNewLongObj(register long longValue, CONST char * file, int line)
+Tcl_Obj *Tcl_DbNewLongObj(register long longValue, CONST char *file, int line)
 {
     register Tcl_Obj *objPtr;
 
@@ -1938,10 +1872,9 @@ Tcl_DbNewLongObj(register long longValue, CONST char * file, int line)
     return objPtr;
 }
 
-#else /* if not TCL_MEM_DEBUG */
+#else  /* if not TCL_MEM_DEBUG */
 
-Tcl_Obj *
-Tcl_DbNewLongObj(register long longValue, CONST char * file, int line)
+Tcl_Obj *Tcl_DbNewLongObj(register long longValue, CONST char *file, int line)
 {
     return Tcl_NewLongObj(longValue);
 }
@@ -1965,17 +1898,16 @@ Tcl_DbNewLongObj(register long longValue, CONST char * file, int line)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_SetLongObj(register Tcl_Obj * objPtr, register long longValue)
+void Tcl_SetLongObj(register Tcl_Obj *objPtr, register long longValue)
 {
     register Tcl_ObjType *oldTypePtr = objPtr->typePtr;
 
     if (Tcl_IsShared(objPtr)) {
-	panic("Tcl_SetLongObj called with shared object");
+        panic("Tcl_SetLongObj called with shared object");
     }
 
     if ((oldTypePtr != NULL) && (oldTypePtr->freeIntRepProc != NULL)) {
-	oldTypePtr->freeIntRepProc(objPtr);
+        oldTypePtr->freeIntRepProc(objPtr);
     }
 
     objPtr->internalRep.longValue = longValue;
@@ -2004,18 +1936,17 @@ Tcl_SetLongObj(register Tcl_Obj * objPtr, register long longValue)
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_GetLongFromObj(Tcl_Interp * interp, register Tcl_Obj * objPtr, register long * longPtr)
+int Tcl_GetLongFromObj(Tcl_Interp *interp, register Tcl_Obj *objPtr, register long *longPtr)
 {
     register int result;
 
     if (objPtr->typePtr == &tclIntType) {
-	*longPtr = objPtr->internalRep.longValue;
-	return TCL_OK;
+        *longPtr = objPtr->internalRep.longValue;
+        return TCL_OK;
     }
     result = SetIntFromAny(interp, objPtr);
     if (result == TCL_OK) {
-	*longPtr = objPtr->internalRep.longValue;
+        *longPtr = objPtr->internalRep.longValue;
     }
     return result;
 }
@@ -2040,8 +1971,7 @@ Tcl_GetLongFromObj(Tcl_Interp * interp, register Tcl_Obj * objPtr, register long
  *----------------------------------------------------------------------
  */
 
-static int
-SetWideIntFromAny(Tcl_Interp * interp, register Tcl_Obj * objPtr)
+static int SetWideIntFromAny(Tcl_Interp *interp, register Tcl_Obj *objPtr)
 {
 #ifndef TCL_WIDE_INT_IS_LONG
     Tcl_ObjType *oldTypePtr = objPtr->typePtr;
@@ -2066,55 +1996,54 @@ SetWideIntFromAny(Tcl_Interp * interp, register Tcl_Obj * objPtr)
 
     errno = 0;
 #ifdef TCL_STRTOUL_SIGN_CHECK
-    for ( ;  isspace(UCHAR(*p));  p++) { /* INTL: ISO space. */
-	/* Empty loop body. */
+    for (; isspace(UCHAR(*p)); p++) { /* INTL: ISO space. */
+                                      /* Empty loop body. */
     }
     if (*p == '-') {
-	p++;
-	newWide = -((Tcl_WideInt)strtoull(p, &end, 0));
+        p++;
+        newWide = -((Tcl_WideInt)strtoull(p, &end, 0));
     } else if (*p == '+') {
-	p++;
-	newWide = strtoull(p, &end, 0);
+        p++;
+        newWide = strtoull(p, &end, 0);
     } else
 #else
-	newWide = strtoull(p, &end, 0);
+    newWide = strtoull(p, &end, 0);
 #endif
-    if (end == p) {
-	badInteger:
-	if (interp != NULL) {
-	    /*
+        if (end == p) {
+    badInteger:
+        if (interp != NULL) {
+            /*
 	     * Must copy string before resetting the result in case a caller
 	     * is trying to convert the interpreter's result to an int.
 	     */
 
-	    char buf[100];
-	    sprintf(buf, "expected integer but got \"%.50s\"", string);
-	    Tcl_ResetResult(interp);
-	    Tcl_AppendToObj(Tcl_GetObjResult(interp), buf, -1);
-	    TclCheckBadOctal(interp, string);
-	}
-	return TCL_ERROR;
+            char buf[100];
+            sprintf(buf, "expected integer but got \"%.50s\"", string);
+            Tcl_ResetResult(interp);
+            Tcl_AppendToObj(Tcl_GetObjResult(interp), buf, -1);
+            TclCheckBadOctal(interp, string);
+        }
+        return TCL_ERROR;
     }
     if (errno == ERANGE) {
-	if (interp != NULL) {
-	    char *s = "integer value too large to represent";
-	    Tcl_ResetResult(interp);
-	    Tcl_AppendToObj(Tcl_GetObjResult(interp), s, -1);
-	    Tcl_SetErrorCode(interp, "ARITH", "IOVERFLOW", s, (char *) NULL);
-	}
-	return TCL_ERROR;
+        if (interp != NULL) {
+            char *s = "integer value too large to represent";
+            Tcl_ResetResult(interp);
+            Tcl_AppendToObj(Tcl_GetObjResult(interp), s, -1);
+            Tcl_SetErrorCode(interp, "ARITH", "IOVERFLOW", s, (char *)NULL);
+        }
+        return TCL_ERROR;
     }
 
     /*
      * Make sure that the string has no garbage after the end of the int.
      */
 
-    while ((end < (string+length))
-	    && isspace(UCHAR(*end))) { /* INTL: ISO space. */
-	end++;
+    while ((end < (string + length)) && isspace(UCHAR(*end))) { /* INTL: ISO space. */
+        end++;
     }
-    if (end != (string+length)) {
-	goto badInteger;
+    if (end != (string + length)) {
+        goto badInteger;
     }
 
     /*
@@ -2124,14 +2053,14 @@ SetWideIntFromAny(Tcl_Interp * interp, register Tcl_Obj * objPtr)
      * internalRep.
      */
 
-    if ((oldTypePtr != NULL) &&	(oldTypePtr->freeIntRepProc != NULL)) {
-	oldTypePtr->freeIntRepProc(objPtr);
+    if ((oldTypePtr != NULL) && (oldTypePtr->freeIntRepProc != NULL)) {
+        oldTypePtr->freeIntRepProc(objPtr);
     }
 
     objPtr->internalRep.wideValue = newWide;
 #else
     if (TCL_ERROR == SetIntFromAny(interp, objPtr)) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
 #endif
     objPtr->typePtr = &tclWideIntType;
@@ -2158,10 +2087,9 @@ SetWideIntFromAny(Tcl_Interp * interp, register Tcl_Obj * objPtr)
  */
 
 #ifndef TCL_WIDE_INT_IS_LONG
-static void
-UpdateStringOfWideInt(register Tcl_Obj * objPtr)
+static void UpdateStringOfWideInt(register Tcl_Obj *objPtr)
 {
-    char buffer[TCL_INTEGER_SPACE+2];
+    char buffer[TCL_INTEGER_SPACE + 2];
     register unsigned len;
     register Tcl_WideInt wideVal = objPtr->internalRep.wideValue;
 
@@ -2173,7 +2101,7 @@ UpdateStringOfWideInt(register Tcl_Obj * objPtr)
      */
     sprintf(buffer, "%" TCL_LL_MODIFIER "d", wideVal);
     len = strlen(buffer);
-    objPtr->bytes = ckalloc((unsigned) len + 1);
+    objPtr->bytes = ckalloc((unsigned)len + 1);
     memcpy(objPtr->bytes, buffer, len + 1);
     objPtr->length = len;
 }
@@ -2207,16 +2135,14 @@ UpdateStringOfWideInt(register Tcl_Obj * objPtr)
 #ifdef TCL_MEM_DEBUG
 #undef Tcl_NewWideIntObj
 
-Tcl_Obj *
-Tcl_NewWideIntObj(register Tcl_WideInt wideValue)
+Tcl_Obj *Tcl_NewWideIntObj(register Tcl_WideInt wideValue)
 {
     return Tcl_DbNewWideIntObj(wideValue, "unknown", 0);
 }
 
-#else /* if not TCL_MEM_DEBUG */
+#else  /* if not TCL_MEM_DEBUG */
 
-Tcl_Obj *
-Tcl_NewWideIntObj(register Tcl_WideInt wideValue)
+Tcl_Obj *Tcl_NewWideIntObj(register Tcl_WideInt wideValue)
 {
     register Tcl_Obj *objPtr;
 
@@ -2265,8 +2191,7 @@ Tcl_NewWideIntObj(register Tcl_WideInt wideValue)
 
 #ifdef TCL_MEM_DEBUG
 
-Tcl_Obj *
-Tcl_DbNewWideIntObj(register Tcl_WideInt wideValue, CONST char * file, int line)
+Tcl_Obj *Tcl_DbNewWideIntObj(register Tcl_WideInt wideValue, CONST char *file, int line)
 {
     register Tcl_Obj *objPtr;
 
@@ -2278,10 +2203,9 @@ Tcl_DbNewWideIntObj(register Tcl_WideInt wideValue, CONST char * file, int line)
     return objPtr;
 }
 
-#else /* if not TCL_MEM_DEBUG */
+#else  /* if not TCL_MEM_DEBUG */
 
-Tcl_Obj *
-Tcl_DbNewWideIntObj(register Tcl_WideInt wideValue, CONST char * file, int line)
+Tcl_Obj *Tcl_DbNewWideIntObj(register Tcl_WideInt wideValue, CONST char *file, int line)
 {
     return Tcl_NewWideIntObj(wideValue);
 }
@@ -2305,17 +2229,16 @@ Tcl_DbNewWideIntObj(register Tcl_WideInt wideValue, CONST char * file, int line)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_SetWideIntObj(register Tcl_Obj * objPtr, register Tcl_WideInt wideValue)
+void Tcl_SetWideIntObj(register Tcl_Obj *objPtr, register Tcl_WideInt wideValue)
 {
     register Tcl_ObjType *oldTypePtr = objPtr->typePtr;
 
     if (Tcl_IsShared(objPtr)) {
-	panic("Tcl_SetWideIntObj called with shared object");
+        panic("Tcl_SetWideIntObj called with shared object");
     }
 
     if ((oldTypePtr != NULL) && (oldTypePtr->freeIntRepProc != NULL)) {
-	oldTypePtr->freeIntRepProc(objPtr);
+        oldTypePtr->freeIntRepProc(objPtr);
     }
 
     objPtr->internalRep.wideValue = wideValue;
@@ -2344,18 +2267,18 @@ Tcl_SetWideIntObj(register Tcl_Obj * objPtr, register Tcl_WideInt wideValue)
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_GetWideIntFromObj(Tcl_Interp * interp, register Tcl_Obj * objPtr, register Tcl_WideInt * wideIntPtr)
+int Tcl_GetWideIntFromObj(Tcl_Interp *interp, register Tcl_Obj *objPtr,
+                          register Tcl_WideInt *wideIntPtr)
 {
     register int result;
 
     if (objPtr->typePtr == &tclWideIntType) {
-	*wideIntPtr = objPtr->internalRep.wideValue;
-	return TCL_OK;
+        *wideIntPtr = objPtr->internalRep.wideValue;
+        return TCL_OK;
     }
     result = SetWideIntFromAny(interp, objPtr);
     if (result == TCL_OK) {
-	*wideIntPtr = objPtr->internalRep.wideValue;
+        *wideIntPtr = objPtr->internalRep.wideValue;
     }
     return result;
 }
@@ -2381,14 +2304,13 @@ Tcl_GetWideIntFromObj(Tcl_Interp * interp, register Tcl_Obj * objPtr, register T
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_DbIncrRefCount(register Tcl_Obj * objPtr, CONST char * file, int line)
+void Tcl_DbIncrRefCount(register Tcl_Obj *objPtr, CONST char *file, int line)
 {
 #ifdef TCL_MEM_DEBUG
     if (objPtr->refCount == 0x61616161) {
-	fprintf(stderr, "file = %s, line = %d\n", file, line);
-	fflush(stderr);
-	panic("Trying to increment refCount of previously disposed object.");
+        fprintf(stderr, "file = %s, line = %d\n", file, line);
+        fflush(stderr);
+        panic("Trying to increment refCount of previously disposed object.");
     }
 #endif
     ++(objPtr)->refCount;
@@ -2415,18 +2337,17 @@ Tcl_DbIncrRefCount(register Tcl_Obj * objPtr, CONST char * file, int line)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_DbDecrRefCount(register Tcl_Obj * objPtr, CONST char * file, int line)
+void Tcl_DbDecrRefCount(register Tcl_Obj *objPtr, CONST char *file, int line)
 {
 #ifdef TCL_MEM_DEBUG
     if (objPtr->refCount == 0x61616161) {
-	fprintf(stderr, "file = %s, line = %d\n", file, line);
-	fflush(stderr);
-	panic("Trying to decrement refCount of previously disposed object.");
+        fprintf(stderr, "file = %s, line = %d\n", file, line);
+        fflush(stderr);
+        panic("Trying to decrement refCount of previously disposed object.");
     }
 #endif
     if (--(objPtr)->refCount <= 0) {
-	TclFreeObj(objPtr);
+        TclFreeObj(objPtr);
     }
 }
 
@@ -2451,24 +2372,23 @@ Tcl_DbDecrRefCount(register Tcl_Obj * objPtr, CONST char * file, int line)
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_DbIsShared(register Tcl_Obj * objPtr, CONST char * file, int line)
+int Tcl_DbIsShared(register Tcl_Obj *objPtr, CONST char *file, int line)
 {
 #ifdef TCL_MEM_DEBUG
     if (objPtr->refCount == 0x61616161) {
-	fprintf(stderr, "file = %s, line = %d\n", file, line);
-	fflush(stderr);
-	panic("Trying to check whether previously disposed object is shared.");
+        fprintf(stderr, "file = %s, line = %d\n", file, line);
+        fflush(stderr);
+        panic("Trying to check whether previously disposed object is shared.");
     }
 #endif
 #ifdef TCL_COMPILE_STATS
     Tcl_MutexLock(&tclObjMutex);
     if ((objPtr)->refCount <= 1) {
-	tclObjsShared[1]++;
+        tclObjsShared[1]++;
     } else if ((objPtr)->refCount < TCL_MAX_SHARED_OBJ_STATS) {
-	tclObjsShared[(objPtr)->refCount]++;
+        tclObjsShared[(objPtr)->refCount]++;
     } else {
-	tclObjsShared[0]++;
+        tclObjsShared[0]++;
     }
     Tcl_MutexUnlock(&tclObjMutex);
 #endif
@@ -2493,11 +2413,9 @@ Tcl_DbIsShared(register Tcl_Obj * objPtr, CONST char * file, int line)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_InitObjHashTable(register Tcl_HashTable * tablePtr)
+void Tcl_InitObjHashTable(register Tcl_HashTable *tablePtr)
 {
-    Tcl_InitCustomHashTable(tablePtr, TCL_CUSTOM_PTR_KEYS,
-	    &tclObjHashKeyType);
+    Tcl_InitCustomHashTable(tablePtr, TCL_CUSTOM_PTR_KEYS, &tclObjHashKeyType);
 }
 
 /*
@@ -2516,15 +2434,14 @@ Tcl_InitObjHashTable(register Tcl_HashTable * tablePtr)
  *----------------------------------------------------------------------
  */
 
-static Tcl_HashEntry *
-AllocObjEntry(Tcl_HashTable * tablePtr, VOID * keyPtr)
+static Tcl_HashEntry *AllocObjEntry(Tcl_HashTable *tablePtr, VOID *keyPtr)
 {
-    Tcl_Obj *objPtr = (Tcl_Obj *) keyPtr;
+    Tcl_Obj *objPtr = (Tcl_Obj *)keyPtr;
     Tcl_HashEntry *hPtr;
 
-    hPtr = (Tcl_HashEntry *) ckalloc((unsigned) (sizeof(Tcl_HashEntry)));
-    hPtr->key.oneWordValue = (char *) objPtr;
-    Tcl_IncrRefCount (objPtr);
+    hPtr = (Tcl_HashEntry *)ckalloc((unsigned)(sizeof(Tcl_HashEntry)));
+    hPtr->key.oneWordValue = (char *)objPtr;
+    Tcl_IncrRefCount(objPtr);
 
     return hPtr;
 }
@@ -2546,11 +2463,10 @@ AllocObjEntry(Tcl_HashTable * tablePtr, VOID * keyPtr)
  *----------------------------------------------------------------------
  */
 
-static int
-CompareObjKeys(VOID * keyPtr, Tcl_HashEntry * hPtr)
+static int CompareObjKeys(VOID *keyPtr, Tcl_HashEntry *hPtr)
 {
-    Tcl_Obj *objPtr1 = (Tcl_Obj *) keyPtr;
-    Tcl_Obj *objPtr2 = (Tcl_Obj *) hPtr->key.oneWordValue;
+    Tcl_Obj *objPtr1 = (Tcl_Obj *)keyPtr;
+    Tcl_Obj *objPtr2 = (Tcl_Obj *)hPtr->key.oneWordValue;
     register CONST char *p1, *p2;
     register int l1, l2;
 
@@ -2558,30 +2474,30 @@ CompareObjKeys(VOID * keyPtr, Tcl_HashEntry * hPtr)
      * If the object pointers are the same then they match.
      */
     if (objPtr1 == objPtr2) {
-	return 1;
+        return 1;
     }
 
     /*
      * Don't use Tcl_GetStringFromObj as it would prevent l1 and l2 being
      * in a register.
      */
-    p1 = Tcl_GetString (objPtr1);
+    p1 = Tcl_GetString(objPtr1);
     l1 = objPtr1->length;
-    p2 = Tcl_GetString (objPtr2);
+    p2 = Tcl_GetString(objPtr2);
     l2 = objPtr2->length;
 
     /*
      * Only compare if the string representations are of the same length.
      */
     if (l1 == l2) {
-	for (;; p1++, p2++, l1--) {
-	    if (*p1 != *p2) {
-		break;
-	    }
-	    if (l1 == 0) {
-		return 1;
-	    }
-	}
+        for (;; p1++, p2++, l1--) {
+            if (*p1 != *p2) {
+                break;
+            }
+            if (l1 == 0) {
+                return 1;
+            }
+        }
     }
 
     return 0;
@@ -2603,13 +2519,12 @@ CompareObjKeys(VOID * keyPtr, Tcl_HashEntry * hPtr)
  *----------------------------------------------------------------------
  */
 
-static void
-FreeObjEntry(Tcl_HashEntry * hPtr)
+static void FreeObjEntry(Tcl_HashEntry *hPtr)
 {
-    Tcl_Obj *objPtr = (Tcl_Obj *) hPtr->key.oneWordValue;
+    Tcl_Obj *objPtr = (Tcl_Obj *)hPtr->key.oneWordValue;
 
-    Tcl_DecrRefCount (objPtr);
-    ckfree ((char *) hPtr);
+    Tcl_DecrRefCount(objPtr);
+    ckfree((char *)hPtr);
 }
 
 /*
@@ -2630,16 +2545,15 @@ FreeObjEntry(Tcl_HashEntry * hPtr)
  *----------------------------------------------------------------------
  */
 
-static unsigned int
-HashObjKey(Tcl_HashTable * tablePtr, VOID * keyPtr)
+static unsigned int HashObjKey(Tcl_HashTable *tablePtr, VOID *keyPtr)
 {
-    Tcl_Obj *objPtr = (Tcl_Obj *) keyPtr;
+    Tcl_Obj *objPtr = (Tcl_Obj *)keyPtr;
     register CONST char *string;
     register int length;
     register unsigned int result;
     register int c;
 
-    string = Tcl_GetString (objPtr);
+    string = Tcl_GetString(objPtr);
     length = objPtr->length;
 
     /*
@@ -2660,13 +2574,13 @@ HashObjKey(Tcl_HashTable * tablePtr, VOID * keyPtr)
 
     result = 0;
     while (length) {
-	c = *string;
-	string++;
-	length--;
-	if (length == 0) {
-	    break;
-	}
-	result += (result<<3) + c;
+        c = *string;
+        string++;
+        length--;
+        if (length == 0) {
+            break;
+        }
+        result += (result << 3) + c;
     }
     return result;
 }
@@ -2690,10 +2604,9 @@ HashObjKey(Tcl_HashTable * tablePtr, VOID * keyPtr)
  *----------------------------------------------------------------------
  */
 
-Tcl_Command
-Tcl_GetCommandFromObj(Tcl_Interp * interp, register Tcl_Obj * objPtr)
+Tcl_Command Tcl_GetCommandFromObj(Tcl_Interp *interp, register Tcl_Obj *objPtr)
 {
-    Interp *iPtr = (Interp *) interp;
+    Interp *iPtr = (Interp *)interp;
     register ResolvedCmdName *resPtr;
     register Command *cmdPtr;
     Namespace *currNsPtr;
@@ -2712,7 +2625,7 @@ Tcl_GetCommandFromObj(Tcl_Interp * interp, register Tcl_Obj * objPtr)
     savedFramePtr = iPtr->varFramePtr;
     name = Tcl_GetString(objPtr);
     if ((*name++ == ':') && (*name == ':')) {
-	iPtr->varFramePtr = NULL;
+        iPtr->varFramePtr = NULL;
     }
 
     /*
@@ -2724,20 +2637,20 @@ Tcl_GetCommandFromObj(Tcl_Interp * interp, register Tcl_Obj * objPtr)
     if (objPtr->typePtr != &tclCmdNameType) {
         result = tclCmdNameType.setFromAnyProc(interp, objPtr);
         if (result != TCL_OK) {
-	    iPtr->varFramePtr = savedFramePtr;
-            return (Tcl_Command) NULL;
+            iPtr->varFramePtr = savedFramePtr;
+            return (Tcl_Command)NULL;
         }
     }
-    resPtr = (ResolvedCmdName *) objPtr->internalRep.twoPtrValue.ptr1;
+    resPtr = (ResolvedCmdName *)objPtr->internalRep.twoPtrValue.ptr1;
 
     /*
      * Get the current namespace.
      */
 
     if (iPtr->varFramePtr != NULL) {
-	currNsPtr = iPtr->varFramePtr->nsPtr;
+        currNsPtr = iPtr->varFramePtr->nsPtr;
     } else {
-	currNsPtr = iPtr->globalNsPtr;
+        currNsPtr = iPtr->globalNsPtr;
     }
 
     /*
@@ -2751,10 +2664,8 @@ Tcl_GetCommandFromObj(Tcl_Interp * interp, register Tcl_Obj * objPtr)
      */
 
     cmdPtr = NULL;
-    if ((resPtr != NULL)
-	    && (resPtr->refNsPtr == currNsPtr)
-	    && (resPtr->refNsId == currNsPtr->nsId)
-	    && (resPtr->refNsCmdEpoch == currNsPtr->cmdRefEpoch)) {
+    if ((resPtr != NULL) && (resPtr->refNsPtr == currNsPtr) &&
+        (resPtr->refNsId == currNsPtr->nsId) && (resPtr->refNsCmdEpoch == currNsPtr->cmdRefEpoch)) {
         cmdPtr = resPtr->cmdPtr;
         if (cmdPtr->cmdEpoch != resPtr->cmdEpoch) {
             cmdPtr = NULL;
@@ -2764,16 +2675,16 @@ Tcl_GetCommandFromObj(Tcl_Interp * interp, register Tcl_Obj * objPtr)
     if (cmdPtr == NULL) {
         result = tclCmdNameType.setFromAnyProc(interp, objPtr);
         if (result != TCL_OK) {
-	    iPtr->varFramePtr = savedFramePtr;
-            return (Tcl_Command) NULL;
+            iPtr->varFramePtr = savedFramePtr;
+            return (Tcl_Command)NULL;
         }
-        resPtr = (ResolvedCmdName *) objPtr->internalRep.twoPtrValue.ptr1;
+        resPtr = (ResolvedCmdName *)objPtr->internalRep.twoPtrValue.ptr1;
         if (resPtr != NULL) {
             cmdPtr = resPtr->cmdPtr;
         }
     }
     iPtr->varFramePtr = savedFramePtr;
-    return (Tcl_Command) cmdPtr;
+    return (Tcl_Command)cmdPtr;
 }
 
 /*
@@ -2796,16 +2707,15 @@ Tcl_GetCommandFromObj(Tcl_Interp * interp, register Tcl_Obj * objPtr)
  *----------------------------------------------------------------------
  */
 
-void
-TclSetCmdNameObj(Tcl_Interp * interp, register Tcl_Obj * objPtr, Command * cmdPtr)
+void TclSetCmdNameObj(Tcl_Interp *interp, register Tcl_Obj *objPtr, Command *cmdPtr)
 {
-    Interp *iPtr = (Interp *) interp;
+    Interp *iPtr = (Interp *)interp;
     register ResolvedCmdName *resPtr;
     Tcl_ObjType *oldTypePtr = objPtr->typePtr;
     register Namespace *currNsPtr;
 
     if (oldTypePtr == &tclCmdNameType) {
-	return;
+        return;
     }
 
     /*
@@ -2813,24 +2723,24 @@ TclSetCmdNameObj(Tcl_Interp * interp, register Tcl_Obj * objPtr, Command * cmdPt
      */
 
     if (iPtr->varFramePtr != NULL) {
-	currNsPtr = iPtr->varFramePtr->nsPtr;
+        currNsPtr = iPtr->varFramePtr->nsPtr;
     } else {
-	currNsPtr = iPtr->globalNsPtr;
+        currNsPtr = iPtr->globalNsPtr;
     }
 
     cmdPtr->refCount++;
-    resPtr = (ResolvedCmdName *) ckalloc(sizeof(ResolvedCmdName));
+    resPtr = (ResolvedCmdName *)ckalloc(sizeof(ResolvedCmdName));
     resPtr->cmdPtr = cmdPtr;
     resPtr->refNsPtr = currNsPtr;
-    resPtr->refNsId  = currNsPtr->nsId;
+    resPtr->refNsId = currNsPtr->nsId;
     resPtr->refNsCmdEpoch = currNsPtr->cmdRefEpoch;
     resPtr->cmdEpoch = cmdPtr->cmdEpoch;
     resPtr->refCount = 1;
 
     if ((oldTypePtr != NULL) && (oldTypePtr->freeIntRepProc != NULL)) {
-	oldTypePtr->freeIntRepProc(objPtr);
+        oldTypePtr->freeIntRepProc(objPtr);
     }
-    objPtr->internalRep.twoPtrValue.ptr1 = (VOID *) resPtr;
+    objPtr->internalRep.twoPtrValue.ptr1 = (VOID *)resPtr;
     objPtr->internalRep.twoPtrValue.ptr2 = NULL;
     objPtr->typePtr = &tclCmdNameType;
 }
@@ -2856,14 +2766,12 @@ TclSetCmdNameObj(Tcl_Interp * interp, register Tcl_Obj * objPtr, Command * cmdPt
  *----------------------------------------------------------------------
  */
 
-static void
-FreeCmdNameInternalRep(register Tcl_Obj * objPtr)
+static void FreeCmdNameInternalRep(register Tcl_Obj *objPtr)
 {
-    register ResolvedCmdName *resPtr =
-	(ResolvedCmdName *) objPtr->internalRep.twoPtrValue.ptr1;
+    register ResolvedCmdName *resPtr = (ResolvedCmdName *)objPtr->internalRep.twoPtrValue.ptr1;
 
     if (resPtr != NULL) {
-	/*
+        /*
 	 * Decrement the reference count of the ResolvedCmdName structure.
 	 * If there are no more uses, free the ResolvedCmdName structure.
 	 */
@@ -2878,7 +2786,7 @@ FreeCmdNameInternalRep(register Tcl_Obj * objPtr)
 
             Command *cmdPtr = resPtr->cmdPtr;
             TclCleanupCommand(cmdPtr);
-            ckfree((char *) resPtr);
+            ckfree((char *)resPtr);
         }
     }
 }
@@ -2903,13 +2811,11 @@ FreeCmdNameInternalRep(register Tcl_Obj * objPtr)
  *----------------------------------------------------------------------
  */
 
-static void
-DupCmdNameInternalRep(Tcl_Obj * srcPtr, register Tcl_Obj * copyPtr)
+static void DupCmdNameInternalRep(Tcl_Obj *srcPtr, register Tcl_Obj *copyPtr)
 {
-    register ResolvedCmdName *resPtr =
-        (ResolvedCmdName *) srcPtr->internalRep.twoPtrValue.ptr1;
+    register ResolvedCmdName *resPtr = (ResolvedCmdName *)srcPtr->internalRep.twoPtrValue.ptr1;
 
-    copyPtr->internalRep.twoPtrValue.ptr1 = (VOID *) resPtr;
+    copyPtr->internalRep.twoPtrValue.ptr1 = (VOID *)resPtr;
     copyPtr->internalRep.twoPtrValue.ptr2 = NULL;
     if (resPtr != NULL) {
         resPtr->refCount++;
@@ -2938,10 +2844,9 @@ DupCmdNameInternalRep(Tcl_Obj * srcPtr, register Tcl_Obj * copyPtr)
  *----------------------------------------------------------------------
  */
 
-static int
-SetCmdNameFromAny(Tcl_Interp * interp, register Tcl_Obj * objPtr)
+static int SetCmdNameFromAny(Tcl_Interp *interp, register Tcl_Obj *objPtr)
 {
-    Interp *iPtr = (Interp *) interp;
+    Interp *iPtr = (Interp *)interp;
     char *name;
     Tcl_Command cmd;
     register Command *cmdPtr;
@@ -2954,7 +2859,7 @@ SetCmdNameFromAny(Tcl_Interp * interp, register Tcl_Obj * objPtr)
 
     name = objPtr->bytes;
     if (name == NULL) {
-	name = Tcl_GetString(objPtr);
+        name = Tcl_GetString(objPtr);
     }
 
     /*
@@ -2965,30 +2870,30 @@ SetCmdNameFromAny(Tcl_Interp * interp, register Tcl_Obj * objPtr)
      * referenced from a CmdName object.
      */
 
-    cmd = Tcl_FindCommand(interp, name, (Tcl_Namespace *) NULL,
-	    /*flags*/ 0);
-    cmdPtr = (Command *) cmd;
+    cmd = Tcl_FindCommand(interp, name, (Tcl_Namespace *)NULL,
+                          /*flags*/ 0);
+    cmdPtr = (Command *)cmd;
     if (cmdPtr != NULL) {
-	/*
+        /*
 	 * Get the current namespace.
 	 */
 
-	if (iPtr->varFramePtr != NULL) {
-	    currNsPtr = iPtr->varFramePtr->nsPtr;
-	} else {
-	    currNsPtr = iPtr->globalNsPtr;
-	}
+        if (iPtr->varFramePtr != NULL) {
+            currNsPtr = iPtr->varFramePtr->nsPtr;
+        } else {
+            currNsPtr = iPtr->globalNsPtr;
+        }
 
-	cmdPtr->refCount++;
-        resPtr = (ResolvedCmdName *) ckalloc(sizeof(ResolvedCmdName));
-        resPtr->cmdPtr        = cmdPtr;
-        resPtr->refNsPtr      = currNsPtr;
-        resPtr->refNsId       = currNsPtr->nsId;
+        cmdPtr->refCount++;
+        resPtr = (ResolvedCmdName *)ckalloc(sizeof(ResolvedCmdName));
+        resPtr->cmdPtr = cmdPtr;
+        resPtr->refNsPtr = currNsPtr;
+        resPtr->refNsId = currNsPtr->nsId;
         resPtr->refNsCmdEpoch = currNsPtr->cmdRefEpoch;
-        resPtr->cmdEpoch      = cmdPtr->cmdEpoch;
-        resPtr->refCount      = 1;
+        resPtr->cmdEpoch = cmdPtr->cmdEpoch;
+        resPtr->refCount = 1;
     } else {
-	resPtr = NULL;	/* no command named "name" was found */
+        resPtr = NULL; /* no command named "name" was found */
     }
 
     /*
@@ -2998,12 +2903,11 @@ SetCmdNameFromAny(Tcl_Interp * interp, register Tcl_Obj * objPtr)
      * structure was found, leave NULL as the cached value.
      */
 
-    if ((objPtr->typePtr != NULL)
-	    && (objPtr->typePtr->freeIntRepProc != NULL)) {
-	objPtr->typePtr->freeIntRepProc(objPtr);
+    if ((objPtr->typePtr != NULL) && (objPtr->typePtr->freeIntRepProc != NULL)) {
+        objPtr->typePtr->freeIntRepProc(objPtr);
     }
 
-    objPtr->internalRep.twoPtrValue.ptr1 = (VOID *) resPtr;
+    objPtr->internalRep.twoPtrValue.ptr1 = (VOID *)resPtr;
     objPtr->internalRep.twoPtrValue.ptr2 = NULL;
     objPtr->typePtr = &tclCmdNameType;
     return TCL_OK;

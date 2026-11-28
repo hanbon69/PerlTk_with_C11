@@ -25,23 +25,23 @@
  */
 
 typedef struct {
-    ClientData clientData;	/* Address of preserved block. */
-    int refCount;		/* Number of Tcl_Preserve calls in effect
+    ClientData clientData;  /* Address of preserved block. */
+    int refCount;           /* Number of Tcl_Preserve calls in effect
 				 * for block. */
-    int mustFree;		/* Non-zero means Tcl_EventuallyFree was
+    int mustFree;           /* Non-zero means Tcl_EventuallyFree was
 				 * called while a Tcl_Preserve call was in
 				 * effect, so the structure must be freed
 				 * when refCount becomes zero. */
-    Tcl_FreeProc *freeProc;	/* Procedure to call to free. */
+    Tcl_FreeProc *freeProc; /* Procedure to call to free. */
 } Reference;
 
-static Reference *refArray;	/* First in array of references. */
-static int spaceAvl = 0;	/* Total number of structures available
+static Reference *refArray; /* First in array of references. */
+static int spaceAvl = 0;    /* Total number of structures available
 				 * at *firstRefPtr. */
-static int inUse = 0;		/* Count of structures currently in use
+static int inUse = 0;       /* Count of structures currently in use
 				 * in refArray. */
 #define INITIAL_SIZE 2
-TCL_DECLARE_MUTEX(preserveMutex)/* To protect the above statics */
+TCL_DECLARE_MUTEX(preserveMutex) /* To protect the above statics */
 
 /*
  * The following data structure is used to keep track of whether an
@@ -53,26 +53,24 @@ TCL_DECLARE_MUTEX(preserveMutex)/* To protect the above statics */
  */
 
 typedef struct HandleStruct {
-    VOID *ptr;			/* Pointer to the memory block being
+    VOID *ptr; /* Pointer to the memory block being
 				 * tracked.  This field will become NULL when
 				 * the memory block is deleted.  This field
 				 * must be the first in the structure. */
 #ifdef TCL_MEM_DEBUG
-    VOID *ptr2;			/* Backup copy of the abpve pointer used to
+    VOID *ptr2; /* Backup copy of the abpve pointer used to
 				 * ensure that the contents of the handle are
 				 * not changed by anyone else. */
 #endif
-    int refCount;		/* Number of TclHandlePreserve() calls in
+    int refCount; /* Number of TclHandlePreserve() calls in
 				 * effect on this handle. */
 } HandleStruct;
-
 
 /*
  * Static routines in this file:
  */
 
-static void	PreserveExitProc _ANSI_ARGS_((ClientData clientData));
-
+static void PreserveExitProc _ANSI_ARGS_((ClientData clientData));
 
 /*
  *----------------------------------------------------------------------
@@ -90,14 +88,13 @@ static void	PreserveExitProc _ANSI_ARGS_((ClientData clientData));
  *----------------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-static void
-PreserveExitProc(ClientData clientData)
+/* ARGSUSED */
+static void PreserveExitProc(ClientData clientData)
 {
     Tcl_MutexLock(&preserveMutex);
     if (spaceAvl != 0) {
-        ckfree((char *) refArray);
-        refArray = (Reference *) NULL;
+        ckfree((char *)refArray);
+        refArray = (Reference *)NULL;
         inUse = 0;
         spaceAvl = 0;
     }
@@ -123,8 +120,7 @@ PreserveExitProc(ClientData clientData)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_Preserve(ClientData clientData)
+void Tcl_Preserve(ClientData clientData)
 {
     Reference *refPtr;
     int i;
@@ -136,11 +132,11 @@ Tcl_Preserve(ClientData clientData)
 
     Tcl_MutexLock(&preserveMutex);
     for (i = 0, refPtr = refArray; i < inUse; i++, refPtr++) {
-	if (refPtr->clientData == clientData) {
-	    refPtr->refCount++;
-	    Tcl_MutexUnlock(&preserveMutex);
-	    return;
-	}
+        if (refPtr->clientData == clientData) {
+            refPtr->refCount++;
+            Tcl_MutexUnlock(&preserveMutex);
+            return;
+        }
     }
 
     /*
@@ -149,23 +145,19 @@ Tcl_Preserve(ClientData clientData)
      */
 
     if (inUse == spaceAvl) {
-	if (spaceAvl == 0) {
-            Tcl_CreateExitHandler((Tcl_ExitProc *) PreserveExitProc,
-                    (ClientData) NULL);
-	    refArray = (Reference *) ckalloc((unsigned)
-		    (INITIAL_SIZE*sizeof(Reference)));
-	    spaceAvl = INITIAL_SIZE;
-	} else {
-	    Reference *new;
+        if (spaceAvl == 0) {
+            Tcl_CreateExitHandler((Tcl_ExitProc *)PreserveExitProc, (ClientData)NULL);
+            refArray = (Reference *)ckalloc((unsigned)(INITIAL_SIZE * sizeof(Reference)));
+            spaceAvl = INITIAL_SIZE;
+        } else {
+            Reference *new;
 
-	    new = (Reference *) ckalloc((unsigned)
-		    (2*spaceAvl*sizeof(Reference)));
-	    memcpy((VOID *) new, (VOID *) refArray,
-                    spaceAvl*sizeof(Reference));
-	    ckfree((char *) refArray);
-	    refArray = new;
-	    spaceAvl *= 2;
-	}
+            new = (Reference *)ckalloc((unsigned)(2 * spaceAvl * sizeof(Reference)));
+            memcpy((VOID *)new, (VOID *)refArray, spaceAvl * sizeof(Reference));
+            ckfree((char *)refArray);
+            refArray = new;
+            spaceAvl *= 2;
+        }
     }
 
     /*
@@ -201,8 +193,7 @@ Tcl_Preserve(ClientData clientData)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_Release(ClientData clientData)
+void Tcl_Release(ClientData clientData)
 {
     Reference *refPtr;
     int mustFree;
@@ -211,12 +202,11 @@ Tcl_Release(ClientData clientData)
 
     Tcl_MutexLock(&preserveMutex);
     for (i = 0, refPtr = refArray; i < inUse; i++, refPtr++) {
-	if (refPtr->clientData != clientData) {
-	    continue;
-	}
-	refPtr->refCount--;
-	if (refPtr->refCount == 0) {
-
+        if (refPtr->clientData != clientData) {
+            continue;
+        }
+        refPtr->refCount--;
+        if (refPtr->refCount == 0) {
             /*
              * Must remove information from the slot before calling freeProc
              * to avoid reentrancy problems if the freeProc calls Tcl_Preserve
@@ -226,22 +216,22 @@ Tcl_Release(ClientData clientData)
 
             freeProc = refPtr->freeProc;
             mustFree = refPtr->mustFree;
-	    inUse--;
-	    if (i < inUse) {
-		refArray[i] = refArray[inUse];
-	    }
-	    if (mustFree) {
-		if (freeProc == TCL_DYNAMIC) {
-		    ckfree((char *) clientData);
-		} else {
-		    Tcl_MutexUnlock(&preserveMutex);
-		    (*freeProc)((char *) clientData);
-		    return;
-		}
-	    }
-	}
-	Tcl_MutexUnlock(&preserveMutex);
-	return;
+            inUse--;
+            if (i < inUse) {
+                refArray[i] = refArray[inUse];
+            }
+            if (mustFree) {
+                if (freeProc == TCL_DYNAMIC) {
+                    ckfree((char *)clientData);
+                } else {
+                    Tcl_MutexUnlock(&preserveMutex);
+                    (*freeProc)((char *)clientData);
+                    return;
+                }
+            }
+        }
+        Tcl_MutexUnlock(&preserveMutex);
+        return;
     }
     Tcl_MutexUnlock(&preserveMutex);
 
@@ -271,8 +261,7 @@ Tcl_Release(ClientData clientData)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_EventuallyFree(ClientData clientData, Tcl_FreeProc * freeProc)
+void Tcl_EventuallyFree(ClientData clientData, Tcl_FreeProc *freeProc)
 {
     Reference *refPtr;
     int i;
@@ -284,15 +273,15 @@ Tcl_EventuallyFree(ClientData clientData, Tcl_FreeProc * freeProc)
 
     Tcl_MutexLock(&preserveMutex);
     for (i = 0, refPtr = refArray; i < inUse; i++, refPtr++) {
-	if (refPtr->clientData != clientData) {
-	    continue;
-	}
-	if (refPtr->mustFree) {
-	    panic("Tcl_EventuallyFree called twice for 0x%x\n", clientData);
+        if (refPtr->clientData != clientData) {
+            continue;
+        }
+        if (refPtr->mustFree) {
+            panic("Tcl_EventuallyFree called twice for 0x%x\n", clientData);
         }
         refPtr->mustFree = 1;
-	refPtr->freeProc = freeProc;
-	Tcl_MutexUnlock(&preserveMutex);
+        refPtr->freeProc = freeProc;
+        Tcl_MutexUnlock(&preserveMutex);
         return;
     }
     Tcl_MutexUnlock(&preserveMutex);
@@ -302,9 +291,9 @@ Tcl_EventuallyFree(ClientData clientData, Tcl_FreeProc * freeProc)
      */
 
     if (freeProc == TCL_DYNAMIC) {
-	ckfree((char *) clientData);
+        ckfree((char *)clientData);
     } else {
-	(*freeProc)((char *)clientData);
+        (*freeProc)((char *)clientData);
     }
 }
 
@@ -334,18 +323,17 @@ Tcl_EventuallyFree(ClientData clientData, Tcl_FreeProc * freeProc)
  *---------------------------------------------------------------------------
  */
 
-TclHandle
-TclHandleCreate(VOID * ptr)
+TclHandle TclHandleCreate(VOID *ptr)
 {
     HandleStruct *handlePtr;
 
-    handlePtr = (HandleStruct *) ckalloc(sizeof(HandleStruct));
+    handlePtr = (HandleStruct *)ckalloc(sizeof(HandleStruct));
     handlePtr->ptr = ptr;
 #ifdef TCL_MEM_DEBUG
     handlePtr->ptr2 = ptr;
 #endif
     handlePtr->refCount = 0;
-    return (TclHandle) handlePtr;
+    return (TclHandle)handlePtr;
 }
 
 /*
@@ -368,24 +356,23 @@ TclHandleCreate(VOID * ptr)
  *---------------------------------------------------------------------------
  */
 
-void
-TclHandleFree(TclHandle handle)
+void TclHandleFree(TclHandle handle)
 {
     HandleStruct *handlePtr;
 
-    handlePtr = (HandleStruct *) handle;
+    handlePtr = (HandleStruct *)handle;
 #ifdef TCL_MEM_DEBUG
     if (handlePtr->refCount == 0x61616161) {
-	panic("using previously disposed TclHandle %x", handlePtr);
+        panic("using previously disposed TclHandle %x", handlePtr);
     }
     if (handlePtr->ptr2 != handlePtr->ptr) {
-	panic("someone has changed the block referenced by the handle %x\nfrom %x to %x",
-		handlePtr, handlePtr->ptr2, handlePtr->ptr);
+        panic("someone has changed the block referenced by the handle %x\nfrom %x to %x", handlePtr,
+              handlePtr->ptr2, handlePtr->ptr);
     }
 #endif
     handlePtr->ptr = NULL;
     if (handlePtr->refCount == 0) {
-	ckfree((char *) handlePtr);
+        ckfree((char *)handlePtr);
     }
 }
 
@@ -409,20 +396,18 @@ TclHandleFree(TclHandle handle)
  *---------------------------------------------------------------------------
  */
 
-TclHandle
-TclHandlePreserve(TclHandle handle)
+TclHandle TclHandlePreserve(TclHandle handle)
 {
     HandleStruct *handlePtr;
 
-    handlePtr = (HandleStruct *) handle;
+    handlePtr = (HandleStruct *)handle;
 #ifdef TCL_MEM_DEBUG
     if (handlePtr->refCount == 0x61616161) {
-	panic("using previously disposed TclHandle %x", handlePtr);
+        panic("using previously disposed TclHandle %x", handlePtr);
     }
-    if ((handlePtr->ptr != NULL)
-	    && (handlePtr->ptr != handlePtr->ptr2)) {
-	panic("someone has changed the block referenced by the handle %x\nfrom %x to %x",
-		handlePtr, handlePtr->ptr2, handlePtr->ptr);
+    if ((handlePtr->ptr != NULL) && (handlePtr->ptr != handlePtr->ptr2)) {
+        panic("someone has changed the block referenced by the handle %x\nfrom %x to %x", handlePtr,
+              handlePtr->ptr2, handlePtr->ptr);
     }
 #endif
     handlePtr->refCount++;
@@ -449,25 +434,22 @@ TclHandlePreserve(TclHandle handle)
  *---------------------------------------------------------------------------
  */
 
-void
-TclHandleRelease(TclHandle handle)
+void TclHandleRelease(TclHandle handle)
 {
     HandleStruct *handlePtr;
 
-    handlePtr = (HandleStruct *) handle;
+    handlePtr = (HandleStruct *)handle;
 #ifdef TCL_MEM_DEBUG
     if (handlePtr->refCount == 0x61616161) {
-	panic("using previously disposed TclHandle %x", handlePtr);
+        panic("using previously disposed TclHandle %x", handlePtr);
     }
-    if ((handlePtr->ptr != NULL)
-	    && (handlePtr->ptr != handlePtr->ptr2)) {
-	panic("someone has changed the block referenced by the handle %x\nfrom %x to %x",
-		handlePtr, handlePtr->ptr2, handlePtr->ptr);
+    if ((handlePtr->ptr != NULL) && (handlePtr->ptr != handlePtr->ptr2)) {
+        panic("someone has changed the block referenced by the handle %x\nfrom %x to %x", handlePtr,
+              handlePtr->ptr2, handlePtr->ptr);
     }
 #endif
     handlePtr->refCount--;
     if ((handlePtr->refCount == 0) && (handlePtr->ptr == NULL)) {
-	ckfree((char *) handlePtr);
+        ckfree((char *)handlePtr);
     }
 }
-

@@ -34,33 +34,31 @@
  *---------------------------------------------------------------------------
  */
 
-int
-TclSockGetPort(Tcl_Interp * interp, char * string, char * proto, int * portPtr)
+int TclSockGetPort(Tcl_Interp *interp, char *string, char *proto, int *portPtr)
 {
-    struct servent *sp;		/* Protocol info for named services */
+    struct servent *sp; /* Protocol info for named services */
     Tcl_DString ds;
     CONST char *native;
 
     if (Tcl_GetInt(NULL, string, portPtr) != TCL_OK) {
-	/*
+        /*
 	 * Don't bother translating 'proto' to native.
 	 */
 
-	native = Tcl_UtfToExternalDString(NULL, string, -1, &ds);
-	sp = getservbyname(native, proto);		/* INTL: Native. */
-	Tcl_DStringFree(&ds);
-	if (sp != NULL) {
-	    *portPtr = ntohs((unsigned short) sp->s_port);
-	    return TCL_OK;
-	}
+        native = Tcl_UtfToExternalDString(NULL, string, -1, &ds);
+        sp = getservbyname(native, proto); /* INTL: Native. */
+        Tcl_DStringFree(&ds);
+        if (sp != NULL) {
+            *portPtr = ntohs((unsigned short)sp->s_port);
+            return TCL_OK;
+        }
     }
     if (Tcl_GetInt(interp, string, portPtr) != TCL_OK) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
     if (*portPtr > 0xFFFF) {
-        Tcl_AppendResult(interp, "couldn't open socket: port number too high",
-                (char *) NULL);
-	return TCL_ERROR;
+        Tcl_AppendResult(interp, "couldn't open socket: port number too high", (char *)NULL);
+        return TCL_ERROR;
     }
     return TCL_OK;
 }
@@ -81,8 +79,7 @@ TclSockGetPort(Tcl_Interp * interp, char * string, char * proto, int * portPtr)
  *----------------------------------------------------------------------
  */
 
-int
-TclSockMinimumBuffers(int sock, int size)
+int TclSockMinimumBuffers(int sock, int size)
 {
     int current;
     socklen_t len;
@@ -90,14 +87,14 @@ TclSockMinimumBuffers(int sock, int size)
     len = sizeof(int);
     getsockopt(sock, SOL_SOCKET, SO_SNDBUF, (char *)&current, &len);
     if (current < size) {
-	len = sizeof(int);
-	setsockopt(sock, SOL_SOCKET, SO_SNDBUF, (char *)&size, len);
+        len = sizeof(int);
+        setsockopt(sock, SOL_SOCKET, SO_SNDBUF, (char *)&size, len);
     }
     len = sizeof(int);
     getsockopt(sock, SOL_SOCKET, SO_RCVBUF, (char *)&current, &len);
     if (current < size) {
-	len = sizeof(int);
-	setsockopt(sock, SOL_SOCKET, SO_RCVBUF, (char *)&size, len);
+        len = sizeof(int);
+        setsockopt(sock, SOL_SOCKET, SO_RCVBUF, (char *)&size, len);
     }
     return TCL_OK;
 }

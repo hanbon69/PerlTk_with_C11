@@ -25,8 +25,8 @@
  */
 
 typedef struct ConsoleInfo {
-    Tcl_Interp *consoleInterp;	/* Interpreter for the console. */
-    Tcl_Interp *interp;		/* Interpreter to send console commands. */
+    Tcl_Interp *consoleInterp; /* Interpreter for the console. */
+    Tcl_Interp *interp;        /* Interpreter to send console commands. */
 } ConsoleInfo;
 
 static Tcl_Interp *gStdoutInterp = NULL;
@@ -37,45 +37,41 @@ static Tcl_Interp *gStdoutInterp = NULL;
  * The first three will be used in the tk app shells...
  */
 
-void	TkConsoleCreate _ANSI_ARGS_((void));
-int	TkConsoleInit _ANSI_ARGS_((Tcl_Interp *interp));
-void	TkConsolePrint _ANSI_ARGS_((Tcl_Interp *interp,
-			    int devId, char *buffer, long size));
+void TkConsoleCreate _ANSI_ARGS_((void));
+int TkConsoleInit _ANSI_ARGS_((Tcl_Interp * interp));
+void TkConsolePrint _ANSI_ARGS_((Tcl_Interp * interp, int devId, char *buffer, long size));
 
-static int	ConsoleCmd _ANSI_ARGS_((ClientData clientData,
-		    Tcl_Interp *interp, int argc, char **argv));
-static void	ConsoleDeleteProc _ANSI_ARGS_((ClientData clientData));
-static void	ConsoleEventProc _ANSI_ARGS_((ClientData clientData,
-		    XEvent *eventPtr));
-static int	InterpreterCmd _ANSI_ARGS_((ClientData clientData,
-		    Tcl_Interp *interp, int argc, char **argv));
+static int ConsoleCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int argc,
+                                   char **argv));
+static void ConsoleDeleteProc _ANSI_ARGS_((ClientData clientData));
+static void ConsoleEventProc _ANSI_ARGS_((ClientData clientData, XEvent *eventPtr));
+static int InterpreterCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int argc,
+                                       char **argv));
 
-static int	ConsoleInput _ANSI_ARGS_((ClientData instanceData,
-		    char *buf, int toRead, int *errorCode));
-static int	ConsoleOutput _ANSI_ARGS_((ClientData instanceData,
-		    char *buf, int toWrite, int *errorCode));
-static int	ConsoleClose _ANSI_ARGS_((ClientData instanceData,
-		    Tcl_Interp *interp));
-static void	ConsoleWatch _ANSI_ARGS_((ClientData instanceData,
-		    int mask));
-static int	ConsoleHandle _ANSI_ARGS_((ClientData instanceData,
-		    int direction, ClientData *handlePtr));
+static int ConsoleInput _ANSI_ARGS_((ClientData instanceData, char *buf, int toRead,
+                                     int *errorCode));
+static int ConsoleOutput _ANSI_ARGS_((ClientData instanceData, char *buf, int toWrite,
+                                      int *errorCode));
+static int ConsoleClose _ANSI_ARGS_((ClientData instanceData, Tcl_Interp *interp));
+static void ConsoleWatch _ANSI_ARGS_((ClientData instanceData, int mask));
+static int ConsoleHandle _ANSI_ARGS_((ClientData instanceData, int direction,
+                                      ClientData *handlePtr));
 
 /*
  * This structure describes the channel type structure for file based IO:
  */
 
 static Tcl_ChannelType consoleChannelType = {
-    "console",			/* Type name. */
-    NULL,			/* Always non-blocking.*/
-    ConsoleClose,		/* Close proc. */
-    ConsoleInput,		/* Input proc. */
-    ConsoleOutput,		/* Output proc. */
-    NULL,			/* Seek proc. */
-    NULL,			/* Set option proc. */
-    NULL,			/* Get option proc. */
-    ConsoleWatch,		/* Watch for events on console. */
-    ConsoleHandle,		/* Get a handle from the device. */
+    "console",     /* Type name. */
+    NULL,          /* Always non-blocking.*/
+    ConsoleClose,  /* Close proc. */
+    ConsoleInput,  /* Input proc. */
+    ConsoleOutput, /* Output proc. */
+    NULL,          /* Seek proc. */
+    NULL,          /* Set option proc. */
+    NULL,          /* Get option proc. */
+    ConsoleWatch,  /* Watch for events on console. */
+    ConsoleHandle, /* Get a handle from the device. */
 };
 
 /*
@@ -97,30 +93,29 @@ static Tcl_ChannelType consoleChannelType = {
  *----------------------------------------------------------------------
  */
 
-void
-TkConsoleCreate()
+void TkConsoleCreate()
 {
     Tcl_Channel consoleChannel;
 
-    consoleChannel = Tcl_CreateChannel(&consoleChannelType, "console0",
-	    (ClientData) TCL_STDIN, TCL_READABLE);
+    consoleChannel =
+        Tcl_CreateChannel(&consoleChannelType, "console0", (ClientData)TCL_STDIN, TCL_READABLE);
     if (consoleChannel != NULL) {
-	Tcl_SetChannelOption(NULL, consoleChannel, "-translation", "lf");
-	Tcl_SetChannelOption(NULL, consoleChannel, "-buffering", "none");
+        Tcl_SetChannelOption(NULL, consoleChannel, "-translation", "lf");
+        Tcl_SetChannelOption(NULL, consoleChannel, "-buffering", "none");
     }
     Tcl_SetStdChannel(consoleChannel, TCL_STDIN);
-    consoleChannel = Tcl_CreateChannel(&consoleChannelType, "console1",
-	    (ClientData) TCL_STDOUT, TCL_WRITABLE);
+    consoleChannel =
+        Tcl_CreateChannel(&consoleChannelType, "console1", (ClientData)TCL_STDOUT, TCL_WRITABLE);
     if (consoleChannel != NULL) {
-	Tcl_SetChannelOption(NULL, consoleChannel, "-translation", "lf");
-	Tcl_SetChannelOption(NULL, consoleChannel, "-buffering", "none");
+        Tcl_SetChannelOption(NULL, consoleChannel, "-translation", "lf");
+        Tcl_SetChannelOption(NULL, consoleChannel, "-buffering", "none");
     }
     Tcl_SetStdChannel(consoleChannel, TCL_STDOUT);
-    consoleChannel = Tcl_CreateChannel(&consoleChannelType, "console2",
-	    (ClientData) TCL_STDERR, TCL_WRITABLE);
+    consoleChannel =
+        Tcl_CreateChannel(&consoleChannelType, "console2", (ClientData)TCL_STDERR, TCL_WRITABLE);
     if (consoleChannel != NULL) {
-	Tcl_SetChannelOption(NULL, consoleChannel, "-translation", "lf");
-	Tcl_SetChannelOption(NULL, consoleChannel, "-buffering", "none");
+        Tcl_SetChannelOption(NULL, consoleChannel, "-translation", "lf");
+        Tcl_SetChannelOption(NULL, consoleChannel, "-buffering", "none");
     }
     Tcl_SetStdChannel(consoleChannel, TCL_STDERR);
 }
@@ -143,8 +138,7 @@ TkConsoleCreate()
  *----------------------------------------------------------------------
  */
 
-int
-TkConsoleInit(Tcl_Interp * interp)
+int TkConsoleInit(Tcl_Interp *interp)
 {
     Tcl_Interp *consoleInterp;
     ConsoleInfo *info;
@@ -157,7 +151,7 @@ TkConsoleInit(Tcl_Interp * interp)
 
     consoleInterp = Tcl_CreateInterp();
     if (consoleInterp == NULL) {
-	goto error;
+        goto error;
     }
 
     /*
@@ -165,38 +159,37 @@ TkConsoleInit(Tcl_Interp * interp)
      */
 
     if (Tcl_Init(consoleInterp) != TCL_OK) {
-	goto error;
+        goto error;
     }
     if (Tk_Init(consoleInterp) != TCL_OK) {
-	goto error;
+        goto error;
     }
     gStdoutInterp = interp;
 
     /*
      * Add console commands to the interp
      */
-    info = (ConsoleInfo *) ckalloc(sizeof(ConsoleInfo));
+    info = (ConsoleInfo *)ckalloc(sizeof(ConsoleInfo));
     info->interp = interp;
     info->consoleInterp = consoleInterp;
-    Tcl_CreateCommand(interp, "console", ConsoleCmd, (ClientData) info,
-	    (Tcl_CmdDeleteProc *) ConsoleDeleteProc);
-    Tcl_CreateCommand(consoleInterp, "consoleinterp", InterpreterCmd,
-	    (ClientData) info, (Tcl_CmdDeleteProc *) NULL);
+    Tcl_CreateCommand(interp, "console", ConsoleCmd, (ClientData)info,
+                      (Tcl_CmdDeleteProc *)ConsoleDeleteProc);
+    Tcl_CreateCommand(consoleInterp, "consoleinterp", InterpreterCmd, (ClientData)info,
+                      (Tcl_CmdDeleteProc *)NULL);
 
-    Tk_CreateEventHandler(mainWindow, StructureNotifyMask, ConsoleEventProc,
-	    (ClientData) info);
+    Tk_CreateEventHandler(mainWindow, StructureNotifyMask, ConsoleEventProc, (ClientData)info);
 
-    Tcl_Preserve((ClientData) consoleInterp);
+    Tcl_Preserve((ClientData)consoleInterp);
     if (Tcl_Eval(consoleInterp, initCmd) == TCL_ERROR) {
-	/* goto error; -- no problem for now... */
-	printf("Eval error: %s", consoleInterp->result);
+        /* goto error; -- no problem for now... */
+        printf("Eval error: %s", consoleInterp->result);
     }
-    Tcl_Release((ClientData) consoleInterp);
+    Tcl_Release((ClientData)consoleInterp);
     return TCL_OK;
 
-    error:
+error:
     if (consoleInterp != NULL) {
-    	Tcl_DeleteInterp(consoleInterp);
+        Tcl_DeleteInterp(consoleInterp);
     }
     return TCL_ERROR;
 }
@@ -219,14 +212,13 @@ TkConsoleInit(Tcl_Interp * interp)
  *----------------------------------------------------------------------
  */
 
-static int
-ConsoleOutput(ClientData instanceData, char * buf, int toWrite, int * errorCode)
+static int ConsoleOutput(ClientData instanceData, char *buf, int toWrite, int *errorCode)
 {
     *errorCode = 0;
     Tcl_SetErrno(0);
 
     if (gStdoutInterp != NULL) {
-	TkConsolePrint(gStdoutInterp, (int) instanceData, buf, toWrite);
+        TkConsolePrint(gStdoutInterp, (int)instanceData, buf, toWrite);
     }
 
     return toWrite;
@@ -248,11 +240,10 @@ ConsoleOutput(ClientData instanceData, char * buf, int toWrite, int * errorCode)
  *----------------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-static int
-ConsoleInput(ClientData instanceData, char * buf, int bufSize, int * errorCode)
+/* ARGSUSED */
+static int ConsoleInput(ClientData instanceData, char *buf, int bufSize, int *errorCode)
 {
-    return 0;			/* Always return EOF. */
+    return 0; /* Always return EOF. */
 }
 
 /*
@@ -271,9 +262,8 @@ ConsoleInput(ClientData instanceData, char * buf, int bufSize, int * errorCode)
  *----------------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-static int
-ConsoleClose(ClientData instanceData, Tcl_Interp * interp)
+/* ARGSUSED */
+static int ConsoleClose(ClientData instanceData, Tcl_Interp *interp)
 {
     return 0;
 }
@@ -296,11 +286,9 @@ ConsoleClose(ClientData instanceData, Tcl_Interp * interp)
  *----------------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-static void
-ConsoleWatch(ClientData instanceData, int mask)
-{
-}
+/* ARGSUSED */
+static void ConsoleWatch(ClientData instanceData, int mask)
+{}
 
 /*
  *----------------------------------------------------------------------
@@ -320,9 +308,8 @@ ConsoleWatch(ClientData instanceData, int mask)
  *----------------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-static int
-ConsoleHandle(ClientData instanceData, int direction, ClientData * handlePtr)
+/* ARGSUSED */
+static int ConsoleHandle(ClientData instanceData, int direction, ClientData *handlePtr)
 {
     return TCL_ERROR;
 }
@@ -344,55 +331,53 @@ ConsoleHandle(ClientData instanceData, int direction, ClientData * handlePtr)
  *----------------------------------------------------------------------
  */
 
-static int
-ConsoleCmd(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
+static int ConsoleCmd(ClientData clientData, Tcl_Interp *interp, int argc, char **argv)
 {
-    ConsoleInfo *info = (ConsoleInfo *) clientData;
+    ConsoleInfo *info = (ConsoleInfo *)clientData;
     char c;
     int length;
     int result;
     Tcl_Interp *consoleInterp;
 
     if (argc < 2) {
-	Tcl_AppendResult(interp, "wrong # args: should be \"", argv[0],
-		" option ?arg arg ...?\"", (char *) NULL);
-	return TCL_ERROR;
+        Tcl_AppendResult(interp, "wrong # args: should be \"", argv[0], " option ?arg arg ...?\"",
+                         (char *)NULL);
+        return TCL_ERROR;
     }
 
     c = argv[1][0];
     length = strlen(argv[1]);
     result = TCL_OK;
     consoleInterp = info->consoleInterp;
-    Tcl_Preserve((ClientData) consoleInterp);
+    Tcl_Preserve((ClientData)consoleInterp);
     if ((c == 't') && (strncmp(argv[1], "title", length)) == 0) {
-	Tcl_DString dString;
+        Tcl_DString dString;
 
-	Tcl_DStringInit(&dString);
-	Tcl_DStringAppend(&dString, "wm title . ", -1);
-	if (argc == 3) {
-	    Tcl_DStringAppendElement(&dString, argv[2]);
-	}
-	Tcl_Eval(consoleInterp, Tcl_DStringValue(&dString));
-	Tcl_DStringFree(&dString);
+        Tcl_DStringInit(&dString);
+        Tcl_DStringAppend(&dString, "wm title . ", -1);
+        if (argc == 3) {
+            Tcl_DStringAppendElement(&dString, argv[2]);
+        }
+        Tcl_Eval(consoleInterp, Tcl_DStringValue(&dString));
+        Tcl_DStringFree(&dString);
     } else if ((c == 'h') && (strncmp(argv[1], "hide", length)) == 0) {
-	Tcl_Eval(info->consoleInterp, "wm withdraw .");
+        Tcl_Eval(info->consoleInterp, "wm withdraw .");
     } else if ((c == 's') && (strncmp(argv[1], "show", length)) == 0) {
-	Tcl_Eval(info->consoleInterp, "wm deiconify .");
+        Tcl_Eval(info->consoleInterp, "wm deiconify .");
     } else if ((c == 'e') && (strncmp(argv[1], "eval", length)) == 0) {
-	if (argc == 3) {
-	    Tcl_Eval(info->consoleInterp, argv[2]);
-	} else {
-	    Tcl_AppendResult(interp, "wrong # args: should be \"", argv[0],
-		    " eval command\"", (char *) NULL);
-	    return TCL_ERROR;
-	}
+        if (argc == 3) {
+            Tcl_Eval(info->consoleInterp, argv[2]);
+        } else {
+            Tcl_AppendResult(interp, "wrong # args: should be \"", argv[0], " eval command\"",
+                             (char *)NULL);
+            return TCL_ERROR;
+        }
     } else {
-	Tcl_AppendResult(interp, "bad option \"", argv[1],
-		"\": should be hide, show, or title",
-		(char *) NULL);
+        Tcl_AppendResult(interp, "bad option \"", argv[1], "\": should be hide, show, or title",
+                         (char *)NULL);
         result = TCL_ERROR;
     }
-    Tcl_Release((ClientData) consoleInterp);
+    Tcl_Release((ClientData)consoleInterp);
     return result;
 }
 
@@ -413,39 +398,37 @@ ConsoleCmd(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
  *----------------------------------------------------------------------
  */
 
-static int
-InterpreterCmd(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
+static int InterpreterCmd(ClientData clientData, Tcl_Interp *interp, int argc, char **argv)
 {
-    ConsoleInfo *info = (ConsoleInfo *) clientData;
+    ConsoleInfo *info = (ConsoleInfo *)clientData;
     char c;
     int length;
     int result;
     Tcl_Interp *otherInterp;
 
     if (argc < 2) {
-	Tcl_AppendResult(interp, "wrong # args: should be \"", argv[0],
-		" option ?arg arg ...?\"", (char *) NULL);
-	return TCL_ERROR;
+        Tcl_AppendResult(interp, "wrong # args: should be \"", argv[0], " option ?arg arg ...?\"",
+                         (char *)NULL);
+        return TCL_ERROR;
     }
 
     c = argv[1][0];
     length = strlen(argv[1]);
     otherInterp = info->interp;
-    Tcl_Preserve((ClientData) otherInterp);
+    Tcl_Preserve((ClientData)otherInterp);
     if ((c == 'e') && (strncmp(argv[1], "eval", length)) == 0) {
-   	result = Tcl_GlobalEval(otherInterp, argv[2]);
-    	Tcl_AppendResult(interp, otherInterp->result, (char *) NULL);
+        result = Tcl_GlobalEval(otherInterp, argv[2]);
+        Tcl_AppendResult(interp, otherInterp->result, (char *)NULL);
     } else if ((c == 'r') && (strncmp(argv[1], "record", length)) == 0) {
-   	Tcl_RecordAndEval(otherInterp, argv[2], TCL_EVAL_GLOBAL);
-	result = TCL_OK;
-    	Tcl_AppendResult(interp, otherInterp->result, (char *) NULL);
+        Tcl_RecordAndEval(otherInterp, argv[2], TCL_EVAL_GLOBAL);
+        result = TCL_OK;
+        Tcl_AppendResult(interp, otherInterp->result, (char *)NULL);
     } else {
-	Tcl_AppendResult(interp, "bad option \"", argv[1],
-		"\": should be eval or record",
-		(char *) NULL);
-	result = TCL_ERROR;
+        Tcl_AppendResult(interp, "bad option \"", argv[1], "\": should be eval or record",
+                         (char *)NULL);
+        result = TCL_ERROR;
     }
-    Tcl_Release((ClientData) otherInterp);
+    Tcl_Release((ClientData)otherInterp);
     return result;
 }
 
@@ -466,10 +449,9 @@ InterpreterCmd(ClientData clientData, Tcl_Interp * interp, int argc, char ** arg
  *----------------------------------------------------------------------
  */
 
-void
-ConsoleDeleteProc(ClientData clientData)
+void ConsoleDeleteProc(ClientData clientData)
 {
-    ConsoleInfo *info = (ConsoleInfo *) clientData;
+    ConsoleInfo *info = (ConsoleInfo *)clientData;
 
     Tcl_DeleteInterp(info->consoleInterp);
     info->consoleInterp = NULL;
@@ -494,10 +476,9 @@ ConsoleDeleteProc(ClientData clientData)
  *----------------------------------------------------------------------
  */
 
-static void
-ConsoleEventProc(ClientData clientData, XEvent * eventPtr)
+static void ConsoleEventProc(ClientData clientData, XEvent *eventPtr)
 {
-    ConsoleInfo *info = (ConsoleInfo *) clientData;
+    ConsoleInfo *info = (ConsoleInfo *)clientData;
     Tcl_Interp *consoleInterp;
 
     if (eventPtr->type == DestroyNotify) {
@@ -510,12 +491,12 @@ ConsoleEventProc(ClientData clientData, XEvent * eventPtr)
          * gone, we do not have to do any work here.
          */
 
-        if (consoleInterp == (Tcl_Interp *) NULL) {
+        if (consoleInterp == (Tcl_Interp *)NULL) {
             return;
         }
-        Tcl_Preserve((ClientData) consoleInterp);
-	Tcl_Eval(consoleInterp, "tkConsoleExit");
-        Tcl_Release((ClientData) consoleInterp);
+        Tcl_Preserve((ClientData)consoleInterp);
+        Tcl_Eval(consoleInterp, "tkConsoleExit");
+        Tcl_Release((ClientData)consoleInterp);
     }
 }
 
@@ -537,8 +518,7 @@ ConsoleEventProc(ClientData clientData, XEvent * eventPtr)
  *----------------------------------------------------------------------
  */
 
-void
-TkConsolePrint(Tcl_Interp * interp, int devId, char * buffer, long size)
+void TkConsolePrint(Tcl_Interp *interp, int devId, char *buffer, long size)
 {
     Tcl_DString command, output;
     Tcl_CmdInfo cmdInfo;
@@ -548,20 +528,20 @@ TkConsolePrint(Tcl_Interp * interp, int devId, char * buffer, long size)
     int result;
 
     if (interp == NULL) {
-	return;
+        return;
     }
 
     if (devId == TCL_STDERR) {
-	cmd = "tkConsoleOutput stderr ";
+        cmd = "tkConsoleOutput stderr ";
     } else {
-	cmd = "tkConsoleOutput stdout ";
+        cmd = "tkConsoleOutput stdout ";
     }
 
     result = Tcl_GetCommandInfo(interp, "console", &cmdInfo);
     if (result == 0) {
-	return;
+        return;
     }
-    info = (ConsoleInfo *) cmdInfo.clientData;
+    info = (ConsoleInfo *)cmdInfo.clientData;
 
     Tcl_DStringInit(&output);
     Tcl_DStringAppend(&output, buffer, size);
@@ -571,9 +551,9 @@ TkConsolePrint(Tcl_Interp * interp, int devId, char * buffer, long size)
     Tcl_DStringAppendElement(&command, output.string);
 
     consoleInterp = info->consoleInterp;
-    Tcl_Preserve((ClientData) consoleInterp);
+    Tcl_Preserve((ClientData)consoleInterp);
     Tcl_Eval(consoleInterp, command.string);
-    Tcl_Release((ClientData) consoleInterp);
+    Tcl_Release((ClientData)consoleInterp);
 
     Tcl_DStringFree(&command);
     Tcl_DStringFree(&output);

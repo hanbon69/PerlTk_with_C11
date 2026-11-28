@@ -33,7 +33,7 @@
  * file.  If we need more than this, we do it in pieces.
  */
 
-#define MAX_MEMORY	10000		/* don't allocate > 10KB */
+#define MAX_MEMORY 10000 /* don't allocate > 10KB */
 
 /*
  * Define PGM and PPM, i.e. gray images and color images.
@@ -46,35 +46,30 @@
  * The format record for the PPM file format:
  */
 
-static int		FileMatchPPM _ANSI_ARGS_((Tcl_Channel chan,
-			    Tcl_Obj *fileName, Tcl_Obj *formatString,
-			    int *widthPtr, int *heightPtr, Tcl_Interp *interp));
-static int		FileReadPPM  _ANSI_ARGS_((Tcl_Interp *interp,
-			    Tcl_Channel chan, Tcl_Obj *fileName,
-			    Tcl_Obj *formatString, Tk_PhotoHandle imageHandle,
-			    int destX, int destY, int width, int height,
-			    int srcX, int srcY));
-static int		FileWritePPM _ANSI_ARGS_((Tcl_Interp *interp,
-			    char *fileName, Tcl_Obj *formatString,
-			    Tk_PhotoImageBlock *blockPtr));
+static int FileMatchPPM _ANSI_ARGS_((Tcl_Channel chan, Tcl_Obj *fileName, Tcl_Obj *formatString,
+                                     int *widthPtr, int *heightPtr, Tcl_Interp *interp));
+static int FileReadPPM _ANSI_ARGS_((Tcl_Interp * interp, Tcl_Channel chan, Tcl_Obj *fileName,
+                                    Tcl_Obj *formatString, Tk_PhotoHandle imageHandle, int destX,
+                                    int destY, int width, int height, int srcX, int srcY));
+static int FileWritePPM _ANSI_ARGS_((Tcl_Interp * interp, char *fileName, Tcl_Obj *formatString,
+                                     Tk_PhotoImageBlock *blockPtr));
 
 Tk_PhotoImageFormat tkImgFmtPPM = {
-    "PPM",			/* name */
-    FileMatchPPM,		/* fileMatchProc */
-    NULL,			/* stringMatchProc */
-    FileReadPPM,		/* fileReadProc */
-    NULL,			/* stringReadProc */
-    FileWritePPM,		/* fileWriteProc */
-    NULL,			/* stringWriteProc */
+    "PPM",        /* name */
+    FileMatchPPM, /* fileMatchProc */
+    NULL,         /* stringMatchProc */
+    FileReadPPM,  /* fileReadProc */
+    NULL,         /* stringReadProc */
+    FileWritePPM, /* fileWriteProc */
+    NULL,         /* stringWriteProc */
 };
 
 /*
  * Prototypes for local procedures defined in this file:
  */
 
-static int		ReadPPMFileHeader _ANSI_ARGS_((Tcl_Channel chan,
-			    int *widthPtr, int *heightPtr,
-			    int *maxIntensityPtr));
+static int ReadPPMFileHeader _ANSI_ARGS_((Tcl_Channel chan, int *widthPtr, int *heightPtr,
+                                          int *maxIntensityPtr));
 
 /*
  *----------------------------------------------------------------------
@@ -94,8 +89,8 @@ static int		ReadPPMFileHeader _ANSI_ARGS_((Tcl_Channel chan,
  *----------------------------------------------------------------------
  */
 
-static int
-FileMatchPPM(Tcl_Channel chan, Tcl_Obj * fileName, Tcl_Obj * formatString, int * widthPtr, int * heightPtr, Tcl_Interp * interp)
+static int FileMatchPPM(Tcl_Channel chan, Tcl_Obj *fileName, Tcl_Obj *formatString, int *widthPtr,
+                        int *heightPtr, Tcl_Interp *interp)
 {
     int dummy;
 
@@ -122,70 +117,65 @@ FileMatchPPM(Tcl_Channel chan, Tcl_Obj * fileName, Tcl_Obj * formatString, int *
  *----------------------------------------------------------------------
  */
 
-static int
-FileReadPPM(interp, chan, fileNameObj, formatString, imageHandle, destX, destY,
-	width, height, srcX, srcY)
-    Tcl_Interp *interp;		/* Interpreter to use for reporting errors. */
-    Tcl_Channel chan;		/* The image file, open for reading. */
-    Tcl_Obj *fileNameObj;	/* The name of the image file. */
-    Tcl_Obj *formatString;	/* User-specified format string, or NULL. */
-    Tk_PhotoHandle imageHandle;	/* The photo image to write into. */
-    int destX, destY;		/* Coordinates of top-left pixel in
+static int FileReadPPM(interp, chan, fileNameObj, formatString, imageHandle, destX, destY, width,
+                       height, srcX, srcY)
+Tcl_Interp *interp;         /* Interpreter to use for reporting errors. */
+Tcl_Channel chan;           /* The image file, open for reading. */
+Tcl_Obj *fileNameObj;       /* The name of the image file. */
+Tcl_Obj *formatString;      /* User-specified format string, or NULL. */
+Tk_PhotoHandle imageHandle; /* The photo image to write into. */
+int destX, destY;           /* Coordinates of top-left pixel in
 				 * photo image to be written to. */
-    int width, height;		/* Dimensions of block of photo image to
+int width, height;          /* Dimensions of block of photo image to
 				 * be written to. */
-    int srcX, srcY;		/* Coordinates of top-left pixel to be used
+int srcX, srcY;             /* Coordinates of top-left pixel to be used
 				 * in image being read. */
 {
     int fileWidth, fileHeight, maxIntensity;
     int nLines, nBytes, h, type, count;
     unsigned char *pixelPtr;
     Tk_PhotoImageBlock block;
-    char *fileName =Tcl_GetString(fileNameObj);
+    char *fileName = Tcl_GetString(fileNameObj);
 
     type = ReadPPMFileHeader(chan, &fileWidth, &fileHeight, &maxIntensity);
     if (type == 0) {
-	Tcl_AppendResult(interp, "couldn't read raw PPM header from file \"",
-		fileName, "\"", NULL);
-	return TCL_ERROR;
+        Tcl_AppendResult(interp, "couldn't read raw PPM header from file \"", fileName, "\"", NULL);
+        return TCL_ERROR;
     }
     if ((fileWidth <= 0) || (fileHeight <= 0)) {
-	Tcl_AppendResult(interp, "PPM image file \"", fileName,
-		"\" has dimension(s) <= 0", (char *) NULL);
-	return TCL_ERROR;
+        Tcl_AppendResult(interp, "PPM image file \"", fileName, "\" has dimension(s) <= 0",
+                         (char *)NULL);
+        return TCL_ERROR;
     }
     if ((maxIntensity <= 0) || (maxIntensity >= 256)) {
-	char buffer[TCL_INTEGER_SPACE];
+        char buffer[TCL_INTEGER_SPACE];
 
-	sprintf(buffer, "%d", maxIntensity);
-	Tcl_AppendResult(interp, "PPM image file \"", fileName,
-		"\" has bad maximum intensity value ", buffer,
-		(char *) NULL);
-	return TCL_ERROR;
+        sprintf(buffer, "%d", maxIntensity);
+        Tcl_AppendResult(interp, "PPM image file \"", fileName,
+                         "\" has bad maximum intensity value ", buffer, (char *)NULL);
+        return TCL_ERROR;
     }
 
     if ((srcX + width) > fileWidth) {
-	width = fileWidth - srcX;
+        width = fileWidth - srcX;
     }
     if ((srcY + height) > fileHeight) {
-	height = fileHeight - srcY;
+        height = fileHeight - srcY;
     }
-    if ((width <= 0) || (height <= 0)
-	|| (srcX >= fileWidth) || (srcY >= fileHeight)) {
-	return TCL_OK;
+    if ((width <= 0) || (height <= 0) || (srcX >= fileWidth) || (srcY >= fileHeight)) {
+        return TCL_OK;
     }
 
     if (type == PGM) {
         block.pixelSize = 1;
         block.offset[0] = 0;
-	block.offset[1] = 0;
-	block.offset[2] = 0;
-    }
-    else {
+        block.offset[1] = 0;
+        block.offset[2] = 0;
+    } else {
         block.pixelSize = 3;
         block.offset[0] = 0;
-	block.offset[1] = 1;
-	block.offset[2] = 2;
+        block.offset[1] = 1;
+        block.offset[2] = 2;
     }
     block.offset[3] = 0;
     block.width = width;
@@ -194,48 +184,46 @@ FileReadPPM(interp, chan, fileNameObj, formatString, imageHandle, destX, destY,
     Tk_PhotoExpand(imageHandle, destX + width, destY + height);
 
     if (srcY > 0) {
-	Tcl_Seek(chan, (Tcl_WideInt)(srcY * block.pitch), SEEK_CUR);
+        Tcl_Seek(chan, (Tcl_WideInt)(srcY * block.pitch), SEEK_CUR);
     }
 
     nLines = (MAX_MEMORY + block.pitch - 1) / block.pitch;
     if (nLines > height) {
-	nLines = height;
+        nLines = height;
     }
     if (nLines <= 0) {
-	nLines = 1;
+        nLines = 1;
     }
     nBytes = nLines * block.pitch;
-    pixelPtr = (unsigned char *) ckalloc((unsigned) nBytes);
+    pixelPtr = (unsigned char *)ckalloc((unsigned)nBytes);
     block.pixelPtr = pixelPtr + srcX * block.pixelSize;
 
     for (h = height; h > 0; h -= nLines) {
-	if (nLines > h) {
-	    nLines = h;
-	    nBytes = nLines * block.pitch;
-	}
-	count = Tcl_Read(chan, (char *) pixelPtr, nBytes);
-	if (count != nBytes) {
-	    Tcl_AppendResult(interp, "error reading PPM image file \"",
-		    fileName, "\": ",
-		    Tcl_Eof(chan) ? "not enough data" : Tcl_PosixError(interp),
-		    (char *) NULL);
-	    ckfree((char *) pixelPtr);
-	    return TCL_ERROR;
-	}
-	if (maxIntensity != 255) {
-	    unsigned char *p;
+        if (nLines > h) {
+            nLines = h;
+            nBytes = nLines * block.pitch;
+        }
+        count = Tcl_Read(chan, (char *)pixelPtr, nBytes);
+        if (count != nBytes) {
+            Tcl_AppendResult(interp, "error reading PPM image file \"", fileName,
+                             "\": ", Tcl_Eof(chan) ? "not enough data" : Tcl_PosixError(interp),
+                             (char *)NULL);
+            ckfree((char *)pixelPtr);
+            return TCL_ERROR;
+        }
+        if (maxIntensity != 255) {
+            unsigned char *p;
 
-	    for (p = pixelPtr; count > 0; count--, p++) {
-		*p = (((int) *p) * 255)/maxIntensity;
-	    }
-	}
-	block.height = nLines;
-	Tk_PhotoPutBlock(imageHandle, &block, destX, destY, width, nLines,
-		TK_PHOTO_COMPOSITE_SET);
-	destY += nLines;
+            for (p = pixelPtr; count > 0; count--, p++) {
+                *p = (((int)*p) * 255) / maxIntensity;
+            }
+        }
+        block.height = nLines;
+        Tk_PhotoPutBlock(imageHandle, &block, destX, destY, width, nLines, TK_PHOTO_COMPOSITE_SET);
+        destY += nLines;
     }
 
-    ckfree((char *) pixelPtr);
+    ckfree((char *)pixelPtr);
     return TCL_OK;
 }
 
@@ -257,8 +245,8 @@ FileReadPPM(interp, chan, fileNameObj, formatString, imageHandle, destX, destY,
  *----------------------------------------------------------------------
  */
 
-static int
-FileWritePPM(Tcl_Interp * interp, char * fileName, Tcl_Obj * formatString, Tk_PhotoImageBlock * blockPtr)
+static int FileWritePPM(Tcl_Interp *interp, char *fileName, Tcl_Obj *formatString,
+                        Tk_PhotoImageBlock *blockPtr)
 {
     Tcl_Channel chan;
     int w, h;
@@ -268,18 +256,16 @@ FileWritePPM(Tcl_Interp * interp, char * fileName, Tcl_Obj * formatString, Tk_Ph
 
     chan = Tcl_OpenFileChannel(interp, fileName, "w", 0666);
     if (chan == NULL) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
 
-    if (Tcl_SetChannelOption(interp, chan, "-translation", "binary")
-	    != TCL_OK) {
-	Tcl_Close(NULL, chan);
-	return TCL_ERROR;
+    if (Tcl_SetChannelOption(interp, chan, "-translation", "binary") != TCL_OK) {
+        Tcl_Close(NULL, chan);
+        return TCL_ERROR;
     }
-    if (Tcl_SetChannelOption(interp, chan, "-encoding", "binary")
-	    != TCL_OK) {
-	Tcl_Close(NULL, chan);
-	return TCL_ERROR;
+    if (Tcl_SetChannelOption(interp, chan, "-encoding", "binary") != TCL_OK) {
+        Tcl_Close(NULL, chan);
+        return TCL_ERROR;
     }
 
     sprintf(header, "P6\n%d %d\n255\n", blockPtr->width, blockPtr->height);
@@ -289,37 +275,37 @@ FileWritePPM(Tcl_Interp * interp, char * fileName, Tcl_Obj * formatString, Tk_Ph
     greenOffset = blockPtr->offset[1] - blockPtr->offset[0];
     blueOffset = blockPtr->offset[2] - blockPtr->offset[0];
 
-    if ((greenOffset == 1) && (blueOffset == 2) && (blockPtr->pixelSize == 3)
-	    && (blockPtr->pitch == (blockPtr->width * 3))) {
-	nBytes = blockPtr->height * blockPtr->pitch;
-	if (Tcl_Write(chan, (char *) pixLinePtr, nBytes) != nBytes) {
-	    goto writeerror;
-	}
+    if ((greenOffset == 1) && (blueOffset == 2) && (blockPtr->pixelSize == 3) &&
+        (blockPtr->pitch == (blockPtr->width * 3))) {
+        nBytes = blockPtr->height * blockPtr->pitch;
+        if (Tcl_Write(chan, (char *)pixLinePtr, nBytes) != nBytes) {
+            goto writeerror;
+        }
     } else {
-	for (h = blockPtr->height; h > 0; h--) {
-	    pixelPtr = pixLinePtr;
-	    for (w = blockPtr->width; w > 0; w--) {
-		if ((Tcl_Write(chan, (char *) &pixelPtr[0], 1) == -1)
-			|| (Tcl_Write(chan, (char *) &pixelPtr[greenOffset], 1) == -1)
-			|| (Tcl_Write(chan, (char *) &pixelPtr[blueOffset], 1) == -1)) {
-		    goto writeerror;
-		}
-		pixelPtr += blockPtr->pixelSize;
-	    }
-	    pixLinePtr += blockPtr->pitch;
-	}
+        for (h = blockPtr->height; h > 0; h--) {
+            pixelPtr = pixLinePtr;
+            for (w = blockPtr->width; w > 0; w--) {
+                if ((Tcl_Write(chan, (char *)&pixelPtr[0], 1) == -1) ||
+                    (Tcl_Write(chan, (char *)&pixelPtr[greenOffset], 1) == -1) ||
+                    (Tcl_Write(chan, (char *)&pixelPtr[blueOffset], 1) == -1)) {
+                    goto writeerror;
+                }
+                pixelPtr += blockPtr->pixelSize;
+            }
+            pixLinePtr += blockPtr->pitch;
+        }
     }
 
     if (Tcl_Close(NULL, chan) == 0) {
-	return TCL_OK;
+        return TCL_OK;
     }
     chan = NULL;
 
- writeerror:
-    Tcl_AppendResult(interp, "error writing \"", fileName, "\": ",
-	    Tcl_PosixError(interp), (char *) NULL);
+writeerror:
+    Tcl_AppendResult(interp, "error writing \"", fileName, "\": ", Tcl_PosixError(interp),
+                     (char *)NULL);
     if (chan != NULL) {
-	Tcl_Close(NULL, chan);
+        Tcl_Close(NULL, chan);
     }
     return TCL_ERROR;
 }
@@ -346,8 +332,7 @@ FileWritePPM(Tcl_Interp * interp, char * fileName, Tcl_Obj * formatString, Tk_Ph
  *----------------------------------------------------------------------
  */
 
-static int
-ReadPPMFileHeader(Tcl_Channel chan, int * widthPtr, int * heightPtr, int * maxIntensityPtr)
+static int ReadPPMFileHeader(Tcl_Channel chan, int *widthPtr, int *heightPtr, int *maxIntensityPtr)
 {
 #define BUFFER_SIZE 1000
     char buffer[BUFFER_SIZE];
@@ -361,49 +346,49 @@ ReadPPMFileHeader(Tcl_Channel chan, int * widthPtr, int * heightPtr, int * maxIn
      */
 
     if (Tcl_Read(chan, &c, 1) != 1) {
-	return 0;
+        return 0;
     }
     i = 0;
     for (numFields = 0; numFields < 4; numFields++) {
-	/*
+        /*
 	 * Skip comments and white space.
 	 */
 
-	while (1) {
-	    while (isspace(UCHAR(c))) {
-		if (Tcl_Read(chan, &c, 1) != 1) {
-		    return 0;
-		}
-	    }
-	    if (c != '#') {
-		break;
-	    }
-	    do {
-		if (Tcl_Read(chan, &c, 1) != 1) {
-		    return 0;
-		}
-	    } while (c != '\n');
-	}
+        while (1) {
+            while (isspace(UCHAR(c))) {
+                if (Tcl_Read(chan, &c, 1) != 1) {
+                    return 0;
+                }
+            }
+            if (c != '#') {
+                break;
+            }
+            do {
+                if (Tcl_Read(chan, &c, 1) != 1) {
+                    return 0;
+                }
+            } while (c != '\n');
+        }
 
-	/*
+        /*
 	 * Read a field (everything up to the next white space).
 	 */
 
-	while (!isspace(UCHAR(c))) {
-	    if (i < (BUFFER_SIZE-2)) {
-		buffer[i] = c;
-		i++;
-	    }
-	    if (Tcl_Read(chan, &c, 1) != 1) {
-		goto done;
-	    }
-	}
-	if (i < (BUFFER_SIZE-1)) {
-	    buffer[i] = ' ';
-	    i++;
-	}
+        while (!isspace(UCHAR(c))) {
+            if (i < (BUFFER_SIZE - 2)) {
+                buffer[i] = c;
+                i++;
+            }
+            if (Tcl_Read(chan, &c, 1) != 1) {
+                goto done;
+            }
+        }
+        if (i < (BUFFER_SIZE - 1)) {
+            buffer[i] = ' ';
+            i++;
+        }
     }
-    done:
+done:
     buffer[i] = 0;
 
     /*
@@ -411,15 +396,14 @@ ReadPPMFileHeader(Tcl_Channel chan, int * widthPtr, int * heightPtr, int * maxIn
      */
 
     if (strncmp(buffer, "P6 ", 3) == 0) {
-	type = PPM;
+        type = PPM;
     } else if (strncmp(buffer, "P5 ", 3) == 0) {
-	type = PGM;
+        type = PGM;
     } else {
-	return 0;
+        return 0;
     }
-    if (sscanf(buffer+3, "%d %d %d", widthPtr, heightPtr, maxIntensityPtr)
-	    != 3) {
-	return 0;
+    if (sscanf(buffer + 3, "%d %d %d", widthPtr, heightPtr, maxIntensityPtr) != 3) {
+        return 0;
     }
     return type;
 }

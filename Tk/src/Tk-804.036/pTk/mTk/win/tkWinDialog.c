@@ -16,9 +16,9 @@
 #include "tkFileFilter.h"
 
 #ifndef __OPEN32__
-#include <commdlg.h>    /* includes common dialog functionality */
-#include <dlgs.h>       /* includes common dialog template defines */
-#include <cderr.h>      /* includes the common dialog error codes */
+#include <commdlg.h> /* includes common dialog functionality */
+#include <dlgs.h>    /* includes common dialog template defines */
+#include <cderr.h>   /* includes the common dialog error codes */
 #endif
 
 /*
@@ -26,7 +26,7 @@
  */
 #define USE_NEW_CHOOSEDIR 1
 #ifdef USE_NEW_CHOOSEDIR
-#include <shlobj.h>     /* includes SHBrowseForFolder */
+#include <shlobj.h> /* includes SHBrowseForFolder */
 
 /* These needed for compilation with VC++ 5.2 */
 #ifndef BIF_EDITBOX
@@ -48,20 +48,20 @@
  * to pass data between it and its callback. Unqiue to Winodws platform.
  */
 typedef struct ChooseDirData {
-   TCHAR utfInitDir[MAX_PATH];       /* Initial folder to use */
-   TCHAR utfRetDir[MAX_PATH];        /* Returned folder to use */
-   Tcl_Interp *interp;
-   int mustExist;                    /* true if file must exist to return from
+    TCHAR utfInitDir[MAX_PATH]; /* Initial folder to use */
+    TCHAR utfRetDir[MAX_PATH];  /* Returned folder to use */
+    Tcl_Interp *interp;
+    int mustExist; /* true if file must exist to return from
 				      * callback */
 } CHOOSEDIRDATA;
 #endif
 
 typedef struct ThreadSpecificData {
-    int debugFlag;            /* Flags whether we should output debugging
+    int debugFlag;           /* Flags whether we should output debugging
 			       * information while displaying a builtin
 			       * dialog. */
-    Tcl_Interp *debugInterp;  /* Interpreter to used for debugging. */
-    UINT WM_LBSELCHANGED;     /* Holds a registered windows event used for
+    Tcl_Interp *debugInterp; /* Interpreter to used for debugging. */
+    UINT WM_LBSELCHANGED;    /* Holds a registered windows event used for
 			       * communicating between the Directory
 			       * Chooser dialog and its hook proc. */
 } ThreadSpecificData;
@@ -72,47 +72,36 @@ static Tcl_ThreadDataKey dataKey;
  * arguments and return results.
  */
 
-static const TkStateMap iconMap[] = {
-    {MB_ICONERROR,		"error"},
-    {MB_ICONINFORMATION,	"info"},
-    {MB_ICONQUESTION,		"question"},
-    {MB_ICONWARNING,		"warning"},
-    {-1,			NULL}
-};
+static const TkStateMap iconMap[] = { { MB_ICONERROR, "error" },
+                                      { MB_ICONINFORMATION, "info" },
+                                      { MB_ICONQUESTION, "question" },
+                                      { MB_ICONWARNING, "warning" },
+                                      { -1, NULL } };
 
-static const TkStateMap typeMap[] = {
-    {MB_ABORTRETRYIGNORE,	"abortretryignore"},
-    {MB_OK, 			"ok"},
-    {MB_OKCANCEL,		"okcancel"},
-    {MB_RETRYCANCEL,		"retrycancel"},
-    {MB_YESNO,			"yesno"},
-    {MB_YESNOCANCEL,		"yesnocancel"},
-    {-1,			NULL}
-};
+static const TkStateMap typeMap[] = { { MB_ABORTRETRYIGNORE, "abortretryignore" },
+                                      { MB_OK, "ok" },
+                                      { MB_OKCANCEL, "okcancel" },
+                                      { MB_RETRYCANCEL, "retrycancel" },
+                                      { MB_YESNO, "yesno" },
+                                      { MB_YESNOCANCEL, "yesnocancel" },
+                                      { -1, NULL } };
 
-static const TkStateMap buttonMap[] = {
-    {IDABORT,			"abort"},
-    {IDRETRY,			"retry"},
-    {IDIGNORE,			"ignore"},
-    {IDOK,			"ok"},
-    {IDCANCEL,			"cancel"},
-    {IDNO,			"no"},
-    {IDYES,			"yes"},
-    {-1,			NULL}
-};
+static const TkStateMap buttonMap[] = { { IDABORT, "abort" },   { IDRETRY, "retry" },
+                                        { IDIGNORE, "ignore" }, { IDOK, "ok" },
+                                        { IDCANCEL, "cancel" }, { IDNO, "no" },
+                                        { IDYES, "yes" },       { -1, NULL } };
 
-static const int buttonFlagMap[] = {
-    MB_DEFBUTTON1, MB_DEFBUTTON2, MB_DEFBUTTON3, MB_DEFBUTTON4
-};
+static const int buttonFlagMap[] = { MB_DEFBUTTON1, MB_DEFBUTTON2, MB_DEFBUTTON3, MB_DEFBUTTON4 };
 
-static const struct {int type; int btnIds[3];} allowedTypes[] = {
-    {MB_ABORTRETRYIGNORE,	{IDABORT, IDRETRY,  IDIGNORE}},
-    {MB_OK, 			{IDOK,    -1,       -1      }},
-    {MB_OKCANCEL,		{IDOK,    IDCANCEL, -1      }},
-    {MB_RETRYCANCEL,		{IDRETRY, IDCANCEL, -1      }},
-    {MB_YESNO,			{IDYES,   IDNO,     -1      }},
-    {MB_YESNOCANCEL,		{IDYES,   IDNO,     IDCANCEL}}
-};
+static const struct {
+    int type;
+    int btnIds[3];
+} allowedTypes[] = { { MB_ABORTRETRYIGNORE, { IDABORT, IDRETRY, IDIGNORE } },
+                     { MB_OK, { IDOK, -1, -1 } },
+                     { MB_OKCANCEL, { IDOK, IDCANCEL, -1 } },
+                     { MB_RETRYCANCEL, { IDRETRY, IDCANCEL, -1 } },
+                     { MB_YESNO, { IDYES, IDNO, -1 } },
+                     { MB_YESNOCANCEL, { IDYES, IDNO, IDCANCEL } } };
 
 #define NUM_TYPES (sizeof(allowedTypes) / sizeof(allowedTypes[0]))
 
@@ -124,7 +113,7 @@ static const struct {int type; int btnIds[3];} allowedTypes[] = {
  * MAX_PATH == 260 on Win2K/NT, so *40 is ~10K.
  */
 
-#define TK_MULTI_MAX_PATH	(MAX_PATH*40)
+#define TK_MULTI_MAX_PATH (MAX_PATH * 40)
 
 /*
  * The following structure is used to pass information between the directory
@@ -132,21 +121,21 @@ static const struct {int type; int btnIds[3];} allowedTypes[] = {
  */
 
 typedef struct ChooseDir {
-    Tcl_Interp *interp;		/* Interp, used only if debug is turned on,
+    Tcl_Interp *interp;   /* Interp, used only if debug is turned on,
 				 * for setting the "tk_dialog" variable. */
-    int lastCtrl;		/* Used by hook proc to keep track of last
+    int lastCtrl;         /* Used by hook proc to keep track of last
 				 * control that had input focus, so when OK
 				 * is pressed we know whether to browse a
 				 * new directory or return. */
-    int lastIdx;		/* Last item that was selected in directory
+    int lastIdx;          /* Last item that was selected in directory
 				 * browser listbox. */
-    TCHAR path[MAX_PATH];	/* On return from choose directory dialog,
+    TCHAR path[MAX_PATH]; /* On return from choose directory dialog,
 				 * holds the selected path.  Cannot return
 				 * selected path in ofnPtr->lpstrFile because
 				 * the default dialog proc stores a '\0' in
 				 * it, since, of course, no _file_ was
 				 * selected. */
-    OPENFILENAME *ofnPtr;	/* pointer to the OFN structure */
+    OPENFILENAME *ofnPtr; /* pointer to the OFN structure */
 } ChooseDir;
 
 /*
@@ -154,27 +143,20 @@ typedef struct ChooseDir {
  */
 
 #ifdef USE_NEW_CHOOSEDIR
-static UINT APIENTRY	ChooseDirectoryValidateProc(HWND hdlg, UINT uMsg,
-			    LPARAM wParam, LPARAM lParam);
+static UINT APIENTRY ChooseDirectoryValidateProc(HWND hdlg, UINT uMsg, LPARAM wParam,
+                                                 LPARAM lParam);
 #else
-static UINT APIENTRY	ChooseDirectoryHookProc(HWND hdlg, UINT uMsg,
-			    WPARAM wParam, LPARAM lParam);
+static UINT APIENTRY ChooseDirectoryHookProc(HWND hdlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 #endif
-static UINT CALLBACK	ColorDlgHookProc(HWND hDlg, UINT uMsg, WPARAM wParam,
-			    LPARAM lParam);
-static int 		GetFileNameA(ClientData clientData,
-			    Tcl_Interp *interp, int objc,
-			    Tcl_Obj *CONST objv[], int isOpen);
-static int 		GetFileNameW(ClientData clientData,
-			    Tcl_Interp *interp, int objc,
-			    Tcl_Obj *CONST objv[], int isOpen);
-static int 		MakeFilter(Tcl_Interp *interp, char *string,
-			    Tcl_DString *dsPtr);
-static UINT APIENTRY	OFNHookProc(HWND hdlg, UINT uMsg, WPARAM wParam,
-			    LPARAM lParam);
-static UINT APIENTRY	OFNHookProcW(HWND hdlg, UINT uMsg, WPARAM wParam,
-			    LPARAM lParam);
-static void		SetTkDialog(ClientData clientData);
+static UINT CALLBACK ColorDlgHookProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
+static int GetFileNameA(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[],
+                        int isOpen);
+static int GetFileNameW(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[],
+                        int isOpen);
+static int MakeFilter(Tcl_Interp *interp, char *string, Tcl_DString *dsPtr);
+static UINT APIENTRY OFNHookProc(HWND hdlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
+static UINT APIENTRY OFNHookProcW(HWND hdlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
+static void SetTkDialog(ClientData clientData);
 
 /*
  *-------------------------------------------------------------------------
@@ -195,12 +177,10 @@ static void		SetTkDialog(ClientData clientData);
  *-------------------------------------------------------------------------
  */
 
-void
-TkWinDialogDebug(
-    int debug)
+void TkWinDialogDebug(int debug)
 {
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-            Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
 
     tsdPtr->debugFlag = debug;
 }
@@ -225,8 +205,7 @@ TkWinDialogDebug(
  *-------------------------------------------------------------------------
  */
 
-int
-Tk_ChooseColorObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+int Tk_ChooseColorObjCmd(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
     Tk_Window tkwin, parent;
     HWND hWnd;
@@ -234,86 +213,85 @@ Tk_ChooseColorObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_O
     CHOOSECOLOR chooseColor;
     static int inited = 0;
     static COLORREF dwCustColors[16];
-    static long oldColor;		/* the color selected last time */
-    static CONST char *optionStrings[] = {
-	"-initialcolor", "-parent", "-title", NULL
-    };
+    static long oldColor; /* the color selected last time */
+    static CONST char *optionStrings[] = { "-initialcolor", "-parent", "-title", NULL };
     enum options {
-	COLOR_INITIAL, COLOR_PARENT, COLOR_TITLE
+        COLOR_INITIAL,
+        COLOR_PARENT,
+        COLOR_TITLE
     };
 
     result = TCL_OK;
     if (inited == 0) {
-	/*
+        /*
 	 * dwCustColors stores the custom color which the user can
 	 * modify. We store these colors in a static array so that the next
 	 * time the color dialog pops up, the same set of custom colors
 	 * remain in the dialog.
 	 */
-	for (i = 0; i < 16; i++) {
-	    dwCustColors[i] = RGB(255-i * 10, i, i * 10);
-	}
-	oldColor = RGB(0xa0, 0xa0, 0xa0);
-	inited = 1;
+        for (i = 0; i < 16; i++) {
+            dwCustColors[i] = RGB(255 - i * 10, i, i * 10);
+        }
+        oldColor = RGB(0xa0, 0xa0, 0xa0);
+        inited = 1;
     }
 
-    tkwin = (Tk_Window) clientData;
+    tkwin = (Tk_Window)clientData;
 
-    parent			= tkwin;
-    chooseColor.lStructSize	= sizeof(CHOOSECOLOR);
-    chooseColor.hwndOwner	= NULL;
-    chooseColor.hInstance	= NULL;
-    chooseColor.rgbResult	= oldColor;
-    chooseColor.lpCustColors	= dwCustColors;
-    chooseColor.Flags		= CC_RGBINIT | CC_FULLOPEN | CC_ENABLEHOOK;
-    chooseColor.lCustData	= (LPARAM) NULL;
-    chooseColor.lpfnHook	= (LPOFNHOOKPROC) ColorDlgHookProc;
-    chooseColor.lpTemplateName	= (LPTSTR) interp;
+    parent = tkwin;
+    chooseColor.lStructSize = sizeof(CHOOSECOLOR);
+    chooseColor.hwndOwner = NULL;
+    chooseColor.hInstance = NULL;
+    chooseColor.rgbResult = oldColor;
+    chooseColor.lpCustColors = dwCustColors;
+    chooseColor.Flags = CC_RGBINIT | CC_FULLOPEN | CC_ENABLEHOOK;
+    chooseColor.lCustData = (LPARAM)NULL;
+    chooseColor.lpfnHook = (LPOFNHOOKPROC)ColorDlgHookProc;
+    chooseColor.lpTemplateName = (LPTSTR)interp;
 
     for (i = 1; i < objc; i += 2) {
-	int index;
-	char *string;
-	Tcl_Obj *optionPtr, *valuePtr;
+        int index;
+        char *string;
+        Tcl_Obj *optionPtr, *valuePtr;
 
-	optionPtr = objv[i];
-	valuePtr = objv[i + 1];
+        optionPtr = objv[i];
+        valuePtr = objv[i + 1];
 
-	if (Tcl_GetIndexFromObj(interp, optionPtr, optionStrings, "option",
-		TCL_EXACT, &index) != TCL_OK) {
-	    return TCL_ERROR;
-	}
-	if (i + 1 == objc) {
-	    string = Tcl_GetStringFromObj(optionPtr, NULL);
-	    Tcl_AppendResult(interp, "value for \"", string, "\" missing",
-		    (char *) NULL);
-	    return TCL_ERROR;
-	}
+        if (Tcl_GetIndexFromObj(interp, optionPtr, optionStrings, "option", TCL_EXACT, &index) !=
+            TCL_OK) {
+            return TCL_ERROR;
+        }
+        if (i + 1 == objc) {
+            string = Tcl_GetStringFromObj(optionPtr, NULL);
+            Tcl_AppendResult(interp, "value for \"", string, "\" missing", (char *)NULL);
+            return TCL_ERROR;
+        }
 
-	string = Tcl_GetStringFromObj(valuePtr, NULL);
-	switch ((enum options) index) {
-	    case COLOR_INITIAL: {
-		XColor *colorPtr;
+        string = Tcl_GetStringFromObj(valuePtr, NULL);
+        switch ((enum options)index) {
+        case COLOR_INITIAL: {
+            XColor *colorPtr;
 
-		colorPtr = Tk_GetColor(interp, tkwin, string);
-		if (colorPtr == NULL) {
-		    return TCL_ERROR;
-		}
-		chooseColor.rgbResult = RGB(colorPtr->red / 0x100,
-			colorPtr->green / 0x100, colorPtr->blue / 0x100);
-		break;
-	    }
-	    case COLOR_PARENT: {
-		parent = Tk_NameToWindow(interp, string, tkwin);
-		if (parent == NULL) {
-		    return TCL_ERROR;
-		}
-		break;
-	    }
-	    case COLOR_TITLE: {
-		chooseColor.lCustData = (LPARAM) string;
-		break;
-	    }
-	}
+            colorPtr = Tk_GetColor(interp, tkwin, string);
+            if (colorPtr == NULL) {
+                return TCL_ERROR;
+            }
+            chooseColor.rgbResult =
+                RGB(colorPtr->red / 0x100, colorPtr->green / 0x100, colorPtr->blue / 0x100);
+            break;
+        }
+        case COLOR_PARENT: {
+            parent = Tk_NameToWindow(interp, string, tkwin);
+            if (parent == NULL) {
+                return TCL_ERROR;
+            }
+            break;
+        }
+        case COLOR_TITLE: {
+            chooseColor.lCustData = (LPARAM)string;
+            break;
+        }
+        }
     }
 
     Tk_MakeWindowExist(parent);
@@ -323,7 +301,7 @@ Tk_ChooseColorObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_O
 
     oldMode = Tcl_SetServiceMode(TCL_SERVICE_ALL);
     winCode = ChooseColor(&chooseColor);
-    (void) Tcl_SetServiceMode(oldMode);
+    (void)Tcl_SetServiceMode(oldMode);
 
     /*
      * Ensure that hWnd is enabled, because it can happen that we
@@ -344,18 +322,16 @@ Tk_ChooseColorObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_O
      */
 
     if (winCode) {
-	/*
+        /*
 	 * User has selected a color
 	 */
-	char color[100];
+        char color[100];
 
-	sprintf(color, "#%02x%02x%02x",
-		GetRValue(chooseColor.rgbResult),
-	        GetGValue(chooseColor.rgbResult),
-		GetBValue(chooseColor.rgbResult));
+        sprintf(color, "#%02x%02x%02x", GetRValue(chooseColor.rgbResult),
+                GetGValue(chooseColor.rgbResult), GetBValue(chooseColor.rgbResult));
         Tcl_AppendResult(interp, color, NULL);
-	oldColor = chooseColor.rgbResult;
-	result = TCL_OK;
+        oldColor = chooseColor.rgbResult;
+        result = TCL_OK;
     }
 
     return result;
@@ -379,35 +355,33 @@ Tk_ChooseColorObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_O
  *----------------------------------------------------------------------
  */
 
-static UINT CALLBACK
-ColorDlgHookProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
+static UINT CALLBACK ColorDlgHookProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-            Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
 
     switch (uMsg) {
-	case WM_INITDIALOG: {
-	    const char *title;
-	    CHOOSECOLOR *ccPtr;
-	    Tcl_DString ds;
+    case WM_INITDIALOG: {
+        const char *title;
+        CHOOSECOLOR *ccPtr;
+        Tcl_DString ds;
 
-	    /*
+        /*
 	     * Set the title string of the dialog.
 	     */
 
-	    ccPtr = (CHOOSECOLOR *) lParam;
-	    title = (const char *) ccPtr->lCustData;
-	    if ((title != NULL) && (title[0] != '\0')) {
-		(*tkWinProcs->setWindowText)(hDlg,
-			Tcl_WinUtfToTChar(title, -1, &ds));
-		Tcl_DStringFree(&ds);
-	    }
-	    if (tsdPtr->debugFlag) {
-		tsdPtr->debugInterp = (Tcl_Interp *) ccPtr->lpTemplateName;
-		Tcl_DoWhenIdle(SetTkDialog, (ClientData) hDlg);
-	    }
-	    return TRUE;
-	}
+        ccPtr = (CHOOSECOLOR *)lParam;
+        title = (const char *)ccPtr->lCustData;
+        if ((title != NULL) && (title[0] != '\0')) {
+            (*tkWinProcs->setWindowText)(hDlg, Tcl_WinUtfToTChar(title, -1, &ds));
+            Tcl_DStringFree(&ds);
+        }
+        if (tsdPtr->debugFlag) {
+            tsdPtr->debugInterp = (Tcl_Interp *)ccPtr->lpTemplateName;
+            Tcl_DoWhenIdle(SetTkDialog, (ClientData)hDlg);
+        }
+        return TRUE;
+    }
     }
     return FALSE;
 }
@@ -430,13 +404,12 @@ ColorDlgHookProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
  *----------------------------------------------------------------------
  */
 
-int
-Tk_GetOpenFileObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+int Tk_GetOpenFileObjCmd(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
     if (TkWinGetPlatformId() == VER_PLATFORM_WIN32_NT) {
-	return GetFileNameW(clientData, interp, objc, objv, 1);
+        return GetFileNameW(clientData, interp, objc, objv, 1);
     } else {
-	return GetFileNameA(clientData, interp, objc, objv, 1);
+        return GetFileNameA(clientData, interp, objc, objv, 1);
     }
 }
 
@@ -457,13 +430,12 @@ Tk_GetOpenFileObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_O
  *----------------------------------------------------------------------
  */
 
-int
-Tk_GetSaveFileObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+int Tk_GetSaveFileObjCmd(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
     if (TkWinGetPlatformId() == VER_PLATFORM_WIN32_NT) {
-	return GetFileNameW(clientData, interp, objc, objv, 0);
+        return GetFileNameW(clientData, interp, objc, objv, 0);
     } else {
-	return GetFileNameA(clientData, interp, objc, objv, 0);
+        return GetFileNameA(clientData, interp, objc, objv, 0);
     }
 }
 
@@ -483,8 +455,8 @@ Tk_GetSaveFileObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_O
  *----------------------------------------------------------------------
  */
 
-static int
-GetFileNameW(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[], int open)
+static int GetFileNameW(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[],
+                        int open)
 {
     OPENFILENAMEW ofn;
     WCHAR file[TK_MULTI_MAX_PATH];
@@ -495,21 +467,25 @@ GetFileNameW(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONS
     Tcl_DString utfFilterString, utfDirString;
     Tcl_DString extString, filterString, dirString, titleString;
     Tcl_Encoding unicodeEncoding = TkWinGetUnicodeEncoding();
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-            Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
     static CONST char *saveOptionStrings[] = {
-	"-defaultextension", "-filetypes", "-initialdir", "-initialfile",
-	"-parent", "-title", NULL
+        "-defaultextension", "-filetypes", "-initialdir", "-initialfile", "-parent", "-title", NULL
     };
     static CONST char *openOptionStrings[] = {
-	"-defaultextension", "-filetypes", "-initialdir", "-initialfile",
-	"-multiple", "-parent", "-title", NULL
+        "-defaultextension", "-filetypes", "-initialdir", "-initialfile",
+        "-multiple",         "-parent",    "-title",      NULL
     };
     CONST char **optionStrings;
 
     enum options {
-	FILE_DEFAULT,	FILE_TYPES,	FILE_INITDIR,	FILE_INITFILE,
-	FILE_MULTIPLE,	FILE_PARENT,	FILE_TITLE
+        FILE_DEFAULT,
+        FILE_TYPES,
+        FILE_INITDIR,
+        FILE_INITFILE,
+        FILE_MULTIPLE,
+        FILE_PARENT,
+        FILE_TITLE
     };
 
     result = TCL_ERROR;
@@ -523,28 +499,27 @@ GetFileNameW(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONS
     filter = NULL;
     Tcl_DStringInit(&utfFilterString);
     Tcl_DStringInit(&utfDirString);
-    tkwin = (Tk_Window) clientData;
+    tkwin = (Tk_Window)clientData;
     title = NULL;
 
     if (open) {
-	optionStrings = openOptionStrings;
+        optionStrings = openOptionStrings;
     } else {
-	optionStrings = saveOptionStrings;
+        optionStrings = saveOptionStrings;
     }
 
     for (i = 1; i < objc; i += 2) {
-	int index;
-	char *string;
-	Tcl_Obj *optionPtr, *valuePtr;
+        int index;
+        char *string;
+        Tcl_Obj *optionPtr, *valuePtr;
 
-	optionPtr = objv[i];
-	valuePtr = objv[i + 1];
+        optionPtr = objv[i];
+        valuePtr = objv[i + 1];
 
-	if (Tcl_GetIndexFromObj(interp, optionPtr, optionStrings,
-		"option", 0, &index) != TCL_OK) {
-	    goto end;
-	}
-	/*
+        if (Tcl_GetIndexFromObj(interp, optionPtr, optionStrings, "option", 0, &index) != TCL_OK) {
+            goto end;
+        }
+        /*
 	 * We want to maximize code sharing between the open and save file
 	 * dialog implementations; in particular, the switch statement below.
 	 * We use different sets of option strings from the GetIndexFromObj
@@ -555,151 +530,141 @@ GetFileNameW(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONS
 	 * dialog, we have to increment the index, so that it matches the
 	 * open file dialog enumeration.
 	 */
-	if (!open && index >= FILE_MULTIPLE) {
-	    index++;
-	}
-	if (i + 1 == objc) {
-	    string = Tcl_GetStringFromObj(optionPtr, NULL);
-	    Tcl_AppendResult(interp, "value for \"", string, "\" missing",
-		    (char *) NULL);
-	    goto end;
-	}
+        if (!open && index >= FILE_MULTIPLE) {
+            index++;
+        }
+        if (i + 1 == objc) {
+            string = Tcl_GetStringFromObj(optionPtr, NULL);
+            Tcl_AppendResult(interp, "value for \"", string, "\" missing", (char *)NULL);
+            goto end;
+        }
 
-	string = Tcl_GetStringFromObj(valuePtr, NULL);
-	switch ((enum options) index) {
-	    case FILE_DEFAULT: {
-		if (string[0] == '.') {
-		    string++;
-		}
-		extension = string;
-		break;
-	    }
-	    case FILE_TYPES: {
-		Tcl_DStringFree(&utfFilterString);
-		if (MakeFilter(interp, string, &utfFilterString) != TCL_OK) {
-		    goto end;
-		}
-		filter = Tcl_DStringValue(&utfFilterString);
-		break;
-	    }
-	    case FILE_INITDIR: {
-		Tcl_DStringFree(&utfDirString);
-		if (Tcl_TranslateFileName(interp, string,
-			&utfDirString) == NULL) {
-		    goto end;
-		}
-		break;
-	    }
-	    case FILE_INITFILE: {
-		Tcl_DString ds;
+        string = Tcl_GetStringFromObj(valuePtr, NULL);
+        switch ((enum options)index) {
+        case FILE_DEFAULT: {
+            if (string[0] == '.') {
+                string++;
+            }
+            extension = string;
+            break;
+        }
+        case FILE_TYPES: {
+            Tcl_DStringFree(&utfFilterString);
+            if (MakeFilter(interp, string, &utfFilterString) != TCL_OK) {
+                goto end;
+            }
+            filter = Tcl_DStringValue(&utfFilterString);
+            break;
+        }
+        case FILE_INITDIR: {
+            Tcl_DStringFree(&utfDirString);
+            if (Tcl_TranslateFileName(interp, string, &utfDirString) == NULL) {
+                goto end;
+            }
+            break;
+        }
+        case FILE_INITFILE: {
+            Tcl_DString ds;
 
-		if (Tcl_TranslateFileName(interp, string, &ds) == NULL) {
-		    goto end;
-		}
-		Tcl_UtfToExternal(NULL, unicodeEncoding, Tcl_DStringValue(&ds),
-			Tcl_DStringLength(&ds), 0, NULL, (char *) file,
-			sizeof(file), NULL, NULL, NULL);
-		break;
-	    }
-	    case FILE_MULTIPLE: {
-		if (Tcl_GetBooleanFromObj(interp, valuePtr,
-			&multi) != TCL_OK) {
-		    return TCL_ERROR;
-		}
-		break;
-	    }
-	    case FILE_PARENT: {
-		tkwin = Tk_NameToWindow(interp, string, tkwin);
-		if (tkwin == NULL) {
-		    goto end;
-		}
-		break;
-	    }
-	    case FILE_TITLE: {
-		title = string;
-		break;
-	    }
-	}
+            if (Tcl_TranslateFileName(interp, string, &ds) == NULL) {
+                goto end;
+            }
+            Tcl_UtfToExternal(NULL, unicodeEncoding, Tcl_DStringValue(&ds), Tcl_DStringLength(&ds),
+                              0, NULL, (char *)file, sizeof(file), NULL, NULL, NULL);
+            break;
+        }
+        case FILE_MULTIPLE: {
+            if (Tcl_GetBooleanFromObj(interp, valuePtr, &multi) != TCL_OK) {
+                return TCL_ERROR;
+            }
+            break;
+        }
+        case FILE_PARENT: {
+            tkwin = Tk_NameToWindow(interp, string, tkwin);
+            if (tkwin == NULL) {
+                goto end;
+            }
+            break;
+        }
+        case FILE_TITLE: {
+            title = string;
+            break;
+        }
+        }
     }
 
     if (filter == NULL) {
-	if (MakeFilter(interp, "", &utfFilterString) != TCL_OK) {
-	    goto end;
-	}
+        if (MakeFilter(interp, "", &utfFilterString) != TCL_OK) {
+            goto end;
+        }
     }
 
     Tk_MakeWindowExist(tkwin);
     hWnd = Tk_GetHWND(Tk_WindowId(tkwin));
 
     ZeroMemory(&ofn, sizeof(OPENFILENAMEW));
-    ofn.lStructSize		= sizeof(OPENFILENAMEW);
-    ofn.hwndOwner		= hWnd;
+    ofn.lStructSize = sizeof(OPENFILENAMEW);
+    ofn.hwndOwner = hWnd;
 #ifdef _WIN64
-    ofn.hInstance		= (HINSTANCE) GetWindowLongPtr(ofn.hwndOwner,
-					GWLP_HINSTANCE);
+    ofn.hInstance = (HINSTANCE)GetWindowLongPtr(ofn.hwndOwner, GWLP_HINSTANCE);
 #else
-    ofn.hInstance		= (HINSTANCE) GetWindowLong(ofn.hwndOwner,
-					GWL_HINSTANCE);
+    ofn.hInstance = (HINSTANCE)GetWindowLong(ofn.hwndOwner, GWL_HINSTANCE);
 #endif
-    ofn.lpstrFile		= (WCHAR *) file;
-    ofn.nMaxFile		= TK_MULTI_MAX_PATH;
-    ofn.Flags			= OFN_HIDEREADONLY | OFN_PATHMUSTEXIST
-				  | OFN_NOCHANGEDIR | OFN_EXPLORER;
-    ofn.lpfnHook		= (LPOFNHOOKPROC) OFNHookProcW;
-    ofn.lCustData		= (LPARAM) interp;
+    ofn.lpstrFile = (WCHAR *)file;
+    ofn.nMaxFile = TK_MULTI_MAX_PATH;
+    ofn.Flags = OFN_HIDEREADONLY | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR | OFN_EXPLORER;
+    ofn.lpfnHook = (LPOFNHOOKPROC)OFNHookProcW;
+    ofn.lCustData = (LPARAM)interp;
 
     if (open != 0) {
-	ofn.Flags |= OFN_FILEMUSTEXIST;
+        ofn.Flags |= OFN_FILEMUSTEXIST;
     } else {
-	ofn.Flags |= OFN_OVERWRITEPROMPT;
+        ofn.Flags |= OFN_OVERWRITEPROMPT;
     }
 
     if (tsdPtr->debugFlag != 0) {
-	ofn.Flags |= OFN_ENABLEHOOK;
+        ofn.Flags |= OFN_ENABLEHOOK;
     }
 
     if (multi != 0) {
-	ofn.Flags |= OFN_ALLOWMULTISELECT;
+        ofn.Flags |= OFN_ALLOWMULTISELECT;
     }
 
     if (extension != NULL) {
-	Tcl_UtfToExternalDString(unicodeEncoding, extension, -1, &extString);
-	ofn.lpstrDefExt = (WCHAR *) Tcl_DStringValue(&extString);
+        Tcl_UtfToExternalDString(unicodeEncoding, extension, -1, &extString);
+        ofn.lpstrDefExt = (WCHAR *)Tcl_DStringValue(&extString);
     }
 
-    Tcl_UtfToExternalDString(unicodeEncoding,
-	    Tcl_DStringValue(&utfFilterString),
-	    Tcl_DStringLength(&utfFilterString), &filterString);
-    ofn.lpstrFilter = (WCHAR *) Tcl_DStringValue(&filterString);
+    Tcl_UtfToExternalDString(unicodeEncoding, Tcl_DStringValue(&utfFilterString),
+                             Tcl_DStringLength(&utfFilterString), &filterString);
+    ofn.lpstrFilter = (WCHAR *)Tcl_DStringValue(&filterString);
 
     if (Tcl_DStringValue(&utfDirString)[0] != '\0') {
-	Tcl_UtfToExternalDString(unicodeEncoding,
-		Tcl_DStringValue(&utfDirString),
-		Tcl_DStringLength(&utfDirString), &dirString);
+        Tcl_UtfToExternalDString(unicodeEncoding, Tcl_DStringValue(&utfDirString),
+                                 Tcl_DStringLength(&utfDirString), &dirString);
     } else {
-	/*
+        /*
 	 * NT 5.0 changed the meaning of lpstrInitialDir, so we have
 	 * to ensure that we set the [pwd] if the user didn't specify
 	 * anything else.
 	 */
-	Tcl_DString cwd;
+        Tcl_DString cwd;
 
-	Tcl_DStringFree(&utfDirString);
-	if ((Tcl_GetCwd(interp, &utfDirString) == (char *) NULL) ||
-		(Tcl_TranslateFileName(interp,
-			Tcl_DStringValue(&utfDirString), &cwd) == NULL)) {
-	    Tcl_ResetResult(interp);
-	} else {
-	    Tcl_UtfToExternalDString(unicodeEncoding, Tcl_DStringValue(&cwd),
-		    Tcl_DStringLength(&cwd), &dirString);
-	}
-	Tcl_DStringFree(&cwd);
+        Tcl_DStringFree(&utfDirString);
+        if ((Tcl_GetCwd(interp, &utfDirString) == (char *)NULL) ||
+            (Tcl_TranslateFileName(interp, Tcl_DStringValue(&utfDirString), &cwd) == NULL)) {
+            Tcl_ResetResult(interp);
+        } else {
+            Tcl_UtfToExternalDString(unicodeEncoding, Tcl_DStringValue(&cwd),
+                                     Tcl_DStringLength(&cwd), &dirString);
+        }
+        Tcl_DStringFree(&cwd);
     }
-    ofn.lpstrInitialDir = (WCHAR *) Tcl_DStringValue(&dirString);
+    ofn.lpstrInitialDir = (WCHAR *)Tcl_DStringValue(&dirString);
 
     if (title != NULL) {
-	Tcl_UtfToExternalDString(unicodeEncoding, title, -1, &titleString);
-	ofn.lpstrTitle = (WCHAR *) Tcl_DStringValue(&titleString);
+        Tcl_UtfToExternalDString(unicodeEncoding, title, -1, &titleString);
+        ofn.lpstrTitle = (WCHAR *)Tcl_DStringValue(&titleString);
     }
 
     /*
@@ -708,9 +673,9 @@ GetFileNameW(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONS
 
     oldMode = Tcl_SetServiceMode(TCL_SERVICE_ALL);
     if (open != 0) {
-	winCode = GetOpenFileNameW(&ofn);
+        winCode = GetOpenFileNameW(&ofn);
     } else {
-	winCode = GetSaveFileNameW(&ofn);
+        winCode = GetSaveFileNameW(&ofn);
     }
     Tcl_SetServiceMode(oldMode);
 
@@ -733,96 +698,93 @@ GetFileNameW(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONS
      */
 
     if (winCode != 0) {
-	if (ofn.Flags & OFN_ALLOWMULTISELECT) {
+        if (ofn.Flags & OFN_ALLOWMULTISELECT) {
             /*
 	     * The result in custData->szFile contains many items,
 	     * separated with null characters.  It is terminated with
 	     * two nulls in a row.  The first element is the directory
 	     * path.
 	     */
-	    char *dir;
-	    char *p;
-	    char *file;
-	    WCHAR *files;
-	    Tcl_DString ds;
-	    Tcl_DString fullname, filename;
-	    Tcl_Obj *returnList;
-	    int count = 0;
+            char *dir;
+            char *p;
+            char *file;
+            WCHAR *files;
+            Tcl_DString ds;
+            Tcl_DString fullname, filename;
+            Tcl_Obj *returnList;
+            int count = 0;
 
-	    returnList = Tcl_NewObj();
-	    Tcl_IncrRefCount(returnList);
+            returnList = Tcl_NewObj();
+            Tcl_IncrRefCount(returnList);
 
-	    files = ofn.lpstrFile;
-	    Tcl_ExternalToUtfDString(unicodeEncoding, (char *) files, -1, &ds);
+            files = ofn.lpstrFile;
+            Tcl_ExternalToUtfDString(unicodeEncoding, (char *)files, -1, &ds);
 
-	    /* Get directory */
-	    dir = Tcl_DStringValue(&ds);
-	    for (p = dir; p && *p; p++) {
-		/*
+            /* Get directory */
+            dir = Tcl_DStringValue(&ds);
+            for (p = dir; p && *p; p++) {
+                /*
 		 * Change the pathname to the Tcl "normalized" pathname, where
 		 * back slashes are used instead of forward slashes
 		 */
-		if (*p == '\\') {
-		    *p = '/';
-		}
-	    }
+                if (*p == '\\') {
+                    *p = '/';
+                }
+            }
 
-	    while (*files != '\0') {
-		while (*files != '\0') {
-		    files++;
-		}
-		files++;
-		if (*files != '\0') {
-		    count++;
-		    Tcl_ExternalToUtfDString(unicodeEncoding,
-			    (char *)files, -1, &filename);
-		    file = Tcl_DStringValue(&filename);
-		    for (p = file; *p != '\0'; p++) {
-			if (*p == '\\') {
-			    *p = '/';
-			}
-		    }
-		    Tcl_DStringInit(&fullname);
-		    Tcl_DStringAppend(&fullname, dir, -1);
-		    Tcl_DStringAppend(&fullname, "/", -1);
-		    Tcl_DStringAppend(&fullname, file, -1);
-		    Tcl_ListObjAppendElement(interp, returnList,
-			    Tcl_NewStringObj(Tcl_DStringValue(&fullname), -1));
-		    Tcl_DStringFree(&fullname);
-		    Tcl_DStringFree(&filename);
-		}
-	    }
-	    if (count == 0) {
-		/*
+            while (*files != '\0') {
+                while (*files != '\0') {
+                    files++;
+                }
+                files++;
+                if (*files != '\0') {
+                    count++;
+                    Tcl_ExternalToUtfDString(unicodeEncoding, (char *)files, -1, &filename);
+                    file = Tcl_DStringValue(&filename);
+                    for (p = file; *p != '\0'; p++) {
+                        if (*p == '\\') {
+                            *p = '/';
+                        }
+                    }
+                    Tcl_DStringInit(&fullname);
+                    Tcl_DStringAppend(&fullname, dir, -1);
+                    Tcl_DStringAppend(&fullname, "/", -1);
+                    Tcl_DStringAppend(&fullname, file, -1);
+                    Tcl_ListObjAppendElement(interp, returnList,
+                                             Tcl_NewStringObj(Tcl_DStringValue(&fullname), -1));
+                    Tcl_DStringFree(&fullname);
+                    Tcl_DStringFree(&filename);
+                }
+            }
+            if (count == 0) {
+                /*
 		 * Only one file was returned.
 		 */
-		Tcl_ListObjAppendElement(interp, returnList,
-			Tcl_NewStringObj(dir, -1));
-	    }
-	    Tcl_SetObjResult(interp, returnList);
-	    Tcl_DecrRefCount(returnList);
-	    Tcl_DStringFree(&ds);
-	} else {
-	    char *p;
-	    Tcl_DString ds;
+                Tcl_ListObjAppendElement(interp, returnList, Tcl_NewStringObj(dir, -1));
+            }
+            Tcl_SetObjResult(interp, returnList);
+            Tcl_DecrRefCount(returnList);
+            Tcl_DStringFree(&ds);
+        } else {
+            char *p;
+            Tcl_DString ds;
 
-	    Tcl_ExternalToUtfDString(unicodeEncoding,
-		    (char *) ofn.lpstrFile, -1, &ds);
-	    for (p = Tcl_DStringValue(&ds); *p != '\0'; p++) {
-		/*
+            Tcl_ExternalToUtfDString(unicodeEncoding, (char *)ofn.lpstrFile, -1, &ds);
+            for (p = Tcl_DStringValue(&ds); *p != '\0'; p++) {
+                /*
 		 * Change the pathname to the Tcl "normalized" pathname, where
 		 * back slashes are used instead of forward slashes
 		 */
-		if (*p == '\\') {
-		    *p = '/';
-		}
-	    }
-	    Tcl_AppendResult(interp, Tcl_DStringValue(&ds), NULL);
-	    Tcl_DStringFree(&ds);
-	}
-	result = TCL_OK;
+                if (*p == '\\') {
+                    *p = '/';
+                }
+            }
+            Tcl_AppendResult(interp, Tcl_DStringValue(&ds), NULL);
+            Tcl_DStringFree(&ds);
+        }
+        result = TCL_OK;
     } else {
-	/*
+        /*
 	 * Use the CommDlgExtendedError() function to retrieve the error code.
 	 * This function can return one of about two dozen codes; most of
 	 * these indicate some sort of gross system failure (insufficient
@@ -834,41 +796,40 @@ GetFileNameW(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONS
 	 * really do anything about it when it happens.
 	 */
 
-	if (CommDlgExtendedError() == FNERR_INVALIDFILENAME) {
-	    char *p;
-	    Tcl_DString ds;
+        if (CommDlgExtendedError() == FNERR_INVALIDFILENAME) {
+            char *p;
+            Tcl_DString ds;
 
-	    Tcl_ExternalToUtfDString(unicodeEncoding,
-		    (char *) ofn.lpstrFile, -1, &ds);
-	    for (p = Tcl_DStringValue(&ds); *p != '\0'; p++) {
-		/*
+            Tcl_ExternalToUtfDString(unicodeEncoding, (char *)ofn.lpstrFile, -1, &ds);
+            for (p = Tcl_DStringValue(&ds); *p != '\0'; p++) {
+                /*
 		 * Change the pathname to the Tcl "normalized" pathname,
 		 * where back slashes are used instead of forward slashes
 		 */
-		if (*p == '\\') {
-		    *p = '/';
-		}
-	    }
-	    Tcl_SetResult(interp, "invalid filename \"", TCL_STATIC);
-	    Tcl_AppendResult(interp, Tcl_DStringValue(&ds), "\"", NULL);
-	    Tcl_DStringFree(&ds);
-	} else {
-	    result = TCL_OK;
-	}
+                if (*p == '\\') {
+                    *p = '/';
+                }
+            }
+            Tcl_SetResult(interp, "invalid filename \"", TCL_STATIC);
+            Tcl_AppendResult(interp, Tcl_DStringValue(&ds), "\"", NULL);
+            Tcl_DStringFree(&ds);
+        } else {
+            result = TCL_OK;
+        }
     }
 
     if (ofn.lpstrTitle != NULL) {
-	Tcl_DStringFree(&titleString);
+        Tcl_DStringFree(&titleString);
     }
     if (ofn.lpstrInitialDir != NULL) {
-	Tcl_DStringFree(&dirString);
+        Tcl_DStringFree(&dirString);
     }
     Tcl_DStringFree(&filterString);
     if (ofn.lpstrDefExt != NULL) {
-	Tcl_DStringFree(&extString);
+        Tcl_DStringFree(&extString);
     }
 
-    end:
+end:
     Tcl_DStringFree(&utfDirString);
     Tcl_DStringFree(&utfFilterString);
 
@@ -893,25 +854,23 @@ GetFileNameW(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONS
  *-------------------------------------------------------------------------
  */
 
-static UINT APIENTRY
-OFNHookProcW(
-    HWND hdlg,		// handle to child dialog window
-    UINT uMsg,		// message identifier
-    WPARAM wParam,	// message parameter
-    LPARAM lParam) 	// message parameter
+static UINT APIENTRY OFNHookProcW(HWND hdlg,     // handle to child dialog window
+                                  UINT uMsg,     // message identifier
+                                  WPARAM wParam, // message parameter
+                                  LPARAM lParam) // message parameter
 {
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-            Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
     OPENFILENAMEW *ofnPtr;
 
     if (uMsg == WM_INITDIALOG) {
 #ifdef _WIN64
-	SetWindowLongPtr(hdlg, GWLP_USERDATA, lParam);
+        SetWindowLongPtr(hdlg, GWLP_USERDATA, lParam);
 #else
-	SetWindowLong(hdlg, GWL_USERDATA, lParam);
+        SetWindowLong(hdlg, GWL_USERDATA, lParam);
 #endif
     } else if (uMsg == WM_WINDOWPOSCHANGED) {
-	/*
+        /*
 	 * This message is delivered at the right time to enable Tk
 	 * to set the debug information.  Unhooks itself so it
 	 * won't set the debug information every time it gets a
@@ -919,20 +878,20 @@ OFNHookProcW(
 	 */
 
 #ifdef _WIN64
-        ofnPtr = (OPENFILENAMEW *) GetWindowLongPtr(hdlg, GWLP_USERDATA);
+        ofnPtr = (OPENFILENAMEW *)GetWindowLongPtr(hdlg, GWLP_USERDATA);
 #else
-        ofnPtr = (OPENFILENAMEW *) GetWindowLong(hdlg, GWL_USERDATA);
+        ofnPtr = (OPENFILENAMEW *)GetWindowLong(hdlg, GWL_USERDATA);
 #endif
-	if (ofnPtr != NULL) {
-	    hdlg = GetParent(hdlg);
-	    tsdPtr->debugInterp = (Tcl_Interp *) ofnPtr->lCustData;
-	    Tcl_DoWhenIdle(SetTkDialog, (ClientData) hdlg);
+        if (ofnPtr != NULL) {
+            hdlg = GetParent(hdlg);
+            tsdPtr->debugInterp = (Tcl_Interp *)ofnPtr->lCustData;
+            Tcl_DoWhenIdle(SetTkDialog, (ClientData)hdlg);
 #ifdef _WIN64
-	    SetWindowLongPtr(hdlg, GWLP_USERDATA, (LPARAM) NULL);
+            SetWindowLongPtr(hdlg, GWLP_USERDATA, (LPARAM)NULL);
 #else
-	    SetWindowLong(hdlg, GWL_USERDATA, (LPARAM) NULL);
+            SetWindowLong(hdlg, GWL_USERDATA, (LPARAM)NULL);
 #endif
-	}
+        }
     }
     return 0;
 }
@@ -953,8 +912,8 @@ OFNHookProcW(
  *----------------------------------------------------------------------
  */
 
-static int
-GetFileNameA(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[], int open)
+static int GetFileNameA(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[],
+                        int open)
 {
     OPENFILENAME ofn;
     TCHAR file[TK_MULTI_MAX_PATH], savePath[MAX_PATH];
@@ -964,21 +923,25 @@ GetFileNameA(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONS
     HWND hWnd;
     Tcl_DString utfFilterString, utfDirString;
     Tcl_DString extString, filterString, dirString, titleString;
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-            Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
     static CONST char *saveOptionStrings[] = {
-	"-defaultextension", "-filetypes", "-initialdir", "-initialfile",
-	"-parent", "-title", NULL
+        "-defaultextension", "-filetypes", "-initialdir", "-initialfile", "-parent", "-title", NULL
     };
     static CONST char *openOptionStrings[] = {
-	"-defaultextension", "-filetypes", "-initialdir", "-initialfile",
-	"-multiple", "-parent", "-title", NULL
+        "-defaultextension", "-filetypes", "-initialdir", "-initialfile",
+        "-multiple",         "-parent",    "-title",      NULL
     };
     CONST char **optionStrings;
 
     enum options {
-	FILE_DEFAULT,	FILE_TYPES,	FILE_INITDIR,	FILE_INITFILE,
-	FILE_MULTIPLE,	FILE_PARENT,	FILE_TITLE
+        FILE_DEFAULT,
+        FILE_TYPES,
+        FILE_INITDIR,
+        FILE_INITFILE,
+        FILE_MULTIPLE,
+        FILE_PARENT,
+        FILE_TITLE
     };
 
     result = TCL_ERROR;
@@ -992,28 +955,27 @@ GetFileNameA(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONS
     filter = NULL;
     Tcl_DStringInit(&utfFilterString);
     Tcl_DStringInit(&utfDirString);
-    tkwin = (Tk_Window) clientData;
+    tkwin = (Tk_Window)clientData;
     title = NULL;
 
     if (open) {
-	optionStrings = openOptionStrings;
+        optionStrings = openOptionStrings;
     } else {
-	optionStrings = saveOptionStrings;
+        optionStrings = saveOptionStrings;
     }
 
     for (i = 1; i < objc; i += 2) {
-	int index;
-	char *string;
-	Tcl_Obj *optionPtr, *valuePtr;
+        int index;
+        char *string;
+        Tcl_Obj *optionPtr, *valuePtr;
 
-	optionPtr = objv[i];
-	valuePtr = objv[i + 1];
+        optionPtr = objv[i];
+        valuePtr = objv[i + 1];
 
-	if (Tcl_GetIndexFromObj(interp, optionPtr, optionStrings,
-		"option", 0, &index) != TCL_OK) {
-	    goto end;
-	}
-	/*
+        if (Tcl_GetIndexFromObj(interp, optionPtr, optionStrings, "option", 0, &index) != TCL_OK) {
+            goto end;
+        }
+        /*
 	 * We want to maximize code sharing between the open and save file
 	 * dialog implementations; in particular, the switch statement below.
 	 * We use different sets of option strings from the GetIndexFromObj
@@ -1024,159 +986,151 @@ GetFileNameA(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONS
 	 * dialog, we have to increment the index, so that it matches the
 	 * open file dialog enumeration.
 	 */
-	if (!open && index >= FILE_MULTIPLE) {
-	    index++;
-	}
-	if (i + 1 == objc) {
-	    string = Tcl_GetStringFromObj(optionPtr, NULL);
-	    Tcl_AppendResult(interp, "value for \"", string, "\" missing",
-		    (char *) NULL);
-	    goto end;
-	}
+        if (!open && index >= FILE_MULTIPLE) {
+            index++;
+        }
+        if (i + 1 == objc) {
+            string = Tcl_GetStringFromObj(optionPtr, NULL);
+            Tcl_AppendResult(interp, "value for \"", string, "\" missing", (char *)NULL);
+            goto end;
+        }
 
-	string = Tcl_GetStringFromObj(valuePtr, NULL);
-	switch ((enum options) index) {
-	    case FILE_DEFAULT: {
-		if (string[0] == '.') {
-		    string++;
-		}
-		extension = string;
-		break;
-	    }
-	    case FILE_TYPES: {
-		Tcl_DStringFree(&utfFilterString);
-		if (MakeFilter(interp, string, &utfFilterString) != TCL_OK) {
-		    goto end;
-		}
-		filter = Tcl_DStringValue(&utfFilterString);
-		break;
-	    }
-	    case FILE_INITDIR: {
-		Tcl_DStringFree(&utfDirString);
-		if (Tcl_TranslateFileName(interp, string,
-			&utfDirString) == NULL) {
-		    goto end;
-		}
-		break;
-	    }
-	    case FILE_INITFILE: {
-		Tcl_DString ds;
+        string = Tcl_GetStringFromObj(valuePtr, NULL);
+        switch ((enum options)index) {
+        case FILE_DEFAULT: {
+            if (string[0] == '.') {
+                string++;
+            }
+            extension = string;
+            break;
+        }
+        case FILE_TYPES: {
+            Tcl_DStringFree(&utfFilterString);
+            if (MakeFilter(interp, string, &utfFilterString) != TCL_OK) {
+                goto end;
+            }
+            filter = Tcl_DStringValue(&utfFilterString);
+            break;
+        }
+        case FILE_INITDIR: {
+            Tcl_DStringFree(&utfDirString);
+            if (Tcl_TranslateFileName(interp, string, &utfDirString) == NULL) {
+                goto end;
+            }
+            break;
+        }
+        case FILE_INITFILE: {
+            Tcl_DString ds;
 
-		if (Tcl_TranslateFileName(interp, string, &ds) == NULL) {
-		    goto end;
-		}
-		Tcl_UtfToExternal(NULL, NULL, Tcl_DStringValue(&ds),
-			Tcl_DStringLength(&ds), 0, NULL, (char *) file,
-			sizeof(file), NULL, NULL, NULL);
-		break;
-	    }
-	    case FILE_MULTIPLE: {
-		if (Tcl_GetBooleanFromObj(interp, valuePtr,
-			&multi) != TCL_OK) {
-		    return TCL_ERROR;
-		}
-		break;
-	    }
-	    case FILE_PARENT: {
-		tkwin = Tk_NameToWindow(interp, string, tkwin);
-		if (tkwin == NULL) {
-		    goto end;
-		}
-		break;
-	    }
-	    case FILE_TITLE: {
-		title = string;
-		break;
-	    }
-	}
+            if (Tcl_TranslateFileName(interp, string, &ds) == NULL) {
+                goto end;
+            }
+            Tcl_UtfToExternal(NULL, NULL, Tcl_DStringValue(&ds), Tcl_DStringLength(&ds), 0, NULL,
+                              (char *)file, sizeof(file), NULL, NULL, NULL);
+            break;
+        }
+        case FILE_MULTIPLE: {
+            if (Tcl_GetBooleanFromObj(interp, valuePtr, &multi) != TCL_OK) {
+                return TCL_ERROR;
+            }
+            break;
+        }
+        case FILE_PARENT: {
+            tkwin = Tk_NameToWindow(interp, string, tkwin);
+            if (tkwin == NULL) {
+                goto end;
+            }
+            break;
+        }
+        case FILE_TITLE: {
+            title = string;
+            break;
+        }
+        }
     }
 
     if (filter == NULL) {
-	if (MakeFilter(interp, "", &utfFilterString) != TCL_OK) {
-	    goto end;
-	}
+        if (MakeFilter(interp, "", &utfFilterString) != TCL_OK) {
+            goto end;
+        }
     }
 
     Tk_MakeWindowExist(tkwin);
     hWnd = Tk_GetHWND(Tk_WindowId(tkwin));
 
-    ofn.lStructSize		= sizeof(ofn);
-    ofn.hwndOwner		= hWnd;
+    ofn.lStructSize = sizeof(ofn);
+    ofn.hwndOwner = hWnd;
 #ifdef _WIN64
-    ofn.hInstance		= (HINSTANCE) GetWindowLongPtr(ofn.hwndOwner,
-					GWLP_HINSTANCE);
+    ofn.hInstance = (HINSTANCE)GetWindowLongPtr(ofn.hwndOwner, GWLP_HINSTANCE);
 #else
-    ofn.hInstance		= (HINSTANCE) GetWindowLong(ofn.hwndOwner,
-					GWL_HINSTANCE);
+    ofn.hInstance = (HINSTANCE)GetWindowLong(ofn.hwndOwner, GWL_HINSTANCE);
 #endif
-    ofn.lpstrFilter		= NULL;
-    ofn.lpstrCustomFilter	= NULL;
-    ofn.nMaxCustFilter		= 0;
-    ofn.nFilterIndex		= 0;
-    ofn.lpstrFile		= (LPTSTR) file;
-    ofn.nMaxFile		= TK_MULTI_MAX_PATH;
-    ofn.lpstrFileTitle		= NULL;
-    ofn.nMaxFileTitle		= 0;
-    ofn.lpstrInitialDir		= NULL;
-    ofn.lpstrTitle		= NULL;
-    ofn.Flags			= OFN_HIDEREADONLY | OFN_PATHMUSTEXIST
-				  | OFN_NOCHANGEDIR | OFN_EXPLORER;
-    ofn.nFileOffset		= 0;
-    ofn.nFileExtension		= 0;
-    ofn.lpstrDefExt		= NULL;
-    ofn.lpfnHook		= (LPOFNHOOKPROC) OFNHookProc;
-    ofn.lCustData		= (LPARAM) interp;
-    ofn.lpTemplateName		= NULL;
+    ofn.lpstrFilter = NULL;
+    ofn.lpstrCustomFilter = NULL;
+    ofn.nMaxCustFilter = 0;
+    ofn.nFilterIndex = 0;
+    ofn.lpstrFile = (LPTSTR)file;
+    ofn.nMaxFile = TK_MULTI_MAX_PATH;
+    ofn.lpstrFileTitle = NULL;
+    ofn.nMaxFileTitle = 0;
+    ofn.lpstrInitialDir = NULL;
+    ofn.lpstrTitle = NULL;
+    ofn.Flags = OFN_HIDEREADONLY | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR | OFN_EXPLORER;
+    ofn.nFileOffset = 0;
+    ofn.nFileExtension = 0;
+    ofn.lpstrDefExt = NULL;
+    ofn.lpfnHook = (LPOFNHOOKPROC)OFNHookProc;
+    ofn.lCustData = (LPARAM)interp;
+    ofn.lpTemplateName = NULL;
 
     if (open != 0) {
-	ofn.Flags |= OFN_FILEMUSTEXIST;
+        ofn.Flags |= OFN_FILEMUSTEXIST;
     } else {
-	ofn.Flags |= OFN_OVERWRITEPROMPT;
+        ofn.Flags |= OFN_OVERWRITEPROMPT;
     }
 
     if (tsdPtr->debugFlag != 0) {
-	ofn.Flags |= OFN_ENABLEHOOK;
+        ofn.Flags |= OFN_ENABLEHOOK;
     }
 
     if (multi != 0) {
-	ofn.Flags |= OFN_ALLOWMULTISELECT;
+        ofn.Flags |= OFN_ALLOWMULTISELECT;
     }
 
     if (extension != NULL) {
-	Tcl_UtfToExternalDString(NULL, extension, -1, &extString);
-	ofn.lpstrDefExt = (LPTSTR) Tcl_DStringValue(&extString);
+        Tcl_UtfToExternalDString(NULL, extension, -1, &extString);
+        ofn.lpstrDefExt = (LPTSTR)Tcl_DStringValue(&extString);
     }
     Tcl_UtfToExternalDString(NULL, Tcl_DStringValue(&utfFilterString),
-	    Tcl_DStringLength(&utfFilterString), &filterString);
-    ofn.lpstrFilter = (LPTSTR) Tcl_DStringValue(&filterString);
+                             Tcl_DStringLength(&utfFilterString), &filterString);
+    ofn.lpstrFilter = (LPTSTR)Tcl_DStringValue(&filterString);
 
     if (Tcl_DStringValue(&utfDirString)[0] != '\0') {
-	Tcl_UtfToExternalDString(NULL, Tcl_DStringValue(&utfDirString),
-		Tcl_DStringLength(&utfDirString), &dirString);
+        Tcl_UtfToExternalDString(NULL, Tcl_DStringValue(&utfDirString),
+                                 Tcl_DStringLength(&utfDirString), &dirString);
     } else {
-	/*
+        /*
 	 * NT 5.0 changed the meaning of lpstrInitialDir, so we have
 	 * to ensure that we set the [pwd] if the user didn't specify
 	 * anything else.
 	 */
-	Tcl_DString cwd;
+        Tcl_DString cwd;
 
-	Tcl_DStringFree(&utfDirString);
-	if ((Tcl_GetCwd(interp, &utfDirString) == (char *) NULL) ||
-		(Tcl_TranslateFileName(interp,
-			Tcl_DStringValue(&utfDirString), &cwd) == NULL)) {
-	    Tcl_ResetResult(interp);
-	} else {
-	    Tcl_UtfToExternalDString(NULL, Tcl_DStringValue(&cwd),
-		    Tcl_DStringLength(&cwd), &dirString);
-	}
-	Tcl_DStringFree(&cwd);
+        Tcl_DStringFree(&utfDirString);
+        if ((Tcl_GetCwd(interp, &utfDirString) == (char *)NULL) ||
+            (Tcl_TranslateFileName(interp, Tcl_DStringValue(&utfDirString), &cwd) == NULL)) {
+            Tcl_ResetResult(interp);
+        } else {
+            Tcl_UtfToExternalDString(NULL, Tcl_DStringValue(&cwd), Tcl_DStringLength(&cwd),
+                                     &dirString);
+        }
+        Tcl_DStringFree(&cwd);
     }
-    ofn.lpstrInitialDir = (LPTSTR) Tcl_DStringValue(&dirString);
+    ofn.lpstrInitialDir = (LPTSTR)Tcl_DStringValue(&dirString);
 
     if (title != NULL) {
-	Tcl_UtfToExternalDString(NULL, title, -1, &titleString);
-	ofn.lpstrTitle = (LPTSTR) Tcl_DStringValue(&titleString);
+        Tcl_UtfToExternalDString(NULL, title, -1, &titleString);
+        ofn.lpstrTitle = (LPTSTR)Tcl_DStringValue(&titleString);
     }
 
     /*
@@ -1186,9 +1140,9 @@ GetFileNameA(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONS
     GetCurrentDirectory(MAX_PATH, savePath);
     oldMode = Tcl_SetServiceMode(TCL_SERVICE_ALL);
     if (open != 0) {
-	winCode = GetOpenFileName(&ofn);
+        winCode = GetOpenFileName(&ofn);
     } else {
-	winCode = GetSaveFileName(&ofn);
+        winCode = GetSaveFileName(&ofn);
     }
     Tcl_SetServiceMode(oldMode);
     SetCurrentDirectory(savePath);
@@ -1212,95 +1166,93 @@ GetFileNameA(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONS
      */
 
     if (winCode != 0) {
-	if (ofn.Flags & OFN_ALLOWMULTISELECT) {
+        if (ofn.Flags & OFN_ALLOWMULTISELECT) {
             /*
 	     * The result in custData->szFile contains many items,
 	     * separated with null characters.  It is terminated with
 	     * two nulls in a row.  The first element is the directory
 	     * path.
 	     */
-	    char *dir;
-	    char *p;
-	    char *file;
-	    char *files;
-	    Tcl_DString ds;
-	    Tcl_DString fullname, filename;
-	    Tcl_Obj *returnList;
-	    int count = 0;
+            char *dir;
+            char *p;
+            char *file;
+            char *files;
+            Tcl_DString ds;
+            Tcl_DString fullname, filename;
+            Tcl_Obj *returnList;
+            int count = 0;
 
-	    returnList = Tcl_NewObj();
-	    Tcl_IncrRefCount(returnList);
+            returnList = Tcl_NewObj();
+            Tcl_IncrRefCount(returnList);
 
-	    files = ofn.lpstrFile;
-	    Tcl_ExternalToUtfDString(NULL, (char *) files, -1, &ds);
+            files = ofn.lpstrFile;
+            Tcl_ExternalToUtfDString(NULL, (char *)files, -1, &ds);
 
-	    /* Get directory */
-	    dir = Tcl_DStringValue(&ds);
-	    for (p = dir; p && *p; p++) {
-		/*
+            /* Get directory */
+            dir = Tcl_DStringValue(&ds);
+            for (p = dir; p && *p; p++) {
+                /*
 		 * Change the pathname to the Tcl "normalized" pathname, where
 		 * back slashes are used instead of forward slashes
 		 */
-		if (*p == '\\') {
-		    *p = '/';
-		}
-	    }
+                if (*p == '\\') {
+                    *p = '/';
+                }
+            }
 
-	    while (*files != '\0') {
-		while (*files != '\0') {
-		    files++;
-		}
-		files++;
-		if (*files != '\0') {
-		    count++;
-		    Tcl_ExternalToUtfDString(NULL,
-			    (char *)files, -1, &filename);
-		    file = Tcl_DStringValue(&filename);
-		    for (p = file; *p != '\0'; p++) {
-			if (*p == '\\') {
-			    *p = '/';
-			}
-		    }
-		    Tcl_DStringInit(&fullname);
-		    Tcl_DStringAppend(&fullname, dir, -1);
-		    Tcl_DStringAppend(&fullname, "/", -1);
-		    Tcl_DStringAppend(&fullname, file, -1);
-		    Tcl_ListObjAppendElement(interp, returnList,
-			    Tcl_NewStringObj(Tcl_DStringValue(&fullname), -1));
-		    Tcl_DStringFree(&fullname);
-		    Tcl_DStringFree(&filename);
-		}
-	    }
-	    if (count == 0) {
-		/*
+            while (*files != '\0') {
+                while (*files != '\0') {
+                    files++;
+                }
+                files++;
+                if (*files != '\0') {
+                    count++;
+                    Tcl_ExternalToUtfDString(NULL, (char *)files, -1, &filename);
+                    file = Tcl_DStringValue(&filename);
+                    for (p = file; *p != '\0'; p++) {
+                        if (*p == '\\') {
+                            *p = '/';
+                        }
+                    }
+                    Tcl_DStringInit(&fullname);
+                    Tcl_DStringAppend(&fullname, dir, -1);
+                    Tcl_DStringAppend(&fullname, "/", -1);
+                    Tcl_DStringAppend(&fullname, file, -1);
+                    Tcl_ListObjAppendElement(interp, returnList,
+                                             Tcl_NewStringObj(Tcl_DStringValue(&fullname), -1));
+                    Tcl_DStringFree(&fullname);
+                    Tcl_DStringFree(&filename);
+                }
+            }
+            if (count == 0) {
+                /*
 		 * Only one file was returned.
 		 */
-		Tcl_ListObjAppendElement(interp, returnList,
-			Tcl_NewStringObj(dir, -1));
-	    }
-	    Tcl_SetObjResult(interp, returnList);
-	    Tcl_DecrRefCount(returnList);
-	    Tcl_DStringFree(&ds);
-	} else {
-	    char *p;
-	    Tcl_DString ds;
+                Tcl_ListObjAppendElement(interp, returnList, Tcl_NewStringObj(dir, -1));
+            }
+            Tcl_SetObjResult(interp, returnList);
+            Tcl_DecrRefCount(returnList);
+            Tcl_DStringFree(&ds);
+        } else {
+            char *p;
+            Tcl_DString ds;
 
-	    Tcl_ExternalToUtfDString(NULL, (char *) ofn.lpstrFile, -1, &ds);
-	    for (p = Tcl_DStringValue(&ds); *p != '\0'; p++) {
-		/*
+            Tcl_ExternalToUtfDString(NULL, (char *)ofn.lpstrFile, -1, &ds);
+            for (p = Tcl_DStringValue(&ds); *p != '\0'; p++) {
+                /*
 		 * Change the pathname to the Tcl "normalized" pathname, where
 		 * back slashes are used instead of forward slashes
 		 */
-		if (*p == '\\') {
-		    *p = '/';
-		}
-	    }
-	    Tcl_AppendResult(interp, Tcl_DStringValue(&ds), NULL);
-	    Tcl_DStringFree(&ds);
-	}
-	result = TCL_OK;
+                if (*p == '\\') {
+                    *p = '/';
+                }
+            }
+            Tcl_AppendResult(interp, Tcl_DStringValue(&ds), NULL);
+            Tcl_DStringFree(&ds);
+        }
+        result = TCL_OK;
     } else {
-	/*
+        /*
 	 * Use the CommDlgExtendedError() function to retrieve the error code.
 	 * This function can return one of about two dozen codes; most of
 	 * these indicate some sort of gross system failure (insufficient
@@ -1311,40 +1263,40 @@ GetFileNameA(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONS
 	 * We could also check for FNERR_BUFFERTOOSMALL, but we can't
 	 * really do anything about it when it happens.
 	 */
-	if (CommDlgExtendedError() == FNERR_INVALIDFILENAME) {
-	    char *p;
-	    Tcl_DString ds;
+        if (CommDlgExtendedError() == FNERR_INVALIDFILENAME) {
+            char *p;
+            Tcl_DString ds;
 
-	    Tcl_ExternalToUtfDString(NULL, (char *) ofn.lpstrFile, -1, &ds);
-	    for (p = Tcl_DStringValue(&ds); *p != '\0'; p++) {
-		/*
+            Tcl_ExternalToUtfDString(NULL, (char *)ofn.lpstrFile, -1, &ds);
+            for (p = Tcl_DStringValue(&ds); *p != '\0'; p++) {
+                /*
 		 * Change the pathname to the Tcl "normalized" pathname,
 		 * where back slashes are used instead of forward slashes
 		 */
-		if (*p == '\\') {
-		    *p = '/';
-		}
-	    }
-	    Tcl_SetResult(interp, "invalid filename \"", TCL_STATIC);
-	    Tcl_AppendResult(interp, Tcl_DStringValue(&ds), "\"", NULL);
-	    Tcl_DStringFree(&ds);
-	} else {
-	    result = TCL_OK;
-	}
+                if (*p == '\\') {
+                    *p = '/';
+                }
+            }
+            Tcl_SetResult(interp, "invalid filename \"", TCL_STATIC);
+            Tcl_AppendResult(interp, Tcl_DStringValue(&ds), "\"", NULL);
+            Tcl_DStringFree(&ds);
+        } else {
+            result = TCL_OK;
+        }
     }
 
     if (ofn.lpstrTitle != NULL) {
-	Tcl_DStringFree(&titleString);
+        Tcl_DStringFree(&titleString);
     }
     if (ofn.lpstrInitialDir != NULL) {
-	Tcl_DStringFree(&dirString);
+        Tcl_DStringFree(&dirString);
     }
     Tcl_DStringFree(&filterString);
     if (ofn.lpstrDefExt != NULL) {
-	Tcl_DStringFree(&extString);
+        Tcl_DStringFree(&extString);
     }
 
-    end:
+end:
     Tcl_DStringFree(&utfDirString);
     Tcl_DStringFree(&utfFilterString);
 
@@ -1369,25 +1321,23 @@ GetFileNameA(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONS
  *-------------------------------------------------------------------------
  */
 
-static UINT APIENTRY
-OFNHookProc(
-    HWND hdlg,		// handle to child dialog window
-    UINT uMsg,		// message identifier
-    WPARAM wParam,	// message parameter
-    LPARAM lParam) 	// message parameter
+static UINT APIENTRY OFNHookProc(HWND hdlg,     // handle to child dialog window
+                                 UINT uMsg,     // message identifier
+                                 WPARAM wParam, // message parameter
+                                 LPARAM lParam) // message parameter
 {
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-            Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
     OPENFILENAME *ofnPtr;
 
     if (uMsg == WM_INITDIALOG) {
 #ifdef _WIN64
-	SetWindowLongPtr(hdlg, GWLP_USERDATA, lParam);
+        SetWindowLongPtr(hdlg, GWLP_USERDATA, lParam);
 #else
-	SetWindowLong(hdlg, GWL_USERDATA, lParam);
+        SetWindowLong(hdlg, GWL_USERDATA, lParam);
 #endif
     } else if (uMsg == WM_WINDOWPOSCHANGED) {
-	/*
+        /*
 	 * This message is delivered at the right time to both
 	 * old-style and explorer-style hook procs to enable Tk
 	 * to set the debug information.  Unhooks itself so it
@@ -1396,22 +1346,22 @@ OFNHookProc(
 	 */
 
 #ifdef _WIN64
-        ofnPtr = (OPENFILENAME *) GetWindowLongPtr(hdlg, GWLP_USERDATA);
+        ofnPtr = (OPENFILENAME *)GetWindowLongPtr(hdlg, GWLP_USERDATA);
 #else
-        ofnPtr = (OPENFILENAME *) GetWindowLong(hdlg, GWL_USERDATA);
+        ofnPtr = (OPENFILENAME *)GetWindowLong(hdlg, GWL_USERDATA);
 #endif
-	if (ofnPtr != NULL) {
-	    if (ofnPtr->Flags & OFN_EXPLORER) {
-		hdlg = GetParent(hdlg);
-	    }
-	    tsdPtr->debugInterp = (Tcl_Interp *) ofnPtr->lCustData;
-	    Tcl_DoWhenIdle(SetTkDialog, (ClientData) hdlg);
+        if (ofnPtr != NULL) {
+            if (ofnPtr->Flags & OFN_EXPLORER) {
+                hdlg = GetParent(hdlg);
+            }
+            tsdPtr->debugInterp = (Tcl_Interp *)ofnPtr->lCustData;
+            Tcl_DoWhenIdle(SetTkDialog, (ClientData)hdlg);
 #ifdef _WIN64
-	    SetWindowLongPtr(hdlg, GWLP_USERDATA, (LPARAM) NULL);
+            SetWindowLongPtr(hdlg, GWLP_USERDATA, (LPARAM)NULL);
 #else
-	    SetWindowLong(hdlg, GWL_USERDATA, (LPARAM) NULL);
+            SetWindowLong(hdlg, GWL_USERDATA, (LPARAM)NULL);
 #endif
-	}
+        }
     }
     return 0;
 }
@@ -1432,8 +1382,7 @@ OFNHookProc(
  *
  *----------------------------------------------------------------------
  */
-static int
-MakeFilter(Tcl_Interp * interp, char * string, Tcl_DString * dsPtr)
+static int MakeFilter(Tcl_Interp *interp, char *string, Tcl_DString *dsPtr)
 {
     char *filterStr = NULL;
     char *p;
@@ -1442,32 +1391,32 @@ MakeFilter(Tcl_Interp * interp, char * string, Tcl_DString * dsPtr)
     FileFilter *filterPtr;
 
     TkInitFileFilters(&flist);
-    if (TkGetFileFilters(interp, &flist, Tcl_NewStringObj(string,-1), 1) != TCL_OK) {
-	return TCL_ERROR;
+    if (TkGetFileFilters(interp, &flist, Tcl_NewStringObj(string, -1), 1) != TCL_OK) {
+        return TCL_ERROR;
     }
 
     if (flist.filters == NULL) {
-	/*
+        /*
 	 * Use "All Files (*.*) as the default filter if none is specified
 	 */
-	char *defaultFilter = "All Files (*.*)";
+        char *defaultFilter = "All Files (*.*)";
 
-	p = filterStr = (char*)ckalloc(30 * sizeof(char));
+        p = filterStr = (char *)ckalloc(30 * sizeof(char));
 
-	strcpy(p, defaultFilter);
-	p+= strlen(defaultFilter);
+        strcpy(p, defaultFilter);
+        p += strlen(defaultFilter);
 
-	*p++ = '\0';
-	*p++ = '*';
-	*p++ = '.';
-	*p++ = '*';
-	*p++ = '\0';
-	*p++ = '\0';
-	*p = '\0';
+        *p++ = '\0';
+        *p++ = '*';
+        *p++ = '.';
+        *p++ = '*';
+        *p++ = '\0';
+        *p++ = '\0';
+        *p = '\0';
 
     } else {
-	unsigned need = 0;
-	/* We format the filetype into a string understood by Windows:
+        unsigned need = 0;
+        /* We format the filetype into a string understood by Windows:
 	 * {"Text Documents" {.doc .txt} {TEXT}} becomes
 	 * "Text Documents (*.doc,*.txt)\0*.doc;*.txt\0"
 	 *
@@ -1475,70 +1424,66 @@ MakeFilter(Tcl_Interp * interp, char * string, Tcl_DString * dsPtr)
 	 * string format.
 	 */
 
-	/*
+        /*
 	 * Since we may only add asterisks (*) to the filter, we need at most
 	 * twice the size of the string to format the filter
 	 */
-	filterStr = ckalloc((unsigned int) strlen(string) * 3);
+        filterStr = ckalloc((unsigned int)strlen(string) * 3);
 
-	for (filterPtr = flist.filters, p = filterStr; filterPtr;
-	        filterPtr = filterPtr->next) {
-	    char *sep;
-	    FileFilterClause *clausePtr;
+        for (filterPtr = flist.filters, p = filterStr; filterPtr; filterPtr = filterPtr->next) {
+            char *sep;
+            FileFilterClause *clausePtr;
 
-	    /*
+            /*
 	     *  First, put in the name of the file type
 	     */
-	    strcpy(p, filterPtr->name);
-	    p+= strlen(filterPtr->name);
-	    *p++ = ' ';
-	    *p++ = '(';
+            strcpy(p, filterPtr->name);
+            p += strlen(filterPtr->name);
+            *p++ = ' ';
+            *p++ = '(';
 
-	    for (pass = 1; pass <= 2; pass++) {
-		/*
+            for (pass = 1; pass <= 2; pass++) {
+                /*
 		 * In the first pass, we format the extensions in the
 		 * name field. In the second pass, we format the extensions in
 		 * the filter pattern field
 		 */
-		sep = "";
-		for (clausePtr=filterPtr->clauses;clausePtr;
-		         clausePtr=clausePtr->next) {
-		    GlobPattern *globPtr;
+                sep = "";
+                for (clausePtr = filterPtr->clauses; clausePtr; clausePtr = clausePtr->next) {
+                    GlobPattern *globPtr;
 
+                    for (globPtr = clausePtr->patterns; globPtr; globPtr = globPtr->next) {
+                        strcpy(p, sep);
+                        p += strlen(sep);
+                        strcpy(p, globPtr->pattern);
+                        p += strlen(globPtr->pattern);
 
-		    for (globPtr=clausePtr->patterns; globPtr;
-			    globPtr=globPtr->next) {
-			strcpy(p, sep);
-			p+= strlen(sep);
-			strcpy(p, globPtr->pattern);
-			p+= strlen(globPtr->pattern);
+                        if (pass == 1) {
+                            sep = ",";
+                        } else {
+                            sep = ";";
+                        }
+                    }
+                }
+                if (pass == 1) {
+                    if (pass == 1) {
+                        *p++ = ')';
+                    }
+                }
+                *p++ = '\0';
+            }
+        }
 
-			if (pass==1) {
-			    sep = ",";
-			} else {
-			    sep = ";";
-			}
-		    }
-		}
-		if (pass == 1) {
-		    if (pass == 1) {
-			*p ++ = ')';
-		    }
-		}
-		*p ++ = '\0';
-	    }
-	}
-
-	/*
+        /*
 	 * Windows requires the filter string to be ended by two NULL
 	 * characters.
 	 */
-	*p++ = '\0';
-	*p = '\0';
+        *p++ = '\0';
+        *p = '\0';
     }
 
-    Tcl_DStringAppend(dsPtr, filterStr, (int) (p - filterStr));
-    ckfree((char *) filterStr);
+    Tcl_DStringAppend(dsPtr, filterStr, (int)(p - filterStr));
+    ckfree((char *)filterStr);
 
     TkFreeFileFilters(&flist);
     return TCL_OK;
@@ -1618,40 +1563,42 @@ ToDo:
   of shell32.dll everywhere (what is standard?).
  *
  */
-int
-Tk_ChooseDirectoryObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+int Tk_ChooseDirectoryObjCmd(ClientData clientData, Tcl_Interp *interp, int objc,
+                             Tcl_Obj *CONST objv[])
 {
     char path[MAX_PATH];
     int oldMode, result, i;
-    LPCITEMIDLIST pidl;		/* Returned by browser */
-    BROWSEINFO bInfo;		/* Used by browser */
-    CHOOSEDIRDATA cdCBData;	/* Structure to pass back and forth */
-    LPMALLOC pMalloc;		/* Used by shell */
+    LPCITEMIDLIST pidl;     /* Returned by browser */
+    BROWSEINFO bInfo;       /* Used by browser */
+    CHOOSEDIRDATA cdCBData; /* Structure to pass back and forth */
+    LPMALLOC pMalloc;       /* Used by shell */
 
     Tk_Window tkwin;
     HWND hWnd;
-    char *utfTitle;		/* Title for window */
+    char *utfTitle; /* Title for window */
     TCHAR saveDir[MAX_PATH];
-    Tcl_DString titleString;	/* UTF Title */
-    Tcl_DString initDirString;	/* Initial directory */
-    static CONST char *optionStrings[] = {
-        "-initialdir", "-mustexist",  "-parent",  "-title", (char *) NULL
-    };
+    Tcl_DString titleString;   /* UTF Title */
+    Tcl_DString initDirString; /* Initial directory */
+    static CONST char *optionStrings[] = { "-initialdir", "-mustexist", "-parent", "-title",
+                                           (char *)NULL };
     enum options {
-        DIR_INITIAL,   DIR_EXIST,  DIR_PARENT, FILE_TITLE
+        DIR_INITIAL,
+        DIR_EXIST,
+        DIR_PARENT,
+        FILE_TITLE
     };
 
     /*
      * Initialize
      */
-    result		= TCL_ERROR;
-    path[0]		= '\0';
-    utfTitle		= NULL;
+    result = TCL_ERROR;
+    path[0] = '\0';
+    utfTitle = NULL;
 
     ZeroMemory(&cdCBData, sizeof(CHOOSEDIRDATA));
-    cdCBData.interp	= interp;
+    cdCBData.interp = interp;
 
-    tkwin = (Tk_Window) clientData;
+    tkwin = (Tk_Window)clientData;
     /*
      * Process the command line options
      */
@@ -1663,52 +1610,48 @@ Tk_ChooseDirectoryObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, T
         optionPtr = objv[i];
         valuePtr = objv[i + 1];
 
-        if (Tcl_GetIndexFromObj(interp, optionPtr, optionStrings, "option",
-                0, &index) != TCL_OK) {
+        if (Tcl_GetIndexFromObj(interp, optionPtr, optionStrings, "option", 0, &index) != TCL_OK) {
             goto cleanup;
         }
         if (i + 1 == objc) {
             string = Tcl_GetStringFromObj(optionPtr, NULL);
-            Tcl_AppendResult(interp, "value for \"", string, "\" missing",
-                    (char *) NULL);
+            Tcl_AppendResult(interp, "value for \"", string, "\" missing", (char *)NULL);
             goto cleanup;
         }
 
-	string = Tcl_GetString(valuePtr);
-        switch ((enum options) index) {
-            case DIR_INITIAL: {
-                if (Tcl_TranslateFileName(interp, string,
-			&initDirString) == NULL) {
-		    goto cleanup;
-		}
-                string = Tcl_DStringValue(&initDirString);
-                /*
+        string = Tcl_GetString(valuePtr);
+        switch ((enum options)index) {
+        case DIR_INITIAL: {
+            if (Tcl_TranslateFileName(interp, string, &initDirString) == NULL) {
+                goto cleanup;
+            }
+            string = Tcl_DStringValue(&initDirString);
+            /*
                  * Convert possible relative path to full path to keep
                  * dialog happy
                  */
-                GetFullPathName(string, MAX_PATH, saveDir, NULL);
-                lstrcpyn(cdCBData.utfInitDir, saveDir, MAX_PATH);
-                Tcl_DStringFree(&initDirString);
-                break;
+            GetFullPathName(string, MAX_PATH, saveDir, NULL);
+            lstrcpyn(cdCBData.utfInitDir, saveDir, MAX_PATH);
+            Tcl_DStringFree(&initDirString);
+            break;
+        }
+        case DIR_EXIST: {
+            if (Tcl_GetBooleanFromObj(interp, valuePtr, &cdCBData.mustExist) != TCL_OK) {
+                goto cleanup;
             }
-            case DIR_EXIST: {
-                if (Tcl_GetBooleanFromObj(interp, valuePtr,
-                        &cdCBData.mustExist) != TCL_OK) {
-                    goto cleanup;
-                }
-                break;
+            break;
+        }
+        case DIR_PARENT: {
+            tkwin = Tk_NameToWindow(interp, string, tkwin);
+            if (tkwin == NULL) {
+                goto cleanup;
             }
-            case DIR_PARENT: {
-                tkwin = Tk_NameToWindow(interp, string, tkwin);
-                if (tkwin == NULL) {
-                    goto cleanup;
-                }
-                break;
-            }
-            case FILE_TITLE: {
-                utfTitle = string;
-                break;
-            }
+            break;
+        }
+        case FILE_TITLE: {
+            utfTitle = string;
+            break;
+        }
         }
     }
 
@@ -1723,17 +1666,17 @@ Tk_ChooseDirectoryObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, T
      * Setup the parameters used by SHBrowseForFolder
      */
 
-    bInfo.hwndOwner      = hWnd;
+    bInfo.hwndOwner = hWnd;
     bInfo.pszDisplayName = path;
-    bInfo.pidlRoot       = NULL;
+    bInfo.pidlRoot = NULL;
     if (lstrlen(cdCBData.utfInitDir) == 0) {
         GetCurrentDirectory(MAX_PATH, cdCBData.utfInitDir);
     }
-    bInfo.lParam = (LPARAM) &cdCBData;
+    bInfo.lParam = (LPARAM)&cdCBData;
 
     if (utfTitle != NULL) {
         Tcl_UtfToExternalDString(NULL, utfTitle, -1, &titleString);
-        bInfo.lpszTitle = (LPTSTR) Tcl_DStringValue(&titleString);
+        bInfo.lpszTitle = (LPTSTR)Tcl_DStringValue(&titleString);
     } else {
         bInfo.lpszTitle = "Please choose a directory, then select OK.";
     }
@@ -1742,13 +1685,12 @@ Tk_ChooseDirectoryObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, T
      * Set flags to add edit box (needs 4.71 Shell DLLs), status text line,
      * validate edit box and
      */
-    bInfo.ulFlags  =  BIF_EDITBOX | BIF_STATUSTEXT | BIF_RETURNFSANCESTORS
-        | BIF_VALIDATE;
+    bInfo.ulFlags = BIF_EDITBOX | BIF_STATUSTEXT | BIF_RETURNFSANCESTORS | BIF_VALIDATE;
 
     /*
      * Callback to handle events
      */
-    bInfo.lpfn     = (BFFCALLBACK) ChooseDirectoryValidateProc;
+    bInfo.lpfn = (BFFCALLBACK)ChooseDirectoryValidateProc;
 
     /*
      * Display dialog in background and process result.
@@ -1759,18 +1701,17 @@ Tk_ChooseDirectoryObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, T
     oldMode = Tcl_SetServiceMode(TCL_SERVICE_ALL);
     GetCurrentDirectory(MAX_PATH, saveDir);
     if (SHGetMalloc(&pMalloc) == NOERROR) {
-	pidl = SHBrowseForFolder(&bInfo);
-	/* Null for cancel button or invalid dir, otherwise valid*/
-	if (pidl != NULL) {
-	    if (!SHGetPathFromIDList(pidl, path)) {
-		Tcl_SetResult(interp, "Error: Not a file system folder\n",
-			TCL_VOLATILE);
-	    };
-	    pMalloc->lpVtbl->Free(pMalloc, (void *) pidl);
-	} else if (lstrlen(cdCBData.utfRetDir) > 0) {
-	    lstrcpy(path, cdCBData.utfRetDir);
-	}
-	pMalloc->lpVtbl->Release(pMalloc);
+        pidl = SHBrowseForFolder(&bInfo);
+        /* Null for cancel button or invalid dir, otherwise valid*/
+        if (pidl != NULL) {
+            if (!SHGetPathFromIDList(pidl, path)) {
+                Tcl_SetResult(interp, "Error: Not a file system folder\n", TCL_VOLATILE);
+            };
+            pMalloc->lpVtbl->Free(pMalloc, (void *)pidl);
+        } else if (lstrlen(cdCBData.utfRetDir) > 0) {
+            lstrcpy(path, cdCBData.utfRetDir);
+        }
+        pMalloc->lpVtbl->Release(pMalloc);
     }
     SetCurrentDirectory(saveDir);
     Tcl_SetServiceMode(oldMode);
@@ -1791,7 +1732,7 @@ Tk_ChooseDirectoryObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, T
         char *p;
         Tcl_DString ds;
 
-        Tcl_ExternalToUtfDString(NULL, (char *) path, -1, &ds);
+        Tcl_ExternalToUtfDString(NULL, (char *)path, -1, &ds);
         for (p = Tcl_DStringValue(&ds); *p != '\0'; p++) {
             if (*p == '\\') {
                 *p = '/';
@@ -1807,7 +1748,7 @@ Tk_ChooseDirectoryObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, T
         Tcl_DStringFree(&titleString);
     }
 
-    cleanup:
+cleanup:
     return result;
 }
 
@@ -1825,19 +1766,15 @@ Tk_ChooseDirectoryObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, T
  *
  *----------------------------------------------------------------------
  */
-static UINT APIENTRY
-ChooseDirectoryValidateProc (
-    HWND hwnd,
-    UINT message,
-    LPARAM lParam,
-    LPARAM lpData)
+static UINT APIENTRY ChooseDirectoryValidateProc(HWND hwnd, UINT message, LPARAM lParam,
+                                                 LPARAM lpData)
 {
     TCHAR selDir[MAX_PATH];
     CHOOSEDIRDATA *chooseDirSharedData;
     Tcl_DString initDirString;
     char string[MAX_PATH];
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-        Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
 
     chooseDirSharedData = (CHOOSEDIRDATA *)lpData;
 
@@ -1848,13 +1785,13 @@ ChooseDirectoryValidateProc (
 #endif
 
     if (tsdPtr->debugFlag) {
-        tsdPtr->debugInterp = (Tcl_Interp *) chooseDirSharedData->interp;
-        Tcl_DoWhenIdle(SetTkDialog, (ClientData) hwnd);
+        tsdPtr->debugInterp = (Tcl_Interp *)chooseDirSharedData->interp;
+        Tcl_DoWhenIdle(SetTkDialog, (ClientData)hwnd);
     }
     chooseDirSharedData->utfRetDir[0] = '\0';
     switch (message) {
-        case BFFM_VALIDATEFAILED:
-            /*
+    case BFFM_VALIDATEFAILED:
+        /*
              * First save and check to see if it is a valid path name, if
              * so then make that path the one shown in the
              * window. Otherwise, it failed the check and should be treated
@@ -1863,40 +1800,42 @@ ChooseDirectoryValidateProc (
              * Tcl_TranslateFileName to make sure names like ~ are
              * converted correctly.
              */
-            Tcl_TranslateFileName(chooseDirSharedData->interp,
-                    (char *)lParam, &initDirString);
-            lstrcpyn (string, Tcl_DStringValue(&initDirString), MAX_PATH);
-            Tcl_DStringFree(&initDirString);
+        Tcl_TranslateFileName(chooseDirSharedData->interp, (char *)lParam, &initDirString);
+        lstrcpyn(string, Tcl_DStringValue(&initDirString), MAX_PATH);
+        Tcl_DStringFree(&initDirString);
 
-            if (SetCurrentDirectory((char *)string) == 0) {
-                LPTSTR lpFilePart[MAX_PATH];
-                /*
+        if (SetCurrentDirectory((char *)string) == 0) {
+            LPTSTR lpFilePart[MAX_PATH];
+            /*
                  * Get the full path name to the user entry,
                  * at this point it doesn't exist so see if
                  * it is supposed to. Otherwise just return it.
                  */
-                GetFullPathName(string, MAX_PATH,
-			chooseDirSharedData->utfRetDir, /*unused*/ lpFilePart);
-                if (chooseDirSharedData->mustExist) {
-                    /*
+            GetFullPathName(string, MAX_PATH, chooseDirSharedData->utfRetDir,
+                            /*unused*/ lpFilePart);
+            if (chooseDirSharedData->mustExist) {
+                /*
                      * User HAS to select a valid directory.
                      */
-                    wsprintf(selDir, TEXT("Directory '%.200s' does not exist,\nplease select or enter an existing directory."), chooseDirSharedData->utfRetDir);
-                    MessageBox(NULL, selDir, NULL, MB_ICONEXCLAMATION|MB_OK);
-                    return 1;
-                }
-            } else {
-                /*
+                wsprintf(selDir,
+                         TEXT("Directory '%.200s' does not exist,\nplease select or enter an "
+                              "existing directory."),
+                         chooseDirSharedData->utfRetDir);
+                MessageBox(NULL, selDir, NULL, MB_ICONEXCLAMATION | MB_OK);
+                return 1;
+            }
+        } else {
+            /*
                  * Changed to new folder OK, return immediatly with the
                  * current directory in utfRetDir.
                  */
-                GetCurrentDirectory(MAX_PATH, chooseDirSharedData->utfRetDir);
-                return 0;
-            }
+            GetCurrentDirectory(MAX_PATH, chooseDirSharedData->utfRetDir);
             return 0;
+        }
+        return 0;
 
-        case BFFM_SELCHANGED:
-            /*
+    case BFFM_SELCHANGED:
+        /*
              * Set the status window to the currently selected path.
              * And enable the OK button if a file system folder, otherwise
              * disable the OK button for things like server names.
@@ -1906,30 +1845,29 @@ ChooseDirectoryValidateProc (
              * Not called when user changes edit box directly.
              */
 
-            if (SHGetPathFromIDList((LPITEMIDLIST) lParam, selDir)) {
-                SendMessage(hwnd, BFFM_SETSTATUSTEXT, 0, (LPARAM) selDir);
-                // enable the OK button
-                SendMessage(hwnd, BFFM_ENABLEOK, 0, (LPARAM) 1);
-                //EnableWindow(GetDlgItem(hwnd, IDOK), TRUE);
-                SetCurrentDirectory(selDir);
-            } else {
-                // disable the OK button
-                SendMessage(hwnd, BFFM_ENABLEOK, 0, (LPARAM) 0);
-                //EnableWindow(GetDlgItem(hwnd, IDOK), FALSE);
-            }
-            UpdateWindow(hwnd);
-            return 1;
+        if (SHGetPathFromIDList((LPITEMIDLIST)lParam, selDir)) {
+            SendMessage(hwnd, BFFM_SETSTATUSTEXT, 0, (LPARAM)selDir);
+            // enable the OK button
+            SendMessage(hwnd, BFFM_ENABLEOK, 0, (LPARAM)1);
+            //EnableWindow(GetDlgItem(hwnd, IDOK), TRUE);
+            SetCurrentDirectory(selDir);
+        } else {
+            // disable the OK button
+            SendMessage(hwnd, BFFM_ENABLEOK, 0, (LPARAM)0);
+            //EnableWindow(GetDlgItem(hwnd, IDOK), FALSE);
+        }
+        UpdateWindow(hwnd);
+        return 1;
 
-        case BFFM_INITIALIZED:
-            /*
+    case BFFM_INITIALIZED:
+        /*
              * Directory browser intializing - tell it where to start from,
              * user specified parameter.
              */
-            SetCurrentDirectory((char *) lpData);
-            SendMessage(hwnd, BFFM_SETSELECTION, TRUE, (LPARAM)lpData);
-            SendMessage(hwnd, BFFM_ENABLEOK, 0, (LPARAM) 1);
-            break;
-
+        SetCurrentDirectory((char *)lpData);
+        SendMessage(hwnd, BFFM_SETSELECTION, TRUE, (LPARAM)lpData);
+        SendMessage(hwnd, BFFM_ENABLEOK, 0, (LPARAM)1);
+        break;
     }
     return 0;
 }
@@ -1953,8 +1891,8 @@ ChooseDirectoryValidateProc (
  *----------------------------------------------------------------------
  */
 
-int
-Tk_ChooseDirectoryObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+int Tk_ChooseDirectoryObjCmd(ClientData clientData, Tcl_Interp *interp, int objc,
+                             Tcl_Obj *CONST objv[])
 {
     OPENFILENAME ofn;
     TCHAR path[MAX_PATH], savePath[MAX_PATH];
@@ -1965,14 +1903,14 @@ Tk_ChooseDirectoryObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, T
     char *utfTitle;
     Tcl_DString utfDirString;
     Tcl_DString titleString, dirString;
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-            Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
-    static CONST char *optionStrings[] = {
-	"-initialdir",	"-mustexist",	"-parent",	"-title",
-	NULL
-    };
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    static CONST char *optionStrings[] = { "-initialdir", "-mustexist", "-parent", "-title", NULL };
     enum options {
-	DIR_INITIAL,	DIR_EXIST,	DIR_PARENT,	FILE_TITLE
+        DIR_INITIAL,
+        DIR_EXIST,
+        DIR_PARENT,
+        FILE_TITLE
     };
 
     if (tsdPtr->WM_LBSELCHANGED == 0) {
@@ -1984,56 +1922,53 @@ Tk_ChooseDirectoryObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, T
 
     Tcl_DStringInit(&utfDirString);
     mustExist = 0;
-    tkwin = (Tk_Window) clientData;
+    tkwin = (Tk_Window)clientData;
     utfTitle = NULL;
 
     for (i = 1; i < objc; i += 2) {
-	int index;
-	char *string;
-	Tcl_Obj *optionPtr, *valuePtr;
+        int index;
+        char *string;
+        Tcl_Obj *optionPtr, *valuePtr;
 
-	optionPtr = objv[i];
-	valuePtr = objv[i + 1];
+        optionPtr = objv[i];
+        valuePtr = objv[i + 1];
 
-	if (Tcl_GetIndexFromObj(interp, optionPtr, optionStrings, "option",
-		0, &index) != TCL_OK) {
-	    goto cleanup;
-	}
-	if (i + 1 == objc) {
-	    string = Tcl_GetStringFromObj(optionPtr, NULL);
-	    Tcl_AppendResult(interp, "value for \"", string, "\" missing",
-		    (char *) NULL);
-	    goto cleanup;
-	}
+        if (Tcl_GetIndexFromObj(interp, optionPtr, optionStrings, "option", 0, &index) != TCL_OK) {
+            goto cleanup;
+        }
+        if (i + 1 == objc) {
+            string = Tcl_GetStringFromObj(optionPtr, NULL);
+            Tcl_AppendResult(interp, "value for \"", string, "\" missing", (char *)NULL);
+            goto cleanup;
+        }
 
-	string = Tcl_GetStringFromObj(valuePtr, NULL);
-	switch ((enum options) index) {
-	    case DIR_INITIAL: {
-		Tcl_DStringFree(&utfDirString);
-		if (Tcl_TranslateFileName(interp, string,
-			&utfDirString) == NULL) {
-		    goto cleanup;
-		}
-		break;
-	    }
-	    case DIR_EXIST: {
-		if (Tcl_GetBooleanFromObj(interp, valuePtr, &mustExist) != TCL_OK) {
-		    goto cleanup;
-		}
-		break;
-	    }
-	    case DIR_PARENT: {
-		tkwin = Tk_NameToWindow(interp, string, tkwin);
-		if (tkwin == NULL) {
-		    goto cleanup;
-		}
-		break;
-	    }
-	    case FILE_TITLE: {
-		utfTitle = string;
-		break;
-	    }
-	}
+        string = Tcl_GetStringFromObj(valuePtr, NULL);
+        switch ((enum options)index) {
+        case DIR_INITIAL: {
+            Tcl_DStringFree(&utfDirString);
+            if (Tcl_TranslateFileName(interp, string, &utfDirString) == NULL) {
+                goto cleanup;
+            }
+            break;
+        }
+        case DIR_EXIST: {
+            if (Tcl_GetBooleanFromObj(interp, valuePtr, &mustExist) != TCL_OK) {
+                goto cleanup;
+            }
+            break;
+        }
+        case DIR_PARENT: {
+            tkwin = Tk_NameToWindow(interp, string, tkwin);
+            if (tkwin == NULL) {
+                goto cleanup;
+            }
+            break;
+        }
+        case FILE_TITLE: {
+            utfTitle = string;
+            break;
+        }
+        }
     }
 
     Tk_MakeWindowExist(tkwin);
@@ -2042,64 +1977,60 @@ Tk_ChooseDirectoryObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, T
     cd.interp = interp;
     cd.ofnPtr = &ofn;
 
-    ofn.lStructSize		= sizeof(ofn);
-    ofn.hwndOwner		= hWnd;
+    ofn.lStructSize = sizeof(ofn);
+    ofn.hwndOwner = hWnd;
 #ifdef _WIN64
-    ofn.hInstance		= (HINSTANCE) GetWindowLongPtr(ofn.hwndOwner,
-					GWLP_HINSTANCE);
+    ofn.hInstance = (HINSTANCE)GetWindowLongPtr(ofn.hwndOwner, GWLP_HINSTANCE);
 #else
-    ofn.hInstance		= (HINSTANCE) GetWindowLong(ofn.hwndOwner,
-					GWL_HINSTANCE);
+    ofn.hInstance = (HINSTANCE)GetWindowLong(ofn.hwndOwner, GWL_HINSTANCE);
 #endif
-    ofn.lpstrFilter		= NULL;
-    ofn.lpstrCustomFilter	= NULL;
-    ofn.nMaxCustFilter		= 0;
-    ofn.nFilterIndex		= 0;
-    ofn.lpstrFile		= NULL; //(TCHAR *) path;
-    ofn.nMaxFile		= MAX_PATH;
-    ofn.lpstrFileTitle		= NULL;
-    ofn.nMaxFileTitle		= 0;
-    ofn.lpstrInitialDir		= NULL;
-    ofn.lpstrTitle		= NULL;
-    ofn.Flags			= OFN_HIDEREADONLY
-				  | OFN_ENABLEHOOK | OFN_ENABLETEMPLATE;
-    ofn.nFileOffset		= 0;
-    ofn.nFileExtension		= 0;
-    ofn.lpstrDefExt		= NULL;
-    ofn.lCustData		= (LPARAM) &cd;
-    ofn.lpfnHook		= (LPOFNHOOKPROC) ChooseDirectoryHookProc;
-    ofn.lpTemplateName		= MAKEINTRESOURCE(FILEOPENORD);
+    ofn.lpstrFilter = NULL;
+    ofn.lpstrCustomFilter = NULL;
+    ofn.nMaxCustFilter = 0;
+    ofn.nFilterIndex = 0;
+    ofn.lpstrFile = NULL; //(TCHAR *) path;
+    ofn.nMaxFile = MAX_PATH;
+    ofn.lpstrFileTitle = NULL;
+    ofn.nMaxFileTitle = 0;
+    ofn.lpstrInitialDir = NULL;
+    ofn.lpstrTitle = NULL;
+    ofn.Flags = OFN_HIDEREADONLY | OFN_ENABLEHOOK | OFN_ENABLETEMPLATE;
+    ofn.nFileOffset = 0;
+    ofn.nFileExtension = 0;
+    ofn.lpstrDefExt = NULL;
+    ofn.lCustData = (LPARAM)&cd;
+    ofn.lpfnHook = (LPOFNHOOKPROC)ChooseDirectoryHookProc;
+    ofn.lpTemplateName = MAKEINTRESOURCE(FILEOPENORD);
 
     if (Tcl_DStringValue(&utfDirString)[0] != '\0') {
-	Tcl_UtfToExternalDString(NULL, Tcl_DStringValue(&utfDirString),
-		Tcl_DStringLength(&utfDirString), &dirString);
+        Tcl_UtfToExternalDString(NULL, Tcl_DStringValue(&utfDirString),
+                                 Tcl_DStringLength(&utfDirString), &dirString);
     } else {
-	/*
+        /*
 	 * NT 5.0 changed the meaning of lpstrInitialDir, so we have
 	 * to ensure that we set the [pwd] if the user didn't specify
 	 * anything else.
 	 */
-	Tcl_DString cwd;
+        Tcl_DString cwd;
 
-	Tcl_DStringFree(&utfDirString);
-	if ((Tcl_GetCwd(interp, &utfDirString) == (char *) NULL) ||
-		(Tcl_TranslateFileName(interp,
-			Tcl_DStringValue(&utfDirString), &cwd) == NULL)) {
-	    Tcl_ResetResult(interp);
-	} else {
-	    Tcl_UtfToExternalDString(NULL, Tcl_DStringValue(&cwd),
-		    Tcl_DStringLength(&cwd), &dirString);
-	}
-	Tcl_DStringFree(&cwd);
+        Tcl_DStringFree(&utfDirString);
+        if ((Tcl_GetCwd(interp, &utfDirString) == (char *)NULL) ||
+            (Tcl_TranslateFileName(interp, Tcl_DStringValue(&utfDirString), &cwd) == NULL)) {
+            Tcl_ResetResult(interp);
+        } else {
+            Tcl_UtfToExternalDString(NULL, Tcl_DStringValue(&cwd), Tcl_DStringLength(&cwd),
+                                     &dirString);
+        }
+        Tcl_DStringFree(&cwd);
     }
-    ofn.lpstrInitialDir = (LPTSTR) Tcl_DStringValue(&dirString);
+    ofn.lpstrInitialDir = (LPTSTR)Tcl_DStringValue(&dirString);
 
     if (mustExist) {
-	ofn.Flags |= OFN_PATHMUSTEXIST;
+        ofn.Flags |= OFN_PATHMUSTEXIST;
     }
     if (utfTitle != NULL) {
-	Tcl_UtfToExternalDString(NULL, utfTitle, -1, &titleString);
-	ofn.lpstrTitle = (LPTSTR) Tcl_DStringValue(&titleString);
+        Tcl_UtfToExternalDString(NULL, utfTitle, -1, &titleString);
+        ofn.lpstrTitle = (LPTSTR)Tcl_DStringValue(&titleString);
     }
 
     /*
@@ -2122,33 +2053,33 @@ Tk_ChooseDirectoryObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, T
 
     Tcl_ResetResult(interp);
     if (code != 0) {
-	/*
+        /*
 	 * Change the pathname to the Tcl "normalized" pathname, where
 	 * back slashes are used instead of forward slashes
 	 */
 
-	char *p;
-	Tcl_DString ds;
+        char *p;
+        Tcl_DString ds;
 
-	Tcl_ExternalToUtfDString(NULL, (char *) cd.path, -1, &ds);
-	for (p = Tcl_DStringValue(&ds); *p != '\0'; p++) {
-	    if (*p == '\\') {
-		*p = '/';
-	    }
-	}
-	Tcl_AppendResult(interp, Tcl_DStringValue(&ds), NULL);
-	Tcl_DStringFree(&ds);
+        Tcl_ExternalToUtfDString(NULL, (char *)cd.path, -1, &ds);
+        for (p = Tcl_DStringValue(&ds); *p != '\0'; p++) {
+            if (*p == '\\') {
+                *p = '/';
+            }
+        }
+        Tcl_AppendResult(interp, Tcl_DStringValue(&ds), NULL);
+        Tcl_DStringFree(&ds);
     }
 
     if (ofn.lpstrTitle != NULL) {
-	Tcl_DStringFree(&titleString);
+        Tcl_DStringFree(&titleString);
     }
     if (ofn.lpstrInitialDir != NULL) {
-	Tcl_DStringFree(&dirString);
+        Tcl_DStringFree(&dirString);
     }
     result = TCL_OK;
 
-    cleanup:
+cleanup:
     Tcl_DStringFree(&utfDirString);
 
     return result;
@@ -2179,42 +2110,37 @@ Tk_ChooseDirectoryObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, T
  *----------------------------------------------------------------------
  */
 
-static UINT APIENTRY
-ChooseDirectoryHookProc(
-    HWND hwnd,
-    UINT message,
-    WPARAM wParam,
-    LPARAM lParam)
+static UINT APIENTRY ChooseDirectoryHookProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
 {
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-            Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
     OPENFILENAME *ofnPtr;
     ChooseDir *cdPtr;
 
     if (message == WM_INITDIALOG) {
-	ofnPtr = (OPENFILENAME *) lParam;
-	cdPtr = (ChooseDir *) ofnPtr->lCustData;
-	cdPtr->lastCtrl = 0;
-	cdPtr->lastIdx = 1000;
-	cdPtr->path[0] = '\0';
+        ofnPtr = (OPENFILENAME *)lParam;
+        cdPtr = (ChooseDir *)ofnPtr->lCustData;
+        cdPtr->lastCtrl = 0;
+        cdPtr->lastIdx = 1000;
+        cdPtr->path[0] = '\0';
 #ifdef _WIN64
-	SetWindowLongPtr(hwnd, GWLP_USERDATA, (LONG_PTR) cdPtr);
+        SetWindowLongPtr(hwnd, GWLP_USERDATA, (LONG_PTR)cdPtr);
 #else
-	SetWindowLong(hwnd, GWL_USERDATA, (LONG) cdPtr);
+        SetWindowLong(hwnd, GWL_USERDATA, (LONG)cdPtr);
 #endif
 
-	if (ofnPtr->lpstrInitialDir == NULL) {
-	    GetCurrentDirectory(MAX_PATH, cdPtr->path);
-	} else {
-	    lstrcpy(cdPtr->path, ofnPtr->lpstrInitialDir);
-	}
-	SetDlgItemText(hwnd, edt10, cdPtr->path);
-	SendDlgItemMessage(hwnd, edt10, EM_SETSEL, 0, -1);
-	if (tsdPtr->debugFlag) {
-	    tsdPtr->debugInterp = cdPtr->interp;
-	    Tcl_DoWhenIdle(SetTkDialog, (ClientData) hwnd);
-	}
-	return 0;
+        if (ofnPtr->lpstrInitialDir == NULL) {
+            GetCurrentDirectory(MAX_PATH, cdPtr->path);
+        } else {
+            lstrcpy(cdPtr->path, ofnPtr->lpstrInitialDir);
+        }
+        SetDlgItemText(hwnd, edt10, cdPtr->path);
+        SendDlgItemMessage(hwnd, edt10, EM_SETSEL, 0, -1);
+        if (tsdPtr->debugFlag) {
+            tsdPtr->debugInterp = cdPtr->interp;
+            Tcl_DoWhenIdle(SetTkDialog, (ClientData)hwnd);
+        }
+        return 0;
     }
 
     /*
@@ -2222,63 +2148,63 @@ ChooseDirectoryHookProc(
      */
 
 #ifdef _WIN64
-    cdPtr = (ChooseDir *) GetWindowLongPtr(hwnd, GWLP_USERDATA);
+    cdPtr = (ChooseDir *)GetWindowLongPtr(hwnd, GWLP_USERDATA);
 #else
-    cdPtr = (ChooseDir *) GetWindowLong(hwnd, GWL_USERDATA);
+    cdPtr = (ChooseDir *)GetWindowLong(hwnd, GWL_USERDATA);
 #endif
     if (cdPtr == NULL) {
-	return 0;
+        return 0;
     }
     ofnPtr = cdPtr->ofnPtr;
 
     if (message == tsdPtr->WM_LBSELCHANGED) {
-	/*
+        /*
 	 * Called when double-clicking on directory.
 	 * If directory wasn't already open, browse that directory.
 	 * If directory was already open, return selected directory.
 	 */
 
-	int idCtrl, thisItem;
+        int idCtrl, thisItem;
 
-	idCtrl = (int) wParam;
+        idCtrl = (int)wParam;
         thisItem = LOWORD(lParam);
 
-	GetCurrentDirectory(MAX_PATH, cdPtr->path);
-	if (idCtrl == lst2) {
-	    if (cdPtr->lastIdx == thisItem) {
-		EndDialog(hwnd, IDOK);
-		return 1;
-	    }
-	    cdPtr->lastIdx = thisItem;
-	}
-	SetDlgItemText(hwnd, edt10, cdPtr->path);
-	SendDlgItemMessage(hwnd, edt10, EM_SETSEL, 0, -1);
+        GetCurrentDirectory(MAX_PATH, cdPtr->path);
+        if (idCtrl == lst2) {
+            if (cdPtr->lastIdx == thisItem) {
+                EndDialog(hwnd, IDOK);
+                return 1;
+            }
+            cdPtr->lastIdx = thisItem;
+        }
+        SetDlgItemText(hwnd, edt10, cdPtr->path);
+        SendDlgItemMessage(hwnd, edt10, EM_SETSEL, 0, -1);
     } else if (message == WM_COMMAND) {
-	int idCtrl, notifyCode;
+        int idCtrl, notifyCode;
 
-	idCtrl = LOWORD(wParam);
-	notifyCode = HIWORD(wParam);
+        idCtrl = LOWORD(wParam);
+        notifyCode = HIWORD(wParam);
 
-	if ((idCtrl != IDOK) || (notifyCode != BN_CLICKED)) {
-	    /*
+        if ((idCtrl != IDOK) || (notifyCode != BN_CLICKED)) {
+            /*
 	     * OK Button wasn't clicked.  Do the default.
 	     */
 
-	    if ((idCtrl == lst2) || (idCtrl == edt10)) {
-		cdPtr->lastCtrl = idCtrl;
-	    }
-	    return 0;
-	}
+            if ((idCtrl == lst2) || (idCtrl == edt10)) {
+                cdPtr->lastCtrl = idCtrl;
+            }
+            return 0;
+        }
 
-	/*
+        /*
 	 * Dialogs also get the message that OK was clicked when Enter
 	 * is pressed in some other control.  Find out what window
 	 * we were really in when we got the supposed "OK", because the
 	 * behavior is different.
 	 */
 
-	if (cdPtr->lastCtrl == edt10) {
-	    /*
+        if (cdPtr->lastCtrl == edt10) {
+            /*
 	     * Hit Enter or clicked OK while typing a directory name in the
 	     * edit control.
 	     * If it's a new name, try to go to that directory.
@@ -2286,91 +2212,90 @@ ChooseDirectoryHookProc(
 	     * directory.
 	     */
 
-	    int changed;
-	    TCHAR tmp[MAX_PATH];
+            int changed;
+            TCHAR tmp[MAX_PATH];
 
-	    if (GetDlgItemText(hwnd, edt10, tmp, MAX_PATH) == 0) {
-		return 0;
-	    }
+            if (GetDlgItemText(hwnd, edt10, tmp, MAX_PATH) == 0) {
+                return 0;
+            }
 
-	    changed = lstrcmp(cdPtr->path, tmp);
-	    lstrcpy(cdPtr->path, tmp);
+            changed = lstrcmp(cdPtr->path, tmp);
+            lstrcpy(cdPtr->path, tmp);
 
-	    if (SetCurrentDirectory(cdPtr->path) == 0) {
-		/*
+            if (SetCurrentDirectory(cdPtr->path) == 0) {
+                /*
 		 * Non-existent directory.
 		 */
 
-		if (ofnPtr->Flags & OFN_PATHMUSTEXIST) {
-		    /*
+                if (ofnPtr->Flags & OFN_PATHMUSTEXIST) {
+                    /*
 		     * Directory must exist.  Complain, then rehighlight text.
 		     */
 
-		    wsprintf(tmp, _T("Cannot change directory to \"%.200s\"."),
-			    cdPtr->path);
-		    MessageBox(hwnd, tmp, NULL, MB_OK);
-		    SendDlgItemMessage(hwnd, edt10, EM_SETSEL, 0, -1);
-		    return 0;
-		}
-		if (changed) {
-		    /*
+                    wsprintf(tmp, _T("Cannot change directory to \"%.200s\"."), cdPtr->path);
+                    MessageBox(hwnd, tmp, NULL, MB_OK);
+                    SendDlgItemMessage(hwnd, edt10, EM_SETSEL, 0, -1);
+                    return 0;
+                }
+                if (changed) {
+                    /*
 		     * Directory was invalid, but we want to keep displaying
 		     * this name.  Don't update the listbox that displays the
 		     * current directory heirarchy, or it'll erase the name.
 		     */
 
-		    SendDlgItemMessage(hwnd, edt10, EM_SETSEL, 0, -1);
-		    return 0;
-		}
-	    }
-	    if (changed == 0) {
-		/*
+                    SendDlgItemMessage(hwnd, edt10, EM_SETSEL, 0, -1);
+                    return 0;
+                }
+            }
+            if (changed == 0) {
+                /*
 		 * Name hasn't changed since the last time we hit return
 		 * or double-clicked on a directory, so return this.
 		 */
 
-		EndDialog(hwnd, IDOK);
-		return 1;
-	    }
+                EndDialog(hwnd, IDOK);
+                return 1;
+            }
 
-	    cdPtr->lastCtrl = IDOK;
+            cdPtr->lastCtrl = IDOK;
 
-	    /*
+            /*
 	     * The following is the magic code, determined by running
 	     * Spy++ on some other directory chooser, that it takes to
 	     * get this dialog to update the listbox to display the
 	     * current directory.
 	     */
 
-	    SetDlgItemText(hwnd, edt1, cdPtr->path);
-	    SendMessage(hwnd, WM_COMMAND, (WPARAM) MAKELONG(cmb2, 0x8003),
-		    (LPARAM) GetDlgItem(hwnd, cmb2));
-	    return 0;
-	} else if (idCtrl == lst2) {
-	    /*
+            SetDlgItemText(hwnd, edt1, cdPtr->path);
+            SendMessage(hwnd, WM_COMMAND, (WPARAM)MAKELONG(cmb2, 0x8003),
+                        (LPARAM)GetDlgItem(hwnd, cmb2));
+            return 0;
+        } else if (idCtrl == lst2) {
+            /*
 	     * Enter key was pressed while in listbox.
 	     * If it's a new directory, allow default behavior to open dir.
 	     * If the directory hasn't changed, return selected directory.
 	     */
 
-	    int thisItem;
+            int thisItem;
 
-	    thisItem = (int) SendDlgItemMessage(hwnd, lst2, LB_GETCURSEL, 0, 0);
-	    if (cdPtr->lastIdx == thisItem) {
-		GetCurrentDirectory(MAX_PATH, cdPtr->path);
-		EndDialog(hwnd, IDOK);
-		return 1;
-	    }
-	} else if (idCtrl == IDOK) {
-	    /*
+            thisItem = (int)SendDlgItemMessage(hwnd, lst2, LB_GETCURSEL, 0, 0);
+            if (cdPtr->lastIdx == thisItem) {
+                GetCurrentDirectory(MAX_PATH, cdPtr->path);
+                EndDialog(hwnd, IDOK);
+                return 1;
+            }
+        } else if (idCtrl == IDOK) {
+            /*
 	     * The OK button was clicked. Return the value currently selected
              * in the entry.
 	     */
 
-	    GetCurrentDirectory(MAX_PATH, cdPtr->path);
-	    EndDialog(hwnd, IDOK);
-	    return 1;
-	}
+            GetCurrentDirectory(MAX_PATH, cdPtr->path);
+            EndDialog(hwnd, IDOK);
+            return 1;
+        }
     }
     return 0;
 }
@@ -2395,8 +2320,7 @@ ChooseDirectoryHookProc(
  *----------------------------------------------------------------------
  */
 
-int
-Tk_MessageBoxObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+int Tk_MessageBoxObjCmd(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
     Tk_Window tkwin, parent;
     HWND hWnd;
@@ -2406,83 +2330,82 @@ Tk_MessageBoxObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Ob
     UINT flags;
     Tcl_DString messageString, titleString;
     Tcl_Encoding unicodeEncoding = TkWinGetUnicodeEncoding();
-    static CONST char *optionStrings[] = {
-	"-default",	"-icon",	"-message",	"-parent",
-	"-title",	"-type",	NULL
-    };
+    static CONST char *optionStrings[] = { "-default", "-icon", "-message", "-parent",
+                                           "-title",   "-type", NULL };
     enum options {
-	MSG_DEFAULT,	MSG_ICON,	MSG_MESSAGE,	MSG_PARENT,
-	MSG_TITLE,	MSG_TYPE
+        MSG_DEFAULT,
+        MSG_ICON,
+        MSG_MESSAGE,
+        MSG_PARENT,
+        MSG_TITLE,
+        MSG_TYPE
     };
 
-    tkwin = (Tk_Window) clientData;
+    tkwin = (Tk_Window)clientData;
 
-    defaultBtn	= -1;
-    icon	= MB_ICONINFORMATION;
-    message	= NULL;
-    parent	= tkwin;
-    title	= NULL;
-    type	= MB_OK;
+    defaultBtn = -1;
+    icon = MB_ICONINFORMATION;
+    message = NULL;
+    parent = tkwin;
+    title = NULL;
+    type = MB_OK;
 
     for (i = 1; i < objc; i += 2) {
-	int index;
-	char *string;
-	Tcl_Obj *optionPtr, *valuePtr;
+        int index;
+        char *string;
+        Tcl_Obj *optionPtr, *valuePtr;
 
-	optionPtr = objv[i];
-	valuePtr = objv[i + 1];
+        optionPtr = objv[i];
+        valuePtr = objv[i + 1];
 
-	if (Tcl_GetIndexFromObj(interp, optionPtr, optionStrings, "option",
-		TCL_EXACT, &index) != TCL_OK) {
-	    return TCL_ERROR;
-	}
-	if (i + 1 == objc) {
-	    string = Tcl_GetStringFromObj(optionPtr, NULL);
-	    Tcl_AppendResult(interp, "value for \"", string, "\" missing",
-		    (char *) NULL);
-	    return TCL_ERROR;
-	}
+        if (Tcl_GetIndexFromObj(interp, optionPtr, optionStrings, "option", TCL_EXACT, &index) !=
+            TCL_OK) {
+            return TCL_ERROR;
+        }
+        if (i + 1 == objc) {
+            string = Tcl_GetStringFromObj(optionPtr, NULL);
+            Tcl_AppendResult(interp, "value for \"", string, "\" missing", (char *)NULL);
+            return TCL_ERROR;
+        }
 
         string = Tcl_GetStringFromObj(valuePtr, NULL);
-	switch ((enum options) index) {
+        switch ((enum options)index) {
         case MSG_DEFAULT:
-	    defaultBtn = TkFindStateNumObj(interp, optionPtr, buttonMap,
-		    valuePtr);
-	    if (defaultBtn < 0) {
-		return TCL_ERROR;
-	    }
-	    break;
+            defaultBtn = TkFindStateNumObj(interp, optionPtr, buttonMap, valuePtr);
+            if (defaultBtn < 0) {
+                return TCL_ERROR;
+            }
+            break;
 
-	case MSG_ICON:
-	    icon = TkFindStateNumObj(interp, optionPtr, iconMap, valuePtr);
-	    if (icon < 0) {
-		return TCL_ERROR;
-	    }
-	    break;
+        case MSG_ICON:
+            icon = TkFindStateNumObj(interp, optionPtr, iconMap, valuePtr);
+            if (icon < 0) {
+                return TCL_ERROR;
+            }
+            break;
 
-	case MSG_MESSAGE:
-	    message = string;
-	    break;
+        case MSG_MESSAGE:
+            message = string;
+            break;
 
-	case MSG_PARENT:
-	    parent = Tk_NameToWindow(interp, string, tkwin);
-	    if (parent == NULL) {
-		return TCL_ERROR;
-	    }
-	    break;
+        case MSG_PARENT:
+            parent = Tk_NameToWindow(interp, string, tkwin);
+            if (parent == NULL) {
+                return TCL_ERROR;
+            }
+            break;
 
-	case MSG_TITLE:
-	    title = string;
-	    break;
+        case MSG_TITLE:
+            title = string;
+            break;
 
-	case MSG_TYPE:
-	    type = TkFindStateNumObj(interp, optionPtr, typeMap, valuePtr);
-	    if (type < 0) {
-		return TCL_ERROR;
-	    }
-	    break;
-
-	}
+        case MSG_TYPE:
+            type = TkFindStateNumObj(interp, optionPtr, typeMap, valuePtr);
+            if (type < 0) {
+                return TCL_ERROR;
+            }
+            break;
+        }
     }
 
     Tk_MakeWindowExist(parent);
@@ -2490,29 +2413,28 @@ Tk_MessageBoxObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Ob
 
     flags = 0;
     if (defaultBtn >= 0) {
-	int defaultBtnIdx;
+        int defaultBtnIdx;
 
-	defaultBtnIdx = -1;
-	for (i = 0; i < NUM_TYPES; i++) {
-	    if (type == allowedTypes[i].type) {
-		int j;
+        defaultBtnIdx = -1;
+        for (i = 0; i < NUM_TYPES; i++) {
+            if (type == allowedTypes[i].type) {
+                int j;
 
-		for (j = 0; j < 3; j++) {
-		    if (allowedTypes[i].btnIds[j] == defaultBtn) {
-			defaultBtnIdx = j;
-			break;
-		    }
-		}
-		if (defaultBtnIdx < 0) {
-		    Tcl_AppendResult(interp, "invalid default button \"",
-			    TkFindStateString(buttonMap, defaultBtn),
-			    "\"", NULL);
-		    return TCL_ERROR;
-		}
-		break;
-	    }
-	}
-	flags = buttonFlagMap[defaultBtnIdx];
+                for (j = 0; j < 3; j++) {
+                    if (allowedTypes[i].btnIds[j] == defaultBtn) {
+                        defaultBtnIdx = j;
+                        break;
+                    }
+                }
+                if (defaultBtnIdx < 0) {
+                    Tcl_AppendResult(interp, "invalid default button \"",
+                                     TkFindStateString(buttonMap, defaultBtn), "\"", NULL);
+                    return TCL_ERROR;
+                }
+                break;
+            }
+        }
+        flags = buttonFlagMap[defaultBtnIdx];
     }
 
     flags |= icon | type | MB_SYSTEMMODAL;
@@ -2525,9 +2447,9 @@ Tk_MessageBoxObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Ob
      * MessageBoxW exists for all platforms.  Use it to allow unicode
      * error message to be displayed correctly where possible by the OS.
      */
-    winCode = MessageBoxW(hWnd, (WCHAR *) Tcl_DStringValue(&messageString),
-		(WCHAR *) Tcl_DStringValue(&titleString), flags);
-    (void) Tcl_SetServiceMode(oldMode);
+    winCode = MessageBoxW(hWnd, (WCHAR *)Tcl_DStringValue(&messageString),
+                          (WCHAR *)Tcl_DStringValue(&titleString), flags);
+    (void)Tcl_SetServiceMode(oldMode);
 
     /*
      * Ensure that hWnd is enabled, because it can happen that we
@@ -2543,15 +2465,12 @@ Tk_MessageBoxObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Ob
     return TCL_OK;
 }
 
-static void
-SetTkDialog(ClientData clientData)
+static void SetTkDialog(ClientData clientData)
 {
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-            Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
     char buf[32];
 
-    sprintf(buf, "0x%p", (HWND) clientData);
+    sprintf(buf, "0x%p", (HWND)clientData);
     Tcl_SetVar(tsdPtr->debugInterp, "tk_dialog", buf, TCL_GLOBAL_ONLY);
 }
-
-

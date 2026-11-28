@@ -27,22 +27,22 @@
  */
 
 int tkpWinRopModes[] = {
-    R2_BLACK,			/* GXclear */
-    R2_MASKPEN,			/* GXand */
-    R2_MASKPENNOT,		/* GXandReverse */
-    R2_COPYPEN,			/* GXcopy */
-    R2_MASKNOTPEN,		/* GXandInverted */
-    R2_NOT,			/* GXnoop */
-    R2_XORPEN,			/* GXxor */
-    R2_MERGEPEN,		/* GXor */
-    R2_NOTMERGEPEN,		/* GXnor */
-    R2_NOTXORPEN,		/* GXequiv */
-    R2_NOT,			/* GXinvert */
-    R2_MERGEPENNOT,		/* GXorReverse */
-    R2_NOTCOPYPEN,		/* GXcopyInverted */
-    R2_MERGENOTPEN,		/* GXorInverted */
-    R2_NOTMASKPEN,		/* GXnand */
-    R2_WHITE			/* GXset */
+    R2_BLACK,       /* GXclear */
+    R2_MASKPEN,     /* GXand */
+    R2_MASKPENNOT,  /* GXandReverse */
+    R2_COPYPEN,     /* GXcopy */
+    R2_MASKNOTPEN,  /* GXandInverted */
+    R2_NOT,         /* GXnoop */
+    R2_XORPEN,      /* GXxor */
+    R2_MERGEPEN,    /* GXor */
+    R2_NOTMERGEPEN, /* GXnor */
+    R2_NOTXORPEN,   /* GXequiv */
+    R2_NOT,         /* GXinvert */
+    R2_MERGEPENNOT, /* GXorReverse */
+    R2_NOTCOPYPEN,  /* GXcopyInverted */
+    R2_MERGENOTPEN, /* GXorInverted */
+    R2_NOTMASKPEN,  /* GXnand */
+    R2_WHITE        /* GXset */
 };
 
 /*
@@ -52,28 +52,28 @@ int tkpWinRopModes[] = {
  * useful, but at least it's accurate.
  */
 
-#define NOTSRCAND	(DWORD)0x00220326 /* dest = (NOT source) AND dest */
-#define NOTSRCINVERT	(DWORD)0x00990066 /* dest = (NOT source) XOR dest */
-#define SRCORREVERSE	(DWORD)0x00DD0228 /* dest = source OR (NOT dest) */
-#define SRCNAND		(DWORD)0x007700E6 /* dest = NOT (source AND dest) */
+#define NOTSRCAND (DWORD)0x00220326    /* dest = (NOT source) AND dest */
+#define NOTSRCINVERT (DWORD)0x00990066 /* dest = (NOT source) XOR dest */
+#define SRCORREVERSE (DWORD)0x00DD0228 /* dest = source OR (NOT dest) */
+#define SRCNAND (DWORD)0x007700E6      /* dest = NOT (source AND dest) */
 
 int tkpWinBltModes[] = {
-    BLACKNESS,			/* GXclear */
-    SRCAND,			/* GXand */
-    SRCERASE,			/* GXandReverse */
-    SRCCOPY,			/* GXcopy */
-    NOTSRCAND,			/* GXandInverted */
-    PATCOPY,			/* GXnoop */
-    SRCINVERT,			/* GXxor */
-    SRCPAINT,			/* GXor */
-    NOTSRCERASE,		/* GXnor */
-    NOTSRCINVERT,		/* GXequiv */
-    DSTINVERT,			/* GXinvert */
-    SRCORREVERSE,		/* GXorReverse */
-    NOTSRCCOPY,			/* GXcopyInverted */
-    MERGEPAINT,			/* GXorInverted */
-    SRCNAND,			/* GXnand */
-    WHITENESS			/* GXset */
+    BLACKNESS,    /* GXclear */
+    SRCAND,       /* GXand */
+    SRCERASE,     /* GXandReverse */
+    SRCCOPY,      /* GXcopy */
+    NOTSRCAND,    /* GXandInverted */
+    PATCOPY,      /* GXnoop */
+    SRCINVERT,    /* GXxor */
+    SRCPAINT,     /* GXor */
+    NOTSRCERASE,  /* GXnor */
+    NOTSRCINVERT, /* GXequiv */
+    DSTINVERT,    /* GXinvert */
+    SRCORREVERSE, /* GXorReverse */
+    NOTSRCCOPY,   /* GXcopyInverted */
+    MERGEPAINT,   /* GXorInverted */
+    SRCNAND,      /* GXnand */
+    WHITENESS     /* GXset */
 };
 
 /*
@@ -82,33 +82,32 @@ int tkpWinBltModes[] = {
  * background color transparent.
  */
 
-#define MASKPAT		0x00E20746 /* dest = (src & pat) | (!src & dst) */
+#define MASKPAT 0x00E20746 /* dest = (src & pat) | (!src & dst) */
 
 /*
  * The following two raster ops are used to copy the foreground and background
  * bits of a source pattern as defined by a stipple used as the pattern.
  */
 
-#define COPYFG		0x00CA0749 /* dest = (pat & src) | (!pat & dst) */
-#define COPYBG		0x00AC0744 /* dest = (!pat & src) | (pat & dst) */
+#define COPYFG 0x00CA0749 /* dest = (pat & src) | (!pat & dst) */
+#define COPYBG 0x00AC0744 /* dest = (!pat & src) | (pat & dst) */
 
 /*
  * Macros used later in the file.
  */
 
-#define MIN(a,b)	((a>b) ? b : a)
-#define MAX(a,b)	((a<b) ? b : a)
+#define MIN(a, b) ((a > b) ? b : a)
+#define MAX(a, b) ((a < b) ? b : a)
 
 /*
  * The followng typedef is used to pass Windows GDI drawing functions.
  */
 
-typedef BOOL (CALLBACK *WinDrawFunc) _ANSI_ARGS_((HDC dc,
-			    CONST POINT* points, int npoints));
+typedef BOOL(CALLBACK *WinDrawFunc) _ANSI_ARGS_((HDC dc, CONST POINT *points, int npoints));
 
 typedef struct ThreadSpecificData {
-    POINT *winPoints;    /* Array of points that is reused. */
-    int nWinPoints;	/* Current size of point array. */
+    POINT *winPoints; /* Array of points that is reused. */
+    int nWinPoints;   /* Current size of point array. */
 } ThreadSpecificData;
 static Tcl_ThreadDataKey dataKey;
 
@@ -116,16 +115,13 @@ static Tcl_ThreadDataKey dataKey;
  * Forward declarations for procedures defined in this file:
  */
 
-static POINT *		ConvertPoints _ANSI_ARGS_((XPoint *points, int npoints,
-			    int mode, RECT *bbox));
-static void		DrawOrFillArc _ANSI_ARGS_((Display *display,
-			    Drawable d, GC gc, int x, int y,
-			    unsigned int width, unsigned int height,
-			    int start, int extent, int fill));
-static void		RenderObject _ANSI_ARGS_((HDC dc, GC gc,
-			    XPoint* points, int npoints, int mode, HPEN pen,
-			    WinDrawFunc func));
-static HPEN		SetUpGraphicsPort _ANSI_ARGS_((GC gc));
+static POINT *ConvertPoints _ANSI_ARGS_((XPoint * points, int npoints, int mode, RECT *bbox));
+static void DrawOrFillArc _ANSI_ARGS_((Display * display, Drawable d, GC gc, int x, int y,
+                                       unsigned int width, unsigned int height, int start,
+                                       int extent, int fill));
+static void RenderObject _ANSI_ARGS_((HDC dc, GC gc, XPoint *points, int npoints, int mode,
+                                      HPEN pen, WinDrawFunc func));
+static HPEN SetUpGraphicsPort _ANSI_ARGS_((GC gc));
 
 /*
  *----------------------------------------------------------------------
@@ -145,33 +141,32 @@ static HPEN		SetUpGraphicsPort _ANSI_ARGS_((GC gc));
  *----------------------------------------------------------------------
  */
 
-HDC
-TkWinGetDrawableDC(Display * display, Drawable d, TkWinDCState* state)
+HDC TkWinGetDrawableDC(Display *display, Drawable d, TkWinDCState *state)
 {
     HDC dc;
     TkWinDrawable *twdPtr = (TkWinDrawable *)d;
     Colormap cmap;
 
     if (twdPtr->type == TWD_WINDOW) {
-	TkWindow *winPtr = twdPtr->window.winPtr;
+        TkWindow *winPtr = twdPtr->window.winPtr;
 
- 	dc = GetDC(twdPtr->window.handle);
-	if (winPtr == NULL) {
-	    cmap = DefaultColormap(display, DefaultScreen(display));
-	} else {
-	    cmap = winPtr->atts.colormap;
-	}
+        dc = GetDC(twdPtr->window.handle);
+        if (winPtr == NULL) {
+            cmap = DefaultColormap(display, DefaultScreen(display));
+        } else {
+            cmap = winPtr->atts.colormap;
+        }
     } else if (twdPtr->type == TWD_WINDC) {
-	dc = twdPtr->winDC.hdc;
-	cmap = DefaultColormap(display, DefaultScreen(display));
+        dc = twdPtr->winDC.hdc;
+        cmap = DefaultColormap(display, DefaultScreen(display));
     } else {
-	dc = CreateCompatibleDC(NULL);
-	SelectObject(dc, twdPtr->bitmap.handle);
-	cmap = twdPtr->bitmap.colormap;
+        dc = CreateCompatibleDC(NULL);
+        SelectObject(dc, twdPtr->bitmap.handle);
+        cmap = twdPtr->bitmap.colormap;
     }
     state->palette = TkWinSelectPalette(dc, cmap);
-    state->bkmode  = GetBkMode(dc);
-    LangNoteDC(dc,1);
+    state->bkmode = GetBkMode(dc);
+    LangNoteDC(dc, 1);
     return dc;
 }
 
@@ -191,19 +186,18 @@ TkWinGetDrawableDC(Display * display, Drawable d, TkWinDCState* state)
  *----------------------------------------------------------------------
  */
 
-void
-TkWinReleaseDrawableDC(Drawable d, HDC dc, TkWinDCState * state)
+void TkWinReleaseDrawableDC(Drawable d, HDC dc, TkWinDCState *state)
 {
     TkWinDrawable *twdPtr = (TkWinDrawable *)d;
     SetBkMode(dc, state->bkmode);
     SelectPalette(dc, state->palette, TRUE);
     RealizePalette(dc);
     if (twdPtr->type == TWD_WINDOW) {
-	ReleaseDC(TkWinGetHWND(d), dc);
+        ReleaseDC(TkWinGetHWND(d), dc);
     } else if (twdPtr->type == TWD_BITMAP) {
-	DeleteDC(dc);
+        DeleteDC(dc);
     }
-    LangNoteDC(dc,-1);
+    LangNoteDC(dc, -1);
 }
 
 /*
@@ -223,11 +217,10 @@ TkWinReleaseDrawableDC(Drawable d, HDC dc, TkWinDCState * state)
  *----------------------------------------------------------------------
  */
 
-static POINT *
-ConvertPoints(XPoint * points, int npoints, int mode, RECT * bbox)
+static POINT *ConvertPoints(XPoint *points, int npoints, int mode, RECT *bbox)
 {
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-            Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
     int i;
 
     /*
@@ -236,40 +229,40 @@ ConvertPoints(XPoint * points, int npoints, int mode, RECT * bbox)
      */
 
     if (npoints > tsdPtr->nWinPoints) {
-	if (tsdPtr->winPoints != NULL) {
-	    ckfree((char *) tsdPtr->winPoints);
-	}
-	tsdPtr->winPoints = (POINT *) ckalloc(sizeof(POINT) * npoints);
-	if (tsdPtr->winPoints == NULL) {
-	    tsdPtr->nWinPoints = -1;
-	    return NULL;
-	}
-	tsdPtr->nWinPoints = npoints;
+        if (tsdPtr->winPoints != NULL) {
+            ckfree((char *)tsdPtr->winPoints);
+        }
+        tsdPtr->winPoints = (POINT *)ckalloc(sizeof(POINT) * npoints);
+        if (tsdPtr->winPoints == NULL) {
+            tsdPtr->nWinPoints = -1;
+            return NULL;
+        }
+        tsdPtr->nWinPoints = npoints;
     }
 
     bbox->left = bbox->right = points[0].x;
     bbox->top = bbox->bottom = points[0].y;
 
     if (mode == CoordModeOrigin) {
-	for (i = 0; i < npoints; i++) {
-	    tsdPtr->winPoints[i].x = points[i].x;
-	    tsdPtr->winPoints[i].y = points[i].y;
-	    bbox->left = MIN(bbox->left, tsdPtr->winPoints[i].x);
-	    bbox->right = MAX(bbox->right, tsdPtr->winPoints[i].x);
-	    bbox->top = MIN(bbox->top, tsdPtr->winPoints[i].y);
-	    bbox->bottom = MAX(bbox->bottom, tsdPtr->winPoints[i].y);
-	}
+        for (i = 0; i < npoints; i++) {
+            tsdPtr->winPoints[i].x = points[i].x;
+            tsdPtr->winPoints[i].y = points[i].y;
+            bbox->left = MIN(bbox->left, tsdPtr->winPoints[i].x);
+            bbox->right = MAX(bbox->right, tsdPtr->winPoints[i].x);
+            bbox->top = MIN(bbox->top, tsdPtr->winPoints[i].y);
+            bbox->bottom = MAX(bbox->bottom, tsdPtr->winPoints[i].y);
+        }
     } else {
-	tsdPtr->winPoints[0].x = points[0].x;
-	tsdPtr->winPoints[0].y = points[0].y;
-	for (i = 1; i < npoints; i++) {
-	    tsdPtr->winPoints[i].x = tsdPtr->winPoints[i-1].x + points[i].x;
-	    tsdPtr->winPoints[i].y = tsdPtr->winPoints[i-1].y + points[i].y;
-	    bbox->left = MIN(bbox->left, tsdPtr->winPoints[i].x);
-	    bbox->right = MAX(bbox->right, tsdPtr->winPoints[i].x);
-	    bbox->top = MIN(bbox->top, tsdPtr->winPoints[i].y);
-	    bbox->bottom = MAX(bbox->bottom, tsdPtr->winPoints[i].y);
-	}
+        tsdPtr->winPoints[0].x = points[0].x;
+        tsdPtr->winPoints[0].y = points[0].y;
+        for (i = 1; i < npoints; i++) {
+            tsdPtr->winPoints[i].x = tsdPtr->winPoints[i - 1].x + points[i].x;
+            tsdPtr->winPoints[i].y = tsdPtr->winPoints[i - 1].y + points[i].y;
+            bbox->left = MIN(bbox->left, tsdPtr->winPoints[i].x);
+            bbox->right = MAX(bbox->right, tsdPtr->winPoints[i].x);
+            bbox->top = MIN(bbox->top, tsdPtr->winPoints[i].y);
+            bbox->bottom = MAX(bbox->bottom, tsdPtr->winPoints[i].y);
+        }
     }
     return tsdPtr->winPoints;
 }
@@ -292,33 +285,33 @@ ConvertPoints(XPoint * points, int npoints, int mode, RECT * bbox)
  *----------------------------------------------------------------------
  */
 
-void
-XCopyArea(Display* display, Drawable src, Drawable dest, GC gc, int src_x, int src_y, unsigned int width, unsigned int height, int dest_x, int dest_y)
+void XCopyArea(Display *display, Drawable src, Drawable dest, GC gc, int src_x, int src_y,
+               unsigned int width, unsigned int height, int dest_x, int dest_y)
 {
     HDC srcDC, destDC;
     TkWinDCState srcState, destState;
-    TkpClipMask *clipPtr = (TkpClipMask*)gc->clip_mask;
+    TkpClipMask *clipPtr = (TkpClipMask *)gc->clip_mask;
 
     srcDC = TkWinGetDrawableDC(display, src, &srcState);
 
     if (src != dest) {
-	destDC = TkWinGetDrawableDC(display, dest, &destState);
+        destDC = TkWinGetDrawableDC(display, dest, &destState);
     } else {
-	destDC = srcDC;
+        destDC = srcDC;
     }
 
     if (clipPtr && clipPtr->type == TKP_CLIP_REGION) {
-	SelectClipRgn(destDC, (HRGN) clipPtr->value.region);
-	OffsetClipRgn(destDC, gc->clip_x_origin, gc->clip_y_origin);
+        SelectClipRgn(destDC, (HRGN)clipPtr->value.region);
+        OffsetClipRgn(destDC, gc->clip_x_origin, gc->clip_y_origin);
     }
 
     BitBlt(destDC, dest_x, dest_y, width, height, srcDC, src_x, src_y,
-	    tkpWinBltModes[gc->function]);
+           tkpWinBltModes[gc->function]);
 
     SelectClipRgn(destDC, NULL);
 
     if (src != dest) {
-	TkWinReleaseDrawableDC(dest, destDC, &destState);
+        TkWinReleaseDrawableDC(dest, destDC, &destState);
     }
     TkWinReleaseDrawableDC(src, srcDC, &srcState);
 }
@@ -342,131 +335,118 @@ XCopyArea(Display* display, Drawable src, Drawable dest, GC gc, int src_x, int s
  *----------------------------------------------------------------------
  */
 
-void
-XCopyPlane(display, src, dest, gc, src_x, src_y, width, height, dest_x,
-	dest_y, plane)
-    Display* display;
-    Drawable src;
-    Drawable dest;
-    GC gc;
-    int src_x, src_y;
-    unsigned int width, height;
-    int dest_x, dest_y;
-    unsigned long plane;
+void XCopyPlane(display, src, dest, gc, src_x, src_y, width, height, dest_x, dest_y,
+                plane) Display *display;
+Drawable src;
+Drawable dest;
+GC gc;
+int src_x, src_y;
+unsigned int width, height;
+int dest_x, dest_y;
+unsigned long plane;
 {
     HDC srcDC, destDC;
     TkWinDCState srcState, destState;
     HBRUSH bgBrush, fgBrush, oldBrush;
-    TkpClipMask *clipPtr = (TkpClipMask*)gc->clip_mask;
+    TkpClipMask *clipPtr = (TkpClipMask *)gc->clip_mask;
 
     display->request++;
 
     if (plane != 1) {
-	panic("Unexpected plane specified for XCopyPlane");
+        panic("Unexpected plane specified for XCopyPlane");
     }
 
     srcDC = TkWinGetDrawableDC(display, src, &srcState);
 
     if (src != dest) {
-	destDC = TkWinGetDrawableDC(display, dest, &destState);
+        destDC = TkWinGetDrawableDC(display, dest, &destState);
     } else {
-	destDC = srcDC;
+        destDC = srcDC;
     }
 
     if (clipPtr == NULL || clipPtr->type == TKP_CLIP_REGION) {
-
-	/*
+        /*
 	 * Case 1: opaque bitmaps.  Windows handles the conversion
 	 * from one bit to multiple bits by setting 0 to the
 	 * foreground color, and 1 to the background color (seems
 	 * backwards, but there you are).
 	 */
 
-	if (clipPtr && clipPtr->type == TKP_CLIP_REGION) {
-	    SelectClipRgn(destDC, (HRGN) clipPtr->value.region);
-	    OffsetClipRgn(destDC, gc->clip_x_origin, gc->clip_y_origin);
-	}
+        if (clipPtr && clipPtr->type == TKP_CLIP_REGION) {
+            SelectClipRgn(destDC, (HRGN)clipPtr->value.region);
+            OffsetClipRgn(destDC, gc->clip_x_origin, gc->clip_y_origin);
+        }
 
-	SetBkMode(destDC, OPAQUE);
-	SetBkColor(destDC, gc->foreground);
-	SetTextColor(destDC, gc->background);
-	BitBlt(destDC, dest_x, dest_y, width, height, srcDC, src_x, src_y,
-		SRCCOPY);
+        SetBkMode(destDC, OPAQUE);
+        SetBkColor(destDC, gc->foreground);
+        SetTextColor(destDC, gc->background);
+        BitBlt(destDC, dest_x, dest_y, width, height, srcDC, src_x, src_y, SRCCOPY);
 
-	SelectClipRgn(destDC, NULL);
+        SelectClipRgn(destDC, NULL);
     } else if (clipPtr->type == TKP_CLIP_PIXMAP) {
-	if (clipPtr->value.pixmap == src) {
-
-	    /*
+        if (clipPtr->value.pixmap == src) {
+            /*
 	     * Case 2: transparent bitmaps are handled by setting the
 	     * destination to the foreground color whenever the source
 	     * pixel is set.
 	     */
 
-	    fgBrush = CreateSolidBrush(gc->foreground);
-	    oldBrush = SelectObject(destDC, fgBrush);
-	    BitBlt(destDC, dest_x, dest_y, width, height, srcDC, src_x, src_y,
-		    MASKPAT);
-	    SelectObject(destDC, oldBrush);
-	    DeleteObject(fgBrush);
-	} else {
-
-	    /*
+            fgBrush = CreateSolidBrush(gc->foreground);
+            oldBrush = SelectObject(destDC, fgBrush);
+            BitBlt(destDC, dest_x, dest_y, width, height, srcDC, src_x, src_y, MASKPAT);
+            SelectObject(destDC, oldBrush);
+            DeleteObject(fgBrush);
+        } else {
+            /*
 	     * Case 3: two arbitrary bitmaps.  Copy the source rectangle
 	     * into a color pixmap.  Use the result as a brush when
 	     * copying the clip mask into the destination.
 	     */
 
-	    HDC memDC, maskDC;
-	    HBITMAP bitmap;
-	    TkWinDCState maskState;
+            HDC memDC, maskDC;
+            HBITMAP bitmap;
+            TkWinDCState maskState;
 
-	    fgBrush = CreateSolidBrush(gc->foreground);
-	    bgBrush = CreateSolidBrush(gc->background);
-	    maskDC = TkWinGetDrawableDC(display, clipPtr->value.pixmap,
-		    &maskState);
-	    memDC = CreateCompatibleDC(destDC);
-	    bitmap = CreateBitmap(width, height, 1, 1, NULL);
-	    SelectObject(memDC, bitmap);
+            fgBrush = CreateSolidBrush(gc->foreground);
+            bgBrush = CreateSolidBrush(gc->background);
+            maskDC = TkWinGetDrawableDC(display, clipPtr->value.pixmap, &maskState);
+            memDC = CreateCompatibleDC(destDC);
+            bitmap = CreateBitmap(width, height, 1, 1, NULL);
+            SelectObject(memDC, bitmap);
 
-	    /*
+            /*
 	     * Set foreground bits.  We create a new bitmap containing
 	     * (source AND mask), then use it to set the foreground color
 	     * into the destination.
 	     */
 
-	    BitBlt(memDC, 0, 0, width, height, srcDC, src_x, src_y, SRCCOPY);
-	    BitBlt(memDC, 0, 0, width, height, maskDC,
-		    dest_x - gc->clip_x_origin, dest_y - gc->clip_y_origin,
-		    SRCAND);
-	    oldBrush = SelectObject(destDC, fgBrush);
-	    BitBlt(destDC, dest_x, dest_y, width, height, memDC, 0, 0,
-		    MASKPAT);
+            BitBlt(memDC, 0, 0, width, height, srcDC, src_x, src_y, SRCCOPY);
+            BitBlt(memDC, 0, 0, width, height, maskDC, dest_x - gc->clip_x_origin,
+                   dest_y - gc->clip_y_origin, SRCAND);
+            oldBrush = SelectObject(destDC, fgBrush);
+            BitBlt(destDC, dest_x, dest_y, width, height, memDC, 0, 0, MASKPAT);
 
-	    /*
+            /*
 	     * Set background bits.  Same as foreground, except we use
 	     * ((NOT source) AND mask) and the background brush.
 	     */
 
-	    BitBlt(memDC, 0, 0, width, height, srcDC, src_x, src_y,
-		    NOTSRCCOPY);
-	    BitBlt(memDC, 0, 0, width, height, maskDC,
-		    dest_x - gc->clip_x_origin, dest_y - gc->clip_y_origin,
-		    SRCAND);
-	    SelectObject(destDC, bgBrush);
-	    BitBlt(destDC, dest_x, dest_y, width, height, memDC, 0, 0,
-		    MASKPAT);
+            BitBlt(memDC, 0, 0, width, height, srcDC, src_x, src_y, NOTSRCCOPY);
+            BitBlt(memDC, 0, 0, width, height, maskDC, dest_x - gc->clip_x_origin,
+                   dest_y - gc->clip_y_origin, SRCAND);
+            SelectObject(destDC, bgBrush);
+            BitBlt(destDC, dest_x, dest_y, width, height, memDC, 0, 0, MASKPAT);
 
-	    TkWinReleaseDrawableDC(clipPtr->value.pixmap, maskDC, &maskState);
-	    SelectObject(destDC, oldBrush);
-	    DeleteDC(memDC);
-	    DeleteObject(bitmap);
-	    DeleteObject(fgBrush);
-	    DeleteObject(bgBrush);
-	}
+            TkWinReleaseDrawableDC(clipPtr->value.pixmap, maskDC, &maskState);
+            SelectObject(destDC, oldBrush);
+            DeleteDC(memDC);
+            DeleteObject(bitmap);
+            DeleteObject(fgBrush);
+            DeleteObject(bgBrush);
+        }
     }
     if (src != dest) {
-	TkWinReleaseDrawableDC(dest, destDC, &destState);
+        TkWinReleaseDrawableDC(dest, destDC, &destState);
     }
     TkWinReleaseDrawableDC(src, srcDC, &srcState);
 }
@@ -488,20 +468,18 @@ XCopyPlane(display, src, dest, gc, src_x, src_y, width, height, dest_x,
  *----------------------------------------------------------------------
  */
 
-void
-TkPutImage(colors, ncolors, display, d, gc, image, src_x, src_y, dest_x,
-	dest_y, width, height)
-    unsigned long *colors;		/* Array of pixel values used by this
+void TkPutImage(colors, ncolors, display, d, gc, image, src_x, src_y, dest_x, dest_y, width,
+                height) unsigned long *colors; /* Array of pixel values used by this
 					 * image.  May be NULL. */
-    int ncolors;			/* Number of colors used, or 0. */
-    Display* display;
-    Drawable d;				/* Destination drawable. */
-    GC gc;
-    XImage* image;			/* Source image. */
-    int src_x, src_y;			/* Offset of subimage. */
-    int dest_x, dest_y;			/* Position of subimage origin in
+int ncolors;                                   /* Number of colors used, or 0. */
+Display *display;
+Drawable d; /* Destination drawable. */
+GC gc;
+XImage *image;              /* Source image. */
+int src_x, src_y;           /* Offset of subimage. */
+int dest_x, dest_y;         /* Position of subimage origin in
 					 * drawable.  */
-    unsigned int width, height;		/* Dimensions of subimage. */
+unsigned int width, height; /* Dimensions of subimage. */
 {
     HDC dc, dcMem;
     TkWinDCState state;
@@ -516,69 +494,66 @@ TkPutImage(colors, ncolors, display, d, gc, image, src_x, src_y, dest_x,
     dcMem = CreateCompatibleDC(dc);
 
     if (image->bits_per_pixel == 1) {
-	/*
+        /*
 	 * If the image isn't in the right format, we have to copy
 	 * it into a new buffer in MSBFirst and word-aligned format.
 	 */
 
-	if ((image->bitmap_bit_order != MSBFirst)
-		|| (image->bitmap_pad != sizeof(WORD))) {
-	    data = TkAlignImageData(image, sizeof(WORD), MSBFirst);
-	    bitmap = CreateBitmap(image->width, image->height, 1, 1, data);
-	    ckfree(data);
-	} else {
-	    bitmap = CreateBitmap(image->width, image->height, 1, 1,
-		    image->data);
-	}
-	SetTextColor(dc, gc->foreground);
-	SetBkColor(dc, gc->background);
+        if ((image->bitmap_bit_order != MSBFirst) || (image->bitmap_pad != sizeof(WORD))) {
+            data = TkAlignImageData(image, sizeof(WORD), MSBFirst);
+            bitmap = CreateBitmap(image->width, image->height, 1, 1, data);
+            ckfree(data);
+        } else {
+            bitmap = CreateBitmap(image->width, image->height, 1, 1, image->data);
+        }
+        SetTextColor(dc, gc->foreground);
+        SetBkColor(dc, gc->background);
     } else {
-	int i, usePalette;
+        int i, usePalette;
 
-	/*
+        /*
 	 * Do not use a palette for TrueColor images.
 	 */
 
-	usePalette = (image->bits_per_pixel < 16);
+        usePalette = (image->bits_per_pixel < 16);
 
-	if (usePalette) {
-	    infoPtr = (BITMAPINFO*) ckalloc(sizeof(BITMAPINFOHEADER)
-		    + sizeof(RGBQUAD)*ncolors);
-	} else {
-	    infoPtr = (BITMAPINFO*) ckalloc(sizeof(BITMAPINFOHEADER));
-	}
+        if (usePalette) {
+            infoPtr = (BITMAPINFO *)ckalloc(sizeof(BITMAPINFOHEADER) + sizeof(RGBQUAD) * ncolors);
+        } else {
+            infoPtr = (BITMAPINFO *)ckalloc(sizeof(BITMAPINFOHEADER));
+        }
 
-	infoPtr->bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
-	infoPtr->bmiHeader.biWidth = image->width;
-	infoPtr->bmiHeader.biHeight = -image->height; /* Top-down order */
-	infoPtr->bmiHeader.biPlanes = 1;
-	infoPtr->bmiHeader.biBitCount = image->bits_per_pixel;
-	infoPtr->bmiHeader.biCompression = BI_RGB;
-	infoPtr->bmiHeader.biSizeImage = 0;
-	infoPtr->bmiHeader.biXPelsPerMeter = 0;
-	infoPtr->bmiHeader.biYPelsPerMeter = 0;
-	infoPtr->bmiHeader.biClrImportant = 0;
+        infoPtr->bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
+        infoPtr->bmiHeader.biWidth = image->width;
+        infoPtr->bmiHeader.biHeight = -image->height; /* Top-down order */
+        infoPtr->bmiHeader.biPlanes = 1;
+        infoPtr->bmiHeader.biBitCount = image->bits_per_pixel;
+        infoPtr->bmiHeader.biCompression = BI_RGB;
+        infoPtr->bmiHeader.biSizeImage = 0;
+        infoPtr->bmiHeader.biXPelsPerMeter = 0;
+        infoPtr->bmiHeader.biYPelsPerMeter = 0;
+        infoPtr->bmiHeader.biClrImportant = 0;
 
-	if (usePalette) {
-	    infoPtr->bmiHeader.biClrUsed = ncolors;
-	    for (i = 0; i < ncolors; i++) {
-		infoPtr->bmiColors[i].rgbBlue = GetBValue(colors[i]);
-		infoPtr->bmiColors[i].rgbGreen = GetGValue(colors[i]);
-		infoPtr->bmiColors[i].rgbRed = GetRValue(colors[i]);
-		infoPtr->bmiColors[i].rgbReserved = 0;
-	    }
-	} else {
-	    infoPtr->bmiHeader.biClrUsed = 0;
-	}
-	bitmap = CreateDIBitmap(dc, &infoPtr->bmiHeader, CBM_INIT,
-		image->data, infoPtr, DIB_RGB_COLORS);
-	ckfree((char *) infoPtr);
+        if (usePalette) {
+            infoPtr->bmiHeader.biClrUsed = ncolors;
+            for (i = 0; i < ncolors; i++) {
+                infoPtr->bmiColors[i].rgbBlue = GetBValue(colors[i]);
+                infoPtr->bmiColors[i].rgbGreen = GetGValue(colors[i]);
+                infoPtr->bmiColors[i].rgbRed = GetRValue(colors[i]);
+                infoPtr->bmiColors[i].rgbReserved = 0;
+            }
+        } else {
+            infoPtr->bmiHeader.biClrUsed = 0;
+        }
+        bitmap =
+            CreateDIBitmap(dc, &infoPtr->bmiHeader, CBM_INIT, image->data, infoPtr, DIB_RGB_COLORS);
+        ckfree((char *)infoPtr);
     }
-    if(!bitmap) {
-	panic("Fail to allocate bitmap\n");
-	DeleteDC(dcMem);
-    	TkWinReleaseDrawableDC(d, dc, &state);
-	return;
+    if (!bitmap) {
+        panic("Fail to allocate bitmap\n");
+        DeleteDC(dcMem);
+        TkWinReleaseDrawableDC(d, dc, &state);
+        return;
     }
     bitmap = SelectObject(dcMem, bitmap);
     BitBlt(dc, dest_x, dest_y, width, height, dcMem, src_x, src_y, SRCCOPY);
@@ -603,8 +578,7 @@ TkPutImage(colors, ncolors, display, d, gc, image, src_x, src_y, dest_x,
  *----------------------------------------------------------------------
  */
 
-void
-XFillRectangles(Display* display, Drawable d, GC gc, XRectangle* rectangles, int nrectangles)
+void XFillRectangles(Display *display, Drawable d, GC gc, XRectangle *rectangles, int nrectangles)
 {
     HDC dc;
     int i;
@@ -613,90 +587,87 @@ XFillRectangles(Display* display, Drawable d, GC gc, XRectangle* rectangles, int
     HBRUSH brush, oldBrush;
 
     if (d == None) {
-	return;
+        return;
     }
 
     dc = TkWinGetDrawableDC(display, d, &state);
     SetROP2(dc, tkpWinRopModes[gc->function]);
     brush = CreateSolidBrush(gc->foreground);
 
-    if ((gc->fill_style == FillStippled
-	    || gc->fill_style == FillOpaqueStippled)
-	    && gc->stipple != None) {
-	TkWinDrawable *twdPtr = (TkWinDrawable *)gc->stipple;
-	HBRUSH stipple;
-	HBITMAP oldBitmap, bitmap;
-	HDC dcMem;
-	HBRUSH bgBrush = CreateSolidBrush(gc->background);
+    if ((gc->fill_style == FillStippled || gc->fill_style == FillOpaqueStippled) &&
+        gc->stipple != None) {
+        TkWinDrawable *twdPtr = (TkWinDrawable *)gc->stipple;
+        HBRUSH stipple;
+        HBITMAP oldBitmap, bitmap;
+        HDC dcMem;
+        HBRUSH bgBrush = CreateSolidBrush(gc->background);
 
-	if (twdPtr->type != TWD_BITMAP) {
-	    panic("unexpected drawable type in stipple");
-	}
+        if (twdPtr->type != TWD_BITMAP) {
+            panic("unexpected drawable type in stipple");
+        }
 
-	/*
+        /*
 	 * Select stipple pattern into destination dc.
 	 */
 
-	stipple = CreatePatternBrush(twdPtr->bitmap.handle);
-	SetBrushOrgEx(dc, gc->ts_x_origin, gc->ts_y_origin, NULL);
-	oldBrush = SelectObject(dc, stipple);
-	dcMem = CreateCompatibleDC(dc);
+        stipple = CreatePatternBrush(twdPtr->bitmap.handle);
+        SetBrushOrgEx(dc, gc->ts_x_origin, gc->ts_y_origin, NULL);
+        oldBrush = SelectObject(dc, stipple);
+        dcMem = CreateCompatibleDC(dc);
 
-	/*
+        /*
 	 * For each rectangle, create a drawing surface which is the size of
 	 * the rectangle and fill it with the background color.  Then merge the
 	 * result with the stipple pattern.
 	 */
 
-	for (i = 0; i < nrectangles; i++) {
-	    bitmap = CreateCompatibleBitmap(dc, rectangles[i].width,
-		    rectangles[i].height);
-	    oldBitmap = SelectObject(dcMem, bitmap);
-	    rect.left = 0;
-	    rect.top = 0;
-	    rect.right = rectangles[i].width;
-	    rect.bottom = rectangles[i].height;
-	    FillRect(dcMem, &rect, brush);
-	    BitBlt(dc, rectangles[i].x, rectangles[i].y, rectangles[i].width,
-		    rectangles[i].height, dcMem, 0, 0, COPYFG);
-	    if (gc->fill_style == FillOpaqueStippled) {
-		FillRect(dcMem, &rect, bgBrush);
-		BitBlt(dc, rectangles[i].x, rectangles[i].y,
-			rectangles[i].width, rectangles[i].height, dcMem,
-			0, 0, COPYBG);
-	    }
-	    SelectObject(dcMem, oldBitmap);
-	    DeleteObject(bitmap);
-	}
+        for (i = 0; i < nrectangles; i++) {
+            bitmap = CreateCompatibleBitmap(dc, rectangles[i].width, rectangles[i].height);
+            oldBitmap = SelectObject(dcMem, bitmap);
+            rect.left = 0;
+            rect.top = 0;
+            rect.right = rectangles[i].width;
+            rect.bottom = rectangles[i].height;
+            FillRect(dcMem, &rect, brush);
+            BitBlt(dc, rectangles[i].x, rectangles[i].y, rectangles[i].width, rectangles[i].height,
+                   dcMem, 0, 0, COPYFG);
+            if (gc->fill_style == FillOpaqueStippled) {
+                FillRect(dcMem, &rect, bgBrush);
+                BitBlt(dc, rectangles[i].x, rectangles[i].y, rectangles[i].width,
+                       rectangles[i].height, dcMem, 0, 0, COPYBG);
+            }
+            SelectObject(dcMem, oldBitmap);
+            DeleteObject(bitmap);
+        }
 
-	DeleteDC(dcMem);
-	SelectObject(dc, oldBrush);
-	DeleteObject(stipple);
-	DeleteObject(bgBrush);
+        DeleteDC(dcMem);
+        SelectObject(dc, oldBrush);
+        DeleteObject(stipple);
+        DeleteObject(bgBrush);
     } else {
-	if (gc->function == GXcopy) {
-	    for (i = 0; i < nrectangles; i++) {
-		rect.left = rectangles[i].x;
-		rect.right = rect.left + rectangles[i].width;
-		rect.top = rectangles[i].y;
-		rect.bottom = rect.top + rectangles[i].height;
-		FillRect(dc, &rect, brush);
-	    }
-	} else {
-	    HPEN newPen = CreatePen(PS_NULL, 0, gc->foreground);
-	    HPEN oldPen = SelectObject(dc, newPen);
-	    oldBrush = SelectObject(dc, brush);
+        if (gc->function == GXcopy) {
+            for (i = 0; i < nrectangles; i++) {
+                rect.left = rectangles[i].x;
+                rect.right = rect.left + rectangles[i].width;
+                rect.top = rectangles[i].y;
+                rect.bottom = rect.top + rectangles[i].height;
+                FillRect(dc, &rect, brush);
+            }
+        } else {
+            HPEN newPen = CreatePen(PS_NULL, 0, gc->foreground);
+            HPEN oldPen = SelectObject(dc, newPen);
+            oldBrush = SelectObject(dc, brush);
 
-	    for (i = 0; i < nrectangles; i++) {
-		Rectangle(dc, rectangles[i].x, rectangles[i].y,
-		    rectangles[i].x + rectangles[i].width + 1,
-		    rectangles[i].y + rectangles[i].height + 1);
-	    }
+            for (i = 0; i < nrectangles; i++) {
+                Rectangle(dc, rectangles[i].x, rectangles[i].y,
+                          rectangles[i].x + rectangles[i].width + 1,
+                          rectangles[i].y + rectangles[i].height + 1);
+            }
 
-	    SelectObject(dc, oldBrush);
-	    SelectObject(dc, oldPen);
-	    DeleteObject(newPen);
-	}
+            SelectObject(dc, oldBrush);
+            SelectObject(dc, oldPen);
+            DeleteObject(newPen);
+        }
     }
     DeleteObject(brush);
     TkWinReleaseDrawableDC(d, dc, &state);
@@ -719,109 +690,102 @@ XFillRectangles(Display* display, Drawable d, GC gc, XRectangle* rectangles, int
  *----------------------------------------------------------------------
  */
 
-static void
-RenderObject(HDC dc, GC gc, XPoint* points, int npoints, int mode, HPEN pen, WinDrawFunc func)
+static void RenderObject(HDC dc, GC gc, XPoint *points, int npoints, int mode, HPEN pen,
+                         WinDrawFunc func)
 {
     RECT rect;
     HPEN oldPen;
     HBRUSH oldBrush;
     POINT *winPoints = ConvertPoints(points, npoints, mode, &rect);
 
-    if ((gc->fill_style == FillStippled
-	    || gc->fill_style == FillOpaqueStippled)
-	    && gc->stipple != None) {
+    if ((gc->fill_style == FillStippled || gc->fill_style == FillOpaqueStippled) &&
+        gc->stipple != None) {
+        TkWinDrawable *twdPtr = (TkWinDrawable *)gc->stipple;
+        HDC dcMem;
+        LONG width, height;
+        HBITMAP oldBitmap;
+        int i;
+        HBRUSH oldMemBrush;
 
-	TkWinDrawable *twdPtr = (TkWinDrawable *)gc->stipple;
-	HDC dcMem;
-	LONG width, height;
-	HBITMAP oldBitmap;
-	int i;
-	HBRUSH oldMemBrush;
+        if (twdPtr->type != TWD_BITMAP) {
+            panic("unexpected drawable type in stipple");
+        }
 
-	if (twdPtr->type != TWD_BITMAP) {
-	    panic("unexpected drawable type in stipple");
-	}
-
-	/*
+        /*
 	 * Grow the bounding box enough to account for line width.
 	 */
 
-	rect.left -= gc->line_width;
-	rect.top -= gc->line_width;
-	rect.right += gc->line_width;
-	rect.bottom += gc->line_width;
+        rect.left -= gc->line_width;
+        rect.top -= gc->line_width;
+        rect.right += gc->line_width;
+        rect.bottom += gc->line_width;
 
-	width = rect.right - rect.left;
-	height = rect.bottom - rect.top;
+        width = rect.right - rect.left;
+        height = rect.bottom - rect.top;
 
-	/*
+        /*
 	 * Select stipple pattern into destination dc.
 	 */
 
-	SetBrushOrgEx(dc, gc->ts_x_origin, gc->ts_y_origin, NULL);
-	oldBrush = SelectObject(dc, CreatePatternBrush(twdPtr->bitmap.handle));
+        SetBrushOrgEx(dc, gc->ts_x_origin, gc->ts_y_origin, NULL);
+        oldBrush = SelectObject(dc, CreatePatternBrush(twdPtr->bitmap.handle));
 
-	/*
+        /*
 	 * Create temporary drawing surface containing a copy of the
 	 * destination equal in size to the bounding box of the object.
 	 */
 
-	dcMem = CreateCompatibleDC(dc);
-	oldBitmap = SelectObject(dcMem, CreateCompatibleBitmap(dc, width,
-		height));
-	oldPen = SelectObject(dcMem, pen);
-	BitBlt(dcMem, 0, 0, width, height, dc, rect.left, rect.top, SRCCOPY);
+        dcMem = CreateCompatibleDC(dc);
+        oldBitmap = SelectObject(dcMem, CreateCompatibleBitmap(dc, width, height));
+        oldPen = SelectObject(dcMem, pen);
+        BitBlt(dcMem, 0, 0, width, height, dc, rect.left, rect.top, SRCCOPY);
 
-	/*
+        /*
 	 * Translate the object for rendering in the temporary drawing
 	 * surface.
 	 */
 
-	for (i = 0; i < npoints; i++) {
-	    winPoints[i].x -= rect.left;
-	    winPoints[i].y -= rect.top;
-	}
+        for (i = 0; i < npoints; i++) {
+            winPoints[i].x -= rect.left;
+            winPoints[i].y -= rect.top;
+        }
 
-	/*
+        /*
 	 * Draw the object in the foreground color and copy it to the
 	 * destination wherever the pattern is set.
 	 */
 
-	SetPolyFillMode(dcMem, (gc->fill_rule == EvenOddRule) ? ALTERNATE
-		: WINDING);
-	oldMemBrush = SelectObject(dcMem, CreateSolidBrush(gc->foreground));
-	(*func)(dcMem, winPoints, npoints);
-	BitBlt(dc, rect.left, rect.top, width, height, dcMem, 0, 0, COPYFG);
+        SetPolyFillMode(dcMem, (gc->fill_rule == EvenOddRule) ? ALTERNATE : WINDING);
+        oldMemBrush = SelectObject(dcMem, CreateSolidBrush(gc->foreground));
+        (*func)(dcMem, winPoints, npoints);
+        BitBlt(dc, rect.left, rect.top, width, height, dcMem, 0, 0, COPYFG);
 
-	/*
+        /*
 	 * If we are rendering an opaque stipple, then draw the polygon in the
 	 * background color and copy it to the destination wherever the pattern
 	 * is clear.
 	 */
 
-	if (gc->fill_style == FillOpaqueStippled) {
-	    DeleteObject(SelectObject(dcMem,
-		    CreateSolidBrush(gc->background)));
-	    (*func)(dcMem, winPoints, npoints);
-	    BitBlt(dc, rect.left, rect.top, width, height, dcMem, 0, 0,
-		    COPYBG);
-	}
+        if (gc->fill_style == FillOpaqueStippled) {
+            DeleteObject(SelectObject(dcMem, CreateSolidBrush(gc->background)));
+            (*func)(dcMem, winPoints, npoints);
+            BitBlt(dc, rect.left, rect.top, width, height, dcMem, 0, 0, COPYBG);
+        }
 
-	SelectObject(dcMem, oldPen);
-	DeleteObject(SelectObject(dcMem, oldMemBrush));
-	DeleteObject(SelectObject(dcMem, oldBitmap));
-	DeleteDC(dcMem);
+        SelectObject(dcMem, oldPen);
+        DeleteObject(SelectObject(dcMem, oldMemBrush));
+        DeleteObject(SelectObject(dcMem, oldBitmap));
+        DeleteDC(dcMem);
     } else {
-	oldPen = SelectObject(dc, pen);
-	oldBrush = SelectObject(dc, CreateSolidBrush(gc->foreground));
-	SetROP2(dc, tkpWinRopModes[gc->function]);
+        oldPen = SelectObject(dc, pen);
+        oldBrush = SelectObject(dc, CreateSolidBrush(gc->foreground));
+        SetROP2(dc, tkpWinRopModes[gc->function]);
 
-	SetPolyFillMode(dc, (gc->fill_rule == EvenOddRule) ? ALTERNATE
-		: WINDING);
+        SetPolyFillMode(dc, (gc->fill_rule == EvenOddRule) ? ALTERNATE : WINDING);
 
-	(*func)(dc, winPoints, npoints);
+        (*func)(dc, winPoints, npoints);
 
-	SelectObject(dc, oldPen);
+        SelectObject(dc, oldPen);
     }
     DeleteObject(SelectObject(dc, oldBrush));
 }
@@ -842,15 +806,14 @@ RenderObject(HDC dc, GC gc, XPoint* points, int npoints, int mode, HPEN pen, Win
  *----------------------------------------------------------------------
  */
 
-void
-XDrawLines(Display* display, Drawable d, GC gc, XPoint* points, int npoints, int mode)
+void XDrawLines(Display *display, Drawable d, GC gc, XPoint *points, int npoints, int mode)
 {
     HPEN pen;
     TkWinDCState state;
     HDC dc;
 
     if (d == None) {
-	return;
+        return;
     }
 
     dc = TkWinGetDrawableDC(display, d, &state);
@@ -863,14 +826,12 @@ XDrawLines(Display* display, Drawable d, GC gc, XPoint* points, int npoints, int
     TkWinReleaseDrawableDC(d, dc, &state);
 }
 
-
-void XDrawPoints(Display* display, Drawable d, GC gc, XPoint* points, int npoints, int mode)
+void XDrawPoints(Display *display, Drawable d, GC gc, XPoint *points, int npoints, int mode)
 {
     int i;
 
-    for (i=0; i<npoints; i++) {
-	XDrawLine(display, d, gc, points[i].x, points[i].y,
-	    points[i].x, points[i].y);
+    for (i = 0; i < npoints; i++) {
+        XDrawLine(display, d, gc, points[i].x, points[i].y, points[i].x, points[i].y);
     }
 }
 
@@ -890,15 +851,15 @@ void XDrawPoints(Display* display, Drawable d, GC gc, XPoint* points, int npoint
  *----------------------------------------------------------------------
  */
 
-void
-XFillPolygon(Display* display, Drawable d, GC gc, XPoint* points, int npoints, int shape, int mode)
+void XFillPolygon(Display *display, Drawable d, GC gc, XPoint *points, int npoints, int shape,
+                  int mode)
 {
     HPEN pen;
     TkWinDCState state;
     HDC dc;
 
     if (d == None) {
-	return;
+        return;
     }
 
     dc = TkWinGetDrawableDC(display, d, &state);
@@ -925,8 +886,8 @@ XFillPolygon(Display* display, Drawable d, GC gc, XPoint* points, int npoints, i
  *----------------------------------------------------------------------
  */
 
-void
-XDrawRectangle(Display* display, Drawable d, GC gc, int x, int y, unsigned int width, unsigned int height)
+void XDrawRectangle(Display *display, Drawable d, GC gc, int x, int y, unsigned int width,
+                    unsigned int height)
 {
     HPEN pen, oldPen;
     TkWinDCState state;
@@ -934,7 +895,7 @@ XDrawRectangle(Display* display, Drawable d, GC gc, int x, int y, unsigned int w
     HDC dc;
 
     if (d == None) {
-	return;
+        return;
     }
 
     dc = TkWinGetDrawableDC(display, d, &state);
@@ -945,7 +906,7 @@ XDrawRectangle(Display* display, Drawable d, GC gc, int x, int y, unsigned int w
     oldBrush = SelectObject(dc, GetStockObject(NULL_BRUSH));
     SetROP2(dc, tkpWinRopModes[gc->function]);
 
-    Rectangle(dc, x, y, x+width+1, y+height+1);
+    Rectangle(dc, x, y, x + width + 1, y + height + 1);
 
     DeleteObject(SelectObject(dc, oldPen));
     SelectObject(dc, oldBrush);
@@ -968,8 +929,8 @@ XDrawRectangle(Display* display, Drawable d, GC gc, int x, int y, unsigned int w
  *----------------------------------------------------------------------
  */
 
-void
-XDrawArc(Display* display, Drawable d, GC gc, int x, int y, unsigned int width, unsigned int height, int start, int extent)
+void XDrawArc(Display *display, Drawable d, GC gc, int x, int y, unsigned int width,
+              unsigned int height, int start, int extent)
 {
     display->request++;
 
@@ -992,8 +953,8 @@ XDrawArc(Display* display, Drawable d, GC gc, int x, int y, unsigned int width, 
  *----------------------------------------------------------------------
  */
 
-void
-XFillArc(Display* display, Drawable d, GC gc, int x, int y, unsigned int width, unsigned int height, int start, int extent)
+void XFillArc(Display *display, Drawable d, GC gc, int x, int y, unsigned int width,
+              unsigned int height, int start, int extent)
 {
     display->request++;
 
@@ -1017,8 +978,8 @@ XFillArc(Display* display, Drawable d, GC gc, int x, int y, unsigned int width, 
  *----------------------------------------------------------------------
  */
 
-static void
-DrawOrFillArc(Display * display, Drawable d, GC gc, int x, int y, unsigned int width, unsigned int height, int start, int extent, int fill)
+static void DrawOrFillArc(Display *display, Drawable d, GC gc, int x, int y, unsigned int width,
+                          unsigned int height, int start, int extent, int fill)
 {
     HDC dc;
     HBRUSH brush, oldBrush;
@@ -1029,7 +990,7 @@ DrawOrFillArc(Display * display, Drawable d, GC gc, int x, int y, unsigned int w
     double radian_start, radian_end, xr, yr;
 
     if (d == None) {
-	return;
+        return;
     }
 
     dc = TkWinGetDrawableDC(display, d, &state);
@@ -1041,18 +1002,18 @@ DrawOrFillArc(Display * display, Drawable d, GC gc, int x, int y, unsigned int w
      * Swap the start and end if drawing clockwise.
      */
 
-    start = start % (64*360);
+    start = start % (64 * 360);
     if (start < 0) {
-	start += (64*360);
+        start += (64 * 360);
     }
-    extent = (start+extent) % (64*360);
+    extent = (start + extent) % (64 * 360);
     if (extent < 0) {
-	extent += (64*360);
+        extent += (64 * 360);
     }
     if (clockwise) {
-	int tmp = start;
-	start = extent;
-	extent = tmp;
+        int tmp = start;
+        start = extent;
+        extent = tmp;
     }
     radian_start = XAngleToRadians(start);
     radian_end = XAngleToRadians(extent);
@@ -1065,10 +1026,10 @@ DrawOrFillArc(Display * display, Drawable d, GC gc, int x, int y, unsigned int w
 
     xr = x + width / 2.0;
     yr = y + height / 2.0;
-    xstart = (int)((xr + cos(radian_start)*width/2.0) + 0.5);
-    ystart = (int)((yr + sin(-radian_start)*height/2.0) + 0.5);
-    xend = (int)((xr + cos(radian_end)*width/2.0) + 0.5);
-    yend = (int)((yr + sin(-radian_end)*height/2.0) + 0.5);
+    xstart = (int)((xr + cos(radian_start) * width / 2.0) + 0.5);
+    ystart = (int)((yr + sin(-radian_start) * height / 2.0) + 0.5);
+    xend = (int)((xr + cos(radian_end) * width / 2.0) + 0.5);
+    yend = (int)((yr + sin(-radian_end) * height / 2.0) + 0.5);
 
     /*
      * Now draw a filled or open figure.  Note that we have to
@@ -1079,23 +1040,23 @@ DrawOrFillArc(Display * display, Drawable d, GC gc, int x, int y, unsigned int w
     pen = SetUpGraphicsPort(gc);
     oldPen = SelectObject(dc, pen);
     if (!fill) {
-	/*
+        /*
 	 * Note that this call will leave a gap of one pixel at the
 	 * end of the arc for thin arcs.  We can't use ArcTo because
 	 * it's only supported under Windows NT.
 	 */
 
-	SetBkMode(dc, TRANSPARENT);
-	Arc(dc, x, y, x+width+1, y+height+1, xstart, ystart, xend, yend);
+        SetBkMode(dc, TRANSPARENT);
+        Arc(dc, x, y, x + width + 1, y + height + 1, xstart, ystart, xend, yend);
     } else {
-	brush = CreateSolidBrush(gc->foreground);
-	oldBrush = SelectObject(dc, brush);
-	if (gc->arc_mode == ArcChord) {
-	    Chord(dc, x, y, x+width+1, y+height+1, xstart, ystart, xend, yend);
-	} else if ( gc->arc_mode == ArcPieSlice ) {
-	    Pie(dc, x, y, x+width+1, y+height+1, xstart, ystart, xend, yend);
-	}
-	DeleteObject(SelectObject(dc, oldBrush));
+        brush = CreateSolidBrush(gc->foreground);
+        oldBrush = SelectObject(dc, brush);
+        if (gc->arc_mode == ArcChord) {
+            Chord(dc, x, y, x + width + 1, y + height + 1, xstart, ystart, xend, yend);
+        } else if (gc->arc_mode == ArcPieSlice) {
+            Pie(dc, x, y, x + width + 1, y + height + 1, xstart, ystart, xend, yend);
+        }
+        DeleteObject(SelectObject(dc, oldBrush));
     }
     DeleteObject(SelectObject(dc, oldPen));
     TkWinReleaseDrawableDC(d, dc, &state);
@@ -1117,72 +1078,71 @@ DrawOrFillArc(Display * display, Drawable d, GC gc, int x, int y, unsigned int w
  *----------------------------------------------------------------------
  */
 
-static HPEN
-SetUpGraphicsPort(GC gc)
+static HPEN SetUpGraphicsPort(GC gc)
 {
     DWORD style;
 
     if (gc->line_style == LineOnOffDash) {
-	unsigned char *p = (unsigned char *) &(gc->dashes);
-				/* pointer to the dash-list */
+        unsigned char *p = (unsigned char *)&(gc->dashes);
+        /* pointer to the dash-list */
 
-	/*
+        /*
 	 * Below is a simple translation of serveral dash patterns
 	 * to valid windows pen types. Far from complete,
 	 * but I don't know how to do it better.
 	 * Any ideas: <mailto:j.nijtmans@chello.nl>
 	 */
 
-	if (p[1] && p[2]) {
-	    if (!p[3] || p[4]) {
-		style = PS_DASHDOTDOT;		/*	-..	*/
-	    } else {
-		style = PS_DASHDOT;		/*	-.	*/
-	    }
-	} else {
-	    if (p[0] > (4 * gc->line_width)) {
-		style = PS_DASH;		/*	-	*/
-	    } else {
-		style = PS_DOT;			/*	.	*/
-	    }
-	}
+        if (p[1] && p[2]) {
+            if (!p[3] || p[4]) {
+                style = PS_DASHDOTDOT; /*	-..	*/
+            } else {
+                style = PS_DASHDOT; /*	-.	*/
+            }
+        } else {
+            if (p[0] > (4 * gc->line_width)) {
+                style = PS_DASH; /*	-	*/
+            } else {
+                style = PS_DOT; /*	.	*/
+            }
+        }
     } else {
-	style = PS_SOLID;
+        style = PS_SOLID;
     }
     if (gc->line_width < 2) {
-	return CreatePen(style, gc->line_width, gc->foreground);
+        return CreatePen(style, gc->line_width, gc->foreground);
     } else {
-	LOGBRUSH lb;
+        LOGBRUSH lb;
 
-	lb.lbStyle = BS_SOLID;
-	lb.lbColor = gc->foreground;
-	lb.lbHatch = 0;
+        lb.lbStyle = BS_SOLID;
+        lb.lbColor = gc->foreground;
+        lb.lbHatch = 0;
 
-	style |= PS_GEOMETRIC;
-	switch (gc->cap_style) {
-	    case CapNotLast:
-	    case CapButt:
-		style |= PS_ENDCAP_FLAT;
-		break;
-	    case CapRound:
-		style |= PS_ENDCAP_ROUND;
-		break;
-	    default:
-		style |= PS_ENDCAP_SQUARE;
-		break;
-	}
-	switch (gc->join_style) {
-	    case JoinMiter:
-		style |= PS_JOIN_MITER;
-		break;
-	    case JoinRound:
-		style |= PS_JOIN_ROUND;
-		break;
-	    default:
-		style |= PS_JOIN_BEVEL;
-		break;
-	}
-	return ExtCreatePen(style, gc->line_width, &lb, 0, NULL);
+        style |= PS_GEOMETRIC;
+        switch (gc->cap_style) {
+        case CapNotLast:
+        case CapButt:
+            style |= PS_ENDCAP_FLAT;
+            break;
+        case CapRound:
+            style |= PS_ENDCAP_ROUND;
+            break;
+        default:
+            style |= PS_ENDCAP_SQUARE;
+            break;
+        }
+        switch (gc->join_style) {
+        case JoinMiter:
+            style |= PS_JOIN_MITER;
+            break;
+        case JoinRound:
+            style |= PS_JOIN_ROUND;
+            break;
+        default:
+            style |= PS_JOIN_BEVEL;
+            break;
+        }
+        return ExtCreatePen(style, gc->line_width, &lb, 0, NULL);
     }
 }
 
@@ -1205,8 +1165,8 @@ SetUpGraphicsPort(GC gc)
  *----------------------------------------------------------------------
  */
 
-int
-TkScrollWindow(Tk_Window tkwin, GC gc, int x, int y, int width, int height, int dx, int dy, TkRegion damageRgn)
+int TkScrollWindow(Tk_Window tkwin, GC gc, int x, int y, int width, int height, int dx, int dy,
+                   TkRegion damageRgn)
 {
     HWND hwnd = TkWinGetHWND(Tk_WindowId(tkwin));
     RECT scrollRect;
@@ -1215,8 +1175,9 @@ TkScrollWindow(Tk_Window tkwin, GC gc, int x, int y, int width, int height, int 
     scrollRect.top = y;
     scrollRect.right = x + width;
     scrollRect.bottom = y + height;
-    return (ScrollWindowEx(hwnd, dx, dy, &scrollRect, NULL, (HRGN) damageRgn,
-	    NULL, 0) == NULLREGION) ? 0 : 1;
+    return (ScrollWindowEx(hwnd, dx, dy, &scrollRect, NULL, (HRGN)damageRgn, NULL, 0) == NULLREGION)
+               ? 0
+               : 1;
 }
 
 /*
@@ -1237,8 +1198,7 @@ TkScrollWindow(Tk_Window tkwin, GC gc, int x, int y, int width, int height, int 
  *----------------------------------------------------------------------
  */
 
-void
-TkWinFillRect(HDC dc, int x, int y, int width, int height, int pixel)
+void TkWinFillRect(HDC dc, int x, int y, int width, int height, int pixel)
 {
     RECT rect;
     COLORREF oldColor;
@@ -1275,9 +1235,8 @@ TkWinFillRect(HDC dc, int x, int y, int width, int height, int pixel)
  *----------------------------------------------------------------------
  */
 
-void
-TkpDrawHighlightBorder(Tk_Window tkwin, GC fgGC, GC bgGC, int highlightWidth, Drawable drawable)
+void TkpDrawHighlightBorder(Tk_Window tkwin, GC fgGC, GC bgGC, int highlightWidth,
+                            Drawable drawable)
 {
     TkDrawInsetFocusHighlight(tkwin, fgGC, highlightWidth, drawable, 0);
 }
-

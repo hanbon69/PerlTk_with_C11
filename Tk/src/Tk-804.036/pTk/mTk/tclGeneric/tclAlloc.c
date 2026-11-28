@@ -31,9 +31,9 @@
 #if USE_TCLALLOC
 
 #ifdef TCL_DEBUG
-#   define DEBUG
+#define DEBUG
 /* #define MSTATS */
-#   define RCHECK
+#define RCHECK
 #endif
 
 /*
@@ -56,34 +56,33 @@ typedef unsigned long caddr_t;
  */
 
 union overhead {
-    union overhead *ov_next;	/* when free */
+    union overhead *ov_next;     /* when free */
     unsigned char ov_padding[8]; /* Ensure the structure is 8-byte aligned. */
     struct {
-	unsigned char	ovu_magic0;	/* magic number */
-	unsigned char	ovu_index;	/* bucket # */
-	unsigned char	ovu_unused;	/* unused */
-	unsigned char	ovu_magic1;	/* other magic number */
+        unsigned char ovu_magic0; /* magic number */
+        unsigned char ovu_index;  /* bucket # */
+        unsigned char ovu_unused; /* unused */
+        unsigned char ovu_magic1; /* other magic number */
 #ifdef RCHECK
-	unsigned short	ovu_rmagic;	/* range magic number */
-	unsigned long	ovu_size;	/* actual block size */
-	unsigned short  ovu_unused2;    /* padding to 8-byte align */
+        unsigned short ovu_rmagic;  /* range magic number */
+        unsigned long ovu_size;     /* actual block size */
+        unsigned short ovu_unused2; /* padding to 8-byte align */
 #endif
     } ovu;
-#define ov_magic0	ovu.ovu_magic0
-#define ov_magic1	ovu.ovu_magic1
-#define ov_index	ovu.ovu_index
-#define ov_rmagic	ovu.ovu_rmagic
-#define ov_size		ovu.ovu_size
+#define ov_magic0 ovu.ovu_magic0
+#define ov_magic1 ovu.ovu_magic1
+#define ov_index ovu.ovu_index
+#define ov_rmagic ovu.ovu_rmagic
+#define ov_size ovu.ovu_size
 };
 
-
-#define MAGIC		0xef		/* magic # on accounting info */
-#define RMAGIC		0x5555		/* magic # on range info */
+#define MAGIC 0xef    /* magic # on accounting info */
+#define RMAGIC 0x5555 /* magic # on range info */
 
 #ifdef RCHECK
-#define	RSLOP		sizeof (unsigned short)
+#define RSLOP sizeof(unsigned short)
 #else
-#define	RSLOP		0
+#define RSLOP 0
 #endif
 
 #define OVERHEAD (sizeof(union overhead) + RSLOP)
@@ -94,9 +93,9 @@ union overhead {
  * precedes the data area returned to the user.
  */
 
-#define NBUCKETS	13
-#define MAXMALLOC	(1<<(NBUCKETS+2))
-static	union overhead *nextf[NBUCKETS];
+#define NBUCKETS 13
+#define MAXMALLOC (1 << (NBUCKETS + 2))
+static union overhead *nextf[NBUCKETS];
 
 /*
  * The following structure is used to keep track of all system memory
@@ -105,14 +104,14 @@ static	union overhead *nextf[NBUCKETS];
  */
 
 struct block {
-    struct block *nextPtr;	/* Linked list. */
-    struct block *prevPtr;	/* Linked list for big blocks, ensures 8-byte
+    struct block *nextPtr; /* Linked list. */
+    struct block *prevPtr; /* Linked list for big blocks, ensures 8-byte
 				 * alignment for suballocated blocks. */
 };
 
-static struct block *blockList;		/* Tracks the suballocated blocks. */
-static struct block bigBlocks = {	/* Big blocks aren't suballocated. */
-    &bigBlocks, &bigBlocks
+static struct block *blockList;   /* Tracks the suballocated blocks. */
+static struct block bigBlocks = { /* Big blocks aren't suballocated. */
+                                  &bigBlocks, &bigBlocks
 };
 
 /*
@@ -127,7 +126,6 @@ static Tcl_Mutex *allocMutexPtr;
 #endif
 static int allocInit = 0;
 
-
 #ifdef MSTATS
 
 /*
@@ -135,15 +133,19 @@ static int allocInit = 0;
  * for a given block size.
  */
 
-static	unsigned int nmalloc[NBUCKETS+1];
+static unsigned int nmalloc[NBUCKETS + 1];
 #include <stdio.h>
 #endif
 
 #if defined(DEBUG) || defined(RCHECK)
-#define	ASSERT(p)   if (!(p)) panic(# p)
-#define RANGE_ASSERT(p) if (!(p)) panic(# p)
+#define ASSERT(p)                                                                                  \
+    if (!(p))                                                                                      \
+    panic(#p)
+#define RANGE_ASSERT(p)                                                                            \
+    if (!(p))                                                                                      \
+    panic(#p)
 #else
-#define	ASSERT(p)
+#define ASSERT(p)
 #define RANGE_ASSERT(p)
 #endif
 
@@ -151,8 +153,7 @@ static	unsigned int nmalloc[NBUCKETS+1];
  * Prototypes for functions used only in this file.
  */
 
-static void 		MoreCore _ANSI_ARGS_((int bucket));
-
+static void MoreCore _ANSI_ARGS_((int bucket));
 
 /*
  *-------------------------------------------------------------------------
@@ -170,13 +171,12 @@ static void 		MoreCore _ANSI_ARGS_((int bucket));
  *-------------------------------------------------------------------------
  */
 
-void
-TclInitAlloc()
+void TclInitAlloc()
 {
     if (!allocInit) {
-	allocInit = 1;
+        allocInit = 1;
 #ifdef TCL_THREADS
-	allocMutexPtr = Tcl_GetAllocMutex();
+        allocMutexPtr = Tcl_GetAllocMutex();
 #endif
     }
 }
@@ -205,31 +205,30 @@ TclInitAlloc()
  *-------------------------------------------------------------------------
  */
 
-void
-TclFinalizeAllocSubsystem()
+void TclFinalizeAllocSubsystem()
 {
     int i;
     struct block *blockPtr, *nextPtr;
 
     Tcl_MutexLock(allocMutexPtr);
     for (blockPtr = blockList; blockPtr != NULL; blockPtr = nextPtr) {
-	nextPtr = blockPtr->nextPtr;
-	TclpSysFree(blockPtr);
+        nextPtr = blockPtr->nextPtr;
+        TclpSysFree(blockPtr);
     }
     blockList = NULL;
 
-    for (blockPtr = bigBlocks.nextPtr; blockPtr != &bigBlocks; ) {
-	nextPtr = blockPtr->nextPtr;
-	TclpSysFree(blockPtr);
-	blockPtr = nextPtr;
+    for (blockPtr = bigBlocks.nextPtr; blockPtr != &bigBlocks;) {
+        nextPtr = blockPtr->nextPtr;
+        TclpSysFree(blockPtr);
+        blockPtr = nextPtr;
     }
     bigBlocks.nextPtr = &bigBlocks;
     bigBlocks.prevPtr = &bigBlocks;
 
     for (i = 0; i < NBUCKETS; i++) {
-	nextf[i] = NULL;
+        nextf[i] = NULL;
 #ifdef MSTATS
-	nmalloc[i] = 0;
+        nmalloc[i] = 0;
 #endif
     }
 #ifdef MSTATS
@@ -254,8 +253,7 @@ TclFinalizeAllocSubsystem()
  *----------------------------------------------------------------------
  */
 
-char *
-TclpAlloc(unsigned int nbytes)
+char *TclpAlloc(unsigned int nbytes)
 {
     register union overhead *op;
     register long bucket;
@@ -263,46 +261,46 @@ TclpAlloc(unsigned int nbytes)
     struct block *bigBlockPtr;
 
     if (!allocInit) {
-	/*
+        /*
 	 * We have to make the "self initializing" because Tcl_Alloc
 	 * may be used before any other part of Tcl.  E.g., see
 	 * main() for tclsh!
 	 */
-	TclInitAlloc();
+        TclInitAlloc();
     }
     Tcl_MutexLock(allocMutexPtr);
     /*
      * First the simple case: we simple allocate big blocks directly
      */
     if (nbytes + OVERHEAD >= MAXMALLOC) {
-	bigBlockPtr = (struct block *) TclpSysAlloc((unsigned)
-		(sizeof(struct block) + OVERHEAD + nbytes), 0);
-	if (bigBlockPtr == NULL) {
-	    Tcl_MutexUnlock(allocMutexPtr);
-	    return NULL;
-	}
-	bigBlockPtr->nextPtr = bigBlocks.nextPtr;
-	bigBlocks.nextPtr = bigBlockPtr;
-	bigBlockPtr->prevPtr = &bigBlocks;
-	bigBlockPtr->nextPtr->prevPtr = bigBlockPtr;
+        bigBlockPtr =
+            (struct block *)TclpSysAlloc((unsigned)(sizeof(struct block) + OVERHEAD + nbytes), 0);
+        if (bigBlockPtr == NULL) {
+            Tcl_MutexUnlock(allocMutexPtr);
+            return NULL;
+        }
+        bigBlockPtr->nextPtr = bigBlocks.nextPtr;
+        bigBlocks.nextPtr = bigBlockPtr;
+        bigBlockPtr->prevPtr = &bigBlocks;
+        bigBlockPtr->nextPtr->prevPtr = bigBlockPtr;
 
-	op = (union overhead *) (bigBlockPtr + 1);
-	op->ov_magic0 = op->ov_magic1 = MAGIC;
-	op->ov_index = 0xff;
+        op = (union overhead *)(bigBlockPtr + 1);
+        op->ov_magic0 = op->ov_magic1 = MAGIC;
+        op->ov_index = 0xff;
 #ifdef MSTATS
-	nmalloc[NBUCKETS]++;
+        nmalloc[NBUCKETS]++;
 #endif
 #ifdef RCHECK
-	/*
+        /*
 	 * Record allocated size of block and
 	 * bound space with magic numbers.
 	 */
-	op->ov_size = (nbytes + RSLOP - 1) & ~(RSLOP - 1);
-	op->ov_rmagic = RMAGIC;
-	*(unsigned short *)((caddr_t)(op + 1) + op->ov_size) = RMAGIC;
+        op->ov_size = (nbytes + RSLOP - 1) & ~(RSLOP - 1);
+        op->ov_rmagic = RMAGIC;
+        *(unsigned short *)((caddr_t)(op + 1) + op->ov_size) = RMAGIC;
 #endif
-	Tcl_MutexUnlock(allocMutexPtr);
-	return (void *)(op+1);
+        Tcl_MutexUnlock(allocMutexPtr);
+        return (void *)(op + 1);
     }
     /*
      * Convert amount of memory requested into closest block size
@@ -310,39 +308,39 @@ TclpAlloc(unsigned int nbytes)
      * Account for space used per block for accounting.
      */
 #ifndef RCHECK
-    amt = 8;	/* size of first bucket */
+    amt = 8; /* size of first bucket */
     bucket = 0;
 #else
-    amt = 16;	/* size of first bucket */
+    amt = 16; /* size of first bucket */
     bucket = 1;
 #endif
     while (nbytes + OVERHEAD > amt) {
-	amt <<= 1;
-	if (amt == 0) {
-	    Tcl_MutexUnlock(allocMutexPtr);
-	    return (NULL);
-	}
-	bucket++;
+        amt <<= 1;
+        if (amt == 0) {
+            Tcl_MutexUnlock(allocMutexPtr);
+            return (NULL);
+        }
+        bucket++;
     }
-    ASSERT( bucket < NBUCKETS );
+    ASSERT(bucket < NBUCKETS);
 
     /*
      * If nothing in hash bucket right now,
      * request more memory from the system.
      */
     if ((op = nextf[bucket]) == NULL) {
-	MoreCore(bucket);
-	if ((op = nextf[bucket]) == NULL) {
-	    Tcl_MutexUnlock(allocMutexPtr);
-	    return (NULL);
-	}
+        MoreCore(bucket);
+        if ((op = nextf[bucket]) == NULL) {
+            Tcl_MutexUnlock(allocMutexPtr);
+            return (NULL);
+        }
     }
     /*
      * Remove from linked list
      */
     nextf[bucket] = op->ov_next;
     op->ov_magic0 = op->ov_magic1 = MAGIC;
-    op->ov_index = (unsigned char) bucket;
+    op->ov_index = (unsigned char)bucket;
 #ifdef MSTATS
     nmalloc[bucket]++;
 #endif
@@ -377,13 +375,12 @@ TclpAlloc(unsigned int nbytes)
  *----------------------------------------------------------------------
  */
 
-static void
-MoreCore(int bucket)
+static void MoreCore(int bucket)
 {
     register union overhead *op;
-    register long sz;		/* size of desired block */
-    long amt;			/* amount to allocate */
-    int nblks;			/* how many blocks we get */
+    register long sz; /* size of desired block */
+    long amt;         /* amount to allocate */
+    int nblks;        /* how many blocks we get */
     struct block *blockPtr;
 
     /*
@@ -395,18 +392,17 @@ MoreCore(int bucket)
 
     amt = MAXMALLOC;
     nblks = amt / sz;
-    ASSERT(nblks*sz == amt);
+    ASSERT(nblks * sz == amt);
 
-    blockPtr = (struct block *) TclpSysAlloc((unsigned)
-	    (sizeof(struct block) + amt), 1);
+    blockPtr = (struct block *)TclpSysAlloc((unsigned)(sizeof(struct block) + amt), 1);
     /* no more room! */
     if (blockPtr == NULL) {
-	return;
+        return;
     }
     blockPtr->nextPtr = blockList;
     blockList = blockPtr;
 
-    op = (union overhead *) (blockPtr + 1);
+    op = (union overhead *)(blockPtr + 1);
 
     /*
      * Add new memory allocated to that on
@@ -414,8 +410,8 @@ MoreCore(int bucket)
      */
     nextf[bucket] = op;
     while (--nblks > 0) {
-	op->ov_next = (union overhead *)((caddr_t)op + sz);
-	op = (union overhead *)((caddr_t)op + sz);
+        op->ov_next = (union overhead *)((caddr_t)op + sz);
+        op = (union overhead *)((caddr_t)op + sz);
     }
     op->ov_next = (union overhead *)NULL;
 }
@@ -436,43 +432,42 @@ MoreCore(int bucket)
  *----------------------------------------------------------------------
  */
 
-void
-TclpFree(char * cp)
+void TclpFree(char *cp)
 {
     register long size;
     register union overhead *op;
     struct block *bigBlockPtr;
 
     if (cp == NULL) {
-	return;
+        return;
     }
 
     Tcl_MutexLock(allocMutexPtr);
-    op = (union overhead *)((caddr_t)cp - sizeof (union overhead));
+    op = (union overhead *)((caddr_t)cp - sizeof(union overhead));
 
-    ASSERT(op->ov_magic0 == MAGIC);		/* make sure it was in use */
+    ASSERT(op->ov_magic0 == MAGIC); /* make sure it was in use */
     ASSERT(op->ov_magic1 == MAGIC);
     if (op->ov_magic0 != MAGIC || op->ov_magic1 != MAGIC) {
-	Tcl_MutexUnlock(allocMutexPtr);
-	return;
+        Tcl_MutexUnlock(allocMutexPtr);
+        return;
     }
 
     RANGE_ASSERT(op->ov_rmagic == RMAGIC);
     RANGE_ASSERT(*(unsigned short *)((caddr_t)(op + 1) + op->ov_size) == RMAGIC);
     size = op->ov_index;
-    if ( size == 0xff ) {
+    if (size == 0xff) {
 #ifdef MSTATS
-	nmalloc[NBUCKETS]--;
+        nmalloc[NBUCKETS]--;
 #endif
-	bigBlockPtr = (struct block *) op - 1;
-	bigBlockPtr->prevPtr->nextPtr = bigBlockPtr->nextPtr;
-	bigBlockPtr->nextPtr->prevPtr = bigBlockPtr->prevPtr;
-	TclpSysFree(bigBlockPtr);
-	Tcl_MutexUnlock(allocMutexPtr);
-	return;
+        bigBlockPtr = (struct block *)op - 1;
+        bigBlockPtr->prevPtr->nextPtr = bigBlockPtr->nextPtr;
+        bigBlockPtr->nextPtr->prevPtr = bigBlockPtr->prevPtr;
+        TclpSysFree(bigBlockPtr);
+        Tcl_MutexUnlock(allocMutexPtr);
+        return;
     }
     ASSERT(size < NBUCKETS);
-    op->ov_next = nextf[size];	/* also clobbers ov_magic */
+    op->ov_next = nextf[size]; /* also clobbers ov_magic */
     nextf[size] = op;
 #ifdef MSTATS
     nmalloc[size]--;
@@ -496,8 +491,7 @@ TclpFree(char * cp)
  *----------------------------------------------------------------------
  */
 
-char *
-TclpRealloc(char * cp, unsigned int nbytes)
+char *TclpRealloc(char *cp, unsigned int nbytes)
 {
     int i;
     union overhead *op;
@@ -506,18 +500,18 @@ TclpRealloc(char * cp, unsigned int nbytes)
     unsigned long maxsize;
 
     if (cp == NULL) {
-	return (TclpAlloc(nbytes));
+        return (TclpAlloc(nbytes));
     }
 
     Tcl_MutexLock(allocMutexPtr);
 
-    op = (union overhead *)((caddr_t)cp - sizeof (union overhead));
+    op = (union overhead *)((caddr_t)cp - sizeof(union overhead));
 
-    ASSERT(op->ov_magic0 == MAGIC);		/* make sure it was in use */
+    ASSERT(op->ov_magic0 == MAGIC); /* make sure it was in use */
     ASSERT(op->ov_magic1 == MAGIC);
     if (op->ov_magic0 != MAGIC || op->ov_magic1 != MAGIC) {
-	Tcl_MutexUnlock(allocMutexPtr);
-	return NULL;
+        Tcl_MutexUnlock(allocMutexPtr);
+        return NULL;
     }
 
     RANGE_ASSERT(op->ov_rmagic == RMAGIC);
@@ -529,65 +523,65 @@ TclpRealloc(char * cp, unsigned int nbytes)
      */
 
     if (i == 0xff) {
-	struct block *prevPtr, *nextPtr;
-	bigBlockPtr = (struct block *) op - 1;
-	prevPtr = bigBlockPtr->prevPtr;
-	nextPtr = bigBlockPtr->nextPtr;
-	bigBlockPtr = (struct block *) TclpSysRealloc(bigBlockPtr,
-		sizeof(struct block) + OVERHEAD + nbytes);
-	if (bigBlockPtr == NULL) {
-	    Tcl_MutexUnlock(allocMutexPtr);
-	    return NULL;
-	}
+        struct block *prevPtr, *nextPtr;
+        bigBlockPtr = (struct block *)op - 1;
+        prevPtr = bigBlockPtr->prevPtr;
+        nextPtr = bigBlockPtr->nextPtr;
+        bigBlockPtr =
+            (struct block *)TclpSysRealloc(bigBlockPtr, sizeof(struct block) + OVERHEAD + nbytes);
+        if (bigBlockPtr == NULL) {
+            Tcl_MutexUnlock(allocMutexPtr);
+            return NULL;
+        }
 
-	if (prevPtr->nextPtr != bigBlockPtr) {
-	    /*
+        if (prevPtr->nextPtr != bigBlockPtr) {
+            /*
 	     * If the block has moved, splice the new block into the list where
 	     * the old block used to be.
 	     */
 
-	    prevPtr->nextPtr = bigBlockPtr;
-	    nextPtr->prevPtr = bigBlockPtr;
-	}
+            prevPtr->nextPtr = bigBlockPtr;
+            nextPtr->prevPtr = bigBlockPtr;
+        }
 
-	op = (union overhead *) (bigBlockPtr + 1);
+        op = (union overhead *)(bigBlockPtr + 1);
 #ifdef MSTATS
-	nmalloc[NBUCKETS]++;
+        nmalloc[NBUCKETS]++;
 #endif
 #ifdef RCHECK
-	/*
+        /*
 	 * Record allocated size of block and update magic number bounds.
 	 */
 
-	op->ov_size = (nbytes + RSLOP - 1) & ~(RSLOP - 1);
-	*(unsigned short *)((caddr_t)(op + 1) + op->ov_size) = RMAGIC;
+        op->ov_size = (nbytes + RSLOP - 1) & ~(RSLOP - 1);
+        *(unsigned short *)((caddr_t)(op + 1) + op->ov_size) = RMAGIC;
 #endif
-	Tcl_MutexUnlock(allocMutexPtr);
-	return (char *)(op+1);
+        Tcl_MutexUnlock(allocMutexPtr);
+        return (char *)(op + 1);
     }
-    maxsize = 1 << (i+3);
+    maxsize = 1 << (i + 3);
     expensive = 0;
-    if ( nbytes + OVERHEAD > maxsize ) {
-	expensive = 1;
-    } else if ( i > 0 && nbytes + OVERHEAD < (maxsize/2) ) {
-	expensive = 1;
+    if (nbytes + OVERHEAD > maxsize) {
+        expensive = 1;
+    } else if (i > 0 && nbytes + OVERHEAD < (maxsize / 2)) {
+        expensive = 1;
     }
 
     if (expensive) {
-	void *newp;
+        void *newp;
 
-	Tcl_MutexUnlock(allocMutexPtr);
+        Tcl_MutexUnlock(allocMutexPtr);
 
-	newp = TclpAlloc(nbytes);
-	if ( newp == NULL ) {
-	    return NULL;
-	}
-	maxsize -= OVERHEAD;
-	if ( maxsize < nbytes )
-	    nbytes = maxsize;
-	memcpy((VOID *) newp, (VOID *) cp, (size_t) nbytes);
-	TclpFree(cp);
-	return newp;
+        newp = TclpAlloc(nbytes);
+        if (newp == NULL) {
+            return NULL;
+        }
+        maxsize -= OVERHEAD;
+        if (maxsize < nbytes)
+            nbytes = maxsize;
+        memcpy((VOID *)newp, (VOID *)cp, (size_t)nbytes);
+        TclpFree(cp);
+        return newp;
     }
 
     /*
@@ -598,7 +592,7 @@ TclpRealloc(char * cp, unsigned int nbytes)
     *(unsigned short *)((caddr_t)(op + 1) + op->ov_size) = RMAGIC;
 #endif
     Tcl_MutexUnlock(allocMutexPtr);
-    return(cp);
+    return (cp);
 }
 
 /*
@@ -620,35 +614,31 @@ TclpRealloc(char * cp, unsigned int nbytes)
  */
 
 #ifdef MSTATS
-void
-mstats(char * s)
+void mstats(char *s)
 {
     register int i, j;
     register union overhead *p;
-    int totfree = 0,
-	totused = 0;
+    int totfree = 0, totused = 0;
 
     Tcl_MutexLock(allocMutexPtr);
     fprintf(stderr, "Memory allocation statistics %s\nTclpFree:\t", s);
     for (i = 0; i < NBUCKETS; i++) {
-	for (j = 0, p = nextf[i]; p; p = p->ov_next, j++)
-	    fprintf(stderr, " %d", j);
-	totfree += j * (1 << (i + 3));
+        for (j = 0, p = nextf[i]; p; p = p->ov_next, j++)
+            fprintf(stderr, " %d", j);
+        totfree += j * (1 << (i + 3));
     }
     fprintf(stderr, "\nused:\t");
     for (i = 0; i < NBUCKETS; i++) {
-	fprintf(stderr, " %d", nmalloc[i]);
-	totused += nmalloc[i] * (1 << (i + 3));
+        fprintf(stderr, " %d", nmalloc[i]);
+        totused += nmalloc[i] * (1 << (i + 3));
     }
-    fprintf(stderr, "\n\tTotal small in use: %d, total free: %d\n",
-	    totused, totfree);
-    fprintf(stderr, "\n\tNumber of big (>%d) blocks in use: %d\n",
-	    MAXMALLOC, nmalloc[NBUCKETS]);
+    fprintf(stderr, "\n\tTotal small in use: %d, total free: %d\n", totused, totfree);
+    fprintf(stderr, "\n\tNumber of big (>%d) blocks in use: %d\n", MAXMALLOC, nmalloc[NBUCKETS]);
     Tcl_MutexUnlock(allocMutexPtr);
 }
 #endif
 
-#else  /* !USE_TCLALLOC */
+#else /* !USE_TCLALLOC */
 
 /*
  *----------------------------------------------------------------------
@@ -666,10 +656,9 @@ mstats(char * s)
  *----------------------------------------------------------------------
  */
 
-char *
-TclpAlloc(unsigned int nbytes)
+char *TclpAlloc(unsigned int nbytes)
 {
-    return (char*) malloc(nbytes);
+    return (char *)malloc(nbytes);
 }
 
 /*
@@ -688,8 +677,7 @@ TclpAlloc(unsigned int nbytes)
  *----------------------------------------------------------------------
  */
 
-void
-TclpFree(char * cp)
+void TclpFree(char *cp)
 {
     free(cp);
     return;
@@ -711,10 +699,9 @@ TclpFree(char * cp)
  *----------------------------------------------------------------------
  */
 
-char *
-TclpRealloc(char * cp, unsigned int nbytes)
+char *TclpRealloc(char *cp, unsigned int nbytes)
 {
-    return (char*) realloc(cp, nbytes);
+    return (char *)realloc(cp, nbytes);
 }
 
 #endif /* !USE_TCLALLOC */

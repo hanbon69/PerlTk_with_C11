@@ -22,29 +22,29 @@
  */
 
 typedef struct BitmapMaster {
-    Tk_ImageMaster tkMaster;	/* Tk's token for image master.  NULL means
+    Tk_ImageMaster tkMaster; /* Tk's token for image master.  NULL means
 				 * the image is being deleted. */
-    Tcl_Interp *interp;		/* Interpreter for application that is
+    Tcl_Interp *interp;      /* Interpreter for application that is
 				 * using image. */
-    Tcl_Command imageCmd;	/* Token for image command (used to delete
+    Tcl_Command imageCmd;    /* Token for image command (used to delete
 				 * it when the image goes away).  NULL means
 				 * the image command has already been
 				 * deleted. */
-    int width, height;		/* Dimensions of image. */
-    char *data;			/* Data comprising bitmap (suitable for
+    int width, height;       /* Dimensions of image. */
+    char *data;              /* Data comprising bitmap (suitable for
 				 * input to XCreateBitmapFromData).   May
 				 * be NULL if no data.  Malloc'ed. */
-    char *maskData;		/* Data for bitmap's mask (suitable for
+    char *maskData;          /* Data for bitmap's mask (suitable for
 				 * input to XCreateBitmapFromData).
 				 * Malloc'ed. */
-    Tk_Uid fgUid;		/* Value of -foreground option (malloc'ed). */
-    Tk_Uid bgUid;		/* Value of -background option (malloc'ed). */
-    char *fileString;		/* Value of -file option (malloc'ed). */
-    char *dataString;		/* Value of -data option (malloc'ed). */
-    char *maskFileString;	/* Value of -maskfile option (malloc'ed). */
-    char *maskDataString;	/* Value of -maskdata option (malloc'ed). */
+    Tk_Uid fgUid;            /* Value of -foreground option (malloc'ed). */
+    Tk_Uid bgUid;            /* Value of -background option (malloc'ed). */
+    char *fileString;        /* Value of -file option (malloc'ed). */
+    char *dataString;        /* Value of -data option (malloc'ed). */
+    char *maskFileString;    /* Value of -maskfile option (malloc'ed). */
+    char *maskDataString;    /* Value of -maskdata option (malloc'ed). */
     struct BitmapInstance *instancePtr;
-				/* First in list of all instances associated
+    /* First in list of all instances associated
 				 * with this master. */
 } BitmapMaster;
 
@@ -54,22 +54,22 @@ typedef struct BitmapMaster {
  */
 
 typedef struct BitmapInstance {
-    int refCount;		/* Number of instances that share this
+    int refCount;            /* Number of instances that share this
 				 * data structure. */
-    BitmapMaster *masterPtr;	/* Pointer to master for image. */
-    Tk_Window tkwin;		/* Window in which the instances will be
+    BitmapMaster *masterPtr; /* Pointer to master for image. */
+    Tk_Window tkwin;         /* Window in which the instances will be
 				 * displayed. */
-    XColor *fg;			/* Foreground color for displaying image. */
-    XColor *bg;			/* Background color for displaying image. */
-    Pixmap bitmap;		/* The bitmap to display. */
-    Pixmap mask;		/* Mask: only display bitmap pixels where
+    XColor *fg;              /* Foreground color for displaying image. */
+    XColor *bg;              /* Background color for displaying image. */
+    Pixmap bitmap;           /* The bitmap to display. */
+    Pixmap mask;             /* Mask: only display bitmap pixels where
 				 * there are 1's here. */
-    GC gc;			/* Graphics context for displaying bitmap.
+    GC gc;                   /* Graphics context for displaying bitmap.
 				 * None means there was an error while
 				 * setting up the instance, so it cannot
 				 * be displayed. */
     struct BitmapInstance *nextPtr;
-				/* Next in list of all instance structures
+    /* Next in list of all instance structures
 				 * associated with masterPtr (NULL means
 				 * end of list). */
 } BitmapInstance;
@@ -78,34 +78,29 @@ typedef struct BitmapInstance {
  * The type record for bitmap images:
  */
 
-static int		GetByte _ANSI_ARGS_((Tcl_Channel chan));
-static int		ImgBmapCreate _ANSI_ARGS_((Tcl_Interp *interp,
-			    char *name, int argc, Tcl_Obj *CONST objv[],
-			    Tk_ImageType *typePtr, Tk_ImageMaster master,
-			    ClientData *clientDataPtr));
-static ClientData	ImgBmapGet _ANSI_ARGS_((Tk_Window tkwin,
-			    ClientData clientData));
-static void		ImgBmapDisplay _ANSI_ARGS_((ClientData clientData,
-			    Display *display, Drawable drawable,
-			    int imageX, int imageY, int width, int height,
-			    int drawableX, int drawableY));
-static void		ImgBmapFree _ANSI_ARGS_((ClientData clientData,
-			    Display *display));
-static void		ImgBmapDelete _ANSI_ARGS_((ClientData clientData));
-static int		ImgBmapPostscript _ANSI_ARGS_((ClientData clientData,
-			    Tcl_Interp *interp, Tk_Window tkwin,
-			    Tk_PostscriptInfo psinfo, int x, int y,
-			    int width, int height, int prepass));
+static int GetByte _ANSI_ARGS_((Tcl_Channel chan));
+static int ImgBmapCreate _ANSI_ARGS_((Tcl_Interp * interp, char *name, int argc,
+                                      Tcl_Obj *CONST objv[], Tk_ImageType *typePtr,
+                                      Tk_ImageMaster master, ClientData *clientDataPtr));
+static ClientData ImgBmapGet _ANSI_ARGS_((Tk_Window tkwin, ClientData clientData));
+static void ImgBmapDisplay _ANSI_ARGS_((ClientData clientData, Display *display, Drawable drawable,
+                                        int imageX, int imageY, int width, int height,
+                                        int drawableX, int drawableY));
+static void ImgBmapFree _ANSI_ARGS_((ClientData clientData, Display *display));
+static void ImgBmapDelete _ANSI_ARGS_((ClientData clientData));
+static int ImgBmapPostscript _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp,
+                                          Tk_Window tkwin, Tk_PostscriptInfo psinfo, int x, int y,
+                                          int width, int height, int prepass));
 
 Tk_ImageType tkBitmapImageType = {
-    "bitmap",			/* name */
-    ImgBmapCreate,		/* createProc */
-    ImgBmapGet,			/* getProc */
-    ImgBmapDisplay,		/* displayProc */
-    ImgBmapFree,		/* freeProc */
-    ImgBmapDelete,		/* deleteProc */
-    ImgBmapPostscript,		/* postscriptProc */
-    (Tk_ImageType *) NULL	/* nextPtr */
+    "bitmap",            /* name */
+    ImgBmapCreate,       /* createProc */
+    ImgBmapGet,          /* getProc */
+    ImgBmapDisplay,      /* displayProc */
+    ImgBmapFree,         /* freeProc */
+    ImgBmapDelete,       /* deleteProc */
+    ImgBmapPostscript,   /* postscriptProc */
+    (Tk_ImageType *)NULL /* nextPtr */
 };
 
 /*
@@ -113,22 +108,19 @@ Tk_ImageType tkBitmapImageType = {
  */
 
 static Tk_ConfigSpec configSpecs[] = {
-    {TK_CONFIG_UID, "-background", (char *) NULL, (char *) NULL,
-	"", Tk_Offset(BitmapMaster, bgUid), TK_CONFIG_NULL_OK},
-    {TK_CONFIG_STRING, "-data", (char *) NULL, (char *) NULL,
-	(char *) NULL, Tk_Offset(BitmapMaster, dataString), TK_CONFIG_NULL_OK},
-    {TK_CONFIG_STRING, "-file", (char *) NULL, (char *) NULL,
-	(char *) NULL, Tk_Offset(BitmapMaster, fileString), TK_CONFIG_NULL_OK},
-    {TK_CONFIG_UID, "-foreground", (char *) NULL, (char *) NULL,
-	"#000000", Tk_Offset(BitmapMaster, fgUid), 0},
-    {TK_CONFIG_STRING, "-maskdata", (char *) NULL, (char *) NULL,
-	(char *) NULL, Tk_Offset(BitmapMaster, maskDataString),
-	TK_CONFIG_NULL_OK},
-    {TK_CONFIG_STRING, "-maskfile", (char *) NULL, (char *) NULL,
-	(char *) NULL, Tk_Offset(BitmapMaster, maskFileString),
-	TK_CONFIG_NULL_OK},
-    {TK_CONFIG_END, (char *) NULL, (char *) NULL, (char *) NULL,
-	(char *) NULL, 0, 0}
+    { TK_CONFIG_UID, "-background", (char *)NULL, (char *)NULL, "", Tk_Offset(BitmapMaster, bgUid),
+      TK_CONFIG_NULL_OK },
+    { TK_CONFIG_STRING, "-data", (char *)NULL, (char *)NULL, (char *)NULL,
+      Tk_Offset(BitmapMaster, dataString), TK_CONFIG_NULL_OK },
+    { TK_CONFIG_STRING, "-file", (char *)NULL, (char *)NULL, (char *)NULL,
+      Tk_Offset(BitmapMaster, fileString), TK_CONFIG_NULL_OK },
+    { TK_CONFIG_UID, "-foreground", (char *)NULL, (char *)NULL, "#000000",
+      Tk_Offset(BitmapMaster, fgUid), 0 },
+    { TK_CONFIG_STRING, "-maskdata", (char *)NULL, (char *)NULL, (char *)NULL,
+      Tk_Offset(BitmapMaster, maskDataString), TK_CONFIG_NULL_OK },
+    { TK_CONFIG_STRING, "-maskfile", (char *)NULL, (char *)NULL, (char *)NULL,
+      Tk_Offset(BitmapMaster, maskFileString), TK_CONFIG_NULL_OK },
+    { TK_CONFIG_END, (char *)NULL, (char *)NULL, (char *)NULL, (char *)NULL, 0, 0 }
 };
 
 /*
@@ -139,31 +131,28 @@ static Tk_ConfigSpec configSpecs[] = {
 
 #define MAX_WORD_LENGTH 100
 typedef struct ParseInfo {
-    char *string;		/* Next character of string data for bitmap,
+    char *string;     /* Next character of string data for bitmap,
 				 * or NULL if bitmap is being read from
 				 * file. */
-    Tcl_Channel chan;		/* File containing bitmap data, or NULL
+    Tcl_Channel chan; /* File containing bitmap data, or NULL
 				 * if no file. */
-    char word[MAX_WORD_LENGTH+1];
-				/* Current word of bitmap data, NULL
+    char word[MAX_WORD_LENGTH + 1];
+    /* Current word of bitmap data, NULL
 				 * terminated. */
-    int wordLength;		/* Number of non-NULL bytes in word. */
+    int wordLength; /* Number of non-NULL bytes in word. */
 } ParseInfo;
 
 /*
  * Prototypes for procedures used only locally in this file:
  */
 
-static int		ImgBmapCmd _ANSI_ARGS_((ClientData clientData,
-			    Tcl_Interp *interp, int argc, Tcl_Obj *CONST objv[]));
-static void		ImgBmapCmdDeletedProc _ANSI_ARGS_((
-			    ClientData clientData));
-static void		ImgBmapConfigureInstance _ANSI_ARGS_((
-			    BitmapInstance *instancePtr));
-static int		ImgBmapConfigureMaster _ANSI_ARGS_((
-			    BitmapMaster *masterPtr, int argc, Tcl_Obj *CONST objv[],
-			    int flags));
-static int		NextBitmapWord _ANSI_ARGS_((ParseInfo *parseInfoPtr));
+static int ImgBmapCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int argc,
+                                   Tcl_Obj *CONST objv[]));
+static void ImgBmapCmdDeletedProc _ANSI_ARGS_((ClientData clientData));
+static void ImgBmapConfigureInstance _ANSI_ARGS_((BitmapInstance * instancePtr));
+static int ImgBmapConfigureMaster _ANSI_ARGS_((BitmapMaster * masterPtr, int argc,
+                                               Tcl_Obj *CONST objv[], int flags));
+static int NextBitmapWord _ANSI_ARGS_((ParseInfo * parseInfoPtr));
 
 /*
  *----------------------------------------------------------------------
@@ -182,17 +171,17 @@ static int		NextBitmapWord _ANSI_ARGS_((ParseInfo *parseInfoPtr));
  *----------------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-static int
-ImgBmapCreate(Tcl_Interp * interp, char * name, int argc, Tcl_Obj *CONST objv[], Tk_ImageType * typePtr, Tk_ImageMaster master, ClientData * clientDataPtr)
+/* ARGSUSED */
+static int ImgBmapCreate(Tcl_Interp *interp, char *name, int argc, Tcl_Obj *CONST objv[],
+                         Tk_ImageType *typePtr, Tk_ImageMaster master, ClientData *clientDataPtr)
 {
     BitmapMaster *masterPtr;
 
-    masterPtr = (BitmapMaster *) ckalloc(sizeof(BitmapMaster));
+    masterPtr = (BitmapMaster *)ckalloc(sizeof(BitmapMaster));
     masterPtr->tkMaster = master;
     masterPtr->interp = interp;
-    masterPtr->imageCmd = Lang_CreateImage(interp, name, ImgBmapCmd,
-	    (ClientData) masterPtr, ImgBmapCmdDeletedProc, typePtr);
+    masterPtr->imageCmd = Lang_CreateImage(interp, name, ImgBmapCmd, (ClientData)masterPtr,
+                                           ImgBmapCmdDeletedProc, typePtr);
     masterPtr->width = masterPtr->height = 0;
     masterPtr->data = NULL;
     masterPtr->maskData = NULL;
@@ -204,10 +193,10 @@ ImgBmapCreate(Tcl_Interp * interp, char * name, int argc, Tcl_Obj *CONST objv[],
     masterPtr->maskDataString = NULL;
     masterPtr->instancePtr = NULL;
     if (ImgBmapConfigureMaster(masterPtr, argc, objv, 0) != TCL_OK) {
-	ImgBmapDelete((ClientData) masterPtr);
-	return TCL_ERROR;
+        ImgBmapDelete((ClientData)masterPtr);
+        return TCL_ERROR;
     }
-    *clientDataPtr = (ClientData) masterPtr;
+    *clientDataPtr = (ClientData)masterPtr;
     return TCL_OK;
 }
 
@@ -231,16 +220,15 @@ ImgBmapCreate(Tcl_Interp * interp, char * name, int argc, Tcl_Obj *CONST objv[],
  *----------------------------------------------------------------------
  */
 
-static int
-ImgBmapConfigureMaster(BitmapMaster * masterPtr, int objc, Tcl_Obj *CONST objv[], int flags)
+static int ImgBmapConfigureMaster(BitmapMaster *masterPtr, int objc, Tcl_Obj *CONST objv[],
+                                  int flags)
 {
     BitmapInstance *instancePtr;
     int maskWidth, maskHeight, dummy1, dummy2;
 
-    if (Tk_ConfigureWidget(masterPtr->interp, Tk_MainWindow(masterPtr->interp),
-	    configSpecs, objc, objv, (char *) masterPtr, flags)
-	    != TCL_OK) {
-	return TCL_ERROR;
+    if (Tk_ConfigureWidget(masterPtr->interp, Tk_MainWindow(masterPtr->interp), configSpecs, objc,
+                           objv, (char *)masterPtr, flags) != TCL_OK) {
+        return TCL_ERROR;
     }
 
     /*
@@ -249,42 +237,38 @@ ImgBmapConfigureMaster(BitmapMaster * masterPtr, int objc, Tcl_Obj *CONST objv[]
      */
 
     if (masterPtr->data != NULL) {
-	ckfree(masterPtr->data);
-	masterPtr->data = NULL;
+        ckfree(masterPtr->data);
+        masterPtr->data = NULL;
     }
     if ((masterPtr->fileString != NULL) || (masterPtr->dataString != NULL)) {
-	masterPtr->data = TkGetBitmapData(masterPtr->interp,
-		masterPtr->dataString, masterPtr->fileString,
-		&masterPtr->width, &masterPtr->height, &dummy1, &dummy2);
-	if (masterPtr->data == NULL) {
-	    return TCL_ERROR;
-	}
+        masterPtr->data =
+            TkGetBitmapData(masterPtr->interp, masterPtr->dataString, masterPtr->fileString,
+                            &masterPtr->width, &masterPtr->height, &dummy1, &dummy2);
+        if (masterPtr->data == NULL) {
+            return TCL_ERROR;
+        }
     }
     if (masterPtr->maskData != NULL) {
-	ckfree(masterPtr->maskData);
-	masterPtr->maskData = NULL;
+        ckfree(masterPtr->maskData);
+        masterPtr->maskData = NULL;
     }
-    if ((masterPtr->maskFileString != NULL)
-	    || (masterPtr->maskDataString != NULL)) {
-	if (masterPtr->data == NULL) {
-	    Tcl_SetResult(masterPtr->interp, "can't have mask without bitmap",
-		    TCL_STATIC);
-	    return TCL_ERROR;
-	}
-	masterPtr->maskData = TkGetBitmapData(masterPtr->interp,
-		masterPtr->maskDataString, masterPtr->maskFileString,
-		&maskWidth, &maskHeight, &dummy1, &dummy2);
-	if (masterPtr->maskData == NULL) {
-	    return TCL_ERROR;
-	}
-	if ((maskWidth != masterPtr->width)
-		|| (maskHeight != masterPtr->height)) {
-	    ckfree(masterPtr->maskData);
-	    masterPtr->maskData = NULL;
-	    Tcl_SetResult(masterPtr->interp,
-		    "bitmap and mask have different sizes", TCL_STATIC);
-	    return TCL_ERROR;
-	}
+    if ((masterPtr->maskFileString != NULL) || (masterPtr->maskDataString != NULL)) {
+        if (masterPtr->data == NULL) {
+            Tcl_SetResult(masterPtr->interp, "can't have mask without bitmap", TCL_STATIC);
+            return TCL_ERROR;
+        }
+        masterPtr->maskData =
+            TkGetBitmapData(masterPtr->interp, masterPtr->maskDataString, masterPtr->maskFileString,
+                            &maskWidth, &maskHeight, &dummy1, &dummy2);
+        if (masterPtr->maskData == NULL) {
+            return TCL_ERROR;
+        }
+        if ((maskWidth != masterPtr->width) || (maskHeight != masterPtr->height)) {
+            ckfree(masterPtr->maskData);
+            masterPtr->maskData = NULL;
+            Tcl_SetResult(masterPtr->interp, "bitmap and mask have different sizes", TCL_STATIC);
+            return TCL_ERROR;
+        }
     }
 
     /*
@@ -294,11 +278,11 @@ ImgBmapConfigureMaster(BitmapMaster * masterPtr, int objc, Tcl_Obj *CONST objv[]
      */
 
     for (instancePtr = masterPtr->instancePtr; instancePtr != NULL;
-	    instancePtr = instancePtr->nextPtr) {
-	ImgBmapConfigureInstance(instancePtr);
+         instancePtr = instancePtr->nextPtr) {
+        ImgBmapConfigureInstance(instancePtr);
     }
-    Tk_ImageChanged(masterPtr->tkMaster, 0, 0, masterPtr->width,
-	    masterPtr->height, masterPtr->width, masterPtr->height);
+    Tk_ImageChanged(masterPtr->tkMaster, 0, 0, masterPtr->width, masterPtr->height,
+                    masterPtr->width, masterPtr->height);
     return TCL_OK;
 }
 
@@ -322,8 +306,7 @@ ImgBmapConfigureMaster(BitmapMaster * masterPtr, int objc, Tcl_Obj *CONST objv[]
  *----------------------------------------------------------------------
  */
 
-static void
-ImgBmapConfigureInstance(BitmapInstance * instancePtr)
+static void ImgBmapConfigureInstance(BitmapInstance *instancePtr)
 {
     BitmapMaster *masterPtr = instancePtr->masterPtr;
     XColor *colorPtr;
@@ -338,39 +321,35 @@ ImgBmapConfigureInstance(BitmapInstance * instancePtr)
      */
 
     if ((masterPtr->bgUid != NULL) && (masterPtr->bgUid[0] != '\0')) {
-	colorPtr = Tk_GetColor(masterPtr->interp, instancePtr->tkwin,
-		masterPtr->bgUid);
-	if (colorPtr == NULL) {
-	    goto error;
-	}
+        colorPtr = Tk_GetColor(masterPtr->interp, instancePtr->tkwin, masterPtr->bgUid);
+        if (colorPtr == NULL) {
+            goto error;
+        }
     } else {
-	colorPtr = NULL;
+        colorPtr = NULL;
     }
     if (instancePtr->bg != NULL) {
-	Tk_FreeColor(instancePtr->bg);
+        Tk_FreeColor(instancePtr->bg);
     }
     instancePtr->bg = colorPtr;
 
-    colorPtr = Tk_GetColor(masterPtr->interp, instancePtr->tkwin,
-	    masterPtr->fgUid);
+    colorPtr = Tk_GetColor(masterPtr->interp, instancePtr->tkwin, masterPtr->fgUid);
     if (colorPtr == NULL) {
-	goto error;
+        goto error;
     }
     if (instancePtr->fg != NULL) {
-	Tk_FreeColor(instancePtr->fg);
+        Tk_FreeColor(instancePtr->fg);
     }
     instancePtr->fg = colorPtr;
 
     if (instancePtr->bitmap != None) {
-	Tk_FreePixmap(Tk_Display(instancePtr->tkwin), instancePtr->bitmap);
-	instancePtr->bitmap = None;
+        Tk_FreePixmap(Tk_Display(instancePtr->tkwin), instancePtr->bitmap);
+        instancePtr->bitmap = None;
     }
     if (masterPtr->data != NULL) {
-	instancePtr->bitmap = XCreateBitmapFromData(
-		Tk_Display(instancePtr->tkwin),
-		RootWindowOfScreen(Tk_Screen(instancePtr->tkwin)),
-		masterPtr->data, (unsigned) masterPtr->width,
-		(unsigned) masterPtr->height);
+        instancePtr->bitmap = XCreateBitmapFromData(
+            Tk_Display(instancePtr->tkwin), RootWindowOfScreen(Tk_Screen(instancePtr->tkwin)),
+            masterPtr->data, (unsigned)masterPtr->width, (unsigned)masterPtr->height);
     }
 
     /*
@@ -382,42 +361,40 @@ ImgBmapConfigureInstance(BitmapInstance * instancePtr)
     oldMask = instancePtr->mask;
     instancePtr->mask = None;
     if (masterPtr->maskData != NULL) {
-	instancePtr->mask = XCreateBitmapFromData(
-		Tk_Display(instancePtr->tkwin),
-		RootWindowOfScreen(Tk_Screen(instancePtr->tkwin)),
-		masterPtr->maskData, (unsigned) masterPtr->width,
-		(unsigned) masterPtr->height);
+        instancePtr->mask = XCreateBitmapFromData(
+            Tk_Display(instancePtr->tkwin), RootWindowOfScreen(Tk_Screen(instancePtr->tkwin)),
+            masterPtr->maskData, (unsigned)masterPtr->width, (unsigned)masterPtr->height);
     }
     if (oldMask != None) {
-      Tk_FreePixmap(Tk_Display(instancePtr->tkwin), oldMask);
+        Tk_FreePixmap(Tk_Display(instancePtr->tkwin), oldMask);
     }
 
     if (masterPtr->data != NULL) {
-	gcValues.foreground = instancePtr->fg->pixel;
-	gcValues.graphics_exposures = False;
-	mask = GCForeground|GCGraphicsExposures;
-	if (instancePtr->bg != NULL) {
-	    gcValues.background = instancePtr->bg->pixel;
-	    mask |= GCBackground;
-	    if (instancePtr->mask != None) {
-		gcValues.clip_mask = instancePtr->mask;
-		mask |= GCClipMask;
-	    }
-	} else {
-	    gcValues.clip_mask = instancePtr->bitmap;
-	    mask |= GCClipMask;
-	}
-	gc = Tk_GetGC(instancePtr->tkwin, mask, &gcValues);
+        gcValues.foreground = instancePtr->fg->pixel;
+        gcValues.graphics_exposures = False;
+        mask = GCForeground | GCGraphicsExposures;
+        if (instancePtr->bg != NULL) {
+            gcValues.background = instancePtr->bg->pixel;
+            mask |= GCBackground;
+            if (instancePtr->mask != None) {
+                gcValues.clip_mask = instancePtr->mask;
+                mask |= GCClipMask;
+            }
+        } else {
+            gcValues.clip_mask = instancePtr->bitmap;
+            mask |= GCClipMask;
+        }
+        gc = Tk_GetGC(instancePtr->tkwin, mask, &gcValues);
     } else {
-	gc = None;
+        gc = None;
     }
     if (instancePtr->gc != None) {
-	Tk_FreeGC(Tk_Display(instancePtr->tkwin), instancePtr->gc);
+        Tk_FreeGC(Tk_Display(instancePtr->tkwin), instancePtr->gc);
     }
     instancePtr->gc = gc;
     return;
 
-    error:
+error:
     /*
      * An error occurred: clear the graphics context in the instance to
      * make it clear that this instance cannot be displayed.  Then report
@@ -425,7 +402,7 @@ ImgBmapConfigureInstance(BitmapInstance * instancePtr)
      */
 
     if (instancePtr->gc != None) {
-	Tk_FreeGC(Tk_Display(instancePtr->tkwin), instancePtr->gc);
+        Tk_FreeGC(Tk_Display(instancePtr->tkwin), instancePtr->gc);
     }
     instancePtr->gc = None;
     Tcl_AddErrorInfo(masterPtr->interp, "\n    (while configuring image \"");
@@ -457,19 +434,17 @@ ImgBmapConfigureInstance(BitmapInstance * instancePtr)
  *----------------------------------------------------------------------
  */
 
-char *
-TkGetBitmapData(interp, string, fileName, widthPtr, heightPtr,
-	hotXPtr, hotYPtr)
-    Tcl_Interp *interp;			/* For reporting errors, or NULL. */
-    char *string;			/* String describing bitmap.  May
+char *TkGetBitmapData(interp, string, fileName, widthPtr, heightPtr, hotXPtr, hotYPtr)
+Tcl_Interp *interp;        /* For reporting errors, or NULL. */
+char *string;              /* String describing bitmap.  May
 					 * be NULL. */
-    char *fileName;			/* Name of file containing bitmap
+char *fileName;            /* Name of file containing bitmap
 					 * description.  Used only if string
 					 * is NULL.  Must not be NULL if
 					 * string is NULL. */
-    int *widthPtr, *heightPtr;		/* Dimensions of bitmap get returned
+int *widthPtr, *heightPtr; /* Dimensions of bitmap get returned
 					 * here. */
-    int *hotXPtr, *hotYPtr;		/* Position of hot spot or -1,-1. */
+int *hotXPtr, *hotYPtr;    /* Position of hot spot or -1,-1. */
 {
     int width, height, numBytes, hotX, hotY;
     CONST char *expandedFileName;
@@ -481,36 +456,33 @@ TkGetBitmapData(interp, string, fileName, widthPtr, heightPtr,
     pi.string = string;
     if (string == NULL) {
         if ((interp != NULL) && Tcl_IsSafe(interp)) {
-            Tcl_AppendResult(interp, "can't get bitmap data from a file in a",
-                    " safe interpreter", (char *) NULL);
+            Tcl_AppendResult(interp, "can't get bitmap data from a file in a", " safe interpreter",
+                             (char *)NULL);
             return NULL;
         }
-	expandedFileName = Tcl_TranslateFileName(interp, fileName, &buffer);
-	if (expandedFileName == NULL) {
-	    return NULL;
-	}
-	pi.chan = Tcl_OpenFileChannel(interp, expandedFileName, "r", 0);
-	Tcl_DStringFree(&buffer);
-	if (pi.chan == NULL) {
-	    if (interp != NULL) {
-		Tcl_ResetResult(interp);
-		Tcl_AppendResult(interp, "couldn't read bitmap file \"",
-			fileName, "\": ", Tcl_PosixError(interp),
-			(char *) NULL);
-	    }
-	    return NULL;
-	}
+        expandedFileName = Tcl_TranslateFileName(interp, fileName, &buffer);
+        if (expandedFileName == NULL) {
+            return NULL;
+        }
+        pi.chan = Tcl_OpenFileChannel(interp, expandedFileName, "r", 0);
+        Tcl_DStringFree(&buffer);
+        if (pi.chan == NULL) {
+            if (interp != NULL) {
+                Tcl_ResetResult(interp);
+                Tcl_AppendResult(interp, "couldn't read bitmap file \"", fileName,
+                                 "\": ", Tcl_PosixError(interp), (char *)NULL);
+            }
+            return NULL;
+        }
 
-        if (Tcl_SetChannelOption(interp, pi.chan, "-translation", "binary")
-		!= TCL_OK) {
+        if (Tcl_SetChannelOption(interp, pi.chan, "-translation", "binary") != TCL_OK) {
             return NULL;
         }
-        if (Tcl_SetChannelOption(interp, pi.chan, "-encoding", "binary")
-		!= TCL_OK) {
+        if (Tcl_SetChannelOption(interp, pi.chan, "-encoding", "binary") != TCL_OK) {
             return NULL;
         }
     } else {
-	pi.chan = NULL;
+        pi.chan = NULL;
     }
 
     /*
@@ -535,62 +507,61 @@ TkGetBitmapData(interp, string, fileName, widthPtr, heightPtr,
     hotX = -1;
     hotY = -1;
     while (1) {
-	if (NextBitmapWord(&pi) != TCL_OK) {
-	    goto error;
-	}
-	if ((pi.wordLength >= 6) && (pi.word[pi.wordLength-6] == '_')
-		&& (strcmp(pi.word+pi.wordLength-6, "_width") == 0)) {
-	    if (NextBitmapWord(&pi) != TCL_OK) {
-		goto error;
-	    }
-	    width = strtol(pi.word, &end, 0);
-	    if ((end == pi.word) || (*end != 0)) {
-		goto error;
-	    }
-	} else if ((pi.wordLength >= 7) && (pi.word[pi.wordLength-7] == '_')
-		&& (strcmp(pi.word+pi.wordLength-7, "_height") == 0)) {
-	    if (NextBitmapWord(&pi) != TCL_OK) {
-		goto error;
-	    }
-	    height = strtol(pi.word, &end, 0);
-	    if ((end == pi.word) || (*end != 0)) {
-		goto error;
-	    }
-	} else if ((pi.wordLength >= 6) && (pi.word[pi.wordLength-6] == '_')
-		&& (strcmp(pi.word+pi.wordLength-6, "_x_hot") == 0)) {
-	    if (NextBitmapWord(&pi) != TCL_OK) {
-		goto error;
-	    }
-	    hotX = strtol(pi.word, &end, 0);
-	    if ((end == pi.word) || (*end != 0)) {
-		goto error;
-	    }
-	} else if ((pi.wordLength >= 6) && (pi.word[pi.wordLength-6] == '_')
-		&& (strcmp(pi.word+pi.wordLength-6, "_y_hot") == 0)) {
-	    if (NextBitmapWord(&pi) != TCL_OK) {
-		goto error;
-	    }
-	    hotY = strtol(pi.word, &end, 0);
-	    if ((end == pi.word) || (*end != 0)) {
-		goto error;
-	    }
-	} else if ((pi.word[0] == 'c') && (strcmp(pi.word, "char") == 0)) {
-	    while (1) {
-		if (NextBitmapWord(&pi) != TCL_OK) {
-		    goto error;
-		}
-		if ((pi.word[0] == '{') && (pi.word[1] == 0)) {
-		    goto getData;
-		}
-	    }
-	} else if ((pi.word[0] == '{') && (pi.word[1] == 0)) {
-	    if (interp != NULL) {
-		Tcl_AppendResult(interp, "format error in bitmap data; ",
-			"looks like it's an obsolete X10 bitmap file",
-			(char *) NULL);
-	    }
-	    goto errorCleanup;
-	}
+        if (NextBitmapWord(&pi) != TCL_OK) {
+            goto error;
+        }
+        if ((pi.wordLength >= 6) && (pi.word[pi.wordLength - 6] == '_') &&
+            (strcmp(pi.word + pi.wordLength - 6, "_width") == 0)) {
+            if (NextBitmapWord(&pi) != TCL_OK) {
+                goto error;
+            }
+            width = strtol(pi.word, &end, 0);
+            if ((end == pi.word) || (*end != 0)) {
+                goto error;
+            }
+        } else if ((pi.wordLength >= 7) && (pi.word[pi.wordLength - 7] == '_') &&
+                   (strcmp(pi.word + pi.wordLength - 7, "_height") == 0)) {
+            if (NextBitmapWord(&pi) != TCL_OK) {
+                goto error;
+            }
+            height = strtol(pi.word, &end, 0);
+            if ((end == pi.word) || (*end != 0)) {
+                goto error;
+            }
+        } else if ((pi.wordLength >= 6) && (pi.word[pi.wordLength - 6] == '_') &&
+                   (strcmp(pi.word + pi.wordLength - 6, "_x_hot") == 0)) {
+            if (NextBitmapWord(&pi) != TCL_OK) {
+                goto error;
+            }
+            hotX = strtol(pi.word, &end, 0);
+            if ((end == pi.word) || (*end != 0)) {
+                goto error;
+            }
+        } else if ((pi.wordLength >= 6) && (pi.word[pi.wordLength - 6] == '_') &&
+                   (strcmp(pi.word + pi.wordLength - 6, "_y_hot") == 0)) {
+            if (NextBitmapWord(&pi) != TCL_OK) {
+                goto error;
+            }
+            hotY = strtol(pi.word, &end, 0);
+            if ((end == pi.word) || (*end != 0)) {
+                goto error;
+            }
+        } else if ((pi.word[0] == 'c') && (strcmp(pi.word, "char") == 0)) {
+            while (1) {
+                if (NextBitmapWord(&pi) != TCL_OK) {
+                    goto error;
+                }
+                if ((pi.word[0] == '{') && (pi.word[1] == 0)) {
+                    goto getData;
+                }
+            }
+        } else if ((pi.word[0] == '{') && (pi.word[1] == 0)) {
+            if (interp != NULL) {
+                Tcl_AppendResult(interp, "format error in bitmap data; ",
+                                 "looks like it's an obsolete X10 bitmap file", (char *)NULL);
+            }
+            goto errorCleanup;
+        }
     }
 
     /*
@@ -598,20 +569,20 @@ TkGetBitmapData(interp, string, fileName, widthPtr, heightPtr,
      * and read in the data.
      */
 
-    getData:
+getData:
     if ((width <= 0) || (height <= 0)) {
-	goto error;
+        goto error;
     }
-    numBytes = ((width+7)/8) * height;
-    data = (char *) ckalloc((unsigned) numBytes);
+    numBytes = ((width + 7) / 8) * height;
+    data = (char *)ckalloc((unsigned)numBytes);
     for (p = data; numBytes > 0; p++, numBytes--) {
-	if (NextBitmapWord(&pi) != TCL_OK) {
-	    goto error;
-	}
-	*p = (char) strtol(pi.word, &end, 0);
-	if (end == pi.word) {
-	    goto error;
-	}
+        if (NextBitmapWord(&pi) != TCL_OK) {
+            goto error;
+        }
+        *p = (char)strtol(pi.word, &end, 0);
+        if (end == pi.word) {
+            goto error;
+        }
     }
 
     /*
@@ -619,7 +590,7 @@ TkGetBitmapData(interp, string, fileName, widthPtr, heightPtr,
      */
 
     if (pi.chan != NULL) {
-	Tcl_Close(NULL, pi.chan);
+        Tcl_Close(NULL, pi.chan);
     }
     *widthPtr = width;
     *heightPtr = height;
@@ -627,17 +598,17 @@ TkGetBitmapData(interp, string, fileName, widthPtr, heightPtr,
     *hotYPtr = hotY;
     return data;
 
-    error:
+error:
     if (interp != NULL) {
-	Tcl_SetResult(interp, "format error in bitmap data", TCL_STATIC);
+        Tcl_SetResult(interp, "format error in bitmap data", TCL_STATIC);
     }
 
-    errorCleanup:
+errorCleanup:
     if (data != NULL) {
-	ckfree(data);
+        ckfree(data);
     }
     if (pi.chan != NULL) {
-	Tcl_Close(NULL, pi.chan);
+        Tcl_Close(NULL, pi.chan);
     }
     return NULL;
 }
@@ -661,8 +632,7 @@ TkGetBitmapData(interp, string, fileName, widthPtr, heightPtr,
  *----------------------------------------------------------------------
  */
 
-static int
-NextBitmapWord(ParseInfo * parseInfoPtr)
+static int NextBitmapWord(ParseInfo *parseInfoPtr)
 {
     char *src, *dst;
     int c;
@@ -670,40 +640,38 @@ NextBitmapWord(ParseInfo * parseInfoPtr)
     parseInfoPtr->wordLength = 0;
     dst = parseInfoPtr->word;
     if (parseInfoPtr->string != NULL) {
-	for (src = parseInfoPtr->string; isspace(UCHAR(*src)) || (*src == ',');
-		src++) {
-	    if (*src == 0) {
-		return TCL_ERROR;
-	    }
-	}
-	for ( ; !isspace(UCHAR(*src)) && (*src != ',') && (*src != 0); src++) {
-	    *dst = *src;
-	    dst++;
-	    parseInfoPtr->wordLength++;
-	    if (parseInfoPtr->wordLength > MAX_WORD_LENGTH) {
-		return TCL_ERROR;
-	    }
-	}
-	parseInfoPtr->string = src;
+        for (src = parseInfoPtr->string; isspace(UCHAR(*src)) || (*src == ','); src++) {
+            if (*src == 0) {
+                return TCL_ERROR;
+            }
+        }
+        for (; !isspace(UCHAR(*src)) && (*src != ',') && (*src != 0); src++) {
+            *dst = *src;
+            dst++;
+            parseInfoPtr->wordLength++;
+            if (parseInfoPtr->wordLength > MAX_WORD_LENGTH) {
+                return TCL_ERROR;
+            }
+        }
+        parseInfoPtr->string = src;
     } else {
-	for (c = GetByte(parseInfoPtr->chan); isspace(UCHAR(c)) || (c == ',');
-		c = GetByte(parseInfoPtr->chan)) {
-	    if (c == EOF) {
-		return TCL_ERROR;
-	    }
-	}
-	for ( ; !isspace(UCHAR(c)) && (c != ',') && (c != EOF);
-		c = GetByte(parseInfoPtr->chan)) {
-	    *dst = c;
-	    dst++;
-	    parseInfoPtr->wordLength++;
-	    if (parseInfoPtr->wordLength > MAX_WORD_LENGTH) {
-		return TCL_ERROR;
-	    }
-	}
+        for (c = GetByte(parseInfoPtr->chan); isspace(UCHAR(c)) || (c == ',');
+             c = GetByte(parseInfoPtr->chan)) {
+            if (c == EOF) {
+                return TCL_ERROR;
+            }
+        }
+        for (; !isspace(UCHAR(c)) && (c != ',') && (c != EOF); c = GetByte(parseInfoPtr->chan)) {
+            *dst = c;
+            dst++;
+            parseInfoPtr->wordLength++;
+            if (parseInfoPtr->wordLength > MAX_WORD_LENGTH) {
+                return TCL_ERROR;
+            }
+        }
     }
     if (parseInfoPtr->wordLength == 0) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
     parseInfoPtr->word[parseInfoPtr->wordLength] = 0;
     return TCL_OK;
@@ -727,47 +695,43 @@ NextBitmapWord(ParseInfo * parseInfoPtr)
  *--------------------------------------------------------------
  */
 
-static int
-ImgBmapCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+static int ImgBmapCmd(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
-    static CONST char *bmapOptions[] = {"cget", "configure", (char *) NULL};
-    BitmapMaster *masterPtr = (BitmapMaster *) clientData;
+    static CONST char *bmapOptions[] = { "cget", "configure", (char *)NULL };
+    BitmapMaster *masterPtr = (BitmapMaster *)clientData;
     int code, index;
 
     if (objc < 2) {
-	Tcl_WrongNumArgs(interp, 1, objv, "option ?arg arg ...?");
-	return TCL_ERROR;
+        Tcl_WrongNumArgs(interp, 1, objv, "option ?arg arg ...?");
+        return TCL_ERROR;
     }
-    if (Tcl_GetIndexFromObj(interp, objv[1], bmapOptions, "option", 0,
-	    &index) != TCL_OK) {
-	return TCL_ERROR;
+    if (Tcl_GetIndexFromObj(interp, objv[1], bmapOptions, "option", 0, &index) != TCL_OK) {
+        return TCL_ERROR;
     }
     switch (index) {
-      case 0: {
-	if (objc != 3) {
-	    Tcl_WrongNumArgs(interp, 2, objv, "option");
-	    return TCL_ERROR;
-	}
-	return Tk_ConfigureValue(interp, Tk_MainWindow(interp), configSpecs,
-		(char *) masterPtr, Tcl_GetString(objv[2]), 0);
-      }
-      case 1: {
-	if (objc == 2) {
-	    code = Tk_ConfigureInfo(interp, Tk_MainWindow(interp),
-		    configSpecs, (char *) masterPtr, (char *) NULL, 0);
-	} else if (objc == 3) {
-	    code = Tk_ConfigureInfo(interp, Tk_MainWindow(interp),
-		    configSpecs, (char *) masterPtr,
-		    Tcl_GetString(objv[2]), 0);
-	} else {
-	    code = ImgBmapConfigureMaster(masterPtr, objc-2, objv+2,
-		    TK_CONFIG_ARGV_ONLY);
-	}
-	return code;
-      }
-      default: {
-	panic("bad const entries to bmapOptions in ImgBmapCmd");
-      }
+    case 0: {
+        if (objc != 3) {
+            Tcl_WrongNumArgs(interp, 2, objv, "option");
+            return TCL_ERROR;
+        }
+        return Tk_ConfigureValue(interp, Tk_MainWindow(interp), configSpecs, (char *)masterPtr,
+                                 Tcl_GetString(objv[2]), 0);
+    }
+    case 1: {
+        if (objc == 2) {
+            code = Tk_ConfigureInfo(interp, Tk_MainWindow(interp), configSpecs, (char *)masterPtr,
+                                    (char *)NULL, 0);
+        } else if (objc == 3) {
+            code = Tk_ConfigureInfo(interp, Tk_MainWindow(interp), configSpecs, (char *)masterPtr,
+                                    Tcl_GetString(objv[2]), 0);
+        } else {
+            code = ImgBmapConfigureMaster(masterPtr, objc - 2, objv + 2, TK_CONFIG_ARGV_ONLY);
+        }
+        return code;
+    }
+    default: {
+        panic("bad const entries to bmapOptions in ImgBmapCmd");
+    }
     }
     return TCL_OK;
 }
@@ -791,10 +755,9 @@ ImgBmapCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONST 
  *----------------------------------------------------------------------
  */
 
-static ClientData
-ImgBmapGet(Tk_Window tkwin, ClientData masterData)
+static ClientData ImgBmapGet(Tk_Window tkwin, ClientData masterData)
 {
-    BitmapMaster *masterPtr = (BitmapMaster *) masterData;
+    BitmapMaster *masterPtr = (BitmapMaster *)masterData;
     BitmapInstance *instancePtr;
 
     /*
@@ -803,11 +766,11 @@ ImgBmapGet(Tk_Window tkwin, ClientData masterData)
      */
 
     for (instancePtr = masterPtr->instancePtr; instancePtr != NULL;
-	    instancePtr = instancePtr->nextPtr) {
-	if (instancePtr->tkwin == tkwin) {
-	    instancePtr->refCount++;
-	    return (ClientData) instancePtr;
-	}
+         instancePtr = instancePtr->nextPtr) {
+        if (instancePtr->tkwin == tkwin) {
+            instancePtr->refCount++;
+            return (ClientData)instancePtr;
+        }
     }
 
     /*
@@ -815,7 +778,7 @@ ImgBmapGet(Tk_Window tkwin, ClientData masterData)
      * instance of the image.
      */
 
-    instancePtr = (BitmapInstance *) ckalloc(sizeof(BitmapInstance));
+    instancePtr = (BitmapInstance *)ckalloc(sizeof(BitmapInstance));
     instancePtr->refCount = 1;
     instancePtr->masterPtr = masterPtr;
     instancePtr->tkwin = tkwin;
@@ -833,11 +796,10 @@ ImgBmapGet(Tk_Window tkwin, ClientData masterData)
      */
 
     if (instancePtr->nextPtr == NULL) {
-	Tk_ImageChanged(masterPtr->tkMaster, 0, 0, 0, 0, masterPtr->width,
-		masterPtr->height);
+        Tk_ImageChanged(masterPtr->tkMaster, 0, 0, 0, 0, masterPtr->width, masterPtr->height);
     }
 
-    return (ClientData) instancePtr;
+    return (ClientData)instancePtr;
 }
 
 /*
@@ -857,19 +819,18 @@ ImgBmapGet(Tk_Window tkwin, ClientData masterData)
  */
 
 static void
-ImgBmapDisplay(clientData, display, drawable, imageX, imageY, width,
-	height, drawableX, drawableY)
-    ClientData clientData;	/* Pointer to BitmapInstance structure for
+    ImgBmapDisplay(clientData, display, drawable, imageX, imageY, width, height, drawableX,
+                   drawableY) ClientData clientData; /* Pointer to BitmapInstance structure for
 				 * for instance to be displayed. */
-    Display *display;		/* Display on which to draw image. */
-    Drawable drawable;		/* Pixmap or window in which to draw image. */
-    int imageX, imageY;		/* Upper-left corner of region within image
+Display *display;                                    /* Display on which to draw image. */
+Drawable drawable;                                   /* Pixmap or window in which to draw image. */
+int imageX, imageY;                                  /* Upper-left corner of region within image
 				 * to draw. */
-    int width, height;		/* Dimensions of region within image to draw. */
-    int drawableX, drawableY;	/* Coordinates within drawable that
+int width, height;        /* Dimensions of region within image to draw. */
+int drawableX, drawableY; /* Coordinates within drawable that
 				 * correspond to imageX and imageY. */
 {
-    BitmapInstance *instancePtr = (BitmapInstance *) clientData;
+    BitmapInstance *instancePtr = (BitmapInstance *)clientData;
     int masking;
 
     /*
@@ -878,7 +839,7 @@ ImgBmapDisplay(clientData, display, drawable, imageX, imageY, width,
      */
 
     if (instancePtr->gc == None) {
-	return;
+        return;
     }
 
     /*
@@ -890,14 +851,12 @@ ImgBmapDisplay(clientData, display, drawable, imageX, imageY, width,
 
     masking = (instancePtr->mask != None) || (instancePtr->bg == NULL);
     if (masking) {
-	XSetClipOrigin(display, instancePtr->gc, drawableX - imageX,
-		drawableY - imageY);
+        XSetClipOrigin(display, instancePtr->gc, drawableX - imageX, drawableY - imageY);
     }
-    XCopyPlane(display, instancePtr->bitmap, drawable, instancePtr->gc,
-	    imageX, imageY, (unsigned) width, (unsigned) height,
-	    drawableX, drawableY, 1);
+    XCopyPlane(display, instancePtr->bitmap, drawable, instancePtr->gc, imageX, imageY,
+               (unsigned)width, (unsigned)height, drawableX, drawableY, 1);
     if (masking) {
-	XSetClipOrigin(display, instancePtr->gc, 0, 0);
+        XSetClipOrigin(display, instancePtr->gc, 0, 0);
     }
 }
 
@@ -918,15 +877,14 @@ ImgBmapDisplay(clientData, display, drawable, imageX, imageY, width,
  *----------------------------------------------------------------------
  */
 
-static void
-ImgBmapFree(ClientData clientData, Display * display)
+static void ImgBmapFree(ClientData clientData, Display *display)
 {
-    BitmapInstance *instancePtr = (BitmapInstance *) clientData;
+    BitmapInstance *instancePtr = (BitmapInstance *)clientData;
     BitmapInstance *prevPtr;
 
     instancePtr->refCount--;
     if (instancePtr->refCount > 0) {
-	return;
+        return;
     }
 
     /*
@@ -935,30 +893,30 @@ ImgBmapFree(ClientData clientData, Display * display)
      */
 
     if (instancePtr->fg != NULL) {
-	Tk_FreeColor(instancePtr->fg);
+        Tk_FreeColor(instancePtr->fg);
     }
     if (instancePtr->bg != NULL) {
-	Tk_FreeColor(instancePtr->bg);
+        Tk_FreeColor(instancePtr->bg);
     }
     if (instancePtr->bitmap != None) {
-	Tk_FreePixmap(display, instancePtr->bitmap);
+        Tk_FreePixmap(display, instancePtr->bitmap);
     }
     if (instancePtr->mask != None) {
-	Tk_FreePixmap(display, instancePtr->mask);
+        Tk_FreePixmap(display, instancePtr->mask);
     }
     if (instancePtr->gc != None) {
-	Tk_FreeGC(display, instancePtr->gc);
+        Tk_FreeGC(display, instancePtr->gc);
     }
     if (instancePtr->masterPtr->instancePtr == instancePtr) {
-	instancePtr->masterPtr->instancePtr = instancePtr->nextPtr;
+        instancePtr->masterPtr->instancePtr = instancePtr->nextPtr;
     } else {
-	for (prevPtr = instancePtr->masterPtr->instancePtr;
-		prevPtr->nextPtr != instancePtr; prevPtr = prevPtr->nextPtr) {
-	    /* Empty loop body */
-	}
-	prevPtr->nextPtr = instancePtr->nextPtr;
+        for (prevPtr = instancePtr->masterPtr->instancePtr; prevPtr->nextPtr != instancePtr;
+             prevPtr = prevPtr->nextPtr) {
+            /* Empty loop body */
+        }
+        prevPtr->nextPtr = instancePtr->nextPtr;
     }
-    ckfree((char *) instancePtr);
+    ckfree((char *)instancePtr);
 }
 
 /*
@@ -978,26 +936,25 @@ ImgBmapFree(ClientData clientData, Display * display)
  *----------------------------------------------------------------------
  */
 
-static void
-ImgBmapDelete(ClientData masterData)
+static void ImgBmapDelete(ClientData masterData)
 {
-    BitmapMaster *masterPtr = (BitmapMaster *) masterData;
+    BitmapMaster *masterPtr = (BitmapMaster *)masterData;
 
     if (masterPtr->instancePtr != NULL) {
-	panic("tried to delete bitmap image when instances still exist");
+        panic("tried to delete bitmap image when instances still exist");
     }
     masterPtr->tkMaster = NULL;
     if (masterPtr->imageCmd != NULL) {
-	Tcl_DeleteCommandFromToken(masterPtr->interp, masterPtr->imageCmd);
+        Tcl_DeleteCommandFromToken(masterPtr->interp, masterPtr->imageCmd);
     }
     if (masterPtr->data != NULL) {
-	ckfree(masterPtr->data);
+        ckfree(masterPtr->data);
     }
     if (masterPtr->maskData != NULL) {
-	ckfree(masterPtr->maskData);
+        ckfree(masterPtr->maskData);
     }
-    Tk_FreeOptions(configSpecs, (char *) masterPtr, (Display *) NULL, 0);
-    ckfree((char *) masterPtr);
+    Tk_FreeOptions(configSpecs, (char *)masterPtr, (Display *)NULL, 0);
+    ckfree((char *)masterPtr);
 }
 
 /*
@@ -1017,14 +974,13 @@ ImgBmapDelete(ClientData masterData)
  *----------------------------------------------------------------------
  */
 
-static void
-ImgBmapCmdDeletedProc(ClientData clientData)
+static void ImgBmapCmdDeletedProc(ClientData clientData)
 {
-    BitmapMaster *masterPtr = (BitmapMaster *) clientData;
+    BitmapMaster *masterPtr = (BitmapMaster *)clientData;
 
     masterPtr->imageCmd = NULL;
     if (masterPtr->tkMaster != NULL) {
-	Tk_DeleteImage(masterPtr->interp, Tk_NameOfImage(masterPtr->tkMaster));
+        Tk_DeleteImage(masterPtr->interp, Tk_NameOfImage(masterPtr->tkMaster));
     }
 }
 
@@ -1044,20 +1000,18 @@ ImgBmapCmdDeletedProc(ClientData clientData)
  *----------------------------------------------------------------------
  */
 
-static int
-GetByte(Tcl_Channel chan)
+static int GetByte(Tcl_Channel chan)
 {
     char buffer;
     int size;
 
     size = Tcl_Read(chan, &buffer, 1);
     if (size <= 0) {
-	return EOF;
+        return EOF;
     } else {
-	return buffer;
+        return buffer;
     }
 }
-
 
 /*
  *----------------------------------------------------------------------
@@ -1095,8 +1049,7 @@ GetByte(Tcl_Channel chan)
  *----------------------------------------------------------------------
  */
 
-static int
-ImgBmapPsImagemask(Tcl_Interp * interp, int width, int height, char * data)
+static int ImgBmapPsImagemask(Tcl_Interp *interp, int width, int height, char *data)
 {
     int i, j, nBytePerRow;
     char buffer[200];
@@ -1109,40 +1062,41 @@ ImgBmapPsImagemask(Tcl_Interp * interp, int width, int height, char * data)
      * within a byte so that the bits will be in the order postscript expects.
      */
     static unsigned char bit_reverse[] = {
-       0, 128, 64, 192, 32, 160,  96, 224, 16, 144, 80, 208, 48, 176, 112, 240,
-       8, 136, 72, 200, 40, 168, 104, 232, 24, 152, 88, 216, 56, 184, 120, 248,
-       4, 132, 68, 196, 36, 164, 100, 228, 20, 148, 84, 212, 52, 180, 116, 244,
-      12, 140, 76, 204, 44, 172, 108, 236, 28, 156, 92, 220, 60, 188, 124, 252,
-       2, 130, 66, 194, 34, 162,  98, 226, 18, 146, 82, 210, 50, 178, 114, 242,
-      10, 138, 74, 202, 42, 170, 106, 234, 26, 154, 90, 218, 58, 186, 122, 250,
-       6, 134, 70, 198, 38, 166, 102, 230, 22, 150, 86, 214, 54, 182, 118, 246,
-      14, 142, 78, 206, 46, 174, 110, 238, 30, 158, 94, 222, 62, 190, 126, 254,
-       1, 129, 65, 193, 33, 161,  97, 225, 17, 145, 81, 209, 49, 177, 113, 241,
-       9, 137, 73, 201, 41, 169, 105, 233, 25, 153, 89, 217, 57, 185, 121, 249,
-       5, 133, 69, 197, 37, 165, 101, 229, 21, 149, 85, 213, 53, 181, 117, 245,
-      13, 141, 77, 205, 45, 173, 109, 237, 29, 157, 93, 221, 61, 189, 125, 253,
-       3, 131, 67, 195, 35, 163,  99, 227, 19, 147, 83, 211, 51, 179, 115, 243,
-      11, 139, 75, 203, 43, 171, 107, 235, 27, 155, 91, 219, 59, 187, 123, 251,
-       7, 135, 71, 199, 39, 167, 103, 231, 23, 151, 87, 215, 55, 183, 119, 247,
-      15, 143, 79, 207, 47, 175, 111, 239, 31, 159, 95, 223, 63, 191, 127, 255,
+        0,   128, 64,  192, 32,  160, 96,  224, 16,  144, 80,  208, 48,  176, 112, 240, 8,   136,
+        72,  200, 40,  168, 104, 232, 24,  152, 88,  216, 56,  184, 120, 248, 4,   132, 68,  196,
+        36,  164, 100, 228, 20,  148, 84,  212, 52,  180, 116, 244, 12,  140, 76,  204, 44,  172,
+        108, 236, 28,  156, 92,  220, 60,  188, 124, 252, 2,   130, 66,  194, 34,  162, 98,  226,
+        18,  146, 82,  210, 50,  178, 114, 242, 10,  138, 74,  202, 42,  170, 106, 234, 26,  154,
+        90,  218, 58,  186, 122, 250, 6,   134, 70,  198, 38,  166, 102, 230, 22,  150, 86,  214,
+        54,  182, 118, 246, 14,  142, 78,  206, 46,  174, 110, 238, 30,  158, 94,  222, 62,  190,
+        126, 254, 1,   129, 65,  193, 33,  161, 97,  225, 17,  145, 81,  209, 49,  177, 113, 241,
+        9,   137, 73,  201, 41,  169, 105, 233, 25,  153, 89,  217, 57,  185, 121, 249, 5,   133,
+        69,  197, 37,  165, 101, 229, 21,  149, 85,  213, 53,  181, 117, 245, 13,  141, 77,  205,
+        45,  173, 109, 237, 29,  157, 93,  221, 61,  189, 125, 253, 3,   131, 67,  195, 35,  163,
+        99,  227, 19,  147, 83,  211, 51,  179, 115, 243, 11,  139, 75,  203, 43,  171, 107, 235,
+        27,  155, 91,  219, 59,  187, 123, 251, 7,   135, 71,  199, 39,  167, 103, 231, 23,  151,
+        87,  215, 55,  183, 119, 247, 15,  143, 79,  207, 47,  175, 111, 239, 31,  159, 95,  223,
+        63,  191, 127, 255,
     };
 
-    if (width*height > 60000) {
-	Tcl_ResetResult(interp);
-	Tcl_AppendResult(interp, "unable to generate postscript for bitmaps "
-		"larger than 60000 pixels", 0);
-	return TCL_ERROR;
+    if (width * height > 60000) {
+        Tcl_ResetResult(interp);
+        Tcl_AppendResult(interp,
+                         "unable to generate postscript for bitmaps "
+                         "larger than 60000 pixels",
+                         0);
+        return TCL_ERROR;
     }
-    sprintf(buffer, "0 0 moveto %d %d true [%d 0 0 %d 0 %d] {<\n",
-      width, height, width, -height, height);
+    sprintf(buffer, "0 0 moveto %d %d true [%d 0 0 %d 0 %d] {<\n", width, height, width, -height,
+            height);
     Tcl_AppendResult(interp, buffer, 0);
-    nBytePerRow = (width+7)/8;
-    for(i=0; i<height; i++){
-      for(j=0; j<nBytePerRow; j++){
-        sprintf(buffer, " %02x", bit_reverse[0xff & data[i*nBytePerRow + j]]);
-        Tcl_AppendResult(interp, buffer, 0);
-      }
-      Tcl_AppendResult(interp, "\n", 0);
+    nBytePerRow = (width + 7) / 8;
+    for (i = 0; i < height; i++) {
+        for (j = 0; j < nBytePerRow; j++) {
+            sprintf(buffer, " %02x", bit_reverse[0xff & data[i * nBytePerRow + j]]);
+            Tcl_AppendResult(interp, buffer, 0);
+        }
+        Tcl_AppendResult(interp, "\n", 0);
     }
     Tcl_AppendResult(interp, ">} imagemask \n", 0);
     return TCL_OK;
@@ -1166,27 +1120,25 @@ ImgBmapPsImagemask(Tcl_Interp * interp, int width, int height, char * data)
  *----------------------------------------------------------------------
  */
 
-static int
-ImgBmapPostscript(clientData, interp, tkwin, psinfo, x, y, width, height,
-	prepass)
-    ClientData clientData;
-    Tcl_Interp *interp;
-    Tk_Window tkwin;
-    Tk_PostscriptInfo psinfo;
-    int x, y, width, height, prepass;
+static int ImgBmapPostscript(clientData, interp, tkwin, psinfo, x, y, width, height, prepass)
+ClientData clientData;
+Tcl_Interp *interp;
+Tk_Window tkwin;
+Tk_PostscriptInfo psinfo;
+int x, y, width, height, prepass;
 {
-    BitmapMaster *masterPtr = (BitmapMaster *) clientData;
+    BitmapMaster *masterPtr = (BitmapMaster *)clientData;
     char buffer[200];
 
     if (prepass) {
-	return TCL_OK;
+        return TCL_OK;
     }
 
     /*
      * There is nothing to do for bitmaps with zero width or height
      */
-    if( width<=0 || height<=0 || masterPtr->width<=0 || masterPtr->height<=0 ){
-	return TCL_OK;
+    if (width <= 0 || height <= 0 || masterPtr->width <= 0 || masterPtr->height <= 0) {
+        return TCL_OK;
     }
 
     /*
@@ -1197,13 +1149,13 @@ ImgBmapPostscript(clientData, interp, tkwin, psinfo, x, y, width, height,
      * will add a "grestore" at after this routine returns, so it is safe
      * to make whatever changes are necessary here.
      */
-    if( x!=0 || y!=0 ){
-	sprintf(buffer, "%d %d moveto\n", x, y);
-	Tcl_AppendResult(interp, buffer, 0);
+    if (x != 0 || y != 0) {
+        sprintf(buffer, "%d %d moveto\n", x, y);
+        Tcl_AppendResult(interp, buffer, 0);
     }
-    if( width!=1 || height!=1 ){
-	sprintf(buffer, "%d %d scale\n", width, height);
- 	Tcl_AppendResult(interp, buffer, 0);
+    if (width != 1 || height != 1) {
+        sprintf(buffer, "%d %d scale\n", width, height);
+        Tcl_AppendResult(interp, buffer, 0);
     }
 
     /*
@@ -1214,38 +1166,35 @@ ImgBmapPostscript(clientData, interp, tkwin, psinfo, x, y, width, height,
      * color to the bits specified by the mask.
      */
     if ((masterPtr->bgUid != NULL) && (masterPtr->bgUid[0] != '\0')) {
-	XColor color;
-	XParseColor(Tk_Display(tkwin), Tk_Colormap(tkwin), masterPtr->bgUid,
-		&color);
-	if (Tk_PostscriptColor(interp, psinfo, &color) != TCL_OK) {
-	    return TCL_ERROR;
-	}
-	if (masterPtr->maskData == NULL) {
-	    Tcl_AppendResult(interp,
-		"0 0 moveto 1 0 rlineto 0 1 rlineto -1 0 rlineto "
-		"closepath fill\n", 0
-	    );
-	} else if (ImgBmapPsImagemask(interp, masterPtr->width,
-		     masterPtr->height, masterPtr->maskData) != TCL_OK) {
-	    return TCL_ERROR;
-	}
+        XColor color;
+        XParseColor(Tk_Display(tkwin), Tk_Colormap(tkwin), masterPtr->bgUid, &color);
+        if (Tk_PostscriptColor(interp, psinfo, &color) != TCL_OK) {
+            return TCL_ERROR;
+        }
+        if (masterPtr->maskData == NULL) {
+            Tcl_AppendResult(interp,
+                             "0 0 moveto 1 0 rlineto 0 1 rlineto -1 0 rlineto "
+                             "closepath fill\n",
+                             0);
+        } else if (ImgBmapPsImagemask(interp, masterPtr->width, masterPtr->height,
+                                      masterPtr->maskData) != TCL_OK) {
+            return TCL_ERROR;
+        }
     }
 
     /*
      * Draw the bitmap foreground, assuming there is one.
      */
-    if ( (masterPtr->fgUid != NULL) && (masterPtr->data != NULL) ) {
-	XColor color;
-	XParseColor(Tk_Display(tkwin), Tk_Colormap(tkwin), masterPtr->fgUid,
-		&color);
-	if (Tk_PostscriptColor(interp, psinfo, &color) != TCL_OK) {
-	    return TCL_ERROR;
-	}
-	if (ImgBmapPsImagemask(interp, masterPtr->width, masterPtr->height,
-		masterPtr->data) != TCL_OK) {
-	    return TCL_ERROR;
-	}
+    if ((masterPtr->fgUid != NULL) && (masterPtr->data != NULL)) {
+        XColor color;
+        XParseColor(Tk_Display(tkwin), Tk_Colormap(tkwin), masterPtr->fgUid, &color);
+        if (Tk_PostscriptColor(interp, psinfo, &color) != TCL_OK) {
+            return TCL_ERROR;
+        }
+        if (ImgBmapPsImagemask(interp, masterPtr->width, masterPtr->height, masterPtr->data) !=
+            TCL_OK) {
+            return TCL_ERROR;
+        }
     }
     return TCL_OK;
 }
-

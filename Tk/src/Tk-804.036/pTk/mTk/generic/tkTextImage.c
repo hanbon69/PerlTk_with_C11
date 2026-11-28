@@ -21,92 +21,78 @@
  * Definitions for alignment values:
  */
 
-#define ALIGN_BOTTOM		0
-#define ALIGN_CENTER		1
-#define ALIGN_TOP		2
-#define ALIGN_BASELINE		3
+#define ALIGN_BOTTOM 0
+#define ALIGN_CENTER 1
+#define ALIGN_TOP 2
+#define ALIGN_BASELINE 3
 
 /*
  * Macro that determines the size of an embedded image segment:
  */
 
-#define EI_SEG_SIZE ((unsigned) (Tk_Offset(TkTextSegment, body) \
-	+ sizeof(TkTextEmbImage)))
+#define EI_SEG_SIZE ((unsigned)(Tk_Offset(TkTextSegment, body) + sizeof(TkTextEmbImage)))
 
 /*
  * Prototypes for procedures defined in this file:
  */
 
-static int		AlignParseProc _ANSI_ARGS_((ClientData clientData,
-			    Tcl_Interp *interp, Tk_Window tkwin,
-			    Tcl_Obj *value, char *widgRec, int offset));
-static Tcl_Obj *	AlignPrintProc _ANSI_ARGS_((ClientData clientData,
-			    Tk_Window tkwin, char *widgRec, int offset,
-			    Tcl_FreeProc **freeProcPtr));
-static TkTextSegment *	EmbImageCleanupProc _ANSI_ARGS_((TkTextSegment *segPtr,
-			    TkTextLine *linePtr));
-static void		EmbImageCheckProc _ANSI_ARGS_((TkTextSegment *segPtr,
-			    TkTextLine *linePtr));
-static void		EmbImageBboxProc _ANSI_ARGS_((TkTextDispChunk *chunkPtr,
-			    int index, int y, int lineHeight, int baseline,
-			    int *xPtr, int *yPtr, int *widthPtr,
-			    int *heightPtr));
-static int		EmbImageConfigure _ANSI_ARGS_((TkText *textPtr,
-			    TkTextSegment *eiPtr, int argc, char **argv));
-static int		EmbImageDeleteProc _ANSI_ARGS_((TkTextSegment *segPtr,
-			    TkTextLine *linePtr, int treeGone));
-static void		EmbImageDisplayProc _ANSI_ARGS_((
-			    TkTextDispChunk *chunkPtr, int x, int y,
-			    int lineHeight, int baseline, Display *display,
-			    Drawable dst, int screenY));
-static int		EmbImageLayoutProc _ANSI_ARGS_((TkText *textPtr,
-			    TkTextIndex *indexPtr, TkTextSegment *segPtr,
-			    int offset, int maxX, int maxChars,
-			    int noCharsYet, TkWrapMode wrapMode,
-			    TkTextDispChunk *chunkPtr));
-static void		EmbImageProc _ANSI_ARGS_((ClientData clientData,
-			    int x, int y, int width, int height,
-			    int imageWidth, int imageHeight));
+static int AlignParseProc _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, Tk_Window tkwin,
+                                       Tcl_Obj *value, char *widgRec, int offset));
+static Tcl_Obj *AlignPrintProc _ANSI_ARGS_((ClientData clientData, Tk_Window tkwin, char *widgRec,
+                                            int offset, Tcl_FreeProc **freeProcPtr));
+static TkTextSegment *EmbImageCleanupProc _ANSI_ARGS_((TkTextSegment * segPtr,
+                                                       TkTextLine *linePtr));
+static void EmbImageCheckProc _ANSI_ARGS_((TkTextSegment * segPtr, TkTextLine *linePtr));
+static void EmbImageBboxProc _ANSI_ARGS_((TkTextDispChunk * chunkPtr, int index, int y,
+                                          int lineHeight, int baseline, int *xPtr, int *yPtr,
+                                          int *widthPtr, int *heightPtr));
+static int EmbImageConfigure _ANSI_ARGS_((TkText * textPtr, TkTextSegment *eiPtr, int argc,
+                                          char **argv));
+static int EmbImageDeleteProc _ANSI_ARGS_((TkTextSegment * segPtr, TkTextLine *linePtr,
+                                           int treeGone));
+static void EmbImageDisplayProc _ANSI_ARGS_((TkTextDispChunk * chunkPtr, int x, int y,
+                                             int lineHeight, int baseline, Display *display,
+                                             Drawable dst, int screenY));
+static int EmbImageLayoutProc _ANSI_ARGS_((TkText * textPtr, TkTextIndex *indexPtr,
+                                           TkTextSegment *segPtr, int offset, int maxX,
+                                           int maxChars, int noCharsYet, TkWrapMode wrapMode,
+                                           TkTextDispChunk *chunkPtr));
+static void EmbImageProc _ANSI_ARGS_((ClientData clientData, int x, int y, int width, int height,
+                                      int imageWidth, int imageHeight));
 
 /*
  * The following structure declares the "embedded image" segment type.
  */
 
 static Tk_SegType tkTextEmbImageType = {
-    "image",					/* name */
-    0,						/* leftGravity */
-    (Tk_SegSplitProc *) NULL,			/* splitProc */
-    EmbImageDeleteProc,				/* deleteProc */
-    EmbImageCleanupProc,			/* cleanupProc */
-    (Tk_SegLineChangeProc *) NULL,		/* lineChangeProc */
-    EmbImageLayoutProc,				/* layoutProc */
-    EmbImageCheckProc				/* checkProc */
+    "image",                      /* name */
+    0,                            /* leftGravity */
+    (Tk_SegSplitProc *)NULL,      /* splitProc */
+    EmbImageDeleteProc,           /* deleteProc */
+    EmbImageCleanupProc,          /* cleanupProc */
+    (Tk_SegLineChangeProc *)NULL, /* lineChangeProc */
+    EmbImageLayoutProc,           /* layoutProc */
+    EmbImageCheckProc             /* checkProc */
 };
 
 /*
  * Information used for parsing image configuration options:
  */
 
-static Tk_CustomOption alignOption = {AlignParseProc, AlignPrintProc,
-	(ClientData) NULL};
+static Tk_CustomOption alignOption = { AlignParseProc, AlignPrintProc, (ClientData)NULL };
 
 static Tk_ConfigSpec configSpecs[] = {
-    {TK_CONFIG_CUSTOM, "-align", (char *) NULL, (char *) NULL,
-	"center", 0, TK_CONFIG_DONT_SET_DEFAULT, &alignOption},
-    {TK_CONFIG_PIXELS, "-padx", (char *) NULL, (char *) NULL,
-	"0", Tk_Offset(TkTextEmbImage, padX),
-	TK_CONFIG_DONT_SET_DEFAULT},
-    {TK_CONFIG_PIXELS, "-pady", (char *) NULL, (char *) NULL,
-	"0", Tk_Offset(TkTextEmbImage, padY),
-	TK_CONFIG_DONT_SET_DEFAULT},
-    {TK_CONFIG_STRING, "-image", (char *) NULL, (char *) NULL,
-	(char *) NULL, Tk_Offset(TkTextEmbImage, imageString),
-	TK_CONFIG_DONT_SET_DEFAULT|TK_CONFIG_NULL_OK},
-    {TK_CONFIG_STRING, "-name", (char *) NULL, (char *) NULL,
-	(char *) NULL, Tk_Offset(TkTextEmbImage, imageName),
-	TK_CONFIG_DONT_SET_DEFAULT|TK_CONFIG_NULL_OK},
-    {TK_CONFIG_END, (char *) NULL, (char *) NULL, (char *) NULL,
-	(char *) NULL, 0, 0}
+    { TK_CONFIG_CUSTOM, "-align", (char *)NULL, (char *)NULL, "center", 0,
+      TK_CONFIG_DONT_SET_DEFAULT, &alignOption },
+    { TK_CONFIG_PIXELS, "-padx", (char *)NULL, (char *)NULL, "0", Tk_Offset(TkTextEmbImage, padX),
+      TK_CONFIG_DONT_SET_DEFAULT },
+    { TK_CONFIG_PIXELS, "-pady", (char *)NULL, (char *)NULL, "0", Tk_Offset(TkTextEmbImage, padY),
+      TK_CONFIG_DONT_SET_DEFAULT },
+    { TK_CONFIG_STRING, "-image", (char *)NULL, (char *)NULL, (char *)NULL,
+      Tk_Offset(TkTextEmbImage, imageString), TK_CONFIG_DONT_SET_DEFAULT | TK_CONFIG_NULL_OK },
+    { TK_CONFIG_STRING, "-name", (char *)NULL, (char *)NULL, (char *)NULL,
+      Tk_Offset(TkTextEmbImage, imageName), TK_CONFIG_DONT_SET_DEFAULT | TK_CONFIG_NULL_OK },
+    { TK_CONFIG_END, (char *)NULL, (char *)NULL, (char *)NULL, (char *)NULL, 0, 0 }
 };
 
 /*
@@ -127,147 +113,139 @@ static Tk_ConfigSpec configSpecs[] = {
  *--------------------------------------------------------------
  */
 
-int
-TkTextImageCmd(register TkText * textPtr, Tcl_Interp * interp, int argc, char ** argv)
+int TkTextImageCmd(register TkText *textPtr, Tcl_Interp *interp, int argc, char **argv)
 {
     size_t length;
     register TkTextSegment *eiPtr;
 
     if (argc < 3) {
-	Tcl_AppendResult(interp, "wrong # args: should be \"",
-		argv[0], " image option ?arg arg ...?\"", (char *) NULL);
-	return TCL_ERROR;
+        Tcl_AppendResult(interp, "wrong # args: should be \"", argv[0],
+                         " image option ?arg arg ...?\"", (char *)NULL);
+        return TCL_ERROR;
     }
     length = strlen(argv[2]);
     if ((strncmp(argv[2], "cget", length) == 0) && (length >= 2)) {
-	TkTextIndex index;
-	TkTextSegment *eiPtr;
+        TkTextIndex index;
+        TkTextSegment *eiPtr;
 
-	if (argc != 5) {
-	    Tcl_AppendResult(interp, "wrong # args: should be \"",
-		    argv[0], " image cget index option\"",
-		    (char *) NULL);
-	    return TCL_ERROR;
-	}
-	if (TkTextGetIndex(interp, textPtr, argv[3], &index) != TCL_OK) {
-	    return TCL_ERROR;
-	}
-	eiPtr = TkTextIndexToSeg(&index, (int *) NULL);
-	if (eiPtr->typePtr != &tkTextEmbImageType) {
-	    Tcl_AppendResult(interp, "no embedded image at index \"",
-		    argv[3], "\"", (char *) NULL);
-	    return TCL_ERROR;
-	}
-	return Tk_ConfigureValue(interp, textPtr->tkwin, configSpecs,
-		(char *) &eiPtr->body.ei, argv[4], 0);
+        if (argc != 5) {
+            Tcl_AppendResult(interp, "wrong # args: should be \"", argv[0],
+                             " image cget index option\"", (char *)NULL);
+            return TCL_ERROR;
+        }
+        if (TkTextGetIndex(interp, textPtr, argv[3], &index) != TCL_OK) {
+            return TCL_ERROR;
+        }
+        eiPtr = TkTextIndexToSeg(&index, (int *)NULL);
+        if (eiPtr->typePtr != &tkTextEmbImageType) {
+            Tcl_AppendResult(interp, "no embedded image at index \"", argv[3], "\"", (char *)NULL);
+            return TCL_ERROR;
+        }
+        return Tk_ConfigureValue(interp, textPtr->tkwin, configSpecs, (char *)&eiPtr->body.ei,
+                                 argv[4], 0);
     } else if ((strncmp(argv[2], "configure", length) == 0) && (length >= 2)) {
-	TkTextIndex index;
-	TkTextSegment *eiPtr;
+        TkTextIndex index;
+        TkTextSegment *eiPtr;
 
-	if (argc < 4) {
-	    Tcl_AppendResult(interp, "wrong # args: should be \"",
-		    argv[0], " image configure index ?option value ...?\"",
-		    (char *) NULL);
-	    return TCL_ERROR;
-	}
-	if (TkTextGetIndex(interp, textPtr, argv[3], &index) != TCL_OK) {
-	    return TCL_ERROR;
-	}
-	eiPtr = TkTextIndexToSeg(&index, (int *) NULL);
-	if (eiPtr->typePtr != &tkTextEmbImageType) {
-	    Tcl_AppendResult(interp, "no embedded image at index \"",
-		    argv[3], "\"", (char *) NULL);
-	    return TCL_ERROR;
-	}
-	if (argc == 4) {
-	    return Tk_ConfigureInfo(interp, textPtr->tkwin, configSpecs,
-		    (char *) &eiPtr->body.ei, (char *) NULL, 0);
-	} else if (argc == 5) {
-	    return Tk_ConfigureInfo(interp, textPtr->tkwin, configSpecs,
-		    (char *) &eiPtr->body.ei, argv[4], 0);
-	} else {
-	    TkTextChanged(textPtr, &index, &index);
-	    return EmbImageConfigure(textPtr, eiPtr, argc-4, argv+4);
-	}
+        if (argc < 4) {
+            Tcl_AppendResult(interp, "wrong # args: should be \"", argv[0],
+                             " image configure index ?option value ...?\"", (char *)NULL);
+            return TCL_ERROR;
+        }
+        if (TkTextGetIndex(interp, textPtr, argv[3], &index) != TCL_OK) {
+            return TCL_ERROR;
+        }
+        eiPtr = TkTextIndexToSeg(&index, (int *)NULL);
+        if (eiPtr->typePtr != &tkTextEmbImageType) {
+            Tcl_AppendResult(interp, "no embedded image at index \"", argv[3], "\"", (char *)NULL);
+            return TCL_ERROR;
+        }
+        if (argc == 4) {
+            return Tk_ConfigureInfo(interp, textPtr->tkwin, configSpecs, (char *)&eiPtr->body.ei,
+                                    (char *)NULL, 0);
+        } else if (argc == 5) {
+            return Tk_ConfigureInfo(interp, textPtr->tkwin, configSpecs, (char *)&eiPtr->body.ei,
+                                    argv[4], 0);
+        } else {
+            TkTextChanged(textPtr, &index, &index);
+            return EmbImageConfigure(textPtr, eiPtr, argc - 4, argv + 4);
+        }
     } else if ((strncmp(argv[2], "create", length) == 0) && (length >= 2)) {
-	TkTextIndex index;
-	int lineIndex;
+        TkTextIndex index;
+        int lineIndex;
 
-	/*
+        /*
 	 * Add a new image.  Find where to put the new image, and
 	 * mark that position for redisplay.
 	 */
 
-	if (argc < 4) {
-	    Tcl_AppendResult(interp, "wrong # args: should be \"",
-		    argv[0], " image create index ?option value ...?\"",
-		    (char *) NULL);
-	    return TCL_ERROR;
-	}
-	if (TkTextGetIndex(interp, textPtr, argv[3], &index) != TCL_OK) {
-	    return TCL_ERROR;
-	}
+        if (argc < 4) {
+            Tcl_AppendResult(interp, "wrong # args: should be \"", argv[0],
+                             " image create index ?option value ...?\"", (char *)NULL);
+            return TCL_ERROR;
+        }
+        if (TkTextGetIndex(interp, textPtr, argv[3], &index) != TCL_OK) {
+            return TCL_ERROR;
+        }
 
-	/*
+        /*
 	 * Don't allow insertions on the last (dummy) line of the text.
 	 */
 
-	lineIndex = TkBTreeLineIndex(index.linePtr);
-	if (lineIndex == TkBTreeNumLines(textPtr->tree)) {
-	    lineIndex--;
-	    TkTextMakeByteIndex(textPtr->tree, lineIndex, 1000000, &index);
-	}
+        lineIndex = TkBTreeLineIndex(index.linePtr);
+        if (lineIndex == TkBTreeNumLines(textPtr->tree)) {
+            lineIndex--;
+            TkTextMakeByteIndex(textPtr->tree, lineIndex, 1000000, &index);
+        }
 
-	/*
+        /*
 	 * Create the new image segment and initialize it.
 	 */
 
-	eiPtr = (TkTextSegment *) ckalloc(EI_SEG_SIZE);
-	eiPtr->typePtr = &tkTextEmbImageType;
-	eiPtr->size = 1;
-	eiPtr->body.ei.textPtr = textPtr;
-	eiPtr->body.ei.linePtr = NULL;
-	eiPtr->body.ei.imageName = NULL;
-	eiPtr->body.ei.imageString = NULL;
-	eiPtr->body.ei.name = NULL;
-	eiPtr->body.ei.image = NULL;
-	eiPtr->body.ei.align = ALIGN_CENTER;
-	eiPtr->body.ei.padX = eiPtr->body.ei.padY = 0;
-	eiPtr->body.ei.chunkCount = 0;
+        eiPtr = (TkTextSegment *)ckalloc(EI_SEG_SIZE);
+        eiPtr->typePtr = &tkTextEmbImageType;
+        eiPtr->size = 1;
+        eiPtr->body.ei.textPtr = textPtr;
+        eiPtr->body.ei.linePtr = NULL;
+        eiPtr->body.ei.imageName = NULL;
+        eiPtr->body.ei.imageString = NULL;
+        eiPtr->body.ei.name = NULL;
+        eiPtr->body.ei.image = NULL;
+        eiPtr->body.ei.align = ALIGN_CENTER;
+        eiPtr->body.ei.padX = eiPtr->body.ei.padY = 0;
+        eiPtr->body.ei.chunkCount = 0;
 
-	/*
+        /*
 	 * Link the segment into the text widget, then configure it (delete
 	 * it again if the configuration fails).
 	 */
 
-	TkTextChanged(textPtr, &index, &index);
-	TkBTreeLinkSegment(eiPtr, &index);
-	if (EmbImageConfigure(textPtr, eiPtr, argc-4, argv+4) != TCL_OK) {
-	    TkTextIndex index2;
+        TkTextChanged(textPtr, &index, &index);
+        TkBTreeLinkSegment(eiPtr, &index);
+        if (EmbImageConfigure(textPtr, eiPtr, argc - 4, argv + 4) != TCL_OK) {
+            TkTextIndex index2;
 
-	    TkTextIndexForwChars(&index, 1, &index2);
-	    TkBTreeDeleteChars(&index, &index2);
-	    return TCL_ERROR;
-	}
+            TkTextIndexForwChars(&index, 1, &index2);
+            TkBTreeDeleteChars(&index, &index2);
+            return TCL_ERROR;
+        }
     } else if (strncmp(argv[2], "names", length) == 0) {
-	Tcl_HashSearch search;
-	Tcl_HashEntry *hPtr;
+        Tcl_HashSearch search;
+        Tcl_HashEntry *hPtr;
 
-	if (argc != 3) {
-	    Tcl_AppendResult(interp, "wrong # args: should be \"",
-		    argv[0], " image names\"", (char *) NULL);
-	    return TCL_ERROR;
-	}
-	for (hPtr = Tcl_FirstHashEntry(&textPtr->imageTable, &search);
-		hPtr != NULL; hPtr = Tcl_NextHashEntry(&search)) {
-	    Tcl_AppendElement(interp,
-		    Tcl_GetHashKey(&textPtr->markTable, hPtr));
-	}
+        if (argc != 3) {
+            Tcl_AppendResult(interp, "wrong # args: should be \"", argv[0], " image names\"",
+                             (char *)NULL);
+            return TCL_ERROR;
+        }
+        for (hPtr = Tcl_FirstHashEntry(&textPtr->imageTable, &search); hPtr != NULL;
+             hPtr = Tcl_NextHashEntry(&search)) {
+            Tcl_AppendElement(interp, Tcl_GetHashKey(&textPtr->markTable, hPtr));
+        }
     } else {
-	Tcl_AppendResult(interp, "bad image option \"", argv[2],
-		"\": must be cget, configure, create, or names",
-		(char *) NULL);
-	return TCL_ERROR;
+        Tcl_AppendResult(interp, "bad image option \"", argv[2],
+                         "\": must be cget, configure, create, or names", (char *)NULL);
+        return TCL_ERROR;
     }
     return TCL_OK;
 }
@@ -291,8 +269,7 @@ TkTextImageCmd(register TkText * textPtr, Tcl_Interp * interp, int argc, char **
  *--------------------------------------------------------------
  */
 
-static int
-EmbImageConfigure(TkText * textPtr, TkTextSegment * eiPtr, int argc, char ** argv)
+static int EmbImageConfigure(TkText *textPtr, TkTextSegment *eiPtr, int argc, char **argv)
 {
     Tk_Image image;
     Tcl_DString newName;
@@ -300,14 +277,13 @@ EmbImageConfigure(TkText * textPtr, TkTextSegment * eiPtr, int argc, char ** arg
     Tcl_HashSearch search;
     int new;
     char *name;
-    int count = 0;		/* The counter for picking a unique name */
-    int conflict = 0;		/* True if we have a name conflict */
-    unsigned int len;		/* length of image name */
+    int count = 0;    /* The counter for picking a unique name */
+    int conflict = 0; /* True if we have a name conflict */
+    unsigned int len; /* length of image name */
 
-    if (Tk_ConfigureWidget(textPtr->interp, textPtr->tkwin, configSpecs,
-	    argc, argv, (char *) &eiPtr->body.ei,TK_CONFIG_ARGV_ONLY)
-	    != TCL_OK) {
-	return TCL_ERROR;
+    if (Tk_ConfigureWidget(textPtr->interp, textPtr->tkwin, configSpecs, argc, argv,
+                           (char *)&eiPtr->body.ei, TK_CONFIG_ARGV_ONLY) != TCL_OK) {
+        return TCL_ERROR;
     }
 
     /*
@@ -318,21 +294,21 @@ EmbImageConfigure(TkText * textPtr, TkTextSegment * eiPtr, int argc, char ** arg
      */
 
     if (eiPtr->body.ei.imageString != NULL) {
-	image = Tk_GetImage(textPtr->interp, textPtr->tkwin, eiPtr->body.ei.imageString,
-		EmbImageProc, (ClientData) eiPtr);
-	if (image == NULL) {
-	    return TCL_ERROR;
-	}
+        image = Tk_GetImage(textPtr->interp, textPtr->tkwin, eiPtr->body.ei.imageString,
+                            EmbImageProc, (ClientData)eiPtr);
+        if (image == NULL) {
+            return TCL_ERROR;
+        }
     } else {
-	image = NULL;
+        image = NULL;
     }
     if (eiPtr->body.ei.image != NULL) {
-	Tk_FreeImage(eiPtr->body.ei.image);
+        Tk_FreeImage(eiPtr->body.ei.image);
     }
     eiPtr->body.ei.image = image;
 
     if (eiPtr->body.ei.name != NULL) {
-    	return TCL_OK;
+        return TCL_OK;
     }
 
     /*
@@ -343,45 +319,44 @@ EmbImageConfigure(TkText * textPtr, TkTextSegment * eiPtr, int argc, char ** arg
 
     name = eiPtr->body.ei.imageName;
     if (name == NULL) {
-    	name = eiPtr->body.ei.imageString;
+        name = eiPtr->body.ei.imageString;
     }
     if (name == NULL) {
-        Tcl_AppendResult(textPtr->interp,"Either a \"-name\" ",
-		"or a \"-image\" argument must be provided ",
-		"to the \"image create\" subcommand.",
-		(char *) NULL);
-	return TCL_ERROR;
+        Tcl_AppendResult(textPtr->interp, "Either a \"-name\" ",
+                         "or a \"-image\" argument must be provided ",
+                         "to the \"image create\" subcommand.", (char *)NULL);
+        return TCL_ERROR;
     }
     len = strlen(name);
-    for (hPtr = Tcl_FirstHashEntry(&textPtr->imageTable, &search);
-	    hPtr != NULL; hPtr = Tcl_NextHashEntry(&search)) {
-	char *haveName = Tcl_GetHashKey(&textPtr->imageTable, hPtr);
-	if (strncmp(name, haveName, len) == 0) {
-	    new = 0;
-	    sscanf(haveName+len,"#%d",&new);
-	    if (new > count) {
-		count = new;
-	    }
-	    if (len == strlen(haveName)) {
-	    	conflict = 1;
-	    }
-	}
+    for (hPtr = Tcl_FirstHashEntry(&textPtr->imageTable, &search); hPtr != NULL;
+         hPtr = Tcl_NextHashEntry(&search)) {
+        char *haveName = Tcl_GetHashKey(&textPtr->imageTable, hPtr);
+        if (strncmp(name, haveName, len) == 0) {
+            new = 0;
+            sscanf(haveName + len, "#%d", &new);
+            if (new > count) {
+                count = new;
+            }
+            if (len == strlen(haveName)) {
+                conflict = 1;
+            }
+        }
     }
 
     Tcl_DStringInit(&newName);
-    Tcl_DStringAppend(&newName,name, -1);
+    Tcl_DStringAppend(&newName, name, -1);
 
     if (conflict) {
-    	char buf[4 + TCL_INTEGER_SPACE];
-	sprintf(buf, "#%d",count+1);
-	Tcl_DStringAppend(&newName,buf, -1);
+        char buf[4 + TCL_INTEGER_SPACE];
+        sprintf(buf, "#%d", count + 1);
+        Tcl_DStringAppend(&newName, buf, -1);
     }
     name = Tcl_DStringValue(&newName);
     hPtr = Tcl_CreateHashEntry(&textPtr->imageTable, name, &new);
     Tcl_SetHashValue(hPtr, eiPtr);
-    Tcl_AppendResult(textPtr->interp, name , (char *) NULL);
-    eiPtr->body.ei.name = ckalloc((unsigned) Tcl_DStringLength(&newName)+1);
-    strcpy(eiPtr->body.ei.name,name);
+    Tcl_AppendResult(textPtr->interp, name, (char *)NULL);
+    eiPtr->body.ei.name = ckalloc((unsigned)Tcl_DStringLength(&newName) + 1);
+    strcpy(eiPtr->body.ei.name, name);
     Tcl_DStringFree(&newName);
 
     return TCL_OK;
@@ -405,26 +380,25 @@ EmbImageConfigure(TkText * textPtr, TkTextSegment * eiPtr, int argc, char ** arg
  *--------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-static int
-AlignParseProc(ClientData clientData, Tcl_Interp * interp, Tk_Window tkwin, Tcl_Obj * valuearg, char * widgRec, int offset)
+/* ARGSUSED */
+static int AlignParseProc(ClientData clientData, Tcl_Interp *interp, Tk_Window tkwin,
+                          Tcl_Obj *valuearg, char *widgRec, int offset)
 {
     char *value = Tcl_GetString(valuearg);
-    register TkTextEmbImage *embPtr = (TkTextEmbImage *) widgRec;
+    register TkTextEmbImage *embPtr = (TkTextEmbImage *)widgRec;
 
     if (strcmp(value, "baseline") == 0) {
-	embPtr->align = ALIGN_BASELINE;
+        embPtr->align = ALIGN_BASELINE;
     } else if (strcmp(value, "bottom") == 0) {
-	embPtr->align = ALIGN_BOTTOM;
+        embPtr->align = ALIGN_BOTTOM;
     } else if (strcmp(value, "center") == 0) {
-	embPtr->align = ALIGN_CENTER;
+        embPtr->align = ALIGN_CENTER;
     } else if (strcmp(value, "top") == 0) {
-	embPtr->align = ALIGN_TOP;
+        embPtr->align = ALIGN_TOP;
     } else {
-	Tcl_AppendResult(interp, "bad alignment \"", value,
-		"\": must be baseline, bottom, center, or top",
-		(char *) NULL);
-	return TCL_ERROR;
+        Tcl_AppendResult(interp, "bad alignment \"", value,
+                         "\": must be baseline, bottom, center, or top", (char *)NULL);
+        return TCL_ERROR;
     }
     return TCL_OK;
 }
@@ -448,28 +422,28 @@ AlignParseProc(ClientData clientData, Tcl_Interp * interp, Tk_Window tkwin, Tcl_
  *--------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-Tcl_Obj *
-AlignPrintProc(ClientData clientData, Tk_Window tkwin, char * widgRec, int offset, Tcl_FreeProc ** freeProcPtr)
+/* ARGSUSED */
+Tcl_Obj *AlignPrintProc(ClientData clientData, Tk_Window tkwin, char *widgRec, int offset,
+                        Tcl_FreeProc **freeProcPtr)
 {
-    Tcl_Obj * result = NULL;
-    *freeProcPtr = (Tcl_FreeProc *) NULL;
-    switch (((TkTextEmbImage *) widgRec)->align) {
-	case ALIGN_BASELINE:
-	    LangSetDefault(&result,"baseline");
-            return result;
-	case ALIGN_BOTTOM:
-	    LangSetDefault(&result,"bottom");
-            return result;
-	case ALIGN_CENTER:
-	    LangSetDefault(&result,"center");
-            return result;
-	case ALIGN_TOP:
-	    LangSetDefault(&result,"top");
-            return result;
-	default:
-	    LangSetDefault(&result,"");
-            return result;
+    Tcl_Obj *result = NULL;
+    *freeProcPtr = (Tcl_FreeProc *)NULL;
+    switch (((TkTextEmbImage *)widgRec)->align) {
+    case ALIGN_BASELINE:
+        LangSetDefault(&result, "baseline");
+        return result;
+    case ALIGN_BOTTOM:
+        LangSetDefault(&result, "bottom");
+        return result;
+    case ALIGN_CENTER:
+        LangSetDefault(&result, "center");
+        return result;
+    case ALIGN_TOP:
+        LangSetDefault(&result, "top");
+        return result;
+    default:
+        LangSetDefault(&result, "");
+        return result;
     }
 }
 
@@ -491,32 +465,29 @@ AlignPrintProc(ClientData clientData, Tk_Window tkwin, char * widgRec, int offse
  *--------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-static int
-EmbImageDeleteProc(TkTextSegment * eiPtr, TkTextLine * linePtr, int treeGone)
+/* ARGSUSED */
+static int EmbImageDeleteProc(TkTextSegment *eiPtr, TkTextLine *linePtr, int treeGone)
 {
     Tcl_HashEntry *hPtr;
 
     if (eiPtr->body.ei.image != NULL) {
-	hPtr = Tcl_FindHashEntry(&eiPtr->body.ei.textPtr->imageTable,
-		eiPtr->body.ei.name);
-	if (hPtr != NULL) {
-	    /*
+        hPtr = Tcl_FindHashEntry(&eiPtr->body.ei.textPtr->imageTable, eiPtr->body.ei.name);
+        if (hPtr != NULL) {
+            /*
 	     * (It's possible for there to be no hash table entry for this
 	     * image, if an error occurred while creating the image segment
 	     * but before the image got added to the table)
 	     */
 
-	    Tcl_DeleteHashEntry(hPtr);
-	}
-	Tk_FreeImage(eiPtr->body.ei.image);
+            Tcl_DeleteHashEntry(hPtr);
+        }
+        Tk_FreeImage(eiPtr->body.ei.image);
     }
-    Tk_FreeOptions(configSpecs, (char *) &eiPtr->body.ei,
-	    eiPtr->body.ei.textPtr->display, 0);
+    Tk_FreeOptions(configSpecs, (char *)&eiPtr->body.ei, eiPtr->body.ei.textPtr->display, 0);
     if (eiPtr->body.ei.name != NULL) {
-	ckfree(eiPtr->body.ei.name);
+        ckfree(eiPtr->body.ei.name);
     }
-    ckfree((char *) eiPtr);
+    ckfree((char *)eiPtr);
     return 0;
 }
 
@@ -538,8 +509,7 @@ EmbImageDeleteProc(TkTextSegment * eiPtr, TkTextLine * linePtr, int treeGone)
  *--------------------------------------------------------------
  */
 
-static TkTextSegment *
-EmbImageCleanupProc(TkTextSegment * eiPtr, TkTextLine * linePtr)
+static TkTextSegment *EmbImageCleanupProc(TkTextSegment *eiPtr, TkTextLine *linePtr)
 {
     eiPtr->body.ei.linePtr = linePtr;
     return eiPtr;
@@ -563,32 +533,31 @@ EmbImageCleanupProc(TkTextSegment * eiPtr, TkTextLine * linePtr)
  *--------------------------------------------------------------
  */
 
-	/*ARGSUSED*/
-static int
-EmbImageLayoutProc(textPtr, indexPtr, eiPtr, offset, maxX, maxChars,
-	noCharsYet, wrapMode, chunkPtr)
-    TkText *textPtr;		/* Text widget being layed out. */
-    TkTextIndex *indexPtr;	/* Identifies first character in chunk. */
-    TkTextSegment *eiPtr;	/* Segment corresponding to indexPtr. */
-    int offset;			/* Offset within segPtr corresponding to
+/*ARGSUSED*/
+static int EmbImageLayoutProc(textPtr, indexPtr, eiPtr, offset, maxX, maxChars, noCharsYet,
+                              wrapMode, chunkPtr)
+TkText *textPtr;       /* Text widget being layed out. */
+TkTextIndex *indexPtr; /* Identifies first character in chunk. */
+TkTextSegment *eiPtr;  /* Segment corresponding to indexPtr. */
+int offset;            /* Offset within segPtr corresponding to
 				 * indexPtr (always 0). */
-    int maxX;			/* Chunk must not occupy pixels at this
+int maxX;              /* Chunk must not occupy pixels at this
 				 * position or higher. */
-    int maxChars;		/* Chunk must not include more than this
+int maxChars;          /* Chunk must not include more than this
 				 * many characters. */
-    int noCharsYet;		/* Non-zero means no characters have been
+int noCharsYet;        /* Non-zero means no characters have been
 				 * assigned to this line yet. */
-    TkWrapMode wrapMode;	/* Wrap mode to use for line: TEXT_WRAPMODE_CHAR,
+TkWrapMode wrapMode;   /* Wrap mode to use for line: TEXT_WRAPMODE_CHAR,
 				 * TEXT_WRAPMODE_NONE, or TEXT_WRAPMODE_WORD. */
-    register TkTextDispChunk *chunkPtr;
-				/* Structure to fill in with information
+register TkTextDispChunk *chunkPtr;
+/* Structure to fill in with information
 				 * about this chunk.  The x field has already
 				 * been set by the caller. */
 {
     int width, height;
 
     if (offset != 0) {
-	panic("Non-zero offset in EmbImageLayoutProc");
+        panic("Non-zero offset in EmbImageLayoutProc");
     }
 
     /*
@@ -596,16 +565,16 @@ EmbImageLayoutProc(textPtr, indexPtr, eiPtr, offset, maxX, maxChars,
      */
 
     if (eiPtr->body.ei.image == NULL) {
-	width = 0;
-	height = 0;
+        width = 0;
+        height = 0;
     } else {
-	Tk_SizeOfImage(eiPtr->body.ei.image, &width, &height);
-	width += 2*eiPtr->body.ei.padX;
-	height += 2*eiPtr->body.ei.padY;
+        Tk_SizeOfImage(eiPtr->body.ei.image, &width, &height);
+        width += 2 * eiPtr->body.ei.padX;
+        height += 2 * eiPtr->body.ei.padY;
     }
-    if ((width > (maxX - chunkPtr->x))
-	    && !noCharsYet && (textPtr->wrapMode != TEXT_WRAPMODE_NONE)) {
-	return 0;
+    if ((width > (maxX - chunkPtr->x)) && !noCharsYet &&
+        (textPtr->wrapMode != TEXT_WRAPMODE_NONE)) {
+        return 0;
     }
 
     /*
@@ -613,23 +582,23 @@ EmbImageLayoutProc(textPtr, indexPtr, eiPtr, offset, maxX, maxChars,
      */
 
     chunkPtr->displayProc = EmbImageDisplayProc;
-    chunkPtr->undisplayProc = (Tk_ChunkUndisplayProc *) NULL;
-    chunkPtr->measureProc = (Tk_ChunkMeasureProc *) NULL;
+    chunkPtr->undisplayProc = (Tk_ChunkUndisplayProc *)NULL;
+    chunkPtr->measureProc = (Tk_ChunkMeasureProc *)NULL;
     chunkPtr->bboxProc = EmbImageBboxProc;
     chunkPtr->numBytes = 1;
     if (eiPtr->body.ei.align == ALIGN_BASELINE) {
-	chunkPtr->minAscent = height - eiPtr->body.ei.padY;
-	chunkPtr->minDescent = eiPtr->body.ei.padY;
-	chunkPtr->minHeight = 0;
+        chunkPtr->minAscent = height - eiPtr->body.ei.padY;
+        chunkPtr->minDescent = eiPtr->body.ei.padY;
+        chunkPtr->minHeight = 0;
     } else {
-	chunkPtr->minAscent = 0;
-	chunkPtr->minDescent = 0;
-	chunkPtr->minHeight = height;
+        chunkPtr->minAscent = 0;
+        chunkPtr->minDescent = 0;
+        chunkPtr->minHeight = height;
     }
     chunkPtr->width = width;
     chunkPtr->breakIndex = -1;
     chunkPtr->breakIndex = 1;
-    chunkPtr->clientData = (ClientData) eiPtr;
+    chunkPtr->clientData = (ClientData)eiPtr;
     eiPtr->body.ei.chunkCount += 1;
     return 1;
 }
@@ -652,14 +621,13 @@ EmbImageLayoutProc(textPtr, indexPtr, eiPtr, offset, maxX, maxChars,
  *--------------------------------------------------------------
  */
 
-static void
-EmbImageCheckProc(TkTextSegment * eiPtr, TkTextLine * linePtr)
+static void EmbImageCheckProc(TkTextSegment *eiPtr, TkTextLine *linePtr)
 {
     if (eiPtr->nextPtr == NULL) {
-	panic("EmbImageCheckProc: embedded image is last segment in line");
+        panic("EmbImageCheckProc: embedded image is last segment in line");
     }
     if (eiPtr->size != 1) {
-	panic("EmbImageCheckProc: embedded image has size %d", eiPtr->size);
+        panic("EmbImageCheckProc: embedded image has size %d", eiPtr->size);
     }
 }
 
@@ -682,19 +650,19 @@ EmbImageCheckProc(TkTextSegment * eiPtr, TkTextLine * linePtr)
  *--------------------------------------------------------------
  */
 
-static void
-EmbImageDisplayProc(TkTextDispChunk * chunkPtr, int x, int y, int lineHeight, int baseline, Display * display, Drawable dst, int screenY)
+static void EmbImageDisplayProc(TkTextDispChunk *chunkPtr, int x, int y, int lineHeight,
+                                int baseline, Display *display, Drawable dst, int screenY)
 {
-    TkTextSegment *eiPtr = (TkTextSegment *) chunkPtr->clientData;
+    TkTextSegment *eiPtr = (TkTextSegment *)chunkPtr->clientData;
     int lineX, imageX, imageY, width, height;
     Tk_Image image;
 
     image = eiPtr->body.ei.image;
     if (image == NULL) {
-	return;
+        return;
     }
     if ((x + chunkPtr->width) <= 0) {
-	return;
+        return;
     }
 
     /*
@@ -702,12 +670,10 @@ EmbImageDisplayProc(TkTextDispChunk * chunkPtr, int x, int y, int lineHeight, in
      * into account the align value for the image.
      */
 
-    EmbImageBboxProc(chunkPtr, 0, y, lineHeight, baseline, &lineX,
-	    &imageY, &width, &height);
+    EmbImageBboxProc(chunkPtr, 0, y, lineHeight, baseline, &lineX, &imageY, &width, &height);
     imageX = lineX - chunkPtr->x + x;
 
-    Tk_RedrawImage(image, 0, 0, width, height, dst,
-	    imageX, imageY);
+    Tk_RedrawImage(image, 0, 0, width, height, dst, imageX, imageY);
 }
 
 /*
@@ -734,47 +700,46 @@ EmbImageDisplayProc(TkTextDispChunk * chunkPtr, int x, int y, int lineHeight, in
  */
 
 static void
-EmbImageBboxProc(chunkPtr, index, y, lineHeight, baseline, xPtr, yPtr,
-	widthPtr, heightPtr)
-    TkTextDispChunk *chunkPtr;		/* Chunk containing desired char. */
-    int index;				/* Index of desired character within
+    EmbImageBboxProc(chunkPtr, index, y, lineHeight, baseline, xPtr, yPtr, widthPtr,
+                     heightPtr) TkTextDispChunk *chunkPtr; /* Chunk containing desired char. */
+int index;                                                 /* Index of desired character within
 					 * the chunk. */
-    int y;				/* Topmost pixel in area allocated
+int y;                                                     /* Topmost pixel in area allocated
 					 * for this line. */
-    int lineHeight;			/* Total height of line. */
-    int baseline;			/* Location of line's baseline, in
+int lineHeight;                                            /* Total height of line. */
+int baseline;                                              /* Location of line's baseline, in
 					 * pixels measured down from y. */
-    int *xPtr, *yPtr;			/* Gets filled in with coords of
+int *xPtr, *yPtr;                                          /* Gets filled in with coords of
 					 * character's upper-left pixel. */
-    int *widthPtr;			/* Gets filled in with width of
+int *widthPtr;                                             /* Gets filled in with width of
 					 * character, in pixels. */
-    int *heightPtr;			/* Gets filled in with height of
+int *heightPtr;                                            /* Gets filled in with height of
 					 * character, in pixels. */
 {
-    TkTextSegment *eiPtr = (TkTextSegment *) chunkPtr->clientData;
+    TkTextSegment *eiPtr = (TkTextSegment *)chunkPtr->clientData;
     Tk_Image image;
 
     image = eiPtr->body.ei.image;
     if (image != NULL) {
-	Tk_SizeOfImage(image, widthPtr, heightPtr);
+        Tk_SizeOfImage(image, widthPtr, heightPtr);
     } else {
-	*widthPtr = 0;
-	*heightPtr = 0;
+        *widthPtr = 0;
+        *heightPtr = 0;
     }
     *xPtr = chunkPtr->x + eiPtr->body.ei.padX;
     switch (eiPtr->body.ei.align) {
-	case ALIGN_BOTTOM:
-	    *yPtr = y + (lineHeight - *heightPtr - eiPtr->body.ei.padY);
-	    break;
-	case ALIGN_CENTER:
-	    *yPtr = y + (lineHeight - *heightPtr)/2;
-	    break;
-	case ALIGN_TOP:
-	    *yPtr = y + eiPtr->body.ei.padY;
-	    break;
-	case ALIGN_BASELINE:
-	    *yPtr = y + (baseline - *heightPtr);
-	    break;
+    case ALIGN_BOTTOM:
+        *yPtr = y + (lineHeight - *heightPtr - eiPtr->body.ei.padY);
+        break;
+    case ALIGN_CENTER:
+        *yPtr = y + (lineHeight - *heightPtr) / 2;
+        break;
+    case ALIGN_TOP:
+        *yPtr = y + eiPtr->body.ei.padY;
+        break;
+    case ALIGN_BASELINE:
+        *yPtr = y + (baseline - *heightPtr);
+        break;
     }
 }
 
@@ -798,17 +763,16 @@ EmbImageBboxProc(chunkPtr, index, y, lineHeight, baseline, xPtr, yPtr,
  *--------------------------------------------------------------
  */
 
-int
-TkTextImageIndex(TkText * textPtr, CONST char * name, TkTextIndex * indexPtr)
+int TkTextImageIndex(TkText *textPtr, CONST char *name, TkTextIndex *indexPtr)
 {
     Tcl_HashEntry *hPtr;
     TkTextSegment *eiPtr;
 
     hPtr = Tcl_FindHashEntry(&textPtr->imageTable, name);
     if (hPtr == NULL) {
-	return 0;
+        return 0;
     }
-    eiPtr = (TkTextSegment *) Tcl_GetHashValue(hPtr);
+    eiPtr = (TkTextSegment *)Tcl_GetHashValue(hPtr);
     indexPtr->tree = textPtr->tree;
     indexPtr->linePtr = eiPtr->body.ei.linePtr;
     indexPtr->byteIndex = TkTextSegToOffset(eiPtr, indexPtr->linePtr);
@@ -832,17 +796,16 @@ TkTextImageIndex(TkText * textPtr, CONST char * name, TkTextIndex * indexPtr)
  *--------------------------------------------------------------
  */
 
-static void
-EmbImageProc(clientData, x, y, width, height, imgWidth, imgHeight)
-    ClientData clientData;              /* Pointer to widget record. */
-    int x, y;                           /* Upper left pixel (within image)
+static void EmbImageProc(clientData, x, y, width, height, imgWidth,
+                         imgHeight) ClientData clientData; /* Pointer to widget record. */
+int x, y;                                                  /* Upper left pixel (within image)
                                          * that must be redisplayed. */
-    int width, height;                  /* Dimensions of area to redisplay
+int width, height;                                         /* Dimensions of area to redisplay
                                          * (may be <= 0). */
-    int imgWidth, imgHeight;            /* New dimensions of image. */
+int imgWidth, imgHeight;                                   /* New dimensions of image. */
 
 {
-    TkTextSegment *eiPtr = (TkTextSegment *) clientData;
+    TkTextSegment *eiPtr = (TkTextSegment *)clientData;
     TkTextIndex index;
 
     index.tree = eiPtr->body.ei.textPtr->tree;
@@ -850,5 +813,3 @@ EmbImageProc(clientData, x, y, width, height, imgWidth, imgHeight)
     index.byteIndex = TkTextSegToOffset(eiPtr, eiPtr->body.ei.linePtr);
     TkTextChanged(eiPtr->body.ei.textPtr, &index, &index);
 }
-
-

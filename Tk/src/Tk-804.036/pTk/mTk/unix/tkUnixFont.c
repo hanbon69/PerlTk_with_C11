@@ -17,16 +17,15 @@
 
 #ifndef USE_XFT_FONTS
 
-#include <netinet/in.h>		/* for htons() prototype */
-#include <arpa/inet.h>		/* inet_ntoa() */
+#include <netinet/in.h> /* for htons() prototype */
+#include <arpa/inet.h>  /* inet_ntoa() */
 
 /*
  * The preferred font encodings.
  */
 
-static CONST char *encodingList[] = {
-    "iso8859-1", "jis0208", "jis0212", "ksc5601", "big5", "ucs-2be", NULL
-};
+static CONST char *encodingList[] = { "iso8859-1", "jis0208", "jis0212", "ksc5601",
+                                      "big5",      "ucs-2be", NULL };
 
 /*
  * The following structure represents a font family.  It is assumed that
@@ -46,35 +45,35 @@ static CONST char *encodingList[] = {
  */
 
 #if TCL_UTF_MAX <= 3
-#define FONTMAP_SHIFT		8
+#define FONTMAP_SHIFT 8
 #else
-#define FONTMAP_SHIFT		10
+#define FONTMAP_SHIFT 10
 #endif
 
-#define FONTMAP_PAGES		(1 << (sizeof(Tcl_UniChar)*8 - FONTMAP_SHIFT))
-#define FONTMAP_BITSPERPAGE	(1 << FONTMAP_SHIFT)
+#define FONTMAP_PAGES (1 << (sizeof(Tcl_UniChar) * 8 - FONTMAP_SHIFT))
+#define FONTMAP_BITSPERPAGE (1 << FONTMAP_SHIFT)
 
 typedef struct FontFamily {
-    struct FontFamily *nextPtr;	/* Next in list of all known font families. */
-    int refCount;		/* How many SubFonts are referring to this
+    struct FontFamily *nextPtr; /* Next in list of all known font families. */
+    int refCount;               /* How many SubFonts are referring to this
 				 * FontFamily.  When the refCount drops to
 				 * zero, this FontFamily may be freed. */
     /*
      * Key.
      */
 
-    Tk_Uid foundry;		/* Foundry key for this FontFamily. */
-    Tk_Uid faceName;		/* Face name key for this FontFamily. */
-    Tcl_Encoding encoding;	/* Encoding key for this FontFamily. */
+    Tk_Uid foundry;        /* Foundry key for this FontFamily. */
+    Tk_Uid faceName;       /* Face name key for this FontFamily. */
+    Tcl_Encoding encoding; /* Encoding key for this FontFamily. */
 
     /*
      * Derived properties.
      */
 
-    int isTwoByteFont;		/* 1 if this is a double-byte font, 0
+    int isTwoByteFont; /* 1 if this is a double-byte font, 0
 				 * otherwise. */
     char *fontMap[FONTMAP_PAGES];
-				/* Two-level sparse table used to determine
+    /* Two-level sparse table used to determine
 				 * quickly if the specified character exists.
 				 * As characters are encountered, more pages
 				 * in this table are dynamically alloced.  The
@@ -94,14 +93,14 @@ typedef struct FontFamily {
  */
 
 typedef struct SubFont {
-    char **fontMap;		/* Pointer to font map from the FontFamily,
+    char **fontMap;             /* Pointer to font map from the FontFamily,
 				 * cached here to save a dereference. */
-    XFontStruct *fontStructPtr;	/* The specific screen font that will be
+    XFontStruct *fontStructPtr; /* The specific screen font that will be
 				 * used when displaying/measuring chars
 				 * belonging to the FontFamily. */
-    FontFamily *familyPtr;	/* The FontFamily for this SubFont. */
-    char *name;			/* Name used (malloc-ed) */
-    int   trigger;		/* Character which caused us to load this subfont */
+    FontFamily *familyPtr;      /* The FontFamily for this SubFont. */
+    char *name;                 /* Name used (malloc-ed) */
+    int trigger;                /* Character which caused us to load this subfont */
 } SubFont;
 
 /*
@@ -109,17 +108,17 @@ typedef struct SubFont {
  * object.
  */
 
-#define SUBFONT_SPACE		3
-#define BASE_CHARS		256
+#define SUBFONT_SPACE 3
+#define BASE_CHARS 256
 
 typedef struct UnixFont {
-    TkFont font;		/* Stuff used by generic font package.  Must
+    TkFont font; /* Stuff used by generic font package.  Must
 				 * be first in structure. */
     SubFont staticSubFonts[SUBFONT_SPACE];
-				/* Builtin space for a limited number of
+    /* Builtin space for a limited number of
 				 * SubFonts. */
-    int numSubFonts;		/* Length of following array. */
-    SubFont *subFontArray;	/* Array of SubFonts that have been loaded
+    int numSubFonts;        /* Length of following array. */
+    SubFont *subFontArray;  /* Array of SubFonts that have been loaded
 				 * in order to draw/measure all the characters
 				 * encountered by this font so far.  All fonts
 				 * start off with one SubFont initialized by
@@ -127,21 +126,21 @@ typedef struct UnixFont {
 				 * attributes.  Usually points to
 				 * staticSubFonts, but may point to malloced
 				 * space if there are lots of SubFonts. */
-    SubFont controlSubFont;	/* Font to use to display control-character
+    SubFont controlSubFont; /* Font to use to display control-character
 				 * expansions. */
 
-    Display *display;		/* Display that owns font. */
-    int pixelSize;		/* Original pixel size used when font was
+    Display *display;       /* Display that owns font. */
+    int pixelSize;          /* Original pixel size used when font was
 				 * constructed. */
-    TkXLFDAttributes xa;	/* Additional attributes that specify the
+    TkXLFDAttributes xa;    /* Additional attributes that specify the
 				 * preferred foundry and encoding to use when
 				 * constructing additional SubFonts. */
-    int widths[BASE_CHARS];	/* Widths of first 256 chars in the base
+    int widths[BASE_CHARS]; /* Widths of first 256 chars in the base
 				 * font, for handling common case. */
-    int underlinePos;		/* Offset from baseline to origin of
+    int underlinePos;       /* Offset from baseline to origin of
 				 * underline bar (used when drawing underlined
 				 * font) (pixels). */
-    int barHeight;		/* Height of underline or overstrike bar
+    int barHeight;          /* Height of underline or overstrike bar
 				 * (used when drawing underlined or strikeout
 				 * font) (pixels). */
 } UnixFont;
@@ -154,9 +153,9 @@ typedef struct UnixFont {
  */
 
 typedef struct EncodingAlias {
-    char *realName;		/* The real name of the encoding to load if
+    char *realName;     /* The real name of the encoding to load if
 				 * the provided name matched the pattern. */
-    char *aliasPattern;		/* Pattern for encoding name, of the form
+    char *aliasPattern; /* Pattern for encoding name, of the form
 				 * that is acceptable to Tcl_StringMatch. */
 } EncodingAlias;
 
@@ -169,7 +168,6 @@ typedef struct FontAttributes {
     TkFontAttributes fa;
     TkXLFDAttributes xa;
 } FontAttributes;
-
 
 typedef struct ThreadSpecificData {
     FontFamily *fontFamilyList; /* The list of font families that are
@@ -190,91 +188,67 @@ static Tcl_ThreadDataKey dataKey;
  */
 
 static EncodingAlias encodingAliases[] = {
-    {"gb2312-raw",	"gb2312*"},
-    {"big5",		"big5*"},
-    {"cns11643-1",	"cns11643*-1"},
-    {"cns11643-1",	"cns11643*.1-0"},
-    {"cns11643-2",	"cns11643*-2"},
-    {"cns11643-2",	"cns11643*.2-0"},
-    {"jis0201",		"jisx0201*"},
-    {"jis0201",		"jisx0202*"},
-    {"jis0208",		"jisc6226*"},
-    {"jis0208",		"jisx0208*"},
-    {"jis0212",		"jisx0212*"},
-    {"tis620",		"tis620*"},
-    {"ksc5601",		"ksc5601*"},
-    {"dingbats",	"*dingbats"},
-    {"ucs-2be",		"iso10646-1"},
-    {NULL,		NULL}
+    { "gb2312-raw", "gb2312*" },     { "big5", "big5*" },
+    { "cns11643-1", "cns11643*-1" }, { "cns11643-1", "cns11643*.1-0" },
+    { "cns11643-2", "cns11643*-2" }, { "cns11643-2", "cns11643*.2-0" },
+    { "jis0201", "jisx0201*" },      { "jis0201", "jisx0202*" },
+    { "jis0208", "jisc6226*" },      { "jis0208", "jisx0208*" },
+    { "jis0212", "jisx0212*" },      { "tis620", "tis620*" },
+    { "ksc5601", "ksc5601*" },       { "dingbats", "*dingbats" },
+    { "ucs-2be", "iso10646-1" },     { NULL, NULL }
 };
 
 /*
  * Procedures used only in this file.
  */
 
-static void		FontPkgCleanup _ANSI_ARGS_((ClientData clientData));
-static FontFamily *	AllocFontFamily _ANSI_ARGS_((Display *display,
-			    XFontStruct *fontStructPtr, int base));
-static SubFont *	CanUseFallback _ANSI_ARGS_((UnixFont *fontPtr,
-			    CONST char *fallbackName, int ch,
-			    SubFont **fixSubFontPtrPtr));
-static SubFont *	CanUseFallbackWithAliases _ANSI_ARGS_((
-			    UnixFont *fontPtr, char *fallbackName,
-			    int ch, Tcl_DString *nameTriedPtr,
-			    SubFont **fixSubFontPtrPtr));
-static int		ControlUtfProc _ANSI_ARGS_((ClientData clientData,
-			    CONST char *src, int srcLen, int flags,
-			    Tcl_EncodingState *statePtr, char *dst,
-			    int dstLen, int *srcReadPtr, int *dstWrotePtr,
-			    int *dstCharsPtr));
-static XFontStruct *	CreateClosestFont _ANSI_ARGS_((Tk_Window tkwin,
-			    CONST TkFontAttributes *faPtr,
-			    CONST TkXLFDAttributes *xaPtr));
-static SubFont *	FindSubFontForChar _ANSI_ARGS_((UnixFont *fontPtr,
-			    int ch, SubFont **fixSubFontPtrPtr));
-static void		FontMapInsert _ANSI_ARGS_((SubFont *subFontPtr,
-			    int ch));
-static void		FontMapLoadPage _ANSI_ARGS_((SubFont *subFontPtr,
-			    int row));
-static int		FontMapLookup _ANSI_ARGS_((SubFont *subFontPtr,
-			    int ch));
-static void		FreeFontFamily _ANSI_ARGS_((FontFamily *afPtr));
-static CONST char *	GetEncodingAlias _ANSI_ARGS_((CONST char *name));
-static int		GetFontAttributes _ANSI_ARGS_((Display *display,
-			    XFontStruct *fontStructPtr, FontAttributes *faPtr));
-static XFontStruct *	GetScreenFont _ANSI_ARGS_((Display *display,
-			    FontAttributes *wantPtr, char **nameList,
-			    int bestIdx[], unsigned int bestScore[], int *indexPtr));
-static XFontStruct *	GetSystemFont _ANSI_ARGS_((Display *display));
-static int		IdentifySymbolEncodings _ANSI_ARGS_((
-			    FontAttributes *faPtr));
-static void		InitFont _ANSI_ARGS_((Tk_Window tkwin,
-			    XFontStruct *fontStructPtr, UnixFont *fontPtr));
-static void		InitSubFont _ANSI_ARGS_((Display *display,
-			    XFontStruct *fontStructPtr, int base,
-			    SubFont *subFontPtr));
-static char **		ListFonts _ANSI_ARGS_((Display *display,
-			    CONST char *faceName, int *numNamesPtr));
-static char **		ListFontOrAlias _ANSI_ARGS_((Display *display,
-			    CONST char *faceName, int *numNamesPtr));
-static unsigned int	RankAttributes _ANSI_ARGS_((FontAttributes *wantPtr,
-			    FontAttributes *gotPtr, int ch, const char *name));
-static void		ReleaseFont _ANSI_ARGS_((UnixFont *fontPtr));
-static void		ReleaseSubFont _ANSI_ARGS_((Display *display,
-			    SubFont *subFontPtr));
-static int		SeenName _ANSI_ARGS_((CONST char *name,
-			    Tcl_DString *dsPtr));
-static int		Ucs2beToUtfProc _ANSI_ARGS_((ClientData clientData,
-			    CONST char *src, int srcLen, int flags,
-			    Tcl_EncodingState *statePtr, char *dst, int dstLen,
-			    int *srcReadPtr, int *dstWrotePtr,
-			    int *dstCharsPtr));
-static int		UtfToUcs2beProc _ANSI_ARGS_((ClientData clientData,
-			    CONST char *src, int srcLen, int flags,
-			    Tcl_EncodingState *statePtr, char *dst, int dstLen,
-			    int *srcReadPtr, int *dstWrotePtr,
-			    int *dstCharsPtr));
-
+static void FontPkgCleanup _ANSI_ARGS_((ClientData clientData));
+static FontFamily *AllocFontFamily _ANSI_ARGS_((Display * display, XFontStruct *fontStructPtr,
+                                                int base));
+static SubFont *CanUseFallback _ANSI_ARGS_((UnixFont * fontPtr, CONST char *fallbackName, int ch,
+                                            SubFont **fixSubFontPtrPtr));
+static SubFont *CanUseFallbackWithAliases _ANSI_ARGS_((UnixFont * fontPtr, char *fallbackName,
+                                                       int ch, Tcl_DString *nameTriedPtr,
+                                                       SubFont **fixSubFontPtrPtr));
+static int ControlUtfProc _ANSI_ARGS_((ClientData clientData, CONST char *src, int srcLen,
+                                       int flags, Tcl_EncodingState *statePtr, char *dst,
+                                       int dstLen, int *srcReadPtr, int *dstWrotePtr,
+                                       int *dstCharsPtr));
+static XFontStruct *CreateClosestFont _ANSI_ARGS_((Tk_Window tkwin, CONST TkFontAttributes *faPtr,
+                                                   CONST TkXLFDAttributes *xaPtr));
+static SubFont *FindSubFontForChar _ANSI_ARGS_((UnixFont * fontPtr, int ch,
+                                                SubFont **fixSubFontPtrPtr));
+static void FontMapInsert _ANSI_ARGS_((SubFont * subFontPtr, int ch));
+static void FontMapLoadPage _ANSI_ARGS_((SubFont * subFontPtr, int row));
+static int FontMapLookup _ANSI_ARGS_((SubFont * subFontPtr, int ch));
+static void FreeFontFamily _ANSI_ARGS_((FontFamily * afPtr));
+static CONST char *GetEncodingAlias _ANSI_ARGS_((CONST char *name));
+static int GetFontAttributes _ANSI_ARGS_((Display * display, XFontStruct *fontStructPtr,
+                                          FontAttributes *faPtr));
+static XFontStruct *GetScreenFont _ANSI_ARGS_((Display * display, FontAttributes *wantPtr,
+                                               char **nameList, int bestIdx[],
+                                               unsigned int bestScore[], int *indexPtr));
+static XFontStruct *GetSystemFont _ANSI_ARGS_((Display * display));
+static int IdentifySymbolEncodings _ANSI_ARGS_((FontAttributes * faPtr));
+static void InitFont _ANSI_ARGS_((Tk_Window tkwin, XFontStruct *fontStructPtr, UnixFont *fontPtr));
+static void InitSubFont _ANSI_ARGS_((Display * display, XFontStruct *fontStructPtr, int base,
+                                     SubFont *subFontPtr));
+static char **ListFonts _ANSI_ARGS_((Display * display, CONST char *faceName, int *numNamesPtr));
+static char **ListFontOrAlias _ANSI_ARGS_((Display * display, CONST char *faceName,
+                                           int *numNamesPtr));
+static unsigned int RankAttributes _ANSI_ARGS_((FontAttributes * wantPtr, FontAttributes *gotPtr,
+                                                int ch, const char *name));
+static void ReleaseFont _ANSI_ARGS_((UnixFont * fontPtr));
+static void ReleaseSubFont _ANSI_ARGS_((Display * display, SubFont *subFontPtr));
+static int SeenName _ANSI_ARGS_((CONST char *name, Tcl_DString *dsPtr));
+static int Ucs2beToUtfProc _ANSI_ARGS_((ClientData clientData, CONST char *src, int srcLen,
+                                        int flags, Tcl_EncodingState *statePtr, char *dst,
+                                        int dstLen, int *srcReadPtr, int *dstWrotePtr,
+                                        int *dstCharsPtr));
+static int UtfToUcs2beProc _ANSI_ARGS_((ClientData clientData, CONST char *src, int srcLen,
+                                        int flags, Tcl_EncodingState *statePtr, char *dst,
+                                        int dstLen, int *srcReadPtr, int *dstWrotePtr,
+                                        int *dstCharsPtr));
 
 /*
  *-------------------------------------------------------------------------
@@ -294,23 +268,22 @@ static int		UtfToUcs2beProc _ANSI_ARGS_((ClientData clientData,
  *-------------------------------------------------------------------------
  */
 
-static void
-FontPkgCleanup(ClientData clientData)
+static void FontPkgCleanup(ClientData clientData)
 {
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-            Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
 
     if (tsdPtr->controlFamily.encoding != NULL) {
-	FontFamily *familyPtr = &tsdPtr->controlFamily;
-	int i;
+        FontFamily *familyPtr = &tsdPtr->controlFamily;
+        int i;
 
-	Tcl_FreeEncoding(familyPtr->encoding);
-	for (i = 0; i < FONTMAP_PAGES; i++) {
-	    if (familyPtr->fontMap[i] != NULL) {
-		ckfree(familyPtr->fontMap[i]);
-	    }
-	}
-	tsdPtr->controlFamily.encoding = NULL;
+        Tcl_FreeEncoding(familyPtr->encoding);
+        for (i = 0; i < FONTMAP_PAGES; i++) {
+            if (familyPtr->fontMap[i] != NULL) {
+                ckfree(familyPtr->fontMap[i]);
+            }
+        }
+        tsdPtr->controlFamily.encoding = NULL;
     }
 }
 
@@ -332,55 +305,47 @@ FontPkgCleanup(ClientData clientData)
  *-------------------------------------------------------------------------
  */
 
-void
-TkpFontPkgInit(TkMainInfo * mainPtr)
+void TkpFontPkgInit(TkMainInfo *mainPtr)
 {
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-            Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
     SubFont dummy;
     int i;
 
     if (tsdPtr->controlFamily.encoding == NULL) {
-	tsdPtr->controlFamily.refCount = 2;
-	tsdPtr->controlFamily.encoding = Lang_CreateEncoding(
-	    "X11ControlChars",	 /* encodingName */
-	    ControlUtfProc,	 /* toUtfProc */
-	    ControlUtfProc,	 /* fromUtfProc */
-	    NULL,		 /* freeProc */
-	    NULL,		 /* clientData */
-	    0			 /* nullSize */
-	    );
-	tsdPtr->controlFamily.isTwoByteFont = 0;
+        tsdPtr->controlFamily.refCount = 2;
+        tsdPtr->controlFamily.encoding = Lang_CreateEncoding("X11ControlChars", /* encodingName */
+                                                             ControlUtfProc,    /* toUtfProc */
+                                                             ControlUtfProc,    /* fromUtfProc */
+                                                             NULL,              /* freeProc */
+                                                             NULL,              /* clientData */
+                                                             0                  /* nullSize */
+        );
+        tsdPtr->controlFamily.isTwoByteFont = 0;
 
-	dummy.familyPtr = &tsdPtr->controlFamily;
-	dummy.fontMap = tsdPtr->controlFamily.fontMap;
-	for (i = 0x00; i < 0x20; i++) {
-	    FontMapInsert(&dummy, i);
-	    FontMapInsert(&dummy, i + 0x80);
-	}
+        dummy.familyPtr = &tsdPtr->controlFamily;
+        dummy.fontMap = tsdPtr->controlFamily.fontMap;
+        for (i = 0x00; i < 0x20; i++) {
+            FontMapInsert(&dummy, i);
+            FontMapInsert(&dummy, i + 0x80);
+        }
 
-	/*
+        /*
 	 * UCS-2BE is unicode in big-endian format.
 	 * It is used in iso10646 fonts.
 	 */
 
 #ifndef _LANG
-	type.encodingName	= "ucs-2be";
-	type.toUtfProc		= Ucs2beToUtfProc;
-	type.fromUtfProc	= UtfToUcs2beProc;
-	type.freeProc		= NULL;
-	type.clientData		= NULL;
-	type.nullSize		= 2;
-	Tcl_CreateEncoding(&type);
-	Tcl_CreateThreadExitHandler(FontPkgCleanup, NULL);
+        type.encodingName = "ucs-2be";
+        type.toUtfProc = Ucs2beToUtfProc;
+        type.fromUtfProc = UtfToUcs2beProc;
+        type.freeProc = NULL;
+        type.clientData = NULL;
+        type.nullSize = 2;
+        Tcl_CreateEncoding(&type);
+        Tcl_CreateThreadExitHandler(FontPkgCleanup, NULL);
 #else
-	Lang_CreateEncoding(
-	"ucs-2be",
-	Ucs2beToUtfProc,
-	UtfToUcs2beProc,
-	NULL,
-	NULL,
-	2);
+        Lang_CreateEncoding("ucs-2be", Ucs2beToUtfProc, UtfToUcs2beProc, NULL, NULL, 2);
 
 #endif
     }
@@ -403,31 +368,30 @@ TkpFontPkgInit(TkMainInfo * mainPtr)
  *-------------------------------------------------------------------------
  */
 
-static int
-ControlUtfProc(clientData, src, srcLen, flags, statePtr, dst, dstLen,
-	srcReadPtr, dstWrotePtr, dstCharsPtr)
-    ClientData clientData;	/* Not used. */
-    CONST char *src;		/* Source string in UTF-8. */
-    int srcLen;			/* Source string length in bytes. */
-    int flags;			/* Conversion control flags. */
-    Tcl_EncodingState *statePtr;/* Place for conversion routine to store
+static int ControlUtfProc(clientData, src, srcLen, flags, statePtr, dst, dstLen, srcReadPtr,
+                          dstWrotePtr, dstCharsPtr)
+ClientData clientData;       /* Not used. */
+CONST char *src;             /* Source string in UTF-8. */
+int srcLen;                  /* Source string length in bytes. */
+int flags;                   /* Conversion control flags. */
+Tcl_EncodingState *statePtr; /* Place for conversion routine to store
 				 * state information used during a piecewise
 				 * conversion.  Contents of statePtr are
 				 * initialized and/or reset by conversion
 				 * routine under control of flags argument. */
-    char *dst;			/* Output buffer in which converted string
+char *dst;                   /* Output buffer in which converted string
 				 * is stored. */
-    int dstLen;			/* The maximum length of output buffer in
+int dstLen;                  /* The maximum length of output buffer in
 				 * bytes. */
-    int *srcReadPtr;		/* Filled with the number of bytes from the
+int *srcReadPtr;             /* Filled with the number of bytes from the
 				 * source string that were converted.  This
 				 * may be less than the original source length
 				 * if there was a problem converting some
 				 * source characters. */
-    int *dstWrotePtr;		/* Filled with the number of bytes that were
+int *dstWrotePtr;            /* Filled with the number of bytes that were
 				 * stored in the output buffer as a result of
 				 * the conversion. */
-    int *dstCharsPtr;		/* Filled with the number of characters that
+int *dstCharsPtr;            /* Filled with the number of characters that
 				 * correspond to the bytes stored in the
 				 * output buffer. */
 {
@@ -436,10 +400,7 @@ ControlUtfProc(clientData, src, srcLen, flags, statePtr, dst, dstLen,
     Tcl_UniChar ch;
     int result;
     static char hexChars[] = "0123456789abcdef";
-    static char mapChars[] = {
-	0, 0, 0, 0, 0, 0, 0,
-	'a', 'b', 't', 'n', 'v', 'f', 'r'
-    };
+    static char mapChars[] = { 0, 0, 0, 0, 0, 0, 0, 'a', 'b', 't', 'n', 'v', 'f', 'r' };
 
     result = TCL_OK;
 
@@ -449,29 +410,29 @@ ControlUtfProc(clientData, src, srcLen, flags, statePtr, dst, dstLen,
     dstStart = dst;
     dstEnd = dst + dstLen - 6;
 
-    for ( ; src < srcEnd; ) {
-	if (dst > dstEnd) {
-	    result = TCL_CONVERT_NOSPACE;
-	    break;
-	}
-	src += Tcl_UtfToUniChar(src, &ch);
-	dst[0] = '\\';
-	if ((ch < sizeof(mapChars)) && (mapChars[ch] != 0)) {
-	    dst[1] = mapChars[ch];
-	    dst += 2;
-	} else if (ch < 256) {
-	    dst[1] = 'x';
-	    dst[2] = hexChars[(ch >> 4) & 0xf];
-	    dst[3] = hexChars[ch & 0xf];
-	    dst += 4;
-	} else {
-	    dst[1] = 'u';
-	    dst[2] = hexChars[(ch >> 12) & 0xf];
-	    dst[3] = hexChars[(ch >> 8) & 0xf];
-	    dst[4] = hexChars[(ch >> 4) & 0xf];
-	    dst[5] = hexChars[ch & 0xf];
-	    dst += 6;
-	}
+    for (; src < srcEnd;) {
+        if (dst > dstEnd) {
+            result = TCL_CONVERT_NOSPACE;
+            break;
+        }
+        src += Tcl_UtfToUniChar(src, &ch);
+        dst[0] = '\\';
+        if ((ch < sizeof(mapChars)) && (mapChars[ch] != 0)) {
+            dst[1] = mapChars[ch];
+            dst += 2;
+        } else if (ch < 256) {
+            dst[1] = 'x';
+            dst[2] = hexChars[(ch >> 4) & 0xf];
+            dst[3] = hexChars[ch & 0xf];
+            dst += 4;
+        } else {
+            dst[1] = 'u';
+            dst[2] = hexChars[(ch >> 12) & 0xf];
+            dst[3] = hexChars[(ch >> 8) & 0xf];
+            dst[4] = hexChars[(ch >> 4) & 0xf];
+            dst[5] = hexChars[ch & 0xf];
+            dst += 6;
+        }
     }
     *srcReadPtr = src - srcStart;
     *dstWrotePtr = dst - dstStart;
@@ -495,31 +456,30 @@ ControlUtfProc(clientData, src, srcLen, flags, statePtr, dst, dstLen,
  *-------------------------------------------------------------------------
  */
 
-static int
-Ucs2beToUtfProc(clientData, src, srcLen, flags, statePtr, dst, dstLen,
-	srcReadPtr, dstWrotePtr, dstCharsPtr)
-    ClientData clientData;	/* Not used. */
-    CONST char *src;		/* Source string in Unicode. */
-    int srcLen;			/* Source string length in bytes. */
-    int flags;			/* Conversion control flags. */
-    Tcl_EncodingState *statePtr;/* Place for conversion routine to store
+static int Ucs2beToUtfProc(clientData, src, srcLen, flags, statePtr, dst, dstLen, srcReadPtr,
+                           dstWrotePtr, dstCharsPtr)
+ClientData clientData;       /* Not used. */
+CONST char *src;             /* Source string in Unicode. */
+int srcLen;                  /* Source string length in bytes. */
+int flags;                   /* Conversion control flags. */
+Tcl_EncodingState *statePtr; /* Place for conversion routine to store
 				 * state information used during a piecewise
 				 * conversion.  Contents of statePtr are
 				 * initialized and/or reset by conversion
 				 * routine under control of flags argument. */
-    char *dst;			/* Output buffer in which converted string
+char *dst;                   /* Output buffer in which converted string
 				 * is stored. */
-    int dstLen;			/* The maximum length of output buffer in
+int dstLen;                  /* The maximum length of output buffer in
 				 * bytes. */
-    int *srcReadPtr;		/* Filled with the number of bytes from the
+int *srcReadPtr;             /* Filled with the number of bytes from the
 				 * source string that were converted.  This
 				 * may be less than the original source length
 				 * if there was a problem converting some
 				 * source characters. */
-    int *dstWrotePtr;		/* Filled with the number of bytes that were
+int *dstWrotePtr;            /* Filled with the number of bytes that were
 				 * stored in the output buffer as a result of
 				 * the conversion. */
-    int *dstCharsPtr;		/* Filled with the number of characters that
+int *dstCharsPtr;            /* Filled with the number of characters that
 				 * correspond to the bytes stored in the
 				 * output buffer. */
 {
@@ -529,34 +489,34 @@ Ucs2beToUtfProc(clientData, src, srcLen, flags, statePtr, dst, dstLen,
 
     result = TCL_OK;
     if ((srcLen % sizeof(Tcl_UniChar)) != 0) {
-	result = TCL_CONVERT_MULTIBYTE;
-	srcLen /= sizeof(Tcl_UniChar);
-	srcLen *= sizeof(Tcl_UniChar);
+        result = TCL_CONVERT_MULTIBYTE;
+        srcLen /= sizeof(Tcl_UniChar);
+        srcLen *= sizeof(Tcl_UniChar);
     }
 
-    wSrc = (Tcl_UniChar *) src;
+    wSrc = (Tcl_UniChar *)src;
 
-    wSrcStart = (Tcl_UniChar *) src;
-    wSrcEnd = (Tcl_UniChar *) (src + srcLen);
+    wSrcStart = (Tcl_UniChar *)src;
+    wSrcEnd = (Tcl_UniChar *)(src + srcLen);
 
     dstStart = dst;
     dstEnd = dst + dstLen - TCL_UTF_MAX;
 
     for (numChars = 0; wSrc < wSrcEnd; numChars++) {
-	if (dst > dstEnd) {
-	    result = TCL_CONVERT_NOSPACE;
-	    break;
-	}
-	/*
+        if (dst > dstEnd) {
+            result = TCL_CONVERT_NOSPACE;
+            break;
+        }
+        /*
 	 * On a little-endian machine (Intel) the UCS-2BE is in the
 	 * wrong byte-order in comparison to "unicode", which is
 	 * in native host order.
 	 */
-	dst += Tcl_UniCharToUtf(htons(*wSrc), dst);
-	wSrc++;
+        dst += Tcl_UniCharToUtf(htons(*wSrc), dst);
+        wSrc++;
     }
 
-    *srcReadPtr = (char *) wSrc - (char *) wSrcStart;
+    *srcReadPtr = (char *)wSrc - (char *)wSrcStart;
     *dstWrotePtr = dst - dstStart;
     *dstCharsPtr = numChars;
     return result;
@@ -578,31 +538,30 @@ Ucs2beToUtfProc(clientData, src, srcLen, flags, statePtr, dst, dstLen,
  *-------------------------------------------------------------------------
  */
 
-static int
-UtfToUcs2beProc(clientData, src, srcLen, flags, statePtr, dst, dstLen,
-	srcReadPtr, dstWrotePtr, dstCharsPtr)
-    ClientData clientData;	/* TableEncodingData that specifies encoding. */
-    CONST char *src;		/* Source string in UTF-8. */
-    int srcLen;			/* Source string length in bytes. */
-    int flags;			/* Conversion control flags. */
-    Tcl_EncodingState *statePtr;/* Place for conversion routine to store
+static int UtfToUcs2beProc(clientData, src, srcLen, flags, statePtr, dst, dstLen, srcReadPtr,
+                           dstWrotePtr, dstCharsPtr)
+ClientData clientData;       /* TableEncodingData that specifies encoding. */
+CONST char *src;             /* Source string in UTF-8. */
+int srcLen;                  /* Source string length in bytes. */
+int flags;                   /* Conversion control flags. */
+Tcl_EncodingState *statePtr; /* Place for conversion routine to store
 				 * state information used during a piecewise
 				 * conversion.  Contents of statePtr are
 				 * initialized and/or reset by conversion
 				 * routine under control of flags argument. */
-    char *dst;			/* Output buffer in which converted string
+char *dst;                   /* Output buffer in which converted string
 				 * is stored. */
-    int dstLen;			/* The maximum length of output buffer in
+int dstLen;                  /* The maximum length of output buffer in
 				 * bytes. */
-    int *srcReadPtr;		/* Filled with the number of bytes from the
+int *srcReadPtr;             /* Filled with the number of bytes from the
 				 * source string that were converted.  This
 				 * may be less than the original source length
 				 * if there was a problem converting some
 				 * source characters. */
-    int *dstWrotePtr;		/* Filled with the number of bytes that were
+int *dstWrotePtr;            /* Filled with the number of bytes that were
 				 * stored in the output buffer as a result of
 				 * the conversion. */
-    int *dstCharsPtr;		/* Filled with the number of characters that
+int *dstCharsPtr;            /* Filled with the number of characters that
 				 * correspond to the bytes stored in the
 				 * output buffer. */
 {
@@ -614,37 +573,37 @@ UtfToUcs2beProc(clientData, src, srcLen, flags, statePtr, dst, dstLen,
     srcEnd = src + srcLen;
     srcClose = srcEnd;
     if ((flags & TCL_ENCODING_END) == 0) {
-	srcClose -= TCL_UTF_MAX;
+        srcClose -= TCL_UTF_MAX;
     }
 
-    wDst = (Tcl_UniChar *) dst;
-    wDstStart = (Tcl_UniChar *) dst;
-    wDstEnd = (Tcl_UniChar *) (dst + dstLen - sizeof(Tcl_UniChar));
+    wDst = (Tcl_UniChar *)dst;
+    wDstStart = (Tcl_UniChar *)dst;
+    wDstEnd = (Tcl_UniChar *)(dst + dstLen - sizeof(Tcl_UniChar));
 
     result = TCL_OK;
     for (numChars = 0; src < srcEnd; numChars++) {
-	if ((src > srcClose) && (!Tcl_UtfCharComplete(src, srcEnd - src))) {
-	    /*
+        if ((src > srcClose) && (!Tcl_UtfCharComplete(src, srcEnd - src))) {
+            /*
 	     * If there is more string to follow, this will ensure that the
 	     * last UTF-8 character in the source buffer hasn't been cut off.
 	     */
 
-	    result = TCL_CONVERT_MULTIBYTE;
-	    break;
-	}
-	if (wDst > wDstEnd) {
-	    result = TCL_CONVERT_NOSPACE;
-	    break;
+            result = TCL_CONVERT_MULTIBYTE;
+            break;
         }
-	src += Tcl_UtfToUniChar(src, wDst);
-	/*
+        if (wDst > wDstEnd) {
+            result = TCL_CONVERT_NOSPACE;
+            break;
+        }
+        src += Tcl_UtfToUniChar(src, wDst);
+        /*
 	 * Byte swap for little-endian machines.
 	 */
-	*wDst = htons(*wDst);
-	wDst++;
+        *wDst = htons(*wDst);
+        wDst++;
     }
     *srcReadPtr = src - srcStart;
-    *dstWrotePtr = (char *) wDst - (char *) wDstStart;
+    *dstWrotePtr = (char *)wDst - (char *)wDstStart;
     *dstCharsPtr = numChars;
     return result;
 }
@@ -675,8 +634,7 @@ UtfToUcs2beProc(clientData, src, srcLen, flags, statePtr, dst, dstLen,
  *---------------------------------------------------------------------------
  */
 
-TkFont *
-TkpGetNativeFont(Tk_Window tkwin, CONST char * name)
+TkFont *TkpGetNativeFont(Tk_Window tkwin, CONST char *name)
 {
     UnixFont *fontPtr;
     XFontStruct *fontStructPtr;
@@ -696,24 +654,24 @@ TkpGetNativeFont(Tk_Window tkwin, CONST char * name)
 
     hasSpace = dashes = hasWild = 0;
     for (p = name; *p != '\0'; p++) {
-	if (*p == ' ') {
-	    if (p[1] == '-') {
-		return NULL;
-	    }
-	    hasSpace = 1;
-	} else if (*p == '-') {
-	    dashes++;
-	} else if (*p == '*') {
-	    hasWild = 1;
-	}
+        if (*p == ' ') {
+            if (p[1] == '-') {
+                return NULL;
+            }
+            hasSpace = 1;
+        } else if (*p == '-') {
+            dashes++;
+        } else if (*p == '*') {
+            hasWild = 1;
+        }
     }
     if ((dashes < 14) && !hasWild && hasSpace) {
-	return NULL;
+        return NULL;
     }
 
     fontStructPtr = XLoadQueryFont(Tk_Display(tkwin), name);
     if (fontStructPtr == NULL) {
-	/*
+        /*
 	 * Handle all names that look like XLFDs here.  Otherwise, when
 	 * TkpGetFontFromAttributes is called from generic code, any
 	 * foundry or encoding information specified in the XLFD will have
@@ -722,27 +680,27 @@ TkpGetNativeFont(Tk_Window tkwin, CONST char * name)
 	 * false success when attempting to parse it.
 	 */
 
-	if (name[0] == '-') {
-	    if (name[1] != '*') {
-		char *dash;
+        if (name[0] == '-') {
+            if (name[1] != '*') {
+                char *dash;
 
-		dash = strchr(name + 1, '-');
-		if ((dash == NULL) || (isspace(UCHAR(dash[-1])))) {
-		    return NULL;
-		}
-	    }
-	} else if (name[0] != '*') {
-	    return NULL;
-	}
-	if (TkFontParseXLFD(name, &fa.fa, &fa.xa) != TCL_OK) {
-	    return NULL;
-	}
-	fontStructPtr = CreateClosestFont(tkwin, &fa.fa, &fa.xa);
+                dash = strchr(name + 1, '-');
+                if ((dash == NULL) || (isspace(UCHAR(dash[-1])))) {
+                    return NULL;
+                }
+            }
+        } else if (name[0] != '*') {
+            return NULL;
+        }
+        if (TkFontParseXLFD(name, &fa.fa, &fa.xa) != TCL_OK) {
+            return NULL;
+        }
+        fontStructPtr = CreateClosestFont(tkwin, &fa.fa, &fa.xa);
     }
-    fontPtr = (UnixFont *) ckalloc(sizeof(UnixFont));
+    fontPtr = (UnixFont *)ckalloc(sizeof(UnixFont));
     InitFont(tkwin, fontStructPtr, fontPtr);
 
-    return (TkFont *) fontPtr;
+    return (TkFont *)fontPtr;
 }
 
 /*
@@ -773,8 +731,7 @@ TkpGetNativeFont(Tk_Window tkwin, CONST char * name)
  *
  *---------------------------------------------------------------------------
  */
-TkFont *
-TkpGetFontFromAttributes(TkFont * tkFontPtr, Tk_Window tkwin, CONST TkFontAttributes * faPtr)
+TkFont *TkpGetFontFromAttributes(TkFont *tkFontPtr, Tk_Window tkwin, CONST TkFontAttributes *faPtr)
 {
     UnixFont *fontPtr;
     TkXLFDAttributes xa;
@@ -783,18 +740,18 @@ TkpGetFontFromAttributes(TkFont * tkFontPtr, Tk_Window tkwin, CONST TkFontAttrib
     TkInitXLFDAttributes(&xa);
     fontStructPtr = CreateClosestFont(tkwin, faPtr, &xa);
 
-    fontPtr = (UnixFont *) tkFontPtr;
+    fontPtr = (UnixFont *)tkFontPtr;
     if (fontPtr == NULL) {
-	fontPtr = (UnixFont *) ckalloc(sizeof(UnixFont));
+        fontPtr = (UnixFont *)ckalloc(sizeof(UnixFont));
     } else {
-	ReleaseFont(fontPtr);
+        ReleaseFont(fontPtr);
     }
     InitFont(tkwin, fontStructPtr, fontPtr);
 
     fontPtr->font.fa.underline = faPtr->underline;
     fontPtr->font.fa.overstrike = faPtr->overstrike;
 
-    return (TkFont *) fontPtr;
+    return (TkFont *)fontPtr;
 }
 
 /*
@@ -816,12 +773,11 @@ TkpGetFontFromAttributes(TkFont * tkFontPtr, Tk_Window tkwin, CONST TkFontAttrib
  *---------------------------------------------------------------------------
  */
 
-void
-TkpDeleteFont(TkFont * tkFontPtr)
+void TkpDeleteFont(TkFont *tkFontPtr)
 {
     UnixFont *fontPtr;
 
-    fontPtr = (UnixFont *) tkFontPtr;
+    fontPtr = (UnixFont *)tkFontPtr;
     ReleaseFont(fontPtr);
 }
 
@@ -843,8 +799,7 @@ TkpDeleteFont(TkFont * tkFontPtr)
  *---------------------------------------------------------------------------
  */
 
-void
-TkpGetFontFamilies(Tcl_Interp * interp, Tk_Window tkwin)
+void TkpGetFontFamilies(Tcl_Interp *interp, Tk_Window tkwin)
 {
     int i, new, numNames;
     char *family;
@@ -859,17 +814,17 @@ TkpGetFontFamilies(Tcl_Interp * interp, Tk_Window tkwin)
     Tcl_InitHashTable(&familyTable, TCL_STRING_KEYS);
     nameList = ListFonts(Tk_Display(tkwin), "*", &numNames);
     for (i = 0; i < numNames; i++) {
-	family = strchr(nameList[i] + 1, '-') + 1;
-	strchr(family, '-')[0] = '\0';
-	Tcl_CreateHashEntry(&familyTable, family, &new);
+        family = strchr(nameList[i] + 1, '-') + 1;
+        strchr(family, '-')[0] = '\0';
+        Tcl_CreateHashEntry(&familyTable, family, &new);
     }
     XFreeFontNames(nameList);
 
     hPtr = Tcl_FirstHashEntry(&familyTable, &search);
     while (hPtr != NULL) {
-	strPtr = Tcl_NewStringObj(Tcl_GetHashKey(&familyTable, hPtr), -1);
-	Tcl_ListObjAppendElement(NULL, resultPtr, strPtr);
-	hPtr = Tcl_NextHashEntry(&search);
+        strPtr = Tcl_NewStringObj(Tcl_GetHashKey(&familyTable, hPtr), -1);
+        Tcl_ListObjAppendElement(NULL, resultPtr, strPtr);
+        hPtr = Tcl_NextHashEntry(&search);
     }
 
     Tcl_DeleteHashTable(&familyTable);
@@ -893,8 +848,7 @@ TkpGetFontFamilies(Tcl_Interp * interp, Tk_Window tkwin)
  *-------------------------------------------------------------------------
  */
 
-void
-TkpGetSubFonts(Tcl_Interp * interp, Tk_Font tkfont)
+void TkpGetSubFonts(Tcl_Interp *interp, Tk_Font tkfont)
 {
     int i;
     Tcl_Obj *objv[4];
@@ -903,19 +857,19 @@ TkpGetSubFonts(Tcl_Interp * interp, Tk_Font tkfont)
     FontFamily *familyPtr;
 
     resultPtr = Tcl_GetObjResult(interp);
-    fontPtr = (UnixFont *) tkfont;
+    fontPtr = (UnixFont *)tkfont;
     for (i = 0; i < fontPtr->numSubFonts; i++) {
-	familyPtr = fontPtr->subFontArray[i].familyPtr;
-	objv[0] = Tcl_NewStringObj(familyPtr->faceName, -1);
-	objv[1] = Tcl_NewStringObj(familyPtr->foundry, -1);
-	objv[2] = Tcl_NewStringObj(Tcl_GetEncodingName(familyPtr->encoding), -1);
-	objv[3] = Tcl_NewIntObj(fontPtr->subFontArray[i].trigger);
-	listPtr = Tcl_NewListObj(4, objv);
-	if (fontPtr->subFontArray[i].name) {
-	    Tcl_ListObjAppendElement(interp, listPtr,
-                  Tcl_NewStringObj(fontPtr->subFontArray[i].name, -1));
-	}
-	Tcl_ListObjAppendElement(interp, resultPtr, listPtr);
+        familyPtr = fontPtr->subFontArray[i].familyPtr;
+        objv[0] = Tcl_NewStringObj(familyPtr->faceName, -1);
+        objv[1] = Tcl_NewStringObj(familyPtr->foundry, -1);
+        objv[2] = Tcl_NewStringObj(Tcl_GetEncodingName(familyPtr->encoding), -1);
+        objv[3] = Tcl_NewIntObj(fontPtr->subFontArray[i].trigger);
+        listPtr = Tcl_NewListObj(4, objv);
+        if (fontPtr->subFontArray[i].name) {
+            Tcl_ListObjAppendElement(interp, listPtr,
+                                     Tcl_NewStringObj(fontPtr->subFontArray[i].name, -1));
+        }
+        Tcl_ListObjAppendElement(interp, resultPtr, listPtr);
     }
 }
 
@@ -941,8 +895,8 @@ TkpGetSubFonts(Tcl_Interp * interp, Tk_Font tkfont)
  *---------------------------------------------------------------------------
  */
 
-int
-Tk_MeasureChars(Tk_Font tkfont, CONST char * source, int numBytes, int maxLength, int flags, int * lengthPtr)
+int Tk_MeasureChars(Tk_Font tkfont, CONST char *source, int numBytes, int maxLength, int flags,
+                    int *lengthPtr)
 {
     UnixFont *fontPtr;
     SubFont *lastSubFontPtr;
@@ -955,21 +909,21 @@ Tk_MeasureChars(Tk_Font tkfont, CONST char * source, int numBytes, int maxLength
      * w/o any "off-by-one-pixel" errors.
      */
 
-    fontPtr = (UnixFont *) tkfont;
+    fontPtr = (UnixFont *)tkfont;
 
     lastSubFontPtr = &fontPtr->subFontArray[0];
 
     if (numBytes == 0) {
-	curX = 0;
-	curByte = 0;
+        curX = 0;
+        curByte = 0;
     } else if (maxLength < 0) {
-	CONST char *p, *end, *next;
-	Tcl_UniChar ch;
-	SubFont *thisSubFontPtr;
-	FontFamily *familyPtr;
-	Tcl_DString runString;
+        CONST char *p, *end, *next;
+        Tcl_UniChar ch;
+        SubFont *thisSubFontPtr;
+        FontFamily *familyPtr;
+        Tcl_DString runString;
 
-	/*
+        /*
 	 * A three step process:
 	 * 1. Find a contiguous range of characters that can all be
 	 *    represented by a single screen font.
@@ -977,133 +931,128 @@ Tk_MeasureChars(Tk_Font tkfont, CONST char * source, int numBytes, int maxLength
 	 * 3. Measure converted chars.
 	 */
 
-	curX = 0;
-	end = source + numBytes;
-	for (p = source; p < end; ) {
-	    next = p + Tcl_UtfToUniChar(p, &ch);
-	    thisSubFontPtr = FindSubFontForChar(fontPtr, ch, &lastSubFontPtr);
-	    if (thisSubFontPtr != lastSubFontPtr) {
-		familyPtr = lastSubFontPtr->familyPtr;
-		Tcl_UtfToExternalDString(familyPtr->encoding, source,
-			p - source, &runString);
-		if (familyPtr->isTwoByteFont) {
-		    curX += XTextWidth16(lastSubFontPtr->fontStructPtr,
-			    (XChar2b *) Tcl_DStringValue(&runString),
-			    Tcl_DStringLength(&runString) / 2);
-		} else {
-		    curX += XTextWidth(lastSubFontPtr->fontStructPtr,
-			    Tcl_DStringValue(&runString),
-			    Tcl_DStringLength(&runString));
-		}
-		Tcl_DStringFree(&runString);
-		lastSubFontPtr = thisSubFontPtr;
-		source = p;
-	    }
-	    p = next;
-	}
-	familyPtr = lastSubFontPtr->familyPtr;
-	Tcl_UtfToExternalDString(familyPtr->encoding, source,  p - source,
-		&runString);
-	if (familyPtr->isTwoByteFont) {
-	    curX += XTextWidth16(lastSubFontPtr->fontStructPtr,
-		    (XChar2b *) Tcl_DStringValue(&runString),
-		    Tcl_DStringLength(&runString) >> 1);
-	} else {
-	    curX += XTextWidth(lastSubFontPtr->fontStructPtr,
-		    Tcl_DStringValue(&runString),
-		    Tcl_DStringLength(&runString));
-	}
-	Tcl_DStringFree(&runString);
-	curByte = numBytes;
+        curX = 0;
+        end = source + numBytes;
+        for (p = source; p < end;) {
+            next = p + Tcl_UtfToUniChar(p, &ch);
+            thisSubFontPtr = FindSubFontForChar(fontPtr, ch, &lastSubFontPtr);
+            if (thisSubFontPtr != lastSubFontPtr) {
+                familyPtr = lastSubFontPtr->familyPtr;
+                Tcl_UtfToExternalDString(familyPtr->encoding, source, p - source, &runString);
+                if (familyPtr->isTwoByteFont) {
+                    curX += XTextWidth16(lastSubFontPtr->fontStructPtr,
+                                         (XChar2b *)Tcl_DStringValue(&runString),
+                                         Tcl_DStringLength(&runString) / 2);
+                } else {
+                    curX += XTextWidth(lastSubFontPtr->fontStructPtr, Tcl_DStringValue(&runString),
+                                       Tcl_DStringLength(&runString));
+                }
+                Tcl_DStringFree(&runString);
+                lastSubFontPtr = thisSubFontPtr;
+                source = p;
+            }
+            p = next;
+        }
+        familyPtr = lastSubFontPtr->familyPtr;
+        Tcl_UtfToExternalDString(familyPtr->encoding, source, p - source, &runString);
+        if (familyPtr->isTwoByteFont) {
+            curX +=
+                XTextWidth16(lastSubFontPtr->fontStructPtr, (XChar2b *)Tcl_DStringValue(&runString),
+                             Tcl_DStringLength(&runString) >> 1);
+        } else {
+            curX += XTextWidth(lastSubFontPtr->fontStructPtr, Tcl_DStringValue(&runString),
+                               Tcl_DStringLength(&runString));
+        }
+        Tcl_DStringFree(&runString);
+        curByte = numBytes;
     } else {
-	CONST char *p, *end, *next, *term;
-	int newX, termX, sawNonSpace, dstWrote;
-	Tcl_UniChar ch;
-	FontFamily *familyPtr;
-	char buf[16];
+        CONST char *p, *end, *next, *term;
+        int newX, termX, sawNonSpace, dstWrote;
+        Tcl_UniChar ch;
+        FontFamily *familyPtr;
+        char buf[16];
 
-	/*
+        /*
 	 * How many chars will fit in the space allotted?
 	 * This first version may be inefficient because it measures
 	 * every character individually.
 	 */
 
-	next = source + Tcl_UtfToUniChar(source, &ch);
-	newX = curX = termX = 0;
+        next = source + Tcl_UtfToUniChar(source, &ch);
+        newX = curX = termX = 0;
 
-	term = source;
-	end = source + numBytes;
+        term = source;
+        end = source + numBytes;
 
-	sawNonSpace = (ch > 255) || !isspace(ch);
-	familyPtr = lastSubFontPtr->familyPtr;
-	for (p = source; ; ) {
-	    if ((ch < BASE_CHARS) && (fontPtr->widths[ch] != 0)) {
-		newX += fontPtr->widths[ch];
-	    } else {
-		lastSubFontPtr = FindSubFontForChar(fontPtr, ch, NULL);
-		familyPtr = lastSubFontPtr->familyPtr;
-		Tcl_UtfToExternal(NULL, familyPtr->encoding, p, next - p,
-			0, NULL, buf, sizeof(buf), NULL, &dstWrote, NULL);
-		if (familyPtr->isTwoByteFont) {
-		    newX += XTextWidth16(lastSubFontPtr->fontStructPtr,
-			    (XChar2b *) buf, dstWrote >> 1);
-		} else {
-		    newX += XTextWidth(lastSubFontPtr->fontStructPtr, buf,
-			    dstWrote);
-		}
-	    }
-	    if (newX > maxLength) {
-		break;
-	    }
-	    curX = newX;
-	    p = next;
-	    if (p >= end) {
-		term = end;
-		termX = curX;
-		break;
-	    }
+        sawNonSpace = (ch > 255) || !isspace(ch);
+        familyPtr = lastSubFontPtr->familyPtr;
+        for (p = source;;) {
+            if ((ch < BASE_CHARS) && (fontPtr->widths[ch] != 0)) {
+                newX += fontPtr->widths[ch];
+            } else {
+                lastSubFontPtr = FindSubFontForChar(fontPtr, ch, NULL);
+                familyPtr = lastSubFontPtr->familyPtr;
+                Tcl_UtfToExternal(NULL, familyPtr->encoding, p, next - p, 0, NULL, buf, sizeof(buf),
+                                  NULL, &dstWrote, NULL);
+                if (familyPtr->isTwoByteFont) {
+                    newX +=
+                        XTextWidth16(lastSubFontPtr->fontStructPtr, (XChar2b *)buf, dstWrote >> 1);
+                } else {
+                    newX += XTextWidth(lastSubFontPtr->fontStructPtr, buf, dstWrote);
+                }
+            }
+            if (newX > maxLength) {
+                break;
+            }
+            curX = newX;
+            p = next;
+            if (p >= end) {
+                term = end;
+                termX = curX;
+                break;
+            }
 
-	    next += Tcl_UtfToUniChar(next, &ch);
-	    if ((ch < 256) && isspace(ch)) {
-		if (sawNonSpace) {
-		    term = p;
-		    termX = curX;
-		    sawNonSpace = 0;
-		}
-	    } else {
-		sawNonSpace = 1;
-	    }
-	}
+            next += Tcl_UtfToUniChar(next, &ch);
+            if ((ch < 256) && isspace(ch)) {
+                if (sawNonSpace) {
+                    term = p;
+                    termX = curX;
+                    sawNonSpace = 0;
+                }
+            } else {
+                sawNonSpace = 1;
+            }
+        }
 
-	/*
+        /*
 	 * P points to the first character that doesn't fit in the desired
 	 * span.  Use the flags to figure out what to return.
 	 */
 
-	if ((flags & TK_PARTIAL_OK) && (p < end) && (curX < maxLength)) {
-	    /*
+        if ((flags & TK_PARTIAL_OK) && (p < end) && (curX < maxLength)) {
+            /*
 	     * Include the first character that didn't quite fit in the desired
 	     * span.  The width returned will include the width of that extra
 	     * character.
 	     */
 
-	    curX = newX;
-	    p += Tcl_UtfToUniChar(p, &ch);
-	}
-	if ((flags & TK_AT_LEAST_ONE) && (term == source) && (p < end)) {
-	    term = p;
-	    termX = curX;
-	    if (term == source) {
-		term += Tcl_UtfToUniChar(term, &ch);
-		termX = newX;
-	    }
-	} else if ((p >= end) || !(flags & TK_WHOLE_WORDS)) {
-	    term = p;
-	    termX = curX;
-	}
+            curX = newX;
+            p += Tcl_UtfToUniChar(p, &ch);
+        }
+        if ((flags & TK_AT_LEAST_ONE) && (term == source) && (p < end)) {
+            term = p;
+            termX = curX;
+            if (term == source) {
+                term += Tcl_UtfToUniChar(term, &ch);
+                termX = newX;
+            }
+        } else if ((p >= end) || !(flags & TK_WHOLE_WORDS)) {
+            term = p;
+            termX = curX;
+        }
 
-	curX = termX;
-	curByte = term - source;
+        curX = termX;
+        curByte = term - source;
     }
 
     *lengthPtr = curX;
@@ -1128,8 +1077,8 @@ Tk_MeasureChars(Tk_Font tkfont, CONST char * source, int numBytes, int maxLength
  *---------------------------------------------------------------------------
  */
 
-void
-Tk_DrawChars(Display * display, Drawable drawable, GC gc, Tk_Font tkfont, CONST char * source, int numBytes, int x, int y)
+void Tk_DrawChars(Display *display, Drawable drawable, GC gc, Tk_Font tkfont, CONST char *source,
+                  int numBytes, int x, int y)
 {
     UnixFont *fontPtr;
     SubFont *thisSubFontPtr, *lastSubFontPtr;
@@ -1144,7 +1093,7 @@ Tk_DrawChars(Display * display, Drawable drawable, GC gc, Tk_Font tkfont, CONST 
     Drawable root;
 #endif
 
-    fontPtr = (UnixFont *) tkfont;
+    fontPtr = (UnixFont *)tkfont;
     lastSubFontPtr = &fontPtr->subFontArray[0];
 
     xStart = x;
@@ -1153,11 +1102,11 @@ Tk_DrawChars(Display * display, Drawable drawable, GC gc, Tk_Font tkfont, CONST 
     /*
      * Get the window width so we can abort drawing outside of the window
      */
-    if (XGetGeometry(display, drawable, &root, &rx, &ry, &width, &height,
-	    &border_width, &depth) == False) {
-	window_width = INT_MAX;
+    if (XGetGeometry(display, drawable, &root, &rx, &ry, &width, &height, &border_width, &depth) ==
+        False) {
+        window_width = INT_MAX;
     } else {
-	window_width = width;
+        window_width = width;
     }
 #else
     /*
@@ -1169,71 +1118,63 @@ Tk_DrawChars(Display * display, Drawable drawable, GC gc, Tk_Font tkfont, CONST 
 
     end = source + numBytes;
     needWidth = fontPtr->font.fa.underline + fontPtr->font.fa.overstrike;
-    for (p = source; p <= end; ) {
-	if (p < end) {
-	    next = p + Tcl_UtfToUniChar(p, &ch);
-	    thisSubFontPtr = FindSubFontForChar(fontPtr, ch, &lastSubFontPtr);
-	} else {
-	    next = p + 1;
-	    thisSubFontPtr = lastSubFontPtr;
-	}
-	if ((thisSubFontPtr != lastSubFontPtr)
-		|| (p == end) || (p-source > 200)) {
-	    if (p > source) {
-	        do_width = (needWidth || (p != end)) ? 1 : 0;
-		familyPtr = lastSubFontPtr->familyPtr;
+    for (p = source; p <= end;) {
+        if (p < end) {
+            next = p + Tcl_UtfToUniChar(p, &ch);
+            thisSubFontPtr = FindSubFontForChar(fontPtr, ch, &lastSubFontPtr);
+        } else {
+            next = p + 1;
+            thisSubFontPtr = lastSubFontPtr;
+        }
+        if ((thisSubFontPtr != lastSubFontPtr) || (p == end) || (p - source > 200)) {
+            if (p > source) {
+                do_width = (needWidth || (p != end)) ? 1 : 0;
+                familyPtr = lastSubFontPtr->familyPtr;
 
-		Tcl_UtfToExternalDString(familyPtr->encoding, source,
-			p - source, &runString);
-		if (familyPtr->isTwoByteFont) {
-		    XDrawString16(display, drawable, gc, x, y,
-			    (XChar2b *) Tcl_DStringValue(&runString),
-			    Tcl_DStringLength(&runString) / 2);
-		    if (do_width) {
-			x += XTextWidth16(lastSubFontPtr->fontStructPtr,
-				(XChar2b *) Tcl_DStringValue(&runString),
-				Tcl_DStringLength(&runString) / 2);
-		    }
-		} else {
-		    XDrawString(display, drawable, gc, x, y,
-			    Tcl_DStringValue(&runString),
-			    Tcl_DStringLength(&runString));
-		    if (do_width) {
-			x += XTextWidth(lastSubFontPtr->fontStructPtr,
-				Tcl_DStringValue(&runString),
-				Tcl_DStringLength(&runString));
-		    }
-		}
-		Tcl_DStringFree(&runString);
-	    }
-	    lastSubFontPtr = thisSubFontPtr;
-	    source = p;
-	    XSetFont(display, gc, lastSubFontPtr->fontStructPtr->fid);
-	    if (x > window_width) {
-	        break;
-	    }
-	}
-	p = next;
+                Tcl_UtfToExternalDString(familyPtr->encoding, source, p - source, &runString);
+                if (familyPtr->isTwoByteFont) {
+                    XDrawString16(display, drawable, gc, x, y,
+                                  (XChar2b *)Tcl_DStringValue(&runString),
+                                  Tcl_DStringLength(&runString) / 2);
+                    if (do_width) {
+                        x += XTextWidth16(lastSubFontPtr->fontStructPtr,
+                                          (XChar2b *)Tcl_DStringValue(&runString),
+                                          Tcl_DStringLength(&runString) / 2);
+                    }
+                } else {
+                    XDrawString(display, drawable, gc, x, y, Tcl_DStringValue(&runString),
+                                Tcl_DStringLength(&runString));
+                    if (do_width) {
+                        x += XTextWidth(lastSubFontPtr->fontStructPtr, Tcl_DStringValue(&runString),
+                                        Tcl_DStringLength(&runString));
+                    }
+                }
+                Tcl_DStringFree(&runString);
+            }
+            lastSubFontPtr = thisSubFontPtr;
+            source = p;
+            XSetFont(display, gc, lastSubFontPtr->fontStructPtr->fid);
+            if (x > window_width) {
+                break;
+            }
+        }
+        p = next;
     }
 
     if (lastSubFontPtr != &fontPtr->subFontArray[0]) {
-	XSetFont(display, gc, fontPtr->subFontArray[0].fontStructPtr->fid);
+        XSetFont(display, gc, fontPtr->subFontArray[0].fontStructPtr->fid);
     }
 
     if (fontPtr->font.fa.underline != 0) {
-	XFillRectangle(display, drawable, gc, xStart,
-		y + fontPtr->underlinePos,
-		(unsigned) (x - xStart), (unsigned) fontPtr->barHeight);
+        XFillRectangle(display, drawable, gc, xStart, y + fontPtr->underlinePos,
+                       (unsigned)(x - xStart), (unsigned)fontPtr->barHeight);
     }
     if (fontPtr->font.fa.overstrike != 0) {
-	y -= fontPtr->font.fm.descent + (fontPtr->font.fm.ascent) / 10;
-	XFillRectangle(display, drawable, gc, xStart, y,
-		(unsigned) (x - xStart), (unsigned) fontPtr->barHeight);
+        y -= fontPtr->font.fm.descent + (fontPtr->font.fm.ascent) / 10;
+        XFillRectangle(display, drawable, gc, xStart, y, (unsigned)(x - xStart),
+                       (unsigned)fontPtr->barHeight);
     }
 }
-
-
-
 
 /*
  *-------------------------------------------------------------------------
@@ -1262,8 +1203,8 @@ Tk_DrawChars(Display * display, Drawable drawable, GC gc, Tk_Font tkfont, CONST 
  *-------------------------------------------------------------------------
  */
 
-static XFontStruct *
-CreateClosestFont(Tk_Window tkwin, CONST TkFontAttributes * faPtr, CONST TkXLFDAttributes * xaPtr)
+static XFontStruct *CreateClosestFont(Tk_Window tkwin, CONST TkFontAttributes *faPtr,
+                                      CONST TkXLFDAttributes *xaPtr)
 {
     FontAttributes want;
     char **nameList;
@@ -1277,14 +1218,14 @@ CreateClosestFont(Tk_Window tkwin, CONST TkFontAttributes * faPtr, CONST TkXLFDA
     want.xa = *xaPtr;
 
     if (want.xa.foundry == NULL) {
-	want.xa.foundry = Tk_GetUid("adobe");
+        want.xa.foundry = Tk_GetUid("adobe");
     }
     if (want.fa.family == NULL) {
-	want.fa.family = Tk_GetUid("fixed");
+        want.fa.family = Tk_GetUid("fixed");
     }
     want.fa.size = -TkFontGetPixels(Tk_Screen(tkwin), faPtr->size);
     if (want.xa.charset == NULL || *want.xa.charset == '\0') {
-	want.xa.charset = Tk_GetUid("iso8859-1");	/* locale. */
+        want.xa.charset = Tk_GetUid("iso8859-1"); /* locale. */
     }
 
     display = Tk_Display(tkwin);
@@ -1301,64 +1242,64 @@ CreateClosestFont(Tk_Window tkwin, CONST TkFontAttributes * faPtr, CONST TkXLFDA
 
     nameList = ListFontOrAlias(display, want.fa.family, &numNames);
     if (numNames == 0) {
-	char ***fontFallbacks;
-	int i, j;
-	char *fallback;
+        char ***fontFallbacks;
+        int i, j;
+        char *fallback;
 
-	fontFallbacks = TkFontGetFallbacks();
-	for (i = 0; fontFallbacks[i] != NULL; i++) {
-	    for (j = 0; (fallback = fontFallbacks[i][j]) != NULL; j++) {
-		if (strcasecmp(want.fa.family, fallback) == 0) {
-		    break;
-		}
-	    }
-	    if (fallback != NULL) {
-		for (j = 0; (fallback = fontFallbacks[i][j]) != NULL; j++) {
-		    nameList = ListFontOrAlias(display, fallback, &numNames);
-		    if (numNames != 0) {
-			goto found;
-		    }
-		}
-	    }
-	}
-	nameList = ListFonts(display, "fixed", &numNames);
-	if (numNames == 0) {
-	    nameList = ListFonts(display, "*", &numNames);
-	}
-	if (numNames == 0) {
-	    return GetSystemFont(display);
-	}
+        fontFallbacks = TkFontGetFallbacks();
+        for (i = 0; fontFallbacks[i] != NULL; i++) {
+            for (j = 0; (fallback = fontFallbacks[i][j]) != NULL; j++) {
+                if (strcasecmp(want.fa.family, fallback) == 0) {
+                    break;
+                }
+            }
+            if (fallback != NULL) {
+                for (j = 0; (fallback = fontFallbacks[i][j]) != NULL; j++) {
+                    nameList = ListFontOrAlias(display, fallback, &numNames);
+                    if (numNames != 0) {
+                        goto found;
+                    }
+                }
+            }
+        }
+        nameList = ListFonts(display, "fixed", &numNames);
+        if (numNames == 0) {
+            nameList = ListFonts(display, "*", &numNames);
+        }
+        if (numNames == 0) {
+            return GetSystemFont(display);
+        }
     }
-    found:
+found:
     bestIdx[0] = -1;
     bestIdx[1] = -1;
-    bestScore[0] = (unsigned int) -1;
-    bestScore[1] = (unsigned int) -1;
+    bestScore[0] = (unsigned int)-1;
+    bestScore[1] = (unsigned int)-1;
     for (nameIdx = 0; nameIdx < numNames; nameIdx++) {
-	FontAttributes got;
-	int scalable;
-	unsigned int score;
+        FontAttributes got;
+        int scalable;
+        unsigned int score;
 
-	if (TkFontParseXLFD(nameList[nameIdx], &got.fa, &got.xa) != TCL_OK) {
-	    continue;
-	}
-	IdentifySymbolEncodings(&got);
-	scalable = (got.fa.size == 0);
-	score = RankAttributes(&want, &got, ' ', nameList[nameIdx]);
-	if (score < bestScore[scalable]) {
-	    bestIdx[scalable] = nameIdx;
-	    bestScore[scalable] = score;
-	}
-	if (score == 0) {
-	    break;
-	}
+        if (TkFontParseXLFD(nameList[nameIdx], &got.fa, &got.xa) != TCL_OK) {
+            continue;
+        }
+        IdentifySymbolEncodings(&got);
+        scalable = (got.fa.size == 0);
+        score = RankAttributes(&want, &got, ' ', nameList[nameIdx]);
+        if (score < bestScore[scalable]) {
+            bestIdx[scalable] = nameIdx;
+            bestScore[scalable] = score;
+        }
+        if (score == 0) {
+            break;
+        }
     }
 
     fontStructPtr = GetScreenFont(display, &want, nameList, bestIdx, bestScore, &nameIdx);
     XFreeFontNames(nameList);
 
     if (fontStructPtr == NULL) {
-	return GetSystemFont(display);
+        return GetSystemFont(display);
     }
     return fontStructPtr;
 }
@@ -1385,11 +1326,10 @@ CreateClosestFont(Tk_Window tkwin, CONST TkFontAttributes * faPtr, CONST TkXLFDA
  *---------------------------------------------------------------------------
  */
 
-static void
-InitFont(Tk_Window tkwin, XFontStruct * fontStructPtr, UnixFont * fontPtr)
+static void InitFont(Tk_Window tkwin, XFontStruct *fontStructPtr, UnixFont *fontPtr)
 {
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-            Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
     unsigned long value;
     int minHi, maxHi, minLo, maxLo, fixed, width, limit, i, n;
     FontAttributes fa;
@@ -1413,110 +1353,109 @@ InitFont(Tk_Window tkwin, XFontStruct * fontStructPtr, UnixFont * fontPtr)
 
     fixed = 1;
     if (fontStructPtr->per_char != NULL) {
-	width = 0;
-	limit = (maxHi - minHi + 1) * (maxLo - minLo + 1);
-	for (i = 0; i < limit; i++) {
-	    n = fontStructPtr->per_char[i].width;
-	    if (n != 0) {
-		if (width == 0) {
-		    width = n;
-		} else if (width != n) {
-		    fixed = 0;
-		    break;
-		}
-	    }
-	}
+        width = 0;
+        limit = (maxHi - minHi + 1) * (maxLo - minLo + 1);
+        for (i = 0; i < limit; i++) {
+            n = fontStructPtr->per_char[i].width;
+            if (n != 0) {
+                if (width == 0) {
+                    width = n;
+                } else if (width != n) {
+                    fixed = 0;
+                    break;
+                }
+            }
+        }
     }
 
-    fontPtr->font.fid	= fontStructPtr->fid;
+    fontPtr->font.fid = fontStructPtr->fid;
 
-    faPtr		= &fontPtr->font.fa;
-    faPtr->family	= fa.fa.family;
+    faPtr = &fontPtr->font.fa;
+    faPtr->family = fa.fa.family;
 #if 0
     faPtr->size		= TkFontGetPoints(Tk_Screen(tkwin), fa.fa.size);
 #else
     /* Actuals are in pixels - says NI-S */
-    faPtr->size		= -TkFontGetPixels(Tk_Screen(tkwin), fa.fa.size);
+    faPtr->size = -TkFontGetPixels(Tk_Screen(tkwin), fa.fa.size);
 #endif
-    faPtr->weight	= fa.fa.weight;
-    faPtr->slant	= fa.fa.slant;
-    faPtr->underline	= 0;
-    faPtr->overstrike	= 0;
+    faPtr->weight = fa.fa.weight;
+    faPtr->slant = fa.fa.slant;
+    faPtr->underline = 0;
+    faPtr->overstrike = 0;
 
-    fmPtr		= &fontPtr->font.fm;
-    fmPtr->ascent	= fontStructPtr->ascent;
-    fmPtr->descent	= fontStructPtr->descent;
-    fmPtr->maxWidth	= fontStructPtr->max_bounds.width;
-    fmPtr->fixed	= fixed;
+    fmPtr = &fontPtr->font.fm;
+    fmPtr->ascent = fontStructPtr->ascent;
+    fmPtr->descent = fontStructPtr->descent;
+    fmPtr->maxWidth = fontStructPtr->max_bounds.width;
+    fmPtr->fixed = fixed;
 
-    fontPtr->display	= display;
-    fontPtr->pixelSize	= TkFontGetPixels(Tk_Screen(tkwin), fa.fa.size);
-    fontPtr->xa		= fa.xa;
+    fontPtr->display = display;
+    fontPtr->pixelSize = TkFontGetPixels(Tk_Screen(tkwin), fa.fa.size);
+    fontPtr->xa = fa.xa;
 
-    fontPtr->numSubFonts	= 1;
-    fontPtr->subFontArray	= fontPtr->staticSubFonts;
+    fontPtr->numSubFonts = 1;
+    fontPtr->subFontArray = fontPtr->staticSubFonts;
     InitSubFont(display, fontStructPtr, 1, &fontPtr->subFontArray[0]);
 
-    fontPtr->controlSubFont	= fontPtr->subFontArray[0];
-    subFontPtr			= FindSubFontForChar(fontPtr, '0', NULL);
-    controlPtr			= &fontPtr->controlSubFont;
-    controlPtr->fontStructPtr	= subFontPtr->fontStructPtr;
-    controlPtr->familyPtr	= &tsdPtr->controlFamily;
-    controlPtr->fontMap		= tsdPtr->controlFamily.fontMap;
+    fontPtr->controlSubFont = fontPtr->subFontArray[0];
+    subFontPtr = FindSubFontForChar(fontPtr, '0', NULL);
+    controlPtr = &fontPtr->controlSubFont;
+    controlPtr->fontStructPtr = subFontPtr->fontStructPtr;
+    controlPtr->familyPtr = &tsdPtr->controlFamily;
+    controlPtr->fontMap = tsdPtr->controlFamily.fontMap;
 
     pageMap = fontPtr->subFontArray[0].fontMap[0];
     for (i = 0; i < 256; i++) {
-	if ((minHi > 0) || (i < minLo) || (i > maxLo) ||
-		(((pageMap[i >> 3] >> (i & 7)) & 1) == 0)) {
-	    n = 0;
-	} else if (fontStructPtr->per_char == NULL) {
-	    n = fontStructPtr->max_bounds.width;
-	} else {
-	    n = fontStructPtr->per_char[i - minLo].width;
-	}
-	fontPtr->widths[i] = n;
+        if ((minHi > 0) || (i < minLo) || (i > maxLo) ||
+            (((pageMap[i >> 3] >> (i & 7)) & 1) == 0)) {
+            n = 0;
+        } else if (fontStructPtr->per_char == NULL) {
+            n = fontStructPtr->max_bounds.width;
+        } else {
+            n = fontStructPtr->per_char[i - minLo].width;
+        }
+        fontPtr->widths[i] = n;
     }
 
-
     if (XGetFontProperty(fontStructPtr, XA_UNDERLINE_POSITION, &value)) {
-	fontPtr->underlinePos = value;
+        fontPtr->underlinePos = value;
     } else {
-	/*
+        /*
 	 * If the XA_UNDERLINE_POSITION property does not exist, the X
 	 * manual recommends using the following value:
 	 */
 
-	fontPtr->underlinePos = fontStructPtr->descent / 2;
+        fontPtr->underlinePos = fontStructPtr->descent / 2;
     }
     fontPtr->barHeight = 0;
     if (XGetFontProperty(fontStructPtr, XA_UNDERLINE_THICKNESS, &value)) {
-	fontPtr->barHeight = value;
+        fontPtr->barHeight = value;
     }
     if (fontPtr->barHeight == 0) {
-	/*
+        /*
 	 * If the XA_UNDERLINE_THICKNESS property does not exist, the X
 	 * manual recommends using the width of the stem on a capital
 	 * letter.  I don't know of a way to get the stem width of a letter,
 	 * so guess and use 1/3 the width of a capital I.
 	 */
 
-	fontPtr->barHeight = fontPtr->widths['I'] / 3;
-	if (fontPtr->barHeight == 0) {
-	    fontPtr->barHeight = 1;
-	}
+        fontPtr->barHeight = fontPtr->widths['I'] / 3;
+        if (fontPtr->barHeight == 0) {
+            fontPtr->barHeight = 1;
+        }
     }
     if (fontPtr->underlinePos + fontPtr->barHeight > fontStructPtr->descent) {
-	/*
+        /*
 	 * If this set of cobbled together values would cause the bottom of
 	 * the underline bar to stick below the descent of the font, jack
 	 * the underline up a bit higher.
 	 */
 
-	fontPtr->barHeight = fontStructPtr->descent - fontPtr->underlinePos;
-	if (fontPtr->barHeight == 0) {
-	    fontPtr->underlinePos--;
-	    fontPtr->barHeight = 1;
-	}
+        fontPtr->barHeight = fontStructPtr->descent - fontPtr->underlinePos;
+        if (fontPtr->barHeight == 0) {
+            fontPtr->underlinePos--;
+            fontPtr->barHeight = 1;
+        }
     }
 }
 
@@ -1538,16 +1477,15 @@ InitFont(Tk_Window tkwin, XFontStruct * fontStructPtr, UnixFont * fontPtr)
  *---------------------------------------------------------------------------
  */
 
-static void
-ReleaseFont(UnixFont * fontPtr)
+static void ReleaseFont(UnixFont *fontPtr)
 {
     int i;
 
     for (i = 0; i < fontPtr->numSubFonts; i++) {
-	ReleaseSubFont(fontPtr->display, &fontPtr->subFontArray[i]);
+        ReleaseSubFont(fontPtr->display, &fontPtr->subFontArray[i]);
     }
     if (fontPtr->subFontArray != fontPtr->staticSubFonts) {
-	ckfree((char *) fontPtr->subFontArray);
+        ckfree((char *)fontPtr->subFontArray);
     }
 }
 
@@ -1569,14 +1507,13 @@ ReleaseFont(UnixFont * fontPtr)
  *-------------------------------------------------------------------------
  */
 
-static void
-InitSubFont(Display * display, XFontStruct * fontStructPtr, int base, SubFont * subFontPtr)
+static void InitSubFont(Display *display, XFontStruct *fontStructPtr, int base, SubFont *subFontPtr)
 {
     subFontPtr->fontStructPtr = fontStructPtr;
-    subFontPtr->familyPtr   = AllocFontFamily(display, fontStructPtr, base);
-    subFontPtr->fontMap	    = subFontPtr->familyPtr->fontMap;
-    subFontPtr->name        = NULL;
-    subFontPtr->trigger     = -1;
+    subFontPtr->familyPtr = AllocFontFamily(display, fontStructPtr, base);
+    subFontPtr->fontMap = subFontPtr->familyPtr->fontMap;
+    subFontPtr->name = NULL;
+    subFontPtr->trigger = -1;
 }
 
 /*
@@ -1596,13 +1533,12 @@ InitSubFont(Display * display, XFontStruct * fontStructPtr, int base, SubFont * 
  *---------------------------------------------------------------------------
  */
 
-static void
-ReleaseSubFont(Display * display, SubFont * subFontPtr)
+static void ReleaseSubFont(Display *display, SubFont *subFontPtr)
 {
     XFreeFont(display, subFontPtr->fontStructPtr);
     FreeFontFamily(subFontPtr->familyPtr);
     if (subFontPtr->name) {
-	ckfree(subFontPtr->name);
+        ckfree(subFontPtr->name);
     }
 }
 
@@ -1635,30 +1571,28 @@ ReleaseSubFont(Display * display, SubFont * subFontPtr)
  *-------------------------------------------------------------------------
  */
 
-static FontFamily *
-AllocFontFamily(Display * display, XFontStruct * fontStructPtr, int base)
+static FontFamily *AllocFontFamily(Display *display, XFontStruct *fontStructPtr, int base)
 {
     FontFamily *familyPtr;
     FontAttributes fa;
     Tcl_Encoding encoding;
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-            Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
 
     GetFontAttributes(display, fontStructPtr, &fa);
     encoding = Tcl_GetEncoding(NULL, GetEncodingAlias(fa.xa.charset));
 
     familyPtr = tsdPtr->fontFamilyList;
     for (; familyPtr != NULL; familyPtr = familyPtr->nextPtr) {
-	if ((familyPtr->faceName == fa.fa.family)
-		&& (familyPtr->foundry == fa.xa.foundry)
-		&& (familyPtr->encoding == encoding)) {
-	    Tcl_FreeEncoding(encoding);
-	    familyPtr->refCount++;
-	    return familyPtr;
-	}
+        if ((familyPtr->faceName == fa.fa.family) && (familyPtr->foundry == fa.xa.foundry) &&
+            (familyPtr->encoding == encoding)) {
+            Tcl_FreeEncoding(encoding);
+            familyPtr->refCount++;
+            return familyPtr;
+        }
     }
 
-    familyPtr = (FontFamily *) ckalloc(sizeof(FontFamily));
+    familyPtr = (FontFamily *)ckalloc(sizeof(FontFamily));
     memset(familyPtr, 0, sizeof(FontFamily));
     familyPtr->nextPtr = tsdPtr->fontFamilyList;
     tsdPtr->fontFamilyList = familyPtr;
@@ -1689,10 +1623,9 @@ AllocFontFamily(Display * display, XFontStruct * fontStructPtr, int base)
      * Anything else specifies a two byte/character font.
      */
 
-    familyPtr->isTwoByteFont = !(
-	    (fontStructPtr->min_byte1 == 0) &&
-	    (fontStructPtr->max_byte1 == 0) &&
-	    (fontStructPtr->max_char_or_byte2 < 256));
+    familyPtr->isTwoByteFont =
+        !((fontStructPtr->min_byte1 == 0) && (fontStructPtr->max_byte1 == 0) &&
+          (fontStructPtr->max_char_or_byte2 < 256));
     return familyPtr;
 }
 
@@ -1714,12 +1647,11 @@ AllocFontFamily(Display * display, XFontStruct * fontStructPtr, int base)
  *-------------------------------------------------------------------------
  */
 
-static void
-FreeFontFamily(FontFamily * familyPtr)
+static void FreeFontFamily(FontFamily *familyPtr)
 {
     FontFamily **familyPtrPtr;
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-            Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
     int i;
 
     if (familyPtr == NULL) {
@@ -1727,7 +1659,7 @@ FreeFontFamily(FontFamily * familyPtr)
     }
     familyPtr->refCount--;
     if (familyPtr->refCount > 0) {
-    	return;
+        return;
     }
 
     Tcl_FreeEncoding(familyPtr->encoding);
@@ -1740,15 +1672,15 @@ FreeFontFamily(FontFamily * familyPtr)
      * Delete from list.
      */
 
-    for (familyPtrPtr = &tsdPtr->fontFamilyList; ; ) {
+    for (familyPtrPtr = &tsdPtr->fontFamilyList;;) {
         if (*familyPtrPtr == familyPtr) {
-  	    *familyPtrPtr = familyPtr->nextPtr;
-	    break;
-	}
-	familyPtrPtr = &(*familyPtrPtr)->nextPtr;
+            *familyPtrPtr = familyPtr->nextPtr;
+            break;
+        }
+        familyPtrPtr = &(*familyPtrPtr)->nextPtr;
     }
 
-    ckfree((char *) familyPtr);
+    ckfree((char *)familyPtr);
 }
 
 /*
@@ -1776,8 +1708,7 @@ FreeFontFamily(FontFamily * familyPtr)
  *-------------------------------------------------------------------------
  */
 
-static SubFont *
-FindSubFontForChar(UnixFont * fontPtr, int ch, SubFont ** fixSubFontPtrPtr)
+static SubFont *FindSubFontForChar(UnixFont *fontPtr, int ch, SubFont **fixSubFontPtrPtr)
 {
     int i, j, k, numNames;
     Tk_Uid faceName;
@@ -1788,17 +1719,17 @@ FindSubFontForChar(UnixFont * fontPtr, int ch, SubFont ** fixSubFontPtrPtr)
     Tcl_DString ds;
 
     if (FontMapLookup(&fontPtr->subFontArray[0], ch)) {
-	return &fontPtr->subFontArray[0];
+        return &fontPtr->subFontArray[0];
     }
 
     for (i = 1; i < fontPtr->numSubFonts; i++) {
-	if (FontMapLookup(&fontPtr->subFontArray[i], ch)) {
-	    return &fontPtr->subFontArray[i];
-	}
+        if (FontMapLookup(&fontPtr->subFontArray[i], ch)) {
+            return &fontPtr->subFontArray[i];
+        }
     }
 
     if (FontMapLookup(&fontPtr->controlSubFont, ch)) {
-	return &fontPtr->controlSubFont;
+        return &fontPtr->controlSubFont;
     }
 
     /*
@@ -1818,10 +1749,10 @@ FindSubFontForChar(UnixFont * fontPtr, int ch, SubFont ** fixSubFontPtrPtr)
 
     faceName = fontPtr->font.fa.family;
     if (SeenName(faceName, &ds) == 0) {
-	subFontPtr = CanUseFallback(fontPtr, faceName, ch, fixSubFontPtrPtr);
-	if (subFontPtr != NULL) {
-	    goto end;
-	}
+        subFontPtr = CanUseFallback(fontPtr, faceName, ch, fixSubFontPtrPtr);
+        if (subFontPtr != NULL) {
+            goto end;
+        }
     }
 
     aliases = TkFontGetAliasList(faceName);
@@ -1829,41 +1760,40 @@ FindSubFontForChar(UnixFont * fontPtr, int ch, SubFont ** fixSubFontPtrPtr)
     subFontPtr = NULL;
     fontFallbacks = TkFontGetFallbacks();
     for (i = 0; fontFallbacks[i] != NULL; i++) {
-	for (j = 0; (fallback = fontFallbacks[i][j]) != NULL; j++) {
-	    if (strcasecmp(fallback, faceName) == 0) {
-		/*
+        for (j = 0; (fallback = fontFallbacks[i][j]) != NULL; j++) {
+            if (strcasecmp(fallback, faceName) == 0) {
+                /*
 		 * If the base font has a fallback...
 		 */
 
-		goto tryfallbacks;
-	    } else if (aliases != NULL) {
-		/*
+                goto tryfallbacks;
+            } else if (aliases != NULL) {
+                /*
 		 * Or if an alias for the base font has a fallback...
 		 */
 
-		for (k = 0; aliases[k] != NULL; k++) {
-		    if (strcasecmp(fallback, aliases[k]) == 0) {
-			goto tryfallbacks;
-		    }
-		}
-	    }
-	}
-	continue;
+                for (k = 0; aliases[k] != NULL; k++) {
+                    if (strcasecmp(fallback, aliases[k]) == 0) {
+                        goto tryfallbacks;
+                    }
+                }
+            }
+        }
+        continue;
 
-	tryfallbacks:
+    tryfallbacks:
 
-	/*
+        /*
 	 * ...then see if we can use one of the fallbacks, or an
 	 * alias for one of the fallbacks.
 	 */
 
-	for (j = 0; (fallback = fontFallbacks[i][j]) != NULL; j++) {
-	    subFontPtr = CanUseFallbackWithAliases(fontPtr, fallback, ch, &ds,
-		    fixSubFontPtrPtr);
-	    if (subFontPtr != NULL) {
-		goto end;
-	    }
-	}
+        for (j = 0; (fallback = fontFallbacks[i][j]) != NULL; j++) {
+            subFontPtr = CanUseFallbackWithAliases(fontPtr, fallback, ch, &ds, fixSubFontPtrPtr);
+            if (subFontPtr != NULL) {
+                goto end;
+            }
+        }
     }
 
     /*
@@ -1872,11 +1802,10 @@ FindSubFontForChar(UnixFont * fontPtr, int ch, SubFont ** fixSubFontPtrPtr)
 
     anyFallbacks = TkFontGetGlobalClass();
     for (i = 0; (fallback = anyFallbacks[i]) != NULL; i++) {
-	subFontPtr = CanUseFallbackWithAliases(fontPtr, fallback, ch, &ds,
-		fixSubFontPtrPtr);
-	if (subFontPtr != NULL) {
-	    goto end;
-	}
+        subFontPtr = CanUseFallbackWithAliases(fontPtr, fallback, ch, &ds, fixSubFontPtrPtr);
+        if (subFontPtr != NULL) {
+            goto end;
+        }
     }
 
     /*
@@ -1886,30 +1815,29 @@ FindSubFontForChar(UnixFont * fontPtr, int ch, SubFont ** fixSubFontPtrPtr)
 
     nameList = ListFonts(fontPtr->display, "*", &numNames);
     for (i = 0; i < numNames; i++) {
-	fallback = strchr(nameList[i] + 1, '-') + 1;
-	strchr(fallback, '-')[0] = '\0';
-	if (SeenName(fallback, &ds) == 0) {
-	    subFontPtr = CanUseFallback(fontPtr, fallback, ch,
-		    fixSubFontPtrPtr);
-	    if (subFontPtr != NULL) {
-		XFreeFontNames(nameList);
-		goto end;
-	    }
-	}
+        fallback = strchr(nameList[i] + 1, '-') + 1;
+        strchr(fallback, '-')[0] = '\0';
+        if (SeenName(fallback, &ds) == 0) {
+            subFontPtr = CanUseFallback(fontPtr, fallback, ch, fixSubFontPtrPtr);
+            if (subFontPtr != NULL) {
+                XFreeFontNames(nameList);
+                goto end;
+            }
+        }
     }
     XFreeFontNames(nameList);
 
-    end:
+end:
     Tcl_DStringFree(&ds);
 
     if (subFontPtr == NULL) {
-	/*
+        /*
 	 * No font can display this character, so it will be displayed as a
 	 * control character expansion.
 	 */
 
-	subFontPtr = &fontPtr->controlSubFont;
-	FontMapInsert(subFontPtr, ch);
+        subFontPtr = &fontPtr->controlSubFont;
+        FontMapInsert(subFontPtr, ch);
     }
     return subFontPtr;
 }
@@ -1935,14 +1863,13 @@ FindSubFontForChar(UnixFont * fontPtr, int ch, SubFont ** fixSubFontPtrPtr)
  *-------------------------------------------------------------------------
  */
 
-static int
-FontMapLookup(SubFont * subFontPtr, int ch)
+static int FontMapLookup(SubFont *subFontPtr, int ch)
 {
     int row, bitOffset;
 
     row = ch >> FONTMAP_SHIFT;
     if (subFontPtr->fontMap[row] == NULL) {
-	FontMapLoadPage(subFontPtr, row);
+        FontMapLoadPage(subFontPtr, row);
     }
     bitOffset = ch & (FONTMAP_BITSPERPAGE - 1);
     return (subFontPtr->fontMap[row][bitOffset >> 3] >> (bitOffset & 7)) & 1;
@@ -1973,14 +1900,13 @@ FontMapLookup(SubFont * subFontPtr, int ch)
  *-------------------------------------------------------------------------
  */
 
-static void
-FontMapInsert(SubFont * subFontPtr, int ch)
+static void FontMapInsert(SubFont *subFontPtr, int ch)
 {
     int row, bitOffset;
 
     row = ch >> FONTMAP_SHIFT;
     if (subFontPtr->fontMap[row] == NULL) {
-	FontMapLoadPage(subFontPtr, row);
+        FontMapLoadPage(subFontPtr, row);
     }
     bitOffset = ch & (FONTMAP_BITSPERPAGE - 1);
     subFontPtr->fontMap[row][bitOffset >> 3] |= 1 << (bitOffset & 7);
@@ -2004,8 +1930,7 @@ FontMapInsert(SubFont * subFontPtr, int ch)
  *
  *-------------------------------------------------------------------------
  */
-static void
-FontMapLoadPage(SubFont * subFontPtr, int row)
+static void FontMapLoadPage(SubFont *subFontPtr, int row)
 {
     char src[TCL_UTF_MAX], buf[16];
     int minHi, maxHi, minLo, maxLo, scale, checkLo;
@@ -2013,66 +1938,64 @@ FontMapLoadPage(SubFont * subFontPtr, int row)
     Tcl_Encoding encoding;
     XFontStruct *fontStructPtr;
     XCharStruct *widths;
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-            Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
     int unicode = 0;
 
-    subFontPtr->fontMap[row] = (char *) ckalloc(FONTMAP_BITSPERPAGE / 8);
+    subFontPtr->fontMap[row] = (char *)ckalloc(FONTMAP_BITSPERPAGE / 8);
     memset(subFontPtr->fontMap[row], 0, FONTMAP_BITSPERPAGE / 8);
 
     if (subFontPtr->familyPtr == &tsdPtr->controlFamily) {
-	return;
+        return;
     }
 
-    fontStructPtr   = subFontPtr->fontStructPtr;
-    encoding	    = subFontPtr->familyPtr->encoding;
-    isTwoByteFont   = subFontPtr->familyPtr->isTwoByteFont;
+    fontStructPtr = subFontPtr->fontStructPtr;
+    encoding = subFontPtr->familyPtr->encoding;
+    isTwoByteFont = subFontPtr->familyPtr->isTwoByteFont;
 
-    widths	= fontStructPtr->per_char;
-    minHi	= fontStructPtr->min_byte1;
-    maxHi	= fontStructPtr->max_byte1;
-    minLo	= fontStructPtr->min_char_or_byte2;
-    maxLo	= fontStructPtr->max_char_or_byte2;
-    scale	= maxLo - minLo + 1;
-    checkLo	= minLo;
+    widths = fontStructPtr->per_char;
+    minHi = fontStructPtr->min_byte1;
+    maxHi = fontStructPtr->max_byte1;
+    minLo = fontStructPtr->min_char_or_byte2;
+    maxLo = fontStructPtr->max_char_or_byte2;
+    scale = maxLo - minLo + 1;
+    checkLo = minLo;
 
-    if (! isTwoByteFont) {
-	if (minLo < 32) {
-	    checkLo = 32;
-	}
-    }
-    else {
-	unicode = strstr(Tcl_GetEncodingName(encoding),"ucs-2") ? 1 : 0;
+    if (!isTwoByteFont) {
+        if (minLo < 32) {
+            checkLo = 32;
+        }
+    } else {
+        unicode = strstr(Tcl_GetEncodingName(encoding), "ucs-2") ? 1 : 0;
     }
 
     end = (row + 1) << FONTMAP_SHIFT;
     for (i = row << FONTMAP_SHIFT; i < end; i++) {
-	int hi, lo;
+        int hi, lo;
 
         if (unicode) {
-	     buf[0] = (i >> 8);
-	     buf[1] = (i & 0xFF);
-	}
-	else if (Tcl_UtfToExternal(NULL, encoding, src, Tcl_UniCharToUtf(i, src),
-        	TCL_ENCODING_STOPONERROR, NULL, buf, sizeof(buf), NULL,
-		NULL, NULL) != TCL_OK) {
-	    continue;
-	}
-	if (isTwoByteFont) {
-	    hi = ((unsigned char *) buf)[0];
-	    lo = ((unsigned char *) buf)[1];
-	} else {
-	    hi = 0;
-	    lo = ((unsigned char *) buf)[0];
-	}
-	n = (hi - minHi) * scale + lo - minLo;
-	if ((hi < minHi) || (hi > maxHi) || (lo < checkLo) || (lo > maxLo)) {
-	    continue;
-	}
-	if ((widths == NULL) || ((widths[n].width + widths[n].rbearing) != 0)) {
-	    bitOffset = i & (FONTMAP_BITSPERPAGE - 1);
-	    subFontPtr->fontMap[row][bitOffset >> 3] |= 1 << (bitOffset & 7);
-	}
+            buf[0] = (i >> 8);
+            buf[1] = (i & 0xFF);
+        } else if (Tcl_UtfToExternal(NULL, encoding, src, Tcl_UniCharToUtf(i, src),
+                                     TCL_ENCODING_STOPONERROR, NULL, buf, sizeof(buf), NULL, NULL,
+                                     NULL) != TCL_OK) {
+            continue;
+        }
+        if (isTwoByteFont) {
+            hi = ((unsigned char *)buf)[0];
+            lo = ((unsigned char *)buf)[1];
+        } else {
+            hi = 0;
+            lo = ((unsigned char *)buf)[0];
+        }
+        n = (hi - minHi) * scale + lo - minLo;
+        if ((hi < minHi) || (hi > maxHi) || (lo < checkLo) || (lo > maxLo)) {
+            continue;
+        }
+        if ((widths == NULL) || ((widths[n].width + widths[n].rbearing) != 0)) {
+            bitOffset = i & (FONTMAP_BITSPERPAGE - 1);
+            subFontPtr->fontMap[row][bitOffset >> 3] |= 1 << (bitOffset & 7);
+        }
     }
 }
 
@@ -2099,19 +2022,17 @@ FontMapLoadPage(SubFont * subFontPtr, int row)
  *---------------------------------------------------------------------------
  */
 
-static SubFont *
-CanUseFallbackWithAliases(fontPtr, faceName, ch, nameTriedPtr,
-	fixSubFontPtrPtr)
-    UnixFont *fontPtr;		/* The font object that will own the new
+static SubFont *CanUseFallbackWithAliases(fontPtr, faceName, ch, nameTriedPtr, fixSubFontPtrPtr)
+UnixFont *fontPtr;          /* The font object that will own the new
 				 * screen font. */
-    char *faceName;		/* Desired face name for new screen font. */
-    int ch;			/* The Unicode character that the new
+char *faceName;             /* Desired face name for new screen font. */
+int ch;                     /* The Unicode character that the new
 				 * screen font must be able to display. */
-    Tcl_DString *nameTriedPtr;	/* Records face names that have already
+Tcl_DString *nameTriedPtr;  /* Records face names that have already
 				 * been tried.  It is possible for the same
 				 * face name to be queried multiple times when
 				 * trying to find a suitable screen font. */
-    SubFont **fixSubFontPtrPtr;	/* Subfont reference to fix up if we
+SubFont **fixSubFontPtrPtr; /* Subfont reference to fix up if we
 				 * reallocate our subfont table. */
 {
     SubFont *subFontPtr;
@@ -2119,22 +2040,21 @@ CanUseFallbackWithAliases(fontPtr, faceName, ch, nameTriedPtr,
     int i;
 
     if (SeenName(faceName, nameTriedPtr) == 0) {
-	subFontPtr = CanUseFallback(fontPtr, faceName, ch, fixSubFontPtrPtr);
-	if (subFontPtr != NULL) {
-	    return subFontPtr;
-	}
+        subFontPtr = CanUseFallback(fontPtr, faceName, ch, fixSubFontPtrPtr);
+        if (subFontPtr != NULL) {
+            return subFontPtr;
+        }
     }
     aliases = TkFontGetAliasList(faceName);
     if (aliases != NULL) {
-	for (i = 0; aliases[i] != NULL; i++) {
-	    if (SeenName(aliases[i], nameTriedPtr) == 0) {
-		subFontPtr = CanUseFallback(fontPtr, aliases[i], ch,
-			fixSubFontPtrPtr);
-		if (subFontPtr != NULL) {
-		    return subFontPtr;
-		}
-	    }
-	}
+        for (i = 0; aliases[i] != NULL; i++) {
+            if (SeenName(aliases[i], nameTriedPtr) == 0) {
+                subFontPtr = CanUseFallback(fontPtr, aliases[i], ch, fixSubFontPtrPtr);
+                if (subFontPtr != NULL) {
+                    return subFontPtr;
+                }
+            }
+        }
     }
     return NULL;
 }
@@ -2158,20 +2078,19 @@ CanUseFallbackWithAliases(fontPtr, faceName, ch, nameTriedPtr,
  *---------------------------------------------------------------------------
  */
 
-static int
-SeenName(CONST char * name, Tcl_DString * dsPtr)
+static int SeenName(CONST char *name, Tcl_DString *dsPtr)
 {
     CONST char *seen, *end;
 
     seen = Tcl_DStringValue(dsPtr);
     end = seen + Tcl_DStringLength(dsPtr);
     while (seen < end) {
-	if (strcasecmp(seen, name) == 0) {
-	    return 1;
-	}
-	seen += strlen(seen) + 1;
+        if (strcasecmp(seen, name) == 0) {
+            return 1;
+        }
+        seen += strlen(seen) + 1;
     }
-    Tcl_DStringAppend(dsPtr, (char *) name, (int) (strlen(name) + 1));
+    Tcl_DStringAppend(dsPtr, (char *)name, (int)(strlen(name) + 1));
     return 0;
 }
 
@@ -2204,8 +2123,8 @@ SeenName(CONST char * name, Tcl_DString * dsPtr)
  *-------------------------------------------------------------------------
  */
 
-static SubFont *
-CanUseFallback(UnixFont * fontPtr, CONST char * faceName, int ch, SubFont ** fixSubFontPtrPtr)
+static SubFont *CanUseFallback(UnixFont *fontPtr, CONST char *faceName, int ch,
+                               SubFont **fixSubFontPtrPtr)
 {
     int i, nameIdx, numNames, srcLen;
     Tk_Uid hateFoundry;
@@ -2241,7 +2160,7 @@ CanUseFallback(UnixFont * fontPtr, CONST char * faceName, int ch, SubFont ** fix
     display = fontPtr->display;
     nameList = ListFonts(display, faceName, &numNames);
     if (numNames == 0) {
-	return NULL;
+        return NULL;
     }
     nameListOrig = nameList;
 
@@ -2258,37 +2177,36 @@ CanUseFallback(UnixFont * fontPtr, CONST char * faceName, int ch, SubFont ** fix
     numEncodings = 0;
     Tcl_DStringInit(&dsEncodings);
 
-    charset = NULL;	/* lint, since numNames must be > 0 to get here. */
+    charset = NULL; /* lint, since numNames must be > 0 to get here. */
 
-    retry:
+retry:
     bestIdx[0] = -1;
     bestIdx[1] = -1;
-    bestScore[0] = (unsigned int) -1;
-    bestScore[1] = (unsigned int) -1;
+    bestScore[0] = (unsigned int)-1;
+    bestScore[1] = (unsigned int)-1;
     for (nameIdx = 0; nameIdx < numNames; nameIdx++) {
-	Tcl_Encoding encoding;
-	char dst[16];
-	int scalable, srcRead, dstWrote;
-	unsigned int score;
+        Tcl_Encoding encoding;
+        char dst[16];
+        int scalable, srcRead, dstWrote;
+        unsigned int score;
 
-	if (nameList[nameIdx] == NULL) {
-	    continue;
-	}
-	if (TkFontParseXLFD(nameList[nameIdx], &got.fa, &got.xa) != TCL_OK) {
-	    goto crossout;
-	}
-	IdentifySymbolEncodings(&got);
-	charset = GetEncodingAlias(got.xa.charset);
-	if (hateFoundry != NULL) {
-	    /*
+        if (nameList[nameIdx] == NULL) {
+            continue;
+        }
+        if (TkFontParseXLFD(nameList[nameIdx], &got.fa, &got.xa) != TCL_OK) {
+            goto crossout;
+        }
+        IdentifySymbolEncodings(&got);
+        charset = GetEncodingAlias(got.xa.charset);
+        if (hateFoundry != NULL) {
+            /*
 	     * E. If the font we picked cannot actually display the
 	     * character, cross out all names with the same foundry and
 	     * encoding.
 	     */
 
-	    if ((hateFoundry == got.xa.foundry)
-		    && (strcmp(hateCharset, charset) == 0)) {
-		/* not clear this is correct for Unicode
+            if ((hateFoundry == got.xa.foundry) && (strcmp(hateCharset, charset) == 0)) {
+                /* not clear this is correct for Unicode
 		   foundry may not always use same subset
 		   on the other hand if it isn't in foundary's
 		   -iso10646-1 font it probably isn't in their
@@ -2296,91 +2214,88 @@ CanUseFallback(UnixFont * fontPtr, CONST char * faceName, int ch, SubFont ** fix
 		   It is less clear with oriental and symbol fonts
 		   that other encodings might not handle
 		*/
-		if (1 || strcmp(hateCharset, "ucs-2be") != 0)
-		goto crossout;
-	    }
-	} else {
-	    /*
+                if (1 || strcmp(hateCharset, "ucs-2be") != 0)
+                    goto crossout;
+            }
+        } else {
+            /*
 	     * B. Cross out all names whose encodings we've already used.
 	     */
-	    if (strcmp(charset,"ucs-2be") == 0) {
-		if ((unsigned int) ch <= 0xffff)
-		    goto do_ranking;
-		goto crossout;
-	    }
+            if (strcmp(charset, "ucs-2be") == 0) {
+                if ((unsigned int)ch <= 0xffff)
+                    goto do_ranking;
+                goto crossout;
+            }
 
-	    for (i = 0; i < fontPtr->numSubFonts; i++) {
-		encoding = fontPtr->subFontArray[i].familyPtr->encoding;
-		if (strcmp(charset, Tcl_GetEncodingName(encoding)) == 0) {
-		    goto crossout;
-		}
-	    }
-	}
-	
-   do_ranking:
-	/*
+            for (i = 0; i < fontPtr->numSubFonts; i++) {
+                encoding = fontPtr->subFontArray[i].familyPtr->encoding;
+                if (strcmp(charset, Tcl_GetEncodingName(encoding)) == 0) {
+                    goto crossout;
+                }
+            }
+        }
+
+    do_ranking:
+        /*
 	 * C. Cross out all names whose encoding cannot handle the character.
 	 */
-	
-	encodingCachePtr = (Tcl_Encoding *) Tcl_DStringValue(&dsEncodings);
-	for (i = numEncodings; --i >= 0; encodingCachePtr++) {
-	    encoding = *encodingCachePtr;
-	    if (strcmp(Tcl_GetEncodingName(encoding), charset) == 0) {
-		break;
-	    }
-	}
-	if (i < 0) {
-	    encoding = Tcl_GetEncoding(NULL, charset);
-	    if (encoding == NULL) {
-		goto crossout;
-	    }
 
-	    Tcl_DStringAppend(&dsEncodings, (char *) &encoding,
-		    sizeof(encoding));
-	    numEncodings++;
-	}
-	Tcl_UtfToExternal(NULL, encoding, src, srcLen,
-		TCL_ENCODING_STOPONERROR, NULL, dst, sizeof(dst), &srcRead,
-		&dstWrote, NULL);
-	if (dstWrote == 0) {
-	    goto crossout;
-	}
+        encodingCachePtr = (Tcl_Encoding *)Tcl_DStringValue(&dsEncodings);
+        for (i = numEncodings; --i >= 0; encodingCachePtr++) {
+            encoding = *encodingCachePtr;
+            if (strcmp(Tcl_GetEncodingName(encoding), charset) == 0) {
+                break;
+            }
+        }
+        if (i < 0) {
+            encoding = Tcl_GetEncoding(NULL, charset);
+            if (encoding == NULL) {
+                goto crossout;
+            }
 
-	/*
+            Tcl_DStringAppend(&dsEncodings, (char *)&encoding, sizeof(encoding));
+            numEncodings++;
+        }
+        Tcl_UtfToExternal(NULL, encoding, src, srcLen, TCL_ENCODING_STOPONERROR, NULL, dst,
+                          sizeof(dst), &srcRead, &dstWrote, NULL);
+        if (dstWrote == 0) {
+            goto crossout;
+        }
+
+        /*
 	 * D. Rank each name and pick the best match.
 	 */
 
-	scalable = (got.fa.size == 0);
-	score = RankAttributes(&want, &got, ch, nameList[nameIdx]);
-	if (score < bestScore[scalable]) {
-	    bestIdx[scalable] = nameIdx;
-	    bestScore[scalable] = score;
-	}
-	if (score == 0) {
-	    break;
-	}
-	/* Allow ranking to have a veto */
-	else if (score == (unsigned int) -1) {
-	    hateFoundry = got.xa.foundry;
-	    hateCharset = charset;
-	    goto crossout;
-	}
-	else if (score == (unsigned int) -2) {
-	    goto crossout;
-	}
-	continue;
+        scalable = (got.fa.size == 0);
+        score = RankAttributes(&want, &got, ch, nameList[nameIdx]);
+        if (score < bestScore[scalable]) {
+            bestIdx[scalable] = nameIdx;
+            bestScore[scalable] = score;
+        }
+        if (score == 0) {
+            break;
+        }
+        /* Allow ranking to have a veto */
+        else if (score == (unsigned int)-1) {
+            hateFoundry = got.xa.foundry;
+            hateCharset = charset;
+            goto crossout;
+        } else if (score == (unsigned int)-2) {
+            goto crossout;
+        }
+        continue;
 
-	crossout:
-	if (nameList == nameListOrig) {
-	    /*
+    crossout:
+        if (nameList == nameListOrig) {
+            /*
 	     * Not allowed to change pointers to memory that X gives you,
 	     * so make a copy.
 	     */
 
-	    nameList = (char **) ckalloc(numNames * sizeof(char *));
-	    memcpy(nameList, nameListOrig, numNames * sizeof(char *));
-	}
-	nameList[nameIdx] = NULL;
+            nameList = (char **)ckalloc(numNames * sizeof(char *));
+            memcpy(nameList, nameListOrig, numNames * sizeof(char *));
+        }
+        nameList[nameIdx] = NULL;
     }
 
     /* There may be merit in a version of this which just does XQueryFont()
@@ -2388,19 +2303,19 @@ CanUseFallback(UnixFont * fontPtr, CONST char * faceName, int ch, SubFont ** fix
      */
     fontStructPtr = GetScreenFont(display, &want, nameList, bestIdx, bestScore, &nameIdx);
 
-    encodingCachePtr = (Tcl_Encoding *) Tcl_DStringValue(&dsEncodings);
+    encodingCachePtr = (Tcl_Encoding *)Tcl_DStringValue(&dsEncodings);
     for (i = numEncodings; --i >= 0; encodingCachePtr++) {
-	Tcl_FreeEncoding(*encodingCachePtr);
+        Tcl_FreeEncoding(*encodingCachePtr);
     }
     Tcl_DStringFree(&dsEncodings);
     numEncodings = 0;
 
     if (fontStructPtr == NULL || nameList[nameIdx] == NULL) {
-	if (nameList != nameListOrig) {
-	    ckfree((char *) nameList);
-	}
-	XFreeFontNames(nameListOrig);
-	return NULL;
+        if (nameList != nameListOrig) {
+            ckfree((char *)nameList);
+        }
+        XFreeFontNames(nameListOrig);
+        return NULL;
     }
 #ifdef _LANG
     TkFontParseXLFD(nameList[nameIdx], &got.fa, &got.xa);
@@ -2408,54 +2323,50 @@ CanUseFallback(UnixFont * fontPtr, CONST char * faceName, int ch, SubFont ** fix
 #endif
     InitSubFont(display, fontStructPtr, 0, &subFont);
     if (FontMapLookup(&subFont, ch) == 0) {
-	/*
+        /*
 	 * E. If the font we picked cannot actually display the character,
 	 * cross out all names with the same foundry and encoding and pick
 	 * another font.
 	 */
-	hateFoundry = got.xa.foundry;
-	hateCharset = GetEncodingAlias(got.xa.charset);
-	ReleaseSubFont(display, &subFont);
+        hateFoundry = got.xa.foundry;
+        hateCharset = GetEncodingAlias(got.xa.charset);
+        ReleaseSubFont(display, &subFont);
 #ifdef _LANG
-	LangFontRank((unsigned int ) -1, ch, nameList[nameIdx],
-		     want.xa.foundry, &want.fa, want.xa.charset,
-		     got.xa.foundry, &got.fa, got.xa.charset);
+        LangFontRank((unsigned int)-1, ch, nameList[nameIdx], want.xa.foundry, &want.fa,
+                     want.xa.charset, got.xa.foundry, &got.fa, got.xa.charset);
 #endif
-	goto retry;
+        goto retry;
     }
 #ifdef _LANG
-    LangFontRank(0, ch, nameList[nameIdx],
-		 want.xa.foundry, &want.fa, want.xa.charset,
-		 got.xa.foundry, &got.fa, got.xa.charset);
+    LangFontRank(0, ch, nameList[nameIdx], want.xa.foundry, &want.fa, want.xa.charset,
+                 got.xa.foundry, &got.fa, got.xa.charset);
 #endif
-    subFont.name = ckalloc(strlen(nameList[nameIdx])+1);
+    subFont.name = ckalloc(strlen(nameList[nameIdx]) + 1);
     subFont.trigger = ch;
     if (subFont.name) {
-	strcpy(subFont.name,nameList[nameIdx]);
+        strcpy(subFont.name, nameList[nameIdx]);
     }
     if (nameList != nameListOrig) {
-	ckfree((char *) nameList);
+        ckfree((char *)nameList);
     }
     XFreeFontNames(nameListOrig);
 
     if (fontPtr->numSubFonts >= SUBFONT_SPACE) {
-	SubFont *newPtr;
+        SubFont *newPtr;
 
-	newPtr = (SubFont *) ckalloc(sizeof(SubFont) * (fontPtr->numSubFonts + 1));
-	memcpy((char *) newPtr, fontPtr->subFontArray,
-		fontPtr->numSubFonts * sizeof(SubFont));
-	if (fixSubFontPtrPtr != NULL) {
-	    register SubFont *fixSubFontPtr = *fixSubFontPtrPtr;
+        newPtr = (SubFont *)ckalloc(sizeof(SubFont) * (fontPtr->numSubFonts + 1));
+        memcpy((char *)newPtr, fontPtr->subFontArray, fontPtr->numSubFonts * sizeof(SubFont));
+        if (fixSubFontPtrPtr != NULL) {
+            register SubFont *fixSubFontPtr = *fixSubFontPtrPtr;
 
-	    if (fixSubFontPtr != &fontPtr->controlSubFont) {
-		*fixSubFontPtrPtr =
-			newPtr + (fixSubFontPtr - fontPtr->subFontArray);
-	    }
-	}
-	if (fontPtr->subFontArray != fontPtr->staticSubFonts) {
-	    ckfree((char *) fontPtr->subFontArray);
-	}
-	fontPtr->subFontArray = newPtr;
+            if (fixSubFontPtr != &fontPtr->controlSubFont) {
+                *fixSubFontPtrPtr = newPtr + (fixSubFontPtr - fontPtr->subFontArray);
+            }
+        }
+        if (fontPtr->subFontArray != fontPtr->staticSubFonts) {
+            ckfree((char *)fontPtr->subFontArray);
+        }
+        fontPtr->subFontArray = newPtr;
     }
     fontPtr->subFontArray[fontPtr->numSubFonts] = subFont;
     fontPtr->numSubFonts++;
@@ -2480,77 +2391,77 @@ CanUseFallback(UnixFont * fontPtr, CONST char * faceName, int ch, SubFont ** fix
  *---------------------------------------------------------------------------
  */
 
-static unsigned int
-RankAttributes(FontAttributes * wantPtr, FontAttributes * gotPtr, int ch, const char * name)
+static unsigned int RankAttributes(FontAttributes *wantPtr, FontAttributes *gotPtr, int ch,
+                                   const char *name)
 {
     unsigned int penalty;
 
     penalty = 0;
     if (gotPtr->xa.foundry != wantPtr->xa.foundry) {
-	penalty += 4500;
+        penalty += 4500;
     }
     if (gotPtr->fa.family != wantPtr->fa.family) {
-	penalty += 9000;
+        penalty += 9000;
     }
     if (gotPtr->fa.weight != wantPtr->fa.weight) {
-	penalty += 90;
+        penalty += 90;
     }
     if (gotPtr->fa.slant != wantPtr->fa.slant) {
-	penalty += 60;
+        penalty += 60;
     }
     if (gotPtr->xa.slant != wantPtr->xa.slant) {
-	penalty += 10;
+        penalty += 10;
     }
     if (gotPtr->xa.setwidth != wantPtr->xa.setwidth) {
-	penalty += 1000;
+        penalty += 1000;
     }
 
     if (gotPtr->fa.size == 0) {
-	/*
+        /*
 	 * A scalable font is almost always acceptable, but the
 	 * corresponding bitmapped font would be better.
 	 */
 
-	penalty += 10;
+        penalty += 10;
     } else {
-	int diff;
+        int diff;
 
-	/*
+        /*
 	 * It's worse to be too large than to be too small.
 	 */
 
-	diff = (-gotPtr->fa.size - -wantPtr->fa.size);
-	if (diff > 0) {
-	    penalty += 600;
-	} else if (diff < 0) {
-	    penalty += 150;
-	    diff = -diff;
-	}
-	penalty += 150 * diff;
+        diff = (-gotPtr->fa.size - -wantPtr->fa.size);
+        if (diff > 0) {
+            penalty += 600;
+        } else if (diff < 0) {
+            penalty += 150;
+            diff = -diff;
+        }
+        penalty += 150 * diff;
     }
     if (gotPtr->xa.charset != wantPtr->xa.charset) {
-	int i;
-	CONST char *gotAlias, *wantAlias;
+        int i;
+        CONST char *gotAlias, *wantAlias;
 
-	penalty += 65000;
-	gotAlias = GetEncodingAlias(gotPtr->xa.charset);
-	wantAlias = GetEncodingAlias(wantPtr->xa.charset);
-	if (strcmp(gotAlias, wantAlias) != 0) {
-	    penalty += 30000;
-	    for (i = 0; encodingList[i] != NULL; i++) {
-		if (strcmp(gotAlias, encodingList[i]) == 0) {
-		    penalty -= 30000;
-		    break;
-		}
-		/* Penalty increases as we go down prefered list */
-		penalty += 20000;
-	    }
-	}
+        penalty += 65000;
+        gotAlias = GetEncodingAlias(gotPtr->xa.charset);
+        wantAlias = GetEncodingAlias(wantPtr->xa.charset);
+        if (strcmp(gotAlias, wantAlias) != 0) {
+            penalty += 30000;
+            for (i = 0; encodingList[i] != NULL; i++) {
+                if (strcmp(gotAlias, encodingList[i]) == 0) {
+                    penalty -= 30000;
+                    break;
+                }
+                /* Penalty increases as we go down prefered list */
+                penalty += 20000;
+            }
+        }
     }
 #ifdef _LANG
-    penalty = LangFontRank(penalty, ch, name,
-                           wantPtr->xa.foundry,&wantPtr->fa, wantPtr->xa.charset,
-                           gotPtr->xa.foundry,&gotPtr->fa, gotPtr->xa.charset);
+    penalty =
+        LangFontRank(penalty, ch, name, wantPtr->xa.foundry, &wantPtr->fa, wantPtr->xa.charset,
+                     gotPtr->xa.foundry, &gotPtr->fa, gotPtr->xa.charset);
 #endif
     return penalty;
 }
@@ -2574,13 +2485,13 @@ RankAttributes(FontAttributes * wantPtr, FontAttributes * gotPtr, int ch, const 
  *---------------------------------------------------------------------------
  */
 
-static XFontStruct *
-GetScreenFont(Display * display, FontAttributes * wantPtr, char ** nameList, int bestIdx[2], unsigned int bestScore[2], int * indexPtr)
+static XFontStruct *GetScreenFont(Display *display, FontAttributes *wantPtr, char **nameList,
+                                  int bestIdx[2], unsigned int bestScore[2], int *indexPtr)
 {
     XFontStruct *fontStructPtr;
 
     if ((bestIdx[0] < 0) && (bestIdx[1] < 0)) {
-	return NULL;
+        return NULL;
     }
 
     /*
@@ -2592,50 +2503,48 @@ GetScreenFont(Display * display, FontAttributes * wantPtr, char ** nameList, int
      */
 
     fontStructPtr = NULL;
-    if (bestScore[1] < bestScore[0] && bestScore[1] < (unsigned int) -2) {
-	char *str, *rest;
-	char buf[256];
-	int i;
+    if (bestScore[1] < bestScore[0] && bestScore[1] < (unsigned int)-2) {
+        char *str, *rest;
+        char buf[256];
+        int i;
 
-	/*
+        /*
 	 * Fill in the desired pixel size for this font.
 	 */
 
-	tryscale:
-	str = nameList[bestIdx[1]];
-	for (i = 0; i < XLFD_PIXEL_SIZE; i++) {
-	    str = strchr(str + 1, '-');
-	}
-	rest = str;
-	for (i = XLFD_PIXEL_SIZE; i < XLFD_CHARSET; i++) {
-	    rest = strchr(rest + 1, '-');
-	}
-	*str = '\0';
-	sprintf(buf, "%.200s-%d-*-*-*-*-*%s", nameList[bestIdx[1]],
-		-wantPtr->fa.size, rest);
-	*str = '-';
-	fontStructPtr = XLoadQueryFont(display, buf);
-	if (fontStructPtr != NULL) {
-	    *indexPtr = bestIdx[1];
-	}
-	bestScore[1] = (unsigned int) -1;
+    tryscale:
+        str = nameList[bestIdx[1]];
+        for (i = 0; i < XLFD_PIXEL_SIZE; i++) {
+            str = strchr(str + 1, '-');
+        }
+        rest = str;
+        for (i = XLFD_PIXEL_SIZE; i < XLFD_CHARSET; i++) {
+            rest = strchr(rest + 1, '-');
+        }
+        *str = '\0';
+        sprintf(buf, "%.200s-%d-*-*-*-*-*%s", nameList[bestIdx[1]], -wantPtr->fa.size, rest);
+        *str = '-';
+        fontStructPtr = XLoadQueryFont(display, buf);
+        if (fontStructPtr != NULL) {
+            *indexPtr = bestIdx[1];
+        }
+        bestScore[1] = (unsigned int)-1;
     }
-    if (fontStructPtr == NULL && bestScore[0] < (unsigned int) -2) {
-	fontStructPtr = XLoadQueryFont(display, nameList[bestIdx[0]]);
-	if (fontStructPtr == NULL) {
-	    /*
+    if (fontStructPtr == NULL && bestScore[0] < (unsigned int)-2) {
+        fontStructPtr = XLoadQueryFont(display, nameList[bestIdx[0]]);
+        if (fontStructPtr == NULL) {
+            /*
 	     * This shouldn't happen because the font name is one of the
 	     * names that X gave us to use, but it does anyhow.
 	     */
 
-	    if (bestScore[1] < (unsigned int) -2) {
-		goto tryscale;
-	    }
-	    return GetSystemFont(display);
-	}
-	else {
-	    *indexPtr = bestIdx[0];
-	}
+            if (bestScore[1] < (unsigned int)-2) {
+                goto tryscale;
+            }
+            return GetSystemFont(display);
+        } else {
+            *indexPtr = bestIdx[0];
+        }
     }
     return fontStructPtr;
 }
@@ -2658,17 +2567,16 @@ GetScreenFont(Display * display, FontAttributes * wantPtr, char ** nameList, int
  *---------------------------------------------------------------------------
  */
 
-static XFontStruct *
-GetSystemFont(Display * display)
+static XFontStruct *GetSystemFont(Display *display)
 {
     XFontStruct *fontStructPtr;
 
     fontStructPtr = XLoadQueryFont(display, "fixed");
     if (fontStructPtr == NULL) {
-	fontStructPtr = XLoadQueryFont(display, "*");
-	if (fontStructPtr == NULL) {
-	    panic("TkpGetFontFromAttributes: cannot get any font");
-	}
+        fontStructPtr = XLoadQueryFont(display, "*");
+        if (fontStructPtr == NULL) {
+            panic("TkpGetFontFromAttributes: cannot get any font");
+        }
     }
     return fontStructPtr;
 }
@@ -2690,24 +2598,22 @@ GetSystemFont(Display * display)
  *---------------------------------------------------------------------------
  */
 
-static int
-GetFontAttributes(Display * display, XFontStruct * fontStructPtr, FontAttributes * faPtr)
+static int GetFontAttributes(Display *display, XFontStruct *fontStructPtr, FontAttributes *faPtr)
 {
     unsigned long value;
     char *name;
 
-    if ((XGetFontProperty(fontStructPtr, XA_FONT, &value) != False) &&
-	    (value != 0)) {
-	name = XGetAtomName(display, (Atom) value);
-	if (TkFontParseXLFD(name, &faPtr->fa, &faPtr->xa) != TCL_OK) {
-	    faPtr->fa.family = Tk_GetUid(name);
-	    faPtr->xa.foundry = Tk_GetUid("");
-	    faPtr->xa.charset = Tk_GetUid("");
-	}
-	XFree(name);
+    if ((XGetFontProperty(fontStructPtr, XA_FONT, &value) != False) && (value != 0)) {
+        name = XGetAtomName(display, (Atom)value);
+        if (TkFontParseXLFD(name, &faPtr->fa, &faPtr->xa) != TCL_OK) {
+            faPtr->fa.family = Tk_GetUid(name);
+            faPtr->xa.foundry = Tk_GetUid("");
+            faPtr->xa.charset = Tk_GetUid("");
+        }
+        XFree(name);
     } else {
-	TkInitFontAttributes(&faPtr->fa);
-	TkInitXLFDAttributes(&faPtr->xa);
+        TkInitFontAttributes(&faPtr->fa);
+        TkInitXLFDAttributes(&faPtr->xa);
     }
     /*
      * Do last ditch check for family.  It seems that some X servers can
@@ -2715,9 +2621,9 @@ GetFontAttributes(Display * display, XFontStruct * fontStructPtr, FontAttributes
      * X-Win32 5.4 is one of these.
      */
     if (faPtr->fa.family == NULL) {
-	faPtr->fa.family = Tk_GetUid("");
-	faPtr->xa.foundry = Tk_GetUid("");
-	faPtr->xa.charset = Tk_GetUid("");
+        faPtr->fa.family = Tk_GetUid("");
+        faPtr->xa.foundry = Tk_GetUid("");
+        faPtr->xa.charset = Tk_GetUid("");
     }
     return IdentifySymbolEncodings(faPtr);
 }
@@ -2740,8 +2646,7 @@ GetFontAttributes(Display * display, XFontStruct * fontStructPtr, FontAttributes
  *---------------------------------------------------------------------------
  */
 
-static char **
-ListFonts(Display * display, CONST char * faceName, int * numNamesPtr)
+static char **ListFonts(Display *display, CONST char *faceName, int *numNamesPtr)
 {
     char buf[256];
 
@@ -2749,24 +2654,23 @@ ListFonts(Display * display, CONST char * faceName, int * numNamesPtr)
     return XListFonts(display, buf, 10000, numNamesPtr);
 }
 
-static char **
-ListFontOrAlias(Display * display, CONST char * faceName, int * numNamesPtr)
+static char **ListFontOrAlias(Display *display, CONST char *faceName, int *numNamesPtr)
 {
     char **nameList, **aliases;
     int i;
 
     nameList = ListFonts(display, faceName, numNamesPtr);
     if (nameList != NULL) {
-	return nameList;
+        return nameList;
     }
     aliases = TkFontGetAliasList(faceName);
     if (aliases != NULL) {
-	for (i = 0; aliases[i] != NULL; i++) {
-	    nameList = ListFonts(display, aliases[i], numNamesPtr);
-	    if (nameList != NULL) {
-		return nameList;
-	    }
-	}
+        for (i = 0; aliases[i] != NULL; i++) {
+            nameList = ListFonts(display, aliases[i], numNamesPtr);
+            if (nameList != NULL) {
+                return nameList;
+            }
+        }
     }
     *numNamesPtr = 0;
     return NULL;
@@ -2797,25 +2701,24 @@ ListFontOrAlias(Display * display, CONST char * faceName, int * numNamesPtr)
  *---------------------------------------------------------------------------
  */
 
-static int
-IdentifySymbolEncodings(FontAttributes * faPtr)
+static int IdentifySymbolEncodings(FontAttributes *faPtr)
 {
     int i, j;
     char **aliases, **symbolClass;
 
     symbolClass = TkFontGetSymbolClass();
     for (i = 0; symbolClass[i] != NULL; i++) {
-	if (strcasecmp(faPtr->fa.family, symbolClass[i]) == 0) {
-	    faPtr->xa.charset = Tk_GetUid(GetEncodingAlias(symbolClass[i]));
-	    return 1;
-	}
-	aliases = TkFontGetAliasList(symbolClass[i]);
-	for (j = 0; (aliases != NULL) && (aliases[j] != NULL); j++) {
-	    if (strcasecmp(faPtr->fa.family, aliases[j]) == 0) {
-		faPtr->xa.charset = Tk_GetUid(GetEncodingAlias(aliases[j]));
-		return 1;
-	    }
-	}
+        if (strcasecmp(faPtr->fa.family, symbolClass[i]) == 0) {
+            faPtr->xa.charset = Tk_GetUid(GetEncodingAlias(symbolClass[i]));
+            return 1;
+        }
+        aliases = TkFontGetAliasList(symbolClass[i]);
+        for (j = 0; (aliases != NULL) && (aliases[j] != NULL); j++) {
+            if (strcasecmp(faPtr->fa.family, aliases[j]) == 0) {
+                faPtr->xa.charset = Tk_GetUid(GetEncodingAlias(aliases[j]));
+                return 1;
+            }
+        }
     }
     return 0;
 }
@@ -2840,16 +2743,15 @@ IdentifySymbolEncodings(FontAttributes * faPtr)
  *---------------------------------------------------------------------------
  */
 
-static CONST char *
-GetEncodingAlias(CONST char * name)
+static CONST char *GetEncodingAlias(CONST char *name)
 {
     EncodingAlias *aliasPtr;
 
-    for (aliasPtr = encodingAliases; aliasPtr->aliasPattern != NULL; ) {
-	if (Tcl_StringMatch((char *) name, aliasPtr->aliasPattern)) {
-	    return aliasPtr->realName;
-	}
-	aliasPtr++;
+    for (aliasPtr = encodingAliases; aliasPtr->aliasPattern != NULL;) {
+        if (Tcl_StringMatch((char *)name, aliasPtr->aliasPattern)) {
+            return aliasPtr->realName;
+        }
+        aliasPtr++;
     }
     return name;
 }

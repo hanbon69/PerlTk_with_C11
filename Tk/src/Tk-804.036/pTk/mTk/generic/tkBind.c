@@ -25,7 +25,6 @@
 #include "tkUnixInt.h"
 #endif
 
-
 /*
  * File structure:
  *
@@ -46,16 +45,15 @@
  * Non-package-specific helpers.
  */
 
-
 /*
  * The following union is used to hold the detail information from an
  * XEvent (including Tk's XVirtualEvent extension).
  */
 typedef union {
-    KeySym	keySym;	    /* KeySym that corresponds to xkey.keycode. */
-    int		button;	    /* Button that was pressed (xbutton.button). */
-    Tk_Uid	name;	    /* Tk_Uid of virtual event. */
-    ClientData	clientData; /* Used when type of Detail is unknown, and to
+    KeySym keySym;         /* KeySym that corresponds to xkey.keycode. */
+    int button;            /* Button that was pressed (xbutton.button). */
+    Tk_Uid name;           /* Tk_Uid of virtual event. */
+    ClientData clientData; /* Used when type of Detail is unknown, and to
 			     * ensure that all bytes of Detail are initialized
 			     * when this structure is used in a hash key. */
 } Detail;
@@ -85,24 +83,24 @@ typedef union {
 
 #define EVENT_BUFFER_SIZE 30
 typedef struct BindingTable {
-    XEvent eventRing[EVENT_BUFFER_SIZE];/* Circular queue of recent events
+    XEvent eventRing[EVENT_BUFFER_SIZE];  /* Circular queue of recent events
 					 * (higher indices are for more recent
 					 * events). */
-    Detail detailRing[EVENT_BUFFER_SIZE];/* "Detail" information (keySym,
+    Detail detailRing[EVENT_BUFFER_SIZE]; /* "Detail" information (keySym,
 					 * button, Tk_Uid, or 0) for each
 					 * entry in eventRing. */
-    int curEvent;			/* Index in eventRing of most recent
+    int curEvent;                         /* Index in eventRing of most recent
 					 * event.  Newer events have higher
 					 * indices. */
-    Tcl_HashTable patternTable;		/* Used to map from an event to a
+    Tcl_HashTable patternTable;           /* Used to map from an event to a
 					 * list of patterns that may match that
 					 * event.  Keys are PatternTableKey
 					 * structs, values are (PatSeq *). */
-    Tcl_HashTable objectTable;		/* Used to map from an object to a
+    Tcl_HashTable objectTable;            /* Used to map from an object to a
 					 * list of patterns associated with
 					 * that object.  Keys are ClientData,
 					 * values are (PatSeq *). */
-    Tcl_Interp *interp;			/* Interpreter in which commands are
+    Tcl_Interp *interp;                   /* Interpreter in which commands are
 					 * executed. */
 } BindingTable;
 
@@ -120,11 +118,11 @@ typedef struct BindingTable {
  */
 
 typedef struct VirtualEventTable {
-    Tcl_HashTable patternTable;     /* Used to map from a physical event to
+    Tcl_HashTable patternTable; /* Used to map from a physical event to
 				     * a list of patterns that may match that
 				     * event.  Keys are PatternTableKey
 				     * structs, values are (PatSeq *). */
-    Tcl_HashTable nameTable;	    /* Used to map a virtual event name to
+    Tcl_HashTable nameTable;    /* Used to map a virtual event name to
 				     * the array of physical events that can
 				     * trigger it.  Keys are the Tk_Uid names
 				     * of the virtual events, values are
@@ -147,12 +145,12 @@ typedef struct VirtualEventTable {
  * binding tables and virtual event tables.
  */
 typedef struct PatternTableKey {
-    ClientData object;		/* For binding table, identifies the binding
+    ClientData object; /* For binding table, identifies the binding
 				 * tag of the object (or class of objects)
 				 * relative to which the event occurred.
 				 * For virtual event table, always NULL. */
-    int type;			/* Type of event (from X). */
-    Detail detail;		/* Additional information, such as keysym,
+    int type;          /* Type of event (from X). */
+    Detail detail;     /* Additional information, such as keysym,
 				 * button, Tk_Uid, or 0 if nothing
 				 * additional. */
 } PatternTableKey;
@@ -163,11 +161,11 @@ typedef struct PatternTableKey {
  */
 
 typedef struct Pattern {
-    int eventType;		/* Type of X event, e.g. ButtonPress. */
-    int needMods;		/* Mask of modifiers that must be
+    int eventType; /* Type of X event, e.g. ButtonPress. */
+    int needMods;  /* Mask of modifiers that must be
 				 * present (0 means no modifiers are
 				 * required). */
-    Detail detail;		/* Additional information that must
+    Detail detail; /* Additional information that must
 				 * match event.  Normally this is 0,
 				 * meaning no additional information
 				 * must match.  For KeyPress and
@@ -200,45 +198,45 @@ typedef struct Pattern {
  */
 
 typedef struct PatSeq {
-    int numPats;		/* Number of patterns in sequence (usually
+    int numPats;                 /* Number of patterns in sequence (usually
 				 * 1). */
-    TkBindEvalProc *eventProc;	/* The procedure that will be invoked on
+    TkBindEvalProc *eventProc;   /* The procedure that will be invoked on
 				 * the clientData when this pattern sequence
 				 * matches. */
-    TkBindFreeProc *freeProc;	/* The procedure that will be invoked to
+    TkBindFreeProc *freeProc;    /* The procedure that will be invoked to
 				 * release the clientData when this pattern
 				 * sequence is freed. */
-    ClientData clientData;	/* Arbitray data passed to eventProc and
+    ClientData clientData;       /* Arbitray data passed to eventProc and
 				 * freeProc when sequence matches. */
-    int flags;			/* Miscellaneous flag values; see below for
+    int flags;                   /* Miscellaneous flag values; see below for
 				 * definitions. */
-    int refCount;		/* Number of times that this binding is in
+    int refCount;                /* Number of times that this binding is in
 				 * the midst of executing.  If greater than 1,
 				 * then a recursive invocation is happening.
 				 * Only when this is zero can the binding
 				 * actually be freed. */
-    struct PatSeq *nextSeqPtr;  /* Next in list of all pattern sequences
+    struct PatSeq *nextSeqPtr;   /* Next in list of all pattern sequences
 				 * that have the same initial pattern.  NULL
 				 * means end of list. */
-    Tcl_HashEntry *hPtr;	/* Pointer to hash table entry for the
+    Tcl_HashEntry *hPtr;         /* Pointer to hash table entry for the
 				 * initial pattern.  This is the head of the
 				 * list of which nextSeqPtr forms a part. */
-    struct VirtualOwners *voPtr;/* In a binding table, always NULL.  In a
+    struct VirtualOwners *voPtr; /* In a binding table, always NULL.  In a
 				 * virtual event table, identifies the array
 				 * of virtual events that can be triggered by
 				 * this event. */
-    struct PatSeq *nextObjPtr;  /* In a binding table, next in list of all
+    struct PatSeq *nextObjPtr;   /* In a binding table, next in list of all
 				 * pattern sequences for the same object (NULL
 				 * for end of list).  Needed to implement
 				 * Tk_DeleteAllBindings.  In a virtual event
 				 * table, always NULL. */
-    Pattern pats[1];		/* Array of "numPats" patterns.  Only one
+    Pattern pats[1];             /* Array of "numPats" patterns.  Only one
 				 * element is declared here but in actuality
 				 * enough space will be allocated for "numPats"
 				 * patterns.  To match, pats[0] must match
 				 * event n, pats[1] must match event n-1, etc.
 				 */
-    ClientData object;		/* Identifies object with which event is
+    ClientData object;           /* Identifies object with which event is
 				 * associated (e.g. window). */
 } PatSeq;
 
@@ -258,17 +256,16 @@ typedef struct PatSeq {
  *			skipped if set.
  */
 
-#define PAT_NEARBY		0x1
-#define MARKED_DELETED		0x2
+#define PAT_NEARBY 0x1
+#define MARKED_DELETED 0x2
 
 /*
  * Constants that define how close together two events must be
  * in milliseconds or pixels to meet the PAT_NEARBY constraint:
  */
 
-#define NEARBY_PIXELS		5
-#define NEARBY_MS		500
-
+#define NEARBY_PIXELS 5
+#define NEARBY_MS 500
 
 /*
  * The following structure keeps track of all the virtual events that are
@@ -277,8 +274,8 @@ typedef struct PatSeq {
  */
 
 typedef struct VirtualOwners {
-    int numOwners;		    /* Number of virtual events to trigger. */
-    Tcl_HashEntry *owners[1];	    /* Array of pointers to entries in
+    int numOwners;            /* Number of virtual events to trigger. */
+    Tcl_HashEntry *owners[1]; /* Array of pointers to entries in
 				     * nameTable.  Enough space will
 				     * actually be allocated for numOwners
 				     * hash entries. */
@@ -290,8 +287,8 @@ typedef struct VirtualOwners {
  * trigger it.
  */
 typedef struct PhysicalsOwned {
-    int numOwned;		    /* Number of physical events owned. */
-    PatSeq *patSeqs[1];		    /* Array of pointers to physical event
+    int numOwned;       /* Number of physical events owned. */
+    PatSeq *patSeqs[1]; /* Array of pointers to physical event
 				     * patterns.  Enough space will actually
 				     * be allocated to hold numOwned. */
 } PhysicalsOwned;
@@ -305,10 +302,10 @@ typedef struct PhysicalsOwned {
  */
 
 typedef struct {
-    TkDisplay *curDispPtr;	/* Display for last binding command invoked
+    TkDisplay *curDispPtr; /* Display for last binding command invoked
 				 * in this application. */
-    int curScreenIndex;		/* Index of screen for last binding command. */
-    int bindingDepth;		/* Number of active instances of Tk_BindEvent
+    int curScreenIndex;    /* Index of screen for last binding command. */
+    int bindingDepth;      /* Number of active instances of Tk_BindEvent
 				 * in this application. */
 } ScreenInfo;
 
@@ -322,14 +319,14 @@ typedef struct {
 
 typedef struct PendingBinding {
     struct PendingBinding *nextPtr;
-				/* Next in chain of pending bindings, in
+    /* Next in chain of pending bindings, in
 				 * case a recursive binding evaluation is in
 				 * progress. */
-    Tk_Window tkwin;		/* The window that the following bindings
+    Tk_Window tkwin;       /* The window that the following bindings
 				 * depend upon. */
-    int deleted;		/* Set to non-zero by window cleanup code
+    int deleted;           /* Set to non-zero by window cleanup code
 				 * if tkwin is deleted. */
-    PatSeq *matchArray[5];	/* Array of pending C bindings.  The actual
+    PatSeq *matchArray[5]; /* Array of pending C bindings.  The actual
 				 * size of this depends on how many C bindings
 				 * matched the event passed to Tk_BindEvent.
 				 * THIS FIELD MUST BE THE LAST IN THE
@@ -343,15 +340,15 @@ typedef struct PendingBinding {
 
 typedef struct BindInfo {
     VirtualEventTable virtualEventTable;
-				/* The virtual events that exist in this
+    /* The virtual events that exist in this
 				 * interpreter. */
-    ScreenInfo screenInfo;	/* Keeps track of the current display and
+    ScreenInfo screenInfo;       /* Keeps track of the current display and
 				 * screen, so it can be restored after
 				 * a binding has executed. */
-    PendingBinding *pendingList;/* The list of pending C bindings, kept in
+    PendingBinding *pendingList; /* The list of pending C bindings, kept in
 				 * case a C or Tcl binding causes the target
 				 * window to be deleted. */
-    int deleted;		/* 1 the application has been deleted but
+    int deleted;                 /* 1 the application has been deleted but
 				 * the structure has been preserved. */
 } BindInfo;
 
@@ -368,18 +365,18 @@ typedef struct BindInfo {
 
 #ifdef REDO_KEYSYM_LOOKUP
 typedef struct {
-    char *name;				/* Name of keysym. */
-    KeySym value;			/* Numeric identifier for keysym. */
+    char *name;   /* Name of keysym. */
+    KeySym value; /* Numeric identifier for keysym. */
 } KeySymInfo;
 static KeySymInfo keyArray[] = {
 #ifndef lint
 #include "ks_names.h"
 #endif
-    {(char *) NULL, 0}
+    { (char *)NULL, 0 }
 };
-static Tcl_HashTable keySymTable;	/* keyArray hashed by keysym value. */
-static Tcl_HashTable nameTable;		/* keyArray hashed by keysym name. */
-#endif /* REDO_KEYSYM_LOOKUP */
+static Tcl_HashTable keySymTable; /* keyArray hashed by keysym value. */
+static Tcl_HashTable nameTable;   /* keyArray hashed by keysym name. */
+#endif                            /* REDO_KEYSYM_LOOKUP */
 
 /*
  * Set to non-zero when the package-wide static variables have been
@@ -397,9 +394,9 @@ TCL_DECLARE_MUTEX(bindMutex)
  */
 
 typedef struct {
-    char *name;			/* Name of modifier. */
-    int mask;			/* Button/modifier mask value,							 * such as Button1Mask. */
-    int flags;			/* Various flags;  see below for
+    char *name; /* Name of modifier. */
+    int mask;   /* Button/modifier mask value,							 * such as Button1Mask. */
+    int flags;  /* Various flags;  see below for
 				 * definitions. */
 } ModInfo;
 
@@ -415,46 +412,44 @@ typedef struct {
  * MULT_CLICKS -	Combination of all of above.
  */
 
-#define DOUBLE		1
-#define TRIPLE		2
-#define QUADRUPLE	4
-#define MULT_CLICKS	7
+#define DOUBLE 1
+#define TRIPLE 2
+#define QUADRUPLE 4
+#define MULT_CLICKS 7
 
-static ModInfo modArray[] = {
-    {"Control",		ControlMask,	0},
-    {"Shift",		ShiftMask,	0},
-    {"Lock",		LockMask,	0},
-    {"Meta",		META_MASK,	0},
-    {"M",		META_MASK,	0},
-    {"Alt",		ALT_MASK,	0},
-    {"B1",		Button1Mask,	0},
-    {"Button1",		Button1Mask,	0},
-    {"B2",		Button2Mask,	0},
-    {"Button2",		Button2Mask,	0},
-    {"B3",		Button3Mask,	0},
-    {"Button3",		Button3Mask,	0},
-    {"B4",		Button4Mask,	0},
-    {"Button4",		Button4Mask,	0},
-    {"B5",		Button5Mask,	0},
-    {"Button5",		Button5Mask,	0},
-    {"Mod1",		Mod1Mask,	0},
-    {"M1",		Mod1Mask,	0},
-    {"Command",		Mod1Mask,	0},
-    {"Mod2",		Mod2Mask,	0},
-    {"M2",		Mod2Mask,	0},
-    {"Option",		Mod2Mask,	0},
-    {"Mod3",		Mod3Mask,	0},
-    {"M3",		Mod3Mask,	0},
-    {"Mod4",		Mod4Mask,	0},
-    {"M4",		Mod4Mask,	0},
-    {"Mod5",		Mod5Mask,	0},
-    {"M5",		Mod5Mask,	0},
-    {"Double",		0,		DOUBLE},
-    {"Triple",		0,		TRIPLE},
-    {"Quadruple",	0,		QUADRUPLE},
-    {"Any",		0,		0},	/* Ignored: historical relic. */
-    {NULL,		0,		0}
-};
+static ModInfo modArray[] = { { "Control", ControlMask, 0 },
+                              { "Shift", ShiftMask, 0 },
+                              { "Lock", LockMask, 0 },
+                              { "Meta", META_MASK, 0 },
+                              { "M", META_MASK, 0 },
+                              { "Alt", ALT_MASK, 0 },
+                              { "B1", Button1Mask, 0 },
+                              { "Button1", Button1Mask, 0 },
+                              { "B2", Button2Mask, 0 },
+                              { "Button2", Button2Mask, 0 },
+                              { "B3", Button3Mask, 0 },
+                              { "Button3", Button3Mask, 0 },
+                              { "B4", Button4Mask, 0 },
+                              { "Button4", Button4Mask, 0 },
+                              { "B5", Button5Mask, 0 },
+                              { "Button5", Button5Mask, 0 },
+                              { "Mod1", Mod1Mask, 0 },
+                              { "M1", Mod1Mask, 0 },
+                              { "Command", Mod1Mask, 0 },
+                              { "Mod2", Mod2Mask, 0 },
+                              { "M2", Mod2Mask, 0 },
+                              { "Option", Mod2Mask, 0 },
+                              { "Mod3", Mod3Mask, 0 },
+                              { "M3", Mod3Mask, 0 },
+                              { "Mod4", Mod4Mask, 0 },
+                              { "M4", Mod4Mask, 0 },
+                              { "Mod5", Mod5Mask, 0 },
+                              { "M5", Mod5Mask, 0 },
+                              { "Double", 0, DOUBLE },
+                              { "Triple", 0, TRIPLE },
+                              { "Quadruple", 0, QUADRUPLE },
+                              { "Any", 0, 0 }, /* Ignored: historical relic. */
+                              { NULL, 0, 0 } };
 static Tcl_HashTable modTable;
 
 /*
@@ -465,10 +460,10 @@ static Tcl_HashTable modTable;
  */
 
 typedef struct {
-    char *name;			/* Name of event. */
-    int type;			/* Event type for X, such as
+    char *name;    /* Name of event. */
+    int type;      /* Event type for X, such as
 				 * ButtonPress. */
-    int eventMask;		/* Mask bits (for XSelectInput)
+    int eventMask; /* Mask bits (for XSelectInput)
 				 * for this event type. */
 } EventInfo;
 
@@ -481,39 +476,37 @@ typedef struct {
  */
 
 static EventInfo eventArray[] = {
-    {"Key",		KeyPress,		KeyPressMask},
-    {"KeyPress",	KeyPress,		KeyPressMask},
-    {"KeyRelease",	KeyRelease,		KeyPressMask|KeyReleaseMask},
-    {"Button",		ButtonPress,		ButtonPressMask},
-    {"ButtonPress",	ButtonPress,		ButtonPressMask},
-    {"ButtonRelease",	ButtonRelease,
-	    ButtonPressMask|ButtonReleaseMask},
-    {"Motion",		MotionNotify,
-	    ButtonPressMask|PointerMotionMask},
-    {"Enter",		EnterNotify,		EnterWindowMask},
-    {"Leave",		LeaveNotify,		LeaveWindowMask},
-    {"FocusIn",		FocusIn,		FocusChangeMask},
-    {"FocusOut",	FocusOut,		FocusChangeMask},
-    {"Expose",		Expose,			ExposureMask},
-    {"Visibility",	VisibilityNotify,	VisibilityChangeMask},
-    {"Destroy",		DestroyNotify,		StructureNotifyMask},
-    {"Unmap",		UnmapNotify,		StructureNotifyMask},
-    {"Map",		MapNotify,		StructureNotifyMask},
-    {"Reparent",	ReparentNotify,		StructureNotifyMask},
-    {"Configure",	ConfigureNotify,	StructureNotifyMask},
-    {"Gravity",		GravityNotify,		StructureNotifyMask},
-    {"Circulate",	CirculateNotify,	StructureNotifyMask},
-    {"Property",	PropertyNotify,		PropertyChangeMask},
-    {"Colormap",	ColormapNotify,		ColormapChangeMask},
-    {"Activate",	ActivateNotify,		ActivateMask},
-    {"Deactivate",	DeactivateNotify,	ActivateMask},
-    {"MouseWheel",	MouseWheelEvent,	MouseWheelMask},
-    {"CirculateRequest", CirculateRequest,	SubstructureRedirectMask},
-    {"ConfigureRequest", ConfigureRequest,	SubstructureRedirectMask},
-    {"Create",		CreateNotify,		SubstructureNotifyMask},
-    {"MapRequest",	MapRequest,             SubstructureRedirectMask},
-    {"ResizeRequest",	ResizeRequest,		ResizeRedirectMask},
-    {(char *) NULL,	0,			0}
+    { "Key", KeyPress, KeyPressMask },
+    { "KeyPress", KeyPress, KeyPressMask },
+    { "KeyRelease", KeyRelease, KeyPressMask | KeyReleaseMask },
+    { "Button", ButtonPress, ButtonPressMask },
+    { "ButtonPress", ButtonPress, ButtonPressMask },
+    { "ButtonRelease", ButtonRelease, ButtonPressMask | ButtonReleaseMask },
+    { "Motion", MotionNotify, ButtonPressMask | PointerMotionMask },
+    { "Enter", EnterNotify, EnterWindowMask },
+    { "Leave", LeaveNotify, LeaveWindowMask },
+    { "FocusIn", FocusIn, FocusChangeMask },
+    { "FocusOut", FocusOut, FocusChangeMask },
+    { "Expose", Expose, ExposureMask },
+    { "Visibility", VisibilityNotify, VisibilityChangeMask },
+    { "Destroy", DestroyNotify, StructureNotifyMask },
+    { "Unmap", UnmapNotify, StructureNotifyMask },
+    { "Map", MapNotify, StructureNotifyMask },
+    { "Reparent", ReparentNotify, StructureNotifyMask },
+    { "Configure", ConfigureNotify, StructureNotifyMask },
+    { "Gravity", GravityNotify, StructureNotifyMask },
+    { "Circulate", CirculateNotify, StructureNotifyMask },
+    { "Property", PropertyNotify, PropertyChangeMask },
+    { "Colormap", ColormapNotify, ColormapChangeMask },
+    { "Activate", ActivateNotify, ActivateMask },
+    { "Deactivate", DeactivateNotify, ActivateMask },
+    { "MouseWheel", MouseWheelEvent, MouseWheelMask },
+    { "CirculateRequest", CirculateRequest, SubstructureRedirectMask },
+    { "ConfigureRequest", ConfigureRequest, SubstructureRedirectMask },
+    { "Create", CreateNotify, SubstructureNotifyMask },
+    { "MapRequest", MapRequest, SubstructureRedirectMask },
+    { "ResizeRequest", ResizeRequest, ResizeRedirectMask },
+    { (char *)NULL, 0, 0 }
 };
 static Tcl_HashTable eventTable;
 
@@ -525,114 +518,112 @@ static Tcl_HashTable eventTable;
  * out quickly where to extract information from events.
  */
 
-#define KEY			0x1
-#define BUTTON			0x2
-#define MOTION			0x4
-#define CROSSING		0x8
-#define FOCUS			0x10
-#define EXPOSE			0x20
-#define VISIBILITY		0x40
-#define CREATE			0x80
-#define DESTROY			0x100
-#define UNMAP			0x200
-#define MAP			0x400
-#define REPARENT		0x800
-#define CONFIG			0x1000
-#define GRAVITY			0x2000
-#define CIRC			0x4000
-#define PROP			0x8000
-#define COLORMAP		0x10000
-#define VIRTUAL			0x20000
-#define ACTIVATE		0x40000
-#define	MAPREQ			0x80000
-#define	CONFIGREQ		0x100000
-#define	RESIZEREQ		0x200000
-#define CIRCREQ			0x400000
+#define KEY 0x1
+#define BUTTON 0x2
+#define MOTION 0x4
+#define CROSSING 0x8
+#define FOCUS 0x10
+#define EXPOSE 0x20
+#define VISIBILITY 0x40
+#define CREATE 0x80
+#define DESTROY 0x100
+#define UNMAP 0x200
+#define MAP 0x400
+#define REPARENT 0x800
+#define CONFIG 0x1000
+#define GRAVITY 0x2000
+#define CIRC 0x4000
+#define PROP 0x8000
+#define COLORMAP 0x10000
+#define VIRTUAL 0x20000
+#define ACTIVATE 0x40000
+#define MAPREQ 0x80000
+#define CONFIGREQ 0x100000
+#define RESIZEREQ 0x200000
+#define CIRCREQ 0x400000
 
-char *eventTypeName[TK_LASTEVENT] = {
-   NULL,
-   NULL,
-   "KeyPress",
-   "KeyRelease",
-   "ButtonPress",
-   "ButtonRelease",
-   "MotionNotify",
-   "EnterNotify",
-   "LeaveNotify",
-   "FocusIn",
-   "FocusOut",
-   "KeymapNotify",
-   "Expose",
-   "GraphicsExpose",
-   "NoExpose",
-   "VisibilityNotify",
-   "CreateNotify",
-   "DestroyNotify",
-   "UnmapNotify",
-   "MapNotify",
-   "MapRequest",
-   "ReparentNotify",
-   "ConfigureNotify",
-   "ConfigureRequest",
-   "GravityNotify",
-   "ResizeRequest",
-   "CirculateNotify",
-   "CirculateRequest",
-   "PropertyNotify",
-   "SelectionClear",
-   "SelectionRequest",
-   "SelectionNotify",
-   "ColormapNotify",
-   "ClientMessage",
-   "MappingNotify",
-   "VirtualEvent",
-   "Activate",
-   "Deactivate"
-};
+char *eventTypeName[TK_LASTEVENT] = { NULL,
+                                      NULL,
+                                      "KeyPress",
+                                      "KeyRelease",
+                                      "ButtonPress",
+                                      "ButtonRelease",
+                                      "MotionNotify",
+                                      "EnterNotify",
+                                      "LeaveNotify",
+                                      "FocusIn",
+                                      "FocusOut",
+                                      "KeymapNotify",
+                                      "Expose",
+                                      "GraphicsExpose",
+                                      "NoExpose",
+                                      "VisibilityNotify",
+                                      "CreateNotify",
+                                      "DestroyNotify",
+                                      "UnmapNotify",
+                                      "MapNotify",
+                                      "MapRequest",
+                                      "ReparentNotify",
+                                      "ConfigureNotify",
+                                      "ConfigureRequest",
+                                      "GravityNotify",
+                                      "ResizeRequest",
+                                      "CirculateNotify",
+                                      "CirculateRequest",
+                                      "PropertyNotify",
+                                      "SelectionClear",
+                                      "SelectionRequest",
+                                      "SelectionNotify",
+                                      "ColormapNotify",
+                                      "ClientMessage",
+                                      "MappingNotify",
+                                      "VirtualEvent",
+                                      "Activate",
+                                      "Deactivate" };
 
-#define KEY_BUTTON_MOTION_VIRTUAL	(KEY|BUTTON|MOTION|VIRTUAL)
-#define KEY_BUTTON_MOTION_CROSSING	(KEY|BUTTON|MOTION|CROSSING|VIRTUAL)
+#define KEY_BUTTON_MOTION_VIRTUAL (KEY | BUTTON | MOTION | VIRTUAL)
+#define KEY_BUTTON_MOTION_CROSSING (KEY | BUTTON | MOTION | CROSSING | VIRTUAL)
 
 static int flagArray[TK_LASTEVENT] = {
-   /* Not used */		0,
-   /* Not used */		0,
-   /* KeyPress */		KEY,
-   /* KeyRelease */		KEY,
-   /* ButtonPress */		BUTTON,
-   /* ButtonRelease */		BUTTON,
-   /* MotionNotify */		MOTION,
-   /* EnterNotify */		CROSSING,
-   /* LeaveNotify */		CROSSING,
-   /* FocusIn */		FOCUS,
-   /* FocusOut */		FOCUS,
-   /* KeymapNotify */		0,
-   /* Expose */			EXPOSE,
-   /* GraphicsExpose */		EXPOSE,
-   /* NoExpose */		0,
-   /* VisibilityNotify */	VISIBILITY,
-   /* CreateNotify */		CREATE,
-   /* DestroyNotify */		DESTROY,
-   /* UnmapNotify */		UNMAP,
-   /* MapNotify */		MAP,
-   /* MapRequest */		MAPREQ,
-   /* ReparentNotify */		REPARENT,
-   /* ConfigureNotify */	CONFIG,
-   /* ConfigureRequest */	CONFIGREQ,
-   /* GravityNotify */		GRAVITY,
-   /* ResizeRequest */		RESIZEREQ,
-   /* CirculateNotify */	CIRC,
-   /* CirculateRequest */	0,
-   /* PropertyNotify */		PROP,
-   /* SelectionClear */		0,
-   /* SelectionRequest */	0,
-   /* SelectionNotify */	0,
-   /* ColormapNotify */		COLORMAP,
-   /* ClientMessage */		0,
-   /* MappingNotify */		0,
-   /* VirtualEvent */		VIRTUAL,
-   /* Activate */		ACTIVATE,
-   /* Deactivate */		ACTIVATE,
-   /* MouseWheel */		KEY
+    /* Not used */ 0,
+    /* Not used */ 0,
+    /* KeyPress */ KEY,
+    /* KeyRelease */ KEY,
+    /* ButtonPress */ BUTTON,
+    /* ButtonRelease */ BUTTON,
+    /* MotionNotify */ MOTION,
+    /* EnterNotify */ CROSSING,
+    /* LeaveNotify */ CROSSING,
+    /* FocusIn */ FOCUS,
+    /* FocusOut */ FOCUS,
+    /* KeymapNotify */ 0,
+    /* Expose */ EXPOSE,
+    /* GraphicsExpose */ EXPOSE,
+    /* NoExpose */ 0,
+    /* VisibilityNotify */ VISIBILITY,
+    /* CreateNotify */ CREATE,
+    /* DestroyNotify */ DESTROY,
+    /* UnmapNotify */ UNMAP,
+    /* MapNotify */ MAP,
+    /* MapRequest */ MAPREQ,
+    /* ReparentNotify */ REPARENT,
+    /* ConfigureNotify */ CONFIG,
+    /* ConfigureRequest */ CONFIGREQ,
+    /* GravityNotify */ GRAVITY,
+    /* ResizeRequest */ RESIZEREQ,
+    /* CirculateNotify */ CIRC,
+    /* CirculateRequest */ 0,
+    /* PropertyNotify */ PROP,
+    /* SelectionClear */ 0,
+    /* SelectionRequest */ 0,
+    /* SelectionNotify */ 0,
+    /* ColormapNotify */ COLORMAP,
+    /* ClientMessage */ 0,
+    /* MappingNotify */ 0,
+    /* VirtualEvent */ VIRTUAL,
+    /* Activate */ ACTIVATE,
+    /* Deactivate */ ACTIVATE,
+    /* MouseWheel */ KEY
 };
 
 /*
@@ -641,13 +632,11 @@ static int flagArray[TK_LASTEVENT] = {
  * location.
  */
 
-static TkStateMap queuePosition[] = {
-    {-1,			"now"},
-    {TCL_QUEUE_HEAD,		"head"},
-    {TCL_QUEUE_MARK,		"mark"},
-    {TCL_QUEUE_TAIL,		"tail"},
-    {-2,			NULL}
-};
+static TkStateMap queuePosition[] = { { -1, "now" },
+                                      { TCL_QUEUE_HEAD, "head" },
+                                      { TCL_QUEUE_MARK, "mark" },
+                                      { TCL_QUEUE_TAIL, "tail" },
+                                      { -2, NULL } };
 
 /*
  * The following tables are used as a two-way map between X's internal
@@ -656,54 +645,39 @@ static TkStateMap queuePosition[] = {
  * when providing data from an XEvent to the user.
  */
 
-static TkStateMap notifyMode[] = {
-    {NotifyNormal,		"NotifyNormal"},
-    {NotifyGrab,		"NotifyGrab"},
-    {NotifyUngrab,		"NotifyUngrab"},
-    {NotifyWhileGrabbed,	"NotifyWhileGrabbed"},
-    {-1, NULL}
-};
+static TkStateMap notifyMode[] = { { NotifyNormal, "NotifyNormal" },
+                                   { NotifyGrab, "NotifyGrab" },
+                                   { NotifyUngrab, "NotifyUngrab" },
+                                   { NotifyWhileGrabbed, "NotifyWhileGrabbed" },
+                                   { -1, NULL } };
 
-static TkStateMap notifyDetail[] = {
-    {NotifyAncestor,		"NotifyAncestor"},
-    {NotifyVirtual,		"NotifyVirtual"},
-    {NotifyInferior,		"NotifyInferior"},
-    {NotifyNonlinear,		"NotifyNonlinear"},
-    {NotifyNonlinearVirtual,	"NotifyNonlinearVirtual"},
-    {NotifyPointer,		"NotifyPointer"},
-    {NotifyPointerRoot,		"NotifyPointerRoot"},
-    {NotifyDetailNone,		"NotifyDetailNone"},
-    {-1, NULL}
-};
+static TkStateMap notifyDetail[] = { { NotifyAncestor, "NotifyAncestor" },
+                                     { NotifyVirtual, "NotifyVirtual" },
+                                     { NotifyInferior, "NotifyInferior" },
+                                     { NotifyNonlinear, "NotifyNonlinear" },
+                                     { NotifyNonlinearVirtual, "NotifyNonlinearVirtual" },
+                                     { NotifyPointer, "NotifyPointer" },
+                                     { NotifyPointerRoot, "NotifyPointerRoot" },
+                                     { NotifyDetailNone, "NotifyDetailNone" },
+                                     { -1, NULL } };
 
-static TkStateMap circPlace[] = {
-    {PlaceOnTop,		"PlaceOnTop"},
-    {PlaceOnBottom,		"PlaceOnBottom"},
-    {-1, NULL}
-};
+static TkStateMap circPlace[] = { { PlaceOnTop, "PlaceOnTop" },
+                                  { PlaceOnBottom, "PlaceOnBottom" },
+                                  { -1, NULL } };
 
-static TkStateMap visNotify[] = {
-    {VisibilityUnobscured,	    "VisibilityUnobscured"},
-    {VisibilityPartiallyObscured,   "VisibilityPartiallyObscured"},
-    {VisibilityFullyObscured,	    "VisibilityFullyObscured"},
-    {-1, NULL}
-};
+static TkStateMap visNotify[] = { { VisibilityUnobscured, "VisibilityUnobscured" },
+                                  { VisibilityPartiallyObscured, "VisibilityPartiallyObscured" },
+                                  { VisibilityFullyObscured, "VisibilityFullyObscured" },
+                                  { -1, NULL } };
 
-static TkStateMap configureRequestDetail[] = {
-    {None,		"None"},
-    {Above,		"Above"},
-    {Below,		"Below"},
-    {BottomIf,		"BottomIf"},
-    {TopIf,		"TopIf"},
-    {Opposite,		"Opposite"},
-    {-1, NULL}
-};
+static TkStateMap configureRequestDetail[] = { { None, "None" },   { Above, "Above" },
+                                               { Below, "Below" }, { BottomIf, "BottomIf" },
+                                               { TopIf, "TopIf" }, { Opposite, "Opposite" },
+                                               { -1, NULL } };
 
-static TkStateMap propNotify[] = {
-    {PropertyNewValue,	"NewValue"},
-    {PropertyDelete,	"Delete"},
-    {-1, NULL}
-};
+static TkStateMap propNotify[] = { { PropertyNewValue, "NewValue" },
+                                   { PropertyDelete, "Delete" },
+                                   { -1, NULL } };
 
 /*
  * Prototypes for local procedures defined in this file:
@@ -713,46 +687,33 @@ static TkStateMap propNotify[] = {
 static void		ChangeScreen _ANSI_ARGS_((Tcl_Interp *interp,
 			    char *dispName, int screenIndex));
 #endif
-static int		CreateVirtualEvent _ANSI_ARGS_((Tcl_Interp *interp,
-			    VirtualEventTable *vetPtr, char *virtString,
-			    char *eventString));
-static int		DeleteVirtualEvent _ANSI_ARGS_((Tcl_Interp *interp,
-			    VirtualEventTable *vetPtr, char *virtString,
-			    char *eventString));
-static void		DeleteVirtualEventTable _ANSI_ARGS_((
-			    VirtualEventTable *vetPtr));
-static void		ExpandPercents _ANSI_ARGS_((TkWindow *winPtr,
-			    CONST char *before, XEvent *eventPtr, KeySym keySym,
-			    Tcl_DString *dsPtr));
-static PatSeq *		FindSequence _ANSI_ARGS_((Tcl_Interp *interp,
-			    Tcl_HashTable *patternTablePtr, ClientData object,
-			    CONST char *eventString, int create,
-			    int allowVirtual, unsigned long *maskPtr));
-static void		GetAllVirtualEvents _ANSI_ARGS_((Tcl_Interp *interp,
-			    VirtualEventTable *vetPtr));
-static char *		GetField _ANSI_ARGS_((char *p, char *copy, int size));
-static void		GetPatternString _ANSI_ARGS_((PatSeq *psPtr,
-			    Tcl_DString *dsPtr));
-static int		GetVirtualEvent _ANSI_ARGS_((Tcl_Interp *interp,
-			    VirtualEventTable *vetPtr, char *virtString));
-static Tk_Uid		GetVirtualEventUid _ANSI_ARGS_((Tcl_Interp *interp,
-			    char *virtString));
-static int		HandleEventGenerate _ANSI_ARGS_((Tcl_Interp *interp,
-			    Tk_Window mainw, int objc,
-			    Tcl_Obj *CONST objv[]));
-static void		InitVirtualEventTable _ANSI_ARGS_((
-			    VirtualEventTable *vetPtr));
-static PatSeq *		MatchPatterns _ANSI_ARGS_((TkDisplay *dispPtr,
-			    BindingTable *bindPtr, PatSeq *psPtr,
-			    PatSeq *bestPtr, ClientData *objectPtr,
-			    PatSeq **sourcePtrPtr));
-static int		NameToWindow _ANSI_ARGS_((Tcl_Interp *interp,
-			    Tk_Window main, Tcl_Obj *objPtr,
-			    Tk_Window *tkwinPtr));
-static int		ParseEventDescription _ANSI_ARGS_((Tcl_Interp *interp,
-			    CONST char **eventStringPtr, Pattern *patPtr,
-			    unsigned long *eventMaskPtr));
-static void		DoWarp _ANSI_ARGS_((ClientData clientData));
+static int CreateVirtualEvent _ANSI_ARGS_((Tcl_Interp * interp, VirtualEventTable *vetPtr,
+                                           char *virtString, char *eventString));
+static int DeleteVirtualEvent _ANSI_ARGS_((Tcl_Interp * interp, VirtualEventTable *vetPtr,
+                                           char *virtString, char *eventString));
+static void DeleteVirtualEventTable _ANSI_ARGS_((VirtualEventTable * vetPtr));
+static void ExpandPercents _ANSI_ARGS_((TkWindow * winPtr, CONST char *before, XEvent *eventPtr,
+                                        KeySym keySym, Tcl_DString *dsPtr));
+static PatSeq *FindSequence _ANSI_ARGS_((Tcl_Interp * interp, Tcl_HashTable *patternTablePtr,
+                                         ClientData object, CONST char *eventString, int create,
+                                         int allowVirtual, unsigned long *maskPtr));
+static void GetAllVirtualEvents _ANSI_ARGS_((Tcl_Interp * interp, VirtualEventTable *vetPtr));
+static char *GetField _ANSI_ARGS_((char *p, char *copy, int size));
+static void GetPatternString _ANSI_ARGS_((PatSeq * psPtr, Tcl_DString *dsPtr));
+static int GetVirtualEvent _ANSI_ARGS_((Tcl_Interp * interp, VirtualEventTable *vetPtr,
+                                        char *virtString));
+static Tk_Uid GetVirtualEventUid _ANSI_ARGS_((Tcl_Interp * interp, char *virtString));
+static int HandleEventGenerate _ANSI_ARGS_((Tcl_Interp * interp, Tk_Window mainw, int objc,
+                                            Tcl_Obj *CONST objv[]));
+static void InitVirtualEventTable _ANSI_ARGS_((VirtualEventTable * vetPtr));
+static PatSeq *MatchPatterns _ANSI_ARGS_((TkDisplay * dispPtr, BindingTable *bindPtr, PatSeq *psPtr,
+                                          PatSeq *bestPtr, ClientData *objectPtr,
+                                          PatSeq **sourcePtrPtr));
+static int NameToWindow _ANSI_ARGS_((Tcl_Interp * interp, Tk_Window main, Tcl_Obj *objPtr,
+                                     Tk_Window *tkwinPtr));
+static int ParseEventDescription _ANSI_ARGS_((Tcl_Interp * interp, CONST char **eventStringPtr,
+                                              Pattern *patPtr, unsigned long *eventMaskPtr));
+static void DoWarp _ANSI_ARGS_((ClientData clientData));
 
 /*
  * The following define is used as a short circuit for the callback
@@ -761,8 +722,7 @@ static void		DoWarp _ANSI_ARGS_((ClientData clientData));
  * with a Tcl binding before evaluation time.
  */
 
-#define EvalTclBinding	((TkBindEvalProc *) 1)
-
+#define EvalTclBinding ((TkBindEvalProc *)1)
 
 /*
  *---------------------------------------------------------------------------
@@ -783,13 +743,12 @@ static void		DoWarp _ANSI_ARGS_((ClientData clientData));
  *---------------------------------------------------------------------------
  */
 
-void
-TkBindInit(TkMainInfo * mainPtr)
+void TkBindInit(TkMainInfo *mainPtr)
 {
     BindInfo *bindInfoPtr;
 
     if (sizeof(XEvent) < sizeof(XVirtualEvent)) {
-	panic("TkBindInit: virtual events can't be supported");
+        panic("TkBindInit: virtual events can't be supported");
     }
 
     /*
@@ -800,52 +759,51 @@ TkBindInit(TkMainInfo * mainPtr)
 
     if (!initialized) {
         Tcl_MutexLock(&bindMutex);
-	if (!initialized) {
-	    Tcl_HashEntry *hPtr;
-	    ModInfo *modPtr;
-	    EventInfo *eiPtr;
-	    int dummy;
+        if (!initialized) {
+            Tcl_HashEntry *hPtr;
+            ModInfo *modPtr;
+            EventInfo *eiPtr;
+            int dummy;
 
 #ifdef REDO_KEYSYM_LOOKUP
-	    KeySymInfo *kPtr;
+            KeySymInfo *kPtr;
 
-	    Tcl_InitHashTable(&keySymTable, TCL_STRING_KEYS);
-	    Tcl_InitHashTable(&nameTable, TCL_ONE_WORD_KEYS);
-	    for (kPtr = keyArray; kPtr->name != NULL; kPtr++) {
-	        hPtr = Tcl_CreateHashEntry(&keySymTable, kPtr->name, &dummy);
-		Tcl_SetHashValue(hPtr, kPtr->value);
-		hPtr = Tcl_CreateHashEntry(&nameTable, (char *) kPtr->value,
-		        &dummy);
-		Tcl_SetHashValue(hPtr, kPtr->name);
-	    }
+            Tcl_InitHashTable(&keySymTable, TCL_STRING_KEYS);
+            Tcl_InitHashTable(&nameTable, TCL_ONE_WORD_KEYS);
+            for (kPtr = keyArray; kPtr->name != NULL; kPtr++) {
+                hPtr = Tcl_CreateHashEntry(&keySymTable, kPtr->name, &dummy);
+                Tcl_SetHashValue(hPtr, kPtr->value);
+                hPtr = Tcl_CreateHashEntry(&nameTable, (char *)kPtr->value, &dummy);
+                Tcl_SetHashValue(hPtr, kPtr->name);
+            }
 #endif /* REDO_KEYSYM_LOOKUP */
 
-	    Tcl_InitHashTable(&modTable, TCL_STRING_KEYS);
-	    for (modPtr = modArray; modPtr->name != NULL; modPtr++) {
-	        hPtr = Tcl_CreateHashEntry(&modTable, modPtr->name, &dummy);
-		Tcl_SetHashValue(hPtr, modPtr);
-	    }
+            Tcl_InitHashTable(&modTable, TCL_STRING_KEYS);
+            for (modPtr = modArray; modPtr->name != NULL; modPtr++) {
+                hPtr = Tcl_CreateHashEntry(&modTable, modPtr->name, &dummy);
+                Tcl_SetHashValue(hPtr, modPtr);
+            }
 
-	    Tcl_InitHashTable(&eventTable, TCL_STRING_KEYS);
-	    for (eiPtr = eventArray; eiPtr->name != NULL; eiPtr++) {
-	        hPtr = Tcl_CreateHashEntry(&eventTable, eiPtr->name, &dummy);
-		Tcl_SetHashValue(hPtr, eiPtr);
-	    }
-	    initialized = 1;
-	}
+            Tcl_InitHashTable(&eventTable, TCL_STRING_KEYS);
+            for (eiPtr = eventArray; eiPtr->name != NULL; eiPtr++) {
+                hPtr = Tcl_CreateHashEntry(&eventTable, eiPtr->name, &dummy);
+                Tcl_SetHashValue(hPtr, eiPtr);
+            }
+            initialized = 1;
+        }
         Tcl_MutexUnlock(&bindMutex);
     }
 
     mainPtr->bindingTable = Tk_CreateBindingTable(mainPtr->interp);
 
-    bindInfoPtr = (BindInfo *) ckalloc(sizeof(BindInfo));
+    bindInfoPtr = (BindInfo *)ckalloc(sizeof(BindInfo));
     InitVirtualEventTable(&bindInfoPtr->virtualEventTable);
     bindInfoPtr->screenInfo.curDispPtr = NULL;
     bindInfoPtr->screenInfo.curScreenIndex = -1;
     bindInfoPtr->screenInfo.bindingDepth = 0;
     bindInfoPtr->pendingList = NULL;
     bindInfoPtr->deleted = 0;
-    mainPtr->bindInfo = (TkBindInfo) bindInfoPtr;
+    mainPtr->bindInfo = (TkBindInfo)bindInfoPtr;
 
     TkpInitializeMenuBindings(mainPtr->interp, mainPtr->bindingTable);
 }
@@ -867,18 +825,17 @@ TkBindInit(TkMainInfo * mainPtr)
  *---------------------------------------------------------------------------
  */
 
-void
-TkBindFree(TkMainInfo * mainPtr)
+void TkBindFree(TkMainInfo *mainPtr)
 {
     BindInfo *bindInfoPtr;
 
     Tk_DeleteBindingTable(mainPtr->bindingTable);
     mainPtr->bindingTable = NULL;
 
-    bindInfoPtr = (BindInfo *) mainPtr->bindInfo;
+    bindInfoPtr = (BindInfo *)mainPtr->bindInfo;
     DeleteVirtualEventTable(&bindInfoPtr->virtualEventTable);
     bindInfoPtr->deleted = 1;
-    Tcl_EventuallyFree((ClientData) bindInfoPtr, TCL_DYNAMIC);
+    Tcl_EventuallyFree((ClientData)bindInfoPtr, TCL_DYNAMIC);
     mainPtr->bindInfo = NULL;
 }
 
@@ -899,8 +856,7 @@ TkBindFree(TkMainInfo * mainPtr)
  *--------------------------------------------------------------
  */
 
-Tk_BindingTable
-Tk_CreateBindingTable(Tcl_Interp * interp)
+Tk_BindingTable Tk_CreateBindingTable(Tcl_Interp *interp)
 {
     BindingTable *bindPtr;
     int i;
@@ -909,16 +865,15 @@ Tk_CreateBindingTable(Tcl_Interp * interp)
      * Create and initialize a new binding table.
      */
 
-    bindPtr = (BindingTable *) ckalloc(sizeof(BindingTable));
+    bindPtr = (BindingTable *)ckalloc(sizeof(BindingTable));
     for (i = 0; i < EVENT_BUFFER_SIZE; i++) {
-	bindPtr->eventRing[i].type = -1;
+        bindPtr->eventRing[i].type = -1;
     }
     bindPtr->curEvent = 0;
-    Tcl_InitHashTable(&bindPtr->patternTable,
-	    sizeof(PatternTableKey)/sizeof(int));
+    Tcl_InitHashTable(&bindPtr->patternTable, sizeof(PatternTableKey) / sizeof(int));
     Tcl_InitHashTable(&bindPtr->objectTable, TCL_ONE_WORD_KEYS);
     bindPtr->interp = interp;
-    return (Tk_BindingTable) bindPtr;
+    return (Tk_BindingTable)bindPtr;
 }
 
 /*
@@ -939,10 +894,9 @@ Tk_CreateBindingTable(Tcl_Interp * interp)
  *--------------------------------------------------------------
  */
 
-void
-Tk_DeleteBindingTable(Tk_BindingTable bindingTable)
+void Tk_DeleteBindingTable(Tk_BindingTable bindingTable)
 {
-    BindingTable *bindPtr = (BindingTable *) bindingTable;
+    BindingTable *bindPtr = (BindingTable *)bindingTable;
     PatSeq *psPtr, *nextPtr;
     Tcl_HashEntry *hPtr;
     Tcl_HashSearch search;
@@ -952,19 +906,18 @@ Tk_DeleteBindingTable(Tk_BindingTable bindingTable)
      * table.
      */
 
-    for (hPtr = Tcl_FirstHashEntry(&bindPtr->patternTable, &search);
-	    hPtr != NULL; hPtr = Tcl_NextHashEntry(&search)) {
-	for (psPtr = (PatSeq *) Tcl_GetHashValue(hPtr);
-		psPtr != NULL; psPtr = nextPtr) {
-	    nextPtr = psPtr->nextSeqPtr;
-	    psPtr->flags |= MARKED_DELETED;
-	    if (psPtr->refCount == 0) {
-		if (psPtr->freeProc != NULL) {
-		    (*psPtr->freeProc)(psPtr->clientData);
-		}
-		ckfree((char *) psPtr);
-	    }
-	}
+    for (hPtr = Tcl_FirstHashEntry(&bindPtr->patternTable, &search); hPtr != NULL;
+         hPtr = Tcl_NextHashEntry(&search)) {
+        for (psPtr = (PatSeq *)Tcl_GetHashValue(hPtr); psPtr != NULL; psPtr = nextPtr) {
+            nextPtr = psPtr->nextSeqPtr;
+            psPtr->flags |= MARKED_DELETED;
+            if (psPtr->refCount == 0) {
+                if (psPtr->freeProc != NULL) {
+                    (*psPtr->freeProc)(psPtr->clientData);
+                }
+                ckfree((char *)psPtr);
+            }
+        }
     }
 
     /*
@@ -974,7 +927,7 @@ Tk_DeleteBindingTable(Tk_BindingTable bindingTable)
 
     Tcl_DeleteHashTable(&bindPtr->patternTable);
     Tcl_DeleteHashTable(&bindPtr->objectTable);
-    ckfree((char *) bindPtr);
+    ckfree((char *)bindPtr);
 }
 
 /*
@@ -1003,67 +956,65 @@ Tk_DeleteBindingTable(Tk_BindingTable bindingTable)
  *--------------------------------------------------------------
  */
 
-unsigned long
-Tk_CreateBinding(Tcl_Interp * interp, Tk_BindingTable bindingTable, ClientData object, CONST char * eventString, Tcl_Obj * command, int append)
+unsigned long Tk_CreateBinding(Tcl_Interp *interp, Tk_BindingTable bindingTable, ClientData object,
+                               CONST char *eventString, Tcl_Obj *command, int append)
 {
-    BindingTable *bindPtr = (BindingTable *) bindingTable;
+    BindingTable *bindPtr = (BindingTable *)bindingTable;
     PatSeq *psPtr;
     unsigned long eventMask;
     char *new, *old;
     LangCallback *callback = NULL;
 
-    psPtr = FindSequence(interp, &bindPtr->patternTable, object, eventString,
-	    1, 1, &eventMask);
+    psPtr = FindSequence(interp, &bindPtr->patternTable, object, eventString, 1, 1, &eventMask);
     if (psPtr == NULL) {
-	return 0;
+        return 0;
     }
     if (psPtr->eventProc == NULL) {
-	int new;
-	Tcl_HashEntry *hPtr;
+        int new;
+        Tcl_HashEntry *hPtr;
 
-	/*
+        /*
 	 * This pattern sequence was just created.
 	 * Link the pattern into the list associated with the object, so
 	 * that if the object goes away, these bindings will all
 	 * automatically be deleted.
 	 */
 
-	hPtr = Tcl_CreateHashEntry(&bindPtr->objectTable, (char *) object,
-		&new);
-	if (new) {
-	    psPtr->nextObjPtr = NULL;
-	} else {
-	    psPtr->nextObjPtr = (PatSeq *) Tcl_GetHashValue(hPtr);
-	}
-	Tcl_SetHashValue(hPtr, psPtr);
+        hPtr = Tcl_CreateHashEntry(&bindPtr->objectTable, (char *)object, &new);
+        if (new) {
+            psPtr->nextObjPtr = NULL;
+        } else {
+            psPtr->nextObjPtr = (PatSeq *)Tcl_GetHashValue(hPtr);
+        }
+        Tcl_SetHashValue(hPtr, psPtr);
     } else if (psPtr->eventProc != EvalTclBinding) {
-	/*
+        /*
 	 * Free existing procedural binding.
 	 */
 
-	if (psPtr->freeProc != NULL) {
-	    (*psPtr->freeProc)(psPtr->clientData);
-	}
-	psPtr->clientData = NULL;
-	append = 0;
+        if (psPtr->freeProc != NULL) {
+            (*psPtr->freeProc)(psPtr->clientData);
+        }
+        psPtr->clientData = NULL;
+        append = 0;
     }
 
-    old = (char *) psPtr->clientData;
+    old = (char *)psPtr->clientData;
     if ((append != 0) && (old != NULL)) {
-	int length;
+        int length;
 
-	length = strlen(old) + strlen(Tcl_GetString(command)) + 2;
-	new = (char *) ckalloc((unsigned) length);
-	sprintf(new, "%s\n%s", old, Tcl_GetString(command));
+        length = strlen(old) + strlen(Tcl_GetString(command)) + 2;
+        new = (char *)ckalloc((unsigned)length);
+        sprintf(new, "%s\n%s", old, Tcl_GetString(command));
     } else {
-	callback = LangMakeCallback(command);
+        callback = LangMakeCallback(command);
     }
     if (old != NULL) {
-	ckfree(old);
+        ckfree(old);
     }
     psPtr->eventProc = LangEventCallback;
-    psPtr->freeProc  = (TkBindFreeProc *) LangFreeCallback;
-    psPtr->clientData = (ClientData) callback;
+    psPtr->freeProc = (TkBindFreeProc *)LangFreeCallback;
+    psPtr->clientData = (ClientData)callback;
     return eventMask;
 }
 
@@ -1091,60 +1042,56 @@ Tk_CreateBinding(Tcl_Interp * interp, Tk_BindingTable bindingTable, ClientData o
  *---------------------------------------------------------------------------
  */
 
-unsigned long
-TkCreateBindingProcedure(interp, bindingTable, object, eventString,
-	eventProc, freeProc, clientData)
-    Tcl_Interp *interp;		/* Used for error reporting. */
-    Tk_BindingTable bindingTable;
-				/* Table in which to create binding. */
-    ClientData object;		/* Token for object with which binding is
+unsigned long TkCreateBindingProcedure(interp, bindingTable, object, eventString, eventProc,
+                                       freeProc, clientData)
+Tcl_Interp *interp; /* Used for error reporting. */
+Tk_BindingTable bindingTable;
+/* Table in which to create binding. */
+ClientData object;         /* Token for object with which binding is
 				 * associated. */
-    CONST char *eventString;	/* String describing event sequence that
+CONST char *eventString;   /* String describing event sequence that
 				 * triggers binding. */
-    TkBindEvalProc *eventProc;	/* Procedure to invoke when binding
+TkBindEvalProc *eventProc; /* Procedure to invoke when binding
 				 * triggers.  Must not be NULL. */
-    TkBindFreeProc *freeProc;	/* Procedure to invoke when binding is
+TkBindFreeProc *freeProc;  /* Procedure to invoke when binding is
 				 * freed.  May be NULL for no procedure. */
-    ClientData clientData;	/* Arbitrary ClientData to pass to eventProc
+ClientData clientData;     /* Arbitrary ClientData to pass to eventProc
 				 * and freeProc. */
 {
-    BindingTable *bindPtr = (BindingTable *) bindingTable;
+    BindingTable *bindPtr = (BindingTable *)bindingTable;
     PatSeq *psPtr;
     unsigned long eventMask;
 
-    psPtr = FindSequence(interp, &bindPtr->patternTable, object, eventString,
-	    1, 1, &eventMask);
+    psPtr = FindSequence(interp, &bindPtr->patternTable, object, eventString, 1, 1, &eventMask);
     if (psPtr == NULL) {
-	return 0;
+        return 0;
     }
     if (psPtr->eventProc == NULL) {
-	int new;
-	Tcl_HashEntry *hPtr;
+        int new;
+        Tcl_HashEntry *hPtr;
 
-	/*
+        /*
 	 * This pattern sequence was just created.
 	 * Link the pattern into the list associated with the object, so
 	 * that if the object goes away, these bindings will all
 	 * automatically be deleted.
 	 */
 
-	hPtr = Tcl_CreateHashEntry(&bindPtr->objectTable, (char *) object,
-		&new);
-	if (new) {
-	    psPtr->nextObjPtr = NULL;
-	} else {
-	    psPtr->nextObjPtr = (PatSeq *) Tcl_GetHashValue(hPtr);
-	}
-	Tcl_SetHashValue(hPtr, psPtr);
+        hPtr = Tcl_CreateHashEntry(&bindPtr->objectTable, (char *)object, &new);
+        if (new) {
+            psPtr->nextObjPtr = NULL;
+        } else {
+            psPtr->nextObjPtr = (PatSeq *)Tcl_GetHashValue(hPtr);
+        }
+        Tcl_SetHashValue(hPtr, psPtr);
     } else {
-
-	/*
+        /*
 	 * Free existing callback.
 	 */
 
-	if (psPtr->freeProc != NULL) {
-	    (*psPtr->freeProc)(psPtr->clientData);
-	}
+        if (psPtr->freeProc != NULL) {
+            (*psPtr->freeProc)(psPtr->clientData);
+        }
     }
 
     psPtr->eventProc = eventProc;
@@ -1171,19 +1118,18 @@ TkCreateBindingProcedure(interp, bindingTable, object, eventString,
  *--------------------------------------------------------------
  */
 
-int
-Tk_DeleteBinding(Tcl_Interp * interp, Tk_BindingTable bindingTable, ClientData object, CONST char * eventString)
+int Tk_DeleteBinding(Tcl_Interp *interp, Tk_BindingTable bindingTable, ClientData object,
+                     CONST char *eventString)
 {
-    BindingTable *bindPtr = (BindingTable *) bindingTable;
+    BindingTable *bindPtr = (BindingTable *)bindingTable;
     PatSeq *psPtr, *prevPtr;
     unsigned long eventMask;
     Tcl_HashEntry *hPtr;
 
-    psPtr = FindSequence(interp, &bindPtr->patternTable, object, eventString,
-	    0, 1, &eventMask);
+    psPtr = FindSequence(interp, &bindPtr->patternTable, object, eventString, 0, 1, &eventMask);
     if (psPtr == NULL) {
-	Tcl_ResetResult(interp);
-	return TCL_OK;
+        Tcl_ResetResult(interp);
+        return TCL_OK;
     }
 
     /*
@@ -1191,49 +1137,49 @@ Tk_DeleteBinding(Tcl_Interp * interp, Tk_BindingTable bindingTable, ClientData o
      * list for its pattern.
      */
 
-    hPtr = Tcl_FindHashEntry(&bindPtr->objectTable, (char *) object);
+    hPtr = Tcl_FindHashEntry(&bindPtr->objectTable, (char *)object);
     if (hPtr == NULL) {
-	panic("Tk_DeleteBinding couldn't find object table entry");
+        panic("Tk_DeleteBinding couldn't find object table entry");
     }
-    prevPtr = (PatSeq *) Tcl_GetHashValue(hPtr);
+    prevPtr = (PatSeq *)Tcl_GetHashValue(hPtr);
     if (prevPtr == psPtr) {
-	Tcl_SetHashValue(hPtr, psPtr->nextObjPtr);
+        Tcl_SetHashValue(hPtr, psPtr->nextObjPtr);
     } else {
-	for ( ; ; prevPtr = prevPtr->nextObjPtr) {
-	    if (prevPtr == NULL) {
-		panic("Tk_DeleteBinding couldn't find on object list");
-	    }
-	    if (prevPtr->nextObjPtr == psPtr) {
-		prevPtr->nextObjPtr = psPtr->nextObjPtr;
-		break;
-	    }
-	}
+        for (;; prevPtr = prevPtr->nextObjPtr) {
+            if (prevPtr == NULL) {
+                panic("Tk_DeleteBinding couldn't find on object list");
+            }
+            if (prevPtr->nextObjPtr == psPtr) {
+                prevPtr->nextObjPtr = psPtr->nextObjPtr;
+                break;
+            }
+        }
     }
-    prevPtr = (PatSeq *) Tcl_GetHashValue(psPtr->hPtr);
+    prevPtr = (PatSeq *)Tcl_GetHashValue(psPtr->hPtr);
     if (prevPtr == psPtr) {
-	if (psPtr->nextSeqPtr == NULL) {
-	    Tcl_DeleteHashEntry(psPtr->hPtr);
-	} else {
-	    Tcl_SetHashValue(psPtr->hPtr, psPtr->nextSeqPtr);
-	}
+        if (psPtr->nextSeqPtr == NULL) {
+            Tcl_DeleteHashEntry(psPtr->hPtr);
+        } else {
+            Tcl_SetHashValue(psPtr->hPtr, psPtr->nextSeqPtr);
+        }
     } else {
-	for ( ; ; prevPtr = prevPtr->nextSeqPtr) {
-	    if (prevPtr == NULL) {
-		panic("Tk_DeleteBinding couldn't find on hash chain");
-	    }
-	    if (prevPtr->nextSeqPtr == psPtr) {
-		prevPtr->nextSeqPtr = psPtr->nextSeqPtr;
-		break;
-	    }
-	}
+        for (;; prevPtr = prevPtr->nextSeqPtr) {
+            if (prevPtr == NULL) {
+                panic("Tk_DeleteBinding couldn't find on hash chain");
+            }
+            if (prevPtr->nextSeqPtr == psPtr) {
+                prevPtr->nextSeqPtr = psPtr->nextSeqPtr;
+                break;
+            }
+        }
     }
 
     psPtr->flags |= MARKED_DELETED;
     if (psPtr->refCount == 0) {
-	if (psPtr->freeProc != NULL) {
-	    (*psPtr->freeProc)(psPtr->clientData);
-	}
-	ckfree((char *) psPtr);
+        if (psPtr->freeProc != NULL) {
+            (*psPtr->freeProc)(psPtr->clientData);
+        }
+        ckfree((char *)psPtr);
     }
     return TCL_OK;
 }
@@ -1260,26 +1206,25 @@ Tk_DeleteBinding(Tcl_Interp * interp, Tk_BindingTable bindingTable, ClientData o
  *--------------------------------------------------------------
  */
 
-Tcl_Obj *
-Tk_GetBinding(Tcl_Interp * interp, Tk_BindingTable bindingTable, ClientData object, CONST char * eventString)
+Tcl_Obj *Tk_GetBinding(Tcl_Interp *interp, Tk_BindingTable bindingTable, ClientData object,
+                       CONST char *eventString)
 {
-    BindingTable *bindPtr = (BindingTable *) bindingTable;
+    BindingTable *bindPtr = (BindingTable *)bindingTable;
     PatSeq *psPtr;
     unsigned long eventMask;
 
-    psPtr = FindSequence(interp, &bindPtr->patternTable, object, eventString,
-	    0, 1, &eventMask);
+    psPtr = FindSequence(interp, &bindPtr->patternTable, object, eventString, 0, 1, &eventMask);
     if (psPtr == NULL) {
-	return NULL;
+        return NULL;
     }
     if (psPtr->eventProc == EvalTclBinding) {
-	return Tcl_NewStringObj((char *) psPtr->clientData, -1);
+        return Tcl_NewStringObj((char *)psPtr->clientData, -1);
     }
     if (psPtr->eventProc == LangEventCallback) {
-	/* REFCNT is not incremented so mimic what tkConfig.c does */
-	return LangCallbackObj((LangCallback *) psPtr->clientData);
+        /* REFCNT is not incremented so mimic what tkConfig.c does */
+        return LangCallbackObj((LangCallback *)psPtr->clientData);
     }
-    return Tcl_NewStringObj("",0);
+    return Tcl_NewStringObj("", 0);
 }
 
 /*
@@ -1302,35 +1247,33 @@ Tk_GetBinding(Tcl_Interp * interp, Tk_BindingTable bindingTable, ClientData obje
  *--------------------------------------------------------------
  */
 
-void
-Tk_GetAllBindings(interp, bindingTable, object)
-    Tcl_Interp *interp;			/* Interpreter returning result or
+void Tk_GetAllBindings(interp, bindingTable,
+                       object) Tcl_Interp *interp; /* Interpreter returning result or
 					 * error. */
-    Tk_BindingTable bindingTable;	/* Table in which to look for
+Tk_BindingTable bindingTable;                      /* Table in which to look for
 					 * bindings. */
-    ClientData object;			/* Token for object. */
+ClientData object;                                 /* Token for object. */
 
 {
-    BindingTable *bindPtr = (BindingTable *) bindingTable;
+    BindingTable *bindPtr = (BindingTable *)bindingTable;
     PatSeq *psPtr;
     Tcl_HashEntry *hPtr;
     Tcl_DString ds;
 
-    hPtr = Tcl_FindHashEntry(&bindPtr->objectTable, (char *) object);
+    hPtr = Tcl_FindHashEntry(&bindPtr->objectTable, (char *)object);
     if (hPtr == NULL) {
-	return;
+        return;
     }
     Tcl_DStringInit(&ds);
-    for (psPtr = (PatSeq *) Tcl_GetHashValue(hPtr); psPtr != NULL;
-	    psPtr = psPtr->nextObjPtr) {
-	/*
+    for (psPtr = (PatSeq *)Tcl_GetHashValue(hPtr); psPtr != NULL; psPtr = psPtr->nextObjPtr) {
+        /*
 	 * For each binding, output information about each of the
 	 * patterns in its sequence.
 	 */
 
-	Tcl_DStringSetLength(&ds, 0);
-	GetPatternString(psPtr, &ds);
-	Tcl_AppendElement(interp, Tcl_DStringValue(&ds));
+        Tcl_DStringSetLength(&ds, 0);
+        GetPatternString(psPtr, &ds);
+        Tcl_AppendElement(interp, Tcl_DStringValue(&ds));
     }
     Tcl_DStringFree(&ds);
 }
@@ -1353,66 +1296,61 @@ Tk_GetAllBindings(interp, bindingTable, object)
  *--------------------------------------------------------------
  */
 
-void
-Tk_DeleteAllBindings(Tk_BindingTable bindingTable, ClientData object)
+void Tk_DeleteAllBindings(Tk_BindingTable bindingTable, ClientData object)
 {
-    BindingTable *bindPtr = (BindingTable *) bindingTable;
+    BindingTable *bindPtr = (BindingTable *)bindingTable;
     PatSeq *psPtr, *prevPtr;
     PatSeq *nextPtr;
     Tcl_HashEntry *hPtr;
 
-    hPtr = Tcl_FindHashEntry(&bindPtr->objectTable, (char *) object);
+    hPtr = Tcl_FindHashEntry(&bindPtr->objectTable, (char *)object);
     if (hPtr == NULL) {
-	return;
+        return;
     }
-    for (psPtr = (PatSeq *) Tcl_GetHashValue(hPtr); psPtr != NULL;
-	    psPtr = nextPtr) {
-	nextPtr  = psPtr->nextObjPtr;
+    for (psPtr = (PatSeq *)Tcl_GetHashValue(hPtr); psPtr != NULL; psPtr = nextPtr) {
+        nextPtr = psPtr->nextObjPtr;
 
-	/*
+        /*
 	 * Be sure to remove each binding from its hash chain in the
 	 * pattern table.  If this is the last pattern in the chain,
 	 * then delete the hash entry too.
 	 */
 
-	prevPtr = (PatSeq *) Tcl_GetHashValue(psPtr->hPtr);
-	if (prevPtr == psPtr) {
-	    if (psPtr->nextSeqPtr == NULL) {
-		Tcl_DeleteHashEntry(psPtr->hPtr);
-	    } else {
-		Tcl_SetHashValue(psPtr->hPtr, psPtr->nextSeqPtr);
-	    }
-	} else {
-	    for ( ; ; prevPtr = prevPtr->nextSeqPtr) {
-		if (prevPtr == NULL) {
-		    panic("Tk_DeleteAllBindings couldn't find on hash chain");
-		}
-		if (prevPtr->nextSeqPtr == psPtr) {
-		    prevPtr->nextSeqPtr = psPtr->nextSeqPtr;
-		    break;
-		}
-	    }
-	}
-	psPtr->flags |= MARKED_DELETED;
+        prevPtr = (PatSeq *)Tcl_GetHashValue(psPtr->hPtr);
+        if (prevPtr == psPtr) {
+            if (psPtr->nextSeqPtr == NULL) {
+                Tcl_DeleteHashEntry(psPtr->hPtr);
+            } else {
+                Tcl_SetHashValue(psPtr->hPtr, psPtr->nextSeqPtr);
+            }
+        } else {
+            for (;; prevPtr = prevPtr->nextSeqPtr) {
+                if (prevPtr == NULL) {
+                    panic("Tk_DeleteAllBindings couldn't find on hash chain");
+                }
+                if (prevPtr->nextSeqPtr == psPtr) {
+                    prevPtr->nextSeqPtr = psPtr->nextSeqPtr;
+                    break;
+                }
+            }
+        }
+        psPtr->flags |= MARKED_DELETED;
 
-	if (psPtr->refCount == 0) {
-	    if (psPtr->freeProc != NULL) {
-		(*psPtr->freeProc)(psPtr->clientData);
-	    }
-	    ckfree((char *) psPtr);
-	}
+        if (psPtr->refCount == 0) {
+            if (psPtr->freeProc != NULL) {
+                (*psPtr->freeProc)(psPtr->clientData);
+            }
+            ckfree((char *)psPtr);
+        }
     }
     Tcl_DeleteHashEntry(hPtr);
 }
 
-
-Tk_Window
-Tk_EventWindow(XEvent * eventPtr)
+Tk_Window Tk_EventWindow(XEvent *eventPtr)
 {
- Tk_Window tkwin = Tk_IdToWindow(eventPtr->xany.display, eventPtr->xany.window);
- return tkwin;
+    Tk_Window tkwin = Tk_IdToWindow(eventPtr->xany.display, eventPtr->xany.window);
+    return tkwin;
 }
-
 
 /*
  *---------------------------------------------------------------------------
@@ -1447,8 +1385,8 @@ Tk_EventWindow(XEvent * eventPtr)
  *---------------------------------------------------------------------------
  */
 
-void
-Tk_BindEvent(Tk_BindingTable bindingTable, XEvent * eventPtr, Tk_Window tkwin, int numObjects, ClientData * objectPtr)
+void Tk_BindEvent(Tk_BindingTable bindingTable, XEvent *eventPtr, Tk_Window tkwin, int numObjects,
+                  ClientData *objectPtr)
 {
     BindingTable *bindPtr;
     TkDisplay *dispPtr;
@@ -1477,7 +1415,7 @@ Tk_BindEvent(Tk_BindingTable bindingTable, XEvent * eventPtr, Tk_Window tkwin, i
      */
 
     if (winPtr->pathName == NULL) {
-	return;
+        return;
     }
 
     /*
@@ -1490,20 +1428,20 @@ Tk_BindEvent(Tk_BindingTable bindingTable, XEvent * eventPtr, Tk_Window tkwin, i
      * people watching the parent.
      */
 
-    if ((eventPtr->type == EnterNotify)  || (eventPtr->type == LeaveNotify)) {
-	if (eventPtr->xcrossing.detail == NotifyInferior) {
-	    return;
-	}
+    if ((eventPtr->type == EnterNotify) || (eventPtr->type == LeaveNotify)) {
+        if (eventPtr->xcrossing.detail == NotifyInferior) {
+            return;
+        }
     }
-    if ((eventPtr->type == FocusIn)  || (eventPtr->type == FocusOut)) {
-	if (eventPtr->xfocus.detail == NotifyInferior) {
-	    return;
-	}
+    if ((eventPtr->type == FocusIn) || (eventPtr->type == FocusOut)) {
+        if (eventPtr->xfocus.detail == NotifyInferior) {
+            return;
+        }
     }
 
-    bindPtr = (BindingTable *) bindingTable;
-    dispPtr = ((TkWindow *) tkwin)->dispPtr;
-    bindInfoPtr = (BindInfo *) winPtr->mainPtr->bindInfo;
+    bindPtr = (BindingTable *)bindingTable;
+    dispPtr = ((TkWindow *)tkwin)->dispPtr;
+    bindInfoPtr = (BindInfo *)winPtr->mainPtr->bindInfo;
 
     /*
      * Add the new event to the ring of saved events for the
@@ -1522,58 +1460,56 @@ Tk_BindEvent(Tk_BindingTable bindingTable, XEvent * eventPtr, Tk_Window tkwin, i
      *    (the KeyPress).
      */
 
-    if ((eventPtr->type == MotionNotify)
-	    && (bindPtr->eventRing[bindPtr->curEvent].type == MotionNotify)) {
-	/*
+    if ((eventPtr->type == MotionNotify) &&
+        (bindPtr->eventRing[bindPtr->curEvent].type == MotionNotify)) {
+        /*
 	 * Don't advance the ring pointer.
 	 */
     } else if (eventPtr->type == KeyPress) {
-	int i;
-	for (i = 0; ; i++) {
-	    if (i >= dispPtr->numModKeyCodes) {
-		goto advanceRingPointer;
-	    }
-	    if (dispPtr->modKeyCodes[i] == eventPtr->xkey.keycode) {
-		break;
-	    }
-	}
-	ringPtr = &bindPtr->eventRing[bindPtr->curEvent];
-	if ((ringPtr->type != KeyRelease)
-		|| (ringPtr->xkey.keycode != eventPtr->xkey.keycode)) {
-	    goto advanceRingPointer;
-	}
-	if (bindPtr->curEvent <= 0) {
-	    i = EVENT_BUFFER_SIZE - 1;
-	} else {
-	    i = bindPtr->curEvent - 1;
-	}
-	ringPtr = &bindPtr->eventRing[i];
-	if ((ringPtr->type != KeyPress)
-		|| (ringPtr->xkey.keycode != eventPtr->xkey.keycode)) {
-	    goto advanceRingPointer;
-	}
-	bindPtr->eventRing[bindPtr->curEvent].type = -1;
-	bindPtr->curEvent = i;
+        int i;
+        for (i = 0;; i++) {
+            if (i >= dispPtr->numModKeyCodes) {
+                goto advanceRingPointer;
+            }
+            if (dispPtr->modKeyCodes[i] == eventPtr->xkey.keycode) {
+                break;
+            }
+        }
+        ringPtr = &bindPtr->eventRing[bindPtr->curEvent];
+        if ((ringPtr->type != KeyRelease) || (ringPtr->xkey.keycode != eventPtr->xkey.keycode)) {
+            goto advanceRingPointer;
+        }
+        if (bindPtr->curEvent <= 0) {
+            i = EVENT_BUFFER_SIZE - 1;
+        } else {
+            i = bindPtr->curEvent - 1;
+        }
+        ringPtr = &bindPtr->eventRing[i];
+        if ((ringPtr->type != KeyPress) || (ringPtr->xkey.keycode != eventPtr->xkey.keycode)) {
+            goto advanceRingPointer;
+        }
+        bindPtr->eventRing[bindPtr->curEvent].type = -1;
+        bindPtr->curEvent = i;
     } else {
-	advanceRingPointer:
-	bindPtr->curEvent++;
-	if (bindPtr->curEvent >= EVENT_BUFFER_SIZE) {
-	    bindPtr->curEvent = 0;
-	}
+    advanceRingPointer:
+        bindPtr->curEvent++;
+        if (bindPtr->curEvent >= EVENT_BUFFER_SIZE) {
+            bindPtr->curEvent = 0;
+        }
     }
     ringPtr = &bindPtr->eventRing[bindPtr->curEvent];
-    memcpy((VOID *) ringPtr, (VOID *) eventPtr, sizeof(XEvent));
+    memcpy((VOID *)ringPtr, (VOID *)eventPtr, sizeof(XEvent));
     detail.clientData = 0;
     flags = flagArray[ringPtr->type];
     if (flags & KEY) {
-	detail.keySym = TkpGetKeySym(dispPtr, ringPtr);
-	if (detail.keySym == NoSymbol) {
-	    detail.keySym = 0;
-	}
+        detail.keySym = TkpGetKeySym(dispPtr, ringPtr);
+        if (detail.keySym == NoSymbol) {
+            detail.keySym = 0;
+        }
     } else if (flags & BUTTON) {
-	detail.button = ringPtr->xbutton.button;
+        detail.button = ringPtr->xbutton.button;
     } else if (flags & VIRTUAL) {
-	detail.name = ((XVirtualEvent *) ringPtr)->name;
+        detail.name = ((XVirtualEvent *)ringPtr)->name;
     }
     bindPtr->detailRing[bindPtr->curEvent] = detail;
 
@@ -1587,27 +1523,27 @@ Tk_BindEvent(Tk_BindingTable bindingTable, XEvent * eventPtr, Tk_Window tkwin, i
     memset(&key, 0, sizeof(key));
 
     if (ringPtr->type != VirtualEvent) {
-	Tcl_HashTable *veptPtr;
-	Tcl_HashEntry *hPtr;
+        Tcl_HashTable *veptPtr;
+        Tcl_HashEntry *hPtr;
 
-	veptPtr = &bindInfoPtr->virtualEventTable.patternTable;
+        veptPtr = &bindInfoPtr->virtualEventTable.patternTable;
 
-        key.object  = NULL;
-	key.type    = ringPtr->type;
-	key.detail  = detail;
+        key.object = NULL;
+        key.type = ringPtr->type;
+        key.detail = detail;
 
-	hPtr = Tcl_FindHashEntry(veptPtr, (char *) &key);
-	if (hPtr != NULL) {
-	    vMatchDetailList = (PatSeq *) Tcl_GetHashValue(hPtr);
-	}
+        hPtr = Tcl_FindHashEntry(veptPtr, (char *)&key);
+        if (hPtr != NULL) {
+            vMatchDetailList = (PatSeq *)Tcl_GetHashValue(hPtr);
+        }
 
-	if (key.detail.clientData != 0) {
-	    key.detail.clientData = 0;
-	    hPtr = Tcl_FindHashEntry(veptPtr, (char *) &key);
-	    if (hPtr != NULL) {
-	        vMatchNoDetailList = (PatSeq *) Tcl_GetHashValue(hPtr);
-	    }
-	}
+        if (key.detail.clientData != 0) {
+            key.detail.clientData = 0;
+            hPtr = Tcl_FindHashEntry(veptPtr, (char *)&key);
+            if (hPtr != NULL) {
+                vMatchNoDetailList = (PatSeq *)Tcl_GetHashValue(hPtr);
+            }
+        }
     }
 
     /*
@@ -1627,14 +1563,14 @@ Tk_BindEvent(Tk_BindingTable bindingTable, XEvent * eventPtr, Tk_Window tkwin, i
     matchSpace = sizeof(staticPending.matchArray) / sizeof(PatSeq *);
     Tcl_DStringInit(&scripts);
 
-    for ( ; numObjects > 0; numObjects--, objectPtr++) {
-	PatSeq *matchPtr, *sourcePtr;
-	Tcl_HashEntry *hPtr;
+    for (; numObjects > 0; numObjects--, objectPtr++) {
+        PatSeq *matchPtr, *sourcePtr;
+        Tcl_HashEntry *hPtr;
 
-	matchPtr = NULL;
-	sourcePtr = NULL;
+        matchPtr = NULL;
+        sourcePtr = NULL;
 
-	/*
+        /*
 	 * Match the new event against those recorded in the pattern table,
 	 * saving the longest matching pattern.  For events with details
 	 * (button and key events), look for a binding for the specific
@@ -1642,83 +1578,78 @@ Tk_BindEvent(Tk_BindingTable bindingTable, XEvent * eventPtr, Tk_Window tkwin, i
 	 * that the object is interested in, then look for a virtual event.
 	 */
 
-	key.object = *objectPtr;
-	key.type = ringPtr->type;
-	key.detail = detail;
-	hPtr = Tcl_FindHashEntry(&bindPtr->patternTable, (char *) &key);
-	if (hPtr != NULL) {
-	    matchPtr = MatchPatterns(dispPtr, bindPtr,
-		    (PatSeq *) Tcl_GetHashValue(hPtr), matchPtr, NULL,
-		    &sourcePtr);
-	}
+        key.object = *objectPtr;
+        key.type = ringPtr->type;
+        key.detail = detail;
+        hPtr = Tcl_FindHashEntry(&bindPtr->patternTable, (char *)&key);
+        if (hPtr != NULL) {
+            matchPtr = MatchPatterns(dispPtr, bindPtr, (PatSeq *)Tcl_GetHashValue(hPtr), matchPtr,
+                                     NULL, &sourcePtr);
+        }
 
-	if (vMatchDetailList != NULL) {
-	    matchPtr = MatchPatterns(dispPtr, bindPtr, vMatchDetailList,
-		    matchPtr, objectPtr, &sourcePtr);
-	}
+        if (vMatchDetailList != NULL) {
+            matchPtr =
+                MatchPatterns(dispPtr, bindPtr, vMatchDetailList, matchPtr, objectPtr, &sourcePtr);
+        }
 
-	/*
+        /*
 	 * If no match was found, look for a binding for all keys or buttons
 	 * (detail of 0).  Again, first match on a virtual event.
 	 */
 
-	if ((detail.clientData != 0) && (matchPtr == NULL)) {
-	    key.detail.clientData = 0;
-	    hPtr = Tcl_FindHashEntry(&bindPtr->patternTable, (char *) &key);
-	    if (hPtr != NULL) {
-		matchPtr = MatchPatterns(dispPtr, bindPtr,
-			(PatSeq *) Tcl_GetHashValue(hPtr), matchPtr, NULL,
-			&sourcePtr);
-	    }
+        if ((detail.clientData != 0) && (matchPtr == NULL)) {
+            key.detail.clientData = 0;
+            hPtr = Tcl_FindHashEntry(&bindPtr->patternTable, (char *)&key);
+            if (hPtr != NULL) {
+                matchPtr = MatchPatterns(dispPtr, bindPtr, (PatSeq *)Tcl_GetHashValue(hPtr),
+                                         matchPtr, NULL, &sourcePtr);
+            }
 
-	    if (vMatchNoDetailList != NULL) {
-	        matchPtr = MatchPatterns(dispPtr, bindPtr, vMatchNoDetailList,
-			matchPtr, objectPtr, &sourcePtr);
-	    }
+            if (vMatchNoDetailList != NULL) {
+                matchPtr = MatchPatterns(dispPtr, bindPtr, vMatchNoDetailList, matchPtr, objectPtr,
+                                         &sourcePtr);
+            }
+        }
 
-	}
+        if (matchPtr != NULL) {
+            if (sourcePtr->eventProc == NULL) {
+                panic("Tk_BindEvent: missing command");
+            }
+            if (sourcePtr->eventProc == EvalTclBinding) {
+                ExpandPercents(winPtr, (char *)sourcePtr->clientData, eventPtr, detail.keySym,
+                               &scripts);
+            } else {
+                if (matchCount >= matchSpace) {
+                    PendingBinding *new;
+                    unsigned int oldSize, newSize;
 
-	if (matchPtr != NULL) {
-	    if (sourcePtr->eventProc == NULL) {
-		panic("Tk_BindEvent: missing command");
-	    }
-	    if (sourcePtr->eventProc == EvalTclBinding) {
-		ExpandPercents(winPtr, (char *) sourcePtr->clientData,
-			eventPtr, detail.keySym, &scripts);
-	    } else {
-		if (matchCount >= matchSpace) {
-		    PendingBinding *new;
-		    unsigned int oldSize, newSize;
-
-		    oldSize = sizeof(staticPending)
-			    - sizeof(staticPending.matchArray)
-			    + matchSpace * sizeof(PatSeq*);
-		    matchSpace *= 2;
-		    newSize = sizeof(staticPending)
-			    - sizeof(staticPending.matchArray)
-			    + matchSpace * sizeof(PatSeq*);
-		    new = (PendingBinding *) ckalloc(newSize);
-		    memcpy((VOID *) new, (VOID *) pendingPtr, oldSize);
-		    if (pendingPtr != &staticPending) {
-			ckfree((char *) pendingPtr);
-		    }
-		    pendingPtr = new;
-		}
-		sourcePtr->refCount++;
-		pendingPtr->matchArray[matchCount] = sourcePtr;
-		matchCount++;
-	    }
-	    /*
+                    oldSize = sizeof(staticPending) - sizeof(staticPending.matchArray) +
+                              matchSpace * sizeof(PatSeq *);
+                    matchSpace *= 2;
+                    newSize = sizeof(staticPending) - sizeof(staticPending.matchArray) +
+                              matchSpace * sizeof(PatSeq *);
+                    new = (PendingBinding *)ckalloc(newSize);
+                    memcpy((VOID *)new, (VOID *)pendingPtr, oldSize);
+                    if (pendingPtr != &staticPending) {
+                        ckfree((char *)pendingPtr);
+                    }
+                    pendingPtr = new;
+                }
+                sourcePtr->refCount++;
+                pendingPtr->matchArray[matchCount] = sourcePtr;
+                matchCount++;
+            }
+            /*
 	     * A "" is added to the scripts string to separate the
 	     * various scripts that should be invoked.
 	     */
 
-	    Tcl_DStringAppend(&scripts, "", 1);
-	}
+            Tcl_DStringAppend(&scripts, "", 1);
+        }
     }
     if (Tcl_DStringLength(&scripts) == 0) {
-	Tcl_DStringFree(&scripts);
-	return;
+        Tcl_DStringFree(&scripts);
+        return;
     }
 
     /*
@@ -1752,25 +1683,25 @@ Tk_BindEvent(Tk_BindingTable bindingTable, XEvent * eventPtr, Tk_Window tkwin, i
     screenPtr = &bindInfoPtr->screenInfo;
     oldDispPtr = screenPtr->curDispPtr;
     oldScreen = screenPtr->curScreenIndex;
-    if ((dispPtr != screenPtr->curDispPtr)
-	    || (Tk_ScreenNumber(tkwin) != screenPtr->curScreenIndex)) {
-	screenPtr->curDispPtr = dispPtr;
-	screenPtr->curScreenIndex = Tk_ScreenNumber(tkwin);
-	Tk_ChangeScreen(interp, dispPtr->name, screenPtr->curScreenIndex);
+    if ((dispPtr != screenPtr->curDispPtr) ||
+        (Tk_ScreenNumber(tkwin) != screenPtr->curScreenIndex)) {
+        screenPtr->curDispPtr = dispPtr;
+        screenPtr->curScreenIndex = Tk_ScreenNumber(tkwin);
+        Tk_ChangeScreen(interp, dispPtr->name, screenPtr->curScreenIndex);
     }
 
     if (matchCount > 0) {
-	/*
+        /*
 	 * Remember the list of pending C binding callbacks, so we can mark
 	 * them as deleted and not call them if the act of evaluating a C
 	 * or Tcl binding deletes a C binding callback or even the whole
 	 * window.
 	 */
 
-	pendingPtr->nextPtr = bindInfoPtr->pendingList;
-	pendingPtr->tkwin = tkwin;
-	pendingPtr->deleted = 0;
-	bindInfoPtr->pendingList = pendingPtr;
+        pendingPtr->nextPtr = bindInfoPtr->pendingList;
+        pendingPtr->tkwin = tkwin;
+        pendingPtr->deleted = 0;
+        bindInfoPtr->pendingList = pendingPtr;
     }
 
     /*
@@ -1793,120 +1724,116 @@ Tk_BindEvent(Tk_BindingTable bindingTable, XEvent * eventPtr, Tk_Window tkwin, i
      * winPtr->mainPtr == NULL.
      */
 
-    Tcl_Preserve((ClientData) bindInfoPtr);
+    Tcl_Preserve((ClientData)bindInfoPtr);
     while (p < end) {
-	int code;
+        int code;
 
-	if (!bindInfoPtr->deleted) {
-	    screenPtr->bindingDepth++;
-	}
-	Tcl_AllowExceptions(interp);
+        if (!bindInfoPtr->deleted) {
+            screenPtr->bindingDepth++;
+        }
+        Tcl_AllowExceptions(interp);
 
-	if (*p == '\0') {
-	    PatSeq *psPtr;
+        if (*p == '\0') {
+            PatSeq *psPtr;
 
-	    psPtr = pendingPtr->matchArray[i];
-	    i++;
-	    code = TCL_OK;
-	    if ((pendingPtr->deleted == 0)
-		    && ((psPtr->flags & MARKED_DELETED) == 0)) {
-		code = (*psPtr->eventProc)(psPtr->clientData, interp, eventPtr,
-			tkwin, detail.keySym);
-		if (code == TCL_ERROR) {
-		    Tcl_DString ds;
-		    Tcl_DStringInit(&ds);
-		    GetPatternString(psPtr, &ds);
-		    Tcl_AddErrorInfo(interp, Tcl_DStringValue(&ds));
-		    Tcl_DStringFree(&ds);
-		}
-	    }
-	    psPtr->refCount--;
-	    if ((psPtr->refCount == 0) && (psPtr->flags & MARKED_DELETED)) {
-		if (psPtr->freeProc != NULL) {
-		    (*psPtr->freeProc)(psPtr->clientData);
-		}
-		ckfree((char *) psPtr);
-	    }
-	} else {
-	    code = Tcl_GlobalEval(interp, p);
-	    p += strlen(p);
-	}
-	p++;
+            psPtr = pendingPtr->matchArray[i];
+            i++;
+            code = TCL_OK;
+            if ((pendingPtr->deleted == 0) && ((psPtr->flags & MARKED_DELETED) == 0)) {
+                code =
+                    (*psPtr->eventProc)(psPtr->clientData, interp, eventPtr, tkwin, detail.keySym);
+                if (code == TCL_ERROR) {
+                    Tcl_DString ds;
+                    Tcl_DStringInit(&ds);
+                    GetPatternString(psPtr, &ds);
+                    Tcl_AddErrorInfo(interp, Tcl_DStringValue(&ds));
+                    Tcl_DStringFree(&ds);
+                }
+            }
+            psPtr->refCount--;
+            if ((psPtr->refCount == 0) && (psPtr->flags & MARKED_DELETED)) {
+                if (psPtr->freeProc != NULL) {
+                    (*psPtr->freeProc)(psPtr->clientData);
+                }
+                ckfree((char *)psPtr);
+            }
+        } else {
+            code = Tcl_GlobalEval(interp, p);
+            p += strlen(p);
+        }
+        p++;
 
-	if (!bindInfoPtr->deleted) {
-	    screenPtr->bindingDepth--;
-	}
-	if (code != TCL_OK) {
-	    if (code == TCL_CONTINUE) {
-		/*
+        if (!bindInfoPtr->deleted) {
+            screenPtr->bindingDepth--;
+        }
+        if (code != TCL_OK) {
+            if (code == TCL_CONTINUE) {
+                /*
 		 * Do nothing:  just go on to the next command.
 		 */
-	    } else if (code == TCL_BREAK) {
-		break;
-	    } else {
-		Tcl_AddErrorInfo(interp, "\n    (command bound to event)");
-		Tcl_BackgroundError(interp);
-		break;
-	    }
-	}
+            } else if (code == TCL_BREAK) {
+                break;
+            } else {
+                Tcl_AddErrorInfo(interp, "\n    (command bound to event)");
+                Tcl_BackgroundError(interp);
+                break;
+            }
+        }
     }
 
     if (matchCount > 0 && !pendingPtr->deleted) {
-	/*
+        /*
 	 * Restore the original modal flag value and invoke the modal loop
 	 * if needed.
 	 */
 
-	deferModal = winPtr->flags & TK_DEFER_MODAL;
-	winPtr->flags = (winPtr->flags & (unsigned int) ~TK_DEFER_MODAL)
-	    | (flags & TK_DEFER_MODAL);
-	if (deferModal) {
-	    modalProc = Tk_GetClassProc(winPtr->classProcsPtr, modalProc);
-	    if (modalProc != NULL) {
-		(*modalProc)(tkwin, eventPtr);
-	    }
-	}
+        deferModal = winPtr->flags & TK_DEFER_MODAL;
+        winPtr->flags = (winPtr->flags & (unsigned int)~TK_DEFER_MODAL) | (flags & TK_DEFER_MODAL);
+        if (deferModal) {
+            modalProc = Tk_GetClassProc(winPtr->classProcsPtr, modalProc);
+            if (modalProc != NULL) {
+                (*modalProc)(tkwin, eventPtr);
+            }
+        }
     }
 
-    if (!bindInfoPtr->deleted && (screenPtr->bindingDepth != 0)
-	    && ((oldDispPtr != screenPtr->curDispPtr)
-                    || (oldScreen != screenPtr->curScreenIndex))) {
-
-	/*
+    if (!bindInfoPtr->deleted && (screenPtr->bindingDepth != 0) &&
+        ((oldDispPtr != screenPtr->curDispPtr) || (oldScreen != screenPtr->curScreenIndex))) {
+        /*
 	 * Some other binding script is currently executing, but its
 	 * screen is no longer current.  Change the current display
 	 * back again.
 	 */
 
-	screenPtr->curDispPtr = oldDispPtr;
-	screenPtr->curScreenIndex = oldScreen;
-	Tk_ChangeScreen(interp, oldDispPtr->name, oldScreen);
+        screenPtr->curDispPtr = oldDispPtr;
+        screenPtr->curScreenIndex = oldScreen;
+        Tk_ChangeScreen(interp, oldDispPtr->name, oldScreen);
     }
     Tcl_SetObjResult(interp, savedResult);
     Tcl_DStringFree(&scripts);
 
     if (matchCount > 0) {
-	if (!bindInfoPtr->deleted) {
-	    /*
+        if (!bindInfoPtr->deleted) {
+            /*
 	     * Delete the pending list from the list of pending scripts
 	     * for this window.
 	     */
 
-	    PendingBinding **curPtrPtr;
+            PendingBinding **curPtrPtr;
 
-	    for (curPtrPtr = &bindInfoPtr->pendingList; ; ) {
-		if (*curPtrPtr == pendingPtr) {
-		    *curPtrPtr = pendingPtr->nextPtr;
-		    break;
-		}
-		curPtrPtr = &(*curPtrPtr)->nextPtr;
-	    }
-	}
-	if (pendingPtr != &staticPending) {
-	    ckfree((char *) pendingPtr);
-	}
+            for (curPtrPtr = &bindInfoPtr->pendingList;;) {
+                if (*curPtrPtr == pendingPtr) {
+                    *curPtrPtr = pendingPtr->nextPtr;
+                    break;
+                }
+                curPtrPtr = &(*curPtrPtr)->nextPtr;
+            }
+        }
+        if (pendingPtr != &staticPending) {
+            ckfree((char *)pendingPtr);
+        }
     }
-    Tcl_Release((ClientData) bindInfoPtr);
+    Tcl_Release((ClientData)bindInfoPtr);
 }
 
 /*
@@ -1926,8 +1853,7 @@ Tk_BindEvent(Tk_BindingTable bindingTable, XEvent * eventPtr, Tk_Window tkwin, i
  *---------------------------------------------------------------------------
  */
 
-void
-TkBindDeadWindow(TkWindow * winPtr)
+void TkBindDeadWindow(TkWindow *winPtr)
 {
     BindInfo *bindInfoPtr;
     PendingBinding *curPtr;
@@ -1939,13 +1865,13 @@ TkBindDeadWindow(TkWindow * winPtr)
     if (winPtr->mainPtr == NULL)
         return;
 
-    bindInfoPtr = (BindInfo *) winPtr->mainPtr->bindInfo;
+    bindInfoPtr = (BindInfo *)winPtr->mainPtr->bindInfo;
     curPtr = bindInfoPtr->pendingList;
     while (curPtr != NULL) {
-	if (curPtr->tkwin == (Tk_Window) winPtr) {
-	    curPtr->deleted = 1;
-	}
-	curPtr = curPtr->nextPtr;
+        if (curPtr->tkwin == (Tk_Window)winPtr) {
+            curPtr->deleted = 1;
+        }
+        curPtr = curPtr->nextPtr;
     }
 }
 
@@ -1984,8 +1910,8 @@ TkBindDeadWindow(TkWindow * winPtr)
  *
  *----------------------------------------------------------------------
  */
-static PatSeq *
-MatchPatterns(TkDisplay * dispPtr, BindingTable * bindPtr, PatSeq * psPtr, PatSeq * bestPtr, ClientData * objectPtr, PatSeq ** sourcePtrPtr)
+static PatSeq *MatchPatterns(TkDisplay *dispPtr, BindingTable *bindPtr, PatSeq *psPtr,
+                             PatSeq *bestPtr, ClientData *objectPtr, PatSeq **sourcePtrPtr)
 {
     PatSeq *matchPtr, *bestSourcePtr, *sourcePtr;
 
@@ -1995,31 +1921,31 @@ MatchPatterns(TkDisplay * dispPtr, BindingTable * bindPtr, PatSeq * psPtr, PatSe
      * Iterate over all the pattern sequences.
      */
 
-    for ( ; psPtr != NULL; psPtr = psPtr->nextSeqPtr) {
-	XEvent *eventPtr;
-	Pattern *patPtr;
-	Window window;
-	Detail *detailPtr;
-	int patCount, ringCount, flags, state;
-	int modMask;
+    for (; psPtr != NULL; psPtr = psPtr->nextSeqPtr) {
+        XEvent *eventPtr;
+        Pattern *patPtr;
+        Window window;
+        Detail *detailPtr;
+        int patCount, ringCount, flags, state;
+        int modMask;
 
-	/*
+        /*
 	 * Iterate over all the patterns in a sequence to be
 	 * sure that they all match.
 	 */
 
-	eventPtr = &bindPtr->eventRing[bindPtr->curEvent];
-	detailPtr = &bindPtr->detailRing[bindPtr->curEvent];
-	window = eventPtr->xany.window;
-	patPtr = psPtr->pats;
-	patCount = psPtr->numPats;
-	ringCount = EVENT_BUFFER_SIZE;
-	while (patCount > 0) {
-	    if (ringCount <= 0) {
-		goto nextSequence;
-	    }
-	    if (eventPtr->xany.type != patPtr->eventType) {
-		/*
+        eventPtr = &bindPtr->eventRing[bindPtr->curEvent];
+        detailPtr = &bindPtr->detailRing[bindPtr->curEvent];
+        window = eventPtr->xany.window;
+        patPtr = psPtr->pats;
+        patCount = psPtr->numPats;
+        ringCount = EVENT_BUFFER_SIZE;
+        while (patCount > 0) {
+            if (ringCount <= 0) {
+                goto nextSequence;
+            }
+            if (eventPtr->xany.type != patPtr->eventType) {
+                /*
 		 * Most of the event types are considered superfluous
 		 * in that they are ignored if they occur in the middle
 		 * of a pattern sequence and have mismatching types.  The
@@ -2037,53 +1963,48 @@ MatchPatterns(TkDisplay * dispPtr, BindingTable * bindPtr, PatSeq * psPtr, PatSe
 		 *    generate conflicts with button events.
 		 */
 
-		if ((patPtr->eventType == KeyPress)
-			|| (patPtr->eventType == KeyRelease)) {
-		    if ((eventPtr->xany.type == ButtonPress)
-			    || (eventPtr->xany.type == ButtonRelease)) {
-			goto nextSequence;
-		    }
-		} else if ((patPtr->eventType == ButtonPress)
-			|| (patPtr->eventType == ButtonRelease)) {
-		    if ((eventPtr->xany.type == KeyPress)
-			    || (eventPtr->xany.type == KeyRelease)) {
-			int i;
+                if ((patPtr->eventType == KeyPress) || (patPtr->eventType == KeyRelease)) {
+                    if ((eventPtr->xany.type == ButtonPress) ||
+                        (eventPtr->xany.type == ButtonRelease)) {
+                        goto nextSequence;
+                    }
+                } else if ((patPtr->eventType == ButtonPress) ||
+                           (patPtr->eventType == ButtonRelease)) {
+                    if ((eventPtr->xany.type == KeyPress) || (eventPtr->xany.type == KeyRelease)) {
+                        int i;
 
-			/*
+                        /*
 			 * Ignore key events if they are modifier keys.
 			 */
 
-			for (i = 0; i < dispPtr->numModKeyCodes; i++) {
-			    if (dispPtr->modKeyCodes[i]
-				    == eventPtr->xkey.keycode) {
-				/*
+                        for (i = 0; i < dispPtr->numModKeyCodes; i++) {
+                            if (dispPtr->modKeyCodes[i] == eventPtr->xkey.keycode) {
+                                /*
 				 * This key is a modifier key, so ignore it.
 				 */
-				goto nextEvent;
-			    }
-			}
-			goto nextSequence;
-		    }
-		}
-		goto nextEvent;
-	    }
-	    if (eventPtr->xany.type == CreateNotify
-		&& eventPtr->xcreatewindow.parent != window) {
-		goto nextSequence;
-	    } else
-	    if (eventPtr->xany.window != window) {
-		goto nextSequence;
-	    }
+                                goto nextEvent;
+                            }
+                        }
+                        goto nextSequence;
+                    }
+                }
+                goto nextEvent;
+            }
+            if (eventPtr->xany.type == CreateNotify && eventPtr->xcreatewindow.parent != window) {
+                goto nextSequence;
+            } else if (eventPtr->xany.window != window) {
+                goto nextSequence;
+            }
 
-	    /*
+            /*
 	     * Note: it's important for the keysym check to go before
 	     * the modifier check, so we can ignore unwanted modifier
 	     * keys before choking on the modifier check.
 	     */
 
-	    if ((patPtr->detail.clientData != 0)
-		    && (patPtr->detail.clientData != detailPtr->clientData)) {
-		/*
+            if ((patPtr->detail.clientData != 0) &&
+                (patPtr->detail.clientData != detailPtr->clientData)) {
+                /*
 		 * The detail appears not to match.  However, if the event
 		 * is a KeyPress for a modifier key then just ignore the
 		 * event.  Otherwise event sequences like "aD" never match
@@ -2091,169 +2012,159 @@ MatchPatterns(TkDisplay * dispPtr, BindingTable * bindPtr, PatSeq * psPtr, PatSe
 		 * "D".
 		 */
 
-		if (eventPtr->xany.type == KeyPress) {
-		    int i;
+                if (eventPtr->xany.type == KeyPress) {
+                    int i;
 
-		    for (i = 0; i < dispPtr->numModKeyCodes; i++) {
-			if (dispPtr->modKeyCodes[i] == eventPtr->xkey.keycode) {
-			    goto nextEvent;
-			}
-		    }
-		}
-		goto nextSequence;
-	    }
-	    flags = flagArray[eventPtr->type];
-	    if (flags & (KEY_BUTTON_MOTION_VIRTUAL)) {
-		state = eventPtr->xkey.state;
-	    } else if (flags & CROSSING) {
-		state = eventPtr->xcrossing.state;
-	    } else {
-		state = 0;
-	    }
-	    if (patPtr->needMods != 0) {
-		modMask = patPtr->needMods;
-		if ((modMask & META_MASK) && (dispPtr->metaModMask != 0)) {
-		    modMask = (modMask & ~META_MASK) | dispPtr->metaModMask;
-		}
-		if ((modMask & ALT_MASK) && (dispPtr->altModMask != 0)) {
-		    modMask = (modMask & ~ALT_MASK) | dispPtr->altModMask;
-		}
+                    for (i = 0; i < dispPtr->numModKeyCodes; i++) {
+                        if (dispPtr->modKeyCodes[i] == eventPtr->xkey.keycode) {
+                            goto nextEvent;
+                        }
+                    }
+                }
+                goto nextSequence;
+            }
+            flags = flagArray[eventPtr->type];
+            if (flags & (KEY_BUTTON_MOTION_VIRTUAL)) {
+                state = eventPtr->xkey.state;
+            } else if (flags & CROSSING) {
+                state = eventPtr->xcrossing.state;
+            } else {
+                state = 0;
+            }
+            if (patPtr->needMods != 0) {
+                modMask = patPtr->needMods;
+                if ((modMask & META_MASK) && (dispPtr->metaModMask != 0)) {
+                    modMask = (modMask & ~META_MASK) | dispPtr->metaModMask;
+                }
+                if ((modMask & ALT_MASK) && (dispPtr->altModMask != 0)) {
+                    modMask = (modMask & ~ALT_MASK) | dispPtr->altModMask;
+                }
 
-		if ((state & META_MASK) && (dispPtr->metaModMask != 0)) {
-		    state = (state & ~META_MASK) | dispPtr->metaModMask;
-		}
-		if ((state & ALT_MASK) && (dispPtr->altModMask != 0)) {
-		    state = (state & ~ALT_MASK) | dispPtr->altModMask;
-		}
+                if ((state & META_MASK) && (dispPtr->metaModMask != 0)) {
+                    state = (state & ~META_MASK) | dispPtr->metaModMask;
+                }
+                if ((state & ALT_MASK) && (dispPtr->altModMask != 0)) {
+                    state = (state & ~ALT_MASK) | dispPtr->altModMask;
+                }
 
-		if ((state & modMask) != modMask) {
-		    goto nextSequence;
-		}
-	    }
-	    if (psPtr->flags & PAT_NEARBY) {
-		XEvent *firstPtr;
-		int timeDiff;
+                if ((state & modMask) != modMask) {
+                    goto nextSequence;
+                }
+            }
+            if (psPtr->flags & PAT_NEARBY) {
+                XEvent *firstPtr;
+                int timeDiff;
 
-		firstPtr = &bindPtr->eventRing[bindPtr->curEvent];
-		timeDiff = (Time) firstPtr->xkey.time - eventPtr->xkey.time;
-		if ((firstPtr->xkey.x_root
-			    < (eventPtr->xkey.x_root - NEARBY_PIXELS))
-			|| (firstPtr->xkey.x_root
-			    > (eventPtr->xkey.x_root + NEARBY_PIXELS))
-			|| (firstPtr->xkey.y_root
-			    < (eventPtr->xkey.y_root - NEARBY_PIXELS))
-			|| (firstPtr->xkey.y_root
-			    > (eventPtr->xkey.y_root + NEARBY_PIXELS))
-			|| (timeDiff > NEARBY_MS)) {
-		    goto nextSequence;
-		}
-	    }
-	    patPtr++;
-	    patCount--;
-	    nextEvent:
-	    if (eventPtr == bindPtr->eventRing) {
-		eventPtr = &bindPtr->eventRing[EVENT_BUFFER_SIZE-1];
-		detailPtr = &bindPtr->detailRing[EVENT_BUFFER_SIZE-1];
-	    } else {
-		eventPtr--;
-		detailPtr--;
-	    }
-	    ringCount--;
-	}
+                firstPtr = &bindPtr->eventRing[bindPtr->curEvent];
+                timeDiff = (Time)firstPtr->xkey.time - eventPtr->xkey.time;
+                if ((firstPtr->xkey.x_root < (eventPtr->xkey.x_root - NEARBY_PIXELS)) ||
+                    (firstPtr->xkey.x_root > (eventPtr->xkey.x_root + NEARBY_PIXELS)) ||
+                    (firstPtr->xkey.y_root < (eventPtr->xkey.y_root - NEARBY_PIXELS)) ||
+                    (firstPtr->xkey.y_root > (eventPtr->xkey.y_root + NEARBY_PIXELS)) ||
+                    (timeDiff > NEARBY_MS)) {
+                    goto nextSequence;
+                }
+            }
+            patPtr++;
+            patCount--;
+        nextEvent:
+            if (eventPtr == bindPtr->eventRing) {
+                eventPtr = &bindPtr->eventRing[EVENT_BUFFER_SIZE - 1];
+                detailPtr = &bindPtr->detailRing[EVENT_BUFFER_SIZE - 1];
+            } else {
+                eventPtr--;
+                detailPtr--;
+            }
+            ringCount--;
+        }
 
-	matchPtr = psPtr;
-	sourcePtr = psPtr;
+        matchPtr = psPtr;
+        sourcePtr = psPtr;
 
-	if (objectPtr != NULL) {
-	    int iVirt;
-	    VirtualOwners *voPtr;
-	    PatternTableKey key;
+        if (objectPtr != NULL) {
+            int iVirt;
+            VirtualOwners *voPtr;
+            PatternTableKey key;
 
-	    /*
+            /*
 	     * The sequence matches the physical constraints.
 	     * Is this object interested in any of the virtual events
 	     * that correspond to this sequence?
 	     */
 
-	    voPtr = psPtr->voPtr;
+            voPtr = psPtr->voPtr;
 
-	    memset(&key, 0, sizeof(key));
-	    key.object = *objectPtr;
-	    key.type = VirtualEvent;
-	    key.detail.clientData = 0;
+            memset(&key, 0, sizeof(key));
+            key.object = *objectPtr;
+            key.type = VirtualEvent;
+            key.detail.clientData = 0;
 
-	    for (iVirt = 0; iVirt < voPtr->numOwners; iVirt++) {
-	        Tcl_HashEntry *hPtr = voPtr->owners[iVirt];
+            for (iVirt = 0; iVirt < voPtr->numOwners; iVirt++) {
+                Tcl_HashEntry *hPtr = voPtr->owners[iVirt];
 
-	        key.detail.name = (Tk_Uid) Tcl_GetHashKey(hPtr->tablePtr,
-			hPtr);
-		hPtr = Tcl_FindHashEntry(&bindPtr->patternTable,
-			(char *) &key);
-		if (hPtr != NULL) {
-
-		    /*
+                key.detail.name = (Tk_Uid)Tcl_GetHashKey(hPtr->tablePtr, hPtr);
+                hPtr = Tcl_FindHashEntry(&bindPtr->patternTable, (char *)&key);
+                if (hPtr != NULL) {
+                    /*
 		     * This tag is interested in this virtual event and its
 		     * corresponding physical event is a good match with the
 		     * virtual event's definition.
 		     */
 
-		    PatSeq *virtMatchPtr;
+                    PatSeq *virtMatchPtr;
 
-		    virtMatchPtr = (PatSeq *) Tcl_GetHashValue(hPtr);
-		    if ((virtMatchPtr->numPats != 1)
-			    || (virtMatchPtr->nextSeqPtr != NULL)) {
-			panic("MatchPattern: badly constructed virtual event");
-		    }
-		    sourcePtr = virtMatchPtr;
-		    goto match;
-		}
-	    }
+                    virtMatchPtr = (PatSeq *)Tcl_GetHashValue(hPtr);
+                    if ((virtMatchPtr->numPats != 1) || (virtMatchPtr->nextSeqPtr != NULL)) {
+                        panic("MatchPattern: badly constructed virtual event");
+                    }
+                    sourcePtr = virtMatchPtr;
+                    goto match;
+                }
+            }
 
-	    /*
+            /*
 	     * The physical event matches a virtual event's definition, but
 	     * the tag isn't interested in it.
 	     */
-	    goto nextSequence;
-	}
-	match:
+            goto nextSequence;
+        }
+    match:
 
-	/*
+        /*
 	 * This sequence matches.  If we've already got another match,
 	 * pick whichever is most specific.  Detail is most important,
 	 * then needMods.
 	 */
 
-	if (bestPtr != NULL) {
-	    Pattern *patPtr2;
-	    int i;
+        if (bestPtr != NULL) {
+            Pattern *patPtr2;
+            int i;
 
-	    if (matchPtr->numPats != bestPtr->numPats) {
-		if (bestPtr->numPats > matchPtr->numPats) {
-		    goto nextSequence;
-		} else {
-		    goto newBest;
-		}
-	    }
-	    for (i = 0, patPtr = matchPtr->pats, patPtr2 = bestPtr->pats;
-		    i < matchPtr->numPats; i++, patPtr++, patPtr2++) {
-		if (patPtr->detail.clientData != patPtr2->detail.clientData) {
-		    if (patPtr->detail.clientData == 0) {
-			goto nextSequence;
-		    } else {
-			goto newBest;
-		    }
-		}
-		if (patPtr->needMods != patPtr2->needMods) {
-		    if ((patPtr->needMods & patPtr2->needMods)
-			    == patPtr->needMods) {
-			goto nextSequence;
-		    } else if ((patPtr->needMods & patPtr2->needMods)
-			    == patPtr2->needMods) {
-			goto newBest;
-		    }
-		}
-	    }
-	    /*
+            if (matchPtr->numPats != bestPtr->numPats) {
+                if (bestPtr->numPats > matchPtr->numPats) {
+                    goto nextSequence;
+                } else {
+                    goto newBest;
+                }
+            }
+            for (i = 0, patPtr = matchPtr->pats, patPtr2 = bestPtr->pats; i < matchPtr->numPats;
+                 i++, patPtr++, patPtr2++) {
+                if (patPtr->detail.clientData != patPtr2->detail.clientData) {
+                    if (patPtr->detail.clientData == 0) {
+                        goto nextSequence;
+                    } else {
+                        goto newBest;
+                    }
+                }
+                if (patPtr->needMods != patPtr2->needMods) {
+                    if ((patPtr->needMods & patPtr2->needMods) == patPtr->needMods) {
+                        goto nextSequence;
+                    } else if ((patPtr->needMods & patPtr2->needMods) == patPtr2->needMods) {
+                        goto newBest;
+                    }
+                }
+            }
+            /*
 	     * Tie goes to current best pattern.
 	     *
 	     * (1) For virtual vs. virtual, the least recently defined
@@ -2271,21 +2182,19 @@ MatchPatterns(TkDisplay * dispPtr, BindingTable * bindPtr, PatSeq * psPtr, PatSe
 	     * the documentation.
 	     */
 
-	    goto nextSequence;
-	}
-	newBest:
-	bestPtr = matchPtr;
-	bestSourcePtr = sourcePtr;
+            goto nextSequence;
+        }
+    newBest:
+        bestPtr = matchPtr;
+        bestSourcePtr = sourcePtr;
 
-	nextSequence:
-	continue;
+    nextSequence:
+        continue;
     }
 
     *sourcePtrPtr = bestSourcePtr;
     return bestPtr;
 }
-
-
 
 #ifdef __OPEN32__
 extern char StashedKey;
@@ -2308,627 +2217,617 @@ extern char StashedKey;
  *
  *--------------------------------------------------------------
  */
-static void
-ExpandPercents(TkWindow * winPtr, CONST char * before, XEvent * eventPtr, KeySym keySym, Tcl_DString * dsPtr)
+static void ExpandPercents(TkWindow *winPtr, CONST char *before, XEvent *eventPtr, KeySym keySym,
+                           Tcl_DString *dsPtr)
 {
     int number, flags;
 #define NUM_SIZE 40
     CONST char *string;
     Tcl_DString buf;
-    char numStorage[NUM_SIZE+1];
+    char numStorage[NUM_SIZE + 1];
 
     Tcl_DStringInit(&buf);
 
     if (eventPtr->type < TK_LASTEVENT) {
-	flags = flagArray[eventPtr->type];
+        flags = flagArray[eventPtr->type];
     } else {
-	flags = 0;
+        flags = 0;
     }
     while (1) {
-	/*
+        /*
 	 * Find everything up to the next % character and append it
 	 * to the result string.
 	 */
 
-	for (string = before; (*string != 0) && (*string != '%'); string++) {
-	    /* Empty loop body. */
-	}
-	if (string != before) {
-	    Tcl_DStringAppend(dsPtr, before, (int) (string-before));
-	    before = string;
-	}
-	if (*before == 0) {
-	    break;
-	}
+        for (string = before; (*string != 0) && (*string != '%'); string++) {
+            /* Empty loop body. */
+        }
+        if (string != before) {
+            Tcl_DStringAppend(dsPtr, before, (int)(string - before));
+            before = string;
+        }
+        if (*before == 0) {
+            break;
+        }
 
-	/*
+        /*
 	 * There's a percent sequence here.  Process it.
 	 */
 
-	number = 0;
-	string = "??";
-	switch (before[1]) {
-	    case '#':
-		number = eventPtr->xany.serial;
-		goto doNumber;
-	    case 'a':
-		if (flags & CONFIG) {
-		    TkpPrintWindowId(numStorage, eventPtr->xconfigure.above);
-		    string = numStorage;
-		}
-		goto doString;
-	    case 'b':
-		if (flags & BUTTON) {
-		    number = eventPtr->xbutton.button;
-		    goto doNumber;
-		}
-		goto doString;
-	    case 'c':
-		if (flags & EXPOSE) {
-		    number = eventPtr->xexpose.count;
-		    goto doNumber;
-		}
-		goto doString;
-	    case 'd':
-		if (flags & (CROSSING|FOCUS)) {
-		    if (flags & FOCUS) {
-			number = eventPtr->xfocus.detail;
-		    } else {
-			number = eventPtr->xcrossing.detail;
-		    }
-		    string = TkFindStateString(notifyDetail, number);
-		} else if (flags & CONFIGREQ) {
-		    if (eventPtr->xconfigurerequest.value_mask & CWStackMode) {
-			string = TkFindStateString(configureRequestDetail,
-					eventPtr->xconfigurerequest.detail);
-		    } else {
-			string = "";
-		    }
-		}
-		goto doString;
-	    case 'f':
-		if (flags & CROSSING) {
-		    number = eventPtr->xcrossing.focus;
-		    goto doNumber;
-		}
-		goto doString;
-	    case 'h':
-		if (flags & EXPOSE) {
-		    number = eventPtr->xexpose.height;
-		} else if (flags & (CONFIG)) {
-		    number = eventPtr->xconfigure.height;
-		} else if (flags & CREATE) {
-		    number = eventPtr->xcreatewindow.height;
-		} else if (flags & CONFIGREQ) {
-		    number =  eventPtr->xconfigurerequest.height;
-		} else if (flags & RESIZEREQ) {
-		    number =  eventPtr->xresizerequest.height;
-		} else {
-		    goto doString;
-		}
-		goto doNumber;
-	    case 'i':
-		if (flags & CREATE) {
-		    TkpPrintWindowId(numStorage, eventPtr->xcreatewindow.window);
-		} else if (flags & CONFIGREQ) {
-		    TkpPrintWindowId(numStorage, eventPtr->xconfigurerequest.window);
-		} else if (flags & MAPREQ) {
-		    TkpPrintWindowId(numStorage, eventPtr->xmaprequest.window);
-		} else {
-		    TkpPrintWindowId(numStorage, eventPtr->xany.window);
-		}
-		string = numStorage;
-		goto doString;
-	    case 'k':
-		if (flags & KEY) {
-		    number = eventPtr->xkey.keycode;
-		    goto doNumber;
-		}
-		goto doString;
-	    case 'm':
-		if (flags & CROSSING) {
-		    number = eventPtr->xcrossing.mode;
-		    string = TkFindStateString(notifyMode, number);
-		} else if (flags & FOCUS) {
-		    number = eventPtr->xfocus.mode;
-		    string = TkFindStateString(notifyMode, number);
-		}
-		goto doString;
-	    case 'o':
-		if (flags & CREATE) {
-		    number = eventPtr->xcreatewindow.override_redirect;
-		} else if (flags & MAP) {
-		    number = eventPtr->xmap.override_redirect;
-		} else if (flags & REPARENT) {
-		    number = eventPtr->xreparent.override_redirect;
-		} else if (flags & CONFIG) {
-		    number = eventPtr->xconfigure.override_redirect;
-		} else {
-		    goto doString;
-		}
-		goto doNumber;
-	    case 'p':
-		if (flags & CIRC) {
-		    string = TkFindStateString(circPlace, eventPtr->xcirculate.place);
-		} else if (flags & CIRCREQ) {
-		    string = TkFindStateString(circPlace, eventPtr->xcirculaterequest.place);
-		}
-		goto doString;
-	    case 's':
-		if (flags & (KEY_BUTTON_MOTION_VIRTUAL)) {
-		    number = eventPtr->xkey.state;
-		} else if (flags & CROSSING) {
-		    number = eventPtr->xcrossing.state;
-		} else if (flags & PROP) {
-		    string = TkFindStateString(propNotify,
-			    eventPtr->xproperty.state);
-		    goto doString;
-		} else if (flags & VISIBILITY) {
-		    string = TkFindStateString(visNotify,
-			    eventPtr->xvisibility.state);
-		    goto doString;
-		} else {
-		    goto doString;
-		}
-		goto doNumber;
-	    case 't':
-		if (flags & (KEY_BUTTON_MOTION_VIRTUAL)) {
-		    number = (int) eventPtr->xkey.time;
-		} else if (flags & CROSSING) {
-		    number = (int) eventPtr->xcrossing.time;
-		} else if (flags & PROP) {
-		    number = (int) eventPtr->xproperty.time;
-		} else {
-		    goto doString;
-		}
-		goto doNumber;
-	    case 'v':
-		number = eventPtr->xconfigurerequest.value_mask;
-		goto doNumber;
-	    case 'w':
-		if (flags & EXPOSE) {
-		    number = eventPtr->xexpose.width;
-		} else if (flags & CONFIG) {
-		    number = eventPtr->xconfigure.width;
-		} else if (flags & CREATE) {
-		    number = eventPtr->xcreatewindow.width;
-		} else if (flags & CONFIGREQ) {
-		    number =  eventPtr->xconfigurerequest.width;
-		} else if (flags & RESIZEREQ) {
-		    number =  eventPtr->xresizerequest.width;
-		} else {
-		    goto doString;
-		}
-		goto doNumber;
-	    case 'x':
-		if (flags & (KEY_BUTTON_MOTION_VIRTUAL)) {
-		    number = eventPtr->xkey.x;
-		} else if (flags & CROSSING) {
-		    number = eventPtr->xcrossing.x;
-		} else if (flags & EXPOSE) {
-		    number = eventPtr->xexpose.x;
-		} else if (flags & (CREATE|CONFIG|GRAVITY)) {
-		    number = eventPtr->xcreatewindow.x;
-		} else if (flags & REPARENT) {
-		    number = eventPtr->xreparent.x;
-		} else if (flags & CREATE) {
-		    number = eventPtr->xcreatewindow.x;
-		} else if (flags & CONFIGREQ) {
-		    number =  eventPtr->xconfigurerequest.x;
-		} else {
-		    goto doString;
-		}
-		goto doNumber;
-	    case 'y':
-		if (flags & (KEY_BUTTON_MOTION_VIRTUAL)) {
-		    number = eventPtr->xkey.y;
-		} else if (flags & EXPOSE) {
-		    number = eventPtr->xexpose.y;
-		} else if (flags & (CREATE|CONFIG|GRAVITY)) {
-		    number = eventPtr->xcreatewindow.y;
-		} else if (flags & REPARENT) {
-		    number = eventPtr->xreparent.y;
-		} else if (flags & CROSSING) {
-		    number = eventPtr->xcrossing.y;
-		} else if (flags & CREATE) {
-		    number = eventPtr->xcreatewindow.y;
-		} else if (flags & CONFIGREQ) {
-		    number = eventPtr->xconfigurerequest.y;
-		} else {
-		    goto doString;
-		}
-		goto doNumber;
-	    case 'A':
-		if (flags & KEY) {
-		    Tcl_DStringFree(&buf);
-		    string = TkpGetString(winPtr, eventPtr, &buf);
-		}
-		goto doString;
-	    case 'B':
-		if (flags & CREATE) {
-		    number = eventPtr->xcreatewindow.border_width;
-		} else if (flags & CONFIGREQ) {
-		    number = eventPtr->xconfigurerequest.border_width;
-		} else if (flags & CONFIG) {
-		    number = eventPtr->xconfigure.border_width;
-		} else {
-		    goto doString;
-		}
-		goto doNumber;
-	    case 'D':
-		/*
+        number = 0;
+        string = "??";
+        switch (before[1]) {
+        case '#':
+            number = eventPtr->xany.serial;
+            goto doNumber;
+        case 'a':
+            if (flags & CONFIG) {
+                TkpPrintWindowId(numStorage, eventPtr->xconfigure.above);
+                string = numStorage;
+            }
+            goto doString;
+        case 'b':
+            if (flags & BUTTON) {
+                number = eventPtr->xbutton.button;
+                goto doNumber;
+            }
+            goto doString;
+        case 'c':
+            if (flags & EXPOSE) {
+                number = eventPtr->xexpose.count;
+                goto doNumber;
+            }
+            goto doString;
+        case 'd':
+            if (flags & (CROSSING | FOCUS)) {
+                if (flags & FOCUS) {
+                    number = eventPtr->xfocus.detail;
+                } else {
+                    number = eventPtr->xcrossing.detail;
+                }
+                string = TkFindStateString(notifyDetail, number);
+            } else if (flags & CONFIGREQ) {
+                if (eventPtr->xconfigurerequest.value_mask & CWStackMode) {
+                    string = TkFindStateString(configureRequestDetail,
+                                               eventPtr->xconfigurerequest.detail);
+                } else {
+                    string = "";
+                }
+            }
+            goto doString;
+        case 'f':
+            if (flags & CROSSING) {
+                number = eventPtr->xcrossing.focus;
+                goto doNumber;
+            }
+            goto doString;
+        case 'h':
+            if (flags & EXPOSE) {
+                number = eventPtr->xexpose.height;
+            } else if (flags & (CONFIG)) {
+                number = eventPtr->xconfigure.height;
+            } else if (flags & CREATE) {
+                number = eventPtr->xcreatewindow.height;
+            } else if (flags & CONFIGREQ) {
+                number = eventPtr->xconfigurerequest.height;
+            } else if (flags & RESIZEREQ) {
+                number = eventPtr->xresizerequest.height;
+            } else {
+                goto doString;
+            }
+            goto doNumber;
+        case 'i':
+            if (flags & CREATE) {
+                TkpPrintWindowId(numStorage, eventPtr->xcreatewindow.window);
+            } else if (flags & CONFIGREQ) {
+                TkpPrintWindowId(numStorage, eventPtr->xconfigurerequest.window);
+            } else if (flags & MAPREQ) {
+                TkpPrintWindowId(numStorage, eventPtr->xmaprequest.window);
+            } else {
+                TkpPrintWindowId(numStorage, eventPtr->xany.window);
+            }
+            string = numStorage;
+            goto doString;
+        case 'k':
+            if (flags & KEY) {
+                number = eventPtr->xkey.keycode;
+                goto doNumber;
+            }
+            goto doString;
+        case 'm':
+            if (flags & CROSSING) {
+                number = eventPtr->xcrossing.mode;
+                string = TkFindStateString(notifyMode, number);
+            } else if (flags & FOCUS) {
+                number = eventPtr->xfocus.mode;
+                string = TkFindStateString(notifyMode, number);
+            }
+            goto doString;
+        case 'o':
+            if (flags & CREATE) {
+                number = eventPtr->xcreatewindow.override_redirect;
+            } else if (flags & MAP) {
+                number = eventPtr->xmap.override_redirect;
+            } else if (flags & REPARENT) {
+                number = eventPtr->xreparent.override_redirect;
+            } else if (flags & CONFIG) {
+                number = eventPtr->xconfigure.override_redirect;
+            } else {
+                goto doString;
+            }
+            goto doNumber;
+        case 'p':
+            if (flags & CIRC) {
+                string = TkFindStateString(circPlace, eventPtr->xcirculate.place);
+            } else if (flags & CIRCREQ) {
+                string = TkFindStateString(circPlace, eventPtr->xcirculaterequest.place);
+            }
+            goto doString;
+        case 's':
+            if (flags & (KEY_BUTTON_MOTION_VIRTUAL)) {
+                number = eventPtr->xkey.state;
+            } else if (flags & CROSSING) {
+                number = eventPtr->xcrossing.state;
+            } else if (flags & PROP) {
+                string = TkFindStateString(propNotify, eventPtr->xproperty.state);
+                goto doString;
+            } else if (flags & VISIBILITY) {
+                string = TkFindStateString(visNotify, eventPtr->xvisibility.state);
+                goto doString;
+            } else {
+                goto doString;
+            }
+            goto doNumber;
+        case 't':
+            if (flags & (KEY_BUTTON_MOTION_VIRTUAL)) {
+                number = (int)eventPtr->xkey.time;
+            } else if (flags & CROSSING) {
+                number = (int)eventPtr->xcrossing.time;
+            } else if (flags & PROP) {
+                number = (int)eventPtr->xproperty.time;
+            } else {
+                goto doString;
+            }
+            goto doNumber;
+        case 'v':
+            number = eventPtr->xconfigurerequest.value_mask;
+            goto doNumber;
+        case 'w':
+            if (flags & EXPOSE) {
+                number = eventPtr->xexpose.width;
+            } else if (flags & CONFIG) {
+                number = eventPtr->xconfigure.width;
+            } else if (flags & CREATE) {
+                number = eventPtr->xcreatewindow.width;
+            } else if (flags & CONFIGREQ) {
+                number = eventPtr->xconfigurerequest.width;
+            } else if (flags & RESIZEREQ) {
+                number = eventPtr->xresizerequest.width;
+            } else {
+                goto doString;
+            }
+            goto doNumber;
+        case 'x':
+            if (flags & (KEY_BUTTON_MOTION_VIRTUAL)) {
+                number = eventPtr->xkey.x;
+            } else if (flags & CROSSING) {
+                number = eventPtr->xcrossing.x;
+            } else if (flags & EXPOSE) {
+                number = eventPtr->xexpose.x;
+            } else if (flags & (CREATE | CONFIG | GRAVITY)) {
+                number = eventPtr->xcreatewindow.x;
+            } else if (flags & REPARENT) {
+                number = eventPtr->xreparent.x;
+            } else if (flags & CREATE) {
+                number = eventPtr->xcreatewindow.x;
+            } else if (flags & CONFIGREQ) {
+                number = eventPtr->xconfigurerequest.x;
+            } else {
+                goto doString;
+            }
+            goto doNumber;
+        case 'y':
+            if (flags & (KEY_BUTTON_MOTION_VIRTUAL)) {
+                number = eventPtr->xkey.y;
+            } else if (flags & EXPOSE) {
+                number = eventPtr->xexpose.y;
+            } else if (flags & (CREATE | CONFIG | GRAVITY)) {
+                number = eventPtr->xcreatewindow.y;
+            } else if (flags & REPARENT) {
+                number = eventPtr->xreparent.y;
+            } else if (flags & CROSSING) {
+                number = eventPtr->xcrossing.y;
+            } else if (flags & CREATE) {
+                number = eventPtr->xcreatewindow.y;
+            } else if (flags & CONFIGREQ) {
+                number = eventPtr->xconfigurerequest.y;
+            } else {
+                goto doString;
+            }
+            goto doNumber;
+        case 'A':
+            if (flags & KEY) {
+                Tcl_DStringFree(&buf);
+                string = TkpGetString(winPtr, eventPtr, &buf);
+            }
+            goto doString;
+        case 'B':
+            if (flags & CREATE) {
+                number = eventPtr->xcreatewindow.border_width;
+            } else if (flags & CONFIGREQ) {
+                number = eventPtr->xconfigurerequest.border_width;
+            } else if (flags & CONFIG) {
+                number = eventPtr->xconfigure.border_width;
+            } else {
+                goto doString;
+            }
+            goto doNumber;
+        case 'D':
+            /*
 		 * This is used only by the MouseWheel event.
 		 */
-		if (flags & KEY) {
-		    number = eventPtr->xkey.keycode;
-		    goto doNumber;
-		}
-		goto doString;
-	    case 'E':
-		number = (int) eventPtr->xany.send_event;
-		goto doNumber;
-	    case 'K':
-		if (flags & KEY) {
-		    char *name;
+            if (flags & KEY) {
+                number = eventPtr->xkey.keycode;
+                goto doNumber;
+            }
+            goto doString;
+        case 'E':
+            number = (int)eventPtr->xany.send_event;
+            goto doNumber;
+        case 'K':
+            if (flags & KEY) {
+                char *name;
 
-		    name = TkKeysymToString(keySym);
-		    if (name != NULL) {
-			string = name;
-		    }
-		}
-		goto doString;
-	    case 'N':
-		if (flags & KEY) {
-		    number = (int) keySym;
-		    goto doNumber;
-		}
-		goto doString;
-	    case 'P':
-		if (flags & PROP) {
-		    string = Tk_GetAtomName((Tk_Window) winPtr, eventPtr->xproperty.atom);
-		}
-		goto doString;
-	    case 'R':
-		if (flags & KEY_BUTTON_MOTION_CROSSING) {
-		    TkpPrintWindowId(numStorage, eventPtr->xkey.root);
-		    string = numStorage;
-		}
-		goto doString;
-            case 'S':
-		if (flags & KEY_BUTTON_MOTION_CROSSING) {
-		    TkpPrintWindowId(numStorage, eventPtr->xkey.subwindow);
-		    string = numStorage;
-		}
-		goto doString;
-	    case 'T':
-		number = eventPtr->type;
-		goto doNumber;
-	    case 'W': {
-		Tk_Window tkwin;
+                name = TkKeysymToString(keySym);
+                if (name != NULL) {
+                    string = name;
+                }
+            }
+            goto doString;
+        case 'N':
+            if (flags & KEY) {
+                number = (int)keySym;
+                goto doNumber;
+            }
+            goto doString;
+        case 'P':
+            if (flags & PROP) {
+                string = Tk_GetAtomName((Tk_Window)winPtr, eventPtr->xproperty.atom);
+            }
+            goto doString;
+        case 'R':
+            if (flags & KEY_BUTTON_MOTION_CROSSING) {
+                TkpPrintWindowId(numStorage, eventPtr->xkey.root);
+                string = numStorage;
+            }
+            goto doString;
+        case 'S':
+            if (flags & KEY_BUTTON_MOTION_CROSSING) {
+                TkpPrintWindowId(numStorage, eventPtr->xkey.subwindow);
+                string = numStorage;
+            }
+            goto doString;
+        case 'T':
+            number = eventPtr->type;
+            goto doNumber;
+        case 'W': {
+            Tk_Window tkwin;
 
-		tkwin = Tk_IdToWindow(eventPtr->xany.display,
-			eventPtr->xany.window);
-		if (tkwin != NULL) {
-		    string = Tk_PathName(tkwin);
-		} else {
-		    string = "??";
-		}
-		goto doString;
-	    }
-	    case 'X':
-		if (flags & KEY_BUTTON_MOTION_CROSSING) {
-		    Tk_Window tkwin;
-		    int x, y;
-		    int width, height;
+            tkwin = Tk_IdToWindow(eventPtr->xany.display, eventPtr->xany.window);
+            if (tkwin != NULL) {
+                string = Tk_PathName(tkwin);
+            } else {
+                string = "??";
+            }
+            goto doString;
+        }
+        case 'X':
+            if (flags & KEY_BUTTON_MOTION_CROSSING) {
+                Tk_Window tkwin;
+                int x, y;
+                int width, height;
 
-		    number = eventPtr->xkey.x_root;
-		    tkwin = Tk_IdToWindow(eventPtr->xany.display,
-			    eventPtr->xany.window);
-		    if (tkwin != NULL) {
-			Tk_GetVRootGeometry(tkwin, &x, &y, &width, &height);
-			number -= x;
-		    }
-		    goto doNumber;
-		}
-		goto doString;
-	    case 'Y':
-		if (flags & KEY_BUTTON_MOTION_CROSSING) {
-		    Tk_Window tkwin;
-		    int x, y;
-		    int width, height;
+                number = eventPtr->xkey.x_root;
+                tkwin = Tk_IdToWindow(eventPtr->xany.display, eventPtr->xany.window);
+                if (tkwin != NULL) {
+                    Tk_GetVRootGeometry(tkwin, &x, &y, &width, &height);
+                    number -= x;
+                }
+                goto doNumber;
+            }
+            goto doString;
+        case 'Y':
+            if (flags & KEY_BUTTON_MOTION_CROSSING) {
+                Tk_Window tkwin;
+                int x, y;
+                int width, height;
 
-		    number = eventPtr->xkey.y_root;
-		    tkwin = Tk_IdToWindow(eventPtr->xany.display,
-			    eventPtr->xany.window);
-		    if (tkwin != NULL) {
-			Tk_GetVRootGeometry(tkwin, &x, &y, &width, &height);
-			number -= y;
-		    }
-		    goto doNumber;
-		}
-		goto doString;
-	    default:
-		numStorage[0] = before[1];
-		numStorage[1] = '\0';
-		string = numStorage;
-		goto doString;
-	}
+                number = eventPtr->xkey.y_root;
+                tkwin = Tk_IdToWindow(eventPtr->xany.display, eventPtr->xany.window);
+                if (tkwin != NULL) {
+                    Tk_GetVRootGeometry(tkwin, &x, &y, &width, &height);
+                    number -= y;
+                }
+                goto doNumber;
+            }
+            goto doString;
+        default:
+            numStorage[0] = before[1];
+            numStorage[1] = '\0';
+            string = numStorage;
+            goto doString;
+        }
 
-	doNumber:
-	sprintf(numStorage, "%d", number);
-	string = numStorage;
+    doNumber:
+        sprintf(numStorage, "%d", number);
+        string = numStorage;
 
-	doString:
-	before += 2;
+    doString:
+        before += 2;
     }
     Tcl_DStringFree(&buf);
 }
 
-
-char *
-Tk_EventInfo(int letter, Tk_Window tkwin, XEvent * eventPtr, KeySym keySym, int * numPtr, int * isNum, int * type, int num_size, char * numStorage)
+char *Tk_EventInfo(int letter, Tk_Window tkwin, XEvent *eventPtr, KeySym keySym, int *numPtr,
+                   int *isNum, int *type, int num_size, char *numStorage)
 {
- TkWindow *winPtr = (TkWindow *) tkwin;	/* Window where event occurred:  needed to
+    TkWindow *winPtr = (TkWindow *)tkwin; /* Window where event occurred:  needed to
 					 * get input context. */
- int number = 0;
- int flags  = 0;
- char *string = NULL;
- if (isNum)
-  *isNum = 0;
- if (type)
-  *type = TK_EVENTTYPE_NONE;
+    int number = 0;
+    int flags = 0;
+    char *string = NULL;
+    if (isNum)
+        *isNum = 0;
+    if (type)
+        *type = TK_EVENTTYPE_NONE;
 
     if (eventPtr->type < TK_LASTEVENT) {
-	flags = flagArray[eventPtr->type];
+        flags = flagArray[eventPtr->type];
     }
 
-	switch (letter) {
-	    case '#':
-		number = eventPtr->xany.serial;
-		goto doNumber;
-	    case 'a':
-		number = (int) eventPtr->xconfigure.above;
-		TkpPrintWindowId(numStorage, eventPtr->xconfigure.above);
-		string = numStorage;
-		goto doWindow;
-	    case 'b':
-		number = eventPtr->xbutton.button;
-		goto doNumber;
-	    case 'c':
-		if (flags & EXPOSE) {
-		    number = eventPtr->xexpose.count;
-		}
-		goto doNumber;
-	    case 'd':
-		if (eventPtr->type == ClientMessage) {
-                    number = (int) eventPtr->xclient.message_type;
-                    goto doAtom;
-		} else if (eventPtr->type == PropertyNotify) {
-                    number = (int) eventPtr->xproperty.atom;
-                    goto doAtom;
-		} else if (flags & (CROSSING|FOCUS)) {
-		    if (flags & FOCUS) {
-			number = eventPtr->xfocus.detail;
-		    } else {
-			number = eventPtr->xcrossing.detail;
-		    }
-		    string = TkFindStateString(notifyDetail, number);
-		}
-		goto doString;
+    switch (letter) {
+    case '#':
+        number = eventPtr->xany.serial;
+        goto doNumber;
+    case 'a':
+        number = (int)eventPtr->xconfigure.above;
+        TkpPrintWindowId(numStorage, eventPtr->xconfigure.above);
+        string = numStorage;
+        goto doWindow;
+    case 'b':
+        number = eventPtr->xbutton.button;
+        goto doNumber;
+    case 'c':
+        if (flags & EXPOSE) {
+            number = eventPtr->xexpose.count;
+        }
+        goto doNumber;
+    case 'd':
+        if (eventPtr->type == ClientMessage) {
+            number = (int)eventPtr->xclient.message_type;
+            goto doAtom;
+        } else if (eventPtr->type == PropertyNotify) {
+            number = (int)eventPtr->xproperty.atom;
+            goto doAtom;
+        } else if (flags & (CROSSING | FOCUS)) {
+            if (flags & FOCUS) {
+                number = eventPtr->xfocus.detail;
+            } else {
+                number = eventPtr->xcrossing.detail;
+            }
+            string = TkFindStateString(notifyDetail, number);
+        }
+        goto doString;
 
-	    case 'f':
-		if (eventPtr->type == ClientMessage) {
-                    number = (int) eventPtr->xclient.format;
-                } else {
-		    number = eventPtr->xcrossing.focus;
-                }
-		goto doNumber;
+    case 'f':
+        if (eventPtr->type == ClientMessage) {
+            number = (int)eventPtr->xclient.format;
+        } else {
+            number = eventPtr->xcrossing.focus;
+        }
+        goto doNumber;
 
-	    case 'h':
-		if (flags & EXPOSE) {
-		    number = eventPtr->xexpose.height;
-		} else if (flags & (CONFIG)) {
-		    number = eventPtr->xconfigure.height;
-		}
-		goto doNumber;
-	    case 'k':
-		number = eventPtr->xkey.keycode;
-		goto doNumber;
-	    case 'm':
-		if (flags & CROSSING) {
-		    number = eventPtr->xcrossing.mode;
-		} else if (flags & FOCUS) {
-		    number = eventPtr->xfocus.mode;
-		}
-		string = TkFindStateString(notifyMode, number);
-		goto doBoth;
-	    case 'o':
-		if (flags & CREATE) {
-		    number = eventPtr->xcreatewindow.override_redirect;
-		} else if (flags & MAP) {
-		    number = eventPtr->xmap.override_redirect;
-		} else if (flags & REPARENT) {
-		    number = eventPtr->xreparent.override_redirect;
-		} else if (flags & CONFIG) {
-		    number = eventPtr->xconfigure.override_redirect;
-		}
-		goto doNumber;
-	    case 'p':
-		string = TkFindStateString(circPlace, eventPtr->xcirculate.place);
-		goto doString;
-	    case 's':
-		if (flags & (KEY_BUTTON_MOTION_VIRTUAL)) {
-		    number = eventPtr->xkey.state;
-		    goto doState;
-		} else if (flags & CROSSING) {
-		    number = eventPtr->xcrossing.state;
-		    goto doState;
-		} else if (flags & VISIBILITY) {
-		    string = TkFindStateString(visNotify,
-			    eventPtr->xvisibility.state);
-		    goto doString;
-		} else if (eventPtr->type == PropertyNotify) {
-                    number = (int) eventPtr->xproperty.state;
-                }
-		goto doNumber;
-	    case 't':
-		if (flags & (KEY_BUTTON_MOTION_VIRTUAL)) {
-		    number = (int) eventPtr->xkey.time;
-		} else if (flags & CROSSING) {
-		    number = (int) eventPtr->xcrossing.time;
-		} else if (flags & PROP) {
-		    number = (int) eventPtr->xproperty.time;
-		}
-		goto doNumber;
-	    case 'v':
-		number = eventPtr->xconfigurerequest.value_mask;
-		goto doNumber;
-	    case 'w':
-		if (flags & EXPOSE) {
-		    number = eventPtr->xexpose.width;
-		} else if (flags & CONFIG) {
-		    number = eventPtr->xconfigure.width;
-		}
-		goto doNumber;
-	    case 'x':
-		if (flags & (KEY_BUTTON_MOTION_VIRTUAL)) {
-		    number = eventPtr->xkey.x;
-		} else if (flags & CROSSING) {
-		    number = eventPtr->xcrossing.x;
-		} else if (flags & EXPOSE) {
-		    number = eventPtr->xexpose.x;
-		} else if (flags & (CREATE|CONFIG|GRAVITY)) {
-		    number = eventPtr->xcreatewindow.x;
-		} else if (flags & REPARENT) {
-		    number = eventPtr->xreparent.x;
-		}
-		goto doNumber;
-	    case 'y':
-		if (flags & (KEY_BUTTON_MOTION_VIRTUAL)) {
-		    number = eventPtr->xkey.y;
-		} else if (flags & EXPOSE) {
-		    number = eventPtr->xexpose.y;
-		} else if (flags & (CREATE|CONFIG|GRAVITY)) {
-		    number = eventPtr->xcreatewindow.y;
-		} else if (flags & REPARENT) {
-		    number = eventPtr->xreparent.y;
-		} else if (flags & CROSSING) {
-		    number = eventPtr->xcrossing.y;
-
-		}
-		goto doNumber;
-	    case 'A':
-		if (flags & KEY) {
-		    Tcl_DString buf;
-		    int numChars;
-    	    	    Tcl_DStringInit(&buf);
-		    Tcl_DStringFree(&buf);
-		    string = TkpGetString(winPtr, eventPtr, &buf);
-		    numChars = Tcl_DStringLength(&buf);
-		    if (numChars >= num_size)
-		     numChars = num_size-1;
-		    strncpy(numStorage,string,numChars);
-    		    numStorage[numChars] = '\0';
-		    string = numStorage;
-		    Tcl_DStringFree(&buf);
-                } else if (eventPtr->type == ClientMessage) {
-                    string = (char *) (&eventPtr->xclient.data);
-                    number = sizeof(eventPtr->xclient.data);
-                    goto doData;
-                }
-		goto doString;
-	    case 'B':
-		number = eventPtr->xcreatewindow.border_width;
-		goto doNumber;
-	    case 'D':
-		/*
+    case 'h':
+        if (flags & EXPOSE) {
+            number = eventPtr->xexpose.height;
+        } else if (flags & (CONFIG)) {
+            number = eventPtr->xconfigure.height;
+        }
+        goto doNumber;
+    case 'k':
+        number = eventPtr->xkey.keycode;
+        goto doNumber;
+    case 'm':
+        if (flags & CROSSING) {
+            number = eventPtr->xcrossing.mode;
+        } else if (flags & FOCUS) {
+            number = eventPtr->xfocus.mode;
+        }
+        string = TkFindStateString(notifyMode, number);
+        goto doBoth;
+    case 'o':
+        if (flags & CREATE) {
+            number = eventPtr->xcreatewindow.override_redirect;
+        } else if (flags & MAP) {
+            number = eventPtr->xmap.override_redirect;
+        } else if (flags & REPARENT) {
+            number = eventPtr->xreparent.override_redirect;
+        } else if (flags & CONFIG) {
+            number = eventPtr->xconfigure.override_redirect;
+        }
+        goto doNumber;
+    case 'p':
+        string = TkFindStateString(circPlace, eventPtr->xcirculate.place);
+        goto doString;
+    case 's':
+        if (flags & (KEY_BUTTON_MOTION_VIRTUAL)) {
+            number = eventPtr->xkey.state;
+            goto doState;
+        } else if (flags & CROSSING) {
+            number = eventPtr->xcrossing.state;
+            goto doState;
+        } else if (flags & VISIBILITY) {
+            string = TkFindStateString(visNotify, eventPtr->xvisibility.state);
+            goto doString;
+        } else if (eventPtr->type == PropertyNotify) {
+            number = (int)eventPtr->xproperty.state;
+        }
+        goto doNumber;
+    case 't':
+        if (flags & (KEY_BUTTON_MOTION_VIRTUAL)) {
+            number = (int)eventPtr->xkey.time;
+        } else if (flags & CROSSING) {
+            number = (int)eventPtr->xcrossing.time;
+        } else if (flags & PROP) {
+            number = (int)eventPtr->xproperty.time;
+        }
+        goto doNumber;
+    case 'v':
+        number = eventPtr->xconfigurerequest.value_mask;
+        goto doNumber;
+    case 'w':
+        if (flags & EXPOSE) {
+            number = eventPtr->xexpose.width;
+        } else if (flags & CONFIG) {
+            number = eventPtr->xconfigure.width;
+        }
+        goto doNumber;
+    case 'x':
+        if (flags & (KEY_BUTTON_MOTION_VIRTUAL)) {
+            number = eventPtr->xkey.x;
+        } else if (flags & CROSSING) {
+            number = eventPtr->xcrossing.x;
+        } else if (flags & EXPOSE) {
+            number = eventPtr->xexpose.x;
+        } else if (flags & (CREATE | CONFIG | GRAVITY)) {
+            number = eventPtr->xcreatewindow.x;
+        } else if (flags & REPARENT) {
+            number = eventPtr->xreparent.x;
+        }
+        goto doNumber;
+    case 'y':
+        if (flags & (KEY_BUTTON_MOTION_VIRTUAL)) {
+            number = eventPtr->xkey.y;
+        } else if (flags & EXPOSE) {
+            number = eventPtr->xexpose.y;
+        } else if (flags & (CREATE | CONFIG | GRAVITY)) {
+            number = eventPtr->xcreatewindow.y;
+        } else if (flags & REPARENT) {
+            number = eventPtr->xreparent.y;
+        } else if (flags & CROSSING) {
+            number = eventPtr->xcrossing.y;
+        }
+        goto doNumber;
+    case 'A':
+        if (flags & KEY) {
+            Tcl_DString buf;
+            int numChars;
+            Tcl_DStringInit(&buf);
+            Tcl_DStringFree(&buf);
+            string = TkpGetString(winPtr, eventPtr, &buf);
+            numChars = Tcl_DStringLength(&buf);
+            if (numChars >= num_size)
+                numChars = num_size - 1;
+            strncpy(numStorage, string, numChars);
+            numStorage[numChars] = '\0';
+            string = numStorage;
+            Tcl_DStringFree(&buf);
+        } else if (eventPtr->type == ClientMessage) {
+            string = (char *)(&eventPtr->xclient.data);
+            number = sizeof(eventPtr->xclient.data);
+            goto doData;
+        }
+        goto doString;
+    case 'B':
+        number = eventPtr->xcreatewindow.border_width;
+        goto doNumber;
+    case 'D':
+        /*
 		 * This is used only by the MouseWheel event.
 		 */
 
-		number = eventPtr->xkey.keycode;
-		goto doNumber;
+        number = eventPtr->xkey.keycode;
+        goto doNumber;
 #if 0
 	    case 'D':
 		number = (int) eventPtr->xany.display;
 		goto doDisplay;
 #endif
-	    case 'E':
-		number = (int) eventPtr->xany.send_event;
-		goto doNumber;
-	    case 'K':
-		if (flags & KEY) {
-		    char *name;
+    case 'E':
+        number = (int)eventPtr->xany.send_event;
+        goto doNumber;
+    case 'K':
+        if (flags & KEY) {
+            char *name;
 
-		    name = TkKeysymToString(keySym);
-		    if (name != NULL) {
-			string = name;
-		    }
-		}
-		goto doBoth;
-	    case 'N':
-		number = (int) keySym;
-		goto doNumber;
-	    case 'R':
-		number = (int) eventPtr->xkey.root;
-		TkpPrintWindowId(numStorage, eventPtr->xkey.root);
-		string = numStorage;
-		goto doWindow;
-            case 'S':
-		number = (int) eventPtr->xkey.subwindow;
-		TkpPrintWindowId(numStorage, eventPtr->xkey.subwindow);
-		string = numStorage;
-		goto doWindow;
-	    case 'T':
-		number = eventPtr->type;
-                if (eventPtr->type < LASTEvent)
-                 string = eventTypeName[number];
-		goto doBoth;
-	    case 'W': {
-                number = eventPtr->xany.window;
-		goto doWindow;
-	    }
-	    case 'X': {
-		Tk_Window tkwin;
-		int x, y;
-		int width, height;
+            name = TkKeysymToString(keySym);
+            if (name != NULL) {
+                string = name;
+            }
+        }
+        goto doBoth;
+    case 'N':
+        number = (int)keySym;
+        goto doNumber;
+    case 'R':
+        number = (int)eventPtr->xkey.root;
+        TkpPrintWindowId(numStorage, eventPtr->xkey.root);
+        string = numStorage;
+        goto doWindow;
+    case 'S':
+        number = (int)eventPtr->xkey.subwindow;
+        TkpPrintWindowId(numStorage, eventPtr->xkey.subwindow);
+        string = numStorage;
+        goto doWindow;
+    case 'T':
+        number = eventPtr->type;
+        if (eventPtr->type < LASTEvent)
+            string = eventTypeName[number];
+        goto doBoth;
+    case 'W': {
+        number = eventPtr->xany.window;
+        goto doWindow;
+    }
+    case 'X': {
+        Tk_Window tkwin;
+        int x, y;
+        int width, height;
 
-		number = eventPtr->xkey.x_root;
-		tkwin = Tk_IdToWindow(eventPtr->xany.display,
-			eventPtr->xany.window);
-		if (tkwin != NULL) {
-		    Tk_GetVRootGeometry(tkwin, &x, &y, &width, &height);
-		    number -= x;
-		}
-		goto doNumber;
-	    }
-	    case 'Y': {
-		Tk_Window tkwin;
-		int x, y;
-		int width, height;
+        number = eventPtr->xkey.x_root;
+        tkwin = Tk_IdToWindow(eventPtr->xany.display, eventPtr->xany.window);
+        if (tkwin != NULL) {
+            Tk_GetVRootGeometry(tkwin, &x, &y, &width, &height);
+            number -= x;
+        }
+        goto doNumber;
+    }
+    case 'Y': {
+        Tk_Window tkwin;
+        int x, y;
+        int width, height;
 
-		number = eventPtr->xkey.y_root;
-		tkwin = Tk_IdToWindow(eventPtr->xany.display,
-			eventPtr->xany.window);
-		if (tkwin != NULL) {
-		    Tk_GetVRootGeometry(tkwin, &x, &y, &width, &height);
-		    number -= y;
-		}
-		goto doNumber;
-	    }
-	    default:
-		goto doString;
-	}
+        number = eventPtr->xkey.y_root;
+        tkwin = Tk_IdToWindow(eventPtr->xany.display, eventPtr->xany.window);
+        if (tkwin != NULL) {
+            Tk_GetVRootGeometry(tkwin, &x, &y, &width, &height);
+            number -= y;
+        }
+        goto doNumber;
+    }
+    default:
+        goto doString;
+    }
 
-	doWindow:
-         {Tk_Window tkwin = Tk_IdToWindow(eventPtr->xany.display, (Window) number);
-          if (tkwin)
-            string = Tk_PathName(tkwin);
-          else
-           sprintf(string = numStorage, "0x%x", number);
-         }
-         if (type)
-          *type = TK_EVENTTYPE_WINDOW;
-         goto doNumeric;
+doWindow: {
+    Tk_Window tkwin = Tk_IdToWindow(eventPtr->xany.display, (Window)number);
+    if (tkwin)
+        string = Tk_PathName(tkwin);
+    else
+        sprintf(string = numStorage, "0x%x", number);
+}
+    if (type)
+        *type = TK_EVENTTYPE_WINDOW;
+    goto doNumeric;
 
 #if 0
         doDisplay:
@@ -2938,77 +2837,70 @@ Tk_EventInfo(int letter, Tk_Window tkwin, XEvent * eventPtr, KeySym keySym, int 
          goto doNumeric;
 #endif
 
-        doAtom:
-         {Tk_Window tkwin;
-          if (type)
-           *type = TK_EVENTTYPE_ATOM;
-          if ((tkwin = Tk_EventWindow(eventPtr)))
-           string = (char *) Tk_GetAtomName(tkwin, (Atom) number);
-          else
-           sprintf(string = numStorage, "0x%x", number);
-         }
-         goto doNumeric;
-
-        doData:
-          if (type)
-           *type = TK_EVENTTYPE_DATA;
-          goto returnNum;
-
-        doState:
-         {
-          TkDisplay *dispPtr = ((TkWindow *) tkwin)->dispPtr;
-          ModInfo *modPtr = modArray;
-          int mods = number;
-          if (type)
-           *type = TK_EVENTTYPE_NUMBER;
-          string = numStorage;
-          *string = '\0';
-          if (dispPtr->metaModMask && mods & dispPtr->metaModMask)
-           {
-            strcat(string,"Meta-");
-            mods &= ~dispPtr->metaModMask;
-           }
-          if (dispPtr->altModMask && mods & dispPtr->altModMask)
-           {
-            strcat(string,"Alt-");
-            mods &= ~dispPtr->altModMask;
-           }
-          while (mods != 0 && modPtr->name)
-           {
-            if (mods & modPtr->mask)
-             {
-              strcat(string,modPtr->name);
-              strcat(string,"-");
-              mods &= ~modPtr->mask;
-             }
-            modPtr++;
-           }
-         }
-        doBoth:
-         if (type)
-          *type = TK_EVENTTYPE_STRING;
-         goto doNumeric;
-
-        doNumber:
-         if (type)
-          {
-           *type = TK_EVENTTYPE_NUMBER;
-          }
-          sprintf(string = numStorage, "%d", number);
-        doNumeric:
-         if (isNum)
-          *isNum = 1;
-        returnNum:
-         if (numPtr)
-          *numPtr = number;
-         return string;
-
-        doString:
-         if (type)
-          *type = TK_EVENTTYPE_STRING;
-         return string;
+doAtom: {
+    Tk_Window tkwin;
+    if (type)
+        *type = TK_EVENTTYPE_ATOM;
+    if ((tkwin = Tk_EventWindow(eventPtr)))
+        string = (char *)Tk_GetAtomName(tkwin, (Atom)number);
+    else
+        sprintf(string = numStorage, "0x%x", number);
 }
+    goto doNumeric;
 
+doData:
+    if (type)
+        *type = TK_EVENTTYPE_DATA;
+    goto returnNum;
+
+doState: {
+    TkDisplay *dispPtr = ((TkWindow *)tkwin)->dispPtr;
+    ModInfo *modPtr = modArray;
+    int mods = number;
+    if (type)
+        *type = TK_EVENTTYPE_NUMBER;
+    string = numStorage;
+    *string = '\0';
+    if (dispPtr->metaModMask && mods & dispPtr->metaModMask) {
+        strcat(string, "Meta-");
+        mods &= ~dispPtr->metaModMask;
+    }
+    if (dispPtr->altModMask && mods & dispPtr->altModMask) {
+        strcat(string, "Alt-");
+        mods &= ~dispPtr->altModMask;
+    }
+    while (mods != 0 && modPtr->name) {
+        if (mods & modPtr->mask) {
+            strcat(string, modPtr->name);
+            strcat(string, "-");
+            mods &= ~modPtr->mask;
+        }
+        modPtr++;
+    }
+}
+doBoth:
+    if (type)
+        *type = TK_EVENTTYPE_STRING;
+    goto doNumeric;
+
+doNumber:
+    if (type) {
+        *type = TK_EVENTTYPE_NUMBER;
+    }
+    sprintf(string = numStorage, "%d", number);
+doNumeric:
+    if (isNum)
+        *isNum = 1;
+returnNum:
+    if (numPtr)
+        *numPtr = number;
+    return string;
+
+doString:
+    if (type)
+        *type = TK_EVENTTYPE_STRING;
+    return string;
+}
 
 #if 0
 /*
@@ -3052,7 +2944,6 @@ ChangeScreen(Tcl_Interp * interp, char * dispName, int screenIndex)
     }
 }
 
-
 #endif
 
 /*
@@ -3072,93 +2963,88 @@ ChangeScreen(Tcl_Interp * interp, char * dispName, int screenIndex)
  *----------------------------------------------------------------------
  */
 
-int
-Tk_EventObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+int Tk_EventObjCmd(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
     int index;
     Tk_Window tkwin;
     VirtualEventTable *vetPtr;
     TkBindInfo bindInfo;
-    static CONST char *optionStrings[] = {
-	"add",		"delete",	"generate",	"info",
-	NULL
-    };
+    static CONST char *optionStrings[] = { "add", "delete", "generate", "info", NULL };
     enum options {
-	EVENT_ADD,	EVENT_DELETE,	EVENT_GENERATE,	EVENT_INFO
+        EVENT_ADD,
+        EVENT_DELETE,
+        EVENT_GENERATE,
+        EVENT_INFO
     };
 
-    tkwin = (Tk_Window) clientData;
-    bindInfo = ((TkWindow *) tkwin)->mainPtr->bindInfo;
-    vetPtr = &((BindInfo *) bindInfo)->virtualEventTable;
+    tkwin = (Tk_Window)clientData;
+    bindInfo = ((TkWindow *)tkwin)->mainPtr->bindInfo;
+    vetPtr = &((BindInfo *)bindInfo)->virtualEventTable;
 
     if (objc < 2) {
-	Tcl_WrongNumArgs(interp, 1, objv, "option ?arg?");
-	return TCL_ERROR;
+        Tcl_WrongNumArgs(interp, 1, objv, "option ?arg?");
+        return TCL_ERROR;
     }
-    if (Tcl_GetIndexFromObj(interp, objv[1], optionStrings, "option", 0,
-	    &index) != TCL_OK) {
-	return TCL_ERROR;
+    if (Tcl_GetIndexFromObj(interp, objv[1], optionStrings, "option", 0, &index) != TCL_OK) {
+        return TCL_ERROR;
     }
 
-    switch ((enum options) index) {
-	case EVENT_ADD: {
-	    int i;
-	    char *name, *event;
+    switch ((enum options)index) {
+    case EVENT_ADD: {
+        int i;
+        char *name, *event;
 
-	    if (objc < 4) {
-		Tcl_WrongNumArgs(interp, 2, objv,
-			"virtual sequence ?sequence ...?");
-		return TCL_ERROR;
-	    }
-	    name = Tcl_GetStringFromObj(objv[2], NULL);
-	    for (i = 3; i < objc; i++) {
-		event = Tcl_GetStringFromObj(objv[i], NULL);
-		if (CreateVirtualEvent(interp, vetPtr, name, event) != TCL_OK) {
-		    return TCL_ERROR;
-		}
-	    }
-	    break;
-	}
-	case EVENT_DELETE: {
-	    int i;
-	    char *name, *event;
+        if (objc < 4) {
+            Tcl_WrongNumArgs(interp, 2, objv, "virtual sequence ?sequence ...?");
+            return TCL_ERROR;
+        }
+        name = Tcl_GetStringFromObj(objv[2], NULL);
+        for (i = 3; i < objc; i++) {
+            event = Tcl_GetStringFromObj(objv[i], NULL);
+            if (CreateVirtualEvent(interp, vetPtr, name, event) != TCL_OK) {
+                return TCL_ERROR;
+            }
+        }
+        break;
+    }
+    case EVENT_DELETE: {
+        int i;
+        char *name, *event;
 
-	    if (objc < 3) {
-		Tcl_WrongNumArgs(interp, 2, objv,
-			"virtual ?sequence sequence ...?");
-		return TCL_ERROR;
-	    }
-	    name = Tcl_GetStringFromObj(objv[2], NULL);
-	    if (objc == 3) {
-		return DeleteVirtualEvent(interp, vetPtr, name, NULL);
-	    }
-	    for (i = 3; i < objc; i++) {
-		event = Tcl_GetStringFromObj(objv[i], NULL);
-		if (DeleteVirtualEvent(interp, vetPtr, name, event) != TCL_OK) {
-		    return TCL_ERROR;
-		}
-	    }
-	    break;
-	}
-	case EVENT_GENERATE: {
-	    if (objc < 4) {
-		Tcl_WrongNumArgs(interp, 2, objv, "window event ?options?");
-		return TCL_ERROR;
-	    }
-	    return HandleEventGenerate(interp, tkwin, objc - 2, objv + 2);
-	}
-	case EVENT_INFO: {
-	    if (objc == 2) {
-		GetAllVirtualEvents(interp, vetPtr);
-		return TCL_OK;
-	    } else if (objc == 3) {
-		return GetVirtualEvent(interp, vetPtr,
-			Tcl_GetStringFromObj(objv[2], NULL));
-	    } else {
-		Tcl_WrongNumArgs(interp, 2, objv, "?virtual?");
-		return TCL_ERROR;
-	    }
-	}
+        if (objc < 3) {
+            Tcl_WrongNumArgs(interp, 2, objv, "virtual ?sequence sequence ...?");
+            return TCL_ERROR;
+        }
+        name = Tcl_GetStringFromObj(objv[2], NULL);
+        if (objc == 3) {
+            return DeleteVirtualEvent(interp, vetPtr, name, NULL);
+        }
+        for (i = 3; i < objc; i++) {
+            event = Tcl_GetStringFromObj(objv[i], NULL);
+            if (DeleteVirtualEvent(interp, vetPtr, name, event) != TCL_OK) {
+                return TCL_ERROR;
+            }
+        }
+        break;
+    }
+    case EVENT_GENERATE: {
+        if (objc < 4) {
+            Tcl_WrongNumArgs(interp, 2, objv, "window event ?options?");
+            return TCL_ERROR;
+        }
+        return HandleEventGenerate(interp, tkwin, objc - 2, objv + 2);
+    }
+    case EVENT_INFO: {
+        if (objc == 2) {
+            GetAllVirtualEvents(interp, vetPtr);
+            return TCL_OK;
+        } else if (objc == 3) {
+            return GetVirtualEvent(interp, vetPtr, Tcl_GetStringFromObj(objv[2], NULL));
+        } else {
+            Tcl_WrongNumArgs(interp, 2, objv, "?virtual?");
+            return TCL_ERROR;
+        }
+    }
     }
     return TCL_OK;
 }
@@ -3180,11 +3066,9 @@ Tk_EventObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CO
  *---------------------------------------------------------------------------
  */
 
-static void
-InitVirtualEventTable(VirtualEventTable * vetPtr)
+static void InitVirtualEventTable(VirtualEventTable *vetPtr)
 {
-    Tcl_InitHashTable(&vetPtr->patternTable,
-	    sizeof(PatternTableKey) / sizeof(int));
+    Tcl_InitHashTable(&vetPtr->patternTable, sizeof(PatternTableKey) / sizeof(int));
     Tcl_InitHashTable(&vetPtr->nameTable, TCL_ONE_WORD_KEYS);
 }
 
@@ -3205,27 +3089,26 @@ InitVirtualEventTable(VirtualEventTable * vetPtr)
  *---------------------------------------------------------------------------
  */
 
-static void
-DeleteVirtualEventTable(VirtualEventTable * vetPtr)
+static void DeleteVirtualEventTable(VirtualEventTable *vetPtr)
 {
     Tcl_HashEntry *hPtr;
     Tcl_HashSearch search;
     PatSeq *psPtr, *nextPtr;
 
     hPtr = Tcl_FirstHashEntry(&vetPtr->patternTable, &search);
-    for ( ; hPtr != NULL; hPtr = Tcl_NextHashEntry(&search)) {
-	psPtr = (PatSeq *) Tcl_GetHashValue(hPtr);
-	for ( ; psPtr != NULL; psPtr = nextPtr) {
-	    nextPtr = psPtr->nextSeqPtr;
-	    ckfree((char *) psPtr->voPtr);
-	    ckfree((char *) psPtr);
-	}
+    for (; hPtr != NULL; hPtr = Tcl_NextHashEntry(&search)) {
+        psPtr = (PatSeq *)Tcl_GetHashValue(hPtr);
+        for (; psPtr != NULL; psPtr = nextPtr) {
+            nextPtr = psPtr->nextSeqPtr;
+            ckfree((char *)psPtr->voPtr);
+            ckfree((char *)psPtr);
+        }
     }
     Tcl_DeleteHashTable(&vetPtr->patternTable);
 
     hPtr = Tcl_FirstHashEntry(&vetPtr->nameTable, &search);
-    for ( ; hPtr != NULL; hPtr = Tcl_NextHashEntry(&search)) {
-        ckfree((char *) Tcl_GetHashValue(hPtr));
+    for (; hPtr != NULL; hPtr = Tcl_NextHashEntry(&search)) {
+        ckfree((char *)Tcl_GetHashValue(hPtr));
     }
     Tcl_DeleteHashTable(&vetPtr->nameTable);
 }
@@ -3252,8 +3135,8 @@ DeleteVirtualEventTable(VirtualEventTable * vetPtr)
  *----------------------------------------------------------------------
  */
 
-static int
-CreateVirtualEvent(Tcl_Interp * interp, VirtualEventTable * vetPtr, char * virtString, char * eventString)
+static int CreateVirtualEvent(Tcl_Interp *interp, VirtualEventTable *vetPtr, char *virtString,
+                              char *eventString)
 {
     PatSeq *psPtr;
     int dummy;
@@ -3272,8 +3155,7 @@ CreateVirtualEvent(Tcl_Interp * interp, VirtualEventTable * vetPtr, char * virtS
      * Find/create physical event
      */
 
-    psPtr = FindSequence(interp, &vetPtr->patternTable, NULL, eventString,
-	    1, 0, &eventMask);
+    psPtr = FindSequence(interp, &vetPtr->patternTable, NULL, eventString, 1, 0, &eventMask);
     if (psPtr == NULL) {
         return TCL_ERROR;
     }
@@ -3288,26 +3170,26 @@ CreateVirtualEvent(Tcl_Interp * interp, VirtualEventTable * vetPtr, char * virtS
      * Make virtual event own the physical event.
      */
 
-    poPtr = (PhysicalsOwned *) Tcl_GetHashValue(vhPtr);
+    poPtr = (PhysicalsOwned *)Tcl_GetHashValue(vhPtr);
     if (poPtr == NULL) {
-	poPtr = (PhysicalsOwned *) ckalloc(sizeof(PhysicalsOwned));
-	poPtr->numOwned = 0;
+        poPtr = (PhysicalsOwned *)ckalloc(sizeof(PhysicalsOwned));
+        poPtr->numOwned = 0;
     } else {
         /*
 	 * See if this virtual event is already defined for this physical
 	 * event and just return if it is.
 	 */
 
-	int i;
-	for (i = 0; i < poPtr->numOwned; i++) {
-	    if (poPtr->patSeqs[i] == psPtr) {
-	        return TCL_OK;
-	    }
-	}
-	poPtr = (PhysicalsOwned *) ckrealloc((char *) poPtr,
-		sizeof(PhysicalsOwned) + poPtr->numOwned * sizeof(PatSeq *));
+        int i;
+        for (i = 0; i < poPtr->numOwned; i++) {
+            if (poPtr->patSeqs[i] == psPtr) {
+                return TCL_OK;
+            }
+        }
+        poPtr = (PhysicalsOwned *)ckrealloc((char *)poPtr, sizeof(PhysicalsOwned) +
+                                                               poPtr->numOwned * sizeof(PatSeq *));
     }
-    Tcl_SetHashValue(vhPtr, (ClientData) poPtr);
+    Tcl_SetHashValue(vhPtr, (ClientData)poPtr);
     poPtr->patSeqs[poPtr->numOwned] = psPtr;
     poPtr->numOwned++;
 
@@ -3317,12 +3199,11 @@ CreateVirtualEvent(Tcl_Interp * interp, VirtualEventTable * vetPtr, char * virtS
 
     voPtr = psPtr->voPtr;
     if (voPtr == NULL) {
-        voPtr = (VirtualOwners *) ckalloc(sizeof(VirtualOwners));
-	voPtr->numOwners = 0;
+        voPtr = (VirtualOwners *)ckalloc(sizeof(VirtualOwners));
+        voPtr->numOwners = 0;
     } else {
-        voPtr = (VirtualOwners *) ckrealloc((char *) voPtr,
-		sizeof(VirtualOwners)
-		+ voPtr->numOwners * sizeof(Tcl_HashEntry *));
+        voPtr = (VirtualOwners *)ckrealloc(
+            (char *)voPtr, sizeof(VirtualOwners) + voPtr->numOwners * sizeof(Tcl_HashEntry *));
     }
     psPtr->voPtr = voPtr;
     voPtr->owners[voPtr->numOwners] = vhPtr;
@@ -3354,8 +3235,8 @@ CreateVirtualEvent(Tcl_Interp * interp, VirtualEventTable * vetPtr, char * virtS
  *--------------------------------------------------------------
  */
 
-static int
-DeleteVirtualEvent(Tcl_Interp * interp, VirtualEventTable * vetPtr, char * virtString, char * eventString)
+static int DeleteVirtualEvent(Tcl_Interp *interp, VirtualEventTable *vetPtr, char *virtString,
+                              char *eventString)
 {
     int iPhys;
     Tk_Uid virtUid;
@@ -3372,114 +3253,113 @@ DeleteVirtualEvent(Tcl_Interp * interp, VirtualEventTable * vetPtr, char * virtS
     if (vhPtr == NULL) {
         return TCL_OK;
     }
-    poPtr = (PhysicalsOwned *) Tcl_GetHashValue(vhPtr);
+    poPtr = (PhysicalsOwned *)Tcl_GetHashValue(vhPtr);
 
     eventPSPtr = NULL;
     if (eventString != NULL) {
-	unsigned long eventMask;
+        unsigned long eventMask;
 
-	/*
+        /*
 	 * Delete only the specific physical event associated with the
 	 * virtual event.  If the physical event doesn't already exist, or
 	 * the virtual event doesn't own that physical event, return w/o
 	 * doing anything.
 	 */
 
-	eventPSPtr = FindSequence(interp, &vetPtr->patternTable, NULL,
-		eventString, 0, 0, &eventMask);
-	if (eventPSPtr == NULL) {
-	    CONST char *string;
+        eventPSPtr =
+            FindSequence(interp, &vetPtr->patternTable, NULL, eventString, 0, 0, &eventMask);
+        if (eventPSPtr == NULL) {
+            CONST char *string;
 
-	    string = Tcl_GetStringResult(interp);
-	    return (string[0] != '\0') ? TCL_ERROR : TCL_OK;
-	}
+            string = Tcl_GetStringResult(interp);
+            return (string[0] != '\0') ? TCL_ERROR : TCL_OK;
+        }
     }
 
-    for (iPhys = poPtr->numOwned; --iPhys >= 0; ) {
-	PatSeq *psPtr = poPtr->patSeqs[iPhys];
-	if ((eventPSPtr == NULL) || (psPtr == eventPSPtr)) {
-	    int iVirt;
-	    VirtualOwners *voPtr;
+    for (iPhys = poPtr->numOwned; --iPhys >= 0;) {
+        PatSeq *psPtr = poPtr->patSeqs[iPhys];
+        if ((eventPSPtr == NULL) || (psPtr == eventPSPtr)) {
+            int iVirt;
+            VirtualOwners *voPtr;
 
-	    /*
+            /*
 	     * Remove association between this physical event and the given
 	     * virtual event that it triggers.
 	     */
 
-	    voPtr = psPtr->voPtr;
-	    for (iVirt = 0; iVirt < voPtr->numOwners; iVirt++) {
-		if (voPtr->owners[iVirt] == vhPtr) {
-		    break;
-		}
-	    }
-	    if (iVirt == voPtr->numOwners) {
-		panic("DeleteVirtualEvent: couldn't find owner");
-	    }
-	    voPtr->numOwners--;
-	    if (voPtr->numOwners == 0) {
-		/*
+            voPtr = psPtr->voPtr;
+            for (iVirt = 0; iVirt < voPtr->numOwners; iVirt++) {
+                if (voPtr->owners[iVirt] == vhPtr) {
+                    break;
+                }
+            }
+            if (iVirt == voPtr->numOwners) {
+                panic("DeleteVirtualEvent: couldn't find owner");
+            }
+            voPtr->numOwners--;
+            if (voPtr->numOwners == 0) {
+                /*
 		 * Removed last reference to this physical event, so
 		 * remove it from physical->virtual map.
 		 */
-		PatSeq *prevPtr = (PatSeq *) Tcl_GetHashValue(psPtr->hPtr);
-		if (prevPtr == psPtr) {
-		    if (psPtr->nextSeqPtr == NULL) {
-			Tcl_DeleteHashEntry(psPtr->hPtr);
-		    } else {
-			Tcl_SetHashValue(psPtr->hPtr,
-				psPtr->nextSeqPtr);
-		    }
-		} else {
-		    for ( ; ; prevPtr = prevPtr->nextSeqPtr) {
-			if (prevPtr == NULL) {
-			    panic("DeleteVirtualEvent couldn't find on hash chain");
-			}
-			if (prevPtr->nextSeqPtr == psPtr) {
-			    prevPtr->nextSeqPtr = psPtr->nextSeqPtr;
-			    break;
-			}
-		    }
-		}
-		ckfree((char *) psPtr->voPtr);
-		ckfree((char *) psPtr);
-	    } else {
-		/*
+                PatSeq *prevPtr = (PatSeq *)Tcl_GetHashValue(psPtr->hPtr);
+                if (prevPtr == psPtr) {
+                    if (psPtr->nextSeqPtr == NULL) {
+                        Tcl_DeleteHashEntry(psPtr->hPtr);
+                    } else {
+                        Tcl_SetHashValue(psPtr->hPtr, psPtr->nextSeqPtr);
+                    }
+                } else {
+                    for (;; prevPtr = prevPtr->nextSeqPtr) {
+                        if (prevPtr == NULL) {
+                            panic("DeleteVirtualEvent couldn't find on hash chain");
+                        }
+                        if (prevPtr->nextSeqPtr == psPtr) {
+                            prevPtr->nextSeqPtr = psPtr->nextSeqPtr;
+                            break;
+                        }
+                    }
+                }
+                ckfree((char *)psPtr->voPtr);
+                ckfree((char *)psPtr);
+            } else {
+                /*
 		 * This physical event still triggers some other virtual
 		 * event(s).  Consolidate the list of virtual owners for
 		 * this physical event so it no longer triggers the
 		 * given virtual event.
 		 */
-		voPtr->owners[iVirt] = voPtr->owners[voPtr->numOwners];
-	    }
+                voPtr->owners[iVirt] = voPtr->owners[voPtr->numOwners];
+            }
 
-	    /*
+            /*
 	     * Now delete the virtual event's reference to the physical
 	     * event.
 	     */
 
-	    poPtr->numOwned--;
-	    if (eventPSPtr != NULL && poPtr->numOwned != 0) {
-	        /*
+            poPtr->numOwned--;
+            if (eventPSPtr != NULL && poPtr->numOwned != 0) {
+                /*
 		 * Just deleting this one physical event.  Consolidate list
 		 * of owned physical events and return.
 		 */
 
-		poPtr->patSeqs[iPhys] = poPtr->patSeqs[poPtr->numOwned];
-		return TCL_OK;
-	    }
-	}
+                poPtr->patSeqs[iPhys] = poPtr->patSeqs[poPtr->numOwned];
+                return TCL_OK;
+            }
+        }
     }
 
     if (poPtr->numOwned == 0) {
-	/*
+        /*
 	 * All the physical events for this virtual event were deleted,
 	 * either because there was only one associated physical event or
 	 * because the caller was deleting the entire virtual event.  Now
 	 * the virtual event itself should be deleted.
 	 */
 
-	ckfree((char *) poPtr);
-	Tcl_DeleteHashEntry(vhPtr);
+        ckfree((char *)poPtr);
+        Tcl_DeleteHashEntry(vhPtr);
     }
     return TCL_OK;
 }
@@ -3506,8 +3386,7 @@ DeleteVirtualEvent(Tcl_Interp * interp, VirtualEventTable * vetPtr, char * virtS
  *---------------------------------------------------------------------------
  */
 
-static int
-GetVirtualEvent(Tcl_Interp * interp, VirtualEventTable * vetPtr, char * virtString)
+static int GetVirtualEvent(Tcl_Interp *interp, VirtualEventTable *vetPtr, char *virtString)
 {
     Tcl_HashEntry *vhPtr;
     Tcl_DString ds;
@@ -3527,11 +3406,11 @@ GetVirtualEvent(Tcl_Interp * interp, VirtualEventTable * vetPtr, char * virtStri
 
     Tcl_DStringInit(&ds);
 
-    poPtr = (PhysicalsOwned *) Tcl_GetHashValue(vhPtr);
+    poPtr = (PhysicalsOwned *)Tcl_GetHashValue(vhPtr);
     for (iPhys = 0; iPhys < poPtr->numOwned; iPhys++) {
-	Tcl_DStringSetLength(&ds, 0);
-	GetPatternString(poPtr->patSeqs[iPhys], &ds);
-	Tcl_AppendElement(interp, Tcl_DStringValue(&ds));
+        Tcl_DStringSetLength(&ds, 0);
+        GetPatternString(poPtr->patSeqs[iPhys], &ds);
+        Tcl_AppendElement(interp, Tcl_DStringValue(&ds));
     }
     Tcl_DStringFree(&ds);
 
@@ -3557,8 +3436,7 @@ GetVirtualEvent(Tcl_Interp * interp, VirtualEventTable * vetPtr, char * virtStri
  *--------------------------------------------------------------
  */
 
-static void
-GetAllVirtualEvents(Tcl_Interp * interp, VirtualEventTable * vetPtr)
+static void GetAllVirtualEvents(Tcl_Interp *interp, VirtualEventTable *vetPtr)
 {
     Tcl_HashEntry *hPtr;
     Tcl_HashSearch search;
@@ -3567,11 +3445,11 @@ GetAllVirtualEvents(Tcl_Interp * interp, VirtualEventTable * vetPtr)
     Tcl_DStringInit(&ds);
 
     hPtr = Tcl_FirstHashEntry(&vetPtr->nameTable, &search);
-    for ( ; hPtr != NULL; hPtr = Tcl_NextHashEntry(&search)) {
-	Tcl_DStringSetLength(&ds, 0);
-	Tcl_DStringAppend(&ds, "<<", 2);
-	Tcl_DStringAppend(&ds, Tcl_GetHashKey(hPtr->tablePtr, hPtr), -1);
-	Tcl_DStringAppend(&ds, ">>", 2);
+    for (; hPtr != NULL; hPtr = Tcl_NextHashEntry(&search)) {
+        Tcl_DStringSetLength(&ds, 0);
+        Tcl_DStringAppend(&ds, "<<", 2);
+        Tcl_DStringAppend(&ds, Tcl_GetHashKey(hPtr->tablePtr, hPtr), -1);
+        Tcl_DStringAppend(&ds, ">>", 2);
         Tcl_AppendElement(interp, Tcl_DStringValue(&ds));
     }
 
@@ -3613,8 +3491,8 @@ GetAllVirtualEvents(Tcl_Interp * interp, VirtualEventTable * vetPtr)
  *
  *---------------------------------------------------------------------------
  */
-static int
-HandleEventGenerate(Tcl_Interp * interp, Tk_Window mainWin, int objc, Tcl_Obj *CONST objv[])
+static int HandleEventGenerate(Tcl_Interp *interp, Tk_Window mainWin, int objc,
+                               Tcl_Obj *CONST objv[])
 {
     XEvent event;
     CONST char *p;
@@ -3626,42 +3504,56 @@ HandleEventGenerate(Tcl_Interp * interp, Tk_Window mainWin, int objc, Tcl_Obj *C
     TkWindow *mainPtr;
     unsigned long eventMask;
     static CONST char *fieldStrings[] = {
-	"-when",	"-above",	"-borderwidth",	"-button",
-	"-count",	"-delta",	"-detail",	"-focus",
-	"-height",
-	"-keycode",	"-keysym",	"-mode",	"-override",
-	"-place",	"-root",	"-rootx",	"-rooty",
-	"-sendevent",	"-serial",	"-state",	"-subwindow",
-	"-time",	"-warp",	"-width",	"-window",
-	"-x",		"-y",	NULL
+        "-when",  "-above",  "-borderwidth", "-button",    "-count",  "-delta",    "-detail",
+        "-focus", "-height", "-keycode",     "-keysym",    "-mode",   "-override", "-place",
+        "-root",  "-rootx",  "-rooty",       "-sendevent", "-serial", "-state",    "-subwindow",
+        "-time",  "-warp",   "-width",       "-window",    "-x",      "-y",        NULL
     };
     enum field {
-	EVENT_WHEN,	EVENT_ABOVE,	EVENT_BORDER,	EVENT_BUTTON,
-	EVENT_COUNT,	EVENT_DELTA,	EVENT_DETAIL,	EVENT_FOCUS,
-	EVENT_HEIGHT,
-	EVENT_KEYCODE,	EVENT_KEYSYM,	EVENT_MODE,	EVENT_OVERRIDE,
-	EVENT_PLACE,	EVENT_ROOT,	EVENT_ROOTX,	EVENT_ROOTY,
-	EVENT_SEND,	EVENT_SERIAL,	EVENT_STATE,	EVENT_SUBWINDOW,
-	EVENT_TIME,	EVENT_WARP,	EVENT_WIDTH,	EVENT_WINDOW,
-	EVENT_X,	EVENT_Y
+        EVENT_WHEN,
+        EVENT_ABOVE,
+        EVENT_BORDER,
+        EVENT_BUTTON,
+        EVENT_COUNT,
+        EVENT_DELTA,
+        EVENT_DETAIL,
+        EVENT_FOCUS,
+        EVENT_HEIGHT,
+        EVENT_KEYCODE,
+        EVENT_KEYSYM,
+        EVENT_MODE,
+        EVENT_OVERRIDE,
+        EVENT_PLACE,
+        EVENT_ROOT,
+        EVENT_ROOTX,
+        EVENT_ROOTY,
+        EVENT_SEND,
+        EVENT_SERIAL,
+        EVENT_STATE,
+        EVENT_SUBWINDOW,
+        EVENT_TIME,
+        EVENT_WARP,
+        EVENT_WIDTH,
+        EVENT_WINDOW,
+        EVENT_X,
+        EVENT_Y
     };
 
     windowName = Tcl_GetStringFromObj(objv[0], NULL);
     if (!windowName[0]) {
-	tkwin = mainWin;
+        tkwin = mainWin;
     } else if (NameToWindow(interp, mainWin, objv[0], &tkwin) != TCL_OK) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
 
-    mainPtr = (TkWindow *) mainWin;
-    if ((tkwin == NULL)
-	    || (mainPtr->mainPtr != ((TkWindow *) tkwin)->mainPtr)) {
-	char *name;
+    mainPtr = (TkWindow *)mainWin;
+    if ((tkwin == NULL) || (mainPtr->mainPtr != ((TkWindow *)tkwin)->mainPtr)) {
+        char *name;
 
-	name = Tcl_GetStringFromObj(objv[0], NULL);
-	Tcl_AppendResult(interp, "window id \"", name,
-		"\" doesn't exist in this application", (char *) NULL);
-	return TCL_ERROR;
+        name = Tcl_GetStringFromObj(objv[0], NULL);
+        Tcl_AppendResult(interp, "window id \"", name, "\" doesn't exist in this application",
+                         (char *)NULL);
+        return TCL_ERROR;
     }
 
     name = Tcl_GetStringFromObj(objv[1], NULL);
@@ -3670,43 +3562,41 @@ HandleEventGenerate(Tcl_Interp * interp, Tk_Window mainWin, int objc, Tcl_Obj *C
     eventMask = 0;
     count = ParseEventDescription(interp, &p, &pat, &eventMask);
     if (count == 0) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
     if (count != 1) {
-	Tcl_SetResult(interp, "Double or Triple modifier not allowed",
-		TCL_STATIC);
-	return TCL_ERROR;
+        Tcl_SetResult(interp, "Double or Triple modifier not allowed", TCL_STATIC);
+        return TCL_ERROR;
     }
     if (*p != '\0') {
-	Tcl_SetResult(interp, "only one event specification allowed",
-		TCL_STATIC);
-	return TCL_ERROR;
+        Tcl_SetResult(interp, "only one event specification allowed", TCL_STATIC);
+        return TCL_ERROR;
     }
 
-    memset((VOID *) &event, 0, sizeof(event));
+    memset((VOID *)&event, 0, sizeof(event));
     event.xany.type = pat.eventType;
     event.xany.serial = NextRequest(Tk_Display(tkwin));
     event.xany.send_event = False;
     if (windowName[0]) {
-	event.xany.window = Tk_WindowId(tkwin);
+        event.xany.window = Tk_WindowId(tkwin);
     } else {
-	event.xany.window = RootWindow(Tk_Display(tkwin), Tk_ScreenNumber(tkwin));
+        event.xany.window = RootWindow(Tk_Display(tkwin), Tk_ScreenNumber(tkwin));
     }
     event.xany.display = Tk_Display(tkwin);
 
     flags = flagArray[event.xany.type];
     if (flags & (KEY_BUTTON_MOTION_VIRTUAL)) {
-	event.xkey.state = pat.needMods;
-	if ((flags & KEY) && (event.xany.type != MouseWheelEvent)) {
-	    TkpSetKeycodeAndState(tkwin, pat.detail.keySym, &event);
-	} else if (flags & BUTTON) {
-	    event.xbutton.button = pat.detail.button;
-	} else if (flags & VIRTUAL) {
-	    ((XVirtualEvent *) &event)->name = pat.detail.name;
-	}
+        event.xkey.state = pat.needMods;
+        if ((flags & KEY) && (event.xany.type != MouseWheelEvent)) {
+            TkpSetKeycodeAndState(tkwin, pat.detail.keySym, &event);
+        } else if (flags & BUTTON) {
+            event.xbutton.button = pat.detail.button;
+        } else if (flags & VIRTUAL) {
+            ((XVirtualEvent *)&event)->name = pat.detail.name;
+        }
     }
-    if (flags & (CREATE|DESTROY|UNMAP|MAP|REPARENT|CONFIG|GRAVITY|CIRC)) {
-	event.xcreatewindow.window = event.xany.window;
+    if (flags & (CREATE | DESTROY | UNMAP | MAP | REPARENT | CONFIG | GRAVITY | CIRC)) {
+        event.xcreatewindow.window = event.xany.window;
     }
 
     /*
@@ -3720,445 +3610,428 @@ HandleEventGenerate(Tcl_Interp * interp, Tk_Window mainWin, int objc, Tcl_Obj *C
     event.xkey.x_root = -1;
     event.xkey.y_root = -1;
     for (i = 2; i < objc; i += 2) {
-	Tcl_Obj *optionPtr, *valuePtr;
-	int index;
+        Tcl_Obj *optionPtr, *valuePtr;
+        int index;
 
-	optionPtr = objv[i];
-	valuePtr = objv[i + 1];
+        optionPtr = objv[i];
+        valuePtr = objv[i + 1];
 
-	if (Tcl_GetIndexFromObj(interp, optionPtr, fieldStrings, "option",
-		TCL_EXACT, &index) != TCL_OK) {
-	    return TCL_ERROR;
-	}
-	if (objc & 1) {
-	    /*
+        if (Tcl_GetIndexFromObj(interp, optionPtr, fieldStrings, "option", TCL_EXACT, &index) !=
+            TCL_OK) {
+            return TCL_ERROR;
+        }
+        if (objc & 1) {
+            /*
 	     * This test occurs after Tcl_GetIndexFromObj() so that
 	     * "event generate <Button> -xyz" will return the error message
 	     * that "-xyz" is a bad option, rather than that the value
 	     * for "-xyz" is missing.
 	     */
 
-	    Tcl_AppendResult(interp, "value for \"",
-		    Tcl_GetStringFromObj(optionPtr, NULL), "\" missing",
-		    (char *) NULL);
-	    return TCL_ERROR;
-	}
+            Tcl_AppendResult(interp, "value for \"", Tcl_GetStringFromObj(optionPtr, NULL),
+                             "\" missing", (char *)NULL);
+            return TCL_ERROR;
+        }
 
-	switch ((enum field) index) {
-	    case EVENT_WARP: {
-		if (Tcl_GetBooleanFromObj(interp, valuePtr, &warp) != TCL_OK) {
-		    return TCL_ERROR;
-		}
-		if (!(flags & (KEY_BUTTON_MOTION_VIRTUAL))) {
-		    goto badopt;
-		}
-		break;
-	    }
-	    case EVENT_WHEN: {
-		pos = (Tcl_QueuePosition) TkFindStateNumObj(interp, optionPtr,
-			queuePosition, valuePtr);
-		if ((int) pos < -1) {
-		    return TCL_ERROR;
-		}
-		synch = 0;
-		if ((int) pos == -1) {
-		    synch = 1;
-		}
-		break;
-	    }
-	    case EVENT_ABOVE: {
-		if (NameToWindow(interp, tkwin, valuePtr, &tkwin2) != TCL_OK) {
-		    return TCL_ERROR;
-		}
-		if (flags & CONFIG) {
-		    event.xconfigure.above = Tk_WindowId(tkwin2);
-		} else {
-		    goto badopt;
-		}
-		break;
-	    }
-	    case EVENT_BORDER: {
-		if (Tk_GetPixelsFromObj(interp, tkwin, valuePtr, &number) != TCL_OK) {
-		    return TCL_ERROR;
-		}
-		if (flags & (CREATE|CONFIG)) {
-		    event.xcreatewindow.border_width = number;
-		} else {
-		    goto badopt;
-		}
-		break;
-	    }
-	    case EVENT_BUTTON: {
-		if (Tcl_GetIntFromObj(interp, valuePtr, &number) != TCL_OK) {
-		    return TCL_ERROR;
-		}
-		if (flags & BUTTON) {
-		    event.xbutton.button = number;
-		} else {
-		    goto badopt;
-		}
-		break;
-	    }
-	    case EVENT_COUNT: {
-		if (Tcl_GetIntFromObj(interp, valuePtr, &number) != TCL_OK) {
-		    return TCL_ERROR;
-		}
-		if (flags & EXPOSE) {
-		    event.xexpose.count = number;
-		} else {
-		    goto badopt;
-		}
-		break;
-	    }
-	    case EVENT_DELTA: {
-		if (Tcl_GetIntFromObj(interp, valuePtr, &number) != TCL_OK) {
-		    return TCL_ERROR;
-		}
-		if ((flags & KEY) && (event.xkey.type == MouseWheelEvent)) {
-		    event.xkey.keycode = number;
-		} else {
-		    goto badopt;
-		}
-		break;
-	    }
-	    case EVENT_DETAIL: {
-		number = TkFindStateNumObj(interp, optionPtr, notifyDetail,
-			valuePtr);
-		if (number < 0) {
-		    return TCL_ERROR;
-		}
-		if (flags & FOCUS) {
-		    event.xfocus.detail = number;
-		} else if (flags & CROSSING) {
-		    event.xcrossing.detail = number;
-		} else {
-		    goto badopt;
-		}
-		break;
-	    }
-	    case EVENT_FOCUS: {
-		if (Tcl_GetBooleanFromObj(interp, valuePtr, &number) != TCL_OK) {
-		    return TCL_ERROR;
-		}
-		if (flags & CROSSING) {
-		    event.xcrossing.focus = number;
-		} else {
-		    goto badopt;
-		}
-		break;
-	    }
-	    case EVENT_HEIGHT: {
-		if (Tk_GetPixelsFromObj(interp, tkwin, valuePtr, &number) != TCL_OK) {
-		    return TCL_ERROR;
-		}
-		if (flags & EXPOSE) {
-		     event.xexpose.height = number;
-		} else if (flags & CONFIG) {
-		    event.xconfigure.height = number;
-		} else {
-		    goto badopt;
-		}
-		break;
-	    }
-	    case EVENT_KEYCODE: {
-		if (Tcl_GetIntFromObj(interp, valuePtr, &number) != TCL_OK) {
-		    return TCL_ERROR;
-		}
-		if ((flags & KEY) && (event.xkey.type != MouseWheelEvent)) {
-		    event.xkey.keycode = number;
-		} else {
-		    goto badopt;
-		}
-		break;
-	    }
-	    case EVENT_KEYSYM: {
-		KeySym keysym;
-		char *value;
+        switch ((enum field)index) {
+        case EVENT_WARP: {
+            if (Tcl_GetBooleanFromObj(interp, valuePtr, &warp) != TCL_OK) {
+                return TCL_ERROR;
+            }
+            if (!(flags & (KEY_BUTTON_MOTION_VIRTUAL))) {
+                goto badopt;
+            }
+            break;
+        }
+        case EVENT_WHEN: {
+            pos = (Tcl_QueuePosition)TkFindStateNumObj(interp, optionPtr, queuePosition, valuePtr);
+            if ((int)pos < -1) {
+                return TCL_ERROR;
+            }
+            synch = 0;
+            if ((int)pos == -1) {
+                synch = 1;
+            }
+            break;
+        }
+        case EVENT_ABOVE: {
+            if (NameToWindow(interp, tkwin, valuePtr, &tkwin2) != TCL_OK) {
+                return TCL_ERROR;
+            }
+            if (flags & CONFIG) {
+                event.xconfigure.above = Tk_WindowId(tkwin2);
+            } else {
+                goto badopt;
+            }
+            break;
+        }
+        case EVENT_BORDER: {
+            if (Tk_GetPixelsFromObj(interp, tkwin, valuePtr, &number) != TCL_OK) {
+                return TCL_ERROR;
+            }
+            if (flags & (CREATE | CONFIG)) {
+                event.xcreatewindow.border_width = number;
+            } else {
+                goto badopt;
+            }
+            break;
+        }
+        case EVENT_BUTTON: {
+            if (Tcl_GetIntFromObj(interp, valuePtr, &number) != TCL_OK) {
+                return TCL_ERROR;
+            }
+            if (flags & BUTTON) {
+                event.xbutton.button = number;
+            } else {
+                goto badopt;
+            }
+            break;
+        }
+        case EVENT_COUNT: {
+            if (Tcl_GetIntFromObj(interp, valuePtr, &number) != TCL_OK) {
+                return TCL_ERROR;
+            }
+            if (flags & EXPOSE) {
+                event.xexpose.count = number;
+            } else {
+                goto badopt;
+            }
+            break;
+        }
+        case EVENT_DELTA: {
+            if (Tcl_GetIntFromObj(interp, valuePtr, &number) != TCL_OK) {
+                return TCL_ERROR;
+            }
+            if ((flags & KEY) && (event.xkey.type == MouseWheelEvent)) {
+                event.xkey.keycode = number;
+            } else {
+                goto badopt;
+            }
+            break;
+        }
+        case EVENT_DETAIL: {
+            number = TkFindStateNumObj(interp, optionPtr, notifyDetail, valuePtr);
+            if (number < 0) {
+                return TCL_ERROR;
+            }
+            if (flags & FOCUS) {
+                event.xfocus.detail = number;
+            } else if (flags & CROSSING) {
+                event.xcrossing.detail = number;
+            } else {
+                goto badopt;
+            }
+            break;
+        }
+        case EVENT_FOCUS: {
+            if (Tcl_GetBooleanFromObj(interp, valuePtr, &number) != TCL_OK) {
+                return TCL_ERROR;
+            }
+            if (flags & CROSSING) {
+                event.xcrossing.focus = number;
+            } else {
+                goto badopt;
+            }
+            break;
+        }
+        case EVENT_HEIGHT: {
+            if (Tk_GetPixelsFromObj(interp, tkwin, valuePtr, &number) != TCL_OK) {
+                return TCL_ERROR;
+            }
+            if (flags & EXPOSE) {
+                event.xexpose.height = number;
+            } else if (flags & CONFIG) {
+                event.xconfigure.height = number;
+            } else {
+                goto badopt;
+            }
+            break;
+        }
+        case EVENT_KEYCODE: {
+            if (Tcl_GetIntFromObj(interp, valuePtr, &number) != TCL_OK) {
+                return TCL_ERROR;
+            }
+            if ((flags & KEY) && (event.xkey.type != MouseWheelEvent)) {
+                event.xkey.keycode = number;
+            } else {
+                goto badopt;
+            }
+            break;
+        }
+        case EVENT_KEYSYM: {
+            KeySym keysym;
+            char *value;
 
-		value = Tcl_GetStringFromObj(valuePtr, NULL);
-		keysym = TkStringToKeysym(value);
-		if (keysym == NoSymbol) {
-		    Tcl_AppendResult(interp, "unknown keysym \"", value, "\"",
-			    (char *) NULL);
-		    return TCL_ERROR;
-		}
+            value = Tcl_GetStringFromObj(valuePtr, NULL);
+            keysym = TkStringToKeysym(value);
+            if (keysym == NoSymbol) {
+                Tcl_AppendResult(interp, "unknown keysym \"", value, "\"", (char *)NULL);
+                return TCL_ERROR;
+            }
 
-		TkpSetKeycodeAndState(tkwin, keysym, &event);
-		if (event.xkey.keycode == 0) {
-		    Tcl_AppendResult(interp, "no keycode for keysym \"", value,
-			    "\"", (char *) NULL);
-		    return TCL_ERROR;
-		}
-		if (!(flags & KEY) || (event.xkey.type == MouseWheelEvent)) {
-		    goto badopt;
-		}
-		break;
-	    }
-	    case EVENT_MODE: {
-		number = TkFindStateNumObj(interp, optionPtr, notifyMode,
-			valuePtr);
-		if (number < 0) {
-		    return TCL_ERROR;
-		}
-		if (flags & CROSSING) {
-		    event.xcrossing.mode = number;
-		} else if (flags & FOCUS) {
-		    event.xfocus.mode = number;
-		} else {
-		    goto badopt;
-		}
-		break;
-	    }
-	    case EVENT_OVERRIDE: {
-		if (Tcl_GetBooleanFromObj(interp, valuePtr, &number) != TCL_OK) {
-		    return TCL_ERROR;
-		}
-		if (flags & CREATE) {
-		    event.xcreatewindow.override_redirect = number;
-		} else if (flags & MAP) {
-		    event.xmap.override_redirect = number;
-		} else if (flags & REPARENT) {
-		    event.xreparent.override_redirect = number;
-		} else if (flags & CONFIG) {
-		    event.xconfigure.override_redirect = number;
-		} else {
-		    goto badopt;
-		}
-		break;
-	    }
-	    case EVENT_PLACE: {
-		number = TkFindStateNumObj(interp, optionPtr, circPlace,
-			valuePtr);
-		if (number < 0) {
-		    return TCL_ERROR;
-		}
-		if (flags & CIRC) {
-		    event.xcirculate.place = number;
-		} else {
-		    goto badopt;
-		}
-		break;
-	    }
-	    case EVENT_ROOT: {
-		if (NameToWindow(interp, tkwin, valuePtr, &tkwin2) != TCL_OK) {
-		    return TCL_ERROR;
-		}
-		if (flags & (KEY_BUTTON_MOTION_VIRTUAL|CROSSING)) {
-		    event.xkey.root = Tk_WindowId(tkwin2);
-		} else {
-		    goto badopt;
-		}
-		break;
-	    }
-	    case EVENT_ROOTX: {
-		if (Tk_GetPixelsFromObj(interp, tkwin, valuePtr, &number) != TCL_OK) {
-		    return TCL_ERROR;
-		}
-		if (flags & (KEY_BUTTON_MOTION_VIRTUAL|CROSSING)) {
-		    event.xkey.x_root = number;
-		} else {
-		    goto badopt;
-		}
-		break;
-	    }
-	    case EVENT_ROOTY: {
-		if (Tk_GetPixelsFromObj(interp, tkwin, valuePtr, &number) != TCL_OK) {
-		    return TCL_ERROR;
-		}
-		if (flags & (KEY_BUTTON_MOTION_VIRTUAL|CROSSING)) {
-		    event.xkey.y_root = number;
-		} else {
-		    goto badopt;
-		}
-		break;
-	    }
-	    case EVENT_SEND: {
-		CONST char *value;
+            TkpSetKeycodeAndState(tkwin, keysym, &event);
+            if (event.xkey.keycode == 0) {
+                Tcl_AppendResult(interp, "no keycode for keysym \"", value, "\"", (char *)NULL);
+                return TCL_ERROR;
+            }
+            if (!(flags & KEY) || (event.xkey.type == MouseWheelEvent)) {
+                goto badopt;
+            }
+            break;
+        }
+        case EVENT_MODE: {
+            number = TkFindStateNumObj(interp, optionPtr, notifyMode, valuePtr);
+            if (number < 0) {
+                return TCL_ERROR;
+            }
+            if (flags & CROSSING) {
+                event.xcrossing.mode = number;
+            } else if (flags & FOCUS) {
+                event.xfocus.mode = number;
+            } else {
+                goto badopt;
+            }
+            break;
+        }
+        case EVENT_OVERRIDE: {
+            if (Tcl_GetBooleanFromObj(interp, valuePtr, &number) != TCL_OK) {
+                return TCL_ERROR;
+            }
+            if (flags & CREATE) {
+                event.xcreatewindow.override_redirect = number;
+            } else if (flags & MAP) {
+                event.xmap.override_redirect = number;
+            } else if (flags & REPARENT) {
+                event.xreparent.override_redirect = number;
+            } else if (flags & CONFIG) {
+                event.xconfigure.override_redirect = number;
+            } else {
+                goto badopt;
+            }
+            break;
+        }
+        case EVENT_PLACE: {
+            number = TkFindStateNumObj(interp, optionPtr, circPlace, valuePtr);
+            if (number < 0) {
+                return TCL_ERROR;
+            }
+            if (flags & CIRC) {
+                event.xcirculate.place = number;
+            } else {
+                goto badopt;
+            }
+            break;
+        }
+        case EVENT_ROOT: {
+            if (NameToWindow(interp, tkwin, valuePtr, &tkwin2) != TCL_OK) {
+                return TCL_ERROR;
+            }
+            if (flags & (KEY_BUTTON_MOTION_VIRTUAL | CROSSING)) {
+                event.xkey.root = Tk_WindowId(tkwin2);
+            } else {
+                goto badopt;
+            }
+            break;
+        }
+        case EVENT_ROOTX: {
+            if (Tk_GetPixelsFromObj(interp, tkwin, valuePtr, &number) != TCL_OK) {
+                return TCL_ERROR;
+            }
+            if (flags & (KEY_BUTTON_MOTION_VIRTUAL | CROSSING)) {
+                event.xkey.x_root = number;
+            } else {
+                goto badopt;
+            }
+            break;
+        }
+        case EVENT_ROOTY: {
+            if (Tk_GetPixelsFromObj(interp, tkwin, valuePtr, &number) != TCL_OK) {
+                return TCL_ERROR;
+            }
+            if (flags & (KEY_BUTTON_MOTION_VIRTUAL | CROSSING)) {
+                event.xkey.y_root = number;
+            } else {
+                goto badopt;
+            }
+            break;
+        }
+        case EVENT_SEND: {
+            CONST char *value;
 
-		value = Tcl_GetStringFromObj(valuePtr, NULL);
-		if (isdigit(UCHAR(value[0]))) {
-		    /*
+            value = Tcl_GetStringFromObj(valuePtr, NULL);
+            if (isdigit(UCHAR(value[0]))) {
+                /*
 		     * Allow arbitrary integer values for the field; they
 		     * are needed by a few of the tests in the Tk test suite.
 		     */
 
-		    if (Tcl_GetIntFromObj(interp, valuePtr, &number)
-			    != TCL_OK) {
-			return TCL_ERROR;
-		    }
-		} else {
-		    if (Tcl_GetBooleanFromObj(interp, valuePtr, &number)
-			    != TCL_OK) {
-			return TCL_ERROR;
-		    }
-		}
-		event.xany.send_event = number;
-		break;
-	    }
-	    case EVENT_SERIAL: {
-		if (Tcl_GetIntFromObj(interp, valuePtr, &number) != TCL_OK) {
-		    return TCL_ERROR;
-		}
-		event.xany.serial = number;
-		break;
-	    }
-	    case EVENT_STATE: {
-		if (flags & (KEY_BUTTON_MOTION_VIRTUAL|CROSSING)) {
-		    if (Tcl_GetIntFromObj(interp, valuePtr, &number)
-			    != TCL_OK) {
-			return TCL_ERROR;
-		    }
-		    if (flags & (KEY_BUTTON_MOTION_VIRTUAL)) {
-			event.xkey.state = number;
-		    } else {
-			event.xcrossing.state = number;
-		    }
-		} else if (flags & VISIBILITY) {
-		    number = TkFindStateNumObj(interp, optionPtr, visNotify,
-			    valuePtr);
-		    if (number < 0) {
-			return TCL_ERROR;
-		    }
-		    event.xvisibility.state = number;
-		} else {
-		    goto badopt;
-		}
-		break;
-	    }
-	    case EVENT_SUBWINDOW: {
-		if (NameToWindow(interp, tkwin, valuePtr, &tkwin2) != TCL_OK) {
-		    return TCL_ERROR;
-		}
-		if (flags & (KEY_BUTTON_MOTION_VIRTUAL|CROSSING)) {
-		    event.xkey.subwindow = Tk_WindowId(tkwin2);
-		} else {
-		    goto badopt;
-		}
-		break;
-	    }
-	    case EVENT_TIME: {
-		if (Tcl_GetIntFromObj(interp, valuePtr, &number) != TCL_OK) {
-		    return TCL_ERROR;
-		}
-		if (flags & (KEY_BUTTON_MOTION_VIRTUAL|CROSSING)) {
-		    event.xkey.time = (Time) number;
-		} else if (flags & PROP) {
-		    event.xproperty.time = (Time) number;
-		} else {
-		    goto badopt;
-		}
-		break;
-	    }
-	    case EVENT_WIDTH: {
-		if (Tk_GetPixelsFromObj(interp, tkwin, valuePtr, &number)
-			!= TCL_OK) {
-		    return TCL_ERROR;
-		}
-		if (flags & EXPOSE) {
-		    event.xexpose.width = number;
-		} else if (flags & (CREATE|CONFIG)) {
-		    event.xcreatewindow.width = number;
-		} else {
-		    goto badopt;
-		}
-		break;
-	    }
-	    case EVENT_WINDOW: {
-		if (NameToWindow(interp, tkwin, valuePtr, &tkwin2) != TCL_OK) {
-		    return TCL_ERROR;
-		}
-		if (flags & (CREATE|DESTROY|UNMAP|MAP|REPARENT|CONFIG
-			|GRAVITY|CIRC)) {
-		    event.xcreatewindow.window = Tk_WindowId(tkwin2);
-		} else {
-		    goto badopt;
-		}
-		break;
-	    }
-	    case EVENT_X: {
-		int rootX, rootY;
+                if (Tcl_GetIntFromObj(interp, valuePtr, &number) != TCL_OK) {
+                    return TCL_ERROR;
+                }
+            } else {
+                if (Tcl_GetBooleanFromObj(interp, valuePtr, &number) != TCL_OK) {
+                    return TCL_ERROR;
+                }
+            }
+            event.xany.send_event = number;
+            break;
+        }
+        case EVENT_SERIAL: {
+            if (Tcl_GetIntFromObj(interp, valuePtr, &number) != TCL_OK) {
+                return TCL_ERROR;
+            }
+            event.xany.serial = number;
+            break;
+        }
+        case EVENT_STATE: {
+            if (flags & (KEY_BUTTON_MOTION_VIRTUAL | CROSSING)) {
+                if (Tcl_GetIntFromObj(interp, valuePtr, &number) != TCL_OK) {
+                    return TCL_ERROR;
+                }
+                if (flags & (KEY_BUTTON_MOTION_VIRTUAL)) {
+                    event.xkey.state = number;
+                } else {
+                    event.xcrossing.state = number;
+                }
+            } else if (flags & VISIBILITY) {
+                number = TkFindStateNumObj(interp, optionPtr, visNotify, valuePtr);
+                if (number < 0) {
+                    return TCL_ERROR;
+                }
+                event.xvisibility.state = number;
+            } else {
+                goto badopt;
+            }
+            break;
+        }
+        case EVENT_SUBWINDOW: {
+            if (NameToWindow(interp, tkwin, valuePtr, &tkwin2) != TCL_OK) {
+                return TCL_ERROR;
+            }
+            if (flags & (KEY_BUTTON_MOTION_VIRTUAL | CROSSING)) {
+                event.xkey.subwindow = Tk_WindowId(tkwin2);
+            } else {
+                goto badopt;
+            }
+            break;
+        }
+        case EVENT_TIME: {
+            if (Tcl_GetIntFromObj(interp, valuePtr, &number) != TCL_OK) {
+                return TCL_ERROR;
+            }
+            if (flags & (KEY_BUTTON_MOTION_VIRTUAL | CROSSING)) {
+                event.xkey.time = (Time)number;
+            } else if (flags & PROP) {
+                event.xproperty.time = (Time)number;
+            } else {
+                goto badopt;
+            }
+            break;
+        }
+        case EVENT_WIDTH: {
+            if (Tk_GetPixelsFromObj(interp, tkwin, valuePtr, &number) != TCL_OK) {
+                return TCL_ERROR;
+            }
+            if (flags & EXPOSE) {
+                event.xexpose.width = number;
+            } else if (flags & (CREATE | CONFIG)) {
+                event.xcreatewindow.width = number;
+            } else {
+                goto badopt;
+            }
+            break;
+        }
+        case EVENT_WINDOW: {
+            if (NameToWindow(interp, tkwin, valuePtr, &tkwin2) != TCL_OK) {
+                return TCL_ERROR;
+            }
+            if (flags & (CREATE | DESTROY | UNMAP | MAP | REPARENT | CONFIG | GRAVITY | CIRC)) {
+                event.xcreatewindow.window = Tk_WindowId(tkwin2);
+            } else {
+                goto badopt;
+            }
+            break;
+        }
+        case EVENT_X: {
+            int rootX, rootY;
 
-		if (Tk_GetPixelsFromObj(interp, tkwin, valuePtr, &number)
-			!= TCL_OK) {
-		    return TCL_ERROR;
-		}
-		Tk_GetRootCoords(tkwin, &rootX, &rootY);
-		rootX += number;
-		if (flags & (KEY_BUTTON_MOTION_VIRTUAL|CROSSING)) {
-		    event.xkey.x = number;
-		    if ( event.xkey.x_root == -1 ) {
-			event.xkey.x_root = rootX;
-		    }
+            if (Tk_GetPixelsFromObj(interp, tkwin, valuePtr, &number) != TCL_OK) {
+                return TCL_ERROR;
+            }
+            Tk_GetRootCoords(tkwin, &rootX, &rootY);
+            rootX += number;
+            if (flags & (KEY_BUTTON_MOTION_VIRTUAL | CROSSING)) {
+                event.xkey.x = number;
+                if (event.xkey.x_root == -1) {
+                    event.xkey.x_root = rootX;
+                }
 
-		} else if (flags & EXPOSE) {
-		    event.xexpose.x = number;
-		} else if (flags & (CREATE|CONFIG|GRAVITY)) {
-		    event.xcreatewindow.x = number;
-		} else if (flags & REPARENT) {
-		    event.xreparent.x = number;
-		} else {
-		    goto badopt;
-		}
-		break;
-	    }
-	    case EVENT_Y: {
-		int rootX, rootY;
+            } else if (flags & EXPOSE) {
+                event.xexpose.x = number;
+            } else if (flags & (CREATE | CONFIG | GRAVITY)) {
+                event.xcreatewindow.x = number;
+            } else if (flags & REPARENT) {
+                event.xreparent.x = number;
+            } else {
+                goto badopt;
+            }
+            break;
+        }
+        case EVENT_Y: {
+            int rootX, rootY;
 
-		if (Tk_GetPixelsFromObj(interp, tkwin, valuePtr, &number)
-			!= TCL_OK) {
-		    return TCL_ERROR;
-		}
-		Tk_GetRootCoords(tkwin, &rootX, &rootY);
-		rootY += number;
-		if (flags & (KEY_BUTTON_MOTION_VIRTUAL|CROSSING)) {
-		    event.xkey.y = number;
-		    if ( event.xkey.y_root == -1 ) {
-			event.xkey.y_root = rootY;
-		    }
-		} else if (flags & EXPOSE) {
-		    event.xexpose.y = number;
-		} else if (flags & (CREATE|CONFIG|GRAVITY)) {
-		    event.xcreatewindow.y = number;
-		} else if (flags & REPARENT) {
-		    event.xreparent.y = number;
-		} else {
-		    goto badopt;
-		}
-		break;
-	    }
-	}
-	continue;
+            if (Tk_GetPixelsFromObj(interp, tkwin, valuePtr, &number) != TCL_OK) {
+                return TCL_ERROR;
+            }
+            Tk_GetRootCoords(tkwin, &rootX, &rootY);
+            rootY += number;
+            if (flags & (KEY_BUTTON_MOTION_VIRTUAL | CROSSING)) {
+                event.xkey.y = number;
+                if (event.xkey.y_root == -1) {
+                    event.xkey.y_root = rootY;
+                }
+            } else if (flags & EXPOSE) {
+                event.xexpose.y = number;
+            } else if (flags & (CREATE | CONFIG | GRAVITY)) {
+                event.xcreatewindow.y = number;
+            } else if (flags & REPARENT) {
+                event.xreparent.y = number;
+            } else {
+                goto badopt;
+            }
+            break;
+        }
+        }
+        continue;
 
-	badopt:
-	Tcl_AppendResult(interp, name, " event doesn't accept \"",
-		Tcl_GetStringFromObj(optionPtr, NULL), "\" option", NULL);
-	return TCL_ERROR;
+    badopt:
+        Tcl_AppendResult(interp, name, " event doesn't accept \"",
+                         Tcl_GetStringFromObj(optionPtr, NULL), "\" option", NULL);
+        return TCL_ERROR;
     }
     if (synch != 0) {
-	Tk_HandleEvent(&event);
+        Tk_HandleEvent(&event);
     } else {
-	Tk_QueueWindowEvent(&event, pos);
+        Tk_QueueWindowEvent(&event, pos);
     }
     /*
      * We only allow warping if the window is mapped
      */
     if ((warp != 0) && Tk_IsMapped(tkwin)) {
-	TkDisplay *dispPtr;
-	dispPtr = TkGetDisplay(event.xmotion.display);
-	if (!(dispPtr->flags & TK_DISPLAY_IN_WARP)) {
-	    Tcl_DoWhenIdle(DoWarp, (ClientData) dispPtr);
-	    dispPtr->flags |= TK_DISPLAY_IN_WARP;
-	}
-	dispPtr->warpWindow = event.xany.window;
-	dispPtr->warpX = event.xkey.x;
-	dispPtr->warpY = event.xkey.y;
+        TkDisplay *dispPtr;
+        dispPtr = TkGetDisplay(event.xmotion.display);
+        if (!(dispPtr->flags & TK_DISPLAY_IN_WARP)) {
+            Tcl_DoWhenIdle(DoWarp, (ClientData)dispPtr);
+            dispPtr->flags |= TK_DISPLAY_IN_WARP;
+        }
+        dispPtr->warpWindow = event.xany.window;
+        dispPtr->warpX = event.xkey.x;
+        dispPtr->warpY = event.xkey.y;
     }
     Tcl_ResetResult(interp);
     return TCL_OK;
-
 }
-static int
-NameToWindow(Tcl_Interp * interp, Tk_Window mainWin, Tcl_Obj * objPtr, Tk_Window * tkwinPtr)
+static int NameToWindow(Tcl_Interp *interp, Tk_Window mainWin, Tcl_Obj *objPtr, Tk_Window *tkwinPtr)
 {
     char *name;
     Tk_Window tkwin;
@@ -4166,24 +4039,22 @@ NameToWindow(Tcl_Interp * interp, Tk_Window mainWin, Tcl_Obj * objPtr, Tk_Window
 
     name = Tcl_GetStringFromObj(objPtr, NULL);
     if (name[0] == '.') {
-	tkwin = Tk_NameToWindow(interp, name, mainWin);
-	if (tkwin == NULL) {
-	    return TCL_ERROR;
-	}
-	*tkwinPtr = tkwin;
+        tkwin = Tk_NameToWindow(interp, name, mainWin);
+        if (tkwin == NULL) {
+            return TCL_ERROR;
+        }
+        *tkwinPtr = tkwin;
     } else {
-	/*
+        /*
 	 * Check for the winPtr being valid, even if it looks ok to
 	 * TkpScanWindowId.  [Bug #411307]
 	 */
 
-	if ((TkpScanWindowId(NULL, objPtr, &id) != TCL_OK) ||
-		((*tkwinPtr = Tk_IdToWindow(Tk_Display(mainWin), id))
-			== NULL)) {
-	    Tcl_AppendResult(interp, "bad window name/identifier \"",
-		    name, "\"", (char *) NULL);
-	    return TCL_ERROR;
-	}
+        if ((TkpScanWindowId(NULL, objPtr, &id) != TCL_OK) ||
+            ((*tkwinPtr = Tk_IdToWindow(Tk_Display(mainWin), id)) == NULL)) {
+            Tcl_AppendResult(interp, "bad window name/identifier \"", name, "\"", (char *)NULL);
+            return TCL_ERROR;
+        }
     }
     return TCL_OK;
 }
@@ -4203,13 +4074,12 @@ NameToWindow(Tcl_Interp * interp, Tk_Window mainWin, Tcl_Obj * objPtr, Tk_Window
  *
  *-------------------------------------------------------------------------
  */
-static void
-DoWarp(ClientData clientData)
+static void DoWarp(ClientData clientData)
 {
-    TkDisplay *dispPtr = (TkDisplay *) clientData;
+    TkDisplay *dispPtr = (TkDisplay *)clientData;
 
-    XWarpPointer(dispPtr->display, (Window) None, (Window) dispPtr->warpWindow,
-                     0, 0, 0, 0, (int) dispPtr->warpX, (int) dispPtr->warpY);
+    XWarpPointer(dispPtr->display, (Window)None, (Window)dispPtr->warpWindow, 0, 0, 0, 0,
+                 (int)dispPtr->warpX, (int)dispPtr->warpY);
     XForceScreenSaver(dispPtr->display, ScreenSaverReset);
     dispPtr->flags &= ~TK_DISPLAY_IN_WARP;
 }
@@ -4233,8 +4103,7 @@ DoWarp(ClientData clientData)
  *
  *-------------------------------------------------------------------------
  */
-static Tk_Uid
-GetVirtualEventUid(Tcl_Interp * interp, char * virtString)
+static Tk_Uid GetVirtualEventUid(Tcl_Interp *interp, char *virtString)
 {
     Tk_Uid uid;
     int length;
@@ -4242,9 +4111,9 @@ GetVirtualEventUid(Tcl_Interp * interp, char * virtString)
     length = strlen(virtString);
 
     if (length < 5 || virtString[0] != '<' || virtString[1] != '<' ||
-	    virtString[length - 2] != '>' || virtString[length - 1] != '>') {
-        Tcl_AppendResult(interp, "virtual event \"", virtString,
-		"\" is badly formed", (char *) NULL);
+        virtString[length - 2] != '>' || virtString[length - 1] != '>') {
+        Tcl_AppendResult(interp, "virtual event \"", virtString, "\" is badly formed",
+                         (char *)NULL);
         return NULL;
     }
     virtString[length - 2] = '\0';
@@ -4253,7 +4122,6 @@ GetVirtualEventUid(Tcl_Interp * interp, char * virtString)
 
     return uid;
 }
-
 
 /*
  *----------------------------------------------------------------------
@@ -4281,29 +4149,27 @@ GetVirtualEventUid(Tcl_Interp * interp, char * virtString)
  *----------------------------------------------------------------------
  */
 
-static PatSeq *
-FindSequence(interp, patternTablePtr, object, eventString, create,
-	allowVirtual, maskPtr)
-    Tcl_Interp *interp;		/* Interpreter to use for error
+static PatSeq *FindSequence(interp, patternTablePtr, object, eventString, create, allowVirtual,
+                            maskPtr)
+Tcl_Interp *interp;             /* Interpreter to use for error
 				 * reporting. */
-    Tcl_HashTable *patternTablePtr; /* Table to use for lookup. */
-    ClientData object;		/* For binding table, token for object with
+Tcl_HashTable *patternTablePtr; /* Table to use for lookup. */
+ClientData object;              /* For binding table, token for object with
 				 * which binding is associated.
 				 * For virtual event table, NULL. */
-    CONST char *eventString;	/* String description of pattern to
+CONST char *eventString;        /* String description of pattern to
 				 * match on.  See user documentation
 				 * for details. */
-    int create;			/* 0 means don't create the entry if
+int create;                     /* 0 means don't create the entry if
 				 * it doesn't already exist.   Non-zero
 				 * means create. */
-    int allowVirtual;		/* 0 means that virtual events are not
+int allowVirtual;               /* 0 means that virtual events are not
 				 * allowed in the sequence.  Non-zero
 				 * otherwise. */
-    unsigned long *maskPtr;	/* *maskPtr is filled in with the event
+unsigned long *maskPtr;         /* *maskPtr is filled in with the event
 				 * types on which this pattern sequence
 				 * depends. */
 {
-
     Pattern pats[EVENT_BUFFER_SIZE];
     int numPats, virtualFound;
     CONST char *p;
@@ -4329,40 +4195,40 @@ FindSequence(interp, patternTablePtr, object, eventString, create,
     eventMask = 0;
     virtualFound = 0;
 
-    patPtr = &pats[EVENT_BUFFER_SIZE-1];
+    patPtr = &pats[EVENT_BUFFER_SIZE - 1];
     for (numPats = 0; numPats < EVENT_BUFFER_SIZE; numPats++, patPtr--) {
-	while (isspace(UCHAR(*p))) {
-	    p++;
-	}
-	if (*p == '\0') {
-	    break;
-	}
+        while (isspace(UCHAR(*p))) {
+            p++;
+        }
+        if (*p == '\0') {
+            break;
+        }
 
-	count = ParseEventDescription(interp, &p, patPtr, &eventMask);
-	if (count == 0) {
-	    return NULL;
-	}
+        count = ParseEventDescription(interp, &p, patPtr, &eventMask);
+        if (count == 0) {
+            return NULL;
+        }
 
-	if (eventMask & VirtualEventMask) {
-	    if (allowVirtual == 0) {
-		Tcl_SetResult(interp,
-			"virtual event not allowed in definition of another virtual event",
-			TCL_STATIC);
-		return NULL;
-	    }
-	    virtualFound = 1;
-	}
+        if (eventMask & VirtualEventMask) {
+            if (allowVirtual == 0) {
+                Tcl_SetResult(interp,
+                              "virtual event not allowed in definition of another virtual event",
+                              TCL_STATIC);
+                return NULL;
+            }
+            virtualFound = 1;
+        }
 
-	/*
+        /*
 	 * Replicate events for DOUBLE, TRIPLE, QUADRUPLE.
 	 */
 
-	while ((count-- > 1) && (numPats < EVENT_BUFFER_SIZE-1)) {
-	    flags |= PAT_NEARBY;
-	    patPtr[-1] = patPtr[0];
-	    patPtr--;
-	    numPats++;
-	}
+        while ((count-- > 1) && (numPats < EVENT_BUFFER_SIZE - 1)) {
+            flags |= PAT_NEARBY;
+            patPtr[-1] = patPtr[0];
+            patPtr--;
+            numPats++;
+        }
     }
 
     /*
@@ -4373,38 +4239,35 @@ FindSequence(interp, patternTablePtr, object, eventString, create,
      */
 
     if (numPats == 0) {
-	Tcl_SetResult(interp, "no events specified in binding", TCL_STATIC);
-	return NULL;
+        Tcl_SetResult(interp, "no events specified in binding", TCL_STATIC);
+        return NULL;
     }
     if ((numPats > 1) && (virtualFound != 0)) {
-	Tcl_SetResult(interp, "virtual events may not be composed",
-		TCL_STATIC);
-	return NULL;
+        Tcl_SetResult(interp, "virtual events may not be composed", TCL_STATIC);
+        return NULL;
     }
 
-    patPtr = &pats[EVENT_BUFFER_SIZE-numPats];
+    patPtr = &pats[EVENT_BUFFER_SIZE - numPats];
     memset(&key, 0, sizeof(key));
     key.object = object;
     key.type = patPtr->eventType;
     key.detail = patPtr->detail;
-    hPtr = Tcl_CreateHashEntry(patternTablePtr, (char *) &key, &new);
-    sequenceSize = numPats*sizeof(Pattern);
+    hPtr = Tcl_CreateHashEntry(patternTablePtr, (char *)&key, &new);
+    sequenceSize = numPats * sizeof(Pattern);
     if (!new) {
-	for (psPtr = (PatSeq *) Tcl_GetHashValue(hPtr); psPtr != NULL;
-		psPtr = psPtr->nextSeqPtr) {
-	    if ((numPats == psPtr->numPats)
-		    && ((flags & PAT_NEARBY) == (psPtr->flags & PAT_NEARBY))
-		    && (memcmp((char *) patPtr, (char *) psPtr->pats,
-		    sequenceSize) == 0)) {
-		goto done;
-	    }
-	}
+        for (psPtr = (PatSeq *)Tcl_GetHashValue(hPtr); psPtr != NULL; psPtr = psPtr->nextSeqPtr) {
+            if ((numPats == psPtr->numPats) &&
+                ((flags & PAT_NEARBY) == (psPtr->flags & PAT_NEARBY)) &&
+                (memcmp((char *)patPtr, (char *)psPtr->pats, sequenceSize) == 0)) {
+                goto done;
+            }
+        }
     }
     if (!create) {
-	if (new) {
-	    Tcl_DeleteHashEntry(hPtr);
-	}
-	/*
+        if (new) {
+            Tcl_DeleteHashEntry(hPtr);
+        }
+        /*
 	 * No binding exists for the sequence, so return an empty error.
 	 * This is a special error that the caller will check for in order
 	 * to silently ignore this case.  This is a hack that maintains
@@ -4412,25 +4275,24 @@ FindSequence(interp, patternTablePtr, object, eventString, create,
 	 * commands silently ignore missing bindings.
 	 */
 
-	return NULL;
+        return NULL;
     }
-    psPtr = (PatSeq *) ckalloc((unsigned) (sizeof(PatSeq)
-	    + (numPats-1)*sizeof(Pattern)));
+    psPtr = (PatSeq *)ckalloc((unsigned)(sizeof(PatSeq) + (numPats - 1) * sizeof(Pattern)));
     psPtr->numPats = numPats;
     psPtr->eventProc = NULL;
     psPtr->freeProc = NULL;
     psPtr->clientData = NULL;
     psPtr->flags = flags;
     psPtr->refCount = 0;
-    psPtr->nextSeqPtr = (PatSeq *) Tcl_GetHashValue(hPtr);
+    psPtr->nextSeqPtr = (PatSeq *)Tcl_GetHashValue(hPtr);
     psPtr->hPtr = hPtr;
     psPtr->voPtr = NULL;
     psPtr->nextObjPtr = NULL;
     Tcl_SetHashValue(hPtr, psPtr);
 
-    memcpy((VOID *) psPtr->pats, (VOID *) patPtr, sequenceSize);
+    memcpy((VOID *)psPtr->pats, (VOID *)patPtr, sequenceSize);
 
-    done:
+done:
     *maskPtr = eventMask;
     return psPtr;
 }
@@ -4457,16 +4319,14 @@ FindSequence(interp, patternTablePtr, object, eventString, create,
  *---------------------------------------------------------------------------
  */
 
-static int
-ParseEventDescription(interp, eventStringPtr, patPtr,
-	eventMaskPtr)
-    Tcl_Interp *interp;		/* For error messages. */
-    CONST char **eventStringPtr;/* On input, holds a pointer to start of
+static int ParseEventDescription(interp, eventStringPtr, patPtr, eventMaskPtr)
+Tcl_Interp *interp;          /* For error messages. */
+CONST char **eventStringPtr; /* On input, holds a pointer to start of
 				 * event string.  On exit, gets pointer to
 				 * rest of string after parsed event. */
-    Pattern *patPtr;		/* Filled with the pattern parsed from the
+Pattern *patPtr;             /* Filled with the pattern parsed from the
 				 * event string. */
-    unsigned long *eventMaskPtr;/* Filled with event mask of matched event. */
+unsigned long *eventMaskPtr; /* Filled with event mask of matched event. */
 
 {
     char *p;
@@ -4492,27 +4352,27 @@ ParseEventDescription(interp, eventStringPtr, patPtr,
      */
 
     if (*p != '<') {
-	char string[2];
+        char string[2];
 
-	patPtr->eventType = KeyPress;
-	eventMask = KeyPressMask;
-	string[0] = *p;
-	string[1] = 0;
-	patPtr->detail.keySym = TkStringToKeysym(string);
-	if (patPtr->detail.keySym == NoSymbol) {
-	    if (isprint(UCHAR(*p))) {
-		patPtr->detail.keySym = *p;
-	    } else {
-		char buf[64];
+        patPtr->eventType = KeyPress;
+        eventMask = KeyPressMask;
+        string[0] = *p;
+        string[1] = 0;
+        patPtr->detail.keySym = TkStringToKeysym(string);
+        if (patPtr->detail.keySym == NoSymbol) {
+            if (isprint(UCHAR(*p))) {
+                patPtr->detail.keySym = *p;
+            } else {
+                char buf[64];
 
-		sprintf(buf, "bad ASCII character 0x%x", (unsigned char) *p);
-		Tcl_SetResult(interp, buf, TCL_VOLATILE);
-		count = 0;
-		goto done;
-	    }
-	}
-	p++;
-	goto end;
+                sprintf(buf, "bad ASCII character 0x%x", (unsigned char)*p);
+                Tcl_SetResult(interp, buf, TCL_VOLATILE);
+                count = 0;
+                goto done;
+            }
+        }
+        p++;
+        goto end;
     }
 
     /*
@@ -4539,137 +4399,132 @@ ParseEventDescription(interp, eventStringPtr, patPtr,
 
     p++;
     if (*p == '<') {
-	/*
+        /*
 	 * This is a virtual event: soak up all the characters up to
 	 * the next '>'.
 	 */
 
-	char *field = p + 1;
-	p = strchr(field, '>');
-	if (p == field) {
-	    Tcl_SetResult(interp, "virtual event \"<<>>\" is badly formed",
-		    TCL_STATIC);
-	    count = 0;
-	    goto done;
-	}
-	if ((p == NULL) || (p[1] != '>')) {
-	    Tcl_SetResult(interp, "missing \">\" in virtual binding",
-		    TCL_STATIC);
-	    count = 0;
-	    goto done;
-	}
-	*p = '\0';
-	patPtr->eventType = VirtualEvent;
-	eventMask = VirtualEventMask;
-	patPtr->detail.name = Tk_GetUid(field);
-	*p = '>';
+        char *field = p + 1;
+        p = strchr(field, '>');
+        if (p == field) {
+            Tcl_SetResult(interp, "virtual event \"<<>>\" is badly formed", TCL_STATIC);
+            count = 0;
+            goto done;
+        }
+        if ((p == NULL) || (p[1] != '>')) {
+            Tcl_SetResult(interp, "missing \">\" in virtual binding", TCL_STATIC);
+            count = 0;
+            goto done;
+        }
+        *p = '\0';
+        patPtr->eventType = VirtualEvent;
+        eventMask = VirtualEventMask;
+        patPtr->detail.name = Tk_GetUid(field);
+        *p = '>';
 
-	p += 2;
-	goto end;
+        p += 2;
+        goto end;
     }
 
     while (1) {
-	ModInfo *modPtr;
-	p = GetField(p, field, FIELD_SIZE);
-	if (*p == '>') {
-	    /*
+        ModInfo *modPtr;
+        p = GetField(p, field, FIELD_SIZE);
+        if (*p == '>') {
+            /*
 	     * This solves the problem of, e.g., <Control-M> being
 	     * misinterpreted as Control + Meta + missing keysym
 	     * instead of Control + KeyPress + M.
 	     */
-	     break;
-	}
-	hPtr = Tcl_FindHashEntry(&modTable, field);
-	if (hPtr == NULL) {
-	    break;
-	}
-	modPtr = (ModInfo *) Tcl_GetHashValue(hPtr);
-	patPtr->needMods |= modPtr->mask;
-	if (modPtr->flags & (MULT_CLICKS)) {
-	    int i = modPtr->flags & MULT_CLICKS;
-	    count = 2;
-	    while (i >>= 1) count++;
-	}
-	while ((*p == '-') || isspace(UCHAR(*p))) {
-	    p++;
-	}
+            break;
+        }
+        hPtr = Tcl_FindHashEntry(&modTable, field);
+        if (hPtr == NULL) {
+            break;
+        }
+        modPtr = (ModInfo *)Tcl_GetHashValue(hPtr);
+        patPtr->needMods |= modPtr->mask;
+        if (modPtr->flags & (MULT_CLICKS)) {
+            int i = modPtr->flags & MULT_CLICKS;
+            count = 2;
+            while (i >>= 1)
+                count++;
+        }
+        while ((*p == '-') || isspace(UCHAR(*p))) {
+            p++;
+        }
     }
 
     eventFlags = 0;
     hPtr = Tcl_FindHashEntry(&eventTable, field);
     if (hPtr != NULL) {
-	EventInfo *eiPtr;
-	eiPtr = (EventInfo *) Tcl_GetHashValue(hPtr);
+        EventInfo *eiPtr;
+        eiPtr = (EventInfo *)Tcl_GetHashValue(hPtr);
 
-	patPtr->eventType = eiPtr->type;
-	eventFlags = flagArray[eiPtr->type];
-	eventMask = eiPtr->eventMask;
-	while ((*p == '-') || isspace(UCHAR(*p))) {
-	    p++;
-	}
-	p = GetField(p, field, FIELD_SIZE);
+        patPtr->eventType = eiPtr->type;
+        eventFlags = flagArray[eiPtr->type];
+        eventMask = eiPtr->eventMask;
+        while ((*p == '-') || isspace(UCHAR(*p))) {
+            p++;
+        }
+        p = GetField(p, field, FIELD_SIZE);
     }
     if (*field != '\0') {
-	if ((*field >= '1') && (*field <= '7') && (field[1] == '\0')) {
-	    if (eventFlags == 0) {
-	        if (*field <= '5') {
-		    patPtr->eventType = ButtonPress;
-		    eventMask = ButtonPressMask;
-		} else {
-		    goto getKeysym;
-		}
-	    } else if (eventFlags & KEY) {
-		goto getKeysym;
-	    } else if ((eventFlags & BUTTON) == 0) {
-		Tcl_AppendResult(interp, "specified button \"", field,
-			"\" for non-button event", (char *) NULL);
-		count = 0;
-		goto done;
-	    }
-	    patPtr->detail.button = (*field - '0');
-	} else {
-	    getKeysym:
-	    patPtr->detail.keySym = TkStringToKeysym(field);
-	    if (patPtr->detail.keySym == NoSymbol) {
-		Tcl_AppendResult(interp, "bad event type or keysym \"",
-			field, "\"", (char *) NULL);
-		count = 0;
-		goto done;
-	    }
-	    if (eventFlags == 0) {
-		patPtr->eventType = KeyPress;
-		eventMask = KeyPressMask;
-	    } else if ((eventFlags & KEY) == 0) {
-		Tcl_AppendResult(interp, "specified keysym \"", field,
-			"\" for non-key event", (char *) NULL);
-		count = 0;
-		goto done;
-	    }
-	}
+        if ((*field >= '1') && (*field <= '7') && (field[1] == '\0')) {
+            if (eventFlags == 0) {
+                if (*field <= '5') {
+                    patPtr->eventType = ButtonPress;
+                    eventMask = ButtonPressMask;
+                } else {
+                    goto getKeysym;
+                }
+            } else if (eventFlags & KEY) {
+                goto getKeysym;
+            } else if ((eventFlags & BUTTON) == 0) {
+                Tcl_AppendResult(interp, "specified button \"", field, "\" for non-button event",
+                                 (char *)NULL);
+                count = 0;
+                goto done;
+            }
+            patPtr->detail.button = (*field - '0');
+        } else {
+        getKeysym:
+            patPtr->detail.keySym = TkStringToKeysym(field);
+            if (patPtr->detail.keySym == NoSymbol) {
+                Tcl_AppendResult(interp, "bad event type or keysym \"", field, "\"", (char *)NULL);
+                count = 0;
+                goto done;
+            }
+            if (eventFlags == 0) {
+                patPtr->eventType = KeyPress;
+                eventMask = KeyPressMask;
+            } else if ((eventFlags & KEY) == 0) {
+                Tcl_AppendResult(interp, "specified keysym \"", field, "\" for non-key event",
+                                 (char *)NULL);
+                count = 0;
+                goto done;
+            }
+        }
     } else if (eventFlags == 0) {
-	Tcl_SetResult(interp, "no event type or button # or keysym",
-		TCL_STATIC);
-	count = 0;
-	goto done;
+        Tcl_SetResult(interp, "no event type or button # or keysym", TCL_STATIC);
+        count = 0;
+        goto done;
     }
 
     while ((*p == '-') || isspace(UCHAR(*p))) {
-	p++;
+        p++;
     }
     if (*p != '>') {
-	while (*p != '\0') {
-	    p++;
-	    if (*p == '>') {
-		Tcl_SetResult(interp,
-			"extra characters after detail in binding",
-			TCL_STATIC);
-		count = 0;
-		goto done;
-	    }
-	}
-	Tcl_SetResult(interp, "missing \">\" in binding", TCL_STATIC);
-	count = 0;
-	goto done;
+        while (*p != '\0') {
+            p++;
+            if (*p == '>') {
+                Tcl_SetResult(interp, "extra characters after detail in binding", TCL_STATIC);
+                count = 0;
+                goto done;
+            }
+        }
+        Tcl_SetResult(interp, "missing \">\" in binding", TCL_STATIC);
+        count = 0;
+        goto done;
     }
     p++;
 
@@ -4704,15 +4559,13 @@ done:
  *----------------------------------------------------------------------
  */
 
-static char *
-GetField(char * p, char * copy, int size)
+static char *GetField(char *p, char *copy, int size)
 {
-    while ((*p != '\0') && !isspace(UCHAR(*p)) && (*p != '>')
-	    && (*p != '-') && (size > 1)) {
-	*copy = *p;
-	p++;
-	copy++;
-	size--;
+    while ((*p != '\0') && !isspace(UCHAR(*p)) && (*p != '>') && (*p != '-') && (size > 1)) {
+        *copy = *p;
+        p++;
+        copy++;
+        size--;
     }
     *copy = '\0';
     return p;
@@ -4735,8 +4588,7 @@ GetField(char * p, char * copy, int size)
  *
  *---------------------------------------------------------------------------
  */
-static void
-GetPatternString(PatSeq * psPtr, Tcl_DString * dsPtr)
+static void GetPatternString(PatSeq *psPtr, Tcl_DString *dsPtr)
 {
     Pattern *patPtr;
     char c, buffer[TCL_INTEGER_SPACE];
@@ -4749,98 +4601,90 @@ GetPatternString(PatSeq * psPtr, Tcl_DString * dsPtr)
      * in which they must be output.
      */
 
-    for (patsLeft = psPtr->numPats, patPtr = &psPtr->pats[psPtr->numPats - 1];
-	    patsLeft > 0; patsLeft--, patPtr--) {
-
-	/*
+    for (patsLeft = psPtr->numPats, patPtr = &psPtr->pats[psPtr->numPats - 1]; patsLeft > 0;
+         patsLeft--, patPtr--) {
+        /*
 	 * Check for simple case of an ASCII character.
 	 */
 
-	if ((patPtr->eventType == KeyPress)
-		&& ((psPtr->flags & PAT_NEARBY) == 0)
-		&& (patPtr->needMods == 0)
-		&& (patPtr->detail.keySym < 128)
-		&& isprint(UCHAR(patPtr->detail.keySym))
-		&& (patPtr->detail.keySym != '<')
-		&& (patPtr->detail.keySym != ' ')) {
+        if ((patPtr->eventType == KeyPress) && ((psPtr->flags & PAT_NEARBY) == 0) &&
+            (patPtr->needMods == 0) && (patPtr->detail.keySym < 128) &&
+            isprint(UCHAR(patPtr->detail.keySym)) && (patPtr->detail.keySym != '<') &&
+            (patPtr->detail.keySym != ' ')) {
+            c = (char)patPtr->detail.keySym;
+            Tcl_DStringAppend(dsPtr, &c, 1);
+            continue;
+        }
 
-	    c = (char) patPtr->detail.keySym;
-	    Tcl_DStringAppend(dsPtr, &c, 1);
-	    continue;
-	}
-
-	/*
+        /*
 	 * Check for virtual event.
 	 */
 
-	if (patPtr->eventType == VirtualEvent) {
-	    Tcl_DStringAppend(dsPtr, "<<", 2);
-	    Tcl_DStringAppend(dsPtr, patPtr->detail.name, -1);
-	    Tcl_DStringAppend(dsPtr, ">>", 2);
-	    continue;
-	}
+        if (patPtr->eventType == VirtualEvent) {
+            Tcl_DStringAppend(dsPtr, "<<", 2);
+            Tcl_DStringAppend(dsPtr, patPtr->detail.name, -1);
+            Tcl_DStringAppend(dsPtr, ">>", 2);
+            continue;
+        }
 
-	/*
+        /*
 	 * It's a more general event specification.  First check
 	 * for "Double", "Triple", "Quadruple", then modifiers,
 	 * then event type, then keysym or button detail.
 	 */
 
-	Tcl_DStringAppend(dsPtr, "<", 1);
-	if ((psPtr->flags & PAT_NEARBY) && (patsLeft > 1)
-		&& (memcmp((char *) patPtr, (char *) (patPtr-1),
-			sizeof(Pattern)) == 0)) {
-	    patsLeft--;
-	    patPtr--;
-	    if ((patsLeft > 1) && (memcmp((char *) patPtr,
-		    (char *) (patPtr-1), sizeof(Pattern)) == 0)) {
-		patsLeft--;
-		patPtr--;
-		    if ((patsLeft > 1) && (memcmp((char *) patPtr,
-			    (char *) (patPtr-1), sizeof(Pattern)) == 0)) {
-			patsLeft--;
-			patPtr--;
-			Tcl_DStringAppend(dsPtr, "Quadruple-", 10);
-		    } else {
-			Tcl_DStringAppend(dsPtr, "Triple-", 7);
-		    }
-	    } else {
-		Tcl_DStringAppend(dsPtr, "Double-", 7);
-	    }
-	}
-	for (needMods = patPtr->needMods, modPtr = modArray;
-		needMods != 0; modPtr++) {
-	    if (modPtr->mask & needMods) {
-		needMods &= ~modPtr->mask;
-		Tcl_DStringAppend(dsPtr, modPtr->name, -1);
-		Tcl_DStringAppend(dsPtr, "-", 1);
-	    }
-	}
-	for (eiPtr = eventArray; eiPtr->name != NULL; eiPtr++) {
-	    if (eiPtr->type == patPtr->eventType) {
-		Tcl_DStringAppend(dsPtr, eiPtr->name, -1);
-		if (patPtr->detail.clientData != 0) {
-		    Tcl_DStringAppend(dsPtr, "-", 1);
-		}
-		break;
-	    }
-	}
+        Tcl_DStringAppend(dsPtr, "<", 1);
+        if ((psPtr->flags & PAT_NEARBY) && (patsLeft > 1) &&
+            (memcmp((char *)patPtr, (char *)(patPtr - 1), sizeof(Pattern)) == 0)) {
+            patsLeft--;
+            patPtr--;
+            if ((patsLeft > 1) &&
+                (memcmp((char *)patPtr, (char *)(patPtr - 1), sizeof(Pattern)) == 0)) {
+                patsLeft--;
+                patPtr--;
+                if ((patsLeft > 1) &&
+                    (memcmp((char *)patPtr, (char *)(patPtr - 1), sizeof(Pattern)) == 0)) {
+                    patsLeft--;
+                    patPtr--;
+                    Tcl_DStringAppend(dsPtr, "Quadruple-", 10);
+                } else {
+                    Tcl_DStringAppend(dsPtr, "Triple-", 7);
+                }
+            } else {
+                Tcl_DStringAppend(dsPtr, "Double-", 7);
+            }
+        }
+        for (needMods = patPtr->needMods, modPtr = modArray; needMods != 0; modPtr++) {
+            if (modPtr->mask & needMods) {
+                needMods &= ~modPtr->mask;
+                Tcl_DStringAppend(dsPtr, modPtr->name, -1);
+                Tcl_DStringAppend(dsPtr, "-", 1);
+            }
+        }
+        for (eiPtr = eventArray; eiPtr->name != NULL; eiPtr++) {
+            if (eiPtr->type == patPtr->eventType) {
+                Tcl_DStringAppend(dsPtr, eiPtr->name, -1);
+                if (patPtr->detail.clientData != 0) {
+                    Tcl_DStringAppend(dsPtr, "-", 1);
+                }
+                break;
+            }
+        }
 
-	if (patPtr->detail.clientData != 0) {
-	    if ((patPtr->eventType == KeyPress)
-		    || (patPtr->eventType == KeyRelease)) {
-		char *string;
+        if (patPtr->detail.clientData != 0) {
+            if ((patPtr->eventType == KeyPress) || (patPtr->eventType == KeyRelease)) {
+                char *string;
 
-		string = TkKeysymToString(patPtr->detail.keySym);
-		if (string != NULL) {
-		    Tcl_DStringAppend(dsPtr, string, -1);
-		}
-	    } else {
-		sprintf(buffer, "%d", patPtr->detail.button);
-		Tcl_DStringAppend(dsPtr, buffer, -1);
-	    }
-	}
-	Tcl_DStringAppend(dsPtr, ">", 1);
+                string = TkKeysymToString(patPtr->detail.keySym);
+                if (string != NULL) {
+                    Tcl_DStringAppend(dsPtr, string, -1);
+                }
+            } else {
+                sprintf(buffer, "%d", patPtr->detail.button);
+                Tcl_DStringAppend(dsPtr, buffer, -1);
+            }
+        }
+        Tcl_DStringAppend(dsPtr, ">", 1);
     }
 }
 
@@ -4862,8 +4706,7 @@ GetPatternString(PatSeq * psPtr, Tcl_DString * dsPtr)
  *----------------------------------------------------------------------
  */
 
-KeySym
-TkStringToKeysym(char * name)
+KeySym TkStringToKeysym(char *name)
 {
 #ifdef REDO_KEYSYM_LOOKUP
     Tcl_HashEntry *hPtr;
@@ -4871,13 +4714,13 @@ TkStringToKeysym(char * name)
 
     hPtr = Tcl_FindHashEntry(&keySymTable, name);
     if (hPtr != NULL) {
-	return (KeySym) Tcl_GetHashValue(hPtr);
+        return (KeySym)Tcl_GetHashValue(hPtr);
     }
     if (strlen(name) == 1) {
-	keysym = (KeySym) (unsigned char) name[0];
-	if (TkKeysymToString(keysym) != NULL) {
-	    return keysym;
-	}
+        keysym = (KeySym)(unsigned char)name[0];
+        if (TkKeysymToString(keysym) != NULL) {
+            return keysym;
+        }
     }
 #endif /* REDO_KEYSYM_LOOKUP */
     return XStringToKeysym(name);
@@ -4901,15 +4744,14 @@ TkStringToKeysym(char * name)
  *----------------------------------------------------------------------
  */
 
-char *
-TkKeysymToString(KeySym keysym)
+char *TkKeysymToString(KeySym keysym)
 {
 #ifdef REDO_KEYSYM_LOOKUP
     Tcl_HashEntry *hPtr;
 
     hPtr = Tcl_FindHashEntry(&nameTable, (char *)keysym);
     if (hPtr != NULL) {
-	return (char *) Tcl_GetHashValue(hPtr);
+        return (char *)Tcl_GetHashValue(hPtr);
     }
 #endif /* REDO_KEYSYM_LOOKUP */
     return XKeysymToString(keysym);
@@ -4934,8 +4776,7 @@ TkKeysymToString(KeySym keysym)
  *----------------------------------------------------------------------
  */
 
-int
-TkCopyAndGlobalEval(Tcl_Interp * interp, char * script)
+int TkCopyAndGlobalEval(Tcl_Interp *interp, char *script)
 {
     Tcl_DString buffer;
     int code;
@@ -4946,10 +4787,3 @@ TkCopyAndGlobalEval(Tcl_Interp * interp, char * script)
     Tcl_DStringFree(&buffer);
     return code;
 }
-
-
-
-
-
-
-

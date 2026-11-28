@@ -4293,44 +4293,46 @@ __DATA__
 #define _P_P_PORTABILITY_H_
 
 #ifndef DPPP_NAMESPACE
-#  define DPPP_NAMESPACE DPPP_
+#define DPPP_NAMESPACE DPPP_
 #endif
 
-#define DPPP_CAT2(x,y) CAT2(x,y)
+#define DPPP_CAT2(x, y) CAT2(x, y)
 #define DPPP_(name) DPPP_CAT2(DPPP_NAMESPACE, name)
 
 #ifndef PERL_REVISION
-#  if !defined(__PATCHLEVEL_H_INCLUDED__) && !(defined(PATCHLEVEL) && defined(SUBVERSION))
-#    define PERL_PATCHLEVEL_H_IMPLICIT
-#    include <patchlevel.h>
-#  endif
-#  if !(defined(PERL_VERSION) || (defined(SUBVERSION) && defined(PATCHLEVEL)))
-#    include <could_not_find_Perl_patchlevel.h>
-#  endif
-#  ifndef PERL_REVISION
-#    define PERL_REVISION       (5)
-     /* Replace: 1 */
-#    define PERL_VERSION        PATCHLEVEL
-#    define PERL_SUBVERSION     SUBVERSION
-     /* Replace PERL_PATCHLEVEL with PERL_VERSION */
-     /* Replace: 0 */
-#  endif
+#if !defined(__PATCHLEVEL_H_INCLUDED__) && !(defined(PATCHLEVEL) && defined(SUBVERSION))
+#define PERL_PATCHLEVEL_H_IMPLICIT
+#include <patchlevel.h>
+#endif
+#if !(defined(PERL_VERSION) || (defined(SUBVERSION) && defined(PATCHLEVEL)))
+#include <could_not_find_Perl_patchlevel.h>
+#endif
+#ifndef PERL_REVISION
+#define PERL_REVISION (5)
+/* Replace: 1 */
+#define PERL_VERSION PATCHLEVEL
+#define PERL_SUBVERSION SUBVERSION
+/* Replace PERL_PATCHLEVEL with PERL_VERSION */
+/* Replace: 0 */
+#endif
 #endif
 
-#define D_PPP_DEC2BCD(dec) ((((dec)/100)<<8)|((((dec)%100)/10)<<4)|((dec)%10))
-#define PERL_BCDVERSION ((D_PPP_DEC2BCD(PERL_REVISION)<<24)|(D_PPP_DEC2BCD(PERL_VERSION)<<12)|D_PPP_DEC2BCD(PERL_SUBVERSION))
+#define D_PPP_DEC2BCD(dec) ((((dec) / 100) << 8) | ((((dec) % 100) / 10) << 4) | ((dec) % 10))
+#define PERL_BCDVERSION                                                                            \
+    ((D_PPP_DEC2BCD(PERL_REVISION) << 24) | (D_PPP_DEC2BCD(PERL_VERSION) << 12) |                  \
+     D_PPP_DEC2BCD(PERL_SUBVERSION))
 
 /* It is very unlikely that anyone will try to use this with Perl 6
    (or greater), but who knows.
  */
 #if PERL_REVISION != 5
-#  error ppport.h only works with Perl version 5
+#error ppport.h only works with Perl version 5
 #endif /* PERL_REVISION != 5 */
 #ifndef dTHR
-#  define dTHR                           dNOOP
+#define dTHR dNOOP
 #endif
 #ifndef dTHX
-#  define dTHX                           dNOOP
+#define dTHX dNOOP
 #endif
 
 /* Hint: dTHX
@@ -4338,18 +4340,18 @@ __DATA__
   For pre-5.6.0 thread compatibility, instead use dTHXR, available only through
   ppport.h */
 #ifndef dTHXa
-#  define dTHXa(x)                       dNOOP
+#define dTHXa(x) dNOOP
 #endif
 #ifndef pTHX
-#  define pTHX                           void
+#define pTHX void
 #endif
 
 #ifndef pTHX_
-#  define pTHX_
+#define pTHX_
 #endif
 
 #ifndef aTHX
-#  define aTHX
+#define aTHX
 #endif
 
 /* Hint: aTHX
@@ -4357,7 +4359,7 @@ __DATA__
   For pre-5.6.0 thread compatibility, instead use aTHXR, available only through
   ppport.h */
 #ifndef aTHX_
-#  define aTHX_
+#define aTHX_
 #endif
 
 /* Hint: aTHX_
@@ -4366,367 +4368,367 @@ __DATA__
   through ppport.h */
 
 #if (PERL_BCDVERSION < 0x5006000)
-#  ifdef USE_THREADS
-#    define aTHXR  thr
-#    define aTHXR_ thr,
-#  else
-#    define aTHXR
-#    define aTHXR_
-#  endif
-#  define dTHXR  dTHR
+#ifdef USE_THREADS
+#define aTHXR thr
+#define aTHXR_ thr,
 #else
-#  define aTHXR  aTHX
-#  define aTHXR_ aTHX_
-#  define dTHXR  dTHX
+#define aTHXR
+#define aTHXR_
+#endif
+#define dTHXR dTHR
+#else
+#define aTHXR aTHX
+#define aTHXR_ aTHX_
+#define dTHXR dTHX
 #endif
 #ifndef dTHXoa
-#  define dTHXoa(x)                      dTHXa(x)
+#define dTHXoa(x) dTHXa(x)
 #endif
 
 #ifdef I_LIMITS
-#  include <limits.h>
+#include <limits.h>
 #endif
 
 #ifndef PERL_UCHAR_MIN
-#  define PERL_UCHAR_MIN ((unsigned char)0)
+#define PERL_UCHAR_MIN ((unsigned char)0)
 #endif
 
 #ifndef PERL_UCHAR_MAX
-#  ifdef UCHAR_MAX
-#    define PERL_UCHAR_MAX ((unsigned char)UCHAR_MAX)
-#  else
-#    ifdef MAXUCHAR
-#      define PERL_UCHAR_MAX ((unsigned char)MAXUCHAR)
-#    else
-#      define PERL_UCHAR_MAX ((unsigned char)~(unsigned)0)
-#    endif
-#  endif
+#ifdef UCHAR_MAX
+#define PERL_UCHAR_MAX ((unsigned char)UCHAR_MAX)
+#else
+#ifdef MAXUCHAR
+#define PERL_UCHAR_MAX ((unsigned char)MAXUCHAR)
+#else
+#define PERL_UCHAR_MAX ((unsigned char)~(unsigned)0)
+#endif
+#endif
 #endif
 
 #ifndef PERL_USHORT_MIN
-#  define PERL_USHORT_MIN ((unsigned short)0)
+#define PERL_USHORT_MIN ((unsigned short)0)
 #endif
 
 #ifndef PERL_USHORT_MAX
-#  ifdef USHORT_MAX
-#    define PERL_USHORT_MAX ((unsigned short)USHORT_MAX)
-#  else
-#    ifdef MAXUSHORT
-#      define PERL_USHORT_MAX ((unsigned short)MAXUSHORT)
-#    else
-#      ifdef USHRT_MAX
-#        define PERL_USHORT_MAX ((unsigned short)USHRT_MAX)
-#      else
-#        define PERL_USHORT_MAX ((unsigned short)~(unsigned)0)
-#      endif
-#    endif
-#  endif
+#ifdef USHORT_MAX
+#define PERL_USHORT_MAX ((unsigned short)USHORT_MAX)
+#else
+#ifdef MAXUSHORT
+#define PERL_USHORT_MAX ((unsigned short)MAXUSHORT)
+#else
+#ifdef USHRT_MAX
+#define PERL_USHORT_MAX ((unsigned short)USHRT_MAX)
+#else
+#define PERL_USHORT_MAX ((unsigned short)~(unsigned)0)
+#endif
+#endif
+#endif
 #endif
 
 #ifndef PERL_SHORT_MAX
-#  ifdef SHORT_MAX
-#    define PERL_SHORT_MAX ((short)SHORT_MAX)
-#  else
-#    ifdef MAXSHORT    /* Often used in <values.h> */
-#      define PERL_SHORT_MAX ((short)MAXSHORT)
-#    else
-#      ifdef SHRT_MAX
-#        define PERL_SHORT_MAX ((short)SHRT_MAX)
-#      else
-#        define PERL_SHORT_MAX ((short) (PERL_USHORT_MAX >> 1))
-#      endif
-#    endif
-#  endif
+#ifdef SHORT_MAX
+#define PERL_SHORT_MAX ((short)SHORT_MAX)
+#else
+#ifdef MAXSHORT /* Often used in <values.h> */
+#define PERL_SHORT_MAX ((short)MAXSHORT)
+#else
+#ifdef SHRT_MAX
+#define PERL_SHORT_MAX ((short)SHRT_MAX)
+#else
+#define PERL_SHORT_MAX ((short)(PERL_USHORT_MAX >> 1))
+#endif
+#endif
+#endif
 #endif
 
 #ifndef PERL_SHORT_MIN
-#  ifdef SHORT_MIN
-#    define PERL_SHORT_MIN ((short)SHORT_MIN)
-#  else
-#    ifdef MINSHORT
-#      define PERL_SHORT_MIN ((short)MINSHORT)
-#    else
-#      ifdef SHRT_MIN
-#        define PERL_SHORT_MIN ((short)SHRT_MIN)
-#      else
-#        define PERL_SHORT_MIN (-PERL_SHORT_MAX - ((3 & -1) == 3))
-#      endif
-#    endif
-#  endif
+#ifdef SHORT_MIN
+#define PERL_SHORT_MIN ((short)SHORT_MIN)
+#else
+#ifdef MINSHORT
+#define PERL_SHORT_MIN ((short)MINSHORT)
+#else
+#ifdef SHRT_MIN
+#define PERL_SHORT_MIN ((short)SHRT_MIN)
+#else
+#define PERL_SHORT_MIN (-PERL_SHORT_MAX - ((3 & -1) == 3))
+#endif
+#endif
+#endif
 #endif
 
 #ifndef PERL_UINT_MAX
-#  ifdef UINT_MAX
-#    define PERL_UINT_MAX ((unsigned int)UINT_MAX)
-#  else
-#    ifdef MAXUINT
-#      define PERL_UINT_MAX ((unsigned int)MAXUINT)
-#    else
-#      define PERL_UINT_MAX (~(unsigned int)0)
-#    endif
-#  endif
+#ifdef UINT_MAX
+#define PERL_UINT_MAX ((unsigned int)UINT_MAX)
+#else
+#ifdef MAXUINT
+#define PERL_UINT_MAX ((unsigned int)MAXUINT)
+#else
+#define PERL_UINT_MAX (~(unsigned int)0)
+#endif
+#endif
 #endif
 
 #ifndef PERL_UINT_MIN
-#  define PERL_UINT_MIN ((unsigned int)0)
+#define PERL_UINT_MIN ((unsigned int)0)
 #endif
 
 #ifndef PERL_INT_MAX
-#  ifdef INT_MAX
-#    define PERL_INT_MAX ((int)INT_MAX)
-#  else
-#    ifdef MAXINT    /* Often used in <values.h> */
-#      define PERL_INT_MAX ((int)MAXINT)
-#    else
-#      define PERL_INT_MAX ((int)(PERL_UINT_MAX >> 1))
-#    endif
-#  endif
+#ifdef INT_MAX
+#define PERL_INT_MAX ((int)INT_MAX)
+#else
+#ifdef MAXINT /* Often used in <values.h> */
+#define PERL_INT_MAX ((int)MAXINT)
+#else
+#define PERL_INT_MAX ((int)(PERL_UINT_MAX >> 1))
+#endif
+#endif
 #endif
 
 #ifndef PERL_INT_MIN
-#  ifdef INT_MIN
-#    define PERL_INT_MIN ((int)INT_MIN)
-#  else
-#    ifdef MININT
-#      define PERL_INT_MIN ((int)MININT)
-#    else
-#      define PERL_INT_MIN (-PERL_INT_MAX - ((3 & -1) == 3))
-#    endif
-#  endif
+#ifdef INT_MIN
+#define PERL_INT_MIN ((int)INT_MIN)
+#else
+#ifdef MININT
+#define PERL_INT_MIN ((int)MININT)
+#else
+#define PERL_INT_MIN (-PERL_INT_MAX - ((3 & -1) == 3))
+#endif
+#endif
 #endif
 
 #ifndef PERL_ULONG_MAX
-#  ifdef ULONG_MAX
-#    define PERL_ULONG_MAX ((unsigned long)ULONG_MAX)
-#  else
-#    ifdef MAXULONG
-#      define PERL_ULONG_MAX ((unsigned long)MAXULONG)
-#    else
-#      define PERL_ULONG_MAX (~(unsigned long)0)
-#    endif
-#  endif
+#ifdef ULONG_MAX
+#define PERL_ULONG_MAX ((unsigned long)ULONG_MAX)
+#else
+#ifdef MAXULONG
+#define PERL_ULONG_MAX ((unsigned long)MAXULONG)
+#else
+#define PERL_ULONG_MAX (~(unsigned long)0)
+#endif
+#endif
 #endif
 
 #ifndef PERL_ULONG_MIN
-#  define PERL_ULONG_MIN ((unsigned long)0L)
+#define PERL_ULONG_MIN ((unsigned long)0L)
 #endif
 
 #ifndef PERL_LONG_MAX
-#  ifdef LONG_MAX
-#    define PERL_LONG_MAX ((long)LONG_MAX)
-#  else
-#    ifdef MAXLONG
-#      define PERL_LONG_MAX ((long)MAXLONG)
-#    else
-#      define PERL_LONG_MAX ((long) (PERL_ULONG_MAX >> 1))
-#    endif
-#  endif
+#ifdef LONG_MAX
+#define PERL_LONG_MAX ((long)LONG_MAX)
+#else
+#ifdef MAXLONG
+#define PERL_LONG_MAX ((long)MAXLONG)
+#else
+#define PERL_LONG_MAX ((long)(PERL_ULONG_MAX >> 1))
+#endif
+#endif
 #endif
 
 #ifndef PERL_LONG_MIN
-#  ifdef LONG_MIN
-#    define PERL_LONG_MIN ((long)LONG_MIN)
-#  else
-#    ifdef MINLONG
-#      define PERL_LONG_MIN ((long)MINLONG)
-#    else
-#      define PERL_LONG_MIN (-PERL_LONG_MAX - ((3 & -1) == 3))
-#    endif
-#  endif
+#ifdef LONG_MIN
+#define PERL_LONG_MIN ((long)LONG_MIN)
+#else
+#ifdef MINLONG
+#define PERL_LONG_MIN ((long)MINLONG)
+#else
+#define PERL_LONG_MIN (-PERL_LONG_MAX - ((3 & -1) == 3))
+#endif
+#endif
 #endif
 
 #if defined(HAS_QUAD) && (defined(convex) || defined(uts))
-#  ifndef PERL_UQUAD_MAX
-#    ifdef ULONGLONG_MAX
-#      define PERL_UQUAD_MAX ((unsigned long long)ULONGLONG_MAX)
-#    else
-#      ifdef MAXULONGLONG
-#        define PERL_UQUAD_MAX ((unsigned long long)MAXULONGLONG)
-#      else
-#        define PERL_UQUAD_MAX (~(unsigned long long)0)
-#      endif
-#    endif
-#  endif
+#ifndef PERL_UQUAD_MAX
+#ifdef ULONGLONG_MAX
+#define PERL_UQUAD_MAX ((unsigned long long)ULONGLONG_MAX)
+#else
+#ifdef MAXULONGLONG
+#define PERL_UQUAD_MAX ((unsigned long long)MAXULONGLONG)
+#else
+#define PERL_UQUAD_MAX (~(unsigned long long)0)
+#endif
+#endif
+#endif
 
-#  ifndef PERL_UQUAD_MIN
-#    define PERL_UQUAD_MIN ((unsigned long long)0L)
-#  endif
+#ifndef PERL_UQUAD_MIN
+#define PERL_UQUAD_MIN ((unsigned long long)0L)
+#endif
 
-#  ifndef PERL_QUAD_MAX
-#    ifdef LONGLONG_MAX
-#      define PERL_QUAD_MAX ((long long)LONGLONG_MAX)
-#    else
-#      ifdef MAXLONGLONG
-#        define PERL_QUAD_MAX ((long long)MAXLONGLONG)
-#      else
-#        define PERL_QUAD_MAX ((long long) (PERL_UQUAD_MAX >> 1))
-#      endif
-#    endif
-#  endif
+#ifndef PERL_QUAD_MAX
+#ifdef LONGLONG_MAX
+#define PERL_QUAD_MAX ((long long)LONGLONG_MAX)
+#else
+#ifdef MAXLONGLONG
+#define PERL_QUAD_MAX ((long long)MAXLONGLONG)
+#else
+#define PERL_QUAD_MAX ((long long)(PERL_UQUAD_MAX >> 1))
+#endif
+#endif
+#endif
 
-#  ifndef PERL_QUAD_MIN
-#    ifdef LONGLONG_MIN
-#      define PERL_QUAD_MIN ((long long)LONGLONG_MIN)
-#    else
-#      ifdef MINLONGLONG
-#        define PERL_QUAD_MIN ((long long)MINLONGLONG)
-#      else
-#        define PERL_QUAD_MIN (-PERL_QUAD_MAX - ((3 & -1) == 3))
-#      endif
-#    endif
-#  endif
+#ifndef PERL_QUAD_MIN
+#ifdef LONGLONG_MIN
+#define PERL_QUAD_MIN ((long long)LONGLONG_MIN)
+#else
+#ifdef MINLONGLONG
+#define PERL_QUAD_MIN ((long long)MINLONGLONG)
+#else
+#define PERL_QUAD_MIN (-PERL_QUAD_MAX - ((3 & -1) == 3))
+#endif
+#endif
+#endif
 #endif
 
 /* This is based on code from 5.003 perl.h */
 #ifdef HAS_QUAD
-#  ifdef cray
+#ifdef cray
 #ifndef IVTYPE
-#  define IVTYPE                         int
+#define IVTYPE int
 #endif
 
 #ifndef IV_MIN
-#  define IV_MIN                         PERL_INT_MIN
+#define IV_MIN PERL_INT_MIN
 #endif
 
 #ifndef IV_MAX
-#  define IV_MAX                         PERL_INT_MAX
+#define IV_MAX PERL_INT_MAX
 #endif
 
 #ifndef UV_MIN
-#  define UV_MIN                         PERL_UINT_MIN
+#define UV_MIN PERL_UINT_MIN
 #endif
 
 #ifndef UV_MAX
-#  define UV_MAX                         PERL_UINT_MAX
+#define UV_MAX PERL_UINT_MAX
 #endif
 
-#    ifdef INTSIZE
+#ifdef INTSIZE
 #ifndef IVSIZE
-#  define IVSIZE                         INTSIZE
+#define IVSIZE INTSIZE
 #endif
 
-#    endif
-#  else
-#    if defined(convex) || defined(uts)
+#endif
+#else
+#if defined(convex) || defined(uts)
 #ifndef IVTYPE
-#  define IVTYPE                         long long
+#define IVTYPE long long
 #endif
 
 #ifndef IV_MIN
-#  define IV_MIN                         PERL_QUAD_MIN
+#define IV_MIN PERL_QUAD_MIN
 #endif
 
 #ifndef IV_MAX
-#  define IV_MAX                         PERL_QUAD_MAX
+#define IV_MAX PERL_QUAD_MAX
 #endif
 
 #ifndef UV_MIN
-#  define UV_MIN                         PERL_UQUAD_MIN
+#define UV_MIN PERL_UQUAD_MIN
 #endif
 
 #ifndef UV_MAX
-#  define UV_MAX                         PERL_UQUAD_MAX
+#define UV_MAX PERL_UQUAD_MAX
 #endif
 
-#      ifdef LONGLONGSIZE
+#ifdef LONGLONGSIZE
 #ifndef IVSIZE
-#  define IVSIZE                         LONGLONGSIZE
+#define IVSIZE LONGLONGSIZE
 #endif
 
-#      endif
-#    else
+#endif
+#else
 #ifndef IVTYPE
-#  define IVTYPE                         long
+#define IVTYPE long
 #endif
 
 #ifndef IV_MIN
-#  define IV_MIN                         PERL_LONG_MIN
+#define IV_MIN PERL_LONG_MIN
 #endif
 
 #ifndef IV_MAX
-#  define IV_MAX                         PERL_LONG_MAX
+#define IV_MAX PERL_LONG_MAX
 #endif
 
 #ifndef UV_MIN
-#  define UV_MIN                         PERL_ULONG_MIN
+#define UV_MIN PERL_ULONG_MIN
 #endif
 
 #ifndef UV_MAX
-#  define UV_MAX                         PERL_ULONG_MAX
+#define UV_MAX PERL_ULONG_MAX
 #endif
 
-#      ifdef LONGSIZE
+#ifdef LONGSIZE
 #ifndef IVSIZE
-#  define IVSIZE                         LONGSIZE
+#define IVSIZE LONGSIZE
 #endif
 
-#      endif
-#    endif
-#  endif
+#endif
+#endif
+#endif
 #ifndef IVSIZE
-#  define IVSIZE                         8
+#define IVSIZE 8
 #endif
 
 #ifndef LONGSIZE
-#  define LONGSIZE                       8
+#define LONGSIZE 8
 #endif
 
 #ifndef PERL_QUAD_MIN
-#  define PERL_QUAD_MIN                  IV_MIN
+#define PERL_QUAD_MIN IV_MIN
 #endif
 
 #ifndef PERL_QUAD_MAX
-#  define PERL_QUAD_MAX                  IV_MAX
+#define PERL_QUAD_MAX IV_MAX
 #endif
 
 #ifndef PERL_UQUAD_MIN
-#  define PERL_UQUAD_MIN                 UV_MIN
+#define PERL_UQUAD_MIN UV_MIN
 #endif
 
 #ifndef PERL_UQUAD_MAX
-#  define PERL_UQUAD_MAX                 UV_MAX
+#define PERL_UQUAD_MAX UV_MAX
 #endif
 
 #else
 #ifndef IVTYPE
-#  define IVTYPE                         long
+#define IVTYPE long
 #endif
 
 #ifndef LONGSIZE
-#  define LONGSIZE                       4
+#define LONGSIZE 4
 #endif
 
 #ifndef IV_MIN
-#  define IV_MIN                         PERL_LONG_MIN
+#define IV_MIN PERL_LONG_MIN
 #endif
 
 #ifndef IV_MAX
-#  define IV_MAX                         PERL_LONG_MAX
+#define IV_MAX PERL_LONG_MAX
 #endif
 
 #ifndef UV_MIN
-#  define UV_MIN                         PERL_ULONG_MIN
+#define UV_MIN PERL_ULONG_MIN
 #endif
 
 #ifndef UV_MAX
-#  define UV_MAX                         PERL_ULONG_MAX
+#define UV_MAX PERL_ULONG_MAX
 #endif
 
 #endif
 
 #ifndef IVSIZE
-#  ifdef LONGSIZE
-#    define IVSIZE LONGSIZE
-#  else
-#    define IVSIZE 4 /* A bold guess, but the best we can make. */
-#  endif
+#ifdef LONGSIZE
+#define IVSIZE LONGSIZE
+#else
+#define IVSIZE 4 /* A bold guess, but the best we can make. */
+#endif
 #endif
 #ifndef UVTYPE
-#  define UVTYPE                         unsigned IVTYPE
+#define UVTYPE unsigned IVTYPE
 #endif
 
 #ifndef UVSIZE
-#  define UVSIZE                         IVSIZE
+#define UVSIZE IVSIZE
 #endif
 
 #ifndef PERL_SIGNALS_UNSAFE_FLAG
@@ -4734,9 +4736,9 @@ __DATA__
 #define PERL_SIGNALS_UNSAFE_FLAG 0x0001
 
 #if (PERL_BCDVERSION < 0x5008000)
-#  define D_PPP_PERL_SIGNALS_INIT   PERL_SIGNALS_UNSAFE_FLAG
+#define D_PPP_PERL_SIGNALS_INIT PERL_SIGNALS_UNSAFE_FLAG
 #else
-#  define D_PPP_PERL_SIGNALS_INIT   0
+#define D_PPP_PERL_SIGNALS_INIT 0
 #endif
 
 #if defined(NEED_PL_signals)
@@ -4759,56 +4761,56 @@ extern U32 DPPP_(my_PL_signals);
 
 #if (PERL_BCDVERSION <= 0x5005005)
 /* Replace: 1 */
-#  define PL_ppaddr                 ppaddr
-#  define PL_no_modify              no_modify
+#define PL_ppaddr ppaddr
+#define PL_no_modify no_modify
 /* Replace: 0 */
 #endif
 
 #if (PERL_BCDVERSION <= 0x5004005)
 /* Replace: 1 */
-#  define PL_DBsignal               DBsignal
-#  define PL_DBsingle               DBsingle
-#  define PL_DBsub                  DBsub
-#  define PL_DBtrace                DBtrace
-#  define PL_Sv                     Sv
-#  define PL_bufend                 bufend
-#  define PL_bufptr                 bufptr
-#  define PL_compiling              compiling
-#  define PL_copline                copline
-#  define PL_curcop                 curcop
-#  define PL_curstash               curstash
-#  define PL_debstash               debstash
-#  define PL_defgv                  defgv
-#  define PL_diehook                diehook
-#  define PL_dirty                  dirty
-#  define PL_dowarn                 dowarn
-#  define PL_errgv                  errgv
-#  define PL_error_count            error_count
-#  define PL_expect                 expect
-#  define PL_hexdigit               hexdigit
-#  define PL_hints                  hints
-#  define PL_in_my                  in_my
-#  define PL_laststatval            laststatval
-#  define PL_lex_state              lex_state
-#  define PL_lex_stuff              lex_stuff
-#  define PL_linestr                linestr
-#  define PL_na                     na
-#  define PL_perl_destruct_level    perl_destruct_level
-#  define PL_perldb                 perldb
-#  define PL_rsfp_filters           rsfp_filters
-#  define PL_rsfp                   rsfp
-#  define PL_stack_base             stack_base
-#  define PL_stack_sp               stack_sp
-#  define PL_statcache              statcache
-#  define PL_stdingv                stdingv
-#  define PL_sv_arenaroot           sv_arenaroot
-#  define PL_sv_no                  sv_no
-#  define PL_sv_undef               sv_undef
-#  define PL_sv_yes                 sv_yes
-#  define PL_tainted                tainted
-#  define PL_tainting               tainting
-#  define PL_tokenbuf               tokenbuf
-#  define PL_mess_sv                mess_sv
+#define PL_DBsignal DBsignal
+#define PL_DBsingle DBsingle
+#define PL_DBsub DBsub
+#define PL_DBtrace DBtrace
+#define PL_Sv Sv
+#define PL_bufend bufend
+#define PL_bufptr bufptr
+#define PL_compiling compiling
+#define PL_copline copline
+#define PL_curcop curcop
+#define PL_curstash curstash
+#define PL_debstash debstash
+#define PL_defgv defgv
+#define PL_diehook diehook
+#define PL_dirty dirty
+#define PL_dowarn dowarn
+#define PL_errgv errgv
+#define PL_error_count error_count
+#define PL_expect expect
+#define PL_hexdigit hexdigit
+#define PL_hints hints
+#define PL_in_my in_my
+#define PL_laststatval laststatval
+#define PL_lex_state lex_state
+#define PL_lex_stuff lex_stuff
+#define PL_linestr linestr
+#define PL_na na
+#define PL_perl_destruct_level perl_destruct_level
+#define PL_perldb perldb
+#define PL_rsfp_filters rsfp_filters
+#define PL_rsfp rsfp
+#define PL_stack_base stack_base
+#define PL_stack_sp stack_sp
+#define PL_statcache statcache
+#define PL_stdingv stdingv
+#define PL_sv_arenaroot sv_arenaroot
+#define PL_sv_no sv_no
+#define PL_sv_undef sv_undef
+#define PL_sv_yes sv_yes
+#define PL_tainted tainted
+#define PL_tainting tainting
+#define PL_tokenbuf tokenbuf
+#define PL_mess_sv mess_sv
 /* Replace: 0 */
 #endif
 
@@ -4823,19 +4825,21 @@ extern U32 DPPP_(my_PL_signals);
  */
 
 #if (PERL_BCDVERSION >= 0x5009005)
-# ifdef DPPP_PL_parser_NO_DUMMY
-#  define D_PPP_my_PL_parser_var(var) ((PL_parser ? PL_parser : \
-                (croak("panic: PL_parser == NULL in %s:%d", \
-                       __FILE__, __LINE__), (yy_parser *) NULL))->var)
-# else
-#  ifdef DPPP_PL_parser_NO_DUMMY_WARNING
-#   define D_PPP_parser_dummy_warning(var)
-#  else
-#   define D_PPP_parser_dummy_warning(var) \
-             warn("warning: dummy PL_" #var " used in %s:%d", __FILE__, __LINE__),
-#  endif
-#  define D_PPP_my_PL_parser_var(var) ((PL_parser ? PL_parser : \
-                (D_PPP_parser_dummy_warning(var) &DPPP_(dummy_PL_parser)))->var)
+#ifdef DPPP_PL_parser_NO_DUMMY
+#define D_PPP_my_PL_parser_var(var)                                                                \
+    ((PL_parser                                                                                    \
+          ? PL_parser                                                                              \
+          : (croak("panic: PL_parser == NULL in %s:%d", __FILE__, __LINE__), (yy_parser *)NULL))   \
+         ->var)
+#else
+#ifdef DPPP_PL_parser_NO_DUMMY_WARNING
+#define D_PPP_parser_dummy_warning(var)
+#else
+#define D_PPP_parser_dummy_warning(var)                                                            \
+    warn("warning: dummy PL_" #var " used in %s:%d", __FILE__, __LINE__),
+#endif
+#define D_PPP_my_PL_parser_var(var)                                                                \
+    ((PL_parser ? PL_parser : (D_PPP_parser_dummy_warning(var) & DPPP_(dummy_PL_parser)))->var)
 #if defined(NEED_PL_parser)
 static yy_parser DPPP_(dummy_PL_parser);
 #elif defined(NEED_PL_parser_GLOBAL)
@@ -4844,7 +4848,7 @@ yy_parser DPPP_(dummy_PL_parser);
 extern yy_parser DPPP_(dummy_PL_parser);
 #endif
 
-# endif
+#endif
 
 /* PL_expect, PL_copline, PL_rsfp, PL_rsfp_filters, PL_linestr, PL_bufptr, PL_bufend, PL_lex_state, PL_lex_stuff, PL_tokenbuf depends on PL_parser */
 /* Warning: PL_expect, PL_copline, PL_rsfp, PL_rsfp_filters, PL_linestr, PL_bufptr, PL_bufend, PL_lex_state, PL_lex_stuff, PL_tokenbuf
@@ -4861,41 +4865,40 @@ extern yy_parser DPPP_(dummy_PL_parser);
  * this variable will croak with a panic message.
  */
 
-# define PL_expect         D_PPP_my_PL_parser_var(expect)
-# define PL_copline        D_PPP_my_PL_parser_var(copline)
-# define PL_rsfp           D_PPP_my_PL_parser_var(rsfp)
-# define PL_rsfp_filters   D_PPP_my_PL_parser_var(rsfp_filters)
-# define PL_linestr        D_PPP_my_PL_parser_var(linestr)
-# define PL_bufptr         D_PPP_my_PL_parser_var(bufptr)
-# define PL_bufend         D_PPP_my_PL_parser_var(bufend)
-# define PL_lex_state      D_PPP_my_PL_parser_var(lex_state)
-# define PL_lex_stuff      D_PPP_my_PL_parser_var(lex_stuff)
-# define PL_tokenbuf       D_PPP_my_PL_parser_var(tokenbuf)
-# define PL_in_my          D_PPP_my_PL_parser_var(in_my)
-# define PL_in_my_stash    D_PPP_my_PL_parser_var(in_my_stash)
-# define PL_error_count    D_PPP_my_PL_parser_var(error_count)
-
+#define PL_expect D_PPP_my_PL_parser_var(expect)
+#define PL_copline D_PPP_my_PL_parser_var(copline)
+#define PL_rsfp D_PPP_my_PL_parser_var(rsfp)
+#define PL_rsfp_filters D_PPP_my_PL_parser_var(rsfp_filters)
+#define PL_linestr D_PPP_my_PL_parser_var(linestr)
+#define PL_bufptr D_PPP_my_PL_parser_var(bufptr)
+#define PL_bufend D_PPP_my_PL_parser_var(bufend)
+#define PL_lex_state D_PPP_my_PL_parser_var(lex_state)
+#define PL_lex_stuff D_PPP_my_PL_parser_var(lex_stuff)
+#define PL_tokenbuf D_PPP_my_PL_parser_var(tokenbuf)
+#define PL_in_my D_PPP_my_PL_parser_var(in_my)
+#define PL_in_my_stash D_PPP_my_PL_parser_var(in_my_stash)
+#define PL_error_count D_PPP_my_PL_parser_var(error_count)
 
 #else
 
 /* ensure that PL_parser != NULL and cannot be dereferenced */
-# define PL_parser         ((void *) 1)
+#define PL_parser ((void *)1)
 
 #endif
 
-#if   (PERL_BCDVERSION <= 0x5003022)
-#  undef start_subparse
-#  if (PERL_BCDVERSION < 0x5003022)
+#if (PERL_BCDVERSION <= 0x5003022)
+#undef start_subparse
+#if (PERL_BCDVERSION < 0x5003022)
 #ifndef start_subparse
-#  define start_subparse(a, b)           Perl_start_subparse()
+#define start_subparse(a, b) Perl_start_subparse()
 #endif
 
-#  else
+#else
 #ifndef start_subparse
-#  define start_subparse(a, b)           Perl_start_subparse(b)
+#define start_subparse(a, b) Perl_start_subparse(b)
 #endif
 
-#  endif
+#endif
 
 #if (PERL_BCDVERSION < 0x5003007)
 foo
@@ -4915,300 +4918,286 @@ foo
 #define NEED_newCONSTSUB
 
 #if defined(NEED_newCONSTSUB)
-static void DPPP_(my_newCONSTSUB)(HV * stash, const char * name, SV * sv);
+    static void DPPP_(my_newCONSTSUB)(HV *stash, const char *name, SV *sv);
 static
 #else
-extern void DPPP_(my_newCONSTSUB)(HV * stash, const char * name, SV * sv);
+extern void DPPP_(my_newCONSTSUB)(HV *stash, const char *name, SV *sv);
 #endif
 
 #if defined(NEED_newCONSTSUB) || defined(NEED_newCONSTSUB_GLOBAL)
 
 #ifdef newCONSTSUB
-#  undef newCONSTSUB
+#undef newCONSTSUB
 #endif
-#define newCONSTSUB(a,b,c) DPPP_(my_newCONSTSUB)(aTHX_ a,b,c)
+#define newCONSTSUB(a, b, c) DPPP_(my_newCONSTSUB)(aTHX_ a, b, c)
 #define Perl_newCONSTSUB DPPP_(my_newCONSTSUB)
-
 
 /* This is just a trick to avoid a dependency of newCONSTSUB on PL_parser */
 /* (There's no PL_parser in perl < 5.005, so this is completely safe)     */
 #define D_PPP_PL_copline PL_copline
 
-void
-DPPP_(my_newCONSTSUB)(HV *stash, const char *name, SV *sv)
+    void DPPP_(my_newCONSTSUB)(HV *stash, const char *name, SV *sv)
 {
-        U32 oldhints = PL_hints;
-        HV *old_cop_stash = PL_curcop->cop_stash;
-        HV *old_curstash = PL_curstash;
-        line_t oldline = PL_curcop->cop_line;
-        PL_curcop->cop_line = D_PPP_PL_copline;
+    U32 oldhints = PL_hints;
+    HV *old_cop_stash = PL_curcop->cop_stash;
+    HV *old_curstash = PL_curstash;
+    line_t oldline = PL_curcop->cop_line;
+    PL_curcop->cop_line = D_PPP_PL_copline;
 
-        PL_hints &= ~HINT_BLOCK_SCOPE;
-        if (stash)
-                PL_curstash = PL_curcop->cop_stash = stash;
+    PL_hints &= ~HINT_BLOCK_SCOPE;
+    if (stash)
+        PL_curstash = PL_curcop->cop_stash = stash;
 
-        newSUB(
+    newSUB(
 
-                start_subparse(FALSE, 0),
+        start_subparse(FALSE, 0),
 
-                newSVOP(OP_CONST, 0, newSVpv((char *) name, 0)),
-                newSVOP(OP_CONST, 0, &PL_sv_no),   /* SvPV(&PL_sv_no) == "" -- GMB */
-                newSTATEOP(0, Nullch, newSVOP(OP_CONST, 0, sv))
-        );
+        newSVOP(OP_CONST, 0, newSVpv((char *)name, 0)),
+        newSVOP(OP_CONST, 0, &PL_sv_no), /* SvPV(&PL_sv_no) == "" -- GMB */
+        newSTATEOP(0, Nullch, newSVOP(OP_CONST, 0, sv)));
 
-        PL_hints = oldhints;
-        PL_curcop->cop_stash = old_cop_stash;
-        PL_curstash = old_curstash;
-        PL_curcop->cop_line = oldline;
+    PL_hints = oldhints;
+    PL_curcop->cop_stash = old_cop_stash;
+    PL_curstash = old_curstash;
+    PL_curcop->cop_line = oldline;
 }
 #endif
 #endif
 #ifndef PERL_MAGIC_sv
-#  define PERL_MAGIC_sv                  '\0'
+#define PERL_MAGIC_sv '\0'
 #endif
 
 #ifndef PERL_MAGIC_overload
-#  define PERL_MAGIC_overload            'A'
+#define PERL_MAGIC_overload 'A'
 #endif
 
 #ifndef PERL_MAGIC_overload_elem
-#  define PERL_MAGIC_overload_elem       'a'
+#define PERL_MAGIC_overload_elem 'a'
 #endif
 
 #ifndef PERL_MAGIC_overload_table
-#  define PERL_MAGIC_overload_table      'c'
+#define PERL_MAGIC_overload_table 'c'
 #endif
 
 #ifndef PERL_MAGIC_bm
-#  define PERL_MAGIC_bm                  'B'
+#define PERL_MAGIC_bm 'B'
 #endif
 
 #ifndef PERL_MAGIC_regdata
-#  define PERL_MAGIC_regdata             'D'
+#define PERL_MAGIC_regdata 'D'
 #endif
 
 #ifndef PERL_MAGIC_regdatum
-#  define PERL_MAGIC_regdatum            'd'
+#define PERL_MAGIC_regdatum 'd'
 #endif
 
 #ifndef PERL_MAGIC_env
-#  define PERL_MAGIC_env                 'E'
+#define PERL_MAGIC_env 'E'
 #endif
 
 #ifndef PERL_MAGIC_envelem
-#  define PERL_MAGIC_envelem             'e'
+#define PERL_MAGIC_envelem 'e'
 #endif
 
 #ifndef PERL_MAGIC_fm
-#  define PERL_MAGIC_fm                  'f'
+#define PERL_MAGIC_fm 'f'
 #endif
 
 #ifndef PERL_MAGIC_regex_global
-#  define PERL_MAGIC_regex_global        'g'
+#define PERL_MAGIC_regex_global 'g'
 #endif
 
 #ifndef PERL_MAGIC_isa
-#  define PERL_MAGIC_isa                 'I'
+#define PERL_MAGIC_isa 'I'
 #endif
 
 #ifndef PERL_MAGIC_isaelem
-#  define PERL_MAGIC_isaelem             'i'
+#define PERL_MAGIC_isaelem 'i'
 #endif
 
 #ifndef PERL_MAGIC_nkeys
-#  define PERL_MAGIC_nkeys               'k'
+#define PERL_MAGIC_nkeys 'k'
 #endif
 
 #ifndef PERL_MAGIC_dbfile
-#  define PERL_MAGIC_dbfile              'L'
+#define PERL_MAGIC_dbfile 'L'
 #endif
 
 #ifndef PERL_MAGIC_dbline
-#  define PERL_MAGIC_dbline              'l'
+#define PERL_MAGIC_dbline 'l'
 #endif
 
 #ifndef PERL_MAGIC_mutex
-#  define PERL_MAGIC_mutex               'm'
+#define PERL_MAGIC_mutex 'm'
 #endif
 
 #ifndef PERL_MAGIC_shared
-#  define PERL_MAGIC_shared              'N'
+#define PERL_MAGIC_shared 'N'
 #endif
 
 #ifndef PERL_MAGIC_shared_scalar
-#  define PERL_MAGIC_shared_scalar       'n'
+#define PERL_MAGIC_shared_scalar 'n'
 #endif
 
 #ifndef PERL_MAGIC_collxfrm
-#  define PERL_MAGIC_collxfrm            'o'
+#define PERL_MAGIC_collxfrm 'o'
 #endif
 
 #ifndef PERL_MAGIC_tied
-#  define PERL_MAGIC_tied                'P'
+#define PERL_MAGIC_tied 'P'
 #endif
 
 #ifndef PERL_MAGIC_tiedelem
-#  define PERL_MAGIC_tiedelem            'p'
+#define PERL_MAGIC_tiedelem 'p'
 #endif
 
 #ifndef PERL_MAGIC_tiedscalar
-#  define PERL_MAGIC_tiedscalar          'q'
+#define PERL_MAGIC_tiedscalar 'q'
 #endif
 
 #ifndef PERL_MAGIC_qr
-#  define PERL_MAGIC_qr                  'r'
+#define PERL_MAGIC_qr 'r'
 #endif
 
 #ifndef PERL_MAGIC_sig
-#  define PERL_MAGIC_sig                 'S'
+#define PERL_MAGIC_sig 'S'
 #endif
 
 #ifndef PERL_MAGIC_sigelem
-#  define PERL_MAGIC_sigelem             's'
+#define PERL_MAGIC_sigelem 's'
 #endif
 
 #ifndef PERL_MAGIC_taint
-#  define PERL_MAGIC_taint               't'
+#define PERL_MAGIC_taint 't'
 #endif
 
 #ifndef PERL_MAGIC_uvar
-#  define PERL_MAGIC_uvar                'U'
+#define PERL_MAGIC_uvar 'U'
 #endif
 
 #ifndef PERL_MAGIC_uvar_elem
-#  define PERL_MAGIC_uvar_elem           'u'
+#define PERL_MAGIC_uvar_elem 'u'
 #endif
 
 #ifndef PERL_MAGIC_vstring
-#  define PERL_MAGIC_vstring             'V'
+#define PERL_MAGIC_vstring 'V'
 #endif
 
 #ifndef PERL_MAGIC_vec
-#  define PERL_MAGIC_vec                 'v'
+#define PERL_MAGIC_vec 'v'
 #endif
 
 #ifndef PERL_MAGIC_utf8
-#  define PERL_MAGIC_utf8                'w'
+#define PERL_MAGIC_utf8 'w'
 #endif
 
 #ifndef PERL_MAGIC_substr
-#  define PERL_MAGIC_substr              'x'
+#define PERL_MAGIC_substr 'x'
 #endif
 
 #ifndef PERL_MAGIC_defelem
-#  define PERL_MAGIC_defelem             'y'
+#define PERL_MAGIC_defelem 'y'
 #endif
 
 #ifndef PERL_MAGIC_glob
-#  define PERL_MAGIC_glob                '*'
+#define PERL_MAGIC_glob '*'
 #endif
 
 #ifndef PERL_MAGIC_arylen
-#  define PERL_MAGIC_arylen              '#'
+#define PERL_MAGIC_arylen '#'
 #endif
 
 #ifndef PERL_MAGIC_pos
-#  define PERL_MAGIC_pos                 '.'
+#define PERL_MAGIC_pos '.'
 #endif
 
 #ifndef PERL_MAGIC_backref
-#  define PERL_MAGIC_backref             '<'
+#define PERL_MAGIC_backref '<'
 #endif
 
 #ifndef PERL_MAGIC_ext
-#  define PERL_MAGIC_ext                 '~'
+#define PERL_MAGIC_ext '~'
 #endif
 #ifndef cBOOL
-#  define cBOOL(cbool)                   ((cbool) ? (bool)1 : (bool)0)
+#define cBOOL(cbool) ((cbool) ? (bool)1 : (bool)0)
 #endif
 
 #ifndef OpHAS_SIBLING
-#  define OpHAS_SIBLING(o)               (cBOOL((o)->op_sibling))
+#define OpHAS_SIBLING(o) (cBOOL((o)->op_sibling))
 #endif
 
 #ifndef OpSIBLING
-#  define OpSIBLING(o)                   (0 + (o)->op_sibling)
+#define OpSIBLING(o) (0 + (o)->op_sibling)
 #endif
 
 #ifndef OpMORESIB_set
-#  define OpMORESIB_set(o, sib)          ((o)->op_sibling = (sib))
+#define OpMORESIB_set(o, sib) ((o)->op_sibling = (sib))
 #endif
 
 #ifndef OpLASTSIB_set
-#  define OpLASTSIB_set(o, parent)       ((o)->op_sibling = NULL)
+#define OpLASTSIB_set(o, parent) ((o)->op_sibling = NULL)
 #endif
 
 #ifndef OpMAYBESIB_set
-#  define OpMAYBESIB_set(o, sib, parent) ((o)->op_sibling = (sib))
+#define OpMAYBESIB_set(o, sib, parent) ((o)->op_sibling = (sib))
 #endif
 
 #ifndef HEf_SVKEY
-#  define HEf_SVKEY                      -2
+#define HEf_SVKEY -2
 #endif
 
 #if defined(DEBUGGING) && !defined(__COVERITY__)
 #ifndef __ASSERT_
-#  define __ASSERT_(statement)           assert(statement),
+#define __ASSERT_(statement) assert(statement),
 #endif
 
 #else
 #ifndef __ASSERT_
-#  define __ASSERT_(statement)
+#define __ASSERT_(statement)
 #endif
 
 #endif
 
 /* These could become provided when they become part of the public API */
 #ifndef withinCOUNT
-#  define withinCOUNT(c, l, n)           \
-   (((WIDEST_UTYPE) (((c)) - ((l) | 0))) <= (((WIDEST_UTYPE) ((n) | 0))))
+#define withinCOUNT(c, l, n) (((WIDEST_UTYPE)(((c)) - ((l) | 0))) <= (((WIDEST_UTYPE)((n) | 0))))
 #endif
 
 #ifndef inRANGE
-#  define inRANGE(c, l, u)               \
-   (  (sizeof(c) == sizeof(U8))  ? withinCOUNT(((U8)  (c)), (l), ((u) - (l)))  \
-    : (sizeof(c) == sizeof(U16)) ? withinCOUNT(((U16) (c)), (l), ((u) - (l)))  \
-    : (sizeof(c) == sizeof(U32)) ? withinCOUNT(((U32) (c)), (l), ((u) - (l)))  \
-    : (withinCOUNT(((WIDEST_UTYPE) (c)), (l), ((u) - (l)))))
+#define inRANGE(c, l, u)                                                                           \
+    ((sizeof(c) == sizeof(U8))    ? withinCOUNT(((U8)(c)), (l), ((u) - (l)))                       \
+     : (sizeof(c) == sizeof(U16)) ? withinCOUNT(((U16)(c)), (l), ((u) - (l)))                      \
+     : (sizeof(c) == sizeof(U32)) ? withinCOUNT(((U32)(c)), (l), ((u) - (l)))                      \
+                                  : (withinCOUNT(((WIDEST_UTYPE)(c)), (l), ((u) - (l)))))
 #endif
 
 /* Create the macro for "is'macro'_utf8_safe(s, e)".  For code points below
  * 256, it calls the equivalent _L1 macro by converting the UTF-8 to code
  * point.  That is so that it can automatically get the bug fixes done in this
  * file. */
-#define D_PPP_IS_GENERIC_UTF8_SAFE(s, e, macro)                             \
-   (((e) - (s)) <= 0                                                        \
-     ? 0                                                                    \
-     : UTF8_IS_INVARIANT((s)[0])                                            \
-       ? is ## macro ## _L1((s)[0])                                         \
-       : (((e) - (s)) < UTF8SKIP(s))                                        \
-          ? 0                                                               \
-          : UTF8_IS_DOWNGRADEABLE_START((s)[0])                             \
-              /* The cast in the line below is only to silence warnings */  \
-            ? is ## macro ## _L1((WIDEST_UTYPE) LATIN1_TO_NATIVE(           \
-                                  UTF8_ACCUMULATE(NATIVE_UTF8_TO_I8((s)[0]) \
-                                                     & UTF_START_MASK(2),   \
-                                                  (s)[1])))                 \
-            : is ## macro ## _utf8(s))
+#define D_PPP_IS_GENERIC_UTF8_SAFE(s, e, macro)                                                    \
+    (((e) - (s)) <= 0              ? 0                                                             \
+     : UTF8_IS_INVARIANT((s)[0])   ? is##macro##_L1((s)[0])                                        \
+     : (((e) - (s)) < UTF8SKIP(s)) ? 0                                                             \
+     : UTF8_IS_DOWNGRADEABLE_START(                                                                \
+           (s)[0]) /* The cast in the line below is only to silence warnings */                    \
+         ? is##macro##_L1((WIDEST_UTYPE)LATIN1_TO_NATIVE(                                          \
+               UTF8_ACCUMULATE(NATIVE_UTF8_TO_I8((s)[0]) & UTF_START_MASK(2), (s)[1])))            \
+         : is##macro##_utf8(s))
 
 /* Create the macro for "is'macro'_LC_utf8_safe(s, e)".  For code points below
  * 256, it calls the equivalent _L1 macro by converting the UTF-8 to code
  * point.  That is so that it can automatically get the bug fixes done in this
  * file. */
-#define D_PPP_IS_GENERIC_LC_UTF8_SAFE(s, e, macro)                          \
-   (((e) - (s)) <= 0                                                        \
-     ? 0                                                                    \
-     : UTF8_IS_INVARIANT((s)[0])                                            \
-       ? is ## macro ## _LC((s)[0])                                         \
-       : (((e) - (s)) < UTF8SKIP(s))                                        \
-          ? 0                                                               \
-          : UTF8_IS_DOWNGRADEABLE_START((s)[0])                             \
-              /* The cast in the line below is only to silence warnings */  \
-            ? is ## macro ## _LC((WIDEST_UTYPE) LATIN1_TO_NATIVE(           \
-                                  UTF8_ACCUMULATE(NATIVE_UTF8_TO_I8((s)[0]) \
-                                                     & UTF_START_MASK(2),   \
-                                                  (s)[1])))                 \
-            : is ## macro ## _utf8(s))
+#define D_PPP_IS_GENERIC_LC_UTF8_SAFE(s, e, macro)                                                 \
+    (((e) - (s)) <= 0              ? 0                                                             \
+     : UTF8_IS_INVARIANT((s)[0])   ? is##macro##_LC((s)[0])                                        \
+     : (((e) - (s)) < UTF8SKIP(s)) ? 0                                                             \
+     : UTF8_IS_DOWNGRADEABLE_START(                                                                \
+           (s)[0]) /* The cast in the line below is only to silence warnings */                    \
+         ? is##macro##_LC((WIDEST_UTYPE)LATIN1_TO_NATIVE(                                          \
+               UTF8_ACCUMULATE(NATIVE_UTF8_TO_I8((s)[0]) & UTF_START_MASK(2), (s)[1])))            \
+         : is##macro##_utf8(s))
 
 /* A few of the early functions are broken.  For these and the non-LC case,
  * machine generated code is substituted.  But that code doesn't work for
@@ -5218,198 +5207,204 @@ DPPP_(my_newCONSTSUB)(HV *stash, const char *name, SV *sv)
  * but hopefully it will be optimized out by the C compiler.  But just in case
  * it isn't, this macro is only used on the few versions that are broken */
 
-#define D_PPP_IS_GENERIC_LC_UTF8_SAFE_BROKEN(s, e, macro)                   \
-   (((e) - (s)) <= 0                                                        \
-     ? 0                                                                    \
-     : UTF8_IS_INVARIANT((s)[0])                                            \
-       ? is ## macro ## _LC((s)[0])                                         \
-       : (((e) - (s)) < UTF8SKIP(s))                                        \
-          ? 0                                                               \
-          : UTF8_IS_DOWNGRADEABLE_START((s)[0])                             \
-              /* The cast in the line below is only to silence warnings */  \
-            ? is ## macro ## _LC((WIDEST_UTYPE) LATIN1_TO_NATIVE(           \
-                                  UTF8_ACCUMULATE(NATIVE_UTF8_TO_I8((s)[0]) \
-                                                     & UTF_START_MASK(2),   \
-                                                  (s)[1])))                 \
-            : is ## macro ## _utf8_safe(s, e))
+#define D_PPP_IS_GENERIC_LC_UTF8_SAFE_BROKEN(s, e, macro)                                          \
+    (((e) - (s)) <= 0              ? 0                                                             \
+     : UTF8_IS_INVARIANT((s)[0])   ? is##macro##_LC((s)[0])                                        \
+     : (((e) - (s)) < UTF8SKIP(s)) ? 0                                                             \
+     : UTF8_IS_DOWNGRADEABLE_START(                                                                \
+           (s)[0]) /* The cast in the line below is only to silence warnings */                    \
+         ? is##macro##_LC((WIDEST_UTYPE)LATIN1_TO_NATIVE(                                          \
+               UTF8_ACCUMULATE(NATIVE_UTF8_TO_I8((s)[0]) & UTF_START_MASK(2), (s)[1])))            \
+         : is##macro##_utf8_safe(s, e))
 #ifndef SvRX
-#  define SvRX(rv)                       (SvROK((rv)) ? (SvMAGICAL(SvRV((rv))) ? (mg_find(SvRV((rv)), PERL_MAGIC_qr) ? mg_find(SvRV((rv)), PERL_MAGIC_qr)->mg_obj : NULL) : NULL) : NULL)
+#define SvRX(rv)                                                                                   \
+    (SvROK((rv)) ? (SvMAGICAL(SvRV((rv))) ? (mg_find(SvRV((rv)), PERL_MAGIC_qr)                    \
+                                                 ? mg_find(SvRV((rv)), PERL_MAGIC_qr)->mg_obj      \
+                                                 : NULL)                                           \
+                                          : NULL)                                                  \
+                 : NULL)
 #endif
 
 #ifndef SvRXOK
-#  define SvRXOK(sv)                     (!!SvRX(sv))
+#define SvRXOK(sv) (!!SvRX(sv))
 #endif
 
 #ifndef PERL_UNUSED_DECL
-#  ifdef HASATTRIBUTE
-#    if (defined(__GNUC__) && defined(__cplusplus)) || defined(__INTEL_COMPILER)
-#      define PERL_UNUSED_DECL
-#    else
-#      define PERL_UNUSED_DECL __attribute__((unused))
-#    endif
-#  else
-#    define PERL_UNUSED_DECL
-#  endif
+#ifdef HASATTRIBUTE
+#if (defined(__GNUC__) && defined(__cplusplus)) || defined(__INTEL_COMPILER)
+#define PERL_UNUSED_DECL
+#else
+#define PERL_UNUSED_DECL __attribute__((unused))
+#endif
+#else
+#define PERL_UNUSED_DECL
+#endif
 #endif
 
 #ifndef PERL_UNUSED_ARG
-#  if defined(lint) && defined(S_SPLINT_S) /* www.splint.org */
-#    include <note.h>
-#    define PERL_UNUSED_ARG(x) NOTE(ARGUNUSED(x))
-#  else
-#    define PERL_UNUSED_ARG(x) ((void)x)
-#  endif
+#if defined(lint) && defined(S_SPLINT_S) /* www.splint.org */
+#include <note.h>
+#define PERL_UNUSED_ARG(x) NOTE(ARGUNUSED(x))
+#else
+#define PERL_UNUSED_ARG(x) ((void)x)
+#endif
 #endif
 
 #ifndef PERL_UNUSED_VAR
-#  define PERL_UNUSED_VAR(x) ((void)x)
+#define PERL_UNUSED_VAR(x) ((void)x)
 #endif
 
 #ifndef PERL_UNUSED_CONTEXT
-#  ifdef USE_ITHREADS
-#    define PERL_UNUSED_CONTEXT PERL_UNUSED_ARG(my_perl)
-#  else
-#    define PERL_UNUSED_CONTEXT
-#  endif
+#ifdef USE_ITHREADS
+#define PERL_UNUSED_CONTEXT PERL_UNUSED_ARG(my_perl)
+#else
+#define PERL_UNUSED_CONTEXT
+#endif
 #endif
 
 #ifndef PERL_UNUSED_RESULT
-#  if defined(__GNUC__) && defined(HASATTRIBUTE_WARN_UNUSED_RESULT)
-#    define PERL_UNUSED_RESULT(v) STMT_START { __typeof__(v) z = (v); (void)sizeof(z); } STMT_END
-#  else
-#    define PERL_UNUSED_RESULT(v) ((void)(v))
-#  endif
+#if defined(__GNUC__) && defined(HASATTRIBUTE_WARN_UNUSED_RESULT)
+#define PERL_UNUSED_RESULT(v)                                                                      \
+    STMT_START                                                                                     \
+    {                                                                                              \
+        __typeof__(v) z = (v);                                                                     \
+        (void)sizeof(z);                                                                           \
+    }                                                                                              \
+    STMT_END
+#else
+#define PERL_UNUSED_RESULT(v) ((void)(v))
+#endif
 #endif
 #ifndef NOOP
-#  define NOOP                           /*EMPTY*/(void)0
+#define NOOP /*EMPTY*/ (void)0
 #endif
 
 #ifndef dNOOP
-#  define dNOOP                          extern int /*@unused@*/ Perl___notused PERL_UNUSED_DECL
+#define dNOOP extern int /*@unused@*/ Perl___notused PERL_UNUSED_DECL
 #endif
 
 #ifndef NVTYPE
-#  if defined(USE_LONG_DOUBLE) && defined(HAS_LONG_DOUBLE)
-#    define NVTYPE long double
-#  else
-#    define NVTYPE double
-#  endif
+#if defined(USE_LONG_DOUBLE) && defined(HAS_LONG_DOUBLE)
+#define NVTYPE long double
+#else
+#define NVTYPE double
+#endif
 typedef NVTYPE NV;
 #endif
 
 #ifndef INT2PTR
-#  if (IVSIZE == PTRSIZE) && (UVSIZE == PTRSIZE)
-#    define PTRV                  UV
-#    define INT2PTR(any,d)        (any)(d)
-#  else
-#    if PTRSIZE == LONGSIZE
-#      define PTRV                unsigned long
-#    else
-#      define PTRV                unsigned
-#    endif
-#    define INT2PTR(any,d)        (any)(PTRV)(d)
-#  endif
+#if (IVSIZE == PTRSIZE) && (UVSIZE == PTRSIZE)
+#define PTRV UV
+#define INT2PTR(any, d) (any)(d)
+#else
+#if PTRSIZE == LONGSIZE
+#define PTRV unsigned long
+#else
+#define PTRV unsigned
+#endif
+#define INT2PTR(any, d) (any)(PTRV)(d)
+#endif
 #endif
 
 #ifndef PTR2ul
-#  if PTRSIZE == LONGSIZE
-#    define PTR2ul(p)     (unsigned long)(p)
-#  else
-#    define PTR2ul(p)     INT2PTR(unsigned long,p)
-#  endif
+#if PTRSIZE == LONGSIZE
+#define PTR2ul(p) (unsigned long)(p)
+#else
+#define PTR2ul(p) INT2PTR(unsigned long, p)
+#endif
 #endif
 #ifndef PTR2nat
-#  define PTR2nat(p)                     (PTRV)(p)
+#define PTR2nat(p) (PTRV)(p)
 #endif
 
 #ifndef NUM2PTR
-#  define NUM2PTR(any,d)                 (any)PTR2nat(d)
+#define NUM2PTR(any, d) (any) PTR2nat(d)
 #endif
 
 #ifndef PTR2IV
-#  define PTR2IV(p)                      INT2PTR(IV,p)
+#define PTR2IV(p) INT2PTR(IV, p)
 #endif
 
 #ifndef PTR2UV
-#  define PTR2UV(p)                      INT2PTR(UV,p)
+#define PTR2UV(p) INT2PTR(UV, p)
 #endif
 
 #ifndef PTR2NV
-#  define PTR2NV(p)                      NUM2PTR(NV,p)
+#define PTR2NV(p) NUM2PTR(NV, p)
 #endif
 
 #undef START_EXTERN_C
 #undef END_EXTERN_C
 #undef EXTERN_C
 #ifdef __cplusplus
-#  define START_EXTERN_C extern "C" {
-#  define END_EXTERN_C }
-#  define EXTERN_C extern "C"
+#define START_EXTERN_C extern "C" {
+#define END_EXTERN_C }
+#define EXTERN_C extern "C"
 #else
-#  define START_EXTERN_C
-#  define END_EXTERN_C
-#  define EXTERN_C extern
+#define START_EXTERN_C
+#define END_EXTERN_C
+#define EXTERN_C extern
 #endif
 
 #if (PERL_BCDVERSION < 0x5004000) || defined(PERL_GCC_PEDANTIC)
-#  ifndef PERL_GCC_BRACE_GROUPS_FORBIDDEN
 #ifndef PERL_GCC_BRACE_GROUPS_FORBIDDEN
-#  define PERL_GCC_BRACE_GROUPS_FORBIDDEN
+#ifndef PERL_GCC_BRACE_GROUPS_FORBIDDEN
+#define PERL_GCC_BRACE_GROUPS_FORBIDDEN
 #endif
 
-#  endif
+#endif
 #endif
 
 #if defined(__GNUC__) && !defined(PERL_GCC_BRACE_GROUPS_FORBIDDEN) && !defined(__cplusplus)
-#  ifndef PERL_USE_GCC_BRACE_GROUPS
-#    define PERL_USE_GCC_BRACE_GROUPS
-#  endif
+#ifndef PERL_USE_GCC_BRACE_GROUPS
+#define PERL_USE_GCC_BRACE_GROUPS
+#endif
 #endif
 
 #undef STMT_START
 #undef STMT_END
 #ifdef PERL_USE_GCC_BRACE_GROUPS
-#  define STMT_START    (void)( /* gcc supports ``({ STATEMENTS; })'' */
-#  define STMT_END      )
+#define STMT_START    (void)( /* gcc supports ``({ STATEMENTS; })'' */
+#define STMT_END      )
 #else
-#  if defined(VOIDFLAGS) && (VOIDFLAGS) && (defined(sun) || defined(__sun__)) && !defined(__GNUC__)
-#    define STMT_START  if (1)
-#    define STMT_END    else (void)0
-#  else
-#    define STMT_START  do
-#    define STMT_END    while (0)
-#  endif
+#if defined(VOIDFLAGS) && (VOIDFLAGS) && (defined(sun) || defined(__sun__)) && !defined(__GNUC__)
+#define STMT_START if (1)
+#define STMT_END else(void) 0
+#else
+#define STMT_START do
+#define STMT_END while (0)
+#endif
 #endif
 #ifndef boolSV
-#  define boolSV(b)                      ((b) ? &PL_sv_yes : &PL_sv_no)
+#define boolSV(b) ((b) ? &PL_sv_yes : &PL_sv_no)
 #endif
 
 /* DEFSV appears first in 5.004_56 */
 #ifndef DEFSV
-#  define DEFSV                          GvSV(PL_defgv)
+#define DEFSV GvSV(PL_defgv)
 #endif
 
 #ifndef SAVE_DEFSV
-#  define SAVE_DEFSV                     SAVESPTR(GvSV(PL_defgv))
+#define SAVE_DEFSV SAVESPTR(GvSV(PL_defgv))
 #endif
 
 #ifndef DEFSV_set
-#  define DEFSV_set(sv)                  (DEFSV = (sv))
+#define DEFSV_set(sv) (DEFSV = (sv))
 #endif
 
 /* Older perls (<=5.003) lack AvFILLp */
 #ifndef AvFILLp
-#  define AvFILLp                        AvFILL
+#define AvFILLp AvFILL
 #endif
 #ifndef av_tindex
-#  define av_tindex                      AvFILL
+#define av_tindex AvFILL
 #endif
 
 #ifndef av_top_index
-#  define av_top_index                   AvFILL
+#define av_top_index AvFILL
 #endif
 #ifndef ERRSV
-#  define ERRSV                          get_sv("@",FALSE)
+#define ERRSV get_sv("@", FALSE)
 #endif
 
 /* Hint: gv_stashpvn
@@ -5419,159 +5414,164 @@ typedef NVTYPE NV;
  * correctly computed from the string argument.
  */
 #ifndef gv_stashpvn
-#  define gv_stashpvn(str,len,create)    gv_stashpv(str,create)
+#define gv_stashpvn(str, len, create) gv_stashpv(str, create)
 #endif
 
 /* Replace: 1 */
 #ifndef get_cv
-#  define get_cv                         perl_get_cv
+#define get_cv perl_get_cv
 #endif
 
 #ifndef get_sv
-#  define get_sv                         perl_get_sv
+#define get_sv perl_get_sv
 #endif
 
 #ifndef get_av
-#  define get_av                         perl_get_av
+#define get_av perl_get_av
 #endif
 
 #ifndef get_hv
-#  define get_hv                         perl_get_hv
+#define get_hv perl_get_hv
 #endif
 
 /* Replace: 0 */
 #ifndef dUNDERBAR
-#  define dUNDERBAR                      dNOOP
+#define dUNDERBAR dNOOP
 #endif
 
 #ifndef UNDERBAR
-#  define UNDERBAR                       DEFSV
+#define UNDERBAR DEFSV
 #endif
 #ifndef dAX
-#  define dAX                            I32 ax = MARK - PL_stack_base + 1
+#define dAX I32 ax = MARK - PL_stack_base + 1
 #endif
 
 #ifndef dITEMS
-#  define dITEMS                         I32 items = SP - MARK
+#define dITEMS I32 items = SP - MARK
 #endif
 #ifndef dXSTARG
-#  define dXSTARG                        SV * targ = sv_newmortal()
+#define dXSTARG SV *targ = sv_newmortal()
 #endif
 #ifndef dAXMARK
-#  define dAXMARK                        I32 ax = POPMARK; \
-                               register SV ** const mark = PL_stack_base + ax++
+#define dAXMARK                                                                                    \
+    I32 ax = POPMARK;                                                                              \
+    register SV **const mark = PL_stack_base + ax++
 #endif
 #ifndef XSprePUSH
-#  define XSprePUSH                      (sp = PL_stack_base + ax - 1)
+#define XSprePUSH (sp = PL_stack_base + ax - 1)
 #endif
 
 #if (PERL_BCDVERSION < 0x5005000)
-#  undef XSRETURN
-#  define XSRETURN(off)                                   \
-      STMT_START {                                        \
-          PL_stack_sp = PL_stack_base + ax + ((off) - 1); \
-          return;                                         \
-      } STMT_END
+#undef XSRETURN
+#define XSRETURN(off)                                                                              \
+    STMT_START                                                                                     \
+    {                                                                                              \
+        PL_stack_sp = PL_stack_base + ax + ((off) - 1);                                            \
+        return;                                                                                    \
+    }                                                                                              \
+    STMT_END
 #endif
 #ifndef XSPROTO
-#  define XSPROTO(name)                  void name(pTHX_ CV* cv)
+#define XSPROTO(name) void name(pTHX_ CV *cv)
 #endif
 
 #ifndef SVfARG
-#  define SVfARG(p)                      ((void*)(p))
+#define SVfARG(p) ((void *)(p))
 #endif
 #ifndef PERL_ABS
-#  define PERL_ABS(x)                    ((x) < 0 ? -(x) : (x))
+#define PERL_ABS(x) ((x) < 0 ? -(x) : (x))
 #endif
 #ifndef dVAR
-#  define dVAR                           dNOOP
+#define dVAR dNOOP
 #endif
 #ifndef SVf
-#  define SVf                            "_"
+#define SVf "_"
 #endif
 #ifndef CPERLscope
-#  define CPERLscope(x)                  x
+#define CPERLscope(x) x
 #endif
 #ifndef PERL_HASH
-#  define PERL_HASH(hash,str,len)        \
-     STMT_START { \
-        const char *s_PeRlHaSh = str; \
-        I32 i_PeRlHaSh = len; \
-        U32 hash_PeRlHaSh = 0; \
-        while (i_PeRlHaSh--) \
-            hash_PeRlHaSh = hash_PeRlHaSh * 33 + *s_PeRlHaSh++; \
-        (hash) = hash_PeRlHaSh; \
-    } STMT_END
+#define PERL_HASH(hash, str, len)                                                                  \
+    STMT_START                                                                                     \
+    {                                                                                              \
+        const char *s_PeRlHaSh = str;                                                              \
+        I32 i_PeRlHaSh = len;                                                                      \
+        U32 hash_PeRlHaSh = 0;                                                                     \
+        while (i_PeRlHaSh--)                                                                       \
+            hash_PeRlHaSh = hash_PeRlHaSh * 33 + *s_PeRlHaSh++;                                    \
+        (hash) = hash_PeRlHaSh;                                                                    \
+    }                                                                                              \
+    STMT_END
 #endif
 
 #ifndef PERLIO_FUNCS_DECL
-# ifdef PERLIO_FUNCS_CONST
-#  define PERLIO_FUNCS_DECL(funcs) const PerlIO_funcs funcs
-#  define PERLIO_FUNCS_CAST(funcs) (PerlIO_funcs*)(funcs)
-# else
-#  define PERLIO_FUNCS_DECL(funcs) PerlIO_funcs funcs
-#  define PERLIO_FUNCS_CAST(funcs) (funcs)
-# endif
+#ifdef PERLIO_FUNCS_CONST
+#define PERLIO_FUNCS_DECL(funcs) const PerlIO_funcs funcs
+#define PERLIO_FUNCS_CAST(funcs) (PerlIO_funcs *)(funcs)
+#else
+#define PERLIO_FUNCS_DECL(funcs) PerlIO_funcs funcs
+#define PERLIO_FUNCS_CAST(funcs) (funcs)
+#endif
 #endif
 
 /* provide these typedefs for older perls */
 #if (PERL_BCDVERSION < 0x5009003)
 
-# ifdef ARGSproto
-typedef OP* (CPERLscope(*Perl_ppaddr_t))(ARGSproto);
-# else
-typedef OP* (CPERLscope(*Perl_ppaddr_t))(pTHX);
-# endif
+#ifdef ARGSproto
+typedef OP *(CPERLscope(*Perl_ppaddr_t))(ARGSproto);
+#else
+typedef OP *(CPERLscope(*Perl_ppaddr_t))(pTHX);
+#endif
 
-typedef OP* (CPERLscope(*Perl_check_t)) (pTHX_ OP*);
+typedef OP *(CPERLscope(*Perl_check_t))(pTHX_ OP *);
 
 #endif
 
 #ifndef WIDEST_UTYPE
-# ifdef QUADKIND
-#  ifdef U64TYPE
-#   define WIDEST_UTYPE U64TYPE
-#  else
-#   define WIDEST_UTYPE Quad_t
-#  endif
-# else
-#  define WIDEST_UTYPE U32
-# endif
+#ifdef QUADKIND
+#ifdef U64TYPE
+#define WIDEST_UTYPE U64TYPE
+#else
+#define WIDEST_UTYPE Quad_t
+#endif
+#else
+#define WIDEST_UTYPE U32
+#endif
 #endif
 
 /* On versions without NATIVE_TO_ASCII, only ASCII is supported */
 #if defined(EBCDIC) && defined(NATIVE_TO_ASCI)
 #ifndef NATIVE_TO_LATIN1
-#  define NATIVE_TO_LATIN1(c)            NATIVE_TO_ASCII(c)
+#define NATIVE_TO_LATIN1(c) NATIVE_TO_ASCII(c)
 #endif
 
 #ifndef LATIN1_TO_NATIVE
-#  define LATIN1_TO_NATIVE(c)            ASCII_TO_NATIVE(c)
+#define LATIN1_TO_NATIVE(c) ASCII_TO_NATIVE(c)
 #endif
 
 #ifndef NATIVE_TO_UNI
-#  define NATIVE_TO_UNI(c)               ((c) > 255 ? (c) : NATIVE_TO_LATIN1(c))
+#define NATIVE_TO_UNI(c) ((c) > 255 ? (c) : NATIVE_TO_LATIN1(c))
 #endif
 
 #ifndef UNI_TO_NATIVE
-#  define UNI_TO_NATIVE(c)               ((c) > 255 ? (c) : LATIN1_TO_NATIVE(c))
+#define UNI_TO_NATIVE(c) ((c) > 255 ? (c) : LATIN1_TO_NATIVE(c))
 #endif
 
 #else
 #ifndef NATIVE_TO_LATIN1
-#  define NATIVE_TO_LATIN1(c)            (c)
+#define NATIVE_TO_LATIN1(c) (c)
 #endif
 
 #ifndef LATIN1_TO_NATIVE
-#  define LATIN1_TO_NATIVE(c)            (c)
+#define LATIN1_TO_NATIVE(c) (c)
 #endif
 
 #ifndef NATIVE_TO_UNI
-#  define NATIVE_TO_UNI(c)               (c)
+#define NATIVE_TO_UNI(c) (c)
 #endif
 
 #ifndef UNI_TO_NATIVE
-#  define UNI_TO_NATIVE(c)               (c)
+#define UNI_TO_NATIVE(c) (c)
 #endif
 
 #endif
@@ -5602,853 +5602,851 @@ typedef OP* (CPERLscope(*Perl_check_t)) (pTHX_ OP*);
 /* This is the first version where these macros are fully correct on EBCDIC
  * platforms.  Relying on * the C library functions, as earlier releases did,
  * causes problems with * locales */
-# if (PERL_BCDVERSION < 0x5022000)
-#  undef isALNUM
-#  undef isALNUM_A
-#  undef isALNUM_L1
-#  undef isALNUMC
-#  undef isALNUMC_A
-#  undef isALNUMC_L1
-#  undef isALPHA
-#  undef isALPHA_A
-#  undef isALPHA_L1
-#  undef isALPHANUMERIC
-#  undef isALPHANUMERIC_A
-#  undef isALPHANUMERIC_L1
-#  undef isASCII
-#  undef isASCII_A
-#  undef isASCII_L1
-#  undef isBLANK
-#  undef isBLANK_A
-#  undef isBLANK_L1
-#  undef isCNTRL
-#  undef isCNTRL_A
-#  undef isCNTRL_L1
-#  undef isDIGIT
-#  undef isDIGIT_A
-#  undef isDIGIT_L1
-#  undef isGRAPH
-#  undef isGRAPH_A
-#  undef isGRAPH_L1
-#  undef isIDCONT
-#  undef isIDCONT_A
-#  undef isIDCONT_L1
-#  undef isIDFIRST
-#  undef isIDFIRST_A
-#  undef isIDFIRST_L1
-#  undef isLOWER
-#  undef isLOWER_A
-#  undef isLOWER_L1
-#  undef isOCTAL
-#  undef isOCTAL_A
-#  undef isOCTAL_L1
-#  undef isPRINT
-#  undef isPRINT_A
-#  undef isPRINT_L1
-#  undef isPUNCT
-#  undef isPUNCT_A
-#  undef isPUNCT_L1
-#  undef isSPACE
-#  undef isSPACE_A
-#  undef isSPACE_L1
-#  undef isUPPER
-#  undef isUPPER_A
-#  undef isUPPER_L1
-#  undef isWORDCHAR
-#  undef isWORDCHAR_A
-#  undef isWORDCHAR_L1
-#  undef isXDIGIT
-#  undef isXDIGIT_A
-#  undef isXDIGIT_L1
-# endif
+#if (PERL_BCDVERSION < 0x5022000)
+#undef isALNUM
+#undef isALNUM_A
+#undef isALNUM_L1
+#undef isALNUMC
+#undef isALNUMC_A
+#undef isALNUMC_L1
+#undef isALPHA
+#undef isALPHA_A
+#undef isALPHA_L1
+#undef isALPHANUMERIC
+#undef isALPHANUMERIC_A
+#undef isALPHANUMERIC_L1
+#undef isASCII
+#undef isASCII_A
+#undef isASCII_L1
+#undef isBLANK
+#undef isBLANK_A
+#undef isBLANK_L1
+#undef isCNTRL
+#undef isCNTRL_A
+#undef isCNTRL_L1
+#undef isDIGIT
+#undef isDIGIT_A
+#undef isDIGIT_L1
+#undef isGRAPH
+#undef isGRAPH_A
+#undef isGRAPH_L1
+#undef isIDCONT
+#undef isIDCONT_A
+#undef isIDCONT_L1
+#undef isIDFIRST
+#undef isIDFIRST_A
+#undef isIDFIRST_L1
+#undef isLOWER
+#undef isLOWER_A
+#undef isLOWER_L1
+#undef isOCTAL
+#undef isOCTAL_A
+#undef isOCTAL_L1
+#undef isPRINT
+#undef isPRINT_A
+#undef isPRINT_L1
+#undef isPUNCT
+#undef isPUNCT_A
+#undef isPUNCT_L1
+#undef isSPACE
+#undef isSPACE_A
+#undef isSPACE_L1
+#undef isUPPER
+#undef isUPPER_A
+#undef isUPPER_L1
+#undef isWORDCHAR
+#undef isWORDCHAR_A
+#undef isWORDCHAR_L1
+#undef isXDIGIT
+#undef isXDIGIT_A
+#undef isXDIGIT_L1
+#endif
 #ifndef isASCII
-#  define isASCII(c)                     (isCNTRL(c) || isPRINT(c))
+#define isASCII(c) (isCNTRL(c) || isPRINT(c))
 #endif
 
-        /* The below is accurate for all EBCDIC code pages supported by
+/* The below is accurate for all EBCDIC code pages supported by
          * all the versions of Perl overridden by this */
 #ifndef isCNTRL
-#  define isCNTRL(c)                     (    (c) == '\0' || (c) == '\a' || (c) == '\b'      \
-                             ||  (c) == '\f' || (c) == '\n' || (c) == '\r'      \
-                             ||  (c) == '\t' || (c) == '\v'                     \
-                             || ((c) <= 3 && (c) >= 1) /* SOH, STX, ETX */      \
-                             ||  (c) == 7    /* U+7F DEL */                     \
-                             || ((c) <= 0x13 && (c) >= 0x0E) /* SO, SI */       \
-                                                      /* DLE, DC[1-3] */        \
-                             ||  (c) == 0x18 /* U+18 CAN */                     \
-                             ||  (c) == 0x19 /* U+19 EOM */                     \
-                             || ((c) <= 0x1F && (c) >= 0x1C) /* [FGRU]S */      \
-                             ||  (c) == 0x26 /* U+17 ETB */                     \
-                             ||  (c) == 0x27 /* U+1B ESC */                     \
-                             ||  (c) == 0x2D /* U+05 ENQ */                     \
-                             ||  (c) == 0x2E /* U+06 ACK */                     \
-                             ||  (c) == 0x32 /* U+16 SYN */                     \
-                             ||  (c) == 0x37 /* U+04 EOT */                     \
-                             ||  (c) == 0x3C /* U+14 DC4 */                     \
-                             ||  (c) == 0x3D /* U+15 NAK */                     \
-                             ||  (c) == 0x3F /* U+1A SUB */                     \
-                            )
+#define isCNTRL(c)                                                                                 \
+    ((c) == '\0' || (c) == '\a' || (c) == '\b' || (c) == '\f' || (c) == '\n' || (c) == '\r' ||     \
+     (c) == '\t' || (c) == '\v' || ((c) <= 3 && (c) >= 1) /* SOH, STX, ETX */                      \
+     || (c) == 7                                          /* U+7F DEL */                           \
+     || ((c) <= 0x13 && (c) >= 0x0E) /* SO, SI */         /* DLE, DC[1-3] */                       \
+     || (c) == 0x18                                       /* U+18 CAN */                           \
+     || (c) == 0x19                                       /* U+19 EOM */                           \
+     || ((c) <= 0x1F && (c) >= 0x1C)                      /* [FGRU]S */                            \
+     || (c) == 0x26                                       /* U+17 ETB */                           \
+     || (c) == 0x27                                       /* U+1B ESC */                           \
+     || (c) == 0x2D                                       /* U+05 ENQ */                           \
+     || (c) == 0x2E                                       /* U+06 ACK */                           \
+     || (c) == 0x32                                       /* U+16 SYN */                           \
+     || (c) == 0x37                                       /* U+04 EOT */                           \
+     || (c) == 0x3C                                       /* U+14 DC4 */                           \
+     || (c) == 0x3D                                       /* U+15 NAK */                           \
+     || (c) == 0x3F                                       /* U+1A SUB */                           \
+    )
 #endif
 
-#if '^' == 106    /* EBCDIC POSIX-BC */
-#  define D_PPP_OUTLIER_CONTROL 0x5F
-#else   /* EBCDIC 1047 037 */
-#  define D_PPP_OUTLIER_CONTROL 0xFF
+#if '^' == 106 /* EBCDIC POSIX-BC */
+#define D_PPP_OUTLIER_CONTROL 0x5F
+#else /* EBCDIC 1047 037 */
+#define D_PPP_OUTLIER_CONTROL 0xFF
 #endif
 
 /* The controls are everything below blank, plus one outlier */
 #ifndef isCNTRL_L1
-#  define isCNTRL_L1(c)                  ((WIDEST_UTYPE) (c) < ' '                           \
-                          || (WIDEST_UTYPE) (c) == D_PPP_OUTLIER_CONTROL)
+#define isCNTRL_L1(c) ((WIDEST_UTYPE)(c) < ' ' || (WIDEST_UTYPE)(c) == D_PPP_OUTLIER_CONTROL)
 #endif
 
 /* The ordering of the tests in this and isUPPER are to exclude most characters
  * early */
 #ifndef isLOWER
-#  define isLOWER(c)                     (        (c) >= 'a' && (c) <= 'z'                   \
-                             &&  (   (c) <= 'i'                                 \
-                                 || ((c) >= 'j' && (c) <= 'r')                  \
-                                 ||  (c) >= 's'))
+#define isLOWER(c)                                                                                 \
+    ((c) >= 'a' && (c) <= 'z' && ((c) <= 'i' || ((c) >= 'j' && (c) <= 'r') || (c) >= 's'))
 #endif
 
 #ifndef isUPPER
-#  define isUPPER(c)                     (        (c) >= 'A' && (c) <= 'Z'                   \
-                             && (    (c) <= 'I'                                 \
-                                 || ((c) >= 'J' && (c) <= 'R')                  \
-                                 ||  (c) >= 'S'))
+#define isUPPER(c)                                                                                 \
+    ((c) >= 'A' && (c) <= 'Z' && ((c) <= 'I' || ((c) >= 'J' && (c) <= 'R') || (c) >= 'S'))
 #endif
 
-#else   /* Above is EBCDIC; below is ASCII */
+#else /* Above is EBCDIC; below is ASCII */
 
-# if (PERL_BCDVERSION < 0x5004000)
+#if (PERL_BCDVERSION < 0x5004000)
 /* The implementation of these in older perl versions can give wrong results if
  * the C program locale is set to other than the C locale */
-#  undef isALNUM
-#  undef isALNUM_A
-#  undef isALPHA
-#  undef isALPHA_A
-#  undef isDIGIT
-#  undef isDIGIT_A
-#  undef isIDFIRST
-#  undef isIDFIRST_A
-#  undef isLOWER
-#  undef isLOWER_A
-#  undef isUPPER
-#  undef isUPPER_A
-# endif
+#undef isALNUM
+#undef isALNUM_A
+#undef isALPHA
+#undef isALPHA_A
+#undef isDIGIT
+#undef isDIGIT_A
+#undef isIDFIRST
+#undef isIDFIRST_A
+#undef isLOWER
+#undef isLOWER_A
+#undef isUPPER
+#undef isUPPER_A
+#endif
 
-#  if (PERL_BCDVERSION == 0x5007000) /* this perl made space GRAPH */
-#    undef isGRAPH
-#  endif
+#if (PERL_BCDVERSION == 0x5007000) /* this perl made space GRAPH */
+#undef isGRAPH
+#endif
 
-# if (PERL_BCDVERSION < 0x5008000) /* earlier perls omitted DEL */
-#  undef isCNTRL
-# endif
+#if (PERL_BCDVERSION < 0x5008000) /* earlier perls omitted DEL */
+#undef isCNTRL
+#endif
 
-# if (PERL_BCDVERSION < 0x5010000)
+#if (PERL_BCDVERSION < 0x5010000)
 /* earlier perls included all of the isSPACE() characters, which is wrong. The
  * version provided by Devel::PPPort always overrides an existing buggy
  * version. */
-#  undef isPRINT
-#  undef isPRINT_A
-# endif
-
-# if (PERL_BCDVERSION < 0x5014000)
-/* earlier perls always returned true if the parameter was a signed char */
-#  undef isASCII
-#  undef isASCII_A
-# endif
-
-# if (PERL_BCDVERSION < 0x5017008) /* earlier perls didn't include PILCROW, SECTION SIGN */
-#  undef isPUNCT_L1
-# endif
-
-# if (PERL_BCDVERSION < 0x5013007) /* khw didn't investigate why this failed */
-#  undef isALNUMC_L1
+#undef isPRINT
+#undef isPRINT_A
 #endif
 
-# if (PERL_BCDVERSION < 0x5020000) /* earlier perls didn't include \v */
-#  undef isSPACE
-#  undef isSPACE_A
-#  undef isSPACE_L1
+#if (PERL_BCDVERSION < 0x5014000)
+/* earlier perls always returned true if the parameter was a signed char */
+#undef isASCII
+#undef isASCII_A
+#endif
 
-# endif
+#if (PERL_BCDVERSION < 0x5017008) /* earlier perls didn't include PILCROW, SECTION SIGN */
+#undef isPUNCT_L1
+#endif
+
+#if (PERL_BCDVERSION < 0x5013007) /* khw didn't investigate why this failed */
+#undef isALNUMC_L1
+#endif
+
+#if (PERL_BCDVERSION < 0x5020000) /* earlier perls didn't include \v */
+#undef isSPACE
+#undef isSPACE_A
+#undef isSPACE_L1
+
+#endif
 #ifndef isASCII
-#  define isASCII(c)                     ((WIDEST_UTYPE) (c) <= 127)
+#define isASCII(c) ((WIDEST_UTYPE)(c) <= 127)
 #endif
 
 #ifndef isCNTRL
-#  define isCNTRL(c)                     ((WIDEST_UTYPE) (c) < ' ' || (c) == 127)
+#define isCNTRL(c) ((WIDEST_UTYPE)(c) < ' ' || (c) == 127)
 #endif
 
 #ifndef isCNTRL_L1
-#  define isCNTRL_L1(c)                  (isCNTRL(c) || (   (WIDEST_UTYPE) (c) <= 0x9F  \
-                                                && (WIDEST_UTYPE) (c) >= 0x80))
+#define isCNTRL_L1(c) (isCNTRL(c) || ((WIDEST_UTYPE)(c) <= 0x9F && (WIDEST_UTYPE)(c) >= 0x80))
 #endif
 
 #ifndef isLOWER
-#  define isLOWER(c)                     ((c) >= 'a' && (c) <= 'z')
+#define isLOWER(c) ((c) >= 'a' && (c) <= 'z')
 #endif
 
 #ifndef isUPPER
-#  define isUPPER(c)                     ((c) <= 'Z' && (c) >= 'A')
+#define isUPPER(c) ((c) <= 'Z' && (c) >= 'A')
 #endif
 
 #endif /* Below are definitions common to EBCDIC and ASCII */
 #ifndef isASCII_L1
-#  define isASCII_L1(c)                  isASCII(c)
+#define isASCII_L1(c) isASCII(c)
 #endif
 
 #ifndef isASCII_LC
-#  define isASCII_LC(c)                  isASCII(c)
+#define isASCII_LC(c) isASCII(c)
 #endif
 
 #ifndef isALNUM
-#  define isALNUM(c)                     isWORDCHAR(c)
+#define isALNUM(c) isWORDCHAR(c)
 #endif
 
 #ifndef isALNUMC
-#  define isALNUMC(c)                    isALPHANUMERIC(c)
+#define isALNUMC(c) isALPHANUMERIC(c)
 #endif
 
 #ifndef isALNUMC_L1
-#  define isALNUMC_L1(c)                 isALPHANUMERIC_L1(c)
+#define isALNUMC_L1(c) isALPHANUMERIC_L1(c)
 #endif
 
 #ifndef isALPHA
-#  define isALPHA(c)                     (isUPPER(c) || isLOWER(c))
+#define isALPHA(c) (isUPPER(c) || isLOWER(c))
 #endif
 
 #ifndef isALPHA_L1
-#  define isALPHA_L1(c)                  (isUPPER_L1(c) || isLOWER_L1(c))
+#define isALPHA_L1(c) (isUPPER_L1(c) || isLOWER_L1(c))
 #endif
 
 #ifndef isALPHANUMERIC
-#  define isALPHANUMERIC(c)              (isALPHA(c) || isDIGIT(c))
+#define isALPHANUMERIC(c) (isALPHA(c) || isDIGIT(c))
 #endif
 
 #ifndef isALPHANUMERIC_L1
-#  define isALPHANUMERIC_L1(c)           (isALPHA_L1(c) || isDIGIT(c))
+#define isALPHANUMERIC_L1(c) (isALPHA_L1(c) || isDIGIT(c))
 #endif
 
 #ifndef isALPHANUMERIC_LC
-#  define isALPHANUMERIC_LC(c)           (isALPHA_LC(c) || isDIGIT_LC(c))
+#define isALPHANUMERIC_LC(c) (isALPHA_LC(c) || isDIGIT_LC(c))
 #endif
 
 #ifndef isBLANK
-#  define isBLANK(c)                     ((c) == ' ' || (c) == '\t')
+#define isBLANK(c) ((c) == ' ' || (c) == '\t')
 #endif
 
 #ifndef isBLANK_L1
-#  define isBLANK_L1(c)                  (    isBLANK(c)                                    \
-                             || (   (WIDEST_UTYPE) (c) < 256                   \
-                                 && NATIVE_TO_LATIN1((U8) c) == 0xA0))
+#define isBLANK_L1(c) (isBLANK(c) || ((WIDEST_UTYPE)(c) < 256 && NATIVE_TO_LATIN1((U8)c) == 0xA0))
 #endif
 
 #ifndef isBLANK_LC
-#  define isBLANK_LC(c)                  isBLANK(c)
+#define isBLANK_LC(c) isBLANK(c)
 #endif
 
 #ifndef isDIGIT
-#  define isDIGIT(c)                     ((c) <= '9' && (c) >= '0')
+#define isDIGIT(c) ((c) <= '9' && (c) >= '0')
 #endif
 
 #ifndef isDIGIT_L1
-#  define isDIGIT_L1(c)                  isDIGIT(c)
+#define isDIGIT_L1(c) isDIGIT(c)
 #endif
 
 #ifndef isGRAPH
-#  define isGRAPH(c)                     (isWORDCHAR(c) || isPUNCT(c))
+#define isGRAPH(c) (isWORDCHAR(c) || isPUNCT(c))
 #endif
 
 #ifndef isGRAPH_L1
-#  define isGRAPH_L1(c)                  (   isPRINT_L1(c)                              \
-                                 && (c) != ' '                                 \
-                                 && NATIVE_TO_LATIN1((U8) c) != 0xA0)
+#define isGRAPH_L1(c) (isPRINT_L1(c) && (c) != ' ' && NATIVE_TO_LATIN1((U8)c) != 0xA0)
 #endif
 
 #ifndef isIDCONT
-#  define isIDCONT(c)                    isWORDCHAR(c)
+#define isIDCONT(c) isWORDCHAR(c)
 #endif
 
 #ifndef isIDCONT_L1
-#  define isIDCONT_L1(c)                 isWORDCHAR_L1(c)
+#define isIDCONT_L1(c) isWORDCHAR_L1(c)
 #endif
 
 #ifndef isIDCONT_LC
-#  define isIDCONT_LC(c)                 isWORDCHAR_LC(c)
+#define isIDCONT_LC(c) isWORDCHAR_LC(c)
 #endif
 
 #ifndef isIDFIRST
-#  define isIDFIRST(c)                   (isALPHA(c) || (c) == '_')
+#define isIDFIRST(c) (isALPHA(c) || (c) == '_')
 #endif
 
 #ifndef isIDFIRST_L1
-#  define isIDFIRST_L1(c)                (isALPHA_L1(c) || (U8) (c) == '_')
+#define isIDFIRST_L1(c) (isALPHA_L1(c) || (U8)(c) == '_')
 #endif
 
 #ifndef isIDFIRST_LC
-#  define isIDFIRST_LC(c)                (isALPHA_LC(c) || (U8) (c) == '_')
+#define isIDFIRST_LC(c) (isALPHA_LC(c) || (U8)(c) == '_')
 #endif
 
 #ifndef isLOWER_L1
-#  define isLOWER_L1(c)                  (    isLOWER(c)                                    \
-                             || (   (WIDEST_UTYPE) (c) < 256                   \
-                                 && (  (   NATIVE_TO_LATIN1((U8) c) >= 0xDF    \
-                                        && NATIVE_TO_LATIN1((U8) c) != 0xF7)   \
-                                     || NATIVE_TO_LATIN1((U8) c) == 0xAA       \
-                                     || NATIVE_TO_LATIN1((U8) c) == 0xBA       \
-                                     || NATIVE_TO_LATIN1((U8) c) == 0xB5)))
+#define isLOWER_L1(c)                                                                              \
+    (isLOWER(c) || ((WIDEST_UTYPE)(c) < 256 &&                                                     \
+                    ((NATIVE_TO_LATIN1((U8)c) >= 0xDF && NATIVE_TO_LATIN1((U8)c) != 0xF7) ||       \
+                     NATIVE_TO_LATIN1((U8)c) == 0xAA || NATIVE_TO_LATIN1((U8)c) == 0xBA ||         \
+                     NATIVE_TO_LATIN1((U8)c) == 0xB5)))
 #endif
 
 #ifndef isOCTAL
-#  define isOCTAL(c)                     (((WIDEST_UTYPE)((c)) & ~7) == '0')
+#define isOCTAL(c) (((WIDEST_UTYPE)((c)) & ~7) == '0')
 #endif
 
 #ifndef isOCTAL_L1
-#  define isOCTAL_L1(c)                  isOCTAL(c)
+#define isOCTAL_L1(c) isOCTAL(c)
 #endif
 
 #ifndef isPRINT
-#  define isPRINT(c)                     (isGRAPH(c) || (c) == ' ')
+#define isPRINT(c) (isGRAPH(c) || (c) == ' ')
 #endif
 
 #ifndef isPRINT_L1
-#  define isPRINT_L1(c)                  ((WIDEST_UTYPE) (c) < 256 && ! isCNTRL_L1(c))
+#define isPRINT_L1(c) ((WIDEST_UTYPE)(c) < 256 && !isCNTRL_L1(c))
 #endif
 
 #ifndef isPSXSPC
-#  define isPSXSPC(c)                    isSPACE(c)
+#define isPSXSPC(c) isSPACE(c)
 #endif
 
 #ifndef isPSXSPC_L1
-#  define isPSXSPC_L1(c)                 isSPACE_L1(c)
+#define isPSXSPC_L1(c) isSPACE_L1(c)
 #endif
 
 #ifndef isPUNCT
-#  define isPUNCT(c)                     (   (c) == '-' || (c) == '!' || (c) == '"'         \
-                             || (c) == '#' || (c) == '$' || (c) == '%'         \
-                             || (c) == '&' || (c) == '\'' || (c) == '('        \
-                             || (c) == ')' || (c) == '*' || (c) == '+'         \
-                             || (c) == ',' || (c) == '.' || (c) == '/'         \
-                             || (c) == ':' || (c) == ';' || (c) == '<'         \
-                             || (c) == '=' || (c) == '>' || (c) == '?'         \
-                             || (c) == '@' || (c) == '[' || (c) == '\\'        \
-                             || (c) == ']' || (c) == '^' || (c) == '_'         \
-                             || (c) == '`' || (c) == '{' || (c) == '|'         \
-                             || (c) == '}' || (c) == '~')
+#define isPUNCT(c)                                                                                 \
+    ((c) == '-' || (c) == '!' || (c) == '"' || (c) == '#' || (c) == '$' || (c) == '%' ||           \
+     (c) == '&' || (c) == '\'' || (c) == '(' || (c) == ')' || (c) == '*' || (c) == '+' ||          \
+     (c) == ',' || (c) == '.' || (c) == '/' || (c) == ':' || (c) == ';' || (c) == '<' ||           \
+     (c) == '=' || (c) == '>' || (c) == '?' || (c) == '@' || (c) == '[' || (c) == '\\' ||          \
+     (c) == ']' || (c) == '^' || (c) == '_' || (c) == '`' || (c) == '{' || (c) == '|' ||           \
+     (c) == '}' || (c) == '~')
 #endif
 
 #ifndef isPUNCT_L1
-#  define isPUNCT_L1(c)                  (    isPUNCT(c)                                   \
-                              || (   (WIDEST_UTYPE) (c) < 256                  \
-                                  && (   NATIVE_TO_LATIN1((U8) c) == 0xA1      \
-                                      || NATIVE_TO_LATIN1((U8) c) == 0xA7      \
-                                      || NATIVE_TO_LATIN1((U8) c) == 0xAB      \
-                                      || NATIVE_TO_LATIN1((U8) c) == 0xB6      \
-                                      || NATIVE_TO_LATIN1((U8) c) == 0xB7      \
-                                      || NATIVE_TO_LATIN1((U8) c) == 0xBB      \
-                                      || NATIVE_TO_LATIN1((U8) c) == 0xBF)))
+#define isPUNCT_L1(c)                                                                              \
+    (isPUNCT(c) || ((WIDEST_UTYPE)(c) < 256 &&                                                     \
+                    (NATIVE_TO_LATIN1((U8)c) == 0xA1 || NATIVE_TO_LATIN1((U8)c) == 0xA7 ||         \
+                     NATIVE_TO_LATIN1((U8)c) == 0xAB || NATIVE_TO_LATIN1((U8)c) == 0xB6 ||         \
+                     NATIVE_TO_LATIN1((U8)c) == 0xB7 || NATIVE_TO_LATIN1((U8)c) == 0xBB ||         \
+                     NATIVE_TO_LATIN1((U8)c) == 0xBF)))
 #endif
 
 #ifndef isSPACE
-#  define isSPACE(c)                     (   isBLANK(c) || (c) == '\n' || (c) == '\r'   \
-                                 || (c) == '\v' || (c) == '\f')
+#define isSPACE(c) (isBLANK(c) || (c) == '\n' || (c) == '\r' || (c) == '\v' || (c) == '\f')
 #endif
 
 #ifndef isSPACE_L1
-#  define isSPACE_L1(c)                  (    isSPACE(c)                                    \
-                             || (   (WIDEST_UTYPE) (c) < 256                   \
-                                 && (   NATIVE_TO_LATIN1((U8) c) == 0x85       \
-                                     || NATIVE_TO_LATIN1((U8) c) == 0xA0)))
+#define isSPACE_L1(c)                                                                              \
+    (isSPACE(c) || ((WIDEST_UTYPE)(c) < 256 &&                                                     \
+                    (NATIVE_TO_LATIN1((U8)c) == 0x85 || NATIVE_TO_LATIN1((U8)c) == 0xA0)))
 #endif
 
 #ifndef isUPPER_L1
-#  define isUPPER_L1(c)                  (   isUPPER(c)                                     \
-                             || (   (WIDEST_UTYPE) (c) < 256                   \
-                                 && (   NATIVE_TO_LATIN1((U8) c) >= 0xC0       \
-                                     && NATIVE_TO_LATIN1((U8) c) <= 0xDE       \
-                                     && NATIVE_TO_LATIN1((U8) c) != 0xD7)))
+#define isUPPER_L1(c)                                                                              \
+    (isUPPER(c) || ((WIDEST_UTYPE)(c) < 256 &&                                                     \
+                    (NATIVE_TO_LATIN1((U8)c) >= 0xC0 && NATIVE_TO_LATIN1((U8)c) <= 0xDE &&         \
+                     NATIVE_TO_LATIN1((U8)c) != 0xD7)))
 #endif
 
 #ifndef isWORDCHAR
-#  define isWORDCHAR(c)                  (isALPHANUMERIC(c) || (c) == '_')
+#define isWORDCHAR(c) (isALPHANUMERIC(c) || (c) == '_')
 #endif
 
 #ifndef isWORDCHAR_L1
-#  define isWORDCHAR_L1(c)               (isIDFIRST_L1(c) || isDIGIT(c))
+#define isWORDCHAR_L1(c) (isIDFIRST_L1(c) || isDIGIT(c))
 #endif
 
 #ifndef isWORDCHAR_LC
-#  define isWORDCHAR_LC(c)               (isIDFIRST_LC(c) || isDIGIT_LC(c))
+#define isWORDCHAR_LC(c) (isIDFIRST_LC(c) || isDIGIT_LC(c))
 #endif
 
 #ifndef isXDIGIT
-#  define isXDIGIT(c)                    (   isDIGIT(c)                                 \
-                                 || ((c) >= 'a' && (c) <= 'f')                 \
-                                 || ((c) >= 'A' && (c) <= 'F'))
+#define isXDIGIT(c) (isDIGIT(c) || ((c) >= 'a' && (c) <= 'f') || ((c) >= 'A' && (c) <= 'F'))
 #endif
 
 #ifndef isXDIGIT_L1
-#  define isXDIGIT_L1(c)                 isXDIGIT(c)
+#define isXDIGIT_L1(c) isXDIGIT(c)
 #endif
 
 #ifndef isXDIGIT_LC
-#  define isXDIGIT_LC(c)                 isxdigit(c)
+#define isXDIGIT_LC(c) isxdigit(c)
 #endif
 #ifndef isALNUM_A
-#  define isALNUM_A(c)                   isALNUM(c)
+#define isALNUM_A(c) isALNUM(c)
 #endif
 
 #ifndef isALNUMC_A
-#  define isALNUMC_A(c)                  isALNUMC(c)
+#define isALNUMC_A(c) isALNUMC(c)
 #endif
 
 #ifndef isALPHA_A
-#  define isALPHA_A(c)                   isALPHA(c)
+#define isALPHA_A(c) isALPHA(c)
 #endif
 
 #ifndef isALPHANUMERIC_A
-#  define isALPHANUMERIC_A(c)            isALPHANUMERIC(c)
+#define isALPHANUMERIC_A(c) isALPHANUMERIC(c)
 #endif
 
 #ifndef isASCII_A
-#  define isASCII_A(c)                   isASCII(c)
+#define isASCII_A(c) isASCII(c)
 #endif
 
 #ifndef isBLANK_A
-#  define isBLANK_A(c)                   isBLANK(c)
+#define isBLANK_A(c) isBLANK(c)
 #endif
 
 #ifndef isCNTRL_A
-#  define isCNTRL_A(c)                   isCNTRL(c)
+#define isCNTRL_A(c) isCNTRL(c)
 #endif
 
 #ifndef isDIGIT_A
-#  define isDIGIT_A(c)                   isDIGIT(c)
+#define isDIGIT_A(c) isDIGIT(c)
 #endif
 
 #ifndef isGRAPH_A
-#  define isGRAPH_A(c)                   isGRAPH(c)
+#define isGRAPH_A(c) isGRAPH(c)
 #endif
 
 #ifndef isIDCONT_A
-#  define isIDCONT_A(c)                  isIDCONT(c)
+#define isIDCONT_A(c) isIDCONT(c)
 #endif
 
 #ifndef isIDFIRST_A
-#  define isIDFIRST_A(c)                 isIDFIRST(c)
+#define isIDFIRST_A(c) isIDFIRST(c)
 #endif
 
 #ifndef isLOWER_A
-#  define isLOWER_A(c)                   isLOWER(c)
+#define isLOWER_A(c) isLOWER(c)
 #endif
 
 #ifndef isOCTAL_A
-#  define isOCTAL_A(c)                   isOCTAL(c)
+#define isOCTAL_A(c) isOCTAL(c)
 #endif
 
 #ifndef isPRINT_A
-#  define isPRINT_A(c)                   isPRINT(c)
+#define isPRINT_A(c) isPRINT(c)
 #endif
 
 #ifndef isPSXSPC_A
-#  define isPSXSPC_A(c)                  isPSXSPC(c)
+#define isPSXSPC_A(c) isPSXSPC(c)
 #endif
 
 #ifndef isPUNCT_A
-#  define isPUNCT_A(c)                   isPUNCT(c)
+#define isPUNCT_A(c) isPUNCT(c)
 #endif
 
 #ifndef isSPACE_A
-#  define isSPACE_A(c)                   isSPACE(c)
+#define isSPACE_A(c) isSPACE(c)
 #endif
 
 #ifndef isUPPER_A
-#  define isUPPER_A(c)                   isUPPER(c)
+#define isUPPER_A(c) isUPPER(c)
 #endif
 
 #ifndef isWORDCHAR_A
-#  define isWORDCHAR_A(c)                isWORDCHAR(c)
+#define isWORDCHAR_A(c) isWORDCHAR(c)
 #endif
 
 #ifndef isXDIGIT_A
-#  define isXDIGIT_A(c)                  isXDIGIT(c)
+#define isXDIGIT_A(c) isXDIGIT(c)
 #endif
 #ifndef isASCII_utf8_safe
-#  define isASCII_utf8_safe(s,e)         (((e) - (s)) <= 0 ? 0 : isASCII(*(s)))
+#define isASCII_utf8_safe(s, e) (((e) - (s)) <= 0 ? 0 : isASCII(*(s)))
 #endif
 
 #ifndef isASCII_uvchr
-#  define isASCII_uvchr(c)               ((WIDEST_UTYPE) (c) < 256                 \
-                                   ? isASCII_L1(c) : 0)
+#define isASCII_uvchr(c) ((WIDEST_UTYPE)(c) < 256 ? isASCII_L1(c) : 0)
 #endif
 
 #if (PERL_BCDVERSION >= 0x5006000)
 #ifndef isALPHA_uvchr
-#  define isALPHA_uvchr(c)               ((WIDEST_UTYPE) (c) < 256                 \
-                                   ? isALPHA_L1(c) : is_uni_alpha((UV) (c)))
+#define isALPHA_uvchr(c) ((WIDEST_UTYPE)(c) < 256 ? isALPHA_L1(c) : is_uni_alpha((UV)(c)))
 #endif
 
 #ifndef isALPHANUMERIC_uvchr
-#  define isALPHANUMERIC_uvchr(c)        ((WIDEST_UTYPE) (c) < 256                 \
-    ? isALPHANUMERIC_L1(c) : (is_uni_alpha((UV) (c)) || is_uni_digit((UV) (c))))
+#define isALPHANUMERIC_uvchr(c)                                                                    \
+    ((WIDEST_UTYPE)(c) < 256 ? isALPHANUMERIC_L1(c)                                                \
+                             : (is_uni_alpha((UV)(c)) || is_uni_digit((UV)(c))))
 #endif
 
-#  ifdef is_uni_blank
+#ifdef is_uni_blank
 #ifndef isBLANK_uvchr
-#  define isBLANK_uvchr(c)               ((WIDEST_UTYPE) (c) < 256                 \
-                                   ? isBLANK_L1(c) : is_uni_blank((UV) (c)))
+#define isBLANK_uvchr(c) ((WIDEST_UTYPE)(c) < 256 ? isBLANK_L1(c) : is_uni_blank((UV)(c)))
 #endif
 
-#  else
+#else
 #ifndef isBLANK_uvchr
-#  define isBLANK_uvchr(c)               ((WIDEST_UTYPE) (c) < 256                   \
-                                 ? isBLANK_L1(c)                            \
-                                 : (   (UV) (c) == 0x1680 /* Unicode 3.0 */ \
-                                    || inRANGE((UV) (c), 0x2000, 0x200A)    \
-                                    || (UV) (c) == 0x202F  /* Unicode 3.0 */\
-                                    || (UV) (c) == 0x205F  /* Unicode 3.2 */\
-                                    || (UV) (c) == 0x3000))
+#define isBLANK_uvchr(c)                                                                           \
+    ((WIDEST_UTYPE)(c) < 256                                                                       \
+         ? isBLANK_L1(c)                                                                           \
+         : ((UV)(c) == 0x1680                                        /* Unicode 3.0 */             \
+            || inRANGE((UV)(c), 0x2000, 0x200A) || (UV)(c) == 0x202F /* Unicode 3.0 */             \
+            || (UV)(c) == 0x205F                                     /* Unicode 3.2 */             \
+            || (UV)(c) == 0x3000))
 #endif
 
-#  endif
+#endif
 #ifndef isCNTRL_uvchr
-#  define isCNTRL_uvchr(c)               ((WIDEST_UTYPE) (c) < 256                 \
-                                   ? isCNTRL_L1(c) : is_uni_cntrl((UV) (c)))
+#define isCNTRL_uvchr(c) ((WIDEST_UTYPE)(c) < 256 ? isCNTRL_L1(c) : is_uni_cntrl((UV)(c)))
 #endif
 
 #ifndef isDIGIT_uvchr
-#  define isDIGIT_uvchr(c)               ((WIDEST_UTYPE) (c) < 256                 \
-                                   ? isDIGIT_L1(c) : is_uni_digit((UV) (c)))
+#define isDIGIT_uvchr(c) ((WIDEST_UTYPE)(c) < 256 ? isDIGIT_L1(c) : is_uni_digit((UV)(c)))
 #endif
 
 #ifndef isGRAPH_uvchr
-#  define isGRAPH_uvchr(c)               ((WIDEST_UTYPE) (c) < 256                 \
-                                   ? isGRAPH_L1(c) : is_uni_graph((UV) (c)))
+#define isGRAPH_uvchr(c) ((WIDEST_UTYPE)(c) < 256 ? isGRAPH_L1(c) : is_uni_graph((UV)(c)))
 #endif
 
 #ifndef isIDCONT_uvchr
-#  define isIDCONT_uvchr(c)              isWORDCHAR_uvchr(c)
+#define isIDCONT_uvchr(c) isWORDCHAR_uvchr(c)
 #endif
 
 #ifndef isIDFIRST_uvchr
-#  define isIDFIRST_uvchr(c)             ((WIDEST_UTYPE) (c) < 256                 \
-                                   ? isIDFIRST_L1(c) : is_uni_idfirst((UV) (c)))
+#define isIDFIRST_uvchr(c) ((WIDEST_UTYPE)(c) < 256 ? isIDFIRST_L1(c) : is_uni_idfirst((UV)(c)))
 #endif
 
 #ifndef isLOWER_uvchr
-#  define isLOWER_uvchr(c)               ((WIDEST_UTYPE) (c) < 256                 \
-                                   ? isLOWER_L1(c) : is_uni_lower((UV) (c)))
+#define isLOWER_uvchr(c) ((WIDEST_UTYPE)(c) < 256 ? isLOWER_L1(c) : is_uni_lower((UV)(c)))
 #endif
 
 #ifndef isPRINT_uvchr
-#  define isPRINT_uvchr(c)               ((WIDEST_UTYPE) (c) < 256                 \
-                                   ? isPRINT_L1(c) : is_uni_print((UV) (c)))
+#define isPRINT_uvchr(c) ((WIDEST_UTYPE)(c) < 256 ? isPRINT_L1(c) : is_uni_print((UV)(c)))
 #endif
 
 #ifndef isPSXSPC_uvchr
-#  define isPSXSPC_uvchr(c)              isSPACE_uvchr(c)
+#define isPSXSPC_uvchr(c) isSPACE_uvchr(c)
 #endif
 
 #ifndef isPUNCT_uvchr
-#  define isPUNCT_uvchr(c)               ((WIDEST_UTYPE) (c) < 256                 \
-                                   ? isPUNCT_L1(c) : is_uni_punct((UV) (c)))
+#define isPUNCT_uvchr(c) ((WIDEST_UTYPE)(c) < 256 ? isPUNCT_L1(c) : is_uni_punct((UV)(c)))
 #endif
 
 #ifndef isSPACE_uvchr
-#  define isSPACE_uvchr(c)               ((WIDEST_UTYPE) (c) < 256                 \
-                                   ? isSPACE_L1(c) : is_uni_space((UV) (c)))
+#define isSPACE_uvchr(c) ((WIDEST_UTYPE)(c) < 256 ? isSPACE_L1(c) : is_uni_space((UV)(c)))
 #endif
 
 #ifndef isUPPER_uvchr
-#  define isUPPER_uvchr(c)               ((WIDEST_UTYPE) (c) < 256                 \
-                                   ? isUPPER_L1(c) : is_uni_upper((UV) (c)))
+#define isUPPER_uvchr(c) ((WIDEST_UTYPE)(c) < 256 ? isUPPER_L1(c) : is_uni_upper((UV)(c)))
 #endif
 
 #ifndef isXDIGIT_uvchr
-#  define isXDIGIT_uvchr(c)              ((WIDEST_UTYPE) (c) < 256                 \
-                                   ? isXDIGIT_L1(c) : is_uni_xdigit((UV) (c)))
+#define isXDIGIT_uvchr(c) ((WIDEST_UTYPE)(c) < 256 ? isXDIGIT_L1(c) : is_uni_xdigit((UV)(c)))
 #endif
 
 #ifndef isWORDCHAR_uvchr
-#  define isWORDCHAR_uvchr(c)            ((WIDEST_UTYPE) (c) < 256                 \
-                                   ? isWORDCHAR_L1(c) : is_uni_alnum((UV) (c)))
+#define isWORDCHAR_uvchr(c) ((WIDEST_UTYPE)(c) < 256 ? isWORDCHAR_L1(c) : is_uni_alnum((UV)(c)))
 #endif
 #ifndef isALPHA_utf8_safe
-#  define isALPHA_utf8_safe(s,e)         D_PPP_IS_GENERIC_UTF8_SAFE(s, e, ALPHA)
+#define isALPHA_utf8_safe(s, e) D_PPP_IS_GENERIC_UTF8_SAFE(s, e, ALPHA)
 #endif
 
-#  ifdef isALPHANUMERIC_utf8
+#ifdef isALPHANUMERIC_utf8
 #ifndef isALPHANUMERIC_utf8_safe
-#  define isALPHANUMERIC_utf8_safe(s,e)  \
-                                D_PPP_IS_GENERIC_UTF8_SAFE(s, e, ALPHANUMERIC)
+#define isALPHANUMERIC_utf8_safe(s, e) D_PPP_IS_GENERIC_UTF8_SAFE(s, e, ALPHANUMERIC)
 #endif
 
-#  else
+#else
 #ifndef isALPHANUMERIC_utf8_safe
-#  define isALPHANUMERIC_utf8_safe(s,e)  \
-                        (isALPHA_utf8_safe(s,e) || isDIGIT_utf8_safe(s,e))
+#define isALPHANUMERIC_utf8_safe(s, e) (isALPHA_utf8_safe(s, e) || isDIGIT_utf8_safe(s, e))
 #endif
 
-#  endif
+#endif
 
 /* This was broken before 5.18, and just use this instead of worrying about
  * which releases the official works on */
-#  if 'A' == 65
+#if 'A' == 65
 #ifndef isBLANK_utf8_safe
-#  define isBLANK_utf8_safe(s,e)         \
-( ( LIKELY((e) > (s)) ) ?   /* Machine generated */                         \
-    ( ( 0x09 == ((const U8*)s)[0] || 0x20 == ((const U8*)s)[0] ) ? 1        \
-    : ( LIKELY(((e) - (s)) >= UTF8SKIP(s)) ) ?                              \
-	    ( ( 0xC2 == ((const U8*)s)[0] ) ?                               \
-		( ( 0xA0 == ((const U8*)s)[1] ) ? 2 : 0 )                   \
-	    : ( 0xE1 == ((const U8*)s)[0] ) ?                               \
-		( ( ( 0x9A == ((const U8*)s)[1] ) && ( 0x80 == ((const U8*)s)[2] ) ) ? 3 : 0 )\
-	    : ( 0xE2 == ((const U8*)s)[0] ) ?                               \
-		( ( 0x80 == ((const U8*)s)[1] ) ?                           \
-		    ( ( inRANGE(((const U8*)s)[2], 0x80, 0x8A ) || 0xAF == ((const U8*)s)[2] ) ? 3 : 0 )\
-		: ( ( 0x81 == ((const U8*)s)[1] ) && ( 0x9F == ((const U8*)s)[2] ) ) ? 3 : 0 )\
-	    : ( ( ( 0xE3 == ((const U8*)s)[0] ) && ( 0x80 == ((const U8*)s)[1] ) ) && ( 0x80 == ((const U8*)s)[2] ) ) ? 3 : 0 )\
-	: 0 )                                                               \
- : 0 )
+#define isBLANK_utf8_safe(s, e)                                                                    \
+    ((LIKELY((e) > (s))) ? /* Machine generated */                                                 \
+         ((0x09 == ((const U8 *)s)[0] || 0x20 == ((const U8 *)s)[0]) ? 1                           \
+          : (LIKELY(((e) - (s)) >= UTF8SKIP(s)))                                                   \
+              ? ((0xC2 == ((const U8 *)s)[0]) ? ((0xA0 == ((const U8 *)s)[1]) ? 2 : 0)             \
+                 : (0xE1 == ((const U8 *)s)[0])                                                    \
+                     ? (((0x9A == ((const U8 *)s)[1]) && (0x80 == ((const U8 *)s)[2])) ? 3 : 0)    \
+                 : (0xE2 == ((const U8 *)s)[0])                                                    \
+                     ? ((0x80 == ((const U8 *)s)[1])                                               \
+                            ? ((inRANGE(((const U8 *)s)[2], 0x80, 0x8A) ||                         \
+                                0xAF == ((const U8 *)s)[2])                                        \
+                                   ? 3                                                             \
+                                   : 0)                                                            \
+                        : ((0x81 == ((const U8 *)s)[1]) && (0x9F == ((const U8 *)s)[2])) ? 3       \
+                                                                                         : 0)      \
+                 : (((0xE3 == ((const U8 *)s)[0]) && (0x80 == ((const U8 *)s)[1])) &&              \
+                    (0x80 == ((const U8 *)s)[2]))                                                  \
+                     ? 3                                                                           \
+                     : 0)                                                                          \
+              : 0)                                                                                 \
+                         : 0)
 #endif
 
-#  elif 'A' == 193  && '^' == 95 /* EBCDIC 1047 */
+#elif 'A' == 193 && '^' == 95 /* EBCDIC 1047 */
 #ifndef isBLANK_utf8_safe
-#  define isBLANK_utf8_safe(s,e)         \
-( ( LIKELY((e) > (s)) ) ?                                                   \
-    ( ( 0x05 == ((const U8*)s)[0] || 0x40 == ((const U8*)s)[0] ) ? 1        \
-    : ( LIKELY(((e) - (s)) >= UTF8SKIP(s)) ) ?                              \
-	    ( ( 0x80 == ((const U8*)s)[0] ) ?                               \
-		( ( 0x41 == ((const U8*)s)[1] ) ? 2 : 0 )                   \
-	    : ( 0xBC == ((const U8*)s)[0] ) ?                               \
-		( ( ( 0x63 == ((const U8*)s)[1] ) && ( 0x41 == ((const U8*)s)[2] ) ) ? 3 : 0 )\
-	    : ( 0xCA == ((const U8*)s)[0] ) ?                               \
-		( ( 0x41 == ((const U8*)s)[1] ) ?                           \
-		    ( ( inRANGE(((const U8*)s)[2], 0x41, 0x4A ) || 0x51 == ((const U8*)s)[2] ) ? 3 : 0 )\
-		: ( 0x42 == ((const U8*)s)[1] ) ?                           \
-		    ( ( 0x56 == ((const U8*)s)[2] ) ? 3 : 0 )               \
-		: ( ( 0x43 == ((const U8*)s)[1] ) && ( 0x73 == ((const U8*)s)[2] ) ) ? 3 : 0 )\
-	    : ( ( ( 0xCE == ((const U8*)s)[0] ) && ( 0x41 == ((const U8*)s)[1] ) ) && ( 0x41 == ((const U8*)s)[2] ) ) ? 3 : 0 )\
-	: 0 )                                                               \
-: 0 )
+#define isBLANK_utf8_safe(s, e)                                                                    \
+    ((LIKELY((e) > (s)))                                                                           \
+         ? ((0x05 == ((const U8 *)s)[0] || 0x40 == ((const U8 *)s)[0]) ? 1                         \
+            : (LIKELY(((e) - (s)) >= UTF8SKIP(s)))                                                 \
+                ? ((0x80 == ((const U8 *)s)[0]) ? ((0x41 == ((const U8 *)s)[1]) ? 2 : 0)           \
+                   : (0xBC == ((const U8 *)s)[0])                                                  \
+                       ? (((0x63 == ((const U8 *)s)[1]) && (0x41 == ((const U8 *)s)[2])) ? 3 : 0)  \
+                   : (0xCA == ((const U8 *)s)[0])                                                  \
+                       ? ((0x41 == ((const U8 *)s)[1])                                             \
+                              ? ((inRANGE(((const U8 *)s)[2], 0x41, 0x4A) ||                       \
+                                  0x51 == ((const U8 *)s)[2])                                      \
+                                     ? 3                                                           \
+                                     : 0)                                                          \
+                          : (0x42 == ((const U8 *)s)[1]) ? ((0x56 == ((const U8 *)s)[2]) ? 3 : 0)  \
+                          : ((0x43 == ((const U8 *)s)[1]) && (0x73 == ((const U8 *)s)[2])) ? 3     \
+                                                                                           : 0)    \
+                   : (((0xCE == ((const U8 *)s)[0]) && (0x41 == ((const U8 *)s)[1])) &&            \
+                      (0x41 == ((const U8 *)s)[2]))                                                \
+                       ? 3                                                                         \
+                       : 0)                                                                        \
+                : 0)                                                                               \
+         : 0)
 #endif
 
-#  elif 'A' == 193  && '^' == 176 /* EBCDIC 037 */
+#elif 'A' == 193 && '^' == 176 /* EBCDIC 037 */
 #ifndef isBLANK_utf8_safe
-#  define isBLANK_utf8_safe(s,e)         \
-( ( LIKELY((e) > (s)) ) ?                                                   \
-    ( ( 0x05 == ((const U8*)s)[0] || 0x40 == ((const U8*)s)[0] ) ? 1        \
-    : ( LIKELY(((e) - (s)) >= UTF8SKIP(s)) ) ?                              \
-	    ( ( 0x78 == ((const U8*)s)[0] ) ?                               \
-		( ( 0x41 == ((const U8*)s)[1] ) ? 2 : 0 )                   \
-	    : ( 0xBD == ((const U8*)s)[0] ) ?                               \
-		( ( ( 0x62 == ((const U8*)s)[1] ) && ( 0x41 == ((const U8*)s)[2] ) ) ? 3 : 0 )\
-	    : ( 0xCA == ((const U8*)s)[0] ) ?                               \
-		( ( 0x41 == ((const U8*)s)[1] ) ?                           \
-		    ( ( inRANGE(((const U8*)s)[2], 0x41, 0x4A ) || 0x51 == ((const U8*)s)[2] ) ? 3 : 0 )\
-		: ( 0x42 == ((const U8*)s)[1] ) ?                           \
-		    ( ( 0x56 == ((const U8*)s)[2] ) ? 3 : 0 )               \
-		: ( ( 0x43 == ((const U8*)s)[1] ) && ( 0x72 == ((const U8*)s)[2] ) ) ? 3 : 0 )\
-	    : ( ( ( 0xCE == ((const U8*)s)[0] ) && ( 0x41 == ((const U8*)s)[1] ) ) && ( 0x41 == ((const U8*)s)[2] ) ) ? 3 : 0 )\
-	: 0 )                                                               \
-: 0 )
+#define isBLANK_utf8_safe(s, e)                                                                    \
+    ((LIKELY((e) > (s)))                                                                           \
+         ? ((0x05 == ((const U8 *)s)[0] || 0x40 == ((const U8 *)s)[0]) ? 1                         \
+            : (LIKELY(((e) - (s)) >= UTF8SKIP(s)))                                                 \
+                ? ((0x78 == ((const U8 *)s)[0]) ? ((0x41 == ((const U8 *)s)[1]) ? 2 : 0)           \
+                   : (0xBD == ((const U8 *)s)[0])                                                  \
+                       ? (((0x62 == ((const U8 *)s)[1]) && (0x41 == ((const U8 *)s)[2])) ? 3 : 0)  \
+                   : (0xCA == ((const U8 *)s)[0])                                                  \
+                       ? ((0x41 == ((const U8 *)s)[1])                                             \
+                              ? ((inRANGE(((const U8 *)s)[2], 0x41, 0x4A) ||                       \
+                                  0x51 == ((const U8 *)s)[2])                                      \
+                                     ? 3                                                           \
+                                     : 0)                                                          \
+                          : (0x42 == ((const U8 *)s)[1]) ? ((0x56 == ((const U8 *)s)[2]) ? 3 : 0)  \
+                          : ((0x43 == ((const U8 *)s)[1]) && (0x72 == ((const U8 *)s)[2])) ? 3     \
+                                                                                           : 0)    \
+                   : (((0xCE == ((const U8 *)s)[0]) && (0x41 == ((const U8 *)s)[1])) &&            \
+                      (0x41 == ((const U8 *)s)[2]))                                                \
+                       ? 3                                                                         \
+                       : 0)                                                                        \
+                : 0)                                                                               \
+         : 0)
 #endif
 
-#  else
-#    error Unknown character set
-#  endif
+#else
+#error Unknown character set
+#endif
 #ifndef isCNTRL_utf8_safe
-#  define isCNTRL_utf8_safe(s,e)         D_PPP_IS_GENERIC_UTF8_SAFE(s, e, CNTRL)
+#define isCNTRL_utf8_safe(s, e) D_PPP_IS_GENERIC_UTF8_SAFE(s, e, CNTRL)
 #endif
 
 #ifndef isDIGIT_utf8_safe
-#  define isDIGIT_utf8_safe(s,e)         D_PPP_IS_GENERIC_UTF8_SAFE(s, e, DIGIT)
+#define isDIGIT_utf8_safe(s, e) D_PPP_IS_GENERIC_UTF8_SAFE(s, e, DIGIT)
 #endif
 
 #ifndef isGRAPH_utf8_safe
-#  define isGRAPH_utf8_safe(s,e)         D_PPP_IS_GENERIC_UTF8_SAFE(s, e, GRAPH)
+#define isGRAPH_utf8_safe(s, e) D_PPP_IS_GENERIC_UTF8_SAFE(s, e, GRAPH)
 #endif
 
-#  ifdef isIDCONT_utf8
+#ifdef isIDCONT_utf8
 #ifndef isIDCONT_utf8_safe
-#  define isIDCONT_utf8_safe(s,e)        D_PPP_IS_GENERIC_UTF8_SAFE(s, e, IDCONT)
+#define isIDCONT_utf8_safe(s, e) D_PPP_IS_GENERIC_UTF8_SAFE(s, e, IDCONT)
 #endif
 
-#  else
+#else
 #ifndef isIDCONT_utf8_safe
-#  define isIDCONT_utf8_safe(s,e)        isWORDCHAR_utf8_safe(s,e)
+#define isIDCONT_utf8_safe(s, e) isWORDCHAR_utf8_safe(s, e)
 #endif
 
-#  endif
+#endif
 #ifndef isIDFIRST_utf8_safe
-#  define isIDFIRST_utf8_safe(s,e)       D_PPP_IS_GENERIC_UTF8_SAFE(s, e, IDFIRST)
+#define isIDFIRST_utf8_safe(s, e) D_PPP_IS_GENERIC_UTF8_SAFE(s, e, IDFIRST)
 #endif
 
 #ifndef isLOWER_utf8_safe
-#  define isLOWER_utf8_safe(s,e)         D_PPP_IS_GENERIC_UTF8_SAFE(s, e, LOWER)
+#define isLOWER_utf8_safe(s, e) D_PPP_IS_GENERIC_UTF8_SAFE(s, e, LOWER)
 #endif
 
 #ifndef isPRINT_utf8_safe
-#  define isPRINT_utf8_safe(s,e)         D_PPP_IS_GENERIC_UTF8_SAFE(s, e, PRINT)
+#define isPRINT_utf8_safe(s, e) D_PPP_IS_GENERIC_UTF8_SAFE(s, e, PRINT)
 #endif
 
-#  undef isPSXSPC_utf8_safe   /* Use the modern definition */
+#undef isPSXSPC_utf8_safe /* Use the modern definition */
 #ifndef isPSXSPC_utf8_safe
-#  define isPSXSPC_utf8_safe(s,e)        isSPACE_utf8_safe(s,e)
+#define isPSXSPC_utf8_safe(s, e) isSPACE_utf8_safe(s, e)
 #endif
 #ifndef isPUNCT_utf8_safe
-#  define isPUNCT_utf8_safe(s,e)         D_PPP_IS_GENERIC_UTF8_SAFE(s, e, PUNCT)
+#define isPUNCT_utf8_safe(s, e) D_PPP_IS_GENERIC_UTF8_SAFE(s, e, PUNCT)
 #endif
 
 #ifndef isSPACE_utf8_safe
-#  define isSPACE_utf8_safe(s,e)         D_PPP_IS_GENERIC_UTF8_SAFE(s, e, SPACE)
+#define isSPACE_utf8_safe(s, e) D_PPP_IS_GENERIC_UTF8_SAFE(s, e, SPACE)
 #endif
 
 #ifndef isUPPER_utf8_safe
-#  define isUPPER_utf8_safe(s,e)         D_PPP_IS_GENERIC_UTF8_SAFE(s, e, UPPER)
+#define isUPPER_utf8_safe(s, e) D_PPP_IS_GENERIC_UTF8_SAFE(s, e, UPPER)
 #endif
 
-#  ifdef isWORDCHAR_utf8
+#ifdef isWORDCHAR_utf8
 #ifndef isWORDCHAR_utf8_safe
-#  define isWORDCHAR_utf8_safe(s,e)      D_PPP_IS_GENERIC_UTF8_SAFE(s, e, WORDCHAR)
+#define isWORDCHAR_utf8_safe(s, e) D_PPP_IS_GENERIC_UTF8_SAFE(s, e, WORDCHAR)
 #endif
 
-#  else
+#else
 #ifndef isWORDCHAR_utf8_safe
-#  define isWORDCHAR_utf8_safe(s,e)      \
-                               (isALPHANUMERIC_utf8_safe(s,e) || (*(s)) == '_')
+#define isWORDCHAR_utf8_safe(s, e) (isALPHANUMERIC_utf8_safe(s, e) || (*(s)) == '_')
 #endif
 
-#  endif
+#endif
 
 /* This was broken before 5.12, and just use this instead of worrying about
  * which releases the official works on */
-#  if 'A' == 65
+#if 'A' == 65
 #ifndef isXDIGIT_utf8_safe
-#  define isXDIGIT_utf8_safe(s,e)        \
-( ( LIKELY((e) > (s)) ) ?                                                   \
-    ( ( inRANGE(((const U8*)s)[0], 0x30, 0x39 ) || inRANGE(((const U8*)s)[0], 0x41, 0x46 ) || inRANGE(((const U8*)s)[0], 0x61, 0x66 ) ) ? 1\
-    : ( ( LIKELY(((e) - (s)) >= UTF8SKIP(s)) ) && ( 0xEF == ((const U8*)s)[0] ) ) ? ( ( 0xBC == ((const U8*)s)[1] ) ?\
-		    ( ( inRANGE(((const U8*)s)[2], 0x90, 0x99 ) || inRANGE(((const U8*)s)[2], 0xA1, 0xA6 ) ) ? 3 : 0 )\
-		: ( ( 0xBD == ((const U8*)s)[1] ) && ( inRANGE(((const U8*)s)[2], 0x81, 0x86 ) ) ) ? 3 : 0 ) : 0 )\
-: 0 )
+#define isXDIGIT_utf8_safe(s, e)                                                                   \
+    ((LIKELY((e) > (s)))                                                                           \
+         ? ((inRANGE(((const U8 *)s)[0], 0x30, 0x39) || inRANGE(((const U8 *)s)[0], 0x41, 0x46) || \
+             inRANGE(((const U8 *)s)[0], 0x61, 0x66))                                              \
+                ? 1                                                                                \
+            : ((LIKELY(((e) - (s)) >= UTF8SKIP(s))) && (0xEF == ((const U8 *)s)[0]))               \
+                ? ((0xBC == ((const U8 *)s)[1]) ? ((inRANGE(((const U8 *)s)[2], 0x90, 0x99) ||     \
+                                                    inRANGE(((const U8 *)s)[2], 0xA1, 0xA6))       \
+                                                       ? 3                                         \
+                                                       : 0)                                        \
+                   : ((0xBD == ((const U8 *)s)[1]) && (inRANGE(((const U8 *)s)[2], 0x81, 0x86)))   \
+                       ? 3                                                                         \
+                       : 0)                                                                        \
+                : 0)                                                                               \
+         : 0)
 #endif
 
-#  elif 'A' == 193  && '^' == 95 /* EBCDIC 1047 */
+#elif 'A' == 193 && '^' == 95 /* EBCDIC 1047 */
 #ifndef isXDIGIT_utf8_safe
-#  define isXDIGIT_utf8_safe(s,e)        \
-( ( LIKELY((e) > (s)) ) ?                                                   \
-    ( ( inRANGE(((const U8*)s)[0], 0x81, 0x86 ) || inRANGE(((const U8*)s)[0], 0xC1, 0xC6 ) || inRANGE(((const U8*)s)[0], 0xF0, 0xF9 ) ) ? 1\
-    : ( ( ( LIKELY(((e) - (s)) >= UTF8SKIP(s)) ) && ( 0xDD == ((const U8*)s)[0] ) ) && ( 0x73 == ((const U8*)s)[1] ) ) ? ( ( 0x67 == ((const U8*)s)[2] ) ?\
-			( ( inRANGE(((const U8*)s)[3], 0x57, 0x59 ) || inRANGE(((const U8*)s)[3], 0x62, 0x68 ) ) ? 4 : 0 )\
-		    : ( ( inRANGE(((const U8*)s)[2], 0x68, 0x69 ) ) && ( inRANGE(((const U8*)s)[3], 0x42, 0x47 ) ) ) ? 4 : 0 ) : 0 )\
-: 0 )
+#define isXDIGIT_utf8_safe(s, e)                                                                   \
+    ((LIKELY((e) > (s)))                                                                           \
+         ? ((inRANGE(((const U8 *)s)[0], 0x81, 0x86) || inRANGE(((const U8 *)s)[0], 0xC1, 0xC6) || \
+             inRANGE(((const U8 *)s)[0], 0xF0, 0xF9))                                              \
+                ? 1                                                                                \
+            : (((LIKELY(((e) - (s)) >= UTF8SKIP(s))) && (0xDD == ((const U8 *)s)[0])) &&           \
+               (0x73 == ((const U8 *)s)[1]))                                                       \
+                ? ((0x67 == ((const U8 *)s)[2]) ? ((inRANGE(((const U8 *)s)[3], 0x57, 0x59) ||     \
+                                                    inRANGE(((const U8 *)s)[3], 0x62, 0x68))       \
+                                                       ? 4                                         \
+                                                       : 0)                                        \
+                   : ((inRANGE(((const U8 *)s)[2], 0x68, 0x69)) &&                                 \
+                      (inRANGE(((const U8 *)s)[3], 0x42, 0x47)))                                   \
+                       ? 4                                                                         \
+                       : 0)                                                                        \
+                : 0)                                                                               \
+         : 0)
 #endif
 
-#  elif 'A' == 193  && '^' == 176 /* EBCDIC 037 */
+#elif 'A' == 193 && '^' == 176 /* EBCDIC 037 */
 #ifndef isXDIGIT_utf8_safe
-#  define isXDIGIT_utf8_safe(s,e)        \
-( ( LIKELY((e) > (s)) ) ?                                                   \
-    ( ( inRANGE(((const U8*)s)[0], 0x81, 0x86 ) || inRANGE(((const U8*)s)[0], 0xC1, 0xC6 ) || inRANGE(((const U8*)s)[0], 0xF0, 0xF9 ) ) ? 1\
-    : ( ( ( LIKELY(((e) - (s)) >= UTF8SKIP(s)) ) && ( 0xDD == ((const U8*)s)[0] ) ) && ( 0x72 == ((const U8*)s)[1] ) ) ? ( ( 0x66 == ((const U8*)s)[2] ) ?\
-			( ( inRANGE(((const U8*)s)[3], 0x57, 0x59 ) || 0x5F == ((const U8*)s)[3] || inRANGE(((const U8*)s)[3], 0x62, 0x67 ) ) ? 4 : 0 )\
-		    : ( ( inRANGE(((const U8*)s)[2], 0x67, 0x68 ) ) && ( inRANGE(((const U8*)s)[3], 0x42, 0x47 ) ) ) ? 4 : 0 ) : 0 )\
-: 0 )
+#define isXDIGIT_utf8_safe(s, e)                                                                   \
+    ((LIKELY((e) > (s)))                                                                           \
+         ? ((inRANGE(((const U8 *)s)[0], 0x81, 0x86) || inRANGE(((const U8 *)s)[0], 0xC1, 0xC6) || \
+             inRANGE(((const U8 *)s)[0], 0xF0, 0xF9))                                              \
+                ? 1                                                                                \
+            : (((LIKELY(((e) - (s)) >= UTF8SKIP(s))) && (0xDD == ((const U8 *)s)[0])) &&           \
+               (0x72 == ((const U8 *)s)[1]))                                                       \
+                ? ((0x66 == ((const U8 *)s)[2])                                                    \
+                       ? ((inRANGE(((const U8 *)s)[3], 0x57, 0x59) ||                              \
+                           0x5F == ((const U8 *)s)[3] || inRANGE(((const U8 *)s)[3], 0x62, 0x67))  \
+                              ? 4                                                                  \
+                              : 0)                                                                 \
+                   : ((inRANGE(((const U8 *)s)[2], 0x67, 0x68)) &&                                 \
+                      (inRANGE(((const U8 *)s)[3], 0x42, 0x47)))                                   \
+                       ? 4                                                                         \
+                       : 0)                                                                        \
+                : 0)                                                                               \
+         : 0)
 #endif
 
-#  else
-#    error Unknown character set
-#  endif
+#else
+#error Unknown character set
+#endif
 #ifndef isALPHA_LC_utf8_safe
-#  define isALPHA_LC_utf8_safe(s,e)      D_PPP_IS_GENERIC_LC_UTF8_SAFE(s, e, ALPHA)
+#define isALPHA_LC_utf8_safe(s, e) D_PPP_IS_GENERIC_LC_UTF8_SAFE(s, e, ALPHA)
 #endif
 
-#  ifdef isALPHANUMERIC_utf8
+#ifdef isALPHANUMERIC_utf8
 #ifndef isALPHANUMERIC_LC_utf8_safe
-#  define isALPHANUMERIC_LC_utf8_safe(s,e) \
-                                D_PPP_IS_GENERIC_LC_UTF8_SAFE(s, e, ALPHANUMERIC)
+#define isALPHANUMERIC_LC_utf8_safe(s, e) D_PPP_IS_GENERIC_LC_UTF8_SAFE(s, e, ALPHANUMERIC)
 #endif
 
-#  else
+#else
 #ifndef isALPHANUMERIC_LC_utf8_safe
-#  define isALPHANUMERIC_LC_utf8_safe(s,e) \
-                        (isALPHA_LC_utf8_safe(s,e) || isDIGIT_LC_utf8_safe(s,e))
+#define isALPHANUMERIC_LC_utf8_safe(s, e) (isALPHA_LC_utf8_safe(s, e) || isDIGIT_LC_utf8_safe(s, e))
 #endif
 
-#  endif
+#endif
 #ifndef isBLANK_LC_utf8_safe
-#  define isBLANK_LC_utf8_safe(s,e)      \
-                            D_PPP_IS_GENERIC_LC_UTF8_SAFE_BROKEN(s, e, BLANK)
+#define isBLANK_LC_utf8_safe(s, e) D_PPP_IS_GENERIC_LC_UTF8_SAFE_BROKEN(s, e, BLANK)
 #endif
 
 #ifndef isCNTRL_LC_utf8_safe
-#  define isCNTRL_LC_utf8_safe(s,e)      D_PPP_IS_GENERIC_LC_UTF8_SAFE(s, e, CNTRL)
+#define isCNTRL_LC_utf8_safe(s, e) D_PPP_IS_GENERIC_LC_UTF8_SAFE(s, e, CNTRL)
 #endif
 
 #ifndef isDIGIT_LC_utf8_safe
-#  define isDIGIT_LC_utf8_safe(s,e)      D_PPP_IS_GENERIC_LC_UTF8_SAFE(s, e, DIGIT)
+#define isDIGIT_LC_utf8_safe(s, e) D_PPP_IS_GENERIC_LC_UTF8_SAFE(s, e, DIGIT)
 #endif
 
 #ifndef isGRAPH_LC_utf8_safe
-#  define isGRAPH_LC_utf8_safe(s,e)      D_PPP_IS_GENERIC_LC_UTF8_SAFE(s, e, GRAPH)
+#define isGRAPH_LC_utf8_safe(s, e) D_PPP_IS_GENERIC_LC_UTF8_SAFE(s, e, GRAPH)
 #endif
 
-#  ifdef isIDCONT_utf8
+#ifdef isIDCONT_utf8
 #ifndef isIDCONT_LC_utf8_safe
-#  define isIDCONT_LC_utf8_safe(s,e)     D_PPP_IS_GENERIC_LC_UTF8_SAFE(s, e, IDCONT)
+#define isIDCONT_LC_utf8_safe(s, e) D_PPP_IS_GENERIC_LC_UTF8_SAFE(s, e, IDCONT)
 #endif
 
-#  else
+#else
 #ifndef isIDCONT_LC_utf8_safe
-#  define isIDCONT_LC_utf8_safe(s,e)     isWORDCHAR_LC_utf8_safe(s,e)
+#define isIDCONT_LC_utf8_safe(s, e) isWORDCHAR_LC_utf8_safe(s, e)
 #endif
 
-#  endif
+#endif
 #ifndef isIDFIRST_LC_utf8_safe
-#  define isIDFIRST_LC_utf8_safe(s,e)    D_PPP_IS_GENERIC_LC_UTF8_SAFE(s, e, IDFIRST)
+#define isIDFIRST_LC_utf8_safe(s, e) D_PPP_IS_GENERIC_LC_UTF8_SAFE(s, e, IDFIRST)
 #endif
 
 #ifndef isLOWER_LC_utf8_safe
-#  define isLOWER_LC_utf8_safe(s,e)      D_PPP_IS_GENERIC_LC_UTF8_SAFE(s, e, LOWER)
+#define isLOWER_LC_utf8_safe(s, e) D_PPP_IS_GENERIC_LC_UTF8_SAFE(s, e, LOWER)
 #endif
 
 #ifndef isPRINT_LC_utf8_safe
-#  define isPRINT_LC_utf8_safe(s,e)      D_PPP_IS_GENERIC_LC_UTF8_SAFE(s, e, PRINT)
+#define isPRINT_LC_utf8_safe(s, e) D_PPP_IS_GENERIC_LC_UTF8_SAFE(s, e, PRINT)
 #endif
 
-#  undef isPSXSPC_LC_utf8_safe   /* Use the modern definition */
+#undef isPSXSPC_LC_utf8_safe /* Use the modern definition */
 #ifndef isPSXSPC_LC_utf8_safe
-#  define isPSXSPC_LC_utf8_safe(s,e)     isSPACE_LC_utf8_safe(s,e)
+#define isPSXSPC_LC_utf8_safe(s, e) isSPACE_LC_utf8_safe(s, e)
 #endif
 #ifndef isPUNCT_LC_utf8_safe
-#  define isPUNCT_LC_utf8_safe(s,e)      D_PPP_IS_GENERIC_LC_UTF8_SAFE(s, e, PUNCT)
+#define isPUNCT_LC_utf8_safe(s, e) D_PPP_IS_GENERIC_LC_UTF8_SAFE(s, e, PUNCT)
 #endif
 
 #ifndef isSPACE_LC_utf8_safe
-#  define isSPACE_LC_utf8_safe(s,e)      D_PPP_IS_GENERIC_LC_UTF8_SAFE(s, e, SPACE)
+#define isSPACE_LC_utf8_safe(s, e) D_PPP_IS_GENERIC_LC_UTF8_SAFE(s, e, SPACE)
 #endif
 
 #ifndef isUPPER_LC_utf8_safe
-#  define isUPPER_LC_utf8_safe(s,e)      D_PPP_IS_GENERIC_LC_UTF8_SAFE(s, e, UPPER)
+#define isUPPER_LC_utf8_safe(s, e) D_PPP_IS_GENERIC_LC_UTF8_SAFE(s, e, UPPER)
 #endif
 
-#  ifdef isWORDCHAR_utf8
+#ifdef isWORDCHAR_utf8
 #ifndef isWORDCHAR_LC_utf8_safe
-#  define isWORDCHAR_LC_utf8_safe(s,e)   D_PPP_IS_GENERIC_LC_UTF8_SAFE(s, e, WORDCHAR)
+#define isWORDCHAR_LC_utf8_safe(s, e) D_PPP_IS_GENERIC_LC_UTF8_SAFE(s, e, WORDCHAR)
 #endif
 
-#  else
+#else
 #ifndef isWORDCHAR_LC_utf8_safe
-#  define isWORDCHAR_LC_utf8_safe(s,e)   \
-                               (isALPHANUMERIC_LC_utf8_safe(s,e) || (*(s)) == '_')
+#define isWORDCHAR_LC_utf8_safe(s, e) (isALPHANUMERIC_LC_utf8_safe(s, e) || (*(s)) == '_')
 #endif
 
-#  endif
+#endif
 #ifndef isXDIGIT_LC_utf8_safe
-#  define isXDIGIT_LC_utf8_safe(s,e)     \
-                            D_PPP_IS_GENERIC_LC_UTF8_SAFE_BROKEN(s, e, XDIGIT)
+#define isXDIGIT_LC_utf8_safe(s, e) D_PPP_IS_GENERIC_LC_UTF8_SAFE_BROKEN(s, e, XDIGIT)
 #endif
 
 /* Warning: isALPHANUMERIC_utf8_safe, isALPHA_utf8_safe, isASCII_utf8_safe,
@@ -6475,95 +6473,85 @@ typedef OP* (CPERLscope(*Perl_check_t)) (pTHX_ OP*);
 
 #endif
 
-#define D_PPP_TOO_SHORT_MSG  "Malformed UTF-8 character starting with:"      \
-                             " \\x%02x (too short; %d bytes available, need" \
-                             " %d)\n"
+#define D_PPP_TOO_SHORT_MSG                                                                        \
+    "Malformed UTF-8 character starting with:"                                                     \
+    " \\x%02x (too short; %d bytes available, need"                                                \
+    " %d)\n"
 /* Perls starting here had a new API which handled multi-character results */
 #if (PERL_BCDVERSION >= 0x5007003)
 #ifndef toLOWER_uvchr
-#  define toLOWER_uvchr(c, s, l)         UNI_TO_NATIVE(to_uni_lower(NATIVE_TO_UNI(c), s, l))
+#define toLOWER_uvchr(c, s, l) UNI_TO_NATIVE(to_uni_lower(NATIVE_TO_UNI(c), s, l))
 #endif
 
 #ifndef toUPPER_uvchr
-#  define toUPPER_uvchr(c, s, l)         UNI_TO_NATIVE(to_uni_upper(NATIVE_TO_UNI(c), s, l))
+#define toUPPER_uvchr(c, s, l) UNI_TO_NATIVE(to_uni_upper(NATIVE_TO_UNI(c), s, l))
 #endif
 
 #ifndef toTITLE_uvchr
-#  define toTITLE_uvchr(c, s, l)         UNI_TO_NATIVE(to_uni_title(NATIVE_TO_UNI(c), s, l))
+#define toTITLE_uvchr(c, s, l) UNI_TO_NATIVE(to_uni_title(NATIVE_TO_UNI(c), s, l))
 #endif
 
 #ifndef toFOLD_uvchr
-#  define toFOLD_uvchr(c, s, l)          UNI_TO_NATIVE(to_uni_fold( NATIVE_TO_UNI(c), s, l))
+#define toFOLD_uvchr(c, s, l) UNI_TO_NATIVE(to_uni_fold(NATIVE_TO_UNI(c), s, l))
 #endif
 
-#  if (PERL_BCDVERSION != 0x5015006)     /* Just this version is broken */
+#if (PERL_BCDVERSION != 0x5015006) /* Just this version is broken */
 
-      /* Prefer the macro to the function */
-#    if defined toLOWER_utf8
-#      define D_PPP_TO_LOWER_CALLEE(s,r,l)    toLOWER_utf8(s,r,l)
-#    else
-#      define D_PPP_TO_LOWER_CALLEE(s,r,l)    to_utf8_lower(s,r,l)
-#    endif
-#    if defined toTITLE_utf8
-#      define D_PPP_TO_TITLE_CALLEE(s,r,l)    toTITLE_utf8(s,r,l)
-#    else
-#      define D_PPP_TO_TITLE_CALLEE(s,r,l)    to_utf8_title(s,r,l)
-#    endif
-#    if defined toUPPER_utf8
-#      define D_PPP_TO_UPPER_CALLEE(s,r,l)    toUPPER_utf8(s,r,l)
-#    else
-#      define D_PPP_TO_UPPER_CALLEE(s,r,l)    to_utf8_upper(s,r,l)
-#    endif
-#    if defined toFOLD_utf8
-#      define D_PPP_TO_FOLD_CALLEE(s,r,l)     toFOLD_utf8(s,r,l)
-#    else
-#      define D_PPP_TO_FOLD_CALLEE(s,r,l)     to_utf8_fold(s,r,l)
-#    endif
-#  else     /* Below is 5.15.6, which failed to make the macros available
+/* Prefer the macro to the function */
+#if defined toLOWER_utf8
+#define D_PPP_TO_LOWER_CALLEE(s, r, l) toLOWER_utf8(s, r, l)
+#else
+#define D_PPP_TO_LOWER_CALLEE(s, r, l) to_utf8_lower(s, r, l)
+#endif
+#if defined toTITLE_utf8
+#define D_PPP_TO_TITLE_CALLEE(s, r, l) toTITLE_utf8(s, r, l)
+#else
+#define D_PPP_TO_TITLE_CALLEE(s, r, l) to_utf8_title(s, r, l)
+#endif
+#if defined toUPPER_utf8
+#define D_PPP_TO_UPPER_CALLEE(s, r, l) toUPPER_utf8(s, r, l)
+#else
+#define D_PPP_TO_UPPER_CALLEE(s, r, l) to_utf8_upper(s, r, l)
+#endif
+#if defined toFOLD_utf8
+#define D_PPP_TO_FOLD_CALLEE(s, r, l) toFOLD_utf8(s, r, l)
+#else
+#define D_PPP_TO_FOLD_CALLEE(s, r, l) to_utf8_fold(s, r, l)
+#endif
+#else /* Below is 5.15.6, which failed to make the macros available
 #              outside of core, so we have to use the 'Perl_' form.  khw
 #              decided it was easier to just handle this case than have to
 #              document the exception, and make an exception in the tests below
 #              */
-#    define D_PPP_TO_LOWER_CALLEE(s,r,l)                                    \
-                        Perl__to_utf8_lower_flags(aTHX_ s, r, l, 0, NULL)
-#    define D_PPP_TO_TITLE_CALLEE(s,r,l)                                    \
-                        Perl__to_utf8_title_flags(aTHX_ s, r, l, 0, NULL)
-#    define D_PPP_TO_UPPER_CALLEE(s,r,l)                                    \
-                        Perl__to_utf8_upper_flags(aTHX_ s, r, l, 0, NULL)
-#    define D_PPP_TO_FOLD_CALLEE(s,r,l)                                     \
-            Perl__to_utf8_fold_flags(aTHX_ s, r, l, FOLD_FLAGS_FULL, NULL)
-#  endif
+#define D_PPP_TO_LOWER_CALLEE(s, r, l) Perl__to_utf8_lower_flags(aTHX_ s, r, l, 0, NULL)
+#define D_PPP_TO_TITLE_CALLEE(s, r, l) Perl__to_utf8_title_flags(aTHX_ s, r, l, 0, NULL)
+#define D_PPP_TO_UPPER_CALLEE(s, r, l) Perl__to_utf8_upper_flags(aTHX_ s, r, l, 0, NULL)
+#define D_PPP_TO_FOLD_CALLEE(s, r, l) Perl__to_utf8_fold_flags(aTHX_ s, r, l, FOLD_FLAGS_FULL, NULL)
+#endif
 
 /* The actual implementation of the backported macros.  If too short, croak,
  * otherwise call the original that doesn't have an upper limit parameter */
-#  define D_PPP_GENERIC_MULTI_ARG_TO(name, s, e,r,l)                        \
-    (((((e) - (s)) <= 0)                                                    \
-         /* We could just do nothing, but modern perls croak */             \
-      ? (croak("Attempting case change on zero length string"),             \
-         0) /* So looks like it returns something, and will compile */      \
-      : ((e) - (s)) < UTF8SKIP(s))                                          \
-        ? (croak(D_PPP_TOO_SHORT_MSG,                                       \
-                               s[0], (int) ((e) - (s)), (int) UTF8SKIP(s)), \
-           0)                                                               \
-        : D_PPP_TO_ ## name ## _CALLEE(s,r,l))
+#define D_PPP_GENERIC_MULTI_ARG_TO(name, s, e, r, l)                                               \
+    (((((e) - (s)) <= 0) /* We could just do nothing, but modern perls croak */                    \
+          ? (croak("Attempting case change on zero length string"),                                \
+             0) /* So looks like it returns something, and will compile */                         \
+          : ((e) - (s)) < UTF8SKIP(s))                                                             \
+         ? (croak(D_PPP_TOO_SHORT_MSG, s[0], (int)((e) - (s)), (int)UTF8SKIP(s)), 0)               \
+         : D_PPP_TO_##name##_CALLEE(s, r, l))
 #ifndef toUPPER_utf8_safe
-#  define toUPPER_utf8_safe(s,e,r,l)     \
-                        D_PPP_GENERIC_MULTI_ARG_TO(UPPER,s,e,r,l)
+#define toUPPER_utf8_safe(s, e, r, l) D_PPP_GENERIC_MULTI_ARG_TO(UPPER, s, e, r, l)
 #endif
 
 #ifndef toLOWER_utf8_safe
-#  define toLOWER_utf8_safe(s,e,r,l)     \
-                        D_PPP_GENERIC_MULTI_ARG_TO(LOWER,s,e,r,l)
+#define toLOWER_utf8_safe(s, e, r, l) D_PPP_GENERIC_MULTI_ARG_TO(LOWER, s, e, r, l)
 #endif
 
 #ifndef toTITLE_utf8_safe
-#  define toTITLE_utf8_safe(s,e,r,l)     \
-                        D_PPP_GENERIC_MULTI_ARG_TO(TITLE,s,e,r,l)
+#define toTITLE_utf8_safe(s, e, r, l) D_PPP_GENERIC_MULTI_ARG_TO(TITLE, s, e, r, l)
 #endif
 
 #ifndef toFOLD_utf8_safe
-#  define toFOLD_utf8_safe(s,e,r,l)      \
-                        D_PPP_GENERIC_MULTI_ARG_TO(FOLD,s,e,r,l)
+#define toFOLD_utf8_safe(s, e, r, l) D_PPP_GENERIC_MULTI_ARG_TO(FOLD, s, e, r, l)
 #endif
 
 #elif (PERL_BCDVERSION >= 0x5006000)
@@ -6572,49 +6560,43 @@ typedef OP* (CPERLscope(*Perl_check_t)) (pTHX_ OP*);
  * changing functions merely returned the changed code point; hence they
  * couldn't handle multi-character results. */
 
-#  ifdef uvchr_to_utf8
-#    define D_PPP_UV_TO_UTF8 uvchr_to_utf8
-#  else
-#    define D_PPP_UV_TO_UTF8 uv_to_utf8
-#  endif
+#ifdef uvchr_to_utf8
+#define D_PPP_UV_TO_UTF8 uvchr_to_utf8
+#else
+#define D_PPP_UV_TO_UTF8 uv_to_utf8
+#endif
 
-   /* Get the utf8 of the case changed value, and store its length; then have
+/* Get the utf8 of the case changed value, and store its length; then have
     * to re-calculate the changed case value in order to return it */
-#  define D_PPP_GENERIC_SINGLE_ARG_TO_UVCHR(name, c, s, l)                  \
-        (*(l) = (D_PPP_UV_TO_UTF8(s,                                        \
-                 UNI_TO_NATIVE(to_uni_ ## name(NATIVE_TO_UNI(c)))) - (s)),  \
-        UNI_TO_NATIVE(to_uni_ ## name(NATIVE_TO_UNI(c))))
+#define D_PPP_GENERIC_SINGLE_ARG_TO_UVCHR(name, c, s, l)                                           \
+    (*(l) = (D_PPP_UV_TO_UTF8(s, UNI_TO_NATIVE(to_uni_##name(NATIVE_TO_UNI(c)))) - (s)),           \
+     UNI_TO_NATIVE(to_uni_##name(NATIVE_TO_UNI(c))))
 #ifndef toLOWER_uvchr
-#  define toLOWER_uvchr(c, s, l)         \
-                        D_PPP_GENERIC_SINGLE_ARG_TO_UVCHR(lower, c, s, l)
+#define toLOWER_uvchr(c, s, l) D_PPP_GENERIC_SINGLE_ARG_TO_UVCHR(lower, c, s, l)
 #endif
 
 #ifndef toUPPER_uvchr
-#  define toUPPER_uvchr(c, s, l)         \
-                        D_PPP_GENERIC_SINGLE_ARG_TO_UVCHR(upper, c, s, l)
+#define toUPPER_uvchr(c, s, l) D_PPP_GENERIC_SINGLE_ARG_TO_UVCHR(upper, c, s, l)
 #endif
 
 #ifndef toTITLE_uvchr
-#  define toTITLE_uvchr(c, s, l)         \
-                        D_PPP_GENERIC_SINGLE_ARG_TO_UVCHR(title, c, s, l)
+#define toTITLE_uvchr(c, s, l) D_PPP_GENERIC_SINGLE_ARG_TO_UVCHR(title, c, s, l)
 #endif
 
 #ifndef toFOLD_uvchr
-#  define toFOLD_uvchr(c, s, l)          toLOWER_uvchr(c, s, l)
+#define toFOLD_uvchr(c, s, l) toLOWER_uvchr(c, s, l)
 #endif
 
-#  define D_PPP_GENERIC_SINGLE_ARG_TO_UTF8(name, s, e, r, l)                \
-    (((((e) - (s)) <= 0)                                                    \
-      ? (croak("Attempting case change on zero length string"),             \
-         0) /* So looks like it returns something, and will compile */      \
-      : ((e) - (s)) < UTF8SKIP(s))                                          \
-        ? (croak(D_PPP_TOO_SHORT_MSG,                                       \
-                               s[0], (int) ((e) - (s)), (int) UTF8SKIP(s)), \
-           0)                                                               \
-          /* Get the changed code point and store its UTF-8 */              \
-        : D_PPP_UV_TO_UTF8(r, to_utf8_ ## name(s)),                         \
-            /* Then store its length, and re-get code point for return */   \
-            *(l) = UTF8SKIP(r), to_utf8_ ## name(r))
+#define D_PPP_GENERIC_SINGLE_ARG_TO_UTF8(name, s, e, r, l)                                         \
+    (((((e) - (s)) <= 0) ? (croak("Attempting case change on zero length string"),                 \
+                            0) /* So looks like it returns something, and will compile */          \
+                         : ((e) - (s)) < UTF8SKIP(s))                                              \
+         ? (croak(D_PPP_TOO_SHORT_MSG, s[0], (int)((e) - (s)), (int)UTF8SKIP(s)),                  \
+            0) /* Get the changed code point and store its UTF-8 */                                \
+         : D_PPP_UV_TO_UTF8(                                                                       \
+               r,                                                                                  \
+               to_utf8_##name(s)), /* Then store its length, and re-get code point for return */   \
+     *(l) = UTF8SKIP(r), to_utf8_##name(r))
 
 /* Warning: toUPPER_utf8_safe, toLOWER_utf8_safe, toTITLE_utf8_safe,
  * toUPPER_uvchr, toLOWER_uvchr, toTITLE_uvchr
@@ -6624,21 +6606,18 @@ typedef OP* (CPERLscope(*Perl_check_t)) (pTHX_ OP*);
     In perls before 7.3, multi-character case changing is not implemented; this
     backport uses the simple case changes available in those perls. */
 #ifndef toUPPER_utf8_safe
-#  define toUPPER_utf8_safe(s,e,r,l)     \
-                        D_PPP_GENERIC_SINGLE_ARG_TO_UTF8(upper, s, e, r, l)
+#define toUPPER_utf8_safe(s, e, r, l) D_PPP_GENERIC_SINGLE_ARG_TO_UTF8(upper, s, e, r, l)
 #endif
 
 #ifndef toLOWER_utf8_safe
-#  define toLOWER_utf8_safe(s,e,r,l)     \
-                        D_PPP_GENERIC_SINGLE_ARG_TO_UTF8(lower, s, e, r, l)
+#define toLOWER_utf8_safe(s, e, r, l) D_PPP_GENERIC_SINGLE_ARG_TO_UTF8(lower, s, e, r, l)
 #endif
 
 #ifndef toTITLE_utf8_safe
-#  define toTITLE_utf8_safe(s,e,r,l)     \
-                        D_PPP_GENERIC_SINGLE_ARG_TO_UTF8(title, s, e, r, l)
+#define toTITLE_utf8_safe(s, e, r, l) D_PPP_GENERIC_SINGLE_ARG_TO_UTF8(title, s, e, r, l)
 #endif
 
- /* Warning: toFOLD_utf8_safe, toFOLD_uvchr
+/* Warning: toFOLD_utf8_safe, toFOLD_uvchr
     The UTF-8 case changing operations had bugs before around 5.12 or 5.14;
     this backport does not correct them.
 
@@ -6647,7 +6626,7 @@ typedef OP* (CPERLscope(*Perl_check_t)) (pTHX_ OP*);
     lowercasing.  This gives the correct result in most, but not all, instances
     */
 #ifndef toFOLD_utf8_safe
-#  define toFOLD_utf8_safe(s,e,r,l)      toLOWER_utf8_safe(s,e,r,l)
+#define toFOLD_utf8_safe(s, e, r, l) toLOWER_utf8_safe(s, e, r, l)
 #endif
 
 #endif
@@ -6655,75 +6634,84 @@ typedef OP* (CPERLscope(*Perl_check_t)) (pTHX_ OP*);
 /* Until we figure out how to support this in older perls... */
 #if (PERL_BCDVERSION >= 0x5008000)
 #ifndef HeUTF8
-#  define HeUTF8(he)                     ((HeKLEN(he) == HEf_SVKEY) ?            \
-                                 SvUTF8(HeKEY_sv(he)) :                 \
-                                 (U32)HeKUTF8(he))
+#define HeUTF8(he) ((HeKLEN(he) == HEf_SVKEY) ? SvUTF8(HeKEY_sv(he)) : (U32)HeKUTF8(he))
 #endif
 
 #endif
 #ifndef C_ARRAY_LENGTH
-#  define C_ARRAY_LENGTH(a)              (sizeof(a)/sizeof((a)[0]))
+#define C_ARRAY_LENGTH(a) (sizeof(a) / sizeof((a)[0]))
 #endif
 
 #ifndef C_ARRAY_END
-#  define C_ARRAY_END(a)                 ((a) + C_ARRAY_LENGTH(a))
+#define C_ARRAY_END(a) ((a) + C_ARRAY_LENGTH(a))
 #endif
 #ifndef LIKELY
-#  define LIKELY(x)                      (x)
+#define LIKELY(x) (x)
 #endif
 
 #ifndef UNLIKELY
-#  define UNLIKELY(x)                    (x)
+#define UNLIKELY(x) (x)
 #endif
 
 #ifndef MUTABLE_PTR
 #if defined(__GNUC__) && !defined(PERL_GCC_BRACE_GROUPS_FORBIDDEN)
-#  define MUTABLE_PTR(p) ({ void *_p = (p); _p; })
+#define MUTABLE_PTR(p)                                                                             \
+    ({                                                                                             \
+        void *_p = (p);                                                                            \
+        _p;                                                                                        \
+    })
 #else
-#  define MUTABLE_PTR(p) ((void *) (p))
+#define MUTABLE_PTR(p) ((void *)(p))
 #endif
 #endif
 #ifndef MUTABLE_SV
-#  define MUTABLE_SV(p)                  ((SV *)MUTABLE_PTR(p))
+#define MUTABLE_SV(p) ((SV *)MUTABLE_PTR(p))
 #endif
 
 #if (PERL_BCDVERSION >= 0x5004000) && !defined(vnewSVpvf)
 #if defined(__GNUC__) && !defined(PERL_GCC_BRACE_GROUPS_FORBIDDEN)
-#  define vnewSVpvf(pat, args) ({ SV *_sv = newSV(0); sv_vsetpvfn(_sv, (pat), strlen((pat)), (args), Null(SV**), 0, Null(bool*)); _sv; })
+#define vnewSVpvf(pat, args)                                                                       \
+    ({                                                                                             \
+        SV *_sv = newSV(0);                                                                        \
+        sv_vsetpvfn(_sv, (pat), strlen((pat)), (args), Null(SV **), 0, Null(bool *));              \
+        _sv;                                                                                       \
+    })
 #else
-#  define vnewSVpvf(pat, args) ((PL_Sv = newSV(0)), sv_vsetpvfn(PL_Sv, (pat), strlen((pat)), (args), Null(SV**), 0, Null(bool*)), PL_Sv)
+#define vnewSVpvf(pat, args)                                                                       \
+    ((PL_Sv = newSV(0)),                                                                           \
+     sv_vsetpvfn(PL_Sv, (pat), strlen((pat)), (args), Null(SV **), 0, Null(bool *)), PL_Sv)
 #endif
 #endif
 
 #if (PERL_BCDVERSION >= 0x5004000) && !defined(sv_vcatpvf)
-#  define sv_vcatpvf(sv, pat, args)  sv_vcatpvfn(sv, pat, strlen(pat), args, Null(SV**), 0, Null(bool*))
+#define sv_vcatpvf(sv, pat, args)                                                                  \
+    sv_vcatpvfn(sv, pat, strlen(pat), args, Null(SV **), 0, Null(bool *))
 #endif
 
 #if (PERL_BCDVERSION >= 0x5004000) && !defined(sv_vsetpvf)
-#  define sv_vsetpvf(sv, pat, args)  sv_vsetpvfn(sv, pat, strlen(pat), args, Null(SV**), 0, Null(bool*))
+#define sv_vsetpvf(sv, pat, args)                                                                  \
+    sv_vsetpvfn(sv, pat, strlen(pat), args, Null(SV **), 0, Null(bool *))
 #endif
 
 #if (PERL_BCDVERSION >= 0x5004000) && !defined(sv_catpvf_mg)
 #if defined(NEED_sv_catpvf_mg)
-static void DPPP_(my_sv_catpvf_mg)(pTHX_ SV * const sv, const char * const pat, ...);
+static void DPPP_(my_sv_catpvf_mg)(pTHX_ SV *const sv, const char *const pat, ...);
 static
 #else
-extern void DPPP_(my_sv_catpvf_mg)(pTHX_ SV * const sv, const char * const pat, ...);
+extern void DPPP_(my_sv_catpvf_mg)(pTHX_ SV *const sv, const char *const pat, ...);
 #endif
 
 #if defined(NEED_sv_catpvf_mg) || defined(NEED_sv_catpvf_mg_GLOBAL)
 
 #define Perl_sv_catpvf_mg DPPP_(my_sv_catpvf_mg)
 
-
-void
-DPPP_(my_sv_catpvf_mg)(pTHX_ SV * const sv, const char * const pat, ...)
+    void DPPP_(my_sv_catpvf_mg)(pTHX_ SV *const sv, const char *const pat, ...)
 {
-  va_list args;
-  va_start(args, pat);
-  sv_vcatpvfn(sv, pat, strlen(pat), &args, Null(SV**), 0, Null(bool*));
-  SvSETMAGIC(sv);
-  va_end(args);
+    va_list args;
+    va_start(args, pat);
+    sv_vcatpvfn(sv, pat, strlen(pat), &args, Null(SV **), 0, Null(bool *));
+    SvSETMAGIC(sv);
+    va_end(args);
 }
 
 #endif
@@ -6732,10 +6720,10 @@ DPPP_(my_sv_catpvf_mg)(pTHX_ SV * const sv, const char * const pat, ...)
 #ifdef PERL_IMPLICIT_CONTEXT
 #if (PERL_BCDVERSION >= 0x5004000) && !defined(sv_catpvf_mg_nocontext)
 #if defined(NEED_sv_catpvf_mg_nocontext)
-static void DPPP_(my_sv_catpvf_mg_nocontext)(SV * const sv, const char * const pat, ...);
+static void DPPP_(my_sv_catpvf_mg_nocontext)(SV *const sv, const char *const pat, ...);
 static
 #else
-extern void DPPP_(my_sv_catpvf_mg_nocontext)(SV * const sv, const char * const pat, ...);
+extern void DPPP_(my_sv_catpvf_mg_nocontext)(SV *const sv, const char *const pat, ...);
 #endif
 
 #if defined(NEED_sv_catpvf_mg_nocontext) || defined(NEED_sv_catpvf_mg_nocontext_GLOBAL)
@@ -6743,16 +6731,14 @@ extern void DPPP_(my_sv_catpvf_mg_nocontext)(SV * const sv, const char * const p
 #define sv_catpvf_mg_nocontext DPPP_(my_sv_catpvf_mg_nocontext)
 #define Perl_sv_catpvf_mg_nocontext DPPP_(my_sv_catpvf_mg_nocontext)
 
-
-void
-DPPP_(my_sv_catpvf_mg_nocontext)(SV * const sv, const char * const pat, ...)
+    void DPPP_(my_sv_catpvf_mg_nocontext)(SV *const sv, const char *const pat, ...)
 {
-  dTHX;
-  va_list args;
-  va_start(args, pat);
-  sv_vcatpvfn(sv, pat, strlen(pat), &args, Null(SV**), 0, Null(bool*));
-  SvSETMAGIC(sv);
-  va_end(args);
+    dTHX;
+    va_list args;
+    va_start(args, pat);
+    sv_vcatpvfn(sv, pat, strlen(pat), &args, Null(SV **), 0, Null(bool *));
+    SvSETMAGIC(sv);
+    va_end(args);
 }
 
 #endif
@@ -6761,42 +6747,42 @@ DPPP_(my_sv_catpvf_mg_nocontext)(SV * const sv, const char * const pat, ...)
 
 /* sv_catpvf_mg depends on sv_catpvf_mg_nocontext */
 #ifndef sv_catpvf_mg
-#  ifdef PERL_IMPLICIT_CONTEXT
-#    define sv_catpvf_mg   Perl_sv_catpvf_mg_nocontext
-#  else
-#    define sv_catpvf_mg   Perl_sv_catpvf_mg
-#  endif
+#ifdef PERL_IMPLICIT_CONTEXT
+#define sv_catpvf_mg Perl_sv_catpvf_mg_nocontext
+#else
+#define sv_catpvf_mg Perl_sv_catpvf_mg
+#endif
 #endif
 
 #if (PERL_BCDVERSION >= 0x5004000) && !defined(sv_vcatpvf_mg)
-#  define sv_vcatpvf_mg(sv, pat, args)                                     \
-   STMT_START {                                                            \
-     sv_vcatpvfn(sv, pat, strlen(pat), args, Null(SV**), 0, Null(bool*));  \
-     SvSETMAGIC(sv);                                                       \
-   } STMT_END
+#define sv_vcatpvf_mg(sv, pat, args)                                                               \
+    STMT_START                                                                                     \
+    {                                                                                              \
+        sv_vcatpvfn(sv, pat, strlen(pat), args, Null(SV **), 0, Null(bool *));                     \
+        SvSETMAGIC(sv);                                                                            \
+    }                                                                                              \
+    STMT_END
 #endif
 
 #if (PERL_BCDVERSION >= 0x5004000) && !defined(sv_setpvf_mg)
 #if defined(NEED_sv_setpvf_mg)
-static void DPPP_(my_sv_setpvf_mg)(pTHX_ SV * const sv, const char * const pat, ...);
+static void DPPP_(my_sv_setpvf_mg)(pTHX_ SV *const sv, const char *const pat, ...);
 static
 #else
-extern void DPPP_(my_sv_setpvf_mg)(pTHX_ SV * const sv, const char * const pat, ...);
+extern void DPPP_(my_sv_setpvf_mg)(pTHX_ SV *const sv, const char *const pat, ...);
 #endif
 
 #if defined(NEED_sv_setpvf_mg) || defined(NEED_sv_setpvf_mg_GLOBAL)
 
 #define Perl_sv_setpvf_mg DPPP_(my_sv_setpvf_mg)
 
-
-void
-DPPP_(my_sv_setpvf_mg)(pTHX_ SV * const sv, const char * const pat, ...)
+    void DPPP_(my_sv_setpvf_mg)(pTHX_ SV *const sv, const char *const pat, ...)
 {
-  va_list args;
-  va_start(args, pat);
-  sv_vsetpvfn(sv, pat, strlen(pat), &args, Null(SV**), 0, Null(bool*));
-  SvSETMAGIC(sv);
-  va_end(args);
+    va_list args;
+    va_start(args, pat);
+    sv_vsetpvfn(sv, pat, strlen(pat), &args, Null(SV **), 0, Null(bool *));
+    SvSETMAGIC(sv);
+    va_end(args);
 }
 
 #endif
@@ -6805,10 +6791,10 @@ DPPP_(my_sv_setpvf_mg)(pTHX_ SV * const sv, const char * const pat, ...)
 #ifdef PERL_IMPLICIT_CONTEXT
 #if (PERL_BCDVERSION >= 0x5004000) && !defined(sv_setpvf_mg_nocontext)
 #if defined(NEED_sv_setpvf_mg_nocontext)
-static void DPPP_(my_sv_setpvf_mg_nocontext)(SV * const sv, const char * const pat, ...);
+static void DPPP_(my_sv_setpvf_mg_nocontext)(SV *const sv, const char *const pat, ...);
 static
 #else
-extern void DPPP_(my_sv_setpvf_mg_nocontext)(SV * const sv, const char * const pat, ...);
+extern void DPPP_(my_sv_setpvf_mg_nocontext)(SV *const sv, const char *const pat, ...);
 #endif
 
 #if defined(NEED_sv_setpvf_mg_nocontext) || defined(NEED_sv_setpvf_mg_nocontext_GLOBAL)
@@ -6816,16 +6802,14 @@ extern void DPPP_(my_sv_setpvf_mg_nocontext)(SV * const sv, const char * const p
 #define sv_setpvf_mg_nocontext DPPP_(my_sv_setpvf_mg_nocontext)
 #define Perl_sv_setpvf_mg_nocontext DPPP_(my_sv_setpvf_mg_nocontext)
 
-
-void
-DPPP_(my_sv_setpvf_mg_nocontext)(SV * const sv, const char * const pat, ...)
+    void DPPP_(my_sv_setpvf_mg_nocontext)(SV *const sv, const char *const pat, ...)
 {
-  dTHX;
-  va_list args;
-  va_start(args, pat);
-  sv_vsetpvfn(sv, pat, strlen(pat), &args, Null(SV**), 0, Null(bool*));
-  SvSETMAGIC(sv);
-  va_end(args);
+    dTHX;
+    va_list args;
+    va_start(args, pat);
+    sv_vsetpvfn(sv, pat, strlen(pat), &args, Null(SV **), 0, Null(bool *));
+    SvSETMAGIC(sv);
+    va_end(args);
 }
 
 #endif
@@ -6834,26 +6818,28 @@ DPPP_(my_sv_setpvf_mg_nocontext)(SV * const sv, const char * const pat, ...)
 
 /* sv_setpvf_mg depends on sv_setpvf_mg_nocontext */
 #ifndef sv_setpvf_mg
-#  ifdef PERL_IMPLICIT_CONTEXT
-#    define sv_setpvf_mg   Perl_sv_setpvf_mg_nocontext
-#  else
-#    define sv_setpvf_mg   Perl_sv_setpvf_mg
-#  endif
+#ifdef PERL_IMPLICIT_CONTEXT
+#define sv_setpvf_mg Perl_sv_setpvf_mg_nocontext
+#else
+#define sv_setpvf_mg Perl_sv_setpvf_mg
+#endif
 #endif
 
 #if (PERL_BCDVERSION >= 0x5004000) && !defined(sv_vsetpvf_mg)
-#  define sv_vsetpvf_mg(sv, pat, args)                                     \
-   STMT_START {                                                            \
-     sv_vsetpvfn(sv, pat, strlen(pat), args, Null(SV**), 0, Null(bool*));  \
-     SvSETMAGIC(sv);                                                       \
-   } STMT_END
+#define sv_vsetpvf_mg(sv, pat, args)                                                               \
+    STMT_START                                                                                     \
+    {                                                                                              \
+        sv_vsetpvfn(sv, pat, strlen(pat), args, Null(SV **), 0, Null(bool *));                     \
+        SvSETMAGIC(sv);                                                                            \
+    }                                                                                              \
+    STMT_END
 #endif
 
 /* Hint: sv_2pv_nolen
  * Use the SvPV_nolen() or SvPV_nolen_const() macros instead of sv_2pv_nolen().
  */
 #ifndef sv_2pv_nolen
-#  define sv_2pv_nolen(sv)               SvPV_nolen(sv)
+#define sv_2pv_nolen(sv) SvPV_nolen(sv)
 #endif
 
 #ifdef SvPVbyte
@@ -6865,7 +6851,7 @@ DPPP_(my_sv_setpvf_mg_nocontext)(SV * const sv, const char * const pat, ...)
 
 #if (PERL_BCDVERSION < 0x5007000)
 #ifndef sv_2pvbyte
-#  define sv_2pvbyte(sv, lp)             (sv_utf8_downgrade((sv), 0), SvPV((sv), *(lp)))
+#define sv_2pvbyte(sv, lp) (sv_utf8_downgrade((sv), 0), SvPV((sv), *(lp)))
 #endif
 
 /* Hint: sv_2pvbyte
@@ -6876,20 +6862,20 @@ DPPP_(my_sv_setpvf_mg_nocontext)(SV * const sv, const char * const pat, ...)
 
 #undef SvPVbyte
 
-#define SvPVbyte(sv, lp)                                                \
-        ((SvFLAGS(sv) & (SVf_POK|SVf_UTF8)) == (SVf_POK)                \
-         ? ((lp = SvCUR(sv)), SvPVX(sv)) : sv_2pvbyte(sv, &lp))
+#define SvPVbyte(sv, lp)                                                                           \
+    ((SvFLAGS(sv) & (SVf_POK | SVf_UTF8)) == (SVf_POK) ? ((lp = SvCUR(sv)), SvPVX(sv))             \
+                                                       : sv_2pvbyte(sv, &lp))
 
 #endif
 
 #else
 
-#  define SvPVbyte          SvPV
-#  define sv_2pvbyte        sv_2pv
+#define SvPVbyte SvPV
+#define sv_2pvbyte sv_2pv
 
 #endif
 #ifndef sv_2pvbyte_nolen
-#  define sv_2pvbyte_nolen(sv)           sv_2pv_nolen(sv)
+#define sv_2pvbyte_nolen(sv) sv_2pv_nolen(sv)
 #endif
 
 /* Hint: sv_pvn
@@ -6906,464 +6892,477 @@ DPPP_(my_sv_setpvf_mg_nocontext)(SV * const sv, const char * const pat, ...)
 
 /* If these are undefined, they're not handled by the core anyway */
 #ifndef SV_IMMEDIATE_UNREF
-#  define SV_IMMEDIATE_UNREF             0
+#define SV_IMMEDIATE_UNREF 0
 #endif
 
 #ifndef SV_GMAGIC
-#  define SV_GMAGIC                      0
+#define SV_GMAGIC 0
 #endif
 
 #ifndef SV_COW_DROP_PV
-#  define SV_COW_DROP_PV                 0
+#define SV_COW_DROP_PV 0
 #endif
 
 #ifndef SV_UTF8_NO_ENCODING
-#  define SV_UTF8_NO_ENCODING            0
+#define SV_UTF8_NO_ENCODING 0
 #endif
 
 #ifndef SV_CONST_RETURN
-#  define SV_CONST_RETURN                0
+#define SV_CONST_RETURN 0
 #endif
 
 #ifndef SV_MUTABLE_RETURN
-#  define SV_MUTABLE_RETURN              0
+#define SV_MUTABLE_RETURN 0
 #endif
 
 #ifndef SV_SMAGIC
-#  define SV_SMAGIC                      0
+#define SV_SMAGIC 0
 #endif
 
 #ifndef SV_HAS_TRAILING_NUL
-#  define SV_HAS_TRAILING_NUL            0
+#define SV_HAS_TRAILING_NUL 0
 #endif
 
 #ifndef SV_COW_SHARED_HASH_KEYS
-#  define SV_COW_SHARED_HASH_KEYS        0
+#define SV_COW_SHARED_HASH_KEYS 0
 #endif
 
 #if (PERL_BCDVERSION < 0x5007002)
 #ifndef sv_2pv_flags
-#  define sv_2pv_flags(sv, lp, flags)    sv_2pv((sv), (lp) ? (lp) : &PL_na)
+#define sv_2pv_flags(sv, lp, flags) sv_2pv((sv), (lp) ? (lp) : &PL_na)
 #endif
 
 #ifndef sv_pvn_force_flags
-#  define sv_pvn_force_flags(sv, lp, flags) sv_pvn_force((sv), (lp) ? (lp) : &PL_na)
+#define sv_pvn_force_flags(sv, lp, flags) sv_pvn_force((sv), (lp) ? (lp) : &PL_na)
 #endif
 
 #endif
 
-#if (PERL_BCDVERSION < 0x5008008) || ( (PERL_BCDVERSION >= 0x5009000) && (PERL_BCDVERSION < 0x5009003) )
-# define D_PPP_SVPV_NOLEN_LP_ARG &PL_na
+#if (PERL_BCDVERSION < 0x5008008) ||                                                               \
+    ((PERL_BCDVERSION >= 0x5009000) && (PERL_BCDVERSION < 0x5009003))
+#define D_PPP_SVPV_NOLEN_LP_ARG &PL_na
 #else
-# define D_PPP_SVPV_NOLEN_LP_ARG 0
+#define D_PPP_SVPV_NOLEN_LP_ARG 0
 #endif
 #ifndef SvPV_const
-#  define SvPV_const(sv, lp)             SvPV_flags_const(sv, lp, SV_GMAGIC)
+#define SvPV_const(sv, lp) SvPV_flags_const(sv, lp, SV_GMAGIC)
 #endif
 
 #ifndef SvPV_mutable
-#  define SvPV_mutable(sv, lp)           SvPV_flags_mutable(sv, lp, SV_GMAGIC)
+#define SvPV_mutable(sv, lp) SvPV_flags_mutable(sv, lp, SV_GMAGIC)
 #endif
 #ifndef SvPV_flags
-#  define SvPV_flags(sv, lp, flags)      \
-                 ((SvFLAGS(sv) & (SVf_POK)) == SVf_POK \
-                  ? ((lp = SvCUR(sv)), SvPVX(sv)) : sv_2pv_flags(sv, &lp, flags))
+#define SvPV_flags(sv, lp, flags)                                                                  \
+    ((SvFLAGS(sv) & (SVf_POK)) == SVf_POK ? ((lp = SvCUR(sv)), SvPVX(sv))                          \
+                                          : sv_2pv_flags(sv, &lp, flags))
 #endif
 #ifndef SvPV_flags_const
-#  define SvPV_flags_const(sv, lp, flags) \
-                 ((SvFLAGS(sv) & (SVf_POK)) == SVf_POK \
-                  ? ((lp = SvCUR(sv)), SvPVX_const(sv)) : \
-                  (const char*) sv_2pv_flags(sv, &lp, flags|SV_CONST_RETURN))
+#define SvPV_flags_const(sv, lp, flags)                                                            \
+    ((SvFLAGS(sv) & (SVf_POK)) == SVf_POK                                                          \
+         ? ((lp = SvCUR(sv)), SvPVX_const(sv))                                                     \
+         : (const char *)sv_2pv_flags(sv, &lp, flags | SV_CONST_RETURN))
 #endif
 #ifndef SvPV_flags_const_nolen
-#  define SvPV_flags_const_nolen(sv, flags) \
-                 ((SvFLAGS(sv) & (SVf_POK)) == SVf_POK \
-                  ? SvPVX_const(sv) : \
-                  (const char*) sv_2pv_flags(sv, D_PPP_SVPV_NOLEN_LP_ARG, flags|SV_CONST_RETURN))
+#define SvPV_flags_const_nolen(sv, flags)                                                          \
+    ((SvFLAGS(sv) & (SVf_POK)) == SVf_POK                                                          \
+         ? SvPVX_const(sv)                                                                         \
+         : (const char *)sv_2pv_flags(sv, D_PPP_SVPV_NOLEN_LP_ARG, flags | SV_CONST_RETURN))
 #endif
 #ifndef SvPV_flags_mutable
-#  define SvPV_flags_mutable(sv, lp, flags) \
-                 ((SvFLAGS(sv) & (SVf_POK)) == SVf_POK \
-                  ? ((lp = SvCUR(sv)), SvPVX_mutable(sv)) : \
-                  sv_2pv_flags(sv, &lp, flags|SV_MUTABLE_RETURN))
+#define SvPV_flags_mutable(sv, lp, flags)                                                          \
+    ((SvFLAGS(sv) & (SVf_POK)) == SVf_POK ? ((lp = SvCUR(sv)), SvPVX_mutable(sv))                  \
+                                          : sv_2pv_flags(sv, &lp, flags | SV_MUTABLE_RETURN))
 #endif
 #ifndef SvPV_force
-#  define SvPV_force(sv, lp)             SvPV_force_flags(sv, lp, SV_GMAGIC)
+#define SvPV_force(sv, lp) SvPV_force_flags(sv, lp, SV_GMAGIC)
 #endif
 
 #ifndef SvPV_force_nolen
-#  define SvPV_force_nolen(sv)           SvPV_force_flags_nolen(sv, SV_GMAGIC)
+#define SvPV_force_nolen(sv) SvPV_force_flags_nolen(sv, SV_GMAGIC)
 #endif
 
 #ifndef SvPV_force_mutable
-#  define SvPV_force_mutable(sv, lp)     SvPV_force_flags_mutable(sv, lp, SV_GMAGIC)
+#define SvPV_force_mutable(sv, lp) SvPV_force_flags_mutable(sv, lp, SV_GMAGIC)
 #endif
 
 #ifndef SvPV_force_nomg
-#  define SvPV_force_nomg(sv, lp)        SvPV_force_flags(sv, lp, 0)
+#define SvPV_force_nomg(sv, lp) SvPV_force_flags(sv, lp, 0)
 #endif
 
 #ifndef SvPV_force_nomg_nolen
-#  define SvPV_force_nomg_nolen(sv)      SvPV_force_flags_nolen(sv, 0)
+#define SvPV_force_nomg_nolen(sv) SvPV_force_flags_nolen(sv, 0)
 #endif
 #ifndef SvPV_force_flags
-#  define SvPV_force_flags(sv, lp, flags) \
-                 ((SvFLAGS(sv) & (SVf_POK|SVf_THINKFIRST)) == SVf_POK \
-                 ? ((lp = SvCUR(sv)), SvPVX(sv)) : sv_pvn_force_flags(sv, &lp, flags))
+#define SvPV_force_flags(sv, lp, flags)                                                            \
+    ((SvFLAGS(sv) & (SVf_POK | SVf_THINKFIRST)) == SVf_POK ? ((lp = SvCUR(sv)), SvPVX(sv))         \
+                                                           : sv_pvn_force_flags(sv, &lp, flags))
 #endif
 #ifndef SvPV_force_flags_nolen
-#  define SvPV_force_flags_nolen(sv, flags) \
-                 ((SvFLAGS(sv) & (SVf_POK|SVf_THINKFIRST)) == SVf_POK \
-                 ? SvPVX(sv) : sv_pvn_force_flags(sv, D_PPP_SVPV_NOLEN_LP_ARG, flags))
+#define SvPV_force_flags_nolen(sv, flags)                                                          \
+    ((SvFLAGS(sv) & (SVf_POK | SVf_THINKFIRST)) == SVf_POK                                         \
+         ? SvPVX(sv)                                                                               \
+         : sv_pvn_force_flags(sv, D_PPP_SVPV_NOLEN_LP_ARG, flags))
 #endif
 #ifndef SvPV_force_flags_mutable
-#  define SvPV_force_flags_mutable(sv, lp, flags) \
-                 ((SvFLAGS(sv) & (SVf_POK|SVf_THINKFIRST)) == SVf_POK \
-                 ? ((lp = SvCUR(sv)), SvPVX_mutable(sv)) \
-                  : sv_pvn_force_flags(sv, &lp, flags|SV_MUTABLE_RETURN))
+#define SvPV_force_flags_mutable(sv, lp, flags)                                                    \
+    ((SvFLAGS(sv) & (SVf_POK | SVf_THINKFIRST)) == SVf_POK                                         \
+         ? ((lp = SvCUR(sv)), SvPVX_mutable(sv))                                                   \
+         : sv_pvn_force_flags(sv, &lp, flags | SV_MUTABLE_RETURN))
 #endif
 #ifndef SvPV_nolen
-#  define SvPV_nolen(sv)                 \
-                 ((SvFLAGS(sv) & (SVf_POK)) == SVf_POK \
-                  ? SvPVX(sv) : sv_2pv_flags(sv, D_PPP_SVPV_NOLEN_LP_ARG, SV_GMAGIC))
+#define SvPV_nolen(sv)                                                                             \
+    ((SvFLAGS(sv) & (SVf_POK)) == SVf_POK ? SvPVX(sv)                                              \
+                                          : sv_2pv_flags(sv, D_PPP_SVPV_NOLEN_LP_ARG, SV_GMAGIC))
 #endif
 #ifndef SvPV_nolen_const
-#  define SvPV_nolen_const(sv)           \
-                 ((SvFLAGS(sv) & (SVf_POK)) == SVf_POK \
-                  ? SvPVX_const(sv) : sv_2pv_flags(sv, D_PPP_SVPV_NOLEN_LP_ARG, SV_GMAGIC|SV_CONST_RETURN))
+#define SvPV_nolen_const(sv)                                                                       \
+    ((SvFLAGS(sv) & (SVf_POK)) == SVf_POK                                                          \
+         ? SvPVX_const(sv)                                                                         \
+         : sv_2pv_flags(sv, D_PPP_SVPV_NOLEN_LP_ARG, SV_GMAGIC | SV_CONST_RETURN))
 #endif
 #ifndef SvPV_nomg
-#  define SvPV_nomg(sv, lp)              SvPV_flags(sv, lp, 0)
+#define SvPV_nomg(sv, lp) SvPV_flags(sv, lp, 0)
 #endif
 
 #ifndef SvPV_nomg_const
-#  define SvPV_nomg_const(sv, lp)        SvPV_flags_const(sv, lp, 0)
+#define SvPV_nomg_const(sv, lp) SvPV_flags_const(sv, lp, 0)
 #endif
 
 #ifndef SvPV_nomg_const_nolen
-#  define SvPV_nomg_const_nolen(sv)      SvPV_flags_const_nolen(sv, 0)
+#define SvPV_nomg_const_nolen(sv) SvPV_flags_const_nolen(sv, 0)
 #endif
 
 #ifndef SvPV_nomg_nolen
-#  define SvPV_nomg_nolen(sv)            ((SvFLAGS(sv) & (SVf_POK)) == SVf_POK \
-                                    ? SvPVX(sv) : sv_2pv_flags(sv, D_PPP_SVPV_NOLEN_LP_ARG, 0))
+#define SvPV_nomg_nolen(sv)                                                                        \
+    ((SvFLAGS(sv) & (SVf_POK)) == SVf_POK ? SvPVX(sv)                                              \
+                                          : sv_2pv_flags(sv, D_PPP_SVPV_NOLEN_LP_ARG, 0))
 #endif
 #ifndef SvPV_renew
-#  define SvPV_renew(sv,n)               STMT_START { SvLEN_set(sv, n); \
-                 SvPV_set((sv), (char *) saferealloc(          \
-                       (Malloc_t)SvPVX(sv), (MEM_SIZE)((n)))); \
-               } STMT_END
+#define SvPV_renew(sv, n)                                                                          \
+    STMT_START                                                                                     \
+    {                                                                                              \
+        SvLEN_set(sv, n);                                                                          \
+        SvPV_set((sv), (char *)saferealloc((Malloc_t)SvPVX(sv), (MEM_SIZE)((n))));                 \
+    }                                                                                              \
+    STMT_END
 #endif
 #ifndef WARN_ALL
-#  define WARN_ALL                       0
+#define WARN_ALL 0
 #endif
 
 #ifndef WARN_CLOSURE
-#  define WARN_CLOSURE                   1
+#define WARN_CLOSURE 1
 #endif
 
 #ifndef WARN_DEPRECATED
-#  define WARN_DEPRECATED                2
+#define WARN_DEPRECATED 2
 #endif
 
 #ifndef WARN_EXITING
-#  define WARN_EXITING                   3
+#define WARN_EXITING 3
 #endif
 
 #ifndef WARN_GLOB
-#  define WARN_GLOB                      4
+#define WARN_GLOB 4
 #endif
 
 #ifndef WARN_IO
-#  define WARN_IO                        5
+#define WARN_IO 5
 #endif
 
 #ifndef WARN_CLOSED
-#  define WARN_CLOSED                    6
+#define WARN_CLOSED 6
 #endif
 
 #ifndef WARN_EXEC
-#  define WARN_EXEC                      7
+#define WARN_EXEC 7
 #endif
 
 #ifndef WARN_LAYER
-#  define WARN_LAYER                     8
+#define WARN_LAYER 8
 #endif
 
 #ifndef WARN_NEWLINE
-#  define WARN_NEWLINE                   9
+#define WARN_NEWLINE 9
 #endif
 
 #ifndef WARN_PIPE
-#  define WARN_PIPE                      10
+#define WARN_PIPE 10
 #endif
 
 #ifndef WARN_UNOPENED
-#  define WARN_UNOPENED                  11
+#define WARN_UNOPENED 11
 #endif
 
 #ifndef WARN_MISC
-#  define WARN_MISC                      12
+#define WARN_MISC 12
 #endif
 
 #ifndef WARN_NUMERIC
-#  define WARN_NUMERIC                   13
+#define WARN_NUMERIC 13
 #endif
 
 #ifndef WARN_ONCE
-#  define WARN_ONCE                      14
+#define WARN_ONCE 14
 #endif
 
 #ifndef WARN_OVERFLOW
-#  define WARN_OVERFLOW                  15
+#define WARN_OVERFLOW 15
 #endif
 
 #ifndef WARN_PACK
-#  define WARN_PACK                      16
+#define WARN_PACK 16
 #endif
 
 #ifndef WARN_PORTABLE
-#  define WARN_PORTABLE                  17
+#define WARN_PORTABLE 17
 #endif
 
 #ifndef WARN_RECURSION
-#  define WARN_RECURSION                 18
+#define WARN_RECURSION 18
 #endif
 
 #ifndef WARN_REDEFINE
-#  define WARN_REDEFINE                  19
+#define WARN_REDEFINE 19
 #endif
 
 #ifndef WARN_REGEXP
-#  define WARN_REGEXP                    20
+#define WARN_REGEXP 20
 #endif
 
 #ifndef WARN_SEVERE
-#  define WARN_SEVERE                    21
+#define WARN_SEVERE 21
 #endif
 
 #ifndef WARN_DEBUGGING
-#  define WARN_DEBUGGING                 22
+#define WARN_DEBUGGING 22
 #endif
 
 #ifndef WARN_INPLACE
-#  define WARN_INPLACE                   23
+#define WARN_INPLACE 23
 #endif
 
 #ifndef WARN_INTERNAL
-#  define WARN_INTERNAL                  24
+#define WARN_INTERNAL 24
 #endif
 
 #ifndef WARN_MALLOC
-#  define WARN_MALLOC                    25
+#define WARN_MALLOC 25
 #endif
 
 #ifndef WARN_SIGNAL
-#  define WARN_SIGNAL                    26
+#define WARN_SIGNAL 26
 #endif
 
 #ifndef WARN_SUBSTR
-#  define WARN_SUBSTR                    27
+#define WARN_SUBSTR 27
 #endif
 
 #ifndef WARN_SYNTAX
-#  define WARN_SYNTAX                    28
+#define WARN_SYNTAX 28
 #endif
 
 #ifndef WARN_AMBIGUOUS
-#  define WARN_AMBIGUOUS                 29
+#define WARN_AMBIGUOUS 29
 #endif
 
 #ifndef WARN_BAREWORD
-#  define WARN_BAREWORD                  30
+#define WARN_BAREWORD 30
 #endif
 
 #ifndef WARN_DIGIT
-#  define WARN_DIGIT                     31
+#define WARN_DIGIT 31
 #endif
 
 #ifndef WARN_PARENTHESIS
-#  define WARN_PARENTHESIS               32
+#define WARN_PARENTHESIS 32
 #endif
 
 #ifndef WARN_PRECEDENCE
-#  define WARN_PRECEDENCE                33
+#define WARN_PRECEDENCE 33
 #endif
 
 #ifndef WARN_PRINTF
-#  define WARN_PRINTF                    34
+#define WARN_PRINTF 34
 #endif
 
 #ifndef WARN_PROTOTYPE
-#  define WARN_PROTOTYPE                 35
+#define WARN_PROTOTYPE 35
 #endif
 
 #ifndef WARN_QW
-#  define WARN_QW                        36
+#define WARN_QW 36
 #endif
 
 #ifndef WARN_RESERVED
-#  define WARN_RESERVED                  37
+#define WARN_RESERVED 37
 #endif
 
 #ifndef WARN_SEMICOLON
-#  define WARN_SEMICOLON                 38
+#define WARN_SEMICOLON 38
 #endif
 
 #ifndef WARN_TAINT
-#  define WARN_TAINT                     39
+#define WARN_TAINT 39
 #endif
 
 #ifndef WARN_THREADS
-#  define WARN_THREADS                   40
+#define WARN_THREADS 40
 #endif
 
 #ifndef WARN_UNINITIALIZED
-#  define WARN_UNINITIALIZED             41
+#define WARN_UNINITIALIZED 41
 #endif
 
 #ifndef WARN_UNPACK
-#  define WARN_UNPACK                    42
+#define WARN_UNPACK 42
 #endif
 
 #ifndef WARN_UNTIE
-#  define WARN_UNTIE                     43
+#define WARN_UNTIE 43
 #endif
 
 #ifndef WARN_UTF8
-#  define WARN_UTF8                      44
+#define WARN_UTF8 44
 #endif
 
 #ifndef WARN_VOID
-#  define WARN_VOID                      45
+#define WARN_VOID 45
 #endif
 
 #ifndef WARN_ASSERTIONS
-#  define WARN_ASSERTIONS                46
+#define WARN_ASSERTIONS 46
 #endif
 #ifndef packWARN
-#  define packWARN(a)                    (a)
+#define packWARN(a) (a)
 #endif
 
 #ifndef ckWARN
-#  ifdef G_WARN_ON
-#    define  ckWARN(a)                  (PL_dowarn & G_WARN_ON)
-#  else
-#    define  ckWARN(a)                  PL_dowarn
-#  endif
+#ifdef G_WARN_ON
+#define ckWARN(a) (PL_dowarn & G_WARN_ON)
+#else
+#define ckWARN(a) PL_dowarn
+#endif
 #endif
 
 #if (PERL_BCDVERSION >= 0x5004000) && !defined(warner)
 #if defined(NEED_warner)
-static void DPPP_(my_warner)(U32 err, const char * pat, ...);
+static void DPPP_(my_warner)(U32 err, const char *pat, ...);
 static
 #else
-extern void DPPP_(my_warner)(U32 err, const char * pat, ...);
+extern void DPPP_(my_warner)(U32 err, const char *pat, ...);
 #endif
 
 #if defined(NEED_warner) || defined(NEED_warner_GLOBAL)
 
 #define Perl_warner DPPP_(my_warner)
 
-
-void
-DPPP_(my_warner)(U32 err, const char *pat, ...)
+    void DPPP_(my_warner)(U32 err, const char *pat, ...)
 {
-  SV *sv;
-  va_list args;
+    SV *sv;
+    va_list args;
 
-  PERL_UNUSED_ARG(err);
+    PERL_UNUSED_ARG(err);
 
-  va_start(args, pat);
-  sv = vnewSVpvf(pat, &args);
-  va_end(args);
-  sv_2mortal(sv);
-  warn("%s", SvPV_nolen(sv));
+    va_start(args, pat);
+    sv = vnewSVpvf(pat, &args);
+    va_end(args);
+    sv_2mortal(sv);
+    warn("%s", SvPV_nolen(sv));
 }
 
-#define warner  Perl_warner
+#define warner Perl_warner
 
-#define Perl_warner_nocontext  Perl_warner
+#define Perl_warner_nocontext Perl_warner
 
 #endif
 #endif
 
 #ifndef IVdf
-#  if IVSIZE == LONGSIZE
-#    define     IVdf      "ld"
-#    define     UVuf      "lu"
-#    define     UVof      "lo"
-#    define     UVxf      "lx"
-#    define     UVXf      "lX"
-#  elif IVSIZE == INTSIZE
-#    define   IVdf      "d"
-#    define   UVuf      "u"
-#    define   UVof      "o"
-#    define   UVxf      "x"
-#    define   UVXf      "X"
-#  else
-#    error "cannot define IV/UV formats"
-#  endif
+#if IVSIZE == LONGSIZE
+#define IVdf "ld"
+#define UVuf "lu"
+#define UVof "lo"
+#define UVxf "lx"
+#define UVXf "lX"
+#elif IVSIZE == INTSIZE
+#define IVdf "d"
+#define UVuf "u"
+#define UVof "o"
+#define UVxf "x"
+#define UVXf "X"
+#else
+#error "cannot define IV/UV formats"
+#endif
 #endif
 
 #ifndef NVef
-#  if defined(USE_LONG_DOUBLE) && defined(HAS_LONG_DOUBLE) && \
-      defined(PERL_PRIfldbl) && (PERL_BCDVERSION != 0x5006000)
-            /* Not very likely, but let's try anyway. */
-#    define NVef          PERL_PRIeldbl
-#    define NVff          PERL_PRIfldbl
-#    define NVgf          PERL_PRIgldbl
-#  else
-#    define NVef          "e"
-#    define NVff          "f"
-#    define NVgf          "g"
-#  endif
+#if defined(USE_LONG_DOUBLE) && defined(HAS_LONG_DOUBLE) && defined(PERL_PRIfldbl) &&              \
+    (PERL_BCDVERSION != 0x5006000)
+/* Not very likely, but let's try anyway. */
+#define NVef PERL_PRIeldbl
+#define NVff PERL_PRIfldbl
+#define NVgf PERL_PRIgldbl
+#else
+#define NVef "e"
+#define NVff "f"
+#define NVgf "g"
+#endif
 #endif
 #ifndef sv_setuv
-#  define sv_setuv(sv, uv)               \
-               STMT_START {                         \
-                 UV TeMpUv = uv;                    \
-                 if (TeMpUv <= IV_MAX)              \
-                   sv_setiv(sv, TeMpUv);            \
-                 else                               \
-                   sv_setnv(sv, (double)TeMpUv);    \
-               } STMT_END
+#define sv_setuv(sv, uv)                                                                           \
+    STMT_START                                                                                     \
+    {                                                                                              \
+        UV TeMpUv = uv;                                                                            \
+        if (TeMpUv <= IV_MAX)                                                                      \
+            sv_setiv(sv, TeMpUv);                                                                  \
+        else                                                                                       \
+            sv_setnv(sv, (double)TeMpUv);                                                          \
+    }                                                                                              \
+    STMT_END
 #endif
 #ifndef newSVuv
-#  define newSVuv(uv)                    ((uv) <= IV_MAX ? newSViv((IV)uv) : newSVnv((NV)uv))
+#define newSVuv(uv) ((uv) <= IV_MAX ? newSViv((IV)uv) : newSVnv((NV)uv))
 #endif
 
 #if defined(__GNUC__) && !defined(PERL_GCC_BRACE_GROUPS_FORBIDDEN)
 #ifndef sv_2uv
-#  define sv_2uv(sv)                     ({ SV *_sv = (sv); (UV) (SvNOK(_sv) ? SvNV(_sv) : sv_2nv(_sv)); })
+#define sv_2uv(sv)                                                                                 \
+    ({                                                                                             \
+        SV *_sv = (sv);                                                                            \
+        (UV)(SvNOK(_sv) ? SvNV(_sv) : sv_2nv(_sv));                                                \
+    })
 #endif
 
 #else
 #ifndef sv_2uv
-#  define sv_2uv(sv)                     ((PL_Sv = (sv)), (UV) (SvNOK(PL_Sv) ? SvNV(PL_Sv) : sv_2nv(PL_Sv)))
+#define sv_2uv(sv) ((PL_Sv = (sv)), (UV)(SvNOK(PL_Sv) ? SvNV(PL_Sv) : sv_2nv(PL_Sv)))
 #endif
 
 #endif
 #ifndef SvUVX
-#  define SvUVX(sv)                      ((UV)SvIVX(sv))
+#define SvUVX(sv) ((UV)SvIVX(sv))
 #endif
 
 #ifndef SvUVXx
-#  define SvUVXx(sv)                     SvUVX(sv)
+#define SvUVXx(sv) SvUVX(sv)
 #endif
 
 #ifndef SvUV
-#  define SvUV(sv)                       (SvIOK(sv) ? SvUVX(sv) : sv_2uv(sv))
+#define SvUV(sv) (SvIOK(sv) ? SvUVX(sv) : sv_2uv(sv))
 #endif
 
 #if defined(__GNUC__) && !defined(PERL_GCC_BRACE_GROUPS_FORBIDDEN)
 #ifndef SvUVx
-#  define SvUVx(sv)                      ({ SV *_sv = (sv)); SvUV(_sv); })
+#define SvUVx(sv)                                                                                  \
+    ({ SV *_sv = (sv));                                                                            \
+        SvUV(_sv);                                                                                 \
+    })
 #endif
 
 #else
 #ifndef SvUVx
-#  define SvUVx(sv)                      ((PL_Sv = (sv)), SvUV(PL_Sv))
+#define SvUVx(sv) ((PL_Sv = (sv)), SvUV(PL_Sv))
 #endif
 
 #endif
@@ -7373,33 +7372,51 @@ DPPP_(my_warner)(U32 err, const char *pat, ...)
  */
 /* Replace sv_uv with SvUVx */
 #ifndef sv_uv
-#  define sv_uv(sv)                      SvUVx(sv)
+#define sv_uv(sv) SvUVx(sv)
 #endif
 
 #if !defined(SvUOK) && defined(SvIOK_UV)
-#  define SvUOK(sv) SvIOK_UV(sv)
+#define SvUOK(sv) SvIOK_UV(sv)
 #endif
 #ifndef XST_mUV
-#  define XST_mUV(i,v)                   (ST(i) = sv_2mortal(newSVuv(v))  )
+#define XST_mUV(i, v) (ST(i) = sv_2mortal(newSVuv(v)))
 #endif
 
 #ifndef XSRETURN_UV
-#  define XSRETURN_UV(v)                 STMT_START { XST_mUV(0,v);  XSRETURN(1); } STMT_END
+#define XSRETURN_UV(v)                                                                             \
+    STMT_START                                                                                     \
+    {                                                                                              \
+        XST_mUV(0, v);                                                                             \
+        XSRETURN(1);                                                                               \
+    }                                                                                              \
+    STMT_END
 #endif
 #ifndef PUSHu
-#  define PUSHu(u)                       STMT_START { sv_setuv(TARG, (UV)(u)); PUSHTARG;  } STMT_END
+#define PUSHu(u)                                                                                   \
+    STMT_START                                                                                     \
+    {                                                                                              \
+        sv_setuv(TARG, (UV)(u));                                                                   \
+        PUSHTARG;                                                                                  \
+    }                                                                                              \
+    STMT_END
 #endif
 
 #ifndef XPUSHu
-#  define XPUSHu(u)                      STMT_START { sv_setuv(TARG, (UV)(u)); XPUSHTARG; } STMT_END
+#define XPUSHu(u)                                                                                  \
+    STMT_START                                                                                     \
+    {                                                                                              \
+        sv_setuv(TARG, (UV)(u));                                                                   \
+        XPUSHTARG;                                                                                 \
+    }                                                                                              \
+    STMT_END
 #endif
 
 #if !defined(my_strnlen)
 #if defined(NEED_my_strnlen)
-static Size_t DPPP_(my_my_strnlen)(const char * str, Size_t maxlen);
+static Size_t DPPP_(my_my_strnlen)(const char *str, Size_t maxlen);
 static
 #else
-extern Size_t DPPP_(my_my_strnlen)(const char * str, Size_t maxlen);
+extern Size_t DPPP_(my_my_strnlen)(const char *str, Size_t maxlen);
 #endif
 
 #if defined(NEED_my_strnlen) || defined(NEED_my_strnlen_GLOBAL)
@@ -7407,13 +7424,11 @@ extern Size_t DPPP_(my_my_strnlen)(const char * str, Size_t maxlen);
 #define my_strnlen DPPP_(my_my_strnlen)
 #define Perl_my_strnlen DPPP_(my_my_strnlen)
 
-
-Size_t
-DPPP_(my_my_strnlen)(const char *str, Size_t maxlen)
+    Size_t DPPP_(my_my_strnlen)(const char *str, Size_t maxlen)
 {
     const char *p = str;
 
-    while(maxlen-- && *p)
+    while (maxlen-- && *p)
         p++;
 
     return p - str;
@@ -7424,75 +7439,74 @@ DPPP_(my_my_strnlen)(const char *str, Size_t maxlen)
 
 #ifdef HAS_MEMCMP
 #ifndef memNE
-#  define memNE(s1,s2,l)                 (memcmp(s1,s2,l))
+#define memNE(s1, s2, l) (memcmp(s1, s2, l))
 #endif
 
 #ifndef memEQ
-#  define memEQ(s1,s2,l)                 (!memcmp(s1,s2,l))
+#define memEQ(s1, s2, l) (!memcmp(s1, s2, l))
 #endif
 
 #else
 #ifndef memNE
-#  define memNE(s1,s2,l)                 (bcmp(s1,s2,l))
+#define memNE(s1, s2, l) (bcmp(s1, s2, l))
 #endif
 
 #ifndef memEQ
-#  define memEQ(s1,s2,l)                 (!bcmp(s1,s2,l))
+#define memEQ(s1, s2, l) (!bcmp(s1, s2, l))
 #endif
 
 #endif
 #ifndef memEQs
-#  define memEQs(s1, l, s2)              \
-                   (sizeof(s2)-1 == l && memEQ(s1, (s2 ""), (sizeof(s2)-1)))
+#define memEQs(s1, l, s2) (sizeof(s2) - 1 == l && memEQ(s1, (s2 ""), (sizeof(s2) - 1)))
 #endif
 
 #ifndef memNEs
-#  define memNEs(s1, l, s2)              !memEQs(s1, l, s2)
+#define memNEs(s1, l, s2) !memEQs(s1, l, s2)
 #endif
 #ifndef MoveD
-#  define MoveD(s,d,n,t)                 memmove((char*)(d),(char*)(s), (n) * sizeof(t))
+#define MoveD(s, d, n, t) memmove((char *)(d), (char *)(s), (n) * sizeof(t))
 #endif
 
 #ifndef CopyD
-#  define CopyD(s,d,n,t)                 memcpy((char*)(d),(char*)(s), (n) * sizeof(t))
+#define CopyD(s, d, n, t) memcpy((char *)(d), (char *)(s), (n) * sizeof(t))
 #endif
 
 #ifdef HAS_MEMSET
 #ifndef ZeroD
-#  define ZeroD(d,n,t)                   memzero((char*)(d), (n) * sizeof(t))
+#define ZeroD(d, n, t) memzero((char *)(d), (n) * sizeof(t))
 #endif
 
 #else
 #ifndef ZeroD
-#  define ZeroD(d,n,t)                   ((void)memzero((char*)(d), (n) * sizeof(t)), d)
+#define ZeroD(d, n, t) ((void)memzero((char *)(d), (n) * sizeof(t)), d)
 #endif
 
 #endif
 #ifndef PoisonWith
-#  define PoisonWith(d,n,t,b)            (void)memset((char*)(d), (U8)(b), (n) * sizeof(t))
+#define PoisonWith(d, n, t, b) (void)memset((char *)(d), (U8)(b), (n) * sizeof(t))
 #endif
 
 #ifndef PoisonNew
-#  define PoisonNew(d,n,t)               PoisonWith(d,n,t,0xAB)
+#define PoisonNew(d, n, t) PoisonWith(d, n, t, 0xAB)
 #endif
 
 #ifndef PoisonFree
-#  define PoisonFree(d,n,t)              PoisonWith(d,n,t,0xEF)
+#define PoisonFree(d, n, t) PoisonWith(d, n, t, 0xEF)
 #endif
 
 #ifndef Poison
-#  define Poison(d,n,t)                  PoisonFree(d,n,t)
+#define Poison(d, n, t) PoisonFree(d, n, t)
 #endif
 #ifndef Newx
-#  define Newx(v,n,t)                    New(0,v,n,t)
+#define Newx(v, n, t) New(0, v, n, t)
 #endif
 
 #ifndef Newxc
-#  define Newxc(v,n,t,c)                 Newc(0,v,n,t,c)
+#define Newxc(v, n, t, c) Newc(0, v, n, t, c)
 #endif
 
 #ifndef Newxz
-#  define Newxz(v,n,t)                   Newz(0,v,n,t)
+#define Newxz(v, n, t) Newz(0, v, n, t)
 #endif
 
 #ifdef NEED_mess_sv
@@ -7505,53 +7519,60 @@ DPPP_(my_my_strnlen)(const char *str, Size_t maxlen)
 #endif
 
 #ifndef croak_sv
-#if (PERL_BCDVERSION >= 0x5007003) || ( (PERL_BCDVERSION >= 0x5006001) && (PERL_BCDVERSION < 0x5007000) )
-#  if ( (PERL_BCDVERSION >= 0x5008000) && (PERL_BCDVERSION < 0x5008009) ) || ( (PERL_BCDVERSION >= 0x5009000) && (PERL_BCDVERSION < 0x5010001) )
-#    define D_PPP_FIX_UTF8_ERRSV_FOR_SV(sv)                    \
-        STMT_START {                                           \
-            SV *_errsv = ERRSV;                                \
-            SvFLAGS(_errsv) = (SvFLAGS(_errsv) & ~SVf_UTF8) |  \
-                              (SvFLAGS(sv) & SVf_UTF8);        \
-        } STMT_END
-#  else
-#    define D_PPP_FIX_UTF8_ERRSV_FOR_SV(sv) STMT_START {} STMT_END
-#  endif
-#  define croak_sv(sv)                         \
-    STMT_START {                               \
-        SV *_sv = (sv);                        \
-        if (SvROK(_sv)) {                      \
-            sv_setsv(ERRSV, _sv);              \
-            croak(NULL);                       \
-        } else {                               \
-            D_PPP_FIX_UTF8_ERRSV_FOR_SV(_sv);  \
-            croak("%" SVf, SVfARG(_sv));       \
-        }                                      \
-    } STMT_END
-#elif (PERL_BCDVERSION >= 0x5004000)
-#  define croak_sv(sv) croak("%" SVf, SVfARG(sv))
+#if (PERL_BCDVERSION >= 0x5007003) ||                                                              \
+    ((PERL_BCDVERSION >= 0x5006001) && (PERL_BCDVERSION < 0x5007000))
+#if ((PERL_BCDVERSION >= 0x5008000) && (PERL_BCDVERSION < 0x5008009)) ||                           \
+    ((PERL_BCDVERSION >= 0x5009000) && (PERL_BCDVERSION < 0x5010001))
+#define D_PPP_FIX_UTF8_ERRSV_FOR_SV(sv)                                                            \
+    STMT_START                                                                                     \
+    {                                                                                              \
+        SV *_errsv = ERRSV;                                                                        \
+        SvFLAGS(_errsv) = (SvFLAGS(_errsv) & ~SVf_UTF8) | (SvFLAGS(sv) & SVf_UTF8);                \
+    }                                                                                              \
+    STMT_END
 #else
-#  define croak_sv(sv) croak("%s", SvPV_nolen(sv))
+#define D_PPP_FIX_UTF8_ERRSV_FOR_SV(sv)                                                            \
+    STMT_START                                                                                     \
+    {}                                                                                             \
+    STMT_END
+#endif
+#define croak_sv(sv)                                                                               \
+    STMT_START                                                                                     \
+    {                                                                                              \
+        SV *_sv = (sv);                                                                            \
+        if (SvROK(_sv)) {                                                                          \
+            sv_setsv(ERRSV, _sv);                                                                  \
+            croak(NULL);                                                                           \
+        } else {                                                                                   \
+            D_PPP_FIX_UTF8_ERRSV_FOR_SV(_sv);                                                      \
+            croak("%" SVf, SVfARG(_sv));                                                           \
+        }                                                                                          \
+    }                                                                                              \
+    STMT_END
+#elif (PERL_BCDVERSION >= 0x5004000)
+#define croak_sv(sv) croak("%" SVf, SVfARG(sv))
+#else
+#define croak_sv(sv) croak("%s", SvPV_nolen(sv))
 #endif
 #endif
 
 #ifndef die_sv
 #if defined(NEED_die_sv)
-static OP * DPPP_(my_die_sv)(pTHX_ SV * baseex);
+static OP *DPPP_(my_die_sv)(pTHX_ SV *baseex);
 static
 #else
-extern OP * DPPP_(my_die_sv)(pTHX_ SV * baseex);
+extern OP *DPPP_(my_die_sv)(pTHX_ SV *baseex);
 #endif
 
 #if defined(NEED_die_sv) || defined(NEED_die_sv_GLOBAL)
 
 #ifdef die_sv
-#  undef die_sv
+#undef die_sv
 #endif
 #define die_sv(a) DPPP_(my_die_sv)(aTHX_ a)
 #define Perl_die_sv DPPP_(my_die_sv)
 
-OP *
-DPPP_(my_die_sv)(pTHX_ SV *baseex)
+    OP *DPPP_(my_die_sv)(pTHX_ SV *baseex)
 {
     croak_sv(baseex);
     return (OP *)NULL;
@@ -7561,36 +7582,34 @@ DPPP_(my_die_sv)(pTHX_ SV *baseex)
 
 #ifndef warn_sv
 #if (PERL_BCDVERSION >= 0x5004000)
-#  define warn_sv(sv) warn("%" SVf, SVfARG(sv))
+#define warn_sv(sv) warn("%" SVf, SVfARG(sv))
 #else
-#  define warn_sv(sv) warn("%s", SvPV_nolen(sv))
+#define warn_sv(sv) warn("%s", SvPV_nolen(sv))
 #endif
 #endif
 
-#if ! defined vmess && (PERL_BCDVERSION >= 0x5004000)
-#  if defined(NEED_vmess)
-static SV * DPPP_(my_vmess)(pTHX_ const char * pat, va_list * args);
+#if !defined vmess && (PERL_BCDVERSION >= 0x5004000)
+#if defined(NEED_vmess)
+static SV *DPPP_(my_vmess)(pTHX_ const char *pat, va_list *args);
 static
 #else
-extern SV * DPPP_(my_vmess)(pTHX_ const char * pat, va_list * args);
+extern SV *DPPP_(my_vmess)(pTHX_ const char *pat, va_list *args);
 #endif
 
 #if defined(NEED_vmess) || defined(NEED_vmess_GLOBAL)
 
 #ifdef vmess
-#  undef vmess
+#undef vmess
 #endif
-#define vmess(a,b) DPPP_(my_vmess)(aTHX_ a,b)
+#define vmess(a, b) DPPP_(my_vmess)(aTHX_ a, b)
 #define Perl_vmess DPPP_(my_vmess)
 
-
-SV*
-DPPP_(my_vmess)(pTHX_ const char* pat, va_list* args)
+    SV *DPPP_(my_vmess)(pTHX_ const char *pat, va_list *args)
 {
     mess(pat, args);
     return PL_mess_sv;
 }
-#  endif
+#endif
 #endif
 
 #if (PERL_BCDVERSION < 0x5006000) && (PERL_BCDVERSION >= 0x5004000)
@@ -7599,10 +7618,10 @@ DPPP_(my_vmess)(pTHX_ const char* pat, va_list* args)
 
 #if !defined(mess_nocontext) && !defined(Perl_mess_nocontext) && (PERL_BCDVERSION >= 0x5004000)
 #if defined(NEED_mess_nocontext)
-static SV * DPPP_(my_mess_nocontext)(const char * pat, ...);
+static SV *DPPP_(my_mess_nocontext)(const char *pat, ...);
 static
 #else
-extern SV * DPPP_(my_mess_nocontext)(const char * pat, ...);
+extern SV *DPPP_(my_mess_nocontext)(const char *pat, ...);
 #endif
 
 #if defined(NEED_mess_nocontext) || defined(NEED_mess_nocontext_GLOBAL)
@@ -7610,8 +7629,7 @@ extern SV * DPPP_(my_mess_nocontext)(const char * pat, ...);
 #define mess_nocontext DPPP_(my_mess_nocontext)
 #define Perl_mess_nocontext DPPP_(my_mess_nocontext)
 
-SV*
-DPPP_(my_mess_nocontext)(const char* pat, ...)
+    SV *DPPP_(my_mess_nocontext)(const char *pat, ...)
 {
     dTHX;
     SV *sv;
@@ -7626,18 +7644,17 @@ DPPP_(my_mess_nocontext)(const char* pat, ...)
 
 #ifndef mess
 #if defined(NEED_mess)
-static SV * DPPP_(my_mess)(pTHX_ const char * pat, ...);
+static SV *DPPP_(my_mess)(pTHX_ const char *pat, ...);
 static
 #else
-extern SV * DPPP_(my_mess)(pTHX_ const char * pat, ...);
+extern SV *DPPP_(my_mess)(pTHX_ const char *pat, ...);
 #endif
 
 #if defined(NEED_mess) || defined(NEED_mess_GLOBAL)
 
 #define Perl_mess DPPP_(my_mess)
 
-SV*
-DPPP_(my_mess)(pTHX_ const char* pat, ...)
+    SV *DPPP_(my_mess)(pTHX_ const char *pat, ...)
 {
     SV *sv;
     va_list args;
@@ -7654,29 +7671,28 @@ DPPP_(my_mess)(pTHX_ const char* pat, ...)
 #endif
 #endif
 
-#if ! defined mess_sv && (PERL_BCDVERSION >= 0x5004000)
+#if !defined mess_sv && (PERL_BCDVERSION >= 0x5004000)
 #if defined(NEED_mess_sv)
-static SV * DPPP_(my_mess_sv)(pTHX_ SV * basemsg, bool consume);
+static SV *DPPP_(my_mess_sv)(pTHX_ SV *basemsg, bool consume);
 static
 #else
-extern SV * DPPP_(my_mess_sv)(pTHX_ SV * basemsg, bool consume);
+extern SV *DPPP_(my_mess_sv)(pTHX_ SV *basemsg, bool consume);
 #endif
 
 #if defined(NEED_mess_sv) || defined(NEED_mess_sv_GLOBAL)
 
 #ifdef mess_sv
-#  undef mess_sv
+#undef mess_sv
 #endif
-#define mess_sv(a,b) DPPP_(my_mess_sv)(aTHX_ a,b)
+#define mess_sv(a, b) DPPP_(my_mess_sv)(aTHX_ a, b)
 #define Perl_mess_sv DPPP_(my_mess_sv)
 
-SV *
-DPPP_(my_mess_sv)(pTHX_ SV *basemsg, bool consume)
+    SV *DPPP_(my_mess_sv)(pTHX_ SV *basemsg, bool consume)
 {
     SV *tmp;
     SV *ret;
 
-    if (SvPOK(basemsg) && SvCUR(basemsg) && *(SvEND(basemsg)-1) == '\n') {
+    if (SvPOK(basemsg) && SvCUR(basemsg) && *(SvEND(basemsg) - 1) == '\n') {
         if (consume)
             return basemsg;
         ret = mess("");
@@ -7713,19 +7729,20 @@ DPPP_(my_mess_sv)(pTHX_ SV *basemsg, bool consume)
 #endif
 
 #ifndef croak_memory_wrap
-#if (PERL_BCDVERSION >= 0x5009002) || ( (PERL_BCDVERSION >= 0x5008006) && (PERL_BCDVERSION < 0x5009000) )
-#  define croak_memory_wrap() croak_nocontext("%s", PL_memory_wrap)
+#if (PERL_BCDVERSION >= 0x5009002) ||                                                              \
+    ((PERL_BCDVERSION >= 0x5008006) && (PERL_BCDVERSION < 0x5009000))
+#define croak_memory_wrap() croak_nocontext("%s", PL_memory_wrap)
 #else
-#  define croak_memory_wrap() croak_nocontext("panic: memory wrap")
+#define croak_memory_wrap() croak_nocontext("panic: memory wrap")
 #endif
 #endif
 
 #ifndef croak_xs_usage
 #if defined(NEED_croak_xs_usage)
-static void DPPP_(my_croak_xs_usage)(const CV * const cv, const char * const params);
+static void DPPP_(my_croak_xs_usage)(const CV *const cv, const char *const params);
 static
 #else
-extern void DPPP_(my_croak_xs_usage)(const CV * const cv, const char * const params);
+extern void DPPP_(my_croak_xs_usage)(const CV *const cv, const char *const params);
 #endif
 
 #if defined(NEED_croak_xs_usage) || defined(NEED_croak_xs_usage_GLOBAL)
@@ -7733,10 +7750,7 @@ extern void DPPP_(my_croak_xs_usage)(const CV * const cv, const char * const par
 #define croak_xs_usage DPPP_(my_croak_xs_usage)
 #define Perl_croak_xs_usage DPPP_(my_croak_xs_usage)
 
-
-
-void
-DPPP_(my_croak_xs_usage)(const CV *const cv, const char *const params)
+    void DPPP_(my_croak_xs_usage)(const CV *const cv, const char *const params)
 {
     dTHX;
     const GV *const gv = CvGV(cv);
@@ -7744,7 +7758,8 @@ DPPP_(my_croak_xs_usage)(const CV *const cv, const char *const params)
 #ifdef PERL_ARGS_ASSERT_CROAK_XS_USAGE
     PERL_ARGS_ASSERT_CROAK_XS_USAGE;
 #else
-     assert(cv); assert(params);
+    assert(cv);
+    assert(params);
 #endif
 
     if (gv) {
@@ -7764,153 +7779,198 @@ DPPP_(my_croak_xs_usage)(const CV *const cv, const char *const params)
 #endif
 #endif
 #ifndef mPUSHs
-#  define mPUSHs(s)                      PUSHs(sv_2mortal(s))
+#define mPUSHs(s) PUSHs(sv_2mortal(s))
 #endif
 
 #ifndef PUSHmortal
-#  define PUSHmortal                     PUSHs(sv_newmortal())
+#define PUSHmortal PUSHs(sv_newmortal())
 #endif
 
 #ifndef mPUSHp
-#  define mPUSHp(p,l)                    sv_setpvn(PUSHmortal, (p), (l))
+#define mPUSHp(p, l) sv_setpvn(PUSHmortal, (p), (l))
 #endif
 
 #ifndef mPUSHn
-#  define mPUSHn(n)                      sv_setnv(PUSHmortal, (NV)(n))
+#define mPUSHn(n) sv_setnv(PUSHmortal, (NV)(n))
 #endif
 
 #ifndef mPUSHi
-#  define mPUSHi(i)                      sv_setiv(PUSHmortal, (IV)(i))
+#define mPUSHi(i) sv_setiv(PUSHmortal, (IV)(i))
 #endif
 
 #ifndef mPUSHu
-#  define mPUSHu(u)                      sv_setuv(PUSHmortal, (UV)(u))
+#define mPUSHu(u) sv_setuv(PUSHmortal, (UV)(u))
 #endif
 #ifndef mXPUSHs
-#  define mXPUSHs(s)                     XPUSHs(sv_2mortal(s))
+#define mXPUSHs(s) XPUSHs(sv_2mortal(s))
 #endif
 
 #ifndef XPUSHmortal
-#  define XPUSHmortal                    XPUSHs(sv_newmortal())
+#define XPUSHmortal XPUSHs(sv_newmortal())
 #endif
 
 #ifndef mXPUSHp
-#  define mXPUSHp(p,l)                   STMT_START { EXTEND(sp,1); sv_setpvn(PUSHmortal, (p), (l)); } STMT_END
+#define mXPUSHp(p, l)                                                                              \
+    STMT_START                                                                                     \
+    {                                                                                              \
+        EXTEND(sp, 1);                                                                             \
+        sv_setpvn(PUSHmortal, (p), (l));                                                           \
+    }                                                                                              \
+    STMT_END
 #endif
 
 #ifndef mXPUSHn
-#  define mXPUSHn(n)                     STMT_START { EXTEND(sp,1); sv_setnv(PUSHmortal, (NV)(n)); } STMT_END
+#define mXPUSHn(n)                                                                                 \
+    STMT_START                                                                                     \
+    {                                                                                              \
+        EXTEND(sp, 1);                                                                             \
+        sv_setnv(PUSHmortal, (NV)(n));                                                             \
+    }                                                                                              \
+    STMT_END
 #endif
 
 #ifndef mXPUSHi
-#  define mXPUSHi(i)                     STMT_START { EXTEND(sp,1); sv_setiv(PUSHmortal, (IV)(i)); } STMT_END
+#define mXPUSHi(i)                                                                                 \
+    STMT_START                                                                                     \
+    {                                                                                              \
+        EXTEND(sp, 1);                                                                             \
+        sv_setiv(PUSHmortal, (IV)(i));                                                             \
+    }                                                                                              \
+    STMT_END
 #endif
 
 #ifndef mXPUSHu
-#  define mXPUSHu(u)                     STMT_START { EXTEND(sp,1); sv_setuv(PUSHmortal, (UV)(u)); } STMT_END
+#define mXPUSHu(u)                                                                                 \
+    STMT_START                                                                                     \
+    {                                                                                              \
+        EXTEND(sp, 1);                                                                             \
+        sv_setuv(PUSHmortal, (UV)(u));                                                             \
+    }                                                                                              \
+    STMT_END
 #endif
 
 /* Replace: 1 */
 #ifndef call_sv
-#  define call_sv                        perl_call_sv
+#define call_sv perl_call_sv
 #endif
 
 #ifndef call_pv
-#  define call_pv                        perl_call_pv
+#define call_pv perl_call_pv
 #endif
 
 #ifndef call_argv
-#  define call_argv                      perl_call_argv
+#define call_argv perl_call_argv
 #endif
 
 #ifndef call_method
-#  define call_method                    perl_call_method
+#define call_method perl_call_method
 #endif
 #ifndef eval_sv
-#  define eval_sv                        perl_eval_sv
+#define eval_sv perl_eval_sv
 #endif
 
 /* Replace: 0 */
 #ifndef PERL_LOADMOD_DENY
-#  define PERL_LOADMOD_DENY              0x1
+#define PERL_LOADMOD_DENY 0x1
 #endif
 
 #ifndef PERL_LOADMOD_NOIMPORT
-#  define PERL_LOADMOD_NOIMPORT          0x2
+#define PERL_LOADMOD_NOIMPORT 0x2
 #endif
 
 #ifndef PERL_LOADMOD_IMPORT_OPS
-#  define PERL_LOADMOD_IMPORT_OPS        0x4
+#define PERL_LOADMOD_IMPORT_OPS 0x4
 #endif
 
 #if defined(__GNUC__) && !defined(PERL_GCC_BRACE_GROUPS_FORBIDDEN)
-# define D_PPP_CROAK_IF_ERROR(cond) ({ SV *_errsv; ((cond) && (_errsv = ERRSV) && (SvROK(_errsv) || SvTRUE(_errsv)) && (croak_sv(_errsv), 1)); })
+#define D_PPP_CROAK_IF_ERROR(cond)                                                                 \
+    ({                                                                                             \
+        SV *_errsv;                                                                                \
+        ((cond) && (_errsv = ERRSV) && (SvROK(_errsv) || SvTRUE(_errsv)) &&                        \
+         (croak_sv(_errsv), 1));                                                                   \
+    })
 #else
-# define D_PPP_CROAK_IF_ERROR(cond) ((cond) && (SvROK(ERRSV) || SvTRUE(ERRSV)) && (croak_sv(ERRSV), 1))
+#define D_PPP_CROAK_IF_ERROR(cond)                                                                 \
+    ((cond) && (SvROK(ERRSV) || SvTRUE(ERRSV)) && (croak_sv(ERRSV), 1))
 #endif
 
 #ifndef G_METHOD
-# define G_METHOD               64
-# ifdef call_sv
-#  undef call_sv
-# endif
-# if (PERL_BCDVERSION < 0x5006000)
-#  define call_sv(sv, flags)  ((flags) & G_METHOD ? perl_call_method((char *) SvPV_nolen_const(sv), \
-                                (flags) & ~G_METHOD) : perl_call_sv(sv, flags))
-# else
-#  define call_sv(sv, flags)  ((flags) & G_METHOD ? Perl_call_method(aTHX_ (char *) SvPV_nolen_const(sv), \
-                                (flags) & ~G_METHOD) : Perl_call_sv(aTHX_ sv, flags))
-# endif
+#define G_METHOD 64
+#ifdef call_sv
+#undef call_sv
+#endif
+#if (PERL_BCDVERSION < 0x5006000)
+#define call_sv(sv, flags)                                                                         \
+    ((flags) & G_METHOD ? perl_call_method((char *)SvPV_nolen_const(sv), (flags) & ~G_METHOD)      \
+                        : perl_call_sv(sv, flags))
+#else
+#define call_sv(sv, flags)                                                                         \
+    ((flags) & G_METHOD                                                                            \
+         ? Perl_call_method(aTHX_(char *) SvPV_nolen_const(sv), (flags) & ~G_METHOD)               \
+         : Perl_call_sv(aTHX_ sv, flags))
+#endif
 #endif
 
 #ifndef G_RETHROW
-# define G_RETHROW 8192
-# ifdef eval_sv
-#  undef eval_sv
-# endif
-# if defined(__GNUC__) && !defined(PERL_GCC_BRACE_GROUPS_FORBIDDEN)
-#  define eval_sv(sv, flags) ({ I32 _flags = (flags); I32 _ret = Perl_eval_sv(aTHX_ sv, (_flags & ~G_RETHROW)); D_PPP_CROAK_IF_ERROR(_flags & G_RETHROW); _ret; })
-# else
-#  define eval_sv(sv, flags) ((PL_na = Perl_eval_sv(aTHX_ sv, ((flags) & ~G_RETHROW))), D_PPP_CROAK_IF_ERROR((flags) & G_RETHROW), (I32)PL_na)
-# endif
+#define G_RETHROW 8192
+#ifdef eval_sv
+#undef eval_sv
+#endif
+#if defined(__GNUC__) && !defined(PERL_GCC_BRACE_GROUPS_FORBIDDEN)
+#define eval_sv(sv, flags)                                                                         \
+    ({                                                                                             \
+        I32 _flags = (flags);                                                                      \
+        I32 _ret = Perl_eval_sv(aTHX_ sv, (_flags & ~G_RETHROW));                                  \
+        D_PPP_CROAK_IF_ERROR(_flags & G_RETHROW);                                                  \
+        _ret;                                                                                      \
+    })
+#else
+#define eval_sv(sv, flags)                                                                         \
+    ((PL_na = Perl_eval_sv(aTHX_ sv, ((flags) & ~G_RETHROW))),                                     \
+     D_PPP_CROAK_IF_ERROR((flags) & G_RETHROW), (I32)PL_na)
+#endif
 #endif
 
 /* Older Perl versions have broken croak_on_error=1 */
 #if (PERL_BCDVERSION < 0x5031002)
-# ifdef eval_pv
-#  undef eval_pv
-#  if defined(__GNUC__) && !defined(PERL_GCC_BRACE_GROUPS_FORBIDDEN)
-#   define eval_pv(p, croak_on_error) ({ SV *_sv = Perl_eval_pv(aTHX_ p, 0); D_PPP_CROAK_IF_ERROR(croak_on_error); _sv; })
-#  else
-#   define eval_pv(p, croak_on_error) ((PL_Sv = Perl_eval_pv(aTHX_ p, 0)), D_PPP_CROAK_IF_ERROR(croak_on_error), PL_Sv)
-#  endif
-# endif
+#ifdef eval_pv
+#undef eval_pv
+#if defined(__GNUC__) && !defined(PERL_GCC_BRACE_GROUPS_FORBIDDEN)
+#define eval_pv(p, croak_on_error)                                                                 \
+    ({                                                                                             \
+        SV *_sv = Perl_eval_pv(aTHX_ p, 0);                                                        \
+        D_PPP_CROAK_IF_ERROR(croak_on_error);                                                      \
+        _sv;                                                                                       \
+    })
+#else
+#define eval_pv(p, croak_on_error)                                                                 \
+    ((PL_Sv = Perl_eval_pv(aTHX_ p, 0)), D_PPP_CROAK_IF_ERROR(croak_on_error), PL_Sv)
+#endif
+#endif
 #endif
 
 /* Replace perl_eval_pv with eval_pv */
 
 #ifndef eval_pv
 #if defined(NEED_eval_pv)
-static SV * DPPP_(my_eval_pv)(const char * p, I32 croak_on_error);
+static SV *DPPP_(my_eval_pv)(const char *p, I32 croak_on_error);
 static
 #else
-extern SV * DPPP_(my_eval_pv)(const char * p, I32 croak_on_error);
+extern SV *DPPP_(my_eval_pv)(const char *p, I32 croak_on_error);
 #endif
 
 #if defined(NEED_eval_pv) || defined(NEED_eval_pv_GLOBAL)
 
 #ifdef eval_pv
-#  undef eval_pv
+#undef eval_pv
 #endif
-#define eval_pv(a,b) DPPP_(my_eval_pv)(aTHX_ a,b)
+#define eval_pv(a, b) DPPP_(my_eval_pv)(aTHX_ a, b)
 #define Perl_eval_pv DPPP_(my_eval_pv)
 
-
-SV*
-DPPP_(my_eval_pv)(const char *p, I32 croak_on_error)
+    SV *DPPP_(my_eval_pv)(const char *p, I32 croak_on_error)
 {
     dSP;
-    SV* sv = newSVpv(p, 0);
+    SV *sv = newSVpv(p, 0);
 
     PUSHMARK(sp);
     eval_sv(sv, G_SCALAR);
@@ -7928,61 +7988,56 @@ DPPP_(my_eval_pv)(const char *p, I32 croak_on_error)
 #endif
 #endif
 
-#if ! defined(vload_module) && defined(start_subparse)
+#if !defined(vload_module) && defined(start_subparse)
 #if defined(NEED_vload_module)
-static void DPPP_(my_vload_module)(U32 flags, SV * name, SV * ver, va_list * args);
+static void DPPP_(my_vload_module)(U32 flags, SV *name, SV *ver, va_list *args);
 static
 #else
-extern void DPPP_(my_vload_module)(U32 flags, SV * name, SV * ver, va_list * args);
+extern void DPPP_(my_vload_module)(U32 flags, SV *name, SV *ver, va_list *args);
 #endif
 
 #if defined(NEED_vload_module) || defined(NEED_vload_module_GLOBAL)
 
 #ifdef vload_module
-#  undef vload_module
+#undef vload_module
 #endif
-#define vload_module(a,b,c,d) DPPP_(my_vload_module)(aTHX_ a,b,c,d)
+#define vload_module(a, b, c, d) DPPP_(my_vload_module)(aTHX_ a, b, c, d)
 #define Perl_vload_module DPPP_(my_vload_module)
 
-
-void
-DPPP_(my_vload_module)(U32 flags, SV *name, SV *ver, va_list *args)
+    void DPPP_(my_vload_module)(U32 flags, SV *name, SV *ver, va_list *args)
 {
     dTHR;
     dVAR;
     OP *veop, *imop;
 
-    OP * const modname = newSVOP(OP_CONST, 0, name);
+    OP *const modname = newSVOP(OP_CONST, 0, name);
     /* 5.005 has a somewhat hacky force_normal that doesn't croak on
        SvREADONLY() if PL_compling is true. Current perls take care in
        ck_require() to correctly turn off SvREADONLY before calling
        force_normal_flags(). This seems a better fix than fudging PL_compling
      */
-    SvREADONLY_off(((SVOP*)modname)->op_sv);
+    SvREADONLY_off(((SVOP *)modname)->op_sv);
     modname->op_private |= OPpCONST_BARE;
     if (ver) {
         veop = newSVOP(OP_CONST, 0, ver);
-    }
-    else
+    } else
         veop = NULL;
     if (flags & PERL_LOADMOD_NOIMPORT) {
         imop = sawparens(newNULLLIST());
-    }
-    else if (flags & PERL_LOADMOD_IMPORT_OPS) {
-        imop = va_arg(*args, OP*);
-    }
-    else {
+    } else if (flags & PERL_LOADMOD_IMPORT_OPS) {
+        imop = va_arg(*args, OP *);
+    } else {
         SV *sv;
         imop = NULL;
-        sv = va_arg(*args, SV*);
+        sv = va_arg(*args, SV *);
         while (sv) {
             imop = append_elem(OP_LIST, imop, newSVOP(OP_CONST, 0, sv));
-            sv = va_arg(*args, SV*);
+            sv = va_arg(*args, SV *);
         }
     }
     {
         const line_t ocopline = PL_copline;
-        COP * const ocurcop = PL_curcop;
+        COP *const ocurcop = PL_curcop;
         const int oexpect = PL_expect;
 
         utilize(!(flags & PERL_LOADMOD_DENY), start_subparse(FALSE, 0),
@@ -8001,23 +8056,21 @@ DPPP_(my_vload_module)(U32 flags, SV *name, SV *ver, va_list *args)
 
 #ifndef load_module
 #if defined(NEED_load_module)
-static void DPPP_(my_load_module)(U32 flags, SV * name, SV * ver, ...);
+static void DPPP_(my_load_module)(U32 flags, SV *name, SV *ver, ...);
 static
 #else
-extern void DPPP_(my_load_module)(U32 flags, SV * name, SV * ver, ...);
+extern void DPPP_(my_load_module)(U32 flags, SV *name, SV *ver, ...);
 #endif
 
 #if defined(NEED_load_module) || defined(NEED_load_module_GLOBAL)
 
 #ifdef load_module
-#  undef load_module
+#undef load_module
 #endif
 #define load_module DPPP_(my_load_module)
 #define Perl_load_module DPPP_(my_load_module)
 
-
-void
-DPPP_(my_load_module)(U32 flags, SV *name, SV *ver, ...)
+    void DPPP_(my_load_module)(U32 flags, SV *name, SV *ver, ...)
 {
     va_list args;
     va_start(args, ver);
@@ -8028,14 +8081,19 @@ DPPP_(my_load_module)(U32 flags, SV *name, SV *ver, ...)
 #endif
 #endif
 #ifndef newRV_inc
-#  define newRV_inc(sv)                  newRV(sv)   /* Replace */
+#define newRV_inc(sv) newRV(sv) /* Replace */
 #endif
 
 #ifndef newRV_noinc
 #if defined(__GNUC__) && !defined(PERL_GCC_BRACE_GROUPS_FORBIDDEN)
-#  define newRV_noinc(sv) ({ SV *_sv = (SV *)newRV((sv)); SvREFCNT_dec((sv)); _sv; })
+#define newRV_noinc(sv)                                                                            \
+    ({                                                                                             \
+        SV *_sv = (SV *)newRV((sv));                                                               \
+        SvREFCNT_dec((sv));                                                                        \
+        _sv;                                                                                       \
+    })
 #else
-#  define newRV_noinc(sv) ((PL_Sv = (SV *)newRV((sv))), SvREFCNT_dec((sv)), PL_Sv)
+#define newRV_noinc(sv) ((PL_Sv = (SV *)newRV((sv))), SvREFCNT_dec((sv)), PL_Sv)
 #endif
 #endif
 
@@ -8058,8 +8116,8 @@ DPPP_(my_load_module)(U32 flags, SV *name, SV *ver, ...)
  *    access MY_CXT.
  */
 
-#if defined(MULTIPLICITY) || defined(PERL_OBJECT) || \
-    defined(PERL_CAPI)    || defined(PERL_IMPLICIT_CONTEXT)
+#if defined(MULTIPLICITY) || defined(PERL_OBJECT) || defined(PERL_CAPI) ||                         \
+    defined(PERL_IMPLICIT_CONTEXT)
 
 #ifndef START_MY_CXT
 
@@ -8070,65 +8128,62 @@ DPPP_(my_load_module)(U32 flags, SV *name, SV *ver, ...)
 
 #if (PERL_BCDVERSION < 0x5004068)
 /* Fetches the SV that keeps the per-interpreter data. */
-#define dMY_CXT_SV \
-        SV *my_cxt_sv = get_sv(MY_CXT_KEY, FALSE)
+#define dMY_CXT_SV SV *my_cxt_sv = get_sv(MY_CXT_KEY, FALSE)
 #else /* >= perl5.004_68 */
-#define dMY_CXT_SV \
-        SV *my_cxt_sv = *hv_fetch(PL_modglobal, MY_CXT_KEY,             \
-                                  sizeof(MY_CXT_KEY)-1, TRUE)
+#define dMY_CXT_SV SV *my_cxt_sv = *hv_fetch(PL_modglobal, MY_CXT_KEY, sizeof(MY_CXT_KEY) - 1, TRUE)
 #endif /* < perl5.004_68 */
 
 /* This declaration should be used within all functions that use the
  * interpreter-local data. */
-#define dMY_CXT \
-        dMY_CXT_SV;                                                     \
-        my_cxt_t *my_cxtp = INT2PTR(my_cxt_t*,SvUV(my_cxt_sv))
+#define dMY_CXT                                                                                    \
+    dMY_CXT_SV;                                                                                    \
+    my_cxt_t *my_cxtp = INT2PTR(my_cxt_t *, SvUV(my_cxt_sv))
 
 /* Creates and zeroes the per-interpreter data.
  * (We allocate my_cxtp in a Perl SV so that it will be released when
  * the interpreter goes away.) */
-#define MY_CXT_INIT \
-        dMY_CXT_SV;                                                     \
-        /* newSV() allocates one more than needed */                    \
-        my_cxt_t *my_cxtp = (my_cxt_t*)SvPVX(newSV(sizeof(my_cxt_t)-1));\
-        Zero(my_cxtp, 1, my_cxt_t);                                     \
-        sv_setuv(my_cxt_sv, PTR2UV(my_cxtp))
+#define MY_CXT_INIT                                                                                \
+    dMY_CXT_SV;                                                                                    \
+    /* newSV() allocates one more than needed */                                                   \
+    my_cxt_t *my_cxtp = (my_cxt_t *)SvPVX(newSV(sizeof(my_cxt_t) - 1));                            \
+    Zero(my_cxtp, 1, my_cxt_t);                                                                    \
+    sv_setuv(my_cxt_sv, PTR2UV(my_cxtp))
 
 /* This macro must be used to access members of the my_cxt_t structure.
  * e.g. MYCXT.some_data */
-#define MY_CXT          (*my_cxtp)
+#define MY_CXT (*my_cxtp)
 
 /* Judicious use of these macros can reduce the number of times dMY_CXT
  * is used.  Use is similar to pTHX, aTHX etc. */
-#define pMY_CXT         my_cxt_t *my_cxtp
-#define pMY_CXT_        pMY_CXT,
-#define _pMY_CXT        ,pMY_CXT
-#define aMY_CXT         my_cxtp
-#define aMY_CXT_        aMY_CXT,
-#define _aMY_CXT        ,aMY_CXT
+#define pMY_CXT my_cxt_t *my_cxtp
+#define pMY_CXT_ pMY_CXT,
+#define _pMY_CXT , pMY_CXT
+#define aMY_CXT my_cxtp
+#define aMY_CXT_ aMY_CXT,
+#define _aMY_CXT , aMY_CXT
 
 #endif /* START_MY_CXT */
 
 #ifndef MY_CXT_CLONE
 /* Clones the per-interpreter data. */
-#define MY_CXT_CLONE \
-        dMY_CXT_SV;                                                     \
-        my_cxt_t *my_cxtp = (my_cxt_t*)SvPVX(newSV(sizeof(my_cxt_t)-1));\
-        Copy(INT2PTR(my_cxt_t*, SvUV(my_cxt_sv)), my_cxtp, 1, my_cxt_t);\
-        sv_setuv(my_cxt_sv, PTR2UV(my_cxtp))
+#define MY_CXT_CLONE                                                                               \
+    dMY_CXT_SV;                                                                                    \
+    my_cxt_t *my_cxtp = (my_cxt_t *)SvPVX(newSV(sizeof(my_cxt_t) - 1));                            \
+    Copy(INT2PTR(my_cxt_t *, SvUV(my_cxt_sv)), my_cxtp, 1, my_cxt_t);                              \
+    sv_setuv(my_cxt_sv, PTR2UV(my_cxtp))
 #endif
 
 #else /* single interpreter */
 
 #ifndef START_MY_CXT
 
-#define START_MY_CXT    static my_cxt_t my_cxt;
-#define dMY_CXT_SV      dNOOP
-#define dMY_CXT         dNOOP
-#define MY_CXT_INIT     NOOP
-#define MY_CXT          my_cxt
+#define START_MY_CXT static my_cxt_t my_cxt;
+#define dMY_CXT_SV dNOOP
+#define dMY_CXT dNOOP
+#define MY_CXT_INIT NOOP
+#define MY_CXT my_cxt
 
-#define pMY_CXT         void
+#define pMY_CXT void
 #define pMY_CXT_
 #define _pMY_CXT
 #define aMY_CXT
@@ -8138,214 +8193,258 @@ DPPP_(my_load_module)(U32 flags, SV *name, SV *ver, ...)
 #endif /* START_MY_CXT */
 
 #ifndef MY_CXT_CLONE
-#define MY_CXT_CLONE    NOOP
+#define MY_CXT_CLONE NOOP
 #endif
 
 #endif
 
 #ifndef SvREFCNT_inc
-#  ifdef PERL_USE_GCC_BRACE_GROUPS
-#    define SvREFCNT_inc(sv)            \
-      ({                                \
-          SV * const _sv = (SV*)(sv);   \
-          if (_sv)                      \
-               (SvREFCNT(_sv))++;       \
-          _sv;                          \
-      })
-#  else
-#    define SvREFCNT_inc(sv)    \
-          ((PL_Sv=(SV*)(sv)) ? (++(SvREFCNT(PL_Sv)),PL_Sv) : NULL)
-#  endif
+#ifdef PERL_USE_GCC_BRACE_GROUPS
+#define SvREFCNT_inc(sv)                                                                           \
+    ({                                                                                             \
+        SV *const _sv = (SV *)(sv);                                                                \
+        if (_sv)                                                                                   \
+            (SvREFCNT(_sv))++;                                                                     \
+        _sv;                                                                                       \
+    })
+#else
+#define SvREFCNT_inc(sv) ((PL_Sv = (SV *)(sv)) ? (++(SvREFCNT(PL_Sv)), PL_Sv) : NULL)
+#endif
 #endif
 
 #ifndef SvREFCNT_inc_simple
-#  ifdef PERL_USE_GCC_BRACE_GROUPS
-#    define SvREFCNT_inc_simple(sv)     \
-      ({                                        \
-          if (sv)                               \
-               (SvREFCNT(sv))++;                \
-          (SV *)(sv);                           \
-      })
-#  else
-#    define SvREFCNT_inc_simple(sv) \
-          ((sv) ? (SvREFCNT(sv)++,(SV*)(sv)) : NULL)
-#  endif
+#ifdef PERL_USE_GCC_BRACE_GROUPS
+#define SvREFCNT_inc_simple(sv)                                                                    \
+    ({                                                                                             \
+        if (sv)                                                                                    \
+            (SvREFCNT(sv))++;                                                                      \
+        (SV *)(sv);                                                                                \
+    })
+#else
+#define SvREFCNT_inc_simple(sv) ((sv) ? (SvREFCNT(sv)++, (SV *)(sv)) : NULL)
+#endif
 #endif
 
 #ifndef SvREFCNT_inc_NN
-#  ifdef PERL_USE_GCC_BRACE_GROUPS
-#    define SvREFCNT_inc_NN(sv)         \
-      ({                                        \
-          SV * const _sv = (SV*)(sv);   \
-          SvREFCNT(_sv)++;              \
-          _sv;                          \
-      })
-#  else
-#    define SvREFCNT_inc_NN(sv) \
-          (PL_Sv=(SV*)(sv),++(SvREFCNT(PL_Sv)),PL_Sv)
-#  endif
+#ifdef PERL_USE_GCC_BRACE_GROUPS
+#define SvREFCNT_inc_NN(sv)                                                                        \
+    ({                                                                                             \
+        SV *const _sv = (SV *)(sv);                                                                \
+        SvREFCNT(_sv)++;                                                                           \
+        _sv;                                                                                       \
+    })
+#else
+#define SvREFCNT_inc_NN(sv) (PL_Sv = (SV *)(sv), ++(SvREFCNT(PL_Sv)), PL_Sv)
+#endif
 #endif
 
 #ifndef SvREFCNT_inc_void
-#  ifdef PERL_USE_GCC_BRACE_GROUPS
-#    define SvREFCNT_inc_void(sv)               \
-      ({                                        \
-          SV * const _sv = (SV*)(sv);   \
-          if (_sv)                      \
-              (void)(SvREFCNT(_sv)++);  \
-      })
-#  else
-#    define SvREFCNT_inc_void(sv) \
-          (void)((PL_Sv=(SV*)(sv)) ? ++(SvREFCNT(PL_Sv)) : 0)
-#  endif
+#ifdef PERL_USE_GCC_BRACE_GROUPS
+#define SvREFCNT_inc_void(sv)                                                                      \
+    ({                                                                                             \
+        SV *const _sv = (SV *)(sv);                                                                \
+        if (_sv)                                                                                   \
+            (void)(SvREFCNT(_sv)++);                                                               \
+    })
+#else
+#define SvREFCNT_inc_void(sv) (void)((PL_Sv = (SV *)(sv)) ? ++(SvREFCNT(PL_Sv)) : 0)
+#endif
 #endif
 #ifndef SvREFCNT_inc_simple_void
-#  define SvREFCNT_inc_simple_void(sv)   STMT_START { if (sv) SvREFCNT(sv)++; } STMT_END
+#define SvREFCNT_inc_simple_void(sv)                                                               \
+    STMT_START                                                                                     \
+    {                                                                                              \
+        if (sv)                                                                                    \
+            SvREFCNT(sv)++;                                                                        \
+    }                                                                                              \
+    STMT_END
 #endif
 
 #ifndef SvREFCNT_inc_simple_NN
-#  define SvREFCNT_inc_simple_NN(sv)     (++SvREFCNT(sv), (SV*)(sv))
+#define SvREFCNT_inc_simple_NN(sv) (++SvREFCNT(sv), (SV *)(sv))
 #endif
 
 #ifndef SvREFCNT_inc_void_NN
-#  define SvREFCNT_inc_void_NN(sv)       (void)(++SvREFCNT((SV*)(sv)))
+#define SvREFCNT_inc_void_NN(sv) (void)(++SvREFCNT((SV *)(sv)))
 #endif
 
 #ifndef SvREFCNT_inc_simple_void_NN
-#  define SvREFCNT_inc_simple_void_NN(sv) (void)(++SvREFCNT((SV*)(sv)))
+#define SvREFCNT_inc_simple_void_NN(sv) (void)(++SvREFCNT((SV *)(sv)))
 #endif
 
 #ifndef newSV_type
 #if defined(__GNUC__) && !defined(PERL_GCC_BRACE_GROUPS_FORBIDDEN)
-#  define newSV_type(t) ({ SV *_sv = newSV(0); sv_upgrade(_sv, (t)); _sv; })
+#define newSV_type(t)                                                                              \
+    ({                                                                                             \
+        SV *_sv = newSV(0);                                                                        \
+        sv_upgrade(_sv, (t));                                                                      \
+        _sv;                                                                                       \
+    })
 #else
-#  define newSV_type(t) ((PL_Sv = newSV(0)), sv_upgrade(PL_Sv, (t)), PL_Sv)
+#define newSV_type(t) ((PL_Sv = newSV(0)), sv_upgrade(PL_Sv, (t)), PL_Sv)
 #endif
 #endif
 
 #if (PERL_BCDVERSION < 0x5006000)
-# define D_PPP_CONSTPV_ARG(x)  ((char *) (x))
+#define D_PPP_CONSTPV_ARG(x) ((char *)(x))
 #else
-# define D_PPP_CONSTPV_ARG(x)  (x)
+#define D_PPP_CONSTPV_ARG(x) (x)
 #endif
 #ifndef newSVpvn
-#  define newSVpvn(data,len)             ((data)                                              \
-                                    ? ((len) ? newSVpv((data), (len)) : newSVpv("", 0)) \
-                                    : newSV(0))
+#define newSVpvn(data, len) ((data) ? ((len) ? newSVpv((data), (len)) : newSVpv("", 0)) : newSV(0))
 #endif
 #ifndef newSVpvn_utf8
-#  define newSVpvn_utf8(s, len, u)       newSVpvn_flags((s), (len), (u) ? SVf_UTF8 : 0)
+#define newSVpvn_utf8(s, len, u) newSVpvn_flags((s), (len), (u) ? SVf_UTF8 : 0)
 #endif
 #ifndef SVf_UTF8
-#  define SVf_UTF8                       0
+#define SVf_UTF8 0
 #endif
 
 #ifndef newSVpvn_flags
 #if defined(__GNUC__) && !defined(PERL_GCC_BRACE_GROUPS_FORBIDDEN)
-# define newSVpvn_flags(s, len, flags) ({ SV *_sv = newSVpvn(D_PPP_CONSTPV_ARG((s)), (len)); SvFLAGS(_sv) |= ((flags) & SVf_UTF8); ((flags) & SVs_TEMP) ? sv_2mortal(_sv) : _sv; })
+#define newSVpvn_flags(s, len, flags)                                                              \
+    ({                                                                                             \
+        SV *_sv = newSVpvn(D_PPP_CONSTPV_ARG((s)), (len));                                         \
+        SvFLAGS(_sv) |= ((flags) & SVf_UTF8);                                                      \
+        ((flags) & SVs_TEMP) ? sv_2mortal(_sv) : _sv;                                              \
+    })
 #else
-# define newSVpvn_flags(s, len, flags) ((PL_Sv = newSVpvn(D_PPP_CONSTPV_ARG((s)), (len))), SvFLAGS(PL_Sv) |= ((flags) & SVf_UTF8), (((flags) & SVs_TEMP) ? sv_2mortal(PL_Sv) : PL_Sv))
+#define newSVpvn_flags(s, len, flags)                                                              \
+    ((PL_Sv = newSVpvn(D_PPP_CONSTPV_ARG((s)), (len))), SvFLAGS(PL_Sv) |= ((flags) & SVf_UTF8),    \
+     (((flags) & SVs_TEMP) ? sv_2mortal(PL_Sv) : PL_Sv))
 #endif
 #endif
 
-#if ( (PERL_BCDVERSION >= 0x5007003) && (PERL_BCDVERSION < 0x5008007) ) || ( (PERL_BCDVERSION >= 0x5009000) && (PERL_BCDVERSION < 0x5009002) )
+#if ((PERL_BCDVERSION >= 0x5007003) && (PERL_BCDVERSION < 0x5008007)) ||                           \
+    ((PERL_BCDVERSION >= 0x5009000) && (PERL_BCDVERSION < 0x5009002))
 #undef sv_setsv_flags
 #define SV_NOSTEAL 16
-#define sv_setsv_flags(dstr, sstr, flags)                                          \
-  STMT_START {                                                                     \
-    if (((flags) & SV_NOSTEAL) && (sstr) && (SvFLAGS((SV *)(sstr)) & SVs_TEMP)) {  \
-      SvTEMP_off((SV *)(sstr));                                                    \
-      Perl_sv_setsv_flags(aTHX_ (dstr), (sstr), (flags) & ~SV_NOSTEAL);            \
-      SvTEMP_on((SV *)(sstr));                                                     \
-    } else {                                                                       \
-      Perl_sv_setsv_flags(aTHX_ (dstr), (sstr), (flags) & ~SV_NOSTEAL);            \
-    }                                                                              \
-  } STMT_END
+#define sv_setsv_flags(dstr, sstr, flags)                                                          \
+    STMT_START                                                                                     \
+    {                                                                                              \
+        if (((flags) & SV_NOSTEAL) && (sstr) && (SvFLAGS((SV *)(sstr)) & SVs_TEMP)) {              \
+            SvTEMP_off((SV *)(sstr));                                                              \
+            Perl_sv_setsv_flags(aTHX_(dstr), (sstr), (flags) & ~SV_NOSTEAL);                       \
+            SvTEMP_on((SV *)(sstr));                                                               \
+        } else {                                                                                   \
+            Perl_sv_setsv_flags(aTHX_(dstr), (sstr), (flags) & ~SV_NOSTEAL);                       \
+        }                                                                                          \
+    }                                                                                              \
+    STMT_END
 #endif
 
 #if defined(__GNUC__) && !defined(PERL_GCC_BRACE_GROUPS_FORBIDDEN)
 #ifndef newSVsv_flags
-#  define newSVsv_flags(sv, flags)       ({ SV *_sv = newSV(0); sv_setsv_flags(_sv, (sv), (flags)); _sv; })
+#define newSVsv_flags(sv, flags)                                                                   \
+    ({                                                                                             \
+        SV *_sv = newSV(0);                                                                        \
+        sv_setsv_flags(_sv, (sv), (flags));                                                        \
+        _sv;                                                                                       \
+    })
 #endif
 
 #else
 #ifndef newSVsv_flags
-#  define newSVsv_flags(sv, flags)       ((PL_Sv = newSV(0)), sv_setsv_flags(PL_Sv, (sv), (flags)), PL_Sv)
+#define newSVsv_flags(sv, flags) ((PL_Sv = newSV(0)), sv_setsv_flags(PL_Sv, (sv), (flags)), PL_Sv)
 #endif
 
 #endif
 
 #ifdef SV_NOSTEAL
 #ifndef newSVsv_nomg
-#  define newSVsv_nomg(sv)               newSVsv_flags((sv), SV_NOSTEAL)
+#define newSVsv_nomg(sv) newSVsv_flags((sv), SV_NOSTEAL)
 #endif
 
 #endif
 
 #if (PERL_BCDVERSION >= 0x5017005)
 #ifndef sv_mortalcopy_flags
-#  define sv_mortalcopy_flags(sv, flags) Perl_sv_mortalcopy_flags(aTHX_ (sv), (flags))
+#define sv_mortalcopy_flags(sv, flags) Perl_sv_mortalcopy_flags(aTHX_(sv), (flags))
 #endif
 
 #else
 #ifndef sv_mortalcopy_flags
-#  define sv_mortalcopy_flags(sv, flags) sv_2mortal(newSVsv_flags((sv), (flags)))
+#define sv_mortalcopy_flags(sv, flags) sv_2mortal(newSVsv_flags((sv), (flags)))
 #endif
 
 #endif
 #ifndef SvMAGIC_set
-#  define SvMAGIC_set(sv, val)           \
-                STMT_START { assert(SvTYPE(sv) >= SVt_PVMG); \
-                (((XPVMG*) SvANY(sv))->xmg_magic = (val)); } STMT_END
+#define SvMAGIC_set(sv, val)                                                                       \
+    STMT_START                                                                                     \
+    {                                                                                              \
+        assert(SvTYPE(sv) >= SVt_PVMG);                                                            \
+        (((XPVMG *)SvANY(sv))->xmg_magic = (val));                                                 \
+    }                                                                                              \
+    STMT_END
 #endif
 
 #if (PERL_BCDVERSION < 0x5009003)
 #ifndef SvPVX_const
-#  define SvPVX_const(sv)                ((const char*) (0 + SvPVX(sv)))
+#define SvPVX_const(sv) ((const char *)(0 + SvPVX(sv)))
 #endif
 
 #ifndef SvPVX_mutable
-#  define SvPVX_mutable(sv)              (0 + SvPVX(sv))
+#define SvPVX_mutable(sv) (0 + SvPVX(sv))
 #endif
 #ifndef SvRV_set
-#  define SvRV_set(sv, val)              \
-                STMT_START { assert(SvTYPE(sv) >=  SVt_RV); \
-                (((XRV*) SvANY(sv))->xrv_rv = (val)); } STMT_END
+#define SvRV_set(sv, val)                                                                          \
+    STMT_START                                                                                     \
+    {                                                                                              \
+        assert(SvTYPE(sv) >= SVt_RV);                                                              \
+        (((XRV *)SvANY(sv))->xrv_rv = (val));                                                      \
+    }                                                                                              \
+    STMT_END
 #endif
 
 #else
 #ifndef SvPVX_const
-#  define SvPVX_const(sv)                ((const char*)((sv)->sv_u.svu_pv))
+#define SvPVX_const(sv) ((const char *)((sv)->sv_u.svu_pv))
 #endif
 
 #ifndef SvPVX_mutable
-#  define SvPVX_mutable(sv)              ((sv)->sv_u.svu_pv)
+#define SvPVX_mutable(sv) ((sv)->sv_u.svu_pv)
 #endif
 #ifndef SvRV_set
-#  define SvRV_set(sv, val)              \
-                STMT_START { assert(SvTYPE(sv) >=  SVt_RV); \
-                ((sv)->sv_u.svu_rv = (val)); } STMT_END
+#define SvRV_set(sv, val)                                                                          \
+    STMT_START                                                                                     \
+    {                                                                                              \
+        assert(SvTYPE(sv) >= SVt_RV);                                                              \
+        ((sv)->sv_u.svu_rv = (val));                                                               \
+    }                                                                                              \
+    STMT_END
 #endif
 
 #endif
 #ifndef SvSTASH_set
-#  define SvSTASH_set(sv, val)           \
-                STMT_START { assert(SvTYPE(sv) >= SVt_PVMG); \
-                (((XPVMG*) SvANY(sv))->xmg_stash = (val)); } STMT_END
+#define SvSTASH_set(sv, val)                                                                       \
+    STMT_START                                                                                     \
+    {                                                                                              \
+        assert(SvTYPE(sv) >= SVt_PVMG);                                                            \
+        (((XPVMG *)SvANY(sv))->xmg_stash = (val));                                                 \
+    }                                                                                              \
+    STMT_END
 #endif
 
 #if (PERL_BCDVERSION < 0x5004000)
 #ifndef SvUV_set
-#  define SvUV_set(sv, val)              \
-                STMT_START { assert(SvTYPE(sv) == SVt_IV || SvTYPE(sv) >= SVt_PVIV); \
-                (((XPVIV*) SvANY(sv))->xiv_iv = (IV) (val)); } STMT_END
+#define SvUV_set(sv, val)                                                                          \
+    STMT_START                                                                                     \
+    {                                                                                              \
+        assert(SvTYPE(sv) == SVt_IV || SvTYPE(sv) >= SVt_PVIV);                                    \
+        (((XPVIV *)SvANY(sv))->xiv_iv = (IV)(val));                                                \
+    }                                                                                              \
+    STMT_END
 #endif
 
 #else
 #ifndef SvUV_set
-#  define SvUV_set(sv, val)              \
-                STMT_START { assert(SvTYPE(sv) == SVt_IV || SvTYPE(sv) >= SVt_PVIV); \
-                (((XPVUV*) SvANY(sv))->xuv_uv = (val)); } STMT_END
+#define SvUV_set(sv, val)                                                                          \
+    STMT_START                                                                                     \
+    {                                                                                              \
+        assert(SvTYPE(sv) == SVt_IV || SvTYPE(sv) >= SVt_PVIV);                                    \
+        (((XPVUV *)SvANY(sv))->xuv_uv = (val));                                                    \
+    }                                                                                              \
+    STMT_END
 #endif
 
 #endif
@@ -8359,77 +8458,79 @@ DPPP_(my_load_module)(U32 flags, SV *name, SV *ver, ...)
 #ifndef newSVpvn_share
 
 #if defined(NEED_newSVpvn_share)
-static SV * DPPP_(my_newSVpvn_share)(pTHX_ const char * s, I32 len, U32 hash);
+static SV *DPPP_(my_newSVpvn_share)(pTHX_ const char *s, I32 len, U32 hash);
 static
 #else
-extern SV * DPPP_(my_newSVpvn_share)(pTHX_ const char * s, I32 len, U32 hash);
+extern SV *DPPP_(my_newSVpvn_share)(pTHX_ const char *s, I32 len, U32 hash);
 #endif
 
 #if defined(NEED_newSVpvn_share) || defined(NEED_newSVpvn_share_GLOBAL)
 
 #ifdef newSVpvn_share
-#  undef newSVpvn_share
+#undef newSVpvn_share
 #endif
-#define newSVpvn_share(a,b,c) DPPP_(my_newSVpvn_share)(aTHX_ a,b,c)
+#define newSVpvn_share(a, b, c) DPPP_(my_newSVpvn_share)(aTHX_ a, b, c)
 #define Perl_newSVpvn_share DPPP_(my_newSVpvn_share)
 
-
-SV *
-DPPP_(my_newSVpvn_share)(pTHX_ const char *s, I32 len, U32 hash)
+    SV *DPPP_(my_newSVpvn_share)(pTHX_ const char *s, I32 len, U32 hash)
 {
-  SV *sv;
-  if (len < 0)
-    len = -len;
-  if (!hash)
-    PERL_HASH(hash, (char*) s, len);
-  sv = newSVpvn((char *) s, len);
-  sv_upgrade(sv, SVt_PVIV);
-  SvIVX(sv) = hash;
-  SvREADONLY_on(sv);
-  SvPOK_on(sv);
-  return sv;
+    SV *sv;
+    if (len < 0)
+        len = -len;
+    if (!hash)
+        PERL_HASH(hash, (char *)s, len);
+    sv = newSVpvn((char *)s, len);
+    sv_upgrade(sv, SVt_PVIV);
+    SvIVX(sv) = hash;
+    SvREADONLY_on(sv);
+    SvPOK_on(sv);
+    return sv;
 }
 
 #endif
 
 #endif
 #ifndef SvSHARED_HASH
-#  define SvSHARED_HASH(sv)              (0 + SvUVX(sv))
+#define SvSHARED_HASH(sv) (0 + SvUVX(sv))
 #endif
 #ifndef HvNAME_get
-#  define HvNAME_get(hv)                 HvNAME(hv)
+#define HvNAME_get(hv) HvNAME(hv)
 #endif
 #ifndef HvNAMELEN_get
-#  define HvNAMELEN_get(hv)              (HvNAME_get(hv) ? (I32)strlen(HvNAME_get(hv)) : 0)
+#define HvNAMELEN_get(hv) (HvNAME_get(hv) ? (I32)strlen(HvNAME_get(hv)) : 0)
 #endif
 
-#if (PERL_BCDVERSION >= 0x5009002) && (PERL_BCDVERSION <= 0x5009003) /* 5.9.2 and 5.9.3 ignore the length param */
+#if (PERL_BCDVERSION >= 0x5009002) &&                                                              \
+    (PERL_BCDVERSION <= 0x5009003) /* 5.9.2 and 5.9.3 ignore the length param */
 #undef gv_fetchpvn_flags
 #endif
 #ifndef GV_NOADD_MASK
-#  define GV_NOADD_MASK                  0xE0
+#define GV_NOADD_MASK 0xE0
 #endif
 
 #ifndef gv_fetchpvn_flags
-#  define gv_fetchpvn_flags(name, len, flags, sv_type) gv_fetchpv(SvPVX(sv_2mortal(newSVpvn((name), (len)))), ((flags) & GV_NOADD_MASK) ? FALSE : TRUE, (I32)(sv_type))
+#define gv_fetchpvn_flags(name, len, flags, sv_type)                                               \
+    gv_fetchpv(SvPVX(sv_2mortal(newSVpvn((name), (len)))),                                         \
+               ((flags) & GV_NOADD_MASK) ? FALSE : TRUE, (I32)(sv_type))
 #endif
 #ifndef GvSVn
-#  define GvSVn(gv)                      GvSV(gv)
+#define GvSVn(gv) GvSV(gv)
 #endif
 
 #ifndef isGV_with_GP
-#  define isGV_with_GP(gv)               isGV(gv)
+#define isGV_with_GP(gv) isGV(gv)
 #endif
 
 #ifndef gv_fetchsv
-#  define gv_fetchsv(name, flags, svt)   gv_fetchpv(SvPV_nolen_const(name), flags, svt)
+#define gv_fetchsv(name, flags, svt) gv_fetchpv(SvPV_nolen_const(name), flags, svt)
 #endif
 #ifndef get_cvn_flags
-#  define get_cvn_flags(name, namelen, flags) get_cv(name, flags)
+#define get_cvn_flags(name, namelen, flags) get_cv(name, flags)
 #endif
 
 #ifndef gv_init_pvn
-#  define gv_init_pvn(gv, stash, ptr, len, flags) gv_init(gv, stash, ptr, len, flags & GV_ADDMULTI ? TRUE : FALSE)
+#define gv_init_pvn(gv, stash, ptr, len, flags)                                                    \
+    gv_init(gv, stash, ptr, len, flags &GV_ADDMULTI ? TRUE : FALSE)
 #endif
 
 /* concatenating with "" ensures that only literal strings are accepted as argument
@@ -8437,176 +8538,206 @@ DPPP_(my_newSVpvn_share)(pTHX_ const char *s, I32 len, U32 hash)
  * under some configurations might be macros
  */
 #ifndef STR_WITH_LEN
-#  define STR_WITH_LEN(s)                (s ""), (sizeof(s)-1)
+#define STR_WITH_LEN(s) (s ""), (sizeof(s) - 1)
 #endif
 #ifndef newSVpvs
-#  define newSVpvs(str)                  newSVpvn(str "", sizeof(str) - 1)
+#define newSVpvs(str) newSVpvn(str "", sizeof(str) - 1)
 #endif
 
 #ifndef newSVpvs_flags
-#  define newSVpvs_flags(str, flags)     newSVpvn_flags(str "", sizeof(str) - 1, flags)
+#define newSVpvs_flags(str, flags) newSVpvn_flags(str "", sizeof(str) - 1, flags)
 #endif
 
 #ifndef newSVpvs_share
-#  define newSVpvs_share(str)            newSVpvn_share(str "", sizeof(str) - 1, 0)
+#define newSVpvs_share(str) newSVpvn_share(str "", sizeof(str) - 1, 0)
 #endif
 
 #ifndef sv_catpvs
-#  define sv_catpvs(sv, str)             sv_catpvn(sv, str "", sizeof(str) - 1)
+#define sv_catpvs(sv, str) sv_catpvn(sv, str "", sizeof(str) - 1)
 #endif
 
 #ifndef sv_setpvs
-#  define sv_setpvs(sv, str)             sv_setpvn(sv, str "", sizeof(str) - 1)
+#define sv_setpvs(sv, str) sv_setpvn(sv, str "", sizeof(str) - 1)
 #endif
 
 #ifndef hv_fetchs
-#  define hv_fetchs(hv, key, lval)       hv_fetch(hv, key "", sizeof(key) - 1, lval)
+#define hv_fetchs(hv, key, lval) hv_fetch(hv, key "", sizeof(key) - 1, lval)
 #endif
 
 #ifndef hv_stores
-#  define hv_stores(hv, key, val)        hv_store(hv, key "", sizeof(key) - 1, val, 0)
+#define hv_stores(hv, key, val) hv_store(hv, key "", sizeof(key) - 1, val, 0)
 #endif
 #ifndef gv_fetchpvs
-#  define gv_fetchpvs(name, flags, svt)  gv_fetchpvn_flags(name "", sizeof(name) - 1, flags, svt)
+#define gv_fetchpvs(name, flags, svt) gv_fetchpvn_flags(name "", sizeof(name) - 1, flags, svt)
 #endif
 
 #ifndef gv_stashpvs
-#  define gv_stashpvs(name, flags)       gv_stashpvn(name "", sizeof(name) - 1, flags)
+#define gv_stashpvs(name, flags) gv_stashpvn(name "", sizeof(name) - 1, flags)
 #endif
 #ifndef get_cvs
-#  define get_cvs(name, flags)           get_cvn_flags(name "", sizeof(name)-1, flags)
+#define get_cvs(name, flags) get_cvn_flags(name "", sizeof(name) - 1, flags)
 #endif
 #ifndef SvGETMAGIC
-#  define SvGETMAGIC(x)                  STMT_START { if (SvGMAGICAL(x)) mg_get(x); } STMT_END
+#define SvGETMAGIC(x)                                                                              \
+    STMT_START                                                                                     \
+    {                                                                                              \
+        if (SvGMAGICAL(x))                                                                         \
+            mg_get(x);                                                                             \
+    }                                                                                              \
+    STMT_END
 #endif
 
 /* That's the best we can do... */
 #ifndef sv_catpvn_nomg
-#  define sv_catpvn_nomg                 sv_catpvn
+#define sv_catpvn_nomg sv_catpvn
 #endif
 
 #ifndef sv_catsv_nomg
-#  define sv_catsv_nomg                  sv_catsv
+#define sv_catsv_nomg sv_catsv
 #endif
 
 #ifndef sv_setsv_nomg
-#  define sv_setsv_nomg                  sv_setsv
+#define sv_setsv_nomg sv_setsv
 #endif
 
 #ifndef sv_pvn_nomg
-#  define sv_pvn_nomg                    sv_pvn
+#define sv_pvn_nomg sv_pvn
 #endif
 
 #ifdef SV_NOSTEAL
 #ifndef SvIV_nomg
-#  define SvIV_nomg(sv)                  (!SvGMAGICAL((sv)) ? SvIV((sv)) : SvIVx(sv_mortalcopy_flags((sv), SV_NOSTEAL)))
+#define SvIV_nomg(sv)                                                                              \
+    (!SvGMAGICAL((sv)) ? SvIV((sv)) : SvIVx(sv_mortalcopy_flags((sv), SV_NOSTEAL)))
 #endif
 
 #ifndef SvUV_nomg
-#  define SvUV_nomg(sv)                  (!SvGMAGICAL((sv)) ? SvUV((sv)) : SvUVx(sv_mortalcopy_flags((sv), SV_NOSTEAL)))
+#define SvUV_nomg(sv)                                                                              \
+    (!SvGMAGICAL((sv)) ? SvUV((sv)) : SvUVx(sv_mortalcopy_flags((sv), SV_NOSTEAL)))
 #endif
 
 #ifndef SvNV_nomg
-#  define SvNV_nomg(sv)                  (!SvGMAGICAL((sv)) ? SvNV((sv)) : SvNVx(sv_mortalcopy_flags((sv), SV_NOSTEAL)))
+#define SvNV_nomg(sv)                                                                              \
+    (!SvGMAGICAL((sv)) ? SvNV((sv)) : SvNVx(sv_mortalcopy_flags((sv), SV_NOSTEAL)))
 #endif
 
 #ifndef SvTRUE_nomg
-#  define SvTRUE_nomg(sv)                (!SvGMAGICAL((sv)) ? SvTRUE((sv)) : SvTRUEx(sv_mortalcopy_flags((sv), SV_NOSTEAL)))
+#define SvTRUE_nomg(sv)                                                                            \
+    (!SvGMAGICAL((sv)) ? SvTRUE((sv)) : SvTRUEx(sv_mortalcopy_flags((sv), SV_NOSTEAL)))
 #endif
 
 #endif
 
 #ifndef sv_catpv_mg
-#  define sv_catpv_mg(sv, ptr)          \
-   STMT_START {                         \
-     SV *TeMpSv = sv;                   \
-     sv_catpv(TeMpSv,ptr);              \
-     SvSETMAGIC(TeMpSv);                \
-   } STMT_END
+#define sv_catpv_mg(sv, ptr)                                                                       \
+    STMT_START                                                                                     \
+    {                                                                                              \
+        SV *TeMpSv = sv;                                                                           \
+        sv_catpv(TeMpSv, ptr);                                                                     \
+        SvSETMAGIC(TeMpSv);                                                                        \
+    }                                                                                              \
+    STMT_END
 #endif
 
 #ifndef sv_catpvn_mg
-#  define sv_catpvn_mg(sv, ptr, len)    \
-   STMT_START {                         \
-     SV *TeMpSv = sv;                   \
-     sv_catpvn(TeMpSv,ptr,len);         \
-     SvSETMAGIC(TeMpSv);                \
-   } STMT_END
+#define sv_catpvn_mg(sv, ptr, len)                                                                 \
+    STMT_START                                                                                     \
+    {                                                                                              \
+        SV *TeMpSv = sv;                                                                           \
+        sv_catpvn(TeMpSv, ptr, len);                                                               \
+        SvSETMAGIC(TeMpSv);                                                                        \
+    }                                                                                              \
+    STMT_END
 #endif
 
 #ifndef sv_catsv_mg
-#  define sv_catsv_mg(dsv, ssv)         \
-   STMT_START {                         \
-     SV *TeMpSv = dsv;                  \
-     sv_catsv(TeMpSv,ssv);              \
-     SvSETMAGIC(TeMpSv);                \
-   } STMT_END
+#define sv_catsv_mg(dsv, ssv)                                                                      \
+    STMT_START                                                                                     \
+    {                                                                                              \
+        SV *TeMpSv = dsv;                                                                          \
+        sv_catsv(TeMpSv, ssv);                                                                     \
+        SvSETMAGIC(TeMpSv);                                                                        \
+    }                                                                                              \
+    STMT_END
 #endif
 
 #ifndef sv_setiv_mg
-#  define sv_setiv_mg(sv, i)            \
-   STMT_START {                         \
-     SV *TeMpSv = sv;                   \
-     sv_setiv(TeMpSv,i);                \
-     SvSETMAGIC(TeMpSv);                \
-   } STMT_END
+#define sv_setiv_mg(sv, i)                                                                         \
+    STMT_START                                                                                     \
+    {                                                                                              \
+        SV *TeMpSv = sv;                                                                           \
+        sv_setiv(TeMpSv, i);                                                                       \
+        SvSETMAGIC(TeMpSv);                                                                        \
+    }                                                                                              \
+    STMT_END
 #endif
 
 #ifndef sv_setnv_mg
-#  define sv_setnv_mg(sv, num)          \
-   STMT_START {                         \
-     SV *TeMpSv = sv;                   \
-     sv_setnv(TeMpSv,num);              \
-     SvSETMAGIC(TeMpSv);                \
-   } STMT_END
+#define sv_setnv_mg(sv, num)                                                                       \
+    STMT_START                                                                                     \
+    {                                                                                              \
+        SV *TeMpSv = sv;                                                                           \
+        sv_setnv(TeMpSv, num);                                                                     \
+        SvSETMAGIC(TeMpSv);                                                                        \
+    }                                                                                              \
+    STMT_END
 #endif
 
 #ifndef sv_setpv_mg
-#  define sv_setpv_mg(sv, ptr)          \
-   STMT_START {                         \
-     SV *TeMpSv = sv;                   \
-     sv_setpv(TeMpSv,ptr);              \
-     SvSETMAGIC(TeMpSv);                \
-   } STMT_END
+#define sv_setpv_mg(sv, ptr)                                                                       \
+    STMT_START                                                                                     \
+    {                                                                                              \
+        SV *TeMpSv = sv;                                                                           \
+        sv_setpv(TeMpSv, ptr);                                                                     \
+        SvSETMAGIC(TeMpSv);                                                                        \
+    }                                                                                              \
+    STMT_END
 #endif
 
 #ifndef sv_setpvn_mg
-#  define sv_setpvn_mg(sv, ptr, len)    \
-   STMT_START {                         \
-     SV *TeMpSv = sv;                   \
-     sv_setpvn(TeMpSv,ptr,len);         \
-     SvSETMAGIC(TeMpSv);                \
-   } STMT_END
+#define sv_setpvn_mg(sv, ptr, len)                                                                 \
+    STMT_START                                                                                     \
+    {                                                                                              \
+        SV *TeMpSv = sv;                                                                           \
+        sv_setpvn(TeMpSv, ptr, len);                                                               \
+        SvSETMAGIC(TeMpSv);                                                                        \
+    }                                                                                              \
+    STMT_END
 #endif
 
 #ifndef sv_setsv_mg
-#  define sv_setsv_mg(dsv, ssv)         \
-   STMT_START {                         \
-     SV *TeMpSv = dsv;                  \
-     sv_setsv(TeMpSv,ssv);              \
-     SvSETMAGIC(TeMpSv);                \
-   } STMT_END
+#define sv_setsv_mg(dsv, ssv)                                                                      \
+    STMT_START                                                                                     \
+    {                                                                                              \
+        SV *TeMpSv = dsv;                                                                          \
+        sv_setsv(TeMpSv, ssv);                                                                     \
+        SvSETMAGIC(TeMpSv);                                                                        \
+    }                                                                                              \
+    STMT_END
 #endif
 
 #ifndef sv_setuv_mg
-#  define sv_setuv_mg(sv, i)            \
-   STMT_START {                         \
-     SV *TeMpSv = sv;                   \
-     sv_setuv(TeMpSv,i);                \
-     SvSETMAGIC(TeMpSv);                \
-   } STMT_END
+#define sv_setuv_mg(sv, i)                                                                         \
+    STMT_START                                                                                     \
+    {                                                                                              \
+        SV *TeMpSv = sv;                                                                           \
+        sv_setuv(TeMpSv, i);                                                                       \
+        SvSETMAGIC(TeMpSv);                                                                        \
+    }                                                                                              \
+    STMT_END
 #endif
 
 #ifndef sv_usepvn_mg
-#  define sv_usepvn_mg(sv, ptr, len)    \
-   STMT_START {                         \
-     SV *TeMpSv = sv;                   \
-     sv_usepvn(TeMpSv,ptr,len);         \
-     SvSETMAGIC(TeMpSv);                \
-   } STMT_END
+#define sv_usepvn_mg(sv, ptr, len)                                                                 \
+    STMT_START                                                                                     \
+    {                                                                                              \
+        SV *TeMpSv = sv;                                                                           \
+        sv_usepvn(TeMpSv, ptr, len);                                                               \
+        SvSETMAGIC(TeMpSv);                                                                        \
+    }                                                                                              \
+    STMT_END
 #endif
 #ifndef SvVSTRING_mg
-#  define SvVSTRING_mg(sv)               (SvMAGICAL(sv) ? mg_find(sv, PERL_MAGIC_vstring) : NULL)
+#define SvVSTRING_mg(sv) (SvMAGICAL(sv) ? mg_find(sv, PERL_MAGIC_vstring) : NULL)
 #endif
 
 /* Hint: sv_magic_portable
@@ -8621,41 +8752,40 @@ DPPP_(my_newSVpvn_share)(pTHX_ const char *s, I32 len, U32 hash)
 
 #if (PERL_BCDVERSION < 0x5004000)
 
-  /* code that uses sv_magic_portable will not compile */
+/* code that uses sv_magic_portable will not compile */
 
 #elif (PERL_BCDVERSION < 0x5008000)
 
-#  define sv_magic_portable(sv, obj, how, name, namlen)     \
-   STMT_START {                                             \
-     SV *SvMp_sv = (sv);                                    \
-     char *SvMp_name = (char *) (name);                     \
-     I32 SvMp_namlen = (namlen);                            \
-     if (SvMp_name && SvMp_namlen == 0)                     \
-     {                                                      \
-       MAGIC *mg;                                           \
-       sv_magic(SvMp_sv, obj, how, 0, 0);                   \
-       mg = SvMAGIC(SvMp_sv);                               \
-       mg->mg_len = -42; /* XXX: this is the tricky part */ \
-       mg->mg_ptr = SvMp_name;                              \
-     }                                                      \
-     else                                                   \
-     {                                                      \
-       sv_magic(SvMp_sv, obj, how, SvMp_name, SvMp_namlen); \
-     }                                                      \
-   } STMT_END
+#define sv_magic_portable(sv, obj, how, name, namlen)                                              \
+    STMT_START                                                                                     \
+    {                                                                                              \
+        SV *SvMp_sv = (sv);                                                                        \
+        char *SvMp_name = (char *)(name);                                                          \
+        I32 SvMp_namlen = (namlen);                                                                \
+        if (SvMp_name && SvMp_namlen == 0) {                                                       \
+            MAGIC *mg;                                                                             \
+            sv_magic(SvMp_sv, obj, how, 0, 0);                                                     \
+            mg = SvMAGIC(SvMp_sv);                                                                 \
+            mg->mg_len = -42; /* XXX: this is the tricky part */                                   \
+            mg->mg_ptr = SvMp_name;                                                                \
+        } else {                                                                                   \
+            sv_magic(SvMp_sv, obj, how, SvMp_name, SvMp_namlen);                                   \
+        }                                                                                          \
+    }                                                                                              \
+    STMT_END
 
 #else
 
-#  define sv_magic_portable(a, b, c, d, e)  sv_magic(a, b, c, d, e)
+#define sv_magic_portable(a, b, c, d, e) sv_magic(a, b, c, d, e)
 
 #endif
 
 #if !defined(mg_findext)
 #if defined(NEED_mg_findext)
-static MAGIC * DPPP_(my_mg_findext)(const SV * sv, int type, const MGVTBL * vtbl);
+static MAGIC *DPPP_(my_mg_findext)(const SV *sv, int type, const MGVTBL *vtbl);
 static
 #else
-extern MAGIC * DPPP_(my_mg_findext)(const SV * sv, int type, const MGVTBL * vtbl);
+extern MAGIC *DPPP_(my_mg_findext)(const SV *sv, int type, const MGVTBL *vtbl);
 #endif
 
 #if defined(NEED_mg_findext) || defined(NEED_mg_findext_GLOBAL)
@@ -8663,9 +8793,8 @@ extern MAGIC * DPPP_(my_mg_findext)(const SV * sv, int type, const MGVTBL * vtbl
 #define mg_findext DPPP_(my_mg_findext)
 #define Perl_mg_findext DPPP_(my_mg_findext)
 
-
-MAGIC *
-DPPP_(my_mg_findext)(const SV * sv, int type, const MGVTBL *vtbl) {
+    MAGIC *DPPP_(my_mg_findext)(const SV *sv, int type, const MGVTBL *vtbl)
+{
     if (sv) {
         MAGIC *mg;
 
@@ -8673,7 +8802,7 @@ DPPP_(my_mg_findext)(const SV * sv, int type, const MGVTBL *vtbl) {
         assert(!(SvTYPE(sv) == SVt_PVAV && AvPAD_NAMELIST(sv)));
 #endif
 
-        for (mg = SvMAGIC (sv); mg; mg = mg->mg_moremagic) {
+        for (mg = SvMAGIC(sv); mg; mg = mg->mg_moremagic) {
             if (mg->mg_type == type && mg->mg_virtual == vtbl)
                 return mg;
         }
@@ -8687,58 +8816,54 @@ DPPP_(my_mg_findext)(const SV * sv, int type, const MGVTBL *vtbl) {
 
 #if !defined(sv_unmagicext)
 #if defined(NEED_sv_unmagicext)
-static int DPPP_(my_sv_unmagicext)(pTHX_ SV * const sv, const int type, MGVTBL * vtbl);
+static int DPPP_(my_sv_unmagicext)(pTHX_ SV *const sv, const int type, MGVTBL *vtbl);
 static
 #else
-extern int DPPP_(my_sv_unmagicext)(pTHX_ SV * const sv, const int type, MGVTBL * vtbl);
+extern int DPPP_(my_sv_unmagicext)(pTHX_ SV *const sv, const int type, MGVTBL *vtbl);
 #endif
 
 #if defined(NEED_sv_unmagicext) || defined(NEED_sv_unmagicext_GLOBAL)
 
 #ifdef sv_unmagicext
-#  undef sv_unmagicext
+#undef sv_unmagicext
 #endif
-#define sv_unmagicext(a,b,c) DPPP_(my_sv_unmagicext)(aTHX_ a,b,c)
+#define sv_unmagicext(a, b, c) DPPP_(my_sv_unmagicext)(aTHX_ a, b, c)
 #define Perl_sv_unmagicext DPPP_(my_sv_unmagicext)
 
-
-int
-DPPP_(my_sv_unmagicext)(pTHX_ SV *const sv, const int type, MGVTBL *vtbl)
+    int DPPP_(my_sv_unmagicext)(pTHX_ SV *const sv, const int type, MGVTBL *vtbl)
 {
-    MAGIC* mg;
-    MAGIC** mgp;
+    MAGIC *mg;
+    MAGIC **mgp;
 
     if (SvTYPE(sv) < SVt_PVMG || !SvMAGIC(sv))
-	return 0;
+        return 0;
     mgp = &(SvMAGIC(sv));
     for (mg = *mgp; mg; mg = *mgp) {
-	const MGVTBL* const virt = mg->mg_virtual;
-	if (mg->mg_type == type && virt == vtbl) {
-	    *mgp = mg->mg_moremagic;
-	    if (virt && virt->svt_free)
-		virt->svt_free(aTHX_ sv, mg);
-	    if (mg->mg_ptr && mg->mg_type != PERL_MAGIC_regex_global) {
-		if (mg->mg_len > 0)
-		    Safefree(mg->mg_ptr);
-		else if (mg->mg_len == HEf_SVKEY) /* Questionable on older perls... */
-		    SvREFCNT_dec(MUTABLE_SV(mg->mg_ptr));
-		else if (mg->mg_type == PERL_MAGIC_utf8)
-		    Safefree(mg->mg_ptr);
+        const MGVTBL *const virt = mg->mg_virtual;
+        if (mg->mg_type == type && virt == vtbl) {
+            *mgp = mg->mg_moremagic;
+            if (virt && virt->svt_free)
+                virt->svt_free(aTHX_ sv, mg);
+            if (mg->mg_ptr && mg->mg_type != PERL_MAGIC_regex_global) {
+                if (mg->mg_len > 0)
+                    Safefree(mg->mg_ptr);
+                else if (mg->mg_len == HEf_SVKEY) /* Questionable on older perls... */
+                    SvREFCNT_dec(MUTABLE_SV(mg->mg_ptr));
+                else if (mg->mg_type == PERL_MAGIC_utf8)
+                    Safefree(mg->mg_ptr);
             }
-	    if (mg->mg_flags & MGf_REFCOUNTED)
-		SvREFCNT_dec(mg->mg_obj);
-	    Safefree(mg);
-	}
-	else
-	    mgp = &mg->mg_moremagic;
+            if (mg->mg_flags & MGf_REFCOUNTED)
+                SvREFCNT_dec(mg->mg_obj);
+            Safefree(mg);
+        } else
+            mgp = &mg->mg_moremagic;
     }
     if (SvMAGIC(sv)) {
-	if (SvMAGICAL(sv))	/* if we're under save_magic, wait for restore_magic; */
-	    mg_magical(sv);	/*    else fix the flags now */
-    }
-    else {
-	SvMAGICAL_off(sv);
-	SvFLAGS(sv) |= (SvFLAGS(sv) & (SVp_IOK|SVp_NOK|SVp_POK)) >> PRIVSHIFT;
+        if (SvMAGICAL(sv))  /* if we're under save_magic, wait for restore_magic; */
+            mg_magical(sv); /*    else fix the flags now */
+    } else {
+        SvMAGICAL_off(sv);
+        SvFLAGS(sv) |= (SvFLAGS(sv) & (SVp_IOK | SVp_NOK | SVp_POK)) >> PRIVSHIFT;
     }
     return 0;
 }
@@ -8748,90 +8873,90 @@ DPPP_(my_sv_unmagicext)(pTHX_ SV *const sv, const int type, MGVTBL *vtbl)
 
 #ifdef USE_ITHREADS
 #ifndef CopFILE
-#  define CopFILE(c)                     ((c)->cop_file)
+#define CopFILE(c) ((c)->cop_file)
 #endif
 
 #ifndef CopFILEGV
-#  define CopFILEGV(c)                   (CopFILE(c) ? gv_fetchfile(CopFILE(c)) : Nullgv)
+#define CopFILEGV(c) (CopFILE(c) ? gv_fetchfile(CopFILE(c)) : Nullgv)
 #endif
 
 #ifndef CopFILE_set
-#  define CopFILE_set(c,pv)              ((c)->cop_file = savepv(pv))
+#define CopFILE_set(c, pv) ((c)->cop_file = savepv(pv))
 #endif
 
 #ifndef CopFILESV
-#  define CopFILESV(c)                   (CopFILE(c) ? GvSV(gv_fetchfile(CopFILE(c))) : Nullsv)
+#define CopFILESV(c) (CopFILE(c) ? GvSV(gv_fetchfile(CopFILE(c))) : Nullsv)
 #endif
 
 #ifndef CopFILEAV
-#  define CopFILEAV(c)                   (CopFILE(c) ? GvAV(gv_fetchfile(CopFILE(c))) : Nullav)
+#define CopFILEAV(c) (CopFILE(c) ? GvAV(gv_fetchfile(CopFILE(c))) : Nullav)
 #endif
 
 #ifndef CopSTASHPV
-#  define CopSTASHPV(c)                  ((c)->cop_stashpv)
+#define CopSTASHPV(c) ((c)->cop_stashpv)
 #endif
 
 #ifndef CopSTASHPV_set
-#  define CopSTASHPV_set(c,pv)           ((c)->cop_stashpv = ((pv) ? savepv(pv) : Nullch))
+#define CopSTASHPV_set(c, pv) ((c)->cop_stashpv = ((pv) ? savepv(pv) : Nullch))
 #endif
 
 #ifndef CopSTASH
-#  define CopSTASH(c)                    (CopSTASHPV(c) ? gv_stashpv(CopSTASHPV(c),GV_ADD) : Nullhv)
+#define CopSTASH(c) (CopSTASHPV(c) ? gv_stashpv(CopSTASHPV(c), GV_ADD) : Nullhv)
 #endif
 
 #ifndef CopSTASH_set
-#  define CopSTASH_set(c,hv)             CopSTASHPV_set(c, (hv) ? HvNAME(hv) : Nullch)
+#define CopSTASH_set(c, hv) CopSTASHPV_set(c, (hv) ? HvNAME(hv) : Nullch)
 #endif
 
 #ifndef CopSTASH_eq
-#  define CopSTASH_eq(c,hv)              ((hv) && (CopSTASHPV(c) == HvNAME(hv) \
-                                        || (CopSTASHPV(c) && HvNAME(hv) \
-                                        && strEQ(CopSTASHPV(c), HvNAME(hv)))))
+#define CopSTASH_eq(c, hv)                                                                         \
+    ((hv) && (CopSTASHPV(c) == HvNAME(hv) ||                                                       \
+              (CopSTASHPV(c) && HvNAME(hv) && strEQ(CopSTASHPV(c), HvNAME(hv)))))
 #endif
 
 #else
 #ifndef CopFILEGV
-#  define CopFILEGV(c)                   ((c)->cop_filegv)
+#define CopFILEGV(c) ((c)->cop_filegv)
 #endif
 
 #ifndef CopFILEGV_set
-#  define CopFILEGV_set(c,gv)            ((c)->cop_filegv = (GV*)SvREFCNT_inc(gv))
+#define CopFILEGV_set(c, gv) ((c)->cop_filegv = (GV *)SvREFCNT_inc(gv))
 #endif
 
 #ifndef CopFILE_set
-#  define CopFILE_set(c,pv)              CopFILEGV_set((c), gv_fetchfile(pv))
+#define CopFILE_set(c, pv) CopFILEGV_set((c), gv_fetchfile(pv))
 #endif
 
 #ifndef CopFILESV
-#  define CopFILESV(c)                   (CopFILEGV(c) ? GvSV(CopFILEGV(c)) : Nullsv)
+#define CopFILESV(c) (CopFILEGV(c) ? GvSV(CopFILEGV(c)) : Nullsv)
 #endif
 
 #ifndef CopFILEAV
-#  define CopFILEAV(c)                   (CopFILEGV(c) ? GvAV(CopFILEGV(c)) : Nullav)
+#define CopFILEAV(c) (CopFILEGV(c) ? GvAV(CopFILEGV(c)) : Nullav)
 #endif
 
 #ifndef CopFILE
-#  define CopFILE(c)                     (CopFILESV(c) ? SvPVX(CopFILESV(c)) : Nullch)
+#define CopFILE(c) (CopFILESV(c) ? SvPVX(CopFILESV(c)) : Nullch)
 #endif
 
 #ifndef CopSTASH
-#  define CopSTASH(c)                    ((c)->cop_stash)
+#define CopSTASH(c) ((c)->cop_stash)
 #endif
 
 #ifndef CopSTASH_set
-#  define CopSTASH_set(c,hv)             ((c)->cop_stash = (hv))
+#define CopSTASH_set(c, hv) ((c)->cop_stash = (hv))
 #endif
 
 #ifndef CopSTASHPV
-#  define CopSTASHPV(c)                  (CopSTASH(c) ? HvNAME(CopSTASH(c)) : Nullch)
+#define CopSTASHPV(c) (CopSTASH(c) ? HvNAME(CopSTASH(c)) : Nullch)
 #endif
 
 #ifndef CopSTASHPV_set
-#  define CopSTASHPV_set(c,pv)           CopSTASH_set((c), gv_stashpv(pv,GV_ADD))
+#define CopSTASHPV_set(c, pv) CopSTASH_set((c), gv_stashpv(pv, GV_ADD))
 #endif
 
 #ifndef CopSTASH_eq
-#  define CopSTASH_eq(c,hv)              (CopSTASH(c) == (hv))
+#define CopSTASH_eq(c, hv) (CopSTASH(c) == (hv))
 #endif
 
 #endif /* USE_ITHREADS */
@@ -8839,45 +8964,42 @@ DPPP_(my_sv_unmagicext)(pTHX_ SV *const sv, const int type, MGVTBL *vtbl)
 #if (PERL_BCDVERSION >= 0x5006000)
 #ifndef caller_cx
 
-# if defined(NEED_caller_cx) || defined(NEED_caller_cx_GLOBAL)
-static I32
-DPPP_dopoptosub_at(const PERL_CONTEXT *cxstk, I32 startingblock)
+#if defined(NEED_caller_cx) || defined(NEED_caller_cx_GLOBAL)
+static I32 DPPP_dopoptosub_at(const PERL_CONTEXT *cxstk, I32 startingblock)
 {
     I32 i;
 
     for (i = startingblock; i >= 0; i--) {
-	register const PERL_CONTEXT * const cx = &cxstk[i];
-	switch (CxTYPE(cx)) {
-	default:
-	    continue;
-	case CXt_EVAL:
-	case CXt_SUB:
-	case CXt_FORMAT:
-	    return i;
-	}
+        register const PERL_CONTEXT *const cx = &cxstk[i];
+        switch (CxTYPE(cx)) {
+        default:
+            continue;
+        case CXt_EVAL:
+        case CXt_SUB:
+        case CXt_FORMAT:
+            return i;
+        }
     }
     return i;
 }
-# endif
+#endif
 
-# if defined(NEED_caller_cx)
-static const PERL_CONTEXT * DPPP_(my_caller_cx)(pTHX_ I32 level, const PERL_CONTEXT *  * dbcxp);
+#if defined(NEED_caller_cx)
+static const PERL_CONTEXT *DPPP_(my_caller_cx)(pTHX_ I32 level, const PERL_CONTEXT **dbcxp);
 static
 #else
-extern const PERL_CONTEXT * DPPP_(my_caller_cx)(pTHX_ I32 level, const PERL_CONTEXT *  * dbcxp);
+extern const PERL_CONTEXT *DPPP_(my_caller_cx)(pTHX_ I32 level, const PERL_CONTEXT **dbcxp);
 #endif
 
 #if defined(NEED_caller_cx) || defined(NEED_caller_cx_GLOBAL)
 
 #ifdef caller_cx
-#  undef caller_cx
+#undef caller_cx
 #endif
-#define caller_cx(a,b) DPPP_(my_caller_cx)(aTHX_ a,b)
+#define caller_cx(a, b) DPPP_(my_caller_cx)(aTHX_ a, b)
 #define Perl_caller_cx DPPP_(my_caller_cx)
 
-
-const PERL_CONTEXT *
-DPPP_(my_caller_cx)(pTHX_ I32 level, const PERL_CONTEXT **dbcxp)
+    const PERL_CONTEXT *DPPP_(my_caller_cx)(pTHX_ I32 level, const PERL_CONTEXT **dbcxp)
 {
     register I32 cxix = DPPP_dopoptosub_at(cxstack, cxstack_ix);
     register const PERL_CONTEXT *cx;
@@ -8885,122 +9007,122 @@ DPPP_(my_caller_cx)(pTHX_ I32 level, const PERL_CONTEXT **dbcxp)
     const PERL_SI *top_si = PL_curstackinfo;
 
     for (;;) {
-	/* we may be in a higher stacklevel, so dig down deeper */
-	while (cxix < 0 && top_si->si_type != PERLSI_MAIN) {
-	    top_si = top_si->si_prev;
-	    ccstack = top_si->si_cxstack;
-	    cxix = DPPP_dopoptosub_at(ccstack, top_si->si_cxix);
-	}
-	if (cxix < 0)
-	    return NULL;
-	/* caller() should not report the automatic calls to &DB::sub */
-	if (PL_DBsub && GvCV(PL_DBsub) && cxix >= 0 &&
-		ccstack[cxix].blk_sub.cv == GvCV(PL_DBsub))
-	    level++;
-	if (!level--)
-	    break;
-	cxix = DPPP_dopoptosub_at(ccstack, cxix - 1);
+        /* we may be in a higher stacklevel, so dig down deeper */
+        while (cxix < 0 && top_si->si_type != PERLSI_MAIN) {
+            top_si = top_si->si_prev;
+            ccstack = top_si->si_cxstack;
+            cxix = DPPP_dopoptosub_at(ccstack, top_si->si_cxix);
+        }
+        if (cxix < 0)
+            return NULL;
+        /* caller() should not report the automatic calls to &DB::sub */
+        if (PL_DBsub && GvCV(PL_DBsub) && cxix >= 0 && ccstack[cxix].blk_sub.cv == GvCV(PL_DBsub))
+            level++;
+        if (!level--)
+            break;
+        cxix = DPPP_dopoptosub_at(ccstack, cxix - 1);
     }
 
     cx = &ccstack[cxix];
-    if (dbcxp) *dbcxp = cx;
+    if (dbcxp)
+        *dbcxp = cx;
 
     if (CxTYPE(cx) == CXt_SUB || CxTYPE(cx) == CXt_FORMAT) {
         const I32 dbcxix = DPPP_dopoptosub_at(ccstack, cxix - 1);
-	/* We expect that ccstack[dbcxix] is CXt_SUB, anyway, the
+        /* We expect that ccstack[dbcxix] is CXt_SUB, anyway, the
 	   field below is defined for any cx. */
-	/* caller() should not report the automatic calls to &DB::sub */
-	if (PL_DBsub && GvCV(PL_DBsub) && dbcxix >= 0 && ccstack[dbcxix].blk_sub.cv == GvCV(PL_DBsub))
-	    cx = &ccstack[dbcxix];
+        /* caller() should not report the automatic calls to &DB::sub */
+        if (PL_DBsub && GvCV(PL_DBsub) && dbcxix >= 0 &&
+            ccstack[dbcxix].blk_sub.cv == GvCV(PL_DBsub))
+            cx = &ccstack[dbcxix];
     }
 
     return cx;
 }
 
-# endif
+#endif
 #endif /* caller_cx */
 #endif /* 5.6.0 */
 #ifndef IN_PERL_COMPILETIME
-#  define IN_PERL_COMPILETIME            (PL_curcop == &PL_compiling)
+#define IN_PERL_COMPILETIME (PL_curcop == &PL_compiling)
 #endif
 
 #ifndef IN_LOCALE_RUNTIME
-#  define IN_LOCALE_RUNTIME              (PL_curcop->op_private & HINT_LOCALE)
+#define IN_LOCALE_RUNTIME (PL_curcop->op_private & HINT_LOCALE)
 #endif
 
 #ifndef IN_LOCALE_COMPILETIME
-#  define IN_LOCALE_COMPILETIME          (PL_hints & HINT_LOCALE)
+#define IN_LOCALE_COMPILETIME (PL_hints & HINT_LOCALE)
 #endif
 
 #ifndef IN_LOCALE
-#  define IN_LOCALE                      (IN_PERL_COMPILETIME ? IN_LOCALE_COMPILETIME : IN_LOCALE_RUNTIME)
+#define IN_LOCALE (IN_PERL_COMPILETIME ? IN_LOCALE_COMPILETIME : IN_LOCALE_RUNTIME)
 #endif
 #ifndef IS_NUMBER_IN_UV
-#  define IS_NUMBER_IN_UV                0x01
+#define IS_NUMBER_IN_UV 0x01
 #endif
 
 #ifndef IS_NUMBER_GREATER_THAN_UV_MAX
-#  define IS_NUMBER_GREATER_THAN_UV_MAX  0x02
+#define IS_NUMBER_GREATER_THAN_UV_MAX 0x02
 #endif
 
 #ifndef IS_NUMBER_NOT_INT
-#  define IS_NUMBER_NOT_INT              0x04
+#define IS_NUMBER_NOT_INT 0x04
 #endif
 
 #ifndef IS_NUMBER_NEG
-#  define IS_NUMBER_NEG                  0x08
+#define IS_NUMBER_NEG 0x08
 #endif
 
 #ifndef IS_NUMBER_INFINITY
-#  define IS_NUMBER_INFINITY             0x10
+#define IS_NUMBER_INFINITY 0x10
 #endif
 
 #ifndef IS_NUMBER_NAN
-#  define IS_NUMBER_NAN                  0x20
+#define IS_NUMBER_NAN 0x20
 #endif
 #ifndef GROK_NUMERIC_RADIX
-#  define GROK_NUMERIC_RADIX(sp, send)   grok_numeric_radix(sp, send)
+#define GROK_NUMERIC_RADIX(sp, send) grok_numeric_radix(sp, send)
 #endif
 #ifndef PERL_SCAN_GREATER_THAN_UV_MAX
-#  define PERL_SCAN_GREATER_THAN_UV_MAX  0x02
+#define PERL_SCAN_GREATER_THAN_UV_MAX 0x02
 #endif
 
 #ifndef PERL_SCAN_SILENT_ILLDIGIT
-#  define PERL_SCAN_SILENT_ILLDIGIT      0x04
+#define PERL_SCAN_SILENT_ILLDIGIT 0x04
 #endif
 
 #ifndef PERL_SCAN_ALLOW_UNDERSCORES
-#  define PERL_SCAN_ALLOW_UNDERSCORES    0x01
+#define PERL_SCAN_ALLOW_UNDERSCORES 0x01
 #endif
 
 #ifndef PERL_SCAN_DISALLOW_PREFIX
-#  define PERL_SCAN_DISALLOW_PREFIX      0x02
+#define PERL_SCAN_DISALLOW_PREFIX 0x02
 #endif
 
 #ifndef grok_numeric_radix
 #if defined(NEED_grok_numeric_radix)
-static bool DPPP_(my_grok_numeric_radix)(pTHX_ const char *  * sp, const char * send);
+static bool DPPP_(my_grok_numeric_radix)(pTHX_ const char **sp, const char *send);
 static
 #else
-extern bool DPPP_(my_grok_numeric_radix)(pTHX_ const char *  * sp, const char * send);
+extern bool DPPP_(my_grok_numeric_radix)(pTHX_ const char **sp, const char *send);
 #endif
 
 #if defined(NEED_grok_numeric_radix) || defined(NEED_grok_numeric_radix_GLOBAL)
 
 #ifdef grok_numeric_radix
-#  undef grok_numeric_radix
+#undef grok_numeric_radix
 #endif
-#define grok_numeric_radix(a,b) DPPP_(my_grok_numeric_radix)(aTHX_ a,b)
+#define grok_numeric_radix(a, b) DPPP_(my_grok_numeric_radix)(aTHX_ a, b)
 #define Perl_grok_numeric_radix DPPP_(my_grok_numeric_radix)
 
-bool
-DPPP_(my_grok_numeric_radix)(pTHX_ const char **sp, const char *send)
+    bool DPPP_(my_grok_numeric_radix)(pTHX_ const char **sp, const char *send)
 {
 #ifdef USE_LOCALE_NUMERIC
 #ifdef PL_numeric_radix_sv
     if (PL_numeric_radix_sv && IN_LOCALE) {
         STRLEN len;
-        char* radix = SvPV(PL_numeric_radix_sv, len);
+        char *radix = SvPV(PL_numeric_radix_sv, len);
         if (*sp + len <= send && memEQ(*sp, radix, len)) {
             *sp += len;
             return TRUE;
@@ -9011,7 +9133,7 @@ DPPP_(my_grok_numeric_radix)(pTHX_ const char **sp, const char *send)
      * must manually be requested from locale.h
      */
 #include <locale.h>
-    dTHR;  /* needed for older threaded perls */
+    dTHR; /* needed for older threaded perls */
     struct lconv *lc = localeconv();
     char *radix = lc->decimal_point;
     if (radix && IN_LOCALE) {
@@ -9036,209 +9158,231 @@ DPPP_(my_grok_numeric_radix)(pTHX_ const char **sp, const char *send)
 
 #ifndef grok_number
 #if defined(NEED_grok_number)
-static int DPPP_(my_grok_number)(pTHX_ const char * pv, STRLEN len, UV * valuep);
+static int DPPP_(my_grok_number)(pTHX_ const char *pv, STRLEN len, UV *valuep);
 static
 #else
-extern int DPPP_(my_grok_number)(pTHX_ const char * pv, STRLEN len, UV * valuep);
+extern int DPPP_(my_grok_number)(pTHX_ const char *pv, STRLEN len, UV *valuep);
 #endif
 
 #if defined(NEED_grok_number) || defined(NEED_grok_number_GLOBAL)
 
 #ifdef grok_number
-#  undef grok_number
+#undef grok_number
 #endif
-#define grok_number(a,b,c) DPPP_(my_grok_number)(aTHX_ a,b,c)
+#define grok_number(a, b, c) DPPP_(my_grok_number)(aTHX_ a, b, c)
 #define Perl_grok_number DPPP_(my_grok_number)
 
-int
-DPPP_(my_grok_number)(pTHX_ const char *pv, STRLEN len, UV *valuep)
+    int DPPP_(my_grok_number)(pTHX_ const char *pv, STRLEN len, UV *valuep)
 {
-  const char *s = pv;
-  const char *send = pv + len;
-  const UV max_div_10 = UV_MAX / 10;
-  const char max_mod_10 = UV_MAX % 10;
-  int numtype = 0;
-  int sawinf = 0;
-  int sawnan = 0;
+    const char *s = pv;
+    const char *send = pv + len;
+    const UV max_div_10 = UV_MAX / 10;
+    const char max_mod_10 = UV_MAX % 10;
+    int numtype = 0;
+    int sawinf = 0;
+    int sawnan = 0;
 
-  while (s < send && isSPACE(*s))
-    s++;
-  if (s == send) {
-    return 0;
-  } else if (*s == '-') {
-    s++;
-    numtype = IS_NUMBER_NEG;
-  }
-  else if (*s == '+')
-  s++;
+    while (s < send && isSPACE(*s))
+        s++;
+    if (s == send) {
+        return 0;
+    } else if (*s == '-') {
+        s++;
+        numtype = IS_NUMBER_NEG;
+    } else if (*s == '+')
+        s++;
 
-  if (s == send)
-    return 0;
+    if (s == send)
+        return 0;
 
-  /* next must be digit or the radix separator or beginning of infinity */
-  if (isDIGIT(*s)) {
-    /* UVs are at least 32 bits, so the first 9 decimal digits cannot
+    /* next must be digit or the radix separator or beginning of infinity */
+    if (isDIGIT(*s)) {
+        /* UVs are at least 32 bits, so the first 9 decimal digits cannot
        overflow.  */
-    UV value = *s - '0';
-    /* This construction seems to be more optimiser friendly.
+        UV value = *s - '0';
+        /* This construction seems to be more optimiser friendly.
        (without it gcc does the isDIGIT test and the *s - '0' separately)
        With it gcc on arm is managing 6 instructions (6 cycles) per digit.
        In theory the optimiser could deduce how far to unroll the loop
        before checking for overflow.  */
-    if (++s < send) {
-      int digit = *s - '0';
-      if (digit >= 0 && digit <= 9) {
-        value = value * 10 + digit;
         if (++s < send) {
-          digit = *s - '0';
-          if (digit >= 0 && digit <= 9) {
-            value = value * 10 + digit;
-            if (++s < send) {
-              digit = *s - '0';
-              if (digit >= 0 && digit <= 9) {
+            int digit = *s - '0';
+            if (digit >= 0 && digit <= 9) {
                 value = value * 10 + digit;
                 if (++s < send) {
-                  digit = *s - '0';
-                  if (digit >= 0 && digit <= 9) {
-                    value = value * 10 + digit;
-                    if (++s < send) {
-                      digit = *s - '0';
-                      if (digit >= 0 && digit <= 9) {
+                    digit = *s - '0';
+                    if (digit >= 0 && digit <= 9) {
                         value = value * 10 + digit;
                         if (++s < send) {
-                          digit = *s - '0';
-                          if (digit >= 0 && digit <= 9) {
-                            value = value * 10 + digit;
-                            if (++s < send) {
-                              digit = *s - '0';
-                              if (digit >= 0 && digit <= 9) {
+                            digit = *s - '0';
+                            if (digit >= 0 && digit <= 9) {
                                 value = value * 10 + digit;
                                 if (++s < send) {
-                                  digit = *s - '0';
-                                  if (digit >= 0 && digit <= 9) {
-                                    value = value * 10 + digit;
-                                    if (++s < send) {
-                                      /* Now got 9 digits, so need to check
-                                         each time for overflow.  */
-                                      digit = *s - '0';
-                                      while (digit >= 0 && digit <= 9
-                                             && (value < max_div_10
-                                                 || (value == max_div_10
-                                                     && digit <= max_mod_10))) {
+                                    digit = *s - '0';
+                                    if (digit >= 0 && digit <= 9) {
                                         value = value * 10 + digit;
-                                        if (++s < send)
-                                          digit = *s - '0';
-                                        else
-                                          break;
-                                      }
-                                      if (digit >= 0 && digit <= 9
-                                          && (s < send)) {
-                                        /* value overflowed.
+                                        if (++s < send) {
+                                            digit = *s - '0';
+                                            if (digit >= 0 && digit <= 9) {
+                                                value = value * 10 + digit;
+                                                if (++s < send) {
+                                                    digit = *s - '0';
+                                                    if (digit >= 0 && digit <= 9) {
+                                                        value = value * 10 + digit;
+                                                        if (++s < send) {
+                                                            digit = *s - '0';
+                                                            if (digit >= 0 && digit <= 9) {
+                                                                value = value * 10 + digit;
+                                                                if (++s < send) {
+                                                                    digit = *s - '0';
+                                                                    if (digit >= 0 && digit <= 9) {
+                                                                        value = value * 10 + digit;
+                                                                        if (++s < send) {
+                                                                            /* Now got 9 digits, so need to check
+                                         each time for overflow.  */
+                                                                            digit = *s - '0';
+                                                                            while (
+                                                                                digit >= 0 &&
+                                                                                digit <= 9 &&
+                                                                                (value <
+                                                                                     max_div_10 ||
+                                                                                 (value ==
+                                                                                      max_div_10 &&
+                                                                                  digit <=
+                                                                                      max_mod_10))) {
+                                                                                value = value * 10 +
+                                                                                        digit;
+                                                                                if (++s < send)
+                                                                                    digit =
+                                                                                        *s - '0';
+                                                                                else
+                                                                                    break;
+                                                                            }
+                                                                            if (digit >= 0 &&
+                                                                                digit <= 9 &&
+                                                                                (s < send)) {
+                                                                                /* value overflowed.
                                            skip the remaining digits, don't
                                            worry about setting *valuep.  */
-                                        do {
-                                          s++;
-                                        } while (s < send && isDIGIT(*s));
-                                        numtype |=
-                                          IS_NUMBER_GREATER_THAN_UV_MAX;
-                                        goto skip_value;
-                                      }
+                                                                                do {
+                                                                                    s++;
+                                                                                } while (
+                                                                                    s < send &&
+                                                                                    isDIGIT(*s));
+                                                                                numtype |=
+                                                                                    IS_NUMBER_GREATER_THAN_UV_MAX;
+                                                                                goto skip_value;
+                                                                            }
+                                                                        }
+                                                                    }
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
                                     }
-                                  }
                                 }
-                              }
                             }
-                          }
                         }
-                      }
                     }
-                  }
                 }
-              }
             }
-          }
         }
-      }
-    }
-    numtype |= IS_NUMBER_IN_UV;
-    if (valuep)
-      *valuep = value;
+        numtype |= IS_NUMBER_IN_UV;
+        if (valuep)
+            *valuep = value;
 
-  skip_value:
-    if (GROK_NUMERIC_RADIX(&s, send)) {
-      numtype |= IS_NUMBER_NOT_INT;
-      while (s < send && isDIGIT(*s))  /* optional digits after the radix */
+    skip_value:
+        if (GROK_NUMERIC_RADIX(&s, send)) {
+            numtype |= IS_NUMBER_NOT_INT;
+            while (s < send && isDIGIT(*s)) /* optional digits after the radix */
+                s++;
+        }
+    } else if (GROK_NUMERIC_RADIX(&s, send)) {
+        numtype |= IS_NUMBER_NOT_INT | IS_NUMBER_IN_UV; /* valuep assigned below */
+        /* no digits before the radix means we need digits after it */
+        if (s < send && isDIGIT(*s)) {
+            do {
+                s++;
+            } while (s < send && isDIGIT(*s));
+            if (valuep) {
+                /* integer approximation is valid - it's 0.  */
+                *valuep = 0;
+            }
+        } else
+            return 0;
+    } else if (*s == 'I' || *s == 'i') {
         s++;
-    }
-  }
-  else if (GROK_NUMERIC_RADIX(&s, send)) {
-    numtype |= IS_NUMBER_NOT_INT | IS_NUMBER_IN_UV; /* valuep assigned below */
-    /* no digits before the radix means we need digits after it */
-    if (s < send && isDIGIT(*s)) {
-      do {
+        if (s == send || (*s != 'N' && *s != 'n'))
+            return 0;
         s++;
-      } while (s < send && isDIGIT(*s));
-      if (valuep) {
-        /* integer approximation is valid - it's 0.  */
-        *valuep = 0;
-      }
+        if (s == send || (*s != 'F' && *s != 'f'))
+            return 0;
+        s++;
+        if (s < send && (*s == 'I' || *s == 'i')) {
+            s++;
+            if (s == send || (*s != 'N' && *s != 'n'))
+                return 0;
+            s++;
+            if (s == send || (*s != 'I' && *s != 'i'))
+                return 0;
+            s++;
+            if (s == send || (*s != 'T' && *s != 't'))
+                return 0;
+            s++;
+            if (s == send || (*s != 'Y' && *s != 'y'))
+                return 0;
+            s++;
+        }
+        sawinf = 1;
+    } else if (*s == 'N' || *s == 'n') {
+        /* XXX TODO: There are signaling NaNs and quiet NaNs. */
+        s++;
+        if (s == send || (*s != 'A' && *s != 'a'))
+            return 0;
+        s++;
+        if (s == send || (*s != 'N' && *s != 'n'))
+            return 0;
+        s++;
+        sawnan = 1;
+    } else
+        return 0;
+
+    if (sawinf) {
+        numtype &= IS_NUMBER_NEG; /* Keep track of sign  */
+        numtype |= IS_NUMBER_INFINITY | IS_NUMBER_NOT_INT;
+    } else if (sawnan) {
+        numtype &= IS_NUMBER_NEG; /* Keep track of sign  */
+        numtype |= IS_NUMBER_NAN | IS_NUMBER_NOT_INT;
+    } else if (s < send) {
+        /* we can have an optional exponent part */
+        if (*s == 'e' || *s == 'E') {
+            /* The only flag we keep is sign.  Blow away any "it's UV"  */
+            numtype &= IS_NUMBER_NEG;
+            numtype |= IS_NUMBER_NOT_INT;
+            s++;
+            if (s < send && (*s == '-' || *s == '+'))
+                s++;
+            if (s < send && isDIGIT(*s)) {
+                do {
+                    s++;
+                } while (s < send && isDIGIT(*s));
+            } else
+                return 0;
+        }
     }
-    else
-      return 0;
-  } else if (*s == 'I' || *s == 'i') {
-    s++; if (s == send || (*s != 'N' && *s != 'n')) return 0;
-    s++; if (s == send || (*s != 'F' && *s != 'f')) return 0;
-    s++; if (s < send && (*s == 'I' || *s == 'i')) {
-      s++; if (s == send || (*s != 'N' && *s != 'n')) return 0;
-      s++; if (s == send || (*s != 'I' && *s != 'i')) return 0;
-      s++; if (s == send || (*s != 'T' && *s != 't')) return 0;
-      s++; if (s == send || (*s != 'Y' && *s != 'y')) return 0;
-      s++;
+    while (s < send && isSPACE(*s))
+        s++;
+    if (s >= send)
+        return numtype;
+    if (len == 10 && memEQ(pv, "0 but true", 10)) {
+        if (valuep)
+            *valuep = 0;
+        return IS_NUMBER_IN_UV;
     }
-    sawinf = 1;
-  } else if (*s == 'N' || *s == 'n') {
-    /* XXX TODO: There are signaling NaNs and quiet NaNs. */
-    s++; if (s == send || (*s != 'A' && *s != 'a')) return 0;
-    s++; if (s == send || (*s != 'N' && *s != 'n')) return 0;
-    s++;
-    sawnan = 1;
-  } else
     return 0;
-
-  if (sawinf) {
-    numtype &= IS_NUMBER_NEG; /* Keep track of sign  */
-    numtype |= IS_NUMBER_INFINITY | IS_NUMBER_NOT_INT;
-  } else if (sawnan) {
-    numtype &= IS_NUMBER_NEG; /* Keep track of sign  */
-    numtype |= IS_NUMBER_NAN | IS_NUMBER_NOT_INT;
-  } else if (s < send) {
-    /* we can have an optional exponent part */
-    if (*s == 'e' || *s == 'E') {
-      /* The only flag we keep is sign.  Blow away any "it's UV"  */
-      numtype &= IS_NUMBER_NEG;
-      numtype |= IS_NUMBER_NOT_INT;
-      s++;
-      if (s < send && (*s == '-' || *s == '+'))
-        s++;
-      if (s < send && isDIGIT(*s)) {
-        do {
-          s++;
-        } while (s < send && isDIGIT(*s));
-      }
-      else
-      return 0;
-    }
-  }
-  while (s < send && isSPACE(*s))
-    s++;
-  if (s >= send)
-    return numtype;
-  if (len == 10 && memEQ(pv, "0 but true", 10)) {
-    if (valuep)
-      *valuep = 0;
-    return IS_NUMBER_IN_UV;
-  }
-  return 0;
 }
 #endif
 #endif
@@ -9251,22 +9395,21 @@ DPPP_(my_grok_number)(pTHX_ const char *pv, STRLEN len, UV *valuep)
 
 #ifndef grok_bin
 #if defined(NEED_grok_bin)
-static UV DPPP_(my_grok_bin)(pTHX_ const char * start, STRLEN * len_p, I32 * flags, NV * result);
+static UV DPPP_(my_grok_bin)(pTHX_ const char *start, STRLEN *len_p, I32 *flags, NV *result);
 static
 #else
-extern UV DPPP_(my_grok_bin)(pTHX_ const char * start, STRLEN * len_p, I32 * flags, NV * result);
+extern UV DPPP_(my_grok_bin)(pTHX_ const char *start, STRLEN *len_p, I32 *flags, NV *result);
 #endif
 
 #if defined(NEED_grok_bin) || defined(NEED_grok_bin_GLOBAL)
 
 #ifdef grok_bin
-#  undef grok_bin
+#undef grok_bin
 #endif
-#define grok_bin(a,b,c,d) DPPP_(my_grok_bin)(aTHX_ a,b,c,d)
+#define grok_bin(a, b, c, d) DPPP_(my_grok_bin)(aTHX_ a, b, c, d)
 #define Perl_grok_bin DPPP_(my_grok_bin)
 
-UV
-DPPP_(my_grok_bin)(pTHX_ const char *start, STRLEN *len_p, I32 *flags, NV *result)
+    UV DPPP_(my_grok_bin)(pTHX_ const char *start, STRLEN *len_p, I32 *flags, NV *result)
 {
     const char *s = start;
     STRLEN len = *len_p;
@@ -9285,10 +9428,9 @@ DPPP_(my_grok_bin)(pTHX_ const char *start, STRLEN *len_p, I32 *flags, NV *resul
             if (s[0] == 'b') {
                 s++;
                 len--;
-            }
-            else if (len >= 2 && s[0] == '0' && s[1] == 'b') {
-                s+=2;
-                len-=2;
+            } else if (len >= 2 && s[0] == '0' && s[1] == 'b') {
+                s += 2;
+                len -= 2;
             }
         }
     }
@@ -9299,7 +9441,7 @@ DPPP_(my_grok_bin)(pTHX_ const char *start, STRLEN *len_p, I32 *flags, NV *resul
             /* Write it in this wonky order with a goto to attempt to get the
                compiler to make the common case integer-only loop pretty tight.
                With gcc seems to be much straighter code than old scan_bin.  */
-          redo:
+        redo:
             if (!overflowed) {
                 if (value <= max_div_2) {
                     value = (value << 1) | (bit - '0');
@@ -9308,7 +9450,7 @@ DPPP_(my_grok_bin)(pTHX_ const char *start, STRLEN *len_p, I32 *flags, NV *resul
                 /* Bah. We're just overflowed.  */
                 warn("Integer overflow in binary number");
                 overflowed = TRUE;
-                value_nv = (NV) value;
+                value_nv = (NV)value;
             }
             value_nv *= 2.0;
             /* If an NV has not enough bits in its mantissa to
@@ -9320,23 +9462,21 @@ DPPP_(my_grok_bin)(pTHX_ const char *start, STRLEN *len_p, I32 *flags, NV *resul
             value_nv += (NV)(bit - '0');
             continue;
         }
-        if (bit == '_' && len && allow_underscores && (bit = s[1])
-            && (bit == '0' || bit == '1'))
-            {
-                --len;
-                ++s;
-                goto redo;
-            }
+        if (bit == '_' && len && allow_underscores && (bit = s[1]) && (bit == '0' || bit == '1')) {
+            --len;
+            ++s;
+            goto redo;
+        }
         if (!(*flags & PERL_SCAN_SILENT_ILLDIGIT))
             warn("Illegal binary digit '%c' ignored", *s);
         break;
     }
 
-    if (   ( overflowed && value_nv > 4294967295.0)
+    if ((overflowed && value_nv > 4294967295.0)
 #if UVSIZE > 4
-        || (!overflowed && value > 0xffffffff  )
+        || (!overflowed && value > 0xffffffff)
 #endif
-        ) {
+    ) {
         warn("Binary number > 0b11111111111111111111111111111111 non-portable");
     }
     *len_p = s - start;
@@ -9354,22 +9494,21 @@ DPPP_(my_grok_bin)(pTHX_ const char *start, STRLEN *len_p, I32 *flags, NV *resul
 
 #ifndef grok_hex
 #if defined(NEED_grok_hex)
-static UV DPPP_(my_grok_hex)(pTHX_ const char * start, STRLEN * len_p, I32 * flags, NV * result);
+static UV DPPP_(my_grok_hex)(pTHX_ const char *start, STRLEN *len_p, I32 *flags, NV *result);
 static
 #else
-extern UV DPPP_(my_grok_hex)(pTHX_ const char * start, STRLEN * len_p, I32 * flags, NV * result);
+extern UV DPPP_(my_grok_hex)(pTHX_ const char *start, STRLEN *len_p, I32 *flags, NV *result);
 #endif
 
 #if defined(NEED_grok_hex) || defined(NEED_grok_hex_GLOBAL)
 
 #ifdef grok_hex
-#  undef grok_hex
+#undef grok_hex
 #endif
-#define grok_hex(a,b,c,d) DPPP_(my_grok_hex)(aTHX_ a,b,c,d)
+#define grok_hex(a, b, c, d) DPPP_(my_grok_hex)(aTHX_ a, b, c, d)
 #define Perl_grok_hex DPPP_(my_grok_hex)
 
-UV
-DPPP_(my_grok_hex)(pTHX_ const char *start, STRLEN *len_p, I32 *flags, NV *result)
+    UV DPPP_(my_grok_hex)(pTHX_ const char *start, STRLEN *len_p, I32 *flags, NV *result)
 {
     const char *s = start;
     STRLEN len = *len_p;
@@ -9389,21 +9528,20 @@ DPPP_(my_grok_hex)(pTHX_ const char *start, STRLEN *len_p, I32 *flags, NV *resul
             if (s[0] == 'x') {
                 s++;
                 len--;
-            }
-            else if (len >= 2 && s[0] == '0' && s[1] == 'x') {
-                s+=2;
-                len-=2;
+            } else if (len >= 2 && s[0] == '0' && s[1] == 'x') {
+                s += 2;
+                len -= 2;
             }
         }
     }
 
     for (; len-- && *s; s++) {
-        xdigit = strchr((char *) PL_hexdigit, *s);
+        xdigit = strchr((char *)PL_hexdigit, *s);
         if (xdigit) {
             /* Write it in this wonky order with a goto to attempt to get the
                compiler to make the common case integer-only loop pretty tight.
                With gcc seems to be much straighter code than old scan_hex.  */
-          redo:
+        redo:
             if (!overflowed) {
                 if (value <= max_div_16) {
                     value = (value << 4) | ((xdigit - PL_hexdigit) & 15);
@@ -9411,7 +9549,7 @@ DPPP_(my_grok_hex)(pTHX_ const char *start, STRLEN *len_p, I32 *flags, NV *resul
                 }
                 warn("Integer overflow in hexadecimal number");
                 overflowed = TRUE;
-                value_nv = (NV) value;
+                value_nv = (NV)value;
             }
             value_nv *= 16.0;
             /* If an NV has not enough bits in its mantissa to
@@ -9423,23 +9561,22 @@ DPPP_(my_grok_hex)(pTHX_ const char *start, STRLEN *len_p, I32 *flags, NV *resul
             value_nv += (NV)((xdigit - PL_hexdigit) & 15);
             continue;
         }
-        if (*s == '_' && len && allow_underscores && s[1]
-                && (xdigit = strchr((char *) PL_hexdigit, s[1])))
-            {
-                --len;
-                ++s;
-                goto redo;
-            }
+        if (*s == '_' && len && allow_underscores && s[1] &&
+            (xdigit = strchr((char *)PL_hexdigit, s[1]))) {
+            --len;
+            ++s;
+            goto redo;
+        }
         if (!(*flags & PERL_SCAN_SILENT_ILLDIGIT))
             warn("Illegal hexadecimal digit '%c' ignored", *s);
         break;
     }
 
-    if (   ( overflowed && value_nv > 4294967295.0)
+    if ((overflowed && value_nv > 4294967295.0)
 #if UVSIZE > 4
-        || (!overflowed && value > 0xffffffff  )
+        || (!overflowed && value > 0xffffffff)
 #endif
-        ) {
+    ) {
         warn("Hexadecimal number > 0xffffffff non-portable");
     }
     *len_p = s - start;
@@ -9457,22 +9594,21 @@ DPPP_(my_grok_hex)(pTHX_ const char *start, STRLEN *len_p, I32 *flags, NV *resul
 
 #ifndef grok_oct
 #if defined(NEED_grok_oct)
-static UV DPPP_(my_grok_oct)(pTHX_ const char * start, STRLEN * len_p, I32 * flags, NV * result);
+static UV DPPP_(my_grok_oct)(pTHX_ const char *start, STRLEN *len_p, I32 *flags, NV *result);
 static
 #else
-extern UV DPPP_(my_grok_oct)(pTHX_ const char * start, STRLEN * len_p, I32 * flags, NV * result);
+extern UV DPPP_(my_grok_oct)(pTHX_ const char *start, STRLEN *len_p, I32 *flags, NV *result);
 #endif
 
 #if defined(NEED_grok_oct) || defined(NEED_grok_oct_GLOBAL)
 
 #ifdef grok_oct
-#  undef grok_oct
+#undef grok_oct
 #endif
-#define grok_oct(a,b,c,d) DPPP_(my_grok_oct)(aTHX_ a,b,c,d)
+#define grok_oct(a, b, c, d) DPPP_(my_grok_oct)(aTHX_ a, b, c, d)
 #define Perl_grok_oct DPPP_(my_grok_oct)
 
-UV
-DPPP_(my_grok_oct)(pTHX_ const char *start, STRLEN *len_p, I32 *flags, NV *result)
+    UV DPPP_(my_grok_oct)(pTHX_ const char *start, STRLEN *len_p, I32 *flags, NV *result)
 {
     const char *s = start;
     STRLEN len = *len_p;
@@ -9484,14 +9620,14 @@ DPPP_(my_grok_oct)(pTHX_ const char *start, STRLEN *len_p, I32 *flags, NV *resul
     bool overflowed = FALSE;
 
     for (; len-- && *s; s++) {
-         /* gcc 2.95 optimiser not smart enough to figure that this subtraction
+        /* gcc 2.95 optimiser not smart enough to figure that this subtraction
             out front allows slicker code.  */
         int digit = *s - '0';
         if (digit >= 0 && digit <= 7) {
             /* Write it in this wonky order with a goto to attempt to get the
                compiler to make the common case integer-only loop pretty tight.
             */
-          redo:
+        redo:
             if (!overflowed) {
                 if (value <= max_div_8) {
                     value = (value << 3) | digit;
@@ -9500,7 +9636,7 @@ DPPP_(my_grok_oct)(pTHX_ const char *start, STRLEN *len_p, I32 *flags, NV *resul
                 /* Bah. We're just overflowed.  */
                 warn("Integer overflow in octal number");
                 overflowed = TRUE;
-                value_nv = (NV) value;
+                value_nv = (NV)value;
             }
             value_nv *= 8.0;
             /* If an NV has not enough bits in its mantissa to
@@ -9512,13 +9648,12 @@ DPPP_(my_grok_oct)(pTHX_ const char *start, STRLEN *len_p, I32 *flags, NV *resul
             value_nv += (NV)digit;
             continue;
         }
-        if (digit == ('_' - '0') && len && allow_underscores
-            && (digit = s[1] - '0') && (digit >= 0 && digit <= 7))
-            {
-                --len;
-                ++s;
-                goto redo;
-            }
+        if (digit == ('_' - '0') && len && allow_underscores && (digit = s[1] - '0') &&
+            (digit >= 0 && digit <= 7)) {
+            --len;
+            ++s;
+            goto redo;
+        }
         /* Allow \octal to work the DWIM way (that is, stop scanning
          * as soon as non-octal characters are seen, complain only iff
          * someone seems to want to use the digits eight and nine). */
@@ -9529,11 +9664,11 @@ DPPP_(my_grok_oct)(pTHX_ const char *start, STRLEN *len_p, I32 *flags, NV *resul
         break;
     }
 
-    if (   ( overflowed && value_nv > 4294967295.0)
+    if ((overflowed && value_nv > 4294967295.0)
 #if UVSIZE > 4
-        || (!overflowed && value > 0xffffffff  )
+        || (!overflowed && value > 0xffffffff)
 #endif
-        ) {
+    ) {
         warn("Octal number > 037777777777 non-portable");
     }
     *len_p = s - start;
@@ -9551,10 +9686,10 @@ DPPP_(my_grok_oct)(pTHX_ const char *start, STRLEN *len_p, I32 *flags, NV *resul
 
 #if !defined(my_snprintf)
 #if defined(NEED_my_snprintf)
-static int DPPP_(my_my_snprintf)(char * buffer, const Size_t len, const char * format, ...);
+static int DPPP_(my_my_snprintf)(char *buffer, const Size_t len, const char *format, ...);
 static
 #else
-extern int DPPP_(my_my_snprintf)(char * buffer, const Size_t len, const char * format, ...);
+extern int DPPP_(my_my_snprintf)(char *buffer, const Size_t len, const char *format, ...);
 #endif
 
 #if defined(NEED_my_snprintf) || defined(NEED_my_snprintf_GLOBAL)
@@ -9562,9 +9697,7 @@ extern int DPPP_(my_my_snprintf)(char * buffer, const Size_t len, const char * f
 #define my_snprintf DPPP_(my_my_snprintf)
 #define Perl_my_snprintf DPPP_(my_my_snprintf)
 
-
-int
-DPPP_(my_my_snprintf)(char *buffer, const Size_t len, const char *format, ...)
+    int DPPP_(my_my_snprintf)(char *buffer, const Size_t len, const char *format, ...)
 {
     dTHX;
     int retval;
@@ -9586,25 +9719,23 @@ DPPP_(my_my_snprintf)(char *buffer, const Size_t len, const char *format, ...)
 
 #if !defined(my_sprintf)
 #if defined(NEED_my_sprintf)
-static int DPPP_(my_my_sprintf)(char * buffer, const char * pat, ...);
+static int DPPP_(my_my_sprintf)(char *buffer, const char *pat, ...);
 static
 #else
-extern int DPPP_(my_my_sprintf)(char * buffer, const char * pat, ...);
+extern int DPPP_(my_my_sprintf)(char *buffer, const char *pat, ...);
 #endif
 
 #if defined(NEED_my_sprintf) || defined(NEED_my_sprintf_GLOBAL)
 
 #define my_sprintf DPPP_(my_my_sprintf)
 
-
-/* Warning: my_sprintf
+    /* Warning: my_sprintf
    It's safer to use my_snprintf instead
 */
 
-/* Replace my_sprintf with my_snprintf */
+    /* Replace my_sprintf with my_snprintf */
 
-int
-DPPP_(my_my_sprintf)(char *buffer, const char* pat, ...)
+    int DPPP_(my_my_sprintf)(char *buffer, const char *pat, ...)
 {
     va_list args;
     va_start(args, pat);
@@ -9617,27 +9748,36 @@ DPPP_(my_my_sprintf)(char *buffer, const char* pat, ...)
 #endif
 
 #ifdef NO_XSLOCKS
-#  ifdef dJMPENV
-#    define dXCPT             dJMPENV; int rEtV = 0
-#    define XCPT_TRY_START    JMPENV_PUSH(rEtV); if (rEtV == 0)
-#    define XCPT_TRY_END      JMPENV_POP;
-#    define XCPT_CATCH        if (rEtV != 0)
-#    define XCPT_RETHROW      JMPENV_JUMP(rEtV)
-#  else
-#    define dXCPT             Sigjmp_buf oldTOP; int rEtV = 0
-#    define XCPT_TRY_START    Copy(top_env, oldTOP, 1, Sigjmp_buf); rEtV = Sigsetjmp(top_env, 1); if (rEtV == 0)
-#    define XCPT_TRY_END      Copy(oldTOP, top_env, 1, Sigjmp_buf);
-#    define XCPT_CATCH        if (rEtV != 0)
-#    define XCPT_RETHROW      Siglongjmp(top_env, rEtV)
-#  endif
+#ifdef dJMPENV
+#define dXCPT                                                                                      \
+    dJMPENV;                                                                                       \
+    int rEtV = 0
+#define XCPT_TRY_START                                                                             \
+    JMPENV_PUSH(rEtV);                                                                             \
+    if (rEtV == 0)
+#define XCPT_TRY_END JMPENV_POP;
+#define XCPT_CATCH if (rEtV != 0)
+#define XCPT_RETHROW JMPENV_JUMP(rEtV)
+#else
+#define dXCPT                                                                                      \
+    Sigjmp_buf oldTOP;                                                                             \
+    int rEtV = 0
+#define XCPT_TRY_START                                                                             \
+    Copy(top_env, oldTOP, 1, Sigjmp_buf);                                                          \
+    rEtV = Sigsetjmp(top_env, 1);                                                                  \
+    if (rEtV == 0)
+#define XCPT_TRY_END Copy(oldTOP, top_env, 1, Sigjmp_buf);
+#define XCPT_CATCH if (rEtV != 0)
+#define XCPT_RETHROW Siglongjmp(top_env, rEtV)
+#endif
 #endif
 
 #if !defined(my_strlcat)
 #if defined(NEED_my_strlcat)
-static Size_t DPPP_(my_my_strlcat)(char * dst, const char * src, Size_t size);
+static Size_t DPPP_(my_my_strlcat)(char *dst, const char *src, Size_t size);
 static
 #else
-extern Size_t DPPP_(my_my_strlcat)(char * dst, const char * src, Size_t size);
+extern Size_t DPPP_(my_my_strlcat)(char *dst, const char *src, Size_t size);
 #endif
 
 #if defined(NEED_my_strlcat) || defined(NEED_my_strlcat_GLOBAL)
@@ -9645,9 +9785,7 @@ extern Size_t DPPP_(my_my_strlcat)(char * dst, const char * src, Size_t size);
 #define my_strlcat DPPP_(my_my_strlcat)
 #define Perl_my_strlcat DPPP_(my_my_strlcat)
 
-
-Size_t
-DPPP_(my_my_strlcat)(char *dst, const char *src, Size_t size)
+    Size_t DPPP_(my_my_strlcat)(char *dst, const char *src, Size_t size)
 {
     Size_t used, length, copy;
 
@@ -9665,10 +9803,10 @@ DPPP_(my_my_strlcat)(char *dst, const char *src, Size_t size)
 
 #if !defined(my_strlcpy)
 #if defined(NEED_my_strlcpy)
-static Size_t DPPP_(my_my_strlcpy)(char * dst, const char * src, Size_t size);
+static Size_t DPPP_(my_my_strlcpy)(char *dst, const char *src, Size_t size);
 static
 #else
-extern Size_t DPPP_(my_my_strlcpy)(char * dst, const char * src, Size_t size);
+extern Size_t DPPP_(my_my_strlcpy)(char *dst, const char *src, Size_t size);
 #endif
 
 #if defined(NEED_my_strlcpy) || defined(NEED_my_strlcpy_GLOBAL)
@@ -9676,9 +9814,7 @@ extern Size_t DPPP_(my_my_strlcpy)(char * dst, const char * src, Size_t size);
 #define my_strlcpy DPPP_(my_my_strlcpy)
 #define Perl_my_strlcpy DPPP_(my_my_strlcpy)
 
-
-Size_t
-DPPP_(my_my_strlcpy)(char *dst, const char *src, Size_t size)
+    Size_t DPPP_(my_my_strlcpy)(char *dst, const char *src, Size_t size)
 {
     Size_t length, copy;
 
@@ -9694,144 +9830,132 @@ DPPP_(my_my_strlcpy)(char *dst, const char *src, Size_t size)
 #endif
 #endif
 
-#define D_PPP_MIN(a,b) (((a) <= (b)) ? (a) : (b))
+#define D_PPP_MIN(a, b) (((a) <= (b)) ? (a) : (b))
 #ifndef UNICODE_REPLACEMENT
-#  define UNICODE_REPLACEMENT            0xFFFD
+#define UNICODE_REPLACEMENT 0xFFFD
 #endif
 
 #ifdef UTF8_MAXLEN
 #ifndef UTF8_MAXBYTES
-#  define UTF8_MAXBYTES                  UTF8_MAXLEN
+#define UTF8_MAXBYTES UTF8_MAXLEN
 #endif
 
 #endif
 #ifndef UTF_START_MARK
-#  define UTF_START_MARK(len)            \
-                    (((len) >  7) ? 0xFF : (0xFF & (0xFE << (7-(len)))))
+#define UTF_START_MARK(len) (((len) > 7) ? 0xFF : (0xFF & (0xFE << (7 - (len)))))
 #endif
 
-#if (PERL_BCDVERSION < 0x5018000)     /* On non-EBCDIC was valid before this, */
-                            /* but easier to just do one check */
-#  undef UTF8_MAXBYTES_CASE
+#if (PERL_BCDVERSION < 0x5018000) /* On non-EBCDIC was valid before this, */
+                                  /* but easier to just do one check */
+#undef UTF8_MAXBYTES_CASE
 #endif
 
 #if 'A' == 65
-#  define D_PPP_BYTE_INFO_BITS 6  /* 6 bits meaningful in continuation bytes */
+#define D_PPP_BYTE_INFO_BITS 6 /* 6 bits meaningful in continuation bytes */
 #ifndef UTF8_MAXBYTES_CASE
-#  define UTF8_MAXBYTES_CASE             13
+#define UTF8_MAXBYTES_CASE 13
 #endif
 
 #else
-#  define D_PPP_BYTE_INFO_BITS 5  /* 5 bits meaningful in continuation bytes */
+#define D_PPP_BYTE_INFO_BITS 5 /* 5 bits meaningful in continuation bytes */
 #ifndef UTF8_MAXBYTES_CASE
-#  define UTF8_MAXBYTES_CASE             15
+#define UTF8_MAXBYTES_CASE 15
 #endif
 
 #endif
 #ifndef UTF_ACCUMULATION_SHIFT
-#  define UTF_ACCUMULATION_SHIFT         D_PPP_BYTE_INFO_BITS
+#define UTF_ACCUMULATION_SHIFT D_PPP_BYTE_INFO_BITS
 #endif
 
 #ifdef NATIVE_TO_UTF
 #ifndef NATIVE_UTF8_TO_I8
-#  define NATIVE_UTF8_TO_I8(c)           NATIVE_TO_UTF(c)
+#define NATIVE_UTF8_TO_I8(c) NATIVE_TO_UTF(c)
 #endif
 
-#else   /* System doesn't support EBCDIC */
+#else /* System doesn't support EBCDIC */
 #ifndef NATIVE_UTF8_TO_I8
-#  define NATIVE_UTF8_TO_I8(c)           (c)
+#define NATIVE_UTF8_TO_I8(c) (c)
 #endif
 
 #endif
 
 #ifdef UTF_TO_NATIVE
 #ifndef I8_TO_NATIVE_UTF8
-#  define I8_TO_NATIVE_UTF8(c)           UTF_TO_NATIVE(c)
+#define I8_TO_NATIVE_UTF8(c) UTF_TO_NATIVE(c)
 #endif
 
-#else   /* System doesn't support EBCDIC */
+#else /* System doesn't support EBCDIC */
 #ifndef I8_TO_NATIVE_UTF8
-#  define I8_TO_NATIVE_UTF8(c)           (c)
+#define I8_TO_NATIVE_UTF8(c) (c)
 #endif
 
 #endif
 #ifndef UTF_START_MASK
-#  define UTF_START_MASK(len)            \
-                                (((len) >= 7) ? 0x00 : (0x1F >> ((len)-2)))
+#define UTF_START_MASK(len) (((len) >= 7) ? 0x00 : (0x1F >> ((len) - 2)))
 #endif
 
 #ifndef UTF_IS_CONTINUATION_MASK
-#  define UTF_IS_CONTINUATION_MASK       \
-                                    ((U8) (0xFF << UTF_ACCUMULATION_SHIFT))
+#define UTF_IS_CONTINUATION_MASK ((U8)(0xFF << UTF_ACCUMULATION_SHIFT))
 #endif
 
 #ifndef UTF_CONTINUATION_MARK
-#  define UTF_CONTINUATION_MARK          \
-                                          (UTF_IS_CONTINUATION_MASK & 0xB0)
+#define UTF_CONTINUATION_MARK (UTF_IS_CONTINUATION_MASK & 0xB0)
 #endif
 
 #ifndef UTF_MIN_START_BYTE
-#  define UTF_MIN_START_BYTE             \
-    ((UTF_CONTINUATION_MARK >> UTF_ACCUMULATION_SHIFT) | UTF_START_MARK(2))
+#define UTF_MIN_START_BYTE ((UTF_CONTINUATION_MARK >> UTF_ACCUMULATION_SHIFT) | UTF_START_MARK(2))
 #endif
 #ifndef UTF_MIN_ABOVE_LATIN1_BYTE
-#  define UTF_MIN_ABOVE_LATIN1_BYTE      \
-                    ((0x100 >> UTF_ACCUMULATION_SHIFT) | UTF_START_MARK(2))
+#define UTF_MIN_ABOVE_LATIN1_BYTE ((0x100 >> UTF_ACCUMULATION_SHIFT) | UTF_START_MARK(2))
 #endif
 
-#if (PERL_BCDVERSION < 0x5007000)     /* Was the complement of what should have been */
-#  undef UTF8_IS_DOWNGRADEABLE_START
+#if (PERL_BCDVERSION < 0x5007000) /* Was the complement of what should have been */
+#undef UTF8_IS_DOWNGRADEABLE_START
 #endif
 #ifndef UTF8_IS_DOWNGRADEABLE_START
-#  define UTF8_IS_DOWNGRADEABLE_START(c) \
-                inRANGE(NATIVE_UTF8_TO_I8(c),                               \
-                        UTF_MIN_START_BYTE, UTF_MIN_ABOVE_LATIN1_BYTE - 1)
+#define UTF8_IS_DOWNGRADEABLE_START(c)                                                             \
+    inRANGE(NATIVE_UTF8_TO_I8(c), UTF_MIN_START_BYTE, UTF_MIN_ABOVE_LATIN1_BYTE - 1)
 #endif
 
 #ifndef UTF_CONTINUATION_MASK
-#  define UTF_CONTINUATION_MASK          \
-                                ((U8) ((1U << UTF_ACCUMULATION_SHIFT) - 1))
+#define UTF_CONTINUATION_MASK ((U8)((1U << UTF_ACCUMULATION_SHIFT) - 1))
 #endif
 #ifndef UTF8_ACCUMULATE
-#  define UTF8_ACCUMULATE(base, added)   \
-                                  (((base) << UTF_ACCUMULATION_SHIFT)       \
-                                   | ((NATIVE_UTF8_TO_I8(added))            \
-                                       & UTF_CONTINUATION_MASK))
+#define UTF8_ACCUMULATE(base, added)                                                               \
+    (((base) << UTF_ACCUMULATION_SHIFT) | ((NATIVE_UTF8_TO_I8(added)) & UTF_CONTINUATION_MASK))
 #endif
 #ifndef UTF8_ALLOW_ANYUV
-#  define UTF8_ALLOW_ANYUV               0
+#define UTF8_ALLOW_ANYUV 0
 #endif
 
 #ifndef UTF8_ALLOW_EMPTY
-#  define UTF8_ALLOW_EMPTY               0x0001
+#define UTF8_ALLOW_EMPTY 0x0001
 #endif
 
 #ifndef UTF8_ALLOW_CONTINUATION
-#  define UTF8_ALLOW_CONTINUATION        0x0002
+#define UTF8_ALLOW_CONTINUATION 0x0002
 #endif
 
 #ifndef UTF8_ALLOW_NON_CONTINUATION
-#  define UTF8_ALLOW_NON_CONTINUATION    0x0004
+#define UTF8_ALLOW_NON_CONTINUATION 0x0004
 #endif
 
 #ifndef UTF8_ALLOW_SHORT
-#  define UTF8_ALLOW_SHORT               0x0008
+#define UTF8_ALLOW_SHORT 0x0008
 #endif
 
 #ifndef UTF8_ALLOW_LONG
-#  define UTF8_ALLOW_LONG                0x0010
+#define UTF8_ALLOW_LONG 0x0010
 #endif
 
 #ifndef UTF8_ALLOW_OVERFLOW
-#  define UTF8_ALLOW_OVERFLOW            0x0080
+#define UTF8_ALLOW_OVERFLOW 0x0080
 #endif
 
 #ifndef UTF8_ALLOW_ANY
-#  define UTF8_ALLOW_ANY                 ( UTF8_ALLOW_CONTINUATION      \
-                                        |UTF8_ALLOW_NON_CONTINUATION  \
-                                        |UTF8_ALLOW_SHORT             \
-                                        |UTF8_ALLOW_LONG              \
-                                        |UTF8_ALLOW_OVERFLOW)
+#define UTF8_ALLOW_ANY                                                                             \
+    (UTF8_ALLOW_CONTINUATION | UTF8_ALLOW_NON_CONTINUATION | UTF8_ALLOW_SHORT | UTF8_ALLOW_LONG |  \
+     UTF8_ALLOW_OVERFLOW)
 #endif
 
 #if defined UTF8SKIP
@@ -9840,71 +9964,66 @@ DPPP_(my_my_strlcpy)(char *dst, const char *src, Size_t size)
 #undef UTF8_SAFE_SKIP
 #undef UTF8_CHK_SKIP
 #ifndef UTF8_SAFE_SKIP
-#  define UTF8_SAFE_SKIP(s, e)           (                                          \
-                                      ((((e) - (s)) <= 0)                       \
-                                      ? 0                                       \
-                                      : D_PPP_MIN(((e) - (s)), UTF8SKIP(s))))
+#define UTF8_SAFE_SKIP(s, e) (((((e) - (s)) <= 0) ? 0 : D_PPP_MIN(((e) - (s)), UTF8SKIP(s))))
 #endif
 #ifndef UTF8_CHK_SKIP
-#  define UTF8_CHK_SKIP(s)               \
-    (s[0] == '\0' ? 1 : ((U8) D_PPP_MIN(my_strnlen((char *) (s), UTF8SKIP(s)),  \
-                                      UTF8SKIP(s))))
+#define UTF8_CHK_SKIP(s)                                                                           \
+    (s[0] == '\0' ? 1 : ((U8)D_PPP_MIN(my_strnlen((char *)(s), UTF8SKIP(s)), UTF8SKIP(s))))
 #endif
 
 #ifndef UTF8_SKIP
-#  define UTF8_SKIP(s)                   UTF8SKIP(s)
+#define UTF8_SKIP(s) UTF8SKIP(s)
 #endif
 
 #endif
 
 #if 'A' == 65
 #ifndef UTF8_IS_INVARIANT
-#  define UTF8_IS_INVARIANT(c)           isASCII(c)
+#define UTF8_IS_INVARIANT(c) isASCII(c)
 #endif
 
 #else
 #ifndef UTF8_IS_INVARIANT
-#  define UTF8_IS_INVARIANT(c)           (isASCII(c) || isCNTRL_L1(c))
+#define UTF8_IS_INVARIANT(c) (isASCII(c) || isCNTRL_L1(c))
 #endif
 
 #endif
 #ifndef UVCHR_IS_INVARIANT
-#  define UVCHR_IS_INVARIANT(c)          UTF8_IS_INVARIANT(c)
+#define UVCHR_IS_INVARIANT(c) UTF8_IS_INVARIANT(c)
 #endif
 
 #ifdef UVCHR_IS_INVARIANT
-#  if 'A' == 65
-#    ifdef QUADKIND
-#      define D_PPP_UVCHR_SKIP_UPPER(c)                                         \
-          (WIDEST_UTYPE) (c) <                                                  \
-        (((WIDEST_UTYPE) 1) << (6 * D_PPP_BYTE_INFO_BITS)) ? 7 : 13
-#    else
-#      define D_PPP_UVCHR_SKIP_UPPER(c) 7  /* 32 bit platform */
-#    endif
-#  else
-     /* In the releases this is backported to, UTF-EBCDIC had a max of 2**31-1 */
-#    define D_PPP_UVCHR_SKIP_UPPER(c) 7
-#  endif
+#if 'A' == 65
+#ifdef QUADKIND
+#define D_PPP_UVCHR_SKIP_UPPER(c)                                                                  \
+    (WIDEST_UTYPE)(c) < (((WIDEST_UTYPE)1) << (6 * D_PPP_BYTE_INFO_BITS)) ? 7 : 13
+#else
+#define D_PPP_UVCHR_SKIP_UPPER(c) 7 /* 32 bit platform */
+#endif
+#else
+/* In the releases this is backported to, UTF-EBCDIC had a max of 2**31-1 */
+#define D_PPP_UVCHR_SKIP_UPPER(c) 7
+#endif
 #ifndef UVCHR_SKIP
-#  define UVCHR_SKIP(c)                  \
-          UVCHR_IS_INVARIANT(c)                                          ? 1 :  \
-          (WIDEST_UTYPE) (c) < (32 * (1U << (    D_PPP_BYTE_INFO_BITS))) ? 2 :  \
-          (WIDEST_UTYPE) (c) < (16 * (1U << (2 * D_PPP_BYTE_INFO_BITS))) ? 3 :  \
-          (WIDEST_UTYPE) (c) < ( 8 * (1U << (3 * D_PPP_BYTE_INFO_BITS))) ? 4 :  \
-          (WIDEST_UTYPE) (c) < ( 4 * (1U << (4 * D_PPP_BYTE_INFO_BITS))) ? 5 :  \
-          (WIDEST_UTYPE) (c) < ( 2 * (1U << (5 * D_PPP_BYTE_INFO_BITS))) ? 6 :  \
-          D_PPP_UVCHR_SKIP_UPPER(c)
+#define UVCHR_SKIP(c)                                                                              \
+    UVCHR_IS_INVARIANT(c)                                           ? 1                            \
+    : (WIDEST_UTYPE)(c) < (32 * (1U << (D_PPP_BYTE_INFO_BITS)))     ? 2                            \
+    : (WIDEST_UTYPE)(c) < (16 * (1U << (2 * D_PPP_BYTE_INFO_BITS))) ? 3                            \
+    : (WIDEST_UTYPE)(c) < (8 * (1U << (3 * D_PPP_BYTE_INFO_BITS)))  ? 4                            \
+    : (WIDEST_UTYPE)(c) < (4 * (1U << (4 * D_PPP_BYTE_INFO_BITS)))  ? 5                            \
+    : (WIDEST_UTYPE)(c) < (2 * (1U << (5 * D_PPP_BYTE_INFO_BITS)))  ? 6                            \
+                                                                    : D_PPP_UVCHR_SKIP_UPPER(c)
 #endif
 
 #endif
 
 #ifdef is_ascii_string
 #ifndef is_invariant_string
-#  define is_invariant_string(s,l)       is_ascii_string(s,l)
+#define is_invariant_string(s, l) is_ascii_string(s, l)
 #endif
 
 #ifndef is_utf8_invariant_string
-#  define is_utf8_invariant_string(s,l)  is_ascii_string(s,l)
+#define is_utf8_invariant_string(s, l) is_ascii_string(s, l)
 #endif
 
 /* Hint: is_ascii_string, is_invariant_string
@@ -9914,58 +10033,55 @@ DPPP_(my_my_strlcpy)(char *dst, const char *src, Size_t size)
 
 #ifdef ibcmp_utf8
 #ifndef foldEQ_utf8
-#  define foldEQ_utf8(s1,pe1,l1,u1,s2,pe2,l2,u2) \
-                                cBOOL(! ibcmp_utf8(s1,pe1,l1,u1,s2,pe2,l2,u2))
+#define foldEQ_utf8(s1, pe1, l1, u1, s2, pe2, l2, u2)                                              \
+    cBOOL(!ibcmp_utf8(s1, pe1, l1, u1, s2, pe2, l2, u2))
 #endif
 
 #endif
 
 #if defined(is_utf8_string) && defined(UTF8SKIP)
 #ifndef isUTF8_CHAR
-#  define isUTF8_CHAR(s, e)              (                                            \
-    (e) <= (s) || ! is_utf8_string(s, UTF8_SAFE_SKIP(s, e))                     \
-    ? 0                                                                         \
-    : UTF8SKIP(s))
+#define isUTF8_CHAR(s, e) ((e) <= (s) || !is_utf8_string(s, UTF8_SAFE_SKIP(s, e)) ? 0 : UTF8SKIP(s))
 #endif
 
 #endif
 
 #if 'A' == 65
 #ifndef BOM_UTF8
-#  define BOM_UTF8                       "\xEF\xBB\xBF"
+#define BOM_UTF8 "\xEF\xBB\xBF"
 #endif
 
 #ifndef REPLACEMENT_CHARACTER_UTF8
-#  define REPLACEMENT_CHARACTER_UTF8     "\xEF\xBF\xBD"
+#define REPLACEMENT_CHARACTER_UTF8 "\xEF\xBF\xBD"
 #endif
 
 #elif '^' == 95
 #ifndef BOM_UTF8
-#  define BOM_UTF8                       "\xDD\x73\x66\x73"
+#define BOM_UTF8 "\xDD\x73\x66\x73"
 #endif
 
 #ifndef REPLACEMENT_CHARACTER_UTF8
-#  define REPLACEMENT_CHARACTER_UTF8     "\xDD\x73\x73\x71"
+#define REPLACEMENT_CHARACTER_UTF8 "\xDD\x73\x73\x71"
 #endif
 
 #elif '^' == 176
 #ifndef BOM_UTF8
-#  define BOM_UTF8                       "\xDD\x72\x65\x72"
+#define BOM_UTF8 "\xDD\x72\x65\x72"
 #endif
 
 #ifndef REPLACEMENT_CHARACTER_UTF8
-#  define REPLACEMENT_CHARACTER_UTF8     "\xDD\x72\x72\x70"
+#define REPLACEMENT_CHARACTER_UTF8 "\xDD\x72\x72\x70"
 #endif
 
 #else
-#  error Unknown character set
+#error Unknown character set
 #endif
 
 #if (PERL_BCDVERSION < 0x5031004)
-        /* Versions prior to this accepted things that are now considered
+/* Versions prior to this accepted things that are now considered
          * malformations, and didn't return -1 on error with warnings enabled
          * */
-#  undef utf8_to_uvchr_buf
+#undef utf8_to_uvchr_buf
 #endif
 
 /* This implementation brings modern, generally more restricted standards to
@@ -9983,66 +10099,63 @@ DPPP_(my_my_strlcpy)(char *dst, const char *src, Size_t size)
  * there due to its likely lack of still being in use, and the underlying
  * implementation is very different from later ones, without the later
  * safeguards, so would require extra work to deal with */
-#if (PERL_BCDVERSION >= 0x5006001) && ! defined(utf8_to_uvchr_buf)
-   /* Choose which underlying implementation to use.  At least one must be
+#if (PERL_BCDVERSION >= 0x5006001) && !defined(utf8_to_uvchr_buf)
+/* Choose which underlying implementation to use.  At least one must be
     * present or the perl is too early to handle this function */
-#  if defined(utf8n_to_uvchr) || defined(utf8_to_uvchr) || defined(utf8_to_uv)
-#    if defined(utf8n_to_uvchr)   /* This is the preferred implementation */
-#      define D_PPP_utf8_to_uvchr_buf_callee utf8n_to_uvchr
-#    elif /* Must be at least 5.6.1 from #if above;                             \
-             If have both regular and _simple, regular has all args */          \
-          defined(utf8_to_uv) && defined(utf8_to_uv_simple)
-#      define D_PPP_utf8_to_uvchr_buf_callee utf8_to_uv
-#    elif defined(utf8_to_uvchr)  /* The below won't work well on error input */
-#      define D_PPP_utf8_to_uvchr_buf_callee(s, curlen, retlen, flags)          \
-                                            utf8_to_uvchr((U8 *)(s), (retlen))
-#    else
-#      define D_PPP_utf8_to_uvchr_buf_callee(s, curlen, retlen, flags)          \
-                                            utf8_to_uv((U8 *)(s), (retlen))
-#    endif
-#  endif
+#if defined(utf8n_to_uvchr) || defined(utf8_to_uvchr) || defined(utf8_to_uv)
+#if defined(utf8n_to_uvchr) /* This is the preferred implementation */
+#define D_PPP_utf8_to_uvchr_buf_callee utf8n_to_uvchr
+#elif /* Must be at least 5.6.1 from #if above;                             \
+             If have both regular and _simple, regular has all args */                      \
+    defined(utf8_to_uv) &&                                                                         \
+    defined(utf8_to_uv_simple)
+#define D_PPP_utf8_to_uvchr_buf_callee utf8_to_uv
+#elif defined(utf8_to_uvchr) /* The below won't work well on error input */
+#define D_PPP_utf8_to_uvchr_buf_callee(s, curlen, retlen, flags) utf8_to_uvchr((U8 *)(s), (retlen))
+#else
+#define D_PPP_utf8_to_uvchr_buf_callee(s, curlen, retlen, flags) utf8_to_uv((U8 *)(s), (retlen))
+#endif
+#endif
 
-#  if defined(NEED_utf8_to_uvchr_buf)
-static UV DPPP_(my_utf8_to_uvchr_buf)(pTHX_ const U8 * s, const U8 * send, STRLEN * retlen);
+#if defined(NEED_utf8_to_uvchr_buf)
+static UV DPPP_(my_utf8_to_uvchr_buf)(pTHX_ const U8 *s, const U8 *send, STRLEN *retlen);
 static
 #else
-extern UV DPPP_(my_utf8_to_uvchr_buf)(pTHX_ const U8 * s, const U8 * send, STRLEN * retlen);
+extern UV DPPP_(my_utf8_to_uvchr_buf)(pTHX_ const U8 *s, const U8 *send, STRLEN *retlen);
 #endif
 
 #if defined(NEED_utf8_to_uvchr_buf) || defined(NEED_utf8_to_uvchr_buf_GLOBAL)
 
 #ifdef utf8_to_uvchr_buf
-#  undef utf8_to_uvchr_buf
+#undef utf8_to_uvchr_buf
 #endif
-#define utf8_to_uvchr_buf(a,b,c) DPPP_(my_utf8_to_uvchr_buf)(aTHX_ a,b,c)
+#define utf8_to_uvchr_buf(a, b, c) DPPP_(my_utf8_to_uvchr_buf)(aTHX_ a, b, c)
 #define Perl_utf8_to_uvchr_buf DPPP_(my_utf8_to_uvchr_buf)
 
-
-UV
-DPPP_(my_utf8_to_uvchr_buf)(pTHX_ const U8 *s, const U8 *send, STRLEN *retlen)
+    UV DPPP_(my_utf8_to_uvchr_buf)(pTHX_ const U8 *s, const U8 *send, STRLEN *retlen)
 {
     UV ret;
     STRLEN curlen;
     bool overflows = 0;
     const U8 *cur_s = s;
     const bool do_warnings = ckWARN_d(WARN_UTF8);
-#    if (PERL_BCDVERSION < 0x5026000) && ! defined(EBCDIC)
+#if (PERL_BCDVERSION < 0x5026000) && !defined(EBCDIC)
     STRLEN overflow_length = 0;
-#    endif
+#endif
 
     if (send > s) {
         curlen = send - s;
-    }
-    else {
-        assert(0);  /* Modern perls die under this circumstance */
+    } else {
+        assert(0); /* Modern perls die under this circumstance */
         curlen = 0;
-        if (! do_warnings) {    /* Handle empty here if no warnings needed */
-            if (retlen) *retlen = 0;
+        if (!do_warnings) { /* Handle empty here if no warnings needed */
+            if (retlen)
+                *retlen = 0;
             return UNICODE_REPLACEMENT;
         }
     }
 
-#    if (PERL_BCDVERSION < 0x5026000) && ! defined(EBCDIC)
+#if (PERL_BCDVERSION < 0x5026000) && !defined(EBCDIC)
 
     /* Perl did not properly detect overflow for much of its history on
      * non-EBCDIC platforms, often returning an overlong value which may or may
@@ -10053,17 +10166,15 @@ DPPP_(my_utf8_to_uvchr_buf)(pTHX_ const U8 *s, const U8 *send, STRLEN *retlen)
      * problematic in. */
 
     if (curlen > 0 && UNLIKELY(*s >= 0xFE)) {
-
         /* First, on a 32-bit machine the first byte being at least \xFE
          * automatically is overflow, as it indicates something requiring more
          * than 31 bits */
         if (sizeof(ret) < 8) {
             overflows = 1;
             overflow_length = (*s == 0xFE) ? 7 : 13;
-        }
-        else {
-            const U8 highest[] =    /* 2*63-1 */
-                        "\xFF\x80\x87\xBF\xBF\xBF\xBF\xBF\xBF\xBF\xBF\xBF\xBF";
+        } else {
+            const U8 highest[] = /* 2*63-1 */
+                "\xFF\x80\x87\xBF\xBF\xBF\xBF\xBF\xBF\xBF\xBF\xBF\xBF";
             const U8 *cur_h = highest;
 
             for (cur_s = s; cur_s < send; cur_s++, cur_h++) {
@@ -10077,7 +10188,6 @@ DPPP_(my_utf8_to_uvchr_buf)(pTHX_ const U8 *s, const U8 *send, STRLEN *retlen)
                  * sequence doesn't overflow */
                 overflows = *cur_s > *cur_h;
                 break;
-
             }
 
             /* Here, either we set the bool and broke out of the loop, or got
@@ -10091,13 +10201,12 @@ DPPP_(my_utf8_to_uvchr_buf)(pTHX_ const U8 *s, const U8 *send, STRLEN *retlen)
     if (UNLIKELY(overflows)) {
         ret = 0;
 
-        if (! do_warnings && retlen) {
+        if (!do_warnings && retlen) {
             *retlen = overflow_length;
         }
-    }
-    else
+    } else
 
-#    endif  /* < 5.26 */
+#endif /* < 5.26 */
 
         /* Here, we are either in a release that properly detects overflow, or
          * we have checked for overflow and the next statement is executing as
@@ -10106,10 +10215,9 @@ DPPP_(my_utf8_to_uvchr_buf)(pTHX_ const U8 *s, const U8 *send, STRLEN *retlen)
          * The modern versions allow anything that evaluates to a legal UV, but
          * not overlongs nor an empty input */
         ret = D_PPP_utf8_to_uvchr_buf_callee(
-                s, curlen, retlen,   (UTF8_ALLOW_ANYUV
-                                  & ~(UTF8_ALLOW_LONG|UTF8_ALLOW_EMPTY)));
+            s, curlen, retlen, (UTF8_ALLOW_ANYUV & ~(UTF8_ALLOW_LONG | UTF8_ALLOW_EMPTY)));
 
-#    if (PERL_BCDVERSION >= 0x5026000) && (PERL_BCDVERSION < 0x5028000)
+#if (PERL_BCDVERSION >= 0x5026000) && (PERL_BCDVERSION < 0x5028000)
 
     /* But actually, more modern versions restrict the UV to being no more than
      * what an IV can hold, so it could still have gotten it wrong about
@@ -10118,25 +10226,23 @@ DPPP_(my_utf8_to_uvchr_buf)(pTHX_ const U8 *s, const U8 *send, STRLEN *retlen)
         overflows = 1;
     }
 
-#    endif
+#endif
 
     if (UNLIKELY(overflows)) {
-        if (! do_warnings) {
+        if (!do_warnings) {
             if (retlen) {
                 *retlen = D_PPP_MIN(*retlen, UTF8SKIP(s));
                 *retlen = D_PPP_MIN(*retlen, curlen);
             }
             return UNICODE_REPLACEMENT;
-        }
-        else {
-
+        } else {
             /* We use the error message in use from 5.8-5.26 */
             Perl_warner(aTHX_ packWARN(WARN_UTF8),
-                "Malformed UTF-8 character (overflow at 0x%" UVxf
-                ", byte 0x%02x, after start byte 0x%02x)",
-                ret, *cur_s, *s);
+                        "Malformed UTF-8 character (overflow at 0x%" UVxf
+                        ", byte 0x%02x, after start byte 0x%02x)",
+                        ret, *cur_s, *s);
             if (retlen) {
-                *retlen = (STRLEN) -1;
+                *retlen = (STRLEN)-1;
             }
             return 0;
         }
@@ -10147,21 +10253,18 @@ DPPP_(my_utf8_to_uvchr_buf)(pTHX_ const U8 *s, const U8 *send, STRLEN *retlen)
      * try again, allowing anything.  (Note a return of 0 is ok if the input
      * was '\0') */
     if (UNLIKELY(ret == 0 && (curlen == 0 || *s != '\0'))) {
-
         /* If curlen is 0, we already handled the case where warnings are
          * disabled, so this 'if' will be true, and so later on, we know that
          * 's' is dereferencible */
         if (do_warnings) {
-            *retlen = (STRLEN) -1;
-        }
-        else {
-            ret = D_PPP_utf8_to_uvchr_buf_callee(
-                                            s, curlen, retlen, UTF8_ALLOW_ANY);
+            *retlen = (STRLEN)-1;
+        } else {
+            ret = D_PPP_utf8_to_uvchr_buf_callee(s, curlen, retlen, UTF8_ALLOW_ANY);
             /* Override with the REPLACEMENT character, as that is what the
              * modern version of this function returns */
             ret = UNICODE_REPLACEMENT;
 
-#    if (PERL_BCDVERSION < 0x5016000)
+#if (PERL_BCDVERSION < 0x5016000)
 
             /* Versions earlier than this don't necessarily return the proper
              * length.  It should not extend past the end of string, nor past
@@ -10173,11 +10276,11 @@ DPPP_(my_utf8_to_uvchr_buf)(pTHX_ const U8 *s, const U8 *send, STRLEN *retlen)
                 *retlen = D_PPP_MIN(*retlen, curlen);
                 *retlen = D_PPP_MIN(*retlen, UTF8SKIP(s));
                 do {
-#      ifdef UTF8_IS_CONTINUATION
-                    if (! UTF8_IS_CONTINUATION(s[i]))
-#      else       /* Versions without the above don't support EBCDIC anyway */
+#ifdef UTF8_IS_CONTINUATION
+                    if (!UTF8_IS_CONTINUATION(s[i]))
+#else /* Versions without the above don't support EBCDIC anyway */
                     if (s[i] < 0x80 || s[i] > 0xBF)
-#      endif
+#endif
                     {
                         *retlen = i;
                         break;
@@ -10185,15 +10288,14 @@ DPPP_(my_utf8_to_uvchr_buf)(pTHX_ const U8 *s, const U8 *send, STRLEN *retlen)
                 } while (++i < *retlen);
             }
 
-#    endif
-
+#endif
         }
     }
 
     return ret;
 }
 
-#  endif
+#endif
 #endif
 
 #if defined(UTF8SKIP) && defined(utf8_to_uvchr_buf)
@@ -10204,10 +10306,9 @@ DPPP_(my_utf8_to_uvchr_buf)(pTHX_ const U8 *s, const U8 *send, STRLEN *retlen)
                         NUL-terminated, the function remains unsafe, as it
                         always has been. */
 #ifndef utf8_to_uvchr
-#  define utf8_to_uvchr(s, lp)           \
-    ((*(s) == '\0')                                                             \
-    ? utf8_to_uvchr_buf(s,((s)+1), lp) /* Handle single NUL specially */        \
-    : utf8_to_uvchr_buf(s, (s) + UTF8_CHK_SKIP(s), (lp)))
+#define utf8_to_uvchr(s, lp)                                                                       \
+    ((*(s) == '\0') ? utf8_to_uvchr_buf(s, ((s) + 1), lp) /* Handle single NUL specially */        \
+                    : utf8_to_uvchr_buf(s, (s) + UTF8_CHK_SKIP(s), (lp)))
 #endif
 
 #endif
@@ -10221,83 +10322,108 @@ DPPP_(my_utf8_to_uvchr_buf)(pTHX_ const U8 *s, const U8 *send, STRLEN *retlen)
 /* Replace utf8_to_uvchr with utf8_to_uvchr_buf */
 
 #ifdef SV_NOSTEAL
-   /* Older Perl versions have broken sv_len_utf8() when passed sv does not have SVf_UTF8 flag set */
-   /* Also note that SvGETMAGIC() may change presence of SVf_UTF8 flag */
-#  if (PERL_BCDVERSION < 0x5017005)
-#    undef sv_len_utf8
-#    if defined(__GNUC__) && !defined(PERL_GCC_BRACE_GROUPS_FORBIDDEN)
-#      define sv_len_utf8_nomg(sv) ({ SV *_sv2 = (sv); (SvUTF8(_sv2) ? Perl_sv_len_utf8(aTHX_ (!SvGMAGICAL(_sv2) ? _sv2 : sv_mortalcopy_flags(_sv2, SV_NOSTEAL))) : ({ STRLEN _len; SvPV_nomg(_sv2, _len); _len; })); })
-#      define sv_len_utf8(sv) ({ SV *_sv1 = (sv); SvGETMAGIC(_sv1); sv_len_utf8_nomg(_sv1); })
-#    else
-#      define sv_len_utf8_nomg(sv) (PL_Sv = (sv), (SvUTF8(PL_Sv) ? Perl_sv_len_utf8(aTHX_ (!SvGMAGICAL(PL_Sv) ? PL_Sv : sv_mortalcopy_flags(PL_Sv, SV_NOSTEAL))) : (SvPV_nomg(PL_Sv, PL_na), PL_na)))
-#      define sv_len_utf8(sv) (PL_Sv = (sv), SvGETMAGIC(PL_Sv), sv_len_utf8_nomg(PL_Sv))
-#    endif
-#  endif
-#  if defined(__GNUC__) && !defined(PERL_GCC_BRACE_GROUPS_FORBIDDEN)
+/* Older Perl versions have broken sv_len_utf8() when passed sv does not have SVf_UTF8 flag set */
+/* Also note that SvGETMAGIC() may change presence of SVf_UTF8 flag */
+#if (PERL_BCDVERSION < 0x5017005)
+#undef sv_len_utf8
+#if defined(__GNUC__) && !defined(PERL_GCC_BRACE_GROUPS_FORBIDDEN)
+#define sv_len_utf8_nomg(sv)                                                                       \
+    ({                                                                                             \
+        SV *_sv2 = (sv);                                                                           \
+        (SvUTF8(_sv2) ? Perl_sv_len_utf8(aTHX_(                                                    \
+                            !SvGMAGICAL(_sv2) ? _sv2 : sv_mortalcopy_flags(_sv2, SV_NOSTEAL)))     \
+                      : ({                                                                         \
+                            STRLEN _len;                                                           \
+                            SvPV_nomg(_sv2, _len);                                                 \
+                            _len;                                                                  \
+                        }));                                                                       \
+    })
+#define sv_len_utf8(sv)                                                                            \
+    ({                                                                                             \
+        SV *_sv1 = (sv);                                                                           \
+        SvGETMAGIC(_sv1);                                                                          \
+        sv_len_utf8_nomg(_sv1);                                                                    \
+    })
+#else
+#define sv_len_utf8_nomg(sv)                                                                       \
+    (PL_Sv = (sv),                                                                                 \
+     (SvUTF8(PL_Sv) ? Perl_sv_len_utf8(aTHX_(                                                      \
+                          !SvGMAGICAL(PL_Sv) ? PL_Sv : sv_mortalcopy_flags(PL_Sv, SV_NOSTEAL)))    \
+                    : (SvPV_nomg(PL_Sv, PL_na), PL_na)))
+#define sv_len_utf8(sv) (PL_Sv = (sv), SvGETMAGIC(PL_Sv), sv_len_utf8_nomg(PL_Sv))
+#endif
+#endif
+#if defined(__GNUC__) && !defined(PERL_GCC_BRACE_GROUPS_FORBIDDEN)
 #ifndef sv_len_utf8_nomg
-#  define sv_len_utf8_nomg(sv)           ({ SV *_sv = (sv); sv_len_utf8(!SvGMAGICAL(_sv) ? _sv : sv_mortalcopy_flags(_sv, SV_NOSTEAL)); })
+#define sv_len_utf8_nomg(sv)                                                                       \
+    ({                                                                                             \
+        SV *_sv = (sv);                                                                            \
+        sv_len_utf8(!SvGMAGICAL(_sv) ? _sv : sv_mortalcopy_flags(_sv, SV_NOSTEAL));                \
+    })
 #endif
 
-#  else
+#else
 #ifndef sv_len_utf8_nomg
-#  define sv_len_utf8_nomg(sv)           ((PL_Sv = (sv)), sv_len_utf8(!SvGMAGICAL(PL_Sv) ? PL_Sv : sv_mortalcopy_flags(PL_Sv, SV_NOSTEAL)))
+#define sv_len_utf8_nomg(sv)                                                                       \
+    ((PL_Sv = (sv)),                                                                               \
+     sv_len_utf8(!SvGMAGICAL(PL_Sv) ? PL_Sv : sv_mortalcopy_flags(PL_Sv, SV_NOSTEAL)))
 #endif
 
-#  endif
+#endif
 #endif
 #ifndef PERL_PV_ESCAPE_QUOTE
-#  define PERL_PV_ESCAPE_QUOTE           0x0001
+#define PERL_PV_ESCAPE_QUOTE 0x0001
 #endif
 
 #ifndef PERL_PV_PRETTY_QUOTE
-#  define PERL_PV_PRETTY_QUOTE           PERL_PV_ESCAPE_QUOTE
+#define PERL_PV_PRETTY_QUOTE PERL_PV_ESCAPE_QUOTE
 #endif
 
 #ifndef PERL_PV_PRETTY_ELLIPSES
-#  define PERL_PV_PRETTY_ELLIPSES        0x0002
+#define PERL_PV_PRETTY_ELLIPSES 0x0002
 #endif
 
 #ifndef PERL_PV_PRETTY_LTGT
-#  define PERL_PV_PRETTY_LTGT            0x0004
+#define PERL_PV_PRETTY_LTGT 0x0004
 #endif
 
 #ifndef PERL_PV_ESCAPE_FIRSTCHAR
-#  define PERL_PV_ESCAPE_FIRSTCHAR       0x0008
+#define PERL_PV_ESCAPE_FIRSTCHAR 0x0008
 #endif
 
 #ifndef PERL_PV_ESCAPE_UNI
-#  define PERL_PV_ESCAPE_UNI             0x0100
+#define PERL_PV_ESCAPE_UNI 0x0100
 #endif
 
 #ifndef PERL_PV_ESCAPE_UNI_DETECT
-#  define PERL_PV_ESCAPE_UNI_DETECT      0x0200
+#define PERL_PV_ESCAPE_UNI_DETECT 0x0200
 #endif
 
 #ifndef PERL_PV_ESCAPE_ALL
-#  define PERL_PV_ESCAPE_ALL             0x1000
+#define PERL_PV_ESCAPE_ALL 0x1000
 #endif
 
 #ifndef PERL_PV_ESCAPE_NOBACKSLASH
-#  define PERL_PV_ESCAPE_NOBACKSLASH     0x2000
+#define PERL_PV_ESCAPE_NOBACKSLASH 0x2000
 #endif
 
 #ifndef PERL_PV_ESCAPE_NOCLEAR
-#  define PERL_PV_ESCAPE_NOCLEAR         0x4000
+#define PERL_PV_ESCAPE_NOCLEAR 0x4000
 #endif
 
 #ifndef PERL_PV_ESCAPE_RE
-#  define PERL_PV_ESCAPE_RE              0x8000
+#define PERL_PV_ESCAPE_RE 0x8000
 #endif
 
 #ifndef PERL_PV_PRETTY_NOCLEAR
-#  define PERL_PV_PRETTY_NOCLEAR         PERL_PV_ESCAPE_NOCLEAR
+#define PERL_PV_PRETTY_NOCLEAR PERL_PV_ESCAPE_NOCLEAR
 #endif
 #ifndef PERL_PV_PRETTY_DUMP
-#  define PERL_PV_PRETTY_DUMP            PERL_PV_PRETTY_ELLIPSES|PERL_PV_PRETTY_QUOTE
+#define PERL_PV_PRETTY_DUMP PERL_PV_PRETTY_ELLIPSES | PERL_PV_PRETTY_QUOTE
 #endif
 
 #ifndef PERL_PV_PRETTY_REGPROP
-#  define PERL_PV_PRETTY_REGPROP         PERL_PV_PRETTY_ELLIPSES|PERL_PV_PRETTY_LTGT|PERL_PV_ESCAPE_RE
+#define PERL_PV_PRETTY_REGPROP PERL_PV_PRETTY_ELLIPSES | PERL_PV_PRETTY_LTGT | PERL_PV_ESCAPE_RE
 #endif
 
 /* Hint: pv_escape
@@ -10308,25 +10434,24 @@ DPPP_(my_utf8_to_uvchr_buf)(pTHX_ const U8 *s, const U8 *send, STRLEN *retlen)
 
 #ifndef pv_escape
 #if defined(NEED_pv_escape)
-static char * DPPP_(my_pv_escape)(pTHX_ SV * dsv, char const * const str, const STRLEN count, const STRLEN max, STRLEN * const escaped, const U32 flags);
+static char *DPPP_(my_pv_escape)(pTHX_ SV *dsv, char const *const str, const STRLEN count,
+                                 const STRLEN max, STRLEN *const escaped, const U32 flags);
 static
 #else
-extern char * DPPP_(my_pv_escape)(pTHX_ SV * dsv, char const * const str, const STRLEN count, const STRLEN max, STRLEN * const escaped, const U32 flags);
+extern char *DPPP_(my_pv_escape)(pTHX_ SV *dsv, char const *const str, const STRLEN count,
+                                 const STRLEN max, STRLEN *const escaped, const U32 flags);
 #endif
 
 #if defined(NEED_pv_escape) || defined(NEED_pv_escape_GLOBAL)
 
 #ifdef pv_escape
-#  undef pv_escape
+#undef pv_escape
 #endif
-#define pv_escape(a,b,c,d,e,f) DPPP_(my_pv_escape)(aTHX_ a,b,c,d,e,f)
+#define pv_escape(a, b, c, d, e, f) DPPP_(my_pv_escape)(aTHX_ a, b, c, d, e, f)
 #define Perl_pv_escape DPPP_(my_pv_escape)
 
-
-char *
-DPPP_(my_pv_escape)(pTHX_ SV *dsv, char const * const str,
-  const STRLEN count, const STRLEN max,
-  STRLEN * const escaped, const U32 flags)
+    char *DPPP_(my_pv_escape)(pTHX_ SV *dsv, char const *const str, const STRLEN count,
+                              const STRLEN max, STRLEN *const escaped, const U32 flags)
 {
     const char esc = flags & PERL_PV_ESCAPE_RE ? '%' : '\\';
     const char dq = flags & PERL_PV_ESCAPE_QUOTE ? '"' : esc;
@@ -10337,58 +10462,69 @@ DPPP_(my_pv_escape)(pTHX_ SV *dsv, char const * const str,
 #if defined(is_utf8_string) && defined(utf8_to_uvchr_buf)
     bool isuni = flags & PERL_PV_ESCAPE_UNI ? 1 : 0;
 #endif
-    const char *pv  = str;
-    const char * const end = pv + count;
+    const char *pv = str;
+    const char *const end = pv + count;
     octbuf[0] = esc;
 
     if (!(flags & PERL_PV_ESCAPE_NOCLEAR))
         sv_setpvs(dsv, "");
 
 #if defined(is_utf8_string) && defined(utf8_to_uvchr_buf)
-    if ((flags & PERL_PV_ESCAPE_UNI_DETECT) && is_utf8_string((U8*)pv, count))
+    if ((flags & PERL_PV_ESCAPE_UNI_DETECT) && is_utf8_string((U8 *)pv, count))
         isuni = 1;
 #endif
 
-    for (; pv < end && (!max || wrote < max) ; pv += readsize) {
+    for (; pv < end && (!max || wrote < max); pv += readsize) {
         const UV u =
 #if defined(is_utf8_string) && defined(utf8_to_uvchr_buf)
-                     isuni ? utf8_to_uvchr_buf((U8*)pv, end, &readsize) :
+            isuni ? utf8_to_uvchr_buf((U8 *)pv, end, &readsize) :
 #endif
-                             (U8)*pv;
+                  (U8)*pv;
         const U8 c = (U8)u & 0xFF;
 
         if (u > 255 || (flags & PERL_PV_ESCAPE_ALL)) {
             if (flags & PERL_PV_ESCAPE_FIRSTCHAR)
-                chsize = my_snprintf(octbuf, sizeof octbuf,
-                                      "%" UVxf, u);
+                chsize = my_snprintf(octbuf, sizeof octbuf, "%" UVxf, u);
             else
-                chsize = my_snprintf(octbuf, sizeof octbuf,
-                                      "%cx{%" UVxf "}", esc, u);
+                chsize = my_snprintf(octbuf, sizeof octbuf, "%cx{%" UVxf "}", esc, u);
         } else if (flags & PERL_PV_ESCAPE_NOBACKSLASH) {
             chsize = 1;
         } else {
             if (c == dq || c == esc || !isPRINT(c)) {
                 chsize = 2;
                 switch (c) {
-                case '\\' : /* fallthrough */
-                case '%'  : if (c == esc)
-                                octbuf[1] = esc;
-                            else
-                                chsize = 1;
-                            break;
-                case '\v' : octbuf[1] = 'v'; break;
-                case '\t' : octbuf[1] = 't'; break;
-                case '\r' : octbuf[1] = 'r'; break;
-                case '\n' : octbuf[1] = 'n'; break;
-                case '\f' : octbuf[1] = 'f'; break;
-                case '"'  : if (dq == '"')
-                                octbuf[1] = '"';
-                            else
-                                chsize = 1;
-                            break;
-                default:    chsize = my_snprintf(octbuf, sizeof octbuf,
-                                pv < end && isDIGIT((U8)*(pv+readsize))
-                                ? "%c%03o" : "%c%o", esc, c);
+                case '\\': /* fallthrough */
+                case '%':
+                    if (c == esc)
+                        octbuf[1] = esc;
+                    else
+                        chsize = 1;
+                    break;
+                case '\v':
+                    octbuf[1] = 'v';
+                    break;
+                case '\t':
+                    octbuf[1] = 't';
+                    break;
+                case '\r':
+                    octbuf[1] = 'r';
+                    break;
+                case '\n':
+                    octbuf[1] = 'n';
+                    break;
+                case '\f':
+                    octbuf[1] = 'f';
+                    break;
+                case '"':
+                    if (dq == '"')
+                        octbuf[1] = '"';
+                    else
+                        chsize = 1;
+                    break;
+                default:
+                    chsize = my_snprintf(
+                        octbuf, sizeof octbuf,
+                        pv < end && isDIGIT((U8) * (pv + readsize)) ? "%c%03o" : "%c%o", esc, c);
                 }
             } else {
                 chsize = 1;
@@ -10409,7 +10545,7 @@ DPPP_(my_pv_escape)(pTHX_ SV *dsv, char const * const str,
             break;
     }
     if (escaped != NULL)
-        *escaped= pv - str;
+        *escaped = pv - str;
     return SvPVX(dsv);
 }
 
@@ -10418,25 +10554,27 @@ DPPP_(my_pv_escape)(pTHX_ SV *dsv, char const * const str,
 
 #ifndef pv_pretty
 #if defined(NEED_pv_pretty)
-static char * DPPP_(my_pv_pretty)(pTHX_ SV * dsv, char const * const str, const STRLEN count, const STRLEN max, char const * const start_color, char const * const end_color, const U32 flags);
+static char *DPPP_(my_pv_pretty)(pTHX_ SV *dsv, char const *const str, const STRLEN count,
+                                 const STRLEN max, char const *const start_color,
+                                 char const *const end_color, const U32 flags);
 static
 #else
-extern char * DPPP_(my_pv_pretty)(pTHX_ SV * dsv, char const * const str, const STRLEN count, const STRLEN max, char const * const start_color, char const * const end_color, const U32 flags);
+extern char *DPPP_(my_pv_pretty)(pTHX_ SV *dsv, char const *const str, const STRLEN count,
+                                 const STRLEN max, char const *const start_color,
+                                 char const *const end_color, const U32 flags);
 #endif
 
 #if defined(NEED_pv_pretty) || defined(NEED_pv_pretty_GLOBAL)
 
 #ifdef pv_pretty
-#  undef pv_pretty
+#undef pv_pretty
 #endif
-#define pv_pretty(a,b,c,d,e,f,g) DPPP_(my_pv_pretty)(aTHX_ a,b,c,d,e,f,g)
+#define pv_pretty(a, b, c, d, e, f, g) DPPP_(my_pv_pretty)(aTHX_ a, b, c, d, e, f, g)
 #define Perl_pv_pretty DPPP_(my_pv_pretty)
 
-
-char *
-DPPP_(my_pv_pretty)(pTHX_ SV *dsv, char const * const str, const STRLEN count,
-  const STRLEN max, char const * const start_color, char const * const end_color,
-  const U32 flags)
+    char *DPPP_(my_pv_pretty)(pTHX_ SV *dsv, char const *const str, const STRLEN count,
+                              const STRLEN max, char const *const start_color,
+                              char const *const end_color, const U32 flags)
 {
     const U8 dq = (flags & PERL_PV_PRETTY_QUOTE) ? '"' : '%';
     STRLEN escaped;
@@ -10473,23 +10611,23 @@ DPPP_(my_pv_pretty)(pTHX_ SV *dsv, char const * const str, const STRLEN count,
 
 #ifndef pv_display
 #if defined(NEED_pv_display)
-static char * DPPP_(my_pv_display)(pTHX_ SV * dsv, const char * pv, STRLEN cur, STRLEN len, STRLEN pvlim);
+static char *DPPP_(my_pv_display)(pTHX_ SV *dsv, const char *pv, STRLEN cur, STRLEN len,
+                                  STRLEN pvlim);
 static
 #else
-extern char * DPPP_(my_pv_display)(pTHX_ SV * dsv, const char * pv, STRLEN cur, STRLEN len, STRLEN pvlim);
+extern char *DPPP_(my_pv_display)(pTHX_ SV *dsv, const char *pv, STRLEN cur, STRLEN len,
+                                  STRLEN pvlim);
 #endif
 
 #if defined(NEED_pv_display) || defined(NEED_pv_display_GLOBAL)
 
 #ifdef pv_display
-#  undef pv_display
+#undef pv_display
 #endif
-#define pv_display(a,b,c,d,e) DPPP_(my_pv_display)(aTHX_ a,b,c,d,e)
+#define pv_display(a, b, c, d, e) DPPP_(my_pv_display)(aTHX_ a, b, c, d, e)
 #define Perl_pv_display DPPP_(my_pv_display)
 
-
-char *
-DPPP_(my_pv_display)(pTHX_ SV *dsv, const char *pv, STRLEN cur, STRLEN len, STRLEN pvlim)
+    char *DPPP_(my_pv_display)(pTHX_ SV *dsv, const char *pv, STRLEN cur, STRLEN len, STRLEN pvlim)
 {
     pv_pretty(dsv, pv, cur, pvlim, NULL, NULL, PERL_PV_PRETTY_DUMP);
     if (len > cur && pv[cur] == '\0')
@@ -10502,7 +10640,7 @@ DPPP_(my_pv_display)(pTHX_ SV *dsv, const char *pv, STRLEN cur, STRLEN len, STRL
 
 /* If this doesn't exist, it's not needed, so noop */
 #ifndef switch_to_global_locale
-#  define switch_to_global_locale()
+#define switch_to_global_locale()
 #endif
 
 /* Originally, this didn't return a value, but in perls like that, the value
@@ -10510,24 +10648,22 @@ DPPP_(my_pv_display)(pTHX_ SV *dsv, const char *pv, STRLEN cur, STRLEN len, STRL
  * available.  And actually do a sync when its not, if locales are available on
  * this system. */
 #ifdef sync_locale
-#  if (PERL_BCDVERSION < 0x5027009)
-#    if (PERL_BCDVERSION >= 0x5021003)
-#      undef sync_locale
-#      define sync_locale() (Perl_sync_locale(aTHX), 1)
-#    elif defined(sync_locale)  /* These should be the 5.20 maints*/
-#      undef sync_locale        /* Just copy their defn and return 1 */
-#      define sync_locale() (new_ctype(setlocale(LC_CTYPE, NULL)),        \
-                             new_collate(setlocale(LC_COLLATE, NULL)),    \
-                             set_numeric_local(),                         \
-                             new_numeric(setlocale(LC_NUMERIC, NULL)),    \
-                             1)
-#    elif defined(new_ctype) && defined(LC_CTYPE)
-#      define sync_locale() (new_ctype(setlocale(LC_CTYPE, NULL)), 1)
-#    endif
-#  endif
+#if (PERL_BCDVERSION < 0x5027009)
+#if (PERL_BCDVERSION >= 0x5021003)
+#undef sync_locale
+#define sync_locale() (Perl_sync_locale(aTHX), 1)
+#elif defined(sync_locale) /* These should be the 5.20 maints*/
+#undef sync_locale         /* Just copy their defn and return 1 */
+#define sync_locale()                                                                              \
+    (new_ctype(setlocale(LC_CTYPE, NULL)), new_collate(setlocale(LC_COLLATE, NULL)),               \
+     set_numeric_local(), new_numeric(setlocale(LC_NUMERIC, NULL)), 1)
+#elif defined(new_ctype) && defined(LC_CTYPE)
+#define sync_locale() (new_ctype(setlocale(LC_CTYPE, NULL)), 1)
+#endif
+#endif
 #endif
 #ifndef sync_locale
-#  define sync_locale()                  1
+#define sync_locale() 1
 #endif
 
 #endif /* _P_P_PORTABILITY_H_ */

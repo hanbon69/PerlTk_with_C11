@@ -7,17 +7,17 @@
 #endif
 
 #if defined(_TK) || defined(_XLIB_H_)
-# if !defined(_XLIB) && !defined(_XLIB_H_)
-#  include <X11/Xlib.h>
-# endif
-# ifdef _TKINTXLIBDECLS
-#  include "tkIntXlibDecls.m"
-# else
-#  if defined(_XLIB_H) && !defined(_XLIB)
-#   define _XLIB
-#  endif
-#  include "Xlib.m"
-# endif
+#if !defined(_XLIB) && !defined(_XLIB_H_)
+#include <X11/Xlib.h>
+#endif
+#ifdef _TKINTXLIBDECLS
+#include "tkIntXlibDecls.m"
+#else
+#if defined(_XLIB_H) && !defined(_XLIB)
+#define _XLIB
+#endif
+#include "Xlib.m"
+#endif
 #endif
 
 #ifdef _TKINT
@@ -65,5 +65,3 @@
 #ifdef _TKEVENT
 #include "tkEvent.m"
 #endif
-
-

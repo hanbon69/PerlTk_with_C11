@@ -96,7 +96,17 @@ LeakSanitizer는 Perl 인터프리터가 계장되지 않아 인터프리터 자
 - Frame 옵션 길이의 `size_t`/`int` 타입 혼동
 - Tcl 할당·재할당 실패 처리와 HashStats 버퍼 경계 검사
 
-## 6. 남은 제한
+## 6. 코드 스타일
+
+- C/H 482개, Perl 323개, first-party 셸 2개 파일에 스타일 적용
+- `python3 Tk/tools/format-code.py --check` 통과
+- 클린 C11 빌드: 오류·경고 0건
+- 전체 테스트: 76개 프로그램·4370건 통과
+- GUI·한글·JPEG/PNG·XBM·TixGrid 스모크 통과
+- XS 자동 포맷 제외, 번들 라이브러리·생성물 제외 규칙은
+  `docs/CODE-STYLE.md`에 명시
+
+## 7. 남은 제한
 
 - Windows/MSWin32는 현재 범위에서 제외한다.
 - 32비트는 배제하지 않았지만 현재 빌드·런타임 검증은 **x86_64에서만** 수행했다.

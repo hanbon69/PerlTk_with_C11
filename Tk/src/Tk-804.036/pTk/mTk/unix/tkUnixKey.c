@@ -19,8 +19,7 @@
  * XKeycodeToKeysym() is deprecated in modern Xlib headers.  Keep the
  * historical four-slot keymap semantics while using the XKB API.
  */
-static KeySym
-TkpKeycodeToKeysym(Display *display, KeyCode keycode, int index)
+static KeySym TkpKeycodeToKeysym(Display *display, KeyCode keycode, int index)
 {
     return XkbKeycodeToKeysym(display, keycode, index / 2, index & 1);
 }
@@ -28,7 +27,6 @@ TkpKeycodeToKeysym(Display *display, KeyCode keycode, int index)
 /*
  * Prototypes for local procedures defined in this file:
  */
-
 
 /*
  *----------------------------------------------------------------------
@@ -49,16 +47,15 @@ TkpKeycodeToKeysym(Display *display, KeyCode keycode, int index)
  *----------------------------------------------------------------------
  */
 
-void
-Tk_SetCaretPos(Tk_Window tkwin, int x, int y, int height)
+void Tk_SetCaretPos(Tk_Window tkwin, int x, int y, int height)
 {
-    TkCaret *caretPtr = &(((TkWindow *) tkwin)->dispPtr->caret);
+    TkCaret *caretPtr = &(((TkWindow *)tkwin)->dispPtr->caret);
 
     /*
      * Use height for best placement of the XIM over-the-spot box.
      */
 
-    caretPtr->winPtr = ((TkWindow *) tkwin);
+    caretPtr->winPtr = ((TkWindow *)tkwin);
     caretPtr->x = x;
     caretPtr->y = y;
     caretPtr->height = height;
@@ -82,8 +79,7 @@ Tk_SetCaretPos(Tk_Window tkwin, int x, int y, int height)
  *----------------------------------------------------------------------
  */
 
-char *
-TkpGetString(TkWindow * winPtr, XEvent * eventPtr, Tcl_DString * dsPtr)
+char *TkpGetString(TkWindow *winPtr, XEvent *eventPtr, Tcl_DString *dsPtr)
 {
     int len;
     Tcl_DString buf;
@@ -97,77 +93,71 @@ TkpGetString(TkWindow * winPtr, XEvent * eventPtr, Tcl_DString * dsPtr)
      */
 
 #ifdef TK_USE_INPUT_METHODS
-    if ((dispPtr->flags & TK_DISPLAY_USE_IM)
-	    && (winPtr->inputContext != NULL)
-	    && (eventPtr->type == KeyPress)) {
+    if ((dispPtr->flags & TK_DISPLAY_USE_IM) && (winPtr->inputContext != NULL) &&
+        (eventPtr->type == KeyPress)) {
 #if TK_XIM_SPOT
-	XVaNestedList preedit_attr;
-	XPoint spot;
+        XVaNestedList preedit_attr;
+        XPoint spot;
 #endif
 
 #ifdef X_HAVE_UTF8_STRING
-	Tcl_DStringInit(dsPtr);
-	Tcl_DStringSetLength(dsPtr, TCL_DSTRING_STATIC_SIZE-1);
-	len = Xutf8LookupString(winPtr->inputContext, &eventPtr->xkey,
-		Tcl_DStringValue(dsPtr), Tcl_DStringLength(dsPtr),
-		(KeySym *) NULL, &status);
+        Tcl_DStringInit(dsPtr);
+        Tcl_DStringSetLength(dsPtr, TCL_DSTRING_STATIC_SIZE - 1);
+        len = Xutf8LookupString(winPtr->inputContext, &eventPtr->xkey, Tcl_DStringValue(dsPtr),
+                                Tcl_DStringLength(dsPtr), (KeySym *)NULL, &status);
 #else
-	Tcl_DStringInit(&buf);
-	Tcl_DStringSetLength(&buf, TCL_DSTRING_STATIC_SIZE-1);
-	len = XmbLookupString(winPtr->inputContext, &eventPtr->xkey,
-		Tcl_DStringValue(&buf), Tcl_DStringLength(&buf),
-		(KeySym *) NULL, &status);
+        Tcl_DStringInit(&buf);
+        Tcl_DStringSetLength(&buf, TCL_DSTRING_STATIC_SIZE - 1);
+        len = XmbLookupString(winPtr->inputContext, &eventPtr->xkey, Tcl_DStringValue(&buf),
+                              Tcl_DStringLength(&buf), (KeySym *)NULL, &status);
 #endif
-	/*
+        /*
 	 * If the buffer wasn't big enough, grow the buffer and try again.
 	 */
 
-	if (status == XBufferOverflow) {
+        if (status == XBufferOverflow) {
 #ifdef X_HAVE_UTF8_STRING
-	    Tcl_DStringSetLength(dsPtr, len);
-	    len = Xutf8LookupString(winPtr->inputContext, &eventPtr->xkey,
-		    Tcl_DStringValue(dsPtr), len, (KeySym *) NULL, &status);
+            Tcl_DStringSetLength(dsPtr, len);
+            len = Xutf8LookupString(winPtr->inputContext, &eventPtr->xkey, Tcl_DStringValue(dsPtr),
+                                    len, (KeySym *)NULL, &status);
 #else
-	    Tcl_DStringSetLength(&buf, len);
-	    len = XmbLookupString(winPtr->inputContext, &eventPtr->xkey,
-		    Tcl_DStringValue(&buf), len, (KeySym *) NULL, &status);
+            Tcl_DStringSetLength(&buf, len);
+            len = XmbLookupString(winPtr->inputContext, &eventPtr->xkey, Tcl_DStringValue(&buf),
+                                  len, (KeySym *)NULL, &status);
 #endif
-	}
-	if ((status != XLookupChars) && (status != XLookupBoth)) {
-	    len = 0;
-	}
+        }
+        if ((status != XLookupChars) && (status != XLookupBoth)) {
+            len = 0;
+        }
 
 #if TK_XIM_SPOT
-	/*
+        /*
 	 * Adjust the XIM caret position.  We might want to check that
 	 * this is the right caret.winPtr as well.
 	 */
-	if (dispPtr->flags & TK_DISPLAY_XIM_SPOT) {
-	    spot.x = dispPtr->caret.x;
-	    spot.y = dispPtr->caret.y + dispPtr->caret.height;
-	    preedit_attr = XVaCreateNestedList(0, XNSpotLocation, &spot, NULL);
-	    XSetICValues(winPtr->inputContext,
-		    XNPreeditAttributes, preedit_attr, NULL);
-	    XFree(preedit_attr);
-	}
+        if (dispPtr->flags & TK_DISPLAY_XIM_SPOT) {
+            spot.x = dispPtr->caret.x;
+            spot.y = dispPtr->caret.y + dispPtr->caret.height;
+            preedit_attr = XVaCreateNestedList(0, XNSpotLocation, &spot, NULL);
+            XSetICValues(winPtr->inputContext, XNPreeditAttributes, preedit_attr, NULL);
+            XFree(preedit_attr);
+        }
 #endif
 #ifdef X_HAVE_UTF8_STRING
-	Tcl_DStringSetLength(dsPtr, len);
-	return Tcl_DStringValue(dsPtr);
+        Tcl_DStringSetLength(dsPtr, len);
+        return Tcl_DStringValue(dsPtr);
 #endif
     } else {
-	Tcl_DStringInit(&buf);
-	Tcl_DStringSetLength(&buf, TCL_DSTRING_STATIC_SIZE-1);
-	len = XLookupString(&eventPtr->xkey, Tcl_DStringValue(&buf),
-		Tcl_DStringLength(&buf), (KeySym *) NULL,
-		(XComposeStatus *) NULL);
+        Tcl_DStringInit(&buf);
+        Tcl_DStringSetLength(&buf, TCL_DSTRING_STATIC_SIZE - 1);
+        len = XLookupString(&eventPtr->xkey, Tcl_DStringValue(&buf), Tcl_DStringLength(&buf),
+                            (KeySym *)NULL, (XComposeStatus *)NULL);
     }
-#else /* TK_USE_INPUT_METHODS */
+#else  /* TK_USE_INPUT_METHODS */
     Tcl_DStringInit(&buf);
-    Tcl_DStringSetLength(&buf, TCL_DSTRING_STATIC_SIZE-1);
-    len = XLookupString(&eventPtr->xkey, Tcl_DStringValue(&buf),
-	    Tcl_DStringLength(&buf), (KeySym *) NULL,
-	    (XComposeStatus *) NULL);
+    Tcl_DStringSetLength(&buf, TCL_DSTRING_STATIC_SIZE - 1);
+    len = XLookupString(&eventPtr->xkey, Tcl_DStringValue(&buf), Tcl_DStringLength(&buf),
+                        (KeySym *)NULL, (XComposeStatus *)NULL);
 #endif /* TK_USE_INPUT_METHODS */
     Tcl_DStringSetLength(&buf, len);
 
@@ -185,8 +175,7 @@ TkpGetString(TkWindow * winPtr, XEvent * eventPtr, Tcl_DString * dsPtr)
  * keysym.
  */
 
-void
-TkpSetKeycodeAndState(Tk_Window tkwin, KeySym keySym, XEvent * eventPtr)
+void TkpSetKeycodeAndState(Tk_Window tkwin, KeySym keySym, XEvent *eventPtr)
 {
     Display *display;
     int state;
@@ -195,25 +184,25 @@ TkpSetKeycodeAndState(Tk_Window tkwin, KeySym keySym, XEvent * eventPtr)
     display = Tk_Display(tkwin);
 
     if (keySym == NoSymbol) {
-	keycode = 0;
+        keycode = 0;
     } else {
-	keycode = XKeysymToKeycode(display, keySym);
+        keycode = XKeysymToKeycode(display, keySym);
     }
     if (keycode != 0) {
-	for (state = 0; state < 4; state++) {
-	    if (TkpKeycodeToKeysym(display, keycode, state) == keySym) {
-		if (state & 1) {
-		    eventPtr->xkey.state |= ShiftMask;
-		}
-		if (state & 2) {
-		    TkDisplay *dispPtr;
+        for (state = 0; state < 4; state++) {
+            if (TkpKeycodeToKeysym(display, keycode, state) == keySym) {
+                if (state & 1) {
+                    eventPtr->xkey.state |= ShiftMask;
+                }
+                if (state & 2) {
+                    TkDisplay *dispPtr;
 
-		    dispPtr = ((TkWindow *) tkwin)->dispPtr;
-		    eventPtr->xkey.state |= dispPtr->modeModMask;
-		}
-		break;
-	    }
-	}
+                    dispPtr = ((TkWindow *)tkwin)->dispPtr;
+                    eventPtr->xkey.state |= dispPtr->modeModMask;
+                }
+                break;
+            }
+        }
     }
     eventPtr->xkey.keycode = keycode;
 }
@@ -238,8 +227,7 @@ TkpSetKeycodeAndState(Tk_Window tkwin, KeySym keySym, XEvent * eventPtr)
  *----------------------------------------------------------------------
  */
 
-KeySym
-TkpGetKeySym(TkDisplay * dispPtr, XEvent * eventPtr)
+KeySym TkpGetKeySym(TkDisplay *dispPtr, XEvent *eventPtr)
 {
     KeySym sym;
     int index;
@@ -249,7 +237,7 @@ TkpGetKeySym(TkDisplay * dispPtr, XEvent * eventPtr)
      */
 
     if (dispPtr->bindInfoStale) {
-	TkpInitKeymapInfo(dispPtr);
+        TkpInitKeymapInfo(dispPtr);
     }
 
     /*
@@ -260,12 +248,11 @@ TkpGetKeySym(TkDisplay * dispPtr, XEvent * eventPtr)
 
     index = 0;
     if (eventPtr->xkey.state & dispPtr->modeModMask) {
-	index = 2;
+        index = 2;
     }
-    if ((eventPtr->xkey.state & ShiftMask)
-	    || ((dispPtr->lockUsage != LU_IGNORE)
-	    && (eventPtr->xkey.state & LockMask))) {
-	index += 1;
+    if ((eventPtr->xkey.state & ShiftMask) ||
+        ((dispPtr->lockUsage != LU_IGNORE) && (eventPtr->xkey.state & LockMask))) {
+        index += 1;
     }
     sym = TkpKeycodeToKeysym(dispPtr->display, eventPtr->xkey.keycode, index);
 
@@ -276,15 +263,12 @@ TkpGetKeySym(TkDisplay * dispPtr, XEvent * eventPtr)
      * keysym.
      */
 
-    if ((index & 1) && !(eventPtr->xkey.state & ShiftMask)
-	    && (dispPtr->lockUsage == LU_CAPS)) {
-	if (!(((sym >= XK_A) && (sym <= XK_Z))
-		|| ((sym >= XK_Agrave) && (sym <= XK_Odiaeresis))
-		|| ((sym >= XK_Ooblique) && (sym <= XK_Thorn)))) {
-	    index &= ~1;
-	    sym = TkpKeycodeToKeysym(dispPtr->display, eventPtr->xkey.keycode,
-		    index);
-	}
+    if ((index & 1) && !(eventPtr->xkey.state & ShiftMask) && (dispPtr->lockUsage == LU_CAPS)) {
+        if (!(((sym >= XK_A) && (sym <= XK_Z)) || ((sym >= XK_Agrave) && (sym <= XK_Odiaeresis)) ||
+              ((sym >= XK_Ooblique) && (sym <= XK_Thorn)))) {
+            index &= ~1;
+            sym = TkpKeycodeToKeysym(dispPtr->display, eventPtr->xkey.keycode, index);
+        }
     }
 
     /*
@@ -293,8 +277,7 @@ TkpGetKeySym(TkDisplay * dispPtr, XEvent * eventPtr)
      */
 
     if ((index & 1) && (sym == NoSymbol)) {
-	sym = TkpKeycodeToKeysym(dispPtr->display, eventPtr->xkey.keycode,
-		index & ~1);
+        sym = TkpKeycodeToKeysym(dispPtr->display, eventPtr->xkey.keycode, index & ~1);
     }
     return sym;
 }
@@ -318,8 +301,7 @@ TkpGetKeySym(TkDisplay * dispPtr, XEvent * eventPtr)
  *--------------------------------------------------------------
  */
 
-void
-TkpInitKeymapInfo(TkDisplay * dispPtr)
+void TkpInitKeymapInfo(TkDisplay *dispPtr)
 {
     XModifierKeymap *modMapPtr;
     KeyCode *codePtr;
@@ -337,20 +319,20 @@ TkpInitKeymapInfo(TkDisplay * dispPtr)
      */
 
     dispPtr->lockUsage = LU_IGNORE;
-    codePtr = modMapPtr->modifiermap + modMapPtr->max_keypermod*LockMapIndex;
+    codePtr = modMapPtr->modifiermap + modMapPtr->max_keypermod * LockMapIndex;
     for (count = modMapPtr->max_keypermod; count > 0; count--, codePtr++) {
-	if (*codePtr == 0) {
-	    continue;
-	}
-	keysym = TkpKeycodeToKeysym(dispPtr->display, *codePtr, 0);
-	if (keysym == XK_Shift_Lock) {
-	    dispPtr->lockUsage = LU_SHIFT;
-	    break;
-	}
-	if (keysym == XK_Caps_Lock) {
-	    dispPtr->lockUsage = LU_CAPS;
-	    break;
-	}
+        if (*codePtr == 0) {
+            continue;
+        }
+        keysym = TkpKeycodeToKeysym(dispPtr->display, *codePtr, 0);
+        if (keysym == XK_Shift_Lock) {
+            dispPtr->lockUsage = LU_SHIFT;
+            break;
+        }
+        if (keysym == XK_Caps_Lock) {
+            dispPtr->lockUsage = LU_CAPS;
+            break;
+        }
     }
 
     /*
@@ -363,21 +345,21 @@ TkpInitKeymapInfo(TkDisplay * dispPtr)
     dispPtr->metaModMask = 0;
     dispPtr->altModMask = 0;
     codePtr = modMapPtr->modifiermap;
-    max = 8*modMapPtr->max_keypermod;
+    max = 8 * modMapPtr->max_keypermod;
     for (i = 0; i < max; i++, codePtr++) {
-	if (*codePtr == 0) {
-	    continue;
-	}
-	keysym = TkpKeycodeToKeysym(dispPtr->display, *codePtr, 0);
-	if (keysym == XK_Mode_switch) {
-	    dispPtr->modeModMask |= ShiftMask << (i/modMapPtr->max_keypermod);
-	}
-	if ((keysym == XK_Meta_L) || (keysym == XK_Meta_R)) {
-	    dispPtr->metaModMask |= ShiftMask << (i/modMapPtr->max_keypermod);
-	}
-	if ((keysym == XK_Alt_L) || (keysym == XK_Alt_R)) {
-	    dispPtr->altModMask |= ShiftMask << (i/modMapPtr->max_keypermod);
-	}
+        if (*codePtr == 0) {
+            continue;
+        }
+        keysym = TkpKeycodeToKeysym(dispPtr->display, *codePtr, 0);
+        if (keysym == XK_Mode_switch) {
+            dispPtr->modeModMask |= ShiftMask << (i / modMapPtr->max_keypermod);
+        }
+        if ((keysym == XK_Meta_L) || (keysym == XK_Meta_R)) {
+            dispPtr->metaModMask |= ShiftMask << (i / modMapPtr->max_keypermod);
+        }
+        if ((keysym == XK_Alt_L) || (keysym == XK_Alt_R)) {
+            dispPtr->altModMask |= ShiftMask << (i / modMapPtr->max_keypermod);
+        }
     }
 
     /*
@@ -385,44 +367,43 @@ TkpInitKeymapInfo(TkDisplay * dispPtr)
      */
 
     if (dispPtr->modKeyCodes != NULL) {
-	ckfree((char *) dispPtr->modKeyCodes);
+        ckfree((char *)dispPtr->modKeyCodes);
     }
     dispPtr->numModKeyCodes = 0;
     arraySize = KEYCODE_ARRAY_SIZE;
-    dispPtr->modKeyCodes = (KeyCode *) ckalloc((unsigned)
-	    (KEYCODE_ARRAY_SIZE * sizeof(KeyCode)));
+    dispPtr->modKeyCodes = (KeyCode *)ckalloc((unsigned)(KEYCODE_ARRAY_SIZE * sizeof(KeyCode)));
     for (i = 0, codePtr = modMapPtr->modifiermap; i < max; i++, codePtr++) {
-	if (*codePtr == 0) {
-	    continue;
-	}
+        if (*codePtr == 0) {
+            continue;
+        }
 
-	/*
+        /*
 	 * Make sure that the keycode isn't already in the array.
 	 */
 
-	for (j = 0; j < dispPtr->numModKeyCodes; j++) {
-	    if (dispPtr->modKeyCodes[j] == *codePtr) {
-		goto nextModCode;
-	    }
-	}
-	if (dispPtr->numModKeyCodes >= arraySize) {
-	    KeyCode *new;
+        for (j = 0; j < dispPtr->numModKeyCodes; j++) {
+            if (dispPtr->modKeyCodes[j] == *codePtr) {
+                goto nextModCode;
+            }
+        }
+        if (dispPtr->numModKeyCodes >= arraySize) {
+            KeyCode *new;
 
-	    /*
+            /*
 	     * Ran out of space in the array;  grow it.
 	     */
 
-	    arraySize *= 2;
-	    new = (KeyCode *) ckalloc((unsigned)
-		    (arraySize * sizeof(KeyCode)));
-	    memcpy((VOID *) new, (VOID *) dispPtr->modKeyCodes,
-		    (dispPtr->numModKeyCodes * sizeof(KeyCode)));
-	    ckfree((char *) dispPtr->modKeyCodes);
-	    dispPtr->modKeyCodes = new;
-	}
-	dispPtr->modKeyCodes[dispPtr->numModKeyCodes] = *codePtr;
-	dispPtr->numModKeyCodes++;
-	nextModCode: continue;
+            arraySize *= 2;
+            new = (KeyCode *)ckalloc((unsigned)(arraySize * sizeof(KeyCode)));
+            memcpy((VOID *)new, (VOID *)dispPtr->modKeyCodes,
+                   (dispPtr->numModKeyCodes * sizeof(KeyCode)));
+            ckfree((char *)dispPtr->modKeyCodes);
+            dispPtr->modKeyCodes = new;
+        }
+        dispPtr->modKeyCodes[dispPtr->numModKeyCodes] = *codePtr;
+        dispPtr->numModKeyCodes++;
+    nextModCode:
+        continue;
     }
     XFreeModifiermap(modMapPtr);
 }

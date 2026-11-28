@@ -77,20 +77,20 @@
  * State block for each open TIFF
  * file using ZIP compression/decompression.
  */
-typedef	struct {
-	TIFFPredictorState predict;
-	z_stream	stream;
-	int		zipquality;		/* compression level */
-	int		state;			/* state flags */
-#define	ZSTATE_INIT	0x1		/* zlib setup successfully */
+typedef struct {
+    TIFFPredictorState predict;
+    z_stream stream;
+    int zipquality;     /* compression level */
+    int state;          /* state flags */
+#define ZSTATE_INIT 0x1 /* zlib setup successfully */
 
-	TIFFVGetMethod	vgetparent;		/* super-class method */
-	TIFFVSetMethod	vsetparent;		/* super-class method */
+    TIFFVGetMethod vgetparent; /* super-class method */
+    TIFFVSetMethod vsetparent; /* super-class method */
 } ZIPState;
 
-#define	ZState(tif)		((ZIPState*) (tif)->tif_data)
-#define	DecoderState(tif)	ZState(tif)
-#define	EncoderState(tif)	ZState(tif)
+#define ZState(tif) ((ZIPState *)(tif)->tif_data)
+#define DecoderState(tif) ZState(tif)
+#define EncoderState(tif) ZState(tif)
 
 /*
  * Stuff to support dynamical loading of libz.
@@ -98,56 +98,45 @@ typedef	struct {
 
 static struct LibzFunctions {
     VOID *handle;
-    int (WINAPI * deflate) _ANSI_ARGS_((z_streamp, int));
-    int (WINAPI * dInit) _ANSI_ARGS_((z_streamp, int, CONST char *, int));
-    int (WINAPI * deflateReset) _ANSI_ARGS_((z_streamp));
-    int (WINAPI * deflateParams) _ANSI_ARGS_((z_streamp, int, int));
-    int (WINAPI * deflateEnd) _ANSI_ARGS_((z_streamp));
-    int (WINAPI * inflate) _ANSI_ARGS_((z_streamp, int));
-    int (WINAPI * iInit) _ANSI_ARGS_((z_streamp, CONST char *, int));
-    int (WINAPI * inflateReset) _ANSI_ARGS_((z_streamp));
-    int (WINAPI * inflateSync) _ANSI_ARGS_((z_streamp));
-    int (WINAPI * inflateEnd) _ANSI_ARGS_((z_streamp));
-} zlib = {0};
+    int(WINAPI *deflate) _ANSI_ARGS_((z_streamp, int));
+    int(WINAPI *dInit) _ANSI_ARGS_((z_streamp, int, CONST char *, int));
+    int(WINAPI *deflateReset) _ANSI_ARGS_((z_streamp));
+    int(WINAPI *deflateParams) _ANSI_ARGS_((z_streamp, int, int));
+    int(WINAPI *deflateEnd) _ANSI_ARGS_((z_streamp));
+    int(WINAPI *inflate) _ANSI_ARGS_((z_streamp, int));
+    int(WINAPI *iInit) _ANSI_ARGS_((z_streamp, CONST char *, int));
+    int(WINAPI *inflateReset) _ANSI_ARGS_((z_streamp));
+    int(WINAPI *inflateSync) _ANSI_ARGS_((z_streamp));
+    int(WINAPI *inflateEnd) _ANSI_ARGS_((z_streamp));
+} zlib = { 0 };
 
-static char *symbols[] = {
-    "deflate",
-    "deflateInit_",
-    "deflateReset",
-    "deflateParams",
-    "deflateEnd",
-    "inflate",
-    "inflateInit_",
-    "inflateReset",
-    "inflateSync",
-    "inflateEnd",
-    (char *) NULL
-};
+static char *symbols[] = { "deflate",     "deflateInit_", "deflateReset", "deflateParams",
+                           "deflateEnd",  "inflate",      "inflateInit_", "inflateReset",
+                           "inflateSync", "inflateEnd",   (char *)NULL };
 
 extern void ImgTIFFfree _ANSI_ARGS_((tdata_t data));
 extern tdata_t ImgTIFFmalloc _ANSI_ARGS_((tsize_t size));
 extern tdata_t ImgTIFFrealloc _ANSI_ARGS_((tdata_t data, tsize_t size));
 extern void ImgTIFFError _ANSI_ARGS_(TCL_VARARGS(CONST char *, module));
-extern int ImgTIFFPredictorInit _ANSI_ARGS_((TIFF *tif));
-extern void ImgTIFFMergeFieldInfo _ANSI_ARGS_((TIFF* tif, CONST VOID *voidp, int i));
-extern int ImgTIFFFlushData1 _ANSI_ARGS_((TIFF *tif));
+extern int ImgTIFFPredictorInit _ANSI_ARGS_((TIFF * tif));
+extern void ImgTIFFMergeFieldInfo _ANSI_ARGS_((TIFF * tif, CONST VOID *voidp, int i));
+extern int ImgTIFFFlushData1 _ANSI_ARGS_((TIFF * tif));
 
-static int ZIPSetupDecode _ANSI_ARGS_((TIFF* tif));
+static int ZIPSetupDecode _ANSI_ARGS_((TIFF * tif));
 
-static int
-ZIPSetupDecode(TIFF* tif)
+static int ZIPSetupDecode(TIFF *tif)
 {
-	ZIPState* sp = DecoderState(tif);
-	static char module[] = "ZIPSetupDecode";
+    ZIPState *sp = DecoderState(tif);
+    static char module[] = "ZIPSetupDecode";
 
-	assert(sp != NULL);
-	if (zlib.iInit(&sp->stream, ZLIB_VERSION, sizeof(z_stream)) != Z_OK) {
-		ImgTIFFError(module, "%s: %s", tif->tif_name, sp->stream.msg);
-		return (0);
-	} else {
-		sp->state |= ZSTATE_INIT;
-		return (1);
-	}
+    assert(sp != NULL);
+    if (zlib.iInit(&sp->stream, ZLIB_VERSION, sizeof(z_stream)) != Z_OK) {
+        ImgTIFFError(module, "%s: %s", tif->tif_name, sp->stream.msg);
+        return (0);
+    } else {
+        sp->state |= ZSTATE_INIT;
+        return (1);
+    }
 }
 
 /*
@@ -156,93 +145,83 @@ ZIPSetupDecode(TIFF* tif)
 
 static int
 #ifdef _USING_PROTOTYPES_
-ZIPPreDecode (
-    TIFF* tif,
-    tsample_t s)
+ZIPPreDecode(TIFF *tif, tsample_t s)
 #else
 ZIPPreDecode(tif, s)
-    TIFF* tif;
-    tsample_t s;
+TIFF *tif;
+tsample_t s;
 #endif
 {
-	ZIPState* sp = DecoderState(tif);
+    ZIPState *sp = DecoderState(tif);
 
-	(void) s;
-	assert(sp != NULL);
-	sp->stream.next_in = tif->tif_rawdata;
-	sp->stream.avail_in = tif->tif_rawcc;
-	return (zlib.inflateReset(&sp->stream) == Z_OK);
+    (void)s;
+    assert(sp != NULL);
+    sp->stream.next_in = tif->tif_rawdata;
+    sp->stream.avail_in = tif->tif_rawcc;
+    return (zlib.inflateReset(&sp->stream) == Z_OK);
 }
 
 static int
 #ifdef _USING_PROTOTYPES_
-ZIPDecode (
-    TIFF* tif,
-    tidata_t op,
-    tsize_t occ,
-    tsample_t s)
+ZIPDecode(TIFF *tif, tidata_t op, tsize_t occ, tsample_t s)
 #else
 ZIPDecode(tif, op, occ, s)
-    TIFF* tif;
-    tidata_t op;
-    tsize_t occ;
-    tsample_t s;
+TIFF *tif;
+tidata_t op;
+tsize_t occ;
+tsample_t s;
 #endif
 {
-	ZIPState* sp = DecoderState(tif);
-	static char module[] = "ZIPDecode";
+    ZIPState *sp = DecoderState(tif);
+    static char module[] = "ZIPDecode";
 
-	(void) s;
-	assert(sp != NULL);
-	sp->stream.next_out = op;
-	sp->stream.avail_out = occ;
-	do {
-		int state = zlib.inflate(&sp->stream, Z_PARTIAL_FLUSH);
-		if (state == Z_STREAM_END)
-			break;
-		if (state == Z_DATA_ERROR) {
-			ImgTIFFError(module,
-			    "%s: Decoding error at scanline %d, %s",
-			    tif->tif_name, tif->tif_row, sp->stream.msg);
-			if (zlib.inflateSync(&sp->stream) != Z_OK)
-				return (0);
-			continue;
-		}
-		if (state != Z_OK) {
-			ImgTIFFError(module, "%s: zlib error: %s",
-			    tif->tif_name, sp->stream.msg);
-			return (0);
-		}
-	} while (sp->stream.avail_out > 0);
-	if (sp->stream.avail_out != 0) {
-		ImgTIFFError(module,
-		    "%s: Not enough data at scanline %d (short %d bytes)",
-		    tif->tif_name, tif->tif_row, sp->stream.avail_out);
-		return (0);
-	}
-	return (1);
+    (void)s;
+    assert(sp != NULL);
+    sp->stream.next_out = op;
+    sp->stream.avail_out = occ;
+    do {
+        int state = zlib.inflate(&sp->stream, Z_PARTIAL_FLUSH);
+        if (state == Z_STREAM_END)
+            break;
+        if (state == Z_DATA_ERROR) {
+            ImgTIFFError(module, "%s: Decoding error at scanline %d, %s", tif->tif_name,
+                         tif->tif_row, sp->stream.msg);
+            if (zlib.inflateSync(&sp->stream) != Z_OK)
+                return (0);
+            continue;
+        }
+        if (state != Z_OK) {
+            ImgTIFFError(module, "%s: zlib error: %s", tif->tif_name, sp->stream.msg);
+            return (0);
+        }
+    } while (sp->stream.avail_out > 0);
+    if (sp->stream.avail_out != 0) {
+        ImgTIFFError(module, "%s: Not enough data at scanline %d (short %d bytes)", tif->tif_name,
+                     tif->tif_row, sp->stream.avail_out);
+        return (0);
+    }
+    return (1);
 }
 
 static int
 #ifdef _USING_PROTOTYPES_
-ZIPSetupEncode (
-    TIFF* tif)
+ZIPSetupEncode(TIFF *tif)
 #else
 ZIPSetupEncode(tif)
-    TIFF* tif;
+TIFF *tif;
 #endif
 {
-	ZIPState* sp = EncoderState(tif);
-	static char module[] = "ZIPSetupEncode";
+    ZIPState *sp = EncoderState(tif);
+    static char module[] = "ZIPSetupEncode";
 
-	assert(sp != NULL);
-	if (zlib.dInit(&sp->stream, sp->zipquality, ZLIB_VERSION, sizeof(z_stream)) != Z_OK) {
-		ImgTIFFError(module, "%s: %s", tif->tif_name, sp->stream.msg);
-		return (0);
-	} else {
-		sp->state |= ZSTATE_INIT;
-		return (1);
-	}
+    assert(sp != NULL);
+    if (zlib.dInit(&sp->stream, sp->zipquality, ZLIB_VERSION, sizeof(z_stream)) != Z_OK) {
+        ImgTIFFError(module, "%s: %s", tif->tif_name, sp->stream.msg);
+        return (0);
+    } else {
+        sp->state |= ZSTATE_INIT;
+        return (1);
+    }
 }
 
 /*
@@ -251,22 +230,20 @@ ZIPSetupEncode(tif)
 
 static int
 #ifdef _USING_PROTOTYPES_
-ZIPPreEncode (
-    TIFF* tif,
-    tsample_t s)
+ZIPPreEncode(TIFF *tif, tsample_t s)
 #else
 ZIPPreEncode(tif, s)
-    TIFF* tif;
-    tsample_t s;
+TIFF *tif;
+tsample_t s;
 #endif
 {
-	ZIPState *sp = EncoderState(tif);
+    ZIPState *sp = EncoderState(tif);
 
-	(void) s;
-	assert(sp != NULL);
-	sp->stream.next_out = tif->tif_rawdata;
-	sp->stream.avail_out = tif->tif_rawdatasize;
-	return (zlib.deflateReset(&sp->stream) == Z_OK);
+    (void)s;
+    assert(sp != NULL);
+    sp->stream.next_out = tif->tif_rawdata;
+    sp->stream.avail_out = tif->tif_rawdatasize;
+    return (zlib.deflateReset(&sp->stream) == Z_OK);
 }
 
 /*
@@ -275,38 +252,34 @@ ZIPPreEncode(tif, s)
 
 static int
 #ifdef _USING_PROTOTYPES_
-ZIPEncode (TIFF* tif,
-    tidata_t bp,
-    tsize_t cc,
-    tsample_t s)
+ZIPEncode(TIFF *tif, tidata_t bp, tsize_t cc, tsample_t s)
 #else
 ZIPEncode(tif, bp, cc, s)
-    TIFF* tif;
-    tidata_t bp;
-    tsize_t cc;
-    tsample_t s;
+TIFF *tif;
+tidata_t bp;
+tsize_t cc;
+tsample_t s;
 #endif
 {
-	ZIPState *sp = EncoderState(tif);
-	static char module[] = "ZIPEncode";
+    ZIPState *sp = EncoderState(tif);
+    static char module[] = "ZIPEncode";
 
-	(void) s;
-	sp->stream.next_in = bp;
-	sp->stream.avail_in = cc;
-	do {
-		if (zlib.deflate(&sp->stream, Z_NO_FLUSH) != Z_OK) {
-			ImgTIFFError(module, "%s: Encoder error: %s",
-			    tif->tif_name, sp->stream.msg);
-			return (0);
-		}
-		if (sp->stream.avail_out == 0) {
-			tif->tif_rawcc = tif->tif_rawdatasize;
-			ImgTIFFFlushData1(tif);
-			sp->stream.next_out = tif->tif_rawdata;
-			sp->stream.avail_out = tif->tif_rawdatasize;
-		}
-	} while (sp->stream.avail_in > 0);
-	return (1);
+    (void)s;
+    sp->stream.next_in = bp;
+    sp->stream.avail_in = cc;
+    do {
+        if (zlib.deflate(&sp->stream, Z_NO_FLUSH) != Z_OK) {
+            ImgTIFFError(module, "%s: Encoder error: %s", tif->tif_name, sp->stream.msg);
+            return (0);
+        }
+        if (sp->stream.avail_out == 0) {
+            tif->tif_rawcc = tif->tif_rawdatasize;
+            ImgTIFFFlushData1(tif);
+            sp->stream.next_out = tif->tif_rawdata;
+            sp->stream.avail_out = tif->tif_rawdatasize;
+        }
+    } while (sp->stream.avail_in > 0);
+    return (1);
 }
 
 /*
@@ -314,175 +287,162 @@ ZIPEncode(tif, bp, cc, s)
  * string and tacking on an End Of Information code.
  */
 
-static int ZIPPostEncode _ANSI_ARGS_((TIFF* tif));
+static int ZIPPostEncode _ANSI_ARGS_((TIFF * tif));
 
-static int
-ZIPPostEncode(TIFF* tif)
+static int ZIPPostEncode(TIFF *tif)
 {
-	ZIPState *sp = EncoderState(tif);
-	static char module[] = "ZIPPostEncode";
-	int state;
+    ZIPState *sp = EncoderState(tif);
+    static char module[] = "ZIPPostEncode";
+    int state;
 
-	sp->stream.avail_in = 0;
-	do {
-		state = zlib.deflate(&sp->stream, Z_FINISH);
-		switch (state) {
-		case Z_STREAM_END:
-		case Z_OK:
-		    if ((int) sp->stream.avail_out != tif->tif_rawdatasize) {
-			    tif->tif_rawcc =
-				tif->tif_rawdatasize - sp->stream.avail_out;
-			    ImgTIFFFlushData1(tif);
-			    sp->stream.next_out = tif->tif_rawdata;
-			    sp->stream.avail_out = tif->tif_rawdatasize;
-		    }
-		    break;
-		default:
-		    ImgTIFFError(module, "%s: zlib error: %s",
-			tif->tif_name, sp->stream.msg);
-		    return (0);
-		}
-	} while (state != Z_STREAM_END);
-	return (1);
+    sp->stream.avail_in = 0;
+    do {
+        state = zlib.deflate(&sp->stream, Z_FINISH);
+        switch (state) {
+        case Z_STREAM_END:
+        case Z_OK:
+            if ((int)sp->stream.avail_out != tif->tif_rawdatasize) {
+                tif->tif_rawcc = tif->tif_rawdatasize - sp->stream.avail_out;
+                ImgTIFFFlushData1(tif);
+                sp->stream.next_out = tif->tif_rawdata;
+                sp->stream.avail_out = tif->tif_rawdatasize;
+            }
+            break;
+        default:
+            ImgTIFFError(module, "%s: zlib error: %s", tif->tif_name, sp->stream.msg);
+            return (0);
+        }
+    } while (state != Z_STREAM_END);
+    return (1);
 }
 
-static void ZIPCleanup _ANSI_ARGS_((TIFF* tif));
+static void ZIPCleanup _ANSI_ARGS_((TIFF * tif));
 
-static void
-ZIPCleanup(TIFF* tif)
+static void ZIPCleanup(TIFF *tif)
 {
-	ZIPState* sp = ZState(tif);
-	if (sp) {
-		if (tif->tif_mode == O_RDONLY)
-			zlib.inflateEnd(&sp->stream);
-		else
-			zlib.deflateEnd(&sp->stream);
-		ImgTIFFfree(sp);
-		tif->tif_data = NULL;
-	}
+    ZIPState *sp = ZState(tif);
+    if (sp) {
+        if (tif->tif_mode == O_RDONLY)
+            zlib.inflateEnd(&sp->stream);
+        else
+            zlib.deflateEnd(&sp->stream);
+        ImgTIFFfree(sp);
+        tif->tif_data = NULL;
+    }
 }
 
-static int ZIPVSetField _ANSI_ARGS_((TIFF* tif, ttag_t tag, va_list ap));
+static int ZIPVSetField _ANSI_ARGS_((TIFF * tif, ttag_t tag, va_list ap));
 
-static int
-ZIPVSetField(TIFF* tif, ttag_t tag, va_list ap)
+static int ZIPVSetField(TIFF *tif, ttag_t tag, va_list ap)
 {
-	ZIPState* sp = ZState(tif);
-	static char module[] = "ZIPVSetField";
+    ZIPState *sp = ZState(tif);
+    static char module[] = "ZIPVSetField";
 
-	switch (tag) {
-	case TIFFTAG_ZIPQUALITY:
-		sp->zipquality = va_arg(ap, int);
-		if (tif->tif_mode != O_RDONLY && (sp->state&ZSTATE_INIT)) {
-			if (zlib.deflateParams(&sp->stream,
-			    sp->zipquality, Z_DEFAULT_STRATEGY) != Z_OK) {
-				ImgTIFFError(module, "%s: zlib error: %s",
-				    tif->tif_name, sp->stream.msg);
-				return (0);
-			}
-		}
-		return (1);
-	default:
-		return (*sp->vsetparent)(tif, tag, ap);
-	}
-	/*NOTREACHED*/
+    switch (tag) {
+    case TIFFTAG_ZIPQUALITY:
+        sp->zipquality = va_arg(ap, int);
+        if (tif->tif_mode != O_RDONLY && (sp->state & ZSTATE_INIT)) {
+            if (zlib.deflateParams(&sp->stream, sp->zipquality, Z_DEFAULT_STRATEGY) != Z_OK) {
+                ImgTIFFError(module, "%s: zlib error: %s", tif->tif_name, sp->stream.msg);
+                return (0);
+            }
+        }
+        return (1);
+    default:
+        return (*sp->vsetparent)(tif, tag, ap);
+    }
+    /*NOTREACHED*/
 }
 
-static int ZIPVGetField _ANSI_ARGS_((TIFF* tif, ttag_t tag, va_list ap));
+static int ZIPVGetField _ANSI_ARGS_((TIFF * tif, ttag_t tag, va_list ap));
 
-static int
-ZIPVGetField(TIFF* tif, ttag_t tag, va_list ap)
+static int ZIPVGetField(TIFF *tif, ttag_t tag, va_list ap)
 {
-	ZIPState* sp = ZState(tif);
+    ZIPState *sp = ZState(tif);
 
-	switch (tag) {
-	case TIFFTAG_ZIPQUALITY:
-		*va_arg(ap, int*) = sp->zipquality;
-		break;
-	default:
-		return (*sp->vgetparent)(tif, tag, ap);
-	}
-	return (1);
+    switch (tag) {
+    case TIFFTAG_ZIPQUALITY:
+        *va_arg(ap, int *) = sp->zipquality;
+        break;
+    default:
+        return (*sp->vgetparent)(tif, tag, ap);
+    }
+    return (1);
 }
 
 static CONST TIFFFieldInfo zipFieldInfo[] = {
-    { TIFFTAG_ZIPQUALITY,	 0, 0,	TIFF_ANY,	FIELD_PSEUDO,
-      TRUE,	FALSE,	"" },
+    { TIFFTAG_ZIPQUALITY, 0, 0, TIFF_ANY, FIELD_PSEUDO, TRUE, FALSE, "" },
 };
-#define	N(a)	(sizeof (a) / sizeof (a[0]))
+#define N(a) (sizeof(a) / sizeof(a[0]))
 
-static voidpf
-ZipAlloc(voidpf opaque, uInt items, uInt size)
+static voidpf ZipAlloc(voidpf opaque, uInt items, uInt size)
 {
-    return (voidpf) ImgTIFFmalloc((tsize_t)(items * size));
+    return (voidpf)ImgTIFFmalloc((tsize_t)(items * size));
 }
 
-static void
-ZipFree(voidpf opaque, voidpf address)
+static void ZipFree(voidpf opaque, voidpf address)
 {
-    ImgTIFFfree((tdata_t) address);
+    ImgTIFFfree((tdata_t)address);
 }
 
-int
-ImgInitTIFFzip(VOID * handle, int scheme)
+int ImgInitTIFFzip(VOID *handle, int scheme)
 {
-	TIFF* tif = (TIFF *) handle;
-	ZIPState* sp;
+    TIFF *tif = (TIFF *)handle;
+    ZIPState *sp;
 
-	assert(scheme == COMPRESSION_DEFLATE);
+    assert(scheme == COMPRESSION_DEFLATE);
 
-	if (ImgLoadLib(NULL, Z_LIB_NAME, &zlib.handle, symbols, 10)
-		!= TCL_OK) {
-	    ImgTIFFError("", "%s: Cannot load %s", tif->tif_name, Z_LIB_NAME);
-	    return (0);
-	}
-	/*
+    if (ImgLoadLib(NULL, Z_LIB_NAME, &zlib.handle, symbols, 10) != TCL_OK) {
+        ImgTIFFError("", "%s: Cannot load %s", tif->tif_name, Z_LIB_NAME);
+        return (0);
+    }
+    /*
 	 * Allocate state block so tag methods have storage to record values.
 	 */
-	tif->tif_data = (tidata_t) ImgTIFFmalloc(sizeof (ZIPState));
-	if (tif->tif_data == NULL)
-		goto bad;
-	sp = ZState(tif);
-	sp->stream.zalloc = ZipAlloc;
-	sp->stream.zfree = ZipFree;
-	sp->stream.opaque = NULL;
-	sp->stream.data_type = Z_BINARY;
+    tif->tif_data = (tidata_t)ImgTIFFmalloc(sizeof(ZIPState));
+    if (tif->tif_data == NULL)
+        goto bad;
+    sp = ZState(tif);
+    sp->stream.zalloc = ZipAlloc;
+    sp->stream.zfree = ZipFree;
+    sp->stream.opaque = NULL;
+    sp->stream.data_type = Z_BINARY;
 
-	/*
+    /*
 	 * Merge codec-specific tag information and
 	 * override parent get/set field methods.
 	 */
-	ImgTIFFMergeFieldInfo(tif, (CONST VOID *) zipFieldInfo, N(zipFieldInfo));
-	sp->vgetparent = tif->tif_vgetfield;
-	tif->tif_vgetfield = ZIPVGetField;	/* hook for codec tags */
-	sp->vsetparent = tif->tif_vsetfield;
-	tif->tif_vsetfield = ZIPVSetField;	/* hook for codec tags */
+    ImgTIFFMergeFieldInfo(tif, (CONST VOID *)zipFieldInfo, N(zipFieldInfo));
+    sp->vgetparent = tif->tif_vgetfield;
+    tif->tif_vgetfield = ZIPVGetField; /* hook for codec tags */
+    sp->vsetparent = tif->tif_vsetfield;
+    tif->tif_vsetfield = ZIPVSetField; /* hook for codec tags */
 
-	/* Default values for codec-specific fields */
-	sp->zipquality = Z_DEFAULT_COMPRESSION;	/* default comp. level */
-	sp->state = 0;
+    /* Default values for codec-specific fields */
+    sp->zipquality = Z_DEFAULT_COMPRESSION; /* default comp. level */
+    sp->state = 0;
 
-	/*
+    /*
 	 * Install codec methods.
 	 */
-	tif->tif_setupdecode = ZIPSetupDecode;
-	tif->tif_predecode = ZIPPreDecode;
-	tif->tif_decoderow = ZIPDecode;
-	tif->tif_decodestrip = ZIPDecode;
-	tif->tif_decodetile = ZIPDecode;
-	tif->tif_setupencode = ZIPSetupEncode;
-	tif->tif_preencode = ZIPPreEncode;
-	tif->tif_postencode = ZIPPostEncode;
-	tif->tif_encoderow = ZIPEncode;
-	tif->tif_encodestrip = ZIPEncode;
-	tif->tif_encodetile = ZIPEncode;
-	tif->tif_cleanup = ZIPCleanup;
-	/*
+    tif->tif_setupdecode = ZIPSetupDecode;
+    tif->tif_predecode = ZIPPreDecode;
+    tif->tif_decoderow = ZIPDecode;
+    tif->tif_decodestrip = ZIPDecode;
+    tif->tif_decodetile = ZIPDecode;
+    tif->tif_setupencode = ZIPSetupEncode;
+    tif->tif_preencode = ZIPPreEncode;
+    tif->tif_postencode = ZIPPostEncode;
+    tif->tif_encoderow = ZIPEncode;
+    tif->tif_encodestrip = ZIPEncode;
+    tif->tif_encodetile = ZIPEncode;
+    tif->tif_cleanup = ZIPCleanup;
+    /*
 	 * Setup predictor setup.
 	 */
-	(void) ImgTIFFPredictorInit(tif);
-	return (1);
+    (void)ImgTIFFPredictorInit(tif);
+    return (1);
 bad:
-	ImgTIFFError("TIFFInitZIP", "No space for ZIP state block");
-	return (0);
+    ImgTIFFError("TIFFInitZIP", "No space for ZIP state block");
+    return (0);
 }

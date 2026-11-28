@@ -23,7 +23,6 @@
 #include "tkCanvas.h"
 #include <assert.h>
 
-
 /*
  *----------------------------------------------------------------------
  *
@@ -41,10 +40,9 @@
  *----------------------------------------------------------------------
  */
 
-Tk_Window
-Tk_CanvasTkwin(Tk_Canvas canvas)
+Tk_Window Tk_CanvasTkwin(Tk_Canvas canvas)
 {
-    TkCanvas *canvasPtr = (TkCanvas *) canvas;
+    TkCanvas *canvasPtr = (TkCanvas *)canvas;
     return canvasPtr->tkwin;
 }
 
@@ -70,38 +68,38 @@ Tk_CanvasTkwin(Tk_Canvas canvas)
  *----------------------------------------------------------------------
  */
 
-void
-Tk_CanvasDrawableCoords(Tk_Canvas canvas, double x, double y, short * drawableXPtr, short * drawableYPtr)
+void Tk_CanvasDrawableCoords(Tk_Canvas canvas, double x, double y, short *drawableXPtr,
+                             short *drawableYPtr)
 {
-    TkCanvas *canvasPtr = (TkCanvas *) canvas;
+    TkCanvas *canvasPtr = (TkCanvas *)canvas;
     double tmp;
 
     tmp = x - canvasPtr->drawableXOrigin;
     if (tmp > 0) {
-	tmp += 0.5;
+        tmp += 0.5;
     } else {
-	tmp -= 0.5;
+        tmp -= 0.5;
     }
     if (tmp > 32767) {
-	*drawableXPtr = 32767;
+        *drawableXPtr = 32767;
     } else if (tmp < -32768) {
-	*drawableXPtr = -32768;
+        *drawableXPtr = -32768;
     } else {
-	*drawableXPtr = (short) tmp;
+        *drawableXPtr = (short)tmp;
     }
 
-    tmp = y  - canvasPtr->drawableYOrigin;
+    tmp = y - canvasPtr->drawableYOrigin;
     if (tmp > 0) {
-	tmp += 0.5;
+        tmp += 0.5;
     } else {
-	tmp -= 0.5;
+        tmp -= 0.5;
     }
     if (tmp > 32767) {
-	*drawableYPtr = 32767;
+        *drawableYPtr = 32767;
     } else if (tmp < -32768) {
-	*drawableYPtr = -32768;
+        *drawableYPtr = -32768;
     } else {
-	*drawableYPtr = (short) tmp;
+        *drawableYPtr = (short)tmp;
     }
 }
 
@@ -126,38 +124,38 @@ Tk_CanvasDrawableCoords(Tk_Canvas canvas, double x, double y, short * drawableXP
  *----------------------------------------------------------------------
  */
 
-void
-Tk_CanvasWindowCoords(Tk_Canvas canvas, double x, double y, short * screenXPtr, short * screenYPtr)
+void Tk_CanvasWindowCoords(Tk_Canvas canvas, double x, double y, short *screenXPtr,
+                           short *screenYPtr)
 {
-    TkCanvas *canvasPtr = (TkCanvas *) canvas;
+    TkCanvas *canvasPtr = (TkCanvas *)canvas;
     double tmp;
 
     tmp = x - canvasPtr->xOrigin;
     if (tmp > 0) {
-	tmp += 0.5;
+        tmp += 0.5;
     } else {
-	tmp -= 0.5;
+        tmp -= 0.5;
     }
     if (tmp > 32767) {
-	*screenXPtr = 32767;
+        *screenXPtr = 32767;
     } else if (tmp < -32768) {
-	*screenXPtr = -32768;
+        *screenXPtr = -32768;
     } else {
-	*screenXPtr = (short) tmp;
+        *screenXPtr = (short)tmp;
     }
 
-    tmp = y  - canvasPtr->yOrigin;
+    tmp = y - canvasPtr->yOrigin;
     if (tmp > 0) {
-	tmp += 0.5;
+        tmp += 0.5;
     } else {
-	tmp -= 0.5;
+        tmp -= 0.5;
     }
     if (tmp > 32767) {
-	*screenYPtr = 32767;
+        *screenYPtr = 32767;
     } else if (tmp < -32768) {
-	*screenYPtr = -32768;
+        *screenYPtr = -32768;
     } else {
-	*screenYPtr = (short) tmp;
+        *screenYPtr = (short)tmp;
     }
 }
 
@@ -182,13 +180,11 @@ Tk_CanvasWindowCoords(Tk_Canvas canvas, double x, double y, short * screenXPtr, 
  *--------------------------------------------------------------
  */
 
-int
-Tk_CanvasGetCoord(Tcl_Interp * interp, Tk_Canvas canvas, CONST char * string, double * doublePtr)
+int Tk_CanvasGetCoord(Tcl_Interp *interp, Tk_Canvas canvas, CONST char *string, double *doublePtr)
 {
-    TkCanvas *canvasPtr = (TkCanvas *) canvas;
-    if (Tk_GetScreenMM(canvasPtr->interp, canvasPtr->tkwin, string,
-	    doublePtr) != TCL_OK) {
-	return TCL_ERROR;
+    TkCanvas *canvasPtr = (TkCanvas *)canvas;
+    if (Tk_GetScreenMM(canvasPtr->interp, canvasPtr->tkwin, string, doublePtr) != TCL_OK) {
+        return TCL_ERROR;
     }
     *doublePtr *= canvasPtr->pixelsPerMM;
     return TCL_OK;
@@ -215,13 +211,11 @@ Tk_CanvasGetCoord(Tcl_Interp * interp, Tk_Canvas canvas, CONST char * string, do
  *--------------------------------------------------------------
  */
 
-int
-Tk_CanvasGetCoordFromObj(Tcl_Interp * interp, Tk_Canvas canvas, Tcl_Obj * obj, double * doublePtr)
+int Tk_CanvasGetCoordFromObj(Tcl_Interp *interp, Tk_Canvas canvas, Tcl_Obj *obj, double *doublePtr)
 {
-    TkCanvas *canvasPtr = (TkCanvas *) canvas;
-    if (Tk_GetMMFromObj(canvasPtr->interp, canvasPtr->tkwin, obj,
-	    doublePtr) != TCL_OK) {
-	return TCL_ERROR;
+    TkCanvas *canvasPtr = (TkCanvas *)canvas;
+    if (Tk_GetMMFromObj(canvasPtr->interp, canvasPtr->tkwin, obj, doublePtr) != TCL_OK) {
+        return TCL_ERROR;
     }
     *doublePtr *= canvasPtr->pixelsPerMM;
     return TCL_OK;
@@ -245,18 +239,15 @@ Tk_CanvasGetCoordFromObj(Tcl_Interp * interp, Tk_Canvas canvas, Tcl_Obj * obj, d
  *----------------------------------------------------------------------
  */
 
-void
-Tk_CanvasSetStippleOrigin(canvas, gc)
-    Tk_Canvas canvas;           /* Token for a canvas. */
-    GC gc;                      /* Graphics context that is about to be
+void Tk_CanvasSetStippleOrigin(canvas, gc) Tk_Canvas canvas; /* Token for a canvas. */
+GC gc;                                                       /* Graphics context that is about to be
 				 * used to draw a stippled pattern as
 				 * part of redisplaying the canvas. */
 
 {
-    TkCanvas *canvasPtr = (TkCanvas *) canvas;
+    TkCanvas *canvasPtr = (TkCanvas *)canvas;
 
-    XSetTSOrigin(canvasPtr->display, gc, -canvasPtr->drawableXOrigin,
-	    -canvasPtr->drawableYOrigin);
+    XSetTSOrigin(canvasPtr->display, gc, -canvasPtr->drawableXOrigin, -canvasPtr->drawableYOrigin);
 }
 
 /*
@@ -277,24 +268,22 @@ Tk_CanvasSetStippleOrigin(canvas, gc)
  *----------------------------------------------------------------------
  */
 
-void
-Tk_CanvasSetOffset(Tk_Canvas canvas, GC gc, Tk_TSOffset * offset)
+void Tk_CanvasSetOffset(Tk_Canvas canvas, GC gc, Tk_TSOffset *offset)
 {
-    TkCanvas *canvasPtr = (TkCanvas *) canvas;
+    TkCanvas *canvasPtr = (TkCanvas *)canvas;
     int flags = 0;
-    int x = - canvasPtr->drawableXOrigin;
-    int y = - canvasPtr->drawableYOrigin;
+    int x = -canvasPtr->drawableXOrigin;
+    int y = -canvasPtr->drawableYOrigin;
 
     if (offset != NULL) {
-	flags = offset->flags;
-	x += offset->xoffset;
-	y += offset->yoffset;
+        flags = offset->flags;
+        x += offset->xoffset;
+        y += offset->yoffset;
     }
     if ((flags & TK_OFFSET_RELATIVE) && !(flags & TK_OFFSET_INDEX)) {
-	Tk_SetTSOrigin(canvasPtr->tkwin, gc, x - canvasPtr->xOrigin,
-		y - canvasPtr->yOrigin);
+        Tk_SetTSOrigin(canvasPtr->tkwin, gc, x - canvasPtr->xOrigin, y - canvasPtr->yOrigin);
     } else {
-	XSetTSOrigin(canvasPtr->display, gc, x, y);
+        XSetTSOrigin(canvasPtr->display, gc, x, y);
     }
 }
 
@@ -321,10 +310,9 @@ Tk_CanvasSetOffset(Tk_Canvas canvas, GC gc, Tk_TSOffset * offset)
  *----------------------------------------------------------------------
  */
 
-Tk_CanvasTextInfo *
-Tk_CanvasGetTextInfo(Tk_Canvas canvas)
+Tk_CanvasTextInfo *Tk_CanvasGetTextInfo(Tk_Canvas canvas)
 {
-    return &((TkCanvas *) canvas)->textInfo;
+    return &((TkCanvas *)canvas)->textInfo;
 }
 
 /*
@@ -345,10 +333,10 @@ Tk_CanvasGetTextInfo(Tk_Canvas canvas)
  *--------------------------------------------------------------
  */
 
-int
-Tk_CanvasTagsParseProc(ClientData clientData, Tcl_Interp * interp, Tk_Window tkwin, Tcl_Obj * arg, char * widgRec, int offset)
+int Tk_CanvasTagsParseProc(ClientData clientData, Tcl_Interp *interp, Tk_Window tkwin, Tcl_Obj *arg,
+                           char *widgRec, int offset)
 {
-    register Tk_Item *itemPtr = (Tk_Item *) widgRec;
+    register Tk_Item *itemPtr = (Tk_Item *)widgRec;
     int argc, i;
     Tcl_Obj **objv;
     Tk_Uid *newPtr;
@@ -358,7 +346,7 @@ Tk_CanvasTagsParseProc(ClientData clientData, Tcl_Interp * interp, Tk_Window tkw
      */
 
     if (Tcl_ListObjGetElements(interp, arg, &argc, &objv) != TCL_OK) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
 
     /*
@@ -367,19 +355,19 @@ Tk_CanvasTagsParseProc(ClientData clientData, Tcl_Interp * interp, Tk_Window tkw
      */
 
     if (itemPtr->tagSpace < argc) {
-	newPtr = (Tk_Uid *) ckalloc((unsigned) (argc * sizeof(Tk_Uid)));
-	for (i = itemPtr->numTags-1; i >= 0; i--) {
-	    newPtr[i] = itemPtr->tagPtr[i];
-	}
-	if (itemPtr->tagPtr != itemPtr->staticTagSpace) {
-	    ckfree((char *) itemPtr->tagPtr);
-	}
-	itemPtr->tagPtr = newPtr;
-	itemPtr->tagSpace = argc;
+        newPtr = (Tk_Uid *)ckalloc((unsigned)(argc * sizeof(Tk_Uid)));
+        for (i = itemPtr->numTags - 1; i >= 0; i--) {
+            newPtr[i] = itemPtr->tagPtr[i];
+        }
+        if (itemPtr->tagPtr != itemPtr->staticTagSpace) {
+            ckfree((char *)itemPtr->tagPtr);
+        }
+        itemPtr->tagPtr = newPtr;
+        itemPtr->tagSpace = argc;
     }
     itemPtr->numTags = argc;
     for (i = 0; i < argc; i++) {
-	itemPtr->tagPtr[i] = Tk_GetUid(Tcl_GetString(objv[i]));
+        itemPtr->tagPtr[i] = Tk_GetUid(Tcl_GetString(objv[i]));
     }
     return TCL_OK;
 }
@@ -406,25 +394,22 @@ Tk_CanvasTagsParseProc(ClientData clientData, Tcl_Interp * interp, Tk_Window tkw
  *--------------------------------------------------------------
  */
 
-Tcl_Obj *
-Tk_CanvasTagsPrintProc(ClientData clientData, Tk_Window tkwin, char * widgRec, int offset, Tcl_FreeProc ** freeProcPtr)
+Tcl_Obj *Tk_CanvasTagsPrintProc(ClientData clientData, Tk_Window tkwin, char *widgRec, int offset,
+                                Tcl_FreeProc **freeProcPtr)
 {
-    register Tk_Item *itemPtr = (Tk_Item *) widgRec;
+    register Tk_Item *itemPtr = (Tk_Item *)widgRec;
     Tcl_Obj *result = NULL;
     int i;
 
-    result = Tcl_NewListObj(0,NULL);
-    for (i=0; i < itemPtr->numTags; i++) {
-	Tcl_ListObjAppendElement(NULL,result,
-				Tcl_NewStringObj((char *)itemPtr->tagPtr[i],-1));
+    result = Tcl_NewListObj(0, NULL);
+    for (i = 0; i < itemPtr->numTags; i++) {
+        Tcl_ListObjAppendElement(NULL, result, Tcl_NewStringObj((char *)itemPtr->tagPtr[i], -1));
     }
     return result;
 }
 
-
-static int      DashConvert _ANSI_ARGS_((char *l, CONST char *p,
-			int n, double width));
-#define ABS(a) ((a>=0)?(a):(-(a)))
+static int DashConvert _ANSI_ARGS_((char *l, CONST char *p, int n, double width));
+#define ABS(a) ((a >= 0) ? (a) : (-(a)))
 
 /*
  *--------------------------------------------------------------
@@ -445,10 +430,10 @@ static int      DashConvert _ANSI_ARGS_((char *l, CONST char *p,
  *--------------------------------------------------------------
  */
 
-int
-TkCanvasDashParseProc(ClientData clientData, Tcl_Interp * interp, Tk_Window tkwin, Tcl_Obj * value, char * widgRec, int offset)
+int TkCanvasDashParseProc(ClientData clientData, Tcl_Interp *interp, Tk_Window tkwin,
+                          Tcl_Obj *value, char *widgRec, int offset)
 {
-    return Tk_GetDash(interp, value, (Tk_Dash *)(widgRec+offset));
+    return Tk_GetDash(interp, value, (Tk_Dash *)(widgRec + offset));
 }
 
 /*
@@ -473,27 +458,27 @@ TkCanvasDashParseProc(ClientData clientData, Tcl_Interp * interp, Tk_Window tkwi
  *--------------------------------------------------------------
  */
 
-Tcl_Obj *
-TkCanvasDashPrintProc(ClientData clientData, Tk_Window tkwin, char * widgRec, int offset, Tcl_FreeProc ** freeProcPtr)
+Tcl_Obj *TkCanvasDashPrintProc(ClientData clientData, Tk_Window tkwin, char *widgRec, int offset,
+                               Tcl_FreeProc **freeProcPtr)
 {
-    Tk_Dash *dash = (Tk_Dash *) (widgRec+offset);
+    Tk_Dash *dash = (Tk_Dash *)(widgRec + offset);
     char *p;
     int i = dash->number;
-    Tcl_Obj * result = NULL;
+    Tcl_Obj *result = NULL;
 
-    if (i<0) {
-	p = (-i > (int) sizeof(char *)) ? dash->pattern.pt : dash->pattern.array;
-	result = Tcl_NewStringObj(p,-i);
-	return result;
+    if (i < 0) {
+        p = (-i > (int)sizeof(char *)) ? dash->pattern.pt : dash->pattern.array;
+        result = Tcl_NewStringObj(p, -i);
+        return result;
     } else if (!i) {
-	*freeProcPtr = (Tcl_FreeProc *) NULL;
-	LangSetDefault(&result,"");
-	return result;
+        *freeProcPtr = (Tcl_FreeProc *)NULL;
+        LangSetDefault(&result, "");
+        return result;
     }
-    result = Tcl_NewListObj(0,NULL);
-    p = (i > (int) sizeof(char *)) ? dash->pattern.pt : dash->pattern.array;
-    while(i--) {
-	Tcl_ListObjAppendElement(NULL,result,Tcl_NewIntObj(*p++ & 0xff));
+    result = Tcl_NewListObj(0, NULL);
+    p = (i > (int)sizeof(char *)) ? dash->pattern.pt : dash->pattern.array;
+    while (i--) {
+        Tcl_ListObjAppendElement(NULL, result, Tcl_NewIntObj(*p++ & 0xff));
     }
     return result;
 }
@@ -519,50 +504,46 @@ TkCanvasDashPrintProc(ClientData clientData, Tk_Window tkwin, char * widgRec, in
 Tk_SmoothMethod tkBezierSmoothMethod = {
     "bezier",
     TkMakeBezierCurve,
-    (void (*) _ANSI_ARGS_((Tcl_Interp *interp, Tk_Canvas canvas,
-	    double *coordPtr, int numPoints, int numSteps)))
-		TkMakeBezierPostscript,
+    (void(*) _ANSI_ARGS_((Tcl_Interp * interp, Tk_Canvas canvas, double *coordPtr, int numPoints,
+                          int numSteps))) TkMakeBezierPostscript,
 };
 
-static void SmoothMethodCleanupProc _ANSI_ARGS_((ClientData clientData,
-		Tcl_Interp *interp));
+static void SmoothMethodCleanupProc _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp));
 
 typedef struct SmoothAssocData {
-    struct SmoothAssocData *nextPtr;    /* pointer to next SmoothAssocData */
-    Tk_SmoothMethod smooth;             /* name and functions associated with this
+    struct SmoothAssocData *nextPtr; /* pointer to next SmoothAssocData */
+    Tk_SmoothMethod smooth;          /* name and functions associated with this
 					 * option */
 } SmoothAssocData;
 
-void
-Tk_CreateSmoothMethod(Tcl_Interp * interp, Tk_SmoothMethod * smooth)
+void Tk_CreateSmoothMethod(Tcl_Interp *interp, Tk_SmoothMethod *smooth)
 {
     SmoothAssocData *methods, *typePtr2, *prevPtr, *ptr;
-    methods = (SmoothAssocData *) Tcl_GetAssocData(interp, "smoothMethod",
-	    (Tcl_InterpDeleteProc **) NULL);
+    methods =
+        (SmoothAssocData *)Tcl_GetAssocData(interp, "smoothMethod", (Tcl_InterpDeleteProc **)NULL);
 
     /*
      * If there's already a smooth method with the given name, remove it.
      */
 
     for (typePtr2 = methods, prevPtr = NULL; typePtr2 != NULL;
-	    prevPtr = typePtr2, typePtr2 = typePtr2->nextPtr) {
-	if (!strcmp(typePtr2->smooth.name, smooth->name)) {
-	    if (prevPtr == NULL) {
-		methods = typePtr2->nextPtr;
-	    } else {
-		prevPtr->nextPtr = typePtr2->nextPtr;
-	    }
-	    ckfree((char *) typePtr2);
-	    break;
-	}
+         prevPtr = typePtr2, typePtr2 = typePtr2->nextPtr) {
+        if (!strcmp(typePtr2->smooth.name, smooth->name)) {
+            if (prevPtr == NULL) {
+                methods = typePtr2->nextPtr;
+            } else {
+                prevPtr->nextPtr = typePtr2->nextPtr;
+            }
+            ckfree((char *)typePtr2);
+            break;
+        }
     }
-    ptr = (SmoothAssocData *) ckalloc(sizeof(SmoothAssocData));
+    ptr = (SmoothAssocData *)ckalloc(sizeof(SmoothAssocData));
     ptr->smooth.name = smooth->name;
     ptr->smooth.coordProc = smooth->coordProc;
     ptr->smooth.postscriptProc = smooth->postscriptProc;
     ptr->nextPtr = methods;
-    Tcl_SetAssocData(interp, "smoothMethod", SmoothMethodCleanupProc,
-		(ClientData) ptr);
+    Tcl_SetAssocData(interp, "smoothMethod", SmoothMethodCleanupProc, (ClientData)ptr);
 }
 /*
  *----------------------------------------------------------------------
@@ -581,14 +562,13 @@ Tk_CreateSmoothMethod(Tcl_Interp * interp, Tk_SmoothMethod * smooth)
  *----------------------------------------------------------------------
  */
 
-static void
-SmoothMethodCleanupProc(ClientData clientData, Tcl_Interp * interp)
+static void SmoothMethodCleanupProc(ClientData clientData, Tcl_Interp *interp)
 {
-    SmoothAssocData *ptr, *methods = (SmoothAssocData *) clientData;
+    SmoothAssocData *ptr, *methods = (SmoothAssocData *)clientData;
 
     while (methods != NULL) {
-	methods = (ptr = methods)->nextPtr;
-	ckfree((char *) ptr);
+        methods = (ptr = methods)->nextPtr;
+        ckfree((char *)ptr);
     }
 }
 /*
@@ -609,11 +589,10 @@ SmoothMethodCleanupProc(ClientData clientData, Tcl_Interp * interp)
  *--------------------------------------------------------------
  */
 
-int
-TkSmoothParseProc(ClientData clientData, Tcl_Interp * interp, Tk_Window tkwin, Tcl_Obj * ovalue, char * widgRec, int offset)
+int TkSmoothParseProc(ClientData clientData, Tcl_Interp *interp, Tk_Window tkwin, Tcl_Obj *ovalue,
+                      char *widgRec, int offset)
 {
-    register Tk_SmoothMethod **smoothPtr =
-	(Tk_SmoothMethod **) (widgRec + offset);
+    register Tk_SmoothMethod **smoothPtr = (Tk_SmoothMethod **)(widgRec + offset);
     Tk_SmoothMethod *smooth = NULL;
     int b;
     size_t length;
@@ -621,39 +600,37 @@ TkSmoothParseProc(ClientData clientData, Tcl_Interp * interp, Tk_Window tkwin, T
     char *value = Tcl_GetString(ovalue);
 
     if (value == NULL || *value == 0) {
-	*smoothPtr = (Tk_SmoothMethod *) NULL;
-	return TCL_OK;
+        *smoothPtr = (Tk_SmoothMethod *)NULL;
+        return TCL_OK;
     }
     length = strlen(value);
-    methods = (SmoothAssocData *) Tcl_GetAssocData(interp, "smoothMethod",
-	    (Tcl_InterpDeleteProc **) NULL);
-    while (methods != (SmoothAssocData *) NULL) {
-	if (strncmp(value, methods->smooth.name, length) == 0) {
-	    if (smooth != (Tk_SmoothMethod *) NULL) {
-		Tcl_AppendResult(interp, "ambigeous smooth method \"", value,
-			"\"", (char *) NULL);
-		return TCL_ERROR;
-	    }
-	    smooth = &methods->smooth;
-	}
-	methods = methods->nextPtr;
+    methods =
+        (SmoothAssocData *)Tcl_GetAssocData(interp, "smoothMethod", (Tcl_InterpDeleteProc **)NULL);
+    while (methods != (SmoothAssocData *)NULL) {
+        if (strncmp(value, methods->smooth.name, length) == 0) {
+            if (smooth != (Tk_SmoothMethod *)NULL) {
+                Tcl_AppendResult(interp, "ambigeous smooth method \"", value, "\"", (char *)NULL);
+                return TCL_ERROR;
+            }
+            smooth = &methods->smooth;
+        }
+        methods = methods->nextPtr;
     }
     if (smooth) {
-	*smoothPtr = smooth;
-	return TCL_OK;
+        *smoothPtr = smooth;
+        return TCL_OK;
     } else if (strncmp(value, tkBezierSmoothMethod.name, length) == 0) {
-	/*
+        /*
 	 * We need to do handle the built-in bezier method.
 	 */
-	*smoothPtr = &tkBezierSmoothMethod;
-	return TCL_OK;
+        *smoothPtr = &tkBezierSmoothMethod;
+        return TCL_OK;
     }
-
 
     if (Tcl_GetBooleanFromObj(interp, ovalue, &b) != TCL_OK) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
-    *smoothPtr = b ? &tkBezierSmoothMethod : (Tk_SmoothMethod*) NULL;
+    *smoothPtr = b ? &tkBezierSmoothMethod : (Tk_SmoothMethod *)NULL;
     return TCL_OK;
 }
 /*
@@ -678,13 +655,13 @@ TkSmoothParseProc(ClientData clientData, Tcl_Interp * interp, Tk_Window tkwin, T
  *--------------------------------------------------------------
  */
 
-Tcl_Obj *
-TkSmoothPrintProc(ClientData clientData, Tk_Window tkwin, char * widgRec, int offset, Tcl_FreeProc ** freeProcPtr)
+Tcl_Obj *TkSmoothPrintProc(ClientData clientData, Tk_Window tkwin, char *widgRec, int offset,
+                           Tcl_FreeProc **freeProcPtr)
 {
-    register Tk_SmoothMethod **smoothPtr = (Tk_SmoothMethod **) (widgRec + offset);
-    Tcl_Obj * result = NULL;
+    register Tk_SmoothMethod **smoothPtr = (Tk_SmoothMethod **)(widgRec + offset);
+    Tcl_Obj *result = NULL;
     if (*smoothPtr) {
-	LangSetDefault(&result,(*smoothPtr)->name);
+        LangSetDefault(&result, (*smoothPtr)->name);
     }
     return result;
 }
@@ -707,8 +684,7 @@ TkSmoothPrintProc(ClientData clientData, Tk_Window tkwin, char * widgRec, int of
  *--------------------------------------------------------------
  */
 
-int
-Tk_GetDash(Tcl_Interp * interp, Tcl_Obj * ovalue, Tk_Dash * dash)
+int Tk_GetDash(Tcl_Interp *interp, Tcl_Obj *ovalue, Tk_Dash *dash)
 {
     int argc, i;
     Tcl_Obj **largv = NULL;
@@ -716,61 +692,58 @@ Tk_GetDash(Tcl_Interp * interp, Tcl_Obj * ovalue, Tk_Dash * dash)
     char *pt;
     char *value = Tcl_GetString(ovalue);
 
-    if ((value==(char *) NULL) || (*value==0) ) {
-	dash->number = 0;
-	return TCL_OK;
+    if ((value == (char *)NULL) || (*value == 0)) {
+        dash->number = 0;
+        return TCL_OK;
     }
-    if ((*value == '.') || (*value == ',') ||
-	    (*value == '-') || (*value == '_')) {
-	i = DashConvert((char *) NULL, value, -1, 0.0);
-	if (i<0) {
-	    goto badDashList;
-	}
-        dash->pattern.pt = pt = (char *) ckalloc(strlen(value)+1);
-	strcpy( pt, value );
-	dash->number = -i;
-	return TCL_OK;
+    if ((*value == '.') || (*value == ',') || (*value == '-') || (*value == '_')) {
+        i = DashConvert((char *)NULL, value, -1, 0.0);
+        if (i < 0) {
+            goto badDashList;
+        }
+        dash->pattern.pt = pt = (char *)ckalloc(strlen(value) + 1);
+        strcpy(pt, value);
+        dash->number = -i;
+        return TCL_OK;
     }
-    if (Tcl_ListObjGetElements(interp, ovalue, &argc, &objv) != TCL_OK ||
-        argc <= 1) {
-	Tcl_ResetResult(interp);
+    if (Tcl_ListObjGetElements(interp, ovalue, &argc, &objv) != TCL_OK || argc <= 1) {
+        Tcl_ResetResult(interp);
     badDashList:
-	Tcl_AppendResult(interp, "bad dash list \"", value,
-		"\": must be a list of integers or a format like \"-..\"",
-		(char *) NULL);
+        Tcl_AppendResult(interp, "bad dash list \"", value,
+                         "\": must be a list of integers or a format like \"-..\"", (char *)NULL);
     syntaxError:
-	if (ABS(dash->number) > sizeof(char *))
-	    ckfree((char *) dash->pattern.pt);
-	dash->number = 0;
-	return TCL_ERROR;
+        if (ABS(dash->number) > sizeof(char *))
+            ckfree((char *)dash->pattern.pt);
+        dash->number = 0;
+        return TCL_ERROR;
     }
 
     if (ABS(dash->number) > sizeof(char *)) {
-	ckfree((char *) dash->pattern.pt);
+        ckfree((char *)dash->pattern.pt);
     }
-    if (argc > (int) sizeof(char *)) {
-	dash->pattern.pt = pt = (char *) ckalloc((unsigned int) argc);
+    if (argc > (int)sizeof(char *)) {
+        dash->pattern.pt = pt = (char *)ckalloc((unsigned int)argc);
     } else {
-	pt = dash->pattern.array;
+        pt = dash->pattern.array;
     }
     dash->number = argc;
 
     largv = objv;
-    while(argc>0) {
-	if (Tcl_GetIntFromObj(interp, *largv, &i) != TCL_OK ||
-	    i < 1 || i>255) {
-	    Tcl_ResetResult(interp);
-	    Tcl_AppendResult(interp, "expected integer in the range 1..255 but got \"",
-			 Tcl_GetString(*largv), "\"", (char *) NULL);
-	    goto syntaxError;
-	}
-	*pt++ = i;
-	argc--; largv++;
+    while (argc > 0) {
+        if (Tcl_GetIntFromObj(interp, *largv, &i) != TCL_OK || i < 1 || i > 255) {
+            Tcl_ResetResult(interp);
+            Tcl_AppendResult(interp, "expected integer in the range 1..255 but got \"",
+                             Tcl_GetString(*largv), "\"", (char *)NULL);
+            goto syntaxError;
+        }
+        *pt++ = i;
+        argc--;
+        largv++;
     }
 
 #ifdef FIXME
     if (argv != NULL) {
-	ckfree((char *) argv);
+        ckfree((char *)argv);
     }
 #endif
 
@@ -794,7 +767,7 @@ Tk_GetDash(Tcl_Interp * interp, Tcl_Obj * ovalue, Tk_Dash * dash)
  *--------------------------------------------------------------
  */
 
-void Tk_CreateOutline(Tk_Outline * outline)
+void Tk_CreateOutline(Tk_Outline *outline)
 {
     outline->gc = None;
     outline->width = 1.0;
@@ -832,37 +805,37 @@ void Tk_CreateOutline(Tk_Outline * outline)
  *--------------------------------------------------------------
  */
 
-void Tk_DeleteOutline(Display * display, Tk_Outline * outline)
+void Tk_DeleteOutline(Display *display, Tk_Outline *outline)
 {
     if (outline->gc != None) {
-	Tk_FreeGC(display, outline->gc);
+        Tk_FreeGC(display, outline->gc);
     }
     if (ABS(outline->dash.number) > sizeof(char *)) {
-	ckfree((char *) outline->dash.pattern.pt);
+        ckfree((char *)outline->dash.pattern.pt);
     }
     if (ABS(outline->activeDash.number) > sizeof(char *)) {
-	ckfree((char *) outline->activeDash.pattern.pt);
+        ckfree((char *)outline->activeDash.pattern.pt);
     }
     if (ABS(outline->disabledDash.number) > sizeof(char *)) {
-	ckfree((char *) outline->disabledDash.pattern.pt);
+        ckfree((char *)outline->disabledDash.pattern.pt);
     }
     if (outline->color != NULL) {
-	Tk_FreeColor(outline->color);
+        Tk_FreeColor(outline->color);
     }
     if (outline->activeColor != NULL) {
-	Tk_FreeColor(outline->activeColor);
+        Tk_FreeColor(outline->activeColor);
     }
     if (outline->disabledColor != NULL) {
-	Tk_FreeColor(outline->disabledColor);
+        Tk_FreeColor(outline->disabledColor);
     }
     if (outline->stipple != None) {
-	Tk_FreeBitmap(display, outline->stipple);
+        Tk_FreeBitmap(display, outline->stipple);
     }
     if (outline->activeStipple != None) {
-	Tk_FreeBitmap(display, outline->activeStipple);
+        Tk_FreeBitmap(display, outline->activeStipple);
     }
     if (outline->disabledStipple != None) {
-	Tk_FreeBitmap(display, outline->disabledStipple);
+        Tk_FreeBitmap(display, outline->disabledStipple);
     }
 }
 
@@ -887,7 +860,7 @@ void Tk_DeleteOutline(Display * display, Tk_Outline * outline)
  *--------------------------------------------------------------
  */
 
-int Tk_ConfigOutlineGC(XGCValues * gcValues, Tk_Canvas canvas, Tk_Item * item, Tk_Outline * outline)
+int Tk_ConfigOutlineGC(XGCValues *gcValues, Tk_Canvas canvas, Tk_Item *item, Tk_Outline *outline)
 {
     int mask = 0;
     double width;
@@ -897,16 +870,16 @@ int Tk_ConfigOutlineGC(XGCValues * gcValues, Tk_Canvas canvas, Tk_Item * item, T
     Tk_State state = item->state;
 
     if (outline->width < 0.0) {
-	outline->width = 0.0;
+        outline->width = 0.0;
     }
     if (outline->activeWidth < 0.0) {
-	outline->activeWidth = 0.0;
+        outline->activeWidth = 0.0;
     }
     if (outline->disabledWidth < 0) {
-	outline->disabledWidth = 0.0;
+        outline->disabledWidth = 0.0;
     }
-    if (state==TK_STATE_HIDDEN) {
-	return 0;
+    if (state == TK_STATE_HIDDEN) {
+        return 0;
     }
 
     width = outline->width;
@@ -914,63 +887,63 @@ int Tk_ConfigOutlineGC(XGCValues * gcValues, Tk_Canvas canvas, Tk_Item * item, T
     color = outline->color;
     stipple = outline->stipple;
     if (state == TK_STATE_NULL) {
-	state = ((TkCanvas *)canvas)->canvas_state;
+        state = ((TkCanvas *)canvas)->canvas_state;
     }
     if (((TkCanvas *)canvas)->currentItemPtr == item) {
-	if (outline->activeWidth>width) {
-	    width = outline->activeWidth;
-	}
-	if (outline->activeDash.number != 0) {
-	    dash = &(outline->activeDash);
-	}
-	if (outline->activeColor!=NULL) {
-	    color = outline->activeColor;
-	}
-	if (outline->activeStipple!=None) {
-	    stipple = outline->activeStipple;
-	}
-    } else if (state==TK_STATE_DISABLED) {
-	if (outline->disabledWidth>0) {
-	    width = outline->disabledWidth;
-	}
-	if (outline->disabledDash.number != 0) {
-	    dash = &(outline->disabledDash);
-	}
-	if (outline->disabledColor!=NULL) {
-	    color = outline->disabledColor;
-	}
-	if (outline->disabledStipple!=None) {
-	    stipple = outline->disabledStipple;
-	}
+        if (outline->activeWidth > width) {
+            width = outline->activeWidth;
+        }
+        if (outline->activeDash.number != 0) {
+            dash = &(outline->activeDash);
+        }
+        if (outline->activeColor != NULL) {
+            color = outline->activeColor;
+        }
+        if (outline->activeStipple != None) {
+            stipple = outline->activeStipple;
+        }
+    } else if (state == TK_STATE_DISABLED) {
+        if (outline->disabledWidth > 0) {
+            width = outline->disabledWidth;
+        }
+        if (outline->disabledDash.number != 0) {
+            dash = &(outline->disabledDash);
+        }
+        if (outline->disabledColor != NULL) {
+            color = outline->disabledColor;
+        }
+        if (outline->disabledStipple != None) {
+            stipple = outline->disabledStipple;
+        }
     }
 
-    if (color==NULL) {
-	return 0;
+    if (color == NULL) {
+        return 0;
     }
 
     if (width < 1.0) {
-	width = 1.0;
+        width = 1.0;
     }
 
-    gcValues->line_width = (int) (width + 0.5);
+    gcValues->line_width = (int)(width + 0.5);
     if (color != NULL) {
-	gcValues->foreground = color->pixel;
-	mask = GCForeground|GCLineWidth;
-	if (stipple != None) {
-	    gcValues->stipple = stipple;
-	    gcValues->fill_style = FillStippled;
-	    mask |= GCStipple|GCFillStyle;
-	}
+        gcValues->foreground = color->pixel;
+        mask = GCForeground | GCLineWidth;
+        if (stipple != None) {
+            gcValues->stipple = stipple;
+            gcValues->fill_style = FillStippled;
+            mask |= GCStipple | GCFillStyle;
+        }
     }
     if (mask && (dash->number != 0)) {
-	gcValues->line_style = LineOnOffDash;
-	gcValues->dash_offset = outline->offset;
-	if (dash->number >= 2) {
-	    gcValues->dashes = 4;
-	} else {
-	    gcValues->dashes = (char) (4 * width);
-	}
-	mask |= GCLineStyle|GCDashList|GCDashOffset;
+        gcValues->line_style = LineOnOffDash;
+        gcValues->dash_offset = outline->offset;
+        if (dash->number >= 2) {
+            gcValues->dashes = 4;
+        } else {
+            gcValues->dashes = (char)(4 * width);
+        }
+        mask |= GCLineStyle | GCDashList | GCDashOffset;
     }
     return mask;
 }
@@ -996,8 +969,7 @@ int Tk_ConfigOutlineGC(XGCValues * gcValues, Tk_Canvas canvas, Tk_Item * item, T
  *--------------------------------------------------------------
  */
 
-int
-Tk_ChangeOutlineGC(Tk_Canvas canvas, Tk_Item * item, Tk_Outline * outline)
+int Tk_ChangeOutlineGC(Tk_Canvas canvas, Tk_Item *item, Tk_Outline *outline)
 {
     CONST char *p;
     double width;
@@ -1010,90 +982,90 @@ Tk_ChangeOutlineGC(Tk_Canvas canvas, Tk_Item * item, Tk_Outline * outline)
 
     width = outline->width;
     if (width < 1.0) {
-	width = 1.0;
+        width = 1.0;
     }
     dash = &(outline->dash);
     color = outline->color;
     stipple = outline->stipple;
     if (state == TK_STATE_NULL) {
-	state = ((TkCanvas *)canvas)->canvas_state;
+        state = ((TkCanvas *)canvas)->canvas_state;
     }
     if (((TkCanvas *)canvas)->currentItemPtr == item) {
-	if (outline->activeWidth > width) {
-	    width = outline->activeWidth;
-	}
-	if (outline->activeDash.number != 0) {
-	    dash = &(outline->activeDash);
-	}
-	if (outline->activeColor != NULL) {
-	    color = outline->activeColor;
-	}
-	if (outline->activeStipple != None) {
-	    stipple = outline->activeStipple;
-	}
+        if (outline->activeWidth > width) {
+            width = outline->activeWidth;
+        }
+        if (outline->activeDash.number != 0) {
+            dash = &(outline->activeDash);
+        }
+        if (outline->activeColor != NULL) {
+            color = outline->activeColor;
+        }
+        if (outline->activeStipple != None) {
+            stipple = outline->activeStipple;
+        }
     } else if (state == TK_STATE_DISABLED) {
-	if (outline->disabledWidth > width) {
-	    width = outline->disabledWidth;
-	}
-	if (outline->disabledDash.number != 0) {
-	    dash = &(outline->disabledDash);
-	}
-	if (outline->disabledColor != NULL) {
-	    color = outline->disabledColor;
-	}
-	if (outline->disabledStipple != None) {
-	    stipple = outline->disabledStipple;
-	}
+        if (outline->disabledWidth > width) {
+            width = outline->disabledWidth;
+        }
+        if (outline->disabledDash.number != 0) {
+            dash = &(outline->disabledDash);
+        }
+        if (outline->disabledColor != NULL) {
+            color = outline->disabledColor;
+        }
+        if (outline->disabledStipple != None) {
+            stipple = outline->disabledStipple;
+        }
     }
-    if (color==NULL) {
-	return 0;
+    if (color == NULL) {
+        return 0;
     }
 
-    if (dash->number<=-2) {
-	char *q;
-	int i = -dash->number;
+    if (dash->number <= -2) {
+        char *q;
+        int i = -dash->number;
 
-	p = dash->pattern.pt;
-	q = (char *) ckalloc(2*(unsigned int)i);
-	i = DashConvert(q, p, i, width);
-	XSetDashes(((TkCanvas *)canvas)->display, outline->gc, outline->offset, q, i);
-	values.line_style = LineOnOffDash;
-	ckfree(q);
-    } else if ( dash->number>=2 ) {
-	p = (dash->number > (int) sizeof(char *)) ? dash->pattern.pt : dash->pattern.array;
-	XSetDashes(((TkCanvas *)canvas)->display, outline->gc, outline->offset, p, dash->number);
-	values.line_style = LineOnOffDash;
+        p = dash->pattern.pt;
+        q = (char *)ckalloc(2 * (unsigned int)i);
+        i = DashConvert(q, p, i, width);
+        XSetDashes(((TkCanvas *)canvas)->display, outline->gc, outline->offset, q, i);
+        values.line_style = LineOnOffDash;
+        ckfree(q);
+    } else if (dash->number >= 2) {
+        p = (dash->number > (int)sizeof(char *)) ? dash->pattern.pt : dash->pattern.array;
+        XSetDashes(((TkCanvas *)canvas)->display, outline->gc, outline->offset, p, dash->number);
+        values.line_style = LineOnOffDash;
     } else {
-	values.line_style = LineSolid;
+        values.line_style = LineSolid;
     }
     XChangeGC(((TkCanvas *)canvas)->display, outline->gc, GCLineStyle, &values);
-    if ((tile!= NULL) || (stipple!=None)) {
-	int w=0; int h=0;
-	Tk_TSOffset *tsoffset = &outline->tsoffset;
-	int flags = tsoffset->flags;
-	if (!(flags & TK_OFFSET_INDEX) && (flags & (TK_OFFSET_CENTER|TK_OFFSET_MIDDLE))) {
-	    Tk_SizeOfBitmap(((TkCanvas *)canvas)->display, stipple, &w, &h);
-	    if (flags & TK_OFFSET_CENTER) {
-		w /= 2;
-	    } else {
-		w = 0;
-	    }
-	    if (flags & TK_OFFSET_MIDDLE) {
-		h /= 2;
-	    } else {
-		h = 0;
-	    }
-	}
-	tsoffset->xoffset -= w;
-	tsoffset->yoffset -= h;
-	Tk_CanvasSetOffset(canvas, outline->gc, tsoffset);
-	tsoffset->xoffset += w;
-	tsoffset->yoffset += h;
-	return 1;
+    if ((tile != NULL) || (stipple != None)) {
+        int w = 0;
+        int h = 0;
+        Tk_TSOffset *tsoffset = &outline->tsoffset;
+        int flags = tsoffset->flags;
+        if (!(flags & TK_OFFSET_INDEX) && (flags & (TK_OFFSET_CENTER | TK_OFFSET_MIDDLE))) {
+            Tk_SizeOfBitmap(((TkCanvas *)canvas)->display, stipple, &w, &h);
+            if (flags & TK_OFFSET_CENTER) {
+                w /= 2;
+            } else {
+                w = 0;
+            }
+            if (flags & TK_OFFSET_MIDDLE) {
+                h /= 2;
+            } else {
+                h = 0;
+            }
+        }
+        tsoffset->xoffset -= w;
+        tsoffset->yoffset -= h;
+        Tk_CanvasSetOffset(canvas, outline->gc, tsoffset);
+        tsoffset->xoffset += w;
+        tsoffset->yoffset += h;
+        return 1;
     }
     return 0;
 }
-
 
 /*
  *--------------------------------------------------------------
@@ -1115,8 +1087,7 @@ Tk_ChangeOutlineGC(Tk_Canvas canvas, Tk_Item * item, Tk_Outline * outline)
  *
  *--------------------------------------------------------------
  */
-int
-Tk_ResetOutlineGC(Tk_Canvas canvas, Tk_Item * item, Tk_Outline * outline)
+int Tk_ResetOutlineGC(Tk_Canvas canvas, Tk_Item *item, Tk_Outline *outline)
 {
     char dashList;
     double width;
@@ -1127,64 +1098,63 @@ Tk_ResetOutlineGC(Tk_Canvas canvas, Tk_Item * item, Tk_Outline * outline)
 
     width = outline->width;
     if (width < 1.0) {
-	width = 1.0;
+        width = 1.0;
     }
     dash = &(outline->dash);
     color = outline->color;
     stipple = outline->stipple;
     if (state == TK_STATE_NULL) {
-	state = ((TkCanvas *)canvas)->canvas_state;
+        state = ((TkCanvas *)canvas)->canvas_state;
     }
     if (((TkCanvas *)canvas)->currentItemPtr == item) {
-	if (outline->activeWidth>width) {
-	    width = outline->activeWidth;
-	}
-	if (outline->activeDash.number != 0) {
-	    dash = &(outline->activeDash);
-	}
-	if (outline->activeColor!=NULL) {
-	    color = outline->activeColor;
-	}
-	if (outline->activeStipple!=None) {
-	    stipple = outline->activeStipple;
-	}
-    } else if (state==TK_STATE_DISABLED) {
-	if (outline->disabledWidth>width) {
-	    width = outline->disabledWidth;
-	}
-	if (outline->disabledDash.number != 0) {
-	    dash = &(outline->disabledDash);
-	}
-	if (outline->disabledColor!=NULL) {
-	    color = outline->disabledColor;
-	}
-	if (outline->disabledStipple!=None) {
-	    stipple = outline->disabledStipple;
-	}
+        if (outline->activeWidth > width) {
+            width = outline->activeWidth;
+        }
+        if (outline->activeDash.number != 0) {
+            dash = &(outline->activeDash);
+        }
+        if (outline->activeColor != NULL) {
+            color = outline->activeColor;
+        }
+        if (outline->activeStipple != None) {
+            stipple = outline->activeStipple;
+        }
+    } else if (state == TK_STATE_DISABLED) {
+        if (outline->disabledWidth > width) {
+            width = outline->disabledWidth;
+        }
+        if (outline->disabledDash.number != 0) {
+            dash = &(outline->disabledDash);
+        }
+        if (outline->disabledColor != NULL) {
+            color = outline->disabledColor;
+        }
+        if (outline->disabledStipple != None) {
+            stipple = outline->disabledStipple;
+        }
     }
-    if (color==NULL) {
-	return 0;
+    if (color == NULL) {
+        return 0;
     }
 
-    if ( (dash->number >= 2) || (dash->number <= -2) ) {
-	if (dash->number < 0) {
-	    dashList = (int) (4 * width + 0.5);
-	} else {
-	    dashList = 4;
-	}
-	XSetDashes(((TkCanvas *)canvas)->display, outline->gc, outline->offset, &dashList , 1);
+    if ((dash->number >= 2) || (dash->number <= -2)) {
+        if (dash->number < 0) {
+            dashList = (int)(4 * width + 0.5);
+        } else {
+            dashList = 4;
+        }
+        XSetDashes(((TkCanvas *)canvas)->display, outline->gc, outline->offset, &dashList, 1);
     } else {
-	XGCValues values;
-	values.line_style = LineSolid;
-	XChangeGC(((TkCanvas *)canvas)->display, outline->gc, GCLineStyle, &values);
+        XGCValues values;
+        values.line_style = LineSolid;
+        XChangeGC(((TkCanvas *)canvas)->display, outline->gc, GCLineStyle, &values);
     }
     if (stipple != None) {
-	XSetTSOrigin(((TkCanvas *)canvas)->display, outline->gc, 0, 0);
-	return 1;
+        XSetTSOrigin(((TkCanvas *)canvas)->display, outline->gc, 0, 0);
+        return 1;
     }
     return 0;
 }
-
 
 /*
  *--------------------------------------------------------------
@@ -1203,8 +1173,7 @@ Tk_ResetOutlineGC(Tk_Canvas canvas, Tk_Item * item, Tk_Outline * outline)
  *
  *--------------------------------------------------------------
  */
-int
-Tk_CanvasPsOutline(Tk_Canvas canvas, Tk_Item * item, Tk_Outline * outline)
+int Tk_CanvasPsOutline(Tk_Canvas canvas, Tk_Item *item, Tk_Outline *outline)
 {
     char string[41];
     char pattern[11];
@@ -1224,98 +1193,98 @@ Tk_CanvasPsOutline(Tk_Canvas canvas, Tk_Item * item, Tk_Outline * outline)
     color = outline->color;
     stipple = outline->stipple;
     if (state == TK_STATE_NULL) {
-	state = ((TkCanvas *)canvas)->canvas_state;
+        state = ((TkCanvas *)canvas)->canvas_state;
     }
     if (((TkCanvas *)canvas)->currentItemPtr == item) {
-	if (outline->activeWidth > width) {
-	    width = outline->activeWidth;
-	}
-	if (outline->activeDash.number > 0) {
-	    dash = &(outline->activeDash);
-	}
-	if (outline->activeColor != NULL) {
-	    color = outline->activeColor;
-	}
-	if (outline->activeStipple != None) {
-	    stipple = outline->activeStipple;
-	}
+        if (outline->activeWidth > width) {
+            width = outline->activeWidth;
+        }
+        if (outline->activeDash.number > 0) {
+            dash = &(outline->activeDash);
+        }
+        if (outline->activeColor != NULL) {
+            color = outline->activeColor;
+        }
+        if (outline->activeStipple != None) {
+            stipple = outline->activeStipple;
+        }
     } else if (state == TK_STATE_DISABLED) {
-	if (outline->disabledWidth > 0) {
-	    width = outline->disabledWidth;
-	}
-	if (outline->disabledDash.number > 0) {
-	    dash = &(outline->disabledDash);
-	}
-	if (outline->disabledColor != NULL) {
-	    color = outline->disabledColor;
-	}
-	if (outline->disabledStipple != None) {
-	    stipple = outline->disabledStipple;
-	}
+        if (outline->disabledWidth > 0) {
+            width = outline->disabledWidth;
+        }
+        if (outline->disabledDash.number > 0) {
+            dash = &(outline->disabledDash);
+        }
+        if (outline->disabledColor != NULL) {
+            color = outline->disabledColor;
+        }
+        if (outline->disabledStipple != None) {
+            stipple = outline->disabledStipple;
+        }
     }
     sprintf(string, "%.15g setlinewidth\n", width);
-    Tcl_AppendResult(interp, string, (char *) NULL);
+    Tcl_AppendResult(interp, string, (char *)NULL);
 
     if (dash->number > 10) {
-	str = (char *)ckalloc((unsigned int) (1 + 4*dash->number));
+        str = (char *)ckalloc((unsigned int)(1 + 4 * dash->number));
     } else if (dash->number < -5) {
-	str = (char *)ckalloc((unsigned int) (1 - 8*dash->number));
-	lptr = (char *)ckalloc((unsigned int) (1 - 2*dash->number));
+        str = (char *)ckalloc((unsigned int)(1 - 8 * dash->number));
+        lptr = (char *)ckalloc((unsigned int)(1 - 2 * dash->number));
     }
-    ptr = ( dash->number > sizeof(char *)) ? dash->pattern.pt :
-                   ( dash->number < 0 ) ? dash->pattern.pt : dash->pattern.array;
+    ptr = (dash->number > sizeof(char *)) ? dash->pattern.pt
+          : (dash->number < 0)            ? dash->pattern.pt
+                                          : dash->pattern.array;
     if (dash->number > 0) {
-	char *ptr0 = ptr;
-	sprintf(str, "[%d", *ptr++ & 0xff);
-	i = dash->number-1;
-	while (i--) {
-	    sprintf(str+strlen(str), " %d", *ptr++ & 0xff);
-	}
-	Tcl_AppendResult(interp, str, (char *)NULL);
-	if (dash->number&1) {
-	    Tcl_AppendResult(interp, " ", str+1, (char *)NULL);
-	}
-	sprintf(str, "] %d setdash\n", outline->offset);
-	Tcl_AppendResult(interp, str, (char *)NULL);
-	ptr = ptr0;
+        char *ptr0 = ptr;
+        sprintf(str, "[%d", *ptr++ & 0xff);
+        i = dash->number - 1;
+        while (i--) {
+            sprintf(str + strlen(str), " %d", *ptr++ & 0xff);
+        }
+        Tcl_AppendResult(interp, str, (char *)NULL);
+        if (dash->number & 1) {
+            Tcl_AppendResult(interp, " ", str + 1, (char *)NULL);
+        }
+        sprintf(str, "] %d setdash\n", outline->offset);
+        Tcl_AppendResult(interp, str, (char *)NULL);
+        ptr = ptr0;
     } else if (dash->number < 0) {
-	if ((i = DashConvert(lptr, ptr, -dash->number, width)) != 0) {
-	    char *lptr0 = lptr;
-	    sprintf(str, "[%d", *lptr++ & 0xff);
-	    while (--i) {
-		sprintf(str+strlen(str), " %d", *lptr++ & 0xff);
-	    }
-	    Tcl_AppendResult(interp, str, (char *)NULL);
-	    sprintf(str, "] %d setdash\n", outline->offset);
-	    Tcl_AppendResult(interp, str, (char *)NULL);
-	    lptr = lptr0;
-	} else {
-	    Tcl_AppendResult(interp, "[] 0 setdash\n", (char *)NULL);
-	}
+        if ((i = DashConvert(lptr, ptr, -dash->number, width)) != 0) {
+            char *lptr0 = lptr;
+            sprintf(str, "[%d", *lptr++ & 0xff);
+            while (--i) {
+                sprintf(str + strlen(str), " %d", *lptr++ & 0xff);
+            }
+            Tcl_AppendResult(interp, str, (char *)NULL);
+            sprintf(str, "] %d setdash\n", outline->offset);
+            Tcl_AppendResult(interp, str, (char *)NULL);
+            lptr = lptr0;
+        } else {
+            Tcl_AppendResult(interp, "[] 0 setdash\n", (char *)NULL);
+        }
     } else {
-	Tcl_AppendResult(interp, "[] 0 setdash\n", (char *)NULL);
+        Tcl_AppendResult(interp, "[] 0 setdash\n", (char *)NULL);
     }
     if (str != string) {
-	ckfree(str);
+        ckfree(str);
     }
     if (lptr != pattern) {
-	ckfree(lptr);
+        ckfree(lptr);
     }
     if (Tk_CanvasPsColor(interp, canvas, color) != TCL_OK) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
     if (stipple != None) {
-	Tcl_AppendResult(interp, "StrokeClip ", (char *) NULL);
-	if (Tk_CanvasPsStipple(interp, canvas, stipple) != TCL_OK) {
-	    return TCL_ERROR;
-	}
+        Tcl_AppendResult(interp, "StrokeClip ", (char *)NULL);
+        if (Tk_CanvasPsStipple(interp, canvas, stipple) != TCL_OK) {
+            return TCL_ERROR;
+        }
     } else {
-	Tcl_AppendResult(interp, "stroke\n", (char *) NULL);
+        Tcl_AppendResult(interp, "stroke\n", (char *)NULL);
     }
 
     return TCL_OK;
 }
-
 
 /*
  *--------------------------------------------------------------
@@ -1338,51 +1307,50 @@ Tk_CanvasPsOutline(Tk_Canvas canvas, Tk_Item * item, Tk_Outline * outline)
  *--------------------------------------------------------------
  */
 
-static int
-DashConvert (char * l, CONST char * p, int n, double width)
+static int DashConvert(char *l, CONST char *p, int n, double width)
 {
     int result = 0;
     int size, intWidth;
 
-    if (n<0) {
-	n = strlen(p);
+    if (n < 0) {
+        n = strlen(p);
     }
-    intWidth = (int) (width + 0.5);
+    intWidth = (int)(width + 0.5);
     if (intWidth < 1) {
-	intWidth = 1;
+        intWidth = 1;
     }
     while (n-- && *p) {
-	switch (*p++) {
-	    case ' ':
-		if (result) {
-		    if (l) {
-			l[-1] += 2 * intWidth;
-		    }
-		    continue;
-		} else {
-		    return 0;
-		}
-		break;
-	    case '_':
-		size = 4;
-		break;
-	    case '-':
-		size = 3;
-		break;
-	    case ',':
-		size = 2;
-		break;
-	    case '.':
-		size = 1;
-		break;
-	    default:
-		return -1;
-	}
-	if (l) {
-	    *l++ = size * intWidth;
-	    *l++ = 2 * intWidth;
-	}
-	result += 2;
+        switch (*p++) {
+        case ' ':
+            if (result) {
+                if (l) {
+                    l[-1] += 2 * intWidth;
+                }
+                continue;
+            } else {
+                return 0;
+            }
+            break;
+        case '_':
+            size = 4;
+            break;
+        case '-':
+            size = 3;
+            break;
+        case ',':
+            size = 2;
+            break;
+        case '.':
+            size = 1;
+            break;
+        default:
+            return -1;
+        }
+        if (l) {
+            *l++ = size * intWidth;
+            *l++ = 2 * intWidth;
+        }
+        result += 2;
     }
     return result;
 }
@@ -1408,26 +1376,26 @@ DashConvert (char * l, CONST char * p, int n, double width)
  *----------------------------------------------------------------------
  */
 
-static void
-translateAndAppendCoords(TkCanvas * canvPtr, double x, double y, XPoint * outArr, int numOut)
+static void translateAndAppendCoords(TkCanvas *canvPtr, double x, double y, XPoint *outArr,
+                                     int numOut)
 {
     double tmp;
 
     tmp = x - canvPtr->drawableXOrigin;
     if (tmp > 0) {
-	tmp += 0.5;
+        tmp += 0.5;
     } else {
-	tmp -= 0.5;
+        tmp -= 0.5;
     }
-    outArr[numOut].x = (short) tmp;
+    outArr[numOut].x = (short)tmp;
 
-    tmp = y  - canvPtr->drawableYOrigin;
+    tmp = y - canvPtr->drawableYOrigin;
     if (tmp > 0) {
-	tmp += 0.5;
+        tmp += 0.5;
     } else {
-	tmp -= 0.5;
+        tmp -= 0.5;
     }
-    outArr[numOut].y = (short) tmp;
+    outArr[numOut].y = (short)tmp;
 }
 
 /*
@@ -1466,18 +1434,18 @@ translateAndAppendCoords(TkCanvas * canvPtr, double x, double y, XPoint * outArr
  *
  *--------------------------------------------------------------
  */
-int
-TkCanvTranslatePath (TkCanvas * canvPtr, int numVertex, double * coordArr, int closedPath, XPoint * outArr)
+int TkCanvTranslatePath(TkCanvas *canvPtr, int numVertex, double *coordArr, int closedPath,
+                        XPoint *outArr)
 {
-    int numOutput = 0;  /* Number of output coordinates */
-    double lft, rgh;    /* Left and right sides of the bounding box */
-    double top, btm;    /* Top and bottom sizes of the bounding box */
-    double *tempArr;    /* Temporary storage used by the clipper */
-    double *a, *b, *t;  /* Pointers to parts of the temporary storage */
-    int i, j;           /* Loop counters */
-    int maxOutput;      /* Maximum number of outputs that we will allow */
-    double limit[4];          /* Boundries at which clipping occurs */
-    double staticSpace[480];  /* Temp space from the stack */
+    int numOutput = 0;       /* Number of output coordinates */
+    double lft, rgh;         /* Left and right sides of the bounding box */
+    double top, btm;         /* Top and bottom sizes of the bounding box */
+    double *tempArr;         /* Temporary storage used by the clipper */
+    double *a, *b, *t;       /* Pointers to parts of the temporary storage */
+    int i, j;                /* Loop counters */
+    int maxOutput;           /* Maximum number of outputs that we will allow */
+    double limit[4];         /* Boundries at which clipping occurs */
+    double staticSpace[480]; /* Temp space from the stack */
 
     /*
     ** Constrain all vertices of the path to be within a box that is no
@@ -1509,16 +1477,17 @@ TkCanvTranslatePath (TkCanvas * canvPtr, int numVertex, double * coordArr, int c
     ** Most of the time, no clipping is needed, so this one loop is
     ** sufficient to do the translation.
     */
-    for(i=0; i<numVertex; i++){
-	double x, y;
-	x = coordArr[i*2];
-	y = coordArr[i*2+1];
-	if( x<lft || x>rgh || y<top || y>btm ) break;
-	translateAndAppendCoords(canvPtr, x, y, outArr, numOutput++);
+    for (i = 0; i < numVertex; i++) {
+        double x, y;
+        x = coordArr[i * 2];
+        y = coordArr[i * 2 + 1];
+        if (x < lft || x > rgh || y < top || y > btm)
+            break;
+        translateAndAppendCoords(canvPtr, x, y, outArr, numOutput++);
     }
-    if( i==numVertex ){
-	assert( numOutput==numVertex );
-	return numOutput;
+    if (i == numVertex) {
+        assert(numOutput == numVertex);
+        return numOutput;
     }
 
     /* If we reach this point, it means that some clipping is required.
@@ -1526,16 +1495,16 @@ TkCanvTranslatePath (TkCanvas * canvPtr, int numVertex, double * coordArr, int c
     ** as coordArr[] requires.  Divide this space into two separate arrays
     ** a[] and b[].  Initialize a[] to be equal to coordArr[].
     */
-    if( numVertex*12 <= (int) (sizeof(staticSpace)/sizeof(staticSpace[0])) ){
-	tempArr = staticSpace;
+    if (numVertex * 12 <= (int)(sizeof(staticSpace) / sizeof(staticSpace[0]))) {
+        tempArr = staticSpace;
     } else {
-	tempArr = (double*)ckalloc( numVertex*12*sizeof(tempArr[0]) );
+        tempArr = (double *)ckalloc(numVertex * 12 * sizeof(tempArr[0]));
     }
-    for(i=0; i<numVertex*2; i++){
-	tempArr[i] = coordArr[i];
+    for (i = 0; i < numVertex * 2; i++) {
+        tempArr[i] = coordArr[i];
     }
     a = tempArr;
-    b = &tempArr[numVertex*6];
+    b = &tempArr[numVertex * 6];
 
     /* We will make four passes through the input data.  On each pass,
     ** we copy the contents of a[] over into b[].  As we copy, we clip
@@ -1560,96 +1529,95 @@ TkCanvTranslatePath (TkCanvas * canvPtr, int numVertex, double * coordArr, int c
 
     /* This is the loop that makes the four passes through the data.
     */
-    maxOutput = numVertex*3;
-    for(j=0; j<4; j++){
-	double xClip = limit[j];
-	int inside = a[0]<xClip;
-	double priorY = a[1];
-	numOutput = 0;
+    maxOutput = numVertex * 3;
+    for (j = 0; j < 4; j++) {
+        double xClip = limit[j];
+        int inside = a[0] < xClip;
+        double priorY = a[1];
+        numOutput = 0;
 
-	/* Clip everything to the right of xClip.  Store the results in
+        /* Clip everything to the right of xClip.  Store the results in
 	** b[] rotated by 90 degrees clockwise.
 	*/
-	for(i=0; i<numVertex; i++){
-	    double x = a[i*2];
-	    double y = a[i*2+1];
-	    if( x>=xClip ){
-		/* The current vertex is to the right of xClip.
+        for (i = 0; i < numVertex; i++) {
+            double x = a[i * 2];
+            double y = a[i * 2 + 1];
+            if (x >= xClip) {
+                /* The current vertex is to the right of xClip.
 		*/
-		if( inside ){
-		    /* If the current vertex is to the right of xClip but
+                if (inside) {
+                    /* If the current vertex is to the right of xClip but
 		    ** the previous vertex was left of xClip, then draw a
 		    ** line segment from the previous vertex to until it
 		    ** intersects the vertical at xClip.
 		    */
-		    double x0, y0, yN;
-		    assert( i>0 );
-		    x0 = a[i*2-2];
-		    y0 = a[i*2-1];
-		    yN = y0 + (y - y0)*(xClip-x0)/(x-x0);
-		    b[numOutput*2] = -yN;
-		    b[numOutput*2+1] = xClip;
-		    numOutput++;
-		    assert( numOutput<=maxOutput );
-		    priorY = yN;
-		    inside = 0;
-		}else if( i==0 ){
-		    /* If the first vertex is to the right of xClip, add
+                    double x0, y0, yN;
+                    assert(i > 0);
+                    x0 = a[i * 2 - 2];
+                    y0 = a[i * 2 - 1];
+                    yN = y0 + (y - y0) * (xClip - x0) / (x - x0);
+                    b[numOutput * 2] = -yN;
+                    b[numOutput * 2 + 1] = xClip;
+                    numOutput++;
+                    assert(numOutput <= maxOutput);
+                    priorY = yN;
+                    inside = 0;
+                } else if (i == 0) {
+                    /* If the first vertex is to the right of xClip, add
 		    ** a vertex that is the projection of the first vertex
 		    ** onto the vertical xClip line.
 		    */
-		    b[0] = -y;
-		    b[1] = xClip;
-		    numOutput = 1;
-		    priorY = y;
-		}
-	    }else{
-		/* The current vertex is to the left of xClip
+                    b[0] = -y;
+                    b[1] = xClip;
+                    numOutput = 1;
+                    priorY = y;
+                }
+            } else {
+                /* The current vertex is to the left of xClip
 		*/
-		if( !inside ){
-		    /* If the current vertex is on the left of xClip and
+                if (!inside) {
+                    /* If the current vertex is on the left of xClip and
 		    ** one or more prior vertices where to the right, then
 		    ** we have to draw a line segment along xClip that extends
 		    ** from the spot where we first crossed from left to right
 		    ** to the spot where we cross back from right to left.
 		    */
-		    double x0, y0, yN;
-		    assert( i>0 );
-		    x0 = a[i*2-2];
-		    y0 = a[i*2-1];
-		    yN = y0 + (y - y0)*(xClip-x0)/(x-x0);
-		    if( yN!=priorY ){
-			b[numOutput*2] = -yN;
-			b[numOutput*2+1] = xClip;
-			numOutput++;
-			assert( numOutput<=maxOutput );
-		    }
-		    inside = 1;
-		}
-		b[numOutput*2] = -y;
-		b[numOutput*2+1] = x;
-		numOutput++;
-		assert( numOutput<=maxOutput );
-	    }
-	}
+                    double x0, y0, yN;
+                    assert(i > 0);
+                    x0 = a[i * 2 - 2];
+                    y0 = a[i * 2 - 1];
+                    yN = y0 + (y - y0) * (xClip - x0) / (x - x0);
+                    if (yN != priorY) {
+                        b[numOutput * 2] = -yN;
+                        b[numOutput * 2 + 1] = xClip;
+                        numOutput++;
+                        assert(numOutput <= maxOutput);
+                    }
+                    inside = 1;
+                }
+                b[numOutput * 2] = -y;
+                b[numOutput * 2 + 1] = x;
+                numOutput++;
+                assert(numOutput <= maxOutput);
+            }
+        }
 
-	/* Interchange a[] and b[] in preparation for the next pass.
+        /* Interchange a[] and b[] in preparation for the next pass.
 	*/
-	t = a;
-	a = b;
-	b = t;
-	numVertex = numOutput;
+        t = a;
+        a = b;
+        b = t;
+        numVertex = numOutput;
     }
 
     /* All clipping is now finished.  Convert the coordinates from doubles
     ** into XPoints and translate the origin for the drawable.
     */
-    for(i=0; i<numVertex; i++){
-	translateAndAppendCoords(canvPtr, a[i*2], a[i*2+1], outArr, i);
+    for (i = 0; i < numVertex; i++) {
+        translateAndAppendCoords(canvPtr, a[i * 2], a[i * 2 + 1], outArr, i);
     }
-    if( tempArr!=staticSpace ){
-	ckfree((char *) tempArr);
+    if (tempArr != staticSpace) {
+        ckfree((char *)tempArr);
     }
     return numOutput;
 }
-

@@ -18,7 +18,7 @@
 #include "tclCompile.h"
 
 #ifndef TCL_NO_MATH
-#   include "tclMath.h"
+#include "tclMath.h"
 #endif
 
 /*
@@ -28,37 +28,37 @@
  */
 
 #ifndef TCL_GENERIC_ONLY
-#   include "tclPort.h"
+#include "tclPort.h"
 #else /* TCL_GENERIC_ONLY */
-#   ifndef NO_FLOAT_H
-#	include <float.h>
-#   else /* NO_FLOAT_H */
-#	ifndef NO_VALUES_H
-#	    include <values.h>
-#	endif /* !NO_VALUES_H */
-#   endif /* !NO_FLOAT_H */
-#   define NO_ERRNO_H
+#ifndef NO_FLOAT_H
+#include <float.h>
+#else /* NO_FLOAT_H */
+#ifndef NO_VALUES_H
+#include <values.h>
+#endif /* !NO_VALUES_H */
+#endif /* !NO_FLOAT_H */
+#define NO_ERRNO_H
 #endif /* !TCL_GENERIC_ONLY */
 
 #ifdef NO_ERRNO_H
 int errno;
-#   define EDOM   33
-#   define ERANGE 34
+#define EDOM 33
+#define ERANGE 34
 #endif
 
 /*
  * Need DBL_MAX for IS_INF() macro...
  */
 #ifndef DBL_MAX
-#   ifdef MAXDOUBLE
-#	define DBL_MAX MAXDOUBLE
-#   else /* !MAXDOUBLE */
+#ifdef MAXDOUBLE
+#define DBL_MAX MAXDOUBLE
+#else /* !MAXDOUBLE */
 /*
  * This value is from the Solaris headers, but doubles seem to be the
  * same size everywhere.  Long doubles aren't, but we don't use those.
  */
-#	define DBL_MAX 1.79769313486231570e+308
-#   endif /* MAXDOUBLE */
+#define DBL_MAX 1.79769313486231570e+308
+#endif /* MAXDOUBLE */
 #endif /* !DBL_MAX */
 
 /*
@@ -90,10 +90,40 @@ int tclTraceExec = 0;
  */
 
 static char *operatorStrings[] = {
-    "||", "&&", "|", "^", "&", "==", "!=", "<", ">", "<=", ">=", "<<", ">>",
-    "+", "-", "*", "/", "%", "+", "-", "~", "!",
-    "BUILTIN FUNCTION", "FUNCTION",
-    "", "", "", "", "", "", "", "", "eq", "ne",
+    "||",
+    "&&",
+    "|",
+    "^",
+    "&",
+    "==",
+    "!=",
+    "<",
+    ">",
+    "<=",
+    ">=",
+    "<<",
+    ">>",
+    "+",
+    "-",
+    "*",
+    "/",
+    "%",
+    "+",
+    "-",
+    "~",
+    "!",
+    "BUILTIN FUNCTION",
+    "FUNCTION",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "eq",
+    "ne",
 };
 
 /*
@@ -102,9 +132,7 @@ static char *operatorStrings[] = {
  */
 
 #ifdef TCL_COMPILE_DEBUG
-static char *resultStrings[] = {
-    "TCL_OK", "TCL_ERROR", "TCL_RETURN", "TCL_BREAK", "TCL_CONTINUE"
-};
+static char *resultStrings[] = { "TCL_OK", "TCL_ERROR", "TCL_RETURN", "TCL_BREAK", "TCL_CONTINUE" };
 #endif
 
 /*
@@ -112,10 +140,10 @@ static char *resultStrings[] = {
  */
 
 #ifdef TCL_COMPILE_STATS
-long		tclObjsAlloced = 0;
-long		tclObjsFreed   = 0;
+long tclObjsAlloced = 0;
+long tclObjsFreed = 0;
 #define TCL_MAX_SHARED_OBJ_STATS 5
-long		tclObjsShared[TCL_MAX_SHARED_OBJ_STATS] = { 0, 0, 0, 0, 0 };
+long tclObjsShared[TCL_MAX_SHARED_OBJ_STATS] = { 0, 0, 0, 0, 0 };
 #endif /* TCL_COMPILE_STATS */
 
 /*
@@ -142,48 +170,53 @@ long		tclObjsShared[TCL_MAX_SHARED_OBJ_STATS] = { 0, 0, 0, 0, 0 };
  *       objResultPtr already has the correct reference count.
  */
 
-#define NEXT_INST_F(pcAdjustment, nCleanup, result) \
-     if (nCleanup == 0) {\
-	 if (result != 0) {\
-	     if ((result) > 0) {\
-		 PUSH_OBJECT(objResultPtr);\
-	     } else {\
-		 stackPtr[++stackTop] = objResultPtr;\
-	     }\
-	 } \
-	 pc += (pcAdjustment);\
-	 goto cleanup0;\
-     } else if (result != 0) {\
-	 if ((result) > 0) {\
-	     Tcl_IncrRefCount(objResultPtr);\
-	 }\
-	 pc += (pcAdjustment);\
-	 switch (nCleanup) {\
-	     case 1: goto cleanup1_pushObjResultPtr;\
-	     case 2: goto cleanup2_pushObjResultPtr;\
-	     default: panic("ERROR: bad usage of macro NEXT_INST_F");\
-	 }\
-     } else {\
-	 pc += (pcAdjustment);\
-	 switch (nCleanup) {\
-	     case 1: goto cleanup1;\
-	     case 2: goto cleanup2;\
-	     default: panic("ERROR: bad usage of macro NEXT_INST_F");\
-	 }\
-     }
-
-#define NEXT_INST_V(pcAdjustment, nCleanup, result) \
-    pc += (pcAdjustment);\
-    cleanup = (nCleanup);\
-    if (result) {\
-	if ((result) > 0) {\
-	    Tcl_IncrRefCount(objResultPtr);\
-	}\
-	goto cleanupV_pushObjResultPtr;\
-    } else {\
-	goto cleanupV;\
+#define NEXT_INST_F(pcAdjustment, nCleanup, result)                                                \
+    if (nCleanup == 0) {                                                                           \
+        if (result != 0) {                                                                         \
+            if ((result) > 0) {                                                                    \
+                PUSH_OBJECT(objResultPtr);                                                         \
+            } else {                                                                               \
+                stackPtr[++stackTop] = objResultPtr;                                               \
+            }                                                                                      \
+        }                                                                                          \
+        pc += (pcAdjustment);                                                                      \
+        goto cleanup0;                                                                             \
+    } else if (result != 0) {                                                                      \
+        if ((result) > 0) {                                                                        \
+            Tcl_IncrRefCount(objResultPtr);                                                        \
+        }                                                                                          \
+        pc += (pcAdjustment);                                                                      \
+        switch (nCleanup) {                                                                        \
+        case 1:                                                                                    \
+            goto cleanup1_pushObjResultPtr;                                                        \
+        case 2:                                                                                    \
+            goto cleanup2_pushObjResultPtr;                                                        \
+        default:                                                                                   \
+            panic("ERROR: bad usage of macro NEXT_INST_F");                                        \
+        }                                                                                          \
+    } else {                                                                                       \
+        pc += (pcAdjustment);                                                                      \
+        switch (nCleanup) {                                                                        \
+        case 1:                                                                                    \
+            goto cleanup1;                                                                         \
+        case 2:                                                                                    \
+            goto cleanup2;                                                                         \
+        default:                                                                                   \
+            panic("ERROR: bad usage of macro NEXT_INST_F");                                        \
+        }                                                                                          \
     }
 
+#define NEXT_INST_V(pcAdjustment, nCleanup, result)                                                \
+    pc += (pcAdjustment);                                                                          \
+    cleanup = (nCleanup);                                                                          \
+    if (result) {                                                                                  \
+        if ((result) > 0) {                                                                        \
+            Tcl_IncrRefCount(objResultPtr);                                                        \
+        }                                                                                          \
+        goto cleanupV_pushObjResultPtr;                                                            \
+    } else {                                                                                       \
+        goto cleanupV;                                                                             \
+    }
 
 /*
  * Macros used to cache often-referenced Tcl evaluation stack information
@@ -193,13 +226,11 @@ long		tclObjsShared[TCL_MAX_SHARED_OBJ_STATS] = { 0, 0, 0, 0, 0 };
  * to TclExecuteByteCode.
  */
 
-#define CACHE_STACK_INFO() \
-    stackPtr = eePtr->stackPtr; \
+#define CACHE_STACK_INFO()                                                                         \
+    stackPtr = eePtr->stackPtr;                                                                    \
     stackTop = eePtr->stackTop
 
-#define DECACHE_STACK_INFO() \
-    eePtr->stackTop = stackTop
-
+#define DECACHE_STACK_INFO() eePtr->stackTop = stackTop
 
 /*
  * Macros used to access items on the Tcl evaluation stack. PUSH_OBJECT
@@ -216,11 +247,9 @@ long		tclObjsShared[TCL_MAX_SHARED_OBJ_STATS] = { 0, 0, 0, 0, 0 };
  * and this ensures that it will be executed only once.
  */
 
-#define PUSH_OBJECT(objPtr) \
-    Tcl_IncrRefCount(stackPtr[++stackTop] = (objPtr))
+#define PUSH_OBJECT(objPtr) Tcl_IncrRefCount(stackPtr[++stackTop] = (objPtr))
 
-#define POP_OBJECT() \
-    (stackPtr[stackTop--])
+#define POP_OBJECT() (stackPtr[stackTop--])
 
 /*
  * Macros used to trace instruction execution. The macros TRACE,
@@ -229,33 +258,30 @@ long		tclObjsShared[TCL_MAX_SHARED_OBJ_STATS] = { 0, 0, 0, 0, 0 };
  */
 
 #ifdef TCL_COMPILE_DEBUG
-#   define TRACE(a) \
-    if (traceInstructions) { \
-        fprintf(stdout, "%2d: %2d (%u) %s ", iPtr->numLevels, stackTop, \
-	       (unsigned int)(pc - codePtr->codeStart), \
-	       GetOpcodeName(pc)); \
-	printf a; \
+#define TRACE(a)                                                                                   \
+    if (traceInstructions) {                                                                       \
+        fprintf(stdout, "%2d: %2d (%u) %s ", iPtr->numLevels, stackTop,                            \
+                (unsigned int)(pc - codePtr->codeStart), GetOpcodeName(pc));                       \
+        printf a;                                                                                  \
     }
-#   define TRACE_APPEND(a) \
-    if (traceInstructions) { \
-	printf a; \
+#define TRACE_APPEND(a)                                                                            \
+    if (traceInstructions) {                                                                       \
+        printf a;                                                                                  \
     }
-#   define TRACE_WITH_OBJ(a, objPtr) \
-    if (traceInstructions) { \
-        fprintf(stdout, "%2d: %2d (%u) %s ", iPtr->numLevels, stackTop, \
-	       (unsigned int)(pc - codePtr->codeStart), \
-	       GetOpcodeName(pc)); \
-	printf a; \
-        TclPrintObject(stdout, objPtr, 30); \
-        fprintf(stdout, "\n"); \
+#define TRACE_WITH_OBJ(a, objPtr)                                                                  \
+    if (traceInstructions) {                                                                       \
+        fprintf(stdout, "%2d: %2d (%u) %s ", iPtr->numLevels, stackTop,                            \
+                (unsigned int)(pc - codePtr->codeStart), GetOpcodeName(pc));                       \
+        printf a;                                                                                  \
+        TclPrintObject(stdout, objPtr, 30);                                                        \
+        fprintf(stdout, "\n");                                                                     \
     }
-#   define O2S(objPtr) \
-    (objPtr ? TclGetString(objPtr) : "")
+#define O2S(objPtr) (objPtr ? TclGetString(objPtr) : "")
 #else /* !TCL_COMPILE_DEBUG */
-#   define TRACE(a)
-#   define TRACE_APPEND(a)
-#   define TRACE_WITH_OBJ(a, objPtr)
-#   define O2S(objPtr)
+#define TRACE(a)
+#define TRACE_APPEND(a)
+#define TRACE_WITH_OBJ(a, objPtr)
+#define O2S(objPtr)
 #endif /* TCL_COMPILE_DEBUG */
 
 /*
@@ -268,60 +294,55 @@ long		tclObjsShared[TCL_MAX_SHARED_OBJ_STATS] = { 0, 0, 0, 0, 0 };
  * GET_WIDE_OR_INT is the same as REQUIRE_WIDE_OR_INT except it never
  * generates an error message.
  */
-#define REQUIRE_WIDE_OR_INT(resultVar, objPtr, longVar, wideVar)	\
-    (resultVar) = Tcl_GetWideIntFromObj(interp, (objPtr), &(wideVar));	\
-    if ((resultVar) == TCL_OK && (wideVar) >= Tcl_LongAsWide(LONG_MIN)	\
-	    && (wideVar) <= Tcl_LongAsWide(LONG_MAX)) {			\
-	(objPtr)->typePtr = &tclIntType;				\
-	(objPtr)->internalRep.longValue = (longVar)			\
-		= Tcl_WideAsLong(wideVar);				\
+#define REQUIRE_WIDE_OR_INT(resultVar, objPtr, longVar, wideVar)                                   \
+    (resultVar) = Tcl_GetWideIntFromObj(interp, (objPtr), &(wideVar));                             \
+    if ((resultVar) == TCL_OK && (wideVar) >= Tcl_LongAsWide(LONG_MIN) &&                          \
+        (wideVar) <= Tcl_LongAsWide(LONG_MAX)) {                                                   \
+        (objPtr)->typePtr = &tclIntType;                                                           \
+        (objPtr)->internalRep.longValue = (longVar) = Tcl_WideAsLong(wideVar);                     \
     }
-#define GET_WIDE_OR_INT(resultVar, objPtr, longVar, wideVar)		\
-    (resultVar) = Tcl_GetWideIntFromObj((Tcl_Interp *) NULL, (objPtr),	\
-	    &(wideVar));						\
-    if ((resultVar) == TCL_OK && (wideVar) >= Tcl_LongAsWide(LONG_MIN)	\
-	    && (wideVar) <= Tcl_LongAsWide(LONG_MAX)) {			\
-	(objPtr)->typePtr = &tclIntType;				\
-	(objPtr)->internalRep.longValue = (longVar)			\
-		= Tcl_WideAsLong(wideVar);				\
+#define GET_WIDE_OR_INT(resultVar, objPtr, longVar, wideVar)                                       \
+    (resultVar) = Tcl_GetWideIntFromObj((Tcl_Interp *)NULL, (objPtr), &(wideVar));                 \
+    if ((resultVar) == TCL_OK && (wideVar) >= Tcl_LongAsWide(LONG_MIN) &&                          \
+        (wideVar) <= Tcl_LongAsWide(LONG_MAX)) {                                                   \
+        (objPtr)->typePtr = &tclIntType;                                                           \
+        (objPtr)->internalRep.longValue = (longVar) = Tcl_WideAsLong(wideVar);                     \
     }
 /*
  * Combined with REQUIRE_WIDE_OR_INT, this gets a long value from
  * an obj.
  */
-#define FORCE_LONG(objPtr, longVar, wideVar)				\
-    if ((objPtr)->typePtr == &tclWideIntType) {				\
-	(longVar) = Tcl_WideAsLong(wideVar);				\
+#define FORCE_LONG(objPtr, longVar, wideVar)                                                       \
+    if ((objPtr)->typePtr == &tclWideIntType) {                                                    \
+        (longVar) = Tcl_WideAsLong(wideVar);                                                       \
     }
-#define IS_INTEGER_TYPE(typePtr)					\
-	((typePtr) == &tclIntType || (typePtr) == &tclWideIntType)
-#define IS_NUMERIC_TYPE(typePtr)					\
-	(IS_INTEGER_TYPE(typePtr) || (typePtr) == &tclDoubleType)
+#define IS_INTEGER_TYPE(typePtr) ((typePtr) == &tclIntType || (typePtr) == &tclWideIntType)
+#define IS_NUMERIC_TYPE(typePtr) (IS_INTEGER_TYPE(typePtr) || (typePtr) == &tclDoubleType)
 
-#define W0	Tcl_LongAsWide(0)
+#define W0 Tcl_LongAsWide(0)
 /*
  * For tracing that uses wide values.
  */
-#define LLD				"%" TCL_LL_MODIFIER "d"
+#define LLD "%" TCL_LL_MODIFIER "d"
 
 #ifndef TCL_WIDE_INT_IS_LONG
 /*
  * Extract a double value from a general numeric object.
  */
-#define GET_DOUBLE_VALUE(doubleVar, objPtr, typePtr)			\
-    if ((typePtr) == &tclIntType) {					\
-	(doubleVar) = (double) (objPtr)->internalRep.longValue;		\
-    } else if ((typePtr) == &tclWideIntType) {				\
-	(doubleVar) = Tcl_WideAsDouble((objPtr)->internalRep.wideValue);\
-    } else {								\
-	(doubleVar) = (objPtr)->internalRep.doubleValue;		\
+#define GET_DOUBLE_VALUE(doubleVar, objPtr, typePtr)                                               \
+    if ((typePtr) == &tclIntType) {                                                                \
+        (doubleVar) = (double)(objPtr)->internalRep.longValue;                                     \
+    } else if ((typePtr) == &tclWideIntType) {                                                     \
+        (doubleVar) = Tcl_WideAsDouble((objPtr)->internalRep.wideValue);                           \
+    } else {                                                                                       \
+        (doubleVar) = (objPtr)->internalRep.doubleValue;                                           \
     }
 #else /* TCL_WIDE_INT_IS_LONG */
-#define GET_DOUBLE_VALUE(doubleVar, objPtr, typePtr)			\
-    if (((typePtr) == &tclIntType) || ((typePtr) == &tclWideIntType)) { \
-	(doubleVar) = (double) (objPtr)->internalRep.longValue;		\
-    } else {								\
-	(doubleVar) = (objPtr)->internalRep.doubleValue;		\
+#define GET_DOUBLE_VALUE(doubleVar, objPtr, typePtr)                                               \
+    if (((typePtr) == &tclIntType) || ((typePtr) == &tclWideIntType)) {                            \
+        (doubleVar) = (double)(objPtr)->internalRep.longValue;                                     \
+    } else {                                                                                       \
+        (doubleVar) = (objPtr)->internalRep.doubleValue;                                           \
     }
 #endif /* TCL_WIDE_INT_IS_LONG */
 
@@ -329,55 +350,39 @@ long		tclObjsShared[TCL_MAX_SHARED_OBJ_STATS] = { 0, 0, 0, 0, 0 };
  * Declarations for local procedures to this file:
  */
 
-static int		TclExecuteByteCode _ANSI_ARGS_((Tcl_Interp *interp,
-			    ByteCode *codePtr));
-static int		ExprAbsFunc _ANSI_ARGS_((Tcl_Interp *interp,
-			    ExecEnv *eePtr, ClientData clientData));
-static int		ExprBinaryFunc _ANSI_ARGS_((Tcl_Interp *interp,
-			    ExecEnv *eePtr, ClientData clientData));
-static int		ExprCallMathFunc _ANSI_ARGS_((Tcl_Interp *interp,
-			    ExecEnv *eePtr, int objc, Tcl_Obj **objv));
-static int		ExprDoubleFunc _ANSI_ARGS_((Tcl_Interp *interp,
-			    ExecEnv *eePtr, ClientData clientData));
-static int		ExprIntFunc _ANSI_ARGS_((Tcl_Interp *interp,
-			    ExecEnv *eePtr, ClientData clientData));
-static int		ExprRandFunc _ANSI_ARGS_((Tcl_Interp *interp,
-			    ExecEnv *eePtr, ClientData clientData));
-static int		ExprRoundFunc _ANSI_ARGS_((Tcl_Interp *interp,
-			    ExecEnv *eePtr, ClientData clientData));
-static int		ExprSrandFunc _ANSI_ARGS_((Tcl_Interp *interp,
-			    ExecEnv *eePtr, ClientData clientData));
-static int		ExprUnaryFunc _ANSI_ARGS_((Tcl_Interp *interp,
-			    ExecEnv *eePtr, ClientData clientData));
-static int		ExprWideFunc _ANSI_ARGS_((Tcl_Interp *interp,
-			    ExecEnv *eePtr, ClientData clientData));
+static int TclExecuteByteCode _ANSI_ARGS_((Tcl_Interp * interp, ByteCode *codePtr));
+static int ExprAbsFunc _ANSI_ARGS_((Tcl_Interp * interp, ExecEnv *eePtr, ClientData clientData));
+static int ExprBinaryFunc _ANSI_ARGS_((Tcl_Interp * interp, ExecEnv *eePtr, ClientData clientData));
+static int ExprCallMathFunc _ANSI_ARGS_((Tcl_Interp * interp, ExecEnv *eePtr, int objc,
+                                         Tcl_Obj **objv));
+static int ExprDoubleFunc _ANSI_ARGS_((Tcl_Interp * interp, ExecEnv *eePtr, ClientData clientData));
+static int ExprIntFunc _ANSI_ARGS_((Tcl_Interp * interp, ExecEnv *eePtr, ClientData clientData));
+static int ExprRandFunc _ANSI_ARGS_((Tcl_Interp * interp, ExecEnv *eePtr, ClientData clientData));
+static int ExprRoundFunc _ANSI_ARGS_((Tcl_Interp * interp, ExecEnv *eePtr, ClientData clientData));
+static int ExprSrandFunc _ANSI_ARGS_((Tcl_Interp * interp, ExecEnv *eePtr, ClientData clientData));
+static int ExprUnaryFunc _ANSI_ARGS_((Tcl_Interp * interp, ExecEnv *eePtr, ClientData clientData));
+static int ExprWideFunc _ANSI_ARGS_((Tcl_Interp * interp, ExecEnv *eePtr, ClientData clientData));
 #ifdef TCL_COMPILE_STATS
-static int              EvalStatsCmd _ANSI_ARGS_((ClientData clientData,
-                            Tcl_Interp *interp, int objc,
-			    Tcl_Obj *CONST objv[]));
+static int EvalStatsCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                     Tcl_Obj *CONST objv[]));
 #endif /* TCL_COMPILE_STATS */
 #ifdef TCL_COMPILE_DEBUG
-static char *		GetOpcodeName _ANSI_ARGS_((unsigned char *pc));
+static char *GetOpcodeName _ANSI_ARGS_((unsigned char *pc));
 #endif /* TCL_COMPILE_DEBUG */
-static ExceptionRange *	GetExceptRangeForPc _ANSI_ARGS_((unsigned char *pc,
-			    int catchOnly, ByteCode* codePtr));
-static char *		GetSrcInfoForPc _ANSI_ARGS_((unsigned char *pc,
-        		    ByteCode* codePtr, int *lengthPtr));
-static void		GrowEvaluationStack _ANSI_ARGS_((ExecEnv *eePtr));
-static void		IllegalExprOperandType _ANSI_ARGS_((
-			    Tcl_Interp *interp, unsigned char *pc,
-			    Tcl_Obj *opndPtr));
-static void		InitByteCodeExecution _ANSI_ARGS_((
-			    Tcl_Interp *interp));
+static ExceptionRange *GetExceptRangeForPc _ANSI_ARGS_((unsigned char *pc, int catchOnly,
+                                                        ByteCode *codePtr));
+static char *GetSrcInfoForPc _ANSI_ARGS_((unsigned char *pc, ByteCode *codePtr, int *lengthPtr));
+static void GrowEvaluationStack _ANSI_ARGS_((ExecEnv * eePtr));
+static void IllegalExprOperandType _ANSI_ARGS_((Tcl_Interp * interp, unsigned char *pc,
+                                                Tcl_Obj *opndPtr));
+static void InitByteCodeExecution _ANSI_ARGS_((Tcl_Interp * interp));
 #ifdef TCL_COMPILE_DEBUG
-static void		PrintByteCodeInfo _ANSI_ARGS_((ByteCode *codePtr));
-static char *		StringForResultCode _ANSI_ARGS_((int result));
-static void		ValidatePcAndStackTop _ANSI_ARGS_((
-			    ByteCode *codePtr, unsigned char *pc,
-			    int stackTop, int stackLowerBound));
+static void PrintByteCodeInfo _ANSI_ARGS_((ByteCode * codePtr));
+static char *StringForResultCode _ANSI_ARGS_((int result));
+static void ValidatePcAndStackTop _ANSI_ARGS_((ByteCode * codePtr, unsigned char *pc, int stackTop,
+                                               int stackLowerBound));
 #endif /* TCL_COMPILE_DEBUG */
-static int		VerifyExprObjType _ANSI_ARGS_((Tcl_Interp *interp,
-			    Tcl_Obj *objPtr));
+static int VerifyExprObjType _ANSI_ARGS_((Tcl_Interp * interp, Tcl_Obj *objPtr));
 
 /*
  * Table describing the built-in math functions. Entries in this table are
@@ -387,34 +392,34 @@ static int		VerifyExprObjType _ANSI_ARGS_((Tcl_Interp *interp,
 
 BuiltinFunc tclBuiltinFuncTable[] = {
 #ifndef TCL_NO_MATH
-    {"acos", 1, {TCL_DOUBLE}, ExprUnaryFunc, (ClientData) acos},
-    {"asin", 1, {TCL_DOUBLE}, ExprUnaryFunc, (ClientData) asin},
-    {"atan", 1, {TCL_DOUBLE}, ExprUnaryFunc, (ClientData) atan},
-    {"atan2", 2, {TCL_DOUBLE, TCL_DOUBLE}, ExprBinaryFunc, (ClientData) atan2},
-    {"ceil", 1, {TCL_DOUBLE}, ExprUnaryFunc, (ClientData) ceil},
-    {"cos", 1, {TCL_DOUBLE}, ExprUnaryFunc, (ClientData) cos},
-    {"cosh", 1, {TCL_DOUBLE}, ExprUnaryFunc, (ClientData) cosh},
-    {"exp", 1, {TCL_DOUBLE}, ExprUnaryFunc, (ClientData) exp},
-    {"floor", 1, {TCL_DOUBLE}, ExprUnaryFunc, (ClientData) floor},
-    {"fmod", 2, {TCL_DOUBLE, TCL_DOUBLE}, ExprBinaryFunc, (ClientData) fmod},
-    {"hypot", 2, {TCL_DOUBLE, TCL_DOUBLE}, ExprBinaryFunc, (ClientData) hypot},
-    {"log", 1, {TCL_DOUBLE}, ExprUnaryFunc, (ClientData) log},
-    {"log10", 1, {TCL_DOUBLE}, ExprUnaryFunc, (ClientData) log10},
-    {"pow", 2, {TCL_DOUBLE, TCL_DOUBLE}, ExprBinaryFunc, (ClientData) pow},
-    {"sin", 1, {TCL_DOUBLE}, ExprUnaryFunc, (ClientData) sin},
-    {"sinh", 1, {TCL_DOUBLE}, ExprUnaryFunc, (ClientData) sinh},
-    {"sqrt", 1, {TCL_DOUBLE}, ExprUnaryFunc, (ClientData) sqrt},
-    {"tan", 1, {TCL_DOUBLE}, ExprUnaryFunc, (ClientData) tan},
-    {"tanh", 1, {TCL_DOUBLE}, ExprUnaryFunc, (ClientData) tanh},
+    { "acos", 1, { TCL_DOUBLE }, ExprUnaryFunc, (ClientData)acos },
+    { "asin", 1, { TCL_DOUBLE }, ExprUnaryFunc, (ClientData)asin },
+    { "atan", 1, { TCL_DOUBLE }, ExprUnaryFunc, (ClientData)atan },
+    { "atan2", 2, { TCL_DOUBLE, TCL_DOUBLE }, ExprBinaryFunc, (ClientData)atan2 },
+    { "ceil", 1, { TCL_DOUBLE }, ExprUnaryFunc, (ClientData)ceil },
+    { "cos", 1, { TCL_DOUBLE }, ExprUnaryFunc, (ClientData)cos },
+    { "cosh", 1, { TCL_DOUBLE }, ExprUnaryFunc, (ClientData)cosh },
+    { "exp", 1, { TCL_DOUBLE }, ExprUnaryFunc, (ClientData)exp },
+    { "floor", 1, { TCL_DOUBLE }, ExprUnaryFunc, (ClientData)floor },
+    { "fmod", 2, { TCL_DOUBLE, TCL_DOUBLE }, ExprBinaryFunc, (ClientData)fmod },
+    { "hypot", 2, { TCL_DOUBLE, TCL_DOUBLE }, ExprBinaryFunc, (ClientData)hypot },
+    { "log", 1, { TCL_DOUBLE }, ExprUnaryFunc, (ClientData)log },
+    { "log10", 1, { TCL_DOUBLE }, ExprUnaryFunc, (ClientData)log10 },
+    { "pow", 2, { TCL_DOUBLE, TCL_DOUBLE }, ExprBinaryFunc, (ClientData)pow },
+    { "sin", 1, { TCL_DOUBLE }, ExprUnaryFunc, (ClientData)sin },
+    { "sinh", 1, { TCL_DOUBLE }, ExprUnaryFunc, (ClientData)sinh },
+    { "sqrt", 1, { TCL_DOUBLE }, ExprUnaryFunc, (ClientData)sqrt },
+    { "tan", 1, { TCL_DOUBLE }, ExprUnaryFunc, (ClientData)tan },
+    { "tanh", 1, { TCL_DOUBLE }, ExprUnaryFunc, (ClientData)tanh },
 #endif
-    {"abs", 1, {TCL_EITHER}, ExprAbsFunc, 0},
-    {"double", 1, {TCL_EITHER}, ExprDoubleFunc, 0},
-    {"int", 1, {TCL_EITHER}, ExprIntFunc, 0},
-    {"rand", 0, {TCL_EITHER}, ExprRandFunc, 0},	/* NOTE: rand takes no args. */
-    {"round", 1, {TCL_EITHER}, ExprRoundFunc, 0},
-    {"srand", 1, {TCL_INT}, ExprSrandFunc, 0},
-    {"wide", 1, {TCL_EITHER}, ExprWideFunc, 0},
-    {0},
+    { "abs", 1, { TCL_EITHER }, ExprAbsFunc, 0 },
+    { "double", 1, { TCL_EITHER }, ExprDoubleFunc, 0 },
+    { "int", 1, { TCL_EITHER }, ExprIntFunc, 0 },
+    { "rand", 0, { TCL_EITHER }, ExprRandFunc, 0 }, /* NOTE: rand takes no args. */
+    { "round", 1, { TCL_EITHER }, ExprRoundFunc, 0 },
+    { "srand", 1, { TCL_INT }, ExprSrandFunc, 0 },
+    { "wide", 1, { TCL_EITHER }, ExprWideFunc, 0 },
+    { 0 },
 };
 
 /*
@@ -438,18 +443,16 @@ BuiltinFunc tclBuiltinFuncTable[] = {
  *----------------------------------------------------------------------
  */
 
-static void
-InitByteCodeExecution(Tcl_Interp * interp)
+static void InitByteCodeExecution(Tcl_Interp *interp)
 {
 #ifdef TCL_COMPILE_DEBUG
-    if (Tcl_LinkVar(interp, "tcl_traceExec", (char *) &tclTraceExec,
-		    TCL_LINK_INT) != TCL_OK) {
-	panic("InitByteCodeExecution: can't create link for tcl_traceExec variable");
+    if (Tcl_LinkVar(interp, "tcl_traceExec", (char *)&tclTraceExec, TCL_LINK_INT) != TCL_OK) {
+        panic("InitByteCodeExecution: can't create link for tcl_traceExec variable");
     }
 #endif
 #ifdef TCL_COMPILE_STATS
-    Tcl_CreateObjCommand(interp, "evalstats", EvalStatsCmd,
-	    (ClientData) NULL, (Tcl_CmdDeleteProc *) NULL);
+    Tcl_CreateObjCommand(interp, "evalstats", EvalStatsCmd, (ClientData)NULL,
+                         (Tcl_CmdDeleteProc *)NULL);
 #endif /* TCL_COMPILE_STATS */
 }
 
@@ -477,14 +480,12 @@ InitByteCodeExecution(Tcl_Interp * interp)
 
 #define TCL_STACK_INITIAL_SIZE 2000
 
-ExecEnv *
-TclCreateExecEnv(Tcl_Interp * interp)
+ExecEnv *TclCreateExecEnv(Tcl_Interp *interp)
 {
-    ExecEnv *eePtr = (ExecEnv *) ckalloc(sizeof(ExecEnv));
+    ExecEnv *eePtr = (ExecEnv *)ckalloc(sizeof(ExecEnv));
     Tcl_Obj **stackPtr;
 
-    stackPtr = (Tcl_Obj **)
-	ckalloc((size_t) (TCL_STACK_INITIAL_SIZE * sizeof(Tcl_Obj *)));
+    stackPtr = (Tcl_Obj **)ckalloc((size_t)(TCL_STACK_INITIAL_SIZE * sizeof(Tcl_Obj *)));
 
     /*
      * Use the bottom pointer to keep a reference count; the
@@ -493,7 +494,7 @@ TclCreateExecEnv(Tcl_Interp * interp)
 
     stackPtr++;
     eePtr->stackPtr = stackPtr;
-    stackPtr[-1] = (Tcl_Obj *) ((char *) 1);
+    stackPtr[-1] = (Tcl_Obj *)((char *)1);
 
     eePtr->stackTop = -1;
     eePtr->stackEnd = (TCL_STACK_INITIAL_SIZE - 2);
@@ -506,9 +507,9 @@ TclCreateExecEnv(Tcl_Interp * interp)
 
     Tcl_MutexLock(&execMutex);
     if (!execInitialized) {
-	TclInitAuxDataTypeTable();
-	InitByteCodeExecution(interp);
-	execInitialized = 1;
+        TclInitAuxDataTypeTable();
+        InitByteCodeExecution(interp);
+        execInitialized = 1;
     }
     Tcl_MutexUnlock(&execMutex);
 
@@ -533,17 +534,16 @@ TclCreateExecEnv(Tcl_Interp * interp)
  *----------------------------------------------------------------------
  */
 
-void
-TclDeleteExecEnv(ExecEnv * eePtr)
+void TclDeleteExecEnv(ExecEnv *eePtr)
 {
-    if (eePtr->stackPtr[-1] == (Tcl_Obj *) ((char *) 1)) {
-	ckfree((char *) (eePtr->stackPtr-1));
+    if (eePtr->stackPtr[-1] == (Tcl_Obj *)((char *)1)) {
+        ckfree((char *)(eePtr->stackPtr - 1));
     } else {
-	panic("ERROR: freeing an execEnv whose stack is still in use.\n");
+        panic("ERROR: freeing an execEnv whose stack is still in use.\n");
     }
     TclDecrRefCount(eePtr->errorInfo);
     TclDecrRefCount(eePtr->errorCode);
-    ckfree((char *) eePtr);
+    ckfree((char *)eePtr);
 }
 
 /*
@@ -564,8 +564,7 @@ TclDeleteExecEnv(ExecEnv * eePtr)
  *----------------------------------------------------------------------
  */
 
-void
-TclFinalizeExecution()
+void TclFinalizeExecution()
 {
     Tcl_MutexLock(&execMutex);
     execInitialized = 0;
@@ -589,8 +588,7 @@ TclFinalizeExecution()
  *----------------------------------------------------------------------
  */
 
-static void
-GrowEvaluationStack(register ExecEnv * eePtr)
+static void GrowEvaluationStack(register ExecEnv *eePtr)
 {
     /*
      * The current Tcl stack elements are stored from eePtr->stackPtr[0]
@@ -598,10 +596,10 @@ GrowEvaluationStack(register ExecEnv * eePtr)
      */
 
     int currElems = (eePtr->stackEnd + 1);
-    int newElems  = 2*currElems;
+    int newElems = 2 * currElems;
     int currBytes = currElems * sizeof(Tcl_Obj *);
-    int newBytes  = 2*currBytes;
-    Tcl_Obj **newStackPtr = (Tcl_Obj **) ckalloc((unsigned) newBytes);
+    int newBytes = 2 * currBytes;
+    Tcl_Obj **newStackPtr = (Tcl_Obj **)ckalloc((unsigned)newBytes);
     Tcl_Obj **oldStackPtr = eePtr->stackPtr;
 
     /*
@@ -609,7 +607,7 @@ GrowEvaluationStack(register ExecEnv * eePtr)
      * works nicely as a portable pointer-sized counter.
      */
 
-    char *refCount = (char *) oldStackPtr[-1];
+    char *refCount = (char *)oldStackPtr[-1];
 
     /*
      * Copy the existing stack items to the new stack space, free the old
@@ -618,23 +616,22 @@ GrowEvaluationStack(register ExecEnv * eePtr)
      */
 
     newStackPtr++;
-    memcpy((VOID *) newStackPtr, (VOID *) oldStackPtr,
-	   (size_t) currBytes);
+    memcpy((VOID *)newStackPtr, (VOID *)oldStackPtr, (size_t)currBytes);
 
-    if (refCount == (char *) 1) {
-	ckfree((VOID *) (oldStackPtr-1));
+    if (refCount == (char *)1) {
+        ckfree((VOID *)(oldStackPtr - 1));
     } else {
-	/*
+        /*
 	 * Remove the reference corresponding to the
 	 * environment pointer.
 	 */
 
-	oldStackPtr[-1] = (Tcl_Obj *) (refCount-1);
+        oldStackPtr[-1] = (Tcl_Obj *)(refCount - 1);
     }
 
     eePtr->stackPtr = newStackPtr;
     eePtr->stackEnd = (newElems - 2); /* index of last usable item */
-    newStackPtr[-1] = (Tcl_Obj *) ((char *) 1);
+    newStackPtr[-1] = (Tcl_Obj *)((char *)1);
 }
 
 /*
@@ -661,15 +658,14 @@ GrowEvaluationStack(register ExecEnv * eePtr)
  *--------------------------------------------------------------
  */
 
-int
-Tcl_ExprObj(Tcl_Interp * interp, register Tcl_Obj * objPtr, Tcl_Obj ** resultPtrPtr)
+int Tcl_ExprObj(Tcl_Interp *interp, register Tcl_Obj *objPtr, Tcl_Obj **resultPtrPtr)
 {
-    Interp *iPtr = (Interp *) interp;
-    CompileEnv compEnv;		/* Compilation environment structure
+    Interp *iPtr = (Interp *)interp;
+    CompileEnv compEnv; /* Compilation environment structure
 				 * allocated in frame. */
     LiteralTable *localTablePtr = &(compEnv.localLitTable);
     register ByteCode *codePtr = NULL;
-    				/* Tcl Internal type of bytecode.
+    /* Tcl Internal type of bytecode.
 				 * Initialized to avoid compiler warning. */
     AuxData *auxDataPtr;
     LiteralEntry *entryPtr;
@@ -683,25 +679,25 @@ Tcl_ExprObj(Tcl_Interp * interp, register Tcl_Obj * objPtr, Tcl_Obj ** resultPtr
 
     string = Tcl_GetStringFromObj(objPtr, &length);
     if (length == 1) {
-	if (*string == '0') {
-	    *resultPtrPtr = Tcl_NewLongObj(0);
-	    Tcl_IncrRefCount(*resultPtrPtr);
-	    return TCL_OK;
-	} else if (*string == '1') {
-	    *resultPtrPtr = Tcl_NewLongObj(1);
-	    Tcl_IncrRefCount(*resultPtrPtr);
-	    return TCL_OK;
-	}
+        if (*string == '0') {
+            *resultPtrPtr = Tcl_NewLongObj(0);
+            Tcl_IncrRefCount(*resultPtrPtr);
+            return TCL_OK;
+        } else if (*string == '1') {
+            *resultPtrPtr = Tcl_NewLongObj(1);
+            Tcl_IncrRefCount(*resultPtrPtr);
+            return TCL_OK;
+        }
     } else if ((length == 2) && (*string == '!')) {
-	if (*(string+1) == '0') {
-	    *resultPtrPtr = Tcl_NewLongObj(1);
-	    Tcl_IncrRefCount(*resultPtrPtr);
-	    return TCL_OK;
-	} else if (*(string+1) == '1') {
-	    *resultPtrPtr = Tcl_NewLongObj(0);
-	    Tcl_IncrRefCount(*resultPtrPtr);
-	    return TCL_OK;
-	}
+        if (*(string + 1) == '0') {
+            *resultPtrPtr = Tcl_NewLongObj(1);
+            Tcl_IncrRefCount(*resultPtrPtr);
+            return TCL_OK;
+        } else if (*(string + 1) == '1') {
+            *resultPtrPtr = Tcl_NewLongObj(0);
+            Tcl_IncrRefCount(*resultPtrPtr);
+            return TCL_OK;
+        }
     }
 
     /*
@@ -718,86 +714,85 @@ Tcl_ExprObj(Tcl_Interp * interp, register Tcl_Obj * objPtr, Tcl_Obj ** resultPtr
      */
 
     if (objPtr->typePtr == &tclByteCodeType) {
-	codePtr = (ByteCode *) objPtr->internalRep.otherValuePtr;
-	if (((Interp *) *codePtr->interpHandle != iPtr)
-	        || (codePtr->compileEpoch != iPtr->compileEpoch)) {
+        codePtr = (ByteCode *)objPtr->internalRep.otherValuePtr;
+        if (((Interp *)*codePtr->interpHandle != iPtr) ||
+            (codePtr->compileEpoch != iPtr->compileEpoch)) {
             if (codePtr->flags & TCL_BYTECODE_PRECOMPILED) {
-                if ((Interp *) *codePtr->interpHandle != iPtr) {
+                if ((Interp *)*codePtr->interpHandle != iPtr) {
                     panic("Tcl_ExprObj: compiled expression jumped interps");
                 }
-	        codePtr->compileEpoch = iPtr->compileEpoch;
+                codePtr->compileEpoch = iPtr->compileEpoch;
             } else {
                 (*tclByteCodeType.freeIntRepProc)(objPtr);
-                objPtr->typePtr = (Tcl_ObjType *) NULL;
+                objPtr->typePtr = (Tcl_ObjType *)NULL;
             }
-	}
+        }
     }
     if (objPtr->typePtr != &tclByteCodeType) {
-	TclInitCompileEnv(interp, &compEnv, string, length);
-	result = TclCompileExpr(interp, string, length, &compEnv);
+        TclInitCompileEnv(interp, &compEnv, string, length);
+        result = TclCompileExpr(interp, string, length, &compEnv);
 
-	/*
+        /*
 	 * Free the compilation environment's literal table bucket array if
 	 * it was dynamically allocated.
 	 */
 
-	if (localTablePtr->buckets != localTablePtr->staticBuckets) {
-	    ckfree((char *) localTablePtr->buckets);
-	}
+        if (localTablePtr->buckets != localTablePtr->staticBuckets) {
+            ckfree((char *)localTablePtr->buckets);
+        }
 
-	if (result != TCL_OK) {
-	    /*
+        if (result != TCL_OK) {
+            /*
 	     * Compilation errors. Free storage allocated for compilation.
 	     */
 
 #ifdef TCL_COMPILE_DEBUG
-	    TclVerifyLocalLiteralTable(&compEnv);
+            TclVerifyLocalLiteralTable(&compEnv);
 #endif /*TCL_COMPILE_DEBUG*/
-	    entryPtr = compEnv.literalArrayPtr;
-	    for (i = 0;  i < compEnv.literalArrayNext;  i++) {
-		TclReleaseLiteral(interp, entryPtr->objPtr);
-		entryPtr++;
-	    }
+            entryPtr = compEnv.literalArrayPtr;
+            for (i = 0; i < compEnv.literalArrayNext; i++) {
+                TclReleaseLiteral(interp, entryPtr->objPtr);
+                entryPtr++;
+            }
 #ifdef TCL_COMPILE_DEBUG
-	    TclVerifyGlobalLiteralTable(iPtr);
+            TclVerifyGlobalLiteralTable(iPtr);
 #endif /*TCL_COMPILE_DEBUG*/
 
-	    auxDataPtr = compEnv.auxDataArrayPtr;
-	    for (i = 0;  i < compEnv.auxDataArrayNext;  i++) {
-		if (auxDataPtr->type->freeProc != NULL) {
-		    auxDataPtr->type->freeProc(auxDataPtr->clientData);
-		}
-		auxDataPtr++;
-	    }
-	    TclFreeCompileEnv(&compEnv);
-	    return result;
-	}
+            auxDataPtr = compEnv.auxDataArrayPtr;
+            for (i = 0; i < compEnv.auxDataArrayNext; i++) {
+                if (auxDataPtr->type->freeProc != NULL) {
+                    auxDataPtr->type->freeProc(auxDataPtr->clientData);
+                }
+                auxDataPtr++;
+            }
+            TclFreeCompileEnv(&compEnv);
+            return result;
+        }
 
-	/*
+        /*
 	 * Successful compilation. If the expression yielded no
 	 * instructions, push an zero object as the expression's result.
 	 */
 
-	if (compEnv.codeNext == compEnv.codeStart) {
-	    TclEmitPush(TclRegisterLiteral(&compEnv, "0", 1, /*onHeap*/ 0),
-	            &compEnv);
-	}
+        if (compEnv.codeNext == compEnv.codeStart) {
+            TclEmitPush(TclRegisterLiteral(&compEnv, "0", 1, /*onHeap*/ 0), &compEnv);
+        }
 
-	/*
+        /*
 	 * Add a "done" instruction as the last instruction and change the
 	 * object into a ByteCode object. Ownership of the literal objects
 	 * and aux data items is given to the ByteCode object.
 	 */
 
-	compEnv.numSrcBytes = iPtr->termOffset;
-	TclEmitOpcode(INST_DONE, &compEnv);
-	TclInitByteCodeObj(objPtr, &compEnv);
-	TclFreeCompileEnv(&compEnv);
-	codePtr = (ByteCode *) objPtr->internalRep.otherValuePtr;
+        compEnv.numSrcBytes = iPtr->termOffset;
+        TclEmitOpcode(INST_DONE, &compEnv);
+        TclInitByteCodeObj(objPtr, &compEnv);
+        TclFreeCompileEnv(&compEnv);
+        codePtr = (ByteCode *)objPtr->internalRep.otherValuePtr;
 #ifdef TCL_COMPILE_DEBUG
-	if (tclTraceCompile == 2) {
-	    TclPrintByteCodeObj(interp, objPtr);
-	}
+        if (tclTraceCompile == 2) {
+            TclPrintByteCodeObj(interp, objPtr);
+        }
 #endif /* TCL_COMPILE_DEBUG */
     }
 
@@ -818,9 +813,9 @@ Tcl_ExprObj(Tcl_Interp * interp, register Tcl_Obj * objPtr, Tcl_Obj ** resultPtr
     result = TclExecuteByteCode(interp, codePtr);
     codePtr->refCount--;
     if (codePtr->refCount <= 0) {
-	TclCleanupByteCode(codePtr);
-	objPtr->typePtr = NULL;
-	objPtr->internalRep.otherValuePtr = NULL;
+        TclCleanupByteCode(codePtr);
+        objPtr->typePtr = NULL;
+        objPtr->internalRep.otherValuePtr = NULL;
     }
 
     /*
@@ -833,10 +828,10 @@ Tcl_ExprObj(Tcl_Interp * interp, register Tcl_Obj * objPtr, Tcl_Obj ** resultPtr
      */
 
     if (result == TCL_OK) {
-	*resultPtrPtr = iPtr->objResultPtr;
-	Tcl_IncrRefCount(iPtr->objResultPtr);
+        *resultPtrPtr = iPtr->objResultPtr;
+        Tcl_IncrRefCount(iPtr->objResultPtr);
 
-	Tcl_SetObjResult(interp, saveObjPtr);
+        Tcl_SetObjResult(interp, saveObjPtr);
     }
     TclDecrRefCount(saveObjPtr);
     return result;
@@ -862,18 +857,16 @@ Tcl_ExprObj(Tcl_Interp * interp, register Tcl_Obj * objPtr, Tcl_Obj ** resultPtr
  *----------------------------------------------------------------------
  */
 
-int
-TclCompEvalObj(Tcl_Interp * interp, Tcl_Obj * objPtr)
+int TclCompEvalObj(Tcl_Interp *interp, Tcl_Obj *objPtr)
 {
-    register Interp *iPtr = (Interp *) interp;
-    register ByteCode* codePtr;		/* Tcl Internal type of bytecode. */
-    int oldCount = iPtr->cmdCount;	/* Used to tell whether any commands
+    register Interp *iPtr = (Interp *)interp;
+    register ByteCode *codePtr;    /* Tcl Internal type of bytecode. */
+    int oldCount = iPtr->cmdCount; /* Used to tell whether any commands
 					 * at all were executed. */
     char *script;
     int numSrcBytes;
     int result;
     Namespace *namespacePtr;
-
 
     /*
      * Check that the interpreter is ready to execute scripts
@@ -881,8 +874,8 @@ TclCompEvalObj(Tcl_Interp * interp, Tcl_Obj * objPtr)
 
     iPtr->numLevels++;
     if (TclInterpReady(interp) == TCL_ERROR) {
-	iPtr->numLevels--;
-	return TCL_ERROR;
+        iPtr->numLevels--;
+        return TCL_ERROR;
     }
 
     if (iPtr->varFramePtr != NULL) {
@@ -899,17 +892,17 @@ TclCompEvalObj(Tcl_Interp * interp, Tcl_Obj * objPtr)
      */
 
     if (objPtr->typePtr != &tclByteCodeType) {
-        recompileObj:
-	iPtr->errorLine = 1;
-	result = tclByteCodeType.setFromAnyProc(interp, objPtr);
-	if (result != TCL_OK) {
-	    iPtr->numLevels--;
-	    return result;
-	}
-	iPtr->evalFlags = 0;
-	codePtr = (ByteCode *) objPtr->internalRep.otherValuePtr;
+    recompileObj:
+        iPtr->errorLine = 1;
+        result = tclByteCodeType.setFromAnyProc(interp, objPtr);
+        if (result != TCL_OK) {
+            iPtr->numLevels--;
+            return result;
+        }
+        iPtr->evalFlags = 0;
+        codePtr = (ByteCode *)objPtr->internalRep.otherValuePtr;
     } else {
-	/*
+        /*
 	 * Make sure the Bytecode hasn't been invalidated by, e.g., someone
 	 * redefining a command with a compile procedure (this might make the
 	 * compiled code wrong).
@@ -926,28 +919,28 @@ TclCompEvalObj(Tcl_Interp * interp, Tcl_Obj * objPtr)
 	 * return a bytecode type object, which should obviate us from
 	 * the extra checks here.
 	 */
-	codePtr = (ByteCode *) objPtr->internalRep.otherValuePtr;
-	if (((Interp *) *codePtr->interpHandle != iPtr)
-	        || (codePtr->compileEpoch != iPtr->compileEpoch)
-#ifdef CHECK_PROC_ORIGINATION	/* [Bug: 3412 Pedantic] */
-		|| (codePtr->procPtr != NULL && !(iPtr->varFramePtr &&
-			iPtr->varFramePtr->procPtr == codePtr->procPtr))
+        codePtr = (ByteCode *)objPtr->internalRep.otherValuePtr;
+        if (((Interp *)*codePtr->interpHandle != iPtr) ||
+            (codePtr->compileEpoch != iPtr->compileEpoch)
+#ifdef CHECK_PROC_ORIGINATION /* [Bug: 3412 Pedantic] */
+            || (codePtr->procPtr != NULL &&
+                !(iPtr->varFramePtr && iPtr->varFramePtr->procPtr == codePtr->procPtr))
 #endif
-	        || (codePtr->nsPtr != namespacePtr)
-	        || (codePtr->nsEpoch != namespacePtr->resolverEpoch)) {
+            || (codePtr->nsPtr != namespacePtr) ||
+            (codePtr->nsEpoch != namespacePtr->resolverEpoch)) {
             if (codePtr->flags & TCL_BYTECODE_PRECOMPILED) {
-                if ((Interp *) *codePtr->interpHandle != iPtr) {
+                if ((Interp *)*codePtr->interpHandle != iPtr) {
                     panic("Tcl_EvalObj: compiled script jumped interps");
                 }
-	        codePtr->compileEpoch = iPtr->compileEpoch;
+                codePtr->compileEpoch = iPtr->compileEpoch;
             } else {
-		/*
+                /*
 		 * This byteCode is invalid: free it and recompile
 		 */
                 tclByteCodeType.freeIntRepProc(objPtr);
-		goto recompileObj;
-	    }
-	}
+                goto recompileObj;
+            }
+        }
     }
 
     /*
@@ -957,22 +950,21 @@ TclCompEvalObj(Tcl_Interp * interp, Tcl_Obj * objPtr)
 
     numSrcBytes = codePtr->numSrcBytes;
     if ((numSrcBytes > 0) || (codePtr->flags & TCL_BYTECODE_PRECOMPILED)) {
-	/*
+        /*
 	 * Increment the code's ref count while it is being executed. If
 	 * afterwards no references to it remain, free the code.
 	 */
 
-	codePtr->refCount++;
-	result = TclExecuteByteCode(interp, codePtr);
-	codePtr->refCount--;
-	if (codePtr->refCount <= 0) {
-	    TclCleanupByteCode(codePtr);
-	}
+        codePtr->refCount++;
+        result = TclExecuteByteCode(interp, codePtr);
+        codePtr->refCount--;
+        if (codePtr->refCount <= 0) {
+            TclCleanupByteCode(codePtr);
+        }
     } else {
-	result = TCL_OK;
+        result = TCL_OK;
     }
     iPtr->numLevels--;
-
 
     /*
      * If no commands at all were executed, check for asynchronous
@@ -982,18 +974,17 @@ TclCompEvalObj(Tcl_Interp * interp, Tcl_Obj * objPtr)
      */
 
     if ((oldCount == iPtr->cmdCount) && Tcl_AsyncReady()) {
-	result = Tcl_AsyncInvoke(interp, result);
+        result = Tcl_AsyncInvoke(interp, result);
 
-
-	/*
+        /*
 	 * If an error occurred, record information about what was being
 	 * executed when the error occurred.
 	 */
 
-	if ((result == TCL_ERROR) && !(iPtr->flags & ERR_ALREADY_LOGGED)) {
-	    script = Tcl_GetStringFromObj(objPtr, &numSrcBytes);
-	    Tcl_LogCommandInfo(interp, script, script, numSrcBytes);
-	}
+        if ((result == TCL_ERROR) && !(iPtr->flags & ERR_ALREADY_LOGGED)) {
+            script = Tcl_GetStringFromObj(objPtr, &numSrcBytes);
+            Tcl_LogCommandInfo(interp, script, script, numSrcBytes);
+        }
     }
 
     /*
@@ -1029,31 +1020,30 @@ TclCompEvalObj(Tcl_Interp * interp, Tcl_Obj * objPtr)
  *----------------------------------------------------------------------
  */
 
-static int
-TclExecuteByteCode(Tcl_Interp * interp, ByteCode * codePtr)
+static int TclExecuteByteCode(Tcl_Interp *interp, ByteCode *codePtr)
 {
-    Interp *iPtr = (Interp *) interp;
+    Interp *iPtr = (Interp *)interp;
     ExecEnv *eePtr = iPtr->execEnvPtr;
-    				/* Points to the execution environment. */
+    /* Points to the execution environment. */
     register Tcl_Obj **stackPtr = eePtr->stackPtr;
-    				/* Cached evaluation stack base pointer. */
+    /* Cached evaluation stack base pointer. */
     register int stackTop = eePtr->stackTop;
-    				/* Cached top index of evaluation stack. */
+    /* Cached top index of evaluation stack. */
     register unsigned char *pc = codePtr->codeStart;
-				/* The current program counter. */
-    int opnd;			/* Current instruction's operand byte(s). */
-    int pcAdjustment;		/* Hold pc adjustment after instruction. */
-    int initStackTop = stackTop;/* Stack top at start of execution. */
-    ExceptionRange *rangePtr;	/* Points to closest loop or catch exception
+    /* The current program counter. */
+    int opnd;                    /* Current instruction's operand byte(s). */
+    int pcAdjustment;            /* Hold pc adjustment after instruction. */
+    int initStackTop = stackTop; /* Stack top at start of execution. */
+    ExceptionRange *rangePtr;    /* Points to closest loop or catch exception
 				 * range enclosing the pc. Used by various
 				 * instructions and processCatch to
 				 * process break, continue, and errors. */
-    int result = TCL_OK;	/* Return code returned after execution. */
+    int result = TCL_OK;         /* Return code returned after execution. */
     int storeFlags;
     Tcl_Obj *valuePtr, *value2Ptr, *objPtr;
     char *bytes;
     int length;
-    long i = 0;			/* Init. avoids compiler warning. */
+    long i = 0; /* Init. avoids compiler warning. */
     Tcl_WideInt w;
     register int cleanup;
     Tcl_Obj *objResultPtr;
@@ -1073,17 +1063,17 @@ TclExecuteByteCode(Tcl_Interp * interp, ByteCode * codePtr)
      */
 
 #define STATIC_CATCH_STACK_SIZE 4
-    int (catchStackStorage[STATIC_CATCH_STACK_SIZE]);
+    int(catchStackStorage[STATIC_CATCH_STACK_SIZE]);
     int *catchStackPtr = catchStackStorage;
     int catchTop = -1;
 
 #ifdef TCL_COMPILE_DEBUG
     if (tclTraceExec >= 2) {
-	PrintByteCodeInfo(codePtr);
-	fprintf(stdout, "  Starting stack top=%d\n", eePtr->stackTop);
-	fflush(stdout);
+        PrintByteCodeInfo(codePtr);
+        fprintf(stdout, "  Starting stack top=%d\n", eePtr->stackTop);
+        fflush(stdout);
     }
-    opnd = 0;			/* Init. avoids compiler warning. */
+    opnd = 0; /* Init. avoids compiler warning. */
 #endif
 
 #ifdef TCL_COMPILE_STATS
@@ -1097,8 +1087,7 @@ TclExecuteByteCode(Tcl_Interp * interp, ByteCode * codePtr)
      */
 
     if (codePtr->maxExceptDepth > STATIC_CATCH_STACK_SIZE) {
-	catchStackPtr = (int *)
-	        ckalloc(codePtr->maxExceptDepth * sizeof(int));
+        catchStackPtr = (int *)ckalloc(codePtr->maxExceptDepth * sizeof(int));
     }
 
     /*
@@ -1117,7 +1106,6 @@ TclExecuteByteCode(Tcl_Interp * interp, ByteCode * codePtr)
 
     goto cleanup0;
 
-
     /*
      * Targets for standard instruction endings; unrolled
      * for speed in the most frequent cases (instructions that
@@ -1127,61 +1115,61 @@ TclExecuteByteCode(Tcl_Interp * interp, ByteCode * codePtr)
      * its own cleanup.
      */
 
-    cleanupV_pushObjResultPtr:
+cleanupV_pushObjResultPtr:
     switch (cleanup) {
-        case 0:
-	    stackPtr[++stackTop] = (objResultPtr);
-	    goto cleanup0;
-        default:
-	    cleanup -= 2;
-	    while (cleanup--) {
-		valuePtr = POP_OBJECT();
-		TclDecrRefCount(valuePtr);
-	    }
-        case 2:
-        cleanup2_pushObjResultPtr:
-	    valuePtr = POP_OBJECT();
-	    TclDecrRefCount(valuePtr);
-        case 1:
-        cleanup1_pushObjResultPtr:
-	    valuePtr = stackPtr[stackTop];
-	    TclDecrRefCount(valuePtr);
+    case 0:
+        stackPtr[++stackTop] = (objResultPtr);
+        goto cleanup0;
+    default:
+        cleanup -= 2;
+        while (cleanup--) {
+            valuePtr = POP_OBJECT();
+            TclDecrRefCount(valuePtr);
+        }
+    case 2:
+    cleanup2_pushObjResultPtr:
+        valuePtr = POP_OBJECT();
+        TclDecrRefCount(valuePtr);
+    case 1:
+    cleanup1_pushObjResultPtr:
+        valuePtr = stackPtr[stackTop];
+        TclDecrRefCount(valuePtr);
     }
     stackPtr[stackTop] = objResultPtr;
     goto cleanup0;
 
-    cleanupV:
+cleanupV:
     switch (cleanup) {
-        default:
-	    cleanup -= 2;
-	    while (cleanup--) {
-		valuePtr = POP_OBJECT();
-		TclDecrRefCount(valuePtr);
-	    }
-        case 2:
-        cleanup2:
-	    valuePtr = POP_OBJECT();
-	    TclDecrRefCount(valuePtr);
-        case 1:
-        cleanup1:
-	    valuePtr = POP_OBJECT();
-	    TclDecrRefCount(valuePtr);
-        case 0:
-	    /*
+    default:
+        cleanup -= 2;
+        while (cleanup--) {
+            valuePtr = POP_OBJECT();
+            TclDecrRefCount(valuePtr);
+        }
+    case 2:
+    cleanup2:
+        valuePtr = POP_OBJECT();
+        TclDecrRefCount(valuePtr);
+    case 1:
+    cleanup1:
+        valuePtr = POP_OBJECT();
+        TclDecrRefCount(valuePtr);
+    case 0:
+        /*
 	     * We really want to do nothing now, but this is needed
 	     * for some compilers (SunPro CC)
 	     */
-	    break;
+        break;
     }
 
-    cleanup0:
+cleanup0:
 
 #ifdef TCL_COMPILE_DEBUG
     ValidatePcAndStackTop(codePtr, pc, stackTop, initStackTop);
     if (traceInstructions) {
-	fprintf(stdout, "%2d: %2d ", iPtr->numLevels, stackTop);
-	TclPrintInstruction(codePtr, pc);
-	fflush(stdout);
+        fprintf(stdout, "%2d: %2d ", iPtr->numLevels, stackTop);
+        TclPrintInstruction(codePtr, pc);
+        fflush(stdout);
     }
 #endif /* TCL_COMPILE_DEBUG */
 
@@ -1190,182 +1178,176 @@ TclExecuteByteCode(Tcl_Interp * interp, ByteCode * codePtr)
 #endif
     switch (*pc) {
     case INST_DONE:
-	if (stackTop <= initStackTop) {
-	    stackTop--;
-	    goto abnormalReturn;
-	}
+        if (stackTop <= initStackTop) {
+            stackTop--;
+            goto abnormalReturn;
+        }
 
-	/*
+        /*
 	 * Set the interpreter's object result to point to the
 	 * topmost object from the stack, and check for a possible
 	 * [catch]. The stackTop's level and refCount will be handled
 	 * by "processCatch" or "abnormalReturn".
 	 */
 
-	valuePtr = stackPtr[stackTop];
-	Tcl_SetObjResult(interp, valuePtr);
+        valuePtr = stackPtr[stackTop];
+        Tcl_SetObjResult(interp, valuePtr);
 #ifdef TCL_COMPILE_DEBUG
-	TRACE_WITH_OBJ(("=> return code=%d, result=", result),
-	        iPtr->objResultPtr);
-	if (traceInstructions) {
-	    fprintf(stdout, "\n");
-	}
+        TRACE_WITH_OBJ(("=> return code=%d, result=", result), iPtr->objResultPtr);
+        if (traceInstructions) {
+            fprintf(stdout, "\n");
+        }
 #endif
-	goto checkForCatch;
+        goto checkForCatch;
 
     case INST_PUSH1:
-	objResultPtr = codePtr->objArrayPtr[TclGetUInt1AtPtr(pc+1)];
-	TRACE_WITH_OBJ(("%u => ", TclGetInt1AtPtr(pc+1)), objResultPtr);
-	NEXT_INST_F(2, 0, 1);
+        objResultPtr = codePtr->objArrayPtr[TclGetUInt1AtPtr(pc + 1)];
+        TRACE_WITH_OBJ(("%u => ", TclGetInt1AtPtr(pc + 1)), objResultPtr);
+        NEXT_INST_F(2, 0, 1);
 
     case INST_PUSH4:
-	objResultPtr = codePtr->objArrayPtr[TclGetUInt4AtPtr(pc+1)];
-	TRACE_WITH_OBJ(("%u => ", TclGetUInt4AtPtr(pc+1)), objResultPtr);
-	NEXT_INST_F(5, 0, 1);
+        objResultPtr = codePtr->objArrayPtr[TclGetUInt4AtPtr(pc + 1)];
+        TRACE_WITH_OBJ(("%u => ", TclGetUInt4AtPtr(pc + 1)), objResultPtr);
+        NEXT_INST_F(5, 0, 1);
 
     case INST_POP:
-	TRACE_WITH_OBJ(("=> discarding "), stackPtr[stackTop]);
-	valuePtr = POP_OBJECT();
-	TclDecrRefCount(valuePtr);
-	NEXT_INST_F(1, 0, 0);
+        TRACE_WITH_OBJ(("=> discarding "), stackPtr[stackTop]);
+        valuePtr = POP_OBJECT();
+        TclDecrRefCount(valuePtr);
+        NEXT_INST_F(1, 0, 0);
 
     case INST_DUP:
-	objResultPtr = stackPtr[stackTop];
-	TRACE_WITH_OBJ(("=> "), objResultPtr);
-	NEXT_INST_F(1, 0, 1);
+        objResultPtr = stackPtr[stackTop];
+        TRACE_WITH_OBJ(("=> "), objResultPtr);
+        NEXT_INST_F(1, 0, 1);
 
     case INST_OVER:
-	opnd = TclGetUInt4AtPtr( pc+1 );
-	objResultPtr = stackPtr[ stackTop - opnd ];
-	TRACE_WITH_OBJ(("=> "), objResultPtr);
-	NEXT_INST_F(5, 0, 1);
+        opnd = TclGetUInt4AtPtr(pc + 1);
+        objResultPtr = stackPtr[stackTop - opnd];
+        TRACE_WITH_OBJ(("=> "), objResultPtr);
+        NEXT_INST_F(5, 0, 1);
 
     case INST_CONCAT1:
-	opnd = TclGetUInt1AtPtr(pc+1);
-	{
-	    int totalLen = 0;
+        opnd = TclGetUInt1AtPtr(pc + 1);
+        {
+            int totalLen = 0;
 
-	    /*
+            /*
 	     * Concatenate strings (with no separators) from the top
 	     * opnd items on the stack starting with the deepest item.
 	     * First, determine how many characters are needed.
 	     */
 
-	    for (i = (stackTop - (opnd-1));  i <= stackTop;  i++) {
-		bytes = Tcl_GetStringFromObj(stackPtr[i], &length);
-		if (bytes != NULL) {
-		    totalLen += length;
-		}
-	    }
+            for (i = (stackTop - (opnd - 1)); i <= stackTop; i++) {
+                bytes = Tcl_GetStringFromObj(stackPtr[i], &length);
+                if (bytes != NULL) {
+                    totalLen += length;
+                }
+            }
 
-	    /*
+            /*
 	     * Initialize the new append string object by appending the
 	     * strings of the opnd stack objects. Also pop the objects.
 	     */
 
-	    TclNewObj(objResultPtr);
-	    if (totalLen > 0) {
-		char *p = (char *) ckalloc((unsigned) (totalLen + 1));
-		objResultPtr->bytes = p;
-		objResultPtr->length = totalLen;
-		for (i = (stackTop - (opnd-1));  i <= stackTop;  i++) {
-		    valuePtr = stackPtr[i];
-		    bytes = Tcl_GetStringFromObj(valuePtr, &length);
-		    if (bytes != NULL) {
-			memcpy((VOID *) p, (VOID *) bytes,
-			       (size_t) length);
-			p += length;
-		    }
-		}
-		*p = '\0';
-	    }
+            TclNewObj(objResultPtr);
+            if (totalLen > 0) {
+                char *p = (char *)ckalloc((unsigned)(totalLen + 1));
+                objResultPtr->bytes = p;
+                objResultPtr->length = totalLen;
+                for (i = (stackTop - (opnd - 1)); i <= stackTop; i++) {
+                    valuePtr = stackPtr[i];
+                    bytes = Tcl_GetStringFromObj(valuePtr, &length);
+                    if (bytes != NULL) {
+                        memcpy((VOID *)p, (VOID *)bytes, (size_t)length);
+                        p += length;
+                    }
+                }
+                *p = '\0';
+            }
 
-	    TRACE_WITH_OBJ(("%u => ", opnd), objResultPtr);
-	    NEXT_INST_V(2, opnd, 1);
-	}
+            TRACE_WITH_OBJ(("%u => ", opnd), objResultPtr);
+            NEXT_INST_V(2, opnd, 1);
+        }
 
     case INST_INVOKE_STK4:
-	opnd = TclGetUInt4AtPtr(pc+1);
-	pcAdjustment = 5;
-	goto doInvocation;
+        opnd = TclGetUInt4AtPtr(pc + 1);
+        pcAdjustment = 5;
+        goto doInvocation;
 
     case INST_INVOKE_STK1:
-	opnd = TclGetUInt1AtPtr(pc+1);
-	pcAdjustment = 2;
+        opnd = TclGetUInt1AtPtr(pc + 1);
+        pcAdjustment = 2;
 
-    doInvocation:
-	{
-	    int objc = opnd; /* The number of arguments. */
-	    Tcl_Obj **objv;	 /* The array of argument objects. */
+    doInvocation: {
+        int objc = opnd; /* The number of arguments. */
+        Tcl_Obj **objv;  /* The array of argument objects. */
 
-	    /*
+        /*
 	     * We keep the stack reference count as a (char *), as that
 	     * works nicely as a portable pointer-sized counter.
 	     */
 
-	    char **preservedStackRefCountPtr;
+        char **preservedStackRefCountPtr;
 
-	    /*
+        /*
 	     * Reference to memory block containing
 	     * objv array (must be kept live throughout
 	     * trace and command invokations.)
 	     */
 
-	    objv = &(stackPtr[stackTop - (objc-1)]);
+        objv = &(stackPtr[stackTop - (objc - 1)]);
 
 #ifdef TCL_COMPILE_DEBUG
-	    if (tclTraceExec >= 2) {
-		if (traceInstructions) {
-		    strncpy(cmdNameBuf, TclGetString(objv[0]), 20);
-		    TRACE(("%u => call ", objc));
-		} else {
-		    fprintf(stdout, "%d: (%u) invoking ",
-			    iPtr->numLevels,
-			    (unsigned int)(pc - codePtr->codeStart));
-		}
-		for (i = 0;  i < objc;  i++) {
-		    TclPrintObject(stdout, objv[i], 15);
-		    fprintf(stdout, " ");
-		}
-		fprintf(stdout, "\n");
-		fflush(stdout);
-	    }
+        if (tclTraceExec >= 2) {
+            if (traceInstructions) {
+                strncpy(cmdNameBuf, TclGetString(objv[0]), 20);
+                TRACE(("%u => call ", objc));
+            } else {
+                fprintf(stdout, "%d: (%u) invoking ", iPtr->numLevels,
+                        (unsigned int)(pc - codePtr->codeStart));
+            }
+            for (i = 0; i < objc; i++) {
+                TclPrintObject(stdout, objv[i], 15);
+                fprintf(stdout, " ");
+            }
+            fprintf(stdout, "\n");
+            fflush(stdout);
+        }
 #endif /*TCL_COMPILE_DEBUG*/
 
-	    /*
+        /*
 	     * If trace procedures will be called, we need a
 	     * command string to pass to TclEvalObjvInternal; note
 	     * that a copy of the string will be made there to
 	     * include the ending \0.
 	     */
 
-	    bytes = NULL;
-	    length = 0;
-	    if (iPtr->tracePtr != NULL) {
-		Trace *tracePtr, *nextTracePtr;
+        bytes = NULL;
+        length = 0;
+        if (iPtr->tracePtr != NULL) {
+            Trace *tracePtr, *nextTracePtr;
 
-		for (tracePtr = iPtr->tracePtr;  tracePtr != NULL;
-		     tracePtr = nextTracePtr) {
-		    nextTracePtr = tracePtr->nextPtr;
-		    if (tracePtr->level == 0 ||
-			iPtr->numLevels <= tracePtr->level) {
-			/*
+            for (tracePtr = iPtr->tracePtr; tracePtr != NULL; tracePtr = nextTracePtr) {
+                nextTracePtr = tracePtr->nextPtr;
+                if (tracePtr->level == 0 || iPtr->numLevels <= tracePtr->level) {
+                    /*
 			 * Traces will be called: get command string
 			 */
 
-			bytes = GetSrcInfoForPc(pc, codePtr, &length);
-			break;
-		    }
-		}
-	    } else {
-		Command *cmdPtr;
-		cmdPtr = (Command *) Tcl_GetCommandFromObj(interp, objv[0]);
-		if ((cmdPtr != NULL) && (cmdPtr->flags & CMD_HAS_EXEC_TRACES)) {
-		    bytes = GetSrcInfoForPc(pc, codePtr, &length);
-		}
-	    }
+                    bytes = GetSrcInfoForPc(pc, codePtr, &length);
+                    break;
+                }
+            }
+        } else {
+            Command *cmdPtr;
+            cmdPtr = (Command *)Tcl_GetCommandFromObj(interp, objv[0]);
+            if ((cmdPtr != NULL) && (cmdPtr->flags & CMD_HAS_EXEC_TRACES)) {
+                bytes = GetSrcInfoForPc(pc, codePtr, &length);
+            }
+        }
 
-	    /*
+        /*
 	     * A reference to part of the stack vector itself
 	     * escapes our control: increase its refCount
 	     * to stop it from being deallocated by a recursive
@@ -1374,41 +1356,41 @@ TclExecuteByteCode(Tcl_Interp * interp, ByteCode * codePtr)
 	     * trace procedures.
 	     */
 
-	    preservedStackRefCountPtr = (char **) (stackPtr-1);
-	    ++*preservedStackRefCountPtr;
+        preservedStackRefCountPtr = (char **)(stackPtr - 1);
+        ++*preservedStackRefCountPtr;
 
-	    /*
+        /*
 	     * Finally, let TclEvalObjvInternal handle the command.
 	     */
 
-	    DECACHE_STACK_INFO();
-	    Tcl_ResetResult(interp);
-	    result = TclEvalObjvInternal(interp, objc, objv, bytes, length, 0);
-	    CACHE_STACK_INFO();
+        DECACHE_STACK_INFO();
+        Tcl_ResetResult(interp);
+        result = TclEvalObjvInternal(interp, objc, objv, bytes, length, 0);
+        CACHE_STACK_INFO();
 
-	    /*
+        /*
 	     * If the old stack is going to be released, it is
 	     * safe to do so now, since no references to objv are
 	     * going to be used from now on.
 	     */
 
-	    --*preservedStackRefCountPtr;
-	    if (*preservedStackRefCountPtr == (char *) 0) {
-		ckfree((VOID *) preservedStackRefCountPtr);
-	    }
+        --*preservedStackRefCountPtr;
+        if (*preservedStackRefCountPtr == (char *)0) {
+            ckfree((VOID *)preservedStackRefCountPtr);
+        }
 
-	    if (result == TCL_OK) {
-		/*
+        if (result == TCL_OK) {
+            /*
 		 * Push the call's object result and continue execution
 		 * with the next instruction.
 		 */
 
-		TRACE_WITH_OBJ(("%u => ... after \"%.20s\": TCL_OK, result=",
-		        objc, cmdNameBuf), Tcl_GetObjResult(interp));
+            TRACE_WITH_OBJ(("%u => ... after \"%.20s\": TCL_OK, result=", objc, cmdNameBuf),
+                           Tcl_GetObjResult(interp));
 
-		objResultPtr = Tcl_GetObjResult(interp);
+            objResultPtr = Tcl_GetObjResult(interp);
 
-		/*
+            /*
 		 * Reset the interp's result to avoid possible duplications
 		 * of large objects [Bug 781585]. We do not call
 		 * Tcl_ResetResult() to avoid any side effects caused by
@@ -1419,41 +1401,40 @@ TclExecuteByteCode(Tcl_Interp * interp, ByteCode * codePtr)
 		 * Note that the result object is now in objResultPtr, it
 		 * keeps the refCount it had in its role of iPtr->objResultPtr.
 		 */
-		{
-		    Tcl_Obj *newObjResultPtr;
-		    TclNewObj(newObjResultPtr);
-		    Tcl_IncrRefCount(newObjResultPtr);
-		    iPtr->objResultPtr = newObjResultPtr;
-		}
+            {
+                Tcl_Obj *newObjResultPtr;
+                TclNewObj(newObjResultPtr);
+                Tcl_IncrRefCount(newObjResultPtr);
+                iPtr->objResultPtr = newObjResultPtr;
+            }
 
-		NEXT_INST_V(pcAdjustment, opnd, -1);
-	    } else {
-		cleanup = opnd;
-		goto processExceptionReturn;
-	    }
-	}
+            NEXT_INST_V(pcAdjustment, opnd, -1);
+        } else {
+            cleanup = opnd;
+            goto processExceptionReturn;
+        }
+    }
 
     case INST_EVAL_STK:
-	/*
+        /*
 	 * Note to maintainers: it is important that INST_EVAL_STK
 	 * pop its argument from the stack before jumping to
 	 * checkForCatch! DO NOT OPTIMISE!
 	 */
 
-	objPtr = stackPtr[stackTop];
-	DECACHE_STACK_INFO();
-	result = TclCompEvalObj(interp, objPtr);
-	CACHE_STACK_INFO();
-	if (result == TCL_OK) {
-	    /*
+        objPtr = stackPtr[stackTop];
+        DECACHE_STACK_INFO();
+        result = TclCompEvalObj(interp, objPtr);
+        CACHE_STACK_INFO();
+        if (result == TCL_OK) {
+            /*
 	     * Normal return; push the eval's object result.
 	     */
 
-	    objResultPtr = Tcl_GetObjResult(interp);
-	    TRACE_WITH_OBJ(("\"%.30s\" => ", O2S(objPtr)),
-			   Tcl_GetObjResult(interp));
+            objResultPtr = Tcl_GetObjResult(interp);
+            TRACE_WITH_OBJ(("\"%.30s\" => ", O2S(objPtr)), Tcl_GetObjResult(interp));
 
-	    /*
+            /*
 	     * Reset the interp's result to avoid possible duplications
 	     * of large objects [Bug 781585]. We do not call
 	     * Tcl_ResetResult() to avoid any side effects caused by
@@ -1464,35 +1445,34 @@ TclExecuteByteCode(Tcl_Interp * interp, ByteCode * codePtr)
 	     * Note that the result object is now in objResultPtr, it
 	     * keeps the refCount it had in its role of iPtr->objResultPtr.
 	     */
-	    {
-	        Tcl_Obj *newObjResultPtr;
-		TclNewObj(newObjResultPtr);
-		Tcl_IncrRefCount(newObjResultPtr);
-		iPtr->objResultPtr = newObjResultPtr;
-	    }
+            {
+                Tcl_Obj *newObjResultPtr;
+                TclNewObj(newObjResultPtr);
+                Tcl_IncrRefCount(newObjResultPtr);
+                iPtr->objResultPtr = newObjResultPtr;
+            }
 
-	    NEXT_INST_F(1, 1, -1);
-	} else {
-	    cleanup = 1;
-	    goto processExceptionReturn;
-	}
+            NEXT_INST_F(1, 1, -1);
+        } else {
+            cleanup = 1;
+            goto processExceptionReturn;
+        }
 
     case INST_EXPR_STK:
-	objPtr = stackPtr[stackTop];
-	DECACHE_STACK_INFO();
-	Tcl_ResetResult(interp);
-	result = Tcl_ExprObj(interp, objPtr, &valuePtr);
-	CACHE_STACK_INFO();
-	if (result != TCL_OK) {
-	    TRACE_WITH_OBJ(("\"%.30s\" => ERROR: ",
-	        O2S(objPtr)), Tcl_GetObjResult(interp));
-	    goto checkForCatch;
-	}
-	objResultPtr = valuePtr;
-	TRACE_WITH_OBJ(("\"%.30s\" => ", O2S(objPtr)), valuePtr);
-	NEXT_INST_F(1, 1, -1); /* already has right refct */
+        objPtr = stackPtr[stackTop];
+        DECACHE_STACK_INFO();
+        Tcl_ResetResult(interp);
+        result = Tcl_ExprObj(interp, objPtr, &valuePtr);
+        CACHE_STACK_INFO();
+        if (result != TCL_OK) {
+            TRACE_WITH_OBJ(("\"%.30s\" => ERROR: ", O2S(objPtr)), Tcl_GetObjResult(interp));
+            goto checkForCatch;
+        }
+        objResultPtr = valuePtr;
+        TRACE_WITH_OBJ(("\"%.30s\" => ", O2S(objPtr)), valuePtr);
+        NEXT_INST_F(1, 1, -1); /* already has right refct */
 
-    /*
+        /*
      * ---------------------------------------------------------
      *     Start of INST_LOAD instructions.
      *
@@ -1502,152 +1482,144 @@ TclExecuteByteCode(Tcl_Interp * interp, ByteCode * codePtr)
      */
 
     case INST_LOAD_SCALAR1:
-	opnd = TclGetUInt1AtPtr(pc+1);
-	varPtr = &(varFramePtr->compiledLocals[opnd]);
-	part1 = varPtr->name;
-	while (TclIsVarLink(varPtr)) {
-	    varPtr = varPtr->value.linkPtr;
-	}
-	TRACE(("%u => ", opnd));
-	if (TclIsVarScalar(varPtr) && !TclIsVarUndefined(varPtr)
-	        && (varPtr->tracePtr == NULL)) {
-	    /*
+        opnd = TclGetUInt1AtPtr(pc + 1);
+        varPtr = &(varFramePtr->compiledLocals[opnd]);
+        part1 = varPtr->name;
+        while (TclIsVarLink(varPtr)) {
+            varPtr = varPtr->value.linkPtr;
+        }
+        TRACE(("%u => ", opnd));
+        if (TclIsVarScalar(varPtr) && !TclIsVarUndefined(varPtr) && (varPtr->tracePtr == NULL)) {
+            /*
 	     * No errors, no traces: just get the value.
 	     */
-	    objResultPtr = varPtr->value.objPtr;
-	    TRACE_APPEND(("%.30s\n", O2S(objResultPtr)));
-	    NEXT_INST_F(2, 0, 1);
-	}
-	pcAdjustment = 2;
-	cleanup = 0;
-	arrayPtr = NULL;
-	part2 = NULL;
-	goto doCallPtrGetVar;
+            objResultPtr = varPtr->value.objPtr;
+            TRACE_APPEND(("%.30s\n", O2S(objResultPtr)));
+            NEXT_INST_F(2, 0, 1);
+        }
+        pcAdjustment = 2;
+        cleanup = 0;
+        arrayPtr = NULL;
+        part2 = NULL;
+        goto doCallPtrGetVar;
 
     case INST_LOAD_SCALAR4:
-	opnd = TclGetUInt4AtPtr(pc+1);
-	varPtr = &(varFramePtr->compiledLocals[opnd]);
-	part1 = varPtr->name;
-	while (TclIsVarLink(varPtr)) {
-	    varPtr = varPtr->value.linkPtr;
-	}
-	TRACE(("%u => ", opnd));
-	if (TclIsVarScalar(varPtr) && !TclIsVarUndefined(varPtr)
-	        && (varPtr->tracePtr == NULL)) {
-	    /*
+        opnd = TclGetUInt4AtPtr(pc + 1);
+        varPtr = &(varFramePtr->compiledLocals[opnd]);
+        part1 = varPtr->name;
+        while (TclIsVarLink(varPtr)) {
+            varPtr = varPtr->value.linkPtr;
+        }
+        TRACE(("%u => ", opnd));
+        if (TclIsVarScalar(varPtr) && !TclIsVarUndefined(varPtr) && (varPtr->tracePtr == NULL)) {
+            /*
 	     * No errors, no traces: just get the value.
 	     */
-	    objResultPtr = varPtr->value.objPtr;
-	    TRACE_APPEND(("%.30s\n", O2S(objResultPtr)));
-	    NEXT_INST_F(5, 0, 1);
-	}
-	pcAdjustment = 5;
-	cleanup = 0;
-	arrayPtr = NULL;
-	part2 = NULL;
-	goto doCallPtrGetVar;
+            objResultPtr = varPtr->value.objPtr;
+            TRACE_APPEND(("%.30s\n", O2S(objResultPtr)));
+            NEXT_INST_F(5, 0, 1);
+        }
+        pcAdjustment = 5;
+        cleanup = 0;
+        arrayPtr = NULL;
+        part2 = NULL;
+        goto doCallPtrGetVar;
 
     case INST_LOAD_ARRAY_STK:
-	cleanup = 2;
-	part2 = Tcl_GetString(stackPtr[stackTop]);  /* element name */
-	objPtr = stackPtr[stackTop-1]; /* array name */
-	TRACE(("\"%.30s(%.30s)\" => ", O2S(objPtr), part2));
-	goto doLoadStk;
+        cleanup = 2;
+        part2 = Tcl_GetString(stackPtr[stackTop]); /* element name */
+        objPtr = stackPtr[stackTop - 1];           /* array name */
+        TRACE(("\"%.30s(%.30s)\" => ", O2S(objPtr), part2));
+        goto doLoadStk;
 
     case INST_LOAD_STK:
     case INST_LOAD_SCALAR_STK:
-	cleanup = 1;
-	part2 = NULL;
-	objPtr = stackPtr[stackTop]; /* variable name */
-	TRACE(("\"%.30s\" => ", O2S(objPtr)));
+        cleanup = 1;
+        part2 = NULL;
+        objPtr = stackPtr[stackTop]; /* variable name */
+        TRACE(("\"%.30s\" => ", O2S(objPtr)));
 
     doLoadStk:
-	part1 = TclGetString(objPtr);
-	varPtr = TclObjLookupVar(interp, objPtr, part2,
-	         TCL_LEAVE_ERR_MSG, "read",
-                 /*createPart1*/ 0,
-	         /*createPart2*/ 1, &arrayPtr);
-	if (varPtr == NULL) {
-	    TRACE_APPEND(("ERROR: %.30s\n", O2S(Tcl_GetObjResult(interp))));
-	    result = TCL_ERROR;
-	    goto checkForCatch;
-	}
-	if (TclIsVarScalar(varPtr) && !TclIsVarUndefined(varPtr)
-	        && (varPtr->tracePtr == NULL)
-	        && ((arrayPtr == NULL)
-		        || (arrayPtr->tracePtr == NULL))) {
-	    /*
+        part1 = TclGetString(objPtr);
+        varPtr = TclObjLookupVar(interp, objPtr, part2, TCL_LEAVE_ERR_MSG, "read",
+                                 /*createPart1*/ 0,
+                                 /*createPart2*/ 1, &arrayPtr);
+        if (varPtr == NULL) {
+            TRACE_APPEND(("ERROR: %.30s\n", O2S(Tcl_GetObjResult(interp))));
+            result = TCL_ERROR;
+            goto checkForCatch;
+        }
+        if (TclIsVarScalar(varPtr) && !TclIsVarUndefined(varPtr) && (varPtr->tracePtr == NULL) &&
+            ((arrayPtr == NULL) || (arrayPtr->tracePtr == NULL))) {
+            /*
 	     * No errors, no traces: just get the value.
 	     */
-	    objResultPtr = varPtr->value.objPtr;
-	    TRACE_APPEND(("%.30s\n", O2S(objResultPtr)));
-	    NEXT_INST_V(1, cleanup, 1);
-	}
-	pcAdjustment = 1;
-	goto doCallPtrGetVar;
+            objResultPtr = varPtr->value.objPtr;
+            TRACE_APPEND(("%.30s\n", O2S(objResultPtr)));
+            NEXT_INST_V(1, cleanup, 1);
+        }
+        pcAdjustment = 1;
+        goto doCallPtrGetVar;
 
     case INST_LOAD_ARRAY4:
-	opnd = TclGetUInt4AtPtr(pc+1);
-	pcAdjustment = 5;
-	goto doLoadArray;
+        opnd = TclGetUInt4AtPtr(pc + 1);
+        pcAdjustment = 5;
+        goto doLoadArray;
 
     case INST_LOAD_ARRAY1:
-	opnd = TclGetUInt1AtPtr(pc+1);
-	pcAdjustment = 2;
+        opnd = TclGetUInt1AtPtr(pc + 1);
+        pcAdjustment = 2;
 
     doLoadArray:
-	part2 = TclGetString(stackPtr[stackTop]);
-	arrayPtr = &(varFramePtr->compiledLocals[opnd]);
-	part1 = arrayPtr->name;
-	while (TclIsVarLink(arrayPtr)) {
-	    arrayPtr = arrayPtr->value.linkPtr;
-	}
-	TRACE(("%u \"%.30s\" => ", opnd, part2));
-	varPtr = TclLookupArrayElement(interp, part1, part2,
-	        TCL_LEAVE_ERR_MSG, "read", 0, 1, arrayPtr);
-	if (varPtr == NULL) {
-	    TRACE_APPEND(("ERROR: %.30s\n", O2S(Tcl_GetObjResult(interp))));
-	    result = TCL_ERROR;
-	    goto checkForCatch;
-	}
-	if (TclIsVarScalar(varPtr) && !TclIsVarUndefined(varPtr)
-	        && (varPtr->tracePtr == NULL)
-	        && ((arrayPtr == NULL)
-		        || (arrayPtr->tracePtr == NULL))) {
-	    /*
+        part2 = TclGetString(stackPtr[stackTop]);
+        arrayPtr = &(varFramePtr->compiledLocals[opnd]);
+        part1 = arrayPtr->name;
+        while (TclIsVarLink(arrayPtr)) {
+            arrayPtr = arrayPtr->value.linkPtr;
+        }
+        TRACE(("%u \"%.30s\" => ", opnd, part2));
+        varPtr =
+            TclLookupArrayElement(interp, part1, part2, TCL_LEAVE_ERR_MSG, "read", 0, 1, arrayPtr);
+        if (varPtr == NULL) {
+            TRACE_APPEND(("ERROR: %.30s\n", O2S(Tcl_GetObjResult(interp))));
+            result = TCL_ERROR;
+            goto checkForCatch;
+        }
+        if (TclIsVarScalar(varPtr) && !TclIsVarUndefined(varPtr) && (varPtr->tracePtr == NULL) &&
+            ((arrayPtr == NULL) || (arrayPtr->tracePtr == NULL))) {
+            /*
 	     * No errors, no traces: just get the value.
 	     */
-	    objResultPtr = varPtr->value.objPtr;
-	    TRACE_APPEND(("%.30s\n", O2S(objResultPtr)));
-	    NEXT_INST_F(pcAdjustment, 1, 1);
-	}
-	cleanup = 1;
-	goto doCallPtrGetVar;
+            objResultPtr = varPtr->value.objPtr;
+            TRACE_APPEND(("%.30s\n", O2S(objResultPtr)));
+            NEXT_INST_F(pcAdjustment, 1, 1);
+        }
+        cleanup = 1;
+        goto doCallPtrGetVar;
 
     doCallPtrGetVar:
-	/*
+        /*
 	 * There are either errors or the variable is traced:
 	 * call TclPtrGetVar to process fully.
 	 */
 
-	DECACHE_STACK_INFO();
-	objResultPtr = TclPtrGetVar(interp, varPtr, arrayPtr, part1,
-	        part2, TCL_LEAVE_ERR_MSG);
-	CACHE_STACK_INFO();
-	if (objResultPtr == NULL) {
-	    TRACE_APPEND(("ERROR: %.30s\n", O2S(Tcl_GetObjResult(interp))));
-	    result = TCL_ERROR;
-	    goto checkForCatch;
-	}
-	TRACE_APPEND(("%.30s\n", O2S(objResultPtr)));
-	NEXT_INST_V(pcAdjustment, cleanup, 1);
+        DECACHE_STACK_INFO();
+        objResultPtr = TclPtrGetVar(interp, varPtr, arrayPtr, part1, part2, TCL_LEAVE_ERR_MSG);
+        CACHE_STACK_INFO();
+        if (objResultPtr == NULL) {
+            TRACE_APPEND(("ERROR: %.30s\n", O2S(Tcl_GetObjResult(interp))));
+            result = TCL_ERROR;
+            goto checkForCatch;
+        }
+        TRACE_APPEND(("%.30s\n", O2S(objResultPtr)));
+        NEXT_INST_V(pcAdjustment, cleanup, 1);
 
-    /*
+        /*
      *     End of INST_LOAD instructions.
      * ---------------------------------------------------------
      */
 
-    /*
+        /*
      * ---------------------------------------------------------
      *     Start of INST_STORE and related instructions.
      *
@@ -1657,234 +1629,219 @@ TclExecuteByteCode(Tcl_Interp * interp, ByteCode * codePtr)
      */
 
     case INST_LAPPEND_STK:
-	valuePtr = stackPtr[stackTop]; /* value to append */
-	part2 = NULL;
-	storeFlags = (TCL_LEAVE_ERR_MSG | TCL_APPEND_VALUE
-		      | TCL_LIST_ELEMENT | TCL_TRACE_READS);
-	goto doStoreStk;
+        valuePtr = stackPtr[stackTop]; /* value to append */
+        part2 = NULL;
+        storeFlags = (TCL_LEAVE_ERR_MSG | TCL_APPEND_VALUE | TCL_LIST_ELEMENT | TCL_TRACE_READS);
+        goto doStoreStk;
 
     case INST_LAPPEND_ARRAY_STK:
-	valuePtr = stackPtr[stackTop]; /* value to append */
-	part2 = TclGetString(stackPtr[stackTop - 1]);
-	storeFlags = (TCL_LEAVE_ERR_MSG | TCL_APPEND_VALUE
-		      | TCL_LIST_ELEMENT | TCL_TRACE_READS);
-	goto doStoreStk;
+        valuePtr = stackPtr[stackTop]; /* value to append */
+        part2 = TclGetString(stackPtr[stackTop - 1]);
+        storeFlags = (TCL_LEAVE_ERR_MSG | TCL_APPEND_VALUE | TCL_LIST_ELEMENT | TCL_TRACE_READS);
+        goto doStoreStk;
 
     case INST_APPEND_STK:
-	valuePtr = stackPtr[stackTop]; /* value to append */
-	part2 = NULL;
-	storeFlags = (TCL_LEAVE_ERR_MSG | TCL_APPEND_VALUE);
-	goto doStoreStk;
+        valuePtr = stackPtr[stackTop]; /* value to append */
+        part2 = NULL;
+        storeFlags = (TCL_LEAVE_ERR_MSG | TCL_APPEND_VALUE);
+        goto doStoreStk;
 
     case INST_APPEND_ARRAY_STK:
-	valuePtr = stackPtr[stackTop]; /* value to append */
-	part2 = TclGetString(stackPtr[stackTop - 1]);
-	storeFlags = (TCL_LEAVE_ERR_MSG | TCL_APPEND_VALUE);
-	goto doStoreStk;
+        valuePtr = stackPtr[stackTop]; /* value to append */
+        part2 = TclGetString(stackPtr[stackTop - 1]);
+        storeFlags = (TCL_LEAVE_ERR_MSG | TCL_APPEND_VALUE);
+        goto doStoreStk;
 
     case INST_STORE_ARRAY_STK:
-	valuePtr = stackPtr[stackTop];
-	part2 = TclGetString(stackPtr[stackTop - 1]);
-	storeFlags = TCL_LEAVE_ERR_MSG;
-	goto doStoreStk;
+        valuePtr = stackPtr[stackTop];
+        part2 = TclGetString(stackPtr[stackTop - 1]);
+        storeFlags = TCL_LEAVE_ERR_MSG;
+        goto doStoreStk;
 
     case INST_STORE_STK:
     case INST_STORE_SCALAR_STK:
-	valuePtr = stackPtr[stackTop];
-	part2 = NULL;
-	storeFlags = TCL_LEAVE_ERR_MSG;
+        valuePtr = stackPtr[stackTop];
+        part2 = NULL;
+        storeFlags = TCL_LEAVE_ERR_MSG;
 
     doStoreStk:
-	objPtr = stackPtr[stackTop - 1 - (part2 != NULL)]; /* variable name */
-	part1 = TclGetString(objPtr);
+        objPtr = stackPtr[stackTop - 1 - (part2 != NULL)]; /* variable name */
+        part1 = TclGetString(objPtr);
 #ifdef TCL_COMPILE_DEBUG
-	if (part2 == NULL) {
-	    TRACE(("\"%.30s\" <- \"%.30s\" =>",
-	            part1, O2S(valuePtr)));
-	} else {
-	    TRACE(("\"%.30s(%.30s)\" <- \"%.30s\" => ",
-		    part1, part2, O2S(valuePtr)));
-	}
+        if (part2 == NULL) {
+            TRACE(("\"%.30s\" <- \"%.30s\" =>", part1, O2S(valuePtr)));
+        } else {
+            TRACE(("\"%.30s(%.30s)\" <- \"%.30s\" => ", part1, part2, O2S(valuePtr)));
+        }
 #endif
-	varPtr = TclObjLookupVar(interp, objPtr, part2,
-	         TCL_LEAVE_ERR_MSG, "set",
-                 /*createPart1*/ 1,
-	         /*createPart2*/ 1, &arrayPtr);
-	if (varPtr == NULL) {
-	    TRACE_APPEND(("ERROR: %.30s\n", O2S(Tcl_GetObjResult(interp))));
-	    result = TCL_ERROR;
-	    goto checkForCatch;
-	}
-	cleanup = ((part2 == NULL)? 2 : 3);
-	pcAdjustment = 1;
-	goto doCallPtrSetVar;
+        varPtr = TclObjLookupVar(interp, objPtr, part2, TCL_LEAVE_ERR_MSG, "set",
+                                 /*createPart1*/ 1,
+                                 /*createPart2*/ 1, &arrayPtr);
+        if (varPtr == NULL) {
+            TRACE_APPEND(("ERROR: %.30s\n", O2S(Tcl_GetObjResult(interp))));
+            result = TCL_ERROR;
+            goto checkForCatch;
+        }
+        cleanup = ((part2 == NULL) ? 2 : 3);
+        pcAdjustment = 1;
+        goto doCallPtrSetVar;
 
     case INST_LAPPEND_ARRAY4:
-	opnd = TclGetUInt4AtPtr(pc+1);
-	pcAdjustment = 5;
-	storeFlags = (TCL_LEAVE_ERR_MSG | TCL_APPEND_VALUE
-		      | TCL_LIST_ELEMENT | TCL_TRACE_READS);
-	goto doStoreArray;
+        opnd = TclGetUInt4AtPtr(pc + 1);
+        pcAdjustment = 5;
+        storeFlags = (TCL_LEAVE_ERR_MSG | TCL_APPEND_VALUE | TCL_LIST_ELEMENT | TCL_TRACE_READS);
+        goto doStoreArray;
 
     case INST_LAPPEND_ARRAY1:
-	opnd = TclGetUInt1AtPtr(pc+1);
-	pcAdjustment = 2;
-	storeFlags = (TCL_LEAVE_ERR_MSG | TCL_APPEND_VALUE
-		      | TCL_LIST_ELEMENT | TCL_TRACE_READS);
-	goto doStoreArray;
+        opnd = TclGetUInt1AtPtr(pc + 1);
+        pcAdjustment = 2;
+        storeFlags = (TCL_LEAVE_ERR_MSG | TCL_APPEND_VALUE | TCL_LIST_ELEMENT | TCL_TRACE_READS);
+        goto doStoreArray;
 
     case INST_APPEND_ARRAY4:
-	opnd = TclGetUInt4AtPtr(pc+1);
-	pcAdjustment = 5;
-	storeFlags = (TCL_LEAVE_ERR_MSG | TCL_APPEND_VALUE);
-	goto doStoreArray;
+        opnd = TclGetUInt4AtPtr(pc + 1);
+        pcAdjustment = 5;
+        storeFlags = (TCL_LEAVE_ERR_MSG | TCL_APPEND_VALUE);
+        goto doStoreArray;
 
     case INST_APPEND_ARRAY1:
-	opnd = TclGetUInt1AtPtr(pc+1);
-	pcAdjustment = 2;
-	storeFlags = (TCL_LEAVE_ERR_MSG | TCL_APPEND_VALUE);
-	goto doStoreArray;
+        opnd = TclGetUInt1AtPtr(pc + 1);
+        pcAdjustment = 2;
+        storeFlags = (TCL_LEAVE_ERR_MSG | TCL_APPEND_VALUE);
+        goto doStoreArray;
 
     case INST_STORE_ARRAY4:
-	opnd = TclGetUInt4AtPtr(pc+1);
-	pcAdjustment = 5;
-	storeFlags = TCL_LEAVE_ERR_MSG;
-	goto doStoreArray;
+        opnd = TclGetUInt4AtPtr(pc + 1);
+        pcAdjustment = 5;
+        storeFlags = TCL_LEAVE_ERR_MSG;
+        goto doStoreArray;
 
     case INST_STORE_ARRAY1:
-	opnd = TclGetUInt1AtPtr(pc+1);
-	pcAdjustment = 2;
-	storeFlags = TCL_LEAVE_ERR_MSG;
+        opnd = TclGetUInt1AtPtr(pc + 1);
+        pcAdjustment = 2;
+        storeFlags = TCL_LEAVE_ERR_MSG;
 
     doStoreArray:
-	valuePtr = stackPtr[stackTop];
-	part2 = TclGetString(stackPtr[stackTop - 1]);
-	arrayPtr = &(varFramePtr->compiledLocals[opnd]);
-	part1 = arrayPtr->name;
-	TRACE(("%u \"%.30s\" <- \"%.30s\" => ",
-		    opnd, part2, O2S(valuePtr)));
-	while (TclIsVarLink(arrayPtr)) {
-	    arrayPtr = arrayPtr->value.linkPtr;
-	}
-	varPtr = TclLookupArrayElement(interp, part1, part2,
-	        TCL_LEAVE_ERR_MSG, "set", 1, 1, arrayPtr);
-	if (varPtr == NULL) {
-	    TRACE_APPEND(("ERROR: %.30s\n", O2S(Tcl_GetObjResult(interp))));
-	    result = TCL_ERROR;
-	    goto checkForCatch;
-	}
-	cleanup = 2;
-	goto doCallPtrSetVar;
+        valuePtr = stackPtr[stackTop];
+        part2 = TclGetString(stackPtr[stackTop - 1]);
+        arrayPtr = &(varFramePtr->compiledLocals[opnd]);
+        part1 = arrayPtr->name;
+        TRACE(("%u \"%.30s\" <- \"%.30s\" => ", opnd, part2, O2S(valuePtr)));
+        while (TclIsVarLink(arrayPtr)) {
+            arrayPtr = arrayPtr->value.linkPtr;
+        }
+        varPtr =
+            TclLookupArrayElement(interp, part1, part2, TCL_LEAVE_ERR_MSG, "set", 1, 1, arrayPtr);
+        if (varPtr == NULL) {
+            TRACE_APPEND(("ERROR: %.30s\n", O2S(Tcl_GetObjResult(interp))));
+            result = TCL_ERROR;
+            goto checkForCatch;
+        }
+        cleanup = 2;
+        goto doCallPtrSetVar;
 
     case INST_LAPPEND_SCALAR4:
-	opnd = TclGetUInt4AtPtr(pc+1);
-	pcAdjustment = 5;
-	storeFlags = (TCL_LEAVE_ERR_MSG | TCL_APPEND_VALUE
-		      | TCL_LIST_ELEMENT | TCL_TRACE_READS);
-	goto doStoreScalar;
+        opnd = TclGetUInt4AtPtr(pc + 1);
+        pcAdjustment = 5;
+        storeFlags = (TCL_LEAVE_ERR_MSG | TCL_APPEND_VALUE | TCL_LIST_ELEMENT | TCL_TRACE_READS);
+        goto doStoreScalar;
 
     case INST_LAPPEND_SCALAR1:
-	opnd = TclGetUInt1AtPtr(pc+1);
-	pcAdjustment = 2;
-	storeFlags = (TCL_LEAVE_ERR_MSG | TCL_APPEND_VALUE
-		      | TCL_LIST_ELEMENT | TCL_TRACE_READS);
-	goto doStoreScalar;
+        opnd = TclGetUInt1AtPtr(pc + 1);
+        pcAdjustment = 2;
+        storeFlags = (TCL_LEAVE_ERR_MSG | TCL_APPEND_VALUE | TCL_LIST_ELEMENT | TCL_TRACE_READS);
+        goto doStoreScalar;
 
     case INST_APPEND_SCALAR4:
-	opnd = TclGetUInt4AtPtr(pc+1);
-	pcAdjustment = 5;
-	storeFlags = (TCL_LEAVE_ERR_MSG | TCL_APPEND_VALUE);
-	goto doStoreScalar;
+        opnd = TclGetUInt4AtPtr(pc + 1);
+        pcAdjustment = 5;
+        storeFlags = (TCL_LEAVE_ERR_MSG | TCL_APPEND_VALUE);
+        goto doStoreScalar;
 
     case INST_APPEND_SCALAR1:
-	opnd = TclGetUInt1AtPtr(pc+1);
-	pcAdjustment = 2;
-	storeFlags = (TCL_LEAVE_ERR_MSG | TCL_APPEND_VALUE);
-	goto doStoreScalar;
+        opnd = TclGetUInt1AtPtr(pc + 1);
+        pcAdjustment = 2;
+        storeFlags = (TCL_LEAVE_ERR_MSG | TCL_APPEND_VALUE);
+        goto doStoreScalar;
 
     case INST_STORE_SCALAR4:
-	opnd = TclGetUInt4AtPtr(pc+1);
-	pcAdjustment = 5;
-	storeFlags = TCL_LEAVE_ERR_MSG;
-	goto doStoreScalar;
+        opnd = TclGetUInt4AtPtr(pc + 1);
+        pcAdjustment = 5;
+        storeFlags = TCL_LEAVE_ERR_MSG;
+        goto doStoreScalar;
 
     case INST_STORE_SCALAR1:
-	opnd = TclGetUInt1AtPtr(pc+1);
-	pcAdjustment = 2;
-	storeFlags = TCL_LEAVE_ERR_MSG;
+        opnd = TclGetUInt1AtPtr(pc + 1);
+        pcAdjustment = 2;
+        storeFlags = TCL_LEAVE_ERR_MSG;
 
     doStoreScalar:
-	valuePtr = stackPtr[stackTop];
-	varPtr = &(varFramePtr->compiledLocals[opnd]);
-	part1 = varPtr->name;
-	TRACE(("%u <- \"%.30s\" => ", opnd, O2S(valuePtr)));
-	while (TclIsVarLink(varPtr)) {
-	    varPtr = varPtr->value.linkPtr;
-	}
-	cleanup = 1;
-	arrayPtr = NULL;
-	part2 = NULL;
+        valuePtr = stackPtr[stackTop];
+        varPtr = &(varFramePtr->compiledLocals[opnd]);
+        part1 = varPtr->name;
+        TRACE(("%u <- \"%.30s\" => ", opnd, O2S(valuePtr)));
+        while (TclIsVarLink(varPtr)) {
+            varPtr = varPtr->value.linkPtr;
+        }
+        cleanup = 1;
+        arrayPtr = NULL;
+        part2 = NULL;
 
     doCallPtrSetVar:
-	if ((storeFlags == TCL_LEAVE_ERR_MSG)
-	        && !((varPtr->flags & VAR_IN_HASHTABLE)
-		        && (varPtr->hPtr == NULL))
-	        && (varPtr->tracePtr == NULL)
-	        && (TclIsVarScalar(varPtr)
-		        || TclIsVarUndefined(varPtr))
-	        && ((arrayPtr == NULL)
-		        || (arrayPtr->tracePtr == NULL))) {
-	    /*
+        if ((storeFlags == TCL_LEAVE_ERR_MSG) &&
+            !((varPtr->flags & VAR_IN_HASHTABLE) && (varPtr->hPtr == NULL)) &&
+            (varPtr->tracePtr == NULL) && (TclIsVarScalar(varPtr) || TclIsVarUndefined(varPtr)) &&
+            ((arrayPtr == NULL) || (arrayPtr->tracePtr == NULL))) {
+            /*
 	     * No traces, no errors, plain 'set': we can safely inline.
 	     * The value *will* be set to what's requested, so that
 	     * the stack top remains pointing to the same Tcl_Obj.
 	     */
-	    valuePtr = varPtr->value.objPtr;
-	    objResultPtr = stackPtr[stackTop];
-	    if (valuePtr != objResultPtr) {
-		if (valuePtr != NULL) {
-		    TclDecrRefCount(valuePtr);
-		} else {
-		    TclSetVarScalar(varPtr);
-		    TclClearVarUndefined(varPtr);
-		}
-		varPtr->value.objPtr = objResultPtr;
-		Tcl_IncrRefCount(objResultPtr);
-	    }
+            valuePtr = varPtr->value.objPtr;
+            objResultPtr = stackPtr[stackTop];
+            if (valuePtr != objResultPtr) {
+                if (valuePtr != NULL) {
+                    TclDecrRefCount(valuePtr);
+                } else {
+                    TclSetVarScalar(varPtr);
+                    TclClearVarUndefined(varPtr);
+                }
+                varPtr->value.objPtr = objResultPtr;
+                Tcl_IncrRefCount(objResultPtr);
+            }
 #ifndef TCL_COMPILE_DEBUG
-	    if (*(pc+pcAdjustment) == INST_POP) {
-		NEXT_INST_V((pcAdjustment+1), cleanup, 0);
-	    }
+            if (*(pc + pcAdjustment) == INST_POP) {
+                NEXT_INST_V((pcAdjustment + 1), cleanup, 0);
+            }
 #else
-	TRACE_APPEND(("%.30s\n", O2S(objResultPtr)));
+            TRACE_APPEND(("%.30s\n", O2S(objResultPtr)));
 #endif
-	    NEXT_INST_V(pcAdjustment, cleanup, 1);
-	} else {
-	    DECACHE_STACK_INFO();
-	    objResultPtr = TclPtrSetVar(interp, varPtr, arrayPtr,
-	            part1, part2, valuePtr, storeFlags);
-	    CACHE_STACK_INFO();
-	    if (objResultPtr == NULL) {
-		TRACE_APPEND(("ERROR: %.30s\n", O2S(Tcl_GetObjResult(interp))));
-		result = TCL_ERROR;
-		goto checkForCatch;
-	    }
-	}
+            NEXT_INST_V(pcAdjustment, cleanup, 1);
+        } else {
+            DECACHE_STACK_INFO();
+            objResultPtr =
+                TclPtrSetVar(interp, varPtr, arrayPtr, part1, part2, valuePtr, storeFlags);
+            CACHE_STACK_INFO();
+            if (objResultPtr == NULL) {
+                TRACE_APPEND(("ERROR: %.30s\n", O2S(Tcl_GetObjResult(interp))));
+                result = TCL_ERROR;
+                goto checkForCatch;
+            }
+        }
 #ifndef TCL_COMPILE_DEBUG
-	if (*(pc+pcAdjustment) == INST_POP) {
-	    NEXT_INST_V((pcAdjustment+1), cleanup, 0);
-	}
+        if (*(pc + pcAdjustment) == INST_POP) {
+            NEXT_INST_V((pcAdjustment + 1), cleanup, 0);
+        }
 #endif
-	TRACE_APPEND(("%.30s\n", O2S(objResultPtr)));
-	NEXT_INST_V(pcAdjustment, cleanup, 1);
+        TRACE_APPEND(("%.30s\n", O2S(objResultPtr)));
+        NEXT_INST_V(pcAdjustment, cleanup, 1);
 
-
-    /*
+        /*
      *     End of INST_STORE and related instructions.
      * ---------------------------------------------------------
      */
 
-    /*
+        /*
      * ---------------------------------------------------------
      *     Start of INST_INCR instructions.
      *
@@ -1898,770 +1855,737 @@ TclExecuteByteCode(Tcl_Interp * interp, ByteCode * codePtr)
     case INST_INCR_ARRAY_STK:
     case INST_INCR_SCALAR_STK:
     case INST_INCR_STK:
-	opnd = TclGetUInt1AtPtr(pc+1);
-	valuePtr = stackPtr[stackTop];
-	if (valuePtr->typePtr == &tclIntType) {
-	    i = valuePtr->internalRep.longValue;
-	} else if (valuePtr->typePtr == &tclWideIntType) {
-	    TclGetLongFromWide(i,valuePtr);
-	} else {
-	    REQUIRE_WIDE_OR_INT(result, valuePtr, i, w);
-	    if (result != TCL_OK) {
-		TRACE_WITH_OBJ(("%u (by %s) => ERROR converting increment amount to int: ",
-		        opnd, O2S(valuePtr)), Tcl_GetObjResult(interp));
-		DECACHE_STACK_INFO();
-		Tcl_AddErrorInfo(interp, "\n    (reading increment)");
-		CACHE_STACK_INFO();
-		goto checkForCatch;
-	    }
-	    FORCE_LONG(valuePtr, i, w);
-	}
-	stackTop--;
-	TclDecrRefCount(valuePtr);
-	switch (*pc) {
-	    case INST_INCR_SCALAR1:
-		pcAdjustment = 2;
-		goto doIncrScalar;
-	    case INST_INCR_ARRAY1:
-		pcAdjustment = 2;
-		goto doIncrArray;
-	    default:
-		pcAdjustment = 1;
-		goto doIncrStk;
-	}
+        opnd = TclGetUInt1AtPtr(pc + 1);
+        valuePtr = stackPtr[stackTop];
+        if (valuePtr->typePtr == &tclIntType) {
+            i = valuePtr->internalRep.longValue;
+        } else if (valuePtr->typePtr == &tclWideIntType) {
+            TclGetLongFromWide(i, valuePtr);
+        } else {
+            REQUIRE_WIDE_OR_INT(result, valuePtr, i, w);
+            if (result != TCL_OK) {
+                TRACE_WITH_OBJ(("%u (by %s) => ERROR converting increment amount to int: ", opnd,
+                                O2S(valuePtr)),
+                               Tcl_GetObjResult(interp));
+                DECACHE_STACK_INFO();
+                Tcl_AddErrorInfo(interp, "\n    (reading increment)");
+                CACHE_STACK_INFO();
+                goto checkForCatch;
+            }
+            FORCE_LONG(valuePtr, i, w);
+        }
+        stackTop--;
+        TclDecrRefCount(valuePtr);
+        switch (*pc) {
+        case INST_INCR_SCALAR1:
+            pcAdjustment = 2;
+            goto doIncrScalar;
+        case INST_INCR_ARRAY1:
+            pcAdjustment = 2;
+            goto doIncrArray;
+        default:
+            pcAdjustment = 1;
+            goto doIncrStk;
+        }
 
     case INST_INCR_ARRAY_STK_IMM:
     case INST_INCR_SCALAR_STK_IMM:
     case INST_INCR_STK_IMM:
-	i = TclGetInt1AtPtr(pc+1);
-	pcAdjustment = 2;
+        i = TclGetInt1AtPtr(pc + 1);
+        pcAdjustment = 2;
 
     doIncrStk:
-	if ((*pc == INST_INCR_ARRAY_STK_IMM)
-	        || (*pc == INST_INCR_ARRAY_STK)) {
-	    part2 = TclGetString(stackPtr[stackTop]);
-	    objPtr = stackPtr[stackTop - 1];
-	    TRACE(("\"%.30s(%.30s)\" (by %ld) => ",
-		    O2S(objPtr), part2, i));
-	} else {
-	    part2 = NULL;
-	    objPtr = stackPtr[stackTop];
-	    TRACE(("\"%.30s\" (by %ld) => ", O2S(objPtr), i));
-	}
-	part1 = TclGetString(objPtr);
+        if ((*pc == INST_INCR_ARRAY_STK_IMM) || (*pc == INST_INCR_ARRAY_STK)) {
+            part2 = TclGetString(stackPtr[stackTop]);
+            objPtr = stackPtr[stackTop - 1];
+            TRACE(("\"%.30s(%.30s)\" (by %ld) => ", O2S(objPtr), part2, i));
+        } else {
+            part2 = NULL;
+            objPtr = stackPtr[stackTop];
+            TRACE(("\"%.30s\" (by %ld) => ", O2S(objPtr), i));
+        }
+        part1 = TclGetString(objPtr);
 
-	varPtr = TclObjLookupVar(interp, objPtr, part2,
-	        TCL_LEAVE_ERR_MSG, "read", 0, 1, &arrayPtr);
-	if (varPtr == NULL) {
-	    DECACHE_STACK_INFO();
-	    Tcl_AddObjErrorInfo(interp,
-	            "\n    (reading value of variable to increment)", -1);
-	    CACHE_STACK_INFO();
-	    TRACE_APPEND(("ERROR: %.30s\n", O2S(Tcl_GetObjResult(interp))));
-	    result = TCL_ERROR;
-	    goto checkForCatch;
-	}
-	cleanup = ((part2 == NULL)? 1 : 2);
-	goto doIncrVar;
+        varPtr = TclObjLookupVar(interp, objPtr, part2, TCL_LEAVE_ERR_MSG, "read", 0, 1, &arrayPtr);
+        if (varPtr == NULL) {
+            DECACHE_STACK_INFO();
+            Tcl_AddObjErrorInfo(interp, "\n    (reading value of variable to increment)", -1);
+            CACHE_STACK_INFO();
+            TRACE_APPEND(("ERROR: %.30s\n", O2S(Tcl_GetObjResult(interp))));
+            result = TCL_ERROR;
+            goto checkForCatch;
+        }
+        cleanup = ((part2 == NULL) ? 1 : 2);
+        goto doIncrVar;
 
     case INST_INCR_ARRAY1_IMM:
-	opnd = TclGetUInt1AtPtr(pc+1);
-	i = TclGetInt1AtPtr(pc+2);
-	pcAdjustment = 3;
+        opnd = TclGetUInt1AtPtr(pc + 1);
+        i = TclGetInt1AtPtr(pc + 2);
+        pcAdjustment = 3;
 
     doIncrArray:
-	part2 = TclGetString(stackPtr[stackTop]);
-	arrayPtr = &(varFramePtr->compiledLocals[opnd]);
-	part1 = arrayPtr->name;
-	while (TclIsVarLink(arrayPtr)) {
-	    arrayPtr = arrayPtr->value.linkPtr;
-	}
-	TRACE(("%u \"%.30s\" (by %ld) => ",
-		    opnd, part2, i));
-	varPtr = TclLookupArrayElement(interp, part1, part2,
-	        TCL_LEAVE_ERR_MSG, "read", 0, 1, arrayPtr);
-	if (varPtr == NULL) {
-	    TRACE_APPEND(("ERROR: %.30s\n", O2S(Tcl_GetObjResult(interp))));
-	    result = TCL_ERROR;
-	    goto checkForCatch;
-	}
-	cleanup = 1;
-	goto doIncrVar;
+        part2 = TclGetString(stackPtr[stackTop]);
+        arrayPtr = &(varFramePtr->compiledLocals[opnd]);
+        part1 = arrayPtr->name;
+        while (TclIsVarLink(arrayPtr)) {
+            arrayPtr = arrayPtr->value.linkPtr;
+        }
+        TRACE(("%u \"%.30s\" (by %ld) => ", opnd, part2, i));
+        varPtr =
+            TclLookupArrayElement(interp, part1, part2, TCL_LEAVE_ERR_MSG, "read", 0, 1, arrayPtr);
+        if (varPtr == NULL) {
+            TRACE_APPEND(("ERROR: %.30s\n", O2S(Tcl_GetObjResult(interp))));
+            result = TCL_ERROR;
+            goto checkForCatch;
+        }
+        cleanup = 1;
+        goto doIncrVar;
 
     case INST_INCR_SCALAR1_IMM:
-	opnd = TclGetUInt1AtPtr(pc+1);
-	i = TclGetInt1AtPtr(pc+2);
-	pcAdjustment = 3;
+        opnd = TclGetUInt1AtPtr(pc + 1);
+        i = TclGetInt1AtPtr(pc + 2);
+        pcAdjustment = 3;
 
     doIncrScalar:
-	varPtr = &(varFramePtr->compiledLocals[opnd]);
-	part1 = varPtr->name;
-	while (TclIsVarLink(varPtr)) {
-	    varPtr = varPtr->value.linkPtr;
-	}
-	arrayPtr = NULL;
-	part2 = NULL;
-	cleanup = 0;
-	TRACE(("%u %ld => ", opnd, i));
-
+        varPtr = &(varFramePtr->compiledLocals[opnd]);
+        part1 = varPtr->name;
+        while (TclIsVarLink(varPtr)) {
+            varPtr = varPtr->value.linkPtr;
+        }
+        arrayPtr = NULL;
+        part2 = NULL;
+        cleanup = 0;
+        TRACE(("%u %ld => ", opnd, i));
 
     doIncrVar:
-	objPtr = varPtr->value.objPtr;
-	if (TclIsVarScalar(varPtr)
-	        && !TclIsVarUndefined(varPtr)
-	        && (varPtr->tracePtr == NULL)
-	        && ((arrayPtr == NULL)
-		        || (arrayPtr->tracePtr == NULL))
-	        && (objPtr->typePtr == &tclIntType)) {
-	    /*
+        objPtr = varPtr->value.objPtr;
+        if (TclIsVarScalar(varPtr) && !TclIsVarUndefined(varPtr) && (varPtr->tracePtr == NULL) &&
+            ((arrayPtr == NULL) || (arrayPtr->tracePtr == NULL)) &&
+            (objPtr->typePtr == &tclIntType)) {
+            /*
 	     * No errors, no traces, the variable already has an
 	     * integer value: inline processing.
 	     */
 
-	    i += objPtr->internalRep.longValue;
-	    if (Tcl_IsShared(objPtr)) {
-		objResultPtr = Tcl_NewLongObj(i);
-		TclDecrRefCount(objPtr);
-		Tcl_IncrRefCount(objResultPtr);
-		varPtr->value.objPtr = objResultPtr;
-	    } else {
-		Tcl_SetLongObj(objPtr, i);
-		objResultPtr = objPtr;
-	    }
-	    TRACE_APPEND(("%.30s\n", O2S(objResultPtr)));
-	} else {
-	    DECACHE_STACK_INFO();
-	    objResultPtr = TclPtrIncrVar(interp, varPtr, arrayPtr, part1,
-                    part2, i, TCL_LEAVE_ERR_MSG);
-	    CACHE_STACK_INFO();
-	    if (objResultPtr == NULL) {
-		TRACE_APPEND(("ERROR: %.30s\n", O2S(Tcl_GetObjResult(interp))));
-		result = TCL_ERROR;
-		goto checkForCatch;
-	    }
-	}
-	TRACE_APPEND(("%.30s\n", O2S(objResultPtr)));
+            i += objPtr->internalRep.longValue;
+            if (Tcl_IsShared(objPtr)) {
+                objResultPtr = Tcl_NewLongObj(i);
+                TclDecrRefCount(objPtr);
+                Tcl_IncrRefCount(objResultPtr);
+                varPtr->value.objPtr = objResultPtr;
+            } else {
+                Tcl_SetLongObj(objPtr, i);
+                objResultPtr = objPtr;
+            }
+            TRACE_APPEND(("%.30s\n", O2S(objResultPtr)));
+        } else {
+            DECACHE_STACK_INFO();
+            objResultPtr =
+                TclPtrIncrVar(interp, varPtr, arrayPtr, part1, part2, i, TCL_LEAVE_ERR_MSG);
+            CACHE_STACK_INFO();
+            if (objResultPtr == NULL) {
+                TRACE_APPEND(("ERROR: %.30s\n", O2S(Tcl_GetObjResult(interp))));
+                result = TCL_ERROR;
+                goto checkForCatch;
+            }
+        }
+        TRACE_APPEND(("%.30s\n", O2S(objResultPtr)));
 #ifndef TCL_COMPILE_DEBUG
-	if (*(pc+pcAdjustment) == INST_POP) {
-	    NEXT_INST_V((pcAdjustment+1), cleanup, 0);
-	}
+        if (*(pc + pcAdjustment) == INST_POP) {
+            NEXT_INST_V((pcAdjustment + 1), cleanup, 0);
+        }
 #endif
-	NEXT_INST_V(pcAdjustment, cleanup, 1);
+        NEXT_INST_V(pcAdjustment, cleanup, 1);
 
-    /*
+        /*
      *     End of INST_INCR instructions.
      * ---------------------------------------------------------
      */
 
-
     case INST_JUMP1:
-	opnd = TclGetInt1AtPtr(pc+1);
-	TRACE(("%d => new pc %u\n", opnd,
-	        (unsigned int)(pc + opnd - codePtr->codeStart)));
-	NEXT_INST_F(opnd, 0, 0);
+        opnd = TclGetInt1AtPtr(pc + 1);
+        TRACE(("%d => new pc %u\n", opnd, (unsigned int)(pc + opnd - codePtr->codeStart)));
+        NEXT_INST_F(opnd, 0, 0);
 
     case INST_JUMP4:
-	opnd = TclGetInt4AtPtr(pc+1);
-	TRACE(("%d => new pc %u\n", opnd,
-	        (unsigned int)(pc + opnd - codePtr->codeStart)));
-	NEXT_INST_F(opnd, 0, 0);
+        opnd = TclGetInt4AtPtr(pc + 1);
+        TRACE(("%d => new pc %u\n", opnd, (unsigned int)(pc + opnd - codePtr->codeStart)));
+        NEXT_INST_F(opnd, 0, 0);
 
     case INST_JUMP_FALSE4:
-	opnd = 5;                             /* TRUE */
-	pcAdjustment = TclGetInt4AtPtr(pc+1); /* FALSE */
-	goto doJumpTrue;
+        opnd = 5;                               /* TRUE */
+        pcAdjustment = TclGetInt4AtPtr(pc + 1); /* FALSE */
+        goto doJumpTrue;
 
     case INST_JUMP_TRUE4:
-	opnd = TclGetInt4AtPtr(pc+1);         /* TRUE */
-	pcAdjustment = 5;                     /* FALSE */
-	goto doJumpTrue;
+        opnd = TclGetInt4AtPtr(pc + 1); /* TRUE */
+        pcAdjustment = 5;               /* FALSE */
+        goto doJumpTrue;
 
     case INST_JUMP_FALSE1:
-	opnd = 2;                             /* TRUE */
-	pcAdjustment = TclGetInt1AtPtr(pc+1); /* FALSE */
-	goto doJumpTrue;
+        opnd = 2;                               /* TRUE */
+        pcAdjustment = TclGetInt1AtPtr(pc + 1); /* FALSE */
+        goto doJumpTrue;
 
     case INST_JUMP_TRUE1:
-	opnd = TclGetInt1AtPtr(pc+1);          /* TRUE */
-	pcAdjustment = 2;                      /* FALSE */
+        opnd = TclGetInt1AtPtr(pc + 1); /* TRUE */
+        pcAdjustment = 2;               /* FALSE */
 
-    doJumpTrue:
-	{
-	    int b;
+    doJumpTrue: {
+        int b;
 
-	    valuePtr = stackPtr[stackTop];
-	    if (valuePtr->typePtr == &tclIntType) {
-		b = (valuePtr->internalRep.longValue != 0);
-	    } else if (valuePtr->typePtr == &tclDoubleType) {
-		b = (valuePtr->internalRep.doubleValue != 0.0);
-	    } else if (valuePtr->typePtr == &tclWideIntType) {
-		TclGetWide(w,valuePtr);
-		b = (w != W0);
-	    } else {
-		result = Tcl_GetBooleanFromObj(interp, valuePtr, &b);
-		if (result != TCL_OK) {
-		    TRACE_WITH_OBJ(("%d => ERROR: ", opnd), Tcl_GetObjResult(interp));
-		    goto checkForCatch;
-		}
-	    }
+        valuePtr = stackPtr[stackTop];
+        if (valuePtr->typePtr == &tclIntType) {
+            b = (valuePtr->internalRep.longValue != 0);
+        } else if (valuePtr->typePtr == &tclDoubleType) {
+            b = (valuePtr->internalRep.doubleValue != 0.0);
+        } else if (valuePtr->typePtr == &tclWideIntType) {
+            TclGetWide(w, valuePtr);
+            b = (w != W0);
+        } else {
+            result = Tcl_GetBooleanFromObj(interp, valuePtr, &b);
+            if (result != TCL_OK) {
+                TRACE_WITH_OBJ(("%d => ERROR: ", opnd), Tcl_GetObjResult(interp));
+                goto checkForCatch;
+            }
+        }
 #ifndef TCL_COMPILE_DEBUG
-	    NEXT_INST_F((b? opnd : pcAdjustment), 1, 0);
+        NEXT_INST_F((b ? opnd : pcAdjustment), 1, 0);
 #else
-	    if (b) {
-		if ((*pc == INST_JUMP_TRUE1) || (*pc == INST_JUMP_TRUE1)) {
-		    TRACE(("%d => %.20s true, new pc %u\n", opnd, O2S(valuePtr),
-		            (unsigned int)(pc+opnd - codePtr->codeStart)));
-		} else {
-		    TRACE(("%d => %.20s true\n", pcAdjustment, O2S(valuePtr)));
-		}
-		NEXT_INST_F(opnd, 1, 0);
-	    } else {
-		if ((*pc == INST_JUMP_TRUE1) || (*pc == INST_JUMP_TRUE1)) {
-		    TRACE(("%d => %.20s false\n", opnd, O2S(valuePtr)));
-		} else {
-		    opnd = pcAdjustment;
-		    TRACE(("%d => %.20s false, new pc %u\n", opnd, O2S(valuePtr),
-		            (unsigned int)(pc + opnd - codePtr->codeStart)));
-		}
-		NEXT_INST_F(pcAdjustment, 1, 0);
-	    }
+        if (b) {
+            if ((*pc == INST_JUMP_TRUE1) || (*pc == INST_JUMP_TRUE1)) {
+                TRACE(("%d => %.20s true, new pc %u\n", opnd, O2S(valuePtr),
+                       (unsigned int)(pc + opnd - codePtr->codeStart)));
+            } else {
+                TRACE(("%d => %.20s true\n", pcAdjustment, O2S(valuePtr)));
+            }
+            NEXT_INST_F(opnd, 1, 0);
+        } else {
+            if ((*pc == INST_JUMP_TRUE1) || (*pc == INST_JUMP_TRUE1)) {
+                TRACE(("%d => %.20s false\n", opnd, O2S(valuePtr)));
+            } else {
+                opnd = pcAdjustment;
+                TRACE(("%d => %.20s false, new pc %u\n", opnd, O2S(valuePtr),
+                       (unsigned int)(pc + opnd - codePtr->codeStart)));
+            }
+            NEXT_INST_F(pcAdjustment, 1, 0);
+        }
 #endif
-	}
+    }
 
     case INST_LOR:
-    case INST_LAND:
-    {
-	/*
+    case INST_LAND: {
+        /*
 	 * Operands must be boolean or numeric. No int->double
 	 * conversions are performed.
 	 */
 
-	int i1, i2;
-	int iResult;
-	char *s;
-	Tcl_ObjType *t1Ptr, *t2Ptr;
+        int i1, i2;
+        int iResult;
+        char *s;
+        Tcl_ObjType *t1Ptr, *t2Ptr;
 
-	value2Ptr = stackPtr[stackTop];
-	valuePtr  = stackPtr[stackTop - 1];;
-	t1Ptr = valuePtr->typePtr;
-	t2Ptr = value2Ptr->typePtr;
+        value2Ptr = stackPtr[stackTop];
+        valuePtr = stackPtr[stackTop - 1];
+        ;
+        t1Ptr = valuePtr->typePtr;
+        t2Ptr = value2Ptr->typePtr;
 
-	if ((t1Ptr == &tclIntType) || (t1Ptr == &tclBooleanType)) {
-	    i1 = (valuePtr->internalRep.longValue != 0);
-	} else if (t1Ptr == &tclWideIntType) {
-	    TclGetWide(w,valuePtr);
-	    i1 = (w != W0);
-	} else if (t1Ptr == &tclDoubleType) {
-	    i1 = (valuePtr->internalRep.doubleValue != 0.0);
-	} else {
-	    s = Tcl_GetStringFromObj(valuePtr, &length);
-	    if (TclLooksLikeInt(s, length)) {
-		GET_WIDE_OR_INT(result, valuePtr, i, w);
-		if (valuePtr->typePtr == &tclIntType) {
-		    i1 = (i != 0);
-		} else {
-		    i1 = (w != W0);
-		}
-	    } else {
-		result = Tcl_GetBooleanFromObj((Tcl_Interp *) NULL,
-					       valuePtr, &i1);
-		i1 = (i1 != 0);
-	    }
-	    if (result != TCL_OK) {
-		TRACE(("\"%.20s\" => ILLEGAL TYPE %s \n", O2S(valuePtr),
-		        (t1Ptr? t1Ptr->name : "null")));
-		DECACHE_STACK_INFO();
-		IllegalExprOperandType(interp, pc, valuePtr);
-		CACHE_STACK_INFO();
-		goto checkForCatch;
-	    }
-	}
+        if ((t1Ptr == &tclIntType) || (t1Ptr == &tclBooleanType)) {
+            i1 = (valuePtr->internalRep.longValue != 0);
+        } else if (t1Ptr == &tclWideIntType) {
+            TclGetWide(w, valuePtr);
+            i1 = (w != W0);
+        } else if (t1Ptr == &tclDoubleType) {
+            i1 = (valuePtr->internalRep.doubleValue != 0.0);
+        } else {
+            s = Tcl_GetStringFromObj(valuePtr, &length);
+            if (TclLooksLikeInt(s, length)) {
+                GET_WIDE_OR_INT(result, valuePtr, i, w);
+                if (valuePtr->typePtr == &tclIntType) {
+                    i1 = (i != 0);
+                } else {
+                    i1 = (w != W0);
+                }
+            } else {
+                result = Tcl_GetBooleanFromObj((Tcl_Interp *)NULL, valuePtr, &i1);
+                i1 = (i1 != 0);
+            }
+            if (result != TCL_OK) {
+                TRACE(("\"%.20s\" => ILLEGAL TYPE %s \n", O2S(valuePtr),
+                       (t1Ptr ? t1Ptr->name : "null")));
+                DECACHE_STACK_INFO();
+                IllegalExprOperandType(interp, pc, valuePtr);
+                CACHE_STACK_INFO();
+                goto checkForCatch;
+            }
+        }
 
-	if ((t2Ptr == &tclIntType) || (t2Ptr == &tclBooleanType)) {
-	    i2 = (value2Ptr->internalRep.longValue != 0);
-	} else if (t2Ptr == &tclWideIntType) {
-	    TclGetWide(w,value2Ptr);
-	    i2 = (w != W0);
-	} else if (t2Ptr == &tclDoubleType) {
-	    i2 = (value2Ptr->internalRep.doubleValue != 0.0);
-	} else {
-	    s = Tcl_GetStringFromObj(value2Ptr, &length);
-	    if (TclLooksLikeInt(s, length)) {
-		GET_WIDE_OR_INT(result, value2Ptr, i, w);
-		if (value2Ptr->typePtr == &tclIntType) {
-		    i2 = (i != 0);
-		} else {
-		    i2 = (w != W0);
-		}
-	    } else {
-		result = Tcl_GetBooleanFromObj((Tcl_Interp *) NULL, value2Ptr, &i2);
-	    }
-	    if (result != TCL_OK) {
-		TRACE(("\"%.20s\" => ILLEGAL TYPE %s \n", O2S(value2Ptr),
-		        (t2Ptr? t2Ptr->name : "null")));
-		DECACHE_STACK_INFO();
-		IllegalExprOperandType(interp, pc, value2Ptr);
-		CACHE_STACK_INFO();
-		goto checkForCatch;
-	    }
-	}
+        if ((t2Ptr == &tclIntType) || (t2Ptr == &tclBooleanType)) {
+            i2 = (value2Ptr->internalRep.longValue != 0);
+        } else if (t2Ptr == &tclWideIntType) {
+            TclGetWide(w, value2Ptr);
+            i2 = (w != W0);
+        } else if (t2Ptr == &tclDoubleType) {
+            i2 = (value2Ptr->internalRep.doubleValue != 0.0);
+        } else {
+            s = Tcl_GetStringFromObj(value2Ptr, &length);
+            if (TclLooksLikeInt(s, length)) {
+                GET_WIDE_OR_INT(result, value2Ptr, i, w);
+                if (value2Ptr->typePtr == &tclIntType) {
+                    i2 = (i != 0);
+                } else {
+                    i2 = (w != W0);
+                }
+            } else {
+                result = Tcl_GetBooleanFromObj((Tcl_Interp *)NULL, value2Ptr, &i2);
+            }
+            if (result != TCL_OK) {
+                TRACE(("\"%.20s\" => ILLEGAL TYPE %s \n", O2S(value2Ptr),
+                       (t2Ptr ? t2Ptr->name : "null")));
+                DECACHE_STACK_INFO();
+                IllegalExprOperandType(interp, pc, value2Ptr);
+                CACHE_STACK_INFO();
+                goto checkForCatch;
+            }
+        }
 
-	/*
+        /*
 	 * Reuse the valuePtr object already on stack if possible.
 	 */
 
-	if (*pc == INST_LOR) {
-	    iResult = (i1 || i2);
-	} else {
-	    iResult = (i1 && i2);
-	}
-	if (Tcl_IsShared(valuePtr)) {
-	    objResultPtr = Tcl_NewLongObj(iResult);
-	    TRACE(("%.20s %.20s => %d\n", O2S(valuePtr), O2S(value2Ptr), iResult));
-	    NEXT_INST_F(1, 2, 1);
-	} else {	/* reuse the valuePtr object */
-	    TRACE(("%.20s %.20s => %d\n", O2S(valuePtr), O2S(value2Ptr), iResult));
-	    Tcl_SetLongObj(valuePtr, iResult);
-	    NEXT_INST_F(1, 1, 0);
-	}
+        if (*pc == INST_LOR) {
+            iResult = (i1 || i2);
+        } else {
+            iResult = (i1 && i2);
+        }
+        if (Tcl_IsShared(valuePtr)) {
+            objResultPtr = Tcl_NewLongObj(iResult);
+            TRACE(("%.20s %.20s => %d\n", O2S(valuePtr), O2S(value2Ptr), iResult));
+            NEXT_INST_F(1, 2, 1);
+        } else { /* reuse the valuePtr object */
+            TRACE(("%.20s %.20s => %d\n", O2S(valuePtr), O2S(value2Ptr), iResult));
+            Tcl_SetLongObj(valuePtr, iResult);
+            NEXT_INST_F(1, 1, 0);
+        }
     }
 
-    /*
+        /*
      * ---------------------------------------------------------
      *     Start of INST_LIST and related instructions.
      */
 
     case INST_LIST:
-	/*
+        /*
 	 * Pop the opnd (objc) top stack elements into a new list obj
 	 * and then decrement their ref counts.
 	 */
 
-	opnd = TclGetUInt4AtPtr(pc+1);
-	objResultPtr = Tcl_NewListObj(opnd, &(stackPtr[stackTop - (opnd-1)]));
-	TRACE_WITH_OBJ(("%u => ", opnd), objResultPtr);
-	NEXT_INST_V(5, opnd, 1);
+        opnd = TclGetUInt4AtPtr(pc + 1);
+        objResultPtr = Tcl_NewListObj(opnd, &(stackPtr[stackTop - (opnd - 1)]));
+        TRACE_WITH_OBJ(("%u => ", opnd), objResultPtr);
+        NEXT_INST_V(5, opnd, 1);
 
     case INST_LIST_LENGTH:
-	valuePtr = stackPtr[stackTop];
+        valuePtr = stackPtr[stackTop];
 
-	result = Tcl_ListObjLength(interp, valuePtr, &length);
-	if (result != TCL_OK) {
-	    TRACE_WITH_OBJ(("%.30s => ERROR: ", O2S(valuePtr)),
-	            Tcl_GetObjResult(interp));
-	    goto checkForCatch;
-	}
-	objResultPtr = Tcl_NewIntObj(length);
-	TRACE(("%.20s => %d\n", O2S(valuePtr), length));
-	NEXT_INST_F(1, 1, 1);
+        result = Tcl_ListObjLength(interp, valuePtr, &length);
+        if (result != TCL_OK) {
+            TRACE_WITH_OBJ(("%.30s => ERROR: ", O2S(valuePtr)), Tcl_GetObjResult(interp));
+            goto checkForCatch;
+        }
+        objResultPtr = Tcl_NewIntObj(length);
+        TRACE(("%.20s => %d\n", O2S(valuePtr), length));
+        NEXT_INST_F(1, 1, 1);
 
     case INST_LIST_INDEX:
-	/*** lindex with objc == 3 ***/
+        /*** lindex with objc == 3 ***/
 
-	/*
+        /*
 	 * Pop the two operands
 	 */
-	value2Ptr = stackPtr[stackTop];
-	valuePtr  = stackPtr[stackTop- 1];
+        value2Ptr = stackPtr[stackTop];
+        valuePtr = stackPtr[stackTop - 1];
 
-	/*
+        /*
 	 * Extract the desired list element
 	 */
-	objResultPtr = TclLindexList(interp, valuePtr, value2Ptr);
-	if (objResultPtr == NULL) {
-	    TRACE_WITH_OBJ(("%.30s %.30s => ERROR: ", O2S(valuePtr), O2S(value2Ptr)),
-	            Tcl_GetObjResult(interp));
-	    result = TCL_ERROR;
-	    goto checkForCatch;
-	}
+        objResultPtr = TclLindexList(interp, valuePtr, value2Ptr);
+        if (objResultPtr == NULL) {
+            TRACE_WITH_OBJ(("%.30s %.30s => ERROR: ", O2S(valuePtr), O2S(value2Ptr)),
+                           Tcl_GetObjResult(interp));
+            result = TCL_ERROR;
+            goto checkForCatch;
+        }
 
-	/*
+        /*
 	 * Stash the list element on the stack
 	 */
-	TRACE(("%.20s %.20s => %s\n",
-	        O2S(valuePtr), O2S(value2Ptr), O2S(objResultPtr)));
-	NEXT_INST_F(1, 2, -1); /* already has the correct refCount */
+        TRACE(("%.20s %.20s => %s\n", O2S(valuePtr), O2S(value2Ptr), O2S(objResultPtr)));
+        NEXT_INST_F(1, 2, -1); /* already has the correct refCount */
 
-    case INST_LIST_INDEX_MULTI:
-    {
-	/*
+    case INST_LIST_INDEX_MULTI: {
+        /*
 	 * 'lindex' with multiple index args:
 	 *
 	 * Determine the count of index args.
 	 */
 
-	int numIdx;
+        int numIdx;
 
-	opnd = TclGetUInt4AtPtr(pc+1);
-	numIdx = opnd-1;
+        opnd = TclGetUInt4AtPtr(pc + 1);
+        numIdx = opnd - 1;
 
-	/*
+        /*
 	 * Do the 'lindex' operation.
 	 */
-	objResultPtr = TclLindexFlat(interp, stackPtr[stackTop - numIdx],
-	        numIdx, stackPtr + stackTop - numIdx + 1);
+        objResultPtr = TclLindexFlat(interp, stackPtr[stackTop - numIdx], numIdx,
+                                     stackPtr + stackTop - numIdx + 1);
 
-	/*
+        /*
 	 * Check for errors
 	 */
-	if (objResultPtr == NULL) {
-	    TRACE_WITH_OBJ(("%d => ERROR: ", opnd), Tcl_GetObjResult(interp));
-	    result = TCL_ERROR;
-	    goto checkForCatch;
-	}
+        if (objResultPtr == NULL) {
+            TRACE_WITH_OBJ(("%d => ERROR: ", opnd), Tcl_GetObjResult(interp));
+            result = TCL_ERROR;
+            goto checkForCatch;
+        }
 
-	/*
+        /*
 	 * Set result
 	 */
-	TRACE(("%d => %s\n", opnd, O2S(objResultPtr)));
-	NEXT_INST_V(5, opnd, -1);
+        TRACE(("%d => %s\n", opnd, O2S(objResultPtr)));
+        NEXT_INST_V(5, opnd, -1);
     }
 
-    case INST_LSET_FLAT:
-    {
-	/*
+    case INST_LSET_FLAT: {
+        /*
 	 * Lset with 3, 5, or more args.  Get the number
 	 * of index args.
 	 */
-	int numIdx;
+        int numIdx;
 
-	opnd = TclGetUInt4AtPtr( pc + 1 );
-	numIdx = opnd - 2;
+        opnd = TclGetUInt4AtPtr(pc + 1);
+        numIdx = opnd - 2;
 
-	/*
+        /*
 	 * Get the old value of variable, and remove the stack ref.
 	 * This is safe because the variable still references the
 	 * object; the ref count will never go zero here.
 	 */
-	value2Ptr = POP_OBJECT();
-	TclDecrRefCount(value2Ptr); /* This one should be done here */
+        value2Ptr = POP_OBJECT();
+        TclDecrRefCount(value2Ptr); /* This one should be done here */
 
-	/*
+        /*
 	 * Get the new element value.
 	 */
-	valuePtr = stackPtr[stackTop];
+        valuePtr = stackPtr[stackTop];
 
-	/*
+        /*
 	 * Compute the new variable value
 	 */
-	objResultPtr = TclLsetFlat(interp, value2Ptr, numIdx,
-	        stackPtr + stackTop - numIdx, valuePtr);
+        objResultPtr =
+            TclLsetFlat(interp, value2Ptr, numIdx, stackPtr + stackTop - numIdx, valuePtr);
 
-
-	/*
+        /*
 	 * Check for errors
 	 */
-	if (objResultPtr == NULL) {
-	    TRACE_WITH_OBJ(("%d => ERROR: ", opnd), Tcl_GetObjResult(interp));
-	    result = TCL_ERROR;
-	    goto checkForCatch;
-	}
+        if (objResultPtr == NULL) {
+            TRACE_WITH_OBJ(("%d => ERROR: ", opnd), Tcl_GetObjResult(interp));
+            result = TCL_ERROR;
+            goto checkForCatch;
+        }
 
-	/*
+        /*
 	 * Set result
 	 */
-	TRACE(("%d => %s\n", opnd, O2S(objResultPtr)));
-	NEXT_INST_V(5, (numIdx+1), -1);
+        TRACE(("%d => %s\n", opnd, O2S(objResultPtr)));
+        NEXT_INST_V(5, (numIdx + 1), -1);
     }
 
     case INST_LSET_LIST:
-	/*
+        /*
 	 * 'lset' with 4 args.
 	 *
 	 * Get the old value of variable, and remove the stack ref.
 	 * This is safe because the variable still references the
 	 * object; the ref count will never go zero here.
 	 */
-	objPtr = POP_OBJECT();
-	TclDecrRefCount(objPtr); /* This one should be done here */
+        objPtr = POP_OBJECT();
+        TclDecrRefCount(objPtr); /* This one should be done here */
 
-	/*
+        /*
 	 * Get the new element value, and the index list
 	 */
-	valuePtr = stackPtr[stackTop];
-	value2Ptr = stackPtr[stackTop - 1];
+        valuePtr = stackPtr[stackTop];
+        value2Ptr = stackPtr[stackTop - 1];
 
-	/*
+        /*
 	 * Compute the new variable value
 	 */
-	objResultPtr = TclLsetList(interp, objPtr, value2Ptr, valuePtr);
+        objResultPtr = TclLsetList(interp, objPtr, value2Ptr, valuePtr);
 
-	/*
+        /*
 	 * Check for errors
 	 */
-	if (objResultPtr == NULL) {
-	    TRACE_WITH_OBJ(("\"%.30s\" => ERROR: ", O2S(value2Ptr)),
-	            Tcl_GetObjResult(interp));
-	    result = TCL_ERROR;
-	    goto checkForCatch;
-	}
+        if (objResultPtr == NULL) {
+            TRACE_WITH_OBJ(("\"%.30s\" => ERROR: ", O2S(value2Ptr)), Tcl_GetObjResult(interp));
+            result = TCL_ERROR;
+            goto checkForCatch;
+        }
 
-	/*
+        /*
 	 * Set result
 	 */
-	TRACE(("=> %s\n", O2S(objResultPtr)));
-	NEXT_INST_F(1, 2, -1);
+        TRACE(("=> %s\n", O2S(objResultPtr)));
+        NEXT_INST_F(1, 2, -1);
 
-    /*
+        /*
      *     End of INST_LIST and related instructions.
      * ---------------------------------------------------------
      */
 
     case INST_STR_EQ:
-    case INST_STR_NEQ:
-    {
-	/*
+    case INST_STR_NEQ: {
+        /*
 	 * String (in)equality check
 	 */
-	int iResult;
+        int iResult;
 
-	value2Ptr = stackPtr[stackTop];
-	valuePtr = stackPtr[stackTop - 1];
+        value2Ptr = stackPtr[stackTop];
+        valuePtr = stackPtr[stackTop - 1];
 
-	if (valuePtr == value2Ptr) {
-	    /*
+        if (valuePtr == value2Ptr) {
+            /*
 	     * On the off-chance that the objects are the same,
 	     * we don't really have to think hard about equality.
 	     */
-	    iResult = (*pc == INST_STR_EQ);
-	} else {
-	    char *s1, *s2;
-	    int s1len, s2len;
+            iResult = (*pc == INST_STR_EQ);
+        } else {
+            char *s1, *s2;
+            int s1len, s2len;
 
-	    s1 = Tcl_GetStringFromObj(valuePtr, &s1len);
-	    s2 = Tcl_GetStringFromObj(value2Ptr, &s2len);
-	    if (s1len == s2len) {
-		/*
+            s1 = Tcl_GetStringFromObj(valuePtr, &s1len);
+            s2 = Tcl_GetStringFromObj(value2Ptr, &s2len);
+            if (s1len == s2len) {
+                /*
 		 * We only need to check (in)equality when
 		 * we have equal length strings.
 		 */
-		if (*pc == INST_STR_NEQ) {
-		    iResult = (strcmp(s1, s2) != 0);
-		} else {
-		    /* INST_STR_EQ */
-		    iResult = (strcmp(s1, s2) == 0);
-		}
-	    } else {
-		iResult = (*pc == INST_STR_NEQ);
-	    }
-	}
+                if (*pc == INST_STR_NEQ) {
+                    iResult = (strcmp(s1, s2) != 0);
+                } else {
+                    /* INST_STR_EQ */
+                    iResult = (strcmp(s1, s2) == 0);
+                }
+            } else {
+                iResult = (*pc == INST_STR_NEQ);
+            }
+        }
 
-	TRACE(("%.20s %.20s => %d\n", O2S(valuePtr), O2S(value2Ptr), iResult));
+        TRACE(("%.20s %.20s => %d\n", O2S(valuePtr), O2S(value2Ptr), iResult));
 
-	/*
+        /*
 	 * Peep-hole optimisation: if you're about to jump, do jump
 	 * from here.
 	 */
 
-	pc++;
+        pc++;
 #ifndef TCL_COMPILE_DEBUG
-	switch (*pc) {
-	    case INST_JUMP_FALSE1:
-		NEXT_INST_F((iResult? 2 : TclGetInt1AtPtr(pc+1)), 2, 0);
-	    case INST_JUMP_TRUE1:
-		NEXT_INST_F((iResult? TclGetInt1AtPtr(pc+1) : 2), 2, 0);
-	    case INST_JUMP_FALSE4:
-		NEXT_INST_F((iResult? 5 : TclGetInt4AtPtr(pc+1)), 2, 0);
-	    case INST_JUMP_TRUE4:
-		NEXT_INST_F((iResult? TclGetInt4AtPtr(pc+1) : 5), 2, 0);
-	}
+        switch (*pc) {
+        case INST_JUMP_FALSE1:
+            NEXT_INST_F((iResult ? 2 : TclGetInt1AtPtr(pc + 1)), 2, 0);
+        case INST_JUMP_TRUE1:
+            NEXT_INST_F((iResult ? TclGetInt1AtPtr(pc + 1) : 2), 2, 0);
+        case INST_JUMP_FALSE4:
+            NEXT_INST_F((iResult ? 5 : TclGetInt4AtPtr(pc + 1)), 2, 0);
+        case INST_JUMP_TRUE4:
+            NEXT_INST_F((iResult ? TclGetInt4AtPtr(pc + 1) : 5), 2, 0);
+        }
 #endif
-	objResultPtr = Tcl_NewIntObj(iResult);
-	NEXT_INST_F(0, 2, 1);
+        objResultPtr = Tcl_NewIntObj(iResult);
+        NEXT_INST_F(0, 2, 1);
     }
 
-    case INST_STR_CMP:
-    {
-	/*
+    case INST_STR_CMP: {
+        /*
 	 * String compare
 	 */
-	CONST char *s1, *s2;
-	int s1len, s2len, iResult;
+        CONST char *s1, *s2;
+        int s1len, s2len, iResult;
 
-	value2Ptr = stackPtr[stackTop];
-	valuePtr = stackPtr[stackTop - 1];
+        value2Ptr = stackPtr[stackTop];
+        valuePtr = stackPtr[stackTop - 1];
 
-	/*
+        /*
 	 * The comparison function should compare up to the
 	 * minimum byte length only.
 	 */
-	if (valuePtr == value2Ptr) {
-	    /*
+        if (valuePtr == value2Ptr) {
+            /*
 	     * In the pure equality case, set lengths too for
 	     * the checks below (or we could goto beyond it).
 	     */
-	    iResult = s1len = s2len = 0;
-	} else if ((valuePtr->typePtr == &tclByteArrayType)
-	        && (value2Ptr->typePtr == &tclByteArrayType)) {
-	    s1 = (char *) Tcl_GetByteArrayFromObj(valuePtr, &s1len);
-	    s2 = (char *) Tcl_GetByteArrayFromObj(value2Ptr, &s2len);
-	    iResult = memcmp(s1, s2,
-	            (size_t) ((s1len < s2len) ? s1len : s2len));
-	} else if (((valuePtr->typePtr == &tclStringType)
-	        && (value2Ptr->typePtr == &tclStringType))) {
-	    /*
+            iResult = s1len = s2len = 0;
+        } else if ((valuePtr->typePtr == &tclByteArrayType) &&
+                   (value2Ptr->typePtr == &tclByteArrayType)) {
+            s1 = (char *)Tcl_GetByteArrayFromObj(valuePtr, &s1len);
+            s2 = (char *)Tcl_GetByteArrayFromObj(value2Ptr, &s2len);
+            iResult = memcmp(s1, s2, (size_t)((s1len < s2len) ? s1len : s2len));
+        } else if (((valuePtr->typePtr == &tclStringType) &&
+                    (value2Ptr->typePtr == &tclStringType))) {
+            /*
 	     * Do a unicode-specific comparison if both of the args are of
 	     * String type.  If the char length == byte length, we can do a
 	     * memcmp.  In benchmark testing this proved the most efficient
 	     * check between the unicode and string comparison operations.
 	     */
 
-	    s1len = Tcl_GetCharLength(valuePtr);
-	    s2len = Tcl_GetCharLength(value2Ptr);
-	    if ((s1len == valuePtr->length) && (s2len == value2Ptr->length)) {
-		iResult = memcmp(valuePtr->bytes, value2Ptr->bytes,
-			(unsigned) ((s1len < s2len) ? s1len : s2len));
-	    } else {
-		iResult = TclUniCharNcmp(Tcl_GetUnicode(valuePtr),
-			Tcl_GetUnicode(value2Ptr),
-			(unsigned) ((s1len < s2len) ? s1len : s2len));
-	    }
-	} else {
-	    /*
+            s1len = Tcl_GetCharLength(valuePtr);
+            s2len = Tcl_GetCharLength(value2Ptr);
+            if ((s1len == valuePtr->length) && (s2len == value2Ptr->length)) {
+                iResult = memcmp(valuePtr->bytes, value2Ptr->bytes,
+                                 (unsigned)((s1len < s2len) ? s1len : s2len));
+            } else {
+                iResult = TclUniCharNcmp(Tcl_GetUnicode(valuePtr), Tcl_GetUnicode(value2Ptr),
+                                         (unsigned)((s1len < s2len) ? s1len : s2len));
+            }
+        } else {
+            /*
 	     * We can't do a simple memcmp in order to handle the
 	     * special Tcl \xC0\x80 null encoding for utf-8.
 	     */
-	    s1 = Tcl_GetStringFromObj(valuePtr, &s1len);
-	    s2 = Tcl_GetStringFromObj(value2Ptr, &s2len);
-	    iResult = TclpUtfNcmp2(s1, s2,
-	            (size_t) ((s1len < s2len) ? s1len : s2len));
-	}
+            s1 = Tcl_GetStringFromObj(valuePtr, &s1len);
+            s2 = Tcl_GetStringFromObj(value2Ptr, &s2len);
+            iResult = TclpUtfNcmp2(s1, s2, (size_t)((s1len < s2len) ? s1len : s2len));
+        }
 
-	/*
+        /*
 	 * Make sure only -1,0,1 is returned
 	 */
-	if (iResult == 0) {
-	    iResult = s1len - s2len;
-	}
-	if (iResult < 0) {
-	    iResult = -1;
-	} else if (iResult > 0) {
-	    iResult = 1;
-	}
+        if (iResult == 0) {
+            iResult = s1len - s2len;
+        }
+        if (iResult < 0) {
+            iResult = -1;
+        } else if (iResult > 0) {
+            iResult = 1;
+        }
 
-	objResultPtr = Tcl_NewIntObj(iResult);
-	TRACE(("%.20s %.20s => %d\n", O2S(valuePtr), O2S(value2Ptr), iResult));
-	NEXT_INST_F(1, 2, 1);
+        objResultPtr = Tcl_NewIntObj(iResult);
+        TRACE(("%.20s %.20s => %d\n", O2S(valuePtr), O2S(value2Ptr), iResult));
+        NEXT_INST_F(1, 2, 1);
     }
 
-    case INST_STR_LEN:
-    {
-	int length1;
+    case INST_STR_LEN: {
+        int length1;
 
-	valuePtr = stackPtr[stackTop];
+        valuePtr = stackPtr[stackTop];
 
-	if (valuePtr->typePtr == &tclByteArrayType) {
-	    (void) Tcl_GetByteArrayFromObj(valuePtr, &length1);
-	} else {
-	    length1 = Tcl_GetCharLength(valuePtr);
-	}
-	objResultPtr = Tcl_NewIntObj(length1);
-	TRACE(("%.20s => %d\n", O2S(valuePtr), length1));
-	NEXT_INST_F(1, 1, 1);
+        if (valuePtr->typePtr == &tclByteArrayType) {
+            (void)Tcl_GetByteArrayFromObj(valuePtr, &length1);
+        } else {
+            length1 = Tcl_GetCharLength(valuePtr);
+        }
+        objResultPtr = Tcl_NewIntObj(length1);
+        TRACE(("%.20s => %d\n", O2S(valuePtr), length1));
+        NEXT_INST_F(1, 1, 1);
     }
 
-    case INST_STR_INDEX:
-    {
-	/*
+    case INST_STR_INDEX: {
+        /*
 	 * String compare
 	 */
-	int index;
-	bytes = NULL; /* lint */
+        int index;
+        bytes = NULL; /* lint */
 
-	value2Ptr = stackPtr[stackTop];
-	valuePtr = stackPtr[stackTop - 1];
+        value2Ptr = stackPtr[stackTop];
+        valuePtr = stackPtr[stackTop - 1];
 
-	/*
+        /*
 	 * If we have a ByteArray object, avoid indexing in the
 	 * Utf string since the byte array contains one byte per
 	 * character.  Otherwise, use the Unicode string rep to
 	 * get the index'th char.
 	 */
 
-	if (valuePtr->typePtr == &tclByteArrayType) {
-	    bytes = (char *)Tcl_GetByteArrayFromObj(valuePtr, &length);
-	} else {
-	    /*
+        if (valuePtr->typePtr == &tclByteArrayType) {
+            bytes = (char *)Tcl_GetByteArrayFromObj(valuePtr, &length);
+        } else {
+            /*
 	     * Get Unicode char length to calulate what 'end' means.
 	     */
-	    length = Tcl_GetCharLength(valuePtr);
-	}
+            length = Tcl_GetCharLength(valuePtr);
+        }
 
-	result = TclGetIntForIndex(interp, value2Ptr, length - 1, &index);
-	if (result != TCL_OK) {
-	    goto checkForCatch;
-	}
+        result = TclGetIntForIndex(interp, value2Ptr, length - 1, &index);
+        if (result != TCL_OK) {
+            goto checkForCatch;
+        }
 
-	if ((index >= 0) && (index < length)) {
-	    if (valuePtr->typePtr == &tclByteArrayType) {
-		objResultPtr = Tcl_NewByteArrayObj((unsigned char *)
-		        (&bytes[index]), 1);
-	    } else if (valuePtr->bytes && length == valuePtr->length) {
-		objResultPtr = Tcl_NewStringObj((CONST char *)
-		        (&valuePtr->bytes[index]), 1);
-	    } else {
-		char buf[TCL_UTF_MAX];
-		Tcl_UniChar ch;
+        if ((index >= 0) && (index < length)) {
+            if (valuePtr->typePtr == &tclByteArrayType) {
+                objResultPtr = Tcl_NewByteArrayObj((unsigned char *)(&bytes[index]), 1);
+            } else if (valuePtr->bytes && length == valuePtr->length) {
+                objResultPtr = Tcl_NewStringObj((CONST char *)(&valuePtr->bytes[index]), 1);
+            } else {
+                char buf[TCL_UTF_MAX];
+                Tcl_UniChar ch;
 
-		ch = Tcl_GetUniChar(valuePtr, index);
-		/*
+                ch = Tcl_GetUniChar(valuePtr, index);
+                /*
 		 * This could be:
 		 * Tcl_NewUnicodeObj((CONST Tcl_UniChar *)&ch, 1)
 		 * but creating the object as a string seems to be
 		 * faster in practical use.
 		 */
-		length = Tcl_UniCharToUtf(ch, buf);
-		objResultPtr = Tcl_NewStringObj(buf, length);
-	    }
-	} else {
-	    TclNewObj(objResultPtr);
-	}
+                length = Tcl_UniCharToUtf(ch, buf);
+                objResultPtr = Tcl_NewStringObj(buf, length);
+            }
+        } else {
+            TclNewObj(objResultPtr);
+        }
 
-	TRACE(("%.20s %.20s => %s\n", O2S(valuePtr), O2S(value2Ptr),
-	        O2S(objResultPtr)));
-	NEXT_INST_F(1, 2, 1);
+        TRACE(("%.20s %.20s => %s\n", O2S(valuePtr), O2S(value2Ptr), O2S(objResultPtr)));
+        NEXT_INST_F(1, 2, 1);
     }
 
-    case INST_STR_MATCH:
-    {
-	int nocase, match;
+    case INST_STR_MATCH: {
+        int nocase, match;
 
-	nocase    = TclGetInt1AtPtr(pc+1);
-	valuePtr  = stackPtr[stackTop];	        /* String */
-	value2Ptr = stackPtr[stackTop - 1];	/* Pattern */
+        nocase = TclGetInt1AtPtr(pc + 1);
+        valuePtr = stackPtr[stackTop];      /* String */
+        value2Ptr = stackPtr[stackTop - 1]; /* Pattern */
 
-	/*
+        /*
 	 * Check that at least one of the objects is Unicode before
 	 * promoting both.
 	 */
 
-	if ((valuePtr->typePtr == &tclStringType)
-	        || (value2Ptr->typePtr == &tclStringType)) {
-	    Tcl_UniChar *ustring1, *ustring2;
-	    int length1, length2;
+        if ((valuePtr->typePtr == &tclStringType) || (value2Ptr->typePtr == &tclStringType)) {
+            Tcl_UniChar *ustring1, *ustring2;
+            int length1, length2;
 
-	    ustring1 = Tcl_GetUnicodeFromObj(valuePtr, &length1);
-	    ustring2 = Tcl_GetUnicodeFromObj(value2Ptr, &length2);
-	    match = TclUniCharMatch(ustring1, length1, ustring2, length2,
-		    nocase);
-	} else {
-	    match = Tcl_StringCaseMatch(TclGetString(valuePtr),
-		    TclGetString(value2Ptr), nocase);
-	}
+            ustring1 = Tcl_GetUnicodeFromObj(valuePtr, &length1);
+            ustring2 = Tcl_GetUnicodeFromObj(value2Ptr, &length2);
+            match = TclUniCharMatch(ustring1, length1, ustring2, length2, nocase);
+        } else {
+            match = Tcl_StringCaseMatch(TclGetString(valuePtr), TclGetString(value2Ptr), nocase);
+        }
 
-	/*
+        /*
 	 * Reuse value2Ptr object already on stack if possible.
 	 * Adjustment is 2 due to the nocase byte
 	 */
 
-	TRACE(("%.20s %.20s => %d\n", O2S(valuePtr), O2S(value2Ptr), match));
-	if (Tcl_IsShared(value2Ptr)) {
-	    objResultPtr = Tcl_NewIntObj(match);
-	    NEXT_INST_F(2, 2, 1);
-	} else {	/* reuse the valuePtr object */
-	    Tcl_SetIntObj(value2Ptr, match);
-	    NEXT_INST_F(2, 1, 0);
-	}
+        TRACE(("%.20s %.20s => %d\n", O2S(valuePtr), O2S(value2Ptr), match));
+        if (Tcl_IsShared(value2Ptr)) {
+            objResultPtr = Tcl_NewIntObj(match);
+            NEXT_INST_F(2, 2, 1);
+        } else { /* reuse the valuePtr object */
+            Tcl_SetIntObj(value2Ptr, match);
+            NEXT_INST_F(2, 1, 0);
+        }
     }
 
     case INST_EQ:
@@ -2669,233 +2593,226 @@ TclExecuteByteCode(Tcl_Interp * interp, ByteCode * codePtr)
     case INST_LT:
     case INST_GT:
     case INST_LE:
-    case INST_GE:
-    {
-	/*
+    case INST_GE: {
+        /*
 	 * Any type is allowed but the two operands must have the
 	 * same type. We will compute value op value2.
 	 */
 
-	Tcl_ObjType *t1Ptr, *t2Ptr;
-	char *s1 = NULL;	/* Init. avoids compiler warning. */
-	char *s2 = NULL;	/* Init. avoids compiler warning. */
-	long i2 = 0;		/* Init. avoids compiler warning. */
-	double d1 = 0.0;	/* Init. avoids compiler warning. */
-	double d2 = 0.0;	/* Init. avoids compiler warning. */
-	long iResult = 0;	/* Init. avoids compiler warning. */
+        Tcl_ObjType *t1Ptr, *t2Ptr;
+        char *s1 = NULL;  /* Init. avoids compiler warning. */
+        char *s2 = NULL;  /* Init. avoids compiler warning. */
+        long i2 = 0;      /* Init. avoids compiler warning. */
+        double d1 = 0.0;  /* Init. avoids compiler warning. */
+        double d2 = 0.0;  /* Init. avoids compiler warning. */
+        long iResult = 0; /* Init. avoids compiler warning. */
 
-	value2Ptr = stackPtr[stackTop];
-	valuePtr  = stackPtr[stackTop - 1];
+        value2Ptr = stackPtr[stackTop];
+        valuePtr = stackPtr[stackTop - 1];
 
-	if (valuePtr == value2Ptr) {
-	    /*
+        if (valuePtr == value2Ptr) {
+            /*
 	     * Optimize the equal object case.
 	     */
-	    switch (*pc) {
-	        case INST_EQ:
-	        case INST_LE:
-	        case INST_GE:
-		    iResult = 1;
-		    break;
-	        case INST_NEQ:
-	        case INST_LT:
-	        case INST_GT:
-		    iResult = 0;
-		    break;
-	    }
-	    goto foundResult;
-	}
+            switch (*pc) {
+            case INST_EQ:
+            case INST_LE:
+            case INST_GE:
+                iResult = 1;
+                break;
+            case INST_NEQ:
+            case INST_LT:
+            case INST_GT:
+                iResult = 0;
+                break;
+            }
+            goto foundResult;
+        }
 
-	t1Ptr = valuePtr->typePtr;
-	t2Ptr = value2Ptr->typePtr;
+        t1Ptr = valuePtr->typePtr;
+        t2Ptr = value2Ptr->typePtr;
 
-	/*
+        /*
 	 * We only want to coerce numeric validation if neither type
 	 * is NULL.  A NULL type means the arg is essentially an empty
 	 * object ("", {} or [list]).
 	 */
-	if (!(     (!t1Ptr && !valuePtr->bytes)
-	        || (valuePtr->bytes && !valuePtr->length)
-		   || (!t2Ptr && !value2Ptr->bytes)
-		   || (value2Ptr->bytes && !value2Ptr->length))) {
-	    if (!IS_NUMERIC_TYPE(t1Ptr)) {
-		s1 = Tcl_GetStringFromObj(valuePtr, &length);
-		if (TclLooksLikeInt(s1, length)) {
-		    GET_WIDE_OR_INT(iResult, valuePtr, i, w);
-		} else {
-		    (void) Tcl_GetDoubleFromObj((Tcl_Interp *) NULL,
-		            valuePtr, &d1);
-		}
-		t1Ptr = valuePtr->typePtr;
-	    }
-	    if (!IS_NUMERIC_TYPE(t2Ptr)) {
-		s2 = Tcl_GetStringFromObj(value2Ptr, &length);
-		if (TclLooksLikeInt(s2, length)) {
-		    GET_WIDE_OR_INT(iResult, value2Ptr, i2, w);
-		} else {
-		    (void) Tcl_GetDoubleFromObj((Tcl_Interp *) NULL,
-		            value2Ptr, &d2);
-		}
-		t2Ptr = value2Ptr->typePtr;
-	    }
-	}
-	if (!IS_NUMERIC_TYPE(t1Ptr) || !IS_NUMERIC_TYPE(t2Ptr)) {
-	    /*
+        if (!((!t1Ptr && !valuePtr->bytes) || (valuePtr->bytes && !valuePtr->length) ||
+              (!t2Ptr && !value2Ptr->bytes) || (value2Ptr->bytes && !value2Ptr->length))) {
+            if (!IS_NUMERIC_TYPE(t1Ptr)) {
+                s1 = Tcl_GetStringFromObj(valuePtr, &length);
+                if (TclLooksLikeInt(s1, length)) {
+                    GET_WIDE_OR_INT(iResult, valuePtr, i, w);
+                } else {
+                    (void)Tcl_GetDoubleFromObj((Tcl_Interp *)NULL, valuePtr, &d1);
+                }
+                t1Ptr = valuePtr->typePtr;
+            }
+            if (!IS_NUMERIC_TYPE(t2Ptr)) {
+                s2 = Tcl_GetStringFromObj(value2Ptr, &length);
+                if (TclLooksLikeInt(s2, length)) {
+                    GET_WIDE_OR_INT(iResult, value2Ptr, i2, w);
+                } else {
+                    (void)Tcl_GetDoubleFromObj((Tcl_Interp *)NULL, value2Ptr, &d2);
+                }
+                t2Ptr = value2Ptr->typePtr;
+            }
+        }
+        if (!IS_NUMERIC_TYPE(t1Ptr) || !IS_NUMERIC_TYPE(t2Ptr)) {
+            /*
 	     * One operand is not numeric. Compare as strings.  NOTE:
 	     * strcmp is not correct for \x00 < \x01, but that is
 	     * unlikely to occur here.  We could use the TclUtfNCmp2
 	     * to handle this.
 	     */
-	    int s1len, s2len;
-	    s1 = Tcl_GetStringFromObj(valuePtr, &s1len);
-	    s2 = Tcl_GetStringFromObj(value2Ptr, &s2len);
-	    switch (*pc) {
-	        case INST_EQ:
-		    if (s1len == s2len) {
-			iResult = (strcmp(s1, s2) == 0);
-		    } else {
-			iResult = 0;
-		    }
-		    break;
-	        case INST_NEQ:
-		    if (s1len == s2len) {
-			iResult = (strcmp(s1, s2) != 0);
-		    } else {
-			iResult = 1;
-		    }
-		    break;
-	        case INST_LT:
-		    iResult = (strcmp(s1, s2) < 0);
-		    break;
-	        case INST_GT:
-		    iResult = (strcmp(s1, s2) > 0);
-		    break;
-	        case INST_LE:
-		    iResult = (strcmp(s1, s2) <= 0);
-		    break;
-	        case INST_GE:
-		    iResult = (strcmp(s1, s2) >= 0);
-		    break;
-	    }
-	} else if ((t1Ptr == &tclDoubleType)
-		   || (t2Ptr == &tclDoubleType)) {
-	    /*
+            int s1len, s2len;
+            s1 = Tcl_GetStringFromObj(valuePtr, &s1len);
+            s2 = Tcl_GetStringFromObj(value2Ptr, &s2len);
+            switch (*pc) {
+            case INST_EQ:
+                if (s1len == s2len) {
+                    iResult = (strcmp(s1, s2) == 0);
+                } else {
+                    iResult = 0;
+                }
+                break;
+            case INST_NEQ:
+                if (s1len == s2len) {
+                    iResult = (strcmp(s1, s2) != 0);
+                } else {
+                    iResult = 1;
+                }
+                break;
+            case INST_LT:
+                iResult = (strcmp(s1, s2) < 0);
+                break;
+            case INST_GT:
+                iResult = (strcmp(s1, s2) > 0);
+                break;
+            case INST_LE:
+                iResult = (strcmp(s1, s2) <= 0);
+                break;
+            case INST_GE:
+                iResult = (strcmp(s1, s2) >= 0);
+                break;
+            }
+        } else if ((t1Ptr == &tclDoubleType) || (t2Ptr == &tclDoubleType)) {
+            /*
 	     * Compare as doubles.
 	     */
-	    if (t1Ptr == &tclDoubleType) {
-		d1 = valuePtr->internalRep.doubleValue;
-		GET_DOUBLE_VALUE(d2, value2Ptr, t2Ptr);
-	    } else {	/* t1Ptr is integer, t2Ptr is double */
-		GET_DOUBLE_VALUE(d1, valuePtr, t1Ptr);
-		d2 = value2Ptr->internalRep.doubleValue;
-	    }
-	    switch (*pc) {
-	        case INST_EQ:
-		    iResult = d1 == d2;
-		    break;
-	        case INST_NEQ:
-		    iResult = d1 != d2;
-		    break;
-	        case INST_LT:
-		    iResult = d1 < d2;
-		    break;
-	        case INST_GT:
-		    iResult = d1 > d2;
-		    break;
-	        case INST_LE:
-		    iResult = d1 <= d2;
-		    break;
-	        case INST_GE:
-		    iResult = d1 >= d2;
-		    break;
-	    }
-	} else if ((t1Ptr == &tclWideIntType)
-	        || (t2Ptr == &tclWideIntType)) {
-	    Tcl_WideInt w2;
-	    /*
+            if (t1Ptr == &tclDoubleType) {
+                d1 = valuePtr->internalRep.doubleValue;
+                GET_DOUBLE_VALUE(d2, value2Ptr, t2Ptr);
+            } else { /* t1Ptr is integer, t2Ptr is double */
+                GET_DOUBLE_VALUE(d1, valuePtr, t1Ptr);
+                d2 = value2Ptr->internalRep.doubleValue;
+            }
+            switch (*pc) {
+            case INST_EQ:
+                iResult = d1 == d2;
+                break;
+            case INST_NEQ:
+                iResult = d1 != d2;
+                break;
+            case INST_LT:
+                iResult = d1 < d2;
+                break;
+            case INST_GT:
+                iResult = d1 > d2;
+                break;
+            case INST_LE:
+                iResult = d1 <= d2;
+                break;
+            case INST_GE:
+                iResult = d1 >= d2;
+                break;
+            }
+        } else if ((t1Ptr == &tclWideIntType) || (t2Ptr == &tclWideIntType)) {
+            Tcl_WideInt w2;
+            /*
 	     * Compare as wide ints (neither are doubles)
 	     */
-	    if (t1Ptr == &tclIntType) {
-		w  = Tcl_LongAsWide(valuePtr->internalRep.longValue);
-		TclGetWide(w2,value2Ptr);
-	    } else if (t2Ptr == &tclIntType) {
-		TclGetWide(w,valuePtr);
-		w2 = Tcl_LongAsWide(value2Ptr->internalRep.longValue);
-	    } else {
-		TclGetWide(w,valuePtr);
-		TclGetWide(w2,value2Ptr);
-	    }
-	    switch (*pc) {
-	        case INST_EQ:
-		    iResult = w == w2;
-		    break;
-	        case INST_NEQ:
-		    iResult = w != w2;
-		    break;
-	        case INST_LT:
-		    iResult = w < w2;
-		    break;
-	        case INST_GT:
-		    iResult = w > w2;
-		    break;
-	        case INST_LE:
-		    iResult = w <= w2;
-		    break;
-	        case INST_GE:
-		    iResult = w >= w2;
-		    break;
-	    }
-	} else {
-	    /*
+            if (t1Ptr == &tclIntType) {
+                w = Tcl_LongAsWide(valuePtr->internalRep.longValue);
+                TclGetWide(w2, value2Ptr);
+            } else if (t2Ptr == &tclIntType) {
+                TclGetWide(w, valuePtr);
+                w2 = Tcl_LongAsWide(value2Ptr->internalRep.longValue);
+            } else {
+                TclGetWide(w, valuePtr);
+                TclGetWide(w2, value2Ptr);
+            }
+            switch (*pc) {
+            case INST_EQ:
+                iResult = w == w2;
+                break;
+            case INST_NEQ:
+                iResult = w != w2;
+                break;
+            case INST_LT:
+                iResult = w < w2;
+                break;
+            case INST_GT:
+                iResult = w > w2;
+                break;
+            case INST_LE:
+                iResult = w <= w2;
+                break;
+            case INST_GE:
+                iResult = w >= w2;
+                break;
+            }
+        } else {
+            /*
 	     * Compare as ints.
 	     */
-	    i  = valuePtr->internalRep.longValue;
-	    i2 = value2Ptr->internalRep.longValue;
-	    switch (*pc) {
-	        case INST_EQ:
-		    iResult = i == i2;
-		    break;
-	        case INST_NEQ:
-		    iResult = i != i2;
-		    break;
-	        case INST_LT:
-		    iResult = i < i2;
-		    break;
-	        case INST_GT:
-		    iResult = i > i2;
-		    break;
-	        case INST_LE:
-		    iResult = i <= i2;
-		    break;
-	        case INST_GE:
-		    iResult = i >= i2;
-		    break;
-	    }
-	}
+            i = valuePtr->internalRep.longValue;
+            i2 = value2Ptr->internalRep.longValue;
+            switch (*pc) {
+            case INST_EQ:
+                iResult = i == i2;
+                break;
+            case INST_NEQ:
+                iResult = i != i2;
+                break;
+            case INST_LT:
+                iResult = i < i2;
+                break;
+            case INST_GT:
+                iResult = i > i2;
+                break;
+            case INST_LE:
+                iResult = i <= i2;
+                break;
+            case INST_GE:
+                iResult = i >= i2;
+                break;
+            }
+        }
 
     foundResult:
-	TRACE(("%.20s %.20s => %ld\n", O2S(valuePtr), O2S(value2Ptr), iResult));
+        TRACE(("%.20s %.20s => %ld\n", O2S(valuePtr), O2S(value2Ptr), iResult));
 
-	/*
+        /*
 	 * Peep-hole optimisation: if you're about to jump, do jump
 	 * from here.
 	 */
 
-	pc++;
+        pc++;
 #ifndef TCL_COMPILE_DEBUG
-	switch (*pc) {
-	    case INST_JUMP_FALSE1:
-		NEXT_INST_F((iResult? 2 : TclGetInt1AtPtr(pc+1)), 2, 0);
-	    case INST_JUMP_TRUE1:
-		NEXT_INST_F((iResult? TclGetInt1AtPtr(pc+1) : 2), 2, 0);
-	    case INST_JUMP_FALSE4:
-		NEXT_INST_F((iResult? 5 : TclGetInt4AtPtr(pc+1)), 2, 0);
-	    case INST_JUMP_TRUE4:
-		NEXT_INST_F((iResult? TclGetInt4AtPtr(pc+1) : 5), 2, 0);
-	}
+        switch (*pc) {
+        case INST_JUMP_FALSE1:
+            NEXT_INST_F((iResult ? 2 : TclGetInt1AtPtr(pc + 1)), 2, 0);
+        case INST_JUMP_TRUE1:
+            NEXT_INST_F((iResult ? TclGetInt1AtPtr(pc + 1) : 2), 2, 0);
+        case INST_JUMP_FALSE4:
+            NEXT_INST_F((iResult ? 5 : TclGetInt4AtPtr(pc + 1)), 2, 0);
+        case INST_JUMP_TRUE4:
+            NEXT_INST_F((iResult ? TclGetInt4AtPtr(pc + 1) : 5), 2, 0);
+        }
 #endif
-	objResultPtr = Tcl_NewIntObj(iResult);
-	NEXT_INST_F(0, 2, 1);
+        objResultPtr = Tcl_NewIntObj(iResult);
+        NEXT_INST_F(0, 2, 1);
     }
 
     case INST_MOD:
@@ -2903,525 +2820,502 @@ TclExecuteByteCode(Tcl_Interp * interp, ByteCode * codePtr)
     case INST_RSHIFT:
     case INST_BITOR:
     case INST_BITXOR:
-    case INST_BITAND:
-    {
-	/*
+    case INST_BITAND: {
+        /*
 	 * Only integers are allowed. We compute value op value2.
 	 */
 
-	long i2 = 0, rem, negative;
-	long iResult = 0; /* Init. avoids compiler warning. */
-	Tcl_WideInt w2, wResult = W0;
-	int doWide = 0;
+        long i2 = 0, rem, negative;
+        long iResult = 0; /* Init. avoids compiler warning. */
+        Tcl_WideInt w2, wResult = W0;
+        int doWide = 0;
 
-	value2Ptr = stackPtr[stackTop];
-	valuePtr  = stackPtr[stackTop - 1];
-	if (valuePtr->typePtr == &tclIntType) {
-	    i = valuePtr->internalRep.longValue;
-	} else if (valuePtr->typePtr == &tclWideIntType) {
-	    TclGetWide(w,valuePtr);
-	} else {	/* try to convert to int */
-	    REQUIRE_WIDE_OR_INT(result, valuePtr, i, w);
-	    if (result != TCL_OK) {
-		TRACE(("%.20s %.20s => ILLEGAL 1st TYPE %s\n",
-		        O2S(valuePtr), O2S(value2Ptr),
-		        (valuePtr->typePtr?
-			     valuePtr->typePtr->name : "null")));
-		DECACHE_STACK_INFO();
-		IllegalExprOperandType(interp, pc, valuePtr);
-		CACHE_STACK_INFO();
-		goto checkForCatch;
-	    }
-	}
-	if (value2Ptr->typePtr == &tclIntType) {
-	    i2 = value2Ptr->internalRep.longValue;
-	} else if (value2Ptr->typePtr == &tclWideIntType) {
-	    TclGetWide(w2,value2Ptr);
-	} else {
-	    REQUIRE_WIDE_OR_INT(result, value2Ptr, i2, w2);
-	    if (result != TCL_OK) {
-		TRACE(("%.20s %.20s => ILLEGAL 2nd TYPE %s\n",
-		        O2S(valuePtr), O2S(value2Ptr),
-		        (value2Ptr->typePtr?
-			    value2Ptr->typePtr->name : "null")));
-		DECACHE_STACK_INFO();
-		IllegalExprOperandType(interp, pc, value2Ptr);
-		CACHE_STACK_INFO();
-		goto checkForCatch;
-	    }
-	}
+        value2Ptr = stackPtr[stackTop];
+        valuePtr = stackPtr[stackTop - 1];
+        if (valuePtr->typePtr == &tclIntType) {
+            i = valuePtr->internalRep.longValue;
+        } else if (valuePtr->typePtr == &tclWideIntType) {
+            TclGetWide(w, valuePtr);
+        } else { /* try to convert to int */
+            REQUIRE_WIDE_OR_INT(result, valuePtr, i, w);
+            if (result != TCL_OK) {
+                TRACE(("%.20s %.20s => ILLEGAL 1st TYPE %s\n", O2S(valuePtr), O2S(value2Ptr),
+                       (valuePtr->typePtr ? valuePtr->typePtr->name : "null")));
+                DECACHE_STACK_INFO();
+                IllegalExprOperandType(interp, pc, valuePtr);
+                CACHE_STACK_INFO();
+                goto checkForCatch;
+            }
+        }
+        if (value2Ptr->typePtr == &tclIntType) {
+            i2 = value2Ptr->internalRep.longValue;
+        } else if (value2Ptr->typePtr == &tclWideIntType) {
+            TclGetWide(w2, value2Ptr);
+        } else {
+            REQUIRE_WIDE_OR_INT(result, value2Ptr, i2, w2);
+            if (result != TCL_OK) {
+                TRACE(("%.20s %.20s => ILLEGAL 2nd TYPE %s\n", O2S(valuePtr), O2S(value2Ptr),
+                       (value2Ptr->typePtr ? value2Ptr->typePtr->name : "null")));
+                DECACHE_STACK_INFO();
+                IllegalExprOperandType(interp, pc, value2Ptr);
+                CACHE_STACK_INFO();
+                goto checkForCatch;
+            }
+        }
 
-	switch (*pc) {
-	case INST_MOD:
-	    /*
+        switch (*pc) {
+        case INST_MOD:
+            /*
 	     * This code is tricky: C doesn't guarantee much about
 	     * the quotient or remainder, but Tcl does. The
 	     * remainder always has the same sign as the divisor and
 	     * a smaller absolute value.
 	     */
-	    if (value2Ptr->typePtr == &tclWideIntType && w2 == W0) {
-		if (valuePtr->typePtr == &tclIntType) {
-		    TRACE(("%ld "LLD" => DIVIDE BY ZERO\n", i, w2));
-		} else {
-		    TRACE((LLD" "LLD" => DIVIDE BY ZERO\n", w, w2));
-		}
-		goto divideByZero;
-	    }
-	    if (value2Ptr->typePtr == &tclIntType && i2 == 0) {
-		if (valuePtr->typePtr == &tclIntType) {
-		    TRACE(("%ld %ld => DIVIDE BY ZERO\n", i, i2));
-		} else {
-		    TRACE((LLD" %ld => DIVIDE BY ZERO\n", w, i2));
-		}
-		goto divideByZero;
-	    }
-	    negative = 0;
-	    if (valuePtr->typePtr == &tclWideIntType
-		|| value2Ptr->typePtr == &tclWideIntType) {
-		Tcl_WideInt wRemainder;
-		/*
+            if (value2Ptr->typePtr == &tclWideIntType && w2 == W0) {
+                if (valuePtr->typePtr == &tclIntType) {
+                    TRACE(("%ld " LLD " => DIVIDE BY ZERO\n", i, w2));
+                } else {
+                    TRACE((LLD " " LLD " => DIVIDE BY ZERO\n", w, w2));
+                }
+                goto divideByZero;
+            }
+            if (value2Ptr->typePtr == &tclIntType && i2 == 0) {
+                if (valuePtr->typePtr == &tclIntType) {
+                    TRACE(("%ld %ld => DIVIDE BY ZERO\n", i, i2));
+                } else {
+                    TRACE((LLD " %ld => DIVIDE BY ZERO\n", w, i2));
+                }
+                goto divideByZero;
+            }
+            negative = 0;
+            if (valuePtr->typePtr == &tclWideIntType || value2Ptr->typePtr == &tclWideIntType) {
+                Tcl_WideInt wRemainder;
+                /*
 		 * Promote to wide
 		 */
-		if (valuePtr->typePtr == &tclIntType) {
-		    w = Tcl_LongAsWide(i);
-		} else if (value2Ptr->typePtr == &tclIntType) {
-		    w2 = Tcl_LongAsWide(i2);
-		}
-		if (w2 < 0) {
-		    w2 = -w2;
-		    w = -w;
-		    negative = 1;
-		}
-		wRemainder  = w % w2;
-		if (wRemainder < 0) {
-		    wRemainder += w2;
-		}
-		if (negative) {
-		    wRemainder = -wRemainder;
-		}
-		wResult = wRemainder;
-		doWide = 1;
-		break;
-	    }
-	    if (i2 < 0) {
-		i2 = -i2;
-		i = -i;
-		negative = 1;
-	    }
-	    rem  = i % i2;
-	    if (rem < 0) {
-		rem += i2;
-	    }
-	    if (negative) {
-		rem = -rem;
-	    }
-	    iResult = rem;
-	    break;
-	case INST_LSHIFT:
-	    /*
+                if (valuePtr->typePtr == &tclIntType) {
+                    w = Tcl_LongAsWide(i);
+                } else if (value2Ptr->typePtr == &tclIntType) {
+                    w2 = Tcl_LongAsWide(i2);
+                }
+                if (w2 < 0) {
+                    w2 = -w2;
+                    w = -w;
+                    negative = 1;
+                }
+                wRemainder = w % w2;
+                if (wRemainder < 0) {
+                    wRemainder += w2;
+                }
+                if (negative) {
+                    wRemainder = -wRemainder;
+                }
+                wResult = wRemainder;
+                doWide = 1;
+                break;
+            }
+            if (i2 < 0) {
+                i2 = -i2;
+                i = -i;
+                negative = 1;
+            }
+            rem = i % i2;
+            if (rem < 0) {
+                rem += i2;
+            }
+            if (negative) {
+                rem = -rem;
+            }
+            iResult = rem;
+            break;
+        case INST_LSHIFT:
+            /*
 	     * Shifts are never usefully 64-bits wide!
 	     */
-	    FORCE_LONG(value2Ptr, i2, w2);
-	    if (valuePtr->typePtr == &tclWideIntType) {
+            FORCE_LONG(value2Ptr, i2, w2);
+            if (valuePtr->typePtr == &tclWideIntType) {
 #ifdef TCL_COMPILE_DEBUG
-		w2 = Tcl_LongAsWide(i2);
+                w2 = Tcl_LongAsWide(i2);
 #endif /* TCL_COMPILE_DEBUG */
-		wResult = w << i2;
-		doWide = 1;
-		break;
-	    }
-	    iResult = i << i2;
-	    break;
-	case INST_RSHIFT:
-	    /*
+                wResult = w << i2;
+                doWide = 1;
+                break;
+            }
+            iResult = i << i2;
+            break;
+        case INST_RSHIFT:
+            /*
 	     * The following code is a bit tricky: it ensures that
 	     * right shifts propagate the sign bit even on machines
 	     * where ">>" won't do it by default.
 	     */
-	    /*
+            /*
 	     * Shifts are never usefully 64-bits wide!
 	     */
-	    FORCE_LONG(value2Ptr, i2, w2);
-	    if (valuePtr->typePtr == &tclWideIntType) {
+            FORCE_LONG(value2Ptr, i2, w2);
+            if (valuePtr->typePtr == &tclWideIntType) {
 #ifdef TCL_COMPILE_DEBUG
-		w2 = Tcl_LongAsWide(i2);
+                w2 = Tcl_LongAsWide(i2);
 #endif /* TCL_COMPILE_DEBUG */
-		if (w < 0) {
-		    wResult = ~((~w) >> i2);
-		} else {
-		    wResult = w >> i2;
-		}
-		doWide = 1;
-		break;
-	    }
-	    if (i < 0) {
-		iResult = ~((~i) >> i2);
-	    } else {
-		iResult = i >> i2;
-	    }
-	    break;
-	case INST_BITOR:
-	    if (valuePtr->typePtr == &tclWideIntType
-		|| value2Ptr->typePtr == &tclWideIntType) {
-		/*
+                if (w < 0) {
+                    wResult = ~((~w) >> i2);
+                } else {
+                    wResult = w >> i2;
+                }
+                doWide = 1;
+                break;
+            }
+            if (i < 0) {
+                iResult = ~((~i) >> i2);
+            } else {
+                iResult = i >> i2;
+            }
+            break;
+        case INST_BITOR:
+            if (valuePtr->typePtr == &tclWideIntType || value2Ptr->typePtr == &tclWideIntType) {
+                /*
 		 * Promote to wide
 		 */
-		if (valuePtr->typePtr == &tclIntType) {
-		    w = Tcl_LongAsWide(i);
-		} else if (value2Ptr->typePtr == &tclIntType) {
-		    w2 = Tcl_LongAsWide(i2);
-		}
-		wResult = w | w2;
-		doWide = 1;
-		break;
-	    }
-	    iResult = i | i2;
-	    break;
-	case INST_BITXOR:
-	    if (valuePtr->typePtr == &tclWideIntType
-		|| value2Ptr->typePtr == &tclWideIntType) {
-		/*
+                if (valuePtr->typePtr == &tclIntType) {
+                    w = Tcl_LongAsWide(i);
+                } else if (value2Ptr->typePtr == &tclIntType) {
+                    w2 = Tcl_LongAsWide(i2);
+                }
+                wResult = w | w2;
+                doWide = 1;
+                break;
+            }
+            iResult = i | i2;
+            break;
+        case INST_BITXOR:
+            if (valuePtr->typePtr == &tclWideIntType || value2Ptr->typePtr == &tclWideIntType) {
+                /*
 		 * Promote to wide
 		 */
-		if (valuePtr->typePtr == &tclIntType) {
-		    w = Tcl_LongAsWide(i);
-		} else if (value2Ptr->typePtr == &tclIntType) {
-		    w2 = Tcl_LongAsWide(i2);
-		}
-		wResult = w ^ w2;
-		doWide = 1;
-		break;
-	    }
-	    iResult = i ^ i2;
-	    break;
-	case INST_BITAND:
-	    if (valuePtr->typePtr == &tclWideIntType
-		|| value2Ptr->typePtr == &tclWideIntType) {
-		/*
+                if (valuePtr->typePtr == &tclIntType) {
+                    w = Tcl_LongAsWide(i);
+                } else if (value2Ptr->typePtr == &tclIntType) {
+                    w2 = Tcl_LongAsWide(i2);
+                }
+                wResult = w ^ w2;
+                doWide = 1;
+                break;
+            }
+            iResult = i ^ i2;
+            break;
+        case INST_BITAND:
+            if (valuePtr->typePtr == &tclWideIntType || value2Ptr->typePtr == &tclWideIntType) {
+                /*
 		 * Promote to wide
 		 */
-		if (valuePtr->typePtr == &tclIntType) {
-		    w = Tcl_LongAsWide(i);
-		} else if (value2Ptr->typePtr == &tclIntType) {
-		    w2 = Tcl_LongAsWide(i2);
-		}
-		wResult = w & w2;
-		doWide = 1;
-		break;
-	    }
-	    iResult = i & i2;
-	    break;
-	}
+                if (valuePtr->typePtr == &tclIntType) {
+                    w = Tcl_LongAsWide(i);
+                } else if (value2Ptr->typePtr == &tclIntType) {
+                    w2 = Tcl_LongAsWide(i2);
+                }
+                wResult = w & w2;
+                doWide = 1;
+                break;
+            }
+            iResult = i & i2;
+            break;
+        }
 
-	/*
+        /*
 	 * Reuse the valuePtr object already on stack if possible.
 	 */
 
-	if (Tcl_IsShared(valuePtr)) {
-	    if (doWide) {
-		objResultPtr = Tcl_NewWideIntObj(wResult);
-		TRACE((LLD" "LLD" => "LLD"\n", w, w2, wResult));
-	    } else {
-		objResultPtr = Tcl_NewLongObj(iResult);
-		TRACE(("%ld %ld => %ld\n", i, i2, iResult));
-	    }
-	    NEXT_INST_F(1, 2, 1);
-	} else {	/* reuse the valuePtr object */
-	    if (doWide) {
-		TRACE((LLD" "LLD" => "LLD"\n", w, w2, wResult));
-		Tcl_SetWideIntObj(valuePtr, wResult);
-	    } else {
-		TRACE(("%ld %ld => %ld\n", i, i2, iResult));
-		Tcl_SetLongObj(valuePtr, iResult);
-	    }
-	    NEXT_INST_F(1, 1, 0);
-	}
+        if (Tcl_IsShared(valuePtr)) {
+            if (doWide) {
+                objResultPtr = Tcl_NewWideIntObj(wResult);
+                TRACE((LLD " " LLD " => " LLD "\n", w, w2, wResult));
+            } else {
+                objResultPtr = Tcl_NewLongObj(iResult);
+                TRACE(("%ld %ld => %ld\n", i, i2, iResult));
+            }
+            NEXT_INST_F(1, 2, 1);
+        } else { /* reuse the valuePtr object */
+            if (doWide) {
+                TRACE((LLD " " LLD " => " LLD "\n", w, w2, wResult));
+                Tcl_SetWideIntObj(valuePtr, wResult);
+            } else {
+                TRACE(("%ld %ld => %ld\n", i, i2, iResult));
+                Tcl_SetLongObj(valuePtr, iResult);
+            }
+            NEXT_INST_F(1, 1, 0);
+        }
     }
 
     case INST_ADD:
     case INST_SUB:
     case INST_MULT:
-    case INST_DIV:
-    {
-	/*
+    case INST_DIV: {
+        /*
 	 * Operands must be numeric and ints get converted to floats
 	 * if necessary. We compute value op value2.
 	 */
 
-	Tcl_ObjType *t1Ptr, *t2Ptr;
-	long i2 = 0, quot, rem;	/* Init. avoids compiler warning. */
-	double d1, d2;
-	long iResult = 0;	/* Init. avoids compiler warning. */
-	double dResult = 0.0;	/* Init. avoids compiler warning. */
-	int doDouble = 0;	/* 1 if doing floating arithmetic */
-	Tcl_WideInt w2, wquot, wrem;
-	Tcl_WideInt wResult = W0; /* Init. avoids compiler warning. */
-	int doWide = 0;		/* 1 if doing wide arithmetic. */
+        Tcl_ObjType *t1Ptr, *t2Ptr;
+        long i2 = 0, quot, rem; /* Init. avoids compiler warning. */
+        double d1, d2;
+        long iResult = 0;     /* Init. avoids compiler warning. */
+        double dResult = 0.0; /* Init. avoids compiler warning. */
+        int doDouble = 0;     /* 1 if doing floating arithmetic */
+        Tcl_WideInt w2, wquot, wrem;
+        Tcl_WideInt wResult = W0; /* Init. avoids compiler warning. */
+        int doWide = 0;           /* 1 if doing wide arithmetic. */
 
-	value2Ptr = stackPtr[stackTop];
-	valuePtr  = stackPtr[stackTop - 1];
-	t1Ptr = valuePtr->typePtr;
-	t2Ptr = value2Ptr->typePtr;
+        value2Ptr = stackPtr[stackTop];
+        valuePtr = stackPtr[stackTop - 1];
+        t1Ptr = valuePtr->typePtr;
+        t2Ptr = value2Ptr->typePtr;
 
-	if (t1Ptr == &tclIntType) {
-	    i = valuePtr->internalRep.longValue;
-	} else if (t1Ptr == &tclWideIntType) {
-	    TclGetWide(w,valuePtr);
-	} else if ((t1Ptr == &tclDoubleType)
-		   && (valuePtr->bytes == NULL)) {
-	    /*
+        if (t1Ptr == &tclIntType) {
+            i = valuePtr->internalRep.longValue;
+        } else if (t1Ptr == &tclWideIntType) {
+            TclGetWide(w, valuePtr);
+        } else if ((t1Ptr == &tclDoubleType) && (valuePtr->bytes == NULL)) {
+            /*
 	     * We can only use the internal rep directly if there is
 	     * no string rep.  Otherwise the string rep might actually
 	     * look like an integer, which is preferred.
 	     */
 
-	    d1 = valuePtr->internalRep.doubleValue;
-	} else {
-	    char *s = Tcl_GetStringFromObj(valuePtr, &length);
-	    if (TclLooksLikeInt(s, length)) {
-		GET_WIDE_OR_INT(result, valuePtr, i, w);
-	    } else {
-		result = Tcl_GetDoubleFromObj((Tcl_Interp *) NULL,
-					      valuePtr, &d1);
-	    }
-	    if (result != TCL_OK) {
-		TRACE(("%.20s %.20s => ILLEGAL 1st TYPE %s\n",
-		        s, O2S(valuePtr),
-		        (valuePtr->typePtr?
-			    valuePtr->typePtr->name : "null")));
-		DECACHE_STACK_INFO();
-		IllegalExprOperandType(interp, pc, valuePtr);
-		CACHE_STACK_INFO();
-		goto checkForCatch;
-	    }
-	    t1Ptr = valuePtr->typePtr;
-	}
+            d1 = valuePtr->internalRep.doubleValue;
+        } else {
+            char *s = Tcl_GetStringFromObj(valuePtr, &length);
+            if (TclLooksLikeInt(s, length)) {
+                GET_WIDE_OR_INT(result, valuePtr, i, w);
+            } else {
+                result = Tcl_GetDoubleFromObj((Tcl_Interp *)NULL, valuePtr, &d1);
+            }
+            if (result != TCL_OK) {
+                TRACE(("%.20s %.20s => ILLEGAL 1st TYPE %s\n", s, O2S(valuePtr),
+                       (valuePtr->typePtr ? valuePtr->typePtr->name : "null")));
+                DECACHE_STACK_INFO();
+                IllegalExprOperandType(interp, pc, valuePtr);
+                CACHE_STACK_INFO();
+                goto checkForCatch;
+            }
+            t1Ptr = valuePtr->typePtr;
+        }
 
-	if (t2Ptr == &tclIntType) {
-	    i2 = value2Ptr->internalRep.longValue;
-	} else if (t2Ptr == &tclWideIntType) {
-	    TclGetWide(w2,value2Ptr);
-	} else if ((t2Ptr == &tclDoubleType)
-		   && (value2Ptr->bytes == NULL)) {
-	    /*
+        if (t2Ptr == &tclIntType) {
+            i2 = value2Ptr->internalRep.longValue;
+        } else if (t2Ptr == &tclWideIntType) {
+            TclGetWide(w2, value2Ptr);
+        } else if ((t2Ptr == &tclDoubleType) && (value2Ptr->bytes == NULL)) {
+            /*
 	     * We can only use the internal rep directly if there is
 	     * no string rep.  Otherwise the string rep might actually
 	     * look like an integer, which is preferred.
 	     */
 
-	    d2 = value2Ptr->internalRep.doubleValue;
-	} else {
-	    char *s = Tcl_GetStringFromObj(value2Ptr, &length);
-	    if (TclLooksLikeInt(s, length)) {
-		GET_WIDE_OR_INT(result, value2Ptr, i2, w2);
-	    } else {
-		result = Tcl_GetDoubleFromObj((Tcl_Interp *) NULL,
-		        value2Ptr, &d2);
-	    }
-	    if (result != TCL_OK) {
-		TRACE(("%.20s %.20s => ILLEGAL 2nd TYPE %s\n",
-		        O2S(value2Ptr), s,
-		        (value2Ptr->typePtr?
-			    value2Ptr->typePtr->name : "null")));
-		DECACHE_STACK_INFO();
-		IllegalExprOperandType(interp, pc, value2Ptr);
-		CACHE_STACK_INFO();
-		goto checkForCatch;
-	    }
-	    t2Ptr = value2Ptr->typePtr;
-	}
+            d2 = value2Ptr->internalRep.doubleValue;
+        } else {
+            char *s = Tcl_GetStringFromObj(value2Ptr, &length);
+            if (TclLooksLikeInt(s, length)) {
+                GET_WIDE_OR_INT(result, value2Ptr, i2, w2);
+            } else {
+                result = Tcl_GetDoubleFromObj((Tcl_Interp *)NULL, value2Ptr, &d2);
+            }
+            if (result != TCL_OK) {
+                TRACE(("%.20s %.20s => ILLEGAL 2nd TYPE %s\n", O2S(value2Ptr), s,
+                       (value2Ptr->typePtr ? value2Ptr->typePtr->name : "null")));
+                DECACHE_STACK_INFO();
+                IllegalExprOperandType(interp, pc, value2Ptr);
+                CACHE_STACK_INFO();
+                goto checkForCatch;
+            }
+            t2Ptr = value2Ptr->typePtr;
+        }
 
-	if ((t1Ptr == &tclDoubleType) || (t2Ptr == &tclDoubleType)) {
-	    /*
+        if ((t1Ptr == &tclDoubleType) || (t2Ptr == &tclDoubleType)) {
+            /*
 	     * Do double arithmetic.
 	     */
-	    doDouble = 1;
-	    if (t1Ptr == &tclIntType) {
-		d1 = i;       /* promote value 1 to double */
-	    } else if (t2Ptr == &tclIntType) {
-		d2 = i2;      /* promote value 2 to double */
-	    } else if (t1Ptr == &tclWideIntType) {
-		d1 = Tcl_WideAsDouble(w);
-	    } else if (t2Ptr == &tclWideIntType) {
-		d2 = Tcl_WideAsDouble(w2);
-	    }
-	    switch (*pc) {
-	        case INST_ADD:
-		    dResult = d1 + d2;
-		    break;
-	        case INST_SUB:
-		    dResult = d1 - d2;
-		    break;
-	        case INST_MULT:
-		    dResult = d1 * d2;
-		    break;
-	        case INST_DIV:
-		    if (d2 == 0.0) {
-			TRACE(("%.6g %.6g => DIVIDE BY ZERO\n", d1, d2));
-			goto divideByZero;
-		    }
-		    dResult = d1 / d2;
-		    break;
-	    }
+            doDouble = 1;
+            if (t1Ptr == &tclIntType) {
+                d1 = i; /* promote value 1 to double */
+            } else if (t2Ptr == &tclIntType) {
+                d2 = i2; /* promote value 2 to double */
+            } else if (t1Ptr == &tclWideIntType) {
+                d1 = Tcl_WideAsDouble(w);
+            } else if (t2Ptr == &tclWideIntType) {
+                d2 = Tcl_WideAsDouble(w2);
+            }
+            switch (*pc) {
+            case INST_ADD:
+                dResult = d1 + d2;
+                break;
+            case INST_SUB:
+                dResult = d1 - d2;
+                break;
+            case INST_MULT:
+                dResult = d1 * d2;
+                break;
+            case INST_DIV:
+                if (d2 == 0.0) {
+                    TRACE(("%.6g %.6g => DIVIDE BY ZERO\n", d1, d2));
+                    goto divideByZero;
+                }
+                dResult = d1 / d2;
+                break;
+            }
 
-	    /*
+            /*
 	     * Check now for IEEE floating-point error.
 	     */
 
-	    if (IS_NAN(dResult) || IS_INF(dResult)) {
-		TRACE(("%.20s %.20s => IEEE FLOATING PT ERROR\n",
-		        O2S(valuePtr), O2S(value2Ptr)));
-		DECACHE_STACK_INFO();
-		TclExprFloatError(interp, dResult);
-		CACHE_STACK_INFO();
-		result = TCL_ERROR;
-		goto checkForCatch;
-	    }
-	} else if ((t1Ptr == &tclWideIntType)
-		   || (t2Ptr == &tclWideIntType)) {
-	    /*
+            if (IS_NAN(dResult) || IS_INF(dResult)) {
+                TRACE(("%.20s %.20s => IEEE FLOATING PT ERROR\n", O2S(valuePtr), O2S(value2Ptr)));
+                DECACHE_STACK_INFO();
+                TclExprFloatError(interp, dResult);
+                CACHE_STACK_INFO();
+                result = TCL_ERROR;
+                goto checkForCatch;
+            }
+        } else if ((t1Ptr == &tclWideIntType) || (t2Ptr == &tclWideIntType)) {
+            /*
 	     * Do wide integer arithmetic.
 	     */
-	    doWide = 1;
-	    if (t1Ptr == &tclIntType) {
-		w = Tcl_LongAsWide(i);
-	    } else if (t2Ptr == &tclIntType) {
-		w2 = Tcl_LongAsWide(i2);
-	    }
-	    switch (*pc) {
-	        case INST_ADD:
-		    wResult = w + w2;
-		    break;
-	        case INST_SUB:
-		    wResult = w - w2;
-		    break;
-	        case INST_MULT:
-		    wResult = w * w2;
-		    break;
-	        case INST_DIV:
-		    /*
+            doWide = 1;
+            if (t1Ptr == &tclIntType) {
+                w = Tcl_LongAsWide(i);
+            } else if (t2Ptr == &tclIntType) {
+                w2 = Tcl_LongAsWide(i2);
+            }
+            switch (*pc) {
+            case INST_ADD:
+                wResult = w + w2;
+                break;
+            case INST_SUB:
+                wResult = w - w2;
+                break;
+            case INST_MULT:
+                wResult = w * w2;
+                break;
+            case INST_DIV:
+                /*
 		     * This code is tricky: C doesn't guarantee much
 		     * about the quotient or remainder, but Tcl does.
 		     * The remainder always has the same sign as the
 		     * divisor and a smaller absolute value.
 		     */
-		    if (w2 == W0) {
-			TRACE((LLD" "LLD" => DIVIDE BY ZERO\n", w, w2));
-			goto divideByZero;
-		    }
-		    if (w2 < 0) {
-			w2 = -w2;
-			w = -w;
-		    }
-		    wquot = w / w2;
-		    wrem  = w % w2;
-		    if (wrem < W0) {
-			wquot -= 1;
-		    }
-		    wResult = wquot;
-		    break;
-	    }
-	} else {
-	    /*
+                if (w2 == W0) {
+                    TRACE((LLD " " LLD " => DIVIDE BY ZERO\n", w, w2));
+                    goto divideByZero;
+                }
+                if (w2 < 0) {
+                    w2 = -w2;
+                    w = -w;
+                }
+                wquot = w / w2;
+                wrem = w % w2;
+                if (wrem < W0) {
+                    wquot -= 1;
+                }
+                wResult = wquot;
+                break;
+            }
+        } else {
+            /*
 		     * Do integer arithmetic.
 		     */
-	    switch (*pc) {
-	        case INST_ADD:
-		    iResult = i + i2;
-		    break;
-	        case INST_SUB:
-		    iResult = i - i2;
-		    break;
-	        case INST_MULT:
-		    iResult = i * i2;
-		    break;
-	        case INST_DIV:
-		    /*
+            switch (*pc) {
+            case INST_ADD:
+                iResult = i + i2;
+                break;
+            case INST_SUB:
+                iResult = i - i2;
+                break;
+            case INST_MULT:
+                iResult = i * i2;
+                break;
+            case INST_DIV:
+                /*
 		     * This code is tricky: C doesn't guarantee much
 		     * about the quotient or remainder, but Tcl does.
 		     * The remainder always has the same sign as the
 		     * divisor and a smaller absolute value.
 		     */
-		    if (i2 == 0) {
-			TRACE(("%ld %ld => DIVIDE BY ZERO\n", i, i2));
-			goto divideByZero;
-		    }
-		    if (i2 < 0) {
-			i2 = -i2;
-			i = -i;
-		    }
-		    quot = i / i2;
-		    rem  = i % i2;
-		    if (rem < 0) {
-			quot -= 1;
-		    }
-		    iResult = quot;
-		    break;
-	    }
-	}
+                if (i2 == 0) {
+                    TRACE(("%ld %ld => DIVIDE BY ZERO\n", i, i2));
+                    goto divideByZero;
+                }
+                if (i2 < 0) {
+                    i2 = -i2;
+                    i = -i;
+                }
+                quot = i / i2;
+                rem = i % i2;
+                if (rem < 0) {
+                    quot -= 1;
+                }
+                iResult = quot;
+                break;
+            }
+        }
 
-	/*
+        /*
 	 * Reuse the valuePtr object already on stack if possible.
 	 */
 
-	if (Tcl_IsShared(valuePtr)) {
-	    if (doDouble) {
-		objResultPtr = Tcl_NewDoubleObj(dResult);
-		TRACE(("%.6g %.6g => %.6g\n", d1, d2, dResult));
-	    } else if (doWide) {
-		objResultPtr = Tcl_NewWideIntObj(wResult);
-		TRACE((LLD" "LLD" => "LLD"\n", w, w2, wResult));
-	    } else {
-		objResultPtr = Tcl_NewLongObj(iResult);
-		TRACE(("%ld %ld => %ld\n", i, i2, iResult));
-	    }
-	    NEXT_INST_F(1, 2, 1);
-	} else {	    /* reuse the valuePtr object */
-	    if (doDouble) { /* NB: stack top is off by 1 */
-		TRACE(("%.6g %.6g => %.6g\n", d1, d2, dResult));
-		Tcl_SetDoubleObj(valuePtr, dResult);
-	    } else if (doWide) {
-		TRACE((LLD" "LLD" => "LLD"\n", w, w2, wResult));
-		Tcl_SetWideIntObj(valuePtr, wResult);
-	    } else {
-		TRACE(("%ld %ld => %ld\n", i, i2, iResult));
-		Tcl_SetLongObj(valuePtr, iResult);
-	    }
-	    NEXT_INST_F(1, 1, 0);
-	}
+        if (Tcl_IsShared(valuePtr)) {
+            if (doDouble) {
+                objResultPtr = Tcl_NewDoubleObj(dResult);
+                TRACE(("%.6g %.6g => %.6g\n", d1, d2, dResult));
+            } else if (doWide) {
+                objResultPtr = Tcl_NewWideIntObj(wResult);
+                TRACE((LLD " " LLD " => " LLD "\n", w, w2, wResult));
+            } else {
+                objResultPtr = Tcl_NewLongObj(iResult);
+                TRACE(("%ld %ld => %ld\n", i, i2, iResult));
+            }
+            NEXT_INST_F(1, 2, 1);
+        } else {            /* reuse the valuePtr object */
+            if (doDouble) { /* NB: stack top is off by 1 */
+                TRACE(("%.6g %.6g => %.6g\n", d1, d2, dResult));
+                Tcl_SetDoubleObj(valuePtr, dResult);
+            } else if (doWide) {
+                TRACE((LLD " " LLD " => " LLD "\n", w, w2, wResult));
+                Tcl_SetWideIntObj(valuePtr, wResult);
+            } else {
+                TRACE(("%ld %ld => %ld\n", i, i2, iResult));
+                Tcl_SetLongObj(valuePtr, iResult);
+            }
+            NEXT_INST_F(1, 1, 0);
+        }
     }
 
-    case INST_UPLUS:
-    {
-	/*
+    case INST_UPLUS: {
+        /*
 	 * Operand must be numeric.
 	 */
 
-	double d;
-	Tcl_ObjType *tPtr;
+        double d;
+        Tcl_ObjType *tPtr;
 
-	valuePtr = stackPtr[stackTop];
-	tPtr = valuePtr->typePtr;
-	if (!IS_INTEGER_TYPE(tPtr) && ((tPtr != &tclDoubleType)
-                || (valuePtr->bytes != NULL))) {
-	    char *s = Tcl_GetStringFromObj(valuePtr, &length);
-	    if (TclLooksLikeInt(s, length)) {
-		GET_WIDE_OR_INT(result, valuePtr, i, w);
-	    } else {
-		result = Tcl_GetDoubleFromObj((Tcl_Interp *) NULL, valuePtr, &d);
-	    }
-	    if (result != TCL_OK) {
-		TRACE(("\"%.20s\" => ILLEGAL TYPE %s \n",
-		        s, (tPtr? tPtr->name : "null")));
-		DECACHE_STACK_INFO();
-		IllegalExprOperandType(interp, pc, valuePtr);
-		CACHE_STACK_INFO();
-		goto checkForCatch;
-	    }
-	    tPtr = valuePtr->typePtr;
-	}
+        valuePtr = stackPtr[stackTop];
+        tPtr = valuePtr->typePtr;
+        if (!IS_INTEGER_TYPE(tPtr) && ((tPtr != &tclDoubleType) || (valuePtr->bytes != NULL))) {
+            char *s = Tcl_GetStringFromObj(valuePtr, &length);
+            if (TclLooksLikeInt(s, length)) {
+                GET_WIDE_OR_INT(result, valuePtr, i, w);
+            } else {
+                result = Tcl_GetDoubleFromObj((Tcl_Interp *)NULL, valuePtr, &d);
+            }
+            if (result != TCL_OK) {
+                TRACE(("\"%.20s\" => ILLEGAL TYPE %s \n", s, (tPtr ? tPtr->name : "null")));
+                DECACHE_STACK_INFO();
+                IllegalExprOperandType(interp, pc, valuePtr);
+                CACHE_STACK_INFO();
+                goto checkForCatch;
+            }
+            tPtr = valuePtr->typePtr;
+        }
 
-	/*
+        /*
 	 * Ensure that the operand's string rep is the same as the
 	 * formatted version of its internal rep. This makes sure
 	 * that "expr +000123" yields "83", not "000123". We
@@ -3430,30 +3324,29 @@ TclExecuteByteCode(Tcl_Interp * interp, ByteCode * codePtr)
 	 * formatting the internal rep's value.
 	 */
 
-	if (Tcl_IsShared(valuePtr)) {
-	    if (tPtr == &tclIntType) {
-		i = valuePtr->internalRep.longValue;
-		objResultPtr = Tcl_NewLongObj(i);
-	    } else if (tPtr == &tclWideIntType) {
-		TclGetWide(w,valuePtr);
-		objResultPtr = Tcl_NewWideIntObj(w);
-	    } else {
-		d = valuePtr->internalRep.doubleValue;
-		objResultPtr = Tcl_NewDoubleObj(d);
-	    }
-	    TRACE_WITH_OBJ(("%s => ", O2S(objResultPtr)), objResultPtr);
-	    NEXT_INST_F(1, 1, 1);
-	} else {
-	    Tcl_InvalidateStringRep(valuePtr);
-	    TRACE_WITH_OBJ(("%s => ", O2S(valuePtr)), valuePtr);
-	    NEXT_INST_F(1, 0, 0);
-	}
+        if (Tcl_IsShared(valuePtr)) {
+            if (tPtr == &tclIntType) {
+                i = valuePtr->internalRep.longValue;
+                objResultPtr = Tcl_NewLongObj(i);
+            } else if (tPtr == &tclWideIntType) {
+                TclGetWide(w, valuePtr);
+                objResultPtr = Tcl_NewWideIntObj(w);
+            } else {
+                d = valuePtr->internalRep.doubleValue;
+                objResultPtr = Tcl_NewDoubleObj(d);
+            }
+            TRACE_WITH_OBJ(("%s => ", O2S(objResultPtr)), objResultPtr);
+            NEXT_INST_F(1, 1, 1);
+        } else {
+            Tcl_InvalidateStringRep(valuePtr);
+            TRACE_WITH_OBJ(("%s => ", O2S(valuePtr)), valuePtr);
+            NEXT_INST_F(1, 0, 0);
+        }
     }
 
     case INST_UMINUS:
-    case INST_LNOT:
-    {
-	/*
+    case INST_LNOT: {
+        /*
 	 * The operand must be numeric or a boolean string as
 	 * accepted by Tcl_GetBooleanFromObj(). If the operand
 	 * object is unshared modify it directly, otherwise
@@ -3462,250 +3355,239 @@ TclExecuteByteCode(Tcl_Interp * interp, ByteCode * codePtr)
 	 * invalid.
 	 */
 
-	double d;
-	int boolvar;
-	Tcl_ObjType *tPtr;
+        double d;
+        int boolvar;
+        Tcl_ObjType *tPtr;
 
-	valuePtr = stackPtr[stackTop];
-	tPtr = valuePtr->typePtr;
-	if (!IS_INTEGER_TYPE(tPtr) && ((tPtr != &tclDoubleType)
-	        || (valuePtr->bytes != NULL))) {
-	    if ((tPtr == &tclBooleanType) && (valuePtr->bytes == NULL)) {
-		valuePtr->typePtr = &tclIntType;
-	    } else {
-		char *s = Tcl_GetStringFromObj(valuePtr, &length);
-		if (TclLooksLikeInt(s, length)) {
-		    GET_WIDE_OR_INT(result, valuePtr, i, w);
-		} else {
-		    result = Tcl_GetDoubleFromObj((Tcl_Interp *) NULL,
-		            valuePtr, &d);
-		}
-		if (result == TCL_ERROR && *pc == INST_LNOT) {
-		    result = Tcl_GetBooleanFromObj((Tcl_Interp *)NULL,
-		            valuePtr, &boolvar);
-		    i = (long)boolvar; /* i is long, not int! */
-		}
-		if (result != TCL_OK) {
-		    TRACE(("\"%.20s\" => ILLEGAL TYPE %s\n",
-		            s, (tPtr? tPtr->name : "null")));
-		    DECACHE_STACK_INFO();
-		    IllegalExprOperandType(interp, pc, valuePtr);
-		    CACHE_STACK_INFO();
-		    goto checkForCatch;
-		}
-	    }
-	    tPtr = valuePtr->typePtr;
-	}
+        valuePtr = stackPtr[stackTop];
+        tPtr = valuePtr->typePtr;
+        if (!IS_INTEGER_TYPE(tPtr) && ((tPtr != &tclDoubleType) || (valuePtr->bytes != NULL))) {
+            if ((tPtr == &tclBooleanType) && (valuePtr->bytes == NULL)) {
+                valuePtr->typePtr = &tclIntType;
+            } else {
+                char *s = Tcl_GetStringFromObj(valuePtr, &length);
+                if (TclLooksLikeInt(s, length)) {
+                    GET_WIDE_OR_INT(result, valuePtr, i, w);
+                } else {
+                    result = Tcl_GetDoubleFromObj((Tcl_Interp *)NULL, valuePtr, &d);
+                }
+                if (result == TCL_ERROR && *pc == INST_LNOT) {
+                    result = Tcl_GetBooleanFromObj((Tcl_Interp *)NULL, valuePtr, &boolvar);
+                    i = (long)boolvar; /* i is long, not int! */
+                }
+                if (result != TCL_OK) {
+                    TRACE(("\"%.20s\" => ILLEGAL TYPE %s\n", s, (tPtr ? tPtr->name : "null")));
+                    DECACHE_STACK_INFO();
+                    IllegalExprOperandType(interp, pc, valuePtr);
+                    CACHE_STACK_INFO();
+                    goto checkForCatch;
+                }
+            }
+            tPtr = valuePtr->typePtr;
+        }
 
-	if (Tcl_IsShared(valuePtr)) {
-	    /*
+        if (Tcl_IsShared(valuePtr)) {
+            /*
 	     * Create a new object.
 	     */
-	    if ((tPtr == &tclIntType) || (tPtr == &tclBooleanType)) {
-		i = valuePtr->internalRep.longValue;
-		objResultPtr = Tcl_NewLongObj(
-		    (*pc == INST_UMINUS)? -i : !i);
-		TRACE_WITH_OBJ(("%ld => ", i), objResultPtr);
-	    } else if (tPtr == &tclWideIntType) {
-		TclGetWide(w,valuePtr);
-		if (*pc == INST_UMINUS) {
-		    objResultPtr = Tcl_NewWideIntObj(-w);
-		} else {
-		    objResultPtr = Tcl_NewLongObj(w == W0);
-		}
-		TRACE_WITH_OBJ((LLD" => ", w), objResultPtr);
-	    } else {
-		d = valuePtr->internalRep.doubleValue;
-		if (*pc == INST_UMINUS) {
-		    objResultPtr = Tcl_NewDoubleObj(-d);
-		} else {
-		    /*
+            if ((tPtr == &tclIntType) || (tPtr == &tclBooleanType)) {
+                i = valuePtr->internalRep.longValue;
+                objResultPtr = Tcl_NewLongObj((*pc == INST_UMINUS) ? -i : !i);
+                TRACE_WITH_OBJ(("%ld => ", i), objResultPtr);
+            } else if (tPtr == &tclWideIntType) {
+                TclGetWide(w, valuePtr);
+                if (*pc == INST_UMINUS) {
+                    objResultPtr = Tcl_NewWideIntObj(-w);
+                } else {
+                    objResultPtr = Tcl_NewLongObj(w == W0);
+                }
+                TRACE_WITH_OBJ((LLD " => ", w), objResultPtr);
+            } else {
+                d = valuePtr->internalRep.doubleValue;
+                if (*pc == INST_UMINUS) {
+                    objResultPtr = Tcl_NewDoubleObj(-d);
+                } else {
+                    /*
 		     * Should be able to use "!d", but apparently
 		     * some compilers can't handle it.
 		     */
-		    objResultPtr = Tcl_NewLongObj((d==0.0)? 1 : 0);
-		}
-		TRACE_WITH_OBJ(("%.6g => ", d), objResultPtr);
-	    }
-	    NEXT_INST_F(1, 1, 1);
-	} else {
-	    /*
+                    objResultPtr = Tcl_NewLongObj((d == 0.0) ? 1 : 0);
+                }
+                TRACE_WITH_OBJ(("%.6g => ", d), objResultPtr);
+            }
+            NEXT_INST_F(1, 1, 1);
+        } else {
+            /*
 	     * valuePtr is unshared. Modify it directly.
 	     */
-	    if ((tPtr == &tclIntType) || (tPtr == &tclBooleanType)) {
-		i = valuePtr->internalRep.longValue;
-		Tcl_SetLongObj(valuePtr,
-	                (*pc == INST_UMINUS)? -i : !i);
-		TRACE_WITH_OBJ(("%ld => ", i), valuePtr);
-	    } else if (tPtr == &tclWideIntType) {
-		TclGetWide(w,valuePtr);
-		if (*pc == INST_UMINUS) {
-		    Tcl_SetWideIntObj(valuePtr, -w);
-		} else {
-		    Tcl_SetLongObj(valuePtr, w == W0);
-		}
-		TRACE_WITH_OBJ((LLD" => ", w), valuePtr);
-	    } else {
-		d = valuePtr->internalRep.doubleValue;
-		if (*pc == INST_UMINUS) {
-		    Tcl_SetDoubleObj(valuePtr, -d);
-		} else {
-		    /*
+            if ((tPtr == &tclIntType) || (tPtr == &tclBooleanType)) {
+                i = valuePtr->internalRep.longValue;
+                Tcl_SetLongObj(valuePtr, (*pc == INST_UMINUS) ? -i : !i);
+                TRACE_WITH_OBJ(("%ld => ", i), valuePtr);
+            } else if (tPtr == &tclWideIntType) {
+                TclGetWide(w, valuePtr);
+                if (*pc == INST_UMINUS) {
+                    Tcl_SetWideIntObj(valuePtr, -w);
+                } else {
+                    Tcl_SetLongObj(valuePtr, w == W0);
+                }
+                TRACE_WITH_OBJ((LLD " => ", w), valuePtr);
+            } else {
+                d = valuePtr->internalRep.doubleValue;
+                if (*pc == INST_UMINUS) {
+                    Tcl_SetDoubleObj(valuePtr, -d);
+                } else {
+                    /*
 		     * Should be able to use "!d", but apparently
 		     * some compilers can't handle it.
 		     */
-		    Tcl_SetLongObj(valuePtr, (d==0.0)? 1 : 0);
-		}
-		TRACE_WITH_OBJ(("%.6g => ", d), valuePtr);
-	    }
-	    NEXT_INST_F(1, 0, 0);
-	}
+                    Tcl_SetLongObj(valuePtr, (d == 0.0) ? 1 : 0);
+                }
+                TRACE_WITH_OBJ(("%.6g => ", d), valuePtr);
+            }
+            NEXT_INST_F(1, 0, 0);
+        }
     }
 
-    case INST_BITNOT:
-    {
-	/*
+    case INST_BITNOT: {
+        /*
 	 * The operand must be an integer. If the operand object is
 	 * unshared modify it directly, otherwise modify a copy.
 	 * Free any old string representation since it is now
 	 * invalid.
 	 */
 
-	Tcl_ObjType *tPtr;
+        Tcl_ObjType *tPtr;
 
-	valuePtr = stackPtr[stackTop];
-	tPtr = valuePtr->typePtr;
-	if (!IS_INTEGER_TYPE(tPtr)) {
-	    REQUIRE_WIDE_OR_INT(result, valuePtr, i, w);
-	    if (result != TCL_OK) {   /* try to convert to double */
-		TRACE(("\"%.20s\" => ILLEGAL TYPE %s\n",
-		        O2S(valuePtr), (tPtr? tPtr->name : "null")));
-		DECACHE_STACK_INFO();
-		IllegalExprOperandType(interp, pc, valuePtr);
-		CACHE_STACK_INFO();
-		goto checkForCatch;
-	    }
-	}
+        valuePtr = stackPtr[stackTop];
+        tPtr = valuePtr->typePtr;
+        if (!IS_INTEGER_TYPE(tPtr)) {
+            REQUIRE_WIDE_OR_INT(result, valuePtr, i, w);
+            if (result != TCL_OK) { /* try to convert to double */
+                TRACE(("\"%.20s\" => ILLEGAL TYPE %s\n", O2S(valuePtr),
+                       (tPtr ? tPtr->name : "null")));
+                DECACHE_STACK_INFO();
+                IllegalExprOperandType(interp, pc, valuePtr);
+                CACHE_STACK_INFO();
+                goto checkForCatch;
+            }
+        }
 
-	if (valuePtr->typePtr == &tclWideIntType) {
-	    TclGetWide(w,valuePtr);
-	    if (Tcl_IsShared(valuePtr)) {
-		objResultPtr = Tcl_NewWideIntObj(~w);
-		TRACE(("0x%llx => (%llu)\n", w, ~w));
-		NEXT_INST_F(1, 1, 1);
-	    } else {
-		/*
+        if (valuePtr->typePtr == &tclWideIntType) {
+            TclGetWide(w, valuePtr);
+            if (Tcl_IsShared(valuePtr)) {
+                objResultPtr = Tcl_NewWideIntObj(~w);
+                TRACE(("0x%llx => (%llu)\n", w, ~w));
+                NEXT_INST_F(1, 1, 1);
+            } else {
+                /*
 		 * valuePtr is unshared. Modify it directly.
 		 */
-		Tcl_SetWideIntObj(valuePtr, ~w);
-		TRACE(("0x%llx => (%llu)\n", w, ~w));
-		NEXT_INST_F(1, 0, 0);
-	    }
-	} else {
-	    i = valuePtr->internalRep.longValue;
-	    if (Tcl_IsShared(valuePtr)) {
-		objResultPtr = Tcl_NewLongObj(~i);
-		TRACE(("0x%lx => (%lu)\n", i, ~i));
-		NEXT_INST_F(1, 1, 1);
-	    } else {
-		/*
+                Tcl_SetWideIntObj(valuePtr, ~w);
+                TRACE(("0x%llx => (%llu)\n", w, ~w));
+                NEXT_INST_F(1, 0, 0);
+            }
+        } else {
+            i = valuePtr->internalRep.longValue;
+            if (Tcl_IsShared(valuePtr)) {
+                objResultPtr = Tcl_NewLongObj(~i);
+                TRACE(("0x%lx => (%lu)\n", i, ~i));
+                NEXT_INST_F(1, 1, 1);
+            } else {
+                /*
 		 * valuePtr is unshared. Modify it directly.
 		 */
-		Tcl_SetLongObj(valuePtr, ~i);
-		TRACE(("0x%lx => (%lu)\n", i, ~i));
-		NEXT_INST_F(1, 0, 0);
-	    }
-	}
+                Tcl_SetLongObj(valuePtr, ~i);
+                TRACE(("0x%lx => (%lu)\n", i, ~i));
+                NEXT_INST_F(1, 0, 0);
+            }
+        }
     }
 
     case INST_CALL_BUILTIN_FUNC1:
-	opnd = TclGetUInt1AtPtr(pc+1);
-	{
-	    /*
+        opnd = TclGetUInt1AtPtr(pc + 1);
+        {
+            /*
 	     * Call one of the built-in Tcl math functions.
 	     */
 
-	    BuiltinFunc *mathFuncPtr;
+            BuiltinFunc *mathFuncPtr;
 
-	    if ((opnd < 0) || (opnd > LAST_BUILTIN_FUNC)) {
-		TRACE(("UNRECOGNIZED BUILTIN FUNC CODE %d\n", opnd));
-		panic("TclExecuteByteCode: unrecognized builtin function code %d", opnd);
-	    }
-	    mathFuncPtr = &(tclBuiltinFuncTable[opnd]);
-	    DECACHE_STACK_INFO();
-	    result = (*mathFuncPtr->proc)(interp, eePtr,
-	            mathFuncPtr->clientData);
-	    CACHE_STACK_INFO();
-	    if (result != TCL_OK) {
-		goto checkForCatch;
-	    }
-	    TRACE_WITH_OBJ(("%d => ", opnd), stackPtr[stackTop]);
-	}
-	NEXT_INST_F(2, 0, 0);
+            if ((opnd < 0) || (opnd > LAST_BUILTIN_FUNC)) {
+                TRACE(("UNRECOGNIZED BUILTIN FUNC CODE %d\n", opnd));
+                panic("TclExecuteByteCode: unrecognized builtin function code %d", opnd);
+            }
+            mathFuncPtr = &(tclBuiltinFuncTable[opnd]);
+            DECACHE_STACK_INFO();
+            result = (*mathFuncPtr->proc)(interp, eePtr, mathFuncPtr->clientData);
+            CACHE_STACK_INFO();
+            if (result != TCL_OK) {
+                goto checkForCatch;
+            }
+            TRACE_WITH_OBJ(("%d => ", opnd), stackPtr[stackTop]);
+        }
+        NEXT_INST_F(2, 0, 0);
 
     case INST_CALL_FUNC1:
-	opnd = TclGetUInt1AtPtr(pc+1);
-	{
-	    /*
+        opnd = TclGetUInt1AtPtr(pc + 1);
+        {
+            /*
 	     * Call a non-builtin Tcl math function previously
 	     * registered by a call to Tcl_CreateMathFunc.
 	     */
 
-	    int objc = opnd;   /* Number of arguments. The function name
+            int objc = opnd; /* Number of arguments. The function name
 				* is the 0-th argument. */
-	    Tcl_Obj **objv;    /* The array of arguments. The function
+            Tcl_Obj **objv;  /* The array of arguments. The function
 				* name is objv[0]. */
 
-	    objv = &(stackPtr[stackTop - (objc-1)]); /* "objv[0]" */
-	    DECACHE_STACK_INFO();
-	    result = ExprCallMathFunc(interp, eePtr, objc, objv);
-	    CACHE_STACK_INFO();
-	    if (result != TCL_OK) {
-		goto checkForCatch;
-	    }
-	    TRACE_WITH_OBJ(("%d => ", objc), stackPtr[stackTop]);
-	}
-	NEXT_INST_F(2, 0, 0);
+            objv = &(stackPtr[stackTop - (objc - 1)]); /* "objv[0]" */
+            DECACHE_STACK_INFO();
+            result = ExprCallMathFunc(interp, eePtr, objc, objv);
+            CACHE_STACK_INFO();
+            if (result != TCL_OK) {
+                goto checkForCatch;
+            }
+            TRACE_WITH_OBJ(("%d => ", objc), stackPtr[stackTop]);
+        }
+        NEXT_INST_F(2, 0, 0);
 
-    case INST_TRY_CVT_TO_NUMERIC:
-    {
-	/*
+    case INST_TRY_CVT_TO_NUMERIC: {
+        /*
 	 * Try to convert the topmost stack object to an int or
 	 * double object. This is done in order to support Tcl's
 	 * policy of interpreting operands if at all possible as
 	 * first integers, else floating-point numbers.
 	 */
 
-	double d;
-	char *s;
-	Tcl_ObjType *tPtr;
-	int converted, needNew;
+        double d;
+        char *s;
+        Tcl_ObjType *tPtr;
+        int converted, needNew;
 
-	valuePtr = stackPtr[stackTop];
-	tPtr = valuePtr->typePtr;
-	converted = 0;
-	if (!IS_INTEGER_TYPE(tPtr) && ((tPtr != &tclDoubleType)
-	        || (valuePtr->bytes != NULL))) {
-	    if ((tPtr == &tclBooleanType) && (valuePtr->bytes == NULL)) {
-		valuePtr->typePtr = &tclIntType;
-		converted = 1;
-	    } else {
-		s = Tcl_GetStringFromObj(valuePtr, &length);
-		if (TclLooksLikeInt(s, length)) {
-		    GET_WIDE_OR_INT(result, valuePtr, i, w);
-		} else {
-		    result = Tcl_GetDoubleFromObj((Tcl_Interp *) NULL,
-		            valuePtr, &d);
-		}
-		if (result == TCL_OK) {
-		    converted = 1;
-		}
-		result = TCL_OK; /* reset the result variable */
-	    }
-	    tPtr = valuePtr->typePtr;
-	}
+        valuePtr = stackPtr[stackTop];
+        tPtr = valuePtr->typePtr;
+        converted = 0;
+        if (!IS_INTEGER_TYPE(tPtr) && ((tPtr != &tclDoubleType) || (valuePtr->bytes != NULL))) {
+            if ((tPtr == &tclBooleanType) && (valuePtr->bytes == NULL)) {
+                valuePtr->typePtr = &tclIntType;
+                converted = 1;
+            } else {
+                s = Tcl_GetStringFromObj(valuePtr, &length);
+                if (TclLooksLikeInt(s, length)) {
+                    GET_WIDE_OR_INT(result, valuePtr, i, w);
+                } else {
+                    result = Tcl_GetDoubleFromObj((Tcl_Interp *)NULL, valuePtr, &d);
+                }
+                if (result == TCL_OK) {
+                    converted = 1;
+                }
+                result = TCL_OK; /* reset the result variable */
+            }
+            tPtr = valuePtr->typePtr;
+        }
 
-	/*
+        /*
 	 * Ensure that the topmost stack object, if numeric, has a
 	 * string rep the same as the formatted version of its
 	 * internal rep. This is used, e.g., to make sure that "expr
@@ -3716,291 +3598,287 @@ TclExecuteByteCode(Tcl_Interp * interp, ByteCode * codePtr)
 	 * floating point error.
 	 */
 
-	objResultPtr = valuePtr;
-	needNew = 0;
-	if (IS_NUMERIC_TYPE(tPtr)) {
-	    if (Tcl_IsShared(valuePtr)) {
-		if (valuePtr->bytes != NULL) {
-		    /*
+        objResultPtr = valuePtr;
+        needNew = 0;
+        if (IS_NUMERIC_TYPE(tPtr)) {
+            if (Tcl_IsShared(valuePtr)) {
+                if (valuePtr->bytes != NULL) {
+                    /*
 		     * We only need to make a copy of the object
 		     * when it already had a string rep
 		     */
-		    needNew = 1;
-		    if (tPtr == &tclIntType) {
-			i = valuePtr->internalRep.longValue;
-			objResultPtr = Tcl_NewLongObj(i);
-		    } else if (tPtr == &tclWideIntType) {
-			TclGetWide(w,valuePtr);
-			objResultPtr = Tcl_NewWideIntObj(w);
-		    } else {
-			d = valuePtr->internalRep.doubleValue;
-			objResultPtr = Tcl_NewDoubleObj(d);
-		    }
-		    tPtr = objResultPtr->typePtr;
-		}
-	    } else {
-		Tcl_InvalidateStringRep(valuePtr);
-	    }
+                    needNew = 1;
+                    if (tPtr == &tclIntType) {
+                        i = valuePtr->internalRep.longValue;
+                        objResultPtr = Tcl_NewLongObj(i);
+                    } else if (tPtr == &tclWideIntType) {
+                        TclGetWide(w, valuePtr);
+                        objResultPtr = Tcl_NewWideIntObj(w);
+                    } else {
+                        d = valuePtr->internalRep.doubleValue;
+                        objResultPtr = Tcl_NewDoubleObj(d);
+                    }
+                    tPtr = objResultPtr->typePtr;
+                }
+            } else {
+                Tcl_InvalidateStringRep(valuePtr);
+            }
 
-	    if (tPtr == &tclDoubleType) {
-		d = objResultPtr->internalRep.doubleValue;
-		if (IS_NAN(d) || IS_INF(d)) {
-		    TRACE(("\"%.20s\" => IEEE FLOATING PT ERROR\n",
-		            O2S(objResultPtr)));
-		    DECACHE_STACK_INFO();
-		    TclExprFloatError(interp, d);
-		    CACHE_STACK_INFO();
-		    result = TCL_ERROR;
-		    goto checkForCatch;
-		}
-	    }
-	    converted = converted;  /* lint, converted not used. */
-	    TRACE(("\"%.20s\" => numeric, %s, %s\n", O2S(valuePtr),
-	            (converted? "converted" : "not converted"),
-		    (needNew? "new Tcl_Obj" : "same Tcl_Obj")));
-	} else {
-	    TRACE(("\"%.20s\" => not numeric\n", O2S(valuePtr)));
-	}
-	if (needNew) {
-	    NEXT_INST_F(1, 1, 1);
-	} else {
-	    NEXT_INST_F(1, 0, 0);
-	}
+            if (tPtr == &tclDoubleType) {
+                d = objResultPtr->internalRep.doubleValue;
+                if (IS_NAN(d) || IS_INF(d)) {
+                    TRACE(("\"%.20s\" => IEEE FLOATING PT ERROR\n", O2S(objResultPtr)));
+                    DECACHE_STACK_INFO();
+                    TclExprFloatError(interp, d);
+                    CACHE_STACK_INFO();
+                    result = TCL_ERROR;
+                    goto checkForCatch;
+                }
+            }
+            converted = converted; /* lint, converted not used. */
+            TRACE(("\"%.20s\" => numeric, %s, %s\n", O2S(valuePtr),
+                   (converted ? "converted" : "not converted"),
+                   (needNew ? "new Tcl_Obj" : "same Tcl_Obj")));
+        } else {
+            TRACE(("\"%.20s\" => not numeric\n", O2S(valuePtr)));
+        }
+        if (needNew) {
+            NEXT_INST_F(1, 1, 1);
+        } else {
+            NEXT_INST_F(1, 0, 0);
+        }
     }
 
     case INST_BREAK:
-	DECACHE_STACK_INFO();
-	Tcl_ResetResult(interp);
-	CACHE_STACK_INFO();
-	result = TCL_BREAK;
-	cleanup = 0;
-	goto processExceptionReturn;
+        DECACHE_STACK_INFO();
+        Tcl_ResetResult(interp);
+        CACHE_STACK_INFO();
+        result = TCL_BREAK;
+        cleanup = 0;
+        goto processExceptionReturn;
 
     case INST_CONTINUE:
-	DECACHE_STACK_INFO();
-	Tcl_ResetResult(interp);
-	CACHE_STACK_INFO();
-	result = TCL_CONTINUE;
-	cleanup = 0;
-	goto processExceptionReturn;
+        DECACHE_STACK_INFO();
+        Tcl_ResetResult(interp);
+        CACHE_STACK_INFO();
+        result = TCL_CONTINUE;
+        cleanup = 0;
+        goto processExceptionReturn;
 
     case INST_FOREACH_START4:
-	opnd = TclGetUInt4AtPtr(pc+1);
-	{
-	    /*
+        opnd = TclGetUInt4AtPtr(pc + 1);
+        {
+            /*
 	     * Initialize the temporary local var that holds the count
 	     * of the number of iterations of the loop body to -1.
 	     */
 
-	    ForeachInfo *infoPtr = (ForeachInfo *)
-	            codePtr->auxDataArrayPtr[opnd].clientData;
-	    int iterTmpIndex = infoPtr->loopCtTemp;
-	    Var *compiledLocals = iPtr->varFramePtr->compiledLocals;
-	    Var *iterVarPtr = &(compiledLocals[iterTmpIndex]);
-	    Tcl_Obj *oldValuePtr = iterVarPtr->value.objPtr;
+            ForeachInfo *infoPtr = (ForeachInfo *)codePtr->auxDataArrayPtr[opnd].clientData;
+            int iterTmpIndex = infoPtr->loopCtTemp;
+            Var *compiledLocals = iPtr->varFramePtr->compiledLocals;
+            Var *iterVarPtr = &(compiledLocals[iterTmpIndex]);
+            Tcl_Obj *oldValuePtr = iterVarPtr->value.objPtr;
 
-	    if (oldValuePtr == NULL) {
-		iterVarPtr->value.objPtr = Tcl_NewLongObj(-1);
-		Tcl_IncrRefCount(iterVarPtr->value.objPtr);
-	    } else {
-		Tcl_SetLongObj(oldValuePtr, -1);
-	    }
-	    TclSetVarScalar(iterVarPtr);
-	    TclClearVarUndefined(iterVarPtr);
-	    TRACE(("%u => loop iter count temp %d\n",
-		   opnd, iterTmpIndex));
-	}
+            if (oldValuePtr == NULL) {
+                iterVarPtr->value.objPtr = Tcl_NewLongObj(-1);
+                Tcl_IncrRefCount(iterVarPtr->value.objPtr);
+            } else {
+                Tcl_SetLongObj(oldValuePtr, -1);
+            }
+            TclSetVarScalar(iterVarPtr);
+            TclClearVarUndefined(iterVarPtr);
+            TRACE(("%u => loop iter count temp %d\n", opnd, iterTmpIndex));
+        }
 
 #ifndef TCL_COMPILE_DEBUG
-	/*
+        /*
 	 * Remark that the compiler ALWAYS sets INST_FOREACH_STEP4
 	 * immediately after INST_FOREACH_START4 - let us just fall
 	 * through instead of jumping back to the top.
 	 */
 
-	pc += 5;
+        pc += 5;
 #else
-	NEXT_INST_F(5, 0, 0);
+        NEXT_INST_F(5, 0, 0);
 #endif
     case INST_FOREACH_STEP4:
-	opnd = TclGetUInt4AtPtr(pc+1);
-	{
-	    /*
+        opnd = TclGetUInt4AtPtr(pc + 1);
+        {
+            /*
 	     * "Step" a foreach loop (i.e., begin its next iteration) by
 	     * assigning the next value list element to each loop var.
 	     */
 
-	    ForeachInfo *infoPtr = (ForeachInfo *)
-	            codePtr->auxDataArrayPtr[opnd].clientData;
-	    ForeachVarList *varListPtr;
-	    int numLists = infoPtr->numLists;
-	    Var *compiledLocals = iPtr->varFramePtr->compiledLocals;
-	    Tcl_Obj *listPtr;
-	    List *listRepPtr;
-	    Var *iterVarPtr, *listVarPtr;
-	    int iterNum, listTmpIndex, listLen, numVars;
-	    int varIndex, valIndex, continueLoop, j;
+            ForeachInfo *infoPtr = (ForeachInfo *)codePtr->auxDataArrayPtr[opnd].clientData;
+            ForeachVarList *varListPtr;
+            int numLists = infoPtr->numLists;
+            Var *compiledLocals = iPtr->varFramePtr->compiledLocals;
+            Tcl_Obj *listPtr;
+            List *listRepPtr;
+            Var *iterVarPtr, *listVarPtr;
+            int iterNum, listTmpIndex, listLen, numVars;
+            int varIndex, valIndex, continueLoop, j;
 
-	    /*
+            /*
 	     * Increment the temp holding the loop iteration number.
 	     */
 
-	    iterVarPtr = &(compiledLocals[infoPtr->loopCtTemp]);
-	    valuePtr = iterVarPtr->value.objPtr;
-	    iterNum = (valuePtr->internalRep.longValue + 1);
-	    Tcl_SetLongObj(valuePtr, iterNum);
+            iterVarPtr = &(compiledLocals[infoPtr->loopCtTemp]);
+            valuePtr = iterVarPtr->value.objPtr;
+            iterNum = (valuePtr->internalRep.longValue + 1);
+            Tcl_SetLongObj(valuePtr, iterNum);
 
-	    /*
+            /*
 	     * Check whether all value lists are exhausted and we should
 	     * stop the loop.
 	     */
 
-	    continueLoop = 0;
-	    listTmpIndex = infoPtr->firstValueTemp;
-	    for (i = 0;  i < numLists;  i++) {
-		varListPtr = infoPtr->varLists[i];
-		numVars = varListPtr->numVars;
+            continueLoop = 0;
+            listTmpIndex = infoPtr->firstValueTemp;
+            for (i = 0; i < numLists; i++) {
+                varListPtr = infoPtr->varLists[i];
+                numVars = varListPtr->numVars;
 
-		listVarPtr = &(compiledLocals[listTmpIndex]);
-		listPtr = listVarPtr->value.objPtr;
-		result = Tcl_ListObjLength(interp, listPtr, &listLen);
-		if (result != TCL_OK) {
-		    TRACE_WITH_OBJ(("%u => ERROR converting list %ld, \"%s\": ",
-		            opnd, i, O2S(listPtr)), Tcl_GetObjResult(interp));
-		    goto checkForCatch;
-		}
-		if (listLen > (iterNum * numVars)) {
-		    continueLoop = 1;
-		}
-		listTmpIndex++;
-	    }
+                listVarPtr = &(compiledLocals[listTmpIndex]);
+                listPtr = listVarPtr->value.objPtr;
+                result = Tcl_ListObjLength(interp, listPtr, &listLen);
+                if (result != TCL_OK) {
+                    TRACE_WITH_OBJ(
+                        ("%u => ERROR converting list %ld, \"%s\": ", opnd, i, O2S(listPtr)),
+                        Tcl_GetObjResult(interp));
+                    goto checkForCatch;
+                }
+                if (listLen > (iterNum * numVars)) {
+                    continueLoop = 1;
+                }
+                listTmpIndex++;
+            }
 
-	    /*
+            /*
 	     * If some var in some var list still has a remaining list
 	     * element iterate one more time. Assign to var the next
 	     * element from its value list. We already checked above
 	     * that each list temp holds a valid list object.
 	     */
 
-	    if (continueLoop) {
-		listTmpIndex = infoPtr->firstValueTemp;
-		for (i = 0;  i < numLists;  i++) {
-		    varListPtr = infoPtr->varLists[i];
-		    numVars = varListPtr->numVars;
+            if (continueLoop) {
+                listTmpIndex = infoPtr->firstValueTemp;
+                for (i = 0; i < numLists; i++) {
+                    varListPtr = infoPtr->varLists[i];
+                    numVars = varListPtr->numVars;
 
-		    listVarPtr = &(compiledLocals[listTmpIndex]);
-		    listPtr = listVarPtr->value.objPtr;
-		    listRepPtr = (List *) listPtr->internalRep.twoPtrValue.ptr1;
-		    listLen = listRepPtr->elemCount;
+                    listVarPtr = &(compiledLocals[listTmpIndex]);
+                    listPtr = listVarPtr->value.objPtr;
+                    listRepPtr = (List *)listPtr->internalRep.twoPtrValue.ptr1;
+                    listLen = listRepPtr->elemCount;
 
-		    valIndex = (iterNum * numVars);
-		    for (j = 0;  j < numVars;  j++) {
-			int setEmptyStr = 0;
-			if (valIndex >= listLen) {
-			    setEmptyStr = 1;
-			    TclNewObj(valuePtr);
-			} else {
-			    valuePtr = listRepPtr->elements[valIndex];
-			}
+                    valIndex = (iterNum * numVars);
+                    for (j = 0; j < numVars; j++) {
+                        int setEmptyStr = 0;
+                        if (valIndex >= listLen) {
+                            setEmptyStr = 1;
+                            TclNewObj(valuePtr);
+                        } else {
+                            valuePtr = listRepPtr->elements[valIndex];
+                        }
 
-			varIndex = varListPtr->varIndexes[j];
-			varPtr = &(varFramePtr->compiledLocals[varIndex]);
-			part1 = varPtr->name;
-			while (TclIsVarLink(varPtr)) {
-			    varPtr = varPtr->value.linkPtr;
-			}
-			if (!((varPtr->flags & VAR_IN_HASHTABLE) && (varPtr->hPtr == NULL))
-			        && (varPtr->tracePtr == NULL)
-			        && (TclIsVarScalar(varPtr) || TclIsVarUndefined(varPtr))) {
-			    value2Ptr = varPtr->value.objPtr;
-			    if (valuePtr != value2Ptr) {
-				if (value2Ptr != NULL) {
-				    TclDecrRefCount(value2Ptr);
-				} else {
-				    TclSetVarScalar(varPtr);
-				    TclClearVarUndefined(varPtr);
-				}
-				varPtr->value.objPtr = valuePtr;
-				Tcl_IncrRefCount(valuePtr);
-			    }
-			} else {
-			    DECACHE_STACK_INFO();
-			    value2Ptr = TclPtrSetVar(interp, varPtr, NULL, part1,
-						     NULL, valuePtr, TCL_LEAVE_ERR_MSG);
-			    CACHE_STACK_INFO();
-			    if (value2Ptr == NULL) {
-				TRACE_WITH_OBJ(("%u => ERROR init. index temp %d: ",
-						opnd, varIndex),
-					       Tcl_GetObjResult(interp));
-				if (setEmptyStr) {
-				    TclDecrRefCount(valuePtr);
-				}
-				result = TCL_ERROR;
-				goto checkForCatch;
-			    }
-			}
-			valIndex++;
-		    }
-		    listTmpIndex++;
-		}
-	    }
-	    TRACE(("%u => %d lists, iter %d, %s loop\n", opnd, numLists,
-	            iterNum, (continueLoop? "continue" : "exit")));
+                        varIndex = varListPtr->varIndexes[j];
+                        varPtr = &(varFramePtr->compiledLocals[varIndex]);
+                        part1 = varPtr->name;
+                        while (TclIsVarLink(varPtr)) {
+                            varPtr = varPtr->value.linkPtr;
+                        }
+                        if (!((varPtr->flags & VAR_IN_HASHTABLE) && (varPtr->hPtr == NULL)) &&
+                            (varPtr->tracePtr == NULL) &&
+                            (TclIsVarScalar(varPtr) || TclIsVarUndefined(varPtr))) {
+                            value2Ptr = varPtr->value.objPtr;
+                            if (valuePtr != value2Ptr) {
+                                if (value2Ptr != NULL) {
+                                    TclDecrRefCount(value2Ptr);
+                                } else {
+                                    TclSetVarScalar(varPtr);
+                                    TclClearVarUndefined(varPtr);
+                                }
+                                varPtr->value.objPtr = valuePtr;
+                                Tcl_IncrRefCount(valuePtr);
+                            }
+                        } else {
+                            DECACHE_STACK_INFO();
+                            value2Ptr = TclPtrSetVar(interp, varPtr, NULL, part1, NULL, valuePtr,
+                                                     TCL_LEAVE_ERR_MSG);
+                            CACHE_STACK_INFO();
+                            if (value2Ptr == NULL) {
+                                TRACE_WITH_OBJ(
+                                    ("%u => ERROR init. index temp %d: ", opnd, varIndex),
+                                    Tcl_GetObjResult(interp));
+                                if (setEmptyStr) {
+                                    TclDecrRefCount(valuePtr);
+                                }
+                                result = TCL_ERROR;
+                                goto checkForCatch;
+                            }
+                        }
+                        valIndex++;
+                    }
+                    listTmpIndex++;
+                }
+            }
+            TRACE(("%u => %d lists, iter %d, %s loop\n", opnd, numLists, iterNum,
+                   (continueLoop ? "continue" : "exit")));
 
-	    /*
+            /*
 	     * Run-time peep-hole optimisation: the compiler ALWAYS follows
 	     * INST_FOREACH_STEP4 with an INST_JUMP_FALSE. We just skip that
 	     * instruction and jump direct from here.
 	     */
 
-	    pc += 5;
-	    if (*pc == INST_JUMP_FALSE1) {
-		NEXT_INST_F((continueLoop? 2 : TclGetInt1AtPtr(pc+1)), 0, 0);
-	    } else {
-		NEXT_INST_F((continueLoop? 5 : TclGetInt4AtPtr(pc+1)), 0, 0);
-	    }
-	}
+            pc += 5;
+            if (*pc == INST_JUMP_FALSE1) {
+                NEXT_INST_F((continueLoop ? 2 : TclGetInt1AtPtr(pc + 1)), 0, 0);
+            } else {
+                NEXT_INST_F((continueLoop ? 5 : TclGetInt4AtPtr(pc + 1)), 0, 0);
+            }
+        }
 
     case INST_BEGIN_CATCH4:
-	/*
+        /*
 	 * Record start of the catch command with exception range index
 	 * equal to the operand. Push the current stack depth onto the
 	 * special catch stack.
 	 */
-	catchStackPtr[++catchTop] = stackTop;
-	TRACE(("%u => catchTop=%d, stackTop=%d\n",
-	       TclGetUInt4AtPtr(pc+1), catchTop, stackTop));
-	NEXT_INST_F(5, 0, 0);
+        catchStackPtr[++catchTop] = stackTop;
+        TRACE(("%u => catchTop=%d, stackTop=%d\n", TclGetUInt4AtPtr(pc + 1), catchTop, stackTop));
+        NEXT_INST_F(5, 0, 0);
 
     case INST_END_CATCH:
-	catchTop--;
-	result = TCL_OK;
-	TRACE(("=> catchTop=%d\n", catchTop));
-	NEXT_INST_F(1, 0, 0);
+        catchTop--;
+        result = TCL_OK;
+        TRACE(("=> catchTop=%d\n", catchTop));
+        NEXT_INST_F(1, 0, 0);
 
     case INST_PUSH_RESULT:
-	objResultPtr = Tcl_GetObjResult(interp);
-	TRACE_WITH_OBJ(("=> "), Tcl_GetObjResult(interp));
+        objResultPtr = Tcl_GetObjResult(interp);
+        TRACE_WITH_OBJ(("=> "), Tcl_GetObjResult(interp));
 
-	/*
+        /*
 	 * See the comments at INST_INVOKE_STK
 	 */
-	{
-	    Tcl_Obj *newObjResultPtr;
-	    TclNewObj(newObjResultPtr);
-	    Tcl_IncrRefCount(newObjResultPtr);
-	    iPtr->objResultPtr = newObjResultPtr;
-	}
+        {
+            Tcl_Obj *newObjResultPtr;
+            TclNewObj(newObjResultPtr);
+            Tcl_IncrRefCount(newObjResultPtr);
+            iPtr->objResultPtr = newObjResultPtr;
+        }
 
-	NEXT_INST_F(1, 0, -1);
+        NEXT_INST_F(1, 0, -1);
 
     case INST_PUSH_RETURN_CODE:
-	objResultPtr = Tcl_NewLongObj(result);
-	TRACE(("=> %u\n", result));
-	NEXT_INST_F(1, 0, 1);
+        objResultPtr = Tcl_NewLongObj(result);
+        TRACE(("=> %u\n", result));
+        NEXT_INST_F(1, 0, 1);
 
     default:
-	panic("TclExecuteByteCode: unrecognized opCode %u", *pc);
+        panic("TclExecuteByteCode: unrecognized opCode %u", *pc);
     } /* end of switch on opCode */
 
     /*
@@ -4008,12 +3886,11 @@ TclExecuteByteCode(Tcl_Interp * interp, ByteCode * codePtr)
      * point by "goto divideByZero".
      */
 
- divideByZero:
+divideByZero:
     DECACHE_STACK_INFO();
     Tcl_ResetResult(interp);
     Tcl_AppendToObj(Tcl_GetObjResult(interp), "divide by zero", -1);
-    Tcl_SetErrorCode(interp, "ARITH", "DIVZERO", "divide by zero",
-            (char *) NULL);
+    Tcl_SetErrorCode(interp, "ARITH", "DIVZERO", "divide by zero", (char *)NULL);
     CACHE_STACK_INFO();
 
     result = TCL_ERROR;
@@ -4025,71 +3902,66 @@ TclExecuteByteCode(Tcl_Interp * interp, ByteCode * codePtr)
      * INST_CONTINUE were called.
      */
 
- processExceptionReturn:
+processExceptionReturn:
 #if TCL_COMPILE_DEBUG
     switch (*pc) {
-        case INST_INVOKE_STK1:
-        case INST_INVOKE_STK4:
-	    TRACE(("%u => ... after \"%.20s\": ", opnd, cmdNameBuf));
-	    break;
-        case INST_EVAL_STK:
-	    /*
+    case INST_INVOKE_STK1:
+    case INST_INVOKE_STK4:
+        TRACE(("%u => ... after \"%.20s\": ", opnd, cmdNameBuf));
+        break;
+    case INST_EVAL_STK:
+        /*
 	     * Note that the object at stacktop has to be used
 	     * before doing the cleanup.
 	     */
 
-	    TRACE(("\"%.30s\" => ", O2S(stackPtr[stackTop])));
-	    break;
-        default:
-	    TRACE(("=> "));
+        TRACE(("\"%.30s\" => ", O2S(stackPtr[stackTop])));
+        break;
+    default:
+        TRACE(("=> "));
     }
 #endif
     if ((result == TCL_CONTINUE) || (result == TCL_BREAK)) {
-	rangePtr = GetExceptRangeForPc(pc, /*catchOnly*/ 0, codePtr);
-	if (rangePtr == NULL) {
-	    TRACE_APPEND(("no encl. loop or catch, returning %s\n",
-	            StringForResultCode(result)));
-	    goto abnormalReturn;
-	}
-	if (rangePtr->type == CATCH_EXCEPTION_RANGE) {
-	    TRACE_APPEND(("%s ...\n", StringForResultCode(result)));
-	    goto processCatch;
-	}
-	while (cleanup--) {
-	    valuePtr = POP_OBJECT();
-	    TclDecrRefCount(valuePtr);
-	}
-	if (result == TCL_BREAK) {
-	    result = TCL_OK;
-	    pc = (codePtr->codeStart + rangePtr->breakOffset);
-	    TRACE_APPEND(("%s, range at %d, new pc %d\n",
-		   StringForResultCode(result),
-		   rangePtr->codeOffset, rangePtr->breakOffset));
-	    NEXT_INST_F(0, 0, 0);
-	} else {
-	    if (rangePtr->continueOffset == -1) {
-		TRACE_APPEND(("%s, loop w/o continue, checking for catch\n",
-		        StringForResultCode(result)));
-		goto checkForCatch;
-	    }
-	    result = TCL_OK;
-	    pc = (codePtr->codeStart + rangePtr->continueOffset);
-	    TRACE_APPEND(("%s, range at %d, new pc %d\n",
-		   StringForResultCode(result),
-		   rangePtr->codeOffset, rangePtr->continueOffset));
-	    NEXT_INST_F(0, 0, 0);
-	}
+        rangePtr = GetExceptRangeForPc(pc, /*catchOnly*/ 0, codePtr);
+        if (rangePtr == NULL) {
+            TRACE_APPEND(("no encl. loop or catch, returning %s\n", StringForResultCode(result)));
+            goto abnormalReturn;
+        }
+        if (rangePtr->type == CATCH_EXCEPTION_RANGE) {
+            TRACE_APPEND(("%s ...\n", StringForResultCode(result)));
+            goto processCatch;
+        }
+        while (cleanup--) {
+            valuePtr = POP_OBJECT();
+            TclDecrRefCount(valuePtr);
+        }
+        if (result == TCL_BREAK) {
+            result = TCL_OK;
+            pc = (codePtr->codeStart + rangePtr->breakOffset);
+            TRACE_APPEND(("%s, range at %d, new pc %d\n", StringForResultCode(result),
+                          rangePtr->codeOffset, rangePtr->breakOffset));
+            NEXT_INST_F(0, 0, 0);
+        } else {
+            if (rangePtr->continueOffset == -1) {
+                TRACE_APPEND(
+                    ("%s, loop w/o continue, checking for catch\n", StringForResultCode(result)));
+                goto checkForCatch;
+            }
+            result = TCL_OK;
+            pc = (codePtr->codeStart + rangePtr->continueOffset);
+            TRACE_APPEND(("%s, range at %d, new pc %d\n", StringForResultCode(result),
+                          rangePtr->codeOffset, rangePtr->continueOffset));
+            NEXT_INST_F(0, 0, 0);
+        }
 #if TCL_COMPILE_DEBUG
     } else if (traceInstructions) {
-	if ((result != TCL_ERROR) && (result != TCL_RETURN))  {
-	    objPtr = Tcl_GetObjResult(interp);
-	    TRACE_APPEND(("OTHER RETURN CODE %d, result= \"%s\"\n ",
-		    result, O2S(objPtr)));
-	} else {
-	    objPtr = Tcl_GetObjResult(interp);
-	    TRACE_APPEND(("%s, result= \"%s\"\n",
-	            StringForResultCode(result), O2S(objPtr)));
-	}
+        if ((result != TCL_ERROR) && (result != TCL_RETURN)) {
+            objPtr = Tcl_GetObjResult(interp);
+            TRACE_APPEND(("OTHER RETURN CODE %d, result= \"%s\"\n ", result, O2S(objPtr)));
+        } else {
+            objPtr = Tcl_GetObjResult(interp);
+            TRACE_APPEND(("%s, result= \"%s\"\n", StringForResultCode(result), O2S(objPtr)));
+        }
 #endif
     }
 
@@ -4101,39 +3973,39 @@ TclExecuteByteCode(Tcl_Interp * interp, ByteCode * codePtr)
      * execution and return the "exception" code.
      */
 
- checkForCatch:
+checkForCatch:
     if ((result == TCL_ERROR) && !(iPtr->flags & ERR_ALREADY_LOGGED)) {
-	bytes = GetSrcInfoForPc(pc, codePtr, &length);
-	if (bytes != NULL) {
-	    DECACHE_STACK_INFO();
-	    Tcl_LogCommandInfo(interp, codePtr->source, bytes, length);
+        bytes = GetSrcInfoForPc(pc, codePtr, &length);
+        if (bytes != NULL) {
+            DECACHE_STACK_INFO();
+            Tcl_LogCommandInfo(interp, codePtr->source, bytes, length);
             CACHE_STACK_INFO();
-	    iPtr->flags |= ERR_ALREADY_LOGGED;
-	}
+            iPtr->flags |= ERR_ALREADY_LOGGED;
+        }
     }
     if (catchTop == -1) {
 #ifdef TCL_COMPILE_DEBUG
-	if (traceInstructions) {
-	    fprintf(stdout, "   ... no enclosing catch, returning %s\n",
-	            StringForResultCode(result));
-	}
+        if (traceInstructions) {
+            fprintf(stdout, "   ... no enclosing catch, returning %s\n",
+                    StringForResultCode(result));
+        }
 #endif
-	goto abnormalReturn;
+        goto abnormalReturn;
     }
     rangePtr = GetExceptRangeForPc(pc, /*catchOnly*/ 1, codePtr);
     if (rangePtr == NULL) {
-	/*
+        /*
 	 * This is only possible when compiling a [catch] that sends its
 	 * script to INST_EVAL. Cannot correct the compiler without
 	 * breakingcompat with previous .tbc compiled scripts.
 	 */
 #ifdef TCL_COMPILE_DEBUG
-	if (traceInstructions) {
-	    fprintf(stdout, "   ... no enclosing catch, returning %s\n",
-	            StringForResultCode(result));
-	}
+        if (traceInstructions) {
+            fprintf(stdout, "   ... no enclosing catch, returning %s\n",
+                    StringForResultCode(result));
+        }
 #endif
-	goto abnormalReturn;
+        goto abnormalReturn;
     }
 
     /*
@@ -4145,16 +4017,16 @@ TclExecuteByteCode(Tcl_Interp * interp, ByteCode * codePtr)
      * command.
      */
 
- processCatch:
+processCatch:
     while (stackTop > catchStackPtr[catchTop]) {
-	valuePtr = POP_OBJECT();
-	TclDecrRefCount(valuePtr);
+        valuePtr = POP_OBJECT();
+        TclDecrRefCount(valuePtr);
     }
 #ifdef TCL_COMPILE_DEBUG
     if (traceInstructions) {
-	fprintf(stdout, "  ... found catch at %d, catchTop=%d, unwound to %d, new pc %u\n",
-	        rangePtr->codeOffset, catchTop, catchStackPtr[catchTop],
-	        (unsigned int)(rangePtr->catchOffset));
+        fprintf(stdout, "  ... found catch at %d, catchTop=%d, unwound to %d, new pc %u\n",
+                rangePtr->codeOffset, catchTop, catchStackPtr[catchTop],
+                (unsigned int)(rangePtr->catchOffset));
     }
 #endif
     pc = (codePtr->codeStart + rangePtr->catchOffset);
@@ -4169,17 +4041,18 @@ TclExecuteByteCode(Tcl_Interp * interp, ByteCode * codePtr)
      * to execute the ByteCode. Panic if the stack is below the initial level.
      */
 
- abnormalReturn:
+abnormalReturn:
     while (stackTop > initStackTop) {
-	valuePtr = POP_OBJECT();
-	TclDecrRefCount(valuePtr);
+        valuePtr = POP_OBJECT();
+        TclDecrRefCount(valuePtr);
     }
     if (stackTop < initStackTop) {
-	fprintf(stderr, "\nTclExecuteByteCode: abnormal return at pc %u: stack top %d < entry stack top %d\n",
-	        (unsigned int)(pc - codePtr->codeStart),
-		(unsigned int) stackTop,
-		(unsigned int) initStackTop);
-	panic("TclExecuteByteCode execution failure: end stack top < start stack top");
+        fprintf(
+            stderr,
+            "\nTclExecuteByteCode: abnormal return at pc %u: stack top %d < entry stack top %d\n",
+            (unsigned int)(pc - codePtr->codeStart), (unsigned int)stackTop,
+            (unsigned int)initStackTop);
+        panic("TclExecuteByteCode execution failure: end stack top < start stack top");
     }
 
     /*
@@ -4187,7 +4060,7 @@ TclExecuteByteCode(Tcl_Interp * interp, ByteCode * codePtr)
      */
 
     if (catchStackPtr != catchStackStorage) {
-	ckfree((char *) catchStackPtr);
+        ckfree((char *)catchStackPtr);
     }
     eePtr->stackTop = initStackTop;
     return result;
@@ -4213,45 +4086,39 @@ TclExecuteByteCode(Tcl_Interp * interp, ByteCode * codePtr)
  *----------------------------------------------------------------------
  */
 
-static void
-PrintByteCodeInfo(register ByteCode * codePtr)
+static void PrintByteCodeInfo(register ByteCode *codePtr)
 {
     Proc *procPtr = codePtr->procPtr;
-    Interp *iPtr = (Interp *) *codePtr->interpHandle;
+    Interp *iPtr = (Interp *)*codePtr->interpHandle;
 
     fprintf(stdout, "\nExecuting ByteCode 0x%x, refCt %u, epoch %u, interp 0x%x (epoch %u)\n",
-	    (unsigned int) codePtr, codePtr->refCount,
-	    codePtr->compileEpoch, (unsigned int) iPtr,
-	    iPtr->compileEpoch);
+            (unsigned int)codePtr, codePtr->refCount, codePtr->compileEpoch, (unsigned int)iPtr,
+            iPtr->compileEpoch);
 
     fprintf(stdout, "  Source: ");
     TclPrintSource(stdout, codePtr->source, 60);
 
-    fprintf(stdout, "\n  Cmds %d, src %d, inst %u, litObjs %u, aux %d, stkDepth %u, code/src %.2f\n",
-            codePtr->numCommands, codePtr->numSrcBytes,
-	    codePtr->numCodeBytes, codePtr->numLitObjects,
-	    codePtr->numAuxDataItems, codePtr->maxStackDepth,
+    fprintf(stdout,
+            "\n  Cmds %d, src %d, inst %u, litObjs %u, aux %d, stkDepth %u, code/src %.2f\n",
+            codePtr->numCommands, codePtr->numSrcBytes, codePtr->numCodeBytes,
+            codePtr->numLitObjects, codePtr->numAuxDataItems, codePtr->maxStackDepth,
 #ifdef TCL_COMPILE_STATS
-	    (codePtr->numSrcBytes?
-	            ((float)codePtr->structureSize)/((float)codePtr->numSrcBytes) : 0.0));
+            (codePtr->numSrcBytes ? ((float)codePtr->structureSize) / ((float)codePtr->numSrcBytes)
+                                  : 0.0));
 #else
-	    0.0);
+            0.0);
 #endif
 #ifdef TCL_COMPILE_STATS
     fprintf(stdout, "  Code %d = header %d+inst %d+litObj %d+exc %d+aux %d+cmdMap %d\n",
-	    codePtr->structureSize,
-	    (sizeof(ByteCode) - (sizeof(size_t) + sizeof(Tcl_Time))),
-	    codePtr->numCodeBytes,
-	    (codePtr->numLitObjects * sizeof(Tcl_Obj *)),
-	    (codePtr->numExceptRanges * sizeof(ExceptionRange)),
-	    (codePtr->numAuxDataItems * sizeof(AuxData)),
-	    codePtr->numCmdLocBytes);
+            codePtr->structureSize, (sizeof(ByteCode) - (sizeof(size_t) + sizeof(Tcl_Time))),
+            codePtr->numCodeBytes, (codePtr->numLitObjects * sizeof(Tcl_Obj *)),
+            (codePtr->numExceptRanges * sizeof(ExceptionRange)),
+            (codePtr->numAuxDataItems * sizeof(AuxData)), codePtr->numCmdLocBytes);
 #endif /* TCL_COMPILE_STATS */
     if (procPtr != NULL) {
-	fprintf(stdout,
-		"  Proc 0x%x, refCt %d, args %d, compiled locals %d\n",
-		(unsigned int) procPtr, procPtr->refCount,
-		procPtr->numArgs, procPtr->numCompiledLocals);
+        fprintf(stdout, "  Proc 0x%x, refCt %d, args %d, compiled locals %d\n",
+                (unsigned int)procPtr, procPtr->refCount, procPtr->numArgs,
+                procPtr->numCompiledLocals);
     }
 }
 #endif /* TCL_COMPILE_DEBUG */
@@ -4276,45 +4143,42 @@ PrintByteCodeInfo(register ByteCode * codePtr)
  */
 
 #ifdef TCL_COMPILE_DEBUG
-static void
-ValidatePcAndStackTop(register ByteCode * codePtr, unsigned char * pc, int stackTop, int stackLowerBound)
+static void ValidatePcAndStackTop(register ByteCode *codePtr, unsigned char *pc, int stackTop,
+                                  int stackLowerBound)
 {
-    int stackUpperBound = stackLowerBound +  codePtr->maxStackDepth;
-                                /* Greatest legal value for stackTop. */
-    unsigned int relativePc = (unsigned int) (pc - codePtr->codeStart);
-    unsigned int codeStart = (unsigned int) codePtr->codeStart;
-    unsigned int codeEnd = (unsigned int)
-	    (codePtr->codeStart + codePtr->numCodeBytes);
+    int stackUpperBound = stackLowerBound + codePtr->maxStackDepth;
+    /* Greatest legal value for stackTop. */
+    unsigned int relativePc = (unsigned int)(pc - codePtr->codeStart);
+    unsigned int codeStart = (unsigned int)codePtr->codeStart;
+    unsigned int codeEnd = (unsigned int)(codePtr->codeStart + codePtr->numCodeBytes);
     unsigned char opCode = *pc;
 
-    if (((unsigned int) pc < codeStart) || ((unsigned int) pc > codeEnd)) {
-	fprintf(stderr, "\nBad instruction pc 0x%x in TclExecuteByteCode\n",
-		(unsigned int) pc);
-	panic("TclExecuteByteCode execution failure: bad pc");
+    if (((unsigned int)pc < codeStart) || ((unsigned int)pc > codeEnd)) {
+        fprintf(stderr, "\nBad instruction pc 0x%x in TclExecuteByteCode\n", (unsigned int)pc);
+        panic("TclExecuteByteCode execution failure: bad pc");
     }
-    if ((unsigned int) opCode > LAST_INST_OPCODE) {
-	fprintf(stderr, "\nBad opcode %d at pc %u in TclExecuteByteCode\n",
-		(unsigned int) opCode, relativePc);
+    if ((unsigned int)opCode > LAST_INST_OPCODE) {
+        fprintf(stderr, "\nBad opcode %d at pc %u in TclExecuteByteCode\n", (unsigned int)opCode,
+                relativePc);
         panic("TclExecuteByteCode execution failure: bad opcode");
     }
     if ((stackTop < stackLowerBound) || (stackTop > stackUpperBound)) {
-	int numChars;
-	char *cmd = GetSrcInfoForPc(pc, codePtr, &numChars);
-	char *ellipsis = "";
+        int numChars;
+        char *cmd = GetSrcInfoForPc(pc, codePtr, &numChars);
+        char *ellipsis = "";
 
-	fprintf(stderr, "\nBad stack top %d at pc %u in TclExecuteByteCode (min %i, max %i)",
-		stackTop, relativePc, stackLowerBound, stackUpperBound);
-	if (cmd != NULL) {
-	    if (numChars > 100) {
-		numChars = 100;
-		ellipsis = "...";
-	    }
-	    fprintf(stderr, "\n executing %.*s%s\n", numChars, cmd,
-		    ellipsis);
-	} else {
-	    fprintf(stderr, "\n");
-	}
-	panic("TclExecuteByteCode execution failure: bad stack top");
+        fprintf(stderr, "\nBad stack top %d at pc %u in TclExecuteByteCode (min %i, max %i)",
+                stackTop, relativePc, stackLowerBound, stackUpperBound);
+        if (cmd != NULL) {
+            if (numChars > 100) {
+                numChars = 100;
+                ellipsis = "...";
+            }
+            fprintf(stderr, "\n executing %.*s%s\n", numChars, cmd, ellipsis);
+        } else {
+            fprintf(stderr, "\n");
+        }
+        panic("TclExecuteByteCode execution failure: bad stack top");
     }
 }
 #endif /* TCL_COMPILE_DEBUG */
@@ -4337,116 +4201,113 @@ ValidatePcAndStackTop(register ByteCode * codePtr, unsigned char * pc, int stack
  *----------------------------------------------------------------------
  */
 
-static void
-IllegalExprOperandType(Tcl_Interp * interp, unsigned char * pc, Tcl_Obj * opndPtr)
+static void IllegalExprOperandType(Tcl_Interp *interp, unsigned char *pc, Tcl_Obj *opndPtr)
 {
     unsigned char opCode = *pc;
 
     Tcl_ResetResult(interp);
     if ((opndPtr->bytes == NULL) || (opndPtr->length == 0)) {
-	Tcl_AppendStringsToObj(Tcl_GetObjResult(interp),
-		"can't use empty string as operand of \"",
-		operatorStrings[opCode - INST_LOR], "\"", (char *) NULL);
+        Tcl_AppendStringsToObj(Tcl_GetObjResult(interp), "can't use empty string as operand of \"",
+                               operatorStrings[opCode - INST_LOR], "\"", (char *)NULL);
     } else {
-	char *msg = "non-numeric string";
-	char *s, *p;
-	int length;
-	int looksLikeInt = 0;
+        char *msg = "non-numeric string";
+        char *s, *p;
+        int length;
+        int looksLikeInt = 0;
 
-	s = Tcl_GetStringFromObj(opndPtr, &length);
-	p = s;
-	/*
+        s = Tcl_GetStringFromObj(opndPtr, &length);
+        p = s;
+        /*
 	 * strtod() isn't at all consistent about detecting Inf and
 	 * NaN between platforms.
 	 */
-	if (length == 3) {
-	    if ((s[0]=='n' || s[0]=='N') && (s[1]=='a' || s[1]=='A') &&
-		    (s[2]=='n' || s[2]=='N')) {
-		msg = "non-numeric floating-point value";
-		goto makeErrorMessage;
-	    }
-	    if ((s[0]=='i' || s[0]=='I') && (s[1]=='n' || s[1]=='N') &&
-		    (s[2]=='f' || s[2]=='F')) {
-		msg = "infinite floating-point value";
-		goto makeErrorMessage;
-	    }
-	}
+        if (length == 3) {
+            if ((s[0] == 'n' || s[0] == 'N') && (s[1] == 'a' || s[1] == 'A') &&
+                (s[2] == 'n' || s[2] == 'N')) {
+                msg = "non-numeric floating-point value";
+                goto makeErrorMessage;
+            }
+            if ((s[0] == 'i' || s[0] == 'I') && (s[1] == 'n' || s[1] == 'N') &&
+                (s[2] == 'f' || s[2] == 'F')) {
+                msg = "infinite floating-point value";
+                goto makeErrorMessage;
+            }
+        }
 
-	/*
+        /*
 	 * We cannot use TclLooksLikeInt here because it passes strings
 	 * like "10;" [Bug 587140]. We'll accept as "looking like ints"
 	 * for the present purposes any string that looks formally like
 	 * a (decimal|octal|hex) integer.
 	 */
 
-	while (length && isspace(UCHAR(*p))) {
-	    length--;
-	    p++;
-	}
-	if (length && ((*p == '+') || (*p == '-'))) {
-	    length--;
-	    p++;
-	}
-	if (length) {
-	    if ((*p == '0') && ((*(p+1) == 'x') || (*(p+1) == 'X'))) {
-		p += 2;
-		length -= 2;
-		looksLikeInt = ((length > 0) && isxdigit(UCHAR(*p)));
-		if (looksLikeInt) {
-		    length--;
-		    p++;
-		    while (length && isxdigit(UCHAR(*p))) {
-			length--;
-			p++;
-		    }
-		}
-	    } else {
-		looksLikeInt = (length && isdigit(UCHAR(*p)));
-		if (looksLikeInt) {
-		    length--;
-		    p++;
-		    while (length && isdigit(UCHAR(*p))) {
-			length--;
-			p++;
-		    }
-		}
-	    }
-	    while (length && isspace(UCHAR(*p))) {
-		length--;
-		p++;
-	    }
-	    looksLikeInt = !length;
-	}
-	if (looksLikeInt) {
-	    /*
+        while (length && isspace(UCHAR(*p))) {
+            length--;
+            p++;
+        }
+        if (length && ((*p == '+') || (*p == '-'))) {
+            length--;
+            p++;
+        }
+        if (length) {
+            if ((*p == '0') && ((*(p + 1) == 'x') || (*(p + 1) == 'X'))) {
+                p += 2;
+                length -= 2;
+                looksLikeInt = ((length > 0) && isxdigit(UCHAR(*p)));
+                if (looksLikeInt) {
+                    length--;
+                    p++;
+                    while (length && isxdigit(UCHAR(*p))) {
+                        length--;
+                        p++;
+                    }
+                }
+            } else {
+                looksLikeInt = (length && isdigit(UCHAR(*p)));
+                if (looksLikeInt) {
+                    length--;
+                    p++;
+                    while (length && isdigit(UCHAR(*p))) {
+                        length--;
+                        p++;
+                    }
+                }
+            }
+            while (length && isspace(UCHAR(*p))) {
+                length--;
+                p++;
+            }
+            looksLikeInt = !length;
+        }
+        if (looksLikeInt) {
+            /*
 	     * If something that looks like an integer could not be
 	     * converted, then it *must* be a bad octal or too large
 	     * to represent [Bug 542588].
 	     */
 
-	    if (TclCheckBadOctal(NULL, s)) {
-		msg = "invalid octal number";
-	    } else {
-		msg = "integer value too large to represent";
-		Tcl_SetErrorCode(interp, "ARITH", "IOVERFLOW",
-		    "integer value too large to represent", (char *) NULL);
-	    }
-	} else {
-	    /*
+            if (TclCheckBadOctal(NULL, s)) {
+                msg = "invalid octal number";
+            } else {
+                msg = "integer value too large to represent";
+                Tcl_SetErrorCode(interp, "ARITH", "IOVERFLOW",
+                                 "integer value too large to represent", (char *)NULL);
+            }
+        } else {
+            /*
 	     * See if the operand can be interpreted as a double in
 	     * order to improve the error message.
 	     */
 
-	    double d;
+            double d;
 
-	    if (Tcl_GetDouble((Tcl_Interp *) NULL, s, &d) == TCL_OK) {
-		msg = "floating-point value";
-	    }
-	}
-      makeErrorMessage:
-	Tcl_AppendStringsToObj(Tcl_GetObjResult(interp), "can't use ",
-		msg, " as operand of \"", operatorStrings[opCode - INST_LOR],
-		"\"", (char *) NULL);
+            if (Tcl_GetDouble((Tcl_Interp *)NULL, s, &d) == TCL_OK) {
+                msg = "floating-point value";
+            }
+        }
+    makeErrorMessage:
+        Tcl_AppendStringsToObj(Tcl_GetObjResult(interp), "can't use ", msg, " as operand of \"",
+                               operatorStrings[opCode - INST_LOR], "\"", (char *)NULL);
     }
 }
 
@@ -4474,20 +4335,19 @@ IllegalExprOperandType(Tcl_Interp * interp, unsigned char * pc, Tcl_Obj * opndPt
  *----------------------------------------------------------------------
  */
 
-static char *
-GetSrcInfoForPc(unsigned char * pc, ByteCode * codePtr, int * lengthPtr)
+static char *GetSrcInfoForPc(unsigned char *pc, ByteCode *codePtr, int *lengthPtr)
 {
     register int pcOffset = (pc - codePtr->codeStart);
     int numCmds = codePtr->numCommands;
     unsigned char *codeDeltaNext, *codeLengthNext;
     unsigned char *srcDeltaNext, *srcLengthNext;
     int codeOffset, codeLen, codeEnd, srcOffset, srcLen, delta, i;
-    int bestDist = INT_MAX;	/* Distance of pc to best cmd's start pc. */
-    int bestSrcOffset = -1;	/* Initialized to avoid compiler warning. */
-    int bestSrcLength = -1;	/* Initialized to avoid compiler warning. */
+    int bestDist = INT_MAX; /* Distance of pc to best cmd's start pc. */
+    int bestSrcOffset = -1; /* Initialized to avoid compiler warning. */
+    int bestSrcLength = -1; /* Initialized to avoid compiler warning. */
 
     if ((pcOffset < 0) || (pcOffset >= codePtr->numCodeBytes)) {
-	return NULL;
+        return NULL;
     }
 
     /*
@@ -4498,67 +4358,67 @@ GetSrcInfoForPc(unsigned char * pc, ByteCode * codePtr, int * lengthPtr)
 
     codeDeltaNext = codePtr->codeDeltaStart;
     codeLengthNext = codePtr->codeLengthStart;
-    srcDeltaNext  = codePtr->srcDeltaStart;
+    srcDeltaNext = codePtr->srcDeltaStart;
     srcLengthNext = codePtr->srcLengthStart;
     codeOffset = srcOffset = 0;
-    for (i = 0;  i < numCmds;  i++) {
-	if ((unsigned int) (*codeDeltaNext) == (unsigned int) 0xFF) {
-	    codeDeltaNext++;
-	    delta = TclGetInt4AtPtr(codeDeltaNext);
-	    codeDeltaNext += 4;
-	} else {
-	    delta = TclGetInt1AtPtr(codeDeltaNext);
-	    codeDeltaNext++;
-	}
-	codeOffset += delta;
+    for (i = 0; i < numCmds; i++) {
+        if ((unsigned int)(*codeDeltaNext) == (unsigned int)0xFF) {
+            codeDeltaNext++;
+            delta = TclGetInt4AtPtr(codeDeltaNext);
+            codeDeltaNext += 4;
+        } else {
+            delta = TclGetInt1AtPtr(codeDeltaNext);
+            codeDeltaNext++;
+        }
+        codeOffset += delta;
 
-	if ((unsigned int) (*codeLengthNext) == (unsigned int) 0xFF) {
-	    codeLengthNext++;
-	    codeLen = TclGetInt4AtPtr(codeLengthNext);
-	    codeLengthNext += 4;
-	} else {
-	    codeLen = TclGetInt1AtPtr(codeLengthNext);
-	    codeLengthNext++;
-	}
-	codeEnd = (codeOffset + codeLen - 1);
+        if ((unsigned int)(*codeLengthNext) == (unsigned int)0xFF) {
+            codeLengthNext++;
+            codeLen = TclGetInt4AtPtr(codeLengthNext);
+            codeLengthNext += 4;
+        } else {
+            codeLen = TclGetInt1AtPtr(codeLengthNext);
+            codeLengthNext++;
+        }
+        codeEnd = (codeOffset + codeLen - 1);
 
-	if ((unsigned int) (*srcDeltaNext) == (unsigned int) 0xFF) {
-	    srcDeltaNext++;
-	    delta = TclGetInt4AtPtr(srcDeltaNext);
-	    srcDeltaNext += 4;
-	} else {
-	    delta = TclGetInt1AtPtr(srcDeltaNext);
-	    srcDeltaNext++;
-	}
-	srcOffset += delta;
+        if ((unsigned int)(*srcDeltaNext) == (unsigned int)0xFF) {
+            srcDeltaNext++;
+            delta = TclGetInt4AtPtr(srcDeltaNext);
+            srcDeltaNext += 4;
+        } else {
+            delta = TclGetInt1AtPtr(srcDeltaNext);
+            srcDeltaNext++;
+        }
+        srcOffset += delta;
 
-	if ((unsigned int) (*srcLengthNext) == (unsigned int) 0xFF) {
-	    srcLengthNext++;
-	    srcLen = TclGetInt4AtPtr(srcLengthNext);
-	    srcLengthNext += 4;
-	} else {
-	    srcLen = TclGetInt1AtPtr(srcLengthNext);
-	    srcLengthNext++;
-	}
+        if ((unsigned int)(*srcLengthNext) == (unsigned int)0xFF) {
+            srcLengthNext++;
+            srcLen = TclGetInt4AtPtr(srcLengthNext);
+            srcLengthNext += 4;
+        } else {
+            srcLen = TclGetInt1AtPtr(srcLengthNext);
+            srcLengthNext++;
+        }
 
-	if (codeOffset > pcOffset) {      /* best cmd already found */
-	    break;
-	} else if (pcOffset <= codeEnd) { /* this cmd's code encloses pc */
-	    int dist = (pcOffset - codeOffset);
-	    if (dist <= bestDist) {
-		bestDist = dist;
-		bestSrcOffset = srcOffset;
-		bestSrcLength = srcLen;
-	    }
-	}
+        if (codeOffset > pcOffset) { /* best cmd already found */
+            break;
+        } else if (pcOffset <= codeEnd) { /* this cmd's code encloses pc */
+            int dist = (pcOffset - codeOffset);
+            if (dist <= bestDist) {
+                bestDist = dist;
+                bestSrcOffset = srcOffset;
+                bestSrcLength = srcLen;
+            }
+        }
     }
 
     if (bestDist == INT_MAX) {
-	return NULL;
+        return NULL;
     }
 
     if (lengthPtr != NULL) {
-	*lengthPtr = bestSrcLength;
+        *lengthPtr = bestSrcLength;
     }
     return (codePtr->source + bestSrcOffset);
 }
@@ -4588,8 +4448,7 @@ GetSrcInfoForPc(unsigned char * pc, ByteCode * codePtr, int * lengthPtr)
  *----------------------------------------------------------------------
  */
 
-static ExceptionRange *
-GetExceptRangeForPc(unsigned char * pc, int catchOnly, ByteCode* codePtr)
+static ExceptionRange *GetExceptRangeForPc(unsigned char *pc, int catchOnly, ByteCode *codePtr)
 {
     ExceptionRange *rangeArrayPtr;
     int numRanges = codePtr->numExceptRanges;
@@ -4598,7 +4457,7 @@ GetExceptRangeForPc(unsigned char * pc, int catchOnly, ByteCode* codePtr)
     register int start;
 
     if (numRanges == 0) {
-	return NULL;
+        return NULL;
     }
 
     /*
@@ -4611,14 +4470,12 @@ GetExceptRangeForPc(unsigned char * pc, int catchOnly, ByteCode* codePtr)
     rangeArrayPtr = codePtr->exceptArrayPtr;
     rangePtr = rangeArrayPtr + numRanges;
     while (--rangePtr >= rangeArrayPtr) {
-	start = rangePtr->codeOffset;
-	if ((start <= pcOffset) &&
-	        (pcOffset < (start + rangePtr->numCodeBytes))) {
-	    if ((!catchOnly)
-		    || (rangePtr->type == CATCH_EXCEPTION_RANGE)) {
-		return rangePtr;
-	    }
-	}
+        start = rangePtr->codeOffset;
+        if ((start <= pcOffset) && (pcOffset < (start + rangePtr->numCodeBytes))) {
+            if ((!catchOnly) || (rangePtr->type == CATCH_EXCEPTION_RANGE)) {
+                return rangePtr;
+            }
+        }
     }
     return NULL;
 }
@@ -4642,8 +4499,7 @@ GetExceptRangeForPc(unsigned char * pc, int catchOnly, ByteCode* codePtr)
  */
 
 #ifdef TCL_COMPILE_DEBUG
-static char *
-GetOpcodeName(unsigned char * pc)
+static char *GetOpcodeName(unsigned char *pc)
 {
     unsigned char opCode = *pc;
 
@@ -4671,35 +4527,32 @@ GetOpcodeName(unsigned char * pc)
  *----------------------------------------------------------------------
  */
 
-static int
-VerifyExprObjType(Tcl_Interp * interp, Tcl_Obj * objPtr)
+static int VerifyExprObjType(Tcl_Interp *interp, Tcl_Obj *objPtr)
 {
     if (IS_NUMERIC_TYPE(objPtr->typePtr)) {
-	return TCL_OK;
+        return TCL_OK;
     } else {
-	int length, result = TCL_OK;
-	char *s = Tcl_GetStringFromObj(objPtr, &length);
+        int length, result = TCL_OK;
+        char *s = Tcl_GetStringFromObj(objPtr, &length);
 
-	if (TclLooksLikeInt(s, length)) {
-	    Tcl_WideInt w;
-	    result = Tcl_GetWideIntFromObj((Tcl_Interp *) NULL, objPtr, &w);
-	} else {
-	    double d;
-	    result = Tcl_GetDoubleFromObj((Tcl_Interp *) NULL, objPtr, &d);
-	}
-	if ((result != TCL_OK) && (interp != NULL)) {
-	    Tcl_ResetResult(interp);
-	    if (TclCheckBadOctal((Tcl_Interp *) NULL, s)) {
-		Tcl_AppendToObj(Tcl_GetObjResult(interp),
-			"argument to math function was an invalid octal number",
-			-1);
-	    } else {
-		Tcl_AppendToObj(Tcl_GetObjResult(interp),
-			"argument to math function didn't have numeric value",
-			-1);
-	    }
-	}
-	return result;
+        if (TclLooksLikeInt(s, length)) {
+            Tcl_WideInt w;
+            result = Tcl_GetWideIntFromObj((Tcl_Interp *)NULL, objPtr, &w);
+        } else {
+            double d;
+            result = Tcl_GetDoubleFromObj((Tcl_Interp *)NULL, objPtr, &d);
+        }
+        if ((result != TCL_OK) && (interp != NULL)) {
+            Tcl_ResetResult(interp);
+            if (TclCheckBadOctal((Tcl_Interp *)NULL, s)) {
+                Tcl_AppendToObj(Tcl_GetObjResult(interp),
+                                "argument to math function was an invalid octal number", -1);
+            } else {
+                Tcl_AppendToObj(Tcl_GetObjResult(interp),
+                                "argument to math function didn't have numeric value", -1);
+            }
+        }
+        return result;
     }
 }
 
@@ -4722,17 +4575,15 @@ VerifyExprObjType(Tcl_Interp * interp, Tcl_Obj * objPtr)
  *----------------------------------------------------------------------
  */
 
-static int
-ExprUnaryFunc(Tcl_Interp * interp, ExecEnv * eePtr, ClientData clientData)
+static int ExprUnaryFunc(Tcl_Interp *interp, ExecEnv *eePtr, ClientData clientData)
 {
-    Tcl_Obj **stackPtr;		/* Cached evaluation stack base pointer. */
-    register int stackTop;	/* Cached top index of evaluation stack. */
+    Tcl_Obj **stackPtr;    /* Cached evaluation stack base pointer. */
+    register int stackTop; /* Cached top index of evaluation stack. */
     register Tcl_Obj *valuePtr;
     double d, dResult;
     int result;
 
-    double (*func) _ANSI_ARGS_((double)) =
-	(double (*)_ANSI_ARGS_((double))) clientData;
+    double(*func) _ANSI_ARGS_((double)) = (double(*) _ANSI_ARGS_((double)))clientData;
 
     /*
      * Set stackPtr and stackTop from eePtr.
@@ -4749,8 +4600,8 @@ ExprUnaryFunc(Tcl_Interp * interp, ExecEnv * eePtr, ClientData clientData)
     valuePtr = POP_OBJECT();
 
     if (VerifyExprObjType(interp, valuePtr) != TCL_OK) {
-	result = TCL_ERROR;
-	goto done;
+        result = TCL_ERROR;
+        goto done;
     }
 
     GET_DOUBLE_VALUE(d, valuePtr, valuePtr->typePtr);
@@ -4758,9 +4609,9 @@ ExprUnaryFunc(Tcl_Interp * interp, ExecEnv * eePtr, ClientData clientData)
     errno = 0;
     dResult = (*func)(d);
     if ((errno != 0) || IS_NAN(dResult) || IS_INF(dResult)) {
-	TclExprFloatError(interp, dResult);
-	result = TCL_ERROR;
-	goto done;
+        TclExprFloatError(interp, dResult);
+        result = TCL_ERROR;
+        goto done;
     }
 
     /*
@@ -4773,23 +4624,22 @@ ExprUnaryFunc(Tcl_Interp * interp, ExecEnv * eePtr, ClientData clientData)
      * Reflect the change to stackTop back in eePtr.
      */
 
-    done:
+done:
     TclDecrRefCount(valuePtr);
     DECACHE_STACK_INFO();
     return result;
 }
 
-static int
-ExprBinaryFunc(Tcl_Interp * interp, ExecEnv * eePtr, ClientData clientData)
+static int ExprBinaryFunc(Tcl_Interp *interp, ExecEnv *eePtr, ClientData clientData)
 {
-    Tcl_Obj **stackPtr;        /* Cached evaluation stack base pointer. */
-    register int stackTop;	/* Cached top index of evaluation stack. */
+    Tcl_Obj **stackPtr;    /* Cached evaluation stack base pointer. */
+    register int stackTop; /* Cached top index of evaluation stack. */
     register Tcl_Obj *valuePtr, *value2Ptr;
     double d1, d2, dResult;
     int result;
 
-    double (*func) _ANSI_ARGS_((double, double))
-	= (double (*)_ANSI_ARGS_((double, double))) clientData;
+    double(*func) _ANSI_ARGS_((double, double)) =
+        (double(*) _ANSI_ARGS_((double, double)))clientData;
 
     /*
      * Set stackPtr and stackTop from eePtr.
@@ -4804,12 +4654,12 @@ ExprBinaryFunc(Tcl_Interp * interp, ExecEnv * eePtr, ClientData clientData)
      */
 
     value2Ptr = POP_OBJECT();
-    valuePtr  = POP_OBJECT();
+    valuePtr = POP_OBJECT();
 
     if ((VerifyExprObjType(interp, valuePtr) != TCL_OK) ||
-	    (VerifyExprObjType(interp, value2Ptr) != TCL_OK)) {
-	result = TCL_ERROR;
-	goto done;
+        (VerifyExprObjType(interp, value2Ptr) != TCL_OK)) {
+        result = TCL_ERROR;
+        goto done;
     }
 
     GET_DOUBLE_VALUE(d1, valuePtr, valuePtr->typePtr);
@@ -4818,9 +4668,9 @@ ExprBinaryFunc(Tcl_Interp * interp, ExecEnv * eePtr, ClientData clientData)
     errno = 0;
     dResult = (*func)(d1, d2);
     if ((errno != 0) || IS_NAN(dResult) || IS_INF(dResult)) {
-	TclExprFloatError(interp, dResult);
-	result = TCL_ERROR;
-	goto done;
+        TclExprFloatError(interp, dResult);
+        result = TCL_ERROR;
+        goto done;
     }
 
     /*
@@ -4833,18 +4683,17 @@ ExprBinaryFunc(Tcl_Interp * interp, ExecEnv * eePtr, ClientData clientData)
      * Reflect the change to stackTop back in eePtr.
      */
 
-    done:
+done:
     TclDecrRefCount(valuePtr);
     TclDecrRefCount(value2Ptr);
     DECACHE_STACK_INFO();
     return result;
 }
 
-static int
-ExprAbsFunc(Tcl_Interp * interp, ExecEnv * eePtr, ClientData clientData)
+static int ExprAbsFunc(Tcl_Interp *interp, ExecEnv *eePtr, ClientData clientData)
 {
-    Tcl_Obj **stackPtr;        /* Cached evaluation stack base pointer. */
-    register int stackTop;	/* Cached top index of evaluation stack. */
+    Tcl_Obj **stackPtr;    /* Cached evaluation stack base pointer. */
+    register int stackTop; /* Cached top index of evaluation stack. */
     register Tcl_Obj *valuePtr;
     long i, iResult;
     double d, dResult;
@@ -4864,78 +4713,77 @@ ExprAbsFunc(Tcl_Interp * interp, ExecEnv * eePtr, ClientData clientData)
     valuePtr = POP_OBJECT();
 
     if (VerifyExprObjType(interp, valuePtr) != TCL_OK) {
-	result = TCL_ERROR;
-	goto done;
+        result = TCL_ERROR;
+        goto done;
     }
 
     /*
      * Push a Tcl object with the result.
      */
     if (valuePtr->typePtr == &tclIntType) {
-	i = valuePtr->internalRep.longValue;
-	if (i < 0) {
-	    iResult = -i;
-	    if (iResult < 0) {
-		Tcl_ResetResult(interp);
-		Tcl_AppendToObj(Tcl_GetObjResult(interp),
-		        "integer value too large to represent", -1);
-		Tcl_SetErrorCode(interp, "ARITH", "IOVERFLOW",
-			"integer value too large to represent", (char *) NULL);
-		result = TCL_ERROR;
-		goto done;
-	    }
-	} else {
-	    iResult = i;
-	}
-	PUSH_OBJECT(Tcl_NewLongObj(iResult));
+        i = valuePtr->internalRep.longValue;
+        if (i < 0) {
+            iResult = -i;
+            if (iResult < 0) {
+                Tcl_ResetResult(interp);
+                Tcl_AppendToObj(Tcl_GetObjResult(interp), "integer value too large to represent",
+                                -1);
+                Tcl_SetErrorCode(interp, "ARITH", "IOVERFLOW",
+                                 "integer value too large to represent", (char *)NULL);
+                result = TCL_ERROR;
+                goto done;
+            }
+        } else {
+            iResult = i;
+        }
+        PUSH_OBJECT(Tcl_NewLongObj(iResult));
     } else if (valuePtr->typePtr == &tclWideIntType) {
-	Tcl_WideInt wResult, w;
-	TclGetWide(w,valuePtr);
-	if (w < W0) {
-	    wResult = -w;
-	    if (wResult < 0) {
-		Tcl_ResetResult(interp);
-		Tcl_AppendToObj(Tcl_GetObjResult(interp),
-		        "integer value too large to represent", -1);
-		Tcl_SetErrorCode(interp, "ARITH", "IOVERFLOW",
-			"integer value too large to represent", (char *) NULL);
-		result = TCL_ERROR;
-		goto done;
-	    }
-	} else {
-	    wResult = w;
-	}
-	PUSH_OBJECT(Tcl_NewWideIntObj(wResult));
+        Tcl_WideInt wResult, w;
+        TclGetWide(w, valuePtr);
+        if (w < W0) {
+            wResult = -w;
+            if (wResult < 0) {
+                Tcl_ResetResult(interp);
+                Tcl_AppendToObj(Tcl_GetObjResult(interp), "integer value too large to represent",
+                                -1);
+                Tcl_SetErrorCode(interp, "ARITH", "IOVERFLOW",
+                                 "integer value too large to represent", (char *)NULL);
+                result = TCL_ERROR;
+                goto done;
+            }
+        } else {
+            wResult = w;
+        }
+        PUSH_OBJECT(Tcl_NewWideIntObj(wResult));
     } else {
-	d = valuePtr->internalRep.doubleValue;
-	if (d < 0.0) {
-	    dResult = -d;
-	} else {
-	    dResult = d;
-	}
-	if (IS_NAN(dResult) || IS_INF(dResult)) {
-	    TclExprFloatError(interp, dResult);
-	    result = TCL_ERROR;
-	    goto done;
-	}
-	PUSH_OBJECT(Tcl_NewDoubleObj(dResult));
+        d = valuePtr->internalRep.doubleValue;
+        if (d < 0.0) {
+            dResult = -d;
+        } else {
+            dResult = d;
+        }
+        if (IS_NAN(dResult) || IS_INF(dResult)) {
+            TclExprFloatError(interp, dResult);
+            result = TCL_ERROR;
+            goto done;
+        }
+        PUSH_OBJECT(Tcl_NewDoubleObj(dResult));
     }
 
     /*
      * Reflect the change to stackTop back in eePtr.
      */
 
-    done:
+done:
     TclDecrRefCount(valuePtr);
     DECACHE_STACK_INFO();
     return result;
 }
 
-static int
-ExprDoubleFunc(Tcl_Interp * interp, ExecEnv * eePtr, ClientData clientData)
+static int ExprDoubleFunc(Tcl_Interp *interp, ExecEnv *eePtr, ClientData clientData)
 {
-    Tcl_Obj **stackPtr;        /* Cached evaluation stack base pointer. */
-    register int stackTop;	/* Cached top index of evaluation stack. */
+    Tcl_Obj **stackPtr;    /* Cached evaluation stack base pointer. */
+    register int stackTop; /* Cached top index of evaluation stack. */
     register Tcl_Obj *valuePtr;
     double dResult;
     int result;
@@ -4954,8 +4802,8 @@ ExprDoubleFunc(Tcl_Interp * interp, ExecEnv * eePtr, ClientData clientData)
     valuePtr = POP_OBJECT();
 
     if (VerifyExprObjType(interp, valuePtr) != TCL_OK) {
-	result = TCL_ERROR;
-	goto done;
+        result = TCL_ERROR;
+        goto done;
     }
 
     GET_DOUBLE_VALUE(dResult, valuePtr, valuePtr->typePtr);
@@ -4970,17 +4818,16 @@ ExprDoubleFunc(Tcl_Interp * interp, ExecEnv * eePtr, ClientData clientData)
      * Reflect the change to stackTop back in eePtr.
      */
 
-    done:
+done:
     TclDecrRefCount(valuePtr);
     DECACHE_STACK_INFO();
     return result;
 }
 
-static int
-ExprIntFunc(Tcl_Interp * interp, ExecEnv * eePtr, ClientData clientData)
+static int ExprIntFunc(Tcl_Interp *interp, ExecEnv *eePtr, ClientData clientData)
 {
-    Tcl_Obj **stackPtr;        /* Cached evaluation stack base pointer. */
-    register int stackTop;	/* Cached top index of evaluation stack. */
+    Tcl_Obj **stackPtr;    /* Cached evaluation stack base pointer. */
+    register int stackTop; /* Cached top index of evaluation stack. */
     register Tcl_Obj *valuePtr;
     long iResult;
     double d;
@@ -5000,38 +4847,38 @@ ExprIntFunc(Tcl_Interp * interp, ExecEnv * eePtr, ClientData clientData)
     valuePtr = POP_OBJECT();
 
     if (VerifyExprObjType(interp, valuePtr) != TCL_OK) {
-	result = TCL_ERROR;
-	goto done;
+        result = TCL_ERROR;
+        goto done;
     }
 
     if (valuePtr->typePtr == &tclIntType) {
-	iResult = valuePtr->internalRep.longValue;
+        iResult = valuePtr->internalRep.longValue;
     } else if (valuePtr->typePtr == &tclWideIntType) {
-	TclGetLongFromWide(iResult,valuePtr);
+        TclGetLongFromWide(iResult, valuePtr);
     } else {
-	d = valuePtr->internalRep.doubleValue;
-	if (d < 0.0) {
-	    if (d < (double) (long) LONG_MIN) {
-		tooLarge:
-		Tcl_ResetResult(interp);
-		Tcl_AppendToObj(Tcl_GetObjResult(interp),
-		        "integer value too large to represent", -1);
-		Tcl_SetErrorCode(interp, "ARITH", "IOVERFLOW",
-			"integer value too large to represent", (char *) NULL);
-		result = TCL_ERROR;
-		goto done;
-	    }
-	} else {
-	    if (d > (double) LONG_MAX) {
-		goto tooLarge;
-	    }
-	}
-	if (IS_NAN(d) || IS_INF(d)) {
-	    TclExprFloatError(interp, d);
-	    result = TCL_ERROR;
-	    goto done;
-	}
-	iResult = (long) d;
+        d = valuePtr->internalRep.doubleValue;
+        if (d < 0.0) {
+            if (d < (double)(long)LONG_MIN) {
+            tooLarge:
+                Tcl_ResetResult(interp);
+                Tcl_AppendToObj(Tcl_GetObjResult(interp), "integer value too large to represent",
+                                -1);
+                Tcl_SetErrorCode(interp, "ARITH", "IOVERFLOW",
+                                 "integer value too large to represent", (char *)NULL);
+                result = TCL_ERROR;
+                goto done;
+            }
+        } else {
+            if (d > (double)LONG_MAX) {
+                goto tooLarge;
+            }
+        }
+        if (IS_NAN(d) || IS_INF(d)) {
+            TclExprFloatError(interp, d);
+            result = TCL_ERROR;
+            goto done;
+        }
+        iResult = (long)d;
     }
 
     /*
@@ -5044,17 +4891,16 @@ ExprIntFunc(Tcl_Interp * interp, ExecEnv * eePtr, ClientData clientData)
      * Reflect the change to stackTop back in eePtr.
      */
 
-    done:
+done:
     TclDecrRefCount(valuePtr);
     DECACHE_STACK_INFO();
     return result;
 }
 
-static int
-ExprWideFunc(Tcl_Interp * interp, ExecEnv * eePtr, ClientData clientData)
+static int ExprWideFunc(Tcl_Interp *interp, ExecEnv *eePtr, ClientData clientData)
 {
-    Tcl_Obj **stackPtr;        /* Cached evaluation stack base pointer. */
-    register int stackTop;	/* Cached top index of evaluation stack. */
+    Tcl_Obj **stackPtr;    /* Cached evaluation stack base pointer. */
+    register int stackTop; /* Cached top index of evaluation stack. */
     register Tcl_Obj *valuePtr;
     Tcl_WideInt wResult;
     double d;
@@ -5074,38 +4920,38 @@ ExprWideFunc(Tcl_Interp * interp, ExecEnv * eePtr, ClientData clientData)
     valuePtr = POP_OBJECT();
 
     if (VerifyExprObjType(interp, valuePtr) != TCL_OK) {
-	result = TCL_ERROR;
-	goto done;
+        result = TCL_ERROR;
+        goto done;
     }
 
     if (valuePtr->typePtr == &tclWideIntType) {
-	TclGetWide(wResult,valuePtr);
+        TclGetWide(wResult, valuePtr);
     } else if (valuePtr->typePtr == &tclIntType) {
-	wResult = Tcl_LongAsWide(valuePtr->internalRep.longValue);
+        wResult = Tcl_LongAsWide(valuePtr->internalRep.longValue);
     } else {
-	d = valuePtr->internalRep.doubleValue;
-	if (d < 0.0) {
-	    if (d < Tcl_WideAsDouble(LLONG_MIN)) {
-		tooLarge:
-		Tcl_ResetResult(interp);
-		Tcl_AppendToObj(Tcl_GetObjResult(interp),
-		        "integer value too large to represent", -1);
-		Tcl_SetErrorCode(interp, "ARITH", "IOVERFLOW",
-			"integer value too large to represent", (char *) NULL);
-		result = TCL_ERROR;
-		goto done;
-	    }
-	} else {
-	    if (d > Tcl_WideAsDouble(LLONG_MAX)) {
-		goto tooLarge;
-	    }
-	}
-	if (IS_NAN(d) || IS_INF(d)) {
-	    TclExprFloatError(interp, d);
-	    result = TCL_ERROR;
-	    goto done;
-	}
-	wResult = Tcl_DoubleAsWide(d);
+        d = valuePtr->internalRep.doubleValue;
+        if (d < 0.0) {
+            if (d < Tcl_WideAsDouble(LLONG_MIN)) {
+            tooLarge:
+                Tcl_ResetResult(interp);
+                Tcl_AppendToObj(Tcl_GetObjResult(interp), "integer value too large to represent",
+                                -1);
+                Tcl_SetErrorCode(interp, "ARITH", "IOVERFLOW",
+                                 "integer value too large to represent", (char *)NULL);
+                result = TCL_ERROR;
+                goto done;
+            }
+        } else {
+            if (d > Tcl_WideAsDouble(LLONG_MAX)) {
+                goto tooLarge;
+            }
+        }
+        if (IS_NAN(d) || IS_INF(d)) {
+            TclExprFloatError(interp, d);
+            result = TCL_ERROR;
+            goto done;
+        }
+        wResult = Tcl_DoubleAsWide(d);
     }
 
     /*
@@ -5118,40 +4964,39 @@ ExprWideFunc(Tcl_Interp * interp, ExecEnv * eePtr, ClientData clientData)
      * Reflect the change to stackTop back in eePtr.
      */
 
-    done:
+done:
     TclDecrRefCount(valuePtr);
     DECACHE_STACK_INFO();
     return result;
 }
 
-static int
-ExprRandFunc(Tcl_Interp * interp, ExecEnv * eePtr, ClientData clientData)
+static int ExprRandFunc(Tcl_Interp *interp, ExecEnv *eePtr, ClientData clientData)
 {
-    Tcl_Obj **stackPtr;        /* Cached evaluation stack base pointer. */
-    register int stackTop;	/* Cached top index of evaluation stack. */
-    Interp *iPtr = (Interp *) interp;
+    Tcl_Obj **stackPtr;    /* Cached evaluation stack base pointer. */
+    register int stackTop; /* Cached top index of evaluation stack. */
+    Interp *iPtr = (Interp *)interp;
     double dResult;
-    long tmp;			/* Algorithm assumes at least 32 bits.
+    long tmp; /* Algorithm assumes at least 32 bits.
 				 * Only long guarantees that.  See below. */
 
     if (!(iPtr->flags & RAND_SEED_INITIALIZED)) {
-	iPtr->flags |= RAND_SEED_INITIALIZED;
+        iPtr->flags |= RAND_SEED_INITIALIZED;
 
         /*
 	 * Take into consideration the thread this interp is running in order
 	 * to insure different seeds in different threads (bug #416643)
 	 */
 
-	iPtr->randSeed = TclpGetClicks() + ((long)Tcl_GetCurrentThread()<<12);
+        iPtr->randSeed = TclpGetClicks() + ((long)Tcl_GetCurrentThread() << 12);
 
-	/*
+        /*
 	 * Make sure 1 <= randSeed <= (2^31) - 2.  See below.
 	 */
 
-        iPtr->randSeed &= (unsigned long) 0x7fffffff;
-	if ((iPtr->randSeed == 0) || (iPtr->randSeed == 0x7fffffff)) {
-	    iPtr->randSeed ^= 123459876;
-	}
+        iPtr->randSeed &= (unsigned long)0x7fffffff;
+        if ((iPtr->randSeed == 0) || (iPtr->randSeed == 0x7fffffff)) {
+            iPtr->randSeed ^= 123459876;
+        }
     }
 
     /*
@@ -5187,16 +5032,16 @@ ExprRandFunc(Tcl_Interp * interp, ExecEnv * eePtr, ClientData clientData)
      *	generators," Computers in Physics 6(5):522-524, Sep/Oct 1992.
      */
 
-#define RAND_IA		16807
-#define RAND_IM		2147483647
-#define RAND_IQ		127773
-#define RAND_IR		2836
-#define RAND_MASK	123459876
+#define RAND_IA 16807
+#define RAND_IM 2147483647
+#define RAND_IQ 127773
+#define RAND_IR 2836
+#define RAND_MASK 123459876
 
-    tmp = iPtr->randSeed/RAND_IQ;
-    iPtr->randSeed = RAND_IA*(iPtr->randSeed - tmp*RAND_IQ) - RAND_IR*tmp;
+    tmp = iPtr->randSeed / RAND_IQ;
+    iPtr->randSeed = RAND_IA * (iPtr->randSeed - tmp * RAND_IQ) - RAND_IR * tmp;
     if (iPtr->randSeed < 0) {
-	iPtr->randSeed += RAND_IM;
+        iPtr->randSeed += RAND_IM;
     }
 
     /*
@@ -5204,7 +5049,7 @@ ExprRandFunc(Tcl_Interp * interp, ExecEnv * eePtr, ClientData clientData)
      * dividing by RAND_IM yields a double in the range (0, 1).
      */
 
-    dResult = iPtr->randSeed * (1.0/RAND_IM);
+    dResult = iPtr->randSeed * (1.0 / RAND_IM);
 
     /*
      * Push a Tcl object with the result.
@@ -5220,11 +5065,10 @@ ExprRandFunc(Tcl_Interp * interp, ExecEnv * eePtr, ClientData clientData)
     return TCL_OK;
 }
 
-static int
-ExprRoundFunc(Tcl_Interp * interp, ExecEnv * eePtr, ClientData clientData)
+static int ExprRoundFunc(Tcl_Interp *interp, ExecEnv *eePtr, ClientData clientData)
 {
-    Tcl_Obj **stackPtr;        /* Cached evaluation stack base pointer. */
-    register int stackTop;	/* Cached top index of evaluation stack. */
+    Tcl_Obj **stackPtr;    /* Cached evaluation stack base pointer. */
+    register int stackTop; /* Cached top index of evaluation stack. */
     Tcl_Obj *valuePtr;
     long iResult;
     double d, temp;
@@ -5244,44 +5088,43 @@ ExprRoundFunc(Tcl_Interp * interp, ExecEnv * eePtr, ClientData clientData)
     valuePtr = POP_OBJECT();
 
     if (VerifyExprObjType(interp, valuePtr) != TCL_OK) {
-	result = TCL_ERROR;
-	goto done;
+        result = TCL_ERROR;
+        goto done;
     }
 
     if (valuePtr->typePtr == &tclIntType) {
-	iResult = valuePtr->internalRep.longValue;
+        iResult = valuePtr->internalRep.longValue;
     } else if (valuePtr->typePtr == &tclWideIntType) {
-	Tcl_WideInt w;
-	TclGetWide(w,valuePtr);
-	PUSH_OBJECT(Tcl_NewWideIntObj(w));
-	goto done;
+        Tcl_WideInt w;
+        TclGetWide(w, valuePtr);
+        PUSH_OBJECT(Tcl_NewWideIntObj(w));
+        goto done;
     } else {
-	d = valuePtr->internalRep.doubleValue;
-	if (d < 0.0) {
-	    if (d <= (((double) (long) LONG_MIN) - 0.5)) {
-		tooLarge:
-		Tcl_ResetResult(interp);
-		Tcl_AppendToObj(Tcl_GetObjResult(interp),
-		        "integer value too large to represent", -1);
-		Tcl_SetErrorCode(interp, "ARITH", "IOVERFLOW",
-			"integer value too large to represent",
-			(char *) NULL);
-		result = TCL_ERROR;
-		goto done;
-	    }
-	    temp = (long) (d - 0.5);
-	} else {
-	    if (d >= (((double) LONG_MAX + 0.5))) {
-		goto tooLarge;
-	    }
-	    temp = (long) (d + 0.5);
-	}
-	if (IS_NAN(temp) || IS_INF(temp)) {
-	    TclExprFloatError(interp, temp);
-	    result = TCL_ERROR;
-	    goto done;
-	}
-	iResult = (long) temp;
+        d = valuePtr->internalRep.doubleValue;
+        if (d < 0.0) {
+            if (d <= (((double)(long)LONG_MIN) - 0.5)) {
+            tooLarge:
+                Tcl_ResetResult(interp);
+                Tcl_AppendToObj(Tcl_GetObjResult(interp), "integer value too large to represent",
+                                -1);
+                Tcl_SetErrorCode(interp, "ARITH", "IOVERFLOW",
+                                 "integer value too large to represent", (char *)NULL);
+                result = TCL_ERROR;
+                goto done;
+            }
+            temp = (long)(d - 0.5);
+        } else {
+            if (d >= (((double)LONG_MAX + 0.5))) {
+                goto tooLarge;
+            }
+            temp = (long)(d + 0.5);
+        }
+        if (IS_NAN(temp) || IS_INF(temp)) {
+            TclExprFloatError(interp, temp);
+            result = TCL_ERROR;
+            goto done;
+        }
+        iResult = (long)temp;
     }
 
     /*
@@ -5294,20 +5137,19 @@ ExprRoundFunc(Tcl_Interp * interp, ExecEnv * eePtr, ClientData clientData)
      * Reflect the change to stackTop back in eePtr.
      */
 
-    done:
+done:
     TclDecrRefCount(valuePtr);
     DECACHE_STACK_INFO();
     return result;
 }
 
-static int
-ExprSrandFunc(Tcl_Interp * interp, ExecEnv * eePtr, ClientData clientData)
+static int ExprSrandFunc(Tcl_Interp *interp, ExecEnv *eePtr, ClientData clientData)
 {
-    Tcl_Obj **stackPtr;        /* Cached evaluation stack base pointer. */
-    register int stackTop;	/* Cached top index of evaluation stack. */
-    Interp *iPtr = (Interp *) interp;
+    Tcl_Obj **stackPtr;    /* Cached evaluation stack base pointer. */
+    register int stackTop; /* Cached top index of evaluation stack. */
+    Interp *iPtr = (Interp *)interp;
     Tcl_Obj *valuePtr;
-    long i = 0;			/* Initialized to avoid compiler warning. */
+    long i = 0; /* Initialized to avoid compiler warning. */
 
     /*
      * Set stackPtr and stackTop from eePtr.
@@ -5323,25 +5165,24 @@ ExprSrandFunc(Tcl_Interp * interp, ExecEnv * eePtr, ClientData clientData)
     valuePtr = POP_OBJECT();
 
     if (VerifyExprObjType(interp, valuePtr) != TCL_OK) {
-	goto badValue;
+        goto badValue;
     }
 
     if (valuePtr->typePtr == &tclIntType) {
-	i = valuePtr->internalRep.longValue;
+        i = valuePtr->internalRep.longValue;
     } else if (valuePtr->typePtr == &tclWideIntType) {
-	TclGetLongFromWide(i,valuePtr);
+        TclGetLongFromWide(i, valuePtr);
     } else {
-	/*
+        /*
 	 * At this point, the only other possible type is double
 	 */
-	Tcl_ResetResult(interp);
-	Tcl_AppendStringsToObj(Tcl_GetObjResult(interp),
-		"can't use floating-point value as argument to srand",
-		(char *) NULL);
-	badValue:
-	TclDecrRefCount(valuePtr);
-	DECACHE_STACK_INFO();
-	return TCL_ERROR;
+        Tcl_ResetResult(interp);
+        Tcl_AppendStringsToObj(Tcl_GetObjResult(interp),
+                               "can't use floating-point value as argument to srand", (char *)NULL);
+    badValue:
+        TclDecrRefCount(valuePtr);
+        DECACHE_STACK_INFO();
+        return TCL_ERROR;
     }
 
     /*
@@ -5351,9 +5192,9 @@ ExprSrandFunc(Tcl_Interp * interp, ExecEnv * eePtr, ClientData clientData)
 
     iPtr->flags |= RAND_SEED_INITIALIZED;
     iPtr->randSeed = i;
-    iPtr->randSeed &= (unsigned long) 0x7fffffff;
+    iPtr->randSeed &= (unsigned long)0x7fffffff;
     if ((iPtr->randSeed == 0) || (iPtr->randSeed == 0x7fffffff)) {
-	iPtr->randSeed ^= 123459876;
+        iPtr->randSeed ^= 123459876;
     }
 
     /*
@@ -5390,17 +5231,16 @@ ExprSrandFunc(Tcl_Interp * interp, ExecEnv * eePtr, ClientData clientData)
  *----------------------------------------------------------------------
  */
 
-static int
-ExprCallMathFunc(Tcl_Interp * interp, ExecEnv * eePtr, int objc, Tcl_Obj ** objv)
+static int ExprCallMathFunc(Tcl_Interp *interp, ExecEnv *eePtr, int objc, Tcl_Obj **objv)
 {
-    Interp *iPtr = (Interp *) interp;
-    Tcl_Obj **stackPtr;		/* Cached evaluation stack base pointer. */
-    register int stackTop;	/* Cached top index of evaluation stack. */
+    Interp *iPtr = (Interp *)interp;
+    Tcl_Obj **stackPtr;    /* Cached evaluation stack base pointer. */
+    register int stackTop; /* Cached top index of evaluation stack. */
     char *funcName;
     Tcl_HashEntry *hPtr;
-    MathFunc *mathFuncPtr;	/* Information about math function. */
+    MathFunc *mathFuncPtr;         /* Information about math function. */
     Tcl_Value args[MAX_MATH_ARGS]; /* Arguments for function call. */
-    Tcl_Value funcResult;	/* Result of function call as Tcl_Value. */
+    Tcl_Value funcResult;          /* Result of function call as Tcl_Value. */
     register Tcl_Obj *valuePtr;
     long i;
     double d;
@@ -5421,17 +5261,17 @@ ExprCallMathFunc(Tcl_Interp * interp, ExecEnv * eePtr, int objc, Tcl_Obj ** objv
     funcName = TclGetString(objv[0]);
     hPtr = Tcl_FindHashEntry(&iPtr->mathFuncTable, funcName);
     if (hPtr == NULL) {
-	Tcl_AppendStringsToObj(Tcl_GetObjResult(interp),
-		"unknown math function \"", funcName, "\"", (char *) NULL);
-	result = TCL_ERROR;
-	goto done;
+        Tcl_AppendStringsToObj(Tcl_GetObjResult(interp), "unknown math function \"", funcName, "\"",
+                               (char *)NULL);
+        result = TCL_ERROR;
+        goto done;
     }
-    mathFuncPtr = (MathFunc *) Tcl_GetHashValue(hPtr);
-    if (mathFuncPtr->numArgs != (objc-1)) {
-	panic("ExprCallMathFunc: expected number of args %d != actual number %d",
-	        mathFuncPtr->numArgs, objc);
-	result = TCL_ERROR;
-	goto done;
+    mathFuncPtr = (MathFunc *)Tcl_GetHashValue(hPtr);
+    if (mathFuncPtr->numArgs != (objc - 1)) {
+        panic("ExprCallMathFunc: expected number of args %d != actual number %d",
+              mathFuncPtr->numArgs, objc);
+        result = TCL_ERROR;
+        goto done;
     }
 
     /*
@@ -5440,77 +5280,76 @@ ExprCallMathFunc(Tcl_Interp * interp, ExecEnv * eePtr, int objc, Tcl_Obj ** objv
      * corresponds to objv[1].
      */
 
-    for (j = 1, k = 0;  j < objc;  j++, k++) {
-	valuePtr = objv[j];
+    for (j = 1, k = 0; j < objc; j++, k++) {
+        valuePtr = objv[j];
 
-	if (VerifyExprObjType(interp, valuePtr) != TCL_OK) {
-	    result = TCL_ERROR;
-	    goto done;
-	}
+        if (VerifyExprObjType(interp, valuePtr) != TCL_OK) {
+            result = TCL_ERROR;
+            goto done;
+        }
 
-	/*
+        /*
 	 * Copy the object's numeric value to the argument record,
 	 * converting it if necessary.
 	 */
 
-	if (valuePtr->typePtr == &tclIntType) {
-	    i = valuePtr->internalRep.longValue;
-	    if (mathFuncPtr->argTypes[k] == TCL_DOUBLE) {
-		args[k].type = TCL_DOUBLE;
-		args[k].doubleValue = i;
-	    } else if (mathFuncPtr->argTypes[k] == TCL_WIDE_INT) {
-		args[k].type = TCL_WIDE_INT;
-		args[k].wideValue = Tcl_LongAsWide(i);
-	    } else {
-		args[k].type = TCL_INT;
-		args[k].intValue = i;
-	    }
-	} else if (valuePtr->typePtr == &tclWideIntType) {
-	    Tcl_WideInt w;
-	    TclGetWide(w,valuePtr);
-	    if (mathFuncPtr->argTypes[k] == TCL_DOUBLE) {
-		args[k].type = TCL_DOUBLE;
-		args[k].doubleValue = Tcl_WideAsDouble(w);
-	    } else if (mathFuncPtr->argTypes[k] == TCL_INT) {
-		args[k].type = TCL_INT;
-		args[k].intValue = Tcl_WideAsLong(w);
-	    } else {
-		args[k].type = TCL_WIDE_INT;
-		args[k].wideValue = w;
-	    }
-	} else {
-	    d = valuePtr->internalRep.doubleValue;
-	    if (mathFuncPtr->argTypes[k] == TCL_INT) {
-		args[k].type = TCL_INT;
-		args[k].intValue = (long) d;
-	    } else if (mathFuncPtr->argTypes[k] == TCL_WIDE_INT) {
-		args[k].type = TCL_WIDE_INT;
-		args[k].wideValue = Tcl_DoubleAsWide(d);
-	    } else {
-		args[k].type = TCL_DOUBLE;
-		args[k].doubleValue = d;
-	    }
-	}
+        if (valuePtr->typePtr == &tclIntType) {
+            i = valuePtr->internalRep.longValue;
+            if (mathFuncPtr->argTypes[k] == TCL_DOUBLE) {
+                args[k].type = TCL_DOUBLE;
+                args[k].doubleValue = i;
+            } else if (mathFuncPtr->argTypes[k] == TCL_WIDE_INT) {
+                args[k].type = TCL_WIDE_INT;
+                args[k].wideValue = Tcl_LongAsWide(i);
+            } else {
+                args[k].type = TCL_INT;
+                args[k].intValue = i;
+            }
+        } else if (valuePtr->typePtr == &tclWideIntType) {
+            Tcl_WideInt w;
+            TclGetWide(w, valuePtr);
+            if (mathFuncPtr->argTypes[k] == TCL_DOUBLE) {
+                args[k].type = TCL_DOUBLE;
+                args[k].doubleValue = Tcl_WideAsDouble(w);
+            } else if (mathFuncPtr->argTypes[k] == TCL_INT) {
+                args[k].type = TCL_INT;
+                args[k].intValue = Tcl_WideAsLong(w);
+            } else {
+                args[k].type = TCL_WIDE_INT;
+                args[k].wideValue = w;
+            }
+        } else {
+            d = valuePtr->internalRep.doubleValue;
+            if (mathFuncPtr->argTypes[k] == TCL_INT) {
+                args[k].type = TCL_INT;
+                args[k].intValue = (long)d;
+            } else if (mathFuncPtr->argTypes[k] == TCL_WIDE_INT) {
+                args[k].type = TCL_WIDE_INT;
+                args[k].wideValue = Tcl_DoubleAsWide(d);
+            } else {
+                args[k].type = TCL_DOUBLE;
+                args[k].doubleValue = d;
+            }
+        }
     }
 
     /*
      * Invoke the function and copy its result back into valuePtr.
      */
 
-    result = (*mathFuncPtr->proc)(mathFuncPtr->clientData, interp, args,
-	    &funcResult);
+    result = (*mathFuncPtr->proc)(mathFuncPtr->clientData, interp, args, &funcResult);
     if (result != TCL_OK) {
-	goto done;
+        goto done;
     }
 
     /*
      * Pop the objc top stack elements and decrement their ref counts.
      */
 
-    k = (stackTop - (objc-1));
+    k = (stackTop - (objc - 1));
     while (stackTop >= k) {
-	valuePtr = POP_OBJECT();
-	TclDecrRefCount(valuePtr);
+        valuePtr = POP_OBJECT();
+        TclDecrRefCount(valuePtr);
     }
 
     /*
@@ -5518,24 +5357,24 @@ ExprCallMathFunc(Tcl_Interp * interp, ExecEnv * eePtr, int objc, Tcl_Obj ** objv
      */
 
     if (funcResult.type == TCL_INT) {
-	PUSH_OBJECT(Tcl_NewLongObj(funcResult.intValue));
+        PUSH_OBJECT(Tcl_NewLongObj(funcResult.intValue));
     } else if (funcResult.type == TCL_WIDE_INT) {
-	PUSH_OBJECT(Tcl_NewWideIntObj(funcResult.wideValue));
+        PUSH_OBJECT(Tcl_NewWideIntObj(funcResult.wideValue));
     } else {
-	d = funcResult.doubleValue;
-	if (IS_NAN(d) || IS_INF(d)) {
-	    TclExprFloatError(interp, d);
-	    result = TCL_ERROR;
-	    goto done;
-	}
-	PUSH_OBJECT(Tcl_NewDoubleObj(d));
+        d = funcResult.doubleValue;
+        if (IS_NAN(d) || IS_INF(d)) {
+            TclExprFloatError(interp, d);
+            result = TCL_ERROR;
+            goto done;
+        }
+        PUSH_OBJECT(Tcl_NewDoubleObj(d));
     }
 
     /*
      * Reflect the change to stackTop back in eePtr.
      */
 
-    done:
+done:
     DECACHE_STACK_INFO();
     return result;
 }
@@ -5558,32 +5397,31 @@ ExprCallMathFunc(Tcl_Interp * interp, ExecEnv * eePtr, int objc, Tcl_Obj ** objv
  *----------------------------------------------------------------------
  */
 
-void
-TclExprFloatError(Tcl_Interp * interp, double value)
+void TclExprFloatError(Tcl_Interp *interp, double value)
 {
     char *s;
 
     Tcl_ResetResult(interp);
     if ((errno == EDOM) || IS_NAN(value)) {
-	s = "domain error: argument not in valid range";
-	Tcl_AppendToObj(Tcl_GetObjResult(interp), s, -1);
-	Tcl_SetErrorCode(interp, "ARITH", "DOMAIN", s, (char *) NULL);
+        s = "domain error: argument not in valid range";
+        Tcl_AppendToObj(Tcl_GetObjResult(interp), s, -1);
+        Tcl_SetErrorCode(interp, "ARITH", "DOMAIN", s, (char *)NULL);
     } else if ((errno == ERANGE) || IS_INF(value)) {
-	if (value == 0.0) {
-	    s = "floating-point value too small to represent";
-	    Tcl_AppendToObj(Tcl_GetObjResult(interp), s, -1);
-	    Tcl_SetErrorCode(interp, "ARITH", "UNDERFLOW", s, (char *) NULL);
-	} else {
-	    s = "floating-point value too large to represent";
-	    Tcl_AppendToObj(Tcl_GetObjResult(interp), s, -1);
-	    Tcl_SetErrorCode(interp, "ARITH", "OVERFLOW", s, (char *) NULL);
-	}
+        if (value == 0.0) {
+            s = "floating-point value too small to represent";
+            Tcl_AppendToObj(Tcl_GetObjResult(interp), s, -1);
+            Tcl_SetErrorCode(interp, "ARITH", "UNDERFLOW", s, (char *)NULL);
+        } else {
+            s = "floating-point value too large to represent";
+            Tcl_AppendToObj(Tcl_GetObjResult(interp), s, -1);
+            Tcl_SetErrorCode(interp, "ARITH", "OVERFLOW", s, (char *)NULL);
+        }
     } else {
-	char msg[64 + TCL_INTEGER_SPACE];
+        char msg[64 + TCL_INTEGER_SPACE];
 
-	sprintf(msg, "unknown floating-point error, errno = %d", errno);
-	Tcl_AppendToObj(Tcl_GetObjResult(interp), msg, -1);
-	Tcl_SetErrorCode(interp, "ARITH", "UNKNOWN", msg, (char *) NULL);
+        sprintf(msg, "unknown floating-point error, errno = %d", errno);
+        Tcl_AppendToObj(Tcl_GetObjResult(interp), msg, -1);
+        Tcl_SetErrorCode(interp, "ARITH", "UNKNOWN", msg, (char *)NULL);
     }
 }
 
@@ -5606,15 +5444,14 @@ TclExprFloatError(Tcl_Interp * interp, double value)
  *----------------------------------------------------------------------
  */
 
-int
-TclLog2(register int value)
+int TclLog2(register int value)
 {
     register int n = value;
     register int result = 0;
 
     while (n > 1) {
-	n = n >> 1;
-	result++;
+        n = n >> 1;
+        result++;
     }
     return result;
 }
@@ -5636,10 +5473,9 @@ TclLog2(register int value)
  *----------------------------------------------------------------------
  */
 
-static int
-EvalStatsCmd(ClientData unused, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+static int EvalStatsCmd(ClientData unused, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
-    Interp *iPtr = (Interp *) interp;
+    Interp *iPtr = (Interp *)interp;
     LiteralTable *globalTablePtr = &(iPtr->literalTable);
     ByteCodeStats *statsPtr = &(iPtr->stats);
     double totalCodeBytes, currentCodeBytes;
@@ -5655,29 +5491,26 @@ EvalStatsCmd(ClientData unused, Tcl_Interp * interp, int objc, Tcl_Obj *CONST ob
     LiteralEntry *entryPtr;
 
     numInstructions = 0.0;
-    for (i = 0;  i < 256;  i++) {
+    for (i = 0; i < 256; i++) {
         if (statsPtr->instructionCount[i] != 0) {
             numInstructions += statsPtr->instructionCount[i];
         }
     }
 
-    totalLiteralBytes = sizeof(LiteralTable)
-	    + iPtr->literalTable.numBuckets * sizeof(LiteralEntry *)
-	    + (statsPtr->numLiteralsCreated * sizeof(LiteralEntry))
-	    + (statsPtr->numLiteralsCreated * sizeof(Tcl_Obj))
-	    + statsPtr->totalLitStringBytes;
+    totalLiteralBytes =
+        sizeof(LiteralTable) + iPtr->literalTable.numBuckets * sizeof(LiteralEntry *) +
+        (statsPtr->numLiteralsCreated * sizeof(LiteralEntry)) +
+        (statsPtr->numLiteralsCreated * sizeof(Tcl_Obj)) + statsPtr->totalLitStringBytes;
     totalCodeBytes = statsPtr->totalByteCodeBytes + totalLiteralBytes;
 
-    numCurrentByteCodes =
-	    statsPtr->numCompilations - statsPtr->numByteCodesFreed;
-    currentHeaderBytes = numCurrentByteCodes
-	    * (sizeof(ByteCode) - (sizeof(size_t) + sizeof(Tcl_Time)));
-    literalMgmtBytes = sizeof(LiteralTable)
-	    + (iPtr->literalTable.numBuckets * sizeof(LiteralEntry *))
-	    + (iPtr->literalTable.numEntries * sizeof(LiteralEntry));
-    currentLiteralBytes = literalMgmtBytes
-	    + iPtr->literalTable.numEntries * sizeof(Tcl_Obj)
-	    + statsPtr->currentLitStringBytes;
+    numCurrentByteCodes = statsPtr->numCompilations - statsPtr->numByteCodesFreed;
+    currentHeaderBytes =
+        numCurrentByteCodes * (sizeof(ByteCode) - (sizeof(size_t) + sizeof(Tcl_Time)));
+    literalMgmtBytes = sizeof(LiteralTable) +
+                       (iPtr->literalTable.numBuckets * sizeof(LiteralEntry *)) +
+                       (iPtr->literalTable.numEntries * sizeof(LiteralEntry));
+    currentLiteralBytes = literalMgmtBytes + iPtr->literalTable.numEntries * sizeof(Tcl_Obj) +
+                          statsPtr->currentLitStringBytes;
     currentCodeBytes = statsPtr->currentByteCodeBytes + currentLiteralBytes;
 
     /*
@@ -5685,66 +5518,45 @@ EvalStatsCmd(ClientData unused, Tcl_Interp * interp, int objc, Tcl_Obj *CONST ob
      */
 
     fprintf(stdout, "\n----------------------------------------------------------------\n");
-    fprintf(stdout,
-	    "Compilation and execution statistics for interpreter 0x%x\n",
-	    (unsigned int) iPtr);
+    fprintf(stdout, "Compilation and execution statistics for interpreter 0x%x\n",
+            (unsigned int)iPtr);
 
-    fprintf(stdout, "\nNumber ByteCodes executed	%ld\n",
-	    statsPtr->numExecutions);
-    fprintf(stdout, "Number ByteCodes compiled	%ld\n",
-	    statsPtr->numCompilations);
+    fprintf(stdout, "\nNumber ByteCodes executed	%ld\n", statsPtr->numExecutions);
+    fprintf(stdout, "Number ByteCodes compiled	%ld\n", statsPtr->numCompilations);
     fprintf(stdout, "  Mean executions/compile	%.1f\n",
-	    ((float)statsPtr->numExecutions) / ((float)statsPtr->numCompilations));
+            ((float)statsPtr->numExecutions) / ((float)statsPtr->numCompilations));
 
-    fprintf(stdout, "\nInstructions executed		%.0f\n",
-	    numInstructions);
+    fprintf(stdout, "\nInstructions executed		%.0f\n", numInstructions);
     fprintf(stdout, "  Mean inst/compile		%.0f\n",
-	    numInstructions / statsPtr->numCompilations);
-    fprintf(stdout, "  Mean inst/execution		%.0f\n",
-	    numInstructions / statsPtr->numExecutions);
+            numInstructions / statsPtr->numCompilations);
+    fprintf(stdout, "  Mean inst/execution		%.0f\n", numInstructions / statsPtr->numExecutions);
 
-    fprintf(stdout, "\nTotal ByteCodes			%ld\n",
-	    statsPtr->numCompilations);
-    fprintf(stdout, "  Source bytes			%.6g\n",
-	    statsPtr->totalSrcBytes);
-    fprintf(stdout, "  Code bytes			%.6g\n",
-	    totalCodeBytes);
-    fprintf(stdout, "    ByteCode bytes		%.6g\n",
-	    statsPtr->totalByteCodeBytes);
-    fprintf(stdout, "    Literal bytes		%.6g\n",
-	    totalLiteralBytes);
+    fprintf(stdout, "\nTotal ByteCodes			%ld\n", statsPtr->numCompilations);
+    fprintf(stdout, "  Source bytes			%.6g\n", statsPtr->totalSrcBytes);
+    fprintf(stdout, "  Code bytes			%.6g\n", totalCodeBytes);
+    fprintf(stdout, "    ByteCode bytes		%.6g\n", statsPtr->totalByteCodeBytes);
+    fprintf(stdout, "    Literal bytes		%.6g\n", totalLiteralBytes);
     fprintf(stdout, "      table %d + bkts %d + entries %ld + objects %ld + strings %.6g\n",
-	    sizeof(LiteralTable),
-	    iPtr->literalTable.numBuckets * sizeof(LiteralEntry *),
-	    statsPtr->numLiteralsCreated * sizeof(LiteralEntry),
-	    statsPtr->numLiteralsCreated * sizeof(Tcl_Obj),
-	    statsPtr->totalLitStringBytes);
+            sizeof(LiteralTable), iPtr->literalTable.numBuckets * sizeof(LiteralEntry *),
+            statsPtr->numLiteralsCreated * sizeof(LiteralEntry),
+            statsPtr->numLiteralsCreated * sizeof(Tcl_Obj), statsPtr->totalLitStringBytes);
     fprintf(stdout, "  Mean code/compile		%.1f\n",
-	    totalCodeBytes / statsPtr->numCompilations);
-    fprintf(stdout, "  Mean code/source		%.1f\n",
-	    totalCodeBytes / statsPtr->totalSrcBytes);
+            totalCodeBytes / statsPtr->numCompilations);
+    fprintf(stdout, "  Mean code/source		%.1f\n", totalCodeBytes / statsPtr->totalSrcBytes);
 
-    fprintf(stdout, "\nCurrent (active) ByteCodes	%ld\n",
-	    numCurrentByteCodes);
-    fprintf(stdout, "  Source bytes			%.6g\n",
-	    statsPtr->currentSrcBytes);
-    fprintf(stdout, "  Code bytes			%.6g\n",
-	    currentCodeBytes);
-    fprintf(stdout, "    ByteCode bytes		%.6g\n",
-	    statsPtr->currentByteCodeBytes);
-    fprintf(stdout, "    Literal bytes		%.6g\n",
-	    currentLiteralBytes);
+    fprintf(stdout, "\nCurrent (active) ByteCodes	%ld\n", numCurrentByteCodes);
+    fprintf(stdout, "  Source bytes			%.6g\n", statsPtr->currentSrcBytes);
+    fprintf(stdout, "  Code bytes			%.6g\n", currentCodeBytes);
+    fprintf(stdout, "    ByteCode bytes		%.6g\n", statsPtr->currentByteCodeBytes);
+    fprintf(stdout, "    Literal bytes		%.6g\n", currentLiteralBytes);
     fprintf(stdout, "      table %d + bkts %d + entries %d + objects %d + strings %.6g\n",
-	    sizeof(LiteralTable),
-	    iPtr->literalTable.numBuckets * sizeof(LiteralEntry *),
-	    iPtr->literalTable.numEntries * sizeof(LiteralEntry),
-	    iPtr->literalTable.numEntries * sizeof(Tcl_Obj),
-	    statsPtr->currentLitStringBytes);
-    fprintf(stdout, "  Mean code/source		%.1f\n",
-	    currentCodeBytes / statsPtr->currentSrcBytes);
+            sizeof(LiteralTable), iPtr->literalTable.numBuckets * sizeof(LiteralEntry *),
+            iPtr->literalTable.numEntries * sizeof(LiteralEntry),
+            iPtr->literalTable.numEntries * sizeof(Tcl_Obj), statsPtr->currentLitStringBytes);
+    fprintf(stdout, "  Mean code/source		%.1f\n", currentCodeBytes / statsPtr->currentSrcBytes);
     fprintf(stdout, "  Code + source bytes		%.6g (%0.1f mean code/src)\n",
-	    (currentCodeBytes + statsPtr->currentSrcBytes),
-	    (currentCodeBytes / statsPtr->currentSrcBytes) + 1.0);
+            (currentCodeBytes + statsPtr->currentSrcBytes),
+            (currentCodeBytes / statsPtr->currentSrcBytes) + 1.0);
 
     /*
      * Tcl_IsShared statistics check
@@ -5756,18 +5568,14 @@ EvalStatsCmd(ClientData unused, Tcl_Interp * interp, int objc, Tcl_Obj *CONST ob
 
     numSharedMultX = 0;
     fprintf(stdout, "\nTcl_IsShared object check (all objects):\n");
-    fprintf(stdout, "  Object had refcount <=1 (not shared)	%ld\n",
-	    tclObjsShared[1]);
-    for (i = 2;  i < TCL_MAX_SHARED_OBJ_STATS;  i++) {
-	fprintf(stdout, "  refcount ==%d		%ld\n",
-		i, tclObjsShared[i]);
-	numSharedMultX += tclObjsShared[i];
+    fprintf(stdout, "  Object had refcount <=1 (not shared)	%ld\n", tclObjsShared[1]);
+    for (i = 2; i < TCL_MAX_SHARED_OBJ_STATS; i++) {
+        fprintf(stdout, "  refcount ==%d		%ld\n", i, tclObjsShared[i]);
+        numSharedMultX += tclObjsShared[i];
     }
-    fprintf(stdout, "  refcount >=%d		%ld\n",
-	    i, tclObjsShared[0]);
+    fprintf(stdout, "  refcount >=%d		%ld\n", i, tclObjsShared[0]);
     numSharedMultX += tclObjsShared[0];
-    fprintf(stdout, "  Total shared objects			%d\n",
-	    numSharedMultX);
+    fprintf(stdout, "  Total shared objects			%d\n", numSharedMultX);
 
     /*
      * Literal table statistics.
@@ -5776,78 +5584,66 @@ EvalStatsCmd(ClientData unused, Tcl_Interp * interp, int objc, Tcl_Obj *CONST ob
     numByteCodeLits = 0;
     refCountSum = 0;
     numSharedMultX = 0;
-    numSharedOnce  = 0;
-    objBytesIfUnshared  = 0.0;
-    strBytesIfUnshared  = 0.0;
+    numSharedOnce = 0;
+    objBytesIfUnshared = 0.0;
+    strBytesIfUnshared = 0.0;
     strBytesSharedMultX = 0.0;
-    strBytesSharedOnce  = 0.0;
-    for (i = 0;  i < globalTablePtr->numBuckets;  i++) {
-	for (entryPtr = globalTablePtr->buckets[i];  entryPtr != NULL;
-	        entryPtr = entryPtr->nextPtr) {
-	    if (entryPtr->objPtr->typePtr == &tclByteCodeType) {
-		numByteCodeLits++;
-	    }
-	    (void) Tcl_GetStringFromObj(entryPtr->objPtr, &length);
-	    refCountSum += entryPtr->refCount;
-	    objBytesIfUnshared += (entryPtr->refCount * sizeof(Tcl_Obj));
-	    strBytesIfUnshared += (entryPtr->refCount * (length+1));
-	    if (entryPtr->refCount > 1) {
-		numSharedMultX++;
-		strBytesSharedMultX += (length+1);
-	    } else {
-		numSharedOnce++;
-		strBytesSharedOnce += (length+1);
-	    }
-	}
+    strBytesSharedOnce = 0.0;
+    for (i = 0; i < globalTablePtr->numBuckets; i++) {
+        for (entryPtr = globalTablePtr->buckets[i]; entryPtr != NULL;
+             entryPtr = entryPtr->nextPtr) {
+            if (entryPtr->objPtr->typePtr == &tclByteCodeType) {
+                numByteCodeLits++;
+            }
+            (void)Tcl_GetStringFromObj(entryPtr->objPtr, &length);
+            refCountSum += entryPtr->refCount;
+            objBytesIfUnshared += (entryPtr->refCount * sizeof(Tcl_Obj));
+            strBytesIfUnshared += (entryPtr->refCount * (length + 1));
+            if (entryPtr->refCount > 1) {
+                numSharedMultX++;
+                strBytesSharedMultX += (length + 1);
+            } else {
+                numSharedOnce++;
+                strBytesSharedOnce += (length + 1);
+            }
+        }
     }
-    sharingBytesSaved = (objBytesIfUnshared + strBytesIfUnshared)
-	    - currentLiteralBytes;
+    sharingBytesSaved = (objBytesIfUnshared + strBytesIfUnshared) - currentLiteralBytes;
 
-    fprintf(stdout, "\nTotal objects (all interps)	%ld\n",
-	    tclObjsAlloced);
-    fprintf(stdout, "Current objects			%ld\n",
-	    (tclObjsAlloced - tclObjsFreed));
-    fprintf(stdout, "Total literal objects		%ld\n",
-	    statsPtr->numLiteralsCreated);
+    fprintf(stdout, "\nTotal objects (all interps)	%ld\n", tclObjsAlloced);
+    fprintf(stdout, "Current objects			%ld\n", (tclObjsAlloced - tclObjsFreed));
+    fprintf(stdout, "Total literal objects		%ld\n", statsPtr->numLiteralsCreated);
 
     fprintf(stdout, "\nCurrent literal objects		%d (%0.1f%% of current objects)\n",
-	    globalTablePtr->numEntries,
-	    (globalTablePtr->numEntries * 100.0) / (tclObjsAlloced-tclObjsFreed));
+            globalTablePtr->numEntries,
+            (globalTablePtr->numEntries * 100.0) / (tclObjsAlloced - tclObjsFreed));
     fprintf(stdout, "  ByteCode literals	 	%ld (%0.1f%% of current literals)\n",
-	    numByteCodeLits,
-	    (numByteCodeLits * 100.0) / globalTablePtr->numEntries);
-    fprintf(stdout, "  Literals reused > 1x	 	%d\n",
-	    numSharedMultX);
+            numByteCodeLits, (numByteCodeLits * 100.0) / globalTablePtr->numEntries);
+    fprintf(stdout, "  Literals reused > 1x	 	%d\n", numSharedMultX);
     fprintf(stdout, "  Mean reference count	 	%.2f\n",
-	    ((double) refCountSum) / globalTablePtr->numEntries);
+            ((double)refCountSum) / globalTablePtr->numEntries);
     fprintf(stdout, "  Mean len, str reused >1x 	%.2f\n",
-	    (numSharedMultX? (strBytesSharedMultX/numSharedMultX) : 0.0));
+            (numSharedMultX ? (strBytesSharedMultX / numSharedMultX) : 0.0));
     fprintf(stdout, "  Mean len, str used 1x	 	%.2f\n",
-	    (numSharedOnce? (strBytesSharedOnce/numSharedOnce) : 0.0));
+            (numSharedOnce ? (strBytesSharedOnce / numSharedOnce) : 0.0));
     fprintf(stdout, "  Total sharing savings	 	%.6g (%0.1f%% of bytes if no sharing)\n",
-	    sharingBytesSaved,
-	    (sharingBytesSaved * 100.0) / (objBytesIfUnshared + strBytesIfUnshared));
-    fprintf(stdout, "    Bytes with sharing		%.6g\n",
-	    currentLiteralBytes);
+            sharingBytesSaved,
+            (sharingBytesSaved * 100.0) / (objBytesIfUnshared + strBytesIfUnshared));
+    fprintf(stdout, "    Bytes with sharing		%.6g\n", currentLiteralBytes);
     fprintf(stdout, "      table %d + bkts %d + entries %d + objects %d + strings %.6g\n",
-	    sizeof(LiteralTable),
-	    iPtr->literalTable.numBuckets * sizeof(LiteralEntry *),
-	    iPtr->literalTable.numEntries * sizeof(LiteralEntry),
-	    iPtr->literalTable.numEntries * sizeof(Tcl_Obj),
-	    statsPtr->currentLitStringBytes);
+            sizeof(LiteralTable), iPtr->literalTable.numBuckets * sizeof(LiteralEntry *),
+            iPtr->literalTable.numEntries * sizeof(LiteralEntry),
+            iPtr->literalTable.numEntries * sizeof(Tcl_Obj), statsPtr->currentLitStringBytes);
     fprintf(stdout, "    Bytes if no sharing		%.6g = objects %.6g + strings %.6g\n",
-	    (objBytesIfUnshared + strBytesIfUnshared),
-	    objBytesIfUnshared, strBytesIfUnshared);
+            (objBytesIfUnshared + strBytesIfUnshared), objBytesIfUnshared, strBytesIfUnshared);
     fprintf(stdout, "  String sharing savings 	%.6g = unshared %.6g - shared %.6g\n",
-	    (strBytesIfUnshared - statsPtr->currentLitStringBytes),
-	    strBytesIfUnshared, statsPtr->currentLitStringBytes);
+            (strBytesIfUnshared - statsPtr->currentLitStringBytes), strBytesIfUnshared,
+            statsPtr->currentLitStringBytes);
     fprintf(stdout, "  Literal mgmt overhead	 	%ld (%0.1f%% of bytes with sharing)\n",
-	    literalMgmtBytes,
-	    (literalMgmtBytes * 100.0) / currentLiteralBytes);
-    fprintf(stdout, "    table %d + buckets %d + entries %d\n",
-	    sizeof(LiteralTable),
-	    iPtr->literalTable.numBuckets * sizeof(LiteralEntry *),
-	    iPtr->literalTable.numEntries * sizeof(LiteralEntry));
+            literalMgmtBytes, (literalMgmtBytes * 100.0) / currentLiteralBytes);
+    fprintf(stdout, "    table %d + buckets %d + entries %d\n", sizeof(LiteralTable),
+            iPtr->literalTable.numBuckets * sizeof(LiteralEntry *),
+            iPtr->literalTable.numEntries * sizeof(LiteralEntry));
 
     /*
      * Breakdown of current ByteCode space requirements.
@@ -5857,32 +5653,25 @@ EvalStatsCmd(ClientData unused, Tcl_Interp * interp, int objc, Tcl_Obj *CONST ob
     fprintf(stdout, "                         Bytes      Pct of    Avg per\n");
     fprintf(stdout, "                                     total    ByteCode\n");
     fprintf(stdout, "Total             %12.6g     100.00%%   %8.1f\n",
-	    statsPtr->currentByteCodeBytes,
-	    statsPtr->currentByteCodeBytes / numCurrentByteCodes);
-    fprintf(stdout, "Header            %12.6g   %8.1f%%   %8.1f\n",
-	    currentHeaderBytes,
-	    ((currentHeaderBytes * 100.0) / statsPtr->currentByteCodeBytes),
-	    currentHeaderBytes / numCurrentByteCodes);
-    fprintf(stdout, "Instructions      %12.6g   %8.1f%%   %8.1f\n",
-	    statsPtr->currentInstBytes,
-	    ((statsPtr->currentInstBytes * 100.0) / statsPtr->currentByteCodeBytes),
-	    statsPtr->currentInstBytes / numCurrentByteCodes);
-    fprintf(stdout, "Literal ptr array %12.6g   %8.1f%%   %8.1f\n",
-	    statsPtr->currentLitBytes,
-	    ((statsPtr->currentLitBytes * 100.0) / statsPtr->currentByteCodeBytes),
-	    statsPtr->currentLitBytes / numCurrentByteCodes);
-    fprintf(stdout, "Exception table   %12.6g   %8.1f%%   %8.1f\n",
-	    statsPtr->currentExceptBytes,
-	    ((statsPtr->currentExceptBytes * 100.0) / statsPtr->currentByteCodeBytes),
-	    statsPtr->currentExceptBytes / numCurrentByteCodes);
-    fprintf(stdout, "Auxiliary data    %12.6g   %8.1f%%   %8.1f\n",
-	    statsPtr->currentAuxBytes,
-	    ((statsPtr->currentAuxBytes * 100.0) / statsPtr->currentByteCodeBytes),
-	    statsPtr->currentAuxBytes / numCurrentByteCodes);
-    fprintf(stdout, "Command map       %12.6g   %8.1f%%   %8.1f\n",
-	    statsPtr->currentCmdMapBytes,
-	    ((statsPtr->currentCmdMapBytes * 100.0) / statsPtr->currentByteCodeBytes),
-	    statsPtr->currentCmdMapBytes / numCurrentByteCodes);
+            statsPtr->currentByteCodeBytes, statsPtr->currentByteCodeBytes / numCurrentByteCodes);
+    fprintf(stdout, "Header            %12.6g   %8.1f%%   %8.1f\n", currentHeaderBytes,
+            ((currentHeaderBytes * 100.0) / statsPtr->currentByteCodeBytes),
+            currentHeaderBytes / numCurrentByteCodes);
+    fprintf(stdout, "Instructions      %12.6g   %8.1f%%   %8.1f\n", statsPtr->currentInstBytes,
+            ((statsPtr->currentInstBytes * 100.0) / statsPtr->currentByteCodeBytes),
+            statsPtr->currentInstBytes / numCurrentByteCodes);
+    fprintf(stdout, "Literal ptr array %12.6g   %8.1f%%   %8.1f\n", statsPtr->currentLitBytes,
+            ((statsPtr->currentLitBytes * 100.0) / statsPtr->currentByteCodeBytes),
+            statsPtr->currentLitBytes / numCurrentByteCodes);
+    fprintf(stdout, "Exception table   %12.6g   %8.1f%%   %8.1f\n", statsPtr->currentExceptBytes,
+            ((statsPtr->currentExceptBytes * 100.0) / statsPtr->currentByteCodeBytes),
+            statsPtr->currentExceptBytes / numCurrentByteCodes);
+    fprintf(stdout, "Auxiliary data    %12.6g   %8.1f%%   %8.1f\n", statsPtr->currentAuxBytes,
+            ((statsPtr->currentAuxBytes * 100.0) / statsPtr->currentByteCodeBytes),
+            statsPtr->currentAuxBytes / numCurrentByteCodes);
+    fprintf(stdout, "Command map       %12.6g   %8.1f%%   %8.1f\n", statsPtr->currentCmdMapBytes,
+            ((statsPtr->currentCmdMapBytes * 100.0) / statsPtr->currentByteCodeBytes),
+            statsPtr->currentCmdMapBytes / numCurrentByteCodes);
 
     /*
      * Detailed literal statistics.
@@ -5891,24 +5680,23 @@ EvalStatsCmd(ClientData unused, Tcl_Interp * interp, int objc, Tcl_Obj *CONST ob
     fprintf(stdout, "\nLiteral string sizes:\n");
     fprintf(stdout, "	 Up to length		Percentage\n");
     maxSizeDecade = 0;
-    for (i = 31;  i >= 0;  i--) {
+    for (i = 31; i >= 0; i--) {
         if (statsPtr->literalCount[i] > 0) {
             maxSizeDecade = i;
-	    break;
+            break;
         }
     }
     sum = 0;
-    for (i = 0;  i <= maxSizeDecade;  i++) {
-	decadeHigh = (1 << (i+1)) - 1;
-	sum += statsPtr->literalCount[i];
-        fprintf(stdout,	"	%10d		%8.0f%%\n",
-		decadeHigh, (sum * 100.0) / statsPtr->numLiteralsCreated);
+    for (i = 0; i <= maxSizeDecade; i++) {
+        decadeHigh = (1 << (i + 1)) - 1;
+        sum += statsPtr->literalCount[i];
+        fprintf(stdout, "	%10d		%8.0f%%\n", decadeHigh,
+                (sum * 100.0) / statsPtr->numLiteralsCreated);
     }
 
     litTableStats = TclLiteralStats(globalTablePtr);
-    fprintf(stdout, "\nCurrent literal table statistics:\n%s\n",
-            litTableStats);
-    ckfree((char *) litTableStats);
+    fprintf(stdout, "\nCurrent literal table statistics:\n%s\n", litTableStats);
+    ckfree((char *)litTableStats);
 
     /*
      * Source and ByteCode size distributions.
@@ -5917,71 +5705,70 @@ EvalStatsCmd(ClientData unused, Tcl_Interp * interp, int objc, Tcl_Obj *CONST ob
     fprintf(stdout, "\nSource sizes:\n");
     fprintf(stdout, "	 Up to size		Percentage\n");
     minSizeDecade = maxSizeDecade = 0;
-    for (i = 0;  i < 31;  i++) {
+    for (i = 0; i < 31; i++) {
         if (statsPtr->srcCount[i] > 0) {
-	    minSizeDecade = i;
-	    break;
+            minSizeDecade = i;
+            break;
         }
     }
-    for (i = 31;  i >= 0;  i--) {
+    for (i = 31; i >= 0; i--) {
         if (statsPtr->srcCount[i] > 0) {
             maxSizeDecade = i;
-	    break;
+            break;
         }
     }
     sum = 0;
-    for (i = minSizeDecade;  i <= maxSizeDecade;  i++) {
-	decadeHigh = (1 << (i+1)) - 1;
-	sum += statsPtr->srcCount[i];
-        fprintf(stdout,	"	%10d		%8.0f%%\n",
-		decadeHigh, (sum * 100.0) / statsPtr->numCompilations);
+    for (i = minSizeDecade; i <= maxSizeDecade; i++) {
+        decadeHigh = (1 << (i + 1)) - 1;
+        sum += statsPtr->srcCount[i];
+        fprintf(stdout, "	%10d		%8.0f%%\n", decadeHigh,
+                (sum * 100.0) / statsPtr->numCompilations);
     }
 
     fprintf(stdout, "\nByteCode sizes:\n");
     fprintf(stdout, "	 Up to size		Percentage\n");
     minSizeDecade = maxSizeDecade = 0;
-    for (i = 0;  i < 31;  i++) {
+    for (i = 0; i < 31; i++) {
         if (statsPtr->byteCodeCount[i] > 0) {
-	    minSizeDecade = i;
-	    break;
+            minSizeDecade = i;
+            break;
         }
     }
-    for (i = 31;  i >= 0;  i--) {
+    for (i = 31; i >= 0; i--) {
         if (statsPtr->byteCodeCount[i] > 0) {
             maxSizeDecade = i;
-	    break;
+            break;
         }
     }
     sum = 0;
-    for (i = minSizeDecade;  i <= maxSizeDecade;  i++) {
-	decadeHigh = (1 << (i+1)) - 1;
-	sum += statsPtr->byteCodeCount[i];
-        fprintf(stdout,	"	%10d		%8.0f%%\n",
-		decadeHigh, (sum * 100.0) / statsPtr->numCompilations);
+    for (i = minSizeDecade; i <= maxSizeDecade; i++) {
+        decadeHigh = (1 << (i + 1)) - 1;
+        sum += statsPtr->byteCodeCount[i];
+        fprintf(stdout, "	%10d		%8.0f%%\n", decadeHigh,
+                (sum * 100.0) / statsPtr->numCompilations);
     }
 
     fprintf(stdout, "\nByteCode longevity (excludes Current ByteCodes):\n");
     fprintf(stdout, "	       Up to ms		Percentage\n");
     minSizeDecade = maxSizeDecade = 0;
-    for (i = 0;  i < 31;  i++) {
+    for (i = 0; i < 31; i++) {
         if (statsPtr->lifetimeCount[i] > 0) {
-	    minSizeDecade = i;
-	    break;
+            minSizeDecade = i;
+            break;
         }
     }
-    for (i = 31;  i >= 0;  i--) {
+    for (i = 31; i >= 0; i--) {
         if (statsPtr->lifetimeCount[i] > 0) {
             maxSizeDecade = i;
-	    break;
+            break;
         }
     }
     sum = 0;
-    for (i = minSizeDecade;  i <= maxSizeDecade;  i++) {
-	decadeHigh = (1 << (i+1)) - 1;
-	sum += statsPtr->lifetimeCount[i];
-        fprintf(stdout,	"	%12.3f		%8.0f%%\n",
-		decadeHigh / 1000.0,
-		(sum * 100.0) / statsPtr->numByteCodesFreed);
+    for (i = minSizeDecade; i <= maxSizeDecade; i++) {
+        decadeHigh = (1 << (i + 1)) - 1;
+        sum += statsPtr->lifetimeCount[i];
+        fprintf(stdout, "	%12.3f		%8.0f%%\n", decadeHigh / 1000.0,
+                (sum * 100.0) / statsPtr->numByteCodesFreed);
     }
 
     /*
@@ -5989,17 +5776,16 @@ EvalStatsCmd(ClientData unused, Tcl_Interp * interp, int objc, Tcl_Obj *CONST ob
      */
 
     fprintf(stdout, "\nInstruction counts:\n");
-    for (i = 0;  i <= LAST_INST_OPCODE;  i++) {
+    for (i = 0; i <= LAST_INST_OPCODE; i++) {
         if (statsPtr->instructionCount[i]) {
-            fprintf(stdout, "%20s %8ld %6.1f%%\n",
-		    tclInstructionTable[i].name,
-		    statsPtr->instructionCount[i],
-		    (statsPtr->instructionCount[i]*100.0) / numInstructions);
+            fprintf(stdout, "%20s %8ld %6.1f%%\n", tclInstructionTable[i].name,
+                    statsPtr->instructionCount[i],
+                    (statsPtr->instructionCount[i] * 100.0) / numInstructions);
         }
     }
 
     fprintf(stdout, "\nInstructions NEVER executed:\n");
-    for (i = 0;  i <= LAST_INST_OPCODE;  i++) {
+    for (i = 0; i <= LAST_INST_OPCODE; i++) {
         if (statsPtr->instructionCount[i] == 0) {
             fprintf(stdout, "%20s\n", tclInstructionTable[i].name);
         }
@@ -6036,13 +5822,12 @@ EvalStatsCmd(ClientData unused, Tcl_Interp * interp, int objc, Tcl_Obj *CONST ob
  *----------------------------------------------------------------------
  */
 
-static char *
-StringForResultCode(int result)
+static char *StringForResultCode(int result)
 {
     static char buf[TCL_INTEGER_SPACE];
 
     if ((result >= TCL_OK) && (result <= TCL_CONTINUE)) {
-	return resultStrings[result];
+        return resultStrings[result];
     }
     TclFormatInt(buf, result);
     return buf;

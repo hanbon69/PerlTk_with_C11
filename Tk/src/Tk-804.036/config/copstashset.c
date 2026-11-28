@@ -2,6 +2,7 @@
 #include <perl.h>
 #include <XSUB.h>
 
-int main() {
+int main()
+{
     CopSTASH_set(PL_curcop, NULL);
 }

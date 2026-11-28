@@ -24,7 +24,7 @@
  * http://rt.cpan.org/Public/Bug/Display.html?id=53467
  */
 
-#if !defined( _WIN32_IE) && !defined(__MINGW64_VERSION_MAJOR)
+#if !defined(_WIN32_IE) && !defined(__MINGW64_VERSION_MAJOR)
 #define _WIN32_IE 0x0300
 #endif
 
@@ -38,10 +38,12 @@
 #include <zmouse.h>
 #endif
 #ifndef WM_MOUSEWHEEL
-#define WM_MOUSEWHEEL (WM_MOUSELAST+1)  // message that will be supported
-					// by the OS
+// clang-format off
+#define WM_MOUSEWHEEL                                                                              \
+    (WM_MOUSELAST + 1) // message that will be supported                                           \
+                       // by the OS
+// clang-format on
 #endif
-
 
 /*
  * imm.h is needed by HandleIMEComposition
@@ -52,35 +54,31 @@
 static TkWinProcs asciiProcs = {
     0,
 
-    (LRESULT (WINAPI *)(WNDPROC lpPrevWndFunc, HWND hWnd, UINT Msg,
-	    WPARAM wParam, LPARAM lParam)) CallWindowProcA,
-    (LRESULT (WINAPI *)(HWND hWnd, UINT Msg, WPARAM wParam,
-	    LPARAM lParam)) DefWindowProcA,
-    (ATOM (WINAPI *)(CONST WNDCLASS *lpWndClass)) RegisterClassA,
-    (BOOL (WINAPI *)(HWND hWnd, LPCTSTR lpString)) SetWindowTextA,
-    (HWND (WINAPI *)(DWORD dwExStyle, LPCTSTR lpClassName,
-	    LPCTSTR lpWindowName, DWORD dwStyle, int x, int y,
-	    int nWidth, int nHeight, HWND hWndParent, HMENU hMenu,
-	    HINSTANCE hInstance, LPVOID lpParam)) CreateWindowExA,
-    (BOOL (WINAPI *)(HMENU hMenu, UINT uPosition, UINT uFlags,
-	    UINT uIDNewItem, LPCTSTR lpNewItem)) InsertMenuA,
+    (LRESULT(WINAPI *)(WNDPROC lpPrevWndFunc, HWND hWnd, UINT Msg, WPARAM wParam,
+                       LPARAM lParam))CallWindowProcA,
+    (LRESULT(WINAPI *)(HWND hWnd, UINT Msg, WPARAM wParam, LPARAM lParam))DefWindowProcA,
+    (ATOM(WINAPI *)(CONST WNDCLASS * lpWndClass)) RegisterClassA,
+    (BOOL(WINAPI *)(HWND hWnd, LPCTSTR lpString))SetWindowTextA,
+    (HWND(WINAPI *)(DWORD dwExStyle, LPCTSTR lpClassName, LPCTSTR lpWindowName, DWORD dwStyle,
+                    int x, int y, int nWidth, int nHeight, HWND hWndParent, HMENU hMenu,
+                    HINSTANCE hInstance, LPVOID lpParam))CreateWindowExA,
+    (BOOL(WINAPI *)(HMENU hMenu, UINT uPosition, UINT uFlags, UINT uIDNewItem,
+                    LPCTSTR lpNewItem))InsertMenuA,
 };
 
 static TkWinProcs unicodeProcs = {
     1,
 
-    (LRESULT (WINAPI *)(WNDPROC lpPrevWndFunc, HWND hWnd, UINT Msg,
-	    WPARAM wParam, LPARAM lParam)) CallWindowProcW,
-    (LRESULT (WINAPI *)(HWND hWnd, UINT Msg, WPARAM wParam,
-	    LPARAM lParam)) DefWindowProcW,
-    (ATOM (WINAPI *)(CONST WNDCLASS *lpWndClass)) RegisterClassW,
-    (BOOL (WINAPI *)(HWND hWnd, LPCTSTR lpString)) SetWindowTextW,
-    (HWND (WINAPI *)(DWORD dwExStyle, LPCTSTR lpClassName,
-	    LPCTSTR lpWindowName, DWORD dwStyle, int x, int y,
-	    int nWidth, int nHeight, HWND hWndParent, HMENU hMenu,
-	    HINSTANCE hInstance, LPVOID lpParam)) CreateWindowExW,
-    (BOOL (WINAPI *)(HMENU hMenu, UINT uPosition, UINT uFlags,
-	    UINT uIDNewItem, LPCTSTR lpNewItem)) InsertMenuW,
+    (LRESULT(WINAPI *)(WNDPROC lpPrevWndFunc, HWND hWnd, UINT Msg, WPARAM wParam,
+                       LPARAM lParam))CallWindowProcW,
+    (LRESULT(WINAPI *)(HWND hWnd, UINT Msg, WPARAM wParam, LPARAM lParam))DefWindowProcW,
+    (ATOM(WINAPI *)(CONST WNDCLASS * lpWndClass)) RegisterClassW,
+    (BOOL(WINAPI *)(HWND hWnd, LPCTSTR lpString))SetWindowTextW,
+    (HWND(WINAPI *)(DWORD dwExStyle, LPCTSTR lpClassName, LPCTSTR lpWindowName, DWORD dwStyle,
+                    int x, int y, int nWidth, int nHeight, HWND hWndParent, HMENU hMenu,
+                    HINSTANCE hInstance, LPVOID lpParam))CreateWindowExW,
+    (BOOL(WINAPI *)(HMENU hMenu, UINT uPosition, UINT uFlags, UINT uIDNewItem,
+                    LPCTSTR lpNewItem))InsertMenuW,
 };
 
 TkWinProcs *tkWinProcs;
@@ -89,17 +87,17 @@ TkWinProcs *tkWinProcs;
  * Declarations of static variables used in this file.
  */
 
-static char winScreenName[] = ":0"; /* Default name of windows display. */
-static HINSTANCE tkInstance = NULL; /* Application instance handle. */
-static int childClassInitialized;   /* Registered child class? */
-static WNDCLASS childClass;         /* Window class for child windows. */
-static WNDCLASS ownDCClass;         /* Window class for child windows with private DC. */
-static int tkPlatformId = 0;        /* version of Windows platform */
-static Tcl_Encoding keyInputEncoding = NULL;/* The current character
+static char winScreenName[] = ":0";          /* Default name of windows display. */
+static HINSTANCE tkInstance = NULL;          /* Application instance handle. */
+static int childClassInitialized;            /* Registered child class? */
+static WNDCLASS childClass;                  /* Window class for child windows. */
+static WNDCLASS ownDCClass;                  /* Window class for child windows with private DC. */
+static int tkPlatformId = 0;                 /* version of Windows platform */
+static Tcl_Encoding keyInputEncoding = NULL; /* The current character
 				     * encoding for keyboard input */
-static int keyInputCharset = -1;    /* The Win32 CHARSET for the keyboard
+static int keyInputCharset = -1;             /* The Win32 CHARSET for the keyboard
 				     * encoding */
-static Tcl_Encoding unicodeEncoding = NULL; /* unicode encoding */
+static Tcl_Encoding unicodeEncoding = NULL;  /* unicode encoding */
 
 /*
  * Thread local storage.  Notice that now each thread must have its
@@ -107,9 +105,9 @@ static Tcl_Encoding unicodeEncoding = NULL; /* unicode encoding */
  * the thread-specific date for threads.
  */
 typedef struct ThreadSpecificData {
-    TkDisplay *winDisplay;       /* TkDisplay structure that *
+    TkDisplay *winDisplay; /* TkDisplay structure that *
 				  *  represents Windows screen. */
-    int updatingClipboard;      /* If 1, we are updating the clipboard */
+    int updatingClipboard; /* If 1, we are updating the clipboard */
 } ThreadSpecificData;
 static Tcl_ThreadDataKey dataKey;
 
@@ -118,17 +116,13 @@ static Tcl_ThreadDataKey dataKey;
  */
 
 #ifdef __CYGWIN__
-static void             DisplayFileProc _ANSI_ARGS_((ClientData clientData,
-			    int flags));
+static void DisplayFileProc _ANSI_ARGS_((ClientData clientData, int flags));
 #endif
-static void             GenerateXEvent _ANSI_ARGS_((HWND hwnd, UINT message,
-			    WPARAM wParam, LPARAM lParam));
-static unsigned int     GetState _ANSI_ARGS_((UINT message, WPARAM wParam,
-			    LPARAM lParam));
-static void             GetTranslatedKey _ANSI_ARGS_((XKeyEvent *xkey));
-static void             UpdateInputLanguage _ANSI_ARGS_((int charset));
-static int              HandleIMEComposition _ANSI_ARGS_((HWND hwnd,
-			    LPARAM lParam));
+static void GenerateXEvent _ANSI_ARGS_((HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam));
+static unsigned int GetState _ANSI_ARGS_((UINT message, WPARAM wParam, LPARAM lParam));
+static void GetTranslatedKey _ANSI_ARGS_((XKeyEvent * xkey));
+static void UpdateInputLanguage _ANSI_ARGS_((int charset));
+static int HandleIMEComposition _ANSI_ARGS_((HWND hwnd, LPARAM lParam));
 
 /*
  *----------------------------------------------------------------------
@@ -148,22 +142,20 @@ static int              HandleIMEComposition _ANSI_ARGS_((HWND hwnd,
  *----------------------------------------------------------------------
  */
 
-void
-TkGetServerInfo(Tcl_Interp * interp, Tk_Window tkwin)
+void TkGetServerInfo(Tcl_Interp *interp, Tk_Window tkwin)
 {
     char buffer[60];
     OSVERSIONINFO os;
 
     os.dwOSVersionInfoSize = sizeof(OSVERSIONINFO);
     GetVersionEx(&os);
-    sprintf(buffer, "Windows %d.%d %d %s", os.dwMajorVersion,
-	    os.dwMinorVersion, os.dwBuildNumber,
+    sprintf(buffer, "Windows %d.%d %d %s", os.dwMajorVersion, os.dwMinorVersion, os.dwBuildNumber,
 #ifdef _WIN64
-	    "Win64"
+            "Win64"
 #else
-	    "Win32"
+            "Win32"
 #endif
-	);
+    );
     Tcl_SetResult(interp, buffer, TCL_VOLATILE);
 }
 
@@ -183,19 +175,16 @@ TkGetServerInfo(Tcl_Interp * interp, Tk_Window tkwin)
  *----------------------------------------------------------------------
  */
 
-static BOOL CALLBACK
-FindMyConsole( HWND win, LPARAM arg )
+static BOOL CALLBACK FindMyConsole(HWND win, LPARAM arg)
 {
- DWORD mypid = *((DWORD *) arg);
- DWORD pid;
- GetWindowThreadProcessId(win,&pid);
- if (pid == mypid)
-  {
-   ShowWindow(win,SW_SHOWMINNOACTIVE);
-  }
- return TRUE;
+    DWORD mypid = *((DWORD *)arg);
+    DWORD pid;
+    GetWindowThreadProcessId(win, &pid);
+    if (pid == mypid) {
+        ShowWindow(win, SW_SHOWMINNOACTIVE);
+    }
+    return TRUE;
 }
-
 
 HINSTANCE
 Tk_GetHINSTANCE()
@@ -204,7 +193,7 @@ Tk_GetHINSTANCE()
         /* In dll case this is likely to be (perl or tcl) it is 
            here for static liked schemes 
          */
-	tkInstance = GetModuleHandle(NULL);
+        tkInstance = GetModuleHandle(NULL);
     }
     return tkInstance;
 }
@@ -226,8 +215,7 @@ Tk_GetHINSTANCE()
  *----------------------------------------------------------------------
  */
 
-void
-TkWinSetHINSTANCE(HINSTANCE hInstance)
+void TkWinSetHINSTANCE(HINSTANCE hInstance)
 {
     tkInstance = hInstance;
 }
@@ -248,30 +236,29 @@ TkWinSetHINSTANCE(HINSTANCE hInstance)
  *----------------------------------------------------------------------
  */
 
-void
-TkWinXInit(HINSTANCE hInstance)
+void TkWinXInit(HINSTANCE hInstance)
 {
     CHARSETINFO lpCs;
     DWORD lpCP;
 
     if (childClassInitialized != 0) {
-	return;
+        return;
     }
     childClassInitialized = 1;
 
     if (TkWinGetPlatformId() == VER_PLATFORM_WIN32_NT) {
-	/*
+        /*
 	 * This is necessary to enable the use of themeable elements on XP,
 	 * so we don't even try and call it for Win9*.
 	 */
 
-	INITCOMMONCONTROLSEX comctl;
-	ZeroMemory(&comctl, sizeof(comctl));
-	(void) InitCommonControlsEx(&comctl);
+        INITCOMMONCONTROLSEX comctl;
+        ZeroMemory(&comctl, sizeof(comctl));
+        (void)InitCommonControlsEx(&comctl);
 
-	tkWinProcs = &unicodeProcs;
+        tkWinProcs = &unicodeProcs;
     } else {
-	tkWinProcs = &asciiProcs;
+        tkWinProcs = &asciiProcs;
     }
 
 #ifdef _LANG
@@ -311,32 +298,31 @@ TkWinXInit(HINSTANCE hInstance)
     childClass.hCursor = NULL;
 
     if (!RegisterClass(&childClass)) {
-	panic("Unable to register TkChild class");
+        panic("Unable to register TkChild class");
     }
 
-	ownDCClass = childClass;
-	ownDCClass.lpszClassName = TK_WIN_OWNDC_CLASS_NAME;
-	ownDCClass.style = CS_HREDRAW | CS_VREDRAW | CS_OWNDC;
+    ownDCClass = childClass;
+    ownDCClass.lpszClassName = TK_WIN_OWNDC_CLASS_NAME;
+    ownDCClass.style = CS_HREDRAW | CS_VREDRAW | CS_OWNDC;
     if (!RegisterClass(&ownDCClass)) {
-	panic("Unable to register TkOwnDC class");
+        panic("Unable to register TkOwnDC class");
     }
 
     /*
      * Initialize input language info
      */
-    if(GetLocaleInfo(LANGIDFROMLCID(GetKeyboardLayout(0)),
-		     LOCALE_IDEFAULTANSICODEPAGE | LOCALE_RETURN_NUMBER,
-		     (LPWSTR) &lpCP,sizeof(lpCP)/sizeof(TCHAR))==0)
-	return CP_ACP;
-    if (TranslateCharsetInfo((DWORD *)lpCP, &lpCs, TCI_SRCCODEPAGE)==0)
-	return CP_ACP;
+    if (GetLocaleInfo(LANGIDFROMLCID(GetKeyboardLayout(0)),
+                      LOCALE_IDEFAULTANSICODEPAGE | LOCALE_RETURN_NUMBER, (LPWSTR)&lpCP,
+                      sizeof(lpCP) / sizeof(TCHAR)) == 0)
+        return CP_ACP;
+    if (TranslateCharsetInfo((DWORD *)lpCP, &lpCs, TCI_SRCCODEPAGE) == 0)
+        return CP_ACP;
     UpdateInputLanguage(lpCs.ciCharset);
 
     /*
      * Make sure we cleanup on finalize.
      */
-    Tcl_CreateExitHandler((Tcl_ExitProc *) TkWinXCleanup,
-	    (ClientData) hInstance);
+    Tcl_CreateExitHandler((Tcl_ExitProc *)TkWinXCleanup, (ClientData)hInstance);
 }
 
 /*
@@ -355,22 +341,21 @@ TkWinXInit(HINSTANCE hInstance)
  *----------------------------------------------------------------------
  */
 
-void
-TkWinXCleanup(HINSTANCE hInstance)
+void TkWinXCleanup(HINSTANCE hInstance)
 {
     /*
      * Clean up our own class.
      */
 
     if (childClassInitialized) {
-	childClassInitialized = 0;
-	UnregisterClass(TK_WIN_CHILD_CLASS_NAME, hInstance);
-	UnregisterClass(TK_WIN_OWNDC_CLASS_NAME, hInstance);
+        childClassInitialized = 0;
+        UnregisterClass(TK_WIN_CHILD_CLASS_NAME, hInstance);
+        UnregisterClass(TK_WIN_OWNDC_CLASS_NAME, hInstance);
     }
 
     if (unicodeEncoding != NULL) {
-	Tcl_FreeEncoding(unicodeEncoding);
-	unicodeEncoding = NULL;
+        Tcl_FreeEncoding(unicodeEncoding);
+        unicodeEncoding = NULL;
     }
 
     /*
@@ -400,15 +385,14 @@ TkWinXCleanup(HINSTANCE hInstance)
  *----------------------------------------------------------------------
  */
 
-int
-TkWinGetPlatformId()
+int TkWinGetPlatformId()
 {
     if (tkPlatformId == 0) {
-	OSVERSIONINFO os;
+        OSVERSIONINFO os;
 
-	os.dwOSVersionInfoSize = sizeof(OSVERSIONINFO);
-	GetVersionEx(&os);
-	tkPlatformId = os.dwPlatformId;
+        os.dwOSVersionInfoSize = sizeof(OSVERSIONINFO);
+        GetVersionEx(&os);
+        tkPlatformId = os.dwPlatformId;
     }
     return tkPlatformId;
 }
@@ -430,11 +414,10 @@ TkWinGetPlatformId()
  *----------------------------------------------------------------------
  */
 
-CONST char *
-TkGetDefaultScreenName(Tcl_Interp * interp, CONST char * screenName)
+CONST char *TkGetDefaultScreenName(Tcl_Interp *interp, CONST char *screenName)
 {
     if ((screenName == NULL) || (screenName[0] == '\0')) {
-	screenName = winScreenName;
+        screenName = winScreenName;
     }
     return screenName;
 }
@@ -456,29 +439,27 @@ TkGetDefaultScreenName(Tcl_Interp * interp, CONST char * screenName)
  *----------------------------------------------------------------------
  */
 
-TkDisplay *
-TkpOpenDisplay(CONST char * display_name)
+TkDisplay *TkpOpenDisplay(CONST char *display_name)
 {
     Screen *screen;
     HDC dc;
     TkWinDrawable *twdPtr;
     Display *display;
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-	    Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
 
     if (tsdPtr->winDisplay != NULL) {
-	if (strcmp(tsdPtr->winDisplay->display->display_name, display_name)
-		== 0) {
-	    return tsdPtr->winDisplay;
-	} else {
-	    return NULL;
-	}
+        if (strcmp(tsdPtr->winDisplay->display->display_name, display_name) == 0) {
+            return tsdPtr->winDisplay;
+        } else {
+            return NULL;
+        }
     }
 
-    display = (Display *) ckalloc(sizeof(Display));
+    display = (Display *)ckalloc(sizeof(Display));
     ZeroMemory(display, sizeof(Display));
 
-    display->display_name = (char *) ckalloc(strlen(display_name)+1);
+    display->display_name = (char *)ckalloc(strlen(display_name) + 1);
     strcpy(display->display_name, display_name);
 
     display->cursor_font = 1;
@@ -486,24 +467,22 @@ TkpOpenDisplay(CONST char * display_name)
     display->request = 1;
     display->qlen = 0;
 
-    screen = (Screen *) ckalloc(sizeof(Screen));
+    screen = (Screen *)ckalloc(sizeof(Screen));
     screen->display = display;
 
     dc = GetDC(NULL);
     screen->width = GetDeviceCaps(dc, HORZRES);
     screen->height = GetDeviceCaps(dc, VERTRES);
-    screen->mwidth = MulDiv(screen->width, 254,
-	    GetDeviceCaps(dc, LOGPIXELSX) * 10);
-    screen->mheight = MulDiv(screen->height, 254,
-	    GetDeviceCaps(dc, LOGPIXELSY) * 10);
+    screen->mwidth = MulDiv(screen->width, 254, GetDeviceCaps(dc, LOGPIXELSX) * 10);
+    screen->mheight = MulDiv(screen->height, 254, GetDeviceCaps(dc, LOGPIXELSY) * 10);
 
     /*
      * Set up the root window.
      */
 
-    twdPtr = (TkWinDrawable*) ckalloc(sizeof(TkWinDrawable));
+    twdPtr = (TkWinDrawable *)ckalloc(sizeof(TkWinDrawable));
     if (twdPtr == NULL) {
-	return None;
+        return None;
     }
     twdPtr->type = TWD_WINDOW;
     twdPtr->window.winPtr = NULL;
@@ -520,43 +499,43 @@ TkpOpenDisplay(CONST char * display_name)
      * get blank spots copied onto the screen.
      */
 
-    screen->ext_data = (XExtData *) GetDeviceCaps(dc, PLANES);
-    screen->root_depth = GetDeviceCaps(dc, BITSPIXEL) * (int) screen->ext_data;
+    screen->ext_data = (XExtData *)GetDeviceCaps(dc, PLANES);
+    screen->root_depth = GetDeviceCaps(dc, BITSPIXEL) * (int)screen->ext_data;
 
-    screen->root_visual = (Visual *) ckalloc(sizeof(Visual));
+    screen->root_visual = (Visual *)ckalloc(sizeof(Visual));
     screen->root_visual->visualid = 0;
     if (GetDeviceCaps(dc, RASTERCAPS) & RC_PALETTE) {
-	screen->root_visual->map_entries = GetDeviceCaps(dc, SIZEPALETTE);
-	screen->root_visual->class = PseudoColor;
-	screen->root_visual->red_mask = 0x0;
-	screen->root_visual->green_mask = 0x0;
-	screen->root_visual->blue_mask = 0x0;
+        screen->root_visual->map_entries = GetDeviceCaps(dc, SIZEPALETTE);
+        screen->root_visual->class = PseudoColor;
+        screen->root_visual->red_mask = 0x0;
+        screen->root_visual->green_mask = 0x0;
+        screen->root_visual->blue_mask = 0x0;
     } else {
-	if (screen->root_depth == 4) {
-	    screen->root_visual->class = StaticColor;
-	    screen->root_visual->map_entries = 16;
-	} else if (screen->root_depth == 8) {
-	    screen->root_visual->class = StaticColor;
-	    screen->root_visual->map_entries = 256;
-	} else if (screen->root_depth == 12) {
-	    screen->root_visual->class = TrueColor;
-	    screen->root_visual->map_entries = 32;
-	    screen->root_visual->red_mask = 0xf0;
-	    screen->root_visual->green_mask = 0xf000;
-	    screen->root_visual->blue_mask = 0xf00000;
-	} else if (screen->root_depth == 16) {
-	    screen->root_visual->class = TrueColor;
-	    screen->root_visual->map_entries = 64;
-	    screen->root_visual->red_mask = 0xf8;
-	    screen->root_visual->green_mask = 0xfc00;
-	    screen->root_visual->blue_mask = 0xf80000;
-	} else if (screen->root_depth >= 24) {
-	    screen->root_visual->class = TrueColor;
-	    screen->root_visual->map_entries = 256;
-	    screen->root_visual->red_mask = 0xff;
-	    screen->root_visual->green_mask = 0xff00;
-	    screen->root_visual->blue_mask = 0xff0000;
-	}
+        if (screen->root_depth == 4) {
+            screen->root_visual->class = StaticColor;
+            screen->root_visual->map_entries = 16;
+        } else if (screen->root_depth == 8) {
+            screen->root_visual->class = StaticColor;
+            screen->root_visual->map_entries = 256;
+        } else if (screen->root_depth == 12) {
+            screen->root_visual->class = TrueColor;
+            screen->root_visual->map_entries = 32;
+            screen->root_visual->red_mask = 0xf0;
+            screen->root_visual->green_mask = 0xf000;
+            screen->root_visual->blue_mask = 0xf00000;
+        } else if (screen->root_depth == 16) {
+            screen->root_visual->class = TrueColor;
+            screen->root_visual->map_entries = 64;
+            screen->root_visual->red_mask = 0xf8;
+            screen->root_visual->green_mask = 0xfc00;
+            screen->root_visual->blue_mask = 0xf80000;
+        } else if (screen->root_depth >= 24) {
+            screen->root_visual->class = TrueColor;
+            screen->root_visual->map_entries = 256;
+            screen->root_visual->red_mask = 0xff;
+            screen->root_visual->green_mask = 0xff00;
+            screen->root_visual->blue_mask = 0xff0000;
+        }
     }
     screen->root_visual->bits_per_rgb = screen->root_depth;
     ReleaseDC(NULL, dc);
@@ -568,12 +547,11 @@ TkpOpenDisplay(CONST char * display_name)
     screen->white_pixel = RGB(255, 255, 255);
     screen->black_pixel = RGB(0, 0, 0);
 
-    display->screens            = screen;
-    display->nscreens           = 1;
-    display->default_screen     = 0;
-    screen->cmap = XCreateColormap(display, None, screen->root_visual,
-	    AllocNone);
-    tsdPtr->winDisplay = (TkDisplay *) ckalloc(sizeof(TkDisplay));
+    display->screens = screen;
+    display->nscreens = 1;
+    display->default_screen = 0;
+    screen->cmap = XCreateColormap(display, None, screen->root_visual, AllocNone);
+    tsdPtr->winDisplay = (TkDisplay *)ckalloc(sizeof(TkDisplay));
     ZeroMemory(tsdPtr->winDisplay, sizeof(TkDisplay));
     tsdPtr->winDisplay->display = display;
     tsdPtr->updatingClipboard = FALSE;
@@ -597,17 +575,16 @@ TkpOpenDisplay(CONST char * display_name)
  *----------------------------------------------------------------------
  */
 
-void
-TkpCloseDisplay(TkDisplay * dispPtr)
+void TkpCloseDisplay(TkDisplay *dispPtr)
 {
     Display *display = dispPtr->display;
     HWND hwnd;
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-	    Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
 
     if (dispPtr != tsdPtr->winDisplay) {
-	panic("TkpCloseDisplay: tried to call TkpCloseDisplay on another display");
-	return;
+        panic("TkpCloseDisplay: tried to call TkpCloseDisplay on another display");
+        return;
     }
 
     /*
@@ -615,41 +592,40 @@ TkpCloseDisplay(TkDisplay * dispPtr)
      */
 
     if (dispPtr->clipWindow) {
-	hwnd = Tk_GetHWND(Tk_WindowId(dispPtr->clipWindow));
-	if (GetClipboardOwner() == hwnd) {
-	    OpenClipboard(hwnd);
-	    EmptyClipboard();
-	    TkWinClipboardRender(dispPtr, CF_TEXT);
-	    CloseClipboard();
-	}
+        hwnd = Tk_GetHWND(Tk_WindowId(dispPtr->clipWindow));
+        if (GetClipboardOwner() == hwnd) {
+            OpenClipboard(hwnd);
+            EmptyClipboard();
+            TkWinClipboardRender(dispPtr, CF_TEXT);
+            CloseClipboard();
+        }
     }
 
     tsdPtr->winDisplay = NULL;
 
-    if (display->display_name != (char *) NULL) {
-	ckfree(display->display_name);
+    if (display->display_name != (char *)NULL) {
+        ckfree(display->display_name);
     }
-    if (display->screens != (Screen *) NULL) {
-	if (display->screens->root_visual != NULL) {
-	    ckfree((char *) display->screens->root_visual);
-	}
-	if (display->screens->root != None) {
-	    ckfree((char *) display->screens->root);
-	}
-	if (display->screens->cmap != None) {
-	    XFreeColormap(display, display->screens->cmap);
-	}
-	ckfree((char *) display->screens);
+    if (display->screens != (Screen *)NULL) {
+        if (display->screens->root_visual != NULL) {
+            ckfree((char *)display->screens->root_visual);
+        }
+        if (display->screens->root != None) {
+            ckfree((char *)display->screens->root);
+        }
+        if (display->screens->cmap != None) {
+            XFreeColormap(display, display->screens->cmap);
+        }
+        ckfree((char *)display->screens);
     }
 #ifdef __CYGWIN__
     if (dispPtr->display != 0) {
-	Tcl_DeleteFileHandler(ConnectionNumber(dispPtr->display));
-	close(ConnectionNumber(dispPtr->display));
+        Tcl_DeleteFileHandler(ConnectionNumber(dispPtr->display));
+        close(ConnectionNumber(dispPtr->display));
     }
 #endif
-    ckfree((char *) display);
+    ckfree((char *)display);
 }
-
 
 #ifdef __CYGWIN__
 /*
@@ -670,10 +646,9 @@ TkpCloseDisplay(TkDisplay * dispPtr)
  *----------------------------------------------------------------------
  */
 
-static void
-DisplayFileProc(ClientData clientData, int flags)
+static void DisplayFileProc(ClientData clientData, int flags)
 {
-    TkDisplay *dispPtr = (TkDisplay *) clientData;
+    TkDisplay *dispPtr = (TkDisplay *)clientData;
     Display *display = dispPtr->display;
     MSG msg;
     int n;
@@ -681,18 +656,18 @@ DisplayFileProc(ClientData clientData, int flags)
     /* NOTE: read returns the result of GetMessage */
     /*       *not* the number of bytes read */
     n = read(ConnectionNumber(display), &msg, sizeof(MSG));
-    if(n == 0) {
-	/*
+    if (n == 0) {
+        /*
 	 * The application is exiting, so repost the quit message
 	 * and start unwinding.
 	 */
 
-	PostQuitMessage(msg.wParam);
-	return;
+        PostQuitMessage(msg.wParam);
+        return;
     }
-    if(n > 0) {
-	TranslateMessage(&msg);
-	DispatchMessage(&msg);
+    if (n > 0) {
+        TranslateMessage(&msg);
+        DispatchMessage(&msg);
     }
 }
 #endif
@@ -713,8 +688,7 @@ DisplayFileProc(ClientData clientData, int flags)
  *----------------------------------------------------------------------
  */
 
-void
-XBell(Display* display, int percent)
+void XBell(Display *display, int percent)
 {
     MessageBeep(MB_OK);
 }
@@ -736,56 +710,54 @@ XBell(Display* display, int percent)
  *----------------------------------------------------------------------
  */
 
-LRESULT CALLBACK
-TkWinChildProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
+LRESULT CALLBACK TkWinChildProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
 {
     LRESULT result;
 
     switch (message) {
-	case WM_INPUTLANGCHANGE:
-	    UpdateInputLanguage(wParam);
-	    result = 1;
-	    break;
+    case WM_INPUTLANGCHANGE:
+        UpdateInputLanguage(wParam);
+        result = 1;
+        break;
 
-	case WM_IME_COMPOSITION:
-	    result = 0;
-	    if (HandleIMEComposition(hwnd, lParam) == 0) {
-		result = DefWindowProc(hwnd, message, wParam, lParam);
-	    }
-	    break;
+    case WM_IME_COMPOSITION:
+        result = 0;
+        if (HandleIMEComposition(hwnd, lParam) == 0) {
+            result = DefWindowProc(hwnd, message, wParam, lParam);
+        }
+        break;
 
-	case WM_SETCURSOR:
-	    /*
+    case WM_SETCURSOR:
+        /*
 	     * Short circuit the WM_SETCURSOR message since we set
 	     * the cursor elsewhere.
 	     */
 
-	    result = TRUE;
-	    break;
+        result = TRUE;
+        break;
 
-	case WM_CREATE:
-	case WM_ERASEBKGND:
-	    result = 0;
-	    break;
+    case WM_CREATE:
+    case WM_ERASEBKGND:
+        result = 0;
+        break;
 
-	case WM_PAINT:
-	    GenerateXEvent(hwnd, message, wParam, lParam);
-	    result = DefWindowProc(hwnd, message, wParam, lParam);
-	    break;
+    case WM_PAINT:
+        GenerateXEvent(hwnd, message, wParam, lParam);
+        result = DefWindowProc(hwnd, message, wParam, lParam);
+        break;
 
-	case TK_CLAIMFOCUS:
-	case TK_GEOMETRYREQ:
-	case TK_ATTACHWINDOW:
-	case TK_DETACHWINDOW:
-	    result =  TkWinEmbeddedEventProc(hwnd, message, wParam, lParam);
-	    break;
+    case TK_CLAIMFOCUS:
+    case TK_GEOMETRYREQ:
+    case TK_ATTACHWINDOW:
+    case TK_DETACHWINDOW:
+        result = TkWinEmbeddedEventProc(hwnd, message, wParam, lParam);
+        break;
 
-	default:
-	    if (!Tk_TranslateWinEvent(hwnd, message, wParam, lParam,
-		    &result)) {
-		result = DefWindowProc(hwnd, message, wParam, lParam);
-	    }
-	    break;
+    default:
+        if (!Tk_TranslateWinEvent(hwnd, message, wParam, lParam, &result)) {
+            result = DefWindowProc(hwnd, message, wParam, lParam);
+        }
+        break;
     }
 
     /*
@@ -813,79 +785,76 @@ TkWinChildProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
  *----------------------------------------------------------------------
  */
 
-int
-Tk_TranslateWinEvent(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam, LRESULT * resultPtr)
+int Tk_TranslateWinEvent(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam, LRESULT *resultPtr)
 {
     *resultPtr = 0;
     switch (message) {
-	default: {
-	    Tk_Window tkwin = (Tk_Window) Tk_HWNDToWindow(hwnd);
-	    if (tkwin) {
-		if (Lang_WinEvent(tkwin, message, wParam, lParam, resultPtr))
-		    return 1;
-	    }
-	    break;
-	}
+    default: {
+        Tk_Window tkwin = (Tk_Window)Tk_HWNDToWindow(hwnd);
+        if (tkwin) {
+            if (Lang_WinEvent(tkwin, message, wParam, lParam, resultPtr))
+                return 1;
+        }
+        break;
+    }
 
-	case WM_RENDERFORMAT: {
-	    TkWindow *winPtr = (TkWindow *) Tk_HWNDToWindow(hwnd);
-	    if (winPtr) {
-		TkWinClipboardRender(winPtr->dispPtr, wParam);
-	    }
-	    return 1;
-	}
+    case WM_RENDERFORMAT: {
+        TkWindow *winPtr = (TkWindow *)Tk_HWNDToWindow(hwnd);
+        if (winPtr) {
+            TkWinClipboardRender(winPtr->dispPtr, wParam);
+        }
+        return 1;
+    }
 
-	case WM_COMMAND:
-	case WM_NOTIFY:
-	case WM_VSCROLL:
-	case WM_HSCROLL: {
-	    /*
+    case WM_COMMAND:
+    case WM_NOTIFY:
+    case WM_VSCROLL:
+    case WM_HSCROLL: {
+        /*
 	     * Reflect these messages back to the sender so that they
 	     * can be handled by the window proc for the control.  Note
 	     * that we need to be careful not to reflect a message that
 	     * is targeted to this window, or we will loop.
 	     */
 
-	    HWND target = (message == WM_NOTIFY)
-		? ((NMHDR*)lParam)->hwndFrom : (HWND) lParam;
-	    if (target && target != hwnd) {
-		*resultPtr = SendMessage(target, message, wParam, lParam);
-		return 1;
-	    }
-	    break;
-	}
+        HWND target = (message == WM_NOTIFY) ? ((NMHDR *)lParam)->hwndFrom : (HWND)lParam;
+        if (target && target != hwnd) {
+            *resultPtr = SendMessage(target, message, wParam, lParam);
+            return 1;
+        }
+        break;
+    }
 
-	case WM_LBUTTONDOWN:
-	case WM_LBUTTONDBLCLK:
-	case WM_MBUTTONDOWN:
-	case WM_MBUTTONDBLCLK:
-	case WM_RBUTTONDOWN:
-	case WM_RBUTTONDBLCLK:
-	case WM_LBUTTONUP:
-	case WM_MBUTTONUP:
-	case WM_RBUTTONUP:
-	case WM_MOUSEMOVE:
-	    Tk_PointerEvent(hwnd, (short) LOWORD(lParam),
-		    (short) HIWORD(lParam));
-	    return 1;
+    case WM_LBUTTONDOWN:
+    case WM_LBUTTONDBLCLK:
+    case WM_MBUTTONDOWN:
+    case WM_MBUTTONDBLCLK:
+    case WM_RBUTTONDOWN:
+    case WM_RBUTTONDBLCLK:
+    case WM_LBUTTONUP:
+    case WM_MBUTTONUP:
+    case WM_RBUTTONUP:
+    case WM_MOUSEMOVE:
+        Tk_PointerEvent(hwnd, (short)LOWORD(lParam), (short)HIWORD(lParam));
+        return 1;
 
-	case WM_CLOSE:
-	case WM_SETFOCUS:
-	case WM_KILLFOCUS:
-	case WM_DESTROYCLIPBOARD:
-	case WM_CHAR:
-	case WM_SYSKEYDOWN:
-	case WM_SYSKEYUP:
-	case WM_KEYDOWN:
-	case WM_KEYUP:
-	case WM_MOUSEWHEEL:
-	    GenerateXEvent(hwnd, message, wParam, lParam);
-	    return 1;
-	case WM_MENUCHAR:
-	    GenerateXEvent(hwnd, message, wParam, lParam);
-	    /* MNC_CLOSE is the only one that looks right.  This is a hack. */
-	    *resultPtr = MAKELONG (0, MNC_CLOSE);
-	    return 1;
+    case WM_CLOSE:
+    case WM_SETFOCUS:
+    case WM_KILLFOCUS:
+    case WM_DESTROYCLIPBOARD:
+    case WM_CHAR:
+    case WM_SYSKEYDOWN:
+    case WM_SYSKEYUP:
+    case WM_KEYDOWN:
+    case WM_KEYUP:
+    case WM_MOUSEWHEEL:
+        GenerateXEvent(hwnd, message, wParam, lParam);
+        return 1;
+    case WM_MENUCHAR:
+        GenerateXEvent(hwnd, message, wParam, lParam);
+        /* MNC_CLOSE is the only one that looks right.  This is a hack. */
+        *resultPtr = MAKELONG(0, MNC_CLOSE);
+        return 1;
     }
     return 0;
 }
@@ -907,16 +876,15 @@ Tk_TranslateWinEvent(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam, LRES
  *----------------------------------------------------------------------
  */
 
-static void
-GenerateXEvent(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
+static void GenerateXEvent(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
 {
     XEvent event;
     TkWindow *winPtr = (TkWindow *)Tk_HWNDToWindow(hwnd);
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-	    Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
 
     if (!winPtr || winPtr->window == None) {
-	return;
+        return;
     }
 
     event.xany.serial = winPtr->display->request++;
@@ -925,157 +893,153 @@ GenerateXEvent(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
     event.xany.window = winPtr->window;
 
     switch (message) {
-	case WM_PAINT: {
-	    PAINTSTRUCT ps;
+    case WM_PAINT: {
+        PAINTSTRUCT ps;
 
-	    event.type = Expose;
-	    BeginPaint(hwnd, &ps);
-	    event.xexpose.x = ps.rcPaint.left;
-	    event.xexpose.y = ps.rcPaint.top;
+        event.type = Expose;
+        BeginPaint(hwnd, &ps);
+        event.xexpose.x = ps.rcPaint.left;
+        event.xexpose.y = ps.rcPaint.top;
 #ifdef __OPEN32__
-	    event.xexpose.width = max(ps.rcPaint.right - ps.rcPaint.left,0);
-	    event.xexpose.height = max(ps.rcPaint.bottom - ps.rcPaint.top,0);
+        event.xexpose.width = max(ps.rcPaint.right - ps.rcPaint.left, 0);
+        event.xexpose.height = max(ps.rcPaint.bottom - ps.rcPaint.top, 0);
 #else
-	    event.xexpose.width = ps.rcPaint.right - ps.rcPaint.left;
-	    event.xexpose.height = ps.rcPaint.bottom - ps.rcPaint.top;
+        event.xexpose.width = ps.rcPaint.right - ps.rcPaint.left;
+        event.xexpose.height = ps.rcPaint.bottom - ps.rcPaint.top;
 #endif
-	    EndPaint(hwnd, &ps);
-	    event.xexpose.count = 0;
-	    break;
-	}
+        EndPaint(hwnd, &ps);
+        event.xexpose.count = 0;
+        break;
+    }
 
-	case WM_CLOSE:
-	    event.type = ClientMessage;
-	    event.xclient.message_type =
-		Tk_InternAtom((Tk_Window) winPtr, "WM_PROTOCOLS");
-	    event.xclient.format = 32;
-	    event.xclient.data.l[0] =
-		Tk_InternAtom((Tk_Window) winPtr, "WM_DELETE_WINDOW");
-	    break;
+    case WM_CLOSE:
+        event.type = ClientMessage;
+        event.xclient.message_type = Tk_InternAtom((Tk_Window)winPtr, "WM_PROTOCOLS");
+        event.xclient.format = 32;
+        event.xclient.data.l[0] = Tk_InternAtom((Tk_Window)winPtr, "WM_DELETE_WINDOW");
+        break;
 
-	case WM_SETFOCUS:
-	case WM_KILLFOCUS: {
-	    TkWindow *otherWinPtr = (TkWindow *)Tk_HWNDToWindow((HWND) wParam);
+    case WM_SETFOCUS:
+    case WM_KILLFOCUS: {
+        TkWindow *otherWinPtr = (TkWindow *)Tk_HWNDToWindow((HWND)wParam);
 
-	    /*
+        /*
 	     * Compare toplevel windows to avoid reporting focus
 	     * changes within the same toplevel.
 	     */
 
-	    while (!(winPtr->flags & TK_TOP_LEVEL)) {
-		winPtr = winPtr->parentPtr;
-		if (winPtr == NULL) {
-		    return;
-		}
-	    }
-	    while (otherWinPtr && !(otherWinPtr->flags & TK_TOP_LEVEL)) {
-		otherWinPtr = otherWinPtr->parentPtr;
-	    }
+        while (!(winPtr->flags & TK_TOP_LEVEL)) {
+            winPtr = winPtr->parentPtr;
+            if (winPtr == NULL) {
+                return;
+            }
+        }
+        while (otherWinPtr && !(otherWinPtr->flags & TK_TOP_LEVEL)) {
+            otherWinPtr = otherWinPtr->parentPtr;
+        }
 
-	    /*
+        /*
 	     * Do a catch-all Tk_SetCaretPos here to make sure that the
 	     * window receiving focus sets the caret at least once.
 	     */
-	    if (message == WM_SETFOCUS) {
-		Tk_SetCaretPos((Tk_Window) winPtr, 0, 0, 0);
-	    }
+        if (message == WM_SETFOCUS) {
+            Tk_SetCaretPos((Tk_Window)winPtr, 0, 0, 0);
+        }
 
-	    if (otherWinPtr == winPtr) {
-		return;
-	    }
+        if (otherWinPtr == winPtr) {
+            return;
+        }
 
-	    event.xany.window = winPtr->window;
-	    event.type = (message == WM_SETFOCUS) ? FocusIn : FocusOut;
-	    event.xfocus.mode = NotifyNormal;
-	    event.xfocus.detail = NotifyNonlinear;
+        event.xany.window = winPtr->window;
+        event.type = (message == WM_SETFOCUS) ? FocusIn : FocusOut;
+        event.xfocus.mode = NotifyNormal;
+        event.xfocus.detail = NotifyNonlinear;
 
-	    /*
+        /*
 	     * Destroy the caret if we own it.  If we are moving to another Tk
 	     * window, it will reclaim and reposition it with Tk_SetCaretPos.
 	     */
-	    if (message == WM_KILLFOCUS) {
-		DestroyCaret();
-	    }
-	    break;
-	}
+        if (message == WM_KILLFOCUS) {
+            DestroyCaret();
+        }
+        break;
+    }
 
-	case WM_DESTROYCLIPBOARD:
-	    if (tsdPtr->updatingClipboard == TRUE) {
-		/*
+    case WM_DESTROYCLIPBOARD:
+        if (tsdPtr->updatingClipboard == TRUE) {
+            /*
 		 * We want to avoid this event if we are the ones that caused
 		 * this event.
 		 */
-		return;
-	    }
-	    event.type = SelectionClear;
-	    event.xselectionclear.selection =
-		Tk_InternAtom((Tk_Window)winPtr, "CLIPBOARD");
-	    event.xselectionclear.time = TkpGetMS();
-	    break;
+            return;
+        }
+        event.type = SelectionClear;
+        event.xselectionclear.selection = Tk_InternAtom((Tk_Window)winPtr, "CLIPBOARD");
+        event.xselectionclear.time = TkpGetMS();
+        break;
 
-	case WM_MOUSEWHEEL:
-	    /*
+    case WM_MOUSEWHEEL:
+        /*
 	     * The mouse wheel event is closer to a key event than a
 	     * mouse event in that the message is sent to the window
 	     * that has focus.
 	     */
 
-	case WM_CHAR:
-	case WM_SYSKEYDOWN:
-	case WM_SYSKEYUP:
-	case WM_KEYDOWN:
-	case WM_KEYUP: {
-	    unsigned int state = GetState(message, wParam, lParam);
-	    Time time = TkpGetMS();
-	    POINT clientPoint;
-	    POINTS rootPoint;   /* Note: POINT and POINTS are different */
-	    DWORD msgPos;
+    case WM_CHAR:
+    case WM_SYSKEYDOWN:
+    case WM_SYSKEYUP:
+    case WM_KEYDOWN:
+    case WM_KEYUP: {
+        unsigned int state = GetState(message, wParam, lParam);
+        Time time = TkpGetMS();
+        POINT clientPoint;
+        POINTS rootPoint; /* Note: POINT and POINTS are different */
+        DWORD msgPos;
 
-	    /*
+        /*
 	     * Compute the screen and window coordinates of the event.
 	     */
 
-	    msgPos = GetMessagePos();
-	    rootPoint = MAKEPOINTS(msgPos);
-	    clientPoint.x = rootPoint.x;
-	    clientPoint.y = rootPoint.y;
-	    ScreenToClient(hwnd, &clientPoint);
+        msgPos = GetMessagePos();
+        rootPoint = MAKEPOINTS(msgPos);
+        clientPoint.x = rootPoint.x;
+        clientPoint.y = rootPoint.y;
+        ScreenToClient(hwnd, &clientPoint);
 
-	    /*
+        /*
 	     * Set up the common event fields.
 	     */
 
-	    event.xbutton.root = RootWindow(winPtr->display,
-		    winPtr->screenNum);
-	    event.xbutton.subwindow = None;
-	    event.xbutton.x = clientPoint.x;
-	    event.xbutton.y = clientPoint.y;
-	    event.xbutton.x_root = rootPoint.x;
-	    event.xbutton.y_root = rootPoint.y;
-	    event.xbutton.state = state;
-	    event.xbutton.time = time;
-	    event.xbutton.same_screen = True;
+        event.xbutton.root = RootWindow(winPtr->display, winPtr->screenNum);
+        event.xbutton.subwindow = None;
+        event.xbutton.x = clientPoint.x;
+        event.xbutton.y = clientPoint.y;
+        event.xbutton.x_root = rootPoint.x;
+        event.xbutton.y_root = rootPoint.y;
+        event.xbutton.state = state;
+        event.xbutton.time = time;
+        event.xbutton.same_screen = True;
 
-	    /*
+        /*
 	     * Now set up event specific fields.
 	     */
 
-	    switch (message) {
-		case WM_MOUSEWHEEL:
-		    /*
+        switch (message) {
+        case WM_MOUSEWHEEL:
+            /*
 		     * We have invented a new X event type to handle
 		     * this event.  It still uses the KeyPress struct.
 		     * However, the keycode field has been overloaded
 		     * to hold the zDelta of the wheel.
 		     */
 
-		    event.type = MouseWheelEvent;
-		    event.xany.send_event = -1;
-		    event.xkey.keycode = (short) HIWORD(wParam);
-		    break;
-		case WM_SYSKEYDOWN:
-		case WM_KEYDOWN:
-		    /*
+            event.type = MouseWheelEvent;
+            event.xany.send_event = -1;
+            event.xkey.keycode = (short)HIWORD(wParam);
+            break;
+        case WM_SYSKEYDOWN:
+        case WM_KEYDOWN:
+            /*
 		     * Check for translated characters in the event queue.
 		     * Setting xany.send_event to -1 indicates to the
 		     * Windows implementation of TkpGetString() that this
@@ -1086,31 +1050,31 @@ GenerateXEvent(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
 		     */
 
 #ifdef __OPEN32__
-		    StashedKey = 0;
+            StashedKey = 0;
 #endif
-		    event.type = KeyPress;
-		    event.xany.send_event = -1;
-		    event.xkey.keycode = wParam;
-		    GetTranslatedKey(&event.xkey);
-		    break;
+            event.type = KeyPress;
+            event.xany.send_event = -1;
+            event.xkey.keycode = wParam;
+            GetTranslatedKey(&event.xkey);
+            break;
 
-		case WM_SYSKEYUP:
-		case WM_KEYUP:
-		    /*
+        case WM_SYSKEYUP:
+        case WM_KEYUP:
+            /*
 		     * We don't check for translated characters on keyup
 		     * because Tk won't know what to do with them.  Instead, we
 		     * wait for the WM_CHAR messages which will follow.
 		     */
 #ifdef __OPEN32__
-		    StashedKey = 0;
+            StashedKey = 0;
 #endif
-		    event.type = KeyRelease;
-		    event.xkey.keycode = wParam;
-		    event.xkey.nbytes = 0;
-		    break;
+            event.type = KeyRelease;
+            event.xkey.keycode = wParam;
+            event.xkey.nbytes = 0;
+            break;
 
-		case WM_CHAR:
-		    /*
+        case WM_CHAR:
+            /*
 		     * Synthesize both a KeyPress and a KeyRelease.
 		     * Strings generated by Input Method Editor are handled
 		     * in the following manner:
@@ -1146,33 +1110,32 @@ GenerateXEvent(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
 		     */
 
 #ifdef __OPEN32__
-		    StashedKey = (char) lParam;
+            StashedKey = (char)lParam;
 #endif
-		    event.type = KeyPress;
-		    event.xany.send_event = -1;
-		    event.xkey.keycode = 0;
-		    event.xkey.nbytes = 1;
-		    event.xkey.trans_chars[0] = (char) wParam;
+            event.type = KeyPress;
+            event.xany.send_event = -1;
+            event.xkey.keycode = 0;
+            event.xkey.nbytes = 1;
+            event.xkey.trans_chars[0] = (char)wParam;
 
-		    if (IsDBCSLeadByte((BYTE) wParam)) {
-			MSG msg;
+            if (IsDBCSLeadByte((BYTE)wParam)) {
+                MSG msg;
 
-			if ((PeekMessage(&msg, NULL, 0, 0, PM_NOREMOVE) != 0)
-				&& (msg.message == WM_CHAR)) {
-			    GetMessage(&msg, NULL, 0, 0);
-			    event.xkey.nbytes = 2;
-			    event.xkey.trans_chars[1] = (char) msg.wParam;
-			}
-		    }
-		    Tk_QueueWindowEvent(&event, TCL_QUEUE_TAIL);
-		    event.type = KeyRelease;
-		    break;
-	    }
-	    break;
-	}
+                if ((PeekMessage(&msg, NULL, 0, 0, PM_NOREMOVE) != 0) && (msg.message == WM_CHAR)) {
+                    GetMessage(&msg, NULL, 0, 0);
+                    event.xkey.nbytes = 2;
+                    event.xkey.trans_chars[1] = (char)msg.wParam;
+                }
+            }
+            Tk_QueueWindowEvent(&event, TCL_QUEUE_TAIL);
+            event.type = KeyRelease;
+            break;
+        }
+        break;
+    }
 
-	default:
-	    return;
+    default:
+        return;
     }
     Tk_QueueWindowEvent(&event, TCL_QUEUE_TAIL);
 }
@@ -1195,11 +1158,10 @@ GenerateXEvent(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
  *----------------------------------------------------------------------
  */
 
-static unsigned int
-GetState(UINT message, WPARAM wParam, LPARAM lParam)
+static unsigned int GetState(UINT message, WPARAM wParam, LPARAM lParam)
 {
     int mask;
-    int prevState;              /* 1 if key was previously down */
+    int prevState; /* 1 if key was previously down */
     unsigned int state = TkWinGetModifierState();
 
     /*
@@ -1207,44 +1169,44 @@ GetState(UINT message, WPARAM wParam, LPARAM lParam)
      * keys so we can report the state of the world before the event.
      */
 
-    if (message == WM_SYSKEYDOWN || message == WM_KEYDOWN
-	    || message == WM_SYSKEYUP || message == WM_KEYUP) {
-	mask = 0;
-	prevState = HIWORD(lParam) & KF_REPEAT;
-	switch(wParam) {
-	    case VK_SHIFT:
-		mask = ShiftMask;
-		break;
-	    case VK_CONTROL:
-		mask = ControlMask;
-		break;
-	    case VK_MENU:
-		mask = ALT_MASK;
-		break;
-	    case VK_CAPITAL:
-		if (message == WM_SYSKEYDOWN || message == WM_KEYDOWN) {
-		    mask = LockMask;
-		    prevState = ((state & mask) ^ prevState) ? 0 : 1;
-		}
-		break;
-	    case VK_NUMLOCK:
-		if (message == WM_SYSKEYDOWN || message == WM_KEYDOWN) {
-		    mask = Mod1Mask;
-		    prevState = ((state & mask) ^ prevState) ? 0 : 1;
-		}
-		break;
-	    case VK_SCROLL:
-		if (message == WM_SYSKEYDOWN || message == WM_KEYDOWN) {
-		    mask = Mod3Mask;
-		    prevState = ((state & mask) ^ prevState) ? 0 : 1;
-		}
-		break;
-	}
-	if (prevState) {
-	    state |= mask;
-	} else {
-	    state &= ~mask;
-	}
+    if (message == WM_SYSKEYDOWN || message == WM_KEYDOWN || message == WM_SYSKEYUP ||
+        message == WM_KEYUP) {
+        mask = 0;
+        prevState = HIWORD(lParam) & KF_REPEAT;
+        switch (wParam) {
+        case VK_SHIFT:
+            mask = ShiftMask;
+            break;
+        case VK_CONTROL:
+            mask = ControlMask;
+            break;
+        case VK_MENU:
+            mask = ALT_MASK;
+            break;
+        case VK_CAPITAL:
+            if (message == WM_SYSKEYDOWN || message == WM_KEYDOWN) {
+                mask = LockMask;
+                prevState = ((state & mask) ^ prevState) ? 0 : 1;
+            }
+            break;
+        case VK_NUMLOCK:
+            if (message == WM_SYSKEYDOWN || message == WM_KEYDOWN) {
+                mask = Mod1Mask;
+                prevState = ((state & mask) ^ prevState) ? 0 : 1;
+            }
+            break;
+        case VK_SCROLL:
+            if (message == WM_SYSKEYDOWN || message == WM_KEYDOWN) {
+                mask = Mod3Mask;
+                prevState = ((state & mask) ^ prevState) ? 0 : 1;
+            }
+            break;
+        }
+        if (prevState) {
+            state |= mask;
+        } else {
+            state &= ~mask;
+        }
     }
     return state;
 }
@@ -1268,19 +1230,17 @@ GetState(UINT message, WPARAM wParam, LPARAM lParam)
  *----------------------------------------------------------------------
  */
 
-static void
-GetTranslatedKey(XKeyEvent * xkey)
+static void GetTranslatedKey(XKeyEvent *xkey)
 {
     MSG msg;
 
     xkey->nbytes = 0;
 
-    while ((xkey->nbytes < XMaxTransChars)
-	    && PeekMessage(&msg, NULL, 0, 0, PM_NOREMOVE)) {
-	if ((msg.message == WM_CHAR) || (msg.message == WM_SYSCHAR)) {
-	    GetMessage(&msg, NULL, 0, 0);
+    while ((xkey->nbytes < XMaxTransChars) && PeekMessage(&msg, NULL, 0, 0, PM_NOREMOVE)) {
+        if ((msg.message == WM_CHAR) || (msg.message == WM_SYSCHAR)) {
+            GetMessage(&msg, NULL, 0, 0);
 
-	    /*
+            /*
 	     * If this is a normal character message, we may need to strip
 	     * off the Alt modifier (e.g. Alt-digits).  Note that we don't
 	     * want to do this for system messages, because those were
@@ -1288,14 +1248,14 @@ GetTranslatedKey(XKeyEvent * xkey)
 	     * keys).
 	     */
 
-	    if ((msg.message == WM_CHAR) && (msg.lParam & 0x20000000)) {
-		xkey->state = 0;
-	    }
-	    xkey->trans_chars[xkey->nbytes] = (char) msg.wParam;
-	    xkey->nbytes++;
+            if ((msg.message == WM_CHAR) && (msg.lParam & 0x20000000)) {
+                xkey->state = 0;
+            }
+            xkey->trans_chars[xkey->nbytes] = (char)msg.wParam;
+            xkey->nbytes++;
 
-	    if (((unsigned short) msg.wParam) > ((unsigned short) 0xff)) {
-		/*
+            if (((unsigned short)msg.wParam) > ((unsigned short)0xff)) {
+                /*
 		 * Some "addon" input devices, such as the popular
 		 * PenPower Chinese writing pad, generate 16 bit
 		 * values in WM_CHAR messages (instead of passing them
@@ -1303,12 +1263,12 @@ GetTranslatedKey(XKeyEvent * xkey)
 		 * 8-bit values.
 		 */
 
-		xkey->trans_chars[xkey->nbytes] = (char) (msg.wParam >> 8);
-		xkey->nbytes ++;
-	    }
-	} else {
-	    break;
-	}
+                xkey->trans_chars[xkey->nbytes] = (char)(msg.wParam >> 8);
+                xkey->nbytes++;
+            }
+        } else {
+            break;
+        }
     }
 }
 
@@ -1334,37 +1294,35 @@ GetTranslatedKey(XKeyEvent * xkey)
  *----------------------------------------------------------------------
  */
 
-static void
-UpdateInputLanguage(int charset)
+static void UpdateInputLanguage(int charset)
 {
     CHARSETINFO charsetInfo;
     Tcl_Encoding encoding;
     char codepage[4 + TCL_INTEGER_SPACE];
 
     if (keyInputCharset == charset) {
-	return;
+        return;
     }
-    if (TranslateCharsetInfo((DWORD*)charset, &charsetInfo, TCI_SRCCHARSET)
-	    == 0) {
-	/*
+    if (TranslateCharsetInfo((DWORD *)charset, &charsetInfo, TCI_SRCCHARSET) == 0) {
+        /*
 	 * Some mysterious failure.
 	 */
 
-	return;
+        return;
     }
 
     wsprintfA(codepage, "cp%d", charsetInfo.ciACP);
 
     if ((encoding = Tcl_GetEncoding(NULL, codepage)) == NULL) {
-	/*
+        /*
 	 * The encoding is not supported by Tcl.
 	 */
 
-	return;
+        return;
     }
 
     if (keyInputEncoding != NULL) {
-	Tcl_FreeEncoding(keyInputEncoding);
+        Tcl_FreeEncoding(keyInputEncoding);
     }
 
     keyInputEncoding = encoding;
@@ -1388,8 +1346,7 @@ UpdateInputLanguage(int charset)
  *----------------------------------------------------------------------
  */
 
-Tcl_Encoding
-TkWinGetKeyInputEncoding()
+Tcl_Encoding TkWinGetKeyInputEncoding()
 {
     return keyInputEncoding;
 }
@@ -1410,11 +1367,10 @@ TkWinGetKeyInputEncoding()
  *----------------------------------------------------------------------
  */
 
-Tcl_Encoding
-TkWinGetUnicodeEncoding()
+Tcl_Encoding TkWinGetUnicodeEncoding()
 {
     if (unicodeEncoding == NULL) {
-	unicodeEncoding = Tcl_GetEncoding(NULL, "unicode");
+        unicodeEncoding = Tcl_GetEncoding(NULL, "unicode");
     }
     return unicodeEncoding;
 }
@@ -1448,62 +1404,60 @@ TkWinGetUnicodeEncoding()
  *----------------------------------------------------------------------
  */
 
-static int
-HandleIMEComposition(HWND hwnd, LPARAM lParam)
+static int HandleIMEComposition(HWND hwnd, LPARAM lParam)
 {
     HIMC hIMC;
     int i, n;
     XEvent event;
-    char * buff;
+    char *buff;
     TkWindow *winPtr;
     Tcl_Encoding unicodeEncoding = TkWinGetUnicodeEncoding();
     BOOL isWinNT = (TkWinGetPlatformId() == VER_PLATFORM_WIN32_NT);
 
     if ((lParam & GCS_RESULTSTR) == 0) {
-	/*
+        /*
 	 * Composition is not finished yet.
 	 */
 
-	return 0;
+        return 0;
     }
 
     hIMC = ImmGetContext(hwnd);
     if (hIMC) {
-	if (isWinNT) {
-	    n = ImmGetCompositionStringW(hIMC, GCS_RESULTSTR, NULL, 0);
-	} else {
-	    n = ImmGetCompositionStringA(hIMC, GCS_RESULTSTR, NULL, 0);
-	}
+        if (isWinNT) {
+            n = ImmGetCompositionStringW(hIMC, GCS_RESULTSTR, NULL, 0);
+        } else {
+            n = ImmGetCompositionStringA(hIMC, GCS_RESULTSTR, NULL, 0);
+        }
 
-	if ((n > 0) && ((buff = (char *) ckalloc(n)) != NULL)) {
-	    if (isWinNT) {
-		n = ImmGetCompositionStringW(hIMC, GCS_RESULTSTR, buff, n);
-	    } else {
-		Tcl_DString utfString, unicodeString;
+        if ((n > 0) && ((buff = (char *)ckalloc(n)) != NULL)) {
+            if (isWinNT) {
+                n = ImmGetCompositionStringW(hIMC, GCS_RESULTSTR, buff, n);
+            } else {
+                Tcl_DString utfString, unicodeString;
 
-		n = ImmGetCompositionStringA(hIMC, GCS_RESULTSTR, buff, n);
-		Tcl_DStringInit(&utfString);
-		Tcl_ExternalToUtfDString(keyInputEncoding, buff, n,
-			&utfString);
-		Tcl_UtfToExternalDString(unicodeEncoding,
-			Tcl_DStringValue(&utfString), -1, &unicodeString);
-		i = Tcl_DStringLength(&unicodeString);
-		if (n < i) {
-		    /*
+                n = ImmGetCompositionStringA(hIMC, GCS_RESULTSTR, buff, n);
+                Tcl_DStringInit(&utfString);
+                Tcl_ExternalToUtfDString(keyInputEncoding, buff, n, &utfString);
+                Tcl_UtfToExternalDString(unicodeEncoding, Tcl_DStringValue(&utfString), -1,
+                                         &unicodeString);
+                i = Tcl_DStringLength(&unicodeString);
+                if (n < i) {
+                    /*
 		     * Only alloc more space if we need, otherwise just
 		     * use what we've created.  Don't realloc as that may
 		     * copy data we no longer need.
 		     */
-		    ckfree((char *) buff);
-		    buff = (char *) ckalloc(i);
-		}
-		n = i;
-		memcpy(buff, Tcl_DStringValue(&unicodeString), n);
-		Tcl_DStringFree(&utfString);
-		Tcl_DStringFree(&unicodeString);
-	    }
+                    ckfree((char *)buff);
+                    buff = (char *)ckalloc(i);
+                }
+                n = i;
+                memcpy(buff, Tcl_DStringValue(&unicodeString), n);
+                Tcl_DStringFree(&utfString);
+                Tcl_DStringFree(&unicodeString);
+            }
 
-	    /*
+            /*
 	     * Set up the fields pertinent to key event.
 	     *
 	     * We set send_event to the special value of -2, so that
@@ -1512,40 +1466,40 @@ HandleIMEComposition(HWND hwnd, LPARAM lParam)
 	     * do encoding conversion.
 	     */
 
-	    winPtr = (TkWindow *)Tk_HWNDToWindow(hwnd);
+            winPtr = (TkWindow *)Tk_HWNDToWindow(hwnd);
 
-	    event.xkey.serial = winPtr->display->request++;
-	    event.xkey.send_event = -2;
-	    event.xkey.display = winPtr->display;
-	    event.xkey.window = winPtr->window;
-	    event.xkey.root = RootWindow(winPtr->display, winPtr->screenNum);
-	    event.xkey.subwindow = None;
-	    event.xkey.state = TkWinGetModifierState();
-	    event.xkey.time = TkpGetMS();
-	    event.xkey.same_screen = True;
-	    event.xkey.keycode = 0;
-	    event.xkey.nbytes = 2;
+            event.xkey.serial = winPtr->display->request++;
+            event.xkey.send_event = -2;
+            event.xkey.display = winPtr->display;
+            event.xkey.window = winPtr->window;
+            event.xkey.root = RootWindow(winPtr->display, winPtr->screenNum);
+            event.xkey.subwindow = None;
+            event.xkey.state = TkWinGetModifierState();
+            event.xkey.time = TkpGetMS();
+            event.xkey.same_screen = True;
+            event.xkey.keycode = 0;
+            event.xkey.nbytes = 2;
 
-	    for (i=0; i<n;) {
-		/*
+            for (i = 0; i < n;) {
+                /*
 		 * Simulate a pair of KeyPress and KeyRelease events
 		 * for each UNICODE character in the composition.
 		 */
 
-		event.xkey.trans_chars[0] = (char) buff[i++];
-		event.xkey.trans_chars[1] = (char) buff[i++];
+                event.xkey.trans_chars[0] = (char)buff[i++];
+                event.xkey.trans_chars[1] = (char)buff[i++];
 
-		event.type = KeyPress;
-		Tk_QueueWindowEvent(&event, TCL_QUEUE_TAIL);
+                event.type = KeyPress;
+                Tk_QueueWindowEvent(&event, TCL_QUEUE_TAIL);
 
-		event.type = KeyRelease;
-		Tk_QueueWindowEvent(&event, TCL_QUEUE_TAIL);
-	    }
+                event.type = KeyRelease;
+                Tk_QueueWindowEvent(&event, TCL_QUEUE_TAIL);
+            }
 
-	    ckfree(buff);
-	}
-	ImmReleaseContext(hwnd, hIMC);
-	return 1;
+            ckfree(buff);
+        }
+        ImmReleaseContext(hwnd, hIMC);
+        return 1;
     }
 
     return 0;
@@ -1567,10 +1521,8 @@ HandleIMEComposition(HWND hwnd, LPARAM lParam)
  *----------------------------------------------------------------------
  */
 
-void
-Tk_FreeXId(Display * display, XID xid)
-{
-}
+void Tk_FreeXId(Display *display, XID xid)
+{}
 
 /*
  *----------------------------------------------------------------------
@@ -1590,48 +1542,47 @@ Tk_FreeXId(Display * display, XID xid)
  */
 
 LRESULT
-TkWinResendEvent(WNDPROC wndproc, HWND hwnd, XEvent * eventPtr)
+TkWinResendEvent(WNDPROC wndproc, HWND hwnd, XEvent *eventPtr)
 {
     UINT msg;
     WPARAM wparam;
     LPARAM lparam;
 
     if (eventPtr->type == ButtonPress) {
-	switch (eventPtr->xbutton.button) {
-	    case Button1:
-		msg = WM_LBUTTONDOWN;
-		wparam = MK_LBUTTON;
-		break;
-	    case Button2:
-		msg = WM_MBUTTONDOWN;
-		wparam = MK_MBUTTON;
-		break;
-	    case Button3:
-		msg = WM_RBUTTONDOWN;
-		wparam = MK_RBUTTON;
-		break;
-	    default:
-		return 0;
-	}
-	if (eventPtr->xbutton.state & Button1Mask) {
-	    wparam |= MK_LBUTTON;
-	}
-	if (eventPtr->xbutton.state & Button2Mask) {
-	    wparam |= MK_MBUTTON;
-	}
-	if (eventPtr->xbutton.state & Button3Mask) {
-	    wparam |= MK_RBUTTON;
-	}
-	if (eventPtr->xbutton.state & ShiftMask) {
-	    wparam |= MK_SHIFT;
-	}
-	if (eventPtr->xbutton.state & ControlMask) {
-	    wparam |= MK_CONTROL;
-	}
-	lparam = MAKELPARAM((short) eventPtr->xbutton.x,
-		(short) eventPtr->xbutton.y);
+        switch (eventPtr->xbutton.button) {
+        case Button1:
+            msg = WM_LBUTTONDOWN;
+            wparam = MK_LBUTTON;
+            break;
+        case Button2:
+            msg = WM_MBUTTONDOWN;
+            wparam = MK_MBUTTON;
+            break;
+        case Button3:
+            msg = WM_RBUTTONDOWN;
+            wparam = MK_RBUTTON;
+            break;
+        default:
+            return 0;
+        }
+        if (eventPtr->xbutton.state & Button1Mask) {
+            wparam |= MK_LBUTTON;
+        }
+        if (eventPtr->xbutton.state & Button2Mask) {
+            wparam |= MK_MBUTTON;
+        }
+        if (eventPtr->xbutton.state & Button3Mask) {
+            wparam |= MK_RBUTTON;
+        }
+        if (eventPtr->xbutton.state & ShiftMask) {
+            wparam |= MK_SHIFT;
+        }
+        if (eventPtr->xbutton.state & ControlMask) {
+            wparam |= MK_CONTROL;
+        }
+        lparam = MAKELPARAM((short)eventPtr->xbutton.x, (short)eventPtr->xbutton.y);
     } else {
-	return 0;
+        return 0;
     }
     return CallWindowProc(wndproc, hwnd, msg, wparam, lparam);
 }
@@ -1653,8 +1604,7 @@ TkWinResendEvent(WNDPROC wndproc, HWND hwnd, XEvent * eventPtr)
  *----------------------------------------------------------------------
  */
 
-unsigned long
-TkpGetMS()
+unsigned long TkpGetMS()
 {
     return GetTickCount();
 }
@@ -1674,11 +1624,10 @@ TkpGetMS()
  *----------------------------------------------------------------------
  */
 
-void
-TkWinUpdatingClipboard(int mode)
+void TkWinUpdatingClipboard(int mode)
 {
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-	    Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
 
     tsdPtr->updatingClipboard = mode;
 }
@@ -1709,23 +1658,21 @@ TkWinUpdatingClipboard(int mode)
  *----------------------------------------------------------------------
  */
 
-void
-Tk_SetCaretPos(Tk_Window tkwin, int x, int y, int height)
+void Tk_SetCaretPos(Tk_Window tkwin, int x, int y, int height)
 {
     static HWND caretHWND = NULL;
-    TkCaret *caretPtr = &(((TkWindow *) tkwin)->dispPtr->caret);
+    TkCaret *caretPtr = &(((TkWindow *)tkwin)->dispPtr->caret);
     Window win;
 
     /*
      * Prevent processing anything if the values haven't changed.
      * Windows only has one display, so we can do this with statics.
      */
-    if ((caretPtr->winPtr == ((TkWindow *) tkwin))
-	    && (caretPtr->x == x) && (caretPtr->y == y)) {
-	return;
+    if ((caretPtr->winPtr == ((TkWindow *)tkwin)) && (caretPtr->x == x) && (caretPtr->y == y)) {
+        return;
     }
 
-    caretPtr->winPtr = ((TkWindow *) tkwin);
+    caretPtr->winPtr = ((TkWindow *)tkwin);
     caretPtr->x = x;
     caretPtr->y = y;
     caretPtr->height = height;
@@ -1737,46 +1684,45 @@ Tk_SetCaretPos(Tk_Window tkwin, int x, int y, int height)
      */
 
     while (!Tk_IsTopLevel(tkwin)) {
-	x += Tk_X(tkwin);
-	y += Tk_Y(tkwin);
-	tkwin = Tk_Parent(tkwin);
-	if (tkwin == NULL) {
-	    return;
-	}
+        x += Tk_X(tkwin);
+        y += Tk_Y(tkwin);
+        tkwin = Tk_Parent(tkwin);
+        if (tkwin == NULL) {
+            return;
+        }
     }
 
     win = Tk_WindowId(tkwin);
     if (win) {
-	HIMC hIMC;
-	HWND hwnd = Tk_GetHWND(win);
+        HIMC hIMC;
+        HWND hwnd = Tk_GetHWND(win);
 
-	if (hwnd != caretHWND) {
-	    DestroyCaret();
-	    if (CreateCaret(hwnd, NULL, 0, 0)) {
-		caretHWND = hwnd;
-	    }
-	}
+        if (hwnd != caretHWND) {
+            DestroyCaret();
+            if (CreateCaret(hwnd, NULL, 0, 0)) {
+                caretHWND = hwnd;
+            }
+        }
 
-	if (!SetCaretPos(x, y) && CreateCaret(hwnd, NULL, 0, 0)) {
-	    caretHWND = hwnd;
-	    SetCaretPos(x, y);
-	}
+        if (!SetCaretPos(x, y) && CreateCaret(hwnd, NULL, 0, 0)) {
+            caretHWND = hwnd;
+            SetCaretPos(x, y);
+        }
 
-	/*
+        /*
 	 * The IME composition window should be updated whenever the caret
 	 * position is changed because a clause of the composition string may
 	 * be converted to the final characters and the other clauses still
 	 * stay on the composition window.  -- yamamoto
 	 */
-	hIMC = ImmGetContext(hwnd);
-	if (hIMC) {
-	    COMPOSITIONFORM cform;
-	    cform.dwStyle = CFS_POINT;
-	    cform.ptCurrentPos.x = x;
-	    cform.ptCurrentPos.y = y;
-	    ImmSetCompositionWindow(hIMC, &cform);
-	    ImmReleaseContext(hwnd, hIMC);
-	}
+        hIMC = ImmGetContext(hwnd);
+        if (hIMC) {
+            COMPOSITIONFORM cform;
+            cform.dwStyle = CFS_POINT;
+            cform.ptCurrentPos.x = x;
+            cform.ptCurrentPos.y = y;
+            ImmSetCompositionWindow(hIMC, &cform);
+            ImmReleaseContext(hwnd, hIMC);
+        }
     }
 }
-

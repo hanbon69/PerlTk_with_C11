@@ -22,16 +22,14 @@
  * Prototypes for procedures used only in this file:
  */
 
-static int		ClipboardAppHandler _ANSI_ARGS_((ClientData clientData,
-			    int offset, char *buffer, int maxBytes));
-static int		ClipboardHandler _ANSI_ARGS_((ClientData clientData,
-			    int offset, char *buffer, int maxBytes));
-static int		ClipboardWindowHandler _ANSI_ARGS_((
-			    ClientData clientData, int offset, char *buffer,
-			    int maxBytes));
-static void		ClipboardLostSel _ANSI_ARGS_((ClientData clientData));
-static int		ClipboardGetProc _ANSI_ARGS_((ClientData clientData,
-			    Tcl_Interp *interp, char *portion));
+static int ClipboardAppHandler _ANSI_ARGS_((ClientData clientData, int offset, char *buffer,
+                                            int maxBytes));
+static int ClipboardHandler _ANSI_ARGS_((ClientData clientData, int offset, char *buffer,
+                                         int maxBytes));
+static int ClipboardWindowHandler _ANSI_ARGS_((ClientData clientData, int offset, char *buffer,
+                                               int maxBytes));
+static void ClipboardLostSel _ANSI_ARGS_((ClientData clientData));
+static int ClipboardGetProc _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, char *portion));
 
 /*
  *----------------------------------------------------------------------
@@ -52,10 +50,9 @@ static int		ClipboardGetProc _ANSI_ARGS_((ClientData clientData,
  *----------------------------------------------------------------------
  */
 
-static int
-ClipboardHandler(ClientData clientData, int offset, char * buffer, int maxBytes)
+static int ClipboardHandler(ClientData clientData, int offset, char *buffer, int maxBytes)
 {
-    TkClipboardTarget *targetPtr = (TkClipboardTarget*) clientData;
+    TkClipboardTarget *targetPtr = (TkClipboardTarget *)clientData;
     TkClipboardBuffer *cbPtr;
     char *srcPtr, *destPtr;
     int count = 0;
@@ -66,14 +63,14 @@ ClipboardHandler(ClientData clientData, int offset, char * buffer, int maxBytes)
      * Skip to buffer containing offset byte
      */
 
-    for (cbPtr = targetPtr->firstBufferPtr; ; cbPtr = cbPtr->nextPtr) {
-	if (cbPtr == NULL) {
-	    return 0;
-	}
-	if (scanned + cbPtr->length > offset) {
-	    break;
-	}
-	scanned += cbPtr->length;
+    for (cbPtr = targetPtr->firstBufferPtr;; cbPtr = cbPtr->nextPtr) {
+        if (cbPtr == NULL) {
+            return 0;
+        }
+        if (scanned + cbPtr->length > offset) {
+            break;
+        }
+        scanned += cbPtr->length;
     }
 
     /*
@@ -85,21 +82,21 @@ ClipboardHandler(ClientData clientData, int offset, char * buffer, int maxBytes)
     destPtr = buffer;
     length = cbPtr->length - (offset - scanned);
     while (1) {
-	if (length > freeCount) {
-	    strncpy(destPtr, srcPtr, freeCount);
-	    return maxBytes;
-	} else {
-	    strncpy(destPtr, srcPtr, length);
-	    destPtr += length;
-	    count += length;
-	    freeCount -= length;
-	}
-	cbPtr = cbPtr->nextPtr;
-	if (cbPtr == NULL) {
-	    break;
-	}
-	srcPtr = cbPtr->buffer;
-	length = cbPtr->length;
+        if (length > freeCount) {
+            strncpy(destPtr, srcPtr, freeCount);
+            return maxBytes;
+        } else {
+            strncpy(destPtr, srcPtr, length);
+            destPtr += length;
+            count += length;
+            freeCount -= length;
+        }
+        cbPtr = cbPtr->nextPtr;
+        if (cbPtr == NULL) {
+            break;
+        }
+        srcPtr = cbPtr->buffer;
+        length = cbPtr->length;
     }
     return count;
 }
@@ -126,10 +123,9 @@ ClipboardHandler(ClientData clientData, int offset, char * buffer, int maxBytes)
  *----------------------------------------------------------------------
  */
 
-static int
-ClipboardAppHandler(ClientData clientData, int offset, char * buffer, int maxBytes)
+static int ClipboardAppHandler(ClientData clientData, int offset, char *buffer, int maxBytes)
 {
-    TkDisplay *dispPtr = (TkDisplay *) clientData;
+    TkDisplay *dispPtr = (TkDisplay *)clientData;
     size_t length;
     CONST char *p;
 
@@ -137,10 +133,10 @@ ClipboardAppHandler(ClientData clientData, int offset, char * buffer, int maxByt
     length = strlen(p);
     length -= offset;
     if (length <= 0) {
-	return 0;
+        return 0;
     }
-    if (length > (size_t) maxBytes) {
-	length = maxBytes;
+    if (length > (size_t)maxBytes) {
+        length = maxBytes;
     }
     memcpy(buffer, p, length);
     return length;
@@ -167,8 +163,7 @@ ClipboardAppHandler(ClientData clientData, int offset, char * buffer, int maxByt
  *----------------------------------------------------------------------
  */
 
-static int
-ClipboardWindowHandler(ClientData clientData, int offset, char * buffer, int maxBytes)
+static int ClipboardWindowHandler(ClientData clientData, int offset, char *buffer, int maxBytes)
 {
     buffer[0] = '.';
     buffer[1] = 0;
@@ -193,10 +188,9 @@ ClipboardWindowHandler(ClientData clientData, int offset, char * buffer, int max
  *----------------------------------------------------------------------
  */
 
-static void
-ClipboardLostSel(ClientData clientData)
+static void ClipboardLostSel(ClientData clientData)
 {
-    TkDisplay *dispPtr = (TkDisplay*) clientData;
+    TkDisplay *dispPtr = (TkDisplay *)clientData;
 
     dispPtr->clipboardActive = 0;
 }
@@ -228,21 +222,20 @@ ClipboardLostSel(ClientData clientData)
  *----------------------------------------------------------------------
  */
 
-int
-Tk_ClipboardClear(Tcl_Interp * interp, Tk_Window tkwin)
+int Tk_ClipboardClear(Tcl_Interp *interp, Tk_Window tkwin)
 {
-    TkWindow *winPtr = (TkWindow *) tkwin;
+    TkWindow *winPtr = (TkWindow *)tkwin;
     TkDisplay *dispPtr = winPtr->dispPtr;
     TkClipboardTarget *targetPtr, *nextTargetPtr;
     TkClipboardBuffer *cbPtr, *nextCbPtr;
 
     if (dispPtr->clipWindow == NULL) {
-	int result;
+        int result;
 
-	result = TkClipInit(interp, dispPtr);
-	if (result != TCL_OK) {
-	    return result;
-	}
+        result = TkClipInit(interp, dispPtr);
+        if (result != TCL_OK) {
+            return result;
+        }
     }
 
     /*
@@ -250,18 +243,15 @@ Tk_ClipboardClear(Tcl_Interp * interp, Tk_Window tkwin)
      * handler(s) associated with that data.
      */
 
-    for (targetPtr = dispPtr->clipTargetPtr; targetPtr != NULL;
-	    targetPtr = nextTargetPtr) {
-	for (cbPtr = targetPtr->firstBufferPtr; cbPtr != NULL;
-		cbPtr = nextCbPtr) {
-	    ckfree(cbPtr->buffer);
-	    nextCbPtr = cbPtr->nextPtr;
-	    ckfree((char *) cbPtr);
-	}
-	nextTargetPtr = targetPtr->nextPtr;
-	Tk_DeleteSelHandler(dispPtr->clipWindow, dispPtr->clipboardAtom,
-		targetPtr->type);
-	ckfree((char *) targetPtr);
+    for (targetPtr = dispPtr->clipTargetPtr; targetPtr != NULL; targetPtr = nextTargetPtr) {
+        for (cbPtr = targetPtr->firstBufferPtr; cbPtr != NULL; cbPtr = nextCbPtr) {
+            ckfree(cbPtr->buffer);
+            nextCbPtr = cbPtr->nextPtr;
+            ckfree((char *)cbPtr);
+        }
+        nextTargetPtr = targetPtr->nextPtr;
+        Tk_DeleteSelHandler(dispPtr->clipWindow, dispPtr->clipboardAtom, targetPtr->type);
+        ckfree((char *)targetPtr);
     }
     dispPtr->clipTargetPtr = NULL;
 
@@ -270,9 +260,9 @@ Tk_ClipboardClear(Tcl_Interp * interp, Tk_Window tkwin)
      */
 
     if (!dispPtr->clipboardActive) {
-	Tk_OwnSelection(dispPtr->clipWindow, dispPtr->clipboardAtom,
-		ClipboardLostSel, (ClientData) dispPtr);
-	dispPtr->clipboardActive = 1;
+        Tk_OwnSelection(dispPtr->clipWindow, dispPtr->clipboardAtom, ClipboardLostSel,
+                        (ClientData)dispPtr);
+        dispPtr->clipboardActive = 1;
     }
     dispPtr->clipboardAppPtr = winPtr->mainPtr;
     return TCL_OK;
@@ -305,10 +295,9 @@ Tk_ClipboardClear(Tcl_Interp * interp, Tk_Window tkwin)
  *----------------------------------------------------------------------
  */
 
-int
-Tk_ClipboardAppend(Tcl_Interp * interp, Tk_Window tkwin, Atom type, Atom format, char* buffer)
+int Tk_ClipboardAppend(Tcl_Interp *interp, Tk_Window tkwin, Atom type, Atom format, char *buffer)
 {
-    TkWindow *winPtr = (TkWindow *) tkwin;
+    TkWindow *winPtr = (TkWindow *)tkwin;
     TkDisplay *dispPtr = winPtr->dispPtr;
     TkClipboardTarget *targetPtr;
     TkClipboardBuffer *cbPtr;
@@ -319,11 +308,11 @@ Tk_ClipboardAppend(Tcl_Interp * interp, Tk_Window tkwin, Atom type, Atom format,
      */
 
     if (dispPtr->clipboardAppPtr != winPtr->mainPtr) {
-	Tk_ClipboardClear(interp, tkwin);
+        Tk_ClipboardClear(interp, tkwin);
     } else if (!dispPtr->clipboardActive) {
-	Tk_OwnSelection(dispPtr->clipWindow, dispPtr->clipboardAtom,
-		ClipboardLostSel, (ClientData) dispPtr);
-	dispPtr->clipboardActive = 1;
+        Tk_OwnSelection(dispPtr->clipWindow, dispPtr->clipboardAtom, ClipboardLostSel,
+                        (ClientData)dispPtr);
+        dispPtr->clipboardActive = 1;
     }
 
     /*
@@ -332,46 +321,45 @@ Tk_ClipboardAppend(Tcl_Interp * interp, Tk_Window tkwin, Atom type, Atom format,
      * we just append the new buffer to the clipboard list.
      */
 
-    for (targetPtr = dispPtr->clipTargetPtr; targetPtr != NULL;
-	    targetPtr = targetPtr->nextPtr) {
-	if (targetPtr->type == type)
-	    break;
+    for (targetPtr = dispPtr->clipTargetPtr; targetPtr != NULL; targetPtr = targetPtr->nextPtr) {
+        if (targetPtr->type == type)
+            break;
     }
     if (targetPtr == NULL) {
-	targetPtr = (TkClipboardTarget*) ckalloc(sizeof(TkClipboardTarget));
-	targetPtr->type = type;
-	targetPtr->format = format;
-	targetPtr->firstBufferPtr = targetPtr->lastBufferPtr = NULL;
-	targetPtr->nextPtr = dispPtr->clipTargetPtr;
-	dispPtr->clipTargetPtr = targetPtr;
-	Tk_CreateSelHandler(dispPtr->clipWindow, dispPtr->clipboardAtom,
-		type, ClipboardHandler, (ClientData) targetPtr, format);
+        targetPtr = (TkClipboardTarget *)ckalloc(sizeof(TkClipboardTarget));
+        targetPtr->type = type;
+        targetPtr->format = format;
+        targetPtr->firstBufferPtr = targetPtr->lastBufferPtr = NULL;
+        targetPtr->nextPtr = dispPtr->clipTargetPtr;
+        dispPtr->clipTargetPtr = targetPtr;
+        Tk_CreateSelHandler(dispPtr->clipWindow, dispPtr->clipboardAtom, type, ClipboardHandler,
+                            (ClientData)targetPtr, format);
     } else if (targetPtr->format != format) {
-	Tcl_AppendResult(interp, "format \"", Tk_GetAtomName(tkwin, format),
-		"\" does not match current format \"",
-		Tk_GetAtomName(tkwin, targetPtr->format),"\" for ",
-		Tk_GetAtomName(tkwin, type), (char *) NULL);
-	return TCL_ERROR;
+        Tcl_AppendResult(interp, "format \"", Tk_GetAtomName(tkwin, format),
+                         "\" does not match current format \"",
+                         Tk_GetAtomName(tkwin, targetPtr->format), "\" for ",
+                         Tk_GetAtomName(tkwin, type), (char *)NULL);
+        return TCL_ERROR;
     }
 
     /*
      * Append a new buffer to the buffer chain.
      */
 
-    cbPtr = (TkClipboardBuffer*) ckalloc(sizeof(TkClipboardBuffer));
+    cbPtr = (TkClipboardBuffer *)ckalloc(sizeof(TkClipboardBuffer));
     cbPtr->nextPtr = NULL;
     if (targetPtr->lastBufferPtr != NULL) {
-	targetPtr->lastBufferPtr->nextPtr = cbPtr;
+        targetPtr->lastBufferPtr->nextPtr = cbPtr;
     } else {
-	targetPtr->firstBufferPtr = cbPtr;
+        targetPtr->firstBufferPtr = cbPtr;
     }
     targetPtr->lastBufferPtr = cbPtr;
 
     cbPtr->length = strlen(buffer);
-    cbPtr->buffer = (char *) ckalloc((unsigned) (cbPtr->length + 1));
+    cbPtr->buffer = (char *)ckalloc((unsigned)(cbPtr->length + 1));
     strcpy(cbPtr->buffer, buffer);
 
-    TkSelUpdateClipboard((TkWindow*)(dispPtr->clipWindow), targetPtr);
+    TkSelUpdateClipboard((TkWindow *)(dispPtr->clipWindow), targetPtr);
 
     return TCL_OK;
 }
@@ -394,194 +382,197 @@ Tk_ClipboardAppend(Tcl_Interp * interp, Tk_Window tkwin, Atom type, Atom format,
  *----------------------------------------------------------------------
  */
 
-int
-Tk_ClipboardObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+int Tk_ClipboardObjCmd(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
-    Tk_Window tkwin = (Tk_Window) clientData;
+    Tk_Window tkwin = (Tk_Window)clientData;
     char *path = NULL;
     Atom selection;
     static CONST char *optionStrings[] = { "append", "clear", "get", NULL };
-    enum options { CLIPBOARD_APPEND, CLIPBOARD_CLEAR, CLIPBOARD_GET };
+    enum options {
+        CLIPBOARD_APPEND,
+        CLIPBOARD_CLEAR,
+        CLIPBOARD_GET
+    };
     int index, i;
 
     if (objc < 2) {
-	Tcl_WrongNumArgs(interp, 1, objv, "option ?arg arg ...?");
-	return TCL_ERROR;
+        Tcl_WrongNumArgs(interp, 1, objv, "option ?arg arg ...?");
+        return TCL_ERROR;
     }
 
-    if (Tcl_GetIndexFromObj(interp, objv[1], optionStrings, "option", 0,
-	    &index) != TCL_OK) {
-	return TCL_ERROR;
+    if (Tcl_GetIndexFromObj(interp, objv[1], optionStrings, "option", 0, &index) != TCL_OK) {
+        return TCL_ERROR;
     }
 
-    switch ((enum options) index) {
-	case CLIPBOARD_APPEND: {
-	    Atom target, format;
-	    char *targetName = NULL;
-	    char *formatName = NULL;
-	    char *string;
-	    static CONST char *appendOptionStrings[] = {
-		"-displayof", "-format", "-type", NULL
-	    };
-	    enum appendOptions { APPEND_DISPLAYOF, APPEND_FORMAT,
-				     APPEND_TYPE };
-	    int subIndex, length;
+    switch ((enum options)index) {
+    case CLIPBOARD_APPEND: {
+        Atom target, format;
+        char *targetName = NULL;
+        char *formatName = NULL;
+        char *string;
+        static CONST char *appendOptionStrings[] = { "-displayof", "-format", "-type", NULL };
+        enum appendOptions {
+            APPEND_DISPLAYOF,
+            APPEND_FORMAT,
+            APPEND_TYPE
+        };
+        int subIndex, length;
 
-	    for (i = 2; i < objc - 1; i++) {
-		string = Tcl_GetStringFromObj(objv[i], &length);
-		if (string[0] != '-') {
-		    break;
-		}
+        for (i = 2; i < objc - 1; i++) {
+            string = Tcl_GetStringFromObj(objv[i], &length);
+            if (string[0] != '-') {
+                break;
+            }
 
-		/*
+            /*
 		 * If the argument is "--", it signifies the end of arguments.
 		 */
-		if (string[1] == '-' && length == 2) {
-		    i++;
-		    break;
-		}
-		if (Tcl_GetIndexFromObj(interp, objv[i], appendOptionStrings,
-			"option", 0, &subIndex) != TCL_OK) {
-		    return TCL_ERROR;
-		}
+            if (string[1] == '-' && length == 2) {
+                i++;
+                break;
+            }
+            if (Tcl_GetIndexFromObj(interp, objv[i], appendOptionStrings, "option", 0, &subIndex) !=
+                TCL_OK) {
+                return TCL_ERROR;
+            }
 
-		/*
+            /*
 		 * Increment i so that it points to the value for the flag
 		 * instead of the flag itself.
 		 */
 
-		i++;
-		if (i >= objc) {
-		    Tcl_AppendResult(interp, "value for \"", string,
-			    "\" missing", (char *) NULL);
-		    return TCL_ERROR;
-		}
-		switch ((enum appendOptions) subIndex) {
-		    case APPEND_DISPLAYOF:
-			path = Tcl_GetString(objv[i]);
-			break;
-		    case APPEND_FORMAT:
-			formatName = Tcl_GetString(objv[i]);
-			break;
-		    case APPEND_TYPE:
-			targetName = Tcl_GetString(objv[i]);
-			break;
-		}
-	    }
-	    if (objc - i != 1) {
-		Tcl_WrongNumArgs(interp, 2, objv, "?options? data");
-		return TCL_ERROR;
-	    }
-	    if (path != NULL) {
-		tkwin = Tk_NameToWindow(interp, path, tkwin);
-	    }
-	    if (tkwin == NULL) {
-		return TCL_ERROR;
-	    }
-	    if (targetName != NULL) {
-		target = Tk_InternAtom(tkwin, targetName);
-	    } else {
-		target = XA_STRING;
-	    }
-	    if (formatName != NULL) {
-		format = Tk_InternAtom(tkwin, formatName);
-	    } else {
-		format = XA_STRING;
-	    }
-	    return Tk_ClipboardAppend(interp, tkwin, target, format,
-		    Tcl_GetString(objv[i]));
-	}
-	case CLIPBOARD_CLEAR: {
-	    static CONST char *clearOptionStrings[] = { "-displayof", NULL };
-	    enum clearOptions { CLEAR_DISPLAYOF };
-	    int subIndex;
-	    if (objc != 2 && objc != 4) {
-		Tcl_WrongNumArgs(interp, 2, objv, "?-displayof window?");
-		return TCL_ERROR;
-	    }
+            i++;
+            if (i >= objc) {
+                Tcl_AppendResult(interp, "value for \"", string, "\" missing", (char *)NULL);
+                return TCL_ERROR;
+            }
+            switch ((enum appendOptions)subIndex) {
+            case APPEND_DISPLAYOF:
+                path = Tcl_GetString(objv[i]);
+                break;
+            case APPEND_FORMAT:
+                formatName = Tcl_GetString(objv[i]);
+                break;
+            case APPEND_TYPE:
+                targetName = Tcl_GetString(objv[i]);
+                break;
+            }
+        }
+        if (objc - i != 1) {
+            Tcl_WrongNumArgs(interp, 2, objv, "?options? data");
+            return TCL_ERROR;
+        }
+        if (path != NULL) {
+            tkwin = Tk_NameToWindow(interp, path, tkwin);
+        }
+        if (tkwin == NULL) {
+            return TCL_ERROR;
+        }
+        if (targetName != NULL) {
+            target = Tk_InternAtom(tkwin, targetName);
+        } else {
+            target = XA_STRING;
+        }
+        if (formatName != NULL) {
+            format = Tk_InternAtom(tkwin, formatName);
+        } else {
+            format = XA_STRING;
+        }
+        return Tk_ClipboardAppend(interp, tkwin, target, format, Tcl_GetString(objv[i]));
+    }
+    case CLIPBOARD_CLEAR: {
+        static CONST char *clearOptionStrings[] = { "-displayof", NULL };
+        enum clearOptions {
+            CLEAR_DISPLAYOF
+        };
+        int subIndex;
+        if (objc != 2 && objc != 4) {
+            Tcl_WrongNumArgs(interp, 2, objv, "?-displayof window?");
+            return TCL_ERROR;
+        }
 
-	    if (objc == 4) {
-		if (Tcl_GetIndexFromObj(interp, objv[2], clearOptionStrings,
-			"option", 0, &subIndex) != TCL_OK) {
-		    return TCL_ERROR;
-		}
-		if ((enum clearOptions) subIndex == CLEAR_DISPLAYOF) {
-		    path = Tcl_GetString(objv[3]);
-		}
-	    }
-	    if (path != NULL) {
-		tkwin = Tk_NameToWindow(interp, path, tkwin);
-	    }
-	    if (tkwin == NULL) {
-		return TCL_ERROR;
-	    }
-	    return Tk_ClipboardClear(interp, tkwin);
-	}
-	case CLIPBOARD_GET: {
-	    Atom target;
-	    char *targetName = NULL;
-	    Tcl_DString selBytes;
-	    int result;
-	    char *string;
-	    static CONST char *getOptionStrings[] = {
-		"-displayof", "-type", NULL
-	    };
-	    enum getOptions { APPEND_DISPLAYOF, APPEND_TYPE };
-	    int subIndex;
+        if (objc == 4) {
+            if (Tcl_GetIndexFromObj(interp, objv[2], clearOptionStrings, "option", 0, &subIndex) !=
+                TCL_OK) {
+                return TCL_ERROR;
+            }
+            if ((enum clearOptions)subIndex == CLEAR_DISPLAYOF) {
+                path = Tcl_GetString(objv[3]);
+            }
+        }
+        if (path != NULL) {
+            tkwin = Tk_NameToWindow(interp, path, tkwin);
+        }
+        if (tkwin == NULL) {
+            return TCL_ERROR;
+        }
+        return Tk_ClipboardClear(interp, tkwin);
+    }
+    case CLIPBOARD_GET: {
+        Atom target;
+        char *targetName = NULL;
+        Tcl_DString selBytes;
+        int result;
+        char *string;
+        static CONST char *getOptionStrings[] = { "-displayof", "-type", NULL };
+        enum getOptions {
+            APPEND_DISPLAYOF,
+            APPEND_TYPE
+        };
+        int subIndex;
 
-	    for (i = 2; i < objc; i++) {
-		string = Tcl_GetString(objv[i]);
-		if (string[0] != '-') {
-		    break;
-		}
-		if (Tcl_GetIndexFromObj(interp, objv[i], getOptionStrings,
-			"option", 0, &subIndex) != TCL_OK) {
-		    return TCL_ERROR;
-		}
-		i++;
-		if (i >= objc) {
-		    Tcl_AppendResult(interp, "value for \"", string,
-			    "\" missing", (char *) NULL);
-		    return TCL_ERROR;
-		}
-		switch ((enum getOptions) subIndex) {
-		    case APPEND_DISPLAYOF:
-			path = Tcl_GetString(objv[i]);
-			break;
-		    case APPEND_TYPE:
-			targetName = Tcl_GetString(objv[i]);
-			break;
-		}
-	    }
-	    if (path != NULL) {
-		tkwin = Tk_NameToWindow(interp, path, tkwin);
-	    }
-	    if (tkwin == NULL) {
-		return TCL_ERROR;
-	    }
-	    selection = Tk_InternAtom(tkwin, "CLIPBOARD");
+        for (i = 2; i < objc; i++) {
+            string = Tcl_GetString(objv[i]);
+            if (string[0] != '-') {
+                break;
+            }
+            if (Tcl_GetIndexFromObj(interp, objv[i], getOptionStrings, "option", 0, &subIndex) !=
+                TCL_OK) {
+                return TCL_ERROR;
+            }
+            i++;
+            if (i >= objc) {
+                Tcl_AppendResult(interp, "value for \"", string, "\" missing", (char *)NULL);
+                return TCL_ERROR;
+            }
+            switch ((enum getOptions)subIndex) {
+            case APPEND_DISPLAYOF:
+                path = Tcl_GetString(objv[i]);
+                break;
+            case APPEND_TYPE:
+                targetName = Tcl_GetString(objv[i]);
+                break;
+            }
+        }
+        if (path != NULL) {
+            tkwin = Tk_NameToWindow(interp, path, tkwin);
+        }
+        if (tkwin == NULL) {
+            return TCL_ERROR;
+        }
+        selection = Tk_InternAtom(tkwin, "CLIPBOARD");
 
-	    if (objc - i > 1) {
-		Tcl_WrongNumArgs(interp, 2, objv, "?options?");
-		return TCL_ERROR;
-	    } else if (objc - i == 1) {
-		target = Tk_InternAtom(tkwin, Tcl_GetString(objv[i]));
-	    } else if (targetName != NULL) {
-		target = Tk_InternAtom(tkwin, targetName);
-	    } else {
-		target = XA_STRING;
-	    }
+        if (objc - i > 1) {
+            Tcl_WrongNumArgs(interp, 2, objv, "?options?");
+            return TCL_ERROR;
+        } else if (objc - i == 1) {
+            target = Tk_InternAtom(tkwin, Tcl_GetString(objv[i]));
+        } else if (targetName != NULL) {
+            target = Tk_InternAtom(tkwin, targetName);
+        } else {
+            target = XA_STRING;
+        }
 
-	    Tcl_DStringInit(&selBytes);
-	    result = Tk_GetSelection(interp, tkwin, selection, target,
-		    ClipboardGetProc, (ClientData) &selBytes);
-	    if (result == TCL_OK) {
-		Tcl_DStringResult(interp, &selBytes);
-	    } else {
-		Tcl_DStringFree(&selBytes);
-	    }
-	    return result;
-	}
+        Tcl_DStringInit(&selBytes);
+        result = Tk_GetSelection(interp, tkwin, selection, target, ClipboardGetProc,
+                                 (ClientData)&selBytes);
+        if (result == TCL_OK) {
+            Tcl_DStringResult(interp, &selBytes);
+        } else {
+            Tcl_DStringFree(&selBytes);
+        }
+        return result;
+    }
     }
     return TCL_OK;
 }
@@ -606,18 +597,15 @@ Tk_ClipboardObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj
  *----------------------------------------------------------------------
  */
 
-void
-TkClipCleanup(TkDisplay * dispPtr)
+void TkClipCleanup(TkDisplay *dispPtr)
 {
     if (dispPtr->clipWindow != NULL) {
-	Tk_DeleteSelHandler(dispPtr->clipWindow, dispPtr->clipboardAtom,
-		dispPtr->applicationAtom);
-	Tk_DeleteSelHandler(dispPtr->clipWindow, dispPtr->clipboardAtom,
-		dispPtr->windowAtom);
+        Tk_DeleteSelHandler(dispPtr->clipWindow, dispPtr->clipboardAtom, dispPtr->applicationAtom);
+        Tk_DeleteSelHandler(dispPtr->clipWindow, dispPtr->clipboardAtom, dispPtr->windowAtom);
 
-	Tk_DestroyWindow(dispPtr->clipWindow);
-	Tcl_Release((ClientData) dispPtr->clipWindow);
-	dispPtr->clipWindow = NULL;
+        Tk_DestroyWindow(dispPtr->clipWindow);
+        Tcl_Release((ClientData)dispPtr->clipWindow);
+        dispPtr->clipWindow = NULL;
     }
 }
 
@@ -641,8 +629,7 @@ TkClipCleanup(TkDisplay * dispPtr)
  *----------------------------------------------------------------------
  */
 
-int
-TkClipInit(Tcl_Interp * interp, register TkDisplay * dispPtr)
+int TkClipInit(Tcl_Interp *interp, register TkDisplay *dispPtr)
 {
     XSetWindowAttributes atts;
 
@@ -655,23 +642,23 @@ TkClipInit(Tcl_Interp * interp, register TkDisplay * dispPtr)
      * and set up an event handler for it.
      */
 
-    dispPtr->clipWindow = Tk_CreateWindow(interp, (Tk_Window) NULL,
-	    "_clip", DisplayString(dispPtr->display));
+    dispPtr->clipWindow =
+        Tk_CreateWindow(interp, (Tk_Window)NULL, "_clip", DisplayString(dispPtr->display));
     if (dispPtr->clipWindow == NULL) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
-    Tcl_Preserve((ClientData) dispPtr->clipWindow);
+    Tcl_Preserve((ClientData)dispPtr->clipWindow);
     atts.override_redirect = True;
     Tk_ChangeWindowAttributes(dispPtr->clipWindow, CWOverrideRedirect, &atts);
     Tk_MakeWindowExist(dispPtr->clipWindow);
 
     if (dispPtr->multipleAtom == None) {
-	/*
+        /*
 	 * Need to invoke selection initialization to make sure that
 	 * atoms we depend on below are defined.
 	 */
 
-	TkSelInit(dispPtr->clipWindow);
+        TkSelInit(dispPtr->clipWindow);
     }
 
     /*
@@ -680,12 +667,10 @@ TkClipInit(Tcl_Interp * interp, register TkDisplay * dispPtr)
      * because this isn't a full-fledged window.
      */
 
-    Tk_CreateSelHandler(dispPtr->clipWindow, dispPtr->clipboardAtom,
-	    dispPtr->applicationAtom, ClipboardAppHandler,
-	    (ClientData) dispPtr, XA_STRING);
-    Tk_CreateSelHandler(dispPtr->clipWindow, dispPtr->clipboardAtom,
-	    dispPtr->windowAtom, ClipboardWindowHandler,
-	    (ClientData) dispPtr, XA_STRING);
+    Tk_CreateSelHandler(dispPtr->clipWindow, dispPtr->clipboardAtom, dispPtr->applicationAtom,
+                        ClipboardAppHandler, (ClientData)dispPtr, XA_STRING);
+    Tk_CreateSelHandler(dispPtr->clipWindow, dispPtr->clipboardAtom, dispPtr->windowAtom,
+                        ClipboardWindowHandler, (ClientData)dispPtr, XA_STRING);
     return TCL_OK;
 }
 
@@ -707,12 +692,9 @@ TkClipInit(Tcl_Interp * interp, register TkDisplay * dispPtr)
  *--------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-static int
-ClipboardGetProc(ClientData clientData, Tcl_Interp * interp, char * portion)
+/* ARGSUSED */
+static int ClipboardGetProc(ClientData clientData, Tcl_Interp *interp, char *portion)
 {
-    Tcl_DStringAppend((Tcl_DString *) clientData, portion, -1);
+    Tcl_DStringAppend((Tcl_DString *)clientData, portion, -1);
     return TCL_OK;
 }
-
-

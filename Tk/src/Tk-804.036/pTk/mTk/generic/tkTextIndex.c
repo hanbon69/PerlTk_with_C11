@@ -28,10 +28,8 @@
  * Forward declarations for procedures defined later in this file:
  */
 
-static CONST char *	ForwBack _ANSI_ARGS_((CONST char *string,
-			    TkTextIndex *indexPtr));
-static CONST char *	StartEnd _ANSI_ARGS_((CONST char *string,
-			    TkTextIndex *indexPtr));
+static CONST char *ForwBack _ANSI_ARGS_((CONST char *string, TkTextIndex *indexPtr));
+static CONST char *StartEnd _ANSI_ARGS_((CONST char *string, TkTextIndex *indexPtr));
 
 /*
  *---------------------------------------------------------------------------
@@ -53,8 +51,8 @@ static CONST char *	StartEnd _ANSI_ARGS_((CONST char *string,
  *---------------------------------------------------------------------------
  */
 
-TkTextIndex *
-TkTextMakeByteIndex(TkTextBTree tree, int lineIndex, int byteIndex, TkTextIndex * indexPtr)
+TkTextIndex *TkTextMakeByteIndex(TkTextBTree tree, int lineIndex, int byteIndex,
+                                 TkTextIndex *indexPtr)
 {
     TkTextSegment *segPtr;
     int index;
@@ -63,20 +61,20 @@ TkTextMakeByteIndex(TkTextBTree tree, int lineIndex, int byteIndex, TkTextIndex 
 
     indexPtr->tree = tree;
     if (lineIndex < 0) {
-	lineIndex = 0;
-	byteIndex = 0;
+        lineIndex = 0;
+        byteIndex = 0;
     }
     if (byteIndex < 0) {
-	byteIndex = 0;
+        byteIndex = 0;
     }
     indexPtr->linePtr = TkBTreeFindLine(tree, lineIndex);
     if (indexPtr->linePtr == NULL) {
-	indexPtr->linePtr = TkBTreeFindLine(tree, TkBTreeNumLines(tree));
-	byteIndex = 0;
+        indexPtr->linePtr = TkBTreeFindLine(tree, TkBTreeNumLines(tree));
+        byteIndex = 0;
     }
     if (byteIndex == 0) {
-	indexPtr->byteIndex = byteIndex;
-	return indexPtr;
+        indexPtr->byteIndex = byteIndex;
+        return indexPtr;
     }
 
     /*
@@ -85,35 +83,35 @@ TkTextMakeByteIndex(TkTextBTree tree, int lineIndex, int byteIndex, TkTextIndex 
      */
 
     index = 0;
-    for (segPtr = indexPtr->linePtr->segPtr; ; segPtr = segPtr->nextPtr) {
-	if (segPtr == NULL) {
-	    /*
+    for (segPtr = indexPtr->linePtr->segPtr;; segPtr = segPtr->nextPtr) {
+        if (segPtr == NULL) {
+            /*
 	     * Use the index of the last character in the line.  Since
 	     * the last character on the line is guaranteed to be a '\n',
 	     * we can back up a constant sizeof(char) bytes.
 	     */
 
-	    indexPtr->byteIndex = index - sizeof(char);
-	    break;
-	}
-	if (index + segPtr->size > byteIndex) {
-	    indexPtr->byteIndex = byteIndex;
-	    if ((byteIndex > index) && (segPtr->typePtr == &tkTextCharType)) {
-		/*
+            indexPtr->byteIndex = index - sizeof(char);
+            break;
+        }
+        if (index + segPtr->size > byteIndex) {
+            indexPtr->byteIndex = byteIndex;
+            if ((byteIndex > index) && (segPtr->typePtr == &tkTextCharType)) {
+                /*
 		 * Prevent UTF-8 character from being split up by ensuring
 		 * that byteIndex falls on a character boundary.  If index
 		 * falls in the middle of a UTF-8 character, it will be
 		 * adjusted to the end of that UTF-8 character.
 		 */
 
-		start = segPtr->body.chars + (byteIndex - index);
-		p = Tcl_UtfPrev(start, segPtr->body.chars);
-		p += Tcl_UtfToUniChar(p, &ch);
-		indexPtr->byteIndex += p - start;
-	    }
-	    break;
-	}
-	index += segPtr->size;
+                start = segPtr->body.chars + (byteIndex - index);
+                p = Tcl_UtfPrev(start, segPtr->body.chars);
+                p += Tcl_UtfToUniChar(p, &ch);
+                indexPtr->byteIndex += p - start;
+            }
+            break;
+        }
+        index += segPtr->size;
     }
     return indexPtr;
 }
@@ -138,8 +136,8 @@ TkTextMakeByteIndex(TkTextBTree tree, int lineIndex, int byteIndex, TkTextIndex 
  *---------------------------------------------------------------------------
  */
 
-TkTextIndex *
-TkTextMakeCharIndex(TkTextBTree tree, int lineIndex, int charIndex, TkTextIndex * indexPtr)
+TkTextIndex *TkTextMakeCharIndex(TkTextBTree tree, int lineIndex, int charIndex,
+                                 TkTextIndex *indexPtr)
 {
     register TkTextSegment *segPtr;
     char *p, *start, *end;
@@ -148,16 +146,16 @@ TkTextMakeCharIndex(TkTextBTree tree, int lineIndex, int charIndex, TkTextIndex 
 
     indexPtr->tree = tree;
     if (lineIndex < 0) {
-	lineIndex = 0;
-	charIndex = 0;
+        lineIndex = 0;
+        charIndex = 0;
     }
     if (charIndex < 0) {
-	charIndex = 0;
+        charIndex = 0;
     }
     indexPtr->linePtr = TkBTreeFindLine(tree, lineIndex);
     if (indexPtr->linePtr == NULL) {
-	indexPtr->linePtr = TkBTreeFindLine(tree, TkBTreeNumLines(tree));
-	charIndex = 0;
+        indexPtr->linePtr = TkBTreeFindLine(tree, TkBTreeNumLines(tree));
+        charIndex = 0;
     }
 
     /*
@@ -166,41 +164,41 @@ TkTextMakeCharIndex(TkTextBTree tree, int lineIndex, int charIndex, TkTextIndex 
      */
 
     index = 0;
-    for (segPtr = indexPtr->linePtr->segPtr; ; segPtr = segPtr->nextPtr) {
-	if (segPtr == NULL) {
-	    /*
+    for (segPtr = indexPtr->linePtr->segPtr;; segPtr = segPtr->nextPtr) {
+        if (segPtr == NULL) {
+            /*
 	     * Use the index of the last character in the line.  Since
 	     * the last character on the line is guaranteed to be a '\n',
 	     * we can back up a constant sizeof(char) bytes.
 	     */
 
-	    indexPtr->byteIndex = index - sizeof(char);
-	    break;
-	}
-	if (segPtr->typePtr == &tkTextCharType) {
-	    /*
+            indexPtr->byteIndex = index - sizeof(char);
+            break;
+        }
+        if (segPtr->typePtr == &tkTextCharType) {
+            /*
 	     * Turn character offset into a byte offset.
 	     */
 
-	    start = segPtr->body.chars;
-	    end = start + segPtr->size;
-	    for (p = start; p < end; p += offset) {
-		if (charIndex == 0) {
-		    indexPtr->byteIndex = index;
-		    return indexPtr;
-		}
-		charIndex--;
-		offset = Tcl_UtfToUniChar(p, &ch);
-		index += offset;
-	    }
-	} else {
-	    if (charIndex < segPtr->size) {
-		indexPtr->byteIndex = index;
-		break;
-	    }
-	    charIndex -= segPtr->size;
-	    index += segPtr->size;
-	}
+            start = segPtr->body.chars;
+            end = start + segPtr->size;
+            for (p = start; p < end; p += offset) {
+                if (charIndex == 0) {
+                    indexPtr->byteIndex = index;
+                    return indexPtr;
+                }
+                charIndex--;
+                offset = Tcl_UtfToUniChar(p, &ch);
+                index += offset;
+            }
+        } else {
+            if (charIndex < segPtr->size) {
+                indexPtr->byteIndex = index;
+                break;
+            }
+            charIndex -= segPtr->size;
+            index += segPtr->size;
+        }
     }
     return indexPtr;
 }
@@ -225,19 +223,17 @@ TkTextMakeCharIndex(TkTextBTree tree, int lineIndex, int charIndex, TkTextIndex 
  *---------------------------------------------------------------------------
  */
 
-TkTextSegment *
-TkTextIndexToSeg(CONST TkTextIndex * indexPtr, int * offsetPtr)
+TkTextSegment *TkTextIndexToSeg(CONST TkTextIndex *indexPtr, int *offsetPtr)
 {
     TkTextSegment *segPtr;
     int offset;
 
-    for (offset = indexPtr->byteIndex, segPtr = indexPtr->linePtr->segPtr;
-	    offset >= segPtr->size;
-	    offset -= segPtr->size, segPtr = segPtr->nextPtr) {
-	/* Empty loop body. */
+    for (offset = indexPtr->byteIndex, segPtr = indexPtr->linePtr->segPtr; offset >= segPtr->size;
+         offset -= segPtr->size, segPtr = segPtr->nextPtr) {
+        /* Empty loop body. */
     }
     if (offsetPtr != NULL) {
-	*offsetPtr = offset;
+        *offsetPtr = offset;
     }
     return segPtr;
 }
@@ -260,16 +256,14 @@ TkTextIndexToSeg(CONST TkTextIndex * indexPtr, int * offsetPtr)
  *---------------------------------------------------------------------------
  */
 
-int
-TkTextSegToOffset(CONST TkTextSegment * segPtr, CONST TkTextLine * linePtr)
+int TkTextSegToOffset(CONST TkTextSegment *segPtr, CONST TkTextLine *linePtr)
 {
     CONST TkTextSegment *segPtr2;
     int offset;
 
     offset = 0;
-    for (segPtr2 = linePtr->segPtr; segPtr2 != segPtr;
-	    segPtr2 = segPtr2->nextPtr) {
-	offset += segPtr2->size;
+    for (segPtr2 = linePtr->segPtr; segPtr2 != segPtr; segPtr2 = segPtr2->nextPtr) {
+        offset += segPtr2->size;
     }
     return offset;
 }
@@ -293,8 +287,7 @@ TkTextSegToOffset(CONST TkTextSegment * segPtr, CONST TkTextLine * linePtr)
  *---------------------------------------------------------------------------
  */
 
-int
-TkTextGetIndex(Tcl_Interp * interp, TkText * textPtr, CONST char * string, TkTextIndex * indexPtr)
+int TkTextGetIndex(Tcl_Interp *interp, TkText *textPtr, CONST char *string, TkTextIndex *indexPtr)
 {
     char *p, *end, *endOfBase;
     Tcl_HashEntry *hPtr;
@@ -316,7 +309,7 @@ TkTextGetIndex(Tcl_Interp * interp, TkText * textPtr, CONST char * string, TkTex
      */
 
     if (TkTextMarkNameToIndex(textPtr, string, indexPtr) == TCL_OK) {
-	return TCL_OK;
+        return TCL_OK;
     }
 
     /*
@@ -338,147 +331,141 @@ TkTextGetIndex(Tcl_Interp * interp, TkText * textPtr, CONST char * string, TkTex
     Tcl_DStringInit(&copy);
     p = strrchr(Tcl_DStringAppend(&copy, string, -1), '.');
     if (p != NULL) {
-	if ((p[1] == 'f') && (strncmp(p+1, "first", 5) == 0)) {
-	    wantLast = 0;
-	    endOfBase = p+6;
-	} else if ((p[1] == 'l') && (strncmp(p+1, "last", 4) == 0)) {
-	    wantLast = 1;
-	    endOfBase = p+5;
-	} else {
-	    goto tryxy;
-	}
-	*p = 0;
-	hPtr = Tcl_FindHashEntry(&textPtr->tagTable, Tcl_DStringValue(&copy));
-	*p = '.';
-	if (hPtr == NULL) {
-	    goto tryxy;
-	}
-	tagPtr = (TkTextTag *) Tcl_GetHashValue(hPtr);
-	TkTextMakeByteIndex(textPtr->tree, 0, 0, &first);
-	TkTextMakeByteIndex(textPtr->tree, TkBTreeNumLines(textPtr->tree), 0,
-		&last);
-	TkBTreeStartSearch(&first, &last, tagPtr, &search);
-	if (!TkBTreeCharTagged(&first, tagPtr) && !TkBTreeNextTag(&search)) {
-	    Tcl_ResetResult(interp);
-	    Tcl_AppendResult(interp,
-		    "text doesn't contain any characters tagged with \"",
-		    Tcl_GetHashKey(&textPtr->tagTable, hPtr), "\"",
-			    (char *) NULL);
-	    Tcl_DStringFree(&copy);
-	    return TCL_ERROR;
-	}
-	*indexPtr = search.curIndex;
-	if (wantLast) {
-	    while (TkBTreeNextTag(&search)) {
-		*indexPtr = search.curIndex;
-	    }
-	}
-	goto gotBase;
+        if ((p[1] == 'f') && (strncmp(p + 1, "first", 5) == 0)) {
+            wantLast = 0;
+            endOfBase = p + 6;
+        } else if ((p[1] == 'l') && (strncmp(p + 1, "last", 4) == 0)) {
+            wantLast = 1;
+            endOfBase = p + 5;
+        } else {
+            goto tryxy;
+        }
+        *p = 0;
+        hPtr = Tcl_FindHashEntry(&textPtr->tagTable, Tcl_DStringValue(&copy));
+        *p = '.';
+        if (hPtr == NULL) {
+            goto tryxy;
+        }
+        tagPtr = (TkTextTag *)Tcl_GetHashValue(hPtr);
+        TkTextMakeByteIndex(textPtr->tree, 0, 0, &first);
+        TkTextMakeByteIndex(textPtr->tree, TkBTreeNumLines(textPtr->tree), 0, &last);
+        TkBTreeStartSearch(&first, &last, tagPtr, &search);
+        if (!TkBTreeCharTagged(&first, tagPtr) && !TkBTreeNextTag(&search)) {
+            Tcl_ResetResult(interp);
+            Tcl_AppendResult(interp, "text doesn't contain any characters tagged with \"",
+                             Tcl_GetHashKey(&textPtr->tagTable, hPtr), "\"", (char *)NULL);
+            Tcl_DStringFree(&copy);
+            return TCL_ERROR;
+        }
+        *indexPtr = search.curIndex;
+        if (wantLast) {
+            while (TkBTreeNextTag(&search)) {
+                *indexPtr = search.curIndex;
+            }
+        }
+        goto gotBase;
     }
 
-    tryxy:
+tryxy:
     if (string[0] == '@') {
-	/*
+        /*
 	 * Find character at a given x,y location in the window.
 	 */
 
-	int x, y;
+        int x, y;
 
-	cp = string+1;
-	x = strtol(cp, &end, 0);
-	if ((end == cp) || (*end != ',')) {
-	    goto error;
-	}
-	cp = end+1;
-	y = strtol(cp, &end, 0);
-	if (end == cp) {
-	    goto error;
-	}
-	TkTextPixelIndex(textPtr, x, y, indexPtr);
-	endOfBase = end;
-	goto gotBase;
+        cp = string + 1;
+        x = strtol(cp, &end, 0);
+        if ((end == cp) || (*end != ',')) {
+            goto error;
+        }
+        cp = end + 1;
+        y = strtol(cp, &end, 0);
+        if (end == cp) {
+            goto error;
+        }
+        TkTextPixelIndex(textPtr, x, y, indexPtr);
+        endOfBase = end;
+        goto gotBase;
     }
 
     if (isdigit(UCHAR(string[0])) || (string[0] == '-')) {
-	int lineIndex, charIndex;
+        int lineIndex, charIndex;
 
-	/*
+        /*
 	 * Base is identified with line and character indices.
 	 */
 
-	lineIndex = strtol(string, &end, 0) - 1;
-	if ((end == string) || (*end != '.')) {
-	    goto error;
-	}
-	p = end+1;
-	if ((*p == 'e') && (strncmp(p, "end", 3) == 0)) {
-	    charIndex = LAST_CHAR;
-	    endOfBase = p+3;
-	} else {
-	    charIndex = strtol(p, &end, 0);
-	    if (end == p) {
-		goto error;
-	    }
-	    endOfBase = end;
-	}
-	TkTextMakeCharIndex(textPtr->tree, lineIndex, charIndex, indexPtr);
-	goto gotBase;
+        lineIndex = strtol(string, &end, 0) - 1;
+        if ((end == string) || (*end != '.')) {
+            goto error;
+        }
+        p = end + 1;
+        if ((*p == 'e') && (strncmp(p, "end", 3) == 0)) {
+            charIndex = LAST_CHAR;
+            endOfBase = p + 3;
+        } else {
+            charIndex = strtol(p, &end, 0);
+            if (end == p) {
+                goto error;
+            }
+            endOfBase = end;
+        }
+        TkTextMakeCharIndex(textPtr->tree, lineIndex, charIndex, indexPtr);
+        goto gotBase;
     }
 
     for (p = Tcl_DStringValue(&copy); *p != 0; p++) {
-	if (isspace(UCHAR(*p)) || (*p == '+') || (*p == '-')) {
-	    break;
-	}
+        if (isspace(UCHAR(*p)) || (*p == '+') || (*p == '-')) {
+            break;
+        }
     }
     endOfBase = p;
     if (string[0] == '.') {
-	/*
+        /*
 	 * See if the base position is the name of an embedded window.
 	 */
 
-	c = *endOfBase;
-	*endOfBase = 0;
-	result = TkTextWindowIndex(textPtr, Tcl_DStringValue(&copy), indexPtr);
-	*endOfBase = c;
-	if (result != 0) {
-	    goto gotBase;
-	}
+        c = *endOfBase;
+        *endOfBase = 0;
+        result = TkTextWindowIndex(textPtr, Tcl_DStringValue(&copy), indexPtr);
+        *endOfBase = c;
+        if (result != 0) {
+            goto gotBase;
+        }
     }
-    if ((string[0] == 'e')
-	    && (strncmp(string, "end",
-	    (size_t) (endOfBase-Tcl_DStringValue(&copy))) == 0)) {
-	/*
+    if ((string[0] == 'e') &&
+        (strncmp(string, "end", (size_t)(endOfBase - Tcl_DStringValue(&copy))) == 0)) {
+        /*
 	 * Base position is end of text.
 	 */
 
-	TkTextMakeByteIndex(textPtr->tree, TkBTreeNumLines(textPtr->tree),
-		0, indexPtr);
-	goto gotBase;
+        TkTextMakeByteIndex(textPtr->tree, TkBTreeNumLines(textPtr->tree), 0, indexPtr);
+        goto gotBase;
     } else {
-	/*
+        /*
 	 * See if the base position is the name of a mark.
 	 */
 
-	c = *endOfBase;
-	*endOfBase = 0;
-	result = TkTextMarkNameToIndex(textPtr, Tcl_DStringValue(&copy),
-		indexPtr);
-	*endOfBase = c;
-	if (result == TCL_OK) {
-	    goto gotBase;
-	}
+        c = *endOfBase;
+        *endOfBase = 0;
+        result = TkTextMarkNameToIndex(textPtr, Tcl_DStringValue(&copy), indexPtr);
+        *endOfBase = c;
+        if (result == TCL_OK) {
+            goto gotBase;
+        }
 
-	/*
+        /*
 	 * See if the base position is the name of an embedded image
 	 */
 
-	c = *endOfBase;
-	*endOfBase = 0;
-	result = TkTextImageIndex(textPtr, Tcl_DStringValue(&copy), indexPtr);
-	*endOfBase = c;
-	if (result != 0) {
-	    goto gotBase;
-	}
+        c = *endOfBase;
+        *endOfBase = 0;
+        result = TkTextImageIndex(textPtr, Tcl_DStringValue(&copy), indexPtr);
+        *endOfBase = c;
+        if (result != 0) {
+            goto gotBase;
+        }
     }
     goto error;
 
@@ -491,33 +478,32 @@ TkTextGetIndex(Tcl_Interp * interp, TkText * textPtr, CONST char * string, TkTex
      *-------------------------------------------------------------------
      */
 
-    gotBase:
+gotBase:
     cp = endOfBase;
     while (1) {
-	while (isspace(UCHAR(*cp))) {
-	    cp++;
-	}
-	if (*cp == 0) {
-	    break;
-	}
+        while (isspace(UCHAR(*cp))) {
+            cp++;
+        }
+        if (*cp == 0) {
+            break;
+        }
 
-	if ((*cp == '+') || (*cp == '-')) {
-	    cp = ForwBack(cp, indexPtr);
-	} else {
-	    cp = StartEnd(cp, indexPtr);
-	}
-	if (cp == NULL) {
-	    goto error;
-	}
+        if ((*cp == '+') || (*cp == '-')) {
+            cp = ForwBack(cp, indexPtr);
+        } else {
+            cp = StartEnd(cp, indexPtr);
+        }
+        if (cp == NULL) {
+            goto error;
+        }
     }
     Tcl_DStringFree(&copy);
     return TCL_OK;
 
-    error:
+error:
     Tcl_DStringFree(&copy);
     Tcl_ResetResult(interp);
-    Tcl_AppendResult(interp, "bad text index \"", string, "\"",
-	    (char *) NULL);
+    Tcl_AppendResult(interp, "bad text index \"", string, "\"", (char *)NULL);
     return TCL_ERROR;
 }
 
@@ -538,32 +524,30 @@ TkTextGetIndex(Tcl_Interp * interp, TkText * textPtr, CONST char * string, TkTex
  *---------------------------------------------------------------------------
  */
 
-void
-TkTextPrintIndex(CONST TkTextIndex * indexPtr, char * string)
+void TkTextPrintIndex(CONST TkTextIndex *indexPtr, char *string)
 {
     TkTextSegment *segPtr;
     int numBytes, charIndex;
 
     numBytes = indexPtr->byteIndex;
     charIndex = 0;
-    for (segPtr = indexPtr->linePtr->segPtr; ; segPtr = segPtr->nextPtr) {
-	if (numBytes <= segPtr->size) {
-	    break;
-	}
-	if (segPtr->typePtr == &tkTextCharType) {
-	    charIndex += Tcl_NumUtfChars(segPtr->body.chars, segPtr->size);
-	} else {
-	    charIndex += segPtr->size;
-	}
-	numBytes -= segPtr->size;
+    for (segPtr = indexPtr->linePtr->segPtr;; segPtr = segPtr->nextPtr) {
+        if (numBytes <= segPtr->size) {
+            break;
+        }
+        if (segPtr->typePtr == &tkTextCharType) {
+            charIndex += Tcl_NumUtfChars(segPtr->body.chars, segPtr->size);
+        } else {
+            charIndex += segPtr->size;
+        }
+        numBytes -= segPtr->size;
     }
     if (segPtr->typePtr == &tkTextCharType) {
-	charIndex += Tcl_NumUtfChars(segPtr->body.chars, numBytes);
+        charIndex += Tcl_NumUtfChars(segPtr->body.chars, numBytes);
     } else {
-	charIndex += numBytes;
+        charIndex += numBytes;
     }
-    sprintf(string, "%d.%d", TkBTreeLineIndex(indexPtr->linePtr) + 1,
-	    charIndex);
+    sprintf(string, "%d.%d", TkBTreeLineIndex(indexPtr->linePtr) + 1, charIndex);
 }
 
 /*
@@ -584,27 +568,26 @@ TkTextPrintIndex(CONST TkTextIndex * indexPtr, char * string)
  *---------------------------------------------------------------------------
  */
 
-int
-TkTextIndexCmp(CONST TkTextIndex * index1Ptr, CONST TkTextIndex * index2Ptr)
+int TkTextIndexCmp(CONST TkTextIndex *index1Ptr, CONST TkTextIndex *index2Ptr)
 {
     int line1, line2;
 
     if (index1Ptr->linePtr == index2Ptr->linePtr) {
-	if (index1Ptr->byteIndex < index2Ptr->byteIndex) {
-	    return -1;
-	} else if (index1Ptr->byteIndex > index2Ptr->byteIndex) {
-	    return 1;
-	} else {
-	    return 0;
-	}
+        if (index1Ptr->byteIndex < index2Ptr->byteIndex) {
+            return -1;
+        } else if (index1Ptr->byteIndex > index2Ptr->byteIndex) {
+            return 1;
+        } else {
+            return 0;
+        }
     }
     line1 = TkBTreeLineIndex(index1Ptr->linePtr);
     line2 = TkBTreeLineIndex(index2Ptr->linePtr);
     if (line1 < line2) {
-	return -1;
+        return -1;
     }
     if (line1 > line2) {
-	return 1;
+        return 1;
     }
     return 0;
 }
@@ -629,8 +612,7 @@ TkTextIndexCmp(CONST TkTextIndex * index1Ptr, CONST TkTextIndex * index2Ptr)
  *---------------------------------------------------------------------------
  */
 
-static CONST char *
-ForwBack(CONST char * string, TkTextIndex * indexPtr)
+static CONST char *ForwBack(CONST char *string, TkTextIndex *indexPtr)
 {
     register CONST char *p, *units;
     char *end;
@@ -641,17 +623,17 @@ ForwBack(CONST char * string, TkTextIndex * indexPtr)
      * Get the count (how many units forward or backward).
      */
 
-    p = string+1;
+    p = string + 1;
     while (isspace(UCHAR(*p))) {
-	p++;
+        p++;
     }
     count = strtol(p, &end, 0);
     if (end == p) {
-	return NULL;
+        return NULL;
     }
     p = end;
     while (isspace(UCHAR(*p))) {
-	p++;
+        p++;
     }
 
     /*
@@ -662,34 +644,34 @@ ForwBack(CONST char * string, TkTextIndex * indexPtr)
 
     units = p;
     while ((*p != '\0') && !isspace(UCHAR(*p)) && (*p != '+') && (*p != '-')) {
-	p++;
+        p++;
     }
     length = p - units;
     if ((*units == 'c') && (strncmp(units, "chars", length) == 0)) {
-	if (*string == '+') {
-	    TkTextIndexForwChars(indexPtr, count, indexPtr);
-	} else {
-	    TkTextIndexBackChars(indexPtr, count, indexPtr);
-	}
+        if (*string == '+') {
+            TkTextIndexForwChars(indexPtr, count, indexPtr);
+        } else {
+            TkTextIndexBackChars(indexPtr, count, indexPtr);
+        }
     } else if ((*units == 'l') && (strncmp(units, "lines", length) == 0)) {
-	lineIndex = TkBTreeLineIndex(indexPtr->linePtr);
-	if (*string == '+') {
-	    lineIndex += count;
-	} else {
-	    lineIndex -= count;
+        lineIndex = TkBTreeLineIndex(indexPtr->linePtr);
+        if (*string == '+') {
+            lineIndex += count;
+        } else {
+            lineIndex -= count;
 
-	    /*
+            /*
 	     * The check below retains the character position, even
 	     * if the line runs off the start of the file.  Without
 	     * it, the character position will get reset to 0 by
 	     * TkTextMakeIndex.
 	     */
 
-	    if (lineIndex < 0) {
-		lineIndex = 0;
-	    }
-	}
-	/*
+            if (lineIndex < 0) {
+                lineIndex = 0;
+            }
+        }
+        /*
 	 * This doesn't work quite right if using a proportional font or
 	 * UTF-8 characters with varying numbers of bytes.  The cursor will
 	 * bop around, keeping a constant number of bytes (not characters)
@@ -700,10 +682,9 @@ ForwBack(CONST char * string, TkTextIndex * indexPtr)
 	 * new line.
 	 */
 
-	TkTextMakeByteIndex(indexPtr->tree, lineIndex, indexPtr->byteIndex,
-		indexPtr);
+        TkTextMakeByteIndex(indexPtr->tree, lineIndex, indexPtr->byteIndex, indexPtr);
     } else {
-	return NULL;
+        return NULL;
     }
     return p;
 }
@@ -727,46 +708,44 @@ ForwBack(CONST char * string, TkTextIndex * indexPtr)
  *---------------------------------------------------------------------------
  */
 
-void
-TkTextIndexForwBytes(CONST TkTextIndex * srcPtr, int byteCount, TkTextIndex * dstPtr)
+void TkTextIndexForwBytes(CONST TkTextIndex *srcPtr, int byteCount, TkTextIndex *dstPtr)
 {
     TkTextLine *linePtr;
     TkTextSegment *segPtr;
     int lineLength;
 
     if (byteCount < 0) {
-	TkTextIndexBackBytes(srcPtr, -byteCount, dstPtr);
-	return;
+        TkTextIndexBackBytes(srcPtr, -byteCount, dstPtr);
+        return;
     }
 
     *dstPtr = *srcPtr;
     dstPtr->byteIndex += byteCount;
     while (1) {
-	/*
+        /*
 	 * Compute the length of the current line.
 	 */
 
-	lineLength = 0;
-	for (segPtr = dstPtr->linePtr->segPtr; segPtr != NULL;
-		segPtr = segPtr->nextPtr) {
-	    lineLength += segPtr->size;
-	}
+        lineLength = 0;
+        for (segPtr = dstPtr->linePtr->segPtr; segPtr != NULL; segPtr = segPtr->nextPtr) {
+            lineLength += segPtr->size;
+        }
 
-	/*
+        /*
 	 * If the new index is in the same line then we're done.
 	 * Otherwise go on to the next line.
 	 */
 
-	if (dstPtr->byteIndex < lineLength) {
-	    return;
-	}
-	dstPtr->byteIndex -= lineLength;
-	linePtr = TkBTreeNextLine(dstPtr->linePtr);
-	if (linePtr == NULL) {
-	    dstPtr->byteIndex = lineLength - 1;
-	    return;
-	}
-	dstPtr->linePtr = linePtr;
+        if (dstPtr->byteIndex < lineLength) {
+            return;
+        }
+        dstPtr->byteIndex -= lineLength;
+        linePtr = TkBTreeNextLine(dstPtr->linePtr);
+        if (linePtr == NULL) {
+            dstPtr->byteIndex = lineLength - 1;
+            return;
+        }
+        dstPtr->linePtr = linePtr;
     }
 }
 
@@ -789,8 +768,7 @@ TkTextIndexForwBytes(CONST TkTextIndex * srcPtr, int byteCount, TkTextIndex * ds
  *---------------------------------------------------------------------------
  */
 
-void
-TkTextIndexForwChars(CONST TkTextIndex * srcPtr, int charCount, TkTextIndex * dstPtr)
+void TkTextIndexForwChars(CONST TkTextIndex *srcPtr, int charCount, TkTextIndex *dstPtr)
 {
     TkTextLine *linePtr;
     TkTextSegment *segPtr;
@@ -799,8 +777,8 @@ TkTextIndexForwChars(CONST TkTextIndex * srcPtr, int charCount, TkTextIndex * ds
     Tcl_UniChar ch;
 
     if (charCount < 0) {
-	TkTextIndexBackChars(srcPtr, -charCount, dstPtr);
-	return;
+        TkTextIndexBackChars(srcPtr, -charCount, dstPtr);
+        return;
     }
 
     *dstPtr = *srcPtr;
@@ -812,47 +790,47 @@ TkTextIndexForwChars(CONST TkTextIndex * srcPtr, int charCount, TkTextIndex * ds
 
     segPtr = TkTextIndexToSeg(dstPtr, &byteOffset);
     while (1) {
-	/*
+        /*
 	 * Go through each segment in line looking for specified character
 	 * index.
 	 */
 
-	for ( ; segPtr != NULL; segPtr = segPtr->nextPtr) {
-	    if (segPtr->typePtr == &tkTextCharType) {
-		start = segPtr->body.chars + byteOffset;
-		end = segPtr->body.chars + segPtr->size;
-		for (p = start; p < end; p += Tcl_UtfToUniChar(p, &ch)) {
-		    if (charCount == 0) {
-			dstPtr->byteIndex += (p - start);
-			return;
-		    }
-		    charCount--;
-		}
-	    } else {
-		if (charCount < segPtr->size - byteOffset) {
-		    dstPtr->byteIndex += charCount;
-		    return;
-		}
-		charCount -= segPtr->size - byteOffset;
-	    }
-	    dstPtr->byteIndex += segPtr->size - byteOffset;
-	    byteOffset = 0;
-	}
+        for (; segPtr != NULL; segPtr = segPtr->nextPtr) {
+            if (segPtr->typePtr == &tkTextCharType) {
+                start = segPtr->body.chars + byteOffset;
+                end = segPtr->body.chars + segPtr->size;
+                for (p = start; p < end; p += Tcl_UtfToUniChar(p, &ch)) {
+                    if (charCount == 0) {
+                        dstPtr->byteIndex += (p - start);
+                        return;
+                    }
+                    charCount--;
+                }
+            } else {
+                if (charCount < segPtr->size - byteOffset) {
+                    dstPtr->byteIndex += charCount;
+                    return;
+                }
+                charCount -= segPtr->size - byteOffset;
+            }
+            dstPtr->byteIndex += segPtr->size - byteOffset;
+            byteOffset = 0;
+        }
 
-	/*
+        /*
 	 * Go to the next line.  If we are at the end of the text item,
 	 * back up one byte (for the terminal '\n' character) and return
 	 * that index.
 	 */
 
-	linePtr = TkBTreeNextLine(dstPtr->linePtr);
-	if (linePtr == NULL) {
-	    dstPtr->byteIndex -= sizeof(char);
-	    return;
-	}
-	dstPtr->linePtr = linePtr;
-	dstPtr->byteIndex = 0;
-	segPtr = dstPtr->linePtr->segPtr;
+        linePtr = TkBTreeNextLine(dstPtr->linePtr);
+        if (linePtr == NULL) {
+            dstPtr->byteIndex -= sizeof(char);
+            return;
+        }
+        dstPtr->linePtr = linePtr;
+        dstPtr->byteIndex = 0;
+        segPtr = dstPtr->linePtr->segPtr;
     }
 }
 
@@ -875,44 +853,42 @@ TkTextIndexForwChars(CONST TkTextIndex * srcPtr, int charCount, TkTextIndex * ds
  *---------------------------------------------------------------------------
  */
 
-void
-TkTextIndexBackBytes(CONST TkTextIndex * srcPtr, int byteCount, TkTextIndex * dstPtr)
+void TkTextIndexBackBytes(CONST TkTextIndex *srcPtr, int byteCount, TkTextIndex *dstPtr)
 {
     TkTextSegment *segPtr;
     int lineIndex;
 
     if (byteCount < 0) {
-	TkTextIndexForwBytes(srcPtr, -byteCount, dstPtr);
-	return;
+        TkTextIndexForwBytes(srcPtr, -byteCount, dstPtr);
+        return;
     }
 
     *dstPtr = *srcPtr;
     dstPtr->byteIndex -= byteCount;
     lineIndex = -1;
     while (dstPtr->byteIndex < 0) {
-	/*
+        /*
 	 * Move back one line in the text.  If we run off the beginning
 	 * of the file then just return the first character in the text.
 	 */
 
-	if (lineIndex < 0) {
-	    lineIndex = TkBTreeLineIndex(dstPtr->linePtr);
-	}
-	if (lineIndex == 0) {
-	    dstPtr->byteIndex = 0;
-	    return;
-	}
-	lineIndex--;
-	dstPtr->linePtr = TkBTreeFindLine(dstPtr->tree, lineIndex);
+        if (lineIndex < 0) {
+            lineIndex = TkBTreeLineIndex(dstPtr->linePtr);
+        }
+        if (lineIndex == 0) {
+            dstPtr->byteIndex = 0;
+            return;
+        }
+        lineIndex--;
+        dstPtr->linePtr = TkBTreeFindLine(dstPtr->tree, lineIndex);
 
-	/*
+        /*
 	 * Compute the length of the line and add that to dstPtr->charIndex.
 	 */
 
-	for (segPtr = dstPtr->linePtr->segPtr; segPtr != NULL;
-		segPtr = segPtr->nextPtr) {
-	    dstPtr->byteIndex += segPtr->size;
-	}
+        for (segPtr = dstPtr->linePtr->segPtr; segPtr != NULL; segPtr = segPtr->nextPtr) {
+            dstPtr->byteIndex += segPtr->size;
+        }
     }
 }
 
@@ -935,16 +911,15 @@ TkTextIndexBackBytes(CONST TkTextIndex * srcPtr, int byteCount, TkTextIndex * ds
  *---------------------------------------------------------------------------
  */
 
-void
-TkTextIndexBackChars(CONST TkTextIndex * srcPtr, int charCount, TkTextIndex * dstPtr)
+void TkTextIndexBackChars(CONST TkTextIndex *srcPtr, int charCount, TkTextIndex *dstPtr)
 {
     TkTextSegment *segPtr, *oldPtr;
     int lineIndex, segSize;
     CONST char *p, *start, *end;
 
     if (charCount <= 0) {
-	TkTextIndexForwChars(srcPtr, -charCount, dstPtr);
-	return;
+        TkTextIndexForwChars(srcPtr, -charCount, dstPtr);
+        return;
     }
 
     *dstPtr = *srcPtr;
@@ -957,74 +932,74 @@ TkTextIndexBackChars(CONST TkTextIndex * srcPtr, int charCount, TkTextIndex * ds
     lineIndex = -1;
 
     segSize = dstPtr->byteIndex;
-    for (segPtr = dstPtr->linePtr->segPtr; ; segPtr = segPtr->nextPtr) {
-	if (segSize <= segPtr->size) {
-	    break;
-	}
-	segSize -= segPtr->size;
+    for (segPtr = dstPtr->linePtr->segPtr;; segPtr = segPtr->nextPtr) {
+        if (segSize <= segPtr->size) {
+            break;
+        }
+        segSize -= segPtr->size;
     }
     while (1) {
-	if (segPtr->typePtr == &tkTextCharType) {
-	    start = segPtr->body.chars;
-	    end = segPtr->body.chars + segSize;
-	    for (p = end; ; p = Tcl_UtfPrev(p, start)) {
-		if (charCount == 0) {
-		    dstPtr->byteIndex -= (end - p);
-		    return;
-		}
-		if (p == start) {
-		    break;
-		}
-		charCount--;
-	    }
-	} else {
-	    if (charCount <= segSize) {
-		dstPtr->byteIndex -= charCount;
-		return;
-	    }
-	    charCount -= segSize;
-	}
-	dstPtr->byteIndex -= segSize;
+        if (segPtr->typePtr == &tkTextCharType) {
+            start = segPtr->body.chars;
+            end = segPtr->body.chars + segSize;
+            for (p = end;; p = Tcl_UtfPrev(p, start)) {
+                if (charCount == 0) {
+                    dstPtr->byteIndex -= (end - p);
+                    return;
+                }
+                if (p == start) {
+                    break;
+                }
+                charCount--;
+            }
+        } else {
+            if (charCount <= segSize) {
+                dstPtr->byteIndex -= charCount;
+                return;
+            }
+            charCount -= segSize;
+        }
+        dstPtr->byteIndex -= segSize;
 
-	/*
+        /*
 	 * Move back into previous segment.
 	 */
 
-	oldPtr = segPtr;
-	segPtr = dstPtr->linePtr->segPtr;
-	if (segPtr != oldPtr) {
-	    for ( ; segPtr->nextPtr != oldPtr; segPtr = segPtr->nextPtr) {
-		/* Empty body. */
-	    }
-	    segSize = segPtr->size;
-	    continue;
-	}
+        oldPtr = segPtr;
+        segPtr = dstPtr->linePtr->segPtr;
+        if (segPtr != oldPtr) {
+            for (; segPtr->nextPtr != oldPtr; segPtr = segPtr->nextPtr) {
+                /* Empty body. */
+            }
+            segSize = segPtr->size;
+            continue;
+        }
 
-	/*
+        /*
 	 * Move back to previous line.
 	 */
 
-	if (lineIndex < 0) {
-	    lineIndex = TkBTreeLineIndex(dstPtr->linePtr);
-	}
-	if (lineIndex == 0) {
-	    dstPtr->byteIndex = 0;
-	    return;
-	}
-	lineIndex--;
-	dstPtr->linePtr = TkBTreeFindLine(dstPtr->tree, lineIndex);
+        if (lineIndex < 0) {
+            lineIndex = TkBTreeLineIndex(dstPtr->linePtr);
+        }
+        if (lineIndex == 0) {
+            dstPtr->byteIndex = 0;
+            return;
+        }
+        lineIndex--;
+        dstPtr->linePtr = TkBTreeFindLine(dstPtr->tree, lineIndex);
 
-	/*
+        /*
 	 * Compute the length of the line and add that to dstPtr->byteIndex.
 	 */
 
-	oldPtr = dstPtr->linePtr->segPtr;
-	for (segPtr = oldPtr; segPtr != NULL; segPtr = segPtr->nextPtr) {
-	    dstPtr->byteIndex += segPtr->size;
-	    oldPtr = segPtr;
-	}
-	segPtr = oldPtr;
-	segSize = segPtr->size;
+        oldPtr = dstPtr->linePtr->segPtr;
+        for (segPtr = oldPtr; segPtr != NULL; segPtr = segPtr->nextPtr) {
+            dstPtr->byteIndex += segPtr->size;
+            oldPtr = segPtr;
+        }
+        segPtr = oldPtr;
+        segSize = segPtr->size;
     }
 }
 
@@ -1048,8 +1023,7 @@ TkTextIndexBackChars(CONST TkTextIndex * srcPtr, int charCount, TkTextIndex * ds
  *----------------------------------------------------------------------
  */
 
-static CONST char *
-StartEnd(CONST char * string, TkTextIndex * indexPtr)
+static CONST char *StartEnd(CONST char *string, TkTextIndex *indexPtr)
 {
     CONST char *p;
     int offset;
@@ -1061,98 +1035,92 @@ StartEnd(CONST char * string, TkTextIndex * indexPtr)
      */
 
     for (p = string; isalnum(UCHAR(*p)); p++) {
-	/* Empty loop body. */
+        /* Empty loop body. */
     }
-    length = p-string;
-    if ((*string == 'l') && (strncmp(string, "lineend", length) == 0)
-	    && (length >= 5)) {
-	indexPtr->byteIndex = 0;
-	for (segPtr = indexPtr->linePtr->segPtr; segPtr != NULL;
-		segPtr = segPtr->nextPtr) {
-	    indexPtr->byteIndex += segPtr->size;
-	}
-	indexPtr->byteIndex -= sizeof(char);
-    } else if ((*string == 'l') && (strncmp(string, "linestart", length) == 0)
-	    && (length >= 5)) {
-	indexPtr->byteIndex = 0;
-    } else if ((*string == 'w') && (strncmp(string, "wordend", length) == 0)
-	    && (length >= 5)) {
-	int firstChar = 1;
+    length = p - string;
+    if ((*string == 'l') && (strncmp(string, "lineend", length) == 0) && (length >= 5)) {
+        indexPtr->byteIndex = 0;
+        for (segPtr = indexPtr->linePtr->segPtr; segPtr != NULL; segPtr = segPtr->nextPtr) {
+            indexPtr->byteIndex += segPtr->size;
+        }
+        indexPtr->byteIndex -= sizeof(char);
+    } else if ((*string == 'l') && (strncmp(string, "linestart", length) == 0) && (length >= 5)) {
+        indexPtr->byteIndex = 0;
+    } else if ((*string == 'w') && (strncmp(string, "wordend", length) == 0) && (length >= 5)) {
+        int firstChar = 1;
 
-	/*
+        /*
 	 * If the current character isn't part of a word then just move
 	 * forward one character.  Otherwise move forward until finding
 	 * a character that isn't part of a word and stop there.
 	 */
 
-	segPtr = TkTextIndexToSeg(indexPtr, &offset);
-	while (1) {
-	    int chSize = 1;
+        segPtr = TkTextIndexToSeg(indexPtr, &offset);
+        while (1) {
+            int chSize = 1;
 
-	    if (segPtr->typePtr == &tkTextCharType) {
-		Tcl_UniChar ch;
+            if (segPtr->typePtr == &tkTextCharType) {
+                Tcl_UniChar ch;
 
-		chSize = Tcl_UtfToUniChar(segPtr->body.chars + offset, &ch);
-		if (!Tcl_UniCharIsWordChar(ch)) {
-		    break;
-		}
-		firstChar = 0;
-	    }
-	    offset += chSize;
-	    indexPtr->byteIndex += chSize;
-	    if (offset >= segPtr->size) {
-		segPtr = TkTextIndexToSeg(indexPtr, &offset);
-	    }
-	}
-	if (firstChar) {
-	    TkTextIndexForwChars(indexPtr, 1, indexPtr);
-	}
-    } else if ((*string == 'w') && (strncmp(string, "wordstart", length) == 0)
-	    && (length >= 5)) {
-	int firstChar = 1;
+                chSize = Tcl_UtfToUniChar(segPtr->body.chars + offset, &ch);
+                if (!Tcl_UniCharIsWordChar(ch)) {
+                    break;
+                }
+                firstChar = 0;
+            }
+            offset += chSize;
+            indexPtr->byteIndex += chSize;
+            if (offset >= segPtr->size) {
+                segPtr = TkTextIndexToSeg(indexPtr, &offset);
+            }
+        }
+        if (firstChar) {
+            TkTextIndexForwChars(indexPtr, 1, indexPtr);
+        }
+    } else if ((*string == 'w') && (strncmp(string, "wordstart", length) == 0) && (length >= 5)) {
+        int firstChar = 1;
 
-	/*
+        /*
 	 * Starting with the current character, look for one that's not
 	 * part of a word and keep moving backward until you find one.
 	 * Then if the character found wasn't the first one, move forward
 	 * again one position.
 	 */
 
-	segPtr = TkTextIndexToSeg(indexPtr, &offset);
-	while (1) {
-	    int chSize = 1;
+        segPtr = TkTextIndexToSeg(indexPtr, &offset);
+        while (1) {
+            int chSize = 1;
 
-	    if (segPtr->typePtr == &tkTextCharType) {
-		Tcl_UniChar ch;
+            if (segPtr->typePtr == &tkTextCharType) {
+                Tcl_UniChar ch;
 
-		Tcl_UtfToUniChar(segPtr->body.chars + offset, &ch);
-		if (!Tcl_UniCharIsWordChar(ch)) {
-		    break;
-		}
-		if (offset > 0) {
-		    chSize = (segPtr->body.chars + offset
-			    - Tcl_UtfPrev(segPtr->body.chars + offset,
-			    segPtr->body.chars));
-		}
-		firstChar = 0;
-	    } else {
-	    }
-	    offset -= chSize;
-	    indexPtr->byteIndex -= chSize;
-	    if (offset < 0) {
-		if (indexPtr->byteIndex < 0) {
-		    indexPtr->byteIndex = 0;
-		    goto done;
-		}
-		segPtr = TkTextIndexToSeg(indexPtr, &offset);
-	    }
-	}
-	if (!firstChar) {
-	    TkTextIndexForwChars(indexPtr, 1, indexPtr);
-	}
+                Tcl_UtfToUniChar(segPtr->body.chars + offset, &ch);
+                if (!Tcl_UniCharIsWordChar(ch)) {
+                    break;
+                }
+                if (offset > 0) {
+                    chSize = (segPtr->body.chars + offset -
+                              Tcl_UtfPrev(segPtr->body.chars + offset, segPtr->body.chars));
+                }
+                firstChar = 0;
+            } else {
+            }
+            offset -= chSize;
+            indexPtr->byteIndex -= chSize;
+            if (offset < 0) {
+                if (indexPtr->byteIndex < 0) {
+                    indexPtr->byteIndex = 0;
+                    goto done;
+                }
+                segPtr = TkTextIndexToSeg(indexPtr, &offset);
+            }
+        }
+        if (!firstChar) {
+            TkTextIndexForwChars(indexPtr, 1, indexPtr);
+        }
     } else {
-	return NULL;
+        return NULL;
     }
-    done:
+done:
     return p;
 }

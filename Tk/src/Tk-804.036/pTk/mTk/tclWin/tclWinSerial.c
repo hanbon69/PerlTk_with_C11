@@ -39,27 +39,26 @@ TCL_DECLARE_MUTEX(serialMutex)
  * Bit masks used in the flags field of the SerialInfo structure below.
  */
 
-#define SERIAL_PENDING  (1<<0)  /* Message is pending in the queue. */
-#define SERIAL_ASYNC    (1<<1)  /* Channel is non-blocking. */
+#define SERIAL_PENDING (1 << 0) /* Message is pending in the queue. */
+#define SERIAL_ASYNC (1 << 1)   /* Channel is non-blocking. */
 
 /*
  * Bit masks used in the sharedFlags field of the SerialInfo structure below.
  */
 
-#define SERIAL_EOF      (1<<2)  /* Serial has reached EOF. */
-#define SERIAL_ERROR    (1<<4)
+#define SERIAL_EOF (1 << 2) /* Serial has reached EOF. */
+#define SERIAL_ERROR (1 << 4)
 
 /*
  * Default time to block between checking status on the serial port.
  */
-#define SERIAL_DEFAULT_BLOCKTIME    10  /* 10 msec */
+#define SERIAL_DEFAULT_BLOCKTIME 10 /* 10 msec */
 
 /*
  * Define Win32 read/write error masks returned by ClearCommError()
  */
-#define SERIAL_READ_ERRORS      ( CE_RXOVER | CE_OVERRUN | CE_RXPARITY \
-                                | CE_FRAME  | CE_BREAK )
-#define SERIAL_WRITE_ERRORS     ( CE_TXFULL | CE_PTO )
+#define SERIAL_READ_ERRORS (CE_RXOVER | CE_OVERRUN | CE_RXPARITY | CE_FRAME | CE_BREAK)
+#define SERIAL_WRITE_ERRORS (CE_TXFULL | CE_PTO)
 
 /*
  * This structure describes per-instance data for a serial based channel.
@@ -79,48 +78,48 @@ typedef struct SerialInfo {
     int readable;               /* flag that the channel is readable */
     int writable;               /* flag that the channel is writable */
     int blockTime;              /* max. blocktime in msec */
-    unsigned int lastEventTime;	/* Time in milliseconds since last readable event */
-				/* Next readable event only after blockTime */
-    DWORD error;                /* pending error code returned by
+    unsigned int lastEventTime; /* Time in milliseconds since last readable event */
+    /* Next readable event only after blockTime */
+    DWORD error;       /* pending error code returned by
                                  * ClearCommError() */
-    DWORD lastError;            /* last error code, can be fetched with
+    DWORD lastError;   /* last error code, can be fetched with
                                  * fconfigure chan -lasterror */
-    DWORD sysBufRead;           /* Win32 system buffer size for read ops,
+    DWORD sysBufRead;  /* Win32 system buffer size for read ops,
                                  * default=4096 */
-    DWORD sysBufWrite;          /* Win32 system buffer size for write ops,
+    DWORD sysBufWrite; /* Win32 system buffer size for write ops,
                                  * default=4096 */
 
-    Tcl_ThreadId threadId;      /* Thread to which events should be reported.
+    Tcl_ThreadId threadId;    /* Thread to which events should be reported.
                                  * This value is used by the reader/writer
                                  * threads. */
-    OVERLAPPED osRead;          /* OVERLAPPED structure for read operations */
-    OVERLAPPED osWrite;         /* OVERLAPPED structure for write operations */
-    HANDLE writeThread;         /* Handle to writer thread. */
-    CRITICAL_SECTION csWrite;   /* Writer thread synchronisation */
-    HANDLE evWritable;          /* Manual-reset event to signal when the
+    OVERLAPPED osRead;        /* OVERLAPPED structure for read operations */
+    OVERLAPPED osWrite;       /* OVERLAPPED structure for write operations */
+    HANDLE writeThread;       /* Handle to writer thread. */
+    CRITICAL_SECTION csWrite; /* Writer thread synchronisation */
+    HANDLE evWritable;        /* Manual-reset event to signal when the
                                  * writer thread has finished waiting for
                                  * the current buffer to be written. */
-    HANDLE evStartWriter;       /* Auto-reset event used by the main thread to
+    HANDLE evStartWriter;     /* Auto-reset event used by the main thread to
                                  * signal when the writer thread should attempt
                                  * to write to the serial. */
-    HANDLE evStopWriter;	/* Auto-reset event used by the main thread to
+    HANDLE evStopWriter;      /* Auto-reset event used by the main thread to
                                  * signal when the writer thread should close.
 				 */
-    DWORD writeError;           /* An error caused by the last background
+    DWORD writeError;         /* An error caused by the last background
                                  * write.  Set to 0 if no error has been
                                  * detected.  This word is shared with the
                                  * writer thread so access must be
                                  * synchronized with the evWritable object.
                                  */
-    char *writeBuf;             /* Current background output buffer.
+    char *writeBuf;           /* Current background output buffer.
                                  * Access is synchronized with the evWritable
                                  * object. */
-    int writeBufLen;            /* Size of write buffer.  Access is
+    int writeBufLen;          /* Size of write buffer.  Access is
                                  * synchronized with the evWritable
                                  * object. */
-    int toWrite;                /* Current amount to be written.  Access is
+    int toWrite;              /* Current amount to be written.  Access is
                                  * synchronized with the evWritable object. */
-    int writeQueue;             /* Number of bytes pending in output queue.
+    int writeQueue;           /* Number of bytes pending in output queue.
                                  * Offset to DCB.cbInQue.
                                  * Used to query [fconfigure -queue] */
 } SerialInfo;
@@ -142,9 +141,9 @@ static Tcl_ThreadDataKey dataKey;
  */
 
 typedef struct SerialEvent {
-    Tcl_Event header;       /* Information that is standard for
+    Tcl_Event header;    /* Information that is standard for
                              * all events. */
-    SerialInfo *infoPtr;    /* Pointer to serial info structure.  Note
+    SerialInfo *infoPtr; /* Pointer to serial info structure.  Note
                              * that we still have to verify that the
                              * serial exists before dereferencing this
                              * pointer. */
@@ -155,40 +154,34 @@ typedef struct SerialEvent {
  */
 
 static COMMTIMEOUTS no_timeout = {
-    0,               /* ReadIntervalTimeout */
-    0,               /* ReadTotalTimeoutMultiplier */
-    0,               /* ReadTotalTimeoutConstant */
-    0,               /* WriteTotalTimeoutMultiplier */
-    0,               /* WriteTotalTimeoutConstant */
+    0, /* ReadIntervalTimeout */
+    0, /* ReadTotalTimeoutMultiplier */
+    0, /* ReadTotalTimeoutConstant */
+    0, /* WriteTotalTimeoutMultiplier */
+    0, /* WriteTotalTimeoutConstant */
 };
 
 /*
  * Declarations for functions used only in this file.
  */
 
-static int      SerialBlockProc(ClientData instanceData, int mode);
-static void     SerialCheckProc(ClientData clientData, int flags);
-static int      SerialCloseProc(ClientData instanceData,
-                Tcl_Interp *interp);
-static int      SerialEventProc(Tcl_Event *evPtr, int flags);
-static void     SerialExitHandler(ClientData clientData);
-static int      SerialGetHandleProc(ClientData instanceData,
-                int direction, ClientData *handlePtr);
+static int SerialBlockProc(ClientData instanceData, int mode);
+static void SerialCheckProc(ClientData clientData, int flags);
+static int SerialCloseProc(ClientData instanceData, Tcl_Interp *interp);
+static int SerialEventProc(Tcl_Event *evPtr, int flags);
+static void SerialExitHandler(ClientData clientData);
+static int SerialGetHandleProc(ClientData instanceData, int direction, ClientData *handlePtr);
 static ThreadSpecificData *SerialInit(void);
-static int      SerialInputProc(ClientData instanceData, char *buf,
-                int toRead, int *errorCode);
-static int      SerialOutputProc(ClientData instanceData, CONST char *buf,
-                int toWrite, int *errorCode);
-static void     SerialSetupProc(ClientData clientData, int flags);
-static void     SerialWatchProc(ClientData instanceData, int mask);
-static void     ProcExitHandler(ClientData clientData);
-static int       SerialGetOptionProc _ANSI_ARGS_((ClientData instanceData,
-                Tcl_Interp *interp, CONST char *optionName,
-                Tcl_DString *dsPtr));
-static int       SerialSetOptionProc _ANSI_ARGS_((ClientData instanceData,
-                Tcl_Interp *interp, CONST char *optionName,
-                CONST char *value));
-static DWORD WINAPI     SerialWriterThread(LPVOID arg);
+static int SerialInputProc(ClientData instanceData, char *buf, int toRead, int *errorCode);
+static int SerialOutputProc(ClientData instanceData, CONST char *buf, int toWrite, int *errorCode);
+static void SerialSetupProc(ClientData clientData, int flags);
+static void SerialWatchProc(ClientData instanceData, int mask);
+static void ProcExitHandler(ClientData clientData);
+static int SerialGetOptionProc _ANSI_ARGS_((ClientData instanceData, Tcl_Interp *interp,
+                                            CONST char *optionName, Tcl_DString *dsPtr));
+static int SerialSetOptionProc _ANSI_ARGS_((ClientData instanceData, Tcl_Interp *interp,
+                                            CONST char *optionName, CONST char *value));
+static DWORD WINAPI SerialWriterThread(LPVOID arg);
 
 /*
  * This structure describes the channel type structure for command serial
@@ -196,20 +189,20 @@ static DWORD WINAPI     SerialWriterThread(LPVOID arg);
  */
 
 static Tcl_ChannelType serialChannelType = {
-    "serial",                   /* Type name. */
-    TCL_CHANNEL_VERSION_2,      /* v2 channel */
-    SerialCloseProc,            /* Close proc. */
-    SerialInputProc,            /* Input proc. */
-    SerialOutputProc,           /* Output proc. */
-    NULL,                       /* Seek proc. */
-    SerialSetOptionProc,        /* Set option proc. */
-    SerialGetOptionProc,        /* Get option proc. */
-    SerialWatchProc,            /* Set up notifier to watch the channel. */
-    SerialGetHandleProc,        /* Get an OS handle from channel. */
-    NULL,                       /* close2proc. */
-    SerialBlockProc,            /* Set blocking or non-blocking mode.*/
-    NULL,                       /* flush proc. */
-    NULL,                       /* handler proc. */
+    "serial",              /* Type name. */
+    TCL_CHANNEL_VERSION_2, /* v2 channel */
+    SerialCloseProc,       /* Close proc. */
+    SerialInputProc,       /* Input proc. */
+    SerialOutputProc,      /* Output proc. */
+    NULL,                  /* Seek proc. */
+    SerialSetOptionProc,   /* Set option proc. */
+    SerialGetOptionProc,   /* Get option proc. */
+    SerialWatchProc,       /* Set up notifier to watch the channel. */
+    SerialGetHandleProc,   /* Get an OS handle from channel. */
+    NULL,                  /* close2proc. */
+    SerialBlockProc,       /* Set blocking or non-blocking mode.*/
+    NULL,                  /* flush proc. */
+    NULL,                  /* handler proc. */
 };
 
 /*
@@ -228,8 +221,7 @@ static Tcl_ChannelType serialChannelType = {
  *----------------------------------------------------------------------
  */
 
-static ThreadSpecificData *
-SerialInit()
+static ThreadSpecificData *SerialInit()
 {
     ThreadSpecificData *tsdPtr;
 
@@ -274,9 +266,7 @@ SerialInit()
  *----------------------------------------------------------------------
  */
 
-static void
-SerialExitHandler(
-    ClientData clientData)  /* Old window proc */
+static void SerialExitHandler(ClientData clientData) /* Old window proc */
 {
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
     SerialInfo *infoPtr;
@@ -287,11 +277,8 @@ SerialExitHandler(
      * because it performs a blocking flush on all open channels.
      * Note that serial write operations may be blocked due to handshake.
      */
-    for (infoPtr = tsdPtr->firstSerialPtr; infoPtr != NULL;
-            infoPtr = infoPtr->nextPtr) {
-        PurgeComm(infoPtr->handle, PURGE_TXABORT | PURGE_RXABORT | PURGE_TXCLEAR
-            | PURGE_RXCLEAR);
-
+    for (infoPtr = tsdPtr->firstSerialPtr; infoPtr != NULL; infoPtr = infoPtr->nextPtr) {
+        PurgeComm(infoPtr->handle, PURGE_TXABORT | PURGE_RXABORT | PURGE_TXCLEAR | PURGE_RXCLEAR);
     }
     Tcl_DeleteEventSource(SerialSetupProc, SerialCheckProc, NULL);
 }
@@ -313,9 +300,7 @@ SerialExitHandler(
  *----------------------------------------------------------------------
  */
 
-static void
-ProcExitHandler(
-    ClientData clientData)  /* Old window proc */
+static void ProcExitHandler(ClientData clientData) /* Old window proc */
 {
     Tcl_MutexLock(&serialMutex);
     initialized = 0;
@@ -334,13 +319,11 @@ ProcExitHandler(
  *----------------------------------------------------------------------
  */
 
-static void
-SerialBlockTime(
-    int msec)          /* milli-seconds */
+static void SerialBlockTime(int msec) /* milli-seconds */
 {
     Tcl_Time blockTime;
 
-    blockTime.sec  =  msec / 1000;
+    blockTime.sec = msec / 1000;
     blockTime.usec = (msec % 1000) * 1000;
     Tcl_SetMaxBlockTime(&blockTime);
 }
@@ -357,9 +340,7 @@ SerialBlockTime(
  *----------------------------------------------------------------------
  */
 
-static unsigned int
-SerialGetMilliseconds(
-    void)
+static unsigned int SerialGetMilliseconds(void)
 {
     Tcl_Time time;
 
@@ -384,10 +365,8 @@ SerialGetMilliseconds(
  *----------------------------------------------------------------------
  */
 
-void
-SerialSetupProc(
-    ClientData data,    /* Not used. */
-    int flags)          /* Event flags as passed to Tcl_DoOneEvent. */
+void SerialSetupProc(ClientData data, /* Not used. */
+                     int flags)       /* Event flags as passed to Tcl_DoOneEvent. */
 {
     SerialInfo *infoPtr;
     int block = 1;
@@ -402,18 +381,16 @@ SerialSetupProc(
      * Look to see if any events handlers installed. If they are, do not block.
      */
 
-    for (infoPtr = tsdPtr->firstSerialPtr; infoPtr != NULL;
-            infoPtr = infoPtr->nextPtr) {
-
+    for (infoPtr = tsdPtr->firstSerialPtr; infoPtr != NULL; infoPtr = infoPtr->nextPtr) {
         if (infoPtr->watchMask & TCL_WRITABLE) {
             if (WaitForSingleObject(infoPtr->evWritable, 0) != WAIT_TIMEOUT) {
                 block = 0;
-                msec = min( msec, infoPtr->blockTime );
+                msec = min(msec, infoPtr->blockTime);
             }
         }
-        if( infoPtr->watchMask & TCL_READABLE ) {
+        if (infoPtr->watchMask & TCL_READABLE) {
             block = 0;
-            msec = min( msec, infoPtr->blockTime );
+            msec = min(msec, infoPtr->blockTime);
         }
     }
 
@@ -439,10 +416,8 @@ SerialSetupProc(
  *----------------------------------------------------------------------
  */
 
-static void
-SerialCheckProc(
-    ClientData data,    /* Not used. */
-    int flags)          /* Event flags as passed to Tcl_DoOneEvent. */
+static void SerialCheckProc(ClientData data, /* Not used. */
+                            int flags)       /* Event flags as passed to Tcl_DoOneEvent. */
 {
     SerialInfo *infoPtr;
     SerialEvent *evPtr;
@@ -460,8 +435,7 @@ SerialCheckProc(
      * queued.
      */
 
-    for (infoPtr = tsdPtr->firstSerialPtr; infoPtr != NULL;
-            infoPtr = infoPtr->nextPtr) {
+    for (infoPtr = tsdPtr->firstSerialPtr; infoPtr != NULL; infoPtr = infoPtr->nextPtr) {
         if (infoPtr->flags & SERIAL_PENDING) {
             continue;
         }
@@ -485,26 +459,25 @@ SerialCheckProc(
          * Window errors are ignored here
          */
 
-        if( infoPtr->watchMask & TCL_READABLE ) {
-            if( ClearCommError( infoPtr->handle, &infoPtr->error, &cStat ) ) {
+        if (infoPtr->watchMask & TCL_READABLE) {
+            if (ClearCommError(infoPtr->handle, &infoPtr->error, &cStat)) {
                 /*
                  * Look for characters already pending in windows queue.
                  * If they are, poll.
                  */
 
-                if( infoPtr->watchMask & TCL_READABLE ) {
+                if (infoPtr->watchMask & TCL_READABLE) {
                     /*
                      * force fileevent after serial read error
                      */
-                    if( (cStat.cbInQue > 0) ||
-                            (infoPtr->error & SERIAL_READ_ERRORS) ) {
+                    if ((cStat.cbInQue > 0) || (infoPtr->error & SERIAL_READ_ERRORS)) {
                         infoPtr->readable = 1;
-			time = SerialGetMilliseconds();
-			if ((unsigned int) (time - infoPtr->lastEventTime)
-				>= (unsigned int) infoPtr->blockTime) {
-			    needEvent = 1;
-			    infoPtr->lastEventTime = time;
-			}
+                        time = SerialGetMilliseconds();
+                        if ((unsigned int)(time - infoPtr->lastEventTime) >=
+                            (unsigned int)infoPtr->blockTime) {
+                            needEvent = 1;
+                            infoPtr->lastEventTime = time;
+                        }
                     }
                 }
             }
@@ -515,10 +488,10 @@ SerialCheckProc(
          */
         if (needEvent) {
             infoPtr->flags |= SERIAL_PENDING;
-            evPtr = (SerialEvent *) ckalloc(sizeof(SerialEvent));
+            evPtr = (SerialEvent *)ckalloc(sizeof(SerialEvent));
             evPtr->header.proc = SerialEventProc;
             evPtr->infoPtr = infoPtr;
-            Tcl_QueueEvent((Tcl_Event *) evPtr, TCL_QUEUE_TAIL);
+            Tcl_QueueEvent((Tcl_Event *)evPtr, TCL_QUEUE_TAIL);
         }
     }
 }
@@ -539,15 +512,13 @@ SerialCheckProc(
  *----------------------------------------------------------------------
  */
 
-static int
-SerialBlockProc(
-    ClientData instanceData,    /* Instance data for channel. */
-    int mode)                   /* TCL_MODE_BLOCKING or
+static int SerialBlockProc(ClientData instanceData, /* Instance data for channel. */
+                           int mode)                /* TCL_MODE_BLOCKING or
                                  * TCL_MODE_NONBLOCKING. */
 {
     int errorCode = 0;
 
-    SerialInfo *infoPtr = (SerialInfo *) instanceData;
+    SerialInfo *infoPtr = (SerialInfo *)instanceData;
 
     /*
      * Only serial READ can be switched between blocking & nonblocking
@@ -579,12 +550,10 @@ SerialBlockProc(
  *----------------------------------------------------------------------
  */
 
-static int
-SerialCloseProc(
-    ClientData instanceData,    /* Pointer to SerialInfo structure. */
-    Tcl_Interp *interp)         /* For error reporting. */
+static int SerialCloseProc(ClientData instanceData, /* Pointer to SerialInfo structure. */
+                           Tcl_Interp *interp)      /* For error reporting. */
 {
-    SerialInfo *serialPtr = (SerialInfo *) instanceData;
+    SerialInfo *serialPtr = (SerialInfo *)instanceData;
     int errorCode, result = 0;
     SerialInfo *infoPtr, **nextPtrPtr;
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
@@ -599,37 +568,35 @@ SerialCloseProc(
     serialPtr->validMask &= ~TCL_READABLE;
 
     if (serialPtr->validMask & TCL_WRITABLE) {
-
         /*
          * Generally we cannot wait for a pending write operation
          * because it may hang due to handshake
          *    WaitForSingleObject(serialPtr->evWritable, INFINITE);
          */
 
-	/*
+        /*
 	 * The thread may have already closed on it's own.  Check it's
 	 * exit code.
 	 */
 
-	GetExitCodeThread(serialPtr->writeThread, &exitCode);
+        GetExitCodeThread(serialPtr->writeThread, &exitCode);
 
-	if (exitCode == STILL_ACTIVE) {
-	    /*
+        if (exitCode == STILL_ACTIVE) {
+            /*
 	     * Set the stop event so that if the writer thread is
 	     * blocked in SerialWriterThread on WaitForMultipleEvents, it
 	     * will exit cleanly.
 	     */
 
-	    SetEvent(serialPtr->evStopWriter);
+            SetEvent(serialPtr->evStopWriter);
 
-	    /*
+            /*
 	     * Wait at most 20 milliseconds for the writer thread to
 	     * close.
 	     */
 
-	    if (WaitForSingleObject(serialPtr->writeThread, 20)
-		    == WAIT_TIMEOUT) {
-		/*
+            if (WaitForSingleObject(serialPtr->writeThread, 20) == WAIT_TIMEOUT) {
+                /*
 		 * Forcibly terminate the background thread as a last
 		 * resort.  Note that we need to guard against
 		 * terminating the thread while it is in the middle of
@@ -637,18 +604,18 @@ SerialCloseProc(
 		 * the notifier lock.
 		 */
 
-		Tcl_MutexLock(&serialMutex);
+                Tcl_MutexLock(&serialMutex);
 
-		/* BUG: this leaks memory */
-		TerminateThread(serialPtr->writeThread, 0);
+                /* BUG: this leaks memory */
+                TerminateThread(serialPtr->writeThread, 0);
 
-		Tcl_MutexUnlock(&serialMutex);
-	    }
-	}
+                Tcl_MutexUnlock(&serialMutex);
+            }
+        }
 
         CloseHandle(serialPtr->writeThread);
-	CloseHandle(serialPtr->osWrite.hEvent);
-	DeleteCriticalSection(&serialPtr->csWrite);
+        CloseHandle(serialPtr->osWrite.hEvent);
+        DeleteCriticalSection(&serialPtr->csWrite);
         CloseHandle(serialPtr->evWritable);
         CloseHandle(serialPtr->evStartWriter);
         CloseHandle(serialPtr->evStopWriter);
@@ -664,14 +631,13 @@ SerialCloseProc(
      * the stdio of another.
      */
 
-    if (!TclInThreadExit()
-	|| ((GetStdHandle(STD_INPUT_HANDLE) != serialPtr->handle)
-	&& (GetStdHandle(STD_OUTPUT_HANDLE) != serialPtr->handle)
-	&& (GetStdHandle(STD_ERROR_HANDLE) != serialPtr->handle))) {
-	    if (CloseHandle(serialPtr->handle) == FALSE) {
-		TclWinConvertError(GetLastError());
-		errorCode = errno;
-	    }
+    if (!TclInThreadExit() || ((GetStdHandle(STD_INPUT_HANDLE) != serialPtr->handle) &&
+                               (GetStdHandle(STD_OUTPUT_HANDLE) != serialPtr->handle) &&
+                               (GetStdHandle(STD_ERROR_HANDLE) != serialPtr->handle))) {
+        if (CloseHandle(serialPtr->handle) == FALSE) {
+            TclWinConvertError(GetLastError());
+            errorCode = errno;
+        }
     }
 
     serialPtr->watchMask &= serialPtr->validMask;
@@ -680,9 +646,8 @@ SerialCloseProc(
      * Remove the file from the list of watched files.
      */
 
-    for (nextPtrPtr = &(tsdPtr->firstSerialPtr), infoPtr = *nextPtrPtr;
-	    infoPtr != NULL;
-	    nextPtrPtr = &infoPtr->nextPtr, infoPtr = *nextPtrPtr) {
+    for (nextPtrPtr = &(tsdPtr->firstSerialPtr), infoPtr = *nextPtrPtr; infoPtr != NULL;
+         nextPtrPtr = &infoPtr->nextPtr, infoPtr = *nextPtrPtr) {
         if (infoPtr == (SerialInfo *)serialPtr) {
             *nextPtrPtr = infoPtr->nextPtr;
             break;
@@ -697,7 +662,7 @@ SerialCloseProc(
         ckfree(serialPtr->writeBuf);
         serialPtr->writeBuf = NULL;
     }
-    ckfree((char*) serialPtr);
+    ckfree((char *)serialPtr);
 
     if (errorCode == 0) {
         return result;
@@ -722,13 +687,11 @@ SerialCloseProc(
  *
  *----------------------------------------------------------------------
  */
-static int
-blockingRead(
-    SerialInfo *infoPtr,    /* Serial info structure */
-    LPVOID buf,             /* The input buffer pointer */
-    DWORD  bufSize,         /* The number of bytes to read */
-    LPDWORD  lpRead,        /* Returns number of bytes read */
-    LPOVERLAPPED osPtr )    /* OVERLAPPED structure */
+static int blockingRead(SerialInfo *infoPtr, /* Serial info structure */
+                        LPVOID buf,          /* The input buffer pointer */
+                        DWORD bufSize,       /* The number of bytes to read */
+                        LPDWORD lpRead,      /* Returns number of bytes read */
+                        LPOVERLAPPED osPtr)  /* OVERLAPPED structure */
 {
     /*
      *  Perform overlapped blocking read.
@@ -742,13 +705,13 @@ blockingRead(
      */
     osPtr->Offset = osPtr->OffsetHigh = 0;
     ResetEvent(osPtr->hEvent);
-    if (! ReadFile(infoPtr->handle, buf, bufSize, lpRead, osPtr) ) {
+    if (!ReadFile(infoPtr->handle, buf, bufSize, lpRead, osPtr)) {
         if (GetLastError() != ERROR_IO_PENDING) {
             /* ReadFile failed, but it isn't delayed. Report error. */
             return FALSE;
         } else {
             /* Read is pending, wait for completion, timeout ? */
-            if (! GetOverlappedResult(infoPtr->handle, osPtr, lpRead, TRUE) ) {
+            if (!GetOverlappedResult(infoPtr->handle, osPtr, lpRead, TRUE)) {
                 return FALSE;
             }
         }
@@ -775,13 +738,11 @@ blockingRead(
  *
  *----------------------------------------------------------------------
  */
-static int
-blockingWrite(
-    SerialInfo *infoPtr,    /* Serial info structure */
-    LPVOID  buf,            /* The output buffer pointer */
-    DWORD   bufSize,        /* The number of bytes to write */
-    LPDWORD lpWritten,      /* Returns number of bytes written */
-    LPOVERLAPPED osPtr )    /* OVERLAPPED structure */
+static int blockingWrite(SerialInfo *infoPtr, /* Serial info structure */
+                         LPVOID buf,          /* The output buffer pointer */
+                         DWORD bufSize,       /* The number of bytes to write */
+                         LPDWORD lpWritten,   /* Returns number of bytes written */
+                         LPOVERLAPPED osPtr)  /* OVERLAPPED structure */
 {
     int result;
     /*
@@ -797,19 +758,19 @@ blockingWrite(
 
     EnterCriticalSection(&infoPtr->csWrite);
     infoPtr->writeQueue -= bufSize;
-	/*
+    /*
 	* Set Offset to ZERO, otherwise NT4.0 may report an error
 	*/
-	osPtr->Offset = osPtr->OffsetHigh = 0;
+    osPtr->Offset = osPtr->OffsetHigh = 0;
     result = WriteFile(infoPtr->handle, buf, bufSize, lpWritten, osPtr);
     LeaveCriticalSection(&infoPtr->csWrite);
 
-    if (result == FALSE ) {
+    if (result == FALSE) {
         int err = GetLastError();
         switch (err) {
         case ERROR_IO_PENDING:
             /* Write is pending, wait for completion */
-            if (! GetOverlappedResult(infoPtr->handle, osPtr, lpWritten, TRUE) ) {
+            if (!GetOverlappedResult(infoPtr->handle, osPtr, lpWritten, TRUE)) {
                 return FALSE;
             }
             break;
@@ -848,15 +809,13 @@ blockingWrite(
  *
  *----------------------------------------------------------------------
  */
-static int
-SerialInputProc(
-    ClientData instanceData,    /* Serial state. */
-    char *buf,                  /* Where to store data read. */
-    int bufSize,                /* How much space is available
+static int SerialInputProc(ClientData instanceData, /* Serial state. */
+                           char *buf,               /* Where to store data read. */
+                           int bufSize,             /* How much space is available
                                  * in the buffer? */
-    int *errorCode)             /* Where to store error code. */
+                           int *errorCode)          /* Where to store error code. */
 {
-    SerialInfo *infoPtr = (SerialInfo *) instanceData;
+    SerialInfo *infoPtr = (SerialInfo *)instanceData;
     DWORD bytesRead = 0;
     COMSTAT cStat;
 
@@ -865,7 +824,7 @@ SerialInputProc(
     /*
      * Check if there is a CommError pending from SerialCheckProc
      */
-    if( infoPtr->error & SERIAL_READ_ERRORS ){
+    if (infoPtr->error & SERIAL_READ_ERRORS) {
         goto commError;
     }
 
@@ -874,23 +833,23 @@ SerialInputProc(
      * This is the mainly restored good old code from Tcl8.0
      */
 
-    if( ClearCommError( infoPtr->handle, &infoPtr->error, &cStat ) ) {
+    if (ClearCommError(infoPtr->handle, &infoPtr->error, &cStat)) {
         /*
          * Check for errors here, but not in the evSetup/Check procedures
          */
 
-        if( infoPtr->error & SERIAL_READ_ERRORS ) {
+        if (infoPtr->error & SERIAL_READ_ERRORS) {
             goto commError;
         }
-        if( infoPtr->flags & SERIAL_ASYNC ) {
+        if (infoPtr->flags & SERIAL_ASYNC) {
             /*
              * NON_BLOCKING mode:
              * Avoid blocking by reading more bytes than available
              * in input buffer
              */
 
-            if( cStat.cbInQue > 0 ) {
-                if( (DWORD) bufSize > cStat.cbInQue ) {
+            if (cStat.cbInQue > 0) {
+                if ((DWORD)bufSize > cStat.cbInQue) {
                     bufSize = cStat.cbInQue;
                 }
             } else {
@@ -903,8 +862,8 @@ SerialInputProc(
              * Tcl trys to read a full buffer of 4 kBytes here
              */
 
-            if( cStat.cbInQue > 0 ) {
-                if( (DWORD) bufSize > cStat.cbInQue ) {
+            if (cStat.cbInQue > 0) {
+                if ((DWORD)bufSize > cStat.cbInQue) {
                     bufSize = cStat.cbInQue;
                 }
             } else {
@@ -913,7 +872,7 @@ SerialInputProc(
         }
     }
 
-    if( bufSize == 0 ) {
+    if (bufSize == 0) {
         return bytesRead = 0;
     }
 
@@ -921,8 +880,7 @@ SerialInputProc(
     *  Perform blocking read. Doesn't block in non-blocking mode,
     *  because we checked the number of available bytes.
     */
-    if (blockingRead(infoPtr, (LPVOID) buf, (DWORD) bufSize, &bytesRead,
-            &infoPtr->osRead) == FALSE) {
+    if (blockingRead(infoPtr, (LPVOID)buf, (DWORD)bufSize, &bytesRead, &infoPtr->osRead) == FALSE) {
         goto error;
     }
     return bytesRead;
@@ -933,9 +891,9 @@ error:
     return -1;
 
 commError:
-    infoPtr->lastError = infoPtr->error;  /* save last error code */
-    infoPtr->error = 0;                   /* reset error code */
-    *errorCode = EIO;                     /* to return read-error only once */
+    infoPtr->lastError = infoPtr->error; /* save last error code */
+    infoPtr->error = 0;                  /* reset error code */
+    *errorCode = EIO;                    /* to return read-error only once */
     return -1;
 }
 
@@ -957,14 +915,12 @@ commError:
  *----------------------------------------------------------------------
  */
 
-static int
-SerialOutputProc(
-    ClientData instanceData,    /* Serial state. */
-    CONST char *buf,            /* The data buffer. */
-    int toWrite,                /* How many bytes to write? */
-    int *errorCode)             /* Where to store error code. */
+static int SerialOutputProc(ClientData instanceData, /* Serial state. */
+                            CONST char *buf,         /* The data buffer. */
+                            int toWrite,             /* How many bytes to write? */
+                            int *errorCode)          /* Where to store error code. */
 {
-    SerialInfo *infoPtr = (SerialInfo *) instanceData;
+    SerialInfo *infoPtr = (SerialInfo *)instanceData;
     DWORD bytesWritten, timeout;
 
     *errorCode = 0;
@@ -974,16 +930,16 @@ SerialOutputProc(
      * We avoid blocking output after ExitProc or CloseHandler(chan)
      * has been called by checking the corrresponding variables.
      */
-    if( ! initialized || TclInExit() ) {
+    if (!initialized || TclInExit()) {
         return toWrite;
     }
 
     /*
      * Check if there is a CommError pending from SerialCheckProc
      */
-    if( infoPtr->error & SERIAL_WRITE_ERRORS ){
-        infoPtr->lastError = infoPtr->error;  /* save last error code */
-        infoPtr->error = 0;                   /* reset error code */
+    if (infoPtr->error & SERIAL_WRITE_ERRORS) {
+        infoPtr->lastError = infoPtr->error; /* save last error code */
+        infoPtr->error = 0;                  /* reset error code */
         errno = EIO;
         goto error;
     }
@@ -1030,24 +986,24 @@ SerialOutputProc(
                 ckfree(infoPtr->writeBuf);
             }
             infoPtr->writeBufLen = toWrite;
-            infoPtr->writeBuf = ckalloc((unsigned int) toWrite);
+            infoPtr->writeBuf = ckalloc((unsigned int)toWrite);
         }
-        memcpy(infoPtr->writeBuf, buf, (size_t) toWrite);
+        memcpy(infoPtr->writeBuf, buf, (size_t)toWrite);
         infoPtr->toWrite = toWrite;
         ResetEvent(infoPtr->evWritable);
         SetEvent(infoPtr->evStartWriter);
-        bytesWritten = (DWORD) toWrite;
+        bytesWritten = (DWORD)toWrite;
 
     } else {
         /*
         * In the blocking case, just try to write the buffer directly.
         * This avoids an unnecessary copy.
         */
-        if (! blockingWrite(infoPtr, (LPVOID) buf, (DWORD) toWrite,
-                &bytesWritten, &infoPtr->osWrite) ) {
+        if (!blockingWrite(infoPtr, (LPVOID)buf, (DWORD)toWrite, &bytesWritten,
+                           &infoPtr->osWrite)) {
             goto writeError;
         }
-        if (bytesWritten != (DWORD) toWrite) {
+        if (bytesWritten != (DWORD)toWrite) {
             /* Write timeout */
             infoPtr->lastError |= CE_PTO;
             errno = EIO;
@@ -1055,7 +1011,7 @@ SerialOutputProc(
         }
     }
 
-    return (int) bytesWritten;
+    return (int)bytesWritten;
 
 writeError:
     TclWinConvertError(GetLastError());
@@ -1064,12 +1020,12 @@ error:
     /*
      * Reset the output queue counter on error during blocking output
      */
-/*
+    /*
     EnterCriticalSection(&infoPtr->csWrite);
     infoPtr->writeQueue = 0;
     LeaveCriticalSection(&infoPtr->csWrite);
 */
-  error1:
+error1:
     *errorCode = errno;
     return -1;
 }
@@ -1095,10 +1051,8 @@ error:
  *----------------------------------------------------------------------
  */
 
-static int
-SerialEventProc(
-    Tcl_Event *evPtr,   /* Event to service. */
-    int flags)          /* Flags that indicate what events to
+static int SerialEventProc(Tcl_Event *evPtr, /* Event to service. */
+                           int flags)        /* Flags that indicate what events to
                          * handle, such as TCL_FILE_EVENTS. */
 {
     SerialEvent *serialEvPtr = (SerialEvent *)evPtr;
@@ -1117,8 +1071,7 @@ SerialEventProc(
      * event is in the queue.
      */
 
-    for (infoPtr = tsdPtr->firstSerialPtr; infoPtr != NULL;
-            infoPtr = infoPtr->nextPtr) {
+    for (infoPtr = tsdPtr->firstSerialPtr; infoPtr != NULL; infoPtr = infoPtr->nextPtr) {
         if (serialEvPtr->infoPtr == infoPtr) {
             infoPtr->flags &= ~(SERIAL_PENDING);
             break;
@@ -1140,15 +1093,15 @@ SerialEventProc(
      */
 
     mask = 0;
-    if( infoPtr->watchMask & TCL_WRITABLE ) {
-        if( infoPtr->writable ) {
+    if (infoPtr->watchMask & TCL_WRITABLE) {
+        if (infoPtr->writable) {
             mask |= TCL_WRITABLE;
             infoPtr->writable = 0;
         }
     }
 
-    if( infoPtr->watchMask & TCL_READABLE ) {
-        if( infoPtr->readable ) {
+    if (infoPtr->watchMask & TCL_READABLE) {
+        if (infoPtr->readable) {
             mask |= TCL_READABLE;
             infoPtr->readable = 0;
         }
@@ -1179,15 +1132,13 @@ SerialEventProc(
  *----------------------------------------------------------------------
  */
 
-static void
-SerialWatchProc(
-    ClientData instanceData,     /* Serial state. */
-    int mask)                    /* What events to watch for, OR-ed
+static void SerialWatchProc(ClientData instanceData, /* Serial state. */
+                            int mask)                /* What events to watch for, OR-ed
                                   * combination of TCL_READABLE,
                                   * TCL_WRITABLE and TCL_EXCEPTION. */
 {
     SerialInfo **nextPtrPtr, *ptr;
-    SerialInfo *infoPtr = (SerialInfo *) instanceData;
+    SerialInfo *infoPtr = (SerialInfo *)instanceData;
     int oldMask = infoPtr->watchMask;
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
 
@@ -1209,9 +1160,8 @@ SerialWatchProc(
              * Remove the serial port from the list of watched serial ports.
              */
 
-            for (nextPtrPtr = &(tsdPtr->firstSerialPtr), ptr = *nextPtrPtr;
-                    ptr != NULL;
-                    nextPtrPtr = &ptr->nextPtr, ptr = *nextPtrPtr) {
+            for (nextPtrPtr = &(tsdPtr->firstSerialPtr), ptr = *nextPtrPtr; ptr != NULL;
+                 nextPtrPtr = &ptr->nextPtr, ptr = *nextPtrPtr) {
                 if (infoPtr == ptr) {
                     *nextPtrPtr = ptr->nextPtr;
                     break;
@@ -1239,15 +1189,13 @@ SerialWatchProc(
  *----------------------------------------------------------------------
  */
 
-static int
-SerialGetHandleProc(
-    ClientData instanceData,    /* The serial state. */
-    int direction,              /* TCL_READABLE or TCL_WRITABLE */
-    ClientData *handlePtr)      /* Where to store the handle.  */
+static int SerialGetHandleProc(ClientData instanceData, /* The serial state. */
+                               int direction,           /* TCL_READABLE or TCL_WRITABLE */
+                               ClientData *handlePtr)   /* Where to store the handle.  */
 {
-    SerialInfo *infoPtr = (SerialInfo *) instanceData;
+    SerialInfo *infoPtr = (SerialInfo *)instanceData;
 
-    *handlePtr = (ClientData) infoPtr->handle;
+    *handlePtr = (ClientData)infoPtr->handle;
     return TCL_OK;
 }
 
@@ -1269,10 +1217,8 @@ SerialGetHandleProc(
  *----------------------------------------------------------------------
  */
 
-static DWORD WINAPI
-SerialWriterThread(LPVOID arg)
+static DWORD WINAPI SerialWriterThread(LPVOID arg)
 {
-
     SerialInfo *infoPtr = (SerialInfo *)arg;
     DWORD bytesWritten, toWrite, waitResult;
     char *buf;
@@ -1290,16 +1236,16 @@ SerialWriterThread(LPVOID arg)
          * Wait for the main thread to signal before attempting to write.
          */
 
-	waitResult = WaitForMultipleObjects(2, wEvents, FALSE, INFINITE);
+        waitResult = WaitForMultipleObjects(2, wEvents, FALSE, INFINITE);
 
-	if (waitResult != (WAIT_OBJECT_0 + 1)) {
-	    /*
+        if (waitResult != (WAIT_OBJECT_0 + 1)) {
+            /*
 	     * The start event was not signaled.  It might be the stop event
 	     * or an error, so exit.
 	     */
 
-	    break;
-	}
+            break;
+        }
 
         buf = infoPtr->writeBuf;
         toWrite = infoPtr->toWrite;
@@ -1318,8 +1264,8 @@ SerialWriterThread(LPVOID arg)
             if (infoPtr->writeError) {
                 break;
             }
-            if (blockingWrite(infoPtr, (LPVOID) buf, (DWORD) toWrite,
-                    &bytesWritten, &myWrite) == FALSE) {
+            if (blockingWrite(infoPtr, (LPVOID)buf, (DWORD)toWrite, &bytesWritten, &myWrite) ==
+                FALSE) {
                 infoPtr->writeError = GetLastError();
                 break;
             }
@@ -1353,7 +1299,6 @@ SerialWriterThread(LPVOID arg)
     return 0;
 }
 
-
 /*
  *----------------------------------------------------------------------
  *
@@ -1373,7 +1318,7 @@ SerialWriterThread(LPVOID arg)
  */
 
 HANDLE
-TclWinSerialReopen(HANDLE handle, CONST TCHAR * name, DWORD access)
+TclWinSerialReopen(HANDLE handle, CONST TCHAR *name, DWORD access)
 {
     ThreadSpecificData *tsdPtr;
 
@@ -1387,8 +1332,8 @@ TclWinSerialReopen(HANDLE handle, CONST TCHAR * name, DWORD access)
     if (CloseHandle(handle) == FALSE) {
         return INVALID_HANDLE_VALUE;
     }
-    handle = (*tclWinProcs->createFileProc)(name, access,
-                0, 0, OPEN_EXISTING, FILE_FLAG_OVERLAPPED, 0);
+    handle =
+        (*tclWinProcs->createFileProc)(name, access, 0, 0, OPEN_EXISTING, FILE_FLAG_OVERLAPPED, 0);
     return handle;
 }
 /*
@@ -1409,8 +1354,7 @@ TclWinSerialReopen(HANDLE handle, CONST TCHAR * name, DWORD access)
  *----------------------------------------------------------------------
  */
 
-Tcl_Channel
-TclWinOpenSerialChannel(HANDLE handle, char * channelName, int permissions)
+Tcl_Channel TclWinOpenSerialChannel(HANDLE handle, char *channelName, int permissions)
 {
     SerialInfo *infoPtr;
     ThreadSpecificData *tsdPtr;
@@ -1418,7 +1362,7 @@ TclWinOpenSerialChannel(HANDLE handle, char * channelName, int permissions)
 
     tsdPtr = SerialInit();
 
-    infoPtr = (SerialInfo *) ckalloc((unsigned) sizeof(SerialInfo));
+    infoPtr = (SerialInfo *)ckalloc((unsigned)sizeof(SerialInfo));
     memset(infoPtr, 0, sizeof(SerialInfo));
 
     infoPtr->validMask = permissions;
@@ -1429,10 +1373,10 @@ TclWinOpenSerialChannel(HANDLE handle, char * channelName, int permissions)
      * the handles are shared between multiple channels (stdin/stdout).
      */
 
-    wsprintfA(channelName, "file%lx", (int) infoPtr);
+    wsprintfA(channelName, "file%lx", (int)infoPtr);
 
-    infoPtr->channel = Tcl_CreateChannel(&serialChannelType, channelName,
-            (ClientData) infoPtr, permissions);
+    infoPtr->channel =
+        Tcl_CreateChannel(&serialChannelType, channelName, (ClientData)infoPtr, permissions);
 
     infoPtr->readable = 0;
     infoPtr->writable = 1;
@@ -1444,14 +1388,12 @@ TclWinOpenSerialChannel(HANDLE handle, char * channelName, int permissions)
     infoPtr->sysBufRead = infoPtr->sysBufWrite = 4096;
 
     SetupComm(handle, infoPtr->sysBufRead, infoPtr->sysBufWrite);
-    PurgeComm(handle, PURGE_TXABORT | PURGE_RXABORT | PURGE_TXCLEAR
-            | PURGE_RXCLEAR);
+    PurgeComm(handle, PURGE_TXABORT | PURGE_RXABORT | PURGE_TXCLEAR | PURGE_RXCLEAR);
 
     /*
      * default is blocking
      */
     SetCommTimeouts(handle, &no_timeout);
-
 
     if (permissions & TCL_READABLE) {
         infoPtr->osRead.hEvent = CreateEvent(NULL, TRUE, FALSE, NULL);
@@ -1464,10 +1406,9 @@ TclWinOpenSerialChannel(HANDLE handle, char * channelName, int permissions)
         infoPtr->osWrite.hEvent = CreateEvent(NULL, TRUE, FALSE, NULL);
         infoPtr->evWritable = CreateEvent(NULL, TRUE, TRUE, NULL);
         infoPtr->evStartWriter = CreateEvent(NULL, FALSE, FALSE, NULL);
-	infoPtr->evStopWriter = CreateEvent(NULL, FALSE, FALSE, NULL);
+        infoPtr->evStopWriter = CreateEvent(NULL, FALSE, FALSE, NULL);
         InitializeCriticalSection(&infoPtr->csWrite);
-        infoPtr->writeThread = CreateThread(NULL, 256, SerialWriterThread,
-            infoPtr, 0, &id);
+        infoPtr->writeThread = CreateThread(NULL, 256, SerialWriterThread, infoPtr, 0, &id);
     }
 
     /*
@@ -1490,34 +1431,33 @@ TclWinOpenSerialChannel(HANDLE handle, char * channelName, int permissions)
  *
  *----------------------------------------------------------------------
  */
-static void
-SerialErrorStr(DWORD error, Tcl_DString * dsPtr)
+static void SerialErrorStr(DWORD error, Tcl_DString *dsPtr)
 {
-    if( (error & CE_RXOVER) != 0) {
-                Tcl_DStringAppendElement(dsPtr, "RXOVER");
+    if ((error & CE_RXOVER) != 0) {
+        Tcl_DStringAppendElement(dsPtr, "RXOVER");
     }
-    if( (error & CE_OVERRUN) != 0) {
-                Tcl_DStringAppendElement(dsPtr, "OVERRUN");
+    if ((error & CE_OVERRUN) != 0) {
+        Tcl_DStringAppendElement(dsPtr, "OVERRUN");
     }
-    if( (error & CE_RXPARITY) != 0) {
-                Tcl_DStringAppendElement(dsPtr, "RXPARITY");
+    if ((error & CE_RXPARITY) != 0) {
+        Tcl_DStringAppendElement(dsPtr, "RXPARITY");
     }
-    if( (error & CE_FRAME) != 0) {
-                Tcl_DStringAppendElement(dsPtr, "FRAME");
+    if ((error & CE_FRAME) != 0) {
+        Tcl_DStringAppendElement(dsPtr, "FRAME");
     }
-    if( (error & CE_BREAK) != 0) {
-                Tcl_DStringAppendElement(dsPtr, "BREAK");
+    if ((error & CE_BREAK) != 0) {
+        Tcl_DStringAppendElement(dsPtr, "BREAK");
     }
-    if( (error & CE_TXFULL) != 0) {
-                Tcl_DStringAppendElement(dsPtr, "TXFULL");
+    if ((error & CE_TXFULL) != 0) {
+        Tcl_DStringAppendElement(dsPtr, "TXFULL");
     }
-    if( (error & CE_PTO) != 0) {    /* PTO used to signal WRITE-TIMEOUT */
-                Tcl_DStringAppendElement(dsPtr, "TIMEOUT");
+    if ((error & CE_PTO) != 0) { /* PTO used to signal WRITE-TIMEOUT */
+        Tcl_DStringAppendElement(dsPtr, "TIMEOUT");
     }
-    if( (error & ~((DWORD) (SERIAL_READ_ERRORS | SERIAL_WRITE_ERRORS))) != 0) {
-                char buf[TCL_INTEGER_SPACE + 1];
-                wsprintfA(buf, "%d", error);
-                Tcl_DStringAppendElement(dsPtr, buf);
+    if ((error & ~((DWORD)(SERIAL_READ_ERRORS | SERIAL_WRITE_ERRORS))) != 0) {
+        char buf[TCL_INTEGER_SPACE + 1];
+        wsprintfA(buf, "%d", error);
+        Tcl_DStringAppendElement(dsPtr, buf);
     }
 }
 /*
@@ -1529,17 +1469,16 @@ SerialErrorStr(DWORD error, Tcl_DString * dsPtr)
  *
  *----------------------------------------------------------------------
  */
-static void
-SerialModemStatusStr(DWORD status, Tcl_DString * dsPtr)
+static void SerialModemStatusStr(DWORD status, Tcl_DString *dsPtr)
 {
     Tcl_DStringAppendElement(dsPtr, "CTS");
-    Tcl_DStringAppendElement(dsPtr, (status & MS_CTS_ON)  ?  "1" : "0");
+    Tcl_DStringAppendElement(dsPtr, (status & MS_CTS_ON) ? "1" : "0");
     Tcl_DStringAppendElement(dsPtr, "DSR");
-    Tcl_DStringAppendElement(dsPtr, (status & MS_DSR_ON)   ? "1" : "0");
+    Tcl_DStringAppendElement(dsPtr, (status & MS_DSR_ON) ? "1" : "0");
     Tcl_DStringAppendElement(dsPtr, "RING");
-    Tcl_DStringAppendElement(dsPtr, (status & MS_RING_ON)  ? "1" : "0");
+    Tcl_DStringAppendElement(dsPtr, (status & MS_RING_ON) ? "1" : "0");
     Tcl_DStringAppendElement(dsPtr, "DCD");
-    Tcl_DStringAppendElement(dsPtr, (status & MS_RLSD_ON)  ? "1" : "0");
+    Tcl_DStringAppendElement(dsPtr, (status & MS_RLSD_ON) ? "1" : "0");
 }
 
 /*
@@ -1558,8 +1497,8 @@ SerialModemStatusStr(DWORD status, Tcl_DString * dsPtr)
  *
  *----------------------------------------------------------------------
  */
-static int
-SerialSetOptionProc(ClientData instanceData, Tcl_Interp * interp, CONST char * optionName, CONST char * value)
+static int SerialSetOptionProc(ClientData instanceData, Tcl_Interp *interp, CONST char *optionName,
+                               CONST char *value)
 {
     SerialInfo *infoPtr;
     DCB dcb;
@@ -1570,7 +1509,7 @@ SerialSetOptionProc(ClientData instanceData, Tcl_Interp * interp, CONST char * o
     int argc;
     CONST char **argv;
 
-    infoPtr = (SerialInfo *) instanceData;
+    infoPtr = (SerialInfo *)instanceData;
 
     /*
     * Parse options
@@ -1582,11 +1521,9 @@ SerialSetOptionProc(ClientData instanceData, Tcl_Interp * interp, CONST char * o
     * Option -mode baud,parity,databits,stopbits
     */
     if ((len > 2) && (strncmp(optionName, "-mode", len) == 0)) {
-
-        if (! GetCommState(infoPtr->handle, &dcb)) {
+        if (!GetCommState(infoPtr->handle, &dcb)) {
             if (interp) {
-                Tcl_AppendResult(interp,
-                    "can't get comm state", (char *) NULL);
+                Tcl_AppendResult(interp, "can't get comm state", (char *)NULL);
             }
             return TCL_ERROR;
         }
@@ -1596,9 +1533,8 @@ SerialSetOptionProc(ClientData instanceData, Tcl_Interp * interp, CONST char * o
 
         if (result == FALSE) {
             if (interp) {
-                Tcl_AppendResult(interp,
-                    "bad value for -mode: should be baud,parity,data,stop",
-                    (char *) NULL);
+                Tcl_AppendResult(interp, "bad value for -mode: should be baud,parity,data,stop",
+                                 (char *)NULL);
             }
             return TCL_ERROR;
         }
@@ -1609,10 +1545,9 @@ SerialSetOptionProc(ClientData instanceData, Tcl_Interp * interp, CONST char * o
         dcb.fNull = FALSE;
         dcb.fAbortOnError = FALSE;
 
-        if (! SetCommState(infoPtr->handle, &dcb) ) {
+        if (!SetCommState(infoPtr->handle, &dcb)) {
             if (interp) {
-                Tcl_AppendResult(interp,
-                    "can't set comm state", (char *) NULL);
+                Tcl_AppendResult(interp, "can't set comm state", (char *)NULL);
             }
             return TCL_ERROR;
         }
@@ -1623,11 +1558,9 @@ SerialSetOptionProc(ClientData instanceData, Tcl_Interp * interp, CONST char * o
     * Option -handshake none|xonxoff|rtscts|dtrdsr
     */
     if ((len > 1) && (strncmp(optionName, "-handshake", len) == 0)) {
-
-        if (! GetCommState(infoPtr->handle, &dcb)) {
+        if (!GetCommState(infoPtr->handle, &dcb)) {
             if (interp) {
-                Tcl_AppendResult(interp,
-                    "can't get comm state", (char *) NULL);
+                Tcl_AppendResult(interp, "can't get comm state", (char *)NULL);
             }
             return TCL_ERROR;
         }
@@ -1645,8 +1578,8 @@ SerialSetOptionProc(ClientData instanceData, Tcl_Interp * interp, CONST char * o
         * Adjust the handshake limits.
         * Yes, the XonXoff limits seem to influence even hardware handshake
         */
-        dcb.XonLim = (WORD) (infoPtr->sysBufRead*1/2);
-        dcb.XoffLim = (WORD) (infoPtr->sysBufRead*1/4);
+        dcb.XonLim = (WORD)(infoPtr->sysBufRead * 1 / 2);
+        dcb.XoffLim = (WORD)(infoPtr->sysBufRead * 1 / 4);
 
         if (strnicmp(value, "NONE", vlen) == 0) {
             /* leave all handshake options disabled */
@@ -1661,16 +1594,14 @@ SerialSetOptionProc(ClientData instanceData, Tcl_Interp * interp, CONST char * o
         } else {
             if (interp) {
                 Tcl_AppendResult(interp, "bad value for -handshake: ",
-                    "must be one of xonxoff, rtscts, dtrdsr or none",
-                    (char *) NULL);
+                                 "must be one of xonxoff, rtscts, dtrdsr or none", (char *)NULL);
                 return TCL_ERROR;
             }
         }
 
-        if (! SetCommState(infoPtr->handle, &dcb)) {
+        if (!SetCommState(infoPtr->handle, &dcb)) {
             if (interp) {
-                Tcl_AppendResult(interp,
-                    "can't set comm state", (char *) NULL);
+                Tcl_AppendResult(interp, "can't set comm state", (char *)NULL);
             }
             return TCL_ERROR;
         }
@@ -1681,11 +1612,9 @@ SerialSetOptionProc(ClientData instanceData, Tcl_Interp * interp, CONST char * o
     * Option -xchar {\x11 \x13}
     */
     if ((len > 1) && (strncmp(optionName, "-xchar", len) == 0)) {
-
-        if (! GetCommState(infoPtr->handle, &dcb)) {
+        if (!GetCommState(infoPtr->handle, &dcb)) {
             if (interp) {
-                Tcl_AppendResult(interp,
-                    "can't get comm state", (char *) NULL);
+                Tcl_AppendResult(interp, "can't get comm state", (char *)NULL);
             }
             return TCL_ERROR;
         }
@@ -1694,21 +1623,19 @@ SerialSetOptionProc(ClientData instanceData, Tcl_Interp * interp, CONST char * o
             return TCL_ERROR;
         }
         if (argc == 2) {
-            dcb.XonChar  = argv[0][0];
+            dcb.XonChar = argv[0][0];
             dcb.XoffChar = argv[1][0];
         } else {
             if (interp) {
-                Tcl_AppendResult(interp,
-                    "bad value for -xchar: should be a list of two elements",
-                    (char *) NULL);
+                Tcl_AppendResult(interp, "bad value for -xchar: should be a list of two elements",
+                                 (char *)NULL);
             }
             return TCL_ERROR;
         }
 
-        if (! SetCommState(infoPtr->handle, &dcb)) {
+        if (!SetCommState(infoPtr->handle, &dcb)) {
             if (interp) {
-                Tcl_AppendResult(interp,
-                    "can't set comm state", (char *) NULL);
+                Tcl_AppendResult(interp, "can't set comm state", (char *)NULL);
             }
             return TCL_ERROR;
         }
@@ -1719,15 +1646,14 @@ SerialSetOptionProc(ClientData instanceData, Tcl_Interp * interp, CONST char * o
     * Option -ttycontrol {DTR 1 RTS 0 BREAK 0}
     */
     if ((len > 4) && (strncmp(optionName, "-ttycontrol", len) == 0)) {
-
         if (Tcl_SplitList(interp, value, &argc, &argv) == TCL_ERROR) {
             return TCL_ERROR;
         }
         if ((argc % 2) == 1) {
             if (interp) {
-                Tcl_AppendResult(interp,
-                    "bad value for -ttycontrol: should be a list of signal,value pairs",
-                    (char *) NULL);
+                Tcl_AppendResult(
+                    interp, "bad value for -ttycontrol: should be a list of signal,value pairs",
+                    (char *)NULL);
             }
             return TCL_ERROR;
         }
@@ -1736,37 +1662,32 @@ SerialSetOptionProc(ClientData instanceData, Tcl_Interp * interp, CONST char * o
                 return TCL_ERROR;
             }
             if (strnicmp(argv[0], "DTR", strlen(argv[0])) == 0) {
-                if (! EscapeCommFunction(infoPtr->handle, flag ?
-                        (DWORD) SETDTR : (DWORD) CLRDTR)) {
+                if (!EscapeCommFunction(infoPtr->handle, flag ? (DWORD)SETDTR : (DWORD)CLRDTR)) {
                     if (interp) {
-                        Tcl_AppendResult(interp,
-                            "can't set DTR signal", (char *) NULL);
+                        Tcl_AppendResult(interp, "can't set DTR signal", (char *)NULL);
                     }
                     return TCL_ERROR;
                 }
             } else if (strnicmp(argv[0], "RTS", strlen(argv[0])) == 0) {
-                if (! EscapeCommFunction(infoPtr->handle, flag ?
-                        (DWORD) SETRTS : (DWORD) CLRRTS)) {
+                if (!EscapeCommFunction(infoPtr->handle, flag ? (DWORD)SETRTS : (DWORD)CLRRTS)) {
                     if (interp) {
-                        Tcl_AppendResult(interp,
-                            "can't set RTS signal", (char *) NULL);
+                        Tcl_AppendResult(interp, "can't set RTS signal", (char *)NULL);
                     }
                     return TCL_ERROR;
                 }
             } else if (strnicmp(argv[0], "BREAK", strlen(argv[0])) == 0) {
-                if (! EscapeCommFunction(infoPtr->handle, flag ?
-                        (DWORD) SETBREAK : (DWORD) CLRBREAK)) {
+                if (!EscapeCommFunction(infoPtr->handle,
+                                        flag ? (DWORD)SETBREAK : (DWORD)CLRBREAK)) {
                     if (interp) {
-                        Tcl_AppendResult(interp,
-                            "can't set BREAK signal", (char *) NULL);
+                        Tcl_AppendResult(interp, "can't set BREAK signal", (char *)NULL);
                     }
                     return TCL_ERROR;
                 }
             } else {
                 if (interp) {
                     Tcl_AppendResult(interp,
-                        "bad signal for -ttycontrol: must be DTR, RTS or BREAK",
-                        (char *) NULL);
+                                     "bad signal for -ttycontrol: must be DTR, RTS or BREAK",
+                                     (char *)NULL);
                 }
                 return TCL_ERROR;
             }
@@ -1781,11 +1702,10 @@ SerialSetOptionProc(ClientData instanceData, Tcl_Interp * interp, CONST char * o
     * Option -sysbuffer read_size
     */
     if ((len > 1) && (strncmp(optionName, "-sysbuffer", len) == 0)) {
-
         /*
         * -sysbuffer 4096 or -sysbuffer {64536 4096}
         */
-        size_t inSize = (size_t) -1, outSize = (size_t) -1;
+        size_t inSize = (size_t)-1, outSize = (size_t)-1;
 
         if (Tcl_SplitList(interp, value, &argc, &argv) == TCL_ERROR) {
             return TCL_ERROR;
@@ -1794,44 +1714,41 @@ SerialSetOptionProc(ClientData instanceData, Tcl_Interp * interp, CONST char * o
             inSize = atoi(argv[0]);
             outSize = infoPtr->sysBufWrite;
         } else if (argc == 2) {
-            inSize  = atoi(argv[0]);
+            inSize = atoi(argv[0]);
             outSize = atoi(argv[1]);
         }
-        if ( (inSize <= 0) || (outSize <= 0) ) {
+        if ((inSize <= 0) || (outSize <= 0)) {
             if (interp) {
-                Tcl_AppendResult(interp,
-                    "bad value for -sysbuffer: should be a list of one or two integers > 0",
-                    (char *) NULL);
+                Tcl_AppendResult(
+                    interp, "bad value for -sysbuffer: should be a list of one or two integers > 0",
+                    (char *)NULL);
             }
             return TCL_ERROR;
         }
-        if (! SetupComm(infoPtr->handle, inSize, outSize)) {
+        if (!SetupComm(infoPtr->handle, inSize, outSize)) {
             if (interp) {
-                Tcl_AppendResult(interp,
-                    "can't setup comm buffers", (char *) NULL);
+                Tcl_AppendResult(interp, "can't setup comm buffers", (char *)NULL);
             }
             return TCL_ERROR;
         }
-        infoPtr->sysBufRead  = inSize;
+        infoPtr->sysBufRead = inSize;
         infoPtr->sysBufWrite = outSize;
 
-         /*
+        /*
         * Adjust the handshake limits.
         * Yes, the XonXoff limits seem to influence even hardware handshake
         */
-        if (! GetCommState(infoPtr->handle, &dcb)) {
+        if (!GetCommState(infoPtr->handle, &dcb)) {
             if (interp) {
-                Tcl_AppendResult(interp,
-                    "can't get comm state", (char *) NULL);
+                Tcl_AppendResult(interp, "can't get comm state", (char *)NULL);
             }
             return TCL_ERROR;
         }
-        dcb.XonLim = (WORD) (infoPtr->sysBufRead*1/2);
-        dcb.XoffLim = (WORD) (infoPtr->sysBufRead*1/4);
-        if (! SetCommState(infoPtr->handle, &dcb)) {
+        dcb.XonLim = (WORD)(infoPtr->sysBufRead * 1 / 2);
+        dcb.XoffLim = (WORD)(infoPtr->sysBufRead * 1 / 4);
+        if (!SetCommState(infoPtr->handle, &dcb)) {
             if (interp) {
-                Tcl_AppendResult(interp,
-                    "can't set comm state", (char *) NULL);
+                Tcl_AppendResult(interp, "can't set comm state", (char *)NULL);
             }
             return TCL_ERROR;
         }
@@ -1842,8 +1759,7 @@ SerialSetOptionProc(ClientData instanceData, Tcl_Interp * interp, CONST char * o
     * Option -pollinterval msec
     */
     if ((len > 1) && (strncmp(optionName, "-pollinterval", len) == 0)) {
-
-        if ( Tcl_GetInt(interp, value, &(infoPtr->blockTime)) != TCL_OK ) {
+        if (Tcl_GetInt(interp, value, &(infoPtr->blockTime)) != TCL_OK) {
             return TCL_ERROR;
         }
         return TCL_OK;
@@ -1854,16 +1770,15 @@ SerialSetOptionProc(ClientData instanceData, Tcl_Interp * interp, CONST char * o
     */
     if ((len > 2) && (strncmp(optionName, "-timeout", len) == 0)) {
         int msec;
-        COMMTIMEOUTS tout = {0,0,0,0,0};
+        COMMTIMEOUTS tout = { 0, 0, 0, 0, 0 };
 
-        if ( Tcl_GetInt(interp, value, &msec) != TCL_OK ) {
+        if (Tcl_GetInt(interp, value, &msec) != TCL_OK) {
             return TCL_ERROR;
         }
         tout.ReadTotalTimeoutConstant = msec;
-        if (! SetCommTimeouts(infoPtr->handle, &tout)) {
+        if (!SetCommTimeouts(infoPtr->handle, &tout)) {
             if (interp) {
-                Tcl_AppendResult(interp,
-                    "can't set comm timeouts", (char *) NULL);
+                Tcl_AppendResult(interp, "can't set comm timeouts", (char *)NULL);
             }
             return TCL_ERROR;
         }
@@ -1872,7 +1787,7 @@ SerialSetOptionProc(ClientData instanceData, Tcl_Interp * interp, CONST char * o
     }
 
     return Tcl_BadChannelOption(interp, optionName,
-        "mode handshake pollinterval sysbuffer timeout ttycontrol xchar");
+                                "mode handshake pollinterval sysbuffer timeout ttycontrol xchar");
 }
 
 /*
@@ -1895,15 +1810,15 @@ SerialSetOptionProc(ClientData instanceData, Tcl_Interp * interp, CONST char * o
  *
  *----------------------------------------------------------------------
  */
-static int
-SerialGetOptionProc(ClientData instanceData, Tcl_Interp * interp, CONST char * optionName, Tcl_DString * dsPtr)
+static int SerialGetOptionProc(ClientData instanceData, Tcl_Interp *interp, CONST char *optionName,
+                               Tcl_DString *dsPtr)
 {
     SerialInfo *infoPtr;
     DCB dcb;
     size_t len;
-    int valid = 0;  /* flag if valid option parsed */
+    int valid = 0; /* flag if valid option parsed */
 
-    infoPtr = (SerialInfo *) instanceData;
+    infoPtr = (SerialInfo *)instanceData;
 
     if (optionName == NULL) {
         len = 0;
@@ -1918,17 +1833,14 @@ SerialGetOptionProc(ClientData instanceData, Tcl_Interp * interp, CONST char * o
     if (len == 0) {
         Tcl_DStringAppendElement(dsPtr, "-mode");
     }
-    if ((len == 0) ||
-        ((len > 2) && (strncmp(optionName, "-mode", len) == 0))) {
-
+    if ((len == 0) || ((len > 2) && (strncmp(optionName, "-mode", len) == 0))) {
         char parity;
         char *stop;
         char buf[2 * TCL_INTEGER_SPACE + 16];
 
-        if (! GetCommState(infoPtr->handle, &dcb)) {
+        if (!GetCommState(infoPtr->handle, &dcb)) {
             if (interp) {
-                Tcl_AppendResult(interp,
-                    "can't get comm state", (char *) NULL);
+                Tcl_AppendResult(interp, "can't get comm state", (char *)NULL);
             }
             return TCL_ERROR;
         }
@@ -1938,11 +1850,9 @@ SerialGetOptionProc(ClientData instanceData, Tcl_Interp * interp, CONST char * o
         if (dcb.Parity <= 4) {
             parity = "noems"[dcb.Parity];
         }
-        stop = (dcb.StopBits == ONESTOPBIT) ? "1" :
-        (dcb.StopBits == ONE5STOPBITS) ? "1.5" : "2";
+        stop = (dcb.StopBits == ONESTOPBIT) ? "1" : (dcb.StopBits == ONE5STOPBITS) ? "1.5" : "2";
 
-        wsprintfA(buf, "%d,%c,%d,%s", dcb.BaudRate, parity,
-            dcb.ByteSize, stop);
+        wsprintfA(buf, "%d,%c,%d,%s", dcb.BaudRate, parity, dcb.ByteSize, stop);
         Tcl_DStringAppendElement(dsPtr, buf);
     }
 
@@ -1953,8 +1863,7 @@ SerialGetOptionProc(ClientData instanceData, Tcl_Interp * interp, CONST char * o
     if (len == 0) {
         Tcl_DStringAppendElement(dsPtr, "-pollinterval");
     }
-    if ((len == 0) ||
-        ((len > 1) && (strncmp(optionName, "-pollinterval", len) == 0))) {
+    if ((len == 0) || ((len > 1) && (strncmp(optionName, "-pollinterval", len) == 0))) {
         char buf[TCL_INTEGER_SPACE + 1];
 
         valid = 1;
@@ -1970,9 +1879,7 @@ SerialGetOptionProc(ClientData instanceData, Tcl_Interp * interp, CONST char * o
         Tcl_DStringAppendElement(dsPtr, "-sysbuffer");
         Tcl_DStringStartSublist(dsPtr);
     }
-    if ((len == 0) ||
-        ((len > 1) && (strncmp(optionName, "-sysbuffer", len) == 0))) {
-
+    if ((len == 0) || ((len > 1) && (strncmp(optionName, "-sysbuffer", len) == 0))) {
         char buf[TCL_INTEGER_SPACE + 1];
         valid = 1;
 
@@ -1993,16 +1900,13 @@ SerialGetOptionProc(ClientData instanceData, Tcl_Interp * interp, CONST char * o
         Tcl_DStringAppendElement(dsPtr, "-xchar");
         Tcl_DStringStartSublist(dsPtr);
     }
-    if ((len == 0) ||
-        ((len > 1) && (strncmp(optionName, "-xchar", len) == 0))) {
-
+    if ((len == 0) || ((len > 1) && (strncmp(optionName, "-xchar", len) == 0))) {
         char buf[4];
         valid = 1;
 
-        if (! GetCommState(infoPtr->handle, &dcb)) {
+        if (!GetCommState(infoPtr->handle, &dcb)) {
             if (interp) {
-                Tcl_AppendResult(interp,
-                    "can't get comm state", (char *) NULL);
+                Tcl_AppendResult(interp, "can't get comm state", (char *)NULL);
             }
             return TCL_ERROR;
         }
@@ -2021,7 +1925,7 @@ SerialGetOptionProc(ClientData instanceData, Tcl_Interp * interp, CONST char * o
     * but not returned by unnamed [fconfigure chan]
     */
 
-    if ( (len > 1) && (strncmp(optionName, "-lasterror", len) == 0) ) {
+    if ((len > 1) && (strncmp(optionName, "-lasterror", len) == 0)) {
         valid = 1;
         SerialErrorStr(infoPtr->lastError, dsPtr);
     }
@@ -2035,15 +1939,15 @@ SerialGetOptionProc(ClientData instanceData, Tcl_Interp * interp, CONST char * o
         char buf[TCL_INTEGER_SPACE + 1];
         COMSTAT cStat;
         DWORD error;
-	int inBuffered, outBuffered, count;
+        int inBuffered, outBuffered, count;
 
         valid = 1;
 
         /*
         * Query the pending data in Tcl's internal queues
         */
-        inBuffered  = Tcl_InputBuffered(infoPtr->channel);
-	outBuffered = Tcl_OutputBuffered(infoPtr->channel);
+        inBuffered = Tcl_InputBuffered(infoPtr->channel);
+        outBuffered = Tcl_OutputBuffered(infoPtr->channel);
 
         /*
         * Query the number of bytes in our output queue:
@@ -2052,7 +1956,7 @@ SerialGetOptionProc(ClientData instanceData, Tcl_Interp * interp, CONST char * o
         * The writer thread should not interfere this action.
         */
         EnterCriticalSection(&infoPtr->csWrite);
-        ClearCommError( infoPtr->handle, &error, &cStat );
+        ClearCommError(infoPtr->handle, &error, &cStat);
         count = (int)cStat.cbOutQue + infoPtr->writeQueue;
         LeaveCriticalSection(&infoPtr->csWrite);
 
@@ -2067,14 +1971,12 @@ SerialGetOptionProc(ClientData instanceData, Tcl_Interp * interp, CONST char * o
     * option is readonly and returned by [fconfigure chan -ttystatus]
     * but not returned by unnamed [fconfigure chan]
     */
-    if ( (len > 4) && (strncmp(optionName, "-ttystatus", len) == 0) ) {
-
+    if ((len > 4) && (strncmp(optionName, "-ttystatus", len) == 0)) {
         DWORD status;
 
-        if (! GetCommModemStatus(infoPtr->handle, &status)) {
+        if (!GetCommModemStatus(infoPtr->handle, &status)) {
             if (interp) {
-                Tcl_AppendResult(interp,
-                    "can't get tty status", (char *) NULL);
+                Tcl_AppendResult(interp, "can't get tty status", (char *)NULL);
             }
             return TCL_ERROR;
         }
@@ -2086,6 +1988,6 @@ SerialGetOptionProc(ClientData instanceData, Tcl_Interp * interp, CONST char * o
         return TCL_OK;
     } else {
         return Tcl_BadChannelOption(interp, optionName,
-            "mode pollinterval lasterror queue sysbuffer ttystatus xchar");
+                                    "mode pollinterval lasterror queue sysbuffer ttystatus xchar");
     }
 }

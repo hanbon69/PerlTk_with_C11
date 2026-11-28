@@ -43,10 +43,9 @@
  *
  * Ignoring invocation with NULL is a convenience.
  */
-VOID
-regfree(regex_t * re)
+VOID regfree(regex_t *re)
 {
-	if (re == NULL)
-		return;
-	(*((struct fns *)re->re_fns)->free)(re);
+    if (re == NULL)
+        return;
+    (*((struct fns *)re->re_fns)->free)(re);
 }

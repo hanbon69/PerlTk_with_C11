@@ -46,8 +46,8 @@ typedef struct Tcl_DyldLoadHandle {
  *----------------------------------------------------------------------
  */
 
-int
-TclpDlopen(Tcl_Interp * interp, Tcl_Obj * pathPtr, Tcl_LoadHandle * loadHandle, Tcl_FSUnloadFileProc ** unloadProcPtr)
+int TclpDlopen(Tcl_Interp *interp, Tcl_Obj *pathPtr, Tcl_LoadHandle *loadHandle,
+               Tcl_FSUnloadFileProc **unloadProcPtr)
 {
     Tcl_DyldLoadHandle *dyldLoadHandle;
     const struct mach_header *dyld_lib;
@@ -59,38 +59,37 @@ TclpDlopen(Tcl_Interp * interp, Tcl_Obj * pathPtr, Tcl_LoadHandle * loadHandle, 
      * using a relative path.
      */
     native = Tcl_FSGetNativePath(pathPtr);
-    dyld_lib = NSAddImage(native,
-			  NSADDIMAGE_OPTION_WITH_SEARCHING |
-			  NSADDIMAGE_OPTION_RETURN_ON_ERROR);
+    dyld_lib =
+        NSAddImage(native, NSADDIMAGE_OPTION_WITH_SEARCHING | NSADDIMAGE_OPTION_RETURN_ON_ERROR);
 
     if (!dyld_lib) {
-	/*
+        /*
 	 * Let the OS loader examine the binary search path for
 	 * whatever string the user gave us which hopefully refers
 	 * to a file on the binary path
 	 */
-	Tcl_DString ds;
-	char *fileName = Tcl_GetString(pathPtr);
-	native = Tcl_UtfToExternalDString(NULL, fileName, -1, &ds);
-	dyld_lib = NSAddImage(native,
-			      NSADDIMAGE_OPTION_WITH_SEARCHING |
-			      NSADDIMAGE_OPTION_RETURN_ON_ERROR);
-	Tcl_DStringFree(&ds);
+        Tcl_DString ds;
+        char *fileName = Tcl_GetString(pathPtr);
+        native = Tcl_UtfToExternalDString(NULL, fileName, -1, &ds);
+        dyld_lib = NSAddImage(native,
+                              NSADDIMAGE_OPTION_WITH_SEARCHING | NSADDIMAGE_OPTION_RETURN_ON_ERROR);
+        Tcl_DStringFree(&ds);
     }
 
     if (!dyld_lib) {
         NSLinkEditErrors editError;
         char *name, *msg;
         NSLinkEditError(&editError, &errno, &name, &msg);
-        Tcl_AppendResult(interp, msg, (char *) NULL);
+        Tcl_AppendResult(interp, msg, (char *)NULL);
         return TCL_ERROR;
     }
 
-    dyldLoadHandle = (Tcl_DyldLoadHandle *) ckalloc(sizeof(Tcl_DyldLoadHandle));
-    if (!dyldLoadHandle) return TCL_ERROR;
+    dyldLoadHandle = (Tcl_DyldLoadHandle *)ckalloc(sizeof(Tcl_DyldLoadHandle));
+    if (!dyldLoadHandle)
+        return TCL_ERROR;
     dyldLoadHandle->dyld_lib = dyld_lib;
     dyldLoadHandle->firstModuleHandle = NULL;
-    *loadHandle = (Tcl_LoadHandle) dyldLoadHandle;
+    *loadHandle = (Tcl_LoadHandle)dyldLoadHandle;
     *unloadProcPtr = &TclpUnloadFile;
     return TCL_OK;
 }
@@ -110,14 +109,14 @@ TclpDlopen(Tcl_Interp * interp, Tcl_Obj * pathPtr, Tcl_LoadHandle * loadHandle, 
  *
  *----------------------------------------------------------------------
  */
-Tcl_PackageInitProc*
-TclpFindSymbol(Tcl_Interp * interp, Tcl_LoadHandle loadHandle, CONST char * symbol)
+Tcl_PackageInitProc *TclpFindSymbol(Tcl_Interp *interp, Tcl_LoadHandle loadHandle,
+                                    CONST char *symbol)
 {
     NSSymbol nsSymbol;
     CONST char *native;
     Tcl_DString newName, ds;
-    Tcl_PackageInitProc* proc = NULL;
-    Tcl_DyldLoadHandle *dyldLoadHandle = (Tcl_DyldLoadHandle *) loadHandle;
+    Tcl_PackageInitProc *proc = NULL;
+    Tcl_DyldLoadHandle *dyldLoadHandle = (Tcl_DyldLoadHandle *)loadHandle;
     /*
      * dyld adds an underscore to the beginning of symbol names.
      */
@@ -127,22 +126,22 @@ TclpFindSymbol(Tcl_Interp * interp, Tcl_LoadHandle loadHandle, CONST char * symb
     Tcl_DStringAppend(&newName, "_", 1);
     native = Tcl_DStringAppend(&newName, native, -1);
     nsSymbol = NSLookupSymbolInImage(dyldLoadHandle->dyld_lib, native,
-	NSLOOKUPSYMBOLINIMAGE_OPTION_BIND_NOW |
-	NSLOOKUPSYMBOLINIMAGE_OPTION_RETURN_ON_ERROR);
-    if(nsSymbol) {
-	Tcl_DyldModuleHandle *dyldModuleHandle;
-	proc = NSAddressOfSymbol(nsSymbol);
-	dyldModuleHandle = (Tcl_DyldModuleHandle *) ckalloc(sizeof(Tcl_DyldModuleHandle));
-	if (dyldModuleHandle) {
-	    dyldModuleHandle->module = NSModuleForSymbol(nsSymbol);
-	    dyldModuleHandle->nextModuleHandle = dyldLoadHandle->firstModuleHandle;
-	    dyldLoadHandle->firstModuleHandle = dyldModuleHandle;
-	}
+                                     NSLOOKUPSYMBOLINIMAGE_OPTION_BIND_NOW |
+                                         NSLOOKUPSYMBOLINIMAGE_OPTION_RETURN_ON_ERROR);
+    if (nsSymbol) {
+        Tcl_DyldModuleHandle *dyldModuleHandle;
+        proc = NSAddressOfSymbol(nsSymbol);
+        dyldModuleHandle = (Tcl_DyldModuleHandle *)ckalloc(sizeof(Tcl_DyldModuleHandle));
+        if (dyldModuleHandle) {
+            dyldModuleHandle->module = NSModuleForSymbol(nsSymbol);
+            dyldModuleHandle->nextModuleHandle = dyldLoadHandle->firstModuleHandle;
+            dyldLoadHandle->firstModuleHandle = dyldModuleHandle;
+        }
     } else {
         NSLinkEditErrors editError;
         char *name, *msg;
         NSLinkEditError(&editError, &errno, &name, &msg);
-        Tcl_AppendResult(interp, msg, (char *) NULL);
+        Tcl_AppendResult(interp, msg, (char *)NULL);
     }
     Tcl_DStringFree(&newName);
     Tcl_DStringFree(&ds);
@@ -169,18 +168,17 @@ TclpFindSymbol(Tcl_Interp * interp, Tcl_LoadHandle loadHandle, CONST char * symb
  *----------------------------------------------------------------------
  */
 
-void
-TclpUnloadFile(Tcl_LoadHandle loadHandle)
+void TclpUnloadFile(Tcl_LoadHandle loadHandle)
 {
-    Tcl_DyldLoadHandle *dyldLoadHandle = (Tcl_DyldLoadHandle *) loadHandle;
+    Tcl_DyldLoadHandle *dyldLoadHandle = (Tcl_DyldLoadHandle *)loadHandle;
     Tcl_DyldModuleHandle *dyldModuleHandle = dyldLoadHandle->firstModuleHandle;
     void *ptr;
 
     while (dyldModuleHandle) {
-	NSUnLinkModule(dyldModuleHandle->module, NSUNLINKMODULE_OPTION_NONE);
-	ptr = dyldModuleHandle;
-	dyldModuleHandle = dyldModuleHandle->nextModuleHandle;
-	ckfree(ptr);
+        NSUnLinkModule(dyldModuleHandle->module, NSUNLINKMODULE_OPTION_NONE);
+        ptr = dyldModuleHandle;
+        dyldModuleHandle = dyldModuleHandle->nextModuleHandle;
+        ckfree(ptr);
     }
     ckfree(dyldLoadHandle);
 }
@@ -205,8 +203,7 @@ TclpUnloadFile(Tcl_LoadHandle loadHandle)
  *----------------------------------------------------------------------
  */
 
-int
-TclGuessPackageName(CONST char * fileName, Tcl_DString * bufPtr)
+int TclGuessPackageName(CONST char *fileName, Tcl_DString *bufPtr)
 {
     return 0;
 }

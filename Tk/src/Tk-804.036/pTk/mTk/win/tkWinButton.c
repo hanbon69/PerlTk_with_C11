@@ -30,20 +30,19 @@
  */
 
 typedef struct WinButton {
-    TkButton info;		/* Generic button info. */
-    WNDPROC oldProc;		/* Old window procedure. */
-    HWND hwnd;			/* Current window handle. */
-    Pixmap pixmap;		/* Bitmap for rendering the button. */
-    DWORD style;		/* Window style flags. */
+    TkButton info;   /* Generic button info. */
+    WNDPROC oldProc; /* Old window procedure. */
+    HWND hwnd;       /* Current window handle. */
+    Pixmap pixmap;   /* Bitmap for rendering the button. */
+    DWORD style;     /* Window style flags. */
 } WinButton;
-
 
 /*
  * The following macro reverses the order of RGB bytes to convert
  * between RGBQUAD and COLORREF values.
  */
 
-#define FlipColor(rgb) (RGB(GetBValue(rgb),GetGValue(rgb),GetRValue(rgb)))
+#define FlipColor(rgb) (RGB(GetBValue(rgb), GetGValue(rgb), GetRValue(rgb)))
 
 /*
  * The following enumeration defines the meaning of the palette entries
@@ -67,11 +66,11 @@ enum {
  */
 
 typedef struct ThreadSpecificData {
-    BITMAPINFOHEADER *boxesPtr;   /* Information about the bitmap. */
-    DWORD *boxesPalette;	  /* Pointer to color palette. */
-    LPSTR boxesBits;		  /* Pointer to bitmap data. */
-    DWORD boxHeight;              /* Height of each sub-image. */
-    DWORD boxWidth ;              /* Width of each sub-image. */
+    BITMAPINFOHEADER *boxesPtr; /* Information about the bitmap. */
+    DWORD *boxesPalette;        /* Pointer to color palette. */
+    LPSTR boxesBits;            /* Pointer to bitmap data. */
+    DWORD boxHeight;            /* Height of each sub-image. */
+    DWORD boxWidth;             /* Width of each sub-image. */
     char defWidth[TCL_INTEGER_SPACE];
 } ThreadSpecificData;
 static Tcl_ThreadDataKey dataKey;
@@ -79,22 +78,20 @@ static Tcl_ThreadDataKey dataKey;
 /*
  * Declarations for functions defined in this file.
  */
-static LRESULT CALLBACK	ButtonProc _ANSI_ARGS_((HWND hwnd, UINT message,
-			    WPARAM wParam, LPARAM lParam));
-static Window		CreateProc _ANSI_ARGS_((Tk_Window tkwin,
-			    Window parent, ClientData instanceData));
-static void		InitBoxes _ANSI_ARGS_((void));
+static LRESULT CALLBACK ButtonProc _ANSI_ARGS_((HWND hwnd, UINT message, WPARAM wParam,
+                                                LPARAM lParam));
+static Window CreateProc _ANSI_ARGS_((Tk_Window tkwin, Window parent, ClientData instanceData));
+static void InitBoxes _ANSI_ARGS_((void));
 
 /*
  * The class procedure table for the button widgets.
  */
 
 Tk_ClassProcs tkpButtonProcs = {
-    sizeof(Tk_ClassProcs),	/* size */
-    TkButtonWorldChanged,	/* worldChangedProc */
-    CreateProc,			/* createProc */
+    sizeof(Tk_ClassProcs), /* size */
+    TkButtonWorldChanged,  /* worldChangedProc */
+    CreateProc,            /* createProc */
 };
-
 
 /*
  *----------------------------------------------------------------------
@@ -118,46 +115,44 @@ Tk_ClassProcs tkpButtonProcs = {
  *----------------------------------------------------------------------
  */
 
-static void
-InitBoxes()
+static void InitBoxes()
 {
     /*
      * For DLLs like Tk, the HINSTANCE is the same as the HMODULE.
      */
 
-    HMODULE module = (HINSTANCE) Tk_GetHINSTANCE();
+    HMODULE module = (HINSTANCE)Tk_GetHINSTANCE();
     HRSRC hrsrc;
     HGLOBAL hblk;
     LPBITMAPINFOHEADER newBitmap;
     DWORD size;
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-            Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
 
     hrsrc = FindResource(module, "buttons", RT_BITMAP);
     if (hrsrc) {
-	hblk = LoadResource(module, hrsrc);
-	tsdPtr->boxesPtr = (LPBITMAPINFOHEADER)LockResource(hblk);
+        hblk = LoadResource(module, hrsrc);
+        tsdPtr->boxesPtr = (LPBITMAPINFOHEADER)LockResource(hblk);
     }
 
     /*
      * Copy the DIBitmap into writable memory.
      */
 
-    if (tsdPtr->boxesPtr != NULL && !(tsdPtr->boxesPtr->biWidth % 4)
-	    && !(tsdPtr->boxesPtr->biHeight % 2)) {
-	size = tsdPtr->boxesPtr->biSize + (1 << tsdPtr->boxesPtr->biBitCount)
-                * sizeof(RGBQUAD) + tsdPtr->boxesPtr->biSizeImage;
-	newBitmap = (LPBITMAPINFOHEADER) ckalloc(size);
-	memcpy(newBitmap, tsdPtr->boxesPtr, size);
-	tsdPtr->boxesPtr = newBitmap;
-	tsdPtr->boxWidth = tsdPtr->boxesPtr->biWidth / 4;
-	tsdPtr->boxHeight = tsdPtr->boxesPtr->biHeight / 2;
-	tsdPtr->boxesPalette = (DWORD*) (((LPSTR) tsdPtr->boxesPtr)
-                + tsdPtr->boxesPtr->biSize);
-	tsdPtr->boxesBits = ((LPSTR) tsdPtr->boxesPalette)
-	    + ((1 << tsdPtr->boxesPtr->biBitCount) * sizeof(RGBQUAD));
+    if (tsdPtr->boxesPtr != NULL && !(tsdPtr->boxesPtr->biWidth % 4) &&
+        !(tsdPtr->boxesPtr->biHeight % 2)) {
+        size = tsdPtr->boxesPtr->biSize + (1 << tsdPtr->boxesPtr->biBitCount) * sizeof(RGBQUAD) +
+               tsdPtr->boxesPtr->biSizeImage;
+        newBitmap = (LPBITMAPINFOHEADER)ckalloc(size);
+        memcpy(newBitmap, tsdPtr->boxesPtr, size);
+        tsdPtr->boxesPtr = newBitmap;
+        tsdPtr->boxWidth = tsdPtr->boxesPtr->biWidth / 4;
+        tsdPtr->boxHeight = tsdPtr->boxesPtr->biHeight / 2;
+        tsdPtr->boxesPalette = (DWORD *)(((LPSTR)tsdPtr->boxesPtr) + tsdPtr->boxesPtr->biSize);
+        tsdPtr->boxesBits =
+            ((LPSTR)tsdPtr->boxesPalette) + ((1 << tsdPtr->boxesPtr->biBitCount) * sizeof(RGBQUAD));
     } else {
-	tsdPtr->boxesPtr = NULL;
+        tsdPtr->boxesPtr = NULL;
     }
 }
 
@@ -179,24 +174,23 @@ InitBoxes()
  *----------------------------------------------------------------------
  */
 
-void
-TkpButtonSetDefaults(Tk_OptionSpec * specPtr)
+void TkpButtonSetDefaults(Tk_OptionSpec *specPtr)
 {
     int width;
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-            Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
 
     if (tsdPtr->defWidth[0] == 0) {
-	width = GetSystemMetrics(SM_CXEDGE);
-	if (width == 0) {
-	    width = 1;
-	}
-	sprintf(tsdPtr->defWidth, "%d", width);
+        width = GetSystemMetrics(SM_CXEDGE);
+        if (width == 0) {
+            width = 1;
+        }
+        sprintf(tsdPtr->defWidth, "%d", width);
     }
-    for ( ; specPtr->type != TK_OPTION_END; specPtr++) {
-	if (specPtr->internalOffset == Tk_Offset(TkButton, borderWidth)) {
-	    specPtr->defValue = tsdPtr->defWidth;
-	}
+    for (; specPtr->type != TK_OPTION_END; specPtr++) {
+        if (specPtr->internalOffset == Tk_Offset(TkButton, borderWidth)) {
+            specPtr->defValue = tsdPtr->defWidth;
+        }
     }
 }
 
@@ -216,14 +210,13 @@ TkpButtonSetDefaults(Tk_OptionSpec * specPtr)
  *----------------------------------------------------------------------
  */
 
-TkButton *
-TkpCreateButton(Tk_Window tkwin)
+TkButton *TkpCreateButton(Tk_Window tkwin)
 {
     WinButton *butPtr;
 
     butPtr = (WinButton *)ckalloc(sizeof(WinButton));
     butPtr->hwnd = NULL;
-    return (TkButton *) butPtr;
+    return (TkButton *)butPtr;
 }
 
 /*
@@ -243,8 +236,7 @@ TkpCreateButton(Tk_Window tkwin)
  *----------------------------------------------------------------------
  */
 
-static Window
-CreateProc(Tk_Window tkwin, Window parentWin, ClientData instanceData)
+static Window CreateProc(Tk_Window tkwin, Window parentWin, ClientData instanceData)
 {
     Window window;
     HWND parent;
@@ -253,23 +245,20 @@ CreateProc(Tk_Window tkwin, Window parentWin, ClientData instanceData)
 
     parent = Tk_GetHWND(parentWin);
     if (butPtr->info.type == TYPE_LABEL) {
-	class = "STATIC";
-	butPtr->style = SS_OWNERDRAW | WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS;
+        class = "STATIC";
+        butPtr->style = SS_OWNERDRAW | WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS;
     } else {
-	class = "BUTTON";
-	butPtr->style = BS_OWNERDRAW | WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS;
+        class = "BUTTON";
+        butPtr->style = BS_OWNERDRAW | WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS;
     }
-    butPtr->hwnd = CreateWindow(class, NULL, butPtr->style,
-	    Tk_X(tkwin), Tk_Y(tkwin), Tk_Width(tkwin), Tk_Height(tkwin),
-	    parent, NULL, Tk_GetHINSTANCE(), NULL);
-    SetWindowPos(butPtr->hwnd, HWND_TOP, 0, 0, 0, 0,
-		    SWP_NOACTIVATE | SWP_NOMOVE | SWP_NOSIZE);
+    butPtr->hwnd =
+        CreateWindow(class, NULL, butPtr->style, Tk_X(tkwin), Tk_Y(tkwin), Tk_Width(tkwin),
+                     Tk_Height(tkwin), parent, NULL, Tk_GetHINSTANCE(), NULL);
+    SetWindowPos(butPtr->hwnd, HWND_TOP, 0, 0, 0, 0, SWP_NOACTIVATE | SWP_NOMOVE | SWP_NOSIZE);
 #ifdef _WIN64
-    butPtr->oldProc = (WNDPROC)SetWindowLongPtr(butPtr->hwnd, GWLP_WNDPROC,
-	    (LONG_PTR) ButtonProc);
+    butPtr->oldProc = (WNDPROC)SetWindowLongPtr(butPtr->hwnd, GWLP_WNDPROC, (LONG_PTR)ButtonProc);
 #else
-    butPtr->oldProc = (WNDPROC)SetWindowLong(butPtr->hwnd, GWL_WNDPROC,
-	    (DWORD) ButtonProc);
+    butPtr->oldProc = (WNDPROC)SetWindowLong(butPtr->hwnd, GWL_WNDPROC, (DWORD)ButtonProc);
 #endif
 
     window = Tk_AttachHWND(tkwin, butPtr->hwnd);
@@ -292,16 +281,15 @@ CreateProc(Tk_Window tkwin, Window parentWin, ClientData instanceData)
  *----------------------------------------------------------------------
  */
 
-void
-TkpDestroyButton(TkButton * butPtr)
+void TkpDestroyButton(TkButton *butPtr)
 {
     WinButton *winButPtr = (WinButton *)butPtr;
     HWND hwnd = winButPtr->hwnd;
     if (hwnd) {
 #ifdef _WIN64
-	SetWindowLongPtr(hwnd, GWLP_WNDPROC, (LONG_PTR) winButPtr->oldProc);
+        SetWindowLongPtr(hwnd, GWLP_WNDPROC, (LONG_PTR)winButPtr->oldProc);
 #else
-	SetWindowLong(hwnd, GWL_WNDPROC, (DWORD) winButPtr->oldProc);
+        SetWindowLong(hwnd, GWL_WNDPROC, (DWORD)winButPtr->oldProc);
 #endif
     }
 }
@@ -324,23 +312,22 @@ TkpDestroyButton(TkButton * butPtr)
  *----------------------------------------------------------------------
  */
 
-void
-TkpDisplayButton(ClientData clientData)
+void TkpDisplayButton(ClientData clientData)
 {
     TkWinDCState state;
     HDC dc;
-    register TkButton *butPtr = (TkButton *) clientData;
+    register TkButton *butPtr = (TkButton *)clientData;
     GC gc;
     Tk_3DBorder border;
     Pixmap pixmap;
-    int x = 0;			/* Initialization only needed to stop
+    int x = 0; /* Initialization only needed to stop
 				 * compiler warning. */
     int y, relief;
     register Tk_Window tkwin = butPtr->tkwin;
     int width, height, haveImage = 0, haveText = 0, drawRing = 0;
     RECT rect;
-    int defaultWidth;		/* Width of default ring. */
-    int offset;			/* 0 means this is a label widget.  1 means
+    int defaultWidth;                     /* Width of default ring. */
+    int offset;                           /* 0 means this is a label widget.  1 means
 				 * it is a flavor of button, so we offset
 				 * the text to make the button appear to
 				 * move up and down as the relief changes. */
@@ -352,28 +339,27 @@ TkpDisplayButton(ClientData clientData)
 					     * pixmap as well */
     DWORD *boxesPalette;
 
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-            Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
 
-    boxesPalette= tsdPtr->boxesPalette;
+    boxesPalette = tsdPtr->boxesPalette;
     butPtr->flags &= ~REDRAW_PENDING;
     if ((butPtr->tkwin == NULL) || !Tk_IsMapped(tkwin)) {
-	return;
+        return;
     }
 
     border = butPtr->normalBorder;
     if ((butPtr->state == STATE_DISABLED) && (butPtr->disabledFg != NULL)) {
-	gc = butPtr->disabledGC;
-    } else if ((butPtr->state == STATE_ACTIVE)
-	    && !Tk_StrictMotif(butPtr->tkwin)) {
-	gc = butPtr->activeTextGC;
-	border = butPtr->activeBorder;
+        gc = butPtr->disabledGC;
+    } else if ((butPtr->state == STATE_ACTIVE) && !Tk_StrictMotif(butPtr->tkwin)) {
+        gc = butPtr->activeTextGC;
+        border = butPtr->activeBorder;
     } else {
-	gc = butPtr->normalTextGC;
+        gc = butPtr->normalTextGC;
     }
-    if ((butPtr->flags & SELECTED) && (butPtr->state != STATE_ACTIVE)
-	    && (butPtr->selectBorder != NULL) && !butPtr->indicatorOn) {
-	border = butPtr->selectBorder;
+    if ((butPtr->flags & SELECTED) && (butPtr->state != STATE_ACTIVE) &&
+        (butPtr->selectBorder != NULL) && !butPtr->indicatorOn) {
+        border = butPtr->selectBorder;
     }
 
     /*
@@ -407,11 +393,11 @@ TkpDisplayButton(ClientData clientData)
 
     relief = butPtr->relief;
     if ((butPtr->type >= TYPE_CHECK_BUTTON) && !butPtr->indicatorOn) {
-	if (butPtr->flags & SELECTED) {
-	    relief = TK_RELIEF_SUNKEN;
-	} else if (butPtr->overRelief != relief) {
-	    relief = butPtr->offRelief;
-	}
+        if (butPtr->flags & SELECTED) {
+            relief = TK_RELIEF_SUNKEN;
+        } else if (butPtr->overRelief != relief) {
+            relief = butPtr->offRelief;
+        }
     }
 
     /*
@@ -419,16 +405,15 @@ TkpDisplayButton(ClientData clientData)
      */
 
     if (butPtr->type == TYPE_BUTTON) {
-	defaultWidth = ((butPtr->defaultState == DEFAULT_ACTIVE)
-		? butPtr->highlightWidth : 0);
-	offset = 1;
+        defaultWidth = ((butPtr->defaultState == DEFAULT_ACTIVE) ? butPtr->highlightWidth : 0);
+        offset = 1;
     } else {
-	defaultWidth = 0;
-	if ((butPtr->type >= TYPE_CHECK_BUTTON) && !butPtr->indicatorOn) {
-	    offset = 1;
-	} else {
-	    offset = 0;
-	}
+        defaultWidth = 0;
+        if ((butPtr->type >= TYPE_CHECK_BUTTON) && !butPtr->indicatorOn) {
+            offset = 1;
+        } else {
+            offset = 0;
+        }
     }
 
     /*
@@ -438,154 +423,147 @@ TkpDisplayButton(ClientData clientData)
      * point in time where the on-sreen image has been cleared.
      */
 
-    pixmap = Tk_GetPixmap(butPtr->display, Tk_WindowId(tkwin),
-	    Tk_Width(tkwin), Tk_Height(tkwin), Tk_Depth(tkwin));
-    Tk_Fill3DRectangle(tkwin, pixmap, border, 0, 0, Tk_Width(tkwin),
-	    Tk_Height(tkwin), 0, TK_RELIEF_FLAT);
+    pixmap = Tk_GetPixmap(butPtr->display, Tk_WindowId(tkwin), Tk_Width(tkwin), Tk_Height(tkwin),
+                          Tk_Depth(tkwin));
+    Tk_Fill3DRectangle(tkwin, pixmap, border, 0, 0, Tk_Width(tkwin), Tk_Height(tkwin), 0,
+                       TK_RELIEF_FLAT);
 
     /*
      * Display image or bitmap or text for button.
      */
 
     if (butPtr->image != None) {
-	Tk_SizeOfImage(butPtr->image, &width, &height);
-	haveImage = 1;
+        Tk_SizeOfImage(butPtr->image, &width, &height);
+        haveImage = 1;
     } else if (butPtr->bitmap != None) {
-	Tk_SizeOfBitmap(butPtr->display, butPtr->bitmap, &width, &height);
-	haveImage = 1;
+        Tk_SizeOfBitmap(butPtr->display, butPtr->bitmap, &width, &height);
+        haveImage = 1;
     }
-    imageWidth  = width;
+    imageWidth = width;
     imageHeight = height;
 
     haveText = (butPtr->textWidth != 0 && butPtr->textHeight != 0);
 
     if (butPtr->compound != COMPOUND_NONE && haveImage && haveText) {
-	int fullWidth = 0, fullHeight = 0;
+        int fullWidth = 0, fullHeight = 0;
 
-	switch ((enum compound) butPtr->compound) {
-	    case COMPOUND_TOP:
-	    case COMPOUND_BOTTOM: {
-		/* Image is above or below text */
-		if (butPtr->compound == COMPOUND_TOP) {
-		    textYOffset = height + butPtr->padY;
-		} else {
-		    imageYOffset = butPtr->textHeight + butPtr->padY;
-		}
-		fullHeight = height + butPtr->textHeight + butPtr->padY;
-		fullWidth = (width > butPtr->textWidth ? width :
-			butPtr->textWidth);
-		textXOffset = (fullWidth - butPtr->textWidth)/2;
-		imageXOffset = (fullWidth - width)/2;
-		break;
-	    }
-	    case COMPOUND_LEFT:
-	    case COMPOUND_RIGHT: {
-		/* Image is left or right of text */
-		if (butPtr->compound == COMPOUND_LEFT) {
-		    textXOffset = width + butPtr->padX;
-		} else {
-		    imageXOffset = butPtr->textWidth + butPtr->padX;
-		}
-		fullWidth = butPtr->textWidth + butPtr->padX + width;
-		fullHeight = (height > butPtr->textHeight ? height :
-			butPtr->textHeight);
-		textYOffset = (fullHeight - butPtr->textHeight)/2;
-		imageYOffset = (fullHeight - height)/2;
-		break;
-	    }
-	    case COMPOUND_CENTER: {
-		/* Image and text are superimposed */
-		fullWidth = (width > butPtr->textWidth ? width :
-			butPtr->textWidth);
-		fullHeight = (height > butPtr->textHeight ? height :
-			butPtr->textHeight);
-		textXOffset = (fullWidth - butPtr->textWidth)/2;
-		imageXOffset = (fullWidth - width)/2;
-		textYOffset = (fullHeight - butPtr->textHeight)/2;
-		imageYOffset = (fullHeight - height)/2;
-		break;
-	    }
-	    case COMPOUND_NONE: {break;}
-	}
-	TkComputeAnchor(butPtr->anchor, tkwin, butPtr->padX, butPtr->padY,
-		butPtr->indicatorSpace + fullWidth, fullHeight, &x, &y);
-	x += butPtr->indicatorSpace;
+        switch ((enum compound)butPtr->compound) {
+        case COMPOUND_TOP:
+        case COMPOUND_BOTTOM: {
+            /* Image is above or below text */
+            if (butPtr->compound == COMPOUND_TOP) {
+                textYOffset = height + butPtr->padY;
+            } else {
+                imageYOffset = butPtr->textHeight + butPtr->padY;
+            }
+            fullHeight = height + butPtr->textHeight + butPtr->padY;
+            fullWidth = (width > butPtr->textWidth ? width : butPtr->textWidth);
+            textXOffset = (fullWidth - butPtr->textWidth) / 2;
+            imageXOffset = (fullWidth - width) / 2;
+            break;
+        }
+        case COMPOUND_LEFT:
+        case COMPOUND_RIGHT: {
+            /* Image is left or right of text */
+            if (butPtr->compound == COMPOUND_LEFT) {
+                textXOffset = width + butPtr->padX;
+            } else {
+                imageXOffset = butPtr->textWidth + butPtr->padX;
+            }
+            fullWidth = butPtr->textWidth + butPtr->padX + width;
+            fullHeight = (height > butPtr->textHeight ? height : butPtr->textHeight);
+            textYOffset = (fullHeight - butPtr->textHeight) / 2;
+            imageYOffset = (fullHeight - height) / 2;
+            break;
+        }
+        case COMPOUND_CENTER: {
+            /* Image and text are superimposed */
+            fullWidth = (width > butPtr->textWidth ? width : butPtr->textWidth);
+            fullHeight = (height > butPtr->textHeight ? height : butPtr->textHeight);
+            textXOffset = (fullWidth - butPtr->textWidth) / 2;
+            imageXOffset = (fullWidth - width) / 2;
+            textYOffset = (fullHeight - butPtr->textHeight) / 2;
+            imageYOffset = (fullHeight - height) / 2;
+            break;
+        }
+        case COMPOUND_NONE: {
+            break;
+        }
+        }
+        TkComputeAnchor(butPtr->anchor, tkwin, butPtr->padX, butPtr->padY,
+                        butPtr->indicatorSpace + fullWidth, fullHeight, &x, &y);
+        x += butPtr->indicatorSpace;
 
-	if (relief == TK_RELIEF_SUNKEN) {
-	    x += offset;
-	    y += offset;
-	}
-	imageXOffset += x;
-	imageYOffset += y;
-	if (butPtr->image != NULL) {
-	    if ((butPtr->selectImage != NULL) && (butPtr->flags & SELECTED)) {
-		Tk_RedrawImage(butPtr->selectImage, 0, 0,
-			width, height, pixmap, imageXOffset, imageYOffset);
-	    } else {
-		Tk_RedrawImage(butPtr->image, 0, 0,
-			width, height, pixmap, imageXOffset, imageYOffset);
-	    }
-	} else {
-	    XSetClipOrigin(butPtr->display, gc, imageXOffset, imageYOffset);
-	    XCopyPlane(butPtr->display, butPtr->bitmap, pixmap, gc,
-		    0, 0, (unsigned int) width, (unsigned int) height,
-		    imageXOffset, imageYOffset, 1);
-	    XSetClipOrigin(butPtr->display, gc, 0, 0);
-	}
+        if (relief == TK_RELIEF_SUNKEN) {
+            x += offset;
+            y += offset;
+        }
+        imageXOffset += x;
+        imageYOffset += y;
+        if (butPtr->image != NULL) {
+            if ((butPtr->selectImage != NULL) && (butPtr->flags & SELECTED)) {
+                Tk_RedrawImage(butPtr->selectImage, 0, 0, width, height, pixmap, imageXOffset,
+                               imageYOffset);
+            } else {
+                Tk_RedrawImage(butPtr->image, 0, 0, width, height, pixmap, imageXOffset,
+                               imageYOffset);
+            }
+        } else {
+            XSetClipOrigin(butPtr->display, gc, imageXOffset, imageYOffset);
+            XCopyPlane(butPtr->display, butPtr->bitmap, pixmap, gc, 0, 0, (unsigned int)width,
+                       (unsigned int)height, imageXOffset, imageYOffset, 1);
+            XSetClipOrigin(butPtr->display, gc, 0, 0);
+        }
 
-	Tk_DrawTextLayout(butPtr->display, pixmap, gc,
-		butPtr->textLayout, x + textXOffset, y + textYOffset, 0, -1);
-	Tk_UnderlineTextLayout(butPtr->display, pixmap, gc,
-		butPtr->textLayout, x + textXOffset, y + textYOffset,
-		butPtr->underline);
-	height = fullHeight;
-	drawRing = 1;
+        Tk_DrawTextLayout(butPtr->display, pixmap, gc, butPtr->textLayout, x + textXOffset,
+                          y + textYOffset, 0, -1);
+        Tk_UnderlineTextLayout(butPtr->display, pixmap, gc, butPtr->textLayout, x + textXOffset,
+                               y + textYOffset, butPtr->underline);
+        height = fullHeight;
+        drawRing = 1;
     } else {
-	if (haveImage) {
-	    TkComputeAnchor(butPtr->anchor, tkwin, 0, 0,
-		    butPtr->indicatorSpace + width, height, &x, &y);
-	    x += butPtr->indicatorSpace;
+        if (haveImage) {
+            TkComputeAnchor(butPtr->anchor, tkwin, 0, 0, butPtr->indicatorSpace + width, height, &x,
+                            &y);
+            x += butPtr->indicatorSpace;
 
-	    if (relief == TK_RELIEF_SUNKEN) {
-		x += offset;
-		y += offset;
-	    }
-	    imageXOffset += x;
-	    imageYOffset += y;
-	    if (butPtr->image != NULL) {
-		if ((butPtr->selectImage != NULL) &&
-			(butPtr->flags & SELECTED)) {
-		    Tk_RedrawImage(butPtr->selectImage, 0, 0, width, height,
-			    pixmap, imageXOffset, imageYOffset);
-		} else {
-		    Tk_RedrawImage(butPtr->image, 0, 0, width, height, pixmap,
-			    imageXOffset, imageYOffset);
-		}
-	    } else {
-		XSetClipOrigin(butPtr->display, gc, x, y);
-		XCopyPlane(butPtr->display, butPtr->bitmap, pixmap, gc, 0, 0,
-			(unsigned int) width, (unsigned int) height, x, y, 1);
-		XSetClipOrigin(butPtr->display, gc, 0, 0);
-	    }
-	} else {
-	    TkComputeAnchor(butPtr->anchor, tkwin, butPtr->padX, butPtr->padY,
-		    butPtr->indicatorSpace + butPtr->textWidth,
-		    butPtr->textHeight,	&x, &y);
+            if (relief == TK_RELIEF_SUNKEN) {
+                x += offset;
+                y += offset;
+            }
+            imageXOffset += x;
+            imageYOffset += y;
+            if (butPtr->image != NULL) {
+                if ((butPtr->selectImage != NULL) && (butPtr->flags & SELECTED)) {
+                    Tk_RedrawImage(butPtr->selectImage, 0, 0, width, height, pixmap, imageXOffset,
+                                   imageYOffset);
+                } else {
+                    Tk_RedrawImage(butPtr->image, 0, 0, width, height, pixmap, imageXOffset,
+                                   imageYOffset);
+                }
+            } else {
+                XSetClipOrigin(butPtr->display, gc, x, y);
+                XCopyPlane(butPtr->display, butPtr->bitmap, pixmap, gc, 0, 0, (unsigned int)width,
+                           (unsigned int)height, x, y, 1);
+                XSetClipOrigin(butPtr->display, gc, 0, 0);
+            }
+        } else {
+            TkComputeAnchor(butPtr->anchor, tkwin, butPtr->padX, butPtr->padY,
+                            butPtr->indicatorSpace + butPtr->textWidth, butPtr->textHeight, &x, &y);
 
-	    x += butPtr->indicatorSpace;
+            x += butPtr->indicatorSpace;
 
-	    if (relief == TK_RELIEF_SUNKEN) {
-		x += offset;
-		y += offset;
-	    }
-	    Tk_DrawTextLayout(butPtr->display, pixmap, gc, butPtr->textLayout,
-		    x, y, 0, -1);
-	    Tk_UnderlineTextLayout(butPtr->display, pixmap, gc,
-		    butPtr->textLayout, x, y, butPtr->underline);
+            if (relief == TK_RELIEF_SUNKEN) {
+                x += offset;
+                y += offset;
+            }
+            Tk_DrawTextLayout(butPtr->display, pixmap, gc, butPtr->textLayout, x, y, 0, -1);
+            Tk_UnderlineTextLayout(butPtr->display, pixmap, gc, butPtr->textLayout, x, y,
+                                   butPtr->underline);
 
-	    height = butPtr->textHeight;
-	    drawRing = 1;
-	}
+            height = butPtr->textHeight;
+            drawRing = 1;
+        }
     }
 
     /*
@@ -596,25 +574,25 @@ TkpDisplayButton(ClientData clientData)
      */
 
     if (drawRing && butPtr->flags & GOT_FOCUS && butPtr->type != TYPE_LABEL) {
-	dc = TkWinGetDrawableDC(butPtr->display, pixmap, &state);
-	if (butPtr->type == TYPE_BUTTON || !butPtr->indicatorOn) {
-	    rect.top = butPtr->borderWidth + 1 + defaultWidth;
-	    rect.left = rect.top;
-	    rect.right = Tk_Width(tkwin) - rect.left;
-	    rect.bottom = Tk_Height(tkwin) - rect.top;
-	} else {
-	    rect.top = y-1 + textYOffset;
-	    rect.left = x-1 + textXOffset;
-	    rect.right = x+butPtr->textWidth + 1 + textXOffset;
-	    rect.bottom = y+butPtr->textHeight + 2 + textYOffset;
-	}
-	SetTextColor(dc, gc->foreground);
-	SetBkColor(dc, gc->background);
-	DrawFocusRect(dc, &rect);
-	TkWinReleaseDrawableDC(pixmap, dc, &state);
+        dc = TkWinGetDrawableDC(butPtr->display, pixmap, &state);
+        if (butPtr->type == TYPE_BUTTON || !butPtr->indicatorOn) {
+            rect.top = butPtr->borderWidth + 1 + defaultWidth;
+            rect.left = rect.top;
+            rect.right = Tk_Width(tkwin) - rect.left;
+            rect.bottom = Tk_Height(tkwin) - rect.top;
+        } else {
+            rect.top = y - 1 + textYOffset;
+            rect.left = x - 1 + textXOffset;
+            rect.right = x + butPtr->textWidth + 1 + textXOffset;
+            rect.bottom = y + butPtr->textHeight + 2 + textYOffset;
+        }
+        SetTextColor(dc, gc->foreground);
+        SetBkColor(dc, gc->background);
+        DrawFocusRect(dc, &rect);
+        TkWinReleaseDrawableDC(pixmap, dc, &state);
     }
 
-    y += height/2;
+    y += height / 2;
 
     /*
      * Draw the indicator for check buttons and radio buttons.  At this
@@ -622,20 +600,19 @@ TkpDisplayButton(ClientData clientData)
      * or bitmap.
      */
 
-    if ((butPtr->type >= TYPE_CHECK_BUTTON) && butPtr->indicatorOn
-	    && tsdPtr->boxesPtr) {
-	int xSrc, ySrc;
+    if ((butPtr->type >= TYPE_CHECK_BUTTON) && butPtr->indicatorOn && tsdPtr->boxesPtr) {
+        int xSrc, ySrc;
 
-	x -= butPtr->indicatorSpace;
-	y -= butPtr->indicatorDiameter / 2;
+        x -= butPtr->indicatorSpace;
+        y -= butPtr->indicatorDiameter / 2;
 
-	xSrc = (butPtr->flags & SELECTED) ? tsdPtr->boxWidth : 0;
-	if (butPtr->state == STATE_ACTIVE) {
-	    xSrc += tsdPtr->boxWidth*2;
-	}
-	ySrc = (butPtr->type == TYPE_RADIO_BUTTON) ? 0 : tsdPtr->boxHeight;
+        xSrc = (butPtr->flags & SELECTED) ? tsdPtr->boxWidth : 0;
+        if (butPtr->state == STATE_ACTIVE) {
+            xSrc += tsdPtr->boxWidth * 2;
+        }
+        ySrc = (butPtr->type == TYPE_RADIO_BUTTON) ? 0 : tsdPtr->boxHeight;
 
-	/*
+        /*
 	 * Update the palette in the boxes bitmap to reflect the current
 	 * button colors.  Note that this code relies on the layout of the
 	 * bitmap's palette.  Also, all of the colors used to draw the
@@ -644,39 +621,34 @@ TkpDisplayButton(ClientData clientData)
 	 * be placed into the palette.
 	 */
 
-	if ((butPtr->state == STATE_DISABLED)
-		&& (butPtr->disabledFg == NULL)) {
-	    boxesPalette[PAL_CHECK] = FlipColor(TkWinGetBorderPixels(tkwin,
-		    border, TK_3D_DARK_GC));
-	} else {
-	    boxesPalette[PAL_CHECK] = FlipColor(gc->foreground);
-	}
-	boxesPalette[PAL_TOP_OUTER] = FlipColor(TkWinGetBorderPixels(tkwin,
-		border, TK_3D_DARK_GC));
-	boxesPalette[PAL_TOP_INNER] = FlipColor(TkWinGetBorderPixels(tkwin,
-		border, TK_3D_DARK2));
-	boxesPalette[PAL_BOTTOM_INNER] = FlipColor(TkWinGetBorderPixels(tkwin,
-		border, TK_3D_LIGHT2));
-	boxesPalette[PAL_BOTTOM_OUTER] = FlipColor(TkWinGetBorderPixels(tkwin,
-		border, TK_3D_LIGHT_GC));
-	if (butPtr->state == STATE_DISABLED) {
-	    boxesPalette[PAL_INTERIOR] = FlipColor(TkWinGetBorderPixels(tkwin,
-		border, TK_3D_LIGHT2));
-	} else if (butPtr->selectBorder != NULL) {
-	    boxesPalette[PAL_INTERIOR] = FlipColor(TkWinGetBorderPixels(tkwin,
-		    butPtr->selectBorder, TK_3D_FLAT_GC));
-	} else {
-	    boxesPalette[PAL_INTERIOR] = FlipColor(GetSysColor(COLOR_WINDOW));
-	}
-	boxesPalette[PAL_BACKGROUND] = FlipColor(TkWinGetBorderPixels(tkwin,
-		border, TK_3D_FLAT_GC));
+        if ((butPtr->state == STATE_DISABLED) && (butPtr->disabledFg == NULL)) {
+            boxesPalette[PAL_CHECK] = FlipColor(TkWinGetBorderPixels(tkwin, border, TK_3D_DARK_GC));
+        } else {
+            boxesPalette[PAL_CHECK] = FlipColor(gc->foreground);
+        }
+        boxesPalette[PAL_TOP_OUTER] = FlipColor(TkWinGetBorderPixels(tkwin, border, TK_3D_DARK_GC));
+        boxesPalette[PAL_TOP_INNER] = FlipColor(TkWinGetBorderPixels(tkwin, border, TK_3D_DARK2));
+        boxesPalette[PAL_BOTTOM_INNER] =
+            FlipColor(TkWinGetBorderPixels(tkwin, border, TK_3D_LIGHT2));
+        boxesPalette[PAL_BOTTOM_OUTER] =
+            FlipColor(TkWinGetBorderPixels(tkwin, border, TK_3D_LIGHT_GC));
+        if (butPtr->state == STATE_DISABLED) {
+            boxesPalette[PAL_INTERIOR] =
+                FlipColor(TkWinGetBorderPixels(tkwin, border, TK_3D_LIGHT2));
+        } else if (butPtr->selectBorder != NULL) {
+            boxesPalette[PAL_INTERIOR] =
+                FlipColor(TkWinGetBorderPixels(tkwin, butPtr->selectBorder, TK_3D_FLAT_GC));
+        } else {
+            boxesPalette[PAL_INTERIOR] = FlipColor(GetSysColor(COLOR_WINDOW));
+        }
+        boxesPalette[PAL_BACKGROUND] =
+            FlipColor(TkWinGetBorderPixels(tkwin, border, TK_3D_FLAT_GC));
 
-	dc = TkWinGetDrawableDC(butPtr->display, pixmap, &state);
-	StretchDIBits(dc, x, y, tsdPtr->boxWidth, tsdPtr->boxHeight,
-                xSrc, ySrc, tsdPtr->boxWidth, tsdPtr->boxHeight,
-                tsdPtr->boxesBits, (LPBITMAPINFO) tsdPtr->boxesPtr,
-                DIB_RGB_COLORS, SRCCOPY);
-	TkWinReleaseDrawableDC(pixmap, dc, &state);
+        dc = TkWinGetDrawableDC(butPtr->display, pixmap, &state);
+        StretchDIBits(dc, x, y, tsdPtr->boxWidth, tsdPtr->boxHeight, xSrc, ySrc, tsdPtr->boxWidth,
+                      tsdPtr->boxHeight, tsdPtr->boxesBits, (LPBITMAPINFO)tsdPtr->boxesPtr,
+                      DIB_RGB_COLORS, SRCCOPY);
+        TkWinReleaseDrawableDC(pixmap, dc, &state);
     }
 
     /*
@@ -686,30 +658,27 @@ TkpDisplayButton(ClientData clientData)
      * must temporarily modify the GC so the stippling is the right color.
      */
 
-    if ((butPtr->state == STATE_DISABLED)
-	    && ((butPtr->disabledFg == NULL) || (butPtr->image != NULL))) {
-	if ((butPtr->flags & SELECTED) && !butPtr->indicatorOn
-		&& (butPtr->selectBorder != NULL)) {
-	    XSetForeground(butPtr->display, butPtr->stippleGC,
-		    Tk_3DBorderColor(butPtr->selectBorder)->pixel);
-	}
-	/*
+    if ((butPtr->state == STATE_DISABLED) &&
+        ((butPtr->disabledFg == NULL) || (butPtr->image != NULL))) {
+        if ((butPtr->flags & SELECTED) && !butPtr->indicatorOn && (butPtr->selectBorder != NULL)) {
+            XSetForeground(butPtr->display, butPtr->stippleGC,
+                           Tk_3DBorderColor(butPtr->selectBorder)->pixel);
+        }
+        /*
 	 * Stipple the whole button if no disabledFg was specified,
 	 * otherwise restrict stippling only to displayed image
 	 */
-	if (butPtr->disabledFg == NULL) {
-	    XFillRectangle(butPtr->display, pixmap, butPtr->stippleGC, 0, 0,
-		    (unsigned) Tk_Width(tkwin), (unsigned) Tk_Height(tkwin));
-	} else {
-	    XFillRectangle(butPtr->display, pixmap, butPtr->stippleGC,
-		    imageXOffset, imageYOffset,
-		    (unsigned) imageWidth, (unsigned) imageHeight);
-	}
-	if ((butPtr->flags & SELECTED) && !butPtr->indicatorOn
-		&& (butPtr->selectBorder != NULL)) {
-	    XSetForeground(butPtr->display, butPtr->stippleGC,
-		    Tk_3DBorderColor(butPtr->normalBorder)->pixel);
-	}
+        if (butPtr->disabledFg == NULL) {
+            XFillRectangle(butPtr->display, pixmap, butPtr->stippleGC, 0, 0,
+                           (unsigned)Tk_Width(tkwin), (unsigned)Tk_Height(tkwin));
+        } else {
+            XFillRectangle(butPtr->display, pixmap, butPtr->stippleGC, imageXOffset, imageYOffset,
+                           (unsigned)imageWidth, (unsigned)imageHeight);
+        }
+        if ((butPtr->flags & SELECTED) && !butPtr->indicatorOn && (butPtr->selectBorder != NULL)) {
+            XSetForeground(butPtr->display, butPtr->stippleGC,
+                           Tk_3DBorderColor(butPtr->normalBorder)->pixel);
+        }
     }
 
     /*
@@ -718,29 +687,23 @@ TkpDisplayButton(ClientData clientData)
      */
 
     if (relief != TK_RELIEF_FLAT) {
-	Tk_Draw3DRectangle(tkwin, pixmap, border,
-		defaultWidth, defaultWidth,
-		Tk_Width(tkwin) - 2*defaultWidth,
-		Tk_Height(tkwin) - 2*defaultWidth,
-		butPtr->borderWidth, relief);
+        Tk_Draw3DRectangle(tkwin, pixmap, border, defaultWidth, defaultWidth,
+                           Tk_Width(tkwin) - 2 * defaultWidth, Tk_Height(tkwin) - 2 * defaultWidth,
+                           butPtr->borderWidth, relief);
     }
     if (defaultWidth != 0) {
-	dc = TkWinGetDrawableDC(butPtr->display, pixmap, &state);
-	TkWinFillRect(dc, 0, 0, Tk_Width(tkwin), defaultWidth,
-		butPtr->highlightColorPtr->pixel);
-	TkWinFillRect(dc, 0, 0, defaultWidth, Tk_Height(tkwin),
-		butPtr->highlightColorPtr->pixel);
-	TkWinFillRect(dc, 0, Tk_Height(tkwin) - defaultWidth,
-		Tk_Width(tkwin), defaultWidth,
-		butPtr->highlightColorPtr->pixel);
-	TkWinFillRect(dc, Tk_Width(tkwin) - defaultWidth, 0,
-		defaultWidth, Tk_Height(tkwin),
-		butPtr->highlightColorPtr->pixel);
-	TkWinReleaseDrawableDC(pixmap, dc, &state);
+        dc = TkWinGetDrawableDC(butPtr->display, pixmap, &state);
+        TkWinFillRect(dc, 0, 0, Tk_Width(tkwin), defaultWidth, butPtr->highlightColorPtr->pixel);
+        TkWinFillRect(dc, 0, 0, defaultWidth, Tk_Height(tkwin), butPtr->highlightColorPtr->pixel);
+        TkWinFillRect(dc, 0, Tk_Height(tkwin) - defaultWidth, Tk_Width(tkwin), defaultWidth,
+                      butPtr->highlightColorPtr->pixel);
+        TkWinFillRect(dc, Tk_Width(tkwin) - defaultWidth, 0, defaultWidth, Tk_Height(tkwin),
+                      butPtr->highlightColorPtr->pixel);
+        TkWinReleaseDrawableDC(pixmap, dc, &state);
     }
 
     if (butPtr->flags & GOT_FOCUS) {
-	Tk_SetCaretPos(tkwin, x, y, 0 /* not used */);
+        Tk_SetCaretPos(tkwin, x, y, 0 /* not used */);
     }
 
     /*
@@ -748,9 +711,8 @@ TkpDisplayButton(ClientData clientData)
      * then delete the pixmap.
      */
 
-    XCopyArea(butPtr->display, pixmap, Tk_WindowId(tkwin),
-	    butPtr->copyGC, 0, 0, (unsigned) Tk_Width(tkwin),
-	    (unsigned) Tk_Height(tkwin), 0, 0);
+    XCopyArea(butPtr->display, pixmap, Tk_WindowId(tkwin), butPtr->copyGC, 0, 0,
+              (unsigned)Tk_Width(tkwin), (unsigned)Tk_Height(tkwin), 0, 0);
     Tk_FreePixmap(butPtr->display, pixmap);
 }
 
@@ -772,12 +734,11 @@ TkpDisplayButton(ClientData clientData)
  *----------------------------------------------------------------------
  */
 
-void
-TkpComputeButtonGeometry(register TkButton * butPtr)
+void TkpComputeButtonGeometry(register TkButton *butPtr)
 {
-    int txtWidth, txtHeight;		/* Width and height of text */
-    int imgWidth, imgHeight;		/* Width and height of image */
-    int width = 0, height = 0;		/* Width and height of button */
+    int txtWidth, txtHeight;   /* Width and height of text */
+    int imgWidth, imgHeight;   /* Width and height of image */
+    int width = 0, height = 0; /* Width and height of button */
     int haveImage, haveText;
     int avgWidth;
     int minWidth;
@@ -785,31 +746,30 @@ TkpComputeButtonGeometry(register TkButton * butPtr)
     double vDLU, hDLU;
     Tk_FontMetrics fm;
 
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-	Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
 
     if (butPtr->highlightWidth < 0) {
-	butPtr->highlightWidth = 0;
+        butPtr->highlightWidth = 0;
     }
     butPtr->inset = butPtr->highlightWidth + butPtr->borderWidth;
     butPtr->indicatorSpace = 0;
 
     if (!tsdPtr->boxesPtr) {
-	InitBoxes();
+        InitBoxes();
     }
 
     /* Figure out image metrics */
     if (butPtr->image != NULL) {
-	Tk_SizeOfImage(butPtr->image, &imgWidth, &imgHeight);
-	haveImage = 1;
+        Tk_SizeOfImage(butPtr->image, &imgWidth, &imgHeight);
+        haveImage = 1;
     } else if (butPtr->bitmap != None) {
-	Tk_SizeOfBitmap(butPtr->display, butPtr->bitmap,
-			&imgWidth, &imgHeight);
-	haveImage = 1;
+        Tk_SizeOfBitmap(butPtr->display, butPtr->bitmap, &imgWidth, &imgHeight);
+        haveImage = 1;
     } else {
-	imgWidth = 0;
-	imgHeight = 0;
-	haveImage = 0;
+        imgWidth = 0;
+        imgHeight = 0;
+        haveImage = 0;
     }
 
     /*
@@ -817,16 +777,17 @@ TkpComputeButtonGeometry(register TkButton * butPtr)
      * DLUs (based on font, not text) for some spacing calculations below).
      */
     Tk_FreeTextLayout(butPtr->textLayout);
-    butPtr->textLayout = Tk_ComputeTextLayout(butPtr->tkfont,
-	    Tcl_GetString(butPtr->textPtr), -1, butPtr->wrapLength,
-	    butPtr->justify, 0, &butPtr->textWidth, &butPtr->textHeight);
+    butPtr->textLayout =
+        Tk_ComputeTextLayout(butPtr->tkfont, Tcl_GetString(butPtr->textPtr), -1, butPtr->wrapLength,
+                             butPtr->justify, 0, &butPtr->textWidth, &butPtr->textHeight);
 
     txtWidth = butPtr->textWidth;
     txtHeight = butPtr->textHeight;
     haveText = (*(Tcl_GetString(butPtr->textPtr)) != '\0');
-    avgWidth = (Tk_TextWidth(butPtr->tkfont,
-	    "abcdefghijklmnopqurstuvwzyABCDEFGHIJKLMNOPQURSTUVWZY",
-	    52) + 26) / 52;
+    avgWidth =
+        (Tk_TextWidth(butPtr->tkfont, "abcdefghijklmnopqurstuvwzyABCDEFGHIJKLMNOPQURSTUVWZY", 52) +
+         26) /
+        52;
     Tk_GetFontMetrics(butPtr->tkfont, &fm);
 
     /* Compute dialog units for layout calculations. */
@@ -850,8 +811,8 @@ TkpComputeButtonGeometry(register TkButton * butPtr)
      * If there is an image, height will get set again later.
      */
     switch (butPtr->type) {
-        case TYPE_BUTTON: {
-	    /*
+    case TYPE_BUTTON: {
+        /*
 	     * First compute the minimum width of the button in
 	     * characters.	MWUE says that the button should be
 	     * 50 DLUs.  We allow 6 DLUs padding left and right.
@@ -864,100 +825,99 @@ TkpComputeButtonGeometry(register TkButton * butPtr)
 	     * is 44 DLU + 6 DLU padding = 50 DLU.	Therefore,
 	     * width = -11 -> MWUE compliant buttons.
 	     */
-	    if (butPtr->width < 0) {
-		/* Min width in characters */
-		minWidth = -(butPtr->width);
-		/* Allow for characters */
-		width = avgWidth * minWidth;
-		/* Add for padding */
-		width += (int)(0.5 + (6 * hDLU));
-	    }
+        if (butPtr->width < 0) {
+            /* Min width in characters */
+            minWidth = -(butPtr->width);
+            /* Allow for characters */
+            width = avgWidth * minWidth;
+            /* Add for padding */
+            width += (int)(0.5 + (6 * hDLU));
+        }
 
-	    /*
+        /*
 	     * If shrink-wrapping was requested (width = 0) or
 	     * if the text is wider than the default button width,
 	     * adjust the button width up to suit.
 	     */
-	    if (butPtr->width == 0
-		    || (txtWidth + (int)(0.5 + (6 * hDLU)) > width)) {
-		width = txtWidth + (int)(0.5 + (6 * hDLU));
-	    }
+        if (butPtr->width == 0 || (txtWidth + (int)(0.5 + (6 * hDLU)) > width)) {
+            width = txtWidth + (int)(0.5 + (6 * hDLU));
+        }
 
-	    /*
+        /*
 	     * The User Experience says 14 DLUs.  Since text is, by
 	     * definition, 8 DLU/line, this allows for multi-line text
 	     * while working perfectly for single-line text.
 	     */
-	    height = txtHeight + (int)(0.5 + (6 * vDLU));
+        height = txtHeight + (int)(0.5 + (6 * vDLU));
 
-	    /*
+        /*
 	     * The above includes 6 DLUs of padding which should include
 	     * defaults of 1 pixel of highlightwidth, 2 pixels of
 	     * borderwidth, 1 pixel of padding and 1 pixel of extra inset
 	     * on each side.  Those will be added later so reduce width
 	     * and height now to compensate.
 	     */
-	    width  -= 10;
-	    height -= 10;
+        width -= 10;
+        height -= 10;
 
-	    if (!haveImage) {
-		/*
+        if (!haveImage) {
+            /*
 		 * Extra inset for the focus ring.
 		 */
-		butPtr->inset += 1;
-	    }
-	    break;
-	}
+            butPtr->inset += 1;
+        }
+        break;
+    }
 
-        case TYPE_LABEL: {
-            /*
+    case TYPE_LABEL: {
+        /*
              * The User Experience says, "as wide as needed".
              */
-            width = txtWidth;
+        width = txtWidth;
 
-            /*
+        /*
              * The User Experience says, "8 (DLUs) per line of text."
              * Since text is, by definition, 8 DLU/line, this allows
              * for multi-line text while working perfectly for single-line
              * text.
              */
-            if (txtHeight) {
-                height = txtHeight;
-            } else {
-		/*
+        if (txtHeight) {
+            height = txtHeight;
+        } else {
+            /*
 		 * If there's no text, we want the height to be one linespace.
 		 */
-                height = fm.linespace;
-            }
-            break;
+            height = fm.linespace;
         }
+        break;
+    }
 
-        case TYPE_RADIO_BUTTON:
-        case TYPE_CHECK_BUTTON: {
-            /* See note for TYPE_LABEL */
-            width = txtWidth;
-            /*
+    case TYPE_RADIO_BUTTON:
+    case TYPE_CHECK_BUTTON: {
+        /* See note for TYPE_LABEL */
+        width = txtWidth;
+        /*
              * The User Experience says 10 DLUs.  (Is that one DLU above
              * and below for the focus ring?)	 See note above about
              * multi-line text and 8 DLU/line.
              */
-            height = txtHeight + (int)(0.5 + (2.0 * vDLU));
+        height = txtHeight + (int)(0.5 + (2.0 * vDLU));
 
-            /*
+        /*
              * The above includes 2 DLUs of padding which should include
              * defaults of 1 pixel of highlightwidth, 0 pixels of
              * borderwidth, and 1 pixel of padding on each side.  Those
              * will be added later so reduce height now to compensate.
              */
-            height -= 4;
+        height -= 4;
 
-            /*
+        /*
              * Extra inset for the focus ring.
              */
-            butPtr->inset += 1;
-            break;
-        }
-    }/* switch */
+        butPtr->inset += 1;
+        break;
+    }
+    } /* switch */
 
     /*
      * At this point, the width and height are correct for a Tk text
@@ -973,72 +933,72 @@ TkpComputeButtonGeometry(register TkButton * butPtr)
      * image, because otherwise it is not really a compound button.
      */
     if (butPtr->compound != COMPOUND_NONE && haveImage && haveText) {
-	switch ((enum compound) butPtr->compound) {
-	    case COMPOUND_TOP:
-	    case COMPOUND_BOTTOM: {
-		/* Image is above or below text */
-		if (imgWidth > width) {
-		    width = imgWidth;
-		}
-		height += imgHeight + butPtr->padY;
-		break;
-	    }
-	    case COMPOUND_LEFT:
-	    case COMPOUND_RIGHT: {
-		/* Image is left or right of text */
-		/*
+        switch ((enum compound)butPtr->compound) {
+        case COMPOUND_TOP:
+        case COMPOUND_BOTTOM: {
+            /* Image is above or below text */
+            if (imgWidth > width) {
+                width = imgWidth;
+            }
+            height += imgHeight + butPtr->padY;
+            break;
+        }
+        case COMPOUND_LEFT:
+        case COMPOUND_RIGHT: {
+            /* Image is left or right of text */
+            /*
 		 * Only increase width of button if image doesn't fit in
 		 * slack space of default button width
 		 */
-		if ((imgWidth + txtWidth + butPtr->padX) > width) {
-		    width = imgWidth + txtWidth + butPtr->padX;
-		}
+            if ((imgWidth + txtWidth + butPtr->padX) > width) {
+                width = imgWidth + txtWidth + butPtr->padX;
+            }
 
-		if (imgHeight > height) {
-		    height = imgHeight;
-		}
-		break;
-	    }
-	    case COMPOUND_CENTER: {
-		/* Image and text are superimposed */
-		if (imgWidth > width) {
-		    width = imgWidth;
-		}
-		if (imgHeight > height) {
-		    height = imgHeight;
-		}
-		break;
-	    }
-	} /* switch */
+            if (imgHeight > height) {
+                height = imgHeight;
+            }
+            break;
+        }
+        case COMPOUND_CENTER: {
+            /* Image and text are superimposed */
+            if (imgWidth > width) {
+                width = imgWidth;
+            }
+            if (imgHeight > height) {
+                height = imgHeight;
+            }
+            break;
+        }
+        } /* switch */
 
         /* Fix up for minimum width */
         if (butPtr->width < 0) {
             /* minWidth in pixels (because there's an image */
             minWidth = -(butPtr->width);
             if (width < minWidth) {
-                width =  minWidth;
+                width = minWidth;
             }
         } else if (butPtr->width > 0) {
-	    width = butPtr->width;
-	}
+            width = butPtr->width;
+        }
 
-	if (butPtr->height > 0) {
-	    height = butPtr->height;
-	}
+        if (butPtr->height > 0) {
+            height = butPtr->height;
+        }
 
-	width += 2*butPtr->padX;
-	height += 2*butPtr->padY;
+        width += 2 * butPtr->padX;
+        height += 2 * butPtr->padY;
     } else if (haveImage) {
-	if (butPtr->width > 0) {
-	    width = butPtr->width;
-	} else {
-	    width = imgWidth;
-	}
-	if (butPtr->height > 0) {
-	    height = butPtr->height;
-	} else {
-	    height = imgHeight;
-	}
+        if (butPtr->width > 0) {
+            width = butPtr->width;
+        } else {
+            width = imgWidth;
+        }
+        if (butPtr->height > 0) {
+            height = butPtr->height;
+        } else {
+            height = imgHeight;
+        }
     } else {
         /* No image.  May or may not be text.  May or may not be compound. */
 
@@ -1047,44 +1007,43 @@ TkpComputeButtonGeometry(register TkButton * butPtr)
 	 * many characters on the face, not in the over-all button width
 	 */
         if (butPtr->width > 0) {
-	    width = butPtr->width * avgWidth;
-	}
+            width = butPtr->width * avgWidth;
+        }
 
-	/*
+        /*
 	 * butPtr->height is in lines of text. We need to allow for
 	 * that many lines on the face, not in the over-all button
 	 * height.
 	 */
-	if (butPtr->height > 0) {
-	    height = butPtr->height * fm.linespace;
+        if (butPtr->height > 0) {
+            height = butPtr->height * fm.linespace;
 
-	    /*
+            /*
 	     * Make the same adjustments as above to get same height for
 	     * e.g. a one line text with -height 0 or 1.  [Bug #565485]
 	     */
 
-	    switch (butPtr->type) {
-		case TYPE_BUTTON: {
-		    height += (int)(0.5 + (6 * vDLU)) - 10;
-		    break;
-		}
-		case TYPE_RADIO_BUTTON:
-		case TYPE_CHECK_BUTTON: {
-		    height += (int)(0.5 + (2.0 * vDLU)) - 4;
-		    break;
-		}
-	    }
-	}
+            switch (butPtr->type) {
+            case TYPE_BUTTON: {
+                height += (int)(0.5 + (6 * vDLU)) - 10;
+                break;
+            }
+            case TYPE_RADIO_BUTTON:
+            case TYPE_CHECK_BUTTON: {
+                height += (int)(0.5 + (2.0 * vDLU)) - 4;
+                break;
+            }
+            }
+        }
 
-	width  += 2 * butPtr->padX;
-	height += 2 * butPtr->padY;
+        width += 2 * butPtr->padX;
+        height += 2 * butPtr->padY;
     }
 
     /* Fix up width and height for indicator sizing and spacing */
-    if (butPtr->type == TYPE_RADIO_BUTTON
-	    || butPtr->type == TYPE_CHECK_BUTTON) {
-	if (butPtr->indicatorOn) {
-	    butPtr->indicatorDiameter = tsdPtr->boxHeight;
+    if (butPtr->type == TYPE_RADIO_BUTTON || butPtr->type == TYPE_CHECK_BUTTON) {
+        if (butPtr->indicatorOn) {
+            butPtr->indicatorDiameter = tsdPtr->boxHeight;
 
             /*
              * Make sure we can see the whole indicator, even if the text
@@ -1094,22 +1053,21 @@ TkpComputeButtonGeometry(register TkButton * butPtr)
                 height = butPtr->indicatorDiameter;
             }
 
-	    /*
+            /*
 	     * There is no rule for space between the indicator and
 	     * the text (the two are atomic on 'Windows) but the User
 	     * Experience page 451 says leave 3 hDLUs between "text
 	     * labels and their associated controls".
 	     */
-	    butPtr->indicatorSpace = butPtr->indicatorDiameter +
-		(int)(0.5 + (3.0 * hDLU));
-	    width += butPtr->indicatorSpace;
-	}
+            butPtr->indicatorSpace = butPtr->indicatorDiameter + (int)(0.5 + (3.0 * hDLU));
+            width += butPtr->indicatorSpace;
+        }
     }
 
     /*
      * Inset is always added to the size.
      */
-    width  += 2 * butPtr->inset;
+    width += 2 * butPtr->inset;
     height += 2 * butPtr->inset;
 
     Tk_GeometryRequest(butPtr->tkwin, width, height);
@@ -1133,83 +1091,79 @@ TkpComputeButtonGeometry(register TkButton * butPtr)
  *----------------------------------------------------------------------
  */
 
-static LRESULT CALLBACK
-ButtonProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
+static LRESULT CALLBACK ButtonProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
 {
     LRESULT result;
     WinButton *butPtr;
     Tk_Window tkwin = Tk_HWNDToWindow(hwnd);
 
     if (tkwin == NULL) {
-	panic("ButtonProc called on an invalid HWND");
+        panic("ButtonProc called on an invalid HWND");
     }
-    butPtr = (WinButton *)((TkWindow*)tkwin)->instanceData;
+    butPtr = (WinButton *)((TkWindow *)tkwin)->instanceData;
 
-    switch(message) {
-	case WM_ERASEBKGND:
-	    return 0;
+    switch (message) {
+    case WM_ERASEBKGND:
+        return 0;
 
-	case BM_GETCHECK:
-	    if (((butPtr->info.type == TYPE_CHECK_BUTTON)
-		    || (butPtr->info.type == TYPE_RADIO_BUTTON))
-		    && butPtr->info.indicatorOn) {
-		return (butPtr->info.flags & SELECTED)
-		    ? BST_CHECKED : BST_UNCHECKED;
-	    }
-	    return 0;
+    case BM_GETCHECK:
+        if (((butPtr->info.type == TYPE_CHECK_BUTTON) ||
+             (butPtr->info.type == TYPE_RADIO_BUTTON)) &&
+            butPtr->info.indicatorOn) {
+            return (butPtr->info.flags & SELECTED) ? BST_CHECKED : BST_UNCHECKED;
+        }
+        return 0;
 
-	case BM_GETSTATE: {
-	    DWORD state = 0;
-	    if (((butPtr->info.type == TYPE_CHECK_BUTTON)
-		    || (butPtr->info.type == TYPE_RADIO_BUTTON))
-		    && butPtr->info.indicatorOn) {
-		state = (butPtr->info.flags & SELECTED)
-		    ? BST_CHECKED : BST_UNCHECKED;
-	    }
-	    if (butPtr->info.flags & GOT_FOCUS) {
-		state |= BST_FOCUS;
-	    }
-	    return state;
-	}
-	case WM_ENABLE:
-	    break;
+    case BM_GETSTATE: {
+        DWORD state = 0;
+        if (((butPtr->info.type == TYPE_CHECK_BUTTON) ||
+             (butPtr->info.type == TYPE_RADIO_BUTTON)) &&
+            butPtr->info.indicatorOn) {
+            state = (butPtr->info.flags & SELECTED) ? BST_CHECKED : BST_UNCHECKED;
+        }
+        if (butPtr->info.flags & GOT_FOCUS) {
+            state |= BST_FOCUS;
+        }
+        return state;
+    }
+    case WM_ENABLE:
+        break;
 
-	case WM_PAINT: {
-	    PAINTSTRUCT ps;
-	    BeginPaint(hwnd, &ps);
-	    EndPaint(hwnd, &ps);
-	    TkpDisplayButton((ClientData)butPtr);
+    case WM_PAINT: {
+        PAINTSTRUCT ps;
+        BeginPaint(hwnd, &ps);
+        EndPaint(hwnd, &ps);
+        TkpDisplayButton((ClientData)butPtr);
 
-	    /*
+        /*
 	     * Special note: must cancel any existing idle handler
 	     * for TkpDisplayButton;  it's no longer needed, and
 	     * TkpDisplayButton cleared the REDRAW_PENDING flag.
 	     */
 
-	    Tcl_CancelIdleCall(TkpDisplayButton, (ClientData)butPtr);
-	    return 0;
-	}
-	case BN_CLICKED: {
-	    int code;
-	    Tcl_Interp *interp = butPtr->info.interp;
-	    if (butPtr->info.state != STATE_DISABLED) {
-		Tcl_Preserve((ClientData)interp);
-		code = TkInvokeButton((TkButton*)butPtr);
-		if (code != TCL_OK && code != TCL_CONTINUE
-			&& code != TCL_BREAK) {
-		    Tcl_AddErrorInfo(interp, "\n    (button invoke)");
-		    Tcl_BackgroundError(interp);
-		}
-		Tcl_Release((ClientData)interp);
-	    }
-	    Tcl_ServiceAll();
-	    return 0;
-	}
+        Tcl_CancelIdleCall(TkpDisplayButton, (ClientData)butPtr);
+        return 0;
+    }
+    case BN_CLICKED: {
+        int code;
+        Tcl_Interp *interp = butPtr->info.interp;
+        if (butPtr->info.state != STATE_DISABLED) {
+            Tcl_Preserve((ClientData)interp);
+            code = TkInvokeButton((TkButton *)butPtr);
+            if (code != TCL_OK && code != TCL_CONTINUE && code != TCL_BREAK) {
+                Tcl_AddErrorInfo(interp, "\n    (button invoke)");
+                Tcl_BackgroundError(interp);
+            }
+            Tcl_Release((ClientData)interp);
+        }
+        Tcl_ServiceAll();
+        return 0;
+    }
 
-	default:
-	    if (Tk_TranslateWinEvent(hwnd, message, wParam, lParam, &result)) {
-		return result;
-	    }
+    default:
+        if (Tk_TranslateWinEvent(hwnd, message, wParam, lParam, &result)) {
+            return result;
+        }
     }
     return DefWindowProc(hwnd, message, wParam, lParam);
 }

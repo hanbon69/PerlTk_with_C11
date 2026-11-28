@@ -16,21 +16,21 @@
 #ifndef _DEFAULT
 #define _DEFAULT
 
-#if defined(__WIN32__) || defined(_WIN32) || \
-    (defined(__CYGWIN__) && !defined(WINARCH_X)) || defined(__MINGW32__)
-#   include "tkWinDefault.h"
+#if defined(__WIN32__) || defined(_WIN32) || (defined(__CYGWIN__) && !defined(WINARCH_X)) ||       \
+    defined(__MINGW32__)
+#include "tkWinDefault.h"
 #else
-#   if defined(MAC_OSX_TK)
-#	include "tkMacOSXDefault.h"
-#   elif defined(MAC_TCL)
-#	include "tkMacDefault.h"
-#   else
-#      ifdef __PM__
-#         include "tkOS2Default.h"
-#      else
-#         include "tkUnixDefault.h"
-#      endif
-#   endif
+#if defined(MAC_OSX_TK)
+#include "tkMacOSXDefault.h"
+#elif defined(MAC_TCL)
+#include "tkMacDefault.h"
+#else
+#ifdef __PM__
+#include "tkOS2Default.h"
+#else
+#include "tkUnixDefault.h"
+#endif
+#endif
 #endif
 
 #endif /* _DEFAULT */

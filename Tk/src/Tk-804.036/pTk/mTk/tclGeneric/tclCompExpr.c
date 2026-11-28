@@ -28,7 +28,7 @@
 #endif
 
 #ifdef NO_ERRNO_H
-extern int errno;			/* Use errno from tclExecute.c. */
+extern int errno; /* Use errno from tclExecute.c. */
 #define ERANGE 34
 #endif
 
@@ -48,13 +48,13 @@ static int traceExprComp = 0;
  */
 
 typedef struct ExprInfo {
-    Tcl_Interp *interp;		/* Used for error reporting. */
-    Tcl_Parse *parsePtr;	/* Structure filled with information about
+    Tcl_Interp *interp;   /* Used for error reporting. */
+    Tcl_Parse *parsePtr;  /* Structure filled with information about
 				 * the parsed expression. */
-    CONST char *expr;		/* The expression that was originally passed
+    CONST char *expr;     /* The expression that was originally passed
 				 * to TclCompileExpr. */
-    CONST char *lastChar;	/* Points just after last byte of expr. */
-    int hasOperators;		/* Set 1 if the expr has operators; 0 if
+    CONST char *lastChar; /* Points just after last byte of expr. */
+    int hasOperators;     /* Set 1 if the expr has operators; 0 if
 				 * expr is only a primary. If 1 after
 				 * compiling an expr, a tryCvtToNumeric
 				 * instruction is emitted to convert the
@@ -69,29 +69,29 @@ typedef struct ExprInfo {
  * Note that OP_PLUS and OP_MINUS represent both unary and binary operators.
  */
 
-#define OP_MULT		0
-#define OP_DIVIDE	1
-#define OP_MOD		2
-#define OP_PLUS		3
-#define OP_MINUS	4
-#define OP_LSHIFT	5
-#define OP_RSHIFT	6
-#define OP_LESS		7
-#define OP_GREATER	8
-#define OP_LE		9
-#define OP_GE		10
-#define OP_EQ		11
-#define OP_NEQ		12
-#define OP_BITAND	13
-#define OP_BITXOR	14
-#define OP_BITOR	15
-#define OP_LAND		16
-#define OP_LOR		17
-#define OP_QUESTY	18
-#define OP_LNOT		19
-#define OP_BITNOT	20
-#define OP_STREQ	21
-#define OP_STRNEQ	22
+#define OP_MULT 0
+#define OP_DIVIDE 1
+#define OP_MOD 2
+#define OP_PLUS 3
+#define OP_MINUS 4
+#define OP_LSHIFT 5
+#define OP_RSHIFT 6
+#define OP_LESS 7
+#define OP_GREATER 8
+#define OP_LE 9
+#define OP_GE 10
+#define OP_EQ 11
+#define OP_NEQ 12
+#define OP_BITAND 13
+#define OP_BITXOR 14
+#define OP_BITOR 15
+#define OP_LAND 16
+#define OP_LOR 17
+#define OP_QUESTY 18
+#define OP_LNOT 19
+#define OP_BITNOT 20
+#define OP_STREQ 21
+#define OP_STRNEQ 22
 
 /*
  * Table describing the expression operators. Entries in this table must
@@ -103,39 +103,37 @@ static int opTableInitialized = 0; /* 0 means not yet initialized. */
 TCL_DECLARE_MUTEX(opMutex)
 
 typedef struct OperatorDesc {
-    char *name;			/* Name of the operator. */
-    int numOperands;		/* Number of operands. 0 if the operator
+    char *name;      /* Name of the operator. */
+    int numOperands; /* Number of operands. 0 if the operator
 				 * requires special handling. */
-    int instruction;		/* Instruction opcode for the operator.
+    int instruction; /* Instruction opcode for the operator.
 				 * Ignored if numOperands is 0. */
 } OperatorDesc;
 
-static OperatorDesc operatorTable[] = {
-    {"*",   2,  INST_MULT},
-    {"/",   2,  INST_DIV},
-    {"%",   2,  INST_MOD},
-    {"+",   0},
-    {"-",   0},
-    {"<<",  2,  INST_LSHIFT},
-    {">>",  2,  INST_RSHIFT},
-    {"<",   2,  INST_LT},
-    {">",   2,  INST_GT},
-    {"<=",  2,  INST_LE},
-    {">=",  2,  INST_GE},
-    {"==",  2,  INST_EQ},
-    {"!=",  2,  INST_NEQ},
-    {"&",   2,  INST_BITAND},
-    {"^",   2,  INST_BITXOR},
-    {"|",   2,  INST_BITOR},
-    {"&&",  0},
-    {"||",  0},
-    {"?",   0},
-    {"!",   1,  INST_LNOT},
-    {"~",   1,  INST_BITNOT},
-    {"eq",  2,  INST_STR_EQ},
-    {"ne",  2,  INST_STR_NEQ},
-    {NULL}
-};
+static OperatorDesc operatorTable[] = { { "*", 2, INST_MULT },
+                                        { "/", 2, INST_DIV },
+                                        { "%", 2, INST_MOD },
+                                        { "+", 0 },
+                                        { "-", 0 },
+                                        { "<<", 2, INST_LSHIFT },
+                                        { ">>", 2, INST_RSHIFT },
+                                        { "<", 2, INST_LT },
+                                        { ">", 2, INST_GT },
+                                        { "<=", 2, INST_LE },
+                                        { ">=", 2, INST_GE },
+                                        { "==", 2, INST_EQ },
+                                        { "!=", 2, INST_NEQ },
+                                        { "&", 2, INST_BITAND },
+                                        { "^", 2, INST_BITXOR },
+                                        { "|", 2, INST_BITOR },
+                                        { "&&", 0 },
+                                        { "||", 0 },
+                                        { "?", 0 },
+                                        { "!", 1, INST_LNOT },
+                                        { "~", 1, INST_BITNOT },
+                                        { "eq", 2, INST_STR_EQ },
+                                        { "ne", 2, INST_STR_NEQ },
+                                        { NULL } };
 
 /*
  * Hashtable used to map the names of expression operators to the index
@@ -148,31 +146,27 @@ static Tcl_HashTable opHashTable;
  * Declarations for local procedures to this file:
  */
 
-static int		CompileCondExpr _ANSI_ARGS_((
-			    Tcl_Token *exprTokenPtr, ExprInfo *infoPtr,
-			    CompileEnv *envPtr, Tcl_Token **endPtrPtr));
-static int		CompileLandOrLorExpr _ANSI_ARGS_((
-			    Tcl_Token *exprTokenPtr, int opIndex,
-			    ExprInfo *infoPtr, CompileEnv *envPtr,
-			    Tcl_Token **endPtrPtr));
-static int		CompileMathFuncCall _ANSI_ARGS_((
-			    Tcl_Token *exprTokenPtr, CONST char *funcName,
-			    ExprInfo *infoPtr, CompileEnv *envPtr,
-			    Tcl_Token **endPtrPtr));
-static int		CompileSubExpr _ANSI_ARGS_((
-			    Tcl_Token *exprTokenPtr, ExprInfo *infoPtr,
-			    CompileEnv *envPtr));
-static void		LogSyntaxError _ANSI_ARGS_((ExprInfo *infoPtr));
+static int CompileCondExpr _ANSI_ARGS_((Tcl_Token * exprTokenPtr, ExprInfo *infoPtr,
+                                        CompileEnv *envPtr, Tcl_Token **endPtrPtr));
+static int CompileLandOrLorExpr _ANSI_ARGS_((Tcl_Token * exprTokenPtr, int opIndex,
+                                             ExprInfo *infoPtr, CompileEnv *envPtr,
+                                             Tcl_Token **endPtrPtr));
+static int CompileMathFuncCall _ANSI_ARGS_((Tcl_Token * exprTokenPtr, CONST char *funcName,
+                                            ExprInfo *infoPtr, CompileEnv *envPtr,
+                                            Tcl_Token **endPtrPtr));
+static int CompileSubExpr _ANSI_ARGS_((Tcl_Token * exprTokenPtr, ExprInfo *infoPtr,
+                                       CompileEnv *envPtr));
+static void LogSyntaxError _ANSI_ARGS_((ExprInfo * infoPtr));
 
 /*
  * Macro used to debug the execution of the expression compiler.
  */
 
 #ifdef TCL_COMPILE_DEBUG
-#define TRACE(exprBytes, exprLength, tokenBytes, tokenLength) \
-    if (traceExprComp) { \
-	fprintf(stderr, "CompileSubExpr: \"%.*s\", token \"%.*s\"\n", \
-	        (exprLength), (exprBytes), (tokenLength), (tokenBytes)); \
+#define TRACE(exprBytes, exprLength, tokenBytes, tokenLength)                                      \
+    if (traceExprComp) {                                                                           \
+        fprintf(stderr, "CompileSubExpr: \"%.*s\", token \"%.*s\"\n", (exprLength), (exprBytes),   \
+                (tokenLength), (tokenBytes));                                                      \
     }
 #else
 #define TRACE(exprBytes, exprLength, tokenBytes, tokenLength)
@@ -200,8 +194,7 @@ static void		LogSyntaxError _ANSI_ARGS_((ExprInfo *infoPtr));
  *----------------------------------------------------------------------
  */
 
-int
-TclCompileExpr(Tcl_Interp * interp, CONST char * script, int numBytes, CompileEnv * envPtr)
+int TclCompileExpr(Tcl_Interp *interp, CONST char *script, int numBytes, CompileEnv *envPtr)
 {
     ExprInfo info;
     Tcl_Parse parse;
@@ -214,22 +207,21 @@ TclCompileExpr(Tcl_Interp * interp, CONST char * script, int numBytes, CompileEn
      */
 
     if (numBytes < 0) {
-	numBytes = (script? strlen(script) : 0);
+        numBytes = (script ? strlen(script) : 0);
     }
     if (!opTableInitialized) {
-	Tcl_MutexLock(&opMutex);
-	if (!opTableInitialized) {
-	    Tcl_InitHashTable(&opHashTable, TCL_STRING_KEYS);
-	    for (i = 0;  operatorTable[i].name != NULL;  i++) {
-		hPtr = Tcl_CreateHashEntry(&opHashTable,
-			operatorTable[i].name, &new);
-		if (new) {
-		    Tcl_SetHashValue(hPtr, (ClientData) i);
-		}
-	    }
-	    opTableInitialized = 1;
-	}
-	Tcl_MutexUnlock(&opMutex);
+        Tcl_MutexLock(&opMutex);
+        if (!opTableInitialized) {
+            Tcl_InitHashTable(&opHashTable, TCL_STRING_KEYS);
+            for (i = 0; operatorTable[i].name != NULL; i++) {
+                hPtr = Tcl_CreateHashEntry(&opHashTable, operatorTable[i].name, &new);
+                if (new) {
+                    Tcl_SetHashValue(hPtr, (ClientData)i);
+                }
+            }
+            opTableInitialized = 1;
+        }
+        Tcl_MutexUnlock(&opMutex);
     }
 
     /*
@@ -249,28 +241,28 @@ TclCompileExpr(Tcl_Interp * interp, CONST char * script, int numBytes, CompileEn
 
     code = Tcl_ParseExpr(interp, script, numBytes, &parse);
     if (code != TCL_OK) {
-	goto done;
+        goto done;
     }
 
     code = CompileSubExpr(parse.tokenPtr, &info, envPtr);
     if (code != TCL_OK) {
-	Tcl_FreeParse(&parse);
-	goto done;
+        Tcl_FreeParse(&parse);
+        goto done;
     }
 
     if (!info.hasOperators) {
-	/*
+        /*
 	 * Attempt to convert the primary's object to an int or double.
 	 * This is done in order to support Tcl's policy of interpreting
 	 * operands if at all possible as first integers, else
 	 * floating-point numbers.
 	 */
 
-	TclEmitOpcode(INST_TRY_CVT_TO_NUMERIC, envPtr);
+        TclEmitOpcode(INST_TRY_CVT_TO_NUMERIC, envPtr);
     }
     Tcl_FreeParse(&parse);
 
-    done:
+done:
     return code;
 }
 
@@ -294,8 +286,7 @@ TclCompileExpr(Tcl_Interp * interp, CONST char * script, int numBytes, CompileEn
  *----------------------------------------------------------------------
  */
 
-void
-TclFinalizeCompilation()
+void TclFinalizeCompilation()
 {
     Tcl_MutexLock(&opMutex);
     if (opTableInitialized) {
@@ -325,8 +316,7 @@ TclFinalizeCompilation()
  *----------------------------------------------------------------------
  */
 
-static int
-CompileSubExpr(Tcl_Token * exprTokenPtr, ExprInfo * infoPtr, CompileEnv * envPtr)
+static int CompileSubExpr(Tcl_Token *exprTokenPtr, ExprInfo *infoPtr, CompileEnv *envPtr)
 {
     Tcl_Interp *interp = infoPtr->interp;
     Tcl_Token *tokenPtr, *endPtr, *afterSubexprPtr;
@@ -338,8 +328,7 @@ CompileSubExpr(Tcl_Token * exprTokenPtr, ExprInfo * infoPtr, CompileEnv * envPtr
     char buffer[TCL_UTF_MAX];
 
     if (exprTokenPtr->type != TCL_TOKEN_SUB_EXPR) {
-	panic("CompileSubExpr: token type %d not TCL_TOKEN_SUB_EXPR\n",
-	        exprTokenPtr->type);
+        panic("CompileSubExpr: token type %d not TCL_TOKEN_SUB_EXPR\n", exprTokenPtr->type);
     }
     code = TCL_OK;
 
@@ -349,185 +338,171 @@ CompileSubExpr(Tcl_Token * exprTokenPtr, ExprInfo * infoPtr, CompileEnv * envPtr
      * subexpression's last token.
      */
 
-    tokenPtr = exprTokenPtr+1;
-    TRACE(exprTokenPtr->start, exprTokenPtr->size,
-	    tokenPtr->start, tokenPtr->size);
+    tokenPtr = exprTokenPtr + 1;
+    TRACE(exprTokenPtr->start, exprTokenPtr->size, tokenPtr->start, tokenPtr->size);
     switch (tokenPtr->type) {
-        case TCL_TOKEN_WORD:
-	    code = TclCompileTokens(interp, tokenPtr+1,
-	            tokenPtr->numComponents, envPtr);
-	    if (code != TCL_OK) {
-		goto done;
-	    }
-	    tokenPtr += (tokenPtr->numComponents + 1);
-	    break;
+    case TCL_TOKEN_WORD:
+        code = TclCompileTokens(interp, tokenPtr + 1, tokenPtr->numComponents, envPtr);
+        if (code != TCL_OK) {
+            goto done;
+        }
+        tokenPtr += (tokenPtr->numComponents + 1);
+        break;
 
-        case TCL_TOKEN_TEXT:
-	    if (tokenPtr->size > 0) {
-		objIndex = TclRegisterNewLiteral(envPtr, tokenPtr->start,
-	                tokenPtr->size);
-	    } else {
-		objIndex = TclRegisterNewLiteral(envPtr, "", 0);
-	    }
-	    TclEmitPush(objIndex, envPtr);
-	    tokenPtr += 1;
-	    break;
+    case TCL_TOKEN_TEXT:
+        if (tokenPtr->size > 0) {
+            objIndex = TclRegisterNewLiteral(envPtr, tokenPtr->start, tokenPtr->size);
+        } else {
+            objIndex = TclRegisterNewLiteral(envPtr, "", 0);
+        }
+        TclEmitPush(objIndex, envPtr);
+        tokenPtr += 1;
+        break;
 
-        case TCL_TOKEN_BS:
-	    length = Tcl_UtfBackslash(tokenPtr->start, (int *) NULL,
-		    buffer);
-	    if (length > 0) {
-		objIndex = TclRegisterNewLiteral(envPtr, buffer, length);
-	    } else {
-		objIndex = TclRegisterNewLiteral(envPtr, "", 0);
-	    }
-	    TclEmitPush(objIndex, envPtr);
-	    tokenPtr += 1;
-	    break;
+    case TCL_TOKEN_BS:
+        length = Tcl_UtfBackslash(tokenPtr->start, (int *)NULL, buffer);
+        if (length > 0) {
+            objIndex = TclRegisterNewLiteral(envPtr, buffer, length);
+        } else {
+            objIndex = TclRegisterNewLiteral(envPtr, "", 0);
+        }
+        TclEmitPush(objIndex, envPtr);
+        tokenPtr += 1;
+        break;
 
-        case TCL_TOKEN_COMMAND:
-	    code = TclCompileScript(interp, tokenPtr->start+1,
-		    tokenPtr->size-2, /*nested*/ 0, envPtr);
-	    if (code != TCL_OK) {
-		goto done;
-	    }
-	    tokenPtr += 1;
-	    break;
+    case TCL_TOKEN_COMMAND:
+        code =
+            TclCompileScript(interp, tokenPtr->start + 1, tokenPtr->size - 2, /*nested*/ 0, envPtr);
+        if (code != TCL_OK) {
+            goto done;
+        }
+        tokenPtr += 1;
+        break;
 
-        case TCL_TOKEN_VARIABLE:
-	    code = TclCompileTokens(interp, tokenPtr, 1, envPtr);
-	    if (code != TCL_OK) {
-		goto done;
-	    }
-	    tokenPtr += (tokenPtr->numComponents + 1);
-	    break;
+    case TCL_TOKEN_VARIABLE:
+        code = TclCompileTokens(interp, tokenPtr, 1, envPtr);
+        if (code != TCL_OK) {
+            goto done;
+        }
+        tokenPtr += (tokenPtr->numComponents + 1);
+        break;
 
-        case TCL_TOKEN_SUB_EXPR:
-	    code = CompileSubExpr(tokenPtr, infoPtr, envPtr);
-	    if (code != TCL_OK) {
-		goto done;
-	    }
-	    tokenPtr += (tokenPtr->numComponents + 1);
-	    break;
+    case TCL_TOKEN_SUB_EXPR:
+        code = CompileSubExpr(tokenPtr, infoPtr, envPtr);
+        if (code != TCL_OK) {
+            goto done;
+        }
+        tokenPtr += (tokenPtr->numComponents + 1);
+        break;
 
-        case TCL_TOKEN_OPERATOR:
-	    /*
+    case TCL_TOKEN_OPERATOR:
+        /*
 	     * Look up the operator.  If the operator isn't found, treat it
 	     * as a math function.
 	     */
-	    Tcl_DStringInit(&opBuf);
-	    operator = Tcl_DStringAppend(&opBuf,
-		    tokenPtr->start, tokenPtr->size);
-	    hPtr = Tcl_FindHashEntry(&opHashTable, operator);
-	    if (hPtr == NULL) {
-		code = CompileMathFuncCall(exprTokenPtr, operator, infoPtr,
-			envPtr, &endPtr);
-		Tcl_DStringFree(&opBuf);
-		if (code != TCL_OK) {
-		    goto done;
-		}
-		tokenPtr = endPtr;
-		break;
-	    }
-	    Tcl_DStringFree(&opBuf);
-	    opIndex = (int) Tcl_GetHashValue(hPtr);
-	    opDescPtr = &(operatorTable[opIndex]);
+        Tcl_DStringInit(&opBuf);
+        operator= Tcl_DStringAppend(&opBuf, tokenPtr->start, tokenPtr->size);
+        hPtr = Tcl_FindHashEntry(&opHashTable, operator);
+        if (hPtr == NULL) {
+            code = CompileMathFuncCall(exprTokenPtr, operator, infoPtr, envPtr, &endPtr);
+            Tcl_DStringFree(&opBuf);
+            if (code != TCL_OK) {
+                goto done;
+            }
+            tokenPtr = endPtr;
+            break;
+        }
+        Tcl_DStringFree(&opBuf);
+        opIndex = (int)Tcl_GetHashValue(hPtr);
+        opDescPtr = &(operatorTable[opIndex]);
 
-	    /*
+        /*
 	     * If the operator is "normal", compile it using information
 	     * from the operator table.
 	     */
 
-	    if (opDescPtr->numOperands > 0) {
-		tokenPtr++;
-		code = CompileSubExpr(tokenPtr, infoPtr, envPtr);
-		if (code != TCL_OK) {
-		    goto done;
-		}
-		tokenPtr += (tokenPtr->numComponents + 1);
+        if (opDescPtr->numOperands > 0) {
+            tokenPtr++;
+            code = CompileSubExpr(tokenPtr, infoPtr, envPtr);
+            if (code != TCL_OK) {
+                goto done;
+            }
+            tokenPtr += (tokenPtr->numComponents + 1);
 
-		if (opDescPtr->numOperands == 2) {
-		    code = CompileSubExpr(tokenPtr, infoPtr, envPtr);
-		    if (code != TCL_OK) {
-			goto done;
-		    }
-		    tokenPtr += (tokenPtr->numComponents + 1);
-		}
-		TclEmitOpcode(opDescPtr->instruction, envPtr);
-		infoPtr->hasOperators = 1;
-		break;
-	    }
+            if (opDescPtr->numOperands == 2) {
+                code = CompileSubExpr(tokenPtr, infoPtr, envPtr);
+                if (code != TCL_OK) {
+                    goto done;
+                }
+                tokenPtr += (tokenPtr->numComponents + 1);
+            }
+            TclEmitOpcode(opDescPtr->instruction, envPtr);
+            infoPtr->hasOperators = 1;
+            break;
+        }
 
-	    /*
+        /*
 	     * The operator requires special treatment, and is either
 	     * "+" or "-", or one of "&&", "||" or "?".
 	     */
 
-	    switch (opIndex) {
-	        case OP_PLUS:
-	        case OP_MINUS:
-		    tokenPtr++;
-		    code = CompileSubExpr(tokenPtr, infoPtr, envPtr);
-		    if (code != TCL_OK) {
-			goto done;
-		    }
-		    tokenPtr += (tokenPtr->numComponents + 1);
+        switch (opIndex) {
+        case OP_PLUS:
+        case OP_MINUS:
+            tokenPtr++;
+            code = CompileSubExpr(tokenPtr, infoPtr, envPtr);
+            if (code != TCL_OK) {
+                goto done;
+            }
+            tokenPtr += (tokenPtr->numComponents + 1);
 
-		    /*
+            /*
 		     * Check whether the "+" or "-" is unary.
 		     */
 
-		    afterSubexprPtr = exprTokenPtr
-			    + exprTokenPtr->numComponents+1;
-		    if (tokenPtr == afterSubexprPtr) {
-			TclEmitOpcode(((opIndex==OP_PLUS)?
-			        INST_UPLUS : INST_UMINUS),
-			        envPtr);
-			break;
-		    }
+            afterSubexprPtr = exprTokenPtr + exprTokenPtr->numComponents + 1;
+            if (tokenPtr == afterSubexprPtr) {
+                TclEmitOpcode(((opIndex == OP_PLUS) ? INST_UPLUS : INST_UMINUS), envPtr);
+                break;
+            }
 
-		    /*
+            /*
 		     * The "+" or "-" is binary.
 		     */
 
-		    code = CompileSubExpr(tokenPtr, infoPtr, envPtr);
-		    if (code != TCL_OK) {
-			goto done;
-		    }
-		    tokenPtr += (tokenPtr->numComponents + 1);
-		    TclEmitOpcode(((opIndex==OP_PLUS)? INST_ADD : INST_SUB),
-			    envPtr);
-		    break;
+            code = CompileSubExpr(tokenPtr, infoPtr, envPtr);
+            if (code != TCL_OK) {
+                goto done;
+            }
+            tokenPtr += (tokenPtr->numComponents + 1);
+            TclEmitOpcode(((opIndex == OP_PLUS) ? INST_ADD : INST_SUB), envPtr);
+            break;
 
-	        case OP_LAND:
-	        case OP_LOR:
-		    code = CompileLandOrLorExpr(exprTokenPtr, opIndex,
-			    infoPtr, envPtr, &endPtr);
-		    if (code != TCL_OK) {
-			goto done;
-		    }
-		    tokenPtr = endPtr;
-		    break;
+        case OP_LAND:
+        case OP_LOR:
+            code = CompileLandOrLorExpr(exprTokenPtr, opIndex, infoPtr, envPtr, &endPtr);
+            if (code != TCL_OK) {
+                goto done;
+            }
+            tokenPtr = endPtr;
+            break;
 
-	        case OP_QUESTY:
-		    code = CompileCondExpr(exprTokenPtr, infoPtr,
-			    envPtr, &endPtr);
-		    if (code != TCL_OK) {
-			goto done;
-		    }
-		    tokenPtr = endPtr;
-		    break;
-
-		default:
-		    panic("CompileSubExpr: unexpected operator %d requiring special treatment\n",
-		        opIndex);
-	    } /* end switch on operator requiring special treatment */
-	    infoPtr->hasOperators = 1;
-	    break;
+        case OP_QUESTY:
+            code = CompileCondExpr(exprTokenPtr, infoPtr, envPtr, &endPtr);
+            if (code != TCL_OK) {
+                goto done;
+            }
+            tokenPtr = endPtr;
+            break;
 
         default:
-	    panic("CompileSubExpr: unexpected token type %d\n",
-	            tokenPtr->type);
+            panic("CompileSubExpr: unexpected operator %d requiring special treatment\n", opIndex);
+        } /* end switch on operator requiring special treatment */
+        infoPtr->hasOperators = 1;
+        break;
+
+    default:
+        panic("CompileSubExpr: unexpected token type %d\n", tokenPtr->type);
     }
 
     /*
@@ -537,12 +512,12 @@ CompileSubExpr(Tcl_Token * exprTokenPtr, ExprInfo * infoPtr, CompileEnv * envPtr
      * contain the tokens for exactly two operands.
      */
 
-    if (tokenPtr != (exprTokenPtr + exprTokenPtr->numComponents+1)) {
-	LogSyntaxError(infoPtr);
-	code = TCL_ERROR;
+    if (tokenPtr != (exprTokenPtr + exprTokenPtr->numComponents + 1)) {
+        LogSyntaxError(infoPtr);
+        code = TCL_ERROR;
     }
 
-    done:
+done:
     return code;
 }
 
@@ -567,13 +542,13 @@ CompileSubExpr(Tcl_Token * exprTokenPtr, ExprInfo * infoPtr, CompileEnv * envPtr
  *----------------------------------------------------------------------
  */
 
-static int
-CompileLandOrLorExpr(Tcl_Token * exprTokenPtr, int opIndex, ExprInfo * infoPtr, CompileEnv * envPtr, Tcl_Token ** endPtrPtr)
+static int CompileLandOrLorExpr(Tcl_Token *exprTokenPtr, int opIndex, ExprInfo *infoPtr,
+                                CompileEnv *envPtr, Tcl_Token **endPtrPtr)
 {
     JumpFixup shortCircuitFixup; /* Used to fix up the short circuit jump
 				  * after the first subexpression. */
     JumpFixup lhsTrueFixup, lhsEndFixup;
-    				 /* Used to fix up jumps used to convert the
+    /* Used to fix up jumps used to convert the
 				  * first operand to 0 or 1. */
     Tcl_Token *tokenPtr;
     int dist, code;
@@ -583,10 +558,10 @@ CompileLandOrLorExpr(Tcl_Token * exprTokenPtr, int opIndex, ExprInfo * infoPtr, 
      * Emit code for the first operand.
      */
 
-    tokenPtr = exprTokenPtr+2;
+    tokenPtr = exprTokenPtr + 2;
     code = CompileSubExpr(tokenPtr, infoPtr, envPtr);
     if (code != TCL_OK) {
-	goto done;
+        goto done;
     }
     tokenPtr += (tokenPtr->numComponents + 1);
 
@@ -600,14 +575,14 @@ CompileLandOrLorExpr(Tcl_Token * exprTokenPtr, int opIndex, ExprInfo * infoPtr, 
     TclEmitForwardJump(envPtr, TCL_UNCONDITIONAL_JUMP, &lhsEndFixup);
     dist = (envPtr->codeNext - envPtr->codeStart) - lhsTrueFixup.codeOffset;
     if (TclFixupForwardJump(envPtr, &lhsTrueFixup, dist, 127)) {
-        badDist:
-	panic("CompileLandOrLorExpr: bad jump distance %d\n", dist);
+    badDist:
+        panic("CompileLandOrLorExpr: bad jump distance %d\n", dist);
     }
     envPtr->currStackDepth = savedStackDepth;
     TclEmitPush(TclRegisterNewLiteral(envPtr, "1", 1), envPtr);
     dist = (envPtr->codeNext - envPtr->codeStart) - lhsEndFixup.codeOffset;
     if (TclFixupForwardJump(envPtr, &lhsEndFixup, dist, 127)) {
-	goto badDist;
+        goto badDist;
     }
 
     /*
@@ -617,9 +592,8 @@ CompileLandOrLorExpr(Tcl_Token * exprTokenPtr, int opIndex, ExprInfo * infoPtr, 
      */
 
     TclEmitOpcode(INST_DUP, envPtr);
-    TclEmitForwardJump(envPtr,
-	    ((opIndex==OP_LAND)? TCL_FALSE_JUMP : TCL_TRUE_JUMP),
-	    &shortCircuitFixup);
+    TclEmitForwardJump(envPtr, ((opIndex == OP_LAND) ? TCL_FALSE_JUMP : TCL_TRUE_JUMP),
+                       &shortCircuitFixup);
 
     /*
      * Emit code for the second operand.
@@ -627,7 +601,7 @@ CompileLandOrLorExpr(Tcl_Token * exprTokenPtr, int opIndex, ExprInfo * infoPtr, 
 
     code = CompileSubExpr(tokenPtr, infoPtr, envPtr);
     if (code != TCL_OK) {
-	goto done;
+        goto done;
     }
     tokenPtr += (tokenPtr->numComponents + 1);
 
@@ -637,19 +611,18 @@ CompileLandOrLorExpr(Tcl_Token * exprTokenPtr, int opIndex, ExprInfo * infoPtr, 
      * ensures that we either have a "1" or a "0" result.
      */
 
-    TclEmitOpcode(((opIndex==OP_LAND)? INST_LAND : INST_LOR), envPtr);
+    TclEmitOpcode(((opIndex == OP_LAND) ? INST_LAND : INST_LOR), envPtr);
 
     /*
      * Now that we know the target of the forward jump, update it with the
      * correct distance.
      */
 
-    dist = (envPtr->codeNext - envPtr->codeStart)
-	    - shortCircuitFixup.codeOffset;
+    dist = (envPtr->codeNext - envPtr->codeStart) - shortCircuitFixup.codeOffset;
     TclFixupForwardJump(envPtr, &shortCircuitFixup, dist, 127);
     *endPtrPtr = tokenPtr;
 
-    done:
+done:
     envPtr->currStackDepth = savedStackDepth + 1;
     return code;
 }
@@ -675,11 +648,11 @@ CompileLandOrLorExpr(Tcl_Token * exprTokenPtr, int opIndex, ExprInfo * infoPtr, 
  *----------------------------------------------------------------------
  */
 
-static int
-CompileCondExpr(Tcl_Token * exprTokenPtr, ExprInfo * infoPtr, CompileEnv * envPtr, Tcl_Token ** endPtrPtr)
+static int CompileCondExpr(Tcl_Token *exprTokenPtr, ExprInfo *infoPtr, CompileEnv *envPtr,
+                           Tcl_Token **endPtrPtr)
 {
     JumpFixup jumpAroundThenFixup, jumpAroundElseFixup;
-				/* Used to update or replace one-byte jumps
+    /* Used to update or replace one-byte jumps
 				 * around the then and else expressions when
 				 * their target PCs are determined. */
     Tcl_Token *tokenPtr;
@@ -690,10 +663,10 @@ CompileCondExpr(Tcl_Token * exprTokenPtr, ExprInfo * infoPtr, CompileEnv * envPt
      * Emit code for the test.
      */
 
-    tokenPtr = exprTokenPtr+2;
+    tokenPtr = exprTokenPtr + 2;
     code = CompileSubExpr(tokenPtr, infoPtr, envPtr);
     if (code != TCL_OK) {
-	goto done;
+        goto done;
     }
     tokenPtr += (tokenPtr->numComponents + 1);
 
@@ -713,19 +686,18 @@ CompileCondExpr(Tcl_Token * exprTokenPtr, ExprInfo * infoPtr, CompileEnv * envPt
     infoPtr->hasOperators = 0;
     code = CompileSubExpr(tokenPtr, infoPtr, envPtr);
     if (code != TCL_OK) {
-	goto done;
+        goto done;
     }
     tokenPtr += (tokenPtr->numComponents + 1);
     if (!infoPtr->hasOperators) {
-	TclEmitOpcode(INST_TRY_CVT_TO_NUMERIC, envPtr);
+        TclEmitOpcode(INST_TRY_CVT_TO_NUMERIC, envPtr);
     }
 
     /*
      * Emit an unconditional jump around the "else" condExpr.
      */
 
-    TclEmitForwardJump(envPtr, TCL_UNCONDITIONAL_JUMP,
-	    &jumpAroundElseFixup);
+    TclEmitForwardJump(envPtr, TCL_UNCONDITIONAL_JUMP, &jumpAroundElseFixup);
 
     /*
      * Compile the "else" expression.
@@ -736,26 +708,25 @@ CompileCondExpr(Tcl_Token * exprTokenPtr, ExprInfo * infoPtr, CompileEnv * envPt
     infoPtr->hasOperators = 0;
     code = CompileSubExpr(tokenPtr, infoPtr, envPtr);
     if (code != TCL_OK) {
-	goto done;
+        goto done;
     }
     tokenPtr += (tokenPtr->numComponents + 1);
     if (!infoPtr->hasOperators) {
-	TclEmitOpcode(INST_TRY_CVT_TO_NUMERIC, envPtr);
+        TclEmitOpcode(INST_TRY_CVT_TO_NUMERIC, envPtr);
     }
 
     /*
      * Fix up the second jump around the "else" expression.
      */
 
-    dist = (envPtr->codeNext - envPtr->codeStart)
-	    - jumpAroundElseFixup.codeOffset;
+    dist = (envPtr->codeNext - envPtr->codeStart) - jumpAroundElseFixup.codeOffset;
     if (TclFixupForwardJump(envPtr, &jumpAroundElseFixup, dist, 127)) {
-	/*
+        /*
 	 * Update the else expression's starting code offset since it
 	 * moved down 3 bytes too.
 	 */
 
-	elseCodeOffset += 3;
+        elseCodeOffset += 3;
     }
 
     /*
@@ -766,7 +737,7 @@ CompileCondExpr(Tcl_Token * exprTokenPtr, ExprInfo * infoPtr, CompileEnv * envPt
     TclFixupForwardJump(envPtr, &jumpAroundThenFixup, dist, 127);
     *endPtrPtr = tokenPtr;
 
-    done:
+done:
     envPtr->currStackDepth = savedStackDepth + 1;
     return code;
 }
@@ -793,11 +764,11 @@ CompileCondExpr(Tcl_Token * exprTokenPtr, ExprInfo * infoPtr, CompileEnv * envPt
  *----------------------------------------------------------------------
  */
 
-static int
-CompileMathFuncCall(Tcl_Token * exprTokenPtr, CONST char * funcName, ExprInfo * infoPtr, CompileEnv * envPtr, Tcl_Token ** endPtrPtr)
+static int CompileMathFuncCall(Tcl_Token *exprTokenPtr, CONST char *funcName, ExprInfo *infoPtr,
+                               CompileEnv *envPtr, Tcl_Token **endPtrPtr)
 {
     Tcl_Interp *interp = infoPtr->interp;
-    Interp *iPtr = (Interp *) interp;
+    Interp *iPtr = (Interp *)interp;
     MathFunc *mathFuncPtr;
     Tcl_HashEntry *hPtr;
     Tcl_Token *tokenPtr, *afterSubexprPtr;
@@ -810,55 +781,53 @@ CompileMathFuncCall(Tcl_Token * exprTokenPtr, CONST char * funcName, ExprInfo * 
     code = TCL_OK;
     hPtr = Tcl_FindHashEntry(&iPtr->mathFuncTable, funcName);
     if (hPtr == NULL) {
-	Tcl_AppendStringsToObj(Tcl_GetObjResult(interp),
-		"unknown math function \"", funcName, "\"", (char *) NULL);
-	code = TCL_ERROR;
-	goto done;
+        Tcl_AppendStringsToObj(Tcl_GetObjResult(interp), "unknown math function \"", funcName, "\"",
+                               (char *)NULL);
+        code = TCL_ERROR;
+        goto done;
     }
-    mathFuncPtr = (MathFunc *) Tcl_GetHashValue(hPtr);
+    mathFuncPtr = (MathFunc *)Tcl_GetHashValue(hPtr);
 
     /*
      * If not a builtin function, push an object with the function's name.
      */
 
     if (mathFuncPtr->builtinFuncIndex < 0) {
-	TclEmitPush(TclRegisterNewLiteral(envPtr, funcName, -1), envPtr);
+        TclEmitPush(TclRegisterNewLiteral(envPtr, funcName, -1), envPtr);
     }
 
     /*
      * Compile any arguments for the function.
      */
 
-    tokenPtr = exprTokenPtr+2;
+    tokenPtr = exprTokenPtr + 2;
     afterSubexprPtr = exprTokenPtr + (exprTokenPtr->numComponents + 1);
     if (mathFuncPtr->numArgs > 0) {
-	for (i = 0;  i < mathFuncPtr->numArgs;  i++) {
-	    if (tokenPtr == afterSubexprPtr) {
-		Tcl_ResetResult(interp);
-		Tcl_AppendToObj(Tcl_GetObjResult(interp),
-		        "too few arguments for math function", -1);
-		code = TCL_ERROR;
-		goto done;
-	    }
-	    code = CompileSubExpr(tokenPtr, infoPtr, envPtr);
-	    if (code != TCL_OK) {
-		goto done;
-	    }
-	    tokenPtr += (tokenPtr->numComponents + 1);
-	}
-	if (tokenPtr != afterSubexprPtr) {
-	    Tcl_ResetResult(interp);
-	    Tcl_AppendToObj(Tcl_GetObjResult(interp),
-		    "too many arguments for math function", -1);
-	    code = TCL_ERROR;
-	    goto done;
-	}
+        for (i = 0; i < mathFuncPtr->numArgs; i++) {
+            if (tokenPtr == afterSubexprPtr) {
+                Tcl_ResetResult(interp);
+                Tcl_AppendToObj(Tcl_GetObjResult(interp), "too few arguments for math function",
+                                -1);
+                code = TCL_ERROR;
+                goto done;
+            }
+            code = CompileSubExpr(tokenPtr, infoPtr, envPtr);
+            if (code != TCL_OK) {
+                goto done;
+            }
+            tokenPtr += (tokenPtr->numComponents + 1);
+        }
+        if (tokenPtr != afterSubexprPtr) {
+            Tcl_ResetResult(interp);
+            Tcl_AppendToObj(Tcl_GetObjResult(interp), "too many arguments for math function", -1);
+            code = TCL_ERROR;
+            goto done;
+        }
     } else if (tokenPtr != afterSubexprPtr) {
-	Tcl_ResetResult(interp);
-	Tcl_AppendToObj(Tcl_GetObjResult(interp),
-		"too many arguments for math function", -1);
-	code = TCL_ERROR;
-	goto done;
+        Tcl_ResetResult(interp);
+        Tcl_AppendToObj(Tcl_GetObjResult(interp), "too many arguments for math function", -1);
+        code = TCL_ERROR;
+        goto done;
     }
 
     /*
@@ -868,25 +837,24 @@ CompileMathFuncCall(Tcl_Token * exprTokenPtr, CONST char * funcName, ExprInfo * 
      */
 
     if (mathFuncPtr->builtinFuncIndex >= 0) { /* a builtin function */
-	/*
+        /*
 	 * Adjust the current stack depth by the number of arguments
 	 * of the builtin function. This cannot be handled by the
 	 * TclEmitInstInt1 macro as the number of arguments is not
 	 * passed as an operand.
 	 */
 
-	if (envPtr->maxStackDepth < envPtr->currStackDepth) {
-	    envPtr->maxStackDepth = envPtr->currStackDepth;
-	}
-	TclEmitInstInt1(INST_CALL_BUILTIN_FUNC1,
-	        mathFuncPtr->builtinFuncIndex, envPtr);
-	envPtr->currStackDepth -= mathFuncPtr->numArgs;
+        if (envPtr->maxStackDepth < envPtr->currStackDepth) {
+            envPtr->maxStackDepth = envPtr->currStackDepth;
+        }
+        TclEmitInstInt1(INST_CALL_BUILTIN_FUNC1, mathFuncPtr->builtinFuncIndex, envPtr);
+        envPtr->currStackDepth -= mathFuncPtr->numArgs;
     } else {
-	TclEmitInstInt1(INST_CALL_FUNC1, (mathFuncPtr->numArgs+1), envPtr);
+        TclEmitInstInt1(INST_CALL_FUNC1, (mathFuncPtr->numArgs + 1), envPtr);
     }
     *endPtrPtr = afterSubexprPtr;
 
-    done:
+done:
     return code;
 }
 
@@ -909,15 +877,13 @@ CompileMathFuncCall(Tcl_Token * exprTokenPtr, CONST char * funcName, ExprInfo * 
  *----------------------------------------------------------------------
  */
 
-static void
-LogSyntaxError(ExprInfo * infoPtr)
+static void LogSyntaxError(ExprInfo *infoPtr)
 {
     int numBytes = (infoPtr->lastChar - infoPtr->expr);
     char buffer[100];
 
-    sprintf(buffer, "syntax error in expression \"%.*s\"",
-	    ((numBytes > 60)? 60 : numBytes), infoPtr->expr);
+    sprintf(buffer, "syntax error in expression \"%.*s\"", ((numBytes > 60) ? 60 : numBytes),
+            infoPtr->expr);
     Tcl_ResetResult(infoPtr->interp);
-    Tcl_AppendStringsToObj(Tcl_GetObjResult(infoPtr->interp),
-	    buffer, (char *) NULL);
+    Tcl_AppendStringsToObj(Tcl_GetObjResult(infoPtr->interp), buffer, (char *)NULL);
 }

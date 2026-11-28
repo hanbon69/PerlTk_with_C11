@@ -16,7 +16,6 @@
 #include "tkInt.h"
 #include "tkWinInt.h"
 
-
 /*
  *----------------------------------------------------------------------
  *
@@ -36,24 +35,22 @@
  *----------------------------------------------------------------------
  */
 
-Tcl_Obj *
-TkpGetSystemDefault(
-    Tk_Window tkwin,		/* A window to use. */
-    CONST char *dbName,		/* The option database name. */
-    CONST char *className)		/* The name of the option class. */
+Tcl_Obj *TkpGetSystemDefault(Tk_Window tkwin,       /* A window to use. */
+                             CONST char *dbName,    /* The option database name. */
+                             CONST char *className) /* The name of the option class. */
 {
     Tcl_Obj *valueObjPtr;
     Tk_Uid classUid;
 
     if (tkwin == NULL) {
-	return NULL;
+        return NULL;
     }
 
     valueObjPtr = NULL;
     classUid = Tk_Class(tkwin);
 
     if (strcmp(classUid, "Menu") == 0) {
-	valueObjPtr = TkWinGetMenuSystemDefault(tkwin, dbName, className);
+        valueObjPtr = TkWinGetMenuSystemDefault(tkwin, dbName, className);
     }
 
     return valueObjPtr;

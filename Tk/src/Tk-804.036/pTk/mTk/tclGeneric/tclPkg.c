@@ -21,11 +21,11 @@
  */
 
 typedef struct PkgAvail {
-    char *version;		/* Version string; malloc'ed. */
-    char *script;		/* Script to invoke to provide this version
+    char *version;            /* Version string; malloc'ed. */
+    char *script;             /* Script to invoke to provide this version
 				 * of the package.  Malloc'ed and protected
 				 * by Tcl_Preserve and Tcl_Release. */
-    struct PkgAvail *nextPtr;	/* Next in list of available versions of
+    struct PkgAvail *nextPtr; /* Next in list of available versions of
 				 * the same package. */
 } PkgAvail;
 
@@ -37,26 +37,22 @@ typedef struct PkgAvail {
  */
 
 typedef struct Package {
-    char *version;		/* Version that has been supplied in this
+    char *version;         /* Version that has been supplied in this
 				 * interpreter via "package provide"
 				 * (malloc'ed).  NULL means the package doesn't
 				 * exist in this interpreter yet. */
-    PkgAvail *availPtr;		/* First in list of all available versions
+    PkgAvail *availPtr;    /* First in list of all available versions
 				 * of this package. */
-    ClientData clientData;	/* Client data. */
+    ClientData clientData; /* Client data. */
 } Package;
 
 /*
  * Prototypes for procedures defined in this file:
  */
 
-static int		CheckVersion _ANSI_ARGS_((Tcl_Interp *interp,
-			    CONST char *string));
-static int		ComparePkgVersions _ANSI_ARGS_((CONST char *v1,
-                            CONST char *v2,
-			    int *satPtr));
-static Package *	FindPackage _ANSI_ARGS_((Tcl_Interp *interp,
-			    CONST char *name));
+static int CheckVersion _ANSI_ARGS_((Tcl_Interp * interp, CONST char *string));
+static int ComparePkgVersions _ANSI_ARGS_((CONST char *v1, CONST char *v2, int *satPtr));
+static Package *FindPackage _ANSI_ARGS_((Tcl_Interp * interp, CONST char *name));
 
 /*
  *----------------------------------------------------------------------
@@ -81,32 +77,31 @@ static Package *	FindPackage _ANSI_ARGS_((Tcl_Interp *interp,
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_PkgProvide(Tcl_Interp * interp, CONST char * name, CONST char * version)
+int Tcl_PkgProvide(Tcl_Interp *interp, CONST char *name, CONST char *version)
 {
-    return Tcl_PkgProvideEx(interp, name, version, (ClientData) NULL);
+    return Tcl_PkgProvideEx(interp, name, version, (ClientData)NULL);
 }
 
-int
-Tcl_PkgProvideEx(Tcl_Interp * interp, CONST char * name, CONST char * version, ClientData clientData)
+int Tcl_PkgProvideEx(Tcl_Interp *interp, CONST char *name, CONST char *version,
+                     ClientData clientData)
 {
     Package *pkgPtr;
 
     pkgPtr = FindPackage(interp, name);
     if (pkgPtr->version == NULL) {
-	pkgPtr->version = ckalloc((unsigned) (strlen(version) + 1));
-	strcpy(pkgPtr->version, version);
-	pkgPtr->clientData = clientData;
-	return TCL_OK;
+        pkgPtr->version = ckalloc((unsigned)(strlen(version) + 1));
+        strcpy(pkgPtr->version, version);
+        pkgPtr->clientData = clientData;
+        return TCL_OK;
     }
-    if (ComparePkgVersions(pkgPtr->version, version, (int *) NULL) == 0) {
-	if (clientData != NULL) {
-	    pkgPtr->clientData = clientData;
-	}
-	return TCL_OK;
+    if (ComparePkgVersions(pkgPtr->version, version, (int *)NULL) == 0) {
+        if (clientData != NULL) {
+            pkgPtr->clientData = clientData;
+        }
+        return TCL_OK;
     }
-    Tcl_AppendResult(interp, "conflicting versions provided for package \"",
-	    name, "\": ", pkgPtr->version, ", then ", version, (char *) NULL);
+    Tcl_AppendResult(interp, "conflicting versions provided for package \"", name,
+                     "\": ", pkgPtr->version, ", then ", version, (char *)NULL);
     return TCL_ERROR;
 }
 
@@ -139,14 +134,13 @@ Tcl_PkgProvideEx(Tcl_Interp * interp, CONST char * name, CONST char * version, C
  *----------------------------------------------------------------------
  */
 
-CONST char *
-Tcl_PkgRequire(Tcl_Interp * interp, CONST char * name, CONST char * version, int exact)
+CONST char *Tcl_PkgRequire(Tcl_Interp *interp, CONST char *name, CONST char *version, int exact)
 {
-    return Tcl_PkgRequireEx(interp, name, version, exact, (ClientData *) NULL);
+    return Tcl_PkgRequireEx(interp, name, version, exact, (ClientData *)NULL);
 }
 
-CONST char *
-Tcl_PkgRequireEx(Tcl_Interp * interp, CONST char * name, CONST char * version, int exact, ClientData * clientDataPtr)
+CONST char *Tcl_PkgRequireEx(Tcl_Interp *interp, CONST char *name, CONST char *version, int exact,
+                             ClientData *clientDataPtr)
 {
     Package *pkgPtr;
     PkgAvail *availPtr, *bestPtr;
@@ -164,8 +158,7 @@ Tcl_PkgRequireEx(Tcl_Interp * interp, CONST char * name, CONST char * version, i
      */
 
     if (tclEmptyStringRep == NULL) {
-
-	/*
+        /*
 	 * OK, so what's going on here?
 	 *
 	 * First, what are we doing?  We are performing a check on behalf of
@@ -223,10 +216,10 @@ Tcl_PkgRequireEx(Tcl_Interp * interp, CONST char * name, CONST char * version, i
 	 * incomplete.
 	 */
 
-	tclEmptyStringRep = &tclEmptyString;
+        tclEmptyStringRep = &tclEmptyString;
         Tcl_AppendResult(interp, "Cannot load package \"", name,
-                "\" in standalone executable: This package is not ",
-                "compiled with stub support", NULL);
+                         "\" in standalone executable: This package is not ",
+                         "compiled with stub support", NULL);
         return NULL;
     }
 
@@ -237,100 +230,94 @@ Tcl_PkgRequireEx(Tcl_Interp * interp, CONST char * name, CONST char * version, i
      * package loaded by the "package ifneeded" script.
      */
 
-    for (pass = 1; ; pass++) {
-	pkgPtr = FindPackage(interp, name);
-	if (pkgPtr->version != NULL) {
-	    break;
-	}
+    for (pass = 1;; pass++) {
+        pkgPtr = FindPackage(interp, name);
+        if (pkgPtr->version != NULL) {
+            break;
+        }
 
-	/*
+        /*
 	 * The package isn't yet present.  Search the list of available
 	 * versions and invoke the script for the best available version.
 	 */
 
-	bestPtr = NULL;
-	for (availPtr = pkgPtr->availPtr; availPtr != NULL;
-		availPtr = availPtr->nextPtr) {
-	    if ((bestPtr != NULL) && (ComparePkgVersions(availPtr->version,
-		    bestPtr->version, (int *) NULL) <= 0)) {
-		continue;
-	    }
-	    if (version != NULL) {
-		result = ComparePkgVersions(availPtr->version, version,
-			&satisfies);
-		if ((result != 0) && exact) {
-		    continue;
-		}
-		if (!satisfies) {
-		    continue;
-		}
-	    }
-	    bestPtr = availPtr;
-	}
-	if (bestPtr != NULL) {
-	    /*
+        bestPtr = NULL;
+        for (availPtr = pkgPtr->availPtr; availPtr != NULL; availPtr = availPtr->nextPtr) {
+            if ((bestPtr != NULL) &&
+                (ComparePkgVersions(availPtr->version, bestPtr->version, (int *)NULL) <= 0)) {
+                continue;
+            }
+            if (version != NULL) {
+                result = ComparePkgVersions(availPtr->version, version, &satisfies);
+                if ((result != 0) && exact) {
+                    continue;
+                }
+                if (!satisfies) {
+                    continue;
+                }
+            }
+            bestPtr = availPtr;
+        }
+        if (bestPtr != NULL) {
+            /*
 	     * We found an ifneeded script for the package.  Be careful while
 	     * executing it:  this could cause reentrancy, so (a) protect the
 	     * script itself from deletion and (b) don't assume that bestPtr
 	     * will still exist when the script completes.
 	     */
 
-	    script = bestPtr->script;
-	    Tcl_Preserve((ClientData) script);
-	    code = Tcl_GlobalEval(interp, script);
-	    Tcl_Release((ClientData) script);
-	    if (code != TCL_OK) {
-		if (code == TCL_ERROR) {
-		    Tcl_AddErrorInfo(interp,
-			    "\n    (\"package ifneeded\" script)");
-		}
-		return NULL;
-	    }
-	    Tcl_ResetResult(interp);
-	    pkgPtr = FindPackage(interp, name);
-	    break;
-	}
+            script = bestPtr->script;
+            Tcl_Preserve((ClientData)script);
+            code = Tcl_GlobalEval(interp, script);
+            Tcl_Release((ClientData)script);
+            if (code != TCL_OK) {
+                if (code == TCL_ERROR) {
+                    Tcl_AddErrorInfo(interp, "\n    (\"package ifneeded\" script)");
+                }
+                return NULL;
+            }
+            Tcl_ResetResult(interp);
+            pkgPtr = FindPackage(interp, name);
+            break;
+        }
 
-	/*
+        /*
 	 * Package not in the database.  If there is a "package unknown"
 	 * command, invoke it (but only on the first pass;  after that,
 	 * we should not get here in the first place).
 	 */
 
-	if (pass > 1) {
-	    break;
-	}
-	script = ((Interp *) interp)->packageUnknown;
-	if (script != NULL) {
-	    Tcl_DStringInit(&command);
-	    Tcl_DStringAppend(&command, script, -1);
-	    Tcl_DStringAppendElement(&command, name);
-	    Tcl_DStringAppend(&command, " ", 1);
-	    Tcl_DStringAppend(&command, (version != NULL) ? version : "{}",
-		    -1);
-	    if (exact) {
-		Tcl_DStringAppend(&command, " -exact", 7);
-	    }
-	    code = Tcl_GlobalEval(interp, Tcl_DStringValue(&command));
-	    Tcl_DStringFree(&command);
-	    if (code != TCL_OK) {
-		if (code == TCL_ERROR) {
-		    Tcl_AddErrorInfo(interp,
-			    "\n    (\"package unknown\" script)");
-		}
-		return NULL;
-	    }
-	    Tcl_ResetResult(interp);
-	}
+        if (pass > 1) {
+            break;
+        }
+        script = ((Interp *)interp)->packageUnknown;
+        if (script != NULL) {
+            Tcl_DStringInit(&command);
+            Tcl_DStringAppend(&command, script, -1);
+            Tcl_DStringAppendElement(&command, name);
+            Tcl_DStringAppend(&command, " ", 1);
+            Tcl_DStringAppend(&command, (version != NULL) ? version : "{}", -1);
+            if (exact) {
+                Tcl_DStringAppend(&command, " -exact", 7);
+            }
+            code = Tcl_GlobalEval(interp, Tcl_DStringValue(&command));
+            Tcl_DStringFree(&command);
+            if (code != TCL_OK) {
+                if (code == TCL_ERROR) {
+                    Tcl_AddErrorInfo(interp, "\n    (\"package unknown\" script)");
+                }
+                return NULL;
+            }
+            Tcl_ResetResult(interp);
+        }
     }
 
     if (pkgPtr->version == NULL) {
-	Tcl_AppendResult(interp, "can't find package ", name,
-		(char *) NULL);
-	if (version != NULL) {
-	    Tcl_AppendResult(interp, " ", version, (char *) NULL);
-	}
-	return NULL;
+        Tcl_AppendResult(interp, "can't find package ", name, (char *)NULL);
+        if (version != NULL) {
+            Tcl_AppendResult(interp, " ", version, (char *)NULL);
+        }
+        return NULL;
     }
 
     /*
@@ -340,20 +327,19 @@ Tcl_PkgRequireEx(Tcl_Interp * interp, CONST char * name, CONST char * version, i
 
     if (version == NULL) {
         if (clientDataPtr) {
-	    *clientDataPtr = pkgPtr->clientData;
-	}
-	return pkgPtr->version;
+            *clientDataPtr = pkgPtr->clientData;
+        }
+        return pkgPtr->version;
     }
     result = ComparePkgVersions(pkgPtr->version, version, &satisfies);
     if ((satisfies && !exact) || (result == 0)) {
-	if (clientDataPtr) {
-	    *clientDataPtr = pkgPtr->clientData;
-	}
-	return pkgPtr->version;
+        if (clientDataPtr) {
+            *clientDataPtr = pkgPtr->clientData;
+        }
+        return pkgPtr->version;
     }
-    Tcl_AppendResult(interp, "version conflict for package \"",
-	    name, "\": have ", pkgPtr->version, ", need ", version,
-	    (char *) NULL);
+    Tcl_AppendResult(interp, "version conflict for package \"", name, "\": have ", pkgPtr->version,
+                     ", need ", version, (char *)NULL);
     return NULL;
 }
 
@@ -379,58 +365,53 @@ Tcl_PkgRequireEx(Tcl_Interp * interp, CONST char * name, CONST char * version, i
  *----------------------------------------------------------------------
  */
 
-CONST char *
-Tcl_PkgPresent(Tcl_Interp * interp, CONST char * name, CONST char * version, int exact)
+CONST char *Tcl_PkgPresent(Tcl_Interp *interp, CONST char *name, CONST char *version, int exact)
 {
-    return Tcl_PkgPresentEx(interp, name, version, exact, (ClientData *) NULL);
+    return Tcl_PkgPresentEx(interp, name, version, exact, (ClientData *)NULL);
 }
 
-CONST char *
-Tcl_PkgPresentEx(Tcl_Interp * interp, CONST char * name, CONST char * version, int exact, ClientData * clientDataPtr)
+CONST char *Tcl_PkgPresentEx(Tcl_Interp *interp, CONST char *name, CONST char *version, int exact,
+                             ClientData *clientDataPtr)
 {
-    Interp *iPtr = (Interp *) interp;
+    Interp *iPtr = (Interp *)interp;
     Tcl_HashEntry *hPtr;
     Package *pkgPtr;
     int satisfies, result;
 
     hPtr = Tcl_FindHashEntry(&iPtr->packageTable, name);
     if (hPtr) {
-	pkgPtr = (Package *) Tcl_GetHashValue(hPtr);
-	if (pkgPtr->version != NULL) {
-
-	    /*
+        pkgPtr = (Package *)Tcl_GetHashValue(hPtr);
+        if (pkgPtr->version != NULL) {
+            /*
 	     * At this point we know that the package is present.  Make sure
 	     * that the provided version meets the current requirement.
 	     */
 
-	    if (version == NULL) {
-		if (clientDataPtr) {
-		    *clientDataPtr = pkgPtr->clientData;
-		}
+            if (version == NULL) {
+                if (clientDataPtr) {
+                    *clientDataPtr = pkgPtr->clientData;
+                }
 
-		return pkgPtr->version;
-	    }
-	    result = ComparePkgVersions(pkgPtr->version, version, &satisfies);
-	    if ((satisfies && !exact) || (result == 0)) {
-		if (clientDataPtr) {
-		    *clientDataPtr = pkgPtr->clientData;
-		}
+                return pkgPtr->version;
+            }
+            result = ComparePkgVersions(pkgPtr->version, version, &satisfies);
+            if ((satisfies && !exact) || (result == 0)) {
+                if (clientDataPtr) {
+                    *clientDataPtr = pkgPtr->clientData;
+                }
 
-		return pkgPtr->version;
-	    }
-	    Tcl_AppendResult(interp, "version conflict for package \"",
-			     name, "\": have ", pkgPtr->version,
-			     ", need ", version, (char *) NULL);
-	    return NULL;
-	}
+                return pkgPtr->version;
+            }
+            Tcl_AppendResult(interp, "version conflict for package \"", name, "\": have ",
+                             pkgPtr->version, ", need ", version, (char *)NULL);
+            return NULL;
+        }
     }
 
     if (version != NULL) {
-	Tcl_AppendResult(interp, "package ", name, " ", version,
-			 " is not present", (char *) NULL);
+        Tcl_AppendResult(interp, "package ", name, " ", version, " is not present", (char *)NULL);
     } else {
-	Tcl_AppendResult(interp, "package ", name, " is not present",
-			 (char *) NULL);
+        Tcl_AppendResult(interp, "package ", name, " is not present", (char *)NULL);
     }
     return NULL;
 }
@@ -452,20 +433,25 @@ Tcl_PkgPresentEx(Tcl_Interp * interp, CONST char * name, CONST char * version, i
  *----------------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-int
-Tcl_PackageObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+/* ARGSUSED */
+int Tcl_PackageObjCmd(ClientData dummy, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
-    static CONST char *pkgOptions[] = {
-	"forget", "ifneeded", "names", "present", "provide", "require",
-	"unknown", "vcompare", "versions", "vsatisfies", (char *) NULL
-    };
+    static CONST char *pkgOptions[] = { "forget",   "ifneeded",   "names",     "present",
+                                        "provide",  "require",    "unknown",   "vcompare",
+                                        "versions", "vsatisfies", (char *)NULL };
     enum pkgOptions {
-	PKG_FORGET, PKG_IFNEEDED, PKG_NAMES, PKG_PRESENT,
-	PKG_PROVIDE, PKG_REQUIRE, PKG_UNKNOWN, PKG_VCOMPARE,
-	PKG_VERSIONS, PKG_VSATISFIES
+        PKG_FORGET,
+        PKG_IFNEEDED,
+        PKG_NAMES,
+        PKG_PRESENT,
+        PKG_PROVIDE,
+        PKG_REQUIRE,
+        PKG_UNKNOWN,
+        PKG_VCOMPARE,
+        PKG_VERSIONS,
+        PKG_VSATISFIES
     };
-    Interp *iPtr = (Interp *) interp;
+    Interp *iPtr = (Interp *)interp;
     int optionIndex, exact, i, satisfies;
     PkgAvail *availPtr, *prevPtr;
     Package *pkgPtr;
@@ -477,267 +463,260 @@ Tcl_PackageObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONS
 
     if (objc < 2) {
         Tcl_WrongNumArgs(interp, 1, objv, "option ?arg arg ...?");
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
 
-    if (Tcl_GetIndexFromObj(interp, objv[1], pkgOptions, "option", 0,
-	    &optionIndex) != TCL_OK) {
-	return TCL_ERROR;
+    if (Tcl_GetIndexFromObj(interp, objv[1], pkgOptions, "option", 0, &optionIndex) != TCL_OK) {
+        return TCL_ERROR;
     }
-    switch ((enum pkgOptions) optionIndex) {
-	case PKG_FORGET: {
-	    char *keyString;
-	    for (i = 2; i < objc; i++) {
-		keyString = Tcl_GetString(objv[i]);
-		hPtr = Tcl_FindHashEntry(&iPtr->packageTable, keyString);
-		if (hPtr == NULL) {
-		    continue;
-		}
-		pkgPtr = (Package *) Tcl_GetHashValue(hPtr);
-		Tcl_DeleteHashEntry(hPtr);
-		if (pkgPtr->version != NULL) {
-		    ckfree(pkgPtr->version);
-		}
-		while (pkgPtr->availPtr != NULL) {
-		    availPtr = pkgPtr->availPtr;
-		    pkgPtr->availPtr = availPtr->nextPtr;
-		    ckfree(availPtr->version);
-		    Tcl_EventuallyFree((ClientData)availPtr->script, TCL_DYNAMIC);
-		    ckfree((char *) availPtr);
-		}
-		ckfree((char *) pkgPtr);
-	    }
-	    break;
-	}
-	case PKG_IFNEEDED: {
-	    int length;
-	    if ((objc != 4) && (objc != 5)) {
-		Tcl_WrongNumArgs(interp, 2, objv, "package version ?script?");
-		return TCL_ERROR;
-	    }
-	    argv3 = Tcl_GetString(objv[3]);
-	    if (CheckVersion(interp, argv3) != TCL_OK) {
-		return TCL_ERROR;
-	    }
-	    argv2 = Tcl_GetString(objv[2]);
-	    if (objc == 4) {
-		hPtr = Tcl_FindHashEntry(&iPtr->packageTable, argv2);
-		if (hPtr == NULL) {
-		    return TCL_OK;
-		}
-		pkgPtr = (Package *) Tcl_GetHashValue(hPtr);
-	    } else {
-		pkgPtr = FindPackage(interp, argv2);
-	    }
-	    argv3 = Tcl_GetStringFromObj(objv[3], &length);
-	    for (availPtr = pkgPtr->availPtr, prevPtr = NULL; availPtr != NULL;
-		 prevPtr = availPtr, availPtr = availPtr->nextPtr) {
-		if (ComparePkgVersions(availPtr->version, argv3, (int *) NULL)
-			== 0) {
-		    if (objc == 4) {
-			Tcl_SetResult(interp, availPtr->script, TCL_VOLATILE);
-			return TCL_OK;
-		    }
-		    Tcl_EventuallyFree((ClientData)availPtr->script, TCL_DYNAMIC);
-		    break;
-		}
-	    }
-	    if (objc == 4) {
-		return TCL_OK;
-	    }
-	    if (availPtr == NULL) {
-		availPtr = (PkgAvail *) ckalloc(sizeof(PkgAvail));
-		availPtr->version = ckalloc((unsigned) (length + 1));
-		strcpy(availPtr->version, argv3);
-		if (prevPtr == NULL) {
-		    availPtr->nextPtr = pkgPtr->availPtr;
-		    pkgPtr->availPtr = availPtr;
-		} else {
-		    availPtr->nextPtr = prevPtr->nextPtr;
-		    prevPtr->nextPtr = availPtr;
-		}
-	    }
-	    argv4 = Tcl_GetStringFromObj(objv[4], &length);
-	    availPtr->script = ckalloc((unsigned) (length + 1));
-	    strcpy(availPtr->script, argv4);
-	    break;
-	}
-	case PKG_NAMES: {
-	    if (objc != 2) {
-		Tcl_WrongNumArgs(interp, 2, objv, NULL);
-		return TCL_ERROR;
-	    }
-	    tablePtr = &iPtr->packageTable;
-	    for (hPtr = Tcl_FirstHashEntry(tablePtr, &search); hPtr != NULL;
-		 hPtr = Tcl_NextHashEntry(&search)) {
-		pkgPtr = (Package *) Tcl_GetHashValue(hPtr);
-		if ((pkgPtr->version != NULL) || (pkgPtr->availPtr != NULL)) {
-		    Tcl_AppendElement(interp, Tcl_GetHashKey(tablePtr, hPtr));
-		}
-	    }
-	    break;
-	}
-	case PKG_PRESENT: {
-	    if (objc < 3) {
-		presentSyntax:
-		Tcl_WrongNumArgs(interp, 2, objv, "?-exact? package ?version?");
-		return TCL_ERROR;
-	    }
-	    argv2 = Tcl_GetString(objv[2]);
-	    if ((argv2[0] == '-') && (strcmp(argv2, "-exact") == 0)) {
-		exact = 1;
-	    } else {
-		exact = 0;
-	    }
-	    version = NULL;
-	    if (objc == (4 + exact)) {
-		version =  Tcl_GetString(objv[3 + exact]);
-		if (CheckVersion(interp, version) != TCL_OK) {
-		    return TCL_ERROR;
-		}
-	    } else if ((objc != 3) || exact) {
-		goto presentSyntax;
-	    }
-	    if (exact) {
-		argv3 =  Tcl_GetString(objv[3]);
-		version = Tcl_PkgPresent(interp, argv3, version, exact);
-	    } else {
-		version = Tcl_PkgPresent(interp, argv2, version, exact);
-	    }
-	    if (version == NULL) {
-		return TCL_ERROR;
-	    }
-	    Tcl_SetObjResult( interp, Tcl_NewStringObj( version, -1 ) );
-	    break;
-	}
-	case PKG_PROVIDE: {
-	    if ((objc != 3) && (objc != 4)) {
-		Tcl_WrongNumArgs(interp, 2, objv, "package ?version?");
-		return TCL_ERROR;
-	    }
-	    argv2 = Tcl_GetString(objv[2]);
-	    if (objc == 3) {
-		hPtr = Tcl_FindHashEntry(&iPtr->packageTable, argv2);
-		if (hPtr != NULL) {
-		    pkgPtr = (Package *) Tcl_GetHashValue(hPtr);
-		    if (pkgPtr->version != NULL) {
-			Tcl_SetResult(interp, pkgPtr->version, TCL_VOLATILE);
-		    }
-		}
-		return TCL_OK;
-	    }
-	    argv3 = Tcl_GetString(objv[3]);
-	    if (CheckVersion(interp, argv3) != TCL_OK) {
-		return TCL_ERROR;
-	    }
-	    return Tcl_PkgProvide(interp, argv2, argv3);
-	}
-	case PKG_REQUIRE: {
-	    if (objc < 3) {
-		requireSyntax:
-		Tcl_WrongNumArgs(interp, 2, objv, "?-exact? package ?version?");
-		return TCL_ERROR;
-	    }
-	    argv2 = Tcl_GetString(objv[2]);
-	    if ((argv2[0] == '-') && (strcmp(argv2, "-exact") == 0)) {
-		exact = 1;
-	    } else {
-		exact = 0;
-	    }
-	    version = NULL;
-	    if (objc == (4 + exact)) {
-		version =  Tcl_GetString(objv[3 + exact]);
-		if (CheckVersion(interp, version) != TCL_OK) {
-		    return TCL_ERROR;
-		}
-	    } else if ((objc != 3) || exact) {
-		goto requireSyntax;
-	    }
-	    if (exact) {
-		argv3 =  Tcl_GetString(objv[3]);
-		version = Tcl_PkgRequire(interp, argv3, version, exact);
-	    } else {
-		version = Tcl_PkgRequire(interp, argv2, version, exact);
-	    }
-	    if (version == NULL) {
-		return TCL_ERROR;
-	    }
-	    Tcl_SetObjResult( interp, Tcl_NewStringObj( version, -1 ) );
-	    break;
-	}
-	case PKG_UNKNOWN: {
-	    int length;
-	    if (objc == 2) {
-		if (iPtr->packageUnknown != NULL) {
-		    Tcl_SetResult(interp, iPtr->packageUnknown, TCL_VOLATILE);
-		}
-	    } else if (objc == 3) {
-		if (iPtr->packageUnknown != NULL) {
-		    ckfree(iPtr->packageUnknown);
-		}
-		argv2 = Tcl_GetStringFromObj(objv[2], &length);
-		if (argv2[0] == 0) {
-		    iPtr->packageUnknown = NULL;
-		} else {
-		    iPtr->packageUnknown = (char *) ckalloc((unsigned)
-			    (length + 1));
-		    strcpy(iPtr->packageUnknown, argv2);
-		}
-	    } else {
-		Tcl_WrongNumArgs(interp, 2, objv, "?command?");
-		return TCL_ERROR;
-	    }
-	    break;
-	}
-	case PKG_VCOMPARE: {
-	    if (objc != 4) {
-		Tcl_WrongNumArgs(interp, 2, objv, "version1 version2");
-		return TCL_ERROR;
-	    }
-	    argv3 = Tcl_GetString(objv[3]);
-	    argv2 = Tcl_GetString(objv[2]);
-	    if ((CheckVersion(interp, argv2) != TCL_OK)
-		    || (CheckVersion(interp, argv3) != TCL_OK)) {
-		return TCL_ERROR;
-	    }
-	    Tcl_SetIntObj(Tcl_GetObjResult(interp),
-		    ComparePkgVersions(argv2, argv3, (int *) NULL));
-	    break;
-	}
-	case PKG_VERSIONS: {
-	    if (objc != 3) {
-		Tcl_WrongNumArgs(interp, 2, objv, "package");
-		return TCL_ERROR;
-	    }
-	    argv2 = Tcl_GetString(objv[2]);
-	    hPtr = Tcl_FindHashEntry(&iPtr->packageTable, argv2);
-	    if (hPtr != NULL) {
-		pkgPtr = (Package *) Tcl_GetHashValue(hPtr);
-		for (availPtr = pkgPtr->availPtr; availPtr != NULL;
-		     availPtr = availPtr->nextPtr) {
-		    Tcl_AppendElement(interp, availPtr->version);
-		}
-	    }
-	    break;
-	}
-	case PKG_VSATISFIES: {
-	    if (objc != 4) {
-		Tcl_WrongNumArgs(interp, 2, objv, "version1 version2");
-		return TCL_ERROR;
-	    }
-	    argv3 = Tcl_GetString(objv[3]);
-	    argv2 = Tcl_GetString(objv[2]);
-	    if ((CheckVersion(interp, argv2) != TCL_OK)
-		    || (CheckVersion(interp, argv3) != TCL_OK)) {
-		return TCL_ERROR;
-	    }
-	    ComparePkgVersions(argv2, argv3, &satisfies);
-	    Tcl_SetIntObj(Tcl_GetObjResult(interp), satisfies);
-	    break;
-	}
-	default: {
-	    panic("Tcl_PackageObjCmd: bad option index to pkgOptions");
-	}
+    switch ((enum pkgOptions)optionIndex) {
+    case PKG_FORGET: {
+        char *keyString;
+        for (i = 2; i < objc; i++) {
+            keyString = Tcl_GetString(objv[i]);
+            hPtr = Tcl_FindHashEntry(&iPtr->packageTable, keyString);
+            if (hPtr == NULL) {
+                continue;
+            }
+            pkgPtr = (Package *)Tcl_GetHashValue(hPtr);
+            Tcl_DeleteHashEntry(hPtr);
+            if (pkgPtr->version != NULL) {
+                ckfree(pkgPtr->version);
+            }
+            while (pkgPtr->availPtr != NULL) {
+                availPtr = pkgPtr->availPtr;
+                pkgPtr->availPtr = availPtr->nextPtr;
+                ckfree(availPtr->version);
+                Tcl_EventuallyFree((ClientData)availPtr->script, TCL_DYNAMIC);
+                ckfree((char *)availPtr);
+            }
+            ckfree((char *)pkgPtr);
+        }
+        break;
+    }
+    case PKG_IFNEEDED: {
+        int length;
+        if ((objc != 4) && (objc != 5)) {
+            Tcl_WrongNumArgs(interp, 2, objv, "package version ?script?");
+            return TCL_ERROR;
+        }
+        argv3 = Tcl_GetString(objv[3]);
+        if (CheckVersion(interp, argv3) != TCL_OK) {
+            return TCL_ERROR;
+        }
+        argv2 = Tcl_GetString(objv[2]);
+        if (objc == 4) {
+            hPtr = Tcl_FindHashEntry(&iPtr->packageTable, argv2);
+            if (hPtr == NULL) {
+                return TCL_OK;
+            }
+            pkgPtr = (Package *)Tcl_GetHashValue(hPtr);
+        } else {
+            pkgPtr = FindPackage(interp, argv2);
+        }
+        argv3 = Tcl_GetStringFromObj(objv[3], &length);
+        for (availPtr = pkgPtr->availPtr, prevPtr = NULL; availPtr != NULL;
+             prevPtr = availPtr, availPtr = availPtr->nextPtr) {
+            if (ComparePkgVersions(availPtr->version, argv3, (int *)NULL) == 0) {
+                if (objc == 4) {
+                    Tcl_SetResult(interp, availPtr->script, TCL_VOLATILE);
+                    return TCL_OK;
+                }
+                Tcl_EventuallyFree((ClientData)availPtr->script, TCL_DYNAMIC);
+                break;
+            }
+        }
+        if (objc == 4) {
+            return TCL_OK;
+        }
+        if (availPtr == NULL) {
+            availPtr = (PkgAvail *)ckalloc(sizeof(PkgAvail));
+            availPtr->version = ckalloc((unsigned)(length + 1));
+            strcpy(availPtr->version, argv3);
+            if (prevPtr == NULL) {
+                availPtr->nextPtr = pkgPtr->availPtr;
+                pkgPtr->availPtr = availPtr;
+            } else {
+                availPtr->nextPtr = prevPtr->nextPtr;
+                prevPtr->nextPtr = availPtr;
+            }
+        }
+        argv4 = Tcl_GetStringFromObj(objv[4], &length);
+        availPtr->script = ckalloc((unsigned)(length + 1));
+        strcpy(availPtr->script, argv4);
+        break;
+    }
+    case PKG_NAMES: {
+        if (objc != 2) {
+            Tcl_WrongNumArgs(interp, 2, objv, NULL);
+            return TCL_ERROR;
+        }
+        tablePtr = &iPtr->packageTable;
+        for (hPtr = Tcl_FirstHashEntry(tablePtr, &search); hPtr != NULL;
+             hPtr = Tcl_NextHashEntry(&search)) {
+            pkgPtr = (Package *)Tcl_GetHashValue(hPtr);
+            if ((pkgPtr->version != NULL) || (pkgPtr->availPtr != NULL)) {
+                Tcl_AppendElement(interp, Tcl_GetHashKey(tablePtr, hPtr));
+            }
+        }
+        break;
+    }
+    case PKG_PRESENT: {
+        if (objc < 3) {
+        presentSyntax:
+            Tcl_WrongNumArgs(interp, 2, objv, "?-exact? package ?version?");
+            return TCL_ERROR;
+        }
+        argv2 = Tcl_GetString(objv[2]);
+        if ((argv2[0] == '-') && (strcmp(argv2, "-exact") == 0)) {
+            exact = 1;
+        } else {
+            exact = 0;
+        }
+        version = NULL;
+        if (objc == (4 + exact)) {
+            version = Tcl_GetString(objv[3 + exact]);
+            if (CheckVersion(interp, version) != TCL_OK) {
+                return TCL_ERROR;
+            }
+        } else if ((objc != 3) || exact) {
+            goto presentSyntax;
+        }
+        if (exact) {
+            argv3 = Tcl_GetString(objv[3]);
+            version = Tcl_PkgPresent(interp, argv3, version, exact);
+        } else {
+            version = Tcl_PkgPresent(interp, argv2, version, exact);
+        }
+        if (version == NULL) {
+            return TCL_ERROR;
+        }
+        Tcl_SetObjResult(interp, Tcl_NewStringObj(version, -1));
+        break;
+    }
+    case PKG_PROVIDE: {
+        if ((objc != 3) && (objc != 4)) {
+            Tcl_WrongNumArgs(interp, 2, objv, "package ?version?");
+            return TCL_ERROR;
+        }
+        argv2 = Tcl_GetString(objv[2]);
+        if (objc == 3) {
+            hPtr = Tcl_FindHashEntry(&iPtr->packageTable, argv2);
+            if (hPtr != NULL) {
+                pkgPtr = (Package *)Tcl_GetHashValue(hPtr);
+                if (pkgPtr->version != NULL) {
+                    Tcl_SetResult(interp, pkgPtr->version, TCL_VOLATILE);
+                }
+            }
+            return TCL_OK;
+        }
+        argv3 = Tcl_GetString(objv[3]);
+        if (CheckVersion(interp, argv3) != TCL_OK) {
+            return TCL_ERROR;
+        }
+        return Tcl_PkgProvide(interp, argv2, argv3);
+    }
+    case PKG_REQUIRE: {
+        if (objc < 3) {
+        requireSyntax:
+            Tcl_WrongNumArgs(interp, 2, objv, "?-exact? package ?version?");
+            return TCL_ERROR;
+        }
+        argv2 = Tcl_GetString(objv[2]);
+        if ((argv2[0] == '-') && (strcmp(argv2, "-exact") == 0)) {
+            exact = 1;
+        } else {
+            exact = 0;
+        }
+        version = NULL;
+        if (objc == (4 + exact)) {
+            version = Tcl_GetString(objv[3 + exact]);
+            if (CheckVersion(interp, version) != TCL_OK) {
+                return TCL_ERROR;
+            }
+        } else if ((objc != 3) || exact) {
+            goto requireSyntax;
+        }
+        if (exact) {
+            argv3 = Tcl_GetString(objv[3]);
+            version = Tcl_PkgRequire(interp, argv3, version, exact);
+        } else {
+            version = Tcl_PkgRequire(interp, argv2, version, exact);
+        }
+        if (version == NULL) {
+            return TCL_ERROR;
+        }
+        Tcl_SetObjResult(interp, Tcl_NewStringObj(version, -1));
+        break;
+    }
+    case PKG_UNKNOWN: {
+        int length;
+        if (objc == 2) {
+            if (iPtr->packageUnknown != NULL) {
+                Tcl_SetResult(interp, iPtr->packageUnknown, TCL_VOLATILE);
+            }
+        } else if (objc == 3) {
+            if (iPtr->packageUnknown != NULL) {
+                ckfree(iPtr->packageUnknown);
+            }
+            argv2 = Tcl_GetStringFromObj(objv[2], &length);
+            if (argv2[0] == 0) {
+                iPtr->packageUnknown = NULL;
+            } else {
+                iPtr->packageUnknown = (char *)ckalloc((unsigned)(length + 1));
+                strcpy(iPtr->packageUnknown, argv2);
+            }
+        } else {
+            Tcl_WrongNumArgs(interp, 2, objv, "?command?");
+            return TCL_ERROR;
+        }
+        break;
+    }
+    case PKG_VCOMPARE: {
+        if (objc != 4) {
+            Tcl_WrongNumArgs(interp, 2, objv, "version1 version2");
+            return TCL_ERROR;
+        }
+        argv3 = Tcl_GetString(objv[3]);
+        argv2 = Tcl_GetString(objv[2]);
+        if ((CheckVersion(interp, argv2) != TCL_OK) || (CheckVersion(interp, argv3) != TCL_OK)) {
+            return TCL_ERROR;
+        }
+        Tcl_SetIntObj(Tcl_GetObjResult(interp), ComparePkgVersions(argv2, argv3, (int *)NULL));
+        break;
+    }
+    case PKG_VERSIONS: {
+        if (objc != 3) {
+            Tcl_WrongNumArgs(interp, 2, objv, "package");
+            return TCL_ERROR;
+        }
+        argv2 = Tcl_GetString(objv[2]);
+        hPtr = Tcl_FindHashEntry(&iPtr->packageTable, argv2);
+        if (hPtr != NULL) {
+            pkgPtr = (Package *)Tcl_GetHashValue(hPtr);
+            for (availPtr = pkgPtr->availPtr; availPtr != NULL; availPtr = availPtr->nextPtr) {
+                Tcl_AppendElement(interp, availPtr->version);
+            }
+        }
+        break;
+    }
+    case PKG_VSATISFIES: {
+        if (objc != 4) {
+            Tcl_WrongNumArgs(interp, 2, objv, "version1 version2");
+            return TCL_ERROR;
+        }
+        argv3 = Tcl_GetString(objv[3]);
+        argv2 = Tcl_GetString(objv[2]);
+        if ((CheckVersion(interp, argv2) != TCL_OK) || (CheckVersion(interp, argv3) != TCL_OK)) {
+            return TCL_ERROR;
+        }
+        ComparePkgVersions(argv2, argv3, &satisfies);
+        Tcl_SetIntObj(Tcl_GetObjResult(interp), satisfies);
+        break;
+    }
+    default: {
+        panic("Tcl_PackageObjCmd: bad option index to pkgOptions");
+    }
     }
     return TCL_OK;
 }
@@ -761,23 +740,22 @@ Tcl_PackageObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONS
  *----------------------------------------------------------------------
  */
 
-static Package *
-FindPackage(Tcl_Interp * interp, CONST char * name)
+static Package *FindPackage(Tcl_Interp *interp, CONST char *name)
 {
-    Interp *iPtr = (Interp *) interp;
+    Interp *iPtr = (Interp *)interp;
     Tcl_HashEntry *hPtr;
     int new;
     Package *pkgPtr;
 
     hPtr = Tcl_CreateHashEntry(&iPtr->packageTable, name, &new);
     if (new) {
-	pkgPtr = (Package *) ckalloc(sizeof(Package));
-	pkgPtr->version = NULL;
-	pkgPtr->availPtr = NULL;
-	pkgPtr->clientData = NULL;
-	Tcl_SetHashValue(hPtr, pkgPtr);
+        pkgPtr = (Package *)ckalloc(sizeof(Package));
+        pkgPtr->version = NULL;
+        pkgPtr->availPtr = NULL;
+        pkgPtr->clientData = NULL;
+        Tcl_SetHashValue(hPtr, pkgPtr);
     } else {
-	pkgPtr = (Package *) Tcl_GetHashValue(hPtr);
+        pkgPtr = (Package *)Tcl_GetHashValue(hPtr);
     }
     return pkgPtr;
 }
@@ -800,32 +778,31 @@ FindPackage(Tcl_Interp * interp, CONST char * name)
  *----------------------------------------------------------------------
  */
 
-void
-TclFreePackageInfo(Interp * iPtr)
+void TclFreePackageInfo(Interp *iPtr)
 {
     Package *pkgPtr;
     Tcl_HashSearch search;
     Tcl_HashEntry *hPtr;
     PkgAvail *availPtr;
 
-    for (hPtr = Tcl_FirstHashEntry(&iPtr->packageTable, &search);
-	    hPtr != NULL;  hPtr = Tcl_NextHashEntry(&search)) {
-	pkgPtr = (Package *) Tcl_GetHashValue(hPtr);
-	if (pkgPtr->version != NULL) {
-	    ckfree(pkgPtr->version);
-	}
-	while (pkgPtr->availPtr != NULL) {
-	    availPtr = pkgPtr->availPtr;
-	    pkgPtr->availPtr = availPtr->nextPtr;
-	    ckfree(availPtr->version);
-	    Tcl_EventuallyFree((ClientData)availPtr->script, TCL_DYNAMIC);
-	    ckfree((char *) availPtr);
-	}
-	ckfree((char *) pkgPtr);
+    for (hPtr = Tcl_FirstHashEntry(&iPtr->packageTable, &search); hPtr != NULL;
+         hPtr = Tcl_NextHashEntry(&search)) {
+        pkgPtr = (Package *)Tcl_GetHashValue(hPtr);
+        if (pkgPtr->version != NULL) {
+            ckfree(pkgPtr->version);
+        }
+        while (pkgPtr->availPtr != NULL) {
+            availPtr = pkgPtr->availPtr;
+            pkgPtr->availPtr = availPtr->nextPtr;
+            ckfree(availPtr->version);
+            Tcl_EventuallyFree((ClientData)availPtr->script, TCL_DYNAMIC);
+            ckfree((char *)availPtr);
+        }
+        ckfree((char *)pkgPtr);
     }
     Tcl_DeleteHashTable(&iPtr->packageTable);
     if (iPtr->packageUnknown != NULL) {
-	ckfree(iPtr->packageUnknown);
+        ckfree(iPtr->packageUnknown);
     }
 }
 
@@ -848,29 +825,26 @@ TclFreePackageInfo(Interp * iPtr)
  *----------------------------------------------------------------------
  */
 
-static int
-CheckVersion(Tcl_Interp * interp, CONST char * string)
+static int CheckVersion(Tcl_Interp *interp, CONST char *string)
 {
     CONST char *p = string;
     char prevChar;
 
-    if (!isdigit(UCHAR(*p))) {	/* INTL: digit */
-	goto error;
+    if (!isdigit(UCHAR(*p))) { /* INTL: digit */
+        goto error;
     }
     for (prevChar = *p, p++; *p != 0; p++) {
-	if (!isdigit(UCHAR(*p)) &&
-		((*p != '.') || (prevChar == '.'))) { /* INTL: digit */
-	    goto error;
-	}
-	prevChar = *p;
+        if (!isdigit(UCHAR(*p)) && ((*p != '.') || (prevChar == '.'))) { /* INTL: digit */
+            goto error;
+        }
+        prevChar = *p;
     }
     if (prevChar != '.') {
-	return TCL_OK;
+        return TCL_OK;
     }
 
-    error:
-    Tcl_AppendResult(interp, "expected version number but got \"",
-	    string, "\"", (char *) NULL);
+error:
+    Tcl_AppendResult(interp, "expected version number but got \"", string, "\"", (char *)NULL);
     return TCL_ERROR;
 }
 
@@ -894,8 +868,7 @@ CheckVersion(Tcl_Interp * interp, CONST char * string)
  *----------------------------------------------------------------------
  */
 
-static int
-ComparePkgVersions(CONST char * v1, CONST char * v2, int * satPtr)
+static int ComparePkgVersions(CONST char *v1, CONST char *v2, int *satPtr)
 {
     int thisIsMajor, n1, n2;
 
@@ -908,46 +881,46 @@ ComparePkgVersions(CONST char * v1, CONST char * v2, int * satPtr)
 
     thisIsMajor = 1;
     while (1) {
-	/*
+        /*
 	 * Parse one decimal number from the front of each string.
 	 */
 
-	n1 = n2 = 0;
-	while ((*v1 != 0) && (*v1 != '.')) {
-	    n1 = 10*n1 + (*v1 - '0');
-	    v1++;
-	}
-	while ((*v2 != 0) && (*v2 != '.')) {
-	    n2 = 10*n2 + (*v2 - '0');
-	    v2++;
-	}
+        n1 = n2 = 0;
+        while ((*v1 != 0) && (*v1 != '.')) {
+            n1 = 10 * n1 + (*v1 - '0');
+            v1++;
+        }
+        while ((*v2 != 0) && (*v2 != '.')) {
+            n2 = 10 * n2 + (*v2 - '0');
+            v2++;
+        }
 
-	/*
+        /*
 	 * Compare and go on to the next version number if the
 	 * current numbers match.
 	 */
 
-	if (n1 != n2) {
-	    break;
-	}
-	if (*v1 != 0) {
-	    v1++;
-	} else if (*v2 == 0) {
-	    break;
-	}
-	if (*v2 != 0) {
-	    v2++;
-	}
-	thisIsMajor = 0;
+        if (n1 != n2) {
+            break;
+        }
+        if (*v1 != 0) {
+            v1++;
+        } else if (*v2 == 0) {
+            break;
+        }
+        if (*v2 != 0) {
+            v2++;
+        }
+        thisIsMajor = 0;
     }
     if (satPtr != NULL) {
-	*satPtr = (n1 == n2) || ((n1 > n2) && !thisIsMajor);
+        *satPtr = (n1 == n2) || ((n1 > n2) && !thisIsMajor);
     }
     if (n1 > n2) {
-	return 1;
+        return 1;
     } else if (n1 == n2) {
-	return 0;
+        return 0;
     } else {
-	return -1;
+        return -1;
     }
 }

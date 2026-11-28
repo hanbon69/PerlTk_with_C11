@@ -20,12 +20,10 @@
  * Prototypes for procedures defined later in this file:
  */
 
-static void		DupListInternalRep _ANSI_ARGS_((Tcl_Obj *srcPtr,
-			    Tcl_Obj *copyPtr));
-static void		FreeListInternalRep _ANSI_ARGS_((Tcl_Obj *listPtr));
-static int		SetListFromAny _ANSI_ARGS_((Tcl_Interp *interp,
-			    Tcl_Obj *objPtr));
-static void		UpdateStringOfList _ANSI_ARGS_((Tcl_Obj *listPtr));
+static void DupListInternalRep _ANSI_ARGS_((Tcl_Obj * srcPtr, Tcl_Obj *copyPtr));
+static void FreeListInternalRep _ANSI_ARGS_((Tcl_Obj * listPtr));
+static int SetListFromAny _ANSI_ARGS_((Tcl_Interp * interp, Tcl_Obj *objPtr));
+static void UpdateStringOfList _ANSI_ARGS_((Tcl_Obj * listPtr));
 
 /*
  * The structure below defines the list Tcl object type by means of
@@ -42,11 +40,11 @@ static void		UpdateStringOfList _ANSI_ARGS_((Tcl_Obj *listPtr));
  */
 
 Tcl_ObjType tclListType = {
-    "list",				/* name */
-    FreeListInternalRep,		/* freeIntRepProc */
-    DupListInternalRep,		        /* dupIntRepProc */
-    UpdateStringOfList,			/* updateStringProc */
-    SetListFromAny			/* setFromAnyProc */
+    "list",              /* name */
+    FreeListInternalRep, /* freeIntRepProc */
+    DupListInternalRep,  /* dupIntRepProc */
+    UpdateStringOfList,  /* updateStringProc */
+    SetListFromAny       /* setFromAnyProc */
 };
 
 /*
@@ -78,16 +76,14 @@ Tcl_ObjType tclListType = {
 #ifdef TCL_MEM_DEBUG
 #undef Tcl_NewListObj
 
-Tcl_Obj *
-Tcl_NewListObj(int objc, Tcl_Obj *CONST objv[])
+Tcl_Obj *Tcl_NewListObj(int objc, Tcl_Obj *CONST objv[])
 {
     return Tcl_DbNewListObj(objc, objv, "unknown", 0);
 }
 
-#else /* if not TCL_MEM_DEBUG */
+#else  /* if not TCL_MEM_DEBUG */
 
-Tcl_Obj *
-Tcl_NewListObj(int objc, Tcl_Obj *CONST objv[])
+Tcl_Obj *Tcl_NewListObj(int objc, Tcl_Obj *CONST objv[])
 {
     register Tcl_Obj *listPtr;
     register Tcl_Obj **elemPtrs;
@@ -97,23 +93,22 @@ Tcl_NewListObj(int objc, Tcl_Obj *CONST objv[])
     TclNewObj(listPtr);
 
     if (objc > 0) {
-	Tcl_InvalidateStringRep(listPtr);
+        Tcl_InvalidateStringRep(listPtr);
 
-	elemPtrs = (Tcl_Obj **)
-	    ckalloc((unsigned) (objc * sizeof(Tcl_Obj *)));
-	for (i = 0;  i < objc;  i++) {
-	    elemPtrs[i] = objv[i];
-	    Tcl_IncrRefCount(elemPtrs[i]);
-	}
+        elemPtrs = (Tcl_Obj **)ckalloc((unsigned)(objc * sizeof(Tcl_Obj *)));
+        for (i = 0; i < objc; i++) {
+            elemPtrs[i] = objv[i];
+            Tcl_IncrRefCount(elemPtrs[i]);
+        }
 
-	listRepPtr = (List *) ckalloc(sizeof(List));
-	listRepPtr->maxElemCount = objc;
-	listRepPtr->elemCount    = objc;
-	listRepPtr->elements     = elemPtrs;
+        listRepPtr = (List *)ckalloc(sizeof(List));
+        listRepPtr->maxElemCount = objc;
+        listRepPtr->elemCount = objc;
+        listRepPtr->elements = elemPtrs;
 
-	listPtr->internalRep.twoPtrValue.ptr1 = (VOID *) listRepPtr;
-	listPtr->internalRep.twoPtrValue.ptr2 = NULL;
-	listPtr->typePtr = &tclListType;
+        listPtr->internalRep.twoPtrValue.ptr1 = (VOID *)listRepPtr;
+        listPtr->internalRep.twoPtrValue.ptr2 = NULL;
+        listPtr->typePtr = &tclListType;
     }
     return listPtr;
 }
@@ -150,8 +145,7 @@ Tcl_NewListObj(int objc, Tcl_Obj *CONST objv[])
 
 #ifdef TCL_MEM_DEBUG
 
-Tcl_Obj *
-Tcl_DbNewListObj(int objc, Tcl_Obj *CONST objv[], CONST char * file, int line)
+Tcl_Obj *Tcl_DbNewListObj(int objc, Tcl_Obj *CONST objv[], CONST char *file, int line)
 {
     register Tcl_Obj *listPtr;
     register Tcl_Obj **elemPtrs;
@@ -161,31 +155,29 @@ Tcl_DbNewListObj(int objc, Tcl_Obj *CONST objv[], CONST char * file, int line)
     TclDbNewObj(listPtr, file, line);
 
     if (objc > 0) {
-	Tcl_InvalidateStringRep(listPtr);
+        Tcl_InvalidateStringRep(listPtr);
 
-	elemPtrs = (Tcl_Obj **)
-	    ckalloc((unsigned) (objc * sizeof(Tcl_Obj *)));
-	for (i = 0;  i < objc;  i++) {
-	    elemPtrs[i] = objv[i];
-	    Tcl_IncrRefCount(elemPtrs[i]);
-	}
+        elemPtrs = (Tcl_Obj **)ckalloc((unsigned)(objc * sizeof(Tcl_Obj *)));
+        for (i = 0; i < objc; i++) {
+            elemPtrs[i] = objv[i];
+            Tcl_IncrRefCount(elemPtrs[i]);
+        }
 
-	listRepPtr = (List *) ckalloc(sizeof(List));
-	listRepPtr->maxElemCount = objc;
-	listRepPtr->elemCount    = objc;
-	listRepPtr->elements     = elemPtrs;
+        listRepPtr = (List *)ckalloc(sizeof(List));
+        listRepPtr->maxElemCount = objc;
+        listRepPtr->elemCount = objc;
+        listRepPtr->elements = elemPtrs;
 
-	listPtr->internalRep.twoPtrValue.ptr1 = (VOID *) listRepPtr;
-	listPtr->internalRep.twoPtrValue.ptr2 = NULL;
-	listPtr->typePtr = &tclListType;
+        listPtr->internalRep.twoPtrValue.ptr1 = (VOID *)listRepPtr;
+        listPtr->internalRep.twoPtrValue.ptr2 = NULL;
+        listPtr->typePtr = &tclListType;
     }
     return listPtr;
 }
 
-#else /* if not TCL_MEM_DEBUG */
+#else  /* if not TCL_MEM_DEBUG */
 
-Tcl_Obj *
-Tcl_DbNewListObj(int objc, Tcl_Obj *CONST objv[], CONST char * file, int line)
+Tcl_Obj *Tcl_DbNewListObj(int objc, Tcl_Obj *CONST objv[], CONST char *file, int line)
 {
     return Tcl_NewListObj(objc, objv);
 }
@@ -213,8 +205,7 @@ Tcl_DbNewListObj(int objc, Tcl_Obj *CONST objv[], CONST char * file, int line)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_SetListObj(Tcl_Obj * objPtr, int objc, Tcl_Obj *CONST objv[])
+void Tcl_SetListObj(Tcl_Obj *objPtr, int objc, Tcl_Obj *CONST objv[])
 {
     register Tcl_Obj **elemPtrs;
     register List *listRepPtr;
@@ -222,7 +213,7 @@ Tcl_SetListObj(Tcl_Obj * objPtr, int objc, Tcl_Obj *CONST objv[])
     int i;
 
     if (Tcl_IsShared(objPtr)) {
-	panic("Tcl_SetListObj called with shared object");
+        panic("Tcl_SetListObj called with shared object");
     }
 
     /*
@@ -230,7 +221,7 @@ Tcl_SetListObj(Tcl_Obj * objPtr, int objc, Tcl_Obj *CONST objv[])
      */
 
     if ((oldTypePtr != NULL) && (oldTypePtr->freeIntRepProc != NULL)) {
-	oldTypePtr->freeIntRepProc(objPtr);
+        oldTypePtr->freeIntRepProc(objPtr);
     }
     objPtr->typePtr = NULL;
     Tcl_InvalidateStringRep(objPtr);
@@ -242,24 +233,23 @@ Tcl_SetListObj(Tcl_Obj * objPtr, int objc, Tcl_Obj *CONST objv[])
      */
 
     if (objc > 0) {
-	elemPtrs = (Tcl_Obj **)
-	    ckalloc((unsigned) (objc * sizeof(Tcl_Obj *)));
-	for (i = 0;  i < objc;  i++) {
-	    elemPtrs[i] = objv[i];
-	    Tcl_IncrRefCount(elemPtrs[i]);
-	}
+        elemPtrs = (Tcl_Obj **)ckalloc((unsigned)(objc * sizeof(Tcl_Obj *)));
+        for (i = 0; i < objc; i++) {
+            elemPtrs[i] = objv[i];
+            Tcl_IncrRefCount(elemPtrs[i]);
+        }
 
-	listRepPtr = (List *) ckalloc(sizeof(List));
-	listRepPtr->maxElemCount = objc;
-	listRepPtr->elemCount    = objc;
-	listRepPtr->elements     = elemPtrs;
+        listRepPtr = (List *)ckalloc(sizeof(List));
+        listRepPtr->maxElemCount = objc;
+        listRepPtr->elemCount = objc;
+        listRepPtr->elements = elemPtrs;
 
-	objPtr->internalRep.twoPtrValue.ptr1 = (VOID *) listRepPtr;
-	objPtr->internalRep.twoPtrValue.ptr2 = NULL;
-	objPtr->typePtr = &tclListType;
+        objPtr->internalRep.twoPtrValue.ptr1 = (VOID *)listRepPtr;
+        objPtr->internalRep.twoPtrValue.ptr2 = NULL;
+        objPtr->typePtr = &tclListType;
     } else {
-	objPtr->bytes = tclEmptyStringRep;
-	objPtr->length = 0;
+        objPtr->bytes = tclEmptyStringRep;
+        objPtr->length = 0;
     }
 }
 
@@ -293,18 +283,18 @@ Tcl_SetListObj(Tcl_Obj * objPtr, int objc, Tcl_Obj *CONST objv[])
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_ListObjGetElements(Tcl_Interp * interp, register Tcl_Obj * listPtr, int * objcPtr, Tcl_Obj *** objvPtr)
+int Tcl_ListObjGetElements(Tcl_Interp *interp, register Tcl_Obj *listPtr, int *objcPtr,
+                           Tcl_Obj ***objvPtr)
 {
     register List *listRepPtr;
 
     if (listPtr->typePtr != &tclListType) {
-	int result = SetListFromAny(interp, listPtr);
-	if (result != TCL_OK) {
-	    return result;
-	}
+        int result = SetListFromAny(interp, listPtr);
+        if (result != TCL_OK) {
+            return result;
+        }
     }
-    listRepPtr = (List *) listPtr->internalRep.twoPtrValue.ptr1;
+    listRepPtr = (List *)listPtr->internalRep.twoPtrValue.ptr1;
     *objcPtr = listRepPtr->elemCount;
     *objvPtr = listRepPtr->elements;
     return TCL_OK;
@@ -336,28 +326,27 @@ Tcl_ListObjGetElements(Tcl_Interp * interp, register Tcl_Obj * listPtr, int * ob
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_ListObjAppendList(Tcl_Interp * interp, register Tcl_Obj * listPtr, Tcl_Obj * elemListPtr)
+int Tcl_ListObjAppendList(Tcl_Interp *interp, register Tcl_Obj *listPtr, Tcl_Obj *elemListPtr)
 {
     register List *listRepPtr;
     int listLen, objc, result;
     Tcl_Obj **objv;
 
     if (Tcl_IsShared(listPtr)) {
-	panic("Tcl_ListObjAppendList called with shared object");
+        panic("Tcl_ListObjAppendList called with shared object");
     }
     if (listPtr->typePtr != &tclListType) {
-	result = SetListFromAny(interp, listPtr);
-	if (result != TCL_OK) {
-	    return result;
-	}
+        result = SetListFromAny(interp, listPtr);
+        if (result != TCL_OK) {
+            return result;
+        }
     }
-    listRepPtr = (List *) listPtr->internalRep.twoPtrValue.ptr1;
+    listRepPtr = (List *)listPtr->internalRep.twoPtrValue.ptr1;
     listLen = listRepPtr->elemCount;
 
     result = Tcl_ListObjGetElements(interp, elemListPtr, &objc, &objv);
     if (result != TCL_OK) {
-	return result;
+        return result;
     }
 
     /*
@@ -395,27 +384,26 @@ Tcl_ListObjAppendList(Tcl_Interp * interp, register Tcl_Obj * listPtr, Tcl_Obj *
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_ListObjAppendElement(Tcl_Interp * interp, Tcl_Obj * listPtr, Tcl_Obj * objPtr)
+int Tcl_ListObjAppendElement(Tcl_Interp *interp, Tcl_Obj *listPtr, Tcl_Obj *objPtr)
 {
     register List *listRepPtr;
     register Tcl_Obj **elemPtrs;
     int numElems, numRequired;
 
     if (Tcl_IsShared(listPtr)) {
-	panic("Tcl_ListObjAppendElement called with shared object");
+        panic("Tcl_ListObjAppendElement called with shared object");
     }
     if (listPtr->typePtr != &tclListType) {
-	int result = SetListFromAny(interp, listPtr);
-	if (result != TCL_OK) {
-	    return result;
-	}
+        int result = SetListFromAny(interp, listPtr);
+        if (result != TCL_OK) {
+            return result;
+        }
     }
 
-    listRepPtr = (List *) listPtr->internalRep.twoPtrValue.ptr1;
+    listRepPtr = (List *)listPtr->internalRep.twoPtrValue.ptr1;
     elemPtrs = listRepPtr->elements;
     numElems = listRepPtr->elemCount;
-    numRequired = numElems + 1 ;
+    numRequired = numElems + 1;
 
     /*
      * If there is no room in the current array of element pointers,
@@ -423,17 +411,15 @@ Tcl_ListObjAppendElement(Tcl_Interp * interp, Tcl_Obj * listPtr, Tcl_Obj * objPt
      */
 
     if (numRequired > listRepPtr->maxElemCount) {
-	int newMax = (2 * numRequired);
-	Tcl_Obj **newElemPtrs = (Tcl_Obj **)
-	    ckalloc((unsigned) (newMax * sizeof(Tcl_Obj *)));
+        int newMax = (2 * numRequired);
+        Tcl_Obj **newElemPtrs = (Tcl_Obj **)ckalloc((unsigned)(newMax * sizeof(Tcl_Obj *)));
 
-	memcpy((VOID *) newElemPtrs, (VOID *) elemPtrs,
-	       (size_t) (numElems * sizeof(Tcl_Obj *)));
+        memcpy((VOID *)newElemPtrs, (VOID *)elemPtrs, (size_t)(numElems * sizeof(Tcl_Obj *)));
 
-	listRepPtr->maxElemCount = newMax;
-	listRepPtr->elements = newElemPtrs;
-	ckfree((char *) elemPtrs);
-	elemPtrs = newElemPtrs;
+        listRepPtr->maxElemCount = newMax;
+        listRepPtr->elements = newElemPtrs;
+        ckfree((char *)elemPtrs);
+        elemPtrs = newElemPtrs;
     }
 
     /*
@@ -480,23 +466,23 @@ Tcl_ListObjAppendElement(Tcl_Interp * interp, Tcl_Obj * listPtr, Tcl_Obj * objPt
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_ListObjIndex(Tcl_Interp * interp, register Tcl_Obj * listPtr, register int index, Tcl_Obj ** objPtrPtr)
+int Tcl_ListObjIndex(Tcl_Interp *interp, register Tcl_Obj *listPtr, register int index,
+                     Tcl_Obj **objPtrPtr)
 {
     register List *listRepPtr;
 
     if (listPtr->typePtr != &tclListType) {
-	int result = SetListFromAny(interp, listPtr);
-	if (result != TCL_OK) {
-	    return result;
-	}
+        int result = SetListFromAny(interp, listPtr);
+        if (result != TCL_OK) {
+            return result;
+        }
     }
 
-    listRepPtr = (List *) listPtr->internalRep.twoPtrValue.ptr1;
+    listRepPtr = (List *)listPtr->internalRep.twoPtrValue.ptr1;
     if ((index < 0) || (index >= listRepPtr->elemCount)) {
-	*objPtrPtr = NULL;
+        *objPtrPtr = NULL;
     } else {
-	*objPtrPtr = listRepPtr->elements[index];
+        *objPtrPtr = listRepPtr->elements[index];
     }
 
     return TCL_OK;
@@ -524,19 +510,18 @@ Tcl_ListObjIndex(Tcl_Interp * interp, register Tcl_Obj * listPtr, register int i
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_ListObjLength(Tcl_Interp * interp, register Tcl_Obj * listPtr, register int * intPtr)
+int Tcl_ListObjLength(Tcl_Interp *interp, register Tcl_Obj *listPtr, register int *intPtr)
 {
     register List *listRepPtr;
 
     if (listPtr->typePtr != &tclListType) {
-	int result = SetListFromAny(interp, listPtr);
-	if (result != TCL_OK) {
-	    return result;
-	}
+        int result = SetListFromAny(interp, listPtr);
+        if (result != TCL_OK) {
+            return result;
+        }
     }
 
-    listRepPtr = (List *) listPtr->internalRep.twoPtrValue.ptr1;
+    listRepPtr = (List *)listPtr->internalRep.twoPtrValue.ptr1;
     *intPtr = listRepPtr->elemCount;
     return TCL_OK;
 }
@@ -579,8 +564,8 @@ Tcl_ListObjLength(Tcl_Interp * interp, register Tcl_Obj * listPtr, register int 
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_ListObjReplace(Tcl_Interp * interp, Tcl_Obj * listPtr, int first, int count, int objc, Tcl_Obj *CONST objv[])
+int Tcl_ListObjReplace(Tcl_Interp *interp, Tcl_Obj *listPtr, int first, int count, int objc,
+                       Tcl_Obj *CONST objv[])
 {
     List *listRepPtr;
     register Tcl_Obj **elemPtrs, **newPtrs;
@@ -589,133 +574,130 @@ Tcl_ListObjReplace(Tcl_Interp * interp, Tcl_Obj * listPtr, int first, int count,
     int start, shift, newMax, i, j, result;
 
     if (Tcl_IsShared(listPtr)) {
-	panic("Tcl_ListObjReplace called with shared object");
+        panic("Tcl_ListObjReplace called with shared object");
     }
     if (listPtr->typePtr != &tclListType) {
-	result = SetListFromAny(interp, listPtr);
-	if (result != TCL_OK) {
-	    return result;
-	}
+        result = SetListFromAny(interp, listPtr);
+        if (result != TCL_OK) {
+            return result;
+        }
     }
-    listRepPtr = (List *) listPtr->internalRep.twoPtrValue.ptr1;
+    listRepPtr = (List *)listPtr->internalRep.twoPtrValue.ptr1;
     elemPtrs = listRepPtr->elements;
     numElems = listRepPtr->elemCount;
 
-    if (first < 0)  {
-    	first = 0;
+    if (first < 0) {
+        first = 0;
     }
     if (first >= numElems) {
-	first = numElems;	/* so we'll insert after last element */
+        first = numElems; /* so we'll insert after last element */
     }
     if (count < 0) {
-	count = 0;
+        count = 0;
     }
 
     numRequired = (numElems - count + objc);
     if (numRequired <= listRepPtr->maxElemCount) {
-	/*
+        /*
 	 * Enough room in the current array. First "delete" count
 	 * elements starting at first.
 	 */
 
-	for (i = 0, j = first;  i < count;  i++, j++) {
-	    victimPtr = elemPtrs[j];
-	    TclDecrRefCount(victimPtr);
-	}
+        for (i = 0, j = first; i < count; i++, j++) {
+            victimPtr = elemPtrs[j];
+            TclDecrRefCount(victimPtr);
+        }
 
-	/*
+        /*
 	 * Shift the elements after the last one removed to their
 	 * new locations.
 	 */
 
-	start = (first + count);
-	numAfterLast = (numElems - start);
-	shift = (objc - count);	/* numNewElems - numDeleted */
-	if ((numAfterLast > 0) && (shift != 0)) {
-	    Tcl_Obj **src, **dst;
+        start = (first + count);
+        numAfterLast = (numElems - start);
+        shift = (objc - count); /* numNewElems - numDeleted */
+        if ((numAfterLast > 0) && (shift != 0)) {
+            Tcl_Obj **src, **dst;
 
-	    if (shift < 0) {
-		for (src = elemPtrs + start, dst = src + shift;
-			numAfterLast > 0; numAfterLast--, src++, dst++) {
-		    *dst = *src;
-		}
-	    } else {
-		for (src = elemPtrs + numElems - 1, dst = src + shift;
-			numAfterLast > 0; numAfterLast--, src--, dst--) {
-		    *dst = *src;
-		}
-	    }
-	}
+            if (shift < 0) {
+                for (src = elemPtrs + start, dst = src + shift; numAfterLast > 0;
+                     numAfterLast--, src++, dst++) {
+                    *dst = *src;
+                }
+            } else {
+                for (src = elemPtrs + numElems - 1, dst = src + shift; numAfterLast > 0;
+                     numAfterLast--, src--, dst--) {
+                    *dst = *src;
+                }
+            }
+        }
 
-	/*
+        /*
 	 * Insert the new elements into elemPtrs before "first".
 	 */
 
-	for (i = 0, j = first;  i < objc;  i++, j++) {
+        for (i = 0, j = first; i < objc; i++, j++) {
             elemPtrs[j] = objv[i];
             Tcl_IncrRefCount(objv[i]);
         }
 
-	/*
+        /*
 	 * Update the count of elements.
 	 */
 
-	listRepPtr->elemCount = numRequired;
+        listRepPtr->elemCount = numRequired;
     } else {
-	/*
+        /*
 	 * Not enough room in the current array. Allocate a larger array and
 	 * insert elements into it.
 	 */
 
-	newMax = (2 * numRequired);
-	newPtrs = (Tcl_Obj **)
-	    ckalloc((unsigned) (newMax * sizeof(Tcl_Obj *)));
+        newMax = (2 * numRequired);
+        newPtrs = (Tcl_Obj **)ckalloc((unsigned)(newMax * sizeof(Tcl_Obj *)));
 
-	/*
+        /*
 	 * Copy over the elements before "first".
 	 */
 
-	if (first > 0) {
-	    memcpy((VOID *) newPtrs, (VOID *) elemPtrs,
-		    (size_t) (first * sizeof(Tcl_Obj *)));
-	}
+        if (first > 0) {
+            memcpy((VOID *)newPtrs, (VOID *)elemPtrs, (size_t)(first * sizeof(Tcl_Obj *)));
+        }
 
-	/*
+        /*
 	 * "Delete" count elements starting at first.
 	 */
 
-	for (i = 0, j = first;  i < count;  i++, j++) {
-	    victimPtr = elemPtrs[j];
-	    TclDecrRefCount(victimPtr);
-	}
+        for (i = 0, j = first; i < count; i++, j++) {
+            victimPtr = elemPtrs[j];
+            TclDecrRefCount(victimPtr);
+        }
 
-	/*
+        /*
 	 * Copy the elements after the last one removed, shifted to
 	 * their new locations.
 	 */
 
-	start = (first + count);
-	numAfterLast = (numElems - start);
-	if (numAfterLast > 0) {
-	    memcpy((VOID *) &(newPtrs[first + objc]),
-		    (VOID *) &(elemPtrs[start]),
-		    (size_t) (numAfterLast * sizeof(Tcl_Obj *)));
-	}
+        start = (first + count);
+        numAfterLast = (numElems - start);
+        if (numAfterLast > 0) {
+            memcpy((VOID *)&(newPtrs[first + objc]), (VOID *)&(elemPtrs[start]),
+                   (size_t)(numAfterLast * sizeof(Tcl_Obj *)));
+        }
 
-	/*
+        /*
 	 * Insert the new elements before "first" and update the
 	 * count of elements.
 	 */
 
-	for (i = 0, j = first;  i < objc;  i++, j++) {
-	    newPtrs[j] = objv[i];
-	    Tcl_IncrRefCount(objv[i]);
-	}
+        for (i = 0, j = first; i < objc; i++, j++) {
+            newPtrs[j] = objv[i];
+            Tcl_IncrRefCount(objv[i]);
+        }
 
-	listRepPtr->elemCount = numRequired;
-	listRepPtr->maxElemCount = newMax;
-	listRepPtr->elements = newPtrs;
-	ckfree((char *) elemPtrs);
+        listRepPtr->elemCount = numRequired;
+        listRepPtr->maxElemCount = newMax;
+        listRepPtr->elements = newPtrs;
+        ckfree((char *)elemPtrs);
     }
 
     /*
@@ -774,24 +756,22 @@ Tcl_ListObjReplace(Tcl_Interp * interp, Tcl_Obj * listPtr, int first, int count,
  *----------------------------------------------------------------------
  */
 
-Tcl_Obj*
-TclLsetList(Tcl_Interp* interp, Tcl_Obj* listPtr, Tcl_Obj* indexArgPtr, Tcl_Obj* valuePtr)
+Tcl_Obj *TclLsetList(Tcl_Interp *interp, Tcl_Obj *listPtr, Tcl_Obj *indexArgPtr, Tcl_Obj *valuePtr)
 {
-    int indexCount;		/* Number of indices in the index list */
-    Tcl_Obj** indices;		/* Vector of indices in the index list*/
+    int indexCount;    /* Number of indices in the index list */
+    Tcl_Obj **indices; /* Vector of indices in the index list*/
 
-    int duplicated;		/* Flag == 1 if the obj has been
+    int duplicated;       /* Flag == 1 if the obj has been
 				 * duplicated, 0 otherwise */
-    Tcl_Obj* retValuePtr;	/* Pointer to the list to be returned */
-    int index;			/* Current index in the list - discarded */
-    int result;			/* Status return from library calls */
-    Tcl_Obj* subListPtr;	/* Pointer to the current sublist */
-    int elemCount;		/* Count of elements in the current sublist */
-    Tcl_Obj** elemPtrs;		/* Pointers to elements of current sublist  */
-    Tcl_Obj* chainPtr;		/* Pointer to the enclosing sublist
+    Tcl_Obj *retValuePtr; /* Pointer to the list to be returned */
+    int index;            /* Current index in the list - discarded */
+    int result;           /* Status return from library calls */
+    Tcl_Obj *subListPtr;  /* Pointer to the current sublist */
+    int elemCount;        /* Count of elements in the current sublist */
+    Tcl_Obj **elemPtrs;   /* Pointers to elements of current sublist  */
+    Tcl_Obj *chainPtr;    /* Pointer to the enclosing sublist
 				 * of the current sublist */
     int i;
-
 
     /*
      * Determine whether the index arg designates a list or a single
@@ -799,25 +779,21 @@ TclLsetList(Tcl_Interp* interp, Tcl_Obj* listPtr, Tcl_Obj* indexArgPtr, Tcl_Obj*
      * avoid repeated shimmering; see TIP #22 and #23 for details.
      */
 
-    if ( indexArgPtr->typePtr != &tclListType
-	 && TclGetIntForIndex( NULL, indexArgPtr, 0, &index ) == TCL_OK ) {
-
-	/*
+    if (indexArgPtr->typePtr != &tclListType &&
+        TclGetIntForIndex(NULL, indexArgPtr, 0, &index) == TCL_OK) {
+        /*
 	 * indexArgPtr designates a single index.
 	 */
 
-	return TclLsetFlat( interp, listPtr, 1, &indexArgPtr, valuePtr );
+        return TclLsetFlat(interp, listPtr, 1, &indexArgPtr, valuePtr);
 
-    } else if ( Tcl_ListObjGetElements( NULL, indexArgPtr,
-					&indexCount, &indices ) != TCL_OK ) {
-
-	/*
+    } else if (Tcl_ListObjGetElements(NULL, indexArgPtr, &indexCount, &indices) != TCL_OK) {
+        /*
 	 * indexArgPtr designates something that is neither an index nor a
 	 * well formed list.  Report the error via TclLsetFlat.
 	 */
 
-	return TclLsetFlat( interp, listPtr, 1, &indexArgPtr, valuePtr );
-
+        return TclLsetFlat(interp, listPtr, 1, &indexArgPtr, valuePtr);
     }
 
     /*
@@ -827,21 +803,21 @@ TclLsetList(Tcl_Interp* interp, Tcl_Obj* listPtr, Tcl_Obj* indexArgPtr, Tcl_Obj*
      * returned pointer as a reference.
      */
 
-    if ( indexCount == 0 ) {
-	Tcl_IncrRefCount( valuePtr );
-	return valuePtr;
+    if (indexCount == 0) {
+        Tcl_IncrRefCount(valuePtr);
+        return valuePtr;
     }
 
     /*
      * Duplicate the list arg if necessary.
      */
 
-    if ( Tcl_IsShared( listPtr ) ) {
-	duplicated = 1;
-	listPtr = Tcl_DuplicateObj( listPtr );
-	Tcl_IncrRefCount( listPtr );
+    if (Tcl_IsShared(listPtr)) {
+        duplicated = 1;
+        listPtr = Tcl_DuplicateObj(listPtr);
+        Tcl_IncrRefCount(listPtr);
     } else {
-	duplicated = 0;
+        duplicated = 0;
     }
 
     /*
@@ -866,130 +842,120 @@ TclLsetList(Tcl_Interp* interp, Tcl_Obj* listPtr, Tcl_Obj* indexArgPtr, Tcl_Obj*
      * Handle each index arg by diving into the appropriate sublist
      */
 
-    for ( i = 0; ; ++i ) {
-
-	/*
+    for (i = 0;; ++i) {
+        /*
 	 * Take the sublist apart.
 	 */
 
-	result = Tcl_ListObjGetElements( interp, listPtr,
-					 &elemCount, &elemPtrs );
-	if ( result != TCL_OK ) {
-	    break;
-	}
-	listPtr->internalRep.twoPtrValue.ptr2 = (VOID *) chainPtr;
+        result = Tcl_ListObjGetElements(interp, listPtr, &elemCount, &elemPtrs);
+        if (result != TCL_OK) {
+            break;
+        }
+        listPtr->internalRep.twoPtrValue.ptr2 = (VOID *)chainPtr;
 
-	/*
+        /*
 	 * Reconstitute the index array
 	 */
 
-	result = Tcl_ListObjGetElements( interp, indexArgPtr,
-					 &indexCount, &indices );
-	if ( result != TCL_OK ) {
-	    /*
+        result = Tcl_ListObjGetElements(interp, indexArgPtr, &indexCount, &indices);
+        if (result != TCL_OK) {
+            /*
 	     * Shouldn't be able to get here, because we already
 	     * parsed the thing successfully once.
 	     */
-	    break;
-	}
+            break;
+        }
 
-	/*
+        /*
 	 * Determine the index of the requested element.
 	 */
 
-	result = TclGetIntForIndex( interp, indices[ i ],
-				    (elemCount - 1), &index );
-	if ( result != TCL_OK ) {
-	    break;
-	}
+        result = TclGetIntForIndex(interp, indices[i], (elemCount - 1), &index);
+        if (result != TCL_OK) {
+            break;
+        }
 
-	/*
+        /*
 	 * Check that the index is in range.
 	 */
 
-	if ( ( index < 0 ) || ( index >= elemCount ) ) {
-	    Tcl_SetObjResult( interp,
-			      Tcl_NewStringObj( "list index out of range",
-						-1 ) );
-	    result = TCL_ERROR;
-	    break;
-	}
+        if ((index < 0) || (index >= elemCount)) {
+            Tcl_SetObjResult(interp, Tcl_NewStringObj("list index out of range", -1));
+            result = TCL_ERROR;
+            break;
+        }
 
-	/*
+        /*
 	 * Break the loop after extracting the innermost sublist
 	 */
 
-	if ( i >= indexCount-1 ) {
-	    result = TCL_OK;
-	    break;
-	}
+        if (i >= indexCount - 1) {
+            result = TCL_OK;
+            break;
+        }
 
-	/*
+        /*
 	 * Extract the appropriate sublist, and make sure that it is unshared.
 	 */
 
-	subListPtr = elemPtrs[ index ];
-	if ( Tcl_IsShared( subListPtr ) ) {
-	    subListPtr = Tcl_DuplicateObj( subListPtr );
-	    result = TclListObjSetElement( interp, listPtr, index,
-					    subListPtr );
-	    if ( result != TCL_OK ) {
-		/*
+        subListPtr = elemPtrs[index];
+        if (Tcl_IsShared(subListPtr)) {
+            subListPtr = Tcl_DuplicateObj(subListPtr);
+            result = TclListObjSetElement(interp, listPtr, index, subListPtr);
+            if (result != TCL_OK) {
+                /*
 		 * We actually shouldn't be able to get here, because
 		 * we've already checked everything that TclListObjSetElement
 		 * checks. If we were to get here, it would result in leaking
 		 * subListPtr.
 		 */
-		break;
-	    }
-	}
+                break;
+            }
+        }
 
-	/*
+        /*
 	 * Chain the current sublist onto the linked list of Tcl_Obj's
 	 * whose string reps must be spoilt.
 	 */
 
-	chainPtr = listPtr;
-	listPtr = subListPtr;
-
+        chainPtr = listPtr;
+        listPtr = subListPtr;
     }
 
     /*
      * Store the new element into the correct slot in the innermost sublist.
      */
 
-    if ( result == TCL_OK ) {
-	result = TclListObjSetElement( interp, listPtr, index, valuePtr );
+    if (result == TCL_OK) {
+        result = TclListObjSetElement(interp, listPtr, index, valuePtr);
     }
 
-    if ( result == TCL_OK ) {
+    if (result == TCL_OK) {
+        listPtr->internalRep.twoPtrValue.ptr2 = (VOID *)chainPtr;
 
-	listPtr->internalRep.twoPtrValue.ptr2 = (VOID *) chainPtr;
+        /* Spoil all the string reps */
 
-	/* Spoil all the string reps */
+        while (listPtr != NULL) {
+            subListPtr = (Tcl_Obj *)listPtr->internalRep.twoPtrValue.ptr2;
+            Tcl_InvalidateStringRep(listPtr);
+            listPtr->internalRep.twoPtrValue.ptr2 = NULL;
+            listPtr = subListPtr;
+        }
 
-	while ( listPtr != NULL ) {
-	    subListPtr = (Tcl_Obj *) listPtr->internalRep.twoPtrValue.ptr2;
-	    Tcl_InvalidateStringRep( listPtr );
-	    listPtr->internalRep.twoPtrValue.ptr2 = NULL;
-	    listPtr = subListPtr;
-	}
+        /* Return the new list if everything worked. */
 
-	/* Return the new list if everything worked. */
-
-	if ( !duplicated ) {
-	    Tcl_IncrRefCount( retValuePtr );
-	}
-	return retValuePtr;
+        if (!duplicated) {
+            Tcl_IncrRefCount(retValuePtr);
+        }
+        return retValuePtr;
     }
 
     /* Clean up the one dangling reference otherwise */
 
-    if ( duplicated ) {
-	Tcl_DecrRefCount( retValuePtr );
+    if (duplicated) {
+        Tcl_DecrRefCount(retValuePtr);
     }
     return NULL;
-
 }
 
 /*
@@ -1039,27 +1005,24 @@ TclLsetList(Tcl_Interp* interp, Tcl_Obj* listPtr, Tcl_Obj* indexArgPtr, Tcl_Obj*
  *----------------------------------------------------------------------
  */
 
-Tcl_Obj*
-TclLsetFlat(Tcl_Interp* interp, Tcl_Obj* listPtr, int indexCount, Tcl_Obj *CONST indexArray[], Tcl_Obj* valuePtr)
+Tcl_Obj *TclLsetFlat(Tcl_Interp *interp, Tcl_Obj *listPtr, int indexCount,
+                     Tcl_Obj *CONST indexArray[], Tcl_Obj *valuePtr)
 {
-
-    int duplicated;		/* Flag == 1 if the obj has been
+    int duplicated;       /* Flag == 1 if the obj has been
 				 * duplicated, 0 otherwise */
-    Tcl_Obj* retValuePtr;	/* Pointer to the list to be returned */
+    Tcl_Obj *retValuePtr; /* Pointer to the list to be returned */
 
-    int elemCount;		/* Length of one sublist being changed */
-    Tcl_Obj** elemPtrs;		/* Pointers to the elements of a sublist */
+    int elemCount;      /* Length of one sublist being changed */
+    Tcl_Obj **elemPtrs; /* Pointers to the elements of a sublist */
 
-    Tcl_Obj* subListPtr;	/* Pointer to the current sublist */
+    Tcl_Obj *subListPtr; /* Pointer to the current sublist */
 
-    int index;			/* Index of the element to replace in the
+    int index;         /* Index of the element to replace in the
 				 * current sublist */
-    Tcl_Obj* chainPtr;		/* Pointer to the enclosing list of
+    Tcl_Obj *chainPtr; /* Pointer to the enclosing list of
 				 * the current sublist. */
 
-    int result;			/* Status return from library calls */
-
-
+    int result; /* Status return from library calls */
 
     int i;
 
@@ -1068,21 +1031,21 @@ TclLsetFlat(Tcl_Interp* interp, Tcl_Obj* listPtr, int indexCount, Tcl_Obj *CONST
      * counting the returned pointer as a reference
      */
 
-    if ( indexCount == 0 ) {
-	Tcl_IncrRefCount( valuePtr );
-	return valuePtr;
+    if (indexCount == 0) {
+        Tcl_IncrRefCount(valuePtr);
+        return valuePtr;
     }
 
     /*
      * If the list is shared, make a private copy.
      */
 
-    if ( Tcl_IsShared( listPtr ) ) {
-	duplicated = 1;
-	listPtr = Tcl_DuplicateObj( listPtr );
-	Tcl_IncrRefCount( listPtr );
+    if (Tcl_IsShared(listPtr)) {
+        duplicated = 1;
+        listPtr = Tcl_DuplicateObj(listPtr);
+        Tcl_IncrRefCount(listPtr);
     } else {
-	duplicated = 0;
+        duplicated = 0;
     }
 
     /*
@@ -1097,114 +1060,105 @@ TclLsetFlat(Tcl_Interp* interp, Tcl_Obj* listPtr, int indexCount, Tcl_Obj *CONST
      * Handle each index arg by diving into the appropriate sublist
      */
 
-    for ( i = 0; ; ++i ) {
-
-	/*
+    for (i = 0;; ++i) {
+        /*
 	 * Take the sublist apart.
 	 */
 
-	result = Tcl_ListObjGetElements( interp, listPtr,
-					 &elemCount, &elemPtrs );
-	if ( result != TCL_OK ) {
-	    break;
-	}
-	listPtr->internalRep.twoPtrValue.ptr2 = (VOID *) chainPtr;
+        result = Tcl_ListObjGetElements(interp, listPtr, &elemCount, &elemPtrs);
+        if (result != TCL_OK) {
+            break;
+        }
+        listPtr->internalRep.twoPtrValue.ptr2 = (VOID *)chainPtr;
 
-	/*
+        /*
 	 * Determine the index of the requested element.
 	 */
 
-	result = TclGetIntForIndex( interp, indexArray[ i ],
-				    (elemCount - 1), &index );
-	if ( result != TCL_OK ) {
-	    break;
-	}
+        result = TclGetIntForIndex(interp, indexArray[i], (elemCount - 1), &index);
+        if (result != TCL_OK) {
+            break;
+        }
 
-	/*
+        /*
 	 * Check that the index is in range.
 	 */
 
-	if ( ( index < 0 ) || ( index >= elemCount ) ) {
-	    Tcl_SetObjResult( interp,
-			      Tcl_NewStringObj( "list index out of range",
-						-1 ) );
-	    result = TCL_ERROR;
-	    break;
-	}
+        if ((index < 0) || (index >= elemCount)) {
+            Tcl_SetObjResult(interp, Tcl_NewStringObj("list index out of range", -1));
+            result = TCL_ERROR;
+            break;
+        }
 
-	/*
+        /*
 	 * Break the loop after extracting the innermost sublist
 	 */
 
-	if ( i >= indexCount-1 ) {
-	    result = TCL_OK;
-	    break;
-	}
+        if (i >= indexCount - 1) {
+            result = TCL_OK;
+            break;
+        }
 
-	/*
+        /*
 	 * Extract the appropriate sublist, and make sure that it is unshared.
 	 */
 
-	subListPtr = elemPtrs[ index ];
-	if ( Tcl_IsShared( subListPtr ) ) {
-	    subListPtr = Tcl_DuplicateObj( subListPtr );
-	    result = TclListObjSetElement( interp, listPtr, index,
-					    subListPtr );
-	    if ( result != TCL_OK ) {
-		/*
+        subListPtr = elemPtrs[index];
+        if (Tcl_IsShared(subListPtr)) {
+            subListPtr = Tcl_DuplicateObj(subListPtr);
+            result = TclListObjSetElement(interp, listPtr, index, subListPtr);
+            if (result != TCL_OK) {
+                /*
 		 * We actually shouldn't be able to get here.
 		 * If we do, it would result in leaking subListPtr,
 		 * but everything's been validated already; the error
 		 * exit from TclListObjSetElement should never happen.
 		 */
-		break;
-	    }
-	}
+                break;
+            }
+        }
 
-	/*
+        /*
 	 * Chain the current sublist onto the linked list of Tcl_Obj's
 	 * whose string reps must be spoilt.
 	 */
 
-	chainPtr = listPtr;
-	listPtr = subListPtr;
-
+        chainPtr = listPtr;
+        listPtr = subListPtr;
     }
 
     /* Store the result in the list element */
 
-    if ( result == TCL_OK ) {
-	result = TclListObjSetElement( interp, listPtr, index, valuePtr );
+    if (result == TCL_OK) {
+        result = TclListObjSetElement(interp, listPtr, index, valuePtr);
     }
 
-    if ( result == TCL_OK ) {
+    if (result == TCL_OK) {
+        listPtr->internalRep.twoPtrValue.ptr2 = (VOID *)chainPtr;
 
-	listPtr->internalRep.twoPtrValue.ptr2 = (VOID *) chainPtr;
+        /* Spoil all the string reps */
 
-	/* Spoil all the string reps */
+        while (listPtr != NULL) {
+            subListPtr = (Tcl_Obj *)listPtr->internalRep.twoPtrValue.ptr2;
+            Tcl_InvalidateStringRep(listPtr);
+            listPtr->internalRep.twoPtrValue.ptr2 = NULL;
+            listPtr = subListPtr;
+        }
 
-	while ( listPtr != NULL ) {
-	    subListPtr = (Tcl_Obj *) listPtr->internalRep.twoPtrValue.ptr2;
-	    Tcl_InvalidateStringRep( listPtr );
-	    listPtr->internalRep.twoPtrValue.ptr2 = NULL;
-	    listPtr = subListPtr;
-	}
+        /* Return the new list if everything worked. */
 
-	/* Return the new list if everything worked. */
-
-	if ( !duplicated ) {
-	    Tcl_IncrRefCount( retValuePtr );
-	}
-	return retValuePtr;
+        if (!duplicated) {
+            Tcl_IncrRefCount(retValuePtr);
+        }
+        return retValuePtr;
     }
 
     /* Clean up the one dangling reference otherwise */
 
-    if ( duplicated ) {
-	Tcl_DecrRefCount( retValuePtr );
+    if (duplicated) {
+        Tcl_DecrRefCount(retValuePtr);
     }
     return NULL;
-
 }
 
 /*
@@ -1239,55 +1193,51 @@ TclLsetFlat(Tcl_Interp* interp, Tcl_Obj* listPtr, int indexCount, Tcl_Obj *CONST
  *----------------------------------------------------------------------
  */
 
-int
-TclListObjSetElement(Tcl_Interp* interp, Tcl_Obj* listPtr, int index, Tcl_Obj* valuePtr)
+int TclListObjSetElement(Tcl_Interp *interp, Tcl_Obj *listPtr, int index, Tcl_Obj *valuePtr)
 {
-    int result;			/* Return value from this function */
-    List* listRepPtr;		/* Internal representation of the list
+    int result;         /* Return value from this function */
+    List *listRepPtr;   /* Internal representation of the list
 				 * being modified */
-    Tcl_Obj** elemPtrs;		/* Pointers to elements of the list */
-    int elemCount;		/* Number of elements in the list */
+    Tcl_Obj **elemPtrs; /* Pointers to elements of the list */
+    int elemCount;      /* Number of elements in the list */
 
     /* Ensure that the listPtr parameter designates an unshared list */
 
-    if ( Tcl_IsShared( listPtr ) ) {
-	panic( "Tcl_ListObjSetElement called with shared object" );
+    if (Tcl_IsShared(listPtr)) {
+        panic("Tcl_ListObjSetElement called with shared object");
     }
-    if ( listPtr->typePtr != &tclListType ) {
-	result = SetListFromAny( interp, listPtr );
-	if ( result != TCL_OK ) {
-	    return result;
-	}
+    if (listPtr->typePtr != &tclListType) {
+        result = SetListFromAny(interp, listPtr);
+        if (result != TCL_OK) {
+            return result;
+        }
     }
-    listRepPtr = (List*) listPtr->internalRep.twoPtrValue.ptr1;
+    listRepPtr = (List *)listPtr->internalRep.twoPtrValue.ptr1;
     elemPtrs = listRepPtr->elements;
     elemCount = listRepPtr->elemCount;
 
     /* Ensure that the index is in bounds */
 
-    if ( index < 0 || index >= elemCount ) {
-	if ( interp != NULL ) {
-	    Tcl_SetObjResult( interp,
-			      Tcl_NewStringObj( "list index out of range",
-						-1 ) );
-	    return TCL_ERROR;
-	}
+    if (index < 0 || index >= elemCount) {
+        if (interp != NULL) {
+            Tcl_SetObjResult(interp, Tcl_NewStringObj("list index out of range", -1));
+            return TCL_ERROR;
+        }
     }
 
     /* Add a reference to the new list element */
 
-    Tcl_IncrRefCount( valuePtr );
+    Tcl_IncrRefCount(valuePtr);
 
     /* Remove a reference from the old list element */
 
-    Tcl_DecrRefCount( elemPtrs[ index ] );
+    Tcl_DecrRefCount(elemPtrs[index]);
 
     /* Stash the new object in the list */
 
-    elemPtrs[ index ] = valuePtr;
+    elemPtrs[index] = valuePtr;
 
     return TCL_OK;
-
 }
 
 /*
@@ -1309,21 +1259,20 @@ TclListObjSetElement(Tcl_Interp* interp, Tcl_Obj* listPtr, int index, Tcl_Obj* v
  *----------------------------------------------------------------------
  */
 
-static void
-FreeListInternalRep(Tcl_Obj * listPtr)
+static void FreeListInternalRep(Tcl_Obj *listPtr)
 {
-    register List *listRepPtr = (List *) listPtr->internalRep.twoPtrValue.ptr1;
+    register List *listRepPtr = (List *)listPtr->internalRep.twoPtrValue.ptr1;
     register Tcl_Obj **elemPtrs = listRepPtr->elements;
     register Tcl_Obj *objPtr;
     int numElems = listRepPtr->elemCount;
     int i;
 
-    for (i = 0;  i < numElems;  i++) {
-	objPtr = elemPtrs[i];
-	Tcl_DecrRefCount(objPtr);
+    for (i = 0; i < numElems; i++) {
+        objPtr = elemPtrs[i];
+        Tcl_DecrRefCount(objPtr);
     }
-    ckfree((char *) elemPtrs);
-    ckfree((char *) listRepPtr);
+    ckfree((char *)elemPtrs);
+    ckfree((char *)listRepPtr);
 
     listPtr->internalRep.twoPtrValue.ptr1 = NULL;
     listPtr->internalRep.twoPtrValue.ptr2 = NULL;
@@ -1351,10 +1300,9 @@ FreeListInternalRep(Tcl_Obj * listPtr)
  *----------------------------------------------------------------------
  */
 
-static void
-DupListInternalRep(Tcl_Obj * srcPtr, Tcl_Obj * copyPtr)
+static void DupListInternalRep(Tcl_Obj *srcPtr, Tcl_Obj *copyPtr)
 {
-    List *srcListRepPtr = (List *) srcPtr->internalRep.twoPtrValue.ptr1;
+    List *srcListRepPtr = (List *)srcPtr->internalRep.twoPtrValue.ptr1;
     int numElems = srcListRepPtr->elemCount;
     int maxElems = srcListRepPtr->maxElemCount;
     register Tcl_Obj **srcElemPtrs = srcListRepPtr->elements;
@@ -1368,19 +1316,18 @@ DupListInternalRep(Tcl_Obj * srcPtr, Tcl_Obj * copyPtr)
      * objects.
      */
 
-    copyElemPtrs = (Tcl_Obj **)
-	ckalloc((unsigned) maxElems * sizeof(Tcl_Obj *));
-    for (i = 0;  i < numElems;  i++) {
-	copyElemPtrs[i] = srcElemPtrs[i];
-	Tcl_IncrRefCount(copyElemPtrs[i]);
+    copyElemPtrs = (Tcl_Obj **)ckalloc((unsigned)maxElems * sizeof(Tcl_Obj *));
+    for (i = 0; i < numElems; i++) {
+        copyElemPtrs[i] = srcElemPtrs[i];
+        Tcl_IncrRefCount(copyElemPtrs[i]);
     }
 
-    copyListRepPtr = (List *) ckalloc(sizeof(List));
+    copyListRepPtr = (List *)ckalloc(sizeof(List));
     copyListRepPtr->maxElemCount = maxElems;
-    copyListRepPtr->elemCount    = numElems;
-    copyListRepPtr->elements     = copyElemPtrs;
+    copyListRepPtr->elemCount = numElems;
+    copyListRepPtr->elements = copyElemPtrs;
 
-    copyPtr->internalRep.twoPtrValue.ptr1 = (VOID *) copyListRepPtr;
+    copyPtr->internalRep.twoPtrValue.ptr1 = (VOID *)copyListRepPtr;
     copyPtr->internalRep.twoPtrValue.ptr2 = NULL;
     copyPtr->typePtr = &tclListType;
 }
@@ -1405,14 +1352,13 @@ DupListInternalRep(Tcl_Obj * srcPtr, Tcl_Obj * copyPtr)
  *----------------------------------------------------------------------
  */
 
-static int
-SetListFromAny(Tcl_Interp * interp, Tcl_Obj * objPtr)
+static int SetListFromAny(Tcl_Interp *interp, Tcl_Obj *objPtr)
 {
     Tcl_ObjType *oldTypePtr = objPtr->typePtr;
     char *string, *s;
     CONST char *elemStart, *nextElem;
     int lenRemain, length, estCount, elemSize, hasBrace, i, j, result;
-    char *limit;		/* Points just after string's last byte. */
+    char *limit; /* Points just after string's last byte. */
     register CONST char *p;
     register Tcl_Obj **elemPtrs;
     register Tcl_Obj *elemPtr;
@@ -1435,10 +1381,10 @@ SetListFromAny(Tcl_Interp * interp, Tcl_Obj * objPtr)
 
     limit = (string + length);
     estCount = 1;
-    for (p = string;  p < limit;  p++) {
-	if (isspace(UCHAR(*p))) { /* INTL: ISO space. */
-	    estCount++;
-	}
+    for (p = string; p < limit; p++) {
+        if (isspace(UCHAR(*p))) { /* INTL: ISO space. */
+            estCount++;
+        }
     }
 
     /*
@@ -1448,52 +1394,49 @@ SetListFromAny(Tcl_Interp * interp, Tcl_Obj * objPtr)
      * corresponding "argv" strings.
      */
 
-    elemPtrs = (Tcl_Obj **)
-	    ckalloc((unsigned) (estCount * sizeof(Tcl_Obj *)));
-    for (p = string, lenRemain = length, i = 0;
-	    lenRemain > 0;
-	    p = nextElem, lenRemain = (limit - nextElem), i++) {
-	result = TclFindElement(interp, p, lenRemain, &elemStart, &nextElem,
-				&elemSize, &hasBrace);
-	if (result != TCL_OK) {
-	    for (j = 0;  j < i;  j++) {
-		elemPtr = elemPtrs[j];
-		Tcl_DecrRefCount(elemPtr);
-	    }
-	    ckfree((char *) elemPtrs);
-	    return result;
-	}
-	if (elemStart >= limit) {
-	    break;
-	}
-	if (i > estCount) {
-	    panic("SetListFromAny: bad size estimate for list");
-	}
+    elemPtrs = (Tcl_Obj **)ckalloc((unsigned)(estCount * sizeof(Tcl_Obj *)));
+    for (p = string, lenRemain = length, i = 0; lenRemain > 0;
+         p = nextElem, lenRemain = (limit - nextElem), i++) {
+        result = TclFindElement(interp, p, lenRemain, &elemStart, &nextElem, &elemSize, &hasBrace);
+        if (result != TCL_OK) {
+            for (j = 0; j < i; j++) {
+                elemPtr = elemPtrs[j];
+                Tcl_DecrRefCount(elemPtr);
+            }
+            ckfree((char *)elemPtrs);
+            return result;
+        }
+        if (elemStart >= limit) {
+            break;
+        }
+        if (i > estCount) {
+            panic("SetListFromAny: bad size estimate for list");
+        }
 
-	/*
+        /*
 	 * Allocate a Tcl object for the element and initialize it from the
 	 * "elemSize" bytes starting at "elemStart".
 	 */
 
-	s = ckalloc((unsigned) elemSize + 1);
-	if (hasBrace) {
-	    memcpy((VOID *) s, (VOID *) elemStart,  (size_t) elemSize);
-	    s[elemSize] = 0;
-	} else {
-	    elemSize = TclCopyAndCollapse(elemSize, elemStart, s);
-	}
+        s = ckalloc((unsigned)elemSize + 1);
+        if (hasBrace) {
+            memcpy((VOID *)s, (VOID *)elemStart, (size_t)elemSize);
+            s[elemSize] = 0;
+        } else {
+            elemSize = TclCopyAndCollapse(elemSize, elemStart, s);
+        }
 
-	TclNewObj(elemPtr);
-        elemPtr->bytes  = s;
+        TclNewObj(elemPtr);
+        elemPtr->bytes = s;
         elemPtr->length = elemSize;
         elemPtrs[i] = elemPtr;
-	Tcl_IncrRefCount(elemPtr); /* since list now holds ref to it */
+        Tcl_IncrRefCount(elemPtr); /* since list now holds ref to it */
     }
 
-    listRepPtr = (List *) ckalloc(sizeof(List));
+    listRepPtr = (List *)ckalloc(sizeof(List));
     listRepPtr->maxElemCount = estCount;
-    listRepPtr->elemCount    = i;
-    listRepPtr->elements     = elemPtrs;
+    listRepPtr->elemCount = i;
+    listRepPtr->elements = elemPtrs;
 
     /*
      * Free the old internalRep before setting the new one. We do this as
@@ -1502,10 +1445,10 @@ SetListFromAny(Tcl_Interp * interp, Tcl_Obj * objPtr)
      */
 
     if ((oldTypePtr != NULL) && (oldTypePtr->freeIntRepProc != NULL)) {
-	oldTypePtr->freeIntRepProc(objPtr);
+        oldTypePtr->freeIntRepProc(objPtr);
     }
 
-    objPtr->internalRep.twoPtrValue.ptr1 = (VOID *) listRepPtr;
+    objPtr->internalRep.twoPtrValue.ptr1 = (VOID *)listRepPtr;
     objPtr->internalRep.twoPtrValue.ptr2 = NULL;
     objPtr->typePtr = &tclListType;
     return TCL_OK;
@@ -1532,12 +1475,11 @@ SetListFromAny(Tcl_Interp * interp, Tcl_Obj * objPtr)
  *----------------------------------------------------------------------
  */
 
-static void
-UpdateStringOfList(Tcl_Obj * listPtr)
+static void UpdateStringOfList(Tcl_Obj *listPtr)
 {
-#   define LOCAL_SIZE 20
+#define LOCAL_SIZE 20
     int localFlags[LOCAL_SIZE], *flagPtr;
-    List *listRepPtr = (List *) listPtr->internalRep.twoPtrValue.ptr1;
+    List *listRepPtr = (List *)listPtr->internalRep.twoPtrValue.ptr1;
     int numElems = listRepPtr->elemCount;
     register int i;
     char *elem, *dst;
@@ -1553,37 +1495,36 @@ UpdateStringOfList(Tcl_Obj * listPtr)
      */
 
     if (numElems <= LOCAL_SIZE) {
-	flagPtr = localFlags;
+        flagPtr = localFlags;
     } else {
-	flagPtr = (int *) ckalloc((unsigned) numElems*sizeof(int));
+        flagPtr = (int *)ckalloc((unsigned)numElems * sizeof(int));
     }
     listPtr->length = 1;
     for (i = 0; i < numElems; i++) {
-	elem = Tcl_GetStringFromObj(listRepPtr->elements[i], &length);
-	listPtr->length += Tcl_ScanCountedElement(elem, length,
-		&flagPtr[i]) + 1;
+        elem = Tcl_GetStringFromObj(listRepPtr->elements[i], &length);
+        listPtr->length += Tcl_ScanCountedElement(elem, length, &flagPtr[i]) + 1;
     }
 
     /*
      * Pass 2: copy into string rep buffer.
      */
 
-    listPtr->bytes = ckalloc((unsigned) listPtr->length);
+    listPtr->bytes = ckalloc((unsigned)listPtr->length);
     dst = listPtr->bytes;
     for (i = 0; i < numElems; i++) {
-	elem = Tcl_GetStringFromObj(listRepPtr->elements[i], &length);
-	dst += Tcl_ConvertCountedElement(elem, length, dst, flagPtr[i]);
-	*dst = ' ';
-	dst++;
+        elem = Tcl_GetStringFromObj(listRepPtr->elements[i], &length);
+        dst += Tcl_ConvertCountedElement(elem, length, dst, flagPtr[i]);
+        *dst = ' ';
+        dst++;
     }
     if (flagPtr != localFlags) {
-	ckfree((char *) flagPtr);
+        ckfree((char *)flagPtr);
     }
     if (dst == listPtr->bytes) {
-	*dst = 0;
+        *dst = 0;
     } else {
-	dst--;
-	*dst = 0;
+        dst--;
+        *dst = 0;
     }
     listPtr->length = dst - listPtr->bytes;
 }

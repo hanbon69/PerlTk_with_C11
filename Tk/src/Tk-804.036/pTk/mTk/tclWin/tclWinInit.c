@@ -35,28 +35,28 @@ typedef struct {
 #define PROCESSOR_ARCHITECTURE_INTEL 0
 #endif
 #ifndef PROCESSOR_ARCHITECTURE_MIPS
-#define PROCESSOR_ARCHITECTURE_MIPS  1
+#define PROCESSOR_ARCHITECTURE_MIPS 1
 #endif
 #ifndef PROCESSOR_ARCHITECTURE_ALPHA
 #define PROCESSOR_ARCHITECTURE_ALPHA 2
 #endif
 #ifndef PROCESSOR_ARCHITECTURE_PPC
-#define PROCESSOR_ARCHITECTURE_PPC   3
+#define PROCESSOR_ARCHITECTURE_PPC 3
 #endif
 #ifndef PROCESSOR_ARCHITECTURE_SHX
-#define PROCESSOR_ARCHITECTURE_SHX   4
+#define PROCESSOR_ARCHITECTURE_SHX 4
 #endif
 #ifndef PROCESSOR_ARCHITECTURE_ARM
-#define PROCESSOR_ARCHITECTURE_ARM   5
+#define PROCESSOR_ARCHITECTURE_ARM 5
 #endif
 #ifndef PROCESSOR_ARCHITECTURE_IA64
-#define PROCESSOR_ARCHITECTURE_IA64  6
+#define PROCESSOR_ARCHITECTURE_IA64 6
 #endif
 #ifndef PROCESSOR_ARCHITECTURE_ALPHA64
 #define PROCESSOR_ARCHITECTURE_ALPHA64 7
 #endif
 #ifndef PROCESSOR_ARCHITECTURE_MSIL
-#define PROCESSOR_ARCHITECTURE_MSIL  8
+#define PROCESSOR_ARCHITECTURE_MSIL 8
 #endif
 #ifndef PROCESSOR_ARCHITECTURE_AMD64
 #define PROCESSOR_ARCHITECTURE_AMD64 9
@@ -73,17 +73,13 @@ typedef struct {
  * platform and processor values.
  */
 
-
 #define NUMPLATFORMS 4
-static char* platforms[NUMPLATFORMS] = {
-    "Win32s", "Windows 95", "Windows NT", "Windows CE"
-};
+static char *platforms[NUMPLATFORMS] = { "Win32s", "Windows 95", "Windows NT", "Windows CE" };
 
 #define NUMPROCESSORS 11
-static char* processors[NUMPROCESSORS] = {
-    "intel", "mips", "alpha", "ppc", "shx", "arm", "ia64", "alpha64", "msil",
-    "amd64", "ia32_on_win64"
-};
+static char *processors[NUMPROCESSORS] = { "intel", "mips",  "alpha",        "ppc",
+                                           "shx",   "arm",   "ia64",         "alpha64",
+                                           "msil",  "amd64", "ia32_on_win64" };
 
 /* Used to store the encoding used for binary files */
 static Tcl_Encoding binaryEncoding = NULL;
@@ -97,10 +93,9 @@ static int libraryPathEncodingFixed = 0;
 
 #include "tclInitScript.h"
 
-static void		AppendEnvironment(Tcl_Obj *listPtr, CONST char *lib);
-static void		AppendDllPath(Tcl_Obj *listPtr, HMODULE hModule,
-			    CONST char *lib);
-static int		ToUtf(CONST WCHAR *wSrc, char *dst);
+static void AppendEnvironment(Tcl_Obj *listPtr, CONST char *lib);
+static void AppendDllPath(Tcl_Obj *listPtr, HMODULE hModule, CONST char *lib);
+static int ToUtf(CONST WCHAR *wSrc, char *dst);
 
 /*
  *---------------------------------------------------------------------------
@@ -121,8 +116,7 @@ static int		ToUtf(CONST WCHAR *wSrc, char *dst);
  *---------------------------------------------------------------------------
  */
 
-void
-TclpInitPlatform()
+void TclpInitPlatform()
 {
     tclPlatform = TCL_PLATFORM_WINDOWS;
 
@@ -173,10 +167,9 @@ TclpInitPlatform()
  *---------------------------------------------------------------------------
  */
 
-void
-TclpInitLibraryPath(CONST char * path)
+void TclpInitLibraryPath(CONST char *path)
 {
-#define LIBRARY_SIZE	    32
+#define LIBRARY_SIZE 32
     Tcl_Obj *pathPtr, *objPtr;
     CONST char *str;
     Tcl_DString ds;
@@ -203,8 +196,8 @@ TclpInitLibraryPath(CONST char * path)
 
     str = Tcl_GetDefaultEncodingDir();
     if ((str != NULL) && (str[0] != '\0')) {
-	objPtr = Tcl_NewStringObj(str, -1);
-	Tcl_ListObjAppendElement(NULL, pathPtr, objPtr);
+        objPtr = Tcl_NewStringObj(str, -1);
+        Tcl_ListObjAppendElement(NULL, pathPtr, objPtr);
     }
 
     /*
@@ -222,7 +215,6 @@ TclpInitLibraryPath(CONST char * path)
      */
 
     AppendDllPath(pathPtr, TclWinGetTclInstance(), installLib);
-
 
     /*
      * Look for the library relative to the executable.  This algorithm
@@ -250,81 +242,81 @@ TclpInitLibraryPath(CONST char * path)
      */
 
     if (path != NULL) {
-	int i, origc;
-	CONST char **origv;
+        int i, origc;
+        CONST char **origv;
 
-	Tcl_SplitPath(path, &origc, &origv);
-	pathc = 0;
-	pathv = (CONST char **) ckalloc((unsigned int)(origc * sizeof(char *)));
-	for (i=0; i< origc; i++) {
-	    if (origv[i][0] == '.') {
-		if (strcmp(origv[i], ".") == 0) {
-		    /* do nothing */
-		} else if (strcmp(origv[i], "..") == 0) {
-		    pathc--;
-		} else {
-		    pathv[pathc++] = origv[i];
-		}
-	    } else {
-		pathv[pathc++] = origv[i];
-	    }
-	}
-	if (pathc > 2) {
-	    str = pathv[pathc - 2];
-	    pathv[pathc - 2] = installLib;
-	    path = Tcl_JoinPath(pathc - 1, pathv, &ds);
-	    pathv[pathc - 2] = str;
-	    objPtr = Tcl_NewStringObj(path, Tcl_DStringLength(&ds));
-	    Tcl_ListObjAppendElement(NULL, pathPtr, objPtr);
-	    Tcl_DStringFree(&ds);
-	}
-	if (pathc > 3) {
-	    str = pathv[pathc - 3];
-	    pathv[pathc - 3] = installLib;
-	    path = Tcl_JoinPath(pathc - 2, pathv, &ds);
-	    pathv[pathc - 3] = str;
-	    objPtr = Tcl_NewStringObj(path, Tcl_DStringLength(&ds));
-	    Tcl_ListObjAppendElement(NULL, pathPtr, objPtr);
-	    Tcl_DStringFree(&ds);
-	}
-	if (pathc > 2) {
-	    str = pathv[pathc - 2];
-	    pathv[pathc - 2] = "library";
-	    path = Tcl_JoinPath(pathc - 1, pathv, &ds);
-	    pathv[pathc - 2] = str;
-	    objPtr = Tcl_NewStringObj(path, Tcl_DStringLength(&ds));
-	    Tcl_ListObjAppendElement(NULL, pathPtr, objPtr);
-	    Tcl_DStringFree(&ds);
-	}
-	if (pathc > 3) {
-	    str = pathv[pathc - 3];
-	    pathv[pathc - 3] = "library";
-	    path = Tcl_JoinPath(pathc - 2, pathv, &ds);
-	    pathv[pathc - 3] = str;
-	    objPtr = Tcl_NewStringObj(path, Tcl_DStringLength(&ds));
-	    Tcl_ListObjAppendElement(NULL, pathPtr, objPtr);
-	    Tcl_DStringFree(&ds);
-	}
-	if (pathc > 3) {
-	    str = pathv[pathc - 3];
-	    pathv[pathc - 3] = developLib;
-	    path = Tcl_JoinPath(pathc - 2, pathv, &ds);
-	    pathv[pathc - 3] = str;
-	    objPtr = Tcl_NewStringObj(path, Tcl_DStringLength(&ds));
-	    Tcl_ListObjAppendElement(NULL, pathPtr, objPtr);
-	    Tcl_DStringFree(&ds);
-	}
-	if (pathc > 4) {
-	    str = pathv[pathc - 4];
-	    pathv[pathc - 4] = developLib;
-	    path = Tcl_JoinPath(pathc - 3, pathv, &ds);
-	    pathv[pathc - 4] = str;
-	    objPtr = Tcl_NewStringObj(path, Tcl_DStringLength(&ds));
-	    Tcl_ListObjAppendElement(NULL, pathPtr, objPtr);
-	    Tcl_DStringFree(&ds);
-	}
-	ckfree((char *) origv);
-	ckfree((char *) pathv);
+        Tcl_SplitPath(path, &origc, &origv);
+        pathc = 0;
+        pathv = (CONST char **)ckalloc((unsigned int)(origc * sizeof(char *)));
+        for (i = 0; i < origc; i++) {
+            if (origv[i][0] == '.') {
+                if (strcmp(origv[i], ".") == 0) {
+                    /* do nothing */
+                } else if (strcmp(origv[i], "..") == 0) {
+                    pathc--;
+                } else {
+                    pathv[pathc++] = origv[i];
+                }
+            } else {
+                pathv[pathc++] = origv[i];
+            }
+        }
+        if (pathc > 2) {
+            str = pathv[pathc - 2];
+            pathv[pathc - 2] = installLib;
+            path = Tcl_JoinPath(pathc - 1, pathv, &ds);
+            pathv[pathc - 2] = str;
+            objPtr = Tcl_NewStringObj(path, Tcl_DStringLength(&ds));
+            Tcl_ListObjAppendElement(NULL, pathPtr, objPtr);
+            Tcl_DStringFree(&ds);
+        }
+        if (pathc > 3) {
+            str = pathv[pathc - 3];
+            pathv[pathc - 3] = installLib;
+            path = Tcl_JoinPath(pathc - 2, pathv, &ds);
+            pathv[pathc - 3] = str;
+            objPtr = Tcl_NewStringObj(path, Tcl_DStringLength(&ds));
+            Tcl_ListObjAppendElement(NULL, pathPtr, objPtr);
+            Tcl_DStringFree(&ds);
+        }
+        if (pathc > 2) {
+            str = pathv[pathc - 2];
+            pathv[pathc - 2] = "library";
+            path = Tcl_JoinPath(pathc - 1, pathv, &ds);
+            pathv[pathc - 2] = str;
+            objPtr = Tcl_NewStringObj(path, Tcl_DStringLength(&ds));
+            Tcl_ListObjAppendElement(NULL, pathPtr, objPtr);
+            Tcl_DStringFree(&ds);
+        }
+        if (pathc > 3) {
+            str = pathv[pathc - 3];
+            pathv[pathc - 3] = "library";
+            path = Tcl_JoinPath(pathc - 2, pathv, &ds);
+            pathv[pathc - 3] = str;
+            objPtr = Tcl_NewStringObj(path, Tcl_DStringLength(&ds));
+            Tcl_ListObjAppendElement(NULL, pathPtr, objPtr);
+            Tcl_DStringFree(&ds);
+        }
+        if (pathc > 3) {
+            str = pathv[pathc - 3];
+            pathv[pathc - 3] = developLib;
+            path = Tcl_JoinPath(pathc - 2, pathv, &ds);
+            pathv[pathc - 3] = str;
+            objPtr = Tcl_NewStringObj(path, Tcl_DStringLength(&ds));
+            Tcl_ListObjAppendElement(NULL, pathPtr, objPtr);
+            Tcl_DStringFree(&ds);
+        }
+        if (pathc > 4) {
+            str = pathv[pathc - 4];
+            pathv[pathc - 4] = developLib;
+            path = Tcl_JoinPath(pathc - 3, pathv, &ds);
+            pathv[pathc - 4] = str;
+            objPtr = Tcl_NewStringObj(path, Tcl_DStringLength(&ds));
+            Tcl_ListObjAppendElement(NULL, pathPtr, objPtr);
+            Tcl_DStringFree(&ds);
+        }
+        ckfree((char *)origv);
+        ckfree((char *)pathv);
     }
 
     TclSetLibraryPath(pathPtr);
@@ -349,10 +341,7 @@ TclpInitLibraryPath(CONST char * path)
  *---------------------------------------------------------------------------
  */
 
-static void
-AppendEnvironment(
-    Tcl_Obj *pathPtr,
-    CONST char *lib)
+static void AppendEnvironment(Tcl_Obj *pathPtr, CONST char *lib)
 {
     int pathc;
     WCHAR wBuf[MAX_PATH];
@@ -368,26 +357,26 @@ AppendEnvironment(
 
     if (GetEnvironmentVariableW(L"TCL_LIBRARY", wBuf, MAX_PATH) == 0) {
         buf[0] = '\0';
-	GetEnvironmentVariableA("TCL_LIBRARY", buf, MAX_PATH);
+        GetEnvironmentVariableA("TCL_LIBRARY", buf, MAX_PATH);
     } else {
-	ToUtf(wBuf, buf);
+        ToUtf(wBuf, buf);
     }
 
     if (buf[0] != '\0') {
-	objPtr = Tcl_NewStringObj(buf, -1);
-	Tcl_ListObjAppendElement(NULL, pathPtr, objPtr);
+        objPtr = Tcl_NewStringObj(buf, -1);
+        Tcl_ListObjAppendElement(NULL, pathPtr, objPtr);
 
-	TclWinNoBackslash(buf);
-	Tcl_SplitPath(buf, &pathc, &pathv);
+        TclWinNoBackslash(buf);
+        Tcl_SplitPath(buf, &pathc, &pathv);
 
-	/*
+        /*
 	 * The lstrcmpi() will work even if pathv[pathc - 1] is random
 	 * UTF-8 chars because I know lib is ascii.
 	 */
 
-	if ((pathc > 0) && (lstrcmpiA(lib + 4, pathv[pathc - 1]) != 0)) {
-	    CONST char *str;
-	    /*
+        if ((pathc > 0) && (lstrcmpiA(lib + 4, pathv[pathc - 1]) != 0)) {
+            CONST char *str;
+            /*
 	     * TCL_LIBRARY is set but refers to a different tcl
 	     * installation than the current version.  Try fiddling with the
 	     * specified directory to make it refer to this installation by
@@ -395,16 +384,16 @@ AppendEnvironment(
 	     * version string.
 	     */
 
-	    pathv[pathc - 1] = (lib + 4);
-	    Tcl_DStringInit(&ds);
-	    str = Tcl_JoinPath(pathc, pathv, &ds);
-	    objPtr = Tcl_NewStringObj(str, Tcl_DStringLength(&ds));
-	    Tcl_DStringFree(&ds);
-	} else {
-	    objPtr = Tcl_NewStringObj(buf, -1);
-	}
-	Tcl_ListObjAppendElement(NULL, pathPtr, objPtr);
-	ckfree((char *) pathv);
+            pathv[pathc - 1] = (lib + 4);
+            Tcl_DStringInit(&ds);
+            str = Tcl_JoinPath(pathc, pathv, &ds);
+            objPtr = Tcl_NewStringObj(str, Tcl_DStringLength(&ds));
+            Tcl_DStringFree(&ds);
+        } else {
+            objPtr = Tcl_NewStringObj(buf, -1);
+        }
+        Tcl_ListObjAppendElement(NULL, pathPtr, objPtr);
+        ckfree((char *)pathv);
     }
 }
 
@@ -425,31 +414,27 @@ AppendEnvironment(
  *---------------------------------------------------------------------------
  */
 
-static void
-AppendDllPath(
-    Tcl_Obj *pathPtr,
-    HMODULE hModule,
-    CONST char *lib)
+static void AppendDllPath(Tcl_Obj *pathPtr, HMODULE hModule, CONST char *lib)
 {
     WCHAR wName[MAX_PATH + LIBRARY_SIZE];
     char name[(MAX_PATH + LIBRARY_SIZE) * TCL_UTF_MAX];
 
     if (GetModuleFileNameW(hModule, wName, MAX_PATH) == 0) {
-	GetModuleFileNameA(hModule, name, MAX_PATH);
+        GetModuleFileNameA(hModule, name, MAX_PATH);
     } else {
-	ToUtf(wName, name);
+        ToUtf(wName, name);
     }
     if (lib != NULL) {
-	char *end, *p;
+        char *end, *p;
 
-	end = strrchr(name, '\\');
-	*end = '\0';
-	p = strrchr(name, '\\');
-	if (p != NULL) {
-	    end = p;
-	}
-	*end = '\\';
-	strcpy(end + 1, lib);
+        end = strrchr(name, '\\');
+        *end = '\0';
+        p = strrchr(name, '\\');
+        if (p != NULL) {
+            end = p;
+        }
+        *end = '\\';
+        strcpy(end + 1, lib);
     }
     TclWinNoBackslash(name);
     Tcl_ListObjAppendElement(NULL, pathPtr, Tcl_NewStringObj(name, -1));
@@ -471,20 +456,17 @@ AppendDllPath(
  *---------------------------------------------------------------------------
  */
 
-static int
-ToUtf(
-    CONST WCHAR *wSrc,
-    char *dst)
+static int ToUtf(CONST WCHAR *wSrc, char *dst)
 {
     char *start;
 
     start = dst;
     while (*wSrc != '\0') {
-	dst += Tcl_UniCharToUtf(*wSrc, dst);
-	wSrc++;
+        dst += Tcl_UniCharToUtf(*wSrc, dst);
+        wSrc++;
     }
     *dst = '\0';
-    return (int) (dst - start);
+    return (int)(dst - start);
 }
 
 /*
@@ -506,14 +488,13 @@ ToUtf(
  *---------------------------------------------------------------------------
  */
 
-void
-TclWinEncodingsCleanup()
+void TclWinEncodingsCleanup()
 {
     TclWinResetInterfaceEncodings();
     libraryPathEncodingFixed = 0;
     if (binaryEncoding != NULL) {
-	Tcl_FreeEncoding(binaryEncoding);
-	binaryEncoding = NULL;
+        Tcl_FreeEncoding(binaryEncoding);
+        binaryEncoding = NULL;
     }
 }
 
@@ -541,56 +522,54 @@ TclWinEncodingsCleanup()
  *---------------------------------------------------------------------------
  */
 
-void
-TclpSetInitialEncodings()
+void TclpSetInitialEncodings()
 {
     CONST char *encoding;
     char buf[4 + TCL_INTEGER_SPACE];
 
     if (libraryPathEncodingFixed == 0) {
-	int platformId;
-	platformId = TclWinGetPlatformId();
-	TclWinSetInterfaces(platformId == VER_PLATFORM_WIN32_NT);
+        int platformId;
+        platformId = TclWinGetPlatformId();
+        TclWinSetInterfaces(platformId == VER_PLATFORM_WIN32_NT);
 
-	wsprintfA(buf, "cp%d", GetACP());
-	Tcl_SetSystemEncoding(NULL, buf);
+        wsprintfA(buf, "cp%d", GetACP());
+        Tcl_SetSystemEncoding(NULL, buf);
 
-	if (platformId != VER_PLATFORM_WIN32_NT) {
-	    Tcl_Obj *pathPtr = TclGetLibraryPath();
-	    if (pathPtr != NULL) {
-		int i, objc;
-		Tcl_Obj **objv;
+        if (platformId != VER_PLATFORM_WIN32_NT) {
+            Tcl_Obj *pathPtr = TclGetLibraryPath();
+            if (pathPtr != NULL) {
+                int i, objc;
+                Tcl_Obj **objv;
 
-		objc = 0;
-		Tcl_ListObjGetElements(NULL, pathPtr, &objc, &objv);
-		for (i = 0; i < objc; i++) {
-		    int length;
-		    char *string;
-		    Tcl_DString ds;
+                objc = 0;
+                Tcl_ListObjGetElements(NULL, pathPtr, &objc, &objv);
+                for (i = 0; i < objc; i++) {
+                    int length;
+                    char *string;
+                    Tcl_DString ds;
 
-		    string = Tcl_GetStringFromObj(objv[i], &length);
-		    Tcl_ExternalToUtfDString(NULL, string, length, &ds);
-		    Tcl_SetStringObj(objv[i], Tcl_DStringValue(&ds),
-			    Tcl_DStringLength(&ds));
-		    Tcl_DStringFree(&ds);
-		}
-	    }
-	}
+                    string = Tcl_GetStringFromObj(objv[i], &length);
+                    Tcl_ExternalToUtfDString(NULL, string, length, &ds);
+                    Tcl_SetStringObj(objv[i], Tcl_DStringValue(&ds), Tcl_DStringLength(&ds));
+                    Tcl_DStringFree(&ds);
+                }
+            }
+        }
 
-	libraryPathEncodingFixed = 1;
+        libraryPathEncodingFixed = 1;
     } else {
-	wsprintfA(buf, "cp%d", GetACP());
-	Tcl_SetSystemEncoding(NULL, buf);
+        wsprintfA(buf, "cp%d", GetACP());
+        Tcl_SetSystemEncoding(NULL, buf);
     }
 
     /* This is only ever called from the startup thread */
     if (binaryEncoding == NULL) {
-	/*
+        /*
 	 * Keep this encoding preloaded.  The IO package uses it for
 	 * gets on a binary channel.
 	 */
-	encoding = "iso8859-1";
-	binaryEncoding = Tcl_GetEncoding(NULL, encoding);
+        encoding = "iso8859-1";
+        binaryEncoding = Tcl_GetEncoding(NULL, encoding);
     }
 }
 
@@ -612,8 +591,7 @@ TclpSetInitialEncodings()
  *----------------------------------------------------------------------
  */
 
-void
-TclpSetVariables(Tcl_Interp * interp)
+void TclpSetVariables(Tcl_Interp *interp)
 {
     CONST char *ptr;
     char buffer[TCL_INTEGER_SPACE * 2];
@@ -621,31 +599,28 @@ TclpSetVariables(Tcl_Interp * interp)
     OemId *oemId;
     OSVERSIONINFOA osInfo;
     Tcl_DString ds;
-    TCHAR szUserName[ UNLEN+1 ];
+    TCHAR szUserName[UNLEN + 1];
     DWORD dwUserNameLen = sizeof(szUserName);
 
     osInfo.dwOSVersionInfoSize = sizeof(OSVERSIONINFOA);
     GetVersionExA(&osInfo);
 
-    oemId = (OemId *) &sysInfo;
+    oemId = (OemId *)&sysInfo;
     GetSystemInfo(&sysInfo);
 
     /*
      * Define the tcl_platform array.
      */
 
-    Tcl_SetVar2(interp, "tcl_platform", "platform", "windows",
-	    TCL_GLOBAL_ONLY);
+    Tcl_SetVar2(interp, "tcl_platform", "platform", "windows", TCL_GLOBAL_ONLY);
     if (osInfo.dwPlatformId < NUMPLATFORMS) {
-	Tcl_SetVar2(interp, "tcl_platform", "os",
-		platforms[osInfo.dwPlatformId], TCL_GLOBAL_ONLY);
+        Tcl_SetVar2(interp, "tcl_platform", "os", platforms[osInfo.dwPlatformId], TCL_GLOBAL_ONLY);
     }
     wsprintfA(buffer, "%d.%d", osInfo.dwMajorVersion, osInfo.dwMinorVersion);
     Tcl_SetVar2(interp, "tcl_platform", "osVersion", buffer, TCL_GLOBAL_ONLY);
     if (oemId->wProcessorArchitecture < NUMPROCESSORS) {
-	Tcl_SetVar2(interp, "tcl_platform", "machine",
-		processors[oemId->wProcessorArchitecture],
-		TCL_GLOBAL_ONLY);
+        Tcl_SetVar2(interp, "tcl_platform", "machine", processors[oemId->wProcessorArchitecture],
+                    TCL_GLOBAL_ONLY);
     }
 
 #ifdef _DEBUG
@@ -656,8 +631,7 @@ TclpSetVariables(Tcl_Interp * interp)
      * interpreter to load debug versions of DLLs with the load command.
      */
 
-    Tcl_SetVar2(interp, "tcl_platform", "debug", "1",
-	    TCL_GLOBAL_ONLY);
+    Tcl_SetVar2(interp, "tcl_platform", "debug", "1", TCL_GLOBAL_ONLY);
 #endif
 
     /*
@@ -668,20 +642,19 @@ TclpSetVariables(Tcl_Interp * interp)
     Tcl_DStringInit(&ds);
     ptr = Tcl_GetVar2(interp, "env", "HOME", TCL_GLOBAL_ONLY);
     if (ptr == NULL) {
-	ptr = Tcl_GetVar2(interp, "env", "HOMEDRIVE", TCL_GLOBAL_ONLY);
-	if (ptr != NULL) {
-	    Tcl_DStringAppend(&ds, ptr, -1);
-	}
-	ptr = Tcl_GetVar2(interp, "env", "HOMEPATH", TCL_GLOBAL_ONLY);
-	if (ptr != NULL) {
-	    Tcl_DStringAppend(&ds, ptr, -1);
-	}
-	if (Tcl_DStringLength(&ds) > 0) {
-	    Tcl_SetVar2(interp, "env", "HOME", Tcl_DStringValue(&ds),
-		    TCL_GLOBAL_ONLY);
-	} else {
-	    Tcl_SetVar2(interp, "env", "HOME", "c:\\", TCL_GLOBAL_ONLY);
-	}
+        ptr = Tcl_GetVar2(interp, "env", "HOMEDRIVE", TCL_GLOBAL_ONLY);
+        if (ptr != NULL) {
+            Tcl_DStringAppend(&ds, ptr, -1);
+        }
+        ptr = Tcl_GetVar2(interp, "env", "HOMEPATH", TCL_GLOBAL_ONLY);
+        if (ptr != NULL) {
+            Tcl_DStringAppend(&ds, ptr, -1);
+        }
+        if (Tcl_DStringLength(&ds) > 0) {
+            Tcl_SetVar2(interp, "env", "HOME", Tcl_DStringValue(&ds), TCL_GLOBAL_ONLY);
+        } else {
+            Tcl_SetVar2(interp, "env", "HOME", "c:\\", TCL_GLOBAL_ONLY);
+        }
     }
 
     /*
@@ -689,15 +662,13 @@ TclpSetVariables(Tcl_Interp * interp)
      * faster than asking the system.
      */
 
-    Tcl_DStringInit( &ds );
+    Tcl_DStringInit(&ds);
     if (TclGetEnv("USERNAME", &ds) == NULL) {
-
-	if ( GetUserName( szUserName, &dwUserNameLen ) != 0 ) {
-	    Tcl_WinTCharToUtf( szUserName, dwUserNameLen, &ds );
-	}
+        if (GetUserName(szUserName, &dwUserNameLen) != 0) {
+            Tcl_WinTCharToUtf(szUserName, dwUserNameLen, &ds);
+        }
     }
-    Tcl_SetVar2(interp, "tcl_platform", "user", Tcl_DStringValue(&ds),
-	    TCL_GLOBAL_ONLY);
+    Tcl_SetVar2(interp, "tcl_platform", "user", Tcl_DStringValue(&ds), TCL_GLOBAL_ONLY);
     Tcl_DStringFree(&ds);
 }
 
@@ -722,8 +693,7 @@ TclpSetVariables(Tcl_Interp * interp)
  *----------------------------------------------------------------------
  */
 
-int
-TclpFindVariable(CONST char * name, int * lengthPtr)
+int TclpFindVariable(CONST char *name, int *lengthPtr)
 {
     int i, length, result = -1;
     register CONST char *env, *p1, *p2;
@@ -736,44 +706,44 @@ TclpFindVariable(CONST char * name, int * lengthPtr)
      */
 
     length = strlen(name);
-    nameUpper = (char *) ckalloc((unsigned) length+1);
-    memcpy((VOID *) nameUpper, (VOID *) name, (size_t) length+1);
+    nameUpper = (char *)ckalloc((unsigned)length + 1);
+    memcpy((VOID *)nameUpper, (VOID *)name, (size_t)length + 1);
     Tcl_UtfToUpper(nameUpper);
 
     Tcl_DStringInit(&envString);
     for (i = 0, env = environ[i]; env != NULL; i++, env = environ[i]) {
-	/*
+        /*
 	 * Chop the env string off after the equal sign, then Convert
 	 * the name to all upper case, so we do not have to convert
 	 * all the characters after the equal sign.
 	 */
 
-	envUpper = Tcl_ExternalToUtfDString(NULL, env, -1, &envString);
-	p1 = strchr(envUpper, '=');
-	if (p1 == NULL) {
-	    continue;
-	}
-	length = (int) (p1 - envUpper);
-	Tcl_DStringSetLength(&envString, length+1);
-	Tcl_UtfToUpper(envUpper);
+        envUpper = Tcl_ExternalToUtfDString(NULL, env, -1, &envString);
+        p1 = strchr(envUpper, '=');
+        if (p1 == NULL) {
+            continue;
+        }
+        length = (int)(p1 - envUpper);
+        Tcl_DStringSetLength(&envString, length + 1);
+        Tcl_UtfToUpper(envUpper);
 
-	p1 = envUpper;
-	p2 = nameUpper;
-	for (; *p2 == *p1; p1++, p2++) {
-	    /* NULL loop body. */
-	}
-	if ((*p1 == '=') && (*p2 == '\0')) {
-	    *lengthPtr = length;
-	    result = i;
-	    goto done;
-	}
+        p1 = envUpper;
+        p2 = nameUpper;
+        for (; *p2 == *p1; p1++, p2++) {
+            /* NULL loop body. */
+        }
+        if ((*p1 == '=') && (*p2 == '\0')) {
+            *lengthPtr = length;
+            result = i;
+            goto done;
+        }
 
-	Tcl_DStringFree(&envString);
+        Tcl_DStringFree(&envString);
     }
 
     *lengthPtr = i;
 
-    done:
+done:
     Tcl_DStringFree(&envString);
     ckfree(nameUpper);
     return result;
@@ -798,20 +768,19 @@ TclpFindVariable(CONST char * name, int * lengthPtr)
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_Init(Tcl_Interp * interp)
+int Tcl_Init(Tcl_Interp *interp)
 {
     Tcl_Obj *pathPtr;
 
     if (tclPreInitScript != NULL) {
-	if (Tcl_Eval(interp, tclPreInitScript) == TCL_ERROR) {
-	    return (TCL_ERROR);
-	};
+        if (Tcl_Eval(interp, tclPreInitScript) == TCL_ERROR) {
+            return (TCL_ERROR);
+        };
     }
 
     pathPtr = TclGetLibraryPath();
     if (pathPtr == NULL) {
-	pathPtr = Tcl_NewObj();
+        pathPtr = Tcl_NewObj();
     }
     Tcl_SetVar2Ex(interp, "tcl_libPath", NULL, pathPtr, TCL_GLOBAL_ONLY);
     return Tcl_Eval(interp, initScript);
@@ -835,8 +804,7 @@ Tcl_Init(Tcl_Interp * interp)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_SourceRCFile(Tcl_Interp * interp)
+void Tcl_SourceRCFile(Tcl_Interp *interp)
 {
     Tcl_DString temp;
     CONST char *fileName;
@@ -846,34 +814,33 @@ Tcl_SourceRCFile(Tcl_Interp * interp)
 
     if (fileName != NULL) {
         Tcl_Channel c;
-	CONST char *fullName;
+        CONST char *fullName;
 
         Tcl_DStringInit(&temp);
-	fullName = Tcl_TranslateFileName(interp, fileName, &temp);
-	if (fullName == NULL) {
-	    /*
+        fullName = Tcl_TranslateFileName(interp, fileName, &temp);
+        if (fullName == NULL) {
+            /*
 	     * Couldn't translate the file name (e.g. it referred to a
 	     * bogus user or there was no HOME environment variable).
 	     * Just do nothing.
 	     */
-	} else {
-
-	    /*
+        } else {
+            /*
 	     * Test for the existence of the rc file before trying to read it.
 	     */
 
             c = Tcl_OpenFileChannel(NULL, fullName, "r", 0);
-            if (c != (Tcl_Channel) NULL) {
+            if (c != (Tcl_Channel)NULL) {
                 Tcl_Close(NULL, c);
-		if (Tcl_EvalFile(interp, fullName) != TCL_OK) {
-		    errChannel = Tcl_GetStdChannel(TCL_STDERR);
-		    if (errChannel) {
-			Tcl_WriteObj(errChannel, Tcl_GetObjResult(interp));
-			Tcl_WriteChars(errChannel, "\n", 1);
-		    }
-		}
-	    }
-	}
+                if (Tcl_EvalFile(interp, fullName) != TCL_OK) {
+                    errChannel = Tcl_GetStdChannel(TCL_STDERR);
+                    if (errChannel) {
+                        Tcl_WriteObj(errChannel, Tcl_GetObjResult(interp));
+                        Tcl_WriteChars(errChannel, "\n", 1);
+                    }
+                }
+            }
+        }
         Tcl_DStringFree(&temp);
     }
 }

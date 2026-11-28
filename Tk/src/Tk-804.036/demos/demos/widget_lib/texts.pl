@@ -7,18 +7,21 @@ sub texts {
     # Create a top-level window that displays a basic text widget.
 
     my ($demo) = @_;
-    $TOP = $MW->WidgetDemo(
+    $TOP = $MW->WidgetDemo (
         -name     => $demo,
         -text     => '',
         -title    => 'Text Demonstration - Basic Facilities',
         -iconname => 'texts',
     );
 
-    my $t = $TOP->Scrolled(qw/Text -relief sunken -borderwidth 2 -setgrid true
-			   -height 30 -scrollbars e/);
-    $t->pack(qw/-expand yes -fill both/);
+    my $t = $TOP->Scrolled (
+        qw/Text -relief sunken -borderwidth 2 -setgrid true
+            -height 30 -scrollbars e/
+    );
+    $t->pack (qw/-expand yes -fill both/);
 
-    $t->insert('0.0', 'This window is a text widget.  It displays one or more lines of text
+    $t->insert (
+        '0.0', 'This window is a text widget.  It displays one or more lines of text
 and allows you to edit the text.  Here is a summary of the things you
 can do to a text widget:
 
@@ -62,10 +65,11 @@ insertion cursor.
 option on, so that if you resize the window it will always resize to an
 even number of characters high and wide.  Also, if you make the window
 narrow you can see that long lines automatically wrap around onto
-additional lines so that all the information is always visible.');
+additional lines so that all the information is always visible.'
+    );
 
-    $t->mark(qw/set insert 0.0/);
+    $t->mark (qw/set insert 0.0/);
 
-} # end texts
+}    # end texts
 
 1;

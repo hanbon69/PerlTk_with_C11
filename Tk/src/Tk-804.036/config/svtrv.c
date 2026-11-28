@@ -2,12 +2,13 @@
 #include <perl.h>
 #include <XSUB.h>
 
-int main() {
+int main()
+{
     int i = 0;
     switch (i) {
     case SVt_RV:
     case SVt_IV:
-	/* something */
-	break;
+        /* something */
+        break;
     }
 }

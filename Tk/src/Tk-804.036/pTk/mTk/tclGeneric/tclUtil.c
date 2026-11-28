@@ -45,8 +45,8 @@ char *tclNativeExecutableName = NULL;
  *				in the argument.
  */
 
-#define USE_BRACES		2
-#define BRACES_UNMATCHED	4
+#define USE_BRACES 2
+#define BRACES_UNMATCHED 4
 
 /*
  * The following values determine the precision used when converting
@@ -56,10 +56,10 @@ char *tclNativeExecutableName = NULL;
  */
 
 static char precisionString[10] = "12";
-				/* The string value of all the tcl_precision
+/* The string value of all the tcl_precision
 				 * variables. */
 static char precisionFormat[10] = "%.12g";
-				/* The format string actually used in calls
+/* The format string actually used in calls
 				 * to sprintf. */
 TCL_DECLARE_MUTEX(precisionMutex)
 
@@ -67,9 +67,8 @@ TCL_DECLARE_MUTEX(precisionMutex)
  * Prototypes for procedures defined later in this file.
  */
 
-static void UpdateStringOfEndOffset _ANSI_ARGS_((Tcl_Obj* objPtr));
-static int SetEndOffsetFromAny _ANSI_ARGS_((Tcl_Interp* interp,
-					    Tcl_Obj* objPtr));
+static void UpdateStringOfEndOffset _ANSI_ARGS_((Tcl_Obj * objPtr));
+static int SetEndOffsetFromAny _ANSI_ARGS_((Tcl_Interp * interp, Tcl_Obj *objPtr));
 
 /*
  * The following is the Tcl object type definition for an object
@@ -79,14 +78,11 @@ static int SetEndOffsetFromAny _ANSI_ARGS_((Tcl_Interp* interp,
  * for it.
  */
 
-Tcl_ObjType tclEndOffsetType = {
-    "end-offset",			/* name */
-    (Tcl_FreeInternalRepProc*) NULL,    /* freeIntRepProc */
-    (Tcl_DupInternalRepProc*) NULL,     /* dupIntRepProc */
-    UpdateStringOfEndOffset,		/* updateStringProc */
-    SetEndOffsetFromAny
-};
-
+Tcl_ObjType tclEndOffsetType = { "end-offset",                    /* name */
+                                 (Tcl_FreeInternalRepProc *)NULL, /* freeIntRepProc */
+                                 (Tcl_DupInternalRepProc *)NULL,  /* dupIntRepProc */
+                                 UpdateStringOfEndOffset,         /* updateStringProc */
+                                 SetEndOffsetFromAny };
 
 /*
  *----------------------------------------------------------------------
@@ -122,33 +118,31 @@ Tcl_ObjType tclEndOffsetType = {
  *----------------------------------------------------------------------
  */
 
-int
-TclFindElement(interp, list, listLength, elementPtr, nextPtr, sizePtr,
-	       bracePtr)
-    Tcl_Interp *interp;		/* Interpreter to use for error reporting.
+int TclFindElement(interp, list, listLength, elementPtr, nextPtr, sizePtr, bracePtr)
+Tcl_Interp *interp;      /* Interpreter to use for error reporting.
 				 * If NULL, then no error message is left
 				 * after errors. */
-    CONST char *list;		/* Points to the first byte of a string
+CONST char *list;        /* Points to the first byte of a string
 				 * containing a Tcl list with zero or more
 				 * elements (possibly in braces). */
-    int listLength;		/* Number of bytes in the list's string. */
-    CONST char **elementPtr;	/* Where to put address of first significant
+int listLength;          /* Number of bytes in the list's string. */
+CONST char **elementPtr; /* Where to put address of first significant
 				 * character in first element of list. */
-    CONST char **nextPtr;	/* Fill in with location of character just
+CONST char **nextPtr;    /* Fill in with location of character just
 				 * after all white space following end of
 				 * argument (next arg or end of list). */
-    int *sizePtr;		/* If non-zero, fill in with size of
+int *sizePtr;            /* If non-zero, fill in with size of
 				 * element. */
-    int *bracePtr;		/* If non-zero, fill in with non-zero/zero
+int *bracePtr;           /* If non-zero, fill in with non-zero/zero
 				 * to indicate that arg was/wasn't
 				 * in braces. */
 {
     CONST char *p = list;
-    CONST char *elemStart;	/* Points to first byte of first element. */
-    CONST char *limit;		/* Points just after list's last byte. */
-    int openBraces = 0;		/* Brace nesting level during parse. */
+    CONST char *elemStart; /* Points to first byte of first element. */
+    CONST char *limit;     /* Points just after list's last byte. */
+    int openBraces = 0;    /* Brace nesting level during parse. */
     int inQuotes = 0;
-    int size = 0;		/* lint. */
+    int size = 0; /* lint. */
     int numChars;
     CONST char *p2;
 
@@ -160,23 +154,23 @@ TclFindElement(interp, list, listLength, elementPtr, nextPtr, sizePtr,
 
     limit = (list + listLength);
     while ((p < limit) && (isspace(UCHAR(*p)))) { /* INTL: ISO space. */
-	p++;
+        p++;
     }
-    if (p == limit) {		/* no element found */
-	elemStart = limit;
-	goto done;
+    if (p == limit) { /* no element found */
+        elemStart = limit;
+        goto done;
     }
 
     if (*p == '{') {
-	openBraces = 1;
-	p++;
+        openBraces = 1;
+        p++;
     } else if (*p == '"') {
-	inQuotes = 1;
-	p++;
+        inQuotes = 1;
+        p++;
     }
     elemStart = p;
     if (bracePtr != 0) {
-	*bracePtr = openBraces;
+        *bracePtr = openBraces;
     }
 
     /*
@@ -184,153 +178,143 @@ TclFindElement(interp, list, listLength, elementPtr, nextPtr, sizePtr,
      */
 
     while (p < limit) {
-	switch (*p) {
-
-	    /*
+        switch (*p) {
+            /*
 	     * Open brace: don't treat specially unless the element is in
 	     * braces. In this case, keep a nesting count.
 	     */
 
-	    case '{':
-		if (openBraces != 0) {
-		    openBraces++;
-		}
-		break;
+        case '{':
+            if (openBraces != 0) {
+                openBraces++;
+            }
+            break;
 
-	    /*
+            /*
 	     * Close brace: if element is in braces, keep nesting count and
 	     * quit when the last close brace is seen.
 	     */
 
-	    case '}':
-		if (openBraces > 1) {
-		    openBraces--;
-		} else if (openBraces == 1) {
-		    size = (p - elemStart);
-		    p++;
-		    if ((p >= limit)
-			    || isspace(UCHAR(*p))) { /* INTL: ISO space. */
-			goto done;
-		    }
+        case '}':
+            if (openBraces > 1) {
+                openBraces--;
+            } else if (openBraces == 1) {
+                size = (p - elemStart);
+                p++;
+                if ((p >= limit) || isspace(UCHAR(*p))) { /* INTL: ISO space. */
+                    goto done;
+                }
 
-		    /*
+                /*
 		     * Garbage after the closing brace; return an error.
 		     */
 
-		    if (interp != NULL) {
-			char buf[100];
+                if (interp != NULL) {
+                    char buf[100];
 
-			p2 = p;
-			while ((p2 < limit)
-				&& (!isspace(UCHAR(*p2))) /* INTL: ISO space. */
-			        && (p2 < p+20)) {
-			    p2++;
-			}
-			sprintf(buf,
-				"list element in braces followed by \"%.*s\" instead of space",
-				(int) (p2-p), p);
-			Tcl_SetResult(interp, buf, TCL_VOLATILE);
-		    }
-		    return TCL_ERROR;
-		}
-		break;
+                    p2 = p;
+                    while ((p2 < limit) && (!isspace(UCHAR(*p2))) /* INTL: ISO space. */
+                           && (p2 < p + 20)) {
+                        p2++;
+                    }
+                    sprintf(buf, "list element in braces followed by \"%.*s\" instead of space",
+                            (int)(p2 - p), p);
+                    Tcl_SetResult(interp, buf, TCL_VOLATILE);
+                }
+                return TCL_ERROR;
+            }
+            break;
 
-	    /*
+            /*
 	     * Backslash:  skip over everything up to the end of the
 	     * backslash sequence.
 	     */
 
-	    case '\\': {
-		Tcl_UtfBackslash(p, &numChars, NULL);
-		p += (numChars - 1);
-		break;
-	    }
+        case '\\': {
+            Tcl_UtfBackslash(p, &numChars, NULL);
+            p += (numChars - 1);
+            break;
+        }
 
-	    /*
+            /*
 	     * Space: ignore if element is in braces or quotes; otherwise
 	     * terminate element.
 	     */
 
-	    case ' ':
-	    case '\f':
-	    case '\n':
-	    case '\r':
-	    case '\t':
-	    case '\v':
-		if ((openBraces == 0) && !inQuotes) {
-		    size = (p - elemStart);
-		    goto done;
-		}
-		break;
+        case ' ':
+        case '\f':
+        case '\n':
+        case '\r':
+        case '\t':
+        case '\v':
+            if ((openBraces == 0) && !inQuotes) {
+                size = (p - elemStart);
+                goto done;
+            }
+            break;
 
-	    /*
+            /*
 	     * Double-quote: if element is in quotes then terminate it.
 	     */
 
-	    case '"':
-		if (inQuotes) {
-		    size = (p - elemStart);
-		    p++;
-		    if ((p >= limit)
-			    || isspace(UCHAR(*p))) { /* INTL: ISO space */
-			goto done;
-		    }
+        case '"':
+            if (inQuotes) {
+                size = (p - elemStart);
+                p++;
+                if ((p >= limit) || isspace(UCHAR(*p))) { /* INTL: ISO space */
+                    goto done;
+                }
 
-		    /*
+                /*
 		     * Garbage after the closing quote; return an error.
 		     */
 
-		    if (interp != NULL) {
-			char buf[100];
+                if (interp != NULL) {
+                    char buf[100];
 
-			p2 = p;
-			while ((p2 < limit)
-				&& (!isspace(UCHAR(*p2))) /* INTL: ISO space */
-				 && (p2 < p+20)) {
-			    p2++;
-			}
-			sprintf(buf,
-				"list element in quotes followed by \"%.*s\" %s",
-				(int) (p2-p), p, "instead of space");
-			Tcl_SetResult(interp, buf, TCL_VOLATILE);
-		    }
-		    return TCL_ERROR;
-		}
-		break;
-	}
-	p++;
+                    p2 = p;
+                    while ((p2 < limit) && (!isspace(UCHAR(*p2))) /* INTL: ISO space */
+                           && (p2 < p + 20)) {
+                        p2++;
+                    }
+                    sprintf(buf, "list element in quotes followed by \"%.*s\" %s", (int)(p2 - p), p,
+                            "instead of space");
+                    Tcl_SetResult(interp, buf, TCL_VOLATILE);
+                }
+                return TCL_ERROR;
+            }
+            break;
+        }
+        p++;
     }
-
 
     /*
      * End of list: terminate element.
      */
 
     if (p == limit) {
-	if (openBraces != 0) {
-	    if (interp != NULL) {
-		Tcl_SetResult(interp, "unmatched open brace in list",
-			TCL_STATIC);
-	    }
-	    return TCL_ERROR;
-	} else if (inQuotes) {
-	    if (interp != NULL) {
-		Tcl_SetResult(interp, "unmatched open quote in list",
-			TCL_STATIC);
-	    }
-	    return TCL_ERROR;
-	}
-	size = (p - elemStart);
+        if (openBraces != 0) {
+            if (interp != NULL) {
+                Tcl_SetResult(interp, "unmatched open brace in list", TCL_STATIC);
+            }
+            return TCL_ERROR;
+        } else if (inQuotes) {
+            if (interp != NULL) {
+                Tcl_SetResult(interp, "unmatched open quote in list", TCL_STATIC);
+            }
+            return TCL_ERROR;
+        }
+        size = (p - elemStart);
     }
 
-    done:
+done:
     while ((p < limit) && (isspace(UCHAR(*p)))) { /* INTL: ISO space. */
-	p++;
+        p++;
     }
     *elementPtr = elemStart;
     *nextPtr = p;
     if (sizePtr != 0) {
-	*sizePtr = size;
+        *sizePtr = size;
     }
     return TCL_OK;
 }
@@ -355,26 +339,25 @@ TclFindElement(interp, list, listLength, elementPtr, nextPtr, sizePtr,
  *----------------------------------------------------------------------
  */
 
-int
-TclCopyAndCollapse(int count, CONST char * src, char * dst)
+int TclCopyAndCollapse(int count, CONST char *src, char *dst)
 {
     register char c;
     int numRead;
     int newCount = 0;
     int backslashCount;
 
-    for (c = *src;  count > 0;  src++, c = *src, count--) {
-	if (c == '\\') {
-	    backslashCount = Tcl_UtfBackslash(src, &numRead, dst);
-	    dst += backslashCount;
-	    newCount += backslashCount;
-	    src += numRead-1;
-	    count -= numRead-1;
-	} else {
-	    *dst = c;
-	    dst++;
-	    newCount++;
-	}
+    for (c = *src; count > 0; src++, c = *src, count--) {
+        if (c == '\\') {
+            backslashCount = Tcl_UtfBackslash(src, &numRead, dst);
+            dst += backslashCount;
+            newCount += backslashCount;
+            src += numRead - 1;
+            count -= numRead - 1;
+        } else {
+            *dst = c;
+            dst++;
+            newCount++;
+        }
     }
     *dst = 0;
     return newCount;
@@ -410,8 +393,7 @@ TclCopyAndCollapse(int count, CONST char * src, char * dst)
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_SplitList(Tcl_Interp * interp, CONST char * list, int * argcPtr, CONST char *** argvPtr)
+int Tcl_SplitList(Tcl_Interp *interp, CONST char *list, int *argcPtr, CONST char ***argvPtr)
 {
     CONST char **argv;
     CONST char *l;
@@ -427,46 +409,42 @@ Tcl_SplitList(Tcl_Interp * interp, CONST char * list, int * argcPtr, CONST char 
      */
 
     for (size = 1, l = list; *l != 0; l++) {
-	if (isspace(UCHAR(*l))) { /* INTL: ISO space. */
-	    size++;
-	}
+        if (isspace(UCHAR(*l))) { /* INTL: ISO space. */
+            size++;
+        }
     }
-    size++;			/* Leave space for final NULL pointer. */
-    argv = (CONST char **) ckalloc((unsigned)
-	    ((size * sizeof(char *)) + (l - list) + 1));
+    size++; /* Leave space for final NULL pointer. */
+    argv = (CONST char **)ckalloc((unsigned)((size * sizeof(char *)) + (l - list) + 1));
     length = strlen(list);
-    for (i = 0, p = ((char *) argv) + size*sizeof(char *);
-	    *list != 0;  i++) {
-	CONST char *prevList = list;
+    for (i = 0, p = ((char *)argv) + size * sizeof(char *); *list != 0; i++) {
+        CONST char *prevList = list;
 
-	result = TclFindElement(interp, list, length, &element,
-				&list, &elSize, &brace);
-	length -= (list - prevList);
-	if (result != TCL_OK) {
-	    ckfree((char *) argv);
-	    return result;
-	}
-	if (*element == 0) {
-	    break;
-	}
-	if (i >= size) {
-	    ckfree((char *) argv);
-	    if (interp != NULL) {
-		Tcl_SetResult(interp, "internal error in Tcl_SplitList",
-			TCL_STATIC);
-	    }
-	    return TCL_ERROR;
-	}
-	argv[i] = p;
-	if (brace) {
-	    memcpy((VOID *) p, (VOID *) element, (size_t) elSize);
-	    p += elSize;
-	    *p = 0;
-	    p++;
-	} else {
-	    TclCopyAndCollapse(elSize, element, p);
-	    p += elSize+1;
-	}
+        result = TclFindElement(interp, list, length, &element, &list, &elSize, &brace);
+        length -= (list - prevList);
+        if (result != TCL_OK) {
+            ckfree((char *)argv);
+            return result;
+        }
+        if (*element == 0) {
+            break;
+        }
+        if (i >= size) {
+            ckfree((char *)argv);
+            if (interp != NULL) {
+                Tcl_SetResult(interp, "internal error in Tcl_SplitList", TCL_STATIC);
+            }
+            return TCL_ERROR;
+        }
+        argv[i] = p;
+        if (brace) {
+            memcpy((VOID *)p, (VOID *)element, (size_t)elSize);
+            p += elSize;
+            *p = 0;
+            p++;
+        } else {
+            TclCopyAndCollapse(elSize, element, p);
+            p += elSize + 1;
+        }
     }
 
     argv[i] = NULL;
@@ -498,8 +476,7 @@ Tcl_SplitList(Tcl_Interp * interp, CONST char * list, int * argcPtr, CONST char 
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_ScanElement(register CONST char * string, register int * flagPtr)
+int Tcl_ScanElement(register CONST char *string, register int *flagPtr)
 {
     return Tcl_ScanCountedElement(string, -1, flagPtr);
 }
@@ -529,8 +506,7 @@ Tcl_ScanElement(register CONST char * string, register int * flagPtr)
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_ScanCountedElement(CONST char * string, int length, int * flagPtr)
+int Tcl_ScanCountedElement(CONST char *string, int length, int *flagPtr)
 {
     int flags, nestingLevel;
     register CONST char *p, *lastChar;
@@ -579,53 +555,53 @@ Tcl_ScanCountedElement(CONST char * string, int length, int * flagPtr)
     nestingLevel = 0;
     flags = 0;
     if (string == NULL) {
-	string = "";
+        string = "";
     }
     if (length == -1) {
-	length = strlen(string);
+        length = strlen(string);
     }
     lastChar = string + length;
     p = string;
     if ((p == lastChar) || (*p == '{') || (*p == '"')) {
-	flags |= USE_BRACES;
+        flags |= USE_BRACES;
     }
-    for ( ; p < lastChar; p++) {
-	switch (*p) {
-	    case '{':
-		nestingLevel++;
-		break;
-	    case '}':
-		nestingLevel--;
-		if (nestingLevel < 0) {
-		    flags |= TCL_DONT_USE_BRACES|BRACES_UNMATCHED;
-		}
-		break;
-	    case '[':
-	    case '$':
-	    case ';':
-	    case ' ':
-	    case '\f':
-	    case '\n':
-	    case '\r':
-	    case '\t':
-	    case '\v':
-		flags |= USE_BRACES;
-		break;
-	    case '\\':
-		if ((p+1 == lastChar) || (p[1] == '\n')) {
-		    flags = TCL_DONT_USE_BRACES | BRACES_UNMATCHED;
-		} else {
-		    int size;
+    for (; p < lastChar; p++) {
+        switch (*p) {
+        case '{':
+            nestingLevel++;
+            break;
+        case '}':
+            nestingLevel--;
+            if (nestingLevel < 0) {
+                flags |= TCL_DONT_USE_BRACES | BRACES_UNMATCHED;
+            }
+            break;
+        case '[':
+        case '$':
+        case ';':
+        case ' ':
+        case '\f':
+        case '\n':
+        case '\r':
+        case '\t':
+        case '\v':
+            flags |= USE_BRACES;
+            break;
+        case '\\':
+            if ((p + 1 == lastChar) || (p[1] == '\n')) {
+                flags = TCL_DONT_USE_BRACES | BRACES_UNMATCHED;
+            } else {
+                int size;
 
-		    Tcl_UtfBackslash(p, &size, NULL);
-		    p += size-1;
-		    flags |= USE_BRACES;
-		}
-		break;
-	}
+                Tcl_UtfBackslash(p, &size, NULL);
+                p += size - 1;
+                flags |= USE_BRACES;
+            }
+            break;
+        }
     }
     if (nestingLevel != 0) {
-	flags = TCL_DONT_USE_BRACES | BRACES_UNMATCHED;
+        flags = TCL_DONT_USE_BRACES | BRACES_UNMATCHED;
     }
     *flagPtr = flags;
 
@@ -634,7 +610,7 @@ Tcl_ScanCountedElement(CONST char * string, int length, int * flagPtr)
      * two spaces for braces.
      */
 
-    return 2*(p-string) + 2;
+    return 2 * (p - string) + 2;
 }
 
 /*
@@ -659,8 +635,7 @@ Tcl_ScanCountedElement(CONST char * string, int length, int * flagPtr)
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_ConvertElement(register CONST char * src, register char * dst, register int flags)
+int Tcl_ConvertElement(register CONST char *src, register char *dst, register int flags)
 {
     return Tcl_ConvertCountedElement(src, -1, dst, flags);
 }
@@ -688,8 +663,7 @@ Tcl_ConvertElement(register CONST char * src, register char * dst, register int 
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_ConvertCountedElement(register CONST char * src, int length, char * dst, int flags)
+int Tcl_ConvertCountedElement(register CONST char *src, int length, char *dst, int flags)
 {
     register char *p = dst;
     register CONST char *lastChar;
@@ -700,53 +674,53 @@ Tcl_ConvertCountedElement(register CONST char * src, int length, char * dst, int
      */
 
     if (src && length == -1) {
-	length = strlen(src);
+        length = strlen(src);
     }
     if ((src == NULL) || (length == 0)) {
-	p[0] = '{';
-	p[1] = '}';
-	p[2] = 0;
-	return 2;
+        p[0] = '{';
+        p[1] = '}';
+        p[2] = 0;
+        return 2;
     }
     lastChar = src + length;
     if ((flags & USE_BRACES) && !(flags & TCL_DONT_USE_BRACES)) {
-	*p = '{';
-	p++;
-	for ( ; src != lastChar; src++, p++) {
-	    *p = *src;
-	}
-	*p = '}';
-	p++;
+        *p = '{';
+        p++;
+        for (; src != lastChar; src++, p++) {
+            *p = *src;
+        }
+        *p = '}';
+        p++;
     } else {
-	if (*src == '{') {
-	    /*
+        if (*src == '{') {
+            /*
 	     * Can't have a leading brace unless the whole element is
 	     * enclosed in braces.  Add a backslash before the brace.
 	     * Furthermore, this may destroy the balance between open
 	     * and close braces, so set BRACES_UNMATCHED.
 	     */
 
-	    p[0] = '\\';
-	    p[1] = '{';
-	    p += 2;
-	    src++;
-	    flags |= BRACES_UNMATCHED;
-	}
-	for (; src != lastChar; src++) {
-	    switch (*src) {
-		case ']':
-		case '[':
-		case '$':
-		case ';':
-		case ' ':
-		case '\\':
-		case '"':
-		    *p = '\\';
-		    p++;
-		    break;
-		case '{':
-		case '}':
-		    /*
+            p[0] = '\\';
+            p[1] = '{';
+            p += 2;
+            src++;
+            flags |= BRACES_UNMATCHED;
+        }
+        for (; src != lastChar; src++) {
+            switch (*src) {
+            case ']':
+            case '[':
+            case '$':
+            case ';':
+            case ' ':
+            case '\\':
+            case '"':
+                *p = '\\';
+                p++;
+                break;
+            case '{':
+            case '}':
+                /*
 		     * It may not seem necessary to backslash braces, but
 		     * it is.  The reason for this is that the resulting
 		     * list element may actually be an element of a sub-list
@@ -755,48 +729,48 @@ Tcl_ConvertCountedElement(register CONST char * src, int length, char * dst, int
 		     * if the braces aren't backslashed.
 		     */
 
-		    if (flags & BRACES_UNMATCHED) {
-			*p = '\\';
-			p++;
-		    }
-		    break;
-		case '\f':
-		    *p = '\\';
-		    p++;
-		    *p = 'f';
-		    p++;
-		    continue;
-		case '\n':
-		    *p = '\\';
-		    p++;
-		    *p = 'n';
-		    p++;
-		    continue;
-		case '\r':
-		    *p = '\\';
-		    p++;
-		    *p = 'r';
-		    p++;
-		    continue;
-		case '\t':
-		    *p = '\\';
-		    p++;
-		    *p = 't';
-		    p++;
-		    continue;
-		case '\v':
-		    *p = '\\';
-		    p++;
-		    *p = 'v';
-		    p++;
-		    continue;
-	    }
-	    *p = *src;
-	    p++;
-	}
+                if (flags & BRACES_UNMATCHED) {
+                    *p = '\\';
+                    p++;
+                }
+                break;
+            case '\f':
+                *p = '\\';
+                p++;
+                *p = 'f';
+                p++;
+                continue;
+            case '\n':
+                *p = '\\';
+                p++;
+                *p = 'n';
+                p++;
+                continue;
+            case '\r':
+                *p = '\\';
+                p++;
+                *p = 'r';
+                p++;
+                continue;
+            case '\t':
+                *p = '\\';
+                p++;
+                *p = 't';
+                p++;
+                continue;
+            case '\v':
+                *p = '\\';
+                p++;
+                *p = 'v';
+                p++;
+                continue;
+            }
+            *p = *src;
+            p++;
+        }
     }
     *p = '\0';
-    return p-dst;
+    return p - dst;
 }
 
 /*
@@ -820,10 +794,9 @@ Tcl_ConvertCountedElement(register CONST char * src, int length, char * dst, int
  *----------------------------------------------------------------------
  */
 
-char *
-Tcl_Merge(int argc, CONST char * CONST * argv)
+char *Tcl_Merge(int argc, CONST char *CONST *argv)
 {
-#   define LOCAL_SIZE 20
+#define LOCAL_SIZE 20
     int localFlags[LOCAL_SIZE], *flagPtr;
     int numChars;
     char *result;
@@ -835,35 +808,35 @@ Tcl_Merge(int argc, CONST char * CONST * argv)
      */
 
     if (argc <= LOCAL_SIZE) {
-	flagPtr = localFlags;
+        flagPtr = localFlags;
     } else {
-	flagPtr = (int *) ckalloc((unsigned) argc*sizeof(int));
+        flagPtr = (int *)ckalloc((unsigned)argc * sizeof(int));
     }
     numChars = 1;
     for (i = 0; i < argc; i++) {
-	numChars += Tcl_ScanElement(argv[i], &flagPtr[i]) + 1;
+        numChars += Tcl_ScanElement(argv[i], &flagPtr[i]) + 1;
     }
 
     /*
      * Pass two: copy into the result area.
      */
 
-    result = (char *) ckalloc((unsigned) numChars);
+    result = (char *)ckalloc((unsigned)numChars);
     dst = result;
     for (i = 0; i < argc; i++) {
-	numChars = Tcl_ConvertElement(argv[i], dst, flagPtr[i]);
-	dst += numChars;
-	*dst = ' ';
-	dst++;
+        numChars = Tcl_ConvertElement(argv[i], dst, flagPtr[i]);
+        dst += numChars;
+        *dst = ' ';
+        dst++;
     }
     if (dst == result) {
-	*dst = 0;
+        *dst = 0;
     } else {
-	dst[-1] = 0;
+        dst[-1] = 0;
     }
 
     if (flagPtr != localFlags) {
-	ckfree((char *) flagPtr);
+        ckfree((char *)flagPtr);
     }
     return result;
 }
@@ -887,15 +860,14 @@ Tcl_Merge(int argc, CONST char * CONST * argv)
  *----------------------------------------------------------------------
  */
 
-char
-Tcl_Backslash(CONST char * src, int * readPtr)
+char Tcl_Backslash(CONST char *src, int *readPtr)
 {
     char buf[TCL_UTF_MAX];
     Tcl_UniChar ch;
 
     Tcl_UtfBackslash(src, readPtr, buf);
     TclUtfToUniChar(buf, &ch);
-    return (char) ch;
+    return (char)ch;
 }
 
 /*
@@ -917,54 +889,52 @@ Tcl_Backslash(CONST char * src, int * readPtr)
  *----------------------------------------------------------------------
  */
 
-char *
-Tcl_Concat(int argc, CONST char * CONST * argv)
+char *Tcl_Concat(int argc, CONST char *CONST *argv)
 {
     int totalSize, i;
     char *p;
     char *result;
 
     for (totalSize = 1, i = 0; i < argc; i++) {
-	totalSize += strlen(argv[i]) + 1;
+        totalSize += strlen(argv[i]) + 1;
     }
-    result = (char *) ckalloc((unsigned) totalSize);
+    result = (char *)ckalloc((unsigned)totalSize);
     if (argc == 0) {
-	*result = '\0';
-	return result;
+        *result = '\0';
+        return result;
     }
     for (p = result, i = 0; i < argc; i++) {
-	CONST char *element;
-	int length;
+        CONST char *element;
+        int length;
 
-	/*
+        /*
 	 * Clip white space off the front and back of the string
 	 * to generate a neater result, and ignore any empty
 	 * elements.
 	 */
 
-	element = argv[i];
-	while (isspace(UCHAR(*element))) { /* INTL: ISO space. */
-	    element++;
-	}
-	for (length = strlen(element);
-		(length > 0)
-		&& (isspace(UCHAR(element[length-1]))) /* INTL: ISO space. */
-		&& ((length < 2) || (element[length-2] != '\\'));
-	        length--) {
-	    /* Null loop body. */
-	}
-	if (length == 0) {
-	    continue;
-	}
-	memcpy((VOID *) p, (VOID *) element, (size_t) length);
-	p += length;
-	*p = ' ';
-	p++;
+        element = argv[i];
+        while (isspace(UCHAR(*element))) { /* INTL: ISO space. */
+            element++;
+        }
+        for (length = strlen(element);
+             (length > 0) && (isspace(UCHAR(element[length - 1]))) /* INTL: ISO space. */
+             && ((length < 2) || (element[length - 2] != '\\'));
+             length--) {
+            /* Null loop body. */
+        }
+        if (length == 0) {
+            continue;
+        }
+        memcpy((VOID *)p, (VOID *)element, (size_t)length);
+        p += length;
+        *p = ' ';
+        p++;
     }
     if (p != result) {
-	p[-1] = 0;
+        p[-1] = 0;
     } else {
-	*p = 0;
+        *p = 0;
     }
     return result;
 }
@@ -987,8 +957,7 @@ Tcl_Concat(int argc, CONST char * CONST * argv)
  *----------------------------------------------------------------------
  */
 
-Tcl_Obj *
-Tcl_ConcatObj(int objc, Tcl_Obj *CONST objv[])
+Tcl_Obj *Tcl_ConcatObj(int objc, Tcl_Obj *CONST objv[])
 {
     int allocSize, finalSize, length, elemLength, i;
     char *p;
@@ -1004,40 +973,40 @@ Tcl_ConcatObj(int objc, Tcl_Obj *CONST objv[])
      * An original string rep may have lost some whitespace info when
      * converted which could be important.
      */
-    for (i = 0;  i < objc;  i++) {
-	objPtr = objv[i];
-	if ((objPtr->typePtr != &tclListType) || (objPtr->bytes != NULL)) {
-	    break;
-	}
+    for (i = 0; i < objc; i++) {
+        objPtr = objv[i];
+        if ((objPtr->typePtr != &tclListType) || (objPtr->bytes != NULL)) {
+            break;
+        }
     }
     if (i == objc) {
-	Tcl_Obj **listv;
-	int listc;
+        Tcl_Obj **listv;
+        int listc;
 
-	objPtr = Tcl_NewListObj(0, NULL);
-	for (i = 0;  i < objc;  i++) {
-	    /*
+        objPtr = Tcl_NewListObj(0, NULL);
+        for (i = 0; i < objc; i++) {
+            /*
 	     * Tcl_ListObjAppendList could be used here, but this saves
 	     * us a bit of type checking (since we've already done it)
 	     * Use of INT_MAX tells us to always put the new stuff on
 	     * the end.  It will be set right in Tcl_ListObjReplace.
 	     */
-	    Tcl_ListObjGetElements(NULL, objv[i], &listc, &listv);
-	    Tcl_ListObjReplace(NULL, objPtr, INT_MAX, 0, listc, listv);
-	}
-	return objPtr;
+            Tcl_ListObjGetElements(NULL, objv[i], &listc, &listv);
+            Tcl_ListObjReplace(NULL, objPtr, INT_MAX, 0, listc, listv);
+        }
+        return objPtr;
     }
 
     allocSize = 0;
-    for (i = 0;  i < objc;  i++) {
-	objPtr = objv[i];
-	element = Tcl_GetStringFromObj(objPtr, &length);
-	if ((element != NULL) && (length > 0)) {
-	    allocSize += (length + 1);
-	}
+    for (i = 0; i < objc; i++) {
+        objPtr = objv[i];
+        element = Tcl_GetStringFromObj(objPtr, &length);
+        if ((element != NULL) && (length > 0)) {
+            allocSize += (length + 1);
+        }
     }
     if (allocSize == 0) {
-	allocSize = 1;		/* enough for the NULL byte at end */
+        allocSize = 1; /* enough for the NULL byte at end */
     }
 
     /*
@@ -1046,7 +1015,7 @@ Tcl_ConcatObj(int objc, Tcl_Obj *CONST objv[])
      * room for the terminating NULL byte.
      */
 
-    concatStr = (char *) ckalloc((unsigned) allocSize);
+    concatStr = (char *)ckalloc((unsigned)allocSize);
 
     /*
      * Now concatenate the elements. Clip white space off the front and back
@@ -1056,48 +1025,48 @@ Tcl_ConcatObj(int objc, Tcl_Obj *CONST objv[])
 
     finalSize = 0;
     if (objc == 0) {
-	*concatStr = '\0';
+        *concatStr = '\0';
     } else {
-	p = concatStr;
-        for (i = 0;  i < objc;  i++) {
-	    objPtr = objv[i];
-	    element = Tcl_GetStringFromObj(objPtr, &elemLength);
-	    while ((elemLength > 0) && (UCHAR(*element) < 127)
-		    && isspace(UCHAR(*element))) { /* INTL: ISO C space. */
-	         element++;
-		 elemLength--;
-	    }
+        p = concatStr;
+        for (i = 0; i < objc; i++) {
+            objPtr = objv[i];
+            element = Tcl_GetStringFromObj(objPtr, &elemLength);
+            while ((elemLength > 0) && (UCHAR(*element) < 127) &&
+                   isspace(UCHAR(*element))) { /* INTL: ISO C space. */
+                element++;
+                elemLength--;
+            }
 
-	    /*
+            /*
 	     * Trim trailing white space.  But, be careful not to trim
 	     * a space character if it is preceded by a backslash: in
 	     * this case it could be significant.
 	     */
 
-	    while ((elemLength > 0) && (UCHAR(element[elemLength-1]) < 127)
-		    && isspace(UCHAR(element[elemLength-1])) /* INTL: ISO C space. */
-		    && ((elemLength < 2) || (element[elemLength-2] != '\\'))) {
-		elemLength--;
-	    }
-	    if (elemLength == 0) {
-	         continue;	/* nothing left of this element */
-	    }
-	    memcpy((VOID *) p, (VOID *) element, (size_t) elemLength);
-	    p += elemLength;
-	    *p = ' ';
-	    p++;
-	    finalSize += (elemLength + 1);
+            while ((elemLength > 0) && (UCHAR(element[elemLength - 1]) < 127) &&
+                   isspace(UCHAR(element[elemLength - 1])) /* INTL: ISO C space. */
+                   && ((elemLength < 2) || (element[elemLength - 2] != '\\'))) {
+                elemLength--;
+            }
+            if (elemLength == 0) {
+                continue; /* nothing left of this element */
+            }
+            memcpy((VOID *)p, (VOID *)element, (size_t)elemLength);
+            p += elemLength;
+            *p = ' ';
+            p++;
+            finalSize += (elemLength + 1);
         }
         if (p != concatStr) {
-	    p[-1] = 0;
-	    finalSize -= 1;	/* we overwrote the final ' ' */
+            p[-1] = 0;
+            finalSize -= 1; /* we overwrote the final ' ' */
         } else {
-	    *p = 0;
+            *p = 0;
         }
     }
 
     TclNewObj(objPtr);
-    objPtr->bytes  = concatStr;
+    objPtr->bytes = concatStr;
     objPtr->length = finalSize;
     return objPtr;
 }
@@ -1121,8 +1090,7 @@ Tcl_ConcatObj(int objc, Tcl_Obj *CONST objv[])
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_StringMatch(CONST char * string, CONST char * pattern)
+int Tcl_StringMatch(CONST char *string, CONST char *pattern)
 {
     return Tcl_StringCaseMatch(string, pattern, 0);
 }
@@ -1147,207 +1115,203 @@ Tcl_StringMatch(CONST char * string, CONST char * pattern)
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_StringCaseMatch(CONST char * string, CONST char * pattern, int nocase)
+int Tcl_StringCaseMatch(CONST char *string, CONST char *pattern, int nocase)
 {
     int p, charLen;
     CONST char *pstart = pattern;
     Tcl_UniChar ch1, ch2;
 
     while (1) {
-	p = *pattern;
+        p = *pattern;
 
-	/*
+        /*
 	 * See if we're at the end of both the pattern and the string.  If
 	 * so, we succeeded.  If we're at the end of the pattern but not at
 	 * the end of the string, we failed.
 	 */
 
-	if (p == '\0') {
-	    return (*string == '\0');
-	}
-	if ((*string == '\0') && (p != '*')) {
-	    return 0;
-	}
+        if (p == '\0') {
+            return (*string == '\0');
+        }
+        if ((*string == '\0') && (p != '*')) {
+            return 0;
+        }
 
-	/*
+        /*
 	 * Check for a "*" as the next pattern character.  It matches
 	 * any substring.  We handle this by calling ourselves
 	 * recursively for each postfix of string, until either we
 	 * match or we reach the end of the string.
 	 */
 
-	if (p == '*') {
-	    /*
+        if (p == '*') {
+            /*
 	     * Skip all successive *'s in the pattern
 	     */
-	    while (*(++pattern) == '*') {}
-	    p = *pattern;
-	    if (p == '\0') {
-		return 1;
-	    }
-	    /*
+            while (*(++pattern) == '*') {
+            }
+            p = *pattern;
+            if (p == '\0') {
+                return 1;
+            }
+            /*
 	     * This is a special case optimization for single-byte utf.
 	     */
-	    if (UCHAR(*pattern) < 0x80) {
-		ch2 = (Tcl_UniChar)
-		    (nocase ? tolower(UCHAR(*pattern)) : UCHAR(*pattern));
-	    } else {
-		Tcl_UtfToUniChar(pattern, &ch2);
-		if (nocase) {
-		    ch2 = Tcl_UniCharToLower(ch2);
-		}
-	    }
-	    while (1) {
-		/*
+            if (UCHAR(*pattern) < 0x80) {
+                ch2 = (Tcl_UniChar)(nocase ? tolower(UCHAR(*pattern)) : UCHAR(*pattern));
+            } else {
+                Tcl_UtfToUniChar(pattern, &ch2);
+                if (nocase) {
+                    ch2 = Tcl_UniCharToLower(ch2);
+                }
+            }
+            while (1) {
+                /*
 		 * Optimization for matching - cruise through the string
 		 * quickly if the next char in the pattern isn't a special
 		 * character
 		 */
-		if ((p != '[') && (p != '?') && (p != '\\')) {
-		    if (nocase) {
-			while (*string) {
-			    charLen = TclUtfToUniChar(string, &ch1);
-			    if (ch2==ch1 || ch2==Tcl_UniCharToLower(ch1)) {
-				break;
-			    }
-			    string += charLen;
-			}
-		    } else {
-			/*
+                if ((p != '[') && (p != '?') && (p != '\\')) {
+                    if (nocase) {
+                        while (*string) {
+                            charLen = TclUtfToUniChar(string, &ch1);
+                            if (ch2 == ch1 || ch2 == Tcl_UniCharToLower(ch1)) {
+                                break;
+                            }
+                            string += charLen;
+                        }
+                    } else {
+                        /*
 			 * There's no point in trying to make this code
 			 * shorter, as the number of bytes you want to
 			 * compare each time is non-constant.
 			 */
-			while (*string) {
-			    charLen = TclUtfToUniChar(string, &ch1);
-			    if (ch2 == ch1) {
-				break;
-			    }
-			    string += charLen;
-			}
-		    }
-		}
-		if (Tcl_StringCaseMatch(string, pattern, nocase)) {
-		    return 1;
-		}
-		if (*string == '\0') {
-		    return 0;
-		}
-		string += TclUtfToUniChar(string, &ch1);
-	    }
-	}
+                        while (*string) {
+                            charLen = TclUtfToUniChar(string, &ch1);
+                            if (ch2 == ch1) {
+                                break;
+                            }
+                            string += charLen;
+                        }
+                    }
+                }
+                if (Tcl_StringCaseMatch(string, pattern, nocase)) {
+                    return 1;
+                }
+                if (*string == '\0') {
+                    return 0;
+                }
+                string += TclUtfToUniChar(string, &ch1);
+            }
+        }
 
-	/*
+        /*
 	 * Check for a "?" as the next pattern character.  It matches
 	 * any single character.
 	 */
 
-	if (p == '?') {
-	    pattern++;
-	    string += TclUtfToUniChar(string, &ch1);
-	    continue;
-	}
+        if (p == '?') {
+            pattern++;
+            string += TclUtfToUniChar(string, &ch1);
+            continue;
+        }
 
-	/*
+        /*
 	 * Check for a "[" as the next pattern character.  It is followed
 	 * by a list of characters that are acceptable, or by a range
 	 * (two characters separated by "-").
 	 */
 
-	if (p == '[') {
-	    Tcl_UniChar startChar, endChar;
+        if (p == '[') {
+            Tcl_UniChar startChar, endChar;
 
-	    pattern++;
-	    if (UCHAR(*string) < 0x80) {
-		ch1 = (Tcl_UniChar)
-		    (nocase ? tolower(UCHAR(*string)) : UCHAR(*string));
-		string++;
-	    } else {
-		string += Tcl_UtfToUniChar(string, &ch1);
-		if (nocase) {
-		    ch1 = Tcl_UniCharToLower(ch1);
-		}
-	    }
-	    while (1) {
-		if ((*pattern == ']') || (*pattern == '\0')) {
-		    return 0;
-		}
-		if (UCHAR(*pattern) < 0x80) {
-		    startChar = (Tcl_UniChar)
-			(nocase ? tolower(UCHAR(*pattern)) : UCHAR(*pattern));
-		    pattern++;
-		} else {
-		    pattern += Tcl_UtfToUniChar(pattern, &startChar);
-		    if (nocase) {
-			startChar = Tcl_UniCharToLower(startChar);
-		    }
-		}
-		if (*pattern == '-') {
-		    pattern++;
-		    if (*pattern == '\0') {
-			return 0;
-		    }
-		    if (UCHAR(*pattern) < 0x80) {
-			endChar = (Tcl_UniChar)
-			    (nocase ? tolower(UCHAR(*pattern))
-				    : UCHAR(*pattern));
-			pattern++;
-		    } else {
-			pattern += Tcl_UtfToUniChar(pattern, &endChar);
-			if (nocase) {
-			    endChar = Tcl_UniCharToLower(endChar);
-			}
-		    }
-		    if (((startChar <= ch1) && (ch1 <= endChar))
-			    || ((endChar <= ch1) && (ch1 <= startChar))) {
-			/*
+            pattern++;
+            if (UCHAR(*string) < 0x80) {
+                ch1 = (Tcl_UniChar)(nocase ? tolower(UCHAR(*string)) : UCHAR(*string));
+                string++;
+            } else {
+                string += Tcl_UtfToUniChar(string, &ch1);
+                if (nocase) {
+                    ch1 = Tcl_UniCharToLower(ch1);
+                }
+            }
+            while (1) {
+                if ((*pattern == ']') || (*pattern == '\0')) {
+                    return 0;
+                }
+                if (UCHAR(*pattern) < 0x80) {
+                    startChar = (Tcl_UniChar)(nocase ? tolower(UCHAR(*pattern)) : UCHAR(*pattern));
+                    pattern++;
+                } else {
+                    pattern += Tcl_UtfToUniChar(pattern, &startChar);
+                    if (nocase) {
+                        startChar = Tcl_UniCharToLower(startChar);
+                    }
+                }
+                if (*pattern == '-') {
+                    pattern++;
+                    if (*pattern == '\0') {
+                        return 0;
+                    }
+                    if (UCHAR(*pattern) < 0x80) {
+                        endChar =
+                            (Tcl_UniChar)(nocase ? tolower(UCHAR(*pattern)) : UCHAR(*pattern));
+                        pattern++;
+                    } else {
+                        pattern += Tcl_UtfToUniChar(pattern, &endChar);
+                        if (nocase) {
+                            endChar = Tcl_UniCharToLower(endChar);
+                        }
+                    }
+                    if (((startChar <= ch1) && (ch1 <= endChar)) ||
+                        ((endChar <= ch1) && (ch1 <= startChar))) {
+                        /*
 			 * Matches ranges of form [a-z] or [z-a].
 			 */
 
-			break;
-		    }
-		} else if (startChar == ch1) {
-		    break;
-		}
-	    }
-	    while (*pattern != ']') {
-		if (*pattern == '\0') {
-		    pattern = Tcl_UtfPrev(pattern, pstart);
-		    break;
-		}
-		pattern++;
-	    }
-	    pattern++;
-	    continue;
-	}
+                        break;
+                    }
+                } else if (startChar == ch1) {
+                    break;
+                }
+            }
+            while (*pattern != ']') {
+                if (*pattern == '\0') {
+                    pattern = Tcl_UtfPrev(pattern, pstart);
+                    break;
+                }
+                pattern++;
+            }
+            pattern++;
+            continue;
+        }
 
-	/*
+        /*
 	 * If the next pattern character is '\', just strip off the '\'
 	 * so we do exact matching on the character that follows.
 	 */
 
-	if (p == '\\') {
-	    pattern++;
-	    if (*pattern == '\0') {
-		return 0;
-	    }
-	}
+        if (p == '\\') {
+            pattern++;
+            if (*pattern == '\0') {
+                return 0;
+            }
+        }
 
-	/*
+        /*
 	 * There's no special character.  Just make sure that the next
 	 * bytes of each string match.
 	 */
 
-	string  += TclUtfToUniChar(string, &ch1);
-	pattern += TclUtfToUniChar(pattern, &ch2);
-	if (nocase) {
-	    if (Tcl_UniCharToLower(ch1) != Tcl_UniCharToLower(ch2)) {
-		return 0;
-	    }
-	} else if (ch1 != ch2) {
-	    return 0;
-	}
+        string += TclUtfToUniChar(string, &ch1);
+        pattern += TclUtfToUniChar(pattern, &ch2);
+        if (nocase) {
+            if (Tcl_UniCharToLower(ch1) != Tcl_UniCharToLower(ch2)) {
+                return 0;
+            }
+        } else if (ch1 != ch2) {
+            return 0;
+        }
     }
 }
 
@@ -1369,8 +1333,7 @@ Tcl_StringCaseMatch(CONST char * string, CONST char * pattern, int nocase)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_DStringInit(Tcl_DString * dsPtr)
+void Tcl_DStringInit(Tcl_DString *dsPtr)
 {
     dsPtr->string = dsPtr->staticSpace;
     dsPtr->length = 0;
@@ -1396,15 +1359,14 @@ Tcl_DStringInit(Tcl_DString * dsPtr)
  *----------------------------------------------------------------------
  */
 
-char *
-Tcl_DStringAppend(Tcl_DString * dsPtr, CONST char * string, int length)
+char *Tcl_DStringAppend(Tcl_DString *dsPtr, CONST char *string, int length)
 {
     int newSize;
     char *dst;
     CONST char *end;
 
     if (length < 0) {
-	length = strlen(string);
+        length = strlen(string);
     }
     newSize = length + dsPtr->length;
 
@@ -1415,18 +1377,16 @@ Tcl_DStringAppend(Tcl_DString * dsPtr, CONST char * string, int length)
      */
 
     if (newSize >= dsPtr->spaceAvl) {
-	dsPtr->spaceAvl = newSize * 2;
-	if (dsPtr->string == dsPtr->staticSpace) {
-	    char *newString;
+        dsPtr->spaceAvl = newSize * 2;
+        if (dsPtr->string == dsPtr->staticSpace) {
+            char *newString;
 
-	    newString = (char *) ckalloc((unsigned) dsPtr->spaceAvl);
-	    memcpy((VOID *) newString, (VOID *) dsPtr->string,
-		    (size_t) dsPtr->length);
-	    dsPtr->string = newString;
-	} else {
-	    dsPtr->string = (char *) ckrealloc((VOID *) dsPtr->string,
-		    (size_t) dsPtr->spaceAvl);
-	}
+            newString = (char *)ckalloc((unsigned)dsPtr->spaceAvl);
+            memcpy((VOID *)newString, (VOID *)dsPtr->string, (size_t)dsPtr->length);
+            dsPtr->string = newString;
+        } else {
+            dsPtr->string = (char *)ckrealloc((VOID *)dsPtr->string, (size_t)dsPtr->spaceAvl);
+        }
     }
 
     /*
@@ -1434,9 +1394,9 @@ Tcl_DStringAppend(Tcl_DString * dsPtr, CONST char * string, int length)
      * one.
      */
 
-    for (dst = dsPtr->string + dsPtr->length, end = string+length;
-	    string < end; string++, dst++) {
-	*dst = *string;
+    for (dst = dsPtr->string + dsPtr->length, end = string + length; string < end;
+         string++, dst++) {
+        *dst = *string;
     }
     *dst = '\0';
     dsPtr->length += length;
@@ -1461,15 +1421,13 @@ Tcl_DStringAppend(Tcl_DString * dsPtr, CONST char * string, int length)
  *----------------------------------------------------------------------
  */
 
-char *
-Tcl_DStringAppendElement(Tcl_DString * dsPtr, CONST char * string)
+char *Tcl_DStringAppendElement(Tcl_DString *dsPtr, CONST char *string)
 {
     int newSize, flags, strSize;
     char *dst;
 
     strSize = ((string == NULL) ? 0 : strlen(string));
-    newSize = Tcl_ScanCountedElement(string, strSize, &flags)
-	+ dsPtr->length + 1;
+    newSize = Tcl_ScanCountedElement(string, strSize, &flags) + dsPtr->length + 1;
 
     /*
      * Allocate a larger buffer for the string if the current one isn't
@@ -1481,18 +1439,16 @@ Tcl_DStringAppendElement(Tcl_DString * dsPtr, CONST char * string)
      */
 
     if (newSize >= dsPtr->spaceAvl) {
-	dsPtr->spaceAvl = newSize * 2;
-	if (dsPtr->string == dsPtr->staticSpace) {
-	    char *newString;
+        dsPtr->spaceAvl = newSize * 2;
+        if (dsPtr->string == dsPtr->staticSpace) {
+            char *newString;
 
-	    newString = (char *) ckalloc((unsigned) dsPtr->spaceAvl);
-	    memcpy((VOID *) newString, (VOID *) dsPtr->string,
-		    (size_t) dsPtr->length);
-	    dsPtr->string = newString;
-	} else {
-	    dsPtr->string = (char *) ckrealloc((VOID *) dsPtr->string,
-		    (size_t) dsPtr->spaceAvl);
-	}
+            newString = (char *)ckalloc((unsigned)dsPtr->spaceAvl);
+            memcpy((VOID *)newString, (VOID *)dsPtr->string, (size_t)dsPtr->length);
+            dsPtr->string = newString;
+        } else {
+            dsPtr->string = (char *)ckrealloc((VOID *)dsPtr->string, (size_t)dsPtr->spaceAvl);
+        }
     }
 
     /*
@@ -1502,9 +1458,9 @@ Tcl_DStringAppendElement(Tcl_DString * dsPtr, CONST char * string)
 
     dst = dsPtr->string + dsPtr->length;
     if (TclNeedSpace(dsPtr->string, dst)) {
-	*dst = ' ';
-	dst++;
-	dsPtr->length++;
+        *dst = ' ';
+        dst++;
+        dsPtr->length++;
     }
     dsPtr->length += Tcl_ConvertCountedElement(string, strSize, dst, flags);
     return dsPtr->string;
@@ -1530,16 +1486,15 @@ Tcl_DStringAppendElement(Tcl_DString * dsPtr, CONST char * string)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_DStringSetLength(Tcl_DString * dsPtr, int length)
+void Tcl_DStringSetLength(Tcl_DString *dsPtr, int length)
 {
     int newsize;
 
     if (length < 0) {
-	length = 0;
+        length = 0;
     }
     if (length >= dsPtr->spaceAvl) {
-	/*
+        /*
 	 * There are two interesting cases here.  In the first case, the user
 	 * may be trying to allocate a large buffer of a specific size.  It
 	 * would be wasteful to overallocate that buffer, so we just allocate
@@ -1551,23 +1506,21 @@ Tcl_DStringSetLength(Tcl_DString * dsPtr, int length)
 	 * but it should be close enough.
 	 */
 
-	newsize = dsPtr->spaceAvl * 2;
-	if (length < newsize) {
-	    dsPtr->spaceAvl = newsize;
-	} else {
-	    dsPtr->spaceAvl = length + 1;
-	}
-	if (dsPtr->string == dsPtr->staticSpace) {
-	    char *newString;
+        newsize = dsPtr->spaceAvl * 2;
+        if (length < newsize) {
+            dsPtr->spaceAvl = newsize;
+        } else {
+            dsPtr->spaceAvl = length + 1;
+        }
+        if (dsPtr->string == dsPtr->staticSpace) {
+            char *newString;
 
-	    newString = (char *) ckalloc((unsigned) dsPtr->spaceAvl);
-	    memcpy((VOID *) newString, (VOID *) dsPtr->string,
-		    (size_t) dsPtr->length);
-	    dsPtr->string = newString;
-	} else {
-	    dsPtr->string = (char *) ckrealloc((VOID *) dsPtr->string,
-		    (size_t) dsPtr->spaceAvl);
-	}
+            newString = (char *)ckalloc((unsigned)dsPtr->spaceAvl);
+            memcpy((VOID *)newString, (VOID *)dsPtr->string, (size_t)dsPtr->length);
+            dsPtr->string = newString;
+        } else {
+            dsPtr->string = (char *)ckrealloc((VOID *)dsPtr->string, (size_t)dsPtr->spaceAvl);
+        }
     }
     dsPtr->length = length;
     dsPtr->string[length] = 0;
@@ -1590,11 +1543,10 @@ Tcl_DStringSetLength(Tcl_DString * dsPtr, int length)
  *
  *---------------------------------------------------------------------- */
 
-void
-Tcl_DStringFree(Tcl_DString * dsPtr)
+void Tcl_DStringFree(Tcl_DString *dsPtr)
 {
     if (dsPtr->string != dsPtr->staticSpace) {
-	ckfree(dsPtr->string);
+        ckfree(dsPtr->string);
     }
     dsPtr->string = dsPtr->staticSpace;
     dsPtr->length = 0;
@@ -1622,19 +1574,18 @@ Tcl_DStringFree(Tcl_DString * dsPtr)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_DStringResult(Tcl_Interp * interp, Tcl_DString * dsPtr)
+void Tcl_DStringResult(Tcl_Interp *interp, Tcl_DString *dsPtr)
 {
     Tcl_ResetResult(interp);
 
     if (dsPtr->string != dsPtr->staticSpace) {
-	interp->result = dsPtr->string;
-	interp->freeProc = TCL_DYNAMIC;
+        interp->result = dsPtr->string;
+        interp->freeProc = TCL_DYNAMIC;
     } else if (dsPtr->length < TCL_RESULT_SIZE) {
-	interp->result = ((Interp *) interp)->resultSpace;
-	strcpy(interp->result, dsPtr->string);
+        interp->result = ((Interp *)interp)->resultSpace;
+        strcpy(interp->result, dsPtr->string);
     } else {
-	Tcl_SetResult(interp, dsPtr->string, TCL_VOLATILE);
+        Tcl_SetResult(interp, dsPtr->string, TCL_VOLATILE);
     }
 
     dsPtr->string = dsPtr->staticSpace;
@@ -1663,13 +1614,12 @@ Tcl_DStringResult(Tcl_Interp * interp, Tcl_DString * dsPtr)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_DStringGetResult(Tcl_Interp * interp, Tcl_DString * dsPtr)
+void Tcl_DStringGetResult(Tcl_Interp *interp, Tcl_DString *dsPtr)
 {
-    Interp *iPtr = (Interp *) interp;
+    Interp *iPtr = (Interp *)interp;
 
     if (dsPtr->string != dsPtr->staticSpace) {
-	ckfree(dsPtr->string);
+        ckfree(dsPtr->string);
     }
 
     /*
@@ -1678,31 +1628,30 @@ Tcl_DStringGetResult(Tcl_Interp * interp, Tcl_DString * dsPtr)
      */
 
     if (*(iPtr->result) == 0) {
-	Tcl_SetResult(interp, TclGetString(Tcl_GetObjResult(interp)),
-	        TCL_VOLATILE);
+        Tcl_SetResult(interp, TclGetString(Tcl_GetObjResult(interp)), TCL_VOLATILE);
     }
 
     dsPtr->length = strlen(iPtr->result);
     if (iPtr->freeProc != NULL) {
-	if (iPtr->freeProc == TCL_DYNAMIC) {
-	    dsPtr->string = iPtr->result;
-	    dsPtr->spaceAvl = dsPtr->length+1;
-	} else {
-	    dsPtr->string = (char *) ckalloc((unsigned) (dsPtr->length+1));
-	    strcpy(dsPtr->string, iPtr->result);
-	    (*iPtr->freeProc)(iPtr->result);
-	}
-	dsPtr->spaceAvl = dsPtr->length+1;
-	iPtr->freeProc = NULL;
+        if (iPtr->freeProc == TCL_DYNAMIC) {
+            dsPtr->string = iPtr->result;
+            dsPtr->spaceAvl = dsPtr->length + 1;
+        } else {
+            dsPtr->string = (char *)ckalloc((unsigned)(dsPtr->length + 1));
+            strcpy(dsPtr->string, iPtr->result);
+            (*iPtr->freeProc)(iPtr->result);
+        }
+        dsPtr->spaceAvl = dsPtr->length + 1;
+        iPtr->freeProc = NULL;
     } else {
-	if (dsPtr->length < TCL_DSTRING_STATIC_SIZE) {
-	    dsPtr->string = dsPtr->staticSpace;
-	    dsPtr->spaceAvl = TCL_DSTRING_STATIC_SIZE;
-	} else {
-	    dsPtr->string = (char *) ckalloc((unsigned) (dsPtr->length + 1));
-	    dsPtr->spaceAvl = dsPtr->length + 1;
-	}
-	strcpy(dsPtr->string, iPtr->result);
+        if (dsPtr->length < TCL_DSTRING_STATIC_SIZE) {
+            dsPtr->string = dsPtr->staticSpace;
+            dsPtr->spaceAvl = TCL_DSTRING_STATIC_SIZE;
+        } else {
+            dsPtr->string = (char *)ckalloc((unsigned)(dsPtr->length + 1));
+            dsPtr->spaceAvl = dsPtr->length + 1;
+        }
+        strcpy(dsPtr->string, iPtr->result);
     }
 
     iPtr->result = iPtr->resultSpace;
@@ -1727,13 +1676,12 @@ Tcl_DStringGetResult(Tcl_Interp * interp, Tcl_DString * dsPtr)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_DStringStartSublist(Tcl_DString * dsPtr)
+void Tcl_DStringStartSublist(Tcl_DString *dsPtr)
 {
     if (TclNeedSpace(dsPtr->string, dsPtr->string + dsPtr->length)) {
-	Tcl_DStringAppend(dsPtr, " {", -1);
+        Tcl_DStringAppend(dsPtr, " {", -1);
     } else {
-	Tcl_DStringAppend(dsPtr, "{", -1);
+        Tcl_DStringAppend(dsPtr, "{", -1);
     }
 }
 
@@ -1756,8 +1704,7 @@ Tcl_DStringStartSublist(Tcl_DString * dsPtr)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_DStringEndSublist(Tcl_DString * dsPtr)
+void Tcl_DStringEndSublist(Tcl_DString *dsPtr)
 {
     Tcl_DStringAppend(dsPtr, "}", -1);
 }
@@ -1782,8 +1729,7 @@ Tcl_DStringEndSublist(Tcl_DString * dsPtr)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_PrintDouble(Tcl_Interp * interp, double value, char * dst)
+void Tcl_PrintDouble(Tcl_Interp *interp, double value, char *dst)
 {
     char *p, c;
     Tcl_UniChar ch;
@@ -1799,16 +1745,16 @@ Tcl_PrintDouble(Tcl_Interp * interp, double value, char * dst)
      * Check for ASCII specifically to speed up the function.
      */
 
-    for (p = dst; *p != 0; ) {
-	if (UCHAR(*p) < 0x80) {
-	    c = *p++;
-	} else {
-	    p += Tcl_UtfToUniChar(p, &ch);
-	    c = UCHAR(ch);
-	}
-	if ((c == '.') || isalpha(UCHAR(c))) {	/* INTL: ISO only. */
-	    return;
-	}
+    for (p = dst; *p != 0;) {
+        if (UCHAR(*p) < 0x80) {
+            c = *p++;
+        } else {
+            p += Tcl_UtfToUniChar(p, &ch);
+            c = UCHAR(ch);
+        }
+        if ((c == '.') || isalpha(UCHAR(c))) { /* INTL: ISO only. */
+            return;
+        }
     }
     p[0] = '.';
     p[1] = '0';
@@ -1835,9 +1781,9 @@ Tcl_PrintDouble(Tcl_Interp * interp, double value, char * dst)
  *----------------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-char *
-TclPrecTraceProc(ClientData clientData, Tcl_Interp * interp, CONST char * name1, CONST char * name2, int flags)
+/* ARGSUSED */
+char *TclPrecTraceProc(ClientData clientData, Tcl_Interp *interp, CONST char *name1,
+                       CONST char *name2, int flags)
 {
     CONST char *value;
     char *end;
@@ -1848,12 +1794,12 @@ TclPrecTraceProc(ClientData clientData, Tcl_Interp * interp, CONST char * name1,
      */
 
     if (flags & TCL_TRACE_UNSETS) {
-	if ((flags & TCL_TRACE_DESTROYED) && !(flags & TCL_INTERP_DESTROYED)) {
-	    Tcl_TraceVar2(interp, name1, name2,
-		    TCL_GLOBAL_ONLY|TCL_TRACE_READS|TCL_TRACE_WRITES
-		    |TCL_TRACE_UNSETS, TclPrecTraceProc, clientData);
-	}
-	return (char *) NULL;
+        if ((flags & TCL_TRACE_DESTROYED) && !(flags & TCL_INTERP_DESTROYED)) {
+            Tcl_TraceVar2(interp, name1, name2,
+                          TCL_GLOBAL_ONLY | TCL_TRACE_READS | TCL_TRACE_WRITES | TCL_TRACE_UNSETS,
+                          TclPrecTraceProc, clientData);
+        }
+        return (char *)NULL;
     }
 
     /*
@@ -1866,10 +1812,9 @@ TclPrecTraceProc(ClientData clientData, Tcl_Interp * interp, CONST char * name1,
     Tcl_MutexLock(&precisionMutex);
 
     if (flags & TCL_TRACE_READS) {
-	Tcl_SetVar2(interp, name1, name2, precisionString,
-		flags & TCL_GLOBAL_ONLY);
-	Tcl_MutexUnlock(&precisionMutex);
-	return (char *) NULL;
+        Tcl_SetVar2(interp, name1, name2, precisionString, flags & TCL_GLOBAL_ONLY);
+        Tcl_MutexUnlock(&precisionMutex);
+        return (char *)NULL;
     }
 
     /*
@@ -1880,27 +1825,24 @@ TclPrecTraceProc(ClientData clientData, Tcl_Interp * interp, CONST char * name1,
      */
 
     if (Tcl_IsSafe(interp)) {
-	Tcl_SetVar2(interp, name1, name2, precisionString,
-		flags & TCL_GLOBAL_ONLY);
-	Tcl_MutexUnlock(&precisionMutex);
-	return "can't modify precision from a safe interpreter";
+        Tcl_SetVar2(interp, name1, name2, precisionString, flags & TCL_GLOBAL_ONLY);
+        Tcl_MutexUnlock(&precisionMutex);
+        return "can't modify precision from a safe interpreter";
     }
     value = Tcl_GetVar2(interp, name1, name2, flags & TCL_GLOBAL_ONLY);
     if (value == NULL) {
-	value = "";
+        value = "";
     }
     prec = strtoul(value, &end, 10);
-    if ((prec <= 0) || (prec > TCL_MAX_PREC) || (prec > 100) ||
-	    (end == value) || (*end != 0)) {
-	Tcl_SetVar2(interp, name1, name2, precisionString,
-		flags & TCL_GLOBAL_ONLY);
-	Tcl_MutexUnlock(&precisionMutex);
-	return "improper value for precision";
+    if ((prec <= 0) || (prec > TCL_MAX_PREC) || (prec > 100) || (end == value) || (*end != 0)) {
+        Tcl_SetVar2(interp, name1, name2, precisionString, flags & TCL_GLOBAL_ONLY);
+        Tcl_MutexUnlock(&precisionMutex);
+        return "improper value for precision";
     }
     TclFormatInt(precisionString, prec);
     sprintf(precisionFormat, "%%.%dg", prec);
     Tcl_MutexUnlock(&precisionMutex);
-    return (char *) NULL;
+    return (char *)NULL;
 }
 
 /*
@@ -1921,15 +1863,14 @@ TclPrecTraceProc(ClientData clientData, Tcl_Interp * interp, CONST char * name1,
  *----------------------------------------------------------------------
  */
 
-int
-TclNeedSpace(CONST char * start, CONST char * end)
+int TclNeedSpace(CONST char *start, CONST char *end)
 {
     /*
      * A space is needed unless either
      * (a) we're at the start of the string, or
      */
     if (end == start) {
-	return 0;
+        return 0;
     }
 
     /*
@@ -1941,10 +1882,10 @@ TclNeedSpace(CONST char * start, CONST char * end)
 
     end = Tcl_UtfPrev(end, start);
     while (*end == '{') {
-	if (end == start) {
-	    return 0;
-	}
-	end = Tcl_UtfPrev(end, start);
+        if (end == start) {
+            return 0;
+        }
+        end = Tcl_UtfPrev(end, start);
     }
 
     /*
@@ -1962,7 +1903,7 @@ TclNeedSpace(CONST char * start, CONST char * end)
      */
 
     if (*end > 0x20) {
-	/*
+        /*
 	 * Performance tweak.  All ASCII spaces are <= 0x20. So get
 	 * a quick answer for most characters before comparing against
 	 * all spaces in the switch below.
@@ -1970,18 +1911,18 @@ TclNeedSpace(CONST char * start, CONST char * end)
 	 * NOTE: Remove this if other Unicode spaces ever get accepted
 	 * as list-element separators.
 	 */
-	return 1;
+        return 1;
     }
     switch (*end) {
-	case ' ':
-        case '\t':
-        case '\n':
-        case '\r':
-        case '\v':
-        case '\f':
-	    if ((end == start) || (end[-1] != '\\')) {
-		return 0;
-	    }
+    case ' ':
+    case '\t':
+    case '\n':
+    case '\r':
+    case '\v':
+    case '\f':
+        if ((end == start) || (end[-1] != '\\')) {
+            return 0;
+        }
     }
     return 1;
 }
@@ -2009,8 +1950,7 @@ TclNeedSpace(CONST char * start, CONST char * end)
  *----------------------------------------------------------------------
  */
 
-int
-TclFormatInt(char * buffer, long n)
+int TclFormatInt(char *buffer, long n)
 {
     long intVal;
     int i;
@@ -2022,9 +1962,9 @@ TclFormatInt(char * buffer, long n)
      */
 
     if (n == 0) {
-	buffer[0] = '0';
-	buffer[1] = 0;
-	return 1;
+        buffer[0] = '0';
+        buffer[1] = 0;
+        return 1;
     }
 
     /*
@@ -2034,25 +1974,25 @@ TclFormatInt(char * buffer, long n)
      */
 
     if (n == -n) {
-	sprintf(buffer, "%ld", n);
-	return strlen(buffer);
+        sprintf(buffer, "%ld", n);
+        return strlen(buffer);
     }
 
     /*
      * Generate the characters of the result backwards in the buffer.
      */
 
-    intVal = (n < 0? -n : n);
+    intVal = (n < 0 ? -n : n);
     i = 0;
     buffer[0] = '\0';
     do {
-	i++;
-	buffer[i] = digits[intVal % 10];
-	intVal = intVal/10;
+        i++;
+        buffer[i] = digits[intVal % 10];
+        intVal = intVal / 10;
     } while (intVal > 0);
     if (n < 0) {
-	i++;
-	buffer[i] = '-';
+        i++;
+        buffer[i] = '-';
     }
     numFormatted = i;
 
@@ -2060,10 +2000,10 @@ TclFormatInt(char * buffer, long n)
      * Now reverse the characters.
      */
 
-    for (j = 0;  j < i;  j++, i--) {
-	char tmp = buffer[i];
-	buffer[i] = buffer[j];
-	buffer[j] = tmp;
+    for (j = 0; j < i; j++, i--) {
+        char tmp = buffer[i];
+        buffer[i] = buffer[j];
+        buffer[j] = tmp;
     }
     return numFormatted;
 }
@@ -2089,28 +2029,29 @@ TclFormatInt(char * buffer, long n)
  *----------------------------------------------------------------------
  */
 
-int
-TclLooksLikeInt(register CONST char * bytes, int length)
+int TclLooksLikeInt(register CONST char *bytes, int length)
 {
     register CONST char *p;
 
     if ((bytes == NULL) && (length > 0)) {
-	Tcl_Panic("TclLooksLikeInt: cannot scan %d bytes from NULL", length);
+        Tcl_Panic("TclLooksLikeInt: cannot scan %d bytes from NULL", length);
     }
 
     if (length < 0) {
-        length = (bytes? strlen(bytes) : 0);
+        length = (bytes ? strlen(bytes) : 0);
     }
 
     p = bytes;
     while (length && isspace(UCHAR(*p))) { /* INTL: ISO space. */
-	length--; p++;
+        length--;
+        p++;
     }
     if (length == 0) {
         return 0;
     }
     if ((*p == '+') || (*p == '-')) {
-        p++; length--;
+        p++;
+        length--;
     }
 
     return (0 != TclParseInteger(p, length));
@@ -2142,8 +2083,7 @@ TclLooksLikeInt(register CONST char * bytes, int length)
  *----------------------------------------------------------------------
  */
 
-int
-TclGetIntForIndex(Tcl_Interp * interp, Tcl_Obj * objPtr, int endValue, int * indexPtr)
+int TclGetIntForIndex(Tcl_Interp *interp, Tcl_Obj *objPtr, int endValue, int *indexPtr)
 {
     char *bytes;
     int offset;
@@ -2154,8 +2094,8 @@ TclGetIntForIndex(Tcl_Interp * interp, Tcl_Obj * objPtr, int endValue, int * ind
      */
 
     if (objPtr->typePtr == &tclIntType) {
-	*indexPtr = (int)objPtr->internalRep.longValue;
-	return TCL_OK;
+        *indexPtr = (int)objPtr->internalRep.longValue;
+        return TCL_OK;
     }
 
     /*
@@ -2163,64 +2103,61 @@ TclGetIntForIndex(Tcl_Interp * interp, Tcl_Obj * objPtr, int endValue, int * ind
      * for an integer, use it. [Bug #526717]
      */
     if (objPtr->typePtr == &tclWideIntType) {
-	TclGetWide(wideOffset,objPtr);
-	if (wideOffset >= Tcl_LongAsWide(INT_MIN)
-	    && wideOffset <= Tcl_LongAsWide(INT_MAX)) {
-	    *indexPtr = (int) Tcl_WideAsLong(wideOffset);
-	    return TCL_OK;
-	}
+        TclGetWide(wideOffset, objPtr);
+        if (wideOffset >= Tcl_LongAsWide(INT_MIN) && wideOffset <= Tcl_LongAsWide(INT_MAX)) {
+            *indexPtr = (int)Tcl_WideAsLong(wideOffset);
+            return TCL_OK;
+        }
     }
 
     if (SetEndOffsetFromAny(NULL, objPtr) == TCL_OK) {
-	/*
+        /*
 	 * If the object is already an offset from the end of the
 	 * list, or can be converted to one, use it.
 	 */
 
-	*indexPtr = endValue + objPtr->internalRep.longValue;
+        *indexPtr = endValue + objPtr->internalRep.longValue;
 
     } else if (Tcl_GetWideIntFromObj(NULL, objPtr, &wideOffset) == TCL_OK) {
-	/*
+        /*
 	 * If the object can be converted to a wide integer, use
 	 * that. [Bug #526717]
 	 */
 
-	offset = (int) Tcl_WideAsLong(wideOffset);
-	if (Tcl_LongAsWide(offset) == wideOffset) {
-	    /*
+        offset = (int)Tcl_WideAsLong(wideOffset);
+        if (Tcl_LongAsWide(offset) == wideOffset) {
+            /*
 	     * But it is representable as a narrow integer, so we
 	     * prefer that (so preserving old behaviour in the
 	     * majority of cases.)
 	     */
-	    objPtr->typePtr = &tclIntType;
-	    objPtr->internalRep.longValue = offset;
-	}
-	*indexPtr = offset;
+            objPtr->typePtr = &tclIntType;
+            objPtr->internalRep.longValue = offset;
+        }
+        *indexPtr = offset;
 
     } else {
-	/*
+        /*
 	 * Report a parse error.
 	 */
 
-	if (interp != NULL) {
-	    bytes = Tcl_GetString(objPtr);
-	    /*
+        if (interp != NULL) {
+            bytes = Tcl_GetString(objPtr);
+            /*
 	     * The result might not be empty; this resets it which
 	     * should be both a cheap operation, and of little problem
 	     * because this is an error-generation path anyway.
 	     */
-	    Tcl_ResetResult(interp);
-	    Tcl_AppendStringsToObj(Tcl_GetObjResult(interp),
-				   "bad index \"", bytes,
-				   "\": must be integer or end?-integer?",
-				   (char *) NULL);
-	    if (!strncmp(bytes, "end-", 3)) {
-		bytes += 3;
-	    }
-	    TclCheckBadOctal(interp, bytes);
-	}
+            Tcl_ResetResult(interp);
+            Tcl_AppendStringsToObj(Tcl_GetObjResult(interp), "bad index \"", bytes,
+                                   "\": must be integer or end?-integer?", (char *)NULL);
+            if (!strncmp(bytes, "end-", 3)) {
+                bytes += 3;
+            }
+            TclCheckBadOctal(interp, bytes);
+        }
 
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
 
     return TCL_OK;
@@ -2247,8 +2184,7 @@ TclGetIntForIndex(Tcl_Interp * interp, Tcl_Obj * objPtr, int endValue, int * ind
  *----------------------------------------------------------------------
  */
 
-static void
-UpdateStringOfEndOffset(register Tcl_Obj* objPtr)
+static void UpdateStringOfEndOffset(register Tcl_Obj *objPtr)
 {
     char buffer[TCL_INTEGER_SPACE + sizeof("end") + 1];
     register int len;
@@ -2256,10 +2192,10 @@ UpdateStringOfEndOffset(register Tcl_Obj* objPtr)
     strcpy(buffer, "end");
     len = sizeof("end") - 1;
     if (objPtr->internalRep.longValue != 0) {
-	buffer[len++] = '-';
-	len += TclFormatInt(buffer+len, -(objPtr->internalRep.longValue));
+        buffer[len++] = '-';
+        len += TclFormatInt(buffer + len, -(objPtr->internalRep.longValue));
     }
-    objPtr->bytes = ckalloc((unsigned) (len+1));
+    objPtr->bytes = ckalloc((unsigned)(len + 1));
     strcpy(objPtr->bytes, buffer);
     objPtr->length = len;
 }
@@ -2282,61 +2218,55 @@ UpdateStringOfEndOffset(register Tcl_Obj* objPtr)
  *----------------------------------------------------------------------
  */
 
-static int
-SetEndOffsetFromAny(Tcl_Interp* interp, Tcl_Obj* objPtr)
+static int SetEndOffsetFromAny(Tcl_Interp *interp, Tcl_Obj *objPtr)
 {
-    int offset;			/* Offset in the "end-offset" expression */
-    Tcl_ObjType* oldTypePtr = objPtr->typePtr;
-				/* Old internal rep type of the object */
-    register char* bytes;	/* String rep of the object */
-    int length;			/* Length of the object's string rep */
+    int offset; /* Offset in the "end-offset" expression */
+    Tcl_ObjType *oldTypePtr = objPtr->typePtr;
+    /* Old internal rep type of the object */
+    register char *bytes; /* String rep of the object */
+    int length;           /* Length of the object's string rep */
 
     /* If it's already the right type, we're fine. */
 
     if (objPtr->typePtr == &tclEndOffsetType) {
-	return TCL_OK;
+        return TCL_OK;
     }
 
     /* Check for a string rep of the right form. */
 
     bytes = Tcl_GetStringFromObj(objPtr, &length);
-    if ((*bytes != 'e') || (strncmp(bytes, "end",
-	    (size_t)((length > 3) ? 3 : length)) != 0)) {
-	if (interp != NULL) {
-	    Tcl_ResetResult(interp);
-	    Tcl_AppendStringsToObj(Tcl_GetObjResult(interp),
-				   "bad index \"", bytes,
-				   "\": must be end?-integer?",
-				   (char*) NULL);
-	}
-	return TCL_ERROR;
+    if ((*bytes != 'e') || (strncmp(bytes, "end", (size_t)((length > 3) ? 3 : length)) != 0)) {
+        if (interp != NULL) {
+            Tcl_ResetResult(interp);
+            Tcl_AppendStringsToObj(Tcl_GetObjResult(interp), "bad index \"", bytes,
+                                   "\": must be end?-integer?", (char *)NULL);
+        }
+        return TCL_ERROR;
     }
 
     /* Convert the string rep */
 
     if (length <= 3) {
-	offset = 0;
+        offset = 0;
     } else if ((length > 4) && (bytes[3] == '-')) {
-	/*
+        /*
 	 * This is our limited string expression evaluator.  Pass everything
 	 * after "end-" to Tcl_GetInt, then reverse for offset.
 	 */
-	if (Tcl_GetInt(interp, bytes+4, &offset) != TCL_OK) {
-	    return TCL_ERROR;
-	}
-	offset = -offset;
+        if (Tcl_GetInt(interp, bytes + 4, &offset) != TCL_OK) {
+            return TCL_ERROR;
+        }
+        offset = -offset;
     } else {
-	/*
+        /*
 	 * Conversion failed.  Report the error.
 	 */
-	if (interp != NULL) {
-	    Tcl_ResetResult(interp);
-	    Tcl_AppendStringsToObj(Tcl_GetObjResult(interp),
-				   "bad index \"", bytes,
-				   "\": must be integer or end?-integer?",
-				   (char *) NULL);
-	}
-	return TCL_ERROR;
+        if (interp != NULL) {
+            Tcl_ResetResult(interp);
+            Tcl_AppendStringsToObj(Tcl_GetObjResult(interp), "bad index \"", bytes,
+                                   "\": must be integer or end?-integer?", (char *)NULL);
+        }
+        return TCL_ERROR;
     }
 
     /*
@@ -2345,7 +2275,7 @@ SetEndOffsetFromAny(Tcl_Interp* interp, Tcl_Obj* objPtr)
      */
 
     if ((oldTypePtr != NULL) && (oldTypePtr->freeIntRepProc != NULL)) {
-	oldTypePtr->freeIntRepProc(objPtr);
+        oldTypePtr->freeIntRepProc(objPtr);
     }
 
     objPtr->internalRep.longValue = offset;
@@ -2371,8 +2301,7 @@ SetEndOffsetFromAny(Tcl_Interp* interp, Tcl_Obj* objPtr)
  *----------------------------------------------------------------------
  */
 
-int
-TclCheckBadOctal(Tcl_Interp * interp, CONST char * value)
+int TclCheckBadOctal(Tcl_Interp *interp, CONST char *value)
 {
     register CONST char *p = value;
 
@@ -2381,31 +2310,30 @@ TclCheckBadOctal(Tcl_Interp * interp, CONST char * value)
      * leading zero. Try to generate a meaningful error message.
      */
 
-    while (isspace(UCHAR(*p))) {	/* INTL: ISO space. */
-	p++;
+    while (isspace(UCHAR(*p))) { /* INTL: ISO space. */
+        p++;
     }
     if (*p == '+' || *p == '-') {
-	p++;
+        p++;
     }
     if (*p == '0') {
-	while (isdigit(UCHAR(*p))) {	/* INTL: digit. */
-	    p++;
-	}
-	while (isspace(UCHAR(*p))) {	/* INTL: ISO space. */
-	    p++;
-	}
-	if (*p == '\0') {
-	    /* Reached end of string */
-	    if (interp != NULL) {
-		/*
+        while (isdigit(UCHAR(*p))) { /* INTL: digit. */
+            p++;
+        }
+        while (isspace(UCHAR(*p))) { /* INTL: ISO space. */
+            p++;
+        }
+        if (*p == '\0') {
+            /* Reached end of string */
+            if (interp != NULL) {
+                /*
 		 * Don't reset the result here because we want this result
 		 * to be added to an existing error message as extra info.
 		 */
-		Tcl_AppendResult(interp, " (looks like invalid octal number)",
-			(char *) NULL);
-	    }
-	    return 1;
-	}
+                Tcl_AppendResult(interp, " (looks like invalid octal number)", (char *)NULL);
+            }
+            return 1;
+        }
     }
     return 0;
 }
@@ -2431,8 +2359,7 @@ TclCheckBadOctal(Tcl_Interp * interp, CONST char * value)
  *----------------------------------------------------------------------
  */
 
-CONST char *
-Tcl_GetNameOfExecutable()
+CONST char *Tcl_GetNameOfExecutable()
 {
     return tclExecutableName;
 }
@@ -2456,8 +2383,7 @@ Tcl_GetNameOfExecutable()
  *----------------------------------------------------------------------
  */
 
-void
-TclpGetTime(Tcl_Time* timePtr)
+void TclpGetTime(Tcl_Time *timePtr)
 {
     Tcl_GetTime(timePtr);
 }

@@ -18,15 +18,15 @@
 #include "tclInt.h"
 #include "tclPort.h"
 
-TCL_DECLARE_MUTEX(envMutex)	/* To serialize access to environ */
+TCL_DECLARE_MUTEX(envMutex) /* To serialize access to environ */
 
-static int cacheSize = 0;	/* Number of env strings in environCache. */
+static int cacheSize = 0; /* Number of env strings in environCache. */
 static char **environCache = NULL;
-				/* Array containing all of the environment
+/* Array containing all of the environment
 				 * strings that Tcl has allocated. */
 
 #ifndef USE_PUTENV
-static int environSize = 0;	/* Non-zero means that the environ array was
+static int environSize = 0; /* Non-zero means that the environ array was
 				 * malloced and has this many total entries
 				 * allocated to it (not all may be in use at
 				 * once).  Zero means that the environment
@@ -45,17 +45,14 @@ char **environ = NULL;
  * Declarations for local procedures defined in this file:
  */
 
-static char *		EnvTraceProc _ANSI_ARGS_((ClientData clientData,
-			    Tcl_Interp *interp, CONST char *name1,
-			    CONST char *name2, int flags));
-static void		ReplaceString _ANSI_ARGS_((CONST char *oldStr,
-			    char *newStr));
-void			TclSetEnv _ANSI_ARGS_((CONST char *name,
-			    CONST char *value));
-void			TclUnsetEnv _ANSI_ARGS_((CONST char *name));
+static char *EnvTraceProc _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, CONST char *name1,
+                                       CONST char *name2, int flags));
+static void ReplaceString _ANSI_ARGS_((CONST char *oldStr, char *newStr));
+void TclSetEnv _ANSI_ARGS_((CONST char *name, CONST char *value));
+void TclUnsetEnv _ANSI_ARGS_((CONST char *name));
 
-#if defined (__CYGWIN__) && defined(__WIN32__)
-static void		TclCygwinPutenv _ANSI_ARGS_((CONST char *string));
+#if defined(__CYGWIN__) && defined(__WIN32__)
+static void TclCygwinPutenv _ANSI_ARGS_((CONST char *string));
 #endif
 
 /*
@@ -81,8 +78,7 @@ static void		TclCygwinPutenv _ANSI_ARGS_((CONST char *string));
  *----------------------------------------------------------------------
  */
 
-void
-TclSetupEnv(Tcl_Interp * interp)
+void TclSetupEnv(Tcl_Interp *interp)
 {
     Tcl_DString envString;
     char *p1, *p2;
@@ -105,45 +101,45 @@ TclSetupEnv(Tcl_Interp * interp)
      *    4) Add a trace that synchronizes the "env" array.
      */
 
-    Tcl_UntraceVar2(interp, "env", (char *) NULL,
-	    TCL_GLOBAL_ONLY | TCL_TRACE_WRITES | TCL_TRACE_UNSETS |
-	    TCL_TRACE_READS | TCL_TRACE_ARRAY,  EnvTraceProc,
-	    (ClientData) NULL);
+    Tcl_UntraceVar2(interp, "env", (char *)NULL,
+                    TCL_GLOBAL_ONLY | TCL_TRACE_WRITES | TCL_TRACE_UNSETS | TCL_TRACE_READS |
+                        TCL_TRACE_ARRAY,
+                    EnvTraceProc, (ClientData)NULL);
 
-    Tcl_UnsetVar2(interp, "env", (char *) NULL, TCL_GLOBAL_ONLY);
+    Tcl_UnsetVar2(interp, "env", (char *)NULL, TCL_GLOBAL_ONLY);
 
     if (environ[0] == NULL) {
-	Tcl_Obj *varNamePtr;
+        Tcl_Obj *varNamePtr;
 
-	varNamePtr = Tcl_NewStringObj("env", -1);
-	Tcl_IncrRefCount(varNamePtr);
-	TclArraySet(interp, varNamePtr, NULL);
-	Tcl_DecrRefCount(varNamePtr);
+        varNamePtr = Tcl_NewStringObj("env", -1);
+        Tcl_IncrRefCount(varNamePtr);
+        TclArraySet(interp, varNamePtr, NULL);
+        Tcl_DecrRefCount(varNamePtr);
     } else {
-	Tcl_MutexLock(&envMutex);
-	for (i = 0; environ[i] != NULL; i++) {
-	    p1 = Tcl_ExternalToUtfDString(NULL, environ[i], -1, &envString);
-	    p2 = strchr(p1, '=');
-	    if (p2 == NULL) {
-		/*
+        Tcl_MutexLock(&envMutex);
+        for (i = 0; environ[i] != NULL; i++) {
+            p1 = Tcl_ExternalToUtfDString(NULL, environ[i], -1, &envString);
+            p2 = strchr(p1, '=');
+            if (p2 == NULL) {
+                /*
 		 * This condition seem to happen occasionally under some
 		 * versions of Solaris; ignore the entry.
 		 */
 
-		continue;
-	    }
-	    p2++;
-	    p2[-1] = '\0';
-	    Tcl_SetVar2(interp, "env", p1, p2, TCL_GLOBAL_ONLY);
-	    Tcl_DStringFree(&envString);
-	}
-	Tcl_MutexUnlock(&envMutex);
+                continue;
+            }
+            p2++;
+            p2[-1] = '\0';
+            Tcl_SetVar2(interp, "env", p1, p2, TCL_GLOBAL_ONLY);
+            Tcl_DStringFree(&envString);
+        }
+        Tcl_MutexUnlock(&envMutex);
     }
 
-    Tcl_TraceVar2(interp, "env", (char *) NULL,
-	    TCL_GLOBAL_ONLY | TCL_TRACE_WRITES | TCL_TRACE_UNSETS |
-	    TCL_TRACE_READS | TCL_TRACE_ARRAY,  EnvTraceProc,
-	    (ClientData) NULL);
+    Tcl_TraceVar2(interp, "env", (char *)NULL,
+                  TCL_GLOBAL_ONLY | TCL_TRACE_WRITES | TCL_TRACE_UNSETS | TCL_TRACE_READS |
+                      TCL_TRACE_ARRAY,
+                  EnvTraceProc, (ClientData)NULL);
 }
 
 /*
@@ -167,8 +163,7 @@ TclSetupEnv(Tcl_Interp * interp)
  *----------------------------------------------------------------------
  */
 
-void
-TclSetEnv(CONST char * name, CONST char * value)
+void TclSetEnv(CONST char *name, CONST char *value)
 {
     Tcl_DString envString;
     int index, length, nameLength;
@@ -186,34 +181,32 @@ TclSetEnv(CONST char * name, CONST char * value)
 
     if (index == -1) {
 #ifndef USE_PUTENV
-	if ((length + 2) > environSize) {
-	    char **newEnviron;
+        if ((length + 2) > environSize) {
+            char **newEnviron;
 
-	    newEnviron = (char **) ckalloc((unsigned)
-		    ((length + 5) * sizeof(char *)));
-	    memcpy((VOID *) newEnviron, (VOID *) environ,
-		    length*sizeof(char *));
-	    if (environSize != 0) {
-		ckfree((char *) environ);
-	    }
-	    environ = newEnviron;
-	    environSize = length + 5;
+            newEnviron = (char **)ckalloc((unsigned)((length + 5) * sizeof(char *)));
+            memcpy((VOID *)newEnviron, (VOID *)environ, length * sizeof(char *));
+            if (environSize != 0) {
+                ckfree((char *)environ);
+            }
+            environ = newEnviron;
+            environSize = length + 5;
 #if defined(__APPLE__) && defined(__DYNAMIC__)
-	    {
-	    char ***e = _NSGetEnviron();
-	    *e = environ;
-	    }
+            {
+                char ***e = _NSGetEnviron();
+                *e = environ;
+            }
 #endif
-	}
-	index = length;
-	environ[index + 1] = NULL;
+        }
+        index = length;
+        environ[index + 1] = NULL;
 #endif
-	oldValue = NULL;
-	nameLength = strlen(name);
+        oldValue = NULL;
+        nameLength = strlen(name);
     } else {
-	CONST char *env;
+        CONST char *env;
 
-	/*
+        /*
 	 * Compare the new value to the existing value.  If they're
 	 * the same then quit immediately (e.g. don't rewrite the
 	 * value or propagate it to other interpreters).  Otherwise,
@@ -221,18 +214,17 @@ TclSetEnv(CONST char * name, CONST char * value)
 	 * of the same value among the interpreters.
 	 */
 
-	env = Tcl_ExternalToUtfDString(NULL, environ[index], -1, &envString);
-	if (strcmp(value, (env + length + 1)) == 0) {
-	    Tcl_DStringFree(&envString);
-	    Tcl_MutexUnlock(&envMutex);
-	    return;
-	}
-	Tcl_DStringFree(&envString);
+        env = Tcl_ExternalToUtfDString(NULL, environ[index], -1, &envString);
+        if (strcmp(value, (env + length + 1)) == 0) {
+            Tcl_DStringFree(&envString);
+            Tcl_MutexUnlock(&envMutex);
+            return;
+        }
+        Tcl_DStringFree(&envString);
 
-	oldValue = environ[index];
-	nameLength = length;
+        oldValue = environ[index];
+        nameLength = length;
     }
-
 
     /*
      * Create a new entry.  Build a complete UTF string that contains
@@ -240,17 +232,17 @@ TclSetEnv(CONST char * name, CONST char * value)
      * encoding, and set the environ array value.
      */
 
-    p = (char *) ckalloc((unsigned) (nameLength + strlen(value) + 2));
+    p = (char *)ckalloc((unsigned)(nameLength + strlen(value) + 2));
     strcpy(p, name);
     p[nameLength] = '=';
-    strcpy(p+nameLength+1, value);
+    strcpy(p + nameLength + 1, value);
     p2 = Tcl_UtfToExternalDString(NULL, p, -1, &envString);
 
     /*
      * Copy the native string to heap memory.
      */
 
-    p = (char *) ckrealloc(p, (unsigned) (strlen(p2) + 1));
+    p = (char *)ckrealloc(p, (unsigned)(strlen(p2) + 1));
     strcpy(p, p2);
     Tcl_DStringFree(&envString);
 
@@ -272,18 +264,18 @@ TclSetEnv(CONST char * name, CONST char * value)
      */
 
     if ((index != -1) && (environ[index] == p)) {
-	ReplaceString(oldValue, p);
+        ReplaceString(oldValue, p);
 #ifdef HAVE_PUTENV_THAT_COPIES
     } else {
-	/* This putenv() copies instead of taking ownership */
-	ckfree(p);
+        /* This putenv() copies instead of taking ownership */
+        ckfree(p);
 #endif
     }
 
     Tcl_MutexUnlock(&envMutex);
 
     if (!strcmp(name, "HOME")) {
-	/*
+        /*
 	 * If the user's home directory has changed, we must invalidate
 	 * the filesystem cache, because '~' expansions will now be
 	 * incorrect.
@@ -315,15 +307,14 @@ TclSetEnv(CONST char * name, CONST char * value)
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_PutEnv(CONST char * string)
+int Tcl_PutEnv(CONST char *string)
 {
     Tcl_DString nameString;
     CONST char *name;
     char *value;
 
     if (string == NULL) {
-	return 0;
+        return 0;
     }
 
     /*
@@ -336,8 +327,8 @@ Tcl_PutEnv(CONST char * string)
     value = strchr(name, '=');
 
     if ((value != NULL) && (value != name)) {
-	value[0] = '\0';
-	TclSetEnv(name, value+1);
+        value[0] = '\0';
+        TclSetEnv(name, value + 1);
     }
 
     Tcl_DStringFree(&nameString);
@@ -364,8 +355,7 @@ Tcl_PutEnv(CONST char * string)
  *----------------------------------------------------------------------
  */
 
-void
-TclUnsetEnv(CONST char * name)
+void TclUnsetEnv(CONST char *name)
 {
     char *oldValue;
     int length;
@@ -386,8 +376,8 @@ TclUnsetEnv(CONST char * name)
      */
 
     if (index == -1) {
-	Tcl_MutexUnlock(&envMutex);
-	return;
+        Tcl_MutexUnlock(&envMutex);
+        return;
     }
     /*
      * Remember the old value so we can free it if Tcl created the string.
@@ -401,13 +391,13 @@ TclUnsetEnv(CONST char * name)
      */
 
 #ifdef USE_PUTENV
-    string = ckalloc((unsigned int) length+2);
-    memcpy((VOID *) string, (VOID *) name, (size_t) length);
+    string = ckalloc((unsigned int)length + 2);
+    memcpy((VOID *)string, (VOID *)name, (size_t)length);
     string[length] = '=';
-    string[length+1] = '\0';
+    string[length + 1] = '\0';
 
     Tcl_UtfToExternalDString(NULL, string, -1, &envString);
-    string = ckrealloc(string, (unsigned) (Tcl_DStringLength(&envString)+1));
+    string = ckrealloc(string, (unsigned)(Tcl_DStringLength(&envString) + 1));
     strcpy(string, Tcl_DStringValue(&envString));
     Tcl_DStringFree(&envString);
 
@@ -420,19 +410,19 @@ TclUnsetEnv(CONST char * name)
      */
 
     if (environ[index] == string) {
-	ReplaceString(oldValue, string);
+        ReplaceString(oldValue, string);
 #ifdef HAVE_PUTENV_THAT_COPIES
     } else {
-	/* This putenv() copies instead of taking ownership */
-	ckfree(string);
+        /* This putenv() copies instead of taking ownership */
+        ckfree(string);
 #endif
     }
 #else
-    for (envPtr = environ+index+1; ; envPtr++) {
-	envPtr[-1] = *envPtr;
-	if (*envPtr == NULL) {
-	    break;
-	}
+    for (envPtr = environ + index + 1;; envPtr++) {
+        envPtr[-1] = *envPtr;
+        if (*envPtr == NULL) {
+            break;
+        }
     }
     ReplaceString(oldValue, NULL);
 #endif
@@ -460,8 +450,7 @@ TclUnsetEnv(CONST char * name)
  *----------------------------------------------------------------------
  */
 
-CONST char *
-TclGetEnv(CONST char * name, Tcl_DString * valuePtr)
+CONST char *TclGetEnv(CONST char *name, Tcl_DString *valuePtr)
 {
     int length, index;
     CONST char *result;
@@ -470,19 +459,19 @@ TclGetEnv(CONST char * name, Tcl_DString * valuePtr)
     index = TclpFindVariable(name, &length);
     result = NULL;
     if (index != -1) {
-	Tcl_DString envStr;
+        Tcl_DString envStr;
 
-	result = Tcl_ExternalToUtfDString(NULL, environ[index], -1, &envStr);
-	result += length;
-	if (*result == '=') {
-	    result++;
-	    Tcl_DStringInit(valuePtr);
-	    Tcl_DStringAppend(valuePtr, result, -1);
-	    result = Tcl_DStringValue(valuePtr);
-	} else {
-	    result = NULL;
-	}
-	Tcl_DStringFree(&envStr);
+        result = Tcl_ExternalToUtfDString(NULL, environ[index], -1, &envStr);
+        result += length;
+        if (*result == '=') {
+            result++;
+            Tcl_DStringInit(valuePtr);
+            Tcl_DStringAppend(valuePtr, result, -1);
+            result = Tcl_DStringValue(valuePtr);
+        } else {
+            result = NULL;
+        }
+        Tcl_DStringFree(&envStr);
     }
     Tcl_MutexUnlock(&envMutex);
     return result;
@@ -509,17 +498,17 @@ TclGetEnv(CONST char * name, Tcl_DString * valuePtr)
  *----------------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-static char *
-EnvTraceProc(ClientData clientData, Tcl_Interp * interp, CONST char * name1, CONST char * name2, int flags)
+/* ARGSUSED */
+static char *EnvTraceProc(ClientData clientData, Tcl_Interp *interp, CONST char *name1,
+                          CONST char *name2, int flags)
 {
     /*
      * For array traces, let TclSetupEnv do all the work.
      */
 
     if (flags & TCL_TRACE_ARRAY) {
-	TclSetupEnv(interp);
-	return NULL;
+        TclSetupEnv(interp);
+        return NULL;
     }
 
     /*
@@ -527,7 +516,7 @@ EnvTraceProc(ClientData clientData, Tcl_Interp * interp, CONST char * name1, CON
      */
 
     if (name2 == NULL) {
-	return NULL;
+        return NULL;
     }
 
     /*
@@ -535,10 +524,10 @@ EnvTraceProc(ClientData clientData, Tcl_Interp * interp, CONST char * name1, CON
      */
 
     if (flags & TCL_TRACE_WRITES) {
-	CONST char *value;
+        CONST char *value;
 
-	value = Tcl_GetVar2(interp, "env", name2, TCL_GLOBAL_ONLY);
-	TclSetEnv(name2, value);
+        value = Tcl_GetVar2(interp, "env", name2, TCL_GLOBAL_ONLY);
+        TclSetEnv(name2, value);
     }
 
     /*
@@ -546,15 +535,15 @@ EnvTraceProc(ClientData clientData, Tcl_Interp * interp, CONST char * name1, CON
      */
 
     if (flags & TCL_TRACE_READS) {
-	Tcl_DString valueString;
-	CONST char *value;
+        Tcl_DString valueString;
+        CONST char *value;
 
-	value = TclGetEnv(name2, &valueString);
-	if (value == NULL) {
-	    return "no such variable";
-	}
-	Tcl_SetVar2(interp, name1, name2, value, 0);
-	Tcl_DStringFree(&valueString);
+        value = TclGetEnv(name2, &valueString);
+        if (value == NULL) {
+            return "no such variable";
+        }
+        Tcl_SetVar2(interp, name1, name2, value, 0);
+        Tcl_DStringFree(&valueString);
     }
 
     /*
@@ -562,7 +551,7 @@ EnvTraceProc(ClientData clientData, Tcl_Interp * interp, CONST char * name1, CON
      */
 
     if (flags & TCL_TRACE_UNSETS) {
-	TclUnsetEnv(name2);
+        TclUnsetEnv(name2);
     }
     return NULL;
 }
@@ -585,8 +574,7 @@ EnvTraceProc(ClientData clientData, Tcl_Interp * interp, CONST char * name1, CON
  *----------------------------------------------------------------------
  */
 
-static void
-ReplaceString(CONST char * oldStr, char * newStr)
+static void ReplaceString(CONST char *oldStr, char *newStr)
 {
     int i;
     char **newCache;
@@ -599,46 +587,45 @@ ReplaceString(CONST char * oldStr, char * newStr)
      */
 
     for (i = 0; i < cacheSize; i++) {
-	if ((environCache[i] == oldStr) || (environCache[i] == NULL)) {
-	    break;
-	}
+        if ((environCache[i] == oldStr) || (environCache[i] == NULL)) {
+            break;
+        }
     }
     if (i < cacheSize) {
-	/*
+        /*
 	 * Replace or delete the old value.
 	 */
 
-	if (environCache[i]) {
-	    ckfree(environCache[i]);
-	}
+        if (environCache[i]) {
+            ckfree(environCache[i]);
+        }
 
-	if (newStr) {
-	    environCache[i] = newStr;
-	} else {
-	    for (; i < cacheSize-1; i++) {
-		environCache[i] = environCache[i+1];
-	    }
-	    environCache[cacheSize-1] = NULL;
-	}
+        if (newStr) {
+            environCache[i] = newStr;
+        } else {
+            for (; i < cacheSize - 1; i++) {
+                environCache[i] = environCache[i + 1];
+            }
+            environCache[cacheSize - 1] = NULL;
+        }
     } else {
         int allocatedSize = (cacheSize + 5) * sizeof(char *);
 
-	/*
+        /*
 	 * We need to grow the cache in order to hold the new string.
 	 */
 
-	newCache = (char **) ckalloc((unsigned) allocatedSize);
-        (VOID *) memset(newCache, (int) 0, (size_t) allocatedSize);
+        newCache = (char **)ckalloc((unsigned)allocatedSize);
+        (VOID *)memset(newCache, (int)0, (size_t)allocatedSize);
 
-	if (environCache) {
-	    memcpy((VOID *) newCache, (VOID *) environCache,
-		    (size_t) (cacheSize * sizeof(char*)));
-	    ckfree((char *) environCache);
-	}
-	environCache = newCache;
-	environCache[cacheSize] = newStr;
-	environCache[cacheSize+1] = NULL;
-	cacheSize += 5;
+        if (environCache) {
+            memcpy((VOID *)newCache, (VOID *)environCache, (size_t)(cacheSize * sizeof(char *)));
+            ckfree((char *)environCache);
+        }
+        environCache = newCache;
+        environCache[cacheSize] = newStr;
+        environCache[cacheSize + 1] = NULL;
+        cacheSize += 5;
     }
 }
 
@@ -660,8 +647,7 @@ ReplaceString(CONST char * oldStr, char * newStr)
  *----------------------------------------------------------------------
  */
 
-void
-TclFinalizeEnvironment()
+void TclFinalizeEnvironment()
 {
     /*
      * For now we just deallocate the cache array and none of the environment
@@ -672,11 +658,11 @@ TclFinalizeEnvironment()
      */
 
     if (environCache) {
-	ckfree((char *) environCache);
-	environCache = NULL;
-	cacheSize    = 0;
+        ckfree((char *)environCache);
+        environCache = NULL;
+        cacheSize = 0;
 #ifndef USE_PUTENV
-	environSize  = 0;
+        environSize = 0;
 #endif
     }
 }
@@ -692,33 +678,32 @@ TclFinalizeEnvironment()
  * exec, which calls the Windows CreateProcess function).
  */
 
-static void
-TclCygwinPutenv(const char * str)
+static void TclCygwinPutenv(const char *str)
 {
     char *name, *value;
 
     /* Get the name and value, so that we can change the environment
        variable for Windows.  */
-    name = (char *) alloca (strlen (str) + 1);
-    strcpy (name, str);
+    name = (char *)alloca(strlen(str) + 1);
+    strcpy(name, str);
     for (value = name; *value != '=' && *value != '\0'; ++value)
-	;
+        ;
     if (*value == '\0') {
-	    /* Can't happen.  */
-	    return;
-	}
+        /* Can't happen.  */
+        return;
+    }
     *value = '\0';
     ++value;
     if (*value == '\0') {
-	value = NULL;
+        value = NULL;
     }
 
     /* Set the cygwin environment variable.  */
 #undef putenv
     if (value == NULL) {
-	unsetenv (name);
+        unsetenv(name);
     } else {
-	putenv(str);
+        putenv(str);
     }
 
     /*
@@ -729,33 +714,33 @@ TclCygwinPutenv(const char * str)
      * may have set the path to a Windows path, or, worse, appended or
      * prepended a Windows path to PATH.
      */
-    if (strcmp (name, "PATH") != 0) {
-	/* If this is Path, eliminate any PATH variable, to prevent any
+    if (strcmp(name, "PATH") != 0) {
+        /* If this is Path, eliminate any PATH variable, to prevent any
 	   confusion.  */
-	if (strcmp (name, "Path") == 0) {
-	    SetEnvironmentVariable ("PATH", (char *) NULL);
-	    unsetenv ("PATH");
-	}
+        if (strcmp(name, "Path") == 0) {
+            SetEnvironmentVariable("PATH", (char *)NULL);
+            unsetenv("PATH");
+        }
 
-	SetEnvironmentVariable (name, value);
+        SetEnvironmentVariable(name, value);
     } else {
-	char *buf;
+        char *buf;
 
-	    /* Eliminate any Path variable, to prevent any confusion.  */
-	SetEnvironmentVariable ("Path", (char *) NULL);
-	unsetenv ("Path");
+        /* Eliminate any Path variable, to prevent any confusion.  */
+        SetEnvironmentVariable("Path", (char *)NULL);
+        unsetenv("Path");
 
-	if (value == NULL) {
-	    buf = NULL;
-	} else {
-	    int size;
+        if (value == NULL) {
+            buf = NULL;
+        } else {
+            int size;
 
-	    size = cygwin_posix_to_win32_path_list_buf_size (value);
-	    buf = (char *) alloca (size + 1);
-	    cygwin_posix_to_win32_path_list (value, buf);
-	}
+            size = cygwin_posix_to_win32_path_list_buf_size(value);
+            buf = (char *)alloca(size + 1);
+            cygwin_posix_to_win32_path_list(value, buf);
+        }
 
-	SetEnvironmentVariable (name, buf);
+        SetEnvironmentVariable(name, buf);
     }
 }
 

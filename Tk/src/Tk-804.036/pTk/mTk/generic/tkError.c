@@ -23,17 +23,14 @@
  * be invoked if an error occurs that we can't handle.
  */
 
-static int	(*defaultHandler) _ANSI_ARGS_((Display *display,
-		    XErrorEvent *eventPtr)) = NULL;
-
+static int(*defaultHandler) _ANSI_ARGS_((Display * display, XErrorEvent *eventPtr)) = NULL;
 
 /*
  * Forward references to procedures declared later in this file:
  */
 
-static int	ErrorProc _ANSI_ARGS_((Display *display,
-		    XErrorEvent *errEventPtr));
-
+static int ErrorProc _ANSI_ARGS_((Display * display, XErrorEvent *errEventPtr));
+
 /*
  *--------------------------------------------------------------
  *
@@ -76,8 +73,8 @@ static int	ErrorProc _ANSI_ARGS_((Display *display,
  *--------------------------------------------------------------
  */
 
-Tk_ErrorHandler
-Tk_CreateErrorHandler(Display * display, int error, int request, int minorCode, Tk_ErrorProc * errorProc, ClientData clientData)
+Tk_ErrorHandler Tk_CreateErrorHandler(Display *display, int error, int request, int minorCode,
+                                      Tk_ErrorProc *errorProc, ClientData clientData)
 {
     register TkErrorHandler *errorPtr;
     register TkDisplay *dispPtr;
@@ -89,7 +86,7 @@ Tk_CreateErrorHandler(Display * display, int error, int request, int minorCode, 
 
     dispPtr = TkGetDisplay(display);
     if (dispPtr == NULL) {
-	panic("Unknown display passed to Tk_CreateErrorHandler");
+        panic("Unknown display passed to Tk_CreateErrorHandler");
     }
 
     /*
@@ -97,17 +94,17 @@ Tk_CreateErrorHandler(Display * display, int error, int request, int minorCode, 
      */
 
     if (defaultHandler == NULL) {
-	defaultHandler = XSetErrorHandler(ErrorProc);
+        defaultHandler = XSetErrorHandler(ErrorProc);
     }
 
     /*
      * Create the handler record.
      */
 
-    errorPtr = (TkErrorHandler *) ckalloc(sizeof(TkErrorHandler));
+    errorPtr = (TkErrorHandler *)ckalloc(sizeof(TkErrorHandler));
     errorPtr->dispPtr = dispPtr;
     errorPtr->firstRequest = NextRequest(display);
-    errorPtr->lastRequest = (unsigned) -1;
+    errorPtr->lastRequest = (unsigned)-1;
     errorPtr->error = error;
     errorPtr->request = request;
     errorPtr->minorCode = minorCode;
@@ -116,9 +113,9 @@ Tk_CreateErrorHandler(Display * display, int error, int request, int minorCode, 
     errorPtr->nextPtr = dispPtr->errorPtr;
     dispPtr->errorPtr = errorPtr;
 
-    return (Tk_ErrorHandler) errorPtr;
+    return (Tk_ErrorHandler)errorPtr;
 }
-
+
 /*
  *--------------------------------------------------------------
  *
@@ -141,10 +138,9 @@ Tk_CreateErrorHandler(Display * display, int error, int request, int minorCode, 
  *--------------------------------------------------------------
  */
 
-void
-Tk_DeleteErrorHandler(Tk_ErrorHandler handler)
+void Tk_DeleteErrorHandler(Tk_ErrorHandler handler)
 {
-    register TkErrorHandler *errorPtr = (TkErrorHandler *) handler;
+    register TkErrorHandler *errorPtr = (TkErrorHandler *)handler;
     register TkDisplay *dispPtr = errorPtr->dispPtr;
 
     errorPtr->lastRequest = NextRequest(dispPtr->display) - 1;
@@ -165,30 +161,30 @@ Tk_DeleteErrorHandler(Tk_ErrorHandler handler)
 
     dispPtr->deleteCount += 1;
     if (dispPtr->deleteCount >= 10) {
-	register TkErrorHandler *prevPtr;
-	TkErrorHandler *nextPtr;
-	int lastSerial;
+        register TkErrorHandler *prevPtr;
+        TkErrorHandler *nextPtr;
+        int lastSerial;
 
-	dispPtr->deleteCount = 0;
-	lastSerial = LastKnownRequestProcessed(dispPtr->display);
-	errorPtr = dispPtr->errorPtr;
-	for (prevPtr = NULL; errorPtr != NULL; errorPtr = nextPtr) {
-	    nextPtr = errorPtr->nextPtr;
-	    if ((errorPtr->lastRequest != (unsigned long) -1)
-		    && (errorPtr->lastRequest <= (unsigned long) lastSerial)) {
-		if (prevPtr == NULL) {
-		    dispPtr->errorPtr = nextPtr;
-		} else {
-		    prevPtr->nextPtr = nextPtr;
-		}
-		ckfree((char *) errorPtr);
-		continue;
-	    }
-	    prevPtr = errorPtr;
-	}
+        dispPtr->deleteCount = 0;
+        lastSerial = LastKnownRequestProcessed(dispPtr->display);
+        errorPtr = dispPtr->errorPtr;
+        for (prevPtr = NULL; errorPtr != NULL; errorPtr = nextPtr) {
+            nextPtr = errorPtr->nextPtr;
+            if ((errorPtr->lastRequest != (unsigned long)-1) &&
+                (errorPtr->lastRequest <= (unsigned long)lastSerial)) {
+                if (prevPtr == NULL) {
+                    dispPtr->errorPtr = nextPtr;
+                } else {
+                    prevPtr->nextPtr = nextPtr;
+                }
+                ckfree((char *)errorPtr);
+                continue;
+            }
+            prevPtr = errorPtr;
+        }
     }
 }
-
+
 /*
  *--------------------------------------------------------------
  *
@@ -211,14 +207,10 @@ Tk_DeleteErrorHandler(Tk_ErrorHandler handler)
  *--------------------------------------------------------------
  */
 
-static void
-UnhandledXError()
-{
+static void UnhandledXError()
+{}
 
-}
-
-static int
-ErrorProc(Display * display, register XErrorEvent * errEventPtr)
+static int ErrorProc(Display *display, register XErrorEvent *errEventPtr)
 {
     register TkDisplay *dispPtr;
     register TkErrorHandler *errorPtr;
@@ -230,34 +222,29 @@ ErrorProc(Display * display, register XErrorEvent * errEventPtr)
 
     dispPtr = TkGetDisplay(display);
     if (dispPtr == NULL) {
-	goto couldntHandle;
+        goto couldntHandle;
     }
 
     /*
      * Otherwise invoke any relevant handlers for the error, in order.
      */
 
-    for (errorPtr = dispPtr->errorPtr; errorPtr != NULL;
-	    errorPtr = errorPtr->nextPtr) {
-	if ((errorPtr->firstRequest > errEventPtr->serial)
-		|| ((errorPtr->error != -1)
-		    && (errorPtr->error != errEventPtr->error_code))
-		|| ((errorPtr->request != -1)
-		    && (errorPtr->request != errEventPtr->request_code))
-		|| ((errorPtr->minorCode != -1)
-		    && (errorPtr->minorCode != errEventPtr->minor_code))
-		|| ((errorPtr->lastRequest != (unsigned long) -1)
-		    && (errorPtr->lastRequest < errEventPtr->serial))) {
-	    continue;
-	}
-	if (errorPtr->errorProc == NULL) {
-	    return 0;
-	} else {
-	    if ((*errorPtr->errorProc)(errorPtr->clientData,
-		    errEventPtr) == 0) {
-		return 0;
-	    }
-	}
+    for (errorPtr = dispPtr->errorPtr; errorPtr != NULL; errorPtr = errorPtr->nextPtr) {
+        if ((errorPtr->firstRequest > errEventPtr->serial) ||
+            ((errorPtr->error != -1) && (errorPtr->error != errEventPtr->error_code)) ||
+            ((errorPtr->request != -1) && (errorPtr->request != errEventPtr->request_code)) ||
+            ((errorPtr->minorCode != -1) && (errorPtr->minorCode != errEventPtr->minor_code)) ||
+            ((errorPtr->lastRequest != (unsigned long)-1) &&
+             (errorPtr->lastRequest < errEventPtr->serial))) {
+            continue;
+        }
+        if (errorPtr->errorProc == NULL) {
+            return 0;
+        } else {
+            if ((*errorPtr->errorProc)(errorPtr->clientData, errEventPtr) == 0) {
+                return 0;
+            }
+        }
     }
 
     /*
@@ -275,18 +262,16 @@ ErrorProc(Display * display, register XErrorEvent * errEventPtr)
      */
 
     if ((errEventPtr->error_code == BadWindow) &&
-            ((Tk_IdToWindow(display, (Window) errEventPtr->resourceid) !=
-                    NULL) ||
-                (TkpWindowWasRecentlyDeleted((Window) errEventPtr->resourceid,
-                        dispPtr)))) {
-	return 0;
+        ((Tk_IdToWindow(display, (Window)errEventPtr->resourceid) != NULL) ||
+         (TkpWindowWasRecentlyDeleted((Window)errEventPtr->resourceid, dispPtr)))) {
+        return 0;
     }
 
     /*
      * We couldn't handle the error.  Use the default handler.
      */
 
-    couldntHandle:
+couldntHandle:
     UnhandledXError();
     return (*defaultHandler)(display, errEventPtr);
 }

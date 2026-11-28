@@ -53,28 +53,28 @@ typedef struct EventSource {
  */
 
 typedef struct ThreadSpecificData {
-    Tcl_Event *firstEventPtr;	/* First pending event, or NULL if none. */
-    Tcl_Event *lastEventPtr;	/* Last pending event, or NULL if none. */
-    Tcl_Event *markerEventPtr;	/* Last high-priority event in queue, or
+    Tcl_Event *firstEventPtr;  /* First pending event, or NULL if none. */
+    Tcl_Event *lastEventPtr;   /* Last pending event, or NULL if none. */
+    Tcl_Event *markerEventPtr; /* Last high-priority event in queue, or
 				 * NULL if none. */
-    Tcl_Mutex queueMutex;	/* Mutex to protect access to the previous
+    Tcl_Mutex queueMutex;      /* Mutex to protect access to the previous
 				 * three fields. */
-    int serviceMode;		/* One of TCL_SERVICE_NONE or
+    int serviceMode;           /* One of TCL_SERVICE_NONE or
 				 * TCL_SERVICE_ALL. */
-    int blockTimeSet;		/* 0 means there is no maximum block
+    int blockTimeSet;          /* 0 means there is no maximum block
 				 * time:  block forever. */
-    Tcl_Time blockTime;		/* If blockTimeSet is 1, gives the
+    Tcl_Time blockTime;        /* If blockTimeSet is 1, gives the
 				 * maximum elapsed time for the next block. */
-    int inTraversal;		/* 1 if Tcl_SetMaxBlockTime is being
+    int inTraversal;           /* 1 if Tcl_SetMaxBlockTime is being
 				 * called during an event source traversal. */
     EventSource *firstEventSourcePtr;
-				/* Pointer to first event source in
+    /* Pointer to first event source in
 				 * list of event sources for this thread. */
-    Tcl_ThreadId threadId;	/* Thread that owns this notifier instance. */
-    ClientData clientData;	/* Opaque handle for platform specific
+    Tcl_ThreadId threadId; /* Thread that owns this notifier instance. */
+    ClientData clientData; /* Opaque handle for platform specific
 				 * notifier. */
     struct ThreadSpecificData *nextPtr;
-				/* Next notifier in global list of notifiers.
+    /* Next notifier in global list of notifiers.
 				 * Access is controlled by the listLock global
 				 * mutex. */
 } ThreadSpecificData;
@@ -94,8 +94,8 @@ TCL_DECLARE_MUTEX(listLock)
  * Declarations for routines used only in this file.
  */
 
-static void		QueueEvent _ANSI_ARGS_((ThreadSpecificData *tsdPtr,
-			    Tcl_Event* evPtr, Tcl_QueuePosition position));
+static void QueueEvent _ANSI_ARGS_((ThreadSpecificData * tsdPtr, Tcl_Event *evPtr,
+                                    Tcl_QueuePosition position));
 
 /*
  *----------------------------------------------------------------------
@@ -114,8 +114,7 @@ static void		QueueEvent _ANSI_ARGS_((ThreadSpecificData *tsdPtr,
  *----------------------------------------------------------------------
  */
 
-void
-TclInitNotifier()
+void TclInitNotifier()
 {
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
 
@@ -147,18 +146,17 @@ TclInitNotifier()
  *----------------------------------------------------------------------
  */
 
-void
-TclFinalizeNotifier()
+void TclFinalizeNotifier()
 {
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
     ThreadSpecificData **prevPtrPtr;
     Tcl_Event *evPtr, *hold;
 
     Tcl_MutexLock(&(tsdPtr->queueMutex));
-    for (evPtr = tsdPtr->firstEventPtr; evPtr != (Tcl_Event *) NULL; ) {
-	hold = evPtr;
-	evPtr = evPtr->nextPtr;
-	ckfree((char *) hold);
+    for (evPtr = tsdPtr->firstEventPtr; evPtr != (Tcl_Event *)NULL;) {
+        hold = evPtr;
+        evPtr = evPtr->nextPtr;
+        ckfree((char *)hold);
     }
     tsdPtr->firstEventPtr = NULL;
     tsdPtr->lastEventPtr = NULL;
@@ -167,15 +165,15 @@ TclFinalizeNotifier()
     Tcl_MutexLock(&listLock);
 
     if (tclStubs.tcl_FinalizeNotifier) {
-	tclStubs.tcl_FinalizeNotifier(tsdPtr->clientData);
+        tclStubs.tcl_FinalizeNotifier(tsdPtr->clientData);
     }
     Tcl_MutexFinalize(&(tsdPtr->queueMutex));
     for (prevPtrPtr = &firstNotifierPtr; *prevPtrPtr != NULL;
-	 prevPtrPtr = &((*prevPtrPtr)->nextPtr)) {
-	if (*prevPtrPtr == tsdPtr) {
-	    *prevPtrPtr = tsdPtr->nextPtr;
-	    break;
-	}
+         prevPtrPtr = &((*prevPtrPtr)->nextPtr)) {
+        if (*prevPtrPtr == tsdPtr) {
+            *prevPtrPtr = tsdPtr->nextPtr;
+            break;
+        }
     }
 
     Tcl_MutexUnlock(&listLock);
@@ -201,8 +199,7 @@ TclFinalizeNotifier()
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_SetNotifier(Tcl_NotifierProcs * notifierProcPtr)
+void Tcl_SetNotifier(Tcl_NotifierProcs *notifierProcPtr)
 {
 #if !defined(__WIN32__) && !defined(MAC_TCL) /* UNIX */
     tclStubs.tcl_CreateFileHandler = notifierProcPtr->createFileHandlerProc;
@@ -252,11 +249,11 @@ Tcl_SetNotifier(Tcl_NotifierProcs * notifierProcPtr)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_CreateEventSource(Tcl_EventSetupProc * setupProc, Tcl_EventCheckProc * checkProc, ClientData clientData)
+void Tcl_CreateEventSource(Tcl_EventSetupProc *setupProc, Tcl_EventCheckProc *checkProc,
+                           ClientData clientData)
 {
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
-    EventSource *sourcePtr = (EventSource *) ckalloc(sizeof(EventSource));
+    EventSource *sourcePtr = (EventSource *)ckalloc(sizeof(EventSource));
 
     sourcePtr->setupProc = setupProc;
     sourcePtr->checkProc = checkProc;
@@ -284,27 +281,25 @@ Tcl_CreateEventSource(Tcl_EventSetupProc * setupProc, Tcl_EventCheckProc * check
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_DeleteEventSource(Tcl_EventSetupProc * setupProc, Tcl_EventCheckProc * checkProc, ClientData clientData)
+void Tcl_DeleteEventSource(Tcl_EventSetupProc *setupProc, Tcl_EventCheckProc *checkProc,
+                           ClientData clientData)
 {
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
     EventSource *sourcePtr, *prevPtr;
 
-    for (sourcePtr = tsdPtr->firstEventSourcePtr, prevPtr = NULL;
-	    sourcePtr != NULL;
-	    prevPtr = sourcePtr, sourcePtr = sourcePtr->nextPtr) {
-	if ((sourcePtr->setupProc != setupProc)
-		|| (sourcePtr->checkProc != checkProc)
-		|| (sourcePtr->clientData != clientData)) {
-	    continue;
-	}
-	if (prevPtr == NULL) {
-	    tsdPtr->firstEventSourcePtr = sourcePtr->nextPtr;
-	} else {
-	    prevPtr->nextPtr = sourcePtr->nextPtr;
-	}
-	ckfree((char *) sourcePtr);
-	return;
+    for (sourcePtr = tsdPtr->firstEventSourcePtr, prevPtr = NULL; sourcePtr != NULL;
+         prevPtr = sourcePtr, sourcePtr = sourcePtr->nextPtr) {
+        if ((sourcePtr->setupProc != setupProc) || (sourcePtr->checkProc != checkProc) ||
+            (sourcePtr->clientData != clientData)) {
+            continue;
+        }
+        if (prevPtr == NULL) {
+            tsdPtr->firstEventSourcePtr = sourcePtr->nextPtr;
+        } else {
+            prevPtr->nextPtr = sourcePtr->nextPtr;
+        }
+        ckfree((char *)sourcePtr);
+        return;
     }
 }
 
@@ -325,8 +320,7 @@ Tcl_DeleteEventSource(Tcl_EventSetupProc * setupProc, Tcl_EventCheckProc * check
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_QueueEvent(Tcl_Event* evPtr, Tcl_QueuePosition position)
+void Tcl_QueueEvent(Tcl_Event *evPtr, Tcl_QueuePosition position)
 {
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
     QueueEvent(tsdPtr, evPtr, position);
@@ -348,8 +342,7 @@ Tcl_QueueEvent(Tcl_Event* evPtr, Tcl_QueuePosition position)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_ThreadQueueEvent(Tcl_ThreadId threadId, Tcl_Event* evPtr, Tcl_QueuePosition position)
+void Tcl_ThreadQueueEvent(Tcl_ThreadId threadId, Tcl_Event *evPtr, Tcl_QueuePosition position)
 {
     ThreadSpecificData *tsdPtr;
 
@@ -359,8 +352,8 @@ Tcl_ThreadQueueEvent(Tcl_ThreadId threadId, Tcl_Event* evPtr, Tcl_QueuePosition 
 
     Tcl_MutexLock(&listLock);
     for (tsdPtr = firstNotifierPtr; tsdPtr && tsdPtr->threadId != threadId;
-	     tsdPtr = tsdPtr->nextPtr) {
-	/* Empty loop body. */
+         tsdPtr = tsdPtr->nextPtr) {
+        /* Empty loop body. */
     }
 
     /*
@@ -368,7 +361,7 @@ Tcl_ThreadQueueEvent(Tcl_ThreadId threadId, Tcl_Event* evPtr, Tcl_QueuePosition 
      */
 
     if (tsdPtr) {
-	QueueEvent(tsdPtr, evPtr, position);
+        QueueEvent(tsdPtr, evPtr, position);
     }
     Tcl_MutexUnlock(&listLock);
 }
@@ -394,49 +387,48 @@ Tcl_ThreadQueueEvent(Tcl_ThreadId threadId, Tcl_Event* evPtr, Tcl_QueuePosition 
  *----------------------------------------------------------------------
  */
 
-static void
-QueueEvent(ThreadSpecificData * tsdPtr, Tcl_Event* evPtr, Tcl_QueuePosition position)
+static void QueueEvent(ThreadSpecificData *tsdPtr, Tcl_Event *evPtr, Tcl_QueuePosition position)
 {
     Tcl_MutexLock(&(tsdPtr->queueMutex));
     if (position == TCL_QUEUE_TAIL) {
-	/*
+        /*
 	 * Append the event on the end of the queue.
 	 */
 
-	evPtr->nextPtr = NULL;
-	if (tsdPtr->firstEventPtr == NULL) {
-	    tsdPtr->firstEventPtr = evPtr;
-	} else {
-	    tsdPtr->lastEventPtr->nextPtr = evPtr;
-	}
-	tsdPtr->lastEventPtr = evPtr;
+        evPtr->nextPtr = NULL;
+        if (tsdPtr->firstEventPtr == NULL) {
+            tsdPtr->firstEventPtr = evPtr;
+        } else {
+            tsdPtr->lastEventPtr->nextPtr = evPtr;
+        }
+        tsdPtr->lastEventPtr = evPtr;
     } else if (position == TCL_QUEUE_HEAD) {
-	/*
+        /*
 	 * Push the event on the head of the queue.
 	 */
 
-	evPtr->nextPtr = tsdPtr->firstEventPtr;
-	if (tsdPtr->firstEventPtr == NULL) {
-	    tsdPtr->lastEventPtr = evPtr;
-	}
-	tsdPtr->firstEventPtr = evPtr;
+        evPtr->nextPtr = tsdPtr->firstEventPtr;
+        if (tsdPtr->firstEventPtr == NULL) {
+            tsdPtr->lastEventPtr = evPtr;
+        }
+        tsdPtr->firstEventPtr = evPtr;
     } else if (position == TCL_QUEUE_MARK) {
-	/*
+        /*
 	 * Insert the event after the current marker event and advance
 	 * the marker to the new event.
 	 */
 
-	if (tsdPtr->markerEventPtr == NULL) {
-	    evPtr->nextPtr = tsdPtr->firstEventPtr;
-	    tsdPtr->firstEventPtr = evPtr;
-	} else {
-	    evPtr->nextPtr = tsdPtr->markerEventPtr->nextPtr;
-	    tsdPtr->markerEventPtr->nextPtr = evPtr;
-	}
-	tsdPtr->markerEventPtr = evPtr;
-	if (evPtr->nextPtr == NULL) {
-	    tsdPtr->lastEventPtr = evPtr;
-	}
+        if (tsdPtr->markerEventPtr == NULL) {
+            evPtr->nextPtr = tsdPtr->firstEventPtr;
+            tsdPtr->firstEventPtr = evPtr;
+        } else {
+            evPtr->nextPtr = tsdPtr->markerEventPtr->nextPtr;
+            tsdPtr->markerEventPtr->nextPtr = evPtr;
+        }
+        tsdPtr->markerEventPtr = evPtr;
+        if (evPtr->nextPtr == NULL) {
+            tsdPtr->lastEventPtr = evPtr;
+        }
     }
     Tcl_MutexUnlock(&(tsdPtr->queueMutex));
 }
@@ -460,23 +452,20 @@ QueueEvent(ThreadSpecificData * tsdPtr, Tcl_Event* evPtr, Tcl_QueuePosition posi
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_DeleteEvents(Tcl_EventDeleteProc * proc, ClientData clientData)
+void Tcl_DeleteEvents(Tcl_EventDeleteProc *proc, ClientData clientData)
 {
     Tcl_Event *evPtr, *prevPtr, *hold;
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
 
     Tcl_MutexLock(&(tsdPtr->queueMutex));
-    for (prevPtr = (Tcl_Event *) NULL, evPtr = tsdPtr->firstEventPtr;
-             evPtr != (Tcl_Event *) NULL;
-             ) {
-        if ((*proc) (evPtr, clientData) == 1) {
+    for (prevPtr = (Tcl_Event *)NULL, evPtr = tsdPtr->firstEventPtr; evPtr != (Tcl_Event *)NULL;) {
+        if ((*proc)(evPtr, clientData) == 1) {
             if (tsdPtr->firstEventPtr == evPtr) {
                 tsdPtr->firstEventPtr = evPtr->nextPtr;
             } else {
                 prevPtr->nextPtr = evPtr->nextPtr;
             }
-            if (evPtr->nextPtr == (Tcl_Event *) NULL) {
+            if (evPtr->nextPtr == (Tcl_Event *)NULL) {
                 tsdPtr->lastEventPtr = prevPtr;
             }
             if (tsdPtr->markerEventPtr == evPtr) {
@@ -484,7 +473,7 @@ Tcl_DeleteEvents(Tcl_EventDeleteProc * proc, ClientData clientData)
             }
             hold = evPtr;
             evPtr = evPtr->nextPtr;
-            ckfree((char *) hold);
+            ckfree((char *)hold);
         } else {
             prevPtr = evPtr;
             evPtr = evPtr->nextPtr;
@@ -514,8 +503,7 @@ Tcl_DeleteEvents(Tcl_EventDeleteProc * proc, ClientData clientData)
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_ServiceEvent(int flags)
+int Tcl_ServiceEvent(int flags)
 {
     Tcl_Event *evPtr, *prevPtr;
     Tcl_EventProc *proc;
@@ -529,8 +517,8 @@ Tcl_ServiceEvent(int flags)
      */
 
     if (Tcl_AsyncReady()) {
-	(void) Tcl_AsyncInvoke((Tcl_Interp *) NULL, 0);
-	return 1;
+        (void)Tcl_AsyncInvoke((Tcl_Interp *)NULL, 0);
+        return 1;
     }
 
     /*
@@ -538,7 +526,7 @@ Tcl_ServiceEvent(int flags)
      */
 
     if ((flags & TCL_ALL_EVENTS) == 0) {
-	flags |= TCL_ALL_EVENTS;
+        flags |= TCL_ALL_EVENTS;
     }
 
     /*
@@ -547,9 +535,8 @@ Tcl_ServiceEvent(int flags)
      */
 
     Tcl_MutexLock(&(tsdPtr->queueMutex));
-    for (evPtr = tsdPtr->firstEventPtr; evPtr != NULL;
-	 evPtr = evPtr->nextPtr) {
-	/*
+    for (evPtr = tsdPtr->firstEventPtr; evPtr != NULL; evPtr = evPtr->nextPtr) {
+        /*
 	 * Call the handler for the event.  If it actually handles the
 	 * event then free the storage for the event.  There are two
 	 * tricky things here, both stemming from the fact that the event
@@ -565,67 +552,66 @@ Tcl_ServiceEvent(int flags)
 	 *    the handler returns.
 	 */
 
-	proc = evPtr->proc;
-	if (proc == NULL) {
-	    continue;
-	}
-	evPtr->proc = NULL;
+        proc = evPtr->proc;
+        if (proc == NULL) {
+            continue;
+        }
+        evPtr->proc = NULL;
 
-	/*
+        /*
 	 * Release the lock before calling the event procedure.  This
 	 * allows other threads to post events if we enter a recursive
 	 * event loop in this thread.  Note that we are making the assumption
 	 * that if the proc returns 0, the event is still in the list.
 	 */
 
-	Tcl_MutexUnlock(&(tsdPtr->queueMutex));
-	result = (*proc)(evPtr, flags);
-	Tcl_MutexLock(&(tsdPtr->queueMutex));
+        Tcl_MutexUnlock(&(tsdPtr->queueMutex));
+        result = (*proc)(evPtr, flags);
+        Tcl_MutexLock(&(tsdPtr->queueMutex));
 
-	if (result) {
-	    /*
+        if (result) {
+            /*
 	     * The event was processed, so remove it from the queue.
 	     */
 
-	    if (tsdPtr->firstEventPtr == evPtr) {
-		tsdPtr->firstEventPtr = evPtr->nextPtr;
-		if (evPtr->nextPtr == NULL) {
-		    tsdPtr->lastEventPtr = NULL;
-		}
-		if (tsdPtr->markerEventPtr == evPtr) {
-		    tsdPtr->markerEventPtr = NULL;
-		}
-	    } else {
-		for (prevPtr = tsdPtr->firstEventPtr;
-		     prevPtr && prevPtr->nextPtr != evPtr;
-		     prevPtr = prevPtr->nextPtr) {
-		    /* Empty loop body. */
-		}
-		if (prevPtr) {
-		    prevPtr->nextPtr = evPtr->nextPtr;
-		    if (evPtr->nextPtr == NULL) {
-			tsdPtr->lastEventPtr = prevPtr;
-		    }
-		    if (tsdPtr->markerEventPtr == evPtr) {
-			tsdPtr->markerEventPtr = prevPtr;
-		    }
-		} else {
-		    evPtr = NULL;
-		}
-	    }
-	    if (evPtr) {
-		ckfree((char *) evPtr);
-	    }
-	    Tcl_MutexUnlock(&(tsdPtr->queueMutex));
-	    return 1;
-	} else {
-	    /*
+            if (tsdPtr->firstEventPtr == evPtr) {
+                tsdPtr->firstEventPtr = evPtr->nextPtr;
+                if (evPtr->nextPtr == NULL) {
+                    tsdPtr->lastEventPtr = NULL;
+                }
+                if (tsdPtr->markerEventPtr == evPtr) {
+                    tsdPtr->markerEventPtr = NULL;
+                }
+            } else {
+                for (prevPtr = tsdPtr->firstEventPtr; prevPtr && prevPtr->nextPtr != evPtr;
+                     prevPtr = prevPtr->nextPtr) {
+                    /* Empty loop body. */
+                }
+                if (prevPtr) {
+                    prevPtr->nextPtr = evPtr->nextPtr;
+                    if (evPtr->nextPtr == NULL) {
+                        tsdPtr->lastEventPtr = prevPtr;
+                    }
+                    if (tsdPtr->markerEventPtr == evPtr) {
+                        tsdPtr->markerEventPtr = prevPtr;
+                    }
+                } else {
+                    evPtr = NULL;
+                }
+            }
+            if (evPtr) {
+                ckfree((char *)evPtr);
+            }
+            Tcl_MutexUnlock(&(tsdPtr->queueMutex));
+            return 1;
+        } else {
+            /*
 	     * The event wasn't actually handled, so we have to restore
 	     * the proc field to allow the event to be attempted again.
 	     */
 
-	    evPtr->proc = proc;
-	}
+            evPtr->proc = proc;
+        }
     }
     Tcl_MutexUnlock(&(tsdPtr->queueMutex));
     return 0;
@@ -647,8 +633,7 @@ Tcl_ServiceEvent(int flags)
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_GetServiceMode()
+int Tcl_GetServiceMode()
 {
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
 
@@ -671,8 +656,7 @@ Tcl_GetServiceMode()
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_SetServiceMode(int mode)
+int Tcl_SetServiceMode(int mode)
 {
     int oldMode;
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
@@ -680,7 +664,7 @@ Tcl_SetServiceMode(int mode)
     oldMode = tsdPtr->serviceMode;
     tsdPtr->serviceMode = mode;
     if (tclStubs.tcl_ServiceModeHook) {
-	tclStubs.tcl_ServiceModeHook(mode);
+        tclStubs.tcl_ServiceModeHook(mode);
     }
     return oldMode;
 }
@@ -704,16 +688,14 @@ Tcl_SetServiceMode(int mode)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_SetMaxBlockTime(Tcl_Time * timePtr)
+void Tcl_SetMaxBlockTime(Tcl_Time *timePtr)
 {
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
 
-    if (!tsdPtr->blockTimeSet || (timePtr->sec < tsdPtr->blockTime.sec)
-	    || ((timePtr->sec == tsdPtr->blockTime.sec)
-	    && (timePtr->usec < tsdPtr->blockTime.usec))) {
-	tsdPtr->blockTime = *timePtr;
-	tsdPtr->blockTimeSet = 1;
+    if (!tsdPtr->blockTimeSet || (timePtr->sec < tsdPtr->blockTime.sec) ||
+        ((timePtr->sec == tsdPtr->blockTime.sec) && (timePtr->usec < tsdPtr->blockTime.usec))) {
+        tsdPtr->blockTime = *timePtr;
+        tsdPtr->blockTimeSet = 1;
     }
 
     /*
@@ -722,11 +704,11 @@ Tcl_SetMaxBlockTime(Tcl_Time * timePtr)
      */
 
     if (!tsdPtr->inTraversal) {
-	if (tsdPtr->blockTimeSet) {
-	    Tcl_SetTimer(&tsdPtr->blockTime);
-	} else {
-	    Tcl_SetTimer(NULL);
-	}
+        if (tsdPtr->blockTimeSet) {
+            Tcl_SetTimer(&tsdPtr->blockTime);
+        } else {
+            Tcl_SetTimer(NULL);
+        }
     }
 }
 
@@ -753,8 +735,7 @@ Tcl_SetMaxBlockTime(Tcl_Time * timePtr)
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_DoOneEvent(int flags)
+int Tcl_DoOneEvent(int flags)
 {
     int result = 0, oldMode;
     EventSource *sourcePtr;
@@ -767,8 +748,8 @@ Tcl_DoOneEvent(int flags)
      */
 
     if (Tcl_AsyncReady()) {
-	(void) Tcl_AsyncInvoke((Tcl_Interp *) NULL, 0);
-	return 1;
+        (void)Tcl_AsyncInvoke((Tcl_Interp *)NULL, 0);
+        return 1;
     }
 
     /*
@@ -776,7 +757,7 @@ Tcl_DoOneEvent(int flags)
      */
 
     if ((flags & TCL_ALL_EVENTS) == 0) {
-	flags |= TCL_ALL_EVENTS;
+        flags |= TCL_ALL_EVENTS;
     }
 
     /*
@@ -794,109 +775,108 @@ Tcl_DoOneEvent(int flags)
      */
 
     while (1) {
-
-	/*
+        /*
 	 * If idle events are the only things to service, skip the
 	 * main part of the loop and go directly to handle idle
 	 * events (i.e. don't wait even if TCL_DONT_WAIT isn't set).
 	 */
 
-	if ((flags & TCL_ALL_EVENTS) == TCL_IDLE_EVENTS) {
-	    flags = TCL_IDLE_EVENTS|TCL_DONT_WAIT;
-	    goto idleEvents;
-	}
+        if ((flags & TCL_ALL_EVENTS) == TCL_IDLE_EVENTS) {
+            flags = TCL_IDLE_EVENTS | TCL_DONT_WAIT;
+            goto idleEvents;
+        }
 
-	/*
+        /*
 	 * Ask Tcl to service a queued event, if there are any.
 	 */
 
-	if (Tcl_ServiceEvent(flags)) {
-	    result = 1;
-	    break;
-	}
+        if (Tcl_ServiceEvent(flags)) {
+            result = 1;
+            break;
+        }
 
-	/*
+        /*
 	 * If TCL_DONT_WAIT is set, be sure to poll rather than
 	 * blocking, otherwise reset the block time to infinity.
 	 */
 
-	if (flags & TCL_DONT_WAIT) {
-	    tsdPtr->blockTime.sec = 0;
-	    tsdPtr->blockTime.usec = 0;
-	    tsdPtr->blockTimeSet = 1;
-	} else {
-	    tsdPtr->blockTimeSet = 0;
-	}
+        if (flags & TCL_DONT_WAIT) {
+            tsdPtr->blockTime.sec = 0;
+            tsdPtr->blockTime.usec = 0;
+            tsdPtr->blockTimeSet = 1;
+        } else {
+            tsdPtr->blockTimeSet = 0;
+        }
 
-	/*
+        /*
 	 * Set up all the event sources for new events.  This will
 	 * cause the block time to be updated if necessary.
 	 */
 
-	tsdPtr->inTraversal = 1;
-	for (sourcePtr = tsdPtr->firstEventSourcePtr; sourcePtr != NULL;
-	     sourcePtr = sourcePtr->nextPtr) {
-	    if (sourcePtr->setupProc) {
-		(sourcePtr->setupProc)(sourcePtr->clientData, flags);
-	    }
-	}
-	tsdPtr->inTraversal = 0;
+        tsdPtr->inTraversal = 1;
+        for (sourcePtr = tsdPtr->firstEventSourcePtr; sourcePtr != NULL;
+             sourcePtr = sourcePtr->nextPtr) {
+            if (sourcePtr->setupProc) {
+                (sourcePtr->setupProc)(sourcePtr->clientData, flags);
+            }
+        }
+        tsdPtr->inTraversal = 0;
 
-	if ((flags & TCL_DONT_WAIT) || tsdPtr->blockTimeSet) {
-	    timePtr = &tsdPtr->blockTime;
-	} else {
-	    timePtr = NULL;
-	}
+        if ((flags & TCL_DONT_WAIT) || tsdPtr->blockTimeSet) {
+            timePtr = &tsdPtr->blockTime;
+        } else {
+            timePtr = NULL;
+        }
 
-	/*
+        /*
 	 * Wait for a new event or a timeout.  If Tcl_WaitForEvent
 	 * returns -1, we should abort Tcl_DoOneEvent.
 	 */
 
-	result = Tcl_WaitForEvent(timePtr);
-	if (result < 0) {
-	    result = 0;
-	    break;
-	}
+        result = Tcl_WaitForEvent(timePtr);
+        if (result < 0) {
+            result = 0;
+            break;
+        }
 
-	/*
+        /*
 	 * Check all the event sources for new events.
 	 */
 
-	for (sourcePtr = tsdPtr->firstEventSourcePtr; sourcePtr != NULL;
-	     sourcePtr = sourcePtr->nextPtr) {
-	    if (sourcePtr->checkProc) {
-		(sourcePtr->checkProc)(sourcePtr->clientData, flags);
-	    }
-	}
+        for (sourcePtr = tsdPtr->firstEventSourcePtr; sourcePtr != NULL;
+             sourcePtr = sourcePtr->nextPtr) {
+            if (sourcePtr->checkProc) {
+                (sourcePtr->checkProc)(sourcePtr->clientData, flags);
+            }
+        }
 
-	/*
+        /*
 	 * Check for events queued by the notifier or event sources.
 	 */
 
-	if (Tcl_ServiceEvent(flags)) {
-	    result = 1;
-	    break;
-	}
+        if (Tcl_ServiceEvent(flags)) {
+            result = 1;
+            break;
+        }
 
-	/*
+        /*
 	 * We've tried everything at this point, but nobody we know
 	 * about had anything to do.  Check for idle events.  If none,
 	 * either quit or go back to the top and try again.
 	 */
 
-	idleEvents:
-	if (flags & TCL_IDLE_EVENTS) {
-	    if (TclServiceIdle()) {
-		result = 1;
-		break;
-	    }
-	}
-	if (flags & TCL_DONT_WAIT) {
-	    break;
-	}
+    idleEvents:
+        if (flags & TCL_IDLE_EVENTS) {
+            if (TclServiceIdle()) {
+                result = 1;
+                break;
+            }
+        }
+        if (flags & TCL_DONT_WAIT) {
+            break;
+        }
 
-	/*
+        /*
 	 * If Tcl_WaitForEvent has returned 1,
 	 * indicating that one system event has been dispatched
 	 * (and thus that some Tcl code might have been indirectly executed),
@@ -910,10 +890,9 @@ Tcl_DoOneEvent(int flags)
 	 *     always gets system events.
 	 */
 
-	if (result) {
-	    break;
-	}
-
+        if (result) {
+            break;
+        }
     }
 
     tsdPtr->serviceMode = oldMode;
@@ -941,15 +920,14 @@ Tcl_DoOneEvent(int flags)
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_ServiceAll()
+int Tcl_ServiceAll()
 {
     int result = 0;
     EventSource *sourcePtr;
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
 
     if (tsdPtr->serviceMode == TCL_SERVICE_NONE) {
-	return result;
+        return result;
     }
 
     /*
@@ -964,7 +942,7 @@ Tcl_ServiceAll()
      */
 
     if (Tcl_AsyncReady()) {
-	(void) Tcl_AsyncInvoke((Tcl_Interp *) NULL, 0);
+        (void)Tcl_AsyncInvoke((Tcl_Interp *)NULL, 0);
     }
 
     /*
@@ -977,29 +955,29 @@ Tcl_ServiceAll()
     tsdPtr->blockTimeSet = 0;
 
     for (sourcePtr = tsdPtr->firstEventSourcePtr; sourcePtr != NULL;
-	 sourcePtr = sourcePtr->nextPtr) {
-	if (sourcePtr->setupProc) {
-	    (sourcePtr->setupProc)(sourcePtr->clientData, TCL_ALL_EVENTS);
-	}
+         sourcePtr = sourcePtr->nextPtr) {
+        if (sourcePtr->setupProc) {
+            (sourcePtr->setupProc)(sourcePtr->clientData, TCL_ALL_EVENTS);
+        }
     }
     for (sourcePtr = tsdPtr->firstEventSourcePtr; sourcePtr != NULL;
-	 sourcePtr = sourcePtr->nextPtr) {
-	if (sourcePtr->checkProc) {
-	    (sourcePtr->checkProc)(sourcePtr->clientData, TCL_ALL_EVENTS);
-	}
+         sourcePtr = sourcePtr->nextPtr) {
+        if (sourcePtr->checkProc) {
+            (sourcePtr->checkProc)(sourcePtr->clientData, TCL_ALL_EVENTS);
+        }
     }
 
     while (Tcl_ServiceEvent(0)) {
-	result = 1;
+        result = 1;
     }
     if (TclServiceIdle()) {
-	result = 1;
+        result = 1;
     }
 
     if (!tsdPtr->blockTimeSet) {
-	Tcl_SetTimer(NULL);
+        Tcl_SetTimer(NULL);
     } else {
-	Tcl_SetTimer(&tsdPtr->blockTime);
+        Tcl_SetTimer(&tsdPtr->blockTime);
     }
     tsdPtr->inTraversal = 0;
     tsdPtr->serviceMode = TCL_SERVICE_ALL;
@@ -1023,8 +1001,7 @@ Tcl_ServiceAll()
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_ThreadAlert(Tcl_ThreadId threadId)
+void Tcl_ThreadAlert(Tcl_ThreadId threadId)
 {
     ThreadSpecificData *tsdPtr;
 
@@ -1037,25 +1014,20 @@ Tcl_ThreadAlert(Tcl_ThreadId threadId)
 
     Tcl_MutexLock(&listLock);
     for (tsdPtr = firstNotifierPtr; tsdPtr; tsdPtr = tsdPtr->nextPtr) {
-	if (tsdPtr->threadId == threadId) {
-	    if (tclStubs.tcl_AlertNotifier) {
-		tclStubs.tcl_AlertNotifier(tsdPtr->clientData);
-	    }
-	    break;
-	}
+        if (tsdPtr->threadId == threadId) {
+            if (tclStubs.tcl_AlertNotifier) {
+                tclStubs.tcl_AlertNotifier(tsdPtr->clientData);
+            }
+            break;
+        }
     }
     Tcl_MutexUnlock(&listLock);
 }
 
-
-
-void
-Tcl_QueueProcEvent(Tcl_EventProc * proc, Tcl_Event* evPtr, Tcl_QueuePosition position)
+void Tcl_QueueProcEvent(Tcl_EventProc *proc, Tcl_Event *evPtr, Tcl_QueuePosition position)
 {
     evPtr->proc = proc;
     Tcl_QueueEvent(evPtr, position);
 }
-
-
 
 #endif /* TCL_EVENT_IMPLEMENT */

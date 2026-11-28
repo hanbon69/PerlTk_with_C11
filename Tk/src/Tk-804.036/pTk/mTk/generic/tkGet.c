@@ -33,7 +33,7 @@ typedef struct ThreadSpecificData {
 } ThreadSpecificData;
 static Tcl_ThreadDataKey dataKey;
 
-static void	FreeUidThreadExitProc _ANSI_ARGS_((ClientData clientData));
+static void FreeUidThreadExitProc _ANSI_ARGS_((ClientData clientData));
 #endif
 
 /*
@@ -41,13 +41,9 @@ static void	FreeUidThreadExitProc _ANSI_ARGS_((ClientData clientData));
  * used by Tk_GetAnchorFromObj and Tk_GetJustifyFromObj.
  */
 
-static CONST char *anchorStrings[] = {
-    "n", "ne", "e", "se", "s", "sw", "w", "nw", "center", (char *) NULL
-};
-static CONST char *justifyStrings[] = {
-    "left", "right", "center", (char *) NULL
-};
-
+static CONST char *anchorStrings[] = { "n",  "ne", "e",  "se",     "s",
+                                       "sw", "w",  "nw", "center", (char *)NULL };
+static CONST char *justifyStrings[] = { "left", "right", "center", (char *)NULL };
 
 /*
  *----------------------------------------------------------------------
@@ -67,15 +63,13 @@ static CONST char *justifyStrings[] = {
  *----------------------------------------------------------------------
  */
 
-int
-Tk_GetAnchorFromObj(Tcl_Interp * interp, Tcl_Obj * objPtr, Tk_Anchor * anchorPtr)
+int Tk_GetAnchorFromObj(Tcl_Interp *interp, Tcl_Obj *objPtr, Tk_Anchor *anchorPtr)
 {
     int index, code;
 
-    code = Tcl_GetIndexFromObj(interp, objPtr, anchorStrings, "anchor", 0,
-	    &index);
+    code = Tcl_GetIndexFromObj(interp, objPtr, anchorStrings, "anchor", 0, &index);
     if (code == TCL_OK) {
-	*anchorPtr = (Tk_Anchor) index;
+        *anchorPtr = (Tk_Anchor)index;
     }
     return code;
 }
@@ -100,59 +94,57 @@ Tk_GetAnchorFromObj(Tcl_Interp * interp, Tcl_Obj * objPtr, Tk_Anchor * anchorPtr
  *--------------------------------------------------------------
  */
 
-int
-Tk_GetAnchor(Tcl_Interp * interp, CONST char * string, Tk_Anchor * anchorPtr)
+int Tk_GetAnchor(Tcl_Interp *interp, CONST char *string, Tk_Anchor *anchorPtr)
 {
     switch (string[0]) {
-	case 'n':
-	    if (string[1] == 0) {
-		*anchorPtr = TK_ANCHOR_N;
-		return TCL_OK;
-	    } else if ((string[1] == 'e') && (string[2] == 0)) {
-		*anchorPtr = TK_ANCHOR_NE;
-		return TCL_OK;
-	    } else if ((string[1] == 'w') && (string[2] == 0)) {
-		*anchorPtr = TK_ANCHOR_NW;
-		return TCL_OK;
-	    }
-	    goto error;
-	case 's':
-	    if (string[1] == 0) {
-		*anchorPtr = TK_ANCHOR_S;
-		return TCL_OK;
-	    } else if ((string[1] == 'e') && (string[2] == 0)) {
-		*anchorPtr = TK_ANCHOR_SE;
-		return TCL_OK;
-	    } else if ((string[1] == 'w') && (string[2] == 0)) {
-		*anchorPtr = TK_ANCHOR_SW;
-		return TCL_OK;
-	    } else {
-		goto error;
-	    }
-	case 'e':
-	    if (string[1] == 0) {
-		*anchorPtr = TK_ANCHOR_E;
-		return TCL_OK;
-	    }
-	    goto error;
-	case 'w':
-	    if (string[1] == 0) {
-		*anchorPtr = TK_ANCHOR_W;
-		return TCL_OK;
-	    }
-	    goto error;
-	case 'c':
-	    if (strncmp(string, "center", strlen(string)) == 0) {
-		*anchorPtr = TK_ANCHOR_CENTER;
-		return TCL_OK;
-	    }
-	    goto error;
+    case 'n':
+        if (string[1] == 0) {
+            *anchorPtr = TK_ANCHOR_N;
+            return TCL_OK;
+        } else if ((string[1] == 'e') && (string[2] == 0)) {
+            *anchorPtr = TK_ANCHOR_NE;
+            return TCL_OK;
+        } else if ((string[1] == 'w') && (string[2] == 0)) {
+            *anchorPtr = TK_ANCHOR_NW;
+            return TCL_OK;
+        }
+        goto error;
+    case 's':
+        if (string[1] == 0) {
+            *anchorPtr = TK_ANCHOR_S;
+            return TCL_OK;
+        } else if ((string[1] == 'e') && (string[2] == 0)) {
+            *anchorPtr = TK_ANCHOR_SE;
+            return TCL_OK;
+        } else if ((string[1] == 'w') && (string[2] == 0)) {
+            *anchorPtr = TK_ANCHOR_SW;
+            return TCL_OK;
+        } else {
+            goto error;
+        }
+    case 'e':
+        if (string[1] == 0) {
+            *anchorPtr = TK_ANCHOR_E;
+            return TCL_OK;
+        }
+        goto error;
+    case 'w':
+        if (string[1] == 0) {
+            *anchorPtr = TK_ANCHOR_W;
+            return TCL_OK;
+        }
+        goto error;
+    case 'c':
+        if (strncmp(string, "center", strlen(string)) == 0) {
+            *anchorPtr = TK_ANCHOR_CENTER;
+            return TCL_OK;
+        }
+        goto error;
     }
 
-    error:
+error:
     Tcl_AppendResult(interp, "bad anchor position \"", string,
-	    "\": must be n, ne, e, se, s, sw, w, nw, or center",
-	    (char *) NULL);
+                     "\": must be n, ne, e, se, s, sw, w, nw, or center", (char *)NULL);
     return TCL_ERROR;
 }
 
@@ -173,19 +165,27 @@ Tk_GetAnchor(Tcl_Interp * interp, CONST char * string, Tk_Anchor * anchorPtr)
  *--------------------------------------------------------------
  */
 
-CONST char *
-Tk_NameOfAnchor(Tk_Anchor anchor)
+CONST char *Tk_NameOfAnchor(Tk_Anchor anchor)
 {
     switch (anchor) {
-	case TK_ANCHOR_N: return "n";
-	case TK_ANCHOR_NE: return "ne";
-	case TK_ANCHOR_E: return "e";
-	case TK_ANCHOR_SE: return "se";
-	case TK_ANCHOR_S: return "s";
-	case TK_ANCHOR_SW: return "sw";
-	case TK_ANCHOR_W: return "w";
-	case TK_ANCHOR_NW: return "nw";
-	case TK_ANCHOR_CENTER: return "center";
+    case TK_ANCHOR_N:
+        return "n";
+    case TK_ANCHOR_NE:
+        return "ne";
+    case TK_ANCHOR_E:
+        return "e";
+    case TK_ANCHOR_SE:
+        return "se";
+    case TK_ANCHOR_S:
+        return "s";
+    case TK_ANCHOR_SW:
+        return "sw";
+    case TK_ANCHOR_W:
+        return "w";
+    case TK_ANCHOR_NW:
+        return "nw";
+    case TK_ANCHOR_CENTER:
+        return "center";
     }
     return "unknown anchor position";
 }
@@ -210,8 +210,7 @@ Tk_NameOfAnchor(Tk_Anchor anchor)
  *--------------------------------------------------------------
  */
 
-int
-Tk_GetJoinStyle(Tcl_Interp * interp, CONST char * string, int * joinPtr)
+int Tk_GetJoinStyle(Tcl_Interp *interp, CONST char *string, int *joinPtr)
 {
     int c;
     size_t length;
@@ -220,21 +219,20 @@ Tk_GetJoinStyle(Tcl_Interp * interp, CONST char * string, int * joinPtr)
     length = strlen(string);
 
     if ((c == 'b') && (strncmp(string, "bevel", length) == 0)) {
-	*joinPtr = JoinBevel;
-	return TCL_OK;
+        *joinPtr = JoinBevel;
+        return TCL_OK;
     }
     if ((c == 'm') && (strncmp(string, "miter", length) == 0)) {
-	*joinPtr = JoinMiter;
-	return TCL_OK;
+        *joinPtr = JoinMiter;
+        return TCL_OK;
     }
     if ((c == 'r') && (strncmp(string, "round", length) == 0)) {
-	*joinPtr = JoinRound;
-	return TCL_OK;
+        *joinPtr = JoinRound;
+        return TCL_OK;
     }
 
-    Tcl_AppendResult(interp, "bad join style \"", string,
-	    "\": must be bevel, miter, or round",
-	    (char *) NULL);
+    Tcl_AppendResult(interp, "bad join style \"", string, "\": must be bevel, miter, or round",
+                     (char *)NULL);
     return TCL_ERROR;
 }
 
@@ -255,13 +253,15 @@ Tk_GetJoinStyle(Tcl_Interp * interp, CONST char * string, int * joinPtr)
  *--------------------------------------------------------------
  */
 
-CONST char *
-Tk_NameOfJoinStyle(int join)
+CONST char *Tk_NameOfJoinStyle(int join)
 {
     switch (join) {
-	case JoinBevel: return "bevel";
-	case JoinMiter: return "miter";
-	case JoinRound: return "round";
+    case JoinBevel:
+        return "bevel";
+    case JoinMiter:
+        return "miter";
+    case JoinRound:
+        return "round";
     }
     return "unknown join style";
 }
@@ -286,8 +286,7 @@ Tk_NameOfJoinStyle(int join)
  *--------------------------------------------------------------
  */
 
-int
-Tk_GetCapStyle(Tcl_Interp * interp, CONST char * string, int * capPtr)
+int Tk_GetCapStyle(Tcl_Interp *interp, CONST char *string, int *capPtr)
 {
     int c;
     size_t length;
@@ -296,21 +295,20 @@ Tk_GetCapStyle(Tcl_Interp * interp, CONST char * string, int * capPtr)
     length = strlen(string);
 
     if ((c == 'b') && (strncmp(string, "butt", length) == 0)) {
-	*capPtr = CapButt;
-	return TCL_OK;
+        *capPtr = CapButt;
+        return TCL_OK;
     }
     if ((c == 'p') && (strncmp(string, "projecting", length) == 0)) {
-	*capPtr = CapProjecting;
-	return TCL_OK;
+        *capPtr = CapProjecting;
+        return TCL_OK;
     }
     if ((c == 'r') && (strncmp(string, "round", length) == 0)) {
-	*capPtr = CapRound;
-	return TCL_OK;
+        *capPtr = CapRound;
+        return TCL_OK;
     }
 
-    Tcl_AppendResult(interp, "bad cap style \"", string,
-	    "\": must be butt, projecting, or round",
-	    (char *) NULL);
+    Tcl_AppendResult(interp, "bad cap style \"", string, "\": must be butt, projecting, or round",
+                     (char *)NULL);
     return TCL_ERROR;
 }
 
@@ -331,13 +329,15 @@ Tk_GetCapStyle(Tcl_Interp * interp, CONST char * string, int * capPtr)
  *--------------------------------------------------------------
  */
 
-CONST char *
-Tk_NameOfCapStyle(int cap)
+CONST char *Tk_NameOfCapStyle(int cap)
 {
     switch (cap) {
-	case CapButt: return "butt";
-	case CapProjecting: return "projecting";
-	case CapRound: return "round";
+    case CapButt:
+        return "butt";
+    case CapProjecting:
+        return "projecting";
+    case CapRound:
+        return "round";
     }
     return "unknown cap style";
 }
@@ -360,15 +360,13 @@ Tk_NameOfCapStyle(int cap)
  *----------------------------------------------------------------------
  */
 
-int
-Tk_GetJustifyFromObj(Tcl_Interp * interp, Tcl_Obj * objPtr, Tk_Justify * justifyPtr)
+int Tk_GetJustifyFromObj(Tcl_Interp *interp, Tcl_Obj *objPtr, Tk_Justify *justifyPtr)
 {
     int index, code;
 
-    code = Tcl_GetIndexFromObj(interp, objPtr, justifyStrings,
-	    "justification", 0, &index);
+    code = Tcl_GetIndexFromObj(interp, objPtr, justifyStrings, "justification", 0, &index);
     if (code == TCL_OK) {
-	*justifyPtr = (Tk_Justify) index;
+        *justifyPtr = (Tk_Justify)index;
     }
     return code;
 }
@@ -393,8 +391,7 @@ Tk_GetJustifyFromObj(Tcl_Interp * interp, Tcl_Obj * objPtr, Tk_Justify * justify
  *--------------------------------------------------------------
  */
 
-int
-Tk_GetJustify(Tcl_Interp * interp, CONST char * string, Tk_Justify * justifyPtr)
+int Tk_GetJustify(Tcl_Interp *interp, CONST char *string, Tk_Justify *justifyPtr)
 {
     int c;
     size_t length;
@@ -403,21 +400,20 @@ Tk_GetJustify(Tcl_Interp * interp, CONST char * string, Tk_Justify * justifyPtr)
     length = strlen(string);
 
     if ((c == 'l') && (strncmp(string, "left", length) == 0)) {
-	*justifyPtr = TK_JUSTIFY_LEFT;
-	return TCL_OK;
+        *justifyPtr = TK_JUSTIFY_LEFT;
+        return TCL_OK;
     }
     if ((c == 'r') && (strncmp(string, "right", length) == 0)) {
-	*justifyPtr = TK_JUSTIFY_RIGHT;
-	return TCL_OK;
+        *justifyPtr = TK_JUSTIFY_RIGHT;
+        return TCL_OK;
     }
     if ((c == 'c') && (strncmp(string, "center", length) == 0)) {
-	*justifyPtr = TK_JUSTIFY_CENTER;
-	return TCL_OK;
+        *justifyPtr = TK_JUSTIFY_CENTER;
+        return TCL_OK;
     }
 
-    Tcl_AppendResult(interp, "bad justification \"", string,
-	    "\": must be left, right, or center",
-	    (char *) NULL);
+    Tcl_AppendResult(interp, "bad justification \"", string, "\": must be left, right, or center",
+                     (char *)NULL);
     return TCL_ERROR;
 }
 
@@ -438,13 +434,15 @@ Tk_GetJustify(Tcl_Interp * interp, CONST char * string, Tk_Justify * justifyPtr)
  *--------------------------------------------------------------
  */
 
-CONST char *
-Tk_NameOfJustify(Tk_Justify justify)
+CONST char *Tk_NameOfJustify(Tk_Justify justify)
 {
     switch (justify) {
-	case TK_JUSTIFY_LEFT: return "left";
-	case TK_JUSTIFY_RIGHT: return "right";
-	case TK_JUSTIFY_CENTER: return "center";
+    case TK_JUSTIFY_LEFT:
+        return "left";
+    case TK_JUSTIFY_RIGHT:
+        return "right";
+    case TK_JUSTIFY_CENTER:
+        return "center";
     }
     return "unknown justification style";
 }
@@ -473,21 +471,19 @@ Tk_NameOfJustify(Tk_Justify justify)
  */
 
 #ifndef _LANG
-Tk_Uid
-Tk_GetUid(CONST char * string)
+Tk_Uid Tk_GetUid(CONST char *string)
 {
     int dummy;
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-            Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
     Tcl_HashTable *tablePtr = &tsdPtr->uidTable;
 
     if (!tsdPtr->initialized) {
-	Tcl_InitHashTable(tablePtr, TCL_STRING_KEYS);
-	Tcl_CreateThreadExitHandler(FreeUidThreadExitProc, NULL);
-	tsdPtr->initialized = 1;
+        Tcl_InitHashTable(tablePtr, TCL_STRING_KEYS);
+        Tcl_CreateThreadExitHandler(FreeUidThreadExitProc, NULL);
+        tsdPtr->initialized = 1;
     }
-    return (Tk_Uid) Tcl_GetHashKey(tablePtr,
-	    Tcl_CreateHashEntry(tablePtr, string, &dummy));
+    return (Tk_Uid)Tcl_GetHashKey(tablePtr, Tcl_CreateHashEntry(tablePtr, string, &dummy));
 }
 
 #endif
@@ -513,50 +509,48 @@ Tk_GetUid(CONST char * string)
  *--------------------------------------------------------------
  */
 
-int
-Tk_GetScreenMM(Tcl_Interp * interp, Tk_Window tkwin, CONST char * string, double * doublePtr)
+int Tk_GetScreenMM(Tcl_Interp *interp, Tk_Window tkwin, CONST char *string, double *doublePtr)
 {
     char *end;
     double d;
 
     d = strtod(string, &end);
     if (end == string) {
-	error:
-	Tcl_AppendResult(interp, "bad screen distance \"", string,
-		"\"", (char *) NULL);
-	return TCL_ERROR;
+    error:
+        Tcl_AppendResult(interp, "bad screen distance \"", string, "\"", (char *)NULL);
+        return TCL_ERROR;
     }
     while ((*end != '\0') && isspace(UCHAR(*end))) {
-	end++;
+        end++;
     }
     switch (*end) {
-	case 0:
-	    d /= WidthOfScreen(Tk_Screen(tkwin));
-	    d *= WidthMMOfScreen(Tk_Screen(tkwin));
-	    break;
-	case 'c':
-	    d *= 10;
-	    end++;
-	    break;
-	case 'i':
-	    d *= 25.4;
-	    end++;
-	    break;
-	case 'm':
-	    end++;
-	    break;
-	case 'p':
-	    d *= 25.4/72.0;
-	    end++;
-	    break;
-	default:
-	    goto error;
+    case 0:
+        d /= WidthOfScreen(Tk_Screen(tkwin));
+        d *= WidthMMOfScreen(Tk_Screen(tkwin));
+        break;
+    case 'c':
+        d *= 10;
+        end++;
+        break;
+    case 'i':
+        d *= 25.4;
+        end++;
+        break;
+    case 'm':
+        end++;
+        break;
+    case 'p':
+        d *= 25.4 / 72.0;
+        end++;
+        break;
+    default:
+        goto error;
     }
     while ((*end != '\0') && isspace(UCHAR(*end))) {
-	end++;
+        end++;
     }
     if (*end != 0) {
-	goto error;
+        goto error;
     }
     *doublePtr = d;
     return TCL_OK;
@@ -583,19 +577,18 @@ Tk_GetScreenMM(Tcl_Interp * interp, Tk_Window tkwin, CONST char * string, double
  *--------------------------------------------------------------
  */
 
-int
-Tk_GetPixels(Tcl_Interp * interp, Tk_Window tkwin, CONST char * string, int * intPtr)
+int Tk_GetPixels(Tcl_Interp *interp, Tk_Window tkwin, CONST char *string, int *intPtr)
 {
     double d;
 
     if (TkGetDoublePixels(interp, tkwin, string, &d) != TCL_OK) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
 
     if (d < 0) {
-	*intPtr = (int) (d - 0.5);
+        *intPtr = (int)(d - 0.5);
     } else {
-	*intPtr = (int) (d + 0.5);
+        *intPtr = (int)(d + 0.5);
     }
     return TCL_OK;
 }
@@ -620,58 +613,52 @@ Tk_GetPixels(Tcl_Interp * interp, Tk_Window tkwin, CONST char * string, int * in
  *--------------------------------------------------------------
  */
 
-int
-TkGetDoublePixels(Tcl_Interp * interp, Tk_Window tkwin, CONST char * string, double * doublePtr)
+int TkGetDoublePixels(Tcl_Interp *interp, Tk_Window tkwin, CONST char *string, double *doublePtr)
 {
     char *end;
     double d;
 
-    d = strtod((char *) string, &end);
+    d = strtod((char *)string, &end);
     if (end == string) {
-	error:
-	Tcl_AppendResult(interp, "bad screen distance \"", string,
-		"\"", (char *) NULL);
-	return TCL_ERROR;
+    error:
+        Tcl_AppendResult(interp, "bad screen distance \"", string, "\"", (char *)NULL);
+        return TCL_ERROR;
     }
     while ((*end != '\0') && isspace(UCHAR(*end))) {
-	end++;
+        end++;
     }
     switch (*end) {
-	case 0:
-	    break;
-	case 'c':
-	    d *= 10*WidthOfScreen(Tk_Screen(tkwin));
-	    d /= WidthMMOfScreen(Tk_Screen(tkwin));
-	    end++;
-	    break;
-	case 'i':
-	    d *= 25.4*WidthOfScreen(Tk_Screen(tkwin));
-	    d /= WidthMMOfScreen(Tk_Screen(tkwin));
-	    end++;
-	    break;
-	case 'm':
-	    d *= WidthOfScreen(Tk_Screen(tkwin));
-	    d /= WidthMMOfScreen(Tk_Screen(tkwin));
-	    end++;
-	    break;
-	case 'p':
-	    d *= (25.4/72.0)*WidthOfScreen(Tk_Screen(tkwin));
-	    d /= WidthMMOfScreen(Tk_Screen(tkwin));
-	    end++;
-	    break;
-	default:
-	    goto error;
+    case 0:
+        break;
+    case 'c':
+        d *= 10 * WidthOfScreen(Tk_Screen(tkwin));
+        d /= WidthMMOfScreen(Tk_Screen(tkwin));
+        end++;
+        break;
+    case 'i':
+        d *= 25.4 * WidthOfScreen(Tk_Screen(tkwin));
+        d /= WidthMMOfScreen(Tk_Screen(tkwin));
+        end++;
+        break;
+    case 'm':
+        d *= WidthOfScreen(Tk_Screen(tkwin));
+        d /= WidthMMOfScreen(Tk_Screen(tkwin));
+        end++;
+        break;
+    case 'p':
+        d *= (25.4 / 72.0) * WidthOfScreen(Tk_Screen(tkwin));
+        d /= WidthMMOfScreen(Tk_Screen(tkwin));
+        end++;
+        break;
+    default:
+        goto error;
     }
     while ((*end != '\0') && isspace(UCHAR(*end))) {
-	end++;
+        end++;
     }
     if (*end != 0) {
-	goto error;
+        goto error;
     }
     *doublePtr = d;
     return TCL_OK;
 }
-
-
-
-

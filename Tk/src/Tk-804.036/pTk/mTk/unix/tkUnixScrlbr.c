@@ -19,16 +19,16 @@
  * is always easy to grab with the mouse).
  */
 
-#define MIN_SLIDER_LENGTH	5
+#define MIN_SLIDER_LENGTH 5
 
 /*
  * Declaration of Unix specific scrollbar structure.
  */
 
 typedef struct UnixScrollbar {
-    TkScrollbar info;		/* Generic scrollbar info. */
-    GC troughGC;		/* For drawing trough. */
-    GC copyGC;			/* Used for copying from pixmap onto screen. */
+    TkScrollbar info; /* Generic scrollbar info. */
+    GC troughGC;      /* For drawing trough. */
+    GC copyGC;        /* Used for copying from pixmap onto screen. */
 } UnixScrollbar;
 
 /*
@@ -38,10 +38,9 @@ typedef struct UnixScrollbar {
  */
 
 Tk_ClassProcs tkpScrollbarProcs = {
-    sizeof(Tk_ClassProcs)	/* size */
+    sizeof(Tk_ClassProcs) /* size */
 };
 
-
 /*
  *----------------------------------------------------------------------
  *
@@ -58,20 +57,18 @@ Tk_ClassProcs tkpScrollbarProcs = {
  *----------------------------------------------------------------------
  */
 
-TkScrollbar *
-TkpCreateScrollbar(Tk_Window tkwin)
+TkScrollbar *TkpCreateScrollbar(Tk_Window tkwin)
 {
     UnixScrollbar *scrollPtr = (UnixScrollbar *)ckalloc(sizeof(UnixScrollbar));
     scrollPtr->troughGC = None;
     scrollPtr->copyGC = None;
 
-    Tk_CreateEventHandler(tkwin,
-	    ExposureMask|StructureNotifyMask|FocusChangeMask,
-	    TkScrollbarEventProc, (ClientData) scrollPtr);
+    Tk_CreateEventHandler(tkwin, ExposureMask | StructureNotifyMask | FocusChangeMask,
+                          TkScrollbarEventProc, (ClientData)scrollPtr);
 
-    return (TkScrollbar *) scrollPtr;
+    return (TkScrollbar *)scrollPtr;
 }
-
+
 /*
  *--------------------------------------------------------------
  *
@@ -90,10 +87,9 @@ TkpCreateScrollbar(Tk_Window tkwin)
  *--------------------------------------------------------------
  */
 
-void
-TkpDisplayScrollbar(ClientData clientData)
+void TkpDisplayScrollbar(ClientData clientData)
 {
-    register TkScrollbar *scrollPtr = (TkScrollbar *) clientData;
+    register TkScrollbar *scrollPtr = (TkScrollbar *)clientData;
     register Tk_Window tkwin = scrollPtr->tkwin;
     XPoint points[7];
     Tk_3DBorder border;
@@ -101,17 +97,17 @@ TkpDisplayScrollbar(ClientData clientData)
     Pixmap pixmap;
 
     if ((scrollPtr->tkwin == NULL) || !Tk_IsMapped(tkwin)) {
-	goto done;
+        goto done;
     }
 
     if (scrollPtr->vertical) {
-	width = Tk_Width(tkwin) - 2*scrollPtr->inset;
+        width = Tk_Width(tkwin) - 2 * scrollPtr->inset;
     } else {
-	width = Tk_Height(tkwin) - 2*scrollPtr->inset;
+        width = Tk_Height(tkwin) - 2 * scrollPtr->inset;
     }
     elementBorderWidth = scrollPtr->elementBorderWidth;
     if (elementBorderWidth < 0) {
-	elementBorderWidth = scrollPtr->borderWidth;
+        elementBorderWidth = scrollPtr->borderWidth;
     }
 
     /*
@@ -121,29 +117,27 @@ TkpDisplayScrollbar(ClientData clientData)
      * point in time where the on-sreen image has been cleared.
      */
 
-    pixmap = Tk_GetPixmap(scrollPtr->display, Tk_WindowId(tkwin),
-	    Tk_Width(tkwin), Tk_Height(tkwin), Tk_Depth(tkwin));
+    pixmap = Tk_GetPixmap(scrollPtr->display, Tk_WindowId(tkwin), Tk_Width(tkwin), Tk_Height(tkwin),
+                          Tk_Depth(tkwin));
 
     if (scrollPtr->highlightWidth != 0) {
-	GC gc;
+        GC gc;
 
-	if (scrollPtr->flags & GOT_FOCUS) {
-	    gc = Tk_GCForColor(scrollPtr->highlightColorPtr, pixmap);
-	} else {
-	    gc = Tk_GCForColor(scrollPtr->highlightBgColorPtr, pixmap);
-	}
-	Tk_DrawFocusHighlight(tkwin, gc, scrollPtr->highlightWidth, pixmap);
+        if (scrollPtr->flags & GOT_FOCUS) {
+            gc = Tk_GCForColor(scrollPtr->highlightColorPtr, pixmap);
+        } else {
+            gc = Tk_GCForColor(scrollPtr->highlightBgColorPtr, pixmap);
+        }
+        Tk_DrawFocusHighlight(tkwin, gc, scrollPtr->highlightWidth, pixmap);
     }
-    Tk_Draw3DRectangle(tkwin, pixmap, scrollPtr->bgBorder,
-	    scrollPtr->highlightWidth, scrollPtr->highlightWidth,
-	    Tk_Width(tkwin) - 2*scrollPtr->highlightWidth,
-	    Tk_Height(tkwin) - 2*scrollPtr->highlightWidth,
-	    scrollPtr->borderWidth, scrollPtr->relief);
-    XFillRectangle(scrollPtr->display, pixmap,
-	    ((UnixScrollbar*)scrollPtr)->troughGC,
-	    scrollPtr->inset, scrollPtr->inset,
-	    (unsigned) (Tk_Width(tkwin) - 2*scrollPtr->inset),
-	    (unsigned) (Tk_Height(tkwin) - 2*scrollPtr->inset));
+    Tk_Draw3DRectangle(tkwin, pixmap, scrollPtr->bgBorder, scrollPtr->highlightWidth,
+                       scrollPtr->highlightWidth, Tk_Width(tkwin) - 2 * scrollPtr->highlightWidth,
+                       Tk_Height(tkwin) - 2 * scrollPtr->highlightWidth, scrollPtr->borderWidth,
+                       scrollPtr->relief);
+    XFillRectangle(scrollPtr->display, pixmap, ((UnixScrollbar *)scrollPtr)->troughGC,
+                   scrollPtr->inset, scrollPtr->inset,
+                   (unsigned)(Tk_Width(tkwin) - 2 * scrollPtr->inset),
+                   (unsigned)(Tk_Height(tkwin) - 2 * scrollPtr->inset));
 
     /*
      * Draw the top or left arrow.  The coordinates of the polygon
@@ -154,31 +148,28 @@ TkpDisplayScrollbar(ClientData clientData)
      */
 
     if (scrollPtr->activeField == TOP_ARROW) {
-	border = scrollPtr->activeBorder;
-	relief = scrollPtr->activeField == TOP_ARROW ? scrollPtr->activeRelief
-		: TK_RELIEF_RAISED;
+        border = scrollPtr->activeBorder;
+        relief = scrollPtr->activeField == TOP_ARROW ? scrollPtr->activeRelief : TK_RELIEF_RAISED;
     } else {
-	border = scrollPtr->bgBorder;
-	relief = TK_RELIEF_RAISED;
+        border = scrollPtr->bgBorder;
+        relief = TK_RELIEF_RAISED;
     }
     if (scrollPtr->vertical) {
-	points[0].x = scrollPtr->inset - 1;
-	points[0].y = scrollPtr->arrowLength + scrollPtr->inset - 1;
-	points[1].x = width + scrollPtr->inset;
-	points[1].y = points[0].y;
-	points[2].x = width/2 + scrollPtr->inset;
-	points[2].y = scrollPtr->inset - 1;
-	Tk_Fill3DPolygon(tkwin, pixmap, border, points, 3,
-		elementBorderWidth, relief);
+        points[0].x = scrollPtr->inset - 1;
+        points[0].y = scrollPtr->arrowLength + scrollPtr->inset - 1;
+        points[1].x = width + scrollPtr->inset;
+        points[1].y = points[0].y;
+        points[2].x = width / 2 + scrollPtr->inset;
+        points[2].y = scrollPtr->inset - 1;
+        Tk_Fill3DPolygon(tkwin, pixmap, border, points, 3, elementBorderWidth, relief);
     } else {
-	points[0].x = scrollPtr->arrowLength + scrollPtr->inset - 1;
-	points[0].y = scrollPtr->inset - 1;
-	points[1].x = scrollPtr->inset;
-	points[1].y = width/2 + scrollPtr->inset;
-	points[2].x = points[0].x;
-	points[2].y = width + scrollPtr->inset;
-	Tk_Fill3DPolygon(tkwin, pixmap, border, points, 3,
-		elementBorderWidth, relief);
+        points[0].x = scrollPtr->arrowLength + scrollPtr->inset - 1;
+        points[0].y = scrollPtr->inset - 1;
+        points[1].x = scrollPtr->inset;
+        points[1].y = width / 2 + scrollPtr->inset;
+        points[2].x = points[0].x;
+        points[2].y = width + scrollPtr->inset;
+        Tk_Fill3DPolygon(tkwin, pixmap, border, points, 3, elementBorderWidth, relief);
     }
 
     /*
@@ -186,33 +177,29 @@ TkpDisplayScrollbar(ClientData clientData)
      */
 
     if (scrollPtr->activeField == BOTTOM_ARROW) {
-	border = scrollPtr->activeBorder;
-	relief = scrollPtr->activeField == BOTTOM_ARROW
-		? scrollPtr->activeRelief : TK_RELIEF_RAISED;
+        border = scrollPtr->activeBorder;
+        relief =
+            scrollPtr->activeField == BOTTOM_ARROW ? scrollPtr->activeRelief : TK_RELIEF_RAISED;
     } else {
-	border = scrollPtr->bgBorder;
-	relief = TK_RELIEF_RAISED;
+        border = scrollPtr->bgBorder;
+        relief = TK_RELIEF_RAISED;
     }
     if (scrollPtr->vertical) {
-	points[0].x = scrollPtr->inset;
-	points[0].y = Tk_Height(tkwin) - scrollPtr->arrowLength
-		- scrollPtr->inset + 1;
-	points[1].x = width/2 + scrollPtr->inset;
-	points[1].y = Tk_Height(tkwin) - scrollPtr->inset;
-	points[2].x = width + scrollPtr->inset;
-	points[2].y = points[0].y;
-	Tk_Fill3DPolygon(tkwin, pixmap, border,
-		points, 3, elementBorderWidth, relief);
+        points[0].x = scrollPtr->inset;
+        points[0].y = Tk_Height(tkwin) - scrollPtr->arrowLength - scrollPtr->inset + 1;
+        points[1].x = width / 2 + scrollPtr->inset;
+        points[1].y = Tk_Height(tkwin) - scrollPtr->inset;
+        points[2].x = width + scrollPtr->inset;
+        points[2].y = points[0].y;
+        Tk_Fill3DPolygon(tkwin, pixmap, border, points, 3, elementBorderWidth, relief);
     } else {
-	points[0].x = Tk_Width(tkwin) - scrollPtr->arrowLength
-		- scrollPtr->inset + 1;
-	points[0].y = scrollPtr->inset - 1;
-	points[1].x = points[0].x;
-	points[1].y = width + scrollPtr->inset;
-	points[2].x = Tk_Width(tkwin) - scrollPtr->inset;
-	points[2].y = width/2 + scrollPtr->inset;
-	Tk_Fill3DPolygon(tkwin, pixmap, border,
-		points, 3, elementBorderWidth, relief);
+        points[0].x = Tk_Width(tkwin) - scrollPtr->arrowLength - scrollPtr->inset + 1;
+        points[0].y = scrollPtr->inset - 1;
+        points[1].x = points[0].x;
+        points[1].y = width + scrollPtr->inset;
+        points[2].x = Tk_Width(tkwin) - scrollPtr->inset;
+        points[2].y = width / 2 + scrollPtr->inset;
+        Tk_Fill3DPolygon(tkwin, pixmap, border, points, 3, elementBorderWidth, relief);
     }
 
     /*
@@ -220,23 +207,20 @@ TkpDisplayScrollbar(ClientData clientData)
      */
 
     if (scrollPtr->activeField == SLIDER) {
-	border = scrollPtr->activeBorder;
-	relief = scrollPtr->activeField == SLIDER ? scrollPtr->activeRelief
-		: TK_RELIEF_RAISED;
+        border = scrollPtr->activeBorder;
+        relief = scrollPtr->activeField == SLIDER ? scrollPtr->activeRelief : TK_RELIEF_RAISED;
     } else {
-	border = scrollPtr->bgBorder;
-	relief = TK_RELIEF_RAISED;
+        border = scrollPtr->bgBorder;
+        relief = TK_RELIEF_RAISED;
     }
     if (scrollPtr->vertical) {
-	Tk_Fill3DRectangle(tkwin, pixmap, border,
-		scrollPtr->inset, scrollPtr->sliderFirst,
-		width, scrollPtr->sliderLast - scrollPtr->sliderFirst,
-		elementBorderWidth, relief);
+        Tk_Fill3DRectangle(tkwin, pixmap, border, scrollPtr->inset, scrollPtr->sliderFirst, width,
+                           scrollPtr->sliderLast - scrollPtr->sliderFirst, elementBorderWidth,
+                           relief);
     } else {
-	Tk_Fill3DRectangle(tkwin, pixmap, border,
-		scrollPtr->sliderFirst, scrollPtr->inset,
-		scrollPtr->sliderLast - scrollPtr->sliderFirst, width,
-		elementBorderWidth, relief);
+        Tk_Fill3DRectangle(tkwin, pixmap, border, scrollPtr->sliderFirst, scrollPtr->inset,
+                           scrollPtr->sliderLast - scrollPtr->sliderFirst, width,
+                           elementBorderWidth, relief);
     }
 
     /*
@@ -244,15 +228,14 @@ TkpDisplayScrollbar(ClientData clientData)
      * then delete the pixmap.
      */
 
-    XCopyArea(scrollPtr->display, pixmap, Tk_WindowId(tkwin),
-	    ((UnixScrollbar*)scrollPtr)->copyGC, 0, 0,
-	    (unsigned) Tk_Width(tkwin), (unsigned) Tk_Height(tkwin), 0, 0);
+    XCopyArea(scrollPtr->display, pixmap, Tk_WindowId(tkwin), ((UnixScrollbar *)scrollPtr)->copyGC,
+              0, 0, (unsigned)Tk_Width(tkwin), (unsigned)Tk_Height(tkwin), 0, 0);
     Tk_FreePixmap(scrollPtr->display, pixmap);
 
-    done:
+done:
     scrollPtr->flags &= ~REDRAW_PENDING;
 }
-
+
 /*
  *----------------------------------------------------------------------
  *
@@ -271,26 +254,23 @@ TkpDisplayScrollbar(ClientData clientData)
  *----------------------------------------------------------------------
  */
 
-extern void
-TkpComputeScrollbarGeometry(register TkScrollbar * scrollPtr)
+extern void TkpComputeScrollbarGeometry(register TkScrollbar *scrollPtr)
 {
     int width, fieldLength;
 
     if (scrollPtr->highlightWidth < 0) {
-	scrollPtr->highlightWidth = 0;
+        scrollPtr->highlightWidth = 0;
     }
     scrollPtr->inset = scrollPtr->highlightWidth + scrollPtr->borderWidth;
-    width = (scrollPtr->vertical) ? Tk_Width(scrollPtr->tkwin)
-	    : Tk_Height(scrollPtr->tkwin);
-    scrollPtr->arrowLength = width - 2*scrollPtr->inset + 1;
-    fieldLength = (scrollPtr->vertical ? Tk_Height(scrollPtr->tkwin)
-	    : Tk_Width(scrollPtr->tkwin))
-	    - 2*(scrollPtr->arrowLength + scrollPtr->inset);
+    width = (scrollPtr->vertical) ? Tk_Width(scrollPtr->tkwin) : Tk_Height(scrollPtr->tkwin);
+    scrollPtr->arrowLength = width - 2 * scrollPtr->inset + 1;
+    fieldLength = (scrollPtr->vertical ? Tk_Height(scrollPtr->tkwin) : Tk_Width(scrollPtr->tkwin)) -
+                  2 * (scrollPtr->arrowLength + scrollPtr->inset);
     if (fieldLength < 0) {
-	fieldLength = 0;
+        fieldLength = 0;
     }
-    scrollPtr->sliderFirst = fieldLength*scrollPtr->firstFraction;
-    scrollPtr->sliderLast = fieldLength*scrollPtr->lastFraction;
+    scrollPtr->sliderFirst = fieldLength * scrollPtr->firstFraction;
+    scrollPtr->sliderLast = fieldLength * scrollPtr->lastFraction;
 
     /*
      * Adjust the slider so that some piece of it is always
@@ -298,18 +278,17 @@ TkpComputeScrollbarGeometry(register TkScrollbar * scrollPtr)
      * a minimal width (so it can be grabbed with the mouse).
      */
 
-    if (scrollPtr->sliderFirst > (fieldLength - 2*scrollPtr->borderWidth)) {
-	scrollPtr->sliderFirst = fieldLength - 2*scrollPtr->borderWidth;
+    if (scrollPtr->sliderFirst > (fieldLength - 2 * scrollPtr->borderWidth)) {
+        scrollPtr->sliderFirst = fieldLength - 2 * scrollPtr->borderWidth;
     }
     if (scrollPtr->sliderFirst < 0) {
-	scrollPtr->sliderFirst = 0;
+        scrollPtr->sliderFirst = 0;
     }
-    if (scrollPtr->sliderLast < (scrollPtr->sliderFirst
-	    + MIN_SLIDER_LENGTH)) {
-	scrollPtr->sliderLast = scrollPtr->sliderFirst + MIN_SLIDER_LENGTH;
+    if (scrollPtr->sliderLast < (scrollPtr->sliderFirst + MIN_SLIDER_LENGTH)) {
+        scrollPtr->sliderLast = scrollPtr->sliderFirst + MIN_SLIDER_LENGTH;
     }
     if (scrollPtr->sliderLast > fieldLength) {
-	scrollPtr->sliderLast = fieldLength;
+        scrollPtr->sliderLast = fieldLength;
     }
     scrollPtr->sliderFirst += scrollPtr->arrowLength + scrollPtr->inset;
     scrollPtr->sliderLast += scrollPtr->arrowLength + scrollPtr->inset;
@@ -322,18 +301,17 @@ TkpComputeScrollbarGeometry(register TkScrollbar * scrollPtr)
      */
 
     if (scrollPtr->vertical) {
-	Tk_GeometryRequest(scrollPtr->tkwin,
-		scrollPtr->width + 2*scrollPtr->inset,
-		2*(scrollPtr->arrowLength + scrollPtr->borderWidth
-		+ scrollPtr->inset));
+        Tk_GeometryRequest(
+            scrollPtr->tkwin, scrollPtr->width + 2 * scrollPtr->inset,
+            2 * (scrollPtr->arrowLength + scrollPtr->borderWidth + scrollPtr->inset));
     } else {
-	Tk_GeometryRequest(scrollPtr->tkwin,
-		2*(scrollPtr->arrowLength + scrollPtr->borderWidth
-		+ scrollPtr->inset), scrollPtr->width + 2*scrollPtr->inset);
+        Tk_GeometryRequest(scrollPtr->tkwin,
+                           2 * (scrollPtr->arrowLength + scrollPtr->borderWidth + scrollPtr->inset),
+                           scrollPtr->width + 2 * scrollPtr->inset);
     }
     Tk_SetInternalBorder(scrollPtr->tkwin, scrollPtr->inset);
 }
-
+
 /*
  *----------------------------------------------------------------------
  *
@@ -350,19 +328,18 @@ TkpComputeScrollbarGeometry(register TkScrollbar * scrollPtr)
  *----------------------------------------------------------------------
  */
 
-void
-TkpDestroyScrollbar(TkScrollbar * scrollPtr)
+void TkpDestroyScrollbar(TkScrollbar *scrollPtr)
 {
     UnixScrollbar *unixScrollPtr = (UnixScrollbar *)scrollPtr;
 
     if (unixScrollPtr->troughGC != None) {
-	Tk_FreeGC(scrollPtr->display, unixScrollPtr->troughGC);
+        Tk_FreeGC(scrollPtr->display, unixScrollPtr->troughGC);
     }
     if (unixScrollPtr->copyGC != None) {
-	Tk_FreeGC(scrollPtr->display, unixScrollPtr->copyGC);
+        Tk_FreeGC(scrollPtr->display, unixScrollPtr->copyGC);
     }
 }
-
+
 /*
  *----------------------------------------------------------------------
  *
@@ -381,28 +358,26 @@ TkpDestroyScrollbar(TkScrollbar * scrollPtr)
  *----------------------------------------------------------------------
  */
 
-void
-TkpConfigureScrollbar(register TkScrollbar * scrollPtr)
+void TkpConfigureScrollbar(register TkScrollbar *scrollPtr)
 {
     XGCValues gcValues;
     GC new;
-    UnixScrollbar *unixScrollPtr = (UnixScrollbar *) scrollPtr;
+    UnixScrollbar *unixScrollPtr = (UnixScrollbar *)scrollPtr;
 
     Tk_SetBackgroundFromBorder(scrollPtr->tkwin, scrollPtr->bgBorder);
 
     gcValues.foreground = scrollPtr->troughColorPtr->pixel;
     new = Tk_GetGC(scrollPtr->tkwin, GCForeground, &gcValues);
     if (unixScrollPtr->troughGC != None) {
-	Tk_FreeGC(scrollPtr->display, unixScrollPtr->troughGC);
+        Tk_FreeGC(scrollPtr->display, unixScrollPtr->troughGC);
     }
     unixScrollPtr->troughGC = new;
     if (unixScrollPtr->copyGC == None) {
-	gcValues.graphics_exposures = False;
-	unixScrollPtr->copyGC = Tk_GetGC(scrollPtr->tkwin, GCGraphicsExposures,
-	    &gcValues);
+        gcValues.graphics_exposures = False;
+        unixScrollPtr->copyGC = Tk_GetGC(scrollPtr->tkwin, GCGraphicsExposures, &gcValues);
     }
 }
-
+
 /*
  *--------------------------------------------------------------
  *
@@ -423,25 +398,24 @@ TkpConfigureScrollbar(register TkScrollbar * scrollPtr)
  *--------------------------------------------------------------
  */
 
-int
-TkpScrollbarPosition(register TkScrollbar * scrollPtr, int x, int y)
+int TkpScrollbarPosition(register TkScrollbar *scrollPtr, int x, int y)
 {
     int length, width, tmp;
 
     if (scrollPtr->vertical) {
-	length = Tk_Height(scrollPtr->tkwin);
-	width = Tk_Width(scrollPtr->tkwin);
+        length = Tk_Height(scrollPtr->tkwin);
+        width = Tk_Width(scrollPtr->tkwin);
     } else {
-	tmp = x;
-	x = y;
-	y = tmp;
-	length = Tk_Width(scrollPtr->tkwin);
-	width = Tk_Height(scrollPtr->tkwin);
+        tmp = x;
+        x = y;
+        y = tmp;
+        length = Tk_Width(scrollPtr->tkwin);
+        width = Tk_Height(scrollPtr->tkwin);
     }
 
-    if ((x < scrollPtr->inset) || (x >= (width - scrollPtr->inset))
-	    || (y < scrollPtr->inset) || (y >= (length - scrollPtr->inset))) {
-	return OUTSIDE;
+    if ((x < scrollPtr->inset) || (x >= (width - scrollPtr->inset)) || (y < scrollPtr->inset) ||
+        (y >= (length - scrollPtr->inset))) {
+        return OUTSIDE;
     }
 
     /*
@@ -450,16 +424,16 @@ TkpScrollbarPosition(register TkScrollbar * scrollPtr, int x, int y)
      */
 
     if (y < (scrollPtr->inset + scrollPtr->arrowLength)) {
-	return TOP_ARROW;
+        return TOP_ARROW;
     }
     if (y < scrollPtr->sliderFirst) {
-	return TOP_GAP;
+        return TOP_GAP;
     }
     if (y < scrollPtr->sliderLast) {
-	return SLIDER;
+        return SLIDER;
     }
     if (y >= (length - (scrollPtr->arrowLength + scrollPtr->inset))) {
-	return BOTTOM_ARROW;
+        return BOTTOM_ARROW;
     }
     return BOTTOM_GAP;
 }

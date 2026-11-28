@@ -32,13 +32,11 @@
  *
  *----------------------------------------------------------------------
  */
-int
-TixItclSetGlobalNameSp(TixItclNameSp * nameSpPtr, Tcl_Interp * interp)
+int TixItclSetGlobalNameSp(TixItclNameSp *nameSpPtr, Tcl_Interp *interp)
 {
     Interp *p = nameSpPtr->iPtr;
     nameSpPtr->savedVarFramePtr = p->varFramePtr;
-    if ( NULL == p->varFramePtr
-            || p->varFramePtr->nsPtr == p->globalNsPtr ) {
+    if (NULL == p->varFramePtr || p->varFramePtr->nsPtr == p->globalNsPtr) {
         return 1;
     }
     p->varFramePtr = NULL;
@@ -52,8 +50,7 @@ TixItclSetGlobalNameSp(TixItclNameSp * nameSpPtr, Tcl_Interp * interp)
  *
  *----------------------------------------------------------------------
  */
-void
-TixItclRestoreGlobalNameSp(TixItclNameSp * nameSpPtr, Tcl_Interp * interp)
+void TixItclRestoreGlobalNameSp(TixItclNameSp *nameSpPtr, Tcl_Interp *interp)
 {
     nameSpPtr->iPtr->varFramePtr = nameSpPtr->savedVarFramePtr;
 }

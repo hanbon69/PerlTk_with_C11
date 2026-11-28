@@ -25,8 +25,8 @@
 
 static CRITICAL_SECTION masterLock;
 static int init = 0;
-#define MASTER_LOCK  EnterCriticalSection(&masterLock)
-#define MASTER_UNLOCK  LeaveCriticalSection(&masterLock)
+#define MASTER_LOCK EnterCriticalSection(&masterLock)
+#define MASTER_UNLOCK LeaveCriticalSection(&masterLock)
 
 /*
  * This is the master lock used to serialize initialization and finalization
@@ -43,7 +43,7 @@ static CRITICAL_SECTION initLock;
 #ifdef TCL_THREADS
 
 static CRITICAL_SECTION allocLock;
-static Tcl_Mutex allocLockPtr = (Tcl_Mutex) &allocLock;
+static Tcl_Mutex allocLockPtr = (Tcl_Mutex)&allocLock;
 
 #endif /* TCL_THREADS */
 
@@ -76,10 +76,10 @@ static CRITICAL_SECTION joinLock;
 #ifdef TCL_THREADS
 
 typedef struct ThreadSpecificData {
-    HANDLE condEvent;			/* Per-thread condition event */
-    struct ThreadSpecificData *nextPtr;	/* Queue pointers */
+    HANDLE condEvent;                   /* Per-thread condition event */
+    struct ThreadSpecificData *nextPtr; /* Queue pointers */
     struct ThreadSpecificData *prevPtr;
-    int flags;				/* See flags below */
+    int flags; /* See flags below */
 } ThreadSpecificData;
 static Tcl_ThreadDataKey dataKey;
 
@@ -94,10 +94,10 @@ static Tcl_ThreadDataKey dataKey;
  * WIN_THREAD_DEAD		Dying - no per-thread event anymore.
  */
 
-#define WIN_THREAD_UNINIT	0x0
-#define WIN_THREAD_RUNNING	0x1
-#define WIN_THREAD_BLOCKED	0x2
-#define WIN_THREAD_DEAD		0x4
+#define WIN_THREAD_UNINIT 0x0
+#define WIN_THREAD_RUNNING 0x1
+#define WIN_THREAD_BLOCKED 0x2
+#define WIN_THREAD_DEAD 0x4
 
 /*
  * The per condition queue pointers and the
@@ -105,11 +105,10 @@ static Tcl_ThreadDataKey dataKey;
  */
 
 typedef struct WinCondition {
-    CRITICAL_SECTION condLock;	/* Lock to serialize queuing on the condition */
-    struct ThreadSpecificData *firstPtr;	/* Queue pointers */
+    CRITICAL_SECTION condLock;           /* Lock to serialize queuing on the condition */
+    struct ThreadSpecificData *firstPtr; /* Queue pointers */
     struct ThreadSpecificData *lastPtr;
 } WinCondition;
-
 
 /*
  *----------------------------------------------------------------------
@@ -128,38 +127,37 @@ typedef struct WinCondition {
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_CreateThread(Tcl_ThreadId * idPtr, Tcl_ThreadCreateProc proc, ClientData clientData, int stackSize, int flags)
+int Tcl_CreateThread(Tcl_ThreadId *idPtr, Tcl_ThreadCreateProc proc, ClientData clientData,
+                     int stackSize, int flags)
 {
     HANDLE tHandle;
 
     EnterCriticalSection(&joinLock);
 
 #if defined(_MSC_VER) || defined(__MSVCRT__) || defined(__BORLANDC__)
-    tHandle = (HANDLE) _beginthreadex(NULL, (unsigned) stackSize, proc,
-	clientData, 0, (unsigned *)idPtr);
+    tHandle =
+        (HANDLE)_beginthreadex(NULL, (unsigned)stackSize, proc, clientData, 0, (unsigned *)idPtr);
 #else
-    tHandle = CreateThread(NULL, (DWORD) stackSize,
-	    (LPTHREAD_START_ROUTINE) proc, (LPVOID) clientData,
-	    (DWORD) 0, (LPDWORD)idPtr);
+    tHandle = CreateThread(NULL, (DWORD)stackSize, (LPTHREAD_START_ROUTINE)proc, (LPVOID)clientData,
+                           (DWORD)0, (LPDWORD)idPtr);
 #endif
 
     if (tHandle == NULL) {
         LeaveCriticalSection(&joinLock);
-	return TCL_ERROR;
+        return TCL_ERROR;
     } else {
         if (flags & TCL_THREAD_JOINABLE) {
-	    TclRememberJoinableThread (*idPtr);
-	}
+            TclRememberJoinableThread(*idPtr);
+        }
 
-	/*
+        /*
 	 * The only purpose of this is to decrement the reference count so the
 	 * OS resources will be reaquired when the thread closes.
 	 */
 
-	CloseHandle(tHandle);
-	LeaveCriticalSection(&joinLock);
-	return TCL_OK;
+        CloseHandle(tHandle);
+        LeaveCriticalSection(&joinLock);
+        return TCL_OK;
     }
 }
 
@@ -180,10 +178,9 @@ Tcl_CreateThread(Tcl_ThreadId * idPtr, Tcl_ThreadCreateProc proc, ClientData cli
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_JoinThread(Tcl_ThreadId threadId, int* result)
+int Tcl_JoinThread(Tcl_ThreadId threadId, int *result)
 {
-    return TclJoinThread (threadId, result);
+    return TclJoinThread(threadId, result);
 }
 
 /*
@@ -202,17 +199,16 @@ Tcl_JoinThread(Tcl_ThreadId threadId, int* result)
  *----------------------------------------------------------------------
  */
 
-void
-TclpThreadExit(int status)
+void TclpThreadExit(int status)
 {
     EnterCriticalSection(&joinLock);
-    TclSignalExitThread (Tcl_GetCurrentThread (), status);
+    TclSignalExitThread(Tcl_GetCurrentThread(), status);
     LeaveCriticalSection(&joinLock);
 
 #if defined(_MSC_VER) || defined(__MSVCRT__) || defined(__BORLANDC__)
-    _endthreadex((unsigned) status);
+    _endthreadex((unsigned)status);
 #else
-    ExitThread((DWORD) status);
+    ExitThread((DWORD)status);
 #endif
 }
 
@@ -232,8 +228,7 @@ TclpThreadExit(int status)
  *----------------------------------------------------------------------
  */
 
-Tcl_ThreadId
-Tcl_GetCurrentThread()
+Tcl_ThreadId Tcl_GetCurrentThread()
 {
     return (Tcl_ThreadId)GetCurrentThreadId();
 }
@@ -257,20 +252,19 @@ Tcl_GetCurrentThread()
  *----------------------------------------------------------------------
  */
 
-void
-TclpInitLock()
+void TclpInitLock()
 {
     if (!init) {
-	/*
+        /*
 	 * There is a fundamental race here that is solved by creating
 	 * the first Tcl interpreter in a single threaded environment.
 	 * Once the interpreter has been created, it is safe to create
 	 * more threads that create interpreters in parallel.
 	 */
-	init = 1;
-	InitializeCriticalSection(&joinLock);
-	InitializeCriticalSection(&initLock);
-	InitializeCriticalSection(&masterLock);
+        init = 1;
+        InitializeCriticalSection(&joinLock);
+        InitializeCriticalSection(&initLock);
+        InitializeCriticalSection(&masterLock);
     }
     EnterCriticalSection(&initLock);
 }
@@ -292,8 +286,7 @@ TclpInitLock()
  *----------------------------------------------------------------------
  */
 
-void
-TclpInitUnlock()
+void TclpInitUnlock()
 {
     LeaveCriticalSection(&initLock);
 }
@@ -318,20 +311,19 @@ TclpInitUnlock()
  *----------------------------------------------------------------------
  */
 
-void
-TclpMasterLock()
+void TclpMasterLock()
 {
     if (!init) {
-	/*
+        /*
 	 * There is a fundamental race here that is solved by creating
 	 * the first Tcl interpreter in a single threaded environment.
 	 * Once the interpreter has been created, it is safe to create
 	 * more threads that create interpreters in parallel.
 	 */
-	init = 1;
-	InitializeCriticalSection(&joinLock);
-	InitializeCriticalSection(&initLock);
-	InitializeCriticalSection(&masterLock);
+        init = 1;
+        InitializeCriticalSection(&joinLock);
+        InitializeCriticalSection(&initLock);
+        InitializeCriticalSection(&masterLock);
     }
     EnterCriticalSection(&masterLock);
 }
@@ -353,8 +345,7 @@ TclpMasterLock()
  *----------------------------------------------------------------------
  */
 
-void
-TclpMasterUnlock()
+void TclpMasterUnlock()
 {
     LeaveCriticalSection(&masterLock);
 }
@@ -378,15 +369,14 @@ TclpMasterUnlock()
  *----------------------------------------------------------------------
  */
 
-Tcl_Mutex *
-Tcl_GetAllocMutex()
+Tcl_Mutex *Tcl_GetAllocMutex()
 {
 #ifdef TCL_THREADS
     static int once = 0;
 
     if (!once) {
-	InitializeCriticalSection(&allocLock);
-	once = 1;
+        InitializeCriticalSection(&allocLock);
+        once = 1;
     }
     return &allocLockPtr;
 #else
@@ -394,12 +384,10 @@ Tcl_GetAllocMutex()
 #endif
 }
 
-
 #ifdef TCL_THREADS
 
 /* locally used prototype */
 static void FinalizeConditionEvent(ClientData data);
-
 
 /*
  *----------------------------------------------------------------------
@@ -420,24 +408,23 @@ static void FinalizeConditionEvent(ClientData data);
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_MutexLock(Tcl_Mutex * mutexPtr)
+void Tcl_MutexLock(Tcl_Mutex *mutexPtr)
 {
     CRITICAL_SECTION *csPtr;
     if (*mutexPtr == NULL) {
-	MASTER_LOCK;
+        MASTER_LOCK;
 
-	/*
+        /*
 	 * Double inside master lock check to avoid a race.
 	 */
 
-	if (*mutexPtr == NULL) {
-	    csPtr = (CRITICAL_SECTION *)ckalloc(sizeof(CRITICAL_SECTION));
-	    InitializeCriticalSection(csPtr);
-	    *mutexPtr = (Tcl_Mutex)csPtr;
-	    TclRememberMutex(mutexPtr);
-	}
-	MASTER_UNLOCK;
+        if (*mutexPtr == NULL) {
+            csPtr = (CRITICAL_SECTION *)ckalloc(sizeof(CRITICAL_SECTION));
+            InitializeCriticalSection(csPtr);
+            *mutexPtr = (Tcl_Mutex)csPtr;
+            TclRememberMutex(mutexPtr);
+        }
+        MASTER_UNLOCK;
     }
     csPtr = *((CRITICAL_SECTION **)mutexPtr);
     EnterCriticalSection(csPtr);
@@ -459,8 +446,7 @@ Tcl_MutexLock(Tcl_Mutex * mutexPtr)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_MutexUnlock(Tcl_Mutex * mutexPtr)
+void Tcl_MutexUnlock(Tcl_Mutex *mutexPtr)
 {
     CRITICAL_SECTION *csPtr = *((CRITICAL_SECTION **)mutexPtr);
     LeaveCriticalSection(csPtr);
@@ -483,14 +469,13 @@ Tcl_MutexUnlock(Tcl_Mutex * mutexPtr)
  *----------------------------------------------------------------------
  */
 
-void
-TclpFinalizeMutex(Tcl_Mutex * mutexPtr)
+void TclpFinalizeMutex(Tcl_Mutex *mutexPtr)
 {
     CRITICAL_SECTION *csPtr = *(CRITICAL_SECTION **)mutexPtr;
     if (csPtr != NULL) {
-	DeleteCriticalSection(csPtr);
-	ckfree((char *)csPtr);
-	*mutexPtr = NULL;
+        DeleteCriticalSection(csPtr);
+        ckfree((char *)csPtr);
+        *mutexPtr = NULL;
     }
 }
 
@@ -519,23 +504,22 @@ TclpFinalizeMutex(Tcl_Mutex * mutexPtr)
  *----------------------------------------------------------------------
  */
 
-void
-TclpThreadDataKeyInit(Tcl_ThreadDataKey * keyPtr)
+void TclpThreadDataKeyInit(Tcl_ThreadDataKey *keyPtr)
 {
     DWORD *indexPtr;
     DWORD newKey;
 
     MASTER_LOCK;
     if (*keyPtr == NULL) {
-	indexPtr = (DWORD *)ckalloc(sizeof(DWORD));
-	newKey = TlsAlloc();
+        indexPtr = (DWORD *)ckalloc(sizeof(DWORD));
+        newKey = TlsAlloc();
         if (newKey != TLS_OUT_OF_INDEXES) {
             *indexPtr = newKey;
         } else {
             panic("TlsAlloc failed from TclpThreadDataKeyInit!"); /* this should be a fatal error */
         }
-	*keyPtr = (Tcl_ThreadDataKey)indexPtr;
-	TclRememberDataKey(keyPtr);
+        *keyPtr = (Tcl_ThreadDataKey)indexPtr;
+        TclRememberDataKey(keyPtr);
     }
     MASTER_UNLOCK;
 }
@@ -557,19 +541,18 @@ TclpThreadDataKeyInit(Tcl_ThreadDataKey * keyPtr)
  *----------------------------------------------------------------------
  */
 
-VOID *
-TclpThreadDataKeyGet(Tcl_ThreadDataKey * keyPtr)
+VOID *TclpThreadDataKeyGet(Tcl_ThreadDataKey *keyPtr)
 {
     DWORD *indexPtr = *(DWORD **)keyPtr;
     LPVOID result;
     if (indexPtr == NULL) {
-	return NULL;
+        return NULL;
     } else {
         result = TlsGetValue(*indexPtr);
         if ((result == NULL) && (GetLastError() != NO_ERROR)) {
             panic("TlsGetValue failed from TclpThreadDataKeyGet!");
         }
-	return result;
+        return result;
     }
 }
 
@@ -590,8 +573,7 @@ TclpThreadDataKeyGet(Tcl_ThreadDataKey * keyPtr)
  *----------------------------------------------------------------------
  */
 
-void
-TclpThreadDataKeySet(Tcl_ThreadDataKey * keyPtr, VOID * data)
+void TclpThreadDataKeySet(Tcl_ThreadDataKey *keyPtr, VOID *data)
 {
     DWORD *indexPtr = *(DWORD **)keyPtr;
     BOOL success;
@@ -618,8 +600,7 @@ TclpThreadDataKeySet(Tcl_ThreadDataKey * keyPtr, VOID * data)
  *----------------------------------------------------------------------
  */
 
-void
-TclpFinalizeThreadData(Tcl_ThreadDataKey * keyPtr)
+void TclpFinalizeThreadData(Tcl_ThreadDataKey *keyPtr)
 {
     VOID *result;
     DWORD *indexPtr;
@@ -629,19 +610,19 @@ TclpFinalizeThreadData(Tcl_ThreadDataKey * keyPtr)
     TclWinFreeAllocCache();
 #endif
     if (*keyPtr != NULL) {
-	indexPtr = *(DWORD **)keyPtr;
-	result = (VOID *)TlsGetValue(*indexPtr);
-	if (result != NULL) {
-	    ckfree((char *)result);
-	    success = TlsSetValue(*indexPtr, (void *)NULL);
+        indexPtr = *(DWORD **)keyPtr;
+        result = (VOID *)TlsGetValue(*indexPtr);
+        if (result != NULL) {
+            ckfree((char *)result);
+            success = TlsSetValue(*indexPtr, (void *)NULL);
             if (!success) {
                 panic("TlsSetValue failed from TclpFinalizeThreadData!");
             }
-	} else {
+        } else {
             if (GetLastError() != NO_ERROR) {
                 panic("TlsGetValue failed from TclpFinalizeThreadData!");
             }
-	}
+        }
     }
 }
 
@@ -665,19 +646,18 @@ TclpFinalizeThreadData(Tcl_ThreadDataKey * keyPtr)
  *----------------------------------------------------------------------
  */
 
-void
-TclpFinalizeThreadDataKey(Tcl_ThreadDataKey * keyPtr)
+void TclpFinalizeThreadDataKey(Tcl_ThreadDataKey *keyPtr)
 {
     DWORD *indexPtr;
     BOOL success;
     if (*keyPtr != NULL) {
-	indexPtr = *(DWORD **)keyPtr;
-	success = TlsFree(*indexPtr);
+        indexPtr = *(DWORD **)keyPtr;
+        success = TlsFree(*indexPtr);
         if (!success) {
             panic("TlsFree failed from TclpFinalizeThreadDataKey!");
         }
-	ckfree((char *)indexPtr);
-	*keyPtr = NULL;
+        ckfree((char *)indexPtr);
+        *keyPtr = NULL;
     }
 }
 
@@ -703,22 +683,21 @@ TclpFinalizeThreadDataKey(Tcl_ThreadDataKey * keyPtr)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_ConditionWait(Tcl_Condition * condPtr, Tcl_Mutex * mutexPtr, Tcl_Time * timePtr)
+void Tcl_ConditionWait(Tcl_Condition *condPtr, Tcl_Mutex *mutexPtr, Tcl_Time *timePtr)
 {
-    WinCondition *winCondPtr;	/* Per-condition queue head */
-    CRITICAL_SECTION *csPtr;	/* Caller's Mutex, after casting */
-    DWORD wtime;		/* Windows time value */
-    int timeout;		/* True if we got a timeout */
-    int doExit = 0;		/* True if we need to do exit setup */
+    WinCondition *winCondPtr; /* Per-condition queue head */
+    CRITICAL_SECTION *csPtr;  /* Caller's Mutex, after casting */
+    DWORD wtime;              /* Windows time value */
+    int timeout;              /* True if we got a timeout */
+    int doExit = 0;           /* True if we need to do exit setup */
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
 
     if (tsdPtr->flags & WIN_THREAD_DEAD) {
-	/*
+        /*
 	 * No more per-thread event on which to wait.
 	 */
 
-	return;
+        return;
     }
 
     /*
@@ -728,24 +707,24 @@ Tcl_ConditionWait(Tcl_Condition * condPtr, Tcl_Mutex * mutexPtr, Tcl_Time * time
      */
 
     if (tsdPtr->flags == WIN_THREAD_UNINIT) {
-	MASTER_LOCK;
+        MASTER_LOCK;
 
-	/*
+        /*
 	 * Create the per-thread event and queue pointers.
 	 */
 
-	if (tsdPtr->flags == WIN_THREAD_UNINIT) {
-	    tsdPtr->condEvent = CreateEvent(NULL, TRUE /* manual reset */,
-			FALSE /* non signaled */, NULL);
-	    tsdPtr->nextPtr = NULL;
-	    tsdPtr->prevPtr = NULL;
-	    tsdPtr->flags = WIN_THREAD_RUNNING;
-	    doExit = 1;
-	}
-	MASTER_UNLOCK;
+        if (tsdPtr->flags == WIN_THREAD_UNINIT) {
+            tsdPtr->condEvent =
+                CreateEvent(NULL, TRUE /* manual reset */, FALSE /* non signaled */, NULL);
+            tsdPtr->nextPtr = NULL;
+            tsdPtr->prevPtr = NULL;
+            tsdPtr->flags = WIN_THREAD_RUNNING;
+            doExit = 1;
+        }
+        MASTER_UNLOCK;
 
-	if (doExit) {
-	    /*
+        if (doExit) {
+            /*
 	     * Create a per-thread exit handler to clean up the condEvent.
 	     * We must be careful to do this outside the Master Lock
 	     * because Tcl_CreateThreadExitHandler uses its own
@@ -753,34 +732,33 @@ Tcl_ConditionWait(Tcl_Condition * condPtr, Tcl_Mutex * mutexPtr, Tcl_Time * time
 	     * back into the Master Lock.
 	     */
 
-	    Tcl_CreateThreadExitHandler(FinalizeConditionEvent,
-		    (ClientData) tsdPtr);
-	}
+            Tcl_CreateThreadExitHandler(FinalizeConditionEvent, (ClientData)tsdPtr);
+        }
     }
 
     if (*condPtr == NULL) {
-	MASTER_LOCK;
+        MASTER_LOCK;
 
-	/*
+        /*
 	 * Initialize the per-condition queue pointers and Mutex.
 	 */
 
-	if (*condPtr == NULL) {
-	    winCondPtr = (WinCondition *)ckalloc(sizeof(WinCondition));
-	    InitializeCriticalSection(&winCondPtr->condLock);
-	    winCondPtr->firstPtr = NULL;
-	    winCondPtr->lastPtr = NULL;
-	    *condPtr = (Tcl_Condition)winCondPtr;
-	    TclRememberCondition(condPtr);
-	}
-	MASTER_UNLOCK;
+        if (*condPtr == NULL) {
+            winCondPtr = (WinCondition *)ckalloc(sizeof(WinCondition));
+            InitializeCriticalSection(&winCondPtr->condLock);
+            winCondPtr->firstPtr = NULL;
+            winCondPtr->lastPtr = NULL;
+            *condPtr = (Tcl_Condition)winCondPtr;
+            TclRememberCondition(condPtr);
+        }
+        MASTER_UNLOCK;
     }
     csPtr = *((CRITICAL_SECTION **)mutexPtr);
     winCondPtr = *((WinCondition **)condPtr);
     if (timePtr == NULL) {
-	wtime = INFINITE;
+        wtime = INFINITE;
     } else {
-	wtime = timePtr->sec * 1000 + timePtr->usec / 1000;
+        wtime = timePtr->sec * 1000 + timePtr->usec / 1000;
     }
 
     /*
@@ -791,7 +769,7 @@ Tcl_ConditionWait(Tcl_Condition * condPtr, Tcl_Mutex * mutexPtr, Tcl_Time * time
     tsdPtr->flags = WIN_THREAD_BLOCKED;
     tsdPtr->nextPtr = NULL;
     EnterCriticalSection(&winCondPtr->condLock);
-    tsdPtr->prevPtr = winCondPtr->lastPtr;		/* A: */
+    tsdPtr->prevPtr = winCondPtr->lastPtr; /* A: */
     winCondPtr->lastPtr = tsdPtr;
     if (tsdPtr->prevPtr != NULL) {
         tsdPtr->prevPtr->nextPtr = tsdPtr;
@@ -813,12 +791,12 @@ Tcl_ConditionWait(Tcl_Condition * condPtr, Tcl_Mutex * mutexPtr, Tcl_Time * time
     LeaveCriticalSection(csPtr);
     timeout = 0;
     while (!timeout && (tsdPtr->flags & WIN_THREAD_BLOCKED)) {
-	ResetEvent(tsdPtr->condEvent);
-	LeaveCriticalSection(&winCondPtr->condLock);
-	if (WaitForSingleObject(tsdPtr->condEvent, wtime) == WAIT_TIMEOUT) {
-	    timeout = 1;
-	}
-	EnterCriticalSection(&winCondPtr->condLock);
+        ResetEvent(tsdPtr->condEvent);
+        LeaveCriticalSection(&winCondPtr->condLock);
+        if (WaitForSingleObject(tsdPtr->condEvent, wtime) == WAIT_TIMEOUT) {
+            timeout = 1;
+        }
+        EnterCriticalSection(&winCondPtr->condLock);
     }
 
     /*
@@ -827,10 +805,10 @@ Tcl_ConditionWait(Tcl_Condition * condPtr, Tcl_Mutex * mutexPtr, Tcl_Time * time
      */
 
     if (timeout) {
-	if (tsdPtr->flags & WIN_THREAD_RUNNING) {
-	    timeout = 0;
-	} else {
-	    /*
+        if (tsdPtr->flags & WIN_THREAD_RUNNING) {
+            timeout = 0;
+        } else {
+            /*
 	     * When dequeuing, we can leave the tsdPtr->nextPtr
 	     * and tsdPtr->prevPtr with dangling pointers because
 	     * they are reinitialilzed w/out reading them when the
@@ -848,7 +826,7 @@ Tcl_ConditionWait(Tcl_Condition * condPtr, Tcl_Mutex * mutexPtr, Tcl_Time * time
                 tsdPtr->nextPtr->prevPtr = tsdPtr->prevPtr;
             }
             tsdPtr->flags = WIN_THREAD_RUNNING;
-	}
+        }
     }
 
     LeaveCriticalSection(&winCondPtr->condLock);
@@ -874,35 +852,34 @@ Tcl_ConditionWait(Tcl_Condition * condPtr, Tcl_Mutex * mutexPtr, Tcl_Time * time
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_ConditionNotify(Tcl_Condition * condPtr)
+void Tcl_ConditionNotify(Tcl_Condition *condPtr)
 {
     WinCondition *winCondPtr;
     ThreadSpecificData *tsdPtr;
     if (condPtr != NULL) {
-	winCondPtr = *((WinCondition **)condPtr);
+        winCondPtr = *((WinCondition **)condPtr);
 
-	/*
+        /*
 	 * Loop through all the threads waiting on the condition
 	 * and notify them (i.e., broadcast semantics).  The queue
 	 * manipulation is guarded by the per-condition coordinating mutex.
 	 */
 
-	EnterCriticalSection(&winCondPtr->condLock);
-	while (winCondPtr->firstPtr != NULL) {
-	    tsdPtr = winCondPtr->firstPtr;
-	    winCondPtr->firstPtr = tsdPtr->nextPtr;
-	    if (winCondPtr->lastPtr == tsdPtr) {
-		winCondPtr->lastPtr = NULL;
-	    }
-	    tsdPtr->flags = WIN_THREAD_RUNNING;
-	    tsdPtr->nextPtr = NULL;
-	    tsdPtr->prevPtr = NULL;	/* Not strictly necessary, see A: */
-	    SetEvent(tsdPtr->condEvent);
-	}
-	LeaveCriticalSection(&winCondPtr->condLock);
+        EnterCriticalSection(&winCondPtr->condLock);
+        while (winCondPtr->firstPtr != NULL) {
+            tsdPtr = winCondPtr->firstPtr;
+            winCondPtr->firstPtr = tsdPtr->nextPtr;
+            if (winCondPtr->lastPtr == tsdPtr) {
+                winCondPtr->lastPtr = NULL;
+            }
+            tsdPtr->flags = WIN_THREAD_RUNNING;
+            tsdPtr->nextPtr = NULL;
+            tsdPtr->prevPtr = NULL; /* Not strictly necessary, see A: */
+            SetEvent(tsdPtr->condEvent);
+        }
+        LeaveCriticalSection(&winCondPtr->condLock);
     } else {
-	/*
+        /*
 	 * Noone has used the condition variable, so there are no waiters.
 	 */
     }
@@ -926,8 +903,7 @@ Tcl_ConditionNotify(Tcl_Condition * condPtr)
  *----------------------------------------------------------------------
  */
 
-static void
-FinalizeConditionEvent(ClientData data)
+static void FinalizeConditionEvent(ClientData data)
 {
     ThreadSpecificData *tsdPtr = (ThreadSpecificData *)data;
     tsdPtr->flags = WIN_THREAD_DEAD;
@@ -953,8 +929,7 @@ FinalizeConditionEvent(ClientData data)
  *----------------------------------------------------------------------
  */
 
-void
-TclpFinalizeCondition(Tcl_Condition * condPtr)
+void TclpFinalizeCondition(Tcl_Condition *condPtr)
 {
     WinCondition *winCondPtr = *(WinCondition **)condPtr;
 
@@ -966,9 +941,9 @@ TclpFinalizeCondition(Tcl_Condition * condPtr)
      */
 
     if (winCondPtr != NULL) {
-	DeleteCriticalSection(&winCondPtr->condLock);
-	ckfree((char *)winCondPtr);
-	*condPtr = NULL;
+        DeleteCriticalSection(&winCondPtr->condLock);
+        ckfree((char *)winCondPtr);
+        *condPtr = NULL;
     }
 }
 
@@ -978,40 +953,38 @@ TclpFinalizeCondition(Tcl_Condition * condPtr)
 #ifdef USE_THREAD_ALLOC
 static DWORD key;
 
-Tcl_Mutex *
-TclpNewAllocMutex(void)
+Tcl_Mutex *TclpNewAllocMutex(void)
 {
     struct lock {
-        Tcl_Mutex        tlock;
+        Tcl_Mutex tlock;
         CRITICAL_SECTION wlock;
     } *lockPtr;
 
     lockPtr = malloc(sizeof(struct lock));
     if (lockPtr == NULL) {
-	panic("could not allocate lock");
+        panic("could not allocate lock");
     }
-    lockPtr->tlock = (Tcl_Mutex) &lockPtr->wlock;
+    lockPtr->tlock = (Tcl_Mutex)&lockPtr->wlock;
     InitializeCriticalSection(&lockPtr->wlock);
     return &lockPtr->tlock;
 }
 
-void *
-TclpGetAllocCache(void)
+void *TclpGetAllocCache(void)
 {
     static int once = 0;
     VOID *result;
 
     if (!once) {
-	/*
+        /*
 	 * We need to make sure that TclWinFreeAllocCache is called
 	 * on each thread that calls this, but only on threads that
 	 * call this.
 	 */
-    	key = TlsAlloc();
-	once = 1;
-	if (key == TLS_OUT_OF_INDEXES) {
-	    panic("could not allocate thread local storage");
-	}
+        key = TlsAlloc();
+        once = 1;
+        if (key == TLS_OUT_OF_INDEXES) {
+            panic("could not allocate thread local storage");
+        }
     }
 
     result = TlsGetValue(key);
@@ -1021,8 +994,7 @@ TclpGetAllocCache(void)
     return result;
 }
 
-void
-TclpSetAllocCache(void *ptr)
+void TclpSetAllocCache(void *ptr)
 {
     BOOL success;
     success = TlsSetValue(key, ptr);
@@ -1031,23 +1003,22 @@ TclpSetAllocCache(void *ptr)
     }
 }
 
-void
-TclWinFreeAllocCache(void)
+void TclWinFreeAllocCache(void)
 {
     void *ptr;
     BOOL success;
 
     ptr = TlsGetValue(key);
     if (ptr != NULL) {
-	success = TlsSetValue(key, NULL);
+        success = TlsSetValue(key, NULL);
         if (!success) {
             panic("TlsSetValue failed from TclWinFreeAllocCache!");
         }
-	TclFreeAllocCache(ptr);
+        TclFreeAllocCache(ptr);
     } else {
-      if (GetLastError() != NO_ERROR) {
-          panic("TlsGetValue failed from TclWinFreeAllocCache!");
-      }
+        if (GetLastError() != NO_ERROR) {
+            panic("TlsGetValue failed from TclWinFreeAllocCache!");
+        }
     }
 }
 

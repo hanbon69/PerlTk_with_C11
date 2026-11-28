@@ -6,12 +6,11 @@
 
 use Tk;
 
-my $mw = MainWindow->new;
-my $top = $mw->Button(-text => 'Top button');
+my $mw  = MainWindow->new;
+my $top = $mw->Button ( -text => 'Top button' );
 $top->pack;
-my $bottom = $mw->Button(-text => 'Bottom button');
+my $bottom = $mw->Button ( -text => 'Bottom button' );
 $bottom->pack;
 
 MainLoop;
-
 

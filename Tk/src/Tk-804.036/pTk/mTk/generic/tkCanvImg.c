@@ -20,25 +20,25 @@
  * The structure below defines the record for each image item.
  */
 
-typedef struct ImageItem  {
-    Tk_Item header;             /* Generic stuff that's the same for all
+typedef struct ImageItem {
+    Tk_Item header;            /* Generic stuff that's the same for all
 				 * types.  MUST BE FIRST IN STRUCTURE. */
-    Tk_Canvas canvas;           /* Canvas containing the image. */
-    double x, y;                /* Coordinates of positioning point for
+    Tk_Canvas canvas;          /* Canvas containing the image. */
+    double x, y;               /* Coordinates of positioning point for
 				 * image. */
-    Tk_Anchor anchor;           /* Where to anchor image relative to
+    Tk_Anchor anchor;          /* Where to anchor image relative to
 				 * (x,y). */
-    char *imageString;          /* String describing -image option (malloc-ed).
+    char *imageString;         /* String describing -image option (malloc-ed).
 				 * NULL means no image right now. */
-    char *activeImageString;    /* String describing -activeimage option.
+    char *activeImageString;   /* String describing -activeimage option.
 				 * NULL means no image right now. */
-    char *disabledImageString;  /* String describing -disabledimage option.
+    char *disabledImageString; /* String describing -disabledimage option.
 				 * NULL means no image right now. */
-    Tk_Image image;             /* Image to display in window, or NULL if
+    Tk_Image image;            /* Image to display in window, or NULL if
 				 * no image at present. */
-    Tk_Image activeImage;       /* Image to display in window, or NULL if
+    Tk_Image activeImage;      /* Image to display in window, or NULL if
 				 * no image at present. */
-    Tk_Image disabledImage;     /* Image to display in window, or NULL if
+    Tk_Image disabledImage;    /* Image to display in window, or NULL if
 				 * no image at present. */
 } ImageItem;
 
@@ -46,71 +46,52 @@ typedef struct ImageItem  {
  * Information used for parsing configuration specs:
  */
 
-static Tk_CustomOption stateOption = {
-    TkStateParseProc,
-    TkStatePrintProc, (ClientData) 2
-};
-static Tk_CustomOption tagsOption = {
-    Tk_CanvasTagsParseProc,
-    Tk_CanvasTagsPrintProc, (ClientData) NULL
-};
+static Tk_CustomOption stateOption = { TkStateParseProc, TkStatePrintProc, (ClientData)2 };
+static Tk_CustomOption tagsOption = { Tk_CanvasTagsParseProc, Tk_CanvasTagsPrintProc,
+                                      (ClientData)NULL };
 
 static Tk_ConfigSpec configSpecs[] = {
-    {TK_CONFIG_STRING, "-activeimage", (char *) NULL, (char *) NULL,
-	(char *) NULL, Tk_Offset(ImageItem, activeImageString),
-	TK_CONFIG_NULL_OK},
-    {TK_CONFIG_ANCHOR, "-anchor", (char *) NULL, (char *) NULL,
-	"center", Tk_Offset(ImageItem, anchor), TK_CONFIG_DONT_SET_DEFAULT},
-    {TK_CONFIG_OBJECT, "-disabledimage", (char *) NULL, (char *) NULL,
-	(char *) NULL, Tk_Offset(ImageItem, disabledImageString),
-	TK_CONFIG_NULL_OK},
-    {TK_CONFIG_OBJECT, "-image", (char *) NULL, (char *) NULL,
-	(char *) NULL, Tk_Offset(ImageItem, imageString), TK_CONFIG_NULL_OK},
-    {TK_CONFIG_CUSTOM, "-state", (char *) NULL, (char *) NULL,
-	(char *) NULL, Tk_Offset(Tk_Item, state), TK_CONFIG_NULL_OK,
-	&stateOption},
-    {TK_CONFIG_CUSTOM, "-tags", (char *) NULL, (char *) NULL,
-	(char *) NULL, 0, TK_CONFIG_NULL_OK, &tagsOption},
-    {TK_CONFIG_CALLBACK, "-updatecommand", (char *) NULL, (char *) NULL,
-	(char *) NULL, Tk_Offset(Tk_Item, updateCmd), TK_CONFIG_NULL_OK},
-    {TK_CONFIG_END, (char *) NULL, (char *) NULL, (char *) NULL,
-	(char *) NULL, 0, 0}
+    { TK_CONFIG_STRING, "-activeimage", (char *)NULL, (char *)NULL, (char *)NULL,
+      Tk_Offset(ImageItem, activeImageString), TK_CONFIG_NULL_OK },
+    { TK_CONFIG_ANCHOR, "-anchor", (char *)NULL, (char *)NULL, "center",
+      Tk_Offset(ImageItem, anchor), TK_CONFIG_DONT_SET_DEFAULT },
+    { TK_CONFIG_OBJECT, "-disabledimage", (char *)NULL, (char *)NULL, (char *)NULL,
+      Tk_Offset(ImageItem, disabledImageString), TK_CONFIG_NULL_OK },
+    { TK_CONFIG_OBJECT, "-image", (char *)NULL, (char *)NULL, (char *)NULL,
+      Tk_Offset(ImageItem, imageString), TK_CONFIG_NULL_OK },
+    { TK_CONFIG_CUSTOM, "-state", (char *)NULL, (char *)NULL, (char *)NULL,
+      Tk_Offset(Tk_Item, state), TK_CONFIG_NULL_OK, &stateOption },
+    { TK_CONFIG_CUSTOM, "-tags", (char *)NULL, (char *)NULL, (char *)NULL, 0, TK_CONFIG_NULL_OK,
+      &tagsOption },
+    { TK_CONFIG_CALLBACK, "-updatecommand", (char *)NULL, (char *)NULL, (char *)NULL,
+      Tk_Offset(Tk_Item, updateCmd), TK_CONFIG_NULL_OK },
+    { TK_CONFIG_END, (char *)NULL, (char *)NULL, (char *)NULL, (char *)NULL, 0, 0 }
 };
 
 /*
  * Prototypes for procedures defined in this file:
  */
 
-static void             ImageChangedProc _ANSI_ARGS_((ClientData clientData,
-			    int x, int y, int width, int height, int imgWidth,
-			    int imgHeight));
-static int              ImageCoords _ANSI_ARGS_((Tcl_Interp *interp,
-			    Tk_Canvas canvas, Tk_Item *itemPtr, int argc,
-			    Tcl_Obj *CONST objv[]));
-static int              ImageToArea _ANSI_ARGS_((Tk_Canvas canvas,
-			    Tk_Item *itemPtr, double *rectPtr));
-static double           ImageToPoint _ANSI_ARGS_((Tk_Canvas canvas,
-			    Tk_Item *itemPtr, double *coordPtr));
-static int              ImageToPostscript _ANSI_ARGS_((Tcl_Interp *interp,
-			    Tk_Canvas canvas, Tk_Item *itemPtr, int prepass));
-static void             ComputeImageBbox _ANSI_ARGS_((Tk_Canvas canvas,
-			    ImageItem *imgPtr));
-static int              ConfigureImage _ANSI_ARGS_((Tcl_Interp *interp,
-			    Tk_Canvas canvas, Tk_Item *itemPtr, int argc,
-			    Tcl_Obj *CONST objv[], int flags));
-static int              CreateImage _ANSI_ARGS_((Tcl_Interp *interp,
-			    Tk_Canvas canvas, struct Tk_Item *itemPtr,
-			    int argc, Tcl_Obj *CONST objv[]));
-static void             DeleteImage _ANSI_ARGS_((Tk_Canvas canvas,
-			    Tk_Item *itemPtr, Display *display));
-static void             DisplayImage _ANSI_ARGS_((Tk_Canvas canvas,
-			    Tk_Item *itemPtr, Display *display, Drawable dst,
-			    int x, int y, int width, int height));
-static void             ScaleImage _ANSI_ARGS_((Tk_Canvas canvas,
-			    Tk_Item *itemPtr, double originX, double originY,
-			    double scaleX, double scaleY));
-static void             TranslateImage _ANSI_ARGS_((Tk_Canvas canvas,
-			    Tk_Item *itemPtr, double deltaX, double deltaY));
+static void ImageChangedProc _ANSI_ARGS_((ClientData clientData, int x, int y, int width,
+                                          int height, int imgWidth, int imgHeight));
+static int ImageCoords _ANSI_ARGS_((Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item *itemPtr,
+                                    int argc, Tcl_Obj *CONST objv[]));
+static int ImageToArea _ANSI_ARGS_((Tk_Canvas canvas, Tk_Item *itemPtr, double *rectPtr));
+static double ImageToPoint _ANSI_ARGS_((Tk_Canvas canvas, Tk_Item *itemPtr, double *coordPtr));
+static int ImageToPostscript _ANSI_ARGS_((Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item *itemPtr,
+                                          int prepass));
+static void ComputeImageBbox _ANSI_ARGS_((Tk_Canvas canvas, ImageItem *imgPtr));
+static int ConfigureImage _ANSI_ARGS_((Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item *itemPtr,
+                                       int argc, Tcl_Obj *CONST objv[], int flags));
+static int CreateImage _ANSI_ARGS_((Tcl_Interp * interp, Tk_Canvas canvas, struct Tk_Item *itemPtr,
+                                    int argc, Tcl_Obj *CONST objv[]));
+static void DeleteImage _ANSI_ARGS_((Tk_Canvas canvas, Tk_Item *itemPtr, Display *display));
+static void DisplayImage _ANSI_ARGS_((Tk_Canvas canvas, Tk_Item *itemPtr, Display *display,
+                                      Drawable dst, int x, int y, int width, int height));
+static void ScaleImage _ANSI_ARGS_((Tk_Canvas canvas, Tk_Item *itemPtr, double originX,
+                                    double originY, double scaleX, double scaleY));
+static void TranslateImage _ANSI_ARGS_((Tk_Canvas canvas, Tk_Item *itemPtr, double deltaX,
+                                        double deltaY));
 
 /*
  * The structures below defines the image item type in terms of
@@ -118,26 +99,26 @@ static void             TranslateImage _ANSI_ARGS_((Tk_Canvas canvas,
  */
 
 Tk_ItemType tkImageType = {
-    "image",                            /* name */
-    sizeof(ImageItem),                  /* itemSize */
-    CreateImage,                        /* createProc */
-    configSpecs,                        /* configSpecs */
-    ConfigureImage,                     /* configureProc */
-    ImageCoords,                        /* coordProc */
-    DeleteImage,                        /* deleteProc */
-    DisplayImage,                       /* displayProc */
-    TK_CONFIG_OBJS,                     /* flags */
-    ImageToPoint,                       /* pointProc */
-    ImageToArea,                        /* areaProc */
-    ImageToPostscript,                  /* postscriptProc */
-    ScaleImage,                         /* scaleProc */
-    TranslateImage,                     /* translateProc */
-    (Tk_ItemIndexProc *) NULL,          /* indexProc */
-    (Tk_ItemCursorProc *) NULL,         /* icursorProc */
-    (Tk_ItemSelectionProc *) NULL,      /* selectionProc */
-    (Tk_ItemInsertProc *) NULL,         /* insertProc */
-    (Tk_ItemDCharsProc *) NULL,         /* dTextProc */
-    (Tk_ItemType *) NULL,               /* nextPtr */
+    "image",                      /* name */
+    sizeof(ImageItem),            /* itemSize */
+    CreateImage,                  /* createProc */
+    configSpecs,                  /* configSpecs */
+    ConfigureImage,               /* configureProc */
+    ImageCoords,                  /* coordProc */
+    DeleteImage,                  /* deleteProc */
+    DisplayImage,                 /* displayProc */
+    TK_CONFIG_OBJS,               /* flags */
+    ImageToPoint,                 /* pointProc */
+    ImageToArea,                  /* areaProc */
+    ImageToPostscript,            /* postscriptProc */
+    ScaleImage,                   /* scaleProc */
+    TranslateImage,               /* translateProc */
+    (Tk_ItemIndexProc *)NULL,     /* indexProc */
+    (Tk_ItemCursorProc *)NULL,    /* icursorProc */
+    (Tk_ItemSelectionProc *)NULL, /* selectionProc */
+    (Tk_ItemInsertProc *)NULL,    /* insertProc */
+    (Tk_ItemDCharsProc *)NULL,    /* dTextProc */
+    (Tk_ItemType *)NULL,          /* nextPtr */
 };
 
 /*
@@ -160,14 +141,14 @@ Tk_ItemType tkImageType = {
  *--------------------------------------------------------------
  */
 
-static int
-CreateImage(Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item * itemPtr, int objc, Tcl_Obj *CONST objv[])
+static int CreateImage(Tcl_Interp *interp, Tk_Canvas canvas, Tk_Item *itemPtr, int objc,
+                       Tcl_Obj *CONST objv[])
 {
-    ImageItem *imgPtr = (ImageItem *) itemPtr;
+    ImageItem *imgPtr = (ImageItem *)itemPtr;
     int i;
 
     if (objc == 0) {
-	panic("canvas did not pass any coords\n");
+        panic("canvas did not pass any coords\n");
     }
 
     /*
@@ -189,22 +170,22 @@ CreateImage(Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item * itemPtr, int objc, 
      */
 
     if (objc == 1) {
-	i = 1;
+        i = 1;
     } else {
-	char *arg = Tcl_GetString(objv[1]);
-	i = 2;
-	if ((arg[0] == '-') && (arg[1] >= 'a') && (arg[1] <= 'z')) {
-	    i = 1;
-	}
+        char *arg = Tcl_GetString(objv[1]);
+        i = 2;
+        if ((arg[0] == '-') && (arg[1] >= 'a') && (arg[1] <= 'z')) {
+            i = 1;
+        }
     }
     if ((ImageCoords(interp, canvas, itemPtr, i, objv) != TCL_OK)) {
-	goto error;
+        goto error;
     }
-    if (ConfigureImage(interp, canvas, itemPtr, objc-i, objv+i, 0) == TCL_OK) {
-	return TCL_OK;
+    if (ConfigureImage(interp, canvas, itemPtr, objc - i, objv + i, 0) == TCL_OK) {
+        return TCL_OK;
     }
 
-    error:
+error:
     DeleteImage(canvas, itemPtr, Tk_Display(Tk_CanvasTkwin(canvas)));
     return TCL_ERROR;
 }
@@ -227,43 +208,41 @@ CreateImage(Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item * itemPtr, int objc, 
  *--------------------------------------------------------------
  */
 
-static int
-ImageCoords(Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item * itemPtr, int objc, Tcl_Obj *CONST objv[])
+static int ImageCoords(Tcl_Interp *interp, Tk_Canvas canvas, Tk_Item *itemPtr, int objc,
+                       Tcl_Obj *CONST objv[])
 {
-    ImageItem *imgPtr = (ImageItem *) itemPtr;
+    ImageItem *imgPtr = (ImageItem *)itemPtr;
 
     if (objc == 0) {
-	Tcl_Obj *obj = Tcl_NewObj();
-	Tcl_Obj *subobj = Tcl_NewDoubleObj(imgPtr->x);
-	Tcl_ListObjAppendElement(interp, obj, subobj);
-	subobj = Tcl_NewDoubleObj(imgPtr->y);
-	Tcl_ListObjAppendElement(interp, obj, subobj);
-	Tcl_SetObjResult(interp, obj);
+        Tcl_Obj *obj = Tcl_NewObj();
+        Tcl_Obj *subobj = Tcl_NewDoubleObj(imgPtr->x);
+        Tcl_ListObjAppendElement(interp, obj, subobj);
+        subobj = Tcl_NewDoubleObj(imgPtr->y);
+        Tcl_ListObjAppendElement(interp, obj, subobj);
+        Tcl_SetObjResult(interp, obj);
     } else if (objc < 3) {
-	if (objc==1) {
-	    if (Tcl_ListObjGetElements(interp, objv[0], &objc,
-		    (Tcl_Obj ***) &objv) != TCL_OK) {
-		return TCL_ERROR;
-	    } else if (objc != 2) {
-		char buf[64];
+        if (objc == 1) {
+            if (Tcl_ListObjGetElements(interp, objv[0], &objc, (Tcl_Obj ***)&objv) != TCL_OK) {
+                return TCL_ERROR;
+            } else if (objc != 2) {
+                char buf[64];
 
-		sprintf(buf, "wrong # coordinates: expected 2, got %d", objc);
-		Tcl_SetResult(interp, buf, TCL_VOLATILE);
-		return TCL_ERROR;
-	    }
-	}
-	if ((Tk_CanvasGetCoordFromObj(interp, canvas, objv[0], &imgPtr->x) != TCL_OK)
-		|| (Tk_CanvasGetCoordFromObj(interp, canvas, objv[1],
-		    &imgPtr->y) != TCL_OK)) {
-	    return TCL_ERROR;
-	}
-	ComputeImageBbox(canvas, imgPtr);
+                sprintf(buf, "wrong # coordinates: expected 2, got %d", objc);
+                Tcl_SetResult(interp, buf, TCL_VOLATILE);
+                return TCL_ERROR;
+            }
+        }
+        if ((Tk_CanvasGetCoordFromObj(interp, canvas, objv[0], &imgPtr->x) != TCL_OK) ||
+            (Tk_CanvasGetCoordFromObj(interp, canvas, objv[1], &imgPtr->y) != TCL_OK)) {
+            return TCL_ERROR;
+        }
+        ComputeImageBbox(canvas, imgPtr);
     } else {
-	char buf[64];
+        char buf[64];
 
-	sprintf(buf, "wrong # coordinates: expected 0 or 2, got %d", objc);
-	Tcl_SetResult(interp, buf, TCL_VOLATILE);
-	return TCL_ERROR;
+        sprintf(buf, "wrong # coordinates: expected 0 or 2, got %d", objc);
+        Tcl_SetResult(interp, buf, TCL_VOLATILE);
+        return TCL_ERROR;
     }
     return TCL_OK;
 }
@@ -286,17 +265,17 @@ ImageCoords(Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item * itemPtr, int objc, 
  *--------------------------------------------------------------
  */
 
-static int
-ConfigureImage(Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item * itemPtr, int objc, Tcl_Obj *CONST objv[], int flags)
+static int ConfigureImage(Tcl_Interp *interp, Tk_Canvas canvas, Tk_Item *itemPtr, int objc,
+                          Tcl_Obj *CONST objv[], int flags)
 {
-    ImageItem *imgPtr = (ImageItem *) itemPtr;
+    ImageItem *imgPtr = (ImageItem *)itemPtr;
     Tk_Window tkwin;
     Tk_Image image;
 
     tkwin = Tk_CanvasTkwin(canvas);
-    if (TCL_OK != Tk_ConfigureWidget(interp, tkwin, configSpecs, objc,
-	    objv, (char *) imgPtr, flags|TK_CONFIG_OBJS)) {
-	return TCL_ERROR;
+    if (TCL_OK != Tk_ConfigureWidget(interp, tkwin, configSpecs, objc, objv, (char *)imgPtr,
+                                     flags | TK_CONFIG_OBJS)) {
+        return TCL_ERROR;
     }
 
     /*
@@ -307,47 +286,47 @@ ConfigureImage(Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item * itemPtr, int obj
      */
 
     if (imgPtr->activeImageString != NULL) {
-	itemPtr->redraw_flags |= TK_ITEM_STATE_DEPENDANT;
+        itemPtr->redraw_flags |= TK_ITEM_STATE_DEPENDANT;
     } else {
-	itemPtr->redraw_flags &= ~TK_ITEM_STATE_DEPENDANT;
+        itemPtr->redraw_flags &= ~TK_ITEM_STATE_DEPENDANT;
     }
     if (imgPtr->imageString != NULL) {
-	image = Tk_GetImage(interp, tkwin, imgPtr->imageString,
-		ImageChangedProc, (ClientData) imgPtr);
-	if (image == NULL) {
-	    return TCL_ERROR;
-	}
+        image =
+            Tk_GetImage(interp, tkwin, imgPtr->imageString, ImageChangedProc, (ClientData)imgPtr);
+        if (image == NULL) {
+            return TCL_ERROR;
+        }
     } else {
-	image = NULL;
+        image = NULL;
     }
     if (imgPtr->image != NULL) {
-	Tk_FreeImage(imgPtr->image);
+        Tk_FreeImage(imgPtr->image);
     }
     imgPtr->image = image;
     if (imgPtr->activeImageString != NULL) {
-	image = Tk_GetImage(interp, tkwin, imgPtr->activeImageString,
-		ImageChangedProc, (ClientData) imgPtr);
-	if (image == NULL) {
-	    return TCL_ERROR;
-	}
+        image = Tk_GetImage(interp, tkwin, imgPtr->activeImageString, ImageChangedProc,
+                            (ClientData)imgPtr);
+        if (image == NULL) {
+            return TCL_ERROR;
+        }
     } else {
-	image = NULL;
+        image = NULL;
     }
     if (imgPtr->activeImage != NULL) {
-	Tk_FreeImage(imgPtr->activeImage);
+        Tk_FreeImage(imgPtr->activeImage);
     }
     imgPtr->activeImage = image;
     if (imgPtr->disabledImageString != NULL) {
-	image = Tk_GetImage(interp, tkwin, imgPtr->disabledImageString,
-		ImageChangedProc, (ClientData) imgPtr);
-	if (image == NULL) {
-	    return TCL_ERROR;
-	}
+        image = Tk_GetImage(interp, tkwin, imgPtr->disabledImageString, ImageChangedProc,
+                            (ClientData)imgPtr);
+        if (image == NULL) {
+            return TCL_ERROR;
+        }
     } else {
-	image = NULL;
+        image = NULL;
     }
     if (imgPtr->disabledImage != NULL) {
-	Tk_FreeImage(imgPtr->disabledImage);
+        Tk_FreeImage(imgPtr->disabledImage);
     }
     imgPtr->disabledImage = image;
     ComputeImageBbox(canvas, imgPtr);
@@ -371,28 +350,27 @@ ConfigureImage(Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item * itemPtr, int obj
  *--------------------------------------------------------------
  */
 
-static void
-DeleteImage(Tk_Canvas canvas, Tk_Item * itemPtr, Display * display)
+static void DeleteImage(Tk_Canvas canvas, Tk_Item *itemPtr, Display *display)
 {
-    ImageItem *imgPtr = (ImageItem *) itemPtr;
+    ImageItem *imgPtr = (ImageItem *)itemPtr;
 
     if (imgPtr->imageString != NULL) {
-	ckfree(imgPtr->imageString);
+        ckfree(imgPtr->imageString);
     }
     if (imgPtr->activeImageString != NULL) {
-	ckfree(imgPtr->activeImageString);
+        ckfree(imgPtr->activeImageString);
     }
     if (imgPtr->disabledImageString != NULL) {
-	ckfree(imgPtr->disabledImageString);
+        ckfree(imgPtr->disabledImageString);
     }
     if (imgPtr->image != NULL) {
-	Tk_FreeImage(imgPtr->image);
+        Tk_FreeImage(imgPtr->image);
     }
     if (imgPtr->activeImage != NULL) {
-	Tk_FreeImage(imgPtr->activeImage);
+        Tk_FreeImage(imgPtr->activeImage);
     }
     if (imgPtr->disabledImage != NULL) {
-	Tk_FreeImage(imgPtr->disabledImage);
+        Tk_FreeImage(imgPtr->disabledImage);
     }
 }
 
@@ -416,9 +394,8 @@ DeleteImage(Tk_Canvas canvas, Tk_Item * itemPtr, Display * display)
  *--------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-static void
-ComputeImageBbox(Tk_Canvas canvas, ImageItem * imgPtr)
+/* ARGSUSED */
+static void ComputeImageBbox(Tk_Canvas canvas, ImageItem *imgPtr)
 {
     int width, height;
     int x, y;
@@ -427,22 +404,22 @@ ComputeImageBbox(Tk_Canvas canvas, ImageItem * imgPtr)
 
     image = imgPtr->image;
     if (((TkCanvas *)canvas)->currentItemPtr == (Tk_Item *)imgPtr) {
-	if (imgPtr->activeImage != NULL) {
-	    image = imgPtr->activeImage;
-	}
+        if (imgPtr->activeImage != NULL) {
+            image = imgPtr->activeImage;
+        }
     } else if (state == TK_STATE_DISABLED) {
-	if (imgPtr->disabledImage != NULL) {
-	    image = imgPtr->disabledImage;
-	}
+        if (imgPtr->disabledImage != NULL) {
+            image = imgPtr->disabledImage;
+        }
     }
 
-    x = (int) (imgPtr->x + ((imgPtr->x >= 0) ? 0.5 : - 0.5));
-    y = (int) (imgPtr->y + ((imgPtr->y >= 0) ? 0.5 : - 0.5));
+    x = (int)(imgPtr->x + ((imgPtr->x >= 0) ? 0.5 : -0.5));
+    y = (int)(imgPtr->y + ((imgPtr->y >= 0) ? 0.5 : -0.5));
 
     if ((state == TK_STATE_HIDDEN) || (image == None)) {
-	imgPtr->header.x1 = imgPtr->header.x2 = x;
-	imgPtr->header.y1 = imgPtr->header.y2 = y;
-	return;
+        imgPtr->header.x1 = imgPtr->header.x2 = x;
+        imgPtr->header.y1 = imgPtr->header.y2 = y;
+        return;
     }
 
     /*
@@ -451,36 +428,36 @@ ComputeImageBbox(Tk_Canvas canvas, ImageItem * imgPtr)
 
     Tk_SizeOfImage(image, &width, &height);
     switch (imgPtr->anchor) {
-	case TK_ANCHOR_N:
-	    x -= width/2;
-	    break;
-	case TK_ANCHOR_NE:
-	    x -= width;
-	    break;
-	case TK_ANCHOR_E:
-	    x -= width;
-	    y -= height/2;
-	    break;
-	case TK_ANCHOR_SE:
-	    x -= width;
-	    y -= height;
-	    break;
-	case TK_ANCHOR_S:
-	    x -= width/2;
-	    y -= height;
-	    break;
-	case TK_ANCHOR_SW:
-	    y -= height;
-	    break;
-	case TK_ANCHOR_W:
-	    y -= height/2;
-	    break;
-	case TK_ANCHOR_NW:
-	    break;
-	case TK_ANCHOR_CENTER:
-	    x -= width/2;
-	    y -= height/2;
-	    break;
+    case TK_ANCHOR_N:
+        x -= width / 2;
+        break;
+    case TK_ANCHOR_NE:
+        x -= width;
+        break;
+    case TK_ANCHOR_E:
+        x -= width;
+        y -= height / 2;
+        break;
+    case TK_ANCHOR_SE:
+        x -= width;
+        y -= height;
+        break;
+    case TK_ANCHOR_S:
+        x -= width / 2;
+        y -= height;
+        break;
+    case TK_ANCHOR_SW:
+        y -= height;
+        break;
+    case TK_ANCHOR_W:
+        y -= height / 2;
+        break;
+    case TK_ANCHOR_NW:
+        break;
+    case TK_ANCHOR_CENTER:
+        x -= width / 2;
+        y -= height / 2;
+        break;
     }
 
     /*
@@ -511,37 +488,36 @@ ComputeImageBbox(Tk_Canvas canvas, ImageItem * imgPtr)
  *--------------------------------------------------------------
  */
 
-static void
-DisplayImage(Tk_Canvas canvas, Tk_Item * itemPtr, Display * display, Drawable drawable, int x, int y, int width, int height)
+static void DisplayImage(Tk_Canvas canvas, Tk_Item *itemPtr, Display *display, Drawable drawable,
+                         int x, int y, int width, int height)
 {
-    ImageItem *imgPtr = (ImageItem *) itemPtr;
+    ImageItem *imgPtr = (ImageItem *)itemPtr;
     short drawableX, drawableY;
     Tk_Image image;
     Tk_State state = Tk_GetItemState(canvas, itemPtr);
 
     image = imgPtr->image;
     if (((TkCanvas *)canvas)->currentItemPtr == itemPtr) {
-	if (imgPtr->activeImage != NULL) {
-	    image = imgPtr->activeImage;
-	}
+        if (imgPtr->activeImage != NULL) {
+            image = imgPtr->activeImage;
+        }
     } else if (state == TK_STATE_DISABLED) {
-	if (imgPtr->disabledImage != NULL) {
-	    image = imgPtr->disabledImage;
-	}
+        if (imgPtr->disabledImage != NULL) {
+            image = imgPtr->disabledImage;
+        }
     }
 
     if (image == NULL) {
-	return;
+        return;
     }
 
     /*
      * Translate the coordinates to those of the image, then redisplay it.
      */
 
-    Tk_CanvasDrawableCoords(canvas, (double) x, (double) y,
-	    &drawableX, &drawableY);
-    Tk_RedrawImage(image, x - imgPtr->header.x1, y - imgPtr->header.y1,
-	    width, height, drawable, drawableX, drawableY);
+    Tk_CanvasDrawableCoords(canvas, (double)x, (double)y, &drawableX, &drawableY);
+    Tk_RedrawImage(image, x - imgPtr->header.x1, y - imgPtr->header.y1, width, height, drawable,
+                   drawableX, drawableY);
 }
 
 /*
@@ -564,10 +540,9 @@ DisplayImage(Tk_Canvas canvas, Tk_Item * itemPtr, Display * display, Drawable dr
  *--------------------------------------------------------------
  */
 
-static double
-ImageToPoint(Tk_Canvas canvas, Tk_Item * itemPtr, double * coordPtr)
+static double ImageToPoint(Tk_Canvas canvas, Tk_Item *itemPtr, double *coordPtr)
 {
-    ImageItem *imgPtr = (ImageItem *) itemPtr;
+    ImageItem *imgPtr = (ImageItem *)itemPtr;
     double x1, x2, y1, y2, xDiff, yDiff;
 
     x1 = imgPtr->header.x1;
@@ -580,19 +555,19 @@ ImageToPoint(Tk_Canvas canvas, Tk_Item * itemPtr, double * coordPtr)
      */
 
     if (coordPtr[0] < x1) {
-	xDiff = x1 - coordPtr[0];
-    } else if (coordPtr[0] > x2)  {
-	xDiff = coordPtr[0] - x2;
+        xDiff = x1 - coordPtr[0];
+    } else if (coordPtr[0] > x2) {
+        xDiff = coordPtr[0] - x2;
     } else {
-	xDiff = 0;
+        xDiff = 0;
     }
 
     if (coordPtr[1] < y1) {
-	yDiff = y1 - coordPtr[1];
-    } else if (coordPtr[1] > y2)  {
-	yDiff = coordPtr[1] - y2;
+        yDiff = y1 - coordPtr[1];
+    } else if (coordPtr[1] > y2) {
+        yDiff = coordPtr[1] - y2;
     } else {
-	yDiff = 0;
+        yDiff = 0;
     }
 
     return hypot(xDiff, yDiff);
@@ -618,22 +593,17 @@ ImageToPoint(Tk_Canvas canvas, Tk_Item * itemPtr, double * coordPtr)
  *--------------------------------------------------------------
  */
 
-static int
-ImageToArea(Tk_Canvas canvas, Tk_Item * itemPtr, double * rectPtr)
+static int ImageToArea(Tk_Canvas canvas, Tk_Item *itemPtr, double *rectPtr)
 {
-    ImageItem *imgPtr = (ImageItem *) itemPtr;
+    ImageItem *imgPtr = (ImageItem *)itemPtr;
 
-    if ((rectPtr[2] <= imgPtr->header.x1)
-	    || (rectPtr[0] >= imgPtr->header.x2)
-	    || (rectPtr[3] <= imgPtr->header.y1)
-	    || (rectPtr[1] >= imgPtr->header.y2)) {
-	return -1;
+    if ((rectPtr[2] <= imgPtr->header.x1) || (rectPtr[0] >= imgPtr->header.x2) ||
+        (rectPtr[3] <= imgPtr->header.y1) || (rectPtr[1] >= imgPtr->header.y2)) {
+        return -1;
     }
-    if ((rectPtr[0] <= imgPtr->header.x1)
-	    && (rectPtr[1] <= imgPtr->header.y1)
-	    && (rectPtr[2] >= imgPtr->header.x2)
-	    && (rectPtr[3] >= imgPtr->header.y2)) {
-	return 1;
+    if ((rectPtr[0] <= imgPtr->header.x1) && (rectPtr[1] <= imgPtr->header.y1) &&
+        (rectPtr[2] >= imgPtr->header.x2) && (rectPtr[3] >= imgPtr->header.y2)) {
+        return 1;
     }
     return 0;
 }
@@ -659,8 +629,7 @@ ImageToArea(Tk_Canvas canvas, Tk_Item * itemPtr, double * rectPtr)
  *--------------------------------------------------------------
  */
 
-static int
-ImageToPostscript(Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item * itemPtr, int prepass)
+static int ImageToPostscript(Tcl_Interp *interp, Tk_Canvas canvas, Tk_Item *itemPtr, int prepass)
 {
     ImageItem *imgPtr = (ImageItem *)itemPtr;
     Tk_Window canvasWin = Tk_CanvasTkwin(canvas);
@@ -673,13 +642,13 @@ ImageToPostscript(Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item * itemPtr, int 
 
     image = imgPtr->image;
     if (((TkCanvas *)canvas)->currentItemPtr == itemPtr) {
-	if (imgPtr->activeImage != NULL) {
-	    image = imgPtr->activeImage;
-	}
+        if (imgPtr->activeImage != NULL) {
+            image = imgPtr->activeImage;
+        }
     } else if (state == TK_STATE_DISABLED) {
-	if (imgPtr->disabledImage != NULL) {
-	    image = imgPtr->disabledImage;
-	}
+        if (imgPtr->disabledImage != NULL) {
+            image = imgPtr->disabledImage;
+        }
     }
     Tk_SizeOfImage(image, &width, &height);
 
@@ -692,28 +661,49 @@ ImageToPostscript(Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item * itemPtr, int 
     y = Tk_CanvasPsY(canvas, imgPtr->y);
 
     switch (imgPtr->anchor) {
-	case TK_ANCHOR_NW:                      y -= height;            break;
-	case TK_ANCHOR_N:       x -= width/2.0; y -= height;            break;
-	case TK_ANCHOR_NE:      x -= width;     y -= height;            break;
-	case TK_ANCHOR_E:       x -= width;     y -= height/2.0;        break;
-	case TK_ANCHOR_SE:      x -= width;                             break;
-	case TK_ANCHOR_S:       x -= width/2.0;                         break;
-	case TK_ANCHOR_SW:                                              break;
-	case TK_ANCHOR_W:                       y -= height/2.0;        break;
-	case TK_ANCHOR_CENTER:  x -= width/2.0; y -= height/2.0;        break;
+    case TK_ANCHOR_NW:
+        y -= height;
+        break;
+    case TK_ANCHOR_N:
+        x -= width / 2.0;
+        y -= height;
+        break;
+    case TK_ANCHOR_NE:
+        x -= width;
+        y -= height;
+        break;
+    case TK_ANCHOR_E:
+        x -= width;
+        y -= height / 2.0;
+        break;
+    case TK_ANCHOR_SE:
+        x -= width;
+        break;
+    case TK_ANCHOR_S:
+        x -= width / 2.0;
+        break;
+    case TK_ANCHOR_SW:
+        break;
+    case TK_ANCHOR_W:
+        y -= height / 2.0;
+        break;
+    case TK_ANCHOR_CENTER:
+        x -= width / 2.0;
+        y -= height / 2.0;
+        break;
     }
 
     if (image == NULL) {
-	return TCL_OK;
+        return TCL_OK;
     }
 
     if (!prepass) {
-	sprintf(buffer, "%.15g %.15g", x, y);
-	Tcl_AppendResult(interp, buffer, " translate\n", (char *) NULL);
+        sprintf(buffer, "%.15g %.15g", x, y);
+        Tcl_AppendResult(interp, buffer, " translate\n", (char *)NULL);
     }
 
-    return Tk_PostscriptImage(image, interp, canvasWin,
-	    ((TkCanvas *) canvas)->psInfo, 0, 0, width, height, prepass);
+    return Tk_PostscriptImage(image, interp, canvasWin, ((TkCanvas *)canvas)->psInfo, 0, 0, width,
+                              height, prepass);
 }
 
 /*
@@ -735,13 +725,13 @@ ImageToPostscript(Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item * itemPtr, int 
  *--------------------------------------------------------------
  */
 
-static void
-ScaleImage(Tk_Canvas canvas, Tk_Item * itemPtr, double originX, double originY, double scaleX, double scaleY)
+static void ScaleImage(Tk_Canvas canvas, Tk_Item *itemPtr, double originX, double originY,
+                       double scaleX, double scaleY)
 {
-    ImageItem *imgPtr = (ImageItem *) itemPtr;
+    ImageItem *imgPtr = (ImageItem *)itemPtr;
 
-    imgPtr->x = originX + scaleX*(imgPtr->x - originX);
-    imgPtr->y = originY + scaleY*(imgPtr->y - originY);
+    imgPtr->x = originX + scaleX * (imgPtr->x - originX);
+    imgPtr->y = originY + scaleY * (imgPtr->y - originY);
     ComputeImageBbox(canvas, imgPtr);
 }
 
@@ -763,10 +753,9 @@ ScaleImage(Tk_Canvas canvas, Tk_Item * itemPtr, double originX, double originY, 
  *--------------------------------------------------------------
  */
 
-static void
-TranslateImage(Tk_Canvas canvas, Tk_Item * itemPtr, double deltaX, double deltaY)
+static void TranslateImage(Tk_Canvas canvas, Tk_Item *itemPtr, double deltaX, double deltaY)
 {
-    ImageItem *imgPtr = (ImageItem *) itemPtr;
+    ImageItem *imgPtr = (ImageItem *)itemPtr;
 
     imgPtr->x += deltaX;
     imgPtr->y += deltaY;
@@ -791,10 +780,10 @@ TranslateImage(Tk_Canvas canvas, Tk_Item * itemPtr, double deltaX, double deltaY
  *----------------------------------------------------------------------
  */
 
-static void
-ImageChangedProc(ClientData clientData, int x, int y, int width, int height, int imgWidth, int imgHeight)
+static void ImageChangedProc(ClientData clientData, int x, int y, int width, int height,
+                             int imgWidth, int imgHeight)
 {
-    ImageItem *imgPtr = (ImageItem *) clientData;
+    ImageItem *imgPtr = (ImageItem *)clientData;
 
     /*
      * If the image's size changed and it's not anchored at its
@@ -803,17 +792,16 @@ ImageChangedProc(ClientData clientData, int x, int y, int width, int height, int
      * something because a size change also means a position change.
      */
 
-    if (((imgPtr->header.x2 - imgPtr->header.x1) != imgWidth)
-	    || ((imgPtr->header.y2 - imgPtr->header.y1) != imgHeight)) {
-	x = y = 0;
-	width = imgWidth;
-	height = imgHeight;
-	Tk_CanvasEventuallyRedraw(imgPtr->canvas, imgPtr->header.x1,
-		imgPtr->header.y1, imgPtr->header.x2, imgPtr->header.y2);
+    if (((imgPtr->header.x2 - imgPtr->header.x1) != imgWidth) ||
+        ((imgPtr->header.y2 - imgPtr->header.y1) != imgHeight)) {
+        x = y = 0;
+        width = imgWidth;
+        height = imgHeight;
+        Tk_CanvasEventuallyRedraw(imgPtr->canvas, imgPtr->header.x1, imgPtr->header.y1,
+                                  imgPtr->header.x2, imgPtr->header.y2);
     }
     ComputeImageBbox(imgPtr->canvas, imgPtr);
-    Tk_CanvasEventuallyRedraw(imgPtr->canvas, imgPtr->header.x1 + x,
-	    imgPtr->header.y1 + y, (int) (imgPtr->header.x1 + x + width),
-	    (int) (imgPtr->header.y1 + y + height));
+    Tk_CanvasEventuallyRedraw(imgPtr->canvas, imgPtr->header.x1 + x, imgPtr->header.y1 + y,
+                              (int)(imgPtr->header.x1 + x + width),
+                              (int)(imgPtr->header.y1 + y + height));
 }
-

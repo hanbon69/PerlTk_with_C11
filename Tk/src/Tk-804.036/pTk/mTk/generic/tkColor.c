@@ -22,19 +22,18 @@
  */
 
 typedef struct {
-    int red, green, blue;	/* Values for desired color. */
-    Colormap colormap;		/* Colormap from which color will be
+    int red, green, blue; /* Values for desired color. */
+    Colormap colormap;    /* Colormap from which color will be
 				 * allocated. */
-    Display *display;		/* Display for colormap. */
+    Display *display;     /* Display for colormap. */
 } ValueKey;
-
 
 /*
  * The structure below is used to allocate thread-local data.
  */
 
 typedef struct ThreadSpecificData {
-    char rgbString[20];            /* */
+    char rgbString[20]; /* */
 } ThreadSpecificData;
 static Tcl_ThreadDataKey dataKey;
 
@@ -42,11 +41,10 @@ static Tcl_ThreadDataKey dataKey;
  * Forward declarations for procedures defined in this file:
  */
 
-static void		ColorInit _ANSI_ARGS_((TkDisplay *dispPtr));
-static void		DupColorObjProc _ANSI_ARGS_((Tcl_Obj *srcObjPtr,
-			    Tcl_Obj *dupObjPtr));
-static void		FreeColorObjProc _ANSI_ARGS_((Tcl_Obj *objPtr));
-static void		InitColorObj _ANSI_ARGS_((Tcl_Obj *objPtr));
+static void ColorInit _ANSI_ARGS_((TkDisplay * dispPtr));
+static void DupColorObjProc _ANSI_ARGS_((Tcl_Obj * srcObjPtr, Tcl_Obj *dupObjPtr));
+static void FreeColorObjProc _ANSI_ARGS_((Tcl_Obj * objPtr));
+static void InitColorObj _ANSI_ARGS_((Tcl_Obj * objPtr));
 
 /*
  * The following structure defines the implementation of the "color" Tcl
@@ -55,11 +53,11 @@ static void		InitColorObj _ANSI_ARGS_((Tcl_Obj *objPtr));
  */
 
 Tcl_ObjType tkColorObjType = {
-    "color",			/* name */
-    FreeColorObjProc,		/* freeIntRepProc */
-    DupColorObjProc,		/* dupIntRepProc */
-    NULL,			/* updateStringProc */
-    NULL			/* setFromAnyProc */
+    "color",          /* name */
+    FreeColorObjProc, /* freeIntRepProc */
+    DupColorObjProc,  /* dupIntRepProc */
+    NULL,             /* updateStringProc */
+    NULL              /* setFromAnyProc */
 };
 
 /*
@@ -87,15 +85,14 @@ Tcl_ObjType tkColorObjType = {
  *----------------------------------------------------------------------
  */
 
-XColor *
-Tk_AllocColorFromObj(Tcl_Interp * interp, Tk_Window tkwin, Tcl_Obj * objPtr)
+XColor *Tk_AllocColorFromObj(Tcl_Interp *interp, Tk_Window tkwin, Tcl_Obj *objPtr)
 {
     TkColor *tkColPtr;
 
     if (objPtr->typePtr != &tkColorObjType) {
-	InitColorObj(objPtr);
+        InitColorObj(objPtr);
     }
-    tkColPtr = (TkColor *) objPtr->internalRep.twoPtrValue.ptr1;
+    tkColPtr = (TkColor *)objPtr->internalRep.twoPtrValue.ptr1;
 
     /*
      * If the object currently points to a TkColor, see if it's the
@@ -103,19 +100,19 @@ Tk_AllocColorFromObj(Tcl_Interp * interp, Tk_Window tkwin, Tcl_Obj * objPtr)
      */
 
     if (tkColPtr != NULL) {
-	if (tkColPtr->resourceRefCount == 0) {
-	    /*
+        if (tkColPtr->resourceRefCount == 0) {
+            /*
 	     * This is a stale reference: it refers to a TkColor that's
 	     * no longer in use.  Clear the reference.
 	     */
 
-	    FreeColorObjProc(objPtr);
-	    tkColPtr = NULL;
-	} else if ((Tk_Screen(tkwin) == tkColPtr->screen)
-		&& (Tk_Colormap(tkwin) == tkColPtr->colormap)) {
-	    tkColPtr->resourceRefCount++;
-	    return (XColor *) tkColPtr;
-	}
+            FreeColorObjProc(objPtr);
+            tkColPtr = NULL;
+        } else if ((Tk_Screen(tkwin) == tkColPtr->screen) &&
+                   (Tk_Colormap(tkwin) == tkColPtr->colormap)) {
+            tkColPtr->resourceRefCount++;
+            return (XColor *)tkColPtr;
+        }
     }
 
     /*
@@ -125,31 +122,29 @@ Tk_AllocColorFromObj(Tcl_Interp * interp, Tk_Window tkwin, Tcl_Obj * objPtr)
      */
 
     if (tkColPtr != NULL) {
-	TkColor *firstColorPtr =
-		(TkColor *) Tcl_GetHashValue(tkColPtr->hashPtr);
-	FreeColorObjProc(objPtr);
-	for (tkColPtr = firstColorPtr; tkColPtr != NULL;
-		tkColPtr = tkColPtr->nextPtr) {
-	    if ((Tk_Screen(tkwin) == tkColPtr->screen)
-		    && (Tk_Colormap(tkwin) == tkColPtr->colormap)) {
-		tkColPtr->resourceRefCount++;
-		tkColPtr->objRefCount++;
-		objPtr->internalRep.twoPtrValue.ptr1 = (VOID *) tkColPtr;
-		return (XColor *) tkColPtr;
-	    }
-	}
+        TkColor *firstColorPtr = (TkColor *)Tcl_GetHashValue(tkColPtr->hashPtr);
+        FreeColorObjProc(objPtr);
+        for (tkColPtr = firstColorPtr; tkColPtr != NULL; tkColPtr = tkColPtr->nextPtr) {
+            if ((Tk_Screen(tkwin) == tkColPtr->screen) &&
+                (Tk_Colormap(tkwin) == tkColPtr->colormap)) {
+                tkColPtr->resourceRefCount++;
+                tkColPtr->objRefCount++;
+                objPtr->internalRep.twoPtrValue.ptr1 = (VOID *)tkColPtr;
+                return (XColor *)tkColPtr;
+            }
+        }
     }
 
     /*
      * Still no luck.  Call Tk_GetColor to allocate a new TkColor object.
      */
 
-    tkColPtr = (TkColor *) Tk_GetColor(interp, tkwin, Tcl_GetString(objPtr));
-    objPtr->internalRep.twoPtrValue.ptr1 = (VOID *) tkColPtr;
+    tkColPtr = (TkColor *)Tk_GetColor(interp, tkwin, Tcl_GetString(objPtr));
+    objPtr->internalRep.twoPtrValue.ptr1 = (VOID *)tkColPtr;
     if (tkColPtr != NULL) {
-	tkColPtr->objRefCount++;
+        tkColPtr->objRefCount++;
     }
-    return (XColor *) tkColPtr;
+    return (XColor *)tkColPtr;
 }
 
 /*
@@ -176,17 +171,16 @@ Tk_AllocColorFromObj(Tcl_Interp * interp, Tk_Window tkwin, Tcl_Obj * objPtr)
  *----------------------------------------------------------------------
  */
 
-XColor *
-Tk_GetColor(Tcl_Interp * interp, Tk_Window tkwin, Tk_Uid name)
+XColor *Tk_GetColor(Tcl_Interp *interp, Tk_Window tkwin, Tk_Uid name)
 {
     Tcl_HashEntry *nameHashPtr;
     int new;
     TkColor *tkColPtr;
     TkColor *existingColPtr;
-    TkDisplay *dispPtr = ((TkWindow *) tkwin)->dispPtr;
+    TkDisplay *dispPtr = ((TkWindow *)tkwin)->dispPtr;
 
     if (!dispPtr->colorInit) {
-	ColorInit(dispPtr);
+        ColorInit(dispPtr);
     }
 
     /*
@@ -196,17 +190,16 @@ Tk_GetColor(Tcl_Interp * interp, Tk_Window tkwin, Tk_Uid name)
 
     nameHashPtr = Tcl_CreateHashEntry(&dispPtr->colorNameTable, name, &new);
     if (!new) {
-	existingColPtr = (TkColor *) Tcl_GetHashValue(nameHashPtr);
-	for (tkColPtr = existingColPtr;  tkColPtr != NULL;
-		tkColPtr = tkColPtr->nextPtr) {
-	    if ((tkColPtr->screen == Tk_Screen(tkwin))
-		    && (Tk_Colormap(tkwin) == tkColPtr->colormap)) {
-		tkColPtr->resourceRefCount++;
-		return &tkColPtr->color;
-	    }
-	}
+        existingColPtr = (TkColor *)Tcl_GetHashValue(nameHashPtr);
+        for (tkColPtr = existingColPtr; tkColPtr != NULL; tkColPtr = tkColPtr->nextPtr) {
+            if ((tkColPtr->screen == Tk_Screen(tkwin)) &&
+                (Tk_Colormap(tkwin) == tkColPtr->colormap)) {
+                tkColPtr->resourceRefCount++;
+                return &tkColPtr->color;
+            }
+        }
     } else {
-	existingColPtr = NULL;
+        existingColPtr = NULL;
     }
 
     /*
@@ -216,19 +209,17 @@ Tk_GetColor(Tcl_Interp * interp, Tk_Window tkwin, Tk_Uid name)
 
     tkColPtr = TkpGetColor(tkwin, name);
     if (tkColPtr == NULL) {
-	if (interp != NULL) {
-	    if (*name == '#') {
-		Tcl_AppendResult(interp, "invalid color name \"", name,
-			"\"", (char *) NULL);
-	    } else {
-		Tcl_AppendResult(interp, "unknown color name \"", name,
-			"\"", (char *) NULL);
-	    }
-	}
-	if (new) {
-	    Tcl_DeleteHashEntry(nameHashPtr);
-	}
-	return (XColor *) NULL;
+        if (interp != NULL) {
+            if (*name == '#') {
+                Tcl_AppendResult(interp, "invalid color name \"", name, "\"", (char *)NULL);
+            } else {
+                Tcl_AppendResult(interp, "unknown color name \"", name, "\"", (char *)NULL);
+            }
+        }
+        if (new) {
+            Tcl_DeleteHashEntry(nameHashPtr);
+        }
+        return (XColor *)NULL;
     }
 
     /*
@@ -240,7 +231,7 @@ Tk_GetColor(Tcl_Interp * interp, Tk_Window tkwin, Tk_Uid name)
     tkColPtr->gc = None;
     tkColPtr->screen = Tk_Screen(tkwin);
     tkColPtr->colormap = Tk_Colormap(tkwin);
-    tkColPtr->visual  = Tk_Visual(tkwin);
+    tkColPtr->visual = Tk_Visual(tkwin);
     tkColPtr->resourceRefCount = 1;
     tkColPtr->objRefCount = 0;
     tkColPtr->type = TK_COLOR_BY_NAME;
@@ -275,8 +266,7 @@ Tk_GetColor(Tcl_Interp * interp, Tk_Window tkwin, Tk_Uid name)
  *----------------------------------------------------------------------
  */
 
-XColor *
-Tk_GetColorByValue(Tk_Window tkwin, XColor * colorPtr)
+XColor *Tk_GetColorByValue(Tk_Window tkwin, XColor *colorPtr)
 {
     ValueKey valueKey;
     Tcl_HashEntry *valueHashPtr;
@@ -286,7 +276,7 @@ Tk_GetColorByValue(Tk_Window tkwin, XColor * colorPtr)
     TkDisplay *dispPtr = TkGetDisplay(display);
 
     if (!dispPtr->colorInit) {
-	ColorInit(dispPtr);
+        ColorInit(dispPtr);
     }
 
     /*
@@ -299,12 +289,11 @@ Tk_GetColorByValue(Tk_Window tkwin, XColor * colorPtr)
     valueKey.blue = colorPtr->blue;
     valueKey.colormap = Tk_Colormap(tkwin);
     valueKey.display = display;
-    valueHashPtr = Tcl_CreateHashEntry(&dispPtr->colorValueTable,
-            (char *) &valueKey, &new);
+    valueHashPtr = Tcl_CreateHashEntry(&dispPtr->colorValueTable, (char *)&valueKey, &new);
     if (!new) {
-	tkColPtr = (TkColor *) Tcl_GetHashValue(valueHashPtr);
-	tkColPtr->resourceRefCount++;
-	return &tkColPtr->color;
+        tkColPtr = (TkColor *)Tcl_GetHashValue(valueHashPtr);
+        tkColPtr->resourceRefCount++;
+        return &tkColPtr->color;
     }
 
     /*
@@ -317,7 +306,7 @@ Tk_GetColorByValue(Tk_Window tkwin, XColor * colorPtr)
     tkColPtr->gc = None;
     tkColPtr->screen = Tk_Screen(tkwin);
     tkColPtr->colormap = valueKey.colormap;
-    tkColPtr->visual  = Tk_Visual(tkwin);
+    tkColPtr->visual = Tk_Visual(tkwin);
     tkColPtr->resourceRefCount = 1;
     tkColPtr->objRefCount = 0;
     tkColPtr->type = TK_COLOR_BY_VALUE;
@@ -349,20 +338,17 @@ Tk_GetColorByValue(Tk_Window tkwin, XColor * colorPtr)
  *--------------------------------------------------------------
  */
 
-CONST char *
-Tk_NameOfColor(XColor * colorPtr)
+CONST char *Tk_NameOfColor(XColor *colorPtr)
 {
-    register TkColor *tkColPtr = (TkColor *) colorPtr;
+    register TkColor *tkColPtr = (TkColor *)colorPtr;
 
-    if ((tkColPtr->magic == COLOR_MAGIC) &&
-	    (tkColPtr->type == TK_COLOR_BY_NAME)) {
-	return tkColPtr->hashPtr->key.string;
+    if ((tkColPtr->magic == COLOR_MAGIC) && (tkColPtr->type == TK_COLOR_BY_NAME)) {
+        return tkColPtr->hashPtr->key.string;
     } else {
-	ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-            Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
-	sprintf(tsdPtr->rgbString, "#%04x%04x%04x", colorPtr->red,
-		colorPtr->green, colorPtr->blue);
-	return tsdPtr->rgbString;
+        ThreadSpecificData *tsdPtr =
+            (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+        sprintf(tsdPtr->rgbString, "#%04x%04x%04x", colorPtr->red, colorPtr->green, colorPtr->blue);
+        return tsdPtr->rgbString;
     }
 }
 
@@ -387,10 +373,9 @@ Tk_NameOfColor(XColor * colorPtr)
  *----------------------------------------------------------------------
  */
 
-GC
-Tk_GCForColor(XColor * colorPtr, Drawable drawable)
+GC Tk_GCForColor(XColor *colorPtr, Drawable drawable)
 {
-    TkColor *tkColPtr = (TkColor *) colorPtr;
+    TkColor *tkColPtr = (TkColor *)colorPtr;
     XGCValues gcValues;
 
     /*
@@ -399,13 +384,13 @@ Tk_GCForColor(XColor * colorPtr, Drawable drawable)
      */
 
     if (tkColPtr->magic != COLOR_MAGIC) {
-	panic("Tk_GCForColor called with bogus color");
+        panic("Tk_GCForColor called with bogus color");
     }
 
     if (tkColPtr->gc == None) {
-	gcValues.foreground = tkColPtr->color.pixel;
-	tkColPtr->gc = XCreateGC(DisplayOfScreen(tkColPtr->screen),
-		drawable, GCForeground, &gcValues);
+        gcValues.foreground = tkColPtr->color.pixel;
+        tkColPtr->gc =
+            XCreateGC(DisplayOfScreen(tkColPtr->screen), drawable, GCForeground, &gcValues);
     }
     return tkColPtr->gc;
 }
@@ -429,10 +414,9 @@ Tk_GCForColor(XColor * colorPtr, Drawable drawable)
  *----------------------------------------------------------------------
  */
 
-void
-Tk_FreeColor(XColor * colorPtr)
+void Tk_FreeColor(XColor *colorPtr)
 {
-    TkColor *tkColPtr = (TkColor *) colorPtr;
+    TkColor *tkColPtr = (TkColor *)colorPtr;
     Screen *screen = tkColPtr->screen;
     TkColor *prevPtr;
 
@@ -442,12 +426,12 @@ Tk_FreeColor(XColor * colorPtr)
      */
 
     if (tkColPtr->magic != COLOR_MAGIC) {
-	panic("Tk_FreeColor called with bogus color");
+        panic("Tk_FreeColor called with bogus color");
     }
 
     tkColPtr->resourceRefCount--;
     if (tkColPtr->resourceRefCount > 0) {
-	return;
+        return;
     }
 
     /*
@@ -457,23 +441,23 @@ Tk_FreeColor(XColor * colorPtr)
      */
 
     if (tkColPtr->gc != None) {
-	XFreeGC(DisplayOfScreen(screen), tkColPtr->gc);
-	tkColPtr->gc = None;
+        XFreeGC(DisplayOfScreen(screen), tkColPtr->gc);
+        tkColPtr->gc = None;
     }
     TkpFreeColor(tkColPtr);
 
-    prevPtr = (TkColor *) Tcl_GetHashValue(tkColPtr->hashPtr);
+    prevPtr = (TkColor *)Tcl_GetHashValue(tkColPtr->hashPtr);
     if (prevPtr == tkColPtr) {
-	if (tkColPtr->nextPtr == NULL) {
-	    Tcl_DeleteHashEntry(tkColPtr->hashPtr);
-	} else  {
-	    Tcl_SetHashValue(tkColPtr->hashPtr, tkColPtr->nextPtr);
-	}
+        if (tkColPtr->nextPtr == NULL) {
+            Tcl_DeleteHashEntry(tkColPtr->hashPtr);
+        } else {
+            Tcl_SetHashValue(tkColPtr->hashPtr, tkColPtr->nextPtr);
+        }
     } else {
-	while (prevPtr->nextPtr != tkColPtr) {
-	    prevPtr = prevPtr->nextPtr;
-	}
-	prevPtr->nextPtr = tkColPtr->nextPtr;
+        while (prevPtr->nextPtr != tkColPtr) {
+            prevPtr = prevPtr->nextPtr;
+        }
+        prevPtr->nextPtr = tkColPtr->nextPtr;
     }
 
     /*
@@ -484,7 +468,7 @@ Tk_FreeColor(XColor * colorPtr)
      */
 
     if (tkColPtr->objRefCount == 0) {
-	ckfree((char *) tkColPtr);
+        ckfree((char *)tkColPtr);
     }
 }
 
@@ -509,8 +493,7 @@ Tk_FreeColor(XColor * colorPtr)
  *----------------------------------------------------------------------
  */
 
-void
-Tk_FreeColorFromObj(Tk_Window tkwin, Tcl_Obj * objPtr)
+void Tk_FreeColorFromObj(Tk_Window tkwin, Tcl_Obj *objPtr)
 {
     Tk_FreeColor(Tk_GetColorFromObj(tkwin, objPtr));
     FreeColorObjProc(objPtr);
@@ -536,18 +519,16 @@ Tk_FreeColorFromObj(Tk_Window tkwin, Tcl_Obj * objPtr)
  *---------------------------------------------------------------------------
  */
 
-static void
-FreeColorObjProc(Tcl_Obj * objPtr)
+static void FreeColorObjProc(Tcl_Obj *objPtr)
 {
-    TkColor *tkColPtr = (TkColor *) objPtr->internalRep.twoPtrValue.ptr1;
+    TkColor *tkColPtr = (TkColor *)objPtr->internalRep.twoPtrValue.ptr1;
 
     if (tkColPtr != NULL) {
-	tkColPtr->objRefCount--;
-	if ((tkColPtr->objRefCount == 0)
-		&& (tkColPtr->resourceRefCount == 0)) {
-	    ckfree((char *) tkColPtr);
-	}
-	objPtr->internalRep.twoPtrValue.ptr1 = (VOID *) NULL;
+        tkColPtr->objRefCount--;
+        if ((tkColPtr->objRefCount == 0) && (tkColPtr->resourceRefCount == 0)) {
+            ckfree((char *)tkColPtr);
+        }
+        objPtr->internalRep.twoPtrValue.ptr1 = (VOID *)NULL;
     }
 }
 
@@ -569,16 +550,15 @@ FreeColorObjProc(Tcl_Obj * objPtr)
  *---------------------------------------------------------------------------
  */
 
-static void
-DupColorObjProc(Tcl_Obj * srcObjPtr, Tcl_Obj * dupObjPtr)
+static void DupColorObjProc(Tcl_Obj *srcObjPtr, Tcl_Obj *dupObjPtr)
 {
-    TkColor *tkColPtr = (TkColor *) srcObjPtr->internalRep.twoPtrValue.ptr1;
+    TkColor *tkColPtr = (TkColor *)srcObjPtr->internalRep.twoPtrValue.ptr1;
 
     dupObjPtr->typePtr = srcObjPtr->typePtr;
-    dupObjPtr->internalRep.twoPtrValue.ptr1 = (VOID *) tkColPtr;
+    dupObjPtr->internalRep.twoPtrValue.ptr1 = (VOID *)tkColPtr;
 
     if (tkColPtr != NULL) {
-	tkColPtr->objRefCount++;
+        tkColPtr->objRefCount++;
     }
 }
 
@@ -602,15 +582,14 @@ DupColorObjProc(Tcl_Obj * srcObjPtr, Tcl_Obj * dupObjPtr)
  *----------------------------------------------------------------------
  */
 
-XColor *
-Tk_GetColorFromObj(Tk_Window tkwin, Tcl_Obj * objPtr)
+XColor *Tk_GetColorFromObj(Tk_Window tkwin, Tcl_Obj *objPtr)
 {
     TkColor *tkColPtr;
     Tcl_HashEntry *hashPtr;
-    TkDisplay *dispPtr = ((TkWindow *) tkwin)->dispPtr;
+    TkDisplay *dispPtr = ((TkWindow *)tkwin)->dispPtr;
 
     if (objPtr->typePtr != &tkColorObjType) {
-	InitColorObj(objPtr);
+        InitColorObj(objPtr);
     }
 
     /*
@@ -618,17 +597,15 @@ Tk_GetColorFromObj(Tk_Window tkwin, Tcl_Obj * objPtr)
      * is defined and is a color that is valid for the current screen
      * and color map.  If it is, we are done.
      */
-    tkColPtr = (TkColor *) objPtr->internalRep.twoPtrValue.ptr1;
-    if ((tkColPtr != NULL)
-	    && (tkColPtr->resourceRefCount > 0)
-	    && (Tk_Screen(tkwin) == tkColPtr->screen)
-	    && (Tk_Colormap(tkwin) == tkColPtr->colormap)) {
-	/*
+    tkColPtr = (TkColor *)objPtr->internalRep.twoPtrValue.ptr1;
+    if ((tkColPtr != NULL) && (tkColPtr->resourceRefCount > 0) &&
+        (Tk_Screen(tkwin) == tkColPtr->screen) && (Tk_Colormap(tkwin) == tkColPtr->colormap)) {
+        /*
 	 * The object already points to the right TkColor structure.
 	 * Just return it.
 	 */
 
-	return (XColor *) tkColPtr;
+        return (XColor *)tkColPtr;
     }
 
     /*
@@ -639,23 +616,21 @@ Tk_GetColorFromObj(Tk_Window tkwin, Tcl_Obj * objPtr)
      * list looking for the right TkColor structure.
      */
 
-    hashPtr = Tcl_FindHashEntry(&dispPtr->colorNameTable,
-	    Tcl_GetString(objPtr));
+    hashPtr = Tcl_FindHashEntry(&dispPtr->colorNameTable, Tcl_GetString(objPtr));
     if (hashPtr == NULL) {
-	goto error;
+        goto error;
     }
-    for (tkColPtr = (TkColor *) Tcl_GetHashValue(hashPtr);
-	    (tkColPtr != NULL); tkColPtr = tkColPtr->nextPtr) {
-	if ((Tk_Screen(tkwin) == tkColPtr->screen)
-		&& (Tk_Colormap(tkwin) == tkColPtr->colormap)) {
-	    FreeColorObjProc(objPtr);
-	    objPtr->internalRep.twoPtrValue.ptr1 = (VOID *) tkColPtr;
-	    tkColPtr->objRefCount++;
-	    return (XColor *) tkColPtr;
-	}
+    for (tkColPtr = (TkColor *)Tcl_GetHashValue(hashPtr); (tkColPtr != NULL);
+         tkColPtr = tkColPtr->nextPtr) {
+        if ((Tk_Screen(tkwin) == tkColPtr->screen) && (Tk_Colormap(tkwin) == tkColPtr->colormap)) {
+            FreeColorObjProc(objPtr);
+            objPtr->internalRep.twoPtrValue.ptr1 = (VOID *)tkColPtr;
+            tkColPtr->objRefCount++;
+            return (XColor *)tkColPtr;
+        }
     }
 
-    error:
+error:
     panic(" Tk_GetColorFromObj called with non-existent color!");
     /*
      * The following code isn't reached; it's just there to please compilers.
@@ -682,8 +657,7 @@ Tk_GetColorFromObj(Tk_Window tkwin, Tcl_Obj * objPtr)
  *----------------------------------------------------------------------
  */
 
-static void
-InitColorObj(Tcl_Obj * objPtr)
+static void InitColorObj(Tcl_Obj *objPtr)
 {
     Tcl_ObjType *typePtr;
 
@@ -694,10 +668,10 @@ InitColorObj(Tcl_Obj * objPtr)
     Tcl_GetString(objPtr);
     typePtr = objPtr->typePtr;
     if ((typePtr != NULL) && (typePtr->freeIntRepProc != NULL)) {
-	(*typePtr->freeIntRepProc)(objPtr);
+        (*typePtr->freeIntRepProc)(objPtr);
     }
-    TclObjSetType(objPtr,&tkColorObjType);
-    objPtr->internalRep.twoPtrValue.ptr1 = (VOID *) NULL;
+    TclObjSetType(objPtr, &tkColorObjType);
+    objPtr->internalRep.twoPtrValue.ptr1 = (VOID *)NULL;
 }
 
 /*
@@ -716,14 +690,12 @@ InitColorObj(Tcl_Obj * objPtr)
  *----------------------------------------------------------------------
  */
 
-static void
-ColorInit(TkDisplay * dispPtr)
+static void ColorInit(TkDisplay *dispPtr)
 {
     if (!dispPtr->colorInit) {
         dispPtr->colorInit = 1;
-	Tcl_InitHashTable(&dispPtr->colorNameTable, TCL_STRING_KEYS);
-	Tcl_InitHashTable(&dispPtr->colorValueTable,
-                sizeof(ValueKey)/sizeof(int));
+        Tcl_InitHashTable(&dispPtr->colorNameTable, TCL_STRING_KEYS);
+        Tcl_InitHashTable(&dispPtr->colorValueTable, sizeof(ValueKey) / sizeof(int));
     }
 }
 
@@ -746,31 +718,26 @@ ColorInit(TkDisplay * dispPtr)
  *----------------------------------------------------------------------
  */
 
-Tcl_Obj *
-TkDebugColor(Tk_Window tkwin, char * name)
+Tcl_Obj *TkDebugColor(Tk_Window tkwin, char *name)
 {
     TkColor *tkColPtr;
     Tcl_HashEntry *hashPtr;
     Tcl_Obj *resultPtr, *objPtr;
-    TkDisplay *dispPtr = ((TkWindow *) tkwin)->dispPtr;
+    TkDisplay *dispPtr = ((TkWindow *)tkwin)->dispPtr;
 
     resultPtr = Tcl_NewObj();
     hashPtr = Tcl_FindHashEntry(&dispPtr->colorNameTable, name);
     if (hashPtr != NULL) {
-	tkColPtr = (TkColor *) Tcl_GetHashValue(hashPtr);
-	if (tkColPtr == NULL) {
-	    panic("TkDebugColor found empty hash table entry");
-	}
-	for ( ; (tkColPtr != NULL); tkColPtr = tkColPtr->nextPtr) {
-	    objPtr = Tcl_NewObj();
-	    Tcl_ListObjAppendElement(NULL, objPtr,
-		    Tcl_NewIntObj(tkColPtr->resourceRefCount));
-	    Tcl_ListObjAppendElement(NULL, objPtr,
-		    Tcl_NewIntObj(tkColPtr->objRefCount));
-	    Tcl_ListObjAppendElement(NULL, resultPtr, objPtr);
-	}
+        tkColPtr = (TkColor *)Tcl_GetHashValue(hashPtr);
+        if (tkColPtr == NULL) {
+            panic("TkDebugColor found empty hash table entry");
+        }
+        for (; (tkColPtr != NULL); tkColPtr = tkColPtr->nextPtr) {
+            objPtr = Tcl_NewObj();
+            Tcl_ListObjAppendElement(NULL, objPtr, Tcl_NewIntObj(tkColPtr->resourceRefCount));
+            Tcl_ListObjAppendElement(NULL, objPtr, Tcl_NewIntObj(tkColPtr->objRefCount));
+            Tcl_ListObjAppendElement(NULL, resultPtr, objPtr);
+        }
     }
     return resultPtr;
 }
-
-

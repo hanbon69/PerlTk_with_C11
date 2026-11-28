@@ -20,12 +20,12 @@
 #include "pthread.h"
 
 typedef struct ThreadSpecificData {
-    char	    	nabuf[16];
-    struct tm   	gtbuf;
-    struct tm   	ltbuf;
+    char nabuf[16];
+    struct tm gtbuf;
+    struct tm ltbuf;
     struct {
-	Tcl_DirEntry ent;
-	char name[MAXNAMLEN+1];
+        Tcl_DirEntry ent;
+        char name[MAXNAMLEN + 1];
     } rdbuf;
 } ThreadSpecificData;
 
@@ -59,11 +59,10 @@ static pthread_mutex_t *allocLockPtr = &allocLock;
  * These are for the critical sections inside this file.
  */
 
-#define MASTER_LOCK	pthread_mutex_lock(&masterLock)
-#define MASTER_UNLOCK	pthread_mutex_unlock(&masterLock)
+#define MASTER_LOCK pthread_mutex_lock(&masterLock)
+#define MASTER_UNLOCK pthread_mutex_unlock(&masterLock)
 
 #endif /* TCL_THREADS */
-
 
 /*
  *----------------------------------------------------------------------
@@ -82,8 +81,8 @@ static pthread_mutex_t *allocLockPtr = &allocLock;
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_CreateThread(Tcl_ThreadId * idPtr, Tcl_ThreadCreateProc proc, ClientData clientData, int stackSize, int flags)
+int Tcl_CreateThread(Tcl_ThreadId *idPtr, Tcl_ThreadCreateProc proc, ClientData clientData,
+                     int stackSize, int flags)
 {
 #ifdef TCL_THREADS
     pthread_attr_t attr;
@@ -94,7 +93,7 @@ Tcl_CreateThread(Tcl_ThreadId * idPtr, Tcl_ThreadCreateProc proc, ClientData cli
 
 #ifdef HAVE_PTHREAD_ATTR_SETSTACKSIZE
     if (stackSize != TCL_THREAD_STACK_DEFAULT) {
-        pthread_attr_setstacksize(&attr, (size_t) stackSize);
+        pthread_attr_setstacksize(&attr, (size_t)stackSize);
 #ifdef TCL_THREAD_STACK_MIN
     } else {
         /*
@@ -110,25 +109,22 @@ Tcl_CreateThread(Tcl_ThreadId * idPtr, Tcl_ThreadCreateProc proc, ClientData cli
 	 */
 
         size_t size;
-	result = pthread_attr_getstacksize(&attr, &size);
-	if (!result && (size < TCL_THREAD_STACK_MIN)) {
-	    pthread_attr_setstacksize(&attr, (size_t) TCL_THREAD_STACK_MIN);
-	}
+        result = pthread_attr_getstacksize(&attr, &size);
+        if (!result && (size < TCL_THREAD_STACK_MIN)) {
+            pthread_attr_setstacksize(&attr, (size_t)TCL_THREAD_STACK_MIN);
+        }
 #endif
     }
 #endif
-    if (! (flags & TCL_THREAD_JOINABLE)) {
-        pthread_attr_setdetachstate (&attr, PTHREAD_CREATE_DETACHED);
+    if (!(flags & TCL_THREAD_JOINABLE)) {
+        pthread_attr_setdetachstate(&attr, PTHREAD_CREATE_DETACHED);
     }
 
-
-    if (pthread_create((pthread_t *)idPtr, &attr,
-	    (void * (*)())proc, (void *)clientData) &&
-	    pthread_create((pthread_t *)idPtr, NULL,
-		    (void * (*)())proc, (void *)clientData)) {
-	result = TCL_ERROR;
+    if (pthread_create((pthread_t *)idPtr, &attr, (void *(*)())proc, (void *)clientData) &&
+        pthread_create((pthread_t *)idPtr, NULL, (void *(*)())proc, (void *)clientData)) {
+        result = TCL_ERROR;
     } else {
-	result = TCL_OK;
+        result = TCL_OK;
     }
     pthread_attr_destroy(&attr);
     return result;
@@ -154,13 +150,12 @@ Tcl_CreateThread(Tcl_ThreadId * idPtr, Tcl_ThreadCreateProc proc, ClientData cli
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_JoinThread(Tcl_ThreadId threadId, int* state)
+int Tcl_JoinThread(Tcl_ThreadId threadId, int *state)
 {
 #ifdef TCL_THREADS
     int result;
 
-    result = pthread_join ((pthread_t) threadId, (VOID**) state);
+    result = pthread_join((pthread_t)threadId, (VOID **)state);
     return (result == 0) ? TCL_OK : TCL_ERROR;
 #else
     return TCL_ERROR;
@@ -184,8 +179,7 @@ Tcl_JoinThread(Tcl_ThreadId threadId, int* state)
  *----------------------------------------------------------------------
  */
 
-void
-TclpThreadExit(int status)
+void TclpThreadExit(int status)
 {
     pthread_exit((VOID *)status);
 }
@@ -207,16 +201,14 @@ TclpThreadExit(int status)
  *----------------------------------------------------------------------
  */
 
-Tcl_ThreadId
-Tcl_GetCurrentThread()
+Tcl_ThreadId Tcl_GetCurrentThread()
 {
 #ifdef TCL_THREADS
-    return (Tcl_ThreadId) pthread_self();
+    return (Tcl_ThreadId)pthread_self();
 #else
-    return (Tcl_ThreadId) 0;
+    return (Tcl_ThreadId)0;
 #endif
 }
-
 
 /*
  *----------------------------------------------------------------------
@@ -237,14 +229,12 @@ Tcl_GetCurrentThread()
  *----------------------------------------------------------------------
  */
 
-void
-TclpInitLock()
+void TclpInitLock()
 {
 #ifdef TCL_THREADS
     pthread_mutex_lock(&initLock);
 #endif
 }
-
 
 /*
  *----------------------------------------------------------------------
@@ -263,8 +253,7 @@ TclpInitLock()
  *----------------------------------------------------------------------
  */
 
-void
-TclpInitUnlock()
+void TclpInitUnlock()
 {
 #ifdef TCL_THREADS
     pthread_mutex_unlock(&initLock);
@@ -293,14 +282,12 @@ TclpInitUnlock()
  *----------------------------------------------------------------------
  */
 
-void
-TclpMasterLock()
+void TclpMasterLock()
 {
 #ifdef TCL_THREADS
     pthread_mutex_lock(&masterLock);
 #endif
 }
-
 
 /*
  *----------------------------------------------------------------------
@@ -319,14 +306,12 @@ TclpMasterLock()
  *----------------------------------------------------------------------
  */
 
-void
-TclpMasterUnlock()
+void TclpMasterUnlock()
 {
 #ifdef TCL_THREADS
     pthread_mutex_unlock(&masterLock);
 #endif
 }
-
 
 /*
  *----------------------------------------------------------------------
@@ -347,8 +332,7 @@ TclpMasterUnlock()
  *----------------------------------------------------------------------
  */
 
-Tcl_Mutex *
-Tcl_GetAllocMutex()
+Tcl_Mutex *Tcl_GetAllocMutex()
 {
 #ifdef TCL_THREADS
     return (Tcl_Mutex *)&allocLockPtr;
@@ -380,28 +364,26 @@ Tcl_GetAllocMutex()
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_MutexLock(Tcl_Mutex * mutexPtr)
+void Tcl_MutexLock(Tcl_Mutex *mutexPtr)
 {
     pthread_mutex_t *pmutexPtr;
     if (*mutexPtr == NULL) {
-	MASTER_LOCK;
-	if (*mutexPtr == NULL) {
-	    /*
+        MASTER_LOCK;
+        if (*mutexPtr == NULL) {
+            /*
 	     * Double inside master lock check to avoid a race condition.
 	     */
 
-	    pmutexPtr = (pthread_mutex_t *)ckalloc(sizeof(pthread_mutex_t));
-	    pthread_mutex_init(pmutexPtr, NULL);
-	    *mutexPtr = (Tcl_Mutex)pmutexPtr;
-	    TclRememberMutex(mutexPtr);
-	}
-	MASTER_UNLOCK;
+            pmutexPtr = (pthread_mutex_t *)ckalloc(sizeof(pthread_mutex_t));
+            pthread_mutex_init(pmutexPtr, NULL);
+            *mutexPtr = (Tcl_Mutex)pmutexPtr;
+            TclRememberMutex(mutexPtr);
+        }
+        MASTER_UNLOCK;
     }
     pmutexPtr = *((pthread_mutex_t **)mutexPtr);
     pthread_mutex_lock(pmutexPtr);
 }
-
 
 /*
  *----------------------------------------------------------------------
@@ -420,13 +402,11 @@ Tcl_MutexLock(Tcl_Mutex * mutexPtr)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_MutexUnlock(Tcl_Mutex * mutexPtr)
+void Tcl_MutexUnlock(Tcl_Mutex *mutexPtr)
 {
     pthread_mutex_t *pmutexPtr = *(pthread_mutex_t **)mutexPtr;
     pthread_mutex_unlock(pmutexPtr);
 }
-
 
 /*
  *----------------------------------------------------------------------
@@ -447,16 +427,14 @@ Tcl_MutexUnlock(Tcl_Mutex * mutexPtr)
  *----------------------------------------------------------------------
  */
 
-void
-TclpFinalizeMutex(Tcl_Mutex * mutexPtr)
+void TclpFinalizeMutex(Tcl_Mutex *mutexPtr)
 {
     pthread_mutex_t *pmutexPtr = *(pthread_mutex_t **)mutexPtr;
     if (pmutexPtr != NULL) {
-	ckfree((char *)pmutexPtr);
-	*mutexPtr = NULL;
+        ckfree((char *)pmutexPtr);
+        *mutexPtr = NULL;
     }
 }
-
 
 /*
  *----------------------------------------------------------------------
@@ -483,17 +461,16 @@ TclpFinalizeMutex(Tcl_Mutex * mutexPtr)
  *----------------------------------------------------------------------
  */
 
-void
-TclpThreadDataKeyInit(Tcl_ThreadDataKey * keyPtr)
+void TclpThreadDataKeyInit(Tcl_ThreadDataKey *keyPtr)
 {
     pthread_key_t *pkeyPtr;
 
     MASTER_LOCK;
     if (*keyPtr == NULL) {
-	pkeyPtr = (pthread_key_t *)ckalloc(sizeof(pthread_key_t));
-	pthread_key_create(pkeyPtr, NULL);
-	*keyPtr = (Tcl_ThreadDataKey)pkeyPtr;
-	TclRememberDataKey(keyPtr);
+        pkeyPtr = (pthread_key_t *)ckalloc(sizeof(pthread_key_t));
+        pthread_key_create(pkeyPtr, NULL);
+        *keyPtr = (Tcl_ThreadDataKey)pkeyPtr;
+        TclRememberDataKey(keyPtr);
     }
     MASTER_UNLOCK;
 }
@@ -515,17 +492,15 @@ TclpThreadDataKeyInit(Tcl_ThreadDataKey * keyPtr)
  *----------------------------------------------------------------------
  */
 
-VOID *
-TclpThreadDataKeyGet(Tcl_ThreadDataKey * keyPtr)
+VOID *TclpThreadDataKeyGet(Tcl_ThreadDataKey *keyPtr)
 {
     pthread_key_t *pkeyPtr = *(pthread_key_t **)keyPtr;
     if (pkeyPtr == NULL) {
-	return NULL;
+        return NULL;
     } else {
-	return (VOID *)pthread_getspecific(*pkeyPtr);
+        return (VOID *)pthread_getspecific(*pkeyPtr);
     }
 }
-
 
 /*
  *----------------------------------------------------------------------
@@ -544,8 +519,7 @@ TclpThreadDataKeyGet(Tcl_ThreadDataKey * keyPtr)
  *----------------------------------------------------------------------
  */
 
-void
-TclpThreadDataKeySet(Tcl_ThreadDataKey * keyPtr, VOID * data)
+void TclpThreadDataKeySet(Tcl_ThreadDataKey *keyPtr, VOID *data)
 {
     pthread_key_t *pkeyPtr = *(pthread_key_t **)keyPtr;
     pthread_setspecific(*pkeyPtr, data);
@@ -568,19 +542,18 @@ TclpThreadDataKeySet(Tcl_ThreadDataKey * keyPtr, VOID * data)
  *----------------------------------------------------------------------
  */
 
-void
-TclpFinalizeThreadData(Tcl_ThreadDataKey * keyPtr)
+void TclpFinalizeThreadData(Tcl_ThreadDataKey *keyPtr)
 {
     VOID *result;
     pthread_key_t *pkeyPtr;
 
     if (*keyPtr != NULL) {
-	pkeyPtr = *(pthread_key_t **)keyPtr;
-	result = (VOID *)pthread_getspecific(*pkeyPtr);
-	if (result != NULL) {
-	    ckfree((char *)result);
-	    pthread_setspecific(*pkeyPtr, (void *)NULL);
-	}
+        pkeyPtr = *(pthread_key_t **)keyPtr;
+        result = (VOID *)pthread_getspecific(*pkeyPtr);
+        if (result != NULL) {
+            ckfree((char *)result);
+            pthread_setspecific(*pkeyPtr, (void *)NULL);
+        }
     }
 }
 
@@ -604,18 +577,16 @@ TclpFinalizeThreadData(Tcl_ThreadDataKey * keyPtr)
  *----------------------------------------------------------------------
  */
 
-void
-TclpFinalizeThreadDataKey(Tcl_ThreadDataKey * keyPtr)
+void TclpFinalizeThreadDataKey(Tcl_ThreadDataKey *keyPtr)
 {
     pthread_key_t *pkeyPtr;
     if (*keyPtr != NULL) {
-	pkeyPtr = *(pthread_key_t **)keyPtr;
-	pthread_key_delete(*pkeyPtr);
-	ckfree((char *)pkeyPtr);
-	*keyPtr = NULL;
+        pkeyPtr = *(pthread_key_t **)keyPtr;
+        pthread_key_delete(*pkeyPtr);
+        ckfree((char *)pkeyPtr);
+        *keyPtr = NULL;
     }
 }
-
 
 /*
  *----------------------------------------------------------------------
@@ -639,46 +610,44 @@ TclpFinalizeThreadDataKey(Tcl_ThreadDataKey * keyPtr)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_ConditionWait(Tcl_Condition * condPtr, Tcl_Mutex * mutexPtr, Tcl_Time * timePtr)
+void Tcl_ConditionWait(Tcl_Condition *condPtr, Tcl_Mutex *mutexPtr, Tcl_Time *timePtr)
 {
     pthread_cond_t *pcondPtr;
     pthread_mutex_t *pmutexPtr;
     struct timespec ptime;
 
     if (*condPtr == NULL) {
-	MASTER_LOCK;
+        MASTER_LOCK;
 
-	/*
+        /*
 	 * Double check inside mutex to avoid race,
 	 * then initialize condition variable if necessary.
 	 */
 
-	if (*condPtr == NULL) {
-	    pcondPtr = (pthread_cond_t *)ckalloc(sizeof(pthread_cond_t));
-	    pthread_cond_init(pcondPtr, NULL);
-	    *condPtr = (Tcl_Condition)pcondPtr;
-	    TclRememberCondition(condPtr);
-	}
-	MASTER_UNLOCK;
+        if (*condPtr == NULL) {
+            pcondPtr = (pthread_cond_t *)ckalloc(sizeof(pthread_cond_t));
+            pthread_cond_init(pcondPtr, NULL);
+            *condPtr = (Tcl_Condition)pcondPtr;
+            TclRememberCondition(condPtr);
+        }
+        MASTER_UNLOCK;
     }
     pmutexPtr = *((pthread_mutex_t **)mutexPtr);
     pcondPtr = *((pthread_cond_t **)condPtr);
     if (timePtr == NULL) {
-	pthread_cond_wait(pcondPtr, pmutexPtr);
+        pthread_cond_wait(pcondPtr, pmutexPtr);
     } else {
-	Tcl_Time now;
+        Tcl_Time now;
 
-	/*
+        /*
 	 * Make sure to take into account the microsecond component of the
 	 * current time, including possible overflow situations. [Bug #411603]
 	 */
 
-	Tcl_GetTime(&now);
-	ptime.tv_sec = timePtr->sec + now.sec +
-	    (timePtr->usec + now.usec) / 1000000;
-	ptime.tv_nsec = 1000 * ((timePtr->usec + now.usec) % 1000000);
-	pthread_cond_timedwait(pcondPtr, pmutexPtr, &ptime);
+        Tcl_GetTime(&now);
+        ptime.tv_sec = timePtr->sec + now.sec + (timePtr->usec + now.usec) / 1000000;
+        ptime.tv_nsec = 1000 * ((timePtr->usec + now.usec) % 1000000);
+        pthread_cond_timedwait(pcondPtr, pmutexPtr, &ptime);
     }
 }
 
@@ -701,19 +670,17 @@ Tcl_ConditionWait(Tcl_Condition * condPtr, Tcl_Mutex * mutexPtr, Tcl_Time * time
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_ConditionNotify(Tcl_Condition * condPtr)
+void Tcl_ConditionNotify(Tcl_Condition *condPtr)
 {
     pthread_cond_t *pcondPtr = *((pthread_cond_t **)condPtr);
     if (pcondPtr != NULL) {
-	pthread_cond_broadcast(pcondPtr);
+        pthread_cond_broadcast(pcondPtr);
     } else {
-	/*
+        /*
 	 * Noone has used the condition variable, so there are no waiters.
 	 */
     }
 }
-
 
 /*
  *----------------------------------------------------------------------
@@ -734,14 +701,13 @@ Tcl_ConditionNotify(Tcl_Condition * condPtr)
  *----------------------------------------------------------------------
  */
 
-void
-TclpFinalizeCondition(Tcl_Condition * condPtr)
+void TclpFinalizeCondition(Tcl_Condition *condPtr)
 {
     pthread_cond_t *pcondPtr = *(pthread_cond_t **)condPtr;
     if (pcondPtr != NULL) {
-	pthread_cond_destroy(pcondPtr);
-	ckfree((char *)pcondPtr);
-	*condPtr = NULL;
+        pthread_cond_destroy(pcondPtr);
+        ckfree((char *)pcondPtr);
+        *condPtr = NULL;
     }
 }
 #endif /* TCL_THREADS */
@@ -764,12 +730,11 @@ TclpFinalizeCondition(Tcl_Condition * condPtr)
  */
 
 #if defined(TCL_THREADS) && !defined(HAVE_READDIR_R)
-TCL_DECLARE_MUTEX( rdMutex )
+TCL_DECLARE_MUTEX(rdMutex)
 #undef readdir
 #endif
 
-Tcl_DirEntry *
-TclpReaddir(DIR * dir)
+Tcl_DirEntry *TclpReaddir(DIR *dir)
 {
     Tcl_DirEntry *ent;
 #ifdef TCL_THREADS
@@ -778,43 +743,41 @@ TclpReaddir(DIR * dir)
 #ifdef HAVE_READDIR_R
     ent = &tsdPtr->rdbuf.ent;
     if (TclOSreaddir_r(dir, ent, &ent) != 0) {
-	ent = NULL;
+        ent = NULL;
     }
 
 #else /* !HAVE_READDIR_R */
 
     Tcl_MutexLock(&rdMutex);
-#   ifdef HAVE_STRUCT_DIRENT64
+#ifdef HAVE_STRUCT_DIRENT64
     ent = readdir64(dir);
-#   else /* !HAVE_STRUCT_DIRENT64 */
+#else  /* !HAVE_STRUCT_DIRENT64 */
     ent = readdir(dir);
-#   endif /* HAVE_STRUCT_DIRENT64 */
+#endif /* HAVE_STRUCT_DIRENT64 */
     if (ent != NULL) {
-	memcpy((VOID *) &tsdPtr->rdbuf.ent, (VOID *) ent,
-		sizeof(tsdPtr->rdbuf));
-	ent = &tsdPtr->rdbuf.ent;
+        memcpy((VOID *)&tsdPtr->rdbuf.ent, (VOID *)ent, sizeof(tsdPtr->rdbuf));
+        ent = &tsdPtr->rdbuf.ent;
     }
     Tcl_MutexUnlock(&rdMutex);
 
 #endif /* HAVE_READDIR_R */
 #else
-#   ifdef HAVE_STRUCT_DIRENT64
+#ifdef HAVE_STRUCT_DIRENT64
     ent = readdir64(dir);
-#   else /* !HAVE_STRUCT_DIRENT64 */
+#else  /* !HAVE_STRUCT_DIRENT64 */
     ent = readdir(dir);
-#   endif /* HAVE_STRUCT_DIRENT64 */
+#endif /* HAVE_STRUCT_DIRENT64 */
 #endif
     return ent;
 }
 
 #if defined(TCL_THREADS) && (!defined(HAVE_GMTIME_R) || !defined(HAVE_LOCALTIME_R))
-TCL_DECLARE_MUTEX( tmMutex )
+TCL_DECLARE_MUTEX(tmMutex)
 #undef localtime
 #undef gmtime
 #endif
 
-struct tm *
-TclpLocaltime(time_t * clock)
+struct tm *TclpLocaltime(time_t *clock)
 {
 #ifdef TCL_THREADS
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
@@ -822,9 +785,9 @@ TclpLocaltime(time_t * clock)
 #ifdef HAVE_LOCALTIME_R
     return localtime_r(clock, &tsdPtr->ltbuf);
 #else
-    Tcl_MutexLock( &tmMutex );
-    memcpy( (VOID *) &tsdPtr->ltbuf, (VOID *) localtime( clock ), sizeof (struct tm) );
-    Tcl_MutexUnlock( &tmMutex );
+    Tcl_MutexLock(&tmMutex);
+    memcpy((VOID *)&tsdPtr->ltbuf, (VOID *)localtime(clock), sizeof(struct tm));
+    Tcl_MutexUnlock(&tmMutex);
     return &tsdPtr->ltbuf;
 #endif
 #else
@@ -832,8 +795,7 @@ TclpLocaltime(time_t * clock)
 #endif
 }
 
-struct tm *
-TclpGmtime(time_t * clock)
+struct tm *TclpGmtime(time_t *clock)
 {
 #ifdef TCL_THREADS
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
@@ -841,9 +803,9 @@ TclpGmtime(time_t * clock)
 #ifdef HAVE_GMTIME_R
     return gmtime_r(clock, &tsdPtr->gtbuf);
 #else
-    Tcl_MutexLock( &tmMutex );
-    memcpy( (VOID *) &tsdPtr->gtbuf, (VOID *) gmtime( clock ), sizeof (struct tm) );
-    Tcl_MutexUnlock( &tmMutex );
+    Tcl_MutexLock(&tmMutex);
+    memcpy((VOID *)&tsdPtr->gtbuf, (VOID *)gmtime(clock), sizeof(struct tm));
+    Tcl_MutexUnlock(&tmMutex);
     return &tsdPtr->gtbuf;
 #endif
 #else
@@ -851,17 +813,16 @@ TclpGmtime(time_t * clock)
 #endif
 }
 
-char *
-TclpInetNtoa(struct in_addr addr)
+char *TclpInetNtoa(struct in_addr addr)
 {
 #ifdef TCL_THREADS
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
     union {
-    	unsigned long l;
-    	unsigned char b[4];
+        unsigned long l;
+        unsigned char b[4];
     } u;
 
-    u.l = (unsigned long) addr.s_addr;
+    u.l = (unsigned long)addr.s_addr;
     sprintf(tsdPtr->nabuf, "%u.%u.%u.%u", u.b[0], u.b[1], u.b[2], u.b[3]);
     return tsdPtr->nabuf;
 #else
@@ -875,28 +836,26 @@ TclpInetNtoa(struct in_addr addr)
  */
 #ifdef USE_THREAD_ALLOC
 static int initialized = 0;
-static pthread_key_t	key;
-static pthread_once_t	once = PTHREAD_ONCE_INIT;
+static pthread_key_t key;
+static pthread_once_t once = PTHREAD_ONCE_INIT;
 
-Tcl_Mutex *
-TclpNewAllocMutex(void)
+Tcl_Mutex *TclpNewAllocMutex(void)
 {
     struct lock {
-        Tcl_Mutex       tlock;
+        Tcl_Mutex tlock;
         pthread_mutex_t plock;
     } *lockPtr;
 
     lockPtr = malloc(sizeof(struct lock));
     if (lockPtr == NULL) {
-	panic("could not allocate lock");
+        panic("could not allocate lock");
     }
-    lockPtr->tlock = (Tcl_Mutex) &lockPtr->plock;
+    lockPtr->tlock = (Tcl_Mutex)&lockPtr->plock;
     pthread_mutex_init(&lockPtr->plock, NULL);
     return &lockPtr->tlock;
 }
 
-static void
-InitKey(void)
+static void InitKey(void)
 {
     extern void TclFreeAllocCache(void *);
 
@@ -904,17 +863,15 @@ InitKey(void)
     initialized = 1;
 }
 
-void *
-TclpGetAllocCache(void)
+void *TclpGetAllocCache(void)
 {
     if (!initialized) {
-	pthread_once(&once, InitKey);
+        pthread_once(&once, InitKey);
     }
     return pthread_getspecific(key);
 }
 
-void
-TclpSetAllocCache(void *arg)
+void TclpSetAllocCache(void *arg)
 {
     pthread_setspecific(key, arg);
 }

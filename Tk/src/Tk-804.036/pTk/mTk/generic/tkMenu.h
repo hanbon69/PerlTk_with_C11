@@ -27,8 +27,8 @@
 #endif
 
 #ifdef BUILD_tk
-# undef TCL_STORAGE_CLASS
-# define TCL_STORAGE_CLASS DLLEXPORT
+#undef TCL_STORAGE_CLASS
+#define TCL_STORAGE_CLASS DLLEXPORT
 #endif
 
 /*
@@ -43,8 +43,12 @@ typedef struct TkMenuPlatformEntryData_ *TkMenuPlatformEntryData;
  */
 
 enum compound {
-    COMPOUND_BOTTOM, COMPOUND_CENTER, COMPOUND_LEFT, COMPOUND_NONE,
-	COMPOUND_RIGHT, COMPOUND_TOP
+    COMPOUND_BOTTOM,
+    COMPOUND_CENTER,
+    COMPOUND_LEFT,
+    COMPOUND_NONE,
+    COMPOUND_RIGHT,
+    COMPOUND_TOP
 };
 
 /*
@@ -53,65 +57,65 @@ enum compound {
  */
 
 typedef struct TkMenuEntry {
-    int type;			/* Type of menu entry;  see below for
+    int type;                   /* Type of menu entry;  see below for
 				 * valid types. */
-    struct TkMenu *menuPtr;	/* Menu with which this entry is associated. */
-    Tk_OptionTable optionTable;	/* Option table for this menu entry. */
-    Tcl_Obj *labelPtr;		/* Main text label displayed in entry (NULL
+    struct TkMenu *menuPtr;     /* Menu with which this entry is associated. */
+    Tk_OptionTable optionTable; /* Option table for this menu entry. */
+    Tcl_Obj *labelPtr;          /* Main text label displayed in entry (NULL
 				 * if no label). */
-    int labelLength;		/* Number of non-NULL characters in label. */
-    int state;			/* State of button for display purposes:
+    int labelLength;            /* Number of non-NULL characters in label. */
+    int state;                  /* State of button for display purposes:
 				 * normal, active, or disabled. */
-    int underline;		/* Value of -underline option: specifies index
+    int underline;              /* Value of -underline option: specifies index
 				 * of character to underline (<0 means don't
 				 * underline anything). */
-    Tcl_Obj *underlinePtr;	/* Index of character to underline. */
-    Tcl_Obj *bitmapPtr;		/* Bitmap to display in menu entry, or None.
+    Tcl_Obj *underlinePtr;      /* Index of character to underline. */
+    Tcl_Obj *bitmapPtr;         /* Bitmap to display in menu entry, or None.
 				 * If not None then label is ignored. */
-    Tcl_Obj *imagePtr;		/* Name of image to display, or
+    Tcl_Obj *imagePtr;          /* Name of image to display, or
 				 * NULL.  If non-NULL, bitmap, text, and
 				 * textVarName are ignored. */
-    Tk_Image image;		/* Image to display in menu entry, or NULL if
+    Tk_Image image;             /* Image to display in menu entry, or NULL if
 				 * none. */
-    Tcl_Obj *selectImagePtr;	/* Name of image to display when selected, or
+    Tcl_Obj *selectImagePtr;    /* Name of image to display when selected, or
 				 * NULL. */
-    Tk_Image selectImage;	/* Image to display in entry when selected,
+    Tk_Image selectImage;       /* Image to display in entry when selected,
 				 * or NULL if none.  Ignored if image is
 				 * NULL. */
-    Tcl_Obj *accelPtr;		/* Accelerator string displayed at right
+    Tcl_Obj *accelPtr;          /* Accelerator string displayed at right
 				 * of menu entry.  NULL means no such
 				 * accelerator.  Malloc'ed. */
-    int accelLength;		/* Number of non-NULL characters in
+    int accelLength;            /* Number of non-NULL characters in
 				 * accelerator. */
-    int indicatorOn;		/* True means draw indicator, false means
+    int indicatorOn;            /* True means draw indicator, false means
 				 * don't draw it. This field is ignored unless
 				 * the entry is a radio or check button. */
     /*
      * Display attributes
      */
 
-    Tcl_Obj *borderPtr;		/* Structure used to draw background for
+    Tcl_Obj *borderPtr;       /* Structure used to draw background for
 				 * entry.  NULL means use overall border
 				 * for menu. */
-    Tcl_Obj *fgPtr;		/* Foreground color to use for entry.  NULL
+    Tcl_Obj *fgPtr;           /* Foreground color to use for entry.  NULL
 				 * means use foreground color from menu. */
-    Tcl_Obj *activeBorderPtr;	/* Used to draw background and border when
+    Tcl_Obj *activeBorderPtr; /* Used to draw background and border when
 				 * element is active.  NULL means use
 				 * activeBorder from menu. */
-    Tcl_Obj *activeFgPtr;	/* Foreground color to use when entry is
+    Tcl_Obj *activeFgPtr;     /* Foreground color to use when entry is
 				 * active.  NULL means use active foreground
 				 * from menu. */
-    Tcl_Obj *indicatorFgPtr;	/* Color for indicators in radio and check
+    Tcl_Obj *indicatorFgPtr;  /* Color for indicators in radio and check
 				 * button entries.  NULL means use indicatorFg
 				 * GC from menu. */
-    Tcl_Obj *fontPtr;		/* Text font for menu entries.  NULL means
+    Tcl_Obj *fontPtr;         /* Text font for menu entries.  NULL means
 				 * use overall font for menu. */
-    int columnBreak;		/* If this is 0, this item appears below
+    int columnBreak;          /* If this is 0, this item appears below
 				 * the item in front of it. If this is
 				 * 1, this item starts a new column. This
 				 * field is always 0 for tearoff and separator
 				 * entries. */
-    int hideMargin;		/* If this is 0, then the item has enough
+    int hideMargin;           /* If this is 0, then the item has enough
     				 * margin to accomodate a standard check mark
     				 * and a default right margin. If this is 1,
     				 * then the item has no such margins.  and
@@ -120,11 +124,11 @@ typedef struct TkMenuEntry {
     				 * around the item if the item is checked. This
     				 * is useful for palette menus.  This field is
     				 * ignored for separators and tearoffs. */
-    int indicatorSpace;		/* The width of the indicator space for this
+    int indicatorSpace;       /* The width of the indicator space for this
 				 * entry. */
-    int labelWidth;		/* Number of pixels to allow for displaying
+    int labelWidth;           /* Number of pixels to allow for displaying
 				 * labels in menu entries. */
-    int compound;		/* Value of -compound option; specifies whether
+    int compound;             /* Value of -compound option; specifies whether
 				 * the entry should show both an image and
 				 * text, and, if so, how. */
 
@@ -132,15 +136,15 @@ typedef struct TkMenuEntry {
      * Information used to implement this entry's action:
      */
 
-    Tcl_Obj *commandPtr;	/* Command to invoke when entry is invoked.
+    Tcl_Obj *commandPtr;  /* Command to invoke when entry is invoked.
 				 * Malloc'ed. */
-    Tcl_Obj *namePtr;		/* Name of variable (for check buttons and
+    Tcl_Obj *namePtr;     /* Name of variable (for check buttons and
 				 * radio buttons) or menu (for cascade
 				 * entries).  Malloc'ed.*/
-    Tcl_Obj *onValuePtr;	/* Value to store in variable when selected
+    Tcl_Obj *onValuePtr;  /* Value to store in variable when selected
 				 * (only for radio and check buttons).
 				 * Malloc'ed. */
-    Tcl_Obj *offValuePtr;	/* Value to store in variable when not
+    Tcl_Obj *offValuePtr; /* Value to store in variable when not
 				 * selected (only for check buttons).
 				 * Malloc'ed. */
 
@@ -148,35 +152,35 @@ typedef struct TkMenuEntry {
      * Information used for drawing this menu entry.
      */
 
-    int width;			/* Number of pixels occupied by entry in
+    int width;      /* Number of pixels occupied by entry in
 				 * horizontal dimension. Not used except
 				 * in menubars. The width of norma menus
 				 * is dependent on the rest of the menu. */
-    int x;			/* X-coordinate of leftmost pixel in entry */
-    int height;			/* Number of pixels occupied by entry in
+    int x;          /* X-coordinate of leftmost pixel in entry */
+    int height;     /* Number of pixels occupied by entry in
 				 * vertical dimension, including raised
 				 * border drawn around entry when active. */
-    int y;			/* Y-coordinate of topmost pixel in entry. */
-    GC textGC;			/* GC for drawing text in entry.  NULL means
+    int y;          /* Y-coordinate of topmost pixel in entry. */
+    GC textGC;      /* GC for drawing text in entry.  NULL means
 				 * use overall textGC for menu. */
-    GC activeGC;		/* GC for drawing text in entry when active.
+    GC activeGC;    /* GC for drawing text in entry when active.
 				 * NULL means use overall activeGC for
 				 * menu. */
-    GC disabledGC;		/* Used to produce disabled effect for entry.
+    GC disabledGC;  /* Used to produce disabled effect for entry.
 				 * NULL means use overall disabledGC from
 				 * menu structure.  See comments for
 				 * disabledFg in menu structure for more
 				 * information. */
-    GC indicatorGC;		/* For drawing indicators.  None means use
+    GC indicatorGC; /* For drawing indicators.  None means use
 				 * GC from menu. */
 
     /*
      * Miscellaneous fields.
      */
 
-    int entryFlags;		/* Various flags.  See below for
+    int entryFlags; /* Various flags.  See below for
 				   definitions. */
-    int index;			/* Need to know which index we are. This
+    int index;      /* Need to know which index we are. This
     				 * is zero-based. This is the top-left entry
     				 * of the menu. */
 
@@ -185,18 +189,18 @@ typedef struct TkMenuEntry {
      */
 
     struct TkMenuReferences *childMenuRefPtr;
-    				/* A pointer to the hash table entry for
+    /* A pointer to the hash table entry for
     				 * the child menu. Stored here when the menu
     				 * entry is configured so that a hash lookup
     				 * is not necessary later.*/
     struct TkMenuEntry *nextCascadePtr;
-    				/* The next cascade entry that is a parent of
+    /* The next cascade entry that is a parent of
     				 * this entry's child cascade menu. NULL
     				 * end of list, this is not a cascade entry,
     				 * or the menu that this entry point to
     				 * does not yet exist. */
     TkMenuPlatformEntryData platformEntryData;
-    				/* The data for the specific type of menu.
+    /* The data for the specific type of menu.
 				 * Depends on platform and menu type what
   				 * kind of options are in this structure.
   				 */
@@ -217,13 +221,13 @@ typedef struct TkMenuEntry {
  *				and should not be used by anything else.
  */
 
-#define ENTRY_SELECTED		1
-#define ENTRY_NEEDS_REDISPLAY	2
-#define ENTRY_LAST_COLUMN	4
-#define ENTRY_PLATFORM_FLAG1	(1 << 30)
-#define ENTRY_PLATFORM_FLAG2	(1 << 29)
-#define ENTRY_PLATFORM_FLAG3	(1 << 28)
-#define ENTRY_PLATFORM_FLAG4	(1 << 27)
+#define ENTRY_SELECTED 1
+#define ENTRY_NEEDS_REDISPLAY 2
+#define ENTRY_LAST_COLUMN 4
+#define ENTRY_PLATFORM_FLAG1 (1 << 30)
+#define ENTRY_PLATFORM_FLAG2 (1 << 29)
+#define ENTRY_PLATFORM_FLAG3 (1 << 28)
+#define ENTRY_PLATFORM_FLAG4 (1 << 27)
 
 /*
  * Types defined for MenuEntries:
@@ -252,23 +256,23 @@ EXTERN char *tkMenuStateStrings[];
  */
 
 typedef struct TkMenu {
-    Tk_Window tkwin;		/* Window that embodies the pane.  NULL
+    Tk_Window tkwin;       /* Window that embodies the pane.  NULL
 				 * means that the window has been destroyed
 				 * but the data structures haven't yet been
 				 * cleaned up.*/
-    Display *display;		/* Display containing widget.  Needed, among
+    Display *display;      /* Display containing widget.  Needed, among
 				 * other things, so that resources can be
 				 * freed up even after tkwin has gone away. */
-    Tcl_Interp *interp;		/* Interpreter associated with menu. */
-    Tcl_Command widgetCmd;	/* Token for menu's widget command. */
-    TkMenuEntry **entries;	/* Array of pointers to all the entries
+    Tcl_Interp *interp;    /* Interpreter associated with menu. */
+    Tcl_Command widgetCmd; /* Token for menu's widget command. */
+    TkMenuEntry **entries; /* Array of pointers to all the entries
 				 * in the menu.  NULL means no entries. */
-    int numEntries;		/* Number of elements in entries. */
-    int active;			/* Index of active entry.  -1 means
+    int numEntries;        /* Number of elements in entries. */
+    int active;            /* Index of active entry.  -1 means
 				 * nothing active. */
-    int menuType;		/* MASTER_MENU, TEAROFF_MENU, or MENUBAR.
+    int menuType;          /* MASTER_MENU, TEAROFF_MENU, or MENUBAR.
     				 * See below for definitions. */
-    Tcl_Obj *menuTypePtr;	/* Used to control whether created tkwin
+    Tcl_Obj *menuTypePtr;  /* Used to control whether created tkwin
 				 * is a toplevel or not. "normal", "menubar",
 				 * or "toplevel" */
 
@@ -276,36 +280,36 @@ typedef struct TkMenu {
      * Information used when displaying widget:
      */
 
-    Tcl_Obj *borderPtr;		/* Structure used to draw 3-D
+    Tcl_Obj *borderPtr;       /* Structure used to draw 3-D
 				 * border and background for menu. */
-    Tcl_Obj *borderWidthPtr;	/* Width of border around whole menu. */
-    Tcl_Obj *activeBorderPtr;	/* Used to draw background and border for
+    Tcl_Obj *borderWidthPtr;  /* Width of border around whole menu. */
+    Tcl_Obj *activeBorderPtr; /* Used to draw background and border for
 				 * active element (if any). */
     Tcl_Obj *activeBorderWidthPtr;
-				/* Width of border around active element. */
-    Tcl_Obj *reliefPtr;		/* 3-d effect: TK_RELIEF_RAISED, etc. */
-    Tcl_Obj *fontPtr;		/* Text font for menu entries. */
-    Tcl_Obj *fgPtr;		/* Foreground color for entries. */
-    Tcl_Obj *disabledFgPtr;	/* Foreground color when disabled.  NULL
+    /* Width of border around active element. */
+    Tcl_Obj *reliefPtr;      /* 3-d effect: TK_RELIEF_RAISED, etc. */
+    Tcl_Obj *fontPtr;        /* Text font for menu entries. */
+    Tcl_Obj *fgPtr;          /* Foreground color for entries. */
+    Tcl_Obj *disabledFgPtr;  /* Foreground color when disabled.  NULL
 				 * means use normalFg with a 50% stipple
 				 * instead. */
-    Tcl_Obj *activeFgPtr;	/* Foreground color for active entry. */
-    Tcl_Obj *indicatorFgPtr;	/* Color for indicators in radio and check
+    Tcl_Obj *activeFgPtr;    /* Foreground color for active entry. */
+    Tcl_Obj *indicatorFgPtr; /* Color for indicators in radio and check
 				 * button entries. */
-    Pixmap gray;		/* Bitmap for drawing disabled entries in
+    Pixmap gray;             /* Bitmap for drawing disabled entries in
 				 * a stippled fashion.  None means not
 				 * allocated yet. */
-    GC textGC;			/* GC for drawing text and other features
+    GC textGC;               /* GC for drawing text and other features
 				 * of menu entries. */
-    GC disabledGC;		/* Used to produce disabled effect.  If
+    GC disabledGC;           /* Used to produce disabled effect.  If
 				 * disabledFg isn't NULL, this GC is used to
 				 * draw text and icons for disabled entries.
 				 * Otherwise text and icons are drawn with
 				 * normalGC and this GC is used to stipple
 				 * background across them. */
-    GC activeGC;		/* GC for drawing active entry. */
-    GC indicatorGC;		/* For drawing indicators. */
-    GC disabledImageGC;		/* Used for drawing disabled images. They
+    GC activeGC;             /* GC for drawing active entry. */
+    GC indicatorGC;          /* For drawing indicators. */
+    GC disabledImageGC;      /* Used for drawing disabled images. They
 				 * have to be stippled. This is created
 				 * when the image is about to be drawn the
 				 * first time. */
@@ -314,14 +318,14 @@ typedef struct TkMenu {
      * Information about geometry of menu.
      */
 
-    int totalWidth;		/* Width of entire menu */
-    int totalHeight;		/* Height of entire menu */
+    int totalWidth;  /* Width of entire menu */
+    int totalHeight; /* Height of entire menu */
 
     /*
      * Miscellaneous information:
      */
 
-    int tearoff;		/* 1 means this menu can be torn off. On some
+    int tearoff;                /* 1 means this menu can be torn off. On some
     				 * platforms, the user can drag an outline
     				 * of the menu by just dragging outside of
     				 * the menu, and the tearoff is created where
@@ -329,43 +333,43 @@ typedef struct TkMenu {
 				 * indicator (such as a dashed stripe) is
 				 * drawn, and when the menu is selected, the
 				 * tearoff is created. */
-    Tcl_Obj *titlePtr;		/* The title to use when this menu is torn
+    Tcl_Obj *titlePtr;          /* The title to use when this menu is torn
     				 * off. If this is NULL, a default scheme
     				 * will be used to generate a title for
     				 * tearoff. */
-    Tcl_Obj *tearoffCommandPtr;	/* If non-NULL, points to a command to
+    Tcl_Obj *tearoffCommandPtr; /* If non-NULL, points to a command to
 				 * run whenever the menu is torn-off. */
-    Tcl_Obj *takeFocusPtr;	/* Value of -takefocus option;  not used in
+    Tcl_Obj *takeFocusPtr;      /* Value of -takefocus option;  not used in
 				 * the C code, but used by keyboard traversal
 				 * scripts.  Malloc'ed, but may be NULL. */
-    Tcl_Obj *cursorPtr;		/* Current cursor for window, or None. */
-    Tcl_Obj *postCommandPtr;	/* Used to detect cycles in cascade hierarchy
+    Tcl_Obj *cursorPtr;         /* Current cursor for window, or None. */
+    Tcl_Obj *postCommandPtr;    /* Used to detect cycles in cascade hierarchy
     				 * trees when preprocessing postcommands
     				 * on some platforms. See PostMenu for
     				 * more details. */
-    int postCommandGeneration;	/* Need to do pre-invocation post command
+    int postCommandGeneration;  /* Need to do pre-invocation post command
 				 * traversal */
-    int menuFlags;		/* Flags for use by X; see below for
+    int menuFlags;              /* Flags for use by X; see below for
 				   definition */
-    TkMenuEntry *postedCascade;	/* Points to menu entry for cascaded submenu
+    TkMenuEntry *postedCascade; /* Points to menu entry for cascaded submenu
 				 * that is currently posted or NULL if no
 				 * submenu posted. */
     struct TkMenu *nextInstancePtr;
-    				/* The next instance of this menu in the
+    /* The next instance of this menu in the
     				 * chain. */
     struct TkMenu *masterMenuPtr;
-    				/* A pointer to the original menu for this
+    /* A pointer to the original menu for this
     				 * clone chain. Points back to this structure
     				 * if this menu is a master menu. */
     struct TkMenuOptionTables *optionTablesPtr;
-				/* A pointer to the collection of option tables
+    /* A pointer to the collection of option tables
 				 * that work with menus and menu entries. */
-    Tk_Window parentTopLevelPtr;/* If this menu is a menubar, this is the
+    Tk_Window parentTopLevelPtr; /* If this menu is a menubar, this is the
     				 * toplevel that owns the menu. Only applicable
     				 * for menubar clones.
     				 */
     struct TkMenuReferences *menuRefPtr;
-    				/* Each menu is hashed into a table with the
+    /* Each menu is hashed into a table with the
     				 * name of the menu's window as the key.
     				 * The information in this hash table includes
     				 * a pointer to the menu (so that cascades
@@ -375,15 +379,15 @@ typedef struct TkMenu {
     				 * entries that have this menu specified
     				 * as a cascade. */
     TkMenuPlatformData platformData;
-				/* The data for the specific type of menu.
+    /* The data for the specific type of menu.
   				 * Depends on platform and menu type what
   				 * kind of options are in this structure.
   				 */
     Tk_OptionSpec *extensionPtr;
-				/* Needed by the configuration package for
+    /* Needed by the configuration package for
 				 * this widget to be extended. */
     Tk_SavedOptions *errorStructPtr;
-				/* We actually have to allocate these because
+    /* We actually have to allocate these because
 				 * multiple menus get changed during one
 				 * ConfigureMenu call. */
 } TkMenu;
@@ -396,8 +400,8 @@ typedef struct TkMenu {
 
 typedef struct TkMenuTopLevelList {
     struct TkMenuTopLevelList *nextPtr;
-    				/* The next window in the list */
-    Tk_Window tkwin;		/* The window that has this menu as its
+    /* The next window in the list */
+    Tk_Window tkwin; /* The window that has this menu as its
 				 * menubar. */
 } TkMenuTopLevelList;
 
@@ -416,17 +420,17 @@ typedef struct TkMenuTopLevelList {
  */
 
 typedef struct TkMenuReferences {
-    struct TkMenu *menuPtr;	/* The menu data structure. This is NULL
+    struct TkMenu *menuPtr; /* The menu data structure. This is NULL
     				 * if the menu does not exist. */
     TkMenuTopLevelList *topLevelListPtr;
-    				/* First in the list of all toplevels that
+    /* First in the list of all toplevels that
     				 * have this menu as its menubar. NULL if no
     				 * toplevel widgets have this menu as its
     				 * menubar. */
-    TkMenuEntry *parentEntryPtr;/* First in the list of all cascade menu
+    TkMenuEntry *parentEntryPtr; /* First in the list of all cascade menu
     				 * entries that have this menu as their child.
     				 * NULL means no cascade entries. */
-    Tcl_HashEntry *hashEntryPtr;/* This is needed because the pathname of the
+    Tcl_HashEntry *hashEntryPtr; /* This is needed because the pathname of the
     				 * window (which is what we hash on) may not
     				 * be around when we are deleting.
     				 */
@@ -438,8 +442,8 @@ typedef struct TkMenuReferences {
  */
 
 typedef struct TkMenuOptionTables {
-    Tk_OptionTable menuOptionTable;	/* The option table for menus. */
-    Tk_OptionTable entryOptionTables[6];/* The tables for menu entries. */
+    Tk_OptionTable menuOptionTable;      /* The option table for menus. */
+    Tk_OptionTable entryOptionTables[6]; /* The tables for menu entries. */
 } TkMenuOptionTables;
 
 /*
@@ -462,13 +466,13 @@ typedef struct TkMenuOptionTables {
  *				code.
  */
 
-#define REDRAW_PENDING		        1
-#define RESIZE_PENDING		        2
-#define MENU_DELETION_PENDING	        4
-#define MENU_WIN_DESTRUCTION_PENDING	8
-#define MENU_PLATFORM_FLAG1	(1 << 30)
-#define MENU_PLATFORM_FLAG2	(1 << 29)
-#define MENU_PLATFORM_FLAG3	(1 << 28)
+#define REDRAW_PENDING 1
+#define RESIZE_PENDING 2
+#define MENU_DELETION_PENDING 4
+#define MENU_WIN_DESTRUCTION_PENDING 8
+#define MENU_PLATFORM_FLAG1 (1 << 30)
+#define MENU_PLATFORM_FLAG2 (1 << 29)
+#define MENU_PLATFORM_FLAG3 (1 << 28)
 
 /*
  * Each menu created by the user is a MASTER_MENU. When a menu is torn off,
@@ -479,10 +483,10 @@ typedef struct TkMenuOptionTables {
  * is deleted.
  */
 
-#define UNKNOWN_TYPE		-1
-#define MASTER_MENU 		0
-#define TEAROFF_MENU 		1
-#define MENUBAR 		2
+#define UNKNOWN_TYPE -1
+#define MASTER_MENU 0
+#define TEAROFF_MENU 1
+#define MENUBAR 2
 
 /*
  * Various geometry definitions:
@@ -497,92 +501,60 @@ typedef struct TkMenuOptionTables {
  * to the outside world:
  */
 
-EXTERN int		TkActivateMenuEntry _ANSI_ARGS_((TkMenu *menuPtr,
-			    int index));
-EXTERN void		TkBindMenu _ANSI_ARGS_((
-			    Tk_Window tkwin, TkMenu *menuPtr));
-EXTERN TkMenuReferences *
-			TkCreateMenuReferences _ANSI_ARGS_((Tcl_Interp *interp,
-			    char *name));
-EXTERN void		TkDestroyMenu _ANSI_ARGS_((TkMenu *menuPtr));
-EXTERN void             TkEventuallyRecomputeMenu _ANSI_ARGS_((
-			    TkMenu *menuPtr));
-EXTERN void		TkEventuallyRedrawMenu _ANSI_ARGS_((
-    			    TkMenu *menuPtr, TkMenuEntry *mePtr));
-EXTERN TkMenuReferences *
-			TkFindMenuReferences _ANSI_ARGS_((Tcl_Interp *interp,
-			    char *name));
-EXTERN TkMenuReferences *
-			TkFindMenuReferencesObj _ANSI_ARGS_((
-			    Tcl_Interp *interp, Tcl_Obj *namePtr));
-EXTERN int		TkFreeMenuReferences _ANSI_ARGS_((
-			    TkMenuReferences *menuRefPtr));
-EXTERN Tcl_HashTable *	TkGetMenuHashTable _ANSI_ARGS_((Tcl_Interp *interp));
-EXTERN int		TkGetMenuIndex _ANSI_ARGS_((Tcl_Interp *interp,
-			    TkMenu *menuPtr, Tcl_Obj *objPtr, int lastOK,
-			    int *indexPtr));
-EXTERN void		TkMenuInitializeDrawingFields _ANSI_ARGS_((
-			    TkMenu *menuPtr));
-EXTERN void		TkMenuInitializeEntryDrawingFields _ANSI_ARGS_((
-			    TkMenuEntry *mePtr));
-EXTERN int		TkInvokeMenu _ANSI_ARGS_((Tcl_Interp *interp,
-			    TkMenu *menuPtr, int index));
-EXTERN void		TkMenuConfigureDrawOptions _ANSI_ARGS_((
-			    TkMenu *menuPtr));
-EXTERN int		TkMenuConfigureEntryDrawOptions _ANSI_ARGS_((
-			    TkMenuEntry *mePtr, int index));
-EXTERN void		TkMenuFreeDrawOptions _ANSI_ARGS_((TkMenu *menuPtr));
-EXTERN void		TkMenuEntryFreeDrawOptions _ANSI_ARGS_((
-			    TkMenuEntry *mePtr));
-EXTERN void		TkMenuEventProc _ANSI_ARGS_((ClientData clientData,
-    			    XEvent *eventPtr));
-EXTERN void		TkMenuImageProc _ANSI_ARGS_((
-    			    ClientData clientData, int x, int y, int width,
-			    int height, int imgWidth, int imgHeight));
-EXTERN void		TkMenuInit _ANSI_ARGS_((void));
-EXTERN void		TkMenuSelectImageProc _ANSI_ARGS_
-			    ((ClientData clientData, int x, int y,
-			    int width, int height, int imgWidth,
-			    int imgHeight));
-EXTERN Tcl_Obj *	TkNewMenuName _ANSI_ARGS_((Tcl_Interp *interp,
-			    Tcl_Obj *parentNamePtr, TkMenu *menuPtr));
-EXTERN int		TkPostCommand _ANSI_ARGS_((TkMenu *menuPtr));
-EXTERN int		TkPostSubmenu _ANSI_ARGS_((Tcl_Interp *interp,
-			    TkMenu *menuPtr, TkMenuEntry *mePtr));
-EXTERN int		TkPostTearoffMenu _ANSI_ARGS_((Tcl_Interp *interp,
-			    TkMenu *menuPtr, int x, int y));
-EXTERN int		TkPreprocessMenu _ANSI_ARGS_((TkMenu *menuPtr));
-EXTERN void             TkRecomputeMenu _ANSI_ARGS_((TkMenu *menuPtr));
+EXTERN int TkActivateMenuEntry _ANSI_ARGS_((TkMenu * menuPtr, int index));
+EXTERN void TkBindMenu _ANSI_ARGS_((Tk_Window tkwin, TkMenu *menuPtr));
+EXTERN TkMenuReferences *TkCreateMenuReferences _ANSI_ARGS_((Tcl_Interp * interp, char *name));
+EXTERN void TkDestroyMenu _ANSI_ARGS_((TkMenu * menuPtr));
+EXTERN void TkEventuallyRecomputeMenu _ANSI_ARGS_((TkMenu * menuPtr));
+EXTERN void TkEventuallyRedrawMenu _ANSI_ARGS_((TkMenu * menuPtr, TkMenuEntry *mePtr));
+EXTERN TkMenuReferences *TkFindMenuReferences _ANSI_ARGS_((Tcl_Interp * interp, char *name));
+EXTERN TkMenuReferences *TkFindMenuReferencesObj _ANSI_ARGS_((Tcl_Interp * interp,
+                                                              Tcl_Obj *namePtr));
+EXTERN int TkFreeMenuReferences _ANSI_ARGS_((TkMenuReferences * menuRefPtr));
+EXTERN Tcl_HashTable *TkGetMenuHashTable _ANSI_ARGS_((Tcl_Interp * interp));
+EXTERN int TkGetMenuIndex _ANSI_ARGS_((Tcl_Interp * interp, TkMenu *menuPtr, Tcl_Obj *objPtr,
+                                       int lastOK, int *indexPtr));
+EXTERN void TkMenuInitializeDrawingFields _ANSI_ARGS_((TkMenu * menuPtr));
+EXTERN void TkMenuInitializeEntryDrawingFields _ANSI_ARGS_((TkMenuEntry * mePtr));
+EXTERN int TkInvokeMenu _ANSI_ARGS_((Tcl_Interp * interp, TkMenu *menuPtr, int index));
+EXTERN void TkMenuConfigureDrawOptions _ANSI_ARGS_((TkMenu * menuPtr));
+EXTERN int TkMenuConfigureEntryDrawOptions _ANSI_ARGS_((TkMenuEntry * mePtr, int index));
+EXTERN void TkMenuFreeDrawOptions _ANSI_ARGS_((TkMenu * menuPtr));
+EXTERN void TkMenuEntryFreeDrawOptions _ANSI_ARGS_((TkMenuEntry * mePtr));
+EXTERN void TkMenuEventProc _ANSI_ARGS_((ClientData clientData, XEvent *eventPtr));
+EXTERN void TkMenuImageProc _ANSI_ARGS_((ClientData clientData, int x, int y, int width, int height,
+                                         int imgWidth, int imgHeight));
+EXTERN void TkMenuInit _ANSI_ARGS_((void));
+EXTERN void TkMenuSelectImageProc _ANSI_ARGS_((ClientData clientData, int x, int y, int width,
+                                               int height, int imgWidth, int imgHeight));
+EXTERN Tcl_Obj *TkNewMenuName _ANSI_ARGS_((Tcl_Interp * interp, Tcl_Obj *parentNamePtr,
+                                           TkMenu *menuPtr));
+EXTERN int TkPostCommand _ANSI_ARGS_((TkMenu * menuPtr));
+EXTERN int TkPostSubmenu _ANSI_ARGS_((Tcl_Interp * interp, TkMenu *menuPtr, TkMenuEntry *mePtr));
+EXTERN int TkPostTearoffMenu _ANSI_ARGS_((Tcl_Interp * interp, TkMenu *menuPtr, int x, int y));
+EXTERN int TkPreprocessMenu _ANSI_ARGS_((TkMenu * menuPtr));
+EXTERN void TkRecomputeMenu _ANSI_ARGS_((TkMenu * menuPtr));
 
 /*
  * These routines are the platform-dependent routines called by the
  * common code.
  */
 
-EXTERN void		TkpComputeMenubarGeometry _ANSI_ARGS_((
-			    TkMenu *menuPtr));
-EXTERN void		TkpComputeStandardMenuGeometry _ANSI_ARGS_
-			    ((TkMenu *menuPtr));
-EXTERN int		TkpConfigureMenuEntry
-                            _ANSI_ARGS_((TkMenuEntry *mePtr));
-EXTERN void		TkpDestroyMenu _ANSI_ARGS_((TkMenu *menuPtr));
-EXTERN void		TkpDestroyMenuEntry
-			    _ANSI_ARGS_((TkMenuEntry *mEntryPtr));
-EXTERN void		TkpDrawMenuEntry _ANSI_ARGS_((TkMenuEntry *mePtr,
-			    Drawable d, Tk_Font tkfont,
-			    CONST Tk_FontMetrics *menuMetricsPtr, int x,
-			    int y, int width, int height, int strictMotif,
-			    int drawArrow));
-EXTERN void		TkpMenuInit _ANSI_ARGS_((void));
-EXTERN int		TkpMenuNewEntry _ANSI_ARGS_((TkMenuEntry *mePtr));
-EXTERN int		TkpNewMenu _ANSI_ARGS_((TkMenu *menuPtr));
-EXTERN int		TkpPostMenu _ANSI_ARGS_((Tcl_Interp *interp,
-			    TkMenu *menuPtr, int x, int y));
-EXTERN void		TkpSetWindowMenuBar _ANSI_ARGS_((Tk_Window tkwin,
-			    TkMenu *menuPtr));
+EXTERN void TkpComputeMenubarGeometry _ANSI_ARGS_((TkMenu * menuPtr));
+EXTERN void TkpComputeStandardMenuGeometry _ANSI_ARGS_((TkMenu * menuPtr));
+EXTERN int TkpConfigureMenuEntry _ANSI_ARGS_((TkMenuEntry * mePtr));
+EXTERN void TkpDestroyMenu _ANSI_ARGS_((TkMenu * menuPtr));
+EXTERN void TkpDestroyMenuEntry _ANSI_ARGS_((TkMenuEntry * mEntryPtr));
+EXTERN void TkpDrawMenuEntry _ANSI_ARGS_((TkMenuEntry * mePtr, Drawable d, Tk_Font tkfont,
+                                          CONST Tk_FontMetrics *menuMetricsPtr, int x, int y,
+                                          int width, int height, int strictMotif, int drawArrow));
+EXTERN void TkpMenuInit _ANSI_ARGS_((void));
+EXTERN int TkpMenuNewEntry _ANSI_ARGS_((TkMenuEntry * mePtr));
+EXTERN int TkpNewMenu _ANSI_ARGS_((TkMenu * menuPtr));
+EXTERN int TkpPostMenu _ANSI_ARGS_((Tcl_Interp * interp, TkMenu *menuPtr, int x, int y));
+EXTERN void TkpSetWindowMenuBar _ANSI_ARGS_((Tk_Window tkwin, TkMenu *menuPtr));
 
-# undef TCL_STORAGE_CLASS
-# define TCL_STORAGE_CLASS DLLIMPORT
+#undef TCL_STORAGE_CLASS
+#define TCL_STORAGE_CLASS DLLIMPORT
 
 #endif /* _TKMENU */
-

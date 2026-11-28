@@ -13,14 +13,13 @@
 
 #include "tkWinInt.h"
 
-static HINSTANCE tclInstance;   /* Global library instance handle. */
+static HINSTANCE tclInstance; /* Global library instance handle. */
 
 /*
  * The following declaration is for the VC++ DLL entry point.
  */
 
-BOOL APIENTRY           DllMain _ANSI_ARGS_((HINSTANCE hInst,
-			    DWORD reason, LPVOID reserved));
+BOOL APIENTRY DllMain _ANSI_ARGS_((HINSTANCE hInst, DWORD reason, LPVOID reserved));
 
 /*
  *----------------------------------------------------------------------
@@ -40,8 +39,7 @@ BOOL APIENTRY           DllMain _ANSI_ARGS_((HINSTANCE hInst,
  *----------------------------------------------------------------------
  */
 
-BOOL APIENTRY
-DllEntryPoint(HINSTANCE hInst, DWORD reason, LPVOID reserved)
+BOOL APIENTRY DllEntryPoint(HINSTANCE hInst, DWORD reason, LPVOID reserved)
 {
     return DllMain(hInst, reason, reserved);
 }
@@ -65,8 +63,7 @@ DllEntryPoint(HINSTANCE hInst, DWORD reason, LPVOID reserved)
  *----------------------------------------------------------------------
  */
 
-BOOL APIENTRY
-DllMain(HINSTANCE hInstance, DWORD reason, LPVOID reserved)
+BOOL APIENTRY DllMain(HINSTANCE hInstance, DWORD reason, LPVOID reserved)
 {
     /*
      * If we are attaching to the DLL from a new process, tell Tk about
@@ -74,10 +71,10 @@ DllMain(HINSTANCE hInstance, DWORD reason, LPVOID reserved)
      */
 
     if (reason == DLL_PROCESS_ATTACH) {
-	tclInstance = hInstance;
-	TkWinSetHINSTANCE(hInstance);
+        tclInstance = hInstance;
+        TkWinSetHINSTANCE(hInstance);
     } else if (reason == DLL_PROCESS_DETACH) {
-	TkWinXCleanup(hInstance);
+        TkWinXCleanup(hInstance);
     }
     return (TRUE);
 }
@@ -87,10 +84,9 @@ DllMain(HINSTANCE hInstance, DWORD reason, LPVOID reserved)
  * force inclusion of this file and hence DLLMain()
  */
 
-int
-TkWin32DllPresent()
+int TkWin32DllPresent()
 {
- return 1;
+    return 1;
 }
 
 HINSTANCE

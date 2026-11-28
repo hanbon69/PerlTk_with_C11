@@ -1,0 +1,4 @@
+# Formatting and helper-tool artifacts
+__pycache__/
+*.py[cod]
+*.ERR

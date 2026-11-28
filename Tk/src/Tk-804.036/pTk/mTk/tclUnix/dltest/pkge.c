@@ -15,7 +15,6 @@
 
 #include "tcl.h"
 
-
 /*
  *----------------------------------------------------------------------
  *
@@ -33,12 +32,11 @@
  *----------------------------------------------------------------------
  */
 
-int
-Pkge_Init(Tcl_Interp * interp)
+int Pkge_Init(Tcl_Interp *interp)
 {
     static char script[] = "if 44 {open non_existent}";
     if (Tcl_InitStubs(interp, TCL_VERSION, 1) == NULL) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
     return Tcl_Eval(interp, script);
 }

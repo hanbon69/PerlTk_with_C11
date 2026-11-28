@@ -22,7 +22,8 @@
 #include "default.h"
 
 enum EntryType {
-    TK_ENTRY, TK_SPINBOX
+    TK_ENTRY,
+    TK_SPINBOX
 };
 
 /*
@@ -48,20 +49,20 @@ typedef struct {
      * Fields that are set by widget commands other than "configure".
      */
 
-    CONST char *string;         /* Pointer to storage for string;
+    CONST char *string; /* Pointer to storage for string;
 				 * NULL-terminated;  malloc-ed. */
-    int insertPos;              /* Character index before which next typed
+    int insertPos;      /* Character index before which next typed
 				 * character will be inserted. */
 
     /*
      * Information about what's selected, if any.
      */
 
-    int selectFirst;            /* Character index of first selected
+    int selectFirst;  /* Character index of first selected
 				 * character (-1 means nothing selected. */
-    int selectLast;             /* Character index just after last selected
+    int selectLast;   /* Character index just after last selected
 				 * character (-1 means nothing selected. */
-    int selectAnchor;           /* Fixed end of selection (i.e. "select to"
+    int selectAnchor; /* Fixed end of selection (i.e. "select to"
 				 * operation will use this as one end of the
 				 * selection). */
 
@@ -69,65 +70,65 @@ typedef struct {
      * Information for scanning:
      */
 
-    int scanMarkX;              /* X-position at which scan started (e.g.
+    int scanMarkX;     /* X-position at which scan started (e.g.
 				 * button was pressed here). */
-    int scanMarkIndex;          /* Character index of character that was at
+    int scanMarkIndex; /* Character index of character that was at
 				 * left of window when scan started. */
 
     /*
      * Configuration settings that are updated by Tk_ConfigureWidget.
      */
 
-    Tk_3DBorder normalBorder;   /* Used for drawing border around whole
+    Tk_3DBorder normalBorder;    /* Used for drawing border around whole
 				 * window, plus used for background. */
-    Tk_3DBorder disabledBorder; /* Used for drawing  border around whole
+    Tk_3DBorder disabledBorder;  /* Used for drawing  border around whole
 				 * window in disabled state, plus used for
 				 * background. */
-    Tk_3DBorder readonlyBorder; /* Used for drawing  border around whole
+    Tk_3DBorder readonlyBorder;  /* Used for drawing  border around whole
 				 * window in readonly state, plus used for
 				 * background. */
-    int borderWidth;            /* Width of 3-D border around window. */
-    Tk_Cursor cursor;           /* Current cursor for window, or None. */
-    int exportSelection;        /* Non-zero means tie internal entry selection
+    int borderWidth;             /* Width of 3-D border around window. */
+    Tk_Cursor cursor;            /* Current cursor for window, or None. */
+    int exportSelection;         /* Non-zero means tie internal entry selection
 				 * to X selection. */
-    Tk_Font tkfont;             /* Information about text font, or NULL. */
-    XColor *fgColorPtr;         /* Text color in normal mode. */
-    XColor *dfgColorPtr;        /* Text color in disabled mode. */
-    XColor *highlightBgColorPtr;/* Color for drawing traversal highlight
+    Tk_Font tkfont;              /* Information about text font, or NULL. */
+    XColor *fgColorPtr;          /* Text color in normal mode. */
+    XColor *dfgColorPtr;         /* Text color in disabled mode. */
+    XColor *highlightBgColorPtr; /* Color for drawing traversal highlight
 				 * area when highlight is off. */
-    XColor *highlightColorPtr;  /* Color for drawing traversal highlight. */
-    int highlightWidth;         /* Width in pixels of highlight to draw
+    XColor *highlightColorPtr;   /* Color for drawing traversal highlight. */
+    int highlightWidth;          /* Width in pixels of highlight to draw
 				 * around widget when it has the focus.
 				 * <= 0 means don't draw a highlight. */
-    Tk_3DBorder insertBorder;   /* Used to draw vertical bar for insertion
+    Tk_3DBorder insertBorder;    /* Used to draw vertical bar for insertion
 				 * cursor. */
-    int insertBorderWidth;      /* Width of 3-D border around insert cursor. */
-    int insertOffTime;          /* Number of milliseconds cursor should spend
+    int insertBorderWidth;       /* Width of 3-D border around insert cursor. */
+    int insertOffTime;           /* Number of milliseconds cursor should spend
 				 * in "off" state for each blink. */
-    int insertOnTime;           /* Number of milliseconds cursor should spend
+    int insertOnTime;            /* Number of milliseconds cursor should spend
 				 * in "on" state for each blink. */
-    int insertWidth;            /* Total width of insert cursor. */
-    Tk_Justify justify;         /* Justification to use for text within
+    int insertWidth;             /* Total width of insert cursor. */
+    Tk_Justify justify;          /* Justification to use for text within
 				 * window. */
-    int relief;                 /* 3-D effect: TK_RELIEF_RAISED, etc. */
-    Tk_3DBorder selBorder;      /* Border and background for selected
+    int relief;                  /* 3-D effect: TK_RELIEF_RAISED, etc. */
+    Tk_3DBorder selBorder;       /* Border and background for selected
 				 * characters. */
-    int selBorderWidth;         /* Width of border around selection. */
-    XColor *selFgColorPtr;      /* Foreground color for selected text. */
-    int state;                  /* Normal or disabled.  Entry is read-only
+    int selBorderWidth;          /* Width of border around selection. */
+    XColor *selFgColorPtr;       /* Foreground color for selected text. */
+    int state;                   /* Normal or disabled.  Entry is read-only
 				 * when disabled. */
-    Tcl_Obj *textVarName;       /* Name of variable (malloc'ed) or NULL.
+    Tcl_Obj *textVarName;        /* Name of variable (malloc'ed) or NULL.
 				 * If non-NULL, entry's string tracks the
 				 * contents of this variable and vice versa. */
-    char *takeFocus;            /* Value of -takefocus option;  not used in
+    char *takeFocus;             /* Value of -takefocus option;  not used in
 				 * the C code, but used by keyboard traversal
 				 * scripts.  Malloc'ed, but may be NULL. */
-    int prefWidth;              /* Desired width of window, measured in
+    int prefWidth;               /* Desired width of window, measured in
 				 * average characters. */
-    Tcl_Obj *scrollCmd;         /* Command prefix for communicating with
+    Tcl_Obj *scrollCmd;          /* Command prefix for communicating with
 				 * scrollbar(s).  Malloc'ed.  NULL means
 				 * no command to issue. */
-    char *showChar;             /* Value of -show option.  If non-NULL, first
+    char *showChar;              /* Value of -show option.  If non-NULL, first
 				 * character is used for displaying all
 				 * characters in entry.  Malloc'ed.
 				 * This is only used by the Entry widget. */
@@ -137,44 +138,44 @@ typedef struct {
      * configuration settings above.
      */
 
-    CONST char *displayString;  /* String to use when displaying.  This may
+    CONST char *displayString; /* String to use when displaying.  This may
 				 * be a pointer to string, or a pointer to
 				 * malloced memory with the same character
 				 * length as string but whose characters
 				 * are all equal to showChar. */
-    int numBytes;               /* Length of string in bytes. */
-    int numChars;               /* Length of string in characters.  Both
+    int numBytes;              /* Length of string in bytes. */
+    int numChars;              /* Length of string in characters.  Both
 				 * string and displayString have the same
 				 * character length, but may have different
 				 * byte lengths due to being made from
 				 * different UTF-8 characters. */
-    int numDisplayBytes;        /* Length of displayString in bytes. */
-    int inset;                  /* Number of pixels on the left and right
+    int numDisplayBytes;       /* Length of displayString in bytes. */
+    int inset;                 /* Number of pixels on the left and right
 				 * sides that are taken up by XPAD, borderWidth
 				 * (if any), and highlightWidth (if any). */
-    Tk_TextLayout textLayout;   /* Cached text layout information. */
-    int layoutX, layoutY;       /* Origin for layout. */
-    int leftX;                  /* X position at which character at leftIndex
+    Tk_TextLayout textLayout;  /* Cached text layout information. */
+    int layoutX, layoutY;      /* Origin for layout. */
+    int leftX;                 /* X position at which character at leftIndex
 				 * is drawn (varies depending on justify). */
-    int leftIndex;              /* Character index of left-most character
+    int leftIndex;             /* Character index of left-most character
 				 * visible in window. */
     Tcl_TimerToken insertBlinkHandler;
-				/* Timer handler used to blink cursor on and
+    /* Timer handler used to blink cursor on and
 				 * off. */
-    GC textGC;                  /* For drawing normal text. */
-    GC selTextGC;               /* For drawing selected text. */
-    GC highlightGC;             /* For drawing traversal highlight. */
-    int avgWidth;               /* Width of average character. */
-    int xWidth;                 /* Extra width to reserve for widget.
+    GC textGC;      /* For drawing normal text. */
+    GC selTextGC;   /* For drawing selected text. */
+    GC highlightGC; /* For drawing traversal highlight. */
+    int avgWidth;   /* Width of average character. */
+    int xWidth;     /* Extra width to reserve for widget.
 				 * Used by spinboxes for button space. */
-    int flags;                  /* Miscellaneous flags;  see below for
+    int flags;      /* Miscellaneous flags;  see below for
 				 * definitions. */
 
-    int validate;               /* Non-zero means try to validate */
-    Tcl_Obj *validateCmd;       /* Command prefix to use when invoking
+    int validate;         /* Non-zero means try to validate */
+    Tcl_Obj *validateCmd; /* Command prefix to use when invoking
 				 * validate command.  NULL means don't
 				 * invoke commands.  Malloc'ed. */
-    Tcl_Obj *invalidCmd;        /* Command called when a validation returns 0
+    Tcl_Obj *invalidCmd;  /* Command called when a validation returns 0
 				 * (successfully fails), defaults to {}. */
 
 } Entry;
@@ -185,7 +186,7 @@ typedef struct {
  */
 
 typedef struct {
-    Entry entry;                /* A pointer to the generic entry structure.
+    Entry entry; /* A pointer to the generic entry structure.
 				 * This must be the first element of the
 				 * Spinbox. */
 
@@ -193,46 +194,46 @@ typedef struct {
      * Spinbox specific configuration settings.
      */
 
-    Tk_3DBorder activeBorder;   /* Used for drawing border around active
+    Tk_3DBorder activeBorder; /* Used for drawing border around active
 				 * buttons. */
-    Tk_3DBorder buttonBorder;   /* Used for drawing border around buttons. */
-    Tk_Cursor bCursor;          /* cursor for buttons, or None. */
-    int bdRelief;               /* 3-D effect: TK_RELIEF_RAISED, etc. */
-    int buRelief;               /* 3-D effect: TK_RELIEF_RAISED, etc. */
-    Tcl_Obj *command;           /* Command to invoke for spin buttons.
+    Tk_3DBorder buttonBorder; /* Used for drawing border around buttons. */
+    Tk_Cursor bCursor;        /* cursor for buttons, or None. */
+    int bdRelief;             /* 3-D effect: TK_RELIEF_RAISED, etc. */
+    int buRelief;             /* 3-D effect: TK_RELIEF_RAISED, etc. */
+    Tcl_Obj *command;         /* Command to invoke for spin buttons.
 				 * NULL means no command to issue. */
 
     /*
      * Spinbox specific fields for use with configuration settings above.
      */
 
-    int wrap;                   /* whether to wrap around when spinning */
+    int wrap; /* whether to wrap around when spinning */
 
-    int selElement;             /* currently selected control */
-    int curElement;             /* currently mouseover control */
+    int selElement; /* currently selected control */
+    int curElement; /* currently mouseover control */
 
-    int repeatDelay;            /* repeat delay */
-    int repeatInterval;         /* repeat interval */
+    int repeatDelay;    /* repeat delay */
+    int repeatInterval; /* repeat interval */
 
-    double fromValue;           /* Value corresponding to left/top of dial */
-    double toValue;             /* Value corresponding to right/bottom
+    double fromValue;     /* Value corresponding to left/top of dial */
+    double toValue;       /* Value corresponding to right/bottom
 				 * of dial */
-    double increment;           /* If > 0, all values are rounded to an
+    double increment;     /* If > 0, all values are rounded to an
 				 * even multiple of this value. */
-    char *formatBuf;            /* string into which to format value.
+    char *formatBuf;      /* string into which to format value.
 				 * Malloc'ed. */
-    char *reqFormat;            /* Sprintf conversion specifier used for the
+    char *reqFormat;      /* Sprintf conversion specifier used for the
 				 * value that the users requests. Malloc'ed. */
-    char *valueFormat;          /* Sprintf conversion specifier used for
+    char *valueFormat;    /* Sprintf conversion specifier used for
 				 * the value. */
-    char digitFormat[32];       /* Sprintf conversion specifier computed from
+    char digitFormat[32]; /* Sprintf conversion specifier computed from
 				 * digits and other information; used for
 				 * the value. */
 
-    char *valueStr;             /* Values List. Malloc'ed. */
-    Tcl_Obj *listObj;           /* Pointer to the list object being used */
-    int eIndex;                 /* Holds the current index into elements */
-    int nElements;              /* Holds the current count of elements */
+    char *valueStr;   /* Values List. Malloc'ed. */
+    Tcl_Obj *listObj; /* Pointer to the list object being used */
+    int eIndex;       /* Holds the current index into elements */
+    int nElements;    /* Holds the current count of elements */
 
 } Spinbox;
 
@@ -261,17 +262,17 @@ typedef struct {
  * ENTRY_VAR_TRACED:            Non-zero if a var trace is set.
  */
 
-#define REDRAW_PENDING          1
-#define BORDER_NEEDED           2
-#define CURSOR_ON               4
-#define GOT_FOCUS               8
-#define UPDATE_SCROLLBAR        0x10
-#define GOT_SELECTION           0x20
-#define ENTRY_DELETED           0x40
-#define VALIDATING              0x80
-#define VALIDATE_VAR            0x100
-#define VALIDATE_ABORT          0x200
-#define ENTRY_VAR_TRACED        0x400
+#define REDRAW_PENDING 1
+#define BORDER_NEEDED 2
+#define CURSOR_ON 4
+#define GOT_FOCUS 8
+#define UPDATE_SCROLLBAR 0x10
+#define GOT_SELECTION 0x20
+#define ENTRY_DELETED 0x40
+#define VALIDATING 0x80
+#define VALIDATE_VAR 0x100
+#define VALIDATE_ABORT 0x200
+#define ENTRY_VAR_TRACED 0x400
 
 /*
  * The following macro defines how many extra pixels to leave on each
@@ -284,8 +285,8 @@ typedef struct {
 /*
  * A comparison function for double values.  For Spinboxes.
  */
-#define MIN_DBL_VAL             1E-9
-#define DOUBLES_EQ(d1, d2)      (fabs((d1) - (d2)) < MIN_DBL_VAL)
+#define MIN_DBL_VAL 1E-9
+#define DOUBLES_EQ(d1, d2) (fabs((d1) - (d2)) < MIN_DBL_VAL)
 
 /*
  * The following enum is used to define a type for the -state option
@@ -294,306 +295,247 @@ typedef struct {
  */
 
 enum state {
-    STATE_DISABLED, STATE_NORMAL, STATE_READONLY
+    STATE_DISABLED,
+    STATE_NORMAL,
+    STATE_READONLY
 };
 
-static char *stateStrings[] = {
-    "disabled", "normal", "readonly", (char *) NULL
-};
+static char *stateStrings[] = { "disabled", "normal", "readonly", (char *)NULL };
 
 /*
  * Definitions for -validate option values:
  */
 
-static char *validateStrings[] = {
-    "all", "key", "focus", "focusin", "focusout", "none", (char *) NULL
-};
+static char *validateStrings[] = { "all",      "key",  "focus",     "focusin",
+                                   "focusout", "none", (char *)NULL };
 enum validateType {
-    VALIDATE_ALL, VALIDATE_KEY, VALIDATE_FOCUS,
-    VALIDATE_FOCUSIN, VALIDATE_FOCUSOUT, VALIDATE_NONE,
+    VALIDATE_ALL,
+    VALIDATE_KEY,
+    VALIDATE_FOCUS,
+    VALIDATE_FOCUSIN,
+    VALIDATE_FOCUSOUT,
+    VALIDATE_NONE,
     /*
      * These extra enums are for use with EntryValidateChange
      */
-    VALIDATE_FORCED, VALIDATE_DELETE, VALIDATE_INSERT, VALIDATE_BUTTON
+    VALIDATE_FORCED,
+    VALIDATE_DELETE,
+    VALIDATE_INSERT,
+    VALIDATE_BUTTON
 };
-#define DEF_ENTRY_VALIDATE      "none"
-#define DEF_ENTRY_INVALIDCMD    ""
+#define DEF_ENTRY_VALIDATE "none"
+#define DEF_ENTRY_INVALIDCMD ""
 
 /*
  * Information used for Entry objv parsing.
  */
 
 static Tk_OptionSpec entryOptSpec[] = {
-    {TK_OPTION_BORDER, "-background", "background", "Background",
-	DEF_ENTRY_BG_COLOR, -1, Tk_Offset(Entry, normalBorder),
-	0, (ClientData) DEF_ENTRY_BG_MONO, 0},
-    {TK_OPTION_SYNONYM, "-bd", (char *) NULL, (char *) NULL,
-	(char *) NULL, 0, -1, 0, (ClientData) "-borderwidth", 0},
-    {TK_OPTION_SYNONYM, "-bg", (char *) NULL, (char *) NULL,
-	(char *) NULL, 0, -1, 0, (ClientData) "-background", 0},
-    {TK_OPTION_PIXELS, "-borderwidth", "borderWidth", "BorderWidth",
-	DEF_ENTRY_BORDER_WIDTH, -1, Tk_Offset(Entry, borderWidth),
-	0, 0, 0},
-    {TK_OPTION_CURSOR, "-cursor", "cursor", "Cursor",
-	DEF_ENTRY_CURSOR, -1, Tk_Offset(Entry, cursor),
-	TK_OPTION_NULL_OK, 0, 0},
-    {TK_OPTION_BORDER, "-disabledbackground", "disabledBackground",
-	 "DisabledBackground", DEF_ENTRY_DISABLED_BG_COLOR, -1,
-	 Tk_Offset(Entry, disabledBorder), TK_OPTION_NULL_OK,
-	 (ClientData) DEF_ENTRY_DISABLED_BG_MONO, 0},
-    {TK_OPTION_COLOR, "-disabledforeground", "disabledForeground",
-	 "DisabledForeground", DEF_ENTRY_DISABLED_FG, -1,
-	 Tk_Offset(Entry, dfgColorPtr), TK_OPTION_NULL_OK, 0, 0},
-    {TK_OPTION_BOOLEAN, "-exportselection", "exportSelection",
-	"ExportSelection", DEF_ENTRY_EXPORT_SELECTION, -1,
-	Tk_Offset(Entry, exportSelection), 0, 0, 0},
-    {TK_OPTION_SYNONYM, "-fg", "foreground", (char *) NULL,
-	(char *) NULL, 0, -1, 0, (ClientData) "-foreground", 0},
-    {TK_OPTION_FONT, "-font", "font", "Font",
-	DEF_ENTRY_FONT, -1, Tk_Offset(Entry, tkfont), 0, 0, 0},
-    {TK_OPTION_COLOR, "-foreground", "foreground", "Foreground",
-	DEF_ENTRY_FG, -1, Tk_Offset(Entry, fgColorPtr), 0,
-	0, 0},
-    {TK_OPTION_COLOR, "-highlightbackground", "highlightBackground",
-	"HighlightBackground", DEF_ENTRY_HIGHLIGHT_BG,
-	-1, Tk_Offset(Entry, highlightBgColorPtr),
-	0, 0, 0},
-    {TK_OPTION_COLOR, "-highlightcolor", "highlightColor", "HighlightColor",
-	DEF_ENTRY_HIGHLIGHT, -1, Tk_Offset(Entry, highlightColorPtr),
-	0, 0, 0},
-    {TK_OPTION_PIXELS, "-highlightthickness", "highlightThickness",
-	"HighlightThickness", DEF_ENTRY_HIGHLIGHT_WIDTH, -1,
-	Tk_Offset(Entry, highlightWidth), 0, 0, 0},
-    {TK_OPTION_BORDER, "-insertbackground", "insertBackground", "Foreground",
-	DEF_ENTRY_INSERT_BG,
-	-1, Tk_Offset(Entry, insertBorder),
-	0, 0, 0},
-    {TK_OPTION_PIXELS, "-insertborderwidth", "insertBorderWidth",
-	"BorderWidth", DEF_ENTRY_INSERT_BD_COLOR, -1,
-	Tk_Offset(Entry, insertBorderWidth), 0,
-	(ClientData) DEF_ENTRY_INSERT_BD_MONO, 0},
-    {TK_OPTION_INT, "-insertofftime", "insertOffTime", "OffTime",
-	DEF_ENTRY_INSERT_OFF_TIME, -1, Tk_Offset(Entry, insertOffTime),
-	0, 0, 0},
-    {TK_OPTION_INT, "-insertontime", "insertOnTime", "OnTime",
-	DEF_ENTRY_INSERT_ON_TIME, -1, Tk_Offset(Entry, insertOnTime),
-	0, 0, 0},
-    {TK_OPTION_PIXELS, "-insertwidth", "insertWidth", "InsertWidth",
-	DEF_ENTRY_INSERT_WIDTH, -1, Tk_Offset(Entry, insertWidth),
-	0, 0, 0},
-    {TK_OPTION_CALLBACK, "-invalidcommand", "invalidCommand", "InvalidCommand",
-	DEF_ENTRY_INVALIDCMD, -1, Tk_Offset(Entry, invalidCmd),
-	TK_OPTION_NULL_OK, 0, 0},
-    {TK_OPTION_SYNONYM, "-invcmd", (char *) NULL, (char *) NULL,
-	(char *) NULL, 0, -1, 0, (ClientData) "-invalidcommand", 0},
-    {TK_OPTION_JUSTIFY, "-justify", "justify", "Justify",
-	DEF_ENTRY_JUSTIFY, -1, Tk_Offset(Entry, justify), 0, 0, 0},
-    {TK_OPTION_BORDER, "-readonlybackground", "readonlyBackground",
-	 "ReadonlyBackground", DEF_ENTRY_READONLY_BG_COLOR, -1,
-	 Tk_Offset(Entry, readonlyBorder), TK_OPTION_NULL_OK,
-	 (ClientData) DEF_ENTRY_READONLY_BG_MONO, 0},
-    {TK_OPTION_RELIEF, "-relief", "relief", "Relief",
-	DEF_ENTRY_RELIEF, -1, Tk_Offset(Entry, relief),
-	0, 0, 0},
-    {TK_OPTION_BORDER, "-selectbackground", "selectBackground", "Foreground",
-	DEF_ENTRY_SELECT_COLOR, -1, Tk_Offset(Entry, selBorder),
-	0, (ClientData) DEF_ENTRY_SELECT_MONO, 0},
-    {TK_OPTION_PIXELS, "-selectborderwidth", "selectBorderWidth",
-	"BorderWidth", DEF_ENTRY_SELECT_BD_COLOR, -1,
-	Tk_Offset(Entry, selBorderWidth),
-	0, (ClientData) DEF_ENTRY_SELECT_BD_MONO, 0},
-    {TK_OPTION_COLOR, "-selectforeground", "selectForeground", "Background",
-	DEF_ENTRY_SELECT_FG_COLOR, -1, Tk_Offset(Entry, selFgColorPtr),
-	0, (ClientData) DEF_ENTRY_SELECT_FG_MONO, 0},
-    {TK_OPTION_STRING, "-show", "show", "Show",
-	DEF_ENTRY_SHOW, -1, Tk_Offset(Entry, showChar),
-	TK_OPTION_NULL_OK, 0, 0},
-    {TK_OPTION_STRING_TABLE, "-state", "state", "State",
-	DEF_ENTRY_STATE, -1, Tk_Offset(Entry, state),
-	0, (ClientData) stateStrings, 0},
-    {TK_OPTION_STRING, "-takefocus", "takeFocus", "TakeFocus",
-	DEF_ENTRY_TAKE_FOCUS, -1, Tk_Offset(Entry, takeFocus),
-	TK_OPTION_NULL_OK, 0, 0},
-    {TK_OPTION_OBJ, "-textvariable", "textVariable", "Variable",
-	DEF_ENTRY_TEXT_VARIABLE, -1, Tk_Offset(Entry, textVarName),
-	TK_OPTION_NULL_OK, 0, 0},
-    {TK_OPTION_STRING_TABLE, "-validate", "validate", "Validate",
-       DEF_ENTRY_VALIDATE, -1, Tk_Offset(Entry, validate),
-       0, (ClientData) validateStrings, 0},
-    {TK_OPTION_CALLBACK, "-validatecommand", "validateCommand", "ValidateCommand",
-       (char *) NULL, -1, Tk_Offset(Entry, validateCmd),
-       TK_OPTION_NULL_OK, 0, 0},
-    {TK_OPTION_SYNONYM, "-vcmd", (char *) NULL, (char *) NULL,
-	(char *) NULL, 0, -1, 0, (ClientData) "-validatecommand", 0},
-    {TK_OPTION_INT, "-width", "width", "Width",
-	DEF_ENTRY_WIDTH, -1, Tk_Offset(Entry, prefWidth), 0, 0, 0},
-    {TK_OPTION_CALLBACK, "-xscrollcommand", "xScrollCommand", "ScrollCommand",
-	DEF_ENTRY_SCROLL_COMMAND, -1, Tk_Offset(Entry, scrollCmd),
-	TK_OPTION_NULL_OK, 0, 0},
-    {TK_OPTION_END, (char *) NULL, (char *) NULL, (char *) NULL,
-	(char *) NULL, 0, -1, 0, 0, 0}
+    { TK_OPTION_BORDER, "-background", "background", "Background", DEF_ENTRY_BG_COLOR, -1,
+      Tk_Offset(Entry, normalBorder), 0, (ClientData)DEF_ENTRY_BG_MONO, 0 },
+    { TK_OPTION_SYNONYM, "-bd", (char *)NULL, (char *)NULL, (char *)NULL, 0, -1, 0,
+      (ClientData) "-borderwidth", 0 },
+    { TK_OPTION_SYNONYM, "-bg", (char *)NULL, (char *)NULL, (char *)NULL, 0, -1, 0,
+      (ClientData) "-background", 0 },
+    { TK_OPTION_PIXELS, "-borderwidth", "borderWidth", "BorderWidth", DEF_ENTRY_BORDER_WIDTH, -1,
+      Tk_Offset(Entry, borderWidth), 0, 0, 0 },
+    { TK_OPTION_CURSOR, "-cursor", "cursor", "Cursor", DEF_ENTRY_CURSOR, -1,
+      Tk_Offset(Entry, cursor), TK_OPTION_NULL_OK, 0, 0 },
+    { TK_OPTION_BORDER, "-disabledbackground", "disabledBackground", "DisabledBackground",
+      DEF_ENTRY_DISABLED_BG_COLOR, -1, Tk_Offset(Entry, disabledBorder), TK_OPTION_NULL_OK,
+      (ClientData)DEF_ENTRY_DISABLED_BG_MONO, 0 },
+    { TK_OPTION_COLOR, "-disabledforeground", "disabledForeground", "DisabledForeground",
+      DEF_ENTRY_DISABLED_FG, -1, Tk_Offset(Entry, dfgColorPtr), TK_OPTION_NULL_OK, 0, 0 },
+    { TK_OPTION_BOOLEAN, "-exportselection", "exportSelection", "ExportSelection",
+      DEF_ENTRY_EXPORT_SELECTION, -1, Tk_Offset(Entry, exportSelection), 0, 0, 0 },
+    { TK_OPTION_SYNONYM, "-fg", "foreground", (char *)NULL, (char *)NULL, 0, -1, 0,
+      (ClientData) "-foreground", 0 },
+    { TK_OPTION_FONT, "-font", "font", "Font", DEF_ENTRY_FONT, -1, Tk_Offset(Entry, tkfont), 0, 0,
+      0 },
+    { TK_OPTION_COLOR, "-foreground", "foreground", "Foreground", DEF_ENTRY_FG, -1,
+      Tk_Offset(Entry, fgColorPtr), 0, 0, 0 },
+    { TK_OPTION_COLOR, "-highlightbackground", "highlightBackground", "HighlightBackground",
+      DEF_ENTRY_HIGHLIGHT_BG, -1, Tk_Offset(Entry, highlightBgColorPtr), 0, 0, 0 },
+    { TK_OPTION_COLOR, "-highlightcolor", "highlightColor", "HighlightColor", DEF_ENTRY_HIGHLIGHT,
+      -1, Tk_Offset(Entry, highlightColorPtr), 0, 0, 0 },
+    { TK_OPTION_PIXELS, "-highlightthickness", "highlightThickness", "HighlightThickness",
+      DEF_ENTRY_HIGHLIGHT_WIDTH, -1, Tk_Offset(Entry, highlightWidth), 0, 0, 0 },
+    { TK_OPTION_BORDER, "-insertbackground", "insertBackground", "Foreground", DEF_ENTRY_INSERT_BG,
+      -1, Tk_Offset(Entry, insertBorder), 0, 0, 0 },
+    { TK_OPTION_PIXELS, "-insertborderwidth", "insertBorderWidth", "BorderWidth",
+      DEF_ENTRY_INSERT_BD_COLOR, -1, Tk_Offset(Entry, insertBorderWidth), 0,
+      (ClientData)DEF_ENTRY_INSERT_BD_MONO, 0 },
+    { TK_OPTION_INT, "-insertofftime", "insertOffTime", "OffTime", DEF_ENTRY_INSERT_OFF_TIME, -1,
+      Tk_Offset(Entry, insertOffTime), 0, 0, 0 },
+    { TK_OPTION_INT, "-insertontime", "insertOnTime", "OnTime", DEF_ENTRY_INSERT_ON_TIME, -1,
+      Tk_Offset(Entry, insertOnTime), 0, 0, 0 },
+    { TK_OPTION_PIXELS, "-insertwidth", "insertWidth", "InsertWidth", DEF_ENTRY_INSERT_WIDTH, -1,
+      Tk_Offset(Entry, insertWidth), 0, 0, 0 },
+    { TK_OPTION_CALLBACK, "-invalidcommand", "invalidCommand", "InvalidCommand",
+      DEF_ENTRY_INVALIDCMD, -1, Tk_Offset(Entry, invalidCmd), TK_OPTION_NULL_OK, 0, 0 },
+    { TK_OPTION_SYNONYM, "-invcmd", (char *)NULL, (char *)NULL, (char *)NULL, 0, -1, 0,
+      (ClientData) "-invalidcommand", 0 },
+    { TK_OPTION_JUSTIFY, "-justify", "justify", "Justify", DEF_ENTRY_JUSTIFY, -1,
+      Tk_Offset(Entry, justify), 0, 0, 0 },
+    { TK_OPTION_BORDER, "-readonlybackground", "readonlyBackground", "ReadonlyBackground",
+      DEF_ENTRY_READONLY_BG_COLOR, -1, Tk_Offset(Entry, readonlyBorder), TK_OPTION_NULL_OK,
+      (ClientData)DEF_ENTRY_READONLY_BG_MONO, 0 },
+    { TK_OPTION_RELIEF, "-relief", "relief", "Relief", DEF_ENTRY_RELIEF, -1,
+      Tk_Offset(Entry, relief), 0, 0, 0 },
+    { TK_OPTION_BORDER, "-selectbackground", "selectBackground", "Foreground",
+      DEF_ENTRY_SELECT_COLOR, -1, Tk_Offset(Entry, selBorder), 0, (ClientData)DEF_ENTRY_SELECT_MONO,
+      0 },
+    { TK_OPTION_PIXELS, "-selectborderwidth", "selectBorderWidth", "BorderWidth",
+      DEF_ENTRY_SELECT_BD_COLOR, -1, Tk_Offset(Entry, selBorderWidth), 0,
+      (ClientData)DEF_ENTRY_SELECT_BD_MONO, 0 },
+    { TK_OPTION_COLOR, "-selectforeground", "selectForeground", "Background",
+      DEF_ENTRY_SELECT_FG_COLOR, -1, Tk_Offset(Entry, selFgColorPtr), 0,
+      (ClientData)DEF_ENTRY_SELECT_FG_MONO, 0 },
+    { TK_OPTION_STRING, "-show", "show", "Show", DEF_ENTRY_SHOW, -1, Tk_Offset(Entry, showChar),
+      TK_OPTION_NULL_OK, 0, 0 },
+    { TK_OPTION_STRING_TABLE, "-state", "state", "State", DEF_ENTRY_STATE, -1,
+      Tk_Offset(Entry, state), 0, (ClientData)stateStrings, 0 },
+    { TK_OPTION_STRING, "-takefocus", "takeFocus", "TakeFocus", DEF_ENTRY_TAKE_FOCUS, -1,
+      Tk_Offset(Entry, takeFocus), TK_OPTION_NULL_OK, 0, 0 },
+    { TK_OPTION_OBJ, "-textvariable", "textVariable", "Variable", DEF_ENTRY_TEXT_VARIABLE, -1,
+      Tk_Offset(Entry, textVarName), TK_OPTION_NULL_OK, 0, 0 },
+    { TK_OPTION_STRING_TABLE, "-validate", "validate", "Validate", DEF_ENTRY_VALIDATE, -1,
+      Tk_Offset(Entry, validate), 0, (ClientData)validateStrings, 0 },
+    { TK_OPTION_CALLBACK, "-validatecommand", "validateCommand", "ValidateCommand", (char *)NULL,
+      -1, Tk_Offset(Entry, validateCmd), TK_OPTION_NULL_OK, 0, 0 },
+    { TK_OPTION_SYNONYM, "-vcmd", (char *)NULL, (char *)NULL, (char *)NULL, 0, -1, 0,
+      (ClientData) "-validatecommand", 0 },
+    { TK_OPTION_INT, "-width", "width", "Width", DEF_ENTRY_WIDTH, -1, Tk_Offset(Entry, prefWidth),
+      0, 0, 0 },
+    { TK_OPTION_CALLBACK, "-xscrollcommand", "xScrollCommand", "ScrollCommand",
+      DEF_ENTRY_SCROLL_COMMAND, -1, Tk_Offset(Entry, scrollCmd), TK_OPTION_NULL_OK, 0, 0 },
+    { TK_OPTION_END, (char *)NULL, (char *)NULL, (char *)NULL, (char *)NULL, 0, -1, 0, 0, 0 }
 };
 
 /*
  * Information used for Spinbox objv parsing.
  */
 
-#define DEF_SPINBOX_REPEAT_DELAY        "400"
-#define DEF_SPINBOX_REPEAT_INTERVAL     "100"
+#define DEF_SPINBOX_REPEAT_DELAY "400"
+#define DEF_SPINBOX_REPEAT_INTERVAL "100"
 
-#define DEF_SPINBOX_CMD                 ""
+#define DEF_SPINBOX_CMD ""
 
-#define DEF_SPINBOX_FROM                "0"
-#define DEF_SPINBOX_TO                  "0"
-#define DEF_SPINBOX_INCREMENT           "1"
-#define DEF_SPINBOX_FORMAT              ""
+#define DEF_SPINBOX_FROM "0"
+#define DEF_SPINBOX_TO "0"
+#define DEF_SPINBOX_INCREMENT "1"
+#define DEF_SPINBOX_FORMAT ""
 
-#define DEF_SPINBOX_VALUES              ""
-#define DEF_SPINBOX_WRAP                "0"
+#define DEF_SPINBOX_VALUES ""
+#define DEF_SPINBOX_WRAP "0"
 
 static Tk_OptionSpec sbOptSpec[] = {
-    {TK_OPTION_BORDER, "-activebackground", "activeBackground", "Background",
-	DEF_BUTTON_ACTIVE_BG_COLOR, -1, Tk_Offset(Spinbox, activeBorder),
-	0, (ClientData) DEF_BUTTON_ACTIVE_BG_MONO, 0},
-    {TK_OPTION_BORDER, "-background", "background", "Background",
-	DEF_ENTRY_BG_COLOR, -1, Tk_Offset(Entry, normalBorder),
-	0, (ClientData) DEF_ENTRY_BG_MONO, 0},
-    {TK_OPTION_SYNONYM, "-bd", (char *) NULL, (char *) NULL,
-	(char *) NULL, 0, -1, 0, (ClientData) "-borderwidth", 0},
-    {TK_OPTION_SYNONYM, "-bg", (char *) NULL, (char *) NULL,
-	(char *) NULL, 0, -1, 0, (ClientData) "-background", 0},
-    {TK_OPTION_PIXELS, "-borderwidth", "borderWidth", "BorderWidth",
-	DEF_ENTRY_BORDER_WIDTH, -1, Tk_Offset(Entry, borderWidth),
-	0, 0, 0},
-    {TK_OPTION_BORDER, "-buttonbackground", "Button.background", "Background",
-	DEF_BUTTON_BG_COLOR, -1, Tk_Offset(Spinbox, buttonBorder),
-	0, (ClientData) DEF_BUTTON_BG_MONO, 0},
-    {TK_OPTION_CURSOR, "-buttoncursor", "Button.cursor", "Cursor",
-	DEF_BUTTON_CURSOR, -1, Tk_Offset(Spinbox, bCursor),
-	TK_OPTION_NULL_OK, 0, 0},
-    {TK_OPTION_RELIEF, "-buttondownrelief", "Button.relief", "Relief",
-	DEF_BUTTON_RELIEF, -1, Tk_Offset(Spinbox, bdRelief),
-	0, 0, 0},
-    {TK_OPTION_RELIEF, "-buttonuprelief", "Button.relief", "Relief",
-	DEF_BUTTON_RELIEF, -1, Tk_Offset(Spinbox, buRelief),
-	0, 0, 0},
-    {TK_OPTION_CALLBACK, "-command", "command", "Command",
-	DEF_SPINBOX_CMD, -1, Tk_Offset(Spinbox, command),
-	TK_OPTION_NULL_OK, 0, 0},
-    {TK_OPTION_CURSOR, "-cursor", "cursor", "Cursor",
-	DEF_ENTRY_CURSOR, -1, Tk_Offset(Entry, cursor),
-	TK_OPTION_NULL_OK, 0, 0},
-    {TK_OPTION_BORDER, "-disabledbackground", "disabledBackground",
-	 "DisabledBackground", DEF_ENTRY_DISABLED_BG_COLOR, -1,
-	 Tk_Offset(Entry, disabledBorder), TK_OPTION_NULL_OK,
-	 (ClientData) DEF_ENTRY_DISABLED_BG_MONO, 0},
-    {TK_OPTION_COLOR, "-disabledforeground", "disabledForeground",
-	 "DisabledForeground", DEF_ENTRY_DISABLED_FG, -1,
-	 Tk_Offset(Entry, dfgColorPtr), TK_OPTION_NULL_OK, 0, 0},
-    {TK_OPTION_BOOLEAN, "-exportselection", "exportSelection",
-	"ExportSelection", DEF_ENTRY_EXPORT_SELECTION, -1,
-	Tk_Offset(Entry, exportSelection), 0, 0, 0},
-    {TK_OPTION_SYNONYM, "-fg", "foreground", (char *) NULL,
-	(char *) NULL, 0, -1, 0, (ClientData) "-foreground", 0},
-    {TK_OPTION_FONT, "-font", "font", "Font",
-	DEF_ENTRY_FONT, -1, Tk_Offset(Entry, tkfont), 0, 0, 0},
-    {TK_OPTION_COLOR, "-foreground", "foreground", "Foreground",
-	DEF_ENTRY_FG, -1, Tk_Offset(Entry, fgColorPtr), 0,
-	0, 0},
-    {TK_OPTION_STRING, "-format", "format", "Format",
-	DEF_SPINBOX_FORMAT, -1, Tk_Offset(Spinbox, reqFormat),
-	TK_OPTION_NULL_OK, 0, 0},
-    {TK_OPTION_DOUBLE, "-from", "from", "From",
-	DEF_SPINBOX_FROM, -1, Tk_Offset(Spinbox, fromValue), 0, 0, 0},
-    {TK_OPTION_COLOR, "-highlightbackground", "highlightBackground",
-	"HighlightBackground", DEF_ENTRY_HIGHLIGHT_BG,
-	-1, Tk_Offset(Entry, highlightBgColorPtr),
-	0, 0, 0},
-    {TK_OPTION_COLOR, "-highlightcolor", "highlightColor", "HighlightColor",
-	DEF_ENTRY_HIGHLIGHT, -1, Tk_Offset(Entry, highlightColorPtr),
-	0, 0, 0},
-    {TK_OPTION_PIXELS, "-highlightthickness", "highlightThickness",
-	"HighlightThickness", DEF_ENTRY_HIGHLIGHT_WIDTH, -1,
-	Tk_Offset(Entry, highlightWidth), 0, 0, 0},
-    {TK_OPTION_DOUBLE, "-increment", "increment", "Increment",
-	DEF_SPINBOX_INCREMENT, -1, Tk_Offset(Spinbox, increment), 0, 0, 0},
-    {TK_OPTION_BORDER, "-insertbackground", "insertBackground", "Foreground",
-	DEF_ENTRY_INSERT_BG, -1, Tk_Offset(Entry, insertBorder),
-	0, 0, 0},
-    {TK_OPTION_PIXELS, "-insertborderwidth", "insertBorderWidth",
-	"BorderWidth", DEF_ENTRY_INSERT_BD_COLOR, -1,
-	Tk_Offset(Entry, insertBorderWidth), 0,
-	(ClientData) DEF_ENTRY_INSERT_BD_MONO, 0},
-    {TK_OPTION_INT, "-insertofftime", "insertOffTime", "OffTime",
-	DEF_ENTRY_INSERT_OFF_TIME, -1, Tk_Offset(Entry, insertOffTime),
-	0, 0, 0},
-    {TK_OPTION_INT, "-insertontime", "insertOnTime", "OnTime",
-	DEF_ENTRY_INSERT_ON_TIME, -1, Tk_Offset(Entry, insertOnTime),
-	0, 0, 0},
-    {TK_OPTION_PIXELS, "-insertwidth", "insertWidth", "InsertWidth",
-	DEF_ENTRY_INSERT_WIDTH, -1, Tk_Offset(Entry, insertWidth),
-	0, 0, 0},
-    {TK_OPTION_CALLBACK, "-invalidcommand", "invalidCommand", "InvalidCommand",
-	DEF_ENTRY_INVALIDCMD, -1, Tk_Offset(Entry, invalidCmd),
-	TK_OPTION_NULL_OK, 0, 0},
-    {TK_OPTION_SYNONYM, "-invcmd", (char *) NULL, (char *) NULL,
-	(char *) NULL, 0, -1, 0, (ClientData) "-invalidcommand", 0},
-    {TK_OPTION_JUSTIFY, "-justify", "justify", "Justify",
-	DEF_ENTRY_JUSTIFY, -1, Tk_Offset(Entry, justify), 0, 0, 0},
-    {TK_OPTION_RELIEF, "-relief", "relief", "Relief",
-	DEF_ENTRY_RELIEF, -1, Tk_Offset(Entry, relief),
-	0, 0, 0},
-    {TK_OPTION_BORDER, "-readonlybackground", "readonlyBackground",
-	 "ReadonlyBackground", DEF_ENTRY_READONLY_BG_COLOR, -1,
-	 Tk_Offset(Entry, readonlyBorder), TK_OPTION_NULL_OK,
-	 (ClientData) DEF_ENTRY_READONLY_BG_MONO, 0},
-    {TK_OPTION_INT, "-repeatdelay", "repeatDelay", "RepeatDelay",
-	DEF_SPINBOX_REPEAT_DELAY, -1, Tk_Offset(Spinbox, repeatDelay),
-	0, 0, 0},
-    {TK_OPTION_INT, "-repeatinterval", "repeatInterval", "RepeatInterval",
-	DEF_SPINBOX_REPEAT_INTERVAL, -1, Tk_Offset(Spinbox, repeatInterval),
-	0, 0, 0},
-    {TK_OPTION_BORDER, "-selectbackground", "selectBackground", "Foreground",
-	DEF_ENTRY_SELECT_COLOR, -1, Tk_Offset(Entry, selBorder),
-	0, (ClientData) DEF_ENTRY_SELECT_MONO, 0},
-    {TK_OPTION_PIXELS, "-selectborderwidth", "selectBorderWidth",
-	"BorderWidth", DEF_ENTRY_SELECT_BD_COLOR, -1,
-	Tk_Offset(Entry, selBorderWidth),
-	0, (ClientData) DEF_ENTRY_SELECT_BD_MONO, 0},
-    {TK_OPTION_COLOR, "-selectforeground", "selectForeground", "Background",
-	DEF_ENTRY_SELECT_FG_COLOR, -1, Tk_Offset(Entry, selFgColorPtr),
-	0, (ClientData) DEF_ENTRY_SELECT_FG_MONO, 0},
-    {TK_OPTION_STRING_TABLE, "-state", "state", "State",
-	DEF_ENTRY_STATE, -1, Tk_Offset(Entry, state),
-	0, (ClientData) stateStrings, 0},
-    {TK_OPTION_STRING, "-takefocus", "takeFocus", "TakeFocus",
-	DEF_ENTRY_TAKE_FOCUS, -1, Tk_Offset(Entry, takeFocus),
-	TK_CONFIG_NULL_OK, 0, 0},
-    {TK_OPTION_OBJ, "-textvariable", "textVariable", "Variable",
-	DEF_ENTRY_TEXT_VARIABLE, -1, Tk_Offset(Entry, textVarName),
-	TK_CONFIG_NULL_OK, 0, 0},
-    {TK_OPTION_DOUBLE, "-to", "to", "To",
-	DEF_SPINBOX_TO, -1, Tk_Offset(Spinbox, toValue), 0, 0, 0},
-    {TK_OPTION_STRING_TABLE, "-validate", "validate", "Validate",
-       DEF_ENTRY_VALIDATE, -1, Tk_Offset(Entry, validate),
-       0, (ClientData) validateStrings, 0},
-    {TK_OPTION_CALLBACK, "-validatecommand", "validateCommand", "ValidateCommand",
-       (char *) NULL, -1, Tk_Offset(Entry, validateCmd),
-       TK_CONFIG_NULL_OK, 0, 0},
-    {TK_OPTION_STRING, "-values", "values", "Values",
-	 DEF_SPINBOX_VALUES, -1, Tk_Offset(Spinbox, valueStr),
-	 TK_OPTION_NULL_OK, 0, 0},
-    {TK_OPTION_SYNONYM, "-vcmd", (char *) NULL, (char *) NULL,
-	(char *) NULL, 0, -1, 0, (ClientData) "-validatecommand", 0},
-    {TK_OPTION_INT, "-width", "width", "Width",
-	DEF_ENTRY_WIDTH, -1, Tk_Offset(Entry, prefWidth), 0, 0, 0},
-    {TK_OPTION_BOOLEAN, "-wrap", "wrap", "Wrap",
-	DEF_SPINBOX_WRAP, -1, Tk_Offset(Spinbox, wrap), 0, 0, 0},
-    {TK_OPTION_CALLBACK, "-xscrollcommand", "xScrollCommand", "ScrollCommand",
-	DEF_ENTRY_SCROLL_COMMAND, -1, Tk_Offset(Entry, scrollCmd),
-	TK_CONFIG_NULL_OK, 0, 0},
-    {TK_OPTION_END, (char *) NULL, (char *) NULL, (char *) NULL,
-	(char *) NULL, 0, -1, 0, 0, 0}
+    { TK_OPTION_BORDER, "-activebackground", "activeBackground", "Background",
+      DEF_BUTTON_ACTIVE_BG_COLOR, -1, Tk_Offset(Spinbox, activeBorder), 0,
+      (ClientData)DEF_BUTTON_ACTIVE_BG_MONO, 0 },
+    { TK_OPTION_BORDER, "-background", "background", "Background", DEF_ENTRY_BG_COLOR, -1,
+      Tk_Offset(Entry, normalBorder), 0, (ClientData)DEF_ENTRY_BG_MONO, 0 },
+    { TK_OPTION_SYNONYM, "-bd", (char *)NULL, (char *)NULL, (char *)NULL, 0, -1, 0,
+      (ClientData) "-borderwidth", 0 },
+    { TK_OPTION_SYNONYM, "-bg", (char *)NULL, (char *)NULL, (char *)NULL, 0, -1, 0,
+      (ClientData) "-background", 0 },
+    { TK_OPTION_PIXELS, "-borderwidth", "borderWidth", "BorderWidth", DEF_ENTRY_BORDER_WIDTH, -1,
+      Tk_Offset(Entry, borderWidth), 0, 0, 0 },
+    { TK_OPTION_BORDER, "-buttonbackground", "Button.background", "Background", DEF_BUTTON_BG_COLOR,
+      -1, Tk_Offset(Spinbox, buttonBorder), 0, (ClientData)DEF_BUTTON_BG_MONO, 0 },
+    { TK_OPTION_CURSOR, "-buttoncursor", "Button.cursor", "Cursor", DEF_BUTTON_CURSOR, -1,
+      Tk_Offset(Spinbox, bCursor), TK_OPTION_NULL_OK, 0, 0 },
+    { TK_OPTION_RELIEF, "-buttondownrelief", "Button.relief", "Relief", DEF_BUTTON_RELIEF, -1,
+      Tk_Offset(Spinbox, bdRelief), 0, 0, 0 },
+    { TK_OPTION_RELIEF, "-buttonuprelief", "Button.relief", "Relief", DEF_BUTTON_RELIEF, -1,
+      Tk_Offset(Spinbox, buRelief), 0, 0, 0 },
+    { TK_OPTION_CALLBACK, "-command", "command", "Command", DEF_SPINBOX_CMD, -1,
+      Tk_Offset(Spinbox, command), TK_OPTION_NULL_OK, 0, 0 },
+    { TK_OPTION_CURSOR, "-cursor", "cursor", "Cursor", DEF_ENTRY_CURSOR, -1,
+      Tk_Offset(Entry, cursor), TK_OPTION_NULL_OK, 0, 0 },
+    { TK_OPTION_BORDER, "-disabledbackground", "disabledBackground", "DisabledBackground",
+      DEF_ENTRY_DISABLED_BG_COLOR, -1, Tk_Offset(Entry, disabledBorder), TK_OPTION_NULL_OK,
+      (ClientData)DEF_ENTRY_DISABLED_BG_MONO, 0 },
+    { TK_OPTION_COLOR, "-disabledforeground", "disabledForeground", "DisabledForeground",
+      DEF_ENTRY_DISABLED_FG, -1, Tk_Offset(Entry, dfgColorPtr), TK_OPTION_NULL_OK, 0, 0 },
+    { TK_OPTION_BOOLEAN, "-exportselection", "exportSelection", "ExportSelection",
+      DEF_ENTRY_EXPORT_SELECTION, -1, Tk_Offset(Entry, exportSelection), 0, 0, 0 },
+    { TK_OPTION_SYNONYM, "-fg", "foreground", (char *)NULL, (char *)NULL, 0, -1, 0,
+      (ClientData) "-foreground", 0 },
+    { TK_OPTION_FONT, "-font", "font", "Font", DEF_ENTRY_FONT, -1, Tk_Offset(Entry, tkfont), 0, 0,
+      0 },
+    { TK_OPTION_COLOR, "-foreground", "foreground", "Foreground", DEF_ENTRY_FG, -1,
+      Tk_Offset(Entry, fgColorPtr), 0, 0, 0 },
+    { TK_OPTION_STRING, "-format", "format", "Format", DEF_SPINBOX_FORMAT, -1,
+      Tk_Offset(Spinbox, reqFormat), TK_OPTION_NULL_OK, 0, 0 },
+    { TK_OPTION_DOUBLE, "-from", "from", "From", DEF_SPINBOX_FROM, -1,
+      Tk_Offset(Spinbox, fromValue), 0, 0, 0 },
+    { TK_OPTION_COLOR, "-highlightbackground", "highlightBackground", "HighlightBackground",
+      DEF_ENTRY_HIGHLIGHT_BG, -1, Tk_Offset(Entry, highlightBgColorPtr), 0, 0, 0 },
+    { TK_OPTION_COLOR, "-highlightcolor", "highlightColor", "HighlightColor", DEF_ENTRY_HIGHLIGHT,
+      -1, Tk_Offset(Entry, highlightColorPtr), 0, 0, 0 },
+    { TK_OPTION_PIXELS, "-highlightthickness", "highlightThickness", "HighlightThickness",
+      DEF_ENTRY_HIGHLIGHT_WIDTH, -1, Tk_Offset(Entry, highlightWidth), 0, 0, 0 },
+    { TK_OPTION_DOUBLE, "-increment", "increment", "Increment", DEF_SPINBOX_INCREMENT, -1,
+      Tk_Offset(Spinbox, increment), 0, 0, 0 },
+    { TK_OPTION_BORDER, "-insertbackground", "insertBackground", "Foreground", DEF_ENTRY_INSERT_BG,
+      -1, Tk_Offset(Entry, insertBorder), 0, 0, 0 },
+    { TK_OPTION_PIXELS, "-insertborderwidth", "insertBorderWidth", "BorderWidth",
+      DEF_ENTRY_INSERT_BD_COLOR, -1, Tk_Offset(Entry, insertBorderWidth), 0,
+      (ClientData)DEF_ENTRY_INSERT_BD_MONO, 0 },
+    { TK_OPTION_INT, "-insertofftime", "insertOffTime", "OffTime", DEF_ENTRY_INSERT_OFF_TIME, -1,
+      Tk_Offset(Entry, insertOffTime), 0, 0, 0 },
+    { TK_OPTION_INT, "-insertontime", "insertOnTime", "OnTime", DEF_ENTRY_INSERT_ON_TIME, -1,
+      Tk_Offset(Entry, insertOnTime), 0, 0, 0 },
+    { TK_OPTION_PIXELS, "-insertwidth", "insertWidth", "InsertWidth", DEF_ENTRY_INSERT_WIDTH, -1,
+      Tk_Offset(Entry, insertWidth), 0, 0, 0 },
+    { TK_OPTION_CALLBACK, "-invalidcommand", "invalidCommand", "InvalidCommand",
+      DEF_ENTRY_INVALIDCMD, -1, Tk_Offset(Entry, invalidCmd), TK_OPTION_NULL_OK, 0, 0 },
+    { TK_OPTION_SYNONYM, "-invcmd", (char *)NULL, (char *)NULL, (char *)NULL, 0, -1, 0,
+      (ClientData) "-invalidcommand", 0 },
+    { TK_OPTION_JUSTIFY, "-justify", "justify", "Justify", DEF_ENTRY_JUSTIFY, -1,
+      Tk_Offset(Entry, justify), 0, 0, 0 },
+    { TK_OPTION_RELIEF, "-relief", "relief", "Relief", DEF_ENTRY_RELIEF, -1,
+      Tk_Offset(Entry, relief), 0, 0, 0 },
+    { TK_OPTION_BORDER, "-readonlybackground", "readonlyBackground", "ReadonlyBackground",
+      DEF_ENTRY_READONLY_BG_COLOR, -1, Tk_Offset(Entry, readonlyBorder), TK_OPTION_NULL_OK,
+      (ClientData)DEF_ENTRY_READONLY_BG_MONO, 0 },
+    { TK_OPTION_INT, "-repeatdelay", "repeatDelay", "RepeatDelay", DEF_SPINBOX_REPEAT_DELAY, -1,
+      Tk_Offset(Spinbox, repeatDelay), 0, 0, 0 },
+    { TK_OPTION_INT, "-repeatinterval", "repeatInterval", "RepeatInterval",
+      DEF_SPINBOX_REPEAT_INTERVAL, -1, Tk_Offset(Spinbox, repeatInterval), 0, 0, 0 },
+    { TK_OPTION_BORDER, "-selectbackground", "selectBackground", "Foreground",
+      DEF_ENTRY_SELECT_COLOR, -1, Tk_Offset(Entry, selBorder), 0, (ClientData)DEF_ENTRY_SELECT_MONO,
+      0 },
+    { TK_OPTION_PIXELS, "-selectborderwidth", "selectBorderWidth", "BorderWidth",
+      DEF_ENTRY_SELECT_BD_COLOR, -1, Tk_Offset(Entry, selBorderWidth), 0,
+      (ClientData)DEF_ENTRY_SELECT_BD_MONO, 0 },
+    { TK_OPTION_COLOR, "-selectforeground", "selectForeground", "Background",
+      DEF_ENTRY_SELECT_FG_COLOR, -1, Tk_Offset(Entry, selFgColorPtr), 0,
+      (ClientData)DEF_ENTRY_SELECT_FG_MONO, 0 },
+    { TK_OPTION_STRING_TABLE, "-state", "state", "State", DEF_ENTRY_STATE, -1,
+      Tk_Offset(Entry, state), 0, (ClientData)stateStrings, 0 },
+    { TK_OPTION_STRING, "-takefocus", "takeFocus", "TakeFocus", DEF_ENTRY_TAKE_FOCUS, -1,
+      Tk_Offset(Entry, takeFocus), TK_CONFIG_NULL_OK, 0, 0 },
+    { TK_OPTION_OBJ, "-textvariable", "textVariable", "Variable", DEF_ENTRY_TEXT_VARIABLE, -1,
+      Tk_Offset(Entry, textVarName), TK_CONFIG_NULL_OK, 0, 0 },
+    { TK_OPTION_DOUBLE, "-to", "to", "To", DEF_SPINBOX_TO, -1, Tk_Offset(Spinbox, toValue), 0, 0,
+      0 },
+    { TK_OPTION_STRING_TABLE, "-validate", "validate", "Validate", DEF_ENTRY_VALIDATE, -1,
+      Tk_Offset(Entry, validate), 0, (ClientData)validateStrings, 0 },
+    { TK_OPTION_CALLBACK, "-validatecommand", "validateCommand", "ValidateCommand", (char *)NULL,
+      -1, Tk_Offset(Entry, validateCmd), TK_CONFIG_NULL_OK, 0, 0 },
+    { TK_OPTION_STRING, "-values", "values", "Values", DEF_SPINBOX_VALUES, -1,
+      Tk_Offset(Spinbox, valueStr), TK_OPTION_NULL_OK, 0, 0 },
+    { TK_OPTION_SYNONYM, "-vcmd", (char *)NULL, (char *)NULL, (char *)NULL, 0, -1, 0,
+      (ClientData) "-validatecommand", 0 },
+    { TK_OPTION_INT, "-width", "width", "Width", DEF_ENTRY_WIDTH, -1, Tk_Offset(Entry, prefWidth),
+      0, 0, 0 },
+    { TK_OPTION_BOOLEAN, "-wrap", "wrap", "Wrap", DEF_SPINBOX_WRAP, -1, Tk_Offset(Spinbox, wrap), 0,
+      0, 0 },
+    { TK_OPTION_CALLBACK, "-xscrollcommand", "xScrollCommand", "ScrollCommand",
+      DEF_ENTRY_SCROLL_COMMAND, -1, Tk_Offset(Entry, scrollCmd), TK_CONFIG_NULL_OK, 0, 0 },
+    { TK_OPTION_END, (char *)NULL, (char *)NULL, (char *)NULL, (char *)NULL, 0, -1, 0, 0, 0 }
 };
 
 /*
@@ -602,24 +544,35 @@ static Tk_OptionSpec sbOptSpec[] = {
  * enumerated types used to dispatch the entry widget command.
  */
 
-static CONST char *entryCmdNames[] = {
-    "bbox", "cget", "configure", "delete", "get", "icursor", "index",
-    "insert", "scan", "selection", "validate", "xview", (char *) NULL
-};
+static CONST char *entryCmdNames[] = { "bbox",     "cget",  "configure", "delete", "get",
+                                       "icursor",  "index", "insert",    "scan",   "selection",
+                                       "validate", "xview", (char *)NULL };
 
 enum entryCmd {
-    COMMAND_BBOX, COMMAND_CGET, COMMAND_CONFIGURE, COMMAND_DELETE,
-    COMMAND_GET, COMMAND_ICURSOR, COMMAND_INDEX, COMMAND_INSERT,
-    COMMAND_SCAN, COMMAND_SELECTION, COMMAND_VALIDATE, COMMAND_XVIEW
+    COMMAND_BBOX,
+    COMMAND_CGET,
+    COMMAND_CONFIGURE,
+    COMMAND_DELETE,
+    COMMAND_GET,
+    COMMAND_ICURSOR,
+    COMMAND_INDEX,
+    COMMAND_INSERT,
+    COMMAND_SCAN,
+    COMMAND_SELECTION,
+    COMMAND_VALIDATE,
+    COMMAND_XVIEW
 };
 
-static CONST char *selCmdNames[] = {
-    "adjust", "clear", "from", "present", "range", "to", (char *) NULL
-};
+static CONST char *selCmdNames[] = { "adjust", "clear", "from",      "present",
+                                     "range",  "to",    (char *)NULL };
 
 enum selCmd {
-    SELECTION_ADJUST, SELECTION_CLEAR, SELECTION_FROM,
-    SELECTION_PRESENT, SELECTION_RANGE, SELECTION_TO
+    SELECTION_ADJUST,
+    SELECTION_CLEAR,
+    SELECTION_FROM,
+    SELECTION_PRESENT,
+    SELECTION_RANGE,
+    SELECTION_TO
 };
 
 /*
@@ -628,109 +581,106 @@ enum selCmd {
  * enumerated types used to dispatch the spinbox widget command.
  */
 
-static CONST char *sbCmdNames[] = {
-    "bbox", "cget", "configure", "delete", "get", "icursor", "identify",
-    "index", "insert", "invoke", "scan", "selection", "set",
-    "validate", "xview", (char *) NULL
-};
+static CONST char *sbCmdNames[] = { "bbox",   "cget",     "configure", "delete",
+                                    "get",    "icursor",  "identify",  "index",
+                                    "insert", "invoke",   "scan",      "selection",
+                                    "set",    "validate", "xview",     (char *)NULL };
 
 enum sbCmd {
-    SB_CMD_BBOX, SB_CMD_CGET, SB_CMD_CONFIGURE, SB_CMD_DELETE,
-    SB_CMD_GET, SB_CMD_ICURSOR, SB_CMD_IDENTIFY, SB_CMD_INDEX,
-    SB_CMD_INSERT, SB_CMD_INVOKE, SB_CMD_SCAN, SB_CMD_SELECTION,
-    SB_CMD_SET, SB_CMD_VALIDATE, SB_CMD_XVIEW
+    SB_CMD_BBOX,
+    SB_CMD_CGET,
+    SB_CMD_CONFIGURE,
+    SB_CMD_DELETE,
+    SB_CMD_GET,
+    SB_CMD_ICURSOR,
+    SB_CMD_IDENTIFY,
+    SB_CMD_INDEX,
+    SB_CMD_INSERT,
+    SB_CMD_INVOKE,
+    SB_CMD_SCAN,
+    SB_CMD_SELECTION,
+    SB_CMD_SET,
+    SB_CMD_VALIDATE,
+    SB_CMD_XVIEW
 };
 
-static CONST char *sbSelCmdNames[] = {
-    "adjust", "clear", "element", "from", "present", "range", "to",
-    (char *) NULL
-};
+static CONST char *sbSelCmdNames[] = { "adjust",  "clear", "element", "from",
+                                       "present", "range", "to",      (char *)NULL };
 
 enum sbselCmd {
-    SB_SEL_ADJUST, SB_SEL_CLEAR, SB_SEL_ELEMENT, SB_SEL_FROM,
-    SB_SEL_PRESENT, SB_SEL_RANGE, SB_SEL_TO
+    SB_SEL_ADJUST,
+    SB_SEL_CLEAR,
+    SB_SEL_ELEMENT,
+    SB_SEL_FROM,
+    SB_SEL_PRESENT,
+    SB_SEL_RANGE,
+    SB_SEL_TO
 };
 
 /*
  * Extra for selection of elements
  */
 
-static CONST char *selElementNames[] = {
-    "none", "buttondown", "buttonup", (char *) NULL, "entry"
-};
+static CONST char *selElementNames[] = { "none", "buttondown", "buttonup", (char *)NULL, "entry" };
 enum selelement {
-    SEL_NONE, SEL_BUTTONDOWN, SEL_BUTTONUP, SEL_NULL, SEL_ENTRY
+    SEL_NONE,
+    SEL_BUTTONDOWN,
+    SEL_BUTTONUP,
+    SEL_NULL,
+    SEL_ENTRY
 };
 
 /*
  * Flags for GetEntryIndex procedure:
  */
 
-#define ZERO_OK                 1
-#define LAST_PLUS_ONE_OK        2
+#define ZERO_OK 1
+#define LAST_PLUS_ONE_OK 2
 
 /*
  * Forward declarations for procedures defined later in this file:
  */
 
-static int              ConfigureEntry _ANSI_ARGS_((Tcl_Interp *interp,
-			    Entry *entryPtr, int objc,
-			    Tcl_Obj *CONST objv[], int flags));
-static void             DeleteChars _ANSI_ARGS_((Entry *entryPtr, int index,
-			    int count));
-static void             DestroyEntry _ANSI_ARGS_((char *memPtr));
-static void             DisplayEntry _ANSI_ARGS_((ClientData clientData));
-static void             EntryBlinkProc _ANSI_ARGS_((ClientData clientData));
-static void             EntryCmdDeletedProc _ANSI_ARGS_((
-			    ClientData clientData));
-static void             EntryComputeGeometry _ANSI_ARGS_((Entry *entryPtr));
-static void             EntryEventProc _ANSI_ARGS_((ClientData clientData,
-			    XEvent *eventPtr));
-static void             EntryFocusProc _ANSI_ARGS_ ((Entry *entryPtr,
-			    int gotFocus));
-static int              EntryFetchSelection _ANSI_ARGS_((ClientData clientData,
-			    int offset, char *buffer, int maxBytes));
-static void             EntryLostSelection _ANSI_ARGS_((
-			    ClientData clientData));
-static void             EventuallyRedraw _ANSI_ARGS_((Entry *entryPtr));
-static void             EntryScanTo _ANSI_ARGS_((Entry *entryPtr, int y));
-static void             EntrySetValue _ANSI_ARGS_((Entry *entryPtr,
-			    CONST char *value));
-static void             EntrySelectTo _ANSI_ARGS_((
-			    Entry *entryPtr, int index));
-static char *           EntryTextVarProc _ANSI_ARGS_((ClientData clientData,
-			    Tcl_Interp *interp, Tcl_Obj *name1,
-			    CONST char *name2, int flags));
-static void             EntryUpdateScrollbar _ANSI_ARGS_((Entry *entryPtr));
-static int              EntryValidateChange _ANSI_ARGS_((Entry *entryPtr,
-			    char *change, CONST char *new, int index,
-			    int type));
-static void             EntryValueChanged _ANSI_ARGS_((Entry *entryPtr,
-			    CONST char *newValue));
-static void             EntryVisibleRange _ANSI_ARGS_((Entry *entryPtr,
-			    double *firstPtr, double *lastPtr));
-static int              EntryWidgetObjCmd _ANSI_ARGS_((ClientData clientData,
-			    Tcl_Interp *interp, int objc,
-			    Tcl_Obj *CONST objv[]));
-static void             EntryWorldChanged _ANSI_ARGS_((
-			    ClientData instanceData));
-static int              GetEntryIndex _ANSI_ARGS_((Tcl_Interp *interp,
-			    Entry *entryPtr, Tcl_Obj *arg, int *indexPtr));
-static void             InsertChars _ANSI_ARGS_((Entry *entryPtr, int index,
-			    char *string));
+static int ConfigureEntry _ANSI_ARGS_((Tcl_Interp * interp, Entry *entryPtr, int objc,
+                                       Tcl_Obj *CONST objv[], int flags));
+static void DeleteChars _ANSI_ARGS_((Entry * entryPtr, int index, int count));
+static void DestroyEntry _ANSI_ARGS_((char *memPtr));
+static void DisplayEntry _ANSI_ARGS_((ClientData clientData));
+static void EntryBlinkProc _ANSI_ARGS_((ClientData clientData));
+static void EntryCmdDeletedProc _ANSI_ARGS_((ClientData clientData));
+static void EntryComputeGeometry _ANSI_ARGS_((Entry * entryPtr));
+static void EntryEventProc _ANSI_ARGS_((ClientData clientData, XEvent *eventPtr));
+static void EntryFocusProc _ANSI_ARGS_((Entry * entryPtr, int gotFocus));
+static int EntryFetchSelection _ANSI_ARGS_((ClientData clientData, int offset, char *buffer,
+                                            int maxBytes));
+static void EntryLostSelection _ANSI_ARGS_((ClientData clientData));
+static void EventuallyRedraw _ANSI_ARGS_((Entry * entryPtr));
+static void EntryScanTo _ANSI_ARGS_((Entry * entryPtr, int y));
+static void EntrySetValue _ANSI_ARGS_((Entry * entryPtr, CONST char *value));
+static void EntrySelectTo _ANSI_ARGS_((Entry * entryPtr, int index));
+static char *EntryTextVarProc _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp,
+                                           Tcl_Obj *name1, CONST char *name2, int flags));
+static void EntryUpdateScrollbar _ANSI_ARGS_((Entry * entryPtr));
+static int EntryValidateChange _ANSI_ARGS_((Entry * entryPtr, char *change, CONST char *new,
+                                            int index, int type));
+static void EntryValueChanged _ANSI_ARGS_((Entry * entryPtr, CONST char *newValue));
+static void EntryVisibleRange _ANSI_ARGS_((Entry * entryPtr, double *firstPtr, double *lastPtr));
+static int EntryWidgetObjCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                          Tcl_Obj *CONST objv[]));
+static void EntryWorldChanged _ANSI_ARGS_((ClientData instanceData));
+static int GetEntryIndex _ANSI_ARGS_((Tcl_Interp * interp, Entry *entryPtr, Tcl_Obj *arg,
+                                      int *indexPtr));
+static void InsertChars _ANSI_ARGS_((Entry * entryPtr, int index, char *string));
 
 /*
  * These forward declarations are the spinbox specific ones:
  */
 
-static int              SpinboxWidgetObjCmd _ANSI_ARGS_((ClientData clientData,
-			    Tcl_Interp *interp, int objc,
-			    Tcl_Obj *CONST objv[]));
-static int              GetSpinboxElement _ANSI_ARGS_((Spinbox *sbPtr,
-			    int x, int y));
-static int              SpinboxInvoke _ANSI_ARGS_((Tcl_Interp *interp,
-			    Spinbox *sbPtr, int element));
-static int              ComputeFormat _ANSI_ARGS_((Spinbox *sbPtr));
+static int SpinboxWidgetObjCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                            Tcl_Obj *CONST objv[]));
+static int GetSpinboxElement _ANSI_ARGS_((Spinbox * sbPtr, int x, int y));
+static int SpinboxInvoke _ANSI_ARGS_((Tcl_Interp * interp, Spinbox *sbPtr, int element));
+static int ComputeFormat _ANSI_ARGS_((Spinbox * sbPtr));
 
 /*
  * The structure below defines widget class behavior by means of procedures
@@ -738,10 +688,9 @@ static int              ComputeFormat _ANSI_ARGS_((Spinbox *sbPtr));
  */
 
 static Tk_ClassProcs entryClass = {
-    sizeof(Tk_ClassProcs),      /* size */
-    EntryWorldChanged,          /* worldChangedProc */
+    sizeof(Tk_ClassProcs), /* size */
+    EntryWorldChanged,     /* worldChangedProc */
 };
-
 
 /*
  *--------------------------------------------------------------
@@ -761,8 +710,7 @@ static Tk_ClassProcs entryClass = {
  *--------------------------------------------------------------
  */
 
-int
-Tk_EntryObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+int Tk_EntryObjCmd(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
     register Entry *entryPtr;
     Tk_OptionTable optionTable;
@@ -770,14 +718,14 @@ Tk_EntryObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CO
     char *tmp;
 
     if (objc < 2) {
-	Tcl_WrongNumArgs(interp, 1, objv, "pathName ?options?");
-	return TCL_ERROR;
+        Tcl_WrongNumArgs(interp, 1, objv, "pathName ?options?");
+        return TCL_ERROR;
     }
 
-    tkwin = Tk_CreateWindowFromPath(interp, Tk_MainWindow(interp),
-	    Tcl_GetString(objv[1]), (char *) NULL);
+    tkwin = Tk_CreateWindowFromPath(interp, Tk_MainWindow(interp), Tcl_GetString(objv[1]),
+                                    (char *)NULL);
     if (tkwin == NULL) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
 
     /*
@@ -794,56 +742,54 @@ Tk_EntryObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CO
      * data must be initialized as memset covers the rest.
      */
 
-    entryPtr                    = (Entry *) ckalloc(sizeof(Entry));
-    memset((VOID *) entryPtr, 0, sizeof(Entry));
+    entryPtr = (Entry *)ckalloc(sizeof(Entry));
+    memset((VOID *)entryPtr, 0, sizeof(Entry));
 
-    entryPtr->tkwin             = tkwin;
-    entryPtr->display           = Tk_Display(tkwin);
-    entryPtr->interp            = interp;
-    entryPtr->widgetCmd         = Tcl_CreateObjCommand(interp,
-	    Tk_PathName(entryPtr->tkwin), EntryWidgetObjCmd,
-	    (ClientData) entryPtr, EntryCmdDeletedProc);
-    entryPtr->optionTable       = optionTable;
-    entryPtr->type              = TK_ENTRY;
-    tmp                         = (char *) ckalloc(1);
-    tmp[0]                      = '\0';
-    entryPtr->string            = tmp;
-    entryPtr->selectFirst       = -1;
-    entryPtr->selectLast        = -1;
+    entryPtr->tkwin = tkwin;
+    entryPtr->display = Tk_Display(tkwin);
+    entryPtr->interp = interp;
+    entryPtr->widgetCmd =
+        Tcl_CreateObjCommand(interp, Tk_PathName(entryPtr->tkwin), EntryWidgetObjCmd,
+                             (ClientData)entryPtr, EntryCmdDeletedProc);
+    entryPtr->optionTable = optionTable;
+    entryPtr->type = TK_ENTRY;
+    tmp = (char *)ckalloc(1);
+    tmp[0] = '\0';
+    entryPtr->string = tmp;
+    entryPtr->selectFirst = -1;
+    entryPtr->selectLast = -1;
 
-    entryPtr->cursor            = None;
-    entryPtr->exportSelection   = 1;
-    entryPtr->justify           = TK_JUSTIFY_LEFT;
-    entryPtr->relief            = TK_RELIEF_FLAT;
-    entryPtr->state             = STATE_NORMAL;
-    entryPtr->displayString     = entryPtr->string;
-    entryPtr->inset             = XPAD;
-    entryPtr->textGC            = None;
-    entryPtr->selTextGC         = None;
-    entryPtr->highlightGC       = None;
-    entryPtr->avgWidth          = 1;
-    entryPtr->validate          = VALIDATE_NONE;
+    entryPtr->cursor = None;
+    entryPtr->exportSelection = 1;
+    entryPtr->justify = TK_JUSTIFY_LEFT;
+    entryPtr->relief = TK_RELIEF_FLAT;
+    entryPtr->state = STATE_NORMAL;
+    entryPtr->displayString = entryPtr->string;
+    entryPtr->inset = XPAD;
+    entryPtr->textGC = None;
+    entryPtr->selTextGC = None;
+    entryPtr->highlightGC = None;
+    entryPtr->avgWidth = 1;
+    entryPtr->validate = VALIDATE_NONE;
 
     /*
      * Keep a hold of the associated tkwin until we destroy the listbox,
      * otherwise Tk might free it while we still need it.
      */
 
-    Tcl_Preserve((ClientData) entryPtr->tkwin);
+    Tcl_Preserve((ClientData)entryPtr->tkwin);
 
     Tk_SetClass(entryPtr->tkwin, "Entry");
-    Tk_SetClassProcs(entryPtr->tkwin, &entryClass, (ClientData) entryPtr);
-    Tk_CreateEventHandler(entryPtr->tkwin,
-	    ExposureMask|StructureNotifyMask|FocusChangeMask,
-	    EntryEventProc, (ClientData) entryPtr);
-    Tk_CreateSelHandler(entryPtr->tkwin, XA_PRIMARY, XA_STRING,
-	    EntryFetchSelection, (ClientData) entryPtr, XA_STRING);
+    Tk_SetClassProcs(entryPtr->tkwin, &entryClass, (ClientData)entryPtr);
+    Tk_CreateEventHandler(entryPtr->tkwin, ExposureMask | StructureNotifyMask | FocusChangeMask,
+                          EntryEventProc, (ClientData)entryPtr);
+    Tk_CreateSelHandler(entryPtr->tkwin, XA_PRIMARY, XA_STRING, EntryFetchSelection,
+                        (ClientData)entryPtr, XA_STRING);
 
-    if ((Tk_InitOptions(interp, (char *) entryPtr, optionTable, tkwin)
-	    != TCL_OK) ||
-	    (ConfigureEntry(interp, entryPtr, objc-2, objv+2, 0) != TCL_OK)) {
-	Tk_DestroyWindow(entryPtr->tkwin);
-	return TCL_ERROR;
+    if ((Tk_InitOptions(interp, (char *)entryPtr, optionTable, tkwin) != TCL_OK) ||
+        (ConfigureEntry(interp, entryPtr, objc - 2, objv + 2, 0) != TCL_OK)) {
+        Tk_DestroyWindow(entryPtr->tkwin);
+        return TCL_ERROR;
     }
 
     Tcl_SetResult(interp, Tk_PathName(entryPtr->tkwin), TCL_STATIC);
@@ -868,16 +814,16 @@ Tk_EntryObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CO
  *--------------------------------------------------------------
  */
 
-static int
-EntryWidgetObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+static int EntryWidgetObjCmd(ClientData clientData, Tcl_Interp *interp, int objc,
+                             Tcl_Obj *CONST objv[])
 {
-    Entry *entryPtr = (Entry *) clientData;
+    Entry *entryPtr = (Entry *)clientData;
     int cmdIndex, selIndex, result;
     Tcl_Obj *objPtr;
 
     if (objc < 2) {
-	Tcl_WrongNumArgs(interp, 1, objv, "option ?arg arg ...?");
-	return TCL_ERROR;
+        Tcl_WrongNumArgs(interp, 1, objv, "option ?arg arg ...?");
+        return TCL_ERROR;
     }
 
     /*
@@ -885,404 +831,375 @@ EntryWidgetObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj 
      * the list of valid command names.
      */
 
-    result = Tcl_GetIndexFromObj(interp, objv[1], entryCmdNames,
-	    "option", 0, &cmdIndex);
+    result = Tcl_GetIndexFromObj(interp, objv[1], entryCmdNames, "option", 0, &cmdIndex);
     if (result != TCL_OK) {
-	return result;
+        return result;
     }
 
-    Tcl_Preserve((ClientData) entryPtr);
-    switch ((enum entryCmd) cmdIndex) {
-	case COMMAND_BBOX: {
-	    int index, x, y, width, height;
+    Tcl_Preserve((ClientData)entryPtr);
+    switch ((enum entryCmd)cmdIndex) {
+    case COMMAND_BBOX: {
+        int index, x, y, width, height;
 
-	    if (objc != 3) {
-		Tcl_WrongNumArgs(interp, 2, objv, "index");
-		goto error;
-	    }
-	    if (GetEntryIndex(interp, entryPtr, objv[2],
-		    &index) != TCL_OK) {
-		goto error;
-	    }
-	    if ((index == entryPtr->numChars) && (index > 0)) {
-		index--;
-	    }
-	    Tk_CharBbox(entryPtr->textLayout, index, &x, &y,
-		    &width, &height);
-	    Tcl_IntResults(interp, 4, 0,
-                    x + entryPtr->layoutX,
-		    y + entryPtr->layoutY, width, height);
-	    break;
-	}
+        if (objc != 3) {
+            Tcl_WrongNumArgs(interp, 2, objv, "index");
+            goto error;
+        }
+        if (GetEntryIndex(interp, entryPtr, objv[2], &index) != TCL_OK) {
+            goto error;
+        }
+        if ((index == entryPtr->numChars) && (index > 0)) {
+            index--;
+        }
+        Tk_CharBbox(entryPtr->textLayout, index, &x, &y, &width, &height);
+        Tcl_IntResults(interp, 4, 0, x + entryPtr->layoutX, y + entryPtr->layoutY, width, height);
+        break;
+    }
 
-	case COMMAND_CGET: {
-	    if (objc != 3) {
-		Tcl_WrongNumArgs(interp, 2, objv, "option");
-		goto error;
-	    }
+    case COMMAND_CGET: {
+        if (objc != 3) {
+            Tcl_WrongNumArgs(interp, 2, objv, "option");
+            goto error;
+        }
 
-	    objPtr = Tk_GetOptionValue(interp, (char *) entryPtr,
-		    entryPtr->optionTable, objv[2], entryPtr->tkwin);
-	    if (objPtr == NULL) {
-		 goto error;
-	    } else {
-		Tcl_SetObjResult(interp, objPtr);
-	    }
-	    break;
-	}
+        objPtr = Tk_GetOptionValue(interp, (char *)entryPtr, entryPtr->optionTable, objv[2],
+                                   entryPtr->tkwin);
+        if (objPtr == NULL) {
+            goto error;
+        } else {
+            Tcl_SetObjResult(interp, objPtr);
+        }
+        break;
+    }
 
-	case COMMAND_CONFIGURE: {
-	    if (objc <= 3) {
-		objPtr = Tk_GetOptionInfo(interp, (char *) entryPtr,
-			entryPtr->optionTable,
-			(objc == 3) ? objv[2] : (Tcl_Obj *) NULL,
-			entryPtr->tkwin);
-		if (objPtr == NULL) {
-		    goto error;
-		} else {
-		    Tcl_SetObjResult(interp, objPtr);
-		}
-	    } else {
-		result = ConfigureEntry(interp, entryPtr, objc-2, objv+2, 0);
-	    }
-	    break;
-	}
+    case COMMAND_CONFIGURE: {
+        if (objc <= 3) {
+            objPtr = Tk_GetOptionInfo(interp, (char *)entryPtr, entryPtr->optionTable,
+                                      (objc == 3) ? objv[2] : (Tcl_Obj *)NULL, entryPtr->tkwin);
+            if (objPtr == NULL) {
+                goto error;
+            } else {
+                Tcl_SetObjResult(interp, objPtr);
+            }
+        } else {
+            result = ConfigureEntry(interp, entryPtr, objc - 2, objv + 2, 0);
+        }
+        break;
+    }
 
-	case COMMAND_DELETE: {
-	    int first, last;
+    case COMMAND_DELETE: {
+        int first, last;
 
-	    if ((objc < 3) || (objc > 4)) {
-		Tcl_WrongNumArgs(interp, 2, objv, "firstIndex ?lastIndex?");
-		goto error;
-	    }
-	    if (GetEntryIndex(interp, entryPtr, objv[2],
-		    &first) != TCL_OK) {
-		goto error;
-	    }
-	    if (objc == 3) {
-		last = first + 1;
-	    } else {
-		if (GetEntryIndex(interp, entryPtr, objv[3],
-			&last) != TCL_OK) {
-		    goto error;
-		}
-	    }
-	    if ((last >= first) && (entryPtr->state == STATE_NORMAL)) {
-		DeleteChars(entryPtr, first, last - first);
-	    }
-	    break;
-	}
+        if ((objc < 3) || (objc > 4)) {
+            Tcl_WrongNumArgs(interp, 2, objv, "firstIndex ?lastIndex?");
+            goto error;
+        }
+        if (GetEntryIndex(interp, entryPtr, objv[2], &first) != TCL_OK) {
+            goto error;
+        }
+        if (objc == 3) {
+            last = first + 1;
+        } else {
+            if (GetEntryIndex(interp, entryPtr, objv[3], &last) != TCL_OK) {
+                goto error;
+            }
+        }
+        if ((last >= first) && (entryPtr->state == STATE_NORMAL)) {
+            DeleteChars(entryPtr, first, last - first);
+        }
+        break;
+    }
 
-	case COMMAND_GET: {
-	    if (objc != 2) {
-		Tcl_WrongNumArgs(interp, 2, objv, (char *) NULL);
-		goto error;
-	    }
-	    Tcl_SetStringObj(Tcl_GetObjResult(interp), entryPtr->string, -1);
-	    break;
-	}
+    case COMMAND_GET: {
+        if (objc != 2) {
+            Tcl_WrongNumArgs(interp, 2, objv, (char *)NULL);
+            goto error;
+        }
+        Tcl_SetStringObj(Tcl_GetObjResult(interp), entryPtr->string, -1);
+        break;
+    }
 
-	case COMMAND_ICURSOR: {
-	    if (objc != 3) {
-		Tcl_WrongNumArgs(interp, 2, objv, "pos");
-		goto error;
-	    }
-	    if (GetEntryIndex(interp, entryPtr, objv[2],
-		    &entryPtr->insertPos) != TCL_OK) {
-		goto error;
-	    }
-	    EventuallyRedraw(entryPtr);
-	    break;
-	}
+    case COMMAND_ICURSOR: {
+        if (objc != 3) {
+            Tcl_WrongNumArgs(interp, 2, objv, "pos");
+            goto error;
+        }
+        if (GetEntryIndex(interp, entryPtr, objv[2], &entryPtr->insertPos) != TCL_OK) {
+            goto error;
+        }
+        EventuallyRedraw(entryPtr);
+        break;
+    }
 
-	case COMMAND_INDEX: {
-	    int index;
+    case COMMAND_INDEX: {
+        int index;
 
-	    if (objc != 3) {
-		Tcl_WrongNumArgs(interp, 2, objv, "string");
-		goto error;
-	    }
-	    if (GetEntryIndex(interp, entryPtr, objv[2],
-		    &index) != TCL_OK) {
-		goto error;
-	    }
-	    Tcl_SetObjResult(interp, Tcl_NewIntObj(index));
-	    break;
-	}
+        if (objc != 3) {
+            Tcl_WrongNumArgs(interp, 2, objv, "string");
+            goto error;
+        }
+        if (GetEntryIndex(interp, entryPtr, objv[2], &index) != TCL_OK) {
+            goto error;
+        }
+        Tcl_SetObjResult(interp, Tcl_NewIntObj(index));
+        break;
+    }
 
-	case COMMAND_INSERT: {
-	    int index;
+    case COMMAND_INSERT: {
+        int index;
 
-	    if (objc != 4) {
-		Tcl_WrongNumArgs(interp, 2, objv, "index text");
-		goto error;
-	    }
-	    if (GetEntryIndex(interp, entryPtr, objv[2],
-		    &index) != TCL_OK) {
-		goto error;
-	    }
-	    if (entryPtr->state == STATE_NORMAL) {
-		InsertChars(entryPtr, index, Tcl_GetString(objv[3]));
-	    }
-	    break;
-	}
+        if (objc != 4) {
+            Tcl_WrongNumArgs(interp, 2, objv, "index text");
+            goto error;
+        }
+        if (GetEntryIndex(interp, entryPtr, objv[2], &index) != TCL_OK) {
+            goto error;
+        }
+        if (entryPtr->state == STATE_NORMAL) {
+            InsertChars(entryPtr, index, Tcl_GetString(objv[3]));
+        }
+        break;
+    }
 
-	case COMMAND_SCAN: {
-	    int x;
-	    char *minorCmd;
+    case COMMAND_SCAN: {
+        int x;
+        char *minorCmd;
 
-	    if (objc != 4) {
-		Tcl_WrongNumArgs(interp, 2, objv, "mark|dragto x");
-		goto error;
-	    }
-	    if (Tcl_GetIntFromObj(interp, objv[3], &x) != TCL_OK) {
-		goto error;
-	    }
+        if (objc != 4) {
+            Tcl_WrongNumArgs(interp, 2, objv, "mark|dragto x");
+            goto error;
+        }
+        if (Tcl_GetIntFromObj(interp, objv[3], &x) != TCL_OK) {
+            goto error;
+        }
 
-	    minorCmd = Tcl_GetString(objv[2]);
-	    if (minorCmd[0] == 'm'
-		    && (strncmp(minorCmd, "mark", strlen(minorCmd)) == 0)) {
-		entryPtr->scanMarkX = x;
-		entryPtr->scanMarkIndex = entryPtr->leftIndex;
-	    } else if ((minorCmd[0] == 'd')
-		&& (strncmp(minorCmd, "dragto", strlen(minorCmd)) == 0)) {
-		EntryScanTo(entryPtr, x);
-	    } else {
-		Tcl_AppendResult(interp, "bad scan option \"",
-			Tcl_GetString(objv[2]), "\": must be mark or dragto",
-			(char *) NULL);
-		goto error;
-	    }
-	    break;
-	}
+        minorCmd = Tcl_GetString(objv[2]);
+        if (minorCmd[0] == 'm' && (strncmp(minorCmd, "mark", strlen(minorCmd)) == 0)) {
+            entryPtr->scanMarkX = x;
+            entryPtr->scanMarkIndex = entryPtr->leftIndex;
+        } else if ((minorCmd[0] == 'd') && (strncmp(minorCmd, "dragto", strlen(minorCmd)) == 0)) {
+            EntryScanTo(entryPtr, x);
+        } else {
+            Tcl_AppendResult(interp, "bad scan option \"", Tcl_GetString(objv[2]),
+                             "\": must be mark or dragto", (char *)NULL);
+            goto error;
+        }
+        break;
+    }
 
-	case COMMAND_SELECTION: {
-	    int index, index2;
+    case COMMAND_SELECTION: {
+        int index, index2;
 
-	    if (objc < 3) {
-		Tcl_WrongNumArgs(interp, 2, objv, "option ?index?");
-		goto error;
-	    }
+        if (objc < 3) {
+            Tcl_WrongNumArgs(interp, 2, objv, "option ?index?");
+            goto error;
+        }
 
-	    /*
+        /*
 	     * Parse the selection sub-command, using the command
 	     * table "selCmdNames" defined above.
 	     */
 
-	    result = Tcl_GetIndexFromObj(interp, objv[2], selCmdNames,
-		    "selection option", 0, &selIndex);
-	    if (result != TCL_OK) {
-		goto error;
-	    }
+        result =
+            Tcl_GetIndexFromObj(interp, objv[2], selCmdNames, "selection option", 0, &selIndex);
+        if (result != TCL_OK) {
+            goto error;
+        }
 
-	    /*
+        /*
 	     * Disabled entries don't allow the selection to be modified,
 	     * but 'selection present' must return a boolean.
 	     */
 
-	    if ((entryPtr->state == STATE_DISABLED)
-		    && (selIndex != SELECTION_PRESENT)) {
-		goto done;
-	    }
+        if ((entryPtr->state == STATE_DISABLED) && (selIndex != SELECTION_PRESENT)) {
+            goto done;
+        }
 
-	    switch (selIndex) {
-		case SELECTION_ADJUST: {
-		    if (objc != 4) {
-			Tcl_WrongNumArgs(interp, 3, objv, "index");
-			goto error;
-		    }
-		    if (GetEntryIndex(interp, entryPtr,
-			    objv[3], &index) != TCL_OK) {
-			goto error;
-		    }
-		    if (entryPtr->selectFirst >= 0) {
-			int half1, half2;
+        switch (selIndex) {
+        case SELECTION_ADJUST: {
+            if (objc != 4) {
+                Tcl_WrongNumArgs(interp, 3, objv, "index");
+                goto error;
+            }
+            if (GetEntryIndex(interp, entryPtr, objv[3], &index) != TCL_OK) {
+                goto error;
+            }
+            if (entryPtr->selectFirst >= 0) {
+                int half1, half2;
 
-			half1 = (entryPtr->selectFirst
-				+ entryPtr->selectLast)/2;
-			half2 = (entryPtr->selectFirst
-				+ entryPtr->selectLast + 1)/2;
-			if (index < half1) {
-			    entryPtr->selectAnchor = entryPtr->selectLast;
-			} else if (index > half2) {
-			    entryPtr->selectAnchor = entryPtr->selectFirst;
-			} else {
-			  /*
+                half1 = (entryPtr->selectFirst + entryPtr->selectLast) / 2;
+                half2 = (entryPtr->selectFirst + entryPtr->selectLast + 1) / 2;
+                if (index < half1) {
+                    entryPtr->selectAnchor = entryPtr->selectLast;
+                } else if (index > half2) {
+                    entryPtr->selectAnchor = entryPtr->selectFirst;
+                } else {
+                    /*
 			   * We're at about the halfway point in the
 			   * selection; just keep the existing anchor.
 			   */
-			}
-		    }
-		    EntrySelectTo(entryPtr, index);
-		    break;
-		}
+                }
+            }
+            EntrySelectTo(entryPtr, index);
+            break;
+        }
 
-		case SELECTION_CLEAR: {
-		    if (objc != 3) {
-			Tcl_WrongNumArgs(interp, 3, objv, (char *) NULL);
-			goto error;
-		    }
-		    if (entryPtr->selectFirst >= 0) {
-			entryPtr->selectFirst = -1;
-			entryPtr->selectLast = -1;
-			EventuallyRedraw(entryPtr);
-		    }
-		    goto done;
-		}
+        case SELECTION_CLEAR: {
+            if (objc != 3) {
+                Tcl_WrongNumArgs(interp, 3, objv, (char *)NULL);
+                goto error;
+            }
+            if (entryPtr->selectFirst >= 0) {
+                entryPtr->selectFirst = -1;
+                entryPtr->selectLast = -1;
+                EventuallyRedraw(entryPtr);
+            }
+            goto done;
+        }
 
-		case SELECTION_FROM: {
-		    if (objc != 4) {
-			Tcl_WrongNumArgs(interp, 3, objv, "index");
-			goto error;
-		    }
-		    if (GetEntryIndex(interp, entryPtr,
-			    objv[3], &index) != TCL_OK) {
-			goto error;
-		    }
-		    entryPtr->selectAnchor = index;
-		    break;
-		}
+        case SELECTION_FROM: {
+            if (objc != 4) {
+                Tcl_WrongNumArgs(interp, 3, objv, "index");
+                goto error;
+            }
+            if (GetEntryIndex(interp, entryPtr, objv[3], &index) != TCL_OK) {
+                goto error;
+            }
+            entryPtr->selectAnchor = index;
+            break;
+        }
 
-		case SELECTION_PRESENT: {
-		    if (objc != 3) {
-			Tcl_WrongNumArgs(interp, 3, objv, (char *) NULL);
-			goto error;
-		    }
-		    Tcl_SetObjResult(interp,
-			    Tcl_NewBooleanObj((entryPtr->selectFirst >= 0)));
-		    goto done;
-		}
+        case SELECTION_PRESENT: {
+            if (objc != 3) {
+                Tcl_WrongNumArgs(interp, 3, objv, (char *)NULL);
+                goto error;
+            }
+            Tcl_SetObjResult(interp, Tcl_NewBooleanObj((entryPtr->selectFirst >= 0)));
+            goto done;
+        }
 
-		case SELECTION_RANGE: {
-		    if (objc != 5) {
-			Tcl_WrongNumArgs(interp, 3, objv, "start end");
-			goto error;
-		    }
-		    if (GetEntryIndex(interp, entryPtr,
-			    objv[3], &index) != TCL_OK) {
-			goto error;
-		    }
-		    if (GetEntryIndex(interp, entryPtr,
-			    objv[4],& index2) != TCL_OK) {
-			goto error;
-		    }
-		    if (index >= index2) {
-			entryPtr->selectFirst = -1;
-			entryPtr->selectLast = -1;
-		    } else {
-			entryPtr->selectFirst = index;
-			entryPtr->selectLast = index2;
-		    }
-		    if (!(entryPtr->flags & GOT_SELECTION)
-			    && (entryPtr->exportSelection)) {
-			Tk_OwnSelection(entryPtr->tkwin, XA_PRIMARY,
-				EntryLostSelection, (ClientData) entryPtr);
-			entryPtr->flags |= GOT_SELECTION;
-		    }
-		    EventuallyRedraw(entryPtr);
-		    break;
-		}
+        case SELECTION_RANGE: {
+            if (objc != 5) {
+                Tcl_WrongNumArgs(interp, 3, objv, "start end");
+                goto error;
+            }
+            if (GetEntryIndex(interp, entryPtr, objv[3], &index) != TCL_OK) {
+                goto error;
+            }
+            if (GetEntryIndex(interp, entryPtr, objv[4], &index2) != TCL_OK) {
+                goto error;
+            }
+            if (index >= index2) {
+                entryPtr->selectFirst = -1;
+                entryPtr->selectLast = -1;
+            } else {
+                entryPtr->selectFirst = index;
+                entryPtr->selectLast = index2;
+            }
+            if (!(entryPtr->flags & GOT_SELECTION) && (entryPtr->exportSelection)) {
+                Tk_OwnSelection(entryPtr->tkwin, XA_PRIMARY, EntryLostSelection,
+                                (ClientData)entryPtr);
+                entryPtr->flags |= GOT_SELECTION;
+            }
+            EventuallyRedraw(entryPtr);
+            break;
+        }
 
-		case SELECTION_TO: {
-		    if (objc != 4) {
-			Tcl_WrongNumArgs(interp, 3, objv, "index");
-			goto error;
-		    }
-		    if (GetEntryIndex(interp, entryPtr,
-			    objv[3], &index) != TCL_OK) {
-			goto error;
-		    }
-		    EntrySelectTo(entryPtr, index);
-		    break;
-		}
-	    }
-	    break;
-	}
-
-	case COMMAND_VALIDATE: {
-	    int code;
-
-	    if (objc != 2) {
-		Tcl_WrongNumArgs(interp, 2, objv, (char *) NULL);
-		goto error;
-	    }
-	    selIndex = entryPtr->validate;
-	    entryPtr->validate = VALIDATE_ALL;
-	    code = EntryValidateChange(entryPtr, (char *) NULL,
-				       entryPtr->string, -1, VALIDATE_FORCED);
-	    if (entryPtr->validate != VALIDATE_NONE) {
-		entryPtr->validate = selIndex;
-	    }
-	    Tcl_SetObjResult(interp, Tcl_NewBooleanObj((code == TCL_OK)));
-	    break;
-	}
-
-	case COMMAND_XVIEW: {
-	    int index;
-
-	    if (objc == 2) {
-		double first, last;
-
-		EntryVisibleRange(entryPtr, &first, &last);
-		Tcl_DoubleResults(interp,2,0,first, last);
-		goto done;
-	    } else if (objc == 3) {
-		if (GetEntryIndex(interp, entryPtr, objv[2],
-			&index) != TCL_OK) {
-		    goto error;
-		}
-	    } else {
-		double fraction;
-		int count;
-
-		index = entryPtr->leftIndex;
-		switch (Tk_GetScrollInfoObj(interp, objc, objv, &fraction,
-			&count)) {
-		    case TK_SCROLL_ERROR: {
-			goto error;
-		    }
-		    case TK_SCROLL_MOVETO: {
-			index = (int) ((fraction * entryPtr->numChars) + 0.5);
-			break;
-		    }
-		    case TK_SCROLL_PAGES: {
-			int charsPerPage;
-
-			charsPerPage = ((Tk_Width(entryPtr->tkwin)
-				- 2 * entryPtr->inset)
-				/ entryPtr->avgWidth) - 2;
-			if (charsPerPage < 1) {
-			    charsPerPage = 1;
-			}
-			index += count * charsPerPage;
-			break;
-		    }
-		    case TK_SCROLL_UNITS: {
-			index += count;
-			break;
-		    }
-		}
-	    }
-	    if (index >= entryPtr->numChars) {
-		index = entryPtr->numChars - 1;
-	    }
-	    if (index < 0) {
-		index = 0;
-	    }
-	    entryPtr->leftIndex = index;
-	    entryPtr->flags |= UPDATE_SCROLLBAR;
-	    EntryComputeGeometry(entryPtr);
-	    EventuallyRedraw(entryPtr);
-	    break;
-	}
+        case SELECTION_TO: {
+            if (objc != 4) {
+                Tcl_WrongNumArgs(interp, 3, objv, "index");
+                goto error;
+            }
+            if (GetEntryIndex(interp, entryPtr, objv[3], &index) != TCL_OK) {
+                goto error;
+            }
+            EntrySelectTo(entryPtr, index);
+            break;
+        }
+        }
+        break;
     }
 
-    done:
-    Tcl_Release((ClientData) entryPtr);
+    case COMMAND_VALIDATE: {
+        int code;
+
+        if (objc != 2) {
+            Tcl_WrongNumArgs(interp, 2, objv, (char *)NULL);
+            goto error;
+        }
+        selIndex = entryPtr->validate;
+        entryPtr->validate = VALIDATE_ALL;
+        code = EntryValidateChange(entryPtr, (char *)NULL, entryPtr->string, -1, VALIDATE_FORCED);
+        if (entryPtr->validate != VALIDATE_NONE) {
+            entryPtr->validate = selIndex;
+        }
+        Tcl_SetObjResult(interp, Tcl_NewBooleanObj((code == TCL_OK)));
+        break;
+    }
+
+    case COMMAND_XVIEW: {
+        int index;
+
+        if (objc == 2) {
+            double first, last;
+
+            EntryVisibleRange(entryPtr, &first, &last);
+            Tcl_DoubleResults(interp, 2, 0, first, last);
+            goto done;
+        } else if (objc == 3) {
+            if (GetEntryIndex(interp, entryPtr, objv[2], &index) != TCL_OK) {
+                goto error;
+            }
+        } else {
+            double fraction;
+            int count;
+
+            index = entryPtr->leftIndex;
+            switch (Tk_GetScrollInfoObj(interp, objc, objv, &fraction, &count)) {
+            case TK_SCROLL_ERROR: {
+                goto error;
+            }
+            case TK_SCROLL_MOVETO: {
+                index = (int)((fraction * entryPtr->numChars) + 0.5);
+                break;
+            }
+            case TK_SCROLL_PAGES: {
+                int charsPerPage;
+
+                charsPerPage =
+                    ((Tk_Width(entryPtr->tkwin) - 2 * entryPtr->inset) / entryPtr->avgWidth) - 2;
+                if (charsPerPage < 1) {
+                    charsPerPage = 1;
+                }
+                index += count * charsPerPage;
+                break;
+            }
+            case TK_SCROLL_UNITS: {
+                index += count;
+                break;
+            }
+            }
+        }
+        if (index >= entryPtr->numChars) {
+            index = entryPtr->numChars - 1;
+        }
+        if (index < 0) {
+            index = 0;
+        }
+        entryPtr->leftIndex = index;
+        entryPtr->flags |= UPDATE_SCROLLBAR;
+        EntryComputeGeometry(entryPtr);
+        EventuallyRedraw(entryPtr);
+        break;
+    }
+    }
+
+done:
+    Tcl_Release((ClientData)entryPtr);
     return result;
 
-    error:
-    Tcl_Release((ClientData) entryPtr);
+error:
+    Tcl_Release((ClientData)entryPtr);
     return TCL_ERROR;
 }
 
@@ -1304,10 +1221,9 @@ EntryWidgetObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj 
  *----------------------------------------------------------------------
  */
 
-static void
-DestroyEntry(char * memPtr)
+static void DestroyEntry(char *memPtr)
 {
-    Entry *entryPtr = (Entry *) memPtr;
+    Entry *entryPtr = (Entry *)memPtr;
 
     /*
      * Free up all the stuff that requires special handling, then
@@ -1317,39 +1233,38 @@ DestroyEntry(char * memPtr)
 
     ckfree((char *)entryPtr->string);
     if (entryPtr->textVarName != NULL) {
-	Lang_UntraceVar(entryPtr->interp, entryPtr->textVarName,
-		TCL_GLOBAL_ONLY|TCL_TRACE_WRITES|TCL_TRACE_UNSETS,
-		EntryTextVarProc, (ClientData) entryPtr);
-	entryPtr->flags &= ~ENTRY_VAR_TRACED;
+        Lang_UntraceVar(entryPtr->interp, entryPtr->textVarName,
+                        TCL_GLOBAL_ONLY | TCL_TRACE_WRITES | TCL_TRACE_UNSETS, EntryTextVarProc,
+                        (ClientData)entryPtr);
+        entryPtr->flags &= ~ENTRY_VAR_TRACED;
     }
     if (entryPtr->textGC != None) {
-	Tk_FreeGC(entryPtr->display, entryPtr->textGC);
+        Tk_FreeGC(entryPtr->display, entryPtr->textGC);
     }
     if (entryPtr->selTextGC != None) {
-	Tk_FreeGC(entryPtr->display, entryPtr->selTextGC);
+        Tk_FreeGC(entryPtr->display, entryPtr->selTextGC);
     }
     Tcl_DeleteTimerHandler(entryPtr->insertBlinkHandler);
     if (entryPtr->displayString != entryPtr->string) {
-	ckfree((char *)entryPtr->displayString);
+        ckfree((char *)entryPtr->displayString);
     }
     if (entryPtr->type == TK_SPINBOX) {
-	Spinbox *sbPtr = (Spinbox *) entryPtr;
+        Spinbox *sbPtr = (Spinbox *)entryPtr;
 
-	if (sbPtr->listObj != NULL) {
-	    Tcl_DecrRefCount(sbPtr->listObj);
-	    sbPtr->listObj = NULL;
-	}
-	if (sbPtr->formatBuf) {
-	    ckfree(sbPtr->formatBuf);
-	}
+        if (sbPtr->listObj != NULL) {
+            Tcl_DecrRefCount(sbPtr->listObj);
+            sbPtr->listObj = NULL;
+        }
+        if (sbPtr->formatBuf) {
+            ckfree(sbPtr->formatBuf);
+        }
     }
     Tk_FreeTextLayout(entryPtr->textLayout);
-    Tk_FreeConfigOptions((char *) entryPtr, entryPtr->optionTable,
-	    entryPtr->tkwin);
-    Tcl_Release((ClientData) entryPtr->tkwin);
+    Tk_FreeConfigOptions((char *)entryPtr, entryPtr->optionTable, entryPtr->tkwin);
+    Tcl_Release((ClientData)entryPtr->tkwin);
     entryPtr->tkwin = NULL;
 
-    ckfree((char *) entryPtr);
+    ckfree((char *)entryPtr);
 }
 
 /*
@@ -1373,205 +1288,193 @@ DestroyEntry(char * memPtr)
  *----------------------------------------------------------------------
  */
 
-static int
-ConfigureEntry(Tcl_Interp * interp, Entry * entryPtr, int objc, Tcl_Obj *CONST objv[], int flags)
+static int ConfigureEntry(Tcl_Interp *interp, Entry *entryPtr, int objc, Tcl_Obj *CONST objv[],
+                          int flags)
 {
     Tk_SavedOptions savedOptions;
     Tk_3DBorder border;
     Tcl_Obj *errorResult = NULL;
-    Spinbox *sbPtr = (Spinbox *) entryPtr;      /* Only used when this widget
+    Spinbox *sbPtr = (Spinbox *)entryPtr; /* Only used when this widget
 						 * is of type TK_SPINBOX */
-    char *oldValues = NULL;             /* lint initialization */
-    char *oldFormat = NULL;             /* lint initialization */
+    char *oldValues = NULL;               /* lint initialization */
+    char *oldFormat = NULL;               /* lint initialization */
     int error;
-    int oldExport = 0;                  /* lint initialization */
-    int valuesChanged = 0;              /* lint initialization */
-    double oldFrom = 0.0;               /* lint initialization */
-    double oldTo = 0.0;                 /* lint initialization */
+    int oldExport = 0;     /* lint initialization */
+    int valuesChanged = 0; /* lint initialization */
+    double oldFrom = 0.0;  /* lint initialization */
+    double oldTo = 0.0;    /* lint initialization */
 
     /*
      * Eliminate any existing trace on a variable monitored by the entry.
      */
 
-    if ((entryPtr->textVarName != NULL)
-	    && (entryPtr->flags & ENTRY_VAR_TRACED)) {
-	Lang_UntraceVar(interp, entryPtr->textVarName,
-		TCL_GLOBAL_ONLY|TCL_TRACE_WRITES|TCL_TRACE_UNSETS,
-		EntryTextVarProc, (ClientData) entryPtr);
-	entryPtr->flags &= ~ENTRY_VAR_TRACED;
+    if ((entryPtr->textVarName != NULL) && (entryPtr->flags & ENTRY_VAR_TRACED)) {
+        Lang_UntraceVar(interp, entryPtr->textVarName,
+                        TCL_GLOBAL_ONLY | TCL_TRACE_WRITES | TCL_TRACE_UNSETS, EntryTextVarProc,
+                        (ClientData)entryPtr);
+        entryPtr->flags &= ~ENTRY_VAR_TRACED;
     }
 
     /*
      * Store old values that we need to effect certain behavior if
      * they change value
      */
-    oldExport           = entryPtr->exportSelection;
+    oldExport = entryPtr->exportSelection;
     if (entryPtr->type == TK_SPINBOX) {
-	oldValues       = sbPtr->valueStr;
-	oldFormat       = sbPtr->reqFormat;
-	oldFrom         = sbPtr->fromValue;
-	oldTo           = sbPtr->toValue;
+        oldValues = sbPtr->valueStr;
+        oldFormat = sbPtr->reqFormat;
+        oldFrom = sbPtr->fromValue;
+        oldTo = sbPtr->toValue;
     }
 
     for (error = 0; error <= 1; error++) {
-	if (!error) {
-	    /*
+        if (!error) {
+            /*
 	     * First pass: set options to new values.
 	     */
 
-	    if (Tk_SetOptions(interp, (char *) entryPtr,
-		    entryPtr->optionTable, objc, objv,
-		    entryPtr->tkwin, &savedOptions, (int *) NULL) != TCL_OK) {
-		continue;
-	    }
-	} else {
-	    /*
+            if (Tk_SetOptions(interp, (char *)entryPtr, entryPtr->optionTable, objc, objv,
+                              entryPtr->tkwin, &savedOptions, (int *)NULL) != TCL_OK) {
+                continue;
+            }
+        } else {
+            /*
 	     * Second pass: restore options to old values.
 	     */
 
-	    errorResult = Tcl_GetObjResult(interp);
-	    Tcl_IncrRefCount(errorResult);
-	    Tk_RestoreSavedOptions(&savedOptions);
-	}
+            errorResult = Tcl_GetObjResult(interp);
+            Tcl_IncrRefCount(errorResult);
+            Tk_RestoreSavedOptions(&savedOptions);
+        }
 
-	/*
+        /*
 	 * A few other options also need special processing, such as parsing
 	 * the geometry and setting the background from a 3-D border.
 	 */
 
-	if ((entryPtr->state == STATE_DISABLED) &&
-		(entryPtr->disabledBorder != NULL)) {
-	    border = entryPtr->disabledBorder;
-	} else if ((entryPtr->state == STATE_READONLY) &&
-		(entryPtr->readonlyBorder != NULL)) {
-	    border = entryPtr->readonlyBorder;
-	} else {
-	    border = entryPtr->normalBorder;
-	}
-	Tk_SetBackgroundFromBorder(entryPtr->tkwin, border);
+        if ((entryPtr->state == STATE_DISABLED) && (entryPtr->disabledBorder != NULL)) {
+            border = entryPtr->disabledBorder;
+        } else if ((entryPtr->state == STATE_READONLY) && (entryPtr->readonlyBorder != NULL)) {
+            border = entryPtr->readonlyBorder;
+        } else {
+            border = entryPtr->normalBorder;
+        }
+        Tk_SetBackgroundFromBorder(entryPtr->tkwin, border);
 
-	if (entryPtr->insertWidth <= 0) {
-	    entryPtr->insertWidth = 2;
-	}
-	if (entryPtr->insertBorderWidth > entryPtr->insertWidth/2) {
-	    entryPtr->insertBorderWidth = entryPtr->insertWidth/2;
-	}
+        if (entryPtr->insertWidth <= 0) {
+            entryPtr->insertWidth = 2;
+        }
+        if (entryPtr->insertBorderWidth > entryPtr->insertWidth / 2) {
+            entryPtr->insertBorderWidth = entryPtr->insertWidth / 2;
+        }
 
-	if (entryPtr->type == TK_SPINBOX) {
-	    if (sbPtr->fromValue > sbPtr->toValue) {
-		Tcl_SetResult(interp,
-			"-to value must be greater than -from value",
-			TCL_VOLATILE);
-		continue;
-	    }
+        if (entryPtr->type == TK_SPINBOX) {
+            if (sbPtr->fromValue > sbPtr->toValue) {
+                Tcl_SetResult(interp, "-to value must be greater than -from value", TCL_VOLATILE);
+                continue;
+            }
 
-	    if (sbPtr->reqFormat && (oldFormat != sbPtr->reqFormat)) {
-		/*
+            if (sbPtr->reqFormat && (oldFormat != sbPtr->reqFormat)) {
+                /*
 		 * Make sure that the given format is somewhat correct, and
 		 * calculate the minimum space we'll need for the values as
 		 * strings.
 		 */
-		int min, max;
-		size_t formatLen, formatSpace = TCL_DOUBLE_SPACE;
-		char fbuf[4], *fmt = sbPtr->reqFormat;
+                int min, max;
+                size_t formatLen, formatSpace = TCL_DOUBLE_SPACE;
+                char fbuf[4], *fmt = sbPtr->reqFormat;
 
-		formatLen = strlen(fmt);
-		if ((fmt[0] != '%') || (fmt[formatLen-1] != 'f')) {
-		    badFormatOpt:
-		    Tcl_AppendResult(interp, "bad spinbox format specifier \"",
-			    sbPtr->reqFormat, "\"", (char *) NULL);
-		    continue;
-		}
-		if ((sscanf(fmt, "%%%d.%d%[f]", &min, &max, fbuf) == 3)
-			&& (max >= 0)) {
-		    formatSpace = min + max + 1;
-		} else if (((sscanf(fmt, "%%.%d%[f]", &min, fbuf) == 2)
-			|| (sscanf(fmt, "%%%d%[f]", &min, fbuf) == 2)
-			|| (sscanf(fmt, "%%%d.%[f]", &min, fbuf) == 2))
-			&& (min >= 0)) {
-		    formatSpace = min + 1;
-		} else {
-		    goto badFormatOpt;
-		}
-		if (formatSpace < TCL_DOUBLE_SPACE) {
-		    formatSpace = TCL_DOUBLE_SPACE;
-		}
-		sbPtr->formatBuf = ckrealloc(sbPtr->formatBuf, formatSpace);
-		/*
+                formatLen = strlen(fmt);
+                if ((fmt[0] != '%') || (fmt[formatLen - 1] != 'f')) {
+                badFormatOpt:
+                    Tcl_AppendResult(interp, "bad spinbox format specifier \"", sbPtr->reqFormat,
+                                     "\"", (char *)NULL);
+                    continue;
+                }
+                if ((sscanf(fmt, "%%%d.%d%[f]", &min, &max, fbuf) == 3) && (max >= 0)) {
+                    formatSpace = min + max + 1;
+                } else if (((sscanf(fmt, "%%.%d%[f]", &min, fbuf) == 2) ||
+                            (sscanf(fmt, "%%%d%[f]", &min, fbuf) == 2) ||
+                            (sscanf(fmt, "%%%d.%[f]", &min, fbuf) == 2)) &&
+                           (min >= 0)) {
+                    formatSpace = min + 1;
+                } else {
+                    goto badFormatOpt;
+                }
+                if (formatSpace < TCL_DOUBLE_SPACE) {
+                    formatSpace = TCL_DOUBLE_SPACE;
+                }
+                sbPtr->formatBuf = ckrealloc(sbPtr->formatBuf, formatSpace);
+                /*
 		 * We perturb the value of oldFrom to allow us to go into
 		 * the branch below that will reformat the displayed value.
 		 */
-		oldFrom = sbPtr->fromValue - 1;
-	    }
+                oldFrom = sbPtr->fromValue - 1;
+            }
 
-	    /*
+            /*
 	     * See if we have to rearrange our listObj data
 	     */
-	    if (oldValues != sbPtr->valueStr) {
-		if (sbPtr->listObj != NULL) {
-		    Tcl_DecrRefCount(sbPtr->listObj);
-		}
-		sbPtr->listObj = NULL;
-		if (sbPtr->valueStr != NULL) {
-		    Tcl_Obj *newObjPtr;
-		    int nelems;
+            if (oldValues != sbPtr->valueStr) {
+                if (sbPtr->listObj != NULL) {
+                    Tcl_DecrRefCount(sbPtr->listObj);
+                }
+                sbPtr->listObj = NULL;
+                if (sbPtr->valueStr != NULL) {
+                    Tcl_Obj *newObjPtr;
+                    int nelems;
 
-		    newObjPtr = Tcl_NewStringObj(sbPtr->valueStr, -1);
-		    if (Tcl_ListObjLength(interp, newObjPtr, &nelems)
-			    != TCL_OK) {
-			valuesChanged = -1;
-			continue;
-		    }
-		    sbPtr->listObj = newObjPtr;
-		    Tcl_IncrRefCount(sbPtr->listObj);
-		    sbPtr->nElements = nelems;
-		    sbPtr->eIndex = 0;
-		    valuesChanged++;
-		}
-	    }
-	}
+                    newObjPtr = Tcl_NewStringObj(sbPtr->valueStr, -1);
+                    if (Tcl_ListObjLength(interp, newObjPtr, &nelems) != TCL_OK) {
+                        valuesChanged = -1;
+                        continue;
+                    }
+                    sbPtr->listObj = newObjPtr;
+                    Tcl_IncrRefCount(sbPtr->listObj);
+                    sbPtr->nElements = nelems;
+                    sbPtr->eIndex = 0;
+                    valuesChanged++;
+                }
+            }
+        }
 
-	/*
+        /*
 	 * Restart the cursor timing sequence in case the on-time or
 	 * off-time just changed.  Set validate temporarily to none,
 	 * so the configure doesn't cause it to be triggered.
 	 */
 
-	if (entryPtr->flags & GOT_FOCUS) {
-	    int validate = entryPtr->validate;
-	    entryPtr->validate = VALIDATE_NONE;
-	    EntryFocusProc(entryPtr, 1);
-	    entryPtr->validate = validate;
-	}
+        if (entryPtr->flags & GOT_FOCUS) {
+            int validate = entryPtr->validate;
+            entryPtr->validate = VALIDATE_NONE;
+            EntryFocusProc(entryPtr, 1);
+            entryPtr->validate = validate;
+        }
 
-	/*
+        /*
 	 * Claim the selection if we've suddenly started exporting it.
 	 */
 
-	if (entryPtr->exportSelection && (!oldExport)
-		&& (entryPtr->selectFirst != -1)
-		&& !(entryPtr->flags & GOT_SELECTION)) {
-	    Tk_OwnSelection(entryPtr->tkwin, XA_PRIMARY, EntryLostSelection,
-		    (ClientData) entryPtr);
-	    entryPtr->flags |= GOT_SELECTION;
-	}
+        if (entryPtr->exportSelection && (!oldExport) && (entryPtr->selectFirst != -1) &&
+            !(entryPtr->flags & GOT_SELECTION)) {
+            Tk_OwnSelection(entryPtr->tkwin, XA_PRIMARY, EntryLostSelection, (ClientData)entryPtr);
+            entryPtr->flags |= GOT_SELECTION;
+        }
 
-	/*
+        /*
 	 * Recompute the window's geometry and arrange for it to be
 	 * redisplayed.
 	 */
 
-	Tk_SetInternalBorder(entryPtr->tkwin,
-		entryPtr->borderWidth + entryPtr->highlightWidth);
-	if (entryPtr->highlightWidth <= 0) {
-	    entryPtr->highlightWidth = 0;
-	}
-	entryPtr->inset = entryPtr->highlightWidth
-		+ entryPtr->borderWidth + XPAD;
-	break;
+        Tk_SetInternalBorder(entryPtr->tkwin, entryPtr->borderWidth + entryPtr->highlightWidth);
+        if (entryPtr->highlightWidth <= 0) {
+            entryPtr->highlightWidth = 0;
+        }
+        entryPtr->inset = entryPtr->highlightWidth + entryPtr->borderWidth + XPAD;
+        break;
     }
     if (!error) {
-	Tk_FreeSavedOptions(&savedOptions);
+        Tk_FreeSavedOptions(&savedOptions);
     }
 
     /*
@@ -1580,54 +1483,52 @@ ConfigureEntry(Tcl_Interp * interp, Entry * entryPtr, int objc, Tcl_Obj *CONST o
      */
 
     if (entryPtr->textVarName != NULL) {
-	Tcl_Obj *value;
+        Tcl_Obj *value;
 
-	value = Tcl_ObjGetVar2(interp, entryPtr->textVarName, NULL, TCL_GLOBAL_ONLY);
-	if (value == NULL) {
-	    EntryValueChanged(entryPtr, NULL);
-	} else {
-	    EntrySetValue(entryPtr, Tcl_GetString(value));
-	}
+        value = Tcl_ObjGetVar2(interp, entryPtr->textVarName, NULL, TCL_GLOBAL_ONLY);
+        if (value == NULL) {
+            EntryValueChanged(entryPtr, NULL);
+        } else {
+            EntrySetValue(entryPtr, Tcl_GetString(value));
+        }
     }
 
     if (entryPtr->type == TK_SPINBOX) {
-	ComputeFormat(sbPtr);
+        ComputeFormat(sbPtr);
 
-	if (valuesChanged > 0) {
-	    Tcl_Obj *objPtr;
+        if (valuesChanged > 0) {
+            Tcl_Obj *objPtr;
 
-	    /*
+            /*
 	     * No check for error return, because there shouldn't be one
 	     * given the check for valid list above
 	     */
-	    Tcl_ListObjIndex(interp, sbPtr->listObj, 0, &objPtr);
-	    EntryValueChanged(entryPtr, Tcl_GetString(objPtr));
-	} else if ((sbPtr->valueStr == NULL)
-		&& !DOUBLES_EQ(sbPtr->fromValue, sbPtr->toValue)
-		&& (!DOUBLES_EQ(sbPtr->fromValue, oldFrom)
-			|| !DOUBLES_EQ(sbPtr->toValue, oldTo))) {
-	    /*
+            Tcl_ListObjIndex(interp, sbPtr->listObj, 0, &objPtr);
+            EntryValueChanged(entryPtr, Tcl_GetString(objPtr));
+        } else if ((sbPtr->valueStr == NULL) && !DOUBLES_EQ(sbPtr->fromValue, sbPtr->toValue) &&
+                   (!DOUBLES_EQ(sbPtr->fromValue, oldFrom) || !DOUBLES_EQ(sbPtr->toValue, oldTo))) {
+            /*
 	     * If the valueStr is empty and -from && -to are specified, check
 	     * to see if the current string is within the range.  If not,
 	     * it will be constrained to the nearest edge.  If the current
 	     * string isn't a double value, we set it to -from.
 	     */
-	    int code;
-	    double dvalue;
+            int code;
+            double dvalue;
 
-	    code = Tcl_GetDouble(NULL, entryPtr->string, &dvalue);
-	    if (code != TCL_OK) {
-		dvalue = sbPtr->fromValue;
-	    } else {
-		if (dvalue > sbPtr->toValue) {
-		    dvalue = sbPtr->toValue;
-		} else if (dvalue < sbPtr->fromValue) {
-		    dvalue = sbPtr->fromValue;
-		}
-	    }
-	    sprintf(sbPtr->formatBuf, sbPtr->valueFormat, dvalue);
-	    EntryValueChanged(entryPtr, sbPtr->formatBuf);
-	}
+            code = Tcl_GetDouble(NULL, entryPtr->string, &dvalue);
+            if (code != TCL_OK) {
+                dvalue = sbPtr->fromValue;
+            } else {
+                if (dvalue > sbPtr->toValue) {
+                    dvalue = sbPtr->toValue;
+                } else if (dvalue < sbPtr->fromValue) {
+                    dvalue = sbPtr->fromValue;
+                }
+            }
+            sprintf(sbPtr->formatBuf, sbPtr->valueFormat, dvalue);
+            EntryValueChanged(entryPtr, sbPtr->formatBuf);
+        }
     }
 
     /*
@@ -1635,21 +1536,20 @@ ConfigureEntry(Tcl_Interp * interp, Entry * entryPtr, int objc, Tcl_Obj *CONST o
      * constrained the value according to new -from/-to values.
      */
 
-    if ((entryPtr->textVarName != NULL)
-	    && !(entryPtr->flags & ENTRY_VAR_TRACED)) {
-	Lang_TraceVar(interp, entryPtr->textVarName,
-		TCL_GLOBAL_ONLY|TCL_TRACE_WRITES|TCL_TRACE_UNSETS,
-		EntryTextVarProc, (ClientData) entryPtr);
-	entryPtr->flags |= ENTRY_VAR_TRACED;
+    if ((entryPtr->textVarName != NULL) && !(entryPtr->flags & ENTRY_VAR_TRACED)) {
+        Lang_TraceVar(interp, entryPtr->textVarName,
+                      TCL_GLOBAL_ONLY | TCL_TRACE_WRITES | TCL_TRACE_UNSETS, EntryTextVarProc,
+                      (ClientData)entryPtr);
+        entryPtr->flags |= ENTRY_VAR_TRACED;
     }
 
-    EntryWorldChanged((ClientData) entryPtr);
+    EntryWorldChanged((ClientData)entryPtr);
     if (error) {
-	Tcl_SetObjResult(interp, errorResult);
-	Tcl_DecrRefCount(errorResult);
-	return TCL_ERROR;
+        Tcl_SetObjResult(interp, errorResult);
+        Tcl_DecrRefCount(errorResult);
+        return TCL_ERROR;
     } else {
-	return TCL_OK;
+        return TCL_OK;
     }
 }
 
@@ -1671,30 +1571,29 @@ ConfigureEntry(Tcl_Interp * interp, Entry * entryPtr, int objc, Tcl_Obj *CONST o
  *---------------------------------------------------------------------------
  */
 
-static void
-EntryWorldChanged(ClientData instanceData)
+static void EntryWorldChanged(ClientData instanceData)
 {
     XGCValues gcValues;
     GC gc = None;
     unsigned long mask;
     Tk_3DBorder border;
     XColor *colorPtr;
-    Entry *entryPtr = (Entry *) instanceData;
+    Entry *entryPtr = (Entry *)instanceData;
 
     entryPtr->avgWidth = Tk_TextWidth(entryPtr->tkfont, "0", 1);
     if (entryPtr->avgWidth == 0) {
-	entryPtr->avgWidth = 1;
+        entryPtr->avgWidth = 1;
     }
 
     if (entryPtr->type == TK_SPINBOX) {
-	/*
+        /*
 	 * Compute the button width for a spinbox
 	 */
 
-	entryPtr->xWidth = entryPtr->avgWidth + 2 * (1+XPAD);
-	if (entryPtr->xWidth < 11) {
-	    entryPtr->xWidth = 11; /* we want a min visible size */
-	}
+        entryPtr->xWidth = entryPtr->avgWidth + 2 * (1 + XPAD);
+        if (entryPtr->xWidth < 11) {
+            entryPtr->xWidth = 11; /* we want a min visible size */
+        }
     }
 
     /*
@@ -1703,22 +1602,22 @@ EntryWorldChanged(ClientData instanceData)
      * state, the background may be overridden.
      */
 
-    border      = entryPtr->normalBorder;
-    colorPtr    = entryPtr->fgColorPtr;
+    border = entryPtr->normalBorder;
+    colorPtr = entryPtr->fgColorPtr;
     switch (entryPtr->state) {
-	case STATE_DISABLED:
-	    if (entryPtr->disabledBorder != NULL) {
-		border = entryPtr->disabledBorder;
-	    }
-	    if (entryPtr->dfgColorPtr != NULL) {
-		colorPtr = entryPtr->dfgColorPtr;
-	    }
-	    break;
-	case STATE_READONLY:
-	    if (entryPtr->readonlyBorder != NULL) {
-		border = entryPtr->readonlyBorder;
-	    }
-	    break;
+    case STATE_DISABLED:
+        if (entryPtr->disabledBorder != NULL) {
+            border = entryPtr->disabledBorder;
+        }
+        if (entryPtr->dfgColorPtr != NULL) {
+            colorPtr = entryPtr->dfgColorPtr;
+        }
+        break;
+    case STATE_READONLY:
+        if (entryPtr->readonlyBorder != NULL) {
+            border = entryPtr->readonlyBorder;
+        }
+        break;
     }
 
     Tk_SetBackgroundFromBorder(entryPtr->tkwin, border);
@@ -1728,7 +1627,7 @@ EntryWorldChanged(ClientData instanceData)
     mask = GCForeground | GCFont | GCGraphicsExposures;
     gc = Tk_GetGC(entryPtr->tkwin, mask, &gcValues);
     if (entryPtr->textGC != None) {
-	Tk_FreeGC(entryPtr->display, entryPtr->textGC);
+        Tk_FreeGC(entryPtr->display, entryPtr->textGC);
     }
     entryPtr->textGC = gc;
 
@@ -1737,7 +1636,7 @@ EntryWorldChanged(ClientData instanceData)
     mask = GCForeground | GCFont;
     gc = Tk_GetGC(entryPtr->tkwin, mask, &gcValues);
     if (entryPtr->selTextGC != None) {
-	Tk_FreeGC(entryPtr->display, entryPtr->selTextGC);
+        Tk_FreeGC(entryPtr->display, entryPtr->selTextGC);
     }
     entryPtr->selTextGC = gc;
 
@@ -1767,10 +1666,9 @@ EntryWorldChanged(ClientData instanceData)
  *--------------------------------------------------------------
  */
 
-static void
-DisplayEntry(ClientData clientData)
+static void DisplayEntry(ClientData clientData)
 {
-    Entry *entryPtr = (Entry *) clientData;
+    Entry *entryPtr = (Entry *)clientData;
     Tk_Window tkwin = entryPtr->tkwin;
     int baseY, selStartX, selEndX, cursorX;
     int showSelection, xBound;
@@ -1780,7 +1678,7 @@ DisplayEntry(ClientData clientData)
 
     entryPtr->flags &= ~REDRAW_PENDING;
     if ((entryPtr->flags & ENTRY_DELETED) || !Tk_IsMapped(tkwin)) {
-	return;
+        return;
     }
 
     Tk_GetFontMetrics(entryPtr->tkfont, &fm);
@@ -1790,21 +1688,21 @@ DisplayEntry(ClientData clientData)
      */
 
     if (entryPtr->flags & UPDATE_SCROLLBAR) {
-	entryPtr->flags &= ~UPDATE_SCROLLBAR;
+        entryPtr->flags &= ~UPDATE_SCROLLBAR;
 
-	/*
+        /*
 	 * Preserve/Release because updating the scrollbar can have
 	 * the side-effect of destroying or unmapping the entry widget.
 	 */
 
-	Tcl_Preserve((ClientData) entryPtr);
-	EntryUpdateScrollbar(entryPtr);
+        Tcl_Preserve((ClientData)entryPtr);
+        EntryUpdateScrollbar(entryPtr);
 
-	if ((entryPtr->flags & ENTRY_DELETED) || !Tk_IsMapped(tkwin)) {
-	    Tcl_Release((ClientData) entryPtr);
-	    return;
-	}
-	Tcl_Release((ClientData) entryPtr);
+        if ((entryPtr->flags & ENTRY_DELETED) || !Tk_IsMapped(tkwin)) {
+            Tcl_Release((ClientData)entryPtr);
+            return;
+        }
+        Tcl_Release((ClientData)entryPtr);
     }
 
     /*
@@ -1814,8 +1712,8 @@ DisplayEntry(ClientData clientData)
      * no point in time where the on-screen image has been cleared.
      */
 
-    pixmap = Tk_GetPixmap(entryPtr->display, Tk_WindowId(tkwin),
-	    Tk_Width(tkwin), Tk_Height(tkwin), Tk_Depth(tkwin));
+    pixmap = Tk_GetPixmap(entryPtr->display, Tk_WindowId(tkwin), Tk_Width(tkwin), Tk_Height(tkwin),
+                          Tk_Depth(tkwin));
 
     /*
      * Compute x-coordinate of the pixel just after last visible
@@ -1842,38 +1740,34 @@ DisplayEntry(ClientData clientData)
      * insertion cursor background.
      */
 
-    if ((entryPtr->state == STATE_DISABLED) &&
-	    (entryPtr->disabledBorder != NULL)) {
-	border = entryPtr->disabledBorder;
-    } else if ((entryPtr->state == STATE_READONLY) &&
-	    (entryPtr->readonlyBorder != NULL)) {
-	border = entryPtr->readonlyBorder;
+    if ((entryPtr->state == STATE_DISABLED) && (entryPtr->disabledBorder != NULL)) {
+        border = entryPtr->disabledBorder;
+    } else if ((entryPtr->state == STATE_READONLY) && (entryPtr->readonlyBorder != NULL)) {
+        border = entryPtr->readonlyBorder;
     } else {
-	border = entryPtr->normalBorder;
+        border = entryPtr->normalBorder;
     }
-    Tk_Fill3DRectangle(tkwin, pixmap, border,
-	    0, 0, Tk_Width(tkwin), Tk_Height(tkwin), 0, TK_RELIEF_FLAT);
+    Tk_Fill3DRectangle(tkwin, pixmap, border, 0, 0, Tk_Width(tkwin), Tk_Height(tkwin), 0,
+                       TK_RELIEF_FLAT);
 
-    if (showSelection && (entryPtr->state != STATE_DISABLED)
-	    && (entryPtr->selectLast > entryPtr->leftIndex)) {
-	if (entryPtr->selectFirst <= entryPtr->leftIndex) {
-	    selStartX = entryPtr->leftX;
-	} else {
-	    Tk_CharBbox(entryPtr->textLayout, entryPtr->selectFirst,
-		    &selStartX, NULL, NULL, NULL);
-	    selStartX += entryPtr->layoutX;
-	}
-	if ((selStartX - entryPtr->selBorderWidth) < xBound) {
-	    Tk_CharBbox(entryPtr->textLayout, entryPtr->selectLast,
-		    &selEndX, NULL, NULL, NULL);
-	    selEndX += entryPtr->layoutX;
-	    Tk_Fill3DRectangle(tkwin, pixmap, entryPtr->selBorder,
-		    selStartX - entryPtr->selBorderWidth,
-		    baseY - fm.ascent - entryPtr->selBorderWidth,
-		    (selEndX - selStartX) + 2*entryPtr->selBorderWidth,
-		    (fm.ascent + fm.descent) + 2*entryPtr->selBorderWidth,
-		    entryPtr->selBorderWidth, TK_RELIEF_RAISED);
-	}
+    if (showSelection && (entryPtr->state != STATE_DISABLED) &&
+        (entryPtr->selectLast > entryPtr->leftIndex)) {
+        if (entryPtr->selectFirst <= entryPtr->leftIndex) {
+            selStartX = entryPtr->leftX;
+        } else {
+            Tk_CharBbox(entryPtr->textLayout, entryPtr->selectFirst, &selStartX, NULL, NULL, NULL);
+            selStartX += entryPtr->layoutX;
+        }
+        if ((selStartX - entryPtr->selBorderWidth) < xBound) {
+            Tk_CharBbox(entryPtr->textLayout, entryPtr->selectLast, &selEndX, NULL, NULL, NULL);
+            selEndX += entryPtr->layoutX;
+            Tk_Fill3DRectangle(tkwin, pixmap, entryPtr->selBorder,
+                               selStartX - entryPtr->selBorderWidth,
+                               baseY - fm.ascent - entryPtr->selBorderWidth,
+                               (selEndX - selStartX) + 2 * entryPtr->selBorderWidth,
+                               (fm.ascent + fm.descent) + 2 * entryPtr->selBorderWidth,
+                               entryPtr->selBorderWidth, TK_RELIEF_RAISED);
+        }
     }
 
     /*
@@ -1886,27 +1780,24 @@ DisplayEntry(ClientData clientData)
      */
 
     if ((entryPtr->state == STATE_NORMAL) && (entryPtr->flags & GOT_FOCUS)) {
-	Tk_CharBbox(entryPtr->textLayout, entryPtr->insertPos, &cursorX, NULL,
-		NULL, NULL);
-	cursorX += entryPtr->layoutX;
-	cursorX -= (entryPtr->insertWidth)/2;
-	Tk_SetCaretPos(entryPtr->tkwin, cursorX, baseY - fm.ascent,
-		fm.ascent + fm.descent);
-	if (entryPtr->insertPos >= entryPtr->leftIndex) {
-	    if (cursorX < xBound) {
-		if (entryPtr->flags & CURSOR_ON) {
-		    Tk_Fill3DRectangle(tkwin, pixmap, entryPtr->insertBorder,
-			    cursorX, baseY - fm.ascent, entryPtr->insertWidth,
-			    fm.ascent + fm.descent,
-			    entryPtr->insertBorderWidth,
-			    TK_RELIEF_RAISED);
-		} else if (entryPtr->insertBorder == entryPtr->selBorder) {
-		    Tk_Fill3DRectangle(tkwin, pixmap, border,
-			    cursorX, baseY - fm.ascent, entryPtr->insertWidth,
-			    fm.ascent + fm.descent, 0, TK_RELIEF_FLAT);
-		}
-	    }
-	}
+        Tk_CharBbox(entryPtr->textLayout, entryPtr->insertPos, &cursorX, NULL, NULL, NULL);
+        cursorX += entryPtr->layoutX;
+        cursorX -= (entryPtr->insertWidth) / 2;
+        Tk_SetCaretPos(entryPtr->tkwin, cursorX, baseY - fm.ascent, fm.ascent + fm.descent);
+        if (entryPtr->insertPos >= entryPtr->leftIndex) {
+            if (cursorX < xBound) {
+                if (entryPtr->flags & CURSOR_ON) {
+                    Tk_Fill3DRectangle(tkwin, pixmap, entryPtr->insertBorder, cursorX,
+                                       baseY - fm.ascent, entryPtr->insertWidth,
+                                       fm.ascent + fm.descent, entryPtr->insertBorderWidth,
+                                       TK_RELIEF_RAISED);
+                } else if (entryPtr->insertBorder == entryPtr->selBorder) {
+                    Tk_Fill3DRectangle(tkwin, pixmap, border, cursorX, baseY - fm.ascent,
+                                       entryPtr->insertWidth, fm.ascent + fm.descent, 0,
+                                       TK_RELIEF_FLAT);
+                }
+            }
+        }
     }
 
     /*
@@ -1914,102 +1805,99 @@ DisplayEntry(ClientData clientData)
      * selected portion on top of it.
      */
 
-    Tk_DrawTextLayout(entryPtr->display, pixmap, entryPtr->textGC,
-	    entryPtr->textLayout, entryPtr->layoutX, entryPtr->layoutY,
-	    entryPtr->leftIndex, entryPtr->numChars);
+    Tk_DrawTextLayout(entryPtr->display, pixmap, entryPtr->textGC, entryPtr->textLayout,
+                      entryPtr->layoutX, entryPtr->layoutY, entryPtr->leftIndex,
+                      entryPtr->numChars);
 
-    if (showSelection && (entryPtr->state != STATE_DISABLED)
-	    && (entryPtr->selTextGC != entryPtr->textGC)
-	    && (entryPtr->selectFirst < entryPtr->selectLast)) {
-	int selFirst;
+    if (showSelection && (entryPtr->state != STATE_DISABLED) &&
+        (entryPtr->selTextGC != entryPtr->textGC) &&
+        (entryPtr->selectFirst < entryPtr->selectLast)) {
+        int selFirst;
 
-	if (entryPtr->selectFirst < entryPtr->leftIndex) {
-	    selFirst = entryPtr->leftIndex;
-	} else {
-	    selFirst = entryPtr->selectFirst;
-	}
-	Tk_DrawTextLayout(entryPtr->display, pixmap, entryPtr->selTextGC,
-		entryPtr->textLayout, entryPtr->layoutX, entryPtr->layoutY,
-		selFirst, entryPtr->selectLast);
+        if (entryPtr->selectFirst < entryPtr->leftIndex) {
+            selFirst = entryPtr->leftIndex;
+        } else {
+            selFirst = entryPtr->selectFirst;
+        }
+        Tk_DrawTextLayout(entryPtr->display, pixmap, entryPtr->selTextGC, entryPtr->textLayout,
+                          entryPtr->layoutX, entryPtr->layoutY, selFirst, entryPtr->selectLast);
     }
 
     if (entryPtr->type == TK_SPINBOX) {
-	int startx, height, inset, pad, tHeight, xWidth;
-	Spinbox *sbPtr = (Spinbox *) entryPtr;
+        int startx, height, inset, pad, tHeight, xWidth;
+        Spinbox *sbPtr = (Spinbox *)entryPtr;
 
-	/*
+        /*
 	 * Draw the spin button controls.
 	 */
-	xWidth = entryPtr->xWidth;
-	pad    = XPAD + 1;
-	inset  = entryPtr->inset - XPAD;
-	startx = Tk_Width(tkwin) - (xWidth + inset);
-	height = (Tk_Height(tkwin) - 2*inset)/2;
+        xWidth = entryPtr->xWidth;
+        pad = XPAD + 1;
+        inset = entryPtr->inset - XPAD;
+        startx = Tk_Width(tkwin) - (xWidth + inset);
+        height = (Tk_Height(tkwin) - 2 * inset) / 2;
 #if 0
 	Tk_Fill3DRectangle(tkwin, pixmap, sbPtr->buttonBorder,
 		startx, inset, xWidth, height, 1, sbPtr->buRelief);
 	Tk_Fill3DRectangle(tkwin, pixmap, sbPtr->buttonBorder,
 		startx, inset+height, xWidth, height, 1, sbPtr->bdRelief);
 #else
-	Tk_Fill3DRectangle(tkwin, pixmap, sbPtr->buttonBorder,
-		startx, inset, xWidth, height, 1,
-		(sbPtr->selElement == SEL_BUTTONUP) ?
-		TK_RELIEF_SUNKEN : TK_RELIEF_RAISED);
-	Tk_Fill3DRectangle(tkwin, pixmap, sbPtr->buttonBorder,
-		startx, inset+height, xWidth, height, 1,
-		(sbPtr->selElement == SEL_BUTTONDOWN) ?
-		TK_RELIEF_SUNKEN : TK_RELIEF_RAISED);
+        Tk_Fill3DRectangle(tkwin, pixmap, sbPtr->buttonBorder, startx, inset, xWidth, height, 1,
+                           (sbPtr->selElement == SEL_BUTTONUP) ? TK_RELIEF_SUNKEN
+                                                               : TK_RELIEF_RAISED);
+        Tk_Fill3DRectangle(
+            tkwin, pixmap, sbPtr->buttonBorder, startx, inset + height, xWidth, height, 1,
+            (sbPtr->selElement == SEL_BUTTONDOWN) ? TK_RELIEF_SUNKEN : TK_RELIEF_RAISED);
 #endif
 
-	xWidth -= 2*pad;
-	/*
+        xWidth -= 2 * pad;
+        /*
 	 * Only draw the triangles if we have enough display space
 	 */
-	if ((xWidth > 1)) {
-	    XPoint points[3];
-	    int starty, space, offset;
+        if ((xWidth > 1)) {
+            XPoint points[3];
+            int starty, space, offset;
 
-	    space = height - 2*pad;
-	    /*
+            space = height - 2 * pad;
+            /*
 	     * Ensure width of triangle is odd to guarantee a sharp tip
 	     */
-	    if (!(xWidth % 2)) {
-		xWidth++;
-	    }
-	    tHeight = (xWidth + 1) / 2;
-	    if (tHeight > space) {
-		tHeight = space;
-	    }
-	    space   = (space - tHeight) / 2;
-	    startx += pad;
-	    starty  = inset + height - pad - space;
-	    offset  = (sbPtr->selElement == SEL_BUTTONUP);
-	    /*
+            if (!(xWidth % 2)) {
+                xWidth++;
+            }
+            tHeight = (xWidth + 1) / 2;
+            if (tHeight > space) {
+                tHeight = space;
+            }
+            space = (space - tHeight) / 2;
+            startx += pad;
+            starty = inset + height - pad - space;
+            offset = (sbPtr->selElement == SEL_BUTTONUP);
+            /*
 	     * The points are slightly different for the up and down arrows
 	     * because (for *.x), we need to account for a bug in the way
 	     * XFillPolygon draws triangles, and we want to shift
 	     * the arrows differently when allowing for depressed behavior.
 	     */
-	    points[0].x = startx + offset;
-	    points[0].y = starty + (offset ? 0 : -1);
-	    points[1].x = startx + xWidth/2 + offset;
-	    points[1].y = starty - tHeight + (offset ? 0 : -1);
-	    points[2].x = startx + xWidth + offset;
-	    points[2].y = points[0].y;
-	    XFillPolygon(entryPtr->display, pixmap, entryPtr->textGC,
-		    points, 3, Convex, CoordModeOrigin);
+            points[0].x = startx + offset;
+            points[0].y = starty + (offset ? 0 : -1);
+            points[1].x = startx + xWidth / 2 + offset;
+            points[1].y = starty - tHeight + (offset ? 0 : -1);
+            points[2].x = startx + xWidth + offset;
+            points[2].y = points[0].y;
+            XFillPolygon(entryPtr->display, pixmap, entryPtr->textGC, points, 3, Convex,
+                         CoordModeOrigin);
 
-	    starty = inset + height + pad + space;
-	    offset = (sbPtr->selElement == SEL_BUTTONDOWN);
-	    points[0].x = startx + 1 + offset;
-	    points[0].y = starty + (offset ? 1 : 0);
-	    points[1].x = startx + xWidth/2 + offset;
-	    points[1].y = starty + tHeight + (offset ? 0 : -1);
-	    points[2].x = startx - 1 + xWidth + offset;
-	    points[2].y = points[0].y;
-	    XFillPolygon(entryPtr->display, pixmap, entryPtr->textGC,
-		    points, 3, Convex, CoordModeOrigin);
-	}
+            starty = inset + height + pad + space;
+            offset = (sbPtr->selElement == SEL_BUTTONDOWN);
+            points[0].x = startx + 1 + offset;
+            points[0].y = starty + (offset ? 1 : 0);
+            points[1].x = startx + xWidth / 2 + offset;
+            points[1].y = starty + tHeight + (offset ? 0 : -1);
+            points[2].x = startx - 1 + xWidth + offset;
+            points[2].y = points[0].y;
+            XFillPolygon(entryPtr->display, pixmap, entryPtr->textGC, points, 3, Convex,
+                         CoordModeOrigin);
+        }
     }
 
     /*
@@ -2019,21 +1907,19 @@ DisplayEntry(ClientData clientData)
 
     xBound = entryPtr->highlightWidth;
     if (entryPtr->relief != TK_RELIEF_FLAT) {
-	Tk_Draw3DRectangle(tkwin, pixmap, border, xBound, xBound,
-		Tk_Width(tkwin) - 2 * xBound,
-		Tk_Height(tkwin) - 2 * xBound,
-		entryPtr->borderWidth, entryPtr->relief);
+        Tk_Draw3DRectangle(tkwin, pixmap, border, xBound, xBound, Tk_Width(tkwin) - 2 * xBound,
+                           Tk_Height(tkwin) - 2 * xBound, entryPtr->borderWidth, entryPtr->relief);
     }
     if (xBound > 0) {
-	GC fgGC, bgGC;
+        GC fgGC, bgGC;
 
-	bgGC = Tk_GCForColor(entryPtr->highlightBgColorPtr, pixmap);
-	if (entryPtr->flags & GOT_FOCUS) {
-	    fgGC = Tk_GCForColor(entryPtr->highlightColorPtr, pixmap);
-	    TkpDrawHighlightBorder(tkwin, fgGC, bgGC, xBound, pixmap);
-	} else {
-	    TkpDrawHighlightBorder(tkwin, bgGC, bgGC, xBound, pixmap);
-	}
+        bgGC = Tk_GCForColor(entryPtr->highlightBgColorPtr, pixmap);
+        if (entryPtr->flags & GOT_FOCUS) {
+            fgGC = Tk_GCForColor(entryPtr->highlightColorPtr, pixmap);
+            TkpDrawHighlightBorder(tkwin, fgGC, bgGC, xBound, pixmap);
+        } else {
+            TkpDrawHighlightBorder(tkwin, bgGC, bgGC, xBound, pixmap);
+        }
     }
 
     /*
@@ -2041,9 +1927,8 @@ DisplayEntry(ClientData clientData)
      * and free up the pixmap.
      */
 
-    XCopyArea(entryPtr->display, pixmap, Tk_WindowId(tkwin), entryPtr->textGC,
-	    0, 0, (unsigned) Tk_Width(tkwin), (unsigned) Tk_Height(tkwin),
-	    0, 0);
+    XCopyArea(entryPtr->display, pixmap, Tk_WindowId(tkwin), entryPtr->textGC, 0, 0,
+              (unsigned)Tk_Width(tkwin), (unsigned)Tk_Height(tkwin), 0, 0);
     Tk_FreePixmap(entryPtr->display, pixmap);
     entryPtr->flags &= ~BORDER_NEEDED;
 }
@@ -2068,8 +1953,7 @@ DisplayEntry(ClientData clientData)
  *----------------------------------------------------------------------
  */
 
-static void
-EntryComputeGeometry(Entry * entryPtr)
+static void EntryComputeGeometry(Entry *entryPtr)
 {
     int totalLength, overflow, maxOffScreen, rightX;
     int height, width, i;
@@ -2077,9 +1961,9 @@ EntryComputeGeometry(Entry * entryPtr)
     char *p;
 
     if (entryPtr->displayString != entryPtr->string) {
-	ckfree((char *)entryPtr->displayString);
-	entryPtr->displayString = entryPtr->string;
-	entryPtr->numDisplayBytes = entryPtr->numBytes;
+        ckfree((char *)entryPtr->displayString);
+        entryPtr->displayString = entryPtr->string;
+        entryPtr->numDisplayBytes = entryPtr->numBytes;
     }
 
     /*
@@ -2088,34 +1972,34 @@ EntryComputeGeometry(Entry * entryPtr)
      */
 
     if (entryPtr->showChar != NULL) {
-	Tcl_UniChar ch;
-	char buf[TCL_UTF_MAX];
-	int size;
+        Tcl_UniChar ch;
+        char buf[TCL_UTF_MAX];
+        int size;
 
-	/*
+        /*
 	 * Normalize the special character so we can safely duplicate it
 	 * in the display string.  If we didn't do this, then two malformed
 	 * characters might end up looking like one valid UTF character in
 	 * the resulting string.
 	 */
 
-	Tcl_UtfToUniChar(entryPtr->showChar, &ch);
-	size = Tcl_UniCharToUtf(ch, buf);
+        Tcl_UtfToUniChar(entryPtr->showChar, &ch);
+        size = Tcl_UniCharToUtf(ch, buf);
 
-	entryPtr->numDisplayBytes = entryPtr->numChars * size;
-	p = (char *) ckalloc((unsigned) (entryPtr->numDisplayBytes + 1));
-	entryPtr->displayString = p;
+        entryPtr->numDisplayBytes = entryPtr->numChars * size;
+        p = (char *)ckalloc((unsigned)(entryPtr->numDisplayBytes + 1));
+        entryPtr->displayString = p;
 
-	for (i = entryPtr->numChars; --i >= 0; ) {
-	    p += Tcl_UniCharToUtf(ch, p);
-	}
-	*p = '\0';
+        for (i = entryPtr->numChars; --i >= 0;) {
+            p += Tcl_UniCharToUtf(ch, p);
+        }
+        *p = '\0';
     }
 
     Tk_FreeTextLayout(entryPtr->textLayout);
-    entryPtr->textLayout = Tk_ComputeTextLayout(entryPtr->tkfont,
-	    entryPtr->displayString, entryPtr->numChars, 0,
-	    entryPtr->justify, TK_IGNORE_NEWLINES, &totalLength, &height);
+    entryPtr->textLayout =
+        Tk_ComputeTextLayout(entryPtr->tkfont, entryPtr->displayString, entryPtr->numChars, 0,
+                             entryPtr->justify, TK_IGNORE_NEWLINES, &totalLength, &height);
 
     entryPtr->layoutY = (Tk_Height(entryPtr->tkwin) - height) / 2;
 
@@ -2126,53 +2010,49 @@ EntryComputeGeometry(Entry * entryPtr)
      * window unless the entire window is full.
      */
 
-    overflow = totalLength -
-	(Tk_Width(entryPtr->tkwin) - 2*entryPtr->inset - entryPtr->xWidth);
+    overflow = totalLength - (Tk_Width(entryPtr->tkwin) - 2 * entryPtr->inset - entryPtr->xWidth);
     if (overflow <= 0) {
-	entryPtr->leftIndex = 0;
-	if (entryPtr->justify == TK_JUSTIFY_LEFT) {
-	    entryPtr->leftX = entryPtr->inset;
-	} else if (entryPtr->justify == TK_JUSTIFY_RIGHT) {
-	    entryPtr->leftX = Tk_Width(entryPtr->tkwin) - entryPtr->inset
-		- entryPtr->xWidth - totalLength;
-	} else {
-	    entryPtr->leftX = (Tk_Width(entryPtr->tkwin)
-		    - entryPtr->xWidth - totalLength)/2;
-	}
-	entryPtr->layoutX = entryPtr->leftX;
+        entryPtr->leftIndex = 0;
+        if (entryPtr->justify == TK_JUSTIFY_LEFT) {
+            entryPtr->leftX = entryPtr->inset;
+        } else if (entryPtr->justify == TK_JUSTIFY_RIGHT) {
+            entryPtr->leftX =
+                Tk_Width(entryPtr->tkwin) - entryPtr->inset - entryPtr->xWidth - totalLength;
+        } else {
+            entryPtr->leftX = (Tk_Width(entryPtr->tkwin) - entryPtr->xWidth - totalLength) / 2;
+        }
+        entryPtr->layoutX = entryPtr->leftX;
     } else {
-	/*
+        /*
 	 * The whole string can't fit in the window.  Compute the
 	 * maximum number of characters that may be off-screen to
 	 * the left without leaving empty space on the right of the
 	 * window, then don't let leftIndex be any greater than that.
 	 */
 
-	maxOffScreen = Tk_PointToChar(entryPtr->textLayout, overflow, 0);
-	Tk_CharBbox(entryPtr->textLayout, maxOffScreen,
-		&rightX, NULL, NULL, NULL);
-	if (rightX < overflow) {
-	    maxOffScreen++;
-	}
-	if (entryPtr->leftIndex > maxOffScreen) {
-	    entryPtr->leftIndex = maxOffScreen;
-	}
-	Tk_CharBbox(entryPtr->textLayout, entryPtr->leftIndex, &rightX,
-		NULL, NULL, NULL);
-	entryPtr->leftX = entryPtr->inset;
-	entryPtr->layoutX = entryPtr->leftX - rightX;
+        maxOffScreen = Tk_PointToChar(entryPtr->textLayout, overflow, 0);
+        Tk_CharBbox(entryPtr->textLayout, maxOffScreen, &rightX, NULL, NULL, NULL);
+        if (rightX < overflow) {
+            maxOffScreen++;
+        }
+        if (entryPtr->leftIndex > maxOffScreen) {
+            entryPtr->leftIndex = maxOffScreen;
+        }
+        Tk_CharBbox(entryPtr->textLayout, entryPtr->leftIndex, &rightX, NULL, NULL, NULL);
+        entryPtr->leftX = entryPtr->inset;
+        entryPtr->layoutX = entryPtr->leftX - rightX;
     }
 
     Tk_GetFontMetrics(entryPtr->tkfont, &fm);
-    height = fm.linespace + 2*entryPtr->inset + 2*(YPAD-XPAD);
+    height = fm.linespace + 2 * entryPtr->inset + 2 * (YPAD - XPAD);
     if (entryPtr->prefWidth > 0) {
-	width = entryPtr->prefWidth*entryPtr->avgWidth + 2*entryPtr->inset;
+        width = entryPtr->prefWidth * entryPtr->avgWidth + 2 * entryPtr->inset;
     } else {
-	if (totalLength == 0) {
-	    width = entryPtr->avgWidth + 2*entryPtr->inset;
-	} else {
-	    width = totalLength + 2*entryPtr->inset;
-	}
+        if (totalLength == 0) {
+            width = entryPtr->avgWidth + 2 * entryPtr->inset;
+        } else {
+            width = totalLength + 2 * entryPtr->inset;
+        }
     }
 
     /*
@@ -2200,8 +2080,7 @@ EntryComputeGeometry(Entry * entryPtr)
  *----------------------------------------------------------------------
  */
 
-static void
-InsertChars(Entry * entryPtr, int index, char * value)
+static void InsertChars(Entry *entryPtr, int index, char *value)
 {
     int byteIndex, byteCount, oldChars, charsAdded, newByteCount;
     CONST char *string;
@@ -2211,21 +2090,19 @@ InsertChars(Entry * entryPtr, int index, char * value)
     byteIndex = Tcl_UtfAtIndex(string, index) - string;
     byteCount = strlen(value);
     if (byteCount == 0) {
-	return;
+        return;
     }
 
     newByteCount = entryPtr->numBytes + byteCount + 1;
-    new = (char *) ckalloc((unsigned) newByteCount);
-    memcpy(new, string, (size_t) byteIndex);
+    new = (char *)ckalloc((unsigned)newByteCount);
+    memcpy(new, string, (size_t)byteIndex);
     strcpy(new + byteIndex, value);
     strcpy(new + byteIndex + byteCount, string + byteIndex);
 
-    if ((entryPtr->validate == VALIDATE_KEY ||
-	 entryPtr->validate == VALIDATE_ALL) &&
-	EntryValidateChange(entryPtr, value, new, index,
-			    VALIDATE_INSERT) != TCL_OK) {
-	ckfree(new);
-	return;
+    if ((entryPtr->validate == VALIDATE_KEY || entryPtr->validate == VALIDATE_ALL) &&
+        EntryValidateChange(entryPtr, value, new, index, VALIDATE_INSERT) != TCL_OK) {
+        ckfree(new);
+        return;
     }
 
     ckfree((char *)string);
@@ -2247,8 +2124,8 @@ InsertChars(Entry * entryPtr, int index, char * value)
     entryPtr->numBytes += byteCount;
 
     if (entryPtr->displayString == string) {
-	entryPtr->displayString = new;
-	entryPtr->numDisplayBytes = entryPtr->numBytes;
+        entryPtr->displayString = new;
+        entryPtr->numDisplayBytes = entryPtr->numBytes;
     }
 
     /*
@@ -2260,20 +2137,19 @@ InsertChars(Entry * entryPtr, int index, char * value)
      */
 
     if (entryPtr->selectFirst >= index) {
-	entryPtr->selectFirst += charsAdded;
+        entryPtr->selectFirst += charsAdded;
     }
     if (entryPtr->selectLast > index) {
-	entryPtr->selectLast += charsAdded;
+        entryPtr->selectLast += charsAdded;
     }
-    if ((entryPtr->selectAnchor > index)
-	    || (entryPtr->selectFirst >= index)) {
-	entryPtr->selectAnchor += charsAdded;
+    if ((entryPtr->selectAnchor > index) || (entryPtr->selectFirst >= index)) {
+        entryPtr->selectAnchor += charsAdded;
     }
     if (entryPtr->leftIndex > index) {
-	entryPtr->leftIndex += charsAdded;
+        entryPtr->leftIndex += charsAdded;
     }
     if (entryPtr->insertPos >= index) {
-	entryPtr->insertPos += charsAdded;
+        entryPtr->insertPos += charsAdded;
     }
     EntryValueChanged(entryPtr, NULL);
 }
@@ -2295,18 +2171,17 @@ InsertChars(Entry * entryPtr, int index, char * value)
  *----------------------------------------------------------------------
  */
 
-static void
-DeleteChars(Entry * entryPtr, int index, int count)
+static void DeleteChars(Entry *entryPtr, int index, int count)
 {
     int byteIndex, byteCount, newByteCount;
     CONST char *string;
     char *new, *todelete;
 
     if ((index + count) > entryPtr->numChars) {
-	count = entryPtr->numChars - index;
+        count = entryPtr->numChars - index;
     }
     if (count <= 0) {
-	return;
+        return;
     }
 
     string = entryPtr->string;
@@ -2314,21 +2189,19 @@ DeleteChars(Entry * entryPtr, int index, int count)
     byteCount = Tcl_UtfAtIndex(string + byteIndex, count) - (string + byteIndex);
 
     newByteCount = entryPtr->numBytes + 1 - byteCount;
-    new = (char *) ckalloc((unsigned) newByteCount);
-    memcpy(new, string, (size_t) byteIndex);
+    new = (char *)ckalloc((unsigned)newByteCount);
+    memcpy(new, string, (size_t)byteIndex);
     strcpy(new + byteIndex, string + byteIndex + byteCount);
 
-    todelete = (char *) ckalloc((unsigned) (byteCount + 1));
-    memcpy(todelete, string + byteIndex, (size_t) byteCount);
+    todelete = (char *)ckalloc((unsigned)(byteCount + 1));
+    memcpy(todelete, string + byteIndex, (size_t)byteCount);
     todelete[byteCount] = '\0';
 
-    if ((entryPtr->validate == VALIDATE_KEY ||
-	 entryPtr->validate == VALIDATE_ALL) &&
-	EntryValidateChange(entryPtr, todelete, new, index,
-			    VALIDATE_DELETE) != TCL_OK) {
-	ckfree(new);
-	ckfree(todelete);
-	return;
+    if ((entryPtr->validate == VALIDATE_KEY || entryPtr->validate == VALIDATE_ALL) &&
+        EntryValidateChange(entryPtr, todelete, new, index, VALIDATE_DELETE) != TCL_OK) {
+        ckfree(new);
+        ckfree(todelete);
+        return;
     }
 
     ckfree(todelete);
@@ -2338,8 +2211,8 @@ DeleteChars(Entry * entryPtr, int index, int count)
     entryPtr->numBytes -= byteCount;
 
     if (entryPtr->displayString == string) {
-	entryPtr->displayString = new;
-	entryPtr->numDisplayBytes = entryPtr->numBytes;
+        entryPtr->displayString = new;
+        entryPtr->numDisplayBytes = entryPtr->numBytes;
     }
 
     /*
@@ -2349,43 +2222,43 @@ DeleteChars(Entry * entryPtr, int index, int count)
      */
 
     if (entryPtr->selectFirst >= index) {
-	if (entryPtr->selectFirst >= (index + count)) {
-	    entryPtr->selectFirst -= count;
-	} else {
-	    entryPtr->selectFirst = index;
-	}
+        if (entryPtr->selectFirst >= (index + count)) {
+            entryPtr->selectFirst -= count;
+        } else {
+            entryPtr->selectFirst = index;
+        }
     }
     if (entryPtr->selectLast >= index) {
-	if (entryPtr->selectLast >= (index + count)) {
-	    entryPtr->selectLast -= count;
-	} else {
-	    entryPtr->selectLast = index;
-	}
+        if (entryPtr->selectLast >= (index + count)) {
+            entryPtr->selectLast -= count;
+        } else {
+            entryPtr->selectLast = index;
+        }
     }
     if (entryPtr->selectLast <= entryPtr->selectFirst) {
-	entryPtr->selectFirst = -1;
-	entryPtr->selectLast = -1;
+        entryPtr->selectFirst = -1;
+        entryPtr->selectLast = -1;
     }
     if (entryPtr->selectAnchor >= index) {
-	if (entryPtr->selectAnchor >= (index+count)) {
-	    entryPtr->selectAnchor -= count;
-	} else {
-	    entryPtr->selectAnchor = index;
-	}
+        if (entryPtr->selectAnchor >= (index + count)) {
+            entryPtr->selectAnchor -= count;
+        } else {
+            entryPtr->selectAnchor = index;
+        }
     }
     if (entryPtr->leftIndex > index) {
-	if (entryPtr->leftIndex >= (index + count)) {
-	    entryPtr->leftIndex -= count;
-	} else {
-	    entryPtr->leftIndex = index;
-	}
+        if (entryPtr->leftIndex >= (index + count)) {
+            entryPtr->leftIndex -= count;
+        } else {
+            entryPtr->leftIndex = index;
+        }
     }
     if (entryPtr->insertPos >= index) {
-	if (entryPtr->insertPos >= (index + count)) {
-	    entryPtr->insertPos -= count;
-	} else {
-	    entryPtr->insertPos = index;
-	}
+        if (entryPtr->insertPos >= (index + count)) {
+            entryPtr->insertPos -= count;
+        } else {
+            entryPtr->insertPos = index;
+        }
     }
     EntryValueChanged(entryPtr, NULL);
 }
@@ -2409,24 +2282,23 @@ DeleteChars(Entry * entryPtr, int index, int count)
  *----------------------------------------------------------------------
  */
 
-static void
-EntryValueChanged(Entry * entryPtr, CONST char * newValue)
+static void EntryValueChanged(Entry *entryPtr, CONST char *newValue)
 {
     if (newValue != NULL) {
-	EntrySetValue(entryPtr, newValue);
+        EntrySetValue(entryPtr, newValue);
     }
 
     if (entryPtr->textVarName == NULL) {
-	newValue = NULL;
+        newValue = NULL;
     } else {
-	Tcl_Obj *temp = Tcl_NewStringObj(entryPtr->string,-1);
-	newValue = Tcl_GetString(Tcl_ObjSetVar2(entryPtr->interp, entryPtr->textVarName, NULL,
-		temp, TCL_GLOBAL_ONLY));
-	Tcl_DecrRefCount(temp);
+        Tcl_Obj *temp = Tcl_NewStringObj(entryPtr->string, -1);
+        newValue = Tcl_GetString(
+            Tcl_ObjSetVar2(entryPtr->interp, entryPtr->textVarName, NULL, temp, TCL_GLOBAL_ONLY));
+        Tcl_DecrRefCount(temp);
     }
 
     if ((newValue != NULL) && (strcmp(newValue, entryPtr->string) != 0)) {
-	/*
+        /*
 	 * The value of the variable is different than what we asked for.
 	 * This means that a trace on the variable modified it.  In this
 	 * case our trace procedure wasn't invoked since the modification
@@ -2434,15 +2306,15 @@ EntryValueChanged(Entry * entryPtr, CONST char * newValue)
 	 * update our value to reflect the variable's latest value.
 	 */
 
-	EntrySetValue(entryPtr, newValue);
+        EntrySetValue(entryPtr, newValue);
     } else {
-	/*
+        /*
 	 * Arrange for redisplay.
 	 */
 
-	entryPtr->flags |= UPDATE_SCROLLBAR;
-	EntryComputeGeometry(entryPtr);
-	EventuallyRedraw(entryPtr);
+        entryPtr->flags |= UPDATE_SCROLLBAR;
+        EntryComputeGeometry(entryPtr);
+        EventuallyRedraw(entryPtr);
     }
 }
 
@@ -2468,83 +2340,81 @@ EntryValueChanged(Entry * entryPtr, CONST char * newValue)
  *----------------------------------------------------------------------
  */
 
-static void
-EntrySetValue(Entry * entryPtr, CONST char * value)
+static void EntrySetValue(Entry *entryPtr, CONST char *value)
 {
     CONST char *oldSource;
     int valueLen, malloced = 0;
 
     if (strcmp(value, entryPtr->string) == 0) {
-	return;
+        return;
     }
     valueLen = strlen(value);
 
     if (entryPtr->flags & VALIDATE_VAR) {
-	/* Recursing : assume we are in fixup code and it knows
+        /* Recursing : assume we are in fixup code and it knows
 	   what it is doing
 	*/
     } else {
-	/*
+        /*
 	 * If we validate, we create a copy of the value, as it may
 	 * point to volatile memory, like the value of the -textvar
 	 * which may get freed during validation
 	 */
-	char *tmp = (char *) ckalloc((unsigned) (valueLen + 1));
-	strcpy(tmp, value);
-	value = tmp;
-	malloced = 1;
+        char *tmp = (char *)ckalloc((unsigned)(valueLen + 1));
+        strcpy(tmp, value);
+        value = tmp;
+        malloced = 1;
 
-	entryPtr->flags |= VALIDATE_VAR;
-	(void) EntryValidateChange(entryPtr, (char *) NULL, value, -1,
-		VALIDATE_FORCED);
-	entryPtr->flags &= ~VALIDATE_VAR;
-	/*
+        entryPtr->flags |= VALIDATE_VAR;
+        (void)EntryValidateChange(entryPtr, (char *)NULL, value, -1, VALIDATE_FORCED);
+        entryPtr->flags &= ~VALIDATE_VAR;
+        /*
 	 * If VALIDATE_ABORT has been set, then this operation should be
 	 * aborted because the validatecommand did something else instead
 	 */
-	if (entryPtr->flags & VALIDATE_ABORT) {
-	    entryPtr->flags &= ~VALIDATE_ABORT;
-	    ckfree((char *)value);
-	    return;
-	}
-	entryPtr->flags &= ~VALIDATE_VAR;
+        if (entryPtr->flags & VALIDATE_ABORT) {
+            entryPtr->flags &= ~VALIDATE_ABORT;
+            ckfree((char *)value);
+            return;
+        }
+        entryPtr->flags &= ~VALIDATE_VAR;
     }
 
     oldSource = entryPtr->string;
     ckfree((char *)entryPtr->string);
 
     if (malloced) {
-	entryPtr->string = value;
+        entryPtr->string = value;
     } else {
-	char *tmp = (char *) ckalloc((unsigned) (valueLen + 1));
-	strcpy(tmp, value);
-	entryPtr->string = tmp;
+        char *tmp = (char *)ckalloc((unsigned)(valueLen + 1));
+        strcpy(tmp, value);
+        entryPtr->string = tmp;
     }
     entryPtr->numBytes = valueLen;
     entryPtr->numChars = Tcl_NumUtfChars(value, valueLen);
 
     if (entryPtr->displayString == oldSource) {
-	entryPtr->displayString = entryPtr->string;
-	entryPtr->numDisplayBytes = entryPtr->numBytes;
+        entryPtr->displayString = entryPtr->string;
+        entryPtr->numDisplayBytes = entryPtr->numBytes;
     }
 
     if (entryPtr->selectFirst >= 0) {
-	if (entryPtr->selectFirst >= entryPtr->numChars) {
-	    entryPtr->selectFirst = -1;
-	    entryPtr->selectLast = -1;
-	} else if (entryPtr->selectLast > entryPtr->numChars) {
-	    entryPtr->selectLast = entryPtr->numChars;
-	}
+        if (entryPtr->selectFirst >= entryPtr->numChars) {
+            entryPtr->selectFirst = -1;
+            entryPtr->selectLast = -1;
+        } else if (entryPtr->selectLast > entryPtr->numChars) {
+            entryPtr->selectLast = entryPtr->numChars;
+        }
     }
     if (entryPtr->leftIndex >= entryPtr->numChars) {
-	if (entryPtr->numChars > 0) {
-	    entryPtr->leftIndex = entryPtr->numChars - 1;
-	} else {
-	    entryPtr->leftIndex = 0;
-	}
+        if (entryPtr->numChars > 0) {
+            entryPtr->leftIndex = entryPtr->numChars - 1;
+        } else {
+            entryPtr->leftIndex = 0;
+        }
     }
     if (entryPtr->insertPos > entryPtr->numChars) {
-	entryPtr->insertPos = entryPtr->numChars;
+        entryPtr->insertPos = entryPtr->numChars;
     }
 
     entryPtr->flags |= UPDATE_SCROLLBAR;
@@ -2570,66 +2440,63 @@ EntrySetValue(Entry * entryPtr, CONST char * value)
  *--------------------------------------------------------------
  */
 
-static void
-EntryEventProc(ClientData clientData, XEvent * eventPtr)
+static void EntryEventProc(ClientData clientData, XEvent *eventPtr)
 {
-    Entry *entryPtr = (Entry *) clientData;
+    Entry *entryPtr = (Entry *)clientData;
 
     if ((entryPtr->type == TK_SPINBOX) && (eventPtr->type == MotionNotify)) {
-	Spinbox *sbPtr = (Spinbox *) clientData;
-	int elem;
+        Spinbox *sbPtr = (Spinbox *)clientData;
+        int elem;
 
-	elem = GetSpinboxElement(sbPtr, eventPtr->xmotion.x,
-		eventPtr->xmotion.y);
-	if (elem != sbPtr->curElement) {
-	    Tk_Cursor cursor;
+        elem = GetSpinboxElement(sbPtr, eventPtr->xmotion.x, eventPtr->xmotion.y);
+        if (elem != sbPtr->curElement) {
+            Tk_Cursor cursor;
 
-	    sbPtr->curElement = elem;
-	    if (elem == SEL_ENTRY) {
-		cursor = entryPtr->cursor;
-	    } else if ((elem == SEL_BUTTONDOWN) || (elem == SEL_BUTTONUP)) {
-		cursor = sbPtr->bCursor;
-	    } else {
-		cursor = None;
-	    }
-	    if (cursor != None) {
-		Tk_DefineCursor(entryPtr->tkwin, cursor);
-	    } else {
-		Tk_UndefineCursor(entryPtr->tkwin);
-	    }
-	}
-	return;
+            sbPtr->curElement = elem;
+            if (elem == SEL_ENTRY) {
+                cursor = entryPtr->cursor;
+            } else if ((elem == SEL_BUTTONDOWN) || (elem == SEL_BUTTONUP)) {
+                cursor = sbPtr->bCursor;
+            } else {
+                cursor = None;
+            }
+            if (cursor != None) {
+                Tk_DefineCursor(entryPtr->tkwin, cursor);
+            } else {
+                Tk_UndefineCursor(entryPtr->tkwin);
+            }
+        }
+        return;
     }
 
     switch (eventPtr->type) {
-	case Expose:
-	    EventuallyRedraw(entryPtr);
-	    entryPtr->flags |= BORDER_NEEDED;
-	    break;
-	case DestroyNotify:
-	    if (!(entryPtr->flags & ENTRY_DELETED)) {
-		entryPtr->flags |= (ENTRY_DELETED | VALIDATE_ABORT);
-		Tcl_DeleteCommandFromToken(entryPtr->interp,
-			entryPtr->widgetCmd);
-		if (entryPtr->flags & REDRAW_PENDING) {
-		    Tcl_CancelIdleCall(DisplayEntry, clientData);
-		}
-		Tcl_EventuallyFree(clientData, DestroyEntry);
-	    }
-	    break;
-	case ConfigureNotify:
-	    Tcl_Preserve((ClientData) entryPtr);
-	    entryPtr->flags |= UPDATE_SCROLLBAR;
-	    EntryComputeGeometry(entryPtr);
-	    EventuallyRedraw(entryPtr);
-	    Tcl_Release((ClientData) entryPtr);
-	    break;
-	case FocusIn:
-	case FocusOut:
-	    if (eventPtr->xfocus.detail != NotifyInferior) {
-		EntryFocusProc(entryPtr, (eventPtr->type == FocusIn));
-	    }
-	    break;
+    case Expose:
+        EventuallyRedraw(entryPtr);
+        entryPtr->flags |= BORDER_NEEDED;
+        break;
+    case DestroyNotify:
+        if (!(entryPtr->flags & ENTRY_DELETED)) {
+            entryPtr->flags |= (ENTRY_DELETED | VALIDATE_ABORT);
+            Tcl_DeleteCommandFromToken(entryPtr->interp, entryPtr->widgetCmd);
+            if (entryPtr->flags & REDRAW_PENDING) {
+                Tcl_CancelIdleCall(DisplayEntry, clientData);
+            }
+            Tcl_EventuallyFree(clientData, DestroyEntry);
+        }
+        break;
+    case ConfigureNotify:
+        Tcl_Preserve((ClientData)entryPtr);
+        entryPtr->flags |= UPDATE_SCROLLBAR;
+        EntryComputeGeometry(entryPtr);
+        EventuallyRedraw(entryPtr);
+        Tcl_Release((ClientData)entryPtr);
+        break;
+    case FocusIn:
+    case FocusOut:
+        if (eventPtr->xfocus.detail != NotifyInferior) {
+            EntryFocusProc(entryPtr, (eventPtr->type == FocusIn));
+        }
+        break;
     }
 }
 
@@ -2651,10 +2518,9 @@ EntryEventProc(ClientData clientData, XEvent * eventPtr)
  *----------------------------------------------------------------------
  */
 
-static void
-EntryCmdDeletedProc(ClientData clientData)
+static void EntryCmdDeletedProc(ClientData clientData)
 {
-    Entry *entryPtr = (Entry *) clientData;
+    Entry *entryPtr = (Entry *)clientData;
 
     /*
      * This procedure could be invoked either because the window was
@@ -2664,7 +2530,7 @@ EntryCmdDeletedProc(ClientData clientData)
      */
 
     if (!(entryPtr->flags & ENTRY_DELETED)) {
-	Tk_DestroyWindow(entryPtr->tkwin);
+        Tk_DestroyWindow(entryPtr->tkwin);
     }
 }
 
@@ -2689,8 +2555,7 @@ EntryCmdDeletedProc(ClientData clientData)
  *---------------------------------------------------------------------------
  */
 
-static int
-GetEntryIndex(Tcl_Interp * interp, Entry * entryPtr, Tcl_Obj * arg, int * indexPtr)
+static int GetEntryIndex(Tcl_Interp *interp, Entry *entryPtr, Tcl_Obj *arg, int *indexPtr)
 {
     size_t length;
     char *string = Tcl_GetString(arg);
@@ -2698,94 +2563,90 @@ GetEntryIndex(Tcl_Interp * interp, Entry * entryPtr, Tcl_Obj * arg, int * indexP
     length = strlen(string);
 
     if (string[0] == 'a') {
-	if (strncmp(string, "anchor", length) == 0) {
-	    *indexPtr = entryPtr->selectAnchor;
-	} else {
-	    badIndex:
+        if (strncmp(string, "anchor", length) == 0) {
+            *indexPtr = entryPtr->selectAnchor;
+        } else {
+        badIndex:
 
-	    /*
+            /*
 	     * Some of the paths here leave messages in the interp's result,
 	     * so we have to clear it out before storing our own message.
 	     */
 
-	    Tcl_SetResult(interp, (char *) NULL, TCL_STATIC);
-	    Tcl_AppendResult(interp, "bad ",
-		    (entryPtr->type == TK_ENTRY) ? "entry" : "spinbox",
-		    " index \"", string, "\"", (char *) NULL);
-	    return TCL_ERROR;
-	}
+            Tcl_SetResult(interp, (char *)NULL, TCL_STATIC);
+            Tcl_AppendResult(interp, "bad ", (entryPtr->type == TK_ENTRY) ? "entry" : "spinbox",
+                             " index \"", string, "\"", (char *)NULL);
+            return TCL_ERROR;
+        }
     } else if (string[0] == 'e') {
-	if (strncmp(string, "end", length) == 0) {
-	    *indexPtr = entryPtr->numChars;
-	} else {
-	    goto badIndex;
-	}
+        if (strncmp(string, "end", length) == 0) {
+            *indexPtr = entryPtr->numChars;
+        } else {
+            goto badIndex;
+        }
     } else if (string[0] == 'i') {
-	if (strncmp(string, "insert", length) == 0) {
-	    *indexPtr = entryPtr->insertPos;
-	} else {
-	    goto badIndex;
-	}
+        if (strncmp(string, "insert", length) == 0) {
+            *indexPtr = entryPtr->insertPos;
+        } else {
+            goto badIndex;
+        }
     } else if (string[0] == 's') {
-	if (entryPtr->selectFirst < 0) {
-	    Tcl_SetResult(interp, (char *) NULL, TCL_STATIC);
-	    Tcl_AppendResult(interp, "selection isn't in widget ",
-		    Tk_PathName(entryPtr->tkwin), (char *) NULL);
-	    return TCL_ERROR;
-	}
-	if (length < 5) {
-	    goto badIndex;
-	}
-	if (strncmp(string, "sel.first", length) == 0) {
-	    *indexPtr = entryPtr->selectFirst;
-	} else if (strncmp(string, "sel.last", length) == 0) {
-	    *indexPtr = entryPtr->selectLast;
-	} else {
-	    goto badIndex;
-	}
+        if (entryPtr->selectFirst < 0) {
+            Tcl_SetResult(interp, (char *)NULL, TCL_STATIC);
+            Tcl_AppendResult(interp, "selection isn't in widget ", Tk_PathName(entryPtr->tkwin),
+                             (char *)NULL);
+            return TCL_ERROR;
+        }
+        if (length < 5) {
+            goto badIndex;
+        }
+        if (strncmp(string, "sel.first", length) == 0) {
+            *indexPtr = entryPtr->selectFirst;
+        } else if (strncmp(string, "sel.last", length) == 0) {
+            *indexPtr = entryPtr->selectLast;
+        } else {
+            goto badIndex;
+        }
     } else if (string[0] == '@') {
-	int x, roundUp, maxWidth;
+        int x, roundUp, maxWidth;
 
-	Tcl_Obj *tmp = LangStringArg(string+1);
+        Tcl_Obj *tmp = LangStringArg(string + 1);
 
-	if (Tcl_GetIntFromObj(interp, tmp, &x) != TCL_OK) {
-	    LangFreeArg(tmp,TCL_DYNAMIC);
-	    goto badIndex;
-	}
-	LangFreeArg(tmp,TCL_DYNAMIC);
-	if (x < entryPtr->inset) {
-	    x = entryPtr->inset;
-	}
-	roundUp = 0;
-	maxWidth = Tk_Width(entryPtr->tkwin) - entryPtr->inset
-	    - entryPtr->xWidth - 1;
-	if (x > maxWidth) {
-	    x = maxWidth;
-	    roundUp = 1;
-	}
-	*indexPtr = Tk_PointToChar(entryPtr->textLayout,
-		x - entryPtr->layoutX, 0);
+        if (Tcl_GetIntFromObj(interp, tmp, &x) != TCL_OK) {
+            LangFreeArg(tmp, TCL_DYNAMIC);
+            goto badIndex;
+        }
+        LangFreeArg(tmp, TCL_DYNAMIC);
+        if (x < entryPtr->inset) {
+            x = entryPtr->inset;
+        }
+        roundUp = 0;
+        maxWidth = Tk_Width(entryPtr->tkwin) - entryPtr->inset - entryPtr->xWidth - 1;
+        if (x > maxWidth) {
+            x = maxWidth;
+            roundUp = 1;
+        }
+        *indexPtr = Tk_PointToChar(entryPtr->textLayout, x - entryPtr->layoutX, 0);
 
-	/*
+        /*
 	 * Special trick:  if the x-position was off-screen to the right,
 	 * round the index up to refer to the character just after the
 	 * last visible one on the screen.  This is needed to enable the
 	 * last character to be selected, for example.
 	 */
 
-	if (roundUp && (*indexPtr < entryPtr->numChars)) {
-	    *indexPtr += 1;
-	}
+        if (roundUp && (*indexPtr < entryPtr->numChars)) {
+            *indexPtr += 1;
+        }
     } else {
-
-	if (Tcl_GetIntFromObj(interp, arg, indexPtr) != TCL_OK) {
-	    goto badIndex;
-	}
-	if (*indexPtr < 0){
-	    *indexPtr = 0;
-	} else if (*indexPtr > entryPtr->numChars) {
-	    *indexPtr = entryPtr->numChars;
-	}
+        if (Tcl_GetIntFromObj(interp, arg, indexPtr) != TCL_OK) {
+            goto badIndex;
+        }
+        if (*indexPtr < 0) {
+            *indexPtr = 0;
+        } else if (*indexPtr > entryPtr->numChars) {
+            *indexPtr = entryPtr->numChars;
+        }
     }
     return TCL_OK;
 }
@@ -2807,8 +2668,7 @@ GetEntryIndex(Tcl_Interp * interp, Entry * entryPtr, Tcl_Obj * arg, int * indexP
  *----------------------------------------------------------------------
  */
 
-static void
-EntryScanTo(Entry * entryPtr, int x)
+static void EntryScanTo(Entry *entryPtr, int x)
 {
     int newLeftIndex;
 
@@ -2823,26 +2683,25 @@ EntryScanTo(Entry * entryPtr, int x)
      * mouse a long ways back before the picture starts moving again).
      */
 
-    newLeftIndex = entryPtr->scanMarkIndex
-	    - (10 * (x - entryPtr->scanMarkX)) / entryPtr->avgWidth;
+    newLeftIndex = entryPtr->scanMarkIndex - (10 * (x - entryPtr->scanMarkX)) / entryPtr->avgWidth;
     if (newLeftIndex >= entryPtr->numChars) {
-	newLeftIndex = entryPtr->scanMarkIndex = entryPtr->numChars - 1;
-	entryPtr->scanMarkX = x;
+        newLeftIndex = entryPtr->scanMarkIndex = entryPtr->numChars - 1;
+        entryPtr->scanMarkX = x;
     }
     if (newLeftIndex < 0) {
-	newLeftIndex = entryPtr->scanMarkIndex = 0;
-	entryPtr->scanMarkX = x;
+        newLeftIndex = entryPtr->scanMarkIndex = 0;
+        entryPtr->scanMarkX = x;
     }
 
     if (newLeftIndex != entryPtr->leftIndex) {
-	entryPtr->leftIndex = newLeftIndex;
-	entryPtr->flags |= UPDATE_SCROLLBAR;
-	EntryComputeGeometry(entryPtr);
-	if (newLeftIndex != entryPtr->leftIndex) {
-	    entryPtr->scanMarkIndex = entryPtr->leftIndex;
-	    entryPtr->scanMarkX = x;
-	}
-	EventuallyRedraw(entryPtr);
+        entryPtr->leftIndex = newLeftIndex;
+        entryPtr->flags |= UPDATE_SCROLLBAR;
+        EntryComputeGeometry(entryPtr);
+        if (newLeftIndex != entryPtr->leftIndex) {
+            entryPtr->scanMarkIndex = entryPtr->leftIndex;
+            entryPtr->scanMarkX = x;
+        }
+        EventuallyRedraw(entryPtr);
     }
 }
 
@@ -2863,8 +2722,7 @@ EntryScanTo(Entry * entryPtr, int x)
  *----------------------------------------------------------------------
  */
 
-static void
-EntrySelectTo(Entry * entryPtr, int index)
+static void EntrySelectTo(Entry *entryPtr, int index)
 {
     int newFirst, newLast;
 
@@ -2873,9 +2731,8 @@ EntrySelectTo(Entry * entryPtr, int index)
      */
 
     if (!(entryPtr->flags & GOT_SELECTION) && (entryPtr->exportSelection)) {
-	Tk_OwnSelection(entryPtr->tkwin, XA_PRIMARY, EntryLostSelection,
-		(ClientData) entryPtr);
-	entryPtr->flags |= GOT_SELECTION;
+        Tk_OwnSelection(entryPtr->tkwin, XA_PRIMARY, EntryLostSelection, (ClientData)entryPtr);
+        entryPtr->flags |= GOT_SELECTION;
     }
 
     /*
@@ -2883,21 +2740,20 @@ EntrySelectTo(Entry * entryPtr, int index)
      */
 
     if (entryPtr->selectAnchor > entryPtr->numChars) {
-	entryPtr->selectAnchor = entryPtr->numChars;
+        entryPtr->selectAnchor = entryPtr->numChars;
     }
     if (entryPtr->selectAnchor <= index) {
-	newFirst = entryPtr->selectAnchor;
-	newLast = index;
+        newFirst = entryPtr->selectAnchor;
+        newLast = index;
     } else {
-	newFirst = index;
-	newLast = entryPtr->selectAnchor;
-	if (newLast < 0) {
-	    newFirst = newLast = -1;
-	}
+        newFirst = index;
+        newLast = entryPtr->selectAnchor;
+        if (newLast < 0) {
+            newFirst = newLast = -1;
+        }
     }
-    if ((entryPtr->selectFirst == newFirst)
-	    && (entryPtr->selectLast == newLast)) {
-	return;
+    if ((entryPtr->selectFirst == newFirst) && (entryPtr->selectLast == newLast)) {
+        return;
     }
     entryPtr->selectFirst = newFirst;
     entryPtr->selectLast = newLast;
@@ -2925,29 +2781,27 @@ EntrySelectTo(Entry * entryPtr, int index)
  *----------------------------------------------------------------------
  */
 
-static int
-EntryFetchSelection(ClientData clientData, int offset, char * buffer, int maxBytes)
+static int EntryFetchSelection(ClientData clientData, int offset, char *buffer, int maxBytes)
 {
-    Entry *entryPtr = (Entry *) clientData;
+    Entry *entryPtr = (Entry *)clientData;
     int byteCount;
     CONST char *string;
     CONST char *selStart, *selEnd;
 
     if ((entryPtr->selectFirst < 0) || !(entryPtr->exportSelection)) {
-	return -1;
+        return -1;
     }
     string = entryPtr->displayString;
     selStart = Tcl_UtfAtIndex(string, entryPtr->selectFirst);
-    selEnd = Tcl_UtfAtIndex(selStart,
-	    entryPtr->selectLast - entryPtr->selectFirst);
+    selEnd = Tcl_UtfAtIndex(selStart, entryPtr->selectLast - entryPtr->selectFirst);
     byteCount = selEnd - selStart - offset;
     if (byteCount > maxBytes) {
-	byteCount = maxBytes;
+        byteCount = maxBytes;
     }
     if (byteCount <= 0) {
-	return 0;
+        return 0;
     }
-    memcpy(buffer, selStart + offset, (size_t) byteCount);
+    memcpy(buffer, selStart + offset, (size_t)byteCount);
     buffer[byteCount] = '\0';
     return byteCount;
 }
@@ -2970,10 +2824,9 @@ EntryFetchSelection(ClientData clientData, int offset, char * buffer, int maxByt
  *----------------------------------------------------------------------
  */
 
-static void
-EntryLostSelection(ClientData clientData)
+static void EntryLostSelection(ClientData clientData)
 {
-    Entry *entryPtr = (Entry *) clientData;
+    Entry *entryPtr = (Entry *)clientData;
 
     entryPtr->flags &= ~GOT_SELECTION;
 
@@ -2985,9 +2838,9 @@ EntryLostSelection(ClientData clientData)
 
 #ifdef ALWAYS_SHOW_SELECTION
     if ((entryPtr->selectFirst >= 0) && entryPtr->exportSelection) {
-	entryPtr->selectFirst = -1;
-	entryPtr->selectLast = -1;
-	EventuallyRedraw(entryPtr);
+        entryPtr->selectFirst = -1;
+        entryPtr->selectLast = -1;
+        EventuallyRedraw(entryPtr);
     }
 #endif
 }
@@ -3011,11 +2864,10 @@ EntryLostSelection(ClientData clientData)
  *----------------------------------------------------------------------
  */
 
-static void
-EventuallyRedraw(Entry * entryPtr)
+static void EventuallyRedraw(Entry *entryPtr)
 {
     if ((entryPtr->flags & ENTRY_DELETED) || !Tk_IsMapped(entryPtr->tkwin)) {
-	return;
+        return;
     }
 
     /*
@@ -3025,8 +2877,8 @@ EventuallyRedraw(Entry * entryPtr)
      */
 
     if (!(entryPtr->flags & REDRAW_PENDING)) {
-	entryPtr->flags |= REDRAW_PENDING;
-	Tcl_DoWhenIdle(DisplayEntry, (ClientData) entryPtr);
+        entryPtr->flags |= REDRAW_PENDING;
+        Tcl_DoWhenIdle(DisplayEntry, (ClientData)entryPtr);
     }
 }
 
@@ -3049,29 +2901,28 @@ EventuallyRedraw(Entry * entryPtr)
  *----------------------------------------------------------------------
  */
 
-static void
-EntryVisibleRange(Entry * entryPtr, double * firstPtr, double * lastPtr)
+static void EntryVisibleRange(Entry *entryPtr, double *firstPtr, double *lastPtr)
 {
     int charsInWindow;
 
     if (entryPtr->numChars == 0) {
-	*firstPtr = 0.0;
-	*lastPtr = 1.0;
+        *firstPtr = 0.0;
+        *lastPtr = 1.0;
     } else {
-	charsInWindow = Tk_PointToChar(entryPtr->textLayout,
-		Tk_Width(entryPtr->tkwin) - entryPtr->inset
-		- entryPtr->xWidth - entryPtr->layoutX - 1, 0);
-	if (charsInWindow < entryPtr->numChars) {
-	    charsInWindow++;
-	}
-	charsInWindow -= entryPtr->leftIndex;
-	if (charsInWindow == 0) {
-	    charsInWindow = 1;
-	}
+        charsInWindow = Tk_PointToChar(entryPtr->textLayout,
+                                       Tk_Width(entryPtr->tkwin) - entryPtr->inset -
+                                           entryPtr->xWidth - entryPtr->layoutX - 1,
+                                       0);
+        if (charsInWindow < entryPtr->numChars) {
+            charsInWindow++;
+        }
+        charsInWindow -= entryPtr->leftIndex;
+        if (charsInWindow == 0) {
+            charsInWindow = 1;
+        }
 
-	*firstPtr = (double) entryPtr->leftIndex / entryPtr->numChars;
-	*lastPtr = (double) (entryPtr->leftIndex + charsInWindow)
-		/ entryPtr->numChars;
+        *firstPtr = (double)entryPtr->leftIndex / entryPtr->numChars;
+        *lastPtr = (double)(entryPtr->leftIndex + charsInWindow) / entryPtr->numChars;
     }
 }
 
@@ -3095,30 +2946,28 @@ EntryVisibleRange(Entry * entryPtr, double * firstPtr, double * lastPtr)
  *----------------------------------------------------------------------
  */
 
-static void
-EntryUpdateScrollbar(Entry * entryPtr)
+static void EntryUpdateScrollbar(Entry *entryPtr)
 {
     int code;
     double first, last;
     Tcl_Interp *interp;
 
     if (entryPtr->scrollCmd == NULL) {
-	return;
+        return;
     }
 
     interp = entryPtr->interp;
-    Tcl_Preserve((ClientData) interp);
+    Tcl_Preserve((ClientData)interp);
     EntryVisibleRange(entryPtr, &first, &last);
     code = LangDoCallback(entryPtr->interp, entryPtr->scrollCmd, 0, 2, " %g %g", first, last);
     if (code != TCL_OK) {
-	Tcl_AddErrorInfo(interp,
-		"\n    (horizontal scrolling command executed by ");
-	Tcl_AddErrorInfo(interp, Tk_PathName(entryPtr->tkwin));
-	Tcl_AddErrorInfo(interp, ")");
-	Tcl_BackgroundError(interp);
+        Tcl_AddErrorInfo(interp, "\n    (horizontal scrolling command executed by ");
+        Tcl_AddErrorInfo(interp, Tk_PathName(entryPtr->tkwin));
+        Tcl_AddErrorInfo(interp, ")");
+        Tcl_BackgroundError(interp);
     }
-    Tcl_SetResult(interp, (char *) NULL, TCL_STATIC);
-    Tcl_Release((ClientData) interp);
+    Tcl_SetResult(interp, (char *)NULL, TCL_STATIC);
+    Tcl_Release((ClientData)interp);
 }
 
 /*
@@ -3139,24 +2988,22 @@ EntryUpdateScrollbar(Entry * entryPtr)
  *----------------------------------------------------------------------
  */
 
-static void
-EntryBlinkProc(ClientData clientData)
+static void EntryBlinkProc(ClientData clientData)
 {
-    Entry *entryPtr = (Entry *) clientData;
+    Entry *entryPtr = (Entry *)clientData;
 
-    if ((entryPtr->state == STATE_DISABLED) ||
-	    (entryPtr->state == STATE_READONLY) ||
-	    !(entryPtr->flags & GOT_FOCUS) || (entryPtr->insertOffTime == 0)) {
-	return;
+    if ((entryPtr->state == STATE_DISABLED) || (entryPtr->state == STATE_READONLY) ||
+        !(entryPtr->flags & GOT_FOCUS) || (entryPtr->insertOffTime == 0)) {
+        return;
     }
     if (entryPtr->flags & CURSOR_ON) {
-	entryPtr->flags &= ~CURSOR_ON;
-	entryPtr->insertBlinkHandler = Tcl_CreateTimerHandler(
-	    entryPtr->insertOffTime, EntryBlinkProc, (ClientData) entryPtr);
+        entryPtr->flags &= ~CURSOR_ON;
+        entryPtr->insertBlinkHandler =
+            Tcl_CreateTimerHandler(entryPtr->insertOffTime, EntryBlinkProc, (ClientData)entryPtr);
     } else {
-	entryPtr->flags |= CURSOR_ON;
-	entryPtr->insertBlinkHandler = Tcl_CreateTimerHandler(
-	    entryPtr->insertOnTime, EntryBlinkProc, (ClientData) entryPtr);
+        entryPtr->flags |= CURSOR_ON;
+        entryPtr->insertBlinkHandler =
+            Tcl_CreateTimerHandler(entryPtr->insertOnTime, EntryBlinkProc, (ClientData)entryPtr);
     }
     EventuallyRedraw(entryPtr);
 }
@@ -3179,32 +3026,26 @@ EntryBlinkProc(ClientData clientData)
  *----------------------------------------------------------------------
  */
 
-static void
-EntryFocusProc(Entry * entryPtr, int gotFocus)
+static void EntryFocusProc(Entry *entryPtr, int gotFocus)
 {
     Tcl_DeleteTimerHandler(entryPtr->insertBlinkHandler);
     if (gotFocus) {
-	entryPtr->flags |= GOT_FOCUS | CURSOR_ON;
-	if (entryPtr->insertOffTime != 0) {
-	    entryPtr->insertBlinkHandler = Tcl_CreateTimerHandler(
-		    entryPtr->insertOnTime, EntryBlinkProc,
-		    (ClientData) entryPtr);
-	}
-	if (entryPtr->validate == VALIDATE_ALL ||
-	    entryPtr->validate == VALIDATE_FOCUS ||
-	    entryPtr->validate == VALIDATE_FOCUSIN) {
-	    EntryValidateChange(entryPtr, (char *) NULL,
-				entryPtr->string, -1, VALIDATE_FOCUSIN);
-	}
+        entryPtr->flags |= GOT_FOCUS | CURSOR_ON;
+        if (entryPtr->insertOffTime != 0) {
+            entryPtr->insertBlinkHandler = Tcl_CreateTimerHandler(
+                entryPtr->insertOnTime, EntryBlinkProc, (ClientData)entryPtr);
+        }
+        if (entryPtr->validate == VALIDATE_ALL || entryPtr->validate == VALIDATE_FOCUS ||
+            entryPtr->validate == VALIDATE_FOCUSIN) {
+            EntryValidateChange(entryPtr, (char *)NULL, entryPtr->string, -1, VALIDATE_FOCUSIN);
+        }
     } else {
-	entryPtr->flags &= ~(GOT_FOCUS | CURSOR_ON);
-	entryPtr->insertBlinkHandler = (Tcl_TimerToken) NULL;
-	if (entryPtr->validate == VALIDATE_ALL ||
-	    entryPtr->validate == VALIDATE_FOCUS ||
-	    entryPtr->validate == VALIDATE_FOCUSOUT) {
-	    EntryValidateChange(entryPtr, (char *) NULL,
-				entryPtr->string, -1, VALIDATE_FOCUSOUT);
-	}
+        entryPtr->flags &= ~(GOT_FOCUS | CURSOR_ON);
+        entryPtr->insertBlinkHandler = (Tcl_TimerToken)NULL;
+        if (entryPtr->validate == VALIDATE_ALL || entryPtr->validate == VALIDATE_FOCUS ||
+            entryPtr->validate == VALIDATE_FOCUSOUT) {
+            EntryValidateChange(entryPtr, (char *)NULL, entryPtr->string, -1, VALIDATE_FOCUSOUT);
+        }
     }
     EventuallyRedraw(entryPtr);
 }
@@ -3227,18 +3068,18 @@ EntryFocusProc(Entry * entryPtr, int gotFocus)
  *--------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-static char *
-EntryTextVarProc(ClientData clientData, Tcl_Interp * interp, Tcl_Obj * name1, CONST char * name2, int flags)
+/* ARGSUSED */
+static char *EntryTextVarProc(ClientData clientData, Tcl_Interp *interp, Tcl_Obj *name1,
+                              CONST char *name2, int flags)
 {
-    Entry *entryPtr = (Entry *) clientData;
+    Entry *entryPtr = (Entry *)clientData;
     CONST char *value;
 
     if (entryPtr->flags & ENTRY_DELETED) {
-	/*
+        /*
 	 * Just abort early if we entered here while being deleted.
 	 */
-	return (char *) NULL;
+        return (char *)NULL;
     }
 
     /*
@@ -3247,17 +3088,16 @@ EntryTextVarProc(ClientData clientData, Tcl_Interp * interp, Tcl_Obj * name1, CO
      */
 
     if (flags & TCL_TRACE_UNSETS) {
-	if ((flags & TCL_TRACE_DESTROYED) && !(flags & TCL_INTERP_DESTROYED)) {
-	    Tcl_Obj *temp = Tcl_NewStringObj(entryPtr->string,-1);
-	    Tcl_ObjSetVar2(entryPtr->interp, entryPtr->textVarName, NULL,
-		temp, TCL_GLOBAL_ONLY);
-	    Tcl_DecrRefCount(temp);
-	    Lang_TraceVar(interp, entryPtr->textVarName,
-		    TCL_GLOBAL_ONLY|TCL_TRACE_WRITES|TCL_TRACE_UNSETS,
-		    EntryTextVarProc, clientData);
-	    entryPtr->flags |= ENTRY_VAR_TRACED;
-	}
-	return (char *) NULL;
+        if ((flags & TCL_TRACE_DESTROYED) && !(flags & TCL_INTERP_DESTROYED)) {
+            Tcl_Obj *temp = Tcl_NewStringObj(entryPtr->string, -1);
+            Tcl_ObjSetVar2(entryPtr->interp, entryPtr->textVarName, NULL, temp, TCL_GLOBAL_ONLY);
+            Tcl_DecrRefCount(temp);
+            Lang_TraceVar(interp, entryPtr->textVarName,
+                          TCL_GLOBAL_ONLY | TCL_TRACE_WRITES | TCL_TRACE_UNSETS, EntryTextVarProc,
+                          clientData);
+            entryPtr->flags |= ENTRY_VAR_TRACED;
+        }
+        return (char *)NULL;
     }
 
     /*
@@ -3269,10 +3109,10 @@ EntryTextVarProc(ClientData clientData, Tcl_Interp * interp, Tcl_Obj * name1, CO
 
     value = Tcl_GetString(Tcl_ObjGetVar2(interp, entryPtr->textVarName, NULL, TCL_GLOBAL_ONLY));
     if (value == NULL) {
-	value = "";
+        value = "";
     }
     EntrySetValue(entryPtr, value);
-    return (char *) NULL;
+    return (char *)NULL;
 }
 
 /*
@@ -3296,8 +3136,7 @@ EntryTextVarProc(ClientData clientData, Tcl_Interp * interp, Tcl_Obj * name1, CO
  */
 
 #ifndef _LANG
-static int
-EntryValidate(register Entry * entryPtr, register LangCallback * cmd, char * string)
+static int EntryValidate(register Entry *entryPtr, register LangCallback *cmd, char *string)
 {
     register Tcl_Interp *interp = entryPtr->interp;
     int code, bool;
@@ -3309,23 +3148,21 @@ EntryValidate(register Entry * entryPtr, register LangCallback * cmd, char * str
      * command callback.
      */
     if (code != TCL_OK && code != TCL_RETURN) {
-	Tcl_AddErrorInfo(interp, "\n\t(in validation command executed by ");
-	Tcl_AddErrorInfo(interp, Tk_PathName(entryPtr->tkwin));
-	Tcl_AddErrorInfo(interp, ")");
-	Tcl_BackgroundError(interp);
-	return TCL_ERROR;
+        Tcl_AddErrorInfo(interp, "\n\t(in validation command executed by ");
+        Tcl_AddErrorInfo(interp, Tk_PathName(entryPtr->tkwin));
+        Tcl_AddErrorInfo(interp, ")");
+        Tcl_BackgroundError(interp);
+        return TCL_ERROR;
     }
 
     /*
      * The command callback should return an acceptable Tcl boolean.
      */
-    if (Tcl_GetBooleanFromObj(interp, Tcl_GetObjResult(interp),
-			      &bool) != TCL_OK) {
-	Tcl_AddErrorInfo(interp,
-		 "\nvalid boolean not returned by validation command");
-	Tcl_BackgroundError(interp);
-	Tcl_SetResult(interp, NULL, 0);
-	return TCL_ERROR;
+    if (Tcl_GetBooleanFromObj(interp, Tcl_GetObjResult(interp), &bool) != TCL_OK) {
+        Tcl_AddErrorInfo(interp, "\nvalid boolean not returned by validation command");
+        Tcl_BackgroundError(interp);
+        Tcl_SetResult(interp, NULL, 0);
+        return TCL_ERROR;
     }
 
     Tcl_SetResult(interp, NULL, 0);
@@ -3353,18 +3190,17 @@ EntryValidate(register Entry * entryPtr, register LangCallback * cmd, char * str
  *--------------------------------------------------------------
  */
 
-static int
-EntryValidateChange(register Entry * entryPtr, char * change, CONST char * new, int index, int type)
+static int EntryValidateChange(register Entry *entryPtr, char *change, CONST char *new, int index,
+                               int type)
 {
     int code, varValidate = (entryPtr->flags & VALIDATE_VAR);
     Tcl_Obj *result;
 
-    if (entryPtr->validateCmd == NULL ||
-	entryPtr->validate == VALIDATE_NONE) {
+    if (entryPtr->validateCmd == NULL || entryPtr->validate == VALIDATE_NONE) {
         if (entryPtr->flags & VALIDATING) {
             entryPtr->flags |= VALIDATE_ABORT;
         }
-	return (varValidate ? TCL_ERROR : TCL_OK);
+        return (varValidate ? TCL_ERROR : TCL_OK);
     }
 
     /*
@@ -3374,9 +3210,9 @@ EntryValidateChange(register Entry * entryPtr, char * change, CONST char * new, 
      */
 
     if (entryPtr->flags & VALIDATING) {
-	entryPtr->validate = VALIDATE_NONE;
+        entryPtr->validate = VALIDATE_NONE;
         entryPtr->flags |= VALIDATE_ABORT;
-	return (varValidate ? TCL_ERROR : TCL_OK);
+        return (varValidate ? TCL_ERROR : TCL_OK);
     }
 
     entryPtr->flags |= VALIDATING;
@@ -3387,8 +3223,7 @@ EntryValidateChange(register Entry * entryPtr, char * change, CONST char * new, 
 
 #ifndef _LANG
     Tcl_DStringInit(&script);
-    ExpandPercents(entryPtr, entryPtr->validateCmd,
-	    change, new, index, type, &script);
+    ExpandPercents(entryPtr, entryPtr->validateCmd, change, new, index, type, &script);
     Tcl_DStringAppend(&script, "", 1);
 
     p = Tcl_DStringValue(&script);
@@ -3396,24 +3231,23 @@ EntryValidateChange(register Entry * entryPtr, char * change, CONST char * new, 
     Tcl_DStringFree(&script);
 #else
 
-    code = LangDoCallback(entryPtr->interp, entryPtr->validateCmd, 1, 5, "%s %s %s %d %d",
-			  new, change,  entryPtr->string, index, type);
+    code = LangDoCallback(entryPtr->interp, entryPtr->validateCmd, 1, 5, "%s %s %s %d %d", new,
+                          change, entryPtr->string, index, type);
     if (code != TCL_OK && code != TCL_RETURN) {
-	Tcl_AddErrorInfo(entryPtr->interp,
-		 "\n\t(in validation command executed by entry)");
-	Tcl_BackgroundError(entryPtr->interp);
-	goto done;
+        Tcl_AddErrorInfo(entryPtr->interp, "\n\t(in validation command executed by entry)");
+        Tcl_BackgroundError(entryPtr->interp);
+        goto done;
     }
 
     result = Tcl_GetObjResult(entryPtr->interp);
 
-    if (Tcl_GetBooleanFromObj(entryPtr->interp,  result, &code) != TCL_OK) {
-	Tcl_AddErrorInfo(entryPtr->interp,
-		 "\nValid Tcl Boolean not returned by validation command");
-	Tcl_BackgroundError(entryPtr->interp);
-	Tcl_SetResult(entryPtr->interp, (char *) NULL, TCL_STATIC);
-	code = TCL_ERROR;
-	goto done;
+    if (Tcl_GetBooleanFromObj(entryPtr->interp, result, &code) != TCL_OK) {
+        Tcl_AddErrorInfo(entryPtr->interp,
+                         "\nValid Tcl Boolean not returned by validation command");
+        Tcl_BackgroundError(entryPtr->interp);
+        Tcl_SetResult(entryPtr->interp, (char *)NULL, TCL_STATIC);
+        code = TCL_ERROR;
+        goto done;
     }
 
     Tcl_ResetResult(entryPtr->interp);
@@ -3428,9 +3262,8 @@ EntryValidateChange(register Entry * entryPtr, char * change, CONST char * new, 
      * this validation result to finish.
      */
 
-    if (entryPtr->validate == VALIDATE_NONE
-	    || (!varValidate && (entryPtr->flags & VALIDATE_VAR))) {
-	code = TCL_ERROR;
+    if (entryPtr->validate == VALIDATE_NONE || (!varValidate && (entryPtr->flags & VALIDATE_VAR))) {
+        code = TCL_ERROR;
     }
 
     /*
@@ -3439,7 +3272,7 @@ EntryValidateChange(register Entry * entryPtr, char * change, CONST char * new, 
      */
 
     if (entryPtr->flags & ENTRY_DELETED) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
 
     /*
@@ -3449,9 +3282,9 @@ EntryValidateChange(register Entry * entryPtr, char * change, CONST char * new, 
      */
 
     if (code == TCL_ERROR) {
-	entryPtr->validate = VALIDATE_NONE;
+        entryPtr->validate = VALIDATE_NONE;
     } else if (code == TCL_BREAK) {
-	/*
+        /*
 	 * If we were doing forced validation (like via a variable
 	 * trace) and the command returned 0, the we turn off validation
 	 * because we assume that textvariables have precedence in
@@ -3460,44 +3293,40 @@ EntryValidateChange(register Entry * entryPtr, char * change, CONST char * new, 
 	 * var will later wipe anyway.
 	 */
 
-	if (varValidate) {
-	    entryPtr->validate = VALIDATE_NONE;
-	} else if (entryPtr->invalidCmd != NULL) {
+        if (varValidate) {
+            entryPtr->validate = VALIDATE_NONE;
+        } else if (entryPtr->invalidCmd != NULL) {
 #ifndef _LANG
-	    Tcl_DStringInit(&script);
-	    ExpandPercents(entryPtr, entryPtr->invalidCmd,
-			   change, new, index, type, &script);
-	    Tcl_DStringAppend(&script, "", 1);
-	    p = Tcl_DStringValue(&script);
-	    if (Tcl_EvalEx(entryPtr->interp, p, -1,
-		    TCL_EVAL_GLOBAL | TCL_EVAL_DIRECT) != TCL_OK) {
-		Tcl_AddErrorInfo(entryPtr->interp,
-				 "\n\t(in invalidcommand executed by entry)");
-		Tcl_BackgroundError(entryPtr->interp);
-		code = TCL_ERROR;
-		entryPtr->validate = VALIDATE_NONE;
-	    }
-	    Tcl_DStringFree(&script);
+            Tcl_DStringInit(&script);
+            ExpandPercents(entryPtr, entryPtr->invalidCmd, change, new, index, type, &script);
+            Tcl_DStringAppend(&script, "", 1);
+            p = Tcl_DStringValue(&script);
+            if (Tcl_EvalEx(entryPtr->interp, p, -1, TCL_EVAL_GLOBAL | TCL_EVAL_DIRECT) != TCL_OK) {
+                Tcl_AddErrorInfo(entryPtr->interp, "\n\t(in invalidcommand executed by entry)");
+                Tcl_BackgroundError(entryPtr->interp);
+                code = TCL_ERROR;
+                entryPtr->validate = VALIDATE_NONE;
+            }
+            Tcl_DStringFree(&script);
 
-	    /*
+            /*
 	     * It's possible that the user deleted the entry during validation.
 	     * In that case, abort future validation and return an error.
 	     */
 
-	    if (entryPtr->flags & ENTRY_DELETED) {
-		return TCL_ERROR;
-	    }
+            if (entryPtr->flags & ENTRY_DELETED) {
+                return TCL_ERROR;
+            }
 #else
-	    if (LangDoCallback(entryPtr->interp, entryPtr->invalidCmd, 1, 5, "%s %s %s %d %d",
-			       new, change, entryPtr->string, index, type) != TCL_OK) {
-		Tcl_AddErrorInfo(entryPtr->interp,
-				 "\n\t(in invalidcommand executed by entry)");
-		Tcl_BackgroundError(entryPtr->interp);
-		code = TCL_ERROR;
-		entryPtr->validate = VALIDATE_NONE;
-	    }
+            if (LangDoCallback(entryPtr->interp, entryPtr->invalidCmd, 1, 5, "%s %s %s %d %d", new,
+                               change, entryPtr->string, index, type) != TCL_OK) {
+                Tcl_AddErrorInfo(entryPtr->interp, "\n\t(in invalidcommand executed by entry)");
+                Tcl_BackgroundError(entryPtr->interp);
+                code = TCL_ERROR;
+                entryPtr->validate = VALIDATE_NONE;
+            }
 #endif
-	}
+        }
     }
 
 done:
@@ -3525,134 +3354,133 @@ done:
  */
 
 #ifndef _LANG
-static void
-ExpandPercents(register Entry * entryPtr, register CONST char * before, char * change, CONST char * new, int index, int type, Tcl_DString * dsPtr)
+static void ExpandPercents(register Entry *entryPtr, register CONST char *before, char *change,
+                           CONST char *new, int index, int type, Tcl_DString *dsPtr)
 {
-    int spaceNeeded, cvtFlags;  /* Used to substitute string as proper Tcl
+    int spaceNeeded, cvtFlags; /* Used to substitute string as proper Tcl
 				 * list element. */
     int number, length;
     register CONST char *string;
     Tcl_UniChar ch;
-    char numStorage[2*TCL_INTEGER_SPACE];
+    char numStorage[2 * TCL_INTEGER_SPACE];
 
     while (1) {
-	if (*before == '\0') {
-	    break;
-	}
-	/*
+        if (*before == '\0') {
+            break;
+        }
+        /*
 	 * Find everything up to the next % character and append it
 	 * to the result string.
 	 */
 
-	string = before;
-	/* No need to convert '%', as it is in ascii range */
-	string = Tcl_UtfFindFirst(before, '%');
-	if (string == (char *) NULL) {
-	    Tcl_DStringAppend(dsPtr, before, -1);
-	    break;
-	} else if (string != before) {
-	    Tcl_DStringAppend(dsPtr, before, string-before);
-	    before = string;
-	}
+        string = before;
+        /* No need to convert '%', as it is in ascii range */
+        string = Tcl_UtfFindFirst(before, '%');
+        if (string == (char *)NULL) {
+            Tcl_DStringAppend(dsPtr, before, -1);
+            break;
+        } else if (string != before) {
+            Tcl_DStringAppend(dsPtr, before, string - before);
+            before = string;
+        }
 
-	/*
+        /*
 	 * There's a percent sequence here.  Process it.
 	 */
 
-	before++; /* skip over % */
-	if (*before != '\0') {
-	    before += Tcl_UtfToUniChar(before, &ch);
-	} else {
-	    ch = '%';
-	}
-	if (type == VALIDATE_BUTTON) {
-	    /*
+        before++; /* skip over % */
+        if (*before != '\0') {
+            before += Tcl_UtfToUniChar(before, &ch);
+        } else {
+            ch = '%';
+        }
+        if (type == VALIDATE_BUTTON) {
+            /*
 	     * -command %-substitution
 	     */
-	    switch (ch) {
-		case 's': /* Current string value of spinbox */
-		    string = entryPtr->string;
-		    break;
-		case 'd': /* direction, up or down */
-		    string = change;
-		    break;
-		case 'W': /* widget name */
-		    string = Tk_PathName(entryPtr->tkwin);
-		    break;
-		default:
-		    length = Tcl_UniCharToUtf(ch, numStorage);
-		    numStorage[length] = '\0';
-		    string = numStorage;
-		    break;
-	    }
-	} else {
-	    /*
+            switch (ch) {
+            case 's': /* Current string value of spinbox */
+                string = entryPtr->string;
+                break;
+            case 'd': /* direction, up or down */
+                string = change;
+                break;
+            case 'W': /* widget name */
+                string = Tk_PathName(entryPtr->tkwin);
+                break;
+            default:
+                length = Tcl_UniCharToUtf(ch, numStorage);
+                numStorage[length] = '\0';
+                string = numStorage;
+                break;
+            }
+        } else {
+            /*
 	     * -validatecommand / -invalidcommand %-substitution
 	     */
-	    switch (ch) {
-		case 'd': /* Type of call that caused validation */
-		    switch (type) {
-			case VALIDATE_INSERT:
-			    number = 1;
-			    break;
-			case VALIDATE_DELETE:
-			    number = 0;
-			    break;
-			default:
-			    number = -1;
-			    break;
-		    }
-		    sprintf(numStorage, "%d", number);
-		    string = numStorage;
-		    break;
-		case 'i': /* index of insert/delete */
-		    sprintf(numStorage, "%d", index);
-		    string = numStorage;
-		    break;
-		case 'P': /* 'Peeked' new value of the string */
-		    string = new;
-		    break;
-		case 's': /* Current string value of spinbox */
-		    string = entryPtr->string;
-		    break;
-		case 'S': /* string to be inserted/deleted, if any */
-		    string = change;
-		    break;
-		case 'v': /* type of validation currently set */
-		    string = validateStrings[entryPtr->validate];
-		    break;
-		case 'V': /* type of validation in effect */
-		    switch (type) {
-			case VALIDATE_INSERT:
-			case VALIDATE_DELETE:
-			    string = validateStrings[VALIDATE_KEY];
-			    break;
-			case VALIDATE_FORCED:
-			    string = "forced";
-			    break;
-			default:
-			    string = validateStrings[type];
-			    break;
-		    }
-		    break;
-		case 'W': /* widget name */
-		    string = Tk_PathName(entryPtr->tkwin);
-		    break;
-		default:
-		    length = Tcl_UniCharToUtf(ch, numStorage);
-		    numStorage[length] = '\0';
-		    string = numStorage;
-		    break;
-	    }
-	}
+            switch (ch) {
+            case 'd': /* Type of call that caused validation */
+                switch (type) {
+                case VALIDATE_INSERT:
+                    number = 1;
+                    break;
+                case VALIDATE_DELETE:
+                    number = 0;
+                    break;
+                default:
+                    number = -1;
+                    break;
+                }
+                sprintf(numStorage, "%d", number);
+                string = numStorage;
+                break;
+            case 'i': /* index of insert/delete */
+                sprintf(numStorage, "%d", index);
+                string = numStorage;
+                break;
+            case 'P': /* 'Peeked' new value of the string */
+                string = new;
+                break;
+            case 's': /* Current string value of spinbox */
+                string = entryPtr->string;
+                break;
+            case 'S': /* string to be inserted/deleted, if any */
+                string = change;
+                break;
+            case 'v': /* type of validation currently set */
+                string = validateStrings[entryPtr->validate];
+                break;
+            case 'V': /* type of validation in effect */
+                switch (type) {
+                case VALIDATE_INSERT:
+                case VALIDATE_DELETE:
+                    string = validateStrings[VALIDATE_KEY];
+                    break;
+                case VALIDATE_FORCED:
+                    string = "forced";
+                    break;
+                default:
+                    string = validateStrings[type];
+                    break;
+                }
+                break;
+            case 'W': /* widget name */
+                string = Tk_PathName(entryPtr->tkwin);
+                break;
+            default:
+                length = Tcl_UniCharToUtf(ch, numStorage);
+                numStorage[length] = '\0';
+                string = numStorage;
+                break;
+            }
+        }
 
-	spaceNeeded = Tcl_ScanCountedElement(string, -1, &cvtFlags);
-	length = Tcl_DStringLength(dsPtr);
-	Tcl_DStringSetLength(dsPtr, length + spaceNeeded);
-	spaceNeeded = Tcl_ConvertCountedElement(string, -1,
-		Tcl_DStringValue(dsPtr) + length,
-		cvtFlags | TCL_DONT_USE_BRACES);
-	Tcl_DStringSetLength(dsPtr, length + spaceNeeded);
+        spaceNeeded = Tcl_ScanCountedElement(string, -1, &cvtFlags);
+        length = Tcl_DStringLength(dsPtr);
+        Tcl_DStringSetLength(dsPtr, length + spaceNeeded);
+        spaceNeeded = Tcl_ConvertCountedElement(string, -1, Tcl_DStringValue(dsPtr) + length,
+                                                cvtFlags | TCL_DONT_USE_BRACES);
+        Tcl_DStringSetLength(dsPtr, length + spaceNeeded);
     }
 }
 
@@ -3675,8 +3503,7 @@ ExpandPercents(register Entry * entryPtr, register CONST char * before, char * c
  *--------------------------------------------------------------
  */
 
-int
-Tk_SpinboxObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+int Tk_SpinboxObjCmd(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
     register Entry *entryPtr;
     register Spinbox *sbPtr;
@@ -3685,14 +3512,14 @@ Tk_SpinboxObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *
     char *tmp;
 
     if (objc < 2) {
-	Tcl_WrongNumArgs(interp, 1, objv, "pathName ?options?");
-	return TCL_ERROR;
+        Tcl_WrongNumArgs(interp, 1, objv, "pathName ?options?");
+        return TCL_ERROR;
     }
 
-    tkwin = Tk_CreateWindowFromPath(interp, Tk_MainWindow(interp),
-	    Tcl_GetString(objv[1]), (char *) NULL);
+    tkwin = Tk_CreateWindowFromPath(interp, Tk_MainWindow(interp), Tcl_GetString(objv[1]),
+                                    (char *)NULL);
     if (tkwin == NULL) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
 
     /*
@@ -3709,77 +3536,76 @@ Tk_SpinboxObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *
      * data must be initialized as memset covers the rest.
      */
 
-    sbPtr                       = (Spinbox *) ckalloc(sizeof(Spinbox));
-    entryPtr                    = (Entry *) sbPtr;
-    memset((VOID *) sbPtr, 0, sizeof(Spinbox));
+    sbPtr = (Spinbox *)ckalloc(sizeof(Spinbox));
+    entryPtr = (Entry *)sbPtr;
+    memset((VOID *)sbPtr, 0, sizeof(Spinbox));
 
-    entryPtr->tkwin             = tkwin;
-    entryPtr->display           = Tk_Display(tkwin);
-    entryPtr->interp            = interp;
-    entryPtr->widgetCmd         = Tcl_CreateObjCommand(interp,
-	    Tk_PathName(entryPtr->tkwin), SpinboxWidgetObjCmd,
-	    (ClientData) sbPtr, EntryCmdDeletedProc);
-    entryPtr->optionTable       = optionTable;
-    entryPtr->type              = TK_SPINBOX;
-    tmp                         = (char *) ckalloc(1);
-    tmp[0]                      = '\0';
-    entryPtr->string            = tmp;
-    entryPtr->selectFirst       = -1;
-    entryPtr->selectLast        = -1;
+    entryPtr->tkwin = tkwin;
+    entryPtr->display = Tk_Display(tkwin);
+    entryPtr->interp = interp;
+    entryPtr->widgetCmd =
+        Tcl_CreateObjCommand(interp, Tk_PathName(entryPtr->tkwin), SpinboxWidgetObjCmd,
+                             (ClientData)sbPtr, EntryCmdDeletedProc);
+    entryPtr->optionTable = optionTable;
+    entryPtr->type = TK_SPINBOX;
+    tmp = (char *)ckalloc(1);
+    tmp[0] = '\0';
+    entryPtr->string = tmp;
+    entryPtr->selectFirst = -1;
+    entryPtr->selectLast = -1;
 
-    entryPtr->cursor            = None;
-    entryPtr->exportSelection   = 1;
-    entryPtr->justify           = TK_JUSTIFY_LEFT;
-    entryPtr->relief            = TK_RELIEF_FLAT;
-    entryPtr->state             = STATE_NORMAL;
-    entryPtr->displayString     = entryPtr->string;
-    entryPtr->inset             = XPAD;
-    entryPtr->textGC            = None;
-    entryPtr->selTextGC         = None;
-    entryPtr->highlightGC       = None;
-    entryPtr->avgWidth          = 1;
-    entryPtr->validate          = VALIDATE_NONE;
+    entryPtr->cursor = None;
+    entryPtr->exportSelection = 1;
+    entryPtr->justify = TK_JUSTIFY_LEFT;
+    entryPtr->relief = TK_RELIEF_FLAT;
+    entryPtr->state = STATE_NORMAL;
+    entryPtr->displayString = entryPtr->string;
+    entryPtr->inset = XPAD;
+    entryPtr->textGC = None;
+    entryPtr->selTextGC = None;
+    entryPtr->highlightGC = None;
+    entryPtr->avgWidth = 1;
+    entryPtr->validate = VALIDATE_NONE;
 
-    sbPtr->selElement           = SEL_NONE;
-    sbPtr->curElement           = SEL_NONE;
-    sbPtr->bCursor              = None;
-    sbPtr->repeatDelay          = 400;
-    sbPtr->repeatInterval       = 100;
-    sbPtr->fromValue            = 0.0;
-    sbPtr->toValue              = 100.0;
-    sbPtr->increment            = 1.0;
-    sbPtr->formatBuf            = (char *) ckalloc(TCL_DOUBLE_SPACE);
-    sbPtr->bdRelief             = TK_RELIEF_FLAT;
-    sbPtr->buRelief             = TK_RELIEF_FLAT;
+    sbPtr->selElement = SEL_NONE;
+    sbPtr->curElement = SEL_NONE;
+    sbPtr->bCursor = None;
+    sbPtr->repeatDelay = 400;
+    sbPtr->repeatInterval = 100;
+    sbPtr->fromValue = 0.0;
+    sbPtr->toValue = 100.0;
+    sbPtr->increment = 1.0;
+    sbPtr->formatBuf = (char *)ckalloc(TCL_DOUBLE_SPACE);
+    sbPtr->bdRelief = TK_RELIEF_FLAT;
+    sbPtr->buRelief = TK_RELIEF_FLAT;
 
     /*
      * Keep a hold of the associated tkwin until we destroy the listbox,
      * otherwise Tk might free it while we still need it.
      */
 
-    Tcl_Preserve((ClientData) entryPtr->tkwin);
+    Tcl_Preserve((ClientData)entryPtr->tkwin);
 
     Tk_SetClass(entryPtr->tkwin, "Spinbox");
-    Tk_SetClassProcs(entryPtr->tkwin, &entryClass, (ClientData) entryPtr);
+    Tk_SetClassProcs(entryPtr->tkwin, &entryClass, (ClientData)entryPtr);
     Tk_CreateEventHandler(entryPtr->tkwin,
-	    PointerMotionMask|ExposureMask|StructureNotifyMask|FocusChangeMask,
-	    EntryEventProc, (ClientData) entryPtr);
-    Tk_CreateSelHandler(entryPtr->tkwin, XA_PRIMARY, XA_STRING,
-	    EntryFetchSelection, (ClientData) entryPtr, XA_STRING);
+                          PointerMotionMask | ExposureMask | StructureNotifyMask | FocusChangeMask,
+                          EntryEventProc, (ClientData)entryPtr);
+    Tk_CreateSelHandler(entryPtr->tkwin, XA_PRIMARY, XA_STRING, EntryFetchSelection,
+                        (ClientData)entryPtr, XA_STRING);
 
-    if (Tk_InitOptions(interp, (char *) sbPtr, optionTable, tkwin)
-	    != TCL_OK) {
-	Tk_DestroyWindow(entryPtr->tkwin);
-	return TCL_ERROR;
+    if (Tk_InitOptions(interp, (char *)sbPtr, optionTable, tkwin) != TCL_OK) {
+        Tk_DestroyWindow(entryPtr->tkwin);
+        return TCL_ERROR;
     }
-    if (ConfigureEntry(interp, entryPtr, objc-2, objv+2, 0) != TCL_OK) {
-	goto error;
+    if (ConfigureEntry(interp, entryPtr, objc - 2, objv + 2, 0) != TCL_OK) {
+        goto error;
     }
 
     Tcl_SetResult(interp, Tk_PathName(entryPtr->tkwin), TCL_STATIC);
     return TCL_OK;
 
-    error:
+error:
     Tk_DestroyWindow(entryPtr->tkwin);
     return TCL_ERROR;
 }
@@ -3802,17 +3628,17 @@ Tk_SpinboxObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *
  *--------------------------------------------------------------
  */
 
-static int
-SpinboxWidgetObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+static int SpinboxWidgetObjCmd(ClientData clientData, Tcl_Interp *interp, int objc,
+                               Tcl_Obj *CONST objv[])
 {
-    Entry *entryPtr = (Entry *) clientData;
-    Spinbox *sbPtr = (Spinbox *) clientData;
+    Entry *entryPtr = (Entry *)clientData;
+    Spinbox *sbPtr = (Spinbox *)clientData;
     int cmdIndex, selIndex, result;
     Tcl_Obj *objPtr;
 
     if (objc < 2) {
-	Tcl_WrongNumArgs(interp, 1, objv, "option ?arg arg ...?");
-	return TCL_ERROR;
+        Tcl_WrongNumArgs(interp, 1, objv, "option ?arg arg ...?");
+        return TCL_ERROR;
     }
 
     /*
@@ -3820,479 +3646,448 @@ SpinboxWidgetObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Ob
      * the list of valid command names.
      */
 
-    result = Tcl_GetIndexFromObj(interp, objv[1], sbCmdNames,
-	    "option", 0, &cmdIndex);
+    result = Tcl_GetIndexFromObj(interp, objv[1], sbCmdNames, "option", 0, &cmdIndex);
     if (result != TCL_OK) {
-	return result;
+        return result;
     }
 
-    Tcl_Preserve((ClientData) entryPtr);
-    switch ((enum sbCmd) cmdIndex) {
-	case SB_CMD_BBOX: {
-	    int index, x, y, width, height;
+    Tcl_Preserve((ClientData)entryPtr);
+    switch ((enum sbCmd)cmdIndex) {
+    case SB_CMD_BBOX: {
+        int index, x, y, width, height;
 
-	    if (objc != 3) {
-		Tcl_WrongNumArgs(interp, 2, objv, "index");
-		goto error;
-	    }
-	    if (GetEntryIndex(interp, entryPtr, objv[2],
-		    &index) != TCL_OK) {
-		goto error;
-	    }
-	    if ((index == entryPtr->numChars) && (index > 0)) {
-		index--;
-	    }
-	    Tk_CharBbox(entryPtr->textLayout, index, &x, &y,
-		    &width, &height);
-	    Tcl_IntResults(interp, 4, 0,
-		    x + entryPtr->layoutX,
-		    y + entryPtr->layoutY, width, height);
-	    break;
-	}
+        if (objc != 3) {
+            Tcl_WrongNumArgs(interp, 2, objv, "index");
+            goto error;
+        }
+        if (GetEntryIndex(interp, entryPtr, objv[2], &index) != TCL_OK) {
+            goto error;
+        }
+        if ((index == entryPtr->numChars) && (index > 0)) {
+            index--;
+        }
+        Tk_CharBbox(entryPtr->textLayout, index, &x, &y, &width, &height);
+        Tcl_IntResults(interp, 4, 0, x + entryPtr->layoutX, y + entryPtr->layoutY, width, height);
+        break;
+    }
 
-	case SB_CMD_CGET: {
-	    if (objc != 3) {
-		Tcl_WrongNumArgs(interp, 2, objv, "option");
-		goto error;
-	    }
+    case SB_CMD_CGET: {
+        if (objc != 3) {
+            Tcl_WrongNumArgs(interp, 2, objv, "option");
+            goto error;
+        }
 
-	    objPtr = Tk_GetOptionValue(interp, (char *) entryPtr,
-		    entryPtr->optionTable, objv[2], entryPtr->tkwin);
-	    if (objPtr == NULL) {
-		 goto error;
-	    } else {
-		Tcl_SetObjResult(interp, objPtr);
-	    }
-	    break;
-	}
+        objPtr = Tk_GetOptionValue(interp, (char *)entryPtr, entryPtr->optionTable, objv[2],
+                                   entryPtr->tkwin);
+        if (objPtr == NULL) {
+            goto error;
+        } else {
+            Tcl_SetObjResult(interp, objPtr);
+        }
+        break;
+    }
 
-	case SB_CMD_CONFIGURE: {
-	    if (objc <= 3) {
-		objPtr = Tk_GetOptionInfo(interp, (char *) entryPtr,
-			entryPtr->optionTable,
-			(objc == 3) ? objv[2] : (Tcl_Obj *) NULL,
-			entryPtr->tkwin);
-		if (objPtr == NULL) {
-		    goto error;
-		} else {
-		    Tcl_SetObjResult(interp, objPtr);
-		}
-	    } else {
-		result = ConfigureEntry(interp, entryPtr, objc-2, objv+2, 0);
-	    }
-	    break;
-	}
+    case SB_CMD_CONFIGURE: {
+        if (objc <= 3) {
+            objPtr = Tk_GetOptionInfo(interp, (char *)entryPtr, entryPtr->optionTable,
+                                      (objc == 3) ? objv[2] : (Tcl_Obj *)NULL, entryPtr->tkwin);
+            if (objPtr == NULL) {
+                goto error;
+            } else {
+                Tcl_SetObjResult(interp, objPtr);
+            }
+        } else {
+            result = ConfigureEntry(interp, entryPtr, objc - 2, objv + 2, 0);
+        }
+        break;
+    }
 
-	case SB_CMD_DELETE: {
-	    int first, last;
+    case SB_CMD_DELETE: {
+        int first, last;
 
-	    if ((objc < 3) || (objc > 4)) {
-		Tcl_WrongNumArgs(interp, 2, objv, "firstIndex ?lastIndex?");
-		goto error;
-	    }
-	    if (GetEntryIndex(interp, entryPtr, objv[2],
-		    &first) != TCL_OK) {
-		goto error;
-	    }
-	    if (objc == 3) {
-		last = first + 1;
-	    } else {
-		if (GetEntryIndex(interp, entryPtr, objv[3],
-			&last) != TCL_OK) {
-		    goto error;
-		}
-	    }
-	    if ((last >= first) && (entryPtr->state == STATE_NORMAL)) {
-		DeleteChars(entryPtr, first, last - first);
-	    }
-	    break;
-	}
+        if ((objc < 3) || (objc > 4)) {
+            Tcl_WrongNumArgs(interp, 2, objv, "firstIndex ?lastIndex?");
+            goto error;
+        }
+        if (GetEntryIndex(interp, entryPtr, objv[2], &first) != TCL_OK) {
+            goto error;
+        }
+        if (objc == 3) {
+            last = first + 1;
+        } else {
+            if (GetEntryIndex(interp, entryPtr, objv[3], &last) != TCL_OK) {
+                goto error;
+            }
+        }
+        if ((last >= first) && (entryPtr->state == STATE_NORMAL)) {
+            DeleteChars(entryPtr, first, last - first);
+        }
+        break;
+    }
 
-	case SB_CMD_GET: {
-	    if (objc != 2) {
-		Tcl_WrongNumArgs(interp, 2, objv, (char *) NULL);
-		goto error;
-	    }
-	    Tcl_SetStringObj(Tcl_GetObjResult(interp), entryPtr->string, -1);
-	    break;
-	}
+    case SB_CMD_GET: {
+        if (objc != 2) {
+            Tcl_WrongNumArgs(interp, 2, objv, (char *)NULL);
+            goto error;
+        }
+        Tcl_SetStringObj(Tcl_GetObjResult(interp), entryPtr->string, -1);
+        break;
+    }
 
-	case SB_CMD_ICURSOR: {
-	    if (objc != 3) {
-		Tcl_WrongNumArgs(interp, 2, objv, "pos");
-		goto error;
-	    }
-	    if (GetEntryIndex(interp, entryPtr, objv[2],
-		    &entryPtr->insertPos) != TCL_OK) {
-		goto error;
-	    }
-	    EventuallyRedraw(entryPtr);
-	    break;
-	}
+    case SB_CMD_ICURSOR: {
+        if (objc != 3) {
+            Tcl_WrongNumArgs(interp, 2, objv, "pos");
+            goto error;
+        }
+        if (GetEntryIndex(interp, entryPtr, objv[2], &entryPtr->insertPos) != TCL_OK) {
+            goto error;
+        }
+        EventuallyRedraw(entryPtr);
+        break;
+    }
 
-	case SB_CMD_IDENTIFY: {
-	    int x, y, elem;
+    case SB_CMD_IDENTIFY: {
+        int x, y, elem;
 
-	    if (objc != 4) {
-		Tcl_WrongNumArgs(interp, 2, objv, "x y");
-		goto error;
-	    }
-	    if ((Tcl_GetIntFromObj(interp, objv[2], &x) != TCL_OK) ||
-		    (Tcl_GetIntFromObj(interp, objv[3], &y) != TCL_OK)) {
-		goto error;
-	    }
-	    elem = GetSpinboxElement(sbPtr, x, y);
-	    if (elem != SEL_NONE) {
-		Tcl_SetStringObj(Tcl_GetObjResult(interp),
-			selElementNames[elem], -1);
-	    }
-	    break;
-	}
+        if (objc != 4) {
+            Tcl_WrongNumArgs(interp, 2, objv, "x y");
+            goto error;
+        }
+        if ((Tcl_GetIntFromObj(interp, objv[2], &x) != TCL_OK) ||
+            (Tcl_GetIntFromObj(interp, objv[3], &y) != TCL_OK)) {
+            goto error;
+        }
+        elem = GetSpinboxElement(sbPtr, x, y);
+        if (elem != SEL_NONE) {
+            Tcl_SetStringObj(Tcl_GetObjResult(interp), selElementNames[elem], -1);
+        }
+        break;
+    }
 
-	case SB_CMD_INDEX: {
-	    int index;
+    case SB_CMD_INDEX: {
+        int index;
 
-	    if (objc != 3) {
-		Tcl_WrongNumArgs(interp, 2, objv, "string");
-		goto error;
-	    }
-	    if (GetEntryIndex(interp, entryPtr, objv[2],
-		    &index) != TCL_OK) {
-		goto error;
-	    }
-	    Tcl_SetObjResult(interp, Tcl_NewIntObj(index));
-	    break;
-	}
+        if (objc != 3) {
+            Tcl_WrongNumArgs(interp, 2, objv, "string");
+            goto error;
+        }
+        if (GetEntryIndex(interp, entryPtr, objv[2], &index) != TCL_OK) {
+            goto error;
+        }
+        Tcl_SetObjResult(interp, Tcl_NewIntObj(index));
+        break;
+    }
 
-	case SB_CMD_INSERT: {
-	    int index;
+    case SB_CMD_INSERT: {
+        int index;
 
-	    if (objc != 4) {
-		Tcl_WrongNumArgs(interp, 2, objv, "index text");
-		goto error;
-	    }
-	    if (GetEntryIndex(interp, entryPtr, objv[2],
-		    &index) != TCL_OK) {
-		goto error;
-	    }
-	    if (entryPtr->state == STATE_NORMAL) {
-		InsertChars(entryPtr, index, Tcl_GetString(objv[3]));
-	    }
-	    break;
-	}
+        if (objc != 4) {
+            Tcl_WrongNumArgs(interp, 2, objv, "index text");
+            goto error;
+        }
+        if (GetEntryIndex(interp, entryPtr, objv[2], &index) != TCL_OK) {
+            goto error;
+        }
+        if (entryPtr->state == STATE_NORMAL) {
+            InsertChars(entryPtr, index, Tcl_GetString(objv[3]));
+        }
+        break;
+    }
 
-	case SB_CMD_INVOKE: {
-	    if (objc != 3) {
-		Tcl_WrongNumArgs(interp, 2, objv, "elemName");
-		goto error;
-	    }
-	    result = Tcl_GetIndexFromObj(interp, objv[2],
-		    selElementNames, "element", 0, &cmdIndex);
-	    if (result != TCL_OK) {
-		goto error;
-	    }
-	    if (entryPtr->state != STATE_DISABLED) {
-		if (SpinboxInvoke(interp, sbPtr, cmdIndex) != TCL_OK) {
-		    goto error;
-		}
-	    }
-	    break;
-	}
+    case SB_CMD_INVOKE: {
+        if (objc != 3) {
+            Tcl_WrongNumArgs(interp, 2, objv, "elemName");
+            goto error;
+        }
+        result = Tcl_GetIndexFromObj(interp, objv[2], selElementNames, "element", 0, &cmdIndex);
+        if (result != TCL_OK) {
+            goto error;
+        }
+        if (entryPtr->state != STATE_DISABLED) {
+            if (SpinboxInvoke(interp, sbPtr, cmdIndex) != TCL_OK) {
+                goto error;
+            }
+        }
+        break;
+    }
 
-	case SB_CMD_SCAN: {
-	    int x;
-	    char *minorCmd;
+    case SB_CMD_SCAN: {
+        int x;
+        char *minorCmd;
 
-	    if (objc != 4) {
-		Tcl_WrongNumArgs(interp, 2, objv, "mark|dragto x");
-		goto error;
-	    }
-	    if (Tcl_GetIntFromObj(interp, objv[3], &x) != TCL_OK) {
-		goto error;
-	    }
+        if (objc != 4) {
+            Tcl_WrongNumArgs(interp, 2, objv, "mark|dragto x");
+            goto error;
+        }
+        if (Tcl_GetIntFromObj(interp, objv[3], &x) != TCL_OK) {
+            goto error;
+        }
 
-	    minorCmd = Tcl_GetString(objv[2]);
-	    if (minorCmd[0] == 'm'
-		    && (strncmp(minorCmd, "mark", strlen(minorCmd)) == 0)) {
-		entryPtr->scanMarkX = x;
-		entryPtr->scanMarkIndex = entryPtr->leftIndex;
-	    } else if ((minorCmd[0] == 'd')
-		&& (strncmp(minorCmd, "dragto", strlen(minorCmd)) == 0)) {
-		EntryScanTo(entryPtr, x);
-	    } else {
-		Tcl_AppendResult(interp, "bad scan option \"",
-			Tcl_GetString(objv[2]), "\": must be mark or dragto",
-			(char *) NULL);
-		goto error;
-	    }
-	    break;
-	}
+        minorCmd = Tcl_GetString(objv[2]);
+        if (minorCmd[0] == 'm' && (strncmp(minorCmd, "mark", strlen(minorCmd)) == 0)) {
+            entryPtr->scanMarkX = x;
+            entryPtr->scanMarkIndex = entryPtr->leftIndex;
+        } else if ((minorCmd[0] == 'd') && (strncmp(minorCmd, "dragto", strlen(minorCmd)) == 0)) {
+            EntryScanTo(entryPtr, x);
+        } else {
+            Tcl_AppendResult(interp, "bad scan option \"", Tcl_GetString(objv[2]),
+                             "\": must be mark or dragto", (char *)NULL);
+            goto error;
+        }
+        break;
+    }
 
-	case SB_CMD_SELECTION: {
-	    int index, index2;
+    case SB_CMD_SELECTION: {
+        int index, index2;
 
-	    if (objc < 3) {
-		Tcl_WrongNumArgs(interp, 2, objv, "option ?index?");
-		goto error;
-	    }
+        if (objc < 3) {
+            Tcl_WrongNumArgs(interp, 2, objv, "option ?index?");
+            goto error;
+        }
 
-	    /*
+        /*
 	     * Parse the selection sub-command, using the command
 	     * table "sbSelCmdNames" defined above.
 	     */
 
-	    result = Tcl_GetIndexFromObj(interp, objv[2], sbSelCmdNames,
-		    "selection option", 0, &selIndex);
-	    if (result != TCL_OK) {
-		goto error;
-	    }
+        result =
+            Tcl_GetIndexFromObj(interp, objv[2], sbSelCmdNames, "selection option", 0, &selIndex);
+        if (result != TCL_OK) {
+            goto error;
+        }
 
-	    /*
+        /*
 	     * Disabled entries don't allow the selection to be modified,
 	     * but 'selection present' must return a boolean.
 	     */
 
-	    if ((entryPtr->state == STATE_DISABLED)
-		    && (selIndex != SB_SEL_PRESENT)) {
-		goto done;
-	    }
+        if ((entryPtr->state == STATE_DISABLED) && (selIndex != SB_SEL_PRESENT)) {
+            goto done;
+        }
 
-	    switch (selIndex) {
-		case SB_SEL_ADJUST: {
-		    if (objc != 4) {
-			Tcl_WrongNumArgs(interp, 3, objv, "index");
-			goto error;
-		    }
-		    if (GetEntryIndex(interp, entryPtr,
-			    objv[3], &index) != TCL_OK) {
-			goto error;
-		    }
-		    if (entryPtr->selectFirst >= 0) {
-			int half1, half2;
+        switch (selIndex) {
+        case SB_SEL_ADJUST: {
+            if (objc != 4) {
+                Tcl_WrongNumArgs(interp, 3, objv, "index");
+                goto error;
+            }
+            if (GetEntryIndex(interp, entryPtr, objv[3], &index) != TCL_OK) {
+                goto error;
+            }
+            if (entryPtr->selectFirst >= 0) {
+                int half1, half2;
 
-			half1 = (entryPtr->selectFirst
-				+ entryPtr->selectLast)/2;
-			half2 = (entryPtr->selectFirst
-				+ entryPtr->selectLast + 1)/2;
-			if (index < half1) {
-			    entryPtr->selectAnchor = entryPtr->selectLast;
-			} else if (index > half2) {
-			    entryPtr->selectAnchor = entryPtr->selectFirst;
-			} else {
-			  /*
+                half1 = (entryPtr->selectFirst + entryPtr->selectLast) / 2;
+                half2 = (entryPtr->selectFirst + entryPtr->selectLast + 1) / 2;
+                if (index < half1) {
+                    entryPtr->selectAnchor = entryPtr->selectLast;
+                } else if (index > half2) {
+                    entryPtr->selectAnchor = entryPtr->selectFirst;
+                } else {
+                    /*
 			   * We're at about the halfway point in the
 			   * selection; just keep the existing anchor.
 			   */
-			}
-		    }
-		    EntrySelectTo(entryPtr, index);
-		    break;
-		}
+                }
+            }
+            EntrySelectTo(entryPtr, index);
+            break;
+        }
 
-		case SB_SEL_CLEAR: {
-		    if (objc != 3) {
-			Tcl_WrongNumArgs(interp, 3, objv, (char *) NULL);
-			goto error;
-		    }
-		    if (entryPtr->selectFirst >= 0) {
-			entryPtr->selectFirst = -1;
-			entryPtr->selectLast = -1;
-			EventuallyRedraw(entryPtr);
-		    }
-		    goto done;
-		}
+        case SB_SEL_CLEAR: {
+            if (objc != 3) {
+                Tcl_WrongNumArgs(interp, 3, objv, (char *)NULL);
+                goto error;
+            }
+            if (entryPtr->selectFirst >= 0) {
+                entryPtr->selectFirst = -1;
+                entryPtr->selectLast = -1;
+                EventuallyRedraw(entryPtr);
+            }
+            goto done;
+        }
 
-		case SB_SEL_FROM: {
-		    if (objc != 4) {
-			Tcl_WrongNumArgs(interp, 3, objv, "index");
-			goto error;
-		    }
-		    if (GetEntryIndex(interp, entryPtr,
-			    objv[3], &index) != TCL_OK) {
-			goto error;
-		    }
-		    entryPtr->selectAnchor = index;
-		    break;
-		}
+        case SB_SEL_FROM: {
+            if (objc != 4) {
+                Tcl_WrongNumArgs(interp, 3, objv, "index");
+                goto error;
+            }
+            if (GetEntryIndex(interp, entryPtr, objv[3], &index) != TCL_OK) {
+                goto error;
+            }
+            entryPtr->selectAnchor = index;
+            break;
+        }
 
-		case SB_SEL_PRESENT: {
-		    if (objc != 3) {
-			Tcl_WrongNumArgs(interp, 3, objv, (char *) NULL);
-			goto error;
-		    }
-		    Tcl_SetObjResult(interp,
-			    Tcl_NewBooleanObj((entryPtr->selectFirst >= 0)));
-		    goto done;
-		}
+        case SB_SEL_PRESENT: {
+            if (objc != 3) {
+                Tcl_WrongNumArgs(interp, 3, objv, (char *)NULL);
+                goto error;
+            }
+            Tcl_SetObjResult(interp, Tcl_NewBooleanObj((entryPtr->selectFirst >= 0)));
+            goto done;
+        }
 
-		case SB_SEL_RANGE: {
-		    if (objc != 5) {
-			Tcl_WrongNumArgs(interp, 3, objv, "start end");
-			goto error;
-		    }
-		    if (GetEntryIndex(interp, entryPtr,
-			    objv[3], &index) != TCL_OK) {
-			goto error;
-		    }
-		    if (GetEntryIndex(interp, entryPtr,
-			    objv[4],& index2) != TCL_OK) {
-			goto error;
-		    }
-		    if (index >= index2) {
-			entryPtr->selectFirst = -1;
-			entryPtr->selectLast = -1;
-		    } else {
-			entryPtr->selectFirst = index;
-			entryPtr->selectLast = index2;
-		    }
-		    if (!(entryPtr->flags & GOT_SELECTION)
-			    && (entryPtr->exportSelection)) {
-			Tk_OwnSelection(entryPtr->tkwin, XA_PRIMARY,
-				EntryLostSelection, (ClientData) entryPtr);
-			entryPtr->flags |= GOT_SELECTION;
-		    }
-		    EventuallyRedraw(entryPtr);
-		    break;
-		}
+        case SB_SEL_RANGE: {
+            if (objc != 5) {
+                Tcl_WrongNumArgs(interp, 3, objv, "start end");
+                goto error;
+            }
+            if (GetEntryIndex(interp, entryPtr, objv[3], &index) != TCL_OK) {
+                goto error;
+            }
+            if (GetEntryIndex(interp, entryPtr, objv[4], &index2) != TCL_OK) {
+                goto error;
+            }
+            if (index >= index2) {
+                entryPtr->selectFirst = -1;
+                entryPtr->selectLast = -1;
+            } else {
+                entryPtr->selectFirst = index;
+                entryPtr->selectLast = index2;
+            }
+            if (!(entryPtr->flags & GOT_SELECTION) && (entryPtr->exportSelection)) {
+                Tk_OwnSelection(entryPtr->tkwin, XA_PRIMARY, EntryLostSelection,
+                                (ClientData)entryPtr);
+                entryPtr->flags |= GOT_SELECTION;
+            }
+            EventuallyRedraw(entryPtr);
+            break;
+        }
 
-		case SB_SEL_TO: {
-		    if (objc != 4) {
-			Tcl_WrongNumArgs(interp, 3, objv, "index");
-			goto error;
-		    }
-		    if (GetEntryIndex(interp, entryPtr,
-			    objv[3], &index) != TCL_OK) {
-			goto error;
-		    }
-		    EntrySelectTo(entryPtr, index);
-		    break;
-		}
+        case SB_SEL_TO: {
+            if (objc != 4) {
+                Tcl_WrongNumArgs(interp, 3, objv, "index");
+                goto error;
+            }
+            if (GetEntryIndex(interp, entryPtr, objv[3], &index) != TCL_OK) {
+                goto error;
+            }
+            EntrySelectTo(entryPtr, index);
+            break;
+        }
 
-		case SB_SEL_ELEMENT: {
-		    if ((objc < 3) || (objc > 4)) {
-			Tcl_WrongNumArgs(interp, 3, objv, "?elemName?");
-			goto error;
-		    }
-		    if (objc == 3) {
-			Tcl_SetStringObj(Tcl_GetObjResult(interp),
-				selElementNames[sbPtr->selElement], -1);
-		    } else {
-			int lastElement = sbPtr->selElement;
+        case SB_SEL_ELEMENT: {
+            if ((objc < 3) || (objc > 4)) {
+                Tcl_WrongNumArgs(interp, 3, objv, "?elemName?");
+                goto error;
+            }
+            if (objc == 3) {
+                Tcl_SetStringObj(Tcl_GetObjResult(interp), selElementNames[sbPtr->selElement], -1);
+            } else {
+                int lastElement = sbPtr->selElement;
 
-			result = Tcl_GetIndexFromObj(interp, objv[3],
-				selElementNames, "selection element", 0,
-				&(sbPtr->selElement));
-			if (result != TCL_OK) {
-			    goto error;
-			}
-			if (lastElement != sbPtr->selElement) {
-			    EventuallyRedraw(entryPtr);
-			}
-		    }
-		    break;
-		}
-	    }
-	    break;
-	}
-
-	case SB_CMD_SET: {
-	    if (objc > 3) {
-		Tcl_WrongNumArgs(interp, 2, objv, "?string?");
-		goto error;
-	    }
-	    if (objc == 3) {
-		EntryValueChanged(entryPtr, Tcl_GetString(objv[2]));
-	    }
-	    Tcl_SetStringObj(Tcl_GetObjResult(interp), entryPtr->string, -1);
-	    break;
-	}
-
-	case SB_CMD_VALIDATE: {
-	    int code;
-
-	    if (objc != 2) {
-		Tcl_WrongNumArgs(interp, 2, objv, (char *) NULL);
-		goto error;
-	    }
-	    selIndex = entryPtr->validate;
-	    entryPtr->validate = VALIDATE_ALL;
-	    code = EntryValidateChange(entryPtr, (char *) NULL,
-		    entryPtr->string, -1, VALIDATE_FORCED);
-	    if (entryPtr->validate != VALIDATE_NONE) {
-		entryPtr->validate = selIndex;
-	    }
-	    Tcl_SetObjResult(interp, Tcl_NewBooleanObj((code == TCL_OK)));
-	    break;
-	}
-
-	case SB_CMD_XVIEW: {
-	    int index;
-
-	    if (objc == 2) {
-		double first, last;
-		char buf[TCL_DOUBLE_SPACE * 2];
-
-		EntryVisibleRange(entryPtr, &first, &last);
-		sprintf(buf, "%g %g", first, last);
-		Tcl_SetResult(interp, buf, TCL_VOLATILE);
-		goto done;
-	    } else if (objc == 3) {
-		if (GetEntryIndex(interp, entryPtr, objv[2],
-			&index) != TCL_OK) {
-		    goto error;
-		}
-	    } else {
-		double fraction;
-		int count;
-
-		index = entryPtr->leftIndex;
-		switch (Tk_GetScrollInfoObj(interp, objc, objv, &fraction,
-			&count)) {
-		    case TK_SCROLL_ERROR: {
-			goto error;
-		    }
-		    case TK_SCROLL_MOVETO: {
-			index = (int) ((fraction * entryPtr->numChars) + 0.5);
-			break;
-		    }
-		    case TK_SCROLL_PAGES: {
-			int charsPerPage;
-
-			charsPerPage = ((Tk_Width(entryPtr->tkwin)
-				- 2 * entryPtr->inset - entryPtr->xWidth)
-				/ entryPtr->avgWidth) - 2;
-			if (charsPerPage < 1) {
-			    charsPerPage = 1;
-			}
-			index += count * charsPerPage;
-			break;
-		    }
-		    case TK_SCROLL_UNITS: {
-			index += count;
-			break;
-		    }
-		}
-	    }
-	    if (index >= entryPtr->numChars) {
-		index = entryPtr->numChars - 1;
-	    }
-	    if (index < 0) {
-		index = 0;
-	    }
-	    entryPtr->leftIndex = index;
-	    entryPtr->flags |= UPDATE_SCROLLBAR;
-	    EntryComputeGeometry(entryPtr);
-	    EventuallyRedraw(entryPtr);
-	    break;
-	}
+                result = Tcl_GetIndexFromObj(interp, objv[3], selElementNames, "selection element",
+                                             0, &(sbPtr->selElement));
+                if (result != TCL_OK) {
+                    goto error;
+                }
+                if (lastElement != sbPtr->selElement) {
+                    EventuallyRedraw(entryPtr);
+                }
+            }
+            break;
+        }
+        }
+        break;
     }
 
-    done:
-    Tcl_Release((ClientData) entryPtr);
+    case SB_CMD_SET: {
+        if (objc > 3) {
+            Tcl_WrongNumArgs(interp, 2, objv, "?string?");
+            goto error;
+        }
+        if (objc == 3) {
+            EntryValueChanged(entryPtr, Tcl_GetString(objv[2]));
+        }
+        Tcl_SetStringObj(Tcl_GetObjResult(interp), entryPtr->string, -1);
+        break;
+    }
+
+    case SB_CMD_VALIDATE: {
+        int code;
+
+        if (objc != 2) {
+            Tcl_WrongNumArgs(interp, 2, objv, (char *)NULL);
+            goto error;
+        }
+        selIndex = entryPtr->validate;
+        entryPtr->validate = VALIDATE_ALL;
+        code = EntryValidateChange(entryPtr, (char *)NULL, entryPtr->string, -1, VALIDATE_FORCED);
+        if (entryPtr->validate != VALIDATE_NONE) {
+            entryPtr->validate = selIndex;
+        }
+        Tcl_SetObjResult(interp, Tcl_NewBooleanObj((code == TCL_OK)));
+        break;
+    }
+
+    case SB_CMD_XVIEW: {
+        int index;
+
+        if (objc == 2) {
+            double first, last;
+            char buf[TCL_DOUBLE_SPACE * 2];
+
+            EntryVisibleRange(entryPtr, &first, &last);
+            sprintf(buf, "%g %g", first, last);
+            Tcl_SetResult(interp, buf, TCL_VOLATILE);
+            goto done;
+        } else if (objc == 3) {
+            if (GetEntryIndex(interp, entryPtr, objv[2], &index) != TCL_OK) {
+                goto error;
+            }
+        } else {
+            double fraction;
+            int count;
+
+            index = entryPtr->leftIndex;
+            switch (Tk_GetScrollInfoObj(interp, objc, objv, &fraction, &count)) {
+            case TK_SCROLL_ERROR: {
+                goto error;
+            }
+            case TK_SCROLL_MOVETO: {
+                index = (int)((fraction * entryPtr->numChars) + 0.5);
+                break;
+            }
+            case TK_SCROLL_PAGES: {
+                int charsPerPage;
+
+                charsPerPage =
+                    ((Tk_Width(entryPtr->tkwin) - 2 * entryPtr->inset - entryPtr->xWidth) /
+                     entryPtr->avgWidth) -
+                    2;
+                if (charsPerPage < 1) {
+                    charsPerPage = 1;
+                }
+                index += count * charsPerPage;
+                break;
+            }
+            case TK_SCROLL_UNITS: {
+                index += count;
+                break;
+            }
+            }
+        }
+        if (index >= entryPtr->numChars) {
+            index = entryPtr->numChars - 1;
+        }
+        if (index < 0) {
+            index = 0;
+        }
+        entryPtr->leftIndex = index;
+        entryPtr->flags |= UPDATE_SCROLLBAR;
+        EntryComputeGeometry(entryPtr);
+        EventuallyRedraw(entryPtr);
+        break;
+    }
+    }
+
+done:
+    Tcl_Release((ClientData)entryPtr);
     return result;
 
-    error:
-    Tcl_Release((ClientData) entryPtr);
+error:
+    Tcl_Release((ClientData)entryPtr);
     return TCL_ERROR;
 }
 
@@ -4312,22 +4107,20 @@ SpinboxWidgetObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Ob
  *---------------------------------------------------------------------------
  */
 
-static int
-GetSpinboxElement(Spinbox * sbPtr, int x, int y)
+static int GetSpinboxElement(Spinbox *sbPtr, int x, int y)
 {
-    Entry *entryPtr = (Entry *) sbPtr;
+    Entry *entryPtr = (Entry *)sbPtr;
 
-    if ((x < 0) || (y < 0) || (y > Tk_Height(entryPtr->tkwin))
-	    || (x > Tk_Width(entryPtr->tkwin))) {
-	return SEL_NONE;
+    if ((x < 0) || (y < 0) || (y > Tk_Height(entryPtr->tkwin)) || (x > Tk_Width(entryPtr->tkwin))) {
+        return SEL_NONE;
     }
 
     if (x > (Tk_Width(entryPtr->tkwin) - entryPtr->inset - entryPtr->xWidth)) {
-	if (y > (Tk_Height(entryPtr->tkwin) / 2)) {
-	    return SEL_BUTTONDOWN;
-	} else {
-	    return SEL_BUTTONUP;
-	}
+        if (y > (Tk_Height(entryPtr->tkwin) / 2)) {
+            return SEL_BUTTONDOWN;
+        } else {
+            return SEL_BUTTONUP;
+        }
     }
     return SEL_ENTRY;
 }
@@ -4350,146 +4143,142 @@ GetSpinboxElement(Spinbox * sbPtr, int x, int y)
  *--------------------------------------------------------------
  */
 
-static int
-SpinboxInvoke(register Tcl_Interp * interp, register Spinbox * sbPtr, int element)
+static int SpinboxInvoke(register Tcl_Interp *interp, register Spinbox *sbPtr, int element)
 {
-    Entry *entryPtr = (Entry *) sbPtr;
+    Entry *entryPtr = (Entry *)sbPtr;
     char *type;
     int code, up;
 
     switch (element) {
-	case SEL_BUTTONUP:
-	    type = "up";
-	    up = 1;
-	    break;
-	case SEL_BUTTONDOWN:
-	    type = "down";
-	    up = 0;
-	    break;
-	default:
-	    return TCL_OK;
+    case SEL_BUTTONUP:
+        type = "up";
+        up = 1;
+        break;
+    case SEL_BUTTONDOWN:
+        type = "down";
+        up = 0;
+        break;
+    default:
+        return TCL_OK;
     }
 
     if (fabs(sbPtr->increment) > MIN_DBL_VAL) {
-	if (sbPtr->listObj != NULL) {
-	    Tcl_Obj *objPtr;
+        if (sbPtr->listObj != NULL) {
+            Tcl_Obj *objPtr;
 
-	    Tcl_ListObjIndex(interp, sbPtr->listObj, sbPtr->eIndex, &objPtr);
-	    if (strcmp(Tcl_GetString(objPtr), entryPtr->string)) {
-		/*
+            Tcl_ListObjIndex(interp, sbPtr->listObj, sbPtr->eIndex, &objPtr);
+            if (strcmp(Tcl_GetString(objPtr), entryPtr->string)) {
+                /*
 		 * Somehow the string changed from what we expected,
 		 * so let's do a search on the list to see if the current
 		 * value is there.  If not, move to the first element of
 		 * the list.
 		 */
-		int i, listc, elemLen, length = entryPtr->numChars;
-		char *bytes;
-		Tcl_Obj **listv;
+                int i, listc, elemLen, length = entryPtr->numChars;
+                char *bytes;
+                Tcl_Obj **listv;
 
-		Tcl_ListObjGetElements(interp, sbPtr->listObj, &listc, &listv);
-		for (i = 0; i < listc; i++) {
-		    bytes = Tcl_GetStringFromObj(listv[i], &elemLen);
-		    if ((length == elemLen) &&
-			    (memcmp(bytes, entryPtr->string,
-				    (size_t) length) == 0)) {
-			sbPtr->eIndex = i;
-			break;
-		    }
-		}
-	    }
-	    if (up) {
-		if (++sbPtr->eIndex >= sbPtr->nElements) {
-		    if (sbPtr->wrap) {
-			sbPtr->eIndex = 0;
-		    } else {
-			sbPtr->eIndex = sbPtr->nElements-1;
-		    }
-		}
-	    } else {
-		if (--sbPtr->eIndex < 0) {
-		    if (sbPtr->wrap) {
-			sbPtr->eIndex = sbPtr->nElements-1;
-		    } else {
-			sbPtr->eIndex = 0;
-		    }
-		}
-	    }
-	    Tcl_ListObjIndex(interp, sbPtr->listObj, sbPtr->eIndex, &objPtr);
-	    EntryValueChanged(entryPtr, Tcl_GetString(objPtr));
-	} else if (!DOUBLES_EQ(sbPtr->fromValue, sbPtr->toValue)) {
-	    double dvalue;
+                Tcl_ListObjGetElements(interp, sbPtr->listObj, &listc, &listv);
+                for (i = 0; i < listc; i++) {
+                    bytes = Tcl_GetStringFromObj(listv[i], &elemLen);
+                    if ((length == elemLen) &&
+                        (memcmp(bytes, entryPtr->string, (size_t)length) == 0)) {
+                        sbPtr->eIndex = i;
+                        break;
+                    }
+                }
+            }
+            if (up) {
+                if (++sbPtr->eIndex >= sbPtr->nElements) {
+                    if (sbPtr->wrap) {
+                        sbPtr->eIndex = 0;
+                    } else {
+                        sbPtr->eIndex = sbPtr->nElements - 1;
+                    }
+                }
+            } else {
+                if (--sbPtr->eIndex < 0) {
+                    if (sbPtr->wrap) {
+                        sbPtr->eIndex = sbPtr->nElements - 1;
+                    } else {
+                        sbPtr->eIndex = 0;
+                    }
+                }
+            }
+            Tcl_ListObjIndex(interp, sbPtr->listObj, sbPtr->eIndex, &objPtr);
+            EntryValueChanged(entryPtr, Tcl_GetString(objPtr));
+        } else if (!DOUBLES_EQ(sbPtr->fromValue, sbPtr->toValue)) {
+            double dvalue;
 
-	    if (Tcl_GetDouble(NULL, entryPtr->string, &dvalue) != TCL_OK) {
-		/*
+            if (Tcl_GetDouble(NULL, entryPtr->string, &dvalue) != TCL_OK) {
+                /*
 		 * If the string is empty, or isn't a valid double value,
 		 * just use the -from value
 		 */
-		dvalue = sbPtr->fromValue;
-	    } else {
-		if (up) {
-		    dvalue += sbPtr->increment;
-		    if (dvalue > sbPtr->toValue) {
-			if (sbPtr->wrap) {
-			    dvalue = sbPtr->fromValue;
-			} else {
-			    dvalue = sbPtr->toValue;
-			}
-		    } else if (dvalue < sbPtr->fromValue) {
-			/*
+                dvalue = sbPtr->fromValue;
+            } else {
+                if (up) {
+                    dvalue += sbPtr->increment;
+                    if (dvalue > sbPtr->toValue) {
+                        if (sbPtr->wrap) {
+                            dvalue = sbPtr->fromValue;
+                        } else {
+                            dvalue = sbPtr->toValue;
+                        }
+                    } else if (dvalue < sbPtr->fromValue) {
+                        /*
 			 * It's possible that when pressing up, we are
 			 * still less than the fromValue, because the
 			 * user may have manipulated the value by hand.
 			 */
-			dvalue = sbPtr->fromValue;
-		    }
-		} else {
-		    dvalue -= sbPtr->increment;
-		    if (dvalue < sbPtr->fromValue) {
-			if (sbPtr->wrap) {
-			    dvalue = sbPtr->toValue;
-			} else {
-			    dvalue = sbPtr->fromValue;
-			}
-		    } else if (dvalue > sbPtr->toValue) {
-			/*
+                        dvalue = sbPtr->fromValue;
+                    }
+                } else {
+                    dvalue -= sbPtr->increment;
+                    if (dvalue < sbPtr->fromValue) {
+                        if (sbPtr->wrap) {
+                            dvalue = sbPtr->toValue;
+                        } else {
+                            dvalue = sbPtr->fromValue;
+                        }
+                    } else if (dvalue > sbPtr->toValue) {
+                        /*
 			 * It's possible that when pressing down, we are
 			 * still greater than the toValue, because the
 			 * user may have manipulated the value by hand.
 			 */
-			dvalue = sbPtr->toValue;
-		    }
-		}
-	    }
-	    sprintf(sbPtr->formatBuf, sbPtr->valueFormat, dvalue);
-	    EntryValueChanged(entryPtr, sbPtr->formatBuf);
-	}
+                        dvalue = sbPtr->toValue;
+                    }
+                }
+            }
+            sprintf(sbPtr->formatBuf, sbPtr->valueFormat, dvalue);
+            EntryValueChanged(entryPtr, sbPtr->formatBuf);
+        }
     }
 
     if (sbPtr->command != NULL) {
 #ifndef _LANG
-	Tcl_DStringInit(&script);
-	ExpandPercents(entryPtr, sbPtr->command, type, "", 0,
-		VALIDATE_BUTTON, &script);
-	Tcl_DStringAppend(&script, "", 1);
+        Tcl_DStringInit(&script);
+        ExpandPercents(entryPtr, sbPtr->command, type, "", 0, VALIDATE_BUTTON, &script);
+        Tcl_DStringAppend(&script, "", 1);
 
-	code = Tcl_EvalEx(interp, Tcl_DStringValue(&script), -1,
-		TCL_EVAL_GLOBAL | TCL_EVAL_DIRECT);
-	Tcl_DStringFree(&script);
+        code = Tcl_EvalEx(interp, Tcl_DStringValue(&script), -1, TCL_EVAL_GLOBAL | TCL_EVAL_DIRECT);
+        Tcl_DStringFree(&script);
 #else
-	code = LangDoCallback(entryPtr->interp, sbPtr->command, 1, 2,
-		              " %s %s", entryPtr->string, type);
+        code = LangDoCallback(entryPtr->interp, sbPtr->command, 1, 2, " %s %s", entryPtr->string,
+                              type);
 #endif
 
-	if (code != TCL_OK) {
-	    Tcl_AddErrorInfo(interp, "\n\t(in command executed by spinbox)");
-	    Tcl_BackgroundError(interp);
-	    /*
+        if (code != TCL_OK) {
+            Tcl_AddErrorInfo(interp, "\n\t(in command executed by spinbox)");
+            Tcl_BackgroundError(interp);
+            /*
 	     * Yes, it's an error, but a bg one, so we return OK
 	     */
-	    return TCL_OK;
-	}
+            return TCL_OK;
+        }
 
-	Tcl_SetResult(interp, NULL, 0);
+        Tcl_SetResult(interp, NULL, 0);
     }
 
     return TCL_OK;
@@ -4512,8 +4301,7 @@ SpinboxInvoke(register Tcl_Interp * interp, register Spinbox * sbPtr, int elemen
  *
  *----------------------------------------------------------------------
  */
-static int
-ComputeFormat(Spinbox * sbPtr)
+static int ComputeFormat(Spinbox *sbPtr)
 {
     double maxValue, x;
     int mostSigDigit, numDigits, leastSigDigit, afterDecimal;
@@ -4525,31 +4313,31 @@ ComputeFormat(Spinbox * sbPtr)
      */
 
     if (sbPtr->reqFormat) {
-	sbPtr->valueFormat = sbPtr->reqFormat;
-	return TCL_OK;
+        sbPtr->valueFormat = sbPtr->reqFormat;
+        return TCL_OK;
     }
 
     maxValue = fabs(sbPtr->fromValue);
     x = fabs(sbPtr->toValue);
     if (x > maxValue) {
-	maxValue = x;
+        maxValue = x;
     }
     if (maxValue == 0) {
-	maxValue = 1;
+        maxValue = 1;
     }
-    mostSigDigit = (int) floor(log10(maxValue));
+    mostSigDigit = (int)floor(log10(maxValue));
 
     if (fabs(sbPtr->increment) > MIN_DBL_VAL) {
-	/*
+        /*
 	 * A increment was specified, so use it.
 	 */
-	leastSigDigit = (int) floor(log10(sbPtr->increment));
+        leastSigDigit = (int)floor(log10(sbPtr->increment));
     } else {
-	leastSigDigit = 0;
+        leastSigDigit = 0;
     }
     numDigits = mostSigDigit - leastSigDigit + 1;
     if (numDigits < 1) {
-	numDigits = 1;
+        numDigits = 1;
     }
 
     /*
@@ -4559,32 +4347,24 @@ ComputeFormat(Spinbox * sbPtr)
 
     eDigits = numDigits + 4;
     if (numDigits > 1) {
-	eDigits++;                      /* Decimal point. */
+        eDigits++; /* Decimal point. */
     }
     afterDecimal = numDigits - mostSigDigit - 1;
     if (afterDecimal < 0) {
-	afterDecimal = 0;
+        afterDecimal = 0;
     }
     fDigits = (mostSigDigit >= 0) ? mostSigDigit + afterDecimal : afterDecimal;
     if (afterDecimal > 0) {
-	fDigits++;                      /* Decimal point. */
+        fDigits++; /* Decimal point. */
     }
     if (mostSigDigit < 0) {
-	fDigits++;                      /* Zero to left of decimal point. */
+        fDigits++; /* Zero to left of decimal point. */
     }
     if (fDigits <= eDigits) {
-	snprintf(sbPtr->digitFormat, sizeof(sbPtr->digitFormat),
-		"%%.%df", afterDecimal);
+        snprintf(sbPtr->digitFormat, sizeof(sbPtr->digitFormat), "%%.%df", afterDecimal);
     } else {
-	snprintf(sbPtr->digitFormat, sizeof(sbPtr->digitFormat),
-		"%%.%de", numDigits-1);
+        snprintf(sbPtr->digitFormat, sizeof(sbPtr->digitFormat), "%%.%de", numDigits - 1);
     }
     sbPtr->valueFormat = sbPtr->digitFormat;
     return TCL_OK;
 }
-
-
-
-
-
-

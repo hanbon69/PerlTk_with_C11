@@ -17,7 +17,7 @@
 #ifndef _TIX_TLIST_H_
 #define _TIX_TLIST_H_
 
-#ifndef  _TIX_INT_H_
+#ifndef _TIX_INT_H_
 #include "tixInt.h"
 #endif
 
@@ -27,16 +27,16 @@
 #define TIX_Y 1
 
 typedef struct ListEntry {
-    struct ListEntry * next;
-    Tix_DItem * iPtr;
+    struct ListEntry *next;
+    Tix_DItem *iPtr;
     Tk_Uid state;
-    Tcl_Obj * data;			/* user data field */
+    Tcl_Obj *data; /* user data field */
     int size[2];
     unsigned int selected : 1;
 } ListEntry;
 
 typedef struct ListRow {
-    ListEntry * chPtr;
+    ListEntry *chPtr;
     int size[2];
     int numEnt;
 } ListRow;
@@ -48,101 +48,101 @@ typedef struct ListRow {
 typedef struct ListStruct {
     Tix_DispData dispData;
 
-    Tcl_Command widgetCmd;	/* Token for button's widget command. */
+    Tcl_Command widgetCmd; /* Token for button's widget command. */
 
     /*
      * Information used when displaying widget:
      */
-    int width, height;		/* For app programmer to request size */
+    int width, height; /* For app programmer to request size */
 
     /*
      * Information used when displaying widget:
      */
 
     /* Border and general drawing */
-    int borderWidth;		/* Width of 3-D borders. */
-    int selBorderWidth;		/* Width of 3-D borders for selected items */
-    int relief;			/* Indicates whether window as a whole is
+    int borderWidth;          /* Width of 3-D borders. */
+    int selBorderWidth;       /* Width of 3-D borders for selected items */
+    int relief;               /* Indicates whether window as a whole is
 				 * raised, sunken, or flat. */
-    Tk_3DBorder border;		/* Used for drawing the 3d border. */
-    Tk_3DBorder selectBorder;	/* Used for selected background. */
-    XColor *normalFg;		/* Normal foreground for text. */
-    XColor *normalBg;		/* Normal background for  text. */
-    XColor *selectFg;		/* Color for drawing selected text. */
+    Tk_3DBorder border;       /* Used for drawing the 3d border. */
+    Tk_3DBorder selectBorder; /* Used for selected background. */
+    XColor *normalFg;         /* Normal foreground for text. */
+    XColor *normalBg;         /* Normal background for  text. */
+    XColor *selectFg;         /* Color for drawing selected text. */
 
-       /* GC and stuff */
-    GC backgroundGC;		/* GC for drawing background. */
-    GC selectGC;		/* GC for drawing selected background. */
-    GC anchorGC;		/* GC for drawing dotted anchor highlight. */
-    TixFont font;		/* Default font used by the DItems. */
+    /* GC and stuff */
+    GC backgroundGC; /* GC for drawing background. */
+    GC selectGC;     /* GC for drawing selected background. */
+    GC anchorGC;     /* GC for drawing dotted anchor highlight. */
+    TixFont font;    /* Default font used by the DItems. */
 
     /* Text drawing */
-    Tk_Cursor cursor;		/* Current cursor for window, or None. */
+    Tk_Cursor cursor; /* Current cursor for window, or None. */
 
     /* For highlights */
-    int highlightWidth;		/* Width in pixels of highlight to draw
+    int highlightWidth;        /* Width in pixels of highlight to draw
 				 * around widget when it has the focus.
 				 * <= 0 means don't draw a highlight. */
-    XColor *highlightColorPtr;	/* Color for drawing traversal highlight. */
-    GC highlightGC;		/* For drawing traversal highlight. */
+    XColor *highlightColorPtr; /* Color for drawing traversal highlight. */
+    GC highlightGC;            /* For drawing traversal highlight. */
 
     /* default pad and gap values */
     int padX, padY;
 
-    Tk_Uid selectMode;		/* Selection style: single, browse, multiple,
+    Tk_Uid selectMode; /* Selection style: single, browse, multiple,
 				 * or extended.  This value isn't used in C
 				 * code, but the Tcl bindings use it. */
-    Tk_Uid state;		/* State can only be normal or disabled. */
+    Tk_Uid state;      /* State can only be normal or disabled. */
     Tix_LinkList entList;
 
     int numRowAllocd;
     int numRow;
-    ListRow * rows;
+    ListRow *rows;
 
-    ListEntry * seeElemPtr;	/* The current item to "see" */
-    ListEntry * anchor;		/* The current anchor item */
-    ListEntry * active;		/* The current active item */
-    ListEntry * dropSite;	/* The current drop site */
-    ListEntry * dragSite;	/* The current drop site */
+    ListEntry *seeElemPtr; /* The current item to "see" */
+    ListEntry *anchor;     /* The current anchor item */
+    ListEntry *active;     /* The current active item */
+    ListEntry *dropSite;   /* The current drop site */
+    ListEntry *dragSite;   /* The current drop site */
 
     /*
      * Commands
      */
-    LangCallback *command;		/* The command when user double-clicks */
-    LangCallback *browseCmd;		/* The command to call when the selection
+    LangCallback *command;   /* The command when user double-clicks */
+    LangCallback *browseCmd; /* The command to call when the selection
 				 * changes. */
-    LangCallback *sizeCmd;		/* The command to call when the size of
+    LangCallback *sizeCmd;   /* The command to call when the size of
 				 * the listbox changes. E.g., when the user
 				 * add/deletes elements. Useful for
 				 * auto-scrollbar geometry managers */
 
     /* These options control how the items are arranged on the list */
-    Tk_Uid orientUid;		/* Can be "vertical" or "horizontal" */
-    int packMode[2];		/* is row and column packed */
-    int numMajor[2];		/* num of rows and columns */
-    int itemSize[2];		/* horizontal and vertical size of items, -1
+    Tk_Uid orientUid; /* Can be "vertical" or "horizontal" */
+    int packMode[2];  /* is row and column packed */
+    int numMajor[2];  /* num of rows and columns */
+    int itemSize[2];  /* horizontal and vertical size of items, -1
 				 * means natural size */
 
     /* Info for laying out */
-    int maxSize[2];		/* max size of all elements in X and Y, (they
+    int maxSize[2];  /* max size of all elements in X and Y, (they
 				 * do not need to be the same element, may be
 				 * invalid according to mode */
-    char *takeFocus;		/* Value of -takefocus option;  not used in
+    char *takeFocus; /* Value of -takefocus option;  not used in
 				 * the C code, but used by keyboard traversal
 				 * scripts.  Malloc'ed, but may be NULL. */
 
-    int serial;			/* this number is incremented before each time
+    int serial; /* this number is incremented before each time
 				 * the widget is redisplayed */
 
-    Tix_DItemInfo * diTypePtr;	/* Default item type */
+    Tix_DItemInfo *diTypePtr; /* Default item type */
     Tix_IntScrollInfo scrollInfo[2];
     unsigned int redrawing : 1;
-    unsigned int resizing  : 1;
-    unsigned int hasFocus  : 1;
+    unsigned int resizing : 1;
+    unsigned int hasFocus : 1;
     unsigned int isVertical : 1;
 } TixTListWidget;
 
-typedef TixTListWidget   WidgetRecord;
-typedef TixTListWidget * WidgetPtr;
+typedef TixTListWidget WidgetRecord;
+typedef TixTListWidget *WidgetPtr;
 
 #endif /* _TIX_TLIST_H_ */

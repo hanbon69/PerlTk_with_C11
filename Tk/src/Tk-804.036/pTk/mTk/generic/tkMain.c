@@ -24,22 +24,21 @@
 #include <tk.h>
 #include "tkInt.h"
 #ifdef NO_STDLIB_H
-#   include "../compat/stdlib.h"
+#include "../compat/stdlib.h"
 #else
-#   include <stdlib.h>
+#include <stdlib.h>
 #endif
 #ifdef __WIN32__
 #include "tkWinInt.h"
 #endif
 
-
 typedef struct ThreadSpecificData {
-    Tcl_Interp *interp;         /* Interpreter for this thread. */
-    Tcl_DString command;        /* Used to assemble lines of terminal input
+    Tcl_Interp *interp;  /* Interpreter for this thread. */
+    Tcl_DString command; /* Used to assemble lines of terminal input
 				 * into Tcl commands. */
-    Tcl_DString line;           /* Used to read the next line from the
+    Tcl_DString line;    /* Used to read the next line from the
 				 * terminal input. */
-    int tty;                    /* Non-zero means standard input is a
+    int tty;             /* Non-zero means standard input is a
 				 * terminal-like device.  Zero means it's
 				 * a file. */
 } ThreadSpecificData;
@@ -56,20 +55,19 @@ static Tcl_ThreadDataKey dataKey;
 
 #if !defined(__WIN32__) && !defined(_WIN32)
 #if !defined(MAC_TCL)
-extern int		isatty _ANSI_ARGS_((int fd));
+extern int isatty _ANSI_ARGS_((int fd));
 #else
 #include <unistd.h>
 #endif
-extern char *		strrchr _ANSI_ARGS_((CONST char *string, int c));
+extern char *strrchr _ANSI_ARGS_((CONST char *string, int c));
 #endif
 
 /*
  * Forward declarations for procedures defined later in this file.
  */
 
-static void		Prompt _ANSI_ARGS_((Tcl_Interp *interp, int partial));
-static void		StdinProc _ANSI_ARGS_((ClientData clientData,
-			    int mask));
+static void Prompt _ANSI_ARGS_((Tcl_Interp * interp, int partial));
+static void StdinProc _ANSI_ARGS_((ClientData clientData, int mask));
 
 /*
  *----------------------------------------------------------------------
@@ -89,8 +87,7 @@ static void		StdinProc _ANSI_ARGS_((ClientData clientData,
  *
  *----------------------------------------------------------------------
  */
-void
-Tk_MainEx(int argc, char ** argv, Tcl_AppInitProc * appInitProc, Tcl_Interp * interp)
+void Tk_MainEx(int argc, char **argv, Tcl_AppInitProc *appInitProc, Tcl_Interp *interp)
 {
     char *args;
     char buf[TCL_INTEGER_SPACE];
@@ -109,11 +106,10 @@ Tk_MainEx(int argc, char ** argv, Tcl_AppInitProc * appInitProc, Tcl_Interp * in
      */
 
     if (Tcl_InitStubs(interp, TCL_VERSION, 1) == NULL) {
-	abort();
+        abort();
     }
 
-    tsdPtr = (ThreadSpecificData *)
-	Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    tsdPtr = (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
 
     Tcl_FindExecutable(argv[0]);
     tsdPtr->interp = interp;
@@ -134,18 +130,18 @@ Tk_MainEx(int argc, char ** argv, Tcl_AppInitProc * appInitProc, Tcl_Interp * in
      */
 
     if (argc > 1) {
-	length = strlen(argv[1]);
-	if ((length >= 2) && (strncmp(argv[1], "-file", length) == 0)) {
-	    argc--;
-	    argv++;
-	}
+        length = strlen(argv[1]);
+        if ((length >= 2) && (strncmp(argv[1], "-file", length) == 0)) {
+            argc--;
+            argv++;
+        }
     }
     if (TclGetStartupScriptFileName() == NULL) {
-	if ((argc > 1) && (argv[1][0] != '-')) {
-	    TclSetStartupScriptFileName(argv[1]);
-	    argc--;
-	    argv++;
-	}
+        if ((argc > 1) && (argv[1][0] != '-')) {
+            TclSetStartupScriptFileName(argv[1]);
+            argc--;
+            argv++;
+        }
     }
 
     /*
@@ -153,18 +149,18 @@ Tk_MainEx(int argc, char ** argv, Tcl_AppInitProc * appInitProc, Tcl_Interp * in
      * and "argv".
      */
 
-    args = Tcl_Merge(argc-1, (CONST char **)argv+1);
+    args = Tcl_Merge(argc - 1, (CONST char **)argv + 1);
     Tcl_ExternalToUtfDString(NULL, args, -1, &argString);
     Tcl_SetVar(interp, "argv", Tcl_DStringValue(&argString), TCL_GLOBAL_ONLY);
     Tcl_DStringFree(&argString);
     ckfree(args);
-    sprintf(buf, "%d", argc-1);
+    sprintf(buf, "%d", argc - 1);
 
     if (TclGetStartupScriptFileName() == NULL) {
-	Tcl_ExternalToUtfDString(NULL, argv[0], -1, &argString);
+        Tcl_ExternalToUtfDString(NULL, argv[0], -1, &argString);
     } else {
-	TclSetStartupScriptFileName(Tcl_ExternalToUtfDString(NULL,
-		TclGetStartupScriptFileName(), -1, &argString));
+        TclSetStartupScriptFileName(
+            Tcl_ExternalToUtfDString(NULL, TclGetStartupScriptFileName(), -1, &argString));
     }
     Tcl_SetVar(interp, "argc", buf, TCL_GLOBAL_ONLY);
     Tcl_SetVar(interp, "argv0", Tcl_DStringValue(&argString), TCL_GLOBAL_ONLY);
@@ -183,38 +179,37 @@ Tk_MainEx(int argc, char ** argv, Tcl_AppInitProc * appInitProc, Tcl_Interp * in
 #ifdef __WIN32__
     handle = GetStdHandle(STD_INPUT_HANDLE);
 
-    if ((handle == INVALID_HANDLE_VALUE) || (handle == 0)
-	     || (GetFileType(handle) == FILE_TYPE_UNKNOWN)) {
-	/*
+    if ((handle == INVALID_HANDLE_VALUE) || (handle == 0) ||
+        (GetFileType(handle) == FILE_TYPE_UNKNOWN)) {
+        /*
 	 * If it's a bad or closed handle, then it's been connected
 	 * to a wish console window.
 	 */
 
-	tsdPtr->tty = 1;
+        tsdPtr->tty = 1;
     } else if (GetFileType(handle) == FILE_TYPE_CHAR) {
-	/*
+        /*
 	 * A character file handle is a tty by definition.
 	 */
 
-	tsdPtr->tty = 1;
+        tsdPtr->tty = 1;
     } else {
-	tsdPtr->tty = 0;
+        tsdPtr->tty = 0;
     }
 
 #else
     tsdPtr->tty = isatty(0);
 #endif
     Tcl_SetVar(interp, "tcl_interactive",
-	    ((TclGetStartupScriptFileName() == NULL)
-		    && tsdPtr->tty) ? "1" : "0", TCL_GLOBAL_ONLY);
+               ((TclGetStartupScriptFileName() == NULL) && tsdPtr->tty) ? "1" : "0",
+               TCL_GLOBAL_ONLY);
 
     /*
      * Invoke application-specific initialization.
      */
 
     if ((*appInitProc)(interp) != TCL_OK) {
-	TkpDisplayWarning(Tcl_GetStringResult(interp),
-		"Application initialization failed");
+        TkpDisplayWarning(Tcl_GetStringResult(interp), "Application initialization failed");
     }
 
     /*
@@ -222,47 +217,45 @@ Tk_MainEx(int argc, char ** argv, Tcl_AppInitProc * appInitProc, Tcl_Interp * in
      */
 
     if (TclGetStartupScriptFileName() != NULL) {
-	Tcl_ResetResult(interp);
-	code = Tcl_EvalFile(interp, TclGetStartupScriptFileName());
-	if (code != TCL_OK) {
-	    /*
+        Tcl_ResetResult(interp);
+        code = Tcl_EvalFile(interp, TclGetStartupScriptFileName());
+        if (code != TCL_OK) {
+            /*
 	     * The following statement guarantees that the errorInfo
 	     * variable is set properly.
 	     */
 
-	    Tcl_AddErrorInfo(interp, "");
-	    TkpDisplayWarning(Tcl_GetVar(interp, "errorInfo",
-		    TCL_GLOBAL_ONLY), "Error in startup script");
-	    Tcl_DeleteInterp(interp);
-	    Tcl_Exit(1);
-	}
-	tsdPtr->tty = 0;
+            Tcl_AddErrorInfo(interp, "");
+            TkpDisplayWarning(Tcl_GetVar(interp, "errorInfo", TCL_GLOBAL_ONLY),
+                              "Error in startup script");
+            Tcl_DeleteInterp(interp);
+            Tcl_Exit(1);
+        }
+        tsdPtr->tty = 0;
     } else {
-
-	/*
+        /*
 	 * Evaluate the .rc file, if one has been specified.
 	 */
 
-	Tcl_SourceRCFile(interp);
+        Tcl_SourceRCFile(interp);
 
-	/*
+        /*
 	 * Establish a channel handler for stdin.
 	 */
 
-	inChannel = Tcl_GetStdChannel(TCL_STDIN);
-	if (inChannel) {
-	    Tcl_CreateChannelHandler(inChannel, TCL_READABLE, StdinProc,
-		    (ClientData) inChannel);
-	}
-	if (tsdPtr->tty) {
-	    Prompt(interp, 0);
-	}
+        inChannel = Tcl_GetStdChannel(TCL_STDIN);
+        if (inChannel) {
+            Tcl_CreateChannelHandler(inChannel, TCL_READABLE, StdinProc, (ClientData)inChannel);
+        }
+        if (tsdPtr->tty) {
+            Prompt(interp, 0);
+        }
     }
     Tcl_DStringFree(&argString);
 
     outChannel = Tcl_GetStdChannel(TCL_STDOUT);
     if (outChannel) {
-	Tcl_Flush(outChannel);
+        Tcl_Flush(outChannel);
     }
     Tcl_DStringInit(&tsdPtr->command);
     Tcl_DStringInit(&tsdPtr->line);
@@ -298,33 +291,31 @@ Tk_MainEx(int argc, char ** argv, Tcl_AppInitProc * appInitProc, Tcl_Interp * in
  *----------------------------------------------------------------------
  */
 
-    /* ARGSUSED */
-static void
-StdinProc(ClientData clientData, int mask)
+/* ARGSUSED */
+static void StdinProc(ClientData clientData, int mask)
 {
     static int gotPartial = 0;
     char *cmd;
     int code, count;
-    Tcl_Channel chan = (Tcl_Channel) clientData;
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-            Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    Tcl_Channel chan = (Tcl_Channel)clientData;
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
     Tcl_Interp *interp = tsdPtr->interp;
 
     count = Tcl_Gets(chan, &tsdPtr->line);
 
     if (count < 0) {
-	if (!gotPartial) {
-	    if (tsdPtr->tty) {
-		Tcl_Exit(0);
-	    } else {
-		Tcl_DeleteChannelHandler(chan, StdinProc, (ClientData) chan);
-	    }
-	    return;
-	}
+        if (!gotPartial) {
+            if (tsdPtr->tty) {
+                Tcl_Exit(0);
+            } else {
+                Tcl_DeleteChannelHandler(chan, StdinProc, (ClientData)chan);
+            }
+            return;
+        }
     }
 
-    (void) Tcl_DStringAppend(&tsdPtr->command, Tcl_DStringValue(
-            &tsdPtr->line), -1);
+    (void)Tcl_DStringAppend(&tsdPtr->command, Tcl_DStringValue(&tsdPtr->line), -1);
     cmd = Tcl_DStringAppend(&tsdPtr->command, "\n", -1);
     Tcl_DStringFree(&tsdPtr->line);
     if (!Tcl_CommandComplete(cmd)) {
@@ -341,32 +332,31 @@ StdinProc(ClientData clientData, int mask)
      * command being evaluated.
      */
 
-    Tcl_CreateChannelHandler(chan, 0, StdinProc, (ClientData) chan);
+    Tcl_CreateChannelHandler(chan, 0, StdinProc, (ClientData)chan);
     code = Tcl_RecordAndEval(interp, cmd, TCL_EVAL_GLOBAL);
 
     chan = Tcl_GetStdChannel(TCL_STDIN);
     if (chan) {
-	Tcl_CreateChannelHandler(chan, TCL_READABLE, StdinProc,
-		(ClientData) chan);
+        Tcl_CreateChannelHandler(chan, TCL_READABLE, StdinProc, (ClientData)chan);
     }
     Tcl_DStringFree(&tsdPtr->command);
     if (Tcl_GetStringResult(interp)[0] != '\0') {
-	if ((code != TCL_OK) || (tsdPtr->tty)) {
-	    chan = Tcl_GetStdChannel(TCL_STDOUT);
-	    if (chan) {
-		Tcl_WriteObj(chan, Tcl_GetObjResult(interp));
-		Tcl_WriteChars(chan, "\n", 1);
-	    }
-	}
+        if ((code != TCL_OK) || (tsdPtr->tty)) {
+            chan = Tcl_GetStdChannel(TCL_STDOUT);
+            if (chan) {
+                Tcl_WriteObj(chan, Tcl_GetObjResult(interp));
+                Tcl_WriteChars(chan, "\n", 1);
+            }
+        }
     }
 
     /*
      * Output a prompt.
      */
 
-    prompt:
+prompt:
     if (tsdPtr->tty) {
-	Prompt(interp, gotPartial);
+        Prompt(interp, gotPartial);
     }
     Tcl_ResetResult(interp);
 }
@@ -389,51 +379,48 @@ StdinProc(ClientData clientData, int mask)
  *----------------------------------------------------------------------
  */
 
-static void
-Prompt(Tcl_Interp * interp, int partial)
+static void Prompt(Tcl_Interp *interp, int partial)
 {
     Tcl_Obj *promptCmd;
     int code;
     Tcl_Channel outChannel, errChannel;
 
-    promptCmd = Tcl_GetVar2Ex(interp,
-	partial ? "tcl_prompt2" : "tcl_prompt1", NULL, TCL_GLOBAL_ONLY);
+    promptCmd =
+        Tcl_GetVar2Ex(interp, partial ? "tcl_prompt2" : "tcl_prompt1", NULL, TCL_GLOBAL_ONLY);
     if (promptCmd == NULL) {
-defaultPrompt:
-	if (!partial) {
-
+    defaultPrompt:
+        if (!partial) {
             /*
              * We must check that outChannel is a real channel - it
              * is possible that someone has transferred stdout out of
              * this interpreter with "interp transfer".
              */
 
-	    outChannel = Tcl_GetChannel(interp, "stdout", NULL);
-            if (outChannel != (Tcl_Channel) NULL) {
+            outChannel = Tcl_GetChannel(interp, "stdout", NULL);
+            if (outChannel != (Tcl_Channel)NULL) {
                 Tcl_WriteChars(outChannel, "% ", 2);
             }
-	}
+        }
     } else {
-	code = Tcl_EvalObjEx(interp, promptCmd, TCL_EVAL_GLOBAL);
-	if (code != TCL_OK) {
-	    Tcl_AddErrorInfo(interp,
-		    "\n    (script that generates prompt)");
+        code = Tcl_EvalObjEx(interp, promptCmd, TCL_EVAL_GLOBAL);
+        if (code != TCL_OK) {
+            Tcl_AddErrorInfo(interp, "\n    (script that generates prompt)");
             /*
              * We must check that errChannel is a real channel - it
              * is possible that someone has transferred stderr out of
              * this interpreter with "interp transfer".
              */
 
-	    errChannel = Tcl_GetChannel(interp, "stderr", NULL);
-            if (errChannel != (Tcl_Channel) NULL) {
+            errChannel = Tcl_GetChannel(interp, "stderr", NULL);
+            if (errChannel != (Tcl_Channel)NULL) {
                 Tcl_WriteObj(errChannel, Tcl_GetObjResult(interp));
                 Tcl_WriteChars(errChannel, "\n", 1);
             }
-	    goto defaultPrompt;
-	}
+            goto defaultPrompt;
+        }
     }
     outChannel = Tcl_GetChannel(interp, "stdout", NULL);
-    if (outChannel != (Tcl_Channel) NULL) {
+    if (outChannel != (Tcl_Channel)NULL) {
         Tcl_Flush(outChannel);
     }
 }

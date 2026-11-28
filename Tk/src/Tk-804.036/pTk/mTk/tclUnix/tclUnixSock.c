@@ -34,15 +34,13 @@
 #define TCL_HOSTNAME_LEN 256
 #endif
 
-
 /*
  * The following variable holds the network name of this host.
  */
 
 static char hostname[TCL_HOSTNAME_LEN + 1];
-static int  hostnameInited = 0;
+static int hostnameInited = 0;
 TCL_DECLARE_MUTEX(hostMutex)
-
 
 /*
  *----------------------------------------------------------------------
@@ -62,8 +60,7 @@ TCL_DECLARE_MUTEX(hostMutex)
  *----------------------------------------------------------------------
  */
 
-CONST char *
-Tcl_GetHostName()
+CONST char *Tcl_GetHostName()
 {
 #ifndef NO_UNAME
     struct utsname u;
@@ -75,34 +72,34 @@ Tcl_GetHostName()
 
     Tcl_MutexLock(&hostMutex);
     if (hostnameInited) {
-	Tcl_MutexUnlock(&hostMutex);
+        Tcl_MutexUnlock(&hostMutex);
         return hostname;
     }
 
     native = NULL;
 #ifndef NO_UNAME
-    (VOID *) memset((VOID *) &u, (int) 0, sizeof(struct utsname));
-    if (uname(&u) > -1) {				/* INTL: Native. */
-        hp = gethostbyname(u.nodename);			/* INTL: Native. */
-	if (hp == NULL) {
-	    /*
+    (VOID *)memset((VOID *)&u, (int)0, sizeof(struct utsname));
+    if (uname(&u) > -1) {               /* INTL: Native. */
+        hp = gethostbyname(u.nodename); /* INTL: Native. */
+        if (hp == NULL) {
+            /*
 	     * Sometimes the nodename is fully qualified, but gets truncated
 	     * as it exceeds SYS_NMLN.  See if we can just get the immediate
 	     * nodename and get a proper answer that way.
 	     */
-	    char *dot = strchr(u.nodename, '.');
-	    if (dot != NULL) {
-		char *node = ckalloc((unsigned) (dot - u.nodename + 1));
-		memcpy(node, u.nodename, (size_t) (dot - u.nodename));
-		node[dot - u.nodename] = '\0';
-		hp = gethostbyname(node);
-		ckfree(node);
-	    }
-	}
+            char *dot = strchr(u.nodename, '.');
+            if (dot != NULL) {
+                char *node = ckalloc((unsigned)(dot - u.nodename + 1));
+                memcpy(node, u.nodename, (size_t)(dot - u.nodename));
+                node[dot - u.nodename] = '\0';
+                hp = gethostbyname(node);
+                ckfree(node);
+            }
+        }
         if (hp != NULL) {
-	    native = hp->h_name;
+            native = hp->h_name;
         } else {
-	    native = u.nodename;
+            native = u.nodename;
         }
     }
 #else
@@ -110,16 +107,16 @@ Tcl_GetHostName()
      * Uname doesn't exist; try gethostname instead.
      */
 
-    if (gethostname(buffer, sizeof(buffer)) > -1) {	/* INTL: Native. */
-	native = buffer;
+    if (gethostname(buffer, sizeof(buffer)) > -1) { /* INTL: Native. */
+        native = buffer;
     }
 #endif
 
     if (native == NULL) {
-	hostname[0] = 0;
+        hostname[0] = 0;
     } else {
-	Tcl_ExternalToUtf(NULL, NULL, native, -1, 0, NULL, hostname,
-		sizeof(hostname), NULL, NULL, NULL);
+        Tcl_ExternalToUtf(NULL, NULL, native, -1, 0, NULL, hostname, sizeof(hostname), NULL, NULL,
+                          NULL);
     }
     hostnameInited = 1;
     Tcl_MutexUnlock(&hostMutex);
@@ -142,8 +139,7 @@ Tcl_GetHostName()
  *----------------------------------------------------------------------
  */
 
-int
-TclpHasSockets(Tcl_Interp * interp)
+int TclpHasSockets(Tcl_Interp *interp)
 {
     return TCL_OK;
 }

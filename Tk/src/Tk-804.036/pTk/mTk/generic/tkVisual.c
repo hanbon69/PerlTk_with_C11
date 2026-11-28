@@ -23,22 +23,22 @@
  */
 
 typedef struct VisualDictionary {
-    char *name;			/* Textual name of class. */
-    int minLength;		/* Minimum # characters that must be
+    char *name;    /* Textual name of class. */
+    int minLength; /* Minimum # characters that must be
 				 * specified for an unambiguous match. */
-    int class;			/* X symbol for class. */
+    int class;     /* X symbol for class. */
 } VisualDictionary;
 static VisualDictionary visualNames[] = {
-    {"best",		1,	0},
-    {"directcolor",	2,	DirectColor},
-    {"grayscale",	1,	GrayScale},
-    {"greyscale",	1,	GrayScale},
-    {"pseudocolor",	1,	PseudoColor},
-    {"staticcolor",	7,	StaticColor},
-    {"staticgray",	7,	StaticGray},
-    {"staticgrey",	7,	StaticGray},
-    {"truecolor",	1,	TrueColor},
-    {NULL,		0,	0},
+    { "best", 1, 0 },
+    { "directcolor", 2, DirectColor },
+    { "grayscale", 1, GrayScale },
+    { "greyscale", 1, GrayScale },
+    { "pseudocolor", 1, PseudoColor },
+    { "staticcolor", 7, StaticColor },
+    { "staticgray", 7, StaticGray },
+    { "staticgrey", 7, StaticGray },
+    { "truecolor", 1, TrueColor },
+    { NULL, 0, 0 },
 };
 
 /*
@@ -47,19 +47,19 @@ static VisualDictionary visualNames[] = {
  */
 
 struct TkColormap {
-    Colormap colormap;		/* X's identifier for the colormap. */
-    Visual *visual;		/* Visual for which colormap was
+    Colormap colormap;          /* X's identifier for the colormap. */
+    Visual *visual;             /* Visual for which colormap was
 				 * allocated. */
-    int refCount;		/* How many uses of the colormap are still
+    int refCount;               /* How many uses of the colormap are still
 				 * outstanding (calls to Tk_GetColormap
 				 * minus calls to Tk_FreeColormap). */
-    int shareable;		/* 0 means this colormap was allocated by
+    int shareable;              /* 0 means this colormap was allocated by
 				 * a call to Tk_GetColormap with "new",
 				 * implying that the window wants it all
 				 * for itself.  1 means that the colormap
 				 * was allocated as a default for a particular
 				 * visual, so it can be shared. */
-    struct TkColormap *nextPtr;	/* Next in list of colormaps for this display,
+    struct TkColormap *nextPtr; /* Next in list of colormaps for this display,
 				 * or NULL for end of list. */
 };
 
@@ -86,8 +86,8 @@ struct TkColormap {
  *----------------------------------------------------------------------
  */
 
-Visual *
-Tk_GetVisual(Tcl_Interp * interp, Tk_Window tkwin, Tcl_Obj * arg, int * depthPtr, Colormap * colormapPtr)
+Visual *Tk_GetVisual(Tcl_Interp *interp, Tk_Window tkwin, Tcl_Obj *arg, int *depthPtr,
+                     Colormap *colormapPtr)
 {
     Tk_Window tkwin2;
     XVisualInfo template, *visInfoList, *bestPtr;
@@ -97,7 +97,7 @@ Tk_GetVisual(Tcl_Interp * interp, Tk_Window tkwin, Tcl_Obj * arg, int * depthPtr
     CONST char *p;
     VisualDictionary *dictPtr;
     TkColormap *cmapPtr;
-    TkDisplay *dispPtr = ((TkWindow *) tkwin)->dispPtr;
+    TkDisplay *dispPtr = ((TkWindow *)tkwin)->dispPtr;
     char *string = Tcl_GetString(arg);
 
     /*
@@ -107,123 +107,119 @@ Tk_GetVisual(Tcl_Interp * interp, Tk_Window tkwin, Tcl_Obj * arg, int * depthPtr
 
     c = string[0];
     if (c == '.') {
-	/*
+        /*
 	 * The string must be a window name.  If the window is on the
 	 * same screen as tkwin, then just use its visual.  Otherwise
 	 * use the information about the visual as a template for the
 	 * search.
 	 */
 
-	tkwin2 = Tk_NameToWindow(interp, string, tkwin);
-	if (tkwin2 == NULL) {
-	    return NULL;
-	}
-	visual = Tk_Visual(tkwin2);
-	if (Tk_Screen(tkwin) == Tk_Screen(tkwin2)) {
-	    *depthPtr = Tk_Depth(tkwin2);
-	    if (colormapPtr != NULL) {
-		/*
+        tkwin2 = Tk_NameToWindow(interp, string, tkwin);
+        if (tkwin2 == NULL) {
+            return NULL;
+        }
+        visual = Tk_Visual(tkwin2);
+        if (Tk_Screen(tkwin) == Tk_Screen(tkwin2)) {
+            *depthPtr = Tk_Depth(tkwin2);
+            if (colormapPtr != NULL) {
+                /*
 		 * Use the colormap from the other window too (but be sure
 		 * to increment its reference count if it's one of the ones
 		 * allocated here).
 		 */
 
-		*colormapPtr = Tk_Colormap(tkwin2);
-		for (cmapPtr = dispPtr->cmapPtr; cmapPtr != NULL;
-			cmapPtr = cmapPtr->nextPtr) {
-		    if (cmapPtr->colormap == *colormapPtr) {
-			cmapPtr->refCount += 1;
-			break;
-		    }
-		}
-	    }
-	    return visual;
-	}
-	template.depth = Tk_Depth(tkwin2);
-	template.class = visual->class;
-	template.red_mask = visual->red_mask;
-	template.green_mask = visual->green_mask;
-	template.blue_mask = visual->blue_mask;
-	template.colormap_size = visual->map_entries;
-	template.bits_per_rgb = visual->bits_per_rgb;
-	mask = VisualDepthMask|VisualClassMask|VisualRedMaskMask
-		|VisualGreenMaskMask|VisualBlueMaskMask|VisualColormapSizeMask
-		|VisualBitsPerRGBMask;
-    } else if ((c == 0) || ((c == 'd') && (string[1] != 0)
-	    && (strncmp(string, "default", strlen(string)) == 0))) {
-	/*
+                *colormapPtr = Tk_Colormap(tkwin2);
+                for (cmapPtr = dispPtr->cmapPtr; cmapPtr != NULL; cmapPtr = cmapPtr->nextPtr) {
+                    if (cmapPtr->colormap == *colormapPtr) {
+                        cmapPtr->refCount += 1;
+                        break;
+                    }
+                }
+            }
+            return visual;
+        }
+        template.depth = Tk_Depth(tkwin2);
+        template.class = visual->class;
+        template.red_mask = visual->red_mask;
+        template.green_mask = visual->green_mask;
+        template.blue_mask = visual->blue_mask;
+        template.colormap_size = visual->map_entries;
+        template.bits_per_rgb = visual->bits_per_rgb;
+        mask = VisualDepthMask | VisualClassMask | VisualRedMaskMask | VisualGreenMaskMask |
+               VisualBlueMaskMask | VisualColormapSizeMask | VisualBitsPerRGBMask;
+    } else if ((c == 0) || ((c == 'd') && (string[1] != 0) &&
+                            (strncmp(string, "default", strlen(string)) == 0))) {
+        /*
 	 * Use the default visual for the window's screen.
 	 */
 
-	if (colormapPtr != NULL) {
-	    *colormapPtr = DefaultColormapOfScreen(Tk_Screen(tkwin));
-	}
-	*depthPtr = DefaultDepthOfScreen(Tk_Screen(tkwin));
-	return DefaultVisualOfScreen(Tk_Screen(tkwin));
+        if (colormapPtr != NULL) {
+            *colormapPtr = DefaultColormapOfScreen(Tk_Screen(tkwin));
+        }
+        *depthPtr = DefaultDepthOfScreen(Tk_Screen(tkwin));
+        return DefaultVisualOfScreen(Tk_Screen(tkwin));
     } else if (isdigit(UCHAR(c))) {
-	int visualId;
+        int visualId;
 
-	/*
+        /*
 	* This is a visual ID.
 	*/
 
-	if (Tcl_GetIntFromObj(interp, arg, &visualId) == TCL_ERROR) {
-	    Tcl_ResetResult(interp);
-	    Tcl_AppendResult(interp, "bad X identifier for visual: ",
-		    string, "\"", (char *) NULL);
-	    return NULL;
-	}
-	template.visualid = visualId;
-	mask = VisualIDMask;
+        if (Tcl_GetIntFromObj(interp, arg, &visualId) == TCL_ERROR) {
+            Tcl_ResetResult(interp);
+            Tcl_AppendResult(interp, "bad X identifier for visual: ", string, "\"", (char *)NULL);
+            return NULL;
+        }
+        template.visualid = visualId;
+        mask = VisualIDMask;
     } else {
-	/*
+        /*
 	 * Parse the string into a class name (or "best") optionally
 	 * followed by whitespace and a depth.
 	 */
 
-	for (p = string; *p != 0; p++) {
-	    if (isspace(UCHAR(*p)) || isdigit(UCHAR(*p))) {
-		break;
-	    }
-	}
-	length = p - string;
-	template.class = -1;
-	for (dictPtr = visualNames; dictPtr->name != NULL; dictPtr++) {
-	    if ((dictPtr->name[0] == c) && (length >= dictPtr->minLength)
-		    && (strncmp(string, dictPtr->name,
-		    (size_t) length) == 0)) {
-		template.class = dictPtr->class;
-		break;
-	    }
-	}
-	if (template.class == -1) {
-	    Tcl_AppendResult(interp, "unknown or ambiguous visual name \"",
-		    string, "\": class must be ", (char *) NULL);
-	    for (dictPtr = visualNames; dictPtr->name != NULL; dictPtr++) {
-		Tcl_AppendResult(interp, dictPtr->name, ", ", (char *) NULL);
-	    }
-	    Tcl_AppendResult(interp, "or default", (char *) NULL);
-	    return NULL;
-	}
-	while (isspace(UCHAR(*p))) {
-	    p++;
-	}
-	if (*p == 0) {
-	    template.depth = 10000;
-	} else {
-            Tcl_Obj * temp = NULL;
-            LangSetString(&temp,p);
-	    if (Tcl_GetIntFromObj(interp, temp, &template.depth) != TCL_OK) {
-                LangFreeArg(temp,TCL_STATIC);
-		return NULL;
-	    }
-            LangFreeArg(temp,TCL_STATIC);
-	}
-	if (c == 'b') {
-	    mask = 0;
-	} else {
-	    mask = VisualClassMask;
-	}
+        for (p = string; *p != 0; p++) {
+            if (isspace(UCHAR(*p)) || isdigit(UCHAR(*p))) {
+                break;
+            }
+        }
+        length = p - string;
+        template.class = -1;
+        for (dictPtr = visualNames; dictPtr->name != NULL; dictPtr++) {
+            if ((dictPtr->name[0] == c) && (length >= dictPtr->minLength) &&
+                (strncmp(string, dictPtr->name, (size_t)length) == 0)) {
+                template.class = dictPtr->class;
+                break;
+            }
+        }
+        if (template.class == -1) {
+            Tcl_AppendResult(interp, "unknown or ambiguous visual name \"", string,
+                             "\": class must be ", (char *)NULL);
+            for (dictPtr = visualNames; dictPtr->name != NULL; dictPtr++) {
+                Tcl_AppendResult(interp, dictPtr->name, ", ", (char *)NULL);
+            }
+            Tcl_AppendResult(interp, "or default", (char *)NULL);
+            return NULL;
+        }
+        while (isspace(UCHAR(*p))) {
+            p++;
+        }
+        if (*p == 0) {
+            template.depth = 10000;
+        } else {
+            Tcl_Obj *temp = NULL;
+            LangSetString(&temp, p);
+            if (Tcl_GetIntFromObj(interp, temp, &template.depth) != TCL_OK) {
+                LangFreeArg(temp, TCL_STATIC);
+                return NULL;
+            }
+            LangFreeArg(temp, TCL_STATIC);
+        }
+        if (c == 'b') {
+            mask = 0;
+        } else {
+            mask = VisualClassMask;
+        }
     }
 
     /*
@@ -233,12 +229,10 @@ Tk_GetVisual(Tcl_Interp * interp, Tk_Window tkwin, Tcl_Obj * arg, int * depthPtr
 
     template.screen = Tk_ScreenNumber(tkwin);
     mask |= VisualScreenMask;
-    visInfoList = XGetVisualInfo(Tk_Display(tkwin), mask, &template,
-	    &numVisuals);
+    visInfoList = XGetVisualInfo(Tk_Display(tkwin), mask, &template, &numVisuals);
     if (visInfoList == NULL) {
-	Tcl_SetResult(interp, "couldn't find an appropriate visual",
-		TCL_STATIC);
-	return NULL;
+        Tcl_SetResult(interp, "couldn't find an appropriate visual", TCL_STATIC);
+        return NULL;
     }
 
     /*
@@ -259,44 +253,57 @@ Tk_GetVisual(Tcl_Interp * interp, Tk_Window tkwin, Tcl_Obj * arg, int * depthPtr
     bestPrio = 0;
     bestPtr = NULL;
     for (i = 0; i < numVisuals; i++) {
-	switch (visInfoList[i].class) {
-	    case DirectColor:	prio = 5; break;
-	    case GrayScale:	prio = 1; break;
-	    case PseudoColor:	prio = 7; break;
-	    case StaticColor:	prio = 3; break;
-	    case StaticGray:	prio = 1; break;
-	    case TrueColor:	prio = 5; break;
-	    default:		prio = 0; break;
-	}
-	if (visInfoList[i].visual
-		== DefaultVisualOfScreen(Tk_Screen(tkwin))) {
-	    prio++;
-	}
-	if (bestPtr == NULL) {
-	    goto newBest;
-	}
-	if (visInfoList[i].depth < bestPtr->depth) {
-	    if (visInfoList[i].depth >= template.depth) {
-		goto newBest;
-	    }
-	} else if (visInfoList[i].depth > bestPtr->depth) {
-	    if (bestPtr->depth < template.depth) {
-		goto newBest;
-	    }
-	} else {
-	    if (prio > bestPrio) {
-		goto newBest;
-	    }
-	}
-	continue;
+        switch (visInfoList[i].class) {
+        case DirectColor:
+            prio = 5;
+            break;
+        case GrayScale:
+            prio = 1;
+            break;
+        case PseudoColor:
+            prio = 7;
+            break;
+        case StaticColor:
+            prio = 3;
+            break;
+        case StaticGray:
+            prio = 1;
+            break;
+        case TrueColor:
+            prio = 5;
+            break;
+        default:
+            prio = 0;
+            break;
+        }
+        if (visInfoList[i].visual == DefaultVisualOfScreen(Tk_Screen(tkwin))) {
+            prio++;
+        }
+        if (bestPtr == NULL) {
+            goto newBest;
+        }
+        if (visInfoList[i].depth < bestPtr->depth) {
+            if (visInfoList[i].depth >= template.depth) {
+                goto newBest;
+            }
+        } else if (visInfoList[i].depth > bestPtr->depth) {
+            if (bestPtr->depth < template.depth) {
+                goto newBest;
+            }
+        } else {
+            if (prio > bestPrio) {
+                goto newBest;
+            }
+        }
+        continue;
 
-	newBest:
-	bestPtr = &visInfoList[i];
-	bestPrio = prio;
+    newBest:
+        bestPtr = &visInfoList[i];
+        bestPrio = prio;
     }
     *depthPtr = bestPtr->depth;
     visual = bestPtr->visual;
-    XFree((char *) visInfoList);
+    XFree((char *)visInfoList);
 
     /*
      * If we need to find a colormap for this visual, do it now.
@@ -307,31 +314,29 @@ Tk_GetVisual(Tcl_Interp * interp, Tk_Window tkwin, Tcl_Obj * arg, int * depthPtr
      */
 
     if (colormapPtr != NULL) {
-	if (visual == DefaultVisualOfScreen(Tk_Screen(tkwin))) {
-	    *colormapPtr = DefaultColormapOfScreen(Tk_Screen(tkwin));
-	} else {
-	    for (cmapPtr = dispPtr->cmapPtr; cmapPtr != NULL;
-		    cmapPtr = cmapPtr->nextPtr) {
-		if (cmapPtr->shareable && (cmapPtr->visual == visual)) {
-		    *colormapPtr = cmapPtr->colormap;
-		    cmapPtr->refCount += 1;
-		    goto done;
-		}
-	    }
-	    cmapPtr = (TkColormap *) ckalloc(sizeof(TkColormap));
-	    cmapPtr->colormap = XCreateColormap(Tk_Display(tkwin),
-		    RootWindowOfScreen(Tk_Screen(tkwin)), visual,
-		    AllocNone);
-	    cmapPtr->visual = visual;
-	    cmapPtr->refCount = 1;
-	    cmapPtr->shareable = 1;
-	    cmapPtr->nextPtr = dispPtr->cmapPtr;
-	    dispPtr->cmapPtr = cmapPtr;
-	    *colormapPtr = cmapPtr->colormap;
-	}
+        if (visual == DefaultVisualOfScreen(Tk_Screen(tkwin))) {
+            *colormapPtr = DefaultColormapOfScreen(Tk_Screen(tkwin));
+        } else {
+            for (cmapPtr = dispPtr->cmapPtr; cmapPtr != NULL; cmapPtr = cmapPtr->nextPtr) {
+                if (cmapPtr->shareable && (cmapPtr->visual == visual)) {
+                    *colormapPtr = cmapPtr->colormap;
+                    cmapPtr->refCount += 1;
+                    goto done;
+                }
+            }
+            cmapPtr = (TkColormap *)ckalloc(sizeof(TkColormap));
+            cmapPtr->colormap = XCreateColormap(
+                Tk_Display(tkwin), RootWindowOfScreen(Tk_Screen(tkwin)), visual, AllocNone);
+            cmapPtr->visual = visual;
+            cmapPtr->refCount = 1;
+            cmapPtr->shareable = 1;
+            cmapPtr->nextPtr = dispPtr->cmapPtr;
+            dispPtr->cmapPtr = cmapPtr;
+            *colormapPtr = cmapPtr->colormap;
+        }
     }
 
-    done:
+done:
     return visual;
 }
 
@@ -356,12 +361,11 @@ Tk_GetVisual(Tcl_Interp * interp, Tk_Window tkwin, Tcl_Obj * arg, int * depthPtr
  *----------------------------------------------------------------------
  */
 
-Colormap
-Tk_GetColormap(Tcl_Interp * interp, Tk_Window tkwin, CONST char * string)
+Colormap Tk_GetColormap(Tcl_Interp *interp, Tk_Window tkwin, CONST char *string)
 {
     Colormap colormap;
     TkColormap *cmapPtr;
-    TkDisplay *dispPtr = ((TkWindow *) tkwin)->dispPtr;
+    TkDisplay *dispPtr = ((TkWindow *)tkwin)->dispPtr;
     Tk_Window other;
 
     /*
@@ -369,16 +373,15 @@ Tk_GetColormap(Tcl_Interp * interp, Tk_Window tkwin, CONST char * string)
      */
 
     if (strcmp(string, "new") == 0) {
-	cmapPtr = (TkColormap *) ckalloc(sizeof(TkColormap));
-	cmapPtr->colormap = XCreateColormap(Tk_Display(tkwin),
-		RootWindowOfScreen(Tk_Screen(tkwin)), Tk_Visual(tkwin),
-		AllocNone);
-	cmapPtr->visual = Tk_Visual(tkwin);
-	cmapPtr->refCount = 1;
-	cmapPtr->shareable = 0;
-	cmapPtr->nextPtr = dispPtr->cmapPtr;
-	dispPtr->cmapPtr = cmapPtr;
-	return cmapPtr->colormap;
+        cmapPtr = (TkColormap *)ckalloc(sizeof(TkColormap));
+        cmapPtr->colormap = XCreateColormap(Tk_Display(tkwin), RootWindowOfScreen(Tk_Screen(tkwin)),
+                                            Tk_Visual(tkwin), AllocNone);
+        cmapPtr->visual = Tk_Visual(tkwin);
+        cmapPtr->refCount = 1;
+        cmapPtr->shareable = 0;
+        cmapPtr->nextPtr = dispPtr->cmapPtr;
+        dispPtr->cmapPtr = cmapPtr;
+        return cmapPtr->colormap;
     }
 
     /*
@@ -389,17 +392,17 @@ Tk_GetColormap(Tcl_Interp * interp, Tk_Window tkwin, CONST char * string)
 
     other = Tk_NameToWindow(interp, string, tkwin);
     if (other == NULL) {
-	return None;
+        return None;
     }
     if (Tk_Screen(other) != Tk_Screen(tkwin)) {
-	Tcl_AppendResult(interp, "can't use colormap for ", string,
-		": not on same screen", (char *) NULL);
-	return None;
+        Tcl_AppendResult(interp, "can't use colormap for ", string, ": not on same screen",
+                         (char *)NULL);
+        return None;
     }
     if (Tk_Visual(other) != Tk_Visual(tkwin)) {
-	Tcl_AppendResult(interp, "can't use colormap for ", string,
-		": incompatible visuals", (char *) NULL);
-	return None;
+        Tcl_AppendResult(interp, "can't use colormap for ", string, ": incompatible visuals",
+                         (char *)NULL);
+        return None;
     }
     colormap = Tk_Colormap(other);
 
@@ -408,11 +411,10 @@ Tk_GetColormap(Tcl_Interp * interp, Tk_Window tkwin, CONST char * string)
      * increment its reference count.
      */
 
-    for (cmapPtr = dispPtr->cmapPtr; cmapPtr != NULL;
-	    cmapPtr = cmapPtr->nextPtr) {
-	if (cmapPtr->colormap == colormap) {
-	    cmapPtr->refCount += 1;
-	}
+    for (cmapPtr = dispPtr->cmapPtr; cmapPtr != NULL; cmapPtr = cmapPtr->nextPtr) {
+        if (cmapPtr->colormap == colormap) {
+            cmapPtr->refCount += 1;
+        }
     }
     return colormap;
 }
@@ -435,8 +437,7 @@ Tk_GetColormap(Tcl_Interp * interp, Tk_Window tkwin, CONST char * string)
  *----------------------------------------------------------------------
  */
 
-void
-Tk_FreeColormap(Display * display, Colormap colormap)
+void Tk_FreeColormap(Display *display, Colormap colormap)
 {
     TkDisplay *dispPtr;
     TkColormap *cmapPtr, *prevPtr;
@@ -449,23 +450,23 @@ Tk_FreeColormap(Display * display, Colormap colormap)
 
     dispPtr = TkGetDisplay(display);
     if (dispPtr == NULL) {
-	panic("unknown display passed to Tk_FreeColormap");
+        panic("unknown display passed to Tk_FreeColormap");
     }
     for (prevPtr = NULL, cmapPtr = dispPtr->cmapPtr; cmapPtr != NULL;
-	    prevPtr = cmapPtr, cmapPtr = cmapPtr->nextPtr) {
-	if (cmapPtr->colormap == colormap) {
-	    cmapPtr->refCount -= 1;
-	    if (cmapPtr->refCount == 0) {
-		XFreeColormap(display, colormap);
-		if (prevPtr == NULL) {
-		    dispPtr->cmapPtr = cmapPtr->nextPtr;
-		} else {
-		    prevPtr->nextPtr = cmapPtr->nextPtr;
-		}
-		ckfree((char *) cmapPtr);
-	    }
-	    return;
-	}
+         prevPtr = cmapPtr, cmapPtr = cmapPtr->nextPtr) {
+        if (cmapPtr->colormap == colormap) {
+            cmapPtr->refCount -= 1;
+            if (cmapPtr->refCount == 0) {
+                XFreeColormap(display, colormap);
+                if (prevPtr == NULL) {
+                    dispPtr->cmapPtr = cmapPtr->nextPtr;
+                } else {
+                    prevPtr->nextPtr = cmapPtr->nextPtr;
+                }
+                ckfree((char *)cmapPtr);
+            }
+            return;
+        }
     }
 }
 
@@ -490,8 +491,7 @@ Tk_FreeColormap(Display * display, Colormap colormap)
  *----------------------------------------------------------------------
  */
 
-void
-Tk_PreserveColormap(Display * display, Colormap colormap)
+void Tk_PreserveColormap(Display *display, Colormap colormap)
 {
     TkDisplay *dispPtr;
     TkColormap *cmapPtr;
@@ -504,14 +504,12 @@ Tk_PreserveColormap(Display * display, Colormap colormap)
 
     dispPtr = TkGetDisplay(display);
     if (dispPtr == NULL) {
-	panic("unknown display passed to Tk_PreserveColormap");
+        panic("unknown display passed to Tk_PreserveColormap");
     }
-    for (cmapPtr = dispPtr->cmapPtr; cmapPtr != NULL;
-	    cmapPtr = cmapPtr->nextPtr) {
-	if (cmapPtr->colormap == colormap) {
-	    cmapPtr->refCount += 1;
-	    return;
-	}
+    for (cmapPtr = dispPtr->cmapPtr; cmapPtr != NULL; cmapPtr = cmapPtr->nextPtr) {
+        if (cmapPtr->colormap == colormap) {
+            cmapPtr->refCount += 1;
+            return;
+        }
     }
 }
-

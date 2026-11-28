@@ -33,13 +33,12 @@
 #include "tkPort.h"
 #endif
 
-
 /*
  * Define constants missing from older Win32 SDK header files.
  */
 
 #ifndef WS_EX_TOOLWINDOW
-#define WS_EX_TOOLWINDOW	0x00000080L
+#define WS_EX_TOOLWINDOW 0x00000080L
 #endif
 
 /*
@@ -58,9 +57,9 @@ typedef struct TkWinDCState {
  * types.
  */
 
-#define TWD_BITMAP	1
-#define TWD_WINDOW	2
-#define TWD_WINDC	3
+#define TWD_BITMAP 1
+#define TWD_WINDOW 2
+#define TWD_WINDC 3
 
 typedef struct {
     int type;
@@ -78,7 +77,7 @@ typedef struct {
 typedef struct {
     int type;
     HDC hdc;
-}TkWinDC;
+} TkWinDC;
 
 typedef union {
     int type;
@@ -91,24 +90,24 @@ typedef union {
  * The following macros are used to retrieve internal values from a Drawable.
  */
 
-#define TkWinGetHWND(w)		(((TkWinDrawable *) w)->window.handle)
-#define TkWinGetWinPtr(w)	(((TkWinDrawable *) w)->window.winPtr)
-#define TkWinGetHBITMAP(w)	(((TkWinDrawable *) w)->bitmap.handle)
-#define TkWinGetColormap(w)	(((TkWinDrawable *) w)->bitmap.colormap)
-#define TkWinGetHDC(w)		(((TkWinDrawable *) w)->winDC.hdc)
+#define TkWinGetHWND(w) (((TkWinDrawable *)w)->window.handle)
+#define TkWinGetWinPtr(w) (((TkWinDrawable *)w)->window.winPtr)
+#define TkWinGetHBITMAP(w) (((TkWinDrawable *)w)->bitmap.handle)
+#define TkWinGetColormap(w) (((TkWinDrawable *)w)->bitmap.colormap)
+#define TkWinGetHDC(w) (((TkWinDrawable *)w)->winDC.hdc)
 
 /*
  * The following structure is used to encapsulate palette information.
  */
 
 typedef struct {
-    HPALETTE palette;		/* Palette handle used when drawing. */
-    UINT size;			/* Number of entries in the palette. */
-    int stale;			/* 1 if palette needs to be realized,
+    HPALETTE palette;        /* Palette handle used when drawing. */
+    UINT size;               /* Number of entries in the palette. */
+    int stale;               /* 1 if palette needs to be realized,
 				 * otherwise 0.  If the palette is stale,
 				 * then an idle handler is scheduled to
 				 * realize the palette. */
-    Tcl_HashTable refCounts;	/* Hash table of palette entry reference counts
+    Tcl_HashTable refCounts; /* Hash table of palette entry reference counts
 				 * indexed by pixel value. */
 } TkWinColormap;
 
@@ -116,7 +115,7 @@ typedef struct {
  * The following macro retrieves the Win32 palette from a colormap.
  */
 
-#define TkWinGetPalette(colormap) (((TkWinColormap *) colormap)->palette)
+#define TkWinGetPalette(colormap) (((TkWinColormap *)colormap)->palette)
 
 /*
  * The following macros define the class names for Tk Window types.
@@ -139,8 +138,8 @@ extern int tkpWinBltModes[];
  * extra 2 border colors from a Tk_3DBorder.
  */
 
-#define TK_3D_LIGHT2 TK_3D_DARK_GC+1
-#define TK_3D_DARK2 TK_3D_DARK_GC+2
+#define TK_3D_LIGHT2 TK_3D_DARK_GC + 1
+#define TK_3D_DARK2 TK_3D_DARK_GC + 2
 
 /*
  * Internal procedures used by more than one source file.
@@ -157,14 +156,14 @@ extern int tkpWinBltModes[];
 #define TCL_STORAGE_CLASS DLLEXPORT
 #endif
 
-EXTERN LRESULT CALLBACK	TkWinChildProc _ANSI_ARGS_((HWND hwnd, UINT message,
-			    WPARAM wParam, LPARAM lParam));
+EXTERN LRESULT CALLBACK TkWinChildProc _ANSI_ARGS_((HWND hwnd, UINT message, WPARAM wParam,
+                                                    LPARAM lParam));
 
 /*
  * Special proc needed as tsd accessor function between
  * tkWinX.c:GenerateXEvent and tkWinClipboard.c:UpdateClipboard
  */
-EXTERN void	TkWinUpdatingClipboard(int mode);
+EXTERN void TkWinUpdatingClipboard(int mode);
 
 /*
  * The following structure keeps track of whether we are using the
@@ -178,18 +177,16 @@ EXTERN void	TkWinUpdatingClipboard(int mode);
 
 typedef struct TkWinProcs {
     int useWide;
-    LRESULT (WINAPI *callWindowProc)(WNDPROC lpPrevWndFunc, HWND hWnd,
-	    UINT Msg, WPARAM wParam, LPARAM lParam);
-    LRESULT (WINAPI *defWindowProc)(HWND hWnd, UINT Msg, WPARAM wParam,
-	    LPARAM lParam);
-    ATOM (WINAPI *registerClass)(CONST WNDCLASS *lpWndClass);
-    BOOL (WINAPI *setWindowText)(HWND hWnd, LPCTSTR lpString);
-    HWND (WINAPI *createWindowEx)(DWORD dwExStyle, LPCTSTR lpClassName,
-	    LPCTSTR lpWindowName, DWORD dwStyle, int x, int y,
-	    int nWidth, int nHeight, HWND hWndParent, HMENU hMenu,
-	    HINSTANCE hInstance, LPVOID lpParam);
-    BOOL (WINAPI *insertMenu)(HMENU hMenu, UINT uPosition, UINT uFlags,
-	    UINT uIDNewItem, LPCTSTR lpNewItem);
+    LRESULT(WINAPI *callWindowProc)(WNDPROC lpPrevWndFunc, HWND hWnd, UINT Msg, WPARAM wParam,
+                                    LPARAM lParam);
+    LRESULT(WINAPI *defWindowProc)(HWND hWnd, UINT Msg, WPARAM wParam, LPARAM lParam);
+    ATOM(WINAPI *registerClass)(CONST WNDCLASS *lpWndClass);
+    BOOL(WINAPI *setWindowText)(HWND hWnd, LPCTSTR lpString);
+    HWND(WINAPI *createWindowEx)(DWORD dwExStyle, LPCTSTR lpClassName, LPCTSTR lpWindowName,
+                                 DWORD dwStyle, int x, int y, int nWidth, int nHeight,
+                                 HWND hWndParent, HMENU hMenu, HINSTANCE hInstance, LPVOID lpParam);
+    BOOL(WINAPI *insertMenu)(HMENU hMenu, UINT uPosition, UINT uFlags, UINT uIDNewItem,
+                             LPCTSTR lpNewItem);
 } TkWinProcs;
 
 EXTERN TkWinProcs *tkWinProcs;
@@ -201,11 +198,9 @@ EXTERN TkWinProcs *tkWinProcs;
  * The following allows us to cache these encoding for multiple functions.
  */
 
-
 extern Tcl_Encoding TkWinGetKeyInputEncoding _ANSI_ARGS_((void));
 extern Tcl_Encoding TkWinGetUnicodeEncoding _ANSI_ARGS_((void));
 
-extern void LangNoteDC _ANSI_ARGS_((HDC dc,int inc));
+extern void LangNoteDC _ANSI_ARGS_((HDC dc, int inc));
 
 #endif /* _TKWININT */
-

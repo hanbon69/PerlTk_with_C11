@@ -26,22 +26,22 @@
  * the same as NULL.
  */
 
-#define MakeFile(fd) ((TclFile)(((int)fd)+1))
-#define GetFd(file) (((int)file)-1)
+#define MakeFile(fd) ((TclFile)(((int)fd) + 1))
+#define GetFd(file) (((int)file) - 1)
 
 /*
  * This structure describes per-instance state of a pipe based channel.
  */
 
 typedef struct PipeState {
-    Tcl_Channel channel;/* Channel associated with this file. */
-    TclFile inFile;	/* Output from pipe. */
-    TclFile outFile;	/* Input to pipe. */
-    TclFile errorFile;	/* Error output from pipe. */
-    int numPids;	/* How many processes are attached to this pipe? */
-    Tcl_Pid *pidPtr;	/* The process IDs themselves. Allocated by
+    Tcl_Channel channel; /* Channel associated with this file. */
+    TclFile inFile;      /* Output from pipe. */
+    TclFile outFile;     /* Input to pipe. */
+    TclFile errorFile;   /* Error output from pipe. */
+    int numPids;         /* How many processes are attached to this pipe? */
+    Tcl_Pid *pidPtr;     /* The process IDs themselves. Allocated by
                          * the creator of the pipe. */
-    int isNonBlocking;	/* Nonzero when the pipe is in nonblocking mode.
+    int isNonBlocking;   /* Nonzero when the pipe is in nonblocking mode.
                          * Used to decide whether to wait for the children
                          * at close time. */
 } PipeState;
@@ -50,20 +50,17 @@ typedef struct PipeState {
  * Declarations for local procedures defined in this file:
  */
 
-static int	PipeBlockModeProc _ANSI_ARGS_((ClientData instanceData,
-		    int mode));
-static int	PipeCloseProc _ANSI_ARGS_((ClientData instanceData,
-		    Tcl_Interp *interp));
-static int	PipeGetHandleProc _ANSI_ARGS_((ClientData instanceData,
-		    int direction, ClientData *handlePtr));
-static int	PipeInputProc _ANSI_ARGS_((ClientData instanceData,
-		    char *buf, int toRead, int *errorCode));
-static int	PipeOutputProc _ANSI_ARGS_((
-		    ClientData instanceData, CONST char *buf, int toWrite,
-		    int *errorCode));
-static void	PipeWatchProc _ANSI_ARGS_((ClientData instanceData, int mask));
-static void	RestoreSignals _ANSI_ARGS_((void));
-static int	SetupStdFile _ANSI_ARGS_((TclFile file, int type));
+static int PipeBlockModeProc _ANSI_ARGS_((ClientData instanceData, int mode));
+static int PipeCloseProc _ANSI_ARGS_((ClientData instanceData, Tcl_Interp *interp));
+static int PipeGetHandleProc _ANSI_ARGS_((ClientData instanceData, int direction,
+                                          ClientData *handlePtr));
+static int PipeInputProc _ANSI_ARGS_((ClientData instanceData, char *buf, int toRead,
+                                      int *errorCode));
+static int PipeOutputProc _ANSI_ARGS_((ClientData instanceData, CONST char *buf, int toWrite,
+                                       int *errorCode));
+static void PipeWatchProc _ANSI_ARGS_((ClientData instanceData, int mask));
+static void RestoreSignals _ANSI_ARGS_((void));
+static int SetupStdFile _ANSI_ARGS_((TclFile file, int type));
 
 /*
  * This structure describes the channel type structure for command pipe
@@ -71,20 +68,20 @@ static int	SetupStdFile _ANSI_ARGS_((TclFile file, int type));
  */
 
 static Tcl_ChannelType pipeChannelType = {
-    "pipe",			/* Type name. */
-    TCL_CHANNEL_VERSION_2,	/* v2 channel */
-    PipeCloseProc,		/* Close proc. */
-    PipeInputProc,		/* Input proc. */
-    PipeOutputProc,		/* Output proc. */
-    NULL,			/* Seek proc. */
-    NULL,			/* Set option proc. */
-    NULL,			/* Get option proc. */
-    PipeWatchProc,		/* Initialize notifier. */
-    PipeGetHandleProc,		/* Get OS handles out of channel. */
-    NULL,			/* close2proc. */
-    PipeBlockModeProc,		/* Set blocking or non-blocking mode.*/
-    NULL,			/* flush proc. */
-    NULL,			/* handler proc. */
+    "pipe",                /* Type name. */
+    TCL_CHANNEL_VERSION_2, /* v2 channel */
+    PipeCloseProc,         /* Close proc. */
+    PipeInputProc,         /* Input proc. */
+    PipeOutputProc,        /* Output proc. */
+    NULL,                  /* Seek proc. */
+    NULL,                  /* Set option proc. */
+    NULL,                  /* Get option proc. */
+    PipeWatchProc,         /* Initialize notifier. */
+    PipeGetHandleProc,     /* Get OS handles out of channel. */
+    NULL,                  /* close2proc. */
+    PipeBlockModeProc,     /* Set blocking or non-blocking mode.*/
+    NULL,                  /* flush proc. */
+    NULL,                  /* handler proc. */
 };
 
 /*
@@ -103,16 +100,14 @@ static Tcl_ChannelType pipeChannelType = {
  *----------------------------------------------------------------------
  */
 
-TclFile
-TclpMakeFile(Tcl_Channel channel, int direction)
+TclFile TclpMakeFile(Tcl_Channel channel, int direction)
 {
     ClientData data;
 
-    if (Tcl_GetChannelHandle(channel, direction, (ClientData *) &data)
-	    == TCL_OK) {
-	return MakeFile((int)data);
+    if (Tcl_GetChannelHandle(channel, direction, (ClientData *)&data) == TCL_OK) {
+        return MakeFile((int)data);
     } else {
-	return (TclFile) NULL;
+        return (TclFile)NULL;
     }
 }
 
@@ -132,34 +127,33 @@ TclpMakeFile(Tcl_Channel channel, int direction)
  *----------------------------------------------------------------------
  */
 
-TclFile
-TclpOpenFile(CONST char * fname, int mode)
+TclFile TclpOpenFile(CONST char *fname, int mode)
 {
     int fd;
     CONST char *native;
     Tcl_DString ds;
 
     native = Tcl_UtfToExternalDString(NULL, fname, -1, &ds);
-    fd = TclOSopen(native, mode, 0666);			/* INTL: Native. */
+    fd = TclOSopen(native, mode, 0666); /* INTL: Native. */
     Tcl_DStringFree(&ds);
     if (fd != -1) {
         fcntl(fd, F_SETFD, FD_CLOEXEC);
 
-	/*
+        /*
 	 * If the file is being opened for writing, seek to the end
 	 * so we can append to any data already in the file.
 	 */
 
-	if (mode & O_WRONLY) {
-	    TclOSseek(fd, (Tcl_SeekOffset) 0, SEEK_END);
-	}
+        if (mode & O_WRONLY) {
+            TclOSseek(fd, (Tcl_SeekOffset)0, SEEK_END);
+        }
 
-	/*
+        /*
 	 * Increment the fd so it can't be 0, which would conflict with
 	 * the NULL return for errors.
 	 */
 
-	return MakeFile(fd);
+        return MakeFile(fd);
     }
     return NULL;
 }
@@ -182,8 +176,7 @@ TclpOpenFile(CONST char * fname, int mode)
  *----------------------------------------------------------------------
  */
 
-TclFile
-TclpCreateTempFile(CONST char * contents)
+TclFile TclpCreateTempFile(CONST char *contents)
 {
     char fileName[L_tmpnam + 9];
     CONST char *native;
@@ -194,27 +187,27 @@ TclpCreateTempFile(CONST char * contents)
      * We should also check against making more then TMP_MAX of these.
      */
 
-    strcpy(fileName, P_tmpdir);				/* INTL: Native. */
+    strcpy(fileName, P_tmpdir); /* INTL: Native. */
     if (fileName[strlen(fileName) - 1] != '/') {
-	strcat(fileName, "/");				/* INTL: Native. */
+        strcat(fileName, "/"); /* INTL: Native. */
     }
     strcat(fileName, "tclXXXXXX");
-    fd = mkstemp(fileName);				/* INTL: Native. */
+    fd = mkstemp(fileName); /* INTL: Native. */
     if (fd == -1) {
-	return NULL;
+        return NULL;
     }
     fcntl(fd, F_SETFD, FD_CLOEXEC);
-    unlink(fileName);					/* INTL: Native. */
+    unlink(fileName); /* INTL: Native. */
 
     if (contents != NULL) {
-	native = Tcl_UtfToExternalDString(NULL, contents, -1, &dstring);
-	if (write(fd, native, strlen(native)) == -1) {
-	    close(fd);
-	    Tcl_DStringFree(&dstring);
-	    return NULL;
-	}
-	Tcl_DStringFree(&dstring);
-	TclOSseek(fd, (Tcl_SeekOffset) 0, SEEK_SET);
+        native = Tcl_UtfToExternalDString(NULL, contents, -1, &dstring);
+        if (write(fd, native, strlen(native)) == -1) {
+            close(fd);
+            Tcl_DStringFree(&dstring);
+            return NULL;
+        }
+        Tcl_DStringFree(&dstring);
+        TclOSseek(fd, (Tcl_SeekOffset)0, SEEK_SET);
     }
     return MakeFile(fd);
 }
@@ -235,8 +228,7 @@ TclpCreateTempFile(CONST char * contents)
  *----------------------------------------------------------------------
  */
 
-Tcl_Obj*
-TclpTempFileName()
+Tcl_Obj *TclpTempFileName()
 {
     char fileName[L_tmpnam + 9];
     Tcl_Obj *result = NULL;
@@ -246,20 +238,20 @@ TclpTempFileName()
      * We should also check against making more then TMP_MAX of these.
      */
 
-    strcpy(fileName, P_tmpdir);		/* INTL: Native. */
+    strcpy(fileName, P_tmpdir); /* INTL: Native. */
     if (fileName[strlen(fileName) - 1] != '/') {
-	strcat(fileName, "/");		/* INTL: Native. */
+        strcat(fileName, "/"); /* INTL: Native. */
     }
     strcat(fileName, "tclXXXXXX");
-    fd = mkstemp(fileName);		/* INTL: Native. */
+    fd = mkstemp(fileName); /* INTL: Native. */
     if (fd == -1) {
-	return NULL;
+        return NULL;
     }
     fcntl(fd, F_SETFD, FD_CLOEXEC);
-    unlink(fileName);			/* INTL: Native. */
+    unlink(fileName); /* INTL: Native. */
 
-    result = TclpNativeToNormalized((ClientData) fileName);
-    close (fd);
+    result = TclpNativeToNormalized((ClientData)fileName);
+    close(fd);
     return result;
 }
 
@@ -279,13 +271,12 @@ TclpTempFileName()
  *----------------------------------------------------------------------
  */
 
-int
-TclpCreatePipe(TclFile * readPipe, TclFile * writePipe)
+int TclpCreatePipe(TclFile *readPipe, TclFile *writePipe)
 {
     int pipeIds[2];
 
     if (pipe(pipeIds) != 0) {
-	return 0;
+        return 0;
     }
 
     fcntl(pipeIds[0], F_SETFD, FD_CLOEXEC);
@@ -312,8 +303,7 @@ TclpCreatePipe(TclFile * readPipe, TclFile * writePipe)
  *----------------------------------------------------------------------
  */
 
-int
-TclpCloseFile(TclFile file)
+int TclpCloseFile(TclFile file)
 {
     int fd = GetFd(file);
 
@@ -353,35 +343,33 @@ TclpCloseFile(TclFile file)
  *---------------------------------------------------------------------------
  */
 
-    /* ARGSUSED */
-int
-TclpCreateProcess(interp, argc, argv, inputFile, outputFile, errorFile,
-	pidPtr)
-    Tcl_Interp *interp;		/* Interpreter in which to leave errors that
+/* ARGSUSED */
+int TclpCreateProcess(interp, argc, argv, inputFile, outputFile, errorFile, pidPtr)
+Tcl_Interp *interp; /* Interpreter in which to leave errors that
 				 * occurred when creating the child process.
 				 * Error messages from the child process
 				 * itself are sent to errorFile. */
-    int argc;			/* Number of arguments in following array. */
-    CONST char **argv;		/* Array of argument strings in UTF-8.
+int argc;           /* Number of arguments in following array. */
+CONST char **argv;  /* Array of argument strings in UTF-8.
 				 * argv[0] contains the name of the executable
 				 * translated using Tcl_TranslateFileName
 				 * call).  Additional arguments have not been
 				 * converted. */
-    TclFile inputFile;		/* If non-NULL, gives the file to use as
+TclFile inputFile;  /* If non-NULL, gives the file to use as
 				 * input for the child process.  If inputFile
 				 * file is not readable or is NULL, the child
 				 * will receive no standard input. */
-    TclFile outputFile;		/* If non-NULL, gives the file that
+TclFile outputFile; /* If non-NULL, gives the file that
 				 * receives output from the child process.  If
 				 * outputFile file is not writeable or is
 				 * NULL, output from the child will be
 				 * discarded. */
-    TclFile errorFile;		/* If non-NULL, gives the file that
+TclFile errorFile;  /* If non-NULL, gives the file that
 				 * receives errors from the child process.  If
 				 * errorFile file is not writeable or is NULL,
 				 * errors from the child will be discarded.
 				 * errorFile may be the same as outputFile. */
-    Tcl_Pid *pidPtr;		/* If this procedure is successful, pidPtr
+Tcl_Pid *pidPtr;    /* If this procedure is successful, pidPtr
 				 * is filled with the process id of the child
 				 * process. */
 {
@@ -402,67 +390,62 @@ TclpCreateProcess(interp, argc, argv, inputFile, outputFile, errorFile,
      */
 
     if (TclpCreatePipe(&errPipeIn, &errPipeOut) == 0) {
-	Tcl_AppendResult(interp, "couldn't create pipe: ",
-		Tcl_PosixError(interp), (char *) NULL);
-	goto error;
+        Tcl_AppendResult(interp, "couldn't create pipe: ", Tcl_PosixError(interp), (char *)NULL);
+        goto error;
     }
 
     /*
      * We need to allocate and convert this before the fork
      * so it is properly deallocated later
      */
-    dsArray = (Tcl_DString *) ckalloc(argc * sizeof(Tcl_DString));
-    newArgv = (char **) ckalloc((argc+1) * sizeof(char *));
+    dsArray = (Tcl_DString *)ckalloc(argc * sizeof(Tcl_DString));
+    newArgv = (char **)ckalloc((argc + 1) * sizeof(char *));
     newArgv[argc] = NULL;
     for (i = 0; i < argc; i++) {
-	newArgv[i] = Tcl_UtfToExternalDString(NULL, argv[i], -1, &dsArray[i]);
+        newArgv[i] = Tcl_UtfToExternalDString(NULL, argv[i], -1, &dsArray[i]);
     }
 
     joinThisError = errorFile && (errorFile == outputFile);
     pid = fork();
     if (pid == 0) {
-	fd = GetFd(errPipeOut);
+        fd = GetFd(errPipeOut);
 
-	/*
+        /*
 	 * Set up stdio file handles for the child process.
 	 */
 
-	if (!SetupStdFile(inputFile, TCL_STDIN)
-		|| !SetupStdFile(outputFile, TCL_STDOUT)
-		|| (!joinThisError && !SetupStdFile(errorFile, TCL_STDERR))
-		|| (joinThisError &&
-			((dup2(1,2) == -1) ||
-			 (fcntl(2, F_SETFD, 0) != 0)))) {
-	    sprintf(errSpace,
-		    "%dforked process couldn't set up input/output: ", errno);
-	    write(fd, errSpace, (size_t) strlen(errSpace));
-	    _exit(1);
-	}
+        if (!SetupStdFile(inputFile, TCL_STDIN) || !SetupStdFile(outputFile, TCL_STDOUT) ||
+            (!joinThisError && !SetupStdFile(errorFile, TCL_STDERR)) ||
+            (joinThisError && ((dup2(1, 2) == -1) || (fcntl(2, F_SETFD, 0) != 0)))) {
+            sprintf(errSpace, "%dforked process couldn't set up input/output: ", errno);
+            write(fd, errSpace, (size_t)strlen(errSpace));
+            _exit(1);
+        }
 
-	/*
+        /*
 	 * Close the input side of the error pipe.
 	 */
 
-	RestoreSignals();
-	execvp(newArgv[0], newArgv);			/* INTL: Native. */
-	sprintf(errSpace, "%dcouldn't execute \"%.150s\": ", errno, argv[0]);
-	write(fd, errSpace, (size_t) strlen(errSpace));
-	_exit(1);
+        RestoreSignals();
+        execvp(newArgv[0], newArgv); /* INTL: Native. */
+        sprintf(errSpace, "%dcouldn't execute \"%.150s\": ", errno, argv[0]);
+        write(fd, errSpace, (size_t)strlen(errSpace));
+        _exit(1);
     }
 
     /*
      * Free the mem we used for the fork
      */
     for (i = 0; i < argc; i++) {
-	Tcl_DStringFree(&dsArray[i]);
+        Tcl_DStringFree(&dsArray[i]);
     }
-    ckfree((char *) dsArray);
-    ckfree((char *) newArgv);
+    ckfree((char *)dsArray);
+    ckfree((char *)newArgv);
 
     if (pid == -1) {
-	Tcl_AppendResult(interp, "couldn't fork child process: ",
-		Tcl_PosixError(interp), (char *) NULL);
-	goto error;
+        Tcl_AppendResult(interp, "couldn't fork child process: ", Tcl_PosixError(interp),
+                         (char *)NULL);
+        goto error;
     }
 
     /*
@@ -475,37 +458,36 @@ TclpCreateProcess(interp, argc, argv, inputFile, outputFile, errorFile,
     errPipeOut = NULL;
 
     fd = GetFd(errPipeIn);
-    count = read(fd, errSpace, (size_t) (sizeof(errSpace) - 1));
+    count = read(fd, errSpace, (size_t)(sizeof(errSpace) - 1));
     if (count > 0) {
-	char *end;
-	errSpace[count] = 0;
-	errno = strtol(errSpace, &end, 10);
-	Tcl_AppendResult(interp, end, Tcl_PosixError(interp),
-		(char *) NULL);
-	goto error;
+        char *end;
+        errSpace[count] = 0;
+        errno = strtol(errSpace, &end, 10);
+        Tcl_AppendResult(interp, end, Tcl_PosixError(interp), (char *)NULL);
+        goto error;
     }
 
     TclpCloseFile(errPipeIn);
-    *pidPtr = (Tcl_Pid) pid;
+    *pidPtr = (Tcl_Pid)pid;
     return TCL_OK;
 
-    error:
+error:
     if (pid != -1) {
-	/*
+        /*
 	 * Reap the child process now if an error occurred during its
 	 * startup.  We don't call this with WNOHANG because that can lead to
 	 * defunct processes on an MP system.   We shouldn't have to worry
 	 * about hanging here, since this is the error case.  [Bug: 6148]
 	 */
 
-	Tcl_WaitPid((Tcl_Pid) pid, &status, 0);
+        Tcl_WaitPid((Tcl_Pid)pid, &status, 0);
     }
 
     if (errPipeIn) {
-	TclpCloseFile(errPipeIn);
+        TclpCloseFile(errPipeIn);
     }
     if (errPipeOut) {
-	TclpCloseFile(errPipeOut);
+        TclpCloseFile(errPipeOut);
     }
     return TCL_ERROR;
 }
@@ -528,8 +510,7 @@ TclpCreateProcess(interp, argc, argv, inputFile, outputFile, errorFile,
  *----------------------------------------------------------------------
  */
 
-static void
-RestoreSignals()
+static void RestoreSignals()
 {
 #ifdef SIGABRT
     signal(SIGABRT, SIG_DFL);
@@ -603,42 +584,41 @@ RestoreSignals()
  *----------------------------------------------------------------------
  */
 
-static int
-SetupStdFile(TclFile file, int type)
+static int SetupStdFile(TclFile file, int type)
 {
     Tcl_Channel channel;
     int fd;
-    int targetFd = 0;		/* Initializations here needed only to */
-    int direction = 0;		/* prevent warnings about using uninitialized
+    int targetFd = 0;  /* Initializations here needed only to */
+    int direction = 0; /* prevent warnings about using uninitialized
 				 * variables. */
 
     switch (type) {
-	case TCL_STDIN:
-	    targetFd = 0;
-	    direction = TCL_READABLE;
-	    break;
-	case TCL_STDOUT:
-	    targetFd = 1;
-	    direction = TCL_WRITABLE;
-	    break;
-	case TCL_STDERR:
-	    targetFd = 2;
-	    direction = TCL_WRITABLE;
-	    break;
+    case TCL_STDIN:
+        targetFd = 0;
+        direction = TCL_READABLE;
+        break;
+    case TCL_STDOUT:
+        targetFd = 1;
+        direction = TCL_WRITABLE;
+        break;
+    case TCL_STDERR:
+        targetFd = 2;
+        direction = TCL_WRITABLE;
+        break;
     }
 
     if (!file) {
-	channel = Tcl_GetStdChannel(type);
-	if (channel) {
-	    file = TclpMakeFile(channel, direction);
-	}
+        channel = Tcl_GetStdChannel(type);
+        if (channel) {
+            file = TclpMakeFile(channel, direction);
+        }
     }
     if (file) {
-	fd = GetFd(file);
-	if (fd != targetFd) {
-	    if (dup2(fd, targetFd) == -1) {
-		return 0;
-	    }
+        fd = GetFd(file);
+        if (fd != targetFd) {
+            if (dup2(fd, targetFd) == -1) {
+                return 0;
+            }
 
             /*
              * Must clear the close-on-exec flag for the target FD, since
@@ -647,18 +627,18 @@ SetupStdFile(TclFile file, int type)
              */
 
             fcntl(targetFd, F_SETFD, 0);
-	} else {
-	    int result;
+        } else {
+            int result;
 
-	    /*
+            /*
 	     * Since we aren't dup'ing the file, we need to explicitly clear
 	     * the close-on-exec flag.
 	     */
 
-	    result = fcntl(fd, F_SETFD, 0);
-	}
+            result = fcntl(fd, F_SETFD, 0);
+        }
     } else {
-	close(targetFd);
+        close(targetFd);
     }
     return 1;
 }
@@ -681,12 +661,12 @@ SetupStdFile(TclFile file, int type)
  *----------------------------------------------------------------------
  */
 
-Tcl_Channel
-TclpCreateCommandChannel(TclFile readFile, TclFile writeFile, TclFile errorFile, int numPids, Tcl_Pid * pidPtr)
+Tcl_Channel TclpCreateCommandChannel(TclFile readFile, TclFile writeFile, TclFile errorFile,
+                                     int numPids, Tcl_Pid *pidPtr)
 {
     char channelName[16 + TCL_INTEGER_SPACE];
     int channelId;
-    PipeState *statePtr = (PipeState *) ckalloc((unsigned) sizeof(PipeState));
+    PipeState *statePtr = (PipeState *)ckalloc((unsigned)sizeof(PipeState));
     int mode;
 
     statePtr->inFile = readFile;
@@ -710,13 +690,13 @@ TclpCreateCommandChannel(TclFile readFile, TclFile writeFile, TclFile errorFile,
      */
 
     if (readFile) {
-	channelId = GetFd(readFile);
+        channelId = GetFd(readFile);
     } else if (writeFile) {
-	channelId = GetFd(writeFile);
+        channelId = GetFd(writeFile);
     } else if (errorFile) {
-	channelId = GetFd(errorFile);
+        channelId = GetFd(errorFile);
     } else {
-	channelId = 0;
+        channelId = 0;
     }
 
     /*
@@ -726,8 +706,8 @@ TclpCreateCommandChannel(TclFile readFile, TclFile writeFile, TclFile errorFile,
      */
 
     sprintf(channelName, "file%d", channelId);
-    statePtr->channel = Tcl_CreateChannel(&pipeChannelType, channelName,
-            (ClientData) statePtr, mode);
+    statePtr->channel =
+        Tcl_CreateChannel(&pipeChannelType, channelName, (ClientData)statePtr, mode);
     return statePtr->channel;
 }
 
@@ -750,8 +730,7 @@ TclpCreateCommandChannel(TclFile readFile, TclFile writeFile, TclFile errorFile,
  *----------------------------------------------------------------------
  */
 
-void
-TclGetAndDetachPids(Tcl_Interp * interp, Tcl_Channel chan)
+void TclGetAndDetachPids(Tcl_Interp *interp, Tcl_Channel chan)
 {
     PipeState *pipePtr;
     Tcl_ChannelType *chanTypePtr;
@@ -767,14 +746,14 @@ TclGetAndDetachPids(Tcl_Interp * interp, Tcl_Channel chan)
         return;
     }
 
-    pipePtr = (PipeState *) Tcl_GetChannelInstanceData(chan);
+    pipePtr = (PipeState *)Tcl_GetChannelInstanceData(chan);
     for (i = 0; i < pipePtr->numPids; i++) {
-        TclFormatInt(buf, (long) TclpGetPid(pipePtr->pidPtr[i]));
+        TclFormatInt(buf, (long)TclpGetPid(pipePtr->pidPtr[i]));
         Tcl_AppendElement(interp, buf);
         Tcl_DetachPids(1, &(pipePtr->pidPtr[i]));
     }
     if (pipePtr->numPids > 0) {
-        ckfree((char *) pipePtr->pidPtr);
+        ckfree((char *)pipePtr->pidPtr);
         pipePtr->numPids = 0;
     }
 }
@@ -796,15 +775,14 @@ TclGetAndDetachPids(Tcl_Interp * interp, Tcl_Channel chan)
  *----------------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-static int
-PipeBlockModeProc(ClientData instanceData, int mode)
+/* ARGSUSED */
+static int PipeBlockModeProc(ClientData instanceData, int mode)
 {
-    PipeState *psPtr = (PipeState *) instanceData;
+    PipeState *psPtr = (PipeState *)instanceData;
     int curStatus;
     int fd;
 
-#ifndef	USE_FIONBIO
+#ifndef USE_FIONBIO
     if (psPtr->inFile) {
         fd = GetFd(psPtr->inFile);
         curStatus = fcntl(fd, F_GETFL);
@@ -829,9 +807,9 @@ PipeBlockModeProc(ClientData instanceData, int mode)
             return errno;
         }
     }
-#endif	/* !FIONBIO */
+#endif /* !FIONBIO */
 
-#ifdef	USE_FIONBIO
+#ifdef USE_FIONBIO
     if (psPtr->inFile) {
         fd = GetFd(psPtr->inFile);
         if (mode == TCL_MODE_BLOCKING) {
@@ -839,7 +817,7 @@ PipeBlockModeProc(ClientData instanceData, int mode)
         } else {
             curStatus = 1;
         }
-        if (ioctl(fd, (int) FIONBIO, &curStatus) < 0) {
+        if (ioctl(fd, (int)FIONBIO, &curStatus) < 0) {
             return errno;
         }
     }
@@ -850,11 +828,11 @@ PipeBlockModeProc(ClientData instanceData, int mode)
         } else {
             curStatus = 1;
         }
-        if (ioctl(fd, (int) FIONBIO,  &curStatus) < 0) {
+        if (ioctl(fd, (int)FIONBIO, &curStatus) < 0) {
             return errno;
         }
     }
-#endif	/* USE_FIONBIO */
+#endif /* USE_FIONBIO */
 
     psPtr->isNonBlocking = (mode == TCL_MODE_NONBLOCKING);
 
@@ -879,9 +857,8 @@ PipeBlockModeProc(ClientData instanceData, int mode)
  *----------------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-static int
-PipeCloseProc(ClientData instanceData, Tcl_Interp * interp)
+/* ARGSUSED */
+static int PipeCloseProc(ClientData instanceData, Tcl_Interp *interp)
 {
     PipeState *pipePtr;
     Tcl_Channel errChan;
@@ -889,21 +866,20 @@ PipeCloseProc(ClientData instanceData, Tcl_Interp * interp)
 
     errorCode = 0;
     result = 0;
-    pipePtr = (PipeState *) instanceData;
+    pipePtr = (PipeState *)instanceData;
     if (pipePtr->inFile) {
-	if (TclpCloseFile(pipePtr->inFile) < 0) {
-	    errorCode = errno;
-	}
+        if (TclpCloseFile(pipePtr->inFile) < 0) {
+            errorCode = errno;
+        }
     }
     if (pipePtr->outFile) {
-	if ((TclpCloseFile(pipePtr->outFile) < 0) && (errorCode == 0)) {
-	    errorCode = errno;
-	}
+        if ((TclpCloseFile(pipePtr->outFile) < 0) && (errorCode == 0)) {
+            errorCode = errno;
+        }
     }
 
     if (pipePtr->isNonBlocking || TclInExit()) {
-
-	/*
+        /*
          * If the channel is non-blocking or Tcl is being cleaned up, just
          * detach the children PIDs, reap them (important if we are in a
          * dynamic load module), and discard the errorFile.
@@ -913,29 +889,26 @@ PipeCloseProc(ClientData instanceData, Tcl_Interp * interp)
         Tcl_ReapDetachedProcs();
 
         if (pipePtr->errorFile) {
-	    TclpCloseFile(pipePtr->errorFile);
+            TclpCloseFile(pipePtr->errorFile);
         }
     } else {
-
-	/*
+        /*
          * Wrap the error file into a channel and give it to the cleanup
          * routine.
          */
 
         if (pipePtr->errorFile) {
-	    errChan = Tcl_MakeFileChannel(
-		(ClientData) GetFd(pipePtr->errorFile), TCL_READABLE);
+            errChan = Tcl_MakeFileChannel((ClientData)GetFd(pipePtr->errorFile), TCL_READABLE);
         } else {
             errChan = NULL;
         }
-        result = TclCleanupChildren(interp, pipePtr->numPids, pipePtr->pidPtr,
-                errChan);
+        result = TclCleanupChildren(interp, pipePtr->numPids, pipePtr->pidPtr, errChan);
     }
 
     if (pipePtr->numPids != 0) {
-        ckfree((char *) pipePtr->pidPtr);
+        ckfree((char *)pipePtr->pidPtr);
     }
-    ckfree((char *) pipePtr);
+    ckfree((char *)pipePtr);
     if (errorCode == 0) {
         return result;
     }
@@ -960,11 +933,10 @@ PipeCloseProc(ClientData instanceData, Tcl_Interp * interp)
  *----------------------------------------------------------------------
  */
 
-static int
-PipeInputProc(ClientData instanceData, char * buf, int toRead, int * errorCodePtr)
+static int PipeInputProc(ClientData instanceData, char *buf, int toRead, int *errorCodePtr)
 {
-    PipeState *psPtr = (PipeState *) instanceData;
-    int bytesRead;			/* How many bytes were actually
+    PipeState *psPtr = (PipeState *)instanceData;
+    int bytesRead; /* How many bytes were actually
                                          * read from the input device? */
 
     *errorCodePtr = 0;
@@ -979,14 +951,14 @@ PipeInputProc(ClientData instanceData, char * buf, int toRead, int * errorCodePt
      */
 
     do {
-	bytesRead = read (GetFd(psPtr->inFile), buf, (size_t) toRead);
+        bytesRead = read(GetFd(psPtr->inFile), buf, (size_t)toRead);
     } while ((bytesRead < 0) && (errno == EINTR));
 
     if (bytesRead < 0) {
-	*errorCodePtr = errno;
-	return -1;
+        *errorCodePtr = errno;
+        return -1;
     } else {
-	return bytesRead;
+        return bytesRead;
     }
 }
 
@@ -1009,10 +981,9 @@ PipeInputProc(ClientData instanceData, char * buf, int toRead, int * errorCodePt
  *----------------------------------------------------------------------
  */
 
-static int
-PipeOutputProc(ClientData instanceData, CONST char * buf, int toWrite, int * errorCodePtr)
+static int PipeOutputProc(ClientData instanceData, CONST char *buf, int toWrite, int *errorCodePtr)
 {
-    PipeState *psPtr = (PipeState *) instanceData;
+    PipeState *psPtr = (PipeState *)instanceData;
     int written;
 
     *errorCodePtr = 0;
@@ -1023,14 +994,14 @@ PipeOutputProc(ClientData instanceData, CONST char * buf, int toWrite, int * err
      */
 
     do {
-	written = write(GetFd(psPtr->outFile), buf, (size_t) toWrite);
+        written = write(GetFd(psPtr->outFile), buf, (size_t)toWrite);
     } while ((written < 0) && (errno == EINTR));
 
     if (written < 0) {
-	*errorCodePtr = errno;
-	return -1;
+        *errorCodePtr = errno;
+        return -1;
     } else {
-	return written;
+        return written;
     }
 }
 
@@ -1051,31 +1022,28 @@ PipeOutputProc(ClientData instanceData, CONST char * buf, int toWrite, int * err
  *----------------------------------------------------------------------
  */
 
-static void
-PipeWatchProc(ClientData instanceData, int mask)
+static void PipeWatchProc(ClientData instanceData, int mask)
 {
-    PipeState *psPtr = (PipeState *) instanceData;
+    PipeState *psPtr = (PipeState *)instanceData;
     int newmask;
 
     if (psPtr->inFile) {
-	newmask = mask & (TCL_READABLE | TCL_EXCEPTION);
-	if (newmask) {
-	    Tcl_CreateFileHandler(GetFd(psPtr->inFile), mask,
-		    (Tcl_FileProc *) Tcl_NotifyChannel,
-		    (ClientData) psPtr->channel);
-	} else {
-	    Tcl_DeleteFileHandler(GetFd(psPtr->inFile));
-	}
+        newmask = mask & (TCL_READABLE | TCL_EXCEPTION);
+        if (newmask) {
+            Tcl_CreateFileHandler(GetFd(psPtr->inFile), mask, (Tcl_FileProc *)Tcl_NotifyChannel,
+                                  (ClientData)psPtr->channel);
+        } else {
+            Tcl_DeleteFileHandler(GetFd(psPtr->inFile));
+        }
     }
     if (psPtr->outFile) {
-	newmask = mask & (TCL_WRITABLE | TCL_EXCEPTION);
-	if (newmask) {
-	    Tcl_CreateFileHandler(GetFd(psPtr->outFile), mask,
-		    (Tcl_FileProc *) Tcl_NotifyChannel,
-		    (ClientData) psPtr->channel);
-	} else {
-	    Tcl_DeleteFileHandler(GetFd(psPtr->outFile));
-	}
+        newmask = mask & (TCL_WRITABLE | TCL_EXCEPTION);
+        if (newmask) {
+            Tcl_CreateFileHandler(GetFd(psPtr->outFile), mask, (Tcl_FileProc *)Tcl_NotifyChannel,
+                                  (ClientData)psPtr->channel);
+        } else {
+            Tcl_DeleteFileHandler(GetFd(psPtr->outFile));
+        }
     }
 }
 
@@ -1097,18 +1065,17 @@ PipeWatchProc(ClientData instanceData, int mask)
  *----------------------------------------------------------------------
  */
 
-static int
-PipeGetHandleProc(ClientData instanceData, int direction, ClientData * handlePtr)
+static int PipeGetHandleProc(ClientData instanceData, int direction, ClientData *handlePtr)
 {
-    PipeState *psPtr = (PipeState *) instanceData;
+    PipeState *psPtr = (PipeState *)instanceData;
 
     if (direction == TCL_READABLE && psPtr->inFile) {
-	*handlePtr = (ClientData) GetFd(psPtr->inFile);
-	return TCL_OK;
+        *handlePtr = (ClientData)GetFd(psPtr->inFile);
+        return TCL_OK;
     }
     if (direction == TCL_WRITABLE && psPtr->outFile) {
-	*handlePtr = (ClientData) GetFd(psPtr->outFile);
-	return TCL_OK;
+        *handlePtr = (ClientData)GetFd(psPtr->outFile);
+        return TCL_OK;
     }
     return TCL_ERROR;
 }
@@ -1129,18 +1096,17 @@ PipeGetHandleProc(ClientData instanceData, int direction, ClientData * handlePtr
  *----------------------------------------------------------------------
  */
 
-Tcl_Pid
-Tcl_WaitPid(Tcl_Pid pid, int * statPtr, int options)
+Tcl_Pid Tcl_WaitPid(Tcl_Pid pid, int *statPtr, int options)
 {
     int result;
     pid_t real_pid;
 
-    real_pid = (pid_t) pid;
+    real_pid = (pid_t)pid;
     while (1) {
-	result = (int) waitpid(real_pid, statPtr, options);
-	if ((result != -1) || (errno != EINTR)) {
-	    return (Tcl_Pid) result;
-	}
+        result = (int)waitpid(real_pid, statPtr, options);
+        if ((result != -1) || (errno != EINTR)) {
+            return (Tcl_Pid)result;
+        }
     }
 }
 
@@ -1161,9 +1127,8 @@ Tcl_WaitPid(Tcl_Pid pid, int * statPtr, int options)
  *----------------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-int
-Tcl_PidObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST * objv)
+/* ARGSUSED */
+int Tcl_PidObjCmd(ClientData dummy, Tcl_Interp *interp, int objc, Tcl_Obj * CONST * objv)
 {
     Tcl_Channel chan;
     Tcl_ChannelType *chanTypePtr;
@@ -1172,26 +1137,26 @@ Tcl_PidObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST * 
     Tcl_Obj *resultPtr, *longObjPtr;
 
     if (objc > 2) {
-	Tcl_WrongNumArgs(interp, 1, objv, "?channelId?");
-	return TCL_ERROR;
+        Tcl_WrongNumArgs(interp, 1, objv, "?channelId?");
+        return TCL_ERROR;
     }
     if (objc == 1) {
-	Tcl_SetLongObj(Tcl_GetObjResult(interp), (long) getpid());
+        Tcl_SetLongObj(Tcl_GetObjResult(interp), (long)getpid());
     } else {
         chan = Tcl_GetChannel(interp, Tcl_GetString(objv[1]), NULL);
-        if (chan == (Tcl_Channel) NULL) {
-	    return TCL_ERROR;
-	}
-	chanTypePtr = Tcl_GetChannelType(chan);
-	if (chanTypePtr != &pipeChannelType) {
-	    return TCL_OK;
-	}
-        pipePtr = (PipeState *) Tcl_GetChannelInstanceData(chan);
-	resultPtr = Tcl_GetObjResult(interp);
+        if (chan == (Tcl_Channel)NULL) {
+            return TCL_ERROR;
+        }
+        chanTypePtr = Tcl_GetChannelType(chan);
+        if (chanTypePtr != &pipeChannelType) {
+            return TCL_OK;
+        }
+        pipePtr = (PipeState *)Tcl_GetChannelInstanceData(chan);
+        resultPtr = Tcl_GetObjResult(interp);
         for (i = 0; i < pipePtr->numPids; i++) {
-	    longObjPtr = Tcl_NewLongObj((long) TclpGetPid(pipePtr->pidPtr[i]));
-	    Tcl_ListObjAppendElement(NULL, resultPtr, longObjPtr);
-	}
+            longObjPtr = Tcl_NewLongObj((long)TclpGetPid(pipePtr->pidPtr[i]));
+            Tcl_ListObjAppendElement(NULL, resultPtr, longObjPtr);
+        }
     }
     return TCL_OK;
 }

@@ -21,7 +21,7 @@
 #include "tkOption.m"
 #undef Tk_OptionObjCmd
 
-#if !( defined(__WIN32__) || defined(MAC_TCL) || defined(MAC_OSX_TK))
+#if !(defined(__WIN32__) || defined(MAC_TCL) || defined(MAC_OSX_TK))
 #include "tkUnixInt.h"
 #endif
 
@@ -30,11 +30,11 @@
  * only partically deallocated by Tk_DestroyWindow.
  */
 
-#define HD_CLEANUP		1
-#define HD_FOCUS		2
-#define HD_MAIN_WIN		4
-#define HD_DESTROY_COUNT	8
-#define HD_DESTROY_EVENT	0x10
+#define HD_CLEANUP 1
+#define HD_FOCUS 2
+#define HD_MAIN_WIN 4
+#define HD_DESTROY_COUNT 8
+#define HD_DESTROY_EVENT 0x10
 
 typedef struct TkHalfdeadWindow {
     int flags;
@@ -42,20 +42,19 @@ typedef struct TkHalfdeadWindow {
     struct TkHalfdeadWindow *nextPtr;
 } TkHalfdeadWindow;
 
-
 typedef struct ThreadSpecificData {
-    int numMainWindows;    /* Count of numver of main windows currently
+    int numMainWindows; /* Count of numver of main windows currently
 			    * open in this thread. */
     TkMainInfo *mainWindowList;
-                           /* First in list of all main windows managed
+    /* First in list of all main windows managed
 			    * by this thread. */
     TkHalfdeadWindow *halfdeadWindowList;
-                           /* First in list of partially deallocated
+    /* First in list of partially deallocated
 			    * windows. */
     TkDisplay *displayList;
-                           /* List of all displays currently in use by
+    /* List of all displays currently in use by
 			    * the current thread. */
-    int initialized;       /* 0 means the structures above need
+    int initialized; /* 0 means the structures above need
 			    * initializing. */
 } ThreadSpecificData;
 static Tcl_ThreadDataKey dataKey;
@@ -72,29 +71,27 @@ TCL_DECLARE_MUTEX(windowMutex)
  * events on internal windows:  these events are generated internally.
  */
 
-static XWindowChanges defChanges = {
-    0, 0, 1, 1, 0, 0, Above
-};
-#define ALL_EVENTS_MASK \
-    KeyPressMask|KeyReleaseMask|ButtonPressMask|ButtonReleaseMask| \
-    EnterWindowMask|LeaveWindowMask|PointerMotionMask|ExposureMask| \
-    VisibilityChangeMask|PropertyChangeMask|ColormapChangeMask
-static XSetWindowAttributes defAtts= {
-    None,			/* background_pixmap */
-    0,				/* background_pixel */
-    CopyFromParent,		/* border_pixmap */
-    0,				/* border_pixel */
-    NorthWestGravity,		/* bit_gravity */
-    NorthWestGravity,		/* win_gravity */
-    NotUseful,			/* backing_store */
-    (unsigned) ~0,		/* backing_planes */
-    0,				/* backing_pixel */
-    False,			/* save_under */
-    ALL_EVENTS_MASK,		/* event_mask */
-    0,				/* do_not_propagate_mask */
-    False,			/* override_redirect */
-    CopyFromParent,		/* colormap */
-    None			/* cursor */
+static XWindowChanges defChanges = { 0, 0, 1, 1, 0, 0, Above };
+#define ALL_EVENTS_MASK                                                                            \
+    KeyPressMask | KeyReleaseMask | ButtonPressMask | ButtonReleaseMask | EnterWindowMask |        \
+        LeaveWindowMask | PointerMotionMask | ExposureMask | VisibilityChangeMask |                \
+        PropertyChangeMask | ColormapChangeMask
+static XSetWindowAttributes defAtts = {
+    None,             /* background_pixmap */
+    0,                /* background_pixel */
+    CopyFromParent,   /* border_pixmap */
+    0,                /* border_pixel */
+    NorthWestGravity, /* bit_gravity */
+    NorthWestGravity, /* win_gravity */
+    NotUseful,        /* backing_store */
+    (unsigned)~0,     /* backing_planes */
+    0,                /* backing_pixel */
+    False,            /* save_under */
+    ALL_EVENTS_MASK,  /* event_mask */
+    0,                /* do_not_propagate_mask */
+    False,            /* override_redirect */
+    CopyFromParent,   /* colormap */
+    None              /* cursor */
 };
 
 /*
@@ -103,13 +100,13 @@ static XSetWindowAttributes defAtts= {
  */
 
 typedef struct {
-    char *name;			/* Name of command. */
-    Tcl_ObjCmdProc *cmdProc;	/* Command's string-based procedure. */
-    Tcl_ObjCmdProc *objProc;	/* Command's object-based procedure. */
-    int isSafe;			/* If !0, this command will be exposed in
+    char *name;              /* Name of command. */
+    Tcl_ObjCmdProc *cmdProc; /* Command's string-based procedure. */
+    Tcl_ObjCmdProc *objProc; /* Command's object-based procedure. */
+    int isSafe;              /* If !0, this command will be exposed in
                                  * a safe interpreter. Otherwise it will be
                                  * hidden in a safe interpreter. */
-    int passMainWindow;		/* 0 means provide NULL clientData to
+    int passMainWindow;      /* 0 means provide NULL clientData to
 				 * command procedure; 1 means pass main
 				 * window as clientData to command
 				 * procedure. */
@@ -126,86 +123,84 @@ static TkCmd commands[] = {
      * Commands that are part of the intrinsics:
      */
 
-    {"bell",		NULL,			Tk_BellObjCmd,		0, 1},
-    {"bind",		NULL,			Tk_BindObjCmd,		1, 1},
-    {"bindtags",	NULL,			Tk_BindtagsObjCmd,	1, 1},
-    {"clipboard",	NULL,			Tk_ClipboardObjCmd,	0, 1},
-    {"destroy",		NULL,			Tk_DestroyObjCmd,	1, 1},
-    {"event",		NULL,			Tk_EventObjCmd,		1, 1},
-    {"focus",		NULL,			Tk_FocusObjCmd,		1, 1},
-    {"font",		NULL,			Tk_FontObjCmd,		1, 1},
-    {"grab",		NULL,			Tk_GrabObjCmd,		0, 1},
-    {"grid",		NULL,			Tk_GridObjCmd,		1, 1},
-    {"image",		NULL,			Tk_ImageObjCmd,		1, 1},
-    {"lower",		NULL,			Tk_LowerObjCmd,		1, 1},
-    {"option",		NULL,			Tk_OptionObjCmd,	1, 1},
-    {"pack",		NULL,			Tk_PackObjCmd,		1, 1},
-    {"place",		NULL,			Tk_PlaceObjCmd,		1, 0},
-    {"raise",		NULL,			Tk_RaiseObjCmd,		1, 1},
-    {"selection",	NULL,			Tk_SelectionObjCmd,	0, 1},
-    {"tk",		NULL,			Tk_TkObjCmd,		1, 1},
-    {"tkwait",		NULL,			Tk_TkwaitObjCmd,	1, 1},
+    { "bell", NULL, Tk_BellObjCmd, 0, 1 },
+    { "bind", NULL, Tk_BindObjCmd, 1, 1 },
+    { "bindtags", NULL, Tk_BindtagsObjCmd, 1, 1 },
+    { "clipboard", NULL, Tk_ClipboardObjCmd, 0, 1 },
+    { "destroy", NULL, Tk_DestroyObjCmd, 1, 1 },
+    { "event", NULL, Tk_EventObjCmd, 1, 1 },
+    { "focus", NULL, Tk_FocusObjCmd, 1, 1 },
+    { "font", NULL, Tk_FontObjCmd, 1, 1 },
+    { "grab", NULL, Tk_GrabObjCmd, 0, 1 },
+    { "grid", NULL, Tk_GridObjCmd, 1, 1 },
+    { "image", NULL, Tk_ImageObjCmd, 1, 1 },
+    { "lower", NULL, Tk_LowerObjCmd, 1, 1 },
+    { "option", NULL, Tk_OptionObjCmd, 1, 1 },
+    { "pack", NULL, Tk_PackObjCmd, 1, 1 },
+    { "place", NULL, Tk_PlaceObjCmd, 1, 0 },
+    { "raise", NULL, Tk_RaiseObjCmd, 1, 1 },
+    { "selection", NULL, Tk_SelectionObjCmd, 0, 1 },
+    { "tk", NULL, Tk_TkObjCmd, 1, 1 },
+    { "tkwait", NULL, Tk_TkwaitObjCmd, 1, 1 },
 #if defined(__WIN32__) || defined(MAC_TCL) || defined(MAC_OSX_TK)
-    {"tk_chooseColor",  NULL,			Tk_ChooseColorObjCmd,	0, 1},
-    {"tk_chooseDirectory", NULL,		Tk_ChooseDirectoryObjCmd, 0, 1},
-    {"tk_getOpenFile",  NULL,			Tk_GetOpenFileObjCmd,	0, 1},
-    {"tk_getSaveFile",  NULL,			Tk_GetSaveFileObjCmd,	0, 1},
+    { "tk_chooseColor", NULL, Tk_ChooseColorObjCmd, 0, 1 },
+    { "tk_chooseDirectory", NULL, Tk_ChooseDirectoryObjCmd, 0, 1 },
+    { "tk_getOpenFile", NULL, Tk_GetOpenFileObjCmd, 0, 1 },
+    { "tk_getSaveFile", NULL, Tk_GetSaveFileObjCmd, 0, 1 },
 #endif
 #ifdef __WIN32__
-    {"tk_messageBox",   NULL,			Tk_MessageBoxObjCmd,	0, 1},
+    { "tk_messageBox", NULL, Tk_MessageBoxObjCmd, 0, 1 },
 #endif
-    {"update",		NULL,			Tk_UpdateObjCmd,	1, 1},
-    {"winfo",		NULL,			Tk_WinfoObjCmd,		1, 1},
-    {"wm",		NULL,			Tk_WmObjCmd,		0, 1},
+    { "update", NULL, Tk_UpdateObjCmd, 1, 1 },
+    { "winfo", NULL, Tk_WinfoObjCmd, 1, 1 },
+    { "wm", NULL, Tk_WmObjCmd, 0, 1 },
 
     /*
      * Widget class commands.
      */
 
-    {"button",		NULL,			Tk_ButtonObjCmd,	1, 0},
-    {"canvas",		NULL,			LangLoaded(Tk_CanvasObjCmd),	1, 1},
-    {"checkbutton",	NULL,			Tk_CheckbuttonObjCmd,	1, 0},
-    {"entry",		NULL,                   LangLoaded(Tk_EntryObjCmd),		1, 0},
-    {"frame",		NULL,			Tk_FrameObjCmd,		1, 0},
-    {"label",		NULL,			Tk_LabelObjCmd,		1, 0},
-    {"labelframe",	NULL,			Tk_LabelframeObjCmd,	1, 0},
-    {"listbox",		NULL,			LangLoaded(Tk_ListboxObjCmd),	1, 0},
-    {"menubutton",	NULL,                   LangLoaded(Tk_MenubuttonObjCmd),	1, 0},
-    {"message",		NULL,			Tk_MessageObjCmd,	1, 0},
-    {"panedwindow",	NULL,			Tk_PanedWindowObjCmd,	1, 0},
-    {"radiobutton",	NULL,			Tk_RadiobuttonObjCmd,	1, 0},
-    {"scale",		NULL,	                LangLoaded(Tk_ScaleObjCmd),		1, 0},
-    {"scrollbar",	LangLoaded(Tk_ScrollbarCmd),	NULL,			1, 1},
-    {"spinbox",		NULL,                   LangLoaded(Tk_SpinboxObjCmd),	1, 0},
-    {"text",		LangLoaded(Tk_TextCmd),		NULL,			1, 1},
-    {"toplevel",	NULL,			Tk_ToplevelObjCmd,	0, 0},
+    { "button", NULL, Tk_ButtonObjCmd, 1, 0 },
+    { "canvas", NULL, LangLoaded(Tk_CanvasObjCmd), 1, 1 },
+    { "checkbutton", NULL, Tk_CheckbuttonObjCmd, 1, 0 },
+    { "entry", NULL, LangLoaded(Tk_EntryObjCmd), 1, 0 },
+    { "frame", NULL, Tk_FrameObjCmd, 1, 0 },
+    { "label", NULL, Tk_LabelObjCmd, 1, 0 },
+    { "labelframe", NULL, Tk_LabelframeObjCmd, 1, 0 },
+    { "listbox", NULL, LangLoaded(Tk_ListboxObjCmd), 1, 0 },
+    { "menubutton", NULL, LangLoaded(Tk_MenubuttonObjCmd), 1, 0 },
+    { "message", NULL, Tk_MessageObjCmd, 1, 0 },
+    { "panedwindow", NULL, Tk_PanedWindowObjCmd, 1, 0 },
+    { "radiobutton", NULL, Tk_RadiobuttonObjCmd, 1, 0 },
+    { "scale", NULL, LangLoaded(Tk_ScaleObjCmd), 1, 0 },
+    { "scrollbar", LangLoaded(Tk_ScrollbarCmd), NULL, 1, 1 },
+    { "spinbox", NULL, LangLoaded(Tk_SpinboxObjCmd), 1, 0 },
+    { "text", LangLoaded(Tk_TextCmd), NULL, 1, 1 },
+    { "toplevel", NULL, Tk_ToplevelObjCmd, 0, 0 },
 
-    /*
+/*
      * Misc.
      */
 
 #if defined(MAC_TCL) || defined(MAC_OSX_TK)
-    {"::tk::unsupported::MacWindowStyle",
-	    		TkUnsupported1Cmd,	NULL,			1, 1},
+    { "::tk::unsupported::MacWindowStyle", TkUnsupported1Cmd, NULL, 1, 1 },
 #endif
-    {(char *) NULL,	(int (*) _ANSI_ARGS_((ClientData, Tcl_Interp *, int, Tcl_Obj *CONST *))) NULL, NULL, 0}
+    { (char *)NULL, (int(*) _ANSI_ARGS_((ClientData, Tcl_Interp *, int, Tcl_Obj * CONST *))) NULL,
+      NULL, 0 }
 };
 
 /*
  * Forward declarations to procedures defined later in this file:
  */
 
-static Tk_Window	CreateTopLevelWindow _ANSI_ARGS_((Tcl_Interp *interp,
-			    Tk_Window parent, CONST char *name,
-			    CONST char *screenName, unsigned int flags));
-static void		DeleteWindowsExitProc _ANSI_ARGS_((
-			    ClientData clientData));
-static TkDisplay *	GetScreen _ANSI_ARGS_((Tcl_Interp *interp,
-			    CONST char *screenName, int *screenPtr));
-static int		NameWindow _ANSI_ARGS_((Tcl_Interp *interp,
-			    TkWindow *winPtr, TkWindow *parentPtr,
-			    CONST char *name));
-static void		UnlinkWindow _ANSI_ARGS_((TkWindow *winPtr));
+static Tk_Window CreateTopLevelWindow _ANSI_ARGS_((Tcl_Interp * interp, Tk_Window parent,
+                                                   CONST char *name, CONST char *screenName,
+                                                   unsigned int flags));
+static void DeleteWindowsExitProc _ANSI_ARGS_((ClientData clientData));
+static TkDisplay *GetScreen _ANSI_ARGS_((Tcl_Interp * interp, CONST char *screenName,
+                                         int *screenPtr));
+static int NameWindow _ANSI_ARGS_((Tcl_Interp * interp, TkWindow *winPtr, TkWindow *parentPtr,
+                                   CONST char *name));
+static void UnlinkWindow _ANSI_ARGS_((TkWindow * winPtr));
 
 /*
  *----------------------------------------------------------------------
@@ -224,29 +219,26 @@ static void		UnlinkWindow _ANSI_ARGS_((TkWindow *winPtr));
  *----------------------------------------------------------------------
  */
 
-static void
-TkCloseDisplay(TkDisplay *dispPtr)
+static void TkCloseDisplay(TkDisplay *dispPtr)
 {
     TkClipCleanup(dispPtr);
 
     if (dispPtr->name != NULL) {
-	ckfree(dispPtr->name);
+        ckfree(dispPtr->name);
     }
 
     if (dispPtr->atomInit) {
-	Tcl_DeleteHashTable(&dispPtr->nameTable);
-	Tcl_DeleteHashTable(&dispPtr->atomTable);
-	dispPtr->atomInit = 0;
+        Tcl_DeleteHashTable(&dispPtr->nameTable);
+        Tcl_DeleteHashTable(&dispPtr->atomTable);
+        dispPtr->atomInit = 0;
     }
 
     if (dispPtr->errorPtr != NULL) {
-	TkErrorHandler *errorPtr;
-	for (errorPtr = dispPtr->errorPtr;
-	     errorPtr != NULL;
-	     errorPtr = dispPtr->errorPtr) {
-	    dispPtr->errorPtr = errorPtr->nextPtr;
-	    ckfree((char *) errorPtr);
-	}
+        TkErrorHandler *errorPtr;
+        for (errorPtr = dispPtr->errorPtr; errorPtr != NULL; errorPtr = dispPtr->errorPtr) {
+            dispPtr->errorPtr = errorPtr->nextPtr;
+            ckfree((char *)errorPtr);
+        }
     }
 
     TkGCCleanup(dispPtr);
@@ -260,7 +252,7 @@ TkCloseDisplay(TkDisplay *dispPtr)
 
     Tcl_DeleteHashTable(&dispPtr->winTable);
 
-    ckfree((char *) dispPtr);
+    ckfree((char *)dispPtr);
 
     /*
      * There is more to clean up, we leave it at this for the time being.
@@ -289,53 +281,53 @@ TkCloseDisplay(TkDisplay *dispPtr)
  *----------------------------------------------------------------------
  */
 
-static Tk_Window
-CreateTopLevelWindow(Tcl_Interp * interp, Tk_Window parent, CONST char * name, CONST char * screenName, unsigned int flags)
+static Tk_Window CreateTopLevelWindow(Tcl_Interp *interp, Tk_Window parent, CONST char *name,
+                                      CONST char *screenName, unsigned int flags)
 {
     register TkWindow *winPtr;
     register TkDisplay *dispPtr;
     int screenId;
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-            Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
 
     if (!tsdPtr->initialized) {
-	tsdPtr->initialized = 1;
+        tsdPtr->initialized = 1;
 
-	/*
+        /*
 	 * Create built-in image types.
 	 */
 
-	Tk_CreateImageType(&tkBitmapImageType);
+        Tk_CreateImageType(&tkBitmapImageType);
 
 #ifndef _LANG
-	Tk_CreateImageType(&tkPhotoImageType);
-	/*
+        Tk_CreateImageType(&tkPhotoImageType);
+        /*
 	 * Create built-in photo image formats.
 	 */
 
-	Tk_CreatePhotoImageFormat(&tkImgFmtGIF);
-	Tk_CreateOldPhotoImageFormat(&tkImgFmtPPM);
+        Tk_CreatePhotoImageFormat(&tkImgFmtGIF);
+        Tk_CreateOldPhotoImageFormat(&tkImgFmtPPM);
 #endif
 
-	/*
+        /*
 	 * Create exit handler to delete all windows when the application
 	 * exits.
 	 */
 
-	Tcl_CreateExitHandler(DeleteWindowsExitProc, (ClientData) NULL);
+        Tcl_CreateExitHandler(DeleteWindowsExitProc, (ClientData)NULL);
     }
 
     if ((parent != NULL) && (screenName != NULL) && (screenName[0] == '\0')) {
-	dispPtr = ((TkWindow *) parent)->dispPtr;
-	screenId = Tk_ScreenNumber(parent);
+        dispPtr = ((TkWindow *)parent)->dispPtr;
+        screenId = Tk_ScreenNumber(parent);
     } else {
-	dispPtr = GetScreen(interp, screenName, &screenId);
-	if (dispPtr == NULL) {
-	    return (Tk_Window) NULL;
-	}
+        dispPtr = GetScreen(interp, screenName, &screenId);
+        if (dispPtr == NULL) {
+            return (Tk_Window)NULL;
+        }
     }
 
-    winPtr = TkAllocWindow(dispPtr, screenId, (TkWindow *) parent);
+    winPtr = TkAllocWindow(dispPtr, screenId, (TkWindow *)parent);
 
     /*
      * Set the flags specified in the call.
@@ -358,17 +350,17 @@ CreateTopLevelWindow(Tcl_Interp * interp, Tk_Window parent, CONST char * name, C
      * has been set.)
      */
 
-    winPtr->flags |= TK_TOP_HIERARCHY|TK_TOP_LEVEL|TK_HAS_WRAPPER|TK_WIN_MANAGED;
+    winPtr->flags |= TK_TOP_HIERARCHY | TK_TOP_LEVEL | TK_HAS_WRAPPER | TK_WIN_MANAGED;
 
     if (parent != NULL) {
-        if (NameWindow(interp, winPtr, (TkWindow *) parent, name) != TCL_OK) {
-	    Tk_DestroyWindow((Tk_Window) winPtr);
-	    return (Tk_Window) NULL;
-	}
+        if (NameWindow(interp, winPtr, (TkWindow *)parent, name) != TCL_OK) {
+            Tk_DestroyWindow((Tk_Window)winPtr);
+            return (Tk_Window)NULL;
+        }
     }
     TkWmNewWindow(winPtr);
 
-    return (Tk_Window) winPtr;
+    return (Tk_Window)winPtr;
 }
 
 /*
@@ -395,15 +387,14 @@ CreateTopLevelWindow(Tcl_Interp * interp, Tk_Window parent, CONST char * name, C
  *----------------------------------------------------------------------
  */
 
-static TkDisplay *
-GetScreen(Tcl_Interp * interp, CONST char * screenName, int * screenPtr)
+static TkDisplay *GetScreen(Tcl_Interp *interp, CONST char *screenName, int *screenPtr)
 {
     register TkDisplay *dispPtr;
     CONST char *p;
     int screenId;
     size_t length;
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-            Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
 
     /*
      * Separate the screen number from the rest of the display
@@ -414,20 +405,18 @@ GetScreen(Tcl_Interp * interp, CONST char * screenName, int * screenPtr)
 
     screenName = TkGetDefaultScreenName(interp, screenName);
     if (screenName == NULL) {
-	Tcl_SetResult(interp,
-		"no display name and no $DISPLAY environment variable",
-		TCL_STATIC);
-	return (TkDisplay *) NULL;
+        Tcl_SetResult(interp, "no display name and no $DISPLAY environment variable", TCL_STATIC);
+        return (TkDisplay *)NULL;
     }
     length = strlen(screenName);
     screenId = 0;
-    p = screenName+length-1;
+    p = screenName + length - 1;
     while (isdigit(UCHAR(*p)) && (p != screenName)) {
-	p--;
+        p--;
     }
     if ((*p == '.') && (p[1] != '\0')) {
-	length = p - screenName;
-	screenId = strtoul(p+1, (char **) NULL, 10);
+        length = p - screenName;
+        screenId = strtoul(p + 1, (char **)NULL, 10);
     }
 
     /*
@@ -435,61 +424,60 @@ GetScreen(Tcl_Interp * interp, CONST char * screenName, int * screenPtr)
      * then open a new connection.
      */
 
-    for (dispPtr = tsdPtr->displayList; ; dispPtr = dispPtr->nextPtr) {
-	if (dispPtr == NULL) {
-	    /*
+    for (dispPtr = tsdPtr->displayList;; dispPtr = dispPtr->nextPtr) {
+        if (dispPtr == NULL) {
+            /*
 	     * The private function zeros out dispPtr when it is created,
 	     * so we only need to initialize the non-zero items.
 	     */
-	    dispPtr = TkpOpenDisplay(screenName);
-	    if (dispPtr == NULL) {
-		Tcl_AppendResult(interp, "couldn't connect to display \"",
-			screenName, "\"", (char *) NULL);
-		return (TkDisplay *) NULL;
-	    }
-	    dispPtr->nextPtr = tsdPtr->displayList; /* TkGetDisplayList(); */
-	    tsdPtr->displayList = dispPtr;
+            dispPtr = TkpOpenDisplay(screenName);
+            if (dispPtr == NULL) {
+                Tcl_AppendResult(interp, "couldn't connect to display \"", screenName, "\"",
+                                 (char *)NULL);
+                return (TkDisplay *)NULL;
+            }
+            dispPtr->nextPtr = tsdPtr->displayList; /* TkGetDisplayList(); */
+            tsdPtr->displayList = dispPtr;
 
-	    dispPtr->lastEventTime = CurrentTime;
-	    dispPtr->bindInfoStale = 1;
-	    dispPtr->cursorFont = None;
-	    dispPtr->warpWindow = None;
-	    dispPtr->multipleAtom = None;
-	    /*
+            dispPtr->lastEventTime = CurrentTime;
+            dispPtr->bindInfoStale = 1;
+            dispPtr->cursorFont = None;
+            dispPtr->warpWindow = None;
+            dispPtr->multipleAtom = None;
+            /*
 	     * By default we do want to collapse motion events in
 	     * Tk_QueueWindowEvent.
 	     */
-	    dispPtr->flags |= TK_DISPLAY_COLLAPSE_MOTION_EVENTS;
+            dispPtr->flags |= TK_DISPLAY_COLLAPSE_MOTION_EVENTS;
 
 #ifdef TK_USE_INPUT_METHODS
 #ifdef X_HAVE_UTF8_STRING
-	    /* If X can do UTF-8 for us avoid locale/encode issues
+            /* If X can do UTF-8 for us avoid locale/encode issues
 	       by defaulting to using input methods that way.
 	     */
-	    dispPtr->flags |= TK_DISPLAY_USE_IM;
+            dispPtr->flags |= TK_DISPLAY_USE_IM;
 #endif
 #endif
 
-	    Tcl_InitHashTable(&dispPtr->winTable, TCL_ONE_WORD_KEYS);
+            Tcl_InitHashTable(&dispPtr->winTable, TCL_ONE_WORD_KEYS);
 
-	    dispPtr->name = (char *) ckalloc((unsigned) (length+1));
-	    strncpy(dispPtr->name, screenName, length);
-	    dispPtr->name[length] = '\0';
+            dispPtr->name = (char *)ckalloc((unsigned)(length + 1));
+            strncpy(dispPtr->name, screenName, length);
+            dispPtr->name[length] = '\0';
 
-	    TkInitXId(dispPtr);
-	    break;
-	}
-	if ((strncmp(dispPtr->name, screenName, length) == 0)
-		&& (dispPtr->name[length] == '\0')) {
-	    break;
-	}
+            TkInitXId(dispPtr);
+            break;
+        }
+        if ((strncmp(dispPtr->name, screenName, length) == 0) && (dispPtr->name[length] == '\0')) {
+            break;
+        }
     }
     if (screenId >= ScreenCount(dispPtr->display)) {
-	char buf[32 + TCL_INTEGER_SPACE];
+        char buf[32 + TCL_INTEGER_SPACE];
 
-	sprintf(buf, "bad screen number \"%d\"", screenId);
-	Tcl_SetResult(interp, buf, TCL_VOLATILE);
-	return (TkDisplay *) NULL;
+        sprintf(buf, "bad screen number \"%d\"", screenId);
+        Tcl_SetResult(interp, buf, TCL_VOLATILE);
+        return (TkDisplay *)NULL;
     }
     *screenPtr = screenId;
     return dispPtr;
@@ -513,18 +501,16 @@ GetScreen(Tcl_Interp * interp, CONST char * screenName, int * screenPtr)
  *----------------------------------------------------------------------
  */
 
-TkDisplay *
-TkGetDisplay(Display * display)
+TkDisplay *TkGetDisplay(Display *display)
 {
     TkDisplay *dispPtr;
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-            Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
 
-    for (dispPtr = tsdPtr->displayList; dispPtr != NULL;
-	    dispPtr = dispPtr->nextPtr) {
-	if (dispPtr->display == display) {
-	    break;
-	}
+    for (dispPtr = tsdPtr->displayList; dispPtr != NULL; dispPtr = dispPtr->nextPtr) {
+        if (dispPtr->display == display) {
+            break;
+        }
     }
     return dispPtr;
 }
@@ -546,11 +532,10 @@ TkGetDisplay(Display * display)
  *
  *--------------------------------------------------------------
  */
-TkDisplay *
-TkGetDisplayList()
+TkDisplay *TkGetDisplayList()
 {
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-            Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
 
     return tsdPtr->displayList;
 }
@@ -573,11 +558,10 @@ TkGetDisplayList()
  *
  *--------------------------------------------------------------
  */
-TkMainInfo *
-TkGetMainInfoList()
+TkMainInfo *TkGetMainInfoList()
 {
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-            Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
 
     return tsdPtr->mainWindowList;
 }
@@ -598,22 +582,21 @@ TkGetMainInfoList()
  *--------------------------------------------------------------
  */
 
-TkWindow *
-TkAllocWindow(TkDisplay * dispPtr, int screenNum, TkWindow * parentPtr)
+TkWindow *TkAllocWindow(TkDisplay *dispPtr, int screenNum, TkWindow *parentPtr)
 {
     register TkWindow *winPtr;
 
-    winPtr = (TkWindow *) ckalloc(sizeof(TkWindow));
+    winPtr = (TkWindow *)ckalloc(sizeof(TkWindow));
     winPtr->display = dispPtr->display;
     winPtr->dispPtr = dispPtr;
     winPtr->screenNum = screenNum;
-    if ((parentPtr != NULL) && (parentPtr->display == winPtr->display)
-	    && (parentPtr->screenNum == winPtr->screenNum)) {
-	winPtr->visual = parentPtr->visual;
-	winPtr->depth = parentPtr->depth;
+    if ((parentPtr != NULL) && (parentPtr->display == winPtr->display) &&
+        (parentPtr->screenNum == winPtr->screenNum)) {
+        winPtr->visual = parentPtr->visual;
+        winPtr->depth = parentPtr->depth;
     } else {
-	winPtr->visual = DefaultVisual(dispPtr->display, screenNum);
-	winPtr->depth = DefaultDepth(dispPtr->display, screenNum);
+        winPtr->visual = DefaultVisual(dispPtr->display, screenNum);
+        winPtr->depth = DefaultDepth(dispPtr->display, screenNum);
     }
     winPtr->window = None;
     winPtr->childList = NULL;
@@ -625,15 +608,15 @@ TkAllocWindow(TkDisplay * dispPtr, int screenNum, TkWindow * parentPtr)
     winPtr->nameUid = NULL;
     winPtr->classUid = NULL;
     winPtr->changes = defChanges;
-    winPtr->dirtyChanges = CWX|CWY|CWWidth|CWHeight|CWBorderWidth;
+    winPtr->dirtyChanges = CWX | CWY | CWWidth | CWHeight | CWBorderWidth;
     winPtr->atts = defAtts;
-    if ((parentPtr != NULL) && (parentPtr->display == winPtr->display)
-	    && (parentPtr->screenNum == winPtr->screenNum)) {
-	winPtr->atts.colormap = parentPtr->atts.colormap;
+    if ((parentPtr != NULL) && (parentPtr->display == winPtr->display) &&
+        (parentPtr->screenNum == winPtr->screenNum)) {
+        winPtr->atts.colormap = parentPtr->atts.colormap;
     } else {
-	winPtr->atts.colormap = DefaultColormap(dispPtr->display, screenNum);
+        winPtr->atts.colormap = DefaultColormap(dispPtr->display, screenNum);
     }
-    winPtr->dirtyAtts = CWEventMask|CWColormap|CWBitGravity;
+    winPtr->dirtyAtts = CWEventMask | CWColormap | CWBitGravity;
     winPtr->flags = 0;
     winPtr->handlerList = NULL;
 #ifdef TK_USE_INPUT_METHODS
@@ -678,8 +661,8 @@ TkAllocWindow(TkDisplay * dispPtr, int screenNum, TkWindow * parentPtr)
  *----------------------------------------------------------------------
  */
 
-static int
-NameWindow(Tcl_Interp * interp, register TkWindow * winPtr, TkWindow * parentPtr, CONST char * name)
+static int NameWindow(Tcl_Interp *interp, register TkWindow *winPtr, TkWindow *parentPtr,
+                      CONST char *name)
 {
 #define FIXED_SIZE 200
     char staticSpace[FIXED_SIZE];
@@ -697,9 +680,9 @@ NameWindow(Tcl_Interp * interp, register TkWindow * winPtr, TkWindow * parentPtr
     winPtr->parentPtr = parentPtr;
     winPtr->nextPtr = NULL;
     if (parentPtr->childList == NULL) {
-	parentPtr->childList = winPtr;
+        parentPtr->childList = winPtr;
     } else {
-	parentPtr->lastChildPtr->nextPtr = winPtr;
+        parentPtr->lastChildPtr->nextPtr = winPtr;
     }
     parentPtr->lastChildPtr = winPtr;
     winPtr->mainPtr = parentPtr->mainPtr;
@@ -710,7 +693,7 @@ NameWindow(Tcl_Interp * interp, register TkWindow * winPtr, TkWindow * parentPtr
      * now.
      */
     if (winPtr->flags & TK_ANONYMOUS_WINDOW) {
-	return TCL_OK;
+        return TCL_OK;
     }
 
     /*
@@ -725,10 +708,9 @@ NameWindow(Tcl_Interp * interp, register TkWindow * winPtr, TkWindow * parentPtr
      */
 
     if (isupper(UCHAR(name[0]))) {
-	Tcl_AppendResult(interp,
-		"window name starts with an upper-case letter: \"",
-		name, "\"", (char *) NULL);
-	return TCL_ERROR;
+        Tcl_AppendResult(interp, "window name starts with an upper-case letter: \"", name, "\"",
+                         (char *)NULL);
+        return TCL_ERROR;
     }
 
     /*
@@ -740,27 +722,27 @@ NameWindow(Tcl_Interp * interp, register TkWindow * winPtr, TkWindow * parentPtr
 
     length1 = strlen(parentPtr->pathName);
     length2 = strlen(name);
-    if ((length1+length2+2) <= FIXED_SIZE) {
-	pathName = staticSpace;
+    if ((length1 + length2 + 2) <= FIXED_SIZE) {
+        pathName = staticSpace;
     } else {
-	pathName = (char *) ckalloc((unsigned) (length1+length2+2));
+        pathName = (char *)ckalloc((unsigned)(length1 + length2 + 2));
     }
     if (length1 == 1) {
-	pathName[0] = '.';
-	strcpy(pathName+1, name);
+        pathName[0] = '.';
+        strcpy(pathName + 1, name);
     } else {
-	strcpy(pathName, parentPtr->pathName);
-	pathName[length1] = '.';
-	strcpy(pathName+length1+1, name);
+        strcpy(pathName, parentPtr->pathName);
+        pathName[length1] = '.';
+        strcpy(pathName + length1 + 1, name);
     }
     hPtr = Tcl_CreateHashEntry(&parentPtr->mainPtr->nameTable, pathName, &new);
     if (pathName != staticSpace) {
-	ckfree(pathName);
+        ckfree(pathName);
     }
     if (!new) {
-	Tcl_AppendResult(interp, "window name \"", name,
-		"\" already exists in parent", (char *) NULL);
-	return TCL_ERROR;
+        Tcl_AppendResult(interp, "window name \"", name, "\" already exists in parent",
+                         (char *)NULL);
+        return TCL_ERROR;
     }
     Tcl_SetHashValue(hPtr, winPtr);
     winPtr->pathName = Tcl_GetHashKey(&parentPtr->mainPtr->nameTable, hPtr);
@@ -792,8 +774,7 @@ NameWindow(Tcl_Interp * interp, register TkWindow * winPtr, TkWindow * parentPtr
  *----------------------------------------------------------------------
  */
 
-Tk_Window
-TkCreateMainWindow(Tcl_Interp * interp, CONST char * screenName, char * baseName)
+Tk_Window TkCreateMainWindow(Tcl_Interp *interp, CONST char *screenName, char *baseName)
 {
     Tk_Window tkwin;
     int dummy;
@@ -804,8 +785,8 @@ TkCreateMainWindow(Tcl_Interp * interp, CONST char * screenName, char * baseName
     char *libDir = LangLibraryDir();
     register TkCmd *cmdPtr;
     ClientData clientData;
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-            Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
 
     /*
      * Panic if someone updated the TkWindow structure without
@@ -813,17 +794,16 @@ TkCreateMainWindow(Tcl_Interp * interp, CONST char * screenName, char * baseName
      */
 
     if (sizeof(TkWindow) != sizeof(Tk_FakeWin)) {
-	panic("TkWindow and Tk_FakeWin are not the same size");
+        panic("TkWindow and Tk_FakeWin are not the same size");
     }
 
     /*
      * Create the basic TkWindow structure.
      */
 
-    tkwin = CreateTopLevelWindow(interp, (Tk_Window) NULL, baseName,
-	    screenName, /* flags */ 0);
+    tkwin = CreateTopLevelWindow(interp, (Tk_Window)NULL, baseName, screenName, /* flags */ 0);
     if (tkwin == NULL) {
-	return NULL;
+        return NULL;
     }
 
     /*
@@ -831,8 +811,8 @@ TkCreateMainWindow(Tcl_Interp * interp, CONST char * screenName, char * baseName
      * up name-related information for the new window.
      */
 
-    winPtr = (TkWindow *) tkwin;
-    mainPtr = (TkMainInfo *) ckalloc(sizeof(TkMainInfo));
+    winPtr = (TkWindow *)tkwin;
+    mainPtr = (TkMainInfo *)ckalloc(sizeof(TkMainInfo));
     mainPtr->winPtr = winPtr;
     mainPtr->refCount = 1;
     mainPtr->interp = interp;
@@ -847,9 +827,9 @@ TkCreateMainWindow(Tcl_Interp * interp, CONST char * screenName, char * baseName
     mainPtr->optionRootPtr = NULL;
     Tcl_InitHashTable(&mainPtr->imageTable, TCL_STRING_KEYS);
     mainPtr->strictMotif = 0;
-    if (Tcl_LinkVar(interp, "tk_strictMotif", (char *) &mainPtr->strictMotif,
-	    TCL_LINK_BOOLEAN) != TCL_OK) {
-	Tcl_ResetResult(interp);
+    if (Tcl_LinkVar(interp, "tk_strictMotif", (char *)&mainPtr->strictMotif, TCL_LINK_BOOLEAN) !=
+        TCL_OK) {
+        Tcl_ResetResult(interp);
     }
     mainPtr->nextPtr = tsdPtr->mainWindowList;
     tsdPtr->mainWindowList = mainPtr;
@@ -880,22 +860,21 @@ TkCreateMainWindow(Tcl_Interp * interp, CONST char * screenName, char * baseName
     isSafe = Tcl_IsSafe(interp);
     for (cmdPtr = commands; cmdPtr->name != NULL; cmdPtr++) {
 #ifndef _LANG
-	if ((cmdPtr->cmdProc == NULL) && (cmdPtr->objProc == NULL)) {
-	    panic("TkCreateMainWindow: builtin command with NULL string and object procs");
-	}
+        if ((cmdPtr->cmdProc == NULL) && (cmdPtr->objProc == NULL)) {
+            panic("TkCreateMainWindow: builtin command with NULL string and object procs");
+        }
 #endif
-	if (cmdPtr->passMainWindow) {
-	    clientData = (ClientData) tkwin;
-	} else {
-	    clientData = (ClientData) NULL;
-	}
-	if (cmdPtr->cmdProc != NULL) {
-	    Tcl_CreateObjCommand(interp, cmdPtr->name, cmdPtr->cmdProc,
-		    clientData, (void (*) _ANSI_ARGS_((ClientData))) NULL);
-	} else {
-	    Tcl_CreateObjCommand(interp, cmdPtr->name, cmdPtr->objProc,
-		    clientData, NULL);
-	}
+        if (cmdPtr->passMainWindow) {
+            clientData = (ClientData)tkwin;
+        } else {
+            clientData = (ClientData)NULL;
+        }
+        if (cmdPtr->cmdProc != NULL) {
+            Tcl_CreateObjCommand(interp, cmdPtr->name, cmdPtr->cmdProc, clientData,
+                                 (void(*) _ANSI_ARGS_((ClientData)))NULL);
+        } else {
+            Tcl_CreateObjCommand(interp, cmdPtr->name, cmdPtr->objProc, clientData, NULL);
+        }
         if (isSafe) {
             if (!(cmdPtr->isSafe)) {
                 Tcl_HideCommand(interp, cmdPtr->name, cmdPtr->name);
@@ -942,41 +921,36 @@ TkCreateMainWindow(Tcl_Interp * interp, CONST char * screenName, char * baseName
  *--------------------------------------------------------------
  */
 
-Tk_Window
-Tk_CreateWindow(Tcl_Interp * interp, Tk_Window parent, CONST char * name, CONST char * screenName)
+Tk_Window Tk_CreateWindow(Tcl_Interp *interp, Tk_Window parent, CONST char *name,
+                          CONST char *screenName)
 {
-    TkWindow *parentPtr = (TkWindow *) parent;
+    TkWindow *parentPtr = (TkWindow *)parent;
     TkWindow *winPtr;
 
     if ((parentPtr == NULL) && (screenName == NULL)) {
-	Tcl_AppendResult(interp, "can't create window: no parent or screen specified",
-		(char *) NULL);
-	return NULL;
+        Tcl_AppendResult(interp, "can't create window: no parent or screen specified",
+                         (char *)NULL);
+        return NULL;
     }
     if ((parentPtr != NULL) && (parentPtr->flags & TK_ALREADY_DEAD)) {
-	Tcl_AppendResult(interp,
-		"can't create window: parent has been destroyed",
-		(char *) NULL);
-	return NULL;
-    } else if ((parentPtr != NULL) &&
-	    (parentPtr->flags & TK_CONTAINER)) {
-	Tcl_AppendResult(interp,
-		"can't create window: its parent has -container = yes",
-		(char *) NULL);
-	return NULL;
+        Tcl_AppendResult(interp, "can't create window: parent has been destroyed", (char *)NULL);
+        return NULL;
+    } else if ((parentPtr != NULL) && (parentPtr->flags & TK_CONTAINER)) {
+        Tcl_AppendResult(interp, "can't create window: its parent has -container = yes",
+                         (char *)NULL);
+        return NULL;
     }
     if (screenName == NULL) {
-	winPtr = TkAllocWindow(parentPtr->dispPtr, parentPtr->screenNum,
-		parentPtr);
-	if (NameWindow(interp, winPtr, parentPtr, name) != TCL_OK) {
-	    Tk_DestroyWindow((Tk_Window) winPtr);
-	    return NULL;
-	} else {
-            return (Tk_Window) winPtr;
-	}
+        winPtr = TkAllocWindow(parentPtr->dispPtr, parentPtr->screenNum, parentPtr);
+        if (NameWindow(interp, winPtr, parentPtr, name) != TCL_OK) {
+            Tk_DestroyWindow((Tk_Window)winPtr);
+            return NULL;
+        } else {
+            return (Tk_Window)winPtr;
+        }
     } else {
-	return CreateTopLevelWindow(interp, parent, name, screenName,
-		/* flags */ 0);
+        return CreateTopLevelWindow(interp, parent, name, screenName,
+                                    /* flags */ 0);
     }
 }
 
@@ -1004,46 +978,39 @@ Tk_CreateWindow(Tcl_Interp * interp, Tk_Window parent, CONST char * name, CONST 
  *--------------------------------------------------------------
  */
 
-Tk_Window
-Tk_CreateAnonymousWindow(Tcl_Interp * interp, Tk_Window parent, CONST char * screenName)
+Tk_Window Tk_CreateAnonymousWindow(Tcl_Interp *interp, Tk_Window parent, CONST char *screenName)
 {
-    TkWindow *parentPtr = (TkWindow *) parent;
+    TkWindow *parentPtr = (TkWindow *)parent;
     TkWindow *winPtr;
 
     if ((parentPtr == NULL) && (screenName == NULL)) {
-	Tcl_AppendResult(interp, "can't create window: no parent or screen specified",
-		(char *) NULL);
-	return NULL;
+        Tcl_AppendResult(interp, "can't create window: no parent or screen specified",
+                         (char *)NULL);
+        return NULL;
     }
     if ((parentPtr != NULL) && (parentPtr->flags & TK_ALREADY_DEAD)) {
-	Tcl_AppendResult(interp,
-		"can't create window: parent has been destroyed",
-		(char *) NULL);
-	return NULL;
-    } else if ((parentPtr != NULL) &&
-	    (parentPtr->flags & TK_CONTAINER)) {
-	Tcl_AppendResult(interp,
-		"can't create window: its parent has -container = yes",
-		(char *) NULL);
-	return NULL;
+        Tcl_AppendResult(interp, "can't create window: parent has been destroyed", (char *)NULL);
+        return NULL;
+    } else if ((parentPtr != NULL) && (parentPtr->flags & TK_CONTAINER)) {
+        Tcl_AppendResult(interp, "can't create window: its parent has -container = yes",
+                         (char *)NULL);
+        return NULL;
     }
     if (screenName == NULL) {
-	winPtr = TkAllocWindow(parentPtr->dispPtr, parentPtr->screenNum,
-		parentPtr);
-	/*
+        winPtr = TkAllocWindow(parentPtr->dispPtr, parentPtr->screenNum, parentPtr);
+        /*
 	 * Add the anonymous window flag now, so that NameWindow will behave
 	 * correctly.
 	 */
 
-	winPtr->flags |= TK_ANONYMOUS_WINDOW;
-	if (NameWindow(interp, winPtr, parentPtr, (char *)NULL) != TCL_OK) {
-	    Tk_DestroyWindow((Tk_Window) winPtr);
-	    return NULL;
-	}
-	return (Tk_Window) winPtr;
+        winPtr->flags |= TK_ANONYMOUS_WINDOW;
+        if (NameWindow(interp, winPtr, parentPtr, (char *)NULL) != TCL_OK) {
+            Tk_DestroyWindow((Tk_Window)winPtr);
+            return NULL;
+        }
+        return (Tk_Window)winPtr;
     } else {
-	return CreateTopLevelWindow(interp, parent, (char *)NULL, screenName,
-		TK_ANONYMOUS_WINDOW);
+        return CreateTopLevelWindow(interp, parent, (char *)NULL, screenName, TK_ANONYMOUS_WINDOW);
     }
 }
 
@@ -1071,11 +1038,11 @@ Tk_CreateAnonymousWindow(Tcl_Interp * interp, Tk_Window parent, CONST char * scr
  *----------------------------------------------------------------------
  */
 
-Tk_Window
-Tk_CreateWindowFromPath(Tcl_Interp * interp, Tk_Window tkwin, CONST char * pathName, CONST char * screenName)
+Tk_Window Tk_CreateWindowFromPath(Tcl_Interp *interp, Tk_Window tkwin, CONST char *pathName,
+                                  CONST char *screenName)
 {
 #define FIXED_SPACE 5
-    char fixedSpace[FIXED_SPACE+1];
+    char fixedSpace[FIXED_SPACE + 1];
     char *p;
     Tk_Window parent;
     int numChars;
@@ -1091,22 +1058,21 @@ Tk_CreateWindowFromPath(Tcl_Interp * interp, Tk_Window tkwin, CONST char * pathN
 
     p = strrchr(pathName, '.');
     if (p == NULL) {
-	Tcl_AppendResult(interp, "bad window path name \"", pathName,
-		"\"", (char *) NULL);
-	return NULL;
+        Tcl_AppendResult(interp, "bad window path name \"", pathName, "\"", (char *)NULL);
+        return NULL;
     }
-    numChars = (int) (p-pathName);
+    numChars = (int)(p - pathName);
     if (numChars > FIXED_SPACE) {
-	p = (char *) ckalloc((unsigned) (numChars+1));
+        p = (char *)ckalloc((unsigned)(numChars + 1));
     } else {
-	p = fixedSpace;
+        p = fixedSpace;
     }
     if (numChars == 0) {
-	*p = '.';
-	p[1] = '\0';
+        *p = '.';
+        p[1] = '\0';
     } else {
-	strncpy(p, pathName, (size_t) numChars);
-	p[numChars] = '\0';
+        strncpy(p, pathName, (size_t)numChars);
+        p[numChars] = '\0';
     }
 
     /*
@@ -1118,17 +1084,15 @@ Tk_CreateWindowFromPath(Tcl_Interp * interp, Tk_Window tkwin, CONST char * pathN
         ckfree(p);
     }
     if (parent == NULL) {
-	return NULL;
+        return NULL;
     }
-    if (((TkWindow *) parent)->flags & TK_ALREADY_DEAD) {
-	Tcl_AppendResult(interp,
-	    "can't create window: parent has been destroyed", (char *) NULL);
-	return NULL;
-    } else if (((TkWindow *) parent)->flags & TK_CONTAINER) {
-	Tcl_AppendResult(interp,
-	    "can't create window: its parent has -container = yes",
-		(char *) NULL);
-	return NULL;
+    if (((TkWindow *)parent)->flags & TK_ALREADY_DEAD) {
+        Tcl_AppendResult(interp, "can't create window: parent has been destroyed", (char *)NULL);
+        return NULL;
+    } else if (((TkWindow *)parent)->flags & TK_CONTAINER) {
+        Tcl_AppendResult(interp, "can't create window: its parent has -container = yes",
+                         (char *)NULL);
+        return NULL;
     }
 
     /*
@@ -1136,21 +1100,19 @@ Tk_CreateWindowFromPath(Tcl_Interp * interp, Tk_Window tkwin, CONST char * pathN
      */
 
     if (screenName == NULL) {
-	TkWindow *parentPtr = (TkWindow *) parent;
-	TkWindow *winPtr;
+        TkWindow *parentPtr = (TkWindow *)parent;
+        TkWindow *winPtr;
 
-	winPtr = TkAllocWindow(parentPtr->dispPtr, parentPtr->screenNum,
-		parentPtr);
-	if (NameWindow(interp, winPtr, parentPtr, pathName+numChars+1)
-		!= TCL_OK) {
-	    Tk_DestroyWindow((Tk_Window) winPtr);
-	    return NULL;
-	} else {
-	    return (Tk_Window) winPtr;
-	}
+        winPtr = TkAllocWindow(parentPtr->dispPtr, parentPtr->screenNum, parentPtr);
+        if (NameWindow(interp, winPtr, parentPtr, pathName + numChars + 1) != TCL_OK) {
+            Tk_DestroyWindow((Tk_Window)winPtr);
+            return NULL;
+        } else {
+            return (Tk_Window)winPtr;
+        }
     } else {
-	return CreateTopLevelWindow(interp, parent, pathName+numChars+1,
-		screenName, /* flags */ 0);
+        return CreateTopLevelWindow(interp, parent, pathName + numChars + 1, screenName,
+                                    /* flags */ 0);
     }
 }
 
@@ -1174,23 +1136,22 @@ Tk_CreateWindowFromPath(Tcl_Interp * interp, Tk_Window tkwin, CONST char * pathN
  *--------------------------------------------------------------
  */
 
-void
-Tk_DestroyWindow(Tk_Window tkwin)
+void Tk_DestroyWindow(Tk_Window tkwin)
 {
-    TkWindow *winPtr = (TkWindow *) tkwin;
+    TkWindow *winPtr = (TkWindow *)tkwin;
     TkDisplay *dispPtr = winPtr->dispPtr;
     XEvent event;
     TkHalfdeadWindow *halfdeadPtr, *prev_halfdeadPtr;
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-            Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
 
     if (winPtr->flags & TK_ALREADY_DEAD) {
-	/*
+        /*
 	 * A destroy event binding caused the window to be destroyed
 	 * again.  Ignore the request.
 	 */
 
-	return;
+        return;
     }
     winPtr->flags |= TK_ALREADY_DEAD;
 
@@ -1200,16 +1161,15 @@ Tk_DestroyWindow(Tk_Window tkwin)
      * add this window to the half dead list.
      */
 
-    if (tsdPtr->halfdeadWindowList &&
-	    (tsdPtr->halfdeadWindowList->flags & HD_CLEANUP) &&
-	    (tsdPtr->halfdeadWindowList->winPtr == winPtr)) {
-	halfdeadPtr = tsdPtr->halfdeadWindowList;
+    if (tsdPtr->halfdeadWindowList && (tsdPtr->halfdeadWindowList->flags & HD_CLEANUP) &&
+        (tsdPtr->halfdeadWindowList->winPtr == winPtr)) {
+        halfdeadPtr = tsdPtr->halfdeadWindowList;
     } else {
-	halfdeadPtr = (TkHalfdeadWindow *) ckalloc(sizeof(TkHalfdeadWindow));
-	halfdeadPtr->flags = 0;
-	halfdeadPtr->winPtr = winPtr;
-	halfdeadPtr->nextPtr = tsdPtr->halfdeadWindowList;
-	tsdPtr->halfdeadWindowList = halfdeadPtr;
+        halfdeadPtr = (TkHalfdeadWindow *)ckalloc(sizeof(TkHalfdeadWindow));
+        halfdeadPtr->flags = 0;
+        halfdeadPtr->winPtr = winPtr;
+        halfdeadPtr->nextPtr = tsdPtr->halfdeadWindowList;
+        tsdPtr->halfdeadWindowList = halfdeadPtr;
     }
 
     /*
@@ -1222,8 +1182,8 @@ Tk_DestroyWindow(Tk_Window tkwin)
      */
 
     if (!(halfdeadPtr->flags & HD_FOCUS)) {
-	halfdeadPtr->flags |= HD_FOCUS;
-	TkFocusDeadWindow(winPtr);
+        halfdeadPtr->flags |= HD_FOCUS;
+        TkFocusDeadWindow(winPtr);
     }
 
     /*
@@ -1240,23 +1200,22 @@ Tk_DestroyWindow(Tk_Window tkwin)
      * can be closed and its data structures deleted.
      */
 
-    if (!(halfdeadPtr->flags & HD_MAIN_WIN) &&
-	    winPtr->mainPtr != NULL && winPtr->mainPtr->winPtr == winPtr) {
-	halfdeadPtr->flags |= HD_MAIN_WIN;
+    if (!(halfdeadPtr->flags & HD_MAIN_WIN) && winPtr->mainPtr != NULL &&
+        winPtr->mainPtr->winPtr == winPtr) {
+        halfdeadPtr->flags |= HD_MAIN_WIN;
         dispPtr->refCount--;
-	if (tsdPtr->mainWindowList == winPtr->mainPtr) {
-	    tsdPtr->mainWindowList = winPtr->mainPtr->nextPtr;
-	} else {
-	    TkMainInfo *prevPtr;
+        if (tsdPtr->mainWindowList == winPtr->mainPtr) {
+            tsdPtr->mainWindowList = winPtr->mainPtr->nextPtr;
+        } else {
+            TkMainInfo *prevPtr;
 
-	    for (prevPtr = tsdPtr->mainWindowList;
-		    prevPtr->nextPtr != winPtr->mainPtr;
-		    prevPtr = prevPtr->nextPtr) {
-		/* Empty loop body. */
-	    }
-	    prevPtr->nextPtr = winPtr->mainPtr->nextPtr;
-	}
-	tsdPtr->numMainWindows--;
+            for (prevPtr = tsdPtr->mainWindowList; prevPtr->nextPtr != winPtr->mainPtr;
+                 prevPtr = prevPtr->nextPtr) {
+                /* Empty loop body. */
+            }
+            prevPtr->nextPtr = winPtr->mainPtr->nextPtr;
+        }
+        tsdPtr->numMainWindows--;
     }
 
     /*
@@ -1267,30 +1226,29 @@ Tk_DestroyWindow(Tk_Window tkwin)
      */
 
     if (!(halfdeadPtr->flags & HD_DESTROY_COUNT)) {
-	halfdeadPtr->flags |= HD_DESTROY_COUNT;
-	dispPtr->destroyCount++;
+        halfdeadPtr->flags |= HD_DESTROY_COUNT;
+        dispPtr->destroyCount++;
     }
 
     while (winPtr->childList != NULL) {
-	TkWindow *childPtr;
-	childPtr = winPtr->childList;
-	childPtr->flags |= TK_DONT_DESTROY_WINDOW;
-	Tk_DestroyWindow((Tk_Window) childPtr);
-	if (winPtr->childList == childPtr) {
-	    /*
+        TkWindow *childPtr;
+        childPtr = winPtr->childList;
+        childPtr->flags |= TK_DONT_DESTROY_WINDOW;
+        Tk_DestroyWindow((Tk_Window)childPtr);
+        if (winPtr->childList == childPtr) {
+            /*
 	     * The child didn't remove itself from the child list, so
 	     * let's remove it here.  This can happen in some strange
 	     * conditions, such as when a Destroy event handler for a
 	     * window destroys the window's parent.
 	     */
 
-	    winPtr->childList = childPtr->nextPtr;
-	    childPtr->parentPtr = NULL;
-	}
+            winPtr->childList = childPtr->nextPtr;
+            childPtr->parentPtr = NULL;
+        }
     }
-    if ((winPtr->flags & (TK_CONTAINER|TK_BOTH_HALVES))
-	    == (TK_CONTAINER|TK_BOTH_HALVES)) {
-	/*
+    if ((winPtr->flags & (TK_CONTAINER | TK_BOTH_HALVES)) == (TK_CONTAINER | TK_BOTH_HALVES)) {
+        /*
 	 * This is the container for an embedded application, and
 	 * the embedded application is also in this process.  Delete
 	 * the embedded window in-line here, for the same reasons we
@@ -1301,12 +1259,12 @@ Tk_DestroyWindow(Tk_Window tkwin)
 	 * case TkpGetOtherWindow will return NULL.
 	 */
 
-	TkWindow *childPtr;
-	childPtr = TkpGetOtherWindow(winPtr);
-	if (childPtr != NULL) {
-	    childPtr->flags |= TK_DONT_DESTROY_WINDOW;
-	    Tk_DestroyWindow((Tk_Window) childPtr);
-	}
+        TkWindow *childPtr;
+        childPtr = TkpGetOtherWindow(winPtr);
+        if (childPtr != NULL) {
+            childPtr->flags |= TK_DONT_DESTROY_WINDOW;
+            Tk_DestroyWindow((Tk_Window)childPtr);
+        }
     }
 
     /*
@@ -1322,21 +1280,19 @@ Tk_DestroyWindow(Tk_Window tkwin)
      * or generate the event.
      */
 
-    if (!(halfdeadPtr->flags & HD_DESTROY_EVENT) &&
-	    winPtr->pathName != NULL &&
-	    !(winPtr->flags & TK_ANONYMOUS_WINDOW)) {
-	halfdeadPtr->flags |= HD_DESTROY_EVENT;
-	if (winPtr->window == None) {
-	    Tk_MakeWindowExist(tkwin);
-	}
-	event.type = DestroyNotify;
-	event.xdestroywindow.serial =
-		LastKnownRequestProcessed(winPtr->display);
-	event.xdestroywindow.send_event = False;
-	event.xdestroywindow.display = winPtr->display;
-	event.xdestroywindow.event = winPtr->window;
-	event.xdestroywindow.window = winPtr->window;
-	Tk_HandleEvent(&event);
+    if (!(halfdeadPtr->flags & HD_DESTROY_EVENT) && winPtr->pathName != NULL &&
+        !(winPtr->flags & TK_ANONYMOUS_WINDOW)) {
+        halfdeadPtr->flags |= HD_DESTROY_EVENT;
+        if (winPtr->window == None) {
+            Tk_MakeWindowExist(tkwin);
+        }
+        event.type = DestroyNotify;
+        event.xdestroywindow.serial = LastKnownRequestProcessed(winPtr->display);
+        event.xdestroywindow.send_event = False;
+        event.xdestroywindow.display = winPtr->display;
+        event.xdestroywindow.event = winPtr->window;
+        event.xdestroywindow.window = winPtr->window;
+        Tk_HandleEvent(&event);
     }
 
     /*
@@ -1346,19 +1302,17 @@ Tk_DestroyWindow(Tk_Window tkwin)
      * from the half dead list.
      */
 
-    for (prev_halfdeadPtr = NULL,
-	    halfdeadPtr = tsdPtr->halfdeadWindowList;
-	    halfdeadPtr != NULL; ) {
-	if (halfdeadPtr->winPtr == winPtr) {
-	    if (prev_halfdeadPtr == NULL)
-	        tsdPtr->halfdeadWindowList = halfdeadPtr->nextPtr;
-	    else
-	        prev_halfdeadPtr->nextPtr = halfdeadPtr->nextPtr;
-	    ckfree((char *) halfdeadPtr);
-	    break;
-	}
-	prev_halfdeadPtr = halfdeadPtr;
-	halfdeadPtr = halfdeadPtr->nextPtr;
+    for (prev_halfdeadPtr = NULL, halfdeadPtr = tsdPtr->halfdeadWindowList; halfdeadPtr != NULL;) {
+        if (halfdeadPtr->winPtr == winPtr) {
+            if (prev_halfdeadPtr == NULL)
+                tsdPtr->halfdeadWindowList = halfdeadPtr->nextPtr;
+            else
+                prev_halfdeadPtr->nextPtr = halfdeadPtr->nextPtr;
+            ckfree((char *)halfdeadPtr);
+            break;
+        }
+        prev_halfdeadPtr = halfdeadPtr;
+        halfdeadPtr = halfdeadPtr->nextPtr;
     }
     if (halfdeadPtr == NULL)
         panic("window not found on half dead list");
@@ -1368,17 +1322,16 @@ Tk_DestroyWindow(Tk_Window tkwin)
      */
 
     if (winPtr->flags & TK_WIN_MANAGED) {
-	TkWmDeadWindow(winPtr);
+        TkWmDeadWindow(winPtr);
     } else if (winPtr->flags & TK_WM_COLORMAP_WINDOW) {
-	TkWmRemoveFromColormapWindows(winPtr);
+        TkWmRemoveFromColormapWindows(winPtr);
     }
     if (winPtr->window != None) {
 #if defined(MAC_TCL) || defined(MAC_OSX_TK) || defined(__WIN32__) || defined(__PM__)
-	XDestroyWindow(winPtr->display, winPtr->window);
+        XDestroyWindow(winPtr->display, winPtr->window);
 #else
-	if ((winPtr->flags & TK_TOP_HIERARCHY)
-		|| !(winPtr->flags & TK_DONT_DESTROY_WINDOW)) {
-	    /*
+        if ((winPtr->flags & TK_TOP_HIERARCHY) || !(winPtr->flags & TK_DONT_DESTROY_WINDOW)) {
+            /*
 	     * The parent has already been destroyed and this isn't
 	     * a top-level window, so this window will be destroyed
 	     * implicitly when the parent's X window is destroyed;
@@ -1386,14 +1339,13 @@ Tk_DestroyWindow(Tk_Window tkwin)
 	     * X window.
 	     */
 
-	    dispPtr->lastDestroyRequest = NextRequest(winPtr->display);
-	    XDestroyWindow(winPtr->display, winPtr->window);
-	}
+            dispPtr->lastDestroyRequest = NextRequest(winPtr->display);
+            XDestroyWindow(winPtr->display, winPtr->window);
+        }
 #endif
-	TkFreeWindowId(dispPtr, winPtr->window);
-	Tcl_DeleteHashEntry(Tcl_FindHashEntry(&dispPtr->winTable,
-		(char *) winPtr->window));
-	winPtr->window = None;
+        TkFreeWindowId(dispPtr, winPtr->window);
+        Tcl_DeleteHashEntry(Tcl_FindHashEntry(&dispPtr->winTable, (char *)winPtr->window));
+        winPtr->window = None;
     }
     dispPtr->destroyCount--;
     UnlinkWindow(winPtr);
@@ -1401,25 +1353,22 @@ Tk_DestroyWindow(Tk_Window tkwin)
     TkBindDeadWindow(winPtr);
 #ifdef TK_USE_INPUT_METHODS
     if (winPtr->inputContext != NULL) {
-	XDestroyIC(winPtr->inputContext);
-	winPtr->inputContext = NULL;
+        XDestroyIC(winPtr->inputContext);
+        winPtr->inputContext = NULL;
     }
 #endif /* TK_USE_INPUT_METHODS */
     if (winPtr->tagPtr != NULL) {
-	TkFreeBindingTags(winPtr);
+        TkFreeBindingTags(winPtr);
     }
     TkOptionDeadWindow(winPtr);
     TkSelDeadWindow(winPtr);
     TkGrabDeadWindow(winPtr);
 
-
     if (winPtr->mainPtr != NULL) {
-	if (winPtr->pathName != NULL) {
-	    Tk_DeleteAllBindings(winPtr->mainPtr->bindingTable,
-		    (ClientData) winPtr->pathName);
-            LangDeadWindow(winPtr->mainPtr->interp, (Tk_Window) winPtr);
-	    Tcl_DeleteHashEntry(Tcl_FindHashEntry(&winPtr->mainPtr->nameTable,
-		    winPtr->pathName));
+        if (winPtr->pathName != NULL) {
+            Tk_DeleteAllBindings(winPtr->mainPtr->bindingTable, (ClientData)winPtr->pathName);
+            LangDeadWindow(winPtr->mainPtr->interp, (Tk_Window)winPtr);
+            Tcl_DeleteHashEntry(Tcl_FindHashEntry(&winPtr->mainPtr->nameTable, winPtr->pathName));
             /*
              * The memory pointed to by pathName has been deallocated.
              * Keep users from accessing it after the window has been
@@ -1427,16 +1376,15 @@ Tk_DestroyWindow(Tk_Window tkwin)
              */
             winPtr->pathName = NULL;
 
-	    /*
+            /*
 	     * Invalidate all objects referring to windows
 	     * with the same main window
 	     */
-	    winPtr->mainPtr->deletionEpoch++;
-	}
-	winPtr->mainPtr->refCount--;
-	if (winPtr->mainPtr->refCount == 0) {
-
-	    /*
+            winPtr->mainPtr->deletionEpoch++;
+        }
+        winPtr->mainPtr->refCount--;
+        if (winPtr->mainPtr->refCount == 0) {
+            /*
 	     * We just deleted the last window in the application.  Delete
 	     * the TkMainInfo structure too and replace all of Tk's commands
 	     * with dummy commands that return errors.	Also delete the
@@ -1448,30 +1396,28 @@ Tk_DestroyWindow(Tk_Window tkwin)
 	     */
 
 #if 1 /* Do a Lang dependant cleanup */
-            Lang_DeadMainWindow(winPtr->mainPtr->interp, (Tk_Window) winPtr);
+            Lang_DeadMainWindow(winPtr->mainPtr->interp, (Tk_Window)winPtr);
             Tcl_UnlinkVar(winPtr->mainPtr->interp, "tk_strictMotif");
 #else /* This is what Tcl does */
             if ((winPtr->mainPtr->interp != NULL) &&
-                    (!Tcl_InterpDeleted(winPtr->mainPtr->interp))) {
+                (!Tcl_InterpDeleted(winPtr->mainPtr->interp))) {
                 for (cmdPtr = commands; cmdPtr->name != NULL; cmdPtr++) {
-                    Tcl_CreateCommand(winPtr->mainPtr->interp, cmdPtr->name,
-                            TkDeadAppCmd, (ClientData) NULL,
-                            (void (*) _ANSI_ARGS_((ClientData))) NULL);
+                    Tcl_CreateCommand(winPtr->mainPtr->interp, cmdPtr->name, TkDeadAppCmd,
+                                      (ClientData)NULL, (void(*) _ANSI_ARGS_((ClientData)))NULL);
                 }
-                Tcl_CreateCommand(winPtr->mainPtr->interp, "send",
-                        TkDeadAppCmd, (ClientData) NULL,
-                        (void (*) _ANSI_ARGS_((ClientData))) NULL);
+                Tcl_CreateCommand(winPtr->mainPtr->interp, "send", TkDeadAppCmd, (ClientData)NULL,
+                                  (void(*) _ANSI_ARGS_((ClientData)))NULL);
                 Tcl_UnlinkVar(winPtr->mainPtr->interp, "tk_strictMotif");
             }
 
 #endif
-	    Tcl_DeleteHashTable(&winPtr->mainPtr->nameTable);
-	    TkBindFree(winPtr->mainPtr);
-	    /* Do images before fonts - they may use fonts ... */
-	    TkDeleteAllImages(winPtr->mainPtr);
-	    TkFontPkgFree(winPtr->mainPtr);
-	    TkFocusFree(winPtr->mainPtr);
-	    TkStylePkgFree(winPtr->mainPtr);
+            Tcl_DeleteHashTable(&winPtr->mainPtr->nameTable);
+            TkBindFree(winPtr->mainPtr);
+            /* Do images before fonts - they may use fonts ... */
+            TkDeleteAllImages(winPtr->mainPtr);
+            TkFontPkgFree(winPtr->mainPtr);
+            TkFocusFree(winPtr->mainPtr);
+            TkStylePkgFree(winPtr->mainPtr);
 
             /*
              * When embedding Tk into other applications, make sure
@@ -1483,7 +1429,7 @@ Tk_DestroyWindow(Tk_Window tkwin)
             if (winPtr->flags & TK_EMBEDDED) {
                 XSync(winPtr->display, False);
             }
-	    ckfree((char *) winPtr->mainPtr);
+            ckfree((char *)winPtr->mainPtr);
 
             /*
              * If no other applications are using the display, close the
@@ -1498,7 +1444,7 @@ Tk_DestroyWindow(Tk_Window tkwin)
                  * and resources will get closed down properly anyway at
                  * exit, through the exit handler. -- jyl
                  */
-		/*
+                /*
 		 * Ideally this should be enabled, as unix Tk can use multiple
 		 * displays.  However, there are order issues still, as well
 		 * as the handling of queued events and such that must be
@@ -1513,9 +1459,8 @@ Tk_DestroyWindow(Tk_Window tkwin)
                  */
 
                 for (theDispPtr = tsdPtr->displayList, backDispPtr = NULL;
-                         (theDispPtr != winPtr->dispPtr) &&
-                             (theDispPtr != NULL);
-                         theDispPtr = theDispPtr->nextPtr) {
+                     (theDispPtr != winPtr->dispPtr) && (theDispPtr != NULL);
+                     theDispPtr = theDispPtr->nextPtr) {
                     backDispPtr = theDispPtr;
                 }
                 if (theDispPtr == NULL) {
@@ -1537,12 +1482,12 @@ Tk_DestroyWindow(Tk_Window tkwin)
                  * Found and spliced it out, now actually do the cleanup.
                  */
 
-		TkCloseDisplay(dispPtr);
+                TkCloseDisplay(dispPtr);
             }
 #endif
-	}
+        }
     }
-    Tcl_EventuallyFree((ClientData) winPtr, TCL_DYNAMIC);
+    Tcl_EventuallyFree((ClientData)winPtr, TCL_DYNAMIC);
 }
 
 /*
@@ -1563,26 +1508,25 @@ Tk_DestroyWindow(Tk_Window tkwin)
  *--------------------------------------------------------------
  */
 
-void
-Tk_MapWindow(Tk_Window tkwin)
+void Tk_MapWindow(Tk_Window tkwin)
 {
-    TkWindow *winPtr = (TkWindow *) tkwin;
+    TkWindow *winPtr = (TkWindow *)tkwin;
     XEvent event;
 
     if (winPtr->flags & TK_MAPPED) {
-	return;
+        return;
     }
     if (winPtr->window == None) {
-	Tk_MakeWindowExist(tkwin);
+        Tk_MakeWindowExist(tkwin);
     }
     if (winPtr->flags & TK_WIN_MANAGED) {
-	/*
+        /*
 	 * Lots of special processing has to be done for top-level
 	 * windows.  Let tkWm.c handle everything itself.
 	 */
 
-	TkWmMapWindow(winPtr);
-	return;
+        TkWmMapWindow(winPtr);
+        return;
     }
     winPtr->flags |= TK_MAPPED;
     XMapWindow(winPtr->display, winPtr->window);
@@ -1617,10 +1561,9 @@ Tk_MapWindow(Tk_Window tkwin)
  *--------------------------------------------------------------
  */
 
-void
-Tk_MakeWindowExist(Tk_Window tkwin)
+void Tk_MakeWindowExist(Tk_Window tkwin)
 {
-    register TkWindow *winPtr = (TkWindow *) tkwin;
+    register TkWindow *winPtr = (TkWindow *)tkwin;
     TkWindow *winPtr2;
     Window parent;
     Tcl_HashEntry *hPtr;
@@ -1628,33 +1571,32 @@ Tk_MakeWindowExist(Tk_Window tkwin)
     int new;
 
     if (winPtr->window != None) {
-	return;
+        return;
     }
 
     if ((winPtr->parentPtr == NULL) || (winPtr->flags & TK_TOP_HIERARCHY)) {
-	parent = XRootWindow(winPtr->display, winPtr->screenNum);
+        parent = XRootWindow(winPtr->display, winPtr->screenNum);
     } else {
-	if (winPtr->parentPtr->window == None) {
-	    Tk_MakeWindowExist((Tk_Window) winPtr->parentPtr);
-	}
-	parent = winPtr->parentPtr->window;
+        if (winPtr->parentPtr->window == None) {
+            Tk_MakeWindowExist((Tk_Window)winPtr->parentPtr);
+        }
+        parent = winPtr->parentPtr->window;
     }
 
     createProc = Tk_GetClassProc(winPtr->classProcsPtr, createProc);
     if (createProc != NULL) {
-	winPtr->window = (*createProc)(tkwin, parent, winPtr->instanceData);
+        winPtr->window = (*createProc)(tkwin, parent, winPtr->instanceData);
     } else {
-	winPtr->window = TkpMakeWindow(winPtr, parent);
+        winPtr->window = TkpMakeWindow(winPtr, parent);
     }
 
-    hPtr = Tcl_CreateHashEntry(&winPtr->dispPtr->winTable,
-	    (char *) winPtr->window, &new);
+    hPtr = Tcl_CreateHashEntry(&winPtr->dispPtr->winTable, (char *)winPtr->window, &new);
     Tcl_SetHashValue(hPtr, winPtr);
     winPtr->dirtyAtts = 0;
     winPtr->dirtyChanges = 0;
 
     if (!(winPtr->flags & TK_TOP_HIERARCHY)) {
-	/*
+        /*
 	 * If any siblings higher up in the stacking order have already
 	 * been created then move this window to its rightful position
 	 * in the stacking order.
@@ -1665,29 +1607,28 @@ Tk_MakeWindowExist(Tk_Window tkwin)
 	 * by calling Tk_RestackWindow.
 	 */
 
-	for (winPtr2 = winPtr->nextPtr; winPtr2 != NULL;
-		winPtr2 = winPtr2->nextPtr) {
-	    if ((winPtr2->window != None)
-		    && !(winPtr2->flags & (TK_TOP_HIERARCHY|TK_REPARENTED))) {
-		XWindowChanges changes;
-		changes.sibling = winPtr2->window;
-		changes.stack_mode = Below;
-		XConfigureWindow(winPtr->display, winPtr->window,
-			CWSibling|CWStackMode, &changes);
-		break;
-	    }
-	}
+        for (winPtr2 = winPtr->nextPtr; winPtr2 != NULL; winPtr2 = winPtr2->nextPtr) {
+            if ((winPtr2->window != None) &&
+                !(winPtr2->flags & (TK_TOP_HIERARCHY | TK_REPARENTED))) {
+                XWindowChanges changes;
+                changes.sibling = winPtr2->window;
+                changes.stack_mode = Below;
+                XConfigureWindow(winPtr->display, winPtr->window, CWSibling | CWStackMode,
+                                 &changes);
+                break;
+            }
+        }
 
-	/*
+        /*
 	 * If this window has a different colormap than its parent, add
 	 * the window to the WM_COLORMAP_WINDOWS property for its top-level.
 	 */
 
-	if ((winPtr->parentPtr != NULL) &&
-		(winPtr->atts.colormap != winPtr->parentPtr->atts.colormap)) {
-	    TkWmAddToColormapWindows(winPtr);
-	    winPtr->flags |= TK_WM_COLORMAP_WINDOW;
-	}
+        if ((winPtr->parentPtr != NULL) &&
+            (winPtr->atts.colormap != winPtr->parentPtr->atts.colormap)) {
+            TkWmAddToColormapWindows(winPtr);
+            winPtr->flags |= TK_WM_COLORMAP_WINDOW;
+        }
     }
 
     /*
@@ -1697,10 +1638,9 @@ Tk_MakeWindowExist(Tk_Window tkwin)
      * from Tk_DestroyWindow under some conditions).
      */
 
-    if ((winPtr->flags & TK_NEED_CONFIG_NOTIFY)
-	    && !(winPtr->flags & TK_ALREADY_DEAD)) {
-	winPtr->flags &= ~TK_NEED_CONFIG_NOTIFY;
-	TkDoConfigureNotify(winPtr);
+    if ((winPtr->flags & TK_NEED_CONFIG_NOTIFY) && !(winPtr->flags & TK_ALREADY_DEAD)) {
+        winPtr->flags &= ~TK_NEED_CONFIG_NOTIFY;
+        TkDoConfigureNotify(winPtr);
     }
 }
 
@@ -1725,302 +1665,277 @@ Tk_MakeWindowExist(Tk_Window tkwin)
  *--------------------------------------------------------------
  */
 
-void
-Tk_UnmapWindow(Tk_Window tkwin)
+void Tk_UnmapWindow(Tk_Window tkwin)
 {
-    register TkWindow *winPtr = (TkWindow *) tkwin;
+    register TkWindow *winPtr = (TkWindow *)tkwin;
 
     if (!(winPtr->flags & TK_MAPPED) || (winPtr->flags & TK_ALREADY_DEAD)) {
-	return;
+        return;
     }
     if (winPtr->flags & TK_WIN_MANAGED) {
-	/*
+        /*
 	 * Special processing has to be done for top-level windows.  Let
 	 * tkWm.c handle everything itself.
 	 */
 
-	TkWmUnmapWindow(winPtr);
-	return;
+        TkWmUnmapWindow(winPtr);
+        return;
     }
     winPtr->flags &= ~TK_MAPPED;
     XUnmapWindow(winPtr->display, winPtr->window);
     if (!(winPtr->flags & TK_TOP_HIERARCHY)) {
-	XEvent event;
+        XEvent event;
 
-	event.type = UnmapNotify;
-	event.xunmap.serial = LastKnownRequestProcessed(winPtr->display);
-	event.xunmap.send_event = False;
-	event.xunmap.display = winPtr->display;
-	event.xunmap.event = winPtr->window;
-	event.xunmap.window = winPtr->window;
-	event.xunmap.from_configure = False;
-	Tk_HandleEvent(&event);
+        event.type = UnmapNotify;
+        event.xunmap.serial = LastKnownRequestProcessed(winPtr->display);
+        event.xunmap.send_event = False;
+        event.xunmap.display = winPtr->display;
+        event.xunmap.event = winPtr->window;
+        event.xunmap.window = winPtr->window;
+        event.xunmap.from_configure = False;
+        Tk_HandleEvent(&event);
     }
 }
 
-void
-Tk_ConfigureWindow(Tk_Window tkwin, unsigned int valueMask, XWindowChanges * valuePtr)
+void Tk_ConfigureWindow(Tk_Window tkwin, unsigned int valueMask, XWindowChanges *valuePtr)
 {
-    register TkWindow *winPtr = (TkWindow *) tkwin;
+    register TkWindow *winPtr = (TkWindow *)tkwin;
 
     if (valueMask & CWX) {
-	winPtr->changes.x = valuePtr->x;
+        winPtr->changes.x = valuePtr->x;
     }
     if (valueMask & CWY) {
-	winPtr->changes.y = valuePtr->y;
+        winPtr->changes.y = valuePtr->y;
     }
     if (valueMask & CWWidth) {
-	winPtr->changes.width = valuePtr->width;
+        winPtr->changes.width = valuePtr->width;
     }
     if (valueMask & CWHeight) {
-	winPtr->changes.height = valuePtr->height;
+        winPtr->changes.height = valuePtr->height;
     }
     if (valueMask & CWBorderWidth) {
-	winPtr->changes.border_width = valuePtr->border_width;
+        winPtr->changes.border_width = valuePtr->border_width;
     }
-    if (valueMask & (CWSibling|CWStackMode)) {
-	panic("Can't set sibling or stack mode from Tk_ConfigureWindow.");
+    if (valueMask & (CWSibling | CWStackMode)) {
+        panic("Can't set sibling or stack mode from Tk_ConfigureWindow.");
     }
 
     if (winPtr->window != None) {
-	XConfigureWindow(winPtr->display, winPtr->window,
-		valueMask, valuePtr);
+        XConfigureWindow(winPtr->display, winPtr->window, valueMask, valuePtr);
         TkDoConfigureNotify(winPtr);
     } else {
-	winPtr->dirtyChanges |= valueMask;
-	winPtr->flags |= TK_NEED_CONFIG_NOTIFY;
+        winPtr->dirtyChanges |= valueMask;
+        winPtr->flags |= TK_NEED_CONFIG_NOTIFY;
     }
 }
 
-void
-Tk_MoveWindow(Tk_Window tkwin, int x, int y)
+void Tk_MoveWindow(Tk_Window tkwin, int x, int y)
 {
-    register TkWindow *winPtr = (TkWindow *) tkwin;
+    register TkWindow *winPtr = (TkWindow *)tkwin;
 
     winPtr->changes.x = x;
     winPtr->changes.y = y;
     if (winPtr->window != None) {
-	XMoveWindow(winPtr->display, winPtr->window, x, y);
+        XMoveWindow(winPtr->display, winPtr->window, x, y);
         TkDoConfigureNotify(winPtr);
     } else {
-	winPtr->dirtyChanges |= CWX|CWY;
-	winPtr->flags |= TK_NEED_CONFIG_NOTIFY;
+        winPtr->dirtyChanges |= CWX | CWY;
+        winPtr->flags |= TK_NEED_CONFIG_NOTIFY;
     }
 }
 
-void
-Tk_ResizeWindow(Tk_Window tkwin, int width, int height)
+void Tk_ResizeWindow(Tk_Window tkwin, int width, int height)
 {
-    register TkWindow *winPtr = (TkWindow *) tkwin;
+    register TkWindow *winPtr = (TkWindow *)tkwin;
 
-    winPtr->changes.width = (unsigned) width;
-    winPtr->changes.height = (unsigned) height;
+    winPtr->changes.width = (unsigned)width;
+    winPtr->changes.height = (unsigned)height;
     if (winPtr->window != None) {
-	XResizeWindow(winPtr->display, winPtr->window, (unsigned) width,
-		(unsigned) height);
+        XResizeWindow(winPtr->display, winPtr->window, (unsigned)width, (unsigned)height);
         TkDoConfigureNotify(winPtr);
     } else {
-	winPtr->dirtyChanges |= CWWidth|CWHeight;
-	winPtr->flags |= TK_NEED_CONFIG_NOTIFY;
+        winPtr->dirtyChanges |= CWWidth | CWHeight;
+        winPtr->flags |= TK_NEED_CONFIG_NOTIFY;
     }
 }
 
-void
-Tk_MoveResizeWindow(Tk_Window tkwin, int x, int y, int width, int height)
+void Tk_MoveResizeWindow(Tk_Window tkwin, int x, int y, int width, int height)
 {
-    register TkWindow *winPtr = (TkWindow *) tkwin;
+    register TkWindow *winPtr = (TkWindow *)tkwin;
 
     winPtr->changes.x = x;
     winPtr->changes.y = y;
-    winPtr->changes.width = (unsigned) width;
-    winPtr->changes.height = (unsigned) height;
+    winPtr->changes.width = (unsigned)width;
+    winPtr->changes.height = (unsigned)height;
     if (winPtr->window != None) {
-	XMoveResizeWindow(winPtr->display, winPtr->window, x, y,
-		(unsigned) width, (unsigned) height);
+        XMoveResizeWindow(winPtr->display, winPtr->window, x, y, (unsigned)width, (unsigned)height);
         TkDoConfigureNotify(winPtr);
     } else {
-	winPtr->dirtyChanges |= CWX|CWY|CWWidth|CWHeight;
-	winPtr->flags |= TK_NEED_CONFIG_NOTIFY;
+        winPtr->dirtyChanges |= CWX | CWY | CWWidth | CWHeight;
+        winPtr->flags |= TK_NEED_CONFIG_NOTIFY;
     }
 }
 
-void
-Tk_SetWindowBorderWidth(Tk_Window tkwin, int width)
+void Tk_SetWindowBorderWidth(Tk_Window tkwin, int width)
 {
-    register TkWindow *winPtr = (TkWindow *) tkwin;
+    register TkWindow *winPtr = (TkWindow *)tkwin;
 
     winPtr->changes.border_width = width;
     if (winPtr->window != None) {
-	XSetWindowBorderWidth(winPtr->display, winPtr->window,
-		(unsigned) width);
+        XSetWindowBorderWidth(winPtr->display, winPtr->window, (unsigned)width);
         TkDoConfigureNotify(winPtr);
     } else {
-	winPtr->dirtyChanges |= CWBorderWidth;
-	winPtr->flags |= TK_NEED_CONFIG_NOTIFY;
+        winPtr->dirtyChanges |= CWBorderWidth;
+        winPtr->flags |= TK_NEED_CONFIG_NOTIFY;
     }
 }
 
-void
-Tk_ChangeWindowAttributes(Tk_Window tkwin, unsigned long valueMask, register XSetWindowAttributes * attsPtr)
+void Tk_ChangeWindowAttributes(Tk_Window tkwin, unsigned long valueMask,
+                               register XSetWindowAttributes *attsPtr)
 {
-    register TkWindow *winPtr = (TkWindow *) tkwin;
+    register TkWindow *winPtr = (TkWindow *)tkwin;
 
     if (valueMask & CWBackPixmap) {
-	winPtr->atts.background_pixmap = attsPtr->background_pixmap;
+        winPtr->atts.background_pixmap = attsPtr->background_pixmap;
     }
     if (valueMask & CWBackPixel) {
-	winPtr->atts.background_pixel = attsPtr->background_pixel;
+        winPtr->atts.background_pixel = attsPtr->background_pixel;
     }
     if (valueMask & CWBorderPixmap) {
-	winPtr->atts.border_pixmap = attsPtr->border_pixmap;
+        winPtr->atts.border_pixmap = attsPtr->border_pixmap;
     }
     if (valueMask & CWBorderPixel) {
-	winPtr->atts.border_pixel = attsPtr->border_pixel;
+        winPtr->atts.border_pixel = attsPtr->border_pixel;
     }
     if (valueMask & CWBitGravity) {
-	winPtr->atts.bit_gravity = attsPtr->bit_gravity;
+        winPtr->atts.bit_gravity = attsPtr->bit_gravity;
     }
     if (valueMask & CWWinGravity) {
-	winPtr->atts.win_gravity = attsPtr->win_gravity;
+        winPtr->atts.win_gravity = attsPtr->win_gravity;
     }
     if (valueMask & CWBackingStore) {
-	winPtr->atts.backing_store = attsPtr->backing_store;
+        winPtr->atts.backing_store = attsPtr->backing_store;
     }
     if (valueMask & CWBackingPlanes) {
-	winPtr->atts.backing_planes = attsPtr->backing_planes;
+        winPtr->atts.backing_planes = attsPtr->backing_planes;
     }
     if (valueMask & CWBackingPixel) {
-	winPtr->atts.backing_pixel = attsPtr->backing_pixel;
+        winPtr->atts.backing_pixel = attsPtr->backing_pixel;
     }
     if (valueMask & CWOverrideRedirect) {
-	winPtr->atts.override_redirect = attsPtr->override_redirect;
+        winPtr->atts.override_redirect = attsPtr->override_redirect;
     }
     if (valueMask & CWSaveUnder) {
-	winPtr->atts.save_under = attsPtr->save_under;
+        winPtr->atts.save_under = attsPtr->save_under;
     }
     if (valueMask & CWEventMask) {
-	winPtr->atts.event_mask = attsPtr->event_mask;
+        winPtr->atts.event_mask = attsPtr->event_mask;
     }
     if (valueMask & CWDontPropagate) {
-	winPtr->atts.do_not_propagate_mask
-		= attsPtr->do_not_propagate_mask;
+        winPtr->atts.do_not_propagate_mask = attsPtr->do_not_propagate_mask;
     }
     if (valueMask & CWColormap) {
-	winPtr->atts.colormap = attsPtr->colormap;
+        winPtr->atts.colormap = attsPtr->colormap;
     }
     if (valueMask & CWCursor) {
-	winPtr->atts.cursor = attsPtr->cursor;
+        winPtr->atts.cursor = attsPtr->cursor;
     }
 
     if (winPtr->window != None) {
-	XChangeWindowAttributes(winPtr->display, winPtr->window,
-		valueMask, attsPtr);
+        XChangeWindowAttributes(winPtr->display, winPtr->window, valueMask, attsPtr);
     } else {
-	winPtr->dirtyAtts |= valueMask;
+        winPtr->dirtyAtts |= valueMask;
     }
 }
 
-void
-Tk_SetWindowBackground(Tk_Window tkwin, unsigned long pixel)
+void Tk_SetWindowBackground(Tk_Window tkwin, unsigned long pixel)
 {
-    register TkWindow *winPtr = (TkWindow *) tkwin;
+    register TkWindow *winPtr = (TkWindow *)tkwin;
 
     winPtr->atts.background_pixel = pixel;
 
     if (winPtr->window != None) {
-	XSetWindowBackground(winPtr->display, winPtr->window, pixel);
+        XSetWindowBackground(winPtr->display, winPtr->window, pixel);
     } else {
-	winPtr->dirtyAtts = (winPtr->dirtyAtts & (unsigned) ~CWBackPixmap)
-		| CWBackPixel;
+        winPtr->dirtyAtts = (winPtr->dirtyAtts & (unsigned)~CWBackPixmap) | CWBackPixel;
     }
 }
 
-void
-Tk_SetWindowBackgroundPixmap(Tk_Window tkwin, Pixmap pixmap)
+void Tk_SetWindowBackgroundPixmap(Tk_Window tkwin, Pixmap pixmap)
 {
-    register TkWindow *winPtr = (TkWindow *) tkwin;
+    register TkWindow *winPtr = (TkWindow *)tkwin;
 
     winPtr->atts.background_pixmap = pixmap;
 
     if (winPtr->window != None) {
-	XSetWindowBackgroundPixmap(winPtr->display,
-		winPtr->window, pixmap);
+        XSetWindowBackgroundPixmap(winPtr->display, winPtr->window, pixmap);
     } else {
-	winPtr->dirtyAtts = (winPtr->dirtyAtts & (unsigned) ~CWBackPixel)
-		| CWBackPixmap;
+        winPtr->dirtyAtts = (winPtr->dirtyAtts & (unsigned)~CWBackPixel) | CWBackPixmap;
     }
 }
 
-void
-Tk_SetWindowBorder(Tk_Window tkwin, unsigned long pixel)
+void Tk_SetWindowBorder(Tk_Window tkwin, unsigned long pixel)
 {
-    register TkWindow *winPtr = (TkWindow *) tkwin;
+    register TkWindow *winPtr = (TkWindow *)tkwin;
 
     winPtr->atts.border_pixel = pixel;
 
     if (winPtr->window != None) {
-	XSetWindowBorder(winPtr->display, winPtr->window, pixel);
+        XSetWindowBorder(winPtr->display, winPtr->window, pixel);
     } else {
-	winPtr->dirtyAtts = (winPtr->dirtyAtts & (unsigned) ~CWBorderPixmap)
-		| CWBorderPixel;
+        winPtr->dirtyAtts = (winPtr->dirtyAtts & (unsigned)~CWBorderPixmap) | CWBorderPixel;
     }
 }
 
-void
-Tk_SetWindowBorderPixmap(Tk_Window tkwin, Pixmap pixmap)
+void Tk_SetWindowBorderPixmap(Tk_Window tkwin, Pixmap pixmap)
 {
-    register TkWindow *winPtr = (TkWindow *) tkwin;
+    register TkWindow *winPtr = (TkWindow *)tkwin;
 
     winPtr->atts.border_pixmap = pixmap;
 
     if (winPtr->window != None) {
-	XSetWindowBorderPixmap(winPtr->display,
-		winPtr->window, pixmap);
+        XSetWindowBorderPixmap(winPtr->display, winPtr->window, pixmap);
     } else {
-	winPtr->dirtyAtts = (winPtr->dirtyAtts & (unsigned) ~CWBorderPixel)
-		| CWBorderPixmap;
+        winPtr->dirtyAtts = (winPtr->dirtyAtts & (unsigned)~CWBorderPixel) | CWBorderPixmap;
     }
 }
 
-void
-Tk_DefineCursor(Tk_Window tkwin, Tk_Cursor cursor)
+void Tk_DefineCursor(Tk_Window tkwin, Tk_Cursor cursor)
 {
-    register TkWindow *winPtr = (TkWindow *) tkwin;
+    register TkWindow *winPtr = (TkWindow *)tkwin;
 
 #if defined(MAC_TCL) || defined(MAC_OSX_TK)
-    winPtr->atts.cursor = (XCursor) cursor;
+    winPtr->atts.cursor = (XCursor)cursor;
 #else
-    winPtr->atts.cursor = (Cursor) cursor;
+    winPtr->atts.cursor = (Cursor)cursor;
 #endif
 
     if (winPtr->window != None) {
-	XDefineCursor(winPtr->display, winPtr->window, winPtr->atts.cursor);
+        XDefineCursor(winPtr->display, winPtr->window, winPtr->atts.cursor);
     } else {
-	winPtr->dirtyAtts = winPtr->dirtyAtts | CWCursor;
+        winPtr->dirtyAtts = winPtr->dirtyAtts | CWCursor;
     }
 }
 
-void
-Tk_UndefineCursor(Tk_Window tkwin)
+void Tk_UndefineCursor(Tk_Window tkwin)
 {
     Tk_DefineCursor(tkwin, None);
 }
 
-void
-Tk_SetWindowColormap(Tk_Window tkwin, Colormap colormap)
+void Tk_SetWindowColormap(Tk_Window tkwin, Colormap colormap)
 {
-    register TkWindow *winPtr = (TkWindow *) tkwin;
+    register TkWindow *winPtr = (TkWindow *)tkwin;
 
     winPtr->atts.colormap = colormap;
 
     if (winPtr->window != None) {
-	XSetWindowColormap(winPtr->display, winPtr->window, colormap);
-	if (!(winPtr->flags & TK_WIN_MANAGED)) {
-	    TkWmAddToColormapWindows(winPtr);
-	    winPtr->flags |= TK_WM_COLORMAP_WINDOW;
-	}
+        XSetWindowColormap(winPtr->display, winPtr->window, colormap);
+        if (!(winPtr->flags & TK_WIN_MANAGED)) {
+            TkWmAddToColormapWindows(winPtr);
+            winPtr->flags |= TK_WM_COLORMAP_WINDOW;
+        }
     } else {
-	winPtr->dirtyAtts |= CWColormap;
+        winPtr->dirtyAtts |= CWColormap;
     }
 }
 
@@ -2044,14 +1959,13 @@ Tk_SetWindowColormap(Tk_Window tkwin, Colormap colormap)
  *----------------------------------------------------------------------
  */
 
-int
-Tk_SetWindowVisual(Tk_Window tkwin, Visual * visual, int depth, Colormap colormap)
+int Tk_SetWindowVisual(Tk_Window tkwin, Visual *visual, int depth, Colormap colormap)
 {
-    register TkWindow *winPtr = (TkWindow *) tkwin;
+    register TkWindow *winPtr = (TkWindow *)tkwin;
 
-    if( winPtr->window != None ){
-	/* Too late! */
-	return 0;
+    if (winPtr->window != None) {
+        /* Too late! */
+        return 0;
     }
 
     winPtr->visual = visual;
@@ -2066,7 +1980,7 @@ Tk_SetWindowVisual(Tk_Window tkwin, Visual * visual, int depth, Colormap colorma
      */
 
     if (!(winPtr->dirtyAtts & CWBorderPixmap)) {
-	winPtr->dirtyAtts |= CWBorderPixel;
+        winPtr->dirtyAtts |= CWBorderPixel;
     }
     return 1;
 }
@@ -2088,8 +2002,7 @@ Tk_SetWindowVisual(Tk_Window tkwin, Visual * visual, int depth, Colormap colorma
  *----------------------------------------------------------------------
  */
 
-void
-TkDoConfigureNotify(register TkWindow * winPtr)
+void TkDoConfigureNotify(register TkWindow *winPtr)
 {
     XEvent event;
 
@@ -2105,9 +2018,9 @@ TkDoConfigureNotify(register TkWindow * winPtr)
     event.xconfigure.height = winPtr->changes.height;
     event.xconfigure.border_width = winPtr->changes.border_width;
     if (winPtr->changes.stack_mode == Above) {
-	event.xconfigure.above = winPtr->changes.sibling;
+        event.xconfigure.above = winPtr->changes.sibling;
     } else {
-	event.xconfigure.above = None;
+        event.xconfigure.above = None;
     }
     event.xconfigure.override_redirect = winPtr->atts.override_redirect;
     Tk_HandleEvent(&event);
@@ -2130,14 +2043,13 @@ TkDoConfigureNotify(register TkWindow * winPtr)
  *----------------------------------------------------------------------
  */
 
-void
-Tk_SetClass(Tk_Window tkwin, CONST char * className)
+void Tk_SetClass(Tk_Window tkwin, CONST char *className)
 {
-    register TkWindow *winPtr = (TkWindow *) tkwin;
+    register TkWindow *winPtr = (TkWindow *)tkwin;
 
     winPtr->classUid = Tk_GetUid(className);
     if (winPtr->flags & TK_WIN_MANAGED) {
-	TkWmSetClass(winPtr);
+        TkWmSetClass(winPtr);
     }
     TkOptionClassChanged(winPtr);
 }
@@ -2160,10 +2072,9 @@ Tk_SetClass(Tk_Window tkwin, CONST char * className)
  *----------------------------------------------------------------------
  */
 
-void
-Tk_SetClassProcs(Tk_Window tkwin, Tk_ClassProcs * procs, ClientData instanceData)
+void Tk_SetClassProcs(Tk_Window tkwin, Tk_ClassProcs *procs, ClientData instanceData)
 {
-    register TkWindow *winPtr = (TkWindow *) tkwin;
+    register TkWindow *winPtr = (TkWindow *)tkwin;
 
     winPtr->classProcsPtr = procs;
     winPtr->instanceData = instanceData;
@@ -2189,28 +2100,25 @@ Tk_SetClassProcs(Tk_Window tkwin, Tk_ClassProcs * procs, ClientData instanceData
  *----------------------------------------------------------------------
  */
 
-Tk_Window
-Tk_NameToWindow(Tcl_Interp * interp, CONST char * pathName, Tk_Window tkwin)
+Tk_Window Tk_NameToWindow(Tcl_Interp *interp, CONST char *pathName, Tk_Window tkwin)
 {
     Tcl_HashEntry *hPtr;
 
     if (tkwin == NULL) {
-	/*
+        /*
 	 * Either we're not really in Tk, or the main window was destroyed and
 	 * we're on our way out of the application
 	 */
-	Tcl_AppendResult(interp, "NULL main window", (char *)NULL);
-	return NULL;
+        Tcl_AppendResult(interp, "NULL main window", (char *)NULL);
+        return NULL;
     }
 
-    hPtr = Tcl_FindHashEntry(&((TkWindow *) tkwin)->mainPtr->nameTable,
-	    pathName);
+    hPtr = Tcl_FindHashEntry(&((TkWindow *)tkwin)->mainPtr->nameTable, pathName);
     if (hPtr == NULL) {
-	Tcl_AppendResult(interp, "bad window path name \"",
-		pathName, "\"", (char *) NULL);
-	return NULL;
+        Tcl_AppendResult(interp, "bad window path name \"", pathName, "\"", (char *)NULL);
+        return NULL;
     }
-    return (Tk_Window) Tcl_GetHashValue(hPtr);
+    return (Tk_Window)Tcl_GetHashValue(hPtr);
 }
 
 /*
@@ -2233,26 +2141,25 @@ Tk_NameToWindow(Tcl_Interp * interp, CONST char * pathName, Tk_Window tkwin)
  *----------------------------------------------------------------------
  */
 
-Tk_Window
-Tk_IdToWindow(Display * display, Window window)
+Tk_Window Tk_IdToWindow(Display *display, Window window)
 {
     TkDisplay *dispPtr;
     Tcl_HashEntry *hPtr;
 
-    for (dispPtr = TkGetDisplayList(); ; dispPtr = dispPtr->nextPtr) {
-	if (dispPtr == NULL) {
-	    return NULL;
-	}
-	if (dispPtr->display == display) {
-	    break;
-	}
+    for (dispPtr = TkGetDisplayList();; dispPtr = dispPtr->nextPtr) {
+        if (dispPtr == NULL) {
+            return NULL;
+        }
+        if (dispPtr->display == display) {
+            break;
+        }
     }
 
-    hPtr = Tcl_FindHashEntry(&dispPtr->winTable, (char *) window);
+    hPtr = Tcl_FindHashEntry(&dispPtr->winTable, (char *)window);
     if (hPtr == NULL) {
-	return NULL;
+        return NULL;
     }
-    return (Tk_Window) Tcl_GetHashValue(hPtr);
+    return (Tk_Window)Tcl_GetHashValue(hPtr);
 }
 
 /*
@@ -2272,10 +2179,9 @@ Tk_IdToWindow(Display * display, Window window)
  *----------------------------------------------------------------------
  */
 
-CONST char *
-Tk_DisplayName(Tk_Window tkwin)
+CONST char *Tk_DisplayName(Tk_Window tkwin)
 {
-    return ((TkWindow *) tkwin)->dispPtr->name;
+    return ((TkWindow *)tkwin)->dispPtr->name;
 }
 
 /*
@@ -2295,31 +2201,30 @@ Tk_DisplayName(Tk_Window tkwin)
  *----------------------------------------------------------------------
  */
 
-static void
-UnlinkWindow(TkWindow * winPtr)
+static void UnlinkWindow(TkWindow *winPtr)
 {
     TkWindow *prevPtr;
 
     if (winPtr->parentPtr == NULL) {
-	return;
+        return;
     }
     prevPtr = winPtr->parentPtr->childList;
     if (prevPtr == winPtr) {
-	winPtr->parentPtr->childList = winPtr->nextPtr;
-	if (winPtr->nextPtr == NULL) {
-	    winPtr->parentPtr->lastChildPtr = NULL;
-	}
+        winPtr->parentPtr->childList = winPtr->nextPtr;
+        if (winPtr->nextPtr == NULL) {
+            winPtr->parentPtr->lastChildPtr = NULL;
+        }
     } else {
-	while (prevPtr->nextPtr != winPtr) {
-	    prevPtr = prevPtr->nextPtr;
-	    if (prevPtr == NULL) {
-		panic("UnlinkWindow couldn't find child in parent");
-	    }
-	}
-	prevPtr->nextPtr = winPtr->nextPtr;
-	if (winPtr->nextPtr == NULL) {
-	    winPtr->parentPtr->lastChildPtr = prevPtr;
-	}
+        while (prevPtr->nextPtr != winPtr) {
+            prevPtr = prevPtr->nextPtr;
+            if (prevPtr == NULL) {
+                panic("UnlinkWindow couldn't find child in parent");
+            }
+        }
+        prevPtr->nextPtr = winPtr->nextPtr;
+        if (winPtr->nextPtr == NULL) {
+            winPtr->parentPtr->lastChildPtr = prevPtr;
+        }
     }
 }
 
@@ -2341,11 +2246,10 @@ UnlinkWindow(TkWindow * winPtr)
  *----------------------------------------------------------------------
  */
 
-int
-Tk_RestackWindow(Tk_Window tkwin, int aboveBelow, Tk_Window other)
+int Tk_RestackWindow(Tk_Window tkwin, int aboveBelow, Tk_Window other)
 {
-    TkWindow *winPtr = (TkWindow *) tkwin;
-    TkWindow *otherPtr = (TkWindow *) other;
+    TkWindow *winPtr = (TkWindow *)tkwin;
+    TkWindow *otherPtr = (TkWindow *)other;
 
     /*
      * Special case:  if winPtr is a top-level window then just find
@@ -2354,11 +2258,11 @@ Tk_RestackWindow(Tk_Window tkwin, int aboveBelow, Tk_Window other)
      */
 
     if (winPtr->flags & TK_WIN_MANAGED) {
-	while ((otherPtr != NULL) && !(otherPtr->flags & TK_TOP_HIERARCHY)) {
-	    otherPtr = otherPtr->parentPtr;
-	}
-	TkWmRestackToplevel(winPtr, aboveBelow, otherPtr);
-	return TCL_OK;
+        while ((otherPtr != NULL) && !(otherPtr->flags & TK_TOP_HIERARCHY)) {
+            otherPtr = otherPtr->parentPtr;
+        }
+        TkWmRestackToplevel(winPtr, aboveBelow, otherPtr);
+        return TCL_OK;
     }
 
     /*
@@ -2366,28 +2270,28 @@ Tk_RestackWindow(Tk_Window tkwin, int aboveBelow, Tk_Window other)
      */
 
     if (winPtr->parentPtr == NULL) {
-	/*
+        /*
 	 * Window is going to be deleted shortly;  don't do anything.
 	 */
 
-	return TCL_OK;
+        return TCL_OK;
     }
     if (otherPtr == NULL) {
-	if (aboveBelow == Above) {
-	    otherPtr = winPtr->parentPtr->lastChildPtr;
-	} else {
-	    otherPtr = winPtr->parentPtr->childList;
-	}
+        if (aboveBelow == Above) {
+            otherPtr = winPtr->parentPtr->lastChildPtr;
+        } else {
+            otherPtr = winPtr->parentPtr->childList;
+        }
     } else {
-	while (winPtr->parentPtr != otherPtr->parentPtr) {
-	    if ((otherPtr == NULL) || (otherPtr->flags & TK_TOP_HIERARCHY)) {
-		return TCL_ERROR;
-	    }
-	    otherPtr = otherPtr->parentPtr;
-	}
+        while (winPtr->parentPtr != otherPtr->parentPtr) {
+            if ((otherPtr == NULL) || (otherPtr->flags & TK_TOP_HIERARCHY)) {
+                return TCL_ERROR;
+            }
+            otherPtr = otherPtr->parentPtr;
+        }
     }
     if (otherPtr == winPtr) {
-	return TCL_OK;
+        return TCL_OK;
     }
 
     /*
@@ -2396,24 +2300,24 @@ Tk_RestackWindow(Tk_Window tkwin, int aboveBelow, Tk_Window other)
 
     UnlinkWindow(winPtr);
     if (aboveBelow == Above) {
-	winPtr->nextPtr = otherPtr->nextPtr;
-	if (winPtr->nextPtr == NULL) {
-	    winPtr->parentPtr->lastChildPtr = winPtr;
-	}
-	otherPtr->nextPtr = winPtr;
+        winPtr->nextPtr = otherPtr->nextPtr;
+        if (winPtr->nextPtr == NULL) {
+            winPtr->parentPtr->lastChildPtr = winPtr;
+        }
+        otherPtr->nextPtr = winPtr;
     } else {
-	TkWindow *prevPtr;
+        TkWindow *prevPtr;
 
-	prevPtr = winPtr->parentPtr->childList;
-	if (prevPtr == otherPtr) {
-	    winPtr->parentPtr->childList = winPtr;
-	} else {
-	    while (prevPtr->nextPtr != otherPtr) {
-		prevPtr = prevPtr->nextPtr;
-	    }
-	    prevPtr->nextPtr = winPtr;
-	}
-	winPtr->nextPtr = otherPtr;
+        prevPtr = winPtr->parentPtr->childList;
+        if (prevPtr == otherPtr) {
+            winPtr->parentPtr->childList = winPtr;
+        } else {
+            while (prevPtr->nextPtr != otherPtr) {
+                prevPtr = prevPtr->nextPtr;
+            }
+            prevPtr->nextPtr = winPtr;
+        }
+        winPtr->nextPtr = otherPtr;
     }
 
     /*
@@ -2424,22 +2328,21 @@ Tk_RestackWindow(Tk_Window tkwin, int aboveBelow, Tk_Window other)
      */
 
     if (winPtr->window != None) {
-	XWindowChanges changes;
-	unsigned int mask;
+        XWindowChanges changes;
+        unsigned int mask;
 
-	mask = CWStackMode;
-	changes.stack_mode = Above;
-	for (otherPtr = winPtr->nextPtr; otherPtr != NULL;
-		otherPtr = otherPtr->nextPtr) {
-	    if ((otherPtr->window != None)
-		    && !(otherPtr->flags & (TK_TOP_HIERARCHY|TK_REPARENTED))){
-		changes.sibling = otherPtr->window;
-		changes.stack_mode = Below;
-		mask = CWStackMode|CWSibling;
-		break;
-	    }
-	}
-	XConfigureWindow(winPtr->display, winPtr->window, mask, &changes);
+        mask = CWStackMode;
+        changes.stack_mode = Above;
+        for (otherPtr = winPtr->nextPtr; otherPtr != NULL; otherPtr = otherPtr->nextPtr) {
+            if ((otherPtr->window != None) &&
+                !(otherPtr->flags & (TK_TOP_HIERARCHY | TK_REPARENTED))) {
+                changes.sibling = otherPtr->window;
+                changes.stack_mode = Below;
+                mask = CWStackMode | CWSibling;
+                break;
+            }
+        }
+        XConfigureWindow(winPtr->display, winPtr->window, mask, &changes);
     }
     return TCL_OK;
 }
@@ -2549,10 +2452,9 @@ Tk_MainWindow(Tcl_Interp * interp)
  *----------------------------------------------------------------------
  */
 
-int
-Tk_StrictMotif(Tk_Window tkwin)
+int Tk_StrictMotif(Tk_Window tkwin)
 {
-    return ((TkWindow *) tkwin)->mainPtr->strictMotif;
+    return ((TkWindow *)tkwin)->mainPtr->strictMotif;
 }
 
 /*
@@ -2572,19 +2474,17 @@ Tk_StrictMotif(Tk_Window tkwin)
  *----------------------------------------------------------------------
  */
 
-int
-Tk_GetNumMainWindows()
+int Tk_GetNumMainWindows()
 {
     ThreadSpecificData *tsdPtr;
 
 #ifdef USE_TCL_STUBS
     if (tclStubsPtr == NULL) {
-	return 0;
+        return 0;
     }
 #endif
 
-    tsdPtr = (ThreadSpecificData *)
-	Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    tsdPtr = (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
 
     return tsdPtr->numMainWindows;
 }
@@ -2609,13 +2509,12 @@ Tk_GetNumMainWindows()
  *----------------------------------------------------------------------
  */
 
-static void
-DeleteWindowsExitProc(ClientData clientData)
+static void DeleteWindowsExitProc(ClientData clientData)
 {
     TkDisplay *dispPtr, *nextPtr;
     Tcl_Interp *interp;
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-            Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
 
     /*
      * Finish destroying any windows that are in a
@@ -2629,11 +2528,11 @@ DeleteWindowsExitProc(ClientData clientData)
 
     while (tsdPtr->halfdeadWindowList != NULL) {
         interp = tsdPtr->halfdeadWindowList->winPtr->mainPtr->interp;
-        Tcl_Preserve((ClientData) interp);
+        Tcl_Preserve((ClientData)interp);
         tsdPtr->halfdeadWindowList->flags |= HD_CLEANUP;
         tsdPtr->halfdeadWindowList->winPtr->flags &= ~TK_ALREADY_DEAD;
-        Tk_DestroyWindow((Tk_Window) tsdPtr->halfdeadWindowList->winPtr);
-        Tcl_Release((ClientData) interp);
+        Tk_DestroyWindow((Tk_Window)tsdPtr->halfdeadWindowList->winPtr);
+        Tcl_Release((ClientData)interp);
     }
 
     /*
@@ -2642,9 +2541,9 @@ DeleteWindowsExitProc(ClientData clientData)
 
     while (tsdPtr->mainWindowList != NULL) {
         interp = tsdPtr->mainWindowList->interp;
-        Tcl_Preserve((ClientData) interp);
-        Tk_DestroyWindow((Tk_Window) tsdPtr->mainWindowList->winPtr);
-        Tcl_Release((ClientData) interp);
+        Tcl_Preserve((ClientData)interp);
+        Tk_DestroyWindow((Tk_Window)tsdPtr->mainWindowList->winPtr);
+        Tcl_Release((ClientData)interp);
     }
 
     /*
@@ -2654,9 +2553,7 @@ DeleteWindowsExitProc(ClientData clientData)
      * as well as the old ones.
      */
 
-    for (dispPtr = tsdPtr->displayList;
-         dispPtr != NULL;
-         dispPtr = tsdPtr->displayList) {
+    for (dispPtr = tsdPtr->displayList; dispPtr != NULL; dispPtr = tsdPtr->displayList) {
         /*
          * Now iterate over the current list of open displays, and first
          * set the global pointer to NULL so we will be able to notice if
@@ -2666,8 +2563,7 @@ DeleteWindowsExitProc(ClientData clientData)
          * if it needs to dispatch a message.
          */
 
-        for (tsdPtr->displayList = NULL; dispPtr != NULL;
-                dispPtr = nextPtr) {
+        for (tsdPtr->displayList = NULL; dispPtr != NULL; dispPtr = nextPtr) {
             nextPtr = dispPtr->nextPtr;
             TkCloseDisplay(dispPtr);
         }
@@ -3073,6 +2969,3 @@ Initialize(Tcl_Interp * interp)
     return code;
 }
 #endif
-
-
-

@@ -21,63 +21,50 @@
 #include "tclInt.h"
 #include "tclPort.h"
 
-
 /*
  * The strings below are used to indicate what went wrong when a
  * variable access is denied.
  */
 
-static CONST char *noSuchVar =		"no such variable";
-static CONST char *isArray =		"variable is array";
-static CONST char *needArray =		"variable isn't array";
-static CONST char *noSuchElement =	"no such element in array";
-static CONST char *danglingElement =
-				"upvar refers to element in deleted array";
-static CONST char *danglingVar =
-				"upvar refers to variable in deleted namespace";
-static CONST char *badNamespace =	"parent namespace doesn't exist";
-static CONST char *missingName =	"missing variable name";
-static CONST char *isArrayElement =	"name refers to an element in an array";
+static CONST char *noSuchVar = "no such variable";
+static CONST char *isArray = "variable is array";
+static CONST char *needArray = "variable isn't array";
+static CONST char *noSuchElement = "no such element in array";
+static CONST char *danglingElement = "upvar refers to element in deleted array";
+static CONST char *danglingVar = "upvar refers to variable in deleted namespace";
+static CONST char *badNamespace = "parent namespace doesn't exist";
+static CONST char *missingName = "missing variable name";
+static CONST char *isArrayElement = "name refers to an element in an array";
 
 /*
  * Forward references to procedures defined later in this file:
  */
 
-static int		CallVarTraces _ANSI_ARGS_((Interp *iPtr, Var *arrayPtr,
-			    Var *varPtr, CONST char *part1, CONST char *part2,
-			    int flags, CONST int leaveErrMsg));
-static void		CleanupVar _ANSI_ARGS_((Var *varPtr,
-			    Var *arrayPtr));
-static void		DeleteSearches _ANSI_ARGS_((Var *arrayVarPtr));
-static void		DeleteArray _ANSI_ARGS_((Interp *iPtr,
-			    CONST char *arrayName, Var *varPtr, int flags));
-static void		DisposeTraceResult _ANSI_ARGS_((int flags,
-			    char *result));
-static int              ObjMakeUpvar _ANSI_ARGS_((Tcl_Interp *interp,
-                            CallFrame *framePtr, Tcl_Obj *otherP1Ptr,
-                            CONST char *otherP2, CONST int otherFlags,
-		            CONST char *myName, int myFlags, int index));
-static Var *		NewVar _ANSI_ARGS_((void));
-static ArraySearch *	ParseSearchId _ANSI_ARGS_((Tcl_Interp *interp,
-			    CONST Var *varPtr, CONST char *varName,
-			    Tcl_Obj *handleObj));
-static void		VarErrMsg _ANSI_ARGS_((Tcl_Interp *interp,
-			    CONST char *part1, CONST char *part2,
-			    CONST char *operation, CONST char *reason));
-static int		SetArraySearchObj _ANSI_ARGS_((Tcl_Interp *interp,
-			    Tcl_Obj *objPtr));
-
+static int CallVarTraces _ANSI_ARGS_((Interp * iPtr, Var *arrayPtr, Var *varPtr, CONST char *part1,
+                                      CONST char *part2, int flags, CONST int leaveErrMsg));
+static void CleanupVar _ANSI_ARGS_((Var * varPtr, Var *arrayPtr));
+static void DeleteSearches _ANSI_ARGS_((Var * arrayVarPtr));
+static void DeleteArray _ANSI_ARGS_((Interp * iPtr, CONST char *arrayName, Var *varPtr, int flags));
+static void DisposeTraceResult _ANSI_ARGS_((int flags, char *result));
+static int ObjMakeUpvar _ANSI_ARGS_((Tcl_Interp * interp, CallFrame *framePtr, Tcl_Obj *otherP1Ptr,
+                                     CONST char *otherP2, CONST int otherFlags, CONST char *myName,
+                                     int myFlags, int index));
+static Var *NewVar _ANSI_ARGS_((void));
+static ArraySearch *ParseSearchId _ANSI_ARGS_((Tcl_Interp * interp, CONST Var *varPtr,
+                                               CONST char *varName, Tcl_Obj *handleObj));
+static void VarErrMsg _ANSI_ARGS_((Tcl_Interp * interp, CONST char *part1, CONST char *part2,
+                                   CONST char *operation, CONST char *reason));
+static int SetArraySearchObj _ANSI_ARGS_((Tcl_Interp * interp, Tcl_Obj *objPtr));
 
 /*
  * Functions defined in this file that may be exported in the future
  * for use by the bytecode compiler and engine or to the public interface.
  */
 
-Var *		TclLookupSimpleVar _ANSI_ARGS_((Tcl_Interp *interp,
-		    CONST char *varName, int flags, CONST int create,
-		    CONST char **errMsgPtr, int *indexPtr));
-int		TclObjUnsetVar2 _ANSI_ARGS_((Tcl_Interp *interp,
-		    Tcl_Obj *part1Ptr, CONST char *part2, int flags));
+Var *TclLookupSimpleVar _ANSI_ARGS_((Tcl_Interp * interp, CONST char *varName, int flags,
+                                     CONST int create, CONST char **errMsgPtr, int *indexPtr));
+int TclObjUnsetVar2 _ANSI_ARGS_((Tcl_Interp * interp, Tcl_Obj *part1Ptr, CONST char *part2,
+                                 int flags));
 
 static Tcl_FreeInternalRepProc FreeLocalVarName;
 static Tcl_DupInternalRepProc DupLocalVarName;
@@ -109,20 +96,13 @@ static Tcl_UpdateStringProc UpdateParsedVarName;
  *                      it is a scalar variable
  */
 
-Tcl_ObjType tclLocalVarNameType = {
-    "localVarName",
-    FreeLocalVarName, DupLocalVarName, UpdateLocalVarName, NULL
-};
+Tcl_ObjType tclLocalVarNameType = { "localVarName", FreeLocalVarName, DupLocalVarName,
+                                    UpdateLocalVarName, NULL };
 
-Tcl_ObjType tclNsVarNameType = {
-    "namespaceVarName",
-    FreeNsVarName, DupNsVarName, NULL, NULL
-};
+Tcl_ObjType tclNsVarNameType = { "namespaceVarName", FreeNsVarName, DupNsVarName, NULL, NULL };
 
-Tcl_ObjType tclParsedVarNameType = {
-    "parsedVarName",
-    FreeParsedVarName, DupParsedVarName, UpdateParsedVarName, NULL
-};
+Tcl_ObjType tclParsedVarNameType = { "parsedVarName", FreeParsedVarName, DupParsedVarName,
+                                     UpdateParsedVarName, NULL };
 
 /*
  * Type of Tcl_Objs used to speed up array searches.
@@ -135,11 +115,7 @@ Tcl_ObjType tclParsedVarNameType = {
  * the start of the variable name and not the address of the variable
  * name itself, as this can be safely copied.
  */
-Tcl_ObjType tclArraySearchType = {
-    "array search",
-    NULL, NULL, NULL, SetArraySearchObj
-};
-
+Tcl_ObjType tclArraySearchType = { "array search", NULL, NULL, NULL, SetArraySearchObj };
 
 /*
  *----------------------------------------------------------------------
@@ -179,36 +155,34 @@ Tcl_ObjType tclArraySearchType = {
  *
  *----------------------------------------------------------------------
  */
-Var *
-TclLookupVar(interp, part1, part2, flags, msg, createPart1, createPart2,
-        arrayPtrPtr)
-    Tcl_Interp *interp;		/* Interpreter to use for lookup. */
-    CONST char *part1;	        /* If part2 isn't NULL, this is the name of
+Var *TclLookupVar(interp, part1, part2, flags, msg, createPart1, createPart2, arrayPtrPtr)
+Tcl_Interp *interp; /* Interpreter to use for lookup. */
+CONST char *part1;  /* If part2 isn't NULL, this is the name of
 				 * an array. Otherwise, this
 				 * is a full variable name that could
 				 * include a parenthesized array element. */
-    CONST char *part2;		/* Name of element within array, or NULL. */
-    int flags;			/* Only TCL_GLOBAL_ONLY, TCL_NAMESPACE_ONLY,
+CONST char *part2;  /* Name of element within array, or NULL. */
+int flags;          /* Only TCL_GLOBAL_ONLY, TCL_NAMESPACE_ONLY,
 				 * and TCL_LEAVE_ERR_MSG bits matter. */
-    CONST char *msg;			/* Verb to use in error messages, e.g.
+CONST char *msg;    /* Verb to use in error messages, e.g.
 				 * "read" or "set". Only needed if
 				 * TCL_LEAVE_ERR_MSG is set in flags. */
-    int createPart1;		/* If 1, create hash table entry for part 1
+int createPart1;    /* If 1, create hash table entry for part 1
 				 * of name, if it doesn't already exist. If
 				 * 0, return error if it doesn't exist. */
-    int createPart2;		/* If 1, create hash table entry for part 2
+int createPart2;    /* If 1, create hash table entry for part 2
 				 * of name, if it doesn't already exist. If
 				 * 0, return error if it doesn't exist. */
-    Var **arrayPtrPtr;		/* If the name refers to an element of an
+Var **arrayPtrPtr;  /* If the name refers to an element of an
 				 * array, *arrayPtrPtr gets filled in with
 				 * address of array variable. Otherwise
 				 * this is set to NULL. */
 {
     Var *varPtr;
-    CONST char *elName;		/* Name of array element or NULL; may be
+    CONST char *elName; /* Name of array element or NULL; may be
 				 * same as part2, or may be openParen+1. */
     int openParen, closeParen;
-                                /* If this procedure parses a name into
+    /* If this procedure parses a name into
 				 * array and index, these are the offsets to
 				 * the parens around the index.  Otherwise
 				 * they are -1. */
@@ -234,56 +208,55 @@ TclLookupVar(interp, part1, part2, flags, msg, createPart1, createPart2,
      */
 
     elName = part2;
-    for (p = part1; *p ; p++) {
-	if (*p == '(') {
-	    openParen = p - part1;
-	    do {
-		p++;
-	    } while (*p != '\0');
-	    p--;
-	    if (*p == ')') {
-		if (part2 != NULL) {
-		    if (flags & TCL_LEAVE_ERR_MSG) {
-			VarErrMsg(interp, part1, part2, msg, needArray);
-		    }
-		    return NULL;
-		}
-		closeParen = p - part1;
-	    } else {
-		openParen = -1;
-	    }
-	    break;
-	}
+    for (p = part1; *p; p++) {
+        if (*p == '(') {
+            openParen = p - part1;
+            do {
+                p++;
+            } while (*p != '\0');
+            p--;
+            if (*p == ')') {
+                if (part2 != NULL) {
+                    if (flags & TCL_LEAVE_ERR_MSG) {
+                        VarErrMsg(interp, part1, part2, msg, needArray);
+                    }
+                    return NULL;
+                }
+                closeParen = p - part1;
+            } else {
+                openParen = -1;
+            }
+            break;
+        }
     }
     if (openParen != -1) {
-	if (closeParen >= VAR_NAME_BUF_SIZE) {
-	    newVarName = ckalloc((unsigned int) (closeParen+1));
-	}
-	memcpy(newVarName, part1, (unsigned int) closeParen);
-	newVarName[openParen] = '\0';
-	newVarName[closeParen] = '\0';
-	part1 = newVarName;
-	elName = newVarName + openParen + 1;
+        if (closeParen >= VAR_NAME_BUF_SIZE) {
+            newVarName = ckalloc((unsigned int)(closeParen + 1));
+        }
+        memcpy(newVarName, part1, (unsigned int)closeParen);
+        newVarName[openParen] = '\0';
+        newVarName[closeParen] = '\0';
+        part1 = newVarName;
+        elName = newVarName + openParen + 1;
     }
 
-    varPtr = TclLookupSimpleVar(interp, part1, flags,
-            createPart1, &errMsg, &index);
+    varPtr = TclLookupSimpleVar(interp, part1, flags, createPart1, &errMsg, &index);
     if (varPtr == NULL) {
-	if ((errMsg != NULL) && (flags & TCL_LEAVE_ERR_MSG)) {
-	    VarErrMsg(interp, part1, elName, msg, errMsg);
-	}
+        if ((errMsg != NULL) && (flags & TCL_LEAVE_ERR_MSG)) {
+            VarErrMsg(interp, part1, elName, msg, errMsg);
+        }
     } else {
-	while (TclIsVarLink(varPtr)) {
-	    varPtr = varPtr->value.linkPtr;
-	}
-	if (elName != NULL) {
-	    *arrayPtrPtr = varPtr;
-	    varPtr = TclLookupArrayElement(interp, part1, elName, flags,
-		    msg, createPart1, createPart2, varPtr);
-	}
+        while (TclIsVarLink(varPtr)) {
+            varPtr = varPtr->value.linkPtr;
+        }
+        if (elName != NULL) {
+            *arrayPtrPtr = varPtr;
+            varPtr = TclLookupArrayElement(interp, part1, elName, flags, msg, createPart1,
+                                           createPart2, varPtr);
+        }
     }
     if (newVarName != buffer) {
-	ckfree(newVarName);
+        ckfree(newVarName);
     }
 
     return varPtr;
@@ -331,33 +304,31 @@ TclLookupVar(interp, part1, part2, flags, msg, createPart1, createPart2,
  *
  *----------------------------------------------------------------------
  */
-Var *
-TclObjLookupVar(interp, part1Ptr, part2, flags, msg, createPart1, createPart2,
-        arrayPtrPtr)
-    Tcl_Interp *interp;		/* Interpreter to use for lookup. */
-    register Tcl_Obj *part1Ptr;	/* If part2 isn't NULL, this is the name
+Var *TclObjLookupVar(interp, part1Ptr, part2, flags, msg, createPart1, createPart2, arrayPtrPtr)
+Tcl_Interp *interp;         /* Interpreter to use for lookup. */
+register Tcl_Obj *part1Ptr; /* If part2 isn't NULL, this is the name
 				 * of an array. Otherwise, this is a full
 				 * variable name that could include a parenthesized
 				 * array element. */
-    CONST char *part2;		/* Name of element within array, or NULL. */
-    int flags;		        /* Only TCL_GLOBAL_ONLY, TCL_NAMESPACE_ONLY,
+CONST char *part2;          /* Name of element within array, or NULL. */
+int flags;                  /* Only TCL_GLOBAL_ONLY, TCL_NAMESPACE_ONLY,
 				 * and TCL_LEAVE_ERR_MSG bits matter. */
-    CONST char *msg;		/* Verb to use in error messages, e.g.
+CONST char *msg;            /* Verb to use in error messages, e.g.
 				 * "read" or "set". Only needed if
 				 * TCL_LEAVE_ERR_MSG is set in flags. */
-    CONST int createPart1;	/* If 1, create hash table entry for part 1
+CONST int createPart1;      /* If 1, create hash table entry for part 1
 				 * of name, if it doesn't already exist. If
 				 * 0, return error if it doesn't exist. */
-    CONST int createPart2;	/* If 1, create hash table entry for part 2
+CONST int createPart2;      /* If 1, create hash table entry for part 2
 				 * of name, if it doesn't already exist. If
 				 * 0, return error if it doesn't exist. */
-    Var **arrayPtrPtr;		/* If the name refers to an element of an
+Var **arrayPtrPtr;          /* If the name refers to an element of an
 				 * array, *arrayPtrPtr gets filled in with
 				 * address of array variable. Otherwise
 				 * this is set to NULL. */
 {
-    Interp *iPtr = (Interp *) interp;
-    register Var *varPtr;	/* Points to the variable's in-frame Var
+    Interp *iPtr = (Interp *)interp;
+    register Var *varPtr; /* Points to the variable's in-frame Var
 				 * structure. */
     char *part1;
     int index, len1, len2;
@@ -375,70 +346,68 @@ TclObjLookupVar(interp, part1Ptr, part2, flags, msg, createPart1, createPart2,
 
     *arrayPtrPtr = NULL;
     if (typePtr == &tclParsedVarNameType) {
-	if (part1Ptr->internalRep.twoPtrValue.ptr1 != NULL) {
-	    if (part2 != NULL) {
-		/*
+        if (part1Ptr->internalRep.twoPtrValue.ptr1 != NULL) {
+            if (part2 != NULL) {
+                /*
 		 * ERROR: part1Ptr is already an array element, cannot
 		 * specify a part2.
 		 */
 
-		if (flags & TCL_LEAVE_ERR_MSG) {
-		    part1 = TclGetString(part1Ptr);
-		    VarErrMsg(interp, part1, part2, msg, needArray);
-		}
-		return NULL;
-	    }
-	    part2 = (char *) part1Ptr->internalRep.twoPtrValue.ptr2;
-	    part1Ptr = (Tcl_Obj *) part1Ptr->internalRep.twoPtrValue.ptr1;
-	    typePtr = part1Ptr->typePtr;
-	}
-	parsed = 1;
+                if (flags & TCL_LEAVE_ERR_MSG) {
+                    part1 = TclGetString(part1Ptr);
+                    VarErrMsg(interp, part1, part2, msg, needArray);
+                }
+                return NULL;
+            }
+            part2 = (char *)part1Ptr->internalRep.twoPtrValue.ptr2;
+            part1Ptr = (Tcl_Obj *)part1Ptr->internalRep.twoPtrValue.ptr1;
+            typePtr = part1Ptr->typePtr;
+        }
+        parsed = 1;
     }
     part1 = Tcl_GetStringFromObj(part1Ptr, &len1);
 
-    nsPtr = ((varFramePtr == NULL)? iPtr->globalNsPtr : varFramePtr->nsPtr);
+    nsPtr = ((varFramePtr == NULL) ? iPtr->globalNsPtr : varFramePtr->nsPtr);
     if (nsPtr->varResProc != NULL || iPtr->resolverPtr != NULL) {
-	goto doParse;
+        goto doParse;
     }
 
     if (typePtr == &tclLocalVarNameType) {
-	Proc *procPtr = (Proc *) part1Ptr->internalRep.twoPtrValue.ptr1;
-	int localIndex = (int) part1Ptr->internalRep.twoPtrValue.ptr2;
-	int useLocal;
+        Proc *procPtr = (Proc *)part1Ptr->internalRep.twoPtrValue.ptr1;
+        int localIndex = (int)part1Ptr->internalRep.twoPtrValue.ptr2;
+        int useLocal;
 
-	useLocal = ((varFramePtr != NULL) && varFramePtr->isProcCallFrame
-	        && !(flags & (TCL_GLOBAL_ONLY | TCL_NAMESPACE_ONLY)));
-	if (useLocal && (procPtr == varFramePtr->procPtr)) {
-	    /*
+        useLocal = ((varFramePtr != NULL) && varFramePtr->isProcCallFrame &&
+                    !(flags & (TCL_GLOBAL_ONLY | TCL_NAMESPACE_ONLY)));
+        if (useLocal && (procPtr == varFramePtr->procPtr)) {
+            /*
 	     * part1Ptr points to an indexed local variable of the
 	     * correct procedure: use the cached value.
 	     */
 
-	    varPtr = &(varFramePtr->compiledLocals[localIndex]);
-	    goto donePart1;
-	}
-	goto doneParsing;
+            varPtr = &(varFramePtr->compiledLocals[localIndex]);
+            goto donePart1;
+        }
+        goto doneParsing;
     } else if (typePtr == &tclNsVarNameType) {
-	Namespace *cachedNsPtr;
-	int useGlobal, useReference;
+        Namespace *cachedNsPtr;
+        int useGlobal, useReference;
 
-	varPtr = (Var *) part1Ptr->internalRep.twoPtrValue.ptr2;
-	cachedNsPtr = (Namespace *) part1Ptr->internalRep.twoPtrValue.ptr1;
-	useGlobal = (cachedNsPtr == iPtr->globalNsPtr)
-	    && ((flags & TCL_GLOBAL_ONLY)
-		|| ((*part1 == ':') && (*(part1+1) == ':'))
-		|| (varFramePtr == NULL)
-		|| (!varFramePtr->isProcCallFrame
-		    && (nsPtr == iPtr->globalNsPtr)));
-	useReference = useGlobal || ((cachedNsPtr == nsPtr)
-	        && ((flags & TCL_NAMESPACE_ONLY)
-		    || (varFramePtr && !varFramePtr->isProcCallFrame
-			&& !(flags & TCL_GLOBAL_ONLY)
-			/* careful: an undefined ns variable could
+        varPtr = (Var *)part1Ptr->internalRep.twoPtrValue.ptr2;
+        cachedNsPtr = (Namespace *)part1Ptr->internalRep.twoPtrValue.ptr1;
+        useGlobal = (cachedNsPtr == iPtr->globalNsPtr) &&
+                    ((flags & TCL_GLOBAL_ONLY) || ((*part1 == ':') && (*(part1 + 1) == ':')) ||
+                     (varFramePtr == NULL) ||
+                     (!varFramePtr->isProcCallFrame && (nsPtr == iPtr->globalNsPtr)));
+        useReference = useGlobal ||
+                       ((cachedNsPtr == nsPtr) && ((flags & TCL_NAMESPACE_ONLY) ||
+                                                   (varFramePtr && !varFramePtr->isProcCallFrame &&
+                                                    !(flags & TCL_GLOBAL_ONLY)
+                                                    /* careful: an undefined ns variable could
 			 * be hiding a valid global reference. */
-			&& !(varPtr->flags & VAR_UNDEFINED))));
-	if (useReference && (varPtr->hPtr != NULL)) {
-	    /*
+                                                    && !(varPtr->flags & VAR_UNDEFINED))));
+        if (useReference && (varPtr->hPtr != NULL)) {
+            /*
 	     * A straight global or namespace reference, use it. It isn't
 	     * so simple to deal with 'implicit' namespace references, i.e.,
 	     * those where the reference could be to either a namespace
@@ -450,90 +419,89 @@ TclObjLookupVar(interp, part1Ptr, part2, flags, msg, createPart1, createPart2,
 	     * created at the same address as the deleted one, so to be
 	     * safe we test for a valid hPtr.
 	     */
-	    goto donePart1;
-	}
-	goto doneParsing;
+            goto donePart1;
+        }
+        goto doneParsing;
     }
 
-    doParse:
+doParse:
     if (!parsed && (*(part1 + len1 - 1) == ')')) {
-	/*
+        /*
 	 * part1Ptr is possibly an unparsed array element.
 	 */
-	register int i;
-	char *newPart2;
-	len2 = -1;
-	for (i = 0; i < len1; i++) {
-	    if (*(part1 + i) == '(') {
-		if (part2 != NULL) {
-		    if (flags & TCL_LEAVE_ERR_MSG) {
-			VarErrMsg(interp, part1, part2, msg, needArray);
-		    }
-		}
+        register int i;
+        char *newPart2;
+        len2 = -1;
+        for (i = 0; i < len1; i++) {
+            if (*(part1 + i) == '(') {
+                if (part2 != NULL) {
+                    if (flags & TCL_LEAVE_ERR_MSG) {
+                        VarErrMsg(interp, part1, part2, msg, needArray);
+                    }
+                }
 
-		/*
+                /*
 		 * part1Ptr points to an array element; first copy
 		 * the element name to a new string part2.
 		 */
 
-		part2 = part1 + i + 1;
-		len2 = len1 - i - 2;
-		len1 = i;
+                part2 = part1 + i + 1;
+                len2 = len1 - i - 2;
+                len1 = i;
 
-		newPart2 = ckalloc((unsigned int) (len2+1));
-		memcpy(newPart2, part2, (unsigned int) len2);
-		*(newPart2+len2) = '\0';
-		part2 = newPart2;
+                newPart2 = ckalloc((unsigned int)(len2 + 1));
+                memcpy(newPart2, part2, (unsigned int)len2);
+                *(newPart2 + len2) = '\0';
+                part2 = newPart2;
 
-		/*
+                /*
 		 * Free the internal rep of the original part1Ptr, now
 		 * renamed objPtr, and set it to tclParsedVarNameType.
 		 */
 
-		objPtr = part1Ptr;
-		if ((typePtr != NULL) && (typePtr->freeIntRepProc != NULL)) {
-		    typePtr->freeIntRepProc(objPtr);
-		}
-		objPtr->typePtr = &tclParsedVarNameType;
+                objPtr = part1Ptr;
+                if ((typePtr != NULL) && (typePtr->freeIntRepProc != NULL)) {
+                    typePtr->freeIntRepProc(objPtr);
+                }
+                objPtr->typePtr = &tclParsedVarNameType;
 
-		/*
+                /*
 		 * Define a new string object to hold the new part1Ptr, i.e.,
 		 * the array name. Set the internal rep of objPtr, reset
 		 * typePtr and part1 to contain the references to the
 		 * array name.
 		 */
 
-		part1Ptr = Tcl_NewStringObj(part1, len1);
-		Tcl_IncrRefCount(part1Ptr);
+                part1Ptr = Tcl_NewStringObj(part1, len1);
+                Tcl_IncrRefCount(part1Ptr);
 
-		objPtr->internalRep.twoPtrValue.ptr1 = (VOID *) part1Ptr;
-		objPtr->internalRep.twoPtrValue.ptr2 = (VOID *) part2;
+                objPtr->internalRep.twoPtrValue.ptr1 = (VOID *)part1Ptr;
+                objPtr->internalRep.twoPtrValue.ptr2 = (VOID *)part2;
 
-		typePtr = part1Ptr->typePtr;
-		part1 = TclGetString(part1Ptr);
-		break;
-	    }
-	}
+                typePtr = part1Ptr->typePtr;
+                part1 = TclGetString(part1Ptr);
+                break;
+            }
+        }
     }
 
-    doneParsing:
+doneParsing:
     /*
      * part1Ptr is not an array element; look it up, and convert
      * it to one of the cached types if possible.
      */
 
     if ((typePtr != NULL) && (typePtr->freeIntRepProc != NULL)) {
-	typePtr->freeIntRepProc(part1Ptr);
-	part1Ptr->typePtr = NULL;
+        typePtr->freeIntRepProc(part1Ptr);
+        part1Ptr->typePtr = NULL;
     }
 
-    varPtr = TclLookupSimpleVar(interp, part1, flags,
-            createPart1, &errMsg, &index);
+    varPtr = TclLookupSimpleVar(interp, part1, flags, createPart1, &errMsg, &index);
     if (varPtr == NULL) {
-	if ((errMsg != NULL) && (flags & TCL_LEAVE_ERR_MSG)) {
-	    VarErrMsg(interp, part1, part2, msg, errMsg);
-	}
-	return NULL;
+        if ((errMsg != NULL) && (flags & TCL_LEAVE_ERR_MSG)) {
+            VarErrMsg(interp, part1, part2, msg, errMsg);
+        }
+        return NULL;
     }
 
     /*
@@ -545,12 +513,12 @@ TclObjLookupVar(interp, part1Ptr, part2, flags, msg, createPart1, createPart2,
 	 * An indexed local variable.
 	 */
 
-	Proc *procPtr = ((Interp *) interp)->varFramePtr->procPtr;
+        Proc *procPtr = ((Interp *)interp)->varFramePtr->procPtr;
 
-	part1Ptr->typePtr = &tclLocalVarNameType;
-	procPtr->refCount++;
-	part1Ptr->internalRep.twoPtrValue.ptr1 = (VOID *) procPtr;
-	part1Ptr->internalRep.twoPtrValue.ptr2 = (VOID *) index;
+        part1Ptr->typePtr = &tclLocalVarNameType;
+        procPtr->refCount++;
+        part1Ptr->internalRep.twoPtrValue.ptr1 = (VOID *)procPtr;
+        part1Ptr->internalRep.twoPtrValue.ptr2 = (VOID *)index;
 #if 0
     /*
      * TEMPORARYLY DISABLED tclNsVarNameType
@@ -572,15 +540,15 @@ TclObjLookupVar(interp, part1Ptr, part2, flags, msg, createPart1, createPart2,
 	part1Ptr->internalRep.twoPtrValue.ptr2 = (VOID *) varPtr;
 #endif
     } else {
-	/*
+        /*
 	 * At least mark part1Ptr as already parsed.
 	 */
-	part1Ptr->typePtr = &tclParsedVarNameType;
-	part1Ptr->internalRep.twoPtrValue.ptr1 = NULL;
-	part1Ptr->internalRep.twoPtrValue.ptr2 = NULL;
+        part1Ptr->typePtr = &tclParsedVarNameType;
+        part1Ptr->internalRep.twoPtrValue.ptr1 = NULL;
+        part1Ptr->internalRep.twoPtrValue.ptr2 = NULL;
     }
 
-    donePart1:
+donePart1:
 #if 0
     if (varPtr == NULL) {
 	if (flags & TCL_LEAVE_ERR_MSG) {
@@ -592,18 +560,18 @@ TclObjLookupVar(interp, part1Ptr, part2, flags, msg, createPart1, createPart2,
     }
 #endif
     while (TclIsVarLink(varPtr)) {
-	varPtr = varPtr->value.linkPtr;
+        varPtr = varPtr->value.linkPtr;
     }
 
     if (part2 != NULL) {
-	/*
+        /*
 	 * Array element sought: look it up.
 	 */
 
-	part1 = TclGetString(part1Ptr);
-	*arrayPtrPtr = varPtr;
-	varPtr = TclLookupArrayElement(interp, part1, part2,
-                flags, msg, createPart1, createPart2, varPtr);
+        part1 = TclGetString(part1Ptr);
+        *arrayPtrPtr = varPtr;
+        varPtr = TclLookupArrayElement(interp, part1, part2, flags, msg, createPart1, createPart2,
+                                       varPtr);
     }
     return varPtr;
 }
@@ -659,19 +627,19 @@ TclObjLookupVar(interp, part1Ptr, part2, flags, msg, createPart1, createPart2,
  *----------------------------------------------------------------------
  */
 
-Var *
-TclLookupSimpleVar(Tcl_Interp * interp, CONST char * varName, int flags, CONST int create, CONST char ** errMsgPtr, int * indexPtr)
+Var *TclLookupSimpleVar(Tcl_Interp *interp, CONST char *varName, int flags, CONST int create,
+                        CONST char **errMsgPtr, int *indexPtr)
 {
-    Interp *iPtr = (Interp *) interp;
+    Interp *iPtr = (Interp *)interp;
     CallFrame *varFramePtr = iPtr->varFramePtr;
-				/* Points to the procedure call frame whose
+    /* Points to the procedure call frame whose
 				 * variables are currently in use. Same as
 				 * the current procedure's frame, if any,
 				 * unless an "uplevel" is executing. */
-    Tcl_HashTable *tablePtr;	/* Points to the hashtable, if any, in which
+    Tcl_HashTable *tablePtr; /* Points to the hashtable, if any, in which
 				 * to look up the variable. */
-    Tcl_Var var;                /* Used to search for global names. */
-    Var *varPtr;		/* Points to the Var structure returned for
+    Tcl_Var var;             /* Used to search for global names. */
+    Var *varPtr;             /* Points to the Var structure returned for
 				 * the variable. */
     Namespace *varNsPtr, *cxtNsPtr, *dummy1Ptr, *dummy2Ptr;
     ResolverScheme *resPtr;
@@ -679,7 +647,7 @@ TclLookupSimpleVar(Tcl_Interp * interp, CONST char * varName, int flags, CONST i
     int new, i, result;
 
     varPtr = NULL;
-    varNsPtr = NULL;		/* set non-NULL if a nonlocal variable */
+    varNsPtr = NULL; /* set non-NULL if a nonlocal variable */
     *indexPtr = -3;
 
     if ((flags & TCL_GLOBAL_ONLY) || iPtr->varFramePtr == NULL) {
@@ -695,30 +663,30 @@ TclLookupSimpleVar(Tcl_Interp * interp, CONST char * varName, int flags, CONST i
      * an error.
      */
 
-    if ((cxtNsPtr->varResProc != NULL || iPtr->resolverPtr != NULL)
-	    && !(flags & LOOKUP_FOR_UPVAR)) {
+    if ((cxtNsPtr->varResProc != NULL || iPtr->resolverPtr != NULL) &&
+        !(flags & LOOKUP_FOR_UPVAR)) {
         resPtr = iPtr->resolverPtr;
 
         if (cxtNsPtr->varResProc) {
-            result = (*cxtNsPtr->varResProc)(interp, varName,
-		    (Tcl_Namespace *) cxtNsPtr, flags, &var);
+            result =
+                (*cxtNsPtr->varResProc)(interp, varName, (Tcl_Namespace *)cxtNsPtr, flags, &var);
         } else {
             result = TCL_CONTINUE;
         }
 
         while (result == TCL_CONTINUE && resPtr) {
             if (resPtr->varResProc) {
-                result = (*resPtr->varResProc)(interp, varName,
-			(Tcl_Namespace *) cxtNsPtr, flags, &var);
+                result =
+                    (*resPtr->varResProc)(interp, varName, (Tcl_Namespace *)cxtNsPtr, flags, &var);
             }
             resPtr = resPtr->nextPtr;
         }
 
         if (result == TCL_OK) {
-            varPtr = (Var *) var;
-	    return varPtr;
+            varPtr = (Var *)var;
+            return varPtr;
         } else if (result != TCL_CONTINUE) {
-	    return NULL;
+            return NULL;
         }
     }
 
@@ -739,117 +707,112 @@ TclLookupSimpleVar(Tcl_Interp * interp, CONST char * varName, int flags, CONST i
      * if necessary, create varFramePtr's local var hashtable.
      */
 
-    if (((flags & (TCL_GLOBAL_ONLY | TCL_NAMESPACE_ONLY)) != 0)
-	    || (varFramePtr == NULL)
-	    || !varFramePtr->isProcCallFrame
-	    || (strstr(varName, "::") != NULL)) {
-	CONST char *tail;
-	int lookGlobal;
+    if (((flags & (TCL_GLOBAL_ONLY | TCL_NAMESPACE_ONLY)) != 0) || (varFramePtr == NULL) ||
+        !varFramePtr->isProcCallFrame || (strstr(varName, "::") != NULL)) {
+        CONST char *tail;
+        int lookGlobal;
 
-	lookGlobal = (flags & TCL_GLOBAL_ONLY)
-	    || (cxtNsPtr == iPtr->globalNsPtr)
-	    || ((*varName == ':') && (*(varName+1) == ':'));
-	if (lookGlobal) {
-	    *indexPtr = -1;
-	    flags = (flags | TCL_GLOBAL_ONLY) & ~(TCL_NAMESPACE_ONLY|LOOKUP_FOR_UPVAR);
-	} else {
-	    if (flags & LOOKUP_FOR_UPVAR) {
-		flags = (flags | TCL_NAMESPACE_ONLY) & ~LOOKUP_FOR_UPVAR;
-	    }
-	    if (flags & TCL_NAMESPACE_ONLY) {
-		*indexPtr = -2;
-	    }
-	}
+        lookGlobal = (flags & TCL_GLOBAL_ONLY) || (cxtNsPtr == iPtr->globalNsPtr) ||
+                     ((*varName == ':') && (*(varName + 1) == ':'));
+        if (lookGlobal) {
+            *indexPtr = -1;
+            flags = (flags | TCL_GLOBAL_ONLY) & ~(TCL_NAMESPACE_ONLY | LOOKUP_FOR_UPVAR);
+        } else {
+            if (flags & LOOKUP_FOR_UPVAR) {
+                flags = (flags | TCL_NAMESPACE_ONLY) & ~LOOKUP_FOR_UPVAR;
+            }
+            if (flags & TCL_NAMESPACE_ONLY) {
+                *indexPtr = -2;
+            }
+        }
 
-	/*
+        /*
 	 * Don't pass TCL_LEAVE_ERR_MSG, we may yet create the variable,
 	 * or otherwise generate our own error!
 	 */
-	var = Tcl_FindNamespaceVar(interp, varName, (Tcl_Namespace *) cxtNsPtr,
-		flags & ~TCL_LEAVE_ERR_MSG);
-	if (var != (Tcl_Var) NULL) {
-            varPtr = (Var *) var;
+        var = Tcl_FindNamespaceVar(interp, varName, (Tcl_Namespace *)cxtNsPtr,
+                                   flags & ~TCL_LEAVE_ERR_MSG);
+        if (var != (Tcl_Var)NULL) {
+            varPtr = (Var *)var;
         }
-	if (varPtr == NULL) {
-	    if (create) {   /* var wasn't found so create it  */
-		TclGetNamespaceForQualName(interp, varName, cxtNsPtr,
-			flags, &varNsPtr, &dummy1Ptr, &dummy2Ptr, &tail);
-		if (varNsPtr == NULL) {
-		    *errMsgPtr = badNamespace;
-		    return NULL;
-		}
-		if (tail == NULL) {
-		    *errMsgPtr = missingName;
-		    return NULL;
-		}
-		hPtr = Tcl_CreateHashEntry(&varNsPtr->varTable, tail, &new);
-		varPtr = NewVar();
-		Tcl_SetHashValue(hPtr, varPtr);
-		varPtr->hPtr = hPtr;
-		varPtr->nsPtr = varNsPtr;
-		if ((lookGlobal)  || (varNsPtr == NULL)) {
-		    /*
+        if (varPtr == NULL) {
+            if (create) { /* var wasn't found so create it  */
+                TclGetNamespaceForQualName(interp, varName, cxtNsPtr, flags, &varNsPtr, &dummy1Ptr,
+                                           &dummy2Ptr, &tail);
+                if (varNsPtr == NULL) {
+                    *errMsgPtr = badNamespace;
+                    return NULL;
+                }
+                if (tail == NULL) {
+                    *errMsgPtr = missingName;
+                    return NULL;
+                }
+                hPtr = Tcl_CreateHashEntry(&varNsPtr->varTable, tail, &new);
+                varPtr = NewVar();
+                Tcl_SetHashValue(hPtr, varPtr);
+                varPtr->hPtr = hPtr;
+                varPtr->nsPtr = varNsPtr;
+                if ((lookGlobal) || (varNsPtr == NULL)) {
+                    /*
 		     * The variable was created starting from the global
 		     * namespace: a global reference is returned even if
 		     * it wasn't explicitly requested.
 		     */
-		    *indexPtr = -1;
-		} else {
-		    *indexPtr = -2;
-		}
-	    } else {		/* var wasn't found and not to create it */
-		*errMsgPtr = noSuchVar;
-		return NULL;
-	    }
-	}
-    } else {			/* local var: look in frame varFramePtr */
-	Proc *procPtr = varFramePtr->procPtr;
-	int localCt = procPtr->numCompiledLocals;
-	CompiledLocal *localPtr = procPtr->firstLocalPtr;
-	Var *localVarPtr = varFramePtr->compiledLocals;
-	int varNameLen = strlen(varName);
+                    *indexPtr = -1;
+                } else {
+                    *indexPtr = -2;
+                }
+            } else { /* var wasn't found and not to create it */
+                *errMsgPtr = noSuchVar;
+                return NULL;
+            }
+        }
+    } else { /* local var: look in frame varFramePtr */
+        Proc *procPtr = varFramePtr->procPtr;
+        int localCt = procPtr->numCompiledLocals;
+        CompiledLocal *localPtr = procPtr->firstLocalPtr;
+        Var *localVarPtr = varFramePtr->compiledLocals;
+        int varNameLen = strlen(varName);
 
-	for (i = 0;  i < localCt;  i++) {
-	    if (!TclIsVarTemporary(localPtr)) {
-		register char *localName = localVarPtr->name;
-		if ((varName[0] == localName[0])
-		        && (varNameLen == localPtr->nameLength)
-		        && (strcmp(varName, localName) == 0)) {
-		    *indexPtr = i;
-		    return localVarPtr;
-		}
-	    }
-	    localVarPtr++;
-	    localPtr = localPtr->nextPtr;
-	}
-	tablePtr = varFramePtr->varTablePtr;
-	if (create) {
-	    if (tablePtr == NULL) {
-		tablePtr = (Tcl_HashTable *)
-		    ckalloc(sizeof(Tcl_HashTable));
-		Tcl_InitHashTable(tablePtr, TCL_STRING_KEYS);
-		varFramePtr->varTablePtr = tablePtr;
-	    }
-	    hPtr = Tcl_CreateHashEntry(tablePtr, varName, &new);
-	    if (new) {
-		varPtr = NewVar();
-		Tcl_SetHashValue(hPtr, varPtr);
-		varPtr->hPtr = hPtr;
-		varPtr->nsPtr = NULL; /* a local variable */
-	    } else {
-		varPtr = (Var *) Tcl_GetHashValue(hPtr);
-	    }
-	} else {
-	    hPtr = NULL;
-	    if (tablePtr != NULL) {
-		hPtr = Tcl_FindHashEntry(tablePtr, varName);
-	    }
-	    if (hPtr == NULL) {
-		*errMsgPtr = noSuchVar;
-		return NULL;
-	    }
-	    varPtr = (Var *) Tcl_GetHashValue(hPtr);
-	}
+        for (i = 0; i < localCt; i++) {
+            if (!TclIsVarTemporary(localPtr)) {
+                register char *localName = localVarPtr->name;
+                if ((varName[0] == localName[0]) && (varNameLen == localPtr->nameLength) &&
+                    (strcmp(varName, localName) == 0)) {
+                    *indexPtr = i;
+                    return localVarPtr;
+                }
+            }
+            localVarPtr++;
+            localPtr = localPtr->nextPtr;
+        }
+        tablePtr = varFramePtr->varTablePtr;
+        if (create) {
+            if (tablePtr == NULL) {
+                tablePtr = (Tcl_HashTable *)ckalloc(sizeof(Tcl_HashTable));
+                Tcl_InitHashTable(tablePtr, TCL_STRING_KEYS);
+                varFramePtr->varTablePtr = tablePtr;
+            }
+            hPtr = Tcl_CreateHashEntry(tablePtr, varName, &new);
+            if (new) {
+                varPtr = NewVar();
+                Tcl_SetHashValue(hPtr, varPtr);
+                varPtr->hPtr = hPtr;
+                varPtr->nsPtr = NULL; /* a local variable */
+            } else {
+                varPtr = (Var *)Tcl_GetHashValue(hPtr);
+            }
+        } else {
+            hPtr = NULL;
+            if (tablePtr != NULL) {
+                hPtr = Tcl_FindHashEntry(tablePtr, varName);
+            }
+            if (hPtr == NULL) {
+                *errMsgPtr = noSuchVar;
+                return NULL;
+            }
+            varPtr = (Var *)Tcl_GetHashValue(hPtr);
+        }
     }
     return varPtr;
 }
@@ -891,8 +854,9 @@ TclLookupSimpleVar(Tcl_Interp * interp, CONST char * varName, int flags, CONST i
  *----------------------------------------------------------------------
  */
 
-Var *
-TclLookupArrayElement(Tcl_Interp * interp, CONST char * arrayName, CONST char * elName, CONST int flags, CONST char * msg, CONST int createArray, CONST int createElem, Var * arrayPtr)
+Var *TclLookupArrayElement(Tcl_Interp *interp, CONST char *arrayName, CONST char *elName,
+                           CONST int flags, CONST char *msg, CONST int createArray,
+                           CONST int createElem, Var *arrayPtr)
 {
     Tcl_HashEntry *hPtr;
     int new;
@@ -904,58 +868,57 @@ TclLookupArrayElement(Tcl_Interp * interp, CONST char * arrayName, CONST char * 
      */
 
     if (TclIsVarUndefined(arrayPtr) && !TclIsVarArrayElement(arrayPtr)) {
-	if (!createArray) {
-	    if (flags & TCL_LEAVE_ERR_MSG) {
-		VarErrMsg(interp, arrayName, elName, msg, noSuchVar);
-	    }
-	    return NULL;
-	}
+        if (!createArray) {
+            if (flags & TCL_LEAVE_ERR_MSG) {
+                VarErrMsg(interp, arrayName, elName, msg, noSuchVar);
+            }
+            return NULL;
+        }
 
-	/*
+        /*
 	 * Make sure we are not resurrecting a namespace variable from a
 	 * deleted namespace!
 	 */
-	if ((arrayPtr->flags & VAR_IN_HASHTABLE) && (arrayPtr->hPtr == NULL)) {
-	    if (flags & TCL_LEAVE_ERR_MSG) {
-		VarErrMsg(interp, arrayName, elName, msg, danglingVar);
-	    }
-	    return NULL;
-	}
+        if ((arrayPtr->flags & VAR_IN_HASHTABLE) && (arrayPtr->hPtr == NULL)) {
+            if (flags & TCL_LEAVE_ERR_MSG) {
+                VarErrMsg(interp, arrayName, elName, msg, danglingVar);
+            }
+            return NULL;
+        }
 
-	TclSetVarArray(arrayPtr);
-	TclClearVarUndefined(arrayPtr);
-	arrayPtr->value.tablePtr =
-	    (Tcl_HashTable *) ckalloc(sizeof(Tcl_HashTable));
-	Tcl_InitHashTable(arrayPtr->value.tablePtr, TCL_STRING_KEYS);
+        TclSetVarArray(arrayPtr);
+        TclClearVarUndefined(arrayPtr);
+        arrayPtr->value.tablePtr = (Tcl_HashTable *)ckalloc(sizeof(Tcl_HashTable));
+        Tcl_InitHashTable(arrayPtr->value.tablePtr, TCL_STRING_KEYS);
     } else if (!TclIsVarArray(arrayPtr)) {
-	if (flags & TCL_LEAVE_ERR_MSG) {
-	    VarErrMsg(interp, arrayName, elName, msg, needArray);
-	}
-	return NULL;
+        if (flags & TCL_LEAVE_ERR_MSG) {
+            VarErrMsg(interp, arrayName, elName, msg, needArray);
+        }
+        return NULL;
     }
 
     if (createElem) {
-	hPtr = Tcl_CreateHashEntry(arrayPtr->value.tablePtr, elName, &new);
-	if (new) {
-	    if (arrayPtr->searchPtr != NULL) {
-		DeleteSearches(arrayPtr);
-	    }
-	    varPtr = NewVar();
-	    Tcl_SetHashValue(hPtr, varPtr);
-	    varPtr->hPtr = hPtr;
-	    varPtr->nsPtr = arrayPtr->nsPtr;
-	    TclSetVarArrayElement(varPtr);
-	}
+        hPtr = Tcl_CreateHashEntry(arrayPtr->value.tablePtr, elName, &new);
+        if (new) {
+            if (arrayPtr->searchPtr != NULL) {
+                DeleteSearches(arrayPtr);
+            }
+            varPtr = NewVar();
+            Tcl_SetHashValue(hPtr, varPtr);
+            varPtr->hPtr = hPtr;
+            varPtr->nsPtr = arrayPtr->nsPtr;
+            TclSetVarArrayElement(varPtr);
+        }
     } else {
-	hPtr = Tcl_FindHashEntry(arrayPtr->value.tablePtr, elName);
-	if (hPtr == NULL) {
-	    if (flags & TCL_LEAVE_ERR_MSG) {
-		VarErrMsg(interp, arrayName, elName, msg, noSuchElement);
-	    }
-	    return NULL;
-	}
+        hPtr = Tcl_FindHashEntry(arrayPtr->value.tablePtr, elName);
+        if (hPtr == NULL) {
+            if (flags & TCL_LEAVE_ERR_MSG) {
+                VarErrMsg(interp, arrayName, elName, msg, noSuchElement);
+            }
+            return NULL;
+        }
     }
-    return (Var *) Tcl_GetHashValue(hPtr);
+    return (Var *)Tcl_GetHashValue(hPtr);
 }
 
 /*
@@ -980,10 +943,9 @@ TclLookupArrayElement(Tcl_Interp * interp, CONST char * arrayName, CONST char * 
  *----------------------------------------------------------------------
  */
 
-CONST char *
-Tcl_GetVar(Tcl_Interp * interp, CONST char * varName, int flags)
+CONST char *Tcl_GetVar(Tcl_Interp *interp, CONST char *varName, int flags)
 {
-    return Tcl_GetVar2(interp, varName, (char *) NULL, flags);
+    return Tcl_GetVar2(interp, varName, (char *)NULL, flags);
 }
 
 /*
@@ -1009,14 +971,13 @@ Tcl_GetVar(Tcl_Interp * interp, CONST char * varName, int flags)
  *----------------------------------------------------------------------
  */
 
-CONST char *
-Tcl_GetVar2(Tcl_Interp * interp, CONST char * part1, CONST char * part2, int flags)
+CONST char *Tcl_GetVar2(Tcl_Interp *interp, CONST char *part1, CONST char *part2, int flags)
 {
     Tcl_Obj *objPtr;
 
     objPtr = Tcl_GetVar2Ex(interp, part1, part2, flags);
     if (objPtr == NULL) {
-	return NULL;
+        return NULL;
     }
     return TclGetString(objPtr);
 }
@@ -1044,8 +1005,7 @@ Tcl_GetVar2(Tcl_Interp * interp, CONST char * part1, CONST char * part2, int fla
  *----------------------------------------------------------------------
  */
 
-Tcl_Obj *
-Tcl_GetVar2Ex(Tcl_Interp * interp, CONST char * part1, CONST char * part2, int flags)
+Tcl_Obj *Tcl_GetVar2Ex(Tcl_Interp *interp, CONST char *part1, CONST char *part2, int flags)
 {
     Var *varPtr, *arrayPtr;
 
@@ -1055,10 +1015,10 @@ Tcl_GetVar2Ex(Tcl_Interp * interp, CONST char * part1, CONST char * part2, int f
      * previously non-existent values.
      */
     varPtr = TclLookupVar(interp, part1, part2, flags, "read",
-            /*createPart1*/ (flags & TCL_TRACE_READS),
-	    /*createPart2*/ 1, &arrayPtr);
+                          /*createPart1*/ (flags & TCL_TRACE_READS),
+                          /*createPart2*/ 1, &arrayPtr);
     if (varPtr == NULL) {
-	return NULL;
+        return NULL;
     }
 
     return TclPtrGetVar(interp, varPtr, arrayPtr, part1, part2, flags);
@@ -1087,8 +1047,8 @@ Tcl_GetVar2Ex(Tcl_Interp * interp, CONST char * part1, CONST char * part2, int f
  *----------------------------------------------------------------------
  */
 
-Tcl_Obj *
-Tcl_ObjGetVar2(Tcl_Interp * interp, register Tcl_Obj * part1Ptr, register Tcl_Obj * part2Ptr, int flags)
+Tcl_Obj *Tcl_ObjGetVar2(Tcl_Interp *interp, register Tcl_Obj *part1Ptr, register Tcl_Obj *part2Ptr,
+                        int flags)
 {
     Var *varPtr, *arrayPtr;
     char *part1, *part2;
@@ -1102,10 +1062,10 @@ Tcl_ObjGetVar2(Tcl_Interp * interp, register Tcl_Obj * part1Ptr, register Tcl_Ob
      * previously non-existent values.
      */
     varPtr = TclObjLookupVar(interp, part1Ptr, part2, flags, "read",
-            /*createPart1*/ (flags & TCL_TRACE_READS),
-	    /*createPart2*/ 1, &arrayPtr);
+                             /*createPart1*/ (flags & TCL_TRACE_READS),
+                             /*createPart2*/ 1, &arrayPtr);
     if (varPtr == NULL) {
-	return NULL;
+        return NULL;
     }
 
     return TclPtrGetVar(interp, varPtr, arrayPtr, part1, part2, flags);
@@ -1134,23 +1094,23 @@ Tcl_ObjGetVar2(Tcl_Interp * interp, register Tcl_Obj * part1Ptr, register Tcl_Ob
  *----------------------------------------------------------------------
  */
 
-Tcl_Obj *
-TclPtrGetVar(Tcl_Interp * interp, register Var * varPtr, Var * arrayPtr, CONST char * part1, CONST char * part2, CONST int flags)
+Tcl_Obj *TclPtrGetVar(Tcl_Interp *interp, register Var *varPtr, Var *arrayPtr, CONST char *part1,
+                      CONST char *part2, CONST int flags)
 {
-    Interp *iPtr = (Interp *) interp;
+    Interp *iPtr = (Interp *)interp;
     CONST char *msg;
 
     /*
      * Invoke any traces that have been set for the variable.
      */
 
-    if ((varPtr->tracePtr != NULL)
-	    || ((arrayPtr != NULL) && (arrayPtr->tracePtr != NULL))) {
-	if (TCL_ERROR == CallVarTraces(iPtr, arrayPtr, varPtr, part1, part2,
-		(flags & (TCL_NAMESPACE_ONLY|TCL_GLOBAL_ONLY))
-		| TCL_TRACE_READS, (flags & TCL_LEAVE_ERR_MSG))) {
-	    goto errorReturn;
-	}
+    if ((varPtr->tracePtr != NULL) || ((arrayPtr != NULL) && (arrayPtr->tracePtr != NULL))) {
+        if (TCL_ERROR ==
+            CallVarTraces(iPtr, arrayPtr, varPtr, part1, part2,
+                          (flags & (TCL_NAMESPACE_ONLY | TCL_GLOBAL_ONLY)) | TCL_TRACE_READS,
+                          (flags & TCL_LEAVE_ERR_MSG))) {
+            goto errorReturn;
+        }
     }
 
     /*
@@ -1158,19 +1118,18 @@ TclPtrGetVar(Tcl_Interp * interp, register Var * varPtr, Var * arrayPtr, CONST c
      */
 
     if (TclIsVarScalar(varPtr) && !TclIsVarUndefined(varPtr)) {
-	return varPtr->value.objPtr;
+        return varPtr->value.objPtr;
     }
 
     if (flags & TCL_LEAVE_ERR_MSG) {
-	if (TclIsVarUndefined(varPtr) && (arrayPtr != NULL)
-	        && !TclIsVarUndefined(arrayPtr)) {
-	    msg = noSuchElement;
-	} else if (TclIsVarArray(varPtr)) {
-	    msg = isArray;
-	} else {
-	    msg = noSuchVar;
-	}
-	VarErrMsg(interp, part1, part2, "read", msg);
+        if (TclIsVarUndefined(varPtr) && (arrayPtr != NULL) && !TclIsVarUndefined(arrayPtr)) {
+            msg = noSuchElement;
+        } else if (TclIsVarArray(varPtr)) {
+            msg = isArray;
+        } else {
+            msg = noSuchVar;
+        }
+        VarErrMsg(interp, part1, part2, "read", msg);
     }
 
     /*
@@ -1178,9 +1137,9 @@ TclPtrGetVar(Tcl_Interp * interp, register Var * varPtr, Var * arrayPtr, CONST c
      * it, then free up the relevant structures and hash table entries.
      */
 
-    errorReturn:
+errorReturn:
     if (TclIsVarUndefined(varPtr)) {
-	CleanupVar(varPtr, arrayPtr);
+        CleanupVar(varPtr, arrayPtr);
     }
     return NULL;
 }
@@ -1202,31 +1161,28 @@ TclPtrGetVar(Tcl_Interp * interp, register Var * varPtr, Var * arrayPtr, CONST c
  *----------------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-int
-Tcl_SetObjCmd(ClientData dummy, register Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+/* ARGSUSED */
+int Tcl_SetObjCmd(ClientData dummy, register Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
     Tcl_Obj *varValueObj;
 
     if (objc == 2) {
-	varValueObj = Tcl_ObjGetVar2(interp, objv[1], NULL, TCL_LEAVE_ERR_MSG);
-	if (varValueObj == NULL) {
-	    return TCL_ERROR;
-	}
-	Tcl_SetObjResult(interp, varValueObj);
-	return TCL_OK;
+        varValueObj = Tcl_ObjGetVar2(interp, objv[1], NULL, TCL_LEAVE_ERR_MSG);
+        if (varValueObj == NULL) {
+            return TCL_ERROR;
+        }
+        Tcl_SetObjResult(interp, varValueObj);
+        return TCL_OK;
     } else if (objc == 3) {
-
-	varValueObj = Tcl_ObjSetVar2(interp, objv[1], NULL, objv[2],
-		TCL_LEAVE_ERR_MSG);
-	if (varValueObj == NULL) {
-	    return TCL_ERROR;
-	}
-	Tcl_SetObjResult(interp, varValueObj);
-	return TCL_OK;
+        varValueObj = Tcl_ObjSetVar2(interp, objv[1], NULL, objv[2], TCL_LEAVE_ERR_MSG);
+        if (varValueObj == NULL) {
+            return TCL_ERROR;
+        }
+        Tcl_SetObjResult(interp, varValueObj);
+        return TCL_OK;
     } else {
-	Tcl_WrongNumArgs(interp, 1, objv, "varName ?newValue?");
-	return TCL_ERROR;
+        Tcl_WrongNumArgs(interp, 1, objv, "varName ?newValue?");
+        return TCL_ERROR;
     }
 }
 
@@ -1254,10 +1210,9 @@ Tcl_SetObjCmd(ClientData dummy, register Tcl_Interp * interp, int objc, Tcl_Obj 
  *----------------------------------------------------------------------
  */
 
-CONST char *
-Tcl_SetVar(Tcl_Interp * interp, CONST char * varName, CONST char * newValue, int flags)
+CONST char *Tcl_SetVar(Tcl_Interp *interp, CONST char *varName, CONST char *newValue, int flags)
 {
-    return Tcl_SetVar2(interp, varName, (char *) NULL, newValue, flags);
+    return Tcl_SetVar2(interp, varName, (char *)NULL, newValue, flags);
 }
 
 /*
@@ -1287,8 +1242,8 @@ Tcl_SetVar(Tcl_Interp * interp, CONST char * varName, CONST char * newValue, int
  *----------------------------------------------------------------------
  */
 
-CONST char *
-Tcl_SetVar2(Tcl_Interp * interp, CONST char * part1, CONST char * part2, CONST char * newValue, int flags)
+CONST char *Tcl_SetVar2(Tcl_Interp *interp, CONST char *part1, CONST char *part2,
+                        CONST char *newValue, int flags)
 {
     register Tcl_Obj *valuePtr;
     Tcl_Obj *varValuePtr;
@@ -1305,7 +1260,7 @@ Tcl_SetVar2(Tcl_Interp * interp, CONST char * part1, CONST char * part2, CONST c
     Tcl_DecrRefCount(valuePtr); /* done with the object */
 
     if (varValuePtr == NULL) {
-	return NULL;
+        return NULL;
     }
     return TclGetString(varValuePtr);
 }
@@ -1348,19 +1303,18 @@ Tcl_SetVar2(Tcl_Interp * interp, CONST char * part1, CONST char * part2, CONST c
  *----------------------------------------------------------------------
  */
 
-Tcl_Obj *
-Tcl_SetVar2Ex(Tcl_Interp * interp, CONST char * part1, CONST char * part2, Tcl_Obj * newValuePtr, int flags)
+Tcl_Obj *Tcl_SetVar2Ex(Tcl_Interp *interp, CONST char *part1, CONST char *part2,
+                       Tcl_Obj *newValuePtr, int flags)
 {
     Var *varPtr, *arrayPtr;
 
     varPtr = TclLookupVar(interp, part1, part2, flags, "set",
-	    /*createPart1*/ 1, /*createPart2*/ 1, &arrayPtr);
+                          /*createPart1*/ 1, /*createPart2*/ 1, &arrayPtr);
     if (varPtr == NULL) {
-	return NULL;
+        return NULL;
     }
 
-    return TclPtrSetVar(interp, varPtr, arrayPtr, part1, part2,
-            newValuePtr, flags);
+    return TclPtrSetVar(interp, varPtr, arrayPtr, part1, part2, newValuePtr, flags);
 }
 
 /*
@@ -1387,8 +1341,8 @@ Tcl_SetVar2Ex(Tcl_Interp * interp, CONST char * part1, CONST char * part2, Tcl_O
  *----------------------------------------------------------------------
  */
 
-Tcl_Obj *
-Tcl_ObjSetVar2(Tcl_Interp * interp, register Tcl_Obj * part1Ptr, register Tcl_Obj * part2Ptr, Tcl_Obj * newValuePtr, int flags)
+Tcl_Obj *Tcl_ObjSetVar2(Tcl_Interp *interp, register Tcl_Obj *part1Ptr, register Tcl_Obj *part2Ptr,
+                        Tcl_Obj *newValuePtr, int flags)
 {
     Var *varPtr, *arrayPtr;
     char *part1, *part2;
@@ -1397,15 +1351,13 @@ Tcl_ObjSetVar2(Tcl_Interp * interp, register Tcl_Obj * part1Ptr, register Tcl_Ob
     part2 = ((part2Ptr == NULL) ? NULL : Tcl_GetString(part2Ptr));
 
     varPtr = TclObjLookupVar(interp, part1Ptr, part2, flags, "set",
-	    /*createPart1*/ 1, /*createPart2*/ 1, &arrayPtr);
+                             /*createPart1*/ 1, /*createPart2*/ 1, &arrayPtr);
     if (varPtr == NULL) {
-	return NULL;
+        return NULL;
     }
 
-    return TclPtrSetVar(interp, varPtr, arrayPtr, part1, part2,
-            newValuePtr, flags);
+    return TclPtrSetVar(interp, varPtr, arrayPtr, part1, part2, newValuePtr, flags);
 }
-
 
 /*
  *----------------------------------------------------------------------
@@ -1433,10 +1385,10 @@ Tcl_ObjSetVar2(Tcl_Interp * interp, register Tcl_Obj * part1Ptr, register Tcl_Ob
  *----------------------------------------------------------------------
  */
 
-Tcl_Obj *
-TclPtrSetVar(Tcl_Interp * interp, register Var * varPtr, Var * arrayPtr, CONST char * part1, CONST char * part2, Tcl_Obj * newValuePtr, CONST int flags)
+Tcl_Obj *TclPtrSetVar(Tcl_Interp *interp, register Var *varPtr, Var *arrayPtr, CONST char *part1,
+                      CONST char *part2, Tcl_Obj *newValuePtr, CONST int flags)
 {
-    Interp *iPtr = (Interp *) interp;
+    Interp *iPtr = (Interp *)interp;
     Tcl_Obj *oldValuePtr;
     Tcl_Obj *resultPtr = NULL;
     int result;
@@ -1450,14 +1402,14 @@ TclPtrSetVar(Tcl_Interp * interp, register Var * varPtr, Var * arrayPtr, CONST c
      */
 
     if ((varPtr->flags & VAR_IN_HASHTABLE) && (varPtr->hPtr == NULL)) {
-	if (flags & TCL_LEAVE_ERR_MSG) {
-	    if (TclIsVarArrayElement(varPtr)) {
-		VarErrMsg(interp, part1, part2, "set", danglingElement);
-	    } else {
-		VarErrMsg(interp, part1, part2, "set", danglingVar);
-	    }
-	}
-	return NULL;
+        if (flags & TCL_LEAVE_ERR_MSG) {
+            if (TclIsVarArrayElement(varPtr)) {
+                VarErrMsg(interp, part1, part2, "set", danglingElement);
+            } else {
+                VarErrMsg(interp, part1, part2, "set", danglingVar);
+            }
+        }
+        return NULL;
     }
 
     /*
@@ -1465,10 +1417,10 @@ TclPtrSetVar(Tcl_Interp * interp, register Var * varPtr, Var * arrayPtr, CONST c
      */
 
     if (TclIsVarArray(varPtr) && !TclIsVarUndefined(varPtr)) {
-	if (flags & TCL_LEAVE_ERR_MSG) {
-	    VarErrMsg(interp, part1, part2, "set", isArray);
-	}
-	return NULL;
+        if (flags & TCL_LEAVE_ERR_MSG) {
+            VarErrMsg(interp, part1, part2, "set", isArray);
+        }
+        return NULL;
     }
 
     /*
@@ -1476,12 +1428,12 @@ TclPtrSetVar(Tcl_Interp * interp, register Var * varPtr, Var * arrayPtr, CONST c
      * is requested; this is only done in the core when lappending.
      */
 
-    if ((flags & TCL_TRACE_READS) && ((varPtr->tracePtr != NULL)
-	    || ((arrayPtr != NULL) && (arrayPtr->tracePtr != NULL)))) {
-	if (TCL_ERROR == CallVarTraces(iPtr, arrayPtr, varPtr, part1, part2,
-		TCL_TRACE_READS, (flags & TCL_LEAVE_ERR_MSG))) {
-	    return NULL;
-	}
+    if ((flags & TCL_TRACE_READS) &&
+        ((varPtr->tracePtr != NULL) || ((arrayPtr != NULL) && (arrayPtr->tracePtr != NULL)))) {
+        if (TCL_ERROR == CallVarTraces(iPtr, arrayPtr, varPtr, part1, part2, TCL_TRACE_READS,
+                                       (flags & TCL_LEAVE_ERR_MSG))) {
+            return NULL;
+        }
     }
 
     /*
@@ -1494,74 +1446,73 @@ TclPtrSetVar(Tcl_Interp * interp, register Var * varPtr, Var * arrayPtr, CONST c
 
     oldValuePtr = varPtr->value.objPtr;
     if (flags & TCL_APPEND_VALUE) {
-	if (TclIsVarUndefined(varPtr) && (oldValuePtr != NULL)) {
-	    Tcl_DecrRefCount(oldValuePtr);     /* discard old value */
-	    varPtr->value.objPtr = NULL;
-	    oldValuePtr = NULL;
-	}
-	if (flags & TCL_LIST_ELEMENT) {	       /* append list element */
-	    if (oldValuePtr == NULL) {
-		TclNewObj(oldValuePtr);
-		varPtr->value.objPtr = oldValuePtr;
-		Tcl_IncrRefCount(oldValuePtr); /* since var is referenced */
-	    } else if (Tcl_IsShared(oldValuePtr)) {
-		varPtr->value.objPtr = Tcl_DuplicateObj(oldValuePtr);
-		Tcl_DecrRefCount(oldValuePtr);
-		oldValuePtr = varPtr->value.objPtr;
-		Tcl_IncrRefCount(oldValuePtr); /* since var is referenced */
-	    }
-	    result = Tcl_ListObjAppendElement(interp, oldValuePtr,
-		    newValuePtr);
-	    if (result != TCL_OK) {
-		return NULL;
-	    }
-	} else {		               /* append string */
-	    /*
+        if (TclIsVarUndefined(varPtr) && (oldValuePtr != NULL)) {
+            Tcl_DecrRefCount(oldValuePtr); /* discard old value */
+            varPtr->value.objPtr = NULL;
+            oldValuePtr = NULL;
+        }
+        if (flags & TCL_LIST_ELEMENT) { /* append list element */
+            if (oldValuePtr == NULL) {
+                TclNewObj(oldValuePtr);
+                varPtr->value.objPtr = oldValuePtr;
+                Tcl_IncrRefCount(oldValuePtr); /* since var is referenced */
+            } else if (Tcl_IsShared(oldValuePtr)) {
+                varPtr->value.objPtr = Tcl_DuplicateObj(oldValuePtr);
+                Tcl_DecrRefCount(oldValuePtr);
+                oldValuePtr = varPtr->value.objPtr;
+                Tcl_IncrRefCount(oldValuePtr); /* since var is referenced */
+            }
+            result = Tcl_ListObjAppendElement(interp, oldValuePtr, newValuePtr);
+            if (result != TCL_OK) {
+                return NULL;
+            }
+        } else { /* append string */
+            /*
 	     * We append newValuePtr's bytes but don't change its ref count.
 	     */
 
-	    if (oldValuePtr == NULL) {
-		varPtr->value.objPtr = newValuePtr;
-		Tcl_IncrRefCount(newValuePtr);
-	    } else {
-		if (Tcl_IsShared(oldValuePtr)) {   /* append to copy */
-		    varPtr->value.objPtr = Tcl_DuplicateObj(oldValuePtr);
-		    TclDecrRefCount(oldValuePtr);
-		    oldValuePtr = varPtr->value.objPtr;
-		    Tcl_IncrRefCount(oldValuePtr); /* since var is ref */
-		}
-		Tcl_AppendObjToObj(oldValuePtr, newValuePtr);
-	    }
-	}
+            if (oldValuePtr == NULL) {
+                varPtr->value.objPtr = newValuePtr;
+                Tcl_IncrRefCount(newValuePtr);
+            } else {
+                if (Tcl_IsShared(oldValuePtr)) { /* append to copy */
+                    varPtr->value.objPtr = Tcl_DuplicateObj(oldValuePtr);
+                    TclDecrRefCount(oldValuePtr);
+                    oldValuePtr = varPtr->value.objPtr;
+                    Tcl_IncrRefCount(oldValuePtr); /* since var is ref */
+                }
+                Tcl_AppendObjToObj(oldValuePtr, newValuePtr);
+            }
+        }
     } else if (newValuePtr != oldValuePtr) {
-	/*
+        /*
 	 * In this case we are replacing the value, so we don't need to
 	 * do more than swap the objects.
 	 */
 
-	varPtr->value.objPtr = newValuePtr;
-	Tcl_IncrRefCount(newValuePtr);      /* var is another ref */
-	if (oldValuePtr != NULL) {
-	    TclDecrRefCount(oldValuePtr);   /* discard old value */
-	}
+        varPtr->value.objPtr = newValuePtr;
+        Tcl_IncrRefCount(newValuePtr); /* var is another ref */
+        if (oldValuePtr != NULL) {
+            TclDecrRefCount(oldValuePtr); /* discard old value */
+        }
     }
     TclSetVarScalar(varPtr);
     TclClearVarUndefined(varPtr);
     if (arrayPtr != NULL) {
-	TclClearVarUndefined(arrayPtr);
+        TclClearVarUndefined(arrayPtr);
     }
 
     /*
      * Invoke any write traces for the variable.
      */
 
-    if ((varPtr->tracePtr != NULL)
-	    || ((arrayPtr != NULL) && (arrayPtr->tracePtr != NULL))) {
-	if (TCL_ERROR == CallVarTraces(iPtr, arrayPtr, varPtr, part1, part2,
-	        (flags & (TCL_GLOBAL_ONLY|TCL_NAMESPACE_ONLY))
-		| TCL_TRACE_WRITES, (flags & TCL_LEAVE_ERR_MSG))) {
-	    goto cleanup;
-	}
+    if ((varPtr->tracePtr != NULL) || ((arrayPtr != NULL) && (arrayPtr->tracePtr != NULL))) {
+        if (TCL_ERROR ==
+            CallVarTraces(iPtr, arrayPtr, varPtr, part1, part2,
+                          (flags & (TCL_GLOBAL_ONLY | TCL_NAMESPACE_ONLY)) | TCL_TRACE_WRITES,
+                          (flags & TCL_LEAVE_ERR_MSG))) {
+            goto cleanup;
+        }
     }
 
     /*
@@ -1571,7 +1522,7 @@ TclPtrSetVar(Tcl_Interp * interp, register Var * varPtr, Var * arrayPtr, CONST c
      */
 
     if (TclIsVarScalar(varPtr) && !TclIsVarUndefined(varPtr)) {
-	return varPtr->value.objPtr;
+        return varPtr->value.objPtr;
     }
 
     /*
@@ -1586,9 +1537,9 @@ TclPtrSetVar(Tcl_Interp * interp, register Var * varPtr, Var * arrayPtr, CONST c
      * free up the relevant structures and hash table entries.
      */
 
-    cleanup:
+cleanup:
     if (TclIsVarUndefined(varPtr)) {
-	CleanupVar(varPtr, arrayPtr);
+        CleanupVar(varPtr, arrayPtr);
     }
     return resultPtr;
 }
@@ -1619,24 +1570,21 @@ TclPtrSetVar(Tcl_Interp * interp, register Var * varPtr, Var * arrayPtr, CONST c
  *----------------------------------------------------------------------
  */
 
-Tcl_Obj *
-TclIncrVar2(Tcl_Interp * interp, Tcl_Obj * part1Ptr, Tcl_Obj * part2Ptr, long incrAmount, int flags)
+Tcl_Obj *TclIncrVar2(Tcl_Interp *interp, Tcl_Obj *part1Ptr, Tcl_Obj *part2Ptr, long incrAmount,
+                     int flags)
 {
     Var *varPtr, *arrayPtr;
     char *part1, *part2;
 
     part1 = TclGetString(part1Ptr);
-    part2 = ((part2Ptr == NULL)? NULL : TclGetString(part2Ptr));
+    part2 = ((part2Ptr == NULL) ? NULL : TclGetString(part2Ptr));
 
-    varPtr = TclObjLookupVar(interp, part1Ptr, part2, flags, "read",
-	    0, 1, &arrayPtr);
+    varPtr = TclObjLookupVar(interp, part1Ptr, part2, flags, "read", 0, 1, &arrayPtr);
     if (varPtr == NULL) {
-	Tcl_AddObjErrorInfo(interp,
-		"\n    (reading value of variable to increment)", -1);
-	return NULL;
+        Tcl_AddObjErrorInfo(interp, "\n    (reading value of variable to increment)", -1);
+        return NULL;
     }
-    return TclPtrIncrVar(interp, varPtr, arrayPtr, part1, part2,
-	    incrAmount, flags);
+    return TclPtrIncrVar(interp, varPtr, arrayPtr, part1, part2, incrAmount, flags);
 }
 
 /*
@@ -1665,11 +1613,11 @@ TclIncrVar2(Tcl_Interp * interp, Tcl_Obj * part1Ptr, Tcl_Obj * part2Ptr, long in
  *----------------------------------------------------------------------
  */
 
-Tcl_Obj *
-TclPtrIncrVar(Tcl_Interp * interp, Var * varPtr, Var * arrayPtr, CONST char * part1, CONST char * part2, CONST long incrAmount, CONST int flags)
+Tcl_Obj *TclPtrIncrVar(Tcl_Interp *interp, Var *varPtr, Var *arrayPtr, CONST char *part1,
+                       CONST char *part2, CONST long incrAmount, CONST int flags)
 {
     register Tcl_Obj *varValuePtr;
-    int createdNewObj;		/* Set 1 if var's value object is shared
+    int createdNewObj; /* Set 1 if var's value object is shared
 				 * so we must increment a copy (i.e. copy
 				 * on write). */
     long i;
@@ -1677,9 +1625,8 @@ TclPtrIncrVar(Tcl_Interp * interp, Var * varPtr, Var * arrayPtr, CONST char * pa
     varValuePtr = TclPtrGetVar(interp, varPtr, arrayPtr, part1, part2, flags);
 
     if (varValuePtr == NULL) {
-	Tcl_AddObjErrorInfo(interp,
-		"\n    (reading value of variable to increment)", -1);
-	return NULL;
+        Tcl_AddObjErrorInfo(interp, "\n    (reading value of variable to increment)", -1);
+        return NULL;
     }
 
     /*
@@ -1691,41 +1638,39 @@ TclPtrIncrVar(Tcl_Interp * interp, Var * varPtr, Var * arrayPtr, CONST char * pa
 
     createdNewObj = 0;
     if (Tcl_IsShared(varValuePtr)) {
-	varValuePtr = Tcl_DuplicateObj(varValuePtr);
-	createdNewObj = 1;
+        varValuePtr = Tcl_DuplicateObj(varValuePtr);
+        createdNewObj = 1;
     }
     if (varValuePtr->typePtr == &tclWideIntType) {
-	Tcl_WideInt wide;
-	TclGetWide(wide,varValuePtr);
-	Tcl_SetWideIntObj(varValuePtr, wide + Tcl_LongAsWide(incrAmount));
+        Tcl_WideInt wide;
+        TclGetWide(wide, varValuePtr);
+        Tcl_SetWideIntObj(varValuePtr, wide + Tcl_LongAsWide(incrAmount));
     } else if (varValuePtr->typePtr == &tclIntType) {
-	i = varValuePtr->internalRep.longValue;
-	Tcl_SetIntObj(varValuePtr, i + incrAmount);
+        i = varValuePtr->internalRep.longValue;
+        Tcl_SetIntObj(varValuePtr, i + incrAmount);
     } else {
-	/*
+        /*
 	 * Not an integer or wide internal-rep...
 	 */
-	Tcl_WideInt wide;
-	if (Tcl_GetWideIntFromObj(interp, varValuePtr, &wide) != TCL_OK) {
-	    if (createdNewObj) {
-		Tcl_DecrRefCount(varValuePtr); /* free unneeded copy */
-	    }
-	    return NULL;
-	}
-	if (wide <= Tcl_LongAsWide(LONG_MAX)
-		&& wide >= Tcl_LongAsWide(LONG_MIN)) {
-	    Tcl_SetLongObj(varValuePtr, Tcl_WideAsLong(wide) + incrAmount);
-	} else {
-	    Tcl_SetWideIntObj(varValuePtr, wide + Tcl_LongAsWide(incrAmount));
-	}
+        Tcl_WideInt wide;
+        if (Tcl_GetWideIntFromObj(interp, varValuePtr, &wide) != TCL_OK) {
+            if (createdNewObj) {
+                Tcl_DecrRefCount(varValuePtr); /* free unneeded copy */
+            }
+            return NULL;
+        }
+        if (wide <= Tcl_LongAsWide(LONG_MAX) && wide >= Tcl_LongAsWide(LONG_MIN)) {
+            Tcl_SetLongObj(varValuePtr, Tcl_WideAsLong(wide) + incrAmount);
+        } else {
+            Tcl_SetWideIntObj(varValuePtr, wide + Tcl_LongAsWide(incrAmount));
+        }
     }
 
     /*
      * Store the variable's new value and run any write traces.
      */
 
-    return TclPtrSetVar(interp, varPtr, arrayPtr, part1, part2,
-	    varValuePtr, flags);
+    return TclPtrSetVar(interp, varPtr, arrayPtr, part1, part2, varValuePtr, flags);
 }
 
 /*
@@ -1748,10 +1693,9 @@ TclPtrIncrVar(Tcl_Interp * interp, Var * varPtr, Var * arrayPtr, CONST char * pa
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_UnsetVar(Tcl_Interp * interp, CONST char * varName, int flags)
+int Tcl_UnsetVar(Tcl_Interp *interp, CONST char *varName, int flags)
 {
-    return Tcl_UnsetVar2(interp, varName, (char *) NULL, flags);
+    return Tcl_UnsetVar2(interp, varName, (char *)NULL, flags);
 }
 
 /*
@@ -1775,8 +1719,7 @@ Tcl_UnsetVar(Tcl_Interp * interp, CONST char * varName, int flags)
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_UnsetVar2(Tcl_Interp * interp, CONST char * part1, CONST char * part2, int flags)
+int Tcl_UnsetVar2(Tcl_Interp *interp, CONST char *part1, CONST char *part2, int flags)
 {
     int result;
     Tcl_Obj *part1Ptr;
@@ -1788,7 +1731,6 @@ Tcl_UnsetVar2(Tcl_Interp * interp, CONST char * part1, CONST char * part2, int f
 
     return result;
 }
-
 
 /*
  *----------------------------------------------------------------------
@@ -1811,12 +1753,11 @@ Tcl_UnsetVar2(Tcl_Interp * interp, CONST char * part1, CONST char * part2, int f
  *----------------------------------------------------------------------
  */
 
-int
-TclObjUnsetVar2(Tcl_Interp * interp, Tcl_Obj * part1Ptr, CONST char * part2, int flags)
+int TclObjUnsetVar2(Tcl_Interp *interp, Tcl_Obj *part1Ptr, CONST char *part2, int flags)
 {
     Var dummyVar;
     Var *varPtr, *dummyVarPtr;
-    Interp *iPtr = (Interp *) interp;
+    Interp *iPtr = (Interp *)interp;
     Var *arrayPtr;
     ActiveVarTrace *activePtr;
     Tcl_Obj *objPtr;
@@ -1825,15 +1766,15 @@ TclObjUnsetVar2(Tcl_Interp * interp, Tcl_Obj * part1Ptr, CONST char * part2, int
 
     part1 = TclGetString(part1Ptr);
     varPtr = TclObjLookupVar(interp, part1Ptr, part2, flags, "unset",
-	    /*createPart1*/ 0, /*createPart2*/ 0, &arrayPtr);
+                             /*createPart1*/ 0, /*createPart2*/ 0, &arrayPtr);
     if (varPtr == NULL) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
 
-    result = (TclIsVarUndefined(varPtr)? TCL_ERROR : TCL_OK);
+    result = (TclIsVarUndefined(varPtr) ? TCL_ERROR : TCL_OK);
 
     if ((arrayPtr != NULL) && (arrayPtr->searchPtr != NULL)) {
-	DeleteSearches(arrayPtr);
+        DeleteSearches(arrayPtr);
     }
 
     /*
@@ -1866,25 +1807,24 @@ TclObjUnsetVar2(Tcl_Interp * interp, Tcl_Obj * part1Ptr, CONST char * part2, int
      *    call unset traces even if other traces are pending.
      */
 
-    if ((dummyVar.tracePtr != NULL)
-	    || ((arrayPtr != NULL) && (arrayPtr->tracePtr != NULL))) {
-	varPtr->refCount++;
-	dummyVar.flags &= ~VAR_TRACE_ACTIVE;
-	CallVarTraces(iPtr, arrayPtr, &dummyVar, part1, part2,
-		(flags & (TCL_GLOBAL_ONLY|TCL_NAMESPACE_ONLY))
-		| TCL_TRACE_UNSETS, /* leaveErrMsg */ 0);
-	while (dummyVar.tracePtr != NULL) {
-	    VarTrace *tracePtr = dummyVar.tracePtr;
-	    dummyVar.tracePtr = tracePtr->nextPtr;
-	    Tcl_EventuallyFree((ClientData) tracePtr, TCL_DYNAMIC);
-	}
-	for (activePtr = iPtr->activeVarTracePtr;  activePtr != NULL;
-	     activePtr = activePtr->nextPtr) {
-	    if (activePtr->varPtr == varPtr) {
-		activePtr->nextTracePtr = NULL;
-	    }
-	}
-	varPtr->refCount--;
+    if ((dummyVar.tracePtr != NULL) || ((arrayPtr != NULL) && (arrayPtr->tracePtr != NULL))) {
+        varPtr->refCount++;
+        dummyVar.flags &= ~VAR_TRACE_ACTIVE;
+        CallVarTraces(iPtr, arrayPtr, &dummyVar, part1, part2,
+                      (flags & (TCL_GLOBAL_ONLY | TCL_NAMESPACE_ONLY)) | TCL_TRACE_UNSETS,
+                      /* leaveErrMsg */ 0);
+        while (dummyVar.tracePtr != NULL) {
+            VarTrace *tracePtr = dummyVar.tracePtr;
+            dummyVar.tracePtr = tracePtr->nextPtr;
+            Tcl_EventuallyFree((ClientData)tracePtr, TCL_DYNAMIC);
+        }
+        for (activePtr = iPtr->activeVarTracePtr; activePtr != NULL;
+             activePtr = activePtr->nextPtr) {
+            if (activePtr->varPtr == varPtr) {
+                activePtr->nextTracePtr = NULL;
+            }
+        }
+        varPtr->refCount--;
     }
 
     /*
@@ -1896,7 +1836,7 @@ TclObjUnsetVar2(Tcl_Interp * interp, Tcl_Obj * part1Ptr, CONST char * part2, int
 
     dummyVarPtr = &dummyVar;
     if (TclIsVarArray(dummyVarPtr) && !TclIsVarUndefined(dummyVarPtr)) {
-	/*
+        /*
 	 * Deleting the elements of the array may cause traces to be fired
 	 * on those elements.  Before deleting them, bump the reference count
 	 * of the array, so that if those trace procs make a global or upvar
@@ -1908,18 +1848,16 @@ TclObjUnsetVar2(Tcl_Interp * interp, Tcl_Obj * part1Ptr, CONST char * part2, int
 	 * array are being deleted when the array still exists, but since the
 	 * array is about to be removed anyway, that shouldn't really matter.
 	 */
-	varPtr->refCount++;
-	DeleteArray(iPtr, part1, dummyVarPtr,
-		(flags & (TCL_GLOBAL_ONLY|TCL_NAMESPACE_ONLY))
-		| TCL_TRACE_UNSETS);
-	/* Decr ref count */
-	varPtr->refCount--;
+        varPtr->refCount++;
+        DeleteArray(iPtr, part1, dummyVarPtr,
+                    (flags & (TCL_GLOBAL_ONLY | TCL_NAMESPACE_ONLY)) | TCL_TRACE_UNSETS);
+        /* Decr ref count */
+        varPtr->refCount--;
     }
-    if (TclIsVarScalar(dummyVarPtr)
-	    && (dummyVarPtr->value.objPtr != NULL)) {
-	objPtr = dummyVarPtr->value.objPtr;
-	TclDecrRefCount(objPtr);
-	dummyVarPtr->value.objPtr = NULL;
+    if (TclIsVarScalar(dummyVarPtr) && (dummyVarPtr->value.objPtr != NULL)) {
+        objPtr = dummyVarPtr->value.objPtr;
+        TclDecrRefCount(objPtr);
+        dummyVarPtr->value.objPtr = NULL;
     }
 
     /*
@@ -1927,8 +1865,8 @@ TclObjUnsetVar2(Tcl_Interp * interp, Tcl_Obj * part1Ptr, CONST char * part2, int
      */
 
     if (varPtr->flags & VAR_NAMESPACE_VAR) {
-	varPtr->flags &= ~VAR_NAMESPACE_VAR;
-	varPtr->refCount--;
+        varPtr->flags &= ~VAR_NAMESPACE_VAR;
+        varPtr->refCount--;
     }
 
     /*
@@ -1936,10 +1874,10 @@ TclObjUnsetVar2(Tcl_Interp * interp, Tcl_Obj * part1Ptr, CONST char * part2, int
      */
 
     if (result != TCL_OK) {
-	if (flags & TCL_LEAVE_ERR_MSG) {
-	    VarErrMsg(interp, part1, part2, "unset",
-		    ((arrayPtr == NULL) ? noSuchVar : noSuchElement));
-	}
+        if (flags & TCL_LEAVE_ERR_MSG) {
+            VarErrMsg(interp, part1, part2, "unset",
+                      ((arrayPtr == NULL) ? noSuchVar : noSuchElement));
+        }
     }
 
     /*
@@ -1973,11 +1911,10 @@ TclObjUnsetVar2(Tcl_Interp * interp, Tcl_Obj * part1Ptr, CONST char * part2, int
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_TraceVar(Tcl_Interp * interp, CONST char * varName, int flags, Tcl_VarTraceProc * proc, ClientData clientData)
+int Tcl_TraceVar(Tcl_Interp *interp, CONST char *varName, int flags, Tcl_VarTraceProc *proc,
+                 ClientData clientData)
 {
-    return Tcl_TraceVar2(interp, varName, (char *) NULL,
-	    flags, proc, clientData);
+    return Tcl_TraceVar2(interp, varName, (char *)NULL, flags, proc, clientData);
 }
 
 /*
@@ -2001,8 +1938,8 @@ Tcl_TraceVar(Tcl_Interp * interp, CONST char * varName, int flags, Tcl_VarTraceP
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_TraceVar2(Tcl_Interp * interp, CONST char * part1, CONST char * part2, int flags, Tcl_VarTraceProc * proc, ClientData clientData)
+int Tcl_TraceVar2(Tcl_Interp *interp, CONST char *part1, CONST char *part2, int flags,
+                  Tcl_VarTraceProc *proc, ClientData clientData)
 {
     Var *varPtr, *arrayPtr;
     register VarTrace *tracePtr;
@@ -2015,11 +1952,10 @@ Tcl_TraceVar2(Tcl_Interp * interp, CONST char * part1, CONST char * part2, int f
      * now occur since we have trace flags with values 0x1000 and higher.
      */
     flagMask = TCL_GLOBAL_ONLY | TCL_NAMESPACE_ONLY;
-    varPtr = TclLookupVar(interp, part1, part2,
-	    (flags & flagMask) | TCL_LEAVE_ERR_MSG,
-	    "trace", /*createPart1*/ 1, /*createPart2*/ 1, &arrayPtr);
+    varPtr = TclLookupVar(interp, part1, part2, (flags & flagMask) | TCL_LEAVE_ERR_MSG, "trace",
+                          /*createPart1*/ 1, /*createPart2*/ 1, &arrayPtr);
     if (varPtr == NULL) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
 
     /*
@@ -2027,25 +1963,25 @@ Tcl_TraceVar2(Tcl_Interp * interp, CONST char * part1, CONST char * part2, int f
      * panic() because there should be no code path that ever sets
      * both flags.
      */
-    if ((flags&TCL_TRACE_RESULT_DYNAMIC) && (flags&TCL_TRACE_RESULT_OBJECT)) {
-	panic("bad result flag combination");
+    if ((flags & TCL_TRACE_RESULT_DYNAMIC) && (flags & TCL_TRACE_RESULT_OBJECT)) {
+        panic("bad result flag combination");
     }
 
     /*
      * Set up trace information.
      */
 
-    flagMask = TCL_TRACE_READS | TCL_TRACE_WRITES | TCL_TRACE_UNSETS |
-	TCL_TRACE_ARRAY | TCL_TRACE_RESULT_DYNAMIC | TCL_TRACE_RESULT_OBJECT;
+    flagMask = TCL_TRACE_READS | TCL_TRACE_WRITES | TCL_TRACE_UNSETS | TCL_TRACE_ARRAY |
+               TCL_TRACE_RESULT_DYNAMIC | TCL_TRACE_RESULT_OBJECT;
 #ifndef TCL_REMOVE_OBSOLETE_TRACES
     flagMask |= TCL_TRACE_OLD_STYLE;
 #endif
-    tracePtr = (VarTrace *) ckalloc(sizeof(VarTrace));
-    tracePtr->traceProc		= proc;
-    tracePtr->clientData	= clientData;
-    tracePtr->flags		= flags & flagMask;
-    tracePtr->nextPtr		= varPtr->tracePtr;
-    varPtr->tracePtr		= tracePtr;
+    tracePtr = (VarTrace *)ckalloc(sizeof(VarTrace));
+    tracePtr->traceProc = proc;
+    tracePtr->clientData = clientData;
+    tracePtr->flags = flags & flagMask;
+    tracePtr->nextPtr = varPtr->tracePtr;
+    varPtr->tracePtr = tracePtr;
     return TCL_OK;
 }
 
@@ -2067,10 +2003,10 @@ Tcl_TraceVar2(Tcl_Interp * interp, CONST char * part1, CONST char * part2, int f
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_UntraceVar(Tcl_Interp * interp, CONST char * varName, int flags, Tcl_VarTraceProc * proc, ClientData clientData)
+void Tcl_UntraceVar(Tcl_Interp *interp, CONST char *varName, int flags, Tcl_VarTraceProc *proc,
+                    ClientData clientData)
 {
-    Tcl_UntraceVar2(interp, varName, (char *) NULL, flags, proc, clientData);
+    Tcl_UntraceVar2(interp, varName, (char *)NULL, flags, proc, clientData);
 }
 
 /*
@@ -2091,13 +2027,13 @@ Tcl_UntraceVar(Tcl_Interp * interp, CONST char * varName, int flags, Tcl_VarTrac
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_UntraceVar2(Tcl_Interp * interp, CONST char * part1, CONST char * part2, int flags, Tcl_VarTraceProc * proc, ClientData clientData)
+void Tcl_UntraceVar2(Tcl_Interp *interp, CONST char *part1, CONST char *part2, int flags,
+                     Tcl_VarTraceProc *proc, ClientData clientData)
 {
     register VarTrace *tracePtr;
     VarTrace *prevPtr;
     Var *varPtr, *arrayPtr;
-    Interp *iPtr = (Interp *) interp;
+    Interp *iPtr = (Interp *)interp;
     ActiveVarTrace *activePtr;
     int flagMask;
 
@@ -2107,32 +2043,31 @@ Tcl_UntraceVar2(Tcl_Interp * interp, CONST char * part1, CONST char * part2, int
      */
     flagMask = TCL_GLOBAL_ONLY | TCL_NAMESPACE_ONLY;
     varPtr = TclLookupVar(interp, part1, part2, flags & flagMask,
-	    /*msg*/ (char *) NULL,
-	    /*createPart1*/ 0, /*createPart2*/ 0, &arrayPtr);
+                          /*msg*/ (char *)NULL,
+                          /*createPart1*/ 0, /*createPart2*/ 0, &arrayPtr);
     if (varPtr == NULL) {
-	return;
+        return;
     }
-
 
     /*
      * Set up a mask to mask out the parts of the flags that we are not
      * interested in now.
      */
-    flagMask = TCL_TRACE_READS | TCL_TRACE_WRITES | TCL_TRACE_UNSETS |
-	TCL_TRACE_ARRAY | TCL_TRACE_RESULT_DYNAMIC | TCL_TRACE_RESULT_OBJECT;
+    flagMask = TCL_TRACE_READS | TCL_TRACE_WRITES | TCL_TRACE_UNSETS | TCL_TRACE_ARRAY |
+               TCL_TRACE_RESULT_DYNAMIC | TCL_TRACE_RESULT_OBJECT;
 #ifndef TCL_REMOVE_OBSOLETE_TRACES
     flagMask |= TCL_TRACE_OLD_STYLE;
 #endif
     flags &= flagMask;
-    for (tracePtr = varPtr->tracePtr, prevPtr = NULL;  ;
-	 prevPtr = tracePtr, tracePtr = tracePtr->nextPtr) {
-	if (tracePtr == NULL) {
-	    return;
-	}
-	if ((tracePtr->traceProc == proc) && (tracePtr->flags == flags)
-		&& (tracePtr->clientData == clientData)) {
-	    break;
-	}
+    for (tracePtr = varPtr->tracePtr, prevPtr = NULL;;
+         prevPtr = tracePtr, tracePtr = tracePtr->nextPtr) {
+        if (tracePtr == NULL) {
+            return;
+        }
+        if ((tracePtr->traceProc == proc) && (tracePtr->flags == flags) &&
+            (tracePtr->clientData == clientData)) {
+            break;
+        }
     }
 
     /*
@@ -2141,18 +2076,17 @@ Tcl_UntraceVar2(Tcl_Interp * interp, CONST char * part1, CONST char * part2, int
      * processed by CallVarTraces.
      */
 
-    for (activePtr = iPtr->activeVarTracePtr;  activePtr != NULL;
-	 activePtr = activePtr->nextPtr) {
-	if (activePtr->nextTracePtr == tracePtr) {
-	    activePtr->nextTracePtr = tracePtr->nextPtr;
-	}
+    for (activePtr = iPtr->activeVarTracePtr; activePtr != NULL; activePtr = activePtr->nextPtr) {
+        if (activePtr->nextTracePtr == tracePtr) {
+            activePtr->nextTracePtr = tracePtr->nextPtr;
+        }
     }
     if (prevPtr == NULL) {
-	varPtr->tracePtr = tracePtr->nextPtr;
+        varPtr->tracePtr = tracePtr->nextPtr;
     } else {
-	prevPtr->nextPtr = tracePtr->nextPtr;
+        prevPtr->nextPtr = tracePtr->nextPtr;
     }
-    Tcl_EventuallyFree((ClientData) tracePtr, TCL_DYNAMIC);
+    Tcl_EventuallyFree((ClientData)tracePtr, TCL_DYNAMIC);
 
     /*
      * If this is the last trace on the variable, and the variable is
@@ -2160,7 +2094,7 @@ Tcl_UntraceVar2(Tcl_Interp * interp, CONST char * part1, CONST char * part2, int
      */
 
     if (TclIsVarUndefined(varPtr)) {
-	CleanupVar(varPtr, (Var *) NULL);
+        CleanupVar(varPtr, (Var *)NULL);
     }
 }
 
@@ -2190,11 +2124,10 @@ Tcl_UntraceVar2(Tcl_Interp * interp, CONST char * part1, CONST char * part2, int
  *----------------------------------------------------------------------
  */
 
-ClientData
-Tcl_VarTraceInfo(Tcl_Interp * interp, CONST char * varName, int flags, Tcl_VarTraceProc * proc, ClientData prevClientData)
+ClientData Tcl_VarTraceInfo(Tcl_Interp *interp, CONST char *varName, int flags,
+                            Tcl_VarTraceProc *proc, ClientData prevClientData)
 {
-    return Tcl_VarTraceInfo2(interp, varName, (char *) NULL,
-	    flags, proc, prevClientData);
+    return Tcl_VarTraceInfo2(interp, varName, (char *)NULL, flags, proc, prevClientData);
 }
 
 /*
@@ -2214,18 +2147,17 @@ Tcl_VarTraceInfo(Tcl_Interp * interp, CONST char * varName, int flags, Tcl_VarTr
  *----------------------------------------------------------------------
  */
 
-ClientData
-Tcl_VarTraceInfo2(Tcl_Interp * interp, CONST char * part1, CONST char * part2, int flags, Tcl_VarTraceProc * proc, ClientData prevClientData)
+ClientData Tcl_VarTraceInfo2(Tcl_Interp *interp, CONST char *part1, CONST char *part2, int flags,
+                             Tcl_VarTraceProc *proc, ClientData prevClientData)
 {
     register VarTrace *tracePtr;
     Var *varPtr, *arrayPtr;
 
-    varPtr = TclLookupVar(interp, part1, part2,
-	    flags & (TCL_GLOBAL_ONLY|TCL_NAMESPACE_ONLY),
-	    /*msg*/ (char *) NULL,
-	    /*createPart1*/ 0, /*createPart2*/ 0, &arrayPtr);
+    varPtr = TclLookupVar(interp, part1, part2, flags & (TCL_GLOBAL_ONLY | TCL_NAMESPACE_ONLY),
+                          /*msg*/ (char *)NULL,
+                          /*createPart1*/ 0, /*createPart2*/ 0, &arrayPtr);
     if (varPtr == NULL) {
-	return NULL;
+        return NULL;
     }
 
     /*
@@ -2234,18 +2166,17 @@ Tcl_VarTraceInfo2(Tcl_Interp * interp, CONST char * part1, CONST char * part2, i
 
     tracePtr = varPtr->tracePtr;
     if (prevClientData != NULL) {
-	for ( ;  tracePtr != NULL;  tracePtr = tracePtr->nextPtr) {
-	    if ((tracePtr->clientData == prevClientData)
-		    && (tracePtr->traceProc == proc)) {
-		tracePtr = tracePtr->nextPtr;
-		break;
-	    }
-	}
+        for (; tracePtr != NULL; tracePtr = tracePtr->nextPtr) {
+            if ((tracePtr->clientData == prevClientData) && (tracePtr->traceProc == proc)) {
+                tracePtr = tracePtr->nextPtr;
+                break;
+            }
+        }
     }
-    for ( ;  tracePtr != NULL;  tracePtr = tracePtr->nextPtr) {
-	if (tracePtr->traceProc == proc) {
-	    return tracePtr->clientData;
-	}
+    for (; tracePtr != NULL; tracePtr = tracePtr->nextPtr) {
+        if (tracePtr->traceProc == proc) {
+            return tracePtr->clientData;
+        }
     }
     return NULL;
 }
@@ -2267,23 +2198,21 @@ Tcl_VarTraceInfo2(Tcl_Interp * interp, CONST char * part1, CONST char * part2, i
  *----------------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-int
-Tcl_UnsetObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+/* ARGSUSED */
+int Tcl_UnsetObjCmd(ClientData dummy, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
     register int i, flags = TCL_LEAVE_ERR_MSG;
     register char *name;
 
     if (objc < 1) {
-	Tcl_WrongNumArgs(interp, 1, objv,
-		"?-nocomplain? ?--? ?varName varName ...?");
-	return TCL_ERROR;
+        Tcl_WrongNumArgs(interp, 1, objv, "?-nocomplain? ?--? ?varName varName ...?");
+        return TCL_ERROR;
     } else if (objc == 1) {
-	/*
+        /*
 	 * Do nothing if no arguments supplied, so as to match
 	 * command documentation.
 	 */
-	return TCL_OK;
+        return TCL_OK;
     }
 
     /*
@@ -2294,24 +2223,24 @@ Tcl_UnsetObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST 
     i = 1;
     name = TclGetString(objv[i]);
     if (name[0] == '-') {
- 	if (strcmp("-nocomplain", name) == 0) {
-	    i++;
- 	    if (i == objc) {
-		return TCL_OK;
-	    }
- 	    flags = 0;
- 	    name = TclGetString(objv[i]);
- 	}
- 	if (strcmp("--", name) == 0) {
- 	    i++;
- 	}
+        if (strcmp("-nocomplain", name) == 0) {
+            i++;
+            if (i == objc) {
+                return TCL_OK;
+            }
+            flags = 0;
+            name = TclGetString(objv[i]);
+        }
+        if (strcmp("--", name) == 0) {
+            i++;
+        }
     }
 
-    for (; i < objc;  i++) {
-	if ((TclObjUnsetVar2(interp, objv[i], NULL, flags) != TCL_OK)
-		&& (flags == TCL_LEAVE_ERR_MSG)) {
-	    return TCL_ERROR;
-	}
+    for (; i < objc; i++) {
+        if ((TclObjUnsetVar2(interp, objv[i], NULL, flags) != TCL_OK) &&
+            (flags == TCL_LEAVE_ERR_MSG)) {
+            return TCL_ERROR;
+        }
     }
     return TCL_OK;
 }
@@ -2333,49 +2262,48 @@ Tcl_UnsetObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST 
  *----------------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-int
-Tcl_AppendObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+/* ARGSUSED */
+int Tcl_AppendObjCmd(ClientData dummy, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
     Var *varPtr, *arrayPtr;
     char *part1;
 
     register Tcl_Obj *varValuePtr = NULL;
-    					/* Initialized to avoid compiler
+    /* Initialized to avoid compiler
 				         * warning. */
     int i;
 
     if (objc < 2) {
-	Tcl_WrongNumArgs(interp, 1, objv, "varName ?value value ...?");
-	return TCL_ERROR;
+        Tcl_WrongNumArgs(interp, 1, objv, "varName ?value value ...?");
+        return TCL_ERROR;
     }
 
     if (objc == 2) {
-	varValuePtr = Tcl_ObjGetVar2(interp, objv[1], NULL, TCL_LEAVE_ERR_MSG);
-	if (varValuePtr == NULL) {
-	    return TCL_ERROR;
-	}
+        varValuePtr = Tcl_ObjGetVar2(interp, objv[1], NULL, TCL_LEAVE_ERR_MSG);
+        if (varValuePtr == NULL) {
+            return TCL_ERROR;
+        }
     } else {
-	varPtr = TclObjLookupVar(interp, objv[1], NULL, TCL_LEAVE_ERR_MSG,
-		"set", /*createPart1*/ 1, /*createPart2*/ 1, &arrayPtr);
-	part1 = TclGetString(objv[1]);
-	if (varPtr == NULL) {
-	    return TCL_ERROR;
-	}
-	for (i = 2;  i < objc;  i++) {
-	    /*
+        varPtr = TclObjLookupVar(interp, objv[1], NULL, TCL_LEAVE_ERR_MSG, "set", /*createPart1*/ 1,
+                                 /*createPart2*/ 1, &arrayPtr);
+        part1 = TclGetString(objv[1]);
+        if (varPtr == NULL) {
+            return TCL_ERROR;
+        }
+        for (i = 2; i < objc; i++) {
+            /*
 	     * Note that we do not need to increase the refCount of
 	     * the Var pointers: should a trace delete the variable,
 	     * the return value of TclPtrSetVar will be NULL, and we
 	     * will not access the variable again.
 	     */
 
-	    varValuePtr = TclPtrSetVar(interp, varPtr, arrayPtr, part1, NULL,
-	            objv[i], (TCL_APPEND_VALUE | TCL_LEAVE_ERR_MSG));
-	    if (varValuePtr == NULL) {
-		return TCL_ERROR;
-	    }
-	}
+            varValuePtr = TclPtrSetVar(interp, varPtr, arrayPtr, part1, NULL, objv[i],
+                                       (TCL_APPEND_VALUE | TCL_LEAVE_ERR_MSG));
+            if (varValuePtr == NULL) {
+                return TCL_ERROR;
+            }
+        }
     }
     Tcl_SetObjResult(interp, varValuePtr);
     return TCL_OK;
@@ -2398,9 +2326,8 @@ Tcl_AppendObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST
  *----------------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-int
-Tcl_LappendObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+/* ARGSUSED */
+int Tcl_LappendObjCmd(ClientData dummy, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
     Tcl_Obj *varValuePtr, *newValuePtr;
     register List *listRepPtr;
@@ -2410,27 +2337,26 @@ Tcl_LappendObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONS
     char *part1;
 
     if (objc < 2) {
-	Tcl_WrongNumArgs(interp, 1, objv, "varName ?value value ...?");
-	return TCL_ERROR;
+        Tcl_WrongNumArgs(interp, 1, objv, "varName ?value value ...?");
+        return TCL_ERROR;
     }
     if (objc == 2) {
-	newValuePtr = Tcl_ObjGetVar2(interp, objv[1], (Tcl_Obj *) NULL, 0);
-	if (newValuePtr == NULL) {
-	    /*
+        newValuePtr = Tcl_ObjGetVar2(interp, objv[1], (Tcl_Obj *)NULL, 0);
+        if (newValuePtr == NULL) {
+            /*
 	     * The variable doesn't exist yet. Just create it with an empty
 	     * initial value.
 	     */
 
-	    varValuePtr = Tcl_NewObj();
-	    newValuePtr = Tcl_ObjSetVar2(interp, objv[1], NULL, varValuePtr,
-		    TCL_LEAVE_ERR_MSG);
-	    if (newValuePtr == NULL) {
-		Tcl_DecrRefCount(varValuePtr); /* free unneeded object */
-		return TCL_ERROR;
-	    }
-	}
+            varValuePtr = Tcl_NewObj();
+            newValuePtr = Tcl_ObjSetVar2(interp, objv[1], NULL, varValuePtr, TCL_LEAVE_ERR_MSG);
+            if (newValuePtr == NULL) {
+                Tcl_DecrRefCount(varValuePtr); /* free unneeded object */
+                return TCL_ERROR;
+            }
+        }
     } else {
-	/*
+        /*
 	 * We have arguments to append. We used to call Tcl_SetVar2 to
 	 * append each argument one at a time to ensure that traces were run
 	 * for each append step. We now append the arguments all at once
@@ -2440,10 +2366,10 @@ Tcl_LappendObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONS
 	 * we create a new copy to modify: this is "copy on write".
 	 */
 
-	createdNewObj = 0;
-	createVar = 1;
+        createdNewObj = 0;
+        createVar = 1;
 
-	/*
+        /*
 	 * Use the TCL_TRACE_READS flag to ensure that if we have an
 	 * array with no elements set yet, but with a read trace on it,
 	 * we will create the variable and get read traces triggered.
@@ -2452,105 +2378,103 @@ Tcl_LappendObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONS
 	 * even if the variable was undefined and unused.
 	 */
 
-	varPtr = TclObjLookupVar(interp, objv[1], NULL, TCL_LEAVE_ERR_MSG,
-		"set", /*createPart1*/ 1, /*createPart2*/ 1, &arrayPtr);
-	if (varPtr == NULL) {
-	    return TCL_ERROR;
-	}
-	varPtr->refCount++;
-	if (arrayPtr != NULL) {
-	    arrayPtr->refCount++;
-	}
-	part1 = TclGetString(objv[1]);
-	varValuePtr = TclPtrGetVar(interp, varPtr, arrayPtr, part1, NULL,
-	        (TCL_TRACE_READS | TCL_LEAVE_ERR_MSG));
-	varPtr->refCount--;
-	if (arrayPtr != NULL) {
-	    arrayPtr->refCount--;
-	}
+        varPtr = TclObjLookupVar(interp, objv[1], NULL, TCL_LEAVE_ERR_MSG, "set", /*createPart1*/ 1,
+                                 /*createPart2*/ 1, &arrayPtr);
+        if (varPtr == NULL) {
+            return TCL_ERROR;
+        }
+        varPtr->refCount++;
+        if (arrayPtr != NULL) {
+            arrayPtr->refCount++;
+        }
+        part1 = TclGetString(objv[1]);
+        varValuePtr = TclPtrGetVar(interp, varPtr, arrayPtr, part1, NULL,
+                                   (TCL_TRACE_READS | TCL_LEAVE_ERR_MSG));
+        varPtr->refCount--;
+        if (arrayPtr != NULL) {
+            arrayPtr->refCount--;
+        }
 
-	if (varValuePtr == NULL) {
-	    /*
+        if (varValuePtr == NULL) {
+            /*
 	     * We couldn't read the old value: either the var doesn't yet
 	     * exist or it's an array element.  If it's new, we will try to
 	     * create it with Tcl_ObjSetVar2 below.
 	     */
 
-	    createVar = (TclIsVarUndefined(varPtr));
-	    varValuePtr = Tcl_NewObj();
-	    createdNewObj = 1;
-	} else if (Tcl_IsShared(varValuePtr)) {
-	    varValuePtr = Tcl_DuplicateObj(varValuePtr);
-	    createdNewObj = 1;
-	}
+            createVar = (TclIsVarUndefined(varPtr));
+            varValuePtr = Tcl_NewObj();
+            createdNewObj = 1;
+        } else if (Tcl_IsShared(varValuePtr)) {
+            varValuePtr = Tcl_DuplicateObj(varValuePtr);
+            createdNewObj = 1;
+        }
 
-	/*
+        /*
 	 * Convert the variable's old value to a list object if necessary.
 	 */
 
-	if (varValuePtr->typePtr != &tclListType) {
-	    int result = tclListType.setFromAnyProc(interp, varValuePtr);
-	    if (result != TCL_OK) {
-		if (createdNewObj) {
-		    Tcl_DecrRefCount(varValuePtr); /* free unneeded obj. */
-		}
-		return result;
-	    }
-	}
-	listRepPtr = (List *) varValuePtr->internalRep.twoPtrValue.ptr1;
-	elemPtrs = listRepPtr->elements;
-	numElems = listRepPtr->elemCount;
+        if (varValuePtr->typePtr != &tclListType) {
+            int result = tclListType.setFromAnyProc(interp, varValuePtr);
+            if (result != TCL_OK) {
+                if (createdNewObj) {
+                    Tcl_DecrRefCount(varValuePtr); /* free unneeded obj. */
+                }
+                return result;
+            }
+        }
+        listRepPtr = (List *)varValuePtr->internalRep.twoPtrValue.ptr1;
+        elemPtrs = listRepPtr->elements;
+        numElems = listRepPtr->elemCount;
 
-	/*
+        /*
 	 * If there is no room in the current array of element pointers,
 	 * allocate a new, larger array and copy the pointers to it.
 	 */
 
-	numRequired = numElems + (objc-2);
-	if (numRequired > listRepPtr->maxElemCount) {
-	    int newMax = (2 * numRequired);
-	    Tcl_Obj **newElemPtrs = (Tcl_Obj **)
-		ckalloc((unsigned) (newMax * sizeof(Tcl_Obj *)));
+        numRequired = numElems + (objc - 2);
+        if (numRequired > listRepPtr->maxElemCount) {
+            int newMax = (2 * numRequired);
+            Tcl_Obj **newElemPtrs = (Tcl_Obj **)ckalloc((unsigned)(newMax * sizeof(Tcl_Obj *)));
 
-	    memcpy((VOID *) newElemPtrs, (VOID *) elemPtrs,
-		    (size_t) (numElems * sizeof(Tcl_Obj *)));
-	    listRepPtr->maxElemCount = newMax;
-	    listRepPtr->elements = newElemPtrs;
-	    ckfree((char *) elemPtrs);
-	    elemPtrs = newElemPtrs;
-	}
+            memcpy((VOID *)newElemPtrs, (VOID *)elemPtrs, (size_t)(numElems * sizeof(Tcl_Obj *)));
+            listRepPtr->maxElemCount = newMax;
+            listRepPtr->elements = newElemPtrs;
+            ckfree((char *)elemPtrs);
+            elemPtrs = newElemPtrs;
+        }
 
-	/*
+        /*
 	 * Insert the new elements at the end of the list.
 	 */
 
-	for (i = 2, j = numElems;  i < objc;  i++, j++) {
+        for (i = 2, j = numElems; i < objc; i++, j++) {
             elemPtrs[j] = objv[i];
             Tcl_IncrRefCount(objv[i]);
         }
-	listRepPtr->elemCount = numRequired;
+        listRepPtr->elemCount = numRequired;
 
-	/*
+        /*
 	 * Invalidate and free any old string representation since it no
 	 * longer reflects the list's internal representation.
 	 */
 
-	Tcl_InvalidateStringRep(varValuePtr);
+        Tcl_InvalidateStringRep(varValuePtr);
 
-	/*
+        /*
 	 * Now store the list object back into the variable. If there is an
 	 * error setting the new value, decrement its ref count if it
 	 * was new and we didn't create the variable.
 	 */
 
-	newValuePtr = TclPtrSetVar(interp, varPtr, arrayPtr, part1, NULL,
-	            varValuePtr, TCL_LEAVE_ERR_MSG);
-	if (newValuePtr == NULL) {
-	    if (createdNewObj && !createVar) {
-		Tcl_DecrRefCount(varValuePtr); /* free unneeded obj */
-	    }
-	    return TCL_ERROR;
-	}
+        newValuePtr =
+            TclPtrSetVar(interp, varPtr, arrayPtr, part1, NULL, varValuePtr, TCL_LEAVE_ERR_MSG);
+        if (newValuePtr == NULL) {
+            if (createdNewObj && !createVar) {
+                Tcl_DecrRefCount(varValuePtr); /* free unneeded obj */
+            }
+            return TCL_ERROR;
+        }
     }
 
     /*
@@ -2579,24 +2503,32 @@ Tcl_LappendObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONS
  *----------------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-int
-Tcl_ArrayObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+/* ARGSUSED */
+int Tcl_ArrayObjCmd(ClientData dummy, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
     /*
      * The list of constants below should match the arrayOptions string array
      * below.
      */
 
-    enum {ARRAY_ANYMORE, ARRAY_DONESEARCH,  ARRAY_EXISTS, ARRAY_GET,
-	  ARRAY_NAMES, ARRAY_NEXTELEMENT, ARRAY_SET, ARRAY_SIZE,
-	  ARRAY_STARTSEARCH, ARRAY_STATISTICS, ARRAY_UNSET};
-    static CONST char *arrayOptions[] = {
-	"anymore", "donesearch", "exists", "get", "names", "nextelement",
-	"set", "size", "startsearch", "statistics", "unset", (char *) NULL
+    enum {
+        ARRAY_ANYMORE,
+        ARRAY_DONESEARCH,
+        ARRAY_EXISTS,
+        ARRAY_GET,
+        ARRAY_NAMES,
+        ARRAY_NEXTELEMENT,
+        ARRAY_SET,
+        ARRAY_SIZE,
+        ARRAY_STARTSEARCH,
+        ARRAY_STATISTICS,
+        ARRAY_UNSET
     };
+    static CONST char *arrayOptions[] = { "anymore",     "donesearch",  "exists", "get",
+                                          "names",       "nextelement", "set",    "size",
+                                          "startsearch", "statistics",  "unset",  (char *)NULL };
 
-    Interp *iPtr = (Interp *) interp;
+    Interp *iPtr = (Interp *)interp;
     Var *varPtr, *arrayPtr;
     Tcl_HashEntry *hPtr;
     Tcl_Obj *resultPtr, *varNamePtr;
@@ -2604,15 +2536,13 @@ Tcl_ArrayObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST 
     char *varName;
     int index, result;
 
-
     if (objc < 3) {
-	Tcl_WrongNumArgs(interp, 1, objv, "option arrayName ?arg ...?");
-	return TCL_ERROR;
+        Tcl_WrongNumArgs(interp, 1, objv, "option arrayName ?arg ...?");
+        return TCL_ERROR;
     }
 
-    if (Tcl_GetIndexFromObj(interp, objv[1], arrayOptions, "option",
-	    0, &index) != TCL_OK) {
-    	return TCL_ERROR;
+    if (Tcl_GetIndexFromObj(interp, objv[1], arrayOptions, "option", 0, &index) != TCL_OK) {
+        return TCL_ERROR;
     }
 
     /*
@@ -2622,20 +2552,21 @@ Tcl_ArrayObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST 
     varNamePtr = objv[2];
     varName = TclGetString(varNamePtr);
     varPtr = TclObjLookupVar(interp, varNamePtr, NULL, /*flags*/ 0,
-            /*msg*/ 0, /*createPart1*/ 0, /*createPart2*/ 0, &arrayPtr);
+                             /*msg*/ 0, /*createPart1*/ 0, /*createPart2*/ 0, &arrayPtr);
 
     /*
      * Special array trace used to keep the env array in sync for
      * array names, array get, etc.
      */
 
-    if (varPtr != NULL && varPtr->tracePtr != NULL
-	    && (TclIsVarArray(varPtr) || TclIsVarUndefined(varPtr))) {
-	if (TCL_ERROR == CallVarTraces(iPtr, arrayPtr, varPtr, varName, NULL,
-		(TCL_LEAVE_ERR_MSG|TCL_NAMESPACE_ONLY|TCL_GLOBAL_ONLY|
-		TCL_TRACE_ARRAY), /* leaveErrMsg */ 1)) {
-	    return TCL_ERROR;
-	}
+    if (varPtr != NULL && varPtr->tracePtr != NULL &&
+        (TclIsVarArray(varPtr) || TclIsVarUndefined(varPtr))) {
+        if (TCL_ERROR == CallVarTraces(iPtr, arrayPtr, varPtr, varName, NULL,
+                                       (TCL_LEAVE_ERR_MSG | TCL_NAMESPACE_ONLY | TCL_GLOBAL_ONLY |
+                                        TCL_TRACE_ARRAY),
+                                       /* leaveErrMsg */ 1)) {
+            return TCL_ERROR;
+        }
     }
 
     /*
@@ -2645,9 +2576,8 @@ Tcl_ArrayObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST 
      */
 
     notArray = 0;
-    if ((varPtr == NULL) || !TclIsVarArray(varPtr)
-	    || TclIsVarUndefined(varPtr)) {
-	notArray = 1;
+    if ((varPtr == NULL) || !TclIsVarArray(varPtr) || TclIsVarUndefined(varPtr)) {
+        notArray = 1;
     }
 
     /*
@@ -2658,416 +2588,398 @@ Tcl_ArrayObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST 
     resultPtr = Tcl_GetObjResult(interp);
 
     switch (index) {
-        case ARRAY_ANYMORE: {
-	    ArraySearch *searchPtr;
+    case ARRAY_ANYMORE: {
+        ArraySearch *searchPtr;
 
-	    if (objc != 4) {
-	        Tcl_WrongNumArgs(interp, 2, objv,
-                        "arrayName searchId");
-		return TCL_ERROR;
-	    }
-	    if (notArray) {
-	        goto error;
-	    }
-	    searchPtr = ParseSearchId(interp, varPtr, varName, objv[3]);
-	    if (searchPtr == NULL) {
-	        return TCL_ERROR;
-	    }
-	    while (1) {
-	        Var *varPtr2;
+        if (objc != 4) {
+            Tcl_WrongNumArgs(interp, 2, objv, "arrayName searchId");
+            return TCL_ERROR;
+        }
+        if (notArray) {
+            goto error;
+        }
+        searchPtr = ParseSearchId(interp, varPtr, varName, objv[3]);
+        if (searchPtr == NULL) {
+            return TCL_ERROR;
+        }
+        while (1) {
+            Var *varPtr2;
 
-		if (searchPtr->nextEntry != NULL) {
-		    varPtr2 = (Var *) Tcl_GetHashValue(searchPtr->nextEntry);
-		    if (!TclIsVarUndefined(varPtr2)) {
-		        break;
-		    }
-		}
-		searchPtr->nextEntry = Tcl_NextHashEntry(&searchPtr->search);
-		if (searchPtr->nextEntry == NULL) {
-		    Tcl_SetIntObj(resultPtr, 0);
-		    return TCL_OK;
-		}
-	    }
-	    Tcl_SetIntObj(resultPtr, 1);
-	    break;
-	}
-        case ARRAY_DONESEARCH: {
-	    ArraySearch *searchPtr, *prevPtr;
+            if (searchPtr->nextEntry != NULL) {
+                varPtr2 = (Var *)Tcl_GetHashValue(searchPtr->nextEntry);
+                if (!TclIsVarUndefined(varPtr2)) {
+                    break;
+                }
+            }
+            searchPtr->nextEntry = Tcl_NextHashEntry(&searchPtr->search);
+            if (searchPtr->nextEntry == NULL) {
+                Tcl_SetIntObj(resultPtr, 0);
+                return TCL_OK;
+            }
+        }
+        Tcl_SetIntObj(resultPtr, 1);
+        break;
+    }
+    case ARRAY_DONESEARCH: {
+        ArraySearch *searchPtr, *prevPtr;
 
-	    if (objc != 4) {
-	        Tcl_WrongNumArgs(interp, 2, objv,
-                        "arrayName searchId");
-		return TCL_ERROR;
-	    }
-	    if (notArray) {
-	        goto error;
-	    }
-	    searchPtr = ParseSearchId(interp, varPtr, varName, objv[3]);
-	    if (searchPtr == NULL) {
-	        return TCL_ERROR;
-	    }
-	    if (varPtr->searchPtr == searchPtr) {
-	        varPtr->searchPtr = searchPtr->nextPtr;
-	    } else {
-	        for (prevPtr = varPtr->searchPtr;  ;
-		     prevPtr = prevPtr->nextPtr) {
-		    if (prevPtr->nextPtr == searchPtr) {
-		        prevPtr->nextPtr = searchPtr->nextPtr;
-			break;
-		    }
-		}
-	    }
-	    ckfree((char *) searchPtr);
-	    break;
-	}
-        case ARRAY_EXISTS: {
-	    if (objc != 3) {
-	        Tcl_WrongNumArgs(interp, 2, objv, "arrayName");
-	        return TCL_ERROR;
-	    }
-	    Tcl_SetIntObj(resultPtr, !notArray);
-	    break;
-	}
-        case ARRAY_GET: {
-	    Tcl_HashSearch search;
-	    Var *varPtr2;
-	    char *pattern = NULL;
-	    char *name;
-	    Tcl_Obj *namePtr, *valuePtr, *nameLstPtr, *tmpResPtr, **namePtrPtr;
-	    int i, count;
+        if (objc != 4) {
+            Tcl_WrongNumArgs(interp, 2, objv, "arrayName searchId");
+            return TCL_ERROR;
+        }
+        if (notArray) {
+            goto error;
+        }
+        searchPtr = ParseSearchId(interp, varPtr, varName, objv[3]);
+        if (searchPtr == NULL) {
+            return TCL_ERROR;
+        }
+        if (varPtr->searchPtr == searchPtr) {
+            varPtr->searchPtr = searchPtr->nextPtr;
+        } else {
+            for (prevPtr = varPtr->searchPtr;; prevPtr = prevPtr->nextPtr) {
+                if (prevPtr->nextPtr == searchPtr) {
+                    prevPtr->nextPtr = searchPtr->nextPtr;
+                    break;
+                }
+            }
+        }
+        ckfree((char *)searchPtr);
+        break;
+    }
+    case ARRAY_EXISTS: {
+        if (objc != 3) {
+            Tcl_WrongNumArgs(interp, 2, objv, "arrayName");
+            return TCL_ERROR;
+        }
+        Tcl_SetIntObj(resultPtr, !notArray);
+        break;
+    }
+    case ARRAY_GET: {
+        Tcl_HashSearch search;
+        Var *varPtr2;
+        char *pattern = NULL;
+        char *name;
+        Tcl_Obj *namePtr, *valuePtr, *nameLstPtr, *tmpResPtr, **namePtrPtr;
+        int i, count;
 
-	    if ((objc != 3) && (objc != 4)) {
-	        Tcl_WrongNumArgs(interp, 2, objv, "arrayName ?pattern?");
-		return TCL_ERROR;
-	    }
-	    if (notArray) {
-	        return TCL_OK;
-	    }
-	    if (objc == 4) {
-	        pattern = TclGetString(objv[3]);
-	    }
+        if ((objc != 3) && (objc != 4)) {
+            Tcl_WrongNumArgs(interp, 2, objv, "arrayName ?pattern?");
+            return TCL_ERROR;
+        }
+        if (notArray) {
+            return TCL_OK;
+        }
+        if (objc == 4) {
+            pattern = TclGetString(objv[3]);
+        }
 
-	    /*
+        /*
 	     * Store the array names in a new object.
 	     */
 
-	    nameLstPtr = Tcl_NewObj();
-	    Tcl_IncrRefCount(nameLstPtr);
+        nameLstPtr = Tcl_NewObj();
+        Tcl_IncrRefCount(nameLstPtr);
 
-	    for (hPtr = Tcl_FirstHashEntry(varPtr->value.tablePtr, &search);
-		 hPtr != NULL;  hPtr = Tcl_NextHashEntry(&search)) {
-	        varPtr2 = (Var *) Tcl_GetHashValue(hPtr);
-		if (TclIsVarUndefined(varPtr2)) {
-		    continue;
-		}
-		name = Tcl_GetHashKey(varPtr->value.tablePtr, hPtr);
-		if ((objc == 4) && !Tcl_StringMatch(name, pattern)) {
-		    continue;	/* element name doesn't match pattern */
-		}
+        for (hPtr = Tcl_FirstHashEntry(varPtr->value.tablePtr, &search); hPtr != NULL;
+             hPtr = Tcl_NextHashEntry(&search)) {
+            varPtr2 = (Var *)Tcl_GetHashValue(hPtr);
+            if (TclIsVarUndefined(varPtr2)) {
+                continue;
+            }
+            name = Tcl_GetHashKey(varPtr->value.tablePtr, hPtr);
+            if ((objc == 4) && !Tcl_StringMatch(name, pattern)) {
+                continue; /* element name doesn't match pattern */
+            }
 
-		namePtr = Tcl_NewStringObj(name, -1);
-		result = Tcl_ListObjAppendElement(interp, nameLstPtr,
-		        namePtr);
-		if (result != TCL_OK) {
-		    Tcl_DecrRefCount(namePtr); /* free unneeded name obj */
-		    Tcl_DecrRefCount(nameLstPtr);
-		    return result;
-		}
-	    }
+            namePtr = Tcl_NewStringObj(name, -1);
+            result = Tcl_ListObjAppendElement(interp, nameLstPtr, namePtr);
+            if (result != TCL_OK) {
+                Tcl_DecrRefCount(namePtr); /* free unneeded name obj */
+                Tcl_DecrRefCount(nameLstPtr);
+                return result;
+            }
+        }
 
-	    /*
+        /*
 	     * Make sure the Var structure of the array is not removed by
 	     * a trace while we're working.
 	     */
 
-	    varPtr->refCount++;
+        varPtr->refCount++;
 
-	    /*
+        /*
 	     * Get the array values corresponding to each element name
 	     */
 
-	    tmpResPtr = Tcl_NewObj();
-	    result = Tcl_ListObjGetElements(interp, nameLstPtr,
-		    &count, &namePtrPtr);
-	    if (result != TCL_OK) {
-		goto errorInArrayGet;
-	    }
+        tmpResPtr = Tcl_NewObj();
+        result = Tcl_ListObjGetElements(interp, nameLstPtr, &count, &namePtrPtr);
+        if (result != TCL_OK) {
+            goto errorInArrayGet;
+        }
 
-	    for (i = 0; i < count; i++) {
-		namePtr = *namePtrPtr++;
-		valuePtr = Tcl_ObjGetVar2(interp, objv[2], namePtr,
-	                TCL_LEAVE_ERR_MSG);
-		if (valuePtr == NULL) {
-		    /*
+        for (i = 0; i < count; i++) {
+            namePtr = *namePtrPtr++;
+            valuePtr = Tcl_ObjGetVar2(interp, objv[2], namePtr, TCL_LEAVE_ERR_MSG);
+            if (valuePtr == NULL) {
+                /*
 		     * Some trace played a trick on us; we need to diagnose to
 		     * adapt our behaviour: was the array element unset, or did
 		     * the modification modify the complete array?
 		     */
 
-		    if (TclIsVarArray(varPtr) && !TclIsVarUndefined(varPtr)) {
-			/*
+                if (TclIsVarArray(varPtr) && !TclIsVarUndefined(varPtr)) {
+                    /*
 			 * The array itself looks OK, the variable was
 			 * undefined: forget it.
 			 */
 
-			continue;
-		    } else {
-			result = TCL_ERROR;
-			goto errorInArrayGet;
-		    }
-		}
-		result = Tcl_ListObjAppendElement(interp, tmpResPtr, namePtr);
-		if (result != TCL_OK) {
-		    goto errorInArrayGet;
-		}
-		result = Tcl_ListObjAppendElement(interp, tmpResPtr, valuePtr);
-		if (result != TCL_OK) {
-		    goto errorInArrayGet;
-		}
-	    }
-	    varPtr->refCount--;
-	    Tcl_SetObjResult(interp, tmpResPtr);
-	    Tcl_DecrRefCount(nameLstPtr);
-	    break;
+                    continue;
+                } else {
+                    result = TCL_ERROR;
+                    goto errorInArrayGet;
+                }
+            }
+            result = Tcl_ListObjAppendElement(interp, tmpResPtr, namePtr);
+            if (result != TCL_OK) {
+                goto errorInArrayGet;
+            }
+            result = Tcl_ListObjAppendElement(interp, tmpResPtr, valuePtr);
+            if (result != TCL_OK) {
+                goto errorInArrayGet;
+            }
+        }
+        varPtr->refCount--;
+        Tcl_SetObjResult(interp, tmpResPtr);
+        Tcl_DecrRefCount(nameLstPtr);
+        break;
 
-	    errorInArrayGet:
-	    varPtr->refCount--;
-	    Tcl_DecrRefCount(nameLstPtr);
-	    Tcl_DecrRefCount(tmpResPtr); /* free unneeded temp result obj */
-	    return result;
-	}
-        case ARRAY_NAMES: {
-	    Tcl_HashSearch search;
-	    Var *varPtr2;
-	    char *pattern = NULL;
-	    char *name;
-	    Tcl_Obj *namePtr;
-	    int mode, matched = 0;
-	    static CONST char *options[] = {
-		"-exact", "-glob", "-regexp", (char *) NULL
-	    };
-	    enum options { OPT_EXACT, OPT_GLOB, OPT_REGEXP };
+    errorInArrayGet:
+        varPtr->refCount--;
+        Tcl_DecrRefCount(nameLstPtr);
+        Tcl_DecrRefCount(tmpResPtr); /* free unneeded temp result obj */
+        return result;
+    }
+    case ARRAY_NAMES: {
+        Tcl_HashSearch search;
+        Var *varPtr2;
+        char *pattern = NULL;
+        char *name;
+        Tcl_Obj *namePtr;
+        int mode, matched = 0;
+        static CONST char *options[] = { "-exact", "-glob", "-regexp", (char *)NULL };
+        enum options {
+            OPT_EXACT,
+            OPT_GLOB,
+            OPT_REGEXP
+        };
 
-	    mode = OPT_GLOB;
+        mode = OPT_GLOB;
 
-	    if ((objc < 3) || (objc > 5)) {
-  	        Tcl_WrongNumArgs(interp, 2, objv,
-			"arrayName ?mode? ?pattern?");
-		return TCL_ERROR;
-	    }
-	    if (notArray) {
-	        return TCL_OK;
-	    }
-	    if (objc == 4) {
-	        pattern = Tcl_GetString(objv[3]);
-	    } else if (objc == 5) {
-		pattern = Tcl_GetString(objv[4]);
-		if (Tcl_GetIndexFromObj(interp, objv[3], options, "option",
-			0, &mode) != TCL_OK) {
-		    return TCL_ERROR;
-		}
-	    }
-	    for (hPtr = Tcl_FirstHashEntry(varPtr->value.tablePtr, &search);
-		 hPtr != NULL; hPtr = Tcl_NextHashEntry(&search)) {
-	        varPtr2 = (Var *) Tcl_GetHashValue(hPtr);
-		if (TclIsVarUndefined(varPtr2)) {
-		    continue;
-		}
-		name = Tcl_GetHashKey(varPtr->value.tablePtr, hPtr);
-		if (objc > 3) {
-		    switch ((enum options) mode) {
-			case OPT_EXACT:
-			    matched = (strcmp(name, pattern) == 0);
-			    break;
-			case OPT_GLOB:
-			    matched = Tcl_StringMatch(name, pattern);
-			    break;
-			case OPT_REGEXP:
-			    matched = Tcl_RegExpMatch(interp, name,
-				    pattern);
-			    if (matched < 0) {
-				return TCL_ERROR;
-			    }
-			    break;
-		    }
-		    if (matched == 0) {
-			continue;
-		    }
-		}
+        if ((objc < 3) || (objc > 5)) {
+            Tcl_WrongNumArgs(interp, 2, objv, "arrayName ?mode? ?pattern?");
+            return TCL_ERROR;
+        }
+        if (notArray) {
+            return TCL_OK;
+        }
+        if (objc == 4) {
+            pattern = Tcl_GetString(objv[3]);
+        } else if (objc == 5) {
+            pattern = Tcl_GetString(objv[4]);
+            if (Tcl_GetIndexFromObj(interp, objv[3], options, "option", 0, &mode) != TCL_OK) {
+                return TCL_ERROR;
+            }
+        }
+        for (hPtr = Tcl_FirstHashEntry(varPtr->value.tablePtr, &search); hPtr != NULL;
+             hPtr = Tcl_NextHashEntry(&search)) {
+            varPtr2 = (Var *)Tcl_GetHashValue(hPtr);
+            if (TclIsVarUndefined(varPtr2)) {
+                continue;
+            }
+            name = Tcl_GetHashKey(varPtr->value.tablePtr, hPtr);
+            if (objc > 3) {
+                switch ((enum options)mode) {
+                case OPT_EXACT:
+                    matched = (strcmp(name, pattern) == 0);
+                    break;
+                case OPT_GLOB:
+                    matched = Tcl_StringMatch(name, pattern);
+                    break;
+                case OPT_REGEXP:
+                    matched = Tcl_RegExpMatch(interp, name, pattern);
+                    if (matched < 0) {
+                        return TCL_ERROR;
+                    }
+                    break;
+                }
+                if (matched == 0) {
+                    continue;
+                }
+            }
 
-		namePtr = Tcl_NewStringObj(name, -1);
-		result = Tcl_ListObjAppendElement(interp, resultPtr, namePtr);
-		if (result != TCL_OK) {
-		    Tcl_DecrRefCount(namePtr); /* free unneeded name obj */
-		    return result;
-		}
-	    }
-	    break;
-	}
-        case ARRAY_NEXTELEMENT: {
-	    ArraySearch *searchPtr;
-	    Tcl_HashEntry *hPtr;
+            namePtr = Tcl_NewStringObj(name, -1);
+            result = Tcl_ListObjAppendElement(interp, resultPtr, namePtr);
+            if (result != TCL_OK) {
+                Tcl_DecrRefCount(namePtr); /* free unneeded name obj */
+                return result;
+            }
+        }
+        break;
+    }
+    case ARRAY_NEXTELEMENT: {
+        ArraySearch *searchPtr;
+        Tcl_HashEntry *hPtr;
 
-	    if (objc != 4) {
-	        Tcl_WrongNumArgs(interp, 2, objv,
-                        "arrayName searchId");
-		return TCL_ERROR;
-	    }
-	    if (notArray) {
-  	        goto error;
-	    }
-	    searchPtr = ParseSearchId(interp, varPtr, varName, objv[3]);
-	    if (searchPtr == NULL) {
-	        return TCL_ERROR;
-	    }
-	    while (1) {
-	        Var *varPtr2;
+        if (objc != 4) {
+            Tcl_WrongNumArgs(interp, 2, objv, "arrayName searchId");
+            return TCL_ERROR;
+        }
+        if (notArray) {
+            goto error;
+        }
+        searchPtr = ParseSearchId(interp, varPtr, varName, objv[3]);
+        if (searchPtr == NULL) {
+            return TCL_ERROR;
+        }
+        while (1) {
+            Var *varPtr2;
 
-		hPtr = searchPtr->nextEntry;
-		if (hPtr == NULL) {
-		    hPtr = Tcl_NextHashEntry(&searchPtr->search);
-		    if (hPtr == NULL) {
-		        return TCL_OK;
-		    }
-		} else {
-		    searchPtr->nextEntry = NULL;
-		}
-		varPtr2 = (Var *) Tcl_GetHashValue(hPtr);
-		if (!TclIsVarUndefined(varPtr2)) {
-		    break;
-		}
-	    }
-	    Tcl_SetStringObj(resultPtr,
-	            Tcl_GetHashKey(varPtr->value.tablePtr, hPtr), -1);
-	    break;
-	}
-        case ARRAY_SET: {
-	    if (objc != 4) {
-	        Tcl_WrongNumArgs(interp, 2, objv, "arrayName list");
-		return TCL_ERROR;
-	    }
-	    return(TclArraySet(interp, objv[2], objv[3]));
-	}
-        case ARRAY_SIZE: {
-	    Tcl_HashSearch search;
-	    Var *varPtr2;
-	    int size;
+            hPtr = searchPtr->nextEntry;
+            if (hPtr == NULL) {
+                hPtr = Tcl_NextHashEntry(&searchPtr->search);
+                if (hPtr == NULL) {
+                    return TCL_OK;
+                }
+            } else {
+                searchPtr->nextEntry = NULL;
+            }
+            varPtr2 = (Var *)Tcl_GetHashValue(hPtr);
+            if (!TclIsVarUndefined(varPtr2)) {
+                break;
+            }
+        }
+        Tcl_SetStringObj(resultPtr, Tcl_GetHashKey(varPtr->value.tablePtr, hPtr), -1);
+        break;
+    }
+    case ARRAY_SET: {
+        if (objc != 4) {
+            Tcl_WrongNumArgs(interp, 2, objv, "arrayName list");
+            return TCL_ERROR;
+        }
+        return (TclArraySet(interp, objv[2], objv[3]));
+    }
+    case ARRAY_SIZE: {
+        Tcl_HashSearch search;
+        Var *varPtr2;
+        int size;
 
-	    if (objc != 3) {
-	        Tcl_WrongNumArgs(interp, 2, objv, "arrayName");
-		return TCL_ERROR;
-	    }
-	    size = 0;
-	    if (!notArray) {
-	        for (hPtr = Tcl_FirstHashEntry(varPtr->value.tablePtr,
-                        &search);
-		     hPtr != NULL;  hPtr = Tcl_NextHashEntry(&search)) {
-		    varPtr2 = (Var *) Tcl_GetHashValue(hPtr);
-		    if (TclIsVarUndefined(varPtr2)) {
-		        continue;
-		    }
-		    size++;
-		}
-	    }
-	    Tcl_SetIntObj(resultPtr, size);
-	    break;
-	}
-        case ARRAY_STARTSEARCH: {
-	    ArraySearch *searchPtr;
+        if (objc != 3) {
+            Tcl_WrongNumArgs(interp, 2, objv, "arrayName");
+            return TCL_ERROR;
+        }
+        size = 0;
+        if (!notArray) {
+            for (hPtr = Tcl_FirstHashEntry(varPtr->value.tablePtr, &search); hPtr != NULL;
+                 hPtr = Tcl_NextHashEntry(&search)) {
+                varPtr2 = (Var *)Tcl_GetHashValue(hPtr);
+                if (TclIsVarUndefined(varPtr2)) {
+                    continue;
+                }
+                size++;
+            }
+        }
+        Tcl_SetIntObj(resultPtr, size);
+        break;
+    }
+    case ARRAY_STARTSEARCH: {
+        ArraySearch *searchPtr;
 
-	    if (objc != 3) {
-	        Tcl_WrongNumArgs(interp, 2, objv, "arrayName");
-		return TCL_ERROR;
-	    }
-	    if (notArray) {
-	        goto error;
-	    }
-	    searchPtr = (ArraySearch *) ckalloc(sizeof(ArraySearch));
-	    if (varPtr->searchPtr == NULL) {
-	        searchPtr->id = 1;
-		Tcl_AppendStringsToObj(resultPtr, "s-1-", varName,
-		        (char *) NULL);
-	    } else {
-	        char string[TCL_INTEGER_SPACE];
+        if (objc != 3) {
+            Tcl_WrongNumArgs(interp, 2, objv, "arrayName");
+            return TCL_ERROR;
+        }
+        if (notArray) {
+            goto error;
+        }
+        searchPtr = (ArraySearch *)ckalloc(sizeof(ArraySearch));
+        if (varPtr->searchPtr == NULL) {
+            searchPtr->id = 1;
+            Tcl_AppendStringsToObj(resultPtr, "s-1-", varName, (char *)NULL);
+        } else {
+            char string[TCL_INTEGER_SPACE];
 
-		searchPtr->id = varPtr->searchPtr->id + 1;
-		TclFormatInt(string, searchPtr->id);
-		Tcl_AppendStringsToObj(resultPtr, "s-", string, "-", varName,
-			(char *) NULL);
-	    }
-	    searchPtr->varPtr = varPtr;
-	    searchPtr->nextEntry = Tcl_FirstHashEntry(varPtr->value.tablePtr,
-		    &searchPtr->search);
-	    searchPtr->nextPtr = varPtr->searchPtr;
-	    varPtr->searchPtr = searchPtr;
-	    break;
-	}
+            searchPtr->id = varPtr->searchPtr->id + 1;
+            TclFormatInt(string, searchPtr->id);
+            Tcl_AppendStringsToObj(resultPtr, "s-", string, "-", varName, (char *)NULL);
+        }
+        searchPtr->varPtr = varPtr;
+        searchPtr->nextEntry = Tcl_FirstHashEntry(varPtr->value.tablePtr, &searchPtr->search);
+        searchPtr->nextPtr = varPtr->searchPtr;
+        varPtr->searchPtr = searchPtr;
+        break;
+    }
 
-	case ARRAY_STATISTICS: {
-	    CONST char *stats;
+    case ARRAY_STATISTICS: {
+        CONST char *stats;
 
-	    if (notArray) {
-		goto error;
-	    }
-
-	    stats = Tcl_HashStats(varPtr->value.tablePtr);
-	    if (stats != NULL) {
-		Tcl_SetStringObj(Tcl_GetObjResult(interp), stats, -1);
-		ckfree((void *)stats);
-	    } else {
-		Tcl_SetResult(interp, "error reading array statistics",
-			TCL_STATIC);
-		return TCL_ERROR;
-	    }
-	    break;
+        if (notArray) {
+            goto error;
         }
 
-	case ARRAY_UNSET: {
-	    Tcl_HashSearch search;
-	    Var *varPtr2;
-	    char *pattern = NULL;
-	    char *name;
+        stats = Tcl_HashStats(varPtr->value.tablePtr);
+        if (stats != NULL) {
+            Tcl_SetStringObj(Tcl_GetObjResult(interp), stats, -1);
+            ckfree((void *)stats);
+        } else {
+            Tcl_SetResult(interp, "error reading array statistics", TCL_STATIC);
+            return TCL_ERROR;
+        }
+        break;
+    }
 
-	    if ((objc != 3) && (objc != 4)) {
-		Tcl_WrongNumArgs(interp, 2, objv, "arrayName ?pattern?");
-		return TCL_ERROR;
-	    }
-	    if (notArray) {
-		return TCL_OK;
-	    }
-	    if (objc == 3) {
-		/*
+    case ARRAY_UNSET: {
+        Tcl_HashSearch search;
+        Var *varPtr2;
+        char *pattern = NULL;
+        char *name;
+
+        if ((objc != 3) && (objc != 4)) {
+            Tcl_WrongNumArgs(interp, 2, objv, "arrayName ?pattern?");
+            return TCL_ERROR;
+        }
+        if (notArray) {
+            return TCL_OK;
+        }
+        if (objc == 3) {
+            /*
 		 * When no pattern is given, just unset the whole array
 		 */
-		if (TclObjUnsetVar2(interp, varNamePtr, NULL, 0)
-			!= TCL_OK) {
-		    return TCL_ERROR;
-		}
-	    } else {
-		pattern = Tcl_GetString(objv[3]);
-		for (hPtr = Tcl_FirstHashEntry(varPtr->value.tablePtr,
-			&search);
-		     hPtr != NULL; hPtr = Tcl_NextHashEntry(&search)) {
-		    varPtr2 = (Var *) Tcl_GetHashValue(hPtr);
-		    if (TclIsVarUndefined(varPtr2)) {
-			continue;
-		    }
-		    name = Tcl_GetHashKey(varPtr->value.tablePtr, hPtr);
-		    if (Tcl_StringMatch(name, pattern) &&
-			    (TclObjUnsetVar2(interp, varNamePtr, name, 0)
-				    != TCL_OK)) {
-			return TCL_ERROR;
-		    }
-		}
-	    }
-	    break;
-	}
+            if (TclObjUnsetVar2(interp, varNamePtr, NULL, 0) != TCL_OK) {
+                return TCL_ERROR;
+            }
+        } else {
+            pattern = Tcl_GetString(objv[3]);
+            for (hPtr = Tcl_FirstHashEntry(varPtr->value.tablePtr, &search); hPtr != NULL;
+                 hPtr = Tcl_NextHashEntry(&search)) {
+                varPtr2 = (Var *)Tcl_GetHashValue(hPtr);
+                if (TclIsVarUndefined(varPtr2)) {
+                    continue;
+                }
+                name = Tcl_GetHashKey(varPtr->value.tablePtr, hPtr);
+                if (Tcl_StringMatch(name, pattern) &&
+                    (TclObjUnsetVar2(interp, varNamePtr, name, 0) != TCL_OK)) {
+                    return TCL_ERROR;
+                }
+            }
+        }
+        break;
+    }
     }
     return TCL_OK;
 
-    error:
-    Tcl_AppendStringsToObj(resultPtr, "\"", varName, "\" isn't an array",
-	    (char *) NULL);
+error:
+    Tcl_AppendStringsToObj(resultPtr, "\"", varName, "\" isn't an array", (char *)NULL);
     return TCL_ERROR;
 }
 
@@ -3089,8 +3001,7 @@ Tcl_ArrayObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST 
  *----------------------------------------------------------------------
  */
 
-int
-TclArraySet(Tcl_Interp * interp, Tcl_Obj * arrayNameObj, Tcl_Obj * arrayElemObj)
+int TclArraySet(Tcl_Interp *interp, Tcl_Obj *arrayNameObj, Tcl_Obj *arrayElemObj)
 {
     Var *varPtr, *arrayPtr;
     Tcl_Obj **elemPtrs;
@@ -3100,53 +3011,52 @@ TclArraySet(Tcl_Interp * interp, Tcl_Obj * arrayNameObj, Tcl_Obj * arrayElemObj)
     varName = Tcl_GetStringFromObj(arrayNameObj, &nameLen);
     p = varName + nameLen - 1;
     if (*p == ')') {
-	while (--p >= varName) {
-	    if (*p == '(') {
-		VarErrMsg(interp, varName, NULL, "set", needArray);
-		return TCL_ERROR;
-	    }
-	}
+        while (--p >= varName) {
+            if (*p == '(') {
+                VarErrMsg(interp, varName, NULL, "set", needArray);
+                return TCL_ERROR;
+            }
+        }
     }
 
     varPtr = TclObjLookupVar(interp, arrayNameObj, NULL,
-	    /*flags*/ TCL_LEAVE_ERR_MSG, /*msg*/ "set", /*createPart1*/ 1,
-	    /*createPart2*/ 0, &arrayPtr);
+                             /*flags*/ TCL_LEAVE_ERR_MSG, /*msg*/ "set", /*createPart1*/ 1,
+                             /*createPart2*/ 0, &arrayPtr);
     if (varPtr == NULL) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
 
     if (arrayElemObj != NULL) {
-	result = Tcl_ListObjGetElements(interp, arrayElemObj,
-		&elemLen, &elemPtrs);
-	if (result != TCL_OK) {
-	    return result;
-	}
-	if (elemLen & 1) {
-	    Tcl_ResetResult(interp);
-	    Tcl_AppendToObj(Tcl_GetObjResult(interp),
-		    "list must have an even number of elements", -1);
-	    return TCL_ERROR;
-	}
-	if (elemLen > 0) {
-	    /*
+        result = Tcl_ListObjGetElements(interp, arrayElemObj, &elemLen, &elemPtrs);
+        if (result != TCL_OK) {
+            return result;
+        }
+        if (elemLen & 1) {
+            Tcl_ResetResult(interp);
+            Tcl_AppendToObj(Tcl_GetObjResult(interp), "list must have an even number of elements",
+                            -1);
+            return TCL_ERROR;
+        }
+        if (elemLen > 0) {
+            /*
 	     * We needn't worry about traces invalidating arrayPtr:
 	     * should that be the case, TclPtrSetVar will return NULL
 	     * so that we break out of the loop and return an error.
 	     */
 
-	    for (i = 0;  i < elemLen;  i += 2) {
-		char *part2 = TclGetString(elemPtrs[i]);
-		Var *elemVarPtr = TclLookupArrayElement(interp, varName,
-                        part2, TCL_LEAVE_ERR_MSG, "set", 1, 1, varPtr);
-		if ((elemVarPtr == NULL) ||
-		        (TclPtrSetVar(interp, elemVarPtr, varPtr, varName,
-			 part2, elemPtrs[i+1], TCL_LEAVE_ERR_MSG) == NULL)) {
-		    result = TCL_ERROR;
-		    break;
-		}
-	    }
-	    return result;
-	}
+            for (i = 0; i < elemLen; i += 2) {
+                char *part2 = TclGetString(elemPtrs[i]);
+                Var *elemVarPtr = TclLookupArrayElement(interp, varName, part2, TCL_LEAVE_ERR_MSG,
+                                                        "set", 1, 1, varPtr);
+                if ((elemVarPtr == NULL) ||
+                    (TclPtrSetVar(interp, elemVarPtr, varPtr, varName, part2, elemPtrs[i + 1],
+                                  TCL_LEAVE_ERR_MSG) == NULL)) {
+                    result = TCL_ERROR;
+                    break;
+                }
+            }
+            return result;
+        }
     }
 
     /*
@@ -3155,26 +3065,25 @@ TclArraySet(Tcl_Interp * interp, Tcl_Obj * arrayNameObj, Tcl_Obj * arrayElemObj)
      */
 
     if (varPtr != NULL) {
-	if (!TclIsVarUndefined(varPtr) && TclIsVarArray(varPtr)) {
-	    /*
+        if (!TclIsVarUndefined(varPtr) && TclIsVarArray(varPtr)) {
+            /*
 	     * Already an array, done.
 	     */
 
-	    return TCL_OK;
-	}
-	if (TclIsVarArrayElement(varPtr) || !TclIsVarUndefined(varPtr)) {
-	    /*
+            return TCL_OK;
+        }
+        if (TclIsVarArrayElement(varPtr) || !TclIsVarUndefined(varPtr)) {
+            /*
 	     * Either an array element, or a scalar: lose!
 	     */
 
-	    VarErrMsg(interp, varName, (char *)NULL, "array set", needArray);
-	    return TCL_ERROR;
-	}
+            VarErrMsg(interp, varName, (char *)NULL, "array set", needArray);
+            return TCL_ERROR;
+        }
     }
     TclSetVarArray(varPtr);
     TclClearVarUndefined(varPtr);
-    varPtr->value.tablePtr =
-	(Tcl_HashTable *) ckalloc(sizeof(Tcl_HashTable));
+    varPtr->value.tablePtr = (Tcl_HashTable *)ckalloc(sizeof(Tcl_HashTable));
     Tcl_InitHashTable(varPtr->value.tablePtr, TCL_STRING_KEYS);
     return TCL_OK;
 }
@@ -3199,10 +3108,11 @@ TclArraySet(Tcl_Interp * interp, Tcl_Obj * arrayNameObj, Tcl_Obj * arrayElemObj)
  *----------------------------------------------------------------------
  */
 
-static int
-ObjMakeUpvar(Tcl_Interp * interp, CallFrame * framePtr, Tcl_Obj * otherP1Ptr, CONST char * otherP2, CONST int otherFlags, CONST char * myName, int myFlags, int index)
+static int ObjMakeUpvar(Tcl_Interp *interp, CallFrame *framePtr, Tcl_Obj *otherP1Ptr,
+                        CONST char *otherP2, CONST int otherFlags, CONST char *myName, int myFlags,
+                        int index)
 {
-    Interp *iPtr = (Interp *) interp;
+    Interp *iPtr = (Interp *)interp;
     Var *otherPtr, *varPtr, *arrayPtr;
     CallFrame *varFramePtr;
     CONST char *errMsg;
@@ -3215,43 +3125,41 @@ ObjMakeUpvar(Tcl_Interp * interp, CallFrame * framePtr, Tcl_Obj * otherP1Ptr, CO
 
     varFramePtr = iPtr->varFramePtr;
     if (!(otherFlags & TCL_NAMESPACE_ONLY)) {
-	iPtr->varFramePtr = framePtr;
+        iPtr->varFramePtr = framePtr;
     }
-    otherPtr = TclObjLookupVar(interp, otherP1Ptr, otherP2,
-	    (otherFlags | TCL_LEAVE_ERR_MSG), "access",
-            /*createPart1*/ 1, /*createPart2*/ 1, &arrayPtr);
+    otherPtr =
+        TclObjLookupVar(interp, otherP1Ptr, otherP2, (otherFlags | TCL_LEAVE_ERR_MSG), "access",
+                        /*createPart1*/ 1, /*createPart2*/ 1, &arrayPtr);
     if (!(otherFlags & TCL_NAMESPACE_ONLY)) {
-	iPtr->varFramePtr = varFramePtr;
+        iPtr->varFramePtr = varFramePtr;
     }
     if (otherPtr == NULL) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
 
     if (index >= 0) {
-	if (!varFramePtr->isProcCallFrame) {
-	    panic("ObjMakeUpvar called with an index outside from a proc.\n");
-	}
-	varPtr = &(varFramePtr->compiledLocals[index]);
+        if (!varFramePtr->isProcCallFrame) {
+            panic("ObjMakeUpvar called with an index outside from a proc.\n");
+        }
+        varPtr = &(varFramePtr->compiledLocals[index]);
     } else {
-	/*
+        /*
 	 * Check that we are not trying to create a namespace var linked to
 	 * a local variable in a procedure. If we allowed this, the local
 	 * variable in the shorter-lived procedure frame could go away
 	 * leaving the namespace var's reference invalid.
 	 */
 
-	if (((otherP2 ? arrayPtr->nsPtr : otherPtr->nsPtr) == NULL)
-	    && ((myFlags & (TCL_GLOBAL_ONLY | TCL_NAMESPACE_ONLY))
-		|| (varFramePtr == NULL)
-		|| !varFramePtr->isProcCallFrame
-		|| (strstr(myName, "::") != NULL))) {
-	    Tcl_AppendResult((Tcl_Interp *) iPtr, "bad variable name \"",
-		    myName, "\": upvar won't create namespace variable that ",
-		    "refers to procedure variable", (char *) NULL);
-	    return TCL_ERROR;
-	}
+        if (((otherP2 ? arrayPtr->nsPtr : otherPtr->nsPtr) == NULL) &&
+            ((myFlags & (TCL_GLOBAL_ONLY | TCL_NAMESPACE_ONLY)) || (varFramePtr == NULL) ||
+             !varFramePtr->isProcCallFrame || (strstr(myName, "::") != NULL))) {
+            Tcl_AppendResult((Tcl_Interp *)iPtr, "bad variable name \"", myName,
+                             "\": upvar won't create namespace variable that ",
+                             "refers to procedure variable", (char *)NULL);
+            return TCL_ERROR;
+        }
 
-	/*
+        /*
 	 * Lookup and eventually create the new variable. Set the flag bit
 	 * LOOKUP_FOR_UPVAR to indicate the special resolution rules for
 	 * upvar purposes:
@@ -3260,46 +3168,45 @@ ObjMakeUpvar(Tcl_Interp * interp, CallFrame * framePtr, Tcl_Obj * otherP1Ptr, CO
 	 *   - Bug #631741 - do not use special namespace or interp resolvers
 	 */
 
-	varPtr = TclLookupSimpleVar(interp, myName, (myFlags | LOOKUP_FOR_UPVAR),
-	        /* create */ 1, &errMsg, &index);
-	if (varPtr == NULL) {
-	    VarErrMsg(interp, myName, NULL, "create", errMsg);
-	    return TCL_ERROR;
-	}
+        varPtr = TclLookupSimpleVar(interp, myName, (myFlags | LOOKUP_FOR_UPVAR),
+                                    /* create */ 1, &errMsg, &index);
+        if (varPtr == NULL) {
+            VarErrMsg(interp, myName, NULL, "create", errMsg);
+            return TCL_ERROR;
+        }
     }
 
     if (varPtr == otherPtr) {
-	Tcl_SetResult((Tcl_Interp *) iPtr,
-		      "can't upvar from variable to itself", TCL_STATIC);
-	return TCL_ERROR;
+        Tcl_SetResult((Tcl_Interp *)iPtr, "can't upvar from variable to itself", TCL_STATIC);
+        return TCL_ERROR;
     }
 
     if (varPtr->tracePtr != NULL) {
-	Tcl_AppendResult((Tcl_Interp *) iPtr, "variable \"", myName,
-	        "\" has traces: can't use for upvar", (char *) NULL);
-	return TCL_ERROR;
+        Tcl_AppendResult((Tcl_Interp *)iPtr, "variable \"", myName,
+                         "\" has traces: can't use for upvar", (char *)NULL);
+        return TCL_ERROR;
     } else if (!TclIsVarUndefined(varPtr)) {
-	/*
+        /*
 	 * The variable already existed. Make sure this variable "varPtr"
 	 * isn't the same as "otherPtr" (avoid circular links). Also, if
 	 * it's not an upvar then it's an error. If it is an upvar, then
 	 * just disconnect it from the thing it currently refers to.
 	 */
 
-	if (TclIsVarLink(varPtr)) {
-	    Var *linkPtr = varPtr->value.linkPtr;
-	    if (linkPtr == otherPtr) {
-		return TCL_OK;
-	    }
-	    linkPtr->refCount--;
-	    if (TclIsVarUndefined(linkPtr)) {
-		CleanupVar(linkPtr, (Var *) NULL);
-	    }
-	} else {
-	    Tcl_AppendResult((Tcl_Interp *) iPtr, "variable \"", myName,
-		    "\" already exists", (char *) NULL);
-	    return TCL_ERROR;
-	}
+        if (TclIsVarLink(varPtr)) {
+            Var *linkPtr = varPtr->value.linkPtr;
+            if (linkPtr == otherPtr) {
+                return TCL_OK;
+            }
+            linkPtr->refCount--;
+            if (TclIsVarUndefined(linkPtr)) {
+                CleanupVar(linkPtr, (Var *)NULL);
+            }
+        } else {
+            Tcl_AppendResult((Tcl_Interp *)iPtr, "variable \"", myName, "\" already exists",
+                             (char *)NULL);
+            return TCL_ERROR;
+        }
     }
     TclSetVarLink(varPtr);
     TclClearVarUndefined(varPtr);
@@ -3329,8 +3236,8 @@ ObjMakeUpvar(Tcl_Interp * interp, CallFrame * framePtr, Tcl_Obj * otherP1Ptr, CO
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_UpVar(Tcl_Interp * interp, CONST char * frameName, CONST char * varName, CONST char * localName, int flags)
+int Tcl_UpVar(Tcl_Interp *interp, CONST char *frameName, CONST char *varName, CONST char *localName,
+              int flags)
 {
     return Tcl_UpVar2(interp, frameName, varName, NULL, localName, flags);
 }
@@ -3356,21 +3263,20 @@ Tcl_UpVar(Tcl_Interp * interp, CONST char * frameName, CONST char * varName, CON
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_UpVar2(Tcl_Interp * interp, CONST char * frameName, CONST char * part1, CONST char * part2, CONST char * localName, int flags)
+int Tcl_UpVar2(Tcl_Interp *interp, CONST char *frameName, CONST char *part1, CONST char *part2,
+               CONST char *localName, int flags)
 {
     int result;
     CallFrame *framePtr;
     Tcl_Obj *part1Ptr;
 
     if (TclGetFrame(interp, frameName, &framePtr) == -1) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
 
     part1Ptr = Tcl_NewStringObj(part1, -1);
     Tcl_IncrRefCount(part1Ptr);
-    result = ObjMakeUpvar(interp, framePtr, part1Ptr, part2, 0,
-	    localName, flags, -1);
+    result = ObjMakeUpvar(interp, framePtr, part1Ptr, part2, 0, localName, flags, -1);
     TclDecrRefCount(part1Ptr);
 
     return result;
@@ -3395,11 +3301,10 @@ Tcl_UpVar2(Tcl_Interp * interp, CONST char * frameName, CONST char * part1, CONS
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_GetVariableFullName(Tcl_Interp * interp, Tcl_Var variable, Tcl_Obj * objPtr)
+void Tcl_GetVariableFullName(Tcl_Interp *interp, Tcl_Var variable, Tcl_Obj *objPtr)
 {
-    Interp *iPtr = (Interp *) interp;
-    register Var *varPtr = (Var *) variable;
+    Interp *iPtr = (Interp *)interp;
+    register Var *varPtr = (Var *)variable;
     char *name;
 
     /*
@@ -3408,20 +3313,20 @@ Tcl_GetVariableFullName(Tcl_Interp * interp, Tcl_Var variable, Tcl_Obj * objPtr)
      */
 
     if (varPtr != NULL) {
-	if (!TclIsVarArrayElement(varPtr)) {
-	    if (varPtr->nsPtr != NULL) {
-		Tcl_AppendToObj(objPtr, varPtr->nsPtr->fullName, -1);
-		if (varPtr->nsPtr != iPtr->globalNsPtr) {
-		    Tcl_AppendToObj(objPtr, "::", 2);
-		}
-	    }
-	    if (varPtr->name != NULL) {
-		Tcl_AppendToObj(objPtr, varPtr->name, -1);
-	    } else if (varPtr->hPtr != NULL) {
-		name = Tcl_GetHashKey(varPtr->hPtr->tablePtr, varPtr->hPtr);
-		Tcl_AppendToObj(objPtr, name, -1);
-	    }
-	}
+        if (!TclIsVarArrayElement(varPtr)) {
+            if (varPtr->nsPtr != NULL) {
+                Tcl_AppendToObj(objPtr, varPtr->nsPtr->fullName, -1);
+                if (varPtr->nsPtr != iPtr->globalNsPtr) {
+                    Tcl_AppendToObj(objPtr, "::", 2);
+                }
+            }
+            if (varPtr->name != NULL) {
+                Tcl_AppendToObj(objPtr, varPtr->name, -1);
+            } else if (varPtr->hPtr != NULL) {
+                name = Tcl_GetHashKey(varPtr->hPtr->tablePtr, varPtr->hPtr);
+                Tcl_AppendToObj(objPtr, name, -1);
+            }
+        }
     }
 }
 
@@ -3442,63 +3347,61 @@ Tcl_GetVariableFullName(Tcl_Interp * interp, Tcl_Var variable, Tcl_Obj * objPtr)
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_GlobalObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+int Tcl_GlobalObjCmd(ClientData dummy, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
-    Interp *iPtr = (Interp *) interp;
+    Interp *iPtr = (Interp *)interp;
     register Tcl_Obj *objPtr;
     char *varName;
     register char *tail;
     int result, i;
 
     if (objc < 2) {
-	Tcl_WrongNumArgs(interp, 1, objv, "varName ?varName ...?");
-	return TCL_ERROR;
+        Tcl_WrongNumArgs(interp, 1, objv, "varName ?varName ...?");
+        return TCL_ERROR;
     }
 
     /*
      * If we are not executing inside a Tcl procedure, just return.
      */
 
-    if ((iPtr->varFramePtr == NULL)
-	    || !iPtr->varFramePtr->isProcCallFrame) {
-	return TCL_OK;
+    if ((iPtr->varFramePtr == NULL) || !iPtr->varFramePtr->isProcCallFrame) {
+        return TCL_OK;
     }
 
-    for (i = 1;  i < objc;  i++) {
-	/*
+    for (i = 1; i < objc; i++) {
+        /*
 	 * Make a local variable linked to its counterpart in the global ::
 	 * namespace.
 	 */
 
-	objPtr = objv[i];
-	varName = TclGetString(objPtr);
+        objPtr = objv[i];
+        varName = TclGetString(objPtr);
 
-	/*
+        /*
 	 * The variable name might have a scope qualifier, but the name for
          * the local "link" variable must be the simple name at the tail.
 	 */
 
-	for (tail = varName;  *tail != '\0';  tail++) {
-	    /* empty body */
-	}
-        while ((tail > varName) && ((*tail != ':') || (*(tail-1) != ':'))) {
+        for (tail = varName; *tail != '\0'; tail++) {
+            /* empty body */
+        }
+        while ((tail > varName) && ((*tail != ':') || (*(tail - 1) != ':'))) {
             tail--;
-	}
+        }
         if ((*tail == ':') && (tail > varName)) {
             tail++;
-	}
+        }
 
-	/*
+        /*
 	 * Link to the variable "varName" in the global :: namespace.
 	 */
 
-	result = ObjMakeUpvar(interp, (CallFrame *) NULL,
-		objPtr, NULL, /*otherFlags*/ TCL_GLOBAL_ONLY,
-	        /*myName*/ tail, /*myFlags*/ 0, -1);
-	if (result != TCL_OK) {
-	    return result;
-	}
+        result =
+            ObjMakeUpvar(interp, (CallFrame *)NULL, objPtr, NULL, /*otherFlags*/ TCL_GLOBAL_ONLY,
+                         /*myName*/ tail, /*myFlags*/ 0, -1);
+        if (result != TCL_OK) {
+            return result;
+        }
     }
     return TCL_OK;
 }
@@ -3538,10 +3441,9 @@ Tcl_GlobalObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_VariableObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+int Tcl_VariableObjCmd(ClientData dummy, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
-    Interp *iPtr = (Interp *) interp;
+    Interp *iPtr = (Interp *)interp;
     char *varName, *tail, *cp;
     Var *varPtr, *arrayPtr;
     Tcl_Obj *varValuePtr;
@@ -3549,21 +3451,21 @@ Tcl_VariableObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CON
     Tcl_Obj *varNamePtr;
 
     if (objc < 2) {
-	Tcl_WrongNumArgs(interp, 1, objv, "?name value...? name ?value?");
-	return TCL_ERROR;
+        Tcl_WrongNumArgs(interp, 1, objv, "?name value...? name ?value?");
+        return TCL_ERROR;
     }
 
-    for (i = 1;  i < objc;  i = i+2) {
-	/*
+    for (i = 1; i < objc; i = i + 2) {
+        /*
 	 * Look up each variable in the current namespace context, creating
 	 * it if necessary.
 	 */
 
-	varNamePtr = objv[i];
-	varName = TclGetString(varNamePtr);
-	varPtr = TclObjLookupVar(interp, varNamePtr, NULL,
-                (TCL_NAMESPACE_ONLY | TCL_LEAVE_ERR_MSG), "define",
-                /*createPart1*/ 1, /*createPart2*/ 0, &arrayPtr);
+        varNamePtr = objv[i];
+        varName = TclGetString(varNamePtr);
+        varPtr = TclObjLookupVar(interp, varNamePtr, NULL, (TCL_NAMESPACE_ONLY | TCL_LEAVE_ERR_MSG),
+                                 "define",
+                                 /*createPart1*/ 1, /*createPart2*/ 0, &arrayPtr);
 
         if (arrayPtr != NULL) {
             /*
@@ -3574,22 +3476,22 @@ Tcl_VariableObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CON
             return TCL_ERROR;
         }
 
-	if (varPtr == NULL) {
-	    return TCL_ERROR;
-	}
+        if (varPtr == NULL) {
+            return TCL_ERROR;
+        }
 
-	/*
+        /*
 	 * Mark the variable as a namespace variable and increment its
 	 * reference count so that it will persist until its namespace is
 	 * destroyed or until the variable is unset.
 	 */
 
-	if (!(varPtr->flags & VAR_NAMESPACE_VAR)) {
-	    varPtr->flags |= VAR_NAMESPACE_VAR;
-	    varPtr->refCount++;
-	}
+        if (!(varPtr->flags & VAR_NAMESPACE_VAR)) {
+            varPtr->flags |= VAR_NAMESPACE_VAR;
+            varPtr->refCount++;
+        }
 
-	/*
+        /*
 	 * If a value was specified, set the variable to that value.
 	 * Otherwise, if the variable is new, leave it undefined.
 	 * (If the variable already exists and no value was specified,
@@ -3597,22 +3499,21 @@ Tcl_VariableObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CON
 	 * we're in a Tcl procedure).
 	 */
 
-	if (i+1 < objc) {	/* a value was specified */
-	    varValuePtr = TclPtrSetVar(interp, varPtr, arrayPtr, varName, NULL,
-		    objv[i+1], (TCL_NAMESPACE_ONLY | TCL_LEAVE_ERR_MSG));
-	    if (varValuePtr == NULL) {
-		return TCL_ERROR;
-	    }
-	}
+        if (i + 1 < objc) { /* a value was specified */
+            varValuePtr = TclPtrSetVar(interp, varPtr, arrayPtr, varName, NULL, objv[i + 1],
+                                       (TCL_NAMESPACE_ONLY | TCL_LEAVE_ERR_MSG));
+            if (varValuePtr == NULL) {
+                return TCL_ERROR;
+            }
+        }
 
-	/*
+        /*
 	 * If we are executing inside a Tcl procedure, create a local
 	 * variable linked to the new namespace variable "varName".
 	 */
 
-	if ((iPtr->varFramePtr != NULL)
-	        && iPtr->varFramePtr->isProcCallFrame) {
-	    /*
+        if ((iPtr->varFramePtr != NULL) && iPtr->varFramePtr->isProcCallFrame) {
+            /*
 	     * varName might have a scope qualifier, but the name for the
 	     * local "link" variable must be the simple name at the tail.
 	     *
@@ -3620,27 +3521,27 @@ Tcl_VariableObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CON
 	     * consecutive ":" characters).
 	     */
 
-	    for (tail = cp = varName;  *cp != '\0'; ) {
-		if (*cp++ == ':') {
-		    while (*cp == ':') {
-			tail = ++cp;
-		    }
-		}
-	    }
+            for (tail = cp = varName; *cp != '\0';) {
+                if (*cp++ == ':') {
+                    while (*cp == ':') {
+                        tail = ++cp;
+                    }
+                }
+            }
 
-	    /*
+            /*
 	     * Create a local link "tail" to the variable "varName" in the
 	     * current namespace.
 	     */
 
-	    result = ObjMakeUpvar(interp, (CallFrame *) NULL,
-		    /*otherP1*/ varNamePtr, /*otherP2*/ NULL,
-                    /*otherFlags*/ TCL_NAMESPACE_ONLY,
-		    /*myName*/ tail, /*myFlags*/ 0, -1);
-	    if (result != TCL_OK) {
-		return result;
-	    }
-	}
+            result = ObjMakeUpvar(interp, (CallFrame *)NULL,
+                                  /*otherP1*/ varNamePtr, /*otherP2*/ NULL,
+                                  /*otherFlags*/ TCL_NAMESPACE_ONLY,
+                                  /*myName*/ tail, /*myFlags*/ 0, -1);
+            if (result != TCL_OK) {
+                return result;
+            }
+        }
     }
     return TCL_OK;
 }
@@ -3662,19 +3563,17 @@ Tcl_VariableObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CON
  *----------------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-int
-Tcl_UpvarObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+/* ARGSUSED */
+int Tcl_UpvarObjCmd(ClientData dummy, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
     CallFrame *framePtr;
     char *frameSpec, *localName;
     int result;
 
     if (objc < 3) {
-	upvarSyntax:
-	Tcl_WrongNumArgs(interp, 1, objv,
-		"?level? otherVar localVar ?otherVar localVar ...?");
-	return TCL_ERROR;
+    upvarSyntax:
+        Tcl_WrongNumArgs(interp, 1, objv, "?level? otherVar localVar ?otherVar localVar ...?");
+        return TCL_ERROR;
     }
 
     /*
@@ -3685,13 +3584,13 @@ Tcl_UpvarObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST 
     frameSpec = TclGetString(objv[1]);
     result = TclGetFrame(interp, frameSpec, &framePtr);
     if (result == -1) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
-    objc -= result+1;
+    objc -= result + 1;
     if ((objc & 1) != 0) {
-	goto upvarSyntax;
+        goto upvarSyntax;
     }
-    objv += result+1;
+    objv += result + 1;
 
     /*
      * Iterate over each (other variable, local variable) pair.
@@ -3699,13 +3598,13 @@ Tcl_UpvarObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST 
      * MakeUpvar to do all the work of linking it to the local variable.
      */
 
-    for ( ;  objc > 0;  objc -= 2, objv += 2) {
-	localName = TclGetString(objv[1]);
-	result = ObjMakeUpvar(interp, framePtr, /* othervarName */ objv[0],
-		NULL, 0, /* myVarName */ localName, /*flags*/ 0, -1);
-	if (result != TCL_OK) {
-	    return TCL_ERROR;
-	}
+    for (; objc > 0; objc -= 2, objv += 2) {
+        localName = TclGetString(objv[1]);
+        result = ObjMakeUpvar(interp, framePtr, /* othervarName */ objv[0], NULL, 0,
+                              /* myVarName */ localName, /*flags*/ 0, -1);
+        if (result != TCL_OK) {
+            return TCL_ERROR;
+        }
     }
     return TCL_OK;
 }
@@ -3728,13 +3627,12 @@ Tcl_UpvarObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST 
  *----------------------------------------------------------------------
  */
 
-static void
-DisposeTraceResult(int flags, char * result)
+static void DisposeTraceResult(int flags, char *result)
 {
     if (flags & TCL_TRACE_RESULT_DYNAMIC) {
-	ckfree(result);
+        ckfree(result);
     } else if (flags & TCL_TRACE_RESULT_OBJECT) {
-	Tcl_DecrRefCount((Tcl_Obj *) result);
+        Tcl_DecrRefCount((Tcl_Obj *)result);
     }
 }
 
@@ -3762,8 +3660,8 @@ DisposeTraceResult(int flags, char * result)
  *----------------------------------------------------------------------
  */
 
-static int
-CallVarTraces(Interp * iPtr, register Var * arrayPtr, Var * varPtr, CONST char * part1, CONST char * part2, int flags, CONST int leaveErrMsg)
+static int CallVarTraces(Interp *iPtr, register Var *arrayPtr, Var *varPtr, CONST char *part1,
+                         CONST char *part2, int flags, CONST int leaveErrMsg)
 {
     register VarTrace *tracePtr;
     ActiveVarTrace active;
@@ -3780,12 +3678,12 @@ CallVarTraces(Interp * iPtr, register Var * arrayPtr, Var * varPtr, CONST char *
      */
 
     if (varPtr->flags & VAR_TRACE_ACTIVE) {
-	return code;
+        return code;
     }
     varPtr->flags |= VAR_TRACE_ACTIVE;
     varPtr->refCount++;
     if (arrayPtr != NULL) {
-	arrayPtr->refCount++;
+        arrayPtr->refCount++;
     }
 
     /*
@@ -3799,27 +3697,27 @@ CallVarTraces(Interp * iPtr, register Var * arrayPtr, Var * varPtr, CONST char *
 
     copiedName = 0;
     if (part2 == NULL) {
-	for (p = part1; *p ; p++) {
-	    if (*p == '(') {
-		openParen = p;
-		do {
-		    p++;
-		} while (*p != '\0');
-		p--;
-		if (*p == ')') {
-		    int offset = (openParen - part1);
-		    char *newPart1;
-		    Tcl_DStringInit(&nameCopy);
-		    Tcl_DStringAppend(&nameCopy, part1, (p-part1));
-		    newPart1 = Tcl_DStringValue(&nameCopy);
-		    newPart1[offset] = 0;
-		    part1 = newPart1;
-		    part2 = newPart1 + offset + 1;
-		    copiedName = 1;
-		}
-		break;
-	    }
-	}
+        for (p = part1; *p; p++) {
+            if (*p == '(') {
+                openParen = p;
+                do {
+                    p++;
+                } while (*p != '\0');
+                p--;
+                if (*p == ')') {
+                    int offset = (openParen - part1);
+                    char *newPart1;
+                    Tcl_DStringInit(&nameCopy);
+                    Tcl_DStringAppend(&nameCopy, part1, (p - part1));
+                    newPart1 = Tcl_DStringValue(&nameCopy);
+                    newPart1[offset] = 0;
+                    part1 = newPart1;
+                    part2 = newPart1 + offset + 1;
+                    copiedName = 1;
+                }
+                break;
+            }
+        }
     }
 
     /*
@@ -3829,32 +3727,31 @@ CallVarTraces(Interp * iPtr, register Var * arrayPtr, Var * varPtr, CONST char *
     result = NULL;
     active.nextPtr = iPtr->activeVarTracePtr;
     iPtr->activeVarTracePtr = &active;
-    Tcl_Preserve((ClientData) iPtr);
+    Tcl_Preserve((ClientData)iPtr);
     if (arrayPtr != NULL && !(arrayPtr->flags & VAR_TRACE_ACTIVE)) {
-	active.varPtr = arrayPtr;
-	for (tracePtr = arrayPtr->tracePtr;  tracePtr != NULL;
-	     tracePtr = active.nextTracePtr) {
-	    active.nextTracePtr = tracePtr->nextPtr;
-	    if (!(tracePtr->flags & flags)) {
-		continue;
-	    }
-	    Tcl_Preserve((ClientData) tracePtr);
-	    result = (*tracePtr->traceProc)(tracePtr->clientData,
-		    (Tcl_Interp *) iPtr, part1, part2, flags);
-	    if (result != NULL) {
-		if (flags & TCL_TRACE_UNSETS) {
-		    /* Ignore errors in unset traces */
-		    DisposeTraceResult(tracePtr->flags, result);
-		} else {
-	            disposeFlags = tracePtr->flags;
-		    code = TCL_ERROR;
-		}
-	    }
-	    Tcl_Release((ClientData) tracePtr);
-	    if (code == TCL_ERROR) {
-		goto done;
-	    }
-	}
+        active.varPtr = arrayPtr;
+        for (tracePtr = arrayPtr->tracePtr; tracePtr != NULL; tracePtr = active.nextTracePtr) {
+            active.nextTracePtr = tracePtr->nextPtr;
+            if (!(tracePtr->flags & flags)) {
+                continue;
+            }
+            Tcl_Preserve((ClientData)tracePtr);
+            result = (*tracePtr->traceProc)(tracePtr->clientData, (Tcl_Interp *)iPtr, part1, part2,
+                                            flags);
+            if (result != NULL) {
+                if (flags & TCL_TRACE_UNSETS) {
+                    /* Ignore errors in unset traces */
+                    DisposeTraceResult(tracePtr->flags, result);
+                } else {
+                    disposeFlags = tracePtr->flags;
+                    code = TCL_ERROR;
+                }
+            }
+            Tcl_Release((ClientData)tracePtr);
+            if (code == TCL_ERROR) {
+                goto done;
+            }
+        }
     }
 
     /*
@@ -3862,31 +3759,30 @@ CallVarTraces(Interp * iPtr, register Var * arrayPtr, Var * varPtr, CONST char *
      */
 
     if (flags & TCL_TRACE_UNSETS) {
-	flags |= TCL_TRACE_DESTROYED;
+        flags |= TCL_TRACE_DESTROYED;
     }
     active.varPtr = varPtr;
-    for (tracePtr = varPtr->tracePtr; tracePtr != NULL;
-	 tracePtr = active.nextTracePtr) {
-	active.nextTracePtr = tracePtr->nextPtr;
-	if (!(tracePtr->flags & flags)) {
-	    continue;
-	}
-	Tcl_Preserve((ClientData) tracePtr);
-	result = (*tracePtr->traceProc)(tracePtr->clientData,
-		(Tcl_Interp *) iPtr, part1, part2, flags);
-	if (result != NULL) {
-	    if (flags & TCL_TRACE_UNSETS) {
-		/* Ignore errors in unset traces */
-		DisposeTraceResult(tracePtr->flags, result);
-	    } else {
-		disposeFlags = tracePtr->flags;
-		code = TCL_ERROR;
-	    }
-	}
-	Tcl_Release((ClientData) tracePtr);
-	if (code == TCL_ERROR) {
-	    goto done;
-	}
+    for (tracePtr = varPtr->tracePtr; tracePtr != NULL; tracePtr = active.nextTracePtr) {
+        active.nextTracePtr = tracePtr->nextPtr;
+        if (!(tracePtr->flags & flags)) {
+            continue;
+        }
+        Tcl_Preserve((ClientData)tracePtr);
+        result =
+            (*tracePtr->traceProc)(tracePtr->clientData, (Tcl_Interp *)iPtr, part1, part2, flags);
+        if (result != NULL) {
+            if (flags & TCL_TRACE_UNSETS) {
+                /* Ignore errors in unset traces */
+                DisposeTraceResult(tracePtr->flags, result);
+            } else {
+                disposeFlags = tracePtr->flags;
+                code = TCL_ERROR;
+            }
+        }
+        Tcl_Release((ClientData)tracePtr);
+        if (code == TCL_ERROR) {
+            goto done;
+        }
     }
 
     /*
@@ -3894,44 +3790,43 @@ CallVarTraces(Interp * iPtr, register Var * arrayPtr, Var * varPtr, CONST char *
      * traces, and then return.
      */
 
-    done:
+done:
     if (code == TCL_ERROR) {
-	if (leaveErrMsg) {
-	    CONST char *type = "";
-	    switch (flags&(TCL_TRACE_READS|TCL_TRACE_WRITES|TCL_TRACE_ARRAY)) {
-		case TCL_TRACE_READS: {
-		    type = "read";
-		    break;
-		}
-		case TCL_TRACE_WRITES: {
-		    type = "set";
-		    break;
-		}
-		case TCL_TRACE_ARRAY: {
-		    type = "trace array";
-		    break;
-		}
-	    }
-	    if (disposeFlags & TCL_TRACE_RESULT_OBJECT) {
-		VarErrMsg((Tcl_Interp *) iPtr, part1, part2, type,
-			Tcl_GetString((Tcl_Obj *) result));
-	    } else {
-		VarErrMsg((Tcl_Interp *) iPtr, part1, part2, type, result);
-	    }
-	}
-	DisposeTraceResult(disposeFlags,result);
+        if (leaveErrMsg) {
+            CONST char *type = "";
+            switch (flags & (TCL_TRACE_READS | TCL_TRACE_WRITES | TCL_TRACE_ARRAY)) {
+            case TCL_TRACE_READS: {
+                type = "read";
+                break;
+            }
+            case TCL_TRACE_WRITES: {
+                type = "set";
+                break;
+            }
+            case TCL_TRACE_ARRAY: {
+                type = "trace array";
+                break;
+            }
+            }
+            if (disposeFlags & TCL_TRACE_RESULT_OBJECT) {
+                VarErrMsg((Tcl_Interp *)iPtr, part1, part2, type, Tcl_GetString((Tcl_Obj *)result));
+            } else {
+                VarErrMsg((Tcl_Interp *)iPtr, part1, part2, type, result);
+            }
+        }
+        DisposeTraceResult(disposeFlags, result);
     }
 
     if (arrayPtr != NULL) {
-	arrayPtr->refCount--;
+        arrayPtr->refCount--;
     }
     if (copiedName) {
-	Tcl_DStringFree(&nameCopy);
+        Tcl_DStringFree(&nameCopy);
     }
     varPtr->flags &= ~VAR_TRACE_ACTIVE;
     varPtr->refCount--;
     iPtr->activeVarTracePtr = active.nextPtr;
-    Tcl_Release((ClientData) iPtr);
+    Tcl_Release((ClientData)iPtr);
     return code;
 }
 
@@ -3956,12 +3851,11 @@ CallVarTraces(Interp * iPtr, register Var * arrayPtr, Var * varPtr, CONST char *
  *----------------------------------------------------------------------
  */
 
-static Var *
-NewVar()
+static Var *NewVar()
 {
     register Var *varPtr;
 
-    varPtr = (Var *) ckalloc(sizeof(Var));
+    varPtr = (Var *)ckalloc(sizeof(Var));
     varPtr->value.objPtr = NULL;
     varPtr->name = NULL;
     varPtr->nsPtr = NULL;
@@ -3994,8 +3888,7 @@ NewVar()
  *----------------------------------------------------------------------
  */
 
-static int
-SetArraySearchObj(Tcl_Interp * interp, Tcl_Obj * objPtr)
+static int SetArraySearchObj(Tcl_Interp *interp, Tcl_Obj *objPtr)
 {
     char *string;
     char *end;
@@ -4012,14 +3905,13 @@ SetArraySearchObj(Tcl_Interp * interp, Tcl_Obj * objPtr)
      * Parse the id into the three parts separated by dashes.
      */
     if ((string[0] != 's') || (string[1] != '-')) {
-	syntax:
-	Tcl_AppendResult(interp, "illegal search identifier \"", string,
-		"\"", (char *) NULL);
-	return TCL_ERROR;
+    syntax:
+        Tcl_AppendResult(interp, "illegal search identifier \"", string, "\"", (char *)NULL);
+        return TCL_ERROR;
     }
-    id = strtoul(string+2, &end, 10);
-    if ((end == (string+2)) || (*end != '-')) {
-	goto syntax;
+    id = strtoul(string + 2, &end, 10);
+    if ((end == (string + 2)) || (*end != '-')) {
+        goto syntax;
     }
     /*
      * Can't perform value check in this context, so place reference
@@ -4029,11 +3921,11 @@ SetArraySearchObj(Tcl_Interp * interp, Tcl_Obj * objPtr)
     offset = end - string;
 
     if (objPtr->typePtr != NULL && objPtr->typePtr->freeIntRepProc != NULL) {
-	objPtr->typePtr->freeIntRepProc(objPtr);
+        objPtr->typePtr->freeIntRepProc(objPtr);
     }
     objPtr->typePtr = &tclArraySearchType;
-    objPtr->internalRep.twoPtrValue.ptr1 = (VOID *)(((char *)NULL)+id);
-    objPtr->internalRep.twoPtrValue.ptr2 = (VOID *)(((char *)NULL)+offset);
+    objPtr->internalRep.twoPtrValue.ptr1 = (VOID *)(((char *)NULL) + id);
+    objPtr->internalRep.twoPtrValue.ptr2 = (VOID *)(((char *)NULL) + offset);
     return TCL_OK;
 }
 
@@ -4057,8 +3949,8 @@ SetArraySearchObj(Tcl_Interp * interp, Tcl_Obj * objPtr)
  *----------------------------------------------------------------------
  */
 
-static ArraySearch *
-ParseSearchId(Tcl_Interp * interp, CONST Var * varPtr, CONST char * varName, Tcl_Obj * handleObj)
+static ArraySearch *ParseSearchId(Tcl_Interp *interp, CONST Var *varPtr, CONST char *varName,
+                                  Tcl_Obj *handleObj)
 {
     register char *string;
     register size_t offset;
@@ -4069,24 +3961,22 @@ ParseSearchId(Tcl_Interp * interp, CONST Var * varPtr, CONST char * varName, Tcl
      * Parse the id.
      */
     if (Tcl_ConvertToType(interp, handleObj, &tclArraySearchType) != TCL_OK) {
-	return NULL;
+        return NULL;
     }
     /*
      * Cast is safe, since always came from an int in the first place.
      */
-    id = (int)(((char*)handleObj->internalRep.twoPtrValue.ptr1) -
-	       ((char*)NULL));
+    id = (int)(((char *)handleObj->internalRep.twoPtrValue.ptr1) - ((char *)NULL));
     string = Tcl_GetString(handleObj);
-    offset = (((char*)handleObj->internalRep.twoPtrValue.ptr2) -
-	      ((char*)NULL));
+    offset = (((char *)handleObj->internalRep.twoPtrValue.ptr2) - ((char *)NULL));
     /*
      * This test cannot be placed inside the Tcl_Obj machinery, since
      * it is dependent on the variable context.
      */
-    if (strcmp(string+offset, varName) != 0) {
-	Tcl_AppendResult(interp, "search identifier \"", string,
-		"\" isn't for variable \"", varName, "\"", (char *) NULL);
-	return NULL;
+    if (strcmp(string + offset, varName) != 0) {
+        Tcl_AppendResult(interp, "search identifier \"", string, "\" isn't for variable \"",
+                         varName, "\"", (char *)NULL);
+        return NULL;
     }
 
     /*
@@ -4098,14 +3988,12 @@ ParseSearchId(Tcl_Interp * interp, CONST Var * varPtr, CONST char * varName, Tcl
      * so we must scan this list every time.
      */
 
-    for (searchPtr = varPtr->searchPtr; searchPtr != NULL;
-	 searchPtr = searchPtr->nextPtr) {
-	if (searchPtr->id == id) {
-	    return searchPtr;
-	}
+    for (searchPtr = varPtr->searchPtr; searchPtr != NULL; searchPtr = searchPtr->nextPtr) {
+        if (searchPtr->id == id) {
+            return searchPtr;
+        }
     }
-    Tcl_AppendResult(interp, "couldn't find search \"", string, "\"",
-	    (char *) NULL);
+    Tcl_AppendResult(interp, "couldn't find search \"", string, "\"", (char *)NULL);
     return NULL;
 }
 
@@ -4126,15 +4014,14 @@ ParseSearchId(Tcl_Interp * interp, CONST Var * varPtr, CONST char * varName, Tcl
  *----------------------------------------------------------------------
  */
 
-static void
-DeleteSearches(register Var * arrayVarPtr)
+static void DeleteSearches(register Var *arrayVarPtr)
 {
     ArraySearch *searchPtr;
 
     while (arrayVarPtr->searchPtr != NULL) {
-	searchPtr = arrayVarPtr->searchPtr;
-	arrayVarPtr->searchPtr = searchPtr->nextPtr;
-	ckfree((char *) searchPtr);
+        searchPtr = arrayVarPtr->searchPtr;
+        arrayVarPtr->searchPtr = searchPtr->nextPtr;
+        ckfree((char *)searchPtr);
     }
 }
 
@@ -4159,10 +4046,9 @@ DeleteSearches(register Var * arrayVarPtr)
  *----------------------------------------------------------------------
  */
 
-void
-TclDeleteVars(Interp * iPtr, Tcl_HashTable * tablePtr)
+void TclDeleteVars(Interp *iPtr, Tcl_HashTable *tablePtr)
 {
-    Tcl_Interp *interp = (Tcl_Interp *) iPtr;
+    Tcl_Interp *interp = (Tcl_Interp *)iPtr;
     Tcl_HashSearch search;
     Tcl_HashEntry *hPtr;
     register Var *varPtr;
@@ -4170,7 +4056,7 @@ TclDeleteVars(Interp * iPtr, Tcl_HashTable * tablePtr)
     int flags;
     ActiveVarTrace *activePtr;
     Tcl_Obj *objPtr;
-    Namespace *currNsPtr = (Namespace *) Tcl_GetCurrentNamespace(interp);
+    Namespace *currNsPtr = (Namespace *)Tcl_GetCurrentNamespace(interp);
 
     /*
      * Determine what flags to pass to the trace callback procedures.
@@ -4178,19 +4064,19 @@ TclDeleteVars(Interp * iPtr, Tcl_HashTable * tablePtr)
 
     flags = TCL_TRACE_UNSETS;
     if (tablePtr == &iPtr->globalNsPtr->varTable) {
-	flags |= TCL_GLOBAL_ONLY;
+        flags |= TCL_GLOBAL_ONLY;
     } else if (tablePtr == &currNsPtr->varTable) {
-	flags |= TCL_NAMESPACE_ONLY;
+        flags |= TCL_NAMESPACE_ONLY;
     }
     if (Tcl_InterpDeleted(interp)) {
-	flags |= TCL_INTERP_DESTROYED;
+        flags |= TCL_INTERP_DESTROYED;
     }
 
-    for (hPtr = Tcl_FirstHashEntry(tablePtr, &search);  hPtr != NULL;
-	 hPtr = Tcl_NextHashEntry(&search)) {
-	varPtr = (Var *) Tcl_GetHashValue(hPtr);
+    for (hPtr = Tcl_FirstHashEntry(tablePtr, &search); hPtr != NULL;
+         hPtr = Tcl_NextHashEntry(&search)) {
+        varPtr = (Var *)Tcl_GetHashValue(hPtr);
 
-	/*
+        /*
 	 * For global/upvar variables referenced in procedures, decrement
 	 * the reference count on the variable referred to, and free
 	 * the referenced variable if it's no longer needed. Don't delete
@@ -4198,22 +4084,21 @@ TclDeleteVars(Interp * iPtr, Tcl_HashTable * tablePtr)
 	 * as us: this will happen automatically later on.
 	 */
 
-	if (TclIsVarLink(varPtr)) {
-	    linkPtr = varPtr->value.linkPtr;
-	    linkPtr->refCount--;
-	    if ((linkPtr->refCount == 0) && TclIsVarUndefined(linkPtr)
-		    && (linkPtr->tracePtr == NULL)
-		    && (linkPtr->flags & VAR_IN_HASHTABLE)) {
-		if (linkPtr->hPtr == NULL) {
-		    ckfree((char *) linkPtr);
-		} else if (linkPtr->hPtr->tablePtr != tablePtr) {
-		    Tcl_DeleteHashEntry(linkPtr->hPtr);
-		    ckfree((char *) linkPtr);
-		}
-	    }
-	}
+        if (TclIsVarLink(varPtr)) {
+            linkPtr = varPtr->value.linkPtr;
+            linkPtr->refCount--;
+            if ((linkPtr->refCount == 0) && TclIsVarUndefined(linkPtr) &&
+                (linkPtr->tracePtr == NULL) && (linkPtr->flags & VAR_IN_HASHTABLE)) {
+                if (linkPtr->hPtr == NULL) {
+                    ckfree((char *)linkPtr);
+                } else if (linkPtr->hPtr->tablePtr != tablePtr) {
+                    Tcl_DeleteHashEntry(linkPtr->hPtr);
+                    ckfree((char *)linkPtr);
+                }
+            }
+        }
 
-	/*
+        /*
 	 * Invoke traces on the variable that is being deleted, then
 	 * free up the variable's space (no need to free the hash entry
 	 * here, unless we're dealing with a global variable: the
@@ -4223,63 +4108,62 @@ TclDeleteVars(Interp * iPtr, Tcl_HashTable * tablePtr)
 	 * refer to these variables being deleted.
 	 */
 
-	if (varPtr->tracePtr != NULL) {
-	    objPtr = Tcl_NewObj();
-	    Tcl_IncrRefCount(objPtr); /* until done with traces */
-	    Tcl_GetVariableFullName(interp, (Tcl_Var) varPtr, objPtr);
-	    CallVarTraces(iPtr, (Var *) NULL, varPtr, Tcl_GetString(objPtr),
-		    NULL, flags, /* leaveErrMsg */ 0);
-	    Tcl_DecrRefCount(objPtr); /* free no longer needed obj */
+        if (varPtr->tracePtr != NULL) {
+            objPtr = Tcl_NewObj();
+            Tcl_IncrRefCount(objPtr); /* until done with traces */
+            Tcl_GetVariableFullName(interp, (Tcl_Var)varPtr, objPtr);
+            CallVarTraces(iPtr, (Var *)NULL, varPtr, Tcl_GetString(objPtr), NULL, flags,
+                          /* leaveErrMsg */ 0);
+            Tcl_DecrRefCount(objPtr); /* free no longer needed obj */
 
-	    while (varPtr->tracePtr != NULL) {
-		VarTrace *tracePtr = varPtr->tracePtr;
-		varPtr->tracePtr = tracePtr->nextPtr;
-		Tcl_EventuallyFree((ClientData) tracePtr, TCL_DYNAMIC);
-	    }
-	    for (activePtr = iPtr->activeVarTracePtr; activePtr != NULL;
-		 activePtr = activePtr->nextPtr) {
-		if (activePtr->varPtr == varPtr) {
-		    activePtr->nextTracePtr = NULL;
-		}
-	    }
-	}
+            while (varPtr->tracePtr != NULL) {
+                VarTrace *tracePtr = varPtr->tracePtr;
+                varPtr->tracePtr = tracePtr->nextPtr;
+                Tcl_EventuallyFree((ClientData)tracePtr, TCL_DYNAMIC);
+            }
+            for (activePtr = iPtr->activeVarTracePtr; activePtr != NULL;
+                 activePtr = activePtr->nextPtr) {
+                if (activePtr->varPtr == varPtr) {
+                    activePtr->nextTracePtr = NULL;
+                }
+            }
+        }
 
-	if (TclIsVarArray(varPtr)) {
-	    DeleteArray(iPtr, Tcl_GetHashKey(tablePtr, hPtr), varPtr,
-	            flags);
-	    varPtr->value.tablePtr = NULL;
-	}
-	if (TclIsVarScalar(varPtr) && (varPtr->value.objPtr != NULL)) {
-	    objPtr = varPtr->value.objPtr;
-	    TclDecrRefCount(objPtr);
-	    varPtr->value.objPtr = NULL;
-	}
-	varPtr->hPtr = NULL;
-	varPtr->tracePtr = NULL;
-	TclSetVarUndefined(varPtr);
-	TclSetVarScalar(varPtr);
+        if (TclIsVarArray(varPtr)) {
+            DeleteArray(iPtr, Tcl_GetHashKey(tablePtr, hPtr), varPtr, flags);
+            varPtr->value.tablePtr = NULL;
+        }
+        if (TclIsVarScalar(varPtr) && (varPtr->value.objPtr != NULL)) {
+            objPtr = varPtr->value.objPtr;
+            TclDecrRefCount(objPtr);
+            varPtr->value.objPtr = NULL;
+        }
+        varPtr->hPtr = NULL;
+        varPtr->tracePtr = NULL;
+        TclSetVarUndefined(varPtr);
+        TclSetVarScalar(varPtr);
 
-	/*
+        /*
 	 * If the variable was a namespace variable, decrement its
 	 * reference count. We are in the process of destroying its
 	 * namespace so that namespace will no longer "refer" to the
 	 * variable.
 	 */
 
-	if (varPtr->flags & VAR_NAMESPACE_VAR) {
-	    varPtr->flags &= ~VAR_NAMESPACE_VAR;
-	    varPtr->refCount--;
-	}
+        if (varPtr->flags & VAR_NAMESPACE_VAR) {
+            varPtr->flags &= ~VAR_NAMESPACE_VAR;
+            varPtr->refCount--;
+        }
 
-	/*
+        /*
 	 * Recycle the variable's memory space if there aren't any upvar's
 	 * pointing to it. If there are upvars to this variable, then the
 	 * variable will get freed when the last upvar goes away.
 	 */
 
-	if (varPtr->refCount == 0) {
-	    ckfree((char *) varPtr); /* this Var must be VAR_IN_HASHTABLE */
-	}
+        if (varPtr->refCount == 0) {
+            ckfree((char *)varPtr); /* this Var must be VAR_IN_HASHTABLE */
+        }
     }
     Tcl_DeleteHashTable(tablePtr);
 }
@@ -4307,11 +4191,10 @@ TclDeleteVars(Interp * iPtr, Tcl_HashTable * tablePtr)
  *----------------------------------------------------------------------
  */
 
-void
-TclDeleteCompiledLocalVars(Interp * iPtr, CallFrame * framePtr)
+void TclDeleteCompiledLocalVars(Interp *iPtr, CallFrame *framePtr)
 {
     register Var *varPtr;
-    int flags;			/* Flags passed to trace procedures. */
+    int flags; /* Flags passed to trace procedures. */
     Var *linkPtr;
     ActiveVarTrace *activePtr;
     int numLocals, i;
@@ -4319,8 +4202,8 @@ TclDeleteCompiledLocalVars(Interp * iPtr, CallFrame * framePtr)
     flags = TCL_TRACE_UNSETS;
     numLocals = framePtr->numCompiledLocals;
     varPtr = framePtr->compiledLocals;
-    for (i = 0;  i < numLocals;  i++) {
-	/*
+    for (i = 0; i < numLocals; i++) {
+        /*
 	 * For global/upvar variables referenced in procedures, decrement
 	 * the reference count on the variable referred to, and free
 	 * the referenced variable if it's no longer needed. Don't delete
@@ -4328,41 +4211,40 @@ TclDeleteCompiledLocalVars(Interp * iPtr, CallFrame * framePtr)
 	 * as us: this will happen automatically later on.
 	 */
 
-	if (TclIsVarLink(varPtr)) {
-	    linkPtr = varPtr->value.linkPtr;
-	    linkPtr->refCount--;
-	    if ((linkPtr->refCount == 0) && TclIsVarUndefined(linkPtr)
-		    && (linkPtr->tracePtr == NULL)
-		    && (linkPtr->flags & VAR_IN_HASHTABLE)) {
-		if (linkPtr->hPtr == NULL) {
-		    ckfree((char *) linkPtr);
-		} else {
-		    Tcl_DeleteHashEntry(linkPtr->hPtr);
-		    ckfree((char *) linkPtr);
-		}
-	    }
-	}
+        if (TclIsVarLink(varPtr)) {
+            linkPtr = varPtr->value.linkPtr;
+            linkPtr->refCount--;
+            if ((linkPtr->refCount == 0) && TclIsVarUndefined(linkPtr) &&
+                (linkPtr->tracePtr == NULL) && (linkPtr->flags & VAR_IN_HASHTABLE)) {
+                if (linkPtr->hPtr == NULL) {
+                    ckfree((char *)linkPtr);
+                } else {
+                    Tcl_DeleteHashEntry(linkPtr->hPtr);
+                    ckfree((char *)linkPtr);
+                }
+            }
+        }
 
-	/*
+        /*
 	 * Invoke traces on the variable that is being deleted. Then delete
 	 * the variable's trace records.
 	 */
 
-	if (varPtr->tracePtr != NULL) {
-	    CallVarTraces(iPtr, (Var *) NULL, varPtr, varPtr->name, NULL,
-		    flags, /* leaveErrMsg */ 0);
-	    while (varPtr->tracePtr != NULL) {
-		VarTrace *tracePtr = varPtr->tracePtr;
-		varPtr->tracePtr = tracePtr->nextPtr;
-		Tcl_EventuallyFree((ClientData) tracePtr, TCL_DYNAMIC);
-	    }
-	    for (activePtr = iPtr->activeVarTracePtr; activePtr != NULL;
-		 activePtr = activePtr->nextPtr) {
-		if (activePtr->varPtr == varPtr) {
-		    activePtr->nextTracePtr = NULL;
-		}
-	    }
-	}
+        if (varPtr->tracePtr != NULL) {
+            CallVarTraces(iPtr, (Var *)NULL, varPtr, varPtr->name, NULL, flags,
+                          /* leaveErrMsg */ 0);
+            while (varPtr->tracePtr != NULL) {
+                VarTrace *tracePtr = varPtr->tracePtr;
+                varPtr->tracePtr = tracePtr->nextPtr;
+                Tcl_EventuallyFree((ClientData)tracePtr, TCL_DYNAMIC);
+            }
+            for (activePtr = iPtr->activeVarTracePtr; activePtr != NULL;
+                 activePtr = activePtr->nextPtr) {
+                if (activePtr->varPtr == varPtr) {
+                    activePtr->nextTracePtr = NULL;
+                }
+            }
+        }
 
         /*
 	 * Now if the variable is an array, delete its element hash table.
@@ -4370,18 +4252,18 @@ TclDeleteCompiledLocalVars(Interp * iPtr, CallFrame * framePtr)
 	 * of its value.
 	 */
 
-	if (TclIsVarArray(varPtr) && (varPtr->value.tablePtr != NULL)) {
-	    DeleteArray(iPtr, varPtr->name, varPtr, flags);
-	}
-	if (TclIsVarScalar(varPtr) && (varPtr->value.objPtr != NULL)) {
-	    TclDecrRefCount(varPtr->value.objPtr);
-	    varPtr->value.objPtr = NULL;
-	}
-	varPtr->hPtr = NULL;
-	varPtr->tracePtr = NULL;
-	TclSetVarUndefined(varPtr);
-	TclSetVarScalar(varPtr);
-	varPtr++;
+        if (TclIsVarArray(varPtr) && (varPtr->value.tablePtr != NULL)) {
+            DeleteArray(iPtr, varPtr->name, varPtr, flags);
+        }
+        if (TclIsVarScalar(varPtr) && (varPtr->value.objPtr != NULL)) {
+            TclDecrRefCount(varPtr->value.objPtr);
+            varPtr->value.objPtr = NULL;
+        }
+        varPtr->hPtr = NULL;
+        varPtr->tracePtr = NULL;
+        TclSetVarUndefined(varPtr);
+        TclSetVarScalar(varPtr);
+        varPtr++;
     }
 }
 
@@ -4407,8 +4289,7 @@ TclDeleteCompiledLocalVars(Interp * iPtr, CallFrame * framePtr)
  *----------------------------------------------------------------------
  */
 
-static void
-DeleteArray(Interp * iPtr, CONST char * arrayName, Var * varPtr, int flags)
+static void DeleteArray(Interp *iPtr, CONST char *arrayName, Var *varPtr, int flags)
 {
     Tcl_HashSearch search;
     register Tcl_HashEntry *hPtr;
@@ -4417,36 +4298,36 @@ DeleteArray(Interp * iPtr, CONST char * arrayName, Var * varPtr, int flags)
     Tcl_Obj *objPtr;
 
     DeleteSearches(varPtr);
-    for (hPtr = Tcl_FirstHashEntry(varPtr->value.tablePtr, &search);
-	 hPtr != NULL;  hPtr = Tcl_NextHashEntry(&search)) {
-	elPtr = (Var *) Tcl_GetHashValue(hPtr);
-	if (TclIsVarScalar(elPtr) && (elPtr->value.objPtr != NULL)) {
-	    objPtr = elPtr->value.objPtr;
-	    TclDecrRefCount(objPtr);
-	    elPtr->value.objPtr = NULL;
-	}
-	elPtr->hPtr = NULL;
-	if (elPtr->tracePtr != NULL) {
-	    elPtr->flags &= ~VAR_TRACE_ACTIVE;
-	    CallVarTraces(iPtr, (Var *) NULL, elPtr, arrayName,
-		    Tcl_GetHashKey(varPtr->value.tablePtr, hPtr), flags,
-		    /* leaveErrMsg */ 0);
-	    while (elPtr->tracePtr != NULL) {
-		VarTrace *tracePtr = elPtr->tracePtr;
-		elPtr->tracePtr = tracePtr->nextPtr;
-		Tcl_EventuallyFree((ClientData) tracePtr,TCL_DYNAMIC);
-	    }
-	    for (activePtr = iPtr->activeVarTracePtr; activePtr != NULL;
-		 activePtr = activePtr->nextPtr) {
-		if (activePtr->varPtr == elPtr) {
-		    activePtr->nextTracePtr = NULL;
-		}
-	    }
-	}
-	TclSetVarUndefined(elPtr);
-	TclSetVarScalar(elPtr);
+    for (hPtr = Tcl_FirstHashEntry(varPtr->value.tablePtr, &search); hPtr != NULL;
+         hPtr = Tcl_NextHashEntry(&search)) {
+        elPtr = (Var *)Tcl_GetHashValue(hPtr);
+        if (TclIsVarScalar(elPtr) && (elPtr->value.objPtr != NULL)) {
+            objPtr = elPtr->value.objPtr;
+            TclDecrRefCount(objPtr);
+            elPtr->value.objPtr = NULL;
+        }
+        elPtr->hPtr = NULL;
+        if (elPtr->tracePtr != NULL) {
+            elPtr->flags &= ~VAR_TRACE_ACTIVE;
+            CallVarTraces(iPtr, (Var *)NULL, elPtr, arrayName,
+                          Tcl_GetHashKey(varPtr->value.tablePtr, hPtr), flags,
+                          /* leaveErrMsg */ 0);
+            while (elPtr->tracePtr != NULL) {
+                VarTrace *tracePtr = elPtr->tracePtr;
+                elPtr->tracePtr = tracePtr->nextPtr;
+                Tcl_EventuallyFree((ClientData)tracePtr, TCL_DYNAMIC);
+            }
+            for (activePtr = iPtr->activeVarTracePtr; activePtr != NULL;
+                 activePtr = activePtr->nextPtr) {
+                if (activePtr->varPtr == elPtr) {
+                    activePtr->nextTracePtr = NULL;
+                }
+            }
+        }
+        TclSetVarUndefined(elPtr);
+        TclSetVarScalar(elPtr);
 
-	/*
+        /*
 	 * Even though array elements are not supposed to be namespace
 	 * variables, some combinations of [upvar] and [variable] may
 	 * create such beasts - see [Bug 604239]. This is necessary to
@@ -4454,16 +4335,16 @@ DeleteArray(Interp * iPtr, CONST char * arrayName, Var * varPtr, int flags)
 	 * harmless.
 	 */
 
-	if (elPtr->flags & VAR_NAMESPACE_VAR) {
-	    elPtr->flags &= ~VAR_NAMESPACE_VAR;
-	    elPtr->refCount--;
-	}
-	if (elPtr->refCount == 0) {
-	    ckfree((char *) elPtr); /* element Vars are VAR_IN_HASHTABLE */
-	}
+        if (elPtr->flags & VAR_NAMESPACE_VAR) {
+            elPtr->flags &= ~VAR_NAMESPACE_VAR;
+            elPtr->refCount--;
+        }
+        if (elPtr->refCount == 0) {
+            ckfree((char *)elPtr); /* element Vars are VAR_IN_HASHTABLE */
+        }
     }
     Tcl_DeleteHashTable(varPtr->value.tablePtr);
-    ckfree((char *) varPtr->value.tablePtr);
+    ckfree((char *)varPtr->value.tablePtr);
 }
 
 /*
@@ -4488,26 +4369,23 @@ DeleteArray(Interp * iPtr, CONST char * arrayName, Var * varPtr, int flags)
  *----------------------------------------------------------------------
  */
 
-static void
-CleanupVar(Var * varPtr, Var * arrayPtr)
+static void CleanupVar(Var *varPtr, Var *arrayPtr)
 {
-    if (TclIsVarUndefined(varPtr) && (varPtr->refCount == 0)
-	    && (varPtr->tracePtr == NULL)
-	    && (varPtr->flags & VAR_IN_HASHTABLE)) {
-	if (varPtr->hPtr != NULL) {
-	    Tcl_DeleteHashEntry(varPtr->hPtr);
-	}
-	ckfree((char *) varPtr);
+    if (TclIsVarUndefined(varPtr) && (varPtr->refCount == 0) && (varPtr->tracePtr == NULL) &&
+        (varPtr->flags & VAR_IN_HASHTABLE)) {
+        if (varPtr->hPtr != NULL) {
+            Tcl_DeleteHashEntry(varPtr->hPtr);
+        }
+        ckfree((char *)varPtr);
     }
     if (arrayPtr != NULL) {
-	if (TclIsVarUndefined(arrayPtr) && (arrayPtr->refCount == 0)
-		&& (arrayPtr->tracePtr == NULL)
-	        && (arrayPtr->flags & VAR_IN_HASHTABLE)) {
-	    if (arrayPtr->hPtr != NULL) {
-		Tcl_DeleteHashEntry(arrayPtr->hPtr);
-	    }
-	    ckfree((char *) arrayPtr);
-	}
+        if (TclIsVarUndefined(arrayPtr) && (arrayPtr->refCount == 0) &&
+            (arrayPtr->tracePtr == NULL) && (arrayPtr->flags & VAR_IN_HASHTABLE)) {
+            if (arrayPtr->hPtr != NULL) {
+                Tcl_DeleteHashEntry(arrayPtr->hPtr);
+            }
+            ckfree((char *)arrayPtr);
+        }
     }
 }
 /*
@@ -4529,16 +4407,15 @@ CleanupVar(Var * varPtr, Var * arrayPtr)
  *----------------------------------------------------------------------
  */
 
-static void
-VarErrMsg(Tcl_Interp * interp, CONST char * part1, CONST char * part2, CONST char * operation, CONST char * reason)
+static void VarErrMsg(Tcl_Interp *interp, CONST char *part1, CONST char *part2,
+                      CONST char *operation, CONST char *reason)
 {
     Tcl_ResetResult(interp);
-    Tcl_AppendResult(interp, "can't ", operation, " \"", part1,
-	    (char *) NULL);
+    Tcl_AppendResult(interp, "can't ", operation, " \"", part1, (char *)NULL);
     if (part2 != NULL) {
-        Tcl_AppendResult(interp, "(", part2, ")", (char *) NULL);
+        Tcl_AppendResult(interp, "(", part2, ")", (char *)NULL);
     }
-    Tcl_AppendResult(interp, "\": ", reason, (char *) NULL);
+    Tcl_AppendResult(interp, "\": ", reason, (char *)NULL);
 }
 
 /*
@@ -4559,8 +4436,7 @@ VarErrMsg(Tcl_Interp * interp, CONST char * part1, CONST char * part2, CONST cha
  *----------------------------------------------------------------------
  */
 
-Var *
-TclVarTraceExists(Tcl_Interp * interp, CONST char * varName)
+Var *TclVarTraceExists(Tcl_Interp *interp, CONST char *varName)
 {
     Var *varPtr;
     Var *arrayPtr;
@@ -4575,17 +4451,16 @@ TclVarTraceExists(Tcl_Interp * interp, CONST char * varName)
      * is triggered.  This matches Tcl 7.6 semantics.
      */
 
-    varPtr = TclLookupVar(interp, varName, (char *) NULL,
-            0, "access", /*createPart1*/ 0, /*createPart2*/ 1, &arrayPtr);
+    varPtr = TclLookupVar(interp, varName, (char *)NULL, 0, "access", /*createPart1*/ 0,
+                          /*createPart2*/ 1, &arrayPtr);
 
     if (varPtr == NULL) {
-	return NULL;
+        return NULL;
     }
 
-    if ((varPtr->tracePtr != NULL)
-	    || ((arrayPtr != NULL) && (arrayPtr->tracePtr != NULL))) {
-	CallVarTraces((Interp *)interp, arrayPtr, varPtr, varName, NULL,
-		TCL_TRACE_READS, /* leaveErrMsg */ 0);
+    if ((varPtr->tracePtr != NULL) || ((arrayPtr != NULL) && (arrayPtr->tracePtr != NULL))) {
+        CallVarTraces((Interp *)interp, arrayPtr, varPtr, varName, NULL, TCL_TRACE_READS,
+                      /* leaveErrMsg */ 0);
     }
 
     /*
@@ -4594,8 +4469,8 @@ TclVarTraceExists(Tcl_Interp * interp, CONST char * varName)
      */
 
     if (TclIsVarUndefined(varPtr)) {
-	CleanupVar(varPtr, arrayPtr);
-	return NULL;
+        CleanupVar(varPtr, arrayPtr);
+        return NULL;
     }
 
     return varPtr;
@@ -4617,52 +4492,49 @@ TclVarTraceExists(Tcl_Interp * interp, CONST char * varName)
  *   twoPtrValue.ptr2 = index into locals table
 */
 
-static void
-FreeLocalVarName(Tcl_Obj * objPtr)
+static void FreeLocalVarName(Tcl_Obj *objPtr)
 {
-    register Proc *procPtr = (Proc *) objPtr->internalRep.twoPtrValue.ptr1;
+    register Proc *procPtr = (Proc *)objPtr->internalRep.twoPtrValue.ptr1;
     procPtr->refCount--;
     if (procPtr->refCount <= 0) {
-	TclProcCleanupProc(procPtr);
+        TclProcCleanupProc(procPtr);
     }
 }
 
-static void
-DupLocalVarName(Tcl_Obj * srcPtr, Tcl_Obj * dupPtr)
+static void DupLocalVarName(Tcl_Obj *srcPtr, Tcl_Obj *dupPtr)
 {
-    register Proc *procPtr = (Proc *) srcPtr->internalRep.twoPtrValue.ptr1;
+    register Proc *procPtr = (Proc *)srcPtr->internalRep.twoPtrValue.ptr1;
 
-    dupPtr->internalRep.twoPtrValue.ptr1 = (VOID *) procPtr;
+    dupPtr->internalRep.twoPtrValue.ptr1 = (VOID *)procPtr;
     dupPtr->internalRep.twoPtrValue.ptr2 = srcPtr->internalRep.twoPtrValue.ptr2;
     procPtr->refCount++;
     dupPtr->typePtr = &tclLocalVarNameType;
 }
 
-static void
-UpdateLocalVarName(Tcl_Obj * objPtr)
+static void UpdateLocalVarName(Tcl_Obj *objPtr)
 {
-    Proc *procPtr = (Proc *) objPtr->internalRep.twoPtrValue.ptr1;
-    unsigned int index = (unsigned int) objPtr->internalRep.twoPtrValue.ptr2;
+    Proc *procPtr = (Proc *)objPtr->internalRep.twoPtrValue.ptr1;
+    unsigned int index = (unsigned int)objPtr->internalRep.twoPtrValue.ptr2;
     CompiledLocal *localPtr = procPtr->firstLocalPtr;
     unsigned int nameLen;
 
     if (localPtr == NULL) {
-	goto emptyName;
+        goto emptyName;
     }
     while (index--) {
-	localPtr = localPtr->nextPtr;
-	if (localPtr == NULL) {
-	    goto emptyName;
-	}
+        localPtr = localPtr->nextPtr;
+        if (localPtr == NULL) {
+            goto emptyName;
+        }
     }
 
-    nameLen = (unsigned int) localPtr->nameLength;
+    nameLen = (unsigned int)localPtr->nameLength;
     objPtr->bytes = ckalloc(nameLen + 1);
     memcpy(objPtr->bytes, localPtr->name, nameLen + 1);
     objPtr->length = nameLen;
     return;
 
-    emptyName:
+emptyName:
     objPtr->bytes = ckalloc(1);
     *(objPtr->bytes) = '\0';
     objPtr->length = 0;
@@ -4677,32 +4549,30 @@ UpdateLocalVarName(Tcl_Obj * objPtr)
  *   twoPtrValue.ptr2: pointer to the corresponding Var
 */
 
-static void
-FreeNsVarName(Tcl_Obj * objPtr)
+static void FreeNsVarName(Tcl_Obj *objPtr)
 {
-    register Var *varPtr = (Var *) objPtr->internalRep.twoPtrValue.ptr2;
+    register Var *varPtr = (Var *)objPtr->internalRep.twoPtrValue.ptr2;
 
     varPtr->refCount--;
     if (TclIsVarUndefined(varPtr) && (varPtr->refCount <= 0)) {
-	if (TclIsVarLink(varPtr)) {
-	    Var *linkPtr = varPtr->value.linkPtr;
-	    linkPtr->refCount--;
-	    if (TclIsVarUndefined(linkPtr) && (linkPtr->refCount <= 0)) {
-		CleanupVar(linkPtr, (Var *) NULL);
-	    }
-	}
-	CleanupVar(varPtr, NULL);
+        if (TclIsVarLink(varPtr)) {
+            Var *linkPtr = varPtr->value.linkPtr;
+            linkPtr->refCount--;
+            if (TclIsVarUndefined(linkPtr) && (linkPtr->refCount <= 0)) {
+                CleanupVar(linkPtr, (Var *)NULL);
+            }
+        }
+        CleanupVar(varPtr, NULL);
     }
 }
 
-static void
-DupNsVarName(Tcl_Obj * srcPtr, Tcl_Obj * dupPtr)
+static void DupNsVarName(Tcl_Obj *srcPtr, Tcl_Obj *dupPtr)
 {
-    Namespace *nsPtr = (Namespace *) srcPtr->internalRep.twoPtrValue.ptr1;
-    register Var *varPtr = (Var *) srcPtr->internalRep.twoPtrValue.ptr2;
+    Namespace *nsPtr = (Namespace *)srcPtr->internalRep.twoPtrValue.ptr1;
+    register Var *varPtr = (Var *)srcPtr->internalRep.twoPtrValue.ptr2;
 
-    dupPtr->internalRep.twoPtrValue.ptr1 =  (VOID *) nsPtr;
-    dupPtr->internalRep.twoPtrValue.ptr2 = (VOID *) varPtr;
+    dupPtr->internalRep.twoPtrValue.ptr1 = (VOID *)nsPtr;
+    dupPtr->internalRep.twoPtrValue.ptr2 = (VOID *)varPtr;
     varPtr->refCount++;
     dupPtr->typePtr = &tclNsVarNameType;
 }
@@ -4718,70 +4588,65 @@ DupNsVarName(Tcl_Obj * srcPtr, Tcl_Obj * dupPtr)
  *                      it is a scalar variable
  */
 
-static void
-FreeParsedVarName(Tcl_Obj * objPtr)
+static void FreeParsedVarName(Tcl_Obj *objPtr)
 {
-    register Tcl_Obj *arrayPtr =
-	    (Tcl_Obj *) objPtr->internalRep.twoPtrValue.ptr1;
-    register char *elem = (char *) objPtr->internalRep.twoPtrValue.ptr2;
+    register Tcl_Obj *arrayPtr = (Tcl_Obj *)objPtr->internalRep.twoPtrValue.ptr1;
+    register char *elem = (char *)objPtr->internalRep.twoPtrValue.ptr2;
 
     if (arrayPtr != NULL) {
-	TclDecrRefCount(arrayPtr);
-	ckfree(elem);
+        TclDecrRefCount(arrayPtr);
+        ckfree(elem);
     }
 }
 
-static void
-DupParsedVarName(Tcl_Obj * srcPtr, Tcl_Obj * dupPtr)
+static void DupParsedVarName(Tcl_Obj *srcPtr, Tcl_Obj *dupPtr)
 {
-    register Tcl_Obj *arrayPtr =
-	    (Tcl_Obj *) srcPtr->internalRep.twoPtrValue.ptr1;
-    register char *elem = (char *) srcPtr->internalRep.twoPtrValue.ptr2;
+    register Tcl_Obj *arrayPtr = (Tcl_Obj *)srcPtr->internalRep.twoPtrValue.ptr1;
+    register char *elem = (char *)srcPtr->internalRep.twoPtrValue.ptr2;
     char *elemCopy;
     unsigned int elemLen;
 
     if (arrayPtr != NULL) {
-	Tcl_IncrRefCount(arrayPtr);
-	elemLen = strlen(elem);
-	elemCopy = ckalloc(elemLen+1);
-	memcpy(elemCopy, elem, elemLen);
-	*(elemCopy + elemLen) = '\0';
-	elem = elemCopy;
+        Tcl_IncrRefCount(arrayPtr);
+        elemLen = strlen(elem);
+        elemCopy = ckalloc(elemLen + 1);
+        memcpy(elemCopy, elem, elemLen);
+        *(elemCopy + elemLen) = '\0';
+        elem = elemCopy;
     }
 
-    dupPtr->internalRep.twoPtrValue.ptr1 = (VOID *) arrayPtr;
-    dupPtr->internalRep.twoPtrValue.ptr2 = (VOID *) elem;
+    dupPtr->internalRep.twoPtrValue.ptr1 = (VOID *)arrayPtr;
+    dupPtr->internalRep.twoPtrValue.ptr2 = (VOID *)elem;
     dupPtr->typePtr = &tclParsedVarNameType;
 }
 
-static void
-UpdateParsedVarName(Tcl_Obj * objPtr)
+static void UpdateParsedVarName(Tcl_Obj *objPtr)
 {
-    Tcl_Obj *arrayPtr = (Tcl_Obj *) objPtr->internalRep.twoPtrValue.ptr1;
-    char *part2 = (char *) objPtr->internalRep.twoPtrValue.ptr2;
+    Tcl_Obj *arrayPtr = (Tcl_Obj *)objPtr->internalRep.twoPtrValue.ptr1;
+    char *part2 = (char *)objPtr->internalRep.twoPtrValue.ptr2;
     char *part1, *p;
     int len1, len2, totalLen;
 
     if (arrayPtr == NULL) {
-	/*
+        /*
 	 * This is a parsed scalar name: what is it
 	 * doing here?
 	 */
-	panic("ERROR: scalar parsedVarName without a string rep.\n");
+        panic("ERROR: scalar parsedVarName without a string rep.\n");
     }
     part1 = Tcl_GetStringFromObj(arrayPtr, &len1);
     len2 = strlen(part2);
 
     totalLen = len1 + len2 + 2;
-    p = ckalloc((unsigned int) totalLen + 1);
+    p = ckalloc((unsigned int)totalLen + 1);
     objPtr->bytes = p;
     objPtr->length = totalLen;
 
-    memcpy(p, part1, (unsigned int) len1);
+    memcpy(p, part1, (unsigned int)len1);
     p += len1;
     *p++ = '(';
-    memcpy(p, part2, (unsigned int) len2);
+    memcpy(p, part2, (unsigned int)len2);
     p += len2;
     *p++ = ')';
-    *p   = '\0';
+    *p = '\0';
 }

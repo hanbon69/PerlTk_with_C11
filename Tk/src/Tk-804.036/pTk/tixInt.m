@@ -31,10 +31,6 @@
 #  define TixGetColorDItemGC (*TixintVptr->V_TixGetColorDItemGC)
 #endif
 
-#ifndef TixGetDefaultDItemStyle
-#  define TixGetDefaultDItemStyle (*TixintVptr->V_TixGetDefaultDItemStyle)
-#endif
-
 #ifndef TixGetHashTable
 #  define TixGetHashTable (*TixintVptr->V_TixGetHashTable)
 #endif

@@ -2,13 +2,13 @@ package Tk::WinPhoto;
 require DynaLoader;
 
 use vars qw($VERSION);
-$VERSION = '4.005'; # $Id: //depot/Tkutf8/WinPhoto/WinPhoto.pm#4 $
+$VERSION = '4.005';    # $Id: //depot/Tkutf8/WinPhoto/WinPhoto.pm#4 $
 
 use Tk qw($XS_VERSION);
 require Tk::Image;
 require Tk::Photo;
 
-use base  qw(DynaLoader);
+use base qw(DynaLoader);
 
 bootstrap Tk::WinPhoto;
 

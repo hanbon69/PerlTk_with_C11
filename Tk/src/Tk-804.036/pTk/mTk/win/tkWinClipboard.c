@@ -15,8 +15,8 @@
 #include "tkWinInt.h"
 #include "tkSelect.h"
 
-static void	UpdateClipboard _ANSI_ARGS_((HWND hwnd));
-
+static void UpdateClipboard _ANSI_ARGS_((HWND hwnd));
+
 /*
  *----------------------------------------------------------------------
  *
@@ -37,8 +37,8 @@ static void	UpdateClipboard _ANSI_ARGS_((HWND hwnd));
  *----------------------------------------------------------------------
  */
 
-int
-TkSelGetSelection(Tcl_Interp * interp, Tk_Window tkwin, Atom selection, Atom target, Tk_GetXSelProc * proc, ClientData clientData)
+int TkSelGetSelection(Tcl_Interp *interp, Tk_Window tkwin, Atom selection, Atom target,
+                      Tk_GetXSelProc *proc, ClientData clientData)
 {
     char *data, *destPtr;
     Tcl_DString ds;
@@ -46,10 +46,9 @@ TkSelGetSelection(Tcl_Interp * interp, Tk_Window tkwin, Atom selection, Atom tar
     Tcl_Encoding encoding;
     int result, locale;
 
-    if ((selection != Tk_InternAtom(tkwin, "CLIPBOARD"))
-	    || (target != XA_STRING)
-	    || !OpenClipboard(NULL)) {
-	goto error;
+    if ((selection != Tk_InternAtom(tkwin, "CLIPBOARD")) || (target != XA_STRING) ||
+        !OpenClipboard(NULL)) {
+        goto error;
     }
 
     /*
@@ -59,90 +58,88 @@ TkSelGetSelection(Tcl_Interp * interp, Tk_Window tkwin, Atom selection, Atom tar
 
     result = TCL_ERROR;
     if (IsClipboardFormatAvailable(CF_UNICODETEXT)) {
-	handle = GetClipboardData(CF_UNICODETEXT);
-	if (!handle) {
-	    CloseClipboard();
-	    goto error;
-	}
-	data = GlobalLock(handle);
-	Tcl_DStringInit(&ds);
-	Tcl_UniCharToUtfDString((Tcl_UniChar *)data,
-		Tcl_UniCharLen((Tcl_UniChar *)data), &ds);
-	GlobalUnlock(handle);
+        handle = GetClipboardData(CF_UNICODETEXT);
+        if (!handle) {
+            CloseClipboard();
+            goto error;
+        }
+        data = GlobalLock(handle);
+        Tcl_DStringInit(&ds);
+        Tcl_UniCharToUtfDString((Tcl_UniChar *)data, Tcl_UniCharLen((Tcl_UniChar *)data), &ds);
+        GlobalUnlock(handle);
     } else if (IsClipboardFormatAvailable(CF_TEXT)) {
-	/*
+        /*
 	 * Determine the encoding to use to convert this text.
 	 */
 
-	if (IsClipboardFormatAvailable(CF_LOCALE)) {
-	    handle = GetClipboardData(CF_LOCALE);
-	    if (!handle) {
-		CloseClipboard();
-		goto error;
-	    }
+        if (IsClipboardFormatAvailable(CF_LOCALE)) {
+            handle = GetClipboardData(CF_LOCALE);
+            if (!handle) {
+                CloseClipboard();
+                goto error;
+            }
 
-	    /*
+            /*
 	     * Get the locale identifier, determine the proper code page
 	     * to use, and find the corresponding encoding.
 	     */
 
-	    Tcl_DStringInit(&ds);
-	    Tcl_DStringAppend(&ds, "cp######", -1);
-	    data = GlobalLock(handle);
-	    
+            Tcl_DStringInit(&ds);
+            Tcl_DStringAppend(&ds, "cp######", -1);
+            data = GlobalLock(handle);
 
-	    /*
+            /*
 	     * Even though the documentation claims that GetLocaleInfo 
 	     * expects an LCID, on Windows 9x it really seems to expect
 	     * a LanguageID.
 	     */
 
-	    locale = LANGIDFROMLCID(*((int*)data));
-	    GetLocaleInfo(locale, LOCALE_IDEFAULTANSICODEPAGE,
-		    Tcl_DStringValue(&ds)+2, Tcl_DStringLength(&ds)-2);
-	    GlobalUnlock(handle);
+            locale = LANGIDFROMLCID(*((int *)data));
+            GetLocaleInfo(locale, LOCALE_IDEFAULTANSICODEPAGE, Tcl_DStringValue(&ds) + 2,
+                          Tcl_DStringLength(&ds) - 2);
+            GlobalUnlock(handle);
 
-	    encoding = Tcl_GetEncoding(NULL, Tcl_DStringValue(&ds));
-	    Tcl_DStringFree(&ds);
-	} else {
-	    encoding = NULL;
-	}
+            encoding = Tcl_GetEncoding(NULL, Tcl_DStringValue(&ds));
+            Tcl_DStringFree(&ds);
+        } else {
+            encoding = NULL;
+        }
 
-	/*
+        /*
 	 * Fetch the text and convert it to UTF.
 	 */
 
-	handle = GetClipboardData(CF_TEXT);
-	if (!handle) {
-	    if (encoding) {
-		Tcl_FreeEncoding(encoding);
-	    }
-	    CloseClipboard();
-	    goto error;
-	}
-	data = GlobalLock(handle);
-	Tcl_ExternalToUtfDString(encoding, data, -1, &ds);
-	GlobalUnlock(handle);
-	if (encoding) {
-	    Tcl_FreeEncoding(encoding);
-	}
+        handle = GetClipboardData(CF_TEXT);
+        if (!handle) {
+            if (encoding) {
+                Tcl_FreeEncoding(encoding);
+            }
+            CloseClipboard();
+            goto error;
+        }
+        data = GlobalLock(handle);
+        Tcl_ExternalToUtfDString(encoding, data, -1, &ds);
+        GlobalUnlock(handle);
+        if (encoding) {
+            Tcl_FreeEncoding(encoding);
+        }
 
     } else {
-	CloseClipboard();
-	goto error;
+        CloseClipboard();
+        goto error;
     }
 
     /*
      * Translate CR/LF to LF.
      */
-	
+
     data = destPtr = Tcl_DStringValue(&ds);
     while (*data) {
-	if (data[0] == '\r' && data[1] == '\n') {
-	    data++;
-	} else {
-	    *destPtr++ = *data++;
-	}
+        if (data[0] == '\r' && data[1] == '\n') {
+            data++;
+        } else {
+            *destPtr++ = *data++;
+        }
     }
     *destPtr = '\0';
 
@@ -150,20 +147,19 @@ TkSelGetSelection(Tcl_Interp * interp, Tk_Window tkwin, Atom selection, Atom tar
      * Pass the data off to the selection procedure.
      */
 
-    result = (*proc)(clientData, interp, (long *) Tcl_DStringValue(&ds),
-                     Tcl_DStringLength(&ds),8,target,tkwin);
+    result = (*proc)(clientData, interp, (long *)Tcl_DStringValue(&ds), Tcl_DStringLength(&ds), 8,
+                     target, tkwin);
     Tcl_DStringFree(&ds);
     CloseClipboard();
     return result;
-     
+
 error:
     Tcl_AppendResult(interp, Tk_GetAtomName(tkwin, selection),
-	    " selection doesn't exist or form \"",
-	    Tk_GetAtomName(tkwin, target),
-	    "\" not defined", (char *) NULL);
+                     " selection doesn't exist or form \"", Tk_GetAtomName(tkwin, target),
+                     "\" not defined", (char *)NULL);
     return TCL_ERROR;
 }
-
+
 /*
  *----------------------------------------------------------------------
  *
@@ -182,14 +178,12 @@ error:
  *----------------------------------------------------------------------
  */
 
-Window
-XGetSelectionOwner(Display *display, Atom selection)
+Window XGetSelectionOwner(Display *display, Atom selection)
 {
- return None;
+    return None;
 }
 
-void
-XSetSelectionOwner(Display* display, Atom selection, Window owner, Time time)
+void XSetSelectionOwner(Display *display, Atom selection, Window owner, Time time)
 {
     HWND hwnd = owner ? TkWinGetHWND(owner) : NULL;
     Tk_Window tkwin;
@@ -199,21 +193,20 @@ XSetSelectionOwner(Display* display, Atom selection, Window owner, Time time)
      * It expects a Tk_Window, even though it only needs a Tk_Display.
      */
 
-    tkwin = (Tk_Window) TkGetMainInfoList()->winPtr;
+    tkwin = (Tk_Window)TkGetMainInfoList()->winPtr;
 
     if (selection == Tk_InternAtom(tkwin, "CLIPBOARD")) {
-
-	/*
+        /*
 	 * Only claim and empty the clipboard if we aren't already the
 	 * owner of the clipboard.
 	 */
 
-	if (GetClipboardOwner() != hwnd) {
-	    UpdateClipboard(hwnd);
-	}
+        if (GetClipboardOwner() != hwnd) {
+            UpdateClipboard(hwnd);
+        }
     }
 }
-
+
 /*
  *----------------------------------------------------------------------
  *
@@ -231,8 +224,7 @@ XSetSelectionOwner(Display* display, Atom selection, Window owner, Time time)
  *----------------------------------------------------------------------
  */
 
-void
-TkWinClipboardRender(TkDisplay * dispPtr, UINT format)
+void TkWinClipboardRender(TkDisplay *dispPtr, UINT format)
 {
     TkClipboardTarget *targetPtr;
     TkClipboardBuffer *cbPtr;
@@ -241,10 +233,9 @@ TkWinClipboardRender(TkDisplay * dispPtr, UINT format)
     int length;
     Tcl_DString ds;
 
-    for (targetPtr = dispPtr->clipTargetPtr; targetPtr != NULL;
-	    targetPtr = targetPtr->nextPtr) {
-	if (targetPtr->type == XA_STRING)
-	    break;
+    for (targetPtr = dispPtr->clipTargetPtr; targetPtr != NULL; targetPtr = targetPtr->nextPtr) {
+        if (targetPtr->type == XA_STRING)
+            break;
     }
 
     /*
@@ -254,16 +245,14 @@ TkWinClipboardRender(TkDisplay * dispPtr, UINT format)
 
     length = 0;
     if (targetPtr != NULL) {
-	for (cbPtr = targetPtr->firstBufferPtr; cbPtr != NULL;
-		cbPtr = cbPtr->nextPtr) {
-	    length += cbPtr->length;
-	    for (p = cbPtr->buffer, endPtr = p + cbPtr->length;
-		    p < endPtr; p++) {
-		if (*p == '\n') {
-		    length++;
-		}
-	    }
-	}
+        for (cbPtr = targetPtr->firstBufferPtr; cbPtr != NULL; cbPtr = cbPtr->nextPtr) {
+            length += cbPtr->length;
+            for (p = cbPtr->buffer, endPtr = p + cbPtr->length; p < endPtr; p++) {
+                if (*p == '\n') {
+                    length++;
+                }
+            }
+        }
     }
 
     /*
@@ -272,16 +261,14 @@ TkWinClipboardRender(TkDisplay * dispPtr, UINT format)
 
     buffer = rawText = ckalloc(length + 1);
     if (targetPtr != NULL) {
-	for (cbPtr = targetPtr->firstBufferPtr; cbPtr != NULL;
-		cbPtr = cbPtr->nextPtr) {
-	    for (p = cbPtr->buffer, endPtr = p + cbPtr->length;
-		    p < endPtr; p++) {
-		if (*p == '\n') {
-		    *buffer++ = '\r';
-		}
-		*buffer++ = *p;
-	    }
-	}
+        for (cbPtr = targetPtr->firstBufferPtr; cbPtr != NULL; cbPtr = cbPtr->nextPtr) {
+            for (p = cbPtr->buffer, endPtr = p + cbPtr->length; p < endPtr; p++) {
+                if (*p == '\n') {
+                    *buffer++ = '\r';
+                }
+                *buffer++ = *p;
+            }
+        }
     }
     *buffer = '\0';
 
@@ -291,39 +278,37 @@ TkWinClipboardRender(TkDisplay * dispPtr, UINT format)
      */
 
     if (TkWinGetPlatformId() == VER_PLATFORM_WIN32_NT) {
-	Tcl_DStringInit(&ds);
-	Tcl_UtfToUniCharDString(rawText, -1, &ds);
-	ckfree(rawText);
-	handle = GlobalAlloc(GMEM_MOVEABLE|GMEM_DDESHARE,
-		Tcl_DStringLength(&ds)+2);
-	if (!handle) {
-	    Tcl_DStringFree(&ds);
-	    return;
-	}
-	buffer = GlobalLock(handle);
-	memcpy(buffer, Tcl_DStringValue(&ds), Tcl_DStringLength(&ds) + 2);
-	GlobalUnlock(handle);
-	Tcl_DStringFree(&ds);
-	SetClipboardData(CF_UNICODETEXT, handle);
+        Tcl_DStringInit(&ds);
+        Tcl_UtfToUniCharDString(rawText, -1, &ds);
+        ckfree(rawText);
+        handle = GlobalAlloc(GMEM_MOVEABLE | GMEM_DDESHARE, Tcl_DStringLength(&ds) + 2);
+        if (!handle) {
+            Tcl_DStringFree(&ds);
+            return;
+        }
+        buffer = GlobalLock(handle);
+        memcpy(buffer, Tcl_DStringValue(&ds), Tcl_DStringLength(&ds) + 2);
+        GlobalUnlock(handle);
+        Tcl_DStringFree(&ds);
+        SetClipboardData(CF_UNICODETEXT, handle);
     } else {
-	Tcl_UtfToExternalDString(NULL, rawText, -1, &ds);
-	ckfree(rawText);
-	handle = GlobalAlloc(GMEM_MOVEABLE|GMEM_DDESHARE,
-		Tcl_DStringLength(&ds)+1);
-	if (!handle) {
-	    Tcl_DStringFree(&ds);
-	    return;
-	}
-	buffer = GlobalLock(handle);
-	memcpy(buffer, Tcl_DStringValue(&ds), Tcl_DStringLength(&ds) + 1);
-	GlobalUnlock(handle);
-	Tcl_DStringFree(&ds);
-	SetClipboardData(CF_TEXT, handle);
+        Tcl_UtfToExternalDString(NULL, rawText, -1, &ds);
+        ckfree(rawText);
+        handle = GlobalAlloc(GMEM_MOVEABLE | GMEM_DDESHARE, Tcl_DStringLength(&ds) + 1);
+        if (!handle) {
+            Tcl_DStringFree(&ds);
+            return;
+        }
+        buffer = GlobalLock(handle);
+        memcpy(buffer, Tcl_DStringValue(&ds), Tcl_DStringLength(&ds) + 1);
+        GlobalUnlock(handle);
+        Tcl_DStringFree(&ds);
+        SetClipboardData(CF_TEXT, handle);
     }
 
     return;
 }
-
+
 /*
  *----------------------------------------------------------------------
  *
@@ -341,13 +326,12 @@ TkWinClipboardRender(TkDisplay * dispPtr, UINT format)
  *----------------------------------------------------------------------
  */
 
-void
-TkSelUpdateClipboard(TkWindow * winPtr, TkClipboardTarget * targetPtr)
+void TkSelUpdateClipboard(TkWindow *winPtr, TkClipboardTarget *targetPtr)
 {
     HWND hwnd = TkWinGetHWND(winPtr->window);
     UpdateClipboard(hwnd);
 }
-
+
 /*
  *----------------------------------------------------------------------
  *
@@ -365,8 +349,7 @@ TkSelUpdateClipboard(TkWindow * winPtr, TkClipboardTarget * targetPtr)
  *----------------------------------------------------------------------
  */
 
-static void
-UpdateClipboard(HWND hwnd)
+static void UpdateClipboard(HWND hwnd)
 {
     TkWinUpdatingClipboard(TRUE);
     OpenClipboard(hwnd);
@@ -378,14 +361,14 @@ UpdateClipboard(HWND hwnd)
      */
 
     if (TkWinGetPlatformId() == VER_PLATFORM_WIN32_NT) {
-	SetClipboardData(CF_UNICODETEXT, NULL);
+        SetClipboardData(CF_UNICODETEXT, NULL);
     } else {
-	SetClipboardData(CF_TEXT, NULL);
+        SetClipboardData(CF_TEXT, NULL);
     }
     CloseClipboard();
     TkWinUpdatingClipboard(FALSE);
 }
-
+
 /*
  *--------------------------------------------------------------
  *
@@ -403,14 +386,13 @@ UpdateClipboard(HWND hwnd)
  *--------------------------------------------------------------
  */
 
-void
-TkSelEventProc(Tk_Window tkwin, register XEvent * eventPtr)
+void TkSelEventProc(Tk_Window tkwin, register XEvent *eventPtr)
 {
     if (eventPtr->type == SelectionClear) {
-	TkSelClearSelection(tkwin, eventPtr);
+        TkSelClearSelection(tkwin, eventPtr);
     }
 }
-
+
 /*
  *----------------------------------------------------------------------
  *
@@ -429,7 +411,5 @@ TkSelEventProc(Tk_Window tkwin, register XEvent * eventPtr)
  *----------------------------------------------------------------------
  */
 
-void
-TkSelPropProc(register XEvent * eventPtr)
-{
-}
+void TkSelPropProc(register XEvent *eventPtr)
+{}

@@ -14,31 +14,29 @@
 
 #include "tkWinInt.h"
 
-typedef DWORD (WINAPI * UT32PROC)(LPVOID lpBuff, DWORD dwUserDefined,
-	LPVOID *lpTranslationList);
+typedef DWORD(WINAPI *UT32PROC)(LPVOID lpBuff, DWORD dwUserDefined, LPVOID *lpTranslationList);
 
-typedef BOOL (WINAPI * PUTREGISTER)(HANDLE hModule, LPCSTR SixteenBitDLL,
-	LPCSTR InitName, LPCSTR ProcName, UT32PROC* ThirtyTwoBitThunk,
-	FARPROC UT32Callback, LPVOID Buff);
+typedef BOOL(WINAPI *PUTREGISTER)(HANDLE hModule, LPCSTR SixteenBitDLL, LPCSTR InitName,
+                                  LPCSTR ProcName, UT32PROC *ThirtyTwoBitThunk,
+                                  FARPROC UT32Callback, LPVOID Buff);
 
-typedef VOID (WINAPI * PUTUNREGISTER)(HANDLE hModule);
+typedef VOID(WINAPI *PUTUNREGISTER)(HANDLE hModule);
 
 static PUTUNREGISTER UTUnRegister = NULL;
-static int           tclProcessesAttached = 0;
+static int tclProcessesAttached = 0;
 
 /*
  * The following data structures are used when loading the thunking
  * library for execing child processes under Win32s.
  */
 
-typedef DWORD (WINAPI UT32PROC)(LPVOID lpBuff, DWORD dwUserDefined,
-	LPVOID *lpTranslationList);
+typedef DWORD(WINAPI UT32PROC)(LPVOID lpBuff, DWORD dwUserDefined, LPVOID *lpTranslationList);
 
-typedef BOOL (WINAPI UTREGISTER)(HANDLE hModule, LPCSTR SixteenBitDLL,
-	LPCSTR InitName, LPCSTR ProcName, UT32PROC **ThirtyTwoBitThunk,
-	FARPROC UT32Callback, LPVOID Buff);
+typedef BOOL(WINAPI UTREGISTER)(HANDLE hModule, LPCSTR SixteenBitDLL, LPCSTR InitName,
+                                LPCSTR ProcName, UT32PROC **ThirtyTwoBitThunk, FARPROC UT32Callback,
+                                LPVOID Buff);
 
-typedef VOID (WINAPI UTUNREGISTER)(HANDLE hModule);
+typedef VOID(WINAPI UTUNREGISTER)(HANDLE hModule);
 
 /*
  * The following variables keep track of information about this DLL
@@ -46,16 +44,12 @@ typedef VOID (WINAPI UTUNREGISTER)(HANDLE hModule);
  * new data segment with its own copy of all static and global information.
  */
 
-static HINSTANCE hInstance;	/* HINSTANCE of this DLL. */
-static int platformId;		/* Running under NT, or 95/98? */
+static HINSTANCE hInstance; /* HINSTANCE of this DLL. */
+static int platformId;      /* Running under NT, or 95/98? */
 
 #if defined(HAVE_NO_SEH) && defined(TCL_MEM_DEBUG)
-static void *INITIAL_ESP,
-            *INITIAL_EBP,
-            *INITIAL_HANDLER,
-            *RESTORED_ESP,
-            *RESTORED_EBP,
-            *RESTORED_HANDLER;
+static void *INITIAL_ESP, *INITIAL_EBP, *INITIAL_HANDLER, *RESTORED_ESP, *RESTORED_EBP,
+    *RESTORED_HANDLER;
 #endif /* HAVE_NO_SEH && TCL_MEM_DEBUG */
 
 /*
@@ -67,38 +61,36 @@ static void *INITIAL_ESP,
 static TclWinProcs asciiProcs = {
     0,
 
-    (BOOL (WINAPI *)(CONST TCHAR *, LPDCB)) BuildCommDCBA,
-    (TCHAR *(WINAPI *)(TCHAR *)) CharLowerA,
-    (BOOL (WINAPI *)(CONST TCHAR *, CONST TCHAR *, BOOL)) CopyFileA,
-    (BOOL (WINAPI *)(CONST TCHAR *, LPSECURITY_ATTRIBUTES)) CreateDirectoryA,
-    (HANDLE (WINAPI *)(CONST TCHAR *, DWORD, DWORD, SECURITY_ATTRIBUTES *,
-	    DWORD, DWORD, HANDLE)) CreateFileA,
-    (BOOL (WINAPI *)(CONST TCHAR *, TCHAR *, LPSECURITY_ATTRIBUTES,
-	    LPSECURITY_ATTRIBUTES, BOOL, DWORD, LPVOID, CONST TCHAR *,
-	    LPSTARTUPINFOA, LPPROCESS_INFORMATION)) CreateProcessA,
-    (BOOL (WINAPI *)(CONST TCHAR *)) DeleteFileA,
-    (HANDLE (WINAPI *)(CONST TCHAR *, WIN32_FIND_DATAT *)) FindFirstFileA,
-    (BOOL (WINAPI *)(HANDLE, WIN32_FIND_DATAT *)) FindNextFileA,
-    (BOOL (WINAPI *)(WCHAR *, LPDWORD)) GetComputerNameA,
-    (DWORD (WINAPI *)(DWORD, WCHAR *)) GetCurrentDirectoryA,
-    (DWORD (WINAPI *)(CONST TCHAR *)) GetFileAttributesA,
-    (DWORD (WINAPI *)(CONST TCHAR *, DWORD nBufferLength, WCHAR *,
-	    TCHAR **)) GetFullPathNameA,
-    (DWORD (WINAPI *)(HMODULE, WCHAR *, int)) GetModuleFileNameA,
-    (DWORD (WINAPI *)(CONST TCHAR *, WCHAR *, DWORD)) GetShortPathNameA,
-    (UINT (WINAPI *)(CONST TCHAR *, CONST TCHAR *, UINT uUnique,
-	    WCHAR *)) GetTempFileNameA,
-    (DWORD (WINAPI *)(DWORD, WCHAR *)) GetTempPathA,
-    (BOOL (WINAPI *)(CONST TCHAR *, WCHAR *, DWORD, LPDWORD, LPDWORD, LPDWORD,
-	    WCHAR *, DWORD)) GetVolumeInformationA,
-    (HINSTANCE (WINAPI *)(CONST TCHAR *)) LoadLibraryA,
-    (TCHAR (WINAPI *)(WCHAR *, CONST TCHAR *)) lstrcpyA,
-    (BOOL (WINAPI *)(CONST TCHAR *, CONST TCHAR *)) MoveFileA,
-    (BOOL (WINAPI *)(CONST TCHAR *)) RemoveDirectoryA,
-    (DWORD (WINAPI *)(CONST TCHAR *, CONST TCHAR *, CONST TCHAR *, DWORD,
-	    WCHAR *, TCHAR **)) SearchPathA,
-    (BOOL (WINAPI *)(CONST TCHAR *)) SetCurrentDirectoryA,
-    (BOOL (WINAPI *)(CONST TCHAR *, DWORD)) SetFileAttributesA,
+    (BOOL(WINAPI *)(CONST TCHAR *, LPDCB))BuildCommDCBA,
+    (TCHAR * (WINAPI *)(TCHAR *)) CharLowerA,
+    (BOOL(WINAPI *)(CONST TCHAR *, CONST TCHAR *, BOOL))CopyFileA,
+    (BOOL(WINAPI *)(CONST TCHAR *, LPSECURITY_ATTRIBUTES))CreateDirectoryA,
+    (HANDLE(WINAPI *)(CONST TCHAR *, DWORD, DWORD, SECURITY_ATTRIBUTES *, DWORD, DWORD,
+                      HANDLE))CreateFileA,
+    (BOOL(WINAPI *)(CONST TCHAR *, TCHAR *, LPSECURITY_ATTRIBUTES, LPSECURITY_ATTRIBUTES, BOOL,
+                    DWORD, LPVOID, CONST TCHAR *, LPSTARTUPINFOA,
+                    LPPROCESS_INFORMATION))CreateProcessA,
+    (BOOL(WINAPI *)(CONST TCHAR *))DeleteFileA,
+    (HANDLE(WINAPI *)(CONST TCHAR *, WIN32_FIND_DATAT *))FindFirstFileA,
+    (BOOL(WINAPI *)(HANDLE, WIN32_FIND_DATAT *))FindNextFileA,
+    (BOOL(WINAPI *)(WCHAR *, LPDWORD))GetComputerNameA,
+    (DWORD(WINAPI *)(DWORD, WCHAR *))GetCurrentDirectoryA,
+    (DWORD(WINAPI *)(CONST TCHAR *))GetFileAttributesA,
+    (DWORD(WINAPI *)(CONST TCHAR *, DWORD nBufferLength, WCHAR *, TCHAR **))GetFullPathNameA,
+    (DWORD(WINAPI *)(HMODULE, WCHAR *, int))GetModuleFileNameA,
+    (DWORD(WINAPI *)(CONST TCHAR *, WCHAR *, DWORD))GetShortPathNameA,
+    (UINT(WINAPI *)(CONST TCHAR *, CONST TCHAR *, UINT uUnique, WCHAR *))GetTempFileNameA,
+    (DWORD(WINAPI *)(DWORD, WCHAR *))GetTempPathA,
+    (BOOL(WINAPI *)(CONST TCHAR *, WCHAR *, DWORD, LPDWORD, LPDWORD, LPDWORD, WCHAR *,
+                    DWORD))GetVolumeInformationA,
+    (HINSTANCE(WINAPI *)(CONST TCHAR *))LoadLibraryA,
+    (TCHAR(WINAPI *)(WCHAR *, CONST TCHAR *))lstrcpyA,
+    (BOOL(WINAPI *)(CONST TCHAR *, CONST TCHAR *))MoveFileA,
+    (BOOL(WINAPI *)(CONST TCHAR *))RemoveDirectoryA,
+    (DWORD(WINAPI *)(CONST TCHAR *, CONST TCHAR *, CONST TCHAR *, DWORD, WCHAR *,
+                     TCHAR **))SearchPathA,
+    (BOOL(WINAPI *)(CONST TCHAR *))SetCurrentDirectoryA,
+    (BOOL(WINAPI *)(CONST TCHAR *, DWORD))SetFileAttributesA,
     /*
      * The three NULL function pointers will only be set when
      * Tcl_FindExecutable is called.  If you don't ever call that
@@ -108,7 +100,7 @@ static TclWinProcs asciiProcs = {
      */
     NULL,
     NULL,
-    (int (__cdecl*)(CONST TCHAR *, struct _utimbuf *)) _utime,
+    (int(__cdecl *)(CONST TCHAR *, struct _utimbuf *))_utime,
     NULL,
     NULL,
 };
@@ -116,38 +108,36 @@ static TclWinProcs asciiProcs = {
 static TclWinProcs unicodeProcs = {
     1,
 
-    (BOOL (WINAPI *)(CONST TCHAR *, LPDCB)) BuildCommDCBW,
-    (TCHAR *(WINAPI *)(TCHAR *)) CharLowerW,
-    (BOOL (WINAPI *)(CONST TCHAR *, CONST TCHAR *, BOOL)) CopyFileW,
-    (BOOL (WINAPI *)(CONST TCHAR *, LPSECURITY_ATTRIBUTES)) CreateDirectoryW,
-    (HANDLE (WINAPI *)(CONST TCHAR *, DWORD, DWORD, SECURITY_ATTRIBUTES *,
-	    DWORD, DWORD, HANDLE)) CreateFileW,
-    (BOOL (WINAPI *)(CONST TCHAR *, TCHAR *, LPSECURITY_ATTRIBUTES,
-	    LPSECURITY_ATTRIBUTES, BOOL, DWORD, LPVOID, CONST TCHAR *,
-	    LPSTARTUPINFOA, LPPROCESS_INFORMATION)) CreateProcessW,
-    (BOOL (WINAPI *)(CONST TCHAR *)) DeleteFileW,
-    (HANDLE (WINAPI *)(CONST TCHAR *, WIN32_FIND_DATAT *)) FindFirstFileW,
-    (BOOL (WINAPI *)(HANDLE, WIN32_FIND_DATAT *)) FindNextFileW,
-    (BOOL (WINAPI *)(WCHAR *, LPDWORD)) GetComputerNameW,
-    (DWORD (WINAPI *)(DWORD, WCHAR *)) GetCurrentDirectoryW,
-    (DWORD (WINAPI *)(CONST TCHAR *)) GetFileAttributesW,
-    (DWORD (WINAPI *)(CONST TCHAR *, DWORD nBufferLength, WCHAR *,
-	    TCHAR **)) GetFullPathNameW,
-    (DWORD (WINAPI *)(HMODULE, WCHAR *, int)) GetModuleFileNameW,
-    (DWORD (WINAPI *)(CONST TCHAR *, WCHAR *, DWORD)) GetShortPathNameW,
-    (UINT (WINAPI *)(CONST TCHAR *, CONST TCHAR *, UINT uUnique,
-	    WCHAR *)) GetTempFileNameW,
-    (DWORD (WINAPI *)(DWORD, WCHAR *)) GetTempPathW,
-    (BOOL (WINAPI *)(CONST TCHAR *, WCHAR *, DWORD, LPDWORD, LPDWORD, LPDWORD,
-	    WCHAR *, DWORD)) GetVolumeInformationW,
-    (HINSTANCE (WINAPI *)(CONST TCHAR *)) LoadLibraryW,
-    (TCHAR (WINAPI *)(WCHAR *, CONST TCHAR *)) lstrcpyW,
-    (BOOL (WINAPI *)(CONST TCHAR *, CONST TCHAR *)) MoveFileW,
-    (BOOL (WINAPI *)(CONST TCHAR *)) RemoveDirectoryW,
-    (DWORD (WINAPI *)(CONST TCHAR *, CONST TCHAR *, CONST TCHAR *, DWORD,
-	    WCHAR *, TCHAR **)) SearchPathW,
-    (BOOL (WINAPI *)(CONST TCHAR *)) SetCurrentDirectoryW,
-    (BOOL (WINAPI *)(CONST TCHAR *, DWORD)) SetFileAttributesW,
+    (BOOL(WINAPI *)(CONST TCHAR *, LPDCB))BuildCommDCBW,
+    (TCHAR * (WINAPI *)(TCHAR *)) CharLowerW,
+    (BOOL(WINAPI *)(CONST TCHAR *, CONST TCHAR *, BOOL))CopyFileW,
+    (BOOL(WINAPI *)(CONST TCHAR *, LPSECURITY_ATTRIBUTES))CreateDirectoryW,
+    (HANDLE(WINAPI *)(CONST TCHAR *, DWORD, DWORD, SECURITY_ATTRIBUTES *, DWORD, DWORD,
+                      HANDLE))CreateFileW,
+    (BOOL(WINAPI *)(CONST TCHAR *, TCHAR *, LPSECURITY_ATTRIBUTES, LPSECURITY_ATTRIBUTES, BOOL,
+                    DWORD, LPVOID, CONST TCHAR *, LPSTARTUPINFOA,
+                    LPPROCESS_INFORMATION))CreateProcessW,
+    (BOOL(WINAPI *)(CONST TCHAR *))DeleteFileW,
+    (HANDLE(WINAPI *)(CONST TCHAR *, WIN32_FIND_DATAT *))FindFirstFileW,
+    (BOOL(WINAPI *)(HANDLE, WIN32_FIND_DATAT *))FindNextFileW,
+    (BOOL(WINAPI *)(WCHAR *, LPDWORD))GetComputerNameW,
+    (DWORD(WINAPI *)(DWORD, WCHAR *))GetCurrentDirectoryW,
+    (DWORD(WINAPI *)(CONST TCHAR *))GetFileAttributesW,
+    (DWORD(WINAPI *)(CONST TCHAR *, DWORD nBufferLength, WCHAR *, TCHAR **))GetFullPathNameW,
+    (DWORD(WINAPI *)(HMODULE, WCHAR *, int))GetModuleFileNameW,
+    (DWORD(WINAPI *)(CONST TCHAR *, WCHAR *, DWORD))GetShortPathNameW,
+    (UINT(WINAPI *)(CONST TCHAR *, CONST TCHAR *, UINT uUnique, WCHAR *))GetTempFileNameW,
+    (DWORD(WINAPI *)(DWORD, WCHAR *))GetTempPathW,
+    (BOOL(WINAPI *)(CONST TCHAR *, WCHAR *, DWORD, LPDWORD, LPDWORD, LPDWORD, WCHAR *,
+                    DWORD))GetVolumeInformationW,
+    (HINSTANCE(WINAPI *)(CONST TCHAR *))LoadLibraryW,
+    (TCHAR(WINAPI *)(WCHAR *, CONST TCHAR *))lstrcpyW,
+    (BOOL(WINAPI *)(CONST TCHAR *, CONST TCHAR *))MoveFileW,
+    (BOOL(WINAPI *)(CONST TCHAR *))RemoveDirectoryW,
+    (DWORD(WINAPI *)(CONST TCHAR *, CONST TCHAR *, CONST TCHAR *, DWORD, WCHAR *,
+                     TCHAR **))SearchPathW,
+    (BOOL(WINAPI *)(CONST TCHAR *))SetCurrentDirectoryW,
+    (BOOL(WINAPI *)(CONST TCHAR *, DWORD))SetFileAttributesW,
     /*
      * The three NULL function pointers will only be set when
      * Tcl_FindExecutable is called.  If you don't ever call that
@@ -157,7 +147,7 @@ static TclWinProcs unicodeProcs = {
      */
     NULL,
     NULL,
-    (int (__cdecl*)(CONST TCHAR *, struct _utimbuf *)) _wutime,
+    (int(__cdecl *)(CONST TCHAR *, struct _utimbuf *))_wutime,
     NULL,
     NULL,
 };
@@ -169,8 +159,7 @@ static Tcl_Encoding tclWinTCharEncoding;
  * The following declaration is for the VC++ DLL entry point.
  */
 
-BOOL APIENTRY		DllMain(HINSTANCE hInst, DWORD reason,
-				LPVOID reserved);
+BOOL APIENTRY DllMain(HINSTANCE hInst, DWORD reason, LPVOID reserved);
 
 /*
  * The following structure and linked list is to allow us to map between
@@ -178,10 +167,10 @@ BOOL APIENTRY		DllMain(HINSTANCE hInst, DWORD reason,
  * for this).
  */
 typedef struct MountPointMap {
-    CONST WCHAR* volumeName;       /* Native wide string volume name */
+    CONST WCHAR *volumeName;       /* Native wide string volume name */
     char driveLetter;              /* Drive letter corresponding to
                                     * the volume name. */
-    struct MountPointMap* nextPtr; /* Pointer to next structure in list,
+    struct MountPointMap *nextPtr; /* Pointer to next structure in list,
                                     * or NULL */
 } MountPointMap;
 
@@ -197,7 +186,6 @@ extern Tcl_FSDupInternalRepProc NativeDupInternalRep;
 
 #ifdef __WIN32__
 #ifndef STATIC_BUILD
-
 
 /*
  *----------------------------------------------------------------------
@@ -217,8 +205,7 @@ extern Tcl_FSDupInternalRepProc NativeDupInternalRep;
  *----------------------------------------------------------------------
  */
 
-BOOL APIENTRY
-DllEntryPoint(HINSTANCE hInst, DWORD reason, LPVOID reserved)
+BOOL APIENTRY DllEntryPoint(HINSTANCE hInst, DWORD reason, LPVOID reserved)
 {
     return DllMain(hInst, reason, reserved);
 }
@@ -240,19 +227,18 @@ DllEntryPoint(HINSTANCE hInst, DWORD reason, LPVOID reserved)
  *
  *----------------------------------------------------------------------
  */
-BOOL APIENTRY
-DllMain(HINSTANCE hInst, DWORD reason, LPVOID reserved)
+BOOL APIENTRY DllMain(HINSTANCE hInst, DWORD reason, LPVOID reserved)
 {
     switch (reason) {
     case DLL_PROCESS_ATTACH:
-	TclWinInit(hInst);
-	return TRUE;
+        TclWinInit(hInst);
+        return TRUE;
 
     case DLL_PROCESS_DETACH:
-	if (hInst == hInstance) {
-	    Tcl_Finalize();
-	}
-	break;
+        if (hInst == hInstance) {
+            Tcl_Finalize();
+        }
+        break;
     }
 
     return TRUE;
@@ -299,8 +285,7 @@ TclWinGetTclInstance()
  *----------------------------------------------------------------------
  */
 
-void
-TclWinInit(HINSTANCE hInst)
+void TclWinInit(HINSTANCE hInst)
 {
     OSVERSIONINFO os;
 
@@ -315,7 +300,7 @@ TclWinInit(HINSTANCE hInst)
      */
 
     if (platformId == VER_PLATFORM_WIN32s) {
-	panic("Win32s is not a supported platform");
+        panic("Win32s is not a supported platform");
     }
 
     tclWinProcs = &asciiProcs;
@@ -341,8 +326,7 @@ TclWinInit(HINSTANCE hInst)
  *----------------------------------------------------------------------
  */
 
-int
-TclWinGetPlatformId()
+int TclWinGetPlatformId()
 {
     return platformId;
 }
@@ -409,7 +393,7 @@ TclpCheckStackSpace()
      */
 
 #ifdef HAVE_NO_SEH
-# ifdef TCL_MEM_DEBUG
+#ifdef TCL_MEM_DEBUG
     __asm__ __volatile__ (
             "movl %%esp,  %0" "\n\t"
             "movl %%ebp,  %1" "\n\t"
@@ -417,7 +401,7 @@ TclpCheckStackSpace()
             : "=m"(INITIAL_ESP),
               "=m"(INITIAL_EBP),
               "=r"(INITIAL_HANDLER) );
-# endif /* TCL_MEM_DEBUG */
+#endif /* TCL_MEM_DEBUG */
 
     __asm__ __volatile__ (
             "pushl %ebp" "\n\t"
@@ -454,7 +438,7 @@ TclpCheckStackSpace()
             :
             : "%eax");
 
-# ifdef TCL_MEM_DEBUG
+#ifdef TCL_MEM_DEBUG
     __asm__ __volatile__ (
             "movl  %%esp,  %0" "\n\t"
             "movl  %%ebp,  %1" "\n\t"
@@ -469,7 +453,7 @@ TclpCheckStackSpace()
         panic("EBP restored incorrectly");
     if (INITIAL_HANDLER != RESTORED_HANDLER)
         panic("HANDLER restored incorrectly");
-# endif /* TCL_MEM_DEBUG */
+#endif /* TCL_MEM_DEBUG */
 #else
     } __except (EXCEPTION_EXECUTE_HANDLER) {}
 #endif /* HAVE_NO_SEH */
@@ -544,61 +528,53 @@ TclWinGetPlatform()
  *---------------------------------------------------------------------------
  */
 
-void
-TclWinSetInterfaces(
-    int wide)			/* Non-zero to use wide interfaces, 0
+void TclWinSetInterfaces(int wide) /* Non-zero to use wide interfaces, 0
 				 * otherwise. */
 {
     Tcl_FreeEncoding(tclWinTCharEncoding);
 
     if (wide) {
-	tclWinProcs = &unicodeProcs;
-	tclWinTCharEncoding = Tcl_GetEncoding(NULL, "unicode");
-	if (tclWinProcs->getFileAttributesExProc == NULL) {
-	    HINSTANCE hInstance = LoadLibraryA("kernel32");
-	    if (hInstance != NULL) {
-	        tclWinProcs->getFileAttributesExProc =
-		  (BOOL (WINAPI *)(CONST TCHAR *, GET_FILEEX_INFO_LEVELS,
-		  LPVOID)) GetProcAddress(hInstance, "GetFileAttributesExW");
-		tclWinProcs->createHardLinkProc =
-		  (BOOL (WINAPI *)(CONST TCHAR *, CONST TCHAR*,
-		  LPSECURITY_ATTRIBUTES)) GetProcAddress(hInstance,
-		  "CreateHardLinkW");
-	        tclWinProcs->findFirstFileExProc =
-		  (HANDLE (WINAPI *)(CONST TCHAR*, UINT,
-		  LPVOID, UINT, LPVOID, DWORD)) GetProcAddress(hInstance,
-		  "FindFirstFileExW");
-	        tclWinProcs->getVolumeNameForVMPProc =
-		  (BOOL (WINAPI *)(CONST TCHAR*, TCHAR*,
-		  DWORD)) GetProcAddress(hInstance,
-		  "GetVolumeNameForVolumeMountPointW");
-		FreeLibrary(hInstance);
-	    }
-	}
+        tclWinProcs = &unicodeProcs;
+        tclWinTCharEncoding = Tcl_GetEncoding(NULL, "unicode");
+        if (tclWinProcs->getFileAttributesExProc == NULL) {
+            HINSTANCE hInstance = LoadLibraryA("kernel32");
+            if (hInstance != NULL) {
+                tclWinProcs->getFileAttributesExProc =
+                    (BOOL(WINAPI *)(CONST TCHAR *, GET_FILEEX_INFO_LEVELS, LPVOID))GetProcAddress(
+                        hInstance, "GetFileAttributesExW");
+                tclWinProcs->createHardLinkProc =
+                    (BOOL(WINAPI *)(CONST TCHAR *, CONST TCHAR *, LPSECURITY_ATTRIBUTES))
+                        GetProcAddress(hInstance, "CreateHardLinkW");
+                tclWinProcs->findFirstFileExProc =
+                    (HANDLE(WINAPI *)(CONST TCHAR *, UINT, LPVOID, UINT, LPVOID,
+                                      DWORD))GetProcAddress(hInstance, "FindFirstFileExW");
+                tclWinProcs->getVolumeNameForVMPProc =
+                    (BOOL(WINAPI *)(CONST TCHAR *, TCHAR *, DWORD))GetProcAddress(
+                        hInstance, "GetVolumeNameForVolumeMountPointW");
+                FreeLibrary(hInstance);
+            }
+        }
     } else {
-	tclWinProcs = &asciiProcs;
-	tclWinTCharEncoding = NULL;
-	if (tclWinProcs->getFileAttributesExProc == NULL) {
-	    HINSTANCE hInstance = LoadLibraryA("kernel32");
-	    if (hInstance != NULL) {
-		tclWinProcs->getFileAttributesExProc =
-		  (BOOL (WINAPI *)(CONST TCHAR *, GET_FILEEX_INFO_LEVELS,
-		  LPVOID)) GetProcAddress(hInstance, "GetFileAttributesExA");
-		tclWinProcs->createHardLinkProc =
-		  (BOOL (WINAPI *)(CONST TCHAR *, CONST TCHAR*,
-		  LPSECURITY_ATTRIBUTES)) GetProcAddress(hInstance,
-		  "CreateHardLinkA");
-		tclWinProcs->findFirstFileExProc =
-		  (HANDLE (WINAPI *)(CONST TCHAR*, UINT,
-		  LPVOID, UINT, LPVOID, DWORD)) GetProcAddress(hInstance,
-		  "FindFirstFileExA");
-		tclWinProcs->getVolumeNameForVMPProc =
-		  (BOOL (WINAPI *)(CONST TCHAR*, TCHAR*,
-		  DWORD)) GetProcAddress(hInstance,
-		  "GetVolumeNameForVolumeMountPointA");
-		FreeLibrary(hInstance);
-	    }
-	}
+        tclWinProcs = &asciiProcs;
+        tclWinTCharEncoding = NULL;
+        if (tclWinProcs->getFileAttributesExProc == NULL) {
+            HINSTANCE hInstance = LoadLibraryA("kernel32");
+            if (hInstance != NULL) {
+                tclWinProcs->getFileAttributesExProc =
+                    (BOOL(WINAPI *)(CONST TCHAR *, GET_FILEEX_INFO_LEVELS, LPVOID))GetProcAddress(
+                        hInstance, "GetFileAttributesExA");
+                tclWinProcs->createHardLinkProc =
+                    (BOOL(WINAPI *)(CONST TCHAR *, CONST TCHAR *, LPSECURITY_ATTRIBUTES))
+                        GetProcAddress(hInstance, "CreateHardLinkA");
+                tclWinProcs->findFirstFileExProc =
+                    (HANDLE(WINAPI *)(CONST TCHAR *, UINT, LPVOID, UINT, LPVOID,
+                                      DWORD))GetProcAddress(hInstance, "FindFirstFileExA");
+                tclWinProcs->getVolumeNameForVMPProc =
+                    (BOOL(WINAPI *)(CONST TCHAR *, TCHAR *, DWORD))GetProcAddress(
+                        hInstance, "GetVolumeNameForVolumeMountPointA");
+                FreeLibrary(hInstance);
+            }
+        }
     }
 }
 
@@ -624,22 +600,21 @@ TclWinSetInterfaces(
  *
  *---------------------------------------------------------------------------
  */
-void
-TclWinResetInterfaceEncodings()
+void TclWinResetInterfaceEncodings()
 {
     MountPointMap *dlIter, *dlIter2;
     if (tclWinTCharEncoding != NULL) {
-	Tcl_FreeEncoding(tclWinTCharEncoding);
-	tclWinTCharEncoding = NULL;
+        Tcl_FreeEncoding(tclWinTCharEncoding);
+        tclWinTCharEncoding = NULL;
     }
     /* Clean up the mount point map */
     Tcl_MutexLock(&mountPointMap);
     dlIter = driveLetterLookup;
     while (dlIter != NULL) {
-	dlIter2 = dlIter->nextPtr;
-	ckfree((char*)dlIter->volumeName);
-	ckfree((char*)dlIter);
-	dlIter = dlIter2;
+        dlIter2 = dlIter->nextPtr;
+        ckfree((char *)dlIter->volumeName);
+        ckfree((char *)dlIter);
+        dlIter = dlIter2;
     }
     Tcl_MutexUnlock(&mountPointMap);
 }
@@ -661,8 +636,7 @@ TclWinResetInterfaceEncodings()
  *
  *---------------------------------------------------------------------------
  */
-void
-TclWinResetInterfaces()
+void TclWinResetInterfaces()
 {
     tclWinProcs = &asciiProcs;
 }
@@ -687,11 +661,10 @@ TclWinResetInterfaces()
  *
  *--------------------------------------------------------------------
  */
-char
-TclWinDriveLetterForVolMountPoint(CONST WCHAR *mountPoint)
+char TclWinDriveLetterForVolMountPoint(CONST WCHAR *mountPoint)
 {
     MountPointMap *dlIter, *dlPtr2;
-    WCHAR Target[55];         /* Target of mount at mount point */
+    WCHAR Target[55]; /* Target of mount at mount point */
     WCHAR drive[4] = { L'A', L':', L'\\', L'\0' };
 
     /*
@@ -703,95 +676,90 @@ TclWinDriveLetterForVolMountPoint(CONST WCHAR *mountPoint)
     Tcl_MutexLock(&mountPointMap);
     dlIter = driveLetterLookup;
     while (dlIter != NULL) {
-	if (wcscmp(dlIter->volumeName, mountPoint) == 0) {
-	    /*
+        if (wcscmp(dlIter->volumeName, mountPoint) == 0) {
+            /*
 	     * We need to check whether this information is
 	     * still valid, since either the user or various
 	     * programs could have adjusted the mount points on
 	     * the fly.
 	     */
-	    drive[0] = L'A' + (dlIter->driveLetter - 'A');
-	    /* Try to read the volume mount point and see where it points */
-	    if ((*tclWinProcs->getVolumeNameForVMPProc)((TCHAR*)drive,
-					       (TCHAR*)Target, 55) != 0) {
-		if (wcscmp((WCHAR*)dlIter->volumeName, Target) == 0) {
-		    /* Nothing has changed */
-		    Tcl_MutexUnlock(&mountPointMap);
-		    return dlIter->driveLetter;
-		}
-	    }
-	    /*
+            drive[0] = L'A' + (dlIter->driveLetter - 'A');
+            /* Try to read the volume mount point and see where it points */
+            if ((*tclWinProcs->getVolumeNameForVMPProc)((TCHAR *)drive, (TCHAR *)Target, 55) != 0) {
+                if (wcscmp((WCHAR *)dlIter->volumeName, Target) == 0) {
+                    /* Nothing has changed */
+                    Tcl_MutexUnlock(&mountPointMap);
+                    return dlIter->driveLetter;
+                }
+            }
+            /*
 	     * If we reach here, unfortunately, this mount point is
 	     * no longer valid at all
 	     */
-	    if (driveLetterLookup == dlIter) {
-		dlPtr2 = dlIter;
-		driveLetterLookup = dlIter->nextPtr;
-	    } else {
-		for (dlPtr2 = driveLetterLookup;
-		     dlPtr2 != NULL; dlPtr2 = dlPtr2->nextPtr) {
-		    if (dlPtr2->nextPtr == dlIter) {
-			dlPtr2->nextPtr = dlIter->nextPtr;
-			dlPtr2 = dlIter;
-			break;
-		    }
-		}
-	    }
-	    /* Now dlPtr2 points to the structure to free */
-	    ckfree((char*)dlPtr2->volumeName);
-	    ckfree((char*)dlPtr2);
-	    /*
+            if (driveLetterLookup == dlIter) {
+                dlPtr2 = dlIter;
+                driveLetterLookup = dlIter->nextPtr;
+            } else {
+                for (dlPtr2 = driveLetterLookup; dlPtr2 != NULL; dlPtr2 = dlPtr2->nextPtr) {
+                    if (dlPtr2->nextPtr == dlIter) {
+                        dlPtr2->nextPtr = dlIter->nextPtr;
+                        dlPtr2 = dlIter;
+                        break;
+                    }
+                }
+            }
+            /* Now dlPtr2 points to the structure to free */
+            ckfree((char *)dlPtr2->volumeName);
+            ckfree((char *)dlPtr2);
+            /*
 	     * Restart the loop --- we could try to be clever
 	     * and continue half way through, but the logic is a
 	     * bit messy, so it's cleanest just to restart
 	     */
-	    dlIter = driveLetterLookup;
-	    continue;
-	}
-	dlIter = dlIter->nextPtr;
+            dlIter = driveLetterLookup;
+            continue;
+        }
+        dlIter = dlIter->nextPtr;
     }
 
     /* We couldn't find it, so we must iterate over the letters */
 
     for (drive[0] = L'A'; drive[0] <= L'Z'; drive[0]++) {
-	/* Try to read the volume mount point and see where it points */
-	if ((*tclWinProcs->getVolumeNameForVMPProc)((TCHAR*)drive,
-					   (TCHAR*)Target, 55) != 0) {
-	    int alreadyStored = 0;
-	    for (dlIter = driveLetterLookup; dlIter != NULL;
-		 dlIter = dlIter->nextPtr) {
-		if (wcscmp((WCHAR*)dlIter->volumeName, Target) == 0) {
-		    alreadyStored = 1;
-		    break;
-		}
-	    }
-	    if (!alreadyStored) {
-		dlPtr2 = (MountPointMap*) ckalloc(sizeof(MountPointMap));
-		dlPtr2->volumeName = NativeDupInternalRep(Target);
-		dlPtr2->driveLetter = 'A' + (drive[0] - L'A');
-		dlPtr2->nextPtr = driveLetterLookup;
-		driveLetterLookup  = dlPtr2;
-	    }
-	}
+        /* Try to read the volume mount point and see where it points */
+        if ((*tclWinProcs->getVolumeNameForVMPProc)((TCHAR *)drive, (TCHAR *)Target, 55) != 0) {
+            int alreadyStored = 0;
+            for (dlIter = driveLetterLookup; dlIter != NULL; dlIter = dlIter->nextPtr) {
+                if (wcscmp((WCHAR *)dlIter->volumeName, Target) == 0) {
+                    alreadyStored = 1;
+                    break;
+                }
+            }
+            if (!alreadyStored) {
+                dlPtr2 = (MountPointMap *)ckalloc(sizeof(MountPointMap));
+                dlPtr2->volumeName = NativeDupInternalRep(Target);
+                dlPtr2->driveLetter = 'A' + (drive[0] - L'A');
+                dlPtr2->nextPtr = driveLetterLookup;
+                driveLetterLookup = dlPtr2;
+            }
+        }
     }
     /* Try again */
-    for (dlIter = driveLetterLookup; dlIter != NULL;
-					dlIter = dlIter->nextPtr) {
-	if (wcscmp(dlIter->volumeName, mountPoint) == 0) {
-	    Tcl_MutexUnlock(&mountPointMap);
-	    return dlIter->driveLetter;
-	}
+    for (dlIter = driveLetterLookup; dlIter != NULL; dlIter = dlIter->nextPtr) {
+        if (wcscmp(dlIter->volumeName, mountPoint) == 0) {
+            Tcl_MutexUnlock(&mountPointMap);
+            return dlIter->driveLetter;
+        }
     }
     /*
      * The volume doesn't appear to correspond to a drive letter -- we
      * remember that fact and store '-1' so we don't have to look it
      * up each time.
      */
-    dlPtr2 = (MountPointMap*) ckalloc(sizeof(MountPointMap));
+    dlPtr2 = (MountPointMap *)ckalloc(sizeof(MountPointMap));
     dlPtr2->volumeName = NativeDupInternalRep((ClientData)mountPoint);
     dlPtr2->driveLetter = -1;
     dlPtr2->nextPtr = driveLetterLookup;
-    driveLetterLookup  = dlPtr2;
+    driveLetterLookup = dlPtr2;
     Tcl_MutexUnlock(&mountPointMap);
     return -1;
 }
@@ -850,17 +818,12 @@ TclWinDriveLetterForVolMountPoint(CONST WCHAR *mountPoint)
  *---------------------------------------------------------------------------
  */
 
-TCHAR *
-Tcl_WinUtfToTChar(CONST char * string, int len, Tcl_DString * dsPtr)
+TCHAR *Tcl_WinUtfToTChar(CONST char *string, int len, Tcl_DString *dsPtr)
 {
-    return (TCHAR *) Tcl_UtfToExternalDString(tclWinTCharEncoding,
-	    string, len, dsPtr);
+    return (TCHAR *)Tcl_UtfToExternalDString(tclWinTCharEncoding, string, len, dsPtr);
 }
 
-char *
-Tcl_WinTCharToUtf(CONST TCHAR * string, int len, Tcl_DString * dsPtr)
+char *Tcl_WinTCharToUtf(CONST TCHAR *string, int len, Tcl_DString *dsPtr)
 {
-    return Tcl_ExternalToUtfDString(tclWinTCharEncoding,
-	    (CONST char *) string, len, dsPtr);
+    return Tcl_ExternalToUtfDString(tclWinTCharEncoding, (CONST char *)string, len, dsPtr);
 }
-

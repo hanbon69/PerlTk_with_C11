@@ -40,7 +40,9 @@
  *
  */
 
-#define MAC_ROOT_PATTERN "^((/+([.][.]?/+)*([.][.]?)?)|(~[^:/]*)(/[^:]*)?|(~[^:]*)(:.*)?|/+([.][.]?/+)*([^:/]+)(/[^:]*)?|([^:]+):.*)$"
+#define MAC_ROOT_PATTERN                                                                           \
+    "^((/+([.][.]?/+)*([.][.]?)?)|(~[^:/]*)(/[^:]*)?|(~[^:]*)(:.*)?|/+([.][.]?/+)*([^:/]+)(/"      \
+    "[^:]*)?|([^:]+):.*)$"
 
 /*
  * The following variables are used to hold precompiled regular expressions
@@ -54,8 +56,8 @@ typedef struct ThreadSpecificData {
 
 static Tcl_ThreadDataKey dataKey;
 
-static void		FileNameCleanup _ANSI_ARGS_((ClientData clientData));
-static void		FileNameInit _ANSI_ARGS_((void));
+static void FileNameCleanup _ANSI_ARGS_((ClientData clientData));
+static void FileNameInit _ANSI_ARGS_((void));
 
 #endif
 
@@ -70,16 +72,14 @@ TclPlatformType tclPlatform = TCL_PLATFORM_UNIX;
  * Prototypes for local procedures defined in this file:
  */
 
-static CONST char *	DoTildeSubst _ANSI_ARGS_((Tcl_Interp *interp,
-			    CONST char *user, Tcl_DString *resultPtr));
-static CONST char *	ExtractWinRoot _ANSI_ARGS_((CONST char *path,
-			    Tcl_DString *resultPtr, int offset,
-			    Tcl_PathType *typePtr));
-static int		SkipToChar _ANSI_ARGS_((char **stringPtr,
-			    char *match));
-static Tcl_Obj*		SplitMacPath _ANSI_ARGS_((CONST char *path));
-static Tcl_Obj*		SplitWinPath _ANSI_ARGS_((CONST char *path));
-static Tcl_Obj*		SplitUnixPath _ANSI_ARGS_((CONST char *path));
+static CONST char *DoTildeSubst _ANSI_ARGS_((Tcl_Interp * interp, CONST char *user,
+                                             Tcl_DString *resultPtr));
+static CONST char *ExtractWinRoot _ANSI_ARGS_((CONST char *path, Tcl_DString *resultPtr, int offset,
+                                               Tcl_PathType *typePtr));
+static int SkipToChar _ANSI_ARGS_((char **stringPtr, char *match));
+static Tcl_Obj *SplitMacPath _ANSI_ARGS_((CONST char *path));
+static Tcl_Obj *SplitWinPath _ANSI_ARGS_((CONST char *path));
+static Tcl_Obj *SplitUnixPath _ANSI_ARGS_((CONST char *path));
 #ifdef MAC_UNDERSTANDS_UNIX_PATHS
 
 /*
@@ -98,14 +98,13 @@ static Tcl_Obj*		SplitUnixPath _ANSI_ARGS_((CONST char *path));
  *----------------------------------------------------------------------
  */
 
-static void
-FileNameInit()
+static void FileNameInit()
 {
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
     if (!tsdPtr->initialized) {
-	tsdPtr->initialized = 1;
-	tsdPtr->macRootPatternPtr = Tcl_NewStringObj(MAC_ROOT_PATTERN, -1);
-	Tcl_CreateThreadExitHandler(FileNameCleanup, NULL);
+        tsdPtr->initialized = 1;
+        tsdPtr->macRootPatternPtr = Tcl_NewStringObj(MAC_ROOT_PATTERN, -1);
+        Tcl_CreateThreadExitHandler(FileNameCleanup, NULL);
     }
 }
 
@@ -126,8 +125,7 @@ FileNameInit()
  *----------------------------------------------------------------------
  */
 
-static void
-FileNameCleanup(ClientData clientData)
+static void FileNameCleanup(ClientData clientData)
 {
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
     Tcl_DecrRefCount(tsdPtr->macRootPatternPtr);
@@ -155,30 +153,31 @@ FileNameCleanup(ClientData clientData)
  *----------------------------------------------------------------------
  */
 
-static CONST char *
-ExtractWinRoot(CONST char * path, Tcl_DString * resultPtr, int offset, Tcl_PathType * typePtr)
+static CONST char *ExtractWinRoot(CONST char *path, Tcl_DString *resultPtr, int offset,
+                                  Tcl_PathType *typePtr)
 {
     if (path[0] == '/' || path[0] == '\\') {
-	/* Might be a UNC or Vol-Relative path */
-	CONST char *host, *share, *tail;
-	int hlen, slen;
-	if (path[1] != '/' && path[1] != '\\') {
-	    Tcl_DStringSetLength(resultPtr, offset);
-	    *typePtr = TCL_PATH_VOLUME_RELATIVE;
-	    Tcl_DStringAppend(resultPtr, "/", 1);
-	    return &path[1];
-	}
-	host = &path[2];
+        /* Might be a UNC or Vol-Relative path */
+        CONST char *host, *share, *tail;
+        int hlen, slen;
+        if (path[1] != '/' && path[1] != '\\') {
+            Tcl_DStringSetLength(resultPtr, offset);
+            *typePtr = TCL_PATH_VOLUME_RELATIVE;
+            Tcl_DStringAppend(resultPtr, "/", 1);
+            return &path[1];
+        }
+        host = &path[2];
 
-	/* Skip separators */
-	while (host[0] == '/' || host[0] == '\\') host++;
+        /* Skip separators */
+        while (host[0] == '/' || host[0] == '\\')
+            host++;
 
-	for (hlen = 0; host[hlen];hlen++) {
-	    if (host[hlen] == '/' || host[hlen] == '\\')
-		break;
-	}
-	if (host[hlen] == 0 || host[hlen+1] == 0) {
-	    /*
+        for (hlen = 0; host[hlen]; hlen++) {
+            if (host[hlen] == '/' || host[hlen] == '\\')
+                break;
+        }
+        if (host[hlen] == 0 || host[hlen + 1] == 0) {
+            /*
 	     * The path given is simply of the form
 	     * '/foo', '//foo', '/////foo' or the same
 	     * with backslashes.  If there is exactly
@@ -190,94 +189,94 @@ ExtractWinRoot(CONST char * path, Tcl_DString * resultPtr, int offset, Tcl_PathT
 	     * be that it is a host name, but we have
 	     * been documented that that is not the case).
 	     */
-	    *typePtr = TCL_PATH_VOLUME_RELATIVE;
-	    Tcl_DStringAppend(resultPtr, "/", 1);
-	    return &path[2];
-	}
-	Tcl_DStringSetLength(resultPtr, offset);
-	share = &host[hlen];
+            *typePtr = TCL_PATH_VOLUME_RELATIVE;
+            Tcl_DStringAppend(resultPtr, "/", 1);
+            return &path[2];
+        }
+        Tcl_DStringSetLength(resultPtr, offset);
+        share = &host[hlen];
 
-	/* Skip separators */
-	while (share[0] == '/' || share[0] == '\\') share++;
+        /* Skip separators */
+        while (share[0] == '/' || share[0] == '\\')
+            share++;
 
-	for (slen = 0; share[slen];slen++) {
-	    if (share[slen] == '/' || share[slen] == '\\')
-		break;
-	}
-	Tcl_DStringAppend(resultPtr, "//", 2);
-	Tcl_DStringAppend(resultPtr, host, hlen);
-	Tcl_DStringAppend(resultPtr, "/", 1);
-	Tcl_DStringAppend(resultPtr, share, slen);
+        for (slen = 0; share[slen]; slen++) {
+            if (share[slen] == '/' || share[slen] == '\\')
+                break;
+        }
+        Tcl_DStringAppend(resultPtr, "//", 2);
+        Tcl_DStringAppend(resultPtr, host, hlen);
+        Tcl_DStringAppend(resultPtr, "/", 1);
+        Tcl_DStringAppend(resultPtr, share, slen);
 
-	tail = &share[slen];
+        tail = &share[slen];
 
-	/* Skip separators */
-	while (tail[0] == '/' || tail[0] == '\\') tail++;
+        /* Skip separators */
+        while (tail[0] == '/' || tail[0] == '\\')
+            tail++;
 
-	*typePtr = TCL_PATH_ABSOLUTE;
-	return tail;
+        *typePtr = TCL_PATH_ABSOLUTE;
+        return tail;
     } else if (*path && path[1] == ':') {
-	/* Might be a drive sep */
-	Tcl_DStringSetLength(resultPtr, offset);
+        /* Might be a drive sep */
+        Tcl_DStringSetLength(resultPtr, offset);
 
-	if (path[2] != '/' && path[2] != '\\') {
-	    *typePtr = TCL_PATH_VOLUME_RELATIVE;
-	    Tcl_DStringAppend(resultPtr, path, 2);
-	    return &path[2];
-	} else {
-	    char *tail = (char*)&path[3];
+        if (path[2] != '/' && path[2] != '\\') {
+            *typePtr = TCL_PATH_VOLUME_RELATIVE;
+            Tcl_DStringAppend(resultPtr, path, 2);
+            return &path[2];
+        } else {
+            char *tail = (char *)&path[3];
 
-	    /* Skip separators */
-	    while (*tail && (tail[0] == '/' || tail[0] == '\\')) tail++;
+            /* Skip separators */
+            while (*tail && (tail[0] == '/' || tail[0] == '\\'))
+                tail++;
 
-	    *typePtr = TCL_PATH_ABSOLUTE;
-	    Tcl_DStringAppend(resultPtr, path, 2);
-	    Tcl_DStringAppend(resultPtr, "/", 1);
+            *typePtr = TCL_PATH_ABSOLUTE;
+            Tcl_DStringAppend(resultPtr, path, 2);
+            Tcl_DStringAppend(resultPtr, "/", 1);
 
-	    return tail;
-	}
+            return tail;
+        }
     } else {
-	int abs = 0;
-	if (path[0] == 'c' && path[1] == 'o') {
-	    if (path[2] == 'm' && path[3] >= '1' && path[3] <= '9') {
-		/* May have match for 'com[1-9]:?', which is a serial port */
-	        if (path[4] == '\0') {
-	            abs = 4;
-	        } else if (path [4] == ':' && path[5] == '\0') {
-		    abs = 5;
-	        }
-	    } else if (path[2] == 'n' && path[3] == '\0') {
-		/* Have match for 'con' */
-		abs = 3;
-	    }
-	} else if (path[0] == 'l' && path[1] == 'p' && path[2] == 't') {
-	    if (path[3] >= '1' && path[3] <= '9') {
-		/* May have match for 'lpt[1-9]:?' */
-		if (path[4] == '\0') {
-		    abs = 4;
-		} else if (path [4] == ':' && path[5] == '\0') {
-		    abs = 5;
-		}
-	    }
-	} else if (path[0] == 'p' && path[1] == 'r'
-		   && path[2] == 'n' && path[3] == '\0') {
-	    /* Have match for 'prn' */
-	    abs = 3;
-	} else if (path[0] == 'n' && path[1] == 'u'
-		   && path[2] == 'l' && path[3] == '\0') {
-	    /* Have match for 'nul' */
-	    abs = 3;
-	} else if (path[0] == 'a' && path[1] == 'u'
-		   && path[2] == 'x' && path[3] == '\0') {
-	    /* Have match for 'aux' */
-	    abs = 3;
-	}
-	if (abs != 0) {
-	    *typePtr = TCL_PATH_ABSOLUTE;
-	    Tcl_DStringSetLength(resultPtr, offset);
-	    Tcl_DStringAppend(resultPtr, path, abs);
-	    return path + abs;
-	}
+        int abs = 0;
+        if (path[0] == 'c' && path[1] == 'o') {
+            if (path[2] == 'm' && path[3] >= '1' && path[3] <= '9') {
+                /* May have match for 'com[1-9]:?', which is a serial port */
+                if (path[4] == '\0') {
+                    abs = 4;
+                } else if (path[4] == ':' && path[5] == '\0') {
+                    abs = 5;
+                }
+            } else if (path[2] == 'n' && path[3] == '\0') {
+                /* Have match for 'con' */
+                abs = 3;
+            }
+        } else if (path[0] == 'l' && path[1] == 'p' && path[2] == 't') {
+            if (path[3] >= '1' && path[3] <= '9') {
+                /* May have match for 'lpt[1-9]:?' */
+                if (path[4] == '\0') {
+                    abs = 4;
+                } else if (path[4] == ':' && path[5] == '\0') {
+                    abs = 5;
+                }
+            }
+        } else if (path[0] == 'p' && path[1] == 'r' && path[2] == 'n' && path[3] == '\0') {
+            /* Have match for 'prn' */
+            abs = 3;
+        } else if (path[0] == 'n' && path[1] == 'u' && path[2] == 'l' && path[3] == '\0') {
+            /* Have match for 'nul' */
+            abs = 3;
+        } else if (path[0] == 'a' && path[1] == 'u' && path[2] == 'x' && path[3] == '\0') {
+            /* Have match for 'aux' */
+            abs = 3;
+        }
+        if (abs != 0) {
+            *typePtr = TCL_PATH_ABSOLUTE;
+            Tcl_DStringSetLength(resultPtr, offset);
+            Tcl_DStringAppend(resultPtr, path, abs);
+            return path + abs;
+        }
     }
     /* Anything else is treated as relative */
     *typePtr = TCL_PATH_RELATIVE;
@@ -306,11 +305,10 @@ ExtractWinRoot(CONST char * path, Tcl_DString * resultPtr, int offset, Tcl_PathT
  *----------------------------------------------------------------------
  */
 
-Tcl_PathType
-Tcl_GetPathType(CONST char * path)
+Tcl_PathType Tcl_GetPathType(CONST char *path)
 {
     Tcl_PathType type;
-    Tcl_Obj *tempObj = Tcl_NewStringObj(path,-1);
+    Tcl_Obj *tempObj = Tcl_NewStringObj(path, -1);
     Tcl_IncrRefCount(tempObj);
     type = Tcl_FSGetPathType(tempObj);
     Tcl_DecrRefCount(tempObj);
@@ -339,159 +337,155 @@ Tcl_GetPathType(CONST char * path)
  *----------------------------------------------------------------------
  */
 
-Tcl_PathType
-TclpGetNativePathType(Tcl_Obj * pathObjPtr, int * driveNameLengthPtr, Tcl_Obj ** driveNameRef)
+Tcl_PathType TclpGetNativePathType(Tcl_Obj *pathObjPtr, int *driveNameLengthPtr,
+                                   Tcl_Obj **driveNameRef)
 {
     Tcl_PathType type = TCL_PATH_ABSOLUTE;
     int pathLen;
     char *path = Tcl_GetStringFromObj(pathObjPtr, &pathLen);
 
     if (path[0] == '~') {
-	/*
+        /*
 	 * This case is common to all platforms.
 	 * Paths that begin with ~ are absolute.
 	 */
-	if (driveNameLengthPtr != NULL) {
-	    char *end = path + 1;
-	    while ((*end != '\0') && (*end != '/')) {
-		end++;
-	    }
-	    *driveNameLengthPtr = end - path;
-	}
+        if (driveNameLengthPtr != NULL) {
+            char *end = path + 1;
+            while ((*end != '\0') && (*end != '/')) {
+                end++;
+            }
+            *driveNameLengthPtr = end - path;
+        }
     } else {
-	switch (tclPlatform) {
-	    case TCL_PLATFORM_UNIX: {
-		char *origPath = path;
+        switch (tclPlatform) {
+        case TCL_PLATFORM_UNIX: {
+            char *origPath = path;
 
-		/*
+            /*
 		 * Paths that begin with / are absolute.
 		 */
 
 #ifdef __QNX__
-		/*
+            /*
 		 * Check for QNX //<node id> prefix
 		 */
-		if (*path && (pathLen > 3) && (path[0] == '/')
-		  && (path[1] == '/') && isdigit(UCHAR(path[2]))) {
-		    path += 3;
-		    while (isdigit(UCHAR(*path))) {
-			++path;
-		    }
-		}
+            if (*path && (pathLen > 3) && (path[0] == '/') && (path[1] == '/') &&
+                isdigit(UCHAR(path[2]))) {
+                path += 3;
+                while (isdigit(UCHAR(*path))) {
+                    ++path;
+                }
+            }
 #endif
-		if (path[0] == '/') {
-		    if (driveNameLengthPtr != NULL) {
-			/*
+            if (path[0] == '/') {
+                if (driveNameLengthPtr != NULL) {
+                    /*
 			 * We need this addition in case the QNX code
 			 * was used
 			 */
-			*driveNameLengthPtr = (1 + path - origPath);
-		    }
-		} else {
-		    type = TCL_PATH_RELATIVE;
-		}
-		break;
-	    }
-	    case TCL_PLATFORM_MAC:
-		if (path[0] == ':') {
-		    type = TCL_PATH_RELATIVE;
-		} else {
+                    *driveNameLengthPtr = (1 + path - origPath);
+                }
+            } else {
+                type = TCL_PATH_RELATIVE;
+            }
+            break;
+        }
+        case TCL_PLATFORM_MAC:
+            if (path[0] == ':') {
+                type = TCL_PATH_RELATIVE;
+            } else {
 #ifdef MAC_UNDERSTANDS_UNIX_PATHS
-		    ThreadSpecificData *tsdPtr;
-		    Tcl_RegExp re;
+                ThreadSpecificData *tsdPtr;
+                Tcl_RegExp re;
 
-		    tsdPtr = TCL_TSD_INIT(&dataKey);
+                tsdPtr = TCL_TSD_INIT(&dataKey);
 
-		    /*
+                /*
 		     * Since we have eliminated the easy cases, use the
 		     * root pattern to look for the other types.
 		     */
 
-		    FileNameInit();
-		    re = Tcl_GetRegExpFromObj(NULL, tsdPtr->macRootPatternPtr,
-			    REG_ADVANCED);
+                FileNameInit();
+                re = Tcl_GetRegExpFromObj(NULL, tsdPtr->macRootPatternPtr, REG_ADVANCED);
 
-		    if (!Tcl_RegExpExec(NULL, re, path, path)) {
-			type = TCL_PATH_RELATIVE;
-		    } else {
-			CONST char *root, *end;
-			Tcl_RegExpRange(re, 2, &root, &end);
-			if (root != NULL) {
-			    type = TCL_PATH_RELATIVE;
-			} else {
-			    if (driveNameLengthPtr != NULL) {
-				Tcl_RegExpRange(re, 0, &root, &end);
-				*driveNameLengthPtr = end - root;
-			    }
-			    if (driveNameRef != NULL) {
-				if (*root == '/') {
-				    char *c;
-				    int gotColon = 0;
-				    *driveNameRef = Tcl_NewStringObj(root + 1,
-					    end - root -1);
-				    c = Tcl_GetString(*driveNameRef);
-				    while (*c != '\0') {
-					if (*c == '/') {
-					    gotColon++;
-					    *c = ':';
-					}
-					c++;
-				    }
-				    /*
+                if (!Tcl_RegExpExec(NULL, re, path, path)) {
+                    type = TCL_PATH_RELATIVE;
+                } else {
+                    CONST char *root, *end;
+                    Tcl_RegExpRange(re, 2, &root, &end);
+                    if (root != NULL) {
+                        type = TCL_PATH_RELATIVE;
+                    } else {
+                        if (driveNameLengthPtr != NULL) {
+                            Tcl_RegExpRange(re, 0, &root, &end);
+                            *driveNameLengthPtr = end - root;
+                        }
+                        if (driveNameRef != NULL) {
+                            if (*root == '/') {
+                                char *c;
+                                int gotColon = 0;
+                                *driveNameRef = Tcl_NewStringObj(root + 1, end - root - 1);
+                                c = Tcl_GetString(*driveNameRef);
+                                while (*c != '\0') {
+                                    if (*c == '/') {
+                                        gotColon++;
+                                        *c = ':';
+                                    }
+                                    c++;
+                                }
+                                /*
 				     * If there is no colon, we have just a
 				     * volume name so we must add a colon so
 				     * it is an absolute path.
 				     */
-				    if (gotColon == 0) {
-				        Tcl_AppendToObj(*driveNameRef, ":", 1);
-				    } else if ((gotColon > 1) &&
-					    (*(c-1) == ':')) {
-					/* We have an extra colon */
-				        Tcl_SetObjLength(*driveNameRef,
-					  c - Tcl_GetString(*driveNameRef) - 1);
-				    }
-				}
-			    }
-			}
-		    }
+                                if (gotColon == 0) {
+                                    Tcl_AppendToObj(*driveNameRef, ":", 1);
+                                } else if ((gotColon > 1) && (*(c - 1) == ':')) {
+                                    /* We have an extra colon */
+                                    Tcl_SetObjLength(*driveNameRef,
+                                                     c - Tcl_GetString(*driveNameRef) - 1);
+                                }
+                            }
+                        }
+                    }
+                }
 #else
-		    if (path[0] == '~') {
-		    } else if (path[0] == ':') {
-			type = TCL_PATH_RELATIVE;
-		    } else {
-			char *colonPos = strchr(path,':');
-			if (colonPos == NULL) {
-			    type = TCL_PATH_RELATIVE;
-			} else {
-			}
-		    }
-		    if (type == TCL_PATH_ABSOLUTE) {
-			if (driveNameLengthPtr != NULL) {
-			    *driveNameLengthPtr = strlen(path);
-			}
-		    }
+                if (path[0] == '~') {
+                } else if (path[0] == ':') {
+                    type = TCL_PATH_RELATIVE;
+                } else {
+                    char *colonPos = strchr(path, ':');
+                    if (colonPos == NULL) {
+                        type = TCL_PATH_RELATIVE;
+                    } else {
+                    }
+                }
+                if (type == TCL_PATH_ABSOLUTE) {
+                    if (driveNameLengthPtr != NULL) {
+                        *driveNameLengthPtr = strlen(path);
+                    }
+                }
 #endif
-		}
-		break;
+            }
+            break;
 
-	    case TCL_PLATFORM_WINDOWS: {
-		Tcl_DString ds;
-		CONST char *rootEnd;
+        case TCL_PLATFORM_WINDOWS: {
+            Tcl_DString ds;
+            CONST char *rootEnd;
 
-		Tcl_DStringInit(&ds);
-		rootEnd = ExtractWinRoot(path, &ds, 0, &type);
-		if ((rootEnd != path) && (driveNameLengthPtr != NULL)) {
-		    *driveNameLengthPtr = rootEnd - path;
-		    if (driveNameRef != NULL) {
-			*driveNameRef = Tcl_NewStringObj(Tcl_DStringValue(&ds),
-				Tcl_DStringLength(&ds));
-			Tcl_IncrRefCount(*driveNameRef);
-		    }
-		}
-		Tcl_DStringFree(&ds);
-		break;
-	    }
-	}
+            Tcl_DStringInit(&ds);
+            rootEnd = ExtractWinRoot(path, &ds, 0, &type);
+            if ((rootEnd != path) && (driveNameLengthPtr != NULL)) {
+                *driveNameLengthPtr = rootEnd - path;
+                if (driveNameRef != NULL) {
+                    *driveNameRef = Tcl_NewStringObj(Tcl_DStringValue(&ds), Tcl_DStringLength(&ds));
+                    Tcl_IncrRefCount(*driveNameRef);
+                }
+            }
+            Tcl_DStringFree(&ds);
+            break;
+        }
+        }
     }
     return type;
 }
@@ -520,27 +514,26 @@ TclpGetNativePathType(Tcl_Obj * pathObjPtr, int * driveNameLengthPtr, Tcl_Obj **
  *---------------------------------------------------------------------------
  */
 
-Tcl_Obj*
-TclpNativeSplitPath(Tcl_Obj * pathPtr, int * lenPtr)
+Tcl_Obj *TclpNativeSplitPath(Tcl_Obj *pathPtr, int *lenPtr)
 {
-    Tcl_Obj *resultPtr = NULL;  /* Needed only to prevent gcc warnings. */
+    Tcl_Obj *resultPtr = NULL; /* Needed only to prevent gcc warnings. */
 
     /*
      * Perform platform specific splitting.
      */
 
     switch (tclPlatform) {
-	case TCL_PLATFORM_UNIX:
-	    resultPtr = SplitUnixPath(Tcl_GetString(pathPtr));
-	    break;
+    case TCL_PLATFORM_UNIX:
+        resultPtr = SplitUnixPath(Tcl_GetString(pathPtr));
+        break;
 
-	case TCL_PLATFORM_WINDOWS:
-	    resultPtr = SplitWinPath(Tcl_GetString(pathPtr));
-	    break;
+    case TCL_PLATFORM_WINDOWS:
+        resultPtr = SplitWinPath(Tcl_GetString(pathPtr));
+        break;
 
-	case TCL_PLATFORM_MAC:
-	    resultPtr = SplitMacPath(Tcl_GetString(pathPtr));
-	    break;
+    case TCL_PLATFORM_MAC:
+        resultPtr = SplitMacPath(Tcl_GetString(pathPtr));
+        break;
     }
 
     /*
@@ -548,7 +541,7 @@ TclpNativeSplitPath(Tcl_Obj * pathPtr, int * lenPtr)
      */
 
     if (lenPtr != NULL) {
-	Tcl_ListObjLength(NULL, resultPtr, lenPtr);
+        Tcl_ListObjLength(NULL, resultPtr, lenPtr);
     }
     return resultPtr;
 }
@@ -579,10 +572,9 @@ TclpNativeSplitPath(Tcl_Obj * pathPtr, int * lenPtr)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_SplitPath(CONST char * path, int * argcPtr, CONST char *** argvPtr)
+void Tcl_SplitPath(CONST char *path, int *argcPtr, CONST char ***argvPtr)
 {
-    Tcl_Obj *resultPtr = NULL;  /* Needed only to prevent gcc warnings. */
+    Tcl_Obj *resultPtr = NULL; /* Needed only to prevent gcc warnings. */
     Tcl_Obj *tmpPtr, *eltPtr;
     int i, size, len;
     char *p, *str;
@@ -600,9 +592,9 @@ Tcl_SplitPath(CONST char * path, int * argcPtr, CONST char *** argvPtr)
 
     size = 1;
     for (i = 0; i < *argcPtr; i++) {
-	Tcl_ListObjIndex(NULL, resultPtr, i, &eltPtr);
-	Tcl_GetStringFromObj(eltPtr, &len);
-	size += len + 1;
+        Tcl_ListObjIndex(NULL, resultPtr, i, &eltPtr);
+        Tcl_GetStringFromObj(eltPtr, &len);
+        size += len + 1;
     }
 
     /*
@@ -610,31 +602,31 @@ Tcl_SplitPath(CONST char * path, int * argcPtr, CONST char *** argvPtr)
      * the list plus the argv pointers and the terminating NULL pointer.
      */
 
-    *argvPtr = (CONST char **) ckalloc((unsigned)
-	    ((((*argcPtr) + 1) * sizeof(char *)) + size));
+    *argvPtr = (CONST char **)ckalloc((unsigned)((((*argcPtr) + 1) * sizeof(char *)) + size));
 
     /*
      * Position p after the last argv pointer and copy the contents of
      * the list in, piece by piece.
      */
 
-    p = (char *) &(*argvPtr)[(*argcPtr) + 1];
+    p = (char *)&(*argvPtr)[(*argcPtr) + 1];
     for (i = 0; i < *argcPtr; i++) {
-	Tcl_ListObjIndex(NULL, resultPtr, i, &eltPtr);
-	str = Tcl_GetStringFromObj(eltPtr, &len);
-	memcpy((VOID *) p, (VOID *) str, (size_t) len+1);
-	p += len+1;
+        Tcl_ListObjIndex(NULL, resultPtr, i, &eltPtr);
+        str = Tcl_GetStringFromObj(eltPtr, &len);
+        memcpy((VOID *)p, (VOID *)str, (size_t)len + 1);
+        p += len + 1;
     }
 
     /*
      * Now set up the argv pointers.
      */
 
-    p = (char *) &(*argvPtr)[(*argcPtr) + 1];
+    p = (char *)&(*argvPtr)[(*argcPtr) + 1];
 
     for (i = 0; i < *argcPtr; i++) {
-	(*argvPtr)[i] = p;
-	while ((*p++) != '\0') {}
+        (*argvPtr)[i] = p;
+        while ((*p++) != '\0') {
+        }
     }
     (*argvPtr)[i] = NULL;
 
@@ -662,8 +654,7 @@ Tcl_SplitPath(CONST char * path, int * argcPtr, CONST char *** argvPtr)
  *----------------------------------------------------------------------
  */
 
-static Tcl_Obj*
-SplitUnixPath(CONST char * path)
+static Tcl_Obj *SplitUnixPath(CONST char *path)
 {
     int length;
     CONST char *p, *elementStart;
@@ -677,20 +668,19 @@ SplitUnixPath(CONST char * path)
     /*
      * Check for QNX //<node id> prefix
      */
-    if ((path[0] == '/') && (path[1] == '/')
-	    && isdigit(UCHAR(path[2]))) { /* INTL: digit */
-	path += 3;
-	while (isdigit(UCHAR(*path))) { /* INTL: digit */
-	    ++path;
-	}
+    if ((path[0] == '/') && (path[1] == '/') && isdigit(UCHAR(path[2]))) { /* INTL: digit */
+        path += 3;
+        while (isdigit(UCHAR(*path))) { /* INTL: digit */
+            ++path;
+        }
     }
 #endif
 
     if (path[0] == '/') {
-	Tcl_ListObjAppendElement(NULL, result, Tcl_NewStringObj("/",1));
-	p = path+1;
+        Tcl_ListObjAppendElement(NULL, result, Tcl_NewStringObj("/", 1));
+        p = path + 1;
     } else {
-	p = path;
+        p = path;
     }
 
     /*
@@ -699,28 +689,27 @@ SplitUnixPath(CONST char * path)
      */
 
     for (;;) {
-	elementStart = p;
-	while ((*p != '\0') && (*p != '/')) {
-	    p++;
-	}
-	length = p - elementStart;
-	if (length > 0) {
-	    Tcl_Obj *nextElt;
-	    if ((elementStart[0] == '~') && (elementStart != path)) {
-		nextElt = Tcl_NewStringObj("./",2);
-		Tcl_AppendToObj(nextElt, elementStart, length);
-	    } else {
-		nextElt = Tcl_NewStringObj(elementStart, length);
-	    }
-	    Tcl_ListObjAppendElement(NULL, result, nextElt);
-	}
-	if (*p++ == '\0') {
-	    break;
-	}
+        elementStart = p;
+        while ((*p != '\0') && (*p != '/')) {
+            p++;
+        }
+        length = p - elementStart;
+        if (length > 0) {
+            Tcl_Obj *nextElt;
+            if ((elementStart[0] == '~') && (elementStart != path)) {
+                nextElt = Tcl_NewStringObj("./", 2);
+                Tcl_AppendToObj(nextElt, elementStart, length);
+            } else {
+                nextElt = Tcl_NewStringObj(elementStart, length);
+            }
+            Tcl_ListObjAppendElement(NULL, result, nextElt);
+        }
+        if (*p++ == '\0') {
+            break;
+        }
     }
     return result;
 }
-
 
 /*
  *----------------------------------------------------------------------
@@ -739,8 +728,7 @@ SplitUnixPath(CONST char * path)
  *----------------------------------------------------------------------
  */
 
-static Tcl_Obj*
-SplitWinPath(CONST char * path)
+static Tcl_Obj *SplitWinPath(CONST char *path)
 {
     int length;
     CONST char *p, *elementStart;
@@ -756,9 +744,8 @@ SplitWinPath(CONST char * path)
      */
 
     if (p != path) {
-	Tcl_ListObjAppendElement(NULL, result,
-				 Tcl_NewStringObj(Tcl_DStringValue(&buf),
-						  Tcl_DStringLength(&buf)));
+        Tcl_ListObjAppendElement(NULL, result,
+                                 Tcl_NewStringObj(Tcl_DStringValue(&buf), Tcl_DStringLength(&buf)));
     }
     Tcl_DStringFree(&buf);
 
@@ -768,21 +755,21 @@ SplitWinPath(CONST char * path)
      */
 
     do {
-	elementStart = p;
-	while ((*p != '\0') && (*p != '/') && (*p != '\\')) {
-	    p++;
-	}
-	length = p - elementStart;
-	if (length > 0) {
-	    Tcl_Obj *nextElt;
-	    if ((elementStart[0] == '~') && (elementStart != path)) {
-		nextElt = Tcl_NewStringObj("./",2);
-		Tcl_AppendToObj(nextElt, elementStart, length);
-	    } else {
-		nextElt = Tcl_NewStringObj(elementStart, length);
-	    }
-	    Tcl_ListObjAppendElement(NULL, result, nextElt);
-	}
+        elementStart = p;
+        while ((*p != '\0') && (*p != '/') && (*p != '\\')) {
+            p++;
+        }
+        length = p - elementStart;
+        if (length > 0) {
+            Tcl_Obj *nextElt;
+            if ((elementStart[0] == '~') && (elementStart != path)) {
+                nextElt = Tcl_NewStringObj("./", 2);
+                Tcl_AppendToObj(nextElt, elementStart, length);
+            } else {
+                nextElt = Tcl_NewStringObj(elementStart, length);
+            }
+            Tcl_ListObjAppendElement(NULL, result, nextElt);
+        }
     } while (*p++ != '\0');
 
     return result;
@@ -805,10 +792,9 @@ SplitWinPath(CONST char * path)
  *----------------------------------------------------------------------
  */
 
-static Tcl_Obj*
-SplitMacPath(CONST char * path)
+static Tcl_Obj *SplitMacPath(CONST char *path)
 {
-    int isMac = 0;		/* 1 if is Mac-style, 0 if Unix-style path. */
+    int isMac = 0; /* 1 if is Mac-style, 0 if Unix-style path. */
     int length;
     CONST char *p, *elementStart;
     Tcl_Obj *result;
@@ -831,198 +817,188 @@ SplitMacPath(CONST char * path)
      * Match the root portion of a Mac path name.
      */
 
-    i = 0;			/* Needed only to prevent gcc warnings. */
+    i = 0; /* Needed only to prevent gcc warnings. */
 
     re = Tcl_GetRegExpFromObj(NULL, tsdPtr->macRootPatternPtr, REG_ADVANCED);
 
     if (Tcl_RegExpExec(NULL, re, path, path) == 1) {
-	CONST char *start, *end;
-	Tcl_Obj *nextElt;
+        CONST char *start, *end;
+        Tcl_Obj *nextElt;
 
-	/*
+        /*
 	 * Treat degenerate absolute paths like / and /../.. as
 	 * Mac relative file names for lack of anything else to do.
 	 */
 
-	Tcl_RegExpRange(re, 2, &start, &end);
-	if (start) {
-	    Tcl_Obj *elt = Tcl_NewStringObj(":", 1);
-	    Tcl_RegExpRange(re, 0, &start, &end);
-	    Tcl_AppendToObj(elt, path, end - start);
-	    Tcl_ListObjAppendElement(NULL, result, elt);
-	    return result;
-	}
+        Tcl_RegExpRange(re, 2, &start, &end);
+        if (start) {
+            Tcl_Obj *elt = Tcl_NewStringObj(":", 1);
+            Tcl_RegExpRange(re, 0, &start, &end);
+            Tcl_AppendToObj(elt, path, end - start);
+            Tcl_ListObjAppendElement(NULL, result, elt);
+            return result;
+        }
 
-	Tcl_RegExpRange(re, 5, &start, &end);
-	if (start) {
-	    /*
+        Tcl_RegExpRange(re, 5, &start, &end);
+        if (start) {
+            /*
 	     * Unix-style tilde prefixed paths.
 	     */
 
-	    isMac = 0;
-	    i = 5;
-	} else {
-	    Tcl_RegExpRange(re, 7, &start, &end);
-	    if (start) {
-		/*
+            isMac = 0;
+            i = 5;
+        } else {
+            Tcl_RegExpRange(re, 7, &start, &end);
+            if (start) {
+                /*
 		 * Mac-style tilde prefixed paths.
 		 */
 
-		isMac = 1;
-		i = 7;
-	    } else {
-		Tcl_RegExpRange(re, 10, &start, &end);
-		if (start) {
-		    /*
+                isMac = 1;
+                i = 7;
+            } else {
+                Tcl_RegExpRange(re, 10, &start, &end);
+                if (start) {
+                    /*
 		     * Normal Unix style paths.
 		     */
 
-		    isMac = 0;
-		    i = 10;
-		} else {
-		    Tcl_RegExpRange(re, 12, &start, &end);
-		    if (start) {
-			/*
+                    isMac = 0;
+                    i = 10;
+                } else {
+                    Tcl_RegExpRange(re, 12, &start, &end);
+                    if (start) {
+                        /*
 			 * Normal Mac style paths.
 			 */
 
-			isMac = 1;
-			i = 12;
-		    }
-		}
-	    }
-	}
-	Tcl_RegExpRange(re, i, &start, &end);
-	length = end - start;
+                        isMac = 1;
+                        i = 12;
+                    }
+                }
+            }
+        }
+        Tcl_RegExpRange(re, i, &start, &end);
+        length = end - start;
 
-	/*
+        /*
 	 * Append the element and terminate it with a :
 	 */
 
-	nextElt = Tcl_NewStringObj(start, length);
-	Tcl_AppendToObj(nextElt, ":", 1);
-	Tcl_ListObjAppendElement(NULL, result, nextElt);
-	p = end;
+        nextElt = Tcl_NewStringObj(start, length);
+        Tcl_AppendToObj(nextElt, ":", 1);
+        Tcl_ListObjAppendElement(NULL, result, nextElt);
+        p = end;
     } else {
-	isMac = (strchr(path, ':') != NULL);
-	p = path;
+        isMac = (strchr(path, ':') != NULL);
+        p = path;
     }
 #else
-    if ((path[0] != ':') && (path[0] == '~' || (strchr(path,':') != NULL))) {
-	CONST char *end;
-	Tcl_Obj *nextElt;
+    if ((path[0] != ':') && (path[0] == '~' || (strchr(path, ':') != NULL))) {
+        CONST char *end;
+        Tcl_Obj *nextElt;
 
-	isMac = 1;
+        isMac = 1;
 
-	end = strchr(path,':');
-	if (end == NULL) {
-	    length = strlen(path);
-	} else {
-	    length = end - path;
-	}
+        end = strchr(path, ':');
+        if (end == NULL) {
+            length = strlen(path);
+        } else {
+            length = end - path;
+        }
 
-	/*
+        /*
 	 * Append the element and terminate it with a :
 	 */
 
-	nextElt = Tcl_NewStringObj(path, length);
-	Tcl_AppendToObj(nextElt, ":", 1);
-	Tcl_ListObjAppendElement(NULL, result, nextElt);
-	p = path + length;
+        nextElt = Tcl_NewStringObj(path, length);
+        Tcl_AppendToObj(nextElt, ":", 1);
+        Tcl_ListObjAppendElement(NULL, result, nextElt);
+        p = path + length;
     } else {
-	isMac = (strchr(path, ':') != NULL);
-	isMac = 1;
-	p = path;
+        isMac = (strchr(path, ':') != NULL);
+        isMac = 1;
+        p = path;
     }
 #endif
 
     if (isMac) {
-
-	/*
+        /*
 	 * p is pointing at the first colon in the path.  There
 	 * will always be one, since this is a Mac-style path.
 	 * (This is no longer true if MAC_UNDERSTANDS_UNIX_PATHS
 	 * is false, so we must check whether 'p' points to the
 	 * end of the string.)
 	 */
-	elementStart = p;
-	if (*p == ':') {
-	    p++;
-	}
+        elementStart = p;
+        if (*p == ':') {
+            p++;
+        }
 
-	while ((p = strchr(p, ':')) != NULL) {
-	    length = p - elementStart;
-	    if (length == 1) {
-		while (*p == ':') {
-		    Tcl_ListObjAppendElement(NULL, result,
-			    Tcl_NewStringObj("::", 2));
-		    elementStart = p++;
-		}
-	    } else {
-		/*
+        while ((p = strchr(p, ':')) != NULL) {
+            length = p - elementStart;
+            if (length == 1) {
+                while (*p == ':') {
+                    Tcl_ListObjAppendElement(NULL, result, Tcl_NewStringObj("::", 2));
+                    elementStart = p++;
+                }
+            } else {
+                /*
 		 * If this is a simple component, drop the leading colon.
 		 */
 
-		if ((elementStart[1] != '~')
-			&& (strchr(elementStart+1, '/') == NULL)) {
-		    elementStart++;
-		    length--;
-		}
-		Tcl_ListObjAppendElement(NULL, result,
-			Tcl_NewStringObj(elementStart, length));
-		elementStart = p++;
-	    }
-	}
-	if (elementStart[0] != ':') {
-	    if (elementStart[0] != '\0') {
-		Tcl_ListObjAppendElement(NULL, result,
-			Tcl_NewStringObj(elementStart, -1));
-	    }
-	} else {
-	    if (elementStart[1] != '\0' || elementStart == path) {
-		if ((elementStart[1] != '~') && (elementStart[1] != '\0')
-			&& (strchr(elementStart+1, '/') == NULL)) {
-		    elementStart++;
-		}
-		Tcl_ListObjAppendElement(NULL, result,
-			Tcl_NewStringObj(elementStart, -1));
-	    }
-	}
+                if ((elementStart[1] != '~') && (strchr(elementStart + 1, '/') == NULL)) {
+                    elementStart++;
+                    length--;
+                }
+                Tcl_ListObjAppendElement(NULL, result, Tcl_NewStringObj(elementStart, length));
+                elementStart = p++;
+            }
+        }
+        if (elementStart[0] != ':') {
+            if (elementStart[0] != '\0') {
+                Tcl_ListObjAppendElement(NULL, result, Tcl_NewStringObj(elementStart, -1));
+            }
+        } else {
+            if (elementStart[1] != '\0' || elementStart == path) {
+                if ((elementStart[1] != '~') && (elementStart[1] != '\0') &&
+                    (strchr(elementStart + 1, '/') == NULL)) {
+                    elementStart++;
+                }
+                Tcl_ListObjAppendElement(NULL, result, Tcl_NewStringObj(elementStart, -1));
+            }
+        }
     } else {
-
-	/*
+        /*
 	 * Split on slashes, suppress extra /'s, and convert .. to ::.
 	 */
 
-	for (;;) {
-	    elementStart = p;
-	    while ((*p != '\0') && (*p != '/')) {
-		p++;
-	    }
-	    length = p - elementStart;
-	    if (length > 0) {
-		if ((length == 1) && (elementStart[0] == '.')) {
-		    Tcl_ListObjAppendElement(NULL, result,
-					     Tcl_NewStringObj(":", 1));
-		} else if ((length == 2) && (elementStart[0] == '.')
-			&& (elementStart[1] == '.')) {
-		    Tcl_ListObjAppendElement(NULL, result,
-					     Tcl_NewStringObj("::", 2));
-		} else {
-		    Tcl_Obj *nextElt;
-		    if (*elementStart == '~') {
-			nextElt = Tcl_NewStringObj(":",1);
-			Tcl_AppendToObj(nextElt, elementStart, length);
-		    } else {
-			nextElt = Tcl_NewStringObj(elementStart, length);
-		    }
-		    Tcl_ListObjAppendElement(NULL, result, nextElt);
-		}
-	    }
-	    if (*p++ == '\0') {
-		break;
-	    }
-	}
+        for (;;) {
+            elementStart = p;
+            while ((*p != '\0') && (*p != '/')) {
+                p++;
+            }
+            length = p - elementStart;
+            if (length > 0) {
+                if ((length == 1) && (elementStart[0] == '.')) {
+                    Tcl_ListObjAppendElement(NULL, result, Tcl_NewStringObj(":", 1));
+                } else if ((length == 2) && (elementStart[0] == '.') && (elementStart[1] == '.')) {
+                    Tcl_ListObjAppendElement(NULL, result, Tcl_NewStringObj("::", 2));
+                } else {
+                    Tcl_Obj *nextElt;
+                    if (*elementStart == '~') {
+                        nextElt = Tcl_NewStringObj(":", 1);
+                        Tcl_AppendToObj(nextElt, elementStart, length);
+                    } else {
+                        nextElt = Tcl_NewStringObj(elementStart, length);
+                    }
+                    Tcl_ListObjAppendElement(NULL, result, nextElt);
+                }
+            }
+            if (*p++ == '\0') {
+                break;
+            }
+        }
     }
     return result;
 }
@@ -1045,20 +1021,19 @@ SplitMacPath(CONST char * path)
  *---------------------------------------------------------------------------
  */
 
-Tcl_Obj*
-Tcl_FSJoinToPath(Tcl_Obj * basePtr, int objc, Tcl_Obj *CONST objv[])
+Tcl_Obj *Tcl_FSJoinToPath(Tcl_Obj *basePtr, int objc, Tcl_Obj *CONST objv[])
 {
     int i;
     Tcl_Obj *lobj, *ret;
 
     if (basePtr == NULL) {
-	lobj = Tcl_NewListObj(0, NULL);
+        lobj = Tcl_NewListObj(0, NULL);
     } else {
-	lobj = Tcl_NewListObj(1, &basePtr);
+        lobj = Tcl_NewListObj(1, &basePtr);
     }
 
-    for (i = 0; i<objc;i++) {
-	Tcl_ListObjAppendElement(NULL, lobj, objv[i]);
+    for (i = 0; i < objc; i++) {
+        Tcl_ListObjAppendElement(NULL, lobj, objv[i]);
     }
     ret = Tcl_FSJoinPath(lobj, -1);
     Tcl_DecrRefCount(lobj);
@@ -1081,8 +1056,7 @@ Tcl_FSJoinToPath(Tcl_Obj * basePtr, int objc, Tcl_Obj *CONST objv[])
  *---------------------------------------------------------------------------
  */
 
-void
-TclpNativeJoinPath(Tcl_Obj * prefix, char* joining)
+void TclpNativeJoinPath(Tcl_Obj *prefix, char *joining)
 {
     int length, needsSep;
     char *dest, *p, *start;
@@ -1097,95 +1071,93 @@ TclpNativeJoinPath(Tcl_Obj * prefix, char* joining)
     p = joining;
 
     if (length != 0) {
-	if ((p[0] == '.') && (p[1] == '/') && (p[2] == '~')) {
-	    p += 2;
-	}
+        if ((p[0] == '.') && (p[1] == '/') && (p[2] == '~')) {
+            p += 2;
+        }
     }
 
     if (*p == '\0') {
-	return;
+        return;
     }
 
-
     switch (tclPlatform) {
-        case TCL_PLATFORM_UNIX:
-	    /*
+    case TCL_PLATFORM_UNIX:
+        /*
 	     * Append a separator if needed.
 	     */
 
-	    if (length > 0 && (start[length-1] != '/')) {
-		Tcl_AppendToObj(prefix, "/", 1);
-		length++;
-	    }
-	    needsSep = 0;
+        if (length > 0 && (start[length - 1] != '/')) {
+            Tcl_AppendToObj(prefix, "/", 1);
+            length++;
+        }
+        needsSep = 0;
 
-	    /*
+        /*
 	     * Append the element, eliminating duplicate and trailing
 	     * slashes.
 	     */
 
-	    Tcl_SetObjLength(prefix, length + (int) strlen(p));
+        Tcl_SetObjLength(prefix, length + (int)strlen(p));
 
-	    dest = Tcl_GetString(prefix) + length;
-	    for (; *p != '\0'; p++) {
-		if (*p == '/') {
-		    while (p[1] == '/') {
-			p++;
-		    }
-		    if (p[1] != '\0') {
-			if (needsSep) {
-			    *dest++ = '/';
-			}
-		    }
-		} else {
-		    *dest++ = *p;
-		    needsSep = 1;
-		}
-	    }
-	    length = dest - Tcl_GetString(prefix);
-	    Tcl_SetObjLength(prefix, length);
-	    break;
+        dest = Tcl_GetString(prefix) + length;
+        for (; *p != '\0'; p++) {
+            if (*p == '/') {
+                while (p[1] == '/') {
+                    p++;
+                }
+                if (p[1] != '\0') {
+                    if (needsSep) {
+                        *dest++ = '/';
+                    }
+                }
+            } else {
+                *dest++ = *p;
+                needsSep = 1;
+            }
+        }
+        length = dest - Tcl_GetString(prefix);
+        Tcl_SetObjLength(prefix, length);
+        break;
 
-	case TCL_PLATFORM_WINDOWS:
-	    /*
+    case TCL_PLATFORM_WINDOWS:
+        /*
 	     * Check to see if we need to append a separator.
 	     */
 
-	    if ((length > 0) &&
-		(start[length-1] != '/') && (start[length-1] != ':')) {
-		Tcl_AppendToObj(prefix, "/", 1);
-		length++;
-	    }
-	    needsSep = 0;
+        if ((length > 0) && (start[length - 1] != '/') && (start[length - 1] != ':')) {
+            Tcl_AppendToObj(prefix, "/", 1);
+            length++;
+        }
+        needsSep = 0;
 
-	    /*
+        /*
 	     * Append the element, eliminating duplicate and
 	     * trailing slashes.
 	     */
 
-	    Tcl_SetObjLength(prefix, length + (int) strlen(p));
-	    dest = Tcl_GetString(prefix) + length;
-	    for (; *p != '\0'; p++) {
-		if ((*p == '/') || (*p == '\\')) {
-		    while ((p[1] == '/') || (p[1] == '\\')) {
-			p++;
-		    }
-		    if ((p[1] != '\0') && needsSep) {
-			*dest++ = '/';
-		    }
-		} else {
-		    *dest++ = *p;
-		    needsSep = 1;
-		}
-	    }
-	    length = dest - Tcl_GetString(prefix);
-	    Tcl_SetObjLength(prefix, length);
-	    break;
+        Tcl_SetObjLength(prefix, length + (int)strlen(p));
+        dest = Tcl_GetString(prefix) + length;
+        for (; *p != '\0'; p++) {
+            if ((*p == '/') || (*p == '\\')) {
+                while ((p[1] == '/') || (p[1] == '\\')) {
+                    p++;
+                }
+                if ((p[1] != '\0') && needsSep) {
+                    *dest++ = '/';
+                }
+            } else {
+                *dest++ = *p;
+                needsSep = 1;
+            }
+        }
+        length = dest - Tcl_GetString(prefix);
+        Tcl_SetObjLength(prefix, length);
+        break;
 
-	case TCL_PLATFORM_MAC: {
-	    int newLength;
+    case TCL_PLATFORM_MAC: {
+        int newLength;
 
-	    /*
+        /*
 	     * Sort out separators.  We basically add the object we've
 	     * been given, but we have to make sure that there is
 	     * exactly one separator inbetween (unless the object we're
@@ -1195,72 +1167,72 @@ TclpNativeJoinPath(Tcl_Obj * prefix, char* joining)
 	     */
 
 #ifdef MAC_UNDERSTANDS_UNIX_PATHS
-	    int adjustedPath = 0;
-	    if ((strchr(p, ':') == NULL) && (strchr(p, '/') != NULL)) {
-		char *start = p;
-		adjustedPath = 1;
-		while (*start != '\0') {
-		    if (*start == '/') {
-		        *start = ':';
-		    }
-		    start++;
-		}
-	    }
+        int adjustedPath = 0;
+        if ((strchr(p, ':') == NULL) && (strchr(p, '/') != NULL)) {
+            char *start = p;
+            adjustedPath = 1;
+            while (*start != '\0') {
+                if (*start == '/') {
+                    *start = ':';
+                }
+                start++;
+            }
+        }
 #endif
-	    if (length > 0) {
-		if ((p[0] == ':') && (p[1] == '\0')) {
-		    return;
-		}
-		if (start[length-1] != ':') {
-		    if (*p != '\0' && *p != ':') {
-			Tcl_AppendToObj(prefix, ":", 1);
-			length++;
-		    }
-		} else if (*p == ':') {
-		    p++;
-		}
-	    } else {
-		if (*p != '\0' && *p != ':') {
-		    Tcl_AppendToObj(prefix, ":", 1);
-		    length++;
-		}
-	    }
+        if (length > 0) {
+            if ((p[0] == ':') && (p[1] == '\0')) {
+                return;
+            }
+            if (start[length - 1] != ':') {
+                if (*p != '\0' && *p != ':') {
+                    Tcl_AppendToObj(prefix, ":", 1);
+                    length++;
+                }
+            } else if (*p == ':') {
+                p++;
+            }
+        } else {
+            if (*p != '\0' && *p != ':') {
+                Tcl_AppendToObj(prefix, ":", 1);
+                length++;
+            }
+        }
 
-	    /*
+        /*
 	     * Append the element
 	     */
 
-	    newLength = strlen(p);
-	    /*
+        newLength = strlen(p);
+        /*
 	     * It may not be good to just do 'Tcl_AppendToObj(prefix,
 	     * p, newLength)' because the object may contain duplicate
 	     * colons which we want to get rid of.
 	     */
-	    Tcl_AppendToObj(prefix, p, newLength);
+        Tcl_AppendToObj(prefix, p, newLength);
 
-	    /* Remove spurious trailing single ':' */
-	    dest = Tcl_GetString(prefix) + length + newLength;
-	    if (*(dest-1) == ':') {
-		if (dest-1 > Tcl_GetString(prefix)) {
-		    if (*(dest-2) != ':') {
-		        Tcl_SetObjLength(prefix, length + newLength -1);
-		    }
-		}
-	    }
+        /* Remove spurious trailing single ':' */
+        dest = Tcl_GetString(prefix) + length + newLength;
+        if (*(dest - 1) == ':') {
+            if (dest - 1 > Tcl_GetString(prefix)) {
+                if (*(dest - 2) != ':') {
+                    Tcl_SetObjLength(prefix, length + newLength - 1);
+                }
+            }
+        }
 #ifdef MAC_UNDERSTANDS_UNIX_PATHS
-	    /* Revert the path to what it was */
-	    if (adjustedPath) {
-		char *start = joining;
-		while (*start != '\0') {
-		    if (*start == ':') {
-			*start = '/';
-		    }
-		    start++;
-		}
-	    }
+        /* Revert the path to what it was */
+        if (adjustedPath) {
+            char *start = joining;
+            while (*start != '\0') {
+                if (*start == ':') {
+                    *start = '/';
+                }
+                start++;
+            }
+        }
 #endif
-	    break;
-	}
+        break;
+    }
     }
     return;
 }
@@ -1285,8 +1257,7 @@ TclpNativeJoinPath(Tcl_Obj * prefix, char* joining)
  *----------------------------------------------------------------------
  */
 
-char *
-Tcl_JoinPath(int argc, CONST char * CONST * argv, Tcl_DString * resultPtr)
+char *Tcl_JoinPath(int argc, CONST char *CONST *argv, Tcl_DString *resultPtr)
 {
     int i, len;
     Tcl_Obj *listObj = Tcl_NewObj();
@@ -1295,8 +1266,7 @@ Tcl_JoinPath(int argc, CONST char * CONST * argv, Tcl_DString * resultPtr)
 
     /* Build the list of paths */
     for (i = 0; i < argc; i++) {
-        Tcl_ListObjAppendElement(NULL, listObj,
-		Tcl_NewStringObj(argv[i], -1));
+        Tcl_ListObjAppendElement(NULL, listObj, Tcl_NewStringObj(argv[i], -1));
     }
 
     /* Ask the objectified code to join the paths */
@@ -1340,8 +1310,7 @@ Tcl_JoinPath(int argc, CONST char * CONST * argv, Tcl_DString * resultPtr)
  *----------------------------------------------------------------------
  */
 
-char *
-Tcl_TranslateFileName(Tcl_Interp * interp, CONST char * name, Tcl_DString * bufferPtr)
+char *Tcl_TranslateFileName(Tcl_Interp *interp, CONST char *name, Tcl_DString *bufferPtr)
 {
     Tcl_Obj *path = Tcl_NewStringObj(name, -1);
     Tcl_Obj *transPtr;
@@ -1349,8 +1318,8 @@ Tcl_TranslateFileName(Tcl_Interp * interp, CONST char * name, Tcl_DString * buff
     Tcl_IncrRefCount(path);
     transPtr = Tcl_FSGetTranslatedPath(interp, path);
     if (transPtr == NULL) {
-	Tcl_DecrRefCount(path);
-	return NULL;
+        Tcl_DecrRefCount(path);
+        return NULL;
     }
 
     Tcl_DStringInit(bufferPtr);
@@ -1364,12 +1333,12 @@ Tcl_TranslateFileName(Tcl_Interp * interp, CONST char * name, Tcl_DString * buff
      */
 
     if (tclPlatform == TCL_PLATFORM_WINDOWS) {
-	register char *p;
-	for (p = Tcl_DStringValue(bufferPtr); *p != '\0'; p++) {
-	    if (*p == '/') {
-		*p = '\\';
-	    }
-	}
+        register char *p;
+        for (p = Tcl_DStringValue(bufferPtr); *p != '\0'; p++) {
+            if (*p == '/') {
+                *p = '\\';
+            }
+        }
     }
     return Tcl_DStringValue(bufferPtr);
 }
@@ -1392,8 +1361,7 @@ Tcl_TranslateFileName(Tcl_Interp * interp, CONST char * name, Tcl_DString * buff
  *----------------------------------------------------------------------
  */
 
-char *
-TclGetExtension(char * name)
+char *TclGetExtension(char *name)
 {
     char *p, *lastSep;
 
@@ -1401,36 +1369,36 @@ TclGetExtension(char * name)
      * First find the last directory separator.
      */
 
-    lastSep = NULL;		/* Needed only to prevent gcc warnings. */
+    lastSep = NULL; /* Needed only to prevent gcc warnings. */
     switch (tclPlatform) {
-	case TCL_PLATFORM_UNIX:
-	    lastSep = strrchr(name, '/');
-	    break;
+    case TCL_PLATFORM_UNIX:
+        lastSep = strrchr(name, '/');
+        break;
 
-	case TCL_PLATFORM_MAC:
+    case TCL_PLATFORM_MAC:
 #ifdef MAC_UNDERSTANDS_UNIX_PATHS
-	    if (strchr(name, ':') == NULL) {
-		lastSep = strrchr(name, '/');
-	    } else {
-		lastSep = strrchr(name, ':');
-	    }
+        if (strchr(name, ':') == NULL) {
+            lastSep = strrchr(name, '/');
+        } else {
+            lastSep = strrchr(name, ':');
+        }
 #else
-	    lastSep = strrchr(name, ':');
+        lastSep = strrchr(name, ':');
 #endif
-	    break;
+        break;
 
-	case TCL_PLATFORM_WINDOWS:
-	    lastSep = NULL;
-	    for (p = name; *p != '\0'; p++) {
-		if (strchr("/\\:", *p) != NULL) {
-		    lastSep = p;
-		}
-	    }
-	    break;
+    case TCL_PLATFORM_WINDOWS:
+        lastSep = NULL;
+        for (p = name; *p != '\0'; p++) {
+            if (strchr("/\\:", *p) != NULL) {
+                lastSep = p;
+            }
+        }
+        break;
     }
     p = strrchr(name, '.');
     if ((p != NULL) && (lastSep != NULL) && (lastSep > p)) {
-	p = NULL;
+        p = NULL;
     }
 
     /*
@@ -1465,34 +1433,32 @@ TclGetExtension(char * name)
  *----------------------------------------------------------------------
  */
 
-static CONST char *
-DoTildeSubst(Tcl_Interp * interp, CONST char * user, Tcl_DString * resultPtr)
+static CONST char *DoTildeSubst(Tcl_Interp *interp, CONST char *user, Tcl_DString *resultPtr)
 {
     CONST char *dir;
 
     if (*user == '\0') {
-	Tcl_DString dirString;
+        Tcl_DString dirString;
 
-	dir = TclGetEnv("HOME", &dirString);
-	if (dir == NULL) {
-	    if (interp) {
-		Tcl_ResetResult(interp);
-		Tcl_AppendResult(interp, "couldn't find HOME environment ",
-			"variable to expand path", (char *) NULL);
-	    }
-	    return NULL;
-	}
-	Tcl_JoinPath(1, &dir, resultPtr);
-	Tcl_DStringFree(&dirString);
+        dir = TclGetEnv("HOME", &dirString);
+        if (dir == NULL) {
+            if (interp) {
+                Tcl_ResetResult(interp);
+                Tcl_AppendResult(interp, "couldn't find HOME environment ",
+                                 "variable to expand path", (char *)NULL);
+            }
+            return NULL;
+        }
+        Tcl_JoinPath(1, &dir, resultPtr);
+        Tcl_DStringFree(&dirString);
     } else {
-	if (TclpGetUserHome(user, resultPtr) == NULL) {
-	    if (interp) {
-		Tcl_ResetResult(interp);
-		Tcl_AppendResult(interp, "user \"", user, "\" doesn't exist",
-			(char *) NULL);
-	    }
-	    return NULL;
-	}
+        if (TclpGetUserHome(user, resultPtr) == NULL) {
+            if (interp) {
+                Tcl_ResetResult(interp);
+                Tcl_AppendResult(interp, "user \"", user, "\" doesn't exist", (char *)NULL);
+            }
+            return NULL;
+        }
     }
     return Tcl_DStringValue(resultPtr);
 }
@@ -1514,24 +1480,30 @@ DoTildeSubst(Tcl_Interp * interp, CONST char * user, Tcl_DString * resultPtr)
  *----------------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-int
-Tcl_GlobObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+/* ARGSUSED */
+int Tcl_GlobObjCmd(ClientData dummy, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
     int index, i, globFlags, length, join, dir, result;
     char *string, *separators;
     Tcl_Obj *typePtr, *resultPtr, *look;
     Tcl_Obj *pathOrDir = NULL;
     Tcl_DString prefix;
-    static CONST char *options[] = {
-	"-directory", "-join", "-nocomplain", "-path", "-tails",
-	"-types", "--", NULL
-    };
+    static CONST char *options[] = { "-directory", "-join",  "-nocomplain", "-path",
+                                     "-tails",     "-types", "--",          NULL };
     enum options {
-	GLOB_DIR, GLOB_JOIN, GLOB_NOCOMPLAIN, GLOB_PATH, GLOB_TAILS,
-	GLOB_TYPE, GLOB_LAST
+        GLOB_DIR,
+        GLOB_JOIN,
+        GLOB_NOCOMPLAIN,
+        GLOB_PATH,
+        GLOB_TAILS,
+        GLOB_TYPE,
+        GLOB_LAST
     };
-    enum pathDirOptions {PATH_NONE = -1 , PATH_GENERAL = 0, PATH_DIR = 1};
+    enum pathDirOptions {
+        PATH_NONE = -1,
+        PATH_GENERAL = 0,
+        PATH_DIR = 1
+    };
     Tcl_GlobTypeData *globTypes = NULL;
 
     globFlags = 0;
@@ -1540,273 +1512,264 @@ Tcl_GlobObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST o
     typePtr = NULL;
     resultPtr = Tcl_GetObjResult(interp);
     for (i = 1; i < objc; i++) {
-	if (Tcl_GetIndexFromObj(interp, objv[i], options, "option", 0, &index)
-		!= TCL_OK) {
-	    string = Tcl_GetStringFromObj(objv[i], &length);
-	    if (string[0] == '-') {
-		/*
+        if (Tcl_GetIndexFromObj(interp, objv[i], options, "option", 0, &index) != TCL_OK) {
+            string = Tcl_GetStringFromObj(objv[i], &length);
+            if (string[0] == '-') {
+                /*
 		 * It looks like the command contains an option so signal
 		 * an error
 		 */
-		return TCL_ERROR;
-	    } else {
-		/*
+                return TCL_ERROR;
+            } else {
+                /*
 		 * This clearly isn't an option; assume it's the first
 		 * glob pattern.  We must clear the error
 		 */
-		Tcl_ResetResult(interp);
-		break;
-	    }
-	}
-	switch (index) {
-	    case GLOB_NOCOMPLAIN:			/* -nocomplain */
-	        globFlags |= TCL_GLOBMODE_NO_COMPLAIN;
-		break;
-	    case GLOB_DIR:				/* -dir */
-		if (i == (objc-1)) {
-		    Tcl_AppendToObj(resultPtr,
-			    "missing argument to \"-directory\"", -1);
-		    return TCL_ERROR;
-		}
-		if (dir != PATH_NONE) {
-		    Tcl_AppendToObj(resultPtr,
-			    "\"-directory\" cannot be used with \"-path\"",
-			    -1);
-		    return TCL_ERROR;
-		}
-		dir = PATH_DIR;
-		globFlags |= TCL_GLOBMODE_DIR;
-		pathOrDir = objv[i+1];
-		i++;
-		break;
-	    case GLOB_JOIN:				/* -join */
-		join = 1;
-		break;
-	    case GLOB_TAILS:				/* -tails */
-	        globFlags |= TCL_GLOBMODE_TAILS;
-		break;
-	    case GLOB_PATH:				/* -path */
-	        if (i == (objc-1)) {
-		    Tcl_AppendToObj(resultPtr,
-			    "missing argument to \"-path\"", -1);
-		    return TCL_ERROR;
-		}
-		if (dir != PATH_NONE) {
-		    Tcl_AppendToObj(resultPtr,
-			    "\"-path\" cannot be used with \"-directory\"",
-			    -1);
-		    return TCL_ERROR;
-		}
-		dir = PATH_GENERAL;
-		pathOrDir = objv[i+1];
-		i++;
-		break;
-	    case GLOB_TYPE:				/* -types */
-	        if (i == (objc-1)) {
-		    Tcl_AppendToObj(resultPtr,
-			    "missing argument to \"-types\"", -1);
-		    return TCL_ERROR;
-		}
-		typePtr = objv[i+1];
-		if (Tcl_ListObjLength(interp, typePtr, &length) != TCL_OK) {
-		    return TCL_ERROR;
-		}
-		i++;
-		break;
-	    case GLOB_LAST:				/* -- */
-	        i++;
-		goto endOfForLoop;
-	}
+                Tcl_ResetResult(interp);
+                break;
+            }
+        }
+        switch (index) {
+        case GLOB_NOCOMPLAIN: /* -nocomplain */
+            globFlags |= TCL_GLOBMODE_NO_COMPLAIN;
+            break;
+        case GLOB_DIR: /* -dir */
+            if (i == (objc - 1)) {
+                Tcl_AppendToObj(resultPtr, "missing argument to \"-directory\"", -1);
+                return TCL_ERROR;
+            }
+            if (dir != PATH_NONE) {
+                Tcl_AppendToObj(resultPtr, "\"-directory\" cannot be used with \"-path\"", -1);
+                return TCL_ERROR;
+            }
+            dir = PATH_DIR;
+            globFlags |= TCL_GLOBMODE_DIR;
+            pathOrDir = objv[i + 1];
+            i++;
+            break;
+        case GLOB_JOIN: /* -join */
+            join = 1;
+            break;
+        case GLOB_TAILS: /* -tails */
+            globFlags |= TCL_GLOBMODE_TAILS;
+            break;
+        case GLOB_PATH: /* -path */
+            if (i == (objc - 1)) {
+                Tcl_AppendToObj(resultPtr, "missing argument to \"-path\"", -1);
+                return TCL_ERROR;
+            }
+            if (dir != PATH_NONE) {
+                Tcl_AppendToObj(resultPtr, "\"-path\" cannot be used with \"-directory\"", -1);
+                return TCL_ERROR;
+            }
+            dir = PATH_GENERAL;
+            pathOrDir = objv[i + 1];
+            i++;
+            break;
+        case GLOB_TYPE: /* -types */
+            if (i == (objc - 1)) {
+                Tcl_AppendToObj(resultPtr, "missing argument to \"-types\"", -1);
+                return TCL_ERROR;
+            }
+            typePtr = objv[i + 1];
+            if (Tcl_ListObjLength(interp, typePtr, &length) != TCL_OK) {
+                return TCL_ERROR;
+            }
+            i++;
+            break;
+        case GLOB_LAST: /* -- */
+            i++;
+            goto endOfForLoop;
+        }
     }
-    endOfForLoop:
+endOfForLoop:
     if (objc - i < 1) {
         Tcl_WrongNumArgs(interp, 1, objv, "?switches? name ?name ...?");
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
     if ((globFlags & TCL_GLOBMODE_TAILS) && (pathOrDir == NULL)) {
-	Tcl_AppendToObj(resultPtr,
-	  "\"-tails\" must be used with either \"-directory\" or \"-path\"",
-	  -1);
-	return TCL_ERROR;
+        Tcl_AppendToObj(resultPtr,
+                        "\"-tails\" must be used with either \"-directory\" or \"-path\"", -1);
+        return TCL_ERROR;
     }
 
-    separators = NULL;		/* lint. */
+    separators = NULL; /* lint. */
     switch (tclPlatform) {
-	case TCL_PLATFORM_UNIX:
-	    separators = "/";
-	    break;
-	case TCL_PLATFORM_WINDOWS:
-	    separators = "/\\:";
-	    break;
-	case TCL_PLATFORM_MAC:
-	    separators = ":";
-	    break;
+    case TCL_PLATFORM_UNIX:
+        separators = "/";
+        break;
+    case TCL_PLATFORM_WINDOWS:
+        separators = "/\\:";
+        break;
+    case TCL_PLATFORM_MAC:
+        separators = ":";
+        break;
     }
     if (dir == PATH_GENERAL) {
-	int pathlength;
-	char *last;
-	char *first = Tcl_GetStringFromObj(pathOrDir,&pathlength);
+        int pathlength;
+        char *last;
+        char *first = Tcl_GetStringFromObj(pathOrDir, &pathlength);
 
-	/*
+        /*
 	 * Find the last path separator in the path
 	 */
-	last = first + pathlength;
-	for (; last != first; last--) {
-	    if (strchr(separators, *(last-1)) != NULL) {
-		break;
-	    }
-	}
-	if (last == first + pathlength) {
-	    /* It's really a directory */
-	    dir = PATH_DIR;
-	} else {
-	    Tcl_DString pref;
-	    char *search, *find;
-	    Tcl_DStringInit(&pref);
-	    if (last == first) {
-		/* The whole thing is a prefix */
-		Tcl_DStringAppend(&pref, first, -1);
-		pathOrDir = NULL;
-	    } else {
-		/* Have to split off the end */
-		Tcl_DStringAppend(&pref, last, first+pathlength-last);
-		pathOrDir = Tcl_NewStringObj(first, last-first-1);
-	    }
-	    /* Need to quote 'prefix' */
-	    Tcl_DStringInit(&prefix);
-	    search = Tcl_DStringValue(&pref);
-	    while ((find = (strpbrk(search, "\\[]*?{}"))) != NULL) {
-	        Tcl_DStringAppend(&prefix, search, find-search);
-	        Tcl_DStringAppend(&prefix, "\\", 1);
-	        Tcl_DStringAppend(&prefix, find, 1);
-	        search = find+1;
-	        if (*search == '\0') {
-	            break;
-	        }
-	    }
-	    if (*search != '\0') {
-		Tcl_DStringAppend(&prefix, search, -1);
-	    }
-	    Tcl_DStringFree(&pref);
-	}
+        last = first + pathlength;
+        for (; last != first; last--) {
+            if (strchr(separators, *(last - 1)) != NULL) {
+                break;
+            }
+        }
+        if (last == first + pathlength) {
+            /* It's really a directory */
+            dir = PATH_DIR;
+        } else {
+            Tcl_DString pref;
+            char *search, *find;
+            Tcl_DStringInit(&pref);
+            if (last == first) {
+                /* The whole thing is a prefix */
+                Tcl_DStringAppend(&pref, first, -1);
+                pathOrDir = NULL;
+            } else {
+                /* Have to split off the end */
+                Tcl_DStringAppend(&pref, last, first + pathlength - last);
+                pathOrDir = Tcl_NewStringObj(first, last - first - 1);
+            }
+            /* Need to quote 'prefix' */
+            Tcl_DStringInit(&prefix);
+            search = Tcl_DStringValue(&pref);
+            while ((find = (strpbrk(search, "\\[]*?{}"))) != NULL) {
+                Tcl_DStringAppend(&prefix, search, find - search);
+                Tcl_DStringAppend(&prefix, "\\", 1);
+                Tcl_DStringAppend(&prefix, find, 1);
+                search = find + 1;
+                if (*search == '\0') {
+                    break;
+                }
+            }
+            if (*search != '\0') {
+                Tcl_DStringAppend(&prefix, search, -1);
+            }
+            Tcl_DStringFree(&pref);
+        }
     }
 
     if (pathOrDir != NULL) {
-	Tcl_IncrRefCount(pathOrDir);
+        Tcl_IncrRefCount(pathOrDir);
     }
 
     if (typePtr != NULL) {
-	/*
+        /*
 	 * The rest of the possible type arguments (except 'd') are
 	 * platform specific.  We don't complain when they are used
 	 * on an incompatible platform.
 	 */
-	Tcl_ListObjLength(interp, typePtr, &length);
-	globTypes = (Tcl_GlobTypeData*) ckalloc(sizeof(Tcl_GlobTypeData));
-	globTypes->type = 0;
-	globTypes->perm = 0;
-	globTypes->macType = NULL;
-	globTypes->macCreator = NULL;
-	while(--length >= 0) {
-	    int len;
-	    char *str;
-	    Tcl_ListObjIndex(interp, typePtr, length, &look);
-	    str = Tcl_GetStringFromObj(look, &len);
-	    if (strcmp("readonly", str) == 0) {
-		globTypes->perm |= TCL_GLOB_PERM_RONLY;
-	    } else if (strcmp("hidden", str) == 0) {
-		globTypes->perm |= TCL_GLOB_PERM_HIDDEN;
-	    } else if (len == 1) {
-		switch (str[0]) {
-		  case 'r':
-		    globTypes->perm |= TCL_GLOB_PERM_R;
-		    break;
-		  case 'w':
-		    globTypes->perm |= TCL_GLOB_PERM_W;
-		    break;
-		  case 'x':
-		    globTypes->perm |= TCL_GLOB_PERM_X;
-		    break;
-		  case 'b':
-		    globTypes->type |= TCL_GLOB_TYPE_BLOCK;
-		    break;
-		  case 'c':
-		    globTypes->type |= TCL_GLOB_TYPE_CHAR;
-		    break;
-		  case 'd':
-		    globTypes->type |= TCL_GLOB_TYPE_DIR;
-		    break;
-		  case 'p':
-		    globTypes->type |= TCL_GLOB_TYPE_PIPE;
-		    break;
-		  case 'f':
-		    globTypes->type |= TCL_GLOB_TYPE_FILE;
-		    break;
-	          case 'l':
-		    globTypes->type |= TCL_GLOB_TYPE_LINK;
-		    break;
-		  case 's':
-		    globTypes->type |= TCL_GLOB_TYPE_SOCK;
-		    break;
-		  default:
-		    goto badTypesArg;
-		}
-	    } else if (len == 4) {
-		/* This is assumed to be a MacOS file type */
-		if (globTypes->macType != NULL) {
-		    goto badMacTypesArg;
-		}
-		globTypes->macType = look;
-		Tcl_IncrRefCount(look);
-	    } else {
-		Tcl_Obj* item;
-		if ((Tcl_ListObjLength(NULL, look, &len) == TCL_OK) &&
-			(len == 3)) {
-		    Tcl_ListObjIndex(interp, look, 0, &item);
-		    if (!strcmp("macintosh", Tcl_GetString(item))) {
-			Tcl_ListObjIndex(interp, look, 1, &item);
-			if (!strcmp("type", Tcl_GetString(item))) {
-			    Tcl_ListObjIndex(interp, look, 2, &item);
-			    if (globTypes->macType != NULL) {
-				goto badMacTypesArg;
-			    }
-			    globTypes->macType = item;
-			    Tcl_IncrRefCount(item);
-			    continue;
-			} else if (!strcmp("creator", Tcl_GetString(item))) {
-			    Tcl_ListObjIndex(interp, look, 2, &item);
-			    if (globTypes->macCreator != NULL) {
-				goto badMacTypesArg;
-			    }
-			    globTypes->macCreator = item;
-			    Tcl_IncrRefCount(item);
-			    continue;
-			}
-		    }
-		}
-		/*
+        Tcl_ListObjLength(interp, typePtr, &length);
+        globTypes = (Tcl_GlobTypeData *)ckalloc(sizeof(Tcl_GlobTypeData));
+        globTypes->type = 0;
+        globTypes->perm = 0;
+        globTypes->macType = NULL;
+        globTypes->macCreator = NULL;
+        while (--length >= 0) {
+            int len;
+            char *str;
+            Tcl_ListObjIndex(interp, typePtr, length, &look);
+            str = Tcl_GetStringFromObj(look, &len);
+            if (strcmp("readonly", str) == 0) {
+                globTypes->perm |= TCL_GLOB_PERM_RONLY;
+            } else if (strcmp("hidden", str) == 0) {
+                globTypes->perm |= TCL_GLOB_PERM_HIDDEN;
+            } else if (len == 1) {
+                switch (str[0]) {
+                case 'r':
+                    globTypes->perm |= TCL_GLOB_PERM_R;
+                    break;
+                case 'w':
+                    globTypes->perm |= TCL_GLOB_PERM_W;
+                    break;
+                case 'x':
+                    globTypes->perm |= TCL_GLOB_PERM_X;
+                    break;
+                case 'b':
+                    globTypes->type |= TCL_GLOB_TYPE_BLOCK;
+                    break;
+                case 'c':
+                    globTypes->type |= TCL_GLOB_TYPE_CHAR;
+                    break;
+                case 'd':
+                    globTypes->type |= TCL_GLOB_TYPE_DIR;
+                    break;
+                case 'p':
+                    globTypes->type |= TCL_GLOB_TYPE_PIPE;
+                    break;
+                case 'f':
+                    globTypes->type |= TCL_GLOB_TYPE_FILE;
+                    break;
+                case 'l':
+                    globTypes->type |= TCL_GLOB_TYPE_LINK;
+                    break;
+                case 's':
+                    globTypes->type |= TCL_GLOB_TYPE_SOCK;
+                    break;
+                default:
+                    goto badTypesArg;
+                }
+            } else if (len == 4) {
+                /* This is assumed to be a MacOS file type */
+                if (globTypes->macType != NULL) {
+                    goto badMacTypesArg;
+                }
+                globTypes->macType = look;
+                Tcl_IncrRefCount(look);
+            } else {
+                Tcl_Obj *item;
+                if ((Tcl_ListObjLength(NULL, look, &len) == TCL_OK) && (len == 3)) {
+                    Tcl_ListObjIndex(interp, look, 0, &item);
+                    if (!strcmp("macintosh", Tcl_GetString(item))) {
+                        Tcl_ListObjIndex(interp, look, 1, &item);
+                        if (!strcmp("type", Tcl_GetString(item))) {
+                            Tcl_ListObjIndex(interp, look, 2, &item);
+                            if (globTypes->macType != NULL) {
+                                goto badMacTypesArg;
+                            }
+                            globTypes->macType = item;
+                            Tcl_IncrRefCount(item);
+                            continue;
+                        } else if (!strcmp("creator", Tcl_GetString(item))) {
+                            Tcl_ListObjIndex(interp, look, 2, &item);
+                            if (globTypes->macCreator != NULL) {
+                                goto badMacTypesArg;
+                            }
+                            globTypes->macCreator = item;
+                            Tcl_IncrRefCount(item);
+                            continue;
+                        }
+                    }
+                }
+            /*
 		 * Error cases.  We re-get the interpreter's result,
 		 * just to be sure it hasn't changed, and we reset
 		 * the 'join' flag to zero, since we haven't yet
 		 * made use of it.
 		 */
-		badTypesArg:
-		resultPtr = Tcl_GetObjResult(interp);
-		Tcl_AppendToObj(resultPtr, "bad argument to \"-types\": ", -1);
-		Tcl_AppendObjToObj(resultPtr, look);
-		result = TCL_ERROR;
-		join = 0;
-		goto endOfGlob;
-		badMacTypesArg:
-		resultPtr = Tcl_GetObjResult(interp);
-		Tcl_AppendToObj(resultPtr,
-		   "only one MacOS type or creator argument"
-		   " to \"-types\" allowed", -1);
-		result = TCL_ERROR;
-		join = 0;
-		goto endOfGlob;
-	    }
-	}
+            badTypesArg:
+                resultPtr = Tcl_GetObjResult(interp);
+                Tcl_AppendToObj(resultPtr, "bad argument to \"-types\": ", -1);
+                Tcl_AppendObjToObj(resultPtr, look);
+                result = TCL_ERROR;
+                join = 0;
+                goto endOfGlob;
+            badMacTypesArg:
+                resultPtr = Tcl_GetObjResult(interp);
+                Tcl_AppendToObj(resultPtr,
+                                "only one MacOS type or creator argument"
+                                " to \"-types\" allowed",
+                                -1);
+                result = TCL_ERROR;
+                join = 0;
+                goto endOfGlob;
+            }
+        }
     }
 
     /*
@@ -1824,91 +1787,86 @@ Tcl_GlobObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST o
     resultPtr = Tcl_GetObjResult(interp);
     result = TCL_OK;
     if (join) {
-	if (dir != PATH_GENERAL) {
-	    Tcl_DStringInit(&prefix);
-	}
-	for (i = 0; i < objc; i++) {
-	    string = Tcl_GetStringFromObj(objv[i], &length);
-	    Tcl_DStringAppend(&prefix, string, length);
-	    if (i != objc -1) {
-		Tcl_DStringAppend(&prefix, separators, 1);
-	    }
-	}
-	if (TclGlob(interp, Tcl_DStringValue(&prefix), pathOrDir,
-		globFlags, globTypes) != TCL_OK) {
-	    result = TCL_ERROR;
-	    goto endOfGlob;
-	}
+        if (dir != PATH_GENERAL) {
+            Tcl_DStringInit(&prefix);
+        }
+        for (i = 0; i < objc; i++) {
+            string = Tcl_GetStringFromObj(objv[i], &length);
+            Tcl_DStringAppend(&prefix, string, length);
+            if (i != objc - 1) {
+                Tcl_DStringAppend(&prefix, separators, 1);
+            }
+        }
+        if (TclGlob(interp, Tcl_DStringValue(&prefix), pathOrDir, globFlags, globTypes) != TCL_OK) {
+            result = TCL_ERROR;
+            goto endOfGlob;
+        }
     } else {
-	if (dir == PATH_GENERAL) {
-	    Tcl_DString str;
-	    for (i = 0; i < objc; i++) {
-		Tcl_DStringInit(&str);
-		if (dir == PATH_GENERAL) {
-		    Tcl_DStringAppend(&str, Tcl_DStringValue(&prefix),
-			    Tcl_DStringLength(&prefix));
-		}
-		string = Tcl_GetStringFromObj(objv[i], &length);
-		Tcl_DStringAppend(&str, string, length);
-		if (TclGlob(interp, Tcl_DStringValue(&str), pathOrDir,
-			globFlags, globTypes) != TCL_OK) {
-		    result = TCL_ERROR;
-		    Tcl_DStringFree(&str);
-		    goto endOfGlob;
-		}
-	    }
-	    Tcl_DStringFree(&str);
-	} else {
-	    for (i = 0; i < objc; i++) {
-		string = Tcl_GetString(objv[i]);
-		if (TclGlob(interp, string, pathOrDir,
-			globFlags, globTypes) != TCL_OK) {
-		    result = TCL_ERROR;
-		    goto endOfGlob;
-		}
-	    }
-	}
+        if (dir == PATH_GENERAL) {
+            Tcl_DString str;
+            for (i = 0; i < objc; i++) {
+                Tcl_DStringInit(&str);
+                if (dir == PATH_GENERAL) {
+                    Tcl_DStringAppend(&str, Tcl_DStringValue(&prefix), Tcl_DStringLength(&prefix));
+                }
+                string = Tcl_GetStringFromObj(objv[i], &length);
+                Tcl_DStringAppend(&str, string, length);
+                if (TclGlob(interp, Tcl_DStringValue(&str), pathOrDir, globFlags, globTypes) !=
+                    TCL_OK) {
+                    result = TCL_ERROR;
+                    Tcl_DStringFree(&str);
+                    goto endOfGlob;
+                }
+            }
+            Tcl_DStringFree(&str);
+        } else {
+            for (i = 0; i < objc; i++) {
+                string = Tcl_GetString(objv[i]);
+                if (TclGlob(interp, string, pathOrDir, globFlags, globTypes) != TCL_OK) {
+                    result = TCL_ERROR;
+                    goto endOfGlob;
+                }
+            }
+        }
     }
     if ((globFlags & TCL_GLOBMODE_NO_COMPLAIN) == 0) {
-	if (Tcl_ListObjLength(interp, Tcl_GetObjResult(interp),
-		&length) != TCL_OK) {
-	    /* This should never happen.  Maybe we should be more dramatic */
-	    result = TCL_ERROR;
-	    goto endOfGlob;
-	}
-	if (length == 0) {
-	    Tcl_AppendResult(interp, "no files matched glob pattern",
-		    (join || (objc == 1)) ? " \"" : "s \"", (char *) NULL);
-	    if (join) {
-		Tcl_AppendResult(interp, Tcl_DStringValue(&prefix),
-			(char *) NULL);
-	    } else {
-		char *sep = "";
-		for (i = 0; i < objc; i++) {
-		    string = Tcl_GetString(objv[i]);
-		    Tcl_AppendResult(interp, sep, string, (char *) NULL);
-		    sep = " ";
-		}
-	    }
-	    Tcl_AppendResult(interp, "\"", (char *) NULL);
-	    result = TCL_ERROR;
-	}
+        if (Tcl_ListObjLength(interp, Tcl_GetObjResult(interp), &length) != TCL_OK) {
+            /* This should never happen.  Maybe we should be more dramatic */
+            result = TCL_ERROR;
+            goto endOfGlob;
+        }
+        if (length == 0) {
+            Tcl_AppendResult(interp, "no files matched glob pattern",
+                             (join || (objc == 1)) ? " \"" : "s \"", (char *)NULL);
+            if (join) {
+                Tcl_AppendResult(interp, Tcl_DStringValue(&prefix), (char *)NULL);
+            } else {
+                char *sep = "";
+                for (i = 0; i < objc; i++) {
+                    string = Tcl_GetString(objv[i]);
+                    Tcl_AppendResult(interp, sep, string, (char *)NULL);
+                    sep = " ";
+                }
+            }
+            Tcl_AppendResult(interp, "\"", (char *)NULL);
+            result = TCL_ERROR;
+        }
     }
-  endOfGlob:
+endOfGlob:
     if (join || (dir == PATH_GENERAL)) {
-	Tcl_DStringFree(&prefix);
+        Tcl_DStringFree(&prefix);
     }
     if (pathOrDir != NULL) {
-	Tcl_DecrRefCount(pathOrDir);
+        Tcl_DecrRefCount(pathOrDir);
     }
     if (globTypes != NULL) {
-	if (globTypes->macType != NULL) {
-	    Tcl_DecrRefCount(globTypes->macType);
-	}
-	if (globTypes->macCreator != NULL) {
-	    Tcl_DecrRefCount(globTypes->macCreator);
-	}
-	ckfree((char *) globTypes);
+        if (globTypes->macType != NULL) {
+            Tcl_DecrRefCount(globTypes->macType);
+        }
+        if (globTypes->macCreator != NULL) {
+            Tcl_DecrRefCount(globTypes->macCreator);
+        }
+        ckfree((char *)globTypes);
     }
     return result;
 }
@@ -1943,9 +1901,9 @@ Tcl_GlobObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST o
  *----------------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-int
-TclGlob(Tcl_Interp * interp, char * pattern, Tcl_Obj * unquotedPrefix, int globFlags, Tcl_GlobTypeData * types)
+/* ARGSUSED */
+int TclGlob(Tcl_Interp *interp, char *pattern, Tcl_Obj *unquotedPrefix, int globFlags,
+            Tcl_GlobTypeData *types)
 {
     char *separators;
     CONST char *head;
@@ -1955,32 +1913,32 @@ TclGlob(Tcl_Interp * interp, char * pattern, Tcl_Obj * unquotedPrefix, int globF
     Tcl_DString buffer;
     Tcl_Obj *oldResult;
 
-    separators = NULL;		/* lint. */
+    separators = NULL; /* lint. */
     switch (tclPlatform) {
-	case TCL_PLATFORM_UNIX:
-	    separators = "/";
-	    break;
-	case TCL_PLATFORM_WINDOWS:
-	    separators = "/\\:";
-	    break;
-	case TCL_PLATFORM_MAC:
+    case TCL_PLATFORM_UNIX:
+        separators = "/";
+        break;
+    case TCL_PLATFORM_WINDOWS:
+        separators = "/\\:";
+        break;
+    case TCL_PLATFORM_MAC:
 #ifdef MAC_UNDERSTANDS_UNIX_PATHS
-	    if (unquotedPrefix == NULL) {
-		separators = (strchr(pattern, ':') == NULL) ? "/" : ":";
-	    } else {
-		separators = ":";
-	    }
+        if (unquotedPrefix == NULL) {
+            separators = (strchr(pattern, ':') == NULL) ? "/" : ":";
+        } else {
+            separators = ":";
+        }
 #else
-	    separators = ":";
+        separators = ":";
 #endif
-	    break;
+        break;
     }
 
     Tcl_DStringInit(&buffer);
     if (unquotedPrefix != NULL) {
-	start = Tcl_GetString(unquotedPrefix);
+        start = Tcl_GetString(unquotedPrefix);
     } else {
-	start = pattern;
+        start = pattern;
     }
 
     /*
@@ -1988,55 +1946,54 @@ TclGlob(Tcl_Interp * interp, char * pattern, Tcl_Obj * unquotedPrefix, int globF
      */
 
     if (start[0] == '~') {
-
-	/*
+        /*
 	 * Find the first path separator after the tilde.
 	 */
-	for (tail = start; *tail != '\0'; tail++) {
-	    if (*tail == '\\') {
-		if (strchr(separators, tail[1]) != NULL) {
-		    break;
-		}
-	    } else if (strchr(separators, *tail) != NULL) {
-		break;
-	    }
-	}
+        for (tail = start; *tail != '\0'; tail++) {
+            if (*tail == '\\') {
+                if (strchr(separators, tail[1]) != NULL) {
+                    break;
+                }
+            } else if (strchr(separators, *tail) != NULL) {
+                break;
+            }
+        }
 
-	/*
+        /*
 	 * Determine the home directory for the specified user.
 	 */
 
-	c = *tail;
-	*tail = '\0';
-	if (globFlags & TCL_GLOBMODE_NO_COMPLAIN) {
-	    /*
+        c = *tail;
+        *tail = '\0';
+        if (globFlags & TCL_GLOBMODE_NO_COMPLAIN) {
+            /*
 	     * We will ignore any error message here, and we
 	     * don't want to mess up the interpreter's result.
 	     */
-	    head = DoTildeSubst(NULL, start+1, &buffer);
-	} else {
-	    head = DoTildeSubst(interp, start+1, &buffer);
-	}
-	*tail = c;
-	if (head == NULL) {
-	    if (globFlags & TCL_GLOBMODE_NO_COMPLAIN) {
-		return TCL_OK;
-	    } else {
-		return TCL_ERROR;
-	    }
-	}
-	if (head != Tcl_DStringValue(&buffer)) {
-	    Tcl_DStringAppend(&buffer, head, -1);
-	}
-	if (unquotedPrefix != NULL) {
-	    Tcl_DStringAppend(&buffer, tail, -1);
-	    tail = pattern;
-	}
+            head = DoTildeSubst(NULL, start + 1, &buffer);
+        } else {
+            head = DoTildeSubst(interp, start + 1, &buffer);
+        }
+        *tail = c;
+        if (head == NULL) {
+            if (globFlags & TCL_GLOBMODE_NO_COMPLAIN) {
+                return TCL_OK;
+            } else {
+                return TCL_ERROR;
+            }
+        }
+        if (head != Tcl_DStringValue(&buffer)) {
+            Tcl_DStringAppend(&buffer, head, -1);
+        }
+        if (unquotedPrefix != NULL) {
+            Tcl_DStringAppend(&buffer, tail, -1);
+            tail = pattern;
+        }
     } else {
-	tail = pattern;
-	if (unquotedPrefix != NULL) {
-	    Tcl_DStringAppend(&buffer,Tcl_GetString(unquotedPrefix),-1);
-	}
+        tail = pattern;
+        if (unquotedPrefix != NULL) {
+            Tcl_DStringAppend(&buffer, Tcl_GetString(unquotedPrefix), -1);
+        }
     }
 
     /*
@@ -2048,17 +2005,17 @@ TclGlob(Tcl_Interp * interp, char * pattern, Tcl_Obj * unquotedPrefix, int globF
     prefixLen = Tcl_DStringLength(&buffer);
 
     if (prefixLen > 0) {
-	c = Tcl_DStringValue(&buffer)[prefixLen-1];
-	if (strchr(separators, c) == NULL) {
-	    /*
+        c = Tcl_DStringValue(&buffer)[prefixLen - 1];
+        if (strchr(separators, c) == NULL) {
+            /*
 	     * If the prefix is a directory, make sure it ends in a
 	     * directory separator.
 	     */
-	    if (globFlags & TCL_GLOBMODE_DIR) {
-		Tcl_DStringAppend(&buffer,separators,1);
-	    }
-	    prefixLen++;
-	}
+            if (globFlags & TCL_GLOBMODE_DIR) {
+                Tcl_DStringAppend(&buffer, separators, 1);
+            }
+            prefixLen++;
+        }
     }
 
     /*
@@ -2072,13 +2029,13 @@ TclGlob(Tcl_Interp * interp, char * pattern, Tcl_Obj * unquotedPrefix, int globF
     result = TclDoGlob(interp, separators, &buffer, tail, types);
 
     if (result != TCL_OK) {
-	if (globFlags & TCL_GLOBMODE_NO_COMPLAIN) {
-	    /* Put back the old result and reset the return code */
-	    Tcl_SetObjResult(interp, oldResult);
-	    result = TCL_OK;
-	}
+        if (globFlags & TCL_GLOBMODE_NO_COMPLAIN) {
+            /* Put back the old result and reset the return code */
+            Tcl_SetObjResult(interp, oldResult);
+            result = TCL_OK;
+        }
     } else {
-	/*
+        /*
 	 * Now we must concatenate the 'oldResult' and the current
 	 * result, and then place that into the interpreter.
 	 *
@@ -2090,51 +2047,47 @@ TclGlob(Tcl_Interp * interp, char * pattern, Tcl_Obj * unquotedPrefix, int globF
 	 * complexity to the code.  This way is a little slower (when
 	 * the -tails flag is given), but much simpler to code.
 	 */
-	int objc, i;
-	Tcl_Obj **objv;
+        int objc, i;
+        Tcl_Obj **objv;
 
-	/* Ensure sole ownership */
-	if (Tcl_IsShared(oldResult)) {
-	    Tcl_DecrRefCount(oldResult);
-	    oldResult = Tcl_DuplicateObj(oldResult);
-	    Tcl_IncrRefCount(oldResult);
-	}
+        /* Ensure sole ownership */
+        if (Tcl_IsShared(oldResult)) {
+            Tcl_DecrRefCount(oldResult);
+            oldResult = Tcl_DuplicateObj(oldResult);
+            Tcl_IncrRefCount(oldResult);
+        }
 
-	Tcl_ListObjGetElements(NULL, Tcl_GetObjResult(interp),
-			       &objc, &objv);
+        Tcl_ListObjGetElements(NULL, Tcl_GetObjResult(interp), &objc, &objv);
 #ifdef MAC_TCL
-	/* adjust prefixLen if TclDoGlob prepended a ':' */
-	if ((prefixLen > 0) && (objc > 0)
-	&& (Tcl_DStringValue(&buffer)[0] != ':')) {
-	    char *str = Tcl_GetStringFromObj(objv[0],NULL);
-	    if (str[0] == ':') {
-		    prefixLen++;
-	    }
-	}
+        /* adjust prefixLen if TclDoGlob prepended a ':' */
+        if ((prefixLen > 0) && (objc > 0) && (Tcl_DStringValue(&buffer)[0] != ':')) {
+            char *str = Tcl_GetStringFromObj(objv[0], NULL);
+            if (str[0] == ':') {
+                prefixLen++;
+            }
+        }
 #endif
-	for (i = 0; i< objc; i++) {
-	    Tcl_Obj* elt;
-	    if (globFlags & TCL_GLOBMODE_TAILS) {
-		int len;
-		char *oldStr = Tcl_GetStringFromObj(objv[i],&len);
-		if (len == prefixLen) {
-		    if ((pattern[0] == '\0')
-			|| (strchr(separators, pattern[0]) == NULL)) {
-			elt = Tcl_NewStringObj(".",1);
-		    } else {
-			elt = Tcl_NewStringObj("/",1);
-		    }
-		} else {
-		    elt = Tcl_NewStringObj(oldStr + prefixLen,
-						len - prefixLen);
-		}
-	    } else {
-		elt = objv[i];
-	    }
-	    /* Assumption that 'oldResult' is a valid list */
-	    Tcl_ListObjAppendElement(interp, oldResult, elt);
-	}
-	Tcl_SetObjResult(interp, oldResult);
+        for (i = 0; i < objc; i++) {
+            Tcl_Obj *elt;
+            if (globFlags & TCL_GLOBMODE_TAILS) {
+                int len;
+                char *oldStr = Tcl_GetStringFromObj(objv[i], &len);
+                if (len == prefixLen) {
+                    if ((pattern[0] == '\0') || (strchr(separators, pattern[0]) == NULL)) {
+                        elt = Tcl_NewStringObj(".", 1);
+                    } else {
+                        elt = Tcl_NewStringObj("/", 1);
+                    }
+                } else {
+                    elt = Tcl_NewStringObj(oldStr + prefixLen, len - prefixLen);
+                }
+            } else {
+                elt = objv[i];
+            }
+            /* Assumption that 'oldResult' is a valid list */
+            Tcl_ListObjAppendElement(interp, oldResult, elt);
+        }
+        Tcl_SetObjResult(interp, oldResult);
     }
     /*
      * Release our temporary copy.  All code paths above must
@@ -2165,8 +2118,7 @@ TclGlob(Tcl_Interp * interp, char * pattern, Tcl_Obj * unquotedPrefix, int globF
  *----------------------------------------------------------------------
  */
 
-static int
-SkipToChar(char ** stringPtr, char * match)
+static int SkipToChar(char **stringPtr, char *match)
 {
     int quoted, level;
     register char *p;
@@ -2175,21 +2127,21 @@ SkipToChar(char ** stringPtr, char * match)
     level = 0;
 
     for (p = *stringPtr; *p != '\0'; p++) {
-	if (quoted) {
-	    quoted = 0;
-	    continue;
-	}
-	if ((level == 0) && (*p == *match)) {
-	    *stringPtr = p;
-	    return 1;
-	}
-	if (*p == '{') {
-	    level++;
-	} else if (*p == '}') {
-	    level--;
-	} else if (*p == '\\') {
-	    quoted = 1;
-	}
+        if (quoted) {
+            quoted = 0;
+            continue;
+        }
+        if ((level == 0) && (*p == *match)) {
+            *stringPtr = p;
+            return 1;
+        }
+        if (*p == '{') {
+            level++;
+        } else if (*p == '}') {
+            level--;
+        } else if (*p == '\\') {
+            quoted = 1;
+        }
     }
     *stringPtr = p;
     return 0;
@@ -2222,8 +2174,8 @@ SkipToChar(char ** stringPtr, char * match)
  *----------------------------------------------------------------------
  */
 
-int
-TclDoGlob(Tcl_Interp * interp, char * separators, Tcl_DString * headPtr, char * tail, Tcl_GlobTypeData * types)
+int TclDoGlob(Tcl_Interp *interp, char *separators, Tcl_DString *headPtr, char *tail,
+              Tcl_GlobTypeData *types)
 {
     int baseLength, quoted, count;
     int result = TCL_OK;
@@ -2233,7 +2185,7 @@ TclDoGlob(Tcl_Interp * interp, char * separators, Tcl_DString * headPtr, char * 
     int length = Tcl_DStringLength(headPtr);
 
     if (length > 0) {
-	lastChar = Tcl_DStringValue(headPtr)[length-1];
+        lastChar = Tcl_DStringValue(headPtr)[length - 1];
     }
 
     /*
@@ -2244,23 +2196,23 @@ TclDoGlob(Tcl_Interp * interp, char * separators, Tcl_DString * headPtr, char * 
     count = 0;
     name = tail;
     for (; *tail != '\0'; tail++) {
-	if (*tail == '\\') {
-	    /*
+        if (*tail == '\\') {
+            /*
 	     * If the first character is escaped, either we have a directory
 	     * separator, or we have any other character.  In the latter case
 	     * the rest of tail is a pattern, and we must break from the loop.
 	     * This is particularly important on Windows where '\' is both
 	     * the escaping character and a directory separator.
 	     */
-	    if (strchr(separators, tail[1]) != NULL) {
-		tail++;
-	    } else {
-		break;
-	    }
-	} else if (strchr(separators, *tail) == NULL) {
-	    break;
-	}
-	count++;
+            if (strchr(separators, tail[1]) != NULL) {
+                tail++;
+            } else {
+                break;
+            }
+        } else if (strchr(separators, *tail) == NULL) {
+            break;
+        }
+        count++;
     }
 
     /*
@@ -2270,68 +2222,63 @@ TclDoGlob(Tcl_Interp * interp, char * separators, Tcl_DString * headPtr, char * 
      */
 
     switch (tclPlatform) {
-	case TCL_PLATFORM_MAC:
+    case TCL_PLATFORM_MAC:
 #ifdef MAC_UNDERSTANDS_UNIX_PATHS
-	    if (*separators == '/') {
-		if (((length == 0) && (count == 0))
-			|| ((length > 0) && (lastChar != ':'))) {
-		    Tcl_DStringAppend(headPtr, ":", 1);
-		}
-	    } else {
+        if (*separators == '/') {
+            if (((length == 0) && (count == 0)) || ((length > 0) && (lastChar != ':'))) {
+                Tcl_DStringAppend(headPtr, ":", 1);
+            }
+        } else {
 #endif
-		if (count == 0) {
-		    if ((length > 0) && (lastChar != ':')) {
-			Tcl_DStringAppend(headPtr, ":", 1);
-		    }
-		} else {
-		    if (lastChar == ':') {
-			count--;
-		    }
-		    while (count-- > 0) {
-			Tcl_DStringAppend(headPtr, ":", 1);
-		    }
-		}
+            if (count == 0) {
+                if ((length > 0) && (lastChar != ':')) {
+                    Tcl_DStringAppend(headPtr, ":", 1);
+                }
+            } else {
+                if (lastChar == ':') {
+                    count--;
+                }
+                while (count-- > 0) {
+                    Tcl_DStringAppend(headPtr, ":", 1);
+                }
+            }
 #ifdef MAC_UNDERSTANDS_UNIX_PATHS
-	    }
+        }
 #endif
-	    break;
-	case TCL_PLATFORM_WINDOWS:
-	    /*
+        break;
+    case TCL_PLATFORM_WINDOWS:
+        /*
 	     * If this is a drive relative path, add the colon and the
 	     * trailing slash if needed.  Otherwise add the slash if
 	     * this is the first absolute element, or a later relative
 	     * element.  Add an extra slash if this is a UNC path.
 	     */
 
-	    if (*name == ':') {
-		Tcl_DStringAppend(headPtr, ":", 1);
-		if (count > 1) {
-		    Tcl_DStringAppend(headPtr, "/", 1);
-		}
-	    } else if ((*tail != '\0')
-		    && (((length > 0)
-			    && (strchr(separators, lastChar) == NULL))
-			    || ((length == 0) && (count > 0)))) {
-		Tcl_DStringAppend(headPtr, "/", 1);
-		if ((length == 0) && (count > 1)) {
-		    Tcl_DStringAppend(headPtr, "/", 1);
-		}
-	    }
+        if (*name == ':') {
+            Tcl_DStringAppend(headPtr, ":", 1);
+            if (count > 1) {
+                Tcl_DStringAppend(headPtr, "/", 1);
+            }
+        } else if ((*tail != '\0') && (((length > 0) && (strchr(separators, lastChar) == NULL)) ||
+                                       ((length == 0) && (count > 0)))) {
+            Tcl_DStringAppend(headPtr, "/", 1);
+            if ((length == 0) && (count > 1)) {
+                Tcl_DStringAppend(headPtr, "/", 1);
+            }
+        }
 
-	    break;
-	case TCL_PLATFORM_UNIX:
-	    /*
+        break;
+    case TCL_PLATFORM_UNIX:
+        /*
 	     * Add a separator if this is the first absolute element, or
 	     * a later relative element.
 	     */
 
-	    if ((*tail != '\0')
-		    && (((length > 0)
-			    && (strchr(separators, lastChar) == NULL))
-			    || ((length == 0) && (count > 0)))) {
-		Tcl_DStringAppend(headPtr, "/", 1);
-	    }
-	    break;
+        if ((*tail != '\0') && (((length > 0) && (strchr(separators, lastChar) == NULL)) ||
+                                ((length == 0) && (count > 0)))) {
+            Tcl_DStringAppend(headPtr, "/", 1);
+        }
+        break;
     }
 
     /*
@@ -2342,30 +2289,28 @@ TclDoGlob(Tcl_Interp * interp, char * separators, Tcl_DString * headPtr, char * 
     openBrace = closeBrace = NULL;
     quoted = 0;
     for (p = tail; *p != '\0'; p++) {
-	if (quoted) {
-	    quoted = 0;
-	} else if (*p == '\\') {
-	    quoted = 1;
-	    if (strchr(separators, p[1]) != NULL) {
-		break;			/* Quoted directory separator. */
-	    }
-	} else if (strchr(separators, *p) != NULL) {
-	    break;			/* Unquoted directory separator. */
-	} else if (*p == '{') {
-	    openBrace = p;
-	    p++;
-	    if (SkipToChar(&p, "}")) {
-		closeBrace = p;		/* Balanced braces. */
-		break;
-	    }
-	    Tcl_SetResult(interp, "unmatched open-brace in file name",
-		    TCL_STATIC);
-	    return TCL_ERROR;
-	} else if (*p == '}') {
-	    Tcl_SetResult(interp, "unmatched close-brace in file name",
-		    TCL_STATIC);
-	    return TCL_ERROR;
-	}
+        if (quoted) {
+            quoted = 0;
+        } else if (*p == '\\') {
+            quoted = 1;
+            if (strchr(separators, p[1]) != NULL) {
+                break; /* Quoted directory separator. */
+            }
+        } else if (strchr(separators, *p) != NULL) {
+            break; /* Unquoted directory separator. */
+        } else if (*p == '{') {
+            openBrace = p;
+            p++;
+            if (SkipToChar(&p, "}")) {
+                closeBrace = p; /* Balanced braces. */
+                break;
+            }
+            Tcl_SetResult(interp, "unmatched open-brace in file name", TCL_STATIC);
+            return TCL_ERROR;
+        } else if (*p == '}') {
+            Tcl_SetResult(interp, "unmatched close-brace in file name", TCL_STATIC);
+            return TCL_ERROR;
+        }
     }
 
     /*
@@ -2373,37 +2318,36 @@ TclDoGlob(Tcl_Interp * interp, char * separators, Tcl_DString * headPtr, char * 
      */
 
     if (openBrace != NULL) {
-	char *element;
-	Tcl_DString newName;
-	Tcl_DStringInit(&newName);
+        char *element;
+        Tcl_DString newName;
+        Tcl_DStringInit(&newName);
 
-	/*
+        /*
 	 * For each element within in the outermost pair of braces,
 	 * append the element and the remainder to the fixed portion
 	 * before the first brace and recursively call TclDoGlob.
 	 */
 
-	Tcl_DStringAppend(&newName, tail, openBrace-tail);
-	baseLength = Tcl_DStringLength(&newName);
-	length = Tcl_DStringLength(headPtr);
-	*closeBrace = '\0';
-	for (p = openBrace; p != closeBrace; ) {
-	    p++;
-	    element = p;
-	    SkipToChar(&p, ",");
-	    Tcl_DStringSetLength(headPtr, length);
-	    Tcl_DStringSetLength(&newName, baseLength);
-	    Tcl_DStringAppend(&newName, element, p-element);
-	    Tcl_DStringAppend(&newName, closeBrace+1, -1);
-	    result = TclDoGlob(interp, separators, headPtr,
-			       Tcl_DStringValue(&newName), types);
-	    if (result != TCL_OK) {
-		break;
-	    }
-	}
-	*closeBrace = '}';
-	Tcl_DStringFree(&newName);
-	return result;
+        Tcl_DStringAppend(&newName, tail, openBrace - tail);
+        baseLength = Tcl_DStringLength(&newName);
+        length = Tcl_DStringLength(headPtr);
+        *closeBrace = '\0';
+        for (p = openBrace; p != closeBrace;) {
+            p++;
+            element = p;
+            SkipToChar(&p, ",");
+            Tcl_DStringSetLength(headPtr, length);
+            Tcl_DStringSetLength(&newName, baseLength);
+            Tcl_DStringAppend(&newName, element, p - element);
+            Tcl_DStringAppend(&newName, closeBrace + 1, -1);
+            result = TclDoGlob(interp, separators, headPtr, Tcl_DStringValue(&newName), types);
+            if (result != TCL_OK) {
+                break;
+            }
+        }
+        *closeBrace = '}';
+        Tcl_DStringFree(&newName);
+        return result;
     }
 
     /*
@@ -2415,82 +2359,79 @@ TclDoGlob(Tcl_Interp * interp, char * separators, Tcl_DString * headPtr, char * 
      */
 
     if (*p != '\0') {
-
-	/*
+        /*
 	 * Note that we are modifying the string in place.  This won't work
 	 * if the string is a static.
 	 */
 
-	savedChar = *p;
-	*p = '\0';
-	firstSpecialChar = strpbrk(tail, "*[]?\\");
-	*p = savedChar;
+        savedChar = *p;
+        *p = '\0';
+        firstSpecialChar = strpbrk(tail, "*[]?\\");
+        *p = savedChar;
     } else {
-	firstSpecialChar = strpbrk(tail, "*[]?\\");
+        firstSpecialChar = strpbrk(tail, "*[]?\\");
     }
 
     if (firstSpecialChar != NULL) {
-	int ret;
-	Tcl_Obj *head = Tcl_NewStringObj(Tcl_DStringValue(headPtr),-1);
-	Tcl_IncrRefCount(head);
-	/*
+        int ret;
+        Tcl_Obj *head = Tcl_NewStringObj(Tcl_DStringValue(headPtr), -1);
+        Tcl_IncrRefCount(head);
+        /*
 	 * Look for matching files in the given directory.  The
 	 * implementation of this function is platform specific.  For
 	 * each file that matches, it will add the match onto the
 	 * resultPtr given.
 	 */
-	if (*p == '\0') {
-	    ret = Tcl_FSMatchInDirectory(interp, Tcl_GetObjResult(interp),
-					 head, tail, types);
-	} else {
-	    Tcl_Obj* resultPtr;
+        if (*p == '\0') {
+            ret = Tcl_FSMatchInDirectory(interp, Tcl_GetObjResult(interp), head, tail, types);
+        } else {
+            Tcl_Obj *resultPtr;
 
-	    /*
+            /*
 	     * We do the recursion ourselves.  This makes implementing
 	     * Tcl_FSMatchInDirectory for each filesystem much easier.
 	     */
-	    Tcl_GlobTypeData dirOnly = { TCL_GLOB_TYPE_DIR, 0, NULL, NULL };
-	    char save = *p;
+            Tcl_GlobTypeData dirOnly = { TCL_GLOB_TYPE_DIR, 0, NULL, NULL };
+            char save = *p;
 
-	    *p = '\0';
-	    resultPtr = Tcl_NewListObj(0, NULL);
-	    ret = Tcl_FSMatchInDirectory(interp, resultPtr,
-					 head, tail, &dirOnly);
-	    *p = save;
-	    if (ret == TCL_OK) {
-		int resLength;
-		ret = Tcl_ListObjLength(interp, resultPtr, &resLength);
-		if (ret == TCL_OK) {
-		    int i;
-		    for (i =0; i< resLength; i++) {
-			Tcl_Obj *elt;
-			Tcl_DString ds;
-			Tcl_ListObjIndex(interp, resultPtr, i, &elt);
-			Tcl_DStringInit(&ds);
-			Tcl_DStringAppend(&ds, Tcl_GetString(elt), -1);
-			if(tclPlatform == TCL_PLATFORM_MAC) {
-			    Tcl_DStringAppend(&ds, ":",1);
-			} else {
-			    Tcl_DStringAppend(&ds, "/",1);
-			}
-			ret = TclDoGlob(interp, separators, &ds, p+1, types);
-			Tcl_DStringFree(&ds);
-			if (ret != TCL_OK) {
-			    break;
-			}
-		    }
-		}
-	    }
-	    Tcl_DecrRefCount(resultPtr);
-	}
-	Tcl_DecrRefCount(head);
-	return ret;
+            *p = '\0';
+            resultPtr = Tcl_NewListObj(0, NULL);
+            ret = Tcl_FSMatchInDirectory(interp, resultPtr, head, tail, &dirOnly);
+            *p = save;
+            if (ret == TCL_OK) {
+                int resLength;
+                ret = Tcl_ListObjLength(interp, resultPtr, &resLength);
+                if (ret == TCL_OK) {
+                    int i;
+                    for (i = 0; i < resLength; i++) {
+                        Tcl_Obj *elt;
+                        Tcl_DString ds;
+                        Tcl_ListObjIndex(interp, resultPtr, i, &elt);
+                        Tcl_DStringInit(&ds);
+                        Tcl_DStringAppend(&ds, Tcl_GetString(elt), -1);
+                        if (tclPlatform == TCL_PLATFORM_MAC) {
+                            Tcl_DStringAppend(&ds, ":", 1);
+                        } else {
+                            Tcl_DStringAppend(&ds, "/", 1);
+                        }
+                        ret = TclDoGlob(interp, separators, &ds, p + 1, types);
+                        Tcl_DStringFree(&ds);
+                        if (ret != TCL_OK) {
+                            break;
+                        }
+                    }
+                }
+            }
+            Tcl_DecrRefCount(resultPtr);
+        }
+        Tcl_DecrRefCount(head);
+        return ret;
     }
-    Tcl_DStringAppend(headPtr, tail, p-tail);
+    Tcl_DStringAppend(headPtr, tail, p - tail);
     if (*p != '\0') {
-	return TclDoGlob(interp, separators, headPtr, p, types);
+        return TclDoGlob(interp, separators, headPtr, p, types);
     } else {
-	/*
+        /*
 	 * This is the code path reached by a command like 'glob foo'.
 	 *
 	 * There are no more wildcards in the pattern and no more
@@ -2502,71 +2443,67 @@ TclDoGlob(Tcl_Interp * interp, char * separators, Tcl_DString * headPtr, char * 
 	 * for simplicity we keep to a common approach).
 	 */
 
-	Tcl_Obj *nameObj;
+        Tcl_Obj *nameObj;
 
-	switch (tclPlatform) {
-	    case TCL_PLATFORM_MAC: {
-		if (strchr(Tcl_DStringValue(headPtr), ':') == NULL) {
-		    Tcl_DStringAppend(headPtr, ":", 1);
-		}
-		break;
-	    }
-	    case TCL_PLATFORM_WINDOWS: {
-		if (Tcl_DStringLength(headPtr) == 0) {
-		    if (((*name == '\\') && (name[1] == '/' || name[1] == '\\'))
-			    || (*name == '/')) {
-			Tcl_DStringAppend(headPtr, "/", 1);
-		    } else {
-			Tcl_DStringAppend(headPtr, ".", 1);
-		    }
-		}
+        switch (tclPlatform) {
+        case TCL_PLATFORM_MAC: {
+            if (strchr(Tcl_DStringValue(headPtr), ':') == NULL) {
+                Tcl_DStringAppend(headPtr, ":", 1);
+            }
+            break;
+        }
+        case TCL_PLATFORM_WINDOWS: {
+            if (Tcl_DStringLength(headPtr) == 0) {
+                if (((*name == '\\') && (name[1] == '/' || name[1] == '\\')) || (*name == '/')) {
+                    Tcl_DStringAppend(headPtr, "/", 1);
+                } else {
+                    Tcl_DStringAppend(headPtr, ".", 1);
+                }
+            }
 #if defined(__CYGWIN__) && defined(__WIN32__)
-		{
-		extern int cygwin_conv_to_win32_path
-		    _ANSI_ARGS_((CONST char *, char *));
-		char winbuf[MAX_PATH+1];
+            {
+                extern int cygwin_conv_to_win32_path _ANSI_ARGS_((CONST char *, char *));
+                char winbuf[MAX_PATH + 1];
 
-		cygwin_conv_to_win32_path(Tcl_DStringValue(headPtr), winbuf);
-		Tcl_DStringFree(headPtr);
-		Tcl_DStringAppend(headPtr, winbuf, -1);
-		}
+                cygwin_conv_to_win32_path(Tcl_DStringValue(headPtr), winbuf);
+                Tcl_DStringFree(headPtr);
+                Tcl_DStringAppend(headPtr, winbuf, -1);
+            }
 #endif /* __CYGWIN__ && __WIN32__ */
-		/*
+            /*
 		 * Convert to forward slashes.  This is required to pass
 		 * some Tcl tests.  We should probably remove the conversions
 		 * here and in tclWinFile.c, since they aren't needed since
 		 * the dropping of support for Win32s.
 		 */
-		for (p = Tcl_DStringValue(headPtr); *p != '\0'; p++) {
-		    if (*p == '\\') {
-			*p = '/';
-		    }
-		}
-		break;
-	    }
-	    case TCL_PLATFORM_UNIX: {
-		if (Tcl_DStringLength(headPtr) == 0) {
-		    if ((*name == '\\' && name[1] == '/') || (*name == '/')) {
-			Tcl_DStringAppend(headPtr, "/", 1);
-		    } else {
-			Tcl_DStringAppend(headPtr, ".", 1);
-		    }
-		}
-		break;
-	    }
-	}
-	/* Common for all platforms */
-	name = Tcl_DStringValue(headPtr);
-	nameObj = Tcl_NewStringObj(name, Tcl_DStringLength(headPtr));
+            for (p = Tcl_DStringValue(headPtr); *p != '\0'; p++) {
+                if (*p == '\\') {
+                    *p = '/';
+                }
+            }
+            break;
+        }
+        case TCL_PLATFORM_UNIX: {
+            if (Tcl_DStringLength(headPtr) == 0) {
+                if ((*name == '\\' && name[1] == '/') || (*name == '/')) {
+                    Tcl_DStringAppend(headPtr, "/", 1);
+                } else {
+                    Tcl_DStringAppend(headPtr, ".", 1);
+                }
+            }
+            break;
+        }
+        }
+        /* Common for all platforms */
+        name = Tcl_DStringValue(headPtr);
+        nameObj = Tcl_NewStringObj(name, Tcl_DStringLength(headPtr));
 
-	Tcl_IncrRefCount(nameObj);
-	Tcl_FSMatchInDirectory(interp, Tcl_GetObjResult(interp), nameObj,
-			       NULL, types);
-	Tcl_DecrRefCount(nameObj);
-	return TCL_OK;
+        Tcl_IncrRefCount(nameObj);
+        Tcl_FSMatchInDirectory(interp, Tcl_GetObjResult(interp), nameObj, NULL, types);
+        Tcl_DecrRefCount(nameObj);
+        return TCL_OK;
     }
 }
-
 
 /*
  *---------------------------------------------------------------------------
@@ -2587,8 +2524,7 @@ TclDoGlob(Tcl_Interp * interp, char * separators, Tcl_DString * headPtr, char * 
  *---------------------------------------------------------------------------
  */
 
-Tcl_Obj*
-TclFileDirname(Tcl_Interp * interp, Tcl_Obj * pathPtr)
+Tcl_Obj *TclFileDirname(Tcl_Interp *interp, Tcl_Obj *pathPtr)
 {
     int splitElements;
     Tcl_Obj *splitPtr;
@@ -2603,12 +2539,12 @@ TclFileDirname(Tcl_Interp * interp, Tcl_Obj * pathPtr)
      */
     splitPtr = Tcl_FSSplitPath(pathPtr, &splitElements);
     if ((splitElements == 1) && (Tcl_GetString(pathPtr)[0] == '~')) {
-	Tcl_DecrRefCount(splitPtr);
-	splitPtr = Tcl_FSGetNormalizedPath(interp, pathPtr);
-	if (splitPtr == NULL) {
-	    return NULL;
-	}
-	splitPtr = Tcl_FSSplitPath(splitPtr, &splitElements);
+        Tcl_DecrRefCount(splitPtr);
+        splitPtr = Tcl_FSGetNormalizedPath(interp, pathPtr);
+        if (splitPtr == NULL) {
+            return NULL;
+        }
+        splitPtr = Tcl_FSSplitPath(splitPtr, &splitElements);
     }
 
     /*
@@ -2618,13 +2554,11 @@ TclFileDirname(Tcl_Interp * interp, Tcl_Obj * pathPtr)
      */
 
     if (splitElements > 1) {
-	splitResultPtr = Tcl_FSJoinPath(splitPtr, splitElements - 1);
-    } else if (splitElements == 0 ||
-      (Tcl_FSGetPathType(pathPtr) == TCL_PATH_RELATIVE)) {
-	splitResultPtr = Tcl_NewStringObj(
-		((tclPlatform == TCL_PLATFORM_MAC) ? ":" : "."), 1);
+        splitResultPtr = Tcl_FSJoinPath(splitPtr, splitElements - 1);
+    } else if (splitElements == 0 || (Tcl_FSGetPathType(pathPtr) == TCL_PATH_RELATIVE)) {
+        splitResultPtr = Tcl_NewStringObj(((tclPlatform == TCL_PLATFORM_MAC) ? ":" : "."), 1);
     } else {
-	Tcl_ListObjIndex(NULL, splitPtr, 0, &splitResultPtr);
+        Tcl_ListObjIndex(NULL, splitPtr, 0, &splitResultPtr);
     }
     Tcl_IncrRefCount(splitResultPtr);
     Tcl_DecrRefCount(splitPtr);
@@ -2650,7 +2584,7 @@ TclFileDirname(Tcl_Interp * interp, Tcl_Obj * pathPtr)
  *---------------------------------------------------------------------------
  */
 
-Tcl_StatBuf *
-Tcl_AllocStatBuf() {
-    return (Tcl_StatBuf *) ckalloc(sizeof(Tcl_StatBuf));
+Tcl_StatBuf *Tcl_AllocStatBuf()
+{
+    return (Tcl_StatBuf *)ckalloc(sizeof(Tcl_StatBuf));
 }

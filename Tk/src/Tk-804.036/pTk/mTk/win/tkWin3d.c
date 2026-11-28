@@ -26,7 +26,6 @@ typedef struct {
     XColor *dark2ColorPtr;  /* System3dDarkShadow */
 } WinBorder;
 
-
 /*
  *----------------------------------------------------------------------
  *
@@ -43,15 +42,14 @@ typedef struct {
  *----------------------------------------------------------------------
  */
 
-TkBorder *
-TkpGetBorder()
+TkBorder *TkpGetBorder()
 {
-    WinBorder *borderPtr = (WinBorder *) ckalloc(sizeof(WinBorder));
+    WinBorder *borderPtr = (WinBorder *)ckalloc(sizeof(WinBorder));
     borderPtr->light2ColorPtr = NULL;
     borderPtr->dark2ColorPtr = NULL;
-    return (TkBorder *) borderPtr;
+    return (TkBorder *)borderPtr;
 }
-
+
 /*
  *----------------------------------------------------------------------
  *
@@ -69,18 +67,17 @@ TkpGetBorder()
  *----------------------------------------------------------------------
  */
 
-void
-TkpFreeBorder(TkBorder * borderPtr)
+void TkpFreeBorder(TkBorder *borderPtr)
 {
-    WinBorder *winBorderPtr = (WinBorder *) borderPtr;
+    WinBorder *winBorderPtr = (WinBorder *)borderPtr;
     if (winBorderPtr->light2ColorPtr) {
-	Tk_FreeColor(winBorderPtr->light2ColorPtr);
+        Tk_FreeColor(winBorderPtr->light2ColorPtr);
     }
     if (winBorderPtr->dark2ColorPtr) {
-	Tk_FreeColor(winBorderPtr->dark2ColorPtr);
+        Tk_FreeColor(winBorderPtr->dark2ColorPtr);
     }
 }
-
+
 /*
  *--------------------------------------------------------------
  *
@@ -108,22 +105,20 @@ TkpFreeBorder(TkBorder * borderPtr)
  *--------------------------------------------------------------
  */
 
-void
-Tk_3DVerticalBevel(tkwin, drawable, border, x, y, width, height,
-	leftBevel, relief)
-    Tk_Window tkwin;		/* Window for which border was allocated. */
-    Drawable drawable;		/* X window or pixmap in which to draw. */
-    Tk_3DBorder border;		/* Token for border to draw. */
-    int x, y, width, height;	/* Area of vertical bevel. */
-    int leftBevel;		/* Non-zero means this bevel forms the
+void Tk_3DVerticalBevel(tkwin, drawable, border, x, y, width, height, leftBevel,
+                        relief) Tk_Window tkwin; /* Window for which border was allocated. */
+Drawable drawable;                               /* X window or pixmap in which to draw. */
+Tk_3DBorder border;                              /* Token for border to draw. */
+int x, y, width, height;                         /* Area of vertical bevel. */
+int leftBevel;                                   /* Non-zero means this bevel forms the
 				 * left side of the object;  0 means it
 				 * forms the right side. */
-    int relief;			/* Kind of bevel to draw.  For example,
+int relief;                                      /* Kind of bevel to draw.  For example,
 				 * TK_RELIEF_RAISED means interior of
 				 * object should appear higher than
 				 * exterior. */
 {
-    TkBorder *borderPtr = (TkBorder *) border;
+    TkBorder *borderPtr = (TkBorder *)border;
     int left, right;
     Display *display = Tk_Display(tkwin);
     TkWinDCState state;
@@ -131,50 +126,44 @@ Tk_3DVerticalBevel(tkwin, drawable, border, x, y, width, height,
     int half;
 
     if ((borderPtr->lightGC == None) && (relief != TK_RELIEF_FLAT)) {
-	TkpGetShadows(borderPtr, tkwin);
+        TkpGetShadows(borderPtr, tkwin);
     }
 
     switch (relief) {
-	case TK_RELIEF_RAISED:
-	    left = (leftBevel)
-		? borderPtr->lightGC->foreground
-		: borderPtr->darkGC->foreground;
-	    right = (leftBevel)
-		? ((WinBorder *)borderPtr)->light2ColorPtr->pixel
-		: ((WinBorder *)borderPtr)->dark2ColorPtr->pixel;
-	    break;
-	case TK_RELIEF_SUNKEN:
-	    left = (leftBevel)
-		? ((WinBorder *)borderPtr)->dark2ColorPtr->pixel
-		: ((WinBorder *)borderPtr)->light2ColorPtr->pixel;
-	    right = (leftBevel)
-		? borderPtr->darkGC->foreground
-		: borderPtr->lightGC->foreground;
-	    break;
-	case TK_RELIEF_RIDGE:
-	    left = borderPtr->lightGC->foreground;
-	    right = borderPtr->darkGC->foreground;
-	    break;
-	case TK_RELIEF_GROOVE:
-	    left = borderPtr->darkGC->foreground;
-	    right = borderPtr->lightGC->foreground;
-	    break;
-	case TK_RELIEF_FLAT:
-	    left = right = borderPtr->bgGC->foreground;
-	    break;
-	case TK_RELIEF_SOLID:
-	    left = right = RGB(0,0,0);
-	    break;
+    case TK_RELIEF_RAISED:
+        left = (leftBevel) ? borderPtr->lightGC->foreground : borderPtr->darkGC->foreground;
+        right = (leftBevel) ? ((WinBorder *)borderPtr)->light2ColorPtr->pixel
+                            : ((WinBorder *)borderPtr)->dark2ColorPtr->pixel;
+        break;
+    case TK_RELIEF_SUNKEN:
+        left = (leftBevel) ? ((WinBorder *)borderPtr)->dark2ColorPtr->pixel
+                           : ((WinBorder *)borderPtr)->light2ColorPtr->pixel;
+        right = (leftBevel) ? borderPtr->darkGC->foreground : borderPtr->lightGC->foreground;
+        break;
+    case TK_RELIEF_RIDGE:
+        left = borderPtr->lightGC->foreground;
+        right = borderPtr->darkGC->foreground;
+        break;
+    case TK_RELIEF_GROOVE:
+        left = borderPtr->darkGC->foreground;
+        right = borderPtr->lightGC->foreground;
+        break;
+    case TK_RELIEF_FLAT:
+        left = right = borderPtr->bgGC->foreground;
+        break;
+    case TK_RELIEF_SOLID:
+        left = right = RGB(0, 0, 0);
+        break;
     }
-    half = width/2;
+    half = width / 2;
     if (leftBevel && (width & 1)) {
-	half++;
+        half++;
     }
     TkWinFillRect(dc, x, y, half, height, left);
-    TkWinFillRect(dc, x+half, y, width-half, height, right);
+    TkWinFillRect(dc, x + half, y, width - half, height, right);
     TkWinReleaseDrawableDC(drawable, dc, &state);
 }
-
+
 /*
  *--------------------------------------------------------------
  *
@@ -193,15 +182,13 @@ Tk_3DVerticalBevel(tkwin, drawable, border, x, y, width, height,
  *--------------------------------------------------------------
  */
 
-void
-Tk_3DHorizontalBevel(tkwin, drawable, border, x, y, width, height,
-	leftIn, rightIn, topBevel, relief)
-    Tk_Window tkwin;		/* Window for which border was allocated. */
-    Drawable drawable;		/* X window or pixmap in which to draw. */
-    Tk_3DBorder border;		/* Token for border to draw. */
-    int x, y, width, height;	/* Bounding box of area of bevel.  Height
+void Tk_3DHorizontalBevel(tkwin, drawable, border, x, y, width, height, leftIn, rightIn, topBevel,
+                          relief) Tk_Window tkwin; /* Window for which border was allocated. */
+Drawable drawable;                                 /* X window or pixmap in which to draw. */
+Tk_3DBorder border;                                /* Token for border to draw. */
+int x, y, width, height;                           /* Bounding box of area of bevel.  Height
 				 * gives width of border. */
-    int leftIn, rightIn;	/* Describes whether the left and right
+int leftIn, rightIn;                               /* Describes whether the left and right
 				 * edges of the bevel angle in or out as
 				 * they go down.  For example, if "leftIn"
 				 * is true, the left side of the bevel
@@ -211,15 +198,15 @@ Tk_3DHorizontalBevel(tkwin, drawable, border, x, y, width, height,
 				 *	  _________
 				 *	   ________
 				 */
-    int topBevel;		/* Non-zero means this bevel forms the
+int topBevel;                                      /* Non-zero means this bevel forms the
 				 * top side of the object;  0 means it
 				 * forms the bottom side. */
-    int relief;			/* Kind of bevel to draw.  For example,
+int relief;                                        /* Kind of bevel to draw.  For example,
 				 * TK_RELIEF_RAISED means interior of
 				 * object should appear higher than
 				 * exterior. */
 {
-    TkBorder *borderPtr = (TkBorder *) border;
+    TkBorder *borderPtr = (TkBorder *)border;
     Display *display = Tk_Display(tkwin);
     int bottom, halfway, x1, x2, x1Delta, x2Delta;
     TkWinDCState state;
@@ -227,7 +214,7 @@ Tk_3DHorizontalBevel(tkwin, drawable, border, x, y, width, height,
     int topColor, bottomColor;
 
     if ((borderPtr->lightGC == None) && (relief != TK_RELIEF_FLAT)) {
-	TkpGetShadows(borderPtr, tkwin);
+        TkpGetShadows(borderPtr, tkwin);
     }
 
     /*
@@ -236,35 +223,29 @@ Tk_3DHorizontalBevel(tkwin, drawable, border, x, y, width, height,
      */
 
     switch (relief) {
-	case TK_RELIEF_RAISED:
-	    topColor = (topBevel)
-		? borderPtr->lightGC->foreground
-		: borderPtr->darkGC->foreground;
-	    bottomColor = (topBevel)
-		? ((WinBorder *)borderPtr)->light2ColorPtr->pixel
-		: ((WinBorder *)borderPtr)->dark2ColorPtr->pixel;
-	    break;
-	case TK_RELIEF_SUNKEN:
-	    topColor = (topBevel)
-		? ((WinBorder *)borderPtr)->dark2ColorPtr->pixel
-		: ((WinBorder *)borderPtr)->light2ColorPtr->pixel;
-	    bottomColor = (topBevel)
-		? borderPtr->darkGC->foreground
-		: borderPtr->lightGC->foreground;
-	    break;
-	case TK_RELIEF_RIDGE:
-	    topColor = borderPtr->lightGC->foreground;
-	    bottomColor = borderPtr->darkGC->foreground;
-	    break;
-	case TK_RELIEF_GROOVE:
-	    topColor = borderPtr->darkGC->foreground;
-	    bottomColor = borderPtr->lightGC->foreground;
-	    break;
-	case TK_RELIEF_FLAT:
-	    topColor = bottomColor = borderPtr->bgGC->foreground;
-	    break;
-	case TK_RELIEF_SOLID:
-	    topColor = bottomColor = RGB(0,0,0);
+    case TK_RELIEF_RAISED:
+        topColor = (topBevel) ? borderPtr->lightGC->foreground : borderPtr->darkGC->foreground;
+        bottomColor = (topBevel) ? ((WinBorder *)borderPtr)->light2ColorPtr->pixel
+                                 : ((WinBorder *)borderPtr)->dark2ColorPtr->pixel;
+        break;
+    case TK_RELIEF_SUNKEN:
+        topColor = (topBevel) ? ((WinBorder *)borderPtr)->dark2ColorPtr->pixel
+                              : ((WinBorder *)borderPtr)->light2ColorPtr->pixel;
+        bottomColor = (topBevel) ? borderPtr->darkGC->foreground : borderPtr->lightGC->foreground;
+        break;
+    case TK_RELIEF_RIDGE:
+        topColor = borderPtr->lightGC->foreground;
+        bottomColor = borderPtr->darkGC->foreground;
+        break;
+    case TK_RELIEF_GROOVE:
+        topColor = borderPtr->darkGC->foreground;
+        bottomColor = borderPtr->lightGC->foreground;
+        break;
+    case TK_RELIEF_FLAT:
+        topColor = bottomColor = borderPtr->bgGC->foreground;
+        break;
+    case TK_RELIEF_SOLID:
+        topColor = bottomColor = RGB(0, 0, 0);
     }
 
     /*
@@ -272,21 +253,21 @@ Tk_3DHorizontalBevel(tkwin, drawable, border, x, y, width, height,
      */
 
     if (leftIn) {
-	x1 = x+1;
+        x1 = x + 1;
     } else {
-	x1 = x+height-1;
+        x1 = x + height - 1;
     }
-    x2 = x+width;
+    x2 = x + width;
     if (rightIn) {
-	x2--;
+        x2--;
     } else {
-	x2 -= height;
+        x2 -= height;
     }
     x1Delta = (leftIn) ? 1 : -1;
     x2Delta = (rightIn) ? -1 : 1;
-    halfway = y + height/2;
+    halfway = y + height / 2;
     if (topBevel && (height & 1)) {
-	halfway++;
+        halfway++;
     }
     bottom = y + height;
 
@@ -294,23 +275,22 @@ Tk_3DHorizontalBevel(tkwin, drawable, border, x, y, width, height,
      * Draw one line for each y-coordinate covered by the bevel.
      */
 
-    for ( ; y < bottom; y++) {
-	/*
+    for (; y < bottom; y++) {
+        /*
 	 * In some weird cases (such as large border widths for skinny
 	 * rectangles) x1 can be >= x2.  Don't draw the lines
 	 * in these cases.
 	 */
 
-	if (x1 < x2) {
-	    TkWinFillRect(dc, x1, y, x2-x1, 1,
-		(y < halfway) ? topColor : bottomColor);
-	}
-	x1 += x1Delta;
-	x2 += x2Delta;
+        if (x1 < x2) {
+            TkWinFillRect(dc, x1, y, x2 - x1, 1, (y < halfway) ? topColor : bottomColor);
+        }
+        x1 += x1Delta;
+        x2 += x2Delta;
     }
     TkWinReleaseDrawableDC(drawable, dc, &state);
 }
-
+
 /*
  *----------------------------------------------------------------------
  *
@@ -333,8 +313,7 @@ Tk_3DHorizontalBevel(tkwin, drawable, border, x, y, width, height,
  *----------------------------------------------------------------------
  */
 
-void
-TkpGetShadows(TkBorder * borderPtr, Tk_Window tkwin)
+void TkpGetShadows(TkBorder *borderPtr, Tk_Window tkwin)
 {
     XColor lightColor, darkColor;
     int tmp1, tmp2;
@@ -342,39 +321,35 @@ TkpGetShadows(TkBorder * borderPtr, Tk_Window tkwin)
     XGCValues gcValues;
 
     if (borderPtr->lightGC != None) {
-	return;
+        return;
     }
 
     /*
      * Handle the special case of the default system colors.
      */
 
-    if ((TkWinIndexOfColor(borderPtr->bgColorPtr) == COLOR_3DFACE)
-	|| (TkWinIndexOfColor(borderPtr->bgColorPtr) == COLOR_WINDOW)) {
-	borderPtr->darkColorPtr = Tk_GetColor(NULL, tkwin,
-	    Tk_GetUid("SystemButtonShadow"));
-	gcValues.foreground = borderPtr->darkColorPtr->pixel;
-	borderPtr->darkGC = Tk_GetGC(tkwin, GCForeground, &gcValues);
-	borderPtr->lightColorPtr = Tk_GetColor(NULL, tkwin,
-	    Tk_GetUid("SystemButtonHighlight"));
-	gcValues.foreground = borderPtr->lightColorPtr->pixel;
-	borderPtr->lightGC = Tk_GetGC(tkwin, GCForeground, &gcValues);
-	((WinBorder*)borderPtr)->dark2ColorPtr = Tk_GetColor(NULL, tkwin,
-		Tk_GetUid("System3dDarkShadow"));
-	((WinBorder*)borderPtr)->light2ColorPtr = Tk_GetColor(NULL, tkwin,
-		Tk_GetUid("System3dLight"));
-	return;
+    if ((TkWinIndexOfColor(borderPtr->bgColorPtr) == COLOR_3DFACE) ||
+        (TkWinIndexOfColor(borderPtr->bgColorPtr) == COLOR_WINDOW)) {
+        borderPtr->darkColorPtr = Tk_GetColor(NULL, tkwin, Tk_GetUid("SystemButtonShadow"));
+        gcValues.foreground = borderPtr->darkColorPtr->pixel;
+        borderPtr->darkGC = Tk_GetGC(tkwin, GCForeground, &gcValues);
+        borderPtr->lightColorPtr = Tk_GetColor(NULL, tkwin, Tk_GetUid("SystemButtonHighlight"));
+        gcValues.foreground = borderPtr->lightColorPtr->pixel;
+        borderPtr->lightGC = Tk_GetGC(tkwin, GCForeground, &gcValues);
+        ((WinBorder *)borderPtr)->dark2ColorPtr =
+            Tk_GetColor(NULL, tkwin, Tk_GetUid("System3dDarkShadow"));
+        ((WinBorder *)borderPtr)->light2ColorPtr =
+            Tk_GetColor(NULL, tkwin, Tk_GetUid("System3dLight"));
+        return;
     } else {
-	darkColor.red = 0;
-	darkColor.green = 0;
-	darkColor.blue = 0;
-	((WinBorder*)borderPtr)->dark2ColorPtr = Tk_GetColorByValue(tkwin,
-	    &darkColor);
-	lightColor = *(borderPtr->bgColorPtr);
-	((WinBorder*)borderPtr)->light2ColorPtr = Tk_GetColorByValue(tkwin, 
-	    &lightColor);
+        darkColor.red = 0;
+        darkColor.green = 0;
+        darkColor.blue = 0;
+        ((WinBorder *)borderPtr)->dark2ColorPtr = Tk_GetColorByValue(tkwin, &darkColor);
+        lightColor = *(borderPtr->bgColorPtr);
+        ((WinBorder *)borderPtr)->light2ColorPtr = Tk_GetColorByValue(tkwin, &lightColor);
     }
-    
+
     /*
      * First, handle the case of a color display with lots of colors.
      * The shadow colors get computed using whichever formula results
@@ -386,7 +361,7 @@ TkpGetShadows(TkBorder * borderPtr, Tk_Window tkwin)
      */
 
     if (Tk_Depth(tkwin) >= 6) {
-	/*
+        /*
 	 * This is a color display with lots of colors.  For the dark
 	 * shadow, cut 40% from each of the background color components.
 	 * But if the background is already very dark, make the
@@ -405,97 +380,96 @@ TkpGetShadows(TkBorder * borderPtr, Tk_Window tkwin)
 	 * overflow.
 	 */
 
-	/*
+        /*
 	 * Compute the dark shadow color
 	 */
 
-	r = (int) borderPtr->bgColorPtr->red;
-	g = (int) borderPtr->bgColorPtr->green;
-	b = (int) borderPtr->bgColorPtr->blue;
+        r = (int)borderPtr->bgColorPtr->red;
+        g = (int)borderPtr->bgColorPtr->green;
+        b = (int)borderPtr->bgColorPtr->blue;
 
-	if (r*0.5*r + g*1.0*g + b*0.28*b < MAX_INTENSITY*0.05*MAX_INTENSITY) {
-	    darkColor.red = (MAX_INTENSITY + 3*r)/4;
-	    darkColor.green = (MAX_INTENSITY + 3*g)/4;
-	    darkColor.blue = (MAX_INTENSITY + 3*b)/4;
-	} else {
-	    darkColor.red = (60 * r)/100;
-	    darkColor.green = (60 * g)/100;
-	    darkColor.blue = (60 * b)/100;
-	}
+        if (r * 0.5 * r + g * 1.0 * g + b * 0.28 * b < MAX_INTENSITY * 0.05 * MAX_INTENSITY) {
+            darkColor.red = (MAX_INTENSITY + 3 * r) / 4;
+            darkColor.green = (MAX_INTENSITY + 3 * g) / 4;
+            darkColor.blue = (MAX_INTENSITY + 3 * b) / 4;
+        } else {
+            darkColor.red = (60 * r) / 100;
+            darkColor.green = (60 * g) / 100;
+            darkColor.blue = (60 * b) / 100;
+        }
 
-	/*
+        /*
 	 * Allocate the dark shadow color and its GC
 	 */
 
-	borderPtr->darkColorPtr = Tk_GetColorByValue(tkwin, &darkColor);
-	gcValues.foreground = borderPtr->darkColorPtr->pixel;
-	borderPtr->darkGC = Tk_GetGC(tkwin, GCForeground, &gcValues);
+        borderPtr->darkColorPtr = Tk_GetColorByValue(tkwin, &darkColor);
+        gcValues.foreground = borderPtr->darkColorPtr->pixel;
+        borderPtr->darkGC = Tk_GetGC(tkwin, GCForeground, &gcValues);
 
-	/*
+        /*
 	 * Compute the light shadow color
 	 */
 
-	if (g > MAX_INTENSITY*0.95) {
-	    lightColor.red = (90 * r)/100;
-	    lightColor.green = (90 * g)/100;
-	    lightColor.blue = (90 * b)/100;
-	} else {
-	    tmp1 = (14 * r)/10;
-	    if (tmp1 > MAX_INTENSITY) {
-		tmp1 = MAX_INTENSITY;
-	    }
-	    tmp2 = (MAX_INTENSITY + r)/2;
-	    lightColor.red = (tmp1 > tmp2) ? tmp1 : tmp2;
-	    tmp1 = (14 * g)/10;
-	    if (tmp1 > MAX_INTENSITY) {
-		tmp1 = MAX_INTENSITY;
-	    }
-	    tmp2 = (MAX_INTENSITY + g)/2;
-	    lightColor.green = (tmp1 > tmp2) ? tmp1 : tmp2;
-	    tmp1 = (14 * b)/10;
-	    if (tmp1 > MAX_INTENSITY) {
-		tmp1 = MAX_INTENSITY;
-	    }
-	    tmp2 = (MAX_INTENSITY + b)/2;
-	    lightColor.blue = (tmp1 > tmp2) ? tmp1 : tmp2;
-	}
-	
-       /*
+        if (g > MAX_INTENSITY * 0.95) {
+            lightColor.red = (90 * r) / 100;
+            lightColor.green = (90 * g) / 100;
+            lightColor.blue = (90 * b) / 100;
+        } else {
+            tmp1 = (14 * r) / 10;
+            if (tmp1 > MAX_INTENSITY) {
+                tmp1 = MAX_INTENSITY;
+            }
+            tmp2 = (MAX_INTENSITY + r) / 2;
+            lightColor.red = (tmp1 > tmp2) ? tmp1 : tmp2;
+            tmp1 = (14 * g) / 10;
+            if (tmp1 > MAX_INTENSITY) {
+                tmp1 = MAX_INTENSITY;
+            }
+            tmp2 = (MAX_INTENSITY + g) / 2;
+            lightColor.green = (tmp1 > tmp2) ? tmp1 : tmp2;
+            tmp1 = (14 * b) / 10;
+            if (tmp1 > MAX_INTENSITY) {
+                tmp1 = MAX_INTENSITY;
+            }
+            tmp2 = (MAX_INTENSITY + b) / 2;
+            lightColor.blue = (tmp1 > tmp2) ? tmp1 : tmp2;
+        }
+
+        /*
         * Allocate the light shadow color and its GC
         */
 
-	borderPtr->lightColorPtr = Tk_GetColorByValue(tkwin, &lightColor);
-	gcValues.foreground = borderPtr->lightColorPtr->pixel;
-	borderPtr->lightGC = Tk_GetGC(tkwin, GCForeground, &gcValues);
-	return;
+        borderPtr->lightColorPtr = Tk_GetColorByValue(tkwin, &lightColor);
+        gcValues.foreground = borderPtr->lightColorPtr->pixel;
+        borderPtr->lightGC = Tk_GetGC(tkwin, GCForeground, &gcValues);
+        return;
     }
 
     if (borderPtr->shadow == None) {
-	borderPtr->shadow = Tk_GetBitmap((Tcl_Interp *) NULL, tkwin,
-		Tk_GetUid("gray50"));
-	if (borderPtr->shadow == None) {
-	    panic("TkpGetShadows couldn't allocate bitmap for border");
-	}
+        borderPtr->shadow = Tk_GetBitmap((Tcl_Interp *)NULL, tkwin, Tk_GetUid("gray50"));
+        if (borderPtr->shadow == None) {
+            panic("TkpGetShadows couldn't allocate bitmap for border");
+        }
     }
     if (borderPtr->visual->map_entries > 2) {
-	/*
+        /*
 	 * This isn't a monochrome display, but the colormap either
 	 * ran out of entries or didn't have very many to begin with.
 	 * Generate the light shadows with a white stipple and the
 	 * dark shadows with a black stipple.
 	 */
 
-	gcValues.foreground = borderPtr->bgColorPtr->pixel;
-	gcValues.background = BlackPixelOfScreen(borderPtr->screen);
-	gcValues.stipple = borderPtr->shadow;
-	gcValues.fill_style = FillOpaqueStippled;
-	borderPtr->darkGC = Tk_GetGC(tkwin,
-		GCForeground|GCBackground|GCStipple|GCFillStyle, &gcValues);
-	gcValues.foreground = WhitePixelOfScreen(borderPtr->screen);
-	gcValues.background = borderPtr->bgColorPtr->pixel;
-	borderPtr->lightGC = Tk_GetGC(tkwin,
-		GCForeground|GCBackground|GCStipple|GCFillStyle, &gcValues);
-	return;
+        gcValues.foreground = borderPtr->bgColorPtr->pixel;
+        gcValues.background = BlackPixelOfScreen(borderPtr->screen);
+        gcValues.stipple = borderPtr->shadow;
+        gcValues.fill_style = FillOpaqueStippled;
+        borderPtr->darkGC =
+            Tk_GetGC(tkwin, GCForeground | GCBackground | GCStipple | GCFillStyle, &gcValues);
+        gcValues.foreground = WhitePixelOfScreen(borderPtr->screen);
+        gcValues.background = borderPtr->bgColorPtr->pixel;
+        borderPtr->lightGC =
+            Tk_GetGC(tkwin, GCForeground | GCBackground | GCStipple | GCFillStyle, &gcValues);
+        return;
     }
 
     /*
@@ -508,18 +482,17 @@ TkpGetShadows(TkBorder * borderPtr, Tk_Window tkwin)
     gcValues.background = BlackPixelOfScreen(borderPtr->screen);
     gcValues.stipple = borderPtr->shadow;
     gcValues.fill_style = FillOpaqueStippled;
-    borderPtr->lightGC = Tk_GetGC(tkwin,
-	    GCForeground|GCBackground|GCStipple|GCFillStyle, &gcValues);
-    if (borderPtr->bgColorPtr->pixel
-	    == WhitePixelOfScreen(borderPtr->screen)) {
-	gcValues.foreground = BlackPixelOfScreen(borderPtr->screen);
-	borderPtr->darkGC = Tk_GetGC(tkwin, GCForeground, &gcValues);
+    borderPtr->lightGC =
+        Tk_GetGC(tkwin, GCForeground | GCBackground | GCStipple | GCFillStyle, &gcValues);
+    if (borderPtr->bgColorPtr->pixel == WhitePixelOfScreen(borderPtr->screen)) {
+        gcValues.foreground = BlackPixelOfScreen(borderPtr->screen);
+        borderPtr->darkGC = Tk_GetGC(tkwin, GCForeground, &gcValues);
     } else {
-	borderPtr->darkGC = borderPtr->lightGC;
-	borderPtr->lightGC = Tk_GetGC(tkwin, GCForeground, &gcValues);
+        borderPtr->darkGC = borderPtr->lightGC;
+        borderPtr->lightGC = Tk_GetGC(tkwin, GCForeground, &gcValues);
     }
 }
-
+
 /*
  *----------------------------------------------------------------------
  *
@@ -540,28 +513,28 @@ TkpGetShadows(TkBorder * borderPtr, Tk_Window tkwin)
 COLORREF
 TkWinGetBorderPixels(Tk_Window tkwin, Tk_3DBorder border, int which)
 {
-    WinBorder *borderPtr = (WinBorder *) border;
-    
+    WinBorder *borderPtr = (WinBorder *)border;
+
     if (borderPtr->info.lightGC == None) {
-	TkpGetShadows(&borderPtr->info, tkwin);
+        TkpGetShadows(&borderPtr->info, tkwin);
     }
     switch (which) {
-	case TK_3D_FLAT_GC:
-	    return borderPtr->info.bgColorPtr->pixel;
-	case TK_3D_LIGHT_GC:
-	    if (borderPtr->info.lightColorPtr == NULL) {
-		return WhitePixelOfScreen(borderPtr->info.screen);
-	    }
-	    return borderPtr->info.lightColorPtr->pixel;
-	case TK_3D_DARK_GC:
-	    if (borderPtr->info.darkColorPtr == NULL) {
-		return BlackPixelOfScreen(borderPtr->info.screen);
-	    }
-	    return borderPtr->info.darkColorPtr->pixel;
-	case TK_3D_LIGHT2:
-	    return borderPtr->light2ColorPtr->pixel;
-	case TK_3D_DARK2:
-	    return borderPtr->dark2ColorPtr->pixel;
+    case TK_3D_FLAT_GC:
+        return borderPtr->info.bgColorPtr->pixel;
+    case TK_3D_LIGHT_GC:
+        if (borderPtr->info.lightColorPtr == NULL) {
+            return WhitePixelOfScreen(borderPtr->info.screen);
+        }
+        return borderPtr->info.lightColorPtr->pixel;
+    case TK_3D_DARK_GC:
+        if (borderPtr->info.darkColorPtr == NULL) {
+            return BlackPixelOfScreen(borderPtr->info.screen);
+        }
+        return borderPtr->info.darkColorPtr->pixel;
+    case TK_3D_LIGHT2:
+        return borderPtr->light2ColorPtr->pixel;
+    case TK_3D_DARK2:
+        return borderPtr->dark2ColorPtr->pixel;
     }
     return 0;
 }

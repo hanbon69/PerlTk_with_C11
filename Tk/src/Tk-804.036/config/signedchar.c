@@ -1,5 +1,5 @@
 main()
 {
- signed char x = 'a';
- return (x - 'a');
+    signed char x = 'a';
+    return (x - 'a');
 }

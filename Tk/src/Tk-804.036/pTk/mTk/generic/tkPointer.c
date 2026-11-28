@@ -36,22 +36,20 @@
  * plus masks that select individual buttons' bits:
  */
 
-#define ALL_BUTTONS \
-	(Button1Mask|Button2Mask|Button3Mask|Button4Mask|Button5Mask)
-static unsigned int buttonMasks[] = {
-    Button1Mask, Button2Mask, Button3Mask, Button4Mask, Button5Mask
-};
-#define ButtonMask(b) (buttonMasks[(b)-Button1])
+#define ALL_BUTTONS (Button1Mask | Button2Mask | Button3Mask | Button4Mask | Button5Mask)
+static unsigned int buttonMasks[] = { Button1Mask, Button2Mask, Button3Mask, Button4Mask,
+                                      Button5Mask };
+#define ButtonMask(b) (buttonMasks[(b) - Button1])
 
 typedef struct ThreadSpecificData {
-    TkWindow *grabWinPtr;	        /* Window that defines the top of the
+    TkWindow *grabWinPtr;     /* Window that defines the top of the
 					 * grab tree in a global grab. */
-    int lastState;		        /* Last known state flags. */
-    XPoint lastPos;	                /* Last reported mouse position. */
-    TkWindow *lastWinPtr;	        /* Last reported mouse window. */
-    TkWindow *restrictWinPtr;    	/* Window to which all mouse events
+    int lastState;            /* Last known state flags. */
+    XPoint lastPos;           /* Last reported mouse position. */
+    TkWindow *lastWinPtr;     /* Last reported mouse window. */
+    TkWindow *restrictWinPtr; /* Window to which all mouse events
 					 * will be reported. */
-    TkWindow *cursorWinPtr;	        /* Window that is currently
+    TkWindow *cursorWinPtr;   /* Window that is currently
 					 * controlling the global cursor. */
 } ThreadSpecificData;
 static Tcl_ThreadDataKey dataKey;
@@ -60,12 +58,10 @@ static Tcl_ThreadDataKey dataKey;
  * Forward declarations of procedures used in this file.
  */
 
-static int		GenerateEnterLeave _ANSI_ARGS_((TkWindow *winPtr,
-			    int x, int y, int state));
-static void		InitializeEvent _ANSI_ARGS_((XEvent* eventPtr,
-			    TkWindow *winPtr, int type, int x, int y,
-			    int state, int detail));
-static void		UpdateCursor _ANSI_ARGS_((TkWindow *winPtr));
+static int GenerateEnterLeave _ANSI_ARGS_((TkWindow * winPtr, int x, int y, int state));
+static void InitializeEvent _ANSI_ARGS_((XEvent * eventPtr, TkWindow *winPtr, int type, int x,
+                                         int y, int state, int detail));
+static void UpdateCursor _ANSI_ARGS_((TkWindow * winPtr));
 
 /*
  *----------------------------------------------------------------------
@@ -83,8 +79,8 @@ static void		UpdateCursor _ANSI_ARGS_((TkWindow *winPtr));
  *----------------------------------------------------------------------
  */
 
-static void
-InitializeEvent(XEvent* eventPtr, TkWindow * winPtr, int type, int x, int y, int state, int detail)
+static void InitializeEvent(XEvent *eventPtr, TkWindow *winPtr, int type, int x, int y, int state,
+                            int detail)
 {
     eventPtr->type = type;
     eventPtr->xany.serial = LastKnownRequestProcessed(winPtr->display);
@@ -97,22 +93,22 @@ InitializeEvent(XEvent* eventPtr, TkWindow * winPtr, int type, int x, int y, int
     eventPtr->xcrossing.y_root = y;
 
     switch (type) {
-	case EnterNotify:
-	case LeaveNotify:
-	    eventPtr->xcrossing.mode = NotifyNormal;
-	    eventPtr->xcrossing.state = state;
-	    eventPtr->xcrossing.detail = detail;
-	    eventPtr->xcrossing.focus = False;
-	    break;
-	case MotionNotify:
-	    eventPtr->xmotion.state = state;
-	    eventPtr->xmotion.is_hint = detail;
-	    break;
-	case ButtonPress:
-	case ButtonRelease:
-	    eventPtr->xbutton.state = state;
-	    eventPtr->xbutton.button = detail;
-	    break;
+    case EnterNotify:
+    case LeaveNotify:
+        eventPtr->xcrossing.mode = NotifyNormal;
+        eventPtr->xcrossing.state = state;
+        eventPtr->xcrossing.detail = detail;
+        eventPtr->xcrossing.focus = False;
+        break;
+    case MotionNotify:
+        eventPtr->xmotion.state = state;
+        eventPtr->xmotion.is_hint = detail;
+        break;
+    case ButtonPress:
+    case ButtonRelease:
+        eventPtr->xbutton.state = state;
+        eventPtr->xbutton.button = detail;
+        break;
     }
     TkChangeEventWindow(eventPtr, winPtr);
 }
@@ -134,74 +130,68 @@ InitializeEvent(XEvent* eventPtr, TkWindow * winPtr, int type, int x, int y, int
  *----------------------------------------------------------------------
  */
 
-static int
-GenerateEnterLeave(TkWindow * winPtr, int x, int y, int state)
+static int GenerateEnterLeave(TkWindow *winPtr, int x, int y, int state)
 {
-    int crossed = 0;		/* 1 if mouse crossed a window boundary */
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-            Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    int crossed = 0; /* 1 if mouse crossed a window boundary */
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
     TkWindow *restrictWinPtr = tsdPtr->restrictWinPtr;
     TkWindow *lastWinPtr = tsdPtr->lastWinPtr;
 
     if (winPtr != tsdPtr->lastWinPtr) {
-	if (restrictWinPtr) {
-	    int newPos, oldPos;
+        if (restrictWinPtr) {
+            int newPos, oldPos;
 
-	    newPos = TkPositionInTree(winPtr, restrictWinPtr);
-	    oldPos = TkPositionInTree(lastWinPtr, restrictWinPtr);
+            newPos = TkPositionInTree(winPtr, restrictWinPtr);
+            oldPos = TkPositionInTree(lastWinPtr, restrictWinPtr);
 
-	    /*
+            /*
 	     * Check if the mouse crossed into or out of the restrict
 	     * window.  If so, we need to generate an Enter or Leave event.
 	     */
 
-	    if ((newPos != oldPos) && ((newPos == TK_GRAB_IN_TREE)
-		    || (oldPos == TK_GRAB_IN_TREE))) {
-		XEvent event;
-		int type, detail;
+            if ((newPos != oldPos) &&
+                ((newPos == TK_GRAB_IN_TREE) || (oldPos == TK_GRAB_IN_TREE))) {
+                XEvent event;
+                int type, detail;
 
-		if (newPos == TK_GRAB_IN_TREE) {
-		    type = EnterNotify;
-		} else {
-		    type = LeaveNotify;
-		}
-		if ((oldPos == TK_GRAB_ANCESTOR)
-			|| (newPos == TK_GRAB_ANCESTOR)) {
-		    detail = NotifyAncestor;
-		} else {
-		    detail = NotifyVirtual;
-		}
-		InitializeEvent(&event, restrictWinPtr, type, x, y,
-			state, detail);
-		Tk_QueueWindowEvent(&event, TCL_QUEUE_TAIL);
-	    }
+                if (newPos == TK_GRAB_IN_TREE) {
+                    type = EnterNotify;
+                } else {
+                    type = LeaveNotify;
+                }
+                if ((oldPos == TK_GRAB_ANCESTOR) || (newPos == TK_GRAB_ANCESTOR)) {
+                    detail = NotifyAncestor;
+                } else {
+                    detail = NotifyVirtual;
+                }
+                InitializeEvent(&event, restrictWinPtr, type, x, y, state, detail);
+                Tk_QueueWindowEvent(&event, TCL_QUEUE_TAIL);
+            }
 
-	} else {
-	    TkWindow *targetPtr;
+        } else {
+            TkWindow *targetPtr;
 
-	    if ((lastWinPtr == NULL)
-		|| (lastWinPtr->window == None)) {
-		targetPtr = winPtr;
-	    } else {
-		targetPtr = lastWinPtr;
-	    }
+            if ((lastWinPtr == NULL) || (lastWinPtr->window == None)) {
+                targetPtr = winPtr;
+            } else {
+                targetPtr = lastWinPtr;
+            }
 
-	    if (targetPtr && (targetPtr->window != None)) {
-		XEvent event;
+            if (targetPtr && (targetPtr->window != None)) {
+                XEvent event;
 
-		/*
+                /*
 		 * Generate appropriate Enter/Leave events.
 		 */
 
-		InitializeEvent(&event, targetPtr, LeaveNotify, x, y, state,
-			NotifyNormal);
+                InitializeEvent(&event, targetPtr, LeaveNotify, x, y, state, NotifyNormal);
 
-		TkInOutEvents(&event, lastWinPtr, winPtr, LeaveNotify,
-			EnterNotify, TCL_QUEUE_TAIL);
-		crossed = 1;
-	    }
-	}
-	tsdPtr->lastWinPtr = winPtr;
+                TkInOutEvents(&event, lastWinPtr, winPtr, LeaveNotify, EnterNotify, TCL_QUEUE_TAIL);
+                crossed = 1;
+            }
+        }
+        tsdPtr->lastWinPtr = winPtr;
     }
 
     return crossed;
@@ -224,11 +214,10 @@ GenerateEnterLeave(TkWindow * winPtr, int x, int y, int state)
  *----------------------------------------------------------------------
  */
 
-void
-Tk_UpdatePointer(Tk_Window tkwin, int x, int y, int state)
+void Tk_UpdatePointer(Tk_Window tkwin, int x, int y, int state)
 {
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-            Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
     TkWindow *winPtr = (TkWindow *)tkwin;
     TkWindow *targetWinPtr;
     XPoint pos;
@@ -244,8 +233,7 @@ Tk_UpdatePointer(Tk_Window tkwin, int x, int y, int state)
      * state since we haven't generated the button events yet.
      */
 
-    tsdPtr->lastState = (state & ~ALL_BUTTONS) | (tsdPtr->lastState
-	    & ALL_BUTTONS);
+    tsdPtr->lastState = (state & ~ALL_BUTTONS) | (tsdPtr->lastState & ALL_BUTTONS);
 
     /*
      * Generate Enter/Leave events.  If the pointer has crossed window
@@ -254,7 +242,7 @@ Tk_UpdatePointer(Tk_Window tkwin, int x, int y, int state)
      */
 
     if (GenerateEnterLeave(winPtr, x, y, tsdPtr->lastState)) {
-	tsdPtr->lastPos = pos;
+        tsdPtr->lastPos = pos;
     }
 
     /*
@@ -263,111 +251,107 @@ Tk_UpdatePointer(Tk_Window tkwin, int x, int y, int state)
      */
 
     for (b = Button1; b <= Button3; b++) {
-	mask = ButtonMask(b);
-	if (changes & mask) {
-	    if (state & mask) {
-		type = ButtonPress;
+        mask = ButtonMask(b);
+        if (changes & mask) {
+            if (state & mask) {
+                type = ButtonPress;
 
-	        /*
+                /*
 		 * ButtonPress - Set restrict window if we aren't grabbed, or
 		 * if this is the first button down.
 		 */
 
-		if (!tsdPtr->restrictWinPtr) {
-		    if (!tsdPtr->grabWinPtr) {
-
-			/*
+                if (!tsdPtr->restrictWinPtr) {
+                    if (!tsdPtr->grabWinPtr) {
+                        /*
 			 * Mouse is not grabbed, so set a button grab.
 			 */
 
-			tsdPtr->restrictWinPtr = winPtr;
-			TkpSetCapture(tsdPtr->restrictWinPtr);
+                        tsdPtr->restrictWinPtr = winPtr;
+                        TkpSetCapture(tsdPtr->restrictWinPtr);
 
-		    } else if ((tsdPtr->lastState & ALL_BUTTONS) == 0) {
-
-			/*
+                    } else if ((tsdPtr->lastState & ALL_BUTTONS) == 0) {
+                        /*
 			 * Mouse is in a non-button grab, so ensure
 			 * the button grab is inside the grab tree.
 			 */
 
-			if (TkPositionInTree(winPtr, tsdPtr->grabWinPtr)
-				== TK_GRAB_IN_TREE) {
-			    tsdPtr->restrictWinPtr = winPtr;
-			} else {
-			    tsdPtr->restrictWinPtr = tsdPtr->grabWinPtr;
-			}
-			TkpSetCapture(tsdPtr->restrictWinPtr);
-		    }
-		}
+                        if (TkPositionInTree(winPtr, tsdPtr->grabWinPtr) == TK_GRAB_IN_TREE) {
+                            tsdPtr->restrictWinPtr = winPtr;
+                        } else {
+                            tsdPtr->restrictWinPtr = tsdPtr->grabWinPtr;
+                        }
+                        TkpSetCapture(tsdPtr->restrictWinPtr);
+                    }
+                }
 
-	    } else {
-		type = ButtonRelease;
+            } else {
+                type = ButtonRelease;
 
-	        /*
+                /*
 		 * ButtonRelease - Release the mouse capture and clear the
 		 * restrict window when the last button is released and we
 		 * aren't in a global grab.
 		 */
 
-		if ((tsdPtr->lastState & ALL_BUTTONS) == mask) {
-		    if (!tsdPtr->grabWinPtr) {
-			TkpSetCapture(NULL);
-		    }
-		}
+                if ((tsdPtr->lastState & ALL_BUTTONS) == mask) {
+                    if (!tsdPtr->grabWinPtr) {
+                        TkpSetCapture(NULL);
+                    }
+                }
 
-		/*
+                /*
 		 * If we are releasing a restrict window, then we need
 		 * to send the button event followed by mouse motion from
 		 * the restrict window to the current mouse position.
 		 */
 
-		if (tsdPtr->restrictWinPtr) {
-		    InitializeEvent(&event, tsdPtr->restrictWinPtr, type, x, y,
-			    tsdPtr->lastState, b);
-		    Tk_QueueWindowEvent(&event, TCL_QUEUE_TAIL);
-		    tsdPtr->lastState &= ~mask;
-		    tsdPtr->lastWinPtr = tsdPtr->restrictWinPtr;
-		    tsdPtr->restrictWinPtr = NULL;
+                if (tsdPtr->restrictWinPtr) {
+                    InitializeEvent(&event, tsdPtr->restrictWinPtr, type, x, y, tsdPtr->lastState,
+                                    b);
+                    Tk_QueueWindowEvent(&event, TCL_QUEUE_TAIL);
+                    tsdPtr->lastState &= ~mask;
+                    tsdPtr->lastWinPtr = tsdPtr->restrictWinPtr;
+                    tsdPtr->restrictWinPtr = NULL;
 
-		    GenerateEnterLeave(winPtr, x, y, tsdPtr->lastState);
-		    tsdPtr->lastPos = pos;
-		    continue;
-		}
-	    }
+                    GenerateEnterLeave(winPtr, x, y, tsdPtr->lastState);
+                    tsdPtr->lastPos = pos;
+                    continue;
+                }
+            }
 
-	    /*
+            /*
 	     * If a restrict window is set, make sure the pointer event
 	     * is reported relative to that window.  Otherwise, if a
 	     * global grab is in effect then events outside of windows
 	     * managed by Tk should be reported to the grab window.
 	     */
 
-	    if (tsdPtr->restrictWinPtr) {
-		targetWinPtr = tsdPtr->restrictWinPtr;
-	    } else if (tsdPtr->grabWinPtr && !winPtr) {
-		targetWinPtr = tsdPtr->grabWinPtr;
-	    } else {
-		targetWinPtr = winPtr;
-	    }
+            if (tsdPtr->restrictWinPtr) {
+                targetWinPtr = tsdPtr->restrictWinPtr;
+            } else if (tsdPtr->grabWinPtr && !winPtr) {
+                targetWinPtr = tsdPtr->grabWinPtr;
+            } else {
+                targetWinPtr = winPtr;
+            }
 
-	    /*
+            /*
 	     * If we still have a target window, send the event.
 	     */
 
-	    if (winPtr != NULL) {
-		InitializeEvent(&event, targetWinPtr, type, x, y,
-			tsdPtr->lastState, b);
-		Tk_QueueWindowEvent(&event, TCL_QUEUE_TAIL);
-	    }
+            if (winPtr != NULL) {
+                InitializeEvent(&event, targetWinPtr, type, x, y, tsdPtr->lastState, b);
+                Tk_QueueWindowEvent(&event, TCL_QUEUE_TAIL);
+            }
 
-	    /*
+            /*
 	     * Update the state for the next iteration.
 	     */
 
-	    tsdPtr->lastState = (type == ButtonPress)
-		? (tsdPtr->lastState | mask) : (tsdPtr->lastState & ~mask);
-	    tsdPtr->lastPos = pos;
-	}
+            tsdPtr->lastState =
+                (type == ButtonPress) ? (tsdPtr->lastState | mask) : (tsdPtr->lastState & ~mask);
+            tsdPtr->lastPos = pos;
+        }
     }
 
     /*
@@ -375,12 +359,13 @@ Tk_UpdatePointer(Tk_Window tkwin, int x, int y, int state)
      */
 
     if (tsdPtr->restrictWinPtr) {
-	targetWinPtr = tsdPtr->restrictWinPtr;
+        targetWinPtr = tsdPtr->restrictWinPtr;
     } else if (tsdPtr->grabWinPtr) {
-	targetWinPtr = (TkPositionInTree(winPtr, tsdPtr->grabWinPtr)
-		== TK_GRAB_IN_TREE) ? winPtr : tsdPtr->grabWinPtr;
+        targetWinPtr = (TkPositionInTree(winPtr, tsdPtr->grabWinPtr) == TK_GRAB_IN_TREE)
+                           ? winPtr
+                           : tsdPtr->grabWinPtr;
     } else {
-	targetWinPtr = winPtr;
+        targetWinPtr = winPtr;
     }
     UpdateCursor(targetWinPtr);
 
@@ -390,18 +375,18 @@ Tk_UpdatePointer(Tk_Window tkwin, int x, int y, int state)
      */
 
     if (tsdPtr->lastPos.x != pos.x || tsdPtr->lastPos.y != pos.y) {
-	if (tsdPtr->restrictWinPtr) {
-	    targetWinPtr = tsdPtr->restrictWinPtr;
-	} else if (tsdPtr->grabWinPtr && !winPtr) {
-	    targetWinPtr = tsdPtr->grabWinPtr;
-	}
+        if (tsdPtr->restrictWinPtr) {
+            targetWinPtr = tsdPtr->restrictWinPtr;
+        } else if (tsdPtr->grabWinPtr && !winPtr) {
+            targetWinPtr = tsdPtr->grabWinPtr;
+        }
 
-	if (targetWinPtr != NULL) {
-	    InitializeEvent(&event, targetWinPtr, MotionNotify, x, y,
-		    tsdPtr->lastState, NotifyNormal);
-	    Tk_QueueWindowEvent(&event, TCL_QUEUE_TAIL);
-	}
-	tsdPtr->lastPos = pos;
+        if (targetWinPtr != NULL) {
+            InitializeEvent(&event, targetWinPtr, MotionNotify, x, y, tsdPtr->lastState,
+                            NotifyNormal);
+            Tk_QueueWindowEvent(&event, TCL_QUEUE_TAIL);
+        }
+        tsdPtr->lastPos = pos;
     }
 }
 
@@ -424,29 +409,27 @@ Tk_UpdatePointer(Tk_Window tkwin, int x, int y, int state)
  *----------------------------------------------------------------------
  */
 
-int
-XGrabPointer(display, grab_window, owner_events, event_mask, pointer_mode,
-	keyboard_mode, confine_to, cursor, time)
-    Display* display;
-    Window grab_window;
-    Bool owner_events;
-    unsigned int event_mask;
-    int pointer_mode;
-    int keyboard_mode;
-    Window confine_to;
-    Cursor cursor;
-    Time time;
+int XGrabPointer(display, grab_window, owner_events, event_mask, pointer_mode, keyboard_mode,
+                 confine_to, cursor, time)
+Display *display;
+Window grab_window;
+Bool owner_events;
+unsigned int event_mask;
+int pointer_mode;
+int keyboard_mode;
+Window confine_to;
+Cursor cursor;
+Time time;
 {
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-            Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
 
     display->request++;
-    tsdPtr->grabWinPtr = (TkWindow *) Tk_IdToWindow(display, grab_window);
+    tsdPtr->grabWinPtr = (TkWindow *)Tk_IdToWindow(display, grab_window);
     tsdPtr->restrictWinPtr = NULL;
     TkpSetCapture(tsdPtr->grabWinPtr);
-    if (TkPositionInTree(tsdPtr->lastWinPtr, tsdPtr->grabWinPtr)
-            != TK_GRAB_IN_TREE) {
-	UpdateCursor(tsdPtr->grabWinPtr);
+    if (TkPositionInTree(tsdPtr->lastWinPtr, tsdPtr->grabWinPtr) != TK_GRAB_IN_TREE) {
+        UpdateCursor(tsdPtr->grabWinPtr);
     }
     return GrabSuccess;
 }
@@ -467,11 +450,10 @@ XGrabPointer(display, grab_window, owner_events, event_mask, pointer_mode,
  *----------------------------------------------------------------------
  */
 
-void
-XUngrabPointer(Display* display, Time time)
+void XUngrabPointer(Display *display, Time time)
 {
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-            Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
 
     display->request++;
     tsdPtr->grabWinPtr = NULL;
@@ -496,23 +478,22 @@ XUngrabPointer(Display* display, Time time)
  *----------------------------------------------------------------------
  */
 
-void
-TkPointerDeadWindow(TkWindow * winPtr)
+void TkPointerDeadWindow(TkWindow *winPtr)
 {
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-            Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
 
     if (winPtr == tsdPtr->lastWinPtr) {
-	tsdPtr->lastWinPtr = NULL;
+        tsdPtr->lastWinPtr = NULL;
     }
     if (winPtr == tsdPtr->grabWinPtr) {
-	tsdPtr->grabWinPtr = NULL;
+        tsdPtr->grabWinPtr = NULL;
     }
     if (winPtr == tsdPtr->restrictWinPtr) {
-	tsdPtr->restrictWinPtr = NULL;
+        tsdPtr->restrictWinPtr = NULL;
     }
     if (!(tsdPtr->restrictWinPtr || tsdPtr->grabWinPtr)) {
-	TkpSetCapture(NULL);
+        TkpSetCapture(NULL);
     }
 }
 
@@ -533,12 +514,11 @@ TkPointerDeadWindow(TkWindow * winPtr)
  *----------------------------------------------------------------------
  */
 
-static void
-UpdateCursor(TkWindow * winPtr)
+static void UpdateCursor(TkWindow *winPtr)
 {
     Cursor cursor = None;
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-            Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
 
     /*
      * A window inherits its cursor from its parent if it doesn't
@@ -548,15 +528,15 @@ UpdateCursor(TkWindow * winPtr)
 
     tsdPtr->cursorWinPtr = winPtr;
     while (winPtr != NULL) {
-	if (winPtr->atts.cursor != None) {
-	    cursor = winPtr->atts.cursor;
-	    break;
-	} else if (winPtr->flags & TK_TOP_HIERARCHY) {
-	    break;
-	}
-	winPtr = winPtr->parentPtr;
+        if (winPtr->atts.cursor != None) {
+            cursor = winPtr->atts.cursor;
+            break;
+        } else if (winPtr->flags & TK_TOP_HIERARCHY) {
+            break;
+        }
+        winPtr = winPtr->parentPtr;
     }
-    TkpSetCursor((TkpCursor) cursor);
+    TkpSetCursor((TkpCursor)cursor);
 }
 
 /*
@@ -578,15 +558,14 @@ UpdateCursor(TkWindow * winPtr)
  *----------------------------------------------------------------------
  */
 
-void
-XDefineCursor(Display* display, Window w, Cursor cursor)
+void XDefineCursor(Display *display, Window w, Cursor cursor)
 {
     TkWindow *winPtr = (TkWindow *)Tk_IdToWindow(display, w);
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-            Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
 
     if (tsdPtr->cursorWinPtr == winPtr) {
-	UpdateCursor(winPtr);
+        UpdateCursor(winPtr);
     }
     display->request++;
 }
@@ -610,8 +589,7 @@ XDefineCursor(Display* display, Window w, Cursor cursor)
  *----------------------------------------------------------------------
  */
 
-void
-TkGenerateActivateEvents(TkWindow * winPtr, int active)
+void TkGenerateActivateEvents(TkWindow *winPtr, int active)
 {
     XEvent event;
 
@@ -627,7 +605,6 @@ TkGenerateActivateEvents(TkWindow * winPtr, int active)
 
     event.xany.type = active ? ActivateNotify : DeactivateNotify;
     TkQueueEventForAllChildren(winPtr, &event);
-
 }
 
 #endif /* WIN32 */

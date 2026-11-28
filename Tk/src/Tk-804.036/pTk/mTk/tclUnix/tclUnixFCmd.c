@@ -62,43 +62,36 @@
  * TraverseUnixTree() calls the traverseProc()
  */
 
-#define DOTREE_PRED   1     /* pre-order directory  */
-#define DOTREE_POSTD  2     /* post-order directory */
-#define DOTREE_F      3     /* regular file */
+#define DOTREE_PRED 1  /* pre-order directory  */
+#define DOTREE_POSTD 2 /* post-order directory */
+#define DOTREE_F 3     /* regular file */
 
 /*
  * Callbacks for file attributes code.
  */
 
-static int		GetGroupAttribute _ANSI_ARGS_((Tcl_Interp *interp,
-			    int objIndex, Tcl_Obj *fileName,
-			    Tcl_Obj **attributePtrPtr));
-static int		GetOwnerAttribute _ANSI_ARGS_((Tcl_Interp *interp,
-			    int objIndex, Tcl_Obj *fileName,
-			    Tcl_Obj **attributePtrPtr));
-static int		GetPermissionsAttribute _ANSI_ARGS_((
-			    Tcl_Interp *interp, int objIndex,
-			    Tcl_Obj *fileName, Tcl_Obj **attributePtrPtr));
-static int		SetGroupAttribute _ANSI_ARGS_((Tcl_Interp *interp,
-			    int objIndex, Tcl_Obj *fileName,
-			    Tcl_Obj *attributePtr));
-static int		SetOwnerAttribute _ANSI_ARGS_((Tcl_Interp *interp,
-			    int objIndex, Tcl_Obj *fileName,
-			    Tcl_Obj *attributePtr));
-static int		SetPermissionsAttribute _ANSI_ARGS_((
-			    Tcl_Interp *interp, int objIndex,
-			    Tcl_Obj *fileName, Tcl_Obj *attributePtr));
-static int		GetModeFromPermString _ANSI_ARGS_((
-			    Tcl_Interp *interp, char *modeStringPtr,
-			    mode_t *modePtr));
+static int GetGroupAttribute _ANSI_ARGS_((Tcl_Interp * interp, int objIndex, Tcl_Obj *fileName,
+                                          Tcl_Obj **attributePtrPtr));
+static int GetOwnerAttribute _ANSI_ARGS_((Tcl_Interp * interp, int objIndex, Tcl_Obj *fileName,
+                                          Tcl_Obj **attributePtrPtr));
+static int GetPermissionsAttribute _ANSI_ARGS_((Tcl_Interp * interp, int objIndex,
+                                                Tcl_Obj *fileName, Tcl_Obj **attributePtrPtr));
+static int SetGroupAttribute _ANSI_ARGS_((Tcl_Interp * interp, int objIndex, Tcl_Obj *fileName,
+                                          Tcl_Obj *attributePtr));
+static int SetOwnerAttribute _ANSI_ARGS_((Tcl_Interp * interp, int objIndex, Tcl_Obj *fileName,
+                                          Tcl_Obj *attributePtr));
+static int SetPermissionsAttribute _ANSI_ARGS_((Tcl_Interp * interp, int objIndex,
+                                                Tcl_Obj *fileName, Tcl_Obj *attributePtr));
+static int GetModeFromPermString _ANSI_ARGS_((Tcl_Interp * interp, char *modeStringPtr,
+                                              mode_t *modePtr));
 
 /*
  * Prototype for the TraverseUnixTree callback function.
  */
 
-typedef int (TraversalProc) _ANSI_ARGS_((Tcl_DString *srcPtr,
-	Tcl_DString *dstPtr, CONST Tcl_StatBuf *statBufPtr, int type,
-	Tcl_DString *errorPtr));
+typedef int(TraversalProc)
+    _ANSI_ARGS_((Tcl_DString * srcPtr, Tcl_DString *dstPtr, CONST Tcl_StatBuf *statBufPtr, int type,
+                 Tcl_DString *errorPtr));
 
 /*
  * Constants and variables necessary for file attributes subcommand.
@@ -110,44 +103,33 @@ enum {
     UNIX_PERMISSIONS_ATTRIBUTE
 };
 
-CONST char *tclpFileAttrStrings[] = {
-    "-group",
-    "-owner",
-    "-permissions",
-    (char *) NULL
-};
+CONST char *tclpFileAttrStrings[] = { "-group", "-owner", "-permissions", (char *)NULL };
 
-CONST TclFileAttrProcs tclpFileAttrProcs[] = {
-    {GetGroupAttribute,		SetGroupAttribute},
-    {GetOwnerAttribute,		SetOwnerAttribute},
-    {GetPermissionsAttribute,	SetPermissionsAttribute}
-};
+CONST TclFileAttrProcs tclpFileAttrProcs[] = { { GetGroupAttribute, SetGroupAttribute },
+                                               { GetOwnerAttribute, SetOwnerAttribute },
+                                               { GetPermissionsAttribute,
+                                                 SetPermissionsAttribute } };
 
 /*
  * Declarations for local procedures defined in this file:
  */
 
-static int		CopyFile _ANSI_ARGS_((CONST char *src,
-			    CONST char *dst, CONST Tcl_StatBuf *statBufPtr));
-static int		CopyFileAtts _ANSI_ARGS_((CONST char *src,
-			    CONST char *dst, CONST Tcl_StatBuf *statBufPtr));
-static int		DoCopyFile _ANSI_ARGS_((CONST char *srcPtr,
-			    CONST char *dstPtr));
-static int		DoCreateDirectory _ANSI_ARGS_((CONST char *pathPtr));
-static int		DoRemoveDirectory _ANSI_ARGS_((Tcl_DString *pathPtr,
-			    int recursive, Tcl_DString *errorPtr));
-static int		DoRenameFile _ANSI_ARGS_((CONST char *src,
-			    CONST char *dst));
-static int		TraversalCopy _ANSI_ARGS_((Tcl_DString *srcPtr,
-			    Tcl_DString *dstPtr, CONST Tcl_StatBuf *statBufPtr,
-			    int type, Tcl_DString *errorPtr));
-static int		TraversalDelete _ANSI_ARGS_((Tcl_DString *srcPtr,
-			    Tcl_DString *dstPtr, CONST Tcl_StatBuf *statBufPtr,
-			    int type, Tcl_DString *errorPtr));
-static int		TraverseUnixTree _ANSI_ARGS_((
-			    TraversalProc *traversalProc,
-			    Tcl_DString *sourcePtr, Tcl_DString *destPtr,
-			    Tcl_DString *errorPtr));
+static int CopyFile _ANSI_ARGS_((CONST char *src, CONST char *dst, CONST Tcl_StatBuf *statBufPtr));
+static int CopyFileAtts _ANSI_ARGS_((CONST char *src, CONST char *dst,
+                                     CONST Tcl_StatBuf *statBufPtr));
+static int DoCopyFile _ANSI_ARGS_((CONST char *srcPtr, CONST char *dstPtr));
+static int DoCreateDirectory _ANSI_ARGS_((CONST char *pathPtr));
+static int DoRemoveDirectory _ANSI_ARGS_((Tcl_DString * pathPtr, int recursive,
+                                          Tcl_DString *errorPtr));
+static int DoRenameFile _ANSI_ARGS_((CONST char *src, CONST char *dst));
+static int TraversalCopy _ANSI_ARGS_((Tcl_DString * srcPtr, Tcl_DString *dstPtr,
+                                      CONST Tcl_StatBuf *statBufPtr, int type,
+                                      Tcl_DString *errorPtr));
+static int TraversalDelete _ANSI_ARGS_((Tcl_DString * srcPtr, Tcl_DString *dstPtr,
+                                        CONST Tcl_StatBuf *statBufPtr, int type,
+                                        Tcl_DString *errorPtr));
+static int TraverseUnixTree _ANSI_ARGS_((TraversalProc * traversalProc, Tcl_DString *sourcePtr,
+                                         Tcl_DString *destPtr, Tcl_DString *errorPtr));
 
 #ifdef PURIFY
 /*
@@ -156,11 +138,9 @@ static int		TraverseUnixTree _ANSI_ARGS_((
  * memset'ing the resolved path will squelch those.  This assumes we are
  * passing the standard MAXPATHLEN size resolved arg.
  */
-static char *		Realpath _ANSI_ARGS_((CONST char *path,
-			    char *resolved));
+static char *Realpath _ANSI_ARGS_((CONST char *path, char *resolved));
 
-char *
-Realpath(CONST char * path, char * resolved)
+char *Realpath(CONST char *path, char *resolved)
 {
     memset(resolved, 0, MAXPATHLEN);
     return realpath(path, resolved);
@@ -168,7 +148,6 @@ Realpath(CONST char * path, char * resolved)
 #else
 #define Realpath realpath
 #endif
-
 
 /*
  *---------------------------------------------------------------------------
@@ -205,21 +184,18 @@ Realpath(CONST char * path, char * resolved)
  *---------------------------------------------------------------------------
  */
 
-int
-TclpObjRenameFile(Tcl_Obj * srcPathPtr, Tcl_Obj * destPathPtr)
+int TclpObjRenameFile(Tcl_Obj *srcPathPtr, Tcl_Obj *destPathPtr)
 {
-    return DoRenameFile(Tcl_FSGetNativePath(srcPathPtr),
-			Tcl_FSGetNativePath(destPathPtr));
+    return DoRenameFile(Tcl_FSGetNativePath(srcPathPtr), Tcl_FSGetNativePath(destPathPtr));
 }
 
-static int
-DoRenameFile(CONST char * src, CONST char * dst)
+static int DoRenameFile(CONST char *src, CONST char *dst)
 {
-    if (rename(src, dst) == 0) {			/* INTL: Native. */
-	return TCL_OK;
+    if (rename(src, dst) == 0) { /* INTL: Native. */
+        return TCL_OK;
     }
     if (errno == ENOTEMPTY) {
-	errno = EEXIST;
+        errno = EEXIST;
     }
 
     /*
@@ -229,7 +205,7 @@ DoRenameFile(CONST char * src, CONST char * dst)
      */
 
     if (errno == EIO) {
-	errno = EINVAL;
+        errno = EINVAL;
     }
 
 #ifndef NO_REALPATH
@@ -241,41 +217,41 @@ DoRenameFile(CONST char * src, CONST char * dst)
      */
 
     if (errno == EINVAL) {
-	char srcPath[MAXPATHLEN], dstPath[MAXPATHLEN];
-	DIR *dirPtr;
-	Tcl_DirEntry *dirEntPtr;
+        char srcPath[MAXPATHLEN], dstPath[MAXPATHLEN];
+        DIR *dirPtr;
+        Tcl_DirEntry *dirEntPtr;
 
-	if ((Realpath((char *) src, srcPath) != NULL)	/* INTL: Native. */
-		&& (Realpath((char *) dst, dstPath) != NULL) /* INTL: Native. */
-		&& (strncmp(srcPath, dstPath, strlen(srcPath)) != 0)) {
-	    dirPtr = opendir(dst);			/* INTL: Native. */
-	    if (dirPtr != NULL) {
-		while (1) {
-		    dirEntPtr = TclOSreaddir(dirPtr); /* INTL: Native. */
-		    if (dirEntPtr == NULL) {
-			break;
-		    }
-		    if ((strcmp(dirEntPtr->d_name, ".") != 0) &&
-			    (strcmp(dirEntPtr->d_name, "..") != 0)) {
-			errno = EEXIST;
-			closedir(dirPtr);
-			return TCL_ERROR;
-		    }
-		}
-		closedir(dirPtr);
-	    }
-	}
-	errno = EINVAL;
+        if ((Realpath((char *)src, srcPath) != NULL)    /* INTL: Native. */
+            && (Realpath((char *)dst, dstPath) != NULL) /* INTL: Native. */
+            && (strncmp(srcPath, dstPath, strlen(srcPath)) != 0)) {
+            dirPtr = opendir(dst); /* INTL: Native. */
+            if (dirPtr != NULL) {
+                while (1) {
+                    dirEntPtr = TclOSreaddir(dirPtr); /* INTL: Native. */
+                    if (dirEntPtr == NULL) {
+                        break;
+                    }
+                    if ((strcmp(dirEntPtr->d_name, ".") != 0) &&
+                        (strcmp(dirEntPtr->d_name, "..") != 0)) {
+                        errno = EEXIST;
+                        closedir(dirPtr);
+                        return TCL_ERROR;
+                    }
+                }
+                closedir(dirPtr);
+            }
+        }
+        errno = EINVAL;
     }
-#endif	/* !NO_REALPATH */
+#endif /* !NO_REALPATH */
 
     if (strcmp(src, "/") == 0) {
-	/*
+        /*
 	 * Alpha reports renaming / as EBUSY and Linux reports it as EACCES,
 	 * instead of EINVAL.
 	 */
 
-	errno = EINVAL;
+        errno = EINVAL;
     }
 
     /*
@@ -315,15 +291,12 @@ DoRenameFile(CONST char * src, CONST char * dst)
  *---------------------------------------------------------------------------
  */
 
-int
-TclpObjCopyFile(Tcl_Obj * srcPathPtr, Tcl_Obj * destPathPtr)
+int TclpObjCopyFile(Tcl_Obj *srcPathPtr, Tcl_Obj *destPathPtr)
 {
-    return DoCopyFile(Tcl_FSGetNativePath(srcPathPtr),
-		      Tcl_FSGetNativePath(destPathPtr));
+    return DoCopyFile(Tcl_FSGetNativePath(srcPathPtr), Tcl_FSGetNativePath(destPathPtr));
 }
 
-static int
-DoCopyFile(CONST char * src, CONST char * dst)
+static int DoCopyFile(CONST char *src, CONST char *dst)
 {
     Tcl_StatBuf srcStatBuf, dstStatBuf;
 
@@ -331,12 +304,12 @@ DoCopyFile(CONST char * src, CONST char * dst)
      * Have to do a stat() to determine the filetype.
      */
 
-    if (TclOSlstat(src, &srcStatBuf) != 0) {		/* INTL: Native. */
-	return TCL_ERROR;
+    if (TclOSlstat(src, &srcStatBuf) != 0) { /* INTL: Native. */
+        return TCL_ERROR;
     }
     if (S_ISDIR(srcStatBuf.st_mode)) {
-	errno = EISDIR;
-	return TCL_ERROR;
+        errno = EISDIR;
+        return TCL_ERROR;
     }
 
     /*
@@ -344,52 +317,52 @@ DoCopyFile(CONST char * src, CONST char * dst)
      * exists, so we remove it first
      */
 
-    if (TclOSlstat(dst, &dstStatBuf) == 0) {		/* INTL: Native. */
-	if (S_ISDIR(dstStatBuf.st_mode)) {
-	    errno = EISDIR;
-	    return TCL_ERROR;
-	}
+    if (TclOSlstat(dst, &dstStatBuf) == 0) { /* INTL: Native. */
+        if (S_ISDIR(dstStatBuf.st_mode)) {
+            errno = EISDIR;
+            return TCL_ERROR;
+        }
     }
-    if (unlink(dst) != 0) {				/* INTL: Native. */
-	if (errno != ENOENT) {
-	    return TCL_ERROR;
-	}
+    if (unlink(dst) != 0) { /* INTL: Native. */
+        if (errno != ENOENT) {
+            return TCL_ERROR;
+        }
     }
 
-    switch ((int) (srcStatBuf.st_mode & S_IFMT)) {
+    switch ((int)(srcStatBuf.st_mode & S_IFMT)) {
 #ifndef DJGPP
-        case S_IFLNK: {
-	    char link[MAXPATHLEN];
-	    int length;
+    case S_IFLNK: {
+        char link[MAXPATHLEN];
+        int length;
 
-	    length = readlink(src, link, sizeof(link)); /* INTL: Native. */
-	    if (length == -1) {
-		return TCL_ERROR;
-	    }
-	    link[length] = '\0';
-	    if (symlink(link, dst) < 0) {		/* INTL: Native. */
-		return TCL_ERROR;
-	    }
-	    break;
-	}
+        length = readlink(src, link, sizeof(link)); /* INTL: Native. */
+        if (length == -1) {
+            return TCL_ERROR;
+        }
+        link[length] = '\0';
+        if (symlink(link, dst) < 0) { /* INTL: Native. */
+            return TCL_ERROR;
+        }
+        break;
+    }
 #endif
-        case S_IFBLK:
-        case S_IFCHR: {
-	    if (mknod(dst, srcStatBuf.st_mode,		/* INTL: Native. */
-		    srcStatBuf.st_rdev) < 0) {
-		return TCL_ERROR;
-	    }
-	    return CopyFileAtts(src, dst, &srcStatBuf);
-	}
-        case S_IFIFO: {
-	    if (mkfifo(dst, srcStatBuf.st_mode) < 0) {	/* INTL: Native. */
-		return TCL_ERROR;
-	    }
-	    return CopyFileAtts(src, dst, &srcStatBuf);
-	}
-        default: {
-	    return CopyFile(src, dst, &srcStatBuf);
-	}
+    case S_IFBLK:
+    case S_IFCHR: {
+        if (mknod(dst, srcStatBuf.st_mode, /* INTL: Native. */
+                  srcStatBuf.st_rdev) < 0) {
+            return TCL_ERROR;
+        }
+        return CopyFileAtts(src, dst, &srcStatBuf);
+    }
+    case S_IFIFO: {
+        if (mkfifo(dst, srcStatBuf.st_mode) < 0) { /* INTL: Native. */
+            return TCL_ERROR;
+        }
+        return CopyFileAtts(src, dst, &srcStatBuf);
+    }
+    default: {
+        return CopyFile(src, dst, &srcStatBuf);
+    }
     }
     return TCL_OK;
 }
@@ -411,24 +384,23 @@ DoCopyFile(CONST char * src, CONST char * dst)
  *----------------------------------------------------------------------
  */
 
-static int
-CopyFile(CONST char * src, CONST char * dst, CONST Tcl_StatBuf * statBufPtr)
+static int CopyFile(CONST char *src, CONST char *dst, CONST Tcl_StatBuf *statBufPtr)
 {
     int srcFd;
     int dstFd;
-    u_int blockSize;   /* Optimal I/O blocksize for filesystem */
-    char *buffer;      /* Data buffer for copy */
+    u_int blockSize; /* Optimal I/O blocksize for filesystem */
+    char *buffer;    /* Data buffer for copy */
     size_t nread;
 
-    if ((srcFd = TclOSopen(src, O_RDONLY, 0)) < 0) {	/* INTL: Native. */
-	return TCL_ERROR;
+    if ((srcFd = TclOSopen(src, O_RDONLY, 0)) < 0) { /* INTL: Native. */
+        return TCL_ERROR;
     }
 
-    dstFd = TclOSopen(dst, O_CREAT|O_TRUNC|O_WRONLY,	/* INTL: Native. */
-	    statBufPtr->st_mode);
+    dstFd = TclOSopen(dst, O_CREAT | O_TRUNC | O_WRONLY, /* INTL: Native. */
+                      statBufPtr->st_mode);
     if (dstFd < 0) {
-	close(srcFd);
-	return TCL_ERROR;
+        close(srcFd);
+        return TCL_ERROR;
     }
 
 #ifdef HAVE_ST_BLKSIZE
@@ -436,12 +408,12 @@ CopyFile(CONST char * src, CONST char * dst, CONST Tcl_StatBuf * statBufPtr)
 #else
 #ifndef NO_FSTATFS
     {
-	struct statfs fs;
-	if (fstatfs(srcFd, &fs, sizeof(fs), 0) == 0) {
-	    blockSize = fs.f_bsize;
-	} else {
-	    blockSize = 4096;
-	}
+        struct statfs fs;
+        if (fstatfs(srcFd, &fs, sizeof(fs), 0) == 0) {
+            blockSize = fs.f_bsize;
+        } else {
+            blockSize = 4096;
+        }
     }
 #else
     blockSize = 4096;
@@ -450,31 +422,31 @@ CopyFile(CONST char * src, CONST char * dst, CONST Tcl_StatBuf * statBufPtr)
 
     buffer = ckalloc(blockSize);
     while (1) {
-	nread = read(srcFd, buffer, blockSize);
-	if ((nread == -1) || (nread == 0)) {
-	    break;
-	}
-	if (write(dstFd, buffer, nread) != nread) {
-	    nread = (size_t) -1;
-	    break;
-	}
+        nread = read(srcFd, buffer, blockSize);
+        if ((nread == -1) || (nread == 0)) {
+            break;
+        }
+        if (write(dstFd, buffer, nread) != nread) {
+            nread = (size_t)-1;
+            break;
+        }
     }
 
     ckfree(buffer);
     close(srcFd);
     if ((close(dstFd) != 0) || (nread == -1)) {
-	unlink(dst);					/* INTL: Native. */
-	return TCL_ERROR;
+        unlink(dst); /* INTL: Native. */
+        return TCL_ERROR;
     }
     if (CopyFileAtts(src, dst, statBufPtr) == TCL_ERROR) {
-	/*
+        /*
 	 * The copy succeeded, but setting the permissions failed, so be in
 	 * a consistent state, we remove the file that was created by the
 	 * copy.
 	 */
 
-	unlink(dst);					/* INTL: Native. */
-	return TCL_ERROR;
+        unlink(dst); /* INTL: Native. */
+        return TCL_ERROR;
     }
     return TCL_OK;
 }
@@ -501,17 +473,15 @@ CopyFile(CONST char * src, CONST char * dst, CONST Tcl_StatBuf * statBufPtr)
  *---------------------------------------------------------------------------
  */
 
-int
-TclpObjDeleteFile(Tcl_Obj * pathPtr)
+int TclpObjDeleteFile(Tcl_Obj *pathPtr)
 {
     return TclpDeleteFile(Tcl_FSGetNativePath(pathPtr));
 }
 
-int
-TclpDeleteFile(CONST char * path)
+int TclpDeleteFile(CONST char *path)
 {
-    if (unlink(path) != 0) {				/* INTL: Native. */
-	return TCL_ERROR;
+    if (unlink(path) != 0) { /* INTL: Native. */
+        return TCL_ERROR;
     }
     return TCL_OK;
 }
@@ -542,14 +512,12 @@ TclpDeleteFile(CONST char * path)
  *---------------------------------------------------------------------------
  */
 
-int
-TclpObjCreateDirectory(Tcl_Obj * pathPtr)
+int TclpObjCreateDirectory(Tcl_Obj *pathPtr)
 {
     return DoCreateDirectory(Tcl_FSGetNativePath(pathPtr));
 }
 
-static int
-DoCreateDirectory(CONST char * path)
+static int DoCreateDirectory(CONST char *path)
 {
     mode_t mode;
 
@@ -562,8 +530,8 @@ DoCreateDirectory(CONST char * path)
 
     mode = (0777 & ~mode) | S_IRUSR | S_IWUSR | S_IXUSR;
 
-    if (mkdir(path, mode) != 0) {			/* INTL: Native. */
-	return TCL_ERROR;
+    if (mkdir(path, mode) != 0) { /* INTL: Native. */
+        return TCL_ERROR;
     }
     return TCL_OK;
 }
@@ -594,27 +562,24 @@ DoCreateDirectory(CONST char * path)
  *---------------------------------------------------------------------------
  */
 
-int
-TclpObjCopyDirectory(Tcl_Obj * srcPathPtr, Tcl_Obj * destPathPtr, Tcl_Obj ** errorPtr)
+int TclpObjCopyDirectory(Tcl_Obj *srcPathPtr, Tcl_Obj *destPathPtr, Tcl_Obj **errorPtr)
 {
     Tcl_DString ds;
     Tcl_DString srcString, dstString;
     int ret;
     Tcl_Obj *transPtr;
 
-    transPtr = Tcl_FSGetTranslatedPath(NULL,srcPathPtr);
-    Tcl_UtfToExternalDString(NULL,
-			     (transPtr != NULL ? Tcl_GetString(transPtr) : NULL),
-			     -1, &srcString);
+    transPtr = Tcl_FSGetTranslatedPath(NULL, srcPathPtr);
+    Tcl_UtfToExternalDString(NULL, (transPtr != NULL ? Tcl_GetString(transPtr) : NULL), -1,
+                             &srcString);
     if (transPtr != NULL) {
-	Tcl_DecrRefCount(transPtr);
+        Tcl_DecrRefCount(transPtr);
     }
-    transPtr = Tcl_FSGetTranslatedPath(NULL,destPathPtr);
-    Tcl_UtfToExternalDString(NULL,
-			     (transPtr != NULL ? Tcl_GetString(transPtr) : NULL),
-			     -1, &dstString);
+    transPtr = Tcl_FSGetTranslatedPath(NULL, destPathPtr);
+    Tcl_UtfToExternalDString(NULL, (transPtr != NULL ? Tcl_GetString(transPtr) : NULL), -1,
+                             &dstString);
     if (transPtr != NULL) {
-	Tcl_DecrRefCount(transPtr);
+        Tcl_DecrRefCount(transPtr);
     }
 
     ret = TraverseUnixTree(TraversalCopy, &srcString, &dstString, &ds);
@@ -623,13 +588,12 @@ TclpObjCopyDirectory(Tcl_Obj * srcPathPtr, Tcl_Obj * destPathPtr, Tcl_Obj ** err
     Tcl_DStringFree(&dstString);
 
     if (ret != TCL_OK) {
-	*errorPtr = Tcl_NewStringObj(Tcl_DStringValue(&ds), -1);
-	Tcl_DStringFree(&ds);
-	Tcl_IncrRefCount(*errorPtr);
+        *errorPtr = Tcl_NewStringObj(Tcl_DStringValue(&ds), -1);
+        Tcl_DStringFree(&ds);
+        Tcl_IncrRefCount(*errorPtr);
     }
     return ret;
 }
-
 
 /*
  *---------------------------------------------------------------------------
@@ -657,33 +621,30 @@ TclpObjCopyDirectory(Tcl_Obj * srcPathPtr, Tcl_Obj * destPathPtr, Tcl_Obj ** err
  *---------------------------------------------------------------------------
  */
 
-int
-TclpObjRemoveDirectory(Tcl_Obj * pathPtr, int recursive, Tcl_Obj ** errorPtr)
+int TclpObjRemoveDirectory(Tcl_Obj *pathPtr, int recursive, Tcl_Obj **errorPtr)
 {
     Tcl_DString ds;
     Tcl_DString pathString;
     int ret;
     Tcl_Obj *transPtr = Tcl_FSGetTranslatedPath(NULL, pathPtr);
 
-    Tcl_UtfToExternalDString(NULL,
-			     (transPtr != NULL ? Tcl_GetString(transPtr) : NULL),
-			     -1, &pathString);
+    Tcl_UtfToExternalDString(NULL, (transPtr != NULL ? Tcl_GetString(transPtr) : NULL), -1,
+                             &pathString);
     if (transPtr != NULL) {
-	Tcl_DecrRefCount(transPtr);
+        Tcl_DecrRefCount(transPtr);
     }
     ret = DoRemoveDirectory(&pathString, recursive, &ds);
     Tcl_DStringFree(&pathString);
 
     if (ret != TCL_OK) {
-	*errorPtr = Tcl_NewStringObj(Tcl_DStringValue(&ds), -1);
-	Tcl_DStringFree(&ds);
-	Tcl_IncrRefCount(*errorPtr);
+        *errorPtr = Tcl_NewStringObj(Tcl_DStringValue(&ds), -1);
+        Tcl_DStringFree(&ds);
+        Tcl_IncrRefCount(*errorPtr);
     }
     return ret;
 }
 
-static int
-DoRemoveDirectory(Tcl_DString * pathPtr, int recursive, Tcl_DString * errorPtr)
+static int DoRemoveDirectory(Tcl_DString *pathPtr, int recursive, Tcl_DString *errorPtr)
 {
     CONST char *path;
     mode_t oldPerm = 0;
@@ -692,31 +653,31 @@ DoRemoveDirectory(Tcl_DString * pathPtr, int recursive, Tcl_DString * errorPtr)
     path = Tcl_DStringValue(pathPtr);
 
     if (recursive != 0) {
-	/* We should try to change permissions so this can be deleted */
-	Tcl_StatBuf statBuf;
-	int newPerm;
+        /* We should try to change permissions so this can be deleted */
+        Tcl_StatBuf statBuf;
+        int newPerm;
 
-	if (TclOSstat(path, &statBuf) == 0) {
-	    oldPerm = (mode_t) (statBuf.st_mode & 0x00007FFF);
-	}
+        if (TclOSstat(path, &statBuf) == 0) {
+            oldPerm = (mode_t)(statBuf.st_mode & 0x00007FFF);
+        }
 
-	newPerm = oldPerm | (64+128+256);
-	chmod(path, (mode_t) newPerm);
+        newPerm = oldPerm | (64 + 128 + 256);
+        chmod(path, (mode_t)newPerm);
     }
 
-    if (rmdir(path) == 0) {				/* INTL: Native. */
-	return TCL_OK;
+    if (rmdir(path) == 0) { /* INTL: Native. */
+        return TCL_OK;
     }
     if (errno == ENOTEMPTY) {
-	errno = EEXIST;
+        errno = EEXIST;
     }
 
     result = TCL_OK;
     if ((errno != EEXIST) || (recursive == 0)) {
-	if (errorPtr != NULL) {
-	    Tcl_ExternalToUtfDString(NULL, path, -1, errorPtr);
-	}
-	result = TCL_ERROR;
+        if (errorPtr != NULL) {
+            Tcl_ExternalToUtfDString(NULL, path, -1, errorPtr);
+        }
+        result = TCL_ERROR;
     }
 
     /*
@@ -725,7 +686,7 @@ DoRemoveDirectory(Tcl_DString * pathPtr, int recursive, Tcl_DString * errorPtr)
      */
 
     if (result == TCL_OK) {
-	result = TraverseUnixTree(TraversalDelete, pathPtr, NULL, errorPtr);
+        result = TraverseUnixTree(TraversalDelete, pathPtr, NULL, errorPtr);
     }
 
     if ((result != TCL_OK) && (recursive != 0)) {
@@ -757,8 +718,8 @@ DoRemoveDirectory(Tcl_DString * pathPtr, int recursive, Tcl_DString * errorPtr)
  *---------------------------------------------------------------------------
  */
 
-static int
-TraverseUnixTree(TraversalProc * traverseProc, Tcl_DString * sourcePtr, Tcl_DString * targetPtr, Tcl_DString * errorPtr)
+static int TraverseUnixTree(TraversalProc *traverseProc, Tcl_DString *sourcePtr,
+                            Tcl_DString *targetPtr, Tcl_DString *errorPtr)
 {
     Tcl_StatBuf statBuf;
     CONST char *source, *errfile;
@@ -769,74 +730,70 @@ TraverseUnixTree(TraversalProc * traverseProc, Tcl_DString * sourcePtr, Tcl_DStr
 
     errfile = NULL;
     result = TCL_OK;
-    targetLen = 0;		/* lint. */
+    targetLen = 0; /* lint. */
 
     source = Tcl_DStringValue(sourcePtr);
-    if (TclOSlstat(source, &statBuf) != 0) {		/* INTL: Native. */
-	errfile = source;
-	goto end;
+    if (TclOSlstat(source, &statBuf) != 0) { /* INTL: Native. */
+        errfile = source;
+        goto end;
     }
     if (!S_ISDIR(statBuf.st_mode)) {
-	/*
+        /*
 	 * Process the regular file
 	 */
 
-	return (*traverseProc)(sourcePtr, targetPtr, &statBuf, DOTREE_F,
-		errorPtr);
+        return (*traverseProc)(sourcePtr, targetPtr, &statBuf, DOTREE_F, errorPtr);
     }
-    dirPtr = opendir(source);				/* INTL: Native. */
+    dirPtr = opendir(source); /* INTL: Native. */
     if (dirPtr == NULL) {
-	/*
+        /*
 	 * Can't read directory
 	 */
 
-	errfile = source;
-	goto end;
+        errfile = source;
+        goto end;
     }
-    result = (*traverseProc)(sourcePtr, targetPtr, &statBuf, DOTREE_PRED,
-	    errorPtr);
+    result = (*traverseProc)(sourcePtr, targetPtr, &statBuf, DOTREE_PRED, errorPtr);
     if (result != TCL_OK) {
-	closedir(dirPtr);
-	return result;
+        closedir(dirPtr);
+        return result;
     }
 
     Tcl_DStringAppend(sourcePtr, "/", 1);
     sourceLen = Tcl_DStringLength(sourcePtr);
 
     if (targetPtr != NULL) {
-	Tcl_DStringAppend(targetPtr, "/", 1);
-	targetLen = Tcl_DStringLength(targetPtr);
+        Tcl_DStringAppend(targetPtr, "/", 1);
+        targetLen = Tcl_DStringLength(targetPtr);
     }
 
     while ((dirEntPtr = TclOSreaddir(dirPtr)) != NULL) { /* INTL: Native. */
-	if ((dirEntPtr->d_name[0] == '.')
-		&& ((dirEntPtr->d_name[1] == '\0')
-			|| (strcmp(dirEntPtr->d_name, "..") == 0))) {
-	    continue;
-	}
+        if ((dirEntPtr->d_name[0] == '.') &&
+            ((dirEntPtr->d_name[1] == '\0') || (strcmp(dirEntPtr->d_name, "..") == 0))) {
+            continue;
+        }
 
-	/*
+        /*
 	 * Append name after slash, and recurse on the file.
 	 */
 
-	Tcl_DStringAppend(sourcePtr, dirEntPtr->d_name, -1);
-	if (targetPtr != NULL) {
-	    Tcl_DStringAppend(targetPtr, dirEntPtr->d_name, -1);
-	}
-	result = TraverseUnixTree(traverseProc, sourcePtr, targetPtr,
-		errorPtr);
-	if (result != TCL_OK) {
-	    break;
-	}
+        Tcl_DStringAppend(sourcePtr, dirEntPtr->d_name, -1);
+        if (targetPtr != NULL) {
+            Tcl_DStringAppend(targetPtr, dirEntPtr->d_name, -1);
+        }
+        result = TraverseUnixTree(traverseProc, sourcePtr, targetPtr, errorPtr);
+        if (result != TCL_OK) {
+            break;
+        }
 
-	/*
+        /*
 	 * Remove name after slash.
 	 */
 
-	Tcl_DStringSetLength(sourcePtr, sourceLen);
-	if (targetPtr != NULL) {
-	    Tcl_DStringSetLength(targetPtr, targetLen);
-	}
+        Tcl_DStringSetLength(sourcePtr, sourceLen);
+        if (targetPtr != NULL) {
+            Tcl_DStringSetLength(targetPtr, targetLen);
+        }
     }
     closedir(dirPtr);
 
@@ -846,24 +803,23 @@ TraverseUnixTree(TraversalProc * traverseProc, Tcl_DString * sourcePtr, Tcl_DStr
 
     Tcl_DStringSetLength(sourcePtr, sourceLen - 1);
     if (targetPtr != NULL) {
-	Tcl_DStringSetLength(targetPtr, targetLen - 1);
+        Tcl_DStringSetLength(targetPtr, targetLen - 1);
     }
 
     if (result == TCL_OK) {
-	/*
+        /*
 	 * Call traverseProc() on a directory after visiting all the
 	 * files in that directory.
 	 */
 
-	result = (*traverseProc)(sourcePtr, targetPtr, &statBuf, DOTREE_POSTD,
-		errorPtr);
+        result = (*traverseProc)(sourcePtr, targetPtr, &statBuf, DOTREE_POSTD, errorPtr);
     }
-    end:
+end:
     if (errfile != NULL) {
-	if (errorPtr != NULL) {
-	    Tcl_ExternalToUtfDString(NULL, errfile, -1, errorPtr);
-	}
-	result = TCL_ERROR;
+        if (errorPtr != NULL) {
+            Tcl_ExternalToUtfDString(NULL, errfile, -1, errorPtr);
+        }
+        result = TCL_ERROR;
     }
 
     return result;
@@ -887,30 +843,28 @@ TraverseUnixTree(TraversalProc * traverseProc, Tcl_DString * sourcePtr, Tcl_DStr
  *----------------------------------------------------------------------
  */
 
-static int
-TraversalCopy(Tcl_DString * srcPtr, Tcl_DString * dstPtr, CONST Tcl_StatBuf * statBufPtr, int type, Tcl_DString * errorPtr)
+static int TraversalCopy(Tcl_DString *srcPtr, Tcl_DString *dstPtr, CONST Tcl_StatBuf *statBufPtr,
+                         int type, Tcl_DString *errorPtr)
 {
     switch (type) {
-	case DOTREE_F:
-	    if (DoCopyFile(Tcl_DStringValue(srcPtr),
-		    Tcl_DStringValue(dstPtr)) == TCL_OK) {
-		return TCL_OK;
-	    }
-	    break;
+    case DOTREE_F:
+        if (DoCopyFile(Tcl_DStringValue(srcPtr), Tcl_DStringValue(dstPtr)) == TCL_OK) {
+            return TCL_OK;
+        }
+        break;
 
-	case DOTREE_PRED:
-	    if (DoCreateDirectory(Tcl_DStringValue(dstPtr)) == TCL_OK) {
-		return TCL_OK;
-	    }
-	    break;
+    case DOTREE_PRED:
+        if (DoCreateDirectory(Tcl_DStringValue(dstPtr)) == TCL_OK) {
+            return TCL_OK;
+        }
+        break;
 
-	case DOTREE_POSTD:
-	    if (CopyFileAtts(Tcl_DStringValue(srcPtr),
-		    Tcl_DStringValue(dstPtr), statBufPtr) == TCL_OK) {
-		return TCL_OK;
-	    }
-	    break;
-
+    case DOTREE_POSTD:
+        if (CopyFileAtts(Tcl_DStringValue(srcPtr), Tcl_DStringValue(dstPtr), statBufPtr) ==
+            TCL_OK) {
+            return TCL_OK;
+        }
+        break;
     }
 
     /*
@@ -919,8 +873,8 @@ TraversalCopy(Tcl_DString * srcPtr, Tcl_DString * dstPtr, CONST Tcl_StatBuf * st
      */
 
     if (errorPtr != NULL) {
-	Tcl_ExternalToUtfDString(NULL, Tcl_DStringValue(dstPtr),
-		Tcl_DStringLength(dstPtr), errorPtr);
+        Tcl_ExternalToUtfDString(NULL, Tcl_DStringValue(dstPtr), Tcl_DStringLength(dstPtr),
+                                 errorPtr);
     }
     return TCL_ERROR;
 }
@@ -944,29 +898,29 @@ TraversalCopy(Tcl_DString * srcPtr, Tcl_DString * dstPtr, CONST Tcl_StatBuf * st
  *----------------------------------------------------------------------
  */
 
-static int
-TraversalDelete(Tcl_DString * srcPtr, Tcl_DString * ignore, CONST Tcl_StatBuf * statBufPtr, int type, Tcl_DString * errorPtr)
+static int TraversalDelete(Tcl_DString *srcPtr, Tcl_DString *ignore, CONST Tcl_StatBuf *statBufPtr,
+                           int type, Tcl_DString *errorPtr)
 {
     switch (type) {
-        case DOTREE_F: {
-	    if (TclpDeleteFile(Tcl_DStringValue(srcPtr)) == 0) {
-		return TCL_OK;
-	    }
-	    break;
-	}
-        case DOTREE_PRED: {
-	    return TCL_OK;
-	}
-        case DOTREE_POSTD: {
-	    if (DoRemoveDirectory(srcPtr, 0, NULL) == 0) {
-		return TCL_OK;
-	    }
-	    break;
-	}
+    case DOTREE_F: {
+        if (TclpDeleteFile(Tcl_DStringValue(srcPtr)) == 0) {
+            return TCL_OK;
+        }
+        break;
+    }
+    case DOTREE_PRED: {
+        return TCL_OK;
+    }
+    case DOTREE_POSTD: {
+        if (DoRemoveDirectory(srcPtr, 0, NULL) == 0) {
+            return TCL_OK;
+        }
+        break;
+    }
     }
     if (errorPtr != NULL) {
-	Tcl_ExternalToUtfDString(NULL, Tcl_DStringValue(srcPtr),
-		Tcl_DStringLength(srcPtr), errorPtr);
+        Tcl_ExternalToUtfDString(NULL, Tcl_DStringValue(srcPtr), Tcl_DStringLength(srcPtr),
+                                 errorPtr);
     }
     return TCL_ERROR;
 }
@@ -990,14 +944,12 @@ TraversalDelete(Tcl_DString * srcPtr, Tcl_DString * ignore, CONST Tcl_StatBuf * 
  *---------------------------------------------------------------------------
  */
 
-static int
-CopyFileAtts(CONST char * src, CONST char * dst, CONST Tcl_StatBuf * statBufPtr)
+static int CopyFileAtts(CONST char *src, CONST char *dst, CONST Tcl_StatBuf *statBufPtr)
 {
     struct utimbuf tval;
     mode_t newMode;
 
-    newMode = statBufPtr->st_mode
-	    & (S_ISUID | S_ISGID | S_IRWXU | S_IRWXG | S_IRWXO);
+    newMode = statBufPtr->st_mode & (S_ISUID | S_ISGID | S_IRWXU | S_IRWXG | S_IRWXO);
 
     /*
      * Note that if you copy a setuid file that is owned by someone
@@ -1008,22 +960,21 @@ CopyFileAtts(CONST char * src, CONST char * dst, CONST Tcl_StatBuf * statBufPtr)
      * It would require another lstat(), or getuid().
      */
 
-    if (chmod(dst, newMode)) {				/* INTL: Native. */
-	newMode &= ~(S_ISUID | S_ISGID);
-	if (chmod(dst, newMode)) {			/* INTL: Native. */
-	    return TCL_ERROR;
-	}
+    if (chmod(dst, newMode)) { /* INTL: Native. */
+        newMode &= ~(S_ISUID | S_ISGID);
+        if (chmod(dst, newMode)) { /* INTL: Native. */
+            return TCL_ERROR;
+        }
     }
 
     tval.actime = statBufPtr->st_atime;
     tval.modtime = statBufPtr->st_mtime;
 
-    if (utime(dst, &tval)) {				/* INTL: Native. */
-	return TCL_ERROR;
+    if (utime(dst, &tval)) { /* INTL: Native. */
+        return TCL_ERROR;
     }
     return TCL_OK;
 }
-
 
 /*
  *----------------------------------------------------------------------
@@ -1042,8 +993,8 @@ CopyFileAtts(CONST char * src, CONST char * dst, CONST Tcl_StatBuf * statBufPtr)
  *----------------------------------------------------------------------
  */
 
-static int
-GetGroupAttribute(Tcl_Interp * interp, int objIndex, Tcl_Obj * fileName, Tcl_Obj ** attributePtrPtr)
+static int GetGroupAttribute(Tcl_Interp *interp, int objIndex, Tcl_Obj *fileName,
+                             Tcl_Obj **attributePtrPtr)
 {
     Tcl_StatBuf statBuf;
     struct group *groupPtr;
@@ -1052,22 +1003,21 @@ GetGroupAttribute(Tcl_Interp * interp, int objIndex, Tcl_Obj * fileName, Tcl_Obj
     result = TclpObjStat(fileName, &statBuf);
 
     if (result != 0) {
-	Tcl_AppendResult(interp, "could not read \"",
-		Tcl_GetString(fileName), "\": ",
-		Tcl_PosixError(interp), (char *) NULL);
-	return TCL_ERROR;
+        Tcl_AppendResult(interp, "could not read \"", Tcl_GetString(fileName),
+                         "\": ", Tcl_PosixError(interp), (char *)NULL);
+        return TCL_ERROR;
     }
 
-    groupPtr = getgrgid(statBuf.st_gid);		/* INTL: Native. */
+    groupPtr = getgrgid(statBuf.st_gid); /* INTL: Native. */
     if (groupPtr == NULL) {
-	*attributePtrPtr = Tcl_NewIntObj((int) statBuf.st_gid);
+        *attributePtrPtr = Tcl_NewIntObj((int)statBuf.st_gid);
     } else {
-	Tcl_DString ds;
-	CONST char *utf;
+        Tcl_DString ds;
+        CONST char *utf;
 
-	utf = Tcl_ExternalToUtfDString(NULL, groupPtr->gr_name, -1, &ds);
-	*attributePtrPtr = Tcl_NewStringObj(utf, -1);
-	Tcl_DStringFree(&ds);
+        utf = Tcl_ExternalToUtfDString(NULL, groupPtr->gr_name, -1, &ds);
+        *attributePtrPtr = Tcl_NewStringObj(utf, -1);
+        Tcl_DStringFree(&ds);
     }
     endgrent();
     return TCL_OK;
@@ -1090,8 +1040,8 @@ GetGroupAttribute(Tcl_Interp * interp, int objIndex, Tcl_Obj * fileName, Tcl_Obj
  *----------------------------------------------------------------------
  */
 
-static int
-GetOwnerAttribute(Tcl_Interp * interp, int objIndex, Tcl_Obj * fileName, Tcl_Obj ** attributePtrPtr)
+static int GetOwnerAttribute(Tcl_Interp *interp, int objIndex, Tcl_Obj *fileName,
+                             Tcl_Obj **attributePtrPtr)
 {
     Tcl_StatBuf statBuf;
     struct passwd *pwPtr;
@@ -1100,22 +1050,21 @@ GetOwnerAttribute(Tcl_Interp * interp, int objIndex, Tcl_Obj * fileName, Tcl_Obj
     result = TclpObjStat(fileName, &statBuf);
 
     if (result != 0) {
-	Tcl_AppendResult(interp, "could not read \"",
-		Tcl_GetString(fileName), "\": ",
-		Tcl_PosixError(interp), (char *) NULL);
-	return TCL_ERROR;
+        Tcl_AppendResult(interp, "could not read \"", Tcl_GetString(fileName),
+                         "\": ", Tcl_PosixError(interp), (char *)NULL);
+        return TCL_ERROR;
     }
 
-    pwPtr = getpwuid(statBuf.st_uid);			/* INTL: Native. */
+    pwPtr = getpwuid(statBuf.st_uid); /* INTL: Native. */
     if (pwPtr == NULL) {
-	*attributePtrPtr = Tcl_NewIntObj((int) statBuf.st_uid);
+        *attributePtrPtr = Tcl_NewIntObj((int)statBuf.st_uid);
     } else {
-	Tcl_DString ds;
-	CONST char *utf;
+        Tcl_DString ds;
+        CONST char *utf;
 
-	utf = Tcl_ExternalToUtfDString(NULL, pwPtr->pw_name, -1, &ds);
-	*attributePtrPtr = Tcl_NewStringObj(utf, Tcl_DStringLength(&ds));
-	Tcl_DStringFree(&ds);
+        utf = Tcl_ExternalToUtfDString(NULL, pwPtr->pw_name, -1, &ds);
+        *attributePtrPtr = Tcl_NewStringObj(utf, Tcl_DStringLength(&ds));
+        Tcl_DStringFree(&ds);
     }
     endpwent();
     return TCL_OK;
@@ -1138,8 +1087,8 @@ GetOwnerAttribute(Tcl_Interp * interp, int objIndex, Tcl_Obj * fileName, Tcl_Obj
  *----------------------------------------------------------------------
  */
 
-static int
-GetPermissionsAttribute(Tcl_Interp * interp, int objIndex, Tcl_Obj * fileName, Tcl_Obj ** attributePtrPtr)
+static int GetPermissionsAttribute(Tcl_Interp *interp, int objIndex, Tcl_Obj *fileName,
+                                   Tcl_Obj **attributePtrPtr)
 {
     Tcl_StatBuf statBuf;
     char returnString[7];
@@ -1148,13 +1097,12 @@ GetPermissionsAttribute(Tcl_Interp * interp, int objIndex, Tcl_Obj * fileName, T
     result = TclpObjStat(fileName, &statBuf);
 
     if (result != 0) {
-	Tcl_AppendResult(interp, "could not read \"",
-		Tcl_GetString(fileName), "\": ",
-		Tcl_PosixError(interp), (char *) NULL);
-	return TCL_ERROR;
+        Tcl_AppendResult(interp, "could not read \"", Tcl_GetString(fileName),
+                         "\": ", Tcl_PosixError(interp), (char *)NULL);
+        return TCL_ERROR;
     }
 
-    sprintf(returnString, "%0#5lo", (long) (statBuf.st_mode & 0x00007FFF));
+    sprintf(returnString, "%0#5lo", (long)(statBuf.st_mode & 0x00007FFF));
 
     *attributePtrPtr = Tcl_NewStringObj(returnString, -1);
 
@@ -1177,45 +1125,42 @@ GetPermissionsAttribute(Tcl_Interp * interp, int objIndex, Tcl_Obj * fileName, T
  *---------------------------------------------------------------------------
  */
 
-static int
-SetGroupAttribute(Tcl_Interp * interp, int objIndex, Tcl_Obj * fileName, Tcl_Obj * attributePtr)
+static int SetGroupAttribute(Tcl_Interp *interp, int objIndex, Tcl_Obj *fileName,
+                             Tcl_Obj *attributePtr)
 {
     long gid;
     int result;
     CONST char *native;
 
     if (Tcl_GetLongFromObj(NULL, attributePtr, &gid) != TCL_OK) {
-	Tcl_DString ds;
-	struct group *groupPtr;
-	CONST char *string;
-	int length;
+        Tcl_DString ds;
+        struct group *groupPtr;
+        CONST char *string;
+        int length;
 
-	string = Tcl_GetStringFromObj(attributePtr, &length);
+        string = Tcl_GetStringFromObj(attributePtr, &length);
 
-	native = Tcl_UtfToExternalDString(NULL, string, length, &ds);
-	groupPtr = getgrnam(native);			/* INTL: Native. */
-	Tcl_DStringFree(&ds);
+        native = Tcl_UtfToExternalDString(NULL, string, length, &ds);
+        groupPtr = getgrnam(native); /* INTL: Native. */
+        Tcl_DStringFree(&ds);
 
-	if (groupPtr == NULL) {
-	    endgrent();
-	    Tcl_AppendResult(interp, "could not set group for file \"",
-		    Tcl_GetString(fileName), "\": group \"",
-		    string, "\" does not exist",
-		    (char *) NULL);
-	    return TCL_ERROR;
-	}
-	gid = groupPtr->gr_gid;
+        if (groupPtr == NULL) {
+            endgrent();
+            Tcl_AppendResult(interp, "could not set group for file \"", Tcl_GetString(fileName),
+                             "\": group \"", string, "\" does not exist", (char *)NULL);
+            return TCL_ERROR;
+        }
+        gid = groupPtr->gr_gid;
     }
 
     native = Tcl_FSGetNativePath(fileName);
-    result = chown(native, (uid_t) -1, (gid_t) gid);	/* INTL: Native. */
+    result = chown(native, (uid_t)-1, (gid_t)gid); /* INTL: Native. */
 
     endgrent();
     if (result != 0) {
-	Tcl_AppendResult(interp, "could not set group for file \"",
-	    Tcl_GetString(fileName), "\": ", Tcl_PosixError(interp),
-	    (char *) NULL);
-	return TCL_ERROR;
+        Tcl_AppendResult(interp, "could not set group for file \"", Tcl_GetString(fileName),
+                         "\": ", Tcl_PosixError(interp), (char *)NULL);
+        return TCL_ERROR;
     }
     return TCL_OK;
 }
@@ -1236,43 +1181,40 @@ SetGroupAttribute(Tcl_Interp * interp, int objIndex, Tcl_Obj * fileName, Tcl_Obj
  *---------------------------------------------------------------------------
  */
 
-static int
-SetOwnerAttribute(Tcl_Interp * interp, int objIndex, Tcl_Obj * fileName, Tcl_Obj * attributePtr)
+static int SetOwnerAttribute(Tcl_Interp *interp, int objIndex, Tcl_Obj *fileName,
+                             Tcl_Obj *attributePtr)
 {
     long uid;
     int result;
     CONST char *native;
 
     if (Tcl_GetLongFromObj(NULL, attributePtr, &uid) != TCL_OK) {
-	Tcl_DString ds;
-	struct passwd *pwPtr;
-	CONST char *string;
-	int length;
+        Tcl_DString ds;
+        struct passwd *pwPtr;
+        CONST char *string;
+        int length;
 
-	string = Tcl_GetStringFromObj(attributePtr, &length);
+        string = Tcl_GetStringFromObj(attributePtr, &length);
 
-	native = Tcl_UtfToExternalDString(NULL, string, length, &ds);
-	pwPtr = getpwnam(native);			/* INTL: Native. */
-	Tcl_DStringFree(&ds);
+        native = Tcl_UtfToExternalDString(NULL, string, length, &ds);
+        pwPtr = getpwnam(native); /* INTL: Native. */
+        Tcl_DStringFree(&ds);
 
-	if (pwPtr == NULL) {
-	    Tcl_AppendResult(interp, "could not set owner for file \"",
-			     Tcl_GetString(fileName), "\": user \"",
-			     string, "\" does not exist",
-		    (char *) NULL);
-	    return TCL_ERROR;
-	}
-	uid = pwPtr->pw_uid;
+        if (pwPtr == NULL) {
+            Tcl_AppendResult(interp, "could not set owner for file \"", Tcl_GetString(fileName),
+                             "\": user \"", string, "\" does not exist", (char *)NULL);
+            return TCL_ERROR;
+        }
+        uid = pwPtr->pw_uid;
     }
 
     native = Tcl_FSGetNativePath(fileName);
-    result = chown(native, (uid_t) uid, (gid_t) -1);   /* INTL: Native. */
+    result = chown(native, (uid_t)uid, (gid_t)-1); /* INTL: Native. */
 
     if (result != 0) {
-	Tcl_AppendResult(interp, "could not set owner for file \"",
-			 Tcl_GetString(fileName), "\": ",
-			 Tcl_PosixError(interp), (char *) NULL);
-	return TCL_ERROR;
+        Tcl_AppendResult(interp, "could not set owner for file \"", Tcl_GetString(fileName),
+                         "\": ", Tcl_PosixError(interp), (char *)NULL);
+        return TCL_ERROR;
     }
     return TCL_OK;
 }
@@ -1293,8 +1235,8 @@ SetOwnerAttribute(Tcl_Interp * interp, int objIndex, Tcl_Obj * fileName, Tcl_Obj
  *---------------------------------------------------------------------------
  */
 
-static int
-SetPermissionsAttribute(Tcl_Interp * interp, int objIndex, Tcl_Obj * fileName, Tcl_Obj * attributePtr)
+static int SetPermissionsAttribute(Tcl_Interp *interp, int objIndex, Tcl_Obj *fileName,
+                                   Tcl_Obj *attributePtr)
 {
     long mode;
     mode_t newMode;
@@ -1305,42 +1247,39 @@ SetPermissionsAttribute(Tcl_Interp * interp, int objIndex, Tcl_Obj * fileName, T
      * First try if the string is a number
      */
     if (Tcl_GetLongFromObj(NULL, attributePtr, &mode) == TCL_OK) {
-        newMode = (mode_t) (mode & 0x00007FFF);
+        newMode = (mode_t)(mode & 0x00007FFF);
     } else {
-	Tcl_StatBuf buf;
-	char *modeStringPtr = Tcl_GetString(attributePtr);
+        Tcl_StatBuf buf;
+        char *modeStringPtr = Tcl_GetString(attributePtr);
 
-	/*
+        /*
 	 * Try the forms "rwxrwxrwx" and "ugo=rwx"
 	 *
 	 * We get the current mode of the file, in order to allow for
 	 * ug+-=rwx style chmod strings.
 	 */
-	result = TclpObjStat(fileName, &buf);
-	if (result != 0) {
-	    Tcl_AppendResult(interp, "could not read \"",
-		    Tcl_GetString(fileName), "\": ",
-		    Tcl_PosixError(interp), (char *) NULL);
-	    return TCL_ERROR;
-	}
-	newMode = (mode_t) (buf.st_mode & 0x00007FFF);
+        result = TclpObjStat(fileName, &buf);
+        if (result != 0) {
+            Tcl_AppendResult(interp, "could not read \"", Tcl_GetString(fileName),
+                             "\": ", Tcl_PosixError(interp), (char *)NULL);
+            return TCL_ERROR;
+        }
+        newMode = (mode_t)(buf.st_mode & 0x00007FFF);
 
-	if (GetModeFromPermString(NULL, modeStringPtr, &newMode) != TCL_OK) {
-	    Tcl_AppendStringsToObj(Tcl_GetObjResult(interp),
-		    "unknown permission string format \"",
-		    modeStringPtr, "\"", (char *) NULL);
-	    return TCL_ERROR;
-	}
+        if (GetModeFromPermString(NULL, modeStringPtr, &newMode) != TCL_OK) {
+            Tcl_AppendStringsToObj(Tcl_GetObjResult(interp), "unknown permission string format \"",
+                                   modeStringPtr, "\"", (char *)NULL);
+            return TCL_ERROR;
+        }
     }
 
     native = Tcl_FSGetNativePath(fileName);
-    result = chmod(native, newMode);		/* INTL: Native. */
+    result = chmod(native, newMode); /* INTL: Native. */
     if (result != 0) {
-	Tcl_AppendStringsToObj(Tcl_GetObjResult(interp),
-		"could not set permissions for file \"",
-		Tcl_GetString(fileName), "\": ",
-		Tcl_PosixError(interp), (char *) NULL);
-	return TCL_ERROR;
+        Tcl_AppendStringsToObj(Tcl_GetObjResult(interp), "could not set permissions for file \"",
+                               Tcl_GetString(fileName), "\": ", Tcl_PosixError(interp),
+                               (char *)NULL);
+        return TCL_ERROR;
     }
     return TCL_OK;
 }
@@ -1361,10 +1300,9 @@ SetPermissionsAttribute(Tcl_Interp * interp, int objIndex, Tcl_Obj * fileName, T
  *---------------------------------------------------------------------------
  */
 
-Tcl_Obj*
-TclpObjListVolumes(void)
+Tcl_Obj *TclpObjListVolumes(void)
 {
-    Tcl_Obj *resultPtr = Tcl_NewStringObj("/",1);
+    Tcl_Obj *resultPtr = Tcl_NewStringObj("/", 1);
 
     Tcl_IncrRefCount(resultPtr);
     return resultPtr;
@@ -1388,14 +1326,13 @@ TclpObjListVolumes(void)
  *----------------------------------------------------------------------
  */
 
-static int
-GetModeFromPermString(Tcl_Interp * interp, char * modeStringPtr, mode_t * modePtr)
+static int GetModeFromPermString(Tcl_Interp *interp, char *modeStringPtr, mode_t *modePtr)
 {
     mode_t newMode;
-    mode_t oldMode;		/* Storage for the value of the old mode
+    mode_t oldMode; /* Storage for the value of the old mode
 				 * (that is passed in), to allow for the
 				 * chmod style manipulation */
-    int i,n, who, op, what, op_found, who_found;
+    int i, n, who, op, what, op_found, who_found;
 
     /*
      * We start off checking for an "rwxrwxrwx" style permissions string
@@ -1406,150 +1343,150 @@ GetModeFromPermString(Tcl_Interp * interp, char * modeStringPtr, mode_t * modePt
 
     newMode = 0;
     for (i = 0; i < 9; i++) {
-	switch (*(modeStringPtr+i)) {
-	    case 'r':
-		if ((i%3) != 0) {
-		    goto chmodStyleCheck;
-		}
-		newMode |= (1<<(8-i));
-		break;
-	    case 'w':
-		if ((i%3) != 1) {
-		    goto chmodStyleCheck;
-		}
-		newMode |= (1<<(8-i));
-		break;
-	    case 'x':
-		if ((i%3) != 2) {
-		    goto chmodStyleCheck;
-		}
-		newMode |= (1<<(8-i));
-		break;
-	    case 's':
-		if (((i%3) != 2) || (i > 5)) {
-		    goto chmodStyleCheck;
-		}
-		newMode |= (1<<(8-i));
-		newMode |= (1<<(11-(i/3)));
-		break;
-	    case 'S':
-		if (((i%3) != 2) || (i > 5)) {
-		    goto chmodStyleCheck;
-		}
-		newMode |= (1<<(11-(i/3)));
-		break;
-	    case 't':
-		if (i != 8) {
-		    goto chmodStyleCheck;
-		}
-		newMode |= (1<<(8-i));
-		newMode |= (1<<9);
-		break;
-	    case 'T':
-		if (i != 8) {
-		    goto chmodStyleCheck;
-		}
-		newMode |= (1<<9);
-		break;
-	    case '-':
-		break;
-	    default:
-		/*
+        switch (*(modeStringPtr + i)) {
+        case 'r':
+            if ((i % 3) != 0) {
+                goto chmodStyleCheck;
+            }
+            newMode |= (1 << (8 - i));
+            break;
+        case 'w':
+            if ((i % 3) != 1) {
+                goto chmodStyleCheck;
+            }
+            newMode |= (1 << (8 - i));
+            break;
+        case 'x':
+            if ((i % 3) != 2) {
+                goto chmodStyleCheck;
+            }
+            newMode |= (1 << (8 - i));
+            break;
+        case 's':
+            if (((i % 3) != 2) || (i > 5)) {
+                goto chmodStyleCheck;
+            }
+            newMode |= (1 << (8 - i));
+            newMode |= (1 << (11 - (i / 3)));
+            break;
+        case 'S':
+            if (((i % 3) != 2) || (i > 5)) {
+                goto chmodStyleCheck;
+            }
+            newMode |= (1 << (11 - (i / 3)));
+            break;
+        case 't':
+            if (i != 8) {
+                goto chmodStyleCheck;
+            }
+            newMode |= (1 << (8 - i));
+            newMode |= (1 << 9);
+            break;
+        case 'T':
+            if (i != 8) {
+                goto chmodStyleCheck;
+            }
+            newMode |= (1 << 9);
+            break;
+        case '-':
+            break;
+        default:
+            /*
 		 * Oops, not what we thought it was, so go on
 		 */
-		goto chmodStyleCheck;
-	}
+            goto chmodStyleCheck;
+        }
     }
     *modePtr = newMode;
     return TCL_OK;
 
-    chmodStyleCheck:
+chmodStyleCheck:
     /*
      * We now check for an "ugoa+-=rwxst" style permissions string
      */
 
-    for (n = 0 ; *(modeStringPtr+n) != '\0' ; n = n + i) {
-	oldMode = *modePtr;
-	who = op = what = op_found = who_found = 0;
-	for (i = 0 ; *(modeStringPtr+n+i) != '\0' ; i++ ) {
-	    if (!who_found) {
-		/* who */
-		switch (*(modeStringPtr+n+i)) {
-		    case 'u' :
-			who |= 0x9c0;
-			continue;
-		    case 'g' :
-			who |= 0x438;
-			continue;
-		    case 'o' :
-			who |= 0x207;
-			continue;
-		    case 'a' :
-			who |= 0xfff;
-			continue;
-		}
-	    }
-	    who_found = 1;
-	    if (who == 0) {
-		who = 0xfff;
-	    }
-	    if (!op_found) {
-		/* op */
-		switch (*(modeStringPtr+n+i)) {
-		    case '+' :
-			op = 1;
-			op_found = 1;
-			continue;
-		    case '-' :
-			op = 2;
-			op_found = 1;
-			continue;
-		    case '=' :
-			op = 3;
-			op_found = 1;
-			continue;
-		    default  :
-			return TCL_ERROR;
-		}
-	    }
-	    /* what */
-	    switch (*(modeStringPtr+n+i)) {
-		case 'r' :
-		    what |= 0x124;
-		    continue;
-		case 'w' :
-		    what |= 0x92;
-		    continue;
-		case 'x' :
-		    what |= 0x49;
-		    continue;
-		case 's' :
-		    what |= 0xc00;
-		    continue;
-		case 't' :
-		    what |= 0x200;
-		    continue;
-		case ',' :
-		    break;
-		default  :
-		    return TCL_ERROR;
-	    }
-	    if (*(modeStringPtr+n+i) == ',') {
-		i++;
-		break;
-	    }
-	}
-	switch (op) {
-	    case 1 :
-		*modePtr = oldMode | (who & what);
-		continue;
-	    case 2 :
-		*modePtr = oldMode & ~(who & what);
-		continue;
-	    case 3 :
-		*modePtr = (oldMode & ~who) | (who & what);
-		continue;
-	}
+    for (n = 0; *(modeStringPtr + n) != '\0'; n = n + i) {
+        oldMode = *modePtr;
+        who = op = what = op_found = who_found = 0;
+        for (i = 0; *(modeStringPtr + n + i) != '\0'; i++) {
+            if (!who_found) {
+                /* who */
+                switch (*(modeStringPtr + n + i)) {
+                case 'u':
+                    who |= 0x9c0;
+                    continue;
+                case 'g':
+                    who |= 0x438;
+                    continue;
+                case 'o':
+                    who |= 0x207;
+                    continue;
+                case 'a':
+                    who |= 0xfff;
+                    continue;
+                }
+            }
+            who_found = 1;
+            if (who == 0) {
+                who = 0xfff;
+            }
+            if (!op_found) {
+                /* op */
+                switch (*(modeStringPtr + n + i)) {
+                case '+':
+                    op = 1;
+                    op_found = 1;
+                    continue;
+                case '-':
+                    op = 2;
+                    op_found = 1;
+                    continue;
+                case '=':
+                    op = 3;
+                    op_found = 1;
+                    continue;
+                default:
+                    return TCL_ERROR;
+                }
+            }
+            /* what */
+            switch (*(modeStringPtr + n + i)) {
+            case 'r':
+                what |= 0x124;
+                continue;
+            case 'w':
+                what |= 0x92;
+                continue;
+            case 'x':
+                what |= 0x49;
+                continue;
+            case 's':
+                what |= 0xc00;
+                continue;
+            case 't':
+                what |= 0x200;
+                continue;
+            case ',':
+                break;
+            default:
+                return TCL_ERROR;
+            }
+            if (*(modeStringPtr + n + i) == ',') {
+                i++;
+                break;
+            }
+        }
+        switch (op) {
+        case 1:
+            *modePtr = oldMode | (who & what);
+            continue;
+        case 2:
+            *modePtr = oldMode & ~(who & what);
+            continue;
+        case 3:
+            *modePtr = (oldMode & ~who) | (who & what);
+            continue;
+        }
     }
     return TCL_OK;
 }
@@ -1574,8 +1511,7 @@ GetModeFromPermString(Tcl_Interp * interp, char * modeStringPtr, mode_t * modePt
  *
  *---------------------------------------------------------------------------
  */
-int
-TclpObjNormalizePath(Tcl_Interp * interp, Tcl_Obj * pathPtr, int nextCheckpoint)
+int TclpObjNormalizePath(Tcl_Interp *interp, Tcl_Obj *pathPtr, int nextCheckpoint)
 {
     char *currentPathEndPosition;
     int pathLen;
@@ -1593,48 +1529,46 @@ TclpObjNormalizePath(Tcl_Interp * interp, Tcl_Obj * pathPtr, int nextCheckpoint)
      */
     currentPathEndPosition = path + nextCheckpoint;
     if (*currentPathEndPosition == '/') {
-	currentPathEndPosition++;
+        currentPathEndPosition++;
     }
 
 #ifndef NO_REALPATH
     /* For speed, try to get the entire path in one go */
     if (nextCheckpoint == 0) {
         char *lastDir = strrchr(currentPathEndPosition, '/');
-	if (lastDir != NULL) {
-	    nativePath = Tcl_UtfToExternalDString(NULL, path,
-						  lastDir - path, &ds);
-	    if (Realpath(nativePath, normPath) != NULL) {
-		nextCheckpoint = lastDir - path;
-		goto wholeStringOk;
-	    }
-	}
+        if (lastDir != NULL) {
+            nativePath = Tcl_UtfToExternalDString(NULL, path, lastDir - path, &ds);
+            if (Realpath(nativePath, normPath) != NULL) {
+                nextCheckpoint = lastDir - path;
+                goto wholeStringOk;
+            }
+        }
     }
     /* Else do it the slow way */
 #endif
 
     while (1) {
-	cur = *currentPathEndPosition;
-	if ((cur == '/') && (path != currentPathEndPosition)) {
-	    /* Reached directory separator */
-	    Tcl_DString ds;
-	    CONST char *nativePath;
-	    int accessOk;
+        cur = *currentPathEndPosition;
+        if ((cur == '/') && (path != currentPathEndPosition)) {
+            /* Reached directory separator */
+            Tcl_DString ds;
+            CONST char *nativePath;
+            int accessOk;
 
-	    nativePath = Tcl_UtfToExternalDString(NULL, path,
-		    currentPathEndPosition - path, &ds);
-	    accessOk = access(nativePath, F_OK);
-	    Tcl_DStringFree(&ds);
-	    if (accessOk != 0) {
-		/* File doesn't exist */
-		break;
-	    }
-	    /* Update the acceptable point */
-	    nextCheckpoint = currentPathEndPosition - path;
-	} else if (cur == 0) {
-	    /* Reached end of string */
-	    break;
-	}
-	currentPathEndPosition++;
+            nativePath = Tcl_UtfToExternalDString(NULL, path, currentPathEndPosition - path, &ds);
+            accessOk = access(nativePath, F_OK);
+            Tcl_DStringFree(&ds);
+            if (accessOk != 0) {
+                /* File doesn't exist */
+                break;
+            }
+            /* Update the acceptable point */
+            nextCheckpoint = currentPathEndPosition - path;
+        } else if (cur == 0) {
+            /* Reached end of string */
+            break;
+        }
+        currentPathEndPosition++;
     }
     /*
      * We should really now convert this to a canonical path.  We do
@@ -1650,55 +1584,50 @@ TclpObjNormalizePath(Tcl_Interp * interp, Tcl_Obj * pathPtr, int nextCheckpoint)
      * platforms, passing an empty string to 'Realpath' will give us the
      * normalized pwd, which is not what we want at all!
      */
-    if (nextCheckpoint == 0) return 0;
+    if (nextCheckpoint == 0)
+        return 0;
 
     nativePath = Tcl_UtfToExternalDString(NULL, path, nextCheckpoint, &ds);
     if (Realpath(nativePath, normPath) != NULL) {
-	int newNormLen;
-	wholeStringOk:
-	newNormLen = strlen(normPath);
-	if ((newNormLen == Tcl_DStringLength(&ds))
-		&& (strcmp(normPath, nativePath) == 0)) {
-	    /* String is unchanged */
-	    Tcl_DStringFree(&ds);
-	    if (path[nextCheckpoint] != '\0') {
-		nextCheckpoint++;
-	    }
-	    return nextCheckpoint;
-	}
+        int newNormLen;
+    wholeStringOk:
+        newNormLen = strlen(normPath);
+        if ((newNormLen == Tcl_DStringLength(&ds)) && (strcmp(normPath, nativePath) == 0)) {
+            /* String is unchanged */
+            Tcl_DStringFree(&ds);
+            if (path[nextCheckpoint] != '\0') {
+                nextCheckpoint++;
+            }
+            return nextCheckpoint;
+        }
 
-	/*
+        /*
 	 * Free up the native path and put in its place the
 	 * converted, normalized path.
 	 */
-	Tcl_DStringFree(&ds);
-	Tcl_ExternalToUtfDString(NULL, normPath, (int) newNormLen, &ds);
+        Tcl_DStringFree(&ds);
+        Tcl_ExternalToUtfDString(NULL, normPath, (int)newNormLen, &ds);
 
-	if (path[nextCheckpoint] != '\0') {
-	    /* not at end, append remaining path */
-	    int normLen = Tcl_DStringLength(&ds);
-	    Tcl_DStringAppend(&ds, path + nextCheckpoint,
-		    pathLen - nextCheckpoint);
-	    /*
+        if (path[nextCheckpoint] != '\0') {
+            /* not at end, append remaining path */
+            int normLen = Tcl_DStringLength(&ds);
+            Tcl_DStringAppend(&ds, path + nextCheckpoint, pathLen - nextCheckpoint);
+            /*
 	     * We recognise up to and including the directory
 	     * separator.
 	     */
-	    nextCheckpoint = normLen + 1;
-	} else {
-	    /* We recognise the whole string */
-	    nextCheckpoint = Tcl_DStringLength(&ds);
-	}
-	/*
+            nextCheckpoint = normLen + 1;
+        } else {
+            /* We recognise the whole string */
+            nextCheckpoint = Tcl_DStringLength(&ds);
+        }
+        /*
 	 * Overwrite with the normalized path.
 	 */
-	Tcl_SetStringObj(pathPtr, Tcl_DStringValue(&ds),
-		Tcl_DStringLength(&ds));
+        Tcl_SetStringObj(pathPtr, Tcl_DStringValue(&ds), Tcl_DStringLength(&ds));
     }
     Tcl_DStringFree(&ds);
-#endif	/* !NO_REALPATH */
+#endif /* !NO_REALPATH */
 
     return nextCheckpoint;
 }
-
-
-

@@ -7,19 +7,22 @@ sub transtile {
     # Create a top-level window that demonstrates tiles
     # and transparent stuff.
 
-    my($demo) = @_;
-    $TOP = $MW->WidgetDemo(
-        -name     => $demo,
-        -text     => ['This window demonstrates tiles and transparent images. The Canvas has a yellow background, which displays for one second before it\'s overlayed with a tile of tiny camels. On top of the tile layer are three non-transparent images that obscure the tile. Canvas items such as ovals, rectangles and polygons cannot react to bound events unless they are filled with a color - move the cursor over the blue circle and note that it reacts to <Motion> events. The transparent circle outlined in red to the left of the blue circle does not react to <Motion> events in its interior because it\'s transparent, or unfilled. If you need a transparent item that also reacts to events then add a transparent stipple. The bottom red circle is both transparent and aware of events. Finally, a blue lattice (a transparent GIF that\'s been Base64 encoded so it can be embedded in the source) is overlayed on top of everything, anchored to the southeast corner of the Canvas.', -wraplength => '8i'],
+    my ($demo) = @_;
+    $TOP = $MW->WidgetDemo (
+        -name => $demo,
+        -text => [
+            'This window demonstrates tiles and transparent images. The Canvas has a yellow background, which displays for one second before it\'s overlayed with a tile of tiny camels. On top of the tile layer are three non-transparent images that obscure the tile. Canvas items such as ovals, rectangles and polygons cannot react to bound events unless they are filled with a color - move the cursor over the blue circle and note that it reacts to <Motion> events. The transparent circle outlined in red to the left of the blue circle does not react to <Motion> events in its interior because it\'s transparent, or unfilled. If you need a transparent item that also reacts to events then add a transparent stipple. The bottom red circle is both transparent and aware of events. Finally, a blue lattice (a transparent GIF that\'s been Base64 encoded so it can be embedded in the source) is overlayed on top of everything, anchored to the southeast corner of the Canvas.',
+            -wraplength => '8i'
+        ],
         -title    => 'Tile and Transparent Demonstration',
         -iconname => 'transtile',
     );
 
-    my $tile = $TOP->Photo(-file =>Tk->findINC('Camel.xpm'));
+    my $tile = $TOP->Photo ( -file => Tk->findINC ('Camel.xpm') );
 
     # A tiled Canvas - the tile overlays the background color.
 
-    my $c = $TOP->Canvas(
+    my $c = $TOP->Canvas (
         -background  => 'yellow',
         -width       => 300,
         -height      => 250,
@@ -27,63 +30,64 @@ sub transtile {
         -borderwidth => 3,
     )->grid;
     $c->update;
-    $c->after(1000);
-    $c->configure(-tile => $tile);
+    $c->after     (1000);
+    $c->configure ( -tile => $tile );
 
     # These images are not transparent, thus they obscure the tile
     # or background.
 
-    my($x, $y) = (30, 30);
+    my ( $x, $y ) = ( 30, 30 );
     foreach (qw/Xcamel.gif anim.gif icon.gif/) {
-	$c->createImage($x, $y, -image => $TOP->Photo(-file => Tk->findINC($_)));
-	$x += 50;
-	$y += 50;
+        $c->createImage ( $x, $y, -image => $TOP->Photo ( -file => Tk->findINC ($_) ) );
+        $x += 50;
+        $y += 50;
     }
 
     # Transparent Canvas items do not generate events.
 
     my $cb = sub {
-	print "Over circle, args = @_!\n";
+        print "Over circle, args = @_!\n";
     };
 
     # Not filled (transparent), no events.
 
-    my $o1 = $c->createOval(25, 25, 100, 100,
-        -outline => 'red',
-    );
-    $c->bind($o1, '<Motion>' => $cb);
+    my $o1 = $c->createOval ( 25, 25, 100, 100, -outline => 'red', );
+    $c->bind ( $o1, '<Motion>' => $cb );
 
     # Filled (non-transparent), but with events.
 
-    my $o2 = $c->createOval(155, 25, 225, 100,
+    my $o2 = $c->createOval (
+        155, 25, 225, 100,
         -outline => 'red',
         -fill    => 'blue',
     );
-    $c->bind($o2, '<Motion>' => $cb);
+    $c->bind ( $o2, '<Motion>' => $cb );
 
     # Transparently filled, with events.
 
-    my $o3 = $c->createOval(25, 120, 100, 195,
+    my $o3 = $c->createOval (
+        25, 120, 100, 195,
         -outline => 'red',
         -fill    => 'blue',
         -stipple => 'transparent',
     );
-    $c->bind($o3, '<Motion>' => $cb);
+    $c->bind ( $o3, '<Motion>' => $cb );
 
     # A transparent GIF overlaying everything.
 
-    $c->createImage(300, 300,
-        -image => $TOP->Photo(-data => &encoded_gif, -format => 'gif'),
-	-anchor => 'se',
+    $c->createImage (
+        300, 300,
+        -image  => $TOP->Photo ( -data => &encoded_gif, -format => 'gif' ),
+        -anchor => 'se',
     );
 
-} # end transtile
+}    # end transtile
 
 sub encoded_gif {
 
     # A Base64 encoded transparent GIF.
 
-    my $gif =  <<'END_OF_GIF';
+    my $gif = <<'END_OF_GIF';
 R0lGODlhyADIAIAAAB0A/////yH+Dk1hZGUgd2l0aCBHSU1QACH5BAEKAAEALAAAAADIAMgAAAL+
 jI+py+0Po5y02ouz3rz7D4biSJbmiabqCgJuC7DZK9Ly5+Zdrt8Sb+MAYzDUkKgZ+n5AXNOjLB03
 R6TQmpxeo9seSTsDZ3ldctk7fo7EGC5VnQ6+zWd5CB6mx9Ft/N6p92WXBejXt4Z1trTI4MboM/i4
@@ -108,6 +112,6 @@ END_OF_GIF
 
     return $gif;
 
-} # end encoded_gif
+}    # end encoded_gif
 
 1;

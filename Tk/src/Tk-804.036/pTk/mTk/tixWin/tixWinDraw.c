@@ -15,15 +15,13 @@
 
 #include <tkInt.h>
 #ifdef __PM__
-#    define __PM_WIN__
-#    include <tkOS2Int.h>
+#define __PM_WIN__
+#include <tkOS2Int.h>
 #else
-#    include <tkWinInt.h>
+#include <tkWinInt.h>
 #endif
 #include "tixInt.h"
 #include "tixPort.h"
-
-
 
 /*----------------------------------------------------------------------
  * TixpDrawTmpLine --
@@ -36,8 +34,7 @@
  *----------------------------------------------------------------------
  */
 
-void
-TixpDrawTmpLine(int x1, int y1, int x2, int y2, Tk_Window tkwin)
+void TixpDrawTmpLine(int x1, int y1, int x2, int y2, Tk_Window tkwin)
 {
 #ifdef __PM__
     panic("Not implemented: TixpDrawTmpLine");
@@ -49,7 +46,7 @@ TixpDrawTmpLine(int x1, int y1, int x2, int y2, Tk_Window tkwin)
 
     desktop = GetDesktopWindow();
     hdc = GetWindowDC(desktop);
-    hpen = CreatePen(PS_SOLID, 0, RGB(255,255,255));
+    hpen = CreatePen(PS_SOLID, 0, RGB(255, 255, 255));
 
     old = SelectObject(hdc, hpen);
     SetROP2(hdc, R2_XORPEN);
@@ -71,8 +68,7 @@ TixpDrawTmpLine(int x1, int y1, int x2, int y2, Tk_Window tkwin)
  */
 
 #ifndef __PM__
-void
-TixpDrawAnchorLines(Display * display, Drawable drawable, GC gc, int x, int y, int w, int h)
+void TixpDrawAnchorLines(Display *display, Drawable drawable, GC gc, int x, int y, int w, int h)
 {
     HDC hdc;
     TkWinDCState state;
@@ -84,10 +80,10 @@ TixpDrawAnchorLines(Display * display, Drawable drawable, GC gc, int x, int y, i
 
     old = SelectObject(hdc, hpen);
     MoveToEx(hdc, x, y, NULL);
-    LineTo(hdc, x,     y+h-1);
-    LineTo(hdc, x+w-1, y+h-1);
-    LineTo(hdc, x+w-1, y);
-    LineTo(hdc, x,     y);
+    LineTo(hdc, x, y + h - 1);
+    LineTo(hdc, x + w - 1, y + h - 1);
+    LineTo(hdc, x + w - 1, y);
+    LineTo(hdc, x, y);
 
     SelectObject(hdc, old);
     DeleteObject(hpen);
@@ -95,5 +91,3 @@ TixpDrawAnchorLines(Display * display, Drawable drawable, GC gc, int x, int y, i
     TkWinReleaseDrawableDC(drawable, hdc, &state);
 }
 #endif
-
-

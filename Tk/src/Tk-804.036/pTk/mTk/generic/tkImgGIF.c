@@ -43,11 +43,11 @@
  * Any other invalid character is treated as an EOF
  */
 
-#define GIF_SPECIAL	(256)
-#define GIF_PAD		(GIF_SPECIAL+1)
-#define GIF_SPACE	(GIF_SPECIAL+2)
-#define GIF_BAD		(GIF_SPECIAL+3)
-#define GIF_DONE	(GIF_SPECIAL+4)
+#define GIF_SPECIAL (256)
+#define GIF_PAD (GIF_SPECIAL + 1)
+#define GIF_SPACE (GIF_SPECIAL + 2)
+#define GIF_BAD (GIF_SPECIAL + 3)
+#define GIF_DONE (GIF_SPECIAL + 4)
 
 /*
  * structure to "mimic" FILE for Mread, so we can look like fread.
@@ -56,9 +56,9 @@
  */
 
 typedef struct mFile {
-    unsigned char *data;	/* mmencoded source string */
-    int c;			/* bits left over from previous character */
-    int state;			/* decoder state (0-4 or GIF_DONE) */
+    unsigned char *data; /* mmencoded source string */
+    int c;               /* bits left over from previous character */
+    int state;           /* decoder state (0-4 or GIF_DONE) */
 } MFile;
 
 #include "tkInt.h"
@@ -77,15 +77,15 @@ typedef struct mFile {
  * encoding independant.
  */
 
-static CONST char GIF87a[] = {			/* ASCII GIF87a */
-    0x47, 0x49, 0x46, 0x38, 0x37, 0x61, 0x00
+static CONST char GIF87a[] = { /* ASCII GIF87a */
+                               0x47, 0x49, 0x46, 0x38, 0x37, 0x61, 0x00
 };
-static CONST char GIF89a[] = {			/* ASCII GIF89a */
-    0x47, 0x49, 0x46, 0x38, 0x39, 0x61, 0x00
+static CONST char GIF89a[] = { /* ASCII GIF89a */
+                               0x47, 0x49, 0x46, 0x38, 0x39, 0x61, 0x00
 };
-#  define GIF_TERMINATOR 0x3b			/* ASCII ; */
-#  define GIF_EXTENSION  0x21			/* ASCII ! */
-#  define GIF_START	 0x2c			/* ASCII , */
+#define GIF_TERMINATOR 0x3b /* ASCII ; */
+#define GIF_EXTENSION 0x21  /* ASCII ! */
+#define GIF_START 0x2c      /* ASCII , */
 
 /*
  * 			 HACK ALERT!!  HACK ALERT!!  HACK ALERT!!
@@ -103,82 +103,67 @@ static Tcl_ThreadDataKey dataKey;
  * The format record for the GIF file format:
  */
 
-static int      FileMatchGIF _ANSI_ARGS_((Tcl_Channel chan, Tcl_Obj *fileName,
-		    Tcl_Obj *format, int *widthPtr, int *heightPtr, Tcl_Interp *interp));
-static int      FileReadGIF  _ANSI_ARGS_((Tcl_Interp *interp,
-		    Tcl_Channel chan, Tcl_Obj *fileName, Tcl_Obj *format,
-		    Tk_PhotoHandle imageHandle, int destX, int destY,
-		    int width, int height, int srcX, int srcY));
-static int	StringMatchGIF _ANSI_ARGS_((Tcl_Obj *dataObj,
-		    Tcl_Obj *format, int *widthPtr, int *heightPtr, Tcl_Interp *interp));
-static int	StringReadGIF _ANSI_ARGS_((Tcl_Interp *interp, Tcl_Obj *dataObj,
-		    Tcl_Obj *format, Tk_PhotoHandle imageHandle,
-		    int destX, int destY, int width, int height,
-		    int srcX, int srcY));
-static int 	FileWriteGIF _ANSI_ARGS_((Tcl_Interp *interp,
-		    char *filename, Tcl_Obj *format,
-		    Tk_PhotoImageBlock *blockPtr));
-static int	CommonWriteGIF _ANSI_ARGS_((Tcl_Interp *interp,
-		    Tcl_Channel handle, Tcl_Obj *format,
-		    Tk_PhotoImageBlock *blockPtr));
+static int FileMatchGIF _ANSI_ARGS_((Tcl_Channel chan, Tcl_Obj *fileName, Tcl_Obj *format,
+                                     int *widthPtr, int *heightPtr, Tcl_Interp *interp));
+static int FileReadGIF _ANSI_ARGS_((Tcl_Interp * interp, Tcl_Channel chan, Tcl_Obj *fileName,
+                                    Tcl_Obj *format, Tk_PhotoHandle imageHandle, int destX,
+                                    int destY, int width, int height, int srcX, int srcY));
+static int StringMatchGIF _ANSI_ARGS_((Tcl_Obj * dataObj, Tcl_Obj *format, int *widthPtr,
+                                       int *heightPtr, Tcl_Interp *interp));
+static int StringReadGIF _ANSI_ARGS_((Tcl_Interp * interp, Tcl_Obj *dataObj, Tcl_Obj *format,
+                                      Tk_PhotoHandle imageHandle, int destX, int destY, int width,
+                                      int height, int srcX, int srcY));
+static int FileWriteGIF _ANSI_ARGS_((Tcl_Interp * interp, char *filename, Tcl_Obj *format,
+                                     Tk_PhotoImageBlock *blockPtr));
+static int CommonWriteGIF _ANSI_ARGS_((Tcl_Interp * interp, Tcl_Channel handle, Tcl_Obj *format,
+                                       Tk_PhotoImageBlock *blockPtr));
 
 #undef tkImgFmtGIF
 Tk_PhotoImageFormat tkImgFmtGIF = {
-    "gif",		/* name */
-    FileMatchGIF,	/* fileMatchProc */
-    StringMatchGIF,	/* stringMatchProc */
-    FileReadGIF,	/* fileReadProc */
-    StringReadGIF,	/* stringReadProc */
-    FileWriteGIF,	/* fileWriteProc */
-    NULL,		/* stringWriteProc */
+    "gif",          /* name */
+    FileMatchGIF,   /* fileMatchProc */
+    StringMatchGIF, /* stringMatchProc */
+    FileReadGIF,    /* fileReadProc */
+    StringReadGIF,  /* stringReadProc */
+    FileWriteGIF,   /* fileWriteProc */
+    NULL,           /* stringWriteProc */
 };
 
-#define INTERLACE		0x40
-#define LOCALCOLORMAP		0x80
-#define BitSet(byte, bit)	(((byte) & (bit)) == (bit))
-#define MAXCOLORMAPSIZE		256
-#define CM_RED			0
-#define CM_GREEN		1
-#define CM_BLUE			2
-#define CM_ALPHA		3
-#define MAX_LWZ_BITS		12
-#define LM_to_uint(a,b)		(((b)<<8)|(a))
-#define ReadOK(file,buffer,len)	(Fread(buffer, len, 1, file) != 0)
+#define INTERLACE 0x40
+#define LOCALCOLORMAP 0x80
+#define BitSet(byte, bit) (((byte) & (bit)) == (bit))
+#define MAXCOLORMAPSIZE 256
+#define CM_RED 0
+#define CM_GREEN 1
+#define CM_BLUE 2
+#define CM_ALPHA 3
+#define MAX_LWZ_BITS 12
+#define LM_to_uint(a, b) (((b) << 8) | (a))
+#define ReadOK(file, buffer, len) (Fread(buffer, len, 1, file) != 0)
 
 /*
  * Prototypes for local procedures defined in this file:
  */
 
-static int		DoExtension _ANSI_ARGS_((Tcl_Channel chan, int label,
-			    int *transparent));
-static int		GetCode _ANSI_ARGS_((Tcl_Channel chan, int code_size,
-			    int flag));
-static int		GetDataBlock _ANSI_ARGS_((Tcl_Channel chan,
-			    unsigned char *buf));
-static int		ReadColorMap _ANSI_ARGS_((Tcl_Channel chan, int number,
-			    unsigned char buffer[MAXCOLORMAPSIZE][4]));
-static int		ReadGIFHeader _ANSI_ARGS_((Tcl_Channel chan,
-			    int *widthPtr, int *heightPtr));
-static int		ReadImage _ANSI_ARGS_((Tcl_Interp *interp,
-			    char *imagePtr, Tcl_Channel chan,
-			    int len, int rows,
-			    unsigned char cmap[MAXCOLORMAPSIZE][4],
-			    int width, int height, int srcX, int srcY,
-			    int interlace, int transparent));
+static int DoExtension _ANSI_ARGS_((Tcl_Channel chan, int label, int *transparent));
+static int GetCode _ANSI_ARGS_((Tcl_Channel chan, int code_size, int flag));
+static int GetDataBlock _ANSI_ARGS_((Tcl_Channel chan, unsigned char *buf));
+static int ReadColorMap _ANSI_ARGS_((Tcl_Channel chan, int number,
+                                     unsigned char buffer[MAXCOLORMAPSIZE][4]));
+static int ReadGIFHeader _ANSI_ARGS_((Tcl_Channel chan, int *widthPtr, int *heightPtr));
+static int ReadImage _ANSI_ARGS_((Tcl_Interp * interp, char *imagePtr, Tcl_Channel chan, int len,
+                                  int rows, unsigned char cmap[MAXCOLORMAPSIZE][4], int width,
+                                  int height, int srcX, int srcY, int interlace, int transparent));
 
 /*
  * these are for the BASE64 image reader code only
  */
 
-static int		Fread _ANSI_ARGS_((unsigned char *dst, size_t size,
-			    size_t count, Tcl_Channel chan));
-static int		Mread _ANSI_ARGS_((unsigned char *dst, size_t size,
-			    size_t count, MFile *handle));
-static int		Mgetc _ANSI_ARGS_((MFile *handle));
-static int		char64 _ANSI_ARGS_((int c));
-static void		mInit _ANSI_ARGS_((unsigned char *string,
-			    MFile *handle));
-
+static int Fread _ANSI_ARGS_((unsigned char *dst, size_t size, size_t count, Tcl_Channel chan));
+static int Mread _ANSI_ARGS_((unsigned char *dst, size_t size, size_t count, MFile *handle));
+static int Mgetc _ANSI_ARGS_((MFile * handle));
+static int char64 _ANSI_ARGS_((int c));
+static void mInit _ANSI_ARGS_((unsigned char *string, MFile *handle));
 
 /*
  *----------------------------------------------------------------------
@@ -198,10 +183,10 @@ static void		mInit _ANSI_ARGS_((unsigned char *string,
  *----------------------------------------------------------------------
  */
 
-static int
-FileMatchGIF(Tcl_Channel chan, Tcl_Obj * fileName, Tcl_Obj * format, int * widthPtr, int * heightPtr, Tcl_Interp * interp)
+static int FileMatchGIF(Tcl_Channel chan, Tcl_Obj *fileName, Tcl_Obj *format, int *widthPtr,
+                        int *heightPtr, Tcl_Interp *interp)
 {
-	return ReadGIFHeader(chan, widthPtr, heightPtr);
+    return ReadGIFHeader(chan, widthPtr, heightPtr);
 }
 
 /*
@@ -224,19 +209,18 @@ FileMatchGIF(Tcl_Channel chan, Tcl_Obj * fileName, Tcl_Obj * format, int * width
  *----------------------------------------------------------------------
  */
 
-static int
-FileReadGIF(interp, chan, fileName, format, imageHandle, destX, destY,
-	width, height, srcX, srcY)
-    Tcl_Interp *interp;		/* Interpreter to use for reporting errors. */
-    Tcl_Channel chan;		/* The image file, open for reading. */
-    Tcl_Obj *fileName;		/* The name of the image file. */
-    Tcl_Obj *format;		/* User-specified format object, or NULL. */
-    Tk_PhotoHandle imageHandle;	/* The photo image to write into. */
-    int destX, destY;		/* Coordinates of top-left pixel in
+static int FileReadGIF(interp, chan, fileName, format, imageHandle, destX, destY, width, height,
+                       srcX, srcY)
+Tcl_Interp *interp;         /* Interpreter to use for reporting errors. */
+Tcl_Channel chan;           /* The image file, open for reading. */
+Tcl_Obj *fileName;          /* The name of the image file. */
+Tcl_Obj *format;            /* User-specified format object, or NULL. */
+Tk_PhotoHandle imageHandle; /* The photo image to write into. */
+int destX, destY;           /* Coordinates of top-left pixel in
 				 * photo image to be written to. */
-    int width, height;		/* Dimensions of block of photo image to
+int width, height;          /* Dimensions of block of photo image to
 				 * be written to. */
-    int srcX, srcY;		/* Coordinates of top-left pixel to be used
+int srcX, srcY;             /* Coordinates of top-left pixel to be used
 				 * in image being read. */
 {
     int fileWidth, fileHeight;
@@ -248,62 +232,56 @@ FileReadGIF(interp, chan, fileName, format, imageHandle, destX, destY,
     int bitPixel;
     unsigned char colorMap[MAXCOLORMAPSIZE][4];
     int transparent = -1;
-    static CONST char *optionStrings[] = {
-	"-index",	NULL
-    };
+    static CONST char *optionStrings[] = { "-index", NULL };
 
-    if (format && Tcl_ListObjGetElements(interp, format,
-	    &argc, &objv) != TCL_OK) {
-	return TCL_ERROR;
+    if (format && Tcl_ListObjGetElements(interp, format, &argc, &objv) != TCL_OK) {
+        return TCL_ERROR;
     }
     for (i = 1; i < argc; i++) {
-	if (Tcl_GetIndexFromObj(interp, objv[i], optionStrings, "option name", 0,
-		&nBytes) != TCL_OK) {
-	    return TCL_ERROR;
-	}
-	if (i == (argc-1)) {
-	    Tcl_AppendResult(interp, "no value given for \"",
-		    Tcl_GetStringFromObj(objv[i], NULL),
-		    "\" option", (char *) NULL);
-	    return TCL_ERROR;
-	}
-	if (Tcl_GetIntFromObj(interp, objv[++i], &index) != TCL_OK) {
-	    return TCL_ERROR;
-	}
+        if (Tcl_GetIndexFromObj(interp, objv[i], optionStrings, "option name", 0, &nBytes) !=
+            TCL_OK) {
+            return TCL_ERROR;
+        }
+        if (i == (argc - 1)) {
+            Tcl_AppendResult(interp, "no value given for \"", Tcl_GetStringFromObj(objv[i], NULL),
+                             "\" option", (char *)NULL);
+            return TCL_ERROR;
+        }
+        if (Tcl_GetIntFromObj(interp, objv[++i], &index) != TCL_OK) {
+            return TCL_ERROR;
+        }
     }
     if (!ReadGIFHeader(chan, &fileWidth, &fileHeight)) {
-    	Tcl_AppendResult(interp, "couldn't read GIF header from file \"",
-		Tcl_GetString(fileName), "\"", NULL);
-	return TCL_ERROR;
+        Tcl_AppendResult(interp, "couldn't read GIF header from file \"", Tcl_GetString(fileName),
+                         "\"", NULL);
+        return TCL_ERROR;
     }
     if ((fileWidth <= 0) || (fileHeight <= 0)) {
-	Tcl_AppendResult(interp, "GIF image file \"", Tcl_GetString(fileName),
-		"\" has dimension(s) <= 0", (char *) NULL);
-	return TCL_ERROR;
+        Tcl_AppendResult(interp, "GIF image file \"", Tcl_GetString(fileName),
+                         "\" has dimension(s) <= 0", (char *)NULL);
+        return TCL_ERROR;
     }
 
     if (Fread(buf, 1, 3, chan) != 3) {
-	return TCL_OK;
+        return TCL_OK;
     }
-    bitPixel = 2<<(buf[0]&0x07);
+    bitPixel = 2 << (buf[0] & 0x07);
 
-    if (BitSet(buf[0], LOCALCOLORMAP)) {	/* Global Colormap */
-	if (!ReadColorMap(chan, bitPixel, colorMap)) {
-	    Tcl_AppendResult(interp, "error reading color map",
-		    (char *) NULL);
-	    return TCL_ERROR;
-	}
+    if (BitSet(buf[0], LOCALCOLORMAP)) { /* Global Colormap */
+        if (!ReadColorMap(chan, bitPixel, colorMap)) {
+            Tcl_AppendResult(interp, "error reading color map", (char *)NULL);
+            return TCL_ERROR;
+        }
     }
 
     if ((srcX + width) > fileWidth) {
-	width = fileWidth - srcX;
+        width = fileWidth - srcX;
     }
     if ((srcY + height) > fileHeight) {
-	height = fileHeight - srcY;
+        height = fileHeight - srcY;
     }
-    if ((width <= 0) || (height <= 0)
-	    || (srcX >= fileWidth) || (srcY >= fileHeight)) {
-	return TCL_OK;
+    if ((width <= 0) || (height <= 0) || (srcX >= fileWidth) || (srcY >= fileHeight)) {
+        return TCL_OK;
     }
 
     Tk_PhotoExpand(imageHandle, destX + width, destY + height);
@@ -319,85 +297,78 @@ FileReadGIF(interp, chan, fileName, format, imageHandle, destX, destY,
     block.pixelPtr = NULL;
 
     while (1) {
-	if (Fread(buf, 1, 1, chan) != 1) {
-	    /*
+        if (Fread(buf, 1, 1, chan) != 1) {
+            /*
 	     * Premature end of image.  We should really notify
 	     * the user, but for now just show garbage.
 	     */
 
-	    break;
-	}
+            break;
+        }
 
-	if (buf[0] == GIF_TERMINATOR) {
-	    /*
+        if (buf[0] == GIF_TERMINATOR) {
+            /*
 	     * GIF terminator.
 	     */
 
-	    Tcl_AppendResult(interp,"no image data for this index",
-		    (char *) NULL);
-	    goto error;
-	}
+            Tcl_AppendResult(interp, "no image data for this index", (char *)NULL);
+            goto error;
+        }
 
-	if (buf[0] == GIF_EXTENSION) {
-	    /*
+        if (buf[0] == GIF_EXTENSION) {
+            /*
 	     * This is a GIF extension.
 	     */
 
-	    if (Fread(buf, 1, 1, chan) != 1) {
-		Tcl_SetResult(interp,
-			"error reading extension function code in GIF image",
-			TCL_STATIC);
-		goto error;
-	    }
-	    if (DoExtension(chan, buf[0], &transparent) < 0) {
-		Tcl_SetResult(interp, "error reading extension in GIF image",
-			TCL_STATIC);
-		goto error;
-	    }
-	    continue;
-	}
+            if (Fread(buf, 1, 1, chan) != 1) {
+                Tcl_SetResult(interp, "error reading extension function code in GIF image",
+                              TCL_STATIC);
+                goto error;
+            }
+            if (DoExtension(chan, buf[0], &transparent) < 0) {
+                Tcl_SetResult(interp, "error reading extension in GIF image", TCL_STATIC);
+                goto error;
+            }
+            continue;
+        }
 
-	if (buf[0] != GIF_START) {
-	    /*
+        if (buf[0] != GIF_START) {
+            /*
 	     * Not a valid start character; ignore it.
 	     */
-	    continue;
-	}
+            continue;
+        }
 
-	if (Fread(buf, 1, 9, chan) != 9) {
-	    Tcl_SetResult(interp,
-		    "couldn't read left/top/width/height in GIF image",
-		    TCL_STATIC);
-	    goto error;
-	}
+        if (Fread(buf, 1, 9, chan) != 9) {
+            Tcl_SetResult(interp, "couldn't read left/top/width/height in GIF image", TCL_STATIC);
+            goto error;
+        }
 
-	fileWidth = LM_to_uint(buf[4],buf[5]);
-	fileHeight = LM_to_uint(buf[6],buf[7]);
+        fileWidth = LM_to_uint(buf[4], buf[5]);
+        fileHeight = LM_to_uint(buf[6], buf[7]);
 
-	bitPixel = 1<<((buf[8]&0x07)+1);
+        bitPixel = 1 << ((buf[8] & 0x07) + 1);
 
-	if (index--) {
-	    /*
+        if (index--) {
+            /*
 	     * This is not the image we want to read: skip it.
 	     */
-	    if (BitSet(buf[8], LOCALCOLORMAP)) {
-		if (!ReadColorMap(chan, bitPixel, colorMap)) {
-		    Tcl_AppendResult(interp,
-			    "error reading color map", (char *) NULL);
-		    goto error;
-		}
-	    }
+            if (BitSet(buf[8], LOCALCOLORMAP)) {
+                if (!ReadColorMap(chan, bitPixel, colorMap)) {
+                    Tcl_AppendResult(interp, "error reading color map", (char *)NULL);
+                    goto error;
+                }
+            }
 
-	    /*
+            /*
 	     * If we've not yet allocated a trash buffer, do so now.
 	     */
-	    if (trashBuffer == NULL) {
-		nBytes = fileWidth * fileHeight * 3;
-		trashBuffer =
-		    (unsigned char *) ckalloc((unsigned int) nBytes);
-	    }
+            if (trashBuffer == NULL) {
+                nBytes = fileWidth * fileHeight * 3;
+                trashBuffer = (unsigned char *)ckalloc((unsigned int)nBytes);
+            }
 
-	    /*
+            /*
 	     * Slurp!  Process the data for this image and stuff it in
 	     * a trash buffer.
 	     *
@@ -414,88 +385,88 @@ FileReadGIF(interp, chan, fileName, format, imageHandle, destX, destY,
 	     * of the less frequent case, I chose to maintain high
 	     * performance for the common case.
 	     */
-	    if (ReadImage(interp, (char *) trashBuffer, chan, fileWidth,
-		    fileHeight, colorMap, 0, 0, 0, 0, 0, -1) != TCL_OK) {
-		goto error;
-	    }
-	    continue;
-	}
+            if (ReadImage(interp, (char *)trashBuffer, chan, fileWidth, fileHeight, colorMap, 0, 0,
+                          0, 0, 0, -1) != TCL_OK) {
+                goto error;
+            }
+            continue;
+        }
 
-	if (BitSet(buf[8], LOCALCOLORMAP)) {
-	    if (!ReadColorMap(chan, bitPixel, colorMap)) {
-		    Tcl_AppendResult(interp, "error reading color map",
-			    (char *) NULL);
-		    goto error;
-	    }
-	}
+        if (BitSet(buf[8], LOCALCOLORMAP)) {
+            if (!ReadColorMap(chan, bitPixel, colorMap)) {
+                Tcl_AppendResult(interp, "error reading color map", (char *)NULL);
+                goto error;
+            }
+        }
 
-	index = LM_to_uint(buf[0],buf[1]);
-	srcX -= index;
-	if (srcX<0) {
-	    destX -= srcX; width += srcX;
-	    srcX = 0;
-	}
+        index = LM_to_uint(buf[0], buf[1]);
+        srcX -= index;
+        if (srcX < 0) {
+            destX -= srcX;
+            width += srcX;
+            srcX = 0;
+        }
 
-	if (width > fileWidth) {
-	    width = fileWidth;
-	}
+        if (width > fileWidth) {
+            width = fileWidth;
+        }
 
-	index = LM_to_uint(buf[2],buf[3]);
-	srcY -= index;
-	if (index > srcY) {
-	    destY -= srcY; height += srcY;
-	    srcY = 0;
-	}
-	if (height > fileHeight) {
-	    height = fileHeight;
-	}
+        index = LM_to_uint(buf[2], buf[3]);
+        srcY -= index;
+        if (index > srcY) {
+            destY -= srcY;
+            height += srcY;
+            srcY = 0;
+        }
+        if (height > fileHeight) {
+            height = fileHeight;
+        }
 
-	if ((width <= 0) || (height <= 0)) {
-	    block.pixelPtr = 0;
-	    goto noerror;
-	}
+        if ((width <= 0) || (height <= 0)) {
+            block.pixelPtr = 0;
+            goto noerror;
+        }
 
-	block.width = width;
-	block.height = height;
-	block.pixelSize = (transparent>=0) ? 4 : 3;
-	block.offset[3] = (transparent>=0) ? 3 : 0;
-	block.pitch = block.pixelSize * fileWidth;
-	nBytes = block.pitch * fileHeight;
-	block.pixelPtr = (unsigned char *) ckalloc((unsigned) nBytes);
+        block.width = width;
+        block.height = height;
+        block.pixelSize = (transparent >= 0) ? 4 : 3;
+        block.offset[3] = (transparent >= 0) ? 3 : 0;
+        block.pitch = block.pixelSize * fileWidth;
+        nBytes = block.pitch * fileHeight;
+        block.pixelPtr = (unsigned char *)ckalloc((unsigned)nBytes);
 
-	if (ReadImage(interp, (char *) block.pixelPtr, chan, fileWidth,
-		fileHeight, colorMap, fileWidth, fileHeight, srcX, srcY,
-		BitSet(buf[8], INTERLACE), transparent) != TCL_OK) {
-	    goto error;
-	}
-	break;
+        if (ReadImage(interp, (char *)block.pixelPtr, chan, fileWidth, fileHeight, colorMap,
+                      fileWidth, fileHeight, srcX, srcY, BitSet(buf[8], INTERLACE),
+                      transparent) != TCL_OK) {
+            goto error;
+        }
+        break;
     }
 
-    Tk_PhotoPutBlock(imageHandle, &block, destX, destY, width, height,
-	    TK_PHOTO_COMPOSITE_SET);
+    Tk_PhotoPutBlock(imageHandle, &block, destX, destY, width, height, TK_PHOTO_COMPOSITE_SET);
 
-    noerror:
+noerror:
     /*
      * If a trash buffer has been allocated, free it now.
      */
     if (trashBuffer != NULL) {
-	ckfree((char *)trashBuffer);
+        ckfree((char *)trashBuffer);
     }
     if (block.pixelPtr) {
-	ckfree((char *) block.pixelPtr);
+        ckfree((char *)block.pixelPtr);
     }
-    Tcl_AppendResult(interp, tkImgFmtGIF.name, (char *) NULL);
+    Tcl_AppendResult(interp, tkImgFmtGIF.name, (char *)NULL);
     return TCL_OK;
 
-    error:
+error:
     /*
      * If a trash buffer has been allocated, free it now.
      */
     if (trashBuffer != NULL) {
-	ckfree((char *)trashBuffer);
+        ckfree((char *)trashBuffer);
     }
     if (block.pixelPtr) {
-	ckfree((char *) block.pixelPtr);
+        ckfree((char *)block.pixelPtr);
     }
     return TCL_ERROR;
 }
@@ -518,8 +489,8 @@ FileReadGIF(interp, chan, fileName, format, imageHandle, destX, destY,
  *----------------------------------------------------------------------
  */
 
-static int
-StringMatchGIF(Tcl_Obj * dataObj, Tcl_Obj * format, int * widthPtr, int * heightPtr, Tcl_Interp * interp)
+static int StringMatchGIF(Tcl_Obj *dataObj, Tcl_Obj *format, int *widthPtr, int *heightPtr,
+                          Tcl_Interp *interp)
 {
     unsigned char *data, header[10];
     int got, length;
@@ -531,30 +502,28 @@ StringMatchGIF(Tcl_Obj * dataObj, Tcl_Obj * format, int * widthPtr, int * height
      * Header is a minimum of 10 bytes.
      */
     if (length < 10) {
-	return 0;
+        return 0;
     }
 
     /*
      * Check whether the data is Base64 encoded.
      */
 
-    if ((strncmp(GIF87a, (char *) data, 6) != 0) &&
-	    (strncmp(GIF89a, (char *) data, 6) != 0)) {
-	/*
+    if ((strncmp(GIF87a, (char *)data, 6) != 0) && (strncmp(GIF89a, (char *)data, 6) != 0)) {
+        /*
 	 * Try interpreting the data as Base64 encoded
 	 */
-	mInit((unsigned char *) data, &handle);
-	got = Mread(header, 10, 1, &handle);
-	if (got != 10
-		|| ((strncmp(GIF87a, (char *) header, 6) != 0)
-		&& (strncmp(GIF89a, (char *) header, 6) != 0))) {
-	    return 0;
-	}
+        mInit((unsigned char *)data, &handle);
+        got = Mread(header, 10, 1, &handle);
+        if (got != 10 || ((strncmp(GIF87a, (char *)header, 6) != 0) &&
+                          (strncmp(GIF89a, (char *)header, 6) != 0))) {
+            return 0;
+        }
     } else {
-	memcpy((VOID *) header, (VOID *) data, 10);
+        memcpy((VOID *)header, (VOID *)data, 10);
     }
-    *widthPtr = LM_to_uint(header[6],header[7]);
-    *heightPtr = LM_to_uint(header[8],header[9]);
+    *widthPtr = LM_to_uint(header[6], header[7]);
+    *heightPtr = LM_to_uint(header[8], header[9]);
     return 1;
 }
 
@@ -579,21 +548,20 @@ StringMatchGIF(Tcl_Obj * dataObj, Tcl_Obj * format, int * widthPtr, int * height
  *----------------------------------------------------------------------
  */
 
-static int
-StringReadGIF(interp, dataObj, format, imageHandle,
-	destX, destY, width, height, srcX, srcY)
-    Tcl_Interp *interp;		/* interpreter for reporting errors in */
-    Tcl_Obj *dataObj;		/* object containing the image */
-    Tcl_Obj *format;		/* format object, or NULL */
-    Tk_PhotoHandle imageHandle;	/* the image to write this data into */
-    int destX, destY;		/* The rectangular region of the  */
-    int width, height;		/*   image to copy */
-    int srcX, srcY;
+static int StringReadGIF(interp, dataObj, format, imageHandle, destX, destY, width, height, srcX,
+                         srcY)
+Tcl_Interp *interp;         /* interpreter for reporting errors in */
+Tcl_Obj *dataObj;           /* object containing the image */
+Tcl_Obj *format;            /* format object, or NULL */
+Tk_PhotoHandle imageHandle; /* the image to write this data into */
+int destX, destY;           /* The rectangular region of the  */
+int width, height;          /*   image to copy */
+int srcX, srcY;
 {
     int result;
     MFile handle;
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-	    Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
     Tcl_Channel dataSrc;
     char *data;
     Tcl_Obj *name;
@@ -601,19 +569,19 @@ StringReadGIF(interp, dataObj, format, imageHandle,
     /*
      * Check whether the data is Base64 encoded
      */
-    data = (char *) Tcl_GetByteArrayFromObj(dataObj, NULL);
+    data = (char *)Tcl_GetByteArrayFromObj(dataObj, NULL);
     if ((strncmp(GIF87a, data, 6) != 0) && (strncmp(GIF89a, data, 6) != 0)) {
-	mInit((unsigned char *)data, &handle);
-	tsdPtr->fromData = 1;
-	dataSrc = (Tcl_Channel) &handle;
+        mInit((unsigned char *)data, &handle);
+        tsdPtr->fromData = 1;
+        dataSrc = (Tcl_Channel)&handle;
     } else {
-	tsdPtr->fromData = 2;
-	mInit((unsigned char *)data, &handle);
-	dataSrc = (Tcl_Channel) &handle;
+        tsdPtr->fromData = 2;
+        mInit((unsigned char *)data, &handle);
+        dataSrc = (Tcl_Channel)&handle;
     }
-    name = Tcl_NewStringObj("inline data",0);
-    result = FileReadGIF(interp, dataSrc, name,
-	    format, imageHandle, destX, destY, width, height, srcX, srcY);
+    name = Tcl_NewStringObj("inline data", 0);
+    result = FileReadGIF(interp, dataSrc, name, format, imageHandle, destX, destY, width, height,
+                         srcX, srcY);
     Tcl_DecrRefCount(name);
     tsdPtr->fromData = 0;
     return result;
@@ -639,23 +607,21 @@ StringReadGIF(interp, dataObj, format, imageHandle,
  *----------------------------------------------------------------------
  */
 
-static int
-ReadGIFHeader(Tcl_Channel chan, int * widthPtr, int * heightPtr)
+static int ReadGIFHeader(Tcl_Channel chan, int *widthPtr, int *heightPtr)
 {
     unsigned char buf[7];
 
-    if ((Fread(buf, 1, 6, chan) != 6)
-	    || ((strncmp(GIF87a, (char *) buf, 6) != 0)
-	    && (strncmp(GIF89a, (char *) buf, 6) != 0))) {
-	return 0;
+    if ((Fread(buf, 1, 6, chan) != 6) ||
+        ((strncmp(GIF87a, (char *)buf, 6) != 0) && (strncmp(GIF89a, (char *)buf, 6) != 0))) {
+        return 0;
     }
 
     if (Fread(buf, 1, 4, chan) != 4) {
-	return 0;
+        return 0;
     }
 
-    *widthPtr = LM_to_uint(buf[0],buf[1]);
-    *heightPtr = LM_to_uint(buf[2],buf[3]);
+    *widthPtr = LM_to_uint(buf[0], buf[1]);
+    *heightPtr = LM_to_uint(buf[2], buf[3]);
     return 1;
 }
 
@@ -666,86 +632,79 @@ ReadGIFHeader(Tcl_Channel chan, int * widthPtr, int * heightPtr)
  *-----------------------------------------------------------------
  */
 
-static int
-ReadColorMap(Tcl_Channel chan, int number, unsigned char buffer[MAXCOLORMAPSIZE][4])
+static int ReadColorMap(Tcl_Channel chan, int number, unsigned char buffer[MAXCOLORMAPSIZE][4])
 {
     int i;
     unsigned char rgb[3];
 
     for (i = 0; i < number; ++i) {
-	if (! ReadOK(chan, rgb, sizeof(rgb))) {
-	    return 0;
-	}
+        if (!ReadOK(chan, rgb, sizeof(rgb))) {
+            return 0;
+        }
 
-	if (buffer) {
-	    buffer[i][CM_RED] = rgb[0] ;
-	    buffer[i][CM_GREEN] = rgb[1] ;
-	    buffer[i][CM_BLUE] = rgb[2] ;
-	    buffer[i][CM_ALPHA] = 255 ;
-	}
+        if (buffer) {
+            buffer[i][CM_RED] = rgb[0];
+            buffer[i][CM_GREEN] = rgb[1];
+            buffer[i][CM_BLUE] = rgb[2];
+            buffer[i][CM_ALPHA] = 255;
+        }
     }
     return 1;
 }
 
-
-
-static int
-DoExtension(Tcl_Channel chan, int label, int * transparent)
+static int DoExtension(Tcl_Channel chan, int label, int *transparent)
 {
     static unsigned char buf[256];
     int count;
 
     switch (label) {
-    case 0x01:		/* Plain Text Extension */
-	break;
+    case 0x01: /* Plain Text Extension */
+        break;
 
-    case 0xff:		/* Application Extension */
-	break;
+    case 0xff: /* Application Extension */
+        break;
 
-    case 0xfe:		/* Comment Extension */
-	do {
-	    count = GetDataBlock(chan, (unsigned char*) buf);
-	} while (count > 0);
-	return count;
+    case 0xfe: /* Comment Extension */
+        do {
+            count = GetDataBlock(chan, (unsigned char *)buf);
+        } while (count > 0);
+        return count;
 
-    case 0xf9:		/* Graphic Control Extension */
-	count = GetDataBlock(chan, (unsigned char*) buf);
-	if (count < 0) {
-	    return 1;
-	}
-	if ((buf[0] & 0x1) != 0) {
-	    *transparent = buf[3];
-	}
+    case 0xf9: /* Graphic Control Extension */
+        count = GetDataBlock(chan, (unsigned char *)buf);
+        if (count < 0) {
+            return 1;
+        }
+        if ((buf[0] & 0x1) != 0) {
+            *transparent = buf[3];
+        }
 
-	do {
-	    count = GetDataBlock(chan, (unsigned char*) buf);
-	} while (count > 0);
-	return count;
+        do {
+            count = GetDataBlock(chan, (unsigned char *)buf);
+        } while (count > 0);
+        return count;
     }
 
     do {
-	count = GetDataBlock(chan, (unsigned char*) buf);
+        count = GetDataBlock(chan, (unsigned char *)buf);
     } while (count > 0);
     return count;
 }
 
-static int
-GetDataBlock(Tcl_Channel chan, unsigned char * buf)
+static int GetDataBlock(Tcl_Channel chan, unsigned char *buf)
 {
     unsigned char count;
 
-    if (! ReadOK(chan, &count,1)) {
-	return -1;
+    if (!ReadOK(chan, &count, 1)) {
+        return -1;
     }
 
-    if ((count != 0) && (! ReadOK(chan, buf, count))) {
-	return -1;
+    if ((count != 0) && (!ReadOK(chan, buf, count))) {
+        return -1;
     }
 
     return count;
 }
-
-
 
 /*
  *----------------------------------------------------------------------
@@ -774,18 +733,17 @@ GetDataBlock(Tcl_Channel chan, unsigned char * buf)
  *----------------------------------------------------------------------
  */
 
-static int
-ReadImage(interp, imagePtr, chan, len, rows, cmap,
-	width, height, srcX, srcY, interlace, transparent)
-    Tcl_Interp *interp;
-    char *imagePtr;
-    Tcl_Channel chan;
-    int len, rows;
-    unsigned char cmap[MAXCOLORMAPSIZE][4];
-    int width, height;
-    int srcX, srcY;
-    int interlace;
-    int transparent;
+static int ReadImage(interp, imagePtr, chan, len, rows, cmap, width, height, srcX, srcY, interlace,
+                     transparent)
+Tcl_Interp *interp;
+char *imagePtr;
+Tcl_Channel chan;
+int len, rows;
+unsigned char cmap[MAXCOLORMAPSIZE][4];
+int width, height;
+int srcX, srcY;
+int interlace;
+int transparent;
 {
     unsigned char initialCodeSize;
     int v;
@@ -794,8 +752,8 @@ ReadImage(interp, imagePtr, chan, len, rows, cmap,
     CONST static int interlaceStep[] = { 8, 8, 4, 2 };
     CONST static int interlaceStart[] = { 0, 4, 2, 1 };
     unsigned short prefix[(1 << MAX_LWZ_BITS)];
-    unsigned char  append[(1 << MAX_LWZ_BITS)];
-    unsigned char  stack[(1 << MAX_LWZ_BITS)*2];
+    unsigned char append[(1 << MAX_LWZ_BITS)];
+    unsigned char stack[(1 << MAX_LWZ_BITS) * 2];
     register unsigned char *top;
     int codeSize, clearCode, inCode, endCode, oldCode, maxCode;
     int code, firstCode;
@@ -803,22 +761,21 @@ ReadImage(interp, imagePtr, chan, len, rows, cmap,
     /*
      *  Initialize the decoder
      */
-    if (! ReadOK(chan, &initialCodeSize, 1) || initialCodeSize > MAX_LWZ_BITS)  {
-	Tcl_AppendResult(interp, "error reading GIF image: ",
-		Tcl_PosixError(interp), (char *) NULL);
-	return TCL_ERROR;
+    if (!ReadOK(chan, &initialCodeSize, 1) || initialCodeSize > MAX_LWZ_BITS) {
+        Tcl_AppendResult(interp, "error reading GIF image: ", Tcl_PosixError(interp), (char *)NULL);
+        return TCL_ERROR;
     }
 
     if (initialCodeSize > MAX_LWZ_BITS) {
-       Tcl_SetResult(interp, "malformed image", TCL_STATIC);
-       return TCL_ERROR;
+        Tcl_SetResult(interp, "malformed image", TCL_STATIC);
+        return TCL_ERROR;
     }
 
     if (transparent != -1) {
-	cmap[transparent][CM_RED] = 0;
-	cmap[transparent][CM_GREEN] = 0;
-	cmap[transparent][CM_BLUE] = 0;
-	cmap[transparent][CM_ALPHA] = 0;
+        cmap[transparent][CM_RED] = 0;
+        cmap[transparent][CM_GREEN] = 0;
+        cmap[transparent][CM_BLUE] = 0;
+        cmap[transparent][CM_ALPHA] = 0;
     }
 
     pixelPtr = imagePtr;
@@ -832,9 +789,9 @@ ReadImage(interp, imagePtr, chan, len, rows, cmap,
      * code size	size of the next code to retrieve
      * max code		next available table position
      */
-    clearCode = 1 << (int) initialCodeSize;
+    clearCode = 1 << (int)initialCodeSize;
     endCode = clearCode + 1;
-    codeSize = (int) initialCodeSize + 1;
+    codeSize = (int)initialCodeSize + 1;
     maxCode = clearCode + 2;
     oldCode = -1;
     firstCode = -1;
@@ -842,7 +799,7 @@ ReadImage(interp, imagePtr, chan, len, rows, cmap,
     memset((void *)prefix, 0, (1 << MAX_LWZ_BITS) * sizeof(short));
     memset((void *)append, 0, (1 << MAX_LWZ_BITS) * sizeof(char));
     for (i = 0; i < clearCode; i++) {
-	append[i] = i;
+        append[i] = i;
     }
     top = stack;
 
@@ -852,19 +809,18 @@ ReadImage(interp, imagePtr, chan, len, rows, cmap,
      * Read until we finish the image
      */
     for (i = 0, ypos = 0; i < rows; i++) {
-	for (xpos = 0; xpos < len; ) {
-
-	    if (top == stack) {
-		/*
+        for (xpos = 0; xpos < len;) {
+            if (top == stack) {
+                /*
 		 * Bummer -- our stack is empty.  Now we have to work!
 		 */
-		code = GetCode(chan, codeSize, 0);
-		if (code < 0) {
-		    return TCL_OK;
-		}
+                code = GetCode(chan, codeSize, 0);
+                if (code < 0) {
+                    return TCL_OK;
+                }
 
-		if (code > maxCode || code == endCode) {
-		    /*
+                if (code > maxCode || code == endCode) {
+                    /*
 		     * If we're doing things right, we should never
 		     * receive a code that is greater than our current
 		     * maximum code.  If we do, bail, because our decoder
@@ -872,21 +828,21 @@ ReadImage(interp, imagePtr, chan, len, rows, cmap,
 		     *
 		     * If the code is the magic endCode value, quit.
 		     */
-		    return TCL_OK;
-		}
+                    return TCL_OK;
+                }
 
-		if (code == clearCode) {
-		    /*
+                if (code == clearCode) {
+                    /*
 		     * Reset the decoder.
 		     */
-		    codeSize = initialCodeSize + 1;
-		    maxCode = clearCode + 2;
-		    oldCode = -1;
-		    continue;
-		}
+                    codeSize = initialCodeSize + 1;
+                    maxCode = clearCode + 2;
+                    oldCode = -1;
+                    continue;
+                }
 
-		if (oldCode == -1) {
-		    /*
+                if (oldCode == -1) {
+                    /*
 		     * Last pass reset the decoder, so the first code we
 		     * see must be a singleton.  Seed the stack with it,
 		     * and set up the old/first code pointers for
@@ -894,110 +850,107 @@ ReadImage(interp, imagePtr, chan, len, rows, cmap,
 		     * roll this into the clearCode test above, because
 		     * at that point we have not yet read the next code.
 		     */
-		    *top++ = append[code];
-		    oldCode = code;
-		    firstCode = code;
-		    continue;
-		}
+                    *top++ = append[code];
+                    oldCode = code;
+                    firstCode = code;
+                    continue;
+                }
 
-		inCode = code;
+                inCode = code;
 
-		if (code == maxCode) {
-		    /*
+                if (code == maxCode) {
+                    /*
 		     * maxCode is always one bigger than our highest assigned
 		     * code.  If the code we see is equal to maxCode, then
 		     * we are about to add a new string to the table. ???
 		     */
-		    *top++ = firstCode;
-		    code = oldCode;
-		}
+                    *top++ = firstCode;
+                    code = oldCode;
+                }
 
-		while (code > clearCode) {
-		    /*
+                while (code > clearCode) {
+                    /*
 		     * Populate the stack by tracing the string in the
 		     * string table from its tail to its head
 		     */
-		    *top++ = append[code];
-		    code = prefix[code];
-		}
-		firstCode = append[code];
+                    *top++ = append[code];
+                    code = prefix[code];
+                }
+                firstCode = append[code];
 
-		/*
+                /*
 		 * If there's no more room in our string table, quit.
 		 * Otherwise, add a new string to the table
 		 */
-		if (maxCode >= (1 << MAX_LWZ_BITS)) {
-		    return TCL_OK;
-		}
+                if (maxCode >= (1 << MAX_LWZ_BITS)) {
+                    return TCL_OK;
+                }
 
-		/*
+                /*
 		 * Push the head of the string onto the stack.
 		 */
-		*top++ = firstCode;
+                *top++ = firstCode;
 
-		/*
+                /*
 		 * Add a new string to the string table
 		 */
-		prefix[maxCode] = oldCode;
-		append[maxCode] = firstCode;
-		maxCode++;
+                prefix[maxCode] = oldCode;
+                append[maxCode] = firstCode;
+                maxCode++;
 
-		/*
+                /*
 		 * maxCode tells us the maximum code value we can accept.
 		 * If we see that we need more bits to represent it than
 		 * we are requesting from the unpacker, we need to increase
 		 * the number we ask for.
 		 */
-		if ((maxCode >= (1 << codeSize))
-			&& (maxCode < (1<<MAX_LWZ_BITS))) {
-		    codeSize++;
-		}
-		oldCode = inCode;
-	    }
+                if ((maxCode >= (1 << codeSize)) && (maxCode < (1 << MAX_LWZ_BITS))) {
+                    codeSize++;
+                }
+                oldCode = inCode;
+            }
 
-	    /*
+            /*
 	     * Pop the next color index off the stack.
 	     */
-	    v = *(--top);
-	    if (v < 0) {
-		return TCL_OK;
-	    }
+            v = *(--top);
+            if (v < 0) {
+                return TCL_OK;
+            }
 
-	    /*
+            /*
 	     * If pixelPtr is null, we're skipping this image (presumably
 	     * there are more in the file and we will be called to read
 	     * one of them later)
 	     */
-	    *pixelPtr++ = cmap[v][CM_RED];
-	    *pixelPtr++ = cmap[v][CM_GREEN];
-	    *pixelPtr++ = cmap[v][CM_BLUE];
-	    if (transparent >= 0) {
-		*pixelPtr++ = cmap[v][CM_ALPHA];
-	    }
-	    xpos++;
+            *pixelPtr++ = cmap[v][CM_RED];
+            *pixelPtr++ = cmap[v][CM_GREEN];
+            *pixelPtr++ = cmap[v][CM_BLUE];
+            if (transparent >= 0) {
+                *pixelPtr++ = cmap[v][CM_ALPHA];
+            }
+            xpos++;
+        }
 
-	}
-
-	/*
+        /*
 	 * If interlacing, the next ypos is not just +1
 	 */
-	if (interlace) {
-	    ypos += interlaceStep[pass];
-	    while (ypos >= height) {
-		pass++;
-		if (pass > 3) {
-		    return TCL_OK;
-		}
-		ypos = interlaceStart[pass];
-	    }
-	} else {
-	    ypos++;
-	}
-	pixelPtr = imagePtr + (ypos) * len * ((transparent>=0)?4:3);
+        if (interlace) {
+            ypos += interlaceStep[pass];
+            while (ypos >= height) {
+                pass++;
+                if (pass > 3) {
+                    return TCL_OK;
+                }
+                ypos = interlaceStart[pass];
+            }
+        } else {
+            ypos++;
+        }
+        pixelPtr = imagePtr + (ypos)*len * ((transparent >= 0) ? 4 : 3);
     }
     return TCL_OK;
 }
-
 
 /*
  *----------------------------------------------------------------------
@@ -1028,8 +981,7 @@ ReadImage(interp, imagePtr, chan, len, rows, cmap,
  *----------------------------------------------------------------------
  */
 
-static int
-GetCode(Tcl_Channel chan, int code_size, int flag)
+static int GetCode(Tcl_Channel chan, int code_size, int flag)
 {
     static unsigned char buf[280];
     static int bytes = 0, done;
@@ -1040,44 +992,43 @@ GetCode(Tcl_Channel chan, int code_size, int flag)
     int ret;
 
     if (flag) {
-	/*
+        /*
 	 * Initialize the decoder.
 	 */
-	bitsInWindow = 0;
-	bytes = 0;
-	window = 0;
-	done = 0;
-	c = NULL;
-	return 0;
+        bitsInWindow = 0;
+        bytes = 0;
+        window = 0;
+        done = 0;
+        c = NULL;
+        return 0;
     }
 
     while (bitsInWindow < code_size) {
-	/*
+        /*
 	 * Not enough bits in our window to cover the request.
 	 */
-	if (done) {
-	    return -1;
-	}
-	if (bytes == 0) {
-	    /*
+        if (done) {
+            return -1;
+        }
+        if (bytes == 0) {
+            /*
 	     * Not enough bytes in our buffer to add to the window.
 	     */
-	    bytes = GetDataBlock(chan, buf);
-	    c = buf;
-	    if (bytes <= 0) {
-		done = 1;
-		break;
-	    }
-	}
-	/*
+            bytes = GetDataBlock(chan, buf);
+            c = buf;
+            if (bytes <= 0) {
+                done = 1;
+                break;
+            }
+        }
+        /*
 	 * Tack another byte onto the window, see if that's enough.
 	 */
-	window += (*c) << bitsInWindow;
-	c++;
-	bitsInWindow += 8;
-	bytes--;
+        window += (*c) << bitsInWindow;
+        c++;
+        bitsInWindow += 8;
+        bytes--;
     }
-
 
     /*
      * The next code will always be the last code_size bits of the window.
@@ -1108,12 +1059,11 @@ GetCode(Tcl_Channel chan, int code_size, int flag)
  *----------------------------------------------------------------------
  */
 
-static void
-mInit(unsigned char * string, MFile * handle)
+static void mInit(unsigned char *string, MFile *handle)
 {
-   handle->data = string;
-   handle->state = 0;
-   handle->c = 0;
+    handle->data = string;
+    handle->state = 0;
+    handle->c = 0;
 }
 
 /*
@@ -1134,16 +1084,15 @@ mInit(unsigned char * string, MFile * handle)
  *----------------------------------------------------------------------
  */
 
-static int
-Mread(unsigned char * dst, size_t chunkSize, size_t numChunks, MFile * handle)
+static int Mread(unsigned char *dst, size_t chunkSize, size_t numChunks, MFile *handle)
 {
-   register int i, c;
-   int count = chunkSize * numChunks;
+    register int i, c;
+    int count = chunkSize * numChunks;
 
-   for(i=0; i<count && (c=Mgetc(handle)) != GIF_DONE; i++) {
-	*dst++ = c;
-   }
-   return i;
+    for (i = 0; i < count && (c = Mgetc(handle)) != GIF_DONE; i++) {
+        *dst++ = c;
+    }
+    return i;
 }
 
 /*
@@ -1168,44 +1117,43 @@ Mread(unsigned char * dst, size_t chunkSize, size_t numChunks, MFile * handle)
  *----------------------------------------------------------------------
  */
 
-static int
-Mgetc(MFile * handle)
+static int Mgetc(MFile *handle)
 {
     int c;
-    int result = 0;		/* Initialization needed only to prevent
+    int result = 0; /* Initialization needed only to prevent
 				 * gcc compiler warning. */
 
     if (handle->state == GIF_DONE) {
-	return GIF_DONE;
+        return GIF_DONE;
     }
 
     do {
-	c = char64(*handle->data);
-	handle->data++;
+        c = char64(*handle->data);
+        handle->data++;
     } while (c == GIF_SPACE);
 
-    if (c>GIF_SPECIAL) {
-	handle->state = GIF_DONE;
-	return handle->c;
+    if (c > GIF_SPECIAL) {
+        handle->state = GIF_DONE;
+        return handle->c;
     }
 
     switch (handle->state++) {
     case 0:
-	handle->c = c<<2;
-	result = Mgetc(handle);
-	break;
+        handle->c = c << 2;
+        result = Mgetc(handle);
+        break;
     case 1:
-	result = handle->c | (c>>4);
-	handle->c = (c&0xF)<<4;
-	break;
+        result = handle->c | (c >> 4);
+        handle->c = (c & 0xF) << 4;
+        break;
     case 2:
-	result = handle->c | (c>>2);
-	handle->c = (c&0x3) << 6;
-	break;
+        result = handle->c | (c >> 2);
+        handle->c = (c & 0x3) << 6;
+        break;
     case 3:
-	result = handle->c | c;
-	handle->state = 0;
-	break;
+        result = handle->c | c;
+        handle->state = 0;
+        break;
     }
     return result;
 }
@@ -1227,41 +1175,150 @@ Mgetc(MFile * handle)
  *----------------------------------------------------------------------
  */
 
-static int
-char64(int c)
+static int char64(int c)
 {
-    switch(c) {
-    case 'A': return 0;  case 'B': return 1;  case 'C': return 2;
-    case 'D': return 3;  case 'E': return 4;  case 'F': return 5;
-    case 'G': return 6;  case 'H': return 7;  case 'I': return 8;
-    case 'J': return 9;  case 'K': return 10; case 'L': return 11;
-    case 'M': return 12; case 'N': return 13; case 'O': return 14;
-    case 'P': return 15; case 'Q': return 16; case 'R': return 17;
-    case 'S': return 18; case 'T': return 19; case 'U': return 20;
-    case 'V': return 21; case 'W': return 22; case 'X': return 23;
-    case 'Y': return 24; case 'Z': return 25; case 'a': return 26;
-    case 'b': return 27; case 'c': return 28; case 'd': return 29;
-    case 'e': return 30; case 'f': return 31; case 'g': return 32;
-    case 'h': return 33; case 'i': return 34; case 'j': return 35;
-    case 'k': return 36; case 'l': return 37; case 'm': return 38;
-    case 'n': return 39; case 'o': return 40; case 'p': return 41;
-    case 'q': return 42; case 'r': return 43; case 's': return 44;
-    case 't': return 45; case 'u': return 46; case 'v': return 47;
-    case 'w': return 48; case 'x': return 49; case 'y': return 50;
-    case 'z': return 51; case '0': return 52; case '1': return 53;
-    case '2': return 54; case '3': return 55; case '4': return 56;
-    case '5': return 57; case '6': return 58; case '7': return 59;
-    case '8': return 60; case '9': return 61; case '+': return 62;
-    case '/': return 63;
+    switch (c) {
+    case 'A':
+        return 0;
+    case 'B':
+        return 1;
+    case 'C':
+        return 2;
+    case 'D':
+        return 3;
+    case 'E':
+        return 4;
+    case 'F':
+        return 5;
+    case 'G':
+        return 6;
+    case 'H':
+        return 7;
+    case 'I':
+        return 8;
+    case 'J':
+        return 9;
+    case 'K':
+        return 10;
+    case 'L':
+        return 11;
+    case 'M':
+        return 12;
+    case 'N':
+        return 13;
+    case 'O':
+        return 14;
+    case 'P':
+        return 15;
+    case 'Q':
+        return 16;
+    case 'R':
+        return 17;
+    case 'S':
+        return 18;
+    case 'T':
+        return 19;
+    case 'U':
+        return 20;
+    case 'V':
+        return 21;
+    case 'W':
+        return 22;
+    case 'X':
+        return 23;
+    case 'Y':
+        return 24;
+    case 'Z':
+        return 25;
+    case 'a':
+        return 26;
+    case 'b':
+        return 27;
+    case 'c':
+        return 28;
+    case 'd':
+        return 29;
+    case 'e':
+        return 30;
+    case 'f':
+        return 31;
+    case 'g':
+        return 32;
+    case 'h':
+        return 33;
+    case 'i':
+        return 34;
+    case 'j':
+        return 35;
+    case 'k':
+        return 36;
+    case 'l':
+        return 37;
+    case 'm':
+        return 38;
+    case 'n':
+        return 39;
+    case 'o':
+        return 40;
+    case 'p':
+        return 41;
+    case 'q':
+        return 42;
+    case 'r':
+        return 43;
+    case 's':
+        return 44;
+    case 't':
+        return 45;
+    case 'u':
+        return 46;
+    case 'v':
+        return 47;
+    case 'w':
+        return 48;
+    case 'x':
+        return 49;
+    case 'y':
+        return 50;
+    case 'z':
+        return 51;
+    case '0':
+        return 52;
+    case '1':
+        return 53;
+    case '2':
+        return 54;
+    case '3':
+        return 55;
+    case '4':
+        return 56;
+    case '5':
+        return 57;
+    case '6':
+        return 58;
+    case '7':
+        return 59;
+    case '8':
+        return 60;
+    case '9':
+        return 61;
+    case '+':
+        return 62;
+    case '/':
+        return 63;
 
-    case ' ': case '\t': case '\n': case '\r': case '\f':
-	return GIF_SPACE;
+    case ' ':
+    case '\t':
+    case '\n':
+    case '\r':
+    case '\f':
+        return GIF_SPACE;
     case '=':
-	return GIF_PAD;
+        return GIF_PAD;
     case '\0':
-	return GIF_DONE;
+        return GIF_DONE;
     default:
-	return GIF_BAD;
+        return GIF_BAD;
     }
 }
 
@@ -1278,26 +1335,24 @@ char64(int c)
  *----------------------------------------------------------------------
  */
 
-static int
-Fread(unsigned char * dst, size_t hunk, size_t count, Tcl_Channel chan)
+static int Fread(unsigned char *dst, size_t hunk, size_t count, Tcl_Channel chan)
 {
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-	    Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
     MFile *handle;
 
     switch (tsdPtr->fromData) {
     case 1:
-	return Mread(dst, hunk, count, (MFile *) chan);
+        return Mread(dst, hunk, count, (MFile *)chan);
     case 2:
-	handle = (MFile *) chan;
-	memcpy((VOID *)dst, (VOID *) handle->data, (size_t) (hunk * count));
-	handle->data += hunk * count;
-	return (int)(hunk * count);
+        handle = (MFile *)chan;
+        memcpy((VOID *)dst, (VOID *)handle->data, (size_t)(hunk * count));
+        handle->data += hunk * count;
+        return (int)(hunk * count);
     default:
-	return Tcl_Read(chan, (char *) dst, (int) (hunk * count));
+        return Tcl_Read(chan, (char *)dst, (int)(hunk * count));
     }
 }
-
 
 /*
  * ChanWriteGIF - writes a image in GIF format.
@@ -1326,17 +1381,17 @@ Fread(unsigned char * dst, size_t hunk, size_t count, Tcl_Channel chan)
  *----------------------------------------------------------------------
  */
 
- /*
+/*
   *  Types, defines and variables needed to write and compress a GIF.
   */
 
-typedef int (* ifunptr) _ANSI_ARGS_((void));
+typedef int(*ifunptr) _ANSI_ARGS_((void));
 
-#define LSB(a)			((unsigned char) (((short)(a)) & 0x00FF))
-#define MSB(a)			((unsigned char) (((short)(a)) >> 8))
+#define LSB(a) ((unsigned char)(((short)(a)) & 0x00FF))
+#define MSB(a) ((unsigned char)(((short)(a)) >> 8))
 
 #define GIFBITS 12
-#define HSIZE  5003		/* 80% occupancy */
+#define HSIZE 5003 /* 80% occupancy */
 
 static int ssize;
 static int csize;
@@ -1354,101 +1409,99 @@ static unsigned char mapa[MAXCOLORMAPSIZE][3];
  *	Definition of new functions to write GIFs
  */
 
-static int color _ANSI_ARGS_((int red,int green, int blue,
-		unsigned char mapa[MAXCOLORMAPSIZE][3]));
-static void compress _ANSI_ARGS_((int init_bits, Tcl_Channel handle,
-		ifunptr readValue));
-static int nuevo _ANSI_ARGS_((int red, int green ,int blue,
-		unsigned char mapa[MAXCOLORMAPSIZE][3]));
-static void savemap _ANSI_ARGS_((Tk_PhotoImageBlock *blockPtr,
-		unsigned char mapa[MAXCOLORMAPSIZE][3]));
+static int color _ANSI_ARGS_((int red, int green, int blue,
+                              unsigned char mapa[MAXCOLORMAPSIZE][3]));
+static void compress _ANSI_ARGS_((int init_bits, Tcl_Channel handle, ifunptr readValue));
+static int nuevo _ANSI_ARGS_((int red, int green, int blue,
+                              unsigned char mapa[MAXCOLORMAPSIZE][3]));
+static void savemap _ANSI_ARGS_((Tk_PhotoImageBlock * blockPtr,
+                                 unsigned char mapa[MAXCOLORMAPSIZE][3]));
 static int ReadValue _ANSI_ARGS_((void));
 
-static int
-FileWriteGIF(Tcl_Interp * interp, char * filename, Tcl_Obj * format, Tk_PhotoImageBlock * blockPtr)
+static int FileWriteGIF(Tcl_Interp *interp, char *filename, Tcl_Obj *format,
+                        Tk_PhotoImageBlock *blockPtr)
 {
     Tcl_Channel chan = NULL;
     int result;
 
-    chan = Tcl_OpenFileChannel(interp, (char *) filename, "w", 0644);
+    chan = Tcl_OpenFileChannel(interp, (char *)filename, "w", 0644);
     if (!chan) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
     if (Tcl_SetChannelOption(interp, chan, "-translation", "binary") != TCL_OK) {
-	Tcl_Close(NULL, chan);
-	return TCL_ERROR;
+        Tcl_Close(NULL, chan);
+        return TCL_ERROR;
     }
 
     result = CommonWriteGIF(interp, chan, format, blockPtr);
     if (Tcl_Close(interp, chan) == TCL_ERROR) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
     return result;
 }
 
-#define Mputc(c,handle) Tcl_Write(handle,(char *) &c,1)
+#define Mputc(c, handle) Tcl_Write(handle, (char *)&c, 1)
 
-static int
-CommonWriteGIF(Tcl_Interp * interp, Tcl_Channel handle, Tcl_Obj * format, Tk_PhotoImageBlock * blockPtr)
+static int CommonWriteGIF(Tcl_Interp *interp, Tcl_Channel handle, Tcl_Obj *format,
+                          Tk_PhotoImageBlock *blockPtr)
 {
-    int  resolution;
+    int resolution;
 
-    long  width,height,x;
+    long width, height, x;
     unsigned char c;
-    unsigned int top,left;
+    unsigned int top, left;
 
     top = 0;
     left = 0;
 
     pixelSize = blockPtr->pixelSize;
-    greenOffset = blockPtr->offset[1]-blockPtr->offset[0];
-    blueOffset = blockPtr->offset[2]-blockPtr->offset[0];
+    greenOffset = blockPtr->offset[1] - blockPtr->offset[0];
+    blueOffset = blockPtr->offset[2] - blockPtr->offset[0];
     alphaOffset = blockPtr->offset[0];
     if (alphaOffset < blockPtr->offset[2]) {
-	alphaOffset = blockPtr->offset[2];
+        alphaOffset = blockPtr->offset[2];
     }
     if (++alphaOffset < pixelSize) {
-	alphaOffset -= blockPtr->offset[0];
+        alphaOffset -= blockPtr->offset[0];
     } else {
-	alphaOffset = 0;
+        alphaOffset = 0;
     }
 
-    Tcl_Write(handle, (char *) (alphaOffset ? GIF89a : GIF87a), 6);
+    Tcl_Write(handle, (char *)(alphaOffset ? GIF89a : GIF87a), 6);
 
-    for (x=0 ; x<MAXCOLORMAPSIZE ; x++) {
-	mapa[x][CM_RED] = 255;
-	mapa[x][CM_GREEN] = 255;
-	mapa[x][CM_BLUE] = 255;
+    for (x = 0; x < MAXCOLORMAPSIZE; x++) {
+        mapa[x][CM_RED] = 255;
+        mapa[x][CM_GREEN] = 255;
+        mapa[x][CM_BLUE] = 255;
     }
-
 
     width = blockPtr->width;
     height = blockPtr->height;
     pixelo = blockPtr->pixelPtr + blockPtr->offset[0];
     pixelPitch = blockPtr->pitch;
-    savemap(blockPtr,mapa);
+    savemap(blockPtr, mapa);
     if (num >= MAXCOLORMAPSIZE) {
-	Tcl_AppendResult(interp, "too many colors", (char *) NULL);
-	return TCL_ERROR;
+        Tcl_AppendResult(interp, "too many colors", (char *)NULL);
+        return TCL_ERROR;
     }
-    if (num<2) {
-	num = 2;
+    if (num < 2) {
+        num = 2;
     }
     c = LSB(width);
-    Mputc(c,handle);
+    Mputc(c, handle);
     c = MSB(width);
-    Mputc(c,handle);
+    Mputc(c, handle);
     c = LSB(height);
-    Mputc(c,handle);
+    Mputc(c, handle);
     c = MSB(height);
-    Mputc(c,handle);
+    Mputc(c, handle);
 
     resolution = 0;
     while (num >> resolution) {
-	resolution++;
+        resolution++;
     }
     c = 111 + resolution * 17;
-    Mputc(c,handle);
+    Mputc(c, handle);
 
     num = 1 << resolution;
 
@@ -1457,21 +1510,21 @@ CommonWriteGIF(Tcl_Interp * interp, Tcl_Channel handle, Tcl_Obj * format, Tk_Pho
      */
 
     c = 0;
-    Mputc(c,handle);
+    Mputc(c, handle);
 
     /*
      * zero for future expansion.
      */
 
-    Mputc(c,handle);
+    Mputc(c, handle);
 
-    for (x=0 ; x<num ; x++) {
-	c = mapa[x][CM_RED];
-	Mputc(c,handle);
-	c = mapa[x][CM_GREEN];
-	Mputc(c,handle);
-	c = mapa[x][CM_BLUE];
-	Mputc(c,handle);
+    for (x = 0; x < num; x++) {
+        c = mapa[x][CM_RED];
+        Mputc(c, handle);
+        c = mapa[x][CM_GREEN];
+        Mputc(c, handle);
+        c = mapa[x][CM_BLUE];
+        Mputc(c, handle);
     }
 
     /*
@@ -1479,140 +1532,132 @@ CommonWriteGIF(Tcl_Interp * interp, Tcl_Channel handle, Tcl_Obj * format, Tk_Pho
      */
 
     if (alphaOffset) {
-	c = GIF_EXTENSION;
-	Mputc(c, handle);
-	Tcl_Write(handle, "\371\4\1\0\0\0", 7);
+        c = GIF_EXTENSION;
+        Mputc(c, handle);
+        Tcl_Write(handle, "\371\4\1\0\0\0", 7);
     }
 
     c = GIF_START;
-    Mputc(c,handle);
+    Mputc(c, handle);
     c = LSB(top);
-    Mputc(c,handle);
+    Mputc(c, handle);
     c = MSB(top);
-    Mputc(c,handle);
+    Mputc(c, handle);
     c = LSB(left);
-    Mputc(c,handle);
+    Mputc(c, handle);
     c = MSB(left);
-    Mputc(c,handle);
+    Mputc(c, handle);
 
     c = LSB(width);
-    Mputc(c,handle);
+    Mputc(c, handle);
     c = MSB(width);
-    Mputc(c,handle);
+    Mputc(c, handle);
 
     c = LSB(height);
-    Mputc(c,handle);
+    Mputc(c, handle);
     c = MSB(height);
-    Mputc(c,handle);
+    Mputc(c, handle);
 
     c = 0;
-    Mputc(c,handle);
+    Mputc(c, handle);
     c = resolution;
-    Mputc(c,handle);
+    Mputc(c, handle);
 
     ssize = rsize = blockPtr->width;
     csize = blockPtr->height;
-    compress(resolution+1, handle, ReadValue);
+    compress(resolution + 1, handle, ReadValue);
 
     c = 0;
-    Mputc(c,handle);
+    Mputc(c, handle);
     c = GIF_TERMINATOR;
-    Mputc(c,handle);
+    Mputc(c, handle);
 
     return TCL_OK;
 }
 
-static int
-color(int red, int green, int blue, unsigned char mapa[MAXCOLORMAPSIZE][3])
+static int color(int red, int green, int blue, unsigned char mapa[MAXCOLORMAPSIZE][3])
 {
     int x;
-    for (x=(alphaOffset != 0) ; x<=MAXCOLORMAPSIZE ; x++) {
-	if ((mapa[x][CM_RED] == red) && (mapa[x][CM_GREEN] == green) &&
-		(mapa[x][CM_BLUE] == blue)) {
-	    return x;
-	}
+    for (x = (alphaOffset != 0); x <= MAXCOLORMAPSIZE; x++) {
+        if ((mapa[x][CM_RED] == red) && (mapa[x][CM_GREEN] == green) &&
+            (mapa[x][CM_BLUE] == blue)) {
+            return x;
+        }
     }
     return -1;
 }
 
-
-static int
-nuevo(int red, int green, int blue, unsigned char mapa[MAXCOLORMAPSIZE][3])
+static int nuevo(int red, int green, int blue, unsigned char mapa[MAXCOLORMAPSIZE][3])
 {
     int x = (alphaOffset != 0);
-    for (; x<=num ; x++) {
-	if ((mapa[x][CM_RED] == red) && (mapa[x][CM_GREEN] == green) &&
-		(mapa[x][CM_BLUE] == blue)) {
-	    return 0;
-	}
+    for (; x <= num; x++) {
+        if ((mapa[x][CM_RED] == red) && (mapa[x][CM_GREEN] == green) &&
+            (mapa[x][CM_BLUE] == blue)) {
+            return 0;
+        }
     }
     return 1;
 }
 
-static void
-savemap(Tk_PhotoImageBlock * blockPtr, unsigned char mapa[MAXCOLORMAPSIZE][3])
+static void savemap(Tk_PhotoImageBlock *blockPtr, unsigned char mapa[MAXCOLORMAPSIZE][3])
 {
     unsigned char *colores;
-    int x,y;
-    unsigned char red,green,blue;
+    int x, y;
+    unsigned char red, green, blue;
 
     if (alphaOffset) {
-	num = 0;
-	mapa[0][CM_RED] = 0xd9;
-	mapa[0][CM_GREEN] = 0xd9;
-	mapa[0][CM_BLUE] = 0xd9;
+        num = 0;
+        mapa[0][CM_RED] = 0xd9;
+        mapa[0][CM_GREEN] = 0xd9;
+        mapa[0][CM_BLUE] = 0xd9;
     } else {
-	num = -1;
+        num = -1;
     }
 
-    for(y=0 ; y<blockPtr->height ; y++) {
-	colores = blockPtr->pixelPtr + blockPtr->offset[0]
-		+ y * blockPtr->pitch;
-	for(x=0 ; x<blockPtr->width ; x++) {
-	    if (!alphaOffset || (colores[alphaOffset] != 0)) {
-		red = colores[0];
-		green = colores[greenOffset];
-		blue = colores[blueOffset];
-		if (nuevo(red,green,blue,mapa)) {
-		    num++;
-		    if (num >= MAXCOLORMAPSIZE) {
-			return;
-		    }
-		    mapa[num][CM_RED] = red;
-		    mapa[num][CM_GREEN] = green;
-		    mapa[num][CM_BLUE] = blue;
-		}
-	    }
-	    colores += pixelSize;
-	}
+    for (y = 0; y < blockPtr->height; y++) {
+        colores = blockPtr->pixelPtr + blockPtr->offset[0] + y * blockPtr->pitch;
+        for (x = 0; x < blockPtr->width; x++) {
+            if (!alphaOffset || (colores[alphaOffset] != 0)) {
+                red = colores[0];
+                green = colores[greenOffset];
+                blue = colores[blueOffset];
+                if (nuevo(red, green, blue, mapa)) {
+                    num++;
+                    if (num >= MAXCOLORMAPSIZE) {
+                        return;
+                    }
+                    mapa[num][CM_RED] = red;
+                    mapa[num][CM_GREEN] = green;
+                    mapa[num][CM_BLUE] = blue;
+                }
+            }
+            colores += pixelSize;
+        }
     }
     return;
 }
 
-static int
-ReadValue()
+static int ReadValue()
 {
     unsigned int col;
 
     if (csize == 0) {
-	return EOF;
+        return EOF;
     }
     if (alphaOffset && (pixelo[alphaOffset] == 0)) {
-	col = 0;
+        col = 0;
     } else {
-	col = color(pixelo[0], pixelo[greenOffset], pixelo[blueOffset], mapa);
+        col = color(pixelo[0], pixelo[greenOffset], pixelo[blueOffset], mapa);
     }
     pixelo += pixelSize;
     if (--ssize <= 0) {
-	ssize = rsize;
-	csize--;
-	pixelo += pixelPitch - (rsize * pixelSize);
+        ssize = rsize;
+        csize--;
+        pixelo += pixelPitch - (rsize * pixelSize);
     }
 
     return col;
 }
-
-
 
 /*
  *-----------------------------------------------------------------------
@@ -1694,19 +1739,20 @@ static int oblen;
 
 static int verbose_set = 0;
 static int verbose;
-#define MIGIF_VERBOSE (verbose_set?verbose:set_verbose())
-#define DEBUGMSG(printf_args) if (MIGIF_VERBOSE) { printf printf_args; }
+#define MIGIF_VERBOSE (verbose_set ? verbose : set_verbose())
+#define DEBUGMSG(printf_args)                                                                      \
+    if (MIGIF_VERBOSE) {                                                                           \
+        printf printf_args;                                                                        \
+    }
 
-static int
-set_verbose(void)
+static int set_verbose(void)
 {
     verbose = !!getenv("MIGIF_VERBOSE");
     verbose_set = 1;
     return verbose;
 }
 
-static CONST char *
-binformat(unsigned int v, int nbits)
+static CONST char *binformat(unsigned int v, int nbits)
 {
     static char bufs[8][64];
     static int bhand = 0;
@@ -1716,14 +1762,14 @@ binformat(unsigned int v, int nbits)
 
     bhand--;
     if (bhand < 0) {
-	bhand = (sizeof(bufs) / sizeof(bufs[0])) - 1;
+        bhand = (sizeof(bufs) / sizeof(bufs[0])) - 1;
     }
     bp = &bufs[bhand][0];
-    for (bno=nbits-1,bit=((unsigned int)1)<<bno ; bno>=0 ; bno--,bit>>=1) {
-	*bp++ = (v & bit) ? '1' : '0';
-	if (((bno&3) == 0) && (bno != 0)) {
-	    *bp++ = '.';
-	}
+    for (bno = nbits - 1, bit = ((unsigned int)1) << bno; bno >= 0; bno--, bit >>= 1) {
+        *bp++ = (v & bit) ? '1' : '0';
+        if (((bno & 3) == 0) && (bno != 0)) {
+            *bp++ = '.';
+        }
     }
     *bp = '\0';
     return &bufs[bhand][0];
@@ -1736,71 +1782,65 @@ binformat(unsigned int v, int nbits)
 
 #endif
 
-static void
-write_block()
+static void write_block()
 {
     int i;
     unsigned char c;
 
     if (MIGIF_VERBOSE) {
-	printf("write_block %d:", oblen);
-	for (i=0 ; i<oblen ; i++) {
-	    printf(" %02x", oblock[i]);
-	}
-	printf("\n");
+        printf("write_block %d:", oblen);
+        for (i = 0; i < oblen; i++) {
+            printf(" %02x", oblock[i]);
+        }
+        printf("\n");
     }
     c = oblen;
-    Tcl_Write(ofile, (char *) &c, 1);
-    Tcl_Write(ofile, (char *) &oblock[0], oblen);
+    Tcl_Write(ofile, (char *)&c, 1);
+    Tcl_Write(ofile, (char *)&oblock[0], oblen);
     oblen = 0;
 }
 
-static void
-block_out(unsigned char c)
+static void block_out(unsigned char c)
 {
     DEBUGMSG(("block_out %s\n", binformat(c, 8)));
     oblock[oblen++] = c;
     if (oblen >= 255) {
-	write_block();
+        write_block();
     }
 }
 
-static void
-block_flush()
+static void block_flush()
 {
     DEBUGMSG(("block_flush\n"));
     if (oblen > 0) {
-	write_block();
+        write_block();
     }
 }
 
-static void
-output(int val)
+static void output(int val)
 {
-    DEBUGMSG(("output %s [%s %d %d]\n", binformat(val, out_bits),
-	    binformat(obuf, obits), obits, out_bits));
+    DEBUGMSG(("output %s [%s %d %d]\n", binformat(val, out_bits), binformat(obuf, obits), obits,
+              out_bits));
     obuf |= val << obits;
     obits += out_bits;
     while (obits >= 8) {
-	block_out(obuf&0xff);
-	obuf >>= 8;
-	obits -= 8;
+        block_out(obuf & 0xff);
+        obuf >>= 8;
+        obits -= 8;
     }
     DEBUGMSG(("output leaving [%s %d]\n", binformat(obuf, obits), obits));
 }
 
-static void
-output_flush()
+static void output_flush()
 {
     DEBUGMSG(("output_flush\n"));
     if (obits > 0) {
-	block_out(obuf);
+        block_out(obuf);
     }
     block_flush();
 }
 
-static void
-did_clear()
+static void did_clear()
 {
     DEBUGMSG(("did_clear\n"));
     out_bits = out_bits_init;
@@ -1811,86 +1851,81 @@ did_clear()
     just_cleared = 1;
 }
 
-static void
-output_plain(int c)
+static void output_plain(int c)
 {
     DEBUGMSG(("output_plain %s\n", binformat(c, out_bits)));
     just_cleared = 0;
     output(c);
     out_count++;
     if (out_count >= out_bump) {
-	out_bits++;
-	out_bump += 1 << (out_bits - 1);
+        out_bits++;
+        out_bump += 1 << (out_bits - 1);
     }
     if (out_count >= out_clear) {
-	output(code_clear);
-	did_clear();
+        output(code_clear);
+        did_clear();
     }
 }
 
-static unsigned int
-isqrt(unsigned int x)
+static unsigned int isqrt(unsigned int x)
 {
     unsigned int r;
     unsigned int v;
 
     if (x < 2) {
-	return x;
+        return x;
     }
-    for (v=x,r=1 ; v ; v>>=2,r<<=1);
+    for (v = x, r = 1; v; v >>= 2, r <<= 1)
+        ;
     while (1) {
-	v = ((x / r) + r) / 2;
-	if (v==r || v==r+1) {
-	    return r;
-	}
-	r = v;
+        v = ((x / r) + r) / 2;
+        if (v == r || v == r + 1) {
+            return r;
+        }
+        r = v;
     }
 }
 
-static unsigned int
-compute_triangle_count(unsigned int count, unsigned int nrepcodes)
+static unsigned int compute_triangle_count(unsigned int count, unsigned int nrepcodes)
 {
     unsigned int perrep;
     unsigned int cost;
 
     cost = 0;
-    perrep = (nrepcodes * (nrepcodes+1)) / 2;
+    perrep = (nrepcodes * (nrepcodes + 1)) / 2;
     while (count >= perrep) {
-	cost += nrepcodes;
-	count -= perrep;
+        cost += nrepcodes;
+        count -= perrep;
     }
     if (count > 0) {
-	unsigned int n;
-	n = isqrt(count);
-	while (n*(n+1) >= 2*count) {
-	    n--;
-	}
-	while (n*(n+1) < 2*count) {
-	    n++;
-	}
-	cost += n;
+        unsigned int n;
+        n = isqrt(count);
+        while (n * (n + 1) >= 2 * count) {
+            n--;
+        }
+        while (n * (n + 1) < 2 * count) {
+            n++;
+        }
+        cost += n;
     }
     return cost;
 }
 
-static void
-max_out_clear()
+static void max_out_clear()
 {
     out_clear = max_ocodes;
 }
 
-static void
-reset_out_clear()
+static void reset_out_clear()
 {
     out_clear = out_clear_init;
     if (out_count >= out_clear) {
-	output(code_clear);
-	did_clear();
+        output(code_clear);
+        did_clear();
     }
 }
 
-static void
-rl_flush_fromclear(int count)
+static void rl_flush_fromclear(int count)
 {
     int n;
 
@@ -1899,53 +1934,51 @@ rl_flush_fromclear(int count)
     rl_table_pixel = rl_pixel;
     n = 1;
     while (count > 0) {
-	if (n == 1) {
-	    rl_table_max = 1;
-	    output_plain(rl_pixel);
-	    count--;
-	} else if (count >= n) {
-	    rl_table_max = n;
-	    output_plain(rl_basecode+n-2);
-	    count -= n;
-	} else if (count == 1) {
-	    rl_table_max++;
-	    output_plain(rl_pixel);
-	    count = 0;
-	} else {
-	    rl_table_max++;
-	    output_plain(rl_basecode+count-2);
-	    count = 0;
-	}
-	if (out_count == 0) {
-	    n = 1;
-	} else {
-	    n++;
-	}
+        if (n == 1) {
+            rl_table_max = 1;
+            output_plain(rl_pixel);
+            count--;
+        } else if (count >= n) {
+            rl_table_max = n;
+            output_plain(rl_basecode + n - 2);
+            count -= n;
+        } else if (count == 1) {
+            rl_table_max++;
+            output_plain(rl_pixel);
+            count = 0;
+        } else {
+            rl_table_max++;
+            output_plain(rl_basecode + count - 2);
+            count = 0;
+        }
+        if (out_count == 0) {
+            n = 1;
+        } else {
+            n++;
+        }
     }
     reset_out_clear();
     DEBUGMSG(("rl_flush_fromclear leaving table_max=%d\n", rl_table_max));
 }
 
-static void
-rl_flush_clearorrep(int count)
+static void rl_flush_clearorrep(int count)
 {
     int withclr;
 
     DEBUGMSG(("rl_flush_clearorrep %d\n", count));
     withclr = 1 + compute_triangle_count(count, max_ocodes);
     if (withclr < count) {
-	output(code_clear);
-	did_clear();
-	rl_flush_fromclear(count);
+        output(code_clear);
+        did_clear();
+        rl_flush_fromclear(count);
     } else {
-	for (; count>0 ; count--) {
-	    output_plain(rl_pixel);
-	}
+        for (; count > 0; count--) {
+            output_plain(rl_pixel);
+        }
     }
 }
 
-static void
-rl_flush_withtable(int count)
+static void rl_flush_withtable(int count)
 {
     int repmax;
     int repleft;
@@ -1955,59 +1988,55 @@ rl_flush_withtable(int count)
     repmax = count / rl_table_max;
     leftover = count % rl_table_max;
     repleft = (leftover ? 1 : 0);
-    if (out_count+repmax+repleft > max_ocodes) {
-	repmax = max_ocodes - out_count;
-	leftover = count - (repmax * rl_table_max);
-	repleft = 1 + compute_triangle_count(leftover, max_ocodes);
+    if (out_count + repmax + repleft > max_ocodes) {
+        repmax = max_ocodes - out_count;
+        leftover = count - (repmax * rl_table_max);
+        repleft = 1 + compute_triangle_count(leftover, max_ocodes);
     }
-    DEBUGMSG(("rl_flush_withtable repmax=%d leftover=%d repleft=%d\n",
-	    repmax, leftover, repleft));
-    if (1+(int)compute_triangle_count(count, max_ocodes) < repmax+repleft) {
-	output(code_clear);
-	did_clear();
-	rl_flush_fromclear(count);
-	return;
+    DEBUGMSG(("rl_flush_withtable repmax=%d leftover=%d repleft=%d\n", repmax, leftover, repleft));
+    if (1 + (int)compute_triangle_count(count, max_ocodes) < repmax + repleft) {
+        output(code_clear);
+        did_clear();
+        rl_flush_fromclear(count);
+        return;
     }
     max_out_clear();
-    for (; repmax>0 ; repmax--) {
-	output_plain(rl_basecode + rl_table_max - 2);
+    for (; repmax > 0; repmax--) {
+        output_plain(rl_basecode + rl_table_max - 2);
     }
     if (leftover) {
-	if (just_cleared) {
-	    rl_flush_fromclear(leftover);
-	} else if (leftover == 1) {
-	    output_plain(rl_pixel);
-	} else {
-	    output_plain(rl_basecode + leftover - 2);
-	}
+        if (just_cleared) {
+            rl_flush_fromclear(leftover);
+        } else if (leftover == 1) {
+            output_plain(rl_pixel);
+        } else {
+            output_plain(rl_basecode + leftover - 2);
+        }
     }
     reset_out_clear();
 }
 
-static void
-rl_flush()
+static void rl_flush()
 {
     DEBUGMSG(("rl_flush [ %d %d\n", rl_count, rl_pixel));
     if (rl_count == 1) {
-	output_plain(rl_pixel);
-	rl_count = 0;
-	DEBUGMSG(("rl_flush ]\n"));
-	return;
+        output_plain(rl_pixel);
+        rl_count = 0;
+        DEBUGMSG(("rl_flush ]\n"));
+        return;
     }
     if (just_cleared) {
-	rl_flush_fromclear(rl_count);
+        rl_flush_fromclear(rl_count);
     } else if ((rl_table_max < 2) || (rl_table_pixel != rl_pixel)) {
-	rl_flush_clearorrep(rl_count);
+        rl_flush_clearorrep(rl_count);
     } else {
-	rl_flush_withtable(rl_count);
+        rl_flush_withtable(rl_count);
     }
     DEBUGMSG(("rl_flush ]\n"));
     rl_count = 0;
 }
 
-
-static void
-compress(int init_bits, Tcl_Channel handle, ifunptr readValue)
+static void compress(int init_bits, Tcl_Channel handle, ifunptr readValue)
 {
     int c;
 
@@ -2023,15 +2052,15 @@ compress(int init_bits, Tcl_Channel handle, ifunptr readValue)
      * For images with a lot of runs, making out_clear_init larger
      * will give better compression.
      */
-    out_clear_init = (init_bits <= 3) ? 9 : (out_bump_init-1);
+    out_clear_init = (init_bits <= 3) ? 9 : (out_bump_init - 1);
 #ifdef MIGIF_DEBUGGING_ENVARS
     {
-	const char *ocienv;
-	ocienv = getenv("MIGIF_OUT_CLEAR_INIT");
-	if (ocienv) {
-	    out_clear_init = atoi(ocienv);
-	    DEBUGMSG(("[overriding out_clear_init to %d]\n", out_clear_init));
-	}
+        const char *ocienv;
+        ocienv = getenv("MIGIF_OUT_CLEAR_INIT");
+        if (ocienv) {
+            out_clear_init = atoi(ocienv);
+            DEBUGMSG(("[overriding out_clear_init to %d]\n", out_clear_init));
+        }
     }
 #endif
     out_bits_init = init_bits;
@@ -2040,19 +2069,19 @@ compress(int init_bits, Tcl_Channel handle, ifunptr readValue)
     output(code_clear);
     rl_count = 0;
     while (1) {
-	c = readValue();
-	if ((rl_count > 0) && (c != rl_pixel)) {
-	    rl_flush();
-	}
-	if (c == EOF) {
-	    break;
-	}
-	if (rl_pixel == c) {
-	    rl_count++;
-	} else {
-	    rl_pixel = c;
-	    rl_count = 1;
-	}
+        c = readValue();
+        if ((rl_count > 0) && (c != rl_pixel)) {
+            rl_flush();
+        }
+        if (c == EOF) {
+            break;
+        }
+        if (rl_pixel == c) {
+            rl_count++;
+        } else {
+            rl_pixel = c;
+            rl_count = 1;
+        }
     }
     output(code_eof);
     output_flush();
@@ -2065,4 +2094,3 @@ compress(int init_bits, Tcl_Channel handle, ifunptr readValue)
  *
  *-----------------------------------------------------------------------
  */
-

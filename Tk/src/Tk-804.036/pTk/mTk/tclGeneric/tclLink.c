@@ -25,20 +25,20 @@
  */
 
 typedef struct Link {
-    Tcl_Interp *interp;		/* Interpreter containing Tcl variable. */
-    Tcl_Obj *varName;		/* Name of variable (must be global).  This
+    Tcl_Interp *interp; /* Interpreter containing Tcl variable. */
+    Tcl_Obj *varName;   /* Name of variable (must be global).  This
 				 * is needed during trace callbacks, since
 				 * the actual variable may be aliased at
 				 * that time via upvar. */
-    char *addr;			/* Location of C variable. */
-    int type;			/* Type of link (TCL_LINK_INT, etc.). */
+    char *addr;         /* Location of C variable. */
+    int type;           /* Type of link (TCL_LINK_INT, etc.). */
     union {
-	int i;
-	double d;
-	Tcl_WideInt w;
-    } lastValue;		/* Last known value of C variable;  used to
+        int i;
+        double d;
+        Tcl_WideInt w;
+    } lastValue; /* Last known value of C variable;  used to
 				 * avoid string conversions. */
-    int flags;			/* Miscellaneous one-bit values;  see below
+    int flags;   /* Miscellaneous one-bit values;  see below
 				 * for definitions. */
 } Link;
 
@@ -52,17 +52,16 @@ typedef struct Link {
  *				be ignored.
  */
 
-#define LINK_READ_ONLY		1
-#define LINK_BEING_UPDATED	2
+#define LINK_READ_ONLY 1
+#define LINK_BEING_UPDATED 2
 
 /*
  * Forward references to procedures defined later in this file:
  */
 
-static char *		LinkTraceProc _ANSI_ARGS_((ClientData clientData,
-			    Tcl_Interp *interp, CONST char *name1,
-                            CONST char *name2, int flags));
-static Tcl_Obj *	ObjValue _ANSI_ARGS_((Link *linkPtr));
+static char *LinkTraceProc _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp,
+                                        CONST char *name1, CONST char *name2, int flags));
+static Tcl_Obj *ObjValue _ANSI_ARGS_((Link * linkPtr));
 
 /*
  *----------------------------------------------------------------------
@@ -85,38 +84,37 @@ static Tcl_Obj *	ObjValue _ANSI_ARGS_((Link *linkPtr));
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_LinkVar(Tcl_Interp * interp, CONST char * varName, char * addr, int type)
+int Tcl_LinkVar(Tcl_Interp *interp, CONST char *varName, char *addr, int type)
 {
     Tcl_Obj *objPtr;
     Link *linkPtr;
     int code;
 
-    linkPtr = (Link *) ckalloc(sizeof(Link));
+    linkPtr = (Link *)ckalloc(sizeof(Link));
     linkPtr->interp = interp;
     linkPtr->varName = Tcl_NewStringObj(varName, -1);
     Tcl_IncrRefCount(linkPtr->varName);
     linkPtr->addr = addr;
     linkPtr->type = type & ~TCL_LINK_READ_ONLY;
     if (type & TCL_LINK_READ_ONLY) {
-	linkPtr->flags = LINK_READ_ONLY;
+        linkPtr->flags = LINK_READ_ONLY;
     } else {
-	linkPtr->flags = 0;
+        linkPtr->flags = 0;
     }
     objPtr = ObjValue(linkPtr);
     if (Tcl_ObjSetVar2(interp, linkPtr->varName, NULL, objPtr,
-	    TCL_GLOBAL_ONLY|TCL_LEAVE_ERR_MSG) == NULL) {
-	Tcl_DecrRefCount(linkPtr->varName);
-	Tcl_DecrRefCount(objPtr);
-	ckfree((char *) linkPtr);
-	return TCL_ERROR;
+                       TCL_GLOBAL_ONLY | TCL_LEAVE_ERR_MSG) == NULL) {
+        Tcl_DecrRefCount(linkPtr->varName);
+        Tcl_DecrRefCount(objPtr);
+        ckfree((char *)linkPtr);
+        return TCL_ERROR;
     }
-    code = Tcl_TraceVar(interp, varName, TCL_GLOBAL_ONLY|TCL_TRACE_READS
-	    |TCL_TRACE_WRITES|TCL_TRACE_UNSETS, LinkTraceProc,
-	    (ClientData) linkPtr);
+    code = Tcl_TraceVar(interp, varName,
+                        TCL_GLOBAL_ONLY | TCL_TRACE_READS | TCL_TRACE_WRITES | TCL_TRACE_UNSETS,
+                        LinkTraceProc, (ClientData)linkPtr);
     if (code != TCL_OK) {
-	Tcl_DecrRefCount(linkPtr->varName);
-	ckfree((char *) linkPtr);
+        Tcl_DecrRefCount(linkPtr->varName);
+        ckfree((char *)linkPtr);
     }
     return code;
 }
@@ -139,21 +137,20 @@ Tcl_LinkVar(Tcl_Interp * interp, CONST char * varName, char * addr, int type)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_UnlinkVar(Tcl_Interp * interp, CONST char * varName)
+void Tcl_UnlinkVar(Tcl_Interp *interp, CONST char *varName)
 {
     Link *linkPtr;
 
-    linkPtr = (Link *) Tcl_VarTraceInfo(interp, varName, TCL_GLOBAL_ONLY,
-	    LinkTraceProc, (ClientData) NULL);
+    linkPtr =
+        (Link *)Tcl_VarTraceInfo(interp, varName, TCL_GLOBAL_ONLY, LinkTraceProc, (ClientData)NULL);
     if (linkPtr == NULL) {
-	return;
+        return;
     }
     Tcl_UntraceVar(interp, varName,
-	    TCL_GLOBAL_ONLY|TCL_TRACE_READS|TCL_TRACE_WRITES|TCL_TRACE_UNSETS,
-	    LinkTraceProc, (ClientData) linkPtr);
+                   TCL_GLOBAL_ONLY | TCL_TRACE_READS | TCL_TRACE_WRITES | TCL_TRACE_UNSETS,
+                   LinkTraceProc, (ClientData)linkPtr);
     Tcl_DecrRefCount(linkPtr->varName);
-    ckfree((char *) linkPtr);
+    ckfree((char *)linkPtr);
 }
 
 /*
@@ -175,21 +172,19 @@ Tcl_UnlinkVar(Tcl_Interp * interp, CONST char * varName)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_UpdateLinkedVar(Tcl_Interp * interp, CONST char * varName)
+void Tcl_UpdateLinkedVar(Tcl_Interp *interp, CONST char *varName)
 {
     Link *linkPtr;
     int savedFlag;
 
-    linkPtr = (Link *) Tcl_VarTraceInfo(interp, varName, TCL_GLOBAL_ONLY,
-	    LinkTraceProc, (ClientData) NULL);
+    linkPtr =
+        (Link *)Tcl_VarTraceInfo(interp, varName, TCL_GLOBAL_ONLY, LinkTraceProc, (ClientData)NULL);
     if (linkPtr == NULL) {
-	return;
+        return;
     }
     savedFlag = linkPtr->flags & LINK_BEING_UPDATED;
     linkPtr->flags |= LINK_BEING_UPDATED;
-    Tcl_ObjSetVar2(interp, linkPtr->varName, NULL, ObjValue(linkPtr),
-	    TCL_GLOBAL_ONLY);
+    Tcl_ObjSetVar2(interp, linkPtr->varName, NULL, ObjValue(linkPtr), TCL_GLOBAL_ONLY);
     linkPtr->flags = (linkPtr->flags & ~LINK_BEING_UPDATED) | savedFlag;
 }
 
@@ -214,10 +209,10 @@ Tcl_UpdateLinkedVar(Tcl_Interp * interp, CONST char * varName)
  *----------------------------------------------------------------------
  */
 
-static char *
-LinkTraceProc(ClientData clientData, Tcl_Interp * interp, CONST char * name1, CONST char * name2, int flags)
+static char *LinkTraceProc(ClientData clientData, Tcl_Interp *interp, CONST char *name1,
+                           CONST char *name2, int flags)
 {
-    Link *linkPtr = (Link *) clientData;
+    Link *linkPtr = (Link *)clientData;
     int changed, valueLength;
     CONST char *value;
     char **pp, *result;
@@ -229,17 +224,16 @@ LinkTraceProc(ClientData clientData, Tcl_Interp * interp, CONST char * name1, CO
      */
 
     if (flags & TCL_TRACE_UNSETS) {
-	if (flags & TCL_INTERP_DESTROYED) {
-	    Tcl_DecrRefCount(linkPtr->varName);
-	    ckfree((char *) linkPtr);
-	} else if (flags & TCL_TRACE_DESTROYED) {
-	    Tcl_ObjSetVar2(interp, linkPtr->varName, NULL, ObjValue(linkPtr),
-		    TCL_GLOBAL_ONLY);
-	    Tcl_TraceVar(interp, Tcl_GetString(linkPtr->varName),
-		    TCL_GLOBAL_ONLY|TCL_TRACE_READS|TCL_TRACE_WRITES
-		    |TCL_TRACE_UNSETS, LinkTraceProc, (ClientData) linkPtr);
-	}
-	return NULL;
+        if (flags & TCL_INTERP_DESTROYED) {
+            Tcl_DecrRefCount(linkPtr->varName);
+            ckfree((char *)linkPtr);
+        } else if (flags & TCL_TRACE_DESTROYED) {
+            Tcl_ObjSetVar2(interp, linkPtr->varName, NULL, ObjValue(linkPtr), TCL_GLOBAL_ONLY);
+            Tcl_TraceVar(interp, Tcl_GetString(linkPtr->varName),
+                         TCL_GLOBAL_ONLY | TCL_TRACE_READS | TCL_TRACE_WRITES | TCL_TRACE_UNSETS,
+                         LinkTraceProc, (ClientData)linkPtr);
+        }
+        return NULL;
     }
 
     /*
@@ -250,7 +244,7 @@ LinkTraceProc(ClientData clientData, Tcl_Interp * interp, CONST char * name1, CO
      */
 
     if (linkPtr->flags & LINK_BEING_UPDATED) {
-	return NULL;
+        return NULL;
     }
 
     /*
@@ -259,28 +253,27 @@ LinkTraceProc(ClientData clientData, Tcl_Interp * interp, CONST char * name1, CO
      */
 
     if (flags & TCL_TRACE_READS) {
-	switch (linkPtr->type) {
-	case TCL_LINK_INT:
-	case TCL_LINK_BOOLEAN:
-	    changed = *(int *)(linkPtr->addr) != linkPtr->lastValue.i;
-	    break;
-	case TCL_LINK_DOUBLE:
-	    changed = *(double *)(linkPtr->addr) != linkPtr->lastValue.d;
-	    break;
-	case TCL_LINK_WIDE_INT:
-	    changed = *(Tcl_WideInt *)(linkPtr->addr) != linkPtr->lastValue.w;
-	    break;
-	case TCL_LINK_STRING:
-	    changed = 1;
-	    break;
-	default:
-	    return "internal error: bad linked variable type";
-	}
-	if (changed) {
-	    Tcl_ObjSetVar2(interp, linkPtr->varName, NULL, ObjValue(linkPtr),
-		    TCL_GLOBAL_ONLY);
-	}
-	return NULL;
+        switch (linkPtr->type) {
+        case TCL_LINK_INT:
+        case TCL_LINK_BOOLEAN:
+            changed = *(int *)(linkPtr->addr) != linkPtr->lastValue.i;
+            break;
+        case TCL_LINK_DOUBLE:
+            changed = *(double *)(linkPtr->addr) != linkPtr->lastValue.d;
+            break;
+        case TCL_LINK_WIDE_INT:
+            changed = *(Tcl_WideInt *)(linkPtr->addr) != linkPtr->lastValue.w;
+            break;
+        case TCL_LINK_STRING:
+            changed = 1;
+            break;
+        default:
+            return "internal error: bad linked variable type";
+        }
+        if (changed) {
+            Tcl_ObjSetVar2(interp, linkPtr->varName, NULL, ObjValue(linkPtr), TCL_GLOBAL_ONLY);
+        }
+        return NULL;
     }
 
     /*
@@ -293,16 +286,15 @@ LinkTraceProc(ClientData clientData, Tcl_Interp * interp, CONST char * name1, CO
      */
 
     if (linkPtr->flags & LINK_READ_ONLY) {
-	Tcl_ObjSetVar2(interp, linkPtr->varName, NULL, ObjValue(linkPtr),
-		TCL_GLOBAL_ONLY);
-	return "linked variable is read-only";
+        Tcl_ObjSetVar2(interp, linkPtr->varName, NULL, ObjValue(linkPtr), TCL_GLOBAL_ONLY);
+        return "linked variable is read-only";
     }
-    valueObj = Tcl_ObjGetVar2(interp, linkPtr->varName,NULL, TCL_GLOBAL_ONLY);
+    valueObj = Tcl_ObjGetVar2(interp, linkPtr->varName, NULL, TCL_GLOBAL_ONLY);
     if (valueObj == NULL) {
-	/*
+        /*
 	 * This shouldn't ever happen.
 	 */
-	return "internal error: linked variable couldn't be read";
+        return "internal error: linked variable couldn't be read";
     }
 
     objPtr = Tcl_GetObjResult(interp);
@@ -312,68 +304,60 @@ LinkTraceProc(ClientData clientData, Tcl_Interp * interp, CONST char * name1, CO
 
     switch (linkPtr->type) {
     case TCL_LINK_INT:
-	if (Tcl_GetIntFromObj(interp, valueObj, &linkPtr->lastValue.i)
-		!= TCL_OK) {
-	    Tcl_SetObjResult(interp, objPtr);
-	    Tcl_ObjSetVar2(interp, linkPtr->varName, NULL, ObjValue(linkPtr),
-		    TCL_GLOBAL_ONLY);
-	    result = "variable must have integer value";
-	    goto end;
-	}
-	*(int *)(linkPtr->addr) = linkPtr->lastValue.i;
-	break;
+        if (Tcl_GetIntFromObj(interp, valueObj, &linkPtr->lastValue.i) != TCL_OK) {
+            Tcl_SetObjResult(interp, objPtr);
+            Tcl_ObjSetVar2(interp, linkPtr->varName, NULL, ObjValue(linkPtr), TCL_GLOBAL_ONLY);
+            result = "variable must have integer value";
+            goto end;
+        }
+        *(int *)(linkPtr->addr) = linkPtr->lastValue.i;
+        break;
 
     case TCL_LINK_WIDE_INT:
-	if (Tcl_GetWideIntFromObj(interp, valueObj, &linkPtr->lastValue.w)
-		!= TCL_OK) {
-	    Tcl_SetObjResult(interp, objPtr);
-	    Tcl_ObjSetVar2(interp, linkPtr->varName, NULL, ObjValue(linkPtr),
-		    TCL_GLOBAL_ONLY);
-	    result = "variable must have integer value";
-	    goto end;
-	}
-	*(Tcl_WideInt *)(linkPtr->addr) = linkPtr->lastValue.w;
-	break;
+        if (Tcl_GetWideIntFromObj(interp, valueObj, &linkPtr->lastValue.w) != TCL_OK) {
+            Tcl_SetObjResult(interp, objPtr);
+            Tcl_ObjSetVar2(interp, linkPtr->varName, NULL, ObjValue(linkPtr), TCL_GLOBAL_ONLY);
+            result = "variable must have integer value";
+            goto end;
+        }
+        *(Tcl_WideInt *)(linkPtr->addr) = linkPtr->lastValue.w;
+        break;
 
     case TCL_LINK_DOUBLE:
-	if (Tcl_GetDoubleFromObj(interp, valueObj, &linkPtr->lastValue.d)
-		!= TCL_OK) {
-	    Tcl_SetObjResult(interp, objPtr);
-	    Tcl_ObjSetVar2(interp, linkPtr->varName, NULL, ObjValue(linkPtr),
-		    TCL_GLOBAL_ONLY);
-	    result = "variable must have real value";
-	    goto end;
-	}
-	*(double *)(linkPtr->addr) = linkPtr->lastValue.d;
-	break;
+        if (Tcl_GetDoubleFromObj(interp, valueObj, &linkPtr->lastValue.d) != TCL_OK) {
+            Tcl_SetObjResult(interp, objPtr);
+            Tcl_ObjSetVar2(interp, linkPtr->varName, NULL, ObjValue(linkPtr), TCL_GLOBAL_ONLY);
+            result = "variable must have real value";
+            goto end;
+        }
+        *(double *)(linkPtr->addr) = linkPtr->lastValue.d;
+        break;
 
     case TCL_LINK_BOOLEAN:
-	if (Tcl_GetBooleanFromObj(interp, valueObj, &linkPtr->lastValue.i)
-	    != TCL_OK) {
-	    Tcl_SetObjResult(interp, objPtr);
-	    Tcl_ObjSetVar2(interp, linkPtr->varName, NULL, ObjValue(linkPtr),
-		    TCL_GLOBAL_ONLY);
-	    result = "variable must have boolean value";
-	    goto end;
-	}
-	*(int *)(linkPtr->addr) = linkPtr->lastValue.i;
-	break;
+        if (Tcl_GetBooleanFromObj(interp, valueObj, &linkPtr->lastValue.i) != TCL_OK) {
+            Tcl_SetObjResult(interp, objPtr);
+            Tcl_ObjSetVar2(interp, linkPtr->varName, NULL, ObjValue(linkPtr), TCL_GLOBAL_ONLY);
+            result = "variable must have boolean value";
+            goto end;
+        }
+        *(int *)(linkPtr->addr) = linkPtr->lastValue.i;
+        break;
 
     case TCL_LINK_STRING:
-	value = Tcl_GetStringFromObj(valueObj, &valueLength);
-	valueLength++;
-	pp = (char **)(linkPtr->addr);
-	if (*pp != NULL) {
-	    ckfree(*pp);
-	}
-	*pp = (char *) ckalloc((unsigned) valueLength);
-	memcpy(*pp, value, (unsigned) valueLength);
-	break;
+        value = Tcl_GetStringFromObj(valueObj, &valueLength);
+        valueLength++;
+        pp = (char **)(linkPtr->addr);
+        if (*pp != NULL) {
+            ckfree(*pp);
+        }
+        *pp = (char *)ckalloc((unsigned)valueLength);
+        memcpy(*pp, value, (unsigned)valueLength);
+        break;
 
     default:
-	return "internal error: bad linked variable type";
+        return "internal error: bad linked variable type";
     }
-    end:
+end:
     Tcl_DecrRefCount(objPtr);
     return result;
 }
@@ -396,36 +380,35 @@ LinkTraceProc(ClientData clientData, Tcl_Interp * interp, CONST char * name1, CO
  *----------------------------------------------------------------------
  */
 
-static Tcl_Obj *
-ObjValue(Link * linkPtr)
+static Tcl_Obj *ObjValue(Link *linkPtr)
 {
     char *p;
 
     switch (linkPtr->type) {
     case TCL_LINK_INT:
-	linkPtr->lastValue.i = *(int *)(linkPtr->addr);
-	return Tcl_NewIntObj(linkPtr->lastValue.i);
+        linkPtr->lastValue.i = *(int *)(linkPtr->addr);
+        return Tcl_NewIntObj(linkPtr->lastValue.i);
     case TCL_LINK_WIDE_INT:
-	linkPtr->lastValue.w = *(Tcl_WideInt *)(linkPtr->addr);
-	return Tcl_NewWideIntObj(linkPtr->lastValue.w);
+        linkPtr->lastValue.w = *(Tcl_WideInt *)(linkPtr->addr);
+        return Tcl_NewWideIntObj(linkPtr->lastValue.w);
     case TCL_LINK_DOUBLE:
-	linkPtr->lastValue.d = *(double *)(linkPtr->addr);
-	return Tcl_NewDoubleObj(linkPtr->lastValue.d);
+        linkPtr->lastValue.d = *(double *)(linkPtr->addr);
+        return Tcl_NewDoubleObj(linkPtr->lastValue.d);
     case TCL_LINK_BOOLEAN:
-	linkPtr->lastValue.i = *(int *)(linkPtr->addr);
-	return Tcl_NewBooleanObj(linkPtr->lastValue.i != 0);
+        linkPtr->lastValue.i = *(int *)(linkPtr->addr);
+        return Tcl_NewBooleanObj(linkPtr->lastValue.i != 0);
     case TCL_LINK_STRING:
-	p = *(char **)(linkPtr->addr);
-	if (p == NULL) {
-	    return Tcl_NewStringObj("NULL", 4);
-	}
-	return Tcl_NewStringObj(p, -1);
+        p = *(char **)(linkPtr->addr);
+        if (p == NULL) {
+            return Tcl_NewStringObj("NULL", 4);
+        }
+        return Tcl_NewStringObj(p, -1);
 
     /*
      * This code only gets executed if the link type is unknown
      * (shouldn't ever happen).
      */
     default:
-	return Tcl_NewStringObj("??", 2);
+        return Tcl_NewStringObj("??", 2);
     }
 }

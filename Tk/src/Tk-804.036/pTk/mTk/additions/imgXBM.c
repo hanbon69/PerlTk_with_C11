@@ -31,63 +31,55 @@
 #define MAX_WORD_LENGTH 100
 typedef struct ParseInfo {
     MFile handle;
-    char word[MAX_WORD_LENGTH+2];
-				/* Current word of bitmap data, NULL
+    char word[MAX_WORD_LENGTH + 2];
+    /* Current word of bitmap data, NULL
 				 * terminated. */
-    int wordLength;		/* Number of non-NULL bytes in word. */
+    int wordLength; /* Number of non-NULL bytes in word. */
 } ParseInfo;
 
 /*
  * The format record for the XBM file format:
  */
 
-static int		ChnMatchXBM _ANSI_ARGS_((Tcl_Channel chan,
-			    Tcl_Obj *fileName, Tcl_Obj *format, int *widthPtr,
-			    int *heightPtr, Tcl_Interp *interp));
-static int      	ObjMatchXBM _ANSI_ARGS_((Tcl_Obj *data,
-		            Tcl_Obj *format, int *widthPtr, int *heightPtr, Tcl_Interp *interp));
-static int		ChnReadXBM  _ANSI_ARGS_((Tcl_Interp *interp,
-			    Tcl_Channel chan, Tcl_Obj *fileName,
-			    Tcl_Obj *format, Tk_PhotoHandle imageHandle,
-			    int destX, int destY, int width, int height,
-			    int srcX, int srcY));
-static int	        ObjReadXBM _ANSI_ARGS_((Tcl_Interp *interp,
-			    Tcl_Obj *dataObj, Tcl_Obj *format,
-              		    Tk_PhotoHandle imageHandle, int destX, int destY,
-		            int width, int height, int srcX, int srcY));
-static int              ChnWriteXBM _ANSI_ARGS_((Tcl_Interp *interp,
-                            char *fileName, Tcl_Obj *format,
-                            Tk_PhotoImageBlock *blockPtr));
-static int	        StringWriteXBM _ANSI_ARGS_((Tcl_Interp *interp,
-		            Tcl_Obj *format, Tk_PhotoImageBlock *blockPtr));
+static int ChnMatchXBM _ANSI_ARGS_((Tcl_Channel chan, Tcl_Obj *fileName, Tcl_Obj *format,
+                                    int *widthPtr, int *heightPtr, Tcl_Interp *interp));
+static int ObjMatchXBM _ANSI_ARGS_((Tcl_Obj * data, Tcl_Obj *format, int *widthPtr, int *heightPtr,
+                                    Tcl_Interp *interp));
+static int ChnReadXBM _ANSI_ARGS_((Tcl_Interp * interp, Tcl_Channel chan, Tcl_Obj *fileName,
+                                   Tcl_Obj *format, Tk_PhotoHandle imageHandle, int destX,
+                                   int destY, int width, int height, int srcX, int srcY));
+static int ObjReadXBM _ANSI_ARGS_((Tcl_Interp * interp, Tcl_Obj *dataObj, Tcl_Obj *format,
+                                   Tk_PhotoHandle imageHandle, int destX, int destY, int width,
+                                   int height, int srcX, int srcY));
+static int ChnWriteXBM _ANSI_ARGS_((Tcl_Interp * interp, char *fileName, Tcl_Obj *format,
+                                    Tk_PhotoImageBlock *blockPtr));
+static int StringWriteXBM _ANSI_ARGS_((Tcl_Interp * interp, Tcl_Obj *format,
+                                       Tk_PhotoImageBlock *blockPtr));
 
-static int		CommonReadXBM _ANSI_ARGS_((Tcl_Interp *interp,
-			    ParseInfo *parseInfo,
-			    Tcl_Obj *format, Tk_PhotoHandle imageHandle,
-			    int destX, int destY, int width, int height,
-			    int srcX, int srcY));
-static int		CommonWriteXBM _ANSI_ARGS_((Tcl_Interp *interp,
-			    CONST char *fileName, Tcl_DString *dataPtr,
-			    Tcl_Obj *format, Tk_PhotoImageBlock *blockPtr));
+static int CommonReadXBM _ANSI_ARGS_((Tcl_Interp * interp, ParseInfo *parseInfo, Tcl_Obj *format,
+                                      Tk_PhotoHandle imageHandle, int destX, int destY, int width,
+                                      int height, int srcX, int srcY));
+static int CommonWriteXBM _ANSI_ARGS_((Tcl_Interp * interp, CONST char *fileName,
+                                       Tcl_DString *dataPtr, Tcl_Obj *format,
+                                       Tk_PhotoImageBlock *blockPtr));
 
 Tk_PhotoImageFormat imgFmtXBM = {
-    "xbm",					/* name */
-    ChnMatchXBM,	/* fileMatchProc */
-    ObjMatchXBM,	/* stringMatchProc */
-    ChnReadXBM,	/* fileReadProc */
-    ObjReadXBM,	/* stringReadProc */
-    ChnWriteXBM,	/* fileWriteProc */
-    StringWriteXBM	/* stringWriteProc */
+    "xbm",         /* name */
+    ChnMatchXBM,   /* fileMatchProc */
+    ObjMatchXBM,   /* stringMatchProc */
+    ChnReadXBM,    /* fileReadProc */
+    ObjReadXBM,    /* stringReadProc */
+    ChnWriteXBM,   /* fileWriteProc */
+    StringWriteXBM /* stringWriteProc */
 };
 
 /*
  * Prototypes for local procedures defined in this file:
  */
 
-static int	ReadXBMFileHeader _ANSI_ARGS_((ParseInfo *parseInfo,
-			int *widthPtr, int *heightPtr));
-static int	NextBitmapWord _ANSI_ARGS_((ParseInfo *parseInfoPtr));
-static int	ReadBitmapChar _ANSI_ARGS_((ParseInfo *parseInfoPtr, char *chPtr));
+static int ReadXBMFileHeader _ANSI_ARGS_((ParseInfo * parseInfo, int *widthPtr, int *heightPtr));
+static int NextBitmapWord _ANSI_ARGS_((ParseInfo * parseInfoPtr));
+static int ReadBitmapChar _ANSI_ARGS_((ParseInfo * parseInfoPtr, char *chPtr));
 
 /*
  *----------------------------------------------------------------------
@@ -106,8 +98,8 @@ static int	ReadBitmapChar _ANSI_ARGS_((ParseInfo *parseInfoPtr, char *chPtr));
  *
  *----------------------------------------------------------------------
  */
-static int
-ObjMatchXBM(Tcl_Obj * data, Tcl_Obj * format, int * widthPtr, int * heightPtr, Tcl_Interp * interp)
+static int ObjMatchXBM(Tcl_Obj *data, Tcl_Obj *format, int *widthPtr, int *heightPtr,
+                       Tcl_Interp *interp)
 {
     ParseInfo parseInfo;
 
@@ -118,7 +110,6 @@ ObjMatchXBM(Tcl_Obj * data, Tcl_Obj * format, int * widthPtr, int * heightPtr, T
 
     return ReadXBMFileHeader(&parseInfo, widthPtr, heightPtr);
 }
-
 
 /*
  *----------------------------------------------------------------------
@@ -138,19 +129,18 @@ ObjMatchXBM(Tcl_Obj * data, Tcl_Obj * format, int * widthPtr, int * heightPtr, T
  *----------------------------------------------------------------------
  */
 
-static int
-ChnMatchXBM(Tcl_Channel chan, Tcl_Obj * fileName, Tcl_Obj * format, int * widthPtr, int * heightPtr, Tcl_Interp * interp)
+static int ChnMatchXBM(Tcl_Channel chan, Tcl_Obj *fileName, Tcl_Obj *format, int *widthPtr,
+                       int *heightPtr, Tcl_Interp *interp)
 {
     ParseInfo parseInfo;
 
     ImgFixChanMatchProc(&interp, &chan, &fileName, &format, &widthPtr, &heightPtr);
 
-    parseInfo.handle.data = (char *) chan;
+    parseInfo.handle.data = (char *)chan;
     parseInfo.handle.state = IMG_CHAN;
 
     return ReadXBMFileHeader(&parseInfo, widthPtr, heightPtr);
 }
-
 
 /*
  *----------------------------------------------------------------------
@@ -180,18 +170,17 @@ typedef struct myblock {
 
 #define block bl.ck
 
-static int
-CommonReadXBM(interp, parseInfo, format, imageHandle, destX, destY,
-	width, height, srcX, srcY)
-    Tcl_Interp *interp;		/* Interpreter to use for reporting errors. */
-    ParseInfo *parseInfo;
-    Tcl_Obj *format;		/* User-specified format string, or NULL. */
-    Tk_PhotoHandle imageHandle;	/* The photo image to write into. */
-    int destX, destY;		/* Coordinates of top-left pixel in
+static int CommonReadXBM(interp, parseInfo, format, imageHandle, destX, destY, width, height, srcX,
+                         srcY)
+Tcl_Interp *interp; /* Interpreter to use for reporting errors. */
+ParseInfo *parseInfo;
+Tcl_Obj *format;            /* User-specified format string, or NULL. */
+Tk_PhotoHandle imageHandle; /* The photo image to write into. */
+int destX, destY;           /* Coordinates of top-left pixel in
 				 * photo image to be written to. */
-    int width, height;		/* Dimensions of block of photo image to
+int width, height;          /* Dimensions of block of photo image to
 				 * be written to. */
-    int srcX, srcY;		/* Coordinates of top-left pixel to be used
+int srcX, srcY;             /* Coordinates of top-left pixel to be used
 				 * in image being read. */
 {
     myblock bl;
@@ -201,24 +190,23 @@ CommonReadXBM(interp, parseInfo, format, imageHandle, destX, destY,
     char *end;
 
     if (!ReadXBMFileHeader(parseInfo, &fileWidth, &fileHeight)) {
-	Tcl_SetResult(interp, "invalid XBM bitmap header", TCL_STATIC);
-	return TCL_ERROR;
+        Tcl_SetResult(interp, "invalid XBM bitmap header", TCL_STATIC);
+        return TCL_ERROR;
     }
 
     if ((srcX + width) > fileWidth) {
-	width = fileWidth - srcX;
+        width = fileWidth - srcX;
     }
     if ((srcY + height) > fileHeight) {
-	height = fileHeight - srcY;
+        height = fileHeight - srcY;
     }
-    if ((width <= 0) || (height <= 0)
-	|| (srcX >= fileWidth) || (srcY >= fileHeight)) {
-	return TCL_OK;
+    if ((width <= 0) || (height <= 0) || (srcX >= fileWidth) || (srcY >= fileHeight)) {
+        return TCL_OK;
     }
 
     Tk_PhotoExpand(imageHandle, destX + width, destY + height);
 
-    numBytes = ((fileWidth+7)/8)*32;
+    numBytes = ((fileWidth + 7) / 8) * 32;
     block.width = fileWidth;
     block.height = 1;
     block.pixelSize = 4;
@@ -227,38 +215,37 @@ CommonReadXBM(interp, parseInfo, format, imageHandle, destX, destY,
     block.offset[2] = 2;
     block.offset[3] = 3;
 
-    data = (unsigned char *) ckalloc((unsigned) numBytes);
-    block.pixelPtr = data + srcX*4;
+    data = (unsigned char *)ckalloc((unsigned)numBytes);
+    block.pixelPtr = data + srcX * 4;
     for (row = 0; row < srcY + height; row++) {
-	pixelPtr = data;
-        for (col = 0; col<(numBytes/32); col++) {
-	    if (NextBitmapWord(parseInfo) != TCL_OK) {
-		ckfree((char *) data);
-		Tcl_SetResult(interp, "truncated XBM bitmap data", TCL_STATIC);
-		return TCL_ERROR;
-	    }
-	    value = (int) strtol(parseInfo->word, &end, 0);
-	    if (end == parseInfo->word) {
-		ckfree((char *) data);
-		Tcl_SetResult(interp, "invalid XBM bitmap data", TCL_STATIC);
-		return TCL_ERROR;
-	    }
-	    for (i=0; i<8; i++) {
-	        *pixelPtr++ = 0;
-	        *pixelPtr++ = 0;
-	        *pixelPtr++ = 0;
-	        *pixelPtr++ = (value & 0x1)? 255:0;
-	  	value >>= 1;
-	    }
-	}
-	if (row >= srcY) {
-	    ImgPhotoPutBlock(imageHandle, &block, destX, destY++, width, 1);
-	}
+        pixelPtr = data;
+        for (col = 0; col < (numBytes / 32); col++) {
+            if (NextBitmapWord(parseInfo) != TCL_OK) {
+                ckfree((char *)data);
+                Tcl_SetResult(interp, "truncated XBM bitmap data", TCL_STATIC);
+                return TCL_ERROR;
+            }
+            value = (int)strtol(parseInfo->word, &end, 0);
+            if (end == parseInfo->word) {
+                ckfree((char *)data);
+                Tcl_SetResult(interp, "invalid XBM bitmap data", TCL_STATIC);
+                return TCL_ERROR;
+            }
+            for (i = 0; i < 8; i++) {
+                *pixelPtr++ = 0;
+                *pixelPtr++ = 0;
+                *pixelPtr++ = 0;
+                *pixelPtr++ = (value & 0x1) ? 255 : 0;
+                value >>= 1;
+            }
+        }
+        if (row >= srcY) {
+            ImgPhotoPutBlock(imageHandle, &block, destX, destY++, width, 1);
+        }
     }
-    ckfree((char *) data);
+    ckfree((char *)data);
     return TCL_OK;
 }
-
 
 /*
  *----------------------------------------------------------------------
@@ -280,28 +267,27 @@ CommonReadXBM(interp, parseInfo, format, imageHandle, destX, destY,
  *----------------------------------------------------------------------
  */
 
-static int
-ChnReadXBM(interp, chan, fileName, format, imageHandle, destX, destY,
-	width, height, srcX, srcY)
-    Tcl_Interp *interp;		/* Interpreter to use for reporting errors. */
-    Tcl_Channel chan;		/* The image channel, open for reading. */
-    Tcl_Obj *fileName;		/* The name of the image file. */
-    Tcl_Obj *format;		/* User-specified format object, or NULL. */
-    Tk_PhotoHandle imageHandle;	/* The photo image to write into. */
-    int destX, destY;		/* Coordinates of top-left pixel in
+static int ChnReadXBM(interp, chan, fileName, format, imageHandle, destX, destY, width, height,
+                      srcX, srcY)
+Tcl_Interp *interp;         /* Interpreter to use for reporting errors. */
+Tcl_Channel chan;           /* The image channel, open for reading. */
+Tcl_Obj *fileName;          /* The name of the image file. */
+Tcl_Obj *format;            /* User-specified format object, or NULL. */
+Tk_PhotoHandle imageHandle; /* The photo image to write into. */
+int destX, destY;           /* Coordinates of top-left pixel in
 				 * photo image to be written to. */
-    int width, height;		/* Dimensions of block of photo image to
+int width, height;          /* Dimensions of block of photo image to
 				 * be written to. */
-    int srcX, srcY;		/* Coordinates of top-left pixel to be used
+int srcX, srcY;             /* Coordinates of top-left pixel to be used
 				 * in image being read. */
 {
     ParseInfo parseInfo;
 
-    parseInfo.handle.data = (char *) chan;
+    parseInfo.handle.data = (char *)chan;
     parseInfo.handle.state = IMG_CHAN;
 
-    return CommonReadXBM(interp, &parseInfo, format, imageHandle,
-		destX, destY, width, height, srcX, srcY);
+    return CommonReadXBM(interp, &parseInfo, format, imageHandle, destX, destY, width, height, srcX,
+                         srcY);
 }
 
 /*
@@ -323,26 +309,24 @@ ChnReadXBM(interp, chan, fileName, format, imageHandle, destX, destY,
  *----------------------------------------------------------------------
  */
 
-static int
-ObjReadXBM(interp, data, format, imageHandle, destX, destY,
-	width, height, srcX, srcY)
-    Tcl_Interp *interp;		/* Interpreter to use for reporting errors. */
-    Tcl_Obj *data;
-    Tcl_Obj *format;		/* User-specified format string, or NULL. */
-    Tk_PhotoHandle imageHandle;	/* The photo image to write into. */
-    int destX, destY;		/* Coordinates of top-left pixel in
+static int ObjReadXBM(interp, data, format, imageHandle, destX, destY, width, height, srcX, srcY)
+Tcl_Interp *interp; /* Interpreter to use for reporting errors. */
+Tcl_Obj *data;
+Tcl_Obj *format;            /* User-specified format string, or NULL. */
+Tk_PhotoHandle imageHandle; /* The photo image to write into. */
+int destX, destY;           /* Coordinates of top-left pixel in
 				 * photo image to be written to. */
-    int width, height;		/* Dimensions of block of photo image to
+int width, height;          /* Dimensions of block of photo image to
 				 * be written to. */
-    int srcX, srcY;		/* Coordinates of top-left pixel to be used
+int srcX, srcY;             /* Coordinates of top-left pixel to be used
 				 * in image being read. */
 {
     ParseInfo parseInfo;
     parseInfo.handle.data = ImgGetStringFromObj(data, &parseInfo.handle.length);
     parseInfo.handle.state = IMG_STRING;
 
-    return CommonReadXBM(interp, &parseInfo, format, imageHandle,
-		destX, destY, width, height, srcX, srcY);
+    return CommonReadXBM(interp, &parseInfo, format, imageHandle, destX, destY, width, height, srcX,
+                         srcY);
 }
 
 /*
@@ -366,7 +350,7 @@ ObjReadXBM(interp, data, format, imageHandle, destX, destY,
  *----------------------------------------------------------------------
  */
 
-#define UCHAR(c) ((unsigned char) (c))
+#define UCHAR(c) ((unsigned char)(c))
 
 /*
  *----------------------------------------------------------------------
@@ -384,64 +368,62 @@ ObjReadXBM(interp, data, format, imageHandle, destX, destY,
  *----------------------------------------------------------------------
  */
 
-static int
-ReadBitmapChar(ParseInfo * parseInfoPtr, char * chPtr)
+static int ReadBitmapChar(ParseInfo *parseInfoPtr, char *chPtr)
 {
     char ch, next;
     int num;
 
     for (;;) {
-	num = ImgRead(&parseInfoPtr->handle, &ch, 1);
-	if (num != 1) {
-	    return TCL_ERROR;
-	}
-	if (!isspace(UCHAR(ch)) && (ch != ',')) {
-	    if (ch != '/') {
-		*chPtr = ch;
-		return TCL_OK;
-	    }
+        num = ImgRead(&parseInfoPtr->handle, &ch, 1);
+        if (num != 1) {
+            return TCL_ERROR;
+        }
+        if (!isspace(UCHAR(ch)) && (ch != ',')) {
+            if (ch != '/') {
+                *chPtr = ch;
+                return TCL_OK;
+            }
 
-	    num = ImgRead(&parseInfoPtr->handle, &next, 1);
-	    if (num != 1) {
-		return TCL_ERROR;
-	    }
-	    if (next == '*') {
-		int previous = 0;
-		do {
-		    num = ImgRead(&parseInfoPtr->handle, &next, 1);
-		    if (num != 1) {
-			return TCL_ERROR;
-		    }
-		    if ((previous == '*') && (next == '/')) {
-			break;
-		    }
-		    previous = next;
-		} while (1);
-		*chPtr = ' ';
-		return TCL_OK;
-	    }
-	    if (next == '/') {
-		do {
-		    num = ImgRead(&parseInfoPtr->handle, &next, 1);
-		    if (num != 1) {
-			return TCL_ERROR;
-		    }
-		} while (next != '\n');
-		*chPtr = ' ';
-		return TCL_OK;
-	    }
-	    return TCL_ERROR;
-	}
-	*chPtr = ch;
-	return TCL_OK;
+            num = ImgRead(&parseInfoPtr->handle, &next, 1);
+            if (num != 1) {
+                return TCL_ERROR;
+            }
+            if (next == '*') {
+                int previous = 0;
+                do {
+                    num = ImgRead(&parseInfoPtr->handle, &next, 1);
+                    if (num != 1) {
+                        return TCL_ERROR;
+                    }
+                    if ((previous == '*') && (next == '/')) {
+                        break;
+                    }
+                    previous = next;
+                } while (1);
+                *chPtr = ' ';
+                return TCL_OK;
+            }
+            if (next == '/') {
+                do {
+                    num = ImgRead(&parseInfoPtr->handle, &next, 1);
+                    if (num != 1) {
+                        return TCL_ERROR;
+                    }
+                } while (next != '\n');
+                *chPtr = ' ';
+                return TCL_OK;
+            }
+            return TCL_ERROR;
+        }
+        *chPtr = ch;
+        return TCL_OK;
     }
 }
 
 /*
  * Retrieve the next token from an XBM bitmap description.
  */
-static int
-NextBitmapWord(ParseInfo * parseInfoPtr)
+static int NextBitmapWord(ParseInfo *parseInfoPtr)
 {
     char *dst, ch;
     int haveChar;
@@ -450,30 +432,29 @@ NextBitmapWord(ParseInfo * parseInfoPtr)
     dst = parseInfoPtr->word;
 
     do {
-	haveChar = (ReadBitmapChar(parseInfoPtr, &ch) == TCL_OK);
+        haveChar = (ReadBitmapChar(parseInfoPtr, &ch) == TCL_OK);
     } while (haveChar && (isspace(UCHAR(ch)) || (ch == ',')));
     while (haveChar && !isspace(UCHAR(ch)) && (ch != ',')) {
-	if (UCHAR(ch) < ' ' || UCHAR(ch) > '~') {
-	    return TCL_ERROR;
-	}
-	*dst = ch;
-	dst++;
-	parseInfoPtr->wordLength++;
-	if (parseInfoPtr->wordLength > MAX_WORD_LENGTH) {
-	    return TCL_ERROR;
-	}
-	haveChar = (ReadBitmapChar(parseInfoPtr, &ch) == TCL_OK);
+        if (UCHAR(ch) < ' ' || UCHAR(ch) > '~') {
+            return TCL_ERROR;
+        }
+        *dst = ch;
+        dst++;
+        parseInfoPtr->wordLength++;
+        if (parseInfoPtr->wordLength > MAX_WORD_LENGTH) {
+            return TCL_ERROR;
+        }
+        haveChar = (ReadBitmapChar(parseInfoPtr, &ch) == TCL_OK);
     }
 
     if (parseInfoPtr->wordLength == 0) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
     parseInfoPtr->word[parseInfoPtr->wordLength] = 0;
     return TCL_OK;
 }
 
-static int
-ReadXBMFileHeader(ParseInfo * pi, int * widthPtr, int * heightPtr)
+static int ReadXBMFileHeader(ParseInfo *pi, int *widthPtr, int *heightPtr)
 {
     int width, height;
     char *end;
@@ -498,57 +479,57 @@ ReadXBMFileHeader(ParseInfo * pi, int * widthPtr, int * heightPtr)
     width = 0;
     height = 0;
     while (1) {
-	if (NextBitmapWord(pi) != TCL_OK) {
-	    return 0;
-	}
-	if ((pi->wordLength >= 6) && (pi->word[pi->wordLength-6] == '_')
-		&& (strcmp(pi->word+pi->wordLength-6, "_width") == 0)) {
-	    if (NextBitmapWord(pi) != TCL_OK) {
-		return 0;
-	    }
-	    width = strtol(pi->word, &end, 0);
-	    if ((end == pi->word) || (*end != 0)) {
-		return 0;
-	    }
-	} else if ((pi->wordLength >= 7) && (pi->word[pi->wordLength-7] == '_')
-		&& (strcmp(pi->word+pi->wordLength-7, "_height") == 0)) {
-	    if (NextBitmapWord(pi) != TCL_OK) {
-		return 0;
-	    }
-	    height = strtol(pi->word, &end, 0);
-	    if ((end == pi->word) || (*end != 0)) {
-		return 0;
-	    }
-	} else if ((pi->wordLength >= 6) && (pi->word[pi->wordLength-6] == '_')
-		&& (strcmp(pi->word+pi->wordLength-6, "_x_hot") == 0)) {
-	    if (NextBitmapWord(pi) != TCL_OK) {
-		return 0;
-	    }
-	    strtol(pi->word, &end, 0);
-	    if ((end == pi->word) || (*end != 0)) {
-		return 0;
-	    }
-	} else if ((pi->wordLength >= 6) && (pi->word[pi->wordLength-6] == '_')
-		&& (strcmp(pi->word+pi->wordLength-6, "_y_hot") == 0)) {
-	    if (NextBitmapWord(pi) != TCL_OK) {
-		return 0;
-	    }
-	    strtol(pi->word, &end, 0);
-	    if ((end == pi->word) || (*end != 0)) {
-		return 0;
-	    }
-	} else if ((pi->word[0] == 'c') && (strcmp(pi->word, "char") == 0)) {
-	    while (1) {
-		if (NextBitmapWord(pi) != TCL_OK) {
-		    return 0;
-		}
-		if ((pi->word[0] == '{') && (pi->word[1] == 0)) {
-		    goto getData;
-		}
-	    }
-	} else if ((pi->word[0] == '{') && (pi->word[1] == 0)) {
-	    return 0;
-	}
+        if (NextBitmapWord(pi) != TCL_OK) {
+            return 0;
+        }
+        if ((pi->wordLength >= 6) && (pi->word[pi->wordLength - 6] == '_') &&
+            (strcmp(pi->word + pi->wordLength - 6, "_width") == 0)) {
+            if (NextBitmapWord(pi) != TCL_OK) {
+                return 0;
+            }
+            width = strtol(pi->word, &end, 0);
+            if ((end == pi->word) || (*end != 0)) {
+                return 0;
+            }
+        } else if ((pi->wordLength >= 7) && (pi->word[pi->wordLength - 7] == '_') &&
+                   (strcmp(pi->word + pi->wordLength - 7, "_height") == 0)) {
+            if (NextBitmapWord(pi) != TCL_OK) {
+                return 0;
+            }
+            height = strtol(pi->word, &end, 0);
+            if ((end == pi->word) || (*end != 0)) {
+                return 0;
+            }
+        } else if ((pi->wordLength >= 6) && (pi->word[pi->wordLength - 6] == '_') &&
+                   (strcmp(pi->word + pi->wordLength - 6, "_x_hot") == 0)) {
+            if (NextBitmapWord(pi) != TCL_OK) {
+                return 0;
+            }
+            strtol(pi->word, &end, 0);
+            if ((end == pi->word) || (*end != 0)) {
+                return 0;
+            }
+        } else if ((pi->wordLength >= 6) && (pi->word[pi->wordLength - 6] == '_') &&
+                   (strcmp(pi->word + pi->wordLength - 6, "_y_hot") == 0)) {
+            if (NextBitmapWord(pi) != TCL_OK) {
+                return 0;
+            }
+            strtol(pi->word, &end, 0);
+            if ((end == pi->word) || (*end != 0)) {
+                return 0;
+            }
+        } else if ((pi->word[0] == 'c') && (strcmp(pi->word, "char") == 0)) {
+            while (1) {
+                if (NextBitmapWord(pi) != TCL_OK) {
+                    return 0;
+                }
+                if ((pi->word[0] == '{') && (pi->word[1] == 0)) {
+                    goto getData;
+                }
+            }
+        } else if ((pi->word[0] == '{') && (pi->word[1] == 0)) {
+            return 0;
+        }
     }
 
 getData:
@@ -556,7 +537,6 @@ getData:
     *heightPtr = height;
     return 1;
 }
-
 
 /*
  *----------------------------------------------------------------------
@@ -574,12 +554,11 @@ getData:
  *
  *----------------------------------------------------------------------
  */
-static int
-ChnWriteXBM(Tcl_Interp * interp, char * fileName, Tcl_Obj * format, Tk_PhotoImageBlock * blockPtr)
+static int ChnWriteXBM(Tcl_Interp *interp, char *fileName, Tcl_Obj *format,
+                       Tk_PhotoImageBlock *blockPtr)
 {
     return CommonWriteXBM(interp, fileName, (Tcl_DString *)NULL, format, blockPtr);
 }
-
 
 /*
  *----------------------------------------------------------------------
@@ -597,8 +576,7 @@ ChnWriteXBM(Tcl_Interp * interp, char * fileName, Tcl_Obj * format, Tk_PhotoImag
  *
  *----------------------------------------------------------------------
  */
-static int
-StringWriteXBM(Tcl_Interp * interp, Tcl_Obj * format, Tk_PhotoImageBlock * blockPtr)
+static int StringWriteXBM(Tcl_Interp *interp, Tcl_Obj *format, Tk_PhotoImageBlock *blockPtr)
 {
     int result;
     Tcl_DString data;
@@ -606,19 +584,24 @@ StringWriteXBM(Tcl_Interp * interp, Tcl_Obj * format, Tk_PhotoImageBlock * block
 
     ImgFixStringWriteProc(&data, &interp, &dataPtr, &format, &blockPtr);
 
-    result = CommonWriteXBM(interp, (CONST char *) NULL, dataPtr, format, blockPtr);
+    result = CommonWriteXBM(interp, (CONST char *)NULL, dataPtr, format, blockPtr);
 
     if ((result == TCL_OK) && (dataPtr == &data)) {
-	Tcl_DStringResult(interp, dataPtr);
+        Tcl_DStringResult(interp, dataPtr);
     }
     return result;
 }
 
-
 /*
  * Yes, I know these macros are dangerous. But it should work fine
  */
-#define WRITE(buf) { if (chan) Tcl_Write(chan, buf, -1); else Tcl_DStringAppend(dataPtr, buf, -1);}
+#define WRITE(buf)                                                                                 \
+    {                                                                                              \
+        if (chan)                                                                                  \
+            Tcl_Write(chan, buf, -1);                                                              \
+        else                                                                                       \
+            Tcl_DStringAppend(dataPtr, buf, -1);                                                   \
+    }
 
 /*
  *----------------------------------------------------------------------
@@ -636,65 +619,64 @@ StringWriteXBM(Tcl_Interp * interp, Tcl_Obj * format, Tk_PhotoImageBlock * block
  *
  *----------------------------------------------------------------------
  */
-static int
-CommonWriteXBM(Tcl_Interp * interp, CONST char * fileName, Tcl_DString * dataPtr, Tcl_Obj * format, Tk_PhotoImageBlock * blockPtr)
+static int CommonWriteXBM(Tcl_Interp *interp, CONST char *fileName, Tcl_DString *dataPtr,
+                          Tcl_Obj *format, Tk_PhotoImageBlock *blockPtr)
 {
-    Tcl_Channel chan = (Tcl_Channel) NULL;
+    Tcl_Channel chan = (Tcl_Channel)NULL;
     char buffer[256];
     unsigned char *pp;
     int x, y, value, mask;
     int sep = ' ';
     int alphaOffset;
     char *p = NULL;
-    static CONST char header[] =
-"#define %s_width %d\n\
+    static CONST char header[] = "#define %s_width %d\n\
 #define %s_height %d\n\
 static char %s_bits[] = {\n";
 
     alphaOffset = blockPtr->offset[0];
-    if (alphaOffset < blockPtr->offset[1]) alphaOffset = blockPtr->offset[1];
-    if (alphaOffset < blockPtr->offset[2]) alphaOffset = blockPtr->offset[2];
+    if (alphaOffset < blockPtr->offset[1])
+        alphaOffset = blockPtr->offset[1];
+    if (alphaOffset < blockPtr->offset[2])
+        alphaOffset = blockPtr->offset[2];
     if (++alphaOffset < blockPtr->pixelSize) {
-	alphaOffset -= blockPtr->offset[0];
+        alphaOffset -= blockPtr->offset[0];
     } else {
-	alphaOffset = 0;
+        alphaOffset = 0;
     }
-
 
     /* open the output file (if needed) */
     if (fileName) {
-      chan = Tcl_OpenFileChannel(interp, (char *) fileName, "w", 0644);
-      if (!chan) {
-	return TCL_ERROR;
-      }
+        chan = Tcl_OpenFileChannel(interp, (char *)fileName, "w", 0644);
+        if (!chan) {
+            return TCL_ERROR;
+        }
     }
 
     /* compute image name */
     if (chan) {
-	p = strrchr(fileName, '/');
-	if (p) {
-	    fileName = p+1;
-	}
-	p = strrchr(fileName, '\\');
-	if (p) {
-	    fileName = p+1;
-	}
-	p = strrchr(fileName, ':');
-	if (p) {
-	    fileName = p+1;
-	}
-	p = strchr(fileName, '.');
-	if (p) {
-	    *(char *)p = 0;
-	}
+        p = strrchr(fileName, '/');
+        if (p) {
+            fileName = p + 1;
+        }
+        p = strrchr(fileName, '\\');
+        if (p) {
+            fileName = p + 1;
+        }
+        p = strrchr(fileName, ':');
+        if (p) {
+            fileName = p + 1;
+        }
+        p = strchr(fileName, '.');
+        if (p) {
+            *(char *)p = 0;
+        }
     } else {
         fileName = "unknown";
     }
 
-    sprintf(buffer, header, fileName, blockPtr->width, fileName,
-	    blockPtr->height, fileName);
+    sprintf(buffer, header, fileName, blockPtr->width, fileName, blockPtr->height, fileName);
     if (p) {
-	*p = '.';
+        *p = '.';
     }
     WRITE(buffer);
 
@@ -702,41 +684,40 @@ static char %s_bits[] = {\n";
     pp = blockPtr->pixelPtr + blockPtr->offset[0];
     sep = ' ';
     for (y = 0; y < blockPtr->height; y++) {
-	value = 0;
-	mask  = 1;
-	for (x = 0; x < blockPtr->width; x++) {
-	    if (!alphaOffset || pp[alphaOffset]) {
-		value |= mask;
-	    } else {
-		/* make transparent pixel */
-	    }
-	    pp += blockPtr->pixelSize;
-	    mask <<= 1;
-	    if (mask >= 256)
-             {
-	      sprintf(buffer,"%c 0x%02x",sep,value);
-	      WRITE(buffer);
-              value = 0;
-	      mask = 1;
-	      sep = ',';
-             }
-	}
-	if (mask != 1) {
-	      sprintf(buffer,"%c 0x%02x",sep, value);
-	      WRITE(buffer);
-	}
+        value = 0;
+        mask = 1;
+        for (x = 0; x < blockPtr->width; x++) {
+            if (!alphaOffset || pp[alphaOffset]) {
+                value |= mask;
+            } else {
+                /* make transparent pixel */
+            }
+            pp += blockPtr->pixelSize;
+            mask <<= 1;
+            if (mask >= 256) {
+                sprintf(buffer, "%c 0x%02x", sep, value);
+                WRITE(buffer);
+                value = 0;
+                mask = 1;
+                sep = ',';
+            }
+        }
+        if (mask != 1) {
+            sprintf(buffer, "%c 0x%02x", sep, value);
+            WRITE(buffer);
+        }
 
-	if (y == blockPtr->height - 1) {
-	    WRITE("};\n");
-	} else {
-	    WRITE(",\n");
-	    sep = ' ';
-	}
+        if (y == blockPtr->height - 1) {
+            WRITE("};\n");
+        } else {
+            WRITE(",\n");
+            sep = ' ';
+        }
     }
 
     /* close the channel */
     if (chan) {
-	Tcl_Close(interp, chan);
+        Tcl_Close(interp, chan);
     }
     return TCL_OK;
 }

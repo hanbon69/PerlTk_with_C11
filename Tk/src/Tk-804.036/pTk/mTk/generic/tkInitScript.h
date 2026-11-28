@@ -12,8 +12,6 @@
  * RCS: @(#) $Id: tkInitScript.h,v 1.8 1999/04/16 01:51:15 stanton Exp $
  */
 
-
-
 /*
  * In order to find tk.tcl during initialization, the following script
  * is invoked by Tk_Init().  It looks in several different directories:
@@ -55,4 +53,3 @@ static char initScript[] = "if {[info proc tkInit]==\"\"} {\n\
   }\n\
 }\n\
 tkInit";
-

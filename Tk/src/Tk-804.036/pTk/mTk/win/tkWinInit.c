@@ -20,7 +20,6 @@
  */
 #include "tkInitScript.h"
 
-
 /*
  *----------------------------------------------------------------------
  *
@@ -39,8 +38,7 @@
  *----------------------------------------------------------------------
  */
 
-int
-TkpInit(Tcl_Interp * interp)
+int TkpInit(Tcl_Interp *interp)
 {
     /*
      * This is necessary for static initialization, and is ok otherwise
@@ -72,8 +70,7 @@ TkpInit(Tcl_Interp * interp)
  *----------------------------------------------------------------------
  */
 
-void
-TkpGetAppName(Tcl_Interp * interp, Tcl_DString * namePtr)
+void TkpGetAppName(Tcl_Interp *interp, Tcl_DString *namePtr)
 {
     int argc, namelength;
     CONST char *name = NULL;
@@ -84,27 +81,27 @@ TkpGetAppName(Tcl_Interp * interp, Tcl_DString * namePtr)
     name = Tcl_GetVar(interp, "argv0", TCL_GLOBAL_ONLY);
     namelength = -1;
     if (name != NULL) {
-	Tcl_SplitPath(name, &argc, &argv);
-	if (argc > 0) {
-	    name = argv[argc-1];
-	    p = strrchr(name, '.');
-	    if (p != NULL) {
-		namelength = p - name;
-	    }
-	} else {
-	    name = NULL;
-	}
+        Tcl_SplitPath(name, &argc, &argv);
+        if (argc > 0) {
+            name = argv[argc - 1];
+            p = strrchr(name, '.');
+            if (p != NULL) {
+                namelength = p - name;
+            }
+        } else {
+            name = NULL;
+        }
     }
 #endif
 
     if ((name == NULL) || (*name == 0)) {
-	name = "tk";
-	namelength = -1;
+        name = "tk";
+        namelength = -1;
     }
     Tcl_DStringAppend(namePtr, name, namelength);
 #ifndef _LANG
     if (argv != NULL) {
-	ckfree((char *)argv);
+        ckfree((char *)argv);
     }
 #endif
 }
@@ -126,8 +123,7 @@ TkpGetAppName(Tcl_Interp * interp, Tcl_DString * namePtr)
  *----------------------------------------------------------------------
  */
 
-void
-TkpDisplayWarning(CONST char * msg, CONST char * title)
+void TkpDisplayWarning(CONST char *msg, CONST char *title)
 {
     Tcl_DString msgString, titleString;
     Tcl_Encoding unicodeEncoding = TkWinGetUnicodeEncoding();
@@ -140,13 +136,12 @@ TkpDisplayWarning(CONST char * msg, CONST char * title)
     Tcl_UtfToExternalDString(unicodeEncoding, msg, -1, &msgString);
     Tcl_UtfToExternalDString(unicodeEncoding, title, -1, &titleString);
     if (Tcl_DStringLength(&msgString) > TK_MAX_WARN_LEN) {
-	Tcl_DStringSetLength(&msgString, TK_MAX_WARN_LEN);
-	Tcl_DStringAppend(&msgString, (char *) L" ...", 4 * sizeof(WCHAR));
+        Tcl_DStringSetLength(&msgString, TK_MAX_WARN_LEN);
+        Tcl_DStringAppend(&msgString, (char *)L" ...", 4 * sizeof(WCHAR));
     }
-    MessageBoxW(NULL, (WCHAR *) Tcl_DStringValue(&msgString),
-	    (WCHAR *) Tcl_DStringValue(&titleString),
-	    MB_OK | MB_ICONEXCLAMATION | MB_SYSTEMMODAL
-	    | MB_SETFOREGROUND | MB_TOPMOST);
+    MessageBoxW(NULL, (WCHAR *)Tcl_DStringValue(&msgString),
+                (WCHAR *)Tcl_DStringValue(&titleString),
+                MB_OK | MB_ICONEXCLAMATION | MB_SYSTEMMODAL | MB_SETFOREGROUND | MB_TOPMOST);
     Tcl_DStringFree(&msgString);
     Tcl_DStringFree(&titleString);
 }

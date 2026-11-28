@@ -52,23 +52,23 @@
  *
  */
 typedef struct TixGridDataSet {
-    Tcl_HashTable index[2];		/* the row and column indices */
-    					/* index[0] holds the columns
+    Tcl_HashTable index[2]; /* the row and column indices */
+                            /* index[0] holds the columns
 					 * (horizontal index)
 					 */
-    int maxIdx[2];			/* the max row/col, or {-1,-1}
+    int maxIdx[2];          /* the max row/col, or {-1,-1}
 					 * if there are no rows/col
 					 */
 } TixGridDataSet;
 
-#define TIX_GR_AUTO			0
-#define TIX_GR_DEFAULT			1
-#define TIX_GR_DEFINED_PIXEL		2
-#define TIX_GR_DEFINED_CHAR		3
+#define TIX_GR_AUTO 0
+#define TIX_GR_DEFAULT 1
+#define TIX_GR_DEFINED_PIXEL 2
+#define TIX_GR_DEFINED_CHAR 3
 
 typedef struct TixGridSize {
     int sizeType;
-    int sizeValue;			/* width or height */
+    int sizeValue; /* width or height */
     int pixels;
     int pad0, pad1;
     double charValue;
@@ -79,10 +79,9 @@ typedef struct TixGridRowCol {
     Tcl_HashTable table;
 
     /* public: */
-    int dispIndex;			/* the row or column in which
+    int dispIndex; /* the row or column in which
 					 * this TixGridRowCol is displayed */
     TixGridSize size;
 } TixGridRowCol;
-
 
 #endif

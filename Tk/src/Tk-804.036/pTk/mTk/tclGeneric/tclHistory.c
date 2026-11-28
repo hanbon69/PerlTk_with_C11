@@ -18,7 +18,6 @@
 #include "tclInt.h"
 #include "tclPort.h"
 
-
 /*
  *----------------------------------------------------------------------
  *
@@ -38,42 +37,40 @@
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_RecordAndEval(Tcl_Interp * interp, CONST char * cmd, int flags)
+int Tcl_RecordAndEval(Tcl_Interp *interp, CONST char *cmd, int flags)
 {
     register Tcl_Obj *cmdPtr;
     int length = strlen(cmd);
     int result;
 
     if (length > 0) {
-	/*
+        /*
 	 * Call Tcl_RecordAndEvalObj to do the actual work.
 	 */
 
-	cmdPtr = Tcl_NewStringObj(cmd, length);
-	Tcl_IncrRefCount(cmdPtr);
-	result = Tcl_RecordAndEvalObj(interp, cmdPtr, flags);
+        cmdPtr = Tcl_NewStringObj(cmd, length);
+        Tcl_IncrRefCount(cmdPtr);
+        result = Tcl_RecordAndEvalObj(interp, cmdPtr, flags);
 
-	/*
+        /*
 	 * Move the interpreter's object result to the string result,
 	 * then reset the object result.
 	 */
 
-	Tcl_SetResult(interp, TclGetString(Tcl_GetObjResult(interp)),
-	        TCL_VOLATILE);
+        Tcl_SetResult(interp, TclGetString(Tcl_GetObjResult(interp)), TCL_VOLATILE);
 
-	/*
+        /*
 	 * Discard the Tcl object created to hold the command.
 	 */
 
-	Tcl_DecrRefCount(cmdPtr);
+        Tcl_DecrRefCount(cmdPtr);
     } else {
-	/*
+        /*
 	 * An empty string. Just reset the interpreter's result.
 	 */
 
-	Tcl_ResetResult(interp);
-	result = TCL_OK;
+        Tcl_ResetResult(interp);
+        result = TCL_OK;
     }
     return result;
 }
@@ -97,8 +94,7 @@ Tcl_RecordAndEval(Tcl_Interp * interp, CONST char * cmd, int flags)
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_RecordAndEvalObj(Tcl_Interp * interp, Tcl_Obj * cmdPtr, int flags)
+int Tcl_RecordAndEvalObj(Tcl_Interp *interp, Tcl_Obj *cmdPtr, int flags)
 {
     int result;
     Tcl_Obj *list[3];
@@ -114,7 +110,7 @@ Tcl_RecordAndEvalObj(Tcl_Interp * interp, Tcl_Obj * cmdPtr, int flags)
 
     objPtr = Tcl_NewListObj(3, list);
     Tcl_IncrRefCount(objPtr);
-    (void) Tcl_EvalObjEx(interp, objPtr, TCL_EVAL_GLOBAL);
+    (void)Tcl_EvalObjEx(interp, objPtr, TCL_EVAL_GLOBAL);
     Tcl_DecrRefCount(objPtr);
 
     /*
@@ -123,7 +119,7 @@ Tcl_RecordAndEvalObj(Tcl_Interp * interp, Tcl_Obj * cmdPtr, int flags)
 
     result = TCL_OK;
     if (!(flags & TCL_NO_EVAL)) {
-	result = Tcl_EvalObjEx(interp, cmdPtr, flags & TCL_EVAL_GLOBAL);
+        result = Tcl_EvalObjEx(interp, cmdPtr, flags & TCL_EVAL_GLOBAL);
     }
     return result;
 }

@@ -20,7 +20,7 @@
 #include <winioctl.h>
 #include <sys/stat.h>
 #include <shlobj.h>
-#include <lmaccess.h>		/* For TclpGetUserHome(). */
+#include <lmaccess.h> /* For TclpGetUserHome(). */
 
 /*
  * Declarations for 'link' related information.  This information
@@ -28,52 +28,56 @@
  * In any case it is not well documented.
  */
 #ifndef IO_REPARSE_TAG_RESERVED_ONE
-#  define IO_REPARSE_TAG_RESERVED_ONE 0x000000001
+#define IO_REPARSE_TAG_RESERVED_ONE 0x000000001
 #endif
 #ifndef IO_REPARSE_TAG_RESERVED_RANGE
-#  define IO_REPARSE_TAG_RESERVED_RANGE 0x000000001
+#define IO_REPARSE_TAG_RESERVED_RANGE 0x000000001
 #endif
 #ifndef IO_REPARSE_TAG_VALID_VALUES
-#  define IO_REPARSE_TAG_VALID_VALUES 0x0E000FFFF
+#define IO_REPARSE_TAG_VALID_VALUES 0x0E000FFFF
 #endif
 #ifndef IO_REPARSE_TAG_HSM
-#  define IO_REPARSE_TAG_HSM 0x0C0000004
+#define IO_REPARSE_TAG_HSM 0x0C0000004
 #endif
 #ifndef IO_REPARSE_TAG_NSS
-#  define IO_REPARSE_TAG_NSS 0x080000005
+#define IO_REPARSE_TAG_NSS 0x080000005
 #endif
 #ifndef IO_REPARSE_TAG_NSSRECOVER
-#  define IO_REPARSE_TAG_NSSRECOVER 0x080000006
+#define IO_REPARSE_TAG_NSSRECOVER 0x080000006
 #endif
 #ifndef IO_REPARSE_TAG_SIS
-#  define IO_REPARSE_TAG_SIS 0x080000007
+#define IO_REPARSE_TAG_SIS 0x080000007
 #endif
 #ifndef IO_REPARSE_TAG_DFS
-#  define IO_REPARSE_TAG_DFS 0x080000008
+#define IO_REPARSE_TAG_DFS 0x080000008
 #endif
 
 #ifndef IO_REPARSE_TAG_RESERVED_ZERO
-#  define IO_REPARSE_TAG_RESERVED_ZERO 0x00000000
+#define IO_REPARSE_TAG_RESERVED_ZERO 0x00000000
 #endif
 #ifndef FILE_FLAG_OPEN_REPARSE_POINT
-#  define FILE_FLAG_OPEN_REPARSE_POINT 0x00200000
+#define FILE_FLAG_OPEN_REPARSE_POINT 0x00200000
 #endif
 #ifndef IO_REPARSE_TAG_MOUNT_POINT
-#  define IO_REPARSE_TAG_MOUNT_POINT 0xA0000003
+#define IO_REPARSE_TAG_MOUNT_POINT 0xA0000003
 #endif
 #ifndef IsReparseTagValid
-#  define IsReparseTagValid(x) (!((x)&~IO_REPARSE_TAG_VALID_VALUES)&&((x)>IO_REPARSE_TAG_RESERVED_RANGE))
+#define IsReparseTagValid(x)                                                                       \
+    (!((x) & ~IO_REPARSE_TAG_VALID_VALUES) && ((x) > IO_REPARSE_TAG_RESERVED_RANGE))
 #endif
 #ifndef IO_REPARSE_TAG_SYMBOLIC_LINK
-#  define IO_REPARSE_TAG_SYMBOLIC_LINK IO_REPARSE_TAG_RESERVED_ZERO
+#define IO_REPARSE_TAG_SYMBOLIC_LINK IO_REPARSE_TAG_RESERVED_ZERO
 #endif
 #ifndef FILE_SPECIAL_ACCESS
-#  define FILE_SPECIAL_ACCESS         (FILE_ANY_ACCESS)
+#define FILE_SPECIAL_ACCESS (FILE_ANY_ACCESS)
 #endif
 #ifndef FSCTL_SET_REPARSE_POINT
-#  define FSCTL_SET_REPARSE_POINT    CTL_CODE(FILE_DEVICE_FILE_SYSTEM, 41, METHOD_BUFFERED, FILE_SPECIAL_ACCESS)
-#  define FSCTL_GET_REPARSE_POINT    CTL_CODE(FILE_DEVICE_FILE_SYSTEM, 42, METHOD_BUFFERED, FILE_ANY_ACCESS)
-#  define FSCTL_DELETE_REPARSE_POINT CTL_CODE(FILE_DEVICE_FILE_SYSTEM, 43, METHOD_BUFFERED, FILE_SPECIAL_ACCESS)
+#define FSCTL_SET_REPARSE_POINT                                                                    \
+    CTL_CODE(FILE_DEVICE_FILE_SYSTEM, 41, METHOD_BUFFERED, FILE_SPECIAL_ACCESS)
+#define FSCTL_GET_REPARSE_POINT                                                                    \
+    CTL_CODE(FILE_DEVICE_FILE_SYSTEM, 42, METHOD_BUFFERED, FILE_ANY_ACCESS)
+#define FSCTL_DELETE_REPARSE_POINT                                                                 \
+    CTL_CODE(FILE_DEVICE_FILE_SYSTEM, 43, METHOD_BUFFERED, FILE_SPECIAL_ACCESS)
 #endif
 
 /*
@@ -81,7 +85,7 @@
  * data is 16KB, plus there's a header.
  */
 
-#define MAX_REPARSE_SIZE	17000
+#define MAX_REPARSE_SIZE 17000
 
 /*
  * Undocumented REPARSE_MOUNTPOINT_HEADER_SIZE structure definition.
@@ -95,29 +99,29 @@
  * deal with this problem.
  */
 
-#define REPARSE_MOUNTPOINT_HEADER_SIZE   8
+#define REPARSE_MOUNTPOINT_HEADER_SIZE 8
 #ifndef REPARSE_DATA_BUFFER_HEADER_SIZE
 typedef struct _REPARSE_DATA_BUFFER {
-    DWORD  ReparseTag;
-    WORD   ReparseDataLength;
-    WORD   Reserved;
+    DWORD ReparseTag;
+    WORD ReparseDataLength;
+    WORD Reserved;
     union {
         struct {
-            WORD   SubstituteNameOffset;
-            WORD   SubstituteNameLength;
-            WORD   PrintNameOffset;
-            WORD   PrintNameLength;
+            WORD SubstituteNameOffset;
+            WORD SubstituteNameLength;
+            WORD PrintNameOffset;
+            WORD PrintNameLength;
             WCHAR PathBuffer[1];
         } SymbolicLinkReparseBuffer;
         struct {
-            WORD   SubstituteNameOffset;
-            WORD   SubstituteNameLength;
-            WORD   PrintNameOffset;
-            WORD   PrintNameLength;
+            WORD SubstituteNameOffset;
+            WORD SubstituteNameLength;
+            WORD PrintNameOffset;
+            WORD PrintNameLength;
             WCHAR PathBuffer[1];
         } MountPointReparseBuffer;
         struct {
-            BYTE   DataBuffer[1];
+            BYTE DataBuffer[1];
         } GenericReparseBuffer;
     };
 } REPARSE_DATA_BUFFER;
@@ -125,10 +129,10 @@ typedef struct _REPARSE_DATA_BUFFER {
 
 typedef struct {
     REPARSE_DATA_BUFFER dummy;
-    WCHAR  dummyBuf[MAX_PATH*3];
+    WCHAR dummyBuf[MAX_PATH * 3];
 } DUMMY_REPARSE_BUFFER;
 
-#if defined(_MSC_VER) && ( _MSC_VER <= 1100 )
+#if defined(_MSC_VER) && (_MSC_VER <= 1100)
 #define HAVE_NO_FINDEX_ENUMS
 #elif !defined(_WIN32_WINNT) || (_WIN32_WINNT < 0x0400)
 #define HAVE_NO_FINDEX_ENUMS
@@ -137,29 +141,28 @@ typedef struct {
 #ifdef HAVE_NO_FINDEX_ENUMS
 /* These two aren't in VC++ 5.2 headers */
 typedef enum _FINDEX_INFO_LEVELS {
-	FindExInfoStandard,
-	FindExInfoMaxInfoLevel
+    FindExInfoStandard,
+    FindExInfoMaxInfoLevel
 } FINDEX_INFO_LEVELS;
 typedef enum _FINDEX_SEARCH_OPS {
-	FindExSearchNameMatch,
-	FindExSearchLimitToDirectories,
-	FindExSearchLimitToDevices,
-	FindExSearchMaxSearchOp
+    FindExSearchNameMatch,
+    FindExSearchLimitToDirectories,
+    FindExSearchLimitToDevices,
+    FindExSearchMaxSearchOp
 } FINDEX_SEARCH_OPS;
 #endif /* HAVE_NO_FINDEX_ENUMS */
 
 /* Other typedefs required by this code */
 
-static time_t		ToCTime(FILETIME fileTime);
+static time_t ToCTime(FILETIME fileTime);
 
-typedef NET_API_STATUS NET_API_FUNCTION NETUSERGETINFOPROC
-	(LPWSTR servername, LPWSTR username, DWORD level, LPBYTE *bufptr);
+typedef NET_API_STATUS NET_API_FUNCTION NETUSERGETINFOPROC(LPWSTR servername, LPWSTR username,
+                                                           DWORD level, LPBYTE *bufptr);
 
-typedef NET_API_STATUS NET_API_FUNCTION NETAPIBUFFERFREEPROC
-	(LPVOID Buffer);
+typedef NET_API_STATUS NET_API_FUNCTION NETAPIBUFFERFREEPROC(LPVOID Buffer);
 
-typedef NET_API_STATUS NET_API_FUNCTION NETGETDCNAMEPROC
-	(LPWSTR servername, LPWSTR domainname, LPBYTE *bufptr);
+typedef NET_API_STATUS NET_API_FUNCTION NETGETDCNAMEPROC(LPWSTR servername, LPWSTR domainname,
+                                                         LPBYTE *bufptr);
 
 extern Tcl_FSDupInternalRepProc NativeDupInternalRep;
 
@@ -171,19 +174,15 @@ static int NativeAccess(CONST TCHAR *path, int mode);
 static int NativeStat(CONST TCHAR *path, Tcl_StatBuf *statPtr, int checkLinks);
 static unsigned short NativeStatMode(DWORD attr, int checkLinks, int isExec);
 static int NativeIsExec(CONST TCHAR *path);
-static int NativeReadReparse(CONST TCHAR* LinkDirectory,
-			     REPARSE_DATA_BUFFER* buffer);
-static int NativeWriteReparse(CONST TCHAR* LinkDirectory,
-			      REPARSE_DATA_BUFFER* buffer);
-static int NativeMatchType(int isDrive, DWORD attr, CONST TCHAR* nativeName,
-			   Tcl_GlobTypeData *types);
+static int NativeReadReparse(CONST TCHAR *LinkDirectory, REPARSE_DATA_BUFFER *buffer);
+static int NativeWriteReparse(CONST TCHAR *LinkDirectory, REPARSE_DATA_BUFFER *buffer);
+static int NativeMatchType(int isDrive, DWORD attr, CONST TCHAR *nativeName,
+                           Tcl_GlobTypeData *types);
 static int WinIsDrive(CONST char *name, int nameLen);
-static Tcl_Obj* WinReadLink(CONST TCHAR* LinkSource);
-static Tcl_Obj* WinReadLinkDirectory(CONST TCHAR* LinkDirectory);
-static int WinLink(CONST TCHAR* LinkSource, CONST TCHAR* LinkTarget,
-		   int linkAction);
-static int WinSymLinkDirectory(CONST TCHAR* LinkDirectory,
-			       CONST TCHAR* LinkTarget);
+static Tcl_Obj *WinReadLink(CONST TCHAR *LinkSource);
+static Tcl_Obj *WinReadLinkDirectory(CONST TCHAR *LinkDirectory);
+static int WinLink(CONST TCHAR *LinkSource, CONST TCHAR *LinkTarget, int linkAction);
+static int WinSymLinkDirectory(CONST TCHAR *LinkDirectory, CONST TCHAR *LinkTarget);
 
 /*
  *--------------------------------------------------------------------
@@ -193,72 +192,69 @@ static int WinSymLinkDirectory(CONST TCHAR* LinkDirectory,
  * Make a link from source to target.
  *--------------------------------------------------------------------
  */
-static int
-WinLink(CONST TCHAR* LinkSource, CONST TCHAR* LinkTarget, int linkAction)
+static int WinLink(CONST TCHAR *LinkSource, CONST TCHAR *LinkTarget, int linkAction)
 {
-    WCHAR	tempFileName[MAX_PATH];
-    TCHAR*	tempFilePart;
-    int         attr;
+    WCHAR tempFileName[MAX_PATH];
+    TCHAR *tempFilePart;
+    int attr;
 
     /* Get the full path referenced by the target */
-    if (!(*tclWinProcs->getFullPathNameProc)(LinkTarget,
-			  MAX_PATH, tempFileName, &tempFilePart)) {
-	/* Invalid file */
-	TclWinConvertError(GetLastError());
-	return -1;
+    if (!(*tclWinProcs->getFullPathNameProc)(LinkTarget, MAX_PATH, tempFileName, &tempFilePart)) {
+        /* Invalid file */
+        TclWinConvertError(GetLastError());
+        return -1;
     }
 
     /* Make sure source file doesn't exist */
     attr = (*tclWinProcs->getFileAttributesProc)(LinkSource);
     if (attr != 0xffffffff) {
-	Tcl_SetErrno(EEXIST);
-	return -1;
+        Tcl_SetErrno(EEXIST);
+        return -1;
     }
 
     /* Get the full path referenced by the directory */
-    if (!(*tclWinProcs->getFullPathNameProc)(LinkSource,
-			  MAX_PATH, tempFileName, &tempFilePart)) {
-	/* Invalid file */
-	TclWinConvertError(GetLastError());
-	return -1;
+    if (!(*tclWinProcs->getFullPathNameProc)(LinkSource, MAX_PATH, tempFileName, &tempFilePart)) {
+        /* Invalid file */
+        TclWinConvertError(GetLastError());
+        return -1;
     }
     /* Check the target */
     attr = (*tclWinProcs->getFileAttributesProc)(LinkTarget);
     if (attr == 0xffffffff) {
-	/* The target doesn't exist */
-	TclWinConvertError(GetLastError());
-	return -1;
+        /* The target doesn't exist */
+        TclWinConvertError(GetLastError());
+        return -1;
     } else if ((attr & FILE_ATTRIBUTE_DIRECTORY) == 0) {
-	/* It is a file */
-	if (tclWinProcs->createHardLinkProc == NULL) {
-	    Tcl_SetErrno(ENOTDIR);
-	    return -1;
-	}
-	if (linkAction & TCL_CREATE_HARD_LINK) {
-	    if (!(*tclWinProcs->createHardLinkProc)(LinkSource, LinkTarget, NULL)) {
-		TclWinConvertError(GetLastError());
-		return -1;
-	    }
-	    return 0;
-	} else if (linkAction & TCL_CREATE_SYMBOLIC_LINK) {
-	    /* Can't symlink files */
-	    Tcl_SetErrno(ENOTDIR);
-	    return -1;
-	} else {
-	    Tcl_SetErrno(ENODEV);
-	    return -1;
-	}
+        /* It is a file */
+        if (tclWinProcs->createHardLinkProc == NULL) {
+            Tcl_SetErrno(ENOTDIR);
+            return -1;
+        }
+        if (linkAction & TCL_CREATE_HARD_LINK) {
+            if (!(*tclWinProcs->createHardLinkProc)(LinkSource, LinkTarget, NULL)) {
+                TclWinConvertError(GetLastError());
+                return -1;
+            }
+            return 0;
+        } else if (linkAction & TCL_CREATE_SYMBOLIC_LINK) {
+            /* Can't symlink files */
+            Tcl_SetErrno(ENOTDIR);
+            return -1;
+        } else {
+            Tcl_SetErrno(ENODEV);
+            return -1;
+        }
     } else {
-	if (linkAction & TCL_CREATE_SYMBOLIC_LINK) {
-	    return WinSymLinkDirectory(LinkSource, LinkTarget);
-	} else if (linkAction & TCL_CREATE_HARD_LINK) {
-	    /* Can't hard link directories */
-	    Tcl_SetErrno(EISDIR);
-	    return -1;
-	} else {
-	    Tcl_SetErrno(ENODEV);
-	    return -1;
-	}
+        if (linkAction & TCL_CREATE_SYMBOLIC_LINK) {
+            return WinSymLinkDirectory(LinkSource, LinkTarget);
+        } else if (linkAction & TCL_CREATE_HARD_LINK) {
+            /* Can't hard link directories */
+            Tcl_SetErrno(EISDIR);
+            return -1;
+        } else {
+            Tcl_SetErrno(ENODEV);
+            return -1;
+        }
     }
 }
 
@@ -270,33 +266,31 @@ WinLink(CONST TCHAR* LinkSource, CONST TCHAR* LinkTarget, int linkAction)
  * What does 'LinkSource' point to?
  *--------------------------------------------------------------------
  */
-static Tcl_Obj*
-WinReadLink(CONST TCHAR* LinkSource)
+static Tcl_Obj *WinReadLink(CONST TCHAR *LinkSource)
 {
-    WCHAR	tempFileName[MAX_PATH];
-    TCHAR*	tempFilePart;
-    int         attr;
+    WCHAR tempFileName[MAX_PATH];
+    TCHAR *tempFilePart;
+    int attr;
 
     /* Get the full path referenced by the target */
-    if (!(*tclWinProcs->getFullPathNameProc)(LinkSource,
-			  MAX_PATH, tempFileName, &tempFilePart)) {
-	/* Invalid file */
-	TclWinConvertError(GetLastError());
-	return NULL;
+    if (!(*tclWinProcs->getFullPathNameProc)(LinkSource, MAX_PATH, tempFileName, &tempFilePart)) {
+        /* Invalid file */
+        TclWinConvertError(GetLastError());
+        return NULL;
     }
 
     /* Make sure source file does exist */
     attr = (*tclWinProcs->getFileAttributesProc)(LinkSource);
     if (attr == 0xffffffff) {
-	/* The source doesn't exist */
-	TclWinConvertError(GetLastError());
-	return NULL;
+        /* The source doesn't exist */
+        TclWinConvertError(GetLastError());
+        return NULL;
     } else if ((attr & FILE_ATTRIBUTE_DIRECTORY) == 0) {
-	/* It is a file - this is not yet supported */
-	Tcl_SetErrno(ENOTDIR);
-	return NULL;
+        /* It is a file - this is not yet supported */
+        Tcl_SetErrno(ENOTDIR);
+        return NULL;
     } else {
-	return WinReadLinkDirectory(LinkSource);
+        return WinReadLinkDirectory(LinkSource);
     }
 }
 
@@ -314,19 +308,18 @@ WinReadLink(CONST TCHAR* LinkSource)
  * Returns zero on success.
  *--------------------------------------------------------------------
  */
-static int
-WinSymLinkDirectory(CONST TCHAR* LinkDirectory, CONST TCHAR* LinkTarget)
+static int WinSymLinkDirectory(CONST TCHAR *LinkDirectory, CONST TCHAR *LinkTarget)
 {
     DUMMY_REPARSE_BUFFER dummy;
-    REPARSE_DATA_BUFFER *reparseBuffer = (REPARSE_DATA_BUFFER*)&dummy;
-    int         len;
-    WCHAR       nativeTarget[MAX_PATH];
-    WCHAR       *loop;
+    REPARSE_DATA_BUFFER *reparseBuffer = (REPARSE_DATA_BUFFER *)&dummy;
+    int len;
+    WCHAR nativeTarget[MAX_PATH];
+    WCHAR *loop;
 
     /* Make the native target name */
-    memcpy((VOID*)nativeTarget, (VOID*)L"\\??\\", 4*sizeof(WCHAR));
-    memcpy((VOID*)(nativeTarget + 4), (VOID*)LinkTarget,
-	   sizeof(WCHAR)*(1+wcslen((WCHAR*)LinkTarget)));
+    memcpy((VOID *)nativeTarget, (VOID *)L"\\??\\", 4 * sizeof(WCHAR));
+    memcpy((VOID *)(nativeTarget + 4), (VOID *)LinkTarget,
+           sizeof(WCHAR) * (1 + wcslen((WCHAR *)LinkTarget)));
     len = wcslen(nativeTarget);
     /*
      * We must have backslashes only.  This is VERY IMPORTANT.
@@ -334,27 +327,26 @@ WinSymLinkDirectory(CONST TCHAR* LinkDirectory, CONST TCHAR* LinkTarget)
      * but the resulting symlink is useless!
      */
     for (loop = nativeTarget; *loop != 0; loop++) {
-	if (*loop == L'/') *loop = L'\\';
+        if (*loop == L'/')
+            *loop = L'\\';
     }
-    if ((nativeTarget[len-1] == L'\\') && (nativeTarget[len-2] != L':')) {
-	nativeTarget[len-1] = 0;
+    if ((nativeTarget[len - 1] == L'\\') && (nativeTarget[len - 2] != L':')) {
+        nativeTarget[len - 1] = 0;
     }
 
     /* Build the reparse info */
     memset(reparseBuffer, 0, sizeof(DUMMY_REPARSE_BUFFER));
     reparseBuffer->ReparseTag = IO_REPARSE_TAG_MOUNT_POINT;
     reparseBuffer->SymbolicLinkReparseBuffer.SubstituteNameLength =
-      wcslen(nativeTarget) * sizeof(WCHAR);
+        wcslen(nativeTarget) * sizeof(WCHAR);
     reparseBuffer->Reserved = 0;
     reparseBuffer->SymbolicLinkReparseBuffer.PrintNameLength = 0;
     reparseBuffer->SymbolicLinkReparseBuffer.PrintNameOffset =
-      reparseBuffer->SymbolicLinkReparseBuffer.SubstituteNameLength
-      + sizeof(WCHAR);
+        reparseBuffer->SymbolicLinkReparseBuffer.SubstituteNameLength + sizeof(WCHAR);
     memcpy(reparseBuffer->SymbolicLinkReparseBuffer.PathBuffer, nativeTarget,
-      sizeof(WCHAR)
-      + reparseBuffer->SymbolicLinkReparseBuffer.SubstituteNameLength);
+           sizeof(WCHAR) + reparseBuffer->SymbolicLinkReparseBuffer.SubstituteNameLength);
     reparseBuffer->ReparseDataLength =
-      reparseBuffer->SymbolicLinkReparseBuffer.SubstituteNameLength + 12;
+        reparseBuffer->SymbolicLinkReparseBuffer.SubstituteNameLength + 12;
 
     return NativeWriteReparse(LinkDirectory, reparseBuffer);
 }
@@ -371,14 +363,13 @@ WinSymLinkDirectory(CONST TCHAR* LinkDirectory, CONST TCHAR* LinkTarget)
  * Returns zero on success.
  *--------------------------------------------------------------------
  */
-int
-TclWinSymLinkCopyDirectory(CONST TCHAR* LinkOriginal, CONST TCHAR* LinkCopy)
+int TclWinSymLinkCopyDirectory(CONST TCHAR *LinkOriginal, CONST TCHAR *LinkCopy)
 {
     DUMMY_REPARSE_BUFFER dummy;
-    REPARSE_DATA_BUFFER *reparseBuffer = (REPARSE_DATA_BUFFER*)&dummy;
+    REPARSE_DATA_BUFFER *reparseBuffer = (REPARSE_DATA_BUFFER *)&dummy;
 
     if (NativeReadReparse(LinkOriginal, reparseBuffer)) {
-	return -1;
+        return -1;
     }
     return NativeWriteReparse(LinkCopy, reparseBuffer);
 }
@@ -397,33 +388,31 @@ TclWinSymLinkCopyDirectory(CONST TCHAR* LinkOriginal, CONST TCHAR* LinkCopy)
  * Returns zero on success.
  *--------------------------------------------------------------------
  */
-int
-TclWinSymLinkDelete(CONST TCHAR* LinkOriginal, int linkOnly)
+int TclWinSymLinkDelete(CONST TCHAR *LinkOriginal, int linkOnly)
 {
     /* It is a symbolic link -- remove it */
     DUMMY_REPARSE_BUFFER dummy;
-    REPARSE_DATA_BUFFER *reparseBuffer = (REPARSE_DATA_BUFFER*)&dummy;
+    REPARSE_DATA_BUFFER *reparseBuffer = (REPARSE_DATA_BUFFER *)&dummy;
     HANDLE hFile;
     DWORD returnedLength;
     memset(reparseBuffer, 0, sizeof(DUMMY_REPARSE_BUFFER));
     reparseBuffer->ReparseTag = IO_REPARSE_TAG_MOUNT_POINT;
-    hFile = (*tclWinProcs->createFileProc)(LinkOriginal, GENERIC_WRITE, 0,
-	NULL, OPEN_EXISTING,
-	FILE_FLAG_OPEN_REPARSE_POINT|FILE_FLAG_BACKUP_SEMANTICS, NULL);
+    hFile = (*tclWinProcs->createFileProc)(
+        LinkOriginal, GENERIC_WRITE, 0, NULL, OPEN_EXISTING,
+        FILE_FLAG_OPEN_REPARSE_POINT | FILE_FLAG_BACKUP_SEMANTICS, NULL);
     if (hFile != INVALID_HANDLE_VALUE) {
-	if (!DeviceIoControl(hFile, FSCTL_DELETE_REPARSE_POINT, reparseBuffer,
-			     REPARSE_MOUNTPOINT_HEADER_SIZE,
-			     NULL, 0, &returnedLength, NULL)) {
-	    /* Error setting junction */
-	    TclWinConvertError(GetLastError());
-	    CloseHandle(hFile);
-	} else {
-	    CloseHandle(hFile);
-	    if (!linkOnly) {
-	        (*tclWinProcs->removeDirectoryProc)(LinkOriginal);
-	    }
-	    return 0;
-	}
+        if (!DeviceIoControl(hFile, FSCTL_DELETE_REPARSE_POINT, reparseBuffer,
+                             REPARSE_MOUNTPOINT_HEADER_SIZE, NULL, 0, &returnedLength, NULL)) {
+            /* Error setting junction */
+            TclWinConvertError(GetLastError());
+            CloseHandle(hFile);
+        } else {
+            CloseHandle(hFile);
+            if (!linkOnly) {
+                (*tclWinProcs->removeDirectoryProc)(LinkOriginal);
+            }
+            return 0;
+        }
     }
     return -1;
 }
@@ -446,33 +435,32 @@ TclWinSymLinkDelete(CONST TCHAR* LinkOriginal, int linkOnly)
  * rather than a string.
  *--------------------------------------------------------------------
  */
-static Tcl_Obj*
-WinReadLinkDirectory(CONST TCHAR* LinkDirectory)
+static Tcl_Obj *WinReadLinkDirectory(CONST TCHAR *LinkDirectory)
 {
     int attr;
     DUMMY_REPARSE_BUFFER dummy;
-    REPARSE_DATA_BUFFER *reparseBuffer = (REPARSE_DATA_BUFFER*)&dummy;
+    REPARSE_DATA_BUFFER *reparseBuffer = (REPARSE_DATA_BUFFER *)&dummy;
 
     attr = (*tclWinProcs->getFileAttributesProc)(LinkDirectory);
     if (!(attr & FILE_ATTRIBUTE_REPARSE_POINT)) {
-	Tcl_SetErrno(EINVAL);
-	return NULL;
+        Tcl_SetErrno(EINVAL);
+        return NULL;
     }
     if (NativeReadReparse(LinkDirectory, reparseBuffer)) {
         return NULL;
     }
 
     switch (reparseBuffer->ReparseTag) {
-	case 0x80000000|IO_REPARSE_TAG_SYMBOLIC_LINK:
-	case IO_REPARSE_TAG_SYMBOLIC_LINK:
-	case IO_REPARSE_TAG_MOUNT_POINT: {
-	    Tcl_Obj *retVal;
-	    Tcl_DString ds;
-	    CONST char *copy;
-	    int len;
-	    int offset = 0;
+    case 0x80000000 | IO_REPARSE_TAG_SYMBOLIC_LINK:
+    case IO_REPARSE_TAG_SYMBOLIC_LINK:
+    case IO_REPARSE_TAG_MOUNT_POINT: {
+        Tcl_Obj *retVal;
+        Tcl_DString ds;
+        CONST char *copy;
+        int len;
+        int offset = 0;
 
-	    /*
+        /*
 	     * Certain native path representations on Windows have a
 	     * special prefix to indicate that they are to be treated
 	     * specially.  For example extremely long paths, or symlinks,
@@ -484,34 +472,30 @@ WinReadLinkDirectory(CONST TCHAR* LinkDirectory)
 	     * that changes in the future, this code will have to be
 	     * generalised.
 	     */
-	    if (reparseBuffer->SymbolicLinkReparseBuffer.PathBuffer[0]
-		                                                 == L'\\') {
-		/* Check whether this is a mounted volume */
-		if (wcsncmp(reparseBuffer->SymbolicLinkReparseBuffer.PathBuffer,
-			    L"\\??\\Volume{",11) == 0) {
-		    char drive;
-		    /*
+        if (reparseBuffer->SymbolicLinkReparseBuffer.PathBuffer[0] == L'\\') {
+            /* Check whether this is a mounted volume */
+            if (wcsncmp(reparseBuffer->SymbolicLinkReparseBuffer.PathBuffer, L"\\??\\Volume{",
+                        11) == 0) {
+                char drive;
+                /*
 		     * There is some confusion between \??\ and \\?\ which
 		     * we have to fix here.  It doesn't seem very well
 		     * documented.
 		     */
-		    reparseBuffer->SymbolicLinkReparseBuffer
-		                                      .PathBuffer[1] = L'\\';
-		    /*
+                reparseBuffer->SymbolicLinkReparseBuffer.PathBuffer[1] = L'\\';
+                /*
 		     * Check if a corresponding drive letter exists, and
 		     * use that if it is found
 		     */
-		    drive = TclWinDriveLetterForVolMountPoint(reparseBuffer
-					->SymbolicLinkReparseBuffer.PathBuffer);
-		    if (drive != -1) {
-			char driveSpec[3] = {
-			    drive, ':', '\0'
-			};
-			retVal = Tcl_NewStringObj(driveSpec,2);
-			Tcl_IncrRefCount(retVal);
-			return retVal;
-		    }
-		    /*
+                drive = TclWinDriveLetterForVolMountPoint(
+                    reparseBuffer->SymbolicLinkReparseBuffer.PathBuffer);
+                if (drive != -1) {
+                    char driveSpec[3] = { drive, ':', '\0' };
+                    retVal = Tcl_NewStringObj(driveSpec, 2);
+                    Tcl_IncrRefCount(retVal);
+                    return retVal;
+                }
+                /*
 		     * This is actually a mounted drive, which doesn't
 		     * exists as a DOS drive letter.  This means the path
 		     * isn't actually a link, although we partially treat
@@ -521,31 +505,29 @@ WinReadLinkDirectory(CONST TCHAR* LinkDirectory)
 		     * serious inconsistency will arise from this, but it
 		     * is something to be aware of.
 		     */
-		    Tcl_SetErrno(EINVAL);
-		    return NULL;
-		} else if (wcsncmp(reparseBuffer->SymbolicLinkReparseBuffer
-				   .PathBuffer, L"\\\\?\\",4) == 0) {
-		    /* Strip off the prefix */
-		    offset = 4;
-		} else if (wcsncmp(reparseBuffer->SymbolicLinkReparseBuffer
-				   .PathBuffer, L"\\??\\",4) == 0) {
-		    /* Strip off the prefix */
-		    offset = 4;
-		}
-	    }
+                Tcl_SetErrno(EINVAL);
+                return NULL;
+            } else if (wcsncmp(reparseBuffer->SymbolicLinkReparseBuffer.PathBuffer, L"\\\\?\\",
+                               4) == 0) {
+                /* Strip off the prefix */
+                offset = 4;
+            } else if (wcsncmp(reparseBuffer->SymbolicLinkReparseBuffer.PathBuffer, L"\\??\\", 4) ==
+                       0) {
+                /* Strip off the prefix */
+                offset = 4;
+            }
+        }
 
-	    Tcl_WinTCharToUtf(
-		(CONST char*)reparseBuffer->SymbolicLinkReparseBuffer.PathBuffer,
-		(int)reparseBuffer->SymbolicLinkReparseBuffer
-		.SubstituteNameLength, &ds);
+        Tcl_WinTCharToUtf((CONST char *)reparseBuffer->SymbolicLinkReparseBuffer.PathBuffer,
+                          (int)reparseBuffer->SymbolicLinkReparseBuffer.SubstituteNameLength, &ds);
 
-	    copy = Tcl_DStringValue(&ds)+offset;
-	    len = Tcl_DStringLength(&ds)-offset;
-	    retVal = Tcl_NewStringObj(copy,len);
-	    Tcl_IncrRefCount(retVal);
-	    Tcl_DStringFree(&ds);
-	    return retVal;
-	}
+        copy = Tcl_DStringValue(&ds) + offset;
+        len = Tcl_DStringLength(&ds) - offset;
+        retVal = Tcl_NewStringObj(copy, len);
+        Tcl_IncrRefCount(retVal);
+        Tcl_DStringFree(&ds);
+        return retVal;
+    }
     }
     Tcl_SetErrno(EINVAL);
     return NULL;
@@ -563,34 +545,32 @@ WinReadLinkDirectory(CONST TCHAR* LinkDirectory)
  * Returns zero on success.
  *--------------------------------------------------------------------
  */
-static int
-NativeReadReparse(CONST TCHAR* LinkDirectory, REPARSE_DATA_BUFFER* buffer)
+static int NativeReadReparse(CONST TCHAR *LinkDirectory, REPARSE_DATA_BUFFER *buffer)
 {
     HANDLE hFile;
     DWORD returnedLength;
 
-    hFile = (*tclWinProcs->createFileProc)(LinkDirectory, GENERIC_READ, 0,
-	NULL, OPEN_EXISTING,
-	FILE_FLAG_OPEN_REPARSE_POINT|FILE_FLAG_BACKUP_SEMANTICS, NULL);
+    hFile = (*tclWinProcs->createFileProc)(
+        LinkDirectory, GENERIC_READ, 0, NULL, OPEN_EXISTING,
+        FILE_FLAG_OPEN_REPARSE_POINT | FILE_FLAG_BACKUP_SEMANTICS, NULL);
     if (hFile == INVALID_HANDLE_VALUE) {
-	/* Error creating directory */
-	TclWinConvertError(GetLastError());
-	return -1;
+        /* Error creating directory */
+        TclWinConvertError(GetLastError());
+        return -1;
     }
     /* Get the link */
-    if (!DeviceIoControl(hFile, FSCTL_GET_REPARSE_POINT, NULL,
-			 0, buffer, sizeof(DUMMY_REPARSE_BUFFER),
-			 &returnedLength, NULL)) {
-	/* Error setting junction */
-	TclWinConvertError(GetLastError());
-	CloseHandle(hFile);
-	return -1;
+    if (!DeviceIoControl(hFile, FSCTL_GET_REPARSE_POINT, NULL, 0, buffer,
+                         sizeof(DUMMY_REPARSE_BUFFER), &returnedLength, NULL)) {
+        /* Error setting junction */
+        TclWinConvertError(GetLastError());
+        CloseHandle(hFile);
+        return -1;
     }
     CloseHandle(hFile);
 
     if (!IsReparseTagValid(buffer->ReparseTag)) {
-	Tcl_SetErrno(EINVAL);
-	return -1;
+        Tcl_SetErrno(EINVAL);
+        return -1;
     }
     return 0;
 }
@@ -605,36 +585,34 @@ NativeReadReparse(CONST TCHAR* LinkDirectory, REPARSE_DATA_BUFFER* buffer)
  * Assumption that LinkDirectory does not exist.
  *--------------------------------------------------------------------
  */
-static int
-NativeWriteReparse(CONST TCHAR* LinkDirectory, REPARSE_DATA_BUFFER* buffer)
+static int NativeWriteReparse(CONST TCHAR *LinkDirectory, REPARSE_DATA_BUFFER *buffer)
 {
     HANDLE hFile;
     DWORD returnedLength;
 
     /* Create the directory - it must not already exist */
     if ((*tclWinProcs->createDirectoryProc)(LinkDirectory, NULL) == 0) {
-	/* Error creating directory */
-	TclWinConvertError(GetLastError());
-	return -1;
+        /* Error creating directory */
+        TclWinConvertError(GetLastError());
+        return -1;
     }
-    hFile = (*tclWinProcs->createFileProc)(LinkDirectory, GENERIC_WRITE, 0,
-	NULL, OPEN_EXISTING,
-	FILE_FLAG_OPEN_REPARSE_POINT|FILE_FLAG_BACKUP_SEMANTICS, NULL);
+    hFile = (*tclWinProcs->createFileProc)(
+        LinkDirectory, GENERIC_WRITE, 0, NULL, OPEN_EXISTING,
+        FILE_FLAG_OPEN_REPARSE_POINT | FILE_FLAG_BACKUP_SEMANTICS, NULL);
     if (hFile == INVALID_HANDLE_VALUE) {
-	/* Error creating directory */
-	TclWinConvertError(GetLastError());
-	return -1;
+        /* Error creating directory */
+        TclWinConvertError(GetLastError());
+        return -1;
     }
     /* Set the link */
     if (!DeviceIoControl(hFile, FSCTL_SET_REPARSE_POINT, buffer,
-			 (DWORD) buffer->ReparseDataLength
-			 + REPARSE_MOUNTPOINT_HEADER_SIZE,
-			 NULL, 0, &returnedLength, NULL)) {
-	/* Error setting junction */
-	TclWinConvertError(GetLastError());
-	CloseHandle(hFile);
-	(*tclWinProcs->removeDirectoryProc)(LinkDirectory);
-	return -1;
+                         (DWORD)buffer->ReparseDataLength + REPARSE_MOUNTPOINT_HEADER_SIZE, NULL, 0,
+                         &returnedLength, NULL)) {
+        /* Error setting junction */
+        TclWinConvertError(GetLastError());
+        CloseHandle(hFile);
+        (*tclWinProcs->removeDirectoryProc)(LinkDirectory);
+        return -1;
     }
     CloseHandle(hFile);
     /* We succeeded */
@@ -665,17 +643,16 @@ NativeWriteReparse(CONST TCHAR* LinkDirectory, REPARSE_DATA_BUFFER* buffer)
  *---------------------------------------------------------------------------
  */
 
-char *
-TclpFindExecutable(CONST char * argv0)
+char *TclpFindExecutable(CONST char *argv0)
 {
     Tcl_DString ds;
     WCHAR wName[MAX_PATH];
 
     if (argv0 == NULL) {
-	return NULL;
+        return NULL;
     }
     if (tclNativeExecutableName != NULL) {
-	return tclNativeExecutableName;
+        return tclNativeExecutableName;
     }
 
     /*
@@ -684,9 +661,9 @@ TclpFindExecutable(CONST char * argv0)
      */
 
     (*tclWinProcs->getModuleFileNameProc)(NULL, wName, MAX_PATH);
-    Tcl_WinTCharToUtf((CONST TCHAR *) wName, -1, &ds);
+    Tcl_WinTCharToUtf((CONST TCHAR *)wName, -1, &ds);
 
-    tclNativeExecutableName = ckalloc((unsigned) (Tcl_DStringLength(&ds) + 1));
+    tclNativeExecutableName = ckalloc((unsigned)(Tcl_DStringLength(&ds) + 1));
     strcpy(tclNativeExecutableName, Tcl_DStringValue(&ds));
     Tcl_DStringFree(&ds);
 
@@ -713,125 +690,122 @@ TclpFindExecutable(CONST char * argv0)
  *
  *---------------------------------------------------------------------- */
 
-int
-TclpMatchInDirectory(Tcl_Interp * interp, Tcl_Obj * resultPtr, Tcl_Obj * pathPtr, CONST char * pattern, Tcl_GlobTypeData * types)
+int TclpMatchInDirectory(Tcl_Interp *interp, Tcl_Obj *resultPtr, Tcl_Obj *pathPtr,
+                         CONST char *pattern, Tcl_GlobTypeData *types)
 {
     CONST TCHAR *native;
 
     if (pattern == NULL || (*pattern == '\0')) {
-	Tcl_Obj *norm = Tcl_FSGetNormalizedPath(NULL, pathPtr);
-	if (norm != NULL) {
-	    /* Match a single file directly */
-	    int len;
-	    DWORD attr;
-	    CONST char *str = Tcl_GetStringFromObj(norm,&len);
+        Tcl_Obj *norm = Tcl_FSGetNormalizedPath(NULL, pathPtr);
+        if (norm != NULL) {
+            /* Match a single file directly */
+            int len;
+            DWORD attr;
+            CONST char *str = Tcl_GetStringFromObj(norm, &len);
 
-	    native = (CONST TCHAR*) Tcl_FSGetNativePath(pathPtr);
+            native = (CONST TCHAR *)Tcl_FSGetNativePath(pathPtr);
 
-	    if (tclWinProcs->getFileAttributesExProc == NULL) {
-		attr = (*tclWinProcs->getFileAttributesProc)(native);
-		if (attr == 0xffffffff) {
-		    return TCL_OK;
-		}
-	    } else {
-		WIN32_FILE_ATTRIBUTE_DATA data;
-		if ((*tclWinProcs->getFileAttributesExProc)(native,
-			GetFileExInfoStandard, &data) != TRUE) {
-		    return TCL_OK;
-		}
-		attr = data.dwFileAttributes;
-	    }
-	    if (NativeMatchType(WinIsDrive(str,len), attr,
-				native, types)) {
-		Tcl_ListObjAppendElement(interp, resultPtr, pathPtr);
-	    }
-	}
-	return TCL_OK;
+            if (tclWinProcs->getFileAttributesExProc == NULL) {
+                attr = (*tclWinProcs->getFileAttributesProc)(native);
+                if (attr == 0xffffffff) {
+                    return TCL_OK;
+                }
+            } else {
+                WIN32_FILE_ATTRIBUTE_DATA data;
+                if ((*tclWinProcs->getFileAttributesExProc)(native, GetFileExInfoStandard, &data) !=
+                    TRUE) {
+                    return TCL_OK;
+                }
+                attr = data.dwFileAttributes;
+            }
+            if (NativeMatchType(WinIsDrive(str, len), attr, native, types)) {
+                Tcl_ListObjAppendElement(interp, resultPtr, pathPtr);
+            }
+        }
+        return TCL_OK;
     } else {
-	DWORD attr;
-	HANDLE handle;
-	WIN32_FIND_DATAT data;
-	CONST char *dirName;
-	int dirLength;
-	int matchSpecialDots;
-	Tcl_DString ds;        /* native encoding of dir */
-	Tcl_DString dsOrig;    /* utf-8 encoding of dir */
-	Tcl_DString dirString; /* utf-8 encoding of dir with \'s */
-	Tcl_Obj *fileNamePtr;
+        DWORD attr;
+        HANDLE handle;
+        WIN32_FIND_DATAT data;
+        CONST char *dirName;
+        int dirLength;
+        int matchSpecialDots;
+        Tcl_DString ds;        /* native encoding of dir */
+        Tcl_DString dsOrig;    /* utf-8 encoding of dir */
+        Tcl_DString dirString; /* utf-8 encoding of dir with \'s */
+        Tcl_Obj *fileNamePtr;
 
-	/*
+        /*
 	 * Convert the path to normalized form since some interfaces only
 	 * accept backslashes.  Also, ensure that the directory ends with a
 	 * separator character.
 	 */
 
-	fileNamePtr = Tcl_FSGetTranslatedPath(interp, pathPtr);
-	if (fileNamePtr == NULL) {
-	    return TCL_ERROR;
-	}
-	Tcl_DStringInit(&dsOrig);
-	dirName = Tcl_GetStringFromObj(fileNamePtr, &dirLength);
-	Tcl_DStringAppend(&dsOrig, dirName, dirLength);
+        fileNamePtr = Tcl_FSGetTranslatedPath(interp, pathPtr);
+        if (fileNamePtr == NULL) {
+            return TCL_ERROR;
+        }
+        Tcl_DStringInit(&dsOrig);
+        dirName = Tcl_GetStringFromObj(fileNamePtr, &dirLength);
+        Tcl_DStringAppend(&dsOrig, dirName, dirLength);
 
-	Tcl_DStringInit(&dirString);
-	if (dirLength == 0) {
-	    Tcl_DStringAppend(&dirString, ".\\", 2);
-	} else {
-	    char *p;
+        Tcl_DStringInit(&dirString);
+        if (dirLength == 0) {
+            Tcl_DStringAppend(&dirString, ".\\", 2);
+        } else {
+            char *p;
 
-	    Tcl_DStringAppend(&dirString, dirName, dirLength);
-	    for (p = Tcl_DStringValue(&dirString); *p != '\0'; p++) {
-		if (*p == '/') {
-		    *p = '\\';
-		}
-	    }
-	    p--;
-	    /* Make sure we have a trailing directory delimiter */
-	    if ((*p != '\\') && (*p != ':')) {
-		Tcl_DStringAppend(&dirString, "\\", 1);
-		Tcl_DStringAppend(&dsOrig, "/", 1);
-		dirLength++;
-	    }
-	}
-	dirName = Tcl_DStringValue(&dirString);
-	Tcl_DecrRefCount(fileNamePtr);
+            Tcl_DStringAppend(&dirString, dirName, dirLength);
+            for (p = Tcl_DStringValue(&dirString); *p != '\0'; p++) {
+                if (*p == '/') {
+                    *p = '\\';
+                }
+            }
+            p--;
+            /* Make sure we have a trailing directory delimiter */
+            if ((*p != '\\') && (*p != ':')) {
+                Tcl_DStringAppend(&dirString, "\\", 1);
+                Tcl_DStringAppend(&dsOrig, "/", 1);
+                dirLength++;
+            }
+        }
+        dirName = Tcl_DStringValue(&dirString);
+        Tcl_DecrRefCount(fileNamePtr);
 
-	/*
+        /*
 	 * First verify that the specified path is actually a directory.
 	 */
 
-	native = Tcl_WinUtfToTChar(dirName, Tcl_DStringLength(&dirString),
-		&ds);
-	attr = (*tclWinProcs->getFileAttributesProc)(native);
-	Tcl_DStringFree(&ds);
+        native = Tcl_WinUtfToTChar(dirName, Tcl_DStringLength(&dirString), &ds);
+        attr = (*tclWinProcs->getFileAttributesProc)(native);
+        Tcl_DStringFree(&ds);
 
-	if ((attr == 0xffffffff) || ((attr & FILE_ATTRIBUTE_DIRECTORY) == 0)) {
-	    Tcl_DStringFree(&dirString);
-	    return TCL_OK;
-	}
+        if ((attr == 0xffffffff) || ((attr & FILE_ATTRIBUTE_DIRECTORY) == 0)) {
+            Tcl_DStringFree(&dirString);
+            return TCL_OK;
+        }
 
-	/*
+        /*
 	 * We need to check all files in the directory, so append a *.*
 	 * to the path.
 	 */
 
-	dirName = Tcl_DStringAppend(&dirString, "*.*", 3);
-	native = Tcl_WinUtfToTChar(dirName, -1, &ds);
-	handle = (*tclWinProcs->findFirstFileProc)(native, &data);
-	Tcl_DStringFree(&ds);
+        dirName = Tcl_DStringAppend(&dirString, "*.*", 3);
+        native = Tcl_WinUtfToTChar(dirName, -1, &ds);
+        handle = (*tclWinProcs->findFirstFileProc)(native, &data);
+        Tcl_DStringFree(&ds);
 
-	if (handle == INVALID_HANDLE_VALUE) {
-	    Tcl_DStringFree(&dirString);
-	    TclWinConvertError(GetLastError());
-	    Tcl_ResetResult(interp);
-	    Tcl_AppendResult(interp, "couldn't read directory \"",
-		    Tcl_DStringValue(&dsOrig), "\": ",
-		    Tcl_PosixError(interp), (char *) NULL);
-	    Tcl_DStringFree(&dsOrig);
-	    return TCL_ERROR;
-	}
+        if (handle == INVALID_HANDLE_VALUE) {
+            Tcl_DStringFree(&dirString);
+            TclWinConvertError(GetLastError());
+            Tcl_ResetResult(interp);
+            Tcl_AppendResult(interp, "couldn't read directory \"", Tcl_DStringValue(&dsOrig),
+                             "\": ", Tcl_PosixError(interp), (char *)NULL);
+            Tcl_DStringFree(&dsOrig);
+            return TCL_ERROR;
+        }
 
-	/*
+        /*
 	 * Check to see if the pattern should match the special
 	 * . and .. names, referring to the current directory,
 	 * or the directory above.  We need a special check for
@@ -840,51 +814,49 @@ TclpMatchInDirectory(Tcl_Interp * interp, Tcl_Obj * resultPtr, Tcl_Obj * pathPtr
 	 * 'glob -join * *' will actually return './. ../..' etc.
 	 */
 
-	if ((pattern[0] == '.')
-		|| ((pattern[0] == '\\') && (pattern[1] == '.'))) {
-	    matchSpecialDots = 1;
-	} else {
-	    matchSpecialDots = 0;
-	}
+        if ((pattern[0] == '.') || ((pattern[0] == '\\') && (pattern[1] == '.'))) {
+            matchSpecialDots = 1;
+        } else {
+            matchSpecialDots = 0;
+        }
 
-	/*
+        /*
 	 * Now iterate over all of the files in the directory, starting
 	 * with the first one we found.
 	 */
 
-	do {
-	    CONST char *utfname;
-	    int checkDrive = 0;
-	    int isDrive;
-	    DWORD attr;
+        do {
+            CONST char *utfname;
+            int checkDrive = 0;
+            int isDrive;
+            DWORD attr;
 
-	    if (tclWinProcs->useWide) {
-		native = (CONST TCHAR *) data.w.cFileName;
-		attr = data.w.dwFileAttributes;
-	    } else {
-		native = (CONST TCHAR *) data.a.cFileName;
-		attr = data.a.dwFileAttributes;
-	    }
+            if (tclWinProcs->useWide) {
+                native = (CONST TCHAR *)data.w.cFileName;
+                attr = data.w.dwFileAttributes;
+            } else {
+                native = (CONST TCHAR *)data.a.cFileName;
+                attr = data.a.dwFileAttributes;
+            }
 
-	    utfname = Tcl_WinTCharToUtf(native, -1, &ds);
+            utfname = Tcl_WinTCharToUtf(native, -1, &ds);
 
-	    if (!matchSpecialDots) {
-		/* If it is exactly '.' or '..' then we ignore it */
-		if ((utfname[0] == '.') && (utfname[1] == '\0'
-			|| (utfname[1] == '.' && utfname[2] == '\0'))) {
-		    Tcl_DStringFree(&ds);
-		    continue;
-		}
-	    } else if (utfname[0] == '.' && utfname[1] == '.'
-		    && utfname[2] == '\0') {
-		/*
+            if (!matchSpecialDots) {
+                /* If it is exactly '.' or '..' then we ignore it */
+                if ((utfname[0] == '.') &&
+                    (utfname[1] == '\0' || (utfname[1] == '.' && utfname[2] == '\0'))) {
+                    Tcl_DStringFree(&ds);
+                    continue;
+                }
+            } else if (utfname[0] == '.' && utfname[1] == '.' && utfname[2] == '\0') {
+                /*
 		 * Have to check if this is a drive below, so we can
 		 * correctly match 'hidden' and not hidden files.
 		 */
-		checkDrive = 1;
-	    }
+                checkDrive = 1;
+            }
 
-	    /*
+            /*
 	     * Check to see if the file matches the pattern.  Note that
 	     * we are ignoring the case sensitivity flag because Windows
 	     * doesn't honor case even if the volume is case sensitive.
@@ -896,37 +868,37 @@ TclpMatchInDirectory(Tcl_Interp * interp, Tcl_Obj * resultPtr, Tcl_Obj * pathPtr
 	     * the system.
 	     */
 
-	    if (Tcl_StringCaseMatch(utfname, pattern, 1)) {
-		/*
+            if (Tcl_StringCaseMatch(utfname, pattern, 1)) {
+                /*
 		 * If the file matches, then we need to process the remainder
 		 * of the path.
 		 */
 
-		if (checkDrive) {
-		    CONST char *fullname = Tcl_DStringAppend(&dsOrig, utfname,
-			    Tcl_DStringLength(&ds));
-		    isDrive = WinIsDrive(fullname, Tcl_DStringLength(&dsOrig));
-		    Tcl_DStringSetLength(&dsOrig, dirLength);
-		} else {
-		    isDrive = 0;
-		}
-		if (NativeMatchType(isDrive, attr, native, types)) {
-		    Tcl_ListObjAppendElement(interp, resultPtr,
-			    TclNewFSPathObj(pathPtr, utfname,
-				    Tcl_DStringLength(&ds)));
-		}
-	    }
+                if (checkDrive) {
+                    CONST char *fullname =
+                        Tcl_DStringAppend(&dsOrig, utfname, Tcl_DStringLength(&ds));
+                    isDrive = WinIsDrive(fullname, Tcl_DStringLength(&dsOrig));
+                    Tcl_DStringSetLength(&dsOrig, dirLength);
+                } else {
+                    isDrive = 0;
+                }
+                if (NativeMatchType(isDrive, attr, native, types)) {
+                    Tcl_ListObjAppendElement(
+                        interp, resultPtr,
+                        TclNewFSPathObj(pathPtr, utfname, Tcl_DStringLength(&ds)));
+                }
+            }
 
-	    /*
+            /*
 	     * Free ds here to ensure that native is valid above.
 	     */
-	    Tcl_DStringFree(&ds);
-	} while ((*tclWinProcs->findNextFileProc)(handle, &data) == TRUE);
+            Tcl_DStringFree(&ds);
+        } while ((*tclWinProcs->findNextFileProc)(handle, &data) == TRUE);
 
-	FindClose(handle);
-	Tcl_DStringFree(&dirString);
-	Tcl_DStringFree(&dsOrig);
-	return TCL_OK;
+        FindClose(handle);
+        Tcl_DStringFree(&dirString);
+        Tcl_DStringFree(&dsOrig);
+        return TCL_OK;
     }
 }
 
@@ -935,50 +907,47 @@ TclpMatchInDirectory(Tcl_Interp * interp, Tcl_Obj * resultPtr, Tcl_Obj * pathPtr
  * case because for NTFS root volumes, the getFileAttributesProc returns
  * a 'hidden' attribute when it should not.
  */
-static int
-WinIsDrive(
-    CONST char *name,     /* Name (UTF-8) */
-    int len)              /* Length of name */
+static int WinIsDrive(CONST char *name, /* Name (UTF-8) */
+                      int len)          /* Length of name */
 {
     int remove = 0;
     while (len > 4) {
-        if ((name[len-1] != '.' || name[len-2] != '.')
-	    || (name[len-3] != '/' && name[len-3] != '\\')) {
+        if ((name[len - 1] != '.' || name[len - 2] != '.') ||
+            (name[len - 3] != '/' && name[len - 3] != '\\')) {
             /* We don't have '/..' at the end */
-	    if (remove == 0) {
-	        break;
-	    }
-	    remove--;
-	    while (len > 0) {
-		len--;
-		if (name[len] == '/' || name[len] == '\\') {
-		    break;
-		}
-	    }
-	    if (len < 4) {
-	        len++;
-		break;
-	    }
+            if (remove == 0) {
+                break;
+            }
+            remove--;
+            while (len > 0) {
+                len--;
+                if (name[len] == '/' || name[len] == '\\') {
+                    break;
+                }
+            }
+            if (len < 4) {
+                len++;
+                break;
+            }
         } else {
-	    /* We do have '/..' */
-	    len -= 3;
-	    remove++;
+            /* We do have '/..' */
+            len -= 3;
+            remove++;
         }
     }
     if (len < 4) {
-	if (len == 0) {
-	    /*
+        if (len == 0) {
+            /*
 	     * Not sure if this is possible, but we pass it on
 	     * anyway
 	     */
-	} else if (len == 1 && (name[0] == '/' || name[0] == '\\')) {
-	    /* Path is pointing to the root volume */
-	    return 1;
-	} else if ((name[1] == ':')
-		   && (len == 2 || (name[2] == '/' || name[2] == '\\'))) {
-	    /* Path is of the form 'x:' or 'x:/' or 'x:\' */
-	    return 1;
-	}
+        } else if (len == 1 && (name[0] == '/' || name[0] == '\\')) {
+            /* Path is pointing to the root volume */
+            return 1;
+        } else if ((name[1] == ':') && (len == 2 || (name[2] == '/' || name[2] == '\\'))) {
+            /* Path is of the form 'x:' or 'x:/' or 'x:\' */
+            return 1;
+        }
     }
     return 0;
 }
@@ -1002,13 +971,11 @@ WinIsDrive(
  *
  *----------------------------------------------------------------------
  */
-static int
-NativeMatchType(
-    int isDrive,              /* Is this a drive */
-    DWORD attr,               /* We already know the attributes
+static int NativeMatchType(int isDrive,             /* Is this a drive */
+                           DWORD attr,              /* We already know the attributes
                                * for the file */
-    CONST TCHAR* nativeName,  /* Native path to check */
-    Tcl_GlobTypeData *types)  /* Type description to match against */
+                           CONST TCHAR *nativeName, /* Native path to check */
+                           Tcl_GlobTypeData *types) /* Type description to match against */
 {
     /*
      * 'attr' represents the attributes of the file, but we only
@@ -1018,81 +985,66 @@ NativeMatchType(
      */
 
     if (types == NULL) {
-	/* If invisible, don't return the file */
-	if (attr & FILE_ATTRIBUTE_HIDDEN && !isDrive) {
-	    return 0;
-	}
+        /* If invisible, don't return the file */
+        if (attr & FILE_ATTRIBUTE_HIDDEN && !isDrive) {
+            return 0;
+        }
     } else {
-	if (attr & FILE_ATTRIBUTE_HIDDEN && !isDrive) {
-	    /* If invisible */
-	    if ((types->perm == 0) ||
-		    !(types->perm & TCL_GLOB_PERM_HIDDEN)) {
-		return 0;
-	    }
-	} else {
-	    /* Visible */
-	    if (types->perm & TCL_GLOB_PERM_HIDDEN) {
-		return 0;
-	    }
-	}
+        if (attr & FILE_ATTRIBUTE_HIDDEN && !isDrive) {
+            /* If invisible */
+            if ((types->perm == 0) || !(types->perm & TCL_GLOB_PERM_HIDDEN)) {
+                return 0;
+            }
+        } else {
+            /* Visible */
+            if (types->perm & TCL_GLOB_PERM_HIDDEN) {
+                return 0;
+            }
+        }
 
-	if (types->perm != 0) {
-	    if (
-		((types->perm & TCL_GLOB_PERM_RONLY) &&
-			!(attr & FILE_ATTRIBUTE_READONLY)) ||
-		((types->perm & TCL_GLOB_PERM_R) &&
-			(0 /* File exists => R_OK on Windows */)) ||
-		((types->perm & TCL_GLOB_PERM_W) &&
-			(attr & FILE_ATTRIBUTE_READONLY)) ||
-		((types->perm & TCL_GLOB_PERM_X) &&
-			(!(attr & FILE_ATTRIBUTE_DIRECTORY)
-			 && !NativeIsExec(nativeName)))
-		) {
-		return 0;
-	    }
-	}
-	if ((types->type & TCL_GLOB_TYPE_DIR)
-	    && (attr & FILE_ATTRIBUTE_DIRECTORY)) {
-	    /* Quicker test for directory, which is a common case */
-	    return 1;
-	} else if (types->type != 0) {
-	    unsigned short st_mode;
-	    int isExec = NativeIsExec(nativeName);
+        if (types->perm != 0) {
+            if (((types->perm & TCL_GLOB_PERM_RONLY) && !(attr & FILE_ATTRIBUTE_READONLY)) ||
+                ((types->perm & TCL_GLOB_PERM_R) && (0 /* File exists => R_OK on Windows */)) ||
+                ((types->perm & TCL_GLOB_PERM_W) && (attr & FILE_ATTRIBUTE_READONLY)) ||
+                ((types->perm & TCL_GLOB_PERM_X) &&
+                 (!(attr & FILE_ATTRIBUTE_DIRECTORY) && !NativeIsExec(nativeName)))) {
+                return 0;
+            }
+        }
+        if ((types->type & TCL_GLOB_TYPE_DIR) && (attr & FILE_ATTRIBUTE_DIRECTORY)) {
+            /* Quicker test for directory, which is a common case */
+            return 1;
+        } else if (types->type != 0) {
+            unsigned short st_mode;
+            int isExec = NativeIsExec(nativeName);
 
-	    st_mode = NativeStatMode(attr, 0, isExec);
+            st_mode = NativeStatMode(attr, 0, isExec);
 
-	    /*
+            /*
 	     * In order bcdpfls as in 'find -t'
 	     */
-	    if (
-		((types->type & TCL_GLOB_TYPE_BLOCK) &&
-			S_ISBLK(st_mode)) ||
-		((types->type & TCL_GLOB_TYPE_CHAR) &&
-			S_ISCHR(st_mode)) ||
-		((types->type & TCL_GLOB_TYPE_DIR) &&
-			S_ISDIR(st_mode)) ||
-		((types->type & TCL_GLOB_TYPE_PIPE) &&
-			S_ISFIFO(st_mode)) ||
-		((types->type & TCL_GLOB_TYPE_FILE) &&
-			S_ISREG(st_mode))
+            if (((types->type & TCL_GLOB_TYPE_BLOCK) && S_ISBLK(st_mode)) ||
+                ((types->type & TCL_GLOB_TYPE_CHAR) && S_ISCHR(st_mode)) ||
+                ((types->type & TCL_GLOB_TYPE_DIR) && S_ISDIR(st_mode)) ||
+                ((types->type & TCL_GLOB_TYPE_PIPE) && S_ISFIFO(st_mode)) ||
+                ((types->type & TCL_GLOB_TYPE_FILE) && S_ISREG(st_mode))
 #ifdef S_ISSOCK
-		|| ((types->type & TCL_GLOB_TYPE_SOCK) &&
-			S_ISSOCK(st_mode))
+                || ((types->type & TCL_GLOB_TYPE_SOCK) && S_ISSOCK(st_mode))
 #endif
-		) {
-		/* Do nothing -- this file is ok */
-	    } else {
+            ) {
+                /* Do nothing -- this file is ok */
+            } else {
 #ifdef S_ISLNK
-		if (types->type & TCL_GLOB_TYPE_LINK) {
-		    st_mode = NativeStatMode(attr, 1, isExec);
-		    if (S_ISLNK(st_mode)) {
-			return 1;
-		    }
-		}
+                if (types->type & TCL_GLOB_TYPE_LINK) {
+                    st_mode = NativeStatMode(attr, 1, isExec);
+                    if (S_ISLNK(st_mode)) {
+                        return 1;
+                    }
+                }
 #endif
-		return 0;
-	    }
-	}
+                return 0;
+            }
+        }
     }
     return 1;
 }
@@ -1118,8 +1070,7 @@ NativeMatchType(
  *----------------------------------------------------------------------
  */
 
-char *
-TclpGetUserHome(CONST char * name, Tcl_DString * bufferPtr)
+char *TclpGetUserHome(CONST char *name, Tcl_DString *bufferPtr)
 {
     char *result;
     HINSTANCE netapiInst;
@@ -1130,90 +1081,85 @@ TclpGetUserHome(CONST char * name, Tcl_DString * bufferPtr)
 
     netapiInst = LoadLibraryA("netapi32.dll");
     if (netapiInst != NULL) {
-	NETAPIBUFFERFREEPROC *netApiBufferFreeProc;
-	NETGETDCNAMEPROC *netGetDCNameProc;
-	NETUSERGETINFOPROC *netUserGetInfoProc;
+        NETAPIBUFFERFREEPROC *netApiBufferFreeProc;
+        NETGETDCNAMEPROC *netGetDCNameProc;
+        NETUSERGETINFOPROC *netUserGetInfoProc;
 
-	netApiBufferFreeProc = (NETAPIBUFFERFREEPROC *)
-		GetProcAddress(netapiInst, "NetApiBufferFree");
-	netGetDCNameProc = (NETGETDCNAMEPROC *)
-		GetProcAddress(netapiInst, "NetGetDCName");
-	netUserGetInfoProc = (NETUSERGETINFOPROC *)
-		GetProcAddress(netapiInst, "NetUserGetInfo");
-	if ((netUserGetInfoProc != NULL) && (netGetDCNameProc != NULL)
-		&& (netApiBufferFreeProc != NULL)) {
-	    USER_INFO_1 *uiPtr;
-	    Tcl_DString ds;
-	    int nameLen, badDomain;
-	    char *domain;
-	    WCHAR *wName, *wHomeDir, *wDomain;
-	    WCHAR buf[MAX_PATH];
+        netApiBufferFreeProc =
+            (NETAPIBUFFERFREEPROC *)GetProcAddress(netapiInst, "NetApiBufferFree");
+        netGetDCNameProc = (NETGETDCNAMEPROC *)GetProcAddress(netapiInst, "NetGetDCName");
+        netUserGetInfoProc = (NETUSERGETINFOPROC *)GetProcAddress(netapiInst, "NetUserGetInfo");
+        if ((netUserGetInfoProc != NULL) && (netGetDCNameProc != NULL) &&
+            (netApiBufferFreeProc != NULL)) {
+            USER_INFO_1 *uiPtr;
+            Tcl_DString ds;
+            int nameLen, badDomain;
+            char *domain;
+            WCHAR *wName, *wHomeDir, *wDomain;
+            WCHAR buf[MAX_PATH];
 
-	    badDomain = 0;
-	    nameLen = -1;
-	    wDomain = NULL;
-	    domain = strchr(name, '@');
-	    if (domain != NULL) {
-		Tcl_DStringInit(&ds);
-		wName = Tcl_UtfToUniCharDString(domain + 1, -1, &ds);
-		badDomain = (*netGetDCNameProc)(NULL, wName,
-			(LPBYTE *) &wDomain);
-		Tcl_DStringFree(&ds);
-		nameLen = domain - name;
-	    }
-	    if (badDomain == 0) {
-		Tcl_DStringInit(&ds);
-		wName = Tcl_UtfToUniCharDString(name, nameLen, &ds);
-		if ((*netUserGetInfoProc)(wDomain, wName, 1,
-			(LPBYTE *) &uiPtr) == 0) {
-		    wHomeDir = uiPtr->usri1_home_dir;
-		    if ((wHomeDir != NULL) && (wHomeDir[0] != L'\0')) {
-			Tcl_UniCharToUtfDString(wHomeDir, lstrlenW(wHomeDir),
-				bufferPtr);
-		    } else {
-			/*
+            badDomain = 0;
+            nameLen = -1;
+            wDomain = NULL;
+            domain = strchr(name, '@');
+            if (domain != NULL) {
+                Tcl_DStringInit(&ds);
+                wName = Tcl_UtfToUniCharDString(domain + 1, -1, &ds);
+                badDomain = (*netGetDCNameProc)(NULL, wName, (LPBYTE *)&wDomain);
+                Tcl_DStringFree(&ds);
+                nameLen = domain - name;
+            }
+            if (badDomain == 0) {
+                Tcl_DStringInit(&ds);
+                wName = Tcl_UtfToUniCharDString(name, nameLen, &ds);
+                if ((*netUserGetInfoProc)(wDomain, wName, 1, (LPBYTE *)&uiPtr) == 0) {
+                    wHomeDir = uiPtr->usri1_home_dir;
+                    if ((wHomeDir != NULL) && (wHomeDir[0] != L'\0')) {
+                        Tcl_UniCharToUtfDString(wHomeDir, lstrlenW(wHomeDir), bufferPtr);
+                    } else {
+                        /*
 			 * User exists but has no home dir.  Return
 			 * "{Windows Drive}:/users/default".
 			 */
 
-			GetWindowsDirectoryW(buf, MAX_PATH);
-			Tcl_UniCharToUtfDString(buf, 2, bufferPtr);
-			Tcl_DStringAppend(bufferPtr, "/users/default", -1);
-		    }
-		    result = Tcl_DStringValue(bufferPtr);
-		    (*netApiBufferFreeProc)((void *) uiPtr);
-		}
-		Tcl_DStringFree(&ds);
-	    }
-	    if (wDomain != NULL) {
-		(*netApiBufferFreeProc)((void *) wDomain);
-	    }
-	}
-	FreeLibrary(netapiInst);
+                        GetWindowsDirectoryW(buf, MAX_PATH);
+                        Tcl_UniCharToUtfDString(buf, 2, bufferPtr);
+                        Tcl_DStringAppend(bufferPtr, "/users/default", -1);
+                    }
+                    result = Tcl_DStringValue(bufferPtr);
+                    (*netApiBufferFreeProc)((void *)uiPtr);
+                }
+                Tcl_DStringFree(&ds);
+            }
+            if (wDomain != NULL) {
+                (*netApiBufferFreeProc)((void *)wDomain);
+            }
+        }
+        FreeLibrary(netapiInst);
     }
     if (result == NULL) {
-	/*
+        /*
 	 * Look in the "Password Lists" section of system.ini for the
 	 * local user.  There are also entries in that section that begin
 	 * with a "*" character that are used by Windows for other
 	 * purposes; ignore user names beginning with a "*".
 	 */
 
-	char buf[MAX_PATH];
+        char buf[MAX_PATH];
 
-	if (name[0] != '*') {
-	    if (GetPrivateProfileStringA("Password Lists", name, "", buf,
-		    MAX_PATH, "system.ini") > 0) {
-		/*
+        if (name[0] != '*') {
+            if (GetPrivateProfileStringA("Password Lists", name, "", buf, MAX_PATH, "system.ini") >
+                0) {
+                /*
 		 * User exists, but there is no such thing as a home
 		 * directory in system.ini.  Return "{Windows drive}:/".
 		 */
 
-		GetWindowsDirectoryA(buf, MAX_PATH);
-		Tcl_DStringAppend(bufferPtr, buf, 3);
-		result = Tcl_DStringValue(bufferPtr);
-	    }
-	}
+                GetWindowsDirectoryA(buf, MAX_PATH);
+                Tcl_DStringAppend(bufferPtr, buf, 3);
+                result = Tcl_DStringValue(bufferPtr);
+            }
+        }
     }
 
     return result;
@@ -1238,46 +1184,44 @@ TclpGetUserHome(CONST char * name, Tcl_DString * bufferPtr)
  *---------------------------------------------------------------------------
  */
 
-static int
-NativeAccess(
-    CONST TCHAR *nativePath,	/* Path of file to access (UTF-8). */
-    int mode)			/* Permission setting. */
+static int NativeAccess(CONST TCHAR *nativePath, /* Path of file to access (UTF-8). */
+                        int mode)                /* Permission setting. */
 {
     DWORD attr;
 
     attr = (*tclWinProcs->getFileAttributesProc)(nativePath);
 
     if (attr == 0xffffffff) {
-	/*
+        /*
 	 * File doesn't exist.
 	 */
 
-	TclWinConvertError(GetLastError());
-	return -1;
+        TclWinConvertError(GetLastError());
+        return -1;
     }
 
     if ((mode & W_OK) && (attr & FILE_ATTRIBUTE_READONLY)) {
-	/*
+        /*
 	 * File is not writable.
 	 */
 
-	Tcl_SetErrno(EACCES);
-	return -1;
+        Tcl_SetErrno(EACCES);
+        return -1;
     }
 
     if (mode & X_OK) {
-	if (attr & FILE_ATTRIBUTE_DIRECTORY) {
-	    /*
+        if (attr & FILE_ATTRIBUTE_DIRECTORY) {
+            /*
 	     * Directories are always executable.
 	     */
 
-	    return 0;
-	}
-	if (NativeIsExec(nativePath)) {
-	    return 0;
-	}
-	Tcl_SetErrno(EACCES);
-	return -1;
+            return 0;
+        }
+        if (NativeIsExec(nativePath)) {
+            return 0;
+        }
+        Tcl_SetErrno(EACCES);
+        return -1;
     }
 
     return 0;
@@ -1297,51 +1241,48 @@ NativeAccess(
  *
  *----------------------------------------------------------------------
  */
-static int
-NativeIsExec(CONST TCHAR * nativePath)
+static int NativeIsExec(CONST TCHAR *nativePath)
 {
     if (tclWinProcs->useWide) {
-	CONST WCHAR *path;
-	int len;
+        CONST WCHAR *path;
+        int len;
 
-	path = (CONST WCHAR*)nativePath;
-	len = wcslen(path);
+        path = (CONST WCHAR *)nativePath;
+        len = wcslen(path);
 
-	if (len < 5) {
-	    return 0;
-	}
+        if (len < 5) {
+            return 0;
+        }
 
-	if (path[len-4] != L'.') {
-	    return 0;
-	}
+        if (path[len - 4] != L'.') {
+            return 0;
+        }
 
-	if ((memcmp((char*)(path+len-3),L"exe",3*sizeof(WCHAR)) == 0)
-	    || (memcmp((char*)(path+len-3),L"com",3*sizeof(WCHAR)) == 0)
-	    || (memcmp((char*)(path+len-3),L"bat",3*sizeof(WCHAR)) == 0)) {
-	    return 1;
-	}
+        if ((memcmp((char *)(path + len - 3), L"exe", 3 * sizeof(WCHAR)) == 0) ||
+            (memcmp((char *)(path + len - 3), L"com", 3 * sizeof(WCHAR)) == 0) ||
+            (memcmp((char *)(path + len - 3), L"bat", 3 * sizeof(WCHAR)) == 0)) {
+            return 1;
+        }
     } else {
-	CONST char *p;
+        CONST char *p;
 
-	/* We are only looking for pure ascii */
+        /* We are only looking for pure ascii */
 
-	p = strrchr((CONST char*)nativePath, '.');
-	if (p != NULL) {
-	    p++;
-	    /*
+        p = strrchr((CONST char *)nativePath, '.');
+        if (p != NULL) {
+            p++;
+            /*
 	     * Note: in the old code, stat considered '.pif' files as
 	     * executable, whereas access did not.
 	     */
-	    if ((stricmp(p, "exe") == 0)
-		    || (stricmp(p, "com") == 0)
-		    || (stricmp(p, "bat") == 0)) {
-		/*
+            if ((stricmp(p, "exe") == 0) || (stricmp(p, "com") == 0) || (stricmp(p, "bat") == 0)) {
+                /*
 		 * File that ends with .exe, .com, or .bat is executable.
 		 */
 
-		return 1;
-	    }
-	}
+                return 1;
+            }
+        }
     }
     return 0;
 }
@@ -1362,33 +1303,31 @@ NativeIsExec(CONST TCHAR * nativePath)
  *----------------------------------------------------------------------
  */
 
-int
-TclpObjChdir(Tcl_Obj * pathPtr)
+int TclpObjChdir(Tcl_Obj *pathPtr)
 {
     int result;
     CONST TCHAR *nativePath;
 #ifdef __CYGWIN__
-    extern int cygwin_conv_to_posix_path
-	_ANSI_ARGS_((CONST char *, char *));
-    char posixPath[MAX_PATH+1];
+    extern int cygwin_conv_to_posix_path _ANSI_ARGS_((CONST char *, char *));
+    char posixPath[MAX_PATH + 1];
     CONST char *path;
     Tcl_DString ds;
 #endif /* __CYGWIN__ */
 
-    nativePath = (CONST TCHAR *) Tcl_FSGetNativePath(pathPtr);
+    nativePath = (CONST TCHAR *)Tcl_FSGetNativePath(pathPtr);
 #ifdef __CYGWIN__
     /* Cygwin chdir only groks POSIX path. */
     path = Tcl_WinTCharToUtf(nativePath, -1, &ds);
     cygwin_conv_to_posix_path(path, posixPath);
     result = (chdir(posixPath) == 0 ? 1 : 0);
     Tcl_DStringFree(&ds);
-#else /* __CYGWIN__ */
+#else  /* __CYGWIN__ */
     result = (*tclWinProcs->setCurrentDirectoryProc)(nativePath);
 #endif /* __CYGWIN__ */
 
     if (result == 0) {
-	TclWinConvertError(GetLastError());
-	return -1;
+        TclWinConvertError(GetLastError());
+        return -1;
     }
     return 0;
 }
@@ -1414,8 +1353,7 @@ TclpObjChdir(Tcl_Obj * pathPtr)
  *---------------------------------------------------------------------------
  */
 
-char *
-TclpReadlink(CONST char * path, Tcl_DString * linkPtr)
+char *TclpReadlink(CONST char *path, Tcl_DString *linkPtr)
 {
     char link[MAXPATHLEN];
     int length;
@@ -1423,11 +1361,11 @@ TclpReadlink(CONST char * path, Tcl_DString * linkPtr)
     Tcl_DString ds;
 
     native = Tcl_UtfToExternalDString(NULL, path, -1, &ds);
-    length = readlink(native, link, sizeof(link));     /* INTL: Native. */
+    length = readlink(native, link, sizeof(link)); /* INTL: Native. */
     Tcl_DStringFree(&ds);
 
     if (length < 0) {
-	return NULL;
+        return NULL;
     }
 
     Tcl_ExternalToUtfDString(NULL, link, length, linkPtr);
@@ -1456,20 +1394,19 @@ TclpReadlink(CONST char * path, Tcl_DString * linkPtr)
  *----------------------------------------------------------------------
  */
 
-CONST char *
-TclpGetCwd(Tcl_Interp * interp, Tcl_DString * bufferPtr)
+CONST char *TclpGetCwd(Tcl_Interp *interp, Tcl_DString *bufferPtr)
 {
     WCHAR buffer[MAX_PATH];
     char *p;
 
     if ((*tclWinProcs->getCurrentDirectoryProc)(MAX_PATH, buffer) == 0) {
-	TclWinConvertError(GetLastError());
-	if (interp != NULL) {
-	    Tcl_AppendResult(interp,
-		    "error getting working directory name: ",
-		    Tcl_PosixError(interp), (char *) NULL);
-	}
-	return NULL;
+        TclWinConvertError(GetLastError());
+        if (interp != NULL) {
+            Tcl_AppendResult(interp,
+                             "error getting working directory name: ", Tcl_PosixError(interp),
+                             (char *)NULL);
+        }
+        return NULL;
     }
 
     /*
@@ -1477,23 +1414,23 @@ TclpGetCwd(Tcl_Interp * interp, Tcl_DString * bufferPtr)
      */
 
     if (tclWinProcs->useWide) {
-	WCHAR *native;
+        WCHAR *native;
 
-	native = (WCHAR *) buffer;
-	if ((native[0] != '\0') && (native[1] == ':')
-		&& (native[2] == '\\') && (native[3] == '\\')) {
-	    native += 2;
-	}
-	Tcl_WinTCharToUtf((TCHAR *) native, -1, bufferPtr);
+        native = (WCHAR *)buffer;
+        if ((native[0] != '\0') && (native[1] == ':') && (native[2] == '\\') &&
+            (native[3] == '\\')) {
+            native += 2;
+        }
+        Tcl_WinTCharToUtf((TCHAR *)native, -1, bufferPtr);
     } else {
-	char *native;
+        char *native;
 
-	native = (char *) buffer;
-	if ((native[0] != '\0') && (native[1] == ':')
-		&& (native[2] == '\\') && (native[3] == '\\')) {
-	    native += 2;
-	}
-	Tcl_WinTCharToUtf((TCHAR *) native, -1, bufferPtr);
+        native = (char *)buffer;
+        if ((native[0] != '\0') && (native[1] == ':') && (native[2] == '\\') &&
+            (native[3] == '\\')) {
+            native += 2;
+        }
+        Tcl_WinTCharToUtf((TCHAR *)native, -1, bufferPtr);
     }
 
     /*
@@ -1501,15 +1438,14 @@ TclpGetCwd(Tcl_Interp * interp, Tcl_DString * bufferPtr)
      */
 
     for (p = Tcl_DStringValue(bufferPtr); *p != '\0'; p++) {
-	if (*p == '\\') {
-	    *p = '/';
-	}
+        if (*p == '\\') {
+            *p = '/';
+        }
     }
     return Tcl_DStringValue(bufferPtr);
 }
 
-int
-TclpObjStat(Tcl_Obj * pathPtr, Tcl_StatBuf * statPtr)
+int TclpObjStat(Tcl_Obj *pathPtr, Tcl_StatBuf *statPtr)
 {
 #ifdef OLD_API
     Tcl_Obj *transPtr;
@@ -1520,11 +1456,11 @@ TclpObjStat(Tcl_Obj * pathPtr, Tcl_StatBuf * statPtr)
 
     transPtr = Tcl_FSGetTranslatedPath(NULL, pathPtr);
     if (transPtr == NULL || (strpbrk(Tcl_GetString(transPtr), "?*") != NULL)) {
-	if (transPtr != NULL) {
-	    Tcl_DecrRefCount(transPtr);
-	}
-	Tcl_SetErrno(ENOENT);
-	return -1;
+        if (transPtr != NULL) {
+            Tcl_DecrRefCount(transPtr);
+        }
+        Tcl_SetErrno(ENOENT);
+        return -1;
     }
     Tcl_DecrRefCount(transPtr);
 #endif
@@ -1535,9 +1471,9 @@ TclpObjStat(Tcl_Obj * pathPtr, Tcl_StatBuf * statPtr)
      * dirty, i.e. have been written to since the last flush here.
      */
 
-    TclWinFlushDirtyChannels ();
+    TclWinFlushDirtyChannels();
 
-    return NativeStat((CONST TCHAR*) Tcl_FSGetNativePath(pathPtr), statPtr, 0);
+    return NativeStat((CONST TCHAR *)Tcl_FSGetNativePath(pathPtr), statPtr, 0);
 }
 
 /*
@@ -1563,8 +1499,7 @@ TclpObjStat(Tcl_Obj * pathPtr, Tcl_StatBuf * statPtr)
  *----------------------------------------------------------------------
  */
 
-static int
-NativeStat(CONST TCHAR * nativePath, Tcl_StatBuf * statPtr, int checkLinks)
+static int NativeStat(CONST TCHAR *nativePath, Tcl_StatBuf *statPtr, int checkLinks)
 {
     Tcl_DString ds;
     DWORD attr;
@@ -1579,64 +1514,61 @@ NativeStat(CONST TCHAR * nativePath, Tcl_StatBuf * statPtr, int checkLinks)
          * We don't have the faster attributes proc, so we're
          * probably running on Win95
          */
-	WIN32_FIND_DATAT data;
-	HANDLE handle;
+        WIN32_FIND_DATAT data;
+        HANDLE handle;
 
-	handle = (*tclWinProcs->findFirstFileProc)(nativePath, &data);
-	if (handle == INVALID_HANDLE_VALUE) {
-	    /*
+        handle = (*tclWinProcs->findFirstFileProc)(nativePath, &data);
+        if (handle == INVALID_HANDLE_VALUE) {
+            /*
 	     * FindFirstFile() doesn't work on root directories, so call
 	     * GetFileAttributes() to see if the specified file exists.
 	     */
 
-	    attr = (*tclWinProcs->getFileAttributesProc)(nativePath);
-	    if (attr == 0xffffffff) {
-		Tcl_SetErrno(ENOENT);
-		return -1;
-	    }
+            attr = (*tclWinProcs->getFileAttributesProc)(nativePath);
+            if (attr == 0xffffffff) {
+                Tcl_SetErrno(ENOENT);
+                return -1;
+            }
 
-	    /*
+            /*
 	     * Make up some fake information for this file.  It has the
 	     * correct file attributes and a time of 0.
 	     */
 
-	    memset(&data, 0, sizeof(data));
-	    data.a.dwFileAttributes = attr;
-	} else {
-	    FindClose(handle);
-	}
+            memset(&data, 0, sizeof(data));
+            data.a.dwFileAttributes = attr;
+        } else {
+            FindClose(handle);
+        }
 
+        (*tclWinProcs->getFullPathNameProc)(nativePath, MAX_PATH, nativeFullPath, &nativePart);
 
-	(*tclWinProcs->getFullPathNameProc)(nativePath, MAX_PATH, nativeFullPath,
-		&nativePart);
+        fullPath = Tcl_WinTCharToUtf((TCHAR *)nativeFullPath, -1, &ds);
 
-	fullPath = Tcl_WinTCharToUtf((TCHAR *) nativeFullPath, -1, &ds);
+        dev = -1;
+        if ((fullPath[0] == '\\') && (fullPath[1] == '\\')) {
+            CONST char *p;
+            DWORD dw;
+            CONST TCHAR *nativeVol;
+            Tcl_DString volString;
 
-	dev = -1;
-	if ((fullPath[0] == '\\') && (fullPath[1] == '\\')) {
-	    CONST char *p;
-	    DWORD dw;
-	    CONST TCHAR *nativeVol;
-	    Tcl_DString volString;
-
-	    p = strchr(fullPath + 2, '\\');
-	    p = strchr(p + 1, '\\');
-	    if (p == NULL) {
-		/*
+            p = strchr(fullPath + 2, '\\');
+            p = strchr(p + 1, '\\');
+            if (p == NULL) {
+                /*
 		 * Add terminating backslash to fullpath or
 		 * GetVolumeInformation() won't work.
 		 */
 
-		fullPath = Tcl_DStringAppend(&ds, "\\", 1);
-		p = fullPath + Tcl_DStringLength(&ds);
-	    } else {
-		p++;
-	    }
-	    nativeVol = Tcl_WinUtfToTChar(fullPath, p - fullPath, &volString);
-	    dw = (DWORD) -1;
-	    (*tclWinProcs->getVolumeInformationProc)(nativeVol, NULL, 0, &dw,
-		    NULL, NULL, NULL, 0);
-	    /*
+                fullPath = Tcl_DStringAppend(&ds, "\\", 1);
+                p = fullPath + Tcl_DStringLength(&ds);
+            } else {
+                p++;
+            }
+            nativeVol = Tcl_WinUtfToTChar(fullPath, p - fullPath, &volString);
+            dw = (DWORD)-1;
+            (*tclWinProcs->getVolumeInformationProc)(nativeVol, NULL, 0, &dw, NULL, NULL, NULL, 0);
+            /*
 	     * GetFullPathName() turns special devices like "NUL" into
 	     * "\\.\NUL", but GetVolumeInformation() returns failure for
 	     * "\\.\NUL".  This will cause "NUL" to get a drive number of
@@ -1644,60 +1576,56 @@ NativeStat(CONST TCHAR * nativePath, Tcl_StatBuf * statPtr, int checkLinks)
 	     * special devices don't live on any drive.
 	     */
 
-	    dev = dw;
-	    Tcl_DStringFree(&volString);
-	} else if ((fullPath[0] != '\0') && (fullPath[1] == ':')) {
-	    dev = Tcl_UniCharToLower(fullPath[0]) - 'a';
-	}
-	Tcl_DStringFree(&ds);
+            dev = dw;
+            Tcl_DStringFree(&volString);
+        } else if ((fullPath[0] != '\0') && (fullPath[1] == ':')) {
+            dev = Tcl_UniCharToLower(fullPath[0]) - 'a';
+        }
+        Tcl_DStringFree(&ds);
 
-	attr = data.a.dwFileAttributes;
+        attr = data.a.dwFileAttributes;
 
-	statPtr->st_size  = ((Tcl_WideInt)data.a.nFileSizeLow) |
-		(((Tcl_WideInt)data.a.nFileSizeHigh) << 32);
-	statPtr->st_atime = ToCTime(data.a.ftLastAccessTime);
-	statPtr->st_mtime = ToCTime(data.a.ftLastWriteTime);
-	statPtr->st_ctime = ToCTime(data.a.ftCreationTime);
+        statPtr->st_size =
+            ((Tcl_WideInt)data.a.nFileSizeLow) | (((Tcl_WideInt)data.a.nFileSizeHigh) << 32);
+        statPtr->st_atime = ToCTime(data.a.ftLastAccessTime);
+        statPtr->st_mtime = ToCTime(data.a.ftLastWriteTime);
+        statPtr->st_ctime = ToCTime(data.a.ftCreationTime);
     } else {
-	WIN32_FILE_ATTRIBUTE_DATA data;
-	if((*tclWinProcs->getFileAttributesExProc)(nativePath,
-						   GetFileExInfoStandard,
-						   &data) != TRUE) {
-	    Tcl_SetErrno(ENOENT);
-	    return -1;
-	}
+        WIN32_FILE_ATTRIBUTE_DATA data;
+        if ((*tclWinProcs->getFileAttributesExProc)(nativePath, GetFileExInfoStandard, &data) !=
+            TRUE) {
+            Tcl_SetErrno(ENOENT);
+            return -1;
+        }
 
+        (*tclWinProcs->getFullPathNameProc)(nativePath, MAX_PATH, nativeFullPath, &nativePart);
 
-	(*tclWinProcs->getFullPathNameProc)(nativePath, MAX_PATH,
-					    nativeFullPath, &nativePart);
+        fullPath = Tcl_WinTCharToUtf((TCHAR *)nativeFullPath, -1, &ds);
 
-	fullPath = Tcl_WinTCharToUtf((TCHAR *) nativeFullPath, -1, &ds);
+        dev = -1;
+        if ((fullPath[0] == '\\') && (fullPath[1] == '\\')) {
+            CONST char *p;
+            DWORD dw;
+            CONST TCHAR *nativeVol;
+            Tcl_DString volString;
 
-	dev = -1;
-	if ((fullPath[0] == '\\') && (fullPath[1] == '\\')) {
-	    CONST char *p;
-	    DWORD dw;
-	    CONST TCHAR *nativeVol;
-	    Tcl_DString volString;
-
-	    p = strchr(fullPath + 2, '\\');
-	    p = strchr(p + 1, '\\');
-	    if (p == NULL) {
-		/*
+            p = strchr(fullPath + 2, '\\');
+            p = strchr(p + 1, '\\');
+            if (p == NULL) {
+                /*
 		 * Add terminating backslash to fullpath or
 		 * GetVolumeInformation() won't work.
 		 */
 
-		fullPath = Tcl_DStringAppend(&ds, "\\", 1);
-		p = fullPath + Tcl_DStringLength(&ds);
-	    } else {
-		p++;
-	    }
-	    nativeVol = Tcl_WinUtfToTChar(fullPath, p - fullPath, &volString);
-	    dw = (DWORD) -1;
-	    (*tclWinProcs->getVolumeInformationProc)(nativeVol, NULL, 0, &dw,
-		    NULL, NULL, NULL, 0);
-	    /*
+                fullPath = Tcl_DStringAppend(&ds, "\\", 1);
+                p = fullPath + Tcl_DStringLength(&ds);
+            } else {
+                p++;
+            }
+            nativeVol = Tcl_WinUtfToTChar(fullPath, p - fullPath, &volString);
+            dw = (DWORD)-1;
+            (*tclWinProcs->getVolumeInformationProc)(nativeVol, NULL, 0, &dw, NULL, NULL, NULL, 0);
+            /*
 	     * GetFullPathName() turns special devices like "NUL" into
 	     * "\\.\NUL", but GetVolumeInformation() returns failure for
 	     * "\\.\NUL".  This will cause "NUL" to get a drive number of
@@ -1705,31 +1633,31 @@ NativeStat(CONST TCHAR * nativePath, Tcl_StatBuf * statPtr, int checkLinks)
 	     * special devices don't live on any drive.
 	     */
 
-	    dev = dw;
-	    Tcl_DStringFree(&volString);
-	} else if ((fullPath[0] != '\0') && (fullPath[1] == ':')) {
-	    dev = Tcl_UniCharToLower(fullPath[0]) - 'a';
-	}
-	Tcl_DStringFree(&ds);
+            dev = dw;
+            Tcl_DStringFree(&volString);
+        } else if ((fullPath[0] != '\0') && (fullPath[1] == ':')) {
+            dev = Tcl_UniCharToLower(fullPath[0]) - 'a';
+        }
+        Tcl_DStringFree(&ds);
 
-	attr = data.dwFileAttributes;
+        attr = data.dwFileAttributes;
 
-	statPtr->st_size  = ((Tcl_WideInt)data.nFileSizeLow) |
-		(((Tcl_WideInt)data.nFileSizeHigh) << 32);
-	statPtr->st_atime = ToCTime(data.ftLastAccessTime);
-	statPtr->st_mtime = ToCTime(data.ftLastWriteTime);
-	statPtr->st_ctime = ToCTime(data.ftCreationTime);
+        statPtr->st_size =
+            ((Tcl_WideInt)data.nFileSizeLow) | (((Tcl_WideInt)data.nFileSizeHigh) << 32);
+        statPtr->st_atime = ToCTime(data.ftLastAccessTime);
+        statPtr->st_mtime = ToCTime(data.ftLastWriteTime);
+        statPtr->st_ctime = ToCTime(data.ftCreationTime);
     }
 
     mode = NativeStatMode(attr, checkLinks, NativeIsExec(nativePath));
 
-    statPtr->st_dev	= (dev_t) dev;
-    statPtr->st_ino	= 0;
-    statPtr->st_mode	= mode;
-    statPtr->st_nlink	= 1;
-    statPtr->st_uid	= 0;
-    statPtr->st_gid	= 0;
-    statPtr->st_rdev	= (dev_t) dev;
+    statPtr->st_dev = (dev_t)dev;
+    statPtr->st_ino = 0;
+    statPtr->st_mode = mode;
+    statPtr->st_nlink = 1;
+    statPtr->st_uid = 0;
+    statPtr->st_gid = 0;
+    statPtr->st_rdev = (dev_t)dev;
     return 0;
 }
 
@@ -1742,19 +1670,18 @@ NativeStat(CONST TCHAR * nativePath, Tcl_StatBuf * statPtr, int checkLinks)
  *
  *----------------------------------------------------------------------
  */
-static unsigned short
-NativeStatMode(DWORD attr, int checkLinks, int isExec)
+static unsigned short NativeStatMode(DWORD attr, int checkLinks, int isExec)
 {
     int mode;
     if (checkLinks && (attr & FILE_ATTRIBUTE_REPARSE_POINT)) {
-	/* It is a link */
-	mode = S_IFLNK;
+        /* It is a link */
+        mode = S_IFLNK;
     } else {
-	mode  = (attr & FILE_ATTRIBUTE_DIRECTORY) ? S_IFDIR | S_IEXEC : S_IFREG;
+        mode = (attr & FILE_ATTRIBUTE_DIRECTORY) ? S_IFDIR | S_IEXEC : S_IFREG;
     }
     mode |= (attr & FILE_ATTRIBUTE_READONLY) ? S_IREAD : S_IREAD | S_IWRITE;
     if (isExec) {
-	mode |= S_IEXEC;
+        mode |= S_IEXEC;
     }
 
     /*
@@ -1767,19 +1694,17 @@ NativeStatMode(DWORD attr, int checkLinks, int isExec)
     return (unsigned short)mode;
 }
 
-static time_t
-ToCTime(
-    FILETIME fileTime)		/* UTC Time to convert to local time_t. */
+static time_t ToCTime(FILETIME fileTime) /* UTC Time to convert to local time_t. */
 {
     FILETIME localFileTime;
     SYSTEMTIME systemTime;
     struct tm tm;
 
     if (FileTimeToLocalFileTime(&fileTime, &localFileTime) == 0) {
-	return 0;
+        return 0;
     }
     if (FileTimeToSystemTime(&localFileTime, &systemTime) == 0) {
-	return 0;
+        return 0;
     }
     tm.tm_sec = systemTime.wSecond;
     tm.tm_min = systemTime.wMinute;
@@ -1816,7 +1741,6 @@ ToCTime(
     }
 
 #endif
-
 
 #if 0
 /*
@@ -1895,28 +1819,25 @@ TclWinResolveShortcut(Tcl_DString * bufferPtr)
 }
 #endif
 
-Tcl_Obj*
-TclpObjGetCwd(Tcl_Interp * interp)
+Tcl_Obj *TclpObjGetCwd(Tcl_Interp *interp)
 {
     Tcl_DString ds;
     if (TclpGetCwd(interp, &ds) != NULL) {
-	Tcl_Obj *cwdPtr = Tcl_NewStringObj(Tcl_DStringValue(&ds), -1);
-	Tcl_IncrRefCount(cwdPtr);
-	Tcl_DStringFree(&ds);
-	return cwdPtr;
+        Tcl_Obj *cwdPtr = Tcl_NewStringObj(Tcl_DStringValue(&ds), -1);
+        Tcl_IncrRefCount(cwdPtr);
+        Tcl_DStringFree(&ds);
+        return cwdPtr;
     } else {
-	return NULL;
+        return NULL;
     }
 }
 
-int
-TclpObjAccess(Tcl_Obj * pathPtr, int mode)
+int TclpObjAccess(Tcl_Obj *pathPtr, int mode)
 {
-    return NativeAccess((CONST TCHAR*) Tcl_FSGetNativePath(pathPtr), mode);
+    return NativeAccess((CONST TCHAR *)Tcl_FSGetNativePath(pathPtr), mode);
 }
 
-int
-TclpObjLstat(Tcl_Obj * pathPtr, Tcl_StatBuf * statPtr)
+int TclpObjLstat(Tcl_Obj *pathPtr, Tcl_StatBuf *statPtr)
 {
     /*
      * Ensure correct file sizes by forcing the OS to write any
@@ -1924,40 +1845,38 @@ TclpObjLstat(Tcl_Obj * pathPtr, Tcl_StatBuf * statPtr)
      * dirty, i.e. have been written to since the last flush here.
      */
 
-    TclWinFlushDirtyChannels ();
+    TclWinFlushDirtyChannels();
 
-    return NativeStat((CONST TCHAR*) Tcl_FSGetNativePath(pathPtr), statPtr, 1);
+    return NativeStat((CONST TCHAR *)Tcl_FSGetNativePath(pathPtr), statPtr, 1);
 }
 
 #ifdef S_IFLNK
 
-Tcl_Obj*
-TclpObjLink(Tcl_Obj * pathPtr, Tcl_Obj * toPtr, int linkAction)
+Tcl_Obj *TclpObjLink(Tcl_Obj *pathPtr, Tcl_Obj *toPtr, int linkAction)
 {
     if (toPtr != NULL) {
-	int res;
-	TCHAR* LinkTarget = (TCHAR*)Tcl_FSGetNativePath(toPtr);
-	TCHAR* LinkSource = (TCHAR*)Tcl_FSGetNativePath(pathPtr);
-	if (LinkSource == NULL || LinkTarget == NULL) {
-	    return NULL;
-	}
-	res = WinLink(LinkSource, LinkTarget, linkAction);
-	if (res == 0) {
-	    return toPtr;
-	} else {
-	    return NULL;
-	}
+        int res;
+        TCHAR *LinkTarget = (TCHAR *)Tcl_FSGetNativePath(toPtr);
+        TCHAR *LinkSource = (TCHAR *)Tcl_FSGetNativePath(pathPtr);
+        if (LinkSource == NULL || LinkTarget == NULL) {
+            return NULL;
+        }
+        res = WinLink(LinkSource, LinkTarget, linkAction);
+        if (res == 0) {
+            return toPtr;
+        } else {
+            return NULL;
+        }
     } else {
-	TCHAR* LinkSource = (TCHAR*)Tcl_FSGetNativePath(pathPtr);
-	if (LinkSource == NULL) {
-	    return NULL;
-	}
-	return WinReadLink(LinkSource);
+        TCHAR *LinkSource = (TCHAR *)Tcl_FSGetNativePath(pathPtr);
+        if (LinkSource == NULL) {
+            return NULL;
+        }
+        return WinReadLink(LinkSource);
     }
 }
 
 #endif
-
 
 /*
  *---------------------------------------------------------------------------
@@ -1976,48 +1895,47 @@ TclpObjLink(Tcl_Obj * pathPtr, Tcl_Obj * toPtr, int linkAction)
  *
  *---------------------------------------------------------------------------
  */
-Tcl_Obj*
-TclpFilesystemPathType(Tcl_Obj* pathObjPtr)
+Tcl_Obj *TclpFilesystemPathType(Tcl_Obj *pathObjPtr)
 {
 #define VOL_BUF_SIZE 32
     int found;
     char volType[VOL_BUF_SIZE];
-    char* firstSeparator;
+    char *firstSeparator;
     CONST char *path;
 
     Tcl_Obj *normPath = Tcl_FSGetNormalizedPath(NULL, pathObjPtr);
-    if (normPath == NULL) return NULL;
+    if (normPath == NULL)
+        return NULL;
     path = Tcl_GetString(normPath);
-    if (path == NULL) return NULL;
+    if (path == NULL)
+        return NULL;
 
     firstSeparator = strchr(path, '/');
     if (firstSeparator == NULL) {
-	found = tclWinProcs->getVolumeInformationProc(
-		Tcl_FSGetNativePath(pathObjPtr), NULL, 0, NULL, NULL,
-		NULL, (WCHAR *)volType, VOL_BUF_SIZE);
+        found =
+            tclWinProcs->getVolumeInformationProc(Tcl_FSGetNativePath(pathObjPtr), NULL, 0, NULL,
+                                                  NULL, NULL, (WCHAR *)volType, VOL_BUF_SIZE);
     } else {
-	Tcl_Obj *driveName = Tcl_NewStringObj(path, firstSeparator - path+1);
-	Tcl_IncrRefCount(driveName);
-	found = tclWinProcs->getVolumeInformationProc(
-		Tcl_FSGetNativePath(driveName), NULL, 0, NULL, NULL,
-		NULL, (WCHAR *)volType, VOL_BUF_SIZE);
-	Tcl_DecrRefCount(driveName);
+        Tcl_Obj *driveName = Tcl_NewStringObj(path, firstSeparator - path + 1);
+        Tcl_IncrRefCount(driveName);
+        found = tclWinProcs->getVolumeInformationProc(Tcl_FSGetNativePath(driveName), NULL, 0, NULL,
+                                                      NULL, NULL, (WCHAR *)volType, VOL_BUF_SIZE);
+        Tcl_DecrRefCount(driveName);
     }
 
     if (found == 0) {
-	return NULL;
+        return NULL;
     } else {
-	Tcl_DString ds;
-	Tcl_Obj *objPtr;
+        Tcl_DString ds;
+        Tcl_Obj *objPtr;
 
-	Tcl_WinTCharToUtf(volType, -1, &ds);
-	objPtr = Tcl_NewStringObj(Tcl_DStringValue(&ds),Tcl_DStringLength(&ds));
-	Tcl_DStringFree(&ds);
-	return objPtr;
+        Tcl_WinTCharToUtf(volType, -1, &ds);
+        objPtr = Tcl_NewStringObj(Tcl_DStringValue(&ds), Tcl_DStringLength(&ds));
+        Tcl_DStringFree(&ds);
+        return objPtr;
     }
 #undef VOL_BUF_SIZE
 }
-
 
 /*
  *---------------------------------------------------------------------------
@@ -2040,8 +1958,7 @@ TclpFilesystemPathType(Tcl_Obj* pathObjPtr)
  *---------------------------------------------------------------------------
  */
 
-int
-TclpObjNormalizePath(Tcl_Interp * interp, Tcl_Obj * pathPtr, int nextCheckpoint)
+int TclpObjNormalizePath(Tcl_Interp *interp, Tcl_Obj *pathPtr, int nextCheckpoint)
 {
     char *lastValidPathEnd = NULL;
     /* This will hold the normalized string */
@@ -2053,113 +1970,111 @@ TclpObjNormalizePath(Tcl_Interp * interp, Tcl_Obj * pathPtr, int nextCheckpoint)
     path = Tcl_GetString(pathPtr);
 
     if (TclWinGetPlatformId() == VER_PLATFORM_WIN32_WINDOWS) {
-	/*
+        /*
 	 * We're on Win95, 98 or ME.  There are two assumptions
 	 * in this block of code.  First that the native (NULL)
 	 * encoding is basically ascii, and second that symbolic
 	 * links are not possible.  Both of these assumptions
 	 * appear to be true of these operating systems.
 	 */
-	int isDrive = 1;
-	Tcl_DString ds;
+        int isDrive = 1;
+        Tcl_DString ds;
 
-	currentPathEndPosition = path + nextCheckpoint;
+        currentPathEndPosition = path + nextCheckpoint;
         if (*currentPathEndPosition == '/') {
-	    currentPathEndPosition++;
+            currentPathEndPosition++;
         }
-	while (1) {
-	    char cur = *currentPathEndPosition;
-	    if ((cur == '/' || cur == 0) && (path != currentPathEndPosition)) {
-		/* Reached directory separator, or end of string */
-		CONST char *nativePath = Tcl_UtfToExternalDString(NULL, path,
-			    currentPathEndPosition - path, &ds);
+        while (1) {
+            char cur = *currentPathEndPosition;
+            if ((cur == '/' || cur == 0) && (path != currentPathEndPosition)) {
+                /* Reached directory separator, or end of string */
+                CONST char *nativePath =
+                    Tcl_UtfToExternalDString(NULL, path, currentPathEndPosition - path, &ds);
 
-		/*
+                /*
 		 * Now we convert the tail of the current path to its
 		 * 'long form', and append it to 'dsNorm' which holds
 		 * the current normalized path, if the file exists.
 		 */
-		if (isDrive) {
-		    if (GetFileAttributesA(nativePath)
-			== 0xffffffff) {
-			/* File doesn't exist */
-			Tcl_DStringFree(&ds);
-			break;
-		    }
-		    if (nativePath[0] >= 'a') {
-			((char*)nativePath)[0] -= ('a' - 'A');
-		    }
-		    Tcl_DStringAppend(&dsNorm,nativePath,Tcl_DStringLength(&ds));
-		} else {
-		    WIN32_FIND_DATA fData;
-		    HANDLE handle;
+                if (isDrive) {
+                    if (GetFileAttributesA(nativePath) == 0xffffffff) {
+                        /* File doesn't exist */
+                        Tcl_DStringFree(&ds);
+                        break;
+                    }
+                    if (nativePath[0] >= 'a') {
+                        ((char *)nativePath)[0] -= ('a' - 'A');
+                    }
+                    Tcl_DStringAppend(&dsNorm, nativePath, Tcl_DStringLength(&ds));
+                } else {
+                    WIN32_FIND_DATA fData;
+                    HANDLE handle;
 
-		    handle = FindFirstFileA(nativePath, &fData);
-		    if (handle == INVALID_HANDLE_VALUE) {
-			if (GetFileAttributesA(nativePath)
-			    == 0xffffffff) {
-			    /* File doesn't exist */
-			    Tcl_DStringFree(&ds);
-			    break;
-			}
-			/* This is usually the '/' in 'c:/' at end of string */
-			Tcl_DStringAppend(&dsNorm,"/", 1);
-		    } else {
-			char *nativeName;
-			if (fData.cFileName[0] != '\0') {
-			    nativeName = fData.cFileName;
-			} else {
-			    nativeName = fData.cAlternateFileName;
-			}
-			FindClose(handle);
-			Tcl_DStringAppend(&dsNorm,"/", 1);
-			Tcl_DStringAppend(&dsNorm,nativeName,-1);
-		    }
-		}
-		Tcl_DStringFree(&ds);
-		lastValidPathEnd = currentPathEndPosition;
-		if (cur == 0) {
-		    break;
-		}
-		/*
+                    handle = FindFirstFileA(nativePath, &fData);
+                    if (handle == INVALID_HANDLE_VALUE) {
+                        if (GetFileAttributesA(nativePath) == 0xffffffff) {
+                            /* File doesn't exist */
+                            Tcl_DStringFree(&ds);
+                            break;
+                        }
+                        /* This is usually the '/' in 'c:/' at end of string */
+                        Tcl_DStringAppend(&dsNorm, "/", 1);
+                    } else {
+                        char *nativeName;
+                        if (fData.cFileName[0] != '\0') {
+                            nativeName = fData.cFileName;
+                        } else {
+                            nativeName = fData.cAlternateFileName;
+                        }
+                        FindClose(handle);
+                        Tcl_DStringAppend(&dsNorm, "/", 1);
+                        Tcl_DStringAppend(&dsNorm, nativeName, -1);
+                    }
+                }
+                Tcl_DStringFree(&ds);
+                lastValidPathEnd = currentPathEndPosition;
+                if (cur == 0) {
+                    break;
+                }
+                /*
 		 * If we get here, we've got past one directory
 		 * delimiter, so we know it is no longer a drive
 		 */
-		isDrive = 0;
-	    }
-	    currentPathEndPosition++;
-	}
+                isDrive = 0;
+            }
+            currentPathEndPosition++;
+        }
     } else {
-	/* We're on WinNT or 2000 or XP */
-	Tcl_Obj *temp = NULL;
-	int isDrive = 1;
-	Tcl_DString ds;
+        /* We're on WinNT or 2000 or XP */
+        Tcl_Obj *temp = NULL;
+        int isDrive = 1;
+        Tcl_DString ds;
 
-	currentPathEndPosition = path + nextCheckpoint;
-	if (*currentPathEndPosition == '/') {
-	    currentPathEndPosition++;
-	}
-	while (1) {
-	    char cur = *currentPathEndPosition;
-	    if ((cur == '/' || cur == 0) && (path != currentPathEndPosition)) {
-		/* Reached directory separator, or end of string */
-		WIN32_FILE_ATTRIBUTE_DATA data;
-		CONST char *nativePath = Tcl_WinUtfToTChar(path,
-			    currentPathEndPosition - path, &ds);
-		if ((*tclWinProcs->getFileAttributesExProc)(nativePath,
-		    GetFileExInfoStandard, &data) != TRUE) {
-		    /* File doesn't exist */
-		    Tcl_DStringFree(&ds);
-		    break;
-		}
+        currentPathEndPosition = path + nextCheckpoint;
+        if (*currentPathEndPosition == '/') {
+            currentPathEndPosition++;
+        }
+        while (1) {
+            char cur = *currentPathEndPosition;
+            if ((cur == '/' || cur == 0) && (path != currentPathEndPosition)) {
+                /* Reached directory separator, or end of string */
+                WIN32_FILE_ATTRIBUTE_DATA data;
+                CONST char *nativePath =
+                    Tcl_WinUtfToTChar(path, currentPathEndPosition - path, &ds);
+                if ((*tclWinProcs->getFileAttributesExProc)(nativePath, GetFileExInfoStandard,
+                                                            &data) != TRUE) {
+                    /* File doesn't exist */
+                    Tcl_DStringFree(&ds);
+                    break;
+                }
 
-		/*
+                /*
 		 * File 'nativePath' does exist if we get here.  We
 		 * now want to check if it is a symlink and otherwise
 		 * continue with the rest of the path.
 		 */
 
-		/*
+                /*
 		 * Check for symlinks, except at last component
 		 * of path (we don't follow final symlinks). Also
 		 * a drive (C:/) for example, may sometimes have
@@ -2167,111 +2082,107 @@ TclpObjNormalizePath(Tcl_Interp * interp, Tcl_Obj * pathPtr, int nextCheckpoint)
 		 * understand.  We therefore don't perform this
 		 * check for drives.
 		 */
-		if (cur != 0 && !isDrive && (data.dwFileAttributes
-				 & FILE_ATTRIBUTE_REPARSE_POINT)) {
-		    Tcl_Obj *to = WinReadLinkDirectory(nativePath);
-		    if (to != NULL) {
-			/* Read the reparse point ok */
-			/* Tcl_GetStringFromObj(to, &pathLen); */
-			nextCheckpoint = 0; /* pathLen */
-			Tcl_AppendToObj(to, currentPathEndPosition, -1);
-			/* Convert link to forward slashes */
-			for (path = Tcl_GetString(to); *path != 0; path++) {
-			    if (*path == '\\') *path = '/';
-			}
-			path = Tcl_GetString(to);
-			currentPathEndPosition = path + nextCheckpoint;
-			if (temp != NULL) {
-			    Tcl_DecrRefCount(temp);
-			}
-			temp = to;
-			/* Reset variables so we can restart normalization */
-			isDrive = 1;
-			Tcl_DStringFree(&dsNorm);
-			Tcl_DStringInit(&dsNorm);
-			Tcl_DStringFree(&ds);
-			continue;
-		    }
-		}
-		/*
+                if (cur != 0 && !isDrive &&
+                    (data.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT)) {
+                    Tcl_Obj *to = WinReadLinkDirectory(nativePath);
+                    if (to != NULL) {
+                        /* Read the reparse point ok */
+                        /* Tcl_GetStringFromObj(to, &pathLen); */
+                        nextCheckpoint = 0; /* pathLen */
+                        Tcl_AppendToObj(to, currentPathEndPosition, -1);
+                        /* Convert link to forward slashes */
+                        for (path = Tcl_GetString(to); *path != 0; path++) {
+                            if (*path == '\\')
+                                *path = '/';
+                        }
+                        path = Tcl_GetString(to);
+                        currentPathEndPosition = path + nextCheckpoint;
+                        if (temp != NULL) {
+                            Tcl_DecrRefCount(temp);
+                        }
+                        temp = to;
+                        /* Reset variables so we can restart normalization */
+                        isDrive = 1;
+                        Tcl_DStringFree(&dsNorm);
+                        Tcl_DStringInit(&dsNorm);
+                        Tcl_DStringFree(&ds);
+                        continue;
+                    }
+                }
+                /*
 		 * Now we convert the tail of the current path to its
 		 * 'long form', and append it to 'dsNorm' which holds
 		 * the current normalized path
 		 */
-		if (isDrive) {
-		    WCHAR drive = ((WCHAR*)nativePath)[0];
-		    if (drive >= L'a') {
-		        drive -= (L'a' - L'A');
-			((WCHAR*)nativePath)[0] = drive;
-		    }
-		    Tcl_DStringAppend(&dsNorm,nativePath,Tcl_DStringLength(&ds));
-		} else {
-		    WIN32_FIND_DATAW fData;
-		    HANDLE handle;
+                if (isDrive) {
+                    WCHAR drive = ((WCHAR *)nativePath)[0];
+                    if (drive >= L'a') {
+                        drive -= (L'a' - L'A');
+                        ((WCHAR *)nativePath)[0] = drive;
+                    }
+                    Tcl_DStringAppend(&dsNorm, nativePath, Tcl_DStringLength(&ds));
+                } else {
+                    WIN32_FIND_DATAW fData;
+                    HANDLE handle;
 
-		    handle = FindFirstFileW((WCHAR*)nativePath, &fData);
-		    if (handle == INVALID_HANDLE_VALUE) {
-			/* This is usually the '/' in 'c:/' at end of string */
-			Tcl_DStringAppend(&dsNorm,(CONST char*)L"/",
-					  sizeof(WCHAR));
-		    } else {
-			WCHAR *nativeName;
-			if (fData.cFileName[0] != '\0') {
-			    nativeName = fData.cFileName;
-			} else {
-			    nativeName = fData.cAlternateFileName;
-			}
-			FindClose(handle);
-			Tcl_DStringAppend(&dsNorm,(CONST char*)L"/",
-					  sizeof(WCHAR));
-			Tcl_DStringAppend(&dsNorm,(TCHAR*)nativeName,
-					  (int) (wcslen(nativeName)*sizeof(WCHAR)));
-		    }
-		}
-		Tcl_DStringFree(&ds);
-		lastValidPathEnd = currentPathEndPosition;
-		if (cur == 0) {
-		    break;
-		}
-		/*
+                    handle = FindFirstFileW((WCHAR *)nativePath, &fData);
+                    if (handle == INVALID_HANDLE_VALUE) {
+                        /* This is usually the '/' in 'c:/' at end of string */
+                        Tcl_DStringAppend(&dsNorm, (CONST char *)L"/", sizeof(WCHAR));
+                    } else {
+                        WCHAR *nativeName;
+                        if (fData.cFileName[0] != '\0') {
+                            nativeName = fData.cFileName;
+                        } else {
+                            nativeName = fData.cAlternateFileName;
+                        }
+                        FindClose(handle);
+                        Tcl_DStringAppend(&dsNorm, (CONST char *)L"/", sizeof(WCHAR));
+                        Tcl_DStringAppend(&dsNorm, (TCHAR *)nativeName,
+                                          (int)(wcslen(nativeName) * sizeof(WCHAR)));
+                    }
+                }
+                Tcl_DStringFree(&ds);
+                lastValidPathEnd = currentPathEndPosition;
+                if (cur == 0) {
+                    break;
+                }
+                /*
 		 * If we get here, we've got past one directory
 		 * delimiter, so we know it is no longer a drive
 		 */
-		isDrive = 0;
-	    }
-	    currentPathEndPosition++;
-	}
+                isDrive = 0;
+            }
+            currentPathEndPosition++;
+        }
     }
     /* Common code path for all Windows platforms */
     nextCheckpoint = currentPathEndPosition - path;
     if (lastValidPathEnd != NULL) {
-	/*
+        /*
 	 * Concatenate the normalized string in dsNorm with the
 	 * tail of the path which we didn't recognise.  The
 	 * string in dsNorm is in the native encoding, so we
 	 * have to convert it to Utf.
 	 */
-	Tcl_DString dsTemp;
-	Tcl_WinTCharToUtf(Tcl_DStringValue(&dsNorm),
-			  Tcl_DStringLength(&dsNorm), &dsTemp);
-	nextCheckpoint = Tcl_DStringLength(&dsTemp);
-	if (*lastValidPathEnd != 0) {
-	    /* Not the end of the string */
-	    int len;
-	    char *path;
-	    Tcl_Obj *tmpPathPtr;
-	    tmpPathPtr = Tcl_NewStringObj(Tcl_DStringValue(&dsTemp),
-					  nextCheckpoint);
-	    Tcl_AppendToObj(tmpPathPtr, lastValidPathEnd, -1);
-	    path = Tcl_GetStringFromObj(tmpPathPtr, &len);
-	    Tcl_SetStringObj(pathPtr, path, len);
-	    Tcl_DecrRefCount(tmpPathPtr);
-	} else {
-	    /* End of string was reached above */
-	    Tcl_SetStringObj(pathPtr, Tcl_DStringValue(&dsTemp),
-			     nextCheckpoint);
-	}
-	Tcl_DStringFree(&dsTemp);
+        Tcl_DString dsTemp;
+        Tcl_WinTCharToUtf(Tcl_DStringValue(&dsNorm), Tcl_DStringLength(&dsNorm), &dsTemp);
+        nextCheckpoint = Tcl_DStringLength(&dsTemp);
+        if (*lastValidPathEnd != 0) {
+            /* Not the end of the string */
+            int len;
+            char *path;
+            Tcl_Obj *tmpPathPtr;
+            tmpPathPtr = Tcl_NewStringObj(Tcl_DStringValue(&dsTemp), nextCheckpoint);
+            Tcl_AppendToObj(tmpPathPtr, lastValidPathEnd, -1);
+            path = Tcl_GetStringFromObj(tmpPathPtr, &len);
+            Tcl_SetStringObj(pathPtr, path, len);
+            Tcl_DecrRefCount(tmpPathPtr);
+        } else {
+            /* End of string was reached above */
+            Tcl_SetStringObj(pathPtr, Tcl_DStringValue(&dsTemp), nextCheckpoint);
+        }
+        Tcl_DStringFree(&dsTemp);
     }
     Tcl_DStringFree(&dsNorm);
     return nextCheckpoint;
@@ -2292,8 +2203,7 @@ TclpObjNormalizePath(Tcl_Interp * interp, Tcl_Obj * pathPtr, int nextCheckpoint)
  *
  *---------------------------------------------------------------------------
  */
-int
-TclpUtime(Tcl_Obj * pathPtr, struct utimbuf * tval)
+int TclpUtime(Tcl_Obj *pathPtr, struct utimbuf *tval)
 {
     int res;
     /*
@@ -2305,6 +2215,6 @@ TclpUtime(Tcl_Obj * pathPtr, struct utimbuf * tval)
     buf.actime = tval->actime;
     buf.modtime = tval->modtime;
 
-    res = (*tclWinProcs->utimeProc)(Tcl_FSGetNativePath(pathPtr),&buf);
+    res = (*tclWinProcs->utimeProc)(Tcl_FSGetNativePath(pathPtr), &buf);
     return res;
 }

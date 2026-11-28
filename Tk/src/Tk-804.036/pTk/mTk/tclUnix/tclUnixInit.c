@@ -23,13 +23,13 @@
 #include <langinfo.h>
 #endif
 #if defined(__FreeBSD__)
-#   include <floatingpoint.h>
+#include <floatingpoint.h>
 #endif
 #if defined(__bsdi__)
-#   include <sys/param.h>
-#   if _BSDI_VERSION > 199501
-#	include <dlfcn.h>
-#   endif
+#include <sys/param.h>
+#if _BSDI_VERSION > 199501
+#include <dlfcn.h>
+#endif
 #endif
 
 /*
@@ -244,7 +244,7 @@ TclpInitPlatform()
 void
 TclpInitLibraryPath(CONST char * path)
 {
-#define LIBRARY_SIZE	    32
+#define LIBRARY_SIZE 32
     Tcl_Obj *pathPtr, *objPtr;
     CONST char *str;
     Tcl_DString buffer, ds;
@@ -1053,5 +1053,3 @@ static int Tcl_MacOSXGetLibraryPath(Tcl_Interp *interp, int maxPathLen, char *tc
     return foundInFramework;
 }
 #endif /* HAVE_CFBUNDLE */
-
-

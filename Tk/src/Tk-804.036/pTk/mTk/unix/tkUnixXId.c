@@ -39,11 +39,11 @@
 
 #define IDS_PER_STACK 10
 typedef struct TkIdStack {
-    XID ids[IDS_PER_STACK];		/* Array of free identifiers. */
-    int numUsed;			/* Indicates how many of the entries
+    XID ids[IDS_PER_STACK];    /* Array of free identifiers. */
+    int numUsed;               /* Indicates how many of the entries
 					 * in ids are currently in use. */
-    TkDisplay *dispPtr;			/* Display to which ids belong. */
-    struct TkIdStack *nextPtr;		/* Next bunch of free identifiers
+    TkDisplay *dispPtr;        /* Display to which ids belong. */
+    struct TkIdStack *nextPtr; /* Next bunch of free identifiers
 					 * for the same display. */
 } TkIdStack;
 
@@ -51,11 +51,10 @@ typedef struct TkIdStack {
  * Forward declarations for procedures defined in this file:
  */
 
-static XID		AllocXId _ANSI_ARGS_((Display *display));
-static Tk_RestrictAction CheckRestrictProc _ANSI_ARGS_((
-			    ClientData clientData, XEvent *eventPtr));
-static void		WindowIdCleanup _ANSI_ARGS_((ClientData clientData));
-static void		WindowIdCleanup2 _ANSI_ARGS_((ClientData clientData));
+static XID AllocXId _ANSI_ARGS_((Display * display));
+static Tk_RestrictAction CheckRestrictProc _ANSI_ARGS_((ClientData clientData, XEvent *eventPtr));
+static void WindowIdCleanup _ANSI_ARGS_((ClientData clientData));
+static void WindowIdCleanup2 _ANSI_ARGS_((ClientData clientData));
 
 /*
  *----------------------------------------------------------------------
@@ -74,15 +73,14 @@ static void		WindowIdCleanup2 _ANSI_ARGS_((ClientData clientData));
  *----------------------------------------------------------------------
  */
 
-void
-TkInitXId(TkDisplay * dispPtr)
+void TkInitXId(TkDisplay *dispPtr)
 {
     dispPtr->idStackPtr = NULL;
-    dispPtr->defaultAllocProc = (XID (*) _ANSI_ARGS_((Display *display)))
-            dispPtr->display->resource_alloc;
+    dispPtr->defaultAllocProc =
+        (XID(*) _ANSI_ARGS_((Display * display))) dispPtr->display->resource_alloc;
     dispPtr->display->resource_alloc = AllocXId;
     dispPtr->windowStackPtr = NULL;
-    dispPtr->idCleanupScheduled = (Tcl_TimerToken) 0;
+    dispPtr->idCleanupScheduled = (Tcl_TimerToken)0;
 }
 
 /*
@@ -102,26 +100,25 @@ TkInitXId(TkDisplay * dispPtr)
  *----------------------------------------------------------------------
  */
 
-void
-TkFreeXId(TkDisplay * dispPtr)
+void TkFreeXId(TkDisplay *dispPtr)
 {
     TkIdStack *stackPtr, *freePtr;
 
     if (dispPtr->idCleanupScheduled) {
-	Tcl_DeleteTimerHandler(dispPtr->idCleanupScheduled);
+        Tcl_DeleteTimerHandler(dispPtr->idCleanupScheduled);
     }
 
-    for (stackPtr = dispPtr->idStackPtr; stackPtr != NULL; ) {
-	freePtr = stackPtr;
-	stackPtr = stackPtr->nextPtr;
-	ckfree((char *) freePtr);
+    for (stackPtr = dispPtr->idStackPtr; stackPtr != NULL;) {
+        freePtr = stackPtr;
+        stackPtr = stackPtr->nextPtr;
+        ckfree((char *)freePtr);
     }
     dispPtr->idStackPtr = NULL;
 
-    for (stackPtr = dispPtr->windowStackPtr; stackPtr != NULL; ) {
-	freePtr = stackPtr;
-	stackPtr = stackPtr->nextPtr;
-	ckfree((char *) freePtr);
+    for (stackPtr = dispPtr->windowStackPtr; stackPtr != NULL;) {
+        freePtr = stackPtr;
+        stackPtr = stackPtr->nextPtr;
+        ckfree((char *)freePtr);
     }
     dispPtr->windowStackPtr = NULL;
 }
@@ -145,8 +142,7 @@ TkFreeXId(TkDisplay * dispPtr)
  *----------------------------------------------------------------------
  */
 
-static XID
-AllocXId(Display * display)
+static XID AllocXId(Display *display)
 {
     TkDisplay *dispPtr;
     TkIdStack *stackPtr;
@@ -164,16 +160,16 @@ AllocXId(Display * display)
 
     stackPtr = dispPtr->idStackPtr;
     if (stackPtr != NULL) {
-	while (stackPtr->numUsed == 0) {
-	    dispPtr->idStackPtr = stackPtr->nextPtr;
-	    ckfree((char *) stackPtr);
-	    stackPtr = dispPtr->idStackPtr;
-	    if (stackPtr == NULL) {
-		goto defAlloc;
-	    }
-	}
-	stackPtr->numUsed--;
-	return stackPtr->ids[stackPtr->numUsed];
+        while (stackPtr->numUsed == 0) {
+            dispPtr->idStackPtr = stackPtr->nextPtr;
+            ckfree((char *)stackPtr);
+            stackPtr = dispPtr->idStackPtr;
+            if (stackPtr == NULL) {
+                goto defAlloc;
+            }
+        }
+        stackPtr->numUsed--;
+        return stackPtr->ids[stackPtr->numUsed];
     }
 
     /*
@@ -181,7 +177,7 @@ AllocXId(Display * display)
      * allocator.
      */
 
-    defAlloc:
+defAlloc:
     return (*dispPtr->defaultAllocProc)(display);
 }
 
@@ -203,8 +199,7 @@ AllocXId(Display * display)
  *----------------------------------------------------------------------
  */
 
-void
-Tk_FreeXId(Display * display, XID xid)
+void Tk_FreeXId(Display *display, XID xid)
 {
     TkDisplay *dispPtr;
     TkIdStack *stackPtr;
@@ -221,11 +216,11 @@ Tk_FreeXId(Display * display, XID xid)
 
     stackPtr = dispPtr->idStackPtr;
     if ((stackPtr == NULL) || (stackPtr->numUsed >= IDS_PER_STACK)) {
-	stackPtr = (TkIdStack *) ckalloc(sizeof(TkIdStack));
-	stackPtr->numUsed = 0;
-	stackPtr->dispPtr = dispPtr;
-	stackPtr->nextPtr = dispPtr->idStackPtr;
-	dispPtr->idStackPtr = stackPtr;
+        stackPtr = (TkIdStack *)ckalloc(sizeof(TkIdStack));
+        stackPtr->numUsed = 0;
+        stackPtr->dispPtr = dispPtr;
+        stackPtr->nextPtr = dispPtr->idStackPtr;
+        dispPtr->idStackPtr = stackPtr;
     }
 
     /*
@@ -292,8 +287,7 @@ Tk_FreeXId(Display * display, XID xid)
  *----------------------------------------------------------------------
  */
 
-void
-TkFreeWindowId(TkDisplay * dispPtr, Window w)
+void TkFreeWindowId(TkDisplay *dispPtr, Window w)
 {
     TkIdStack *stackPtr;
 
@@ -305,11 +299,11 @@ TkFreeWindowId(TkDisplay * dispPtr, Window w)
 
     stackPtr = dispPtr->windowStackPtr;
     if ((stackPtr == NULL) || (stackPtr->numUsed >= IDS_PER_STACK)) {
-	stackPtr = (TkIdStack *) ckalloc(sizeof(TkIdStack));
-	stackPtr->numUsed = 0;
-	stackPtr->dispPtr = dispPtr;
-	stackPtr->nextPtr = dispPtr->windowStackPtr;
-	dispPtr->windowStackPtr = stackPtr;
+        stackPtr = (TkIdStack *)ckalloc(sizeof(TkIdStack));
+        stackPtr->numUsed = 0;
+        stackPtr->dispPtr = dispPtr;
+        stackPtr->nextPtr = dispPtr->windowStackPtr;
+        dispPtr->windowStackPtr = stackPtr;
     }
 
     /*
@@ -325,8 +319,8 @@ TkFreeWindowId(TkDisplay * dispPtr, Window w)
      */
 
     if (!dispPtr->idCleanupScheduled) {
-	dispPtr->idCleanupScheduled =
-	    Tcl_CreateTimerHandler(100, WindowIdCleanup, (ClientData) dispPtr);
+        dispPtr->idCleanupScheduled =
+            Tcl_CreateTimerHandler(100, WindowIdCleanup, (ClientData)dispPtr);
     }
 }
 
@@ -350,16 +344,15 @@ TkFreeWindowId(TkDisplay * dispPtr, Window w)
  *----------------------------------------------------------------------
  */
 
-static void
-WindowIdCleanup(ClientData clientData)
+static void WindowIdCleanup(ClientData clientData)
 {
-    TkDisplay *dispPtr = (TkDisplay *) clientData;
+    TkDisplay *dispPtr = (TkDisplay *)clientData;
     int anyEvents, delta;
     Tk_RestrictProc *oldProc;
     ClientData oldData;
-    static Tcl_Time timeout = {0, 0};
+    static Tcl_Time timeout = { 0, 0 };
 
-    dispPtr->idCleanupScheduled = (Tcl_TimerToken) 0;
+    dispPtr->idCleanupScheduled = (Tcl_TimerToken)0;
 
     /*
      * See if it's safe to recycle the window ids.  It's safe if:
@@ -373,20 +366,18 @@ WindowIdCleanup(ClientData clientData)
      */
 
     if (dispPtr->destroyCount > 0) {
-	goto tryAgain;
+        goto tryAgain;
     }
-    delta = LastKnownRequestProcessed(dispPtr->display)
-	    - dispPtr->lastDestroyRequest;
+    delta = LastKnownRequestProcessed(dispPtr->display) - dispPtr->lastDestroyRequest;
     if (delta < 0) {
-	XSync(dispPtr->display, False);
+        XSync(dispPtr->display, False);
     }
     anyEvents = 0;
-    oldProc = Tk_RestrictEvents(CheckRestrictProc, (ClientData) &anyEvents,
-	    &oldData);
+    oldProc = Tk_RestrictEvents(CheckRestrictProc, (ClientData)&anyEvents, &oldData);
     TkUnixDoOneXEvent(&timeout);
     Tk_RestrictEvents(oldProc, oldData, &oldData);
     if (anyEvents) {
-	goto tryAgain;
+        goto tryAgain;
     }
 
     /*
@@ -395,9 +386,8 @@ WindowIdCleanup(ClientData clientData)
      */
 
     if (dispPtr->windowStackPtr != NULL) {
-	Tcl_CreateTimerHandler(5000, WindowIdCleanup2,
-		(ClientData) dispPtr->windowStackPtr);
-	dispPtr->windowStackPtr = NULL;
+        Tcl_CreateTimerHandler(5000, WindowIdCleanup2, (ClientData)dispPtr->windowStackPtr);
+        dispPtr->windowStackPtr = NULL;
     }
     return;
 
@@ -405,9 +395,8 @@ WindowIdCleanup(ClientData clientData)
      * It's still not safe to free up the ids.  Try again a bit later.
      */
 
-    tryAgain:
-    dispPtr->idCleanupScheduled =
-	Tcl_CreateTimerHandler(500, WindowIdCleanup, (ClientData) dispPtr);
+tryAgain:
+    dispPtr->idCleanupScheduled = Tcl_CreateTimerHandler(500, WindowIdCleanup, (ClientData)dispPtr);
 }
 
 /*
@@ -428,15 +417,14 @@ WindowIdCleanup(ClientData clientData)
  *----------------------------------------------------------------------
  */
 
-static void
-WindowIdCleanup2(ClientData clientData)
+static void WindowIdCleanup2(ClientData clientData)
 {
-    TkIdStack *stackPtr = (TkIdStack *) clientData;
+    TkIdStack *stackPtr = (TkIdStack *)clientData;
     TkIdStack *lastPtr;
 
     lastPtr = stackPtr;
     while (lastPtr->nextPtr != NULL) {
-	lastPtr = lastPtr->nextPtr;
+        lastPtr = lastPtr->nextPtr;
     }
     lastPtr->nextPtr = stackPtr->dispPtr->idStackPtr;
     stackPtr->dispPtr->idStackPtr = stackPtr;
@@ -461,10 +449,9 @@ WindowIdCleanup2(ClientData clientData)
  *----------------------------------------------------------------------
  */
 
-static Tk_RestrictAction
-CheckRestrictProc(ClientData clientData, XEvent * eventPtr)
+static Tk_RestrictAction CheckRestrictProc(ClientData clientData, XEvent *eventPtr)
 {
-    int *flag = (int *) clientData;
+    int *flag = (int *)clientData;
     *flag = 1;
     return TK_DEFER_EVENT;
 }
@@ -486,16 +473,13 @@ CheckRestrictProc(ClientData clientData, XEvent * eventPtr)
  *----------------------------------------------------------------------
  */
 
-Pixmap
-Tk_GetPixmap(Display * display, Drawable d, int width, int height, int depth)
+Pixmap Tk_GetPixmap(Display *display, Drawable d, int width, int height, int depth)
 {
-    if (!width || !height)
-     {
-      LangDebug("%s w=%d h=%d d=%d\n",__FUNCTION__,width, height,depth);
-      abort();
-     }
-    return XCreatePixmap(display, d, (unsigned) width, (unsigned) height,
-	    (unsigned) depth);
+    if (!width || !height) {
+        LangDebug("%s w=%d h=%d d=%d\n", __FUNCTION__, width, height, depth);
+        abort();
+    }
+    return XCreatePixmap(display, d, (unsigned)width, (unsigned)height, (unsigned)depth);
 }
 
 /*
@@ -516,11 +500,10 @@ Tk_GetPixmap(Display * display, Drawable d, int width, int height, int depth)
  *----------------------------------------------------------------------
  */
 
-void
-Tk_FreePixmap(Display * display, Pixmap pixmap)
+void Tk_FreePixmap(Display *display, Pixmap pixmap)
 {
     XFreePixmap(display, pixmap);
-    Tk_FreeXId(display, (XID) pixmap);
+    Tk_FreeXId(display, (XID)pixmap);
 }
 
 /*
@@ -542,17 +525,14 @@ Tk_FreePixmap(Display * display, Pixmap pixmap)
  *----------------------------------------------------------------------
  */
 
-int
-TkpWindowWasRecentlyDeleted(Window win, TkDisplay * dispPtr)
+int TkpWindowWasRecentlyDeleted(Window win, TkDisplay *dispPtr)
 {
     TkIdStack *stackPtr;
     int i;
 
-    for (stackPtr = dispPtr->windowStackPtr;
-         stackPtr != NULL;
-         stackPtr = stackPtr->nextPtr) {
+    for (stackPtr = dispPtr->windowStackPtr; stackPtr != NULL; stackPtr = stackPtr->nextPtr) {
         for (i = 0; i < stackPtr->numUsed; i++) {
-            if ((Window) stackPtr->ids[i] == win) {
+            if ((Window)stackPtr->ids[i] == win) {
                 return 1;
             }
         }
@@ -579,14 +559,12 @@ TkpWindowWasRecentlyDeleted(Window win, TkDisplay * dispPtr)
  *----------------------------------------------------------------------
  */
 
-int
-TkpScanWindowId(Tcl_Interp * interp, Tcl_Obj * string, Window * idPtr)
+int TkpScanWindowId(Tcl_Interp *interp, Tcl_Obj *string, Window *idPtr)
 {
     int value;
     if (Tcl_GetIntFromObj(interp, string, &value) != TCL_OK) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
-    *idPtr = (Window) value;
+    *idPtr = (Window)value;
     return TCL_OK;
 }
-

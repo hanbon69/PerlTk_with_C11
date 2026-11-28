@@ -21,8 +21,7 @@
  * Declarations for procedures local to this file:
  */
 
-static void		BumpCmdRefEpochs _ANSI_ARGS_((Namespace *nsPtr));
-
+static void BumpCmdRefEpochs _ANSI_ARGS_((Namespace * nsPtr));
 
 /*
  *----------------------------------------------------------------------
@@ -58,21 +57,20 @@ static void		BumpCmdRefEpochs _ANSI_ARGS_((Namespace *nsPtr));
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_AddInterpResolvers(interp, name, cmdProc, varProc, compiledVarProc)
+void Tcl_AddInterpResolvers(interp, name, cmdProc, varProc, compiledVarProc)
 
-    Tcl_Interp *interp;			/* Interpreter whose name resolution
+    Tcl_Interp *interp;      /* Interpreter whose name resolution
 					 * rules are being modified. */
-    CONST char *name;			/* Name of this resolution scheme. */
-    Tcl_ResolveCmdProc *cmdProc;	/* New procedure for command
+CONST char *name;            /* Name of this resolution scheme. */
+Tcl_ResolveCmdProc *cmdProc; /* New procedure for command
 					 * resolution */
-    Tcl_ResolveVarProc *varProc;	/* Procedure for variable resolution
+Tcl_ResolveVarProc *varProc; /* Procedure for variable resolution
 					 * at runtime */
-    Tcl_ResolveCompiledVarProc *compiledVarProc;
-					/* Procedure for variable resolution
+Tcl_ResolveCompiledVarProc *compiledVarProc;
+/* Procedure for variable resolution
 					 * at compile time. */
 {
-    Interp *iPtr = (Interp*)interp;
+    Interp *iPtr = (Interp *)interp;
     ResolverScheme *resPtr;
 
     /*
@@ -106,8 +104,8 @@ Tcl_AddInterpResolvers(interp, name, cmdProc, varProc, compiledVarProc)
      *  Otherwise, this is a new scheme.  Add it to the FRONT
      *  of the linked list, so that it overrides existing schemes.
      */
-    resPtr = (ResolverScheme *) ckalloc(sizeof(ResolverScheme));
-    resPtr->name = (char*)ckalloc((unsigned)(strlen(name)+1));
+    resPtr = (ResolverScheme *)ckalloc(sizeof(ResolverScheme));
+    resPtr->name = (char *)ckalloc((unsigned)(strlen(name) + 1));
     strcpy(resPtr->name, name);
     resPtr->cmdResProc = cmdProc;
     resPtr->varResProc = varProc;
@@ -137,16 +135,15 @@ Tcl_AddInterpResolvers(interp, name, cmdProc, varProc, compiledVarProc)
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_GetInterpResolvers(interp, name, resInfoPtr)
+int Tcl_GetInterpResolvers(interp, name, resInfoPtr)
 
-    Tcl_Interp *interp;			/* Interpreter whose name resolution
+Tcl_Interp *interp;           /* Interpreter whose name resolution
 					 * rules are being queried. */
-    CONST char *name;                   /* Look for a scheme with this name. */
-    Tcl_ResolverInfo *resInfoPtr;	/* Returns pointers to the procedures,
+CONST char *name;             /* Look for a scheme with this name. */
+Tcl_ResolverInfo *resInfoPtr; /* Returns pointers to the procedures,
 					 * if found */
 {
-    Interp *iPtr = (Interp*)interp;
+    Interp *iPtr = (Interp *)interp;
     ResolverScheme *resPtr;
 
     /*
@@ -155,9 +152,9 @@ Tcl_GetInterpResolvers(interp, name, resInfoPtr)
      */
     for (resPtr = iPtr->resolverPtr; resPtr != NULL; resPtr = resPtr->nextPtr) {
         if (*name == *resPtr->name && strcmp(name, resPtr->name) == 0) {
-	    resInfoPtr->cmdResProc = resPtr->cmdResProc;
-	    resInfoPtr->varResProc = resPtr->varResProc;
-	    resInfoPtr->compiledVarResProc = resPtr->compiledVarResProc;
+            resInfoPtr->cmdResProc = resPtr->cmdResProc;
+            resInfoPtr->varResProc = resPtr->varResProc;
+            resInfoPtr->compiledVarResProc = resPtr->compiledVarResProc;
             return 1;
         }
     }
@@ -189,14 +186,13 @@ Tcl_GetInterpResolvers(interp, name, resInfoPtr)
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_RemoveInterpResolvers(interp, name)
+int Tcl_RemoveInterpResolvers(interp, name)
 
-    Tcl_Interp *interp;			/* Interpreter whose name resolution
+Tcl_Interp *interp; /* Interpreter whose name resolution
 					 * rules are being modified. */
-    CONST char *name;                   /* Name of the scheme to be removed. */
+CONST char *name;   /* Name of the scheme to be removed. */
 {
-    Interp *iPtr = (Interp*)interp;
+    Interp *iPtr = (Interp *)interp;
     ResolverScheme **prevPtrPtr, *resPtr;
 
     /*
@@ -229,7 +225,7 @@ Tcl_RemoveInterpResolvers(interp, name)
 
         *prevPtrPtr = resPtr->nextPtr;
         ckfree(resPtr->name);
-        ckfree((char *) resPtr);
+        ckfree((char *)resPtr);
 
         return 1;
     }
@@ -256,8 +252,7 @@ Tcl_RemoveInterpResolvers(interp, name)
  *----------------------------------------------------------------------
  */
 
-static void
-BumpCmdRefEpochs(Namespace * nsPtr)
+static void BumpCmdRefEpochs(Namespace *nsPtr)
 {
     Tcl_HashEntry *entry;
     Tcl_HashSearch search;
@@ -265,15 +260,12 @@ BumpCmdRefEpochs(Namespace * nsPtr)
 
     nsPtr->cmdRefEpoch++;
 
-    for (entry = Tcl_FirstHashEntry(&nsPtr->childTable, &search);
-	    entry != NULL;
-	    entry = Tcl_NextHashEntry(&search)) {
-
-        childNsPtr = (Namespace *) Tcl_GetHashValue(entry);
+    for (entry = Tcl_FirstHashEntry(&nsPtr->childTable, &search); entry != NULL;
+         entry = Tcl_NextHashEntry(&search)) {
+        childNsPtr = (Namespace *)Tcl_GetHashValue(entry);
         BumpCmdRefEpochs(childNsPtr);
     }
 }
-
 
 /*
  *----------------------------------------------------------------------
@@ -344,10 +336,11 @@ BumpCmdRefEpochs(Namespace * nsPtr)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_SetNamespaceResolvers(Tcl_Namespace * namespacePtr, Tcl_ResolveCmdProc * cmdProc, Tcl_ResolveVarProc * varProc, Tcl_ResolveCompiledVarProc * compiledVarProc)
+void Tcl_SetNamespaceResolvers(Tcl_Namespace *namespacePtr, Tcl_ResolveCmdProc *cmdProc,
+                               Tcl_ResolveVarProc *varProc,
+                               Tcl_ResolveCompiledVarProc *compiledVarProc)
 {
-    Namespace *nsPtr = (Namespace*)namespacePtr;
+    Namespace *nsPtr = (Namespace *)namespacePtr;
 
     /*
      *  Plug in the new command resolver, and bump the epoch counters
@@ -385,25 +378,23 @@ Tcl_SetNamespaceResolvers(Tcl_Namespace * namespacePtr, Tcl_ResolveCmdProc * cmd
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_GetNamespaceResolvers(namespacePtr, resInfoPtr)
+int Tcl_GetNamespaceResolvers(namespacePtr, resInfoPtr)
 
-    Tcl_Namespace *namespacePtr;	/* Namespace whose resolution rules
+Tcl_Namespace *namespacePtr;  /* Namespace whose resolution rules
 					 * are being modified. */
-    Tcl_ResolverInfo *resInfoPtr;	/* Returns: pointers for all
+Tcl_ResolverInfo *resInfoPtr; /* Returns: pointers for all
 					 * name resolution procedures
 					 * assigned to this namespace. */
 {
-    Namespace *nsPtr = (Namespace*)namespacePtr;
+    Namespace *nsPtr = (Namespace *)namespacePtr;
 
     resInfoPtr->cmdResProc = nsPtr->cmdResProc;
     resInfoPtr->varResProc = nsPtr->varResProc;
     resInfoPtr->compiledVarResProc = nsPtr->compiledVarResProc;
 
-    if (nsPtr->cmdResProc != NULL ||
-        nsPtr->varResProc != NULL ||
+    if (nsPtr->cmdResProc != NULL || nsPtr->varResProc != NULL ||
         nsPtr->compiledVarResProc != NULL) {
-	return 1;
+        return 1;
     }
     return 0;
 }

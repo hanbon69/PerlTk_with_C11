@@ -20,19 +20,19 @@
 
 #include "tclInt.h"
 
-extern int		Procbodytest_Init _ANSI_ARGS_((Tcl_Interp *interp));
-extern int		Procbodytest_SafeInit _ANSI_ARGS_((Tcl_Interp *interp));
-extern int		TclObjTest_Init _ANSI_ARGS_((Tcl_Interp *interp));
-extern int		Tcltest_Init _ANSI_ARGS_((Tcl_Interp *interp));
+extern int Procbodytest_Init _ANSI_ARGS_((Tcl_Interp * interp));
+extern int Procbodytest_SafeInit _ANSI_ARGS_((Tcl_Interp * interp));
+extern int TclObjTest_Init _ANSI_ARGS_((Tcl_Interp * interp));
+extern int Tcltest_Init _ANSI_ARGS_((Tcl_Interp * interp));
 #ifdef TCL_THREADS
-extern int		TclThread_Init _ANSI_ARGS_((Tcl_Interp *interp));
+extern int TclThread_Init _ANSI_ARGS_((Tcl_Interp * interp));
 #endif
 
 #endif /* TCL_TEST */
 
 #ifdef TCL_XT_TEST
-extern void		XtToolkitInitialize _ANSI_ARGS_((void));
-extern int		Tclxttest_Init _ANSI_ARGS_((Tcl_Interp *interp));
+extern void XtToolkitInitialize _ANSI_ARGS_((void));
+extern int Tclxttest_Init _ANSI_ARGS_((Tcl_Interp * interp));
 #endif
 
 /*
@@ -52,8 +52,7 @@ extern int		Tclxttest_Init _ANSI_ARGS_((Tcl_Interp *interp));
  *----------------------------------------------------------------------
  */
 
-int
-main(int argc, char ** argv)
+int main(int argc, char **argv)
 {
     /*
      * The following #if block allows you to change the AppInit
@@ -65,7 +64,7 @@ main(int argc, char ** argv)
 #ifndef TCL_LOCAL_APPINIT
 #define TCL_LOCAL_APPINIT Tcl_AppInit
 #endif
-    extern int TCL_LOCAL_APPINIT _ANSI_ARGS_((Tcl_Interp *interp));
+    extern int TCL_LOCAL_APPINIT _ANSI_ARGS_((Tcl_Interp * interp));
 
     /*
      * The following #if block allows you to change how Tcl finds the startup
@@ -87,7 +86,7 @@ main(int argc, char ** argv)
 
     Tcl_Main(argc, argv, TCL_LOCAL_APPINIT);
 
-    return 0;			/* Needed only to prevent compiler warning. */
+    return 0; /* Needed only to prevent compiler warning. */
 }
 
 /*
@@ -109,37 +108,34 @@ main(int argc, char ** argv)
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_AppInit(Tcl_Interp * interp)
+int Tcl_AppInit(Tcl_Interp *interp)
 {
     if (Tcl_Init(interp) == TCL_ERROR) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
 
 #ifdef TCL_TEST
 #ifdef TCL_XT_TEST
-     if (Tclxttest_Init(interp) == TCL_ERROR) {
-	 return TCL_ERROR;
-     }
+    if (Tclxttest_Init(interp) == TCL_ERROR) {
+        return TCL_ERROR;
+    }
 #endif
     if (Tcltest_Init(interp) == TCL_ERROR) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
-    Tcl_StaticPackage(interp, "Tcltest", Tcltest_Init,
-            (Tcl_PackageInitProc *) NULL);
+    Tcl_StaticPackage(interp, "Tcltest", Tcltest_Init, (Tcl_PackageInitProc *)NULL);
     if (TclObjTest_Init(interp) == TCL_ERROR) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
 #ifdef TCL_THREADS
     if (TclThread_Init(interp) == TCL_ERROR) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
 #endif
     if (Procbodytest_Init(interp) == TCL_ERROR) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
-    Tcl_StaticPackage(interp, "procbodytest", Procbodytest_Init,
-            Procbodytest_SafeInit);
+    Tcl_StaticPackage(interp, "procbodytest", Procbodytest_Init, Procbodytest_SafeInit);
 #endif /* TCL_TEST */
 
     /*

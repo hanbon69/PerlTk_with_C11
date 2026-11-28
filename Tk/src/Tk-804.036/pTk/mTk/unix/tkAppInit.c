@@ -17,7 +17,7 @@
 #include "locale.h"
 
 #ifdef TK_TEST
-extern int		Tktest_Init _ANSI_ARGS_((Tcl_Interp *interp));
+extern int Tktest_Init _ANSI_ARGS_((Tcl_Interp * interp));
 #endif /* TK_TEST */
 
 /*
@@ -37,8 +37,7 @@ extern int		Tktest_Init _ANSI_ARGS_((Tcl_Interp *interp));
  *----------------------------------------------------------------------
  */
 
-int
-main(int argc, char ** argv)
+int main(int argc, char **argv)
 {
     /*
      * The following #if block allows you to change the AppInit
@@ -50,7 +49,7 @@ main(int argc, char ** argv)
 #ifndef TK_LOCAL_APPINIT
 #define TK_LOCAL_APPINIT Tcl_AppInit
 #endif
-    extern int TK_LOCAL_APPINIT _ANSI_ARGS_((Tcl_Interp *interp));
+    extern int TK_LOCAL_APPINIT _ANSI_ARGS_((Tcl_Interp * interp));
 
     /*
      * The following #if block allows you to change how Tcl finds the startup
@@ -64,7 +63,7 @@ main(int argc, char ** argv)
 #endif
 
     Tk_Main(argc, argv, TK_LOCAL_APPINIT);
-    return 0;			/* Needed only to prevent compiler warning. */
+    return 0; /* Needed only to prevent compiler warning. */
 }
 
 /*
@@ -86,24 +85,21 @@ main(int argc, char ** argv)
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_AppInit(Tcl_Interp * interp)
+int Tcl_AppInit(Tcl_Interp *interp)
 {
     if (Tcl_Init(interp) == TCL_ERROR) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
     if (Tk_Init(interp) == TCL_ERROR) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
     Tcl_StaticPackage(interp, "Tk", Tk_Init, Tk_SafeInit);
 #ifdef TK_TEST
     if (Tktest_Init(interp) == TCL_ERROR) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
-    Tcl_StaticPackage(interp, "Tktest", Tktest_Init,
-            (Tcl_PackageInitProc *) NULL);
+    Tcl_StaticPackage(interp, "Tktest", Tktest_Init, (Tcl_PackageInitProc *)NULL);
 #endif /* TK_TEST */
-
 
     /*
      * Call the init procedures for included packages.  Each call should

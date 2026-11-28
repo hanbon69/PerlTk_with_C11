@@ -56,8 +56,8 @@
  *----------------------------------------------------------------------
  */
 
-int
-TclpDlopen(Tcl_Interp * interp, Tcl_Obj * pathPtr, Tcl_LoadHandle * loadHandle, Tcl_FSUnloadFileProc ** unloadProcPtr)
+int TclpDlopen(Tcl_Interp *interp, Tcl_Obj *pathPtr, Tcl_LoadHandle *loadHandle,
+               Tcl_FSUnloadFileProc **unloadProcPtr)
 {
     ldr_module_t lm;
     char *pkg;
@@ -70,24 +70,24 @@ TclpDlopen(Tcl_Interp * interp, Tcl_Obj * pathPtr, Tcl_LoadHandle * loadHandle, 
      * using a relative path.
      */
     native = Tcl_FSGetNativePath(pathPtr);
-    lm = (Tcl_PackageInitProc *) load(native, LDR_NOFLAGS);
+    lm = (Tcl_PackageInitProc *)load(native, LDR_NOFLAGS);
 
     if (lm == LDR_NULL_MODULE) {
-	/*
+        /*
 	 * Let the OS loader examine the binary search path for
 	 * whatever string the user gave us which hopefully refers
 	 * to a file on the binary path
 	 */
-	Tcl_DString ds;
-	native = Tcl_UtfToExternalDString(NULL, fileName, -1, &ds);
-	lm = (Tcl_PackageInitProc *) load(native, LDR_NOFLAGS);
-	Tcl_DStringFree(&ds);
+        Tcl_DString ds;
+        native = Tcl_UtfToExternalDString(NULL, fileName, -1, &ds);
+        lm = (Tcl_PackageInitProc *)load(native, LDR_NOFLAGS);
+        Tcl_DStringFree(&ds);
     }
 
     if (lm == LDR_NULL_MODULE) {
-	Tcl_AppendResult(interp, "couldn't load file \"", fileName,
-	    "\": ", Tcl_PosixError (interp), (char *) NULL);
-	return TCL_ERROR;
+        Tcl_AppendResult(interp, "couldn't load file \"", fileName, "\": ", Tcl_PosixError(interp),
+                         (char *)NULL);
+        return TCL_ERROR;
     }
 
     *clientDataPtr = NULL;
@@ -103,7 +103,7 @@ TclpDlopen(Tcl_Interp * interp, Tcl_Obj * pathPtr, Tcl_LoadHandle * loadHandle, 
     if ((pkg = strrchr(fileName, '/')) == NULL) {
         pkg = fileName;
     } else {
-	pkg++;
+        pkg++;
     }
     *loadHandle = pkg;
     *unloadProcPtr = &TclpUnloadFile;
@@ -125,8 +125,8 @@ TclpDlopen(Tcl_Interp * interp, Tcl_Obj * pathPtr, Tcl_LoadHandle * loadHandle, 
  *
  *----------------------------------------------------------------------
  */
-Tcl_PackageInitProc*
-TclpFindSymbol(Tcl_Interp * interp, Tcl_LoadHandle loadHandle, CONST char * symbol)
+Tcl_PackageInitProc *TclpFindSymbol(Tcl_Interp *interp, Tcl_LoadHandle loadHandle,
+                                    CONST char *symbol)
 {
     return ldr_lookup_package((char *)loadHandle, symbol);
 }
@@ -149,10 +149,8 @@ TclpFindSymbol(Tcl_Interp * interp, Tcl_LoadHandle loadHandle, CONST char * symb
  *----------------------------------------------------------------------
  */
 
-void
-TclpUnloadFile(Tcl_LoadHandle loadHandle)
-{
-}
+void TclpUnloadFile(Tcl_LoadHandle loadHandle)
+{}
 
 /*
  *----------------------------------------------------------------------
@@ -174,8 +172,7 @@ TclpUnloadFile(Tcl_LoadHandle loadHandle)
  *----------------------------------------------------------------------
  */
 
-int
-TclGuessPackageName(CONST char * fileName, Tcl_DString * bufPtr)
+int TclGuessPackageName(CONST char *fileName, Tcl_DString *bufPtr)
 {
     return 0;
 }

@@ -20,23 +20,20 @@
  * used by Tk_GetReliefFromObj.
  */
 
-static CONST char *reliefStrings[] = {"flat", "groove", "raised",
-				    "ridge", "solid", "sunken",
-				    (char *) NULL};
+static CONST char *reliefStrings[] = { "flat",  "groove", "raised",    "ridge",
+                                       "solid", "sunken", (char *)NULL };
 
 /*
  * Forward declarations for procedures defined in this file:
  */
 
-static void		BorderInit _ANSI_ARGS_((TkDisplay *dispPtr));
-static void		DupBorderObjProc _ANSI_ARGS_((Tcl_Obj *srcObjPtr,
-			    Tcl_Obj *dupObjPtr));
-static void		FreeBorderObjProc _ANSI_ARGS_((Tcl_Obj *objPtr));
-static int		Intersect _ANSI_ARGS_((XPoint *a1Ptr, XPoint *a2Ptr,
-			    XPoint *b1Ptr, XPoint *b2Ptr, XPoint *iPtr));
-static void		InitBorderObj _ANSI_ARGS_((Tcl_Obj *objPtr));
-static void		ShiftLine _ANSI_ARGS_((XPoint *p1Ptr, XPoint *p2Ptr,
-			    int distance, XPoint *p3Ptr));
+static void BorderInit _ANSI_ARGS_((TkDisplay * dispPtr));
+static void DupBorderObjProc _ANSI_ARGS_((Tcl_Obj * srcObjPtr, Tcl_Obj *dupObjPtr));
+static void FreeBorderObjProc _ANSI_ARGS_((Tcl_Obj * objPtr));
+static int Intersect _ANSI_ARGS_((XPoint * a1Ptr, XPoint *a2Ptr, XPoint *b1Ptr, XPoint *b2Ptr,
+                                  XPoint *iPtr));
+static void InitBorderObj _ANSI_ARGS_((Tcl_Obj * objPtr));
+static void ShiftLine _ANSI_ARGS_((XPoint * p1Ptr, XPoint *p2Ptr, int distance, XPoint *p3Ptr));
 
 /*
  * The following structure defines the implementation of the "border" Tcl
@@ -47,11 +44,11 @@ static void		ShiftLine _ANSI_ARGS_((XPoint *p1Ptr, XPoint *p2Ptr,
  */
 
 Tcl_ObjType tkBorderObjType = {
-    "border",			/* name */
-    FreeBorderObjProc,		/* freeIntRepProc */
-    DupBorderObjProc,		/* dupIntRepProc */
-    NULL,			/* updateStringProc */
-    NULL			/* setFromAnyProc */
+    "border",          /* name */
+    FreeBorderObjProc, /* freeIntRepProc */
+    DupBorderObjProc,  /* dupIntRepProc */
+    NULL,              /* updateStringProc */
+    NULL               /* setFromAnyProc */
 };
 
 /*
@@ -78,15 +75,14 @@ Tcl_ObjType tkBorderObjType = {
  *----------------------------------------------------------------------
  */
 
-Tk_3DBorder
-Tk_Alloc3DBorderFromObj(Tcl_Interp * interp, Tk_Window tkwin, Tcl_Obj * objPtr)
+Tk_3DBorder Tk_Alloc3DBorderFromObj(Tcl_Interp *interp, Tk_Window tkwin, Tcl_Obj *objPtr)
 {
     TkBorder *borderPtr;
 
     if (TclObjGetType(objPtr) != &tkBorderObjType) {
-	InitBorderObj(objPtr);
+        InitBorderObj(objPtr);
     }
-    borderPtr = (TkBorder *) TclObjInternal(objPtr)->twoPtrValue.ptr1;
+    borderPtr = (TkBorder *)TclObjInternal(objPtr)->twoPtrValue.ptr1;
 
     /*
      * If the object currently points to a TkBorder, see if it's the
@@ -94,19 +90,19 @@ Tk_Alloc3DBorderFromObj(Tcl_Interp * interp, Tk_Window tkwin, Tcl_Obj * objPtr)
      */
 
     if (borderPtr != NULL) {
-	if (borderPtr->resourceRefCount == 0) {
-	    /*
+        if (borderPtr->resourceRefCount == 0) {
+            /*
 	     * This is a stale reference: it refers to a border that's
 	     * no longer in use.  Clear the reference.
 	     */
 
-	    FreeBorderObjProc(objPtr);
-	    borderPtr = NULL;
-	} else if ((Tk_Screen(tkwin) == borderPtr->screen)
-		&& (Tk_Colormap(tkwin) == borderPtr->colormap)) {
-	    borderPtr->resourceRefCount++;
-	    return (Tk_3DBorder) borderPtr;
-	}
+            FreeBorderObjProc(objPtr);
+            borderPtr = NULL;
+        } else if ((Tk_Screen(tkwin) == borderPtr->screen) &&
+                   (Tk_Colormap(tkwin) == borderPtr->colormap)) {
+            borderPtr->resourceRefCount++;
+            return (Tk_3DBorder)borderPtr;
+        }
     }
 
     /*
@@ -127,32 +123,29 @@ Tk_Alloc3DBorderFromObj(Tcl_Interp * interp, Tk_Window tkwin, Tcl_Obj * objPtr)
      */
 
     if (borderPtr != NULL) {
-	TkBorder *firstBorderPtr =
-		(TkBorder *) Tcl_GetHashValue(borderPtr->hashPtr);
-	FreeBorderObjProc(objPtr);
-	for (borderPtr = firstBorderPtr ; borderPtr != NULL;
-		borderPtr = borderPtr->nextPtr) {
-	    if ((Tk_Screen(tkwin) == borderPtr->screen)
-		&& (Tk_Colormap(tkwin) == borderPtr->colormap)) {
-		borderPtr->resourceRefCount++;
-		borderPtr->objRefCount++;
-		TclObjInternal(objPtr)->twoPtrValue.ptr1 = (VOID *) borderPtr;
-		return (Tk_3DBorder) borderPtr;
-	    }
-	}
+        TkBorder *firstBorderPtr = (TkBorder *)Tcl_GetHashValue(borderPtr->hashPtr);
+        FreeBorderObjProc(objPtr);
+        for (borderPtr = firstBorderPtr; borderPtr != NULL; borderPtr = borderPtr->nextPtr) {
+            if ((Tk_Screen(tkwin) == borderPtr->screen) &&
+                (Tk_Colormap(tkwin) == borderPtr->colormap)) {
+                borderPtr->resourceRefCount++;
+                borderPtr->objRefCount++;
+                TclObjInternal(objPtr)->twoPtrValue.ptr1 = (VOID *)borderPtr;
+                return (Tk_3DBorder)borderPtr;
+            }
+        }
     }
 
     /*
      * Still no luck.  Call Tk_Get3DBorder to allocate a new border.
      */
 
-    borderPtr = (TkBorder *) Tk_Get3DBorder(interp, tkwin,
-	    Tcl_GetString(objPtr));
-    TclObjInternal(objPtr)->twoPtrValue.ptr1 = (VOID *) borderPtr;
+    borderPtr = (TkBorder *)Tk_Get3DBorder(interp, tkwin, Tcl_GetString(objPtr));
+    TclObjInternal(objPtr)->twoPtrValue.ptr1 = (VOID *)borderPtr;
     if (borderPtr != NULL) {
-	borderPtr->objRefCount++;
+        borderPtr->objRefCount++;
     }
-    return (Tk_3DBorder) borderPtr;
+    return (Tk_3DBorder)borderPtr;
 }
 
 /*
@@ -177,8 +170,7 @@ Tk_Alloc3DBorderFromObj(Tcl_Interp * interp, Tk_Window tkwin, Tcl_Obj * objPtr)
  *--------------------------------------------------------------
  */
 
-Tk_3DBorder
-Tk_Get3DBorder(Tcl_Interp * interp, Tk_Window tkwin, Tk_Uid colorName)
+Tk_3DBorder Tk_Get3DBorder(Tcl_Interp *interp, Tk_Window tkwin, Tk_Uid colorName)
 {
     Tcl_HashEntry *hashPtr;
     TkBorder *borderPtr, *existingBorderPtr;
@@ -187,25 +179,24 @@ Tk_Get3DBorder(Tcl_Interp * interp, Tk_Window tkwin, Tk_Uid colorName)
     XColor *bgColorPtr;
     TkDisplay *dispPtr;
 
-    dispPtr = ((TkWindow *) tkwin)->dispPtr;
+    dispPtr = ((TkWindow *)tkwin)->dispPtr;
 
     if (!dispPtr->borderInit) {
-	BorderInit(dispPtr);
+        BorderInit(dispPtr);
     }
 
     hashPtr = Tcl_CreateHashEntry(&dispPtr->borderTable, colorName, &new);
     if (!new) {
-	existingBorderPtr = (TkBorder *) Tcl_GetHashValue(hashPtr);
-	for (borderPtr = existingBorderPtr; borderPtr != NULL;
-		borderPtr = borderPtr->nextPtr) {
-	    if ((Tk_Screen(tkwin) == borderPtr->screen)
-		    && (Tk_Colormap(tkwin) == borderPtr->colormap)) {
-		borderPtr->resourceRefCount++;
-		return (Tk_3DBorder) borderPtr;
-	    }
-	}
+        existingBorderPtr = (TkBorder *)Tcl_GetHashValue(hashPtr);
+        for (borderPtr = existingBorderPtr; borderPtr != NULL; borderPtr = borderPtr->nextPtr) {
+            if ((Tk_Screen(tkwin) == borderPtr->screen) &&
+                (Tk_Colormap(tkwin) == borderPtr->colormap)) {
+                borderPtr->resourceRefCount++;
+                return (Tk_3DBorder)borderPtr;
+            }
+        }
     } else {
-	existingBorderPtr = NULL;
+        existingBorderPtr = NULL;
     }
 
     /*
@@ -214,10 +205,10 @@ Tk_Get3DBorder(Tcl_Interp * interp, Tk_Window tkwin, Tk_Uid colorName)
 
     bgColorPtr = Tk_GetColor(interp, tkwin, colorName);
     if (bgColorPtr == NULL) {
-	if (new) {
-	    Tcl_DeleteHashEntry(hashPtr);
-	}
-	return NULL;
+        if (new) {
+            Tcl_DeleteHashEntry(hashPtr);
+        }
+        return NULL;
     }
 
     borderPtr = TkpGetBorder();
@@ -246,7 +237,7 @@ Tk_Get3DBorder(Tcl_Interp * interp, Tk_Window tkwin, Tk_Uid colorName)
 
     gcValues.foreground = borderPtr->bgColorPtr->pixel;
     borderPtr->bgGC = Tk_GetGC(tkwin, GCForeground, &gcValues);
-    return (Tk_3DBorder) borderPtr;
+    return (Tk_3DBorder)borderPtr;
 }
 
 /*
@@ -268,33 +259,29 @@ Tk_Get3DBorder(Tcl_Interp * interp, Tk_Window tkwin, Tk_Uid colorName)
  *--------------------------------------------------------------
  */
 
-void
-Tk_Draw3DRectangle(tkwin, drawable, border, x, y, width, height,
-	borderWidth, relief)
-    Tk_Window tkwin;		/* Window for which border was allocated. */
-    Drawable drawable;		/* X window or pixmap in which to draw. */
-    Tk_3DBorder border;		/* Token for border to draw. */
-    int x, y, width, height;	/* Outside area of region in
+void Tk_Draw3DRectangle(tkwin, drawable, border, x, y, width, height, borderWidth,
+                        relief) Tk_Window tkwin; /* Window for which border was allocated. */
+Drawable drawable;                               /* X window or pixmap in which to draw. */
+Tk_3DBorder border;                              /* Token for border to draw. */
+int x, y, width, height;                         /* Outside area of region in
 				 * which border will be drawn. */
-    int borderWidth;		/* Desired width for border, in
+int borderWidth;                                 /* Desired width for border, in
 				 * pixels. */
-    int relief;			/* Type of relief: TK_RELIEF_RAISED,
+int relief;                                      /* Type of relief: TK_RELIEF_RAISED,
 				 * TK_RELIEF_SUNKEN, TK_RELIEF_GROOVE, etc. */
 {
-    if (width < 2*borderWidth) {
-	borderWidth = width/2;
+    if (width < 2 * borderWidth) {
+        borderWidth = width / 2;
     }
-    if (height < 2*borderWidth) {
-	borderWidth = height/2;
+    if (height < 2 * borderWidth) {
+        borderWidth = height / 2;
     }
-    Tk_3DVerticalBevel(tkwin, drawable, border, x, y, borderWidth, height,
-	    1, relief);
-    Tk_3DVerticalBevel(tkwin, drawable, border, x+width-borderWidth, y,
-	    borderWidth, height, 0, relief);
-    Tk_3DHorizontalBevel(tkwin, drawable, border, x, y, width, borderWidth,
-	    1, 1, 1, relief);
-    Tk_3DHorizontalBevel(tkwin, drawable, border, x, y+height-borderWidth,
-	    width, borderWidth, 0, 0, 0, relief);
+    Tk_3DVerticalBevel(tkwin, drawable, border, x, y, borderWidth, height, 1, relief);
+    Tk_3DVerticalBevel(tkwin, drawable, border, x + width - borderWidth, y, borderWidth, height, 0,
+                       relief);
+    Tk_3DHorizontalBevel(tkwin, drawable, border, x, y, width, borderWidth, 1, 1, 1, relief);
+    Tk_3DHorizontalBevel(tkwin, drawable, border, x, y + height - borderWidth, width, borderWidth,
+                         0, 0, 0, relief);
 }
 
 /*
@@ -315,10 +302,9 @@ Tk_Draw3DRectangle(tkwin, drawable, border, x, y, width, height,
  *--------------------------------------------------------------
  */
 
-CONST char *
-Tk_NameOf3DBorder(Tk_3DBorder border)
+CONST char *Tk_NameOf3DBorder(Tk_3DBorder border)
 {
-    TkBorder *borderPtr = (TkBorder *) border;
+    TkBorder *borderPtr = (TkBorder *)border;
 
     return borderPtr->hashPtr->key.string;
 }
@@ -339,10 +325,9 @@ Tk_NameOf3DBorder(Tk_3DBorder border)
  *
  *--------------------------------------------------------------------
  */
-XColor *
-Tk_3DBorderColor(Tk_3DBorder border)
+XColor *Tk_3DBorderColor(Tk_3DBorder border)
 {
-    return(((TkBorder *) border)->bgColorPtr);
+    return (((TkBorder *)border)->bgColorPtr);
 }
 
 /*
@@ -361,20 +346,19 @@ Tk_3DBorderColor(Tk_3DBorder border)
  *
  *--------------------------------------------------------------------
  */
-GC
-Tk_3DBorderGC(Tk_Window tkwin, Tk_3DBorder border, int which)
+GC Tk_3DBorderGC(Tk_Window tkwin, Tk_3DBorder border, int which)
 {
-    TkBorder * borderPtr = (TkBorder *) border;
+    TkBorder *borderPtr = (TkBorder *)border;
 
     if ((borderPtr->lightGC == None) && (which != TK_3D_FLAT_GC)) {
-	TkpGetShadows(borderPtr, tkwin);
+        TkpGetShadows(borderPtr, tkwin);
     }
     if (which == TK_3D_FLAT_GC) {
-	return borderPtr->bgGC;
+        return borderPtr->bgGC;
     } else if (which == TK_3D_LIGHT_GC) {
-	return borderPtr->lightGC;
-    } else if (which == TK_3D_DARK_GC){
-	return borderPtr->darkGC;
+        return borderPtr->lightGC;
+    } else if (which == TK_3D_DARK_GC) {
+        return borderPtr->darkGC;
     }
     panic("bogus \"which\" value in Tk_3DBorderGC");
 
@@ -383,7 +367,7 @@ Tk_3DBorderGC(Tk_Window tkwin, Tk_3DBorder border, int which)
      * keep compilers happy.
      */
 
-    return (GC) None;
+    return (GC)None;
 }
 
 /*
@@ -405,55 +389,54 @@ Tk_3DBorderGC(Tk_Window tkwin, Tk_3DBorder border, int which)
  *--------------------------------------------------------------
  */
 
-void
-Tk_Free3DBorder(Tk_3DBorder border)
+void Tk_Free3DBorder(Tk_3DBorder border)
 {
-    TkBorder *borderPtr = (TkBorder *) border;
+    TkBorder *borderPtr = (TkBorder *)border;
     Display *display = DisplayOfScreen(borderPtr->screen);
     TkBorder *prevPtr;
 
     borderPtr->resourceRefCount--;
     if (borderPtr->resourceRefCount > 0) {
-	return;
+        return;
     }
 
-    prevPtr = (TkBorder *) Tcl_GetHashValue(borderPtr->hashPtr);
+    prevPtr = (TkBorder *)Tcl_GetHashValue(borderPtr->hashPtr);
     TkpFreeBorder(borderPtr);
     if (borderPtr->bgColorPtr != NULL) {
-	Tk_FreeColor(borderPtr->bgColorPtr);
+        Tk_FreeColor(borderPtr->bgColorPtr);
     }
     if (borderPtr->darkColorPtr != NULL) {
-	Tk_FreeColor(borderPtr->darkColorPtr);
+        Tk_FreeColor(borderPtr->darkColorPtr);
     }
     if (borderPtr->lightColorPtr != NULL) {
-	Tk_FreeColor(borderPtr->lightColorPtr);
+        Tk_FreeColor(borderPtr->lightColorPtr);
     }
     if (borderPtr->shadow != None) {
-	Tk_FreeBitmap(display, borderPtr->shadow);
+        Tk_FreeBitmap(display, borderPtr->shadow);
     }
     if (borderPtr->bgGC != None) {
-	Tk_FreeGC(display, borderPtr->bgGC);
+        Tk_FreeGC(display, borderPtr->bgGC);
     }
     if (borderPtr->darkGC != None) {
-	Tk_FreeGC(display, borderPtr->darkGC);
+        Tk_FreeGC(display, borderPtr->darkGC);
     }
     if (borderPtr->lightGC != None) {
-	Tk_FreeGC(display, borderPtr->lightGC);
+        Tk_FreeGC(display, borderPtr->lightGC);
     }
     if (prevPtr == borderPtr) {
-	if (borderPtr->nextPtr == NULL) {
-	    Tcl_DeleteHashEntry(borderPtr->hashPtr);
-	} else {
-	    Tcl_SetHashValue(borderPtr->hashPtr, borderPtr->nextPtr);
-	}
+        if (borderPtr->nextPtr == NULL) {
+            Tcl_DeleteHashEntry(borderPtr->hashPtr);
+        } else {
+            Tcl_SetHashValue(borderPtr->hashPtr, borderPtr->nextPtr);
+        }
     } else {
-	while (prevPtr->nextPtr != borderPtr) {
-	    prevPtr = prevPtr->nextPtr;
-	}
-	prevPtr->nextPtr = borderPtr->nextPtr;
+        while (prevPtr->nextPtr != borderPtr) {
+            prevPtr = prevPtr->nextPtr;
+        }
+        prevPtr->nextPtr = borderPtr->nextPtr;
     }
     if (borderPtr->objRefCount == 0) {
-	ckfree((char *) borderPtr);
+        ckfree((char *)borderPtr);
     }
 }
 
@@ -478,8 +461,7 @@ Tk_Free3DBorder(Tk_3DBorder border)
  *----------------------------------------------------------------------
  */
 
-void
-Tk_Free3DBorderFromObj(Tk_Window tkwin, Tcl_Obj * objPtr)
+void Tk_Free3DBorderFromObj(Tk_Window tkwin, Tcl_Obj *objPtr)
 {
     Tk_Free3DBorder(Tk_Get3DBorderFromObj(tkwin, objPtr));
     FreeBorderObjProc(objPtr);
@@ -505,18 +487,16 @@ Tk_Free3DBorderFromObj(Tk_Window tkwin, Tcl_Obj * objPtr)
  *---------------------------------------------------------------------------
  */
 
-static void
-FreeBorderObjProc(Tcl_Obj * objPtr)
+static void FreeBorderObjProc(Tcl_Obj *objPtr)
 {
-    TkBorder *borderPtr = (TkBorder *) TclObjInternal(objPtr)->twoPtrValue.ptr1;
+    TkBorder *borderPtr = (TkBorder *)TclObjInternal(objPtr)->twoPtrValue.ptr1;
 
     if (borderPtr != NULL) {
-	borderPtr->objRefCount--;
-	if ((borderPtr->objRefCount == 0)
-		&& (borderPtr->resourceRefCount == 0)) {
-	    ckfree((char *) borderPtr);
-	}
-	TclObjInternal(objPtr)->twoPtrValue.ptr1 = (VOID *) NULL;
+        borderPtr->objRefCount--;
+        if ((borderPtr->objRefCount == 0) && (borderPtr->resourceRefCount == 0)) {
+            ckfree((char *)borderPtr);
+        }
+        TclObjInternal(objPtr)->twoPtrValue.ptr1 = (VOID *)NULL;
     }
 }
 
@@ -538,16 +518,15 @@ FreeBorderObjProc(Tcl_Obj * objPtr)
  *---------------------------------------------------------------------------
  */
 
-static void
-DupBorderObjProc(Tcl_Obj * srcObjPtr, Tcl_Obj * dupObjPtr)
+static void DupBorderObjProc(Tcl_Obj *srcObjPtr, Tcl_Obj *dupObjPtr)
 {
-    TkBorder *borderPtr = (TkBorder *) srcObjPtr->internalRep.twoPtrValue.ptr1;
+    TkBorder *borderPtr = (TkBorder *)srcObjPtr->internalRep.twoPtrValue.ptr1;
 
     dupObjPtr->typePtr = srcObjPtr->typePtr;
-    dupObjPtr->internalRep.twoPtrValue.ptr1 = (VOID *) borderPtr;
+    dupObjPtr->internalRep.twoPtrValue.ptr1 = (VOID *)borderPtr;
 
     if (borderPtr != NULL) {
-	borderPtr->objRefCount++;
+        borderPtr->objRefCount++;
     }
 }
 
@@ -568,10 +547,9 @@ DupBorderObjProc(Tcl_Obj * srcObjPtr, Tcl_Obj * dupObjPtr)
  *----------------------------------------------------------------------
  */
 
-void
-Tk_SetBackgroundFromBorder(Tk_Window tkwin, Tk_3DBorder border)
+void Tk_SetBackgroundFromBorder(Tk_Window tkwin, Tk_3DBorder border)
 {
-    register TkBorder *borderPtr = (TkBorder *) border;
+    register TkBorder *borderPtr = (TkBorder *)border;
 
     Tk_SetWindowBackground(tkwin, borderPtr->bgColorPtr->pixel);
 }
@@ -594,11 +572,9 @@ Tk_SetBackgroundFromBorder(Tk_Window tkwin, Tk_3DBorder border)
  *----------------------------------------------------------------------
  */
 
-int
-Tk_GetReliefFromObj(Tcl_Interp * interp, Tcl_Obj * objPtr, int * resultPtr)
+int Tk_GetReliefFromObj(Tcl_Interp *interp, Tcl_Obj *objPtr, int *resultPtr)
 {
-    return Tcl_GetIndexFromObj(interp, objPtr, reliefStrings, "relief", 0,
-	    resultPtr);
+    return Tcl_GetIndexFromObj(interp, objPtr, reliefStrings, "relief", 0, resultPtr);
 }
 
 /*
@@ -620,8 +596,7 @@ Tk_GetReliefFromObj(Tcl_Interp * interp, Tcl_Obj * objPtr, int * resultPtr)
  *----------------------------------------------------------------------
  */
 
-int
-Tk_GetRelief(Tcl_Interp * interp, CONST char * name, int * reliefPtr)
+int Tk_GetRelief(Tcl_Interp *interp, CONST char *name, int *reliefPtr)
 {
     char c;
     size_t length;
@@ -629,26 +604,24 @@ Tk_GetRelief(Tcl_Interp * interp, CONST char * name, int * reliefPtr)
     c = name[0];
     length = strlen(name);
     if ((c == 'f') && (strncmp(name, "flat", length) == 0)) {
-	*reliefPtr = TK_RELIEF_FLAT;
-    } else if ((c == 'g') && (strncmp(name, "groove", length) == 0)
-	    && (length >= 2)) {
+        *reliefPtr = TK_RELIEF_FLAT;
+    } else if ((c == 'g') && (strncmp(name, "groove", length) == 0) && (length >= 2)) {
         *reliefPtr = TK_RELIEF_GROOVE;
-    } else if ((c == 'r') && (strncmp(name, "raised", length) == 0)
-	    && (length >= 2)) {
-	*reliefPtr = TK_RELIEF_RAISED;
+    } else if ((c == 'r') && (strncmp(name, "raised", length) == 0) && (length >= 2)) {
+        *reliefPtr = TK_RELIEF_RAISED;
     } else if ((c == 'r') && (strncmp(name, "ridge", length) == 0)) {
         *reliefPtr = TK_RELIEF_RIDGE;
     } else if ((c == 's') && (strncmp(name, "solid", length) == 0)) {
-	*reliefPtr = TK_RELIEF_SOLID;
+        *reliefPtr = TK_RELIEF_SOLID;
     } else if ((c == 's') && (strncmp(name, "sunken", length) == 0)) {
-	*reliefPtr = TK_RELIEF_SUNKEN;
+        *reliefPtr = TK_RELIEF_SUNKEN;
     } else {
-	char buf[200];
+        char buf[200];
 
-	sprintf(buf, "bad relief type \"%.50s\": must be %s",
-		name, "flat, groove, raised, ridge, solid, or sunken");
-	Tcl_SetResult(interp, buf, TCL_VOLATILE);
-	return TCL_ERROR;
+        sprintf(buf, "bad relief type \"%.50s\": must be %s", name,
+                "flat, groove, raised, ridge, solid, or sunken");
+        Tcl_SetResult(interp, buf, TCL_VOLATILE);
+        return TCL_ERROR;
     }
     return TCL_OK;
 }
@@ -671,25 +644,24 @@ Tk_GetRelief(Tcl_Interp * interp, CONST char * name, int * reliefPtr)
  *--------------------------------------------------------------
  */
 
-CONST char *
-Tk_NameOfRelief(int relief)
+CONST char *Tk_NameOfRelief(int relief)
 {
     if (relief == TK_RELIEF_FLAT) {
-	return "flat";
+        return "flat";
     } else if (relief == TK_RELIEF_SUNKEN) {
-	return "sunken";
+        return "sunken";
     } else if (relief == TK_RELIEF_RAISED) {
-	return "raised";
+        return "raised";
     } else if (relief == TK_RELIEF_GROOVE) {
-	return "groove";
+        return "groove";
     } else if (relief == TK_RELIEF_RIDGE) {
-	return "ridge";
+        return "ridge";
     } else if (relief == TK_RELIEF_SOLID) {
-	return "solid";
+        return "solid";
     } else if (relief == TK_RELIEF_NULL) {
-	return "";
+        return "";
     } else {
-	return "unknown relief";
+        return "unknown relief";
     }
 }
 
@@ -714,34 +686,32 @@ Tk_NameOfRelief(int relief)
  *--------------------------------------------------------------
  */
 
-void
-Tk_Draw3DPolygon(tkwin, drawable, border, pointPtr, numPoints,
-	borderWidth, leftRelief)
-    Tk_Window tkwin;		/* Window for which border was allocated. */
-    Drawable drawable;		/* X window or pixmap in which to draw. */
-    Tk_3DBorder border;		/* Token for border to draw. */
-    XPoint *pointPtr;		/* Array of points describing
+void Tk_Draw3DPolygon(tkwin, drawable, border, pointPtr, numPoints, borderWidth,
+                      leftRelief) Tk_Window tkwin; /* Window for which border was allocated. */
+Drawable drawable;                                 /* X window or pixmap in which to draw. */
+Tk_3DBorder border;                                /* Token for border to draw. */
+XPoint *pointPtr;                                  /* Array of points describing
 				 * polygon.  All points must be
 				 * absolute (CoordModeOrigin). */
-    int numPoints;		/* Number of points at *pointPtr. */
-    int borderWidth;		/* Width of border, measured in
+int numPoints;                                     /* Number of points at *pointPtr. */
+int borderWidth;                                   /* Width of border, measured in
 				 * pixels to the left of the polygon's
 				 * trajectory.   May be negative. */
-    int leftRelief;		/* TK_RELIEF_RAISED or
+int leftRelief;                                    /* TK_RELIEF_RAISED or
 				 * TK_RELIEF_SUNKEN: indicates how
 				 * stuff to left of trajectory looks
 				 * relative to stuff on right. */
 {
     XPoint poly[4], b1, b2, newB1, newB2;
-    XPoint perp, c, shift1, shift2;	/* Used for handling parallel lines. */
+    XPoint perp, c, shift1, shift2; /* Used for handling parallel lines. */
     register XPoint *p1Ptr, *p2Ptr;
-    TkBorder *borderPtr = (TkBorder *) border;
+    TkBorder *borderPtr = (TkBorder *)border;
     GC gc;
     int i, lightOnLeft, dx, dy, parallel, pointsSeen;
     Display *display = Tk_Display(tkwin);
 
     if (borderPtr->lightGC == None) {
-	TkpGetShadows(borderPtr, tkwin);
+        TkpGetShadows(borderPtr, tkwin);
     }
 
     /*
@@ -749,16 +719,14 @@ Tk_Draw3DPolygon(tkwin, drawable, border, pointPtr, numPoints,
      */
 
     if ((leftRelief == TK_RELIEF_GROOVE) || (leftRelief == TK_RELIEF_RIDGE)) {
-	int halfWidth;
+        int halfWidth;
 
-	halfWidth = borderWidth/2;
-	Tk_Draw3DPolygon(tkwin, drawable, border, pointPtr, numPoints,
-		halfWidth, (leftRelief == TK_RELIEF_GROOVE) ? TK_RELIEF_RAISED
-		: TK_RELIEF_SUNKEN);
-	Tk_Draw3DPolygon(tkwin, drawable, border, pointPtr, numPoints,
-		-halfWidth, (leftRelief == TK_RELIEF_GROOVE) ? TK_RELIEF_SUNKEN
-		: TK_RELIEF_RAISED);
-	return;
+        halfWidth = borderWidth / 2;
+        Tk_Draw3DPolygon(tkwin, drawable, border, pointPtr, numPoints, halfWidth,
+                         (leftRelief == TK_RELIEF_GROOVE) ? TK_RELIEF_RAISED : TK_RELIEF_SUNKEN);
+        Tk_Draw3DPolygon(tkwin, drawable, border, pointPtr, numPoints, -halfWidth,
+                         (leftRelief == TK_RELIEF_GROOVE) ? TK_RELIEF_SUNKEN : TK_RELIEF_RAISED);
+        return;
     }
 
     /*
@@ -766,10 +734,10 @@ Tk_Draw3DPolygon(tkwin, drawable, border, pointPtr, numPoints,
      * (we'll close it automatically).
      */
 
-    p1Ptr = &pointPtr[numPoints-1];
+    p1Ptr = &pointPtr[numPoints - 1];
     p2Ptr = &pointPtr[0];
     if ((p1Ptr->x == p2Ptr->x) && (p1Ptr->y == p2Ptr->y)) {
-	numPoints--;
+        numPoints--;
     }
 
     /*
@@ -813,27 +781,27 @@ Tk_Draw3DPolygon(tkwin, drawable, border, pointPtr, numPoints,
      */
 
     pointsSeen = 0;
-    for (i = -2, p1Ptr = &pointPtr[numPoints-2], p2Ptr = p1Ptr+1;
-	    i < numPoints; i++, p1Ptr = p2Ptr, p2Ptr++) {
-	if ((i == -1) || (i == numPoints-1)) {
-	    p2Ptr = pointPtr;
-	}
-	if ((p2Ptr->x == p1Ptr->x) && (p2Ptr->y == p1Ptr->y)) {
-	    /*
+    for (i = -2, p1Ptr = &pointPtr[numPoints - 2], p2Ptr = p1Ptr + 1; i < numPoints;
+         i++, p1Ptr = p2Ptr, p2Ptr++) {
+        if ((i == -1) || (i == numPoints - 1)) {
+            p2Ptr = pointPtr;
+        }
+        if ((p2Ptr->x == p1Ptr->x) && (p2Ptr->y == p1Ptr->y)) {
+            /*
 	     * Ignore duplicate points (they'd cause core dumps in
 	     * ShiftLine calls below).
 	     */
-	    continue;
-	}
-	ShiftLine(p1Ptr, p2Ptr, borderWidth, &newB1);
-	newB2.x = newB1.x + (p2Ptr->x - p1Ptr->x);
-	newB2.y = newB1.y + (p2Ptr->y - p1Ptr->y);
-	poly[3] = *p1Ptr;
-	parallel = 0;
-	if (pointsSeen >= 1) {
-	    parallel = Intersect(&newB1, &newB2, &b1, &b2, &poly[2]);
+            continue;
+        }
+        ShiftLine(p1Ptr, p2Ptr, borderWidth, &newB1);
+        newB2.x = newB1.x + (p2Ptr->x - p1Ptr->x);
+        newB2.y = newB1.y + (p2Ptr->y - p1Ptr->y);
+        poly[3] = *p1Ptr;
+        parallel = 0;
+        if (pointsSeen >= 1) {
+            parallel = Intersect(&newB1, &newB2, &b1, &b2, &poly[2]);
 
-	    /*
+            /*
 	     * If two consecutive segments of the polygon are parallel,
 	     * then things get more complex.  Consider the following
 	     * diagram:
@@ -862,47 +830,46 @@ Tk_Draw3DPolygon(tkwin, drawable, border, pointPtr, numPoints,
 	     *    intersecting it with p1Ptr-p2Ptr.
 	     */
 
-	    if (parallel) {
-		perp.x = p1Ptr->x + (p2Ptr->y - p1Ptr->y);
-		perp.y = p1Ptr->y - (p2Ptr->x - p1Ptr->x);
-		(void) Intersect(p1Ptr, &perp, &b1, &b2, &poly[2]);
-		(void) Intersect(p1Ptr, &perp, &newB1, &newB2, &c);
-		ShiftLine(p1Ptr, &perp, borderWidth, &shift1);
-		shift2.x = shift1.x + (perp.x - p1Ptr->x);
-		shift2.y = shift1.y + (perp.y - p1Ptr->y);
-		(void) Intersect(p1Ptr, p2Ptr, &shift1, &shift2, &poly[3]);
-	    }
-	}
-	if (pointsSeen >= 2) {
-	    dx = poly[3].x - poly[0].x;
-	    dy = poly[3].y - poly[0].y;
-	    if (dx > 0) {
-		lightOnLeft = (dy <= dx);
-	    } else {
-		lightOnLeft = (dy < dx);
-	    }
-	    if (lightOnLeft ^ (leftRelief == TK_RELIEF_RAISED)) {
-		gc = borderPtr->lightGC;
-	    } else {
-		gc = borderPtr->darkGC;
-	    }
-	    XFillPolygon(display, drawable, gc, poly, 4, Convex,
-		    CoordModeOrigin);
-	}
-	b1.x = newB1.x;
-	b1.y = newB1.y;
-	b2.x = newB2.x;
-	b2.y = newB2.y;
-	poly[0].x = poly[3].x;
-	poly[0].y = poly[3].y;
-	if (parallel) {
-	    poly[1].x = c.x;
-	    poly[1].y = c.y;
-	} else if (pointsSeen >= 1) {
-	    poly[1].x = poly[2].x;
-	    poly[1].y = poly[2].y;
-	}
-	pointsSeen++;
+            if (parallel) {
+                perp.x = p1Ptr->x + (p2Ptr->y - p1Ptr->y);
+                perp.y = p1Ptr->y - (p2Ptr->x - p1Ptr->x);
+                (void)Intersect(p1Ptr, &perp, &b1, &b2, &poly[2]);
+                (void)Intersect(p1Ptr, &perp, &newB1, &newB2, &c);
+                ShiftLine(p1Ptr, &perp, borderWidth, &shift1);
+                shift2.x = shift1.x + (perp.x - p1Ptr->x);
+                shift2.y = shift1.y + (perp.y - p1Ptr->y);
+                (void)Intersect(p1Ptr, p2Ptr, &shift1, &shift2, &poly[3]);
+            }
+        }
+        if (pointsSeen >= 2) {
+            dx = poly[3].x - poly[0].x;
+            dy = poly[3].y - poly[0].y;
+            if (dx > 0) {
+                lightOnLeft = (dy <= dx);
+            } else {
+                lightOnLeft = (dy < dx);
+            }
+            if (lightOnLeft ^ (leftRelief == TK_RELIEF_RAISED)) {
+                gc = borderPtr->lightGC;
+            } else {
+                gc = borderPtr->darkGC;
+            }
+            XFillPolygon(display, drawable, gc, poly, 4, Convex, CoordModeOrigin);
+        }
+        b1.x = newB1.x;
+        b1.y = newB1.y;
+        b2.x = newB2.x;
+        b2.y = newB2.y;
+        poly[0].x = poly[3].x;
+        poly[0].y = poly[3].y;
+        if (parallel) {
+            poly[1].x = c.x;
+            poly[1].y = c.y;
+        } else if (pointsSeen >= 1) {
+            poly[1].x = poly[2].x;
+            poly[1].y = poly[2].y;
+        }
+        pointsSeen++;
     }
 }
 
@@ -922,19 +889,17 @@ Tk_Draw3DPolygon(tkwin, drawable, border, pointPtr, numPoints,
  *----------------------------------------------------------------------
  */
 
-void
-Tk_Fill3DRectangle(tkwin, drawable, border, x, y, width,
-	height, borderWidth, relief)
-    Tk_Window tkwin;		/* Window for which border was allocated. */
-    Drawable drawable;		/* X window or pixmap in which to draw. */
-    Tk_3DBorder border;		/* Token for border to draw. */
-    int x, y, width, height;	/* Outside area of rectangular region. */
-    int borderWidth;		/* Desired width for border, in
+void Tk_Fill3DRectangle(tkwin, drawable, border, x, y, width, height, borderWidth,
+                        relief) Tk_Window tkwin; /* Window for which border was allocated. */
+Drawable drawable;                               /* X window or pixmap in which to draw. */
+Tk_3DBorder border;                              /* Token for border to draw. */
+int x, y, width, height;                         /* Outside area of rectangular region. */
+int borderWidth;                                 /* Desired width for border, in
 				 * pixels. Border will be *inside* region. */
-    int relief;			/* Indicates 3D effect: TK_RELIEF_FLAT,
+int relief;                                      /* Indicates 3D effect: TK_RELIEF_FLAT,
 				 * TK_RELIEF_RAISED, or TK_RELIEF_SUNKEN. */
 {
-    register TkBorder *borderPtr = (TkBorder *) border;
+    register TkBorder *borderPtr = (TkBorder *)border;
     int doubleBorder;
 
     /*
@@ -944,30 +909,28 @@ Tk_Fill3DRectangle(tkwin, drawable, border, x, y, width,
      */
 
     if (relief == TK_RELIEF_FLAT) {
-	borderWidth = 0;
+        borderWidth = 0;
     } else {
-	/*
+        /*
 	 * We need to make this extra check, otherwise we will leave
 	 * garbage in thin frames [Bug: 3596]
 	 */
-	if (width < 2*borderWidth) {
-	    borderWidth = width/2;
-	}
-	if (height < 2*borderWidth) {
-	    borderWidth = height/2;
-	}
+        if (width < 2 * borderWidth) {
+            borderWidth = width / 2;
+        }
+        if (height < 2 * borderWidth) {
+            borderWidth = height / 2;
+        }
     }
-    doubleBorder = 2*borderWidth;
+    doubleBorder = 2 * borderWidth;
 
     if ((width > doubleBorder) && (height > doubleBorder)) {
-	XFillRectangle(Tk_Display(tkwin), drawable, borderPtr->bgGC,
-		x + borderWidth, y + borderWidth,
-		(unsigned int) (width - doubleBorder),
-		(unsigned int) (height - doubleBorder));
+        XFillRectangle(Tk_Display(tkwin), drawable, borderPtr->bgGC, x + borderWidth,
+                       y + borderWidth, (unsigned int)(width - doubleBorder),
+                       (unsigned int)(height - doubleBorder));
     }
     if (borderWidth) {
-	Tk_Draw3DRectangle(tkwin, drawable, border, x, y, width,
-		height, borderWidth, relief);
+        Tk_Draw3DRectangle(tkwin, drawable, border, x, y, width, height, borderWidth, relief);
     }
 }
 
@@ -987,31 +950,28 @@ Tk_Fill3DRectangle(tkwin, drawable, border, x, y, width,
  *----------------------------------------------------------------------
  */
 
-void
-Tk_Fill3DPolygon(tkwin, drawable, border, pointPtr, numPoints,
-	borderWidth, leftRelief)
-    Tk_Window tkwin;		/* Window for which border was allocated. */
-    Drawable drawable;		/* X window or pixmap in which to draw. */
-    Tk_3DBorder border;		/* Token for border to draw. */
-    XPoint *pointPtr;		/* Array of points describing
+void Tk_Fill3DPolygon(tkwin, drawable, border, pointPtr, numPoints, borderWidth,
+                      leftRelief) Tk_Window tkwin; /* Window for which border was allocated. */
+Drawable drawable;                                 /* X window or pixmap in which to draw. */
+Tk_3DBorder border;                                /* Token for border to draw. */
+XPoint *pointPtr;                                  /* Array of points describing
 				 * polygon.  All points must be
 				 * absolute (CoordModeOrigin). */
-    int numPoints;		/* Number of points at *pointPtr. */
-    int borderWidth;		/* Width of border, measured in
+int numPoints;                                     /* Number of points at *pointPtr. */
+int borderWidth;                                   /* Width of border, measured in
 				 * pixels to the left of the polygon's
 				 * trajectory.   May be negative. */
-    int leftRelief;			/* Indicates 3D effect of left side of
+int leftRelief;                                    /* Indicates 3D effect of left side of
 				 * trajectory relative to right:
 				 * TK_RELIEF_FLAT, TK_RELIEF_RAISED,
 				 * or TK_RELIEF_SUNKEN. */
 {
-    register TkBorder *borderPtr = (TkBorder *) border;
+    register TkBorder *borderPtr = (TkBorder *)border;
 
-    XFillPolygon(Tk_Display(tkwin), drawable, borderPtr->bgGC,
-	    pointPtr, numPoints, Complex, CoordModeOrigin);
+    XFillPolygon(Tk_Display(tkwin), drawable, borderPtr->bgGC, pointPtr, numPoints, Complex,
+                 CoordModeOrigin);
     if (leftRelief != TK_RELIEF_FLAT) {
-	Tk_Draw3DPolygon(tkwin, drawable, border, pointPtr, numPoints,
-		borderWidth, leftRelief);
+        Tk_Draw3DPolygon(tkwin, drawable, border, pointPtr, numPoints, borderWidth, leftRelief);
     }
 }
 
@@ -1031,8 +991,7 @@ Tk_Fill3DPolygon(tkwin, drawable, border, pointPtr, numPoints,
  *-------------------------------------------------------------
  */
 
-static void
-BorderInit(TkDisplay * dispPtr)
+static void BorderInit(TkDisplay *dispPtr)
 {
     dispPtr->borderInit = 1;
     Tcl_InitHashTable(&dispPtr->borderTable, TCL_STRING_KEYS);
@@ -1056,8 +1015,7 @@ BorderInit(TkDisplay * dispPtr)
  *--------------------------------------------------------------
  */
 
-static void
-ShiftLine(XPoint * p1Ptr, XPoint * p2Ptr, int distance, XPoint * p3Ptr)
+static void ShiftLine(XPoint *p1Ptr, XPoint *p2Ptr, int distance, XPoint *p3Ptr)
 {
     int dx, dy, dxNeg, dyNeg;
 
@@ -1082,43 +1040,43 @@ ShiftLine(XPoint * p1Ptr, XPoint * p2Ptr, int distance, XPoint * p3Ptr)
      */
 
     if (shiftTable[0] == 0) {
-	int i;
-	double tangent, cosine;
+        int i;
+        double tangent, cosine;
 
-	for (i = 0; i <= 128; i++) {
-	    tangent = i/128.0;
-	    cosine = 128/cos(atan(tangent)) + .5;
-	    shiftTable[i] = (int) cosine;
-	}
+        for (i = 0; i <= 128; i++) {
+            tangent = i / 128.0;
+            cosine = 128 / cos(atan(tangent)) + .5;
+            shiftTable[i] = (int)cosine;
+        }
     }
 
     *p3Ptr = *p1Ptr;
     dx = p2Ptr->x - p1Ptr->x;
     dy = p2Ptr->y - p1Ptr->y;
     if (dy < 0) {
-	dyNeg = 1;
-	dy = -dy;
+        dyNeg = 1;
+        dy = -dy;
     } else {
-	dyNeg = 0;
+        dyNeg = 0;
     }
     if (dx < 0) {
-	dxNeg = 1;
-	dx = -dx;
+        dxNeg = 1;
+        dx = -dx;
     } else {
-	dxNeg = 0;
+        dxNeg = 0;
     }
     if (dy <= dx) {
-	dy = ((distance * shiftTable[(dy<<7)/dx]) + 64) >> 7;
-	if (!dxNeg) {
-	    dy = -dy;
-	}
-	p3Ptr->y += dy;
+        dy = ((distance * shiftTable[(dy << 7) / dx]) + 64) >> 7;
+        if (!dxNeg) {
+            dy = -dy;
+        }
+        p3Ptr->y += dy;
     } else {
-	dx = ((distance * shiftTable[(dx<<7)/dy]) + 64) >> 7;
-	if (dyNeg) {
-	    dx = -dx;
-	}
-	p3Ptr->x += dx;
+        dx = ((distance * shiftTable[(dx << 7) / dy]) + 64) >> 7;
+        if (dyNeg) {
+            dx = -dx;
+        }
+        p3Ptr->x += dx;
     }
 }
 
@@ -1141,8 +1099,7 @@ ShiftLine(XPoint * p1Ptr, XPoint * p2Ptr, int distance, XPoint * p3Ptr)
  *--------------------------------------------------------------
  */
 
-static int
-Intersect(XPoint * a1Ptr, XPoint * a2Ptr, XPoint * b1Ptr, XPoint * b2Ptr, XPoint * iPtr)
+static int Intersect(XPoint *a1Ptr, XPoint *a2Ptr, XPoint *b1Ptr, XPoint *b2Ptr, XPoint *iPtr)
 {
     int dxadyb, dxbdya, dxadxb, dyadyb, p, q;
 
@@ -1152,35 +1109,35 @@ Intersect(XPoint * a1Ptr, XPoint * a2Ptr, XPoint * b1Ptr, XPoint * b2Ptr, XPoint
      * for the x-coordinate of intersection, then the y-coordinate.
      */
 
-    dxadyb = (a2Ptr->x - a1Ptr->x)*(b2Ptr->y - b1Ptr->y);
-    dxbdya = (b2Ptr->x - b1Ptr->x)*(a2Ptr->y - a1Ptr->y);
-    dxadxb = (a2Ptr->x - a1Ptr->x)*(b2Ptr->x - b1Ptr->x);
-    dyadyb = (a2Ptr->y - a1Ptr->y)*(b2Ptr->y - b1Ptr->y);
+    dxadyb = (a2Ptr->x - a1Ptr->x) * (b2Ptr->y - b1Ptr->y);
+    dxbdya = (b2Ptr->x - b1Ptr->x) * (a2Ptr->y - a1Ptr->y);
+    dxadxb = (a2Ptr->x - a1Ptr->x) * (b2Ptr->x - b1Ptr->x);
+    dyadyb = (a2Ptr->y - a1Ptr->y) * (b2Ptr->y - b1Ptr->y);
 
     if (dxadyb == dxbdya) {
-	return -1;
+        return -1;
     }
-    p = (a1Ptr->x*dxbdya - b1Ptr->x*dxadyb + (b1Ptr->y - a1Ptr->y)*dxadxb);
+    p = (a1Ptr->x * dxbdya - b1Ptr->x * dxadyb + (b1Ptr->y - a1Ptr->y) * dxadxb);
     q = dxbdya - dxadyb;
     if (q < 0) {
-	p = -p;
-	q = -q;
+        p = -p;
+        q = -q;
     }
     if (p < 0) {
-	iPtr->x = - ((-p + q/2)/q);
+        iPtr->x = -((-p + q / 2) / q);
     } else {
-	iPtr->x = (p + q/2)/q;
+        iPtr->x = (p + q / 2) / q;
     }
-    p = (a1Ptr->y*dxadyb - b1Ptr->y*dxbdya + (b1Ptr->x - a1Ptr->x)*dyadyb);
+    p = (a1Ptr->y * dxadyb - b1Ptr->y * dxbdya + (b1Ptr->x - a1Ptr->x) * dyadyb);
     q = dxadyb - dxbdya;
     if (q < 0) {
-	p = -p;
-	q = -q;
+        p = -p;
+        q = -q;
     }
     if (p < 0) {
-	iPtr->y = - ((-p + q/2)/q);
+        iPtr->y = -((-p + q / 2) / q);
     } else {
-	iPtr->y = (p + q/2)/q;
+        iPtr->y = (p + q / 2) / q;
     }
     return 0;
 }
@@ -1205,15 +1162,14 @@ Intersect(XPoint * a1Ptr, XPoint * a2Ptr, XPoint * b1Ptr, XPoint * b2Ptr, XPoint
  *----------------------------------------------------------------------
  */
 
-Tk_3DBorder
-Tk_Get3DBorderFromObj(Tk_Window tkwin, Tcl_Obj * objPtr)
+Tk_3DBorder Tk_Get3DBorderFromObj(Tk_Window tkwin, Tcl_Obj *objPtr)
 {
     TkBorder *borderPtr = NULL;
     Tcl_HashEntry *hashPtr;
-    TkDisplay *dispPtr = ((TkWindow *) tkwin)->dispPtr;
+    TkDisplay *dispPtr = ((TkWindow *)tkwin)->dispPtr;
 
     if (TclObjGetType(objPtr) != &tkBorderObjType) {
-	InitBorderObj(objPtr);
+        InitBorderObj(objPtr);
     }
 
     /*
@@ -1223,16 +1179,14 @@ Tk_Get3DBorderFromObj(Tk_Window tkwin, Tcl_Obj * objPtr)
      * representation of the Tcl_Obj.  Check it out...
      */
 
-    borderPtr = (TkBorder *) TclObjInternal(objPtr)->twoPtrValue.ptr1;
-    if ((borderPtr != NULL)
-	    && (borderPtr->resourceRefCount > 0)
-	    && (Tk_Screen(tkwin) == borderPtr->screen)
-	    && (Tk_Colormap(tkwin) == borderPtr->colormap)) {
-	/*
+    borderPtr = (TkBorder *)TclObjInternal(objPtr)->twoPtrValue.ptr1;
+    if ((borderPtr != NULL) && (borderPtr->resourceRefCount > 0) &&
+        (Tk_Screen(tkwin) == borderPtr->screen) && (Tk_Colormap(tkwin) == borderPtr->colormap)) {
+        /*
 	 * The object already points to the right border structure.
 	 * Just return it.
 	 */
-	return (Tk_3DBorder) borderPtr;
+        return (Tk_3DBorder)borderPtr;
     }
 
     /*
@@ -1249,20 +1203,20 @@ Tk_Get3DBorderFromObj(Tk_Window tkwin, Tcl_Obj * objPtr)
 
     hashPtr = Tcl_FindHashEntry(&dispPtr->borderTable, Tcl_GetString(objPtr));
     if (hashPtr == NULL) {
-	goto error;
+        goto error;
     }
-    for (borderPtr = (TkBorder *) Tcl_GetHashValue(hashPtr);
-	    (borderPtr != NULL); borderPtr = borderPtr->nextPtr) {
-	if ((Tk_Screen(tkwin) == borderPtr->screen)
-		&& (Tk_Colormap(tkwin) == borderPtr->colormap)) {
-	    FreeBorderObjProc(objPtr);
-	    TclObjInternal(objPtr)->twoPtrValue.ptr1 = (VOID *) borderPtr;
-	    borderPtr->objRefCount++;
-	    return (Tk_3DBorder) borderPtr;
-	}
+    for (borderPtr = (TkBorder *)Tcl_GetHashValue(hashPtr); (borderPtr != NULL);
+         borderPtr = borderPtr->nextPtr) {
+        if ((Tk_Screen(tkwin) == borderPtr->screen) &&
+            (Tk_Colormap(tkwin) == borderPtr->colormap)) {
+            FreeBorderObjProc(objPtr);
+            TclObjInternal(objPtr)->twoPtrValue.ptr1 = (VOID *)borderPtr;
+            borderPtr->objRefCount++;
+            return (Tk_3DBorder)borderPtr;
+        }
     }
 
-    error:
+error:
     panic("Tk_Get3DBorderFromObj called with non-existent border!");
     /*
      * The following code isn't reached; it's just there to please compilers.
@@ -1290,8 +1244,7 @@ Tk_Get3DBorderFromObj(Tk_Window tkwin, Tcl_Obj * objPtr)
  *----------------------------------------------------------------------
  */
 
-static void
-InitBorderObj(Tcl_Obj * objPtr)
+static void InitBorderObj(Tcl_Obj *objPtr)
 {
     Tcl_ObjType *typePtr;
 
@@ -1302,10 +1255,10 @@ InitBorderObj(Tcl_Obj * objPtr)
     Tcl_GetString(objPtr);
     typePtr = TclObjGetType(objPtr);
     if ((typePtr != NULL) && (typePtr->freeIntRepProc != NULL)) {
-	(*typePtr->freeIntRepProc)(objPtr);
+        (*typePtr->freeIntRepProc)(objPtr);
     }
-    TclObjSetType(objPtr,&tkBorderObjType);
-    TclObjInternal(objPtr)->twoPtrValue.ptr1 = (VOID *) NULL;
+    TclObjSetType(objPtr, &tkBorderObjType);
+    TclObjInternal(objPtr)->twoPtrValue.ptr1 = (VOID *)NULL;
 }
 
 /*
@@ -1327,30 +1280,26 @@ InitBorderObj(Tcl_Obj * objPtr)
  *----------------------------------------------------------------------
  */
 
-Tcl_Obj *
-TkDebugBorder(Tk_Window tkwin, char * name)
+Tcl_Obj *TkDebugBorder(Tk_Window tkwin, char *name)
 {
     TkBorder *borderPtr;
     Tcl_HashEntry *hashPtr;
     Tcl_Obj *resultPtr, *objPtr;
-    TkDisplay *dispPtr = ((TkWindow *) tkwin)->dispPtr;
+    TkDisplay *dispPtr = ((TkWindow *)tkwin)->dispPtr;
 
     resultPtr = Tcl_NewObj();
     hashPtr = Tcl_FindHashEntry(&dispPtr->borderTable, name);
     if (hashPtr != NULL) {
-	borderPtr = (TkBorder *) Tcl_GetHashValue(hashPtr);
-	if (borderPtr == NULL) {
-	    panic("TkDebugBorder found empty hash table entry");
-	}
-	for ( ; (borderPtr != NULL); borderPtr = borderPtr->nextPtr) {
-	    objPtr = Tcl_NewObj();
-	    Tcl_ListObjAppendElement(NULL, objPtr,
-		    Tcl_NewIntObj(borderPtr->resourceRefCount));
-	    Tcl_ListObjAppendElement(NULL, objPtr,
-		    Tcl_NewIntObj(borderPtr->objRefCount));
-	    Tcl_ListObjAppendElement(NULL, resultPtr, objPtr);
-	}
+        borderPtr = (TkBorder *)Tcl_GetHashValue(hashPtr);
+        if (borderPtr == NULL) {
+            panic("TkDebugBorder found empty hash table entry");
+        }
+        for (; (borderPtr != NULL); borderPtr = borderPtr->nextPtr) {
+            objPtr = Tcl_NewObj();
+            Tcl_ListObjAppendElement(NULL, objPtr, Tcl_NewIntObj(borderPtr->resourceRefCount));
+            Tcl_ListObjAppendElement(NULL, objPtr, Tcl_NewIntObj(borderPtr->objRefCount));
+            Tcl_ListObjAppendElement(NULL, resultPtr, objPtr);
+        }
     }
     return resultPtr;
 }
-

@@ -36,11 +36,9 @@ typedef struct _TixItclNameSp {
     CallFrame *savedVarFramePtr;
 } TixItclNameSp;
 
-#define DECLARE_ITCL_NAMESP(x,i) \
-    TixItclNameSp x; \
-    x.iPtr = (Interp*)(i);
+#define DECLARE_ITCL_NAMESP(x, i)                                                                  \
+    TixItclNameSp x;                                                                               \
+    x.iPtr = (Interp *)(i);
 
-extern int		TixItclSetGlobalNameSp _ANSI_ARGS_((
-			    TixItclNameSp * nameSpPtr, Tcl_Interp * interp));
-extern void		TixItclRestoreGlobalNameSp _ANSI_ARGS_((
-			    TixItclNameSp * nameSpPtr, Tcl_Interp * interp));
+extern int TixItclSetGlobalNameSp _ANSI_ARGS_((TixItclNameSp * nameSpPtr, Tcl_Interp *interp));
+extern void TixItclRestoreGlobalNameSp _ANSI_ARGS_((TixItclNameSp * nameSpPtr, Tcl_Interp *interp));

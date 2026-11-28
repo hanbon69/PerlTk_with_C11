@@ -29,7 +29,7 @@ typedef struct {
 } UnixFtFace;
 
 typedef struct {
-    TkFont font;	    	/* Stuff used by generic font package. Must be
+    TkFont font; /* Stuff used by generic font package. Must be
 				 * first in structure. */
     UnixFtFace *faces;
     int nfaces;
@@ -48,11 +48,10 @@ typedef struct {
  * Forward declarations...
  */
 
-static void		FinishedWithFont(UnixFtFont *fontPtr);
-static XftFont *	GetFont(UnixFtFont *fontPtr, FcChar32 ucs4);
-static UnixFtFont *	InitFont(Tk_Window tkwin, FcPattern *pattern,
-			    UnixFtFont *fontPtr);
-
+static void FinishedWithFont(UnixFtFont *fontPtr);
+static XftFont *GetFont(UnixFtFont *fontPtr, FcChar32 ucs4);
+static UnixFtFont *InitFont(Tk_Window tkwin, FcPattern *pattern, UnixFtFont *fontPtr);
+
 /*
  * Package initialization:
  * 	Nothing to do here except register the fact that we're using Xft in
@@ -63,9 +62,7 @@ static UnixFtFont *	InitFont(Tk_Window tkwin, FcPattern *pattern,
 #define TCL_CFGVAL_ENCODING "ascii"
 #endif
 
-void
-TkpFontPkgInit(
-    TkMainInfo *mainPtr)	/* The application being created. */
+void TkpFontPkgInit(TkMainInfo *mainPtr) /* The application being created. */
 {
 #if 0
     static Tcl_Config cfg[] = {
@@ -76,36 +73,32 @@ TkpFontPkgInit(
     Tcl_RegisterConfig(mainPtr->interp, "tk", cfg, TCL_CFGVAL_ENCODING);
 #endif
 }
-
-static XftFont *
-GetFont(
-    UnixFtFont *fontPtr,
-    FcChar32 ucs4)
+
+static XftFont *GetFont(UnixFtFont *fontPtr, FcChar32 ucs4)
 {
     int i;
 
     if (ucs4) {
-	for (i = 0; i < fontPtr->nfaces; i++) {
-	    FcCharSet *charset = fontPtr->faces[i].charset;
-	    if (charset && FcCharSetHasChar(charset, ucs4)) {
-		break;
-	    }
-	}
-	if (i == fontPtr->nfaces) {
-	    i = 0;
-	}
+        for (i = 0; i < fontPtr->nfaces; i++) {
+            FcCharSet *charset = fontPtr->faces[i].charset;
+            if (charset && FcCharSetHasChar(charset, ucs4)) {
+                break;
+            }
+        }
+        if (i == fontPtr->nfaces) {
+            i = 0;
+        }
     } else {
-	i = 0;
+        i = 0;
     }
     if (!fontPtr->faces[i].ftFont) {
-	FcPattern *pat = FcFontRenderPrepare(0, fontPtr->pattern,
-		fontPtr->faces[i].source);
+        FcPattern *pat = FcFontRenderPrepare(0, fontPtr->pattern, fontPtr->faces[i].source);
 
-	fontPtr->faces[i].ftFont = XftFontOpenPattern(fontPtr->display, pat);
+        fontPtr->faces[i].ftFont = XftFontOpenPattern(fontPtr->display, pat);
     }
     return fontPtr->faces[i].ftFont;
 }
-
+
 /*
  *---------------------------------------------------------------------------
  *
@@ -120,11 +113,7 @@ GetFont(
  *---------------------------------------------------------------------------
  */
 
-static UnixFtFont *
-InitFont(
-    Tk_Window tkwin,
-    FcPattern *pattern,
-    UnixFtFont *fontPtr)
+static UnixFtFont *InitFont(Tk_Window tkwin, FcPattern *pattern, UnixFtFont *fontPtr)
 {
     TkFontAttributes *faPtr;
     TkFontMetrics *fmPtr;
@@ -138,7 +127,7 @@ InitFont(
     XftFont *ftFont;
 
     if (!fontPtr) {
-	fontPtr = (UnixFtFont *) ckalloc(sizeof(UnixFtFont));
+        fontPtr = (UnixFtFont *)ckalloc(sizeof(UnixFtFont));
     }
 
     FcConfigSubstitute(0, pattern, FcMatchPattern);
@@ -150,14 +139,14 @@ InitFont(
 
     set = FcFontSort(0, pattern, FcTrue, &charset, &result);
     if (!set) {
-	FcPatternDestroy(pattern);
-	ckfree((char *) fontPtr);
-	return NULL;
+        FcPatternDestroy(pattern);
+        ckfree((char *)fontPtr);
+        return NULL;
     }
 
     fontPtr->charset = charset;
     fontPtr->pattern = pattern;
-    fontPtr->faces = (UnixFtFace *) ckalloc(set->nfont * sizeof(UnixFtFace));
+    fontPtr->faces = (UnixFtFace *)ckalloc(set->nfont * sizeof(UnixFtFace));
     fontPtr->nfaces = set->nfont;
     fontPtr->set = set;
 
@@ -166,14 +155,13 @@ InitFont(
      */
 
     for (i = 0; i < set->nfont; i++) {
-	fontPtr->faces[i].ftFont = 0;
-	fontPtr->faces[i].source = set->fonts[i];
-	if (FcPatternGetCharSet(set->fonts[i], FC_CHARSET, 0,
-		&charset) == FcResultMatch) {
-	    fontPtr->faces[i].charset = FcCharSetCopy(charset);
-	} else {
-	    fontPtr->faces[i].charset = 0;
-	}
+        fontPtr->faces[i].ftFont = 0;
+        fontPtr->faces[i].source = set->fonts[i];
+        if (FcPatternGetCharSet(set->fonts[i], FC_CHARSET, 0, &charset) == FcResultMatch) {
+            fontPtr->faces[i].charset = FcCharSetCopy(charset);
+        } else {
+            fontPtr->faces[i].charset = 0;
+        }
     }
 
     fontPtr->font.fid = XLoadFont(Tk_Display(tkwin), "fixed");
@@ -193,56 +181,49 @@ InitFont(
      * Build the Tk font structure
      */
 
-    if (XftPatternGetString(ftFont->pattern, XFT_FAMILY, 0,
-	    &family) != XftResultMatch) {
-	family = "Unknown";
+    if (XftPatternGetString(ftFont->pattern, XFT_FAMILY, 0, &family) != XftResultMatch) {
+        family = "Unknown";
     }
 
-    if (XftPatternGetInteger(ftFont->pattern, XFT_WEIGHT, 0,
-	    &weight) != XftResultMatch) {
-	weight = XFT_WEIGHT_MEDIUM;
+    if (XftPatternGetInteger(ftFont->pattern, XFT_WEIGHT, 0, &weight) != XftResultMatch) {
+        weight = XFT_WEIGHT_MEDIUM;
     }
     if (weight <= XFT_WEIGHT_MEDIUM) {
-	weight = TK_FW_NORMAL;
+        weight = TK_FW_NORMAL;
     } else {
-	weight = TK_FW_BOLD;
+        weight = TK_FW_BOLD;
     }
 
-    if (XftPatternGetInteger(ftFont->pattern, XFT_SLANT, 0,
-	    &slant) != XftResultMatch) {
-	slant = XFT_SLANT_ROMAN;
+    if (XftPatternGetInteger(ftFont->pattern, XFT_SLANT, 0, &slant) != XftResultMatch) {
+        slant = XFT_SLANT_ROMAN;
     }
     if (slant <= XFT_SLANT_ROMAN) {
-	slant = TK_FS_ROMAN;
+        slant = TK_FS_ROMAN;
     } else {
-	slant = TK_FS_ITALIC;
+        slant = TK_FS_ITALIC;
     }
 
     /* Different font size handling in Tcl/Tk and Perl/Tk */
-    if (XftPatternGetDouble(pattern, XFT_PIXEL_SIZE, 0,
-		&dSize) != XftResultMatch) {
-	if (XftPatternGetDouble(pattern, XFT_SIZE, 0, &dSize)
-			!= XftResultMatch) {
-	    size = -12;
-	} else {
-	    size = (int)(dSize+0.5);
-	}
+    if (XftPatternGetDouble(pattern, XFT_PIXEL_SIZE, 0, &dSize) != XftResultMatch) {
+        if (XftPatternGetDouble(pattern, XFT_SIZE, 0, &dSize) != XftResultMatch) {
+            size = -12;
+        } else {
+            size = (int)(dSize + 0.5);
+        }
     } else {
-	size = -(int)(dSize+0.5);
+        size = -(int)(dSize + 0.5);
     }
 
-    if (XftPatternGetInteger(ftFont->pattern, XFT_SPACING, 0,
-	    &spacing) != XftResultMatch) {
-	spacing = XFT_PROPORTIONAL;
+    if (XftPatternGetInteger(ftFont->pattern, XFT_SPACING, 0, &spacing) != XftResultMatch) {
+        spacing = XFT_PROPORTIONAL;
     }
     if (spacing == XFT_PROPORTIONAL) {
-	spacing = 0;
+        spacing = 0;
     } else {
-	spacing = 1;
+        spacing = 1;
     }
 #if DEBUG_FONTSEL
-    printf("family %s size %g weight %d slant %d\n",
-	    family, size, weight, slant);
+    printf("family %s size %g weight %d slant %d\n", family, size, weight, slant);
 #endif /* DEBUG_FONTSEL */
 
     faPtr = &fontPtr->font.fa;
@@ -261,42 +242,37 @@ InitFont(
 
     return fontPtr;
 }
-
-static void
-FinishedWithFont(
-    UnixFtFont *fontPtr)
+
+static void FinishedWithFont(UnixFtFont *fontPtr)
 {
     Display *display = fontPtr->display;
     Tk_ErrorHandler handler;
     int i;
 
-    handler = Tk_CreateErrorHandler(display, -1, -1, -1, NULL,
-	    (ClientData) NULL);
+    handler = Tk_CreateErrorHandler(display, -1, -1, -1, NULL, (ClientData)NULL);
     for (i = 0; i < fontPtr->nfaces; i++) {
-	if (fontPtr->faces[i].ftFont) {
-	    XftFontClose(fontPtr->display, fontPtr->faces[i].ftFont);
-	}
-	if (fontPtr->faces[i].charset) {
-	    FcCharSetDestroy(fontPtr->faces[i].charset);
-	}
+        if (fontPtr->faces[i].ftFont) {
+            XftFontClose(fontPtr->display, fontPtr->faces[i].ftFont);
+        }
+        if (fontPtr->faces[i].charset) {
+            FcCharSetDestroy(fontPtr->faces[i].charset);
+        }
     }
     free(fontPtr->faces);
     FcFontSetDestroy(fontPtr->set);
     FcPatternDestroy(fontPtr->pattern);
     FcCharSetDestroy(fontPtr->charset);
     if (fontPtr->ftDraw) {
-	XftDrawDestroy(fontPtr->ftDraw);
+        XftDrawDestroy(fontPtr->ftDraw);
     }
     if (fontPtr->font.fid) {
-	XUnloadFont(fontPtr->display, fontPtr->font.fid);
+        XUnloadFont(fontPtr->display, fontPtr->font.fid);
     }
     Tk_DeleteErrorHandler(handler);
 }
-
-TkFont *
-TkpGetNativeFont(
-    Tk_Window tkwin,		/* For display where font will be used. */
-    CONST char *name)		/* Platform-specific font name. */
+
+TkFont *TkpGetNativeFont(Tk_Window tkwin,  /* For display where font will be used. */
+                         CONST char *name) /* Platform-specific font name. */
 {
     UnixFtFont *fontPtr;
     FcPattern *pattern;
@@ -309,21 +285,21 @@ TkpGetNativeFont(
      * TkFontParseXLFD and FcNameParse are used before trying XftXlfdParse
      */
     if (*name == '-') {
-	TkFontAttributes fa;
-	TkXLFDAttributes xa;
-	if (TkFontParseXLFD(name, &fa, &xa) != TCL_OK) {
-	    return NULL;
-	} else {
-	    return TkpGetFontFromAttributes(NULL, tkwin, &fa);
-	}
-    } else if (strpbrk(name,":,=") || !strpbrk(name," {")) {
-	pattern = FcNameParse ((FcChar8 *) name);
+        TkFontAttributes fa;
+        TkXLFDAttributes xa;
+        if (TkFontParseXLFD(name, &fa, &xa) != TCL_OK) {
+            return NULL;
+        } else {
+            return TkpGetFontFromAttributes(NULL, tkwin, &fa);
+        }
+    } else if (strpbrk(name, ":,=") || !strpbrk(name, " {")) {
+        pattern = FcNameParse((FcChar8 *)name);
     } else {
-	/* Tcl/Tk version */
-	pattern = XftXlfdParse(name, FcFalse, FcFalse);
+        /* Tcl/Tk version */
+        pattern = XftXlfdParse(name, FcFalse, FcFalse);
     }
     if (!pattern) {
-	return NULL;
+        return NULL;
     }
 
     /*
@@ -333,87 +309,83 @@ TkpGetNativeFont(
 
     fontPtr = InitFont(tkwin, pattern, NULL);
     if (!fontPtr) {
-	return NULL;
+        return NULL;
     }
     return &fontPtr->font;
 }
-
-TkFont *
-TkpGetFontFromAttributes(
-    TkFont *tkFontPtr,		/* If non-NULL, store the information in this
+
+TkFont *TkpGetFontFromAttributes(TkFont *tkFontPtr, /* If non-NULL, store the information in this
 				 * existing TkFont structure, rather than
 				 * allocating a new structure to hold the
 				 * font; the existing contents of the font
 				 * will be released. If NULL, a new TkFont
 				 * structure is allocated. */
-    Tk_Window tkwin,		/* For display where font will be used. */
-    CONST TkFontAttributes *faPtr)
-				/* Set of attributes to match. */
+                                 Tk_Window tkwin,   /* For display where font will be used. */
+                                 CONST TkFontAttributes *faPtr)
+/* Set of attributes to match. */
 {
     XftPattern *pattern;
     int weight, slant;
     UnixFtFont *fontPtr;
 
 #if DEBUG_FONTSEL
-    printf("TkpGetFontFromAttributes %s-%d %d %d\n", faPtr->family,
-	    faPtr->size, faPtr->weight, faPtr->slant);
+    printf("TkpGetFontFromAttributes %s-%d %d %d\n", faPtr->family, faPtr->size, faPtr->weight,
+           faPtr->slant);
 #endif /* DEBUG_FONTSEL */
     pattern = XftPatternCreate();
     if (faPtr->family) {
-	XftPatternAddString(pattern, XFT_FAMILY, faPtr->family);
+        XftPatternAddString(pattern, XFT_FAMILY, faPtr->family);
     }
     if (faPtr->size > 0) {
-	XftPatternAddInteger(pattern, XFT_SIZE, faPtr->size);
+        XftPatternAddInteger(pattern, XFT_SIZE, faPtr->size);
     } else if (faPtr->size < 0) {
-	XftPatternAddInteger(pattern, XFT_PIXEL_SIZE, -faPtr->size);
+        XftPatternAddInteger(pattern, XFT_PIXEL_SIZE, -faPtr->size);
     } else {
-	XftPatternAddInteger(pattern, XFT_SIZE, 12);
+        XftPatternAddInteger(pattern, XFT_SIZE, 12);
     }
     switch (faPtr->weight) {
     case TK_FW_NORMAL:
     default:
-	weight = XFT_WEIGHT_MEDIUM;
-	break;
+        weight = XFT_WEIGHT_MEDIUM;
+        break;
     case TK_FW_BOLD:
-	weight = XFT_WEIGHT_BOLD;
-	break;
+        weight = XFT_WEIGHT_BOLD;
+        break;
     }
     XftPatternAddInteger(pattern, XFT_WEIGHT, weight);
     switch (faPtr->slant) {
     case TK_FS_ROMAN:
     default:
-	slant = XFT_SLANT_ROMAN;
-	break;
+        slant = XFT_SLANT_ROMAN;
+        break;
     case TK_FS_ITALIC:
-	slant = XFT_SLANT_ITALIC;
-	break;
+        slant = XFT_SLANT_ITALIC;
+        break;
     case TK_FS_OBLIQUE:
-	slant = XFT_SLANT_OBLIQUE;
-	break;
+        slant = XFT_SLANT_OBLIQUE;
+        break;
     }
     XftPatternAddInteger(pattern, XFT_SLANT, slant);
 
-    fontPtr = (UnixFtFont *) tkFontPtr;
+    fontPtr = (UnixFtFont *)tkFontPtr;
     if (fontPtr != NULL) {
-	FinishedWithFont(fontPtr);
+        FinishedWithFont(fontPtr);
     }
     fontPtr = InitFont(tkwin, pattern, fontPtr);
     if (!fontPtr) {
-	return NULL;
+        return NULL;
     }
     return &fontPtr->font;
 }
-
-void
-TkpDeleteFont(
-    TkFont *tkFontPtr)		/* Token of font to be deleted. */
+
+void TkpDeleteFont(TkFont *tkFontPtr) /* Token of font to be deleted. */
 {
-    UnixFtFont *fontPtr = (UnixFtFont *) tkFontPtr;
+    UnixFtFont *fontPtr = (UnixFtFont *)tkFontPtr;
 
     FinishedWithFont(fontPtr);
     /* XXX tkUnixFont.c doesn't free tkFontPtr... */
 }
-
+
 /*
  *---------------------------------------------------------------------------
  *
@@ -429,10 +401,8 @@ TkpDeleteFont(
  *---------------------------------------------------------------------------
  */
 
-void
-TkpGetFontFamilies(
-    Tcl_Interp *interp,		/* Interp to hold result. */
-    Tk_Window tkwin)		/* For display to query. */
+void TkpGetFontFamilies(Tcl_Interp *interp, /* Interp to hold result. */
+                        Tk_Window tkwin)    /* For display to query. */
 {
     Tcl_Obj *resultPtr, *strPtr;
     XftFontSet *list;
@@ -441,20 +411,18 @@ TkpGetFontFamilies(
 
     resultPtr = Tcl_NewListObj(0, NULL);
 
-    list = XftListFonts(Tk_Display(tkwin), Tk_ScreenNumber(tkwin), 0,
-	    XFT_FAMILY, NULL);
+    list = XftListFonts(Tk_Display(tkwin), Tk_ScreenNumber(tkwin), 0, XFT_FAMILY, NULL);
     for (i = 0; i < list->nfont; i++) {
-	if (XftPatternGetString(list->fonts[i], XFT_FAMILY, 0,
-		&family) == XftResultMatch) {
-	    strPtr = Tcl_NewStringObj(Tk_GetUid(family), -1);
-	    Tcl_ListObjAppendElement(NULL, resultPtr, strPtr);
-	}
+        if (XftPatternGetString(list->fonts[i], XFT_FAMILY, 0, &family) == XftResultMatch) {
+            strPtr = Tcl_NewStringObj(Tk_GetUid(family), -1);
+            Tcl_ListObjAppendElement(NULL, resultPtr, strPtr);
+        }
     }
     XftFontSetDestroy(list);
 
     Tcl_SetObjResult(interp, resultPtr);
 }
-
+
 /*
  *-------------------------------------------------------------------------
  *
@@ -468,74 +436,64 @@ TkpGetFontFamilies(
  *-------------------------------------------------------------------------
  */
 
-void
-TkpGetSubFonts(
-    Tcl_Interp *interp,
-    Tk_Font tkfont)
+void TkpGetSubFonts(Tcl_Interp *interp, Tk_Font tkfont)
 {
     Tcl_Obj *objv[5], *listPtr, *resultPtr;
-    UnixFtFont *fontPtr = (UnixFtFont *) tkfont;
+    UnixFtFont *fontPtr = (UnixFtFont *)tkfont;
     FcPattern *pattern;
     char *family, *foundry, *encoding, *file;
     int i;
 
     resultPtr = Tcl_NewListObj(0, NULL);
 
-    for (i = 0; i < fontPtr->nfaces ; ++i) {
- 	pattern = FcFontRenderPrepare(0, fontPtr->pattern,
-		fontPtr->faces[i].source);
+    for (i = 0; i < fontPtr->nfaces; ++i) {
+        pattern = FcFontRenderPrepare(0, fontPtr->pattern, fontPtr->faces[i].source);
 
-	if (XftPatternGetString(pattern, XFT_FAMILY, 0,
-		&family) != XftResultMatch) {
-	    family = "Unknown";
-	}
-	if (XftPatternGetString(pattern, XFT_FOUNDRY, 0,
-		&foundry) != XftResultMatch) {
-	    foundry = "Unknown";
-	}
-	if (XftPatternGetString(pattern, XFT_ENCODING, 0,
-		&encoding) != XftResultMatch) {
-	    encoding = "Unknown";
-	}
-	if (XftPatternGetString(pattern, XFT_FILE, 0,
-		&file) != XftResultMatch) {
-	    encoding = "Unknown";
-	}
-	objv[0] = Tcl_NewStringObj(family, -1);
-	objv[1] = Tcl_NewStringObj(foundry, -1);
-	objv[2] = Tcl_NewStringObj(encoding, -1);
-	objv[3] = Tcl_NewIntObj(-1); /* trigger (?), NYI, added in Perl/Tk */
-	objv[4] = Tcl_NewStringObj(file, -1); /* added in Perl/Tk */
-	listPtr = Tcl_NewListObj(5, objv);
-	Tcl_ListObjAppendElement(NULL, resultPtr, listPtr);
+        if (XftPatternGetString(pattern, XFT_FAMILY, 0, &family) != XftResultMatch) {
+            family = "Unknown";
+        }
+        if (XftPatternGetString(pattern, XFT_FOUNDRY, 0, &foundry) != XftResultMatch) {
+            foundry = "Unknown";
+        }
+        if (XftPatternGetString(pattern, XFT_ENCODING, 0, &encoding) != XftResultMatch) {
+            encoding = "Unknown";
+        }
+        if (XftPatternGetString(pattern, XFT_FILE, 0, &file) != XftResultMatch) {
+            encoding = "Unknown";
+        }
+        objv[0] = Tcl_NewStringObj(family, -1);
+        objv[1] = Tcl_NewStringObj(foundry, -1);
+        objv[2] = Tcl_NewStringObj(encoding, -1);
+        objv[3] = Tcl_NewIntObj(-1);          /* trigger (?), NYI, added in Perl/Tk */
+        objv[4] = Tcl_NewStringObj(file, -1); /* added in Perl/Tk */
+        listPtr = Tcl_NewListObj(5, objv);
+        Tcl_ListObjAppendElement(NULL, resultPtr, listPtr);
     }
     Tcl_SetObjResult(interp, resultPtr);
 }
-
-int
-Tk_MeasureChars(
-    Tk_Font tkfont,		/* Font in which characters will be drawn. */
-    CONST char *source,		/* UTF-8 string to be displayed. Need not be
+
+int Tk_MeasureChars(Tk_Font tkfont,     /* Font in which characters will be drawn. */
+                    CONST char *source, /* UTF-8 string to be displayed. Need not be
 				 * '\0' terminated. */
-    int numBytes,		/* Maximum number of bytes to consider from
+                    int numBytes,       /* Maximum number of bytes to consider from
 				 * source string. */
-    int maxLength,		/* If >= 0, maxLength specifies the longest
+                    int maxLength,      /* If >= 0, maxLength specifies the longest
 				 * permissible line length in pixels; don't
 				 * consider any character that would cross
 				 * this x-position. If < 0, then line length
 				 * is unbounded and the flags argument is
 				 * ignored. */
-    int flags,			/* Various flag bits OR-ed together:
+                    int flags,          /* Various flag bits OR-ed together:
 				 * TK_PARTIAL_OK means include the last char
 				 * which only partially fit on this line.
 				 * TK_WHOLE_WORDS means stop on a word
 				 * boundary, if possible. TK_AT_LEAST_ONE
 				 * means return at least one character even if
 				 * no characters fit. */
-    int *lengthPtr)		/* Filled with x-location just after the
+                    int *lengthPtr)     /* Filled with x-location just after the
 				 * terminating character. */
 {
-    UnixFtFont *fontPtr = (UnixFtFont *) tkfont;
+    UnixFtFont *fontPtr = (UnixFtFont *)tkfont;
     XftFont *ftFont;
     FcChar32 c;
     int clen;
@@ -552,55 +510,54 @@ Tk_MeasureChars(
     curByte = 0;
     sawNonSpace = 0;
     while (numBytes > 0) {
-	Tcl_UniChar unichar;
+        Tcl_UniChar unichar;
 
-	clen = Tcl_UtfToUniChar(source, &unichar);
-	c = (FcChar32)unichar;
+        clen = Tcl_UtfToUniChar(source, &unichar);
+        c = (FcChar32)unichar;
 
-	if (clen <= 0) {
-	    /*
+        if (clen <= 0) {
+            /*
 	     * This can't happen (but see #1185640)
 	     */
 
-	    *lengthPtr = curX;
-	    return curByte;
-	}
+            *lengthPtr = curX;
+            return curByte;
+        }
 
-	source += clen;
-	numBytes -= clen;
-	if (c < 256 && isspace(c)) {		/* I18N: ??? */
-	    if (sawNonSpace) {
-		termByte = curByte;
-		termX = curX;
-		sawNonSpace = 0;
-	    }
-	} else {
-	    sawNonSpace = 1;
-	}
+        source += clen;
+        numBytes -= clen;
+        if (c < 256 && isspace(c)) { /* I18N: ??? */
+            if (sawNonSpace) {
+                termByte = curByte;
+                termX = curX;
+                sawNonSpace = 0;
+            }
+        } else {
+            sawNonSpace = 1;
+        }
 
 #if DEBUG_FONTSEL
-	string[len++] = (char) c;
+        string[len++] = (char)c;
 #endif /* DEBUG_FONTSEL */
-	ftFont = GetFont(fontPtr, c);
+        ftFont = GetFont(fontPtr, c);
 
-	XftTextExtents32(fontPtr->display, ftFont, &c, 1, &extents);
+        XftTextExtents32(fontPtr->display, ftFont, &c, 1, &extents);
 
-	newX = curX + extents.xOff;
-	newByte = curByte + clen;
-	if (maxLength >= 0 && newX > maxLength) {
-	    if (flags & TK_PARTIAL_OK ||
-		    (flags & TK_AT_LEAST_ONE && curByte == 0)) {
-		curX = newX;
-		curByte = newByte;
-	    } else if (flags & TK_WHOLE_WORDS && termX != 0) {
-		curX = termX;
-		curByte = termByte;
-	    }
-	    break;
-	}
+        newX = curX + extents.xOff;
+        newByte = curByte + clen;
+        if (maxLength >= 0 && newX > maxLength) {
+            if (flags & TK_PARTIAL_OK || (flags & TK_AT_LEAST_ONE && curByte == 0)) {
+                curX = newX;
+                curByte = newByte;
+            } else if (flags & TK_WHOLE_WORDS && termX != 0) {
+                curX = termX;
+                curByte = termByte;
+            }
+            break;
+        }
 
-	curX = newX;
-	curByte = newByte;
+        curX = newX;
+        curByte = newByte;
     }
 #if DEBUG_FONTSEL
     string[len] = '\0';
@@ -609,39 +566,34 @@ Tk_MeasureChars(
     *lengthPtr = curX;
     return curByte;
 }
-
-int
-TkpMeasureCharsInContext(Tk_Font tkfont, CONST char * source, int numBytes,
-			 int rangeStart, int rangeLength, int maxLength,
-			 int flags, int * lengthPtr)
-{
-    (void) numBytes; /*unused*/
-    return Tk_MeasureChars(tkfont, source + rangeStart, rangeLength,
-	    maxLength, flags, lengthPtr);
-}
-
-#define NUM_SPEC    1024
 
-void
-Tk_DrawChars(
-    Display *display,		/* Display on which to draw. */
-    Drawable drawable,		/* Window or pixmap in which to draw. */
-    GC gc,			/* Graphics context for drawing characters. */
-    Tk_Font tkfont,		/* Font in which characters will be drawn;
+int TkpMeasureCharsInContext(Tk_Font tkfont, CONST char *source, int numBytes, int rangeStart,
+                             int rangeLength, int maxLength, int flags, int *lengthPtr)
+{
+    (void)numBytes; /*unused*/
+    return Tk_MeasureChars(tkfont, source + rangeStart, rangeLength, maxLength, flags, lengthPtr);
+}
+
+#define NUM_SPEC 1024
+
+void Tk_DrawChars(Display *display,   /* Display on which to draw. */
+                  Drawable drawable,  /* Window or pixmap in which to draw. */
+                  GC gc,              /* Graphics context for drawing characters. */
+                  Tk_Font tkfont,     /* Font in which characters will be drawn;
 				 * must be the same as font used in GC. */
-    CONST char *source,		/* UTF-8 string to be displayed. Need not be
+                  CONST char *source, /* UTF-8 string to be displayed. Need not be
 				 * '\0' terminated. All Tk meta-characters
 				 * (tabs, control characters, and newlines)
 				 * should be stripped out of the string that
 				 * is passed to this function. If they are not
 				 * stripped out, they will be displayed as
 				 * regular printing characters. */
-    int numBytes,		/* Number of bytes in string. */
-    int x, int y)		/* Coordinates at which to place origin of
+                  int numBytes,       /* Number of bytes in string. */
+                  int x, int y)       /* Coordinates at which to place origin of
 				 * string when drawing. */
 {
-    const int maxCoord = 0x7FFF;	/* Xft coordinates are 16 bit values */
-    UnixFtFont *fontPtr = (UnixFtFont *) tkfont;
+    const int maxCoord = 0x7FFF; /* Xft coordinates are 16 bit values */
+    UnixFtFont *fontPtr = (UnixFtFont *)tkfont;
     XGCValues values;
     XColor xcolor;
     int clen;
@@ -651,71 +603,66 @@ Tk_DrawChars(
 
     if (fontPtr->ftDraw == 0) {
 #if DEBUG_FONTSEL
-	printf("Switch to drawable 0x%x\n", drawable);
+        printf("Switch to drawable 0x%x\n", drawable);
 #endif /* DEBUG_FONTSEL */
-	fontPtr->ftDraw = XftDrawCreate(display, drawable,
-		DefaultVisual(display, fontPtr->screen),
-		DefaultColormap(display, fontPtr->screen));
-	fontPtr->drawable = drawable;
+        fontPtr->ftDraw = XftDrawCreate(display, drawable, DefaultVisual(display, fontPtr->screen),
+                                        DefaultColormap(display, fontPtr->screen));
+        fontPtr->drawable = drawable;
     } else {
-	Tk_ErrorHandler handler;
+        Tk_ErrorHandler handler;
 
-	handler = Tk_CreateErrorHandler(display, -1, -1, -1, NULL,
-		(ClientData) NULL);
-	XftDrawChange(fontPtr->ftDraw, drawable);
-	fontPtr->drawable = drawable;
-	Tk_DeleteErrorHandler(handler);
+        handler = Tk_CreateErrorHandler(display, -1, -1, -1, NULL, (ClientData)NULL);
+        XftDrawChange(fontPtr->ftDraw, drawable);
+        fontPtr->drawable = drawable;
+        Tk_DeleteErrorHandler(handler);
     }
     XGetGCValues(display, gc, GCForeground, &values);
     if (values.foreground != fontPtr->color.pixel) {
-	xcolor.pixel = values.foreground;
-	XQueryColor(display, DefaultColormap(display, fontPtr->screen),
-		&xcolor);
-	fontPtr->color.color.red = xcolor.red;
-	fontPtr->color.color.green = xcolor.green;
-	fontPtr->color.color.blue = xcolor.blue;
-	fontPtr->color.color.alpha = 0xffff;
-	fontPtr->color.pixel = values.foreground;
+        xcolor.pixel = values.foreground;
+        XQueryColor(display, DefaultColormap(display, fontPtr->screen), &xcolor);
+        fontPtr->color.color.red = xcolor.red;
+        fontPtr->color.color.green = xcolor.green;
+        fontPtr->color.color.blue = xcolor.blue;
+        fontPtr->color.color.alpha = 0xffff;
+        fontPtr->color.pixel = values.foreground;
     }
     nspec = 0;
     while (numBytes > 0 && x <= maxCoord && y <= maxCoord) {
-	XftFont *ftFont;
-	FcChar32 c;
+        XftFont *ftFont;
+        FcChar32 c;
 
-	clen = FcUtf8ToUcs4((FcChar8 *) source, &c, numBytes);
-	if (clen <= 0) {
-	    /*
+        clen = FcUtf8ToUcs4((FcChar8 *)source, &c, numBytes);
+        if (clen <= 0) {
+            /*
 	     * This should not happen, but it can.
 	     */
 
-	    return;
-	}
-	source += clen;
-	numBytes -= clen;
+            return;
+        }
+        source += clen;
+        numBytes -= clen;
 
-	ftFont = GetFont(fontPtr, c);
-	if (ftFont) {
-	    specs[nspec].font = ftFont;
-	    specs[nspec].glyph = XftCharIndex(fontPtr->display, ftFont, c);
-	    specs[nspec].x = x;
-	    specs[nspec].y = y;
-	    XftGlyphExtents(fontPtr->display, ftFont, &specs[nspec].glyph, 1,
-		    &metrics);
-	    x += metrics.xOff;
-	    y += metrics.yOff;
-	    nspec++;
-	    if (nspec == NUM_SPEC) {
-		XftDrawGlyphFontSpec(fontPtr->ftDraw, &fontPtr->color,
-			specs, nspec);
-		nspec = 0;
-	    }
-	}
+        ftFont = GetFont(fontPtr, c);
+        if (ftFont) {
+            specs[nspec].font = ftFont;
+            specs[nspec].glyph = XftCharIndex(fontPtr->display, ftFont, c);
+            specs[nspec].x = x;
+            specs[nspec].y = y;
+            XftGlyphExtents(fontPtr->display, ftFont, &specs[nspec].glyph, 1, &metrics);
+            x += metrics.xOff;
+            y += metrics.yOff;
+            nspec++;
+            if (nspec == NUM_SPEC) {
+                XftDrawGlyphFontSpec(fontPtr->ftDraw, &fontPtr->color, specs, nspec);
+                nspec = 0;
+            }
+        }
     }
     if (nspec) {
-	XftDrawGlyphFontSpec(fontPtr->ftDraw, &fontPtr->color, specs, nspec);
+        XftDrawGlyphFontSpec(fontPtr->ftDraw, &fontPtr->color, specs, nspec);
     }
 }
-
+
 #endif
 
 /*

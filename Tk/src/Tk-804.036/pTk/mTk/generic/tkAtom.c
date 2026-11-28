@@ -24,38 +24,81 @@
  * They should match those found in xatom.h
  */
 
-static char * atomNameArray[] = {
-    "PRIMARY",		"SECONDARY",		"ARC",
-    "ATOM",		"BITMAP",		"CARDINAL",
-    "COLORMAP",		"CURSOR",		"CUT_BUFFER0",
-    "CUT_BUFFER1",	"CUT_BUFFER2",		"CUT_BUFFER3",
-    "CUT_BUFFER4",	"CUT_BUFFER5",		"CUT_BUFFER6",
-    "CUT_BUFFER7",	"DRAWABLE",		"FONT",
-    "INTEGER",		"PIXMAP",		"POINT",
-    "RECTANGLE",	"RESOURCE_MANAGER",	"RGB_COLOR_MAP",
-    "RGB_BEST_MAP",	"RGB_BLUE_MAP",		"RGB_DEFAULT_MAP",
-    "RGB_GRAY_MAP",	"RGB_GREEN_MAP",	"RGB_RED_MAP",
-    "STRING",		"VISUALID",		"WINDOW",
-    "WM_COMMAND",	"WM_HINTS",		"WM_CLIENT_MACHINE",
-    "WM_ICON_NAME",	"WM_ICON_SIZE",		"WM_NAME",
-    "WM_NORMAL_HINTS",	"WM_SIZE_HINTS",	"WM_ZOOM_HINTS",
-    "MIN_SPACE",	"NORM_SPACE",		"MAX_SPACE",
-    "END_SPACE",	"SUPERSCRIPT_X",	"SUPERSCRIPT_Y",
-    "SUBSCRIPT_X",	"SUBSCRIPT_Y",		"UNDERLINE_POSITION",
-    "UNDERLINE_THICKNESS", "STRIKEOUT_ASCENT",	"STRIKEOUT_DESCENT",
-    "ITALIC_ANGLE",	"X_HEIGHT",		"QUAD_WIDTH",
-    "WEIGHT",		"POINT_SIZE",		"RESOLUTION",
-    "COPYRIGHT",	"NOTICE",		"FONT_NAME",
-    "FAMILY_NAME",	"FULL_NAME",		"CAP_HEIGHT",
-    "WM_CLASS",		"WM_TRANSIENT_FOR",
-    (char *) NULL
-};
+static char *atomNameArray[] = { "PRIMARY",
+                                 "SECONDARY",
+                                 "ARC",
+                                 "ATOM",
+                                 "BITMAP",
+                                 "CARDINAL",
+                                 "COLORMAP",
+                                 "CURSOR",
+                                 "CUT_BUFFER0",
+                                 "CUT_BUFFER1",
+                                 "CUT_BUFFER2",
+                                 "CUT_BUFFER3",
+                                 "CUT_BUFFER4",
+                                 "CUT_BUFFER5",
+                                 "CUT_BUFFER6",
+                                 "CUT_BUFFER7",
+                                 "DRAWABLE",
+                                 "FONT",
+                                 "INTEGER",
+                                 "PIXMAP",
+                                 "POINT",
+                                 "RECTANGLE",
+                                 "RESOURCE_MANAGER",
+                                 "RGB_COLOR_MAP",
+                                 "RGB_BEST_MAP",
+                                 "RGB_BLUE_MAP",
+                                 "RGB_DEFAULT_MAP",
+                                 "RGB_GRAY_MAP",
+                                 "RGB_GREEN_MAP",
+                                 "RGB_RED_MAP",
+                                 "STRING",
+                                 "VISUALID",
+                                 "WINDOW",
+                                 "WM_COMMAND",
+                                 "WM_HINTS",
+                                 "WM_CLIENT_MACHINE",
+                                 "WM_ICON_NAME",
+                                 "WM_ICON_SIZE",
+                                 "WM_NAME",
+                                 "WM_NORMAL_HINTS",
+                                 "WM_SIZE_HINTS",
+                                 "WM_ZOOM_HINTS",
+                                 "MIN_SPACE",
+                                 "NORM_SPACE",
+                                 "MAX_SPACE",
+                                 "END_SPACE",
+                                 "SUPERSCRIPT_X",
+                                 "SUPERSCRIPT_Y",
+                                 "SUBSCRIPT_X",
+                                 "SUBSCRIPT_Y",
+                                 "UNDERLINE_POSITION",
+                                 "UNDERLINE_THICKNESS",
+                                 "STRIKEOUT_ASCENT",
+                                 "STRIKEOUT_DESCENT",
+                                 "ITALIC_ANGLE",
+                                 "X_HEIGHT",
+                                 "QUAD_WIDTH",
+                                 "WEIGHT",
+                                 "POINT_SIZE",
+                                 "RESOLUTION",
+                                 "COPYRIGHT",
+                                 "NOTICE",
+                                 "FONT_NAME",
+                                 "FAMILY_NAME",
+                                 "FULL_NAME",
+                                 "CAP_HEIGHT",
+                                 "WM_CLASS",
+                                 "WM_TRANSIENT_FOR",
+                                 (char *)NULL };
 
 /*
  * Forward references to procedures defined in this file:
  */
 
-static void	AtomInit _ANSI_ARGS_((TkDisplay *dispPtr));
+static void AtomInit _ANSI_ARGS_((TkDisplay * dispPtr));
 
 /*
  *--------------------------------------------------------------
@@ -76,30 +119,28 @@ static void	AtomInit _ANSI_ARGS_((TkDisplay *dispPtr));
  *--------------------------------------------------------------
  */
 
-Atom
-Tk_InternAtom(Tk_Window tkwin, CONST char * name)
+Atom Tk_InternAtom(Tk_Window tkwin, CONST char *name)
 {
     register TkDisplay *dispPtr;
     register Tcl_HashEntry *hPtr;
     int new;
 
-    dispPtr = ((TkWindow *) tkwin)->dispPtr;
+    dispPtr = ((TkWindow *)tkwin)->dispPtr;
     if (!dispPtr->atomInit) {
-	AtomInit(dispPtr);
+        AtomInit(dispPtr);
     }
 
     hPtr = Tcl_CreateHashEntry(&dispPtr->nameTable, name, &new);
     if (new) {
-	Tcl_HashEntry *hPtr2;
-	Atom atom;
+        Tcl_HashEntry *hPtr2;
+        Atom atom;
 
-	atom = XInternAtom(dispPtr->display, name, False);
-	Tcl_SetHashValue(hPtr, atom);
-	hPtr2 = Tcl_CreateHashEntry(&dispPtr->atomTable, (char *) atom,
-		&new);
-	Tcl_SetHashValue(hPtr2, Tcl_GetHashKey(&dispPtr->nameTable, hPtr));
+        atom = XInternAtom(dispPtr->display, name, False);
+        Tcl_SetHashValue(hPtr, atom);
+        hPtr2 = Tcl_CreateHashEntry(&dispPtr->atomTable, (char *)atom, &new);
+        Tcl_SetHashValue(hPtr2, Tcl_GetHashKey(&dispPtr->nameTable, hPtr));
     }
-    return (Atom) Tcl_GetHashValue(hPtr);
+    return (Atom)Tcl_GetHashValue(hPtr);
 }
 
 /*
@@ -124,42 +165,39 @@ Tk_InternAtom(Tk_Window tkwin, CONST char * name)
  *--------------------------------------------------------------
  */
 
-CONST char *
-Tk_GetAtomName(Tk_Window tkwin, Atom atom)
+CONST char *Tk_GetAtomName(Tk_Window tkwin, Atom atom)
 {
     register TkDisplay *dispPtr;
     register Tcl_HashEntry *hPtr;
 
-    dispPtr = ((TkWindow *) tkwin)->dispPtr;
+    dispPtr = ((TkWindow *)tkwin)->dispPtr;
     if (!dispPtr->atomInit) {
-	AtomInit(dispPtr);
+        AtomInit(dispPtr);
     }
 
-    hPtr = Tcl_FindHashEntry(&dispPtr->atomTable, (char *) atom);
+    hPtr = Tcl_FindHashEntry(&dispPtr->atomTable, (char *)atom);
     if (hPtr == NULL) {
-	char *name;
-	Tk_ErrorHandler handler;
-	int new, mustFree;
+        char *name;
+        Tk_ErrorHandler handler;
+        int new, mustFree;
 
-	handler= Tk_CreateErrorHandler(dispPtr->display, BadAtom,
-		-1, -1, (Tk_ErrorProc *) NULL, (ClientData) NULL);
-	name = XGetAtomName(dispPtr->display, atom);
-	mustFree = 1;
-	if (name == NULL) {
-	    name = "?bad atom?";
-	    mustFree = 0;
-	}
-	Tk_DeleteErrorHandler(handler);
-	hPtr = Tcl_CreateHashEntry(&dispPtr->nameTable, (char *) name,
-		&new);
-	Tcl_SetHashValue(hPtr, atom);
-	if (mustFree) {
-	    XFree(name);
-	}
-	name = Tcl_GetHashKey(&dispPtr->nameTable, hPtr);
-	hPtr = Tcl_CreateHashEntry(&dispPtr->atomTable, (char *) atom,
-		&new);
-	Tcl_SetHashValue(hPtr, name);
+        handler = Tk_CreateErrorHandler(dispPtr->display, BadAtom, -1, -1, (Tk_ErrorProc *)NULL,
+                                        (ClientData)NULL);
+        name = XGetAtomName(dispPtr->display, atom);
+        mustFree = 1;
+        if (name == NULL) {
+            name = "?bad atom?";
+            mustFree = 0;
+        }
+        Tk_DeleteErrorHandler(handler);
+        hPtr = Tcl_CreateHashEntry(&dispPtr->nameTable, (char *)name, &new);
+        Tcl_SetHashValue(hPtr, atom);
+        if (mustFree) {
+            XFree(name);
+        }
+        name = Tcl_GetHashKey(&dispPtr->nameTable, hPtr);
+        hPtr = Tcl_CreateHashEntry(&dispPtr->atomTable, (char *)atom, &new);
+        Tcl_SetHashValue(hPtr, name);
     }
     return Tcl_GetHashValue(hPtr);
 }
@@ -180,8 +218,7 @@ Tk_GetAtomName(Tk_Window tkwin, Atom atom)
  *--------------------------------------------------------------
  */
 
-static void
-AtomInit(register TkDisplay * dispPtr)
+static void AtomInit(register TkDisplay *dispPtr)
 {
     Tcl_HashEntry *hPtr;
     Atom atom;
@@ -191,19 +228,17 @@ AtomInit(register TkDisplay * dispPtr)
     Tcl_InitHashTable(&dispPtr->atomTable, TCL_ONE_WORD_KEYS);
 
     for (atom = 1; atom <= XA_LAST_PREDEFINED; atom++) {
-	hPtr = Tcl_FindHashEntry(&dispPtr->atomTable, (char *) atom);
-	if (hPtr == NULL) {
-	    char *name;
-	    int new;
+        hPtr = Tcl_FindHashEntry(&dispPtr->atomTable, (char *)atom);
+        if (hPtr == NULL) {
+            char *name;
+            int new;
 
-	    name = atomNameArray[atom - 1];
-	    hPtr = Tcl_CreateHashEntry(&dispPtr->nameTable, (char *) name,
-		&new);
-	    Tcl_SetHashValue(hPtr, atom);
-	    name = Tcl_GetHashKey(&dispPtr->nameTable, hPtr);
-	    hPtr = Tcl_CreateHashEntry(&dispPtr->atomTable, (char *) atom,
-		&new);
-	    Tcl_SetHashValue(hPtr, name);
-	}
+            name = atomNameArray[atom - 1];
+            hPtr = Tcl_CreateHashEntry(&dispPtr->nameTable, (char *)name, &new);
+            Tcl_SetHashValue(hPtr, atom);
+            name = Tcl_GetHashKey(&dispPtr->nameTable, hPtr);
+            hPtr = Tcl_CreateHashEntry(&dispPtr->atomTable, (char *)atom, &new);
+            Tcl_SetHashValue(hPtr, name);
+        }
     }
 }

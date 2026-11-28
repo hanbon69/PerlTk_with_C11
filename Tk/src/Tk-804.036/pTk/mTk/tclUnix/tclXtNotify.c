@@ -22,17 +22,17 @@
 
 typedef struct FileHandler {
     int fd;
-    int mask;			/* Mask of desired events: TCL_READABLE, etc. */
-    int readyMask;		/* Events that have been seen since the
+    int mask;                    /* Mask of desired events: TCL_READABLE, etc. */
+    int readyMask;               /* Events that have been seen since the
 				   last time FileHandlerEventProc was called
 				   for this file. */
-    XtInputId read;		/* Xt read callback handle. */
-    XtInputId write;		/* Xt write callback handle. */
-    XtInputId except;		/* Xt exception callback handle. */
-    Tcl_FileProc *proc;		/* Procedure to call, in the style of
+    XtInputId read;              /* Xt read callback handle. */
+    XtInputId write;             /* Xt write callback handle. */
+    XtInputId except;            /* Xt exception callback handle. */
+    Tcl_FileProc *proc;          /* Procedure to call, in the style of
 				 * Tcl_CreateFileHandler. */
-    ClientData clientData;	/* Argument to pass to proc. */
-    struct FileHandler *nextPtr;/* Next in list of all files we care about. */
+    ClientData clientData;       /* Argument to pass to proc. */
+    struct FileHandler *nextPtr; /* Next in list of all files we care about. */
 } FileHandler;
 
 /*
@@ -41,9 +41,9 @@ typedef struct FileHandler {
  */
 
 typedef struct FileHandlerEvent {
-    Tcl_Event header;		/* Information that is standard for
+    Tcl_Event header; /* Information that is standard for
 				 * all events. */
-    int fd;			/* File descriptor that is ready.  Used
+    int fd;           /* File descriptor that is ready.  Used
 				 * to find the FileHandler structure for
 				 * the file (can't point directly to the
 				 * FileHandler structure because it could
@@ -56,12 +56,12 @@ typedef struct FileHandlerEvent {
  */
 
 static struct NotifierState {
-    XtAppContext appContext;		/* The context used by the Xt
+    XtAppContext appContext;          /* The context used by the Xt
                                          * notifier. Can be set with
                                          * TclSetAppContext. */
-    int appContextCreated;		/* Was it created by us? */
-    XtIntervalId currentTimeout;	/* Handle of current timer. */
-    FileHandler *firstFileHandlerPtr;	/* Pointer to head of file handler
+    int appContextCreated;            /* Was it created by us? */
+    XtIntervalId currentTimeout;      /* Handle of current timer. */
+    FileHandler *firstFileHandlerPtr; /* Pointer to head of file handler
 					 * list. */
 } notifier;
 
@@ -75,27 +75,23 @@ static int initialized = 0;
  * Static routines defined in this file.
  */
 
-static int		FileHandlerEventProc _ANSI_ARGS_((Tcl_Event *evPtr,
-			    int flags));
-static void		FileProc _ANSI_ARGS_((caddr_t clientData,
-			    int *source, XtInputId *id));
-void			InitNotifier _ANSI_ARGS_((void));
-static void		NotifierExitHandler _ANSI_ARGS_((
-			    ClientData clientData));
-static void		TimerProc _ANSI_ARGS_((caddr_t clientData,
-			    XtIntervalId *id));
-static void		CreateFileHandler _ANSI_ARGS_((int fd, int mask, 
-				Tcl_FileProc * proc, ClientData clientData));
-static void		DeleteFileHandler _ANSI_ARGS_((int fd));
-static void		SetTimer _ANSI_ARGS_((Tcl_Time * timePtr));
-static int		WaitForEvent _ANSI_ARGS_((Tcl_Time * timePtr));
+static int FileHandlerEventProc _ANSI_ARGS_((Tcl_Event * evPtr, int flags));
+static void FileProc _ANSI_ARGS_((caddr_t clientData, int *source, XtInputId *id));
+void InitNotifier _ANSI_ARGS_((void));
+static void NotifierExitHandler _ANSI_ARGS_((ClientData clientData));
+static void TimerProc _ANSI_ARGS_((caddr_t clientData, XtIntervalId *id));
+static void CreateFileHandler _ANSI_ARGS_((int fd, int mask, Tcl_FileProc *proc,
+                                           ClientData clientData));
+static void DeleteFileHandler _ANSI_ARGS_((int fd));
+static void SetTimer _ANSI_ARGS_((Tcl_Time * timePtr));
+static int WaitForEvent _ANSI_ARGS_((Tcl_Time * timePtr));
 
 /*
  * Functions defined in this file for use by users of the Xt Notifier:
  */
 
-EXTERN XtAppContext	TclSetAppContext _ANSI_ARGS_((XtAppContext ctx));
-
+EXTERN XtAppContext TclSetAppContext _ANSI_ARGS_((XtAppContext ctx));
+
 /*
  *----------------------------------------------------------------------
  *
@@ -113,8 +109,7 @@ EXTERN XtAppContext	TclSetAppContext _ANSI_ARGS_((XtAppContext ctx));
  *----------------------------------------------------------------------
  */
 
-XtAppContext
-TclSetAppContext(XtAppContext appContext)
+XtAppContext TclSetAppContext(XtAppContext appContext)
 {
     if (!initialized) {
         InitNotifier();
@@ -125,49 +120,44 @@ TclSetAppContext(XtAppContext appContext)
      * new context. If so, we panic because we try to prevent switching
      * contexts by mistake. Otherwise, we return the one we have.
      */
-    
+
     if (notifier.appContext != NULL) {
         if (appContext != NULL) {
-
-	    /*
+            /*
              * We already have a context. We do not allow switching contexts
              * after initialization, so we panic.
              */
-        
-            panic("TclSetAppContext:  multiple application contexts");
 
+            panic("TclSetAppContext:  multiple application contexts");
         }
     } else {
-
         /*
          * If we get here we have not yet gotten a context, so either create
          * one or use the one supplied by our caller.
          */
 
         if (appContext == NULL) {
-
-	    /*
+            /*
              * We must create a new context and tell our caller what it is, so
              * she can use it too.
              */
-    
+
             notifier.appContext = XtCreateApplicationContext();
             notifier.appContextCreated = 1;
         } else {
-
-	    /*
+            /*
              * Otherwise we remember the context that our caller gave us
              * and use it.
              */
-    
+
             notifier.appContextCreated = 0;
             notifier.appContext = appContext;
         }
     }
-    
+
     return notifier.appContext;
 }
-
+
 /*
  *----------------------------------------------------------------------
  *
@@ -184,8 +174,7 @@ TclSetAppContext(XtAppContext appContext)
  *----------------------------------------------------------------------
  */
 
-void
-InitNotifier()
+void InitNotifier()
 {
     Tcl_NotifierProcs notifier;
     /*
@@ -208,12 +197,12 @@ InitNotifier()
      * DO NOT create the application context yet; doing so would prevent
      * external applications from setting it for us to their own ones.
      */
-    
+
     initialized = 1;
     memset(&notifier, 0, sizeof(notifier));
     Tcl_CreateExitHandler(NotifierExitHandler, NULL);
 }
-
+
 /*
  *----------------------------------------------------------------------
  *
@@ -231,14 +220,12 @@ InitNotifier()
  *----------------------------------------------------------------------
  */
 
-static void
-NotifierExitHandler(
-    ClientData clientData)	/* Not used. */
+static void NotifierExitHandler(ClientData clientData) /* Not used. */
 {
     if (notifier.currentTimeout != 0) {
         XtRemoveTimeOut(notifier.currentTimeout);
     }
-    for (; notifier.firstFileHandlerPtr != NULL; ) {
+    for (; notifier.firstFileHandlerPtr != NULL;) {
         Tcl_DeleteFileHandler(notifier.firstFileHandlerPtr->fd);
     }
     if (notifier.appContextCreated) {
@@ -248,7 +235,7 @@ NotifierExitHandler(
     }
     initialized = 0;
 }
-
+
 /*
  *----------------------------------------------------------------------
  *
@@ -265,29 +252,27 @@ NotifierExitHandler(
  *----------------------------------------------------------------------
  */
 
-static void
-SetTimer(Tcl_Time * timePtr)
+static void SetTimer(Tcl_Time *timePtr)
 {
     long timeout;
 
     if (!initialized) {
-	InitNotifier();
+        InitNotifier();
     }
 
     TclSetAppContext(NULL);
     if (notifier.currentTimeout != 0) {
-	XtRemoveTimeOut(notifier.currentTimeout);
+        XtRemoveTimeOut(notifier.currentTimeout);
     }
     if (timePtr) {
-	timeout = timePtr->sec * 1000 + timePtr->usec / 1000;
-	notifier.currentTimeout =
-            XtAppAddTimeOut(notifier.appContext, (unsigned long) timeout,
-                    TimerProc, NULL);
+        timeout = timePtr->sec * 1000 + timePtr->usec / 1000;
+        notifier.currentTimeout =
+            XtAppAddTimeOut(notifier.appContext, (unsigned long)timeout, TimerProc, NULL);
     } else {
-	notifier.currentTimeout = 0;
+        notifier.currentTimeout = 0;
     }
 }
-
+
 /*
  *----------------------------------------------------------------------
  *
@@ -305,17 +290,16 @@ SetTimer(Tcl_Time * timePtr)
  *----------------------------------------------------------------------
  */
 
-static void
-TimerProc(caddr_t data, XtIntervalId * id)
+static void TimerProc(caddr_t data, XtIntervalId *id)
 {
     if (*id != notifier.currentTimeout) {
-	return;
+        return;
     }
     notifier.currentTimeout = 0;
 
     Tcl_ServiceAll();
 }
-
+
 /*
  *----------------------------------------------------------------------
  *
@@ -333,33 +317,31 @@ TimerProc(caddr_t data, XtIntervalId * id)
  *----------------------------------------------------------------------
  */
 
-static void
-CreateFileHandler(int fd, int mask, Tcl_FileProc * proc, ClientData clientData)
+static void CreateFileHandler(int fd, int mask, Tcl_FileProc *proc, ClientData clientData)
 {
     FileHandler *filePtr;
 
     if (!initialized) {
-	InitNotifier();
+        InitNotifier();
     }
 
     TclSetAppContext(NULL);
 
-    for (filePtr = notifier.firstFileHandlerPtr; filePtr != NULL;
-	    filePtr = filePtr->nextPtr) {
-	if (filePtr->fd == fd) {
-	    break;
-	}
+    for (filePtr = notifier.firstFileHandlerPtr; filePtr != NULL; filePtr = filePtr->nextPtr) {
+        if (filePtr->fd == fd) {
+            break;
+        }
     }
     if (filePtr == NULL) {
-	filePtr = (FileHandler*) ckalloc(sizeof(FileHandler));
-	filePtr->fd = fd;
-	filePtr->read = 0;
-	filePtr->write = 0;
-	filePtr->except = 0;
-	filePtr->readyMask = 0;
-	filePtr->mask = 0;
-	filePtr->nextPtr = notifier.firstFileHandlerPtr;
-	notifier.firstFileHandlerPtr = filePtr;
+        filePtr = (FileHandler *)ckalloc(sizeof(FileHandler));
+        filePtr->fd = fd;
+        filePtr->read = 0;
+        filePtr->write = 0;
+        filePtr->except = 0;
+        filePtr->readyMask = 0;
+        filePtr->mask = 0;
+        filePtr->nextPtr = notifier.firstFileHandlerPtr;
+        notifier.firstFileHandlerPtr = filePtr;
     }
     filePtr->proc = proc;
     filePtr->clientData = clientData;
@@ -369,41 +351,38 @@ CreateFileHandler(int fd, int mask, Tcl_FileProc * proc, ClientData clientData)
      */
 
     if (mask & TCL_READABLE) {
-	if (!(filePtr->mask & TCL_READABLE)) {
-	    filePtr->read =
-                XtAppAddInput(notifier.appContext, fd, XtInputReadMask,
-                        FileProc, filePtr);
-	}
+        if (!(filePtr->mask & TCL_READABLE)) {
+            filePtr->read =
+                XtAppAddInput(notifier.appContext, fd, XtInputReadMask, FileProc, filePtr);
+        }
     } else {
-	if (filePtr->mask & TCL_READABLE) {
-	    XtRemoveInput(filePtr->read);
-	}
+        if (filePtr->mask & TCL_READABLE) {
+            XtRemoveInput(filePtr->read);
+        }
     }
     if (mask & TCL_WRITABLE) {
-	if (!(filePtr->mask & TCL_WRITABLE)) {
-	    filePtr->write =
-                XtAppAddInput(notifier.appContext, fd, XtInputWriteMask,
-                        FileProc, filePtr);
-	}
+        if (!(filePtr->mask & TCL_WRITABLE)) {
+            filePtr->write =
+                XtAppAddInput(notifier.appContext, fd, XtInputWriteMask, FileProc, filePtr);
+        }
     } else {
-	if (filePtr->mask & TCL_WRITABLE) {
-	    XtRemoveInput(filePtr->write);
-	}
+        if (filePtr->mask & TCL_WRITABLE) {
+            XtRemoveInput(filePtr->write);
+        }
     }
     if (mask & TCL_EXCEPTION) {
-	if (!(filePtr->mask & TCL_EXCEPTION)) {
-	    filePtr->except =
-                XtAppAddInput(notifier.appContext, fd, XtInputExceptMask,
-                        FileProc, filePtr);
-	}
+        if (!(filePtr->mask & TCL_EXCEPTION)) {
+            filePtr->except =
+                XtAppAddInput(notifier.appContext, fd, XtInputExceptMask, FileProc, filePtr);
+        }
     } else {
-	if (filePtr->mask & TCL_EXCEPTION) {
-	    XtRemoveInput(filePtr->except);
-	}
+        if (filePtr->mask & TCL_EXCEPTION) {
+            XtRemoveInput(filePtr->except);
+        }
     }
     filePtr->mask = mask;
 }
-
+
 /*
  *----------------------------------------------------------------------
  *
@@ -421,13 +400,12 @@ CreateFileHandler(int fd, int mask, Tcl_FileProc * proc, ClientData clientData)
  *----------------------------------------------------------------------
  */
 
-static void
-DeleteFileHandler(int fd)
+static void DeleteFileHandler(int fd)
 {
     FileHandler *filePtr, *prevPtr;
 
     if (!initialized) {
-	InitNotifier();
+        InitNotifier();
     }
 
     TclSetAppContext(NULL);
@@ -437,14 +415,14 @@ DeleteFileHandler(int fd)
      * isn't one).
      */
 
-    for (prevPtr = NULL, filePtr = notifier.firstFileHandlerPtr; ;
-	    prevPtr = filePtr, filePtr = filePtr->nextPtr) {
-	if (filePtr == NULL) {
-	    return;
-	}
-	if (filePtr->fd == fd) {
-	    break;
-	}
+    for (prevPtr = NULL, filePtr = notifier.firstFileHandlerPtr;;
+         prevPtr = filePtr, filePtr = filePtr->nextPtr) {
+        if (filePtr == NULL) {
+            return;
+        }
+        if (filePtr->fd == fd) {
+            break;
+        }
     }
 
     /*
@@ -452,22 +430,22 @@ DeleteFileHandler(int fd)
      */
 
     if (prevPtr == NULL) {
-	notifier.firstFileHandlerPtr = filePtr->nextPtr;
+        notifier.firstFileHandlerPtr = filePtr->nextPtr;
     } else {
-	prevPtr->nextPtr = filePtr->nextPtr;
+        prevPtr->nextPtr = filePtr->nextPtr;
     }
     if (filePtr->mask & TCL_READABLE) {
-	XtRemoveInput(filePtr->read);
+        XtRemoveInput(filePtr->read);
     }
     if (filePtr->mask & TCL_WRITABLE) {
-	XtRemoveInput(filePtr->write);
+        XtRemoveInput(filePtr->write);
     }
     if (filePtr->mask & TCL_EXCEPTION) {
-	XtRemoveInput(filePtr->except);
+        XtRemoveInput(filePtr->except);
     }
-    ckfree((char *) filePtr);
+    ckfree((char *)filePtr);
 }
-
+
 /*
  *----------------------------------------------------------------------
  *
@@ -486,8 +464,7 @@ DeleteFileHandler(int fd)
  *----------------------------------------------------------------------
  */
 
-static void
-FileProc(caddr_t clientData, int * fd, XtInputId * id)
+static void FileProc(caddr_t clientData, int *fd, XtInputId *id)
 {
     FileHandler *filePtr = (FileHandler *)clientData;
     FileHandlerEvent *fileEvPtr;
@@ -498,11 +475,11 @@ FileProc(caddr_t clientData, int * fd, XtInputId * id)
      */
 
     if (*id == filePtr->read) {
-	mask = TCL_READABLE;
+        mask = TCL_READABLE;
     } else if (*id == filePtr->write) {
-	mask = TCL_WRITABLE;
+        mask = TCL_WRITABLE;
     } else if (*id == filePtr->except) {
-	mask = TCL_EXCEPTION;
+        mask = TCL_EXCEPTION;
     }
 
     /*
@@ -510,18 +487,18 @@ FileProc(caddr_t clientData, int * fd, XtInputId * id)
      */
 
     if (!(filePtr->mask & mask) || (filePtr->readyMask & mask)) {
-	return;
+        return;
     }
-    
+
     /*
      * This is an interesting event, so put it onto the event queue.
      */
 
     filePtr->readyMask |= mask;
-    fileEvPtr = (FileHandlerEvent *) ckalloc(sizeof(FileHandlerEvent));
+    fileEvPtr = (FileHandlerEvent *)ckalloc(sizeof(FileHandlerEvent));
     fileEvPtr->header.proc = FileHandlerEventProc;
     fileEvPtr->fd = filePtr->fd;
-    Tcl_QueueEvent((Tcl_Event *) fileEvPtr, TCL_QUEUE_TAIL);
+    Tcl_QueueEvent((Tcl_Event *)fileEvPtr, TCL_QUEUE_TAIL);
 
     /*
      * Process events on the Tcl event queue before returning to Xt.
@@ -529,7 +506,7 @@ FileProc(caddr_t clientData, int * fd, XtInputId * id)
 
     Tcl_ServiceAll();
 }
-
+
 /*
  *----------------------------------------------------------------------
  *
@@ -552,15 +529,14 @@ FileProc(caddr_t clientData, int * fd, XtInputId * id)
  *----------------------------------------------------------------------
  */
 
-static int
-FileHandlerEventProc(Tcl_Event * evPtr, int flags)
+static int FileHandlerEventProc(Tcl_Event *evPtr, int flags)
 {
     FileHandler *filePtr;
-    FileHandlerEvent *fileEvPtr = (FileHandlerEvent *) evPtr;
+    FileHandlerEvent *fileEvPtr = (FileHandlerEvent *)evPtr;
     int mask;
 
     if (!(flags & TCL_FILE_EVENTS)) {
-	return 0;
+        return 0;
     }
 
     /*
@@ -570,13 +546,12 @@ FileHandlerEventProc(Tcl_Event * evPtr, int flags)
      * while the event is queued without leaving a dangling pointer.
      */
 
-    for (filePtr = notifier.firstFileHandlerPtr; filePtr != NULL;
-	    filePtr = filePtr->nextPtr) {
-	if (filePtr->fd != fileEvPtr->fd) {
-	    continue;
-	}
+    for (filePtr = notifier.firstFileHandlerPtr; filePtr != NULL; filePtr = filePtr->nextPtr) {
+        if (filePtr->fd != fileEvPtr->fd) {
+            continue;
+        }
 
-	/*
+        /*
 	 * The code is tricky for two reasons:
 	 * 1. The file handler's desired events could have changed
 	 *    since the time when the event was queued, so AND the
@@ -588,16 +563,16 @@ FileHandlerEventProc(Tcl_Event * evPtr, int flags)
 	 *    file handler is created for the newly opened file.
 	 */
 
-	mask = filePtr->readyMask & filePtr->mask;
-	filePtr->readyMask = 0;
-	if (mask != 0) {
-	    (*filePtr->proc)(filePtr->clientData, mask);
-	}
-	break;
+        mask = filePtr->readyMask & filePtr->mask;
+        filePtr->readyMask = 0;
+        if (mask != 0) {
+            (*filePtr->proc)(filePtr->clientData, mask);
+        }
+        break;
     }
     return 1;
 }
-
+
 /*
  *----------------------------------------------------------------------
  *
@@ -618,14 +593,12 @@ FileHandlerEventProc(Tcl_Event * evPtr, int flags)
  *----------------------------------------------------------------------
  */
 
-static int
-WaitForEvent(
-    Tcl_Time *timePtr)		/* Maximum block time, or NULL. */
+static int WaitForEvent(Tcl_Time *timePtr) /* Maximum block time, or NULL. */
 {
     int timeout;
 
     if (!initialized) {
-	InitNotifier();
+        InitNotifier();
     }
 
     TclSetAppContext(NULL);

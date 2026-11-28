@@ -15,7 +15,6 @@
  *
  */
 
-
 /* ToDo:
  *
  * 1) Tix_CallMethod() needs to be re-written
@@ -29,20 +28,12 @@
 
 #define GetMethodTable(interp) (_TixGetHashTable(interp, "tixMethodTab", MethodTableDeleteProc))
 
-static int		Tix_CallMethodByContext _ANSI_ARGS_((
-			    Tcl_Interp * interp, char * context,
-			    char * widRec, char * method, int argc,
-			    char ** argv));
-static void		Tix_RestoreContext _ANSI_ARGS_((
-			    Tcl_Interp * interp, char * widRec,
-			    char * oldContext));
-static void		Tix_SetContext _ANSI_ARGS_((
-			    Tcl_Interp * interp, char * widRec,
-			    char * newContext));
-static char *		Tix_SaveContext _ANSI_ARGS_((Tcl_Interp * interp,
-			    char * widRec));
-static void		MethodTableDeleteProc _ANSI_ARGS_((
-			    ClientData clientData, Tcl_Interp *interp));
+static int Tix_CallMethodByContext _ANSI_ARGS_((Tcl_Interp * interp, char *context, char *widRec,
+                                                char *method, int argc, char **argv));
+static void Tix_RestoreContext _ANSI_ARGS_((Tcl_Interp * interp, char *widRec, char *oldContext));
+static void Tix_SetContext _ANSI_ARGS_((Tcl_Interp * interp, char *widRec, char *newContext));
+static char *Tix_SaveContext _ANSI_ARGS_((Tcl_Interp * interp, char *widRec));
+static void MethodTableDeleteProc _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp));
 
 /*
  *
@@ -53,34 +44,32 @@ static void		MethodTableDeleteProc _ANSI_ARGS_((
  */
 TIX_DEFINE_CMD(Tix_CallMethodCmd)
 {
-    char * context;
-    char * newContext;
-    char * widRec = argv[1];
-    char * method = argv[2];
-    int    result;
+    char *context;
+    char *newContext;
+    char *widRec = argv[1];
+    char *method = argv[2];
+    int result;
 
-    if (argc<3) {
-	return Tix_ArgcError(interp, argc, argv, 1, "w method ...");
+    if (argc < 3) {
+        return Tix_ArgcError(interp, argc, argv, 1, "w method ...");
     }
 
     if ((context = GET_RECORD(interp, widRec, "className")) == NULL) {
-	Tcl_ResetResult(interp);
-	Tcl_AppendResult(interp, "invalid object reference \"", widRec,
-	    "\"", (char*)NULL);
-	return TCL_ERROR;
+        Tcl_ResetResult(interp);
+        Tcl_AppendResult(interp, "invalid object reference \"", widRec, "\"", (char *)NULL);
+        return TCL_ERROR;
     }
 
     newContext = Tix_FindMethod(interp, context, method);
 
     if (newContext) {
-	result = Tix_CallMethodByContext(interp, newContext, widRec, method,
-	    argc-3, argv+3);
+        result = Tix_CallMethodByContext(interp, newContext, widRec, method, argc - 3, argv + 3);
     } else {
-	Tcl_ResetResult(interp);
-	Tcl_AppendResult(interp, "cannot call method \"", method,
-	    "\" for context \"", context, "\".", (char*)NULL);
-	Tcl_SetVar(interp, "errorInfo", interp->result, TCL_GLOBAL_ONLY);
-	result = TCL_ERROR;
+        Tcl_ResetResult(interp);
+        Tcl_AppendResult(interp, "cannot call method \"", method, "\" for context \"", context,
+                         "\".", (char *)NULL);
+        Tcl_SetVar(interp, "errorInfo", interp->result, TCL_GLOBAL_ONLY);
+        result = TCL_ERROR;
     }
 
     return result;
@@ -95,48 +84,47 @@ TIX_DEFINE_CMD(Tix_CallMethodCmd)
  */
 TIX_DEFINE_CMD(Tix_ChainMethodCmd)
 {
-    char * context;
-    char * superClassContext;
-    char * newContext;
-    char * widRec = argv[1];
-    char * method = argv[2];
-    int    result;
+    char *context;
+    char *superClassContext;
+    char *newContext;
+    char *widRec = argv[1];
+    char *method = argv[2];
+    int result;
 
-    if (argc<3) {
-	return Tix_ArgcError(interp, argc, argv, 1, "w method ...");
+    if (argc < 3) {
+        return Tix_ArgcError(interp, argc, argv, 1, "w method ...");
     }
 
     if ((context = Tix_GetContext(interp, widRec)) == NULL) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
 
     if (Tix_SuperClass(interp, context, &superClassContext) != TCL_OK) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
 
     if (superClassContext == NULL) {
-	Tcl_ResetResult(interp);
-	Tcl_AppendResult(interp, "no superclass exists for context \"",
-	    context, "\".", (char*)NULL);
-	result = TCL_ERROR;
-	goto done;
+        Tcl_ResetResult(interp);
+        Tcl_AppendResult(interp, "no superclass exists for context \"", context, "\".",
+                         (char *)NULL);
+        result = TCL_ERROR;
+        goto done;
     }
 
     newContext = Tix_FindMethod(interp, superClassContext, method);
 
     if (newContext) {
-	result = Tix_CallMethodByContext(interp, newContext, widRec,
-	    method, argc-3, argv+3);
+        result = Tix_CallMethodByContext(interp, newContext, widRec, method, argc - 3, argv + 3);
     } else {
-	Tcl_ResetResult(interp);
-	Tcl_AppendResult(interp, "cannot chain method \"", method,
-	    "\" for context \"", context, "\".", (char*)NULL);
-	Tcl_SetVar(interp, "errorInfo", interp->result, TCL_GLOBAL_ONLY);
-	result = TCL_ERROR;
-	goto done;
+        Tcl_ResetResult(interp);
+        Tcl_AppendResult(interp, "cannot chain method \"", method, "\" for context \"", context,
+                         "\".", (char *)NULL);
+        Tcl_SetVar(interp, "errorInfo", interp->result, TCL_GLOBAL_ONLY);
+        result = TCL_ERROR;
+        goto done;
     }
 
-  done:
+done:
     return result;
 }
 
@@ -149,24 +137,24 @@ TIX_DEFINE_CMD(Tix_ChainMethodCmd)
  */
 TIX_DEFINE_CMD(Tix_GetMethodCmd)
 {
-    char * newContext;
-    char * context= argv[2];
-    char * method = argv[3];
-    char * cmdName;
+    char *newContext;
+    char *context = argv[2];
+    char *method = argv[3];
+    char *cmdName;
 
-    if (argc!=4) {
-	return Tix_ArgcError(interp, argc, argv, 1, "w class method");
+    if (argc != 4) {
+        return Tix_ArgcError(interp, argc, argv, 1, "w class method");
     }
 
     newContext = Tix_FindMethod(interp, context, method);
 
     if (newContext) {
-	cmdName = Tix_GetMethodFullName(newContext, method);
-	Tcl_ResetResult(interp);
-	Tcl_AppendResult(interp, cmdName, NULL);
-	ckfree(cmdName);
+        cmdName = Tix_GetMethodFullName(newContext, method);
+        Tcl_ResetResult(interp);
+        Tcl_AppendResult(interp, cmdName, NULL);
+        ckfree(cmdName);
     } else {
-	Tcl_SetResult(interp, "", TCL_STATIC);
+        Tcl_SetResult(interp, "", TCL_STATIC);
     }
 
     return TCL_OK;
@@ -179,12 +167,11 @@ TIX_DEFINE_CMD(Tix_GetMethodCmd)
  * the method. This class must be the same as the class "context" or
  * a superclass of the class "context".
  */
-char *
-Tix_FindMethod(Tcl_Interp * interp, char * context, char * method)
+char *Tix_FindMethod(Tcl_Interp *interp, char *context, char *method)
 {
-    char      * theContext;
-    int    	isNew;
-    char      * key;
+    char *theContext;
+    int isNew;
+    char *key;
     Tcl_HashEntry *hashPtr;
 
     key = Tix_GetMethodFullName(context, method);
@@ -192,29 +179,29 @@ Tix_FindMethod(Tcl_Interp * interp, char * context, char * method)
     ckfree(key);
 
     if (!isNew) {
-	theContext = (char *) Tcl_GetHashValue(hashPtr);
+        theContext = (char *)Tcl_GetHashValue(hashPtr);
     } else {
-	for (theContext = context; theContext;) {
-	    if (Tix_ExistMethod(interp, theContext, method)) {
-		break;
-	    }
-	    /* Go to its superclass and see if it has the method */
-	    if (Tix_SuperClass(interp, theContext, &theContext) != TCL_OK) {
-		return NULL;
-	    }
-	    if (theContext == NULL) {
-		return NULL;
-	    }
-	}
+        for (theContext = context; theContext;) {
+            if (Tix_ExistMethod(interp, theContext, method)) {
+                break;
+            }
+            /* Go to its superclass and see if it has the method */
+            if (Tix_SuperClass(interp, theContext, &theContext) != TCL_OK) {
+                return NULL;
+            }
+            if (theContext == NULL) {
+                return NULL;
+            }
+        }
 
-	if (theContext != NULL) {
-	    /*
+        if (theContext != NULL) {
+            /*
 	     * theContext may point to the stack. We have to put it
 	     * in some more permanent place.
 	     */
-	    theContext = tixStrDup(theContext);
-	}
-	Tcl_SetHashValue(hashPtr, (char*)theContext);
+            theContext = tixStrDup(theContext);
+        }
+        Tcl_SetHashValue(hashPtr, (char *)theContext);
     }
 
     return theContext;
@@ -226,21 +213,20 @@ Tix_FindMethod(Tcl_Interp * interp, char * context, char * method)
  *	Starting with class "context", find the first class that defines
  * the method. Call this method.
  */
-int Tix_CallMethod(Tcl_Interp * interp, char * context, char * widRec, char * method, int argc, char ** argv)
+int Tix_CallMethod(Tcl_Interp *interp, char *context, char *widRec, char *method, int argc,
+                   char **argv)
 {
-    char * targetContext;
+    char *targetContext;
 
     targetContext = Tix_FindMethod(interp, context, method);
     if (targetContext != NULL) {
-	return Tix_CallMethodByContext(interp, targetContext, widRec, method,
-	    argc, argv);
-    }
-    else {
-	Tcl_ResetResult(interp);
-	Tcl_AppendResult(interp, "cannot call method \"", method,
-	    "\" for context \"", context, "\".", (char*)NULL);
-	Tcl_SetVar(interp, "errorInfo", interp->result, TCL_GLOBAL_ONLY);
-	return TCL_ERROR;
+        return Tix_CallMethodByContext(interp, targetContext, widRec, method, argc, argv);
+    } else {
+        Tcl_ResetResult(interp);
+        Tcl_AppendResult(interp, "cannot call method \"", method, "\" for context \"", context,
+                         "\".", (char *)NULL);
+        Tcl_SetVar(interp, "errorInfo", interp->result, TCL_GLOBAL_ONLY);
+        return TCL_ERROR;
     }
 }
 
@@ -255,80 +241,75 @@ int Tix_CallMethod(Tcl_Interp * interp, char * context, char * widRec, char * me
 /* save the old context: calling a method of a superclass will
  * change the context of a widget.
  */
-static char * Tix_SaveContext(Tcl_Interp * interp, char * widRec)
+static char *Tix_SaveContext(Tcl_Interp *interp, char *widRec)
 {
-    char * context;
+    char *context;
 
     if ((context = GET_RECORD(interp, widRec, "context")) == NULL) {
-	Tcl_ResetResult(interp);
-	Tcl_AppendResult(interp, "invalid object reference \"", widRec,
-	    "\"", (char*)NULL);
-	return NULL;
-    }
-    else {
-	return tixStrDup(context);
+        Tcl_ResetResult(interp);
+        Tcl_AppendResult(interp, "invalid object reference \"", widRec, "\"", (char *)NULL);
+        return NULL;
+    } else {
+        return tixStrDup(context);
     }
 }
 
-static void Tix_RestoreContext(Tcl_Interp * interp, char * widRec, char * oldContext)
+static void Tix_RestoreContext(Tcl_Interp *interp, char *widRec, char *oldContext)
 {
     SET_RECORD(interp, widRec, "context", oldContext);
     ckfree(oldContext);
 }
 
-static void Tix_SetContext(Tcl_Interp * interp, char * widRec, char * newContext)
+static void Tix_SetContext(Tcl_Interp *interp, char *widRec, char *newContext)
 {
     SET_RECORD(interp, widRec, "context", newContext);
 }
 
-
-char * Tix_GetContext(Tcl_Interp * interp, char * widRec)
+char *Tix_GetContext(Tcl_Interp *interp, char *widRec)
 {
-    char * context;
+    char *context;
 
     if ((context = GET_RECORD(interp, widRec, "context")) == NULL) {
-	Tcl_ResetResult(interp);
-	Tcl_AppendResult(interp, "invalid object reference \"", widRec,
-	    "\"", (char*)NULL);
-	return NULL;
+        Tcl_ResetResult(interp);
+        Tcl_AppendResult(interp, "invalid object reference \"", widRec, "\"", (char *)NULL);
+        return NULL;
     } else {
-	return context;
+        return context;
     }
 }
 
-int Tix_SuperClass(Tcl_Interp * interp, char * class, char ** superClass_ret)
+int Tix_SuperClass(Tcl_Interp *interp, char *class, char **superClass_ret)
 {
-    char * superclass;
+    char *superclass;
 
     if ((superclass = GET_RECORD(interp, class, "superClass")) == NULL) {
-	Tcl_ResetResult(interp);
-	Tcl_AppendResult(interp, "invalid class \"", class,
-	    "\"; ", (char*)NULL);
-	return TCL_ERROR;
+        Tcl_ResetResult(interp);
+        Tcl_AppendResult(interp, "invalid class \"", class, "\"; ", (char *)NULL);
+        return TCL_ERROR;
     }
 
     if (strlen(superclass) == 0) {
-	*superClass_ret = (char*) NULL;
+        *superClass_ret = (char *)NULL;
     } else {
-	*superClass_ret =  superclass;
+        *superClass_ret = superclass;
     }
 
     return TCL_OK;
 }
 
-char * Tix_GetMethodFullName(char * context, char * method)
+char *Tix_GetMethodFullName(char *context, char *method)
 {
-    char * buff;
-    int    max;
-    int    conLen;
+    char *buff;
+    int max;
+    int conLen;
 
     conLen = strlen(context);
     max = conLen + strlen(method) + 3;
-    buff = (char*)ckalloc(max * sizeof(char));
+    buff = (char *)ckalloc(max * sizeof(char));
 
     strcpy(buff, context);
-    strcpy(buff+conLen, ":");
-    strcpy(buff+conLen+1, method);
+    strcpy(buff + conLen, ":");
+    strcpy(buff + conLen + 1, method);
 
     return buff;
 }
@@ -360,9 +341,9 @@ char * Tix_GetMethodFullName(char * context, char * method)
  *
  *----------------------------------------------------------------------
  */
-int Tix_GetCommandInfo(Tcl_Interp * interp, char * cmdName, Tcl_CmdInfo * infoPtr)
+int Tix_GetCommandInfo(Tcl_Interp *interp, char *cmdName, Tcl_CmdInfo *infoPtr)
 {
-    register Interp *iPtr = (Interp *) interp;
+    register Interp *iPtr = (Interp *)interp;
     int result;
     DECLARE_ITCL_NAMESP(nameSp, interp);
 
@@ -377,9 +358,9 @@ int Tix_GetCommandInfo(Tcl_Interp * interp, char * cmdName, Tcl_CmdInfo * infoPt
 }
 #endif
 
-int Tix_ExistMethod(Tcl_Interp * interp, char * context, char * method)
+int Tix_ExistMethod(Tcl_Interp *interp, char *context, char *method)
 {
-    char * cmdName;
+    char *cmdName;
     Tcl_CmdInfo dummy;
     int exist;
 
@@ -387,16 +368,15 @@ int Tix_ExistMethod(Tcl_Interp * interp, char * context, char * method)
     exist = Tix_GetCommandInfo(interp, cmdName, &dummy);
 
     if (!exist) {
-	if (Tix_GlobalVarEval(interp, "auto_load ", cmdName,
-	        (char*)NULL)!= TCL_OK) {
-	    goto done;
-	}
-	if (strcmp(interp->result, "1") == 0) {
-	    exist = 1;
-	}
+        if (Tix_GlobalVarEval(interp, "auto_load ", cmdName, (char *)NULL) != TCL_OK) {
+            goto done;
+        }
+        if (strcmp(interp->result, "1") == 0) {
+            exist = 1;
+        }
     }
 
-  done:
+done:
     ckfree(cmdName);
     Tcl_SetResult(interp, NULL, TCL_STATIC);
     return exist;
@@ -405,31 +385,32 @@ int Tix_ExistMethod(Tcl_Interp * interp, char * context, char * method)
 /* %% There is a dirty version that uses the old argv, without having to
  * malloc a new argv.
  */
-static int Tix_CallMethodByContext(Tcl_Interp * interp, char * context, char * widRec, char * method, int argc, char ** argv)
+static int Tix_CallMethodByContext(Tcl_Interp *interp, char *context, char *widRec, char *method,
+                                   int argc, char **argv)
 {
-    char  * cmdName;
-    int     i, result;
-    char  * oldContext;
-    char ** newArgv;
+    char *cmdName;
+    int i, result;
+    char *oldContext;
+    char **newArgv;
 
     if ((oldContext = Tix_SaveContext(interp, widRec)) == NULL) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
     Tix_SetContext(interp, widRec, context);
 
     cmdName = Tix_GetMethodFullName(context, method);
 
     /* Create a new argv list */
-    newArgv = (char**)ckalloc((argc+2)*sizeof(char*));
+    newArgv = (char **)ckalloc((argc + 2) * sizeof(char *));
     newArgv[0] = cmdName;
     newArgv[1] = widRec;
-    for (i=0; i< argc; i++) {
-	newArgv[i+2] = argv[i];
+    for (i = 0; i < argc; i++) {
+        newArgv[i + 2] = argv[i];
     }
-    result = Tix_EvalArgv(interp, argc+2, newArgv);
+    result = Tix_EvalArgv(interp, argc + 2, newArgv);
 
     Tix_RestoreContext(interp, widRec, oldContext);
-    ckfree((char*)newArgv);
+    ckfree((char *)newArgv);
     ckfree(cmdName);
 
     return result;
@@ -437,18 +418,16 @@ static int Tix_CallMethodByContext(Tcl_Interp * interp, char * context, char * w
 
 #ifndef ITCL_2
 
-#define Tix_GlobalEvalArgv(interp, cmdInfoPtr, argc, argv) \
+#define Tix_GlobalEvalArgv(interp, cmdInfoPtr, argc, argv)                                         \
     (*(cmdInfoPtr)->proc)((cmdInfoPtr)->clientData, interp, argc, argv)
 
 #else
 
-EXTERN int		Tix_GlobalEvalArgv _ANSI_ARGS_((Tcl_Interp * interp,
-			    Tcl_CmdInfo * cmdInfoPtr, int argc));
+EXTERN int Tix_GlobalEvalArgv _ANSI_ARGS_((Tcl_Interp * interp, Tcl_CmdInfo *cmdInfoPtr, int argc));
 
-int
-Tix_GlobalEvalArgv(Tcl_Interp * interp, Tcl_CmdInfo * cmdInfoPtr, int argc, char ** argv)
+int Tix_GlobalEvalArgv(Tcl_Interp *interp, Tcl_CmdInfo *cmdInfoPtr, int argc, char **argv)
 {
-    register Interp *iPtr = (Interp *) interp;
+    register Interp *iPtr = (Interp *)interp;
     int result;
     CallFrame *savedVarFramePtr;
     Itcl_ActiveNamespace nsToken;
@@ -459,9 +438,8 @@ Tix_GlobalEvalArgv(Tcl_Interp * interp, Tcl_CmdInfo * cmdInfoPtr, int argc, char
     nsToken = Itcl_ActivateNamesp(interp, (Itcl_Namespace)iPtr->globalNs);
     if (nsToken == NULL) {
         result = TCL_ERROR;
-    }
-    else {
-	result = (*cmdInfoPtr->proc)(cmdInfoPtr->clientData,interp,argc,argv);
+    } else {
+        result = (*cmdInfoPtr->proc)(cmdInfoPtr->clientData, interp, argc, argv);
         Itcl_DeactivateNamesp(interp, nsToken);
     }
 
@@ -470,52 +448,48 @@ Tix_GlobalEvalArgv(Tcl_Interp * interp, Tcl_CmdInfo * cmdInfoPtr, int argc, char
 }
 #endif /* ITCL_2 */
 
-int Tix_EvalArgv(Tcl_Interp * interp, int argc, char ** argv)
+int Tix_EvalArgv(Tcl_Interp *interp, int argc, char **argv)
 {
     Tcl_CmdInfo cmdInfo;
 
     if (!Tix_GetCommandInfo(interp, argv[0], &cmdInfo)) {
-	char * cmdArgv[2];
+        char *cmdArgv[2];
 
-	/*
+        /*
 	 * This comand is not defined yet -- looks like we have to auto-load it
 	 */
-	if (!Tix_GetCommandInfo(interp, "auto_load", &cmdInfo)) {
-	    Tcl_ResetResult(interp);
-	    Tcl_AppendResult(interp, "cannot execute command \"auto_load\"",
-		NULL);
-	    return TCL_ERROR;
-	}
+        if (!Tix_GetCommandInfo(interp, "auto_load", &cmdInfo)) {
+            Tcl_ResetResult(interp);
+            Tcl_AppendResult(interp, "cannot execute command \"auto_load\"", NULL);
+            return TCL_ERROR;
+        }
 
-	cmdArgv[0] = "auto_load";
-	cmdArgv[1] = argv[0];
+        cmdArgv[0] = "auto_load";
+        cmdArgv[1] = argv[0];
 
-	if ((*cmdInfo.proc)(cmdInfo.clientData, interp, 2, cmdArgv)!= TCL_OK){
-	    return TCL_ERROR;
-	}
+        if ((*cmdInfo.proc)(cmdInfo.clientData, interp, 2, cmdArgv) != TCL_OK) {
+            return TCL_ERROR;
+        }
 
-	if (!Tix_GetCommandInfo(interp, argv[0], &cmdInfo)) {
-	    Tcl_ResetResult(interp);
-	    Tcl_AppendResult(interp, "cannot autoload command \"",
-		argv[0], "\"",NULL);
-	    return TCL_ERROR;
-	}
+        if (!Tix_GetCommandInfo(interp, argv[0], &cmdInfo)) {
+            Tcl_ResetResult(interp);
+            Tcl_AppendResult(interp, "cannot autoload command \"", argv[0], "\"", NULL);
+            return TCL_ERROR;
+        }
     }
 
     return Tix_GlobalEvalArgv(interp, &cmdInfo, argc, argv);
 }
 
-char *
-Tix_FindPublicMethod(Tcl_Interp * interp, TixClassRecord * cPtr, char * method)
+char *Tix_FindPublicMethod(Tcl_Interp *interp, TixClassRecord *cPtr, char *method)
 {
     int i;
     int len = strlen(method);
 
-    for (i=0; i<cPtr->nMethods; i++) {
-	if (cPtr->methods[i][0] == method[0] &&
-	    strncmp(cPtr->methods[i], method, len)==0) {
-	    return cPtr->methods[i];
-	}
+    for (i = 0; i < cPtr->nMethods; i++) {
+        if (cPtr->methods[i][0] == method[0] && strncmp(cPtr->methods[i], method, len) == 0) {
+            return cPtr->methods[i];
+        }
     }
     return 0;
 }
@@ -536,24 +510,21 @@ Tix_FindPublicMethod(Tcl_Interp * interp, TixClassRecord * cPtr, char * method)
  *----------------------------------------------------------------------
  */
 
-static void
-MethodTableDeleteProc(ClientData clientData, Tcl_Interp * interp)
+static void MethodTableDeleteProc(ClientData clientData, Tcl_Interp *interp)
 {
-    Tcl_HashTable * methodTablePtr = (Tcl_HashTable*)clientData;
+    Tcl_HashTable *methodTablePtr = (Tcl_HashTable *)clientData;
     Tcl_HashSearch hashSearch;
     Tcl_HashEntry *hashPtr;
-    char * context;
+    char *context;
 
-    for (hashPtr = Tcl_FirstHashEntry(methodTablePtr, &hashSearch);
-	 hashPtr;
-	 hashPtr = Tcl_NextHashEntry(&hashSearch)) {
-
-	context = (char*)Tcl_GetHashValue(hashPtr);
-	if (context) {
-	    ckfree(context);
-	}
-	Tcl_DeleteHashEntry(hashPtr);
+    for (hashPtr = Tcl_FirstHashEntry(methodTablePtr, &hashSearch); hashPtr;
+         hashPtr = Tcl_NextHashEntry(&hashSearch)) {
+        context = (char *)Tcl_GetHashValue(hashPtr);
+        if (context) {
+            ckfree(context);
+        }
+        Tcl_DeleteHashEntry(hashPtr);
     }
     Tcl_DeleteHashTable(methodTablePtr);
-    ckfree((char*)methodTablePtr);
+    ckfree((char *)methodTablePtr);
 }

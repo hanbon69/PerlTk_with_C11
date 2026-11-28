@@ -5,19 +5,22 @@ use strict;
 
 sub mega {
 
-    my( $demo ) = @_;
+    my ($demo) = @_;
 
-    $TOP = $MW->WidgetDemo(
-        -name             => $demo,
-        -text             => [ "Perl/Tk provides a powerful framework for creating custom widgets. There are two types of these mega-widgets: composite and derived. Subsequent demonstrations detail a complete mega-widget of each type.  Regardless of the type of mega-widget, they share a common programming structure. The key that differentiates the various types of mega-widget is the definition of the new widget's base class(es).", -wraplength => '7i' ],
-        -title            => 'Introduction to writing pure Perl mega-widgets ',
-        -iconname         => 'mega',
+    $TOP = $MW->WidgetDemo (
+        -name => $demo,
+        -text => [
+            "Perl/Tk provides a powerful framework for creating custom widgets. There are two types of these mega-widgets: composite and derived. Subsequent demonstrations detail a complete mega-widget of each type.  Regardless of the type of mega-widget, they share a common programming structure. The key that differentiates the various types of mega-widget is the definition of the new widget's base class(es).",
+            -wraplength => '7i'
+        ],
+        -title    => 'Introduction to writing pure Perl mega-widgets ',
+        -iconname => 'mega',
     );
 
-    my $t = $TOP->Scrolled( qw/ ROText -wrap word -scrollbars oe/ );
+    my $t = $TOP->Scrolled (qw/ ROText -wrap word -scrollbars oe/);
     $t->focus;
-    $t->pack( qw/ -fill both -expand 1 / );
-    $t->insert( 'end', <<'end-of-instructions' );
+    $t->pack   (qw/ -fill both -expand 1 /);
+    $t->insert ( 'end', <<'end-of-instructions' );
 
 Here, briefly, is the Perl/Tk mega-widget implementation for pure Perl mega-widgets. As much of the work as possible has been abstracted and incorporated into the pTk core. This minimizes the code the mega-widget author has to write, increasing consistency.
 
@@ -132,4 +135,4 @@ Tk::ConfigSpecs, Tk::Derived, Tk::composite, Tk::mega
 
 end-of-instructions
 
-} # end mega
+}    # end mega

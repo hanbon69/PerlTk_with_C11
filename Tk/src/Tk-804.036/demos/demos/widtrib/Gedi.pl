@@ -16,161 +16,141 @@ my $about_pop_up_reference;
 my $menu;
 my $help_menu;
 
-sub about_pop_up
-{
-	my $name = ref($about_pop_up_reference);
-	if (defined($about_pop_up_reference))
-		{
-		$about_pop_up_reference->raise;
-		$about_pop_up_reference->focus;
-		}
-	else
-		{
-		my $pop = $TOP->Toplevel();
-		$pop->title("About");
+sub about_pop_up {
+    my $name = ref($about_pop_up_reference);
+    if ( defined($about_pop_up_reference) ) {
+        $about_pop_up_reference->raise;
+        $about_pop_up_reference->focus;
+    }
+    else {
+        my $pop = $TOP->Toplevel ();
+        $pop->title ("About");
 
-		$pop->Label(-text=>"Gedi (Gregs EDItor)")->pack();
-		$pop->Label(-text=>"Ver. 1.0")->pack();
-		$pop->Label(-text=>"Copyright 1999")->pack();
-		$pop->Label(-text=>"Greg London")->pack();
-		$pop->Label(-text=>"All Rights Reserved.")->pack();
-		$pop->Label(-text=>"This program is free software.")->pack();
-		$pop->Label(-text=>"You can redistribute it and/or")->pack();
-		$pop->Label(-text=>"modify it under the same terms")->pack();
-		$pop->Label(-text=>"as Perl itself.")->pack();
-		$pop->Label(-text=>"Special Thanks to")->pack();
-		$pop->Label(-text=>"Nick Ing-Simmons.")->pack();
+        $pop->Label ( -text => "Gedi (Gregs EDItor)" )->pack ();
+        $pop->Label ( -text => "Ver. 1.0" )->pack ();
+        $pop->Label ( -text => "Copyright 1999" )->pack ();
+        $pop->Label ( -text => "Greg London" )->pack ();
+        $pop->Label ( -text => "All Rights Reserved." )->pack ();
+        $pop->Label ( -text => "This program is free software." )->pack ();
+        $pop->Label ( -text => "You can redistribute it and/or" )->pack ();
+        $pop->Label ( -text => "modify it under the same terms" )->pack ();
+        $pop->Label ( -text => "as Perl itself." )->pack ();
+        $pop->Label ( -text => "Special Thanks to" )->pack ();
+        $pop->Label ( -text => "Nick Ing-Simmons." )->pack ();
 
-		my $button_ok = $pop->Button(-text=>'OK',
-			-command => sub {$pop->destroy();
-			$about_pop_up_reference = undef;
-			} )
-			->pack();
-		$pop->resizable('no','no');
-		$about_pop_up_reference = $pop;
-		}
+        my $button_ok = $pop->Button (
+            -text    => 'OK',
+            -command => sub {
+                $pop->destroy ();
+                $about_pop_up_reference = undef;
+            }
+        )->pack ();
+        $pop->resizable ( 'no', 'no' );
+        $about_pop_up_reference = $pop;
+    }
 }
 
+sub update_indicators {
+    my ( $line, $column ) = split( /\./, $textwindow->index ('insert') );
+    $current_line_label->configure   ( -text => "line: $line" );
+    $current_column_label->configure ( -text => "column: $column" );
 
-sub update_indicators
-{
-	my ($line,$column)= split(/\./,$textwindow->index('insert'));
-	$current_line_label->configure (-text=> "line: $line");
-	$current_column_label->configure (-text=> "column: $column");
+    my ( $last_line, $last_col ) = split( /\./, $textwindow->index ('end') );
+    $total_line_label->configure ( -text => "total lines: $last_line" );
 
-	my ($last_line,$last_col) = split(/\./,$textwindow->index('end'));
-	$total_line_label->configure (-text=> "total lines: $last_line");
+    my $mode             = $textwindow->OverstrikeMode;
+    my $overstrke_insert = 'Insert Mode';
+    if ($mode) { $overstrke_insert = 'Overstrike Mode'; }
+    $insert_overstrike_mode_label->configure ( -text => "$overstrke_insert" );
 
-	my $mode = $textwindow->OverstrikeMode;
-	my $overstrke_insert='Insert Mode';
-	if ($mode)
-		{$overstrke_insert='Overstrike Mode';}
-	$insert_overstrike_mode_label->configure
-		(-text=> "$overstrke_insert");
-
-	my $filename = $textwindow->FileName;
-	$filename = 'NoName' unless(defined($filename));
-	my $edit_flag='';
-	if($textwindow->numberChanges)
- 		{$edit_flag='edited';}
-	$TOP->configure(-title => "Gedi  $edit_flag $filename");
-	$textwindow->idletasks;
+    my $filename = $textwindow->FileName;
+    $filename = 'NoName' unless ( defined($filename) );
+    my $edit_flag = '';
+    if ( $textwindow->numberChanges ) { $edit_flag = 'edited'; }
+    $TOP->configure ( -title => "Gedi  $edit_flag $filename" );
+    $textwindow->idletasks;
 
 }
-
-
-
-
-
 
 sub Gedi {
-    my($demo) = @_;
-    $TOP = $MW->WidgetDemo(
+    my ($demo) = @_;
+    $TOP = $MW->WidgetDemo (
         -name             => $demo,
         -text             => 'Gedi master advanced text editor ',
-	-geometry_manager => 'grid',
+        -geometry_manager => 'grid',
         -title            => 'GEDI Text Editor',
         -iconname         => 'GEDI',
     );
 
-$TOP->withdraw;
+    $TOP->withdraw;
 
-$text_frame = $TOP->Frame->pack
-	(-anchor=>'nw', -expand=>'yes', -fill => 'both'); # autosizing
-$counter_frame = $TOP->Frame->pack(-anchor=>'nw');
+    $text_frame =
+        $TOP->Frame->pack ( -anchor => 'nw', -expand => 'yes', -fill => 'both' );    # autosizing
+    $counter_frame = $TOP->Frame->pack ( -anchor => 'nw' );
 
-$textwindow = $text_frame->Scrolled(
-	'TextEdit',
-	exportselection => 'true',  # 'sel' tag is associated with selections
-	# initial height, if it isnt 1, then autosizing fails
-	# once window shrinks below height
-	# and the line counters go off the screen.
-	# seems to be a problem with the Tk::pack command;
-#	height => 40,
-	-background => 'white',
-	-wrap=> 'none',
-	-setgrid => 'true', # use this for autosizing
-	-scrollbars =>'se')
-	-> pack(-expand => 'yes' , -fill => 'both');	# autosizing
+    $textwindow = $text_frame->Scrolled (
+        'TextEdit',
+        exportselection => 'true',    # 'sel' tag is associated with selections
+                                      # initial height, if it isnt 1, then autosizing fails
+                                      # once window shrinks below height
+                                      # and the line counters go off the screen.
+                                      # seems to be a problem with the Tk::pack command;
 
-$TOP->protocol('WM_DELETE_WINDOW'=>
- sub{$textwindow->ConfirmExit;}
- );
+        #	height => 40,
+        -background => 'white',
+        -wrap       => 'none',
+        -setgrid    => 'true',        # use this for autosizing
+        -scrollbars => 'se'
+    )->pack ( -expand => 'yes', -fill => 'both' );    # autosizing
 
-$SIG{INT} = sub {$textwindow->ConfirmExit;};
+    $TOP->protocol ( 'WM_DELETE_WINDOW' => sub { $textwindow->ConfirmExit; } );
 
-$current_line_label = $counter_frame
-	-> Label(-text=>'line: 1')
-	-> grid(-row=>1,-column=>1, -sticky=>'nw' );
+    $SIG{INT} = sub { $textwindow->ConfirmExit; };
 
-$total_line_label = $counter_frame
-	-> Label(-text=>'total lines: 1')
-	-> grid(-row=>2,-column=>1, -sticky=>'nw' );
+    $current_line_label = $counter_frame->Label ( -text => 'line: 1' )
+        ->grid ( -row => 1, -column => 1, -sticky => 'nw' );
 
-$current_column_label = $counter_frame
-	-> Label(-text=>'column: 0')
-	-> grid(-row=>3,-column=>1, -sticky=>'nw' );
+    $total_line_label = $counter_frame->Label ( -text => 'total lines: 1' )
+        ->grid ( -row => 2, -column => 1, -sticky => 'nw' );
 
-$insert_overstrike_mode_label = $counter_frame
-	-> Label(-text=>' ')
-	-> grid(-row=>5,-column=>1, -sticky=>'nw' );
+    $current_column_label = $counter_frame->Label ( -text => 'column: 0' )
+        ->grid ( -row => 3, -column => 1, -sticky => 'nw' );
 
-$textwindow->SetGUICallbacks (
- [
-  \&update_indicators,
-  sub{$textwindow->HighlightAllPairsBracketingCursor}
- ]
-);
+    $insert_overstrike_mode_label =
+        $counter_frame->Label ( -text => ' ' )->grid ( -row => 5, -column => 1, -sticky => 'nw' );
 
-$menu = $textwindow->menu;
+    $textwindow->SetGUICallbacks (
+        [ \&update_indicators, sub { $textwindow->HighlightAllPairsBracketingCursor } ] );
 
-$TOP->configure(-menu => $menu);
+    $menu = $textwindow->menu;
 
-$help_menu = $menu->cascade(-label=>'~Help', -tearoff => 0, -menuitems => [
-         [Command => 'A~bout', -command => \&about_pop_up]
-         ]);
+    $TOP->configure ( -menu => $menu );
 
+    $help_menu = $menu->cascade (
+        -label     => '~Help',
+        -tearoff   => 0,
+        -menuitems => [ [ Command => 'A~bout', -command => \&about_pop_up ] ]
+    );
 
-#$TOP->minsize(30,1);
-#$TOP->geometry("80x24");
+    #$TOP->minsize(30,1);
+    #$TOP->geometry("80x24");
 
-while(<DATA>)
-	{$textwindow->insert('insert',$_);}
-$textwindow->ResetUndo;
+    while (<DATA>) { $textwindow->insert ( 'insert', $_ ); }
+    $textwindow->ResetUndo;
 
-$textwindow->CallNextGUICallback;
+    $textwindow->CallNextGUICallback;
 
-# adjust height
-$TOP->update;
-my $menuheight = ($TOP->wrapper)[1];
-my $TOPheight = 30 + $TOP->reqheight + $menuheight;
-if ($TOP->screenheight < $TOPheight) {
-    $textwindow->GeometryRequest($textwindow->reqwidth, $textwindow->reqheight - ($TOPheight - $TOP->screenheight));
-}
-$TOP->deiconify;
+    # adjust height
+    $TOP->update;
+    my $menuheight = ( $TOP->wrapper )[1];
+    my $TOPheight  = 30 + $TOP->reqheight + $menuheight;
+    if ( $TOP->screenheight < $TOPheight ) {
+        $textwindow->GeometryRequest ( $textwindow->reqwidth,
+            $textwindow->reqheight - ( $TOPheight - $TOP->screenheight ) );
+    }
+    $TOP->deiconify;
 
 }
-
 
 __DATA__
 

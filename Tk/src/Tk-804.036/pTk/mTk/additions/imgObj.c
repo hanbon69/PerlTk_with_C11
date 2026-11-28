@@ -24,26 +24,24 @@
 
 static int initialized = 0;
 
-int
-ImgObjInit(Tcl_Interp * interp)
+int ImgObjInit(Tcl_Interp *interp)
 {
 #ifdef _LANG
-    return (initialized = IMG_PERL|IMG_OBJS);
+    return (initialized = IMG_PERL | IMG_OBJS);
 #else
     char *version;
     initialized = IMG_TCL;
-    if (!Tcl_GetCommandInfo(interp,"image", &cmdInfo)) {
-	    Tcl_AppendResult(interp, "cannot find the \"image\" command",
-		    (char *) NULL);
-	    initialized = 0;
-	    return TCL_ERROR;
+    if (!Tcl_GetCommandInfo(interp, "image", &cmdInfo)) {
+        Tcl_AppendResult(interp, "cannot find the \"image\" command", (char *)NULL);
+        initialized = 0;
+        return TCL_ERROR;
     }
     if (cmdInfo.isNativeObjectProc == 1) {
-	initialized |= IMG_OBJS; /* we use objects */
+        initialized |= IMG_OBJS; /* we use objects */
     }
     version = Tcl_PkgRequire(interp, "Tcl", "8.0", 0);
     if (version && (version[2] > '0')) {
-	initialized |= IMG_UTF;
+        initialized |= IMG_UTF;
     }
     return initialized;
 #endif
@@ -58,11 +56,11 @@ ImgObjInit(Tcl_Interp * interp)
  */
 
 typedef struct ByteArray {
-    int used;			/* The number of bytes used in the byte
+    int used;               /* The number of bytes used in the byte
 				 * array. */
-    int allocated;		/* The amount of space actually allocated
+    int allocated;          /* The amount of space actually allocated
 				 * minus 1 byte. */
-    unsigned char bytes[4];	/* The array of bytes.  The actual size of
+    unsigned char bytes[4]; /* The array of bytes.  The actual size of
 				 * this field depends on the 'allocated' field
 				 * above. */
 } ByteArray;
@@ -97,33 +95,32 @@ typedef struct ByteArray {
  *----------------------------------------------------------------------
  */
 
-char *
-ImgGetStringFromObj(register Tcl_Obj * objPtr, register int * lengthPtr)
+char *ImgGetStringFromObj(register Tcl_Obj *objPtr, register int *lengthPtr)
 {
     if (!objPtr) {
-	if (lengthPtr != NULL) {
-	    *lengthPtr = 0;
-	}
-	return (char *) NULL;
+        if (lengthPtr != NULL) {
+            *lengthPtr = 0;
+        }
+        return (char *)NULL;
     } else
 #ifdef _LANG
     {
-	char *string = Tcl_GetString(objPtr);
-	if (lengthPtr != NULL) {
-	    *lengthPtr = string ? strlen(string) : 0;
-	}
-	return string;
+        char *string = Tcl_GetString(objPtr);
+        if (lengthPtr != NULL) {
+            *lengthPtr = string ? strlen(string) : 0;
+        }
+        return string;
     }
-#else /* _LANG */
-    if (initialized & IMG_OBJS) {
-	return Tcl_GetStringFromObj(objPtr, lengthPtr);
-    } else {
-	char *string =  (char *) objPtr;
-	if (lengthPtr != NULL) {
-	    *lengthPtr = string ? strlen(string) : 0;
-	}
-	return string;
-    }
+#else  /* _LANG */
+        if (initialized & IMG_OBJS) {
+            return Tcl_GetStringFromObj(objPtr, lengthPtr);
+        } else {
+            char *string = (char *)objPtr;
+            if (lengthPtr != NULL) {
+                *lengthPtr = string ? strlen(string) : 0;
+            }
+            return string;
+        }
 #endif /* _LANG */
 }
 /*
@@ -148,38 +145,37 @@ ImgGetStringFromObj(register Tcl_Obj * objPtr, register int * lengthPtr)
  *
  *----------------------------------------------------------------------
  */
-char *
-ImgGetByteArrayFromObj(register Tcl_Obj * objPtr, register int * lengthPtr)
+char *ImgGetByteArrayFromObj(register Tcl_Obj *objPtr, register int *lengthPtr)
 {
 #ifdef _LANG
     char *string = Tcl_GetString(objPtr);
     if (lengthPtr != NULL) {
-	*lengthPtr = string ? strlen(string) : 0;
+        *lengthPtr = string ? strlen(string) : 0;
     }
     return string;
-#else /* _LANG */
+#else  /* _LANG */
     if (initialized & IMG_OBJS) {
-	ByteArray *baPtr;
-	if (byteArrayType) {
-	    if (objPtr->typePtr != byteArrayType) {
-		byteArrayType->setFromAnyProc(NULL, objPtr);
-	    }
+        ByteArray *baPtr;
+        if (byteArrayType) {
+            if (objPtr->typePtr != byteArrayType) {
+                byteArrayType->setFromAnyProc(NULL, objPtr);
+            }
         } else if (objPtr->typePtr && !strcmp(objPtr->typePtr->name, "bytearray")) {
-	    byteArrayType = objPtr->typePtr;
+            byteArrayType = objPtr->typePtr;
         } else {
-	    return Tcl_GetStringFromObj(objPtr, lengthPtr);
-	}
-	baPtr = (ByteArray *) (objPtr)->internalRep.otherValuePtr;
-	if (lengthPtr != NULL) {
-	    *lengthPtr = baPtr->used;
-	}
-	return (unsigned char *) baPtr->bytes;
+            return Tcl_GetStringFromObj(objPtr, lengthPtr);
+        }
+        baPtr = (ByteArray *)(objPtr)->internalRep.otherValuePtr;
+        if (lengthPtr != NULL) {
+            *lengthPtr = baPtr->used;
+        }
+        return (unsigned char *)baPtr->bytes;
     } else {
-	char *string =  (char *) objPtr;
-	if (lengthPtr != NULL) {
-	    *lengthPtr = string ? strlen(string) : 0;
-	}
-	return string;
+        char *string = (char *)objPtr;
+        if (lengthPtr != NULL) {
+            *lengthPtr = string ? strlen(string) : 0;
+        }
+        return string;
     }
 #endif /* _LANG */
 }
@@ -205,22 +201,21 @@ ImgGetByteArrayFromObj(register Tcl_Obj * objPtr, register int * lengthPtr)
  *----------------------------------------------------------------------
  */
 
-int
-ImgListObjGetElements(Tcl_Interp * interp, Tcl_Obj * objPtr, int * objc, Tcl_Obj *** objv)
+int ImgListObjGetElements(Tcl_Interp *interp, Tcl_Obj *objPtr, int *objc, Tcl_Obj ***objv)
 {
     if (objPtr == NULL) {
-	*objc = 0;
-	return TCL_OK;
+        *objc = 0;
+        return TCL_OK;
     }
 #ifndef _LANG
-    static Tcl_Obj *staticObj = (Tcl_Obj *) NULL;
+    static Tcl_Obj *staticObj = (Tcl_Obj *)NULL;
 
     if (!(initialized & IMG_OBJS)) {
-	if (staticObj != (Tcl_Obj *) NULL) {
-	    Tcl_DecrRefCount(staticObj);
-	}
-	objPtr = staticObj = Tcl_NewStringObj((char *) objPtr, -1);
-	Tcl_IncrRefCount(staticObj);
+        if (staticObj != (Tcl_Obj *)NULL) {
+            Tcl_DecrRefCount(staticObj);
+        }
+        objPtr = staticObj = Tcl_NewStringObj((char *)objPtr, -1);
+        Tcl_IncrRefCount(staticObj);
     }
 #endif
     return Tcl_ListObjGetElements(interp, objPtr, objc, objv);
@@ -244,17 +239,16 @@ ImgListObjGetElements(Tcl_Interp * interp, Tcl_Obj * objPtr, int * objc, Tcl_Obj
  *----------------------------------------------------------------------
  */
 
-Tcl_Channel
-ImgOpenFileChannel(Tcl_Interp * interp, CONST char * fileName, int permissions)
+Tcl_Channel ImgOpenFileChannel(Tcl_Interp *interp, CONST char *fileName, int permissions)
 {
-    Tcl_Channel chan = Tcl_OpenFileChannel(interp, (char *) fileName,
-	    permissions?"w":"r", permissions);
+    Tcl_Channel chan =
+        Tcl_OpenFileChannel(interp, (char *)fileName, permissions ? "w" : "r", permissions);
     if (!chan) {
-	return (Tcl_Channel) NULL;
+        return (Tcl_Channel)NULL;
     }
     if (Tcl_SetChannelOption(interp, chan, "-translation", "binary") != TCL_OK) {
-	Tcl_Close(interp, chan);
-	return (Tcl_Channel) NULL;
+        Tcl_Close(interp, chan);
+        return (Tcl_Channel)NULL;
     }
     return chan;
 }
@@ -263,62 +257,61 @@ ImgOpenFileChannel(Tcl_Interp * interp, CONST char * fileName, int permissions)
  *    Various Compatibility functions
  */
 
-void
-ImgFixChanMatchProc(Tcl_Interp ** interp, Tcl_Channel * chan, Tcl_Obj ** file, Tcl_Obj ** format, int ** width, int ** height)
+void ImgFixChanMatchProc(Tcl_Interp **interp, Tcl_Channel *chan, Tcl_Obj **file, Tcl_Obj **format,
+                         int **width, int **height)
 {
 #ifndef _LANG
     Tcl_Interp *tmp;
 
     if (initialized & IMG_PERL) {
-	return;
+        return;
     }
     if (initialized & IMG_OBJS) {
-	tmp = (Tcl_Interp *) *height;
-	if (tmp->result != ((Interp *) tmp)->resultSpace) {
-	    return;
-	}
+        tmp = (Tcl_Interp *)*height;
+        if (tmp->result != ((Interp *)tmp)->resultSpace) {
+            return;
+        }
     } else {
-	tmp = (Tcl_Interp *) NULL;
+        tmp = (Tcl_Interp *)NULL;
     }
 
     *height = *width;
-    *width = (int *) *format;
-    *format = (Tcl_Obj *) *file;
-    *file = (CONST char *) *chan;
-    *chan = (Tcl_Channel) *interp;
+    *width = (int *)*format;
+    *format = (Tcl_Obj *)*file;
+    *file = (CONST char *)*chan;
+    *chan = (Tcl_Channel)*interp;
     *interp = tmp;
 #endif
 }
 
-
-void
-ImgFixObjMatchProc(Tcl_Interp ** interp, Tcl_Obj ** data, Tcl_Obj ** format, int ** width, int ** height)
+void ImgFixObjMatchProc(Tcl_Interp **interp, Tcl_Obj **data, Tcl_Obj **format, int **width,
+                        int **height)
 {
 #ifndef _LANG
     Tcl_Interp *tmp;
 
     if (initialized & IMG_PERL) {
-	return;
+        return;
     }
     if (initialized & IMG_OBJS) {
-	tmp = (Tcl_Interp *) *height;
-	if (tmp->result != ((Interp *) tmp)->resultSpace) {
-	    return;
-	}
+        tmp = (Tcl_Interp *)*height;
+        if (tmp->result != ((Interp *)tmp)->resultSpace) {
+            return;
+        }
     } else {
-	tmp = (Tcl_Interp *) NULL;
+        tmp = (Tcl_Interp *)NULL;
     }
     *height = *width;
-    *width = (int *) *format;
-    *format = (Tcl_Obj *) *data;
-    *data = (Tcl_Obj *) *interp;
+    *width = (int *)*format;
+    *format = (Tcl_Obj *)*data;
+    *data = (Tcl_Obj *)*interp;
     *interp = tmp;
 #endif
 }
 
-void
-ImgFixStringWriteProc(Tcl_DString * data, Tcl_Interp ** interp, Tcl_DString ** dataPtr, Tcl_Obj ** format, Tk_PhotoImageBlock ** blockPtr)
+void ImgFixStringWriteProc(Tcl_DString *data, Tcl_Interp **interp, Tcl_DString **dataPtr,
+                           Tcl_Obj **format, Tk_PhotoImageBlock **blockPtr)
 {
-    *dataPtr  = data;
+    *dataPtr = data;
     Tcl_DStringInit(data);
 }

@@ -22,7 +22,7 @@
 #include "tkWinInt.h"
 #endif
 
-#define MIN(a,b) ((a) < (b) ? a : b)
+#define MIN(a, b) ((a) < (b) ? a : b)
 
 /*
  * The following structure describes how to display a range of characters.
@@ -33,36 +33,36 @@
  */
 
 typedef struct StyleValues {
-    Tk_3DBorder border;		/* Used for drawing background under text.
+    Tk_3DBorder border;          /* Used for drawing background under text.
 				 * NULL means use widget background. */
-    int borderWidth;		/* Width of 3-D border for background. */
-    int relief;			/* 3-D relief for background. */
-    Pixmap bgStipple;		/* Stipple bitmap for background.  None
+    int borderWidth;             /* Width of 3-D border for background. */
+    int relief;                  /* 3-D relief for background. */
+    Pixmap bgStipple;            /* Stipple bitmap for background.  None
 				 * means draw solid. */
-    XColor *fgColor;		/* Foreground color for text. */
-    Tk_Font tkfont;		/* Font for displaying text. */
-    Pixmap fgStipple;		/* Stipple bitmap for text and other
+    XColor *fgColor;             /* Foreground color for text. */
+    Tk_Font tkfont;              /* Font for displaying text. */
+    Pixmap fgStipple;            /* Stipple bitmap for text and other
 				 * foreground stuff.   None means draw
 				 * solid.*/
-    int justify;		/* Justification style for text. */
-    int lMargin1;		/* Left margin, in pixels, for first display
+    int justify;                 /* Justification style for text. */
+    int lMargin1;                /* Left margin, in pixels, for first display
 				 * line of each text line. */
-    int lMargin2;		/* Left margin, in pixels, for second and
+    int lMargin2;                /* Left margin, in pixels, for second and
 				 * later display lines of each text line. */
-    int offset;			/* Offset in pixels of baseline, relative to
+    int offset;                  /* Offset in pixels of baseline, relative to
 				 * baseline of line. */
-    int overstrike;		/* Non-zero means draw overstrike through
+    int overstrike;              /* Non-zero means draw overstrike through
 				 * text. */
-    int rMargin;		/* Right margin, in pixels. */
-    int spacing1;		/* Spacing above first dline in text line. */
-    int spacing2;		/* Spacing between lines of dline. */
-    int spacing3;		/* Spacing below last dline in text line. */
-    TkTextTabArray *tabArrayPtr;/* Locations and types of tab stops (may
+    int rMargin;                 /* Right margin, in pixels. */
+    int spacing1;                /* Spacing above first dline in text line. */
+    int spacing2;                /* Spacing between lines of dline. */
+    int spacing3;                /* Spacing below last dline in text line. */
+    TkTextTabArray *tabArrayPtr; /* Locations and types of tab stops (may
 				 * be NULL). */
-    int underline;		/* Non-zero means draw underline underneath
+    int underline;               /* Non-zero means draw underline underneath
 				 * text. */
-    int elide;			/* Non-zero means draw text */
-    TkWrapMode wrapMode;	/* How to handle wrap-around for this tag.
+    int elide;                   /* Non-zero means draw text */
+    TkWrapMode wrapMode;         /* How to handle wrap-around for this tag.
 				 * One of TEXT_WRAPMODE_CHAR,
 				 * TEXT_WRAPMODE_NONE or TEXT_WRAPMODE_WORD.*/
 } StyleValues;
@@ -74,14 +74,14 @@ typedef struct StyleValues {
  */
 
 typedef struct TextStyle {
-    int refCount;		/* Number of times this structure is
+    int refCount;           /* Number of times this structure is
 				 * referenced in Chunks. */
-    GC bgGC;			/* Graphics context for background.  None
+    GC bgGC;                /* Graphics context for background.  None
 				 * means use widget background. */
-    GC fgGC;			/* Graphics context for foreground. */
-    StyleValues *sValuePtr;	/* Raw information from which GCs were
+    GC fgGC;                /* Graphics context for foreground. */
+    StyleValues *sValuePtr; /* Raw information from which GCs were
 				 * derived. */
-    Tcl_HashEntry *hPtr;	/* Pointer to entry in styleTable.  Used
+    Tcl_HashEntry *hPtr;    /* Pointer to entry in styleTable.  Used
 				 * to delete entry. */
 } TextStyle;
 
@@ -91,11 +91,11 @@ typedef struct TextStyle {
  * between them.
  */
 
-#define SAME_BACKGROUND(s1, s2) \
-    (((s1)->sValuePtr->border == (s2)->sValuePtr->border) \
-        && ((s1)->sValuePtr->borderWidth == (s2)->sValuePtr->borderWidth) \
-        && ((s1)->sValuePtr->relief == (s2)->sValuePtr->relief) \
-        && ((s1)->sValuePtr->bgStipple == (s2)->sValuePtr->bgStipple))
+#define SAME_BACKGROUND(s1, s2)                                                                    \
+    (((s1)->sValuePtr->border == (s2)->sValuePtr->border) &&                                       \
+     ((s1)->sValuePtr->borderWidth == (s2)->sValuePtr->borderWidth) &&                             \
+     ((s1)->sValuePtr->relief == (s2)->sValuePtr->relief) &&                                       \
+     ((s1)->sValuePtr->bgStipple == (s2)->sValuePtr->bgStipple))
 
 /*
  * The following macro is used to compare two floating-point numbers
@@ -104,8 +104,8 @@ typedef struct TextStyle {
  * numbers of a particular precision is different (e.g. Intel)
  */
 
-#define FP_EQUAL_SCALE(double1, double2, scaleFactor) \
-    (fabs((double1)-(double2))*((scaleFactor)+1.0) < 0.3)
+#define FP_EQUAL_SCALE(double1, double2, scaleFactor)                                              \
+    (fabs((double1) - (double2)) * ((scaleFactor) + 1.0) < 0.3)
 
 /*
  * The following structure describes one line of the display, which may
@@ -113,34 +113,34 @@ typedef struct TextStyle {
  */
 
 typedef struct DLine {
-    TkTextIndex index;		/* Identifies first character in text
+    TkTextIndex index;         /* Identifies first character in text
 				 * that is displayed on this line. */
-    int byteCount;		/* Number of bytes accounted for by this
+    int byteCount;             /* Number of bytes accounted for by this
 				 * display line, including a trailing space
 				 * or newline that isn't actually displayed. */
-    int y;			/* Y-position at which line is supposed to
+    int y;                     /* Y-position at which line is supposed to
 				 * be drawn (topmost pixel of rectangular
 				 * area occupied by line). */
-    int oldY;			/* Y-position at which line currently
+    int oldY;                  /* Y-position at which line currently
 				 * appears on display.  -1 means line isn't
 				 * currently visible on display and must be
 				 * redrawn.  This is used to move lines by
 				 * scrolling rather than re-drawing. */
-    int height;			/* Height of line, in pixels. */
-    int baseline;		/* Offset of text baseline from y, in
+    int height;                /* Height of line, in pixels. */
+    int baseline;              /* Offset of text baseline from y, in
 				 * pixels. */
-    int spaceAbove;		/* How much extra space was added to the
+    int spaceAbove;            /* How much extra space was added to the
 				 * top of the line because of spacing
 				 * options.  This is included in height
 				 * and baseline. */
-    int spaceBelow;		/* How much extra space was added to the
+    int spaceBelow;            /* How much extra space was added to the
 				 * bottom of the line because of spacing
 				 * options.  This is included in height. */
-    int length;			/* Total length of line, in pixels. */
-    TkTextDispChunk *chunkPtr;	/* Pointer to first chunk in list of all
+    int length;                /* Total length of line, in pixels. */
+    TkTextDispChunk *chunkPtr; /* Pointer to first chunk in list of all
 				 * of those that are displayed on this
 				 * line of the screen. */
-    struct DLine *nextPtr;	/* Next in list of all display lines for
+    struct DLine *nextPtr;     /* Next in list of all display lines for
 				 * this window.   The list is sorted in
 				 * order from top to bottom.  Note:  the
 				 * next DLine doesn't always correspond
@@ -148,7 +148,7 @@ typedef struct DLine {
 				 * multiple DLines for one text line, and
 				 * (b) can have gaps where DLine's have been
 				 * deleted because they're out of date. */
-    int flags;			/* Various flag bits:  see below for values. */
+    int flags;                 /* Various flag bits:  see below for values. */
 } DLine;
 
 /*
@@ -176,38 +176,38 @@ typedef struct DLine {
  * IS_DISABLED -		This Dline cannot be edited.
  */
 
-#define HAS_3D_BORDER	1
-#define NEW_LAYOUT	2
-#define TOP_LINE	4
-#define BOTTOM_LINE	8
-#define IS_DISABLED    16
+#define HAS_3D_BORDER 1
+#define NEW_LAYOUT 2
+#define TOP_LINE 4
+#define BOTTOM_LINE 8
+#define IS_DISABLED 16
 
 /*
  * Overall display information for a text widget:
  */
 
 typedef struct TextDInfo {
-    Tcl_HashTable styleTable;	/* Hash table that maps from StyleValues
+    Tcl_HashTable styleTable; /* Hash table that maps from StyleValues
 				 * to TextStyles for this widget. */
-    DLine *dLinePtr;		/* First in list of all display lines for
+    DLine *dLinePtr;          /* First in list of all display lines for
 				 * this widget, in order from top to bottom. */
-    GC copyGC;			/* Graphics context for copying from off-
+    GC copyGC;                /* Graphics context for copying from off-
 				 * screen pixmaps onto screen. */
-    GC scrollGC;		/* Graphics context for copying from one place
+    GC scrollGC;              /* Graphics context for copying from one place
 				 * in the window to another (scrolling):
 				 * differs from copyGC in that we need to get
 				 * GraphicsExpose events. */
-    int x;			/* First x-coordinate that may be used for
+    int x;                    /* First x-coordinate that may be used for
 				 * actually displaying line information.
 				 * Leaves space for border, etc. */
-    int y;			/* First y-coordinate that may be used for
+    int y;                    /* First y-coordinate that may be used for
 				 * actually displaying line information.
 				 * Leaves space for border, etc. */
-    int maxX;			/* First x-coordinate to right of available
+    int maxX;                 /* First x-coordinate to right of available
 				 * space for displaying lines. */
-    int maxY;			/* First y-coordinate below available
+    int maxY;                 /* First y-coordinate below available
 				 * space for displaying lines. */
-    int topOfEof;		/* Top-most pixel (lowest y-value) that has
+    int topOfEof;             /* Top-most pixel (lowest y-value) that has
 				 * been drawn in the appropriate fashion for
 				 * the portion of the window after the last
 				 * line of the text.  This field is used to
@@ -218,22 +218,22 @@ typedef struct TextDInfo {
      * Information used for scrolling:
      */
 
-    int newByteOffset;		/* Desired x scroll position, measured as the
+    int newByteOffset;  /* Desired x scroll position, measured as the
 				 * number of average-size characters off-screen
 				 * to the left for a line with no left
 				 * margin. */
-    int curPixelOffset;		/* Actual x scroll position, measured as the
+    int curPixelOffset; /* Actual x scroll position, measured as the
 				 * number of pixels off-screen to the left. */
-    int maxLength;		/* Length in pixels of longest line that's
+    int maxLength;      /* Length in pixels of longest line that's
 				 * visible in window (length may exceed window
 				 * size).  If there's no wrapping, this will
 				 * be zero. */
     double xScrollFirst, xScrollLast;
-				/* Most recent values reported to horizontal
+    /* Most recent values reported to horizontal
 				 * scrollbar;  used to eliminate unnecessary
 				 * reports. */
     double yScrollFirst, yScrollLast;
-				/* Most recent values reported to vertical
+    /* Most recent values reported to vertical
 				 * scrollbar;  used to eliminate unnecessary
 				 * reports. */
 
@@ -241,19 +241,19 @@ typedef struct TextDInfo {
      * The following information is used to implement scanning:
      */
 
-    int scanMarkIndex;		/* Byte index of character that was at the
+    int scanMarkIndex;   /* Byte index of character that was at the
 				 * left edge of the window when the scan
 				 * started. */
-    int scanMarkX;		/* X-position of mouse at time scan started. */
-    int scanTotalScroll;	/* Total scrolling (in screen lines) that has
+    int scanMarkX;       /* X-position of mouse at time scan started. */
+    int scanTotalScroll; /* Total scrolling (in screen lines) that has
 				 * occurred since scanMarkY was set. */
-    int scanMarkY;		/* Y-position of mouse at time scan started. */
+    int scanMarkY;       /* Y-position of mouse at time scan started. */
 
     /*
      * Miscellaneous information:
      */
 
-    int dLinesInvalidated;	/* This value is set to 1 whenever something
+    int dLinesInvalidated; /* This value is set to 1 whenever something
 				 * happens that invalidates information in
 				 * DLine structures;  if a redisplay
 				 * is in progress, it will see this and
@@ -264,7 +264,7 @@ typedef struct TextDInfo {
 				 * is currently being displayed.  If redisplay
 				 * continues, it will use freed memory and
 				 * could dump core. */
-    int flags;			/* Various flag values:  see below for
+    int flags;             /* Various flag values:  see below for
 				 * definitions. */
 } TextDInfo;
 
@@ -274,8 +274,8 @@ typedef struct TextDInfo {
  */
 
 typedef struct CharInfo {
-    int numBytes;		/* Number of bytes to display. */
-    char chars[4];		/* UTF characters to display.  Actual size
+    int numBytes;  /* Number of bytes to display. */
+    char chars[4]; /* UTF characters to display.  Actual size
 				 * will be numBytes, not 4.  THIS MUST BE
 				 * THE LAST FIELD IN THE STRUCTURE. */
 } CharInfo;
@@ -298,39 +298,35 @@ typedef struct CharInfo {
  *				the next redisplay.
  */
 
-#define DINFO_OUT_OF_DATE	1
-#define REDRAW_PENDING		2
-#define REDRAW_BORDERS		4
-#define REPICK_NEEDED		8
+#define DINFO_OUT_OF_DATE 1
+#define REDRAW_PENDING 2
+#define REDRAW_BORDERS 4
+#define REPICK_NEEDED 8
 
 /*
  * The following counters keep statistics about redisplay that can be
  * checked to see how clever this code is at reducing redisplays.
  */
 
-static int numRedisplays;	/* Number of calls to DisplayText. */
-static int linesRedrawn;	/* Number of calls to DisplayDLine. */
-static int numCopies;		/* Number of calls to XCopyArea to copy part
+static int numRedisplays; /* Number of calls to DisplayText. */
+static int linesRedrawn;  /* Number of calls to DisplayDLine. */
+static int numCopies;     /* Number of calls to XCopyArea to copy part
 				 * of the screen. */
 
 /*
  * Forward declarations for procedures defined later in this file:
  */
 
-static void		AdjustForTab _ANSI_ARGS_((TkText *textPtr,
-			    TkTextTabArray *tabArrayPtr, int index,
-			    TkTextDispChunk *chunkPtr));
-static void		CharBboxProc _ANSI_ARGS_((TkTextDispChunk *chunkPtr,
-			    int index, int y, int lineHeight, int baseline,
-			    int *xPtr, int *yPtr, int *widthPtr,
-			    int *heightPtr));
-static void		CharDisplayProc _ANSI_ARGS_((TkTextDispChunk *chunkPtr,
-			    int x, int y, int height, int baseline,
-			    Display *display, Drawable dst, int screenY));
-static int		CharMeasureProc _ANSI_ARGS_((TkTextDispChunk *chunkPtr,
-			    int x));
-static void		CharUndisplayProc _ANSI_ARGS_((TkText *textPtr,
-			    TkTextDispChunk *chunkPtr));
+static void AdjustForTab _ANSI_ARGS_((TkText * textPtr, TkTextTabArray *tabArrayPtr, int index,
+                                      TkTextDispChunk *chunkPtr));
+static void CharBboxProc _ANSI_ARGS_((TkTextDispChunk * chunkPtr, int index, int y, int lineHeight,
+                                      int baseline, int *xPtr, int *yPtr, int *widthPtr,
+                                      int *heightPtr));
+static void CharDisplayProc _ANSI_ARGS_((TkTextDispChunk * chunkPtr, int x, int y, int height,
+                                         int baseline, Display *display, Drawable dst,
+                                         int screenY));
+static int CharMeasureProc _ANSI_ARGS_((TkTextDispChunk * chunkPtr, int x));
+static void CharUndisplayProc _ANSI_ARGS_((TkText * textPtr, TkTextDispChunk *chunkPtr));
 
 /*
    Definitions of elided procs.
@@ -339,49 +335,33 @@ static void		CharUndisplayProc _ANSI_ARGS_((TkText *textPtr,
    as potentially many elided DLine chunks if large, tag toggle-filled
    elided region.
 */
-static void		ElideBboxProc _ANSI_ARGS_((TkTextDispChunk *chunkPtr,
-			    int index, int y, int lineHeight, int baseline,
-			    int *xPtr, int *yPtr, int *widthPtr,
-			    int *heightPtr));
-static int		ElideMeasureProc _ANSI_ARGS_((TkTextDispChunk *chunkPtr,
-			    int x));
+static void ElideBboxProc _ANSI_ARGS_((TkTextDispChunk * chunkPtr, int index, int y, int lineHeight,
+                                       int baseline, int *xPtr, int *yPtr, int *widthPtr,
+                                       int *heightPtr));
+static int ElideMeasureProc _ANSI_ARGS_((TkTextDispChunk * chunkPtr, int x));
 
-static void		DisplayDLine _ANSI_ARGS_((TkText *textPtr,
-			    DLine *dlPtr, DLine *prevPtr, Pixmap pixmap));
-static void		DisplayLineBackground _ANSI_ARGS_((TkText *textPtr,
-			    DLine *dlPtr, DLine *prevPtr, Pixmap pixmap));
-static void		DisplayText _ANSI_ARGS_((ClientData clientData));
-static DLine *		FindDLine _ANSI_ARGS_((DLine *dlPtr,
-			    TkTextIndex *indexPtr));
-static void		FreeDLines _ANSI_ARGS_((TkText *textPtr,
-			    DLine *firstPtr, DLine *lastPtr, int unlink));
-static void		FreeStyle _ANSI_ARGS_((TkText *textPtr,
-			    TextStyle *stylePtr));
-static TextStyle *	GetStyle _ANSI_ARGS_((TkText *textPtr,
-			    TkTextIndex *indexPtr));
-static void		GetXView _ANSI_ARGS_((Tcl_Interp *interp,
-			    TkText *textPtr, int report));
-static void		GetYView _ANSI_ARGS_((Tcl_Interp *interp,
-			    TkText *textPtr, int report));
-static DLine *		LayoutDLine _ANSI_ARGS_((TkText *textPtr,
-			    TkTextIndex *indexPtr));
-static int		MeasureChars _ANSI_ARGS_((Tk_Font tkfont,
-			    CONST char *source, int maxBytes, int startX,
-			    int maxX, int tabOrigin, int *nextXPtr));
-static void		MeasureUp _ANSI_ARGS_((TkText *textPtr,
-			    TkTextIndex *srcPtr, int distance,
-			    TkTextIndex *dstPtr));
-static int		NextTabStop _ANSI_ARGS_((Tk_Font tkfont, int x,
-			    int tabOrigin));
-static void		UpdateDisplayInfo _ANSI_ARGS_((TkText *textPtr));
-static void		ScrollByLines _ANSI_ARGS_((TkText *textPtr,
-			    int offset));
-static int		SizeOfTab _ANSI_ARGS_((TkText *textPtr,
-			    TkTextTabArray *tabArrayPtr, int index, int x,
-			    int maxX));
-static void		TextInvalidateRegion _ANSI_ARGS_((TkText *textPtr,
-			    TkRegion region));
-
+static void DisplayDLine _ANSI_ARGS_((TkText * textPtr, DLine *dlPtr, DLine *prevPtr,
+                                      Pixmap pixmap));
+static void DisplayLineBackground _ANSI_ARGS_((TkText * textPtr, DLine *dlPtr, DLine *prevPtr,
+                                               Pixmap pixmap));
+static void DisplayText _ANSI_ARGS_((ClientData clientData));
+static DLine *FindDLine _ANSI_ARGS_((DLine * dlPtr, TkTextIndex *indexPtr));
+static void FreeDLines _ANSI_ARGS_((TkText * textPtr, DLine *firstPtr, DLine *lastPtr, int unlink));
+static void FreeStyle _ANSI_ARGS_((TkText * textPtr, TextStyle *stylePtr));
+static TextStyle *GetStyle _ANSI_ARGS_((TkText * textPtr, TkTextIndex *indexPtr));
+static void GetXView _ANSI_ARGS_((Tcl_Interp * interp, TkText *textPtr, int report));
+static void GetYView _ANSI_ARGS_((Tcl_Interp * interp, TkText *textPtr, int report));
+static DLine *LayoutDLine _ANSI_ARGS_((TkText * textPtr, TkTextIndex *indexPtr));
+static int MeasureChars _ANSI_ARGS_((Tk_Font tkfont, CONST char *source, int maxBytes, int startX,
+                                     int maxX, int tabOrigin, int *nextXPtr));
+static void MeasureUp _ANSI_ARGS_((TkText * textPtr, TkTextIndex *srcPtr, int distance,
+                                   TkTextIndex *dstPtr));
+static int NextTabStop _ANSI_ARGS_((Tk_Font tkfont, int x, int tabOrigin));
+static void UpdateDisplayInfo _ANSI_ARGS_((TkText * textPtr));
+static void ScrollByLines _ANSI_ARGS_((TkText * textPtr, int offset));
+static int SizeOfTab _ANSI_ARGS_((TkText * textPtr, TkTextTabArray *tabArrayPtr, int index, int x,
+                                  int maxX));
+static void TextInvalidateRegion _ANSI_ARGS_((TkText * textPtr, TkRegion region));
 
 /*
  *----------------------------------------------------------------------
@@ -401,19 +381,17 @@ static void		TextInvalidateRegion _ANSI_ARGS_((TkText *textPtr,
  *----------------------------------------------------------------------
  */
 
-void
-TkTextCreateDInfo(TkText * textPtr)
+void TkTextCreateDInfo(TkText *textPtr)
 {
     register TextDInfo *dInfoPtr;
     XGCValues gcValues;
 
-    dInfoPtr = (TextDInfo *) ckalloc(sizeof(TextDInfo));
-    Tcl_InitHashTable(&dInfoPtr->styleTable, sizeof(StyleValues)/sizeof(int));
+    dInfoPtr = (TextDInfo *)ckalloc(sizeof(TextDInfo));
+    Tcl_InitHashTable(&dInfoPtr->styleTable, sizeof(StyleValues) / sizeof(int));
     dInfoPtr->dLinePtr = NULL;
     dInfoPtr->copyGC = None;
     gcValues.graphics_exposures = True;
-    dInfoPtr->scrollGC = Tk_GetGC(textPtr->tkwin, GCGraphicsExposures,
-	    &gcValues);
+    dInfoPtr->scrollGC = Tk_GetGC(textPtr->tkwin, GCGraphicsExposures, &gcValues);
     dInfoPtr->topOfEof = 0;
     dInfoPtr->newByteOffset = 0;
     dInfoPtr->curPixelOffset = 0;
@@ -448,8 +426,7 @@ TkTextCreateDInfo(TkText * textPtr)
  *----------------------------------------------------------------------
  */
 
-void
-TkTextFreeDInfo(TkText * textPtr)
+void TkTextFreeDInfo(TkText *textPtr)
 {
     register TextDInfo *dInfoPtr = textPtr->dInfoPtr;
 
@@ -460,16 +437,16 @@ TkTextFreeDInfo(TkText * textPtr)
      * all free then styleTable will be empty.
      */
 
-    FreeDLines(textPtr, dInfoPtr->dLinePtr, (DLine *) NULL, 1);
+    FreeDLines(textPtr, dInfoPtr->dLinePtr, (DLine *)NULL, 1);
     Tcl_DeleteHashTable(&dInfoPtr->styleTable);
     if (dInfoPtr->copyGC != None) {
-	Tk_FreeGC(textPtr->display, dInfoPtr->copyGC);
+        Tk_FreeGC(textPtr->display, dInfoPtr->copyGC);
     }
     Tk_FreeGC(textPtr->display, dInfoPtr->scrollGC);
     if (dInfoPtr->flags & REDRAW_PENDING) {
-	Tcl_CancelIdleCall(DisplayText, (ClientData) textPtr);
+        Tcl_CancelIdleCall(DisplayText, (ClientData)textPtr);
     }
-    ckfree((char *) dInfoPtr);
+    ckfree((char *)dInfoPtr);
 }
 
 /*
@@ -490,8 +467,7 @@ TkTextFreeDInfo(TkText * textPtr)
  *----------------------------------------------------------------------
  */
 
-static TextStyle *
-GetStyle(TkText * textPtr, TkTextIndex * indexPtr)
+static TextStyle *GetStyle(TkText *textPtr, TkTextIndex *indexPtr)
 {
     TkTextTag **tagPtrs;
     register TkTextTag *tagPtr;
@@ -528,7 +504,7 @@ GetStyle(TkText * textPtr, TkTextIndex * indexPtr)
     lMargin1Prio = lMargin2Prio = rMarginPrio = -1;
     spacing1Prio = spacing2Prio = spacing3Prio = -1;
     overstrikePrio = tabPrio = wrapPrio = -1;
-    memset((VOID *) &styleValues, 0, sizeof(StyleValues));
+    memset((VOID *)&styleValues, 0, sizeof(StyleValues));
     styleValues.relief = TK_RELIEF_FLAT;
     styleValues.fgColor = textPtr->fgColor;
     styleValues.tkfont = textPtr->tkfont;
@@ -539,167 +515,148 @@ GetStyle(TkText * textPtr, TkTextIndex * indexPtr)
     styleValues.tabArrayPtr = textPtr->tabArrayPtr;
     styleValues.wrapMode = textPtr->wrapMode;
     styleValues.elide = 0;
-    for (i = 0 ; i < numTags; i++) {
-	tagPtr = tagPtrs[i];
+    for (i = 0; i < numTags; i++) {
+        tagPtr = tagPtrs[i];
 
-	/*
+        /*
 	 * On Windows and Mac, we need to skip the selection tag if
 	 * we don't have focus.
 	 */
 
 #ifndef ALWAYS_SHOW_SELECTION
-	if ((tagPtr == textPtr->selTagPtr) && !(textPtr->flags & GOT_FOCUS)) {
-	    continue;
-	}
+        if ((tagPtr == textPtr->selTagPtr) && !(textPtr->flags & GOT_FOCUS)) {
+            continue;
+        }
 #endif
 
-	if ((tagPtr->border != NULL) && (tagPtr->priority > borderPrio)) {
-	    styleValues.border = tagPtr->border;
-	    borderPrio = tagPtr->priority;
-	}
-	if ((tagPtr->bdString != NULL)
-		&& (tagPtr->priority > borderWidthPrio)) {
-	    styleValues.borderWidth = tagPtr->borderWidth;
-	    borderWidthPrio = tagPtr->priority;
-	}
-	if ((tagPtr->reliefString != NULL)
-		&& (tagPtr->priority > reliefPrio)) {
-	    if (styleValues.border == NULL) {
-		styleValues.border = textPtr->border;
-	    }
-	    styleValues.relief = tagPtr->relief;
-	    reliefPrio = tagPtr->priority;
-	}
-	if ((tagPtr->bgStipple != None)
-		&& (tagPtr->priority > bgStipplePrio)) {
-	    styleValues.bgStipple = tagPtr->bgStipple;
-	    bgStipplePrio = tagPtr->priority;
-	}
-	if ((tagPtr->fgColor != None) && (tagPtr->priority > fgPrio)) {
-	    styleValues.fgColor = tagPtr->fgColor;
-	    fgPrio = tagPtr->priority;
-	}
-	if ((tagPtr->tkfont != None) && (tagPtr->priority > fontPrio)) {
-	    styleValues.tkfont = tagPtr->tkfont;
-	    fontPrio = tagPtr->priority;
-	}
-	if ((tagPtr->fgStipple != None)
-		&& (tagPtr->priority > fgStipplePrio)) {
-	    styleValues.fgStipple = tagPtr->fgStipple;
-	    fgStipplePrio = tagPtr->priority;
-	}
-	if ((tagPtr->justifyString != NULL)
-		&& (tagPtr->priority > justifyPrio)) {
-	    styleValues.justify = tagPtr->justify;
-	    justifyPrio = tagPtr->priority;
-	}
-	if ((tagPtr->lMargin1String != NULL)
-		&& (tagPtr->priority > lMargin1Prio)) {
-	    styleValues.lMargin1 = tagPtr->lMargin1;
-	    lMargin1Prio = tagPtr->priority;
-	}
-	if ((tagPtr->lMargin2String != NULL)
-		&& (tagPtr->priority > lMargin2Prio)) {
-	    styleValues.lMargin2 = tagPtr->lMargin2;
-	    lMargin2Prio = tagPtr->priority;
-	}
-	if ((tagPtr->offsetString != NULL)
-		&& (tagPtr->priority > offsetPrio)) {
-	    styleValues.offset = tagPtr->offset;
-	    offsetPrio = tagPtr->priority;
-	}
-	if ((tagPtr->overstrikeString != NULL)
-		&& (tagPtr->priority > overstrikePrio)) {
-	    styleValues.overstrike = tagPtr->overstrike;
-	    overstrikePrio = tagPtr->priority;
-	}
-	if ((tagPtr->rMarginString != NULL)
-		&& (tagPtr->priority > rMarginPrio)) {
-	    styleValues.rMargin = tagPtr->rMargin;
-	    rMarginPrio = tagPtr->priority;
-	}
-	if ((tagPtr->spacing1String != NULL)
-		&& (tagPtr->priority > spacing1Prio)) {
-	    styleValues.spacing1 = tagPtr->spacing1;
-	    spacing1Prio = tagPtr->priority;
-	}
-	if ((tagPtr->spacing2String != NULL)
-		&& (tagPtr->priority > spacing2Prio)) {
-	    styleValues.spacing2 = tagPtr->spacing2;
-	    spacing2Prio = tagPtr->priority;
-	}
-	if ((tagPtr->spacing3String != NULL)
-		&& (tagPtr->priority > spacing3Prio)) {
-	    styleValues.spacing3 = tagPtr->spacing3;
-	    spacing3Prio = tagPtr->priority;
-	}
-	if ((tagPtr->tabString != NULL)
-		&& (tagPtr->priority > tabPrio)) {
-	    styleValues.tabArrayPtr = tagPtr->tabArrayPtr;
-	    tabPrio = tagPtr->priority;
-	}
-	if ((tagPtr->underlineString != NULL)
-		&& (tagPtr->priority > underlinePrio)) {
-	    styleValues.underline = tagPtr->underline;
-	    underlinePrio = tagPtr->priority;
-	}
-	if ((tagPtr->elideString != NULL)
-		&& (tagPtr->priority > elidePrio)) {
-	    styleValues.elide = tagPtr->elide;
-	    elidePrio = tagPtr->priority;
-	}
-	if ((tagPtr->wrapMode != TEXT_WRAPMODE_NULL)
-		&& (tagPtr->priority > wrapPrio)) {
-	    styleValues.wrapMode = tagPtr->wrapMode;
-	    wrapPrio = tagPtr->priority;
-	}
+        if ((tagPtr->border != NULL) && (tagPtr->priority > borderPrio)) {
+            styleValues.border = tagPtr->border;
+            borderPrio = tagPtr->priority;
+        }
+        if ((tagPtr->bdString != NULL) && (tagPtr->priority > borderWidthPrio)) {
+            styleValues.borderWidth = tagPtr->borderWidth;
+            borderWidthPrio = tagPtr->priority;
+        }
+        if ((tagPtr->reliefString != NULL) && (tagPtr->priority > reliefPrio)) {
+            if (styleValues.border == NULL) {
+                styleValues.border = textPtr->border;
+            }
+            styleValues.relief = tagPtr->relief;
+            reliefPrio = tagPtr->priority;
+        }
+        if ((tagPtr->bgStipple != None) && (tagPtr->priority > bgStipplePrio)) {
+            styleValues.bgStipple = tagPtr->bgStipple;
+            bgStipplePrio = tagPtr->priority;
+        }
+        if ((tagPtr->fgColor != None) && (tagPtr->priority > fgPrio)) {
+            styleValues.fgColor = tagPtr->fgColor;
+            fgPrio = tagPtr->priority;
+        }
+        if ((tagPtr->tkfont != None) && (tagPtr->priority > fontPrio)) {
+            styleValues.tkfont = tagPtr->tkfont;
+            fontPrio = tagPtr->priority;
+        }
+        if ((tagPtr->fgStipple != None) && (tagPtr->priority > fgStipplePrio)) {
+            styleValues.fgStipple = tagPtr->fgStipple;
+            fgStipplePrio = tagPtr->priority;
+        }
+        if ((tagPtr->justifyString != NULL) && (tagPtr->priority > justifyPrio)) {
+            styleValues.justify = tagPtr->justify;
+            justifyPrio = tagPtr->priority;
+        }
+        if ((tagPtr->lMargin1String != NULL) && (tagPtr->priority > lMargin1Prio)) {
+            styleValues.lMargin1 = tagPtr->lMargin1;
+            lMargin1Prio = tagPtr->priority;
+        }
+        if ((tagPtr->lMargin2String != NULL) && (tagPtr->priority > lMargin2Prio)) {
+            styleValues.lMargin2 = tagPtr->lMargin2;
+            lMargin2Prio = tagPtr->priority;
+        }
+        if ((tagPtr->offsetString != NULL) && (tagPtr->priority > offsetPrio)) {
+            styleValues.offset = tagPtr->offset;
+            offsetPrio = tagPtr->priority;
+        }
+        if ((tagPtr->overstrikeString != NULL) && (tagPtr->priority > overstrikePrio)) {
+            styleValues.overstrike = tagPtr->overstrike;
+            overstrikePrio = tagPtr->priority;
+        }
+        if ((tagPtr->rMarginString != NULL) && (tagPtr->priority > rMarginPrio)) {
+            styleValues.rMargin = tagPtr->rMargin;
+            rMarginPrio = tagPtr->priority;
+        }
+        if ((tagPtr->spacing1String != NULL) && (tagPtr->priority > spacing1Prio)) {
+            styleValues.spacing1 = tagPtr->spacing1;
+            spacing1Prio = tagPtr->priority;
+        }
+        if ((tagPtr->spacing2String != NULL) && (tagPtr->priority > spacing2Prio)) {
+            styleValues.spacing2 = tagPtr->spacing2;
+            spacing2Prio = tagPtr->priority;
+        }
+        if ((tagPtr->spacing3String != NULL) && (tagPtr->priority > spacing3Prio)) {
+            styleValues.spacing3 = tagPtr->spacing3;
+            spacing3Prio = tagPtr->priority;
+        }
+        if ((tagPtr->tabString != NULL) && (tagPtr->priority > tabPrio)) {
+            styleValues.tabArrayPtr = tagPtr->tabArrayPtr;
+            tabPrio = tagPtr->priority;
+        }
+        if ((tagPtr->underlineString != NULL) && (tagPtr->priority > underlinePrio)) {
+            styleValues.underline = tagPtr->underline;
+            underlinePrio = tagPtr->priority;
+        }
+        if ((tagPtr->elideString != NULL) && (tagPtr->priority > elidePrio)) {
+            styleValues.elide = tagPtr->elide;
+            elidePrio = tagPtr->priority;
+        }
+        if ((tagPtr->wrapMode != TEXT_WRAPMODE_NULL) && (tagPtr->priority > wrapPrio)) {
+            styleValues.wrapMode = tagPtr->wrapMode;
+            wrapPrio = tagPtr->priority;
+        }
     }
     if (tagPtrs != NULL) {
-	ckfree((char *) tagPtrs);
+        ckfree((char *)tagPtrs);
     }
 
     /*
      * Use an existing style if there's one around that matches.
      */
 
-    hPtr = Tcl_CreateHashEntry(&textPtr->dInfoPtr->styleTable,
-	    (char *) &styleValues, &new);
+    hPtr = Tcl_CreateHashEntry(&textPtr->dInfoPtr->styleTable, (char *)&styleValues, &new);
     if (!new) {
-	stylePtr = (TextStyle *) Tcl_GetHashValue(hPtr);
-	stylePtr->refCount++;
-	return stylePtr;
+        stylePtr = (TextStyle *)Tcl_GetHashValue(hPtr);
+        stylePtr->refCount++;
+        return stylePtr;
     }
 
     /*
      * No existing style matched.  Make a new one.
      */
 
-    stylePtr = (TextStyle *) ckalloc(sizeof(TextStyle));
+    stylePtr = (TextStyle *)ckalloc(sizeof(TextStyle));
     stylePtr->refCount = 1;
     if (styleValues.border != NULL) {
-	gcValues.foreground = Tk_3DBorderColor(styleValues.border)->pixel;
-	mask = GCForeground;
-	if (styleValues.bgStipple != None) {
-	    gcValues.stipple = styleValues.bgStipple;
-	    gcValues.fill_style = FillStippled;
-	    mask |= GCStipple|GCFillStyle;
-	}
-	stylePtr->bgGC = Tk_GetGC(textPtr->tkwin, mask, &gcValues);
+        gcValues.foreground = Tk_3DBorderColor(styleValues.border)->pixel;
+        mask = GCForeground;
+        if (styleValues.bgStipple != None) {
+            gcValues.stipple = styleValues.bgStipple;
+            gcValues.fill_style = FillStippled;
+            mask |= GCStipple | GCFillStyle;
+        }
+        stylePtr->bgGC = Tk_GetGC(textPtr->tkwin, mask, &gcValues);
     } else {
-	stylePtr->bgGC = None;
+        stylePtr->bgGC = None;
     }
     mask = GCFont;
     gcValues.font = Tk_FontId(styleValues.tkfont);
     mask |= GCForeground;
     gcValues.foreground = styleValues.fgColor->pixel;
     if (styleValues.fgStipple != None) {
-	gcValues.stipple = styleValues.fgStipple;
-	gcValues.fill_style = FillStippled;
-	mask |= GCStipple|GCFillStyle;
+        gcValues.stipple = styleValues.fgStipple;
+        gcValues.fill_style = FillStippled;
+        mask |= GCStipple | GCFillStyle;
     }
     stylePtr->fgGC = Tk_GetGC(textPtr->tkwin, mask, &gcValues);
-    stylePtr->sValuePtr = (StyleValues *)
-	    Tcl_GetHashKey(&textPtr->dInfoPtr->styleTable, hPtr);
+    stylePtr->sValuePtr = (StyleValues *)Tcl_GetHashKey(&textPtr->dInfoPtr->styleTable, hPtr);
     stylePtr->hPtr = hPtr;
     Tcl_SetHashValue(hPtr, stylePtr);
     return stylePtr;
@@ -724,22 +681,20 @@ GetStyle(TkText * textPtr, TkTextIndex * indexPtr)
  *----------------------------------------------------------------------
  */
 
-static void
-FreeStyle(textPtr, stylePtr)
-    TkText *textPtr;			/* Information about overall widget. */
-    register TextStyle *stylePtr;	/* Information about style to free. */
+static void FreeStyle(textPtr, stylePtr) TkText *textPtr; /* Information about overall widget. */
+register TextStyle *stylePtr;                             /* Information about style to free. */
 
 {
     stylePtr->refCount--;
     if (stylePtr->refCount == 0) {
-	if (stylePtr->bgGC != None) {
-	    Tk_FreeGC(textPtr->display, stylePtr->bgGC);
-	}
-	if (stylePtr->fgGC != None) {
-	    Tk_FreeGC(textPtr->display, stylePtr->fgGC);
-	}
-	Tcl_DeleteHashEntry(stylePtr->hPtr);
-	ckfree((char *) stylePtr);
+        if (stylePtr->bgGC != None) {
+            Tk_FreeGC(textPtr->display, stylePtr->bgGC);
+        }
+        if (stylePtr->fgGC != None) {
+            Tk_FreeGC(textPtr->display, stylePtr->fgGC);
+        }
+        Tcl_DeleteHashEntry(stylePtr->hPtr);
+        ckfree((char *)stylePtr);
     }
 }
 
@@ -762,48 +717,47 @@ FreeStyle(textPtr, stylePtr)
  *----------------------------------------------------------------------
  */
 
-static DLine *
-LayoutDLine(TkText * textPtr, TkTextIndex * indexPtr)
+static DLine *LayoutDLine(TkText *textPtr, TkTextIndex *indexPtr)
 {
-    register DLine *dlPtr;		/* New display line. */
-    TkTextSegment *segPtr;		/* Current segment in text. */
-    TkTextDispChunk *lastChunkPtr;	/* Last chunk allocated so far
+    register DLine *dlPtr;         /* New display line. */
+    TkTextSegment *segPtr;         /* Current segment in text. */
+    TkTextDispChunk *lastChunkPtr; /* Last chunk allocated so far
 					 * for line. */
-    TkTextDispChunk *chunkPtr;		/* Current chunk. */
+    TkTextDispChunk *chunkPtr;     /* Current chunk. */
     TkTextIndex curIndex;
-    TkTextDispChunk *breakChunkPtr;	/* Chunk containing best word break
+    TkTextDispChunk *breakChunkPtr;    /* Chunk containing best word break
 					 * point, if any. */
-    TkTextIndex breakIndex;		/* Index of first character in
+    TkTextIndex breakIndex;            /* Index of first character in
 					 * breakChunkPtr. */
-    int breakByteOffset;		/* Byte offset of character within
+    int breakByteOffset;               /* Byte offset of character within
 					 * breakChunkPtr just to right of best
 					 * break point. */
-    int noCharsYet;			/* Non-zero means that no characters
+    int noCharsYet;                    /* Non-zero means that no characters
 					 * have been placed on the line yet. */
-    int justify;			/* How to justify line: taken from
+    int justify;                       /* How to justify line: taken from
 					 * style for the first character in
 					 * line. */
-    int jIndent;			/* Additional indentation (beyond
+    int jIndent;                       /* Additional indentation (beyond
 					 * margins) due to justification. */
-    int rMargin;			/* Right margin width for line. */
-    TkWrapMode wrapMode;		/* Wrap mode to use for this line. */
-    int x = 0, maxX = 0;		/* Initializations needed only to
+    int rMargin;                       /* Right margin width for line. */
+    TkWrapMode wrapMode;               /* Wrap mode to use for this line. */
+    int x = 0, maxX = 0;               /* Initializations needed only to
 					 * stop compiler warnings. */
-    int wholeLine;			/* Non-zero means this display line
+    int wholeLine;                     /* Non-zero means this display line
 					 * runs to the end of the text line. */
-    int tabIndex;			/* Index of the current tab stop. */
-    int gotTab;				/* Non-zero means the current chunk
+    int tabIndex;                      /* Index of the current tab stop. */
+    int gotTab;                        /* Non-zero means the current chunk
 					 * contains a tab. */
-    TkTextDispChunk *tabChunkPtr;	/* Pointer to the chunk containing
+    TkTextDispChunk *tabChunkPtr;      /* Pointer to the chunk containing
 					 * the previous tab stop. */
-    int maxBytes;			/* Maximum number of bytes to
+    int maxBytes;                      /* Maximum number of bytes to
 					 * include in this chunk. */
-    TkTextTabArray *tabArrayPtr;	/* Tab stops for line; taken from
+    TkTextTabArray *tabArrayPtr;       /* Tab stops for line; taken from
 					 * style for the first character on
 					 * line. */
-    int tabSize;			/* Number of pixels consumed by current
+    int tabSize;                       /* Number of pixels consumed by current
 					 * tab stop. */
-    TkTextDispChunk *lastCharChunkPtr;	/* Pointer to last chunk in display
+    TkTextDispChunk *lastCharChunkPtr; /* Pointer to last chunk in display
 					 * lines with numBytes > 0.  Used to
 					 * drop 0-sized chunks from the end
 					 * of the line. */
@@ -814,7 +768,7 @@ LayoutDLine(TkText * textPtr, TkTextIndex * indexPtr)
      * Create and initialize a new DLine structure.
      */
 
-    dlPtr = (DLine *) ckalloc(sizeof(DLine));
+    dlPtr = (DLine *)ckalloc(sizeof(DLine));
     dlPtr->index = *indexPtr;
     dlPtr->byteCount = 0;
     dlPtr->y = 0;
@@ -828,32 +782,31 @@ LayoutDLine(TkText * textPtr, TkTextIndex * indexPtr)
     /*
      * Special case entirely elide line as there may be 1000s or more
      */
-    elide = TkTextIsElided(textPtr, indexPtr);		/* save a malloc */
-    if (elide && indexPtr->byteIndex==0) {
-	maxBytes = 0;
-	for (segPtr = indexPtr->linePtr->segPtr;
-	     elide && (segPtr != NULL);
-	     segPtr = segPtr->nextPtr) {
-	    if ((elidesize = segPtr->size) > 0) {
-		maxBytes += elidesize;
-		/*
+    elide = TkTextIsElided(textPtr, indexPtr); /* save a malloc */
+    if (elide && indexPtr->byteIndex == 0) {
+        maxBytes = 0;
+        for (segPtr = indexPtr->linePtr->segPtr; elide && (segPtr != NULL);
+             segPtr = segPtr->nextPtr) {
+            if ((elidesize = segPtr->size) > 0) {
+                maxBytes += elidesize;
+                /*
 		 * If have we have a tag toggle, there is a chance
 		 * that invisibility state changed, so bail out
 		 */
-	    } else if ((segPtr->typePtr == &tkTextToggleOffType)
-		    || (segPtr->typePtr == &tkTextToggleOnType)) {
-		if (segPtr->body.toggle.tagPtr->elideString != NULL) {
-		    elide = (segPtr->typePtr == &tkTextToggleOffType)
-			^ segPtr->body.toggle.tagPtr->elide;
-		}
-	    }
-	}
+            } else if ((segPtr->typePtr == &tkTextToggleOffType) ||
+                       (segPtr->typePtr == &tkTextToggleOnType)) {
+                if (segPtr->body.toggle.tagPtr->elideString != NULL) {
+                    elide = (segPtr->typePtr == &tkTextToggleOffType) ^
+                            segPtr->body.toggle.tagPtr->elide;
+                }
+            }
+        }
 
-	if (elide) {
-	    dlPtr->byteCount = maxBytes;
-	    dlPtr->spaceAbove = dlPtr->spaceBelow = dlPtr->length = 0;
-	    return dlPtr;
-	}
+        if (elide) {
+            dlPtr->byteCount = maxBytes;
+            dlPtr->spaceAbove = dlPtr->spaceBelow = dlPtr->length = 0;
+            return dlPtr;
+        }
     }
 
     /*
@@ -886,192 +839,190 @@ LayoutDLine(TkText * textPtr, TkTextIndex * indexPtr)
      */
 
     for (byteOffset = curIndex.byteIndex, segPtr = curIndex.linePtr->segPtr;
-	 (byteOffset > 0) && (byteOffset >= segPtr->size);
-	 byteOffset -= segPtr->size, segPtr = segPtr->nextPtr) {
-	/* Empty loop body. */
+         (byteOffset > 0) && (byteOffset >= segPtr->size);
+         byteOffset -= segPtr->size, segPtr = segPtr->nextPtr) {
+        /* Empty loop body. */
     }
 
     while (segPtr != NULL) {
-	/*
+        /*
 	 * Every line still gets at least one chunk due to expectations
 	 * in the rest of the code, but we are able to skip elided portions
 	 * of the line quickly.
 	 * If current chunk is elided and last chunk was too, coalese
 	 */
-	if (elide && (lastChunkPtr != NULL)
-		&& (lastChunkPtr->displayProc == NULL /*ElideDisplayProc*/)) {
-	    if ((elidesize = segPtr->size - byteOffset) > 0) {
-		curIndex.byteIndex += elidesize;
-		lastChunkPtr->numBytes += elidesize;
-		breakByteOffset = lastChunkPtr->breakIndex = lastChunkPtr->numBytes;
-		/*
+        if (elide && (lastChunkPtr != NULL) &&
+            (lastChunkPtr->displayProc == NULL /*ElideDisplayProc*/)) {
+            if ((elidesize = segPtr->size - byteOffset) > 0) {
+                curIndex.byteIndex += elidesize;
+                lastChunkPtr->numBytes += elidesize;
+                breakByteOffset = lastChunkPtr->breakIndex = lastChunkPtr->numBytes;
+                /*
 		 * If have we have a tag toggle, there is a chance
 		 * that invisibility state changed, so bail out
 		 */
-	    } else if ((segPtr->typePtr == &tkTextToggleOffType)
-		    || (segPtr->typePtr == &tkTextToggleOnType)) {
-		if (segPtr->body.toggle.tagPtr->elideString != NULL) {
-		    elide = (segPtr->typePtr == &tkTextToggleOffType)
-			^ segPtr->body.toggle.tagPtr->elide;
-		}
-	    }
+            } else if ((segPtr->typePtr == &tkTextToggleOffType) ||
+                       (segPtr->typePtr == &tkTextToggleOnType)) {
+                if (segPtr->body.toggle.tagPtr->elideString != NULL) {
+                    elide = (segPtr->typePtr == &tkTextToggleOffType) ^
+                            segPtr->body.toggle.tagPtr->elide;
+                }
+            }
 
-	    byteOffset = 0;
-	    segPtr = segPtr->nextPtr;
-	    if (segPtr == NULL && chunkPtr != NULL) {
-		ckfree((char *) chunkPtr);
-	    }
-	    continue;
-	}
+            byteOffset = 0;
+            segPtr = segPtr->nextPtr;
+            if (segPtr == NULL && chunkPtr != NULL) {
+                ckfree((char *)chunkPtr);
+            }
+            continue;
+        }
 
-	if (segPtr->typePtr->layoutProc == NULL) {
-	    segPtr = segPtr->nextPtr;
-	    byteOffset = 0;
-	    continue;
-	}
-	if (chunkPtr == NULL) {
-	    chunkPtr = (TkTextDispChunk *) ckalloc(sizeof(TkTextDispChunk));
-	    chunkPtr->nextPtr = NULL;
-	}
-	chunkPtr->stylePtr = GetStyle(textPtr, &curIndex);
-	elide = chunkPtr->stylePtr->sValuePtr->elide;
+        if (segPtr->typePtr->layoutProc == NULL) {
+            segPtr = segPtr->nextPtr;
+            byteOffset = 0;
+            continue;
+        }
+        if (chunkPtr == NULL) {
+            chunkPtr = (TkTextDispChunk *)ckalloc(sizeof(TkTextDispChunk));
+            chunkPtr->nextPtr = NULL;
+        }
+        chunkPtr->stylePtr = GetStyle(textPtr, &curIndex);
+        elide = chunkPtr->stylePtr->sValuePtr->elide;
 
-	/*
+        /*
 	 * Save style information such as justification and indentation,
 	 * up until the first character is encountered, then retain that
 	 * information for the rest of the line.
 	 */
 
-	if (noCharsYet) {
-	    tabArrayPtr = chunkPtr->stylePtr->sValuePtr->tabArrayPtr;
-	    justify = chunkPtr->stylePtr->sValuePtr->justify;
-	    rMargin = chunkPtr->stylePtr->sValuePtr->rMargin;
-	    wrapMode = chunkPtr->stylePtr->sValuePtr->wrapMode;
-	    x = ((curIndex.byteIndex == 0)
-		    ? chunkPtr->stylePtr->sValuePtr->lMargin1
-		    : chunkPtr->stylePtr->sValuePtr->lMargin2);
-	    if (wrapMode == TEXT_WRAPMODE_NONE) {
-		maxX = -1;
-	    } else {
-		maxX = textPtr->dInfoPtr->maxX - textPtr->dInfoPtr->x
-			- rMargin;
-		if (maxX < x) {
-		    maxX = x;
-		}
-	    }
-	}
+        if (noCharsYet) {
+            tabArrayPtr = chunkPtr->stylePtr->sValuePtr->tabArrayPtr;
+            justify = chunkPtr->stylePtr->sValuePtr->justify;
+            rMargin = chunkPtr->stylePtr->sValuePtr->rMargin;
+            wrapMode = chunkPtr->stylePtr->sValuePtr->wrapMode;
+            x = ((curIndex.byteIndex == 0) ? chunkPtr->stylePtr->sValuePtr->lMargin1
+                                           : chunkPtr->stylePtr->sValuePtr->lMargin2);
+            if (wrapMode == TEXT_WRAPMODE_NONE) {
+                maxX = -1;
+            } else {
+                maxX = textPtr->dInfoPtr->maxX - textPtr->dInfoPtr->x - rMargin;
+                if (maxX < x) {
+                    maxX = x;
+                }
+            }
+        }
 
-	/*
+        /*
 	 * See if there is a tab in the current chunk; if so, only
 	 * layout characters up to (and including) the tab.
 	 */
 
-	gotTab = 0;
-	maxBytes = segPtr->size - byteOffset;
-	if (!elide && justify == TK_JUSTIFY_LEFT) {
-	    if (segPtr->typePtr == &tkTextCharType) {
-		char *p;
+        gotTab = 0;
+        maxBytes = segPtr->size - byteOffset;
+        if (!elide && justify == TK_JUSTIFY_LEFT) {
+            if (segPtr->typePtr == &tkTextCharType) {
+                char *p;
 
-		for (p = segPtr->body.chars  + byteOffset; *p != 0; p++) {
-		    if (*p == '\t') {
-			maxBytes = (p + 1 - segPtr->body.chars) - byteOffset;
-			gotTab = 1;
-			break;
-		    }
-		}
-	    }
-	}
-	chunkPtr->x = x;
-	if (elide && maxBytes) {
-	    /* don't free style here, as other code expects to be able to do that */
-	    /*breakByteOffset =*/ chunkPtr->breakIndex = chunkPtr->numBytes = maxBytes;
-	    chunkPtr->width = 0;
-	    chunkPtr->minAscent = chunkPtr->minDescent = chunkPtr->minHeight = 0;
+                for (p = segPtr->body.chars + byteOffset; *p != 0; p++) {
+                    if (*p == '\t') {
+                        maxBytes = (p + 1 - segPtr->body.chars) - byteOffset;
+                        gotTab = 1;
+                        break;
+                    }
+                }
+            }
+        }
+        chunkPtr->x = x;
+        if (elide && maxBytes) {
+            /* don't free style here, as other code expects to be able to do that */
+            /*breakByteOffset =*/chunkPtr->breakIndex = chunkPtr->numBytes = maxBytes;
+            chunkPtr->width = 0;
+            chunkPtr->minAscent = chunkPtr->minDescent = chunkPtr->minHeight = 0;
 
-	    /* would just like to point to canonical empty chunk */
-	    chunkPtr->displayProc = (Tk_ChunkDisplayProc *) NULL;
-	    chunkPtr->undisplayProc = (Tk_ChunkUndisplayProc *) NULL;
-	    chunkPtr->measureProc = ElideMeasureProc;
-	    chunkPtr->bboxProc = ElideBboxProc;
+            /* would just like to point to canonical empty chunk */
+            chunkPtr->displayProc = (Tk_ChunkDisplayProc *)NULL;
+            chunkPtr->undisplayProc = (Tk_ChunkUndisplayProc *)NULL;
+            chunkPtr->measureProc = ElideMeasureProc;
+            chunkPtr->bboxProc = ElideBboxProc;
 
-	    code = 1;
-	} else
-	code = (*segPtr->typePtr->layoutProc)(textPtr, &curIndex, segPtr,
-		byteOffset, maxX-tabSize, maxBytes, noCharsYet, wrapMode,
-		chunkPtr);
-	if (code <= 0) {
-	    FreeStyle(textPtr, chunkPtr->stylePtr);
-	    if (code < 0) {
-		/*
+            code = 1;
+        } else
+            code = (*segPtr->typePtr->layoutProc)(textPtr, &curIndex, segPtr, byteOffset,
+                                                  maxX - tabSize, maxBytes, noCharsYet, wrapMode,
+                                                  chunkPtr);
+        if (code <= 0) {
+            FreeStyle(textPtr, chunkPtr->stylePtr);
+            if (code < 0) {
+                /*
 		 * This segment doesn't wish to display itself (e.g. most
 		 * marks).
 		 */
 
-		segPtr = segPtr->nextPtr;
-		byteOffset = 0;
-		continue;
-	    }
+                segPtr = segPtr->nextPtr;
+                byteOffset = 0;
+                continue;
+            }
 
-	    /*
+            /*
 	     * No characters from this segment fit in the window: this
 	     * means we're at the end of the display line.
 	     */
 
-	    if (chunkPtr != NULL) {
-		ckfree((char *) chunkPtr);
-	    }
-	    break;
-	}
-	if (chunkPtr->numBytes > 0) {
-	    noCharsYet = 0;
-	    lastCharChunkPtr = chunkPtr;
-	}
-	if (lastChunkPtr == NULL) {
-	    dlPtr->chunkPtr = chunkPtr;
-	} else {
-	    lastChunkPtr->nextPtr = chunkPtr;
-	}
-	lastChunkPtr = chunkPtr;
-	x += chunkPtr->width;
-	if (chunkPtr->breakIndex > 0) {
-	    breakByteOffset = chunkPtr->breakIndex;
-	    breakIndex = curIndex;
-	    breakChunkPtr = chunkPtr;
-	}
-	if (chunkPtr->numBytes != maxBytes) {
-	    break;
-	}
+            if (chunkPtr != NULL) {
+                ckfree((char *)chunkPtr);
+            }
+            break;
+        }
+        if (chunkPtr->numBytes > 0) {
+            noCharsYet = 0;
+            lastCharChunkPtr = chunkPtr;
+        }
+        if (lastChunkPtr == NULL) {
+            dlPtr->chunkPtr = chunkPtr;
+        } else {
+            lastChunkPtr->nextPtr = chunkPtr;
+        }
+        lastChunkPtr = chunkPtr;
+        x += chunkPtr->width;
+        if (chunkPtr->breakIndex > 0) {
+            breakByteOffset = chunkPtr->breakIndex;
+            breakIndex = curIndex;
+            breakChunkPtr = chunkPtr;
+        }
+        if (chunkPtr->numBytes != maxBytes) {
+            break;
+        }
 
-	/*
+        /*
 	 * If we're at a new tab, adjust the layout for all the chunks
 	 * pertaining to the previous tab.  Also adjust the amount of
 	 * space left in the line to account for space that will be eaten
 	 * up by the tab.
 	 */
 
-	if (gotTab) {
-	    if (tabIndex >= 0) {
-		AdjustForTab(textPtr, tabArrayPtr, tabIndex, tabChunkPtr);
-		x = chunkPtr->x + chunkPtr->width;
-	    }
-	    tabIndex++;
-	    tabChunkPtr = chunkPtr;
-	    tabSize = SizeOfTab(textPtr, tabArrayPtr, tabIndex, x, maxX);
-	    if ((maxX >= 0) && (tabSize >= maxX - x)) {
-		break;
-	    }
-	}
-	curIndex.byteIndex += chunkPtr->numBytes;
-	byteOffset += chunkPtr->numBytes;
-	if (byteOffset >= segPtr->size) {
-	    byteOffset = 0;
-	    segPtr = segPtr->nextPtr;
-	}
+        if (gotTab) {
+            if (tabIndex >= 0) {
+                AdjustForTab(textPtr, tabArrayPtr, tabIndex, tabChunkPtr);
+                x = chunkPtr->x + chunkPtr->width;
+            }
+            tabIndex++;
+            tabChunkPtr = chunkPtr;
+            tabSize = SizeOfTab(textPtr, tabArrayPtr, tabIndex, x, maxX);
+            if ((maxX >= 0) && (tabSize >= maxX - x)) {
+                break;
+            }
+        }
+        curIndex.byteIndex += chunkPtr->numBytes;
+        byteOffset += chunkPtr->numBytes;
+        if (byteOffset >= segPtr->size) {
+            byteOffset = 0;
+            segPtr = segPtr->nextPtr;
+        }
 
-	chunkPtr = NULL;
+        chunkPtr = NULL;
     }
     if (noCharsYet) {
-	panic("LayoutDLine couldn't place any characters on a line");
+        panic("LayoutDLine couldn't place any characters on a line");
     }
     wholeLine = (segPtr == NULL);
 
@@ -1082,7 +1033,7 @@ LayoutDLine(TkText * textPtr, TkTextIndex * indexPtr)
      */
 
     if (breakChunkPtr == NULL) {
-	/*
+        /*
 	 * This code makes sure that we don't accidentally display
 	 * chunks with no characters at the end of the line (such as
 	 * the insertion cursor).  These chunks belong on the next
@@ -1090,39 +1041,37 @@ LayoutDLine(TkText * textPtr, TkTextIndex * indexPtr)
 	 * has characters in it.
 	 */
 
-	breakChunkPtr = lastCharChunkPtr;
-	breakByteOffset = breakChunkPtr->numBytes;
+        breakChunkPtr = lastCharChunkPtr;
+        breakByteOffset = breakChunkPtr->numBytes;
     }
-    if ((breakChunkPtr != NULL) && ((lastChunkPtr != breakChunkPtr)
-	    || (breakByteOffset != lastChunkPtr->numBytes))) {
-	while (1) {
-	    chunkPtr = breakChunkPtr->nextPtr;
-	    if (chunkPtr == NULL) {
-		break;
-	    }
-	    FreeStyle(textPtr, chunkPtr->stylePtr);
-	    breakChunkPtr->nextPtr = chunkPtr->nextPtr;
-	    (*chunkPtr->undisplayProc)(textPtr, chunkPtr);
-	    ckfree((char *) chunkPtr);
-	}
-	if (breakByteOffset != breakChunkPtr->numBytes) {
-	    (*breakChunkPtr->undisplayProc)(textPtr, breakChunkPtr);
-	    segPtr = TkTextIndexToSeg(&breakIndex, &byteOffset);
-	    (*segPtr->typePtr->layoutProc)(textPtr, &breakIndex,
-		    segPtr, byteOffset, maxX, breakByteOffset, 0,
-		    wrapMode, breakChunkPtr);
-	}
-	lastChunkPtr = breakChunkPtr;
-	wholeLine = 0;
+    if ((breakChunkPtr != NULL) &&
+        ((lastChunkPtr != breakChunkPtr) || (breakByteOffset != lastChunkPtr->numBytes))) {
+        while (1) {
+            chunkPtr = breakChunkPtr->nextPtr;
+            if (chunkPtr == NULL) {
+                break;
+            }
+            FreeStyle(textPtr, chunkPtr->stylePtr);
+            breakChunkPtr->nextPtr = chunkPtr->nextPtr;
+            (*chunkPtr->undisplayProc)(textPtr, chunkPtr);
+            ckfree((char *)chunkPtr);
+        }
+        if (breakByteOffset != breakChunkPtr->numBytes) {
+            (*breakChunkPtr->undisplayProc)(textPtr, breakChunkPtr);
+            segPtr = TkTextIndexToSeg(&breakIndex, &byteOffset);
+            (*segPtr->typePtr->layoutProc)(textPtr, &breakIndex, segPtr, byteOffset, maxX,
+                                           breakByteOffset, 0, wrapMode, breakChunkPtr);
+        }
+        lastChunkPtr = breakChunkPtr;
+        wholeLine = 0;
     }
-
 
     /*
      * Make tab adjustments for the last tab stop, if there is one.
      */
 
     if ((tabIndex >= 0) && (tabChunkPtr != NULL)) {
-	AdjustForTab(textPtr, tabArrayPtr, tabIndex, tabChunkPtr);
+        AdjustForTab(textPtr, tabArrayPtr, tabIndex, tabChunkPtr);
     }
 
     /*
@@ -1139,52 +1088,50 @@ LayoutDLine(TkText * textPtr, TkTextIndex * indexPtr)
      */
 
     if (wrapMode == TEXT_WRAPMODE_NONE) {
-	maxX = textPtr->dInfoPtr->maxX - textPtr->dInfoPtr->x - rMargin;
+        maxX = textPtr->dInfoPtr->maxX - textPtr->dInfoPtr->x - rMargin;
     }
     dlPtr->length = lastChunkPtr->x + lastChunkPtr->width;
     if (justify == TK_JUSTIFY_LEFT) {
-	jIndent = 0;
+        jIndent = 0;
     } else if (justify == TK_JUSTIFY_RIGHT) {
-	jIndent = maxX - dlPtr->length;
+        jIndent = maxX - dlPtr->length;
     } else {
-	jIndent = (maxX - dlPtr->length)/2;
+        jIndent = (maxX - dlPtr->length) / 2;
     }
     ascent = descent = 0;
-    for (chunkPtr = dlPtr->chunkPtr; chunkPtr != NULL;
-	    chunkPtr = chunkPtr->nextPtr) {
-	chunkPtr->x += jIndent;
-	dlPtr->byteCount += chunkPtr->numBytes;
-	if (chunkPtr->minAscent > ascent) {
-	    ascent = chunkPtr->minAscent;
-	}
-	if (chunkPtr->minDescent > descent) {
-	    descent = chunkPtr->minDescent;
-	}
-	if (chunkPtr->minHeight > dlPtr->height) {
-	    dlPtr->height = chunkPtr->minHeight;
-	}
-	sValuePtr = chunkPtr->stylePtr->sValuePtr;
-	if ((sValuePtr->borderWidth > 0)
-		&& (sValuePtr->relief != TK_RELIEF_FLAT)) {
-	    dlPtr->flags |= HAS_3D_BORDER;
-	}
+    for (chunkPtr = dlPtr->chunkPtr; chunkPtr != NULL; chunkPtr = chunkPtr->nextPtr) {
+        chunkPtr->x += jIndent;
+        dlPtr->byteCount += chunkPtr->numBytes;
+        if (chunkPtr->minAscent > ascent) {
+            ascent = chunkPtr->minAscent;
+        }
+        if (chunkPtr->minDescent > descent) {
+            descent = chunkPtr->minDescent;
+        }
+        if (chunkPtr->minHeight > dlPtr->height) {
+            dlPtr->height = chunkPtr->minHeight;
+        }
+        sValuePtr = chunkPtr->stylePtr->sValuePtr;
+        if ((sValuePtr->borderWidth > 0) && (sValuePtr->relief != TK_RELIEF_FLAT)) {
+            dlPtr->flags |= HAS_3D_BORDER;
+        }
     }
     if (dlPtr->height < (ascent + descent)) {
-	dlPtr->height = ascent + descent;
-	dlPtr->baseline = ascent;
+        dlPtr->height = ascent + descent;
+        dlPtr->baseline = ascent;
     } else {
-	dlPtr->baseline = ascent + (dlPtr->height - ascent - descent)/2;
+        dlPtr->baseline = ascent + (dlPtr->height - ascent - descent) / 2;
     }
     sValuePtr = dlPtr->chunkPtr->stylePtr->sValuePtr;
     if (dlPtr->index.byteIndex == 0) {
-	dlPtr->spaceAbove = sValuePtr->spacing1;
+        dlPtr->spaceAbove = sValuePtr->spacing1;
     } else {
-	dlPtr->spaceAbove = sValuePtr->spacing2 - sValuePtr->spacing2/2;
+        dlPtr->spaceAbove = sValuePtr->spacing2 - sValuePtr->spacing2 / 2;
     }
     if (wholeLine) {
-	dlPtr->spaceBelow = sValuePtr->spacing3;
+        dlPtr->spaceBelow = sValuePtr->spacing3;
     } else {
-	dlPtr->spaceBelow = sValuePtr->spacing2/2;
+        dlPtr->spaceBelow = sValuePtr->spacing2 / 2;
     }
     dlPtr->height += dlPtr->spaceAbove + dlPtr->spaceBelow;
     dlPtr->baseline += dlPtr->spaceAbove;
@@ -1225,8 +1172,7 @@ LayoutDLine(TkText * textPtr, TkTextIndex * indexPtr)
  *----------------------------------------------------------------------
  */
 
-static void
-UpdateDisplayInfo(TkText * textPtr)
+static void UpdateDisplayInfo(TkText *textPtr)
 {
     register TextDInfo *dInfoPtr = textPtr->dInfoPtr;
     register DLine *dlPtr, *prevPtr;
@@ -1235,7 +1181,7 @@ UpdateDisplayInfo(TkText * textPtr)
     int y, maxY, pixelOffset, maxOffset;
 
     if (!(dInfoPtr->flags & DINFO_OUT_OF_DATE)) {
-	return;
+        return;
     }
     dInfoPtr->flags &= ~DINFO_OUT_OF_DATE;
 
@@ -1246,7 +1192,7 @@ UpdateDisplayInfo(TkText * textPtr)
     index = textPtr->topIndex;
     dlPtr = FindDLine(dInfoPtr->dLinePtr, &index);
     if ((dlPtr != NULL) && (dlPtr != dInfoPtr->dLinePtr)) {
-	FreeDLines(textPtr, dInfoPtr->dLinePtr, dlPtr, 1);
+        FreeDLines(textPtr, dInfoPtr->dLinePtr, dlPtr, 1);
     }
 
     /*
@@ -1256,20 +1202,19 @@ UpdateDisplayInfo(TkText * textPtr)
      *--------------------------------------------------------------
      */
 
-    lastLinePtr = TkBTreeFindLine(textPtr->tree,
-	    TkBTreeNumLines(textPtr->tree));
+    lastLinePtr = TkBTreeFindLine(textPtr->tree, TkBTreeNumLines(textPtr->tree));
     dlPtr = dInfoPtr->dLinePtr;
     prevPtr = NULL;
     y = dInfoPtr->y;
     maxY = dInfoPtr->maxY;
     while (1) {
-	register DLine *newPtr;
+        register DLine *newPtr;
 
-	if (index.linePtr == lastLinePtr) {
-	    break;
-	}
+        if (index.linePtr == lastLinePtr) {
+            break;
+        }
 
-	/*
+        /*
 	 * There are three possibilities right now:
 	 * (a) the next DLine (dlPtr) corresponds exactly to the next
 	 *     information we want to display: just use it as-is.
@@ -1291,124 +1236,123 @@ UpdateDisplayInfo(TkText * textPtr)
 	 * don't have to be relayed out, just redrawn).
 	 */
 
-	if ((dlPtr == NULL) || (dlPtr->index.linePtr != index.linePtr)) {
-	    /*
+        if ((dlPtr == NULL) || (dlPtr->index.linePtr != index.linePtr)) {
+            /*
 	     * Case (b) -- must make new DLine.
 	     */
 
-	    makeNewDLine:
-	    if (tkTextDebug) {
-		char string[TK_POS_CHARS];
+        makeNewDLine:
+            if (tkTextDebug) {
+                char string[TK_POS_CHARS];
 
-		/*
+                /*
 		 * Debugging is enabled, so keep a log of all the lines
 		 * that were re-layed out.  The test suite uses this
 		 * information.
 		 */
 
-		TkTextPrintIndex(&index, string);
+                TkTextPrintIndex(&index, string);
 #if 0
 		Tcl_SetVar2(textPtr->interp, "tk_textRelayout", (char *) NULL,
 			string,
 			TCL_GLOBAL_ONLY|TCL_APPEND_VALUE|TCL_LIST_ELEMENT);
 #endif
-	    }
-	    newPtr = LayoutDLine(textPtr, &index);
-	    if (prevPtr == NULL) {
-		dInfoPtr->dLinePtr = newPtr;
-	    } else {
-		prevPtr->nextPtr = newPtr;
-		if (prevPtr->flags & HAS_3D_BORDER) {
-		    prevPtr->oldY = -1;
-		}
-	    }
-	    newPtr->nextPtr = dlPtr;
-	    dlPtr = newPtr;
-	} else {
-	    /*
+            }
+            newPtr = LayoutDLine(textPtr, &index);
+            if (prevPtr == NULL) {
+                dInfoPtr->dLinePtr = newPtr;
+            } else {
+                prevPtr->nextPtr = newPtr;
+                if (prevPtr->flags & HAS_3D_BORDER) {
+                    prevPtr->oldY = -1;
+                }
+            }
+            newPtr->nextPtr = dlPtr;
+            dlPtr = newPtr;
+        } else {
+            /*
 	     * DlPtr refers to the line we want.  Next check the
 	     * index within the line.
 	     */
 
-	    if (index.byteIndex == dlPtr->index.byteIndex) {
-		/*
+            if (index.byteIndex == dlPtr->index.byteIndex) {
+                /*
 		 * Case (a) -- can use existing display line as-is.
 		 */
 
-		if ((dlPtr->flags & HAS_3D_BORDER) && (prevPtr != NULL)
-			&& (prevPtr->flags & (NEW_LAYOUT))) {
-		    dlPtr->oldY = -1;
-		}
-		goto lineOK;
-	    }
-	    if (index.byteIndex < dlPtr->index.byteIndex) {
-		goto makeNewDLine;
-	    }
+                if ((dlPtr->flags & HAS_3D_BORDER) && (prevPtr != NULL) &&
+                    (prevPtr->flags & (NEW_LAYOUT))) {
+                    dlPtr->oldY = -1;
+                }
+                goto lineOK;
+            }
+            if (index.byteIndex < dlPtr->index.byteIndex) {
+                goto makeNewDLine;
+            }
 
-	    /*
+            /*
 	     * Case (c) -- dlPtr is useless.  Discard it and start
 	     * again with the next display line.
 	     */
 
-	    newPtr = dlPtr->nextPtr;
-	    FreeDLines(textPtr, dlPtr, newPtr, 0);
-	    dlPtr = newPtr;
-	    if (prevPtr != NULL) {
-		prevPtr->nextPtr = newPtr;
-	    } else {
-		dInfoPtr->dLinePtr = newPtr;
-	    }
-	    continue;
-	}
+            newPtr = dlPtr->nextPtr;
+            FreeDLines(textPtr, dlPtr, newPtr, 0);
+            dlPtr = newPtr;
+            if (prevPtr != NULL) {
+                prevPtr->nextPtr = newPtr;
+            } else {
+                dInfoPtr->dLinePtr = newPtr;
+            }
+            continue;
+        }
 
-	/*
+        /*
 	 * Advance to the start of the next line.
 	 */
 
-	lineOK:
-	dlPtr->y = y;
-	y += dlPtr->height;
-	TkTextIndexForwBytes(&index, dlPtr->byteCount, &index);
-	prevPtr = dlPtr;
-	dlPtr = dlPtr->nextPtr;
+    lineOK:
+        dlPtr->y = y;
+        y += dlPtr->height;
+        TkTextIndexForwBytes(&index, dlPtr->byteCount, &index);
+        prevPtr = dlPtr;
+        dlPtr = dlPtr->nextPtr;
 
-	/*
+        /*
 	 * If we switched text lines, delete any DLines left for the
 	 * old text line.
 	 */
 
-	if (index.linePtr != prevPtr->index.linePtr) {
-	    register DLine *nextPtr;
+        if (index.linePtr != prevPtr->index.linePtr) {
+            register DLine *nextPtr;
 
-	    nextPtr = dlPtr;
-	    while ((nextPtr != NULL)
-		    && (nextPtr->index.linePtr == prevPtr->index.linePtr)) {
-		nextPtr = nextPtr->nextPtr;
-	    }
-	    if (nextPtr != dlPtr) {
-		FreeDLines(textPtr, dlPtr, nextPtr, 0);
-		prevPtr->nextPtr = nextPtr;
-		dlPtr = nextPtr;
-	    }
-	}
+            nextPtr = dlPtr;
+            while ((nextPtr != NULL) && (nextPtr->index.linePtr == prevPtr->index.linePtr)) {
+                nextPtr = nextPtr->nextPtr;
+            }
+            if (nextPtr != dlPtr) {
+                FreeDLines(textPtr, dlPtr, nextPtr, 0);
+                prevPtr->nextPtr = nextPtr;
+                dlPtr = nextPtr;
+            }
+        }
 
-	/*
+        /*
 	 * It's important to have the following check here rather than in
 	 * the while statement for the loop, so that there's always at least
 	 * one DLine generated, regardless of how small the window is.  This
 	 * keeps a lot of other code from breaking.
 	 */
 
-	if (y >= maxY) {
-	    break;
-	}
+        if (y >= maxY) {
+            break;
+        }
     }
 
     /*
      * Delete any DLine structures that don't fit on the screen.
      */
 
-    FreeDLines(textPtr, dlPtr, (DLine *) NULL, 1);
+    FreeDLines(textPtr, dlPtr, (DLine *)NULL, 1);
 
     /*
      *--------------------------------------------------------------
@@ -1419,10 +1363,10 @@ UpdateDisplayInfo(TkText * textPtr)
      */
 
     if (y < maxY) {
-	int lineNum, spaceLeft, bytesToCount;
-	DLine *lowestPtr;
+        int lineNum, spaceLeft, bytesToCount;
+        DLine *lowestPtr;
 
-	/*
+        /*
 	 * Layout an entire text line (potentially > 1 display line),
 	 * then link in as many display lines as fit without moving
 	 * the bottom line out of the window.  Repeat this until
@@ -1430,73 +1374,74 @@ UpdateDisplayInfo(TkText * textPtr)
 	 * beginning of the text.
 	 */
 
-	spaceLeft = maxY - y;
-	lineNum = TkBTreeLineIndex(dInfoPtr->dLinePtr->index.linePtr);
-	bytesToCount = dInfoPtr->dLinePtr->index.byteIndex;
-	if (bytesToCount == 0) {
-	    bytesToCount = INT_MAX;
-	    lineNum--;
-	}
-	for ( ; (lineNum >= 0) && (spaceLeft > 0); lineNum--) {
-	    index.linePtr = TkBTreeFindLine(textPtr->tree, lineNum);
-	    index.byteIndex = 0;
-	    lowestPtr = NULL;
+        spaceLeft = maxY - y;
+        lineNum = TkBTreeLineIndex(dInfoPtr->dLinePtr->index.linePtr);
+        bytesToCount = dInfoPtr->dLinePtr->index.byteIndex;
+        if (bytesToCount == 0) {
+            bytesToCount = INT_MAX;
+            lineNum--;
+        }
+        for (; (lineNum >= 0) && (spaceLeft > 0); lineNum--) {
+            index.linePtr = TkBTreeFindLine(textPtr->tree, lineNum);
+            index.byteIndex = 0;
+            lowestPtr = NULL;
 
-	    do {
-		dlPtr = LayoutDLine(textPtr, &index);
-		dlPtr->nextPtr = lowestPtr;
-		lowestPtr = dlPtr;
-		if (dlPtr->length == 0 && dlPtr->height == 0) { bytesToCount--; break; }	/* elide */
-		TkTextIndexForwBytes(&index, dlPtr->byteCount, &index);
-		bytesToCount -= dlPtr->byteCount;
-	    } while ((bytesToCount > 0)
-		    && (index.linePtr == lowestPtr->index.linePtr));
+            do {
+                dlPtr = LayoutDLine(textPtr, &index);
+                dlPtr->nextPtr = lowestPtr;
+                lowestPtr = dlPtr;
+                if (dlPtr->length == 0 && dlPtr->height == 0) {
+                    bytesToCount--;
+                    break;
+                } /* elide */
+                TkTextIndexForwBytes(&index, dlPtr->byteCount, &index);
+                bytesToCount -= dlPtr->byteCount;
+            } while ((bytesToCount > 0) && (index.linePtr == lowestPtr->index.linePtr));
 
-	    /*
+            /*
 	     * Scan through the display lines from the bottom one up to
 	     * the top one.
 	     */
 
-	    while (lowestPtr != NULL) {
-		dlPtr = lowestPtr;
-		spaceLeft -= dlPtr->height;
-		if (spaceLeft < 0) {
-		    break;
-		}
-		lowestPtr = dlPtr->nextPtr;
-		dlPtr->nextPtr = dInfoPtr->dLinePtr;
-		dInfoPtr->dLinePtr = dlPtr;
-		if (tkTextDebug) {
-		    char string[TK_POS_CHARS];
+            while (lowestPtr != NULL) {
+                dlPtr = lowestPtr;
+                spaceLeft -= dlPtr->height;
+                if (spaceLeft < 0) {
+                    break;
+                }
+                lowestPtr = dlPtr->nextPtr;
+                dlPtr->nextPtr = dInfoPtr->dLinePtr;
+                dInfoPtr->dLinePtr = dlPtr;
+                if (tkTextDebug) {
+                    char string[TK_POS_CHARS];
 
-		    TkTextPrintIndex(&dlPtr->index, string);
+                    TkTextPrintIndex(&dlPtr->index, string);
 #if 0
 		    Tcl_SetVar2(textPtr->interp, "tk_textRelayout",
 			    (char *) NULL, string,
 			    TCL_GLOBAL_ONLY|TCL_APPEND_VALUE|TCL_LIST_ELEMENT);
 #endif
-		}
-	    }
-	    FreeDLines(textPtr, lowestPtr, (DLine *) NULL, 0);
-	    bytesToCount = INT_MAX;
-	}
+                }
+            }
+            FreeDLines(textPtr, lowestPtr, (DLine *)NULL, 0);
+            bytesToCount = INT_MAX;
+        }
 
-	/*
+        /*
 	 * Now we're all done except that the y-coordinates in all the
 	 * DLines are wrong and the top index for the text is wrong.
 	 * Update them.
 	 */
 
-	textPtr->topIndex = dInfoPtr->dLinePtr->index;
-	y = dInfoPtr->y;
-	for (dlPtr = dInfoPtr->dLinePtr; dlPtr != NULL;
-		dlPtr = dlPtr->nextPtr) {
-	    if (y > dInfoPtr->maxY) {
-		panic("Added too many new lines in UpdateDisplayInfo");
-	    }
-	    dlPtr->y = y;
-	    y += dlPtr->height;
-	}
+        textPtr->topIndex = dInfoPtr->dLinePtr->index;
+        y = dInfoPtr->y;
+        for (dlPtr = dInfoPtr->dLinePtr; dlPtr != NULL; dlPtr = dlPtr->nextPtr) {
+            if (y > dInfoPtr->maxY) {
+                panic("Added too many new lines in UpdateDisplayInfo");
+            }
+            dlPtr->y = y;
+            y += dlPtr->height;
+        }
     }
 
     /*
@@ -1513,28 +1458,27 @@ UpdateDisplayInfo(TkText * textPtr)
 
     dlPtr = dInfoPtr->dLinePtr;
     if ((dlPtr->flags & HAS_3D_BORDER) && !(dlPtr->flags & TOP_LINE)) {
-	dlPtr->oldY = -1;
+        dlPtr->oldY = -1;
     }
     while (1) {
-	if ((dlPtr->flags & TOP_LINE) && (dlPtr != dInfoPtr->dLinePtr)
-		&& (dlPtr->flags & HAS_3D_BORDER)) {
-	    dlPtr->oldY = -1;
-	}
-	if ((dlPtr->flags & BOTTOM_LINE) && (dlPtr->nextPtr != NULL)
-		&& (dlPtr->flags & HAS_3D_BORDER)) {
-	    dlPtr->oldY = -1;
-	}
-	if (dlPtr->nextPtr == NULL) {
-	    if ((dlPtr->flags & HAS_3D_BORDER)
-		    && !(dlPtr->flags & BOTTOM_LINE)) {
-		dlPtr->oldY = -1;
-	    }
-	    dlPtr->flags &= ~TOP_LINE;
-	    dlPtr->flags |= BOTTOM_LINE;
-	    break;
-	}
-	dlPtr->flags &= ~(TOP_LINE|BOTTOM_LINE);
-	dlPtr = dlPtr->nextPtr;
+        if ((dlPtr->flags & TOP_LINE) && (dlPtr != dInfoPtr->dLinePtr) &&
+            (dlPtr->flags & HAS_3D_BORDER)) {
+            dlPtr->oldY = -1;
+        }
+        if ((dlPtr->flags & BOTTOM_LINE) && (dlPtr->nextPtr != NULL) &&
+            (dlPtr->flags & HAS_3D_BORDER)) {
+            dlPtr->oldY = -1;
+        }
+        if (dlPtr->nextPtr == NULL) {
+            if ((dlPtr->flags & HAS_3D_BORDER) && !(dlPtr->flags & BOTTOM_LINE)) {
+                dlPtr->oldY = -1;
+            }
+            dlPtr->flags &= ~TOP_LINE;
+            dlPtr->flags |= BOTTOM_LINE;
+            break;
+        }
+        dlPtr->flags &= ~(TOP_LINE | BOTTOM_LINE);
+        dlPtr = dlPtr->nextPtr;
     }
     dInfoPtr->dLinePtr->flags |= TOP_LINE;
 
@@ -1557,27 +1501,25 @@ UpdateDisplayInfo(TkText * textPtr)
      */
 
     dInfoPtr->maxLength = 0;
-    for (dlPtr = dInfoPtr->dLinePtr; dlPtr != NULL;
-	    dlPtr = dlPtr->nextPtr) {
-	if (dlPtr->length > dInfoPtr->maxLength) {
-	    dInfoPtr->maxLength = dlPtr->length;
-	}
+    for (dlPtr = dInfoPtr->dLinePtr; dlPtr != NULL; dlPtr = dlPtr->nextPtr) {
+        if (dlPtr->length > dInfoPtr->maxLength) {
+            dInfoPtr->maxLength = dlPtr->length;
+        }
     }
-    maxOffset = (dInfoPtr->maxLength - (dInfoPtr->maxX - dInfoPtr->x)
-	    + textPtr->charWidth - 1)/textPtr->charWidth;
+    maxOffset = (dInfoPtr->maxLength - (dInfoPtr->maxX - dInfoPtr->x) + textPtr->charWidth - 1) /
+                textPtr->charWidth;
     if (dInfoPtr->newByteOffset > maxOffset) {
-	dInfoPtr->newByteOffset = maxOffset;
+        dInfoPtr->newByteOffset = maxOffset;
     }
     if (dInfoPtr->newByteOffset < 0) {
-	dInfoPtr->newByteOffset = 0;
+        dInfoPtr->newByteOffset = 0;
     }
     pixelOffset = dInfoPtr->newByteOffset * textPtr->charWidth;
     if (pixelOffset != dInfoPtr->curPixelOffset) {
-	dInfoPtr->curPixelOffset = pixelOffset;
-	for (dlPtr = dInfoPtr->dLinePtr; dlPtr != NULL;
-		dlPtr = dlPtr->nextPtr) {
-	    dlPtr->oldY = -1;
-	}
+        dInfoPtr->curPixelOffset = pixelOffset;
+        for (dlPtr = dInfoPtr->dLinePtr; dlPtr != NULL; dlPtr = dlPtr->nextPtr) {
+            dlPtr->oldY = -1;
+        }
     }
 }
 
@@ -1598,37 +1540,35 @@ UpdateDisplayInfo(TkText * textPtr)
  *----------------------------------------------------------------------
  */
 
-static void
-FreeDLines(TkText * textPtr, register DLine * firstPtr, DLine * lastPtr, int unlink)
+static void FreeDLines(TkText *textPtr, register DLine *firstPtr, DLine *lastPtr, int unlink)
 {
     register TkTextDispChunk *chunkPtr, *nextChunkPtr;
     register DLine *nextDLinePtr;
 
     if (unlink) {
-	if (textPtr->dInfoPtr->dLinePtr == firstPtr) {
-	    textPtr->dInfoPtr->dLinePtr = lastPtr;
-	} else {
-	    register DLine *prevPtr;
-	    for (prevPtr = textPtr->dInfoPtr->dLinePtr;
-		    prevPtr->nextPtr != firstPtr; prevPtr = prevPtr->nextPtr) {
-		/* Empty loop body. */
-	    }
-	    prevPtr->nextPtr = lastPtr;
-	}
+        if (textPtr->dInfoPtr->dLinePtr == firstPtr) {
+            textPtr->dInfoPtr->dLinePtr = lastPtr;
+        } else {
+            register DLine *prevPtr;
+            for (prevPtr = textPtr->dInfoPtr->dLinePtr; prevPtr->nextPtr != firstPtr;
+                 prevPtr = prevPtr->nextPtr) {
+                /* Empty loop body. */
+            }
+            prevPtr->nextPtr = lastPtr;
+        }
     }
     while (firstPtr != lastPtr) {
-	nextDLinePtr = firstPtr->nextPtr;
-	for (chunkPtr = firstPtr->chunkPtr; chunkPtr != NULL;
-		chunkPtr = nextChunkPtr) {
-	    if (chunkPtr->undisplayProc != NULL) {
-		(*chunkPtr->undisplayProc)(textPtr, chunkPtr);
-	    }
-	    FreeStyle(textPtr, chunkPtr->stylePtr);
-	    nextChunkPtr = chunkPtr->nextPtr;
-	    ckfree((char *) chunkPtr);
-	}
-	ckfree((char *) firstPtr);
-	firstPtr = nextDLinePtr;
+        nextDLinePtr = firstPtr->nextPtr;
+        for (chunkPtr = firstPtr->chunkPtr; chunkPtr != NULL; chunkPtr = nextChunkPtr) {
+            if (chunkPtr->undisplayProc != NULL) {
+                (*chunkPtr->undisplayProc)(textPtr, chunkPtr);
+            }
+            FreeStyle(textPtr, chunkPtr->stylePtr);
+            nextChunkPtr = chunkPtr->nextPtr;
+            ckfree((char *)chunkPtr);
+        }
+        ckfree((char *)firstPtr);
+        firstPtr = nextDLinePtr;
     }
     textPtr->dInfoPtr->dLinesInvalidated = 1;
 }
@@ -1652,15 +1592,15 @@ FreeDLines(TkText * textPtr, register DLine * firstPtr, DLine * lastPtr, int unl
  *----------------------------------------------------------------------
  */
 
-static void
-DisplayDLine(TkText * textPtr, register DLine * dlPtr, DLine * prevPtr, Pixmap pixmap)
+static void DisplayDLine(TkText *textPtr, register DLine *dlPtr, DLine *prevPtr, Pixmap pixmap)
 {
     register TkTextDispChunk *chunkPtr;
     TextDInfo *dInfoPtr = textPtr->dInfoPtr;
     Display *display;
     int height, x;
 
-    if (dlPtr->chunkPtr == NULL) return;
+    if (dlPtr->chunkPtr == NULL)
+        return;
 
     /*
      * First, clear the area of the line to the background color for the
@@ -1668,8 +1608,8 @@ DisplayDLine(TkText * textPtr, register DLine * dlPtr, DLine * prevPtr, Pixmap p
      */
 
     display = Tk_Display(textPtr->tkwin);
-    Tk_Fill3DRectangle(textPtr->tkwin, pixmap, textPtr->border, 0, 0,
-	    Tk_Width(textPtr->tkwin), dlPtr->height, 0, TK_RELIEF_FLAT);
+    Tk_Fill3DRectangle(textPtr->tkwin, pixmap, textPtr->border, 0, 0, Tk_Width(textPtr->tkwin),
+                       dlPtr->height, 0, TK_RELIEF_FLAT);
 
     /*
      * Next, draw background information for the whole line.
@@ -1686,16 +1626,15 @@ DisplayDLine(TkText * textPtr, register DLine * dlPtr, DLine * prevPtr, Pixmap p
      */
 
     if (textPtr->state == TK_STATE_NORMAL) {
-	for (chunkPtr = dlPtr->chunkPtr; (chunkPtr != NULL);
-		chunkPtr = chunkPtr->nextPtr) {
-	    x = chunkPtr->x + dInfoPtr->x - dInfoPtr->curPixelOffset;
-	    if (chunkPtr->displayProc == TkTextInsertDisplayProc) {
-		(*chunkPtr->displayProc)(chunkPtr, x, dlPtr->spaceAbove,
-			dlPtr->height - dlPtr->spaceAbove - dlPtr->spaceBelow,
-			dlPtr->baseline - dlPtr->spaceAbove, display, pixmap,
-			dlPtr->y + dlPtr->spaceAbove);
-	    }
-	}
+        for (chunkPtr = dlPtr->chunkPtr; (chunkPtr != NULL); chunkPtr = chunkPtr->nextPtr) {
+            x = chunkPtr->x + dInfoPtr->x - dInfoPtr->curPixelOffset;
+            if (chunkPtr->displayProc == TkTextInsertDisplayProc) {
+                (*chunkPtr->displayProc)(chunkPtr, x, dlPtr->spaceAbove,
+                                         dlPtr->height - dlPtr->spaceAbove - dlPtr->spaceBelow,
+                                         dlPtr->baseline - dlPtr->spaceAbove, display, pixmap,
+                                         dlPtr->y + dlPtr->spaceAbove);
+            }
+        }
     }
 
     /*
@@ -1706,19 +1645,18 @@ DisplayDLine(TkText * textPtr, register DLine * dlPtr, DLine * prevPtr, Pixmap p
      * Conve
      */
 
-    for (chunkPtr = dlPtr->chunkPtr; (chunkPtr != NULL);
-	    chunkPtr = chunkPtr->nextPtr) {
-	if (chunkPtr->displayProc == TkTextInsertDisplayProc) {
-	    /*
+    for (chunkPtr = dlPtr->chunkPtr; (chunkPtr != NULL); chunkPtr = chunkPtr->nextPtr) {
+        if (chunkPtr->displayProc == TkTextInsertDisplayProc) {
+            /*
 	     * Already displayed the insertion cursor above.  Don't
 	     * do it again here.
 	     */
 
-	    continue;
-	}
-	x = chunkPtr->x + dInfoPtr->x - dInfoPtr->curPixelOffset;
-	if ((x + chunkPtr->width <= 0) || (x >= dInfoPtr->maxX)) {
-	    /*
+            continue;
+        }
+        x = chunkPtr->x + dInfoPtr->x - dInfoPtr->curPixelOffset;
+        if ((x + chunkPtr->width <= 0) || (x >= dInfoPtr->maxX)) {
+            /*
 	     * Note:  we have to call the displayProc even for chunks
 	     * that are off-screen.  This is needed, for example, so
 	     * that embedded windows can be unmapped in this case.
@@ -1728,24 +1666,23 @@ DisplayDLine(TkText * textPtr, register DLine * dlPtr, DLine * prevPtr, Pixmap p
 	     * something is off to the right).
 	     */
 
-	    if (chunkPtr->displayProc != NULL)
-	    (*chunkPtr->displayProc)(chunkPtr, -chunkPtr->width,
-		    dlPtr->spaceAbove,
-		    dlPtr->height - dlPtr->spaceAbove - dlPtr->spaceBelow,
-		    dlPtr->baseline - dlPtr->spaceAbove, display, pixmap,
-		    dlPtr->y + dlPtr->spaceAbove);
-	} else {
-	    /* don't call if elide.  This tax ok since not very many visible DLine's in
+            if (chunkPtr->displayProc != NULL)
+                (*chunkPtr->displayProc)(chunkPtr, -chunkPtr->width, dlPtr->spaceAbove,
+                                         dlPtr->height - dlPtr->spaceAbove - dlPtr->spaceBelow,
+                                         dlPtr->baseline - dlPtr->spaceAbove, display, pixmap,
+                                         dlPtr->y + dlPtr->spaceAbove);
+        } else {
+            /* don't call if elide.  This tax ok since not very many visible DLine's in
 		  an area, but potentially many elide ones */
-	    if (chunkPtr->displayProc != NULL)
-	    (*chunkPtr->displayProc)(chunkPtr, x, dlPtr->spaceAbove,
-		    dlPtr->height - dlPtr->spaceAbove - dlPtr->spaceBelow,
-		    dlPtr->baseline - dlPtr->spaceAbove, display, pixmap,
-		    dlPtr->y + dlPtr->spaceAbove);
-	}
-	if (dInfoPtr->dLinesInvalidated) {
-	    return;
-	}
+            if (chunkPtr->displayProc != NULL)
+                (*chunkPtr->displayProc)(chunkPtr, x, dlPtr->spaceAbove,
+                                         dlPtr->height - dlPtr->spaceAbove - dlPtr->spaceBelow,
+                                         dlPtr->baseline - dlPtr->spaceAbove, display, pixmap,
+                                         dlPtr->y + dlPtr->spaceAbove);
+        }
+        if (dInfoPtr->dLinesInvalidated) {
+            return;
+        }
     }
 
     /*
@@ -1759,11 +1696,10 @@ DisplayDLine(TkText * textPtr, register DLine * dlPtr, DLine * prevPtr, Pixmap p
 
     height = dlPtr->height;
     if ((height + dlPtr->y) > dInfoPtr->maxY) {
-	height = dInfoPtr->maxY - dlPtr->y;
+        height = dInfoPtr->maxY - dlPtr->y;
     }
-    XCopyArea(display, pixmap, Tk_WindowId(textPtr->tkwin), dInfoPtr->copyGC,
-	    dInfoPtr->x, 0, (unsigned) (dInfoPtr->maxX - dInfoPtr->x),
-	    (unsigned) height, dInfoPtr->x, dlPtr->y);
+    XCopyArea(display, pixmap, Tk_WindowId(textPtr->tkwin), dInfoPtr->copyGC, dInfoPtr->x, 0,
+              (unsigned)(dInfoPtr->maxX - dInfoPtr->x), (unsigned)height, dInfoPtr->x, dlPtr->y);
     linesRedrawn++;
 }
 
@@ -1788,35 +1724,34 @@ DisplayDLine(TkText * textPtr, register DLine * dlPtr, DLine * prevPtr, Pixmap p
  *--------------------------------------------------------------
  */
 
-static void
-DisplayLineBackground(TkText * textPtr, register DLine * dlPtr, DLine * prevPtr, Pixmap pixmap)
+static void DisplayLineBackground(TkText *textPtr, register DLine *dlPtr, DLine *prevPtr,
+                                  Pixmap pixmap)
 {
     TextDInfo *dInfoPtr = textPtr->dInfoPtr;
     TkTextDispChunk *chunkPtr;  /* Pointer to chunk in the current line. */
-    TkTextDispChunk *chunkPtr2;	/* Pointer to chunk in the line above or
+    TkTextDispChunk *chunkPtr2; /* Pointer to chunk in the line above or
 				 * below the current one.  NULL if we're to
 				 * the left of or to the right of the chunks
 				 * in the line. */
-    TkTextDispChunk *nextPtr2;	/* Next chunk after chunkPtr2 (it's not the
+    TkTextDispChunk *nextPtr2;  /* Next chunk after chunkPtr2 (it's not the
 				 * same as chunkPtr2->nextPtr in the case
 				 * where chunkPtr2 is NULL because the line
 				 * is indented). */
-    int leftX;			/* The left edge of the region we're
+    int leftX;                  /* The left edge of the region we're
 				 * currently working on. */
-    int leftXIn;		/* 1 means beveled edge at leftX slopes right
+    int leftXIn;                /* 1 means beveled edge at leftX slopes right
 				 * as it goes down, 0 means it slopes left
 				 * as it goes down. */
-    int rightX;			/* Right edge of chunkPtr. */
-    int rightX2;		/* Right edge of chunkPtr2. */
-    int matchLeft;		/* Does the style of this line match that
+    int rightX;                 /* Right edge of chunkPtr. */
+    int rightX2;                /* Right edge of chunkPtr2. */
+    int matchLeft;              /* Does the style of this line match that
 				 * of its neighbor just to the left of
 				 * the current x coordinate? */
-    int matchRight;		/* Does line's style match its neighbor
+    int matchRight;             /* Does line's style match its neighbor
 				 * just to the right of the current x-coord? */
     int minX, maxX, xOffset;
     StyleValues *sValuePtr;
     Display *display;
-
 
     /*
      * Pass 1: scan through dlPtr from left to right.  For each range of
@@ -1849,50 +1784,46 @@ DisplayLineBackground(TkText * textPtr, register DLine * dlPtr, DLine * prevPtr,
 
     leftX = 0;
     for (; leftX < maxX; chunkPtr = chunkPtr->nextPtr) {
-	if ((chunkPtr->nextPtr != NULL)
-		&& SAME_BACKGROUND(chunkPtr->nextPtr->stylePtr,
-		chunkPtr->stylePtr)) {
-	    continue;
-	}
-	sValuePtr = chunkPtr->stylePtr->sValuePtr;
-	rightX = chunkPtr->x + chunkPtr->width;
-	if ((chunkPtr->nextPtr == NULL) && (rightX < maxX)) {
-	    rightX = maxX;
-	}
-	if (chunkPtr->stylePtr->bgGC != None) {
-	    /* Not visible - bail out now */
-	    if (rightX + xOffset <= 0) {
-	        leftX = rightX;
-		continue;
-	    }
+        if ((chunkPtr->nextPtr != NULL) &&
+            SAME_BACKGROUND(chunkPtr->nextPtr->stylePtr, chunkPtr->stylePtr)) {
+            continue;
+        }
+        sValuePtr = chunkPtr->stylePtr->sValuePtr;
+        rightX = chunkPtr->x + chunkPtr->width;
+        if ((chunkPtr->nextPtr == NULL) && (rightX < maxX)) {
+            rightX = maxX;
+        }
+        if (chunkPtr->stylePtr->bgGC != None) {
+            /* Not visible - bail out now */
+            if (rightX + xOffset <= 0) {
+                leftX = rightX;
+                continue;
+            }
 
-	    /*
+            /*
 	     * Trim the start position for drawing to be no further away than
 	     * -borderWidth. The reason is that on many X servers drawing from
 	     * -32768 (or less) to +something simply does not display
 	     * correctly. [Patch #541999]
 	     */
-	    if ((leftX + xOffset) < -(sValuePtr->borderWidth)) {
-	        leftX = -sValuePtr->borderWidth - xOffset;
-	    }
-	    if ((rightX - leftX) > 32767) {
-	        rightX = leftX + 32767;
-	    }
+            if ((leftX + xOffset) < -(sValuePtr->borderWidth)) {
+                leftX = -sValuePtr->borderWidth - xOffset;
+            }
+            if ((rightX - leftX) > 32767) {
+                rightX = leftX + 32767;
+            }
 
-	    XFillRectangle(display, pixmap, chunkPtr->stylePtr->bgGC,
-		    leftX + xOffset, 0, (unsigned int) (rightX - leftX),
-		    (unsigned int) dlPtr->height);
-	    if (sValuePtr->relief != TK_RELIEF_FLAT) {
-		Tk_3DVerticalBevel(textPtr->tkwin, pixmap, sValuePtr->border,
-			leftX + xOffset, 0, sValuePtr->borderWidth,
-			dlPtr->height, 1, sValuePtr->relief);
-		Tk_3DVerticalBevel(textPtr->tkwin, pixmap, sValuePtr->border,
-			rightX - sValuePtr->borderWidth + xOffset,
-			0, sValuePtr->borderWidth, dlPtr->height, 0,
-			sValuePtr->relief);
-	    }
-	}
-	leftX = rightX;
+            XFillRectangle(display, pixmap, chunkPtr->stylePtr->bgGC, leftX + xOffset, 0,
+                           (unsigned int)(rightX - leftX), (unsigned int)dlPtr->height);
+            if (sValuePtr->relief != TK_RELIEF_FLAT) {
+                Tk_3DVerticalBevel(textPtr->tkwin, pixmap, sValuePtr->border, leftX + xOffset, 0,
+                                   sValuePtr->borderWidth, dlPtr->height, 1, sValuePtr->relief);
+                Tk_3DVerticalBevel(textPtr->tkwin, pixmap, sValuePtr->border,
+                                   rightX - sValuePtr->borderWidth + xOffset, 0,
+                                   sValuePtr->borderWidth, dlPtr->height, 0, sValuePtr->relief);
+            }
+        }
+        leftX = rightX;
     }
 
     /*
@@ -1903,80 +1834,77 @@ DisplayLineBackground(TkText * textPtr, register DLine * dlPtr, DLine * prevPtr,
      */
 
     chunkPtr = dlPtr->chunkPtr;
-    leftX = 0;				/* See Note A above. */
+    leftX = 0; /* See Note A above. */
     leftXIn = 1;
     rightX = chunkPtr->x + chunkPtr->width;
     if ((chunkPtr->nextPtr == NULL) && (rightX < maxX)) {
-	rightX = maxX;
+        rightX = maxX;
     }
     chunkPtr2 = NULL;
     if (prevPtr != NULL && prevPtr->chunkPtr != NULL) {
-	/*
+        /*
 	 * Find the chunk in the previous line that covers leftX.
 	 */
 
-	nextPtr2 = prevPtr->chunkPtr;
-	rightX2 = 0;			/* See Note A above. */
-	while (rightX2 <= leftX) {
-	    chunkPtr2 = nextPtr2;
-	    if (chunkPtr2 == NULL) {
-		break;
-	    }
-	    nextPtr2 = chunkPtr2->nextPtr;
-	    rightX2 = chunkPtr2->x + chunkPtr2->width;
-	    if (nextPtr2 == NULL) {
-		rightX2 = INT_MAX;
-	    }
-	}
+        nextPtr2 = prevPtr->chunkPtr;
+        rightX2 = 0; /* See Note A above. */
+        while (rightX2 <= leftX) {
+            chunkPtr2 = nextPtr2;
+            if (chunkPtr2 == NULL) {
+                break;
+            }
+            nextPtr2 = chunkPtr2->nextPtr;
+            rightX2 = chunkPtr2->x + chunkPtr2->width;
+            if (nextPtr2 == NULL) {
+                rightX2 = INT_MAX;
+            }
+        }
     } else {
-	nextPtr2 = NULL;
-	rightX2 = INT_MAX;
+        nextPtr2 = NULL;
+        rightX2 = INT_MAX;
     }
 
     while (leftX < maxX) {
-	matchLeft = (chunkPtr2 != NULL)
-		&& SAME_BACKGROUND(chunkPtr2->stylePtr, chunkPtr->stylePtr);
-	sValuePtr = chunkPtr->stylePtr->sValuePtr;
-	if (rightX <= rightX2) {
-	    /*
+        matchLeft = (chunkPtr2 != NULL) && SAME_BACKGROUND(chunkPtr2->stylePtr, chunkPtr->stylePtr);
+        sValuePtr = chunkPtr->stylePtr->sValuePtr;
+        if (rightX <= rightX2) {
+            /*
 	     * The chunk in our line is about to end.  If its style
 	     * changes then draw the bevel for the current style.
 	     */
 
-	    if ((chunkPtr->nextPtr == NULL)
-		    || !SAME_BACKGROUND(chunkPtr->stylePtr,
-		    chunkPtr->nextPtr->stylePtr)) {
-		if (!matchLeft && (sValuePtr->relief != TK_RELIEF_FLAT)) {
-		    Tk_3DHorizontalBevel(textPtr->tkwin, pixmap,
-			    sValuePtr->border, leftX + xOffset, 0,
-			    rightX - leftX, sValuePtr->borderWidth, leftXIn,
-			    1, 1, sValuePtr->relief);
-		}
-		leftX = rightX;
-		leftXIn = 1;
+            if ((chunkPtr->nextPtr == NULL) ||
+                !SAME_BACKGROUND(chunkPtr->stylePtr, chunkPtr->nextPtr->stylePtr)) {
+                if (!matchLeft && (sValuePtr->relief != TK_RELIEF_FLAT)) {
+                    Tk_3DHorizontalBevel(textPtr->tkwin, pixmap, sValuePtr->border, leftX + xOffset,
+                                         0, rightX - leftX, sValuePtr->borderWidth, leftXIn, 1, 1,
+                                         sValuePtr->relief);
+                }
+                leftX = rightX;
+                leftXIn = 1;
 
-		/*
+                /*
 		 * If the chunk in the line above is also ending at
 		 * the same point then advance to the next chunk in
 		 * that line.
 		 */
 
-		if ((rightX == rightX2) && (chunkPtr2 != NULL)) {
-		    goto nextChunk2;
-		}
-	    }
-	    chunkPtr = chunkPtr->nextPtr;
-	    if (chunkPtr == NULL) {
-		break;
-	    }
-	    rightX = chunkPtr->x + chunkPtr->width;
-	    if ((chunkPtr->nextPtr == NULL) && (rightX < maxX)) {
-		rightX = maxX;
-	    }
-	    continue;
-	}
+                if ((rightX == rightX2) && (chunkPtr2 != NULL)) {
+                    goto nextChunk2;
+                }
+            }
+            chunkPtr = chunkPtr->nextPtr;
+            if (chunkPtr == NULL) {
+                break;
+            }
+            rightX = chunkPtr->x + chunkPtr->width;
+            if ((chunkPtr->nextPtr == NULL) && (rightX < maxX)) {
+                rightX = maxX;
+            }
+            continue;
+        }
 
-	/*
+        /*
 	 * The chunk in the line above is ending at an x-position where
 	 * there is no change in the style of the current line.  If the
 	 * style above matches the current line on one side of the change
@@ -1984,39 +1912,36 @@ DisplayLineBackground(TkText * textPtr, register DLine * dlPtr, DLine * prevPtr,
 	 * bevel.
 	 */
 
-	matchRight = (nextPtr2 != NULL)
-		&& SAME_BACKGROUND(nextPtr2->stylePtr, chunkPtr->stylePtr);
-	if (matchLeft && !matchRight) {
-	    if (sValuePtr->relief != TK_RELIEF_FLAT) {
-		Tk_3DVerticalBevel(textPtr->tkwin, pixmap, sValuePtr->border,
-			rightX2 - sValuePtr->borderWidth + xOffset, 0,
-			sValuePtr->borderWidth, sValuePtr->borderWidth, 0,
-			sValuePtr->relief);
-	    }
-	    leftX = rightX2 - sValuePtr->borderWidth;
-	    leftXIn = 0;
-	} else if (!matchLeft && matchRight
-		&& (sValuePtr->relief != TK_RELIEF_FLAT)) {
-	    Tk_3DVerticalBevel(textPtr->tkwin, pixmap, sValuePtr->border,
-		    rightX2 + xOffset, 0, sValuePtr->borderWidth,
-		    sValuePtr->borderWidth, 1, sValuePtr->relief);
-	    Tk_3DHorizontalBevel(textPtr->tkwin, pixmap, sValuePtr->border,
-		    leftX + xOffset, 0, rightX2 + sValuePtr->borderWidth -leftX,
-		    sValuePtr->borderWidth, leftXIn, 0, 1,
-		    sValuePtr->relief);
-	}
+        matchRight = (nextPtr2 != NULL) && SAME_BACKGROUND(nextPtr2->stylePtr, chunkPtr->stylePtr);
+        if (matchLeft && !matchRight) {
+            if (sValuePtr->relief != TK_RELIEF_FLAT) {
+                Tk_3DVerticalBevel(textPtr->tkwin, pixmap, sValuePtr->border,
+                                   rightX2 - sValuePtr->borderWidth + xOffset, 0,
+                                   sValuePtr->borderWidth, sValuePtr->borderWidth, 0,
+                                   sValuePtr->relief);
+            }
+            leftX = rightX2 - sValuePtr->borderWidth;
+            leftXIn = 0;
+        } else if (!matchLeft && matchRight && (sValuePtr->relief != TK_RELIEF_FLAT)) {
+            Tk_3DVerticalBevel(textPtr->tkwin, pixmap, sValuePtr->border, rightX2 + xOffset, 0,
+                               sValuePtr->borderWidth, sValuePtr->borderWidth, 1,
+                               sValuePtr->relief);
+            Tk_3DHorizontalBevel(textPtr->tkwin, pixmap, sValuePtr->border, leftX + xOffset, 0,
+                                 rightX2 + sValuePtr->borderWidth - leftX, sValuePtr->borderWidth,
+                                 leftXIn, 0, 1, sValuePtr->relief);
+        }
 
-	nextChunk2:
-	chunkPtr2 = nextPtr2;
-	if (chunkPtr2 == NULL) {
-	    rightX2 = INT_MAX;
-	} else {
-	    nextPtr2 = chunkPtr2->nextPtr;
-	    rightX2 = chunkPtr2->x + chunkPtr2->width;
-	    if (nextPtr2 == NULL) {
-		rightX2 = INT_MAX;
-	    }
-	}
+    nextChunk2:
+        chunkPtr2 = nextPtr2;
+        if (chunkPtr2 == NULL) {
+            rightX2 = INT_MAX;
+        } else {
+            nextPtr2 = chunkPtr2->nextPtr;
+            rightX2 = chunkPtr2->x + chunkPtr2->width;
+            if (nextPtr2 == NULL) {
+                rightX2 = INT_MAX;
+            }
+        }
     }
     /*
      * Pass 3: draw the horizontal bevels along the bottom of the line.
@@ -2024,103 +1949,95 @@ DisplayLineBackground(TkText * textPtr, register DLine * dlPtr, DLine * prevPtr,
      */
 
     chunkPtr = dlPtr->chunkPtr;
-    leftX = 0;				/* See Note A above. */
+    leftX = 0; /* See Note A above. */
     leftXIn = 0;
     rightX = chunkPtr->x + chunkPtr->width;
     if ((chunkPtr->nextPtr == NULL) && (rightX < maxX)) {
-	rightX = maxX;
+        rightX = maxX;
     }
     chunkPtr2 = NULL;
     if (dlPtr->nextPtr != NULL && dlPtr->nextPtr->chunkPtr != NULL) {
-	/*
+        /*
 	 * Find the chunk in the previous line that covers leftX.
 	 */
 
-	nextPtr2 = dlPtr->nextPtr->chunkPtr;
-	rightX2 = 0;			/* See Note A above. */
-	while (rightX2 <= leftX) {
-	    chunkPtr2 = nextPtr2;
-	    if (chunkPtr2 == NULL) {
-		break;
-	    }
-	    nextPtr2 = chunkPtr2->nextPtr;
-	    rightX2 = chunkPtr2->x + chunkPtr2->width;
-	    if (nextPtr2 == NULL) {
-		rightX2 = INT_MAX;
-	    }
-	}
+        nextPtr2 = dlPtr->nextPtr->chunkPtr;
+        rightX2 = 0; /* See Note A above. */
+        while (rightX2 <= leftX) {
+            chunkPtr2 = nextPtr2;
+            if (chunkPtr2 == NULL) {
+                break;
+            }
+            nextPtr2 = chunkPtr2->nextPtr;
+            rightX2 = chunkPtr2->x + chunkPtr2->width;
+            if (nextPtr2 == NULL) {
+                rightX2 = INT_MAX;
+            }
+        }
     } else {
-	nextPtr2 = NULL;
-	rightX2 = INT_MAX;
+        nextPtr2 = NULL;
+        rightX2 = INT_MAX;
     }
 
     while (leftX < maxX) {
-	matchLeft = (chunkPtr2 != NULL)
-		&& SAME_BACKGROUND(chunkPtr2->stylePtr, chunkPtr->stylePtr);
-	sValuePtr = chunkPtr->stylePtr->sValuePtr;
-	if (rightX <= rightX2) {
-	    if ((chunkPtr->nextPtr == NULL)
-		    || !SAME_BACKGROUND(chunkPtr->stylePtr,
-		    chunkPtr->nextPtr->stylePtr)) {
-		if (!matchLeft && (sValuePtr->relief != TK_RELIEF_FLAT)) {
-		    Tk_3DHorizontalBevel(textPtr->tkwin, pixmap,
-			    sValuePtr->border, leftX + xOffset,
-			    dlPtr->height - sValuePtr->borderWidth,
-			    rightX - leftX, sValuePtr->borderWidth, leftXIn,
-			    0, 0, sValuePtr->relief);
-		}
-		leftX = rightX;
-		leftXIn = 0;
-		if ((rightX == rightX2) && (chunkPtr2 != NULL)) {
-		    goto nextChunk2b;
-		}
-	    }
-	    chunkPtr = chunkPtr->nextPtr;
-	    if (chunkPtr == NULL) {
-		break;
-	    }
-	    rightX = chunkPtr->x + chunkPtr->width;
-	    if ((chunkPtr->nextPtr == NULL) && (rightX < maxX)) {
-		rightX = maxX;
-	    }
-	    continue;
-	}
+        matchLeft = (chunkPtr2 != NULL) && SAME_BACKGROUND(chunkPtr2->stylePtr, chunkPtr->stylePtr);
+        sValuePtr = chunkPtr->stylePtr->sValuePtr;
+        if (rightX <= rightX2) {
+            if ((chunkPtr->nextPtr == NULL) ||
+                !SAME_BACKGROUND(chunkPtr->stylePtr, chunkPtr->nextPtr->stylePtr)) {
+                if (!matchLeft && (sValuePtr->relief != TK_RELIEF_FLAT)) {
+                    Tk_3DHorizontalBevel(textPtr->tkwin, pixmap, sValuePtr->border, leftX + xOffset,
+                                         dlPtr->height - sValuePtr->borderWidth, rightX - leftX,
+                                         sValuePtr->borderWidth, leftXIn, 0, 0, sValuePtr->relief);
+                }
+                leftX = rightX;
+                leftXIn = 0;
+                if ((rightX == rightX2) && (chunkPtr2 != NULL)) {
+                    goto nextChunk2b;
+                }
+            }
+            chunkPtr = chunkPtr->nextPtr;
+            if (chunkPtr == NULL) {
+                break;
+            }
+            rightX = chunkPtr->x + chunkPtr->width;
+            if ((chunkPtr->nextPtr == NULL) && (rightX < maxX)) {
+                rightX = maxX;
+            }
+            continue;
+        }
 
-	matchRight = (nextPtr2 != NULL)
-		&& SAME_BACKGROUND(nextPtr2->stylePtr, chunkPtr->stylePtr);
-	if (matchLeft && !matchRight) {
-	    if (sValuePtr->relief != TK_RELIEF_FLAT) {
-		Tk_3DVerticalBevel(textPtr->tkwin, pixmap, sValuePtr->border,
-			rightX2 - sValuePtr->borderWidth + xOffset,
-			dlPtr->height - sValuePtr->borderWidth,
-			sValuePtr->borderWidth, sValuePtr->borderWidth, 0,
-			sValuePtr->relief);
-	    }
-	    leftX = rightX2 - sValuePtr->borderWidth;
-	    leftXIn = 1;
-	} else if (!matchLeft && matchRight
-		&& (sValuePtr->relief != TK_RELIEF_FLAT)) {
-	    Tk_3DVerticalBevel(textPtr->tkwin, pixmap, sValuePtr->border,
-		    rightX2 + xOffset, dlPtr->height - sValuePtr->borderWidth,
-		    sValuePtr->borderWidth, sValuePtr->borderWidth,
-		    1, sValuePtr->relief);
-	    Tk_3DHorizontalBevel(textPtr->tkwin, pixmap, sValuePtr->border,
-		    leftX + xOffset, dlPtr->height - sValuePtr->borderWidth,
-		    rightX2 + sValuePtr->borderWidth - leftX,
-		    sValuePtr->borderWidth, leftXIn, 1, 0, sValuePtr->relief);
-	}
+        matchRight = (nextPtr2 != NULL) && SAME_BACKGROUND(nextPtr2->stylePtr, chunkPtr->stylePtr);
+        if (matchLeft && !matchRight) {
+            if (sValuePtr->relief != TK_RELIEF_FLAT) {
+                Tk_3DVerticalBevel(textPtr->tkwin, pixmap, sValuePtr->border,
+                                   rightX2 - sValuePtr->borderWidth + xOffset,
+                                   dlPtr->height - sValuePtr->borderWidth, sValuePtr->borderWidth,
+                                   sValuePtr->borderWidth, 0, sValuePtr->relief);
+            }
+            leftX = rightX2 - sValuePtr->borderWidth;
+            leftXIn = 1;
+        } else if (!matchLeft && matchRight && (sValuePtr->relief != TK_RELIEF_FLAT)) {
+            Tk_3DVerticalBevel(textPtr->tkwin, pixmap, sValuePtr->border, rightX2 + xOffset,
+                               dlPtr->height - sValuePtr->borderWidth, sValuePtr->borderWidth,
+                               sValuePtr->borderWidth, 1, sValuePtr->relief);
+            Tk_3DHorizontalBevel(textPtr->tkwin, pixmap, sValuePtr->border, leftX + xOffset,
+                                 dlPtr->height - sValuePtr->borderWidth,
+                                 rightX2 + sValuePtr->borderWidth - leftX, sValuePtr->borderWidth,
+                                 leftXIn, 1, 0, sValuePtr->relief);
+        }
 
-	nextChunk2b:
-	chunkPtr2 = nextPtr2;
-	if (chunkPtr2 == NULL) {
-	    rightX2 = INT_MAX;
-	} else {
-	    nextPtr2 = chunkPtr2->nextPtr;
-	    rightX2 = chunkPtr2->x + chunkPtr2->width;
-	    if (nextPtr2 == NULL) {
-		rightX2 = INT_MAX;
-	    }
-	}
+    nextChunk2b:
+        chunkPtr2 = nextPtr2;
+        if (chunkPtr2 == NULL) {
+            rightX2 = INT_MAX;
+        } else {
+            nextPtr2 = chunkPtr2->nextPtr;
+            rightX2 = chunkPtr2->x + chunkPtr2->width;
+            if (nextPtr2 == NULL) {
+                rightX2 = INT_MAX;
+            }
+        }
     }
 }
 
@@ -2142,31 +2059,29 @@ DisplayLineBackground(TkText * textPtr, register DLine * dlPtr, DLine * prevPtr,
  *----------------------------------------------------------------------
  */
 
-static void
-DisplayText(ClientData clientData)
+static void DisplayText(ClientData clientData)
 {
-    register TkText *textPtr = (TkText *) clientData;
+    register TkText *textPtr = (TkText *)clientData;
     TextDInfo *dInfoPtr = textPtr->dInfoPtr;
     Tk_Window tkwin;
     register DLine *dlPtr;
     DLine *prevPtr;
     Pixmap pixmap;
     int maxHeight, borders;
-    int bottomY = 0;		/* Initialization needed only to stop
+    int bottomY = 0; /* Initialization needed only to stop
 				 * compiler warnings. */
     Tcl_Interp *interp;
 
     if (textPtr->tkwin == NULL) {
-
-	/*
+        /*
 	 * The widget has been deleted.  Don't do anything.
 	 */
 
-	return;
+        return;
     }
 
     interp = textPtr->interp;
-    Tcl_Preserve((ClientData) interp);
+    Tcl_Preserve((ClientData)interp);
 
     if (tkTextDebug) {
 #if 0
@@ -2176,19 +2091,18 @@ DisplayText(ClientData clientData)
     }
 
     if (textPtr->tkwin == NULL) {
-
-	/*
+        /*
 	 * The widget has been deleted.  Don't do anything.
 	 */
 
         goto end;
     }
 
-    if (!Tk_IsMapped(textPtr->tkwin) || (dInfoPtr->maxX <= dInfoPtr->x)
-	    || (dInfoPtr->maxY <= dInfoPtr->y)) {
-	UpdateDisplayInfo(textPtr);
-	dInfoPtr->flags &= ~REDRAW_PENDING;
-	goto doScrollbars;
+    if (!Tk_IsMapped(textPtr->tkwin) || (dInfoPtr->maxX <= dInfoPtr->x) ||
+        (dInfoPtr->maxY <= dInfoPtr->y)) {
+        UpdateDisplayInfo(textPtr);
+        dInfoPtr->flags &= ~REDRAW_PENDING;
+        goto doScrollbars;
     }
     numRedisplays++;
     if (tkTextDebug) {
@@ -2199,12 +2113,11 @@ DisplayText(ClientData clientData)
     }
 
     if (textPtr->tkwin == NULL) {
-
-	/*
+        /*
 	 * The widget has been deleted.  Don't do anything.
 	 */
 
-	goto end;
+        goto end;
     }
 
     /*
@@ -2216,14 +2129,14 @@ DisplayText(ClientData clientData)
      */
 
     while (dInfoPtr->flags & REPICK_NEEDED) {
-	Tcl_Preserve((ClientData) textPtr);
-	dInfoPtr->flags &= ~REPICK_NEEDED;
-	TkTextPickCurrent(textPtr, &textPtr->pickEvent);
-	tkwin = textPtr->tkwin;
-	Tcl_Release((ClientData) textPtr);
-	if (tkwin == NULL) {
-	    goto end;
-	}
+        Tcl_Preserve((ClientData)textPtr);
+        dInfoPtr->flags &= ~REPICK_NEEDED;
+        TkTextPickCurrent(textPtr, &textPtr->pickEvent);
+        tkwin = textPtr->tkwin;
+        Tcl_Release((ClientData)textPtr);
+        if (tkwin == NULL) {
+            goto end;
+        }
     }
 
     /*
@@ -2239,86 +2152,81 @@ DisplayText(ClientData clientData)
      */
 
     for (dlPtr = dInfoPtr->dLinePtr; dlPtr != NULL; dlPtr = dlPtr->nextPtr) {
-	register DLine *dlPtr2;
-	int offset, height, y, oldY;
-	TkRegion damageRgn;
+        register DLine *dlPtr2;
+        int offset, height, y, oldY;
+        TkRegion damageRgn;
 
-	if ((dlPtr->oldY == -1) || (dlPtr->y == dlPtr->oldY)
-		|| ((dlPtr->oldY + dlPtr->height) > dInfoPtr->maxY)) {
-	    continue;
-	}
+        if ((dlPtr->oldY == -1) || (dlPtr->y == dlPtr->oldY) ||
+            ((dlPtr->oldY + dlPtr->height) > dInfoPtr->maxY)) {
+            continue;
+        }
 
-	/*
+        /*
 	 * This line is already drawn somewhere in the window so it only
 	 * needs to be copied to its new location.  See if there's a group
 	 * of lines that can all be copied together.
 	 */
 
-	offset = dlPtr->y - dlPtr->oldY;
-	height = dlPtr->height;
-	y = dlPtr->y;
-	for (dlPtr2 = dlPtr->nextPtr; dlPtr2 != NULL;
-		dlPtr2 = dlPtr2->nextPtr) {
-	    if ((dlPtr2->oldY == -1)
-		    || ((dlPtr2->oldY + offset) != dlPtr2->y)
-		    || ((dlPtr2->oldY + dlPtr2->height) > dInfoPtr->maxY)) {
-		break;
-	    }
-	    height += dlPtr2->height;
-	}
+        offset = dlPtr->y - dlPtr->oldY;
+        height = dlPtr->height;
+        y = dlPtr->y;
+        for (dlPtr2 = dlPtr->nextPtr; dlPtr2 != NULL; dlPtr2 = dlPtr2->nextPtr) {
+            if ((dlPtr2->oldY == -1) || ((dlPtr2->oldY + offset) != dlPtr2->y) ||
+                ((dlPtr2->oldY + dlPtr2->height) > dInfoPtr->maxY)) {
+                break;
+            }
+            height += dlPtr2->height;
+        }
 
-	/*
+        /*
 	 * Reduce the height of the area being copied if necessary to
 	 * avoid overwriting the border area.
 	 */
 
-	if ((y + height) > dInfoPtr->maxY) {
-	    height = dInfoPtr->maxY -y;
-	}
-	oldY = dlPtr->oldY;
+        if ((y + height) > dInfoPtr->maxY) {
+            height = dInfoPtr->maxY - y;
+        }
+        oldY = dlPtr->oldY;
 
-	/*
+        /*
 	 * Update the lines we are going to scroll to show that they
 	 * have been copied.
 	 */
 
-	while (1) {
-	    dlPtr->oldY = dlPtr->y;
-	    if (dlPtr->nextPtr == dlPtr2) {
-		break;
-	    }
-	    dlPtr = dlPtr->nextPtr;
-	}
+        while (1) {
+            dlPtr->oldY = dlPtr->y;
+            if (dlPtr->nextPtr == dlPtr2) {
+                break;
+            }
+            dlPtr = dlPtr->nextPtr;
+        }
 
-	/*
+        /*
 	 * Scan through the lines following the copied ones to see if
 	 * we are going to overwrite them with the copy operation.
 	 * If so, mark them for redisplay.
 	 */
 
-	for ( ; dlPtr2 != NULL; dlPtr2 = dlPtr2->nextPtr) {
-	    if ((dlPtr2->oldY != -1)
-		    && ((dlPtr2->oldY + dlPtr2->height) > y)
-		    && (dlPtr2->oldY < (y + height))) {
-		dlPtr2->oldY = -1;
-	    }
-	}
+        for (; dlPtr2 != NULL; dlPtr2 = dlPtr2->nextPtr) {
+            if ((dlPtr2->oldY != -1) && ((dlPtr2->oldY + dlPtr2->height) > y) &&
+                (dlPtr2->oldY < (y + height))) {
+                dlPtr2->oldY = -1;
+            }
+        }
 
-	/*
+        /*
 	 * Now scroll the lines.  This may generate damage which we
 	 * handle by calling TextInvalidateRegion to mark the display
 	 * blocks as stale.
 	 */
 
-	damageRgn = TkCreateRegion();
-	if (TkScrollWindow(textPtr->tkwin, dInfoPtr->scrollGC,
-		dInfoPtr->x, oldY,
-		(dInfoPtr->maxX - dInfoPtr->x), height,
-		0, y - oldY, damageRgn)) {
-	    TextInvalidateRegion(textPtr, damageRgn);
-	}
-	numCopies++;
-	TkDestroyRegion(damageRgn);
+        damageRgn = TkCreateRegion();
+        if (TkScrollWindow(textPtr->tkwin, dInfoPtr->scrollGC, dInfoPtr->x, oldY,
+                           (dInfoPtr->maxX - dInfoPtr->x), height, 0, y - oldY, damageRgn)) {
+            TextInvalidateRegion(textPtr, damageRgn);
+        }
+        numCopies++;
+        TkDestroyRegion(damageRgn);
     }
 
     /*
@@ -2339,69 +2247,61 @@ DisplayText(ClientData clientData)
      */
 
     if (dInfoPtr->flags & REDRAW_BORDERS) {
-	if (tkTextDebug) {
+        if (tkTextDebug) {
 #if 0
 	    Tcl_SetVar2(interp, "tk_textRedraw", (char *) NULL, "borders",
 		    TCL_GLOBAL_ONLY|TCL_APPEND_VALUE|TCL_LIST_ELEMENT);
 #endif
-	}
+        }
 
         if (textPtr->tkwin == NULL) {
-
-	    /*
+            /*
              * The widget has been deleted.  Don't do anything.
              */
 
             goto end;
         }
 
-	Tk_Draw3DRectangle(textPtr->tkwin, Tk_WindowId(textPtr->tkwin),
-		textPtr->border, textPtr->highlightWidth,
-		textPtr->highlightWidth,
-		Tk_Width(textPtr->tkwin) - 2*textPtr->highlightWidth,
-		Tk_Height(textPtr->tkwin) - 2*textPtr->highlightWidth,
-		textPtr->borderWidth, textPtr->relief);
-	if (textPtr->highlightWidth != 0) {
-	    GC fgGC, bgGC;
+        Tk_Draw3DRectangle(textPtr->tkwin, Tk_WindowId(textPtr->tkwin), textPtr->border,
+                           textPtr->highlightWidth, textPtr->highlightWidth,
+                           Tk_Width(textPtr->tkwin) - 2 * textPtr->highlightWidth,
+                           Tk_Height(textPtr->tkwin) - 2 * textPtr->highlightWidth,
+                           textPtr->borderWidth, textPtr->relief);
+        if (textPtr->highlightWidth != 0) {
+            GC fgGC, bgGC;
 
-	    bgGC = Tk_GCForColor(textPtr->highlightBgColorPtr,
-			Tk_WindowId(textPtr->tkwin));
-	    if (textPtr->flags & GOT_FOCUS) {
-		fgGC = Tk_GCForColor(textPtr->highlightColorPtr,
-			Tk_WindowId(textPtr->tkwin));
-	        TkpDrawHighlightBorder(textPtr->tkwin, fgGC, bgGC,
-		        textPtr->highlightWidth, Tk_WindowId(textPtr->tkwin));
-	    } else {
-	        TkpDrawHighlightBorder(textPtr->tkwin, bgGC, bgGC,
-		        textPtr->highlightWidth, Tk_WindowId(textPtr->tkwin));
-	    }
-	}
-	borders = textPtr->borderWidth + textPtr->highlightWidth;
-	if (textPtr->padY > 0) {
-	    Tk_Fill3DRectangle(textPtr->tkwin, Tk_WindowId(textPtr->tkwin),
-		    textPtr->border, borders, borders,
-		    Tk_Width(textPtr->tkwin) - 2*borders, textPtr->padY,
-		    0, TK_RELIEF_FLAT);
-	    Tk_Fill3DRectangle(textPtr->tkwin, Tk_WindowId(textPtr->tkwin),
-		    textPtr->border, borders,
-		    Tk_Height(textPtr->tkwin) - borders - textPtr->padY,
-		    Tk_Width(textPtr->tkwin) - 2*borders,
-		    textPtr->padY, 0, TK_RELIEF_FLAT);
-	}
-	if (textPtr->padX > 0) {
-	    Tk_Fill3DRectangle(textPtr->tkwin, Tk_WindowId(textPtr->tkwin),
-		    textPtr->border, borders, borders + textPtr->padY,
-		    textPtr->padX,
-		    Tk_Height(textPtr->tkwin) - 2*borders -2*textPtr->padY,
-		    0, TK_RELIEF_FLAT);
-	    Tk_Fill3DRectangle(textPtr->tkwin, Tk_WindowId(textPtr->tkwin),
-		    textPtr->border,
-		    Tk_Width(textPtr->tkwin) - borders - textPtr->padX,
-		    borders + textPtr->padY, textPtr->padX,
-		    Tk_Height(textPtr->tkwin) - 2*borders -2*textPtr->padY,
-		    0, TK_RELIEF_FLAT);
-	}
-	dInfoPtr->flags &= ~REDRAW_BORDERS;
+            bgGC = Tk_GCForColor(textPtr->highlightBgColorPtr, Tk_WindowId(textPtr->tkwin));
+            if (textPtr->flags & GOT_FOCUS) {
+                fgGC = Tk_GCForColor(textPtr->highlightColorPtr, Tk_WindowId(textPtr->tkwin));
+                TkpDrawHighlightBorder(textPtr->tkwin, fgGC, bgGC, textPtr->highlightWidth,
+                                       Tk_WindowId(textPtr->tkwin));
+            } else {
+                TkpDrawHighlightBorder(textPtr->tkwin, bgGC, bgGC, textPtr->highlightWidth,
+                                       Tk_WindowId(textPtr->tkwin));
+            }
+        }
+        borders = textPtr->borderWidth + textPtr->highlightWidth;
+        if (textPtr->padY > 0) {
+            Tk_Fill3DRectangle(textPtr->tkwin, Tk_WindowId(textPtr->tkwin), textPtr->border,
+                               borders, borders, Tk_Width(textPtr->tkwin) - 2 * borders,
+                               textPtr->padY, 0, TK_RELIEF_FLAT);
+            Tk_Fill3DRectangle(textPtr->tkwin, Tk_WindowId(textPtr->tkwin), textPtr->border,
+                               borders, Tk_Height(textPtr->tkwin) - borders - textPtr->padY,
+                               Tk_Width(textPtr->tkwin) - 2 * borders, textPtr->padY, 0,
+                               TK_RELIEF_FLAT);
+        }
+        if (textPtr->padX > 0) {
+            Tk_Fill3DRectangle(textPtr->tkwin, Tk_WindowId(textPtr->tkwin), textPtr->border,
+                               borders, borders + textPtr->padY, textPtr->padX,
+                               Tk_Height(textPtr->tkwin) - 2 * borders - 2 * textPtr->padY, 0,
+                               TK_RELIEF_FLAT);
+            Tk_Fill3DRectangle(textPtr->tkwin, Tk_WindowId(textPtr->tkwin), textPtr->border,
+                               Tk_Width(textPtr->tkwin) - borders - textPtr->padX,
+                               borders + textPtr->padY, textPtr->padX,
+                               Tk_Height(textPtr->tkwin) - 2 * borders - 2 * textPtr->padY, 0,
+                               TK_RELIEF_FLAT);
+        }
+        dInfoPtr->flags &= ~REDRAW_BORDERS;
     }
 
     /*
@@ -2412,45 +2312,44 @@ DisplayText(ClientData clientData)
      */
 
     maxHeight = -1;
-    for (dlPtr = dInfoPtr->dLinePtr; dlPtr != NULL;
-	    dlPtr = dlPtr->nextPtr) {
-	if ((dlPtr->height > maxHeight) && (dlPtr->oldY != dlPtr->y)) {
-	    maxHeight = dlPtr->height;
-	}
-	bottomY = dlPtr->y + dlPtr->height;
+    for (dlPtr = dInfoPtr->dLinePtr; dlPtr != NULL; dlPtr = dlPtr->nextPtr) {
+        if ((dlPtr->height > maxHeight) && (dlPtr->oldY != dlPtr->y)) {
+            maxHeight = dlPtr->height;
+        }
+        bottomY = dlPtr->y + dlPtr->height;
     }
     if (maxHeight > dInfoPtr->maxY) {
-	maxHeight = dInfoPtr->maxY;
+        maxHeight = dInfoPtr->maxY;
     }
     if (maxHeight > 0) {
-	pixmap = Tk_GetPixmap(Tk_Display(textPtr->tkwin),
-		Tk_WindowId(textPtr->tkwin), Tk_Width(textPtr->tkwin),
-		maxHeight, Tk_Depth(textPtr->tkwin));
-	for (prevPtr = NULL, dlPtr = textPtr->dInfoPtr->dLinePtr;
-		(dlPtr != NULL) && (dlPtr->y < dInfoPtr->maxY);
-		prevPtr = dlPtr, dlPtr = dlPtr->nextPtr) {
-	    if (dlPtr->chunkPtr == NULL) continue;
-	    if (dlPtr->oldY != dlPtr->y) {
-		if (tkTextDebug) {
-		    char string[TK_POS_CHARS];
-		    TkTextPrintIndex(&dlPtr->index, string);
+        pixmap = Tk_GetPixmap(Tk_Display(textPtr->tkwin), Tk_WindowId(textPtr->tkwin),
+                              Tk_Width(textPtr->tkwin), maxHeight, Tk_Depth(textPtr->tkwin));
+        for (prevPtr = NULL, dlPtr = textPtr->dInfoPtr->dLinePtr;
+             (dlPtr != NULL) && (dlPtr->y < dInfoPtr->maxY);
+             prevPtr = dlPtr, dlPtr = dlPtr->nextPtr) {
+            if (dlPtr->chunkPtr == NULL)
+                continue;
+            if (dlPtr->oldY != dlPtr->y) {
+                if (tkTextDebug) {
+                    char string[TK_POS_CHARS];
+                    TkTextPrintIndex(&dlPtr->index, string);
 #if 0
 		    Tcl_SetVar2(textPtr->interp, "tk_textRedraw",
 			    (char *) NULL, string,
 			    TCL_GLOBAL_ONLY|TCL_APPEND_VALUE|TCL_LIST_ELEMENT);
 #endif
-		}
-		DisplayDLine(textPtr, dlPtr, prevPtr, pixmap);
-		if (dInfoPtr->dLinesInvalidated) {
-		    Tk_FreePixmap(Tk_Display(textPtr->tkwin), pixmap);
-		    return;
-		}
-		dlPtr->oldY = dlPtr->y;
-		dlPtr->flags &= ~NEW_LAYOUT;
-	    }
-	    /*prevPtr = dlPtr;*/
-	}
-	Tk_FreePixmap(Tk_Display(textPtr->tkwin), pixmap);
+                }
+                DisplayDLine(textPtr, dlPtr, prevPtr, pixmap);
+                if (dInfoPtr->dLinesInvalidated) {
+                    Tk_FreePixmap(Tk_Display(textPtr->tkwin), pixmap);
+                    return;
+                }
+                dlPtr->oldY = dlPtr->y;
+                dlPtr->flags &= ~NEW_LAYOUT;
+            }
+            /*prevPtr = dlPtr;*/
+        }
+        Tk_FreePixmap(Tk_Display(textPtr->tkwin), pixmap);
     }
 
     /*
@@ -2461,34 +2360,33 @@ DisplayText(ClientData clientData)
      */
 
     if (dInfoPtr->topOfEof > dInfoPtr->maxY) {
-	dInfoPtr->topOfEof = dInfoPtr->maxY;
+        dInfoPtr->topOfEof = dInfoPtr->maxY;
     }
     if (bottomY < dInfoPtr->topOfEof) {
-	if (tkTextDebug) {
+        if (tkTextDebug) {
 #if 0
 	    Tcl_SetVar2(textPtr->interp, "tk_textRedraw",
 		    (char *) NULL, "eof",
 		    TCL_GLOBAL_ONLY|TCL_APPEND_VALUE|TCL_LIST_ELEMENT);
 #endif
-	}
+        }
 
         if (textPtr->tkwin == NULL) {
-
-	    /*
+            /*
              * The widget has been deleted.  Don't do anything.
              */
 
             goto end;
         }
 
-	Tk_Fill3DRectangle(textPtr->tkwin, Tk_WindowId(textPtr->tkwin),
-		textPtr->border, dInfoPtr->x - textPtr->padX, bottomY,
-		dInfoPtr->maxX - (dInfoPtr->x - textPtr->padX),
-		dInfoPtr->topOfEof-bottomY, 0, TK_RELIEF_FLAT);
+        Tk_Fill3DRectangle(textPtr->tkwin, Tk_WindowId(textPtr->tkwin), textPtr->border,
+                           dInfoPtr->x - textPtr->padX, bottomY,
+                           dInfoPtr->maxX - (dInfoPtr->x - textPtr->padX),
+                           dInfoPtr->topOfEof - bottomY, 0, TK_RELIEF_FLAT);
     }
     dInfoPtr->topOfEof = bottomY;
 
-    doScrollbars:
+doScrollbars:
 
     /*
      * Update the vertical scrollbar, if there is one.  Note:  it's
@@ -2497,31 +2395,30 @@ DisplayText(ClientData clientData)
      */
 
     if (textPtr->flags & UPDATE_SCROLLBARS) {
-	textPtr->flags &= ~UPDATE_SCROLLBARS;
-	if (textPtr->yScrollCmd != NULL) {
-	    GetYView(textPtr->interp, textPtr, 1);
-	}
+        textPtr->flags &= ~UPDATE_SCROLLBARS;
+        if (textPtr->yScrollCmd != NULL) {
+            GetYView(textPtr->interp, textPtr, 1);
+        }
 
         if (textPtr->tkwin == NULL) {
-
-	    /*
+            /*
              * The widget has been deleted.  Don't do anything.
              */
 
             goto end;
         }
 
-	/*
+        /*
 	 * Update the horizontal scrollbar, if any.
 	 */
 
-	if (textPtr->xScrollCmd != NULL) {
-	    GetXView(textPtr->interp, textPtr, 1);
-	}
+        if (textPtr->xScrollCmd != NULL) {
+            GetXView(textPtr->interp, textPtr, 1);
+        }
     }
 
 end:
-    Tcl_Release((ClientData) interp);
+    Tcl_Release((ClientData)interp);
 }
 
 /*
@@ -2542,16 +2439,15 @@ end:
  *----------------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-void
-TkTextEventuallyRepick(TkText * textPtr)
+/* ARGSUSED */
+void TkTextEventuallyRepick(TkText *textPtr)
 {
     TextDInfo *dInfoPtr = textPtr->dInfoPtr;
 
     dInfoPtr->flags |= REPICK_NEEDED;
     if (!(dInfoPtr->flags & REDRAW_PENDING)) {
-	dInfoPtr->flags |= REDRAW_PENDING;
-	Tcl_DoWhenIdle(DisplayText, (ClientData) textPtr);
+        dInfoPtr->flags |= REDRAW_PENDING;
+        Tcl_DoWhenIdle(DisplayText, (ClientData)textPtr);
     }
 }
 
@@ -2573,9 +2469,8 @@ TkTextEventuallyRepick(TkText * textPtr)
  *----------------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-void
-TkTextRedrawRegion(TkText * textPtr, int x, int y, int width, int height)
+/* ARGSUSED */
+void TkTextRedrawRegion(TkText *textPtr, int x, int y, int width, int height)
 {
     TextDInfo *dInfoPtr = textPtr->dInfoPtr;
     TkRegion damageRgn = TkCreateRegion();
@@ -2590,8 +2485,8 @@ TkTextRedrawRegion(TkText * textPtr, int x, int y, int width, int height)
     TextInvalidateRegion(textPtr, damageRgn);
 
     if (!(dInfoPtr->flags & REDRAW_PENDING)) {
-	dInfoPtr->flags |= REDRAW_PENDING;
-	Tcl_DoWhenIdle(DisplayText, (ClientData) textPtr);
+        dInfoPtr->flags |= REDRAW_PENDING;
+        Tcl_DoWhenIdle(DisplayText, (ClientData)textPtr);
     }
     TkDestroyRegion(damageRgn);
 }
@@ -2612,8 +2507,7 @@ TkTextRedrawRegion(TkText * textPtr, int x, int y, int width, int height)
  *----------------------------------------------------------------------
  */
 
-static void
-TextInvalidateRegion(TkText * textPtr, TkRegion region)
+static void TextInvalidateRegion(TkText *textPtr, TkRegion region)
 {
     register DLine *dlPtr;
     TextDInfo *dInfoPtr = textPtr->dInfoPtr;
@@ -2627,15 +2521,14 @@ TextInvalidateRegion(TkText * textPtr, TkRegion region)
 
     TkClipBox(region, &rect);
     maxY = rect.y + rect.height;
-    for (dlPtr = dInfoPtr->dLinePtr; dlPtr != NULL;
-	    dlPtr = dlPtr->nextPtr) {
-	if ((dlPtr->oldY != -1) && (TkRectInRegion(region, rect.x, dlPtr->y,
-		rect.width, (unsigned int) dlPtr->height) != RectangleOut)) {
-	    dlPtr->oldY = -1;
-	}
+    for (dlPtr = dInfoPtr->dLinePtr; dlPtr != NULL; dlPtr = dlPtr->nextPtr) {
+        if ((dlPtr->oldY != -1) && (TkRectInRegion(region, rect.x, dlPtr->y, rect.width,
+                                                   (unsigned int)dlPtr->height) != RectangleOut)) {
+            dlPtr->oldY = -1;
+        }
     }
     if (dInfoPtr->topOfEof < maxY) {
-	dInfoPtr->topOfEof = maxY;
+        dInfoPtr->topOfEof = maxY;
     }
 
     /*
@@ -2644,12 +2537,10 @@ TextInvalidateRegion(TkText * textPtr, TkRegion region)
      */
 
     inset = textPtr->borderWidth + textPtr->highlightWidth;
-    if ((rect.x < (inset + textPtr->padX))
-	    || (rect.y < (inset + textPtr->padY))
-	    || ((int) (rect.x + rect.width) > (Tk_Width(textPtr->tkwin)
-		    - inset - textPtr->padX))
-	    || (maxY > (Tk_Height(textPtr->tkwin) - inset - textPtr->padY))) {
-	dInfoPtr->flags |= REDRAW_BORDERS;
+    if ((rect.x < (inset + textPtr->padX)) || (rect.y < (inset + textPtr->padY)) ||
+        ((int)(rect.x + rect.width) > (Tk_Width(textPtr->tkwin) - inset - textPtr->padX)) ||
+        (maxY > (Tk_Height(textPtr->tkwin) - inset - textPtr->padY))) {
+        dInfoPtr->flags |= REDRAW_BORDERS;
     }
 }
 
@@ -2676,8 +2567,7 @@ TextInvalidateRegion(TkText * textPtr, TkRegion region)
  *----------------------------------------------------------------------
  */
 
-void
-TkTextChanged(TkText * textPtr, TkTextIndex * index1Ptr, TkTextIndex * index2Ptr)
+void TkTextChanged(TkText *textPtr, TkTextIndex *index1Ptr, TkTextIndex *index2Ptr)
 {
     TextDInfo *dInfoPtr = textPtr->dInfoPtr;
     DLine *firstPtr, *lastPtr;
@@ -2700,9 +2590,9 @@ TkTextChanged(TkText * textPtr, TkTextIndex * index1Ptr, TkTextIndex * index2Ptr
      */
 
     if (!(dInfoPtr->flags & REDRAW_PENDING)) {
-	Tcl_DoWhenIdle(DisplayText, (ClientData) textPtr);
+        Tcl_DoWhenIdle(DisplayText, (ClientData)textPtr);
     }
-    dInfoPtr->flags |= REDRAW_PENDING|DINFO_OUT_OF_DATE|REPICK_NEEDED;
+    dInfoPtr->flags |= REDRAW_PENDING | DINFO_OUT_OF_DATE | REPICK_NEEDED;
 
     /*
      * Find the DLines corresponding to index1Ptr and index2Ptr.  There
@@ -2718,12 +2608,11 @@ TkTextChanged(TkText * textPtr, TkTextIndex * index1Ptr, TkTextIndex * index2Ptr
     rounded.byteIndex = 0;
     firstPtr = FindDLine(dInfoPtr->dLinePtr, &rounded);
     if (firstPtr == NULL) {
-	return;
+        return;
     }
     lastPtr = FindDLine(dInfoPtr->dLinePtr, index2Ptr);
-    while ((lastPtr != NULL)
-	    && (lastPtr->index.linePtr == index2Ptr->linePtr)) {
-	lastPtr = lastPtr->nextPtr;
+    while ((lastPtr != NULL) && (lastPtr->index.linePtr == index2Ptr->linePtr)) {
+        lastPtr = lastPtr->nextPtr;
     }
 
     /*
@@ -2752,8 +2641,8 @@ TkTextChanged(TkText * textPtr, TkTextIndex * index1Ptr, TkTextIndex * index2Ptr
  *----------------------------------------------------------------------
  */
 
-void
-TkTextRedrawTag(TkText * textPtr, TkTextIndex * index1Ptr, TkTextIndex * index2Ptr, TkTextTag * tagPtr, int withTag)
+void TkTextRedrawTag(TkText *textPtr, TkTextIndex *index1Ptr, TkTextIndex *index2Ptr,
+                     TkTextTag *tagPtr, int withTag)
 {
     register DLine *dlPtr;
     DLine *endPtr;
@@ -2770,10 +2659,10 @@ TkTextRedrawTag(TkText * textPtr, TkTextIndex * index1Ptr, TkTextIndex * index2P
 
     dlPtr = dInfoPtr->dLinePtr;
     if (dlPtr == NULL) {
-	return;
+        return;
     }
     if ((index1Ptr == NULL) || (TkTextIndexCmp(&dlPtr->index, index1Ptr) > 0)) {
-	index1Ptr = &dlPtr->index;
+        index1Ptr = &dlPtr->index;
     }
 
     /*
@@ -2781,8 +2670,8 @@ TkTextRedrawTag(TkText * textPtr, TkTextIndex * index1Ptr, TkTextIndex * index2P
      */
 
     if (index2Ptr == NULL) {
-	index2Ptr = TkTextMakeByteIndex(textPtr->tree,
-		TkBTreeNumLines(textPtr->tree), 0, &endOfText);
+        index2Ptr =
+            TkTextMakeByteIndex(textPtr->tree, TkBTreeNumLines(textPtr->tree), 0, &endOfText);
     }
 
     /*
@@ -2800,10 +2689,10 @@ TkTextRedrawTag(TkText * textPtr, TkTextIndex * index1Ptr, TkTextIndex * index2P
     curIndexPtr = index1Ptr;
     tagOn = TkBTreeCharTagged(index1Ptr, tagPtr);
     if (tagOn != withTag) {
-	if (!TkBTreeNextTag(&search)) {
-	    return;
-	}
-	curIndexPtr = &search.curIndex;
+        if (!TkBTreeNextTag(&search)) {
+            return;
+        }
+        curIndexPtr = &search.curIndex;
     }
 
     /*
@@ -2813,9 +2702,9 @@ TkTextRedrawTag(TkText * textPtr, TkTextIndex * index1Ptr, TkTextIndex * index2P
      */
 
     if (!(dInfoPtr->flags & REDRAW_PENDING)) {
-	Tcl_DoWhenIdle(DisplayText, (ClientData) textPtr);
+        Tcl_DoWhenIdle(DisplayText, (ClientData)textPtr);
     }
-    dInfoPtr->flags |= REDRAW_PENDING|DINFO_OUT_OF_DATE|REPICK_NEEDED;
+    dInfoPtr->flags |= REDRAW_PENDING | DINFO_OUT_OF_DATE | REPICK_NEEDED;
 
     /*
      * Each loop through the loop below is for one range of characters
@@ -2825,7 +2714,7 @@ TkTextRedrawTag(TkText * textPtr, TkTextIndex * index1Ptr, TkTextIndex * index2P
      */
 
     while (1) {
-	/*
+        /*
 	 * Find the first DLine structure in the range.  Note: if the
 	 * desired character isn't the first in its text line, then look
 	 * for the character just before it instead.  This is needed to
@@ -2835,50 +2724,50 @@ TkTextRedrawTag(TkText * textPtr, TkTextIndex * index1Ptr, TkTextIndex * index2P
 	 * previous character.
 	 */
 
-	if (curIndexPtr->byteIndex == 0) {
-	    dlPtr = FindDLine(dlPtr, curIndexPtr);
-	} else {
-	    TkTextIndex tmp;
+        if (curIndexPtr->byteIndex == 0) {
+            dlPtr = FindDLine(dlPtr, curIndexPtr);
+        } else {
+            TkTextIndex tmp;
 
-	    tmp = *curIndexPtr;
-	    tmp.byteIndex -= 1;
-	    dlPtr = FindDLine(dlPtr, &tmp);
-	}
-	if (dlPtr == NULL) {
-	    break;
-	}
+            tmp = *curIndexPtr;
+            tmp.byteIndex -= 1;
+            dlPtr = FindDLine(dlPtr, &tmp);
+        }
+        if (dlPtr == NULL) {
+            break;
+        }
 
-	/*
+        /*
 	 * Find the first DLine structure that's past the end of the range.
 	 */
 
-	if (!TkBTreeNextTag(&search)) {
-	    endIndexPtr = index2Ptr;
-	} else {
-	    curIndexPtr = &search.curIndex;
-	    endIndexPtr = curIndexPtr;
-	}
-	endPtr = FindDLine(dlPtr, endIndexPtr);
-	if ((endPtr != NULL) && (endPtr->index.linePtr == endIndexPtr->linePtr)
-		&& (endPtr->index.byteIndex < endIndexPtr->byteIndex)) {
-	    endPtr = endPtr->nextPtr;
-	}
+        if (!TkBTreeNextTag(&search)) {
+            endIndexPtr = index2Ptr;
+        } else {
+            curIndexPtr = &search.curIndex;
+            endIndexPtr = curIndexPtr;
+        }
+        endPtr = FindDLine(dlPtr, endIndexPtr);
+        if ((endPtr != NULL) && (endPtr->index.linePtr == endIndexPtr->linePtr) &&
+            (endPtr->index.byteIndex < endIndexPtr->byteIndex)) {
+            endPtr = endPtr->nextPtr;
+        }
 
-	/*
+        /*
 	 * Delete all of the display lines in the range, so that they'll
 	 * be re-layed out and redrawn.
 	 */
 
-	FreeDLines(textPtr, dlPtr, endPtr, 1);
-	dlPtr = endPtr;
+        FreeDLines(textPtr, dlPtr, endPtr, 1);
+        dlPtr = endPtr;
 
-	/*
+        /*
 	 * Find the first text line in the next range.
 	 */
 
-	if (!TkBTreeNextTag(&search)) {
-	    break;
-	}
+        if (!TkBTreeNextTag(&search)) {
+            break;
+        }
     }
 }
 
@@ -2903,8 +2792,7 @@ TkTextRedrawTag(TkText * textPtr, TkTextIndex * index1Ptr, TkTextIndex * index2P
  *----------------------------------------------------------------------
  */
 
-void
-TkTextRelayoutWindow(TkText * textPtr)
+void TkTextRelayoutWindow(TkText *textPtr)
 {
     TextDInfo *dInfoPtr = textPtr->dInfoPtr;
     GC new;
@@ -2916,10 +2804,9 @@ TkTextRelayoutWindow(TkText * textPtr)
      */
 
     if (!(dInfoPtr->flags & REDRAW_PENDING)) {
-	Tcl_DoWhenIdle(DisplayText, (ClientData) textPtr);
+        Tcl_DoWhenIdle(DisplayText, (ClientData)textPtr);
     }
-    dInfoPtr->flags |= REDRAW_PENDING|REDRAW_BORDERS|DINFO_OUT_OF_DATE
-	    |REPICK_NEEDED;
+    dInfoPtr->flags |= REDRAW_PENDING | REDRAW_BORDERS | DINFO_OUT_OF_DATE | REPICK_NEEDED;
 
     /*
      * (Re-)create the graphics context for drawing the traversal
@@ -2929,7 +2816,7 @@ TkTextRelayoutWindow(TkText * textPtr)
     gcValues.graphics_exposures = False;
     new = Tk_GetGC(textPtr->tkwin, GCGraphicsExposures, &gcValues);
     if (dInfoPtr->copyGC != None) {
-	Tk_FreeGC(textPtr->display, dInfoPtr->copyGC);
+        Tk_FreeGC(textPtr->display, dInfoPtr->copyGC);
     }
     dInfoPtr->copyGC = new;
 
@@ -2937,7 +2824,7 @@ TkTextRelayoutWindow(TkText * textPtr)
      * Throw away all the current layout information.
      */
 
-    FreeDLines(textPtr, dInfoPtr->dLinePtr, (DLine *) NULL, 1);
+    FreeDLines(textPtr, dInfoPtr->dLinePtr, (DLine *)NULL, 1);
     dInfoPtr->dLinePtr = NULL;
 
     /*
@@ -2947,21 +2834,19 @@ TkTextRelayoutWindow(TkText * textPtr)
      */
 
     if (textPtr->highlightWidth < 0) {
-	textPtr->highlightWidth = 0;
+        textPtr->highlightWidth = 0;
     }
-    dInfoPtr->x = textPtr->highlightWidth + textPtr->borderWidth
-	    + textPtr->padX;
-    dInfoPtr->y = textPtr->highlightWidth + textPtr->borderWidth
-	    + textPtr->padY;
-    dInfoPtr->maxX = Tk_Width(textPtr->tkwin) - textPtr->highlightWidth
-	    - textPtr->borderWidth - textPtr->padX;
+    dInfoPtr->x = textPtr->highlightWidth + textPtr->borderWidth + textPtr->padX;
+    dInfoPtr->y = textPtr->highlightWidth + textPtr->borderWidth + textPtr->padY;
+    dInfoPtr->maxX =
+        Tk_Width(textPtr->tkwin) - textPtr->highlightWidth - textPtr->borderWidth - textPtr->padX;
     if (dInfoPtr->maxX <= dInfoPtr->x) {
-	dInfoPtr->maxX = dInfoPtr->x + 1;
+        dInfoPtr->maxX = dInfoPtr->x + 1;
     }
-    dInfoPtr->maxY = Tk_Height(textPtr->tkwin) - textPtr->highlightWidth
-	    - textPtr->borderWidth - textPtr->padY;
+    dInfoPtr->maxY =
+        Tk_Height(textPtr->tkwin) - textPtr->highlightWidth - textPtr->borderWidth - textPtr->padY;
     if (dInfoPtr->maxY <= dInfoPtr->y) {
-	dInfoPtr->maxY = dInfoPtr->y + 1;
+        dInfoPtr->maxY = dInfoPtr->y + 1;
     }
     dInfoPtr->topOfEof = dInfoPtr->maxY;
 
@@ -2972,7 +2857,7 @@ TkTextRelayoutWindow(TkText * textPtr)
      */
 
     if (textPtr->topIndex.byteIndex != 0) {
-	MeasureUp(textPtr, &textPtr->topIndex, 0, &textPtr->topIndex);
+        MeasureUp(textPtr, &textPtr->topIndex, 0, &textPtr->topIndex);
     }
 
     /*
@@ -3003,8 +2888,7 @@ TkTextRelayoutWindow(TkText * textPtr)
  *----------------------------------------------------------------------
  */
 
-void
-TkTextSetYView(TkText * textPtr, TkTextIndex * indexPtr, int pickPlace)
+void TkTextSetYView(TkText *textPtr, TkTextIndex *indexPtr, int pickPlace)
 {
     TextDInfo *dInfoPtr = textPtr->dInfoPtr;
     register DLine *dlPtr;
@@ -3019,24 +2903,24 @@ TkTextSetYView(TkText * textPtr, TkTextIndex * indexPtr, int pickPlace)
 
     lineIndex = TkBTreeLineIndex(indexPtr->linePtr);
     if (lineIndex == TkBTreeNumLines(indexPtr->tree)) {
-	TkTextIndexBackChars(indexPtr, 1, &rounded);
-	indexPtr = &rounded;
+        TkTextIndexBackChars(indexPtr, 1, &rounded);
+        indexPtr = &rounded;
     }
 
     if (!pickPlace) {
-	/*
+        /*
 	 * The specified position must go at the top of the screen.
 	 * Just leave all the DLine's alone: we may be able to reuse
 	 * some of the information that's currently on the screen
 	 * without redisplaying it all.
 	 */
 
-	if (indexPtr->byteIndex == 0) {
-	    textPtr->topIndex = *indexPtr;
-	} else {
-	    MeasureUp(textPtr, indexPtr, 0, &textPtr->topIndex);
-	}
-	goto scheduleUpdate;
+        if (indexPtr->byteIndex == 0) {
+            textPtr->topIndex = *indexPtr;
+        } else {
+            MeasureUp(textPtr, indexPtr, 0, &textPtr->topIndex);
+        }
+        goto scheduleUpdate;
     }
 
     /*
@@ -3047,21 +2931,21 @@ TkTextSetYView(TkText * textPtr, TkTextIndex * indexPtr, int pickPlace)
      */
 
     if (dInfoPtr->flags & DINFO_OUT_OF_DATE) {
-	UpdateDisplayInfo(textPtr);
+        UpdateDisplayInfo(textPtr);
     }
     dlPtr = FindDLine(dInfoPtr->dLinePtr, indexPtr);
     if (dlPtr != NULL) {
-	if ((dlPtr->y + dlPtr->height) > dInfoPtr->maxY) {
-	    /*
+        if ((dlPtr->y + dlPtr->height) > dInfoPtr->maxY) {
+            /*
 	     * Part of the line hangs off the bottom of the screen;
 	     * pretend the whole line is off-screen.
 	     */
 
-	    dlPtr = NULL;
-	} else if ((dlPtr->index.linePtr == indexPtr->linePtr)
-		&& (dlPtr->index.byteIndex <= indexPtr->byteIndex)) {
-	    return;
-	}
+            dlPtr = NULL;
+        } else if ((dlPtr->index.linePtr == indexPtr->linePtr) &&
+                   (dlPtr->index.byteIndex <= indexPtr->byteIndex)) {
+            return;
+        }
     }
 
     /*
@@ -3073,35 +2957,35 @@ TkTextSetYView(TkText * textPtr, TkTextIndex * indexPtr, int pickPlace)
      */
 
     Tk_GetFontMetrics(textPtr->tkfont, &fm);
-    bottomY = (dInfoPtr->y + dInfoPtr->maxY + fm.linespace)/2;
-    close = (dInfoPtr->maxY - dInfoPtr->y)/3;
-    if (close < 3*fm.linespace) {
-	close = 3*fm.linespace;
+    bottomY = (dInfoPtr->y + dInfoPtr->maxY + fm.linespace) / 2;
+    close = (dInfoPtr->maxY - dInfoPtr->y) / 3;
+    if (close < 3 * fm.linespace) {
+        close = 3 * fm.linespace;
     }
     close += fm.linespace;
     if (dlPtr != NULL) {
-	/*
+        /*
 	 * The desired line is above the top of screen.  If it is
 	 * "close" to the top of the window then make it the top
 	 * line on the screen.
 	 */
 
-	MeasureUp(textPtr, &textPtr->topIndex, close, &tmpIndex);
-	if (TkTextIndexCmp(&tmpIndex, indexPtr) <= 0) {
-	    MeasureUp(textPtr, indexPtr, 0, &textPtr->topIndex);
-	    goto scheduleUpdate;
-	}
+        MeasureUp(textPtr, &textPtr->topIndex, close, &tmpIndex);
+        if (TkTextIndexCmp(&tmpIndex, indexPtr) <= 0) {
+            MeasureUp(textPtr, indexPtr, 0, &textPtr->topIndex);
+            goto scheduleUpdate;
+        }
     } else {
-	/*
+        /*
 	 * The desired line is below the bottom of the screen.  If it is
 	 * "close" to the bottom of the screen then position it at the
 	 * bottom of the screen.
 	 */
 
-	MeasureUp(textPtr, indexPtr, close, &tmpIndex);
-	if (FindDLine(dInfoPtr->dLinePtr, &tmpIndex) != NULL) {
-	    bottomY = dInfoPtr->maxY - dInfoPtr->y;
-	}
+        MeasureUp(textPtr, indexPtr, close, &tmpIndex);
+        if (FindDLine(dInfoPtr->dLinePtr, &tmpIndex) != NULL) {
+            bottomY = dInfoPtr->maxY - dInfoPtr->y;
+        }
     }
 
     /*
@@ -3114,11 +2998,11 @@ TkTextSetYView(TkText * textPtr, TkTextIndex * indexPtr, int pickPlace)
 
     MeasureUp(textPtr, indexPtr, bottomY, &textPtr->topIndex);
 
-    scheduleUpdate:
+scheduleUpdate:
     if (!(dInfoPtr->flags & REDRAW_PENDING)) {
-	Tcl_DoWhenIdle(DisplayText, (ClientData) textPtr);
+        Tcl_DoWhenIdle(DisplayText, (ClientData)textPtr);
     }
-    dInfoPtr->flags |= REDRAW_PENDING|DINFO_OUT_OF_DATE|REPICK_NEEDED;
+    dInfoPtr->flags |= REDRAW_PENDING | DINFO_OUT_OF_DATE | REPICK_NEEDED;
 }
 
 /*
@@ -3146,23 +3030,21 @@ TkTextSetYView(TkText * textPtr, TkTextIndex * indexPtr, int pickPlace)
  *--------------------------------------------------------------
  */
 
-static void
-MeasureUp(TkText * textPtr, TkTextIndex * srcPtr, int distance, TkTextIndex * dstPtr)
+static void MeasureUp(TkText *textPtr, TkTextIndex *srcPtr, int distance, TkTextIndex *dstPtr)
 {
-    int lineNum;		/* Number of current line. */
-    int bytesToCount;		/* Maximum number of bytes to measure in
+    int lineNum;           /* Number of current line. */
+    int bytesToCount;      /* Maximum number of bytes to measure in
 				 * current line. */
-    TkTextIndex bestIndex;	/* Best candidate seen so far for result. */
+    TkTextIndex bestIndex; /* Best candidate seen so far for result. */
     TkTextIndex index;
     DLine *dlPtr, *lowestPtr;
-    int noBestYet;		/* 1 means bestIndex hasn't been set. */
+    int noBestYet; /* 1 means bestIndex hasn't been set. */
 
     noBestYet = 1;
     bytesToCount = srcPtr->byteIndex + 1;
     index.tree = srcPtr->tree;
-    for (lineNum = TkBTreeLineIndex(srcPtr->linePtr); lineNum >= 0;
-	    lineNum--) {
-	/*
+    for (lineNum = TkBTreeLineIndex(srcPtr->linePtr); lineNum >= 0; lineNum--) {
+        /*
 	 * Layout an entire text line (potentially > 1 display line).
 	 * For the first line, which contains srcPtr, only layout the
 	 * part up through srcPtr (bytesToCount is non-infinite to
@@ -3171,43 +3053,43 @@ MeasureUp(TkText * textPtr, TkTextIndex * srcPtr, int distance, TkTextIndex * ds
 	 * in the list).
 	 */
 
-	index.linePtr = TkBTreeFindLine(srcPtr->tree, lineNum);
-	index.byteIndex = 0;
-	lowestPtr = NULL;
-	do {
-	    dlPtr = LayoutDLine(textPtr, &index);
-	    dlPtr->nextPtr = lowestPtr;
-	    lowestPtr = dlPtr;
-	    TkTextIndexForwBytes(&index, dlPtr->byteCount, &index);
-	    bytesToCount -= dlPtr->byteCount;
-	} while ((bytesToCount > 0) && (index.linePtr == dlPtr->index.linePtr));
+        index.linePtr = TkBTreeFindLine(srcPtr->tree, lineNum);
+        index.byteIndex = 0;
+        lowestPtr = NULL;
+        do {
+            dlPtr = LayoutDLine(textPtr, &index);
+            dlPtr->nextPtr = lowestPtr;
+            lowestPtr = dlPtr;
+            TkTextIndexForwBytes(&index, dlPtr->byteCount, &index);
+            bytesToCount -= dlPtr->byteCount;
+        } while ((bytesToCount > 0) && (index.linePtr == dlPtr->index.linePtr));
 
-	/*
+        /*
 	 * Scan through the display lines to see if we've covered enough
 	 * vertical distance.  If so, save the starting index for the
 	 * line at the desired location.
 	 */
 
-	for (dlPtr = lowestPtr; dlPtr != NULL; dlPtr = dlPtr->nextPtr) {
-	    distance -= dlPtr->height;
-	    if (distance < 0) {
-		*dstPtr = (noBestYet) ? dlPtr->index : bestIndex;
-		break;
-	    }
-	    bestIndex = dlPtr->index;
-	    noBestYet = 0;
-	}
+        for (dlPtr = lowestPtr; dlPtr != NULL; dlPtr = dlPtr->nextPtr) {
+            distance -= dlPtr->height;
+            if (distance < 0) {
+                *dstPtr = (noBestYet) ? dlPtr->index : bestIndex;
+                break;
+            }
+            bestIndex = dlPtr->index;
+            noBestYet = 0;
+        }
 
-	/*
+        /*
 	 * Discard the display lines, then either return or prepare
 	 * for the next display line to lay out.
 	 */
 
-	FreeDLines(textPtr, lowestPtr, (DLine *) NULL, 0);
-	if (distance < 0) {
-	    return;
-	}
-	bytesToCount = INT_MAX;		/* Consider all chars. in next line. */
+        FreeDLines(textPtr, lowestPtr, (DLine *)NULL, 0);
+        if (distance < 0) {
+            return;
+        }
+        bytesToCount = INT_MAX; /* Consider all chars. in next line. */
     }
 
     /*
@@ -3236,8 +3118,7 @@ MeasureUp(TkText * textPtr, TkTextIndex * srcPtr, int distance, TkTextIndex * ds
  *--------------------------------------------------------------
  */
 
-int
-TkTextSeeCmd(TkText * textPtr, Tcl_Interp * interp, int argc, char ** argv)
+int TkTextSeeCmd(TkText *textPtr, Tcl_Interp *interp, int argc, char **argv)
 {
     TextDInfo *dInfoPtr = textPtr->dInfoPtr;
     TkTextIndex index;
@@ -3246,12 +3127,12 @@ TkTextSeeCmd(TkText * textPtr, Tcl_Interp * interp, int argc, char ** argv)
     TkTextDispChunk *chunkPtr;
 
     if (argc != 3) {
-	Tcl_AppendResult(interp, "wrong # args: should be \"",
-		argv[0], " see index\"", (char *) NULL);
-	return TCL_ERROR;
+        Tcl_AppendResult(interp, "wrong # args: should be \"", argv[0], " see index\"",
+                         (char *)NULL);
+        return TCL_ERROR;
     }
     if (TkTextGetIndex(interp, textPtr, argv[2], &index) != TCL_OK) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
 
     /*
@@ -3260,7 +3141,7 @@ TkTextSeeCmd(TkText * textPtr, Tcl_Interp * interp, int argc, char ** argv)
      */
 
     if (TkBTreeLineIndex(index.linePtr) == TkBTreeNumLines(index.tree)) {
-	TkTextIndexBackChars(&index, 1, &index);
+        TkTextIndexBackChars(&index, 1, &index);
     }
 
     /*
@@ -3274,11 +3155,11 @@ TkTextSeeCmd(TkText * textPtr, Tcl_Interp * interp, int argc, char ** argv)
      */
 
     if (dInfoPtr->flags & DINFO_OUT_OF_DATE) {
-	UpdateDisplayInfo(textPtr);
+        UpdateDisplayInfo(textPtr);
     }
     lineWidth = dInfoPtr->maxX - dInfoPtr->x;
     if (dInfoPtr->maxLength < lineWidth) {
-	return TCL_OK;
+        return TCL_OK;
     }
 
     /*
@@ -3288,16 +3169,15 @@ TkTextSeeCmd(TkText * textPtr, Tcl_Interp * interp, int argc, char ** argv)
 
     dlPtr = FindDLine(dInfoPtr->dLinePtr, &index);
     if (dlPtr == NULL) {
-	return TCL_OK;
+        return TCL_OK;
     }
 
     byteCount = index.byteIndex - dlPtr->index.byteIndex;
-    for (chunkPtr = dlPtr->chunkPtr; chunkPtr != NULL ;
-	 chunkPtr = chunkPtr->nextPtr) {
-	if (byteCount < chunkPtr->numBytes) {
-	    break;
-	}
-	byteCount -= chunkPtr->numBytes;
+    for (chunkPtr = dlPtr->chunkPtr; chunkPtr != NULL; chunkPtr = chunkPtr->nextPtr) {
+        if (byteCount < chunkPtr->numBytes) {
+            break;
+        }
+        byteCount -= chunkPtr->numBytes;
     }
 
     /*
@@ -3307,40 +3187,35 @@ TkTextSeeCmd(TkText * textPtr, Tcl_Interp * interp, int argc, char ** argv)
      */
 
     if (chunkPtr != NULL) {
-	(*chunkPtr->bboxProc)(chunkPtr, byteCount,
-		dlPtr->y + dlPtr->spaceAbove,
-		dlPtr->height - dlPtr->spaceAbove - dlPtr->spaceBelow,
-		dlPtr->baseline - dlPtr->spaceAbove, &x, &y, &width,
-		&height);
-	delta = x - dInfoPtr->curPixelOffset;
-	oneThird = lineWidth/3;
-	if (delta < 0) {
-	    if (delta < -oneThird) {
-		dInfoPtr->newByteOffset = (x - lineWidth/2)
-		    / textPtr->charWidth;
-	    } else {
-		dInfoPtr->newByteOffset -= ((-delta) + textPtr->charWidth - 1)
-		    / textPtr->charWidth;
-	    }
-	} else {
-	    delta -= (lineWidth - width);
-	    if (delta > 0) {
-		if (delta > oneThird) {
-		    dInfoPtr->newByteOffset = (x - lineWidth/2)
-			/ textPtr->charWidth;
-		} else {
-		    dInfoPtr->newByteOffset += (delta + textPtr->charWidth - 1)
-			/ textPtr->charWidth;
-		}
-	    } else {
-		return TCL_OK;
-	    }
-	}
+        (*chunkPtr->bboxProc)(chunkPtr, byteCount, dlPtr->y + dlPtr->spaceAbove,
+                              dlPtr->height - dlPtr->spaceAbove - dlPtr->spaceBelow,
+                              dlPtr->baseline - dlPtr->spaceAbove, &x, &y, &width, &height);
+        delta = x - dInfoPtr->curPixelOffset;
+        oneThird = lineWidth / 3;
+        if (delta < 0) {
+            if (delta < -oneThird) {
+                dInfoPtr->newByteOffset = (x - lineWidth / 2) / textPtr->charWidth;
+            } else {
+                dInfoPtr->newByteOffset -= ((-delta) + textPtr->charWidth - 1) / textPtr->charWidth;
+            }
+        } else {
+            delta -= (lineWidth - width);
+            if (delta > 0) {
+                if (delta > oneThird) {
+                    dInfoPtr->newByteOffset = (x - lineWidth / 2) / textPtr->charWidth;
+                } else {
+                    dInfoPtr->newByteOffset +=
+                        (delta + textPtr->charWidth - 1) / textPtr->charWidth;
+                }
+            } else {
+                return TCL_OK;
+            }
+        }
     }
     dInfoPtr->flags |= DINFO_OUT_OF_DATE;
     if (!(dInfoPtr->flags & REDRAW_PENDING)) {
-	dInfoPtr->flags |= REDRAW_PENDING;
-	Tcl_DoWhenIdle(DisplayText, (ClientData) textPtr);
+        dInfoPtr->flags |= REDRAW_PENDING;
+        Tcl_DoWhenIdle(DisplayText, (ClientData)textPtr);
     }
     return TCL_OK;
 }
@@ -3363,55 +3238,52 @@ TkTextSeeCmd(TkText * textPtr, Tcl_Interp * interp, int argc, char ** argv)
  *--------------------------------------------------------------
  */
 
-int
-TkTextXviewCmd(TkText * textPtr, Tcl_Interp * interp, int argc, char ** argv)
+int TkTextXviewCmd(TkText *textPtr, Tcl_Interp *interp, int argc, char **argv)
 {
     TextDInfo *dInfoPtr = textPtr->dInfoPtr;
     int type, charsPerPage, count, newOffset;
     double fraction;
 
     if (dInfoPtr->flags & DINFO_OUT_OF_DATE) {
-	UpdateDisplayInfo(textPtr);
+        UpdateDisplayInfo(textPtr);
     }
 
     if (argc == 2) {
-	GetXView(interp, textPtr, 0);
-	return TCL_OK;
+        GetXView(interp, textPtr, 0);
+        return TCL_OK;
     }
 
     newOffset = dInfoPtr->newByteOffset;
     type = Tk_GetScrollInfo(interp, argc, argv, &fraction, &count);
     switch (type) {
-	case TK_SCROLL_ERROR:
-	    return TCL_ERROR;
-	case TK_SCROLL_MOVETO:
-	    if (fraction > 1.0) {
-		fraction = 1.0;
-	    }
-	    if (fraction < 0) {
-		fraction = 0;
-	    }
-	    newOffset = (int) (((fraction * dInfoPtr->maxLength) / textPtr->charWidth)
-		    + 0.5);
-	    break;
-	case TK_SCROLL_PAGES:
-	    charsPerPage = ((dInfoPtr->maxX - dInfoPtr->x) / textPtr->charWidth)
-		    - 2;
-	    if (charsPerPage < 1) {
-		charsPerPage = 1;
-	    }
-	    newOffset += charsPerPage * count;
-	    break;
-	case TK_SCROLL_UNITS:
-	    newOffset += count;
-	    break;
+    case TK_SCROLL_ERROR:
+        return TCL_ERROR;
+    case TK_SCROLL_MOVETO:
+        if (fraction > 1.0) {
+            fraction = 1.0;
+        }
+        if (fraction < 0) {
+            fraction = 0;
+        }
+        newOffset = (int)(((fraction * dInfoPtr->maxLength) / textPtr->charWidth) + 0.5);
+        break;
+    case TK_SCROLL_PAGES:
+        charsPerPage = ((dInfoPtr->maxX - dInfoPtr->x) / textPtr->charWidth) - 2;
+        if (charsPerPage < 1) {
+            charsPerPage = 1;
+        }
+        newOffset += charsPerPage * count;
+        break;
+    case TK_SCROLL_UNITS:
+        newOffset += count;
+        break;
     }
 
     dInfoPtr->newByteOffset = newOffset;
     dInfoPtr->flags |= DINFO_OUT_OF_DATE;
     if (!(dInfoPtr->flags & REDRAW_PENDING)) {
-	dInfoPtr->flags |= REDRAW_PENDING;
-	Tcl_DoWhenIdle(DisplayText, (ClientData) textPtr);
+        dInfoPtr->flags |= REDRAW_PENDING;
+        Tcl_DoWhenIdle(DisplayText, (ClientData)textPtr);
     }
     return TCL_OK;
 }
@@ -3434,8 +3306,7 @@ TkTextXviewCmd(TkText * textPtr, Tcl_Interp * interp, int argc, char ** argv)
  *----------------------------------------------------------------------
  */
 
-static void
-ScrollByLines(TkText * textPtr, int offset)
+static void ScrollByLines(TkText *textPtr, int offset)
 {
     int i, bytesToCount, lineNum;
     TkTextIndex new, index;
@@ -3444,81 +3315,79 @@ ScrollByLines(TkText * textPtr, int offset)
     DLine *dlPtr, *lowestPtr;
 
     if (offset < 0) {
-	/*
+        /*
 	 * Must scroll up (to show earlier information in the text).
 	 * The code below is similar to that in MeasureUp, except that
 	 * it counts lines instead of pixels.
 	 */
 
-	bytesToCount = textPtr->topIndex.byteIndex + 1;
-	index.tree = textPtr->tree;
-	offset--;			/* Skip line containing topIndex. */
-	for (lineNum = TkBTreeLineIndex(textPtr->topIndex.linePtr);
-		lineNum >= 0; lineNum--) {
-	    index.linePtr = TkBTreeFindLine(textPtr->tree, lineNum);
-	    index.byteIndex = 0;
-	    lowestPtr = NULL;
-	    do {
-		dlPtr = LayoutDLine(textPtr, &index);
-		dlPtr->nextPtr = lowestPtr;
-		lowestPtr = dlPtr;
-		TkTextIndexForwBytes(&index, dlPtr->byteCount, &index);
-		bytesToCount -= dlPtr->byteCount;
-	    } while ((bytesToCount > 0)
-		    && (index.linePtr == dlPtr->index.linePtr));
+        bytesToCount = textPtr->topIndex.byteIndex + 1;
+        index.tree = textPtr->tree;
+        offset--; /* Skip line containing topIndex. */
+        for (lineNum = TkBTreeLineIndex(textPtr->topIndex.linePtr); lineNum >= 0; lineNum--) {
+            index.linePtr = TkBTreeFindLine(textPtr->tree, lineNum);
+            index.byteIndex = 0;
+            lowestPtr = NULL;
+            do {
+                dlPtr = LayoutDLine(textPtr, &index);
+                dlPtr->nextPtr = lowestPtr;
+                lowestPtr = dlPtr;
+                TkTextIndexForwBytes(&index, dlPtr->byteCount, &index);
+                bytesToCount -= dlPtr->byteCount;
+            } while ((bytesToCount > 0) && (index.linePtr == dlPtr->index.linePtr));
 
-	    for (dlPtr = lowestPtr; dlPtr != NULL; dlPtr = dlPtr->nextPtr) {
-		offset++;
-		if (offset == 0) {
-		    textPtr->topIndex = dlPtr->index;
-		    break;
-		}
-	    }
+            for (dlPtr = lowestPtr; dlPtr != NULL; dlPtr = dlPtr->nextPtr) {
+                offset++;
+                if (offset == 0) {
+                    textPtr->topIndex = dlPtr->index;
+                    break;
+                }
+            }
 
-	    /*
+            /*
 	     * Discard the display lines, then either return or prepare
 	     * for the next display line to lay out.
 	     */
 
-	    FreeDLines(textPtr, lowestPtr, (DLine *) NULL, 0);
-	    if (offset >= 0) {
-		goto scheduleUpdate;
-	    }
-	    bytesToCount = INT_MAX;
-	}
+            FreeDLines(textPtr, lowestPtr, (DLine *)NULL, 0);
+            if (offset >= 0) {
+                goto scheduleUpdate;
+            }
+            bytesToCount = INT_MAX;
+        }
 
-	/*
+        /*
 	 * Ran off the beginning of the text.  Return the first character
 	 * in the text.
 	 */
 
-	TkTextMakeByteIndex(textPtr->tree, 0, 0, &textPtr->topIndex);
+        TkTextMakeByteIndex(textPtr->tree, 0, 0, &textPtr->topIndex);
     } else {
-	/*
+        /*
 	 * Scrolling down, to show later information in the text.
 	 * Just count lines from the current top of the window.
 	 */
 
-	lastLinePtr = TkBTreeFindLine(textPtr->tree,
-		TkBTreeNumLines(textPtr->tree));
-	for (i = 0; i < offset; i++) {
-	    dlPtr = LayoutDLine(textPtr, &textPtr->topIndex);
-	    if (dlPtr->length == 0 && dlPtr->height == 0) offset++;
-	    dlPtr->nextPtr = NULL;
-	    TkTextIndexForwBytes(&textPtr->topIndex, dlPtr->byteCount, &new);
-	    FreeDLines(textPtr, dlPtr, (DLine *) NULL, 0);
-	    if (new.linePtr == lastLinePtr) {
-		break;
-	    }
-	    textPtr->topIndex = new;
-	}
+        lastLinePtr = TkBTreeFindLine(textPtr->tree, TkBTreeNumLines(textPtr->tree));
+        for (i = 0; i < offset; i++) {
+            dlPtr = LayoutDLine(textPtr, &textPtr->topIndex);
+            if (dlPtr->length == 0 && dlPtr->height == 0)
+                offset++;
+            dlPtr->nextPtr = NULL;
+            TkTextIndexForwBytes(&textPtr->topIndex, dlPtr->byteCount, &new);
+            FreeDLines(textPtr, dlPtr, (DLine *)NULL, 0);
+            if (new.linePtr == lastLinePtr) {
+                break;
+            }
+            textPtr->topIndex = new;
+        }
     }
 
-    scheduleUpdate:
+scheduleUpdate:
     if (!(dInfoPtr->flags & REDRAW_PENDING)) {
-	Tcl_DoWhenIdle(DisplayText, (ClientData) textPtr);
+        Tcl_DoWhenIdle(DisplayText, (ClientData)textPtr);
     }
-    dInfoPtr->flags |= REDRAW_PENDING|DINFO_OUT_OF_DATE|REPICK_NEEDED;
+    dInfoPtr->flags |= REDRAW_PENDING | DINFO_OUT_OF_DATE | REPICK_NEEDED;
 }
 
 /*
@@ -3539,8 +3408,7 @@ ScrollByLines(TkText * textPtr, int offset)
  *--------------------------------------------------------------
  */
 
-int
-TkTextYviewCmd(TkText * textPtr, Tcl_Interp * interp, int argc, char ** argv)
+int TkTextYviewCmd(TkText *textPtr, Tcl_Interp *interp, int argc, char **argv)
 {
     TextDInfo *dInfoPtr = textPtr->dInfoPtr;
     int pickPlace, lineNum, type, bytesInLine;
@@ -3553,12 +3421,12 @@ TkTextYviewCmd(TkText * textPtr, Tcl_Interp * interp, int argc, char ** argv)
     DLine *dlPtr;
 
     if (dInfoPtr->flags & DINFO_OUT_OF_DATE) {
-	UpdateDisplayInfo(textPtr);
+        UpdateDisplayInfo(textPtr);
     }
 
     if (argc == 2) {
-	GetYView(interp, textPtr, 0);
-	return TCL_OK;
+        GetYView(interp, textPtr, 0);
+        return TCL_OK;
     }
 
     /*
@@ -3567,38 +3435,35 @@ TkTextYviewCmd(TkText * textPtr, Tcl_Interp * interp, int argc, char ** argv)
 
     pickPlace = 0;
     if (argv[2][0] == '-') {
-	switchLength = strlen(argv[2]);
-	if ((switchLength >= 2)
-		&& (LangCmpOpt("-pickplace", argv[2], switchLength) == 0)) {
-	    pickPlace = 1;
-	    if (argc != 4) {
-		Tcl_AppendResult(interp, "wrong # args: should be \"",
-			argv[0], " yview -pickplace lineNum|index\"",
-			(char *) NULL);
-		return TCL_ERROR;
-	    }
-	}
+        switchLength = strlen(argv[2]);
+        if ((switchLength >= 2) && (LangCmpOpt("-pickplace", argv[2], switchLength) == 0)) {
+            pickPlace = 1;
+            if (argc != 4) {
+                Tcl_AppendResult(interp, "wrong # args: should be \"", argv[0],
+                                 " yview -pickplace lineNum|index\"", (char *)NULL);
+                return TCL_ERROR;
+            }
+        }
     }
     if ((argc == 3) || pickPlace) {
-	/* FIXME: Disable integer form altogether ??? */
-	if (!strchr(Tcl_GetString(objv[2+pickPlace]),'.') &&
-	    Tcl_GetIntFromObj(interp, argv[2+pickPlace], &lineNum) == TCL_OK) {
-	    TkTextMakeByteIndex(textPtr->tree, lineNum, 0, &index);
-	    TkTextSetYView(textPtr, &index, 0);
-	    return TCL_OK;
-	}
+        /* FIXME: Disable integer form altogether ??? */
+        if (!strchr(Tcl_GetString(objv[2 + pickPlace]), '.') &&
+            Tcl_GetIntFromObj(interp, argv[2 + pickPlace], &lineNum) == TCL_OK) {
+            TkTextMakeByteIndex(textPtr->tree, lineNum, 0, &index);
+            TkTextSetYView(textPtr, &index, 0);
+            return TCL_OK;
+        }
 
-	/*
+        /*
 	 * The argument must be a regular text index.
 	 */
 
-	Tcl_ResetResult(interp);
-	if (TkTextGetIndex(interp, textPtr, argv[2+pickPlace],
-		&index) != TCL_OK) {
-	    return TCL_ERROR;
-	}
-	TkTextSetYView(textPtr, &index, pickPlace);
-	return TCL_OK;
+        Tcl_ResetResult(interp);
+        if (TkTextGetIndex(interp, textPtr, argv[2 + pickPlace], &index) != TCL_OK) {
+            return TCL_ERROR;
+        }
+        TkTextSetYView(textPtr, &index, pickPlace);
+        return TCL_OK;
     }
 
     /*
@@ -3607,78 +3472,75 @@ TkTextYviewCmd(TkText * textPtr, Tcl_Interp * interp, int argc, char ** argv)
 
     type = Tk_GetScrollInfo(interp, argc, argv, &fraction, &count);
     switch (type) {
-	case TK_SCROLL_ERROR:
-	    return TCL_ERROR;
-	case TK_SCROLL_MOVETO:
-	    if (fraction > 1.0) {
-		fraction = 1.0;
-	    }
-	    if (fraction < 0) {
-		fraction = 0;
-	    }
-	    fraction *= TkBTreeNumLines(textPtr->tree);
-	    lineNum = (int) fraction;
-	    TkTextMakeByteIndex(textPtr->tree, lineNum, 0, &index);
-	    bytesInLine = TkBTreeBytesInLine(index.linePtr);
-	    index.byteIndex = (int)((bytesInLine * (fraction-lineNum)) + 0.5);
-	    if (index.byteIndex >= bytesInLine) {
-		TkTextMakeByteIndex(textPtr->tree, lineNum + 1, 0, &index);
-	    }
-	    TkTextSetYView(textPtr, &index, 0);
-	    break;
-	case TK_SCROLL_PAGES:
-	    /*
+    case TK_SCROLL_ERROR:
+        return TCL_ERROR;
+    case TK_SCROLL_MOVETO:
+        if (fraction > 1.0) {
+            fraction = 1.0;
+        }
+        if (fraction < 0) {
+            fraction = 0;
+        }
+        fraction *= TkBTreeNumLines(textPtr->tree);
+        lineNum = (int)fraction;
+        TkTextMakeByteIndex(textPtr->tree, lineNum, 0, &index);
+        bytesInLine = TkBTreeBytesInLine(index.linePtr);
+        index.byteIndex = (int)((bytesInLine * (fraction - lineNum)) + 0.5);
+        if (index.byteIndex >= bytesInLine) {
+            TkTextMakeByteIndex(textPtr->tree, lineNum + 1, 0, &index);
+        }
+        TkTextSetYView(textPtr, &index, 0);
+        break;
+    case TK_SCROLL_PAGES:
+        /*
 	     * Scroll up or down by screenfuls.  Actually, use the
 	     * window height minus two lines, so that there's some
 	     * overlap between adjacent pages.
 	     */
 
-	    Tk_GetFontMetrics(textPtr->tkfont, &fm);
-	    if (count < 0) {
-		pixels = (dInfoPtr->maxY - 2*fm.linespace - dInfoPtr->y)*(-count)
-			+ fm.linespace;
-		MeasureUp(textPtr, &textPtr->topIndex, pixels, &new);
-		if (TkTextIndexCmp(&textPtr->topIndex, &new) == 0) {
-		    /*
+        Tk_GetFontMetrics(textPtr->tkfont, &fm);
+        if (count < 0) {
+            pixels = (dInfoPtr->maxY - 2 * fm.linespace - dInfoPtr->y) * (-count) + fm.linespace;
+            MeasureUp(textPtr, &textPtr->topIndex, pixels, &new);
+            if (TkTextIndexCmp(&textPtr->topIndex, &new) == 0) {
+                /*
 		     * A page of scrolling ended up being less than one line.
 		     * Scroll one line anyway.
 		     */
 
-		    count = -1;
-		    goto scrollByLines;
-		}
-		textPtr->topIndex = new;
-	    } else {
-		/*
+                count = -1;
+                goto scrollByLines;
+            }
+            textPtr->topIndex = new;
+        } else {
+            /*
 		 * Scrolling down by pages.  Layout lines starting at the
 		 * top index and count through the desired vertical distance.
 		 */
 
-		pixels = (dInfoPtr->maxY - 2*fm.linespace - dInfoPtr->y)*count;
-		lastLinePtr = TkBTreeFindLine(textPtr->tree,
-			TkBTreeNumLines(textPtr->tree));
-		do {
-		    dlPtr = LayoutDLine(textPtr, &textPtr->topIndex);
-		    dlPtr->nextPtr = NULL;
-		    TkTextIndexForwBytes(&textPtr->topIndex, dlPtr->byteCount,
-			    &new);
-		    pixels -= dlPtr->height;
-		    FreeDLines(textPtr, dlPtr, (DLine *) NULL, 0);
-		    if (new.linePtr == lastLinePtr) {
-			break;
-		    }
-		    textPtr->topIndex = new;
-		} while (pixels > 0);
-	    }
-	    if (!(dInfoPtr->flags & REDRAW_PENDING)) {
-		Tcl_DoWhenIdle(DisplayText, (ClientData) textPtr);
-	    }
-	    dInfoPtr->flags |= REDRAW_PENDING|DINFO_OUT_OF_DATE|REPICK_NEEDED;
-	    break;
-	case TK_SCROLL_UNITS:
-	    scrollByLines:
-	    ScrollByLines(textPtr, count);
-	    break;
+            pixels = (dInfoPtr->maxY - 2 * fm.linespace - dInfoPtr->y) * count;
+            lastLinePtr = TkBTreeFindLine(textPtr->tree, TkBTreeNumLines(textPtr->tree));
+            do {
+                dlPtr = LayoutDLine(textPtr, &textPtr->topIndex);
+                dlPtr->nextPtr = NULL;
+                TkTextIndexForwBytes(&textPtr->topIndex, dlPtr->byteCount, &new);
+                pixels -= dlPtr->height;
+                FreeDLines(textPtr, dlPtr, (DLine *)NULL, 0);
+                if (new.linePtr == lastLinePtr) {
+                    break;
+                }
+                textPtr->topIndex = new;
+            } while (pixels > 0);
+        }
+        if (!(dInfoPtr->flags & REDRAW_PENDING)) {
+            Tcl_DoWhenIdle(DisplayText, (ClientData)textPtr);
+        }
+        dInfoPtr->flags |= REDRAW_PENDING | DINFO_OUT_OF_DATE | REPICK_NEEDED;
+        break;
+    case TK_SCROLL_UNITS:
+    scrollByLines:
+        ScrollByLines(textPtr, count);
+        break;
     }
     return TCL_OK;
 }
@@ -3701,33 +3563,31 @@ TkTextYviewCmd(TkText * textPtr, Tcl_Interp * interp, int argc, char ** argv)
  *--------------------------------------------------------------
  */
 
-int
-TkTextScanCmd(register TkText * textPtr, Tcl_Interp * interp, int argc, char ** argv)
+int TkTextScanCmd(register TkText *textPtr, Tcl_Interp *interp, int argc, char **argv)
 {
     TextDInfo *dInfoPtr = textPtr->dInfoPtr;
     TkTextIndex index;
-    int c, x, y, totalScroll, newByte, maxByte, gain=10;
+    int c, x, y, totalScroll, newByte, maxByte, gain = 10;
     Tk_FontMetrics fm;
     size_t length;
 
     if ((argc != 5) && (argc != 6)) {
-	Tcl_AppendResult(interp, "wrong # args: should be \"",
-		argv[0], " scan mark x y\" or \"",
-		argv[0], " scan dragto x y ?gain?\"", (char *) NULL);
-	return TCL_ERROR;
+        Tcl_AppendResult(interp, "wrong # args: should be \"", argv[0], " scan mark x y\" or \"",
+                         argv[0], " scan dragto x y ?gain?\"", (char *)NULL);
+        return TCL_ERROR;
     }
     if (Tcl_GetIntFromObj(interp, argv[3], &x) != TCL_OK) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
     if (Tcl_GetIntFromObj(interp, argv[4], &y) != TCL_OK) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
     if ((argc == 6) && (Tcl_GetIntFromObj(interp, argv[5], &gain) != TCL_OK))
-	return TCL_ERROR;
+        return TCL_ERROR;
     c = argv[2][0];
     length = strlen(argv[2]);
     if ((c == 'd') && (strncmp(argv[2], "dragto", length) == 0)) {
-	/*
+        /*
 	 * Amplify the difference between the current position and the
 	 * mark position to compute how much the view should shift, then
 	 * update the mark position to correspond to the new view.  If we
@@ -3739,47 +3599,48 @@ TkTextScanCmd(register TkText * textPtr, Tcl_Interp * interp, int argc, char ** 
 	 * moving again).
 	 */
 
-	newByte = dInfoPtr->scanMarkIndex + (gain*(dInfoPtr->scanMarkX - x))
-		/ (textPtr->charWidth);
-	maxByte = 1 + (dInfoPtr->maxLength - (dInfoPtr->maxX - dInfoPtr->x)
-		+ textPtr->charWidth - 1)/textPtr->charWidth;
-	if (newByte < 0) {
-	    newByte = 0;
-	    dInfoPtr->scanMarkIndex = 0;
-	    dInfoPtr->scanMarkX = x;
-	} else if (newByte > maxByte) {
-	    newByte = maxByte;
-	    dInfoPtr->scanMarkIndex = maxByte;
-	    dInfoPtr->scanMarkX = x;
-	}
-	dInfoPtr->newByteOffset = newByte;
+        newByte =
+            dInfoPtr->scanMarkIndex + (gain * (dInfoPtr->scanMarkX - x)) / (textPtr->charWidth);
+        maxByte =
+            1 + (dInfoPtr->maxLength - (dInfoPtr->maxX - dInfoPtr->x) + textPtr->charWidth - 1) /
+                    textPtr->charWidth;
+        if (newByte < 0) {
+            newByte = 0;
+            dInfoPtr->scanMarkIndex = 0;
+            dInfoPtr->scanMarkX = x;
+        } else if (newByte > maxByte) {
+            newByte = maxByte;
+            dInfoPtr->scanMarkIndex = maxByte;
+            dInfoPtr->scanMarkX = x;
+        }
+        dInfoPtr->newByteOffset = newByte;
 
-	Tk_GetFontMetrics(textPtr->tkfont, &fm);
-	totalScroll = (gain*(dInfoPtr->scanMarkY - y)) / fm.linespace;
-	if (totalScroll != dInfoPtr->scanTotalScroll) {
-	    index = textPtr->topIndex;
-	    ScrollByLines(textPtr, totalScroll-dInfoPtr->scanTotalScroll);
-	    dInfoPtr->scanTotalScroll = totalScroll;
-	    if ((index.linePtr == textPtr->topIndex.linePtr) &&
-		    (index.byteIndex == textPtr->topIndex.byteIndex)) {
-		dInfoPtr->scanTotalScroll = 0;
-		dInfoPtr->scanMarkY = y;
-	    }
-	}
+        Tk_GetFontMetrics(textPtr->tkfont, &fm);
+        totalScroll = (gain * (dInfoPtr->scanMarkY - y)) / fm.linespace;
+        if (totalScroll != dInfoPtr->scanTotalScroll) {
+            index = textPtr->topIndex;
+            ScrollByLines(textPtr, totalScroll - dInfoPtr->scanTotalScroll);
+            dInfoPtr->scanTotalScroll = totalScroll;
+            if ((index.linePtr == textPtr->topIndex.linePtr) &&
+                (index.byteIndex == textPtr->topIndex.byteIndex)) {
+                dInfoPtr->scanTotalScroll = 0;
+                dInfoPtr->scanMarkY = y;
+            }
+        }
     } else if ((c == 'm') && (strncmp(argv[2], "mark", length) == 0)) {
-	dInfoPtr->scanMarkIndex = dInfoPtr->newByteOffset;
-	dInfoPtr->scanMarkX = x;
-	dInfoPtr->scanTotalScroll = 0;
-	dInfoPtr->scanMarkY = y;
+        dInfoPtr->scanMarkIndex = dInfoPtr->newByteOffset;
+        dInfoPtr->scanMarkX = x;
+        dInfoPtr->scanTotalScroll = 0;
+        dInfoPtr->scanMarkY = y;
     } else {
-	Tcl_AppendResult(interp, "bad scan option \"", argv[2],
-		"\": must be mark or dragto", (char *) NULL);
-	return TCL_ERROR;
+        Tcl_AppendResult(interp, "bad scan option \"", argv[2], "\": must be mark or dragto",
+                         (char *)NULL);
+        return TCL_ERROR;
     }
     dInfoPtr->flags |= DINFO_OUT_OF_DATE;
     if (!(dInfoPtr->flags & REDRAW_PENDING)) {
-	dInfoPtr->flags |= REDRAW_PENDING;
-	Tcl_DoWhenIdle(DisplayText, (ClientData) textPtr);
+        dInfoPtr->flags |= REDRAW_PENDING;
+        Tcl_DoWhenIdle(DisplayText, (ClientData)textPtr);
     }
     return TCL_OK;
 }
@@ -3809,40 +3670,36 @@ TkTextScanCmd(register TkText * textPtr, Tcl_Interp * interp, int argc, char ** 
  *----------------------------------------------------------------------
  */
 
-static void
-GetXView(Tcl_Interp * interp, TkText * textPtr, int report)
+static void GetXView(Tcl_Interp *interp, TkText *textPtr, int report)
 {
     TextDInfo *dInfoPtr = textPtr->dInfoPtr;
     double first, last;
     int code;
 
     if (dInfoPtr->maxLength > 0) {
-	first = ((double) dInfoPtr->curPixelOffset)
-		/ dInfoPtr->maxLength;
-	last = first + ((double) (dInfoPtr->maxX - dInfoPtr->x))
-		/ dInfoPtr->maxLength;
-	if (last > 1.0) {
-	    last = 1.0;
-	}
+        first = ((double)dInfoPtr->curPixelOffset) / dInfoPtr->maxLength;
+        last = first + ((double)(dInfoPtr->maxX - dInfoPtr->x)) / dInfoPtr->maxLength;
+        if (last > 1.0) {
+            last = 1.0;
+        }
     } else {
-	first = 0;
-	last = 1.0;
+        first = 0;
+        last = 1.0;
     }
     if (!report) {
-	Tcl_DoubleResults(interp,2,0,first, last);
-	return;
+        Tcl_DoubleResults(interp, 2, 0, first, last);
+        return;
     }
     if (FP_EQUAL_SCALE(first, dInfoPtr->xScrollFirst, dInfoPtr->maxLength) &&
-	FP_EQUAL_SCALE(last,  dInfoPtr->xScrollLast,  dInfoPtr->maxLength)) {
-	return;
+        FP_EQUAL_SCALE(last, dInfoPtr->xScrollLast, dInfoPtr->maxLength)) {
+        return;
     }
     dInfoPtr->xScrollFirst = first;
     dInfoPtr->xScrollLast = last;
     code = LangDoCallback(interp, textPtr->xScrollCmd, 0, 2, " %g %g", first, last);
     if (code != TCL_OK) {
-	Tcl_AddErrorInfo(interp,
-		"\n    (horizontal scrolling command executed by text)");
-	Tcl_BackgroundError(interp);
+        Tcl_AddErrorInfo(interp, "\n    (horizontal scrolling command executed by text)");
+        Tcl_BackgroundError(interp);
     }
 }
 
@@ -3871,8 +3728,7 @@ GetXView(Tcl_Interp * interp, TkText * textPtr, int report)
  *----------------------------------------------------------------------
  */
 
-static void
-GetYView(Tcl_Interp * interp, TkText * textPtr, int report)
+static void GetYView(Tcl_Interp *interp, TkText *textPtr, int report)
 {
     TextDInfo *dInfoPtr = textPtr->dInfoPtr;
     double first, last;
@@ -3881,46 +3737,43 @@ GetYView(Tcl_Interp * interp, TkText * textPtr, int report)
 
     dlPtr = dInfoPtr->dLinePtr;
     totalLines = TkBTreeNumLines(textPtr->tree);
-    first = (double) TkBTreeLineIndex(dlPtr->index.linePtr)
-	    + (double) dlPtr->index.byteIndex
-		    / TkBTreeBytesInLine(dlPtr->index.linePtr);
+    first = (double)TkBTreeLineIndex(dlPtr->index.linePtr) +
+            (double)dlPtr->index.byteIndex / TkBTreeBytesInLine(dlPtr->index.linePtr);
     first /= totalLines;
     while (1) {
-	if ((dlPtr->y + dlPtr->height) > dInfoPtr->maxY) {
-	    /*
+        if ((dlPtr->y + dlPtr->height) > dInfoPtr->maxY) {
+            /*
 	     * The last line is only partially visible, so don't
 	     * count its characters in what's visible.
 	     */
-	    count = 0;
-	    break;
-	}
-	if (dlPtr->nextPtr == NULL) {
-	    count = dlPtr->byteCount;
-	    break;
-	}
-	dlPtr = dlPtr->nextPtr;
+            count = 0;
+            break;
+        }
+        if (dlPtr->nextPtr == NULL) {
+            count = dlPtr->byteCount;
+            break;
+        }
+        dlPtr = dlPtr->nextPtr;
     }
-    last = ((double) TkBTreeLineIndex(dlPtr->index.linePtr))
-	    + ((double) (dlPtr->index.byteIndex + count))
-		    / (TkBTreeBytesInLine(dlPtr->index.linePtr));
+    last = ((double)TkBTreeLineIndex(dlPtr->index.linePtr)) +
+           ((double)(dlPtr->index.byteIndex + count)) / (TkBTreeBytesInLine(dlPtr->index.linePtr));
     last /= totalLines;
     if (!report) {
-	Tcl_DoubleResults(interp,2,0,first, last);
-	return;
+        Tcl_DoubleResults(interp, 2, 0, first, last);
+        return;
     }
     if (FP_EQUAL_SCALE(first, dInfoPtr->yScrollFirst, totalLines) &&
-	FP_EQUAL_SCALE(last,  dInfoPtr->yScrollLast,  totalLines)) {
-	return;
+        FP_EQUAL_SCALE(last, dInfoPtr->yScrollLast, totalLines)) {
+        return;
     }
     dInfoPtr->yScrollFirst = first;
     dInfoPtr->yScrollLast = last;
 
-    code = LangDoCallback(interp, textPtr->yScrollCmd, 0, 2, " %g %g",first, last);
+    code = LangDoCallback(interp, textPtr->yScrollCmd, 0, 2, " %g %g", first, last);
 
     if (code != TCL_OK) {
-	Tcl_AddErrorInfo(interp,
-		"\n    (vertical scrolling command executed by text)");
-	Tcl_BackgroundError(interp);
+        Tcl_AddErrorInfo(interp, "\n    (vertical scrolling command executed by text)");
+        Tcl_BackgroundError(interp);
     }
 }
 
@@ -3944,20 +3797,18 @@ GetYView(Tcl_Interp * interp, TkText * textPtr, int report)
  *----------------------------------------------------------------------
  */
 
-static DLine *
-FindDLine(register DLine * dlPtr, TkTextIndex * indexPtr)
+static DLine *FindDLine(register DLine *dlPtr, TkTextIndex *indexPtr)
 {
     TkTextLine *linePtr;
 
     if (dlPtr == NULL) {
-	return NULL;
+        return NULL;
     }
-    if (TkBTreeLineIndex(indexPtr->linePtr)
-	    < TkBTreeLineIndex(dlPtr->index.linePtr)) {
-	/*
+    if (TkBTreeLineIndex(indexPtr->linePtr) < TkBTreeLineIndex(dlPtr->index.linePtr)) {
+        /*
 	 * The first display line is already past the desired line.
 	 */
-	return dlPtr;
+        return dlPtr;
     }
 
     /*
@@ -3966,19 +3817,19 @@ FindDLine(register DLine * dlPtr, TkTextIndex * indexPtr)
 
     linePtr = dlPtr->index.linePtr;
     while (linePtr != indexPtr->linePtr) {
-	while (dlPtr->index.linePtr == linePtr) {
-	    dlPtr = dlPtr->nextPtr;
-	    if (dlPtr == NULL) {
-		return NULL;
-	    }
-	}
-	linePtr = TkBTreeNextLine(linePtr);
-	if (linePtr == NULL) {
-	    panic("FindDLine reached end of text");
-	}
+        while (dlPtr->index.linePtr == linePtr) {
+            dlPtr = dlPtr->nextPtr;
+            if (dlPtr == NULL) {
+                return NULL;
+            }
+        }
+        linePtr = TkBTreeNextLine(linePtr);
+        if (linePtr == NULL) {
+            panic("FindDLine reached end of text");
+        }
     }
     if (indexPtr->linePtr != dlPtr->index.linePtr) {
-	return dlPtr;
+        return dlPtr;
     }
 
     /*
@@ -3986,10 +3837,10 @@ FindDLine(register DLine * dlPtr, TkTextIndex * indexPtr)
      */
 
     while (indexPtr->byteIndex >= (dlPtr->index.byteIndex + dlPtr->byteCount)) {
-	dlPtr = dlPtr->nextPtr;
-	if ((dlPtr == NULL) || (dlPtr->index.linePtr != indexPtr->linePtr)) {
-	    break;
-	}
+        dlPtr = dlPtr->nextPtr;
+        if ((dlPtr == NULL) || (dlPtr->index.linePtr != indexPtr->linePtr)) {
+            break;
+        }
     }
     return dlPtr;
 }
@@ -4012,8 +3863,7 @@ FindDLine(register DLine * dlPtr, TkTextIndex * indexPtr)
  *----------------------------------------------------------------------
  */
 
-void
-TkTextPixelIndex(TkText * textPtr, int x, int y, TkTextIndex * indexPtr)
+void TkTextPixelIndex(TkText *textPtr, int x, int y, TkTextIndex *indexPtr)
 {
     TextDInfo *dInfoPtr = textPtr->dInfoPtr;
     register DLine *dlPtr, *validdlPtr;
@@ -4025,7 +3875,7 @@ TkTextPixelIndex(TkText * textPtr, int x, int y, TkTextIndex * indexPtr)
      */
 
     if (dInfoPtr->flags & DINFO_OUT_OF_DATE) {
-	UpdateDisplayInfo(textPtr);
+        UpdateDisplayInfo(textPtr);
     }
 
     /*
@@ -4035,14 +3885,14 @@ TkTextPixelIndex(TkText * textPtr, int x, int y, TkTextIndex * indexPtr)
      */
 
     if (y < dInfoPtr->y) {
-	y = dInfoPtr->y;
-	x = dInfoPtr->x;
+        y = dInfoPtr->y;
+        x = dInfoPtr->x;
     }
     if (x >= dInfoPtr->maxX) {
-	x = dInfoPtr->maxX - 1;
+        x = dInfoPtr->maxX - 1;
     }
     if (x < dInfoPtr->x) {
-	x = dInfoPtr->x;
+        x = dInfoPtr->x;
     }
 
     /*
@@ -4050,20 +3900,21 @@ TkTextPixelIndex(TkText * textPtr, int x, int y, TkTextIndex * indexPtr)
      */
 
     for (dlPtr = validdlPtr = dInfoPtr->dLinePtr; y >= (dlPtr->y + dlPtr->height);
-	    dlPtr = dlPtr->nextPtr) {
-	if (dlPtr->chunkPtr !=NULL) validdlPtr = dlPtr;
-	if (dlPtr->nextPtr == NULL) {
-	    /*
+         dlPtr = dlPtr->nextPtr) {
+        if (dlPtr->chunkPtr != NULL)
+            validdlPtr = dlPtr;
+        if (dlPtr->nextPtr == NULL) {
+            /*
 	     * Y-coordinate is off the bottom of the displayed text.
 	     * Use the last character on the last line.
 	     */
 
-	    x = dInfoPtr->maxX - 1;
-	    break;
-	}
+            x = dInfoPtr->maxX - 1;
+            break;
+        }
     }
-    if (dlPtr->chunkPtr == NULL) dlPtr = validdlPtr;
-
+    if (dlPtr->chunkPtr == NULL)
+        dlPtr = validdlPtr;
 
     /*
      * Scan through the line's chunks to find the one that contains
@@ -4075,13 +3926,12 @@ TkTextPixelIndex(TkText * textPtr, int x, int y, TkTextIndex * indexPtr)
     *indexPtr = dlPtr->index;
     x = x - dInfoPtr->x + dInfoPtr->curPixelOffset;
     for (chunkPtr = dlPtr->chunkPtr; x >= (chunkPtr->x + chunkPtr->width);
-	    indexPtr->byteIndex += chunkPtr->numBytes,
-	    chunkPtr = chunkPtr->nextPtr) {
-	if (chunkPtr->nextPtr == NULL) {
-	    indexPtr->byteIndex += chunkPtr->numBytes;
-	    TkTextIndexBackChars(indexPtr, 1, indexPtr);
-	    return;
-	}
+         indexPtr->byteIndex += chunkPtr->numBytes, chunkPtr = chunkPtr->nextPtr) {
+        if (chunkPtr->nextPtr == NULL) {
+            indexPtr->byteIndex += chunkPtr->numBytes;
+            TkTextIndexBackChars(indexPtr, 1, indexPtr);
+            return;
+        }
     }
 
     /*
@@ -4090,7 +3940,7 @@ TkTextPixelIndex(TkText * textPtr, int x, int y, TkTextIndex * indexPtr)
      */
 
     if (chunkPtr->numBytes > 1) {
-	indexPtr->byteIndex += (*chunkPtr->measureProc)(chunkPtr, x);
+        indexPtr->byteIndex += (*chunkPtr->measureProc)(chunkPtr, x);
     }
 }
 
@@ -4115,8 +3965,8 @@ TkTextPixelIndex(TkText * textPtr, int x, int y, TkTextIndex * indexPtr)
  *----------------------------------------------------------------------
  */
 
-int
-TkTextCharBbox(TkText * textPtr, TkTextIndex * indexPtr, int * xPtr, int * yPtr, int * widthPtr, int * heightPtr)
+int TkTextCharBbox(TkText *textPtr, TkTextIndex *indexPtr, int *xPtr, int *yPtr, int *widthPtr,
+                   int *heightPtr)
 {
     TextDInfo *dInfoPtr = textPtr->dInfoPtr;
     DLine *dlPtr;
@@ -4128,7 +3978,7 @@ TkTextCharBbox(TkText * textPtr, TkTextIndex * indexPtr, int * xPtr, int * yPtr,
      */
 
     if (dInfoPtr->flags & DINFO_OUT_OF_DATE) {
-	UpdateDisplayInfo(textPtr);
+        UpdateDisplayInfo(textPtr);
     }
 
     /*
@@ -4137,7 +3987,7 @@ TkTextCharBbox(TkText * textPtr, TkTextIndex * indexPtr, int * xPtr, int * yPtr,
 
     dlPtr = FindDLine(dInfoPtr->dLinePtr, indexPtr);
     if ((dlPtr == NULL) || (TkTextIndexCmp(&dlPtr->index, indexPtr) > 0)) {
-	return -1;
+        return -1;
     }
 
     /*
@@ -4146,14 +3996,14 @@ TkTextCharBbox(TkText * textPtr, TkTextIndex * indexPtr, int * xPtr, int * yPtr,
      */
 
     byteIndex = indexPtr->byteIndex - dlPtr->index.byteIndex;
-    for (chunkPtr = dlPtr->chunkPtr; ; chunkPtr = chunkPtr->nextPtr) {
-	if (chunkPtr == NULL) {
-	    return -1;
-	}
-	if (byteIndex < chunkPtr->numBytes) {
-	    break;
-	}
-	byteIndex -= chunkPtr->numBytes;
+    for (chunkPtr = dlPtr->chunkPtr;; chunkPtr = chunkPtr->nextPtr) {
+        if (chunkPtr == NULL) {
+            return -1;
+        }
+        if (byteIndex < chunkPtr->numBytes) {
+            break;
+        }
+        byteIndex -= chunkPtr->numBytes;
     }
 
     /*
@@ -4165,35 +4015,34 @@ TkTextCharBbox(TkText * textPtr, TkTextIndex * indexPtr, int * xPtr, int * yPtr,
      */
 
     (*chunkPtr->bboxProc)(chunkPtr, byteIndex, dlPtr->y + dlPtr->spaceAbove,
-	    dlPtr->height - dlPtr->spaceAbove - dlPtr->spaceBelow,
-	    dlPtr->baseline - dlPtr->spaceAbove, xPtr, yPtr, widthPtr,
-	    heightPtr);
+                          dlPtr->height - dlPtr->spaceAbove - dlPtr->spaceBelow,
+                          dlPtr->baseline - dlPtr->spaceAbove, xPtr, yPtr, widthPtr, heightPtr);
     *xPtr = *xPtr + dInfoPtr->x - dInfoPtr->curPixelOffset;
     if ((byteIndex == (chunkPtr->numBytes - 1)) && (chunkPtr->nextPtr == NULL)) {
-	/*
+        /*
 	 * Last character in display line.  Give it all the space up to
 	 * the line.
 	 */
 
-	if (*xPtr > dInfoPtr->maxX) {
-	    *xPtr = dInfoPtr->maxX;
-	}
-	*widthPtr = dInfoPtr->maxX - *xPtr;
+        if (*xPtr > dInfoPtr->maxX) {
+            *xPtr = dInfoPtr->maxX;
+        }
+        *widthPtr = dInfoPtr->maxX - *xPtr;
     }
     if ((*xPtr + *widthPtr) <= dInfoPtr->x) {
-	return -1;
+        return -1;
     }
     if ((*xPtr + *widthPtr) > dInfoPtr->maxX) {
-	*widthPtr = dInfoPtr->maxX - *xPtr;
-	if (*widthPtr <= 0) {
-	    return -1;
-	}
+        *widthPtr = dInfoPtr->maxX - *xPtr;
+        if (*widthPtr <= 0) {
+            return -1;
+        }
     }
     if ((*yPtr + *heightPtr) > dInfoPtr->maxY) {
-	*heightPtr = dInfoPtr->maxY - *yPtr;
-	if (*heightPtr <= 0) {
-	    return -1;
-	}
+        *heightPtr = dInfoPtr->maxY - *yPtr;
+        if (*heightPtr <= 0) {
+            return -1;
+        }
     }
     return 0;
 }
@@ -4218,8 +4067,8 @@ TkTextCharBbox(TkText * textPtr, TkTextIndex * indexPtr, int * xPtr, int * yPtr,
  *----------------------------------------------------------------------
  */
 
-int
-TkTextDLineInfo(TkText * textPtr, TkTextIndex * indexPtr, int * xPtr, int * yPtr, int * widthPtr, int * heightPtr, int * basePtr)
+int TkTextDLineInfo(TkText *textPtr, TkTextIndex *indexPtr, int *xPtr, int *yPtr, int *widthPtr,
+                    int *heightPtr, int *basePtr)
 {
     TextDInfo *dInfoPtr = textPtr->dInfoPtr;
     DLine *dlPtr;
@@ -4230,7 +4079,7 @@ TkTextDLineInfo(TkText * textPtr, TkTextIndex * indexPtr, int * xPtr, int * yPtr
      */
 
     if (dInfoPtr->flags & DINFO_OUT_OF_DATE) {
-	UpdateDisplayInfo(textPtr);
+        UpdateDisplayInfo(textPtr);
     }
 
     /*
@@ -4239,40 +4088,38 @@ TkTextDLineInfo(TkText * textPtr, TkTextIndex * indexPtr, int * xPtr, int * yPtr
 
     dlPtr = FindDLine(dInfoPtr->dLinePtr, indexPtr);
     if ((dlPtr == NULL) || (TkTextIndexCmp(&dlPtr->index, indexPtr) > 0)) {
-	return -1;
+        return -1;
     }
 
-    dlx = (dlPtr->chunkPtr != NULL? dlPtr->chunkPtr->x: 0);
+    dlx = (dlPtr->chunkPtr != NULL ? dlPtr->chunkPtr->x : 0);
     *xPtr = dInfoPtr->x - dInfoPtr->curPixelOffset + dlx;
     *widthPtr = dlPtr->length - dlx;
     *yPtr = dlPtr->y;
     if ((dlPtr->y + dlPtr->height) > dInfoPtr->maxY) {
-	*heightPtr = dInfoPtr->maxY - dlPtr->y;
+        *heightPtr = dInfoPtr->maxY - dlPtr->y;
     } else {
-	*heightPtr = dlPtr->height;
+        *heightPtr = dlPtr->height;
     }
     *basePtr = dlPtr->baseline;
     return 0;
 }
 
-static void
-ElideBboxProc(chunkPtr, index, y, lineHeight, baseline, xPtr, yPtr,
-	widthPtr, heightPtr)
-    TkTextDispChunk *chunkPtr;		/* Chunk containing desired char. */
-    int index;				/* Index of desired character within
+static void ElideBboxProc(chunkPtr, index, y, lineHeight, baseline, xPtr, yPtr, widthPtr,
+                          heightPtr) TkTextDispChunk *chunkPtr; /* Chunk containing desired char. */
+int index;                                                      /* Index of desired character within
 					 * the chunk. */
-    int y;				/* Topmost pixel in area allocated
+int y;                                                          /* Topmost pixel in area allocated
 					 * for this line. */
-    int lineHeight;			/* Height of line, in pixels. */
-    int baseline;			/* Location of line's baseline, in
+int lineHeight;                                                 /* Height of line, in pixels. */
+int baseline;                                                   /* Location of line's baseline, in
 					 * pixels measured down from y. */
-    int *xPtr, *yPtr;			/* Gets filled in with coords of
+int *xPtr, *yPtr;                                               /* Gets filled in with coords of
 					 * character's upper-left pixel.
 					 * X-coord is in same coordinate
 					 * system as chunkPtr->x. */
-    int *widthPtr;			/* Gets filled in with width of
+int *widthPtr;                                                  /* Gets filled in with width of
 					 * character, in pixels. */
-    int *heightPtr;			/* Gets filled in with height of
+int *heightPtr;                                                 /* Gets filled in with height of
 					 * character, in pixels. */
 {
     *xPtr = chunkPtr->x;
@@ -4280,9 +4127,7 @@ ElideBboxProc(chunkPtr, index, y, lineHeight, baseline, xPtr, yPtr,
     *widthPtr = *heightPtr = 0;
 }
 
-
-static int
-ElideMeasureProc(TkTextDispChunk * chunkPtr, int x)
+static int ElideMeasureProc(TkTextDispChunk *chunkPtr, int x)
 {
     return 0 /*chunkPtr->numBytes - 1*/;
 }
@@ -4310,25 +4155,24 @@ ElideMeasureProc(TkTextDispChunk * chunkPtr, int x)
  *--------------------------------------------------------------
  */
 
-int
-TkTextCharLayoutProc(textPtr, indexPtr, segPtr, byteOffset, maxX, maxBytes,
-	noCharsYet, wrapMode, chunkPtr)
-    TkText *textPtr;		/* Text widget being layed out. */
-    TkTextIndex *indexPtr;	/* Index of first character to lay out
+int TkTextCharLayoutProc(textPtr, indexPtr, segPtr, byteOffset, maxX, maxBytes, noCharsYet,
+                         wrapMode, chunkPtr)
+TkText *textPtr;       /* Text widget being layed out. */
+TkTextIndex *indexPtr; /* Index of first character to lay out
 				 * (corresponds to segPtr and offset). */
-    TkTextSegment *segPtr;	/* Segment being layed out. */
-    int byteOffset;		/* Byte offset within segment of first
+TkTextSegment *segPtr; /* Segment being layed out. */
+int byteOffset;        /* Byte offset within segment of first
 				 * character to consider. */
-    int maxX;			/* Chunk must not occupy pixels at this
+int maxX;              /* Chunk must not occupy pixels at this
 				 * position or higher. */
-    int maxBytes;		/* Chunk must not include more than this
+int maxBytes;          /* Chunk must not include more than this
 				 * many characters. */
-    int noCharsYet;		/* Non-zero means no characters have been
+int noCharsYet;        /* Non-zero means no characters have been
 				 * assigned to this display line yet. */
-    TkWrapMode wrapMode;	/* How to handle line wrapping: TEXT_WRAPMODE_CHAR,
+TkWrapMode wrapMode;   /* How to handle line wrapping: TEXT_WRAPMODE_CHAR,
 				 * TEXT_WRAPMODE_NONE, or TEXT_WRAPMODE_WORD. */
-    register TkTextDispChunk *chunkPtr;
-				/* Structure to fill in with information
+register TkTextDispChunk *chunkPtr;
+/* Structure to fill in with information
 				 * about this chunk.  The x field has already
 				 * been set by the caller. */
 {
@@ -4353,37 +4197,35 @@ TkTextCharLayoutProc(textPtr, indexPtr, segPtr, byteOffset, maxX, maxBytes,
 
     p = segPtr->body.chars + byteOffset;
     tkfont = chunkPtr->stylePtr->sValuePtr->tkfont;
-    bytesThatFit = MeasureChars(tkfont, p, maxBytes, chunkPtr->x, maxX, 0,
-	    &nextX);
+    bytesThatFit = MeasureChars(tkfont, p, maxBytes, chunkPtr->x, maxX, 0, &nextX);
     if (bytesThatFit < maxBytes) {
-	if ((bytesThatFit == 0) && noCharsYet) {
-	    Tcl_UniChar ch;
+        if ((bytesThatFit == 0) && noCharsYet) {
+            Tcl_UniChar ch;
 
-	    bytesThatFit = MeasureChars(tkfont, p, Tcl_UtfToUniChar(p, &ch),
-		    chunkPtr->x, -1, 0, &nextX);
-	}
-	if ((nextX < maxX) && ((p[bytesThatFit] == ' ')
-		|| (p[bytesThatFit] == '\t'))) {
-	    /*
+            bytesThatFit =
+                MeasureChars(tkfont, p, Tcl_UtfToUniChar(p, &ch), chunkPtr->x, -1, 0, &nextX);
+        }
+        if ((nextX < maxX) && ((p[bytesThatFit] == ' ') || (p[bytesThatFit] == '\t'))) {
+            /*
 	     * Space characters are funny, in that they are considered
 	     * to fit if there is at least one pixel of space left on the
 	     * line.  Just give the space character whatever space is left.
 	     */
 
-	    nextX = maxX;
-	    bytesThatFit++;
-	}
-	if (p[bytesThatFit] == '\n') {
-	    /*
+            nextX = maxX;
+            bytesThatFit++;
+        }
+        if (p[bytesThatFit] == '\n') {
+            /*
 	     * A newline character takes up no space, so if the previous
 	     * character fits then so does the newline.
 	     */
 
-	    bytesThatFit++;
-	}
-	if (bytesThatFit == 0) {
-	    return 0;
-	}
+            bytesThatFit++;
+        }
+        if (bytesThatFit == 0) {
+            return 0;
+        }
     }
 
     Tk_GetFontMetrics(tkfont, &fm);
@@ -4404,13 +4246,12 @@ TkTextCharLayoutProc(textPtr, indexPtr, segPtr, byteOffset, maxX, maxBytes,
     chunkPtr->minHeight = 0;
     chunkPtr->width = nextX - chunkPtr->x;
     chunkPtr->breakIndex = -1;
-    ciPtr = (CharInfo *) ckalloc((unsigned)
-	    (sizeof(CharInfo) - 3 + bytesThatFit));
-    chunkPtr->clientData = (ClientData) ciPtr;
+    ciPtr = (CharInfo *)ckalloc((unsigned)(sizeof(CharInfo) - 3 + bytesThatFit));
+    chunkPtr->clientData = (ClientData)ciPtr;
     ciPtr->numBytes = bytesThatFit;
     memcpy(ciPtr->chars, p, MIN(bytesThatFit, strlen(p) + 1));
     if (p[bytesThatFit - 1] == '\n') {
-	ciPtr->numBytes--;
+        ciPtr->numBytes--;
     }
 
     /*
@@ -4421,26 +4262,24 @@ TkTextCharLayoutProc(textPtr, indexPtr, segPtr, byteOffset, maxX, maxBytes,
      */
 
     if (wrapMode != TEXT_WRAPMODE_WORD) {
-	chunkPtr->breakIndex = chunkPtr->numBytes;
+        chunkPtr->breakIndex = chunkPtr->numBytes;
     } else {
-	for (count = bytesThatFit, p += bytesThatFit - 1; count > 0;
-		count--, p--) {
-	    if (isspace(UCHAR(*p))) {
-		chunkPtr->breakIndex = count;
-		break;
-	    }
-	}
-	if ((bytesThatFit + byteOffset) == segPtr->size) {
-	    for (nextPtr = segPtr->nextPtr; nextPtr != NULL;
-		    nextPtr = nextPtr->nextPtr) {
-		if (nextPtr->size != 0) {
-		    if (nextPtr->typePtr != &tkTextCharType) {
-			chunkPtr->breakIndex = chunkPtr->numBytes;
-		    }
-		    break;
-		}
-	    }
-	}
+        for (count = bytesThatFit, p += bytesThatFit - 1; count > 0; count--, p--) {
+            if (isspace(UCHAR(*p))) {
+                chunkPtr->breakIndex = count;
+                break;
+            }
+        }
+        if ((bytesThatFit + byteOffset) == segPtr->size) {
+            for (nextPtr = segPtr->nextPtr; nextPtr != NULL; nextPtr = nextPtr->nextPtr) {
+                if (nextPtr->size != 0) {
+                    if (nextPtr->typePtr != &tkTextCharType) {
+                        chunkPtr->breakIndex = chunkPtr->numBytes;
+                    }
+                    break;
+                }
+            }
+        }
     }
     return 1;
 }
@@ -4462,20 +4301,20 @@ TkTextCharLayoutProc(textPtr, indexPtr, segPtr, byteOffset, maxX, maxBytes,
  *--------------------------------------------------------------
  */
 
-static void
-CharDisplayProc(TkTextDispChunk * chunkPtr, int x, int y, int height, int baseline, Display * display, Drawable dst, int screenY)
+static void CharDisplayProc(TkTextDispChunk *chunkPtr, int x, int y, int height, int baseline,
+                            Display *display, Drawable dst, int screenY)
 {
-    CharInfo *ciPtr = (CharInfo *) chunkPtr->clientData;
+    CharInfo *ciPtr = (CharInfo *)chunkPtr->clientData;
     TextStyle *stylePtr;
     StyleValues *sValuePtr;
     int offsetBytes, offsetX;
 
     if ((x + chunkPtr->width) <= 0) {
-	/*
+        /*
 	 * The chunk is off-screen.
 	 */
 
-	return;
+        return;
     }
 
     stylePtr = chunkPtr->stylePtr;
@@ -4492,8 +4331,8 @@ CharDisplayProc(TkTextDispChunk * chunkPtr, int x, int y, int height, int baseli
     offsetX = x;
     offsetBytes = 0;
     if (x < 0) {
-	offsetBytes = MeasureChars(sValuePtr->tkfont, ciPtr->chars,
-	    ciPtr->numBytes, x, 0, x - chunkPtr->x, &offsetX);
+        offsetBytes = MeasureChars(sValuePtr->tkfont, ciPtr->chars, ciPtr->numBytes, x, 0,
+                                   x - chunkPtr->x, &offsetX);
     }
 
     /*
@@ -4501,30 +4340,28 @@ CharDisplayProc(TkTextDispChunk * chunkPtr, int x, int y, int height, int baseli
      */
 
     if (!sValuePtr->elide && (ciPtr->numBytes > offsetBytes) && (stylePtr->fgGC != None)) {
-	int numBytes = ciPtr->numBytes - offsetBytes;
-	char *string = ciPtr->chars + offsetBytes;
+        int numBytes = ciPtr->numBytes - offsetBytes;
+        char *string = ciPtr->chars + offsetBytes;
 
-	if ((numBytes > 0) && (string[numBytes - 1] == '\t')) {
-	    numBytes--;
-	}
-	Tk_DrawChars(display, dst, stylePtr->fgGC, sValuePtr->tkfont, string,
-		numBytes, offsetX, y + baseline - sValuePtr->offset);
-	if (sValuePtr->underline) {
-	    Tk_UnderlineChars(display, dst, stylePtr->fgGC, sValuePtr->tkfont,
-		    ciPtr->chars + offsetBytes, offsetX,
-		    y + baseline - sValuePtr->offset, 0, numBytes);
+        if ((numBytes > 0) && (string[numBytes - 1] == '\t')) {
+            numBytes--;
+        }
+        Tk_DrawChars(display, dst, stylePtr->fgGC, sValuePtr->tkfont, string, numBytes, offsetX,
+                     y + baseline - sValuePtr->offset);
+        if (sValuePtr->underline) {
+            Tk_UnderlineChars(display, dst, stylePtr->fgGC, sValuePtr->tkfont,
+                              ciPtr->chars + offsetBytes, offsetX, y + baseline - sValuePtr->offset,
+                              0, numBytes);
+        }
+        if (sValuePtr->overstrike) {
+            Tk_FontMetrics fm;
 
-	}
-	if (sValuePtr->overstrike) {
-	    Tk_FontMetrics fm;
-
-	    Tk_GetFontMetrics(sValuePtr->tkfont, &fm);
-	    Tk_UnderlineChars(display, dst, stylePtr->fgGC, sValuePtr->tkfont,
-		    ciPtr->chars + offsetBytes, offsetX,
-		    y + baseline - sValuePtr->offset
-			    - fm.descent - (fm.ascent * 3) / 10,
-		    0, numBytes);
-	}
+            Tk_GetFontMetrics(sValuePtr->tkfont, &fm);
+            Tk_UnderlineChars(display, dst, stylePtr->fgGC, sValuePtr->tkfont,
+                              ciPtr->chars + offsetBytes, offsetX,
+                              y + baseline - sValuePtr->offset - fm.descent - (fm.ascent * 3) / 10,
+                              0, numBytes);
+        }
     }
 }
 
@@ -4546,12 +4383,11 @@ CharDisplayProc(TkTextDispChunk * chunkPtr, int x, int y, int height, int baseli
  *--------------------------------------------------------------
  */
 
-static void
-CharUndisplayProc(TkText * textPtr, TkTextDispChunk * chunkPtr)
+static void CharUndisplayProc(TkText *textPtr, TkTextDispChunk *chunkPtr)
 {
-    CharInfo *ciPtr = (CharInfo *) chunkPtr->clientData;
+    CharInfo *ciPtr = (CharInfo *)chunkPtr->clientData;
 
-    ckfree((char *) ciPtr);
+    ckfree((char *)ciPtr);
 }
 
 /*
@@ -4572,15 +4408,14 @@ CharUndisplayProc(TkText * textPtr, TkTextDispChunk * chunkPtr)
  *--------------------------------------------------------------
  */
 
-static int
-CharMeasureProc(TkTextDispChunk * chunkPtr, int x)
+static int CharMeasureProc(TkTextDispChunk *chunkPtr, int x)
 {
-    CharInfo *ciPtr = (CharInfo *) chunkPtr->clientData;
+    CharInfo *ciPtr = (CharInfo *)chunkPtr->clientData;
     int endX;
 
-    return MeasureChars(chunkPtr->stylePtr->sValuePtr->tkfont, ciPtr->chars,
-	    chunkPtr->numBytes, chunkPtr->x, x, 0, &endX);
-						/* CHAR OFFSET */
+    return MeasureChars(chunkPtr->stylePtr->sValuePtr->tkfont, ciPtr->chars, chunkPtr->numBytes,
+                        chunkPtr->x, x, 0, &endX);
+    /* CHAR OFFSET */
 }
 
 /*
@@ -4606,59 +4441,56 @@ CharMeasureProc(TkTextDispChunk * chunkPtr, int x)
  *--------------------------------------------------------------
  */
 
-static void
-CharBboxProc(chunkPtr, byteIndex, y, lineHeight, baseline, xPtr, yPtr,
-	widthPtr, heightPtr)
-    TkTextDispChunk *chunkPtr;		/* Chunk containing desired char. */
-    int byteIndex;			/* Byte offset of desired character
+static void CharBboxProc(chunkPtr, byteIndex, y, lineHeight, baseline, xPtr, yPtr, widthPtr,
+                         heightPtr) TkTextDispChunk *chunkPtr; /* Chunk containing desired char. */
+int byteIndex;                                                 /* Byte offset of desired character
 					 * within the chunk. */
-    int y;				/* Topmost pixel in area allocated
+int y;                                                         /* Topmost pixel in area allocated
 					 * for this line. */
-    int lineHeight;			/* Height of line, in pixels. */
-    int baseline;			/* Location of line's baseline, in
+int lineHeight;                                                /* Height of line, in pixels. */
+int baseline;                                                  /* Location of line's baseline, in
 					 * pixels measured down from y. */
-    int *xPtr, *yPtr;			/* Gets filled in with coords of
+int *xPtr, *yPtr;                                              /* Gets filled in with coords of
 					 * character's upper-left pixel.
 					 * X-coord is in same coordinate
 					 * system as chunkPtr->x. */
-    int *widthPtr;			/* Gets filled in with width of
+int *widthPtr;                                                 /* Gets filled in with width of
 					 * character, in pixels. */
-    int *heightPtr;			/* Gets filled in with height of
+int *heightPtr;                                                /* Gets filled in with height of
 					 * character, in pixels. */
 {
-    CharInfo *ciPtr = (CharInfo *) chunkPtr->clientData;
+    CharInfo *ciPtr = (CharInfo *)chunkPtr->clientData;
     int maxX;
 
     maxX = chunkPtr->width + chunkPtr->x;
-    MeasureChars(chunkPtr->stylePtr->sValuePtr->tkfont, ciPtr->chars,
-	    byteIndex, chunkPtr->x, -1, 0, xPtr);
+    MeasureChars(chunkPtr->stylePtr->sValuePtr->tkfont, ciPtr->chars, byteIndex, chunkPtr->x, -1, 0,
+                 xPtr);
 
     if (byteIndex == ciPtr->numBytes) {
-	/*
+        /*
 	 * This situation only happens if the last character in a line
 	 * is a space character, in which case it absorbs all of the
 	 * extra space in the line (see TkTextCharLayoutProc).
 	 */
 
-	*widthPtr = maxX - *xPtr;
-    } else if ((ciPtr->chars[byteIndex] == '\t')
-	    && (byteIndex == ciPtr->numBytes - 1)) {
-	/*
+        *widthPtr = maxX - *xPtr;
+    } else if ((ciPtr->chars[byteIndex] == '\t') && (byteIndex == ciPtr->numBytes - 1)) {
+        /*
 	 * The desired character is a tab character that terminates a
 	 * chunk;  give it all the space left in the chunk.
 	 */
 
-	*widthPtr = maxX - *xPtr;
+        *widthPtr = maxX - *xPtr;
     } else {
         Tcl_UniChar ch;
-	char *p = ciPtr->chars + byteIndex;
-	MeasureChars(chunkPtr->stylePtr->sValuePtr->tkfont,
-		p, Tcl_UtfToUniChar(p, &ch), *xPtr, -1, 0, widthPtr);
-	if (*widthPtr > maxX) {
-	    *widthPtr = maxX - *xPtr;
-	} else {
-	    *widthPtr -= *xPtr;
-	}
+        char *p = ciPtr->chars + byteIndex;
+        MeasureChars(chunkPtr->stylePtr->sValuePtr->tkfont, p, Tcl_UtfToUniChar(p, &ch), *xPtr, -1,
+                     0, widthPtr);
+        if (*widthPtr > maxX) {
+            *widthPtr = maxX - *xPtr;
+        } else {
+            *widthPtr -= *xPtr;
+        }
     }
     *yPtr = y + baseline - chunkPtr->minAscent;
     *heightPtr = chunkPtr->minAscent + chunkPtr->minDescent;
@@ -4684,16 +4516,15 @@ CharBboxProc(chunkPtr, byteIndex, y, lineHeight, baseline, xPtr, yPtr,
  *----------------------------------------------------------------------
  */
 
-static void
-AdjustForTab(textPtr, tabArrayPtr, index, chunkPtr)
-    TkText *textPtr;			/* Information about the text widget as
+static void AdjustForTab(textPtr, tabArrayPtr, index,
+                         chunkPtr) TkText *textPtr; /* Information about the text widget as
 					 * a whole. */
-    TkTextTabArray *tabArrayPtr;	/* Information about the tab stops
+TkTextTabArray *tabArrayPtr;                        /* Information about the tab stops
 					 * that apply to this line.  May be
 					 * NULL to indicate default tabbing
 					 * (every 8 chars). */
-    int index;				/* Index of current tab stop. */
-    TkTextDispChunk *chunkPtr;		/* Chunk whose last character is
+int index;                                          /* Index of current tab stop. */
+TkTextDispChunk *chunkPtr;                          /* Chunk whose last character is
 					 * the tab;  the following chunks
 					 * contain information to be shifted
 					 * right. */
@@ -4707,11 +4538,11 @@ AdjustForTab(textPtr, tabArrayPtr, index, chunkPtr)
     TkTextTabAlign alignment;
 
     if (chunkPtr->nextPtr == NULL) {
-	/*
+        /*
 	 * Nothing after the actual tab;  just return.
 	 */
 
-	return;
+        return;
     }
 
     /*
@@ -4721,57 +4552,56 @@ AdjustForTab(textPtr, tabArrayPtr, index, chunkPtr)
 
     x = chunkPtr->nextPtr->x;
     if ((tabArrayPtr == NULL) || (tabArrayPtr->numTabs == 0)) {
-	/*
+        /*
 	 * No tab information has been given, so use the default
 	 * interpretation of tabs.
 	 */
 
-	desired = NextTabStop(textPtr->tkfont, x, 0);
-	goto update;
+        desired = NextTabStop(textPtr->tkfont, x, 0);
+        goto update;
     }
 
     if (index < tabArrayPtr->numTabs) {
-	alignment = tabArrayPtr->tabs[index].alignment;
-	tabX = tabArrayPtr->tabs[index].location;
+        alignment = tabArrayPtr->tabs[index].alignment;
+        tabX = tabArrayPtr->tabs[index].location;
     } else {
-	/*
+        /*
 	 * Ran out of tab stops;  compute a tab position by extrapolating
 	 * from the last two tab positions.
 	 */
 
-	if (tabArrayPtr->numTabs > 1) {
-	    prev = tabArrayPtr->tabs[tabArrayPtr->numTabs-2].location;
-	} else {
-	    prev = 0;
-	}
-	alignment = tabArrayPtr->tabs[tabArrayPtr->numTabs-1].alignment;
-	tabX = tabArrayPtr->tabs[tabArrayPtr->numTabs-1].location
-		+ (index + 1 - tabArrayPtr->numTabs)
-		* (tabArrayPtr->tabs[tabArrayPtr->numTabs-1].location - prev);
+        if (tabArrayPtr->numTabs > 1) {
+            prev = tabArrayPtr->tabs[tabArrayPtr->numTabs - 2].location;
+        } else {
+            prev = 0;
+        }
+        alignment = tabArrayPtr->tabs[tabArrayPtr->numTabs - 1].alignment;
+        tabX = tabArrayPtr->tabs[tabArrayPtr->numTabs - 1].location +
+               (index + 1 - tabArrayPtr->numTabs) *
+                   (tabArrayPtr->tabs[tabArrayPtr->numTabs - 1].location - prev);
     }
 
     if (alignment == LEFT) {
-	desired = tabX;
-	goto update;
+        desired = tabX;
+        goto update;
     }
 
     if ((alignment == CENTER) || (alignment == RIGHT)) {
-	/*
+        /*
 	 * Compute the width of all the information in the tab group,
 	 * then use it to pick a desired location.
 	 */
 
-	width = 0;
-	for (chunkPtr2 = chunkPtr->nextPtr; chunkPtr2 != NULL;
-		chunkPtr2 = chunkPtr2->nextPtr) {
-	    width += chunkPtr2->width;
-	}
-	if (alignment == CENTER) {
-	    desired = tabX - width/2;
-	} else {
-	    desired = tabX - width;
-	}
-	goto update;
+        width = 0;
+        for (chunkPtr2 = chunkPtr->nextPtr; chunkPtr2 != NULL; chunkPtr2 = chunkPtr2->nextPtr) {
+            width += chunkPtr2->width;
+        }
+        if (alignment == CENTER) {
+            desired = tabX - width / 2;
+        } else {
+            desired = tabX - width;
+        }
+        goto update;
     }
 
     /*
@@ -4782,47 +4612,45 @@ AdjustForTab(textPtr, tabArrayPtr, index, chunkPtr)
 
     decimalChunkPtr = NULL;
     decimal = gotDigit = 0;
-    for (chunkPtr2 = chunkPtr->nextPtr; chunkPtr2 != NULL;
-	    chunkPtr2 = chunkPtr2->nextPtr) {
-	if (chunkPtr2->displayProc != CharDisplayProc) {
-	    continue;
-	}
-	ciPtr = (CharInfo *) chunkPtr2->clientData;
-	for (p = ciPtr->chars, i = 0; i < ciPtr->numBytes; p++, i++) {
-	    if (isdigit(UCHAR(*p))) {
-		gotDigit = 1;
-	    } else if ((*p == '.') || (*p == ',')) {
-		decimal = p-ciPtr->chars;
-		decimalChunkPtr = chunkPtr2;
-	    } else if (gotDigit) {
-		if (decimalChunkPtr == NULL) {
-		    decimal = p-ciPtr->chars;
-		    decimalChunkPtr = chunkPtr2;
-		}
-		goto endOfNumber;
-	    }
-	}
+    for (chunkPtr2 = chunkPtr->nextPtr; chunkPtr2 != NULL; chunkPtr2 = chunkPtr2->nextPtr) {
+        if (chunkPtr2->displayProc != CharDisplayProc) {
+            continue;
+        }
+        ciPtr = (CharInfo *)chunkPtr2->clientData;
+        for (p = ciPtr->chars, i = 0; i < ciPtr->numBytes; p++, i++) {
+            if (isdigit(UCHAR(*p))) {
+                gotDigit = 1;
+            } else if ((*p == '.') || (*p == ',')) {
+                decimal = p - ciPtr->chars;
+                decimalChunkPtr = chunkPtr2;
+            } else if (gotDigit) {
+                if (decimalChunkPtr == NULL) {
+                    decimal = p - ciPtr->chars;
+                    decimalChunkPtr = chunkPtr2;
+                }
+                goto endOfNumber;
+            }
+        }
     }
-    endOfNumber:
+endOfNumber:
     if (decimalChunkPtr != NULL) {
-	int curX;
+        int curX;
 
-	ciPtr = (CharInfo *) decimalChunkPtr->clientData;
-	MeasureChars(decimalChunkPtr->stylePtr->sValuePtr->tkfont,
-		ciPtr->chars, decimal, decimalChunkPtr->x, -1, 0, &curX);
-	desired = tabX - (curX - x);
-	goto update;
+        ciPtr = (CharInfo *)decimalChunkPtr->clientData;
+        MeasureChars(decimalChunkPtr->stylePtr->sValuePtr->tkfont, ciPtr->chars, decimal,
+                     decimalChunkPtr->x, -1, 0, &curX);
+        desired = tabX - (curX - x);
+        goto update;
     } else {
-	/*
+        /*
 	 * There wasn't a decimal point.  Right justify the text.
 	 */
 
-	width = 0;
-	for (chunkPtr2 = chunkPtr->nextPtr; chunkPtr2 != NULL;
-		chunkPtr2 = chunkPtr2->nextPtr) {
-	    width += chunkPtr2->width;
-	}
-	desired = tabX - width;
+        width = 0;
+        for (chunkPtr2 = chunkPtr->nextPtr; chunkPtr2 != NULL; chunkPtr2 = chunkPtr2->nextPtr) {
+            width += chunkPtr2->width;
+        }
+        desired = tabX - width;
     }
 
     /*
@@ -4832,15 +4660,14 @@ AdjustForTab(textPtr, tabArrayPtr, index, chunkPtr)
      * space character.
      */
 
-    update:
+update:
     delta = desired - x;
     MeasureChars(textPtr->tkfont, " ", 1, 0, -1, 0, &spaceWidth);
     if (delta < spaceWidth) {
-	delta = spaceWidth;
+        delta = spaceWidth;
     }
-    for (chunkPtr2 = chunkPtr->nextPtr; chunkPtr2 != NULL;
-	    chunkPtr2 = chunkPtr2->nextPtr) {
-	chunkPtr2->x += delta;
+    for (chunkPtr2 = chunkPtr->nextPtr; chunkPtr2 != NULL; chunkPtr2 = chunkPtr2->nextPtr) {
+        chunkPtr2->x += delta;
     }
     chunkPtr->width += delta;
 }
@@ -4866,52 +4693,51 @@ AdjustForTab(textPtr, tabArrayPtr, index, chunkPtr)
  *----------------------------------------------------------------------
  */
 
-static int
-SizeOfTab(TkText * textPtr, TkTextTabArray * tabArrayPtr, int index, int x, int maxX)
+static int SizeOfTab(TkText *textPtr, TkTextTabArray *tabArrayPtr, int index, int x, int maxX)
 {
     int tabX, prev, result, spaceWidth;
     TkTextTabAlign alignment;
 
     if ((tabArrayPtr == NULL) || (tabArrayPtr->numTabs == 0)) {
-	tabX = NextTabStop(textPtr->tkfont, x, 0);
-	return tabX - x;
+        tabX = NextTabStop(textPtr->tkfont, x, 0);
+        return tabX - x;
     }
     if (index < tabArrayPtr->numTabs) {
-	tabX = tabArrayPtr->tabs[index].location;
-	alignment = tabArrayPtr->tabs[index].alignment;
+        tabX = tabArrayPtr->tabs[index].location;
+        alignment = tabArrayPtr->tabs[index].alignment;
     } else {
-	/*
+        /*
 	 * Ran out of tab stops;  compute a tab position by extrapolating
 	 * from the last two tab positions.
 	 */
 
-	if (tabArrayPtr->numTabs > 1) {
-	    prev = tabArrayPtr->tabs[tabArrayPtr->numTabs-2].location;
-	} else {
-	    prev = 0;
-	}
-	tabX = tabArrayPtr->tabs[tabArrayPtr->numTabs-1].location
-		+ (index + 1 - tabArrayPtr->numTabs)
-		* (tabArrayPtr->tabs[tabArrayPtr->numTabs-1].location - prev);
-	alignment = tabArrayPtr->tabs[tabArrayPtr->numTabs-1].alignment;
+        if (tabArrayPtr->numTabs > 1) {
+            prev = tabArrayPtr->tabs[tabArrayPtr->numTabs - 2].location;
+        } else {
+            prev = 0;
+        }
+        tabX = tabArrayPtr->tabs[tabArrayPtr->numTabs - 1].location +
+               (index + 1 - tabArrayPtr->numTabs) *
+                   (tabArrayPtr->tabs[tabArrayPtr->numTabs - 1].location - prev);
+        alignment = tabArrayPtr->tabs[tabArrayPtr->numTabs - 1].alignment;
     }
     if (alignment == CENTER) {
-	/*
+        /*
 	 * Be very careful in the arithmetic below, because maxX may
 	 * be the largest positive number:  watch out for integer
 	 * overflow.
 	 */
 
-	if ((maxX-tabX) < (tabX - x)) {
-	    result = (maxX - x) - 2*(maxX - tabX);
-	} else {
-	    result = 0;
-	}
-	goto done;
+        if ((maxX - tabX) < (tabX - x)) {
+            result = (maxX - x) - 2 * (maxX - tabX);
+        } else {
+            result = 0;
+        }
+        goto done;
     }
     if (alignment == RIGHT) {
-	result = 0;
-	goto done;
+        result = 0;
+        goto done;
     }
 
     /*
@@ -4922,15 +4748,15 @@ SizeOfTab(TkText * textPtr, TkTextTabArray * tabArrayPtr, int index, int x, int 
      */
 
     if (tabX > x) {
-	result = tabX - x;
+        result = tabX - x;
     } else {
-	result = 0;
+        result = 0;
     }
 
-    done:
+done:
     MeasureChars(textPtr->tkfont, " ", 1, 0, -1, 0, &spaceWidth);
     if (result < spaceWidth) {
-	result = spaceWidth;
+        result = spaceWidth;
     }
     return result;
 }
@@ -4954,20 +4780,19 @@ SizeOfTab(TkText * textPtr, TkTextTabArray * tabArrayPtr, int index, int x, int 
  *---------------------------------------------------------------------------
  */
 
-static int
-NextTabStop(Tk_Font tkfont, int x, int tabOrigin)
+static int NextTabStop(Tk_Font tkfont, int x, int tabOrigin)
 {
     int tabWidth, rem;
 
     tabWidth = Tk_TextWidth(tkfont, "0", 1) * 8;
     if (tabWidth == 0) {
-	tabWidth = 1;
+        tabWidth = 1;
     }
 
     x += tabWidth;
     rem = (x - tabOrigin) % tabWidth;
     if (rem < 0) {
-	rem += tabWidth;
+        rem += tabWidth;
     }
     x -= rem;
     return x;
@@ -5003,58 +4828,56 @@ NextTabStop(Tk_Font tkfont, int x, int tabOrigin)
  *--------------------------------------------------------------
  */
 
-static int
-MeasureChars(Tk_Font tkfont, CONST char * source, int maxBytes, int startX, int maxX, int tabOrigin, int * nextXPtr)
+static int MeasureChars(Tk_Font tkfont, CONST char *source, int maxBytes, int startX, int maxX,
+                        int tabOrigin, int *nextXPtr)
 {
     int curX, width, ch;
     CONST char *special, *end, *start;
 
-    ch = 0;			/* lint. */
+    ch = 0; /* lint. */
     curX = startX;
     special = source;
     end = source + maxBytes;
-    for (start = source; start < end; ) {
-	if (start >= special) {
-	    /*
+    for (start = source; start < end;) {
+        if (start >= special) {
+            /*
 	     * Find the next special character in the string.
 	     */
 
-	    for (special = start; special < end; special++) {
-		ch = *special;
-		if ((ch == '\t') || (ch == '\n')) {
-		    break;
-		}
-	    }
-	}
+            for (special = start; special < end; special++) {
+                ch = *special;
+                if ((ch == '\t') || (ch == '\n')) {
+                    break;
+                }
+            }
+        }
 
-	/*
+        /*
 	 * Special points at the next special character (or the end of the
 	 * string).  Process characters between start and special.
 	 */
 
-	if ((maxX >= 0) && (curX >= maxX)) {
-	    break;
-	}
-	start += Tk_MeasureChars(tkfont, start, special - start, maxX - curX,
-		0, &width);
-	curX += width;
-	if (start < special) {
-	    /*
+        if ((maxX >= 0) && (curX >= maxX)) {
+            break;
+        }
+        start += Tk_MeasureChars(tkfont, start, special - start, maxX - curX, 0, &width);
+        curX += width;
+        if (start < special) {
+            /*
 	     * No more chars fit in line.
 	     */
 
-	    break;
-	}
-	if (special < end) {
-	    if (ch == '\t') {
-		start++;
-	    } else {
-		break;
-	    }
-	}
+            break;
+        }
+        if (special < end) {
+            if (ch == '\t') {
+                start++;
+            } else {
+                break;
+            }
+        }
     }
 
     *nextXPtr = curX;
     return start - source;
 }
-

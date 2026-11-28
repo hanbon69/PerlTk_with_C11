@@ -19,9 +19,9 @@
 #define _TCLMATH
 
 #if defined(MAC_TCL)
-#   include "tclMacMath.h"
+#include "tclMacMath.h"
 #else
-#   include <math.h>
+#include <math.h>
 #endif
 
 #endif /* _TCLMATH */

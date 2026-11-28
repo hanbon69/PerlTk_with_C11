@@ -18,11 +18,11 @@
  * Prototypes for procedures defined later in this file:
  */
 
-static int	Pkgd_SubCmd _ANSI_ARGS_((ClientData clientData,
-		    Tcl_Interp *interp, int argc, char **argv));
-static int	Pkgd_UnsafeCmd _ANSI_ARGS_((ClientData clientData,
-		    Tcl_Interp *interp, int argc, char **argv));
-
+static int Pkgd_SubCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int argc,
+                                    char **argv));
+static int Pkgd_UnsafeCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int argc,
+                                       char **argv));
+
 /*
  *----------------------------------------------------------------------
  *
@@ -40,12 +40,11 @@ static int	Pkgd_UnsafeCmd _ANSI_ARGS_((ClientData clientData,
  *----------------------------------------------------------------------
  */
 
-int
-Pkgf_Init(Tcl_Interp * interp)
+int Pkgf_Init(Tcl_Interp *interp)
 {
     static char script[] = "if 44 {open non_existent}";
     if (Tcl_InitStubs(interp, TCL_VERSION, 1) == NULL) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
     return Tcl_Eval(interp, script);
 }

@@ -16,7 +16,6 @@
 #include "tkPort.h"
 #include "tkInt.h"
 
-
 /*
  *--------------------------------------------------------------
  *
@@ -42,8 +41,7 @@
  *--------------------------------------------------------------
  */
 
-CONST char *
-Tk_SetAppName(Tk_Window tkwin, CONST char * name)
+CONST char *Tk_SetAppName(Tk_Window tkwin, CONST char *name)
 {
     return name;
 }
@@ -69,8 +67,7 @@ Tk_SetAppName(Tk_Window tkwin, CONST char * name)
  *----------------------------------------------------------------------
  */
 
-int
-TkGetInterpNames(Tcl_Interp * interp, Tk_Window tkwin)
+int TkGetInterpNames(Tcl_Interp *interp, Tk_Window tkwin)
 {
     return TCL_OK;
 }

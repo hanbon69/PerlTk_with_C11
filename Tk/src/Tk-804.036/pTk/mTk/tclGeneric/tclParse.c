@@ -46,140 +46,425 @@
  * TYPE_BRACE -         Character is a curly brace (either left or right).
  */
 
-#define TYPE_NORMAL             0
-#define TYPE_SPACE              0x1
-#define TYPE_COMMAND_END        0x2
-#define TYPE_SUBS               0x4
-#define TYPE_QUOTE              0x8
-#define TYPE_CLOSE_PAREN        0x10
-#define TYPE_CLOSE_BRACK        0x20
-#define TYPE_BRACE              0x40
+#define TYPE_NORMAL 0
+#define TYPE_SPACE 0x1
+#define TYPE_COMMAND_END 0x2
+#define TYPE_SUBS 0x4
+#define TYPE_QUOTE 0x8
+#define TYPE_CLOSE_PAREN 0x10
+#define TYPE_CLOSE_BRACK 0x20
+#define TYPE_BRACE 0x40
 
-#define CHAR_TYPE(c) (charTypeTable+128)[(int)(c)]
+#define CHAR_TYPE(c) (charTypeTable + 128)[(int)(c)]
 
 static CONST char charTypeTable[] = {
     /*
      * Negative character values, from -128 to -1:
      */
 
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
 
     /*
      * Positive character values, from 0-127:
      */
 
-    TYPE_SUBS,        TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_SPACE,       TYPE_COMMAND_END, TYPE_SPACE,
-    TYPE_SPACE,       TYPE_SPACE,       TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_SPACE,       TYPE_NORMAL,      TYPE_QUOTE,       TYPE_NORMAL,
-    TYPE_SUBS,        TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_CLOSE_PAREN, TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_COMMAND_END,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_SUBS,
-    TYPE_SUBS,        TYPE_CLOSE_BRACK, TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_BRACE,
-    TYPE_NORMAL,      TYPE_BRACE,       TYPE_NORMAL,      TYPE_NORMAL,
+    TYPE_SUBS,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_SPACE,
+    TYPE_COMMAND_END,
+    TYPE_SPACE,
+    TYPE_SPACE,
+    TYPE_SPACE,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_SPACE,
+    TYPE_NORMAL,
+    TYPE_QUOTE,
+    TYPE_NORMAL,
+    TYPE_SUBS,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_CLOSE_PAREN,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_COMMAND_END,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_SUBS,
+    TYPE_SUBS,
+    TYPE_CLOSE_BRACK,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_BRACE,
+    TYPE_NORMAL,
+    TYPE_BRACE,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
 
     /*
      * Large unsigned character values, from 128-255:
      */
 
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
-    TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,      TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
+    TYPE_NORMAL,
 };
 
 /*
  * Prototypes for local procedures defined in this file:
  */
 
-static int		CommandComplete _ANSI_ARGS_((CONST char *script,
-			    int numBytes));
-static int		ParseComment _ANSI_ARGS_((CONST char *src, int numBytes,
-			    Tcl_Parse *parsePtr));
-static int		ParseTokens _ANSI_ARGS_((CONST char *src, int numBytes,
-			    int mask, Tcl_Parse *parsePtr));
+static int CommandComplete _ANSI_ARGS_((CONST char *script, int numBytes));
+static int ParseComment _ANSI_ARGS_((CONST char *src, int numBytes, Tcl_Parse *parsePtr));
+static int ParseTokens _ANSI_ARGS_((CONST char *src, int numBytes, int mask, Tcl_Parse *parsePtr));
 
 /*
  *----------------------------------------------------------------------
@@ -207,28 +492,28 @@ static int		ParseTokens _ANSI_ARGS_((CONST char *src, int numBytes,
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_ParseCommand(Tcl_Interp * interp, CONST char * string, register int numBytes, int nested, register Tcl_Parse * parsePtr)
+int Tcl_ParseCommand(Tcl_Interp *interp, CONST char *string, register int numBytes, int nested,
+                     register Tcl_Parse *parsePtr)
 {
-    register CONST char *src;	/* Points to current character
+    register CONST char *src; /* Points to current character
 				 * in the command. */
-    char type;			/* Result returned by CHAR_TYPE(*src). */
-    Tcl_Token *tokenPtr;	/* Pointer to token being filled in. */
-    int wordIndex;		/* Index of word token for current word. */
-    int terminators;		/* CHAR_TYPE bits that indicate the end
+    char type;                /* Result returned by CHAR_TYPE(*src). */
+    Tcl_Token *tokenPtr;      /* Pointer to token being filled in. */
+    int wordIndex;            /* Index of word token for current word. */
+    int terminators;          /* CHAR_TYPE bits that indicate the end
 				 * of a command. */
-    CONST char *termPtr;	/* Set by Tcl_ParseBraces/QuotedString to
+    CONST char *termPtr;      /* Set by Tcl_ParseBraces/QuotedString to
 				 * point to char after terminating one. */
     int scanned;
 
-    if ((string == NULL) && (numBytes>0)) {
-	if (interp != NULL) {
-	    Tcl_SetResult(interp, "can't parse a NULL pointer", TCL_STATIC);
-	}
-	return TCL_ERROR;
+    if ((string == NULL) && (numBytes > 0)) {
+        if (interp != NULL) {
+            Tcl_SetResult(interp, "can't parse a NULL pointer", TCL_STATIC);
+        }
+        return TCL_ERROR;
     }
     if (numBytes < 0) {
-	numBytes = strlen(string);
+        numBytes = strlen(string);
     }
     parsePtr->commentStart = NULL;
     parsePtr->commentSize = 0;
@@ -245,9 +530,9 @@ Tcl_ParseCommand(Tcl_Interp * interp, CONST char * string, register int numBytes
     parsePtr->incomplete = 0;
     parsePtr->errorType = TCL_PARSE_SUCCESS;
     if (nested != 0) {
-	terminators = TYPE_COMMAND_END | TYPE_CLOSE_BRACK;
+        terminators = TYPE_COMMAND_END | TYPE_CLOSE_BRACK;
     } else {
-	terminators = TYPE_COMMAND_END;
+        terminators = TYPE_COMMAND_END;
     }
 
     /*
@@ -256,11 +541,12 @@ Tcl_ParseCommand(Tcl_Interp * interp, CONST char * string, register int numBytes
      */
 
     scanned = ParseComment(string, numBytes, parsePtr);
-    src = (string + scanned); numBytes -= scanned;
+    src = (string + scanned);
+    numBytes -= scanned;
     if (numBytes == 0) {
-	if (nested) {
-	    parsePtr->incomplete = nested;
-	}
+        if (nested) {
+            parsePtr->incomplete = nested;
+        }
     }
 
     /*
@@ -270,128 +556,127 @@ Tcl_ParseCommand(Tcl_Interp * interp, CONST char * string, register int numBytes
 
     parsePtr->commandStart = src;
     while (1) {
-	/*
+        /*
 	 * Create the token for the word.
 	 */
 
-	if (parsePtr->numTokens == parsePtr->tokensAvailable) {
-	    TclExpandTokenArray(parsePtr);
-	}
-	wordIndex = parsePtr->numTokens;
-	tokenPtr = &parsePtr->tokenPtr[wordIndex];
-	tokenPtr->type = TCL_TOKEN_WORD;
+        if (parsePtr->numTokens == parsePtr->tokensAvailable) {
+            TclExpandTokenArray(parsePtr);
+        }
+        wordIndex = parsePtr->numTokens;
+        tokenPtr = &parsePtr->tokenPtr[wordIndex];
+        tokenPtr->type = TCL_TOKEN_WORD;
 
-	/*
+        /*
 	 * Skip white space before the word. Also skip a backslash-newline
 	 * sequence: it should be treated just like white space.
 	 */
 
-	scanned = TclParseWhiteSpace(src, numBytes, parsePtr, &type);
-	src += scanned; numBytes -= scanned;
-	if (numBytes == 0) {
-	    parsePtr->term = src;
-	    break;
-	}
-	if ((type & terminators) != 0) {
-	    parsePtr->term = src;
-	    src++;
-	    break;
-	}
-	tokenPtr->start = src;
-	parsePtr->numTokens++;
-	parsePtr->numWords++;
+        scanned = TclParseWhiteSpace(src, numBytes, parsePtr, &type);
+        src += scanned;
+        numBytes -= scanned;
+        if (numBytes == 0) {
+            parsePtr->term = src;
+            break;
+        }
+        if ((type & terminators) != 0) {
+            parsePtr->term = src;
+            src++;
+            break;
+        }
+        tokenPtr->start = src;
+        parsePtr->numTokens++;
+        parsePtr->numWords++;
 
-	/*
+        /*
 	 * At this point the word can have one of three forms: something
 	 * enclosed in quotes, something enclosed in braces, or an
 	 * unquoted word (anything else).
 	 */
 
-	if (*src == '"') {
-	    if (Tcl_ParseQuotedString(interp, src, numBytes,
-		    parsePtr, 1, &termPtr) != TCL_OK) {
-		goto error;
-	    }
-	    src = termPtr; numBytes = parsePtr->end - src;
-	} else if (*src == '{') {
-	    if (Tcl_ParseBraces(interp, src, numBytes,
-		    parsePtr, 1, &termPtr) != TCL_OK) {
-		goto error;
-	    }
-	    src = termPtr; numBytes = parsePtr->end - src;
-	} else {
-	    /*
+        if (*src == '"') {
+            if (Tcl_ParseQuotedString(interp, src, numBytes, parsePtr, 1, &termPtr) != TCL_OK) {
+                goto error;
+            }
+            src = termPtr;
+            numBytes = parsePtr->end - src;
+        } else if (*src == '{') {
+            if (Tcl_ParseBraces(interp, src, numBytes, parsePtr, 1, &termPtr) != TCL_OK) {
+                goto error;
+            }
+            src = termPtr;
+            numBytes = parsePtr->end - src;
+        } else {
+            /*
 	     * This is an unquoted word.  Call ParseTokens and let it do
 	     * all of the work.
 	     */
 
-	    if (ParseTokens(src, numBytes, TYPE_SPACE|terminators,
-		    parsePtr) != TCL_OK) {
-		goto error;
-	    }
-	    src = parsePtr->term; numBytes = parsePtr->end - src;
-	}
+            if (ParseTokens(src, numBytes, TYPE_SPACE | terminators, parsePtr) != TCL_OK) {
+                goto error;
+            }
+            src = parsePtr->term;
+            numBytes = parsePtr->end - src;
+        }
 
-	/*
+        /*
 	 * Finish filling in the token for the word and check for the
 	 * special case of a word consisting of a single range of
 	 * literal text.
 	 */
 
-	tokenPtr = &parsePtr->tokenPtr[wordIndex];
-	tokenPtr->size = src - tokenPtr->start;
-	tokenPtr->numComponents = parsePtr->numTokens - (wordIndex + 1);
-	if ((tokenPtr->numComponents == 1)
-		&& (tokenPtr[1].type == TCL_TOKEN_TEXT)) {
-	    tokenPtr->type = TCL_TOKEN_SIMPLE_WORD;
-	}
+        tokenPtr = &parsePtr->tokenPtr[wordIndex];
+        tokenPtr->size = src - tokenPtr->start;
+        tokenPtr->numComponents = parsePtr->numTokens - (wordIndex + 1);
+        if ((tokenPtr->numComponents == 1) && (tokenPtr[1].type == TCL_TOKEN_TEXT)) {
+            tokenPtr->type = TCL_TOKEN_SIMPLE_WORD;
+        }
 
-	/*
+        /*
 	 * Do two additional checks: (a) make sure we're really at the
 	 * end of a word (there might have been garbage left after a
 	 * quoted or braced word), and (b) check for the end of the
 	 * command.
 	 */
 
-	scanned = TclParseWhiteSpace(src, numBytes, parsePtr, &type);
-	if (scanned) {
-	    src += scanned; numBytes -= scanned;
-	    continue;
-	}
+        scanned = TclParseWhiteSpace(src, numBytes, parsePtr, &type);
+        if (scanned) {
+            src += scanned;
+            numBytes -= scanned;
+            continue;
+        }
 
-	if (numBytes == 0) {
-	    parsePtr->term = src;
-	    break;
-	}
-	if ((type & terminators) != 0) {
-	    parsePtr->term = src;
-	    src++;
-	    break;
-	}
-	if (src[-1] == '"') {
-	    if (interp != NULL) {
-		Tcl_SetResult(interp, "extra characters after close-quote",
-			TCL_STATIC);
-	    }
-	    parsePtr->errorType = TCL_PARSE_QUOTE_EXTRA;
-	} else {
-	    if (interp != NULL) {
-		Tcl_SetResult(interp, "extra characters after close-brace",
-			TCL_STATIC);
-	    }
-	    parsePtr->errorType = TCL_PARSE_BRACE_EXTRA;
-	}
-	parsePtr->term = src;
-	goto error;
+        if (numBytes == 0) {
+            parsePtr->term = src;
+            break;
+        }
+        if ((type & terminators) != 0) {
+            parsePtr->term = src;
+            src++;
+            break;
+        }
+        if (src[-1] == '"') {
+            if (interp != NULL) {
+                Tcl_SetResult(interp, "extra characters after close-quote", TCL_STATIC);
+            }
+            parsePtr->errorType = TCL_PARSE_QUOTE_EXTRA;
+        } else {
+            if (interp != NULL) {
+                Tcl_SetResult(interp, "extra characters after close-brace", TCL_STATIC);
+            }
+            parsePtr->errorType = TCL_PARSE_BRACE_EXTRA;
+        }
+        parsePtr->term = src;
+        goto error;
     }
 
     parsePtr->commandSize = src - parsePtr->commandStart;
     return TCL_OK;
 
-    error:
+error:
     Tcl_FreeParse(parsePtr);
     if (parsePtr->commandStart == NULL) {
-	parsePtr->commandStart = string;
+        parsePtr->commandStart = string;
     }
     parsePtr->commandSize = parsePtr->end - parsePtr->commandStart;
     return TCL_ERROR;
@@ -416,34 +701,34 @@ Tcl_ParseCommand(Tcl_Interp * interp, CONST char * string, register int numBytes
  *
  *----------------------------------------------------------------------
  */
-int
-TclParseWhiteSpace(CONST char * src, register int numBytes, Tcl_Parse * parsePtr, char * typePtr)
+int TclParseWhiteSpace(CONST char *src, register int numBytes, Tcl_Parse *parsePtr, char *typePtr)
 {
     register char type = TYPE_NORMAL;
     register CONST char *p = src;
 
     while (1) {
-	while (numBytes && ((type = CHAR_TYPE(*p)) & TYPE_SPACE)) {
-	    numBytes--; p++;
-	}
-	if (numBytes && (type & TYPE_SUBS)) {
-	    if (*p != '\\') {
-		break;
-	    }
-	    if (--numBytes == 0) {
-		break;
-	    }
-	    if (p[1] != '\n') {
-		break;
-	    }
-	    p+=2;
-	    if (--numBytes == 0) {
-		parsePtr->incomplete = 1;
-		break;
-	    }
-	    continue;
-	}
-	break;
+        while (numBytes && ((type = CHAR_TYPE(*p)) & TYPE_SPACE)) {
+            numBytes--;
+            p++;
+        }
+        if (numBytes && (type & TYPE_SUBS)) {
+            if (*p != '\\') {
+                break;
+            }
+            if (--numBytes == 0) {
+                break;
+            }
+            if (p[1] != '\n') {
+                break;
+            }
+            p += 2;
+            if (--numBytes == 0) {
+                parsePtr->incomplete = 1;
+                break;
+            }
+            continue;
+        }
+        break;
     }
     *typePtr = type;
     return (p - src);
@@ -471,28 +756,27 @@ TclParseWhiteSpace(CONST char * src, register int numBytes, Tcl_Parse * parsePtr
  *
  *----------------------------------------------------------------------
  */
-int
-TclParseHex(CONST char * src, int numBytes, Tcl_UniChar * resultPtr)
+int TclParseHex(CONST char *src, int numBytes, Tcl_UniChar *resultPtr)
 {
     Tcl_UniChar result = 0;
     register CONST char *p = src;
 
     while (numBytes--) {
-	unsigned char digit = UCHAR(*p);
+        unsigned char digit = UCHAR(*p);
 
-	if (!isxdigit(digit))
-	    break;
+        if (!isxdigit(digit))
+            break;
 
-	++p;
-	result <<= 4;
+        ++p;
+        result <<= 4;
 
-	if (digit >= 'a') {
-	    result |= (10 + digit - 'a');
-	} else if (digit >= 'A') {
-	    result |= (10 + digit - 'A');
-	} else {
-	    result |= (digit - '0');
-	}
+        if (digit >= 'a') {
+            result |= (10 + digit - 'a');
+        } else if (digit >= 'A') {
+            result |= (10 + digit - 'A');
+        } else {
+            result |= (digit - '0');
+        }
     }
 
     *resultPtr = result;
@@ -520,19 +804,18 @@ TclParseHex(CONST char * src, int numBytes, Tcl_UniChar * resultPtr)
  *
  *----------------------------------------------------------------------
  */
-int
-TclParseBackslash(CONST char * src, int numBytes, int * readPtr, char * dst)
+int TclParseBackslash(CONST char *src, int numBytes, int *readPtr, char *dst)
 {
-    register CONST char *p = src+1;
+    register CONST char *p = src + 1;
     Tcl_UniChar result;
     int count;
     char buf[TCL_UTF_MAX];
 
     if (numBytes == 0) {
-	if (readPtr != NULL) {
-	    *readPtr = 0;
-	}
-	return 0;
+        if (readPtr != NULL) {
+            *readPtr = 0;
+        }
+        return 0;
     }
 
     if (dst == NULL) {
@@ -540,10 +823,10 @@ TclParseBackslash(CONST char * src, int numBytes, int * readPtr, char * dst)
     }
 
     if (numBytes == 1) {
-	/* Can only scan the backslash.  Return it. */
-	result = '\\';
-	count = 1;
-	goto done;
+        /* Can only scan the backslash.  Return it. */
+        result = '\\';
+        count = 1;
+        goto done;
     }
 
     count = 2;
@@ -556,99 +839,100 @@ TclParseBackslash(CONST char * src, int numBytes, int * readPtr, char * dst)
          * could result in non-portable Tcl scripts.
          */
 
-        case 'a':
-            result = 0x7;
-            break;
-        case 'b':
-            result = 0x8;
-            break;
-        case 'f':
-            result = 0xc;
-            break;
-        case 'n':
-            result = 0xa;
-            break;
-        case 'r':
-            result = 0xd;
-            break;
-        case 't':
-            result = 0x9;
-            break;
-        case 'v':
-            result = 0xb;
-            break;
-        case 'x':
-	    count += TclParseHex(p+1, numBytes-1, &result);
-	    if (count == 2) {
-		/* No hexadigits -> This is just "x". */
-		result = 'x';
-	    } else {
-		/* Keep only the last byte (2 hex digits) */
-		result = (unsigned char) result;
-	    }
-            break;
-        case 'u':
-	    count += TclParseHex(p+1, (numBytes > 5) ? 4 : numBytes-1, &result);
-	    if (count == 2) {
-		/* No hexadigits -> This is just "u". */
-		result = 'u';
-	    }
-            break;
-        case '\n':
-            count--;
-            do {
-                p++; count++;
-            } while ((count < numBytes) && ((*p == ' ') || (*p == '\t')));
-            result = ' ';
-            break;
-        case 0:
-            result = '\\';
-            count = 1;
-            break;
-        default:
-            /*
+    case 'a':
+        result = 0x7;
+        break;
+    case 'b':
+        result = 0x8;
+        break;
+    case 'f':
+        result = 0xc;
+        break;
+    case 'n':
+        result = 0xa;
+        break;
+    case 'r':
+        result = 0xd;
+        break;
+    case 't':
+        result = 0x9;
+        break;
+    case 'v':
+        result = 0xb;
+        break;
+    case 'x':
+        count += TclParseHex(p + 1, numBytes - 1, &result);
+        if (count == 2) {
+            /* No hexadigits -> This is just "x". */
+            result = 'x';
+        } else {
+            /* Keep only the last byte (2 hex digits) */
+            result = (unsigned char)result;
+        }
+        break;
+    case 'u':
+        count += TclParseHex(p + 1, (numBytes > 5) ? 4 : numBytes - 1, &result);
+        if (count == 2) {
+            /* No hexadigits -> This is just "u". */
+            result = 'u';
+        }
+        break;
+    case '\n':
+        count--;
+        do {
+            p++;
+            count++;
+        } while ((count < numBytes) && ((*p == ' ') || (*p == '\t')));
+        result = ' ';
+        break;
+    case 0:
+        result = '\\';
+        count = 1;
+        break;
+    default:
+        /*
              * Check for an octal number \oo?o?
              */
-            if (isdigit(UCHAR(*p)) && (UCHAR(*p) < '8')) { /* INTL: digit */
-                result = (unsigned char)(*p - '0');
-                p++;
-                if ((numBytes == 2) || !isdigit(UCHAR(*p)) /* INTL: digit */
-			|| (UCHAR(*p) >= '8')) {
-                    break;
-                }
-                count = 3;
-                result = (unsigned char)((result << 3) + (*p - '0'));
-                p++;
-                if ((numBytes == 3) || !isdigit(UCHAR(*p)) /* INTL: digit */
-			|| (UCHAR(*p) >= '8')) {
-                    break;
-                }
-                count = 4;
-                result = (unsigned char)((result << 3) + (*p - '0'));
+        if (isdigit(UCHAR(*p)) && (UCHAR(*p) < '8')) { /* INTL: digit */
+            result = (unsigned char)(*p - '0');
+            p++;
+            if ((numBytes == 2) || !isdigit(UCHAR(*p)) /* INTL: digit */
+                || (UCHAR(*p) >= '8')) {
                 break;
             }
-            /*
+            count = 3;
+            result = (unsigned char)((result << 3) + (*p - '0'));
+            p++;
+            if ((numBytes == 3) || !isdigit(UCHAR(*p)) /* INTL: digit */
+                || (UCHAR(*p) >= '8')) {
+                break;
+            }
+            count = 4;
+            result = (unsigned char)((result << 3) + (*p - '0'));
+            break;
+        }
+        /*
              * We have to convert here in case the user has put a
              * backslash in front of a multi-byte utf-8 character.
              * While this means nothing special, we shouldn't break up
              * a correct utf-8 character. [Bug #217987] test subst-3.2
              */
-	    if (Tcl_UtfCharComplete(p, numBytes - 1)) {
-	        count = Tcl_UtfToUniChar(p, &result) + 1; /* +1 for '\' */
-	    } else {
-		char utfBytes[TCL_UTF_MAX];
-		memcpy(utfBytes, p, (size_t) (numBytes - 1));
-		utfBytes[numBytes - 1] = '\0';
-	        count = Tcl_UtfToUniChar(utfBytes, &result) + 1;
-	    }
-            break;
+        if (Tcl_UtfCharComplete(p, numBytes - 1)) {
+            count = Tcl_UtfToUniChar(p, &result) + 1; /* +1 for '\' */
+        } else {
+            char utfBytes[TCL_UTF_MAX];
+            memcpy(utfBytes, p, (size_t)(numBytes - 1));
+            utfBytes[numBytes - 1] = '\0';
+            count = Tcl_UtfToUniChar(utfBytes, &result) + 1;
+        }
+        break;
     }
 
-    done:
+done:
     if (readPtr != NULL) {
         *readPtr = count;
     }
-    return Tcl_UniCharToUtf((int) result, dst);
+    return Tcl_UniCharToUtf((int)result, dst);
 }
 
 /*
@@ -668,46 +952,49 @@ TclParseBackslash(CONST char * src, int numBytes, int * readPtr, char * dst)
  *
  *----------------------------------------------------------------------
  */
-static int
-ParseComment(CONST char * src, register int numBytes, Tcl_Parse * parsePtr)
+static int ParseComment(CONST char *src, register int numBytes, Tcl_Parse *parsePtr)
 {
     register CONST char *p = src;
     while (numBytes) {
-	char type;
-	int scanned;
-	do {
-	    scanned = TclParseWhiteSpace(p, numBytes, parsePtr, &type);
-	    p += scanned; numBytes -= scanned;
-	} while (numBytes && (*p == '\n') && (p++,numBytes--));
-	if ((numBytes == 0) || (*p != '#')) {
-	    break;
-	}
-	if (parsePtr->commentStart == NULL) {
-	    parsePtr->commentStart = p;
-	}
-	while (numBytes) {
-	    if (*p == '\\') {
-		scanned = TclParseWhiteSpace(p, numBytes, parsePtr, &type);
-		if (scanned) {
-		    p += scanned; numBytes -= scanned;
-		} else {
-		    /*
+        char type;
+        int scanned;
+        do {
+            scanned = TclParseWhiteSpace(p, numBytes, parsePtr, &type);
+            p += scanned;
+            numBytes -= scanned;
+        } while (numBytes && (*p == '\n') && (p++, numBytes--));
+        if ((numBytes == 0) || (*p != '#')) {
+            break;
+        }
+        if (parsePtr->commentStart == NULL) {
+            parsePtr->commentStart = p;
+        }
+        while (numBytes) {
+            if (*p == '\\') {
+                scanned = TclParseWhiteSpace(p, numBytes, parsePtr, &type);
+                if (scanned) {
+                    p += scanned;
+                    numBytes -= scanned;
+                } else {
+                    /*
 		     * General backslash substitution in comments isn't
 		     * part of the formal spec, but test parse-15.47
 		     * and history indicate that it has been the de facto
 		     * rule.  Don't change it now.
 		     */
-		    TclParseBackslash(p, numBytes, &scanned, NULL);
-		    p += scanned; numBytes -= scanned;
-		}
-	    } else {
-		p++; numBytes--;
-		if (p[-1] == '\n') {
-		    break;
-		}
-	    }
-	}
-	parsePtr->commentSize = p - parsePtr->commentStart;
+                    TclParseBackslash(p, numBytes, &scanned, NULL);
+                    p += scanned;
+                    numBytes -= scanned;
+                }
+            } else {
+                p++;
+                numBytes--;
+                if (p[-1] == '\n') {
+                    break;
+                }
+            }
+        }
+        parsePtr->commentSize = p - parsePtr->commentStart;
     }
     return (p - src);
 }
@@ -739,8 +1026,8 @@ ParseComment(CONST char * src, register int numBytes, Tcl_Parse * parsePtr)
  *----------------------------------------------------------------------
  */
 
-static int
-ParseTokens(register CONST char * src, register int numBytes, int mask, Tcl_Parse * parsePtr)
+static int ParseTokens(register CONST char *src, register int numBytes, int mask,
+                       Tcl_Parse *parsePtr)
 {
     char type;
     int originalTokens, varToken;
@@ -756,154 +1043,152 @@ ParseTokens(register CONST char * src, register int numBytes, int mask, Tcl_Pars
 
     originalTokens = parsePtr->numTokens;
     while (numBytes && !((type = CHAR_TYPE(*src)) & mask)) {
-	if (parsePtr->numTokens == parsePtr->tokensAvailable) {
-	    TclExpandTokenArray(parsePtr);
-	}
-	tokenPtr = &parsePtr->tokenPtr[parsePtr->numTokens];
-	tokenPtr->start = src;
-	tokenPtr->numComponents = 0;
+        if (parsePtr->numTokens == parsePtr->tokensAvailable) {
+            TclExpandTokenArray(parsePtr);
+        }
+        tokenPtr = &parsePtr->tokenPtr[parsePtr->numTokens];
+        tokenPtr->start = src;
+        tokenPtr->numComponents = 0;
 
-	if ((type & TYPE_SUBS) == 0) {
-	    /*
+        if ((type & TYPE_SUBS) == 0) {
+            /*
 	     * This is a simple range of characters.  Scan to find the end
 	     * of the range.
 	     */
 
-	    while ((++src, --numBytes)
-		    && !(CHAR_TYPE(*src) & (mask | TYPE_SUBS))) {
-		/* empty loop */
-	    }
-	    tokenPtr->type = TCL_TOKEN_TEXT;
-	    tokenPtr->size = src - tokenPtr->start;
-	    parsePtr->numTokens++;
-	} else if (*src == '$') {
-	    /*
+            while ((++src, --numBytes) && !(CHAR_TYPE(*src) & (mask | TYPE_SUBS))) {
+                /* empty loop */
+            }
+            tokenPtr->type = TCL_TOKEN_TEXT;
+            tokenPtr->size = src - tokenPtr->start;
+            parsePtr->numTokens++;
+        } else if (*src == '$') {
+            /*
 	     * This is a variable reference.  Call Tcl_ParseVarName to do
 	     * all the dirty work of parsing the name.
 	     */
 
-	    varToken = parsePtr->numTokens;
-	    if (Tcl_ParseVarName(parsePtr->interp, src, numBytes,
-		    parsePtr, 1) != TCL_OK) {
-		return TCL_ERROR;
-	    }
-	    src += parsePtr->tokenPtr[varToken].size;
-	    numBytes -= parsePtr->tokenPtr[varToken].size;
-	} else if (*src == '[') {
-	    /*
+            varToken = parsePtr->numTokens;
+            if (Tcl_ParseVarName(parsePtr->interp, src, numBytes, parsePtr, 1) != TCL_OK) {
+                return TCL_ERROR;
+            }
+            src += parsePtr->tokenPtr[varToken].size;
+            numBytes -= parsePtr->tokenPtr[varToken].size;
+        } else if (*src == '[') {
+            /*
 	     * Command substitution.  Call Tcl_ParseCommand recursively
 	     * (and repeatedly) to parse the nested command(s), then
 	     * throw away the parse information.
 	     */
 
-	    src++; numBytes--;
-	    while (1) {
-		if (Tcl_ParseCommand(parsePtr->interp, src,
-			numBytes, 1, &nested) != TCL_OK) {
-		    parsePtr->errorType = nested.errorType;
-		    parsePtr->term = nested.term;
-		    parsePtr->incomplete = nested.incomplete;
-		    return TCL_ERROR;
-		}
-		src = nested.commandStart + nested.commandSize;
-		numBytes = parsePtr->end - src;
+            src++;
+            numBytes--;
+            while (1) {
+                if (Tcl_ParseCommand(parsePtr->interp, src, numBytes, 1, &nested) != TCL_OK) {
+                    parsePtr->errorType = nested.errorType;
+                    parsePtr->term = nested.term;
+                    parsePtr->incomplete = nested.incomplete;
+                    return TCL_ERROR;
+                }
+                src = nested.commandStart + nested.commandSize;
+                numBytes = parsePtr->end - src;
 
-		/*
+                /*
 		 * This is equivalent to Tcl_FreeParse(&nested), but
 		 * presumably inlined here for sake of runtime optimization
 		 */
 
-		if (nested.tokenPtr != nested.staticTokens) {
-		    ckfree((char *) nested.tokenPtr);
-		}
+                if (nested.tokenPtr != nested.staticTokens) {
+                    ckfree((char *)nested.tokenPtr);
+                }
 
-		/*
+                /*
 		 * Check for the closing ']' that ends the command
 		 * substitution.  It must have been the last character of
 		 * the parsed command.
 		 */
 
-		if ((nested.term < parsePtr->end) && (*nested.term == ']')
-			&& !nested.incomplete) {
-		    break;
-		}
-		if (numBytes == 0) {
-		    if (parsePtr->interp != NULL) {
-			Tcl_SetResult(parsePtr->interp,
-			    "missing close-bracket", TCL_STATIC);
-		    }
-		    parsePtr->errorType = TCL_PARSE_MISSING_BRACKET;
-		    parsePtr->term = tokenPtr->start;
-		    parsePtr->incomplete = 1;
-		    return TCL_ERROR;
-		}
-	    }
-	    tokenPtr->type = TCL_TOKEN_COMMAND;
-	    tokenPtr->size = src - tokenPtr->start;
-	    parsePtr->numTokens++;
-	} else if (*src == '\\') {
-	    /*
+                if ((nested.term < parsePtr->end) && (*nested.term == ']') && !nested.incomplete) {
+                    break;
+                }
+                if (numBytes == 0) {
+                    if (parsePtr->interp != NULL) {
+                        Tcl_SetResult(parsePtr->interp, "missing close-bracket", TCL_STATIC);
+                    }
+                    parsePtr->errorType = TCL_PARSE_MISSING_BRACKET;
+                    parsePtr->term = tokenPtr->start;
+                    parsePtr->incomplete = 1;
+                    return TCL_ERROR;
+                }
+            }
+            tokenPtr->type = TCL_TOKEN_COMMAND;
+            tokenPtr->size = src - tokenPtr->start;
+            parsePtr->numTokens++;
+        } else if (*src == '\\') {
+            /*
 	     * Backslash substitution.
 	     */
-	    TclParseBackslash(src, numBytes, &tokenPtr->size, NULL);
+            TclParseBackslash(src, numBytes, &tokenPtr->size, NULL);
 
-	    if (tokenPtr->size == 1) {
-		/* Just a backslash, due to end of string */
-		tokenPtr->type = TCL_TOKEN_TEXT;
-		parsePtr->numTokens++;
-		src++; numBytes--;
-		continue;
-	    }
+            if (tokenPtr->size == 1) {
+                /* Just a backslash, due to end of string */
+                tokenPtr->type = TCL_TOKEN_TEXT;
+                parsePtr->numTokens++;
+                src++;
+                numBytes--;
+                continue;
+            }
 
-	    if (src[1] == '\n') {
-		if (numBytes == 2) {
-		    parsePtr->incomplete = 1;
-		}
+            if (src[1] == '\n') {
+                if (numBytes == 2) {
+                    parsePtr->incomplete = 1;
+                }
 
-		/*
+                /*
 		 * Note: backslash-newline is special in that it is
 		 * treated the same as a space character would be.  This
 		 * means that it could terminate the token.
 		 */
 
-		if (mask & TYPE_SPACE) {
-		    if (parsePtr->numTokens == originalTokens) {
-			goto finishToken;
-		    }
-		    break;
-		}
-	    }
+                if (mask & TYPE_SPACE) {
+                    if (parsePtr->numTokens == originalTokens) {
+                        goto finishToken;
+                    }
+                    break;
+                }
+            }
 
-	    tokenPtr->type = TCL_TOKEN_BS;
-	    parsePtr->numTokens++;
-	    src += tokenPtr->size;
-	    numBytes -= tokenPtr->size;
-	} else if (*src == 0) {
-	    tokenPtr->type = TCL_TOKEN_TEXT;
-	    tokenPtr->size = 1;
-	    parsePtr->numTokens++;
-	    src++; numBytes--;
-	} else {
-	    panic("ParseTokens encountered unknown character");
-	}
+            tokenPtr->type = TCL_TOKEN_BS;
+            parsePtr->numTokens++;
+            src += tokenPtr->size;
+            numBytes -= tokenPtr->size;
+        } else if (*src == 0) {
+            tokenPtr->type = TCL_TOKEN_TEXT;
+            tokenPtr->size = 1;
+            parsePtr->numTokens++;
+            src++;
+            numBytes--;
+        } else {
+            panic("ParseTokens encountered unknown character");
+        }
     }
     if (parsePtr->numTokens == originalTokens) {
-	/*
+        /*
 	 * There was nothing in this range of text.  Add an empty token
 	 * for the empty range, so that there is always at least one
 	 * token added.
 	 */
-	if (parsePtr->numTokens == parsePtr->tokensAvailable) {
-	    TclExpandTokenArray(parsePtr);
-	}
-	tokenPtr = &parsePtr->tokenPtr[parsePtr->numTokens];
-	tokenPtr->start = src;
-	tokenPtr->numComponents = 0;
+        if (parsePtr->numTokens == parsePtr->tokensAvailable) {
+            TclExpandTokenArray(parsePtr);
+        }
+        tokenPtr = &parsePtr->tokenPtr[parsePtr->numTokens];
+        tokenPtr->start = src;
+        tokenPtr->numComponents = 0;
 
-	finishToken:
-	tokenPtr->type = TCL_TOKEN_TEXT;
-	tokenPtr->size = 0;
-	parsePtr->numTokens++;
+    finishToken:
+        tokenPtr->type = TCL_TOKEN_TEXT;
+        tokenPtr->size = 0;
+        parsePtr->numTokens++;
     }
     parsePtr->term = src;
     return TCL_OK;
@@ -927,12 +1212,11 @@ ParseTokens(register CONST char * src, register int numBytes, int mask, Tcl_Pars
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_FreeParse(Tcl_Parse * parsePtr)
+void Tcl_FreeParse(Tcl_Parse *parsePtr)
 {
     if (parsePtr->tokenPtr != parsePtr->staticTokens) {
-	ckfree((char *) parsePtr->tokenPtr);
-	parsePtr->tokenPtr = parsePtr->staticTokens;
+        ckfree((char *)parsePtr->tokenPtr);
+        parsePtr->tokenPtr = parsePtr->staticTokens;
     }
 }
 
@@ -955,18 +1239,17 @@ Tcl_FreeParse(Tcl_Parse * parsePtr)
  *----------------------------------------------------------------------
  */
 
-void
-TclExpandTokenArray(Tcl_Parse * parsePtr)
+void TclExpandTokenArray(Tcl_Parse *parsePtr)
 {
     int newCount;
     Tcl_Token *newPtr;
 
-    newCount = parsePtr->tokensAvailable*2;
-    newPtr = (Tcl_Token *) ckalloc((unsigned) (newCount * sizeof(Tcl_Token)));
-    memcpy((VOID *) newPtr, (VOID *) parsePtr->tokenPtr,
-	    (size_t) (parsePtr->tokensAvailable * sizeof(Tcl_Token)));
+    newCount = parsePtr->tokensAvailable * 2;
+    newPtr = (Tcl_Token *)ckalloc((unsigned)(newCount * sizeof(Tcl_Token)));
+    memcpy((VOID *)newPtr, (VOID *)parsePtr->tokenPtr,
+           (size_t)(parsePtr->tokensAvailable * sizeof(Tcl_Token)));
     if (parsePtr->tokenPtr != parsePtr->staticTokens) {
-	ckfree((char *) parsePtr->tokenPtr);
+        ckfree((char *)parsePtr->tokenPtr);
     }
     parsePtr->tokenPtr = newPtr;
     parsePtr->tokensAvailable = newCount;
@@ -1001,8 +1284,8 @@ TclExpandTokenArray(Tcl_Parse * parsePtr)
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_ParseVarName(Tcl_Interp * interp, CONST char * string, register int numBytes, Tcl_Parse * parsePtr, int append)
+int Tcl_ParseVarName(Tcl_Interp *interp, CONST char *string, register int numBytes,
+                     Tcl_Parse *parsePtr, int append)
 {
     Tcl_Token *tokenPtr;
     register CONST char *src;
@@ -1012,22 +1295,22 @@ Tcl_ParseVarName(Tcl_Interp * interp, CONST char * string, register int numBytes
     unsigned array;
 
     if ((numBytes == 0) || (string == NULL)) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
     if (numBytes < 0) {
-	numBytes = strlen(string);
+        numBytes = strlen(string);
     }
 
     if (!append) {
-	parsePtr->numWords = 0;
-	parsePtr->tokenPtr = parsePtr->staticTokens;
-	parsePtr->numTokens = 0;
-	parsePtr->tokensAvailable = NUM_STATIC_TOKENS;
-	parsePtr->string = string;
-	parsePtr->end = (string + numBytes);
-	parsePtr->interp = interp;
-	parsePtr->errorType = TCL_PARSE_SUCCESS;
-	parsePtr->incomplete = 0;
+        parsePtr->numWords = 0;
+        parsePtr->tokenPtr = parsePtr->staticTokens;
+        parsePtr->numTokens = 0;
+        parsePtr->tokensAvailable = NUM_STATIC_TOKENS;
+        parsePtr->string = string;
+        parsePtr->end = (string + numBytes);
+        parsePtr->interp = interp;
+        parsePtr->errorType = TCL_PARSE_SUCCESS;
+        parsePtr->incomplete = 0;
     }
 
     /*
@@ -1038,7 +1321,7 @@ Tcl_ParseVarName(Tcl_Interp * interp, CONST char * string, register int numBytes
 
     src = string;
     if ((parsePtr->numTokens + 2) > parsePtr->tokensAvailable) {
-	TclExpandTokenArray(parsePtr);
+        TclExpandTokenArray(parsePtr);
     }
     tokenPtr = &parsePtr->tokenPtr[parsePtr->numTokens];
     tokenPtr->type = TCL_TOKEN_VARIABLE;
@@ -1046,9 +1329,10 @@ Tcl_ParseVarName(Tcl_Interp * interp, CONST char * string, register int numBytes
     varIndex = parsePtr->numTokens;
     parsePtr->numTokens++;
     tokenPtr++;
-    src++; numBytes--;
+    src++;
+    numBytes--;
     if (numBytes == 0) {
-	goto justADollarSign;
+        goto justADollarSign;
     }
     tokenPtr->type = TCL_TOKEN_TEXT;
     tokenPtr->start = src;
@@ -1072,89 +1356,90 @@ Tcl_ParseVarName(Tcl_Interp * interp, CONST char * string, register int numBytes
      */
 
     if (*src == '{') {
-	src++; numBytes--;
-	tokenPtr->type = TCL_TOKEN_TEXT;
-	tokenPtr->start = src;
-	tokenPtr->numComponents = 0;
+        src++;
+        numBytes--;
+        tokenPtr->type = TCL_TOKEN_TEXT;
+        tokenPtr->start = src;
+        tokenPtr->numComponents = 0;
 
-	while (numBytes && (*src != '}')) {
-	    numBytes--; src++;
-	}
-	if (numBytes == 0) {
-	    if (interp != NULL) {
-		Tcl_SetResult(interp, "missing close-brace for variable name",
-			TCL_STATIC);
-	    }
-	    parsePtr->errorType = TCL_PARSE_MISSING_VAR_BRACE;
-	    parsePtr->term = tokenPtr->start-1;
-	    parsePtr->incomplete = 1;
-	    goto error;
-	}
-	tokenPtr->size = src - tokenPtr->start;
-	tokenPtr[-1].size = src - tokenPtr[-1].start;
-	parsePtr->numTokens++;
-	src++;
+        while (numBytes && (*src != '}')) {
+            numBytes--;
+            src++;
+        }
+        if (numBytes == 0) {
+            if (interp != NULL) {
+                Tcl_SetResult(interp, "missing close-brace for variable name", TCL_STATIC);
+            }
+            parsePtr->errorType = TCL_PARSE_MISSING_VAR_BRACE;
+            parsePtr->term = tokenPtr->start - 1;
+            parsePtr->incomplete = 1;
+            goto error;
+        }
+        tokenPtr->size = src - tokenPtr->start;
+        tokenPtr[-1].size = src - tokenPtr[-1].start;
+        parsePtr->numTokens++;
+        src++;
     } else {
-	tokenPtr->type = TCL_TOKEN_TEXT;
-	tokenPtr->start = src;
-	tokenPtr->numComponents = 0;
-	while (numBytes) {
-	    if (Tcl_UtfCharComplete(src, numBytes)) {
-	        offset = Tcl_UtfToUniChar(src, &ch);
-	    } else {
-		char utfBytes[TCL_UTF_MAX];
-		memcpy(utfBytes, src, (size_t) numBytes);
-		utfBytes[numBytes] = '\0';
-	        offset = Tcl_UtfToUniChar(utfBytes, &ch);
-	    }
-	    c = UCHAR(ch);
-	    if (isalnum(c) || (c == '_')) { /* INTL: ISO only, UCHAR. */
-		src += offset;  numBytes -= offset;
-		continue;
-	    }
-	    if ((c == ':') && (numBytes != 1) && (src[1] == ':')) {
-		src += 2; numBytes -= 2;
-		while (numBytes && (*src == ':')) {
-		    src++; numBytes--;
-		}
-		continue;
-	    }
-	    break;
-	}
+        tokenPtr->type = TCL_TOKEN_TEXT;
+        tokenPtr->start = src;
+        tokenPtr->numComponents = 0;
+        while (numBytes) {
+            if (Tcl_UtfCharComplete(src, numBytes)) {
+                offset = Tcl_UtfToUniChar(src, &ch);
+            } else {
+                char utfBytes[TCL_UTF_MAX];
+                memcpy(utfBytes, src, (size_t)numBytes);
+                utfBytes[numBytes] = '\0';
+                offset = Tcl_UtfToUniChar(utfBytes, &ch);
+            }
+            c = UCHAR(ch);
+            if (isalnum(c) || (c == '_')) { /* INTL: ISO only, UCHAR. */
+                src += offset;
+                numBytes -= offset;
+                continue;
+            }
+            if ((c == ':') && (numBytes != 1) && (src[1] == ':')) {
+                src += 2;
+                numBytes -= 2;
+                while (numBytes && (*src == ':')) {
+                    src++;
+                    numBytes--;
+                }
+                continue;
+            }
+            break;
+        }
 
-	/*
+        /*
 	 * Support for empty array names here.
 	 */
-	array = (numBytes && (*src == '('));
-	tokenPtr->size = src - tokenPtr->start;
-	if ((tokenPtr->size == 0) && !array) {
-	    goto justADollarSign;
-	}
-	parsePtr->numTokens++;
-	if (array) {
-	    /*
+        array = (numBytes && (*src == '('));
+        tokenPtr->size = src - tokenPtr->start;
+        if ((tokenPtr->size == 0) && !array) {
+            goto justADollarSign;
+        }
+        parsePtr->numTokens++;
+        if (array) {
+            /*
 	     * This is a reference to an array element.  Call
 	     * ParseTokens recursively to parse the element name,
 	     * since it could contain any number of substitutions.
 	     */
 
-	    if (ParseTokens(src+1, numBytes-1, TYPE_CLOSE_PAREN, parsePtr)
-		    != TCL_OK) {
-		goto error;
-	    }
-	    if ((parsePtr->term == (src + numBytes))
-		    || (*parsePtr->term != ')')) {
-		if (parsePtr->interp != NULL) {
-		    Tcl_SetResult(parsePtr->interp, "missing )",
-			    TCL_STATIC);
-		}
-		parsePtr->errorType = TCL_PARSE_MISSING_PAREN;
-		parsePtr->term = src;
-		parsePtr->incomplete = 1;
-		goto error;
-	    }
-	    src = parsePtr->term + 1;
-	}
+            if (ParseTokens(src + 1, numBytes - 1, TYPE_CLOSE_PAREN, parsePtr) != TCL_OK) {
+                goto error;
+            }
+            if ((parsePtr->term == (src + numBytes)) || (*parsePtr->term != ')')) {
+                if (parsePtr->interp != NULL) {
+                    Tcl_SetResult(parsePtr->interp, "missing )", TCL_STATIC);
+                }
+                parsePtr->errorType = TCL_PARSE_MISSING_PAREN;
+                parsePtr->term = src;
+                parsePtr->incomplete = 1;
+                goto error;
+            }
+            src = parsePtr->term + 1;
+        }
     }
     tokenPtr = &parsePtr->tokenPtr[varIndex];
     tokenPtr->size = src - tokenPtr->start;
@@ -1167,14 +1452,14 @@ Tcl_ParseVarName(Tcl_Interp * interp, CONST char * string, register int numBytes
      * TCL_TOKEN_TEXT token for the dollar sign.
      */
 
-    justADollarSign:
+justADollarSign:
     tokenPtr = &parsePtr->tokenPtr[varIndex];
     tokenPtr->type = TCL_TOKEN_TEXT;
     tokenPtr->size = 1;
     tokenPtr->numComponents = 0;
     return TCL_OK;
 
-    error:
+error:
     Tcl_FreeParse(parsePtr);
     return TCL_ERROR;
 }
@@ -1201,12 +1486,11 @@ Tcl_ParseVarName(Tcl_Interp * interp, CONST char * string, register int numBytes
  *----------------------------------------------------------------------
  */
 
-CONST char *
-Tcl_ParseVar(interp, string, termPtr)
-    Tcl_Interp *interp;			/* Context for looking up variable. */
-    register CONST char *string;	/* String containing variable name.
+CONST char *Tcl_ParseVar(interp, string, termPtr)
+Tcl_Interp *interp;          /* Context for looking up variable. */
+register CONST char *string; /* String containing variable name.
 					 * First character must be "$". */
-    CONST char **termPtr;		/* If non-NULL, points to word to fill
+CONST char **termPtr;        /* If non-NULL, points to word to fill
 					 * in with character just after last
 					 * one in the variable specifier. */
 
@@ -1216,23 +1500,23 @@ Tcl_ParseVar(interp, string, termPtr)
     int code;
 
     if (Tcl_ParseVarName(interp, string, -1, &parse, 0) != TCL_OK) {
-	return NULL;
+        return NULL;
     }
 
     if (termPtr != NULL) {
-	*termPtr = string + parse.tokenPtr->size;
+        *termPtr = string + parse.tokenPtr->size;
     }
     if (parse.numTokens == 1) {
-	/*
+        /*
 	 * There isn't a variable name after all: the $ is just a $.
 	 */
 
-	return "$";
+        return "$";
     }
 
     code = Tcl_EvalTokensStandard(interp, parse.tokenPtr, parse.numTokens);
     if (code != TCL_OK) {
-	return NULL;
+        return NULL;
     }
     objPtr = Tcl_GetObjResult(interp);
 
@@ -1248,7 +1532,7 @@ Tcl_ParseVar(interp, string, termPtr)
      */
 
     if (!Tcl_IsShared(objPtr)) {
-	Tcl_IncrRefCount(objPtr);
+        Tcl_IncrRefCount(objPtr);
     }
     Tcl_ResetResult(interp);
     return TclGetString(objPtr);
@@ -1283,24 +1567,23 @@ Tcl_ParseVar(interp, string, termPtr)
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_ParseBraces(interp, string, numBytes, parsePtr, append, termPtr)
-    Tcl_Interp *interp;		/* Interpreter to use for error reporting;
+int Tcl_ParseBraces(interp, string, numBytes, parsePtr, append, termPtr)
+Tcl_Interp *interp;    /* Interpreter to use for error reporting;
 				 * if NULL, then no error message is
 				 * provided. */
-    CONST char *string;		/* String containing the string in braces.
+CONST char *string;    /* String containing the string in braces.
 				 * The first character must be '{'. */
-    register int numBytes;	/* Total number of bytes in string. If < 0,
+register int numBytes; /* Total number of bytes in string. If < 0,
 				 * the string consists of all bytes up to
 				 * the first null character. */
-    register Tcl_Parse *parsePtr;
-    				/* Structure to fill in with information
+register Tcl_Parse *parsePtr;
+/* Structure to fill in with information
 				 * about the string. */
-    int append;			/* Non-zero means append tokens to existing
+int append;           /* Non-zero means append tokens to existing
 				 * information in parsePtr; zero means
 				 * ignore existing tokens in parsePtr and
 				 * reinitialize it. */
-    CONST char **termPtr;	/* If non-NULL, points to word in which to
+CONST char **termPtr; /* If non-NULL, points to word in which to
 				 * store a pointer to the character just
 				 * after the terminating '}' if the parse
 				 * was successful. */
@@ -1311,57 +1594,57 @@ Tcl_ParseBraces(interp, string, numBytes, parsePtr, append, termPtr)
     int startIndex, level, length;
 
     if ((numBytes == 0) || (string == NULL)) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
     if (numBytes < 0) {
-	numBytes = strlen(string);
+        numBytes = strlen(string);
     }
 
     if (!append) {
-	parsePtr->numWords = 0;
-	parsePtr->tokenPtr = parsePtr->staticTokens;
-	parsePtr->numTokens = 0;
-	parsePtr->tokensAvailable = NUM_STATIC_TOKENS;
-	parsePtr->string = string;
-	parsePtr->end = (string + numBytes);
-	parsePtr->interp = interp;
-	parsePtr->errorType = TCL_PARSE_SUCCESS;
+        parsePtr->numWords = 0;
+        parsePtr->tokenPtr = parsePtr->staticTokens;
+        parsePtr->numTokens = 0;
+        parsePtr->tokensAvailable = NUM_STATIC_TOKENS;
+        parsePtr->string = string;
+        parsePtr->end = (string + numBytes);
+        parsePtr->interp = interp;
+        parsePtr->errorType = TCL_PARSE_SUCCESS;
     }
 
     src = string;
     startIndex = parsePtr->numTokens;
 
     if (parsePtr->numTokens == parsePtr->tokensAvailable) {
-	TclExpandTokenArray(parsePtr);
+        TclExpandTokenArray(parsePtr);
     }
     tokenPtr = &parsePtr->tokenPtr[startIndex];
     tokenPtr->type = TCL_TOKEN_TEXT;
-    tokenPtr->start = src+1;
+    tokenPtr->start = src + 1;
     tokenPtr->numComponents = 0;
     level = 1;
     while (1) {
-	while (++src, --numBytes) {
-	    if (CHAR_TYPE(*src) != TYPE_NORMAL) {
-		break;
-	    }
-	}
-	if (numBytes == 0) {
-	    register int openBrace = 0;
+        while (++src, --numBytes) {
+            if (CHAR_TYPE(*src) != TYPE_NORMAL) {
+                break;
+            }
+        }
+        if (numBytes == 0) {
+            register int openBrace = 0;
 
-	    parsePtr->errorType = TCL_PARSE_MISSING_BRACE;
-	    parsePtr->term = string;
-	    parsePtr->incomplete = 1;
-	    if (interp == NULL) {
-		/*
+            parsePtr->errorType = TCL_PARSE_MISSING_BRACE;
+            parsePtr->term = string;
+            parsePtr->incomplete = 1;
+            if (interp == NULL) {
+                /*
 		 * Skip straight to the exit code since we have no
 		 * interpreter to put error message in.
 		 */
-		goto error;
-	    }
+                goto error;
+            }
 
-	    Tcl_SetResult(interp, "missing close-brace", TCL_STATIC);
+            Tcl_SetResult(interp, "missing close-brace", TCL_STATIC);
 
-	    /*
+            /*
 	     *  Guess if the problem is due to comments by searching
 	     *  the source string for a possible open brace within the
 	     *  context of a comment.  Since we aren't performing a
@@ -1369,37 +1652,35 @@ Tcl_ParseBraces(interp, string, numBytes, parsePtr, append, termPtr)
 	     *  by a '<whitespace>#' on the same line.
 	     */
 
-	    for (; src > string; src--) {
-		switch (*src) {
-		    case '{':
-			openBrace = 1;
-			break;
-		    case '\n':
-			openBrace = 0;
-			break;
-		    case '#' :
-			if (openBrace && (isspace(UCHAR(src[-1])))) {
-			    Tcl_AppendResult(interp,
-				    ": possible unbalanced brace in comment",
-				    (char *) NULL);
-			    goto error;
-			}
-			break;
-		}
-	    }
+            for (; src > string; src--) {
+                switch (*src) {
+                case '{':
+                    openBrace = 1;
+                    break;
+                case '\n':
+                    openBrace = 0;
+                    break;
+                case '#':
+                    if (openBrace && (isspace(UCHAR(src[-1])))) {
+                        Tcl_AppendResult(interp, ": possible unbalanced brace in comment",
+                                         (char *)NULL);
+                        goto error;
+                    }
+                    break;
+                }
+            }
 
-	    error:
-	    Tcl_FreeParse(parsePtr);
-	    return TCL_ERROR;
-	}
-	switch (*src) {
-	    case '{':
-		level++;
-		break;
-	    case '}':
-		if (--level == 0) {
-
-		    /*
+        error:
+            Tcl_FreeParse(parsePtr);
+            return TCL_ERROR;
+        }
+        switch (*src) {
+        case '{':
+            level++;
+            break;
+        case '}':
+            if (--level == 0) {
+                /*
 		     * Decide if we need to finish emitting a
 		     * partially-finished token.  There are 3 cases:
 		     *     {abc \newline xyz} or {xyz}
@@ -1412,56 +1693,55 @@ Tcl_ParseBraces(interp, string, numBytes, parsePtr, append, termPtr)
 		     * (even if empty) that describes the braced string.
 		     */
 
-		    if ((src != tokenPtr->start)
-			    || (parsePtr->numTokens == startIndex)) {
-			tokenPtr->size = (src - tokenPtr->start);
-			parsePtr->numTokens++;
-		    }
-		    if (termPtr != NULL) {
-			*termPtr = src+1;
-		    }
-		    return TCL_OK;
-		}
-		break;
-	    case '\\':
-		TclParseBackslash(src, numBytes, &length, NULL);
-		if ((length > 1) && (src[1] == '\n')) {
-		    /*
+                if ((src != tokenPtr->start) || (parsePtr->numTokens == startIndex)) {
+                    tokenPtr->size = (src - tokenPtr->start);
+                    parsePtr->numTokens++;
+                }
+                if (termPtr != NULL) {
+                    *termPtr = src + 1;
+                }
+                return TCL_OK;
+            }
+            break;
+        case '\\':
+            TclParseBackslash(src, numBytes, &length, NULL);
+            if ((length > 1) && (src[1] == '\n')) {
+                /*
 		     * A backslash-newline sequence must be collapsed, even
 		     * inside braces, so we have to split the word into
 		     * multiple tokens so that the backslash-newline can be
 		     * represented explicitly.
 		     */
 
-		    if (numBytes == 2) {
-			parsePtr->incomplete = 1;
-		    }
-		    tokenPtr->size = (src - tokenPtr->start);
-		    if (tokenPtr->size != 0) {
-			parsePtr->numTokens++;
-		    }
-		    if ((parsePtr->numTokens+1) >= parsePtr->tokensAvailable) {
-			TclExpandTokenArray(parsePtr);
-		    }
-		    tokenPtr = &parsePtr->tokenPtr[parsePtr->numTokens];
-		    tokenPtr->type = TCL_TOKEN_BS;
-		    tokenPtr->start = src;
-		    tokenPtr->size = length;
-		    tokenPtr->numComponents = 0;
-		    parsePtr->numTokens++;
+                if (numBytes == 2) {
+                    parsePtr->incomplete = 1;
+                }
+                tokenPtr->size = (src - tokenPtr->start);
+                if (tokenPtr->size != 0) {
+                    parsePtr->numTokens++;
+                }
+                if ((parsePtr->numTokens + 1) >= parsePtr->tokensAvailable) {
+                    TclExpandTokenArray(parsePtr);
+                }
+                tokenPtr = &parsePtr->tokenPtr[parsePtr->numTokens];
+                tokenPtr->type = TCL_TOKEN_BS;
+                tokenPtr->start = src;
+                tokenPtr->size = length;
+                tokenPtr->numComponents = 0;
+                parsePtr->numTokens++;
 
-		    src += length - 1;
-		    numBytes -= length - 1;
-		    tokenPtr++;
-		    tokenPtr->type = TCL_TOKEN_TEXT;
-		    tokenPtr->start = src + 1;
-		    tokenPtr->numComponents = 0;
-		} else {
-		    src += length - 1;
-		    numBytes -= length - 1;
-		}
-		break;
-	}
+                src += length - 1;
+                numBytes -= length - 1;
+                tokenPtr++;
+                tokenPtr->type = TCL_TOKEN_TEXT;
+                tokenPtr->start = src + 1;
+                tokenPtr->numComponents = 0;
+            } else {
+                src += length - 1;
+                numBytes -= length - 1;
+            }
+            break;
+        }
     }
 }
 
@@ -1494,45 +1774,45 @@ Tcl_ParseBraces(interp, string, numBytes, parsePtr, append, termPtr)
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_ParseQuotedString(Tcl_Interp * interp, CONST char * string, register int numBytes, register Tcl_Parse * parsePtr, int append, CONST char ** termPtr)
+int Tcl_ParseQuotedString(Tcl_Interp *interp, CONST char *string, register int numBytes,
+                          register Tcl_Parse *parsePtr, int append, CONST char **termPtr)
 {
     if ((numBytes == 0) || (string == NULL)) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
     if (numBytes < 0) {
-	numBytes = strlen(string);
+        numBytes = strlen(string);
     }
 
     if (!append) {
-	parsePtr->numWords = 0;
-	parsePtr->tokenPtr = parsePtr->staticTokens;
-	parsePtr->numTokens = 0;
-	parsePtr->tokensAvailable = NUM_STATIC_TOKENS;
-	parsePtr->string = string;
-	parsePtr->end = (string + numBytes);
-	parsePtr->interp = interp;
-	parsePtr->errorType = TCL_PARSE_SUCCESS;
+        parsePtr->numWords = 0;
+        parsePtr->tokenPtr = parsePtr->staticTokens;
+        parsePtr->numTokens = 0;
+        parsePtr->tokensAvailable = NUM_STATIC_TOKENS;
+        parsePtr->string = string;
+        parsePtr->end = (string + numBytes);
+        parsePtr->interp = interp;
+        parsePtr->errorType = TCL_PARSE_SUCCESS;
     }
 
-    if (ParseTokens(string+1, numBytes-1, TYPE_QUOTE, parsePtr) != TCL_OK) {
-	goto error;
+    if (ParseTokens(string + 1, numBytes - 1, TYPE_QUOTE, parsePtr) != TCL_OK) {
+        goto error;
     }
     if (*parsePtr->term != '"') {
-	if (interp != NULL) {
-	    Tcl_SetResult(parsePtr->interp, "missing \"", TCL_STATIC);
-	}
-	parsePtr->errorType = TCL_PARSE_MISSING_QUOTE;
-	parsePtr->term = string;
-	parsePtr->incomplete = 1;
-	goto error;
+        if (interp != NULL) {
+            Tcl_SetResult(parsePtr->interp, "missing \"", TCL_STATIC);
+        }
+        parsePtr->errorType = TCL_PARSE_MISSING_QUOTE;
+        parsePtr->term = string;
+        parsePtr->incomplete = 1;
+        goto error;
     }
     if (termPtr != NULL) {
-	*termPtr = (parsePtr->term + 1);
+        *termPtr = (parsePtr->term + 1);
     }
     return TCL_OK;
 
-    error:
+error:
     Tcl_FreeParse(parsePtr);
     return TCL_ERROR;
 }
@@ -1557,8 +1837,7 @@ Tcl_ParseQuotedString(Tcl_Interp * interp, CONST char * string, register int num
  *----------------------------------------------------------------------
  */
 
-static int
-CommandComplete(CONST char * script, int numBytes)
+static int CommandComplete(CONST char *script, int numBytes)
 {
     Tcl_Parse parse;
     CONST char *p, *end;
@@ -1566,18 +1845,17 @@ CommandComplete(CONST char * script, int numBytes)
 
     p = script;
     end = p + numBytes;
-    while (Tcl_ParseCommand((Tcl_Interp *) NULL, p, end - p, 0, &parse)
-	    == TCL_OK) {
-	p = parse.commandStart + parse.commandSize;
-	if (p >= end) {
-	    break;
-	}
-	Tcl_FreeParse(&parse);
+    while (Tcl_ParseCommand((Tcl_Interp *)NULL, p, end - p, 0, &parse) == TCL_OK) {
+        p = parse.commandStart + parse.commandSize;
+        if (p >= end) {
+            break;
+        }
+        Tcl_FreeParse(&parse);
     }
     if (parse.incomplete) {
-	result = 0;
+        result = 0;
     } else {
-	result = 1;
+        result = 1;
     }
     Tcl_FreeParse(&parse);
     return result;
@@ -1603,10 +1881,9 @@ CommandComplete(CONST char * script, int numBytes)
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_CommandComplete(CONST char * script)
+int Tcl_CommandComplete(CONST char *script)
 {
-    return CommandComplete(script, (int) strlen(script));
+    return CommandComplete(script, (int)strlen(script));
 }
 
 /*
@@ -1627,8 +1904,7 @@ Tcl_CommandComplete(CONST char * script)
  *----------------------------------------------------------------------
  */
 
-int
-TclObjCommandComplete(Tcl_Obj * objPtr)
+int TclObjCommandComplete(Tcl_Obj *objPtr)
 {
     CONST char *script;
     int length;
@@ -1654,32 +1930,30 @@ TclObjCommandComplete(Tcl_Obj * objPtr)
  *----------------------------------------------------------------------
  */
 
-int
-TclIsLocalScalar(CONST char * src, int len)
+int TclIsLocalScalar(CONST char *src, int len)
 {
     CONST char *p;
     CONST char *lastChar = src + (len - 1);
 
     for (p = src; p <= lastChar; p++) {
-	if ((CHAR_TYPE(*p) != TYPE_NORMAL) &&
-		(CHAR_TYPE(*p) != TYPE_COMMAND_END)) {
-	    /*
+        if ((CHAR_TYPE(*p) != TYPE_NORMAL) && (CHAR_TYPE(*p) != TYPE_COMMAND_END)) {
+            /*
 	     * TCL_COMMAND_END is returned for the last character
 	     * of the string.  By this point we know it isn't
 	     * an array or namespace reference.
 	     */
 
-	    return 0;
-	}
-	if  (*p == '(') {
-	    if (*lastChar == ')') { /* we have an array element */
-		return 0;
-	    }
-	} else if (*p == ':') {
-	    if ((p != lastChar) && *(p+1) == ':') { /* qualified name */
-		return 0;
-	    }
-	}
+            return 0;
+        }
+        if (*p == '(') {
+            if (*lastChar == ')') { /* we have an array element */
+                return 0;
+            }
+        } else if (*p == ':') {
+            if ((p != lastChar) && *(p + 1) == ':') { /* qualified name */
+                return 0;
+            }
+        }
     }
 
     return 1;

@@ -34,7 +34,7 @@ static Window TryChildren(Display *dpy, Window win, Atom WM_STATE);
 
 /* Find a window with WM_STATE, else return win itself, as per ICCCM */
 
-Window XmuClientWindow (Display *dpy, Window win)
+Window XmuClientWindow(Display *dpy, Window win)
 {
 #ifdef WIN32
     return None;
@@ -48,20 +48,19 @@ Window XmuClientWindow (Display *dpy, Window win)
 
     WM_STATE = XInternAtom(dpy, "WM_STATE", True);
     if (!WM_STATE)
-	return win;
-    XGetWindowProperty(dpy, win, WM_STATE, 0, 0, False, AnyPropertyType,
-		       &type, &format, &nitems, &after, &data);
+        return win;
+    XGetWindowProperty(dpy, win, WM_STATE, 0, 0, False, AnyPropertyType, &type, &format, &nitems,
+                       &after, &data);
     if (type)
-	return win;
+        return win;
     inf = TryChildren(dpy, win, WM_STATE);
     if (!inf)
-	inf = win;
+        inf = win;
     return inf;
 #endif
 }
 
-static
-Window TryChildren (Display *dpy, Window win, Atom WM_STATE)
+static Window TryChildren(Display *dpy, Window win, Atom WM_STATE)
 {
 #ifdef WIN32
     return None;
@@ -77,17 +76,17 @@ Window TryChildren (Display *dpy, Window win, Atom WM_STATE)
     Window inf = 0;
 
     if (!XQueryTree(dpy, win, &root, &parent, &children, &nchildren))
-	return 0;
+        return 0;
     for (i = 0; !inf && (i < nchildren); i++) {
-	XGetWindowProperty(dpy, children[i], WM_STATE, 0, 0, False,
-			   AnyPropertyType, &type, &format, &nitems,
-			   &after, &data);
-	if (type)
-	    inf = children[i];
+        XGetWindowProperty(dpy, children[i], WM_STATE, 0, 0, False, AnyPropertyType, &type, &format,
+                           &nitems, &after, &data);
+        if (type)
+            inf = children[i];
     }
     for (i = 0; !inf && (i < nchildren); i++)
-	inf = TryChildren(dpy, children[i], WM_STATE);
-    if (children) XFree((char *)children);
+        inf = TryChildren(dpy, children[i], WM_STATE);
+    if (children)
+        XFree((char *)children);
     return inf;
 #endif
 }

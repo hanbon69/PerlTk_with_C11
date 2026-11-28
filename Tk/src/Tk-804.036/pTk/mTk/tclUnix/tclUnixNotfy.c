@@ -40,7 +40,7 @@ extern Tcl_NotifierProcs tclOriginalNotifier;
    So bring in some "tkUnixPort.h" definitions
  */
 #ifdef HAVE_SYS_SELECT_H
-#   include <sys/select.h>
+#include <sys/select.h>
 #endif
 
 /*
@@ -48,17 +48,17 @@ extern Tcl_NotifierProcs tclOriginalNotifier;
  */
 
 #ifndef FD_SETSIZE
-#   ifdef OPEN_MAX
-#	define FD_SETSIZE OPEN_MAX
-#   else
-#	define FD_SETSIZE 256
-#   endif
+#ifdef OPEN_MAX
+#define FD_SETSIZE OPEN_MAX
+#else
+#define FD_SETSIZE 256
+#endif
 #endif
 #if !defined(howmany)
-#   define howmany(x, y) (((x)+((y)-1))/(y))
+#define howmany(x, y) (((x) + ((y) - 1)) / (y))
 #endif
 #ifndef NFDBITS
-#   define NFDBITS NBBY*sizeof(fd_mask)
+#define NFDBITS NBBY * sizeof(fd_mask)
 #endif
 #define MASK_SIZE howmany(FD_SETSIZE, NFDBITS)
 #endif
@@ -70,15 +70,15 @@ extern Tcl_NotifierProcs tclOriginalNotifier;
 
 typedef struct FileHandler {
     int fd;
-    int mask;                   /* Mask of desired events: TCL_READABLE,
+    int mask;                    /* Mask of desired events: TCL_READABLE,
 				 * etc. */
-    int readyMask;              /* Mask of events that have been seen since the
+    int readyMask;               /* Mask of events that have been seen since the
 				 * last time file handlers were invoked for
 				 * this file. */
-    Tcl_FileProc *proc;         /* Procedure to call, in the style of
+    Tcl_FileProc *proc;          /* Procedure to call, in the style of
 				 * Tcl_CreateFileHandler. */
-    ClientData clientData;      /* Argument to pass to proc. */
-    struct FileHandler *nextPtr;/* Next in list of all files we care about. */
+    ClientData clientData;       /* Argument to pass to proc. */
+    struct FileHandler *nextPtr; /* Next in list of all files we care about. */
 } FileHandler;
 
 /*
@@ -87,9 +87,9 @@ typedef struct FileHandler {
  */
 
 typedef struct FileHandlerEvent {
-    Tcl_Event header;           /* Information that is standard for
+    Tcl_Event header; /* Information that is standard for
 				 * all events. */
-    int fd;                     /* File descriptor that is ready.  Used
+    int fd;           /* File descriptor that is ready.  Used
 				 * to find the FileHandler structure for
 				 * the file (can't point directly to the
 				 * FileHandler structure because it could
@@ -116,34 +116,34 @@ typedef struct SelectMasks {
 
 typedef struct ThreadSpecificData {
     FileHandler *firstFileHandlerPtr;
-				/* Pointer to head of file handler list. */
-    
-    SelectMasks checkMasks;	/* This structure is used to build up the masks
+    /* Pointer to head of file handler list. */
+
+    SelectMasks checkMasks; /* This structure is used to build up the masks
 				 * to be used in the next call to select.
 				 * Bits are set in response to calls to
 				 * Tcl_CreateFileHandler. */
-    SelectMasks readyMasks;	/* This array reflects the readable/writable
+    SelectMasks readyMasks; /* This array reflects the readable/writable
 				 * conditions that were found to exist by the
 				 * last call to select. */
-    int numFdBits;              /* Number of valid bits in checkMasks
+    int numFdBits;          /* Number of valid bits in checkMasks
 				 * (one more than highest fd for which
 				 * Tcl_WatchFile has been called). */
 #ifdef TCL_THREADS
-    int onList;                 /* True if it is in this list */
-    unsigned int pollState;     /* pollState is used to implement a polling
+    int onList;             /* True if it is in this list */
+    unsigned int pollState; /* pollState is used to implement a polling
 				 * handshake between each thread and the
 				 * notifier thread. Bits defined below. */
     struct ThreadSpecificData *nextPtr, *prevPtr;
-				/* All threads that are currently waiting on
+    /* All threads that are currently waiting on
 				 * an event have their ThreadSpecificData
 				 * structure on a doubly-linked listed formed
 				 * from these pointers.  You must hold the
 				 * notifierMutex lock before accessing these
 				 * fields. */
-    Tcl_Condition waitCV;     /* Any other thread alerts a notifier
+    Tcl_Condition waitCV; /* Any other thread alerts a notifier
 				 * that an event is ready to be processed
 				 * by signaling this condition variable. */
-    int eventReady;           /* True if an event is ready to be processed.
+    int eventReady;       /* True if an event is ready to be processed.
 			       * Used as condition flag together with
 			       * waitCV above. */
 #endif
@@ -211,8 +211,8 @@ static Tcl_Condition notifierCV;
  *              seeing POLL_WANT.  The idea is to ensure it tries a select
  *              with the same bits the initial thread had set.
  */
-#define POLL_WANT       0x1
-#define POLL_DONE       0x2
+#define POLL_WANT 0x1
+#define POLL_DONE 0x2
 
 /*
  * This is the thread ID of the notifier thread that does select.
@@ -226,10 +226,9 @@ static Tcl_ThreadId notifierThread;
  */
 
 #ifdef TCL_THREADS
-static void     NotifierThreadProc _ANSI_ARGS_((ClientData clientData));
+static void NotifierThreadProc _ANSI_ARGS_((ClientData clientData));
 #endif
-static int      FileHandlerEventProc _ANSI_ARGS_((Tcl_Event *evPtr,
-		    int flags));
+static int FileHandlerEventProc _ANSI_ARGS_((Tcl_Event * evPtr, int flags));
 
 /*
  *----------------------------------------------------------------------
@@ -247,8 +246,7 @@ static int      FileHandlerEventProc _ANSI_ARGS_((Tcl_Event *evPtr,
  *----------------------------------------------------------------------
  */
 
-ClientData
-Tcl_InitNotifier()
+ClientData Tcl_InitNotifier()
 {
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
 
@@ -261,10 +259,10 @@ Tcl_InitNotifier()
 
     Tcl_MutexLock(&notifierMutex);
     if (notifierCount == 0) {
-	if (Tcl_CreateThread(&notifierThread, NotifierThreadProc, NULL,
-		     TCL_THREAD_STACK_DEFAULT, TCL_THREAD_NOFLAGS) != TCL_OK) {
-	    panic("Tcl_InitNotifier: unable to start notifier thread");
-	}
+        if (Tcl_CreateThread(&notifierThread, NotifierThreadProc, NULL, TCL_THREAD_STACK_DEFAULT,
+                             TCL_THREAD_NOFLAGS) != TCL_OK) {
+            panic("Tcl_InitNotifier: unable to start notifier thread");
+        }
     }
     notifierCount++;
 
@@ -273,12 +271,12 @@ Tcl_InitNotifier()
      */
 
     while (triggerPipe < 0) {
-	Tcl_ConditionWait(&notifierCV, &notifierMutex, NULL);
+        Tcl_ConditionWait(&notifierCV, &notifierMutex, NULL);
     }
 
     Tcl_MutexUnlock(&notifierMutex);
 #endif
-    return (ClientData) tsdPtr;
+    return (ClientData)tsdPtr;
 }
 
 /*
@@ -299,8 +297,7 @@ Tcl_InitNotifier()
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_FinalizeNotifier(ClientData clientData)
+void Tcl_FinalizeNotifier(ClientData clientData)
 {
 #ifdef TCL_THREADS
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
@@ -314,11 +311,11 @@ Tcl_FinalizeNotifier(ClientData clientData)
      */
 
     if (notifierCount == 0) {
-	if (triggerPipe < 0) {
-	    panic("Tcl_FinalizeNotifier: notifier pipe not initialized");
-	}
+        if (triggerPipe < 0) {
+            panic("Tcl_FinalizeNotifier: notifier pipe not initialized");
+        }
 
-	/*
+        /*
 	 * Send "q" message to the notifier thread so that it will
 	 * terminate.  The notifier will return from its call to select()
 	 * and notice that a "q" message has arrived, it will then close
@@ -328,10 +325,10 @@ Tcl_FinalizeNotifier(ClientData clientData)
 	 * exec, select() would not register the EOF on the pipe until the
 	 * child processes had terminated. [Bug: 4139]
 	 */
-	write(triggerPipe, "q", 1);
-	close(triggerPipe);
+        write(triggerPipe, "q", 1);
+        close(triggerPipe);
 
-	Tcl_ConditionWait(&notifierCV, &notifierMutex, NULL);
+        Tcl_ConditionWait(&notifierCV, &notifierMutex, NULL);
     }
 
     /*
@@ -365,11 +362,10 @@ Tcl_FinalizeNotifier(ClientData clientData)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_AlertNotifier(ClientData clientData)
+void Tcl_AlertNotifier(ClientData clientData)
 {
 #ifdef TCL_THREADS
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *) clientData;
+    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)clientData;
     Tcl_MutexLock(&notifierMutex);
     tsdPtr->eventReady = 1;
     Tcl_ConditionNotify(&tsdPtr->waitCV);
@@ -395,8 +391,7 @@ Tcl_AlertNotifier(ClientData clientData)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_SetTimer(Tcl_Time * timePtr)
+void Tcl_SetTimer(Tcl_Time *timePtr)
 {
     /*
      * The interval timer doesn't do anything in this implementation,
@@ -405,7 +400,7 @@ Tcl_SetTimer(Tcl_Time * timePtr)
      */
 
     if (tclStubs.tcl_SetTimer != tclOriginalNotifier.setTimerProc) {
-	tclStubs.tcl_SetTimer(timePtr);
+        tclStubs.tcl_SetTimer(timePtr);
     }
 }
 
@@ -425,10 +420,8 @@ Tcl_SetTimer(Tcl_Time * timePtr)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_ServiceModeHook(int mode)
-{
-}
+void Tcl_ServiceModeHook(int mode)
+{}
 
 /*
  *----------------------------------------------------------------------
@@ -446,29 +439,27 @@ Tcl_ServiceModeHook(int mode)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_CreateFileHandler(int fd, int mask, Tcl_FileProc * proc, ClientData clientData)
+void Tcl_CreateFileHandler(int fd, int mask, Tcl_FileProc *proc, ClientData clientData)
 {
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
     FileHandler *filePtr;
 
     if (tclStubs.tcl_CreateFileHandler != tclOriginalNotifier.createFileHandlerProc) {
-	tclStubs.tcl_CreateFileHandler(fd, mask, proc, clientData);
-	return;
+        tclStubs.tcl_CreateFileHandler(fd, mask, proc, clientData);
+        return;
     }
 
-    for (filePtr = tsdPtr->firstFileHandlerPtr; filePtr != NULL;
-	 filePtr = filePtr->nextPtr) {
-	if (filePtr->fd == fd) {
-	    break;
-	}
+    for (filePtr = tsdPtr->firstFileHandlerPtr; filePtr != NULL; filePtr = filePtr->nextPtr) {
+        if (filePtr->fd == fd) {
+            break;
+        }
     }
     if (filePtr == NULL) {
-	filePtr = (FileHandler*) ckalloc(sizeof(FileHandler));
-	filePtr->fd = fd;
-	filePtr->readyMask = 0;
-	filePtr->nextPtr = tsdPtr->firstFileHandlerPtr;
-	tsdPtr->firstFileHandlerPtr = filePtr;
+        filePtr = (FileHandler *)ckalloc(sizeof(FileHandler));
+        filePtr->fd = fd;
+        filePtr->readyMask = 0;
+        filePtr->nextPtr = tsdPtr->firstFileHandlerPtr;
+        tsdPtr->firstFileHandlerPtr = filePtr;
     }
     filePtr->proc = proc;
     filePtr->clientData = clientData;
@@ -478,23 +469,23 @@ Tcl_CreateFileHandler(int fd, int mask, Tcl_FileProc * proc, ClientData clientDa
      * Update the check masks for this file.
      */
 
-    if ( mask & TCL_READABLE ) {
-	FD_SET( fd, &(tsdPtr->checkMasks.readable) );
+    if (mask & TCL_READABLE) {
+        FD_SET(fd, &(tsdPtr->checkMasks.readable));
     } else {
-	FD_CLR( fd, &(tsdPtr->checkMasks.readable) );
+        FD_CLR(fd, &(tsdPtr->checkMasks.readable));
     }
-    if ( mask & TCL_WRITABLE ) {
-	FD_SET( fd, &(tsdPtr->checkMasks.writable) );
+    if (mask & TCL_WRITABLE) {
+        FD_SET(fd, &(tsdPtr->checkMasks.writable));
     } else {
-	FD_CLR( fd, &(tsdPtr->checkMasks.writable) );
+        FD_CLR(fd, &(tsdPtr->checkMasks.writable));
     }
-    if ( mask & TCL_EXCEPTION ) {
-	FD_SET( fd, &(tsdPtr->checkMasks.exceptional) );
+    if (mask & TCL_EXCEPTION) {
+        FD_SET(fd, &(tsdPtr->checkMasks.exceptional));
     } else {
-	FD_CLR( fd, &(tsdPtr->checkMasks.exceptional) );
+        FD_CLR(fd, &(tsdPtr->checkMasks.exceptional));
     }
     if (tsdPtr->numFdBits <= fd) {
-	tsdPtr->numFdBits = fd+1;
+        tsdPtr->numFdBits = fd + 1;
     }
 }
 
@@ -515,30 +506,29 @@ Tcl_CreateFileHandler(int fd, int mask, Tcl_FileProc * proc, ClientData clientDa
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_DeleteFileHandler(int fd)
+void Tcl_DeleteFileHandler(int fd)
 {
     FileHandler *filePtr, *prevPtr;
     int i;
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
 
     if (tclStubs.tcl_DeleteFileHandler != tclOriginalNotifier.deleteFileHandlerProc) {
-	tclStubs.tcl_DeleteFileHandler(fd);
-	return;
+        tclStubs.tcl_DeleteFileHandler(fd);
+        return;
     }
 
     /*
      * Find the entry for the given file (and return if there isn't one).
      */
 
-    for (prevPtr = NULL, filePtr = tsdPtr->firstFileHandlerPtr; ;
-	 prevPtr = filePtr, filePtr = filePtr->nextPtr) {
-	if (filePtr == NULL) {
-	    return;
-	}
-	if (filePtr->fd == fd) {
-	    break;
-	}
+    for (prevPtr = NULL, filePtr = tsdPtr->firstFileHandlerPtr;;
+         prevPtr = filePtr, filePtr = filePtr->nextPtr) {
+        if (filePtr == NULL) {
+            return;
+        }
+        if (filePtr->fd == fd) {
+            break;
+        }
     }
 
     /*
@@ -546,29 +536,29 @@ Tcl_DeleteFileHandler(int fd)
      */
 
     if (filePtr->mask & TCL_READABLE) {
-	FD_CLR( fd, &(tsdPtr->checkMasks.readable) );
+        FD_CLR(fd, &(tsdPtr->checkMasks.readable));
     }
     if (filePtr->mask & TCL_WRITABLE) {
-	FD_CLR( fd, &(tsdPtr->checkMasks.writable) );
+        FD_CLR(fd, &(tsdPtr->checkMasks.writable));
     }
     if (filePtr->mask & TCL_EXCEPTION) {
-	FD_CLR( fd, &(tsdPtr->checkMasks.exceptional) );
+        FD_CLR(fd, &(tsdPtr->checkMasks.exceptional));
     }
 
     /*
      * Find current max fd.
      */
 
-    if (fd+1 == tsdPtr->numFdBits) {
-	tsdPtr->numFdBits = 0;
-	for (i = fd-1; i >= 0; i--) {
-	    if ( FD_ISSET( i, &(tsdPtr->checkMasks.readable) )
-		 || FD_ISSET( i, &(tsdPtr->checkMasks.writable) )
-		 || FD_ISSET( i, &(tsdPtr->checkMasks.exceptional ) ) ) {
-		tsdPtr->numFdBits = i+1;
-		break;
-	    }
-	}
+    if (fd + 1 == tsdPtr->numFdBits) {
+        tsdPtr->numFdBits = 0;
+        for (i = fd - 1; i >= 0; i--) {
+            if (FD_ISSET(i, &(tsdPtr->checkMasks.readable)) ||
+                FD_ISSET(i, &(tsdPtr->checkMasks.writable)) ||
+                FD_ISSET(i, &(tsdPtr->checkMasks.exceptional))) {
+                tsdPtr->numFdBits = i + 1;
+                break;
+            }
+        }
     }
 
     /*
@@ -576,13 +566,12 @@ Tcl_DeleteFileHandler(int fd)
      */
 
     if (prevPtr == NULL) {
-	tsdPtr->firstFileHandlerPtr = filePtr->nextPtr;
+        tsdPtr->firstFileHandlerPtr = filePtr->nextPtr;
     } else {
-	prevPtr->nextPtr = filePtr->nextPtr;
+        prevPtr->nextPtr = filePtr->nextPtr;
     }
-    ckfree((char *) filePtr);
+    ckfree((char *)filePtr);
 }
-
 
 #if defined(__EMX__) && (defined(__WIN32__) || defined(__PM__))
 /* Backdoor into processing of events when from Tk. */
@@ -610,16 +599,15 @@ int (*Tcl_WaitForEventProc)(int, fd_mask *, Tcl_Time *) = NULL;
  *----------------------------------------------------------------------
  */
 
-static int
-FileHandlerEventProc(Tcl_Event * evPtr, int flags)
+static int FileHandlerEventProc(Tcl_Event *evPtr, int flags)
 {
     int mask;
     FileHandler *filePtr;
-    FileHandlerEvent *fileEvPtr = (FileHandlerEvent *) evPtr;
+    FileHandlerEvent *fileEvPtr = (FileHandlerEvent *)evPtr;
     ThreadSpecificData *tsdPtr;
 
     if (!(flags & TCL_FILE_EVENTS)) {
-	return 0;
+        return 0;
     }
 
     /*
@@ -630,13 +618,12 @@ FileHandlerEventProc(Tcl_Event * evPtr, int flags)
      */
 
     tsdPtr = TCL_TSD_INIT(&dataKey);
-    for (filePtr = tsdPtr->firstFileHandlerPtr; filePtr != NULL;
-	 filePtr = filePtr->nextPtr) {
-	if (filePtr->fd != fileEvPtr->fd) {
-	    continue;
-	}
+    for (filePtr = tsdPtr->firstFileHandlerPtr; filePtr != NULL; filePtr = filePtr->nextPtr) {
+        if (filePtr->fd != fileEvPtr->fd) {
+            continue;
+        }
 
-	/*
+        /*
 	 * The code is tricky for two reasons:
 	 * 1. The file handler's desired events could have changed
 	 *    since the time when the event was queued, so AND the
@@ -648,12 +635,12 @@ FileHandlerEventProc(Tcl_Event * evPtr, int flags)
 	 *    file handler is created for the newly opened file.
 	 */
 
-	mask = filePtr->readyMask & filePtr->mask;
-	filePtr->readyMask = 0;
-	if (mask != 0) {
-	    (*filePtr->proc)(filePtr->clientData, mask);
-	}
-	break;
+        mask = filePtr->readyMask & filePtr->mask;
+        filePtr->readyMask = 0;
+        if (mask != 0) {
+            (*filePtr->proc)(filePtr->clientData, mask);
+        }
+        break;
     }
     return 1;
 }
@@ -677,8 +664,7 @@ FileHandlerEventProc(Tcl_Event * evPtr, int flags)
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_WaitForEvent(Tcl_Time * timePtr)
+int Tcl_WaitForEvent(Tcl_Time *timePtr)
 {
     FileHandler *filePtr;
     FileHandlerEvent *fileEvPtr;
@@ -692,7 +678,7 @@ Tcl_WaitForEvent(Tcl_Time * timePtr)
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
 
     if (tclStubs.tcl_WaitForEvent != tclOriginalNotifier.waitForEventProc) {
-	return tclStubs.tcl_WaitForEvent(timePtr);
+        return tclStubs.tcl_WaitForEvent(timePtr);
     }
 
     /*
@@ -702,12 +688,12 @@ Tcl_WaitForEvent(Tcl_Time * timePtr)
      */
 
     if (timePtr) {
-	timeout.tv_sec = timePtr->sec;
-	timeout.tv_usec = timePtr->usec;
-	timeoutPtr = &timeout;
+        timeout.tv_sec = timePtr->sec;
+        timeout.tv_usec = timePtr->usec;
+        timeoutPtr = &timeout;
 #ifndef TCL_THREADS
     } else if (tsdPtr->numFdBits == 0) {
-	/*
+        /*
 	 * If there are no threads, no timeout, and no fds registered,
 	 * then there are no events possible and we must avoid deadlock.
 	 * Note that this is not entirely correct because there might
@@ -715,10 +701,10 @@ Tcl_WaitForEvent(Tcl_Time * timePtr)
 	 * don't handle that case if we aren't using threads.
 	 */
 
-	return -1;
+        return -1;
 #endif
     } else {
-	timeoutPtr = NULL;
+        timeoutPtr = NULL;
     }
 
 #ifdef TCL_THREADS
@@ -731,7 +717,7 @@ Tcl_WaitForEvent(Tcl_Time * timePtr)
 
     waitForFiles = (tsdPtr->numFdBits > 0);
     if (timePtr != NULL && timePtr->sec == 0 && timePtr->usec == 0) {
-	/*
+        /*
 	 * Cannot emulate a polling select with a polling condition variable.
 	 * Instead, pretend to wait for files and tell the notifier
 	 * thread what we are doing.  The notifier thread makes sure
@@ -739,70 +725,66 @@ Tcl_WaitForEvent(Tcl_Time * timePtr)
 	 * as ours currently is.  We block until that happens.
 	 */
 
-	waitForFiles = 1;
-	tsdPtr->pollState = POLL_WANT;
-	timePtr = NULL;
+        waitForFiles = 1;
+        tsdPtr->pollState = POLL_WANT;
+        timePtr = NULL;
     } else {
-	tsdPtr->pollState = 0;
+        tsdPtr->pollState = 0;
     }
 
     if (waitForFiles) {
-	/*
+        /*
 	 * Add the ThreadSpecificData structure of this thread to the list
 	 * of ThreadSpecificData structures of all threads that are waiting
 	 * on file events.
 	 */
 
+        tsdPtr->nextPtr = waitingListPtr;
+        if (waitingListPtr) {
+            waitingListPtr->prevPtr = tsdPtr;
+        }
+        tsdPtr->prevPtr = 0;
+        waitingListPtr = tsdPtr;
+        tsdPtr->onList = 1;
 
-	tsdPtr->nextPtr = waitingListPtr;
-	if (waitingListPtr) {
-	    waitingListPtr->prevPtr = tsdPtr;
-	}
-	tsdPtr->prevPtr = 0;
-	waitingListPtr = tsdPtr;
-	tsdPtr->onList = 1;
-
-	write(triggerPipe, "", 1);
+        write(triggerPipe, "", 1);
     }
 
-    FD_ZERO( &(tsdPtr->readyMasks.readable) );
-    FD_ZERO( &(tsdPtr->readyMasks.writable) );
-    FD_ZERO( &(tsdPtr->readyMasks.exceptional) );
+    FD_ZERO(&(tsdPtr->readyMasks.readable));
+    FD_ZERO(&(tsdPtr->readyMasks.writable));
+    FD_ZERO(&(tsdPtr->readyMasks.exceptional));
 
     if (!tsdPtr->eventReady) {
-	Tcl_ConditionWait(&tsdPtr->waitCV, &notifierMutex, timePtr);
+        Tcl_ConditionWait(&tsdPtr->waitCV, &notifierMutex, timePtr);
     }
     tsdPtr->eventReady = 0;
 
     if (waitForFiles && tsdPtr->onList) {
-	/*
+        /*
 	 * Remove the ThreadSpecificData structure of this thread from the
 	 * waiting list.  Alert the notifier thread to recompute its select
 	 * masks - skipping this caused a hang when trying to close a pipe
 	 * which the notifier thread was still doing a select on.
 	 */
 
-	if (tsdPtr->prevPtr) {
-	    tsdPtr->prevPtr->nextPtr = tsdPtr->nextPtr;
-	} else {
-	    waitingListPtr = tsdPtr->nextPtr;
-	}
-	if (tsdPtr->nextPtr) {
-	    tsdPtr->nextPtr->prevPtr = tsdPtr->prevPtr;
-	}
-	tsdPtr->nextPtr = tsdPtr->prevPtr = NULL;
-	tsdPtr->onList = 0;
-	write(triggerPipe, "", 1);
+        if (tsdPtr->prevPtr) {
+            tsdPtr->prevPtr->nextPtr = tsdPtr->nextPtr;
+        } else {
+            waitingListPtr = tsdPtr->nextPtr;
+        }
+        if (tsdPtr->nextPtr) {
+            tsdPtr->nextPtr->prevPtr = tsdPtr->prevPtr;
+        }
+        tsdPtr->nextPtr = tsdPtr->prevPtr = NULL;
+        tsdPtr->onList = 0;
+        write(triggerPipe, "", 1);
     }
-
 
 #else
     tsdPtr->readyMasks = tsdPtr->checkMasks;
-    numFound = select( tsdPtr->numFdBits,
-		       &(tsdPtr->readyMasks.readable),
-		       &(tsdPtr->readyMasks.writable),
-		       &(tsdPtr->readyMasks.exceptional),
-		       timeoutPtr );
+    numFound =
+        select(tsdPtr->numFdBits, &(tsdPtr->readyMasks.readable), &(tsdPtr->readyMasks.writable),
+               &(tsdPtr->readyMasks.exceptional), timeoutPtr);
 
     /*
      * Some systems don't clear the masks after an error, so
@@ -810,9 +792,9 @@ Tcl_WaitForEvent(Tcl_Time * timePtr)
      */
 
     if (numFound == -1) {
-	FD_ZERO( &(tsdPtr->readyMasks.readable ) );
-	FD_ZERO( &(tsdPtr->readyMasks.writable ) );
-	FD_ZERO( &(tsdPtr->readyMasks.exceptional ) );
+        FD_ZERO(&(tsdPtr->readyMasks.readable));
+        FD_ZERO(&(tsdPtr->readyMasks.writable));
+        FD_ZERO(&(tsdPtr->readyMasks.exceptional));
     }
 
 #ifdef _LANG
@@ -820,7 +802,7 @@ Tcl_WaitForEvent(Tcl_Time * timePtr)
      * Language-specific check for signals
      */
     if (numFound == -1 && errno == EINTR) {
-	LangAsyncCheck();
+        LangAsyncCheck();
     }
 #endif
 
@@ -830,37 +812,34 @@ Tcl_WaitForEvent(Tcl_Time * timePtr)
      * Queue all detected file events before returning.
      */
 
-    for (filePtr = tsdPtr->firstFileHandlerPtr; (filePtr != NULL);
-	 filePtr = filePtr->nextPtr) {
+    for (filePtr = tsdPtr->firstFileHandlerPtr; (filePtr != NULL); filePtr = filePtr->nextPtr) {
+        mask = 0;
+        if (FD_ISSET(filePtr->fd, &(tsdPtr->readyMasks.readable))) {
+            mask |= TCL_READABLE;
+        }
+        if (FD_ISSET(filePtr->fd, &(tsdPtr->readyMasks.writable))) {
+            mask |= TCL_WRITABLE;
+        }
+        if (FD_ISSET(filePtr->fd, &(tsdPtr->readyMasks.exceptional))) {
+            mask |= TCL_EXCEPTION;
+        }
 
-	mask = 0;
-	if ( FD_ISSET( filePtr->fd, &(tsdPtr->readyMasks.readable) ) ) {
-	    mask |= TCL_READABLE;
-	}
-	if ( FD_ISSET( filePtr->fd, &(tsdPtr->readyMasks.writable) ) ) {
-	    mask |= TCL_WRITABLE;
-	}
-	if ( FD_ISSET( filePtr->fd, &(tsdPtr->readyMasks.exceptional) ) ) {
-	    mask |= TCL_EXCEPTION;
-	}
+        if (!mask) {
+            continue;
+        }
 
-	if (!mask) {
-	    continue;
-	}
-
-	/*
+        /*
 	 * Don't bother to queue an event if the mask was previously
 	 * non-zero since an event must still be on the queue.
 	 */
 
-	if (filePtr->readyMask == 0) {
-	    fileEvPtr = (FileHandlerEvent *) ckalloc(
-		sizeof(FileHandlerEvent));
-	    fileEvPtr->header.proc = FileHandlerEventProc;
-	    fileEvPtr->fd = filePtr->fd;
-	    Tcl_QueueEvent((Tcl_Event *) fileEvPtr, TCL_QUEUE_TAIL);
-	}
-	filePtr->readyMask = mask;
+        if (filePtr->readyMask == 0) {
+            fileEvPtr = (FileHandlerEvent *)ckalloc(sizeof(FileHandlerEvent));
+            fileEvPtr->header.proc = FileHandlerEventProc;
+            fileEvPtr->fd = filePtr->fd;
+            Tcl_QueueEvent((Tcl_Event *)fileEvPtr, TCL_QUEUE_TAIL);
+        }
+        filePtr->readyMask = mask;
     }
 #ifdef TCL_THREADS
     Tcl_MutexUnlock(&notifierMutex);
@@ -894,8 +873,7 @@ Tcl_WaitForEvent(Tcl_Time * timePtr)
  *----------------------------------------------------------------------
  */
 
-static void
-NotifierThreadProc(ClientData clientData)
+static void NotifierThreadProc(ClientData clientData)
 {
     ThreadSpecificData *tsdPtr;
     fd_set readableMask;
@@ -904,11 +882,11 @@ NotifierThreadProc(ClientData clientData)
     int fds[2];
     int i, status, numFdBits, receivePipe;
     long found;
-    struct timeval poll = {0., 0.}, *timePtr;
+    struct timeval poll = { 0., 0. }, *timePtr;
     char buf[2];
 
     if (pipe(fds) != 0) {
-	panic("NotifierThreadProc: could not create trigger pipe.");
+        panic("NotifierThreadProc: could not create trigger pipe.");
     }
 
     receivePipe = fds[0];
@@ -917,19 +895,19 @@ NotifierThreadProc(ClientData clientData)
     status = fcntl(receivePipe, F_GETFL);
     status |= O_NONBLOCK;
     if (fcntl(receivePipe, F_SETFL, status) < 0) {
-	panic("NotifierThreadProc: could not make receive pipe non blocking.");
+        panic("NotifierThreadProc: could not make receive pipe non blocking.");
     }
     status = fcntl(fds[1], F_GETFL);
     status |= O_NONBLOCK;
     if (fcntl(fds[1], F_SETFL, status) < 0) {
-	panic("NotifierThreadProc: could not make trigger pipe non blocking.");
+        panic("NotifierThreadProc: could not make trigger pipe non blocking.");
     }
 #else
-    if (ioctl(receivePipe, (int) FIONBIO, &status) < 0) {
-	panic("NotifierThreadProc: could not make receive pipe non blocking.");
+    if (ioctl(receivePipe, (int)FIONBIO, &status) < 0) {
+        panic("NotifierThreadProc: could not make receive pipe non blocking.");
     }
-    if (ioctl(fds[1], (int) FIONBIO, &status) < 0) {
-	panic("NotifierThreadProc: could not make trigger pipe non blocking.");
+    if (ioctl(fds[1], (int)FIONBIO, &status) < 0) {
+        panic("NotifierThreadProc: could not make trigger pipe non blocking.");
     }
 #endif
 
@@ -952,135 +930,131 @@ NotifierThreadProc(ClientData clientData)
      */
 
     while (1) {
+        FD_ZERO(&readableMask);
+        FD_ZERO(&writableMask);
+        FD_ZERO(&exceptionalMask);
 
-	FD_ZERO( &readableMask );
-	FD_ZERO( &writableMask );
-	FD_ZERO( &exceptionalMask );
-
-	/*
+        /*
 	 * Compute the logical OR of the select masks from all the
 	 * waiting notifiers.
 	 */
 
-	Tcl_MutexLock(&notifierMutex);
-	timePtr = NULL;
+        Tcl_MutexLock(&notifierMutex);
+        timePtr = NULL;
         for (tsdPtr = waitingListPtr; tsdPtr; tsdPtr = tsdPtr->nextPtr) {
-	    for ( i = tsdPtr->numFdBits-1; i >= 0; --i ) {
-		if ( FD_ISSET( i, &(tsdPtr->checkMasks.readable) ) ) {
-		    FD_SET( i, &readableMask );
-		}
-		if ( FD_ISSET( i, &(tsdPtr->checkMasks.writable) ) ) {
-		    FD_SET( i, &writableMask );
-		}
-		if ( FD_ISSET( i, &(tsdPtr->checkMasks.exceptional) ) ) {
-		    FD_SET( i, &exceptionalMask );
-		}
-	    }
-	    if ( tsdPtr->numFdBits > numFdBits ) {
-		numFdBits = tsdPtr->numFdBits;
-	    }
-	    if (tsdPtr->pollState & POLL_WANT) {
-		/*
+            for (i = tsdPtr->numFdBits - 1; i >= 0; --i) {
+                if (FD_ISSET(i, &(tsdPtr->checkMasks.readable))) {
+                    FD_SET(i, &readableMask);
+                }
+                if (FD_ISSET(i, &(tsdPtr->checkMasks.writable))) {
+                    FD_SET(i, &writableMask);
+                }
+                if (FD_ISSET(i, &(tsdPtr->checkMasks.exceptional))) {
+                    FD_SET(i, &exceptionalMask);
+                }
+            }
+            if (tsdPtr->numFdBits > numFdBits) {
+                numFdBits = tsdPtr->numFdBits;
+            }
+            if (tsdPtr->pollState & POLL_WANT) {
+                /*
 		 * Here we make sure we go through select() with the same
 		 * mask bits that were present when the thread tried to poll.
 		 */
 
-		tsdPtr->pollState |= POLL_DONE;
-		timePtr = &poll;
-	    }
-	}
-	Tcl_MutexUnlock(&notifierMutex);
+                tsdPtr->pollState |= POLL_DONE;
+                timePtr = &poll;
+            }
+        }
+        Tcl_MutexUnlock(&notifierMutex);
 
-	/*
+        /*
 	 * Set up the select mask to include the receive pipe.
 	 */
 
-	if ( receivePipe >= numFdBits ) {
-	    numFdBits = receivePipe + 1;
-	}
-	FD_SET( receivePipe, &readableMask );
+        if (receivePipe >= numFdBits) {
+            numFdBits = receivePipe + 1;
+        }
+        FD_SET(receivePipe, &readableMask);
 
-	if ( select( numFdBits, &readableMask, &writableMask,
-		     &exceptionalMask, timePtr) == -1 ) {
-	    /*
+        if (select(numFdBits, &readableMask, &writableMask, &exceptionalMask, timePtr) == -1) {
+            /*
 	     * Try again immediately on an error.
 	     */
 
-	    continue;
-	}
+            continue;
+        }
 
-	/*
+        /*
 	 * Alert any threads that are waiting on a ready file descriptor.
 	 */
 
-	Tcl_MutexLock(&notifierMutex);
-	for (tsdPtr = waitingListPtr; tsdPtr; tsdPtr = tsdPtr->nextPtr) {
-	    found = 0;
+        Tcl_MutexLock(&notifierMutex);
+        for (tsdPtr = waitingListPtr; tsdPtr; tsdPtr = tsdPtr->nextPtr) {
+            found = 0;
 
-	    for ( i = tsdPtr->numFdBits-1; i >= 0; --i ) {
-		if ( FD_ISSET( i, &(tsdPtr->checkMasks.readable) )
-		     && FD_ISSET( i, &readableMask ) ) {
-		    FD_SET( i, &(tsdPtr->readyMasks.readable) );
-		    found = 1;
-		}
-		if ( FD_ISSET( i, &(tsdPtr->checkMasks.writable) )
-		     && FD_ISSET( i, &writableMask ) ) {
-		    FD_SET( i, &(tsdPtr->readyMasks.writable) );
-		    found = 1;
-		}
-		if ( FD_ISSET( i, &(tsdPtr->checkMasks.exceptional) )
-		     && FD_ISSET( i, &exceptionalMask ) ) {
-		    FD_SET( i, &(tsdPtr->readyMasks.exceptional) );
-		    found = 1;
-		}
-	    }
-			       
-	    if (found || (tsdPtr->pollState & POLL_DONE)) {
-		tsdPtr->eventReady = 1;
-		if (tsdPtr->onList) {
-		    /*
+            for (i = tsdPtr->numFdBits - 1; i >= 0; --i) {
+                if (FD_ISSET(i, &(tsdPtr->checkMasks.readable)) && FD_ISSET(i, &readableMask)) {
+                    FD_SET(i, &(tsdPtr->readyMasks.readable));
+                    found = 1;
+                }
+                if (FD_ISSET(i, &(tsdPtr->checkMasks.writable)) && FD_ISSET(i, &writableMask)) {
+                    FD_SET(i, &(tsdPtr->readyMasks.writable));
+                    found = 1;
+                }
+                if (FD_ISSET(i, &(tsdPtr->checkMasks.exceptional)) &&
+                    FD_ISSET(i, &exceptionalMask)) {
+                    FD_SET(i, &(tsdPtr->readyMasks.exceptional));
+                    found = 1;
+                }
+            }
+
+            if (found || (tsdPtr->pollState & POLL_DONE)) {
+                tsdPtr->eventReady = 1;
+                if (tsdPtr->onList) {
+                    /*
 		     * Remove the ThreadSpecificData structure of this
 		     * thread from the waiting list. This prevents us from
 		     * continuously spining on select until the other
 		     * threads runs and services the file event.
 		     */
 
-		    if (tsdPtr->prevPtr) {
-			tsdPtr->prevPtr->nextPtr = tsdPtr->nextPtr;
-		    } else {
-			waitingListPtr = tsdPtr->nextPtr;
-		    }
-		    if (tsdPtr->nextPtr) {
-			tsdPtr->nextPtr->prevPtr = tsdPtr->prevPtr;
-		    }
-		    tsdPtr->nextPtr = tsdPtr->prevPtr = NULL;
-		    tsdPtr->onList = 0;
-		    tsdPtr->pollState = 0;
-		}
-		Tcl_ConditionNotify(&tsdPtr->waitCV);
-	    }
-	}
-	Tcl_MutexUnlock(&notifierMutex);
+                    if (tsdPtr->prevPtr) {
+                        tsdPtr->prevPtr->nextPtr = tsdPtr->nextPtr;
+                    } else {
+                        waitingListPtr = tsdPtr->nextPtr;
+                    }
+                    if (tsdPtr->nextPtr) {
+                        tsdPtr->nextPtr->prevPtr = tsdPtr->prevPtr;
+                    }
+                    tsdPtr->nextPtr = tsdPtr->prevPtr = NULL;
+                    tsdPtr->onList = 0;
+                    tsdPtr->pollState = 0;
+                }
+                Tcl_ConditionNotify(&tsdPtr->waitCV);
+            }
+        }
+        Tcl_MutexUnlock(&notifierMutex);
 
-	/*
+        /*
 	 * Consume the next byte from the notifier pipe if the pipe was
 	 * readable.  Note that there may be multiple bytes pending, but
 	 * to avoid a race condition we only read one at a time.
 	 */
 
-	if ( FD_ISSET( receivePipe, &readableMask ) ) {
-	    i = read(receivePipe, buf, 1);
+        if (FD_ISSET(receivePipe, &readableMask)) {
+            i = read(receivePipe, buf, 1);
 
-	    if ((i == 0) || ((i == 1) && (buf[0] == 'q'))) {
-		/*
+            if ((i == 0) || ((i == 1) && (buf[0] == 'q'))) {
+                /*
 		 * Someone closed the write end of the pipe or sent us a
 		 * Quit message [Bug: 4139] and then closed the write end
 		 * of the pipe so we need to shut down the notifier thread.
 		 */
 
-		break;
-	    }
-	}
+                break;
+            }
+        }
     }
 
     /*
@@ -1096,5 +1070,3 @@ NotifierThreadProc(ClientData clientData)
 }
 #endif
 #endif
-
-

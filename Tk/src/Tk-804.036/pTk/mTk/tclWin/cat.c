@@ -15,18 +15,17 @@
 #include <io.h>
 #include <string.h>
 
-int
-main()
-{   
+int main()
+{
     char buf[1024];
     int n;
     char *err;
 
     while (1) {
-	n = read(0, buf, sizeof(buf));
-	if (n <= 0) {
-	    break;
-	}
+        n = read(0, buf, sizeof(buf));
+        if (n <= 0) {
+            break;
+        }
         write(1, buf, n);
     }
     err = (sizeof(int) == 2) ? "stderr16" : "stderr32";
@@ -34,4 +33,3 @@ main()
 
     return 0;
 }
-	

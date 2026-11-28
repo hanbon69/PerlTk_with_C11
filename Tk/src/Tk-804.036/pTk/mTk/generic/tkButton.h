@@ -20,8 +20,8 @@
 #endif
 
 #ifdef BUILD_tk
-# undef TCL_STORAGE_CLASS
-# define TCL_STORAGE_CLASS DLLEXPORT
+#undef TCL_STORAGE_CLASS
+#define TCL_STORAGE_CLASS DLLEXPORT
 #endif
 
 /*
@@ -29,8 +29,12 @@
  */
 
 enum compound {
-    COMPOUND_BOTTOM, COMPOUND_CENTER, COMPOUND_LEFT, COMPOUND_NONE,
-	COMPOUND_RIGHT, COMPOUND_TOP
+    COMPOUND_BOTTOM,
+    COMPOUND_CENTER,
+    COMPOUND_LEFT,
+    COMPOUND_NONE,
+    COMPOUND_RIGHT,
+    COMPOUND_TOP
 };
 
 /*
@@ -38,7 +42,9 @@ enum compound {
  */
 
 enum state {
-    STATE_ACTIVE, STATE_DISABLED, STATE_NORMAL
+    STATE_ACTIVE,
+    STATE_DISABLED,
+    STATE_NORMAL
 };
 
 /*
@@ -46,7 +52,9 @@ enum state {
  */
 
 enum defaultState {
-    DEFAULT_ACTIVE, DEFAULT_DISABLED, DEFAULT_NORMAL
+    DEFAULT_ACTIVE,
+    DEFAULT_DISABLED,
+    DEFAULT_NORMAL
 };
 
 /*
@@ -55,45 +63,45 @@ enum defaultState {
  */
 
 typedef struct {
-    Tk_Window tkwin;		/* Window that embodies the button.  NULL
+    Tk_Window tkwin;            /* Window that embodies the button.  NULL
 				 * means that the window has been destroyed. */
-    Display *display;		/* Display containing widget.  Needed to
+    Display *display;           /* Display containing widget.  Needed to
 				 * free up resources after tkwin is gone. */
-    Tcl_Interp *interp;		/* Interpreter associated with button. */
-    Tcl_Command widgetCmd;	/* Token for button's widget command. */
-    int type;			/* Type of widget, such as TYPE_LABEL:
+    Tcl_Interp *interp;         /* Interpreter associated with button. */
+    Tcl_Command widgetCmd;      /* Token for button's widget command. */
+    int type;                   /* Type of widget, such as TYPE_LABEL:
 				 * restricts operations that may be performed
 				 * on widget.  See below for legal values. */
-    Tk_OptionTable optionTable;	/* Table that defines configuration options
+    Tk_OptionTable optionTable; /* Table that defines configuration options
 				 * available for this widget. */
 
     /*
      * Information about what's in the button.
      */
 
-    Tcl_Obj *textPtr;		/* Value of -text option: specifies text to
+    Tcl_Obj *textPtr;        /* Value of -text option: specifies text to
 				 * display in button. */
-    int underline;		/* Value of -underline option: specifies
+    int underline;           /* Value of -underline option: specifies
 				 * index of character to underline.  < 0 means
 				 * don't underline anything. */
-    Tcl_Obj *textVarNamePtr;	/* Value of -textvariable option: specifies
+    Tcl_Obj *textVarNamePtr; /* Value of -textvariable option: specifies
 				 * name of variable or NULL.  If non-NULL,
 				 * button displays the contents of this
 				 * variable. */
-    Pixmap bitmap;		/* Value of -bitmap option.  If not None,
+    Pixmap bitmap;           /* Value of -bitmap option.  If not None,
 				 * specifies bitmap to display and text and
 				 * textVar are ignored. */
-    Tcl_Obj *imagePtr;		/* Value of -image option: specifies image
+    Tcl_Obj *imagePtr;       /* Value of -image option: specifies image
 				 * to display in window, or NULL if none.
 				 * If non-NULL, bitmap, text, and textVarName
 				 * are ignored.*/
-    Tk_Image image;		/* Derived from imagePtr by calling
+    Tk_Image image;          /* Derived from imagePtr by calling
 				 * Tk_GetImage, or NULL if imagePtr is NULL. */
-    Tcl_Obj *selectImagePtr;	/* Value of -selectimage option: specifies
+    Tcl_Obj *selectImagePtr; /* Value of -selectimage option: specifies
 				 * image to display in window when selected,
 				 * or NULL if none.  Ignored if imagePtr is
 				 * NULL. */
-    Tk_Image selectImage;	/* Derived from selectImagePtr by calling
+    Tk_Image selectImage;    /* Derived from selectImagePtr by calling
 				 * Tk_GetImage, or NULL if selectImagePtr
 				 * is NULL. */
 
@@ -101,113 +109,113 @@ typedef struct {
      * Information used when displaying widget:
      */
 
-    enum state state;		/* Value of -state option: specifies
+    enum state state;            /* Value of -state option: specifies
 				 * state of button for display purposes.*/
-    Tk_3DBorder normalBorder;	/* Value of -background option: specifies
+    Tk_3DBorder normalBorder;    /* Value of -background option: specifies
 				 * color for background (and border) when
 				 * window isn't active. */
-    Tk_3DBorder activeBorder;	/* Value of -activebackground option:
+    Tk_3DBorder activeBorder;    /* Value of -activebackground option:
 				 * this is the color used to draw 3-D border
 				 * and background when widget is active. */
-    Tcl_Obj *borderWidthPtr;	/* Value of -borderWidth option: specifies
+    Tcl_Obj *borderWidthPtr;     /* Value of -borderWidth option: specifies
 				 * width of border in pixels. */
-    int borderWidth;		/* Integer value corresponding to
+    int borderWidth;             /* Integer value corresponding to
 				 * borderWidthPtr.  Always >= 0. */
-    int relief;			/* Value of -relief option: specifies 3-d
+    int relief;                  /* Value of -relief option: specifies 3-d
 				 * effect for border, such as
 				 * TK_RELIEF_RAISED. */
-    int overRelief;		/* Value of -overrelief option: specifies a 3-d
+    int overRelief;              /* Value of -overrelief option: specifies a 3-d
 				 * effect for the border, such as
 				 * TK_RELIEF_RAISED, to be used when the mouse
 				 * is over the button. */
-    int offRelief;		/* Value of -offrelief option: specifies a 3-d
+    int offRelief;               /* Value of -offrelief option: specifies a 3-d
 				 * effect for the border, such as
 				 * TK_RELIEF_RAISED, to be used when a
 				 * checkbutton or radiobutton without
 				 * indicator is off */
-    Tcl_Obj *highlightWidthPtr;	/* Value of -highlightthickness option:
+    Tcl_Obj *highlightWidthPtr;  /* Value of -highlightthickness option:
 				 * specifies width in pixels of highlight to
 				 * draw around widget when it has the focus.
 				 * <= 0 means don't draw a highlight. */
-    int highlightWidth;		/* Integer value corresponding to
+    int highlightWidth;          /* Integer value corresponding to
 				 * highlightWidthPtr.  Always >= 0. */
-    Tk_3DBorder highlightBorder;/* Value of -highlightbackground option:
+    Tk_3DBorder highlightBorder; /* Value of -highlightbackground option:
 				 * specifies background with which to draw 3-D
 				 * default ring and focus highlight area when
 				 * highlight is off. */
-    XColor *highlightColorPtr;	/* Value of -highlightcolor option:
+    XColor *highlightColorPtr;   /* Value of -highlightcolor option:
 				 * specifies color for drawing traversal
 				 * highlight. */
-    int inset;			/* Total width of all borders, including
+    int inset;                   /* Total width of all borders, including
 				 * traversal highlight and 3-D border.
 				 * Indicates how much interior stuff must
 				 * be offset from outside edges to leave
 				 * room for borders. */
-    Tk_Font tkfont;		/* Value of -font option: specifies font
+    Tk_Font tkfont;              /* Value of -font option: specifies font
 				 * to use for display text. */
-    XColor *normalFg;		/* Value of -font option: specifies foreground
+    XColor *normalFg;            /* Value of -font option: specifies foreground
 				 * color in normal mode. */
-    XColor *activeFg;		/* Value of -activeforeground option:
+    XColor *activeFg;            /* Value of -activeforeground option:
 				 * foreground color in active mode.  NULL
 				 * means use -foreground instead. */
-    XColor *disabledFg;		/* Value of -disabledforeground option:
+    XColor *disabledFg;          /* Value of -disabledforeground option:
 				 * foreground color when disabled.  NULL
 				 * means use normalFg with a 50% stipple
 				 * instead. */
-    GC normalTextGC;		/* GC for drawing text in normal mode.  Also
+    GC normalTextGC;             /* GC for drawing text in normal mode.  Also
 				 * used to copy from off-screen pixmap onto
 				 * screen. */
-    GC activeTextGC;		/* GC for drawing text in active mode (NULL
+    GC activeTextGC;             /* GC for drawing text in active mode (NULL
 				 * means use normalTextGC). */
-    GC disabledGC;		/* Used to produce disabled effect for text
+    GC disabledGC;               /* Used to produce disabled effect for text
 				 * and check/radio marks. */
-    GC stippleGC;		/* Used to produce disabled stipple effect
+    GC stippleGC;                /* Used to produce disabled stipple effect
 				 * for images when disabled. */
-    Pixmap gray;		/* Pixmap for displaying disabled text if
+    Pixmap gray;                 /* Pixmap for displaying disabled text if
 				 * disabledFg is NULL. */
-    GC copyGC;			/* Used for copying information from an
+    GC copyGC;                   /* Used for copying information from an
 				 * off-screen pixmap to the screen. */
-    Tcl_Obj *widthPtr;		/* Value of -width option. */
-    int width;			/* Integer value corresponding to widthPtr. */
-    Tcl_Obj *heightPtr;		/* Value of -height option. */
-    int height;			/* Integer value corresponding to heightPtr. */
-    Tcl_Obj *wrapLengthPtr;	/* Value of -wraplength option: specifies
+    Tcl_Obj *widthPtr;           /* Value of -width option. */
+    int width;                   /* Integer value corresponding to widthPtr. */
+    Tcl_Obj *heightPtr;          /* Value of -height option. */
+    int height;                  /* Integer value corresponding to heightPtr. */
+    Tcl_Obj *wrapLengthPtr;      /* Value of -wraplength option: specifies
 				 * line length (in pixels) at which to wrap
 				 * onto next line.  <= 0 means don't wrap
 				 * except at newlines. */
-    int wrapLength;		/* Integer value corresponding to
+    int wrapLength;              /* Integer value corresponding to
 				 * wrapLengthPtr. */
-    Tcl_Obj *padXPtr;		/* Value of -padx option: specifies how many
+    Tcl_Obj *padXPtr;            /* Value of -padx option: specifies how many
 				 * pixels of extra space to leave on left and
 				 * right of text.  Ignored for bitmaps and
 				 * images. */
-    int padX;			/* Integer value corresponding to padXPtr. */
-    Tcl_Obj *padYPtr;		/* Value of -padx option: specifies how many
+    int padX;                    /* Integer value corresponding to padXPtr. */
+    Tcl_Obj *padYPtr;            /* Value of -padx option: specifies how many
 				 * pixels of extra space to leave above and
 				 * below text.  Ignored for bitmaps and
 				 * images. */
-    int padY;			/* Integer value corresponding to padYPtr. */
-    Tk_Anchor anchor;		/* Value of -anchor option: specifies where
+    int padY;                    /* Integer value corresponding to padYPtr. */
+    Tk_Anchor anchor;            /* Value of -anchor option: specifies where
 				 * text/bitmap should be displayed inside
 				 * button region. */
-    Tk_Justify justify;		/* Value of -justify option: specifies how
+    Tk_Justify justify;          /* Value of -justify option: specifies how
 				 * to align lines of multi-line text. */
-    int indicatorOn;		/* Value of -indicatoron option:  1 means
+    int indicatorOn;             /* Value of -indicatoron option:  1 means
 				 * draw indicator in checkbuttons and
 				 * radiobuttons, 0 means don't draw it. */
-    Tk_3DBorder selectBorder;	/* Value of -selectcolor option: specifies
+    Tk_3DBorder selectBorder;    /* Value of -selectcolor option: specifies
 				 * color for drawing indicator background, or
 				 * perhaps widget background, when selected. */
-    int textWidth;		/* Width needed to display text as requested,
+    int textWidth;               /* Width needed to display text as requested,
 				 * in pixels. */
-    int textHeight;		/* Height needed to display text as requested,
+    int textHeight;              /* Height needed to display text as requested,
 				 * in pixels. */
-    Tk_TextLayout textLayout;	/* Saved text layout information. */
-    int indicatorSpace;		/* Horizontal space (in pixels) allocated for
+    Tk_TextLayout textLayout;    /* Saved text layout information. */
+    int indicatorSpace;          /* Horizontal space (in pixels) allocated for
 				 * display of indicator. */
-    int indicatorDiameter;	/* Diameter of indicator, in pixels. */
+    int indicatorDiameter;       /* Diameter of indicator, in pixels. */
     enum defaultState defaultState;
-				/* Value of -default option, such as
+    /* Value of -default option, such as
 				 * DEFAULT_NORMAL: specifies state
 				 * of default ring for buttons (normal,
 				 * active, or disabled).  NULL for other
@@ -218,13 +226,13 @@ typedef struct {
      * to manage the variable indicating the button's state.
      */
 
-    Tcl_Obj *selVarNamePtr;	/* Value of -variable option: specifies name
+    Tcl_Obj *selVarNamePtr; /* Value of -variable option: specifies name
 				 * of variable used to control selected
 				 * state of button. */
-    Tcl_Obj *onValuePtr;	/* Value of -offvalue option: specifies value
+    Tcl_Obj *onValuePtr;    /* Value of -offvalue option: specifies value
 				 * to store in variable when this button is
 				 * selected. */
-    Tcl_Obj *offValuePtr;	/* Value of -offvalue option: specifies value
+    Tcl_Obj *offValuePtr;   /* Value of -offvalue option: specifies value
 				 * to store in variable when this button
 				 * isn't selected.  Used only by
 				 * checkbuttons. */
@@ -233,25 +241,25 @@ typedef struct {
      * Miscellaneous information:
      */
 
-    Tk_Cursor cursor;		/* Value of -cursor option: if not None,
+    Tk_Cursor cursor;      /* Value of -cursor option: if not None,
 				 * specifies current cursor for window. */
-    Tcl_Obj *takeFocusPtr;	/* Value of -takefocus option;  not used in
+    Tcl_Obj *takeFocusPtr; /* Value of -takefocus option;  not used in
 				 * the C code, but used by keyboard traversal
 				 * scripts. */
-    Tcl_Obj *commandPtr;	/* Value of -command option: specifies script
+    Tcl_Obj *commandPtr;   /* Value of -command option: specifies script
 				 * to execute when button is invoked.  If
 				 * widget is label or has no command, this
 				 * is NULL. */
-    int compound;		/* Value of -compound option; specifies whether
+    int compound;          /* Value of -compound option; specifies whether
 				 * the button should show both an image and
 				 * text, and, if so, how. */
-    int repeatDelay;		/* Value of -repeatdelay option; specifies
+    int repeatDelay;       /* Value of -repeatdelay option; specifies
 				 * the number of ms after which the button will
 				 * start to auto-repeat its command. */
-    int repeatInterval;		/* Value of -repeatinterval option; specifies
+    int repeatInterval;    /* Value of -repeatinterval option; specifies
 				 * the number of ms between auto-repeat
 				 * invocataions of the button command. */
-    int flags;			/* Various flags;  see below for
+    int flags;             /* Various flags;  see below for
 				 * definitions. */
 } TkButton;
 
@@ -262,10 +270,10 @@ typedef struct {
  * used in the code.
  */
 
-#define TYPE_LABEL		0
-#define TYPE_BUTTON		1
-#define TYPE_CHECK_BUTTON	2
-#define TYPE_RADIO_BUTTON	3
+#define TYPE_LABEL 0
+#define TYPE_BUTTON 1
+#define TYPE_CHECK_BUTTON 2
+#define TYPE_RADIO_BUTTON 3
 
 /*
  * Flag bits for buttons:
@@ -282,10 +290,10 @@ typedef struct {
  *				deleted.
  */
 
-#define REDRAW_PENDING		(1 << 0)
-#define SELECTED		(1 << 1)
-#define GOT_FOCUS		(1 << 2)
-#define BUTTON_DELETED		(1 << 3)
+#define REDRAW_PENDING (1 << 0)
+#define SELECTED (1 << 1)
+#define GOT_FOCUS (1 << 2)
+#define BUTTON_DELETED (1 << 3)
 /*
  * Declaration of variables shared between the files in the button module.
  */
@@ -298,23 +306,20 @@ extern Tk_ClassProcs tkpButtonProcs;
  */
 
 #ifndef TkpButtonSetDefaults
-EXTERN void		TkpButtonSetDefaults _ANSI_ARGS_((
-			    Tk_OptionSpec *specPtr));
+EXTERN void TkpButtonSetDefaults _ANSI_ARGS_((Tk_OptionSpec * specPtr));
 #endif
-EXTERN void		TkButtonWorldChanged _ANSI_ARGS_((
-			    ClientData instanceData));
-EXTERN void		TkpComputeButtonGeometry _ANSI_ARGS_((
-			    TkButton *butPtr));
-EXTERN TkButton *	TkpCreateButton _ANSI_ARGS_((Tk_Window tkwin));
+EXTERN void TkButtonWorldChanged _ANSI_ARGS_((ClientData instanceData));
+EXTERN void TkpComputeButtonGeometry _ANSI_ARGS_((TkButton * butPtr));
+EXTERN TkButton *TkpCreateButton _ANSI_ARGS_((Tk_Window tkwin));
 #ifndef TkpDestroyButton
-EXTERN void 		TkpDestroyButton _ANSI_ARGS_((TkButton *butPtr));
+EXTERN void TkpDestroyButton _ANSI_ARGS_((TkButton * butPtr));
 #endif
 #ifndef TkpDisplayButton
-EXTERN void		TkpDisplayButton _ANSI_ARGS_((ClientData clientData));
+EXTERN void TkpDisplayButton _ANSI_ARGS_((ClientData clientData));
 #endif
-EXTERN int		TkInvokeButton  _ANSI_ARGS_((TkButton *butPtr));
+EXTERN int TkInvokeButton _ANSI_ARGS_((TkButton * butPtr));
 
-# undef TCL_STORAGE_CLASS
-# define TCL_STORAGE_CLASS DLLIMPORT
+#undef TCL_STORAGE_CLASS
+#define TCL_STORAGE_CLASS DLLIMPORT
 
 #endif /* _TKBUTTON */

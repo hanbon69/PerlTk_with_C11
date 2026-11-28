@@ -2,6 +2,5 @@
 
 int main()
 {
- return strcasecmp("", "");
+    return strcasecmp("", "");
 }
-

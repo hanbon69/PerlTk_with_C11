@@ -30,34 +30,24 @@ static Tcl_Obj *varPtr[NUMBER_OF_OBJECT_VARS];
  * Forward declarations for procedures defined later in this file:
  */
 
-static int		CheckIfVarUnset _ANSI_ARGS_((Tcl_Interp *interp,
-			    int varIndex));
-static int		GetVariableIndex _ANSI_ARGS_((Tcl_Interp *interp,
-			    char *string, int *indexPtr));
-static void		SetVarToObj _ANSI_ARGS_((int varIndex,
-			    Tcl_Obj *objPtr));
-int			TclObjTest_Init _ANSI_ARGS_((Tcl_Interp *interp));
-static int		TestbooleanobjCmd _ANSI_ARGS_((ClientData dummy,
-			    Tcl_Interp *interp, int objc,
-			    Tcl_Obj *CONST objv[]));
-static int		TestconvertobjCmd _ANSI_ARGS_((ClientData dummy,
-			    Tcl_Interp *interp, int objc,
-			    Tcl_Obj *CONST objv[]));
-static int		TestdoubleobjCmd _ANSI_ARGS_((ClientData dummy,
-			    Tcl_Interp *interp, int objc,
-			    Tcl_Obj *CONST objv[]));
-static int		TestindexobjCmd _ANSI_ARGS_((ClientData dummy,
-			    Tcl_Interp *interp, int objc,
-			    Tcl_Obj *CONST objv[]));
-static int		TestintobjCmd _ANSI_ARGS_((ClientData dummy,
-			    Tcl_Interp *interp, int objc,
-			    Tcl_Obj *CONST objv[]));
-static int		TestobjCmd _ANSI_ARGS_((ClientData dummy,
-			    Tcl_Interp *interp, int objc,
-			    Tcl_Obj *CONST objv[]));
-static int		TeststringobjCmd _ANSI_ARGS_((ClientData dummy,
-			    Tcl_Interp *interp, int objc,
-			    Tcl_Obj *CONST objv[]));
+static int CheckIfVarUnset _ANSI_ARGS_((Tcl_Interp * interp, int varIndex));
+static int GetVariableIndex _ANSI_ARGS_((Tcl_Interp * interp, char *string, int *indexPtr));
+static void SetVarToObj _ANSI_ARGS_((int varIndex, Tcl_Obj *objPtr));
+int TclObjTest_Init _ANSI_ARGS_((Tcl_Interp * interp));
+static int TestbooleanobjCmd _ANSI_ARGS_((ClientData dummy, Tcl_Interp *interp, int objc,
+                                          Tcl_Obj *CONST objv[]));
+static int TestconvertobjCmd _ANSI_ARGS_((ClientData dummy, Tcl_Interp *interp, int objc,
+                                          Tcl_Obj *CONST objv[]));
+static int TestdoubleobjCmd _ANSI_ARGS_((ClientData dummy, Tcl_Interp *interp, int objc,
+                                         Tcl_Obj *CONST objv[]));
+static int TestindexobjCmd _ANSI_ARGS_((ClientData dummy, Tcl_Interp *interp, int objc,
+                                        Tcl_Obj *CONST objv[]));
+static int TestintobjCmd _ANSI_ARGS_((ClientData dummy, Tcl_Interp *interp, int objc,
+                                      Tcl_Obj *CONST objv[]));
+static int TestobjCmd _ANSI_ARGS_((ClientData dummy, Tcl_Interp *interp, int objc,
+                                   Tcl_Obj *CONST objv[]));
+static int TeststringobjCmd _ANSI_ARGS_((ClientData dummy, Tcl_Interp *interp, int objc,
+                                         Tcl_Obj *CONST objv[]));
 
 typedef struct TestString {
     int numChars;
@@ -65,7 +55,6 @@ typedef struct TestString {
     size_t uallocated;
     Tcl_UniChar unicode[2];
 } TestString;
-
 
 /*
  *----------------------------------------------------------------------
@@ -85,29 +74,27 @@ typedef struct TestString {
  *----------------------------------------------------------------------
  */
 
-int
-TclObjTest_Init(Tcl_Interp * interp)
+int TclObjTest_Init(Tcl_Interp *interp)
 {
     register int i;
 
-    for (i = 0;  i < NUMBER_OF_OBJECT_VARS;  i++) {
+    for (i = 0; i < NUMBER_OF_OBJECT_VARS; i++) {
         varPtr[i] = NULL;
     }
 
-    Tcl_CreateObjCommand(interp, "testbooleanobj", TestbooleanobjCmd,
-	    (ClientData) 0, (Tcl_CmdDeleteProc *) NULL);
-    Tcl_CreateObjCommand(interp, "testconvertobj", TestconvertobjCmd,
-	    (ClientData) 0, (Tcl_CmdDeleteProc *) NULL);
-    Tcl_CreateObjCommand(interp, "testdoubleobj", TestdoubleobjCmd,
-	    (ClientData) 0, (Tcl_CmdDeleteProc *) NULL);
-    Tcl_CreateObjCommand(interp, "testintobj", TestintobjCmd,
-	    (ClientData) 0, (Tcl_CmdDeleteProc *) NULL);
-    Tcl_CreateObjCommand(interp, "testindexobj", TestindexobjCmd,
-	    (ClientData) 0, (Tcl_CmdDeleteProc *) NULL);
-    Tcl_CreateObjCommand(interp, "testobj", TestobjCmd,
-	    (ClientData) 0, (Tcl_CmdDeleteProc *) NULL);
-    Tcl_CreateObjCommand(interp, "teststringobj", TeststringobjCmd,
-	    (ClientData) 0, (Tcl_CmdDeleteProc *) NULL);
+    Tcl_CreateObjCommand(interp, "testbooleanobj", TestbooleanobjCmd, (ClientData)0,
+                         (Tcl_CmdDeleteProc *)NULL);
+    Tcl_CreateObjCommand(interp, "testconvertobj", TestconvertobjCmd, (ClientData)0,
+                         (Tcl_CmdDeleteProc *)NULL);
+    Tcl_CreateObjCommand(interp, "testdoubleobj", TestdoubleobjCmd, (ClientData)0,
+                         (Tcl_CmdDeleteProc *)NULL);
+    Tcl_CreateObjCommand(interp, "testintobj", TestintobjCmd, (ClientData)0,
+                         (Tcl_CmdDeleteProc *)NULL);
+    Tcl_CreateObjCommand(interp, "testindexobj", TestindexobjCmd, (ClientData)0,
+                         (Tcl_CmdDeleteProc *)NULL);
+    Tcl_CreateObjCommand(interp, "testobj", TestobjCmd, (ClientData)0, (Tcl_CmdDeleteProc *)NULL);
+    Tcl_CreateObjCommand(interp, "teststringobj", TeststringobjCmd, (ClientData)0,
+                         (Tcl_CmdDeleteProc *)NULL);
     return TCL_OK;
 }
 
@@ -129,33 +116,33 @@ TclObjTest_Init(Tcl_Interp * interp)
  *----------------------------------------------------------------------
  */
 
-static int
-TestbooleanobjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+static int TestbooleanobjCmd(ClientData clientData, Tcl_Interp *interp, int objc,
+                             Tcl_Obj *CONST objv[])
 {
     int varIndex, boolValue;
     char *index, *subCmd;
 
     if (objc < 3) {
-	wrongNumArgs:
-	Tcl_WrongNumArgs(interp, 1, objv, "option arg ?arg ...?");
-	return TCL_ERROR;
+    wrongNumArgs:
+        Tcl_WrongNumArgs(interp, 1, objv, "option arg ?arg ...?");
+        return TCL_ERROR;
     }
 
     index = Tcl_GetString(objv[2]);
     if (GetVariableIndex(interp, index, &varIndex) != TCL_OK) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
 
     subCmd = Tcl_GetString(objv[1]);
     if (strcmp(subCmd, "set") == 0) {
-	if (objc != 4) {
-	    goto wrongNumArgs;
-	}
-	if (Tcl_GetBooleanFromObj(interp, objv[3], &boolValue) != TCL_OK) {
-	    return TCL_ERROR;
-	}
+        if (objc != 4) {
+            goto wrongNumArgs;
+        }
+        if (Tcl_GetBooleanFromObj(interp, objv[3], &boolValue) != TCL_OK) {
+            return TCL_ERROR;
+        }
 
-	/*
+        /*
 	 * If the object currently bound to the variable with index varIndex
 	 * has ref count 1 (i.e. the object is unshared) we can modify that
 	 * object directly. Otherwise, if RC>1 (i.e. the object is shared),
@@ -163,42 +150,40 @@ TestbooleanobjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj 
 	 * formerly-shared object's ref count. This is "copy on write".
 	 */
 
-	if ((varPtr[varIndex] != NULL) && !Tcl_IsShared(varPtr[varIndex])) {
-	    Tcl_SetBooleanObj(varPtr[varIndex], boolValue);
-	} else {
-	    SetVarToObj(varIndex, Tcl_NewBooleanObj(boolValue));
-	}
-	Tcl_SetObjResult(interp, varPtr[varIndex]);
+        if ((varPtr[varIndex] != NULL) && !Tcl_IsShared(varPtr[varIndex])) {
+            Tcl_SetBooleanObj(varPtr[varIndex], boolValue);
+        } else {
+            SetVarToObj(varIndex, Tcl_NewBooleanObj(boolValue));
+        }
+        Tcl_SetObjResult(interp, varPtr[varIndex]);
     } else if (strcmp(subCmd, "get") == 0) {
-	if (objc != 3) {
-	    goto wrongNumArgs;
-	}
-	if (CheckIfVarUnset(interp, varIndex)) {
-	    return TCL_ERROR;
-	}
-	Tcl_SetObjResult(interp, varPtr[varIndex]);
+        if (objc != 3) {
+            goto wrongNumArgs;
+        }
+        if (CheckIfVarUnset(interp, varIndex)) {
+            return TCL_ERROR;
+        }
+        Tcl_SetObjResult(interp, varPtr[varIndex]);
     } else if (strcmp(subCmd, "not") == 0) {
-	if (objc != 3) {
-	    goto wrongNumArgs;
-	}
-	if (CheckIfVarUnset(interp, varIndex)) {
-	    return TCL_ERROR;
-	}
-	if (Tcl_GetBooleanFromObj(interp, varPtr[varIndex],
-				  &boolValue) != TCL_OK) {
-	    return TCL_ERROR;
-	}
-	if (!Tcl_IsShared(varPtr[varIndex])) {
-	    Tcl_SetBooleanObj(varPtr[varIndex], !boolValue);
-	} else {
-	    SetVarToObj(varIndex, Tcl_NewBooleanObj(!boolValue));
-	}
-	Tcl_SetObjResult(interp, varPtr[varIndex]);
+        if (objc != 3) {
+            goto wrongNumArgs;
+        }
+        if (CheckIfVarUnset(interp, varIndex)) {
+            return TCL_ERROR;
+        }
+        if (Tcl_GetBooleanFromObj(interp, varPtr[varIndex], &boolValue) != TCL_OK) {
+            return TCL_ERROR;
+        }
+        if (!Tcl_IsShared(varPtr[varIndex])) {
+            Tcl_SetBooleanObj(varPtr[varIndex], !boolValue);
+        } else {
+            SetVarToObj(varIndex, Tcl_NewBooleanObj(!boolValue));
+        }
+        Tcl_SetObjResult(interp, varPtr[varIndex]);
     } else {
-	Tcl_AppendStringsToObj(Tcl_GetObjResult(interp),
-		"bad option \"", Tcl_GetString(objv[1]),
-		"\": must be set, get, or not", (char *) NULL);
-	return TCL_ERROR;
+        Tcl_AppendStringsToObj(Tcl_GetObjResult(interp), "bad option \"", Tcl_GetString(objv[1]),
+                               "\": must be set, get, or not", (char *)NULL);
+        return TCL_ERROR;
     }
     return TCL_OK;
 }
@@ -220,35 +205,34 @@ TestbooleanobjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj 
  *----------------------------------------------------------------------
  */
 
-static int
-TestconvertobjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+static int TestconvertobjCmd(ClientData clientData, Tcl_Interp *interp, int objc,
+                             Tcl_Obj *CONST objv[])
 {
     char *subCmd;
     char buf[20];
 
     if (objc < 3) {
-	wrongNumArgs:
-	Tcl_WrongNumArgs(interp, 1, objv, "option arg ?arg ...?");
-	return TCL_ERROR;
+    wrongNumArgs:
+        Tcl_WrongNumArgs(interp, 1, objv, "option arg ?arg ...?");
+        return TCL_ERROR;
     }
 
     subCmd = Tcl_GetString(objv[1]);
     if (strcmp(subCmd, "double") == 0) {
-	double d;
+        double d;
 
-	if (objc != 3) {
-	    goto wrongNumArgs;
-	}
-	if (Tcl_GetDoubleFromObj(interp, objv[2], &d) != TCL_OK) {
-	    return TCL_ERROR;
-	}
-	sprintf(buf, "%f", d);
+        if (objc != 3) {
+            goto wrongNumArgs;
+        }
+        if (Tcl_GetDoubleFromObj(interp, objv[2], &d) != TCL_OK) {
+            return TCL_ERROR;
+        }
+        sprintf(buf, "%f", d);
         Tcl_AppendToObj(Tcl_GetObjResult(interp), buf, -1);
     } else {
-	Tcl_AppendStringsToObj(Tcl_GetObjResult(interp),
-		"bad option \"", Tcl_GetString(objv[1]),
-		"\": must be double", (char *) NULL);
-	return TCL_ERROR;
+        Tcl_AppendStringsToObj(Tcl_GetObjResult(interp), "bad option \"", Tcl_GetString(objv[1]),
+                               "\": must be double", (char *)NULL);
+        return TCL_ERROR;
     }
     return TCL_OK;
 }
@@ -272,35 +256,35 @@ TestconvertobjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj 
  *----------------------------------------------------------------------
  */
 
-static int
-TestdoubleobjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+static int TestdoubleobjCmd(ClientData clientData, Tcl_Interp *interp, int objc,
+                            Tcl_Obj *CONST objv[])
 {
     int varIndex;
     double doubleValue;
     char *index, *subCmd, *string;
 
     if (objc < 3) {
-	wrongNumArgs:
-	Tcl_WrongNumArgs(interp, 1, objv, "option arg ?arg ...?");
-	return TCL_ERROR;
+    wrongNumArgs:
+        Tcl_WrongNumArgs(interp, 1, objv, "option arg ?arg ...?");
+        return TCL_ERROR;
     }
 
     index = Tcl_GetString(objv[2]);
     if (GetVariableIndex(interp, index, &varIndex) != TCL_OK) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
 
     subCmd = Tcl_GetString(objv[1]);
     if (strcmp(subCmd, "set") == 0) {
-	if (objc != 4) {
-	    goto wrongNumArgs;
-	}
-	string = Tcl_GetString(objv[3]);
-	if (Tcl_GetDouble(interp, string, &doubleValue) != TCL_OK) {
-	    return TCL_ERROR;
-	}
+        if (objc != 4) {
+            goto wrongNumArgs;
+        }
+        string = Tcl_GetString(objv[3]);
+        if (Tcl_GetDouble(interp, string, &doubleValue) != TCL_OK) {
+            return TCL_ERROR;
+        }
 
-	/*
+        /*
 	 * If the object currently bound to the variable with index varIndex
 	 * has ref count 1 (i.e. the object is unshared) we can modify that
 	 * object directly. Otherwise, if RC>1 (i.e. the object is shared),
@@ -308,59 +292,56 @@ TestdoubleobjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *
 	 * formerly-shared object's ref count. This is "copy on write".
 	 */
 
-	if ((varPtr[varIndex] != NULL) && !Tcl_IsShared(varPtr[varIndex])) {
-	    Tcl_SetDoubleObj(varPtr[varIndex], doubleValue);
-	} else {
-	    SetVarToObj(varIndex, Tcl_NewDoubleObj(doubleValue));
-	}
-	Tcl_SetObjResult(interp, varPtr[varIndex]);
+        if ((varPtr[varIndex] != NULL) && !Tcl_IsShared(varPtr[varIndex])) {
+            Tcl_SetDoubleObj(varPtr[varIndex], doubleValue);
+        } else {
+            SetVarToObj(varIndex, Tcl_NewDoubleObj(doubleValue));
+        }
+        Tcl_SetObjResult(interp, varPtr[varIndex]);
     } else if (strcmp(subCmd, "get") == 0) {
-	if (objc != 3) {
-	    goto wrongNumArgs;
-	}
-	if (CheckIfVarUnset(interp, varIndex)) {
-	    return TCL_ERROR;
-	}
-	Tcl_SetObjResult(interp, varPtr[varIndex]);
+        if (objc != 3) {
+            goto wrongNumArgs;
+        }
+        if (CheckIfVarUnset(interp, varIndex)) {
+            return TCL_ERROR;
+        }
+        Tcl_SetObjResult(interp, varPtr[varIndex]);
     } else if (strcmp(subCmd, "mult10") == 0) {
-	if (objc != 3) {
-	    goto wrongNumArgs;
-	}
-	if (CheckIfVarUnset(interp, varIndex)) {
-	    return TCL_ERROR;
-	}
-	if (Tcl_GetDoubleFromObj(interp, varPtr[varIndex],
-				 &doubleValue) != TCL_OK) {
-	    return TCL_ERROR;
-	}
-	if (!Tcl_IsShared(varPtr[varIndex])) {
-	    Tcl_SetDoubleObj(varPtr[varIndex], (doubleValue * 10.0));
-	} else {
-	    SetVarToObj(varIndex, Tcl_NewDoubleObj( (doubleValue * 10.0) ));
-	}
-	Tcl_SetObjResult(interp, varPtr[varIndex]);
+        if (objc != 3) {
+            goto wrongNumArgs;
+        }
+        if (CheckIfVarUnset(interp, varIndex)) {
+            return TCL_ERROR;
+        }
+        if (Tcl_GetDoubleFromObj(interp, varPtr[varIndex], &doubleValue) != TCL_OK) {
+            return TCL_ERROR;
+        }
+        if (!Tcl_IsShared(varPtr[varIndex])) {
+            Tcl_SetDoubleObj(varPtr[varIndex], (doubleValue * 10.0));
+        } else {
+            SetVarToObj(varIndex, Tcl_NewDoubleObj((doubleValue * 10.0)));
+        }
+        Tcl_SetObjResult(interp, varPtr[varIndex]);
     } else if (strcmp(subCmd, "div10") == 0) {
-	if (objc != 3) {
-	    goto wrongNumArgs;
-	}
-	if (CheckIfVarUnset(interp, varIndex)) {
-	    return TCL_ERROR;
-	}
-	if (Tcl_GetDoubleFromObj(interp, varPtr[varIndex],
-				 &doubleValue) != TCL_OK) {
-	    return TCL_ERROR;
-	}
-	if (!Tcl_IsShared(varPtr[varIndex])) {
-	    Tcl_SetDoubleObj(varPtr[varIndex], (doubleValue / 10.0));
-	} else {
-	    SetVarToObj(varIndex, Tcl_NewDoubleObj( (doubleValue / 10.0) ));
-	}
-	Tcl_SetObjResult(interp, varPtr[varIndex]);
+        if (objc != 3) {
+            goto wrongNumArgs;
+        }
+        if (CheckIfVarUnset(interp, varIndex)) {
+            return TCL_ERROR;
+        }
+        if (Tcl_GetDoubleFromObj(interp, varPtr[varIndex], &doubleValue) != TCL_OK) {
+            return TCL_ERROR;
+        }
+        if (!Tcl_IsShared(varPtr[varIndex])) {
+            Tcl_SetDoubleObj(varPtr[varIndex], (doubleValue / 10.0));
+        } else {
+            SetVarToObj(varIndex, Tcl_NewDoubleObj((doubleValue / 10.0)));
+        }
+        Tcl_SetObjResult(interp, varPtr[varIndex]);
     } else {
-	Tcl_AppendStringsToObj(Tcl_GetObjResult(interp),
-		"bad option \"", Tcl_GetString(objv[1]),
-		"\": must be set, get, mult10, or div10", (char *) NULL);
-	return TCL_ERROR;
+        Tcl_AppendStringsToObj(Tcl_GetObjResult(interp), "bad option \"", Tcl_GetString(objv[1]),
+                               "\": must be set, get, mult10, or div10", (char *)NULL);
+        return TCL_ERROR;
     }
     return TCL_OK;
 }
@@ -383,63 +364,60 @@ TestdoubleobjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *
  *----------------------------------------------------------------------
  */
 
-static int
-TestindexobjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+static int TestindexobjCmd(ClientData clientData, Tcl_Interp *interp, int objc,
+                           Tcl_Obj *CONST objv[])
 {
     int allowAbbrev, index, index2, setError, i, result;
     CONST char **argv;
-    static CONST char *tablePtr[] = {"a", "b", "check", (char *) NULL};
+    static CONST char *tablePtr[] = { "a", "b", "check", (char *)NULL };
     /*
      * Keep this structure declaration in sync with tclIndexObj.c
      */
     struct IndexRep {
-	VOID *tablePtr;			/* Pointer to the table of strings */
-	int offset;			/* Offset between table entries */
-	int index;			/* Selected index into table. */
+        VOID *tablePtr; /* Pointer to the table of strings */
+        int offset;     /* Offset between table entries */
+        int index;      /* Selected index into table. */
     };
     struct IndexRep *indexRep;
 
-    if ((objc == 3) && (strcmp(Tcl_GetString(objv[1]),
-	    "check") == 0)) {
-	/*
+    if ((objc == 3) && (strcmp(Tcl_GetString(objv[1]), "check") == 0)) {
+        /*
 	 * This code checks to be sure that the results of
 	 * Tcl_GetIndexFromObj are properly cached in the object and
 	 * returned on subsequent lookups.
 	 */
 
-	if (Tcl_GetIntFromObj(interp, objv[2], &index2) != TCL_OK) {
-	    return TCL_ERROR;
-	}
+        if (Tcl_GetIntFromObj(interp, objv[2], &index2) != TCL_OK) {
+            return TCL_ERROR;
+        }
 
-	Tcl_GetIndexFromObj((Tcl_Interp *) NULL, objv[1], tablePtr,
-		"token", 0, &index);
-	indexRep = (struct IndexRep *) objv[1]->internalRep.otherValuePtr;
-	indexRep->index = index2;
-	result = Tcl_GetIndexFromObj((Tcl_Interp *) NULL, objv[1],
-		tablePtr, "token", 0, &index);
-	if (result == TCL_OK) {
-	    Tcl_SetIntObj(Tcl_GetObjResult(interp), index);
-	}
-	return result;
+        Tcl_GetIndexFromObj((Tcl_Interp *)NULL, objv[1], tablePtr, "token", 0, &index);
+        indexRep = (struct IndexRep *)objv[1]->internalRep.otherValuePtr;
+        indexRep->index = index2;
+        result = Tcl_GetIndexFromObj((Tcl_Interp *)NULL, objv[1], tablePtr, "token", 0, &index);
+        if (result == TCL_OK) {
+            Tcl_SetIntObj(Tcl_GetObjResult(interp), index);
+        }
+        return result;
     }
 
     if (objc < 5) {
-	Tcl_AppendToObj(Tcl_GetObjResult(interp), "wrong # args", -1);
-	return TCL_ERROR;
+        Tcl_AppendToObj(Tcl_GetObjResult(interp), "wrong # args", -1);
+        return TCL_ERROR;
     }
 
     if (Tcl_GetBooleanFromObj(interp, objv[1], &setError) != TCL_OK) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
     if (Tcl_GetBooleanFromObj(interp, objv[2], &allowAbbrev) != TCL_OK) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
 
-    argv = (CONST char **) ckalloc((unsigned) ((objc-3) * sizeof(char *)));
+    argv = (CONST char **)ckalloc((unsigned)((objc - 3) * sizeof(char *)));
     for (i = 4; i < objc; i++) {
-	argv[i-4] = Tcl_GetString(objv[i]);
+        argv[i - 4] = Tcl_GetString(objv[i]);
     }
-    argv[objc-4] = NULL;
+    argv[objc - 4] = NULL;
 
     /*
      * Tcl_GetIndexFromObj assumes that the table is statically-allocated
@@ -448,20 +426,19 @@ TestindexobjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *C
      * the index object, clear out the object's cached state.
      */
 
-    if ( objv[3]->typePtr != NULL
-	 && !strcmp( "index", objv[3]->typePtr->name ) ) {
-	indexRep = (struct IndexRep *) objv[3]->internalRep.otherValuePtr;
-	if (indexRep->tablePtr == (VOID *) argv) {
-	    objv[3]->typePtr->freeIntRepProc(objv[3]);
-	    objv[3]->typePtr = NULL;
-	}
+    if (objv[3]->typePtr != NULL && !strcmp("index", objv[3]->typePtr->name)) {
+        indexRep = (struct IndexRep *)objv[3]->internalRep.otherValuePtr;
+        if (indexRep->tablePtr == (VOID *)argv) {
+            objv[3]->typePtr->freeIntRepProc(objv[3]);
+            objv[3]->typePtr = NULL;
+        }
     }
 
-    result = Tcl_GetIndexFromObj((setError? interp : NULL), objv[3],
-	    argv, "token", (allowAbbrev? 0 : TCL_EXACT), &index);
-    ckfree((char *) argv);
+    result = Tcl_GetIndexFromObj((setError ? interp : NULL), objv[3], argv, "token",
+                                 (allowAbbrev ? 0 : TCL_EXACT), &index);
+    ckfree((char *)argv);
     if (result == TCL_OK) {
-	Tcl_SetIntObj(Tcl_GetObjResult(interp), index);
+        Tcl_SetIntObj(Tcl_GetObjResult(interp), index);
     }
     return result;
 }
@@ -484,36 +461,35 @@ TestindexobjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *C
  *----------------------------------------------------------------------
  */
 
-static int
-TestintobjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+static int TestintobjCmd(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
     int intValue, varIndex, i;
     long longValue;
     char *index, *subCmd, *string;
 
     if (objc < 3) {
-	wrongNumArgs:
-	Tcl_WrongNumArgs(interp, 1, objv, "option arg ?arg ...?");
-	return TCL_ERROR;
+    wrongNumArgs:
+        Tcl_WrongNumArgs(interp, 1, objv, "option arg ?arg ...?");
+        return TCL_ERROR;
     }
 
     index = Tcl_GetString(objv[2]);
     if (GetVariableIndex(interp, index, &varIndex) != TCL_OK) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
 
     subCmd = Tcl_GetString(objv[1]);
     if (strcmp(subCmd, "set") == 0) {
-	if (objc != 4) {
-	    goto wrongNumArgs;
-	}
-	string = Tcl_GetString(objv[3]);
-	if (Tcl_GetInt(interp, string, &i) != TCL_OK) {
-	    return TCL_ERROR;
-	}
-	intValue = i;
+        if (objc != 4) {
+            goto wrongNumArgs;
+        }
+        string = Tcl_GetString(objv[3]);
+        if (Tcl_GetInt(interp, string, &i) != TCL_OK) {
+            return TCL_ERROR;
+        }
+        intValue = i;
 
-	/*
+        /*
 	 * If the object currently bound to the variable with index varIndex
 	 * has ref count 1 (i.e. the object is unshared) we can modify that
 	 * object directly. Otherwise, if RC>1 (i.e. the object is shared),
@@ -521,146 +497,141 @@ TestintobjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CON
 	 * formerly-shared object's ref count. This is "copy on write".
 	 */
 
-	if ((varPtr[varIndex] != NULL) && !Tcl_IsShared(varPtr[varIndex])) {
-	    Tcl_SetIntObj(varPtr[varIndex], intValue);
-	} else {
-	    SetVarToObj(varIndex, Tcl_NewIntObj(intValue));
-	}
-	Tcl_SetObjResult(interp, varPtr[varIndex]);
+        if ((varPtr[varIndex] != NULL) && !Tcl_IsShared(varPtr[varIndex])) {
+            Tcl_SetIntObj(varPtr[varIndex], intValue);
+        } else {
+            SetVarToObj(varIndex, Tcl_NewIntObj(intValue));
+        }
+        Tcl_SetObjResult(interp, varPtr[varIndex]);
     } else if (strcmp(subCmd, "set2") == 0) { /* doesn't set result */
-	if (objc != 4) {
-	    goto wrongNumArgs;
-	}
-	string = Tcl_GetString(objv[3]);
-	if (Tcl_GetInt(interp, string, &i) != TCL_OK) {
-	    return TCL_ERROR;
-	}
-	intValue = i;
-	if ((varPtr[varIndex] != NULL) && !Tcl_IsShared(varPtr[varIndex])) {
-	    Tcl_SetIntObj(varPtr[varIndex], intValue);
-	} else {
-	    SetVarToObj(varIndex, Tcl_NewIntObj(intValue));
-	}
+        if (objc != 4) {
+            goto wrongNumArgs;
+        }
+        string = Tcl_GetString(objv[3]);
+        if (Tcl_GetInt(interp, string, &i) != TCL_OK) {
+            return TCL_ERROR;
+        }
+        intValue = i;
+        if ((varPtr[varIndex] != NULL) && !Tcl_IsShared(varPtr[varIndex])) {
+            Tcl_SetIntObj(varPtr[varIndex], intValue);
+        } else {
+            SetVarToObj(varIndex, Tcl_NewIntObj(intValue));
+        }
     } else if (strcmp(subCmd, "setlong") == 0) {
-	if (objc != 4) {
-	    goto wrongNumArgs;
-	}
-	string = Tcl_GetString(objv[3]);
-	if (Tcl_GetInt(interp, string, &i) != TCL_OK) {
-	    return TCL_ERROR;
-	}
-	intValue = i;
-	if ((varPtr[varIndex] != NULL) && !Tcl_IsShared(varPtr[varIndex])) {
-	    Tcl_SetLongObj(varPtr[varIndex], intValue);
-	} else {
-	    SetVarToObj(varIndex, Tcl_NewLongObj(intValue));
-	}
-	Tcl_SetObjResult(interp, varPtr[varIndex]);
+        if (objc != 4) {
+            goto wrongNumArgs;
+        }
+        string = Tcl_GetString(objv[3]);
+        if (Tcl_GetInt(interp, string, &i) != TCL_OK) {
+            return TCL_ERROR;
+        }
+        intValue = i;
+        if ((varPtr[varIndex] != NULL) && !Tcl_IsShared(varPtr[varIndex])) {
+            Tcl_SetLongObj(varPtr[varIndex], intValue);
+        } else {
+            SetVarToObj(varIndex, Tcl_NewLongObj(intValue));
+        }
+        Tcl_SetObjResult(interp, varPtr[varIndex]);
     } else if (strcmp(subCmd, "setmaxlong") == 0) {
-	long maxLong = LONG_MAX;
-	if (objc != 3) {
-	    goto wrongNumArgs;
-	}
-	if ((varPtr[varIndex] != NULL) && !Tcl_IsShared(varPtr[varIndex])) {
-	    Tcl_SetLongObj(varPtr[varIndex], maxLong);
-	} else {
-	    SetVarToObj(varIndex, Tcl_NewLongObj(maxLong));
-	}
+        long maxLong = LONG_MAX;
+        if (objc != 3) {
+            goto wrongNumArgs;
+        }
+        if ((varPtr[varIndex] != NULL) && !Tcl_IsShared(varPtr[varIndex])) {
+            Tcl_SetLongObj(varPtr[varIndex], maxLong);
+        } else {
+            SetVarToObj(varIndex, Tcl_NewLongObj(maxLong));
+        }
     } else if (strcmp(subCmd, "ismaxlong") == 0) {
-	if (objc != 3) {
-	    goto wrongNumArgs;
-	}
-	if (CheckIfVarUnset(interp, varIndex)) {
-	    return TCL_ERROR;
-	}
-	if (Tcl_GetLongFromObj(interp, varPtr[varIndex], &longValue) != TCL_OK) {
-	    return TCL_ERROR;
-	}
-	Tcl_AppendToObj(Tcl_GetObjResult(interp),
-	        ((longValue == LONG_MAX)? "1" : "0"), -1);
+        if (objc != 3) {
+            goto wrongNumArgs;
+        }
+        if (CheckIfVarUnset(interp, varIndex)) {
+            return TCL_ERROR;
+        }
+        if (Tcl_GetLongFromObj(interp, varPtr[varIndex], &longValue) != TCL_OK) {
+            return TCL_ERROR;
+        }
+        Tcl_AppendToObj(Tcl_GetObjResult(interp), ((longValue == LONG_MAX) ? "1" : "0"), -1);
     } else if (strcmp(subCmd, "get") == 0) {
-	if (objc != 3) {
-	    goto wrongNumArgs;
-	}
-	if (CheckIfVarUnset(interp, varIndex)) {
-	    return TCL_ERROR;
-	}
-	Tcl_SetObjResult(interp, varPtr[varIndex]);
+        if (objc != 3) {
+            goto wrongNumArgs;
+        }
+        if (CheckIfVarUnset(interp, varIndex)) {
+            return TCL_ERROR;
+        }
+        Tcl_SetObjResult(interp, varPtr[varIndex]);
     } else if (strcmp(subCmd, "get2") == 0) {
-	if (objc != 3) {
-	    goto wrongNumArgs;
-	}
-	if (CheckIfVarUnset(interp, varIndex)) {
-	    return TCL_ERROR;
-	}
-	string = Tcl_GetString(varPtr[varIndex]);
-	Tcl_AppendToObj(Tcl_GetObjResult(interp), string, -1);
+        if (objc != 3) {
+            goto wrongNumArgs;
+        }
+        if (CheckIfVarUnset(interp, varIndex)) {
+            return TCL_ERROR;
+        }
+        string = Tcl_GetString(varPtr[varIndex]);
+        Tcl_AppendToObj(Tcl_GetObjResult(interp), string, -1);
     } else if (strcmp(subCmd, "inttoobigtest") == 0) {
-	/*
+        /*
 	 * If long ints have more bits than ints on this platform, verify
 	 * that Tcl_GetIntFromObj returns an error if the long int held
 	 * in an integer object's internal representation is too large
 	 * to fit in an int.
 	 */
 
-	if (objc != 3) {
-	    goto wrongNumArgs;
-	}
-#if (INT_MAX == LONG_MAX)   /* int is same size as long int */
-	Tcl_AppendToObj(Tcl_GetObjResult(interp), "1", -1);
+        if (objc != 3) {
+            goto wrongNumArgs;
+        }
+#if (INT_MAX == LONG_MAX) /* int is same size as long int */
+        Tcl_AppendToObj(Tcl_GetObjResult(interp), "1", -1);
 #else
-	if ((varPtr[varIndex] != NULL) && !Tcl_IsShared(varPtr[varIndex])) {
-	    Tcl_SetLongObj(varPtr[varIndex], LONG_MAX);
-	} else {
-	    SetVarToObj(varIndex, Tcl_NewLongObj(LONG_MAX));
-	}
-	if (Tcl_GetIntFromObj(interp, varPtr[varIndex], &i) != TCL_OK) {
-	    Tcl_ResetResult(interp);
-	    Tcl_AppendToObj(Tcl_GetObjResult(interp), "1", -1);
-	    return TCL_OK;
-	}
-	Tcl_AppendToObj(Tcl_GetObjResult(interp), "0", -1);
+        if ((varPtr[varIndex] != NULL) && !Tcl_IsShared(varPtr[varIndex])) {
+            Tcl_SetLongObj(varPtr[varIndex], LONG_MAX);
+        } else {
+            SetVarToObj(varIndex, Tcl_NewLongObj(LONG_MAX));
+        }
+        if (Tcl_GetIntFromObj(interp, varPtr[varIndex], &i) != TCL_OK) {
+            Tcl_ResetResult(interp);
+            Tcl_AppendToObj(Tcl_GetObjResult(interp), "1", -1);
+            return TCL_OK;
+        }
+        Tcl_AppendToObj(Tcl_GetObjResult(interp), "0", -1);
 #endif
     } else if (strcmp(subCmd, "mult10") == 0) {
-	if (objc != 3) {
-	    goto wrongNumArgs;
-	}
-	if (CheckIfVarUnset(interp, varIndex)) {
-	    return TCL_ERROR;
-	}
-	if (Tcl_GetIntFromObj(interp, varPtr[varIndex],
-			      &intValue) != TCL_OK) {
-	    return TCL_ERROR;
-	}
-	if (!Tcl_IsShared(varPtr[varIndex])) {
-	    Tcl_SetIntObj(varPtr[varIndex], (intValue * 10));
-	} else {
-	    SetVarToObj(varIndex, Tcl_NewIntObj( (intValue * 10) ));
-	}
-	Tcl_SetObjResult(interp, varPtr[varIndex]);
+        if (objc != 3) {
+            goto wrongNumArgs;
+        }
+        if (CheckIfVarUnset(interp, varIndex)) {
+            return TCL_ERROR;
+        }
+        if (Tcl_GetIntFromObj(interp, varPtr[varIndex], &intValue) != TCL_OK) {
+            return TCL_ERROR;
+        }
+        if (!Tcl_IsShared(varPtr[varIndex])) {
+            Tcl_SetIntObj(varPtr[varIndex], (intValue * 10));
+        } else {
+            SetVarToObj(varIndex, Tcl_NewIntObj((intValue * 10)));
+        }
+        Tcl_SetObjResult(interp, varPtr[varIndex]);
     } else if (strcmp(subCmd, "div10") == 0) {
-	if (objc != 3) {
-	    goto wrongNumArgs;
-	}
-	if (CheckIfVarUnset(interp, varIndex)) {
-	    return TCL_ERROR;
-	}
-	if (Tcl_GetIntFromObj(interp, varPtr[varIndex],
-			      &intValue) != TCL_OK) {
-	    return TCL_ERROR;
-	}
-	if (!Tcl_IsShared(varPtr[varIndex])) {
-	    Tcl_SetIntObj(varPtr[varIndex], (intValue / 10));
-	} else {
-	    SetVarToObj(varIndex, Tcl_NewIntObj( (intValue / 10) ));
-	}
-	Tcl_SetObjResult(interp, varPtr[varIndex]);
+        if (objc != 3) {
+            goto wrongNumArgs;
+        }
+        if (CheckIfVarUnset(interp, varIndex)) {
+            return TCL_ERROR;
+        }
+        if (Tcl_GetIntFromObj(interp, varPtr[varIndex], &intValue) != TCL_OK) {
+            return TCL_ERROR;
+        }
+        if (!Tcl_IsShared(varPtr[varIndex])) {
+            Tcl_SetIntObj(varPtr[varIndex], (intValue / 10));
+        } else {
+            SetVarToObj(varIndex, Tcl_NewIntObj((intValue / 10)));
+        }
+        Tcl_SetObjResult(interp, varPtr[varIndex]);
     } else {
-	Tcl_AppendStringsToObj(Tcl_GetObjResult(interp),
-		"bad option \"", Tcl_GetString(objv[1]),
-		"\": must be set, get, get2, mult10, or div10",
-		(char *) NULL);
-	return TCL_ERROR;
+        Tcl_AppendStringsToObj(Tcl_GetObjResult(interp), "bad option \"", Tcl_GetString(objv[1]),
+                               "\": must be set, get, get2, mult10, or div10", (char *)NULL);
+        return TCL_ERROR;
     }
     return TCL_OK;
 }
@@ -682,17 +653,16 @@ TestintobjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CON
  *----------------------------------------------------------------------
  */
 
-static int
-TestobjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+static int TestobjCmd(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
     int varIndex, destIndex, i;
     char *index, *subCmd, *string;
     Tcl_ObjType *targetType;
 
     if (objc < 2) {
-	wrongNumArgs:
-	Tcl_WrongNumArgs(interp, 1, objv, "option arg ?arg ...?");
-	return TCL_ERROR;
+    wrongNumArgs:
+        Tcl_WrongNumArgs(interp, 1, objv, "option arg ?arg ...?");
+        return TCL_ERROR;
     }
 
     subCmd = Tcl_GetString(objv[1]);
@@ -705,15 +675,15 @@ TestobjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONST 
             return TCL_ERROR;
         }
         if (CheckIfVarUnset(interp, varIndex)) {
-	    return TCL_ERROR;
-	}
-	string = Tcl_GetString(objv[3]);
+            return TCL_ERROR;
+        }
+        string = Tcl_GetString(objv[3]);
         if (GetVariableIndex(interp, string, &destIndex) != TCL_OK) {
             return TCL_ERROR;
         }
         SetVarToObj(destIndex, varPtr[varIndex]);
-	Tcl_SetObjResult(interp, varPtr[destIndex]);
-     } else if (strcmp(subCmd, "convert") == 0) {
+        Tcl_SetObjResult(interp, varPtr[destIndex]);
+    } else if (strcmp(subCmd, "convert") == 0) {
         char *typeName;
         if (objc != 4) {
             goto wrongNumArgs;
@@ -723,19 +693,18 @@ TestobjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONST 
             return TCL_ERROR;
         }
         if (CheckIfVarUnset(interp, varIndex)) {
-	    return TCL_ERROR;
-	}
+            return TCL_ERROR;
+        }
         typeName = Tcl_GetString(objv[3]);
         if ((targetType = Tcl_GetObjType(typeName)) == NULL) {
-	    Tcl_AppendStringsToObj(Tcl_GetObjResult(interp),
-		    "no type ", typeName, " found", (char *) NULL);
+            Tcl_AppendStringsToObj(Tcl_GetObjResult(interp), "no type ", typeName, " found",
+                                   (char *)NULL);
             return TCL_ERROR;
         }
-        if (Tcl_ConvertToType(interp, varPtr[varIndex], targetType)
-            != TCL_OK) {
+        if (Tcl_ConvertToType(interp, varPtr[varIndex], targetType) != TCL_OK) {
             return TCL_ERROR;
         }
-	Tcl_SetObjResult(interp, varPtr[varIndex]);
+        Tcl_SetObjResult(interp, varPtr[varIndex]);
     } else if (strcmp(subCmd, "duplicate") == 0) {
         if (objc != 4) {
             goto wrongNumArgs;
@@ -745,37 +714,37 @@ TestobjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONST 
             return TCL_ERROR;
         }
         if (CheckIfVarUnset(interp, varIndex)) {
-	    return TCL_ERROR;
-	}
-	string = Tcl_GetString(objv[3]);
+            return TCL_ERROR;
+        }
+        string = Tcl_GetString(objv[3]);
         if (GetVariableIndex(interp, string, &destIndex) != TCL_OK) {
             return TCL_ERROR;
         }
         SetVarToObj(destIndex, Tcl_DuplicateObj(varPtr[varIndex]));
-	Tcl_SetObjResult(interp, varPtr[destIndex]);
+        Tcl_SetObjResult(interp, varPtr[destIndex]);
     } else if (strcmp(subCmd, "freeallvars") == 0) {
         if (objc != 2) {
             goto wrongNumArgs;
         }
-        for (i = 0;  i < NUMBER_OF_OBJECT_VARS;  i++) {
+        for (i = 0; i < NUMBER_OF_OBJECT_VARS; i++) {
             if (varPtr[i] != NULL) {
                 Tcl_DecrRefCount(varPtr[i]);
                 varPtr[i] = NULL;
             }
         }
-    } else if ( strcmp ( subCmd, "invalidateStringRep" ) == 0 ) {
-	if ( objc != 3 ) {
-	    goto wrongNumArgs;
-	}
-	index = Tcl_GetString( objv[2] );
-	if ( GetVariableIndex( interp, index, &varIndex ) != TCL_OK ) {
-	    return TCL_ERROR;
-	}
+    } else if (strcmp(subCmd, "invalidateStringRep") == 0) {
+        if (objc != 3) {
+            goto wrongNumArgs;
+        }
+        index = Tcl_GetString(objv[2]);
+        if (GetVariableIndex(interp, index, &varIndex) != TCL_OK) {
+            return TCL_ERROR;
+        }
         if (CheckIfVarUnset(interp, varIndex)) {
-	    return TCL_ERROR;
-	}
-	Tcl_InvalidateStringRep( varPtr[varIndex] );
-	Tcl_SetObjResult( interp, varPtr[varIndex] );
+            return TCL_ERROR;
+        }
+        Tcl_InvalidateStringRep(varPtr[varIndex]);
+        Tcl_SetObjResult(interp, varPtr[varIndex]);
     } else if (strcmp(subCmd, "newobj") == 0) {
         if (objc != 3) {
             goto wrongNumArgs;
@@ -785,11 +754,11 @@ TestobjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONST 
             return TCL_ERROR;
         }
         SetVarToObj(varIndex, Tcl_NewObj());
-	Tcl_SetObjResult(interp, varPtr[varIndex]);
+        Tcl_SetObjResult(interp, varPtr[varIndex]);
     } else if (strcmp(subCmd, "objtype") == 0) {
-	char *typeName;
+        char *typeName;
 
-	/*
+        /*
 	 * return an object containing the name of the argument's type
 	 * of internal rep.  If none exists, return "none".
 	 */
@@ -797,14 +766,14 @@ TestobjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONST 
         if (objc != 3) {
             goto wrongNumArgs;
         }
-	if (objv[2]->typePtr == NULL) {
-	    Tcl_SetObjResult(interp, Tcl_NewStringObj("none", -1));
-	} else {
-	    typeName = objv[2]->typePtr->name;
-	    Tcl_SetObjResult(interp, Tcl_NewStringObj(typeName, -1));
-	}
+        if (objv[2]->typePtr == NULL) {
+            Tcl_SetObjResult(interp, Tcl_NewStringObj("none", -1));
+        } else {
+            typeName = objv[2]->typePtr->name;
+            Tcl_SetObjResult(interp, Tcl_NewStringObj(typeName, -1));
+        }
     } else if (strcmp(subCmd, "refcount") == 0) {
-	char buf[TCL_INTEGER_SPACE];
+        char buf[TCL_INTEGER_SPACE];
 
         if (objc != 3) {
             goto wrongNumArgs;
@@ -814,9 +783,9 @@ TestobjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONST 
             return TCL_ERROR;
         }
         if (CheckIfVarUnset(interp, varIndex)) {
-	    return TCL_ERROR;
-	}
-	TclFormatInt(buf, varPtr[varIndex]->refCount);
+            return TCL_ERROR;
+        }
+        TclFormatInt(buf, varPtr[varIndex]->refCount);
         Tcl_SetResult(interp, buf, TCL_VOLATILE);
     } else if (strcmp(subCmd, "type") == 0) {
         if (objc != 3) {
@@ -827,30 +796,25 @@ TestobjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONST 
             return TCL_ERROR;
         }
         if (CheckIfVarUnset(interp, varIndex)) {
-	    return TCL_ERROR;
-	}
+            return TCL_ERROR;
+        }
         if (varPtr[varIndex]->typePtr == NULL) { /* a string! */
-	    Tcl_AppendToObj(Tcl_GetObjResult(interp), "string", -1);
+            Tcl_AppendToObj(Tcl_GetObjResult(interp), "string", -1);
         } else {
-            Tcl_AppendToObj(Tcl_GetObjResult(interp),
-                    varPtr[varIndex]->typePtr->name, -1);
+            Tcl_AppendToObj(Tcl_GetObjResult(interp), varPtr[varIndex]->typePtr->name, -1);
         }
     } else if (strcmp(subCmd, "types") == 0) {
         if (objc != 2) {
             goto wrongNumArgs;
         }
-	if (Tcl_AppendAllObjTypes(interp,
-		Tcl_GetObjResult(interp)) != TCL_OK) {
-	    return TCL_ERROR;
-	}
+        if (Tcl_AppendAllObjTypes(interp, Tcl_GetObjResult(interp)) != TCL_OK) {
+            return TCL_ERROR;
+        }
     } else {
-	Tcl_AppendStringsToObj(Tcl_GetObjResult(interp),
-		"bad option \"",
-		Tcl_GetString(objv[1]),
-		"\": must be assign, convert, duplicate, freeallvars, ",
-		"newobj, objcount, objtype, refcount, type, or types",
-		(char *) NULL);
-	return TCL_ERROR;
+        Tcl_AppendStringsToObj(Tcl_GetObjResult(interp), "bad option \"", Tcl_GetString(objv[1]),
+                               "\": must be assign, convert, duplicate, freeallvars, ",
+                               "newobj, objcount, objtype, refcount, type, or types", (char *)NULL);
+        return TCL_ERROR;
     }
     return TCL_OK;
 }
@@ -873,131 +837,126 @@ TestobjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONST 
  *----------------------------------------------------------------------
  */
 
-static int
-TeststringobjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+static int TeststringobjCmd(ClientData clientData, Tcl_Interp *interp, int objc,
+                            Tcl_Obj *CONST objv[])
 {
     int varIndex, option, i, length;
 #define MAX_STRINGS 11
-    char *index, *string, *strings[MAX_STRINGS+1];
+    char *index, *string, *strings[MAX_STRINGS + 1];
     TestString *strPtr;
-    static CONST char *options[] = {
-	"append", "appendstrings", "get", "get2", "length", "length2",
-	"set", "set2", "setlength", "ualloc", "getunicode",
-	(char *) NULL
-    };
+    static CONST char *options[] = { "append",    "appendstrings", "get",        "get2",
+                                     "length",    "length2",       "set",        "set2",
+                                     "setlength", "ualloc",        "getunicode", (char *)NULL };
 
     if (objc < 3) {
-	wrongNumArgs:
-	Tcl_WrongNumArgs(interp, 1, objv, "option arg ?arg ...?");
-	return TCL_ERROR;
+    wrongNumArgs:
+        Tcl_WrongNumArgs(interp, 1, objv, "option arg ?arg ...?");
+        return TCL_ERROR;
     }
 
     index = Tcl_GetString(objv[2]);
     if (GetVariableIndex(interp, index, &varIndex) != TCL_OK) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
 
-    if (Tcl_GetIndexFromObj(interp, objv[1], options, "option", 0, &option)
-	    != TCL_OK) {
-	return TCL_ERROR;
+    if (Tcl_GetIndexFromObj(interp, objv[1], options, "option", 0, &option) != TCL_OK) {
+        return TCL_ERROR;
     }
     switch (option) {
-	case 0:				/* append */
-	    if (objc != 5) {
-		goto wrongNumArgs;
-	    }
-	    if (Tcl_GetIntFromObj(interp, objv[4], &length) != TCL_OK) {
-		return TCL_ERROR;
-	    }
-	    if (varPtr[varIndex] == NULL) {
-		SetVarToObj(varIndex, Tcl_NewObj());
-	    }
+    case 0: /* append */
+        if (objc != 5) {
+            goto wrongNumArgs;
+        }
+        if (Tcl_GetIntFromObj(interp, objv[4], &length) != TCL_OK) {
+            return TCL_ERROR;
+        }
+        if (varPtr[varIndex] == NULL) {
+            SetVarToObj(varIndex, Tcl_NewObj());
+        }
 
-	    /*
+        /*
 	     * If the object bound to variable "varIndex" is shared, we must
 	     * "copy on write" and append to a copy of the object.
 	     */
 
-	    if (Tcl_IsShared(varPtr[varIndex])) {
-		SetVarToObj(varIndex, Tcl_DuplicateObj(varPtr[varIndex]));
-	    }
-	    string = Tcl_GetString(objv[3]);
-	    Tcl_AppendToObj(varPtr[varIndex], string, length);
-	    Tcl_SetObjResult(interp, varPtr[varIndex]);
-	    break;
-	case 1:				/* appendstrings */
-	    if (objc > (MAX_STRINGS+3)) {
-		goto wrongNumArgs;
-	    }
-	    if (varPtr[varIndex] == NULL) {
-		SetVarToObj(varIndex, Tcl_NewObj());
-	    }
+        if (Tcl_IsShared(varPtr[varIndex])) {
+            SetVarToObj(varIndex, Tcl_DuplicateObj(varPtr[varIndex]));
+        }
+        string = Tcl_GetString(objv[3]);
+        Tcl_AppendToObj(varPtr[varIndex], string, length);
+        Tcl_SetObjResult(interp, varPtr[varIndex]);
+        break;
+    case 1: /* appendstrings */
+        if (objc > (MAX_STRINGS + 3)) {
+            goto wrongNumArgs;
+        }
+        if (varPtr[varIndex] == NULL) {
+            SetVarToObj(varIndex, Tcl_NewObj());
+        }
 
-	    /*
+        /*
 	     * If the object bound to variable "varIndex" is shared, we must
 	     * "copy on write" and append to a copy of the object.
 	     */
 
-	    if (Tcl_IsShared(varPtr[varIndex])) {
-		SetVarToObj(varIndex, Tcl_DuplicateObj(varPtr[varIndex]));
-	    }
-	    for (i = 3;  i < objc;  i++) {
-		strings[i-3] = Tcl_GetString(objv[i]);
-	    }
-	    for ( ; i < 12 + 3; i++) {
-		strings[i - 3] = NULL;
-	    }
-	    Tcl_AppendStringsToObj(varPtr[varIndex], strings[0], strings[1],
-		    strings[2], strings[3], strings[4], strings[5],
-		    strings[6], strings[7], strings[8], strings[9],
-		    strings[10], strings[11]);
-	    Tcl_SetObjResult(interp, varPtr[varIndex]);
-	    break;
-	case 2:				/* get */
-	    if (objc != 3) {
-		goto wrongNumArgs;
-	    }
-	    if (CheckIfVarUnset(interp, varIndex)) {
-		return TCL_ERROR;
-	    }
-	    Tcl_SetObjResult(interp, varPtr[varIndex]);
-	    break;
-	case 3:				/* get2 */
-	    if (objc != 3) {
-		goto wrongNumArgs;
-	    }
-	    if (CheckIfVarUnset(interp, varIndex)) {
-		return TCL_ERROR;
-	    }
-	    string = Tcl_GetString(varPtr[varIndex]);
-	    Tcl_AppendToObj(Tcl_GetObjResult(interp), string, -1);
-	    break;
-	case 4:				/* length */
-	    if (objc != 3) {
-		goto wrongNumArgs;
-	    }
-	    Tcl_SetIntObj(Tcl_GetObjResult(interp), (varPtr[varIndex] != NULL)
-		    ? varPtr[varIndex]->length : -1);
-	    break;
-	case 5:				/* length2 */
-	    if (objc != 3) {
-		goto wrongNumArgs;
-	    }
-	    if (varPtr[varIndex] != NULL) {
-		strPtr = (TestString *)
-		    (varPtr[varIndex])->internalRep.otherValuePtr;
-		length = (int) strPtr->allocated;
-	    } else {
-		length = -1;
-	    }
-	    Tcl_SetIntObj(Tcl_GetObjResult(interp), length);
-	    break;
-	case 6:				/* set */
-	    if (objc != 4) {
-		goto wrongNumArgs;
-	    }
+        if (Tcl_IsShared(varPtr[varIndex])) {
+            SetVarToObj(varIndex, Tcl_DuplicateObj(varPtr[varIndex]));
+        }
+        for (i = 3; i < objc; i++) {
+            strings[i - 3] = Tcl_GetString(objv[i]);
+        }
+        for (; i < 12 + 3; i++) {
+            strings[i - 3] = NULL;
+        }
+        Tcl_AppendStringsToObj(varPtr[varIndex], strings[0], strings[1], strings[2], strings[3],
+                               strings[4], strings[5], strings[6], strings[7], strings[8],
+                               strings[9], strings[10], strings[11]);
+        Tcl_SetObjResult(interp, varPtr[varIndex]);
+        break;
+    case 2: /* get */
+        if (objc != 3) {
+            goto wrongNumArgs;
+        }
+        if (CheckIfVarUnset(interp, varIndex)) {
+            return TCL_ERROR;
+        }
+        Tcl_SetObjResult(interp, varPtr[varIndex]);
+        break;
+    case 3: /* get2 */
+        if (objc != 3) {
+            goto wrongNumArgs;
+        }
+        if (CheckIfVarUnset(interp, varIndex)) {
+            return TCL_ERROR;
+        }
+        string = Tcl_GetString(varPtr[varIndex]);
+        Tcl_AppendToObj(Tcl_GetObjResult(interp), string, -1);
+        break;
+    case 4: /* length */
+        if (objc != 3) {
+            goto wrongNumArgs;
+        }
+        Tcl_SetIntObj(Tcl_GetObjResult(interp),
+                      (varPtr[varIndex] != NULL) ? varPtr[varIndex]->length : -1);
+        break;
+    case 5: /* length2 */
+        if (objc != 3) {
+            goto wrongNumArgs;
+        }
+        if (varPtr[varIndex] != NULL) {
+            strPtr = (TestString *)(varPtr[varIndex])->internalRep.otherValuePtr;
+            length = (int)strPtr->allocated;
+        } else {
+            length = -1;
+        }
+        Tcl_SetIntObj(Tcl_GetObjResult(interp), length);
+        break;
+    case 6: /* set */
+        if (objc != 4) {
+            goto wrongNumArgs;
+        }
 
-	    /*
+        /*
 	     * If the object currently bound to the variable with index
 	     * varIndex has ref count 1 (i.e. the object is unshared) we
 	     * can modify that object directly. Otherwise, if RC>1 (i.e.
@@ -1006,51 +965,49 @@ TeststringobjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *
 	     * ref count. This is "copy on write".
 	     */
 
-	    string = Tcl_GetStringFromObj(objv[3], &length);
-	    if ((varPtr[varIndex] != NULL)
-		    && !Tcl_IsShared(varPtr[varIndex])) {
-		Tcl_SetStringObj(varPtr[varIndex], string, length);
-	    } else {
-		SetVarToObj(varIndex, Tcl_NewStringObj(string, length));
-	    }
-	    Tcl_SetObjResult(interp, varPtr[varIndex]);
-	    break;
-	case 7:				/* set2 */
-	    if (objc != 4) {
-		goto wrongNumArgs;
-	    }
-	    SetVarToObj(varIndex, objv[3]);
-	    break;
-	case 8:				/* setlength */
-	    if (objc != 4) {
-		goto wrongNumArgs;
-	    }
-	    if (Tcl_GetIntFromObj(interp, objv[3], &length) != TCL_OK) {
-		return TCL_ERROR;
-	    }
-	    if (varPtr[varIndex] != NULL) {
-		Tcl_SetObjLength(varPtr[varIndex], length);
-	    }
-	    break;
-	case 9:				/* ualloc */
-	    if (objc != 3) {
-		goto wrongNumArgs;
-	    }
-	    if (varPtr[varIndex] != NULL) {
-		strPtr = (TestString *)
-		    (varPtr[varIndex])->internalRep.otherValuePtr;
-		length = (int) strPtr->uallocated;
-	    } else {
-		length = -1;
-	    }
-	    Tcl_SetIntObj(Tcl_GetObjResult(interp), length);
-	    break;
-	case 10:			/* getunicode */
-	    if (objc != 3) {
-		goto wrongNumArgs;
-	    }
-	    Tcl_GetUnicodeFromObj(varPtr[varIndex], NULL);
-	    break;
+        string = Tcl_GetStringFromObj(objv[3], &length);
+        if ((varPtr[varIndex] != NULL) && !Tcl_IsShared(varPtr[varIndex])) {
+            Tcl_SetStringObj(varPtr[varIndex], string, length);
+        } else {
+            SetVarToObj(varIndex, Tcl_NewStringObj(string, length));
+        }
+        Tcl_SetObjResult(interp, varPtr[varIndex]);
+        break;
+    case 7: /* set2 */
+        if (objc != 4) {
+            goto wrongNumArgs;
+        }
+        SetVarToObj(varIndex, objv[3]);
+        break;
+    case 8: /* setlength */
+        if (objc != 4) {
+            goto wrongNumArgs;
+        }
+        if (Tcl_GetIntFromObj(interp, objv[3], &length) != TCL_OK) {
+            return TCL_ERROR;
+        }
+        if (varPtr[varIndex] != NULL) {
+            Tcl_SetObjLength(varPtr[varIndex], length);
+        }
+        break;
+    case 9: /* ualloc */
+        if (objc != 3) {
+            goto wrongNumArgs;
+        }
+        if (varPtr[varIndex] != NULL) {
+            strPtr = (TestString *)(varPtr[varIndex])->internalRep.otherValuePtr;
+            length = (int)strPtr->uallocated;
+        } else {
+            length = -1;
+        }
+        Tcl_SetIntObj(Tcl_GetObjResult(interp), length);
+        break;
+    case 10: /* getunicode */
+        if (objc != 3) {
+            goto wrongNumArgs;
+        }
+        Tcl_GetUnicodeFromObj(varPtr[varIndex], NULL);
+        break;
     }
 
     return TCL_OK;
@@ -1075,15 +1032,14 @@ TeststringobjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *
  *----------------------------------------------------------------------
  */
 
-static void
-SetVarToObj(int varIndex, Tcl_Obj * objPtr)
+static void SetVarToObj(int varIndex, Tcl_Obj *objPtr)
 {
     if (varPtr[varIndex] != NULL) {
-	Tcl_DecrRefCount(varPtr[varIndex]);
+        Tcl_DecrRefCount(varPtr[varIndex]);
     }
     varPtr[varIndex] = objPtr;
     if (objPtr != NULL) {
-	Tcl_IncrRefCount(objPtr);
+        Tcl_IncrRefCount(objPtr);
     }
 }
 
@@ -1103,18 +1059,17 @@ SetVarToObj(int varIndex, Tcl_Obj * objPtr)
  *----------------------------------------------------------------------
  */
 
-static int
-GetVariableIndex(Tcl_Interp * interp, char * string, int * indexPtr)
+static int GetVariableIndex(Tcl_Interp *interp, char *string, int *indexPtr)
 {
     int index;
 
     if (Tcl_GetInt(interp, string, &index) != TCL_OK) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
     if (index < 0 || index >= NUMBER_OF_OBJECT_VARS) {
-	Tcl_ResetResult(interp);
-	Tcl_AppendToObj(Tcl_GetObjResult(interp), "bad variable index", -1);
-	return TCL_ERROR;
+        Tcl_ResetResult(interp);
+        Tcl_AppendToObj(Tcl_GetObjResult(interp), "bad variable index", -1);
+        return TCL_ERROR;
     }
 
     *indexPtr = index;
@@ -1139,16 +1094,15 @@ GetVariableIndex(Tcl_Interp * interp, char * string, int * indexPtr)
  *----------------------------------------------------------------------
  */
 
-static int
-CheckIfVarUnset(Tcl_Interp * interp, int varIndex)
+static int CheckIfVarUnset(Tcl_Interp *interp, int varIndex)
 {
     if (varPtr[varIndex] == NULL) {
-	char buf[32 + TCL_INTEGER_SPACE];
+        char buf[32 + TCL_INTEGER_SPACE];
 
-	sprintf(buf, "variable %d is unset (NULL)", varIndex);
-	Tcl_ResetResult(interp);
-	Tcl_AppendToObj(Tcl_GetObjResult(interp), buf, -1);
-	return 1;
+        sprintf(buf, "variable %d is unset (NULL)", varIndex);
+        Tcl_ResetResult(interp);
+        Tcl_AppendToObj(Tcl_GetObjResult(interp), buf, -1);
+        return 1;
     }
     return 0;
 }

@@ -36,14 +36,14 @@
 
 #include <ctype.h>
 #ifdef NO_LIMITS_H
-#   include "../compat/limits.h"
+#include "../compat/limits.h"
 #else
-#   include <limits.h>
+#include <limits.h>
 #endif
 #ifdef NO_STDLIB_H
-#   include "../compat/stdlib.h"
+#include "../compat/stdlib.h"
 #else
-#   include <stdlib.h>
+#include <stdlib.h>
 #endif
 #ifdef NO_STRING_H
 #include "../compat/string.h"
@@ -53,13 +53,13 @@
 
 #undef TCL_STORAGE_CLASS
 #ifdef BUILD_tcl
-# define TCL_STORAGE_CLASS DLLEXPORT
+#define TCL_STORAGE_CLASS DLLEXPORT
 #else
-# ifdef USE_TCL_STUBS
-#  define TCL_STORAGE_CLASS
-# else
-#  define TCL_STORAGE_CLASS DLLIMPORT
-# endif
+#ifdef USE_TCL_STUBS
+#define TCL_STORAGE_CLASS
+#else
+#define TCL_STORAGE_CLASS DLLIMPORT
+#endif
 #endif
 
 /*
@@ -70,11 +70,10 @@
 
 struct Tcl_ResolvedVarInfo;
 
-typedef Tcl_Var (Tcl_ResolveRuntimeVarProc) _ANSI_ARGS_((
-    Tcl_Interp* interp, struct Tcl_ResolvedVarInfo *vinfoPtr));
+typedef Tcl_Var(Tcl_ResolveRuntimeVarProc)
+    _ANSI_ARGS_((Tcl_Interp * interp, struct Tcl_ResolvedVarInfo *vinfoPtr));
 
-typedef void (Tcl_ResolveVarDeleteProc) _ANSI_ARGS_((
-    struct Tcl_ResolvedVarInfo *vinfoPtr));
+typedef void(Tcl_ResolveVarDeleteProc) _ANSI_ARGS_((struct Tcl_ResolvedVarInfo * vinfoPtr));
 
 /*
  * The following structure encapsulates the routines needed to resolve a
@@ -82,34 +81,29 @@ typedef void (Tcl_ResolveVarDeleteProc) _ANSI_ARGS_((
  * be appended to this structure.
  */
 
-
 typedef struct Tcl_ResolvedVarInfo {
     Tcl_ResolveRuntimeVarProc *fetchProc;
     Tcl_ResolveVarDeleteProc *deleteProc;
 } Tcl_ResolvedVarInfo;
 
+typedef int(Tcl_ResolveCompiledVarProc)
+    _ANSI_ARGS_((Tcl_Interp * interp, CONST84 char *name, int length, Tcl_Namespace *context,
+                 Tcl_ResolvedVarInfo **rPtr));
 
+typedef int(Tcl_ResolveVarProc) _ANSI_ARGS_((Tcl_Interp * interp, CONST84 char *name,
+                                             Tcl_Namespace *context, int flags, Tcl_Var *rPtr));
 
-typedef int (Tcl_ResolveCompiledVarProc) _ANSI_ARGS_((
-    Tcl_Interp* interp, CONST84 char* name, int length,
-    Tcl_Namespace *context, Tcl_ResolvedVarInfo **rPtr));
-
-typedef int (Tcl_ResolveVarProc) _ANSI_ARGS_((
-    Tcl_Interp* interp, CONST84 char* name, Tcl_Namespace *context,
-    int flags, Tcl_Var *rPtr));
-
-typedef int (Tcl_ResolveCmdProc) _ANSI_ARGS_((Tcl_Interp* interp,
-    CONST84 char* name, Tcl_Namespace *context, int flags,
-    Tcl_Command *rPtr));
+typedef int(Tcl_ResolveCmdProc) _ANSI_ARGS_((Tcl_Interp * interp, CONST84 char *name,
+                                             Tcl_Namespace *context, int flags, Tcl_Command *rPtr));
 
 typedef struct Tcl_ResolverInfo {
-    Tcl_ResolveCmdProc *cmdResProc;	/* Procedure handling command name
+    Tcl_ResolveCmdProc *cmdResProc; /* Procedure handling command name
 					 * resolution. */
-    Tcl_ResolveVarProc *varResProc;	/* Procedure handling variable name
+    Tcl_ResolveVarProc *varResProc; /* Procedure handling variable name
 					 * resolution for variables that
 					 * can only be handled at runtime. */
     Tcl_ResolveCompiledVarProc *compiledVarResProc;
-					/* Procedure handling variable name
+    /* Procedure handling variable name
 					 * resolution at compile time. */
 } Tcl_ResolverInfo;
 
@@ -127,38 +121,38 @@ typedef struct Tcl_ResolverInfo {
  */
 
 typedef struct Namespace {
-    char *name;			 /* The namespace's simple (unqualified)
+    char *name;            /* The namespace's simple (unqualified)
 				  * name. This contains no ::'s. The name of
 				  * the global namespace is "" although "::"
 				  * is an synonym. */
-    char *fullName;		 /* The namespace's fully qualified name.
+    char *fullName;        /* The namespace's fully qualified name.
 				  * This starts with ::. */
-    ClientData clientData;	 /* An arbitrary value associated with this
+    ClientData clientData; /* An arbitrary value associated with this
 				  * namespace. */
     Tcl_NamespaceDeleteProc *deleteProc;
-				 /* Procedure invoked when deleting the
+    /* Procedure invoked when deleting the
 				  * namespace to, e.g., free clientData. */
     struct Namespace *parentPtr; /* Points to the namespace that contains
 				  * this one. NULL if this is the global
 				  * namespace. */
-    Tcl_HashTable childTable;	 /* Contains any child namespaces. Indexed
+    Tcl_HashTable childTable;    /* Contains any child namespaces. Indexed
 				  * by strings; values have type
 				  * (Namespace *). */
-    long nsId;			 /* Unique id for the namespace. */
-    Tcl_Interp *interp;		 /* The interpreter containing this
+    long nsId;                   /* Unique id for the namespace. */
+    Tcl_Interp *interp;          /* The interpreter containing this
 				  * namespace. */
-    int flags;			 /* OR-ed combination of the namespace
+    int flags;                   /* OR-ed combination of the namespace
 				  * status flags NS_DYING and NS_DEAD
 				  * listed below. */
-    int activationCount;	 /* Number of "activations" or active call
+    int activationCount;         /* Number of "activations" or active call
 				  * frames for this namespace that are on
 				  * the Tcl call stack. The namespace won't
 				  * be freed until activationCount becomes
 				  * zero. */
-    int refCount;		 /* Count of references by namespaceName *
+    int refCount;                /* Count of references by namespaceName *
 				  * objects. The namespace can't be freed
 				  * until refCount becomes zero. */
-    Tcl_HashTable cmdTable;	 /* Contains all the commands currently
+    Tcl_HashTable cmdTable;      /* Contains all the commands currently
 				  * registered in the namespace. Indexed by
 				  * strings; values have type (Command *).
 				  * Commands imported by Tcl_Import have
@@ -166,26 +160,26 @@ typedef struct Namespace {
 				  * ImportedCmdRef structure) to the
 				  * Command structure in the source
 				  * namespace's command table. */
-    Tcl_HashTable varTable;	 /* Contains all the (global) variables
+    Tcl_HashTable varTable;      /* Contains all the (global) variables
 				  * currently in this namespace. Indexed
 				  * by strings; values have type (Var *). */
-    char **exportArrayPtr;	 /* Points to an array of string patterns
+    char **exportArrayPtr;       /* Points to an array of string patterns
 				  * specifying which commands are exported.
 				  * A pattern may include "string match"
 				  * style wildcard characters to specify
 				  * multiple commands; however, no namespace
 				  * qualifiers are allowed. NULL if no
 				  * export patterns are registered. */
-    int numExportPatterns;	 /* Number of export patterns currently
+    int numExportPatterns;       /* Number of export patterns currently
 				  * registered using "namespace export". */
-    int maxExportPatterns;	 /* Mumber of export patterns for which
+    int maxExportPatterns;       /* Mumber of export patterns for which
 				  * space is currently allocated. */
-    int cmdRefEpoch;		 /* Incremented if a newly added command
+    int cmdRefEpoch;             /* Incremented if a newly added command
 				  * shadows a command for which this
 				  * namespace has already cached a Command *
 				  * pointer; this causes all its cached
 				  * Command* pointers to be invalidated. */
-    int resolverEpoch;		 /* Incremented whenever (a) the name resolution
+    int resolverEpoch;           /* Incremented whenever (a) the name resolution
 				  * rules change for this namespace or (b) a
 				  * newly added command shadows a command that
 				  * is compiled to bytecodes.
@@ -193,20 +187,20 @@ typedef struct Namespace {
 				  * in the namespace, causing the code to be
 				  * recompiled under the new rules.*/
     Tcl_ResolveCmdProc *cmdResProc;
-				 /* If non-null, this procedure overrides
+    /* If non-null, this procedure overrides
 				  * the usual command resolution mechanism
 				  * in Tcl.  This procedure is invoked
 				  * within Tcl_FindCommand to resolve all
 				  * command references within the namespace. */
     Tcl_ResolveVarProc *varResProc;
-				 /* If non-null, this procedure overrides
+    /* If non-null, this procedure overrides
 				  * the usual variable resolution mechanism
 				  * in Tcl.  This procedure is invoked
 				  * within Tcl_FindNamespaceVar to resolve all
 				  * variable references within the namespace
 				  * at runtime. */
     Tcl_ResolveCompiledVarProc *compiledVarResProc;
-				 /* If non-null, this procedure overrides
+    /* If non-null, this procedure overrides
 				  * the usual variable resolution mechanism
 				  * in Tcl.  This procedure is invoked
 				  * within LookupCompiledLocal to resolve
@@ -233,8 +227,8 @@ typedef struct Namespace {
  *		namespace's storage will be freed.
  */
 
-#define NS_DYING	0x01
-#define NS_DEAD		0x02
+#define NS_DYING 0x01
+#define NS_DEAD 0x02
 
 /*
  * Flag passed to TclGetNamespaceForQualName to have it create all namespace
@@ -261,14 +255,14 @@ typedef struct Namespace {
  */
 
 typedef struct VarTrace {
-    Tcl_VarTraceProc *traceProc;/* Procedure to call when operations given
+    Tcl_VarTraceProc *traceProc; /* Procedure to call when operations given
 				 * by flags are performed on variable. */
-    ClientData clientData;	/* Argument to pass to proc. */
-    int flags;			/* What events the trace procedure is
+    ClientData clientData;       /* Argument to pass to proc. */
+    int flags;                   /* What events the trace procedure is
 				 * interested in:  OR-ed combination of
 				 * TCL_TRACE_READS, TCL_TRACE_WRITES,
 				 * TCL_TRACE_UNSETS and TCL_TRACE_ARRAY. */
-    struct VarTrace *nextPtr;	/* Next in list of traces associated with
+    struct VarTrace *nextPtr;    /* Next in list of traces associated with
 				 * a particular variable. */
 } VarTrace;
 
@@ -279,15 +273,15 @@ typedef struct VarTrace {
  */
 
 typedef struct CommandTrace {
-    Tcl_CommandTraceProc *traceProc;/* Procedure to call when operations given
+    Tcl_CommandTraceProc *traceProc; /* Procedure to call when operations given
 				     * by flags are performed on command. */
-    ClientData clientData;	    /* Argument to pass to proc. */
-    int flags;			    /* What events the trace procedure is
+    ClientData clientData;           /* Argument to pass to proc. */
+    int flags;                       /* What events the trace procedure is
 				     * interested in:  OR-ed combination of
 				     * TCL_TRACE_RENAME, TCL_TRACE_DELETE. */
-    struct CommandTrace *nextPtr;   /* Next in list of traces associated with
+    struct CommandTrace *nextPtr;    /* Next in list of traces associated with
 				     * a particular command. */
-    int refCount;                   /* Used to ensure this structure is
+    int refCount;                    /* Used to ensure this structure is
                                      * not deleted too early.  Keeps track
                                      * of how many pieces of code have
                                      * a pointer to this structure. */
@@ -302,12 +296,12 @@ typedef struct CommandTrace {
  */
 
 typedef struct ActiveCommandTrace {
-    struct Command *cmdPtr;	/* Command that's being traced. */
+    struct Command *cmdPtr; /* Command that's being traced. */
     struct ActiveCommandTrace *nextPtr;
-				/* Next in list of all active command
+    /* Next in list of all active command
 				 * traces for the interpreter, or NULL
 				 * if no more. */
-    CommandTrace *nextTracePtr;	/* Next trace to check after current
+    CommandTrace *nextTracePtr; /* Next trace to check after current
 				 * trace procedure returns;  if this
 				 * trace gets deleted, must update pointer
 				 * to avoid using free'd memory. */
@@ -322,12 +316,12 @@ typedef struct ActiveCommandTrace {
  */
 
 typedef struct ActiveVarTrace {
-    struct Var *varPtr;		/* Variable that's being traced. */
+    struct Var *varPtr; /* Variable that's being traced. */
     struct ActiveVarTrace *nextPtr;
-				/* Next in list of all active variable
+    /* Next in list of all active variable
 				 * traces for the interpreter, or NULL
 				 * if no more. */
-    VarTrace *nextTracePtr;	/* Next trace to check after current
+    VarTrace *nextTracePtr; /* Next trace to check after current
 				 * trace procedure returns;  if this
 				 * trace gets deleted, must update pointer
 				 * to avoid using free'd memory. */
@@ -340,20 +334,20 @@ typedef struct ActiveVarTrace {
  */
 
 typedef struct ArraySearch {
-    int id;			/* Integer id used to distinguish among
+    int id;                      /* Integer id used to distinguish among
 				 * multiple concurrent searches for the
 				 * same array. */
-    struct Var *varPtr;		/* Pointer to array variable that's being
+    struct Var *varPtr;          /* Pointer to array variable that's being
 				 * searched. */
-    Tcl_HashSearch search;	/* Info kept by the hash module about
+    Tcl_HashSearch search;       /* Info kept by the hash module about
 				 * progress through the array. */
-    Tcl_HashEntry *nextEntry;	/* Non-null means this is the next element
+    Tcl_HashEntry *nextEntry;    /* Non-null means this is the next element
 				 * to be enumerated (it's leftover from
 				 * the Tcl_FirstHashEntry call or from
 				 * an "array anymore" command).	 NULL
 				 * means must call Tcl_NextHashEntry
 				 * to get value to return. */
-    struct ArraySearch *nextPtr;/* Next in list of all active searches
+    struct ArraySearch *nextPtr; /* Next in list of all active searches
 				 * for this variable, or NULL if this is
 				 * the last one. */
 } ArraySearch;
@@ -369,28 +363,28 @@ typedef struct ArraySearch {
 
 typedef struct Var {
     union {
-	Tcl_Obj *objPtr;	/* The variable's object value. Used for
+        Tcl_Obj *objPtr;         /* The variable's object value. Used for
 				 * scalar variables and array elements. */
-	Tcl_HashTable *tablePtr;/* For array variables, this points to
+        Tcl_HashTable *tablePtr; /* For array variables, this points to
 				 * information about the hash table used
 				 * to implement the associative array.
 				 * Points to malloc-ed data. */
-	struct Var *linkPtr;	/* If this is a global variable being
+        struct Var *linkPtr;     /* If this is a global variable being
 				 * referred to in a procedure, or a variable
 				 * created by "upvar", this field points to
 				 * the referenced variable's Var struct. */
     } value;
-    char *name;			/* NULL if the variable is in a hashtable,
+    char *name;             /* NULL if the variable is in a hashtable,
 				 * otherwise points to the variable's
 				 * name. It is used, e.g., by TclLookupVar
 				 * and "info locals". The storage for the
 				 * characters of the name is not owned by
 				 * the Var and must not be freed when
 				 * freeing the Var. */
-    Namespace *nsPtr;		/* Points to the namespace that contains
+    Namespace *nsPtr;       /* Points to the namespace that contains
 				 * this variable or NULL if the variable is
 				 * a local variable in a Tcl procedure. */
-    Tcl_HashEntry *hPtr;	/* If variable is in a hashtable, either the
+    Tcl_HashEntry *hPtr;    /* If variable is in a hashtable, either the
 				 * hash table entry that refers to this
 				 * variable or NULL if the variable has been
 				 * detached from its hash table (e.g. an
@@ -400,7 +394,7 @@ typedef struct Var {
 				 * hashtable. This is used to delete an
 				 * variable from its hashtable if it is no
 				 * longer needed. */
-    int refCount;		/* Counts number of active uses of this
+    int refCount;           /* Counts number of active uses of this
 				 * variable, not including its entry in the
 				 * call frame or the hash table: 1 for each
 				 * additional variable whose linkPtr points
@@ -408,11 +402,11 @@ typedef struct Var {
 				 * variable, and 1 if the variable is a
 				 * namespace variable. This record can't be
 				 * deleted until refCount becomes 0. */
-    VarTrace *tracePtr;		/* First in list of all traces set for this
+    VarTrace *tracePtr;     /* First in list of all traces set for this
 				 * variable. */
-    ArraySearch *searchPtr;	/* First in list of all searches active
+    ArraySearch *searchPtr; /* First in list of all searches active
 				 * for this variable, or NULL if none. */
-    int flags;			/* Miscellaneous bits of information about
+    int flags;              /* Miscellaneous bits of information about
 				 * variable. See below for definitions. */
 } Var;
 
@@ -476,18 +470,18 @@ typedef struct Var {
  *				variable.
  */
 
-#define VAR_SCALAR		0x1
-#define VAR_ARRAY		0x2
-#define VAR_LINK		0x4
-#define VAR_UNDEFINED		0x8
-#define VAR_IN_HASHTABLE	0x10
-#define VAR_TRACE_ACTIVE	0x20
-#define VAR_ARRAY_ELEMENT	0x40
-#define VAR_NAMESPACE_VAR	0x80
+#define VAR_SCALAR 0x1
+#define VAR_ARRAY 0x2
+#define VAR_LINK 0x4
+#define VAR_UNDEFINED 0x8
+#define VAR_IN_HASHTABLE 0x10
+#define VAR_TRACE_ACTIVE 0x20
+#define VAR_ARRAY_ELEMENT 0x40
+#define VAR_NAMESPACE_VAR 0x80
 
-#define VAR_ARGUMENT		0x100
-#define VAR_TEMPORARY		0x200
-#define VAR_RESOLVED		0x400
+#define VAR_ARGUMENT 0x100
+#define VAR_TEMPORARY 0x200
+#define VAR_RESOLVED 0x400
 
 /*
  * Macros to ensure that various flag bits are set properly for variables.
@@ -501,23 +495,21 @@ typedef struct Var {
  * EXTERN void	TclClearVarUndefined _ANSI_ARGS_((Var *varPtr));
  */
 
-#define TclSetVarScalar(varPtr) \
-    (varPtr)->flags = ((varPtr)->flags & ~(VAR_ARRAY|VAR_LINK)) | VAR_SCALAR
+#define TclSetVarScalar(varPtr)                                                                    \
+    (varPtr)->flags = ((varPtr)->flags & ~(VAR_ARRAY | VAR_LINK)) | VAR_SCALAR
 
-#define TclSetVarArray(varPtr) \
-    (varPtr)->flags = ((varPtr)->flags & ~(VAR_SCALAR|VAR_LINK)) | VAR_ARRAY
+#define TclSetVarArray(varPtr)                                                                     \
+    (varPtr)->flags = ((varPtr)->flags & ~(VAR_SCALAR | VAR_LINK)) | VAR_ARRAY
 
-#define TclSetVarLink(varPtr) \
-    (varPtr)->flags = ((varPtr)->flags & ~(VAR_SCALAR|VAR_ARRAY)) | VAR_LINK
+#define TclSetVarLink(varPtr)                                                                      \
+    (varPtr)->flags = ((varPtr)->flags & ~(VAR_SCALAR | VAR_ARRAY)) | VAR_LINK
 
-#define TclSetVarArrayElement(varPtr) \
+#define TclSetVarArrayElement(varPtr)                                                              \
     (varPtr)->flags = ((varPtr)->flags & ~VAR_ARRAY) | VAR_ARRAY_ELEMENT
 
-#define TclSetVarUndefined(varPtr) \
-    (varPtr)->flags |= VAR_UNDEFINED
+#define TclSetVarUndefined(varPtr) (varPtr)->flags |= VAR_UNDEFINED
 
-#define TclClearVarUndefined(varPtr) \
-    (varPtr)->flags &= ~VAR_UNDEFINED
+#define TclClearVarUndefined(varPtr) (varPtr)->flags &= ~VAR_UNDEFINED
 
 /*
  * Macros to read various flag bits of variables.
@@ -533,29 +525,21 @@ typedef struct Var {
  * EXTERN int	TclIsVarResolved _ANSI_ARGS_((Var *varPtr));
  */
 
-#define TclIsVarScalar(varPtr) \
-    ((varPtr)->flags & VAR_SCALAR)
+#define TclIsVarScalar(varPtr) ((varPtr)->flags & VAR_SCALAR)
 
-#define TclIsVarLink(varPtr) \
-    ((varPtr)->flags & VAR_LINK)
+#define TclIsVarLink(varPtr) ((varPtr)->flags & VAR_LINK)
 
-#define TclIsVarArray(varPtr) \
-    ((varPtr)->flags & VAR_ARRAY)
+#define TclIsVarArray(varPtr) ((varPtr)->flags & VAR_ARRAY)
 
-#define TclIsVarUndefined(varPtr) \
-    ((varPtr)->flags & VAR_UNDEFINED)
+#define TclIsVarUndefined(varPtr) ((varPtr)->flags & VAR_UNDEFINED)
 
-#define TclIsVarArrayElement(varPtr) \
-    ((varPtr)->flags & VAR_ARRAY_ELEMENT)
+#define TclIsVarArrayElement(varPtr) ((varPtr)->flags & VAR_ARRAY_ELEMENT)
 
-#define TclIsVarTemporary(varPtr) \
-    ((varPtr)->flags & VAR_TEMPORARY)
+#define TclIsVarTemporary(varPtr) ((varPtr)->flags & VAR_TEMPORARY)
 
-#define TclIsVarArgument(varPtr) \
-    ((varPtr)->flags & VAR_ARGUMENT)
+#define TclIsVarArgument(varPtr) ((varPtr)->flags & VAR_ARGUMENT)
 
-#define TclIsVarResolved(varPtr) \
-    ((varPtr)->flags & VAR_RESOLVED)
+#define TclIsVarResolved(varPtr) ((varPtr)->flags & VAR_RESOLVED)
 
 /*
  *----------------------------------------------------------------
@@ -586,30 +570,30 @@ struct Command;
 
 typedef struct CompiledLocal {
     struct CompiledLocal *nextPtr;
-				/* Next compiler-recognized local variable
+    /* Next compiler-recognized local variable
 				 * for this procedure, or NULL if this is
 				 * the last local. */
-    int nameLength;		/* The number of characters in local
+    int nameLength;       /* The number of characters in local
 				 * variable's name. Used to speed up
 				 * variable lookups. */
-    int frameIndex;		/* Index in the array of compiler-assigned
+    int frameIndex;       /* Index in the array of compiler-assigned
 				 * variables in the procedure call frame. */
-    int flags;			/* Flag bits for the local variable. Same as
+    int flags;            /* Flag bits for the local variable. Same as
 				 * the flags for the Var structure above,
 				 * although only VAR_SCALAR, VAR_ARRAY,
 				 * VAR_LINK, VAR_ARGUMENT, VAR_TEMPORARY, and
 				 * VAR_RESOLVED make sense. */
-    Tcl_Obj *defValuePtr;	/* Pointer to the default value of an
+    Tcl_Obj *defValuePtr; /* Pointer to the default value of an
 				 * argument, if any. NULL if not an argument
 				 * or, if an argument, no default value. */
     Tcl_ResolvedVarInfo *resolveInfo;
-				/* Customized variable resolution info
+    /* Customized variable resolution info
 				 * supplied by the Tcl_ResolveCompiledVarProc
 				 * associated with a namespace. Each variable
 				 * is marked by a unique ClientData tag
 				 * during compilation, and that same tag
 				 * is used to find the variable at runtime. */
-    char name[4];		/* Name of the local variable starts here.
+    char name[4]; /* Name of the local variable starts here.
 				 * If the name is NULL, this will just be
 				 * '\0'. The actual size of this field will
 				 * be large enough to hold the name. MUST
@@ -623,21 +607,21 @@ typedef struct CompiledLocal {
  */
 
 typedef struct Proc {
-    struct Interp *iPtr;	  /* Interpreter for which this command
+    struct Interp *iPtr;          /* Interpreter for which this command
 				   * is defined. */
-    int refCount;		  /* Reference count: 1 if still present
+    int refCount;                 /* Reference count: 1 if still present
 				   * in command table plus 1 for each call
 				   * to the procedure that is currently
 				   * active. This structure can be freed
 				   * when refCount becomes zero. */
-    struct Command *cmdPtr;	  /* Points to the Command structure for
+    struct Command *cmdPtr;       /* Points to the Command structure for
 				   * this procedure. This is used to get
 				   * the namespace in which to execute
 				   * the procedure. */
-    Tcl_Obj *bodyPtr;		  /* Points to the ByteCode object for
+    Tcl_Obj *bodyPtr;             /* Points to the ByteCode object for
 				   * procedure's body command. */
-    int numArgs;		  /* Number of formal parameters. */
-    int numCompiledLocals;	  /* Count of local variables recognized by
+    int numArgs;                  /* Number of formal parameters. */
+    int numCompiledLocals;        /* Count of local variables recognized by
 				   * the compiler including arguments and
 				   * temporaries. */
     CompiledLocal *firstLocalPtr; /* Pointer to first of the procedure's
@@ -656,15 +640,15 @@ typedef struct Proc {
  */
 
 typedef struct Trace {
-    int level;			/* Only trace commands at nesting level
+    int level;                 /* Only trace commands at nesting level
 				 * less than or equal to this. */
-    Tcl_CmdObjTraceProc *proc;	/* Procedure to call to trace command. */
-    ClientData clientData;	/* Arbitrary value to pass to proc. */
-    struct Trace *nextPtr;	/* Next in list of traces for this interp. */
-    int flags;			/* Flags governing the trace - see
+    Tcl_CmdObjTraceProc *proc; /* Procedure to call to trace command. */
+    ClientData clientData;     /* Arbitrary value to pass to proc. */
+    struct Trace *nextPtr;     /* Next in list of traces for this interp. */
+    int flags;                 /* Flags governing the trace - see
 				 * Tcl_CreateObjTrace for details */
-    Tcl_CmdObjTraceDeleteProc* delProc;
-				/* Procedure to call when trace is deleted */
+    Tcl_CmdObjTraceDeleteProc *delProc;
+    /* Procedure to call when trace is deleted */
 } Trace;
 
 /*
@@ -677,10 +661,10 @@ typedef struct Trace {
 
 typedef struct ActiveInterpTrace {
     struct ActiveInterpTrace *nextPtr;
-				/* Next in list of all active command
+    /* Next in list of all active command
 				 * traces for the interpreter, or NULL
 				 * if no more. */
-    Trace *nextTracePtr;	/* Next trace to check after current
+    Trace *nextTracePtr; /* Next trace to check after current
 				 * trace procedure returns;  if this
 				 * trace gets deleted, must update pointer
 				 * to avoid using free'd memory. */
@@ -694,8 +678,8 @@ typedef struct ActiveInterpTrace {
  */
 
 typedef struct AssocData {
-    Tcl_InterpDeleteProc *proc;	/* Proc to call when deleting. */
-    ClientData clientData;	/* Value to pass to proc. */
+    Tcl_InterpDeleteProc *proc; /* Proc to call when deleting. */
+    ClientData clientData;      /* Value to pass to proc. */
 } AssocData;
 
 /*
@@ -713,46 +697,46 @@ typedef struct AssocData {
  */
 
 typedef struct CallFrame {
-    Namespace *nsPtr;		/* Points to the namespace used to resolve
+    Namespace *nsPtr;       /* Points to the namespace used to resolve
 				 * commands and global variables. */
-    int isProcCallFrame;	/* If nonzero, the frame was pushed to
+    int isProcCallFrame;    /* If nonzero, the frame was pushed to
 				 * execute a Tcl procedure and may have
 				 * local vars. If 0, the frame was pushed
 				 * to execute a namespace command and var
 				 * references are treated as references to
 				 * namespace vars; varTablePtr and
 				 * compiledLocals are ignored. */
-    int objc;			/* This and objv below describe the
+    int objc;               /* This and objv below describe the
 				 * arguments for this procedure call. */
-    Tcl_Obj *CONST *objv;	/* Array of argument objects. */
+    Tcl_Obj * CONST * objv; /* Array of argument objects. */
     struct CallFrame *callerPtr;
-				/* Value of interp->framePtr when this
+    /* Value of interp->framePtr when this
 				 * procedure was invoked (i.e. next higher
 				 * in stack of all active procedures). */
     struct CallFrame *callerVarPtr;
-				/* Value of interp->varFramePtr when this
+    /* Value of interp->varFramePtr when this
 				 * procedure was invoked (i.e. determines
 				 * variable scoping within caller). Same
 				 * as callerPtr unless an "uplevel" command
 				 * or something equivalent was active in
 				 * the caller). */
-    int level;			/* Level of this procedure, for "uplevel"
+    int level;                  /* Level of this procedure, for "uplevel"
 				 * purposes (i.e. corresponds to nesting of
 				 * callerVarPtr's, not callerPtr's). 1 for
 				 * outermost procedure, 0 for top-level. */
-    Proc *procPtr;		/* Points to the structure defining the
+    Proc *procPtr;              /* Points to the structure defining the
 				 * called procedure. Used to get information
 				 * such as the number of compiled local
 				 * variables (local variables assigned
 				 * entries ["slots"] in the compiledLocals
 				 * array below). */
-    Tcl_HashTable *varTablePtr;	/* Hash table containing local variables not
+    Tcl_HashTable *varTablePtr; /* Hash table containing local variables not
 				 * recognized by the compiler, or created at
 				 * execution time through, e.g., upvar.
 				 * Initially NULL and created if needed. */
-    int numCompiledLocals;	/* Count of local variables recognized by
+    int numCompiledLocals;      /* Count of local variables recognized by
 				 * the compiler including arguments. */
-    Var* compiledLocals;	/* Points to the array of local variables
+    Var *compiledLocals;        /* Points to the array of local variables
 				 * recognized by the compiler. The compiler
 				 * emits code that refers to these variables
 				 * using an index into this array. */
@@ -782,19 +766,19 @@ typedef VOID **TclHandle;
 
 #define MAX_MATH_ARGS 5
 typedef struct MathFunc {
-    int builtinFuncIndex;	/* If this is a builtin math function, its
+    int builtinFuncIndex; /* If this is a builtin math function, its
 				 * index in the array of builtin functions.
 				 * (tclCompilation.h lists these indices.)
 				 * The value is -1 if this is a new function
 				 * defined by Tcl_CreateMathFunc. The value
 				 * is also -1 if a builtin function is
 				 * replaced by a Tcl_CreateMathFunc call. */
-    int numArgs;		/* Number of arguments for function. */
+    int numArgs;          /* Number of arguments for function. */
     Tcl_ValueType argTypes[MAX_MATH_ARGS];
-				/* Acceptable types for each argument. */
-    Tcl_MathProc *proc;		/* Procedure that implements this function.
+    /* Acceptable types for each argument. */
+    Tcl_MathProc *proc;    /* Procedure that implements this function.
 				 * NULL if isBuiltinFunc is 1. */
-    ClientData clientData;	/* Additional argument to pass to the
+    ClientData clientData; /* Additional argument to pass to the
 				 * function when invoking it. NULL if
 				 * isBuiltinFunc is 1. */
 } MathFunc;
@@ -805,14 +789,14 @@ typedef struct MathFunc {
  * are really internal and Tcl clients should use Tcl_GetThreadData.
  */
 
-EXTERN VOID *TclThreadDataKeyGet _ANSI_ARGS_((Tcl_ThreadDataKey *keyPtr));
-EXTERN void TclThreadDataKeySet _ANSI_ARGS_((Tcl_ThreadDataKey *keyPtr, VOID *data));
+EXTERN VOID *TclThreadDataKeyGet _ANSI_ARGS_((Tcl_ThreadDataKey * keyPtr));
+EXTERN void TclThreadDataKeySet _ANSI_ARGS_((Tcl_ThreadDataKey * keyPtr, VOID *data));
 
 /*
  * This is a convenience macro used to initialize a thread local storage ptr.
  */
-#define TCL_TSD_INIT(keyPtr)	(ThreadSpecificData *)Tcl_GetThreadData((keyPtr), sizeof(ThreadSpecificData))
-
+#define TCL_TSD_INIT(keyPtr)                                                                       \
+    (ThreadSpecificData *)Tcl_GetThreadData((keyPtr), sizeof(ThreadSpecificData))
 
 /*
  *----------------------------------------------------------------
@@ -847,18 +831,18 @@ struct CompileEnv;
  *			to invoke its command procedure at runtime.
  */
 
-#define TCL_OUT_LINE_COMPILE	(TCL_CONTINUE + 1)
+#define TCL_OUT_LINE_COMPILE (TCL_CONTINUE + 1)
 
-typedef int (CompileProc) _ANSI_ARGS_((Tcl_Interp *interp,
-	Tcl_Parse *parsePtr, struct CompileEnv *compEnvPtr));
+typedef int(CompileProc)
+    _ANSI_ARGS_((Tcl_Interp * interp, Tcl_Parse *parsePtr, struct CompileEnv *compEnvPtr));
 
 /*
  * The type of procedure called from the compilation hook point in
  * SetByteCodeFromAny.
  */
 
-typedef int (CompileHookProc) _ANSI_ARGS_((Tcl_Interp *interp,
-	struct CompileEnv *compEnvPtr, ClientData clientData));
+typedef int(CompileHookProc)
+    _ANSI_ARGS_((Tcl_Interp * interp, struct CompileEnv *compEnvPtr, ClientData clientData));
 
 /*
  * The data structure defining the execution environment for ByteCode's.
@@ -871,11 +855,11 @@ typedef int (CompileHookProc) _ANSI_ARGS_((Tcl_Interp *interp,
  */
 
 typedef struct ExecEnv {
-    Tcl_Obj **stackPtr;		/* Points to the first item in the
+    Tcl_Obj **stackPtr; /* Points to the first item in the
 				 * evaluation stack on the heap. */
-    int stackTop;		/* Index of current top of stack; -1 when
+    int stackTop;       /* Index of current top of stack; -1 when
 				 * the stack is empty. */
-    int stackEnd;		/* Index of last usable item in stack. */
+    int stackEnd;       /* Index of last usable item in stack. */
     Tcl_Obj *errorInfo;
     Tcl_Obj *errorCode;
 } ExecEnv;
@@ -897,13 +881,13 @@ typedef struct ExecEnv {
  */
 
 typedef struct LiteralEntry {
-    struct LiteralEntry *nextPtr;	/* Points to next entry in this
+    struct LiteralEntry *nextPtr; /* Points to next entry in this
 					 * hash bucket or NULL if end of
 					 * chain. */
-    Tcl_Obj *objPtr;			/* Points to Tcl object that
+    Tcl_Obj *objPtr;              /* Points to Tcl object that
 					 * holds the literal's bytes and
 					 * length. */
-    int refCount;			/* If in an interpreter's global
+    int refCount;                 /* If in an interpreter's global
 					 * literal table, the number of
 					 * ByteCode structures that share
 					 * the literal object; the literal
@@ -913,20 +897,20 @@ typedef struct LiteralEntry {
 } LiteralEntry;
 
 typedef struct LiteralTable {
-    LiteralEntry **buckets;		/* Pointer to bucket array. Each
+    LiteralEntry **buckets; /* Pointer to bucket array. Each
 					 * element points to first entry in
 					 * bucket's hash chain, or NULL. */
     LiteralEntry *staticBuckets[TCL_SMALL_HASH_TABLE];
-					/* Bucket array used for small
+    /* Bucket array used for small
 					 * tables to avoid mallocs and
 					 * frees. */
-    int numBuckets;			/* Total number of buckets allocated
+    int numBuckets;  /* Total number of buckets allocated
 					 * at **buckets. */
-    int numEntries;			/* Total number of entries present
+    int numEntries;  /* Total number of entries present
 					 * in table. */
-    int rebuildSize;			/* Enlarge table when numEntries
+    int rebuildSize; /* Enlarge table when numEntries
 					 * gets to be this large. */
-    int mask;				/* Mask value used in hashing
+    int mask;        /* Mask value used in hashing
 					 * function. */
 } LiteralTable;
 
@@ -938,32 +922,32 @@ typedef struct LiteralTable {
 
 #ifdef TCL_COMPILE_STATS
 typedef struct ByteCodeStats {
-    long numExecutions;		  /* Number of ByteCodes executed. */
-    long numCompilations;	  /* Number of ByteCodes created. */
-    long numByteCodesFreed;	  /* Number of ByteCodes destroyed. */
-    long instructionCount[256];	  /* Number of times each instruction was
+    long numExecutions;         /* Number of ByteCodes executed. */
+    long numCompilations;       /* Number of ByteCodes created. */
+    long numByteCodesFreed;     /* Number of ByteCodes destroyed. */
+    long instructionCount[256]; /* Number of times each instruction was
 				   * executed. */
 
-    double totalSrcBytes;	  /* Total source bytes ever compiled. */
-    double totalByteCodeBytes;	  /* Total bytes for all ByteCodes. */
-    double currentSrcBytes;	  /* Src bytes for all current ByteCodes. */
-    double currentByteCodeBytes;  /* Code bytes in all current ByteCodes. */
+    double totalSrcBytes;        /* Total source bytes ever compiled. */
+    double totalByteCodeBytes;   /* Total bytes for all ByteCodes. */
+    double currentSrcBytes;      /* Src bytes for all current ByteCodes. */
+    double currentByteCodeBytes; /* Code bytes in all current ByteCodes. */
 
-    long srcCount[32];		  /* Source size distribution: # of srcs of
+    long srcCount[32];      /* Source size distribution: # of srcs of
 				   * size [2**(n-1)..2**n), n in [0..32). */
-    long byteCodeCount[32];	  /* ByteCode size distribution. */
-    long lifetimeCount[32];	  /* ByteCode lifetime distribution (ms). */
+    long byteCodeCount[32]; /* ByteCode size distribution. */
+    long lifetimeCount[32]; /* ByteCode lifetime distribution (ms). */
 
-    double currentInstBytes;	  /* Instruction bytes-current ByteCodes. */
-    double currentLitBytes;	  /* Current literal bytes. */
-    double currentExceptBytes;	  /* Current exception table bytes. */
-    double currentAuxBytes;	  /* Current auxiliary information bytes. */
-    double currentCmdMapBytes;	  /* Current src<->code map bytes. */
+    double currentInstBytes;   /* Instruction bytes-current ByteCodes. */
+    double currentLitBytes;    /* Current literal bytes. */
+    double currentExceptBytes; /* Current exception table bytes. */
+    double currentAuxBytes;    /* Current auxiliary information bytes. */
+    double currentCmdMapBytes; /* Current src<->code map bytes. */
 
-    long numLiteralsCreated;	  /* Total literal objects ever compiled. */
-    double totalLitStringBytes;	  /* Total string bytes in all literals. */
+    long numLiteralsCreated;      /* Total literal objects ever compiled. */
+    double totalLitStringBytes;   /* Total string bytes in all literals. */
     double currentLitStringBytes; /* String bytes in current literals. */
-    long literalCount[32];	  /* Distribution of literal string sizes. */
+    long literalCount[32];        /* Distribution of literal string sizes. */
 } ByteCodeStats;
 #endif /* TCL_COMPILE_STATS */
 
@@ -983,11 +967,11 @@ typedef struct ByteCodeStats {
 
 typedef struct ImportRef {
     struct Command *importedCmdPtr;
-				/* Points to the imported command created in
+    /* Points to the imported command created in
 				 * an importing namespace; this command
 				 * redirects its invocations to the "real"
 				 * command. */
-    struct ImportRef *nextPtr;	/* Next element on the linked list of
+    struct ImportRef *nextPtr; /* Next element on the linked list of
 				 * imported commands that refer to the
 				 * "real" command. The real command deletes
 				 * these imported commands on this list when
@@ -1001,9 +985,9 @@ typedef struct ImportRef {
  */
 
 typedef struct ImportedCmdData {
-    struct Command *realCmdPtr;	/* "Real" command that this imported command
+    struct Command *realCmdPtr; /* "Real" command that this imported command
 				 * refers to. */
-    struct Command *selfPtr;	/* Pointer to this imported command. Needed
+    struct Command *selfPtr;    /* Pointer to this imported command. Needed
 				 * only when deleting it in order to remove
 				 * it from the real command's linked list of
 				 * imported commands that refer to it. */
@@ -1015,7 +999,7 @@ typedef struct ImportedCmdData {
  */
 
 typedef struct Command {
-    Tcl_HashEntry *hPtr;	/* Pointer to the hash table entry that
+    Tcl_HashEntry *hPtr;      /* Pointer to the hash table entry that
 				 * refers to this command. The hash table is
 				 * either a namespace's command table or an
 				 * interpreter's hidden command table. This
@@ -1025,37 +1009,37 @@ typedef struct Command {
 				 * removed already (this can happen if
 				 * deleteProc causes the command to be
 				 * deleted or recreated). */
-    Namespace *nsPtr;		/* Points to the namespace containing this
+    Namespace *nsPtr;         /* Points to the namespace containing this
 				 * command. */
-    int refCount;		/* 1 if in command hashtable plus 1 for each
+    int refCount;             /* 1 if in command hashtable plus 1 for each
 				 * reference from a CmdName Tcl object
 				 * representing a command's name in a
 				 * ByteCode instruction sequence. This
 				 * structure can be freed when refCount
 				 * becomes zero. */
-    int cmdEpoch;		/* Incremented to invalidate any references
+    int cmdEpoch;             /* Incremented to invalidate any references
 				 * that point to this command when it is
 				 * renamed, deleted, hidden, or exposed. */
-    CompileProc *compileProc;	/* Procedure called to compile command. NULL
+    CompileProc *compileProc; /* Procedure called to compile command. NULL
 				 * if no compile proc exists for command. */
-    Tcl_ObjCmdProc *objProc;	/* Object-based command procedure. */
-    ClientData objClientData;	/* Arbitrary value passed to object proc. */
-    Tcl_CmdProc *proc;		/* String-based command procedure. */
-    ClientData clientData;	/* Arbitrary value passed to string proc. */
+    Tcl_ObjCmdProc *objProc;  /* Object-based command procedure. */
+    ClientData objClientData; /* Arbitrary value passed to object proc. */
+    Tcl_CmdProc *proc;        /* String-based command procedure. */
+    ClientData clientData;    /* Arbitrary value passed to string proc. */
     Tcl_CmdDeleteProc *deleteProc;
-				/* Procedure invoked when deleting command
+    /* Procedure invoked when deleting command
 				 * to, e.g., free all client data. */
-    ClientData deleteData;	/* Arbitrary value passed to deleteProc. */
-    int flags;			/* Miscellaneous bits of information about
+    ClientData deleteData;   /* Arbitrary value passed to deleteProc. */
+    int flags;               /* Miscellaneous bits of information about
 				 * command. See below for definitions. */
-    ImportRef *importRefPtr;	/* List of each imported Command created in
+    ImportRef *importRefPtr; /* List of each imported Command created in
 				 * another namespace when this command is
 				 * imported. These imported commands
 				 * redirect invocations back to this
 				 * command. The list is used to remove all
 				 * those imported commands when deleting
 				 * this "real" command. */
-    CommandTrace *tracePtr;	/* First in list of all traces set for this
+    CommandTrace *tracePtr;  /* First in list of all traces set for this
 				 * command. */
 } Command;
 
@@ -1079,9 +1063,9 @@ typedef struct Command {
  *                              recursive deletes will not be traced.
  * (these last two flags are defined in tcl.h)
  */
-#define CMD_IS_DELETED		0x1
-#define CMD_TRACE_ACTIVE	0x2
-#define CMD_HAS_EXEC_TRACES	0x4
+#define CMD_IS_DELETED 0x1
+#define CMD_TRACE_ACTIVE 0x2
+#define CMD_HAS_EXEC_TRACES 0x4
 
 /*
  *----------------------------------------------------------------
@@ -1099,20 +1083,20 @@ typedef struct Command {
  */
 
 typedef struct ResolverScheme {
-    char *name;			/* Name identifying this scheme. */
+    char *name; /* Name identifying this scheme. */
     Tcl_ResolveCmdProc *cmdResProc;
-				/* Procedure handling command name
+    /* Procedure handling command name
 				 * resolution. */
     Tcl_ResolveVarProc *varResProc;
-				/* Procedure handling variable name
+    /* Procedure handling variable name
 				 * resolution for variables that
 				 * can only be handled at runtime. */
     Tcl_ResolveCompiledVarProc *compiledVarResProc;
-				/* Procedure handling variable name
+    /* Procedure handling variable name
 				 * resolution at compile time. */
 
     struct ResolverScheme *nextPtr;
-				/* Pointer to next record in linked list. */
+    /* Pointer to next record in linked list. */
 } ResolverScheme;
 
 /*
@@ -1126,7 +1110,6 @@ typedef struct ResolverScheme {
  */
 
 typedef struct Interp {
-
     /*
      * Note:  the first three fields must match exactly the fields in
      * a Tcl_Interp struct (see tcl.h).	 If you change one, be sure to
@@ -1143,74 +1126,72 @@ typedef struct Interp {
      * and Tcl_GetStringResult. See the SetResult man page for details.
      */
 
-    char *result;		/* If the last command returned a string
+    char *result;           /* If the last command returned a string
 				 * result, this points to it. Should not be
 				 * accessed directly; see comment above. */
-    Tcl_FreeProc *freeProc;	/* Zero means a string result is statically
+    Tcl_FreeProc *freeProc; /* Zero means a string result is statically
 				 * allocated. TCL_DYNAMIC means string
 				 * result was allocated with ckalloc and
 				 * should be freed with ckfree. Other values
 				 * give address of procedure to invoke to
 				 * free the string result. Tcl_Eval must
 				 * free it before executing next command. */
-    int errorLine;		/* When TCL_ERROR is returned, this gives
+    int errorLine;          /* When TCL_ERROR is returned, this gives
 				 * the line number in the command where the
 				 * error occurred (1 means first line). */
     struct TclStubs *stubTable;
-				/* Pointer to the exported Tcl stub table.
+    /* Pointer to the exported Tcl stub table.
 				 * On previous versions of Tcl this is a
 				 * pointer to the objResultPtr or a pointer
 				 * to a buckets array in a hash table. We
 				 * therefore have to do some careful checking
 				 * before we can use this. */
 
-    TclHandle handle;		/* Handle used to keep track of when this
+    TclHandle handle; /* Handle used to keep track of when this
 				 * interp is deleted. */
 
-    Namespace *globalNsPtr;	/* The interpreter's global namespace. */
+    Namespace *globalNsPtr; /* The interpreter's global namespace. */
     Tcl_HashTable *hiddenCmdTablePtr;
-				/* Hash table used by tclBasic.c to keep
+    /* Hash table used by tclBasic.c to keep
 				 * track of hidden commands on a per-interp
 				 * basis. */
-    ClientData interpInfo;	/* Information used by tclInterp.c to keep
+    ClientData interpInfo;       /* Information used by tclInterp.c to keep
 				 * track of master/slave interps on
 				 * a per-interp basis. */
-    Tcl_HashTable mathFuncTable;/* Contains all the math functions currently
+    Tcl_HashTable mathFuncTable; /* Contains all the math functions currently
 				 * defined for the interpreter.	 Indexed by
 				 * strings (function names); values have
 				 * type (MathFunc *). */
-
-
 
     /*
      * Information related to procedures and variables. See tclProc.c
      * and tclVar.c for usage.
      */
 
-    int numLevels;		/* Keeps track of how many nested calls to
+    int numLevels;          /* Keeps track of how many nested calls to
 				 * Tcl_Eval are in progress for this
 				 * interpreter.	 It's used to delay deletion
 				 * of the table until all Tcl_Eval
 				 * invocations are completed. */
-    int maxNestingDepth;	/* If numLevels exceeds this value then Tcl
+    int maxNestingDepth;    /* If numLevels exceeds this value then Tcl
 				 * assumes that infinite recursion has
 				 * occurred and it generates an error. */
-    CallFrame *framePtr;	/* Points to top-most in stack of all nested
+    CallFrame *framePtr;    /* Points to top-most in stack of all nested
 				 * procedure invocations.  NULL means there
 				 * are no active procedures. */
-    CallFrame *varFramePtr;	/* Points to the call frame whose variables
+    CallFrame *varFramePtr; /* Points to the call frame whose variables
 				 * are currently in use (same as framePtr
 				 * unless an "uplevel" command is
 				 * executing). NULL means no procedure is
 				 * active or "uplevel 0" is executing. */
     ActiveVarTrace *activeVarTracePtr;
-				/* First in list of active traces for
+    /* First in list of active traces for
 				 * interp, or NULL if no active traces. */
-    int returnCode;		/* Completion code to return if current
+    int returnCode;  /* Completion code to return if current
 				 * procedure exits with TCL_RETURN code. */
-    char *errorInfo;		/* Value to store in errorInfo if returnCode
+    char *errorInfo; /* Value to store in errorInfo if returnCode
 				 * is TCL_ERROR.  Malloc'ed, may be NULL */
-    char *errorCode;		/* Value to store in errorCode if returnCode
+    char *errorCode; /* Value to store in errorCode if returnCode
 				 * is TCL_ERROR.  Malloc'ed, may be NULL */
 
     /*
@@ -1218,23 +1199,23 @@ typedef struct Interp {
      * results.	 See Tcl_AppendResult code for details.
      */
 
-    char *appendResult;		/* Storage space for results generated
+    char *appendResult; /* Storage space for results generated
 				 * by Tcl_AppendResult.	 Malloc-ed.  NULL
 				 * means not yet allocated. */
-    int appendAvl;		/* Total amount of space available at
+    int appendAvl;      /* Total amount of space available at
 				 * partialResult. */
-    int appendUsed;		/* Number of non-null bytes currently
+    int appendUsed;     /* Number of non-null bytes currently
 				 * stored at partialResult. */
 
     /*
      * Information about packages.  Used only in tclPkg.c.
      */
 
-    Tcl_HashTable packageTable;	/* Describes all of the packages loaded
+    Tcl_HashTable packageTable; /* Describes all of the packages loaded
 				 * in or available to this interpreter.
 				 * Keys are package names, values are
 				 * (Package *) pointers. */
-    char *packageUnknown;	/* Command to invoke during "package
+    char *packageUnknown;       /* Command to invoke during "package
 				 * require" commands for packages that
 				 * aren't described in packageTable.
 				 * Malloc'ed, may be NULL. */
@@ -1243,64 +1224,64 @@ typedef struct Interp {
      * Miscellaneous information:
      */
 
-    int cmdCount;		/* Total number of times a command procedure
+    int cmdCount;              /* Total number of times a command procedure
 				 * has been called for this interpreter. */
-    int evalFlags;		/* Flags to control next call to Tcl_Eval.
+    int evalFlags;             /* Flags to control next call to Tcl_Eval.
 				 * Normally zero, but may be set before
 				 * calling Tcl_Eval.  See below for valid
 				 * values. */
-    int termOffset;		/* Offset of character just after last one
+    int termOffset;            /* Offset of character just after last one
 				 * compiled or executed by Tcl_EvalObj. */
-    LiteralTable literalTable;	/* Contains LiteralEntry's describing all
+    LiteralTable literalTable; /* Contains LiteralEntry's describing all
 				 * Tcl objects holding literals of scripts
 				 * compiled by the interpreter. Indexed by
 				 * the string representations of literals.
 				 * Used to avoid creating duplicate
 				 * objects. */
-    int compileEpoch;		/* Holds the current "compilation epoch"
+    int compileEpoch;          /* Holds the current "compilation epoch"
 				 * for this interpreter. This is
 				 * incremented to invalidate existing
 				 * ByteCodes when, e.g., a command with a
 				 * compile procedure is redefined. */
-    Proc *compiledProcPtr;	/* If a procedure is being compiled, a
+    Proc *compiledProcPtr;     /* If a procedure is being compiled, a
 				 * pointer to its Proc structure; otherwise,
 				 * this is NULL. Set by ObjInterpProc in
 				 * tclProc.c and used by tclCompile.c to
 				 * process local variables appropriately. */
     ResolverScheme *resolverPtr;
-				/* Linked list of name resolution schemes
+    /* Linked list of name resolution schemes
 				 * added to this interpreter.  Schemes
 				 * are added/removed by calling
 				 * Tcl_AddInterpResolvers and
 				 * Tcl_RemoveInterpResolver. */
-    Tcl_Obj *scriptFile;	/* NULL means there is no nested source
+    Tcl_Obj *scriptFile;        /* NULL means there is no nested source
 				 * command active;  otherwise this points to
 				 * pathPtr of the file being sourced. */
-    int flags;			/* Various flag bits.  See below. */
-    long randSeed;		/* Seed used for rand() function. */
-    Trace *tracePtr;		/* List of traces for this interpreter. */
-    Tcl_HashTable *assocData;	/* Hash table for associating data with
+    int flags;                  /* Various flag bits.  See below. */
+    long randSeed;              /* Seed used for rand() function. */
+    Trace *tracePtr;            /* List of traces for this interpreter. */
+    Tcl_HashTable *assocData;   /* Hash table for associating data with
 				 * this interpreter. Cleaned up when
 				 * this interpreter is deleted. */
-    struct ExecEnv *execEnvPtr;	/* Execution environment for Tcl bytecode
+    struct ExecEnv *execEnvPtr; /* Execution environment for Tcl bytecode
 				 * execution. Contains a pointer to the
 				 * Tcl evaluation stack. */
-    Tcl_Obj *emptyObjPtr;	/* Points to an object holding an empty
+    Tcl_Obj *emptyObjPtr;       /* Points to an object holding an empty
 				 * string. Returned by Tcl_ObjSetVar2 when
 				 * variable traces change a variable in a
 				 * gross way. */
-    char resultSpace[TCL_RESULT_SIZE+1];
-				/* Static space holding small results. */
-    Tcl_Obj *objResultPtr;	/* If the last command returned an object
+    char resultSpace[TCL_RESULT_SIZE + 1];
+    /* Static space holding small results. */
+    Tcl_Obj *objResultPtr; /* If the last command returned an object
 				 * result, this points to it. Should not be
 				 * accessed directly; see comment above. */
-    Tcl_ThreadId threadId;	/* ID of thread that owns the interpreter */
+    Tcl_ThreadId threadId; /* ID of thread that owns the interpreter */
 
     ActiveCommandTrace *activeCmdTracePtr;
-				/* First in list of active command traces for
+    /* First in list of active command traces for
 				 * interp, or NULL if no active traces. */
     ActiveInterpTrace *activeInterpTracePtr;
-				/* First in list of active traces for
+    /* First in list of active traces for
 				 * interp, or NULL if no active traces. */
 
     int tracesForbiddingInline; /* Count of traces (in the list headed by
@@ -1312,9 +1293,9 @@ typedef struct Interp {
      */
 
 #ifdef TCL_COMPILE_STATS
-    ByteCodeStats stats;	/* Holds compilation and execution
+    ByteCodeStats stats; /* Holds compilation and execution
 				 * statistics for this interpreter. */
-#endif /* TCL_COMPILE_STATS */
+#endif                   /* TCL_COMPILE_STATS */
 } Interp;
 
 /*
@@ -1327,8 +1308,8 @@ typedef struct Interp {
  *			codes other than these should be turned into errors.
  */
 
-#define TCL_BRACKET_TERM	  1
-#define TCL_ALLOW_EXCEPTIONS	  4
+#define TCL_BRACKET_TERM 1
+#define TCL_ALLOW_EXCEPTIONS 4
 
 /*
  * Flag bits for Interp structures:
@@ -1369,23 +1350,23 @@ typedef struct Interp {
  *			invoked.
  */
 
-#define DELETED				    1
-#define ERR_IN_PROGRESS			    2
-#define ERR_ALREADY_LOGGED		    4
-#define ERROR_CODE_SET			    8
-#define EXPR_INITIALIZED		 0x10
-#define DONT_COMPILE_CMDS_INLINE	 0x20
-#define RAND_SEED_INITIALIZED		 0x40
-#define SAFE_INTERP			 0x80
-#define USE_EVAL_DIRECT			0x100
-#define INTERP_TRACE_IN_PROGRESS	0x200
+#define DELETED 1
+#define ERR_IN_PROGRESS 2
+#define ERR_ALREADY_LOGGED 4
+#define ERROR_CODE_SET 8
+#define EXPR_INITIALIZED 0x10
+#define DONT_COMPILE_CMDS_INLINE 0x20
+#define RAND_SEED_INITIALIZED 0x40
+#define SAFE_INTERP 0x80
+#define USE_EVAL_DIRECT 0x100
+#define INTERP_TRACE_IN_PROGRESS 0x200
 
 /*
  * Maximum number of levels of nesting permitted in Tcl commands (used
  * to catch infinite recursion).
  */
 
-#define MAX_NESTING_DEPTH	1000
+#define MAX_NESTING_DEPTH 1000
 
 /*
  * The macro below is used to modify a "char" value (e.g. by casting
@@ -1393,7 +1374,7 @@ typedef struct Interp {
  * macros such as isspace.
  */
 
-#define UCHAR(c) ((unsigned char) (c))
+#define UCHAR(c) ((unsigned char)(c))
 
 /*
  * This macro is used to determine the offset needed to safely allocate any
@@ -1415,9 +1396,9 @@ typedef struct Interp {
  */
 
 typedef enum {
-    TCL_PLATFORM_UNIX,		/* Any Unix-like OS. */
-    TCL_PLATFORM_MAC,		/* MacOS. */
-    TCL_PLATFORM_WINDOWS	/* Any Microsoft Windows OS. */
+    TCL_PLATFORM_UNIX,   /* Any Unix-like OS. */
+    TCL_PLATFORM_MAC,    /* MacOS. */
+    TCL_PLATFORM_WINDOWS /* Any Microsoft Windows OS. */
 } TclPlatformType;
 
 /*
@@ -1427,10 +1408,10 @@ typedef enum {
  */
 
 typedef enum TclEolTranslation {
-    TCL_TRANSLATE_AUTO,                 /* Eol == \r, \n and \r\n. */
-    TCL_TRANSLATE_CR,                   /* Eol == \r. */
-    TCL_TRANSLATE_LF,                   /* Eol == \n. */
-    TCL_TRANSLATE_CRLF                  /* Eol == \r\n. */
+    TCL_TRANSLATE_AUTO, /* Eol == \r, \n and \r\n. */
+    TCL_TRANSLATE_CR,   /* Eol == \r. */
+    TCL_TRANSLATE_LF,   /* Eol == \n. */
+    TCL_TRANSLATE_CRLF  /* Eol == \r\n. */
 } TclEolTranslation;
 
 /*
@@ -1449,9 +1430,9 @@ typedef enum TclEolTranslation {
  *				traceback information.
  */
 
-#define	TCL_INVOKE_HIDDEN	(1<<0)
-#define TCL_INVOKE_NO_UNKNOWN	(1<<1)
-#define TCL_INVOKE_NO_TRACEBACK	(1<<2)
+#define TCL_INVOKE_HIDDEN (1 << 0)
+#define TCL_INVOKE_NO_UNKNOWN (1 << 1)
+#define TCL_INVOKE_NO_TRACEBACK (1 << 2)
 
 /*
  * The structure used as the internal representation of Tcl list
@@ -1463,11 +1444,10 @@ typedef enum TclEolTranslation {
  */
 
 typedef struct List {
-    int maxElemCount;		/* Total number of element array slots. */
-    int elemCount;		/* Current number of list elements. */
-    Tcl_Obj **elements;		/* Array of pointers to element objects. */
+    int maxElemCount;   /* Total number of element array slots. */
+    int elemCount;      /* Current number of list elements. */
+    Tcl_Obj **elements; /* Array of pointers to element objects. */
 } List;
-
 
 /*
  * The following types are used for getting and storing platform-specific
@@ -1477,14 +1457,14 @@ typedef struct List {
  * see TclFileAttrsCmd in tclFCmd.c.
  */
 
-typedef int (TclGetFileAttrProc) _ANSI_ARGS_((Tcl_Interp *interp,
-	int objIndex, Tcl_Obj *fileName, Tcl_Obj **attrObjPtrPtr));
-typedef int (TclSetFileAttrProc) _ANSI_ARGS_((Tcl_Interp *interp,
-	int objIndex, Tcl_Obj *fileName, Tcl_Obj *attrObjPtr));
+typedef int(TclGetFileAttrProc)
+    _ANSI_ARGS_((Tcl_Interp * interp, int objIndex, Tcl_Obj *fileName, Tcl_Obj **attrObjPtrPtr));
+typedef int(TclSetFileAttrProc)
+    _ANSI_ARGS_((Tcl_Interp * interp, int objIndex, Tcl_Obj *fileName, Tcl_Obj *attrObjPtr));
 
 typedef struct TclFileAttrProcs {
-    TclGetFileAttrProc *getProc;	/* The procedure for getting attrs. */
-    TclSetFileAttrProc *setProc;	/* The procedure for setting attrs. */
+    TclGetFileAttrProc *getProc; /* The procedure for getting attrs. */
+    TclSetFileAttrProc *setProc; /* The procedure for setting attrs. */
 } TclFileAttrProcs;
 
 /*
@@ -1498,17 +1478,17 @@ typedef struct TclFile_ *TclFile;
  * Opaque names for platform specific types.
  */
 
-typedef struct TclpTime_t_    *TclpTime_t;
+typedef struct TclpTime_t_ *TclpTime_t;
 
 /*
  * The "globParameters" argument of the function TclGlob is an
  * or'ed combination of the following values:
  */
 
-#define TCL_GLOBMODE_NO_COMPLAIN      1
-#define TCL_GLOBMODE_JOIN             2
-#define TCL_GLOBMODE_DIR              4
-#define TCL_GLOBMODE_TAILS            8
+#define TCL_GLOBMODE_NO_COMPLAIN 1
+#define TCL_GLOBMODE_JOIN 2
+#define TCL_GLOBMODE_DIR 4
+#define TCL_GLOBMODE_TAILS 8
 
 /*
  *----------------------------------------------------------------
@@ -1516,12 +1496,10 @@ typedef struct TclpTime_t_    *TclpTime_t;
  *----------------------------------------------------------------
  */
 
-typedef int (TclStatProc_) _ANSI_ARGS_((CONST char *path, struct stat *buf));
-typedef int (TclAccessProc_) _ANSI_ARGS_((CONST char *path, int mode));
-typedef Tcl_Channel (TclOpenFileChannelProc_) _ANSI_ARGS_((Tcl_Interp *interp,
-	CONST char *fileName, CONST char *modeString,
-	int permissions));
-
+typedef int(TclStatProc_) _ANSI_ARGS_((CONST char *path, struct stat *buf));
+typedef int(TclAccessProc_) _ANSI_ARGS_((CONST char *path, int mode));
+typedef Tcl_Channel(TclOpenFileChannelProc_) _ANSI_ARGS_((Tcl_Interp * interp, CONST char *fileName,
+                                                          CONST char *modeString, int permissions));
 
 /*
  *----------------------------------------------------------------
@@ -1538,33 +1516,33 @@ typedef Tcl_ObjCmdProc *TclObjCmdProcType;
  *----------------------------------------------------------------
  */
 
-extern Tcl_Time			tclBlockTime;
-extern int			tclBlockTimeSet;
-extern char *			tclExecutableName;
-extern char *			tclNativeExecutableName;
-extern char *			tclDefaultEncodingDir;
-extern Tcl_ChannelType		tclFileChannelType;
-extern char *			tclMemDumpFileName;
-extern TclPlatformType		tclPlatform;
-extern Tcl_NotifierProcs	tclOriginalNotifier;
+extern Tcl_Time tclBlockTime;
+extern int tclBlockTimeSet;
+extern char *tclExecutableName;
+extern char *tclNativeExecutableName;
+extern char *tclDefaultEncodingDir;
+extern Tcl_ChannelType tclFileChannelType;
+extern char *tclMemDumpFileName;
+extern TclPlatformType tclPlatform;
+extern Tcl_NotifierProcs tclOriginalNotifier;
 
 /*
  * Variables denoting the Tcl object types defined in the core.
  */
 
-extern Tcl_ObjType	tclBooleanType;
-extern Tcl_ObjType	tclByteArrayType;
-extern Tcl_ObjType	tclByteCodeType;
-extern Tcl_ObjType	tclDoubleType;
-extern Tcl_ObjType	tclEndOffsetType;
-extern Tcl_ObjType	tclIntType;
-extern Tcl_ObjType	tclListType;
-extern Tcl_ObjType	tclProcBodyType;
-extern Tcl_ObjType	tclStringType;
-extern Tcl_ObjType	tclArraySearchType;
-extern Tcl_ObjType	tclIndexType;
-extern Tcl_ObjType	tclNsNameType;
-extern Tcl_ObjType	tclWideIntType;
+extern Tcl_ObjType tclBooleanType;
+extern Tcl_ObjType tclByteArrayType;
+extern Tcl_ObjType tclByteCodeType;
+extern Tcl_ObjType tclDoubleType;
+extern Tcl_ObjType tclEndOffsetType;
+extern Tcl_ObjType tclIntType;
+extern Tcl_ObjType tclListType;
+extern Tcl_ObjType tclProcBodyType;
+extern Tcl_ObjType tclStringType;
+extern Tcl_ObjType tclArraySearchType;
+extern Tcl_ObjType tclIndexType;
+extern Tcl_ObjType tclNsNameType;
+extern Tcl_ObjType tclWideIntType;
 
 /*
  * Variables denoting the hash key types defined in the core.
@@ -1580,13 +1558,13 @@ extern Tcl_HashKeyType tclObjHashKeyType;
  * objects ever allocated and freed.
  */
 
-extern Tcl_Obj *	tclFreeObjList;
+extern Tcl_Obj *tclFreeObjList;
 
 #ifdef TCL_COMPILE_STATS
-extern long		tclObjsAlloced;
-extern long		tclObjsFreed;
+extern long tclObjsAlloced;
+extern long tclObjsFreed;
 #define TCL_MAX_SHARED_OBJ_STATS 5
-extern long		tclObjsShared[TCL_MAX_SHARED_OBJ_STATS];
+extern long tclObjsShared[TCL_MAX_SHARED_OBJ_STATS];
 #endif /* TCL_COMPILE_STATS */
 
 /*
@@ -1595,8 +1573,8 @@ extern long		tclObjsShared[TCL_MAX_SHARED_OBJ_STATS];
  * is shared by all new objects allocated by Tcl_NewObj.
  */
 
-extern char *		tclEmptyStringRep;
-extern char		tclEmptyString;
+extern char *tclEmptyStringRep;
+extern char tclEmptyString;
 
 /*
  *----------------------------------------------------------------
@@ -1605,186 +1583,134 @@ extern char		tclEmptyString;
  *----------------------------------------------------------------
  */
 
-EXTERN int		TclArraySet _ANSI_ARGS_((Tcl_Interp *interp,
-			    Tcl_Obj *arrayNameObj, Tcl_Obj *arrayElemObj));
-EXTERN int		TclCheckBadOctal _ANSI_ARGS_((Tcl_Interp *interp,
-			    CONST char *value));
-EXTERN void		TclExpandTokenArray _ANSI_ARGS_((
-			    Tcl_Parse *parsePtr));
-EXTERN int		TclFileAttrsCmd _ANSI_ARGS_((Tcl_Interp *interp,
-			    int objc, Tcl_Obj *CONST objv[]));
-EXTERN int		TclFileCopyCmd _ANSI_ARGS_((Tcl_Interp *interp,
-			    int objc, Tcl_Obj *CONST objv[])) ;
-EXTERN int		TclFileDeleteCmd _ANSI_ARGS_((Tcl_Interp *interp,
-			    int objc, Tcl_Obj *CONST objv[]));
-EXTERN int		TclFileMakeDirsCmd _ANSI_ARGS_((Tcl_Interp *interp,
-			    int objc, Tcl_Obj *CONST objv[])) ;
-EXTERN int		TclFileRenameCmd _ANSI_ARGS_((Tcl_Interp *interp,
-			    int objc, Tcl_Obj *CONST objv[])) ;
-EXTERN void		TclFinalizeAllocSubsystem _ANSI_ARGS_((void));
-EXTERN void		TclFinalizeCompExecEnv _ANSI_ARGS_((void));
-EXTERN void		TclFinalizeCompilation _ANSI_ARGS_((void));
-EXTERN void		TclFinalizeEncodingSubsystem _ANSI_ARGS_((void));
-EXTERN void		TclFinalizeEnvironment _ANSI_ARGS_((void));
-EXTERN void		TclFinalizeExecution _ANSI_ARGS_((void));
-EXTERN void		TclFinalizeIOSubsystem _ANSI_ARGS_((void));
-EXTERN void		TclFinalizeFilesystem _ANSI_ARGS_((void));
-EXTERN void		TclResetFilesystem _ANSI_ARGS_((void));
-EXTERN void		TclFinalizeLoad _ANSI_ARGS_((void));
-EXTERN void		TclFinalizeMemorySubsystem _ANSI_ARGS_((void));
-EXTERN void		TclFinalizeNotifier _ANSI_ARGS_((void));
-EXTERN void		TclFinalizeAsync _ANSI_ARGS_((void));
-EXTERN void		TclFinalizeSynchronization _ANSI_ARGS_((void));
-EXTERN void		TclFinalizeThreadData _ANSI_ARGS_((void));
-EXTERN void		TclFindEncodings _ANSI_ARGS_((CONST char *argv0));
-EXTERN int		TclGlob _ANSI_ARGS_((Tcl_Interp *interp,
-			    char *pattern, Tcl_Obj *unquotedPrefix,
-			    int globFlags, Tcl_GlobTypeData* types));
-EXTERN void		TclInitAlloc _ANSI_ARGS_((void));
-EXTERN void		TclInitDbCkalloc _ANSI_ARGS_((void));
-EXTERN void		TclInitEncodingSubsystem _ANSI_ARGS_((void));
-EXTERN void		TclInitIOSubsystem _ANSI_ARGS_((void));
-EXTERN void		TclInitNamespaceSubsystem _ANSI_ARGS_((void));
-EXTERN void		TclInitNotifier _ANSI_ARGS_((void));
-EXTERN void		TclInitObjSubsystem _ANSI_ARGS_((void));
-EXTERN void		TclInitSubsystems _ANSI_ARGS_((CONST char *argv0));
-EXTERN int		TclIsLocalScalar _ANSI_ARGS_((CONST char *src,
-			    int len));
-EXTERN int              TclJoinThread _ANSI_ARGS_((Tcl_ThreadId id,
-			    int* result));
-EXTERN Tcl_Obj *	TclLindexList _ANSI_ARGS_((Tcl_Interp* interp,
-						   Tcl_Obj* listPtr,
-						   Tcl_Obj* argPtr ));
-EXTERN Tcl_Obj *	TclLindexFlat _ANSI_ARGS_((Tcl_Interp* interp,
-						   Tcl_Obj* listPtr,
-						   int indexCount,
-						   Tcl_Obj *CONST indexArray[]
-						   ));
-EXTERN Tcl_Obj *	TclLsetList _ANSI_ARGS_((Tcl_Interp* interp,
-						 Tcl_Obj* listPtr,
-						 Tcl_Obj* indexPtr,
-						 Tcl_Obj* valuePtr
-						 ));
-EXTERN Tcl_Obj *	TclLsetFlat _ANSI_ARGS_((Tcl_Interp* interp,
-						 Tcl_Obj* listPtr,
-						 int indexCount,
-						 Tcl_Obj *CONST indexArray[],
-						 Tcl_Obj* valuePtr
-						 ));
-EXTERN int              TclParseBackslash _ANSI_ARGS_((CONST char *src,
-                            int numBytes, int *readPtr, char *dst));
-EXTERN int		TclParseHex _ANSI_ARGS_((CONST char *src, int numBytes,
-                            Tcl_UniChar *resultPtr));
-EXTERN int		TclParseInteger _ANSI_ARGS_((CONST char *string,
-			    int numBytes));
-EXTERN int		TclParseWhiteSpace _ANSI_ARGS_((CONST char *src,
-			    int numBytes, Tcl_Parse *parsePtr, char *typePtr));
-EXTERN int		TclpObjAccess _ANSI_ARGS_((Tcl_Obj *filename,
-			    int mode));
-EXTERN int              TclpObjLstat _ANSI_ARGS_((Tcl_Obj *pathPtr,
-			    Tcl_StatBuf *buf));
-EXTERN int		TclpCheckStackSpace _ANSI_ARGS_((void));
-EXTERN Tcl_Obj*         TclpTempFileName _ANSI_ARGS_((void));
-EXTERN Tcl_Obj*         TclNewFSPathObj _ANSI_ARGS_((Tcl_Obj *dirPtr,
-			    CONST char *addStrRep, int len));
-EXTERN int              TclpDeleteFile _ANSI_ARGS_((CONST char *path));
-EXTERN void		TclpFinalizeCondition _ANSI_ARGS_((
-			    Tcl_Condition *condPtr));
-EXTERN void		TclpFinalizeMutex _ANSI_ARGS_((Tcl_Mutex *mutexPtr));
-EXTERN void		TclpFinalizeThreadData _ANSI_ARGS_((
-			    Tcl_ThreadDataKey *keyPtr));
-EXTERN void		TclpFinalizeThreadDataKey _ANSI_ARGS_((
-			    Tcl_ThreadDataKey *keyPtr));
-EXTERN char *		TclpFindExecutable _ANSI_ARGS_((
-			    CONST char *argv0));
-EXTERN int		TclpFindVariable _ANSI_ARGS_((CONST char *name,
-			    int *lengthPtr));
-EXTERN void		TclpInitLibraryPath _ANSI_ARGS_((CONST char *argv0));
-EXTERN void		TclpInitLock _ANSI_ARGS_((void));
-EXTERN void		TclpInitPlatform _ANSI_ARGS_((void));
-EXTERN void		TclpInitUnlock _ANSI_ARGS_((void));
-EXTERN int              TclpLoadFile _ANSI_ARGS_((Tcl_Interp *interp,
-				Tcl_Obj *pathPtr,
-				CONST char *sym1, CONST char *sym2,
-				Tcl_PackageInitProc **proc1Ptr,
-				Tcl_PackageInitProc **proc2Ptr,
-				ClientData *clientDataPtr,
-				Tcl_FSUnloadFileProc **unloadProcPtr));
-EXTERN Tcl_Obj*		TclpObjListVolumes _ANSI_ARGS_((void));
-EXTERN void		TclpMasterLock _ANSI_ARGS_((void));
-EXTERN void		TclpMasterUnlock _ANSI_ARGS_((void));
-EXTERN int		TclpMatchFiles _ANSI_ARGS_((Tcl_Interp *interp,
-			    char *separators, Tcl_DString *dirPtr,
-			    char *pattern, char *tail));
-EXTERN int              TclpObjNormalizePath _ANSI_ARGS_((Tcl_Interp *interp,
-			    Tcl_Obj *pathPtr, int nextCheckpoint));
-EXTERN int		TclpObjCreateDirectory _ANSI_ARGS_((Tcl_Obj *pathPtr));
-EXTERN void             TclpNativeJoinPath _ANSI_ARGS_((Tcl_Obj *prefix,
-							char *joining));
-EXTERN Tcl_Obj*         TclpNativeSplitPath _ANSI_ARGS_((Tcl_Obj *pathPtr,
-							 int *lenPtr));
-EXTERN Tcl_PathType     TclpGetNativePathType _ANSI_ARGS_((Tcl_Obj *pathObjPtr,
-			    int *driveNameLengthPtr, Tcl_Obj **driveNameRef));
-EXTERN int 		TclCrossFilesystemCopy _ANSI_ARGS_((Tcl_Interp *interp,
-			    Tcl_Obj *source, Tcl_Obj *target));
-EXTERN int		TclpObjDeleteFile _ANSI_ARGS_((Tcl_Obj *pathPtr));
-EXTERN int		TclpObjCopyDirectory _ANSI_ARGS_((Tcl_Obj *srcPathPtr,
-				Tcl_Obj *destPathPtr, Tcl_Obj **errorPtr));
-EXTERN int		TclpObjCopyFile _ANSI_ARGS_((Tcl_Obj *srcPathPtr,
-				Tcl_Obj *destPathPtr));
-EXTERN int		TclpObjRemoveDirectory _ANSI_ARGS_((Tcl_Obj *pathPtr,
-				int recursive, Tcl_Obj **errorPtr));
-EXTERN int		TclpObjRenameFile _ANSI_ARGS_((Tcl_Obj *srcPathPtr,
-				Tcl_Obj *destPathPtr));
-EXTERN int		TclpMatchInDirectory _ANSI_ARGS_((Tcl_Interp *interp,
-			        Tcl_Obj *resultPtr, Tcl_Obj *pathPtr,
-				CONST char *pattern, Tcl_GlobTypeData *types));
-EXTERN Tcl_Obj*		TclpObjGetCwd _ANSI_ARGS_((Tcl_Interp *interp));
-EXTERN Tcl_Obj*		TclpObjLink _ANSI_ARGS_((Tcl_Obj *pathPtr,
-				Tcl_Obj *toPtr, int linkType));
-EXTERN int		TclpObjChdir _ANSI_ARGS_((Tcl_Obj *pathPtr));
-EXTERN Tcl_Obj*         TclFileDirname _ANSI_ARGS_((Tcl_Interp *interp,
-						    Tcl_Obj*pathPtr));
-EXTERN int		TclpObjStat _ANSI_ARGS_((Tcl_Obj *pathPtr, Tcl_StatBuf *buf));
-EXTERN Tcl_Channel	TclpOpenFileChannel _ANSI_ARGS_((Tcl_Interp *interp,
-			    Tcl_Obj *pathPtr, int mode,
-			    int permissions));
-EXTERN void		TclpCutFileChannel _ANSI_ARGS_((Tcl_Channel chan));
-EXTERN void		TclpSpliceFileChannel _ANSI_ARGS_((Tcl_Channel chan));
-EXTERN void		TclpPanic _ANSI_ARGS_(TCL_VARARGS(CONST char *,
-			    format));
-EXTERN char *		TclpReadlink _ANSI_ARGS_((CONST char *fileName,
-			    Tcl_DString *linkPtr));
-EXTERN void		TclpReleaseFile _ANSI_ARGS_((TclFile file));
-EXTERN void		TclpSetVariables _ANSI_ARGS_((Tcl_Interp *interp));
-EXTERN void		TclpUnloadFile _ANSI_ARGS_((Tcl_LoadHandle loadHandle));
-EXTERN VOID *		TclpThreadDataKeyGet _ANSI_ARGS_((
-			    Tcl_ThreadDataKey *keyPtr));
-EXTERN void		TclpThreadDataKeyInit _ANSI_ARGS_((
-			    Tcl_ThreadDataKey *keyPtr));
-EXTERN void		TclpThreadDataKeySet _ANSI_ARGS_((
-			    Tcl_ThreadDataKey *keyPtr, VOID *data));
-EXTERN void		TclpThreadExit _ANSI_ARGS_((int status));
-EXTERN void		TclRememberCondition _ANSI_ARGS_((Tcl_Condition *mutex));
-EXTERN void		TclRememberDataKey _ANSI_ARGS_((Tcl_ThreadDataKey *mutex));
-EXTERN VOID             TclRememberJoinableThread _ANSI_ARGS_((Tcl_ThreadId id));
-EXTERN void		TclRememberMutex _ANSI_ARGS_((Tcl_Mutex *mutex));
-EXTERN VOID             TclSignalExitThread _ANSI_ARGS_((Tcl_ThreadId id,
-			     int result));
-EXTERN void		TclTransferResult _ANSI_ARGS_((Tcl_Interp *sourceInterp,
-			    int result, Tcl_Interp *targetInterp));
-EXTERN Tcl_Obj*         TclpNativeToNormalized
-                            _ANSI_ARGS_((ClientData clientData));
-EXTERN Tcl_Obj*	        TclpFilesystemPathType
-					_ANSI_ARGS_((Tcl_Obj* pathObjPtr));
-EXTERN Tcl_PackageInitProc* TclpFindSymbol _ANSI_ARGS_((Tcl_Interp *interp,
-			    Tcl_LoadHandle loadHandle, CONST char *symbol));
-EXTERN int              TclpDlopen _ANSI_ARGS_((Tcl_Interp *interp,
-			    Tcl_Obj *pathPtr,
-	                    Tcl_LoadHandle *loadHandle,
-		            Tcl_FSUnloadFileProc **unloadProcPtr));
-EXTERN int              TclpUtime _ANSI_ARGS_((Tcl_Obj *pathPtr,
-					       struct utimbuf *tval));
+EXTERN int TclArraySet _ANSI_ARGS_((Tcl_Interp * interp, Tcl_Obj *arrayNameObj,
+                                    Tcl_Obj *arrayElemObj));
+EXTERN int TclCheckBadOctal _ANSI_ARGS_((Tcl_Interp * interp, CONST char *value));
+EXTERN void TclExpandTokenArray _ANSI_ARGS_((Tcl_Parse * parsePtr));
+EXTERN int TclFileAttrsCmd _ANSI_ARGS_((Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[]));
+EXTERN int TclFileCopyCmd _ANSI_ARGS_((Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[]));
+EXTERN int TclFileDeleteCmd _ANSI_ARGS_((Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[]));
+EXTERN int TclFileMakeDirsCmd _ANSI_ARGS_((Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[]));
+EXTERN int TclFileRenameCmd _ANSI_ARGS_((Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[]));
+EXTERN void TclFinalizeAllocSubsystem _ANSI_ARGS_((void));
+EXTERN void TclFinalizeCompExecEnv _ANSI_ARGS_((void));
+EXTERN void TclFinalizeCompilation _ANSI_ARGS_((void));
+EXTERN void TclFinalizeEncodingSubsystem _ANSI_ARGS_((void));
+EXTERN void TclFinalizeEnvironment _ANSI_ARGS_((void));
+EXTERN void TclFinalizeExecution _ANSI_ARGS_((void));
+EXTERN void TclFinalizeIOSubsystem _ANSI_ARGS_((void));
+EXTERN void TclFinalizeFilesystem _ANSI_ARGS_((void));
+EXTERN void TclResetFilesystem _ANSI_ARGS_((void));
+EXTERN void TclFinalizeLoad _ANSI_ARGS_((void));
+EXTERN void TclFinalizeMemorySubsystem _ANSI_ARGS_((void));
+EXTERN void TclFinalizeNotifier _ANSI_ARGS_((void));
+EXTERN void TclFinalizeAsync _ANSI_ARGS_((void));
+EXTERN void TclFinalizeSynchronization _ANSI_ARGS_((void));
+EXTERN void TclFinalizeThreadData _ANSI_ARGS_((void));
+EXTERN void TclFindEncodings _ANSI_ARGS_((CONST char *argv0));
+EXTERN int TclGlob _ANSI_ARGS_((Tcl_Interp * interp, char *pattern, Tcl_Obj *unquotedPrefix,
+                                int globFlags, Tcl_GlobTypeData *types));
+EXTERN void TclInitAlloc _ANSI_ARGS_((void));
+EXTERN void TclInitDbCkalloc _ANSI_ARGS_((void));
+EXTERN void TclInitEncodingSubsystem _ANSI_ARGS_((void));
+EXTERN void TclInitIOSubsystem _ANSI_ARGS_((void));
+EXTERN void TclInitNamespaceSubsystem _ANSI_ARGS_((void));
+EXTERN void TclInitNotifier _ANSI_ARGS_((void));
+EXTERN void TclInitObjSubsystem _ANSI_ARGS_((void));
+EXTERN void TclInitSubsystems _ANSI_ARGS_((CONST char *argv0));
+EXTERN int TclIsLocalScalar _ANSI_ARGS_((CONST char *src, int len));
+EXTERN int TclJoinThread _ANSI_ARGS_((Tcl_ThreadId id, int *result));
+EXTERN Tcl_Obj *TclLindexList _ANSI_ARGS_((Tcl_Interp * interp, Tcl_Obj *listPtr, Tcl_Obj *argPtr));
+EXTERN Tcl_Obj *TclLindexFlat _ANSI_ARGS_((Tcl_Interp * interp, Tcl_Obj *listPtr, int indexCount,
+                                           Tcl_Obj *CONST indexArray[]));
+EXTERN Tcl_Obj *TclLsetList _ANSI_ARGS_((Tcl_Interp * interp, Tcl_Obj *listPtr, Tcl_Obj *indexPtr,
+                                         Tcl_Obj *valuePtr));
+EXTERN Tcl_Obj *TclLsetFlat _ANSI_ARGS_((Tcl_Interp * interp, Tcl_Obj *listPtr, int indexCount,
+                                         Tcl_Obj *CONST indexArray[], Tcl_Obj *valuePtr));
+EXTERN int TclParseBackslash _ANSI_ARGS_((CONST char *src, int numBytes, int *readPtr, char *dst));
+EXTERN int TclParseHex _ANSI_ARGS_((CONST char *src, int numBytes, Tcl_UniChar *resultPtr));
+EXTERN int TclParseInteger _ANSI_ARGS_((CONST char *string, int numBytes));
+EXTERN int TclParseWhiteSpace _ANSI_ARGS_((CONST char *src, int numBytes, Tcl_Parse *parsePtr,
+                                           char *typePtr));
+EXTERN int TclpObjAccess _ANSI_ARGS_((Tcl_Obj * filename, int mode));
+EXTERN int TclpObjLstat _ANSI_ARGS_((Tcl_Obj * pathPtr, Tcl_StatBuf *buf));
+EXTERN int TclpCheckStackSpace _ANSI_ARGS_((void));
+EXTERN Tcl_Obj *TclpTempFileName _ANSI_ARGS_((void));
+EXTERN Tcl_Obj *TclNewFSPathObj _ANSI_ARGS_((Tcl_Obj * dirPtr, CONST char *addStrRep, int len));
+EXTERN int TclpDeleteFile _ANSI_ARGS_((CONST char *path));
+EXTERN void TclpFinalizeCondition _ANSI_ARGS_((Tcl_Condition * condPtr));
+EXTERN void TclpFinalizeMutex _ANSI_ARGS_((Tcl_Mutex * mutexPtr));
+EXTERN void TclpFinalizeThreadData _ANSI_ARGS_((Tcl_ThreadDataKey * keyPtr));
+EXTERN void TclpFinalizeThreadDataKey _ANSI_ARGS_((Tcl_ThreadDataKey * keyPtr));
+EXTERN char *TclpFindExecutable _ANSI_ARGS_((CONST char *argv0));
+EXTERN int TclpFindVariable _ANSI_ARGS_((CONST char *name, int *lengthPtr));
+EXTERN void TclpInitLibraryPath _ANSI_ARGS_((CONST char *argv0));
+EXTERN void TclpInitLock _ANSI_ARGS_((void));
+EXTERN void TclpInitPlatform _ANSI_ARGS_((void));
+EXTERN void TclpInitUnlock _ANSI_ARGS_((void));
+EXTERN int TclpLoadFile _ANSI_ARGS_((Tcl_Interp * interp, Tcl_Obj *pathPtr, CONST char *sym1,
+                                     CONST char *sym2, Tcl_PackageInitProc **proc1Ptr,
+                                     Tcl_PackageInitProc **proc2Ptr, ClientData *clientDataPtr,
+                                     Tcl_FSUnloadFileProc **unloadProcPtr));
+EXTERN Tcl_Obj *TclpObjListVolumes _ANSI_ARGS_((void));
+EXTERN void TclpMasterLock _ANSI_ARGS_((void));
+EXTERN void TclpMasterUnlock _ANSI_ARGS_((void));
+EXTERN int TclpMatchFiles _ANSI_ARGS_((Tcl_Interp * interp, char *separators, Tcl_DString *dirPtr,
+                                       char *pattern, char *tail));
+EXTERN int TclpObjNormalizePath _ANSI_ARGS_((Tcl_Interp * interp, Tcl_Obj *pathPtr,
+                                             int nextCheckpoint));
+EXTERN int TclpObjCreateDirectory _ANSI_ARGS_((Tcl_Obj * pathPtr));
+EXTERN void TclpNativeJoinPath _ANSI_ARGS_((Tcl_Obj * prefix, char *joining));
+EXTERN Tcl_Obj *TclpNativeSplitPath _ANSI_ARGS_((Tcl_Obj * pathPtr, int *lenPtr));
+EXTERN Tcl_PathType TclpGetNativePathType _ANSI_ARGS_((Tcl_Obj * pathObjPtr,
+                                                       int *driveNameLengthPtr,
+                                                       Tcl_Obj **driveNameRef));
+EXTERN int TclCrossFilesystemCopy _ANSI_ARGS_((Tcl_Interp * interp, Tcl_Obj *source,
+                                               Tcl_Obj *target));
+EXTERN int TclpObjDeleteFile _ANSI_ARGS_((Tcl_Obj * pathPtr));
+EXTERN int TclpObjCopyDirectory _ANSI_ARGS_((Tcl_Obj * srcPathPtr, Tcl_Obj *destPathPtr,
+                                             Tcl_Obj **errorPtr));
+EXTERN int TclpObjCopyFile _ANSI_ARGS_((Tcl_Obj * srcPathPtr, Tcl_Obj *destPathPtr));
+EXTERN int TclpObjRemoveDirectory _ANSI_ARGS_((Tcl_Obj * pathPtr, int recursive,
+                                               Tcl_Obj **errorPtr));
+EXTERN int TclpObjRenameFile _ANSI_ARGS_((Tcl_Obj * srcPathPtr, Tcl_Obj *destPathPtr));
+EXTERN int TclpMatchInDirectory _ANSI_ARGS_((Tcl_Interp * interp, Tcl_Obj *resultPtr,
+                                             Tcl_Obj *pathPtr, CONST char *pattern,
+                                             Tcl_GlobTypeData *types));
+EXTERN Tcl_Obj *TclpObjGetCwd _ANSI_ARGS_((Tcl_Interp * interp));
+EXTERN Tcl_Obj *TclpObjLink _ANSI_ARGS_((Tcl_Obj * pathPtr, Tcl_Obj *toPtr, int linkType));
+EXTERN int TclpObjChdir _ANSI_ARGS_((Tcl_Obj * pathPtr));
+EXTERN Tcl_Obj *TclFileDirname _ANSI_ARGS_((Tcl_Interp * interp, Tcl_Obj *pathPtr));
+EXTERN int TclpObjStat _ANSI_ARGS_((Tcl_Obj * pathPtr, Tcl_StatBuf *buf));
+EXTERN Tcl_Channel TclpOpenFileChannel _ANSI_ARGS_((Tcl_Interp * interp, Tcl_Obj *pathPtr, int mode,
+                                                    int permissions));
+EXTERN void TclpCutFileChannel _ANSI_ARGS_((Tcl_Channel chan));
+EXTERN void TclpSpliceFileChannel _ANSI_ARGS_((Tcl_Channel chan));
+EXTERN void TclpPanic _ANSI_ARGS_(TCL_VARARGS(CONST char *, format));
+EXTERN char *TclpReadlink _ANSI_ARGS_((CONST char *fileName, Tcl_DString *linkPtr));
+EXTERN void TclpReleaseFile _ANSI_ARGS_((TclFile file));
+EXTERN void TclpSetVariables _ANSI_ARGS_((Tcl_Interp * interp));
+EXTERN void TclpUnloadFile _ANSI_ARGS_((Tcl_LoadHandle loadHandle));
+EXTERN VOID *TclpThreadDataKeyGet _ANSI_ARGS_((Tcl_ThreadDataKey * keyPtr));
+EXTERN void TclpThreadDataKeyInit _ANSI_ARGS_((Tcl_ThreadDataKey * keyPtr));
+EXTERN void TclpThreadDataKeySet _ANSI_ARGS_((Tcl_ThreadDataKey * keyPtr, VOID *data));
+EXTERN void TclpThreadExit _ANSI_ARGS_((int status));
+EXTERN void TclRememberCondition _ANSI_ARGS_((Tcl_Condition * mutex));
+EXTERN void TclRememberDataKey _ANSI_ARGS_((Tcl_ThreadDataKey * mutex));
+EXTERN VOID TclRememberJoinableThread _ANSI_ARGS_((Tcl_ThreadId id));
+EXTERN void TclRememberMutex _ANSI_ARGS_((Tcl_Mutex * mutex));
+EXTERN VOID TclSignalExitThread _ANSI_ARGS_((Tcl_ThreadId id, int result));
+EXTERN void TclTransferResult _ANSI_ARGS_((Tcl_Interp * sourceInterp, int result,
+                                           Tcl_Interp *targetInterp));
+EXTERN Tcl_Obj *TclpNativeToNormalized _ANSI_ARGS_((ClientData clientData));
+EXTERN Tcl_Obj *TclpFilesystemPathType _ANSI_ARGS_((Tcl_Obj * pathObjPtr));
+EXTERN Tcl_PackageInitProc *TclpFindSymbol _ANSI_ARGS_((Tcl_Interp * interp,
+                                                        Tcl_LoadHandle loadHandle,
+                                                        CONST char *symbol));
+EXTERN int TclpDlopen _ANSI_ARGS_((Tcl_Interp * interp, Tcl_Obj *pathPtr,
+                                   Tcl_LoadHandle *loadHandle,
+                                   Tcl_FSUnloadFileProc **unloadProcPtr));
+EXTERN int TclpUtime _ANSI_ARGS_((Tcl_Obj * pathPtr, struct utimbuf *tval));
 
 /*
  *----------------------------------------------------------------
@@ -1792,160 +1718,160 @@ EXTERN int              TclpUtime _ANSI_ARGS_((Tcl_Obj *pathPtr,
  *----------------------------------------------------------------
  */
 
-EXTERN int	Tcl_AfterObjCmd _ANSI_ARGS_((ClientData clientData,
-		    Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[]));
-EXTERN int	Tcl_AppendObjCmd _ANSI_ARGS_((ClientData clientData,
-		    Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[]));
-EXTERN int	Tcl_ArrayObjCmd _ANSI_ARGS_((ClientData clientData,
-		    Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[]));
-EXTERN int	Tcl_BinaryObjCmd _ANSI_ARGS_((ClientData clientData,
-		    Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[]));
-EXTERN int	Tcl_BreakObjCmd _ANSI_ARGS_((ClientData clientData,
-		    Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[]));
-EXTERN int	Tcl_CaseObjCmd _ANSI_ARGS_((ClientData clientData,
-		    Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[]));
-EXTERN int	Tcl_CatchObjCmd _ANSI_ARGS_((ClientData clientData,
-		    Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[]));
-EXTERN int	Tcl_CdObjCmd _ANSI_ARGS_((ClientData clientData,
-		    Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[]));
-EXTERN int	Tcl_ClockObjCmd _ANSI_ARGS_((ClientData clientData,
-		    Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[]));
-EXTERN int	Tcl_CloseObjCmd _ANSI_ARGS_((ClientData clientData,
-		    Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[]));
-EXTERN int	Tcl_ConcatObjCmd _ANSI_ARGS_((ClientData clientData,
-		    Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[]));
-EXTERN int	Tcl_ContinueObjCmd _ANSI_ARGS_((ClientData clientData,
-		    Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[]));
-EXTERN int	Tcl_EncodingObjCmd _ANSI_ARGS_((ClientData clientData,
-		    Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[]));
-EXTERN int	Tcl_EofObjCmd _ANSI_ARGS_((ClientData clientData,
-		    Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[]));
-EXTERN int	Tcl_ErrorObjCmd _ANSI_ARGS_((ClientData clientData,
-		    Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[]));
-EXTERN int	Tcl_EvalObjCmd _ANSI_ARGS_((ClientData clientData,
-		    Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[]));
-EXTERN int	Tcl_ExecObjCmd _ANSI_ARGS_((ClientData clientData,
-		    Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[]));
-EXTERN int	Tcl_ExitObjCmd _ANSI_ARGS_((ClientData clientData,
-		    Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[]));
-EXTERN int	Tcl_ExprObjCmd _ANSI_ARGS_((ClientData clientData,
-		    Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[]));
-EXTERN int	Tcl_FblockedObjCmd _ANSI_ARGS_((ClientData clientData,
-		    Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[]));
-EXTERN int	Tcl_FconfigureObjCmd _ANSI_ARGS_((ClientData clientData,
-		    Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[]));
-EXTERN int	Tcl_FcopyObjCmd _ANSI_ARGS_((ClientData dummy,
-		    Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[]));
-EXTERN int	Tcl_FileObjCmd _ANSI_ARGS_((ClientData dummy,
-		    Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[]));
-EXTERN int	Tcl_FileEventObjCmd _ANSI_ARGS_((ClientData clientData,
-		    Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[]));
-EXTERN int	Tcl_FlushObjCmd _ANSI_ARGS_((ClientData clientData,
-		    Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[]));
-EXTERN int	Tcl_ForObjCmd _ANSI_ARGS_((ClientData clientData,
-		    Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[]));
-EXTERN int	Tcl_ForeachObjCmd _ANSI_ARGS_((ClientData clientData,
-		    Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[]));
-EXTERN int	Tcl_FormatObjCmd _ANSI_ARGS_((ClientData dummy,
-		    Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[]));
-EXTERN int	Tcl_GetsObjCmd _ANSI_ARGS_((ClientData clientData,
-		    Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[]));
-EXTERN int	Tcl_GlobalObjCmd _ANSI_ARGS_((ClientData clientData,
-		    Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[]));
-EXTERN int	Tcl_GlobObjCmd _ANSI_ARGS_((ClientData clientData,
-		    Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[]));
-EXTERN int	Tcl_IfObjCmd _ANSI_ARGS_((ClientData clientData,
-		    Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[]));
-EXTERN int	Tcl_IncrObjCmd _ANSI_ARGS_((ClientData clientData,
-		    Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[]));
-EXTERN int	Tcl_InfoObjCmd _ANSI_ARGS_((ClientData clientData,
-		    Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[]));
-EXTERN int	Tcl_InterpObjCmd _ANSI_ARGS_((ClientData clientData,
-		    Tcl_Interp *interp, int argc, Tcl_Obj *CONST objv[]));
-EXTERN int	Tcl_JoinObjCmd _ANSI_ARGS_((ClientData clientData,
-		    Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[]));
-EXTERN int	Tcl_LappendObjCmd _ANSI_ARGS_((ClientData clientData,
-		    Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[]));
-EXTERN int	Tcl_LindexObjCmd _ANSI_ARGS_((ClientData clientData,
-		    Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[]));
-EXTERN int	Tcl_LinsertObjCmd _ANSI_ARGS_((ClientData clientData,
-		    Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[]));
-EXTERN int	Tcl_LlengthObjCmd _ANSI_ARGS_((ClientData clientData,
-		    Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[]));
-EXTERN int	Tcl_ListObjCmd _ANSI_ARGS_((ClientData clientData,
-		    Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[]));
-EXTERN int	Tcl_LoadObjCmd _ANSI_ARGS_((ClientData clientData,
-		    Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[]));
-EXTERN int	Tcl_LrangeObjCmd _ANSI_ARGS_((ClientData clientData,
-		    Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[]));
-EXTERN int	Tcl_LreplaceObjCmd _ANSI_ARGS_((ClientData clientData,
-		    Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[]));
-EXTERN int	Tcl_LsearchObjCmd _ANSI_ARGS_((ClientData clientData,
-		    Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[]));
-EXTERN int	Tcl_LsetObjCmd _ANSI_ARGS_((ClientData clientData,
-                    Tcl_Interp* interp, int objc, Tcl_Obj *CONST objv[]));
-EXTERN int	Tcl_LsortObjCmd _ANSI_ARGS_((ClientData clientData,
-		    Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[]));
-EXTERN int	Tcl_NamespaceObjCmd _ANSI_ARGS_((ClientData clientData,
-		    Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[]));
-EXTERN int	Tcl_OpenObjCmd _ANSI_ARGS_((ClientData clientData,
-		    Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[]));
-EXTERN int	Tcl_PackageObjCmd _ANSI_ARGS_((ClientData clientData,
-		    Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[]));
-EXTERN int	Tcl_PidObjCmd _ANSI_ARGS_((ClientData clientData,
-		    Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[]));
-EXTERN int	Tcl_PutsObjCmd _ANSI_ARGS_((ClientData clientData,
-		    Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[]));
-EXTERN int	Tcl_PwdObjCmd _ANSI_ARGS_((ClientData clientData,
-		    Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[]));
-EXTERN int	Tcl_ReadObjCmd _ANSI_ARGS_((ClientData clientData,
-		    Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[]));
-EXTERN int	Tcl_RegexpObjCmd _ANSI_ARGS_((ClientData clientData,
-		    Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[]));
-EXTERN int	Tcl_RegsubObjCmd _ANSI_ARGS_((ClientData clientData,
-		    Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[]));
-EXTERN int	Tcl_RenameObjCmd _ANSI_ARGS_((ClientData clientData,
-		    Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[]));
-EXTERN int	Tcl_ReturnObjCmd _ANSI_ARGS_((ClientData clientData,
-		    Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[]));
-EXTERN int	Tcl_ScanObjCmd _ANSI_ARGS_((ClientData clientData,
-		    Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[]));
-EXTERN int	Tcl_SeekObjCmd _ANSI_ARGS_((ClientData clientData,
-		    Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[]));
-EXTERN int	Tcl_SetObjCmd _ANSI_ARGS_((ClientData clientData,
-		    Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[]));
-EXTERN int	Tcl_SplitObjCmd _ANSI_ARGS_((ClientData clientData,
-		    Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[]));
-EXTERN int	Tcl_SocketObjCmd _ANSI_ARGS_((ClientData clientData,
-		    Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[]));
-EXTERN int	Tcl_SourceObjCmd _ANSI_ARGS_((ClientData clientData,
-		    Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[]));
-EXTERN int	Tcl_StringObjCmd _ANSI_ARGS_((ClientData clientData,
-		    Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[]));
-EXTERN int	Tcl_SubstObjCmd _ANSI_ARGS_((ClientData clientData,
-		    Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[]));
-EXTERN int	Tcl_SwitchObjCmd _ANSI_ARGS_((ClientData clientData,
-		    Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[]));
-EXTERN int	Tcl_TellObjCmd _ANSI_ARGS_((ClientData clientData,
-		    Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[]));
-EXTERN int	Tcl_TimeObjCmd _ANSI_ARGS_((ClientData clientData,
-		    Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[]));
-EXTERN int	Tcl_TraceObjCmd _ANSI_ARGS_((ClientData clientData,
-		    Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[]));
-EXTERN int	Tcl_UnsetObjCmd _ANSI_ARGS_((ClientData clientData,
-		    Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[]));
-EXTERN int	Tcl_UpdateObjCmd _ANSI_ARGS_((ClientData clientData,
-		    Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[]));
-EXTERN int	Tcl_UplevelObjCmd _ANSI_ARGS_((ClientData clientData,
-		    Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[]));
-EXTERN int	Tcl_UpvarObjCmd _ANSI_ARGS_((ClientData clientData,
-		    Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[]));
-EXTERN int	Tcl_VariableObjCmd _ANSI_ARGS_((ClientData clientData,
-		    Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[]));
-EXTERN int	Tcl_VwaitObjCmd _ANSI_ARGS_((ClientData clientData,
-		    Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[]));
-EXTERN int	Tcl_WhileObjCmd _ANSI_ARGS_((ClientData clientData,
-		    Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[]));
+EXTERN int Tcl_AfterObjCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                        Tcl_Obj *CONST objv[]));
+EXTERN int Tcl_AppendObjCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                         Tcl_Obj *CONST objv[]));
+EXTERN int Tcl_ArrayObjCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                        Tcl_Obj *CONST objv[]));
+EXTERN int Tcl_BinaryObjCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                         Tcl_Obj *CONST objv[]));
+EXTERN int Tcl_BreakObjCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                        Tcl_Obj *CONST objv[]));
+EXTERN int Tcl_CaseObjCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                       Tcl_Obj *CONST objv[]));
+EXTERN int Tcl_CatchObjCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                        Tcl_Obj *CONST objv[]));
+EXTERN int Tcl_CdObjCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                     Tcl_Obj *CONST objv[]));
+EXTERN int Tcl_ClockObjCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                        Tcl_Obj *CONST objv[]));
+EXTERN int Tcl_CloseObjCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                        Tcl_Obj *CONST objv[]));
+EXTERN int Tcl_ConcatObjCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                         Tcl_Obj *CONST objv[]));
+EXTERN int Tcl_ContinueObjCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                           Tcl_Obj *CONST objv[]));
+EXTERN int Tcl_EncodingObjCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                           Tcl_Obj *CONST objv[]));
+EXTERN int Tcl_EofObjCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                      Tcl_Obj *CONST objv[]));
+EXTERN int Tcl_ErrorObjCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                        Tcl_Obj *CONST objv[]));
+EXTERN int Tcl_EvalObjCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                       Tcl_Obj *CONST objv[]));
+EXTERN int Tcl_ExecObjCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                       Tcl_Obj *CONST objv[]));
+EXTERN int Tcl_ExitObjCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                       Tcl_Obj *CONST objv[]));
+EXTERN int Tcl_ExprObjCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                       Tcl_Obj *CONST objv[]));
+EXTERN int Tcl_FblockedObjCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                           Tcl_Obj *CONST objv[]));
+EXTERN int Tcl_FconfigureObjCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                             Tcl_Obj *CONST objv[]));
+EXTERN int Tcl_FcopyObjCmd _ANSI_ARGS_((ClientData dummy, Tcl_Interp *interp, int objc,
+                                        Tcl_Obj *CONST objv[]));
+EXTERN int Tcl_FileObjCmd _ANSI_ARGS_((ClientData dummy, Tcl_Interp *interp, int objc,
+                                       Tcl_Obj *CONST objv[]));
+EXTERN int Tcl_FileEventObjCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                            Tcl_Obj *CONST objv[]));
+EXTERN int Tcl_FlushObjCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                        Tcl_Obj *CONST objv[]));
+EXTERN int Tcl_ForObjCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                      Tcl_Obj *CONST objv[]));
+EXTERN int Tcl_ForeachObjCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                          Tcl_Obj *CONST objv[]));
+EXTERN int Tcl_FormatObjCmd _ANSI_ARGS_((ClientData dummy, Tcl_Interp *interp, int objc,
+                                         Tcl_Obj *CONST objv[]));
+EXTERN int Tcl_GetsObjCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                       Tcl_Obj *CONST objv[]));
+EXTERN int Tcl_GlobalObjCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                         Tcl_Obj *CONST objv[]));
+EXTERN int Tcl_GlobObjCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                       Tcl_Obj *CONST objv[]));
+EXTERN int Tcl_IfObjCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                     Tcl_Obj *CONST objv[]));
+EXTERN int Tcl_IncrObjCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                       Tcl_Obj *CONST objv[]));
+EXTERN int Tcl_InfoObjCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                       Tcl_Obj *CONST objv[]));
+EXTERN int Tcl_InterpObjCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int argc,
+                                         Tcl_Obj *CONST objv[]));
+EXTERN int Tcl_JoinObjCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                       Tcl_Obj *CONST objv[]));
+EXTERN int Tcl_LappendObjCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                          Tcl_Obj *CONST objv[]));
+EXTERN int Tcl_LindexObjCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                         Tcl_Obj *CONST objv[]));
+EXTERN int Tcl_LinsertObjCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                          Tcl_Obj *CONST objv[]));
+EXTERN int Tcl_LlengthObjCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                          Tcl_Obj *CONST objv[]));
+EXTERN int Tcl_ListObjCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                       Tcl_Obj *CONST objv[]));
+EXTERN int Tcl_LoadObjCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                       Tcl_Obj *CONST objv[]));
+EXTERN int Tcl_LrangeObjCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                         Tcl_Obj *CONST objv[]));
+EXTERN int Tcl_LreplaceObjCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                           Tcl_Obj *CONST objv[]));
+EXTERN int Tcl_LsearchObjCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                          Tcl_Obj *CONST objv[]));
+EXTERN int Tcl_LsetObjCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                       Tcl_Obj *CONST objv[]));
+EXTERN int Tcl_LsortObjCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                        Tcl_Obj *CONST objv[]));
+EXTERN int Tcl_NamespaceObjCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                            Tcl_Obj *CONST objv[]));
+EXTERN int Tcl_OpenObjCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                       Tcl_Obj *CONST objv[]));
+EXTERN int Tcl_PackageObjCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                          Tcl_Obj *CONST objv[]));
+EXTERN int Tcl_PidObjCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                      Tcl_Obj *CONST objv[]));
+EXTERN int Tcl_PutsObjCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                       Tcl_Obj *CONST objv[]));
+EXTERN int Tcl_PwdObjCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                      Tcl_Obj *CONST objv[]));
+EXTERN int Tcl_ReadObjCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                       Tcl_Obj *CONST objv[]));
+EXTERN int Tcl_RegexpObjCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                         Tcl_Obj *CONST objv[]));
+EXTERN int Tcl_RegsubObjCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                         Tcl_Obj *CONST objv[]));
+EXTERN int Tcl_RenameObjCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                         Tcl_Obj *CONST objv[]));
+EXTERN int Tcl_ReturnObjCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                         Tcl_Obj *CONST objv[]));
+EXTERN int Tcl_ScanObjCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                       Tcl_Obj *CONST objv[]));
+EXTERN int Tcl_SeekObjCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                       Tcl_Obj *CONST objv[]));
+EXTERN int Tcl_SetObjCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                      Tcl_Obj *CONST objv[]));
+EXTERN int Tcl_SplitObjCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                        Tcl_Obj *CONST objv[]));
+EXTERN int Tcl_SocketObjCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                         Tcl_Obj *CONST objv[]));
+EXTERN int Tcl_SourceObjCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                         Tcl_Obj *CONST objv[]));
+EXTERN int Tcl_StringObjCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                         Tcl_Obj *CONST objv[]));
+EXTERN int Tcl_SubstObjCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                        Tcl_Obj *CONST objv[]));
+EXTERN int Tcl_SwitchObjCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                         Tcl_Obj *CONST objv[]));
+EXTERN int Tcl_TellObjCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                       Tcl_Obj *CONST objv[]));
+EXTERN int Tcl_TimeObjCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                       Tcl_Obj *CONST objv[]));
+EXTERN int Tcl_TraceObjCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                        Tcl_Obj *CONST objv[]));
+EXTERN int Tcl_UnsetObjCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                        Tcl_Obj *CONST objv[]));
+EXTERN int Tcl_UpdateObjCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                         Tcl_Obj *CONST objv[]));
+EXTERN int Tcl_UplevelObjCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                          Tcl_Obj *CONST objv[]));
+EXTERN int Tcl_UpvarObjCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                        Tcl_Obj *CONST objv[]));
+EXTERN int Tcl_VariableObjCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                           Tcl_Obj *CONST objv[]));
+EXTERN int Tcl_VwaitObjCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                        Tcl_Obj *CONST objv[]));
+EXTERN int Tcl_WhileObjCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                        Tcl_Obj *CONST objv[]));
 
 /*
  *----------------------------------------------------------------
@@ -1954,16 +1880,16 @@ EXTERN int	Tcl_WhileObjCmd _ANSI_ARGS_((ClientData clientData,
  */
 
 #ifdef MAC_TCL
-EXTERN int	Tcl_EchoCmd _ANSI_ARGS_((ClientData clientData,
-		    Tcl_Interp *interp, int argc, CONST84 char **argv));
-EXTERN int	Tcl_LsObjCmd _ANSI_ARGS_((ClientData clientData,
-		    Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[]));
-EXTERN int	Tcl_BeepObjCmd _ANSI_ARGS_((ClientData clientData,
-		    Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[]));
-EXTERN int	Tcl_MacSourceObjCmd _ANSI_ARGS_((ClientData clientData,
-		    Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[]));
-EXTERN int	Tcl_ResourceObjCmd _ANSI_ARGS_((ClientData clientData,
-		    Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[]));
+EXTERN int Tcl_EchoCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int argc,
+                                    CONST84 char **argv));
+EXTERN int Tcl_LsObjCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                     Tcl_Obj *CONST objv[]));
+EXTERN int Tcl_BeepObjCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                       Tcl_Obj *CONST objv[]));
+EXTERN int Tcl_MacSourceObjCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                            Tcl_Obj *CONST objv[]));
+EXTERN int Tcl_ResourceObjCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                           Tcl_Obj *CONST objv[]));
 #endif
 
 /*
@@ -1972,44 +1898,44 @@ EXTERN int	Tcl_ResourceObjCmd _ANSI_ARGS_((ClientData clientData,
  *----------------------------------------------------------------
  */
 
-EXTERN int	TclCompileAppendCmd _ANSI_ARGS_((Tcl_Interp *interp,
-		    Tcl_Parse *parsePtr, struct CompileEnv *envPtr));
-EXTERN int	TclCompileBreakCmd _ANSI_ARGS_((Tcl_Interp *interp,
-		    Tcl_Parse *parsePtr, struct CompileEnv *envPtr));
-EXTERN int	TclCompileCatchCmd _ANSI_ARGS_((Tcl_Interp *interp,
-		    Tcl_Parse *parsePtr, struct CompileEnv *envPtr));
-EXTERN int	TclCompileContinueCmd _ANSI_ARGS_((Tcl_Interp *interp,
-		    Tcl_Parse *parsePtr, struct CompileEnv *envPtr));
-EXTERN int	TclCompileExprCmd _ANSI_ARGS_((Tcl_Interp *interp,
-		    Tcl_Parse *parsePtr, struct CompileEnv *envPtr));
-EXTERN int	TclCompileForCmd _ANSI_ARGS_((Tcl_Interp *interp,
-		    Tcl_Parse *parsePtr, struct CompileEnv *envPtr));
-EXTERN int	TclCompileForeachCmd _ANSI_ARGS_((Tcl_Interp *interp,
-		    Tcl_Parse *parsePtr, struct CompileEnv *envPtr));
-EXTERN int	TclCompileIfCmd _ANSI_ARGS_((Tcl_Interp *interp,
-		    Tcl_Parse *parsePtr, struct CompileEnv *envPtr));
-EXTERN int	TclCompileIncrCmd _ANSI_ARGS_((Tcl_Interp *interp,
-		    Tcl_Parse *parsePtr, struct CompileEnv *envPtr));
-EXTERN int	TclCompileLappendCmd _ANSI_ARGS_((Tcl_Interp *interp,
-		    Tcl_Parse *parsePtr, struct CompileEnv *envPtr));
-EXTERN int	TclCompileLindexCmd _ANSI_ARGS_((Tcl_Interp *interp,
-		    Tcl_Parse *parsePtr, struct CompileEnv *envPtr));
-EXTERN int	TclCompileListCmd _ANSI_ARGS_((Tcl_Interp *interp,
-		    Tcl_Parse *parsePtr, struct CompileEnv *envPtr));
-EXTERN int	TclCompileLlengthCmd _ANSI_ARGS_((Tcl_Interp *interp,
-		    Tcl_Parse *parsePtr, struct CompileEnv *envPtr));
-EXTERN int	TclCompileLsetCmd _ANSI_ARGS_((Tcl_Interp* interp,
-		    Tcl_Parse* parsePtr, struct CompileEnv* envPtr));
-EXTERN int	TclCompileRegexpCmd _ANSI_ARGS_((Tcl_Interp* interp,
-		    Tcl_Parse* parsePtr, struct CompileEnv* envPtr));
-EXTERN int	TclCompileReturnCmd _ANSI_ARGS_((Tcl_Interp *interp,
-		    Tcl_Parse *parsePtr, struct CompileEnv *envPtr));
-EXTERN int	TclCompileSetCmd _ANSI_ARGS_((Tcl_Interp *interp,
-		    Tcl_Parse *parsePtr, struct CompileEnv *envPtr));
-EXTERN int	TclCompileStringCmd _ANSI_ARGS_((Tcl_Interp *interp,
-		    Tcl_Parse *parsePtr, struct CompileEnv *envPtr));
-EXTERN int	TclCompileWhileCmd _ANSI_ARGS_((Tcl_Interp *interp,
-		    Tcl_Parse *parsePtr, struct CompileEnv *envPtr));
+EXTERN int TclCompileAppendCmd _ANSI_ARGS_((Tcl_Interp * interp, Tcl_Parse *parsePtr,
+                                            struct CompileEnv *envPtr));
+EXTERN int TclCompileBreakCmd _ANSI_ARGS_((Tcl_Interp * interp, Tcl_Parse *parsePtr,
+                                           struct CompileEnv *envPtr));
+EXTERN int TclCompileCatchCmd _ANSI_ARGS_((Tcl_Interp * interp, Tcl_Parse *parsePtr,
+                                           struct CompileEnv *envPtr));
+EXTERN int TclCompileContinueCmd _ANSI_ARGS_((Tcl_Interp * interp, Tcl_Parse *parsePtr,
+                                              struct CompileEnv *envPtr));
+EXTERN int TclCompileExprCmd _ANSI_ARGS_((Tcl_Interp * interp, Tcl_Parse *parsePtr,
+                                          struct CompileEnv *envPtr));
+EXTERN int TclCompileForCmd _ANSI_ARGS_((Tcl_Interp * interp, Tcl_Parse *parsePtr,
+                                         struct CompileEnv *envPtr));
+EXTERN int TclCompileForeachCmd _ANSI_ARGS_((Tcl_Interp * interp, Tcl_Parse *parsePtr,
+                                             struct CompileEnv *envPtr));
+EXTERN int TclCompileIfCmd _ANSI_ARGS_((Tcl_Interp * interp, Tcl_Parse *parsePtr,
+                                        struct CompileEnv *envPtr));
+EXTERN int TclCompileIncrCmd _ANSI_ARGS_((Tcl_Interp * interp, Tcl_Parse *parsePtr,
+                                          struct CompileEnv *envPtr));
+EXTERN int TclCompileLappendCmd _ANSI_ARGS_((Tcl_Interp * interp, Tcl_Parse *parsePtr,
+                                             struct CompileEnv *envPtr));
+EXTERN int TclCompileLindexCmd _ANSI_ARGS_((Tcl_Interp * interp, Tcl_Parse *parsePtr,
+                                            struct CompileEnv *envPtr));
+EXTERN int TclCompileListCmd _ANSI_ARGS_((Tcl_Interp * interp, Tcl_Parse *parsePtr,
+                                          struct CompileEnv *envPtr));
+EXTERN int TclCompileLlengthCmd _ANSI_ARGS_((Tcl_Interp * interp, Tcl_Parse *parsePtr,
+                                             struct CompileEnv *envPtr));
+EXTERN int TclCompileLsetCmd _ANSI_ARGS_((Tcl_Interp * interp, Tcl_Parse *parsePtr,
+                                          struct CompileEnv *envPtr));
+EXTERN int TclCompileRegexpCmd _ANSI_ARGS_((Tcl_Interp * interp, Tcl_Parse *parsePtr,
+                                            struct CompileEnv *envPtr));
+EXTERN int TclCompileReturnCmd _ANSI_ARGS_((Tcl_Interp * interp, Tcl_Parse *parsePtr,
+                                            struct CompileEnv *envPtr));
+EXTERN int TclCompileSetCmd _ANSI_ARGS_((Tcl_Interp * interp, Tcl_Parse *parsePtr,
+                                         struct CompileEnv *envPtr));
+EXTERN int TclCompileStringCmd _ANSI_ARGS_((Tcl_Interp * interp, Tcl_Parse *parsePtr,
+                                            struct CompileEnv *envPtr));
+EXTERN int TclCompileWhileCmd _ANSI_ARGS_((Tcl_Interp * interp, Tcl_Parse *parsePtr,
+                                           struct CompileEnv *envPtr));
 
 /*
  * Functions defined in generic/tclVar.c and currenttly exported only
@@ -2017,23 +1943,21 @@ EXTERN int	TclCompileWhileCmd _ANSI_ARGS_((Tcl_Interp *interp,
  * be placed in the public interface.
  */
 
-EXTERN Var *	TclLookupArrayElement _ANSI_ARGS_((Tcl_Interp *interp,
-		    CONST char *arrayName, CONST char *elName, CONST int flags,
-		    CONST char *msg, CONST int createPart1,
-		    CONST int createPart2, Var *arrayPtr));
-EXTERN Var *    TclObjLookupVar _ANSI_ARGS_((Tcl_Interp *interp,
-		    Tcl_Obj *part1Ptr, CONST char *part2, int flags,
-		    CONST char *msg, CONST int createPart1,
-		    CONST int createPart2, Var **arrayPtrPtr));
-EXTERN Tcl_Obj *TclPtrGetVar _ANSI_ARGS_((Tcl_Interp *interp, Var *varPtr,
-		    Var *arrayPtr, CONST char *part1, CONST char *part2,
-		    CONST int flags));
-EXTERN Tcl_Obj *TclPtrSetVar _ANSI_ARGS_((Tcl_Interp *interp, Var *varPtr,
-		    Var *arrayPtr, CONST char *part1, CONST char *part2,
-		    Tcl_Obj *newValuePtr, CONST int flags));
-EXTERN Tcl_Obj *TclPtrIncrVar _ANSI_ARGS_((Tcl_Interp *interp, Var *varPtr,
-		    Var *arrayPtr, CONST char *part1, CONST char *part2,
-		    CONST long i, CONST int flags));
+EXTERN Var *TclLookupArrayElement _ANSI_ARGS_((Tcl_Interp * interp, CONST char *arrayName,
+                                               CONST char *elName, CONST int flags, CONST char *msg,
+                                               CONST int createPart1, CONST int createPart2,
+                                               Var *arrayPtr));
+EXTERN Var *TclObjLookupVar _ANSI_ARGS_((Tcl_Interp * interp, Tcl_Obj *part1Ptr, CONST char *part2,
+                                         int flags, CONST char *msg, CONST int createPart1,
+                                         CONST int createPart2, Var **arrayPtrPtr));
+EXTERN Tcl_Obj *TclPtrGetVar _ANSI_ARGS_((Tcl_Interp * interp, Var *varPtr, Var *arrayPtr,
+                                          CONST char *part1, CONST char *part2, CONST int flags));
+EXTERN Tcl_Obj *TclPtrSetVar _ANSI_ARGS_((Tcl_Interp * interp, Var *varPtr, Var *arrayPtr,
+                                          CONST char *part1, CONST char *part2,
+                                          Tcl_Obj *newValuePtr, CONST int flags));
+EXTERN Tcl_Obj *TclPtrIncrVar _ANSI_ARGS_((Tcl_Interp * interp, Var *varPtr, Var *arrayPtr,
+                                           CONST char *part1, CONST char *part2, CONST long i,
+                                           CONST int flags));
 
 /*
  *----------------------------------------------------------------
@@ -2058,56 +1982,50 @@ EXTERN Tcl_Obj *TclPtrIncrVar _ANSI_ARGS_((Tcl_Interp *interp, Var *varPtr,
  */
 
 #ifdef TCL_COMPILE_STATS
-#  define TclIncrObjsAllocated() \
-    tclObjsAlloced++
-#  define TclIncrObjsFreed() \
-    tclObjsFreed++
+#define TclIncrObjsAllocated() tclObjsAlloced++
+#define TclIncrObjsFreed() tclObjsFreed++
 #else
-#  define TclIncrObjsAllocated()
-#  define TclIncrObjsFreed()
+#define TclIncrObjsAllocated()
+#define TclIncrObjsFreed()
 #endif /* TCL_COMPILE_STATS */
 
-#define TclNewObj(objPtr) \
-    TclAllocObjStorage(objPtr); \
-    TclIncrObjsAllocated(); \
-    (objPtr)->refCount = 0; \
-    (objPtr)->bytes    = tclEmptyStringRep; \
-    (objPtr)->length   = 0; \
-    (objPtr)->typePtr  = NULL
+#define TclNewObj(objPtr)                                                                          \
+    TclAllocObjStorage(objPtr);                                                                    \
+    TclIncrObjsAllocated();                                                                        \
+    (objPtr)->refCount = 0;                                                                        \
+    (objPtr)->bytes = tclEmptyStringRep;                                                           \
+    (objPtr)->length = 0;                                                                          \
+    (objPtr)->typePtr = NULL
 
-#define TclDecrRefCount(objPtr) \
-    if (--(objPtr)->refCount <= 0) { \
-	if (((objPtr)->typePtr != NULL) \
-		&& ((objPtr)->typePtr->freeIntRepProc != NULL)) { \
-	    (objPtr)->typePtr->freeIntRepProc(objPtr); \
-	} \
-	if (((objPtr)->bytes != NULL) \
-		&& ((objPtr)->bytes != tclEmptyStringRep)) { \
-	    ckfree((char *) (objPtr)->bytes); \
-	} \
-        TclFreeObjStorage(objPtr); \
-	TclIncrObjsFreed(); \
+#define TclDecrRefCount(objPtr)                                                                    \
+    if (--(objPtr)->refCount <= 0) {                                                               \
+        if (((objPtr)->typePtr != NULL) && ((objPtr)->typePtr->freeIntRepProc != NULL)) {          \
+            (objPtr)->typePtr->freeIntRepProc(objPtr);                                             \
+        }                                                                                          \
+        if (((objPtr)->bytes != NULL) && ((objPtr)->bytes != tclEmptyStringRep)) {                 \
+            ckfree((char *)(objPtr)->bytes);                                                       \
+        }                                                                                          \
+        TclFreeObjStorage(objPtr);                                                                 \
+        TclIncrObjsFreed();                                                                        \
     }
 
 #ifdef TCL_MEM_DEBUG
-#  define TclAllocObjStorage(objPtr) \
-       (objPtr) = (Tcl_Obj *) \
-           Tcl_DbCkalloc(sizeof(Tcl_Obj), __FILE__, __LINE__)
+#define TclAllocObjStorage(objPtr)                                                                 \
+    (objPtr) = (Tcl_Obj *)Tcl_DbCkalloc(sizeof(Tcl_Obj), __FILE__, __LINE__)
 
-#  define TclFreeObjStorage(objPtr) \
-       if ((objPtr)->refCount < -1) { \
-           panic("Reference count for %lx was negative: %s line %d", \
-	           (objPtr), __FILE__, __LINE__); \
-       } \
-       ckfree((char *) (objPtr))
+#define TclFreeObjStorage(objPtr)                                                                  \
+    if ((objPtr)->refCount < -1) {                                                                 \
+        panic("Reference count for %lx was negative: %s line %d", (objPtr), __FILE__, __LINE__);   \
+    }                                                                                              \
+    ckfree((char *)(objPtr))
 
-#  define TclDbNewObj(objPtr, file, line) \
-       (objPtr) = (Tcl_Obj *) Tcl_DbCkalloc(sizeof(Tcl_Obj), (file), (line)); \
-       (objPtr)->refCount = 0; \
-       (objPtr)->bytes    = tclEmptyStringRep; \
-       (objPtr)->length   = 0; \
-       (objPtr)->typePtr  = NULL; \
-       TclIncrObjsAllocated()
+#define TclDbNewObj(objPtr, file, line)                                                            \
+    (objPtr) = (Tcl_Obj *)Tcl_DbCkalloc(sizeof(Tcl_Obj), (file), (line));                          \
+    (objPtr)->refCount = 0;                                                                        \
+    (objPtr)->bytes = tclEmptyStringRep;                                                           \
+    (objPtr)->length = 0;                                                                          \
+    (objPtr)->typePtr = NULL;                                                                      \
+    TclIncrObjsAllocated()
 
 #elif defined(PURIFY)
 
@@ -2118,11 +2036,9 @@ EXTERN Tcl_Obj *TclPtrIncrVar _ANSI_ARGS_((Tcl_Interp *interp, Var *varPtr,
  * better track memory leaks
  */
 
-#  define TclAllocObjStorage(objPtr) \
-       (objPtr) = (Tcl_Obj *) Tcl_Ckalloc(sizeof(Tcl_Obj))
+#define TclAllocObjStorage(objPtr) (objPtr) = (Tcl_Obj *)Tcl_Ckalloc(sizeof(Tcl_Obj))
 
-#  define TclFreeObjStorage(objPtr) \
-       ckfree((char *) (objPtr))
+#define TclFreeObjStorage(objPtr) ckfree((char *)(objPtr))
 
 #elif defined(TCL_THREADS) && defined(USE_THREAD_ALLOC)
 
@@ -2134,11 +2050,9 @@ EXTERN Tcl_Obj *TclPtrIncrVar _ANSI_ARGS_((Tcl_Interp *interp, Var *varPtr,
 EXTERN Tcl_Obj *TclThreadAllocObj _ANSI_ARGS_((void));
 EXTERN void TclThreadFreeObj _ANSI_ARGS_((Tcl_Obj *));
 
-#  define TclAllocObjStorage(objPtr) \
-       (objPtr) = TclThreadAllocObj()
+#define TclAllocObjStorage(objPtr) (objPtr) = TclThreadAllocObj()
 
-#  define TclFreeObjStorage(objPtr) \
-       TclThreadFreeObj((objPtr))
+#define TclFreeObjStorage(objPtr) TclThreadFreeObj((objPtr))
 
 #else /* not TCL_MEM_DEBUG */
 
@@ -2147,21 +2061,20 @@ EXTERN void TclThreadFreeObj _ANSI_ARGS_((Tcl_Obj *));
 extern Tcl_Mutex tclObjMutex;
 #endif
 
-#  define TclAllocObjStorage(objPtr) \
-       Tcl_MutexLock(&tclObjMutex); \
-       if (tclFreeObjList == NULL) { \
-	   TclAllocateFreeObjects(); \
-       } \
-       (objPtr) = tclFreeObjList; \
-       tclFreeObjList = (Tcl_Obj *) \
-	   tclFreeObjList->internalRep.otherValuePtr; \
-       Tcl_MutexUnlock(&tclObjMutex)
+#define TclAllocObjStorage(objPtr)                                                                 \
+    Tcl_MutexLock(&tclObjMutex);                                                                   \
+    if (tclFreeObjList == NULL) {                                                                  \
+        TclAllocateFreeObjects();                                                                  \
+    }                                                                                              \
+    (objPtr) = tclFreeObjList;                                                                     \
+    tclFreeObjList = (Tcl_Obj *)tclFreeObjList->internalRep.otherValuePtr;                         \
+    Tcl_MutexUnlock(&tclObjMutex)
 
-#  define TclFreeObjStorage(objPtr) \
-       Tcl_MutexLock(&tclObjMutex); \
-       (objPtr)->internalRep.otherValuePtr = (VOID *) tclFreeObjList; \
-       tclFreeObjList = (objPtr); \
-       Tcl_MutexUnlock(&tclObjMutex)
+#define TclFreeObjStorage(objPtr)                                                                  \
+    Tcl_MutexLock(&tclObjMutex);                                                                   \
+    (objPtr)->internalRep.otherValuePtr = (VOID *)tclFreeObjList;                                  \
+    tclFreeObjList = (objPtr);                                                                     \
+    Tcl_MutexUnlock(&tclObjMutex)
 
 #endif /* TCL_MEM_DEBUG */
 
@@ -2179,16 +2092,15 @@ extern Tcl_Mutex tclObjMutex;
  *----------------------------------------------------------------
  */
 
-#define TclInitStringRep(objPtr, bytePtr, len) \
-    if ((len) == 0) { \
-	(objPtr)->bytes	 = tclEmptyStringRep; \
-	(objPtr)->length = 0; \
-    } else { \
-	(objPtr)->bytes = (char *) ckalloc((unsigned) ((len) + 1)); \
-	memcpy((VOID *) (objPtr)->bytes, (VOID *) (bytePtr), \
-		(unsigned) (len)); \
-	(objPtr)->bytes[len] = '\0'; \
-	(objPtr)->length = (len); \
+#define TclInitStringRep(objPtr, bytePtr, len)                                                     \
+    if ((len) == 0) {                                                                              \
+        (objPtr)->bytes = tclEmptyStringRep;                                                       \
+        (objPtr)->length = 0;                                                                      \
+    } else {                                                                                       \
+        (objPtr)->bytes = (char *)ckalloc((unsigned)((len) + 1));                                  \
+        memcpy((VOID *)(objPtr)->bytes, (VOID *)(bytePtr), (unsigned)(len));                       \
+        (objPtr)->bytes[len] = '\0';                                                               \
+        (objPtr)->length = (len);                                                                  \
     }
 
 /*
@@ -2204,8 +2116,7 @@ extern Tcl_Mutex tclObjMutex;
  *----------------------------------------------------------------
  */
 
-#define TclGetString(objPtr) \
-    ((objPtr)->bytes? (objPtr)->bytes : Tcl_GetString((objPtr)))
+#define TclGetString(objPtr) ((objPtr)->bytes ? (objPtr)->bytes : Tcl_GetString((objPtr)))
 
 /*
  *----------------------------------------------------------------
@@ -2216,15 +2127,12 @@ extern Tcl_Mutex tclObjMutex;
  */
 
 #ifdef TCL_WIDE_INT_IS_LONG
-#    define TclGetWide(resultVar, objPtr) \
-	(resultVar) = (objPtr)->internalRep.longValue
-#    define TclGetLongFromWide(resultVar, objPtr) \
-	(resultVar) = (objPtr)->internalRep.longValue
+#define TclGetWide(resultVar, objPtr) (resultVar) = (objPtr)->internalRep.longValue
+#define TclGetLongFromWide(resultVar, objPtr) (resultVar) = (objPtr)->internalRep.longValue
 #else
-#    define TclGetWide(resultVar, objPtr) \
-	(resultVar) = (objPtr)->internalRep.wideValue
-#    define TclGetLongFromWide(resultVar, objPtr) \
-	(resultVar) = Tcl_WideAsLong((objPtr)->internalRep.wideValue)
+#define TclGetWide(resultVar, objPtr) (resultVar) = (objPtr)->internalRep.wideValue
+#define TclGetLongFromWide(resultVar, objPtr)                                                      \
+    (resultVar) = Tcl_WideAsLong((objPtr)->internalRep.wideValue)
 #endif
 
 /*
@@ -2241,10 +2149,9 @@ extern Tcl_Mutex tclObjMutex;
  *----------------------------------------------------------------
  */
 
-#define TclUtfToUniChar(str, chPtr) \
-	((((unsigned char) *(str)) < 0xC0) ? \
-	    ((*(chPtr) = (Tcl_UniChar) *(str)), 1) \
-	    : Tcl_UtfToUniChar(str, chPtr))
+#define TclUtfToUniChar(str, chPtr)                                                                \
+    ((((unsigned char)*(str)) < 0xC0) ? ((*(chPtr) = (Tcl_UniChar) * (str)), 1)                    \
+                                      : Tcl_UtfToUniChar(str, chPtr))
 
 /*
  *----------------------------------------------------------------
@@ -2258,15 +2165,14 @@ extern Tcl_Mutex tclObjMutex;
  *----------------------------------------------------------------
  */
 #ifdef WORDS_BIGENDIAN
-#   define TclUniCharNcmp(cs,ct,n) memcmp((cs),(ct),(n)*sizeof(Tcl_UniChar))
+#define TclUniCharNcmp(cs, ct, n) memcmp((cs), (ct), (n) * sizeof(Tcl_UniChar))
 #else /* !WORDS_BIGENDIAN */
-#   define TclUniCharNcmp Tcl_UniCharNcmp
+#define TclUniCharNcmp Tcl_UniCharNcmp
 #endif /* WORDS_BIGENDIAN */
 
 #include "tclIntDecls.h"
 
-# undef TCL_STORAGE_CLASS
-# define TCL_STORAGE_CLASS DLLIMPORT
+#undef TCL_STORAGE_CLASS
+#define TCL_STORAGE_CLASS DLLIMPORT
 
 #endif /* _TCLINT */
-

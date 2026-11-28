@@ -25,12 +25,12 @@
  */
 
 typedef struct Tix_InputOnlyStruct {
-    Tk_Window tkwin;		/* Window that embodies the widget.  NULL
+    Tk_Window tkwin;       /* Window that embodies the widget.  NULL
 				 * means window has been deleted but
 				 * widget record hasn't been cleaned up yet. */
-    Tcl_Command widgetCmd;	/* Token for button's widget command. */
-    Display *display;		/* X's token for the window's display. */
-    Tcl_Interp *interp;		/* Interpreter associated with widget. */
+    Tcl_Command widgetCmd; /* Token for button's widget command. */
+    Display *display;      /* X's token for the window's display. */
+    Tcl_Interp *interp;    /* Interpreter associated with widget. */
 
     /*
      * Information used when displaying widget:
@@ -39,120 +39,99 @@ typedef struct Tix_InputOnlyStruct {
     int height;
 
     /* Cursor */
-    Cursor cursor;		/* Current cursor for window, or None. */
+    Cursor cursor; /* Current cursor for window, or None. */
     int changed;
 } Tix_InputOnly;
 
-typedef Tix_InputOnly   WidgetRecord;
-typedef Tix_InputOnly * WidgetPtr;
+typedef Tix_InputOnly WidgetRecord;
+typedef Tix_InputOnly *WidgetPtr;
 
 /*
  * hint:: Place these into a default.f file
  */
-#define DEF_INPUTONLY_CURSOR		""
-#define DEF_INPUTONLY_WIDTH		"0"
-#define DEF_INPUTONLY_HEIGHT		"0"
+#define DEF_INPUTONLY_CURSOR ""
+#define DEF_INPUTONLY_WIDTH "0"
+#define DEF_INPUTONLY_HEIGHT "0"
 
 /*
  * Information used for argv parsing.
  */
 static Tk_ConfigSpec configSpecs[] = {
 
-    {TK_CONFIG_ACTIVE_CURSOR, "-cursor", "cursor", "Cursor",
-       DEF_INPUTONLY_CURSOR, Tk_Offset(WidgetRecord, cursor),
-       TK_CONFIG_NULL_OK},
+    { TK_CONFIG_ACTIVE_CURSOR, "-cursor", "cursor", "Cursor", DEF_INPUTONLY_CURSOR,
+      Tk_Offset(WidgetRecord, cursor), TK_CONFIG_NULL_OK },
 
-    {TK_CONFIG_PIXELS, "-height", "height", "Height",
-       DEF_INPUTONLY_HEIGHT, Tk_Offset(WidgetRecord, height), 0},
+    { TK_CONFIG_PIXELS, "-height", "height", "Height", DEF_INPUTONLY_HEIGHT,
+      Tk_Offset(WidgetRecord, height), 0 },
 
-    {TK_CONFIG_PIXELS, "-width", "width", "Width",
-       DEF_INPUTONLY_WIDTH, Tk_Offset(WidgetRecord, width), 0},
+    { TK_CONFIG_PIXELS, "-width", "width", "Width", DEF_INPUTONLY_WIDTH,
+      Tk_Offset(WidgetRecord, width), 0 },
 
-
-    {TK_CONFIG_END, (char *) NULL, (char *) NULL, (char *) NULL,
-	(char *) NULL, 0, 0}
+    { TK_CONFIG_END, (char *)NULL, (char *)NULL, (char *)NULL, (char *)NULL, 0, 0 }
 };
 
 /*
  * Forward declarations for procedures defined later in this file:
  */
 
-static void		WidgetCmdDeletedProc _ANSI_ARGS_((
-			    ClientData clientData));
-static int		WidgetConfigure _ANSI_ARGS_((Tcl_Interp *interp,
-			    WidgetPtr wPtr, int argc, char **argv,
-			    int flags));
-static void		WidgetDestroy _ANSI_ARGS_((char *clientData));
-static void		WidgetEventProc _ANSI_ARGS_((ClientData clientData,
-			    XEvent *eventPtr));
-static int		WidgetCommand _ANSI_ARGS_((ClientData clientData,
-			    Tcl_Interp *, int argc, char **argv));
-static void		Tix_MakeInputOnlyWindowExist _ANSI_ARGS_((
-			    WidgetPtr wPtr));
+static void WidgetCmdDeletedProc _ANSI_ARGS_((ClientData clientData));
+static int WidgetConfigure _ANSI_ARGS_((Tcl_Interp * interp, WidgetPtr wPtr, int argc, char **argv,
+                                        int flags));
+static void WidgetDestroy _ANSI_ARGS_((char *clientData));
+static void WidgetEventProc _ANSI_ARGS_((ClientData clientData, XEvent *eventPtr));
+static int WidgetCommand _ANSI_ARGS_((ClientData clientData, Tcl_Interp *, int argc, char **argv));
+static void Tix_MakeInputOnlyWindowExist _ANSI_ARGS_((WidgetPtr wPtr));
 
-
-#define INPUT_ONLY_EVENTS_MASK \
-  KeyPressMask|KeyReleaseMask|ButtonPressMask|ButtonReleaseMask| \
-  EnterWindowMask|LeaveWindowMask|PointerMotionMask| \
-  VisibilityChangeMask|SubstructureNotifyMask| \
-  FocusChangeMask|PropertyChangeMask
+#define INPUT_ONLY_EVENTS_MASK                                                                     \
+    KeyPressMask | KeyReleaseMask | ButtonPressMask | ButtonReleaseMask | EnterWindowMask |        \
+        LeaveWindowMask | PointerMotionMask | VisibilityChangeMask | SubstructureNotifyMask |      \
+        FocusChangeMask | PropertyChangeMask
 
 static XSetWindowAttributes inputOnlyAtts = {
-    None,			/* background_pixmap */
-    0,				/* background_pixel */
-    None,			/* border_pixmap */
-    0,				/* border_pixel */
-    ForgetGravity,		/* bit_gravity */
-    NorthWestGravity,		/* win_gravity */
-    NotUseful,			/* backing_store */
-    (unsigned) ~0,		/* backing_planes */
-    0,				/* backing_pixel */
-    False,			/* save_under */
-    INPUT_ONLY_EVENTS_MASK,	/* event_mask */
-    0,				/* do_not_propagate_mask */
-    False,			/* override_redirect */
-    None,			/* colormap */
-    None			/* cursor */
+    None,                   /* background_pixmap */
+    0,                      /* background_pixel */
+    None,                   /* border_pixmap */
+    0,                      /* border_pixel */
+    ForgetGravity,          /* bit_gravity */
+    NorthWestGravity,       /* win_gravity */
+    NotUseful,              /* backing_store */
+    (unsigned)~0,           /* backing_planes */
+    0,                      /* backing_pixel */
+    False,                  /* save_under */
+    INPUT_ONLY_EVENTS_MASK, /* event_mask */
+    0,                      /* do_not_propagate_mask */
+    False,                  /* override_redirect */
+    None,                   /* colormap */
+    None                    /* cursor */
 };
-
 
 static void Tix_MakeInputOnlyWindowExist _ANSI_ARGS_((WidgetPtr wPtr));
 
-
-static
-void Tix_MakeInputOnlyWindowExist(WidgetPtr wPtr)
+static void Tix_MakeInputOnlyWindowExist(WidgetPtr wPtr)
 {
-    TkWindow* winPtr;
+    TkWindow *winPtr;
     Tcl_HashEntry *hPtr;
     int new;
     Window parent;
 
-    winPtr = (TkWindow*) wPtr->tkwin;
+    winPtr = (TkWindow *)wPtr->tkwin;
     inputOnlyAtts.cursor = winPtr->atts.cursor;
 
-
     if (winPtr->flags & TK_TOP_LEVEL) {
-	parent = XRootWindow(winPtr->display, winPtr->screenNum);
+        parent = XRootWindow(winPtr->display, winPtr->screenNum);
     } else {
-	if (winPtr->parentPtr->window == None) {
-	    Tk_MakeWindowExist((Tk_Window) winPtr->parentPtr);
-	}
-	parent = winPtr->parentPtr->window;
+        if (winPtr->parentPtr->window == None) {
+            Tk_MakeWindowExist((Tk_Window)winPtr->parentPtr);
+        }
+        parent = winPtr->parentPtr->window;
     }
 
-    winPtr->window = XCreateWindow(winPtr->display,
-	parent,
-	winPtr->changes.x, winPtr->changes.y,
-	(unsigned) winPtr->changes.width,
-	(unsigned) winPtr->changes.height,
-	0, 0,
-	InputOnly,
-	CopyFromParent,
-	CWEventMask|CWCursor,
-	&inputOnlyAtts);
+    winPtr->window =
+        XCreateWindow(winPtr->display, parent, winPtr->changes.x, winPtr->changes.y,
+                      (unsigned)winPtr->changes.width, (unsigned)winPtr->changes.height, 0, 0,
+                      InputOnly, CopyFromParent, CWEventMask | CWCursor, &inputOnlyAtts);
 
-    hPtr = Tcl_CreateHashEntry(&winPtr->dispPtr->winTable,
-	(char *) winPtr->window, &new);
+    hPtr = Tcl_CreateHashEntry(&winPtr->dispPtr->winTable, (char *)winPtr->window, &new);
     Tcl_SetHashValue(hPtr, winPtr);
 
     winPtr->dirtyAtts = 0;
@@ -178,47 +157,45 @@ void Tix_MakeInputOnlyWindowExist(WidgetPtr wPtr)
  *
  *--------------------------------------------------------------
  */
-int
-Tix_InputOnlyCmd(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
+int Tix_InputOnlyCmd(ClientData clientData, Tcl_Interp *interp, int argc, char **argv)
 {
-    Tk_Window mainw = (Tk_Window) clientData;
+    Tk_Window mainw = (Tk_Window)clientData;
     WidgetPtr wPtr;
     Tk_Window tkwin;
 
     if (argc < 2) {
-	Tcl_AppendResult(interp, "wrong # args:  should be \"",
-		argv[0], " pathName ?options?\"", (char *) NULL);
-	return TCL_ERROR;
+        Tcl_AppendResult(interp, "wrong # args:  should be \"", argv[0], " pathName ?options?\"",
+                         (char *)NULL);
+        return TCL_ERROR;
     }
 
-    tkwin = Tk_CreateWindowFromPath(interp, mainw, argv[1], (char *) NULL);
+    tkwin = Tk_CreateWindowFromPath(interp, mainw, argv[1], (char *)NULL);
     if (tkwin == NULL) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
 
     /*
      * Allocate and initialize the widget record.
      */
-    wPtr = (WidgetPtr) ckalloc(sizeof(WidgetRecord));
-    wPtr->tkwin 	= tkwin;
-    wPtr->display 	= Tk_Display(tkwin);
-    wPtr->interp 	= interp;
-    wPtr->width 	= 0;
-    wPtr->height 	= 0;
-    wPtr->cursor 	= None;
-    wPtr->changed 	= 0;
+    wPtr = (WidgetPtr)ckalloc(sizeof(WidgetRecord));
+    wPtr->tkwin = tkwin;
+    wPtr->display = Tk_Display(tkwin);
+    wPtr->interp = interp;
+    wPtr->width = 0;
+    wPtr->height = 0;
+    wPtr->cursor = None;
+    wPtr->changed = 0;
 
     Tk_SetClass(tkwin, "TixInputOnly");
 
     Tix_MakeInputOnlyWindowExist(wPtr);
 
-    Tk_CreateEventHandler(wPtr->tkwin, StructureNotifyMask,
-	WidgetEventProc, (ClientData) wPtr);
-    wPtr->widgetCmd = Tcl_CreateCommand(interp, Tk_PathName(wPtr->tkwin),
-	WidgetCommand, (ClientData) wPtr, WidgetCmdDeletedProc);
-    if (WidgetConfigure(interp, wPtr, argc-2, argv+2, 0) != TCL_OK) {
-	Tk_DestroyWindow(wPtr->tkwin);
-	return TCL_ERROR;
+    Tk_CreateEventHandler(wPtr->tkwin, StructureNotifyMask, WidgetEventProc, (ClientData)wPtr);
+    wPtr->widgetCmd = Tcl_CreateCommand(interp, Tk_PathName(wPtr->tkwin), WidgetCommand,
+                                        (ClientData)wPtr, WidgetCmdDeletedProc);
+    if (WidgetConfigure(interp, wPtr, argc - 2, argv + 2, 0) != TCL_OK) {
+        Tk_DestroyWindow(wPtr->tkwin);
+        return TCL_ERROR;
     }
 
     interp->result = Tk_PathName(wPtr->tkwin);
@@ -242,53 +219,48 @@ Tix_InputOnlyCmd(ClientData clientData, Tcl_Interp * interp, int argc, char ** a
  *
  *--------------------------------------------------------------
  */
-static int
-WidgetCommand(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
+static int WidgetCommand(ClientData clientData, Tcl_Interp *interp, int argc, char **argv)
 {
-    WidgetPtr wPtr = (WidgetPtr) clientData;
+    WidgetPtr wPtr = (WidgetPtr)clientData;
     int result = TCL_OK;
     int length;
     char c;
 
     if (argc < 2) {
-	Tcl_AppendResult(interp, "wrong # args: should be \"",
-		argv[0], " option ?arg arg ...?\"", (char *) NULL);
-	return TCL_ERROR;
+        Tcl_AppendResult(interp, "wrong # args: should be \"", argv[0], " option ?arg arg ...?\"",
+                         (char *)NULL);
+        return TCL_ERROR;
     }
 
-    Tcl_Preserve((ClientData) wPtr);
+    Tcl_Preserve((ClientData)wPtr);
     c = argv[1][0];
     length = strlen(argv[1]);
     if ((c == 'c') && (strncmp(argv[1], "configure", length) == 0)) {
-	if (argc == 2) {
-	    result = Tk_ConfigureInfo(interp, wPtr->tkwin, configSpecs,
-		    (char *) wPtr, (char *) NULL, 0);
-	} else if (argc == 3) {
-	    result = Tk_ConfigureInfo(interp, wPtr->tkwin, configSpecs,
-		    (char *) wPtr, argv[2], 0);
-	} else {
-	    result = WidgetConfigure(interp, wPtr, argc-2, argv+2,
-		    TK_CONFIG_ARGV_ONLY);
-	}
-    }
-    else if ((c == 'c') && (strncmp(argv[1], "cget", length) == 0)) {
-	if (argc == 3) {
-	    return Tk_ConfigureValue(interp, wPtr->tkwin, configSpecs,
-		(char *)wPtr, argv[2], 0);
-	} else {
-	    return Tix_ArgcError(interp, argc, argv, 2, "option");
-	}
+        if (argc == 2) {
+            result =
+                Tk_ConfigureInfo(interp, wPtr->tkwin, configSpecs, (char *)wPtr, (char *)NULL, 0);
+        } else if (argc == 3) {
+            result = Tk_ConfigureInfo(interp, wPtr->tkwin, configSpecs, (char *)wPtr, argv[2], 0);
+        } else {
+            result = WidgetConfigure(interp, wPtr, argc - 2, argv + 2, TK_CONFIG_ARGV_ONLY);
+        }
+    } else if ((c == 'c') && (strncmp(argv[1], "cget", length) == 0)) {
+        if (argc == 3) {
+            return Tk_ConfigureValue(interp, wPtr->tkwin, configSpecs, (char *)wPtr, argv[2], 0);
+        } else {
+            return Tix_ArgcError(interp, argc, argv, 2, "option");
+        }
     } else {
-	Tcl_AppendResult(interp, "bad option \"", argv[1],
-		"\":  must be cget or configure", (char *) NULL);
-	goto error;
+        Tcl_AppendResult(interp, "bad option \"", argv[1], "\":  must be cget or configure",
+                         (char *)NULL);
+        goto error;
     }
 
-    Tcl_Release((ClientData) wPtr);
+    Tcl_Release((ClientData)wPtr);
     return result;
 
-    error:
-    Tcl_Release((ClientData) wPtr);
+error:
+    Tcl_Release((ClientData)wPtr);
     return TCL_ERROR;
 }
 
@@ -312,13 +284,11 @@ WidgetCommand(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv
  *
  *----------------------------------------------------------------------
  */
-static int
-WidgetConfigure(Tcl_Interp * interp, WidgetPtr wPtr, int argc, char ** argv, int flags)
+static int WidgetConfigure(Tcl_Interp *interp, WidgetPtr wPtr, int argc, char **argv, int flags)
 {
-    if (Tk_ConfigureWidget(interp, wPtr->tkwin, configSpecs,
-	argc, argv, (char *) wPtr, flags) != TCL_OK) {
-
-	return TCL_ERROR;
+    if (Tk_ConfigureWidget(interp, wPtr->tkwin, configSpecs, argc, argv, (char *)wPtr, flags) !=
+        TCL_OK) {
+        return TCL_ERROR;
     }
 
     Tk_GeometryRequest(wPtr->tkwin, wPtr->width, wPtr->height);
@@ -344,24 +314,22 @@ WidgetConfigure(Tcl_Interp * interp, WidgetPtr wPtr, int argc, char ** argv, int
  *--------------------------------------------------------------
  */
 
-static void
-WidgetEventProc(ClientData clientData, XEvent * eventPtr)
+static void WidgetEventProc(ClientData clientData, XEvent *eventPtr)
 {
-    WidgetPtr wPtr = (WidgetPtr) clientData;
+    WidgetPtr wPtr = (WidgetPtr)clientData;
 
     switch (eventPtr->type) {
-      case DestroyNotify:
-	if (wPtr->tkwin != NULL) {
-	    wPtr->tkwin = NULL;
-	    Tcl_DeleteCommand(wPtr->interp,
-	        Tcl_GetCommandName(wPtr->interp, wPtr->widgetCmd));
-	}
-	Tcl_EventuallyFree((ClientData) wPtr, WidgetDestroy);
-	break;
+    case DestroyNotify:
+        if (wPtr->tkwin != NULL) {
+            wPtr->tkwin = NULL;
+            Tcl_DeleteCommand(wPtr->interp, Tcl_GetCommandName(wPtr->interp, wPtr->widgetCmd));
+        }
+        Tcl_EventuallyFree((ClientData)wPtr, WidgetDestroy);
+        break;
 
-      case MapNotify:
-      case ConfigureNotify:
-	break;
+    case MapNotify:
+    case ConfigureNotify:
+        break;
     }
 }
 
@@ -383,13 +351,12 @@ WidgetEventProc(ClientData clientData, XEvent * eventPtr)
  *----------------------------------------------------------------------
  */
 
-static void
-WidgetDestroy(char * clientData)
+static void WidgetDestroy(char *clientData)
 {
-    WidgetPtr wPtr = (WidgetPtr) clientData;
+    WidgetPtr wPtr = (WidgetPtr)clientData;
 
-    Tk_FreeOptions(configSpecs, (char *) wPtr, wPtr->display, 0);
-    ckfree((char *) wPtr);
+    Tk_FreeOptions(configSpecs, (char *)wPtr, wPtr->display, 0);
+    ckfree((char *)wPtr);
 }
 
 /*
@@ -409,10 +376,9 @@ WidgetDestroy(char * clientData)
  *
  *----------------------------------------------------------------------
  */
-static void
-WidgetCmdDeletedProc(ClientData clientData)
+static void WidgetCmdDeletedProc(ClientData clientData)
 {
-    WidgetPtr wPtr = (WidgetPtr) clientData;
+    WidgetPtr wPtr = (WidgetPtr)clientData;
 
     /*
      * This procedure could be invoked either because the window was
@@ -421,8 +387,8 @@ WidgetCmdDeletedProc(ClientData clientData)
      * destroys the widget.
      */
     if (wPtr->tkwin != NULL) {
-	Tk_Window tkwin = wPtr->tkwin;
-	wPtr->tkwin = NULL;
-	Tk_DestroyWindow(tkwin);
+        Tk_Window tkwin = wPtr->tkwin;
+        wPtr->tkwin = NULL;
+        Tk_DestroyWindow(tkwin);
     }
 }

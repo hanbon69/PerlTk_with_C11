@@ -34,7 +34,7 @@ static Tcl_ThreadDataKey dataKey;
  */
 struct XIMPeek {
     void *junk1, *junk2;
-    XIC  ic_chain;
+    XIC ic_chain;
 };
 #endif
 
@@ -42,19 +42,14 @@ struct XIMPeek {
  * Prototypes for procedures that are referenced only in this file:
  */
 
-static void		DisplayCheckProc _ANSI_ARGS_((ClientData clientData,
-			    int flags));
-static void		DisplayExitHandler _ANSI_ARGS_((
-			    ClientData clientData));
-static void		DisplayFileProc _ANSI_ARGS_((ClientData clientData,
-			    int flags));
-static void		DisplaySetupProc _ANSI_ARGS_((ClientData clientData,
-			    int flags));
-static void		TransferXEventsToTcl _ANSI_ARGS_((Display *display));
+static void DisplayCheckProc _ANSI_ARGS_((ClientData clientData, int flags));
+static void DisplayExitHandler _ANSI_ARGS_((ClientData clientData));
+static void DisplayFileProc _ANSI_ARGS_((ClientData clientData, int flags));
+static void DisplaySetupProc _ANSI_ARGS_((ClientData clientData, int flags));
+static void TransferXEventsToTcl _ANSI_ARGS_((Display * display));
 #ifdef TK_USE_INPUT_METHODS
-static void		OpenIM _ANSI_ARGS_((TkDisplay *dispPtr));
+static void OpenIM _ANSI_ARGS_((TkDisplay * dispPtr));
 #endif
-
 
 /*
  *----------------------------------------------------------------------
@@ -73,16 +68,15 @@ static void		OpenIM _ANSI_ARGS_((TkDisplay *dispPtr));
  *----------------------------------------------------------------------
  */
 
-void
-TkCreateXEventSource()
+void TkCreateXEventSource()
 {
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-            Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
 
     if (!tsdPtr->initialized) {
-	tsdPtr->initialized = 1;
-	Tcl_CreateEventSource(DisplaySetupProc, DisplayCheckProc, NULL);
-	Tcl_CreateExitHandler(DisplayExitHandler, NULL);
+        tsdPtr->initialized = 1;
+        Tcl_CreateEventSource(DisplaySetupProc, DisplayCheckProc, NULL);
+        Tcl_CreateExitHandler(DisplayExitHandler, NULL);
     }
 }
 
@@ -103,11 +97,10 @@ TkCreateXEventSource()
  *----------------------------------------------------------------------
  */
 
-static void
-DisplayExitHandler(ClientData clientData)
+static void DisplayExitHandler(ClientData clientData)
 {
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-            Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
 
     Tcl_DeleteEventSource(DisplaySetupProc, DisplayCheckProc, NULL);
     tsdPtr->initialized = 0;
@@ -130,23 +123,22 @@ DisplayExitHandler(ClientData clientData)
  *----------------------------------------------------------------------
  */
 
-TkDisplay *
-TkpOpenDisplay(CONST char * display_name)
+TkDisplay *TkpOpenDisplay(CONST char *display_name)
 {
     TkDisplay *dispPtr;
     Display *display = XOpenDisplay(display_name);
 
     if (display == NULL) {
-	return NULL;
+        return NULL;
     }
-    dispPtr = (TkDisplay *) ckalloc(sizeof(TkDisplay));
+    dispPtr = (TkDisplay *)ckalloc(sizeof(TkDisplay));
     memset(dispPtr, 0, sizeof(TkDisplay));
     dispPtr->display = display;
 #ifdef TK_USE_INPUT_METHODS
     OpenIM(dispPtr);
 #endif
-    Tcl_CreateFileHandler(ConnectionNumber(display), TCL_READABLE,
-	    DisplayFileProc, (ClientData) dispPtr);
+    Tcl_CreateFileHandler(ConnectionNumber(display), TCL_READABLE, DisplayFileProc,
+                          (ClientData)dispPtr);
     return dispPtr;
 }
 
@@ -166,8 +158,7 @@ TkpOpenDisplay(CONST char * display_name)
  *----------------------------------------------------------------------
  */
 
-void
-TkpCloseDisplay(TkDisplay * dispPtr)
+void TkpCloseDisplay(TkDisplay *dispPtr)
 {
     TkSendCleanup(dispPtr);
 
@@ -178,11 +169,11 @@ TkpCloseDisplay(TkDisplay * dispPtr)
 #ifdef TK_USE_INPUT_METHODS
 #if TK_XIM_SPOT
     if (dispPtr->inputXfs) {
-	XFreeFontSet(dispPtr->display, dispPtr->inputXfs);
+        XFreeFontSet(dispPtr->display, dispPtr->inputXfs);
     }
 #endif
     if (dispPtr->inputMethod) {
-	/*
+        /*
 	 * Calling XCloseIM with an input context that has not
 	 * been freed can cause a crash. This crash has been
 	 * reproduced under Linux systems with XFree86 3.3
@@ -199,40 +190,40 @@ TkpCloseDisplay(TkDisplay * dispPtr)
 	 */
 
 #if defined(TK_USE_INPUT_METHODS) && defined(PEEK_XCLOSEIM)
-	int do_peek = 0;
-	struct XIMPeek *peek;
+        int do_peek = 0;
+        struct XIMPeek *peek;
 
-	if (strstr(ServerVendor(dispPtr->display), "XFree86")) {
-	    int vendrel = VendorRelease(dispPtr->display);
-	    if (vendrel < 336) {
-	        /* 3.3.4 and 3.3.5 */
-	        do_peek = 1;
-	    } else if (vendrel < 3900) {
-	        /* Other 3.3.x versions */
-	        do_peek = 1;
-	    } else if (vendrel < 40000000) {
-	        /* 4.0.x versions */
-	        do_peek = 1;
-	    } else {
-	        /* Newer than 4.0 */
-	        do_peek = 0;
-	    }
-	}
+        if (strstr(ServerVendor(dispPtr->display), "XFree86")) {
+            int vendrel = VendorRelease(dispPtr->display);
+            if (vendrel < 336) {
+                /* 3.3.4 and 3.3.5 */
+                do_peek = 1;
+            } else if (vendrel < 3900) {
+                /* Other 3.3.x versions */
+                do_peek = 1;
+            } else if (vendrel < 40000000) {
+                /* 4.0.x versions */
+                do_peek = 1;
+            } else {
+                /* Newer than 4.0 */
+                do_peek = 0;
+            }
+        }
 
-	if (do_peek) {
-	    peek = (struct XIMPeek *) dispPtr->inputMethod;
-	    if (peek->ic_chain != NULL)
-	        panic("input contexts not freed before XCloseIM");
-	}
+        if (do_peek) {
+            peek = (struct XIMPeek *)dispPtr->inputMethod;
+            if (peek->ic_chain != NULL)
+                panic("input contexts not freed before XCloseIM");
+        }
 #endif
-	XCloseIM(dispPtr->inputMethod);
+        XCloseIM(dispPtr->inputMethod);
     }
 #endif
 
     if (dispPtr->display != 0) {
-	Tcl_DeleteFileHandler(ConnectionNumber(dispPtr->display));
-	(void) XSync(dispPtr->display, False);
-	(void) XCloseDisplay(dispPtr->display);
+        Tcl_DeleteFileHandler(ConnectionNumber(dispPtr->display));
+        (void)XSync(dispPtr->display, False);
+        (void)XCloseDisplay(dispPtr->display);
     }
 }
 
@@ -256,30 +247,27 @@ TkpCloseDisplay(TkDisplay * dispPtr)
  *----------------------------------------------------------------------
  */
 
-static void
-DisplaySetupProc(ClientData clientData, int flags)
+static void DisplaySetupProc(ClientData clientData, int flags)
 {
     TkDisplay *dispPtr;
     static Tcl_Time blockTime = { 0, 0 };
 
     if (!(flags & TCL_WINDOW_EVENTS)) {
-	return;
+        return;
     }
 
-    for (dispPtr = TkGetDisplayList(); dispPtr != NULL;
-	 dispPtr = dispPtr->nextPtr) {
-
-	/*
+    for (dispPtr = TkGetDisplayList(); dispPtr != NULL; dispPtr = dispPtr->nextPtr) {
+        /*
 	 * Flush the display. If data is pending on the X queue, set
 	 * the block time to zero.  This ensures that we won't block
 	 * in the notifier if there is data in the X queue, but not on
 	 * the server socket.
 	 */
 
-	XFlush(dispPtr->display);
-	if (QLength(dispPtr->display) > 0) {
-	    Tcl_SetMaxBlockTime(&blockTime);
-	}
+        XFlush(dispPtr->display);
+        if (QLength(dispPtr->display) > 0) {
+            Tcl_SetMaxBlockTime(&blockTime);
+        }
     }
 }
 
@@ -299,9 +287,7 @@ DisplaySetupProc(ClientData clientData, int flags)
  *----------------------------------------------------------------------
  */
 
-static void
-TransferXEventsToTcl(
-    Display *display)
+static void TransferXEventsToTcl(Display *display)
 {
     XEvent event;
 
@@ -313,13 +299,13 @@ TransferXEventsToTcl(
      */
 
     while (QLength(display) > 0) {
-	XNextEvent(display, &event);
-	if (event.type != KeyPress && event.type != KeyRelease) {
-	    if (XFilterEvent(&event, None)) {
-		continue;
-	    }
-	}
-	Tk_QueueWindowEvent(&event, TCL_QUEUE_TAIL);
+        XNextEvent(display, &event);
+        if (event.type != KeyPress && event.type != KeyRelease) {
+            if (XFilterEvent(&event, None)) {
+                continue;
+            }
+        }
+        Tk_QueueWindowEvent(&event, TCL_QUEUE_TAIL);
     }
 }
 
@@ -340,19 +326,17 @@ TransferXEventsToTcl(
  *----------------------------------------------------------------------
  */
 
-static void
-DisplayCheckProc(ClientData clientData, int flags)
+static void DisplayCheckProc(ClientData clientData, int flags)
 {
     TkDisplay *dispPtr;
 
     if (!(flags & TCL_WINDOW_EVENTS)) {
-	return;
+        return;
     }
 
-    for (dispPtr = TkGetDisplayList(); dispPtr != NULL;
-	 dispPtr = dispPtr->nextPtr) {
-	XFlush(dispPtr->display);
-	TransferXEventsToTcl(dispPtr->display);
+    for (dispPtr = TkGetDisplayList(); dispPtr != NULL; dispPtr = dispPtr->nextPtr) {
+        XFlush(dispPtr->display);
+        TransferXEventsToTcl(dispPtr->display);
     }
 }
 
@@ -373,18 +357,16 @@ DisplayCheckProc(ClientData clientData, int flags)
  *----------------------------------------------------------------------
  */
 
-static void
-DisplayFileProc(ClientData clientData, int flags)
+static void DisplayFileProc(ClientData clientData, int flags)
 {
-    TkDisplay *dispPtr = (TkDisplay *) clientData;
+    TkDisplay *dispPtr = (TkDisplay *)clientData;
     Display *display = dispPtr->display;
     int numFound;
 
     XFlush(display);
     numFound = XEventsQueued(display, QueuedAfterReading);
     if (numFound == 0) {
-
-	/*
+        /*
 	 * Things are very tricky if there aren't any events readable
 	 * at this point (after all, there was supposedly data
 	 * available on the connection).  A couple of things could
@@ -407,12 +389,12 @@ DisplayFileProc(ClientData clientData, int flags)
 	 * message.
 	 */
 
-	void (*oldHandler)();
+        void (*oldHandler)();
 
-	oldHandler = (void (*)()) signal(SIGPIPE, SIG_IGN);
-	XNoOp(display);
-	XFlush(display);
-	(void) signal(SIGPIPE, oldHandler);
+        oldHandler = (void (*)())signal(SIGPIPE, SIG_IGN);
+        XNoOp(display);
+        XFlush(display);
+        (void)signal(SIGPIPE, oldHandler);
     }
 
     TransferXEventsToTcl(display);
@@ -440,8 +422,7 @@ DisplayFileProc(ClientData clientData, int flags)
  *----------------------------------------------------------------------
  */
 
-int
-TkUnixDoOneXEvent(Tcl_Time * timePtr)
+int TkUnixDoOneXEvent(Tcl_Time *timePtr)
 {
     TkDisplay *dispPtr;
     static fd_mask readMask[MASK_SIZE];
@@ -455,7 +436,7 @@ TkUnixDoOneXEvent(Tcl_Time * timePtr)
      */
 
     if (Tcl_ServiceEvent(TCL_WINDOW_EVENTS)) {
-	return 1;
+        return 1;
     }
 
     /*
@@ -465,22 +446,22 @@ TkUnixDoOneXEvent(Tcl_Time * timePtr)
      */
 
     if (timePtr) {
-	Tcl_GetTime(&now);
-	blockTime.tv_sec = timePtr->sec;
-	blockTime.tv_usec = timePtr->usec - now.usec;
-	if (blockTime.tv_usec < 0) {
-	    now.sec += 1;
-	    blockTime.tv_usec += 1000000;
-	}
-	if (blockTime.tv_sec < now.sec) {
-	    blockTime.tv_sec = 0;
-	    blockTime.tv_usec = 0;
-	} else {
-	    blockTime.tv_sec -= now.sec;
-	}
-	timeoutPtr = &blockTime;
+        Tcl_GetTime(&now);
+        blockTime.tv_sec = timePtr->sec;
+        blockTime.tv_usec = timePtr->usec - now.usec;
+        if (blockTime.tv_usec < 0) {
+            now.sec += 1;
+            blockTime.tv_usec += 1000000;
+        }
+        if (blockTime.tv_sec < now.sec) {
+            blockTime.tv_sec = 0;
+            blockTime.tv_usec = 0;
+        } else {
+            blockTime.tv_sec -= now.sec;
+        }
+        timeoutPtr = &blockTime;
     } else {
-	timeoutPtr = NULL;
+        timeoutPtr = NULL;
     }
 
     /*
@@ -488,49 +469,46 @@ TkUnixDoOneXEvent(Tcl_Time * timePtr)
      * data pending, then we want to poll instead of blocking.
      */
 
-    memset((VOID *) readMask, 0, MASK_SIZE*sizeof(fd_mask));
-    for (dispPtr = TkGetDisplayList(); dispPtr != NULL;
-	 dispPtr = dispPtr->nextPtr) {
-	XFlush(dispPtr->display);
-	if (QLength(dispPtr->display) > 0) {
-	    blockTime.tv_sec = 0;
-	    blockTime.tv_usec = 0;
-	}
-	fd = ConnectionNumber(dispPtr->display);
-	index = fd/(NBBY*sizeof(fd_mask));
-	bit = ((fd_mask)1) << (fd%(NBBY*sizeof(fd_mask)));
-	readMask[index] |= bit;
-	if (numFdBits <= fd) {
-	    numFdBits = fd+1;
-	}
+    memset((VOID *)readMask, 0, MASK_SIZE * sizeof(fd_mask));
+    for (dispPtr = TkGetDisplayList(); dispPtr != NULL; dispPtr = dispPtr->nextPtr) {
+        XFlush(dispPtr->display);
+        if (QLength(dispPtr->display) > 0) {
+            blockTime.tv_sec = 0;
+            blockTime.tv_usec = 0;
+        }
+        fd = ConnectionNumber(dispPtr->display);
+        index = fd / (NBBY * sizeof(fd_mask));
+        bit = ((fd_mask)1) << (fd % (NBBY * sizeof(fd_mask)));
+        readMask[index] |= bit;
+        if (numFdBits <= fd) {
+            numFdBits = fd + 1;
+        }
     }
 
-    numFound = select(numFdBits, (SELECT_MASK *) &readMask[0], NULL, NULL,
-	    timeoutPtr);
+    numFound = select(numFdBits, (SELECT_MASK *)&readMask[0], NULL, NULL, timeoutPtr);
     if (numFound <= 0) {
-	/*
+        /*
 	 * Some systems don't clear the masks after an error, so
 	 * we have to do it here.
 	 */
 
-	memset((VOID *) readMask, 0, MASK_SIZE*sizeof(fd_mask));
+        memset((VOID *)readMask, 0, MASK_SIZE * sizeof(fd_mask));
     }
 
     /*
      * Process any new events on the display connections.
      */
 
-    for (dispPtr = TkGetDisplayList(); dispPtr != NULL;
-	 dispPtr = dispPtr->nextPtr) {
-	fd = ConnectionNumber(dispPtr->display);
-	index = fd/(NBBY*sizeof(fd_mask));
-	bit = ((fd_mask)1) << (fd%(NBBY*sizeof(fd_mask)));
-	if ((readMask[index] & bit) || (QLength(dispPtr->display) > 0)) {
-	    DisplayFileProc((ClientData)dispPtr, TCL_READABLE);
-	}
+    for (dispPtr = TkGetDisplayList(); dispPtr != NULL; dispPtr = dispPtr->nextPtr) {
+        fd = ConnectionNumber(dispPtr->display);
+        index = fd / (NBBY * sizeof(fd_mask));
+        bit = ((fd_mask)1) << (fd % (NBBY * sizeof(fd_mask)));
+        if ((readMask[index] & bit) || (QLength(dispPtr->display) > 0)) {
+            DisplayFileProc((ClientData)dispPtr, TCL_READABLE);
+        }
     }
     if (Tcl_ServiceEvent(TCL_WINDOW_EVENTS)) {
-	return 1;
+        return 1;
     }
 
     /*
@@ -538,11 +516,10 @@ TkUnixDoOneXEvent(Tcl_Time * timePtr)
      */
 
     if (timePtr) {
-	Tcl_GetTime(&now);
-	if ((now.sec > timePtr->sec) || ((now.sec == timePtr->sec)
-		&& (now.usec > timePtr->usec))) {
-	    return 0;
-	}
+        Tcl_GetTime(&now);
+        if ((now.sec > timePtr->sec) || ((now.sec == timePtr->sec) && (now.usec > timePtr->usec))) {
+            return 0;
+        }
     }
 
     /*
@@ -571,8 +548,7 @@ TkUnixDoOneXEvent(Tcl_Time * timePtr)
  *----------------------------------------------------------------------
  */
 
-void
-TkpSync(Display * display)
+void TkpSync(Display *display)
 {
     XSync(display, False);
 
@@ -602,24 +578,23 @@ TkpSync(Display * display)
  *--------------------------------------------------------------
  */
 
-static void
-OpenIM(TkDisplay * dispPtr)
+static void OpenIM(TkDisplay *dispPtr)
 {
     unsigned short i;
     XIMStyles *stylePtr;
 
     if (XSetLocaleModifiers("") == NULL) {
-	goto error;
+        goto error;
     }
 
     dispPtr->inputMethod = XOpenIM(dispPtr->display, NULL, NULL, NULL);
     if (dispPtr->inputMethod == NULL) {
-	return;
+        return;
     }
 
-    if ((XGetIMValues(dispPtr->inputMethod, XNQueryInputStyle, &stylePtr,
-	    NULL) != NULL) || (stylePtr == NULL)) {
-	goto error;
+    if ((XGetIMValues(dispPtr->inputMethod, XNQueryInputStyle, &stylePtr, NULL) != NULL) ||
+        (stylePtr == NULL)) {
+        goto error;
     }
 #if TK_XIM_SPOT
     /*
@@ -627,33 +602,30 @@ OpenIM(TkDisplay * dispPtr)
      * mode is supported.  If not we will fall-through to the check below.
      */
     for (i = 0; i < stylePtr->count_styles; i++) {
-	if (stylePtr->supported_styles[i]
-		== (XIMPreeditPosition | XIMStatusNothing)) {
-	    dispPtr->flags |= TK_DISPLAY_XIM_SPOT;
-	    XFree(stylePtr);
-	    return;
-	}
+        if (stylePtr->supported_styles[i] == (XIMPreeditPosition | XIMStatusNothing)) {
+            dispPtr->flags |= TK_DISPLAY_XIM_SPOT;
+            XFree(stylePtr);
+            return;
+        }
     }
 #endif
     for (i = 0; i < stylePtr->count_styles; i++) {
-	if (stylePtr->supported_styles[i]
-		== (XIMPreeditNothing | XIMStatusNothing)) {
-	    XFree(stylePtr);
-	    return;
-	}
+        if (stylePtr->supported_styles[i] == (XIMPreeditNothing | XIMStatusNothing)) {
+            XFree(stylePtr);
+            return;
+        }
     }
     XFree(stylePtr);
 
-    error:
+error:
 
     if (dispPtr->inputMethod) {
-	/*
+        /*
 	 * This call should not suffer from any core dumping problems
 	 * since we have not allocated any input contexts.
 	 */
-	XCloseIM(dispPtr->inputMethod);
-	dispPtr->inputMethod = NULL;
+        XCloseIM(dispPtr->inputMethod);
+        dispPtr->inputMethod = NULL;
     }
 }
 #endif /* TK_USE_INPUT_METHODS */
-

@@ -23,45 +23,33 @@
  */
 #define MAX_KEYCODE 145 /* VK_SCROLL is the last entry in our table below */
 static KeySym keymap[] = {
-    NoSymbol, NoSymbol, NoSymbol, XK_Cancel, NoSymbol,
-	NoSymbol, NoSymbol, NoSymbol, XK_BackSpace, XK_Tab,
-	NoSymbol, NoSymbol, XK_Clear, XK_Return, NoSymbol,
-	NoSymbol, XK_Shift_L, XK_Control_L, XK_Alt_L, XK_Pause,
-	XK_Caps_Lock, NoSymbol, NoSymbol, NoSymbol, NoSymbol,
-	NoSymbol, NoSymbol, XK_Escape, NoSymbol, NoSymbol,
-	NoSymbol, NoSymbol, XK_space, XK_Prior, XK_Next,
-	XK_End, XK_Home, XK_Left, XK_Up, XK_Right,
-	XK_Down, XK_Select, XK_Print, XK_Execute, NoSymbol,
-	XK_Insert, XK_Delete, XK_Help, NoSymbol, NoSymbol,
-	NoSymbol, NoSymbol, NoSymbol, NoSymbol, NoSymbol,
-	NoSymbol, NoSymbol, NoSymbol, NoSymbol, NoSymbol,
-	NoSymbol, NoSymbol, NoSymbol, NoSymbol, NoSymbol,
-	NoSymbol, NoSymbol, NoSymbol, NoSymbol, NoSymbol,
-	NoSymbol, NoSymbol, NoSymbol, NoSymbol, NoSymbol,
-	NoSymbol, NoSymbol, NoSymbol, NoSymbol, NoSymbol,
-	NoSymbol, NoSymbol, NoSymbol, NoSymbol, NoSymbol,
-	NoSymbol, NoSymbol, NoSymbol, NoSymbol, NoSymbol,
-	NoSymbol, XK_Win_L, XK_Win_R, XK_App, NoSymbol,
-	NoSymbol, NoSymbol, NoSymbol, NoSymbol, NoSymbol,
-	NoSymbol, NoSymbol, NoSymbol, NoSymbol, NoSymbol,
-	NoSymbol, NoSymbol, NoSymbol, NoSymbol, NoSymbol,
-	NoSymbol, NoSymbol, XK_F1, XK_F2, XK_F3,
-	XK_F4, XK_F5, XK_F6, XK_F7, XK_F8,
-	XK_F9, XK_F10, XK_F11, XK_F12, XK_F13,
-	XK_F14, XK_F15, XK_F16, XK_F17, XK_F18,
-	XK_F19,	XK_F20, XK_F21, XK_F22, XK_F23,
-	XK_F24,	NoSymbol, NoSymbol, NoSymbol, NoSymbol,
-	NoSymbol, NoSymbol, NoSymbol, NoSymbol, XK_Num_Lock,
-	XK_Scroll_Lock
+    NoSymbol,     NoSymbol,      NoSymbol, XK_Cancel,  NoSymbol,     NoSymbol,  NoSymbol,  NoSymbol,
+    XK_BackSpace, XK_Tab,        NoSymbol, NoSymbol,   XK_Clear,     XK_Return, NoSymbol,  NoSymbol,
+    XK_Shift_L,   XK_Control_L,  XK_Alt_L, XK_Pause,   XK_Caps_Lock, NoSymbol,  NoSymbol,  NoSymbol,
+    NoSymbol,     NoSymbol,      NoSymbol, XK_Escape,  NoSymbol,     NoSymbol,  NoSymbol,  NoSymbol,
+    XK_space,     XK_Prior,      XK_Next,  XK_End,     XK_Home,      XK_Left,   XK_Up,     XK_Right,
+    XK_Down,      XK_Select,     XK_Print, XK_Execute, NoSymbol,     XK_Insert, XK_Delete, XK_Help,
+    NoSymbol,     NoSymbol,      NoSymbol, NoSymbol,   NoSymbol,     NoSymbol,  NoSymbol,  NoSymbol,
+    NoSymbol,     NoSymbol,      NoSymbol, NoSymbol,   NoSymbol,     NoSymbol,  NoSymbol,  NoSymbol,
+    NoSymbol,     NoSymbol,      NoSymbol, NoSymbol,   NoSymbol,     NoSymbol,  NoSymbol,  NoSymbol,
+    NoSymbol,     NoSymbol,      NoSymbol, NoSymbol,   NoSymbol,     NoSymbol,  NoSymbol,  NoSymbol,
+    NoSymbol,     NoSymbol,      NoSymbol, NoSymbol,   NoSymbol,     NoSymbol,  NoSymbol,  NoSymbol,
+    NoSymbol,     NoSymbol,      NoSymbol, XK_Win_L,   XK_Win_R,     XK_App,    NoSymbol,  NoSymbol,
+    NoSymbol,     NoSymbol,      NoSymbol, NoSymbol,   NoSymbol,     NoSymbol,  NoSymbol,  NoSymbol,
+    NoSymbol,     NoSymbol,      NoSymbol, NoSymbol,   NoSymbol,     NoSymbol,  NoSymbol,  NoSymbol,
+    XK_F1,        XK_F2,         XK_F3,    XK_F4,      XK_F5,        XK_F6,     XK_F7,     XK_F8,
+    XK_F9,        XK_F10,        XK_F11,   XK_F12,     XK_F13,       XK_F14,    XK_F15,    XK_F16,
+    XK_F17,       XK_F18,        XK_F19,   XK_F20,     XK_F21,       XK_F22,    XK_F23,    XK_F24,
+    NoSymbol,     NoSymbol,      NoSymbol, NoSymbol,   NoSymbol,     NoSymbol,  NoSymbol,  NoSymbol,
+    XK_Num_Lock,  XK_Scroll_Lock
 };
 
 /*
  * Prototypes for local procedures defined in this file:
  */
 
-static KeySym		KeycodeToKeysym _ANSI_ARGS_((unsigned int keycode,
-			    int state, int noascii));
-
+static KeySym KeycodeToKeysym _ANSI_ARGS_((unsigned int keycode, int state, int noascii));
+
 /*
  *----------------------------------------------------------------------
  *
@@ -78,17 +66,16 @@ static KeySym		KeycodeToKeysym _ANSI_ARGS_((unsigned int keycode,
  *----------------------------------------------------------------------
  */
 
-char *
-TkpGetString(TkWindow * winPtr, XEvent * eventPtr, Tcl_DString * dsPtr)
+char *TkpGetString(TkWindow *winPtr, XEvent *eventPtr, Tcl_DString *dsPtr)
 {
     KeySym keysym;
-    XKeyEvent* keyEv = &eventPtr->xkey;
+    XKeyEvent *keyEv = &eventPtr->xkey;
 
     Tcl_DStringInit(dsPtr);
     if (eventPtr->xkey.send_event == -1) {
         if (eventPtr->xkey.nbytes > 0) {
-	    Tcl_ExternalToUtfDString(TkWinGetKeyInputEncoding(),
-                    eventPtr->xkey.trans_chars, eventPtr->xkey.nbytes, dsPtr);
+            Tcl_ExternalToUtfDString(TkWinGetKeyInputEncoding(), eventPtr->xkey.trans_chars,
+                                     eventPtr->xkey.nbytes, dsPtr);
         }
     } else if (eventPtr->xkey.send_event == -2) {
         /*
@@ -104,28 +91,26 @@ TkpGetString(TkWindow * winPtr, XEvent * eventPtr, Tcl_DString * dsPtr)
         unichar <<= 8;
         unichar |= (eventPtr->xkey.trans_chars[0] & 0xff);
 
-        len = Tcl_UniCharToUtf((Tcl_UniChar) unichar, buf);
+        len = Tcl_UniCharToUtf((Tcl_UniChar)unichar, buf);
 
         Tcl_DStringAppend(dsPtr, buf, len);
-    } else  {
-	/*
+    } else {
+        /*
 	 * This is an event generated from generic code.  It has no
 	 * nchars or trans_chars members. 
 	 */
 
-	keysym = KeycodeToKeysym(eventPtr->xkey.keycode,
-		eventPtr->xkey.state, 0);
-	if (((keysym != NoSymbol) && (keysym > 0) && (keysym < 256)) 
-		|| (keysym == XK_Return)
-		|| (keysym == XK_Tab)) {
-	    char buf[TCL_UTF_MAX];
-	    int len = Tcl_UniCharToUtf((Tcl_UniChar) (keysym & 255), buf);
-	    Tcl_DStringAppend(dsPtr, buf, len);
-	}
+        keysym = KeycodeToKeysym(eventPtr->xkey.keycode, eventPtr->xkey.state, 0);
+        if (((keysym != NoSymbol) && (keysym > 0) && (keysym < 256)) || (keysym == XK_Return) ||
+            (keysym == XK_Tab)) {
+            char buf[TCL_UTF_MAX];
+            int len = Tcl_UniCharToUtf((Tcl_UniChar)(keysym & 255), buf);
+            Tcl_DStringAppend(dsPtr, buf, len);
+        }
     }
     return Tcl_DStringValue(dsPtr);
 }
-
+
 /*
  *----------------------------------------------------------------------
  *
@@ -143,18 +128,15 @@ TkpGetString(TkWindow * winPtr, XEvent * eventPtr, Tcl_DString * dsPtr)
  *----------------------------------------------------------------------
  */
 
-KeySym
-XKeycodeToKeysym(Display* display, unsigned int keycode, int index)
+KeySym XKeycodeToKeysym(Display *display, unsigned int keycode, int index)
 {
     int state = 0;
 
     if (index & 0x01) {
-	state |= ShiftMask;
+        state |= ShiftMask;
     }
     return KeycodeToKeysym(keycode, state, 0);
 }
-
-
 
 /*
  *----------------------------------------------------------------------
@@ -174,8 +156,7 @@ XKeycodeToKeysym(Display* display, unsigned int keycode, int index)
  *----------------------------------------------------------------------
  */
 
-static KeySym
-KeycodeToKeysym(unsigned int keycode, int state, int noascii)
+static KeySym KeycodeToKeysym(unsigned int keycode, int state, int noascii)
 {
     BYTE keys[256];
     int result, deadkey, shift;
@@ -188,8 +169,7 @@ KeycodeToKeysym(unsigned int keycode, int state, int noascii)
      * on the keyboard, and we don't want to mess that up.
      */
 
-    if (noascii || keycode == VK_CAPITAL || keycode == VK_SCROLL ||
-	    keycode == VK_NUMLOCK)
+    if (noascii || keycode == VK_CAPITAL || keycode == VK_SCROLL || keycode == VK_NUMLOCK)
         goto skipToAscii;
 
     /*
@@ -207,9 +187,9 @@ KeycodeToKeysym(unsigned int keycode, int state, int noascii)
     if (state & ShiftMask)
         keys[VK_SHIFT] = 0x80;
     if (state & ControlMask)
-	keys[VK_CONTROL] = 0x80;
+        keys[VK_CONTROL] = 0x80;
     if (state & Mod2Mask)
-	keys[VK_MENU] = 0x80;
+        keys[VK_MENU] = 0x80;
 
     /* 
      * Make sure all lock button info is correct so we don't mess up the
@@ -217,13 +197,13 @@ KeycodeToKeysym(unsigned int keycode, int state, int noascii)
      */
 
     if (state & LockMask)
-	keys[VK_CAPITAL] = 1;
+        keys[VK_CAPITAL] = 1;
     if (state & Mod3Mask)
-	keys[VK_SCROLL] = 1;
+        keys[VK_SCROLL] = 1;
     if (state & Mod1Mask)
-	keys[VK_NUMLOCK] = 1;
+        keys[VK_NUMLOCK] = 1;
 
-    result = ToAscii(keycode, scancode, keys, (LPWORD) buf, 0);
+    result = ToAscii(keycode, scancode, keys, (LPWORD)buf, 0);
 
     if (result < 0) {
         /*
@@ -235,7 +215,7 @@ KeycodeToKeysym(unsigned int keycode, int state, int noascii)
          * key. Calling ToAscii() again does not affect anything.
          */
 
-        ToAscii(keycode, scancode, keys, (LPWORD) buf, 0);
+        ToAscii(keycode, scancode, keys, (LPWORD)buf, 0);
         return XK_Multi_key;
     }
     if (result == 2) {
@@ -265,7 +245,7 @@ KeycodeToKeysym(unsigned int keycode, int state, int noascii)
             keys[VK_CONTROL] = 0x80;
         if (shift & 4)
             keys[VK_MENU] = 0x80;
-        ToAscii(deadkey, scancode, keys, (LPWORD) buf, 0);
+        ToAscii(deadkey, scancode, keys, (LPWORD)buf, 0);
         return XK_Multi_key;
     }
 
@@ -295,19 +275,19 @@ KeycodeToKeysym(unsigned int keycode, int state, int noascii)
      */
 
     if (result == 1 && UCHAR(buf[0]) >= 0x20 && UCHAR(buf[0]) != 0x7F) {
-	return (KeySym) UCHAR(buf[0]);
+        return (KeySym)UCHAR(buf[0]);
     }
 
     /*
      * Keycode is a non-alphanumeric key, so we have to do the lookup.
      */
 
-    skipToAscii:
+skipToAscii:
     if (keycode < 0 || keycode > MAX_KEYCODE) {
-	return NoSymbol;
+        return NoSymbol;
     }
     switch (keycode) {
-	/*
+    /*
 	 * Windows only gives us an undifferentiated VK_CONTROL
 	 * code (for example) when either Control key is pressed.
 	 * To distinguish between left and right, we have to query the
@@ -318,28 +298,27 @@ KeycodeToKeysym(unsigned int keycode, int state, int noascii)
 	 * keycode.  Otherwise, we fall through and rely on the
 	 * keymap table to hold the correct keysym value.
 	 */
-	case VK_CONTROL: {
-	    if (GetKeyState(VK_RCONTROL) & 0x80) {
-		return XK_Control_R;
-	    }
-	    break;
-	}
-	case VK_SHIFT: {
-	    if (GetKeyState(VK_RSHIFT) & 0x80) {
-		return XK_Shift_R;
-	    }
-	    break;
-	}
-	case VK_MENU: {
-	    if (GetKeyState(VK_RMENU) & 0x80) {
-		return XK_Alt_R;
-	    }
-	    break;
-	}
+    case VK_CONTROL: {
+        if (GetKeyState(VK_RCONTROL) & 0x80) {
+            return XK_Control_R;
+        }
+        break;
+    }
+    case VK_SHIFT: {
+        if (GetKeyState(VK_RSHIFT) & 0x80) {
+            return XK_Shift_R;
+        }
+        break;
+    }
+    case VK_MENU: {
+        if (GetKeyState(VK_RMENU) & 0x80) {
+            return XK_Alt_R;
+        }
+        break;
+    }
     }
     return keymap[keycode];
 }
-
 
 /*
  *----------------------------------------------------------------------
@@ -361,8 +340,7 @@ KeycodeToKeysym(unsigned int keycode, int state, int noascii)
  *----------------------------------------------------------------------
  */
 
-KeySym
-TkpGetKeySym(TkDisplay * dispPtr, XEvent * eventPtr)
+KeySym TkpGetKeySym(TkDisplay *dispPtr, XEvent *eventPtr)
 {
     KeySym sym;
     int state = eventPtr->xkey.state;
@@ -372,7 +350,7 @@ TkpGetKeySym(TkDisplay * dispPtr, XEvent * eventPtr)
      */
 
     if (dispPtr->bindInfoStale) {
-	TkpInitKeymapInfo(dispPtr);
+        TkpInitKeymapInfo(dispPtr);
     }
 
     sym = KeycodeToKeysym(eventPtr->xkey.keycode, state, 0);
@@ -383,16 +361,16 @@ TkpGetKeySym(TkDisplay * dispPtr, XEvent * eventPtr)
      */
 
     if ((sym == NoSymbol) && ((state & ControlMask) || (state & Mod2Mask))) {
-        state &=  ~(ControlMask | Mod2Mask);
+        state &= ~(ControlMask | Mod2Mask);
         sym = KeycodeToKeysym(eventPtr->xkey.keycode, state, 0);
     }
     if ((sym == NoSymbol) && (state & ShiftMask)) {
-        state &=  ~ShiftMask;
+        state &= ~ShiftMask;
         sym = KeycodeToKeysym(eventPtr->xkey.keycode, state, 0);
     }
     return sym;
 }
-
+
 /*
  *--------------------------------------------------------------
  *
@@ -412,8 +390,7 @@ TkpGetKeySym(TkDisplay * dispPtr, XEvent * eventPtr)
  *--------------------------------------------------------------
  */
 
-void
-TkpInitKeymapInfo(TkDisplay * dispPtr)
+void TkpInitKeymapInfo(TkDisplay *dispPtr)
 {
     XModifierKeymap *modMapPtr;
     KeyCode *codePtr;
@@ -431,20 +408,20 @@ TkpInitKeymapInfo(TkDisplay * dispPtr)
      */
 
     dispPtr->lockUsage = LU_IGNORE;
-    codePtr = modMapPtr->modifiermap + modMapPtr->max_keypermod*LockMapIndex;
+    codePtr = modMapPtr->modifiermap + modMapPtr->max_keypermod * LockMapIndex;
     for (count = modMapPtr->max_keypermod; count > 0; count--, codePtr++) {
-	if (*codePtr == 0) {
-	    continue;
-	}
-	keysym = KeycodeToKeysym(*codePtr, 0, 1);
-	if (keysym == XK_Shift_Lock) {
-	    dispPtr->lockUsage = LU_SHIFT;
-	    break;
-	}
-	if (keysym == XK_Caps_Lock) {
-	    dispPtr->lockUsage = LU_CAPS;
-	    break;
-	}
+        if (*codePtr == 0) {
+            continue;
+        }
+        keysym = KeycodeToKeysym(*codePtr, 0, 1);
+        if (keysym == XK_Shift_Lock) {
+            dispPtr->lockUsage = LU_SHIFT;
+            break;
+        }
+        if (keysym == XK_Caps_Lock) {
+            dispPtr->lockUsage = LU_CAPS;
+            break;
+        }
     }
 
     /*
@@ -457,21 +434,21 @@ TkpInitKeymapInfo(TkDisplay * dispPtr)
     dispPtr->metaModMask = 0;
     dispPtr->altModMask = 0;
     codePtr = modMapPtr->modifiermap;
-    max = 8*modMapPtr->max_keypermod;
+    max = 8 * modMapPtr->max_keypermod;
     for (i = 0; i < max; i++, codePtr++) {
-	if (*codePtr == 0) {
-	    continue;
-	}
-	keysym = KeycodeToKeysym(*codePtr, 0, 1);
-	if (keysym == XK_Mode_switch) {
-	    dispPtr->modeModMask |= ShiftMask << (i/modMapPtr->max_keypermod);
-	}
-	if ((keysym == XK_Meta_L) || (keysym == XK_Meta_R)) {
-	    dispPtr->metaModMask |= ShiftMask << (i/modMapPtr->max_keypermod);
-	}
-	if ((keysym == XK_Alt_L) || (keysym == XK_Alt_R)) {
-	    dispPtr->altModMask |= ShiftMask << (i/modMapPtr->max_keypermod);
-	}
+        if (*codePtr == 0) {
+            continue;
+        }
+        keysym = KeycodeToKeysym(*codePtr, 0, 1);
+        if (keysym == XK_Mode_switch) {
+            dispPtr->modeModMask |= ShiftMask << (i / modMapPtr->max_keypermod);
+        }
+        if ((keysym == XK_Meta_L) || (keysym == XK_Meta_R)) {
+            dispPtr->metaModMask |= ShiftMask << (i / modMapPtr->max_keypermod);
+        }
+        if ((keysym == XK_Alt_L) || (keysym == XK_Alt_R)) {
+            dispPtr->altModMask |= ShiftMask << (i / modMapPtr->max_keypermod);
+        }
     }
 
     /*
@@ -479,48 +456,47 @@ TkpInitKeymapInfo(TkDisplay * dispPtr)
      */
 
     if (dispPtr->modKeyCodes != NULL) {
-	ckfree((char *) dispPtr->modKeyCodes);
+        ckfree((char *)dispPtr->modKeyCodes);
     }
     dispPtr->numModKeyCodes = 0;
     arraySize = KEYCODE_ARRAY_SIZE;
-    dispPtr->modKeyCodes = (KeyCode *) ckalloc((unsigned)
-	    (KEYCODE_ARRAY_SIZE * sizeof(KeyCode)));
+    dispPtr->modKeyCodes = (KeyCode *)ckalloc((unsigned)(KEYCODE_ARRAY_SIZE * sizeof(KeyCode)));
     for (i = 0, codePtr = modMapPtr->modifiermap; i < max; i++, codePtr++) {
-	if (*codePtr == 0) {
-	    continue;
-	}
+        if (*codePtr == 0) {
+            continue;
+        }
 
-	/*
+        /*
 	 * Make sure that the keycode isn't already in the array.
 	 */
 
-	for (j = 0; j < dispPtr->numModKeyCodes; j++) {
-	    if (dispPtr->modKeyCodes[j] == *codePtr) {
-		goto nextModCode;
-	    }
-	}
-	if (dispPtr->numModKeyCodes >= arraySize) {
-	    KeyCode *new;
+        for (j = 0; j < dispPtr->numModKeyCodes; j++) {
+            if (dispPtr->modKeyCodes[j] == *codePtr) {
+                goto nextModCode;
+            }
+        }
+        if (dispPtr->numModKeyCodes >= arraySize) {
+            KeyCode *new;
 
-	    /*
+            /*
 	     * Ran out of space in the array;  grow it.
 	     */
 
-	    arraySize *= 2;
-	    new = (KeyCode *) ckalloc((unsigned)
-		    (arraySize * sizeof(KeyCode)));
-	    memcpy((VOID *) new, (VOID *) dispPtr->modKeyCodes,
-		    (dispPtr->numModKeyCodes * sizeof(KeyCode)));
-	    ckfree((char *) dispPtr->modKeyCodes);
-	    dispPtr->modKeyCodes = new;
-	}
-	dispPtr->modKeyCodes[dispPtr->numModKeyCodes] = *codePtr;
-	dispPtr->numModKeyCodes++;
-	nextModCode: continue;
+            arraySize *= 2;
+            new = (KeyCode *)ckalloc((unsigned)(arraySize * sizeof(KeyCode)));
+            memcpy((VOID *)new, (VOID *)dispPtr->modKeyCodes,
+                   (dispPtr->numModKeyCodes * sizeof(KeyCode)));
+            ckfree((char *)dispPtr->modKeyCodes);
+            dispPtr->modKeyCodes = new;
+        }
+        dispPtr->modKeyCodes[dispPtr->numModKeyCodes] = *codePtr;
+        dispPtr->numModKeyCodes++;
+    nextModCode:
+        continue;
     }
     XFreeModifiermap(modMapPtr);
 }
-
+
 /*
  * When mapping from a keysym to a keycode, need
  * information about the modifier state that should be used
@@ -529,13 +505,12 @@ TkpInitKeymapInfo(TkDisplay * dispPtr)
  * keysym.
  */
 
-void
-TkpSetKeycodeAndState(Tk_Window tkwin, KeySym keySym, XEvent * eventPtr)
+void TkpSetKeycodeAndState(Tk_Window tkwin, KeySym keySym, XEvent *eventPtr)
 {
     int i;
     SHORT result;
     int shift;
-    
+
     eventPtr->xkey.keycode = 0;
     if (keySym == NoSymbol) {
         return;
@@ -548,14 +523,14 @@ TkpSetKeycodeAndState(Tk_Window tkwin, KeySym keySym, XEvent * eventPtr)
      * problems below, but this works.
      */
     for (i = 0; i <= MAX_KEYCODE; i++) {
-	if (keymap[i] == keySym) {
+        if (keymap[i] == keySym) {
             eventPtr->xkey.keycode = i;
             return;
-	}
+        }
     }
     if (keySym >= 0x20) {
-	result = VkKeyScan((char) keySym);
-	if (result != -1) {
+        result = VkKeyScan((char)keySym);
+        if (result != -1) {
             shift = result >> 8;
             if (shift & 1)
                 eventPtr->xkey.state |= ShiftMask;
@@ -563,11 +538,11 @@ TkpSetKeycodeAndState(Tk_Window tkwin, KeySym keySym, XEvent * eventPtr)
                 eventPtr->xkey.state |= ControlMask;
             if (shift & 4)
                 eventPtr->xkey.state |= Mod2Mask;
-            eventPtr->xkey.keycode = (KeyCode) (result & 0xff);
-	}
+            eventPtr->xkey.keycode = (KeyCode)(result & 0xff);
+        }
     }
 }
-
+
 /*
  *----------------------------------------------------------------------
  *
@@ -584,8 +559,7 @@ TkpSetKeycodeAndState(Tk_Window tkwin, KeySym keySym, XEvent * eventPtr)
  *----------------------------------------------------------------------
  */
 
-KeyCode
-XKeysymToKeycode(Display* display, KeySym keysym)
+KeyCode XKeysymToKeycode(Display *display, KeySym keysym)
 {
     int i;
     SHORT result;
@@ -597,23 +571,23 @@ XKeysymToKeycode(Display* display, KeySym keysym)
      * problems below, but this works.
      */
     if (keysym == NoSymbol) {
-	return 0;
+        return 0;
     }
     for (i = 0; i <= MAX_KEYCODE; i++) {
-	if (keymap[i] == keysym) {
-	    return ((KeyCode) i);
-	}
+        if (keymap[i] == keysym) {
+            return ((KeyCode)i);
+        }
     }
     if (keysym >= 0x20) {
-	result = VkKeyScan((char) keysym);
-	if (result != -1) {
-	    return (KeyCode) (result & 0xff);
-	}
+        result = VkKeyScan((char)keysym);
+        if (result != -1) {
+            return (KeyCode)(result & 0xff);
+        }
     }
 
     return 0;
 }
-
+
 /*
  *----------------------------------------------------------------------
  *
@@ -630,13 +604,12 @@ XKeysymToKeycode(Display* display, KeySym keysym)
  *----------------------------------------------------------------------
  */
 
-XModifierKeymap	*
-XGetModifierMapping(Display* display)
+XModifierKeymap *XGetModifierMapping(Display *display)
 {
     XModifierKeymap *map = (XModifierKeymap *)ckalloc(sizeof(XModifierKeymap));
 
     map->max_keypermod = 1;
-    map->modifiermap = (KeyCode *) ckalloc(sizeof(KeyCode)*8);
+    map->modifiermap = (KeyCode *)ckalloc(sizeof(KeyCode) * 8);
     map->modifiermap[ShiftMapIndex] = VK_SHIFT;
     map->modifiermap[LockMapIndex] = VK_CAPITAL;
     map->modifiermap[ControlMapIndex] = VK_CONTROL;
@@ -647,7 +620,7 @@ XGetModifierMapping(Display* display)
     map->modifiermap[Mod5MapIndex] = 0;
     return map;
 }
-
+
 /*
  *----------------------------------------------------------------------
  *
@@ -665,13 +638,12 @@ XGetModifierMapping(Display* display)
  *----------------------------------------------------------------------
  */
 
-void
-XFreeModifiermap(XModifierKeymap* modmap)
+void XFreeModifiermap(XModifierKeymap *modmap)
 {
-    ckfree((char *) modmap->modifiermap);
-    ckfree((char *) modmap);
+    ckfree((char *)modmap->modifiermap);
+    ckfree((char *)modmap);
 }
-
+
 /*
  *----------------------------------------------------------------------
  *
@@ -689,12 +661,11 @@ XFreeModifiermap(XModifierKeymap* modmap)
  *----------------------------------------------------------------------
  */
 
-KeySym
-XStringToKeysym(_Xconst char * string)
+KeySym XStringToKeysym(_Xconst char *string)
 {
     return NoSymbol;
 }
-
+
 /*
  *----------------------------------------------------------------------
  *
@@ -711,8 +682,7 @@ XStringToKeysym(_Xconst char * string)
  *----------------------------------------------------------------------
  */
 
-char *
-XKeysymToString(KeySym keysym)
+char *XKeysymToString(KeySym keysym)
 {
     return NULL;
 }

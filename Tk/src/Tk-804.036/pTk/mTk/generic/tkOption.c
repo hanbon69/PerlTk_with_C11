@@ -58,24 +58,24 @@
  */
 
 typedef struct Element {
-    Tk_Uid nameUid;			/* Name or class from one element of
+    Tk_Uid nameUid; /* Name or class from one element of
 					 * an option spec. */
     union {
-	struct ElArray *arrayPtr;	/* If this is an intermediate node,
+        struct ElArray *arrayPtr; /* If this is an intermediate node,
 					 * a pointer to a structure describing
 					 * the remaining elements of all
 					 * options whose prefixes are the
 					 * same up through this element. */
-	Tk_Uid valueUid;		/* For leaf nodes, this is the string
+        Tk_Uid valueUid;          /* For leaf nodes, this is the string
 					 * value of the option. */
     } child;
-    int priority;			/* Used to select among matching
+    int priority; /* Used to select among matching
 					 * options.  Includes both the
 					 * priority level and a serial #.
 					 * Greater value means higher
 					 * priority.  Irrelevant except in
 					 * leaf nodes. */
-    int flags;				/* OR-ed combination of bits.  See
+    int flags;    /* OR-ed combination of bits.  See
 					 * below for values. */
 } Element;
 
@@ -92,20 +92,20 @@ typedef struct Element {
  *			Zero means there was a dot.
  */
 
-#define TYPE_MASK		0x7
+#define TYPE_MASK 0x7
 
-#define CLASS			0x1
-#define NODE			0x2
-#define WILDCARD		0x4
+#define CLASS 0x1
+#define NODE 0x2
+#define WILDCARD 0x4
 
-#define EXACT_LEAF_NAME		0x0
-#define EXACT_LEAF_CLASS	0x1
-#define EXACT_NODE_NAME		0x2
-#define EXACT_NODE_CLASS	0x3
-#define WILDCARD_LEAF_NAME	0x4
-#define WILDCARD_LEAF_CLASS	0x5
-#define WILDCARD_NODE_NAME	0x6
-#define WILDCARD_NODE_CLASS	0x7
+#define EXACT_LEAF_NAME 0x0
+#define EXACT_LEAF_CLASS 0x1
+#define EXACT_NODE_NAME 0x2
+#define EXACT_NODE_CLASS 0x3
+#define WILDCARD_LEAF_NAME 0x4
+#define WILDCARD_LEAF_CLASS 0x5
+#define WILDCARD_NODE_NAME 0x6
+#define WILDCARD_NODE_CLASS 0x7
 
 /*
  * The following structure is used to manage a dynamic array of
@@ -115,12 +115,12 @@ typedef struct Element {
  */
 
 typedef struct ElArray {
-    int arraySize;		/* Number of elements actually
+    int arraySize;      /* Number of elements actually
 				 * allocated in the "els" array. */
-    int numUsed;		/* Number of elements currently in
+    int numUsed;        /* Number of elements currently in
 				 * use out of els. */
-    Element *nextToUse;		/* Pointer to &els[numUsed]. */
-    Element els[1];		/* Array of structures describing
+    Element *nextToUse; /* Pointer to &els[numUsed]. */
+    Element els[1];     /* Array of structures describing
 				 * children of this node.  The
 				 * array will actually contain enough
 				 * elements for all of the children
@@ -129,8 +129,7 @@ typedef struct ElArray {
 				 * the structure. */
 } ElArray;
 
-#define EL_ARRAY_SIZE(numEls) ((unsigned) (sizeof(ElArray) \
-	+ ((numEls)-1)*sizeof(Element)))
+#define EL_ARRAY_SIZE(numEls) ((unsigned)(sizeof(ElArray) + ((numEls) - 1) * sizeof(Element)))
 #define INITIAL_SIZE 5
 
 /*
@@ -177,21 +176,21 @@ typedef struct ElArray {
  */
 
 typedef struct StackLevel {
-    TkWindow *winPtr;		/* Window corresponding to this stack
+    TkWindow *winPtr;      /* Window corresponding to this stack
 				 * level. */
-    int bases[NUM_STACKS];	/* For each stack, index of first
+    int bases[NUM_STACKS]; /* For each stack, index of first
 				 * element on stack corresponding to
 				 * this level (used to restore "numUsed"
 				 * fields when popping out of a level. */
 } StackLevel;
 
 typedef struct ThreadSpecificData {
-    int initialized;            /* 0 means the ThreadSpecific Data structure
+    int initialized; /* 0 means the ThreadSpecific Data structure
 				 * for the current thread needs to be
 				 * initialized. */
     ElArray *stacks[NUM_STACKS];
     TkWindow *cachedWindow;
-                                /* Lowest-level window currently
+    /* Lowest-level window currently
 				 * loaded in stacks at present.
 				 * NULL means stacks have never
 				 * been used, or have been
@@ -202,9 +201,9 @@ typedef struct ThreadSpecificData {
      * active.  This array grows dynamically to become as large as needed.
      */
 
-    StackLevel *levels;	        /* Array describing current stack. */
-    int numLevels;	        /* Total space allocated. */
-    int curLevel;	        /* Highest level currently in use.  Note:
+    StackLevel *levels; /* Array describing current stack. */
+    int numLevels;      /* Total space allocated. */
+    int curLevel;       /* Highest level currently in use.  Note:
 				 * curLevel is never 0!  (I don't remember
 				 * why anymore...) */
     /*
@@ -216,7 +215,7 @@ typedef struct ThreadSpecificData {
      */
 
     int serial;
-    Element defaultMatch;       /* Special "no match" Element to use as
+    Element defaultMatch; /* Special "no match" Element to use as
 				 * default for searches.*/
 } ThreadSpecificData;
 static Tcl_ThreadDataKey dataKey;
@@ -225,24 +224,19 @@ static Tcl_ThreadDataKey dataKey;
  * Forward declarations for procedures defined in this file:
  */
 
-static int		AddFromString _ANSI_ARGS_((Tcl_Interp *interp,
-			    Tk_Window tkwin, char *string, int priority));
-static void		ClearOptionTree _ANSI_ARGS_((ElArray *arrayPtr));
-static ElArray *	ExtendArray _ANSI_ARGS_((ElArray *arrayPtr,
-			    Element *elPtr));
-static void		ExtendStacks _ANSI_ARGS_((ElArray *arrayPtr,
-			    int leaf));
-static int		GetDefaultOptions _ANSI_ARGS_((Tcl_Interp *interp,
-			    TkWindow *winPtr));
-static ElArray *	NewArray _ANSI_ARGS_((int numEls));
-static void		OptionThreadExitProc _ANSI_ARGS_((
-			    ClientData clientData));
-static void		OptionInit _ANSI_ARGS_((TkMainInfo *mainPtr));
-static int		ParsePriority _ANSI_ARGS_((Tcl_Interp *interp,
-			    char *string));
-static int		ReadOptionFile _ANSI_ARGS_((Tcl_Interp *interp,
-			    Tk_Window tkwin, char *fileName, int priority));
-static void		SetupStacks _ANSI_ARGS_((TkWindow *winPtr, int leaf));
+static int AddFromString _ANSI_ARGS_((Tcl_Interp * interp, Tk_Window tkwin, char *string,
+                                      int priority));
+static void ClearOptionTree _ANSI_ARGS_((ElArray * arrayPtr));
+static ElArray *ExtendArray _ANSI_ARGS_((ElArray * arrayPtr, Element *elPtr));
+static void ExtendStacks _ANSI_ARGS_((ElArray * arrayPtr, int leaf));
+static int GetDefaultOptions _ANSI_ARGS_((Tcl_Interp * interp, TkWindow *winPtr));
+static ElArray *NewArray _ANSI_ARGS_((int numEls));
+static void OptionThreadExitProc _ANSI_ARGS_((ClientData clientData));
+static void OptionInit _ANSI_ARGS_((TkMainInfo * mainPtr));
+static int ParsePriority _ANSI_ARGS_((Tcl_Interp * interp, char *string));
+static int ReadOptionFile _ANSI_ARGS_((Tcl_Interp * interp, Tk_Window tkwin, char *fileName,
+                                       int priority));
+static void SetupStacks _ANSI_ARGS_((TkWindow * winPtr, int leaf));
 
 /*
  *--------------------------------------------------------------
@@ -260,10 +254,9 @@ static void		SetupStacks _ANSI_ARGS_((TkWindow *winPtr, int leaf));
  *--------------------------------------------------------------
  */
 
-void
-Tk_AddOption(Tk_Window tkwin, CONST char * name, CONST char * value, int priority)
+void Tk_AddOption(Tk_Window tkwin, CONST char *name, CONST char *value, int priority)
 {
-    TkWindow *winPtr = ((TkWindow *) tkwin)->mainPtr->winPtr;
+    TkWindow *winPtr = ((TkWindow *)tkwin)->mainPtr->winPtr;
     register ElArray **arrayPtrPtr;
     register Element *elPtr;
     Element newEl;
@@ -271,14 +264,14 @@ Tk_AddOption(Tk_Window tkwin, CONST char * name, CONST char * value, int priorit
     CONST char *field;
     int count, firstField, length;
 #define TMP_SIZE 100
-    char tmp[TMP_SIZE+1];
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-            Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    char tmp[TMP_SIZE + 1];
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
 
     if (winPtr->mainPtr->optionRootPtr == NULL) {
-	OptionInit(winPtr->mainPtr);
+        OptionInit(winPtr->mainPtr);
     }
-    tsdPtr->cachedWindow = NULL;	/* Invalidate the cache. */
+    tsdPtr->cachedWindow = NULL; /* Invalidate the cache. */
 
     /*
      * Compute the priority for the new element, including both the
@@ -287,9 +280,9 @@ Tk_AddOption(Tk_Window tkwin, CONST char * name, CONST char * value, int priorit
      */
 
     if (priority < 0) {
-	priority = 0;
+        priority = 0;
     } else if (priority > TK_MAX_PRIO) {
-	priority = TK_MAX_PRIO;
+        priority = TK_MAX_PRIO;
     }
     newEl.priority = (priority << 24) + tsdPtr->serial;
     tsdPtr->serial++;
@@ -298,94 +291,86 @@ Tk_AddOption(Tk_Window tkwin, CONST char * name, CONST char * value, int priorit
      * Parse the option one field at a time.
      */
 
-    arrayPtrPtr = &(((TkWindow *) tkwin)->mainPtr->optionRootPtr);
+    arrayPtrPtr = &(((TkWindow *)tkwin)->mainPtr->optionRootPtr);
     p = name;
-    for (firstField = 1; ; firstField = 0) {
-
-	/*
+    for (firstField = 1;; firstField = 0) {
+        /*
 	 * Scan the next field from the name and convert it to a Tk_Uid.
 	 * Must copy the field before calling Tk_Uid, so that a terminating
 	 * NULL may be added without modifying the source string.
 	 */
 
-	if (*p == '*') {
-	    newEl.flags = WILDCARD;
-	    p++;
-	} else {
-	    newEl.flags = 0;
-	}
-	field = p;
-	while ((*p != 0) && (*p != '.') && (*p != '*')) {
-	    p++;
-	}
-	length = p - field;
-	if (length > TMP_SIZE) {
-	    length = TMP_SIZE;
-	}
-	strncpy(tmp, field, (size_t) length);
-	tmp[length] = 0;
-	newEl.nameUid = Tk_GetUid(tmp);
-	if (isupper(UCHAR(*field))) {
-	    newEl.flags |= CLASS;
-	}
+        if (*p == '*') {
+            newEl.flags = WILDCARD;
+            p++;
+        } else {
+            newEl.flags = 0;
+        }
+        field = p;
+        while ((*p != 0) && (*p != '.') && (*p != '*')) {
+            p++;
+        }
+        length = p - field;
+        if (length > TMP_SIZE) {
+            length = TMP_SIZE;
+        }
+        strncpy(tmp, field, (size_t)length);
+        tmp[length] = 0;
+        newEl.nameUid = Tk_GetUid(tmp);
+        if (isupper(UCHAR(*field))) {
+            newEl.flags |= CLASS;
+        }
 
-	if (*p != 0) {
-
-	    /*
+        if (*p != 0) {
+            /*
 	     * New element will be a node.  If this option can't possibly
 	     * apply to this main window, then just skip it.  Otherwise,
 	     * add it to the parent, if it isn't already there, and descend
 	     * into it.
 	     */
 
-	    newEl.flags |= NODE;
-	    if (firstField && !(newEl.flags & WILDCARD)
-		    && (newEl.nameUid != winPtr->nameUid)
-		    && (newEl.nameUid != winPtr->classUid)) {
-		return;
-	    }
-	    for (elPtr = (*arrayPtrPtr)->els, count = (*arrayPtrPtr)->numUsed;
-		    ; elPtr++, count--) {
-		if (count == 0) {
-		    newEl.child.arrayPtr = NewArray(5);
-		    *arrayPtrPtr = ExtendArray(*arrayPtrPtr, &newEl);
-		    arrayPtrPtr = &((*arrayPtrPtr)->nextToUse[-1].child.arrayPtr);
-		    break;
-		}
-		if ((elPtr->nameUid == newEl.nameUid)
-			&& (elPtr->flags == newEl.flags)) {
-		    arrayPtrPtr = &(elPtr->child.arrayPtr);
-		    break;
-		}
-	    }
-	    if (*p == '.') {
-		p++;
-	    }
-	} else {
-
-	    /*
+            newEl.flags |= NODE;
+            if (firstField && !(newEl.flags & WILDCARD) && (newEl.nameUid != winPtr->nameUid) &&
+                (newEl.nameUid != winPtr->classUid)) {
+                return;
+            }
+            for (elPtr = (*arrayPtrPtr)->els, count = (*arrayPtrPtr)->numUsed;; elPtr++, count--) {
+                if (count == 0) {
+                    newEl.child.arrayPtr = NewArray(5);
+                    *arrayPtrPtr = ExtendArray(*arrayPtrPtr, &newEl);
+                    arrayPtrPtr = &((*arrayPtrPtr)->nextToUse[-1].child.arrayPtr);
+                    break;
+                }
+                if ((elPtr->nameUid == newEl.nameUid) && (elPtr->flags == newEl.flags)) {
+                    arrayPtrPtr = &(elPtr->child.arrayPtr);
+                    break;
+                }
+            }
+            if (*p == '.') {
+                p++;
+            }
+        } else {
+            /*
 	     * New element is a leaf.  Add it to the parent, if it isn't
 	     * already there.  If it exists already, keep whichever value
 	     * has highest priority.
 	     */
 
-	    newEl.child.valueUid = Tk_GetUid(value);
-	    for (elPtr = (*arrayPtrPtr)->els, count = (*arrayPtrPtr)->numUsed;
-		    ; elPtr++, count--) {
-		if (count == 0) {
-		    *arrayPtrPtr = ExtendArray(*arrayPtrPtr, &newEl);
-		    return;
-		}
-		if ((elPtr->nameUid == newEl.nameUid)
-			&& (elPtr->flags == newEl.flags)) {
-		    if (elPtr->priority < newEl.priority) {
-			elPtr->priority = newEl.priority;
-			elPtr->child.valueUid = newEl.child.valueUid;
-		    }
-		    return;
-		}
-	    }
-	}
+            newEl.child.valueUid = Tk_GetUid(value);
+            for (elPtr = (*arrayPtrPtr)->els, count = (*arrayPtrPtr)->numUsed;; elPtr++, count--) {
+                if (count == 0) {
+                    *arrayPtrPtr = ExtendArray(*arrayPtrPtr, &newEl);
+                    return;
+                }
+                if ((elPtr->nameUid == newEl.nameUid) && (elPtr->flags == newEl.flags)) {
+                    if (elPtr->priority < newEl.priority) {
+                        elPtr->priority = newEl.priority;
+                        elPtr->child.valueUid = newEl.child.valueUid;
+                    }
+                    return;
+                }
+            }
+        }
     }
 }
 
@@ -410,8 +395,7 @@ Tk_AddOption(Tk_Window tkwin, CONST char * name, CONST char * value, int priorit
  *--------------------------------------------------------------
  */
 
-Tk_Uid
-Tk_GetOption(Tk_Window tkwin, CONST char * name, CONST char * className)
+Tk_Uid Tk_GetOption(Tk_Window tkwin, CONST char *name, CONST char *className)
 {
     Tk_Uid nameId, classId = NULL;
     char *masqName;
@@ -419,16 +403,16 @@ Tk_GetOption(Tk_Window tkwin, CONST char * name, CONST char * className)
     register int count;
     StackLevel *levelPtr;
     int stackDepth[NUM_STACKS];
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-            Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
 
     /*
      * Note:  no need to call OptionInit here:  it will be done by
      * the SetupStacks call below (squeeze out those nanoseconds).
      */
 
-    if (tkwin != (Tk_Window) tsdPtr->cachedWindow) {
-	SetupStacks((TkWindow *) tkwin, 1);
+    if (tkwin != (Tk_Window)tsdPtr->cachedWindow) {
+        SetupStacks((TkWindow *)tkwin, 1);
     }
 
     /*
@@ -454,67 +438,60 @@ Tk_GetOption(Tk_Window tkwin, CONST char * name, CONST char * className)
 
     masqName = strchr(name, (int)'.');
     if (masqName != NULL) {
-	/*
+        /*
 	 * This option is masquerading with a different window class.
 	 * Search the stack to the depth it was before the current window's
 	 * information was pushed (the value for which is stored in the bases
 	 * field).
 	 */
-	levelPtr = &tsdPtr->levels[tsdPtr->curLevel];
-	nameId = Tk_GetUid(masqName+1);
-	for (count = 0; count < NUM_STACKS; count++) {
-	    stackDepth[count] = levelPtr->bases[count];
-	}
+        levelPtr = &tsdPtr->levels[tsdPtr->curLevel];
+        nameId = Tk_GetUid(masqName + 1);
+        for (count = 0; count < NUM_STACKS; count++) {
+            stackDepth[count] = levelPtr->bases[count];
+        }
     } else {
-	/*
+        /*
 	 * No option masquerading here.  Just use the current level to get the
 	 * stack depths.
 	 */
-	nameId = Tk_GetUid(name);
-	for (count = 0; count < NUM_STACKS; count++) {
-	    stackDepth[count] = tsdPtr->stacks[count]->numUsed;
-	}
+        nameId = Tk_GetUid(name);
+        for (count = 0; count < NUM_STACKS; count++) {
+            stackDepth[count] = tsdPtr->stacks[count]->numUsed;
+        }
     }
 
     /*
      * Probe the stacks for matches.
      */
 
-    for (elPtr = tsdPtr->stacks[EXACT_LEAF_NAME]->els,
-	     count = stackDepth[EXACT_LEAF_NAME]; count > 0;
-	 elPtr++, count--) {
-	if ((elPtr->nameUid == nameId)
-		&& (elPtr->priority > bestPtr->priority)) {
-	    bestPtr = elPtr;
-	}
+    for (elPtr = tsdPtr->stacks[EXACT_LEAF_NAME]->els, count = stackDepth[EXACT_LEAF_NAME];
+         count > 0; elPtr++, count--) {
+        if ((elPtr->nameUid == nameId) && (elPtr->priority > bestPtr->priority)) {
+            bestPtr = elPtr;
+        }
     }
-    for (elPtr = tsdPtr->stacks[WILDCARD_LEAF_NAME]->els,
-	     count = stackDepth[WILDCARD_LEAF_NAME]; count > 0;
-	 elPtr++, count--) {
-	if ((elPtr->nameUid == nameId)
-		&& (elPtr->priority > bestPtr->priority)) {
-	    bestPtr = elPtr;
-	}
+    for (elPtr = tsdPtr->stacks[WILDCARD_LEAF_NAME]->els, count = stackDepth[WILDCARD_LEAF_NAME];
+         count > 0; elPtr++, count--) {
+        if ((elPtr->nameUid == nameId) && (elPtr->priority > bestPtr->priority)) {
+            bestPtr = elPtr;
+        }
     }
 
     if (className != NULL) {
-	classId = Tk_GetUid(className);
-	for (elPtr = tsdPtr->stacks[EXACT_LEAF_CLASS]->els,
-		 count = stackDepth[EXACT_LEAF_CLASS]; count > 0;
-	     elPtr++, count--) {
-	    if ((elPtr->nameUid == classId)
-		    && (elPtr->priority > bestPtr->priority)) {
-		bestPtr = elPtr;
-	    }
-	}
-	for (elPtr = tsdPtr->stacks[WILDCARD_LEAF_CLASS]->els,
-		 count = stackDepth[WILDCARD_LEAF_CLASS]; count > 0;
-	     elPtr++, count--) {
-	    if ((elPtr->nameUid == classId)
-		    && (elPtr->priority > bestPtr->priority)) {
-		bestPtr = elPtr;
-	    }
-	}
+        classId = Tk_GetUid(className);
+        for (elPtr = tsdPtr->stacks[EXACT_LEAF_CLASS]->els, count = stackDepth[EXACT_LEAF_CLASS];
+             count > 0; elPtr++, count--) {
+            if ((elPtr->nameUid == classId) && (elPtr->priority > bestPtr->priority)) {
+                bestPtr = elPtr;
+            }
+        }
+        for (elPtr = tsdPtr->stacks[WILDCARD_LEAF_CLASS]->els,
+            count = stackDepth[WILDCARD_LEAF_CLASS];
+             count > 0; elPtr++, count--) {
+            if ((elPtr->nameUid == classId) && (elPtr->priority > bestPtr->priority)) {
+                bestPtr = elPtr;
+            }
+        }
     }
 
     /*
@@ -525,73 +502,70 @@ Tk_GetOption(Tk_Window tkwin, CONST char * name, CONST char * className)
      */
 
     if (masqName != NULL) {
-	char *masqClass;
-	Tk_Uid nodeId, winClassId, winNameId;
-	unsigned int classNameLength;
-	register Element *nodePtr, *leafPtr;
-	static int searchOrder[] = { EXACT_NODE_NAME,
-					 WILDCARD_NODE_NAME,
-					 EXACT_NODE_CLASS,
-					 WILDCARD_NODE_CLASS,
-					 -1 };
-	int *currentPtr, currentStack, leafCount;
+        char *masqClass;
+        Tk_Uid nodeId, winClassId, winNameId;
+        unsigned int classNameLength;
+        register Element *nodePtr, *leafPtr;
+        static int searchOrder[] = { EXACT_NODE_NAME, WILDCARD_NODE_NAME, EXACT_NODE_CLASS,
+                                     WILDCARD_NODE_CLASS, -1 };
+        int *currentPtr, currentStack, leafCount;
 
-	/*
+        /*
 	 * Extract the masquerade class name from the name field.
 	 */
 
-	classNameLength	= (unsigned int)(masqName - name);
-	masqClass	= (char *)ckalloc(classNameLength + 1);
-	strncpy(masqClass, name, classNameLength);
-	masqClass[classNameLength] = '\0';
+        classNameLength = (unsigned int)(masqName - name);
+        masqClass = (char *)ckalloc(classNameLength + 1);
+        strncpy(masqClass, name, classNameLength);
+        masqClass[classNameLength] = '\0';
 
-	winClassId	= Tk_GetUid(masqClass);
-	ckfree(masqClass);
-	winNameId	= ((TkWindow *)tkwin)->nameUid;
+        winClassId = Tk_GetUid(masqClass);
+        ckfree(masqClass);
+        winNameId = ((TkWindow *)tkwin)->nameUid;
 
-	levelPtr = &tsdPtr->levels[tsdPtr->curLevel];
+        levelPtr = &tsdPtr->levels[tsdPtr->curLevel];
 
-	for (currentPtr = searchOrder; *currentPtr != -1; currentPtr++) {
-	    currentStack = *currentPtr;
-	    nodePtr	= tsdPtr->stacks[currentStack]->els;
-	    count	= levelPtr->bases[currentStack];
+        for (currentPtr = searchOrder; *currentPtr != -1; currentPtr++) {
+            currentStack = *currentPtr;
+            nodePtr = tsdPtr->stacks[currentStack]->els;
+            count = levelPtr->bases[currentStack];
 
-	    /*
+            /*
 	     * For wildcard stacks, check all entries;  for non-wildcard
 	     * stacks, only check things that matched in the parent.
 	     */
 
-	    if (!(currentStack & WILDCARD)) {
-		nodePtr += levelPtr[-1].bases[currentStack];
-		count	-= levelPtr[-1].bases[currentStack];
-	    }
+            if (!(currentStack & WILDCARD)) {
+                nodePtr += levelPtr[-1].bases[currentStack];
+                count -= levelPtr[-1].bases[currentStack];
+            }
 
-	    if (currentStack && CLASS) {
-		nodeId = winClassId;
-	    } else {
-		nodeId = winNameId;
-	    }
+            if (currentStack && CLASS) {
+                nodeId = winClassId;
+            } else {
+                nodeId = winNameId;
+            }
 
-	    for ( ; count > 0; nodePtr++, count--) {
-		if (nodePtr->nameUid == nodeId) {
-		    leafPtr	= nodePtr->child.arrayPtr->els;
-		    leafCount	= nodePtr->child.arrayPtr->numUsed;
-		    for ( ; leafCount > 0; leafPtr++, leafCount--) {
-			if (leafPtr->flags & CLASS && className != NULL) {
-			    if (leafPtr->nameUid == classId &&
-				    leafPtr->priority > bestPtr->priority) {
-				bestPtr = leafPtr;
-			    }
-			} else {
-			    if (leafPtr->nameUid == nameId &&
-				    leafPtr->priority > bestPtr->priority) {
-				bestPtr = leafPtr;
-			    }
-			}
-		    }
-		}
-	    }
-	}
+            for (; count > 0; nodePtr++, count--) {
+                if (nodePtr->nameUid == nodeId) {
+                    leafPtr = nodePtr->child.arrayPtr->els;
+                    leafCount = nodePtr->child.arrayPtr->numUsed;
+                    for (; leafCount > 0; leafPtr++, leafCount--) {
+                        if (leafPtr->flags & CLASS && className != NULL) {
+                            if (leafPtr->nameUid == classId &&
+                                leafPtr->priority > bestPtr->priority) {
+                                bestPtr = leafPtr;
+                            }
+                        } else {
+                            if (leafPtr->nameUid == nameId &&
+                                leafPtr->priority > bestPtr->priority) {
+                                bestPtr = leafPtr;
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 
     return bestPtr->child.valueUid;
@@ -614,111 +588,107 @@ Tk_GetOption(Tk_Window tkwin, CONST char * name, CONST char * className)
  *--------------------------------------------------------------
  */
 
-int
-Tk_OptionObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+int Tk_OptionObjCmd(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
-    Tk_Window tkwin = (Tk_Window) clientData;
+    Tk_Window tkwin = (Tk_Window)clientData;
     int index, result;
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-            Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
 
-    static CONST char *optionCmds[] = {
-	"add", "clear", "get", "readfile", NULL
-    };
+    static CONST char *optionCmds[] = { "add", "clear", "get", "readfile", NULL };
 
     enum optionVals {
-	OPTION_ADD, OPTION_CLEAR, OPTION_GET, OPTION_READFILE
+        OPTION_ADD,
+        OPTION_CLEAR,
+        OPTION_GET,
+        OPTION_READFILE
     };
 
     if (objc < 2) {
-	Tcl_WrongNumArgs(interp, 1, objv, "cmd arg ?arg ...?");
-	return TCL_ERROR;
+        Tcl_WrongNumArgs(interp, 1, objv, "cmd arg ?arg ...?");
+        return TCL_ERROR;
     }
 
-    result = Tcl_GetIndexFromObj(interp, objv[1], optionCmds, "option", 0,
-	    &index);
+    result = Tcl_GetIndexFromObj(interp, objv[1], optionCmds, "option", 0, &index);
     if (result != TCL_OK) {
-	return result;
+        return result;
     }
 
     result = TCL_OK;
-    switch ((enum optionVals) index) {
-	case OPTION_ADD: {
-	    int priority;
-	    if ((objc != 4) && (objc != 5)) {
-		Tcl_WrongNumArgs(interp, 2, objv, "pattern value ?priority?");
-		return TCL_ERROR;
-	    }
+    switch ((enum optionVals)index) {
+    case OPTION_ADD: {
+        int priority;
+        if ((objc != 4) && (objc != 5)) {
+            Tcl_WrongNumArgs(interp, 2, objv, "pattern value ?priority?");
+            return TCL_ERROR;
+        }
 
-	    if (objc == 4) {
-		priority = TK_INTERACTIVE_PRIO;
-	    } else {
-		priority = ParsePriority(interp, Tcl_GetString(objv[4]));
-		if (priority < 0) {
-		    return TCL_ERROR;
-		}
-	    }
-	    Tk_AddOption(tkwin, Tcl_GetString(objv[2]),
-		    Tcl_GetString(objv[3]), priority);
-	    break;
-	}
+        if (objc == 4) {
+            priority = TK_INTERACTIVE_PRIO;
+        } else {
+            priority = ParsePriority(interp, Tcl_GetString(objv[4]));
+            if (priority < 0) {
+                return TCL_ERROR;
+            }
+        }
+        Tk_AddOption(tkwin, Tcl_GetString(objv[2]), Tcl_GetString(objv[3]), priority);
+        break;
+    }
 
-	case OPTION_CLEAR: {
-	    TkMainInfo *mainPtr;
+    case OPTION_CLEAR: {
+        TkMainInfo *mainPtr;
 
-	    if (objc != 2) {
-		Tcl_WrongNumArgs(interp, 2, objv, "");
-		return TCL_ERROR;
-	    }
-	    mainPtr = ((TkWindow *) tkwin)->mainPtr;
-	    if (mainPtr->optionRootPtr != NULL) {
-		ClearOptionTree(mainPtr->optionRootPtr);
-		mainPtr->optionRootPtr = NULL;
-	    }
-	    tsdPtr->cachedWindow = NULL;
-	    break;
-	}
+        if (objc != 2) {
+            Tcl_WrongNumArgs(interp, 2, objv, "");
+            return TCL_ERROR;
+        }
+        mainPtr = ((TkWindow *)tkwin)->mainPtr;
+        if (mainPtr->optionRootPtr != NULL) {
+            ClearOptionTree(mainPtr->optionRootPtr);
+            mainPtr->optionRootPtr = NULL;
+        }
+        tsdPtr->cachedWindow = NULL;
+        break;
+    }
 
-	case OPTION_GET: {
-	    Tk_Window window;
-	    Tk_Uid value;
+    case OPTION_GET: {
+        Tk_Window window;
+        Tk_Uid value;
 
-	    if (objc != 5) {
-		Tcl_WrongNumArgs(interp, 2, objv, "window name class");
-		return TCL_ERROR;
-	    }
-	    window = Tk_NameToWindow(interp, Tcl_GetString(objv[2]), tkwin);
-	    if (window == NULL) {
-		return TCL_ERROR;
-	    }
-	    value = Tk_GetOption(window, Tcl_GetString(objv[3]),
-		    Tcl_GetString(objv[4]));
-	    if (value != NULL) {
-		Tcl_SetResult(interp, (char *)value, TCL_STATIC);
-	    }
-	    break;
-	}
+        if (objc != 5) {
+            Tcl_WrongNumArgs(interp, 2, objv, "window name class");
+            return TCL_ERROR;
+        }
+        window = Tk_NameToWindow(interp, Tcl_GetString(objv[2]), tkwin);
+        if (window == NULL) {
+            return TCL_ERROR;
+        }
+        value = Tk_GetOption(window, Tcl_GetString(objv[3]), Tcl_GetString(objv[4]));
+        if (value != NULL) {
+            Tcl_SetResult(interp, (char *)value, TCL_STATIC);
+        }
+        break;
+    }
 
-	case OPTION_READFILE: {
-	    int priority;
+    case OPTION_READFILE: {
+        int priority;
 
-	    if ((objc != 3) && (objc != 4)) {
-		Tcl_WrongNumArgs(interp, 2, objv, "fileName ?priority?");
-		return TCL_ERROR;
-	    }
+        if ((objc != 3) && (objc != 4)) {
+            Tcl_WrongNumArgs(interp, 2, objv, "fileName ?priority?");
+            return TCL_ERROR;
+        }
 
-	    if (objc == 4) {
-		priority = ParsePriority(interp, Tcl_GetString(objv[3]));
-		if (priority < 0) {
-		    return TCL_ERROR;
-		}
-	    } else {
-		priority = TK_INTERACTIVE_PRIO;
-	    }
-	    result = ReadOptionFile(interp, tkwin, Tcl_GetString(objv[2]),
-		    priority);
-	    break;
-	}
+        if (objc == 4) {
+            priority = ParsePriority(interp, Tcl_GetString(objv[3]));
+            if (priority < 0) {
+                return TCL_ERROR;
+            }
+        } else {
+            priority = TK_INTERACTIVE_PRIO;
+        }
+        result = ReadOptionFile(interp, tkwin, Tcl_GetString(objv[2]), priority);
+        break;
+    }
     }
     return result;
 }
@@ -742,24 +712,23 @@ Tk_OptionObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *C
  *--------------------------------------------------------------
  */
 
-void
-TkOptionDeadWindow(register TkWindow * winPtr)
+void TkOptionDeadWindow(register TkWindow *winPtr)
 {
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-            Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
 
     /*
      * If this window is in the option stacks, then clear the stacks.
      */
 
     if (winPtr->optionLevel != -1) {
-	int i;
+        int i;
 
-	for (i = 1; i <= tsdPtr->curLevel; i++) {
-	    tsdPtr->levels[i].winPtr->optionLevel = -1;
-	}
-	tsdPtr->curLevel = -1;
-	tsdPtr->cachedWindow = NULL;
+        for (i = 1; i <= tsdPtr->curLevel; i++) {
+            tsdPtr->levels[i].winPtr->optionLevel = -1;
+        }
+        tsdPtr->curLevel = -1;
+        tsdPtr->cachedWindow = NULL;
     }
 
     /*
@@ -767,10 +736,10 @@ TkOptionDeadWindow(register TkWindow * winPtr)
      * database.
      */
 
-    if ((winPtr->mainPtr != NULL) && (winPtr->mainPtr->winPtr == winPtr)
-	    && (winPtr->mainPtr->optionRootPtr != NULL)) {
-	ClearOptionTree(winPtr->mainPtr->optionRootPtr);
-	winPtr->mainPtr->optionRootPtr = NULL;
+    if ((winPtr->mainPtr != NULL) && (winPtr->mainPtr->winPtr == winPtr) &&
+        (winPtr->mainPtr->optionRootPtr != NULL)) {
+        ClearOptionTree(winPtr->mainPtr->optionRootPtr);
+        winPtr->mainPtr->optionRootPtr = NULL;
     }
 }
 
@@ -793,16 +762,15 @@ TkOptionDeadWindow(register TkWindow * winPtr)
  *----------------------------------------------------------------------
  */
 
-void
-TkOptionClassChanged(TkWindow * winPtr)
+void TkOptionClassChanged(TkWindow *winPtr)
 {
     int i, j, *basePtr;
     ElArray *arrayPtr;
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-            Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
 
     if (winPtr->optionLevel == -1) {
-	return;
+        return;
     }
 
     /*
@@ -811,24 +779,24 @@ TkOptionClassChanged(TkWindow * winPtr)
      */
 
     for (i = 1; i <= tsdPtr->curLevel; i++) {
-	if (tsdPtr->levels[i].winPtr == winPtr) {
-	    for (j = i; j <= tsdPtr->curLevel; j++) {
-		tsdPtr->levels[j].winPtr->optionLevel = -1;
-	    }
-	    tsdPtr->curLevel = i-1;
-	    basePtr = tsdPtr->levels[i].bases;
-	    for (j = 0; j < NUM_STACKS; j++) {
-		arrayPtr = tsdPtr->stacks[j];
-		arrayPtr->numUsed = basePtr[j];
-		arrayPtr->nextToUse = &arrayPtr->els[arrayPtr->numUsed];
-	    }
-	    if (tsdPtr->curLevel <= 0) {
-		tsdPtr->cachedWindow = NULL;
-	    } else {
-		tsdPtr->cachedWindow = tsdPtr->levels[tsdPtr->curLevel].winPtr;
-	    }
-	    break;
-	}
+        if (tsdPtr->levels[i].winPtr == winPtr) {
+            for (j = i; j <= tsdPtr->curLevel; j++) {
+                tsdPtr->levels[j].winPtr->optionLevel = -1;
+            }
+            tsdPtr->curLevel = i - 1;
+            basePtr = tsdPtr->levels[i].bases;
+            for (j = 0; j < NUM_STACKS; j++) {
+                arrayPtr = tsdPtr->stacks[j];
+                arrayPtr->numUsed = basePtr[j];
+                arrayPtr->nextToUse = &arrayPtr->els[arrayPtr->numUsed];
+            }
+            if (tsdPtr->curLevel <= 0) {
+                tsdPtr->cachedWindow = NULL;
+            } else {
+                tsdPtr->cachedWindow = tsdPtr->levels[tsdPtr->curLevel].winPtr;
+            }
+            break;
+        }
     }
 }
 
@@ -850,38 +818,31 @@ TkOptionClassChanged(TkWindow * winPtr)
  *----------------------------------------------------------------------
  */
 
-static int
-ParsePriority(Tcl_Interp * interp, char * string)
+static int ParsePriority(Tcl_Interp *interp, char *string)
 {
     int priority, c;
     size_t length;
 
     c = string[0];
     length = strlen(string);
-    if ((c == 'w')
-	    && (strncmp(string, "widgetDefault", length) == 0)) {
-	return TK_WIDGET_DEFAULT_PRIO;
-    } else if ((c == 's')
-	    && (strncmp(string, "startupFile", length) == 0)) {
-	return TK_STARTUP_FILE_PRIO;
-    } else if ((c == 'u')
-	    && (strncmp(string, "userDefault", length) == 0)) {
-	return TK_USER_DEFAULT_PRIO;
-    } else if ((c == 'i')
-	    && (strncmp(string, "interactive", length) == 0)) {
-	return TK_INTERACTIVE_PRIO;
+    if ((c == 'w') && (strncmp(string, "widgetDefault", length) == 0)) {
+        return TK_WIDGET_DEFAULT_PRIO;
+    } else if ((c == 's') && (strncmp(string, "startupFile", length) == 0)) {
+        return TK_STARTUP_FILE_PRIO;
+    } else if ((c == 'u') && (strncmp(string, "userDefault", length) == 0)) {
+        return TK_USER_DEFAULT_PRIO;
+    } else if ((c == 'i') && (strncmp(string, "interactive", length) == 0)) {
+        return TK_INTERACTIVE_PRIO;
     } else {
-	char *end;
+        char *end;
 
-	priority = strtoul(string, &end, 0);
-	if ((end == string) || (*end != 0) || (priority < 0)
-		|| (priority > 100)) {
-	    Tcl_AppendResult(interp,  "bad priority level \"", string,
-		    "\": must be widgetDefault, startupFile, userDefault, ",
-		    "interactive, or a number between 0 and 100",
-		    (char *) NULL);
-	    return -1;
-	}
+        priority = strtoul(string, &end, 0);
+        if ((end == string) || (*end != 0) || (priority < 0) || (priority > 100)) {
+            Tcl_AppendResult(interp, "bad priority level \"", string,
+                             "\": must be widgetDefault, startupFile, userDefault, ",
+                             "interactive, or a number between 0 and 100", (char *)NULL);
+            return -1;
+        }
     }
     return priority;
 }
@@ -909,8 +870,7 @@ ParsePriority(Tcl_Interp * interp, char * string)
  *----------------------------------------------------------------------
  */
 
-static int
-AddFromString(Tcl_Interp * interp, Tk_Window tkwin, char * string, int priority)
+static int AddFromString(Tcl_Interp *interp, Tk_Window tkwin, char *string, int priority)
 {
     register char *src, *dst;
     char *name, *value;
@@ -919,115 +879,114 @@ AddFromString(Tcl_Interp * interp, Tk_Window tkwin, char * string, int priority)
     src = string;
     lineNum = 1;
     while (1) {
-
-	/*
+        /*
 	 * Skip leading white space and empty lines and comment lines, and
 	 * check for the end of the spec.
 	 */
 
-	while ((*src == ' ') || (*src == '\t')) {
-	    src++;
-	}
-	if ((*src == '#') || (*src == '!')) {
-	    do {
-		src++;
-		if ((src[0] == '\\') && (src[1] == '\n')) {
-		    src += 2;
-		    lineNum++;
-		}
-	    } while ((*src != '\n') && (*src != 0));
-	}
-	if (*src == '\n') {
-	    src++;
-	    lineNum++;
-	    continue;
-	}
-	if (*src == '\0') {
-	    break;
-	}
+        while ((*src == ' ') || (*src == '\t')) {
+            src++;
+        }
+        if ((*src == '#') || (*src == '!')) {
+            do {
+                src++;
+                if ((src[0] == '\\') && (src[1] == '\n')) {
+                    src += 2;
+                    lineNum++;
+                }
+            } while ((*src != '\n') && (*src != 0));
+        }
+        if (*src == '\n') {
+            src++;
+            lineNum++;
+            continue;
+        }
+        if (*src == '\0') {
+            break;
+        }
 
-	/*
+        /*
 	 * Parse off the option name, collapsing out backslash-newline
 	 * sequences of course.
 	 */
 
-	dst = name = src;
-	while (*src != ':') {
-	    if ((*src == '\0') || (*src == '\n')) {
-		char buf[32 + TCL_INTEGER_SPACE];
+        dst = name = src;
+        while (*src != ':') {
+            if ((*src == '\0') || (*src == '\n')) {
+                char buf[32 + TCL_INTEGER_SPACE];
 
-		sprintf(buf, "missing colon on line %d", lineNum);
-		Tcl_SetResult(interp, buf, TCL_VOLATILE);
-		return TCL_ERROR;
-	    }
-	    if ((src[0] == '\\') && (src[1] == '\n')) {
-		src += 2;
-		lineNum++;
-	    } else {
-		*dst = *src;
-		dst++;
-		src++;
-	    }
-	}
+                sprintf(buf, "missing colon on line %d", lineNum);
+                Tcl_SetResult(interp, buf, TCL_VOLATILE);
+                return TCL_ERROR;
+            }
+            if ((src[0] == '\\') && (src[1] == '\n')) {
+                src += 2;
+                lineNum++;
+            } else {
+                *dst = *src;
+                dst++;
+                src++;
+            }
+        }
 
-	/*
+        /*
 	 * Eliminate trailing white space on the name, and null-terminate
 	 * it.
 	 */
 
-	while ((dst != name) && ((dst[-1] == ' ') || (dst[-1] == '\t'))) {
-	    dst--;
-	}
-	*dst = '\0';
+        while ((dst != name) && ((dst[-1] == ' ') || (dst[-1] == '\t'))) {
+            dst--;
+        }
+        *dst = '\0';
 
-	/*
+        /*
 	 * Skip white space between the name and the value.
 	 */
 
-	src++;
-	while ((*src == ' ') || (*src == '\t')) {
-	    src++;
-	}
-	if (*src == '\0') {
-	    char buf[32 + TCL_INTEGER_SPACE];
+        src++;
+        while ((*src == ' ') || (*src == '\t')) {
+            src++;
+        }
+        if (*src == '\0') {
+            char buf[32 + TCL_INTEGER_SPACE];
 
-	    sprintf(buf, "missing value on line %d", lineNum);
-	    Tcl_SetResult(interp, buf, TCL_VOLATILE);
-	    return TCL_ERROR;
-	}
+            sprintf(buf, "missing value on line %d", lineNum);
+            Tcl_SetResult(interp, buf, TCL_VOLATILE);
+            return TCL_ERROR;
+        }
 
-	/*
+        /*
 	 * Parse off the value, squeezing out backslash-newline sequences
 	 * along the way.
 	 */
 
-	dst = value = src;
-	while (*src != '\n') {
-	    if (*src == '\0') {
-		char buf[32 + TCL_INTEGER_SPACE];
+        dst = value = src;
+        while (*src != '\n') {
+            if (*src == '\0') {
+                char buf[32 + TCL_INTEGER_SPACE];
 
-		sprintf(buf, "missing newline on line %d", lineNum);
-		Tcl_SetResult(interp, buf, TCL_VOLATILE);
-		return TCL_ERROR;
-	    }
-	    if ((src[0] == '\\') && (src[1] == '\n')) {
-		src += 2;
-		lineNum++;
-	    } else {
-		*dst = *src;
-		dst++;
-		src++;
-	    }
-	}
-	*dst = 0;
+                sprintf(buf, "missing newline on line %d", lineNum);
+                Tcl_SetResult(interp, buf, TCL_VOLATILE);
+                return TCL_ERROR;
+            }
+            if ((src[0] == '\\') && (src[1] == '\n')) {
+                src += 2;
+                lineNum++;
+            } else {
+                *dst = *src;
+                dst++;
+                src++;
+            }
+        }
+        *dst = 0;
 
-	/*
+        /*
 	 * Enter the option into the database.
 	 */
 
-	Tk_AddOption(tkwin, name, value, priority);
-	src++;
-	lineNum++;
+        Tk_AddOption(tkwin, name, value, priority);
+        src++;
+        lineNum++;
     }
     return TCL_OK;
 }
@@ -1051,8 +1010,7 @@ AddFromString(Tcl_Interp * interp, Tk_Window tkwin, char * string, int priority)
  *----------------------------------------------------------------------
  */
 
-static int
-ReadOptionFile(Tcl_Interp * interp, Tk_Window tkwin, char * fileName, int priority)
+static int ReadOptionFile(Tcl_Interp *interp, Tk_Window tkwin, char *fileName, int priority)
 {
     CONST char *realName;
     char *buffer;
@@ -1065,22 +1023,22 @@ ReadOptionFile(Tcl_Interp * interp, Tk_Window tkwin, char * fileName, int priori
      */
 
     if (Tcl_IsSafe(interp)) {
-        Tcl_AppendResult(interp, "can't read options from a file in a",
-                " safe interpreter", (char *) NULL);
+        Tcl_AppendResult(interp, "can't read options from a file in a", " safe interpreter",
+                         (char *)NULL);
         return TCL_ERROR;
     }
 
     realName = Tcl_TranslateFileName(interp, fileName, &newName);
     if (realName == NULL) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
     chan = Tcl_OpenFileChannel(interp, realName, "r", 0);
     Tcl_DStringFree(&newName);
     if (chan == NULL) {
         Tcl_ResetResult(interp);
-	Tcl_AppendResult(interp, "couldn't open \"", fileName,
-		"\": ", Tcl_PosixError(interp), (char *) NULL);
-	return TCL_ERROR;
+        Tcl_AppendResult(interp, "couldn't open \"", fileName, "\": ", Tcl_PosixError(interp),
+                         (char *)NULL);
+        return TCL_ERROR;
     }
 
     /*
@@ -1088,23 +1046,22 @@ ReadOptionFile(Tcl_Interp * interp, Tk_Window tkwin, char * fileName, int priori
      * overallocate if we are performing CRLF translation.
      */
 
-    bufferSize = (int) Tcl_Seek(chan, (Tcl_WideInt) 0, SEEK_END);
-    (void) Tcl_Seek(chan, (Tcl_WideInt) 0, SEEK_SET);
+    bufferSize = (int)Tcl_Seek(chan, (Tcl_WideInt)0, SEEK_END);
+    (void)Tcl_Seek(chan, (Tcl_WideInt)0, SEEK_SET);
 
     if (bufferSize < 0) {
-	Tcl_AppendResult(interp, "error seeking to end of file \"",
-		fileName, "\":", Tcl_PosixError(interp), (char *) NULL);
-	Tcl_Close(NULL, chan);
-	return TCL_ERROR;
-
+        Tcl_AppendResult(interp, "error seeking to end of file \"", fileName,
+                         "\":", Tcl_PosixError(interp), (char *)NULL);
+        Tcl_Close(NULL, chan);
+        return TCL_ERROR;
     }
-    buffer = (char *) ckalloc((unsigned) bufferSize+1);
+    buffer = (char *)ckalloc((unsigned)bufferSize + 1);
     bufferSize = Tcl_Read(chan, buffer, bufferSize);
     if (bufferSize < 0) {
-	Tcl_AppendResult(interp, "error reading file \"", fileName, "\":",
-		Tcl_PosixError(interp), (char *) NULL);
-	Tcl_Close(NULL, chan);
-	return TCL_ERROR;
+        Tcl_AppendResult(interp, "error reading file \"", fileName, "\":", Tcl_PosixError(interp),
+                         (char *)NULL);
+        Tcl_Close(NULL, chan);
+        return TCL_ERROR;
     }
     Tcl_Close(NULL, chan);
     buffer[bufferSize] = 0;
@@ -1131,12 +1088,11 @@ ReadOptionFile(Tcl_Interp * interp, Tk_Window tkwin, char * fileName, int priori
  *--------------------------------------------------------------
  */
 
-static ElArray *
-NewArray(int numEls)
+static ElArray *NewArray(int numEls)
 {
     register ElArray *arrayPtr;
 
-    arrayPtr = (ElArray *) ckalloc(EL_ARRAY_SIZE(numEls));
+    arrayPtr = (ElArray *)ckalloc(EL_ARRAY_SIZE(numEls));
     arrayPtr->arraySize = numEls;
     arrayPtr->numUsed = 0;
     arrayPtr->nextToUse = arrayPtr->els;
@@ -1161,24 +1117,22 @@ NewArray(int numEls)
  *--------------------------------------------------------------
  */
 
-static ElArray *
-ExtendArray(register ElArray * arrayPtr, register Element * elPtr)
+static ElArray *ExtendArray(register ElArray *arrayPtr, register Element *elPtr)
 {
     /*
      * If the current array has filled up, make it bigger.
      */
 
     if (arrayPtr->numUsed >= arrayPtr->arraySize) {
-	register ElArray *newPtr;
+        register ElArray *newPtr;
 
-	newPtr = (ElArray *) ckalloc(EL_ARRAY_SIZE(2*arrayPtr->arraySize));
-	newPtr->arraySize = 2*arrayPtr->arraySize;
-	newPtr->numUsed = arrayPtr->numUsed;
-	newPtr->nextToUse = &newPtr->els[newPtr->numUsed];
-	memcpy((VOID *) newPtr->els, (VOID *) arrayPtr->els,
-		(arrayPtr->arraySize*sizeof(Element)));
-	ckfree((char *) arrayPtr);
-	arrayPtr = newPtr;
+        newPtr = (ElArray *)ckalloc(EL_ARRAY_SIZE(2 * arrayPtr->arraySize));
+        newPtr->arraySize = 2 * arrayPtr->arraySize;
+        newPtr->numUsed = arrayPtr->numUsed;
+        newPtr->nextToUse = &newPtr->els[newPtr->numUsed];
+        memcpy((VOID *)newPtr->els, (VOID *)arrayPtr->els, (arrayPtr->arraySize * sizeof(Element)));
+        ckfree((char *)arrayPtr);
+        arrayPtr = newPtr;
     }
 
     *arrayPtr->nextToUse = *elPtr;
@@ -1205,14 +1159,13 @@ ExtendArray(register ElArray * arrayPtr, register Element * elPtr)
  *--------------------------------------------------------------
  */
 
-static void
-SetupStacks(TkWindow * winPtr, int leaf)
+static void SetupStacks(TkWindow *winPtr, int leaf)
 {
     int level, i, *iPtr;
     register StackLevel *levelPtr;
     register ElArray *arrayPtr;
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-            Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
 
     /*
      * The following array defines the order in which the current
@@ -1223,11 +1176,11 @@ SetupStacks(TkWindow * winPtr, int leaf)
      * of the old days when priorities were determined differently.
      */
 
-    static int searchOrder[] = {WILDCARD_NODE_CLASS, WILDCARD_NODE_NAME,
-	    EXACT_NODE_CLASS, EXACT_NODE_NAME, -1};
+    static int searchOrder[] = { WILDCARD_NODE_CLASS, WILDCARD_NODE_NAME, EXACT_NODE_CLASS,
+                                 EXACT_NODE_NAME, -1 };
 
     if (winPtr->mainPtr->optionRootPtr == NULL) {
-	OptionInit(winPtr->mainPtr);
+        OptionInit(winPtr->mainPtr);
     }
 
     /*
@@ -1236,14 +1189,14 @@ SetupStacks(TkWindow * winPtr, int leaf)
      */
 
     if (winPtr->parentPtr != NULL) {
-	level = winPtr->parentPtr->optionLevel;
-	if ((level == -1) || (tsdPtr->cachedWindow == NULL)) {
-	    SetupStacks(winPtr->parentPtr, 0);
-	    level = winPtr->parentPtr->optionLevel;
-	}
-	level++;
+        level = winPtr->parentPtr->optionLevel;
+        if ((level == -1) || (tsdPtr->cachedWindow == NULL)) {
+            SetupStacks(winPtr->parentPtr, 0);
+            level = winPtr->parentPtr->optionLevel;
+        }
+        level++;
     } else {
-	level = 1;
+        level = 1;
     }
 
     /*
@@ -1252,16 +1205,16 @@ SetupStacks(TkWindow * winPtr, int leaf)
      */
 
     if (tsdPtr->curLevel >= level) {
-	while (tsdPtr->curLevel >= level) {
-	    tsdPtr->levels[tsdPtr->curLevel].winPtr->optionLevel = -1;
-	    tsdPtr->curLevel--;
-	}
-	levelPtr = &tsdPtr->levels[level];
-	for (i = 0; i < NUM_STACKS; i++) {
-	    arrayPtr = tsdPtr->stacks[i];
-	    arrayPtr->numUsed = levelPtr->bases[i];
-	    arrayPtr->nextToUse = &arrayPtr->els[arrayPtr->numUsed];
-	}
+        while (tsdPtr->curLevel >= level) {
+            tsdPtr->levels[tsdPtr->curLevel].winPtr->optionLevel = -1;
+            tsdPtr->curLevel--;
+        }
+        levelPtr = &tsdPtr->levels[level];
+        for (i = 0; i < NUM_STACKS; i++) {
+            arrayPtr = tsdPtr->stacks[i];
+            arrayPtr->numUsed = levelPtr->bases[i];
+            arrayPtr->nextToUse = &arrayPtr->els[arrayPtr->numUsed];
+        }
     }
     tsdPtr->curLevel = winPtr->optionLevel = level;
 
@@ -1271,15 +1224,14 @@ SetupStacks(TkWindow * winPtr, int leaf)
      * database root (this only happens if winPtr is a main window).
      */
 
-    if ((tsdPtr->curLevel == 1)
-	    && ((tsdPtr->cachedWindow == NULL)
-	    || (tsdPtr->cachedWindow->mainPtr != winPtr->mainPtr))) {
-	for (i = 0; i < NUM_STACKS; i++) {
-	    arrayPtr = tsdPtr->stacks[i];
-	    arrayPtr->numUsed = 0;
-	    arrayPtr->nextToUse = arrayPtr->els;
-	}
-	ExtendStacks(winPtr->mainPtr->optionRootPtr, 0);
+    if ((tsdPtr->curLevel == 1) &&
+        ((tsdPtr->cachedWindow == NULL) || (tsdPtr->cachedWindow->mainPtr != winPtr->mainPtr))) {
+        for (i = 0; i < NUM_STACKS; i++) {
+            arrayPtr = tsdPtr->stacks[i];
+            arrayPtr->numUsed = 0;
+            arrayPtr->nextToUse = arrayPtr->els;
+        }
+        ExtendStacks(winPtr->mainPtr->optionRootPtr, 0);
     }
 
     /*
@@ -1290,15 +1242,13 @@ SetupStacks(TkWindow * winPtr, int leaf)
      */
 
     if (tsdPtr->curLevel >= tsdPtr->numLevels) {
-	StackLevel *newLevels;
+        StackLevel *newLevels;
 
-	newLevels = (StackLevel *) ckalloc((unsigned)
-		(tsdPtr->numLevels*2*sizeof(StackLevel)));
-	memcpy((VOID *) newLevels, (VOID *) tsdPtr->levels,
-		(tsdPtr->numLevels*sizeof(StackLevel)));
-	ckfree((char *) tsdPtr->levels);
-	tsdPtr->numLevels *= 2;
-	tsdPtr->levels = newLevels;
+        newLevels = (StackLevel *)ckalloc((unsigned)(tsdPtr->numLevels * 2 * sizeof(StackLevel)));
+        memcpy((VOID *)newLevels, (VOID *)tsdPtr->levels, (tsdPtr->numLevels * sizeof(StackLevel)));
+        ckfree((char *)tsdPtr->levels);
+        tsdPtr->numLevels *= 2;
+        tsdPtr->levels = newLevels;
     }
     levelPtr = &tsdPtr->levels[tsdPtr->curLevel];
     levelPtr->winPtr = winPtr;
@@ -1309,7 +1259,7 @@ SetupStacks(TkWindow * winPtr, int leaf)
     arrayPtr->numUsed = 0;
     arrayPtr->nextToUse = arrayPtr->els;
     for (i = 0; i < NUM_STACKS; i++) {
-	levelPtr->bases[i] = tsdPtr->stacks[i]->numUsed;
+        levelPtr->bases[i] = tsdPtr->stacks[i]->numUsed;
     }
     /*
      * Step 5: scan the current stack level looking for matches to this
@@ -1318,34 +1268,34 @@ SetupStacks(TkWindow * winPtr, int leaf)
      */
 
     for (iPtr = searchOrder; *iPtr != -1; iPtr++) {
-	register Element *elPtr;
-	int count;
-	Tk_Uid id;
+        register Element *elPtr;
+        int count;
+        Tk_Uid id;
 
-	i = *iPtr;
-	if (i & CLASS) {
-	    id = winPtr->classUid;
-	} else {
-	    id = winPtr->nameUid;
-	}
-	elPtr = tsdPtr->stacks[i]->els;
-	count = levelPtr->bases[i];
+        i = *iPtr;
+        if (i & CLASS) {
+            id = winPtr->classUid;
+        } else {
+            id = winPtr->nameUid;
+        }
+        elPtr = tsdPtr->stacks[i]->els;
+        count = levelPtr->bases[i];
 
-	/*
+        /*
 	 * For wildcard stacks, check all entries;  for non-wildcard
 	 * stacks, only check things that matched in the parent.
 	 */
 
-	if (!(i & WILDCARD)) {
-	    elPtr += levelPtr[-1].bases[i];
-	    count -= levelPtr[-1].bases[i];
-	}
-	for ( ; count > 0; elPtr++, count--) {
-	    if (elPtr->nameUid != id) {
-		continue;
-	    }
-	    ExtendStacks(elPtr->child.arrayPtr, leaf);
-	}
+        if (!(i & WILDCARD)) {
+            elPtr += levelPtr[-1].bases[i];
+            count -= levelPtr[-1].bases[i];
+        }
+        for (; count > 0; elPtr++, count--) {
+            if (elPtr->nameUid != id) {
+                continue;
+            }
+            ExtendStacks(elPtr->child.arrayPtr, leaf);
+        }
     }
     tsdPtr->cachedWindow = winPtr;
 }
@@ -1368,21 +1318,18 @@ SetupStacks(TkWindow * winPtr, int leaf)
  *--------------------------------------------------------------
  */
 
-static void
-ExtendStacks(ElArray * arrayPtr, int leaf)
+static void ExtendStacks(ElArray *arrayPtr, int leaf)
 {
     register int count;
     register Element *elPtr;
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-            Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
 
-    for (elPtr = arrayPtr->els, count = arrayPtr->numUsed;
-	    count > 0; elPtr++, count--) {
-	if (!(elPtr->flags & (NODE|WILDCARD)) && !leaf) {
-	    continue;
-	}
-	tsdPtr->stacks[elPtr->flags] = ExtendArray(
-                tsdPtr->stacks[elPtr->flags], elPtr);
+    for (elPtr = arrayPtr->els, count = arrayPtr->numUsed; count > 0; elPtr++, count--) {
+        if (!(elPtr->flags & (NODE | WILDCARD)) && !leaf) {
+            continue;
+        }
+        tsdPtr->stacks[elPtr->flags] = ExtendArray(tsdPtr->stacks[elPtr->flags], elPtr);
     }
 }
 
@@ -1402,19 +1349,18 @@ ExtendStacks(ElArray * arrayPtr, int leaf)
  *--------------------------------------------------------------
  */
 
-static void
-OptionThreadExitProc(ClientData clientData)
+static void OptionThreadExitProc(ClientData clientData)
 {
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-            Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
 
     if (tsdPtr->initialized) {
-	int i;
-	for (i = 0; i < NUM_STACKS; i++) {
-	    ckfree((char *) tsdPtr->stacks[i]);
-	}
-	ckfree((char *) tsdPtr->levels);
-	tsdPtr->initialized = 0;
+        int i;
+        for (i = 0; i < NUM_STACKS; i++) {
+            ckfree((char *)tsdPtr->stacks[i]);
+        }
+        ckfree((char *)tsdPtr->levels);
+        tsdPtr->initialized = 0;
     }
 }
 
@@ -1434,13 +1380,12 @@ OptionThreadExitProc(ClientData clientData)
  *--------------------------------------------------------------
  */
 
-static void
-OptionInit(register TkMainInfo * mainPtr)
+static void OptionInit(register TkMainInfo *mainPtr)
 {
     int i;
     Tcl_Interp *interp;
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-            Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
     Element *defaultMatchPtr = &tsdPtr->defaultMatch;
 
     /*
@@ -1450,22 +1395,21 @@ OptionInit(register TkMainInfo * mainPtr)
     if (tsdPtr->initialized == 0) {
         tsdPtr->initialized = 1;
         tsdPtr->cachedWindow = NULL;
-	tsdPtr->numLevels = 5;
-	tsdPtr->curLevel = -1;
-	tsdPtr->serial = 0;
+        tsdPtr->numLevels = 5;
+        tsdPtr->curLevel = -1;
+        tsdPtr->serial = 0;
 
-	tsdPtr->levels = (StackLevel *) ckalloc((unsigned)
-                (5*sizeof(StackLevel)));
-	for (i = 0; i < NUM_STACKS; i++) {
-	    tsdPtr->stacks[i] = NewArray(10);
-	    tsdPtr->levels[0].bases[i] = 0;
-	}
+        tsdPtr->levels = (StackLevel *)ckalloc((unsigned)(5 * sizeof(StackLevel)));
+        for (i = 0; i < NUM_STACKS; i++) {
+            tsdPtr->stacks[i] = NewArray(10);
+            tsdPtr->levels[0].bases[i] = 0;
+        }
 
-	defaultMatchPtr->nameUid = NULL;
-	defaultMatchPtr->child.valueUid = NULL;
-	defaultMatchPtr->priority = -1;
-	defaultMatchPtr->flags = 0;
-	Tcl_CreateThreadExitHandler(OptionThreadExitProc, NULL);
+        defaultMatchPtr->nameUid = NULL;
+        defaultMatchPtr->child.valueUid = NULL;
+        defaultMatchPtr->priority = -1;
+        defaultMatchPtr->flags = 0;
+        Tcl_CreateThreadExitHandler(OptionThreadExitProc, NULL);
     }
 
     /*
@@ -1475,7 +1419,7 @@ OptionInit(register TkMainInfo * mainPtr)
 
     mainPtr->optionRootPtr = NewArray(20);
     interp = Tcl_CreateInterp();
-    (void) GetDefaultOptions(interp, mainPtr->winPtr);
+    (void)GetDefaultOptions(interp, mainPtr->winPtr);
     Tcl_DeleteInterp(interp);
 }
 
@@ -1498,19 +1442,17 @@ OptionInit(register TkMainInfo * mainPtr)
  *--------------------------------------------------------------
  */
 
-static void
-ClearOptionTree(ElArray * arrayPtr)
+static void ClearOptionTree(ElArray *arrayPtr)
 {
     register Element *elPtr;
     int count;
 
-    for (count = arrayPtr->numUsed, elPtr = arrayPtr->els;  count > 0;
-	    count--, elPtr++) {
-	if (elPtr->flags & NODE) {
-	    ClearOptionTree(elPtr->child.arrayPtr);
-	}
+    for (count = arrayPtr->numUsed, elPtr = arrayPtr->els; count > 0; count--, elPtr++) {
+        if (elPtr->flags & NODE) {
+            ClearOptionTree(elPtr->child.arrayPtr);
+        }
     }
-    ckfree((char *) arrayPtr);
+    ckfree((char *)arrayPtr);
 }
 
 /*
@@ -1533,8 +1475,7 @@ ClearOptionTree(ElArray * arrayPtr)
  *--------------------------------------------------------------
  */
 
-static int
-GetDefaultOptions(Tcl_Interp * interp, TkWindow * winPtr)
+static int GetDefaultOptions(Tcl_Interp *interp, TkWindow *winPtr)
 {
     char *regProp;
     int result, actualFormat;
@@ -1546,18 +1487,14 @@ GetDefaultOptions(Tcl_Interp * interp, TkWindow * winPtr)
      */
 
     regProp = NULL;
-    result = XGetWindowProperty(winPtr->display,
-	    RootWindow(winPtr->display, 0),
-	    XA_RESOURCE_MANAGER, 0, 100000,
-	    False, XA_STRING, &actualType, &actualFormat,
-	    &numItems, &bytesAfter, (unsigned char **) &regProp);
+    result = XGetWindowProperty(winPtr->display, RootWindow(winPtr->display, 0),
+                                XA_RESOURCE_MANAGER, 0, 100000, False, XA_STRING, &actualType,
+                                &actualFormat, &numItems, &bytesAfter, (unsigned char **)&regProp);
 
-    if ((result == Success) && (actualType == XA_STRING)
-	    && (actualFormat == 8)) {
-	result = AddFromString(interp, (Tk_Window) winPtr, regProp,
-		TK_USER_DEFAULT_PRIO);
-	XFree(regProp);
-	return result;
+    if ((result == Success) && (actualType == XA_STRING) && (actualFormat == 8)) {
+        result = AddFromString(interp, (Tk_Window)winPtr, regProp, TK_USER_DEFAULT_PRIO);
+        XFree(regProp);
+        return result;
     }
 
     /*
@@ -1566,9 +1503,8 @@ GetDefaultOptions(Tcl_Interp * interp, TkWindow * winPtr)
      */
 
     if (regProp != NULL) {
-	XFree(regProp);
+        XFree(regProp);
     }
-    result = ReadOptionFile(interp, (Tk_Window) winPtr, "~/.Xdefaults",
-	    TK_USER_DEFAULT_PRIO);
+    result = ReadOptionFile(interp, (Tk_Window)winPtr, "~/.Xdefaults", TK_USER_DEFAULT_PRIO);
     return result;
 }

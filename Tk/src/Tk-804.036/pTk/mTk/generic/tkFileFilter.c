@@ -15,17 +15,12 @@
 #include "tkInt.h"
 #include "tkFileFilter.h"
 
-static int		AddClause _ANSI_ARGS_((
-			    Tcl_Interp * interp, FileFilter * filterPtr,
-			    Tcl_Obj * patternsStr, Tcl_Obj * ostypesStr,
-			    int isWindows));
-static void		FreeClauses _ANSI_ARGS_((FileFilter * filterPtr));
-static void		FreeGlobPatterns _ANSI_ARGS_((
-			    FileFilterClause * clausePtr));
-static void		FreeMacFileTypes _ANSI_ARGS_((
-			    FileFilterClause * clausePtr));
-static FileFilter *	GetFilter _ANSI_ARGS_((FileFilterList * flistPtr,
-			    CONST char * name));
+static int AddClause _ANSI_ARGS_((Tcl_Interp * interp, FileFilter *filterPtr, Tcl_Obj *patternsStr,
+                                  Tcl_Obj *ostypesStr, int isWindows));
+static void FreeClauses _ANSI_ARGS_((FileFilter * filterPtr));
+static void FreeGlobPatterns _ANSI_ARGS_((FileFilterClause * clausePtr));
+static void FreeMacFileTypes _ANSI_ARGS_((FileFilterClause * clausePtr));
+static FileFilter *GetFilter _ANSI_ARGS_((FileFilterList * flistPtr, CONST char *name));
 
 /*
  *----------------------------------------------------------------------
@@ -49,8 +44,7 @@ static FileFilter *	GetFilter _ANSI_ARGS_((FileFilterList * flistPtr,
  *----------------------------------------------------------------------
  */
 
-void
-TkInitFileFilters(FileFilterList * flistPtr)
+void TkInitFileFilters(FileFilterList *flistPtr)
 {
     flistPtr->filters = NULL;
     flistPtr->filtersTail = NULL;
@@ -77,25 +71,24 @@ TkInitFileFilters(FileFilterList * flistPtr)
  *	The fields in flistPtr are changed according to string.
  *----------------------------------------------------------------------
  */
-int
-TkGetFileFilters(Tcl_Interp * interp, FileFilterList * flistPtr, Tcl_Obj * arg, int isWindows)
+int TkGetFileFilters(Tcl_Interp *interp, FileFilterList *flistPtr, Tcl_Obj *arg, int isWindows)
 {
     int listArgc;
-    Tcl_Obj * * listArgv = NULL;
-    Tcl_Obj * * typeInfo = NULL;
+    Tcl_Obj **listArgv = NULL;
+    Tcl_Obj **typeInfo = NULL;
     int typeCount;
     int code = TCL_OK;
     int i;
 
     if (arg == NULL) {
-	goto done;
+        goto done;
     }
 
     if (Tcl_ListObjGetElements(interp, arg, &listArgc, &listArgv) != TCL_OK) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
     if (listArgc == 0) {
-	goto done;
+        goto done;
     }
 
     /*
@@ -105,44 +98,42 @@ TkGetFileFilters(Tcl_Interp * interp, FileFilterList * flistPtr, Tcl_Obj * arg, 
      */
     TkFreeFileFilters(flistPtr);
 
-    for (i = 0; i<listArgc; i++) {
-	/*
+    for (i = 0; i < listArgc; i++) {
+        /*
 	 * Each file type should have two or three elements: the first one
 	 * is the name of the type and the second is the filter of the type.
 	 * The third is the Mac OSType ID, but we don't care about them here.
 	 */
-	FileFilter * filterPtr;
+        FileFilter *filterPtr;
 
-	if (Tcl_ListObjGetElements(interp, listArgv[i], &typeCount, &typeInfo) != TCL_OK) {
-	    code = TCL_ERROR;
-	    goto done;
-	}
-	
-	if (typeCount != 2 && typeCount != 3) {
-	    Tcl_AppendResult(interp, "bad file type \"", Tcl_GetString(listArgv[i]), "\", ",
-		"should be \"typeName {extension ?extensions ...?} ",
-		"?{macType ?macTypes ...?}?\"",	NULL);
-	    code = TCL_ERROR;
-	    goto done;
-	}
+        if (Tcl_ListObjGetElements(interp, listArgv[i], &typeCount, &typeInfo) != TCL_OK) {
+            code = TCL_ERROR;
+            goto done;
+        }
 
-	filterPtr = GetFilter(flistPtr, Tcl_GetString(typeInfo[0]));
+        if (typeCount != 2 && typeCount != 3) {
+            Tcl_AppendResult(interp, "bad file type \"", Tcl_GetString(listArgv[i]), "\", ",
+                             "should be \"typeName {extension ?extensions ...?} ",
+                             "?{macType ?macTypes ...?}?\"", NULL);
+            code = TCL_ERROR;
+            goto done;
+        }
 
-	if (typeCount == 2) {
-	    code = AddClause(interp, filterPtr, typeInfo[1], NULL,
-		isWindows);
-	} else {
-	    code = AddClause(interp, filterPtr, typeInfo[1], typeInfo[2],
-		isWindows);
-	}
-	if (code != TCL_OK) {
-	    goto done;
-	}
+        filterPtr = GetFilter(flistPtr, Tcl_GetString(typeInfo[0]));
 
-	typeInfo = NULL;
+        if (typeCount == 2) {
+            code = AddClause(interp, filterPtr, typeInfo[1], NULL, isWindows);
+        } else {
+            code = AddClause(interp, filterPtr, typeInfo[1], typeInfo[2], isWindows);
+        }
+        if (code != TCL_OK) {
+            goto done;
+        }
+
+        typeInfo = NULL;
     }
 
-  done:
+done:
     return code;
 }
 
@@ -161,18 +152,17 @@ TkGetFileFilters(Tcl_Interp * interp, FileFilterList * flistPtr, Tcl_Obj * arg, 
  *----------------------------------------------------------------------
  */
 
-void
-TkFreeFileFilters(FileFilterList * flistPtr)
+void TkFreeFileFilters(FileFilterList *flistPtr)
 {
-    FileFilter * filterPtr, *toFree;
+    FileFilter *filterPtr, *toFree;
 
-    filterPtr=flistPtr->filters;
+    filterPtr = flistPtr->filters;
     while (filterPtr) {
-	toFree = filterPtr;
-	filterPtr=filterPtr->next;
-	FreeClauses(toFree);
-	ckfree((char*)toFree->name);
-	ckfree((char*)toFree);
+        toFree = filterPtr;
+        filterPtr = filterPtr->next;
+        FreeClauses(toFree);
+        ckfree((char *)toFree->name);
+        ckfree((char *)toFree);
     }
     flistPtr->filters = NULL;
 }
@@ -192,126 +182,122 @@ TkFreeFileFilters(FileFilterList * flistPtr)
  *----------------------------------------------------------------------
  */
 
-static int AddClause(Tcl_Interp * interp, FileFilter * filterPtr, Tcl_Obj * patternsStr, Tcl_Obj * ostypesStr, int isWindows)
+static int AddClause(Tcl_Interp *interp, FileFilter *filterPtr, Tcl_Obj *patternsStr,
+                     Tcl_Obj *ostypesStr, int isWindows)
 {
     Tcl_Obj **globList = NULL;
     int globCount;
     Tcl_Obj **ostypeList = NULL;
     int ostypeCount;
-    FileFilterClause * clausePtr;
+    FileFilterClause *clausePtr;
     int i;
     int code = TCL_OK;
 
-    if (Tcl_ListObjGetElements(interp, patternsStr, &globCount, &globList)!= TCL_OK) {
-	code = TCL_ERROR;
-	goto done;
+    if (Tcl_ListObjGetElements(interp, patternsStr, &globCount, &globList) != TCL_OK) {
+        code = TCL_ERROR;
+        goto done;
     }
     if (ostypesStr != NULL) {
-	if (Tcl_ListObjGetElements(interp, ostypesStr, &ostypeCount, &ostypeList)
-		!= TCL_OK) {
-	    code = TCL_ERROR;
-	    goto done;
-	}
-	for (i=0; i<ostypeCount; i++) {
-	    if (strlen(Tcl_GetStringFromObj(ostypeList[i],NULL)) != 4) {
-		Tcl_AppendResult(interp, "bad Macintosh file type \"",
-		    ostypeList[i], "\"", NULL);
-		code = TCL_ERROR;
-		goto done;
-	    }
-	}
+        if (Tcl_ListObjGetElements(interp, ostypesStr, &ostypeCount, &ostypeList) != TCL_OK) {
+            code = TCL_ERROR;
+            goto done;
+        }
+        for (i = 0; i < ostypeCount; i++) {
+            if (strlen(Tcl_GetStringFromObj(ostypeList[i], NULL)) != 4) {
+                Tcl_AppendResult(interp, "bad Macintosh file type \"", ostypeList[i], "\"", NULL);
+                code = TCL_ERROR;
+                goto done;
+            }
+        }
     }
 
     /*
      * Add the clause into the list of clauses
      */
 
-    clausePtr = (FileFilterClause*)ckalloc(sizeof(FileFilterClause));
-    clausePtr->patterns     = NULL;
+    clausePtr = (FileFilterClause *)ckalloc(sizeof(FileFilterClause));
+    clausePtr->patterns = NULL;
     clausePtr->patternsTail = NULL;
-    clausePtr->macTypes     = NULL;
+    clausePtr->macTypes = NULL;
     clausePtr->macTypesTail = NULL;
 
     if (filterPtr->clauses == NULL) {
-	filterPtr->clauses = filterPtr->clausesTail = clausePtr;
+        filterPtr->clauses = filterPtr->clausesTail = clausePtr;
     } else {
-	filterPtr->clausesTail->next = clausePtr;
-	filterPtr->clausesTail = clausePtr;
+        filterPtr->clausesTail->next = clausePtr;
+        filterPtr->clausesTail = clausePtr;
     }
     clausePtr->next = NULL;
 
     if (globCount > 0 && globList != NULL) {
-	for (i=0; i<globCount; i++) {
-	    GlobPattern * globPtr = (GlobPattern*)ckalloc(sizeof(GlobPattern));
-	    int len;
-	    char *globi = Tcl_GetStringFromObj(globList[i],NULL);
-	
-	    len = (strlen(globi) + 1) * sizeof(char);
+        for (i = 0; i < globCount; i++) {
+            GlobPattern *globPtr = (GlobPattern *)ckalloc(sizeof(GlobPattern));
+            int len;
+            char *globi = Tcl_GetStringFromObj(globList[i], NULL);
 
-	    if (globi[0] && globi[0] != '*') {
-		/*
+            len = (strlen(globi) + 1) * sizeof(char);
+
+            if (globi[0] && globi[0] != '*') {
+                /*
 		 * Prepend a "*" to patterns that do not have a leading "*"
 		 */
-		globPtr->pattern = (char*)ckalloc((unsigned int) len+1);
-		globPtr->pattern[0] = '*';
-		strcpy(globPtr->pattern+1, globi);
-	    }
-	    else if (isWindows) {
-		if (strcmp(globi, "*") == 0) {
-		    globPtr->pattern = (char*)ckalloc(4*sizeof(char));
-		    strcpy(globPtr->pattern, "*.*");
-		}
-		else if (strcmp(globi, "") == 0) {
-		    /*
+                globPtr->pattern = (char *)ckalloc((unsigned int)len + 1);
+                globPtr->pattern[0] = '*';
+                strcpy(globPtr->pattern + 1, globi);
+            } else if (isWindows) {
+                if (strcmp(globi, "*") == 0) {
+                    globPtr->pattern = (char *)ckalloc(4 * sizeof(char));
+                    strcpy(globPtr->pattern, "*.*");
+                } else if (strcmp(globi, "") == 0) {
+                    /*
 		     * An empty string means "match all files with no
 		     * extensions"
 		     * BUG: "*." actually matches with all files on Win95
 		     */
-		    globPtr->pattern = (char*)ckalloc(3*sizeof(char));
-		    strcpy(globPtr->pattern, "*.");
-		}
-		else {
-		    globPtr->pattern = (char*)ckalloc((unsigned int) len);
-		    strcpy(globPtr->pattern, globi);
-		}
-	    } else {
-		globPtr->pattern = (char*)ckalloc((unsigned int) len);
-		strcpy(globPtr->pattern, globi);
-	    }
+                    globPtr->pattern = (char *)ckalloc(3 * sizeof(char));
+                    strcpy(globPtr->pattern, "*.");
+                } else {
+                    globPtr->pattern = (char *)ckalloc((unsigned int)len);
+                    strcpy(globPtr->pattern, globi);
+                }
+            } else {
+                globPtr->pattern = (char *)ckalloc((unsigned int)len);
+                strcpy(globPtr->pattern, globi);
+            }
 
-	    /*
+            /*
 	     * Add the glob pattern into the list of patterns.
 	     */
 
-	    if (clausePtr->patterns == NULL) {
-		clausePtr->patterns = clausePtr->patternsTail = globPtr;
-	    } else {
-		clausePtr->patternsTail->next = globPtr;
-		clausePtr->patternsTail = globPtr;
-	    }
-	    globPtr->next = NULL;
-	}
+            if (clausePtr->patterns == NULL) {
+                clausePtr->patterns = clausePtr->patternsTail = globPtr;
+            } else {
+                clausePtr->patternsTail->next = globPtr;
+                clausePtr->patternsTail = globPtr;
+            }
+            globPtr->next = NULL;
+        }
     }
     if (ostypeCount > 0 && ostypeList != NULL) {
-	for (i=0; i<ostypeCount; i++) {
-	    MacFileType * mfPtr = (MacFileType*)ckalloc(sizeof(MacFileType));
+        for (i = 0; i < ostypeCount; i++) {
+            MacFileType *mfPtr = (MacFileType *)ckalloc(sizeof(MacFileType));
 
-	    memcpy(&mfPtr->type, Tcl_GetStringFromObj(ostypeList[i],NULL), sizeof(OSType));
+            memcpy(&mfPtr->type, Tcl_GetStringFromObj(ostypeList[i], NULL), sizeof(OSType));
 
-	    /*
+            /*
 	     * Add the Mac type pattern into the list of Mac types
 	     */
-	    if (clausePtr->macTypes == NULL) {
-		clausePtr->macTypes = clausePtr->macTypesTail = mfPtr;
-	    } else {
-		clausePtr->macTypesTail->next = mfPtr;
-		clausePtr->macTypesTail = mfPtr;
-	    }
-	    mfPtr->next = NULL;
-	}
+            if (clausePtr->macTypes == NULL) {
+                clausePtr->macTypes = clausePtr->macTypesTail = mfPtr;
+            } else {
+                clausePtr->macTypesTail->next = mfPtr;
+                clausePtr->macTypesTail = mfPtr;
+            }
+            mfPtr->next = NULL;
+        }
     }
 
-  done:
+done:
 
     return code;
 }
@@ -331,27 +317,27 @@ static int AddClause(Tcl_Interp * interp, FileFilter * filterPtr, Tcl_Obj * patt
  *----------------------------------------------------------------------
  */
 
-static FileFilter * GetFilter(FileFilterList * flistPtr, CONST char * name)
+static FileFilter *GetFilter(FileFilterList *flistPtr, CONST char *name)
 {
-    FileFilter * filterPtr;
+    FileFilter *filterPtr;
 
-    for (filterPtr=flistPtr->filters; filterPtr; filterPtr=filterPtr->next) {
-	if (strcmp(filterPtr->name, name)==0) {
-	    return filterPtr;
-	}
+    for (filterPtr = flistPtr->filters; filterPtr; filterPtr = filterPtr->next) {
+        if (strcmp(filterPtr->name, name) == 0) {
+            return filterPtr;
+        }
     }
 
-    filterPtr = (FileFilter*)ckalloc(sizeof(FileFilter));
+    filterPtr = (FileFilter *)ckalloc(sizeof(FileFilter));
     filterPtr->clauses = NULL;
     filterPtr->clausesTail = NULL;
-    filterPtr->name = (char*)ckalloc((strlen(name)+1) * sizeof(char));
+    filterPtr->name = (char *)ckalloc((strlen(name) + 1) * sizeof(char));
     strcpy(filterPtr->name, name);
 
     if (flistPtr->filters == NULL) {
-	flistPtr->filters = flistPtr->filtersTail = filterPtr;
+        flistPtr->filters = flistPtr->filtersTail = filterPtr;
     } else {
-	flistPtr->filtersTail->next = filterPtr;
-	flistPtr->filtersTail = filterPtr;
+        flistPtr->filtersTail->next = filterPtr;
+        flistPtr->filtersTail = filterPtr;
     }
     filterPtr->next = NULL;
 
@@ -374,18 +360,17 @@ static FileFilter * GetFilter(FileFilterList * flistPtr, CONST char * name)
  *----------------------------------------------------------------------
  */
 
-static void
-FreeClauses(FileFilter * filterPtr)
+static void FreeClauses(FileFilter *filterPtr)
 {
-    FileFilterClause * clausePtr, * toFree;
+    FileFilterClause *clausePtr, *toFree;
 
     clausePtr = filterPtr->clauses;
     while (clausePtr) {
-	toFree = clausePtr;
-	clausePtr=clausePtr->next;
-	FreeGlobPatterns(toFree);
-	FreeMacFileTypes(toFree);
-	ckfree((char*)toFree);
+        toFree = clausePtr;
+        clausePtr = clausePtr->next;
+        FreeGlobPatterns(toFree);
+        FreeMacFileTypes(toFree);
+        ckfree((char *)toFree);
     }
     filterPtr->clauses = NULL;
     filterPtr->clausesTail = NULL;
@@ -406,18 +391,17 @@ FreeClauses(FileFilter * filterPtr)
  *----------------------------------------------------------------------
  */
 
-static void
-FreeGlobPatterns(FileFilterClause * clausePtr)
+static void FreeGlobPatterns(FileFilterClause *clausePtr)
 {
-    GlobPattern * globPtr, * toFree;
+    GlobPattern *globPtr, *toFree;
 
     globPtr = clausePtr->patterns;
     while (globPtr) {
-	toFree = globPtr;
-	globPtr=globPtr->next;
+        toFree = globPtr;
+        globPtr = globPtr->next;
 
-	ckfree((char*)toFree->pattern);
-	ckfree((char*)toFree);
+        ckfree((char *)toFree->pattern);
+        ckfree((char *)toFree);
     }
     clausePtr->patterns = NULL;
 }
@@ -437,17 +421,15 @@ FreeGlobPatterns(FileFilterClause * clausePtr)
  *----------------------------------------------------------------------
  */
 
-static void
-FreeMacFileTypes(FileFilterClause * clausePtr)
+static void FreeMacFileTypes(FileFilterClause *clausePtr)
 {
-    MacFileType * mfPtr, * toFree;
+    MacFileType *mfPtr, *toFree;
 
     mfPtr = clausePtr->macTypes;
     while (mfPtr) {
-	toFree = mfPtr;
-	mfPtr=mfPtr->next;
-	ckfree((char*)toFree);
+        toFree = mfPtr;
+        mfPtr = mfPtr->next;
+        ckfree((char *)toFree);
     }
     clausePtr->macTypes = NULL;
 }
-

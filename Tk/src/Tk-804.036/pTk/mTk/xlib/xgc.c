@@ -15,21 +15,20 @@
 #include <tkInt.h>
 
 #if !defined(MAC_TCL) && !defined(MAC_OSX_TK)
-#	include <X11/Xlib.h>
+#include <X11/Xlib.h>
 #endif
 #ifdef MAC_TCL
-#	include <Xlib.h>
-#	include <X.h>
-#	define Cursor XCursor
-#	define Region XRegion
+#include <Xlib.h>
+#include <X.h>
+#define Cursor XCursor
+#define Region XRegion
 #endif
 #ifdef MAC_OSX_TK
-#	include <X11/Xlib.h>
-#	include <X11/X.h>
-#	define Cursor XCursor
-#	define Region XRegion
+#include <X11/Xlib.h>
+#include <X11/X.h>
+#define Cursor XCursor
+#define Region XRegion
 #endif
-
 
 /*
  *----------------------------------------------------------------------
@@ -47,12 +46,11 @@
  *----------------------------------------------------------------------
  */
 
-GC
-XCreateGC(Display* display, Drawable d, unsigned long mask, XGCValues* values)
+GC XCreateGC(Display *display, Drawable d, unsigned long mask, XGCValues *values)
 {
     GC gp;
 
-/*
+    /*
  * In order to have room for a dash list, MAX_DASH_LIST_SIZE extra chars are
  * defined, which is invisible from the outside. The list is assumed to end
  * with a 0-char, so this must be set explicitely during initialization.
@@ -62,39 +60,39 @@ XCreateGC(Display* display, Drawable d, unsigned long mask, XGCValues* values)
 
     gp = (XGCValues *)ckalloc(sizeof(XGCValues) + MAX_DASH_LIST_SIZE);
     if (!gp) {
-	return None;
+        return None;
     }
 
-    gp->function = 	(mask & GCFunction) 	?values->function	:GXcopy;
-    gp->plane_mask = 	(mask & GCPlaneMask) 	?values->plane_mask 	:~0;
-    gp->foreground = 	(mask & GCForeground) 	?values->foreground 	:0;
-    gp->background = 	(mask & GCBackground) 	?values->background 	:0xffffff;
-    gp->line_width = 	(mask & GCLineWidth)	?values->line_width	:0;
-    gp->line_style = 	(mask & GCLineStyle)	?values->line_style	:LineSolid;
-    gp->cap_style =  	(mask & GCCapStyle)	?values->cap_style	:0;
-    gp->join_style = 	(mask & GCJoinStyle)	?values->join_style	:0;
-    gp->fill_style =  	(mask & GCFillStyle)	?values->fill_style	:FillSolid;
-    gp->fill_rule =  	(mask & GCFillRule)	?values->fill_rule	:WindingRule;
-    gp->arc_mode = 	(mask & GCArcMode)	?values->arc_mode	:ArcPieSlice;
-    gp->tile = 		(mask & GCTile)		?values->tile		:None;
-    gp->stipple = 	(mask & GCStipple)	?values->stipple	:None;
-    gp->ts_x_origin = 	(mask & GCTileStipXOrigin)	?values->ts_x_origin:0;
-    gp->ts_y_origin = 	(mask & GCTileStipYOrigin)	?values->ts_y_origin:0;
-    gp->font = 		(mask & GCFont)		?values->font		:None;
-    gp->subwindow_mode = (mask & GCSubwindowMode)?values->subwindow_mode:ClipByChildren;
-    gp->graphics_exposures = (mask & GCGraphicsExposures)?values->graphics_exposures:True;
-    gp->clip_x_origin = (mask & GCClipXOrigin)	?values->clip_x_origin	:0;
-    gp->clip_y_origin = (mask & GCClipYOrigin)	?values->clip_y_origin	:0;
-    gp->dash_offset = 	(mask & GCDashOffset)	?values->dash_offset	:0;
-    gp->dashes = 	(mask & GCDashList)	?values->dashes		:4;
-    (&(gp->dashes))[1] = 	0;
+    gp->function = (mask & GCFunction) ? values->function : GXcopy;
+    gp->plane_mask = (mask & GCPlaneMask) ? values->plane_mask : ~0;
+    gp->foreground = (mask & GCForeground) ? values->foreground : 0;
+    gp->background = (mask & GCBackground) ? values->background : 0xffffff;
+    gp->line_width = (mask & GCLineWidth) ? values->line_width : 0;
+    gp->line_style = (mask & GCLineStyle) ? values->line_style : LineSolid;
+    gp->cap_style = (mask & GCCapStyle) ? values->cap_style : 0;
+    gp->join_style = (mask & GCJoinStyle) ? values->join_style : 0;
+    gp->fill_style = (mask & GCFillStyle) ? values->fill_style : FillSolid;
+    gp->fill_rule = (mask & GCFillRule) ? values->fill_rule : WindingRule;
+    gp->arc_mode = (mask & GCArcMode) ? values->arc_mode : ArcPieSlice;
+    gp->tile = (mask & GCTile) ? values->tile : None;
+    gp->stipple = (mask & GCStipple) ? values->stipple : None;
+    gp->ts_x_origin = (mask & GCTileStipXOrigin) ? values->ts_x_origin : 0;
+    gp->ts_y_origin = (mask & GCTileStipYOrigin) ? values->ts_y_origin : 0;
+    gp->font = (mask & GCFont) ? values->font : None;
+    gp->subwindow_mode = (mask & GCSubwindowMode) ? values->subwindow_mode : ClipByChildren;
+    gp->graphics_exposures = (mask & GCGraphicsExposures) ? values->graphics_exposures : True;
+    gp->clip_x_origin = (mask & GCClipXOrigin) ? values->clip_x_origin : 0;
+    gp->clip_y_origin = (mask & GCClipYOrigin) ? values->clip_y_origin : 0;
+    gp->dash_offset = (mask & GCDashOffset) ? values->dash_offset : 0;
+    gp->dashes = (mask & GCDashList) ? values->dashes : 4;
+    (&(gp->dashes))[1] = 0;
 
     if (mask & GCClipMask) {
-	gp->clip_mask = (Pixmap)ckalloc(sizeof(TkpClipMask));
-	((TkpClipMask*)gp->clip_mask)->type = TKP_CLIP_PIXMAP;
-	((TkpClipMask*)gp->clip_mask)->value.pixmap = values->clip_mask;
+        gp->clip_mask = (Pixmap)ckalloc(sizeof(TkpClipMask));
+        ((TkpClipMask *)gp->clip_mask)->type = TKP_CLIP_PIXMAP;
+        ((TkpClipMask *)gp->clip_mask)->value.pixmap = values->clip_mask;
     } else {
-	gp->clip_mask = None;
+        gp->clip_mask = None;
     }
 
     return gp;
@@ -117,32 +115,78 @@ XCreateGC(Display* display, Drawable d, unsigned long mask, XGCValues* values)
  *----------------------------------------------------------------------
  */
 
-void
-XChangeGC(Display * d, GC gc, unsigned long mask, XGCValues * values)
+void XChangeGC(Display *d, GC gc, unsigned long mask, XGCValues *values)
 {
-    if (mask & GCFunction) { gc->function = values->function; }
-    if (mask & GCPlaneMask) { gc->plane_mask = values->plane_mask; }
-    if (mask & GCForeground) { gc->foreground = values->foreground; }
-    if (mask & GCBackground) { gc->background = values->background; }
-    if (mask & GCLineWidth) { gc->line_width = values->line_width; }
-    if (mask & GCLineStyle) { gc->line_style = values->line_style; }
-    if (mask & GCCapStyle) { gc->cap_style = values->cap_style; }
-    if (mask & GCJoinStyle) { gc->join_style = values->join_style; }
-    if (mask & GCFillStyle) { gc->fill_style = values->fill_style; }
-    if (mask & GCFillRule) { gc->fill_rule = values->fill_rule; }
-    if (mask & GCArcMode) { gc->arc_mode = values->arc_mode; }
-    if (mask & GCTile) { gc->tile = values->tile; }
-    if (mask & GCStipple) { gc->stipple = values->stipple; }
-    if (mask & GCTileStipXOrigin) { gc->ts_x_origin = values->ts_x_origin; }
-    if (mask & GCTileStipYOrigin) { gc->ts_y_origin = values->ts_y_origin; }
-    if (mask & GCFont) { gc->font = values->font; }
-    if (mask & GCSubwindowMode) { gc->subwindow_mode = values->subwindow_mode; }
-    if (mask & GCGraphicsExposures) { gc->graphics_exposures = values->graphics_exposures; }
-    if (mask & GCClipXOrigin) { gc->clip_x_origin = values->clip_x_origin; }
-    if (mask & GCClipYOrigin) { gc->clip_y_origin = values->clip_y_origin; }
-    if (mask & GCClipMask) { XSetClipMask(d, gc, values->clip_mask); }
-    if (mask & GCDashOffset) { gc->dash_offset = values->dash_offset; }
-    if (mask & GCDashList) { gc->dashes = values->dashes; (&(gc->dashes))[1] = 0;}
+    if (mask & GCFunction) {
+        gc->function = values->function;
+    }
+    if (mask & GCPlaneMask) {
+        gc->plane_mask = values->plane_mask;
+    }
+    if (mask & GCForeground) {
+        gc->foreground = values->foreground;
+    }
+    if (mask & GCBackground) {
+        gc->background = values->background;
+    }
+    if (mask & GCLineWidth) {
+        gc->line_width = values->line_width;
+    }
+    if (mask & GCLineStyle) {
+        gc->line_style = values->line_style;
+    }
+    if (mask & GCCapStyle) {
+        gc->cap_style = values->cap_style;
+    }
+    if (mask & GCJoinStyle) {
+        gc->join_style = values->join_style;
+    }
+    if (mask & GCFillStyle) {
+        gc->fill_style = values->fill_style;
+    }
+    if (mask & GCFillRule) {
+        gc->fill_rule = values->fill_rule;
+    }
+    if (mask & GCArcMode) {
+        gc->arc_mode = values->arc_mode;
+    }
+    if (mask & GCTile) {
+        gc->tile = values->tile;
+    }
+    if (mask & GCStipple) {
+        gc->stipple = values->stipple;
+    }
+    if (mask & GCTileStipXOrigin) {
+        gc->ts_x_origin = values->ts_x_origin;
+    }
+    if (mask & GCTileStipYOrigin) {
+        gc->ts_y_origin = values->ts_y_origin;
+    }
+    if (mask & GCFont) {
+        gc->font = values->font;
+    }
+    if (mask & GCSubwindowMode) {
+        gc->subwindow_mode = values->subwindow_mode;
+    }
+    if (mask & GCGraphicsExposures) {
+        gc->graphics_exposures = values->graphics_exposures;
+    }
+    if (mask & GCClipXOrigin) {
+        gc->clip_x_origin = values->clip_x_origin;
+    }
+    if (mask & GCClipYOrigin) {
+        gc->clip_y_origin = values->clip_y_origin;
+    }
+    if (mask & GCClipMask) {
+        XSetClipMask(d, gc, values->clip_mask);
+    }
+    if (mask & GCDashOffset) {
+        gc->dash_offset = values->dash_offset;
+    }
+    if (mask & GCDashList) {
+        gc->dashes = values->dashes;
+        (&(gc->dashes))[1] = 0;
+    }
 }
 
 /*
@@ -161,13 +205,13 @@ XChangeGC(Display * d, GC gc, unsigned long mask, XGCValues * values)
  *----------------------------------------------------------------------
  */
 
-void XFreeGC(Display * d, GC gc)
+void XFreeGC(Display *d, GC gc)
 {
     if (gc != None) {
-	if (gc->clip_mask != None) {
-	    ckfree((char*) gc->clip_mask);
-	}
-	ckfree((char *) gc);
+        if (gc->clip_mask != None) {
+            ckfree((char *)gc->clip_mask);
+        }
+        ckfree((char *)gc);
     }
 }
 
@@ -188,20 +232,17 @@ void XFreeGC(Display * d, GC gc)
  *----------------------------------------------------------------------
  */
 
-void
-XSetForeground(Display * display, GC gc, unsigned long foreground)
+void XSetForeground(Display *display, GC gc, unsigned long foreground)
 {
     gc->foreground = foreground;
 }
 
-void
-XSetBackground(Display * display, GC gc, unsigned long background)
+void XSetBackground(Display *display, GC gc, unsigned long background)
 {
     gc->background = background;
 }
 
-void
-XSetDashes(Display* display, GC gc, int dash_offset, _Xconst char* dash_list, int n)
+void XSetDashes(Display *display, GC gc, int dash_offset, _Xconst char *dash_list, int n)
 {
     char *p = &(gc->dashes);
 
@@ -212,65 +253,57 @@ XSetDashes(Display* display, GC gc, int dash_offset, _Xconst char* dash_list, in
     TkWinDeletePen(gc->fgExtPen);
 #endif
     gc->dash_offset = dash_offset;
-    if (n > MAX_DASH_LIST_SIZE) n = MAX_DASH_LIST_SIZE;
+    if (n > MAX_DASH_LIST_SIZE)
+        n = MAX_DASH_LIST_SIZE;
     while (n-- > 0) {
-	*p++ = *dash_list++;
+        *p++ = *dash_list++;
     }
     *p = 0;
 }
 
-void
-XSetFunction(Display * display, GC gc, int function)
+void XSetFunction(Display *display, GC gc, int function)
 {
     gc->function = function;
 }
 
-void
-XSetFillRule(Display * display, GC gc, int fill_rule)
+void XSetFillRule(Display *display, GC gc, int fill_rule)
 {
     gc->fill_rule = fill_rule;
 }
 
-void
-XSetFillStyle(Display * display, GC gc, int fill_style)
+void XSetFillStyle(Display *display, GC gc, int fill_style)
 {
     gc->fill_style = fill_style;
 }
 
-void
-XSetTSOrigin(Display * display, GC gc, int x, int y)
+void XSetTSOrigin(Display *display, GC gc, int x, int y)
 {
     gc->ts_x_origin = x;
     gc->ts_y_origin = y;
 }
 
-void
-XSetFont(Display * display, GC gc, Font font)
+void XSetFont(Display *display, GC gc, Font font)
 {
     gc->font = font;
 }
 
-void
-XSetArcMode(Display * display, GC gc, int arc_mode)
+void XSetArcMode(Display *display, GC gc, int arc_mode)
 {
     gc->arc_mode = arc_mode;
 }
 
-void
-XSetStipple(Display * display, GC gc, Pixmap stipple)
+void XSetStipple(Display *display, GC gc, Pixmap stipple)
 {
     gc->stipple = stipple;
 }
 
-void
-XSetLineAttributes(display, gc, line_width, line_style, cap_style,
-	join_style)
-    Display *display;
-    GC gc;
-    unsigned int line_width;
-    int line_style;
-    int cap_style;
-    int join_style;
+void XSetLineAttributes(display, gc, line_width, line_style, cap_style,
+                        join_style) Display *display;
+GC gc;
+unsigned int line_width;
+int line_style;
+int cap_style;
+int join_style;
 {
     gc->line_width = line_width;
     gc->line_style = line_style;
@@ -278,8 +311,7 @@ XSetLineAttributes(display, gc, line_width, line_style, cap_style,
     gc->join_style = join_style;
 }
 
-void
-XSetClipOrigin(Display* display, GC gc, int clip_x_origin, int clip_y_origin)
+void XSetClipOrigin(Display *display, GC gc, int clip_x_origin, int clip_y_origin)
 {
     gc->clip_x_origin = clip_x_origin;
     gc->clip_y_origin = clip_y_origin;
@@ -306,59 +338,54 @@ XSetClipOrigin(Display* display, GC gc, int clip_x_origin, int clip_y_origin)
  *----------------------------------------------------------------------
  */
 
-void
-TkSetRegion(Display* display, GC gc, TkRegion r)
+void TkSetRegion(Display *display, GC gc, TkRegion r)
 {
     if (r == None) {
-	if (gc->clip_mask) {
-	    ckfree((char*) gc->clip_mask);
-	    gc->clip_mask = None;
-	}
-	return;
+        if (gc->clip_mask) {
+            ckfree((char *)gc->clip_mask);
+            gc->clip_mask = None;
+        }
+        return;
     }
 
     if (gc->clip_mask == None) {
-	gc->clip_mask = (Pixmap)ckalloc(sizeof(TkpClipMask));
+        gc->clip_mask = (Pixmap)ckalloc(sizeof(TkpClipMask));
     }
-    ((TkpClipMask*)gc->clip_mask)->type = TKP_CLIP_REGION;
-    ((TkpClipMask*)gc->clip_mask)->value.region = r;
+    ((TkpClipMask *)gc->clip_mask)->type = TKP_CLIP_REGION;
+    ((TkpClipMask *)gc->clip_mask)->value.region = r;
 }
 
-void
-XSetClipMask(Display* display, GC gc, Pixmap pixmap)
+void XSetClipMask(Display *display, GC gc, Pixmap pixmap)
 {
     if (pixmap == None) {
-	if (gc->clip_mask) {
-	    ckfree((char*) gc->clip_mask);
-	    gc->clip_mask = None;
-	}
-	return;
+        if (gc->clip_mask) {
+            ckfree((char *)gc->clip_mask);
+            gc->clip_mask = None;
+        }
+        return;
     }
 
     if (gc->clip_mask == None) {
-	gc->clip_mask = (Pixmap)ckalloc(sizeof(TkpClipMask));
+        gc->clip_mask = (Pixmap)ckalloc(sizeof(TkpClipMask));
     }
-    ((TkpClipMask*)gc->clip_mask)->type = TKP_CLIP_PIXMAP;
-    ((TkpClipMask*)gc->clip_mask)->value.pixmap = pixmap;
+    ((TkpClipMask *)gc->clip_mask)->type = TKP_CLIP_PIXMAP;
+    ((TkpClipMask *)gc->clip_mask)->value.pixmap = pixmap;
 }
 
 /*
  * Some additional dummy functions (hopefully implemented soon).
  */
 
-Cursor
-XCreateFontCursor(Display* display, unsigned int shape)
+Cursor XCreateFontCursor(Display *display, unsigned int shape)
 {
-    return (Cursor) 0;
+    return (Cursor)0;
 }
 
-void
-XDrawImageString(Display* display, Drawable d, GC gc, int x, int y, _Xconst char* string, int length)
-{
-}
+void XDrawImageString(Display *display, Drawable d, GC gc, int x, int y, _Xconst char *string,
+                      int length)
+{}
 
-void
-XDrawPoint(Display* display, Drawable d, GC gc, int x, int y)
+void XDrawPoint(Display *display, Drawable d, GC gc, int x, int y)
 {
     XDrawLine(display, d, gc, x, y, x, y);
 }
@@ -376,71 +403,55 @@ XDrawPoints(Display* display, Drawable d, GC gc, XPoint* points, int npoints, in
 #endif
 
 #if !defined(MAC_TCL) && !defined(MAC_OSX_TK)
-void
-XDrawSegments(Display* display, Drawable d, GC gc, XSegment* segments, int nsegments)
-{
-}
+void XDrawSegments(Display *display, Drawable d, GC gc, XSegment *segments, int nsegments)
+{}
 #endif
 
-char *
-XFetchBuffer(Display* display, int* nbytes_return, int buffer)
+char *XFetchBuffer(Display *display, int *nbytes_return, int buffer)
 {
-    return (char *) 0;
+    return (char *)0;
 }
 
-int
-XFetchName(Display* display, Window w, char** window_name_return)
+int XFetchName(Display *display, Window w, char **window_name_return)
 {
     *window_name_return = NULL;
     return 0;
 }
 
-Atom *XListProperties(Display* display, Window w, int* num_prop_return)
+Atom *XListProperties(Display *display, Window w, int *num_prop_return)
 {
-    return (Atom *) 0;
+    return (Atom *)0;
 }
 
-void
-XMapRaised(Display* display, Window w)
-{
-}
+void XMapRaised(Display *display, Window w)
+{}
 
 #ifndef XPutImage
-void
-XPutImage(Display* display, Drawable d, GC gc, XImage * image, int src_x, int src_y, int dest_x, int dest_y, unsigned int width, unsigned int height)
-{
-}
+void XPutImage(Display *display, Drawable d, GC gc, XImage *image, int src_x, int src_y, int dest_x,
+               int dest_y, unsigned int width, unsigned int height)
+{}
 #endif
 
-void XQueryTextExtents(display, font_ID, string, nchars, direction_return,
-	font_ascent_return, font_descent_return, overall_return)
-    Display* display;
-    XID font_ID;
-    _Xconst char* string;
-    int nchars;
-    int* direction_return;
-    int* font_ascent_return;
-    int* font_descent_return;
-    XCharStruct* overall_return;
+void XQueryTextExtents(display, font_ID, string, nchars, direction_return, font_ascent_return,
+                       font_descent_return, overall_return) Display *display;
+XID font_ID;
+_Xconst char *string;
+int nchars;
+int *direction_return;
+int *font_ascent_return;
+int *font_descent_return;
+XCharStruct *overall_return;
 {
 }
 
-void
-XReparentWindow(Display* display, Window w, Window parent, int x, int y)
-{
-}
+void XReparentWindow(Display *display, Window w, Window parent, int x, int y)
+{}
 
-void
-XRotateBuffers(Display* display, int rotate)
-{
-}
+void XRotateBuffers(Display *display, int rotate)
+{}
 
-void
-XStoreBuffer(Display* display, _Xconst char* bytes, int nbytes, int buffer)
-{
-}
+void XStoreBuffer(Display *display, _Xconst char *bytes, int nbytes, int buffer)
+{}
 
-void
-XUndefineCursor(Display* display, Window w)
-{
-}
+void XUndefineCursor(Display *display, Window w)
+{}

@@ -27,17 +27,17 @@
  */
 
 struct TkStressedCmap {
-    Colormap colormap;			/* X's token for the colormap. */
-    int numColors;			/* Number of entries currently active
+    Colormap colormap;              /* X's token for the colormap. */
+    int numColors;                  /* Number of entries currently active
 					 * at *colorPtr. */
-    XColor *colorPtr;			/* Pointer to malloc'ed array of all
+    XColor *colorPtr;               /* Pointer to malloc'ed array of all
 					 * colors that seem to be available in
 					 * the colormap.  Some may not actually
 					 * be available, e.g. because they are
 					 * read-write for another client;  when
 					 * we find this out, we remove them
 					 * from the array. */
-    struct TkStressedCmap *nextPtr;	/* Next in list of all stressed
+    struct TkStressedCmap *nextPtr; /* Next in list of all stressed
 					 * colormaps for the display. */
 };
 
@@ -45,11 +45,10 @@ struct TkStressedCmap {
  * Forward declarations for procedures defined in this file:
  */
 
-static void		DeleteStressedCmap _ANSI_ARGS_((Display *display,
-			    Colormap colormap));
-static void		FindClosestColor _ANSI_ARGS_((Tk_Window tkwin,
-			    XColor *desiredColorPtr, XColor *actualColorPtr));
-
+static void DeleteStressedCmap _ANSI_ARGS_((Display * display, Colormap colormap));
+static void FindClosestColor _ANSI_ARGS_((Tk_Window tkwin, XColor *desiredColorPtr,
+                                          XColor *actualColorPtr));
+
 /*
  *----------------------------------------------------------------------
  *
@@ -67,8 +66,7 @@ static void		FindClosestColor _ANSI_ARGS_((Tk_Window tkwin,
  *----------------------------------------------------------------------
  */
 
-void
-TkpFreeColor(TkColor * tkColPtr)
+void TkpFreeColor(TkColor *tkColPtr)
 {
     Visual *visual;
     Screen *screen = tkColPtr->screen;
@@ -85,20 +83,19 @@ TkpFreeColor(TkColor * tkColPtr)
      */
 
     visual = tkColPtr->visual;
-    if ((visual->class != StaticGray) && (visual->class != StaticColor)
-	    && (tkColPtr->color.pixel != BlackPixelOfScreen(screen))
-	    && (tkColPtr->color.pixel != WhitePixelOfScreen(screen))) {
-	Tk_ErrorHandler handler;
+    if ((visual->class != StaticGray) && (visual->class != StaticColor) &&
+        (tkColPtr->color.pixel != BlackPixelOfScreen(screen)) &&
+        (tkColPtr->color.pixel != WhitePixelOfScreen(screen))) {
+        Tk_ErrorHandler handler;
 
-	handler = Tk_CreateErrorHandler(DisplayOfScreen(screen),
-		-1, -1, -1, (Tk_ErrorProc *) NULL, (ClientData) NULL);
-	XFreeColors(DisplayOfScreen(screen), tkColPtr->colormap,
-		&tkColPtr->color.pixel, 1, 0L);
-	Tk_DeleteErrorHandler(handler);
+        handler = Tk_CreateErrorHandler(DisplayOfScreen(screen), -1, -1, -1, (Tk_ErrorProc *)NULL,
+                                        (ClientData)NULL);
+        XFreeColors(DisplayOfScreen(screen), tkColPtr->colormap, &tkColPtr->color.pixel, 1, 0L);
+        Tk_DeleteErrorHandler(handler);
     }
     DeleteStressedCmap(DisplayOfScreen(screen), tkColPtr->colormap);
 }
-
+
 /*
  *----------------------------------------------------------------------
  *
@@ -117,8 +114,7 @@ TkpFreeColor(TkColor * tkColPtr)
  *----------------------------------------------------------------------
  */
 
-TkColor *
-TkpGetColor(Tk_Window tkwin, Tk_Uid name)
+TkColor *TkpGetColor(Tk_Window tkwin, Tk_Uid name)
 {
     Display *display = Tk_Display(tkwin);
     Colormap colormap = Tk_Colormap(tkwin);
@@ -132,42 +128,40 @@ TkpGetColor(Tk_Window tkwin, Tk_Uid name)
      */
 
     if (*name != '#') {
-	XColor screen;
+        XColor screen;
 
-	if (XAllocNamedColor(display, colormap, name, &screen,
-		&color) != 0) {
-	    DeleteStressedCmap(display, colormap);
-	} else {
-	    /*
+        if (XAllocNamedColor(display, colormap, name, &screen, &color) != 0) {
+            DeleteStressedCmap(display, colormap);
+        } else {
+            /*
 	     * Couldn't allocate the color.  Try translating the name to
 	     * a color value, to see whether the problem is a bad color
 	     * name or a full colormap.  If the colormap is full, then
 	     * pick an approximation to the desired color.
 	     */
 
-	    if (XLookupColor(display, colormap, name, &color,
-		    &screen) == 0) {
-		return (TkColor *) NULL;
-	    }
-	    FindClosestColor(tkwin, &screen, &color);
-	}
+            if (XLookupColor(display, colormap, name, &color, &screen) == 0) {
+                return (TkColor *)NULL;
+            }
+            FindClosestColor(tkwin, &screen, &color);
+        }
     } else {
-	if (XParseColor(display, colormap, name, &color) == 0) {
-	    return (TkColor *) NULL;
-	}
-	if (XAllocColor(display, colormap, &color) != 0) {
-	    DeleteStressedCmap(display, colormap);
-	} else {
-	    FindClosestColor(tkwin, &color, &color);
-	}
+        if (XParseColor(display, colormap, name, &color) == 0) {
+            return (TkColor *)NULL;
+        }
+        if (XAllocColor(display, colormap, &color) != 0) {
+            DeleteStressedCmap(display, colormap);
+        } else {
+            FindClosestColor(tkwin, &color, &color);
+        }
     }
 
-    tkColPtr = (TkColor *) ckalloc(sizeof(TkColor));
+    tkColPtr = (TkColor *)ckalloc(sizeof(TkColor));
     tkColPtr->color = color;
 
     return tkColPtr;
 }
-
+
 /*
  *----------------------------------------------------------------------
  *
@@ -190,25 +184,24 @@ TkpGetColor(Tk_Window tkwin, Tk_Uid name)
  *----------------------------------------------------------------------
  */
 
-TkColor *
-TkpGetColorByValue(Tk_Window tkwin, XColor * colorPtr)
+TkColor *TkpGetColorByValue(Tk_Window tkwin, XColor *colorPtr)
 {
     Display *display = Tk_Display(tkwin);
     Colormap colormap = Tk_Colormap(tkwin);
-    TkColor *tkColPtr = (TkColor *) ckalloc(sizeof(TkColor));
+    TkColor *tkColPtr = (TkColor *)ckalloc(sizeof(TkColor));
 
     tkColPtr->color.red = colorPtr->red;
     tkColPtr->color.green = colorPtr->green;
     tkColPtr->color.blue = colorPtr->blue;
     if (XAllocColor(display, colormap, &tkColPtr->color) != 0) {
-	DeleteStressedCmap(display, colormap);
+        DeleteStressedCmap(display, colormap);
     } else {
-	FindClosestColor(tkwin, &tkColPtr->color, &tkColPtr->color);
+        FindClosestColor(tkwin, &tkColPtr->color, &tkColPtr->color);
     }
 
     return tkColPtr;
 }
-
+
 /*
  *----------------------------------------------------------------------
  *
@@ -230,14 +223,13 @@ TkpGetColorByValue(Tk_Window tkwin, XColor * colorPtr)
  *----------------------------------------------------------------------
  */
 
-static void
-FindClosestColor(Tk_Window tkwin, XColor * desiredColorPtr, XColor * actualColorPtr)
+static void FindClosestColor(Tk_Window tkwin, XColor *desiredColorPtr, XColor *actualColorPtr)
 {
     TkStressedCmap *stressPtr;
     double tmp, distance, closestDistance;
     int i, closest, numFound;
     XColor *colorPtr;
-    TkDisplay *dispPtr = ((TkWindow *) tkwin)->dispPtr;
+    TkDisplay *dispPtr = ((TkWindow *)tkwin)->dispPtr;
     Colormap colormap = Tk_Colormap(tkwin);
     XVisualInfo template, *visInfoPtr;
 
@@ -246,32 +238,30 @@ FindClosestColor(Tk_Window tkwin, XColor * desiredColorPtr, XColor * actualColor
      * a new one if needed.
      */
 
-    for (stressPtr = dispPtr->stressPtr; ; stressPtr = stressPtr->nextPtr) {
-	if (stressPtr == NULL) {
-	    stressPtr = (TkStressedCmap *) ckalloc(sizeof(TkStressedCmap));
-	    stressPtr->colormap = colormap;
-	    template.visualid = XVisualIDFromVisual(Tk_Visual(tkwin));
-	    visInfoPtr = XGetVisualInfo(Tk_Display(tkwin),
-		    VisualIDMask, &template, &numFound);
-	    if (numFound < 1) {
-		panic("FindClosestColor couldn't lookup visual");
-	    }
-	    stressPtr->numColors = visInfoPtr->colormap_size;
-	    XFree((char *) visInfoPtr);
-	    stressPtr->colorPtr = (XColor *) ckalloc((unsigned)
-		    (stressPtr->numColors * sizeof(XColor)));
-	    for (i = 0; i  < stressPtr->numColors; i++) {
-		stressPtr->colorPtr[i].pixel = (unsigned long) i;
-	    }
-	    XQueryColors(dispPtr->display, colormap, stressPtr->colorPtr,
-		    stressPtr->numColors);
-	    stressPtr->nextPtr = dispPtr->stressPtr;
-	    dispPtr->stressPtr = stressPtr;
-	    break;
-	}
-	if (stressPtr->colormap == colormap) {
-	    break;
-	}
+    for (stressPtr = dispPtr->stressPtr;; stressPtr = stressPtr->nextPtr) {
+        if (stressPtr == NULL) {
+            stressPtr = (TkStressedCmap *)ckalloc(sizeof(TkStressedCmap));
+            stressPtr->colormap = colormap;
+            template.visualid = XVisualIDFromVisual(Tk_Visual(tkwin));
+            visInfoPtr = XGetVisualInfo(Tk_Display(tkwin), VisualIDMask, &template, &numFound);
+            if (numFound < 1) {
+                panic("FindClosestColor couldn't lookup visual");
+            }
+            stressPtr->numColors = visInfoPtr->colormap_size;
+            XFree((char *)visInfoPtr);
+            stressPtr->colorPtr =
+                (XColor *)ckalloc((unsigned)(stressPtr->numColors * sizeof(XColor)));
+            for (i = 0; i < stressPtr->numColors; i++) {
+                stressPtr->colorPtr[i].pixel = (unsigned long)i;
+            }
+            XQueryColors(dispPtr->display, colormap, stressPtr->colorPtr, stressPtr->numColors);
+            stressPtr->nextPtr = dispPtr->stressPtr;
+            dispPtr->stressPtr = stressPtr;
+            break;
+        }
+        if (stressPtr->colormap == colormap) {
+            break;
+        }
     }
 
     /*
@@ -282,48 +272,45 @@ FindClosestColor(Tk_Window tkwin, XColor * desiredColorPtr, XColor * actualColor
      * over and over again, until something succeeds.
      */
 
-    while (1)  {
-	if (stressPtr->numColors == 0) {
-	    panic("FindClosestColor ran out of colors");
-	}
-	closestDistance = 1e30;
-	closest = 0;
-	for (colorPtr = stressPtr->colorPtr, i = 0; i < stressPtr->numColors;
-		colorPtr++, i++) {
-	    /*
+    while (1) {
+        if (stressPtr->numColors == 0) {
+            panic("FindClosestColor ran out of colors");
+        }
+        closestDistance = 1e30;
+        closest = 0;
+        for (colorPtr = stressPtr->colorPtr, i = 0; i < stressPtr->numColors; colorPtr++, i++) {
+            /*
 	     * Use Euclidean distance in RGB space, weighted by Y (of YIQ)
 	     * as the objective function;  this accounts for differences
 	     * in the color sensitivity of the eye.
 	     */
-    
-	    tmp = .30*(((int) desiredColorPtr->red) - (int) colorPtr->red);
-	    distance = tmp*tmp;
-	    tmp = .61*(((int) desiredColorPtr->green) - (int) colorPtr->green);
-	    distance += tmp*tmp;
-	    tmp = .11*(((int) desiredColorPtr->blue) - (int) colorPtr->blue);
-	    distance += tmp*tmp;
-	    if (distance < closestDistance) {
-		closest = i;
-		closestDistance = distance;
-	    }
-	}
-	if (XAllocColor(dispPtr->display, colormap,
-		&stressPtr->colorPtr[closest]) != 0) {
-	    *actualColorPtr = stressPtr->colorPtr[closest];
-	    return;
-	}
 
-	/*
+            tmp = .30 * (((int)desiredColorPtr->red) - (int)colorPtr->red);
+            distance = tmp * tmp;
+            tmp = .61 * (((int)desiredColorPtr->green) - (int)colorPtr->green);
+            distance += tmp * tmp;
+            tmp = .11 * (((int)desiredColorPtr->blue) - (int)colorPtr->blue);
+            distance += tmp * tmp;
+            if (distance < closestDistance) {
+                closest = i;
+                closestDistance = distance;
+            }
+        }
+        if (XAllocColor(dispPtr->display, colormap, &stressPtr->colorPtr[closest]) != 0) {
+            *actualColorPtr = stressPtr->colorPtr[closest];
+            return;
+        }
+
+        /*
 	 * Couldn't allocate the color.  Remove it from the table and
 	 * go back to look for the next best color.
 	 */
 
-	stressPtr->colorPtr[closest] =
-		stressPtr->colorPtr[stressPtr->numColors-1];
-	stressPtr->numColors -= 1;
+        stressPtr->colorPtr[closest] = stressPtr->colorPtr[stressPtr->numColors - 1];
+        stressPtr->numColors -= 1;
     }
 }
-
+
 /*
  *----------------------------------------------------------------------
  *
@@ -349,27 +336,26 @@ FindClosestColor(Tk_Window tkwin, XColor * desiredColorPtr, XColor * actualColor
  *----------------------------------------------------------------------
  */
 
-static void
-DeleteStressedCmap(Display * display, Colormap colormap)
+static void DeleteStressedCmap(Display *display, Colormap colormap)
 {
     TkStressedCmap *prevPtr, *stressPtr;
     TkDisplay *dispPtr = TkGetDisplay(display);
 
     for (prevPtr = NULL, stressPtr = dispPtr->stressPtr; stressPtr != NULL;
-	    prevPtr = stressPtr, stressPtr = stressPtr->nextPtr) {
-	if (stressPtr->colormap == colormap) {
-	    if (prevPtr == NULL) {
-		dispPtr->stressPtr = stressPtr->nextPtr;
-	    } else {
-		prevPtr->nextPtr = stressPtr->nextPtr;
-	    }
-	    ckfree((char *) stressPtr->colorPtr);
-	    ckfree((char *) stressPtr);
-	    return;
-	}
+         prevPtr = stressPtr, stressPtr = stressPtr->nextPtr) {
+        if (stressPtr->colormap == colormap) {
+            if (prevPtr == NULL) {
+                dispPtr->stressPtr = stressPtr->nextPtr;
+            } else {
+                prevPtr->nextPtr = stressPtr->nextPtr;
+            }
+            ckfree((char *)stressPtr->colorPtr);
+            ckfree((char *)stressPtr);
+            return;
+        }
     }
 }
-
+
 /*
  *----------------------------------------------------------------------
  *
@@ -388,16 +374,15 @@ DeleteStressedCmap(Display * display, Colormap colormap)
  *----------------------------------------------------------------------
  */
 
-int
-TkpCmapStressed(Tk_Window tkwin, Colormap colormap)
+int TkpCmapStressed(Tk_Window tkwin, Colormap colormap)
 {
     TkStressedCmap *stressPtr;
 
-    for (stressPtr = ((TkWindow *) tkwin)->dispPtr->stressPtr;
-	    stressPtr != NULL; stressPtr = stressPtr->nextPtr) {
-	if (stressPtr->colormap == colormap) {
-	    return 1;
-	}
+    for (stressPtr = ((TkWindow *)tkwin)->dispPtr->stressPtr; stressPtr != NULL;
+         stressPtr = stressPtr->nextPtr) {
+        if (stressPtr->colormap == colormap) {
+            return 1;
+        }
     }
     return 0;
 }

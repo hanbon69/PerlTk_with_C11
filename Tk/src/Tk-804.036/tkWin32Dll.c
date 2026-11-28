@@ -17,14 +17,13 @@
 
 #include "pTk/tkWinInt.h"
 
-static HINSTANCE tclInstance;	/* Global library instance handle. */
+static HINSTANCE tclInstance; /* Global library instance handle. */
 
 /*
  * The following declaration is for the VC++ DLL entry point.
  */
 
-BOOL APIENTRY		DllMain _ANSI_ARGS_((HINSTANCE hInst,
-			    DWORD reason, LPVOID reserved));
+BOOL APIENTRY DllMain _ANSI_ARGS_((HINSTANCE hInst, DWORD reason, LPVOID reserved));
 
 /*
  *----------------------------------------------------------------------
@@ -44,11 +43,10 @@ BOOL APIENTRY		DllMain _ANSI_ARGS_((HINSTANCE hInst,
  *----------------------------------------------------------------------
  */
 
-BOOL APIENTRY
-DllEntryPoint(hInst, reason, reserved)
-    HINSTANCE hInst;		/* Library instance handle. */
-    DWORD reason;		/* Reason this function is being called. */
-    LPVOID reserved;		/* Not used. */
+BOOL APIENTRY DllEntryPoint(hInst, reason, reserved)
+HINSTANCE hInst; /* Library instance handle. */
+DWORD reason;    /* Reason this function is being called. */
+LPVOID reserved; /* Not used. */
 {
     return DllMain(hInst, reason, reserved);
 }
@@ -69,11 +67,10 @@ DllEntryPoint(hInst, reason, reserved)
  *----------------------------------------------------------------------
  */
 
-BOOL APIENTRY
-DllMain(hInstance, reason, reserved)
-    HINSTANCE hInstance;
-    DWORD reason;
-    LPVOID reserved;
+BOOL APIENTRY DllMain(hInstance, reason, reserved)
+HINSTANCE hInstance;
+DWORD reason;
+LPVOID reserved;
 {
     /*
      * If we are attaching to the DLL from a new process, tell Tk about
@@ -85,7 +82,7 @@ DllMain(hInstance, reason, reserved)
         /* We pretend to be Tcl as well - perhaps 
            we should use perl's or Tk::Event's hInstance for this ?
          */
-	tclInstance = hInstance;
+        tclInstance = hInstance;
         /* and it is important to set Tk instance so 
            we can find bitmaps and cursors
          */
@@ -94,8 +91,8 @@ DllMain(hInstance, reason, reserved)
            as it makes calls to Tcl_Xxxx from Tk::Event and 
            we have not set vtables yet.
          */
-#ifndef _LANG  
-         TkWinXInit(hInstance);
+#ifndef _LANG
+        TkWinXInit(hInstance);
 #endif
     } else if (reason == DLL_PROCESS_DETACH) {
 /* this is done by clean call now */
@@ -103,7 +100,7 @@ DllMain(hInstance, reason, reserved)
       TkWinXCleanup(hInstance);
 #endif
     }
-    return(TRUE);
+    return (TRUE);
 }
 
 /*
@@ -111,10 +108,9 @@ DllMain(hInstance, reason, reserved)
  * force inclusion of this file and hence DLLMain()
  */
 
-int
-TkWin32DllPresent()
+int TkWin32DllPresent()
 {
- return 1;
+    return 1;
 }
 
 HINSTANCE
@@ -124,4 +120,3 @@ TclWinGetTclInstance()
 }
 
 #endif /* WIN32 */
-

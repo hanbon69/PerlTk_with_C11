@@ -24,14 +24,14 @@
  */
 
 typedef struct {
-    Tcl_Interp *interp;         /* Interpreter in which to invoke command. */
-    int cmdLength;              /* # of non-NULL bytes in command. */
-    int charOffset;             /* The offset of the next char to retrieve. */
-    int byteOffset;             /* The expected byte offset of the next
+    Tcl_Interp *interp;       /* Interpreter in which to invoke command. */
+    int cmdLength;            /* # of non-NULL bytes in command. */
+    int charOffset;           /* The offset of the next char to retrieve. */
+    int byteOffset;           /* The expected byte offset of the next
 				 * chunk. */
-    char buffer[TCL_UTF_MAX];   /* A buffer to hold part of a UTF character
+    char buffer[TCL_UTF_MAX]; /* A buffer to hold part of a UTF character
 				 * that is split across chunks.*/
-    LangCallback *command;      /* Command to invoke.  Actual space is
+    LangCallback *command;    /* Command to invoke.  Actual space is
 				 * allocated as large as necessary.  This
 				 * must be the last entry in the structure. */
 } CommandInfo;
@@ -43,8 +43,8 @@ typedef struct {
  */
 
 typedef struct LostCommand {
-    Tcl_Interp *interp;         /* Interpreter in which to invoke command. */
-    LangCallback *command;      /* Command to invoke.  Actual space is
+    Tcl_Interp *interp;    /* Interpreter in which to invoke command. */
+    LangCallback *command; /* Command to invoke.  Actual space is
 				 * allocated as large as necessary.  This
 				 * must be the last entry in the structure. */
 } LostCommand;
@@ -56,7 +56,7 @@ typedef struct LostCommand {
 
 typedef struct ThreadSpecificData {
     TkSelInProgress *pendingPtr;
-				/* Topmost search in progress, or
+    /* Topmost search in progress, or
 				 * NULL if none. */
 } ThreadSpecificData;
 static Tcl_ThreadDataKey dataKey;
@@ -65,27 +65,22 @@ static Tcl_ThreadDataKey dataKey;
  * Forward declarations for procedures defined in this file:
  */
 
-static int              HandleTclCommand _ANSI_ARGS_((ClientData clientData,
-			    int offset, char *buffer, int maxBytes));
-static void             LostSelection _ANSI_ARGS_((ClientData clientData));
-static int              SelGetProc _ANSI_ARGS_((ClientData clientData,
-			    Tcl_Interp *interp, char *portion));
+static int HandleTclCommand _ANSI_ARGS_((ClientData clientData, int offset, char *buffer,
+                                         int maxBytes));
+static void LostSelection _ANSI_ARGS_((ClientData clientData));
+static int SelGetProc _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, char *portion));
 
-static void             FreeHandler _ANSI_ARGS_((ClientData clientData));
-static int              HandleCompat _ANSI_ARGS_((ClientData clientData,
-			    int offset, long *buffer, int maxBytes,
-			    Atom type, Tk_Window tkwin));
-static int              CompatXSelProc _ANSI_ARGS_((ClientData clientData,
-			    Tcl_Interp *interp, long *portion,
-			    int numItems, int format,
-			    Atom type, Tk_Window tkwin));
-static void		FreeLost _ANSI_ARGS_((ClientData clientData));
+static void FreeHandler _ANSI_ARGS_((ClientData clientData));
+static int HandleCompat _ANSI_ARGS_((ClientData clientData, int offset, long *buffer, int maxBytes,
+                                     Atom type, Tk_Window tkwin));
+static int CompatXSelProc _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, long *portion,
+                                       int numItems, int format, Atom type, Tk_Window tkwin));
+static void FreeLost _ANSI_ARGS_((ClientData clientData));
 
-typedef struct CompatHandler
-{
- Tk_SelectionProc *proc;        /* Procedure to invoke to convert
+typedef struct CompatHandler {
+    Tk_SelectionProc *proc; /* Procedure to invoke to convert
 				 * selection to type "target". */
- ClientData clientData;         /* Value to pass to proc. */
+    ClientData clientData;  /* Value to pass to proc. */
 } CompatHandler;
 
 /*
@@ -135,15 +130,15 @@ typedef struct CompatHandler
  *--------------------------------------------------------------
  */
 
-void
-Tk_CreateXSelHandler(Tk_Window tkwin, Atom selection, Atom target, Tk_XSelectionProc * proc, ClientData clientData, Atom format)
+void Tk_CreateXSelHandler(Tk_Window tkwin, Atom selection, Atom target, Tk_XSelectionProc *proc,
+                          ClientData clientData, Atom format)
 {
     register TkSelHandler *selPtr;
-    TkWindow *winPtr = (TkWindow *) tkwin;
+    TkWindow *winPtr = (TkWindow *)tkwin;
     TkDisplay *dispPtr = winPtr->dispPtr;
 
     if (winPtr->dispPtr->multipleAtom == None) {
-	TkSelInit(tkwin);
+        TkSelInit(tkwin);
     }
 
     /*
@@ -151,137 +146,127 @@ Tk_CreateXSelHandler(Tk_Window tkwin, Atom selection, Atom target, Tk_XSelection
      * this window.  If so, re-use it.  If not, create a new one.
      */
 
-    for (selPtr = winPtr->selHandlerList; ; selPtr = selPtr->nextPtr) {
-	if (selPtr == NULL) {
-	    selPtr = (TkSelHandler *) ckalloc(sizeof(TkSelHandler));
-	    selPtr->nextPtr = winPtr->selHandlerList;
-	    winPtr->selHandlerList = selPtr;
-	    break;
-	}
-	if ((selPtr->selection == selection) && (selPtr->target == target)) {
-
-	    /*
+    for (selPtr = winPtr->selHandlerList;; selPtr = selPtr->nextPtr) {
+        if (selPtr == NULL) {
+            selPtr = (TkSelHandler *)ckalloc(sizeof(TkSelHandler));
+            selPtr->nextPtr = winPtr->selHandlerList;
+            winPtr->selHandlerList = selPtr;
+            break;
+        }
+        if ((selPtr->selection == selection) && (selPtr->target == target)) {
+            /*
 	     * Special case:  when replacing handler created by
 	     * "selection handle", free up memory.  Should there be a
 	     * callback to allow other clients to do this too?
 	     */
 
-	    if (selPtr->proc == HandleCompat) {
-		FreeHandler(selPtr->clientData);
-	    }
-	    break;
-	}
+            if (selPtr->proc == HandleCompat) {
+                FreeHandler(selPtr->clientData);
+            }
+            break;
+        }
     }
     selPtr->selection = selection;
     selPtr->target = target;
     selPtr->format = format;
     selPtr->proc = proc;
     selPtr->clientData = clientData;
-    if ((target == XA_STRING)
-	    || (target==dispPtr->utf8Atom)
-	    || (target==dispPtr->textAtom)
-	    || (target==dispPtr->compoundTextAtom)) {
-	selPtr->size = 8;
+    if ((target == XA_STRING) || (target == dispPtr->utf8Atom) || (target == dispPtr->textAtom) ||
+        (target == dispPtr->compoundTextAtom)) {
+        selPtr->size = 8;
     } else {
-	selPtr->size = 32;
+        selPtr->size = 32;
     }
 
-    if ((target == XA_STRING) && (winPtr->dispPtr->utf8Atom != (Atom) NULL)) {
-	/*
+    if ((target == XA_STRING) && (winPtr->dispPtr->utf8Atom != (Atom)NULL)) {
+        /*
 	 * If the user asked for a STRING handler and we understand
 	 * UTF8_STRING, we implicitly create a UTF8_STRING handler for them.
 	 */
 
-	target = winPtr->dispPtr->utf8Atom;
-	for (selPtr = winPtr->selHandlerList; ;
-	     selPtr = selPtr->nextPtr) {
-	    if (selPtr == NULL) {
-		selPtr = (TkSelHandler *) ckalloc(sizeof(TkSelHandler));
-		selPtr->nextPtr = winPtr->selHandlerList;
-		winPtr->selHandlerList = selPtr;
-		selPtr->selection = selection;
-		selPtr->target = target;
-		selPtr->format = target; /* We want UTF8_STRING format */
-		selPtr->proc = proc;
+        target = winPtr->dispPtr->utf8Atom;
+        for (selPtr = winPtr->selHandlerList;; selPtr = selPtr->nextPtr) {
+            if (selPtr == NULL) {
+                selPtr = (TkSelHandler *)ckalloc(sizeof(TkSelHandler));
+                selPtr->nextPtr = winPtr->selHandlerList;
+                winPtr->selHandlerList = selPtr;
+                selPtr->selection = selection;
+                selPtr->target = target;
+                selPtr->format = target; /* We want UTF8_STRING format */
+                selPtr->proc = proc;
 #ifndef _LANG
-		if (selPtr->proc == HandleTclCommand) {
-		    /*
+                if (selPtr->proc == HandleTclCommand) {
+                    /*
 		     * The clientData is selection controlled memory, so
 		     * we should make a copy for this selPtr.
 		     */
-		    unsigned cmdInfoLen = sizeof(CommandInfo) +
-			    ((CommandInfo*)clientData)->cmdLength - 3;
-		    selPtr->clientData = (ClientData)ckalloc(cmdInfoLen);
-		    memcpy(selPtr->clientData, clientData, cmdInfoLen);
-		}
+                    unsigned cmdInfoLen =
+                        sizeof(CommandInfo) + ((CommandInfo *)clientData)->cmdLength - 3;
+                    selPtr->clientData = (ClientData)ckalloc(cmdInfoLen);
+                    memcpy(selPtr->clientData, clientData, cmdInfoLen);
+                }
 #else
-		if (selPtr->proc == HandleCompat) {
-		    CompatHandler *cd = (CompatHandler *) ckalloc(sizeof(CompatHandler));
-		    *cd = *((CompatHandler *) clientData);
-		    if (cd->proc == HandleTclCommand) {
-			CommandInfo *src = (CommandInfo *) cd->clientData;
-			CommandInfo *dst = (CommandInfo *) ckalloc(sizeof(*src));
-			*dst = *src;
-			cd->clientData = (ClientData) dst;
-			dst->command = LangCopyCallback(src->command);
-		    }
-		    selPtr->clientData = (ClientData) cd;
-		}
+                if (selPtr->proc == HandleCompat) {
+                    CompatHandler *cd = (CompatHandler *)ckalloc(sizeof(CompatHandler));
+                    *cd = *((CompatHandler *)clientData);
+                    if (cd->proc == HandleTclCommand) {
+                        CommandInfo *src = (CommandInfo *)cd->clientData;
+                        CommandInfo *dst = (CommandInfo *)ckalloc(sizeof(*src));
+                        *dst = *src;
+                        cd->clientData = (ClientData)dst;
+                        dst->command = LangCopyCallback(src->command);
+                    }
+                    selPtr->clientData = (ClientData)cd;
+                }
 #endif
-		else {
-		    selPtr->clientData = clientData;
-		}
-		selPtr->size = 8;
-		break;
-	    }
-	    if ((selPtr->selection == selection)
-		    && (selPtr->target == target)) {
-		/*
+                else {
+                    selPtr->clientData = clientData;
+                }
+                selPtr->size = 8;
+                break;
+            }
+            if ((selPtr->selection == selection) && (selPtr->target == target)) {
+                /*
 		 * Looks like we had a utf-8 target already.  Leave it alone.
 		 */
 
-		break;
-	    }
-	}
+                break;
+            }
+        }
     }
 }
 
-
-static int
-HandleCompat(ClientData clientData, int offset, long * Xbuffer, int maxBytes, Atom type, Tk_Window tkwin)
+static int HandleCompat(ClientData clientData, int offset, long *Xbuffer, int maxBytes, Atom type,
+                        Tk_Window tkwin)
 {
-    CompatHandler *cd = (CompatHandler *) clientData;
+    CompatHandler *cd = (CompatHandler *)clientData;
 
     if (type == XA_STRING) {
-	return (*cd->proc)(cd->clientData, offset, (char *) Xbuffer, maxBytes);
-    }
-    else {
-	TkWindow *winPtr = (TkWindow *) tkwin;
-	if (winPtr && winPtr->dispPtr->utf8Atom != None && type == winPtr->dispPtr->utf8Atom) {
-	    return (*cd->proc)(cd->clientData, offset, (char *) Xbuffer, maxBytes);
-	}
-	else {
+        return (*cd->proc)(cd->clientData, offset, (char *)Xbuffer, maxBytes);
+    } else {
+        TkWindow *winPtr = (TkWindow *)tkwin;
+        if (winPtr && winPtr->dispPtr->utf8Atom != None && type == winPtr->dispPtr->utf8Atom) {
+            return (*cd->proc)(cd->clientData, offset, (char *)Xbuffer, maxBytes);
+        } else {
 #ifdef WIN32
-	    return -1;
+            return -1;
 #else
-	    char buffer[TK_SEL_BYTES_AT_ONCE];
-	    int count = (*cd->proc)(cd->clientData, offset, buffer, maxBytes);
-	    buffer[count] = '\0';
-	    return TkSelCvtToX(Xbuffer, buffer, type, tkwin, maxBytes);
+            char buffer[TK_SEL_BYTES_AT_ONCE];
+            int count = (*cd->proc)(cd->clientData, offset, buffer, maxBytes);
+            buffer[count] = '\0';
+            return TkSelCvtToX(Xbuffer, buffer, type, tkwin, maxBytes);
 #endif
-	}
+        }
     }
 }
 
-
-void
-Tk_CreateSelHandler(Tk_Window tkwin, Atom selection, Atom target, Tk_SelectionProc * proc, ClientData clientData, Atom format)
+void Tk_CreateSelHandler(Tk_Window tkwin, Atom selection, Atom target, Tk_SelectionProc *proc,
+                         ClientData clientData, Atom format)
 {
- CompatHandler *cd = (CompatHandler *) ckalloc(sizeof(CompatHandler));
- cd->clientData = clientData;
- cd->proc       = proc;
- Tk_CreateXSelHandler(tkwin, selection, target, HandleCompat,
-		      (ClientData) cd, format);
+    CompatHandler *cd = (CompatHandler *)ckalloc(sizeof(CompatHandler));
+    cd->clientData = clientData;
+    cd->proc = proc;
+    Tk_CreateXSelHandler(tkwin, selection, target, HandleCompat, (ClientData)cd, format);
 }
 
 /*
@@ -302,28 +287,27 @@ Tk_CreateSelHandler(Tk_Window tkwin, Atom selection, Atom target, Tk_SelectionPr
  *----------------------------------------------------------------------
  */
 
-void
-Tk_DeleteSelHandler(Tk_Window tkwin, Atom selection, Atom target)
+void Tk_DeleteSelHandler(Tk_Window tkwin, Atom selection, Atom target)
 {
-    TkWindow *winPtr = (TkWindow *) tkwin;
+    TkWindow *winPtr = (TkWindow *)tkwin;
     register TkSelHandler *selPtr, *prevPtr;
     register TkSelInProgress *ipPtr;
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-	    Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
 
     /*
      * Find the selection handler to be deleted, or return if it doesn't
      * exist.
      */
 
-    for (selPtr = winPtr->selHandlerList, prevPtr = NULL; ;
-	    prevPtr = selPtr, selPtr = selPtr->nextPtr) {
-	if (selPtr == NULL) {
-	    return;
-	}
-	if ((selPtr->selection == selection) && (selPtr->target == target)) {
-	    break;
-	}
+    for (selPtr = winPtr->selHandlerList, prevPtr = NULL;;
+         prevPtr = selPtr, selPtr = selPtr->nextPtr) {
+        if (selPtr == NULL) {
+            return;
+        }
+        if ((selPtr->selection == selection) && (selPtr->target == target)) {
+            break;
+        }
     }
 
     /*
@@ -331,11 +315,10 @@ Tk_DeleteSelHandler(Tk_Window tkwin, Atom selection, Atom target)
      * handler is dead.
      */
 
-    for (ipPtr = tsdPtr->pendingPtr; ipPtr != NULL;
-	    ipPtr = ipPtr->nextPtr) {
-	if (ipPtr->selPtr == selPtr) {
-	    ipPtr->selPtr = NULL;
-	}
+    for (ipPtr = tsdPtr->pendingPtr; ipPtr != NULL; ipPtr = ipPtr->nextPtr) {
+        if (ipPtr->selPtr == selPtr) {
+            ipPtr->selPtr = NULL;
+        }
     }
 
     /*
@@ -343,55 +326,53 @@ Tk_DeleteSelHandler(Tk_Window tkwin, Atom selection, Atom target)
      */
 
     if (prevPtr == NULL) {
-	winPtr->selHandlerList = selPtr->nextPtr;
+        winPtr->selHandlerList = selPtr->nextPtr;
     } else {
-	prevPtr->nextPtr = selPtr->nextPtr;
+        prevPtr->nextPtr = selPtr->nextPtr;
     }
 
     if ((target == XA_STRING) && (winPtr->dispPtr->utf8Atom != None)) {
-	/*
+        /*
 	 * If the user asked for a STRING handler and we understand
 	 * UTF8_STRING, we may have implicitly created a UTF8_STRING handler
 	 * for them.  Look for it and delete it as necessary.
 	 */
-	TkSelHandler *utf8selPtr;
+        TkSelHandler *utf8selPtr;
 
-	target = winPtr->dispPtr->utf8Atom;
-	for (utf8selPtr = winPtr->selHandlerList; utf8selPtr != NULL;
-	     utf8selPtr = utf8selPtr->nextPtr) {
-	    if ((utf8selPtr->selection == selection)
-		    && (utf8selPtr->target == target)) {
-		break;
-	    }
-	}
-	if (utf8selPtr != NULL) {
-	    if ((utf8selPtr->format == target)
-		    && (utf8selPtr->proc == selPtr->proc)
-		    && (utf8selPtr->size == selPtr->size)) {
-		/*
+        target = winPtr->dispPtr->utf8Atom;
+        for (utf8selPtr = winPtr->selHandlerList; utf8selPtr != NULL;
+             utf8selPtr = utf8selPtr->nextPtr) {
+            if ((utf8selPtr->selection == selection) && (utf8selPtr->target == target)) {
+                break;
+            }
+        }
+        if (utf8selPtr != NULL) {
+            if ((utf8selPtr->format == target) && (utf8selPtr->proc == selPtr->proc) &&
+                (utf8selPtr->size == selPtr->size)) {
+                /*
 		 * This recursive call is OK, because we've
 		 * changed the value of 'target'
 		 */
-		Tk_DeleteSelHandler(tkwin, selection, target);
-	    }
-	}
+                Tk_DeleteSelHandler(tkwin, selection, target);
+            }
+        }
     }
 
 #ifndef _LANG
     if (selPtr->proc == HandleTclCommand) {
-	/*
+        /*
 	 * Mark the CommandInfo as deleted and free it if we can.
 	 */
 
-	((CommandInfo*)selPtr->clientData)->interp = NULL;
-	Tcl_EventuallyFree(selPtr->clientData, TCL_DYNAMIC);
+        ((CommandInfo *)selPtr->clientData)->interp = NULL;
+        Tcl_EventuallyFree(selPtr->clientData, TCL_DYNAMIC);
     }
 #else
     if (selPtr->proc == HandleCompat) {
-	FreeHandler(selPtr->clientData);
+        FreeHandler(selPtr->clientData);
     }
 #endif
-    ckfree((char *) selPtr);
+    ckfree((char *)selPtr);
 }
 
 /*
@@ -417,19 +398,17 @@ Tk_DeleteSelHandler(Tk_Window tkwin, Atom selection, Atom target)
  *--------------------------------------------------------------
  */
 
-void
-Tk_OwnSelection(Tk_Window tkwin, Atom selection, Tk_LostSelProc * proc, ClientData clientData)
+void Tk_OwnSelection(Tk_Window tkwin, Atom selection, Tk_LostSelProc *proc, ClientData clientData)
 {
-    register TkWindow *winPtr = (TkWindow *) tkwin;
+    register TkWindow *winPtr = (TkWindow *)tkwin;
     TkDisplay *dispPtr = winPtr->dispPtr;
     TkSelectionInfo *infoPtr;
     Tk_LostSelProc *clearProc = NULL;
-    ClientData clearData = NULL;        /* Initialization needed only to
+    ClientData clearData = NULL; /* Initialization needed only to
 					 * prevent compiler warning. */
 
-
     if (dispPtr->multipleAtom == None) {
-	TkSelInit(tkwin);
+        TkSelInit(tkwin);
     }
     Tk_MakeWindowExist(tkwin);
 
@@ -443,30 +422,29 @@ Tk_OwnSelection(Tk_Window tkwin, Atom selection, Tk_LostSelProc * proc, ClientDa
      * procedure when we no longer care about the state.
      */
 
-    for (infoPtr = dispPtr->selectionInfoPtr; infoPtr != NULL;
-	    infoPtr = infoPtr->nextPtr) {
-	if (infoPtr->selection == selection) {
-	    break;
-	}
+    for (infoPtr = dispPtr->selectionInfoPtr; infoPtr != NULL; infoPtr = infoPtr->nextPtr) {
+        if (infoPtr->selection == selection) {
+            break;
+        }
     }
     if (infoPtr == NULL) {
-	infoPtr = (TkSelectionInfo*) ckalloc(sizeof(TkSelectionInfo));
-	infoPtr->selection = selection;
-	infoPtr->nextPtr = dispPtr->selectionInfoPtr;
-	dispPtr->selectionInfoPtr = infoPtr;
+        infoPtr = (TkSelectionInfo *)ckalloc(sizeof(TkSelectionInfo));
+        infoPtr->selection = selection;
+        infoPtr->nextPtr = dispPtr->selectionInfoPtr;
+        dispPtr->selectionInfoPtr = infoPtr;
     } else if (infoPtr->clearProc != NULL) {
-	if (infoPtr->owner != tkwin) {
-	    clearProc = infoPtr->clearProc;
-	    clearData = infoPtr->clearData;
-	} else if (infoPtr->clearProc == LostSelection) {
-	    /*
+        if (infoPtr->owner != tkwin) {
+            clearProc = infoPtr->clearProc;
+            clearData = infoPtr->clearData;
+        } else if (infoPtr->clearProc == LostSelection) {
+            /*
 	     * If the selection handler is one created by "selection own",
 	     * be sure to free the record for it;  otherwise there will be
 	     * a memory leak.
 	     */
 
-	    FreeLost(infoPtr->clearData);
-	}
+            FreeLost(infoPtr->clearData);
+        }
     }
 
     infoPtr->owner = tkwin;
@@ -486,7 +464,7 @@ Tk_OwnSelection(Tk_Window tkwin, Atom selection, Tk_LostSelProc * proc, ClientDa
      * will return CurrentTime anyway.
      */
 
-    infoPtr->time = TkCurrentTime(dispPtr,True);
+    infoPtr->time = TkCurrentTime(dispPtr, True);
 
     /*
      * Note that we are not checking to see if the selection claim succeeded.
@@ -495,8 +473,7 @@ Tk_OwnSelection(Tk_Window tkwin, Atom selection, Tk_LostSelProc * proc, ClientDa
      * current selection owner.
      */
 
-    XSetSelectionOwner(winPtr->display, infoPtr->selection, winPtr->window,
-	    infoPtr->time);
+    XSetSelectionOwner(winPtr->display, infoPtr->selection, winPtr->window, infoPtr->time);
 
     /*
      * Now that we are done, we can invoke clearProc without running into
@@ -504,7 +481,7 @@ Tk_OwnSelection(Tk_Window tkwin, Atom selection, Tk_LostSelProc * proc, ClientDa
      */
 
     if (clearProc != NULL) {
-	(*clearProc)(clearData);
+        (*clearProc)(clearData);
     }
 }
 
@@ -527,47 +504,45 @@ Tk_OwnSelection(Tk_Window tkwin, Atom selection, Tk_LostSelProc * proc, ClientDa
  *----------------------------------------------------------------------
  */
 
-void
-Tk_ClearSelection(Tk_Window tkwin, Atom selection)
+void Tk_ClearSelection(Tk_Window tkwin, Atom selection)
 {
-    register TkWindow *winPtr = (TkWindow *) tkwin;
+    register TkWindow *winPtr = (TkWindow *)tkwin;
     TkDisplay *dispPtr = winPtr->dispPtr;
     TkSelectionInfo *infoPtr;
     TkSelectionInfo *prevPtr;
     TkSelectionInfo *nextPtr;
     Tk_LostSelProc *clearProc = NULL;
-    ClientData clearData = NULL;        /* Initialization needed only to
+    ClientData clearData = NULL; /* Initialization needed only to
 					 * prevent compiler warning. */
 
     if (dispPtr->multipleAtom == None) {
-	TkSelInit(tkwin);
+        TkSelInit(tkwin);
     }
 
-    for (infoPtr = dispPtr->selectionInfoPtr, prevPtr = NULL;
-	     infoPtr != NULL; infoPtr = nextPtr) {
-	nextPtr = infoPtr->nextPtr;
-	if (infoPtr->selection == selection) {
-	    if (prevPtr == NULL) {
-		dispPtr->selectionInfoPtr = nextPtr;
-	    } else {
-		prevPtr->nextPtr = nextPtr;
-	    }
-	    break;
-	}
-	prevPtr = infoPtr;
+    for (infoPtr = dispPtr->selectionInfoPtr, prevPtr = NULL; infoPtr != NULL; infoPtr = nextPtr) {
+        nextPtr = infoPtr->nextPtr;
+        if (infoPtr->selection == selection) {
+            if (prevPtr == NULL) {
+                dispPtr->selectionInfoPtr = nextPtr;
+            } else {
+                prevPtr->nextPtr = nextPtr;
+            }
+            break;
+        }
+        prevPtr = infoPtr;
     }
 
     if (infoPtr != NULL) {
-	clearProc = infoPtr->clearProc;
-	clearData = infoPtr->clearData;
-	ckfree((char *) infoPtr);
+        clearProc = infoPtr->clearProc;
+        clearData = infoPtr->clearData;
+        ckfree((char *)infoPtr);
     }
     XSetSelectionOwner(winPtr->display, selection, None,
                        /* Fallback to CurrentTime */
-                       TkCurrentTime(dispPtr,True));
+                       TkCurrentTime(dispPtr, True));
 
     if (clearProc != NULL) {
-	(*clearProc)(clearData);
+        (*clearProc)(clearData);
     }
 }
 
@@ -614,17 +589,17 @@ Tk_ClearSelection(Tk_Window tkwin, Atom selection)
  *--------------------------------------------------------------
  */
 
-int
-Tk_GetXSelection(Tcl_Interp * interp, Tk_Window tkwin, Atom selection, Atom target, Tk_GetXSelProc * proc, ClientData clientData)
+int Tk_GetXSelection(Tcl_Interp *interp, Tk_Window tkwin, Atom selection, Atom target,
+                     Tk_GetXSelProc *proc, ClientData clientData)
 {
-    TkWindow *winPtr = (TkWindow *) tkwin;
+    TkWindow *winPtr = (TkWindow *)tkwin;
     TkDisplay *dispPtr = winPtr->dispPtr;
     TkSelectionInfo *infoPtr;
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-	    Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
 
     if (dispPtr->multipleAtom == None) {
-	TkSelInit(tkwin);
+        TkSelInit(tkwin);
     }
 
     /*
@@ -635,99 +610,89 @@ Tk_GetXSelection(Tcl_Interp * interp, Tk_Window tkwin, Atom selection, Atom targ
      * result in deadlock if an INCR-style selection results).
      */
 
-    for (infoPtr = dispPtr->selectionInfoPtr; infoPtr != NULL;
-	    infoPtr = infoPtr->nextPtr) {
-	if (infoPtr->selection == selection)
-	    break;
+    for (infoPtr = dispPtr->selectionInfoPtr; infoPtr != NULL; infoPtr = infoPtr->nextPtr) {
+        if (infoPtr->selection == selection)
+            break;
     }
     if (infoPtr != NULL) {
-	register TkSelHandler *selPtr;
-	int offset, result, count;
-	long buffer[TK_SEL_WORDS_AT_ONCE+1];
-	TkSelInProgress ip;
+        register TkSelHandler *selPtr;
+        int offset, result, count;
+        long buffer[TK_SEL_WORDS_AT_ONCE + 1];
+        TkSelInProgress ip;
 
-	for (selPtr = ((TkWindow *) infoPtr->owner)->selHandlerList;
-	     selPtr != NULL; selPtr = selPtr->nextPtr) {
-	    if  ((selPtr->target == target)
-		    && (selPtr->selection == selection)) {
-		break;
-	    }
-	}
-	if (selPtr == NULL) {
-	    Atom type  = XA_STRING;
-	    int format = 8;
+        for (selPtr = ((TkWindow *)infoPtr->owner)->selHandlerList; selPtr != NULL;
+             selPtr = selPtr->nextPtr) {
+            if ((selPtr->target == target) && (selPtr->selection == selection)) {
+                break;
+            }
+        }
+        if (selPtr == NULL) {
+            Atom type = XA_STRING;
+            int format = 8;
 
-	    count = TkSelDefaultSelection(infoPtr, target, buffer,
-		    TK_SEL_BYTES_AT_ONCE, &type, &format);
-	    if (count > TK_SEL_BYTES_AT_ONCE) {
-		panic("selection handler returned too many bytes");
-	    }
-	    if (count < 0) {
-		goto cantget;
-	    }
-	    result = (*proc)(clientData, interp, buffer, count, format, type, tkwin);
-	} else {
-	    Atom type  = selPtr->format;
-	    int format = 32;
-	    if ((type == XA_STRING)
-		    || (type==dispPtr->utf8Atom)
-		    || (type==dispPtr->textAtom)
-		    || (type==dispPtr->compoundTextAtom)) {
-		format = 8;
-	    }
-	    offset = 0;
-	    result = TCL_OK;
-	    ip.selPtr = selPtr;
-	    ip.nextPtr = tsdPtr->pendingPtr;
-	    tsdPtr->pendingPtr = &ip;
-	    while (1) {
-		count = (selPtr->proc)(selPtr->clientData, offset, buffer,
-			TK_SEL_BYTES_AT_ONCE, type, tkwin);
-		if ((count < 0) || (ip.selPtr == NULL)) {
-		    tsdPtr->pendingPtr = ip.nextPtr;
-		    goto cantget;
-		}
-		if (count > TK_SEL_BYTES_AT_ONCE) {
-		    panic("selection handler returned too many bytes");
-		}
-		((char *) buffer)[count] = '\0';
-		result = (*proc)(clientData, interp, buffer, count, format, type, tkwin);
-		if ((result != TCL_OK) || (count < TK_SEL_BYTES_AT_ONCE)
-			|| (ip.selPtr == NULL)) {
-		    break;
-		}
-		offset += count;
-	    }
-	    tsdPtr->pendingPtr = ip.nextPtr;
-	}
-	return result;
+            count = TkSelDefaultSelection(infoPtr, target, buffer, TK_SEL_BYTES_AT_ONCE, &type,
+                                          &format);
+            if (count > TK_SEL_BYTES_AT_ONCE) {
+                panic("selection handler returned too many bytes");
+            }
+            if (count < 0) {
+                goto cantget;
+            }
+            result = (*proc)(clientData, interp, buffer, count, format, type, tkwin);
+        } else {
+            Atom type = selPtr->format;
+            int format = 32;
+            if ((type == XA_STRING) || (type == dispPtr->utf8Atom) || (type == dispPtr->textAtom) ||
+                (type == dispPtr->compoundTextAtom)) {
+                format = 8;
+            }
+            offset = 0;
+            result = TCL_OK;
+            ip.selPtr = selPtr;
+            ip.nextPtr = tsdPtr->pendingPtr;
+            tsdPtr->pendingPtr = &ip;
+            while (1) {
+                count = (selPtr->proc)(selPtr->clientData, offset, buffer, TK_SEL_BYTES_AT_ONCE,
+                                       type, tkwin);
+                if ((count < 0) || (ip.selPtr == NULL)) {
+                    tsdPtr->pendingPtr = ip.nextPtr;
+                    goto cantget;
+                }
+                if (count > TK_SEL_BYTES_AT_ONCE) {
+                    panic("selection handler returned too many bytes");
+                }
+                ((char *)buffer)[count] = '\0';
+                result = (*proc)(clientData, interp, buffer, count, format, type, tkwin);
+                if ((result != TCL_OK) || (count < TK_SEL_BYTES_AT_ONCE) || (ip.selPtr == NULL)) {
+                    break;
+                }
+                offset += count;
+            }
+            tsdPtr->pendingPtr = ip.nextPtr;
+        }
+        return result;
     }
 
     /*
      * The selection is owned by some other process.
      */
 
-    return TkSelGetSelection(interp, tkwin, selection, target, proc,
-	    clientData);
+    return TkSelGetSelection(interp, tkwin, selection, target, proc, clientData);
 
-    cantget:
+cantget:
     Tcl_AppendResult(interp, Tk_GetAtomName(tkwin, selection),
-	" selection doesn't exist or form \"", Tk_GetAtomName(tkwin, target),
-	"\" not defined", (char *) NULL);
+                     " selection doesn't exist or form \"", Tk_GetAtomName(tkwin, target),
+                     "\" not defined", (char *)NULL);
     return TCL_ERROR;
-
 }
 
-
-typedef struct CompatInfo
-{
- Tk_GetSelProc *proc;   /* Procedure to call to process the
+typedef struct CompatInfo {
+    Tk_GetSelProc *proc;   /* Procedure to call to process the
 			 * selection, once it has been retrieved. */
- ClientData clientData; /* Arbitrary value to pass to proc. */
+    ClientData clientData; /* Arbitrary value to pass to proc. */
 } CompatInfo;
 
-static int
-CompatXSelProc(clientData,interp,portion,numItems,format,type,tkwin)
+static int CompatXSelProc(clientData, interp, portion, numItems, format, type, tkwin)
 ClientData clientData;
 Tcl_Interp *interp;
 long *portion;
@@ -735,62 +700,56 @@ int numItems;
 int format;
 Atom type;
 Tk_Window tkwin;
-{CompatInfo *info = (CompatInfo *) clientData;
- TkWindow *winPtr = (TkWindow *) tkwin;
- TkDisplay *dispPtr = winPtr->dispPtr;
- if ((type == XA_STRING)
-    || (type==dispPtr->utf8Atom)
-    || (type==dispPtr->textAtom)
-    || (type==dispPtr->compoundTextAtom)) {
-    if (format != 8) {
-	sprintf(interp->result,
-	    "bad format for string selection: wanted \"8\", got \"%d\"",
-	    format);
-	return TCL_ERROR;
-    }
-    portion[numItems] = '\0';
-    return (*info->proc)(info->clientData, interp, (char *) portion);
- } else {
+{
+    CompatInfo *info = (CompatInfo *)clientData;
+    TkWindow *winPtr = (TkWindow *)tkwin;
+    TkDisplay *dispPtr = winPtr->dispPtr;
+    if ((type == XA_STRING) || (type == dispPtr->utf8Atom) || (type == dispPtr->textAtom) ||
+        (type == dispPtr->compoundTextAtom)) {
+        if (format != 8) {
+            sprintf(interp->result, "bad format for string selection: wanted \"8\", got \"%d\"",
+                    format);
+            return TCL_ERROR;
+        }
+        portion[numItems] = '\0';
+        return (*info->proc)(info->clientData, interp, (char *)portion);
+    } else {
 #ifdef WIN32
-    return TCL_ERROR;
+        return TCL_ERROR;
 #else
-    char *string;
-    int  result;
-    if (format != 32) {
-	sprintf(interp->result,
-	    "bad format for selection: wanted \"32\", got \"%d\"",
-	    format);
-	return TCL_ERROR;
-    }
-    string = TkSelCvtFromX(portion, (int) numItems, type, tkwin);
-    result = (*info->proc)(info->clientData, interp, string);
-    ckfree(string);
-    return result;
+        char *string;
+        int result;
+        if (format != 32) {
+            sprintf(interp->result, "bad format for selection: wanted \"32\", got \"%d\"", format);
+            return TCL_ERROR;
+        }
+        string = TkSelCvtFromX(portion, (int)numItems, type, tkwin);
+        result = (*info->proc)(info->clientData, interp, string);
+        ckfree(string);
+        return result;
 #endif
- }
+    }
 }
 
-int
-Tk_GetSelection(Tcl_Interp * interp, Tk_Window tkwin, Atom selection, Atom target, Tk_GetSelProc * proc, ClientData clientData)
+int Tk_GetSelection(Tcl_Interp *interp, Tk_Window tkwin, Atom selection, Atom target,
+                    Tk_GetSelProc *proc, ClientData clientData)
 {
     CompatInfo cd;
     cd.clientData = clientData;
     cd.proc = proc;
-    return Tk_GetXSelection(interp, tkwin, selection, target, CompatXSelProc, (ClientData) &cd);
+    return Tk_GetXSelection(interp, tkwin, selection, target, CompatXSelProc, (ClientData)&cd);
 }
 
-static void
-FreeHandler(ClientData clientData)
+static void FreeHandler(ClientData clientData)
 {
- CompatHandler *cd = (CompatHandler *) clientData;
- if (cd->proc == HandleTclCommand)
-  {
-   CommandInfo *cmdInfoPtr = (CommandInfo *) cd->clientData;
-   cmdInfoPtr->interp = NULL;
-   LangFreeCallback(cmdInfoPtr->command);
-   ckfree((char *) cmdInfoPtr);
-  }
- ckfree((char *) cd);
+    CompatHandler *cd = (CompatHandler *)clientData;
+    if (cd->proc == HandleTclCommand) {
+        CommandInfo *cmdInfoPtr = (CommandInfo *)cd->clientData;
+        cmdInfoPtr->interp = NULL;
+        LangFreeCallback(cmdInfoPtr->command);
+        ckfree((char *)cmdInfoPtr);
+    }
+    ckfree((char *)cd);
 }
 
 /*
@@ -811,414 +770,411 @@ FreeHandler(ClientData clientData)
  *--------------------------------------------------------------
  */
 
-int
-Tk_SelectionObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+int Tk_SelectionObjCmd(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
-    Tk_Window tkwin = (Tk_Window) clientData;
+    Tk_Window tkwin = (Tk_Window)clientData;
     char *path = NULL;
     Atom selection;
     char *selName = NULL, *string;
     int count, index;
     Tcl_Obj **objs;
     static CONST char *optionStrings[] = {
-	"clear", "exists", "get", "handle", "own", (char *) NULL
+        "clear", "exists", "get", "handle", "own", (char *)NULL
     };
-    enum options { SELECTION_CLEAR, SELECTION_EXISTS, SELECTION_GET, SELECTION_HANDLE,
-		       SELECTION_OWN };
+    enum options {
+        SELECTION_CLEAR,
+        SELECTION_EXISTS,
+        SELECTION_GET,
+        SELECTION_HANDLE,
+        SELECTION_OWN
+    };
 
     if (objc < 2) {
-	Tcl_WrongNumArgs(interp, 1, objv, "option ?arg arg ...?");
-	return TCL_ERROR;
+        Tcl_WrongNumArgs(interp, 1, objv, "option ?arg arg ...?");
+        return TCL_ERROR;
     }
 
-    if (Tcl_GetIndexFromObj(interp, objv[1], optionStrings, "option", 0,
-	    &index) != TCL_OK) {
-	return TCL_ERROR;
+    if (Tcl_GetIndexFromObj(interp, objv[1], optionStrings, "option", 0, &index) != TCL_OK) {
+        return TCL_ERROR;
     }
 
-    switch ((enum options) index) {
-	case SELECTION_CLEAR: {
-	    static CONST char *clearOptionStrings[] = {
-		"-displayof", "-selection", (char *) NULL
-	    };
-	    enum clearOptions { CLEAR_DISPLAYOF, CLEAR_SELECTION };
-	    int clearIndex;
+    switch ((enum options)index) {
+    case SELECTION_CLEAR: {
+        static CONST char *clearOptionStrings[] = { "-displayof", "-selection", (char *)NULL };
+        enum clearOptions {
+            CLEAR_DISPLAYOF,
+            CLEAR_SELECTION
+        };
+        int clearIndex;
 
-	    for (count = objc-2, objs = ((Tcl_Obj **)objv)+2; count > 0;
-		 count-=2, objs+=2) {
-		string = Tcl_GetString(objs[0]);
-		if (string[0] != '-') {
-		    break;
-		}
-		if (count < 2) {
-		    Tcl_AppendResult(interp, "value for \"", string,
-			    "\" missing", (char *) NULL);
-		    return TCL_ERROR;
-		}
+        for (count = objc - 2, objs = ((Tcl_Obj **)objv) + 2; count > 0; count -= 2, objs += 2) {
+            string = Tcl_GetString(objs[0]);
+            if (string[0] != '-') {
+                break;
+            }
+            if (count < 2) {
+                Tcl_AppendResult(interp, "value for \"", string, "\" missing", (char *)NULL);
+                return TCL_ERROR;
+            }
 
-		if (Tcl_GetIndexFromObj(interp, objs[0], clearOptionStrings,
-			"option", 0, &clearIndex) != TCL_OK) {
-		    return TCL_ERROR;
-		}
-		switch ((enum clearOptions) clearIndex) {
-		    case CLEAR_DISPLAYOF:
-			path = Tcl_GetString(objs[1]);
-			break;
-		    case CLEAR_SELECTION:
-			selName = Tcl_GetString(objs[1]);
-			break;
-		}
-	    }
-	    if (count == 1) {
-		path = Tcl_GetString(objs[0]);
-	    } else if (count > 1) {
-		Tcl_WrongNumArgs(interp, 2, objv, "?options?");
-		return TCL_ERROR;
-	    }
-	    if (path != NULL) {
-		tkwin = Tk_NameToWindow(interp, path, tkwin);
-	    }
-	    if (tkwin == NULL) {
-		return TCL_ERROR;
-	    }
-	    if (selName != NULL) {
-		selection = Tk_InternAtom(tkwin, selName);
-	    } else {
-		selection = XA_PRIMARY;
-	    }
+            if (Tcl_GetIndexFromObj(interp, objs[0], clearOptionStrings, "option", 0,
+                                    &clearIndex) != TCL_OK) {
+                return TCL_ERROR;
+            }
+            switch ((enum clearOptions)clearIndex) {
+            case CLEAR_DISPLAYOF:
+                path = Tcl_GetString(objs[1]);
+                break;
+            case CLEAR_SELECTION:
+                selName = Tcl_GetString(objs[1]);
+                break;
+            }
+        }
+        if (count == 1) {
+            path = Tcl_GetString(objs[0]);
+        } else if (count > 1) {
+            Tcl_WrongNumArgs(interp, 2, objv, "?options?");
+            return TCL_ERROR;
+        }
+        if (path != NULL) {
+            tkwin = Tk_NameToWindow(interp, path, tkwin);
+        }
+        if (tkwin == NULL) {
+            return TCL_ERROR;
+        }
+        if (selName != NULL) {
+            selection = Tk_InternAtom(tkwin, selName);
+        } else {
+            selection = XA_PRIMARY;
+        }
 
-	    Tk_ClearSelection(tkwin, selection);
-	    break;
-	}
+        Tk_ClearSelection(tkwin, selection);
+        break;
+    }
 
-	case SELECTION_EXISTS: {
-	    Window win;
-	    static CONST char *getOptionStrings[] = {
-		"-displayof", "-selection", (char *) NULL
-	    };
-	    enum getOptions { GET_DISPLAYOF, GET_SELECTION };
-	    int getIndex;
+    case SELECTION_EXISTS: {
+        Window win;
+        static CONST char *getOptionStrings[] = { "-displayof", "-selection", (char *)NULL };
+        enum getOptions {
+            GET_DISPLAYOF,
+            GET_SELECTION
+        };
+        int getIndex;
 
-	    for (count = objc-2, objs = ((Tcl_Obj **)objv)+2; count>0;
-		 count-=2, objs+=2) {
-		string = Tcl_GetString(objs[0]);
-		if (string[0] != '-') {
-		    break;
-		}
-		if (count < 2) {
-		    Tcl_AppendResult(interp, "value for \"", string,
-			    "\" missing", (char *) NULL);
-		    return TCL_ERROR;
-		}
+        for (count = objc - 2, objs = ((Tcl_Obj **)objv) + 2; count > 0; count -= 2, objs += 2) {
+            string = Tcl_GetString(objs[0]);
+            if (string[0] != '-') {
+                break;
+            }
+            if (count < 2) {
+                Tcl_AppendResult(interp, "value for \"", string, "\" missing", (char *)NULL);
+                return TCL_ERROR;
+            }
 
-		if (Tcl_GetIndexFromObj(interp, objs[0], getOptionStrings,
-			"option", 0, &getIndex) != TCL_OK) {
-		    return TCL_ERROR;
-		}
+            if (Tcl_GetIndexFromObj(interp, objs[0], getOptionStrings, "option", 0, &getIndex) !=
+                TCL_OK) {
+                return TCL_ERROR;
+            }
 
-		switch ((enum getOptions) getIndex) {
-		    case GET_DISPLAYOF:
-			path = Tcl_GetString(objs[1]);
-			break;
-		    case GET_SELECTION:
-			selName = Tcl_GetString(objs[1]);
-			break;
-		}
-	    }
-	    if (path != NULL) {
-		tkwin = Tk_NameToWindow(interp, path, tkwin);
-	    }
-	    if (tkwin == NULL) {
-		return TCL_ERROR;
-	    }
-	    if (selName != NULL) {
-		selection = Tk_InternAtom(tkwin, selName);
-	    } else {
-		selection = XA_PRIMARY;
-	    }
-	    if (count > 0) {
-		Tcl_WrongNumArgs(interp, 2, objv, "?options?");
-		return TCL_ERROR;
-	    }
+            switch ((enum getOptions)getIndex) {
+            case GET_DISPLAYOF:
+                path = Tcl_GetString(objs[1]);
+                break;
+            case GET_SELECTION:
+                selName = Tcl_GetString(objs[1]);
+                break;
+            }
+        }
+        if (path != NULL) {
+            tkwin = Tk_NameToWindow(interp, path, tkwin);
+        }
+        if (tkwin == NULL) {
+            return TCL_ERROR;
+        }
+        if (selName != NULL) {
+            selection = Tk_InternAtom(tkwin, selName);
+        } else {
+            selection = XA_PRIMARY;
+        }
+        if (count > 0) {
+            Tcl_WrongNumArgs(interp, 2, objv, "?options?");
+            return TCL_ERROR;
+        }
 
-	    win = XGetSelectionOwner(Tk_Display(tkwin), selection);
-	    if (win != None) {
-		TkWindow *winPtr = (TkWindow *) tkwin;
-		tkwin = Tk_IdToWindow(Tk_Display(tkwin), win);
-		if (tkwin != NULL && tkwin != winPtr->dispPtr->clipWindow) {
-		    Tcl_SetObjResult(interp,LangWidgetObj(interp,tkwin));
-		} else {
-		    Tcl_SetObjResult(interp,Tcl_NewIntObj(win));
-		}
-	    }
-	    return TCL_OK;
-	}
+        win = XGetSelectionOwner(Tk_Display(tkwin), selection);
+        if (win != None) {
+            TkWindow *winPtr = (TkWindow *)tkwin;
+            tkwin = Tk_IdToWindow(Tk_Display(tkwin), win);
+            if (tkwin != NULL && tkwin != winPtr->dispPtr->clipWindow) {
+                Tcl_SetObjResult(interp, LangWidgetObj(interp, tkwin));
+            } else {
+                Tcl_SetObjResult(interp, Tcl_NewIntObj(win));
+            }
+        }
+        return TCL_OK;
+    }
 
-	case SELECTION_GET: {
-	    Atom target;
-	    char *targetName = NULL;
-	    Tcl_DString selBytes;
-	    int result;
-	    static CONST char *getOptionStrings[] = {
-		"-displayof", "-selection", "-type", (char *) NULL
-	    };
-	    enum getOptions { GET_DISPLAYOF, GET_SELECTION, GET_TYPE };
-	    int getIndex;
+    case SELECTION_GET: {
+        Atom target;
+        char *targetName = NULL;
+        Tcl_DString selBytes;
+        int result;
+        static CONST char *getOptionStrings[] = { "-displayof", "-selection", "-type",
+                                                  (char *)NULL };
+        enum getOptions {
+            GET_DISPLAYOF,
+            GET_SELECTION,
+            GET_TYPE
+        };
+        int getIndex;
 
-	    for (count = objc-2, objs = ((Tcl_Obj **)objv)+2; count>0;
-		 count-=2, objs+=2) {
-		string = Tcl_GetString(objs[0]);
-		if (string[0] != '-') {
-		    break;
-		}
-		if (count < 2) {
-		    Tcl_AppendResult(interp, "value for \"", string,
-			    "\" missing", (char *) NULL);
-		    return TCL_ERROR;
-		}
+        for (count = objc - 2, objs = ((Tcl_Obj **)objv) + 2; count > 0; count -= 2, objs += 2) {
+            string = Tcl_GetString(objs[0]);
+            if (string[0] != '-') {
+                break;
+            }
+            if (count < 2) {
+                Tcl_AppendResult(interp, "value for \"", string, "\" missing", (char *)NULL);
+                return TCL_ERROR;
+            }
 
-		if (Tcl_GetIndexFromObj(interp, objs[0], getOptionStrings,
-			"option", 0, &getIndex) != TCL_OK) {
-		    return TCL_ERROR;
-		}
+            if (Tcl_GetIndexFromObj(interp, objs[0], getOptionStrings, "option", 0, &getIndex) !=
+                TCL_OK) {
+                return TCL_ERROR;
+            }
 
-		switch ((enum getOptions) getIndex) {
-		    case GET_DISPLAYOF:
-			path = Tcl_GetString(objs[1]);
-			break;
-		    case GET_SELECTION:
-			selName = Tcl_GetString(objs[1]);
-			break;
-		    case GET_TYPE:
-			targetName = Tcl_GetString(objs[1]);
-			break;
-		}
-	    }
-	    if (path != NULL) {
-		tkwin = Tk_NameToWindow(interp, path, tkwin);
-	    }
-	    if (tkwin == NULL) {
-		return TCL_ERROR;
-	    }
-	    if (selName != NULL) {
-		selection = Tk_InternAtom(tkwin, selName);
-	    } else {
-		selection = XA_PRIMARY;
-	    }
-	    if (count > 1) {
-		Tcl_WrongNumArgs(interp, 2, objv, "?options?");
-		return TCL_ERROR;
-	    } else if (count == 1) {
-		target = Tk_InternAtom(tkwin, Tcl_GetString(objs[0]));
-	    } else if (targetName != NULL) {
-		target = Tk_InternAtom(tkwin, targetName);
-	    } else {
-		target = XA_STRING;
-	    }
+            switch ((enum getOptions)getIndex) {
+            case GET_DISPLAYOF:
+                path = Tcl_GetString(objs[1]);
+                break;
+            case GET_SELECTION:
+                selName = Tcl_GetString(objs[1]);
+                break;
+            case GET_TYPE:
+                targetName = Tcl_GetString(objs[1]);
+                break;
+            }
+        }
+        if (path != NULL) {
+            tkwin = Tk_NameToWindow(interp, path, tkwin);
+        }
+        if (tkwin == NULL) {
+            return TCL_ERROR;
+        }
+        if (selName != NULL) {
+            selection = Tk_InternAtom(tkwin, selName);
+        } else {
+            selection = XA_PRIMARY;
+        }
+        if (count > 1) {
+            Tcl_WrongNumArgs(interp, 2, objv, "?options?");
+            return TCL_ERROR;
+        } else if (count == 1) {
+            target = Tk_InternAtom(tkwin, Tcl_GetString(objs[0]));
+        } else if (targetName != NULL) {
+            target = Tk_InternAtom(tkwin, targetName);
+        } else {
+            target = XA_STRING;
+        }
 
-	    Tcl_DStringInit(&selBytes);
-	    result = Tk_GetSelection(interp, tkwin, selection, target,
-		    SelGetProc, (ClientData) &selBytes);
-	    if (result == TCL_OK) {
-		Tcl_DStringResult(interp, &selBytes);
-	    } else {
-		Tcl_DStringFree(&selBytes);
-	    }
-	    return result;
-	}
+        Tcl_DStringInit(&selBytes);
+        result =
+            Tk_GetSelection(interp, tkwin, selection, target, SelGetProc, (ClientData)&selBytes);
+        if (result == TCL_OK) {
+            Tcl_DStringResult(interp, &selBytes);
+        } else {
+            Tcl_DStringFree(&selBytes);
+        }
+        return result;
+    }
 
-	case SELECTION_HANDLE: {
-	    Atom target, format;
-	    char *targetName = NULL;
-	    char *formatName = NULL;
-	    register CommandInfo *cmdInfoPtr;
-	    int cmdLength;
-	    static CONST char *handleOptionStrings[] = {
-		"-format", "-selection", "-type", (char *) NULL
-	    };
-	    enum handleOptions { HANDLE_FORMAT, HANDLE_SELECTION,
-				     HANDLE_TYPE };
-	    int handleIndex;
+    case SELECTION_HANDLE: {
+        Atom target, format;
+        char *targetName = NULL;
+        char *formatName = NULL;
+        register CommandInfo *cmdInfoPtr;
+        int cmdLength;
+        static CONST char *handleOptionStrings[] = { "-format", "-selection", "-type",
+                                                     (char *)NULL };
+        enum handleOptions {
+            HANDLE_FORMAT,
+            HANDLE_SELECTION,
+            HANDLE_TYPE
+        };
+        int handleIndex;
 
-	    for (count = objc-2, objs = ((Tcl_Obj **)objv)+2; count > 0;
-		 count-=2, objs+=2) {
-		string = Tcl_GetString(objs[0]);
-		if (string[0] != '-') {
-		    break;
-		}
-		if (count < 2) {
-		    Tcl_AppendResult(interp, "value for \"", string,
-			    "\" missing", (char *) NULL);
-		    return TCL_ERROR;
-		}
+        for (count = objc - 2, objs = ((Tcl_Obj **)objv) + 2; count > 0; count -= 2, objs += 2) {
+            string = Tcl_GetString(objs[0]);
+            if (string[0] != '-') {
+                break;
+            }
+            if (count < 2) {
+                Tcl_AppendResult(interp, "value for \"", string, "\" missing", (char *)NULL);
+                return TCL_ERROR;
+            }
 
-		if (Tcl_GetIndexFromObj(interp, objs[0],handleOptionStrings,
-			"option", 0, &handleIndex) != TCL_OK) {
-		    return TCL_ERROR;
-		}
+            if (Tcl_GetIndexFromObj(interp, objs[0], handleOptionStrings, "option", 0,
+                                    &handleIndex) != TCL_OK) {
+                return TCL_ERROR;
+            }
 
-		switch ((enum handleOptions) handleIndex) {
-		    case HANDLE_FORMAT:
-			formatName = Tcl_GetString(objs[1]);
-			break;
-		    case HANDLE_SELECTION:
-			selName = Tcl_GetString(objs[1]);
-			break;
-		    case HANDLE_TYPE:
-			targetName = Tcl_GetString(objs[1]);
-			break;
-		}
-	    }
+            switch ((enum handleOptions)handleIndex) {
+            case HANDLE_FORMAT:
+                formatName = Tcl_GetString(objs[1]);
+                break;
+            case HANDLE_SELECTION:
+                selName = Tcl_GetString(objs[1]);
+                break;
+            case HANDLE_TYPE:
+                targetName = Tcl_GetString(objs[1]);
+                break;
+            }
+        }
 
-	    if ((count < 2) || (count > 4)) {
-		Tcl_WrongNumArgs(interp, 2, objv, "?options? window command");
-		return TCL_ERROR;
-	    }
-	    tkwin = Tk_NameToWindow(interp, Tcl_GetString(objs[0]), tkwin);
-	    if (tkwin == NULL) {
-		return TCL_ERROR;
-	    }
-	    if (selName != NULL) {
-		selection = Tk_InternAtom(tkwin, selName);
-	    } else {
-		selection = XA_PRIMARY;
-	    }
+        if ((count < 2) || (count > 4)) {
+            Tcl_WrongNumArgs(interp, 2, objv, "?options? window command");
+            return TCL_ERROR;
+        }
+        tkwin = Tk_NameToWindow(interp, Tcl_GetString(objs[0]), tkwin);
+        if (tkwin == NULL) {
+            return TCL_ERROR;
+        }
+        if (selName != NULL) {
+            selection = Tk_InternAtom(tkwin, selName);
+        } else {
+            selection = XA_PRIMARY;
+        }
 
-	    if (count > 2) {
-		target = Tk_InternAtom(tkwin, Tcl_GetString(objs[2]));
-	    } else if (targetName != NULL) {
-		target = Tk_InternAtom(tkwin, targetName);
-	    } else {
-		target = XA_STRING;
-	    }
-	    if (count > 3) {
-		format = Tk_InternAtom(tkwin, Tcl_GetString(objs[3]));
-	    } else if (formatName != NULL) {
-		format = Tk_InternAtom(tkwin, formatName);
-	    } else {
-		format = XA_STRING;
-	    }
-	    string = Tcl_GetStringFromObj(objs[1], &cmdLength);
-	    if (cmdLength == 0) {
-		Tk_DeleteSelHandler(tkwin, selection, target);
-	    } else {
-		cmdInfoPtr = (CommandInfo *) ckalloc((unsigned) (
-		    sizeof(CommandInfo) - 3 + cmdLength));
-		cmdInfoPtr->interp = interp;
-		cmdInfoPtr->charOffset = 0;
-		cmdInfoPtr->byteOffset = 0;
-		cmdInfoPtr->buffer[0] = '\0';
-		cmdInfoPtr->cmdLength = cmdLength;
-		cmdInfoPtr->command = LangMakeCallback(objs[1]);
-		Tk_CreateSelHandler(tkwin, selection, target, HandleTclCommand,
-			(ClientData) cmdInfoPtr, format);
-	    }
-	    return TCL_OK;
-	}
+        if (count > 2) {
+            target = Tk_InternAtom(tkwin, Tcl_GetString(objs[2]));
+        } else if (targetName != NULL) {
+            target = Tk_InternAtom(tkwin, targetName);
+        } else {
+            target = XA_STRING;
+        }
+        if (count > 3) {
+            format = Tk_InternAtom(tkwin, Tcl_GetString(objs[3]));
+        } else if (formatName != NULL) {
+            format = Tk_InternAtom(tkwin, formatName);
+        } else {
+            format = XA_STRING;
+        }
+        string = Tcl_GetStringFromObj(objs[1], &cmdLength);
+        if (cmdLength == 0) {
+            Tk_DeleteSelHandler(tkwin, selection, target);
+        } else {
+            cmdInfoPtr = (CommandInfo *)ckalloc((unsigned)(sizeof(CommandInfo) - 3 + cmdLength));
+            cmdInfoPtr->interp = interp;
+            cmdInfoPtr->charOffset = 0;
+            cmdInfoPtr->byteOffset = 0;
+            cmdInfoPtr->buffer[0] = '\0';
+            cmdInfoPtr->cmdLength = cmdLength;
+            cmdInfoPtr->command = LangMakeCallback(objs[1]);
+            Tk_CreateSelHandler(tkwin, selection, target, HandleTclCommand, (ClientData)cmdInfoPtr,
+                                format);
+        }
+        return TCL_OK;
+    }
 
-	case SELECTION_OWN: {
-	    register LostCommand *lostPtr;
-	    Tcl_Obj *script = NULL;
-	    static CONST char *ownOptionStrings[] = {
-		"-command", "-displayof", "-selection", (char *) NULL
-	    };
-	    enum ownOptions { OWN_COMMAND, OWN_DISPLAYOF, OWN_SELECTION };
-	    int ownIndex;
+    case SELECTION_OWN: {
+        register LostCommand *lostPtr;
+        Tcl_Obj *script = NULL;
+        static CONST char *ownOptionStrings[] = { "-command", "-displayof", "-selection",
+                                                  (char *)NULL };
+        enum ownOptions {
+            OWN_COMMAND,
+            OWN_DISPLAYOF,
+            OWN_SELECTION
+        };
+        int ownIndex;
 
-	    for (count = objc-2, objs = ((Tcl_Obj **)objv)+2; count > 0;
-		 count-=2, objs+=2) {
-		string = Tcl_GetString(objs[0]);
-		if (string[0] != '-') {
-		    break;
-		}
-		if (count < 2) {
-		    Tcl_AppendResult(interp, "value for \"", string,
-			    "\" missing", (char *) NULL);
-		    return TCL_ERROR;
-		}
+        for (count = objc - 2, objs = ((Tcl_Obj **)objv) + 2; count > 0; count -= 2, objs += 2) {
+            string = Tcl_GetString(objs[0]);
+            if (string[0] != '-') {
+                break;
+            }
+            if (count < 2) {
+                Tcl_AppendResult(interp, "value for \"", string, "\" missing", (char *)NULL);
+                return TCL_ERROR;
+            }
 
-		if (Tcl_GetIndexFromObj(interp, objs[0], ownOptionStrings,
-			"option", 0, &ownIndex) != TCL_OK) {
-		    return TCL_ERROR;
-		}
+            if (Tcl_GetIndexFromObj(interp, objs[0], ownOptionStrings, "option", 0, &ownIndex) !=
+                TCL_OK) {
+                return TCL_ERROR;
+            }
 
-		switch ((enum ownOptions) ownIndex) {
-		    case OWN_COMMAND:
-			script = objs[1];
-			break;
-		    case OWN_DISPLAYOF:
-			path = Tcl_GetString(objs[1]);
-			break;
-		    case OWN_SELECTION:
-			selName = Tcl_GetString(objs[1]);
-			break;
-		}
-	    }
+            switch ((enum ownOptions)ownIndex) {
+            case OWN_COMMAND:
+                script = objs[1];
+                break;
+            case OWN_DISPLAYOF:
+                path = Tcl_GetString(objs[1]);
+                break;
+            case OWN_SELECTION:
+                selName = Tcl_GetString(objs[1]);
+                break;
+            }
+        }
 
-	    if (count > 2) {
-		Tcl_WrongNumArgs(interp, 2, objv, "?options? ?window?");
-		return TCL_ERROR;
-	    }
-	    if (selName != NULL) {
-		selection = Tk_InternAtom(tkwin, selName);
-	    } else {
-		selection = XA_PRIMARY;
-	    }
-	    if (count == 0) {
-		TkSelectionInfo *infoPtr;
-		TkWindow *winPtr;
-		if (path != NULL) {
-		    tkwin = Tk_NameToWindow(interp, path, tkwin);
-		}
-		if (tkwin == NULL) {
-		    return TCL_ERROR;
-		}
-		winPtr = (TkWindow *)tkwin;
-		for (infoPtr = winPtr->dispPtr->selectionInfoPtr;
-		     infoPtr != NULL; infoPtr = infoPtr->nextPtr) {
-		    if (infoPtr->selection == selection)
-			break;
-		}
+        if (count > 2) {
+            Tcl_WrongNumArgs(interp, 2, objv, "?options? ?window?");
+            return TCL_ERROR;
+        }
+        if (selName != NULL) {
+            selection = Tk_InternAtom(tkwin, selName);
+        } else {
+            selection = XA_PRIMARY;
+        }
+        if (count == 0) {
+            TkSelectionInfo *infoPtr;
+            TkWindow *winPtr;
+            if (path != NULL) {
+                tkwin = Tk_NameToWindow(interp, path, tkwin);
+            }
+            if (tkwin == NULL) {
+                return TCL_ERROR;
+            }
+            winPtr = (TkWindow *)tkwin;
+            for (infoPtr = winPtr->dispPtr->selectionInfoPtr; infoPtr != NULL;
+                 infoPtr = infoPtr->nextPtr) {
+                if (infoPtr->selection == selection)
+                    break;
+            }
 
-		/*
+            /*
 		 * Ignore the internal clipboard window.
 		 */
 
-		if ((infoPtr != NULL)
-			&& (infoPtr->owner != winPtr->dispPtr->clipWindow)) {
-		    Tcl_SetResult(interp, Tk_PathName(infoPtr->owner),
-			    TCL_STATIC);
-		}
-		return TCL_OK;
-	    }
-	    tkwin = Tk_NameToWindow(interp, Tcl_GetString(objs[0]), tkwin);
-	    if (tkwin == NULL) {
-		return TCL_ERROR;
-	    }
-	    if (count == 2) {
-		if (!LangNull(objs[1])) {
-		    script = objs[1];
-		}
-	    }
-	    if (script == NULL) {
-		Tk_OwnSelection(tkwin, selection, (Tk_LostSelProc *) NULL,
-			(ClientData) NULL);
-		return TCL_OK;
-	    }
+            if ((infoPtr != NULL) && (infoPtr->owner != winPtr->dispPtr->clipWindow)) {
+                Tcl_SetResult(interp, Tk_PathName(infoPtr->owner), TCL_STATIC);
+            }
+            return TCL_OK;
+        }
+        tkwin = Tk_NameToWindow(interp, Tcl_GetString(objs[0]), tkwin);
+        if (tkwin == NULL) {
+            return TCL_ERROR;
+        }
+        if (count == 2) {
+            if (!LangNull(objs[1])) {
+                script = objs[1];
+            }
+        }
+        if (script == NULL) {
+            Tk_OwnSelection(tkwin, selection, (Tk_LostSelProc *)NULL, (ClientData)NULL);
+            return TCL_OK;
+        }
 #ifndef _LANG
-	    cmdLength = strlen(Tcl_GetString(script));
-	    lostPtr = (LostCommand *) ckalloc((unsigned) (sizeof(LostCommand)
-		    -3 + cmdLength));
-	    strcpy(lostPtr->command, Tcl_GetString(script));
+        cmdLength = strlen(Tcl_GetString(script));
+        lostPtr = (LostCommand *)ckalloc((unsigned)(sizeof(LostCommand) - 3 + cmdLength));
+        strcpy(lostPtr->command, Tcl_GetString(script));
 #else
-	    lostPtr = (LostCommand *) ckalloc((unsigned) (sizeof(LostCommand)));
-	    lostPtr->command = LangMakeCallback(script);
+        lostPtr = (LostCommand *)ckalloc((unsigned)(sizeof(LostCommand)));
+        lostPtr->command = LangMakeCallback(script);
 #endif
-	    lostPtr->interp = interp;
-	    Tk_OwnSelection(tkwin, selection, LostSelection,
-		    (ClientData) lostPtr);
-	    return TCL_OK;
-	}
+        lostPtr->interp = interp;
+        Tk_OwnSelection(tkwin, selection, LostSelection, (ClientData)lostPtr);
+        return TCL_OK;
+    }
     }
     return TCL_OK;
 }
@@ -1241,11 +1197,10 @@ Tk_SelectionObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj
  *----------------------------------------------------------------------
  */
 
-TkSelInProgress *
-TkSelGetInProgress _ANSI_ARGS_((void))
+TkSelInProgress *TkSelGetInProgress _ANSI_ARGS_((void))
 {
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-	    Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
 
     return tsdPtr->pendingPtr;
 }
@@ -1267,13 +1222,12 @@ TkSelGetInProgress _ANSI_ARGS_((void))
  *
  *----------------------------------------------------------------------
  */
-void
-TkSelSetInProgress(TkSelInProgress * pendingPtr)
+void TkSelSetInProgress(TkSelInProgress *pendingPtr)
 {
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-	    Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
 
-   tsdPtr->pendingPtr = pendingPtr;
+    tsdPtr->pendingPtr = pendingPtr;
 }
 
 /*
@@ -1293,14 +1247,13 @@ TkSelSetInProgress(TkSelInProgress * pendingPtr)
  *----------------------------------------------------------------------
  */
 
-void
-TkSelDeadWindow(register TkWindow * winPtr)
+void TkSelDeadWindow(register TkWindow *winPtr)
 {
     register TkSelHandler *selPtr;
     register TkSelInProgress *ipPtr;
     TkSelectionInfo *infoPtr, *prevPtr, *nextPtr;
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-	    Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
 
     /*
      * While deleting all the handlers, be careful to check whether
@@ -1309,40 +1262,39 @@ TkSelDeadWindow(register TkWindow * winPtr)
      */
 
     while (winPtr->selHandlerList != NULL) {
-	selPtr = winPtr->selHandlerList;
-	winPtr->selHandlerList = selPtr->nextPtr;
-	for (ipPtr = tsdPtr->pendingPtr; ipPtr != NULL;
-		ipPtr = ipPtr->nextPtr) {
-	    if (ipPtr->selPtr == selPtr) {
-		ipPtr->selPtr = NULL;
-	    }
-	}
-	if (selPtr->proc == HandleCompat) {
-	    FreeHandler(selPtr->clientData);
-	}
-	ckfree((char *) selPtr);
+        selPtr = winPtr->selHandlerList;
+        winPtr->selHandlerList = selPtr->nextPtr;
+        for (ipPtr = tsdPtr->pendingPtr; ipPtr != NULL; ipPtr = ipPtr->nextPtr) {
+            if (ipPtr->selPtr == selPtr) {
+                ipPtr->selPtr = NULL;
+            }
+        }
+        if (selPtr->proc == HandleCompat) {
+            FreeHandler(selPtr->clientData);
+        }
+        ckfree((char *)selPtr);
     }
 
     /*
      * Remove selections owned by window being deleted.
      */
 
-    for (infoPtr = winPtr->dispPtr->selectionInfoPtr, prevPtr = NULL;
-	     infoPtr != NULL; infoPtr = nextPtr) {
-	nextPtr = infoPtr->nextPtr;
-	if (infoPtr->owner == (Tk_Window) winPtr) {
-	    if (infoPtr->clearProc == LostSelection) {
-		FreeLost(infoPtr->clearData);
-	    }
-	    ckfree((char *) infoPtr);
-	    infoPtr = prevPtr;
-	    if (prevPtr == NULL) {
-		winPtr->dispPtr->selectionInfoPtr = nextPtr;
-	    } else {
-		prevPtr->nextPtr = nextPtr;
-	    }
-	}
-	prevPtr = infoPtr;
+    for (infoPtr = winPtr->dispPtr->selectionInfoPtr, prevPtr = NULL; infoPtr != NULL;
+         infoPtr = nextPtr) {
+        nextPtr = infoPtr->nextPtr;
+        if (infoPtr->owner == (Tk_Window)winPtr) {
+            if (infoPtr->clearProc == LostSelection) {
+                FreeLost(infoPtr->clearData);
+            }
+            ckfree((char *)infoPtr);
+            infoPtr = prevPtr;
+            if (prevPtr == NULL) {
+                winPtr->dispPtr->selectionInfoPtr = nextPtr;
+            } else {
+                prevPtr->nextPtr = nextPtr;
+            }
+        }
+        prevPtr = infoPtr;
     }
 }
 
@@ -1362,24 +1314,23 @@ TkSelDeadWindow(register TkWindow * winPtr)
  *----------------------------------------------------------------------
  */
 
-void
-TkSelInit(Tk_Window tkwin)
+void TkSelInit(Tk_Window tkwin)
 {
-    register TkDisplay *dispPtr = ((TkWindow *) tkwin)->dispPtr;
+    register TkDisplay *dispPtr = ((TkWindow *)tkwin)->dispPtr;
 
     /*
      * Fetch commonly-used atoms.
      */
 
-    dispPtr->multipleAtom       = Tk_InternAtom(tkwin, "MULTIPLE");
-    dispPtr->incrAtom           = Tk_InternAtom(tkwin, "INCR");
-    dispPtr->targetsAtom        = Tk_InternAtom(tkwin, "TARGETS");
-    dispPtr->timestampAtom      = Tk_InternAtom(tkwin, "TIMESTAMP");
-    dispPtr->textAtom           = Tk_InternAtom(tkwin, "TEXT");
-    dispPtr->compoundTextAtom   = Tk_InternAtom(tkwin, "COMPOUND_TEXT");
-    dispPtr->applicationAtom    = Tk_InternAtom(tkwin, "TK_APPLICATION");
-    dispPtr->windowAtom         = Tk_InternAtom(tkwin, "TK_WINDOW");
-    dispPtr->clipboardAtom      = Tk_InternAtom(tkwin, "CLIPBOARD");
+    dispPtr->multipleAtom = Tk_InternAtom(tkwin, "MULTIPLE");
+    dispPtr->incrAtom = Tk_InternAtom(tkwin, "INCR");
+    dispPtr->targetsAtom = Tk_InternAtom(tkwin, "TARGETS");
+    dispPtr->timestampAtom = Tk_InternAtom(tkwin, "TIMESTAMP");
+    dispPtr->textAtom = Tk_InternAtom(tkwin, "TEXT");
+    dispPtr->compoundTextAtom = Tk_InternAtom(tkwin, "COMPOUND_TEXT");
+    dispPtr->applicationAtom = Tk_InternAtom(tkwin, "TK_APPLICATION");
+    dispPtr->windowAtom = Tk_InternAtom(tkwin, "TK_WINDOW");
+    dispPtr->clipboardAtom = Tk_InternAtom(tkwin, "CLIPBOARD");
 
     /*
      * Using UTF8_STRING instead of the XA_UTF8_STRING macro allows us
@@ -1390,9 +1341,9 @@ TkSelInit(Tk_Window tkwin)
      */
 
 #if !(defined(__WIN32__) || defined(MAC_TCL) || defined(MAC_OSX_TK))
-    dispPtr->utf8Atom           = Tk_InternAtom(tkwin, "UTF8_STRING");
+    dispPtr->utf8Atom = Tk_InternAtom(tkwin, "UTF8_STRING");
 #else
-    dispPtr->utf8Atom           = (Atom) NULL;
+    dispPtr->utf8Atom = (Atom)NULL;
 #endif
 }
 
@@ -1413,10 +1364,9 @@ TkSelInit(Tk_Window tkwin)
  *----------------------------------------------------------------------
  */
 
-void
-TkSelClearSelection(Tk_Window tkwin, register XEvent * eventPtr)
+void TkSelClearSelection(Tk_Window tkwin, register XEvent *eventPtr)
 {
-    register TkWindow *winPtr = (TkWindow *) tkwin;
+    register TkWindow *winPtr = (TkWindow *)tkwin;
     TkDisplay *dispPtr = winPtr->dispPtr;
     TkSelectionInfo *infoPtr;
     TkSelectionInfo *prevPtr;
@@ -1430,33 +1380,33 @@ TkSelClearSelection(Tk_Window tkwin, register XEvent * eventPtr)
      * SetSelectionOwner request.
      */
 
-    for (infoPtr = dispPtr->selectionInfoPtr, prevPtr = NULL;
-	 infoPtr != NULL; infoPtr = infoPtr->nextPtr) {
-	if (infoPtr->selection == eventPtr->xselectionclear.selection) {
-	    break;
-	}
-	prevPtr = infoPtr;
+    for (infoPtr = dispPtr->selectionInfoPtr, prevPtr = NULL; infoPtr != NULL;
+         infoPtr = infoPtr->nextPtr) {
+        if (infoPtr->selection == eventPtr->xselectionclear.selection) {
+            break;
+        }
+        prevPtr = infoPtr;
     }
 
-    if (infoPtr != NULL && (infoPtr->owner == tkwin)
-	    && (eventPtr->xselectionclear.serial >= (unsigned) infoPtr->serial)) {
-	if (prevPtr == NULL) {
-	    dispPtr->selectionInfoPtr = infoPtr->nextPtr;
-	} else {
-	    prevPtr->nextPtr = infoPtr->nextPtr;
-	}
+    if (infoPtr != NULL && (infoPtr->owner == tkwin) &&
+        (eventPtr->xselectionclear.serial >= (unsigned)infoPtr->serial)) {
+        if (prevPtr == NULL) {
+            dispPtr->selectionInfoPtr = infoPtr->nextPtr;
+        } else {
+            prevPtr->nextPtr = infoPtr->nextPtr;
+        }
 
-	/*
+        /*
 	 * Because of reentrancy problems, calling clearProc must be done
 	 * after the infoPtr has been removed from the selectionInfoPtr
 	 * list (clearProc could modify the list, e.g. by creating
 	 * a new selection).
 	 */
 
-	if (infoPtr->clearProc != NULL) {
-	    (*infoPtr->clearProc)(infoPtr->clearData);
-	}
-	ckfree((char *) infoPtr);
+        if (infoPtr->clearProc != NULL) {
+            (*infoPtr->clearProc)(infoPtr->clearData);
+        }
+        ckfree((char *)infoPtr);
     }
 }
 
@@ -1478,11 +1428,10 @@ TkSelClearSelection(Tk_Window tkwin, register XEvent * eventPtr)
  *--------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-static int
-SelGetProc(ClientData clientData, Tcl_Interp * interp, char * portion)
+/* ARGSUSED */
+static int SelGetProc(ClientData clientData, Tcl_Interp *interp, char *portion)
 {
-    Tcl_DStringAppend((Tcl_DString *) clientData, portion, -1);
+    Tcl_DStringAppend((Tcl_DString *)clientData, portion, -1);
     return TCL_OK;
 }
 
@@ -1504,10 +1453,9 @@ SelGetProc(ClientData clientData, Tcl_Interp * interp, char * portion)
  *----------------------------------------------------------------------
  */
 
-static int
-HandleTclCommand(ClientData clientData, int offset, char * buffer, int maxBytes)
+static int HandleTclCommand(ClientData clientData, int offset, char *buffer, int maxBytes)
 {
-    CommandInfo *cmdInfoPtr = (CommandInfo *) clientData;
+    CommandInfo *cmdInfoPtr = (CommandInfo *)clientData;
     int length;
     char *string;
 #ifndef _LANG
@@ -1527,7 +1475,7 @@ HandleTclCommand(ClientData clientData, int offset, char * buffer, int maxBytes)
      */
 
     Tcl_Preserve(clientData);
-    Tcl_Preserve((ClientData) interp);
+    Tcl_Preserve((ClientData)interp);
 
     /*
      * Compute the proper byte offset in the case where the last chunk
@@ -1535,18 +1483,18 @@ HandleTclCommand(ClientData clientData, int offset, char * buffer, int maxBytes)
      */
 
     if (offset == cmdInfoPtr->byteOffset) {
-	charOffset = cmdInfoPtr->charOffset;
-	extraBytes = strlen(cmdInfoPtr->buffer);
-	if (extraBytes > 0) {
-	    strcpy(buffer, cmdInfoPtr->buffer);
-	    maxBytes -= extraBytes;
-	    buffer += extraBytes;
-	}
+        charOffset = cmdInfoPtr->charOffset;
+        extraBytes = strlen(cmdInfoPtr->buffer);
+        if (extraBytes > 0) {
+            strcpy(buffer, cmdInfoPtr->buffer);
+            maxBytes -= extraBytes;
+            buffer += extraBytes;
+        }
     } else {
-	cmdInfoPtr->byteOffset = 0;
-	cmdInfoPtr->charOffset = 0;
-	extraBytes = 0;
-	charOffset = 0;
+        cmdInfoPtr->byteOffset = 0;
+        cmdInfoPtr->charOffset = 0;
+        extraBytes = 0;
+        charOffset = 0;
     }
 
     savePtr = Tcl_GetObjResult(interp);
@@ -1561,9 +1509,9 @@ HandleTclCommand(ClientData clientData, int offset, char * buffer, int maxBytes)
 
     spaceNeeded = cmdInfoPtr->cmdLength + 30;
     if (spaceNeeded < MAX_STATIC_SIZE) {
-	command = staticSpace;
+        command = staticSpace;
     } else {
-	command = (char *) ckalloc((unsigned) spaceNeeded);
+        command = (char *)ckalloc((unsigned)spaceNeeded);
     }
     sprintf(command, "%s %d %d", cmdInfoPtr->command, charOffset, maxBytes);
 
@@ -1576,55 +1524,55 @@ HandleTclCommand(ClientData clientData, int offset, char * buffer, int maxBytes)
     Tcl_DStringGetResult(interp, &oldResult);
     if (TkCopyAndGlobalEval(interp, command) == TCL_OK) {
 #else
-    if (LangDoCallback(interp, cmdInfoPtr->command,1,2,"%d %d", charOffset, maxBytes) == TCL_OK) {
+    if (LangDoCallback(interp, cmdInfoPtr->command, 1, 2, "%d %d", charOffset, maxBytes) ==
+        TCL_OK) {
 #endif
-	objPtr = Tcl_GetObjResult(interp);
-	string = Tcl_GetStringFromObj(objPtr, &length);
-	count = (length > maxBytes) ? maxBytes : length;
-	memcpy((VOID *) buffer, (VOID *) string, (size_t) count);
-	buffer[count] = '\0';
+        objPtr = Tcl_GetObjResult(interp);
+        string = Tcl_GetStringFromObj(objPtr, &length);
+        count = (length > maxBytes) ? maxBytes : length;
+        memcpy((VOID *)buffer, (VOID *)string, (size_t)count);
+        buffer[count] = '\0';
 
-	/*
+        /*
 	 * Update the partial character information for the next
 	 * retrieval if the command has not been deleted.
 	 */
 
-	if (cmdInfoPtr->interp != NULL) {
-	    if (length <= maxBytes) {
-		cmdInfoPtr->charOffset += Tcl_NumUtfChars(string, -1);
-		cmdInfoPtr->buffer[0] = '\0';
-	    } else {
-		p = string;
-		string += count;
-		numChars = 0;
-		while (p < string) {
-		    p = Tcl_UtfNext(p);
-		    numChars++;
-		}
-		cmdInfoPtr->charOffset += numChars;
-		length = p - string;
-		if (length > 0) {
-		    strncpy(cmdInfoPtr->buffer, string, (size_t) length);
-		}
-		cmdInfoPtr->buffer[length] = '\0';
-	    }
-	    cmdInfoPtr->byteOffset += count + extraBytes;
-	}
-	count += extraBytes;
+        if (cmdInfoPtr->interp != NULL) {
+            if (length <= maxBytes) {
+                cmdInfoPtr->charOffset += Tcl_NumUtfChars(string, -1);
+                cmdInfoPtr->buffer[0] = '\0';
+            } else {
+                p = string;
+                string += count;
+                numChars = 0;
+                while (p < string) {
+                    p = Tcl_UtfNext(p);
+                    numChars++;
+                }
+                cmdInfoPtr->charOffset += numChars;
+                length = p - string;
+                if (length > 0) {
+                    strncpy(cmdInfoPtr->buffer, string, (size_t)length);
+                }
+                cmdInfoPtr->buffer[length] = '\0';
+            }
+            cmdInfoPtr->byteOffset += count + extraBytes;
+        }
+        count += extraBytes;
     } else {
-	count = -1;
+        count = -1;
     }
-    Tcl_SetObjResult(interp,savePtr);
+    Tcl_SetObjResult(interp, savePtr);
 
 #ifndef _LANG
     if (command != staticSpace) {
-	ckfree(command);
+        ckfree(command);
     }
 #endif
 
-
     Tcl_Release(clientData);
-    Tcl_Release((ClientData) interp);
+    Tcl_Release((ClientData)interp);
     return count;
 }
 
@@ -1654,82 +1602,81 @@ HandleTclCommand(ClientData clientData, int offset, char * buffer, int maxBytes)
  *----------------------------------------------------------------------
  */
 
-int
-TkSelDefaultSelection(TkSelectionInfo * infoPtr, Atom target, long * lbuffer, int maxBytes, Atom * typePtr, int * formatPtr)
+int TkSelDefaultSelection(TkSelectionInfo *infoPtr, Atom target, long *lbuffer, int maxBytes,
+                          Atom *typePtr, int *formatPtr)
 {
-    register TkWindow *winPtr = (TkWindow *) infoPtr->owner;
+    register TkWindow *winPtr = (TkWindow *)infoPtr->owner;
     TkDisplay *dispPtr = winPtr->dispPtr;
-    char *buffer = (char *) lbuffer;
+    char *buffer = (char *)lbuffer;
 
     if (target == dispPtr->timestampAtom) {
-	if (maxBytes < 20) {
-	    return -1;
-	}
-	*((long *) buffer) = (long) infoPtr->time;
-	*typePtr = XA_INTEGER;
-	*formatPtr = 32;
-	return 1;
+        if (maxBytes < 20) {
+            return -1;
+        }
+        *((long *)buffer) = (long)infoPtr->time;
+        *typePtr = XA_INTEGER;
+        *formatPtr = 32;
+        return 1;
     }
 
     if (target == dispPtr->targetsAtom) {
-	register TkSelHandler *selPtr;
-	Atom *ap = (Atom *) buffer;
+        register TkSelHandler *selPtr;
+        Atom *ap = (Atom *)buffer;
 
-	if ((char *)ap >= buffer + maxBytes - sizeof(Atom))
-	   return -1;
-	*ap++ = Tk_InternAtom((Tk_Window) winPtr,"MULTIPLE");
-	if ((char *)ap >= buffer + maxBytes - sizeof(Atom))
-	   return -1;
-	*ap++ = Tk_InternAtom((Tk_Window) winPtr,"TARGETS");
-	if ((char *)ap >= buffer + maxBytes - sizeof(Atom))
-	   return -1;
-	*ap++ = Tk_InternAtom((Tk_Window) winPtr,"TIMESTAMP");
-	if ((char *)ap >= buffer + maxBytes - sizeof(Atom))
-	   return -1;
-	*ap++ = Tk_InternAtom((Tk_Window) winPtr,"TK_APPLICATION");
-	if ((char *)ap >= buffer + maxBytes - sizeof(Atom))
-	   return -1;
-	*ap++ = Tk_InternAtom((Tk_Window) winPtr,"TK_WINDOW");
+        if ((char *)ap >= buffer + maxBytes - sizeof(Atom))
+            return -1;
+        *ap++ = Tk_InternAtom((Tk_Window)winPtr, "MULTIPLE");
+        if ((char *)ap >= buffer + maxBytes - sizeof(Atom))
+            return -1;
+        *ap++ = Tk_InternAtom((Tk_Window)winPtr, "TARGETS");
+        if ((char *)ap >= buffer + maxBytes - sizeof(Atom))
+            return -1;
+        *ap++ = Tk_InternAtom((Tk_Window)winPtr, "TIMESTAMP");
+        if ((char *)ap >= buffer + maxBytes - sizeof(Atom))
+            return -1;
+        *ap++ = Tk_InternAtom((Tk_Window)winPtr, "TK_APPLICATION");
+        if ((char *)ap >= buffer + maxBytes - sizeof(Atom))
+            return -1;
+        *ap++ = Tk_InternAtom((Tk_Window)winPtr, "TK_WINDOW");
 
-	for (selPtr = winPtr->selHandlerList; selPtr != NULL;
-		selPtr = selPtr->nextPtr) {
-	    if (selPtr->selection == infoPtr->selection) {
-		if ((char *)ap >= buffer + maxBytes - sizeof(Atom))
-		   return -1;
-		*ap++ = selPtr->target;
-	    }
-	}
-	*typePtr = XA_ATOM;
-	*formatPtr = 32;
-	return (ap - ((Atom *) buffer));
+        for (selPtr = winPtr->selHandlerList; selPtr != NULL; selPtr = selPtr->nextPtr) {
+            if (selPtr->selection == infoPtr->selection) {
+                if ((char *)ap >= buffer + maxBytes - sizeof(Atom))
+                    return -1;
+                *ap++ = selPtr->target;
+            }
+        }
+        *typePtr = XA_ATOM;
+        *formatPtr = 32;
+        return (ap - ((Atom *)buffer));
     }
 
     if (target == dispPtr->applicationAtom) {
-	int length;
-	Tk_Uid name = winPtr->mainPtr->winPtr->nameUid;
+        int length;
+        Tk_Uid name = winPtr->mainPtr->winPtr->nameUid;
 
-	length = strlen(name);
-	if (maxBytes <= length) {
-	    return -1;
-	}
-	strcpy(buffer, name);
-	*typePtr = XA_STRING;
-	*formatPtr = 8;
-	return length;
+        length = strlen(name);
+        if (maxBytes <= length) {
+            return -1;
+        }
+        strcpy(buffer, name);
+        *typePtr = XA_STRING;
+        *formatPtr = 8;
+        return length;
     }
 
     if (target == dispPtr->windowAtom) {
-	int length;
-	char *name = winPtr->pathName;
+        int length;
+        char *name = winPtr->pathName;
 
-	length = strlen(name);
-	if (maxBytes <= length) {
-	    return -1;
-	}
-	strcpy(buffer, name);
-	*typePtr = XA_STRING;
-	*formatPtr = 8;
-	return length;
+        length = strlen(name);
+        if (maxBytes <= length) {
+            return -1;
+        }
+        strcpy(buffer, name);
+        *typePtr = XA_STRING;
+        *formatPtr = 8;
+        return length;
     }
 
     return -1;
@@ -1753,15 +1700,14 @@ TkSelDefaultSelection(TkSelectionInfo * infoPtr, Atom target, long * lbuffer, in
  *----------------------------------------------------------------------
  */
 
-static void
-LostSelection(ClientData clientData)
+static void LostSelection(ClientData clientData)
 {
-    LostCommand *lostPtr = (LostCommand *) clientData;
+    LostCommand *lostPtr = (LostCommand *)clientData;
     Tcl_Obj *objPtr;
     Tcl_Interp *interp;
 
     interp = lostPtr->interp;
-    Tcl_Preserve((ClientData) interp);
+    Tcl_Preserve((ClientData)interp);
 
     /*
      * Execute the command.  Save the interpreter's result, if any, and
@@ -1775,14 +1721,14 @@ LostSelection(ClientData clientData)
 #ifndef _LANG
     if (TkCopyAndGlobalEval(interp, lostPtr->command) != TCL_OK) {
 #else
-    if (LangDoCallback(interp, lostPtr->command,0,0) != TCL_OK) {
+    if (LangDoCallback(interp, lostPtr->command, 0, 0) != TCL_OK) {
 #endif
-	Tcl_BackgroundError(interp);
+        Tcl_BackgroundError(interp);
     }
 
     Tcl_SetObjResult(interp, objPtr);
 
-    Tcl_Release((ClientData) interp);
+    Tcl_Release((ClientData)interp);
 
     /*
      * Free the storage for the command, since we're done with it now.
@@ -1790,15 +1736,9 @@ LostSelection(ClientData clientData)
     FreeLost(clientData);
 }
 
-static void
-FreeLost(ClientData clientData)
+static void FreeLost(ClientData clientData)
 {
-    LostCommand *lostPtr = (LostCommand *) clientData;
+    LostCommand *lostPtr = (LostCommand *)clientData;
     LangFreeCallback(lostPtr->command);
-    ckfree((char *) lostPtr);
+    ckfree((char *)lostPtr);
 }
-
-
-
-
-

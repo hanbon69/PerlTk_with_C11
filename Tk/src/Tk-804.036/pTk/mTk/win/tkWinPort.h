@@ -31,7 +31,7 @@
 #include <fcntl.h>
 #include <io.h>
 #ifdef __EMX__
-#   include <sys/types.h>
+#include <sys/types.h>
 #endif
 
 /*
@@ -45,22 +45,22 @@
 
 #include <time.h>
 #ifdef __CYGWIN__
-#    define _T(x) L##x
+#define _T(x) L##x
 #else
-#    include <tchar.h>
+#include <tchar.h>
 #endif
 
 #ifdef _MSC_VER
-#    define hypot _hypot
+#define hypot _hypot
 #else /* _MSC_VER */
-#    ifdef __EMX__
-#        define strncasecmp strnicmp
-#    endif
+#ifdef __EMX__
+#define strncasecmp strnicmp
+#endif
 #endif /* _MSC_VER */
 
 #ifndef __GNUC__
-#    define strncasecmp strnicmp
-#    define strcasecmp stricmp
+#define strncasecmp strnicmp
+#define strcasecmp stricmp
 #endif
 
 #define NBBY 8
@@ -81,9 +81,9 @@
  */
 
 #ifdef _MSC_VER
-#    define TK_READ_DATA_PENDING(f) ((f)->_cnt > 0)
+#define TK_READ_DATA_PENDING(f) ((f)->_cnt > 0)
 #else /* _MSC_VER */
-#    define TK_READ_DATA_PENDING(f) ((f)->level > 0)
+#define TK_READ_DATA_PENDING(f) ((f)->level > 0)
 #endif /* _MSC_VER */
 
 /*
@@ -91,9 +91,9 @@
  * under Windows.
  */
 
-#define TkFreeWindowId(dispPtr,w)
+#define TkFreeWindowId(dispPtr, w)
 #define TkInitXId(dispPtr)
-#define TkpCmapStressed(tkwin,colormap) (0)
+#define TkpCmapStressed(tkwin, colormap) (0)
 #define XFlush(display)
 #define XGrabServer(display)
 #define XUngrabServer(display)
@@ -103,16 +103,29 @@
  * The following functions are implemented as macros under Windows.
  */
 
-#define XFree(data) {if ((data) != NULL) ckfree((char *) (data));}
-#define XNoOp(display) {display->request++;}
-#define XSynchronize(display, bool) {display->request++;}
-#define XSync(display, bool) {display->request++;}
+#define XFree(data)                                                                                \
+    {                                                                                              \
+        if ((data) != NULL)                                                                        \
+            ckfree((char *)(data));                                                                \
+    }
+#define XNoOp(display)                                                                             \
+    {                                                                                              \
+        display->request++;                                                                        \
+    }
+#define XSynchronize(display, bool)                                                                \
+    {                                                                                              \
+        display->request++;                                                                        \
+    }
+#define XSync(display, bool)                                                                       \
+    {                                                                                              \
+        display->request++;                                                                        \
+    }
 #define XVisualIDFromVisual(visual) (visual->visualid)
 
 /* Additional translations needed for Tk extensions (Pixmap). */
 
-#define XPutImage(display, dr, gc, i, a, b, c, d, e, f) \
-	TkPutImage(NULL, 0, display, dr, gc, i, a, b, c, d, e, f)
+#define XPutImage(display, dr, gc, i, a, b, c, d, e, f)                                            \
+    TkPutImage(NULL, 0, display, dr, gc, i, a, b, c, d, e, f)
 #define XDefaultVisual(display, screen) ((screen)->root_visual)
 #define XDefaultScreen(display) ((display)->screens)
 #define XDefaultColormap(display, screen) ((screen)->cmap)
@@ -122,8 +135,9 @@
  * The following Tk functions are implemented as macros under Windows.
  */
 
-#define TkpGetPixel(p) (((((p)->red >> 8) & 0xff) \
-	| ((p)->green & 0xff00) | (((p)->blue << 8) & 0xff0000)) | 0x20000000)
+#define TkpGetPixel(p)                                                                             \
+    (((((p)->red >> 8) & 0xff) | ((p)->green & 0xff00) | (((p)->blue << 8) & 0xff0000)) |          \
+     0x20000000)
 
 /*
  * These calls implement native bitmaps which are not currently
@@ -151,6 +165,5 @@ struct timeval;
 #ifndef _TCLINT
 #include <tclInt.h>
 #endif
-
 
 #endif /* _WINPORT */

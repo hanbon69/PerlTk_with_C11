@@ -19,29 +19,29 @@
  * State flags used in the info structures below.
  */
 
-#define FILE_PENDING	(1<<0)	/* Message is pending in the queue. */
-#define FILE_ASYNC	(1<<1)	/* Channel is non-blocking. */
-#define FILE_APPEND	(1<<2)	/* File is in append mode. */
+#define FILE_PENDING (1 << 0) /* Message is pending in the queue. */
+#define FILE_ASYNC (1 << 1)   /* Channel is non-blocking. */
+#define FILE_APPEND (1 << 2)  /* File is in append mode. */
 
-#define FILE_TYPE_SERIAL  (FILE_TYPE_PIPE+1)
-#define FILE_TYPE_CONSOLE (FILE_TYPE_PIPE+2)
+#define FILE_TYPE_SERIAL (FILE_TYPE_PIPE + 1)
+#define FILE_TYPE_CONSOLE (FILE_TYPE_PIPE + 2)
 
 /*
  * The following structure contains per-instance data for a file based channel.
  */
 
 typedef struct FileInfo {
-    Tcl_Channel channel;	/* Pointer to channel structure. */
-    int validMask;		/* OR'ed combination of TCL_READABLE,
+    Tcl_Channel channel;      /* Pointer to channel structure. */
+    int validMask;            /* OR'ed combination of TCL_READABLE,
 				 * TCL_WRITABLE, or TCL_EXCEPTION: indicates
 				 * which operations are valid on the file. */
-    int watchMask;		/* OR'ed combination of TCL_READABLE,
+    int watchMask;            /* OR'ed combination of TCL_READABLE,
 				 * TCL_WRITABLE, or TCL_EXCEPTION: indicates
 				 * which events should be reported. */
-    int flags;			/* State flags, see above for a list. */
-    HANDLE handle;		/* Input/output file. */
-    struct FileInfo *nextPtr;	/* Pointer to next registered file. */
-    int dirty;                  /* Boolean flag. Set if the OS may have data
+    int flags;                /* State flags, see above for a list. */
+    HANDLE handle;            /* Input/output file. */
+    struct FileInfo *nextPtr; /* Pointer to next registered file. */
+    int dirty;                /* Boolean flag. Set if the OS may have data
 				 * pending on the channel */
 } FileInfo;
 
@@ -61,9 +61,9 @@ static Tcl_ThreadDataKey dataKey;
  */
 
 typedef struct FileEvent {
-    Tcl_Event header;		/* Information that is standard for
+    Tcl_Event header;  /* Information that is standard for
 				 * all events. */
-    FileInfo *infoPtr;		/* Pointer to file info structure.  Note
+    FileInfo *infoPtr; /* Pointer to file info structure.  Note
 				 * that we still have to verify that the
 				 * file exists before dereferencing this
 				 * pointer. */
@@ -73,64 +73,51 @@ typedef struct FileEvent {
  * Static routines for this file:
  */
 
-static int		FileBlockProc _ANSI_ARGS_((ClientData instanceData,
-			    int mode));
-static void		FileChannelExitHandler _ANSI_ARGS_((
-		            ClientData clientData));
-static void		FileCheckProc _ANSI_ARGS_((ClientData clientData,
-			    int flags));
-static int		FileCloseProc _ANSI_ARGS_((ClientData instanceData,
-		            Tcl_Interp *interp));
-static int		FileEventProc _ANSI_ARGS_((Tcl_Event *evPtr,
-			    int flags));
-static int		FileGetHandleProc _ANSI_ARGS_((ClientData instanceData,
-		            int direction, ClientData *handlePtr));
+static int FileBlockProc _ANSI_ARGS_((ClientData instanceData, int mode));
+static void FileChannelExitHandler _ANSI_ARGS_((ClientData clientData));
+static void FileCheckProc _ANSI_ARGS_((ClientData clientData, int flags));
+static int FileCloseProc _ANSI_ARGS_((ClientData instanceData, Tcl_Interp *interp));
+static int FileEventProc _ANSI_ARGS_((Tcl_Event * evPtr, int flags));
+static int FileGetHandleProc _ANSI_ARGS_((ClientData instanceData, int direction,
+                                          ClientData *handlePtr));
 static ThreadSpecificData *FileInit _ANSI_ARGS_((void));
-static int		FileInputProc _ANSI_ARGS_((ClientData instanceData,
-	            	    char *buf, int toRead, int *errorCode));
-static int		FileOutputProc _ANSI_ARGS_((ClientData instanceData,
-			    CONST char *buf, int toWrite, int *errorCode));
-static int		FileSeekProc _ANSI_ARGS_((ClientData instanceData,
-			    long offset, int mode, int *errorCode));
-static Tcl_WideInt	FileWideSeekProc _ANSI_ARGS_((ClientData instanceData,
-			    Tcl_WideInt offset, int mode, int *errorCode));
-static void		FileSetupProc _ANSI_ARGS_((ClientData clientData,
-			    int flags));
-static void		FileWatchProc _ANSI_ARGS_((ClientData instanceData,
-		            int mask));
-
+static int FileInputProc _ANSI_ARGS_((ClientData instanceData, char *buf, int toRead,
+                                      int *errorCode));
+static int FileOutputProc _ANSI_ARGS_((ClientData instanceData, CONST char *buf, int toWrite,
+                                       int *errorCode));
+static int FileSeekProc _ANSI_ARGS_((ClientData instanceData, long offset, int mode,
+                                     int *errorCode));
+static Tcl_WideInt FileWideSeekProc _ANSI_ARGS_((ClientData instanceData, Tcl_WideInt offset,
+                                                 int mode, int *errorCode));
+static void FileSetupProc _ANSI_ARGS_((ClientData clientData, int flags));
+static void FileWatchProc _ANSI_ARGS_((ClientData instanceData, int mask));
 
 /*
  * This structure describes the channel type structure for file based IO.
  */
 
 static Tcl_ChannelType fileChannelType = {
-    "file",			/* Type name. */
-    TCL_CHANNEL_VERSION_3,	/* v3 channel */
-    FileCloseProc,		/* Close proc. */
-    FileInputProc,		/* Input proc. */
-    FileOutputProc,		/* Output proc. */
-    FileSeekProc,		/* Seek proc. */
-    NULL,			/* Set option proc. */
-    NULL,			/* Get option proc. */
-    FileWatchProc,		/* Set up the notifier to watch the channel. */
-    FileGetHandleProc,		/* Get an OS handle from channel. */
-    NULL,			/* close2proc. */
-    FileBlockProc,		/* Set blocking or non-blocking mode.*/
-    NULL,			/* flush proc. */
-    NULL,			/* handler proc. */
-    FileWideSeekProc,		/* Wide seek proc. */
+    "file",                /* Type name. */
+    TCL_CHANNEL_VERSION_3, /* v3 channel */
+    FileCloseProc,         /* Close proc. */
+    FileInputProc,         /* Input proc. */
+    FileOutputProc,        /* Output proc. */
+    FileSeekProc,          /* Seek proc. */
+    NULL,                  /* Set option proc. */
+    NULL,                  /* Get option proc. */
+    FileWatchProc,         /* Set up the notifier to watch the channel. */
+    FileGetHandleProc,     /* Get an OS handle from channel. */
+    NULL,                  /* close2proc. */
+    FileBlockProc,         /* Set blocking or non-blocking mode.*/
+    NULL,                  /* flush proc. */
+    NULL,                  /* handler proc. */
+    FileWideSeekProc,      /* Wide seek proc. */
 };
 
 #if defined(HAVE_NO_SEH) && defined(TCL_MEM_DEBUG)
-static void *INITIAL_ESP,
-            *INITIAL_EBP,
-            *INITIAL_HANDLER,
-            *RESTORED_ESP,
-            *RESTORED_EBP,
-            *RESTORED_HANDLER;
+static void *INITIAL_ESP, *INITIAL_EBP, *INITIAL_HANDLER, *RESTORED_ESP, *RESTORED_EBP,
+    *RESTORED_HANDLER;
 #endif /* HAVE_NO_SEH && TCL_MEM_DEBUG */
-
 
 /*
  *----------------------------------------------------------------------
@@ -148,16 +135,14 @@ static void *INITIAL_ESP,
  *----------------------------------------------------------------------
  */
 
-static ThreadSpecificData *
-FileInit()
+static ThreadSpecificData *FileInit()
 {
-    ThreadSpecificData *tsdPtr =
-	(ThreadSpecificData *)TclThreadDataKeyGet(&dataKey);
+    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)TclThreadDataKeyGet(&dataKey);
     if (tsdPtr == NULL) {
-	tsdPtr = TCL_TSD_INIT(&dataKey);
-	tsdPtr->firstFilePtr = NULL;
-	Tcl_CreateEventSource(FileSetupProc, FileCheckProc, NULL);
-	Tcl_CreateThreadExitHandler(FileChannelExitHandler, NULL);
+        tsdPtr = TCL_TSD_INIT(&dataKey);
+        tsdPtr->firstFilePtr = NULL;
+        Tcl_CreateEventSource(FileSetupProc, FileCheckProc, NULL);
+        Tcl_CreateThreadExitHandler(FileChannelExitHandler, NULL);
     }
     return tsdPtr;
 }
@@ -179,8 +164,7 @@ FileInit()
  *----------------------------------------------------------------------
  */
 
-static void
-FileChannelExitHandler(ClientData clientData)
+static void FileChannelExitHandler(ClientData clientData)
 {
     Tcl_DeleteEventSource(FileSetupProc, FileCheckProc, NULL);
 }
@@ -202,27 +186,25 @@ FileChannelExitHandler(ClientData clientData)
  *----------------------------------------------------------------------
  */
 
-void
-FileSetupProc(ClientData data, int flags)
+void FileSetupProc(ClientData data, int flags)
 {
     FileInfo *infoPtr;
     Tcl_Time blockTime = { 0, 0 };
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
 
     if (!(flags & TCL_FILE_EVENTS)) {
-	return;
+        return;
     }
 
     /*
      * Check to see if there is a ready file.  If so, poll.
      */
 
-    for (infoPtr = tsdPtr->firstFilePtr; infoPtr != NULL;
-	    infoPtr = infoPtr->nextPtr) {
-	if (infoPtr->watchMask) {
-	    Tcl_SetMaxBlockTime(&blockTime);
-	    break;
-	}
+    for (infoPtr = tsdPtr->firstFilePtr; infoPtr != NULL; infoPtr = infoPtr->nextPtr) {
+        if (infoPtr->watchMask) {
+            Tcl_SetMaxBlockTime(&blockTime);
+            break;
+        }
     }
 }
 
@@ -243,15 +225,14 @@ FileSetupProc(ClientData data, int flags)
  *----------------------------------------------------------------------
  */
 
-static void
-FileCheckProc(ClientData data, int flags)
+static void FileCheckProc(ClientData data, int flags)
 {
     FileEvent *evPtr;
     FileInfo *infoPtr;
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
 
     if (!(flags & TCL_FILE_EVENTS)) {
-	return;
+        return;
     }
 
     /*
@@ -260,15 +241,14 @@ FileCheckProc(ClientData data, int flags)
      * events).
      */
 
-    for (infoPtr = tsdPtr->firstFilePtr; infoPtr != NULL;
-	    infoPtr = infoPtr->nextPtr) {
-	if (infoPtr->watchMask && !(infoPtr->flags & FILE_PENDING)) {
-	    infoPtr->flags |= FILE_PENDING;
-	    evPtr = (FileEvent *) ckalloc(sizeof(FileEvent));
-	    evPtr->header.proc = FileEventProc;
-	    evPtr->infoPtr = infoPtr;
-	    Tcl_QueueEvent((Tcl_Event *) evPtr, TCL_QUEUE_TAIL);
-	}
+    for (infoPtr = tsdPtr->firstFilePtr; infoPtr != NULL; infoPtr = infoPtr->nextPtr) {
+        if (infoPtr->watchMask && !(infoPtr->flags & FILE_PENDING)) {
+            infoPtr->flags |= FILE_PENDING;
+            evPtr = (FileEvent *)ckalloc(sizeof(FileEvent));
+            evPtr->header.proc = FileEventProc;
+            evPtr->infoPtr = infoPtr;
+            Tcl_QueueEvent((Tcl_Event *)evPtr, TCL_QUEUE_TAIL);
+        }
     }
 }
 
@@ -292,15 +272,14 @@ FileCheckProc(ClientData data, int flags)
  *----------------------------------------------------------------------
  */
 
-static int
-FileEventProc(Tcl_Event * evPtr, int flags)
+static int FileEventProc(Tcl_Event *evPtr, int flags)
 {
     FileEvent *fileEvPtr = (FileEvent *)evPtr;
     FileInfo *infoPtr;
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
 
     if (!(flags & TCL_FILE_EVENTS)) {
-	return 0;
+        return 0;
     }
 
     /*
@@ -310,13 +289,12 @@ FileEventProc(Tcl_Event * evPtr, int flags)
      * event is in the queue.
      */
 
-    for (infoPtr = tsdPtr->firstFilePtr; infoPtr != NULL;
-	    infoPtr = infoPtr->nextPtr) {
-	if (fileEvPtr->infoPtr == infoPtr) {
-	    infoPtr->flags &= ~(FILE_PENDING);
-	    Tcl_NotifyChannel(infoPtr->channel, infoPtr->watchMask);
-	    break;
-	}
+    for (infoPtr = tsdPtr->firstFilePtr; infoPtr != NULL; infoPtr = infoPtr->nextPtr) {
+        if (fileEvPtr->infoPtr == infoPtr) {
+            infoPtr->flags &= ~(FILE_PENDING);
+            Tcl_NotifyChannel(infoPtr->channel, infoPtr->watchMask);
+            break;
+        }
     }
     return 1;
 }
@@ -337,10 +315,9 @@ FileEventProc(Tcl_Event * evPtr, int flags)
  *----------------------------------------------------------------------
  */
 
-static int
-FileBlockProc(ClientData instanceData, int mode)
+static int FileBlockProc(ClientData instanceData, int mode)
 {
-    FileInfo *infoPtr = (FileInfo *) instanceData;
+    FileInfo *infoPtr = (FileInfo *)instanceData;
 
     /*
      * Files on Windows can not be switched between blocking and nonblocking,
@@ -350,9 +327,9 @@ FileBlockProc(ClientData instanceData, int mode)
      */
 
     if (mode == TCL_MODE_NONBLOCKING) {
-	infoPtr->flags |= FILE_ASYNC;
+        infoPtr->flags |= FILE_ASYNC;
     } else {
-	infoPtr->flags &= ~(FILE_ASYNC);
+        infoPtr->flags &= ~(FILE_ASYNC);
     }
     return 0;
 }
@@ -373,10 +350,9 @@ FileBlockProc(ClientData instanceData, int mode)
  *----------------------------------------------------------------------
  */
 
-static int
-FileCloseProc(ClientData instanceData, Tcl_Interp * interp)
+static int FileCloseProc(ClientData instanceData, Tcl_Interp *interp)
 {
-    FileInfo *fileInfoPtr = (FileInfo *) instanceData;
+    FileInfo *fileInfoPtr = (FileInfo *)instanceData;
     int errorCode = 0;
 
     /*
@@ -391,14 +367,13 @@ FileCloseProc(ClientData instanceData, Tcl_Interp * interp)
      * the stdio of another.
      */
 
-    if (!TclInThreadExit()
-	    || ((GetStdHandle(STD_INPUT_HANDLE) != fileInfoPtr->handle)
-		&& (GetStdHandle(STD_OUTPUT_HANDLE) != fileInfoPtr->handle)
-		&& (GetStdHandle(STD_ERROR_HANDLE) != fileInfoPtr->handle))) {
-	if (CloseHandle(fileInfoPtr->handle) == FALSE) {
-	    TclWinConvertError(GetLastError());
-	    errorCode = errno;
-	}
+    if (!TclInThreadExit() || ((GetStdHandle(STD_INPUT_HANDLE) != fileInfoPtr->handle) &&
+                               (GetStdHandle(STD_OUTPUT_HANDLE) != fileInfoPtr->handle) &&
+                               (GetStdHandle(STD_ERROR_HANDLE) != fileInfoPtr->handle))) {
+        if (CloseHandle(fileInfoPtr->handle) == FALSE) {
+            TclWinConvertError(GetLastError());
+            errorCode = errno;
+        }
     }
 
     ckfree((char *)fileInfoPtr);
@@ -423,10 +398,9 @@ FileCloseProc(ClientData instanceData, Tcl_Interp * interp)
  *----------------------------------------------------------------------
  */
 
-static int
-FileSeekProc(ClientData instanceData, long offset, int mode, int * errorCodePtr)
+static int FileSeekProc(ClientData instanceData, long offset, int mode, int *errorCodePtr)
 {
-    FileInfo *infoPtr = (FileInfo *) instanceData;
+    FileInfo *infoPtr = (FileInfo *)instanceData;
     DWORD moveMethod;
     DWORD newPos, newPosHigh;
     DWORD oldPos, oldPosHigh;
@@ -444,38 +418,36 @@ FileSeekProc(ClientData instanceData, long offset, int mode, int * errorCodePtr)
      * Save our current place in case we need to roll-back the seek.
      */
     oldPosHigh = (DWORD)0;
-    oldPos = SetFilePointer(infoPtr->handle, (LONG)0, &oldPosHigh,
-	    FILE_CURRENT);
+    oldPos = SetFilePointer(infoPtr->handle, (LONG)0, &oldPosHigh, FILE_CURRENT);
     if (oldPos == INVALID_SET_FILE_POINTER) {
-	DWORD winError = GetLastError();
-	if (winError != NO_ERROR) {
-	    TclWinConvertError(winError);
-	    *errorCodePtr = errno;
-	    return -1;
-	}
+        DWORD winError = GetLastError();
+        if (winError != NO_ERROR) {
+            TclWinConvertError(winError);
+            *errorCodePtr = errno;
+            return -1;
+        }
     }
 
     newPosHigh = (DWORD)(offset < 0 ? -1 : 0);
-    newPos = SetFilePointer(infoPtr->handle, (LONG) offset, &newPosHigh,
-			    moveMethod);
+    newPos = SetFilePointer(infoPtr->handle, (LONG)offset, &newPosHigh, moveMethod);
     if (newPos == INVALID_SET_FILE_POINTER) {
-	DWORD winError = GetLastError();
-	if (winError != NO_ERROR) {
-	    TclWinConvertError(winError);
-	    *errorCodePtr = errno;
-	    return -1;
-	}
+        DWORD winError = GetLastError();
+        if (winError != NO_ERROR) {
+            TclWinConvertError(winError);
+            *errorCodePtr = errno;
+            return -1;
+        }
     }
 
     /*
      * Check for expressability in our return type, and roll-back otherwise.
      */
     if (newPosHigh != 0) {
-	*errorCodePtr = EOVERFLOW;
-	SetFilePointer(infoPtr->handle, (LONG)oldPos, &oldPosHigh, FILE_BEGIN);
-	return -1;
+        *errorCodePtr = EOVERFLOW;
+        SetFilePointer(infoPtr->handle, (LONG)oldPos, &oldPosHigh, FILE_BEGIN);
+        return -1;
     }
-    return (int) newPos;
+    return (int)newPos;
 }
 
 /*
@@ -496,10 +468,10 @@ FileSeekProc(ClientData instanceData, long offset, int mode, int * errorCodePtr)
  *----------------------------------------------------------------------
  */
 
-static Tcl_WideInt
-FileWideSeekProc(ClientData instanceData, Tcl_WideInt offset, int mode, int * errorCodePtr)
+static Tcl_WideInt FileWideSeekProc(ClientData instanceData, Tcl_WideInt offset, int mode,
+                                    int *errorCodePtr)
 {
-    FileInfo *infoPtr = (FileInfo *) instanceData;
+    FileInfo *infoPtr = (FileInfo *)instanceData;
     DWORD moveMethod;
     DWORD newPos, newPosHigh;
 
@@ -513,17 +485,16 @@ FileWideSeekProc(ClientData instanceData, Tcl_WideInt offset, int mode, int * er
     }
 
     newPosHigh = (DWORD)(offset >> 32);
-    newPos = SetFilePointer(infoPtr->handle, (LONG) offset, &newPosHigh,
-			    moveMethod);
+    newPos = SetFilePointer(infoPtr->handle, (LONG)offset, &newPosHigh, moveMethod);
     if (newPos == INVALID_SET_FILE_POINTER) {
-	DWORD winError = GetLastError();
-	if (winError != NO_ERROR) {
-	    TclWinConvertError(winError);
-	    *errorCodePtr = errno;
-	    return -1;
-	}
+        DWORD winError = GetLastError();
+        if (winError != NO_ERROR) {
+            TclWinConvertError(winError);
+            *errorCodePtr = errno;
+            return -1;
+        }
     }
-    return ((Tcl_WideInt) newPos) | (((Tcl_WideInt) newPosHigh) << 32);
+    return ((Tcl_WideInt)newPos) | (((Tcl_WideInt)newPosHigh) << 32);
 }
 
 /*
@@ -544,14 +515,13 @@ FileWideSeekProc(ClientData instanceData, Tcl_WideInt offset, int mode, int * er
  *----------------------------------------------------------------------
  */
 
-static int
-FileInputProc(ClientData instanceData, char * buf, int bufSize, int * errorCode)
+static int FileInputProc(ClientData instanceData, char *buf, int bufSize, int *errorCode)
 {
     FileInfo *infoPtr;
     DWORD bytesRead;
 
     *errorCode = 0;
-    infoPtr = (FileInfo *) instanceData;
+    infoPtr = (FileInfo *)instanceData;
 
     /*
      * Note that we will block on reads from a console buffer until a
@@ -561,15 +531,15 @@ FileInputProc(ClientData instanceData, char * buf, int bufSize, int * errorCode)
      * problem exists for files being read over the network.
      */
 
-    if (ReadFile(infoPtr->handle, (LPVOID) buf, (DWORD) bufSize, &bytesRead,
-            (LPOVERLAPPED) NULL) != FALSE) {
-	return bytesRead;
+    if (ReadFile(infoPtr->handle, (LPVOID)buf, (DWORD)bufSize, &bytesRead, (LPOVERLAPPED)NULL) !=
+        FALSE) {
+        return bytesRead;
     }
 
     TclWinConvertError(GetLastError());
     *errorCode = errno;
     if (errno == EPIPE) {
-	return 0;
+        return 0;
     }
     return -1;
 }
@@ -592,10 +562,9 @@ FileInputProc(ClientData instanceData, char * buf, int bufSize, int * errorCode)
  *----------------------------------------------------------------------
  */
 
-static int
-FileOutputProc(ClientData instanceData, CONST char * buf, int toWrite, int * errorCode)
+static int FileOutputProc(ClientData instanceData, CONST char *buf, int toWrite, int *errorCode)
 {
-    FileInfo *infoPtr = (FileInfo *) instanceData;
+    FileInfo *infoPtr = (FileInfo *)instanceData;
     DWORD bytesWritten;
 
     *errorCode = 0;
@@ -609,8 +578,8 @@ FileOutputProc(ClientData instanceData, CONST char * buf, int toWrite, int * err
         SetFilePointer(infoPtr->handle, 0, NULL, FILE_END);
     }
 
-    if (WriteFile(infoPtr->handle, (LPVOID) buf, (DWORD) toWrite, &bytesWritten,
-            (LPOVERLAPPED) NULL) == FALSE) {
+    if (WriteFile(infoPtr->handle, (LPVOID)buf, (DWORD)toWrite, &bytesWritten,
+                  (LPOVERLAPPED)NULL) == FALSE) {
         TclWinConvertError(GetLastError());
         *errorCode = errno;
         return -1;
@@ -636,10 +605,9 @@ FileOutputProc(ClientData instanceData, CONST char * buf, int toWrite, int * err
  *----------------------------------------------------------------------
  */
 
-static void
-FileWatchProc(ClientData instanceData, int mask)
+static void FileWatchProc(ClientData instanceData, int mask)
 {
-    FileInfo *infoPtr = (FileInfo *) instanceData;
+    FileInfo *infoPtr = (FileInfo *)instanceData;
     Tcl_Time blockTime = { 0, 0 };
 
     /*
@@ -649,7 +617,7 @@ FileWatchProc(ClientData instanceData, int mask)
 
     infoPtr->watchMask = mask & infoPtr->validMask;
     if (infoPtr->watchMask) {
-	Tcl_SetMaxBlockTime(&blockTime);
+        Tcl_SetMaxBlockTime(&blockTime);
     }
 }
 
@@ -671,19 +639,17 @@ FileWatchProc(ClientData instanceData, int mask)
  *----------------------------------------------------------------------
  */
 
-static int
-FileGetHandleProc(ClientData instanceData, int direction, ClientData * handlePtr)
+static int FileGetHandleProc(ClientData instanceData, int direction, ClientData *handlePtr)
 {
-    FileInfo *infoPtr = (FileInfo *) instanceData;
+    FileInfo *infoPtr = (FileInfo *)instanceData;
 
     if (direction & infoPtr->validMask) {
-	*handlePtr = (ClientData) infoPtr->handle;
-	return TCL_OK;
+        *handlePtr = (ClientData)infoPtr->handle;
+        return TCL_OK;
     } else {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
 }
-
 
 /*
  *----------------------------------------------------------------------
@@ -703,8 +669,7 @@ FileGetHandleProc(ClientData instanceData, int direction, ClientData * handlePtr
  *----------------------------------------------------------------------
  */
 
-Tcl_Channel
-TclpOpenFileChannel(Tcl_Interp * interp, Tcl_Obj * pathPtr, int mode, int permissions)
+Tcl_Channel TclpOpenFileChannel(Tcl_Interp *interp, Tcl_Obj *pathPtr, int mode, int permissions)
 {
     Tcl_Channel channel = 0;
     int channelPermissions;
@@ -716,27 +681,27 @@ TclpOpenFileChannel(Tcl_Interp * interp, Tcl_Obj * pathPtr, int mode, int permis
     TclFile readFile = NULL;
     TclFile writeFile = NULL;
 
-    nativeName = (TCHAR*) Tcl_FSGetNativePath(pathPtr);
+    nativeName = (TCHAR *)Tcl_FSGetNativePath(pathPtr);
     if (nativeName == NULL) {
-	return NULL;
+        return NULL;
     }
 
     switch (mode & (O_RDONLY | O_WRONLY | O_RDWR)) {
-	case O_RDONLY:
-	    accessMode = GENERIC_READ;
-	    channelPermissions = TCL_READABLE;
-	    break;
-	case O_WRONLY:
-	    accessMode = GENERIC_WRITE;
-	    channelPermissions = TCL_WRITABLE;
-	    break;
-	case O_RDWR:
-	    accessMode = (GENERIC_READ | GENERIC_WRITE);
-	    channelPermissions = (TCL_READABLE | TCL_WRITABLE);
-	    break;
-	default:
-	    panic("TclpOpenFileChannel: invalid mode value");
-	    break;
+    case O_RDONLY:
+        accessMode = GENERIC_READ;
+        channelPermissions = TCL_READABLE;
+        break;
+    case O_WRONLY:
+        accessMode = GENERIC_WRITE;
+        channelPermissions = TCL_WRITABLE;
+        break;
+    case O_RDWR:
+        accessMode = (GENERIC_READ | GENERIC_WRITE);
+        channelPermissions = (TCL_READABLE | TCL_WRITABLE);
+        break;
+    default:
+        panic("TclpOpenFileChannel: invalid mode value");
+        break;
     }
 
     /*
@@ -744,23 +709,23 @@ TclpOpenFileChannel(Tcl_Interp * interp, Tcl_Obj * pathPtr, int mode, int permis
      */
 
     switch (mode & (O_CREAT | O_EXCL | O_TRUNC)) {
-	case (O_CREAT | O_EXCL):
-	case (O_CREAT | O_EXCL | O_TRUNC):
-	    createMode = CREATE_NEW;
-	    break;
-	case (O_CREAT | O_TRUNC):
-	    createMode = CREATE_ALWAYS;
-	    break;
-	case O_CREAT:
-	    createMode = OPEN_ALWAYS;
-	    break;
-	case O_TRUNC:
-	case (O_TRUNC | O_EXCL):
-	    createMode = TRUNCATE_EXISTING;
-	    break;
-	default:
-	    createMode = OPEN_EXISTING;
-	    break;
+    case (O_CREAT | O_EXCL):
+    case (O_CREAT | O_EXCL | O_TRUNC):
+        createMode = CREATE_NEW;
+        break;
+    case (O_CREAT | O_TRUNC):
+        createMode = CREATE_ALWAYS;
+        break;
+    case O_CREAT:
+        createMode = OPEN_ALWAYS;
+        break;
+    case O_TRUNC:
+    case (O_TRUNC | O_EXCL):
+        createMode = TRUNCATE_EXISTING;
+        break;
+    default:
+        createMode = OPEN_EXISTING;
+        break;
     }
 
     /*
@@ -775,10 +740,10 @@ TclpOpenFileChannel(Tcl_Interp * interp, Tcl_Obj * pathPtr, int mode, int permis
             flags = FILE_ATTRIBUTE_READONLY;
         }
     } else {
-	flags = (*tclWinProcs->getFileAttributesProc)(nativeName);
+        flags = (*tclWinProcs->getFileAttributesProc)(nativeName);
         if (flags == 0xFFFFFFFF) {
-	    flags = 0;
-	}
+            flags = 0;
+        }
     }
 
     /*
@@ -791,20 +756,19 @@ TclpOpenFileChannel(Tcl_Interp * interp, Tcl_Obj * pathPtr, int mode, int permis
      * Now we get to create the file.
      */
 
-    handle = (*tclWinProcs->createFileProc)(nativeName, accessMode,
-	    shareMode, NULL, createMode, flags, (HANDLE) NULL);
+    handle = (*tclWinProcs->createFileProc)(nativeName, accessMode, shareMode, NULL, createMode,
+                                            flags, (HANDLE)NULL);
 
     if (handle == INVALID_HANDLE_VALUE) {
-	DWORD err;
-	err = GetLastError();
-	if ((err & 0xffffL) == ERROR_OPEN_FAILED) {
-	    err = (mode & O_CREAT) ? ERROR_FILE_EXISTS : ERROR_FILE_NOT_FOUND;
-	}
+        DWORD err;
+        err = GetLastError();
+        if ((err & 0xffffL) == ERROR_OPEN_FAILED) {
+            err = (mode & O_CREAT) ? ERROR_FILE_EXISTS : ERROR_FILE_NOT_FOUND;
+        }
         TclWinConvertError(err);
-	if (interp != (Tcl_Interp *) NULL) {
-            Tcl_AppendResult(interp, "couldn't open \"",
-			     Tcl_GetString(pathPtr), "\": ",
-			     Tcl_PosixError(interp), (char *) NULL);
+        if (interp != (Tcl_Interp *)NULL) {
+            Tcl_AppendResult(interp, "couldn't open \"", Tcl_GetString(pathPtr),
+                             "\": ", Tcl_PosixError(interp), (char *)NULL);
         }
         return NULL;
     }
@@ -818,70 +782,64 @@ TclpOpenFileChannel(Tcl_Interp * interp, Tcl_Obj * pathPtr, int mode, int permis
      */
 
     if (type == FILE_TYPE_CHAR) {
-	if (GetConsoleMode(handle, &consoleParams)) {
-	    type = FILE_TYPE_CONSOLE;
-	} else {
-	    dcb.DCBlength = sizeof( DCB ) ;
-	    if (GetCommState(handle, &dcb)) {
-		type = FILE_TYPE_SERIAL;
-	    }
-
-	}
+        if (GetConsoleMode(handle, &consoleParams)) {
+            type = FILE_TYPE_CONSOLE;
+        } else {
+            dcb.DCBlength = sizeof(DCB);
+            if (GetCommState(handle, &dcb)) {
+                type = FILE_TYPE_SERIAL;
+            }
+        }
     }
 
     channel = NULL;
 
     switch (type) {
     case FILE_TYPE_SERIAL:
-	/*
+        /*
 	 * Reopen channel for OVERLAPPED operation
 	 * Normally this shouldn't fail, because the channel exists
 	 */
-	handle = TclWinSerialReopen(handle, nativeName, accessMode);
-	if (handle == INVALID_HANDLE_VALUE) {
-	    TclWinConvertError(GetLastError());
-	    if (interp != (Tcl_Interp *) NULL) {
-		Tcl_AppendResult(interp, "couldn't reopen serial \"",
-			Tcl_GetString(pathPtr), "\": ",
-			Tcl_PosixError(interp), (char *) NULL);
-	    }
-	    return NULL;
-	}
-	channel = TclWinOpenSerialChannel(handle, channelName,
-	        channelPermissions);
-	break;
+        handle = TclWinSerialReopen(handle, nativeName, accessMode);
+        if (handle == INVALID_HANDLE_VALUE) {
+            TclWinConvertError(GetLastError());
+            if (interp != (Tcl_Interp *)NULL) {
+                Tcl_AppendResult(interp, "couldn't reopen serial \"", Tcl_GetString(pathPtr),
+                                 "\": ", Tcl_PosixError(interp), (char *)NULL);
+            }
+            return NULL;
+        }
+        channel = TclWinOpenSerialChannel(handle, channelName, channelPermissions);
+        break;
     case FILE_TYPE_CONSOLE:
-	channel = TclWinOpenConsoleChannel(handle, channelName,
-	        channelPermissions);
-	break;
+        channel = TclWinOpenConsoleChannel(handle, channelName, channelPermissions);
+        break;
     case FILE_TYPE_PIPE:
-	if (channelPermissions & TCL_READABLE) {
-	    readFile = TclWinMakeFile(handle);
-	}
-	if (channelPermissions & TCL_WRITABLE) {
-	    writeFile = TclWinMakeFile(handle);
-	}
-	channel = TclpCreateCommandChannel(readFile, writeFile, NULL, 0, NULL);
-	break;
+        if (channelPermissions & TCL_READABLE) {
+            readFile = TclWinMakeFile(handle);
+        }
+        if (channelPermissions & TCL_WRITABLE) {
+            writeFile = TclWinMakeFile(handle);
+        }
+        channel = TclpCreateCommandChannel(readFile, writeFile, NULL, 0, NULL);
+        break;
     case FILE_TYPE_CHAR:
     case FILE_TYPE_DISK:
     case FILE_TYPE_UNKNOWN:
-	channel = TclWinOpenFileChannel(handle, channelName,
-					channelPermissions,
-					(mode & O_APPEND) ? FILE_APPEND : 0);
-	break;
+        channel = TclWinOpenFileChannel(handle, channelName, channelPermissions,
+                                        (mode & O_APPEND) ? FILE_APPEND : 0);
+        break;
 
     default:
-	/*
+        /*
 	 * The handle is of an unknown type, probably /dev/nul equivalent
 	 * or possibly a closed handle.
 	 */
 
-	channel = NULL;
-	Tcl_AppendResult(interp, "couldn't open \"",
-			 Tcl_GetString(pathPtr), "\": ",
-			 "bad file type", (char *) NULL);
-	break;
+        channel = NULL;
+        Tcl_AppendResult(interp, "couldn't open \"", Tcl_GetString(pathPtr),
+                         "\": ", "bad file type", (char *)NULL);
+        break;
     }
 
     return channel;
@@ -904,12 +862,11 @@ TclpOpenFileChannel(Tcl_Interp * interp, Tcl_Obj * pathPtr, int mode, int permis
  *----------------------------------------------------------------------
  */
 
-Tcl_Channel
-Tcl_MakeFileChannel(ClientData rawHandle, int mode)
+Tcl_Channel Tcl_MakeFileChannel(ClientData rawHandle, int mode)
 {
     char channelName[16 + TCL_INTEGER_SPACE];
     Tcl_Channel channel = NULL;
-    HANDLE handle = (HANDLE) rawHandle;
+    HANDLE handle = (HANDLE)rawHandle;
     HANDLE dupedHandle;
     DCB dcb;
     DWORD consoleParams, type;
@@ -918,7 +875,7 @@ Tcl_MakeFileChannel(ClientData rawHandle, int mode)
     BOOL result;
 
     if (mode == 0) {
-	return NULL;
+        return NULL;
     }
 
     /*
@@ -934,44 +891,41 @@ Tcl_MakeFileChannel(ClientData rawHandle, int mode)
      */
 
     if (type == FILE_TYPE_CHAR) {
-	if (GetConsoleMode(handle, &consoleParams)) {
-	    type = FILE_TYPE_CONSOLE;
-	} else {
-	    dcb.DCBlength = sizeof( DCB ) ;
-	    if (GetCommState(handle, &dcb)) {
-		type = FILE_TYPE_SERIAL;
-	    }
-	}
+        if (GetConsoleMode(handle, &consoleParams)) {
+            type = FILE_TYPE_CONSOLE;
+        } else {
+            dcb.DCBlength = sizeof(DCB);
+            if (GetCommState(handle, &dcb)) {
+                type = FILE_TYPE_SERIAL;
+            }
+        }
     }
 
-    switch (type)
-    {
+    switch (type) {
     case FILE_TYPE_SERIAL:
-	channel = TclWinOpenSerialChannel(handle, channelName, mode);
-	break;
+        channel = TclWinOpenSerialChannel(handle, channelName, mode);
+        break;
     case FILE_TYPE_CONSOLE:
-	channel = TclWinOpenConsoleChannel(handle, channelName, mode);
-	break;
+        channel = TclWinOpenConsoleChannel(handle, channelName, mode);
+        break;
     case FILE_TYPE_PIPE:
-	if (mode & TCL_READABLE)
-	{
-	    readFile = TclWinMakeFile(handle);
-	}
-	if (mode & TCL_WRITABLE)
-	{
-	    writeFile = TclWinMakeFile(handle);
-	}
-	channel = TclpCreateCommandChannel(readFile, writeFile, NULL, 0, NULL);
-	break;
+        if (mode & TCL_READABLE) {
+            readFile = TclWinMakeFile(handle);
+        }
+        if (mode & TCL_WRITABLE) {
+            writeFile = TclWinMakeFile(handle);
+        }
+        channel = TclpCreateCommandChannel(readFile, writeFile, NULL, 0, NULL);
+        break;
 
     case FILE_TYPE_DISK:
     case FILE_TYPE_CHAR:
-	channel = TclWinOpenFileChannel(handle, channelName, mode, 0);
-	break;
+        channel = TclWinOpenFileChannel(handle, channelName, mode, 0);
+        break;
 
     case FILE_TYPE_UNKNOWN:
     default:
-	/*
+        /*
 	 * The handle is of an unknown type.  Test the validity of this OS
 	 * handle by duplicating it, then closing the dupe.  The Win32 API
 	 * doesn't provide an IsValidHandle() function, so we have to emulate
@@ -980,117 +934,120 @@ Tcl_MakeFileChannel(ClientData rawHandle, int mode)
 	 * function in this way.
 	 */
 
-	result = DuplicateHandle(GetCurrentProcess(), handle,
-		GetCurrentProcess(), &dupedHandle, 0, FALSE,
-		DUPLICATE_SAME_ACCESS);
+        result = DuplicateHandle(GetCurrentProcess(), handle, GetCurrentProcess(), &dupedHandle, 0,
+                                 FALSE, DUPLICATE_SAME_ACCESS);
 
-	if (result == 0) {
-	    /*
+        if (result == 0) {
+            /*
 	     * Unable to make a duplicate. It's definately invalid at this
 	     * point.
 	     */
 
-	    return NULL;
-	}
+            return NULL;
+        }
 
-	/*
+        /*
 	 * Use structured exception handling (Win32 SEH) to protect the close
 	 * of this duped handle which might throw EXCEPTION_INVALID_HANDLE.
 	 */
 
 #ifdef HAVE_NO_SEH
-# ifdef TCL_MEM_DEBUG
-        __asm__ __volatile__ (
-            "movl %%esp,  %0" "\n\t"
-            "movl %%ebp,  %1" "\n\t"
-            "movl %%fs:0, %2" "\n\t"
-            : "=m"(INITIAL_ESP),
-              "=m"(INITIAL_EBP),
-              "=r"(INITIAL_HANDLER) );
-# endif /* TCL_MEM_DEBUG */
+#ifdef TCL_MEM_DEBUG
+        __asm__ __volatile__("movl %%esp,  %0"
+                             "\n\t"
+                             "movl %%ebp,  %1"
+                             "\n\t"
+                             "movl %%fs:0, %2"
+                             "\n\t"
+                             : "=m"(INITIAL_ESP), "=m"(INITIAL_EBP), "=r"(INITIAL_HANDLER));
+#endif /* TCL_MEM_DEBUG */
 
         result = 0;
 
-        __asm__ __volatile__ (
-            "pushl %ebp" "\n\t"
-            "pushl $__except_makefilechannel_handler" "\n\t"
-            "pushl %fs:0" "\n\t"
-            "movl  %esp, %fs:0");
+        __asm__ __volatile__("pushl %ebp"
+                             "\n\t"
+                             "pushl $__except_makefilechannel_handler"
+                             "\n\t"
+                             "pushl %fs:0"
+                             "\n\t"
+                             "movl  %esp, %fs:0");
 #else
-	__try {
+        __try {
 #endif /* HAVE_NO_SEH */
-	    CloseHandle(dupedHandle);
+        CloseHandle(dupedHandle);
 #ifdef HAVE_NO_SEH
-        __asm__ __volatile__ (
-            "jmp  makefilechannel_pop" "\n"
-        "makefilechannel_reentry:" "\n\t"
-            "movl %%fs:0, %%eax" "\n\t"
-            "movl 0x8(%%eax), %%esp" "\n\t"
-            "movl 0x8(%%esp), %%ebp" "\n"
-            "movl $1, %0" "\n"
-        "makefilechannel_pop:" "\n\t"
-            "movl (%%esp), %%eax" "\n\t"
-            "movl %%eax, %%fs:0" "\n\t"
-            "add  $12, %%esp" "\n\t"
-            : "=m"(result)
-            :
-            : "%eax");
+        __asm__ __volatile__("jmp  makefilechannel_pop"
+                             "\n"
+                             "makefilechannel_reentry:"
+                             "\n\t"
+                             "movl %%fs:0, %%eax"
+                             "\n\t"
+                             "movl 0x8(%%eax), %%esp"
+                             "\n\t"
+                             "movl 0x8(%%esp), %%ebp"
+                             "\n"
+                             "movl $1, %0"
+                             "\n"
+                             "makefilechannel_pop:"
+                             "\n\t"
+                             "movl (%%esp), %%eax"
+                             "\n\t"
+                             "movl %%eax, %%fs:0"
+                             "\n\t"
+                             "add  $12, %%esp"
+                             "\n\t"
+                             : "=m"(result)
+                             :
+                             : "%eax");
 
-# ifdef TCL_MEM_DEBUG
-    __asm__ __volatile__ (
-            "movl  %%esp,  %0" "\n\t"
-            "movl  %%ebp,  %1" "\n\t"
-            "movl  %%fs:0, %2" "\n\t"
-            : "=m"(RESTORED_ESP),
-              "=m"(RESTORED_EBP),
-              "=r"(RESTORED_HANDLER) );
+#ifdef TCL_MEM_DEBUG
+        __asm__ __volatile__("movl  %%esp,  %0"
+                             "\n\t"
+                             "movl  %%ebp,  %1"
+                             "\n\t"
+                             "movl  %%fs:0, %2"
+                             "\n\t"
+                             : "=m"(RESTORED_ESP), "=m"(RESTORED_EBP), "=r"(RESTORED_HANDLER));
 
-    if (INITIAL_ESP != RESTORED_ESP)
-        panic("ESP restored incorrectly");
-    if (INITIAL_EBP != RESTORED_EBP)
-        panic("EBP restored incorrectly");
-    if (INITIAL_HANDLER != RESTORED_HANDLER)
-        panic("HANDLER restored incorrectly");
-# endif /* TCL_MEM_DEBUG */
+        if (INITIAL_ESP != RESTORED_ESP)
+            panic("ESP restored incorrectly");
+        if (INITIAL_EBP != RESTORED_EBP)
+            panic("EBP restored incorrectly");
+        if (INITIAL_HANDLER != RESTORED_HANDLER)
+            panic("HANDLER restored incorrectly");
+#endif /* TCL_MEM_DEBUG */
 
         if (result)
             return NULL;
 #else
-	}
-	__except (EXCEPTION_EXECUTE_HANDLER) {
-	    /*
+        } __except (EXCEPTION_EXECUTE_HANDLER) {
+            /*
 	     * Definately an invalid handle.  So, therefore, the original
 	     * is invalid also.
 	     */
 
-	    return NULL;
-	}
+            return NULL;
+        }
 #endif /* HAVE_NO_SEH */
 
-	/* Fall through, the handle is valid. */
+        /* Fall through, the handle is valid. */
 
-	/*
+        /*
 	 * Create the undefined channel, anyways, because we know the handle
 	 * is valid to something.
 	 */
 
-	channel = TclWinOpenFileChannel(handle, channelName, mode, 0);
+        channel = TclWinOpenFileChannel(handle, channelName, mode, 0);
     }
 
     return channel;
 }
 #ifdef HAVE_NO_SEH
-static
-__attribute__ ((cdecl))
-EXCEPTION_DISPOSITION
-_except_makefilechannel_handler(
-    struct _EXCEPTION_RECORD *ExceptionRecord,
-    void *EstablisherFrame,
-    struct _CONTEXT *ContextRecord,
-    void *DispatcherContext)
+static __attribute__((cdecl)) EXCEPTION_DISPOSITION
+_except_makefilechannel_handler(struct _EXCEPTION_RECORD *ExceptionRecord, void *EstablisherFrame,
+                                struct _CONTEXT *ContextRecord, void *DispatcherContext)
 {
-    __asm__ __volatile__ (
-            "jmp makefilechannel_reentry");
+    __asm__ __volatile__("jmp makefilechannel_reentry");
     /* Nuke compiler warning about unused static function */
     _except_makefilechannel_handler(NULL, NULL, NULL, NULL);
     return 0; /* Function does not return */
@@ -1114,35 +1071,33 @@ _except_makefilechannel_handler(
  *----------------------------------------------------------------------
  */
 
-Tcl_Channel
-TclpGetDefaultStdChannel(int type)
+Tcl_Channel TclpGetDefaultStdChannel(int type)
 {
     Tcl_Channel channel;
     HANDLE handle;
     int mode;
     char *bufMode;
-    DWORD handleId;		/* Standard handle to retrieve. */
-
+    DWORD handleId; /* Standard handle to retrieve. */
 
     switch (type) {
-	case TCL_STDIN:
-	    handleId = STD_INPUT_HANDLE;
-	    mode = TCL_READABLE;
-	    bufMode = "line";
-	    break;
-	case TCL_STDOUT:
-	    handleId = STD_OUTPUT_HANDLE;
-	    mode = TCL_WRITABLE;
-	    bufMode = "line";
-	    break;
-	case TCL_STDERR:
-	    handleId = STD_ERROR_HANDLE;
-	    mode = TCL_WRITABLE;
-	    bufMode = "none";
-	    break;
-	default:
-	    panic("TclGetDefaultStdChannel: Unexpected channel type");
-	    break;
+    case TCL_STDIN:
+        handleId = STD_INPUT_HANDLE;
+        mode = TCL_READABLE;
+        bufMode = "line";
+        break;
+    case TCL_STDOUT:
+        handleId = STD_OUTPUT_HANDLE;
+        mode = TCL_WRITABLE;
+        bufMode = "line";
+        break;
+    case TCL_STDERR:
+        handleId = STD_ERROR_HANDLE;
+        mode = TCL_WRITABLE;
+        bufMode = "none";
+        break;
+    default:
+        panic("TclGetDefaultStdChannel: Unexpected channel type");
+        break;
     }
 
     handle = GetStdHandle(handleId);
@@ -1154,32 +1109,27 @@ TclpGetDefaultStdChannel(int type)
      */
 
     if ((handle == INVALID_HANDLE_VALUE) || (handle == 0)) {
-	return (Tcl_Channel) NULL;
+        return (Tcl_Channel)NULL;
     }
 
     channel = Tcl_MakeFileChannel(handle, mode);
 
     if (channel == NULL) {
-	return (Tcl_Channel) NULL;
+        return (Tcl_Channel)NULL;
     }
 
     /*
      * Set up the normal channel options for stdio handles.
      */
 
-    if ((Tcl_SetChannelOption((Tcl_Interp *) NULL, channel, "-translation",
-            "auto") == TCL_ERROR)
-	    || (Tcl_SetChannelOption((Tcl_Interp *) NULL, channel, "-eofchar",
-		    "\032 {}") == TCL_ERROR)
-	    || (Tcl_SetChannelOption((Tcl_Interp *) NULL, channel,
-		    "-buffering", bufMode) == TCL_ERROR)) {
-        Tcl_Close((Tcl_Interp *) NULL, channel);
-        return (Tcl_Channel) NULL;
+    if ((Tcl_SetChannelOption((Tcl_Interp *)NULL, channel, "-translation", "auto") == TCL_ERROR) ||
+        (Tcl_SetChannelOption((Tcl_Interp *)NULL, channel, "-eofchar", "\032 {}") == TCL_ERROR) ||
+        (Tcl_SetChannelOption((Tcl_Interp *)NULL, channel, "-buffering", bufMode) == TCL_ERROR)) {
+        Tcl_Close((Tcl_Interp *)NULL, channel);
+        return (Tcl_Channel)NULL;
     }
     return channel;
 }
-
-
 
 /*
  *----------------------------------------------------------------------
@@ -1200,8 +1150,7 @@ TclpGetDefaultStdChannel(int type)
  *----------------------------------------------------------------------
  */
 
-Tcl_Channel
-TclWinOpenFileChannel(HANDLE handle, char * channelName, int permissions, int appendMode)
+Tcl_Channel TclWinOpenFileChannel(HANDLE handle, char *channelName, int permissions, int appendMode)
 {
     FileInfo *infoPtr;
     ThreadSpecificData *tsdPtr;
@@ -1212,14 +1161,13 @@ TclWinOpenFileChannel(HANDLE handle, char * channelName, int permissions, int ap
      * See if a channel with this handle already exists.
      */
 
-    for (infoPtr = tsdPtr->firstFilePtr; infoPtr != NULL;
-	 infoPtr = infoPtr->nextPtr) {
-	if (infoPtr->handle == (HANDLE) handle) {
-	    return (permissions == infoPtr->validMask) ? infoPtr->channel : NULL;
-	}
+    for (infoPtr = tsdPtr->firstFilePtr; infoPtr != NULL; infoPtr = infoPtr->nextPtr) {
+        if (infoPtr->handle == (HANDLE)handle) {
+            return (permissions == infoPtr->validMask) ? infoPtr->channel : NULL;
+        }
     }
 
-    infoPtr = (FileInfo *) ckalloc((unsigned) sizeof(FileInfo));
+    infoPtr = (FileInfo *)ckalloc((unsigned)sizeof(FileInfo));
     infoPtr->nextPtr = tsdPtr->firstFilePtr;
     tsdPtr->firstFilePtr = infoPtr;
     infoPtr->validMask = permissions;
@@ -1227,10 +1175,10 @@ TclWinOpenFileChannel(HANDLE handle, char * channelName, int permissions, int ap
     infoPtr->flags = appendMode;
     infoPtr->handle = handle;
     infoPtr->dirty = 0;
-    wsprintfA(channelName, "file%lx", (int) infoPtr);
+    wsprintfA(channelName, "file%lx", (int)infoPtr);
 
-    infoPtr->channel = Tcl_CreateChannel(&fileChannelType, channelName,
-	    (ClientData) infoPtr, permissions);
+    infoPtr->channel =
+        Tcl_CreateChannel(&fileChannelType, channelName, (ClientData)infoPtr, permissions);
 
     /*
      * Files have default translation of AUTO and ^Z eof char, which
@@ -1242,7 +1190,6 @@ TclWinOpenFileChannel(HANDLE handle, char * channelName, int permissions, int ap
 
     return infoPtr->channel;
 }
-
 
 /*
  *----------------------------------------------------------------------
@@ -1264,8 +1211,7 @@ TclWinOpenFileChannel(HANDLE handle, char * channelName, int permissions, int ap
  *----------------------------------------------------------------------
  */
 
-void
-TclWinFlushDirtyChannels ()
+void TclWinFlushDirtyChannels()
 {
     FileInfo *infoPtr;
     ThreadSpecificData *tsdPtr;
@@ -1277,13 +1223,11 @@ TclWinFlushDirtyChannels ()
      * in the OS
      */
 
-    for (infoPtr = tsdPtr->firstFilePtr;
-	 infoPtr != NULL;
-	 infoPtr = infoPtr->nextPtr) {
-	if (infoPtr->dirty) {
-	    FlushFileBuffers(infoPtr->handle);
-	    infoPtr->dirty = 0;
-	}
+    for (infoPtr = tsdPtr->firstFilePtr; infoPtr != NULL; infoPtr = infoPtr->nextPtr) {
+        if (infoPtr->dirty) {
+            FlushFileBuffers(infoPtr->handle);
+            infoPtr->dirty = 0;
+        }
     }
 }
 
@@ -1304,11 +1248,10 @@ TclWinFlushDirtyChannels ()
  *----------------------------------------------------------------------
  */
 
-void
-TclpCutFileChannel(Tcl_Channel chan)
+void TclpCutFileChannel(Tcl_Channel chan)
 {
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
-    Channel *chanPtr = (Channel *) chan;
+    Channel *chanPtr = (Channel *)chan;
     FileInfo *infoPtr;
     FileInfo **nextPtrPtr;
     int removed = 0;
@@ -1316,15 +1259,15 @@ TclpCutFileChannel(Tcl_Channel chan)
     if (chanPtr->typePtr != &fileChannelType)
         return;
 
-    infoPtr = (FileInfo *) chanPtr->instanceData;
+    infoPtr = (FileInfo *)chanPtr->instanceData;
 
     for (nextPtrPtr = &(tsdPtr->firstFilePtr); (*nextPtrPtr) != NULL;
-	 nextPtrPtr = &((*nextPtrPtr)->nextPtr)) {
-	if ((*nextPtrPtr) == infoPtr) {
-	    (*nextPtrPtr) = infoPtr->nextPtr;
-	    removed = 1;
-	    break;
-	}
+         nextPtrPtr = &((*nextPtrPtr)->nextPtr)) {
+        if ((*nextPtrPtr) == infoPtr) {
+            (*nextPtrPtr) = infoPtr->nextPtr;
+            removed = 1;
+            break;
+        }
     }
 
     /*
@@ -1335,7 +1278,6 @@ TclpCutFileChannel(Tcl_Channel chan)
 
     if (!removed)
         panic("file info ptr not on thread channel list");
-
 }
 
 /*
@@ -1355,17 +1297,16 @@ TclpCutFileChannel(Tcl_Channel chan)
  *----------------------------------------------------------------------
  */
 
-void
-TclpSpliceFileChannel(Tcl_Channel chan)
+void TclpSpliceFileChannel(Tcl_Channel chan)
 {
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
-    Channel *chanPtr = (Channel *) chan;
+    Channel *chanPtr = (Channel *)chan;
     FileInfo *infoPtr;
 
     if (chanPtr->typePtr != &fileChannelType)
         return;
 
-    infoPtr = (FileInfo *) chanPtr->instanceData;
+    infoPtr = (FileInfo *)chanPtr->instanceData;
 
     infoPtr->nextPtr = tsdPtr->firstFilePtr;
     tsdPtr->firstFilePtr = infoPtr;

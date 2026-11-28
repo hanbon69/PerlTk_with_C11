@@ -1,0 +1,11 @@
+# Perl::Tk maintained-source style.
+--maximum-line-length=100
+--indent-columns=4
+--continuation-indentation=4
+--brace-tightness=1
+--paren-tightness=1
+--square-bracket-tightness=1
+--space-function-paren
+--nooutdent-long-quotes
+--nooutdent-long-comments
+--noprofile

@@ -17,7 +17,7 @@
 #include <windows.h>
 #include <stdio.h>
 
-static HANDLE		CreateTempFile(void);
+static HANDLE CreateTempFile(void);
 
 /*
  *---------------------------------------------------------------------------
@@ -55,8 +55,7 @@ static HANDLE		CreateTempFile(void);
  *---------------------------------------------------------------------------
  */
 
-int
-main()
+int main()
 {
     DWORD dwRead, dwWrite;
     char *cmdLine;
@@ -84,7 +83,7 @@ main()
 
     cmdLine = strchr(GetCommandLine(), ' ');
     if (cmdLine == NULL) {
-	return 1;
+        return 1;
     }
     cmdLine++;
 
@@ -93,41 +92,40 @@ main()
     hStdError = GetStdHandle(STD_ERROR_HANDLE);
 
     if (GetFileType(hStdInput) == FILE_TYPE_PIPE) {
-	hFileInput = CreateTempFile();
-	if (hFileInput == INVALID_HANDLE_VALUE) {
-	    goto cleanup;
-	}
-	while (ReadFile(hStdInput, buf, sizeof(buf), &dwRead, NULL) != FALSE) {
-	    if (dwRead == 0) {
-		break;
-	    }
-	    if (WriteFile(hFileInput, buf, dwRead, &dwWrite, NULL) == FALSE) {
-		goto cleanup;
-	    }
-	}
-	SetFilePointer(hFileInput, 0, 0, FILE_BEGIN);
-	SetStdHandle(STD_INPUT_HANDLE, hFileInput);
+        hFileInput = CreateTempFile();
+        if (hFileInput == INVALID_HANDLE_VALUE) {
+            goto cleanup;
+        }
+        while (ReadFile(hStdInput, buf, sizeof(buf), &dwRead, NULL) != FALSE) {
+            if (dwRead == 0) {
+                break;
+            }
+            if (WriteFile(hFileInput, buf, dwRead, &dwWrite, NULL) == FALSE) {
+                goto cleanup;
+            }
+        }
+        SetFilePointer(hFileInput, 0, 0, FILE_BEGIN);
+        SetStdHandle(STD_INPUT_HANDLE, hFileInput);
     }
     if (GetFileType(hStdOutput) == FILE_TYPE_PIPE) {
-	hFileOutput = CreateTempFile();
-	if (hFileOutput == INVALID_HANDLE_VALUE) {
-	    goto cleanup;
-	}
-	SetStdHandle(STD_OUTPUT_HANDLE, hFileOutput);
+        hFileOutput = CreateTempFile();
+        if (hFileOutput == INVALID_HANDLE_VALUE) {
+            goto cleanup;
+        }
+        SetStdHandle(STD_OUTPUT_HANDLE, hFileOutput);
     }
     if (GetFileType(hStdError) == FILE_TYPE_PIPE) {
-	hFileError = CreateTempFile();
-	if (hFileError == INVALID_HANDLE_VALUE) {
-	    goto cleanup;
-	}
-	SetStdHandle(STD_ERROR_HANDLE, hFileError);
+        hFileError = CreateTempFile();
+        if (hFileError == INVALID_HANDLE_VALUE) {
+            goto cleanup;
+        }
+        SetStdHandle(STD_ERROR_HANDLE, hFileError);
     }
 
     ZeroMemory(&si, sizeof(si));
     si.cb = sizeof(si);
-    if (CreateProcess(NULL, cmdLine, NULL, NULL, TRUE, 0, NULL, NULL, &si, 
-	    &pi) == FALSE) {
-	goto cleanup;
+    if (CreateProcess(NULL, cmdLine, NULL, NULL, TRUE, 0, NULL, NULL, &si, &pi) == FALSE) {
+        goto cleanup;
     }
 
     WaitForInputIdle(pi.hProcess, 5000);
@@ -137,37 +135,37 @@ main()
     CloseHandle(pi.hThread);
 
     if (hFileOutput != INVALID_HANDLE_VALUE) {
-	SetFilePointer(hFileOutput, 0, 0, FILE_BEGIN);
-	while (ReadFile(hFileOutput, buf, sizeof(buf), &dwRead, NULL) != FALSE) {
-	    if (dwRead == 0) {
-		break;
-	    }
-	    if (WriteFile(hStdOutput, buf, dwRead, &dwWrite, NULL) == FALSE) {
-		break;
-	    }
-	}
+        SetFilePointer(hFileOutput, 0, 0, FILE_BEGIN);
+        while (ReadFile(hFileOutput, buf, sizeof(buf), &dwRead, NULL) != FALSE) {
+            if (dwRead == 0) {
+                break;
+            }
+            if (WriteFile(hStdOutput, buf, dwRead, &dwWrite, NULL) == FALSE) {
+                break;
+            }
+        }
     }
     if (hFileError != INVALID_HANDLE_VALUE) {
-	SetFilePointer(hFileError, 0, 0, FILE_BEGIN);
-	while (ReadFile(hFileError, buf, sizeof(buf), &dwRead, NULL) != FALSE) {
-	    if (dwRead == 0) {
-		break;
-	    }
-	    if (WriteFile(hStdError, buf, dwRead, &dwWrite, NULL) == FALSE) {
-		break;
-	    }
-	}
+        SetFilePointer(hFileError, 0, 0, FILE_BEGIN);
+        while (ReadFile(hFileError, buf, sizeof(buf), &dwRead, NULL) != FALSE) {
+            if (dwRead == 0) {
+                break;
+            }
+            if (WriteFile(hStdError, buf, dwRead, &dwWrite, NULL) == FALSE) {
+                break;
+            }
+        }
     }
 
 cleanup:
     if (hFileInput != INVALID_HANDLE_VALUE) {
-	CloseHandle(hFileInput);
+        CloseHandle(hFileInput);
     }
     if (hFileOutput != INVALID_HANDLE_VALUE) {
-	CloseHandle(hFileOutput);
+        CloseHandle(hFileOutput);
     }
     if (hFileError != INVALID_HANDLE_VALUE) {
-	CloseHandle(hFileError);
+        CloseHandle(hFileError);
     }
     CloseHandle(hStdInput);
     CloseHandle(hStdOutput);
@@ -176,23 +174,21 @@ cleanup:
     return 1;
 }
 
-static HANDLE
-CreateTempFile()
+static HANDLE CreateTempFile()
 {
     char name[MAX_PATH];
     SECURITY_ATTRIBUTES sa;
 
     if (GetTempPath(sizeof(name), name) == 0) {
-	return INVALID_HANDLE_VALUE;
+        return INVALID_HANDLE_VALUE;
     }
     if (GetTempFileName(name, "tcl", 0, name) == 0) {
-	return INVALID_HANDLE_VALUE;
+        return INVALID_HANDLE_VALUE;
     }
 
     sa.nLength = sizeof(sa);
     sa.lpSecurityDescriptor = NULL;
     sa.bInheritHandle = TRUE;
-    return CreateFile(name, GENERIC_READ | GENERIC_WRITE, 0, &sa, 
-	    CREATE_ALWAYS, FILE_ATTRIBUTE_TEMPORARY | FILE_FLAG_DELETE_ON_CLOSE,
-	    NULL);
+    return CreateFile(name, GENERIC_READ | GENERIC_WRITE, 0, &sa, CREATE_ALWAYS,
+                      FILE_ATTRIBUTE_TEMPORARY | FILE_FLAG_DELETE_ON_CLOSE, NULL);
 }

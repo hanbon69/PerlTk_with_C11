@@ -20,11 +20,11 @@
 
 #include <sys/types.h>
 #ifndef _TCL
-#   include "../Lang.h"
+#include "../Lang.h"
 #endif
 
 #ifndef NULL
-#define NULL    0
+#define NULL 0
 #endif
 
 #ifndef LSEEK_TYPE
@@ -63,12 +63,12 @@ extern int pipe _ANSI_ARGS_((int *fildes));
 extern int read _ANSI_ARGS_((int fd, char *buf, size_t size));
 extern int setgid _ANSI_ARGS_((gid_t group));
 extern int setuid _ANSI_ARGS_((uid_t user));
-extern unsigned sleep _ANSI_ARGS_ ((unsigned seconds));
+extern unsigned sleep _ANSI_ARGS_((unsigned seconds));
 extern char *ttyname _ANSI_ARGS_((int fd));
 extern int unlink _ANSI_ARGS_((CONST char *path));
 extern int write _ANSI_ARGS_((int fd, CONST char *buf, size_t size));
 
-#ifndef	_POSIX_SOURCE
+#ifndef _POSIX_SOURCE
 extern char *crypt _ANSI_ARGS_((CONST char *, CONST char *));
 extern int fchown _ANSI_ARGS_((int fd, uid_t owner, gid_t group));
 extern int flock _ANSI_ARGS_((int fd, int operation));
@@ -84,4 +84,3 @@ extern int vfork _ANSI_ARGS_((void));
 #endif /* _POSIX_SOURCE */
 
 #endif /* _UNISTD */
-

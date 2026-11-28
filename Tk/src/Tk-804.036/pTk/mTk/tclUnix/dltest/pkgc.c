@@ -18,11 +18,11 @@
  * Prototypes for procedures defined later in this file:
  */
 
-static int    Pkgc_SubObjCmd _ANSI_ARGS_((ClientData clientData,
-		Tcl_Interp *interp, int objc, Tcl_Obj * CONST objv[]));
-static int    Pkgc_UnsafeObjCmd _ANSI_ARGS_((ClientData clientData,
-		Tcl_Interp *interp, int objc, Tcl_Obj * CONST objv[]));
-
+static int Pkgc_SubObjCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                       Tcl_Obj *CONST objv[]));
+static int Pkgc_UnsafeObjCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                          Tcl_Obj *CONST objv[]));
+
 /*
  *----------------------------------------------------------------------
  *
@@ -40,23 +40,22 @@ static int    Pkgc_UnsafeObjCmd _ANSI_ARGS_((ClientData clientData,
  *----------------------------------------------------------------------
  */
 
-static int
-Pkgc_SubObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj * CONST objv[])
+static int Pkgc_SubObjCmd(ClientData dummy, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
     int first, second;
 
     if (objc != 3) {
-	Tcl_WrongNumArgs(interp, 1, objv, "num num");
-	return TCL_ERROR;
+        Tcl_WrongNumArgs(interp, 1, objv, "num num");
+        return TCL_ERROR;
     }
-    if ((Tcl_GetIntFromObj(interp, objv[1], &first) != TCL_OK)
-	    || (Tcl_GetIntFromObj(interp, objv[2], &second) != TCL_OK)) {
-	return TCL_ERROR;
+    if ((Tcl_GetIntFromObj(interp, objv[1], &first) != TCL_OK) ||
+        (Tcl_GetIntFromObj(interp, objv[2], &second) != TCL_OK)) {
+        return TCL_ERROR;
     }
     Tcl_SetObjResult(interp, Tcl_NewIntObj(first - second));
     return TCL_OK;
 }
-
+
 /*
  *----------------------------------------------------------------------
  *
@@ -74,13 +73,12 @@ Pkgc_SubObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj * CONST 
  *----------------------------------------------------------------------
  */
 
-static int
-Pkgc_UnsafeObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj * CONST objv[])
+static int Pkgc_UnsafeObjCmd(ClientData dummy, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
     Tcl_SetObjResult(interp, Tcl_NewStringObj("unsafe command invoked", -1));
     return TCL_OK;
 }
-
+
 /*
  *----------------------------------------------------------------------
  *
@@ -98,25 +96,24 @@ Pkgc_UnsafeObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj * CON
  *----------------------------------------------------------------------
  */
 
-int
-Pkgc_Init(Tcl_Interp * interp)
+int Pkgc_Init(Tcl_Interp *interp)
 {
     int code;
 
     if (Tcl_InitStubs(interp, TCL_VERSION, 1) == NULL) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
     code = Tcl_PkgProvide(interp, "Pkgc", "1.7.2");
     if (code != TCL_OK) {
-	return code;
+        return code;
     }
-    Tcl_CreateObjCommand(interp, "pkgc_sub", Pkgc_SubObjCmd,
-	    (ClientData) 0, (Tcl_CmdDeleteProc *) NULL);
-    Tcl_CreateObjCommand(interp, "pkgc_unsafe", Pkgc_UnsafeObjCmd,
-	    (ClientData) 0, (Tcl_CmdDeleteProc *) NULL);
+    Tcl_CreateObjCommand(interp, "pkgc_sub", Pkgc_SubObjCmd, (ClientData)0,
+                         (Tcl_CmdDeleteProc *)NULL);
+    Tcl_CreateObjCommand(interp, "pkgc_unsafe", Pkgc_UnsafeObjCmd, (ClientData)0,
+                         (Tcl_CmdDeleteProc *)NULL);
     return TCL_OK;
 }
-
+
 /*
  *----------------------------------------------------------------------
  *
@@ -134,19 +131,18 @@ Pkgc_Init(Tcl_Interp * interp)
  *----------------------------------------------------------------------
  */
 
-int
-Pkgc_SafeInit(Tcl_Interp * interp)
+int Pkgc_SafeInit(Tcl_Interp *interp)
 {
     int code;
 
     if (Tcl_InitStubs(interp, TCL_VERSION, 1) == NULL) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
     code = Tcl_PkgProvide(interp, "Pkgc", "1.7.2");
     if (code != TCL_OK) {
-      return code;
+        return code;
     }
-    Tcl_CreateObjCommand(interp, "pkgc_sub", Pkgc_SubObjCmd, (ClientData) 0,
-	    (Tcl_CmdDeleteProc *) NULL);
+    Tcl_CreateObjCommand(interp, "pkgc_sub", Pkgc_SubObjCmd, (ClientData)0,
+                         (Tcl_CmdDeleteProc *)NULL);
     return TCL_OK;
 }

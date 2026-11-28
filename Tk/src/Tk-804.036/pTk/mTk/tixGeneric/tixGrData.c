@@ -20,28 +20,25 @@
 /* need "(unsigned int)" to prevent sign-extension on 64-bit machines, and
  * "(unsigned long)" to avoid an egcs warning
  */
-#define FIX(X) ((char*)(unsigned long)(unsigned int)(X))
+#define FIX(X) ((char *)(unsigned long)(unsigned int)(X))
 
-static int		FindRowCol _ANSI_ARGS_((TixGridDataSet * dataSet,
-			    int x, int y, TixGridRowCol * rowcol[2],
-			    Tcl_HashEntry * hashPtrs[2]));
-static TixGridRowCol *	InitRowCol _ANSI_ARGS_((int index));
-static int		RowColMaxSize _ANSI_ARGS_((WidgetPtr wPtr,
-			    int which, TixGridRowCol *rowCol,
-			    TixGridSize * defSize));
+static int FindRowCol _ANSI_ARGS_((TixGridDataSet * dataSet, int x, int y, TixGridRowCol *rowcol[2],
+                                   Tcl_HashEntry *hashPtrs[2]));
+static TixGridRowCol *InitRowCol _ANSI_ARGS_((int index));
+static int RowColMaxSize _ANSI_ARGS_((WidgetPtr wPtr, int which, TixGridRowCol *rowCol,
+                                      TixGridSize *defSize));
 
-static TixGridRowCol *
-InitRowCol(int index)
+static TixGridRowCol *InitRowCol(int index)
 {
-    TixGridRowCol * rowCol = (TixGridRowCol *)ckalloc(sizeof(TixGridRowCol));
+    TixGridRowCol *rowCol = (TixGridRowCol *)ckalloc(sizeof(TixGridRowCol));
 
-    rowCol->dispIndex	   = index;
-    rowCol->size.sizeType  = TIX_GR_DEFAULT;
+    rowCol->dispIndex = index;
+    rowCol->size.sizeType = TIX_GR_DEFAULT;
     rowCol->size.sizeValue = 0;
     rowCol->size.charValue = 0;
-    rowCol->size.pad0	   = 2;
-    rowCol->size.pad1	   = 2;
-    rowCol->size.pixels	   = 0;
+    rowCol->size.pad0 = 2;
+    rowCol->size.pad1 = 2;
+    rowCol->size.pixels = 0;
 
     Tcl_InitHashTable(&rowCol->table, TCL_ONE_WORD_KEYS);
 
@@ -55,10 +52,9 @@ InitRowCol(int index)
  *
  *----------------------------------------------------------------------
  */
-TixGridDataSet *
-TixGridDataSetInit()
+TixGridDataSet *TixGridDataSetInit()
 {
-    TixGridDataSet * dataSet =(TixGridDataSet*)ckalloc(sizeof(TixGridDataSet));
+    TixGridDataSet *dataSet = (TixGridDataSet *)ckalloc(sizeof(TixGridDataSet));
 
     Tcl_InitHashTable(&dataSet->index[0], TCL_ONE_WORD_KEYS);
     Tcl_InitHashTable(&dataSet->index[1], TCL_ONE_WORD_KEYS);
@@ -77,34 +73,32 @@ TixGridDataSetInit()
  *----------------------------------------------------------------------
  */
 
-void
-TixGridDataSetFree(TixGridDataSet* dataSet)
+void TixGridDataSetFree(TixGridDataSet *dataSet)
 {
     Tcl_HashSearch hashSearch;
     Tcl_HashEntry *hashPtr;
     TixGridRowCol *rcPtr;
     int i;
 
-    for (i=0; i<2; i++) {
-	for (hashPtr = Tcl_FirstHashEntry(&dataSet->index[i], &hashSearch);
-		 hashPtr;
-		 hashPtr = Tcl_NextHashEntry(&hashSearch)) {
-	    rcPtr = (TixGridRowCol *)Tcl_GetHashValue(hashPtr);
-	    if (rcPtr->table.numEntries > 0) {
+    for (i = 0; i < 2; i++) {
+        for (hashPtr = Tcl_FirstHashEntry(&dataSet->index[i], &hashSearch); hashPtr;
+             hashPtr = Tcl_NextHashEntry(&hashSearch)) {
+            rcPtr = (TixGridRowCol *)Tcl_GetHashValue(hashPtr);
+            if (rcPtr->table.numEntries > 0) {
 #if 0
 		fprintf(stderr, "Grid hash entry leaked: %d : %d\n", i,
 		    rcPtr->dispIndex);
 #endif
-	    }
+            }
 
-	    Tcl_DeleteHashTable(&rcPtr->table);
-	    ckfree((char*)rcPtr);
-	}
+            Tcl_DeleteHashTable(&rcPtr->table);
+            ckfree((char *)rcPtr);
+        }
     }
 
     Tcl_DeleteHashTable(&dataSet->index[0]);
     Tcl_DeleteHashTable(&dataSet->index[1]);
-    ckfree((char*)dataSet);
+    ckfree((char *)dataSet);
 }
 
 /*----------------------------------------------------------------------
@@ -118,33 +112,31 @@ TixGridDataSetFree(TixGridDataSet* dataSet)
  *----------------------------------------------------------------------
  */
 
-char *
-TixGridDataFindEntry(TixGridDataSet * dataSet, int x, int y)
+char *TixGridDataFindEntry(TixGridDataSet *dataSet, int x, int y)
 {
     TixGridRowCol *col, *row;
     Tcl_HashEntry *hashPtr;
 
     /* (1) Find the row and column */
     if (!(hashPtr = Tcl_FindHashEntry(&dataSet->index[0], FIX(x)))) {
-	return NULL;
+        return NULL;
     }
     col = (TixGridRowCol *)Tcl_GetHashValue(hashPtr);
 
     if (!(hashPtr = Tcl_FindHashEntry(&dataSet->index[1], FIX(y)))) {
-	return NULL;
+        return NULL;
     }
     row = (TixGridRowCol *)Tcl_GetHashValue(hashPtr);
 
     /* (2) Find the entry */
     if (row->table.numEntries < col->table.numEntries) {
-	if (!(hashPtr = Tcl_FindHashEntry(&row->table, (char*)col))) {
-	    return NULL;
-	}
-    }
-    else {
-	if (!(hashPtr = Tcl_FindHashEntry(&col->table, (char*)row))) {
-	    return NULL;
-	}
+        if (!(hashPtr = Tcl_FindHashEntry(&row->table, (char *)col))) {
+            return NULL;
+        }
+    } else {
+        if (!(hashPtr = Tcl_FindHashEntry(&col->table, (char *)row))) {
+            return NULL;
+        }
     }
 
     return (char *)Tcl_GetHashValue(hashPtr);
@@ -164,21 +156,21 @@ TixGridDataFindEntry(TixGridDataSet * dataSet, int x, int y)
  *----------------------------------------------------------------------
  */
 
-static int
-FindRowCol(TixGridDataSet * dataSet, int x, int y, TixGridRowCol * rowcol[2], Tcl_HashEntry * hashPtrs[2])
+static int FindRowCol(TixGridDataSet *dataSet, int x, int y, TixGridRowCol *rowcol[2],
+                      Tcl_HashEntry *hashPtrs[2])
 {
     hashPtrs[0] = Tcl_FindHashEntry(&dataSet->index[0], FIX(x));
     if (hashPtrs[0] != NULL) {
-	rowcol[0] = (TixGridRowCol *)Tcl_GetHashValue(hashPtrs[0]);
+        rowcol[0] = (TixGridRowCol *)Tcl_GetHashValue(hashPtrs[0]);
     } else {
-	return 0;
+        return 0;
     }
 
     hashPtrs[1] = Tcl_FindHashEntry(&dataSet->index[1], FIX(y));
     if (hashPtrs[1] != NULL) {
-	rowcol[1] = (TixGridRowCol *)Tcl_GetHashValue(hashPtrs[1]);
+        rowcol[1] = (TixGridRowCol *)Tcl_GetHashValue(hashPtrs[1]);
     } else {
-	return 0;
+        return 0;
     }
 
     return 1;
@@ -197,8 +189,7 @@ FindRowCol(TixGridDataSet * dataSet, int x, int y, TixGridRowCol * rowcol[2], Tc
  *----------------------------------------------------------------------
  */
 
-char *
-TixGridDataCreateEntry(TixGridDataSet * dataSet, int x, int y, char * defaultEntry)
+char *TixGridDataCreateEntry(TixGridDataSet *dataSet, int x, int y, char *defaultEntry)
 {
     TixGridRowCol *rowcol[2];
     Tcl_HashEntry *hashPtr;
@@ -207,40 +198,36 @@ TixGridDataCreateEntry(TixGridDataSet * dataSet, int x, int y, char * defaultEnt
     dispIndex[0] = x;
     dispIndex[1] = y;
 
-    for (i=0; i<2; i++) {
-	hashPtr = Tcl_CreateHashEntry(&dataSet->index[i],
-	    FIX(dispIndex[i]), &isNew);
+    for (i = 0; i < 2; i++) {
+        hashPtr = Tcl_CreateHashEntry(&dataSet->index[i], FIX(dispIndex[i]), &isNew);
 
-	if (!isNew) {
-	    rowcol[i] = (TixGridRowCol *)Tcl_GetHashValue(hashPtr);
-	} else {
-	    rowcol[i] = InitRowCol(dispIndex[i]);
-	    Tcl_SetHashValue(hashPtr, (char*)rowcol[i]);
+        if (!isNew) {
+            rowcol[i] = (TixGridRowCol *)Tcl_GetHashValue(hashPtr);
+        } else {
+            rowcol[i] = InitRowCol(dispIndex[i]);
+            Tcl_SetHashValue(hashPtr, (char *)rowcol[i]);
 
-	    if (dataSet->maxIdx[i] < dispIndex[i]) {
-		dataSet->maxIdx[i] = dispIndex[i];
-	    }
-	}
+            if (dataSet->maxIdx[i] < dispIndex[i]) {
+                dataSet->maxIdx[i] = dispIndex[i];
+            }
+        }
     }
 
-    hashPtr = Tcl_CreateHashEntry(&rowcol[0]->table,
-	(char*)rowcol[1], &isNew);
+    hashPtr = Tcl_CreateHashEntry(&rowcol[0]->table, (char *)rowcol[1], &isNew);
 
     if (!isNew) {
-	return (char *) Tcl_GetHashValue(hashPtr);
-    }
-    else {
-	TixGrEntry *chPtr = (TixGrEntry *)defaultEntry;
+        return (char *)Tcl_GetHashValue(hashPtr);
+    } else {
+        TixGrEntry *chPtr = (TixGrEntry *)defaultEntry;
 
-	Tcl_SetHashValue(hashPtr, (char*)chPtr);
-	chPtr->entryPtr[0] = hashPtr;
+        Tcl_SetHashValue(hashPtr, (char *)chPtr);
+        chPtr->entryPtr[0] = hashPtr;
 
-	hashPtr = Tcl_CreateHashEntry(&rowcol[1]->table,
-	    (char*)rowcol[0], &isNew);
-	Tcl_SetHashValue(hashPtr, (char*)defaultEntry);
-	chPtr->entryPtr[1] = hashPtr;
+        hashPtr = Tcl_CreateHashEntry(&rowcol[1]->table, (char *)rowcol[0], &isNew);
+        Tcl_SetHashValue(hashPtr, (char *)defaultEntry);
+        chPtr->entryPtr[1] = hashPtr;
 
-	return defaultEntry;
+        return defaultEntry;
     }
 }
 
@@ -257,32 +244,29 @@ TixGridDataCreateEntry(TixGridDataSet * dataSet, int x, int y, char * defaultEnt
  *----------------------------------------------------------------------
  */
 
-int
-TixGridDataDeleteEntry(TixGridDataSet * dataSet, int x, int y)
+int TixGridDataDeleteEntry(TixGridDataSet *dataSet, int x, int y)
 {
     TixGridRowCol *rowcol[2];
-    Tcl_HashEntry *hashPtrs[2];	/* Hash entries of the row/col. */
-    Tcl_HashEntry *cx, *cy;	/* Hash entries of the cell in the row/col. */
+    Tcl_HashEntry *hashPtrs[2]; /* Hash entries of the row/col. */
+    Tcl_HashEntry *cx, *cy;     /* Hash entries of the cell in the row/col. */
 
     if (!FindRowCol(dataSet, x, y, rowcol, hashPtrs)) {
-	/*
+        /*
 	 * The row and/or the column do not exist.
 	 */
-	return 0;
+        return 0;
     }
 
-    cx = Tcl_FindHashEntry(&rowcol[0]->table, (char*)rowcol[1]);
-    cy = Tcl_FindHashEntry(&rowcol[1]->table, (char*)rowcol[0]);
+    cx = Tcl_FindHashEntry(&rowcol[0]->table, (char *)rowcol[1]);
+    cy = Tcl_FindHashEntry(&rowcol[1]->table, (char *)rowcol[0]);
 
     if (cx == NULL && cy == NULL) {
-	return 0;
-    }
-    else if (cx != NULL && cy != NULL) {
-	Tcl_DeleteHashEntry(cx);
-	Tcl_DeleteHashEntry(cy);
-    }
-    else {
-	panic("Inconsistent grid dataset: (%d,%d) : %x %x", x, y, cx, cy);
+        return 0;
+    } else if (cx != NULL && cy != NULL) {
+        Tcl_DeleteHashEntry(cx);
+        Tcl_DeleteHashEntry(cy);
+    } else {
+        panic("Inconsistent grid dataset: (%d,%d) : %x %x", x, y, cx, cy);
     }
 
     return 1;
@@ -293,8 +277,8 @@ TixGridDataDeleteEntry(TixGridDataSet * dataSet, int x, int y)
 }
 
 /* return value: has the size of the grid changed as a result of sorting */
-int
-TixGridDataUpdateSort(TixGridDataSet * dataSet, int axis, int start, int end, Tix_GrSortItem * items)
+int TixGridDataUpdateSort(TixGridDataSet *dataSet, int axis, int start, int end,
+                          Tix_GrSortItem *items)
 {
     TixGridRowCol **ptr;
     Tcl_HashEntry *hashPtr;
@@ -302,68 +286,63 @@ TixGridDataUpdateSort(TixGridDataSet * dataSet, int axis, int start, int end, Ti
     int i, k, max = 0;
 
     if (numItems <= 0) {
-	return 0;
+        return 0;
     }
 
     ptr = (TixGridRowCol **)ckalloc(numItems * sizeof(TixGridRowCol *));
 
-    for (k=0,i=start; i<=end; i++,k++) {
-	if (!(hashPtr = Tcl_FindHashEntry(&dataSet->index[axis], FIX(i)))) {
-	    /*
+    for (k = 0, i = start; i <= end; i++, k++) {
+        if (!(hashPtr = Tcl_FindHashEntry(&dataSet->index[axis], FIX(i)))) {
+            /*
 	     * This row/col doesn't exist
 	     */
-	    ptr[k] = NULL;
-	} else {
-	    ptr[k] = (TixGridRowCol *)Tcl_GetHashValue(hashPtr);
-	    Tcl_DeleteHashEntry(hashPtr);
-	}
+            ptr[k] = NULL;
+        } else {
+            ptr[k] = (TixGridRowCol *)Tcl_GetHashValue(hashPtr);
+            Tcl_DeleteHashEntry(hashPtr);
+        }
     }
 
-    for (k=0,i=start; i<=end; i++,k++) {
-	int pos, isNew;
-	pos = items[k].index - start;
+    for (k = 0, i = start; i <= end; i++, k++) {
+        int pos, isNew;
+        pos = items[k].index - start;
 
-	if (ptr[pos] != NULL) {
-	    hashPtr = Tcl_CreateHashEntry(&dataSet->index[axis], FIX(i),
-		&isNew);
-	    Tcl_SetHashValue(hashPtr, (char*)ptr[pos]);
-	    ptr[pos]->dispIndex = i;
-	    max = i;
-	}
+        if (ptr[pos] != NULL) {
+            hashPtr = Tcl_CreateHashEntry(&dataSet->index[axis], FIX(i), &isNew);
+            Tcl_SetHashValue(hashPtr, (char *)ptr[pos]);
+            ptr[pos]->dispIndex = i;
+            max = i;
+        }
     }
 
-    ckfree((char*)ptr);
+    ckfree((char *)ptr);
 
-    if (end+1 >= dataSet->maxIdx[axis]) {
-	if (dataSet->maxIdx[axis] != max+1) {
-	    dataSet->maxIdx[axis] = max+1;
-	    return 1;				/* size changed */
-	}
+    if (end + 1 >= dataSet->maxIdx[axis]) {
+        if (dataSet->maxIdx[axis] != max + 1) {
+            dataSet->maxIdx[axis] = max + 1;
+            return 1; /* size changed */
+        }
     }
-    return 0;					/* size not changed */
+    return 0; /* size not changed */
 }
 
-
-static int
-RowColMaxSize(WidgetPtr wPtr, int which, TixGridRowCol * rowCol, TixGridSize * defSize)
+static int RowColMaxSize(WidgetPtr wPtr, int which, TixGridRowCol *rowCol, TixGridSize *defSize)
 {
     Tcl_HashSearch hashSearch;
     Tcl_HashEntry *hashPtr;
-    TixGrEntry * chPtr;
+    TixGrEntry *chPtr;
     int maxSize = 1;
 
     if (rowCol->table.numEntries == 0) {
-	return defSize->pixels;
+        return defSize->pixels;
     }
 
-    for (hashPtr = Tcl_FirstHashEntry(&rowCol->table, &hashSearch);
-	 hashPtr;
-	 hashPtr = Tcl_NextHashEntry(&hashSearch)) {
-
-	chPtr = (TixGrEntry *)Tcl_GetHashValue(hashPtr);
-	if (maxSize < chPtr->iPtr->base.size[which]) {
-	    maxSize = chPtr->iPtr->base.size[which];
-	}
+    for (hashPtr = Tcl_FirstHashEntry(&rowCol->table, &hashSearch); hashPtr;
+         hashPtr = Tcl_NextHashEntry(&hashSearch)) {
+        chPtr = (TixGrEntry *)Tcl_GetHashValue(hashPtr);
+        if (maxSize < chPtr->iPtr->base.size[which]) {
+            maxSize = chPtr->iPtr->base.size[which];
+        }
     }
 
     return maxSize;
@@ -383,60 +362,59 @@ RowColMaxSize(WidgetPtr wPtr, int which, TixGridRowCol * rowCol, TixGridSize * d
  *----------------------------------------------------------------------
  */
 
-int
-TixGridDataGetRowColSize(WidgetPtr wPtr, TixGridDataSet * dataSet, int which, int index, TixGridSize * defSize, int * pad0, int * pad1)
+int TixGridDataGetRowColSize(WidgetPtr wPtr, TixGridDataSet *dataSet, int which, int index,
+                             TixGridSize *defSize, int *pad0, int *pad1)
 {
     TixGridRowCol *rowCol;
     Tcl_HashEntry *hashPtr;
     int size;
 
     if (!(hashPtr = Tcl_FindHashEntry(&dataSet->index[which], FIX(index)))) {
-	size  = defSize->pixels;
-	*pad0 = defSize->pad0;
-	*pad1 = defSize->pad1;
-    }
-    else {
-	rowCol = (TixGridRowCol *)Tcl_GetHashValue(hashPtr);
+        size = defSize->pixels;
+        *pad0 = defSize->pad0;
+        *pad1 = defSize->pad1;
+    } else {
+        rowCol = (TixGridRowCol *)Tcl_GetHashValue(hashPtr);
 
-	switch (rowCol->size.sizeType) {
-	  case TIX_GR_AUTO:
-	    size  = RowColMaxSize(wPtr, which, rowCol, defSize);
-	    *pad0 = rowCol->size.pad0;
-	    *pad1 = rowCol->size.pad1;
-	    break;
+        switch (rowCol->size.sizeType) {
+        case TIX_GR_AUTO:
+            size = RowColMaxSize(wPtr, which, rowCol, defSize);
+            *pad0 = rowCol->size.pad0;
+            *pad1 = rowCol->size.pad1;
+            break;
 
-	  case TIX_GR_DEFINED_PIXEL:
-	    size  = rowCol->size.sizeValue;
-	    *pad0 = rowCol->size.pad0;
-	    *pad1 = rowCol->size.pad1;
-	    break;
+        case TIX_GR_DEFINED_PIXEL:
+            size = rowCol->size.sizeValue;
+            *pad0 = rowCol->size.pad0;
+            *pad1 = rowCol->size.pad1;
+            break;
 
-	  case TIX_GR_DEFINED_CHAR:
-	    size  = (int)(rowCol->size.charValue * wPtr->fontSize[which]);
-	    *pad0 = rowCol->size.pad0;
-	    *pad1 = rowCol->size.pad1;
-	    break;
+        case TIX_GR_DEFINED_CHAR:
+            size = (int)(rowCol->size.charValue * wPtr->fontSize[which]);
+            *pad0 = rowCol->size.pad0;
+            *pad1 = rowCol->size.pad1;
+            break;
 
-	  case TIX_GR_DEFAULT:
-	  default:			/* some error ?? */
-	    if (defSize->sizeType == TIX_GR_AUTO) {
-		size = RowColMaxSize(wPtr, which, rowCol, defSize);
-	    } else {
-		size = defSize->pixels;
-	    }
-	    *pad0 = defSize->pad0;
-	    *pad1 = defSize->pad1;
-	}
+        case TIX_GR_DEFAULT:
+        default: /* some error ?? */
+            if (defSize->sizeType == TIX_GR_AUTO) {
+                size = RowColMaxSize(wPtr, which, rowCol, defSize);
+            } else {
+                size = defSize->pixels;
+            }
+            *pad0 = defSize->pad0;
+            *pad1 = defSize->pad1;
+        }
     }
 
     return size;
 }
 
-int
-TixGridDataGetIndex(Tcl_Interp * interp, WidgetPtr wPtr, Tcl_Obj * xStr, Tcl_Obj * yStr, int * xPtr, int * yPtr)
+int TixGridDataGetIndex(Tcl_Interp *interp, WidgetPtr wPtr, Tcl_Obj *xStr, Tcl_Obj *yStr, int *xPtr,
+                        int *yPtr)
 {
-    Tcl_Obj * str[2];
-    int * ptr[2];
+    Tcl_Obj *str[2];
+    int *ptr[2];
     int i;
 
     str[0] = xStr;
@@ -444,30 +422,29 @@ TixGridDataGetIndex(Tcl_Interp * interp, WidgetPtr wPtr, Tcl_Obj * xStr, Tcl_Obj
     ptr[0] = xPtr;
     ptr[1] = yPtr;
 
-    for (i=0; i<2; i++) {
-	if (str[i] == NULL) {		/* ignore this index */
-	    continue;
-	}
+    for (i = 0; i < 2; i++) {
+        if (str[i] == NULL) { /* ignore this index */
+            continue;
+        }
 
-	if (strcmp(Tcl_GetString(str[i]), "max") == 0) {
-	    *ptr[i] = wPtr->dataSet->maxIdx[i];
-	    if (*ptr[i] < wPtr->hdrSize[i]) {
-		*ptr[i] = wPtr->hdrSize[i];
-	    }
-	}
-	else if (strcmp(Tcl_GetString(str[i]), "end") == 0) {
-	    *ptr[i] = wPtr->dataSet->maxIdx[i] + 1;
-	    if (*ptr[i] < wPtr->hdrSize[i]) {
-		*ptr[i] = wPtr->hdrSize[i];
-	    }
-	} else {
-	    if (Tcl_GetIntFromObj(interp, str[i], ptr[i]) != TCL_OK) {
-		return TCL_ERROR;
-	    }
-	}
-	if (*ptr[i] < 0) {
-	    *ptr[i] = 0;
-	}
+        if (strcmp(Tcl_GetString(str[i]), "max") == 0) {
+            *ptr[i] = wPtr->dataSet->maxIdx[i];
+            if (*ptr[i] < wPtr->hdrSize[i]) {
+                *ptr[i] = wPtr->hdrSize[i];
+            }
+        } else if (strcmp(Tcl_GetString(str[i]), "end") == 0) {
+            *ptr[i] = wPtr->dataSet->maxIdx[i] + 1;
+            if (*ptr[i] < wPtr->hdrSize[i]) {
+                *ptr[i] = wPtr->hdrSize[i];
+            }
+        } else {
+            if (Tcl_GetIntFromObj(interp, str[i], ptr[i]) != TCL_OK) {
+                return TCL_ERROR;
+            }
+        }
+        if (*ptr[i] < 0) {
+            *ptr[i] = 0;
+        }
     }
 
     return TCL_OK;
@@ -487,18 +464,17 @@ TixGridDataGetIndex(Tcl_Interp * interp, WidgetPtr wPtr, Tcl_Obj * xStr, Tcl_Obj
  *----------------------------------------------------------------------
  */
 
-int
-TixGridDataConfigRowColSize(interp, wPtr, dataSet, which, index, argc, argv,
-	argcErrorMsg, changed_ret)
-    Tcl_Interp * interp;
-    WidgetPtr wPtr;
-    TixGridDataSet * dataSet;
-    int which;			/* 0=cols, 1=rows */
-    int index;
-    int argc;
-    char ** argv;
-    char * argcErrorMsg;
-    int *changed_ret;		/* Returns whether size has been changed. */
+int TixGridDataConfigRowColSize(interp, wPtr, dataSet, which, index, argc, argv, argcErrorMsg,
+                                changed_ret)
+Tcl_Interp *interp;
+WidgetPtr wPtr;
+TixGridDataSet *dataSet;
+int which; /* 0=cols, 1=rows */
+int index;
+int argc;
+char **argv;
+char *argcErrorMsg;
+int *changed_ret; /* Returns whether size has been changed. */
 {
     TixGridRowCol *rowCol;
     Tcl_HashEntry *hashPtr;
@@ -507,21 +483,20 @@ TixGridDataConfigRowColSize(interp, wPtr, dataSet, which, index, argc, argv,
     hashPtr = Tcl_CreateHashEntry(&dataSet->index[which], FIX(index), &isNew);
 
     if (!isNew) {
-	rowCol = (TixGridRowCol *)Tcl_GetHashValue(hashPtr);
+        rowCol = (TixGridRowCol *)Tcl_GetHashValue(hashPtr);
     } else {
-	rowCol = InitRowCol(index);
-	Tcl_SetHashValue(hashPtr, (char*)rowCol);
+        rowCol = InitRowCol(index);
+        Tcl_SetHashValue(hashPtr, (char *)rowCol);
 
-	if (dataSet->maxIdx[which] < index) {
-	    dataSet->maxIdx[which] = index;
-	}
+        if (dataSet->maxIdx[which] < index) {
+            dataSet->maxIdx[which] = index;
+        }
     }
 
-    code = Tix_GrConfigSize(interp, wPtr, argc, argv, &rowCol->size,
-	argcErrorMsg, changed_ret);
+    code = Tix_GrConfigSize(interp, wPtr, argc, argv, &rowCol->size, argcErrorMsg, changed_ret);
 
     if (changed_ret) {
-	*changed_ret |= isNew;
+        *changed_ret |= isNew;
     }
 
     return code;
@@ -545,108 +520,94 @@ TixGridDataConfigRowColSize(interp, wPtr, dataSet, which, index, argc, argv,
  * ToDo: maintain numCol and numRow info while adding entries.
  */
 
-void
-TixGridDataGetGridSize(TixGridDataSet * dataSet, int * numCol_ret, int * numRow_ret)
+void TixGridDataGetGridSize(TixGridDataSet *dataSet, int *numCol_ret, int *numRow_ret)
 {
     int maxSize[2], i;
     Tcl_HashEntry *hashPtr;
     Tcl_HashSearch hashSearch;
-    TixGridRowCol * rowCol;
+    TixGridRowCol *rowCol;
 
     maxSize[0] = 1;
     maxSize[1] = 1;
 
-    if (dataSet->index[0].numEntries == 0 || dataSet->index[1].numEntries==0) {
-	goto done;
+    if (dataSet->index[0].numEntries == 0 || dataSet->index[1].numEntries == 0) {
+        goto done;
     }
 
-    for (i=0; i<2; i++) {
-
-	for (hashPtr = Tcl_FirstHashEntry(&dataSet->index[i], &hashSearch);
-	     hashPtr;
-	     hashPtr = Tcl_NextHashEntry(&hashSearch)) {
-
-	    rowCol = (TixGridRowCol *)Tcl_GetHashValue(hashPtr);
-	    if (maxSize[i] < rowCol->dispIndex+1) {
-		maxSize[i] = rowCol->dispIndex+1;
-	    }
-	}
+    for (i = 0; i < 2; i++) {
+        for (hashPtr = Tcl_FirstHashEntry(&dataSet->index[i], &hashSearch); hashPtr;
+             hashPtr = Tcl_NextHashEntry(&hashSearch)) {
+            rowCol = (TixGridRowCol *)Tcl_GetHashValue(hashPtr);
+            if (maxSize[i] < rowCol->dispIndex + 1) {
+                maxSize[i] = rowCol->dispIndex + 1;
+            }
+        }
     }
 
-  done:
+done:
     if (numCol_ret) {
-	*numCol_ret  = maxSize[0];
+        *numCol_ret = maxSize[0];
     }
     if (numRow_ret) {
-	*numRow_ret = maxSize[1];
+        *numRow_ret = maxSize[1];
     }
 }
-
 
 /*
  * the following four functions return true if done -- no more rows or cells
  * are left to traverse
  */
 
-int
-TixGrDataFirstRow(TixGridDataSet* dataSet, Tix_GrDataRowSearch * rowSearchPtr)
+int TixGrDataFirstRow(TixGridDataSet *dataSet, Tix_GrDataRowSearch *rowSearchPtr)
 {
-    rowSearchPtr->hashPtr = Tcl_FirstHashEntry(&dataSet->index[0],
-	&rowSearchPtr->hashSearch);
+    rowSearchPtr->hashPtr = Tcl_FirstHashEntry(&dataSet->index[0], &rowSearchPtr->hashSearch);
 
     if (rowSearchPtr->hashPtr != NULL) {
-	rowSearchPtr->row = (TixGridRowCol *)Tcl_GetHashValue(
-		rowSearchPtr->hashPtr);
-	return 0;
+        rowSearchPtr->row = (TixGridRowCol *)Tcl_GetHashValue(rowSearchPtr->hashPtr);
+        return 0;
     } else {
-	rowSearchPtr->row = NULL;
-	return 1;
+        rowSearchPtr->row = NULL;
+        return 1;
     }
 }
 
-int
-TixGrDataNextRow(Tix_GrDataRowSearch * rowSearchPtr)
+int TixGrDataNextRow(Tix_GrDataRowSearch *rowSearchPtr)
 {
     rowSearchPtr->hashPtr = Tcl_NextHashEntry(&rowSearchPtr->hashSearch);
 
     if (rowSearchPtr->hashPtr != NULL) {
-	rowSearchPtr->row = (TixGridRowCol *)Tcl_GetHashValue(
-		rowSearchPtr->hashPtr);
-	return 0;
+        rowSearchPtr->row = (TixGridRowCol *)Tcl_GetHashValue(rowSearchPtr->hashPtr);
+        return 0;
     } else {
-	rowSearchPtr->row = NULL;
-	return 1;
+        rowSearchPtr->row = NULL;
+        return 1;
     }
 }
 
-int
-TixGrDataFirstCell(Tix_GrDataRowSearch * rowSearchPtr, Tix_GrDataCellSearch * cellSearchPtr)
+int TixGrDataFirstCell(Tix_GrDataRowSearch *rowSearchPtr, Tix_GrDataCellSearch *cellSearchPtr)
 {
-    cellSearchPtr->hashPtr = Tcl_FirstHashEntry(&rowSearchPtr->row->table,
-	&cellSearchPtr->hashSearch);
+    cellSearchPtr->hashPtr =
+        Tcl_FirstHashEntry(&rowSearchPtr->row->table, &cellSearchPtr->hashSearch);
 
     if (cellSearchPtr->hashPtr != NULL) {
-	cellSearchPtr->data = (char *)Tcl_GetHashValue(
-		cellSearchPtr->hashPtr);
-	return 0;
+        cellSearchPtr->data = (char *)Tcl_GetHashValue(cellSearchPtr->hashPtr);
+        return 0;
     } else {
-	cellSearchPtr->data = NULL;
-	return 1;
+        cellSearchPtr->data = NULL;
+        return 1;
     }
 }
 
-int
-TixGrDataNextCell(Tix_GrDataCellSearch * cellSearchPtr)
+int TixGrDataNextCell(Tix_GrDataCellSearch *cellSearchPtr)
 {
     cellSearchPtr->hashPtr = Tcl_NextHashEntry(&cellSearchPtr->hashSearch);
 
     if (cellSearchPtr->hashPtr != NULL) {
-	cellSearchPtr->data = (char *)Tcl_GetHashValue(
-		cellSearchPtr->hashPtr);
-	return 0;
+        cellSearchPtr->data = (char *)Tcl_GetHashValue(cellSearchPtr->hashPtr);
+        return 0;
     } else {
-	cellSearchPtr->data = NULL;
-	return 1;
+        cellSearchPtr->data = NULL;
+        return 1;
     }
 }
 
@@ -663,10 +624,9 @@ TixGrDataNextCell(Tix_GrDataCellSearch * cellSearchPtr)
  *----------------------------------------------------------------------
  */
 
-void
-TixGridDataDeleteSearchedEntry(Tix_GrDataCellSearch * cellSearchPtr)
+void TixGridDataDeleteSearchedEntry(Tix_GrDataCellSearch *cellSearchPtr)
 {
-    TixGrEntry * chPtr = (TixGrEntry *)cellSearchPtr->data;
+    TixGrEntry *chPtr = (TixGrEntry *)cellSearchPtr->data;
 
     Tcl_DeleteHashEntry(chPtr->entryPtr[0]);
     Tcl_DeleteHashEntry(chPtr->entryPtr[1]);
@@ -686,64 +646,61 @@ TixGridDataDeleteSearchedEntry(Tix_GrDataCellSearch * cellSearchPtr)
  *----------------------------------------------------------------------
  */
 
-void
-TixGridDataDeleteRange(WidgetPtr wPtr, TixGridDataSet * dataSet, int which, int from, int to)
+void TixGridDataDeleteRange(WidgetPtr wPtr, TixGridDataSet *dataSet, int which, int from, int to)
 {
     int tmp, i, other, deleted = 0;
 
-    if (from < 0 ) {
-	from = 0;
+    if (from < 0) {
+        from = 0;
     }
-    if (to < 0 ) {
-	to = 0;
+    if (to < 0) {
+        to = 0;
     }
     if (from > to) {
-	tmp  = to;
-	to   = from;
-	from = tmp;
+        tmp = to;
+        to = from;
+        from = tmp;
     }
     if (which == 0) {
-	other = 1;
+        other = 1;
     } else {
-	other = 0;
+        other = 0;
     }
 
-    for (i=from; i<=to; i++) {
-	Tcl_HashEntry *hashPtr, *hp, *toDel;
-	TixGridRowCol *rcPtr, *rcp;
-	Tcl_HashSearch hashSearch;
+    for (i = from; i <= to; i++) {
+        Tcl_HashEntry *hashPtr, *hp, *toDel;
+        TixGridRowCol *rcPtr, *rcp;
+        Tcl_HashSearch hashSearch;
 
-	hashPtr = Tcl_FindHashEntry(&dataSet->index[which], FIX(i));
-	if (hashPtr != NULL) {
-	    rcPtr = (TixGridRowCol *)Tcl_GetHashValue(hashPtr);
+        hashPtr = Tcl_FindHashEntry(&dataSet->index[which], FIX(i));
+        if (hashPtr != NULL) {
+            rcPtr = (TixGridRowCol *)Tcl_GetHashValue(hashPtr);
 
-	    for (hp = Tcl_FirstHashEntry(&dataSet->index[other], &hashSearch);
-		    hp;
-		    hp = Tcl_NextHashEntry(&hashSearch)) {
+            for (hp = Tcl_FirstHashEntry(&dataSet->index[other], &hashSearch); hp;
+                 hp = Tcl_NextHashEntry(&hashSearch)) {
+                rcp = (TixGridRowCol *)Tcl_GetHashValue(hp);
+                toDel = Tcl_FindHashEntry(&rcp->table, (char *)rcPtr);
+                if (toDel != NULL) {
+                    TixGrEntry *chPtr;
 
-		rcp = (TixGridRowCol *)Tcl_GetHashValue(hp);
-		toDel = Tcl_FindHashEntry(&rcp->table, (char*)rcPtr);
-		if (toDel != NULL) {
-		    TixGrEntry * chPtr;
+                    chPtr = (TixGrEntry *)Tcl_GetHashValue(toDel);
+                    if (chPtr) {
+                        deleted = 1;
+                        Tix_GrFreeElem(chPtr);
+                    }
 
-		    chPtr = (TixGrEntry *)Tcl_GetHashValue(toDel);
-		    if (chPtr) {
-			deleted = 1;
-			Tix_GrFreeElem(chPtr);
-		    }
+                    Tcl_DeleteHashEntry(toDel);
+                }
+            }
 
-		    Tcl_DeleteHashEntry(toDel);
-		}
-	    }
-
-	    Tcl_DeleteHashEntry(hashPtr);
-	    Tcl_DeleteHashTable(&rcPtr->table);
-	    ckfree((char*)rcPtr);
-	}
+            Tcl_DeleteHashEntry(hashPtr);
+            Tcl_DeleteHashTable(&rcPtr->table);
+            ckfree((char *)rcPtr);
+        }
     }
 
     if (deleted) {
-	Tix_GrDoWhenIdle(wPtr, TIX_GR_RESIZE);
+        Tix_GrDoWhenIdle(wPtr, TIX_GR_RESIZE);
     }
 }
 
@@ -763,63 +720,63 @@ TixGridDataDeleteRange(WidgetPtr wPtr, TixGridDataSet * dataSet, int which, int 
  *----------------------------------------------------------------------
  */
 
-void
-TixGridDataMoveRange(WidgetPtr wPtr, TixGridDataSet * dataSet, int which, int from, int to, int by)
+void TixGridDataMoveRange(WidgetPtr wPtr, TixGridDataSet *dataSet, int which, int from, int to,
+                          int by)
 {
     int tmp, i, s, e, incr;
-    int df, dt;			/* Rows inside this range will be deleted
+    int df, dt; /* Rows inside this range will be deleted
 				 * before the given rows are moved. */
 
     if (by == 0) {
-	return;
+        return;
     }
-    if (from < 0 ) {
-	from = 0;
+    if (from < 0) {
+        from = 0;
     }
-    if (to < 0 ) {
-	to = 0;
+    if (to < 0) {
+        to = 0;
     }
     if (from > to) {
-	tmp  = to;
-	to   = from;
-	from = tmp;
+        tmp = to;
+        to = from;
+        from = tmp;
     }
 
     if ((from + by) < 0) {
-	/*
+        /*
 	 * Delete the leading rows that will be moved beyond the top of grid.
 	 */
-	int n;			/* Number of rows to delete. */
+        int n; /* Number of rows to delete. */
 
-	n = - (from + by);
-	if (n > (to - from + 1)) {
-	    n =  to - from + 1;
-	}
-	TixGridDataDeleteRange(wPtr, dataSet, which, from, (from+n-1));
-	from = from + n;
+        n = -(from + by);
+        if (n > (to - from + 1)) {
+            n = to - from + 1;
+        }
+        TixGridDataDeleteRange(wPtr, dataSet, which, from, (from + n - 1));
+        from = from + n;
 
-	if (from > to) {
-	    /*
+        if (from > to) {
+            /*
 	     * All the rows have been deleted.
 	     */
-	    return;
-	}
+            return;
+        }
     }
 
     /*
      * Delete rows at locations where the given rows will be moved to.
      */
     df = from + by;
-    dt = to   + by;
+    dt = to + by;
 
     if (by > 0) {
-	if (df <= to) {
-	    df = to + 1;
-	}
+        if (df <= to) {
+            df = to + 1;
+        }
     } else {
-	if (dt >= from) {
-	    dt = from - 1;
-	}
+        if (dt >= from) {
+            dt = from - 1;
+        }
     }
     TixGridDataDeleteRange(wPtr, dataSet, which, df, dt);
 
@@ -827,28 +784,27 @@ TixGridDataMoveRange(WidgetPtr wPtr, TixGridDataSet * dataSet, int which, int fr
      * Rename the rows.
      */
     if (by > 0) {
-	s    = to;
-	e    = from-1;
-	incr = -1;
+        s = to;
+        e = from - 1;
+        incr = -1;
     } else {
-	s    = from;
-	e    = to+1;
-	incr = 1;
+        s = from;
+        e = to + 1;
+        incr = 1;
     }
 
-    for (i=s; i!=e; i+=incr) {
-	Tcl_HashEntry *hashPtr;
-	TixGridRowCol *rcPtr;
-	int isNew;
+    for (i = s; i != e; i += incr) {
+        Tcl_HashEntry *hashPtr;
+        TixGridRowCol *rcPtr;
+        int isNew;
 
-	hashPtr = Tcl_FindHashEntry(&dataSet->index[which], FIX(i));
-	if (hashPtr != NULL) {
-	    rcPtr = (TixGridRowCol *)Tcl_GetHashValue(hashPtr);
-	    rcPtr->dispIndex = i+by;
-	    Tcl_DeleteHashEntry(hashPtr);
-	    hashPtr = Tcl_CreateHashEntry(&dataSet->index[which], FIX(i+by),
-		    &isNew);
-	    Tcl_SetHashValue(hashPtr, (char*)rcPtr);
-	}
+        hashPtr = Tcl_FindHashEntry(&dataSet->index[which], FIX(i));
+        if (hashPtr != NULL) {
+            rcPtr = (TixGridRowCol *)Tcl_GetHashValue(hashPtr);
+            rcPtr->dispIndex = i + by;
+            Tcl_DeleteHashEntry(hashPtr);
+            hashPtr = Tcl_CreateHashEntry(&dataSet->index[which], FIX(i + by), &isNew);
+            Tcl_SetHashValue(hashPtr, (char *)rcPtr);
+        }
     }
 }

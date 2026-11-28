@@ -68,16 +68,16 @@
 #define NUM_REGEXPS 30
 
 typedef struct ThreadSpecificData {
-    int initialized;		/* Set to 1 when the module is initialized. */
-    char *patterns[NUM_REGEXPS];/* Strings corresponding to compiled
+    int initialized;             /* Set to 1 when the module is initialized. */
+    char *patterns[NUM_REGEXPS]; /* Strings corresponding to compiled
 				 * regular expression patterns.	 NULL
 				 * means that this slot isn't used.
 				 * Malloc-ed. */
-    int patLengths[NUM_REGEXPS];/* Number of non-null characters in
+    int patLengths[NUM_REGEXPS]; /* Number of non-null characters in
 				 * corresponding entry in patterns.
 				 * -1 means entry isn't used. */
     struct TclRegexp *regexps[NUM_REGEXPS];
-				/* Compiled forms of above strings.  Also
+    /* Compiled forms of above strings.  Also
 				 * malloc-ed, or NULL if not in use yet. */
 } ThreadSpecificData;
 
@@ -87,18 +87,16 @@ static Tcl_ThreadDataKey dataKey;
  * Declarations for functions used only in this file.
  */
 
-static TclRegexp *	CompileRegexp _ANSI_ARGS_((Tcl_Interp *interp,
-			    CONST char *pattern, int length, int flags));
-static void		DupRegexpInternalRep _ANSI_ARGS_((Tcl_Obj *srcPtr,
-			    Tcl_Obj *copyPtr));
-static void		FinalizeRegexp _ANSI_ARGS_((ClientData clientData));
-static void		FreeRegexp _ANSI_ARGS_((TclRegexp *regexpPtr));
-static void		FreeRegexpInternalRep _ANSI_ARGS_((Tcl_Obj *objPtr));
-static int		RegExpExecUniChar _ANSI_ARGS_((Tcl_Interp *interp,
-			    Tcl_RegExp re, CONST Tcl_UniChar *uniString,
-			    int numChars, int nmatches, int flags));
-static int		SetRegexpFromAny _ANSI_ARGS_((Tcl_Interp *interp,
-			    Tcl_Obj *objPtr));
+static TclRegexp *CompileRegexp _ANSI_ARGS_((Tcl_Interp * interp, CONST char *pattern, int length,
+                                             int flags));
+static void DupRegexpInternalRep _ANSI_ARGS_((Tcl_Obj * srcPtr, Tcl_Obj *copyPtr));
+static void FinalizeRegexp _ANSI_ARGS_((ClientData clientData));
+static void FreeRegexp _ANSI_ARGS_((TclRegexp * regexpPtr));
+static void FreeRegexpInternalRep _ANSI_ARGS_((Tcl_Obj * objPtr));
+static int RegExpExecUniChar _ANSI_ARGS_((Tcl_Interp * interp, Tcl_RegExp re,
+                                          CONST Tcl_UniChar *uniString, int numChars, int nmatches,
+                                          int flags));
+static int SetRegexpFromAny _ANSI_ARGS_((Tcl_Interp * interp, Tcl_Obj *objPtr));
 
 /*
  * The regular expression Tcl object type.  This serves as a cache
@@ -106,13 +104,12 @@ static int		SetRegexpFromAny _ANSI_ARGS_((Tcl_Interp *interp,
  */
 
 Tcl_ObjType tclRegexpType = {
-    "regexp",				/* name */
-    FreeRegexpInternalRep,		/* freeIntRepProc */
-    DupRegexpInternalRep,		/* dupIntRepProc */
-    NULL,				/* updateStringProc */
-    SetRegexpFromAny			/* setFromAnyProc */
+    "regexp",              /* name */
+    FreeRegexpInternalRep, /* freeIntRepProc */
+    DupRegexpInternalRep,  /* dupIntRepProc */
+    NULL,                  /* updateStringProc */
+    SetRegexpFromAny       /* setFromAnyProc */
 };
-
 
 /*
  *----------------------------------------------------------------------
@@ -137,11 +134,9 @@ Tcl_ObjType tclRegexpType = {
  *----------------------------------------------------------------------
  */
 
-Tcl_RegExp
-Tcl_RegExpCompile(Tcl_Interp * interp, CONST char * string)
+Tcl_RegExp Tcl_RegExpCompile(Tcl_Interp *interp, CONST char *string)
 {
-    return (Tcl_RegExp) CompileRegexp(interp, string, (int) strlen(string),
-	    REG_ADVANCED);
+    return (Tcl_RegExp)CompileRegexp(interp, string, (int)strlen(string), REG_ADVANCED);
 }
 
 /*
@@ -165,8 +160,7 @@ Tcl_RegExpCompile(Tcl_Interp * interp, CONST char * string)
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_RegExpExec(Tcl_Interp * interp, Tcl_RegExp re, CONST char * string, CONST char * start)
+int Tcl_RegExpExec(Tcl_Interp *interp, Tcl_RegExp re, CONST char *string, CONST char *start)
 {
     int flags, result, numChars;
     TclRegexp *regexp = (TclRegexp *)re;
@@ -179,9 +173,9 @@ Tcl_RegExpExec(Tcl_Interp * interp, Tcl_RegExp re, CONST char * string, CONST ch
      */
 
     if (string > start) {
-	flags = REG_NOTBOL;
+        flags = REG_NOTBOL;
     } else {
-	flags = 0;
+        flags = 0;
     }
 
     /*
@@ -198,8 +192,7 @@ Tcl_RegExpExec(Tcl_Interp * interp, Tcl_RegExp re, CONST char * string, CONST ch
     Tcl_DStringInit(&ds);
     ustr = Tcl_UtfToUniCharDString(string, -1, &ds);
     numChars = Tcl_DStringLength(&ds) / sizeof(Tcl_UniChar);
-    result = RegExpExecUniChar(interp, re, ustr, numChars,
-	    -1 /* nmatches */, flags);
+    result = RegExpExecUniChar(interp, re, ustr, numChars, -1 /* nmatches */, flags);
     Tcl_DStringFree(&ds);
 
     return result;
@@ -224,24 +217,23 @@ Tcl_RegExpExec(Tcl_Interp * interp, Tcl_RegExp re, CONST char * string, CONST ch
  *---------------------------------------------------------------------------
  */
 
-void
-Tcl_RegExpRange(Tcl_RegExp re, int index, CONST char ** startPtr, CONST char ** endPtr)
+void Tcl_RegExpRange(Tcl_RegExp re, int index, CONST char **startPtr, CONST char **endPtr)
 {
-    TclRegexp *regexpPtr = (TclRegexp *) re;
+    TclRegexp *regexpPtr = (TclRegexp *)re;
     CONST char *string;
 
-    if ((size_t) index > regexpPtr->re.re_nsub) {
-	*startPtr = *endPtr = NULL;
+    if ((size_t)index > regexpPtr->re.re_nsub) {
+        *startPtr = *endPtr = NULL;
     } else if (regexpPtr->matches[index].rm_so < 0) {
-	*startPtr = *endPtr = NULL;
+        *startPtr = *endPtr = NULL;
     } else {
-	if (regexpPtr->objPtr) {
-	    string = Tcl_GetString(regexpPtr->objPtr);
-	} else {
-	    string = regexpPtr->string;
-	}
-	*startPtr = Tcl_UtfAtIndex(string, regexpPtr->matches[index].rm_so);
-	*endPtr = Tcl_UtfAtIndex(string, regexpPtr->matches[index].rm_eo);
+        if (regexpPtr->objPtr) {
+            string = Tcl_GetString(regexpPtr->objPtr);
+        } else {
+            string = regexpPtr->string;
+        }
+        *startPtr = Tcl_UtfAtIndex(string, regexpPtr->matches[index].rm_so);
+        *endPtr = Tcl_UtfAtIndex(string, regexpPtr->matches[index].rm_eo);
     }
 }
 
@@ -266,34 +258,33 @@ Tcl_RegExpRange(Tcl_RegExp re, int index, CONST char ** startPtr, CONST char ** 
  *----------------------------------------------------------------------
  */
 
-static int
-RegExpExecUniChar(Tcl_Interp * interp, Tcl_RegExp re, CONST Tcl_UniChar * wString, int numChars, int nmatches, int flags)
+static int RegExpExecUniChar(Tcl_Interp *interp, Tcl_RegExp re, CONST Tcl_UniChar *wString,
+                             int numChars, int nmatches, int flags)
 {
     int status;
-    TclRegexp *regexpPtr = (TclRegexp *) re;
+    TclRegexp *regexpPtr = (TclRegexp *)re;
     size_t last = regexpPtr->re.re_nsub + 1;
     size_t nm = last;
 
-    if (nmatches >= 0 && (size_t) nmatches < nm) {
-	nm = (size_t) nmatches;
+    if (nmatches >= 0 && (size_t)nmatches < nm) {
+        nm = (size_t)nmatches;
     }
 
-    status = TclReExec(&regexpPtr->re, wString, (size_t) numChars,
-	    &regexpPtr->details, nm, regexpPtr->matches, flags);
+    status = TclReExec(&regexpPtr->re, wString, (size_t)numChars, &regexpPtr->details, nm,
+                       regexpPtr->matches, flags);
 
     /*
      * Check for errors.
      */
 
     if (status != REG_OKAY) {
-	if (status == REG_NOMATCH) {
-	    return 0;
-	}
-	if (interp != NULL) {
-	    TclRegError(interp, "error while matching regular expression: ",
-		    status);
-	}
-	return -1;
+        if (status == REG_NOMATCH) {
+            return 0;
+        }
+        if (interp != NULL) {
+            TclRegError(interp, "error while matching regular expression: ", status);
+        }
+        return -1;
     }
     return 1;
 }
@@ -318,20 +309,19 @@ RegExpExecUniChar(Tcl_Interp * interp, Tcl_RegExp re, CONST Tcl_UniChar * wStrin
  *---------------------------------------------------------------------------
  */
 
-void
-TclRegExpRangeUniChar(Tcl_RegExp re, int index, int * startPtr, int * endPtr)
+void TclRegExpRangeUniChar(Tcl_RegExp re, int index, int *startPtr, int *endPtr)
 {
-    TclRegexp *regexpPtr = (TclRegexp *) re;
+    TclRegexp *regexpPtr = (TclRegexp *)re;
 
-    if ((regexpPtr->flags&REG_EXPECT) && index == -1) {
-	*startPtr = regexpPtr->details.rm_extend.rm_so;
-	*endPtr = regexpPtr->details.rm_extend.rm_eo;
-    } else if ((size_t) index > regexpPtr->re.re_nsub) {
-	*startPtr = -1;
-	*endPtr = -1;
+    if ((regexpPtr->flags & REG_EXPECT) && index == -1) {
+        *startPtr = regexpPtr->details.rm_extend.rm_so;
+        *endPtr = regexpPtr->details.rm_extend.rm_eo;
+    } else if ((size_t)index > regexpPtr->re.re_nsub) {
+        *startPtr = -1;
+        *endPtr = -1;
     } else {
-	*startPtr = regexpPtr->matches[index].rm_so;
-	*endPtr = regexpPtr->matches[index].rm_eo;
+        *startPtr = regexpPtr->matches[index].rm_so;
+        *endPtr = regexpPtr->matches[index].rm_eo;
     }
 }
 
@@ -354,14 +344,13 @@ TclRegExpRangeUniChar(Tcl_RegExp re, int index, int * startPtr, int * endPtr)
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_RegExpMatch(Tcl_Interp * interp, CONST char * string, CONST char * pattern)
+int Tcl_RegExpMatch(Tcl_Interp *interp, CONST char *string, CONST char *pattern)
 {
     Tcl_RegExp re;
 
     re = Tcl_RegExpCompile(interp, pattern);
     if (re == NULL) {
-	return -1;
+        return -1;
     }
     return Tcl_RegExpExec(interp, re, string, string);
 }
@@ -385,10 +374,10 @@ Tcl_RegExpMatch(Tcl_Interp * interp, CONST char * string, CONST char * pattern)
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_RegExpExecObj(Tcl_Interp * interp, Tcl_RegExp re, Tcl_Obj * objPtr, int offset, int nmatches, int flags)
+int Tcl_RegExpExecObj(Tcl_Interp *interp, Tcl_RegExp re, Tcl_Obj *objPtr, int offset, int nmatches,
+                      int flags)
 {
-    TclRegexp *regexpPtr = (TclRegexp *) re;
+    TclRegexp *regexpPtr = (TclRegexp *)re;
     Tcl_UniChar *udata;
     int length;
 
@@ -402,7 +391,7 @@ Tcl_RegExpExecObj(Tcl_Interp * interp, Tcl_RegExp re, Tcl_Obj * objPtr, int offs
     udata = Tcl_GetUnicodeFromObj(objPtr, &length);
 
     if (offset > length) {
-	offset = length;
+        offset = length;
     }
     udata += offset;
     length -= offset;
@@ -429,18 +418,16 @@ Tcl_RegExpExecObj(Tcl_Interp * interp, Tcl_RegExp re, Tcl_Obj * objPtr, int offs
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_RegExpMatchObj(Tcl_Interp * interp, Tcl_Obj * stringObj, Tcl_Obj * patternObj)
+int Tcl_RegExpMatchObj(Tcl_Interp *interp, Tcl_Obj *stringObj, Tcl_Obj *patternObj)
 {
     Tcl_RegExp re;
 
-    re = Tcl_GetRegExpFromObj(interp, patternObj,
-	    TCL_REG_ADVANCED | TCL_REG_NOSUB);
+    re = Tcl_GetRegExpFromObj(interp, patternObj, TCL_REG_ADVANCED | TCL_REG_NOSUB);
     if (re == NULL) {
-	return -1;
+        return -1;
     }
-    return Tcl_RegExpExecObj(interp, re, stringObj, 0 /* offset */,
-	    0 /* nmatches */, 0 /* flags */);
+    return Tcl_RegExpExecObj(interp, re, stringObj, 0 /* offset */, 0 /* nmatches */,
+                             0 /* flags */);
 }
 
 /*
@@ -459,13 +446,12 @@ Tcl_RegExpMatchObj(Tcl_Interp * interp, Tcl_Obj * stringObj, Tcl_Obj * patternOb
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_RegExpGetInfo(Tcl_RegExp regexp, Tcl_RegExpInfo * infoPtr)
+void Tcl_RegExpGetInfo(Tcl_RegExp regexp, Tcl_RegExpInfo *infoPtr)
 {
-    TclRegexp *regexpPtr = (TclRegexp *) regexp;
+    TclRegexp *regexpPtr = (TclRegexp *)regexp;
 
     infoPtr->nsubs = regexpPtr->re.re_nsub;
-    infoPtr->matches = (Tcl_RegExpIndices *) regexpPtr->matches;
+    infoPtr->matches = (Tcl_RegExpIndices *)regexpPtr->matches;
     infoPtr->extendStart = regexpPtr->details.rm_extend.rm_so;
 }
 
@@ -489,8 +475,7 @@ Tcl_RegExpGetInfo(Tcl_RegExp regexp, Tcl_RegExpInfo * infoPtr)
  *----------------------------------------------------------------------
  */
 
-Tcl_RegExp
-Tcl_GetRegExpFromObj(Tcl_Interp * interp, Tcl_Obj * objPtr, int flags)
+Tcl_RegExp Tcl_GetRegExpFromObj(Tcl_Interp *interp, Tcl_Obj *objPtr, int flags)
 {
     int length;
     Tcl_ObjType *typePtr;
@@ -498,35 +483,35 @@ Tcl_GetRegExpFromObj(Tcl_Interp * interp, Tcl_Obj * objPtr, int flags)
     char *pattern;
 
     typePtr = objPtr->typePtr;
-    regexpPtr = (TclRegexp *) objPtr->internalRep.otherValuePtr;
+    regexpPtr = (TclRegexp *)objPtr->internalRep.otherValuePtr;
 
     if ((typePtr != &tclRegexpType) || (regexpPtr->flags != flags)) {
-	pattern = Tcl_GetStringFromObj(objPtr, &length);
+        pattern = Tcl_GetStringFromObj(objPtr, &length);
 
-	regexpPtr = CompileRegexp(interp, pattern, length, flags);
-	if (regexpPtr == NULL) {
-	    return NULL;
-	}
+        regexpPtr = CompileRegexp(interp, pattern, length, flags);
+        if (regexpPtr == NULL) {
+            return NULL;
+        }
 
-	/*
+        /*
 	 * Add a reference to the regexp so it will persist even if it is
 	 * pushed out of the current thread's regexp cache.  This reference
 	 * will be removed when the object's internal rep is freed.
 	 */
 
-	regexpPtr->refCount++;
+        regexpPtr->refCount++;
 
-	/*
+        /*
 	 * Free the old representation and set our type.
 	 */
 
-	if ((typePtr != NULL) && (typePtr->freeIntRepProc != NULL)) {
-	    (*typePtr->freeIntRepProc)(objPtr);
-	}
-	objPtr->internalRep.otherValuePtr = (VOID *) regexpPtr;
-	objPtr->typePtr = &tclRegexpType;
+        if ((typePtr != NULL) && (typePtr->freeIntRepProc != NULL)) {
+            (*typePtr->freeIntRepProc)(objPtr);
+        }
+        objPtr->internalRep.otherValuePtr = (VOID *)regexpPtr;
+        objPtr->typePtr = &tclRegexpType;
     }
-    return (Tcl_RegExp) regexpPtr;
+    return (Tcl_RegExp)regexpPtr;
 }
 
 /*
@@ -548,31 +533,28 @@ Tcl_GetRegExpFromObj(Tcl_Interp * interp, Tcl_Obj * objPtr, int flags)
  *----------------------------------------------------------------------
  */
 
-int
-TclRegAbout(Tcl_Interp * interp, Tcl_RegExp re)
+int TclRegAbout(Tcl_Interp *interp, Tcl_RegExp re)
 {
     TclRegexp *regexpPtr = (TclRegexp *)re;
     char buf[TCL_INTEGER_SPACE];
     static struct infoname {
-	int bit;
-	char *text;
-    } infonames[] = {
-	{REG_UBACKREF,		"REG_UBACKREF"},
-	{REG_ULOOKAHEAD,	"REG_ULOOKAHEAD"},
-	{REG_UBOUNDS,		"REG_UBOUNDS"},
-	{REG_UBRACES,		"REG_UBRACES"},
-	{REG_UBSALNUM,		"REG_UBSALNUM"},
-	{REG_UPBOTCH,		"REG_UPBOTCH"},
-	{REG_UBBS,		"REG_UBBS"},
-	{REG_UNONPOSIX,		"REG_UNONPOSIX"},
-	{REG_UUNSPEC,		"REG_UUNSPEC"},
-	{REG_UUNPORT,		"REG_UUNPORT"},
-	{REG_ULOCALE,		"REG_ULOCALE"},
-	{REG_UEMPTYMATCH,	"REG_UEMPTYMATCH"},
-	{REG_UIMPOSSIBLE,	"REG_UIMPOSSIBLE"},
-	{REG_USHORTEST,		"REG_USHORTEST"},
-	{0,			""}
-    };
+        int bit;
+        char *text;
+    } infonames[] = { { REG_UBACKREF, "REG_UBACKREF" },
+                      { REG_ULOOKAHEAD, "REG_ULOOKAHEAD" },
+                      { REG_UBOUNDS, "REG_UBOUNDS" },
+                      { REG_UBRACES, "REG_UBRACES" },
+                      { REG_UBSALNUM, "REG_UBSALNUM" },
+                      { REG_UPBOTCH, "REG_UPBOTCH" },
+                      { REG_UBBS, "REG_UBBS" },
+                      { REG_UNONPOSIX, "REG_UNONPOSIX" },
+                      { REG_UUNSPEC, "REG_UUNSPEC" },
+                      { REG_UUNPORT, "REG_UUNPORT" },
+                      { REG_ULOCALE, "REG_ULOCALE" },
+                      { REG_UEMPTYMATCH, "REG_UEMPTYMATCH" },
+                      { REG_UIMPOSSIBLE, "REG_UIMPOSSIBLE" },
+                      { REG_USHORTEST, "REG_USHORTEST" },
+                      { 0, "" } };
     struct infoname *inf;
     int n;
 
@@ -587,20 +569,20 @@ TclRegAbout(Tcl_Interp * interp, Tcl_RegExp re)
      */
     n = 0;
     for (inf = infonames; inf->bit != 0; inf++) {
-	if (regexpPtr->re.re_info&inf->bit) {
-	    n++;
-	}
+        if (regexpPtr->re.re_info & inf->bit) {
+            n++;
+        }
     }
     if (n != 1) {
-	Tcl_AppendResult(interp, " {", NULL);
+        Tcl_AppendResult(interp, " {", NULL);
     }
     for (inf = infonames; inf->bit != 0; inf++) {
-	if (regexpPtr->re.re_info&inf->bit) {
-	    Tcl_AppendElement(interp, inf->text);
-	}
+        if (regexpPtr->re.re_info & inf->bit) {
+            Tcl_AppendElement(interp, inf->text);
+        }
     }
     if (n != 1) {
-	Tcl_AppendResult(interp, "}", NULL);
+        Tcl_AppendResult(interp, "}", NULL);
     }
 
     return 0;
@@ -622,11 +604,10 @@ TclRegAbout(Tcl_Interp * interp, Tcl_RegExp re)
  *----------------------------------------------------------------------
  */
 
-void
-TclRegError(Tcl_Interp * interp, CONST char * msg, int status)
+void TclRegError(Tcl_Interp *interp, CONST char *msg, int status)
 {
-    char buf[100];		/* ample in practice */
-    char cbuf[100];		/* lots in practice */
+    char buf[100];  /* ample in practice */
+    char cbuf[100]; /* lots in practice */
     size_t n;
     char *p;
 
@@ -639,7 +620,6 @@ TclRegError(Tcl_Interp * interp, CONST char * msg, int status)
     (VOID) TclReError(REG_ITOA, (regex_t *)NULL, cbuf, sizeof(cbuf));
     Tcl_SetErrorCode(interp, "REGEXP", cbuf, buf, NULL);
 }
-
 
 /*
  *----------------------------------------------------------------------
@@ -658,17 +638,16 @@ TclRegError(Tcl_Interp * interp, CONST char * msg, int status)
  *----------------------------------------------------------------------
  */
 
-static void
-FreeRegexpInternalRep(Tcl_Obj * objPtr)
+static void FreeRegexpInternalRep(Tcl_Obj *objPtr)
 {
-    TclRegexp *regexpRepPtr = (TclRegexp *) objPtr->internalRep.otherValuePtr;
+    TclRegexp *regexpRepPtr = (TclRegexp *)objPtr->internalRep.otherValuePtr;
 
     /*
      * If this is the last reference to the regexp, free it.
      */
 
     if (--(regexpRepPtr->refCount) <= 0) {
-	FreeRegexp(regexpRepPtr);
+        FreeRegexp(regexpRepPtr);
     }
 }
 
@@ -689,10 +668,9 @@ FreeRegexpInternalRep(Tcl_Obj * objPtr)
  *----------------------------------------------------------------------
  */
 
-static void
-DupRegexpInternalRep(Tcl_Obj * srcPtr, Tcl_Obj * copyPtr)
+static void DupRegexpInternalRep(Tcl_Obj *srcPtr, Tcl_Obj *copyPtr)
 {
-    TclRegexp *regexpPtr = (TclRegexp *) srcPtr->internalRep.otherValuePtr;
+    TclRegexp *regexpPtr = (TclRegexp *)srcPtr->internalRep.otherValuePtr;
     regexpPtr->refCount++;
     copyPtr->internalRep.otherValuePtr = srcPtr->internalRep.otherValuePtr;
     copyPtr->typePtr = &tclRegexpType;
@@ -718,11 +696,10 @@ DupRegexpInternalRep(Tcl_Obj * srcPtr, Tcl_Obj * copyPtr)
  *----------------------------------------------------------------------
  */
 
-static int
-SetRegexpFromAny(Tcl_Interp * interp, Tcl_Obj * objPtr)
+static int SetRegexpFromAny(Tcl_Interp *interp, Tcl_Obj *objPtr)
 {
     if (Tcl_GetRegExpFromObj(interp, objPtr, REG_ADVANCED) == NULL) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
     return TCL_OK;
 }
@@ -749,8 +726,7 @@ SetRegexpFromAny(Tcl_Interp * interp, Tcl_Obj * objPtr)
  *----------------------------------------------------------------------
  */
 
-static TclRegexp *
-CompileRegexp(Tcl_Interp * interp, CONST char * string, int length, int flags)
+static TclRegexp *CompileRegexp(Tcl_Interp *interp, CONST char *string, int length, int flags)
 {
     TclRegexp *regexpPtr;
     CONST Tcl_UniChar *uniString;
@@ -760,8 +736,8 @@ CompileRegexp(Tcl_Interp * interp, CONST char * string, int length, int flags)
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
 
     if (!tsdPtr->initialized) {
-	tsdPtr->initialized = 1;
-	Tcl_CreateThreadExitHandler(FinalizeRegexp, NULL);
+        tsdPtr->initialized = 1;
+        Tcl_CreateThreadExitHandler(FinalizeRegexp, NULL);
     }
 
     /*
@@ -777,38 +753,37 @@ CompileRegexp(Tcl_Interp * interp, CONST char * string, int length, int flags)
      */
 
     for (i = 0; (i < NUM_REGEXPS) && (tsdPtr->patterns[i] != NULL); i++) {
-	if ((length == tsdPtr->patLengths[i])
-		&& (tsdPtr->regexps[i]->flags == flags)
-		&& (strcmp(string, tsdPtr->patterns[i]) == 0)) {
-	    /*
+        if ((length == tsdPtr->patLengths[i]) && (tsdPtr->regexps[i]->flags == flags) &&
+            (strcmp(string, tsdPtr->patterns[i]) == 0)) {
+            /*
 	     * Move the matched pattern to the first slot in the
 	     * cache and shift the other patterns down one position.
 	     */
 
-	    if (i != 0) {
-		int j;
-		char *cachedString;
+            if (i != 0) {
+                int j;
+                char *cachedString;
 
-		cachedString = tsdPtr->patterns[i];
-		regexpPtr = tsdPtr->regexps[i];
-		for (j = i-1; j >= 0; j--) {
-		    tsdPtr->patterns[j+1] = tsdPtr->patterns[j];
-		    tsdPtr->patLengths[j+1] = tsdPtr->patLengths[j];
-		    tsdPtr->regexps[j+1] = tsdPtr->regexps[j];
-		}
-		tsdPtr->patterns[0] = cachedString;
-		tsdPtr->patLengths[0] = length;
-		tsdPtr->regexps[0] = regexpPtr;
-	    }
-	    return tsdPtr->regexps[0];
-	}
+                cachedString = tsdPtr->patterns[i];
+                regexpPtr = tsdPtr->regexps[i];
+                for (j = i - 1; j >= 0; j--) {
+                    tsdPtr->patterns[j + 1] = tsdPtr->patterns[j];
+                    tsdPtr->patLengths[j + 1] = tsdPtr->patLengths[j];
+                    tsdPtr->regexps[j + 1] = tsdPtr->regexps[j];
+                }
+                tsdPtr->patterns[0] = cachedString;
+                tsdPtr->patLengths[0] = length;
+                tsdPtr->regexps[0] = regexpPtr;
+            }
+            return tsdPtr->regexps[0];
+        }
     }
 
     /*
      * This is a new expression, so compile it and add it to the cache.
      */
 
-    regexpPtr = (TclRegexp *) ckalloc(sizeof(TclRegexp));
+    regexpPtr = (TclRegexp *)ckalloc(sizeof(TclRegexp));
     regexpPtr->objPtr = NULL;
     regexpPtr->string = NULL;
     regexpPtr->details.rm_extend.rm_so = -1;
@@ -827,21 +802,19 @@ CompileRegexp(Tcl_Interp * interp, CONST char * string, int length, int flags)
      */
 
     regexpPtr->flags = flags;
-    status = TclReComp(&regexpPtr->re, uniString, (size_t) numChars, flags);
+    status = TclReComp(&regexpPtr->re, uniString, (size_t)numChars, flags);
     Tcl_DStringFree(&stringBuf);
 
     if (status != REG_OKAY) {
-	/*
+        /*
 	 * Clean up and report errors in the interpreter, if possible.
 	 */
 
-	ckfree((char *)regexpPtr);
-	if (interp) {
-	    TclRegError(interp,
-		    "couldn't compile regular expression pattern: ",
-		    status);
-	}
-	return NULL;
+        ckfree((char *)regexpPtr);
+        if (interp) {
+            TclRegError(interp, "couldn't compile regular expression pattern: ", status);
+        }
+        return NULL;
     }
 
     /*
@@ -849,8 +822,7 @@ CompileRegexp(Tcl_Interp * interp, CONST char * string, int length, int flags)
      * extra for the entire pattern.
      */
 
-    regexpPtr->matches = (regmatch_t *) ckalloc(
-	    sizeof(regmatch_t) * (regexpPtr->re.re_nsub + 1));
+    regexpPtr->matches = (regmatch_t *)ckalloc(sizeof(regmatch_t) * (regexpPtr->re.re_nsub + 1));
 
     /*
      * Initialize the refcount to one initially, since it is in the cache.
@@ -863,19 +835,19 @@ CompileRegexp(Tcl_Interp * interp, CONST char * string, int length, int flags)
      * list for the new regexp.
      */
 
-    if (tsdPtr->patterns[NUM_REGEXPS-1] != NULL) {
-	TclRegexp *oldRegexpPtr = tsdPtr->regexps[NUM_REGEXPS-1];
-	if (--(oldRegexpPtr->refCount) <= 0) {
-	    FreeRegexp(oldRegexpPtr);
-	}
-	ckfree(tsdPtr->patterns[NUM_REGEXPS-1]);
+    if (tsdPtr->patterns[NUM_REGEXPS - 1] != NULL) {
+        TclRegexp *oldRegexpPtr = tsdPtr->regexps[NUM_REGEXPS - 1];
+        if (--(oldRegexpPtr->refCount) <= 0) {
+            FreeRegexp(oldRegexpPtr);
+        }
+        ckfree(tsdPtr->patterns[NUM_REGEXPS - 1]);
     }
     for (i = NUM_REGEXPS - 2; i >= 0; i--) {
-	tsdPtr->patterns[i+1] = tsdPtr->patterns[i];
-	tsdPtr->patLengths[i+1] = tsdPtr->patLengths[i];
-	tsdPtr->regexps[i+1] = tsdPtr->regexps[i];
+        tsdPtr->patterns[i + 1] = tsdPtr->patterns[i];
+        tsdPtr->patLengths[i + 1] = tsdPtr->patLengths[i];
+        tsdPtr->regexps[i + 1] = tsdPtr->regexps[i];
     }
-    tsdPtr->patterns[0] = (char *) ckalloc((unsigned) (length+1));
+    tsdPtr->patterns[0] = (char *)ckalloc((unsigned)(length + 1));
     strcpy(tsdPtr->patterns[0], string);
     tsdPtr->patLengths[0] = length;
     tsdPtr->regexps[0] = regexpPtr;
@@ -899,14 +871,13 @@ CompileRegexp(Tcl_Interp * interp, CONST char * string, int length, int flags)
  *----------------------------------------------------------------------
  */
 
-static void
-FreeRegexp(TclRegexp * regexpPtr)
+static void FreeRegexp(TclRegexp *regexpPtr)
 {
     TclReFree(&regexpPtr->re);
     if (regexpPtr->matches) {
-	ckfree((char *) regexpPtr->matches);
+        ckfree((char *)regexpPtr->matches);
     }
-    ckfree((char *) regexpPtr);
+    ckfree((char *)regexpPtr);
 }
 
 /*
@@ -926,18 +897,17 @@ FreeRegexp(TclRegexp * regexpPtr)
  *----------------------------------------------------------------------
  */
 
-static void
-FinalizeRegexp(ClientData clientData)
+static void FinalizeRegexp(ClientData clientData)
 {
     int i;
     TclRegexp *regexpPtr;
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
 
     for (i = 0; (i < NUM_REGEXPS) && (tsdPtr->patterns[i] != NULL); i++) {
-	regexpPtr = tsdPtr->regexps[i];
-	if (--(regexpPtr->refCount) <= 0) {
-	    FreeRegexp(regexpPtr);
-	}
-	ckfree(tsdPtr->patterns[i]);
+        regexpPtr = tsdPtr->regexps[i];
+        if (--(regexpPtr->refCount) <= 0) {
+            FreeRegexp(regexpPtr);
+        }
+        ckfree(tsdPtr->patterns[i]);
     }
 }

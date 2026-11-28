@@ -25,9 +25,9 @@
  */
 
 typedef struct {
-    int num;		/* Number of objects remembered */
-    int max;		/* Max size of the array */
-    char **list;	/* List of pointers */
+    int num;     /* Number of objects remembered */
+    int max;     /* Max size of the array */
+    char **list; /* List of pointers */
 } SyncObjRecord;
 
 static SyncObjRecord keyRecord;
@@ -38,10 +38,8 @@ static SyncObjRecord condRecord;
  * Prototypes of functions used only in this file
  */
 
-static void		RememberSyncObject _ANSI_ARGS_((char *objPtr,
-			    SyncObjRecord *recPtr));
-static void		ForgetSyncObject _ANSI_ARGS_((char *objPtr,
-			    SyncObjRecord *recPtr));
+static void RememberSyncObject _ANSI_ARGS_((char *objPtr, SyncObjRecord *recPtr));
+static void ForgetSyncObject _ANSI_ARGS_((char *objPtr, SyncObjRecord *recPtr));
 
 /*
  * Several functions are #defined to nothing in tcl.h if TCL_THREADS is not
@@ -56,7 +54,6 @@ static void		ForgetSyncObject _ANSI_ARGS_((char *objPtr,
 #undef Tcl_ConditionWait
 #undef Tcl_ConditionFinalize
 #endif
-
 
 /*
  *----------------------------------------------------------------------
@@ -76,8 +73,7 @@ static void		ForgetSyncObject _ANSI_ARGS_((char *objPtr,
  *----------------------------------------------------------------------
  */
 
-VOID *
-Tcl_GetThreadData(Tcl_ThreadDataKey * keyPtr, int size)
+VOID *Tcl_GetThreadData(Tcl_ThreadDataKey *keyPtr, int size)
 {
     VOID *result;
 #ifdef TCL_THREADS
@@ -87,7 +83,7 @@ Tcl_GetThreadData(Tcl_ThreadDataKey * keyPtr, int size)
      */
 
     if (*keyPtr == NULL) {
-	TclpThreadDataKeyInit(keyPtr);
+        TclpThreadDataKeyInit(keyPtr);
     }
 
     /*
@@ -96,16 +92,16 @@ Tcl_GetThreadData(Tcl_ThreadDataKey * keyPtr, int size)
 
     result = TclpThreadDataKeyGet(keyPtr);
     if (result == NULL) {
-	result  = (VOID *)ckalloc((size_t)size);
-	memset(result, 0, (size_t)size);
-	TclpThreadDataKeySet(keyPtr, result);
+        result = (VOID *)ckalloc((size_t)size);
+        memset(result, 0, (size_t)size);
+        TclpThreadDataKeySet(keyPtr, result);
     }
 #else
     if (*keyPtr == NULL) {
-	result = (VOID *)ckalloc((size_t)size);
-	memset((char *)result, 0, (size_t)size);
-	*keyPtr = (Tcl_ThreadDataKey)result;
-	TclRememberDataKey(keyPtr);
+        result = (VOID *)ckalloc((size_t)size);
+        memset((char *)result, 0, (size_t)size);
+        *keyPtr = (Tcl_ThreadDataKey)result;
+        TclRememberDataKey(keyPtr);
     }
     result = *(VOID **)keyPtr;
 #endif
@@ -129,8 +125,7 @@ Tcl_GetThreadData(Tcl_ThreadDataKey * keyPtr, int size)
  *----------------------------------------------------------------------
  */
 
-VOID *
-TclThreadDataKeyGet(Tcl_ThreadDataKey * keyPtr)
+VOID *TclThreadDataKeyGet(Tcl_ThreadDataKey *keyPtr)
 {
 #ifdef TCL_THREADS
     return (VOID *)TclpThreadDataKeyGet(keyPtr);
@@ -139,7 +134,6 @@ TclThreadDataKeyGet(Tcl_ThreadDataKey * keyPtr)
     return (VOID *)result;
 #endif /* TCL_THREADS */
 }
-
 
 /*
  *----------------------------------------------------------------------
@@ -157,20 +151,17 @@ TclThreadDataKeyGet(Tcl_ThreadDataKey * keyPtr)
  *----------------------------------------------------------------------
  */
 
-void
-TclThreadDataKeySet(Tcl_ThreadDataKey * keyPtr, VOID * data)
+void TclThreadDataKeySet(Tcl_ThreadDataKey *keyPtr, VOID *data)
 {
 #ifdef TCL_THREADS
     if (*keyPtr == NULL) {
-	TclpThreadDataKeyInit(keyPtr);
+        TclpThreadDataKeyInit(keyPtr);
     }
     TclpThreadDataKeySet(keyPtr, data);
 #else
     *keyPtr = (Tcl_ThreadDataKey)data;
 #endif /* TCL_THREADS */
 }
-
-
 
 /*
  *----------------------------------------------------------------------
@@ -189,8 +180,7 @@ TclThreadDataKeySet(Tcl_ThreadDataKey * keyPtr, VOID * data)
  *----------------------------------------------------------------------
  */
 
-static void
-RememberSyncObject(char * objPtr, SyncObjRecord * recPtr)
+static void RememberSyncObject(char *objPtr, SyncObjRecord *recPtr)
 {
     char **newList;
     int i, j;
@@ -202,18 +192,18 @@ RememberSyncObject(char * objPtr, SyncObjRecord * recPtr)
      */
 
     if (recPtr->num >= recPtr->max) {
-	recPtr->max += 8;
-	newList = (char **)ckalloc(recPtr->max * sizeof(char *));
-	for (i=0,j=0 ; i<recPtr->num ; i++) {
+        recPtr->max += 8;
+        newList = (char **)ckalloc(recPtr->max * sizeof(char *));
+        for (i = 0, j = 0; i < recPtr->num; i++) {
             if (recPtr->list[i] != NULL) {
-		newList[j++] = recPtr->list[i];
+                newList[j++] = recPtr->list[i];
             }
-	}
-	if (recPtr->list != NULL) {
-	    ckfree((char *)recPtr->list);
-	}
-	recPtr->list = newList;
-	recPtr->num = j;
+        }
+        if (recPtr->list != NULL) {
+            ckfree((char *)recPtr->list);
+        }
+        recPtr->list = newList;
+        recPtr->num = j;
     }
     recPtr->list[recPtr->num] = objPtr;
     recPtr->num++;
@@ -235,16 +225,15 @@ RememberSyncObject(char * objPtr, SyncObjRecord * recPtr)
  *----------------------------------------------------------------------
  */
 
-static void
-ForgetSyncObject(char * objPtr, SyncObjRecord * recPtr)
+static void ForgetSyncObject(char *objPtr, SyncObjRecord *recPtr)
 {
     int i;
 
-    for (i=0 ; i<recPtr->num ; i++) {
-	if (objPtr == recPtr->list[i]) {
-	    recPtr->list[i] = NULL;
-	    return;
-	}
+    for (i = 0; i < recPtr->num; i++) {
+        if (objPtr == recPtr->list[i]) {
+            recPtr->list[i] = NULL;
+            return;
+        }
     }
 }
 
@@ -264,8 +253,7 @@ ForgetSyncObject(char * objPtr, SyncObjRecord * recPtr)
  *----------------------------------------------------------------------
  */
 
-void
-TclRememberMutex(Tcl_Mutex * mutexPtr)
+void TclRememberMutex(Tcl_Mutex *mutexPtr)
 {
     RememberSyncObject((char *)mutexPtr, &mutexRecord);
 }
@@ -287,8 +275,7 @@ TclRememberMutex(Tcl_Mutex * mutexPtr)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_MutexFinalize(Tcl_Mutex * mutexPtr)
+void Tcl_MutexFinalize(Tcl_Mutex *mutexPtr)
 {
 #ifdef TCL_THREADS
     TclpFinalizeMutex(mutexPtr);
@@ -312,8 +299,7 @@ Tcl_MutexFinalize(Tcl_Mutex * mutexPtr)
  *----------------------------------------------------------------------
  */
 
-void
-TclRememberDataKey(Tcl_ThreadDataKey * keyPtr)
+void TclRememberDataKey(Tcl_ThreadDataKey *keyPtr)
 {
     RememberSyncObject((char *)keyPtr, &keyRecord);
 }
@@ -334,8 +320,7 @@ TclRememberDataKey(Tcl_ThreadDataKey * keyPtr)
  *----------------------------------------------------------------------
  */
 
-void
-TclRememberCondition(Tcl_Condition * condPtr)
+void TclRememberCondition(Tcl_Condition *condPtr)
 {
     RememberSyncObject((char *)condPtr, &condRecord);
 }
@@ -357,8 +342,7 @@ TclRememberCondition(Tcl_Condition * condPtr)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_ConditionFinalize(Tcl_Condition * condPtr)
+void Tcl_ConditionFinalize(Tcl_Condition *condPtr)
 {
 #ifdef TCL_THREADS
     TclpFinalizeCondition(condPtr);
@@ -383,22 +367,21 @@ Tcl_ConditionFinalize(Tcl_Condition * condPtr)
  *----------------------------------------------------------------------
  */
 
-void
-TclFinalizeThreadData()
+void TclFinalizeThreadData()
 {
     int i;
     Tcl_ThreadDataKey *keyPtr;
 
     TclpMasterLock();
-    for (i=0 ; i<keyRecord.num ; i++) {
-	keyPtr = (Tcl_ThreadDataKey *) keyRecord.list[i];
+    for (i = 0; i < keyRecord.num; i++) {
+        keyPtr = (Tcl_ThreadDataKey *)keyRecord.list[i];
 #ifdef TCL_THREADS
-	TclpFinalizeThreadData(keyPtr);
+        TclpFinalizeThreadData(keyPtr);
 #else
-	if (*keyPtr != NULL) {
-	    ckfree((char *)*keyPtr);
-	    *keyPtr = NULL;
-	}
+        if (*keyPtr != NULL) {
+            ckfree((char *)*keyPtr);
+            *keyPtr = NULL;
+        }
 #endif
     }
     TclpMasterUnlock();
@@ -421,8 +404,7 @@ TclFinalizeThreadData()
  *----------------------------------------------------------------------
  */
 
-void
-TclFinalizeSynchronization()
+void TclFinalizeSynchronization()
 {
 #ifdef TCL_THREADS
     Tcl_ThreadDataKey *keyPtr;
@@ -431,39 +413,39 @@ TclFinalizeSynchronization()
     int i;
 
     TclpMasterLock();
-    for (i=0 ; i<keyRecord.num ; i++) {
-	keyPtr = (Tcl_ThreadDataKey *)keyRecord.list[i];
-	TclpFinalizeThreadDataKey(keyPtr);
+    for (i = 0; i < keyRecord.num; i++) {
+        keyPtr = (Tcl_ThreadDataKey *)keyRecord.list[i];
+        TclpFinalizeThreadDataKey(keyPtr);
     }
     if (keyRecord.list != NULL) {
-	ckfree((char *)keyRecord.list);
-	keyRecord.list = NULL;
+        ckfree((char *)keyRecord.list);
+        keyRecord.list = NULL;
     }
     keyRecord.max = 0;
     keyRecord.num = 0;
 
-    for (i=0 ; i<mutexRecord.num ; i++) {
-	mutexPtr = (Tcl_Mutex *)mutexRecord.list[i];
-	if (mutexPtr != NULL) {
-	    TclpFinalizeMutex(mutexPtr);
-	}
+    for (i = 0; i < mutexRecord.num; i++) {
+        mutexPtr = (Tcl_Mutex *)mutexRecord.list[i];
+        if (mutexPtr != NULL) {
+            TclpFinalizeMutex(mutexPtr);
+        }
     }
     if (mutexRecord.list != NULL) {
-	ckfree((char *)mutexRecord.list);
-	mutexRecord.list = NULL;
+        ckfree((char *)mutexRecord.list);
+        mutexRecord.list = NULL;
     }
     mutexRecord.max = 0;
     mutexRecord.num = 0;
 
-    for (i=0 ; i<condRecord.num ; i++) {
-	condPtr = (Tcl_Condition *)condRecord.list[i];
-	if (condPtr != NULL) {
-	    TclpFinalizeCondition(condPtr);
-	}
+    for (i = 0; i < condRecord.num; i++) {
+        condPtr = (Tcl_Condition *)condRecord.list[i];
+        if (condPtr != NULL) {
+            TclpFinalizeCondition(condPtr);
+        }
     }
     if (condRecord.list != NULL) {
-	ckfree((char *)condRecord.list);
-	condRecord.list = NULL;
+        ckfree((char *)condRecord.list);
+        condRecord.list = NULL;
     }
     condRecord.max = 0;
     condRecord.num = 0;
@@ -471,14 +453,13 @@ TclFinalizeSynchronization()
     TclpMasterUnlock();
 #else
     if (keyRecord.list != NULL) {
-	ckfree((char *)keyRecord.list);
-	keyRecord.list = NULL;
+        ckfree((char *)keyRecord.list);
+        keyRecord.list = NULL;
     }
     keyRecord.max = 0;
     keyRecord.num = 0;
 #endif
 }
-
 
 /*
  *----------------------------------------------------------------------
@@ -498,8 +479,7 @@ TclFinalizeSynchronization()
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_ExitThread(int status)
+void Tcl_ExitThread(int status)
 {
     Tcl_FinalizeThread();
 #ifdef TCL_THREADS
@@ -529,26 +509,18 @@ Tcl_ExitThread(int status)
  */
 
 #undef Tcl_ConditionWait
-void
-Tcl_ConditionWait(Tcl_Condition * condPtr, Tcl_Mutex * mutexPtr, Tcl_Time * timePtr)
-{
-}
+void Tcl_ConditionWait(Tcl_Condition *condPtr, Tcl_Mutex *mutexPtr, Tcl_Time *timePtr)
+{}
 
 #undef Tcl_ConditionNotify
-void
-Tcl_ConditionNotify(Tcl_Condition * condPtr)
-{
-}
+void Tcl_ConditionNotify(Tcl_Condition *condPtr)
+{}
 
 #undef Tcl_MutexLock
-void
-Tcl_MutexLock(Tcl_Mutex * mutexPtr)
-{
-}
+void Tcl_MutexLock(Tcl_Mutex *mutexPtr)
+{}
 
 #undef Tcl_MutexUnlock
-void
-Tcl_MutexUnlock(Tcl_Mutex * mutexPtr)
-{
-}
+void Tcl_MutexUnlock(Tcl_Mutex *mutexPtr)
+{}
 #endif

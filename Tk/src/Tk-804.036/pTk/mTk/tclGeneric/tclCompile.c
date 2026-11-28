@@ -53,253 +53,244 @@ static int traceInitialized = 0;
  */
 
 InstructionDesc tclInstructionTable[] = {
-   /* Name	      Bytes stackEffect #Opnds Operand types	Stack top, next	  */
-    {"done",		  1,   -1,        0,   {OPERAND_NONE}},
-	/* Finish ByteCode execution and return stktop (top stack item) */
-    {"push1",		  2,   +1,         1,   {OPERAND_UINT1}},
-	/* Push object at ByteCode objArray[op1] */
-    {"push4",		  5,   +1,         1,   {OPERAND_UINT4}},
-	/* Push object at ByteCode objArray[op4] */
-    {"pop",		  1,   -1,        0,   {OPERAND_NONE}},
-	/* Pop the topmost stack object */
-    {"dup",		  1,   +1,         0,   {OPERAND_NONE}},
-	/* Duplicate the topmost stack object and push the result */
-    {"concat1",		  2,   INT_MIN,    1,   {OPERAND_UINT1}},
-	/* Concatenate the top op1 items and push result */
-    {"invokeStk1",	  2,   INT_MIN,    1,   {OPERAND_UINT1}},
-	/* Invoke command named objv[0]; <objc,objv> = <op1,top op1> */
-    {"invokeStk4",	  5,   INT_MIN,    1,   {OPERAND_UINT4}},
-	/* Invoke command named objv[0]; <objc,objv> = <op4,top op4> */
-    {"evalStk",		  1,   0,          0,   {OPERAND_NONE}},
-	/* Evaluate command in stktop using Tcl_EvalObj. */
-    {"exprStk",		  1,   0,          0,   {OPERAND_NONE}},
-	/* Execute expression in stktop using Tcl_ExprStringObj. */
+    /* Name	      Bytes stackEffect #Opnds Operand types	Stack top, next	  */
+    { "done", 1, -1, 0, { OPERAND_NONE } },
+    /* Finish ByteCode execution and return stktop (top stack item) */
+    { "push1", 2, +1, 1, { OPERAND_UINT1 } },
+    /* Push object at ByteCode objArray[op1] */
+    { "push4", 5, +1, 1, { OPERAND_UINT4 } },
+    /* Push object at ByteCode objArray[op4] */
+    { "pop", 1, -1, 0, { OPERAND_NONE } },
+    /* Pop the topmost stack object */
+    { "dup", 1, +1, 0, { OPERAND_NONE } },
+    /* Duplicate the topmost stack object and push the result */
+    { "concat1", 2, INT_MIN, 1, { OPERAND_UINT1 } },
+    /* Concatenate the top op1 items and push result */
+    { "invokeStk1", 2, INT_MIN, 1, { OPERAND_UINT1 } },
+    /* Invoke command named objv[0]; <objc,objv> = <op1,top op1> */
+    { "invokeStk4", 5, INT_MIN, 1, { OPERAND_UINT4 } },
+    /* Invoke command named objv[0]; <objc,objv> = <op4,top op4> */
+    { "evalStk", 1, 0, 0, { OPERAND_NONE } },
+    /* Evaluate command in stktop using Tcl_EvalObj. */
+    { "exprStk", 1, 0, 0, { OPERAND_NONE } },
+    /* Execute expression in stktop using Tcl_ExprStringObj. */
 
-    {"loadScalar1",	  2,   1,          1,   {OPERAND_UINT1}},
-	/* Load scalar variable at index op1 <= 255 in call frame */
-    {"loadScalar4",	  5,   1,          1,   {OPERAND_UINT4}},
-	/* Load scalar variable at index op1 >= 256 in call frame */
-    {"loadScalarStk",	  1,   0,          0,   {OPERAND_NONE}},
-	/* Load scalar variable; scalar's name is stktop */
-    {"loadArray1",	  2,   0,          1,   {OPERAND_UINT1}},
-	/* Load array element; array at slot op1<=255, element is stktop */
-    {"loadArray4",	  5,   0,          1,   {OPERAND_UINT4}},
-	/* Load array element; array at slot op1 > 255, element is stktop */
-    {"loadArrayStk",	  1,   -1,         0,   {OPERAND_NONE}},
-	/* Load array element; element is stktop, array name is stknext */
-    {"loadStk",		  1,   0,          0,   {OPERAND_NONE}},
-	/* Load general variable; unparsed variable name is stktop */
-    {"storeScalar1",	  2,   0,          1,   {OPERAND_UINT1}},
-	/* Store scalar variable at op1<=255 in frame; value is stktop */
-    {"storeScalar4",	  5,   0,          1,   {OPERAND_UINT4}},
-	/* Store scalar variable at op1 > 255 in frame; value is stktop */
-    {"storeScalarStk",	  1,   -1,         0,   {OPERAND_NONE}},
-	/* Store scalar; value is stktop, scalar name is stknext */
-    {"storeArray1",	  2,   -1,         1,   {OPERAND_UINT1}},
-	/* Store array element; array at op1<=255, value is top then elem */
-    {"storeArray4",	  5,   -1,          1,   {OPERAND_UINT4}},
-	/* Store array element; array at op1>=256, value is top then elem */
-    {"storeArrayStk",	  1,   -2,         0,   {OPERAND_NONE}},
-	/* Store array element; value is stktop, then elem, array names */
-    {"storeStk",	  1,   -1,         0,   {OPERAND_NONE}},
-	/* Store general variable; value is stktop, then unparsed name */
+    { "loadScalar1", 2, 1, 1, { OPERAND_UINT1 } },
+    /* Load scalar variable at index op1 <= 255 in call frame */
+    { "loadScalar4", 5, 1, 1, { OPERAND_UINT4 } },
+    /* Load scalar variable at index op1 >= 256 in call frame */
+    { "loadScalarStk", 1, 0, 0, { OPERAND_NONE } },
+    /* Load scalar variable; scalar's name is stktop */
+    { "loadArray1", 2, 0, 1, { OPERAND_UINT1 } },
+    /* Load array element; array at slot op1<=255, element is stktop */
+    { "loadArray4", 5, 0, 1, { OPERAND_UINT4 } },
+    /* Load array element; array at slot op1 > 255, element is stktop */
+    { "loadArrayStk", 1, -1, 0, { OPERAND_NONE } },
+    /* Load array element; element is stktop, array name is stknext */
+    { "loadStk", 1, 0, 0, { OPERAND_NONE } },
+    /* Load general variable; unparsed variable name is stktop */
+    { "storeScalar1", 2, 0, 1, { OPERAND_UINT1 } },
+    /* Store scalar variable at op1<=255 in frame; value is stktop */
+    { "storeScalar4", 5, 0, 1, { OPERAND_UINT4 } },
+    /* Store scalar variable at op1 > 255 in frame; value is stktop */
+    { "storeScalarStk", 1, -1, 0, { OPERAND_NONE } },
+    /* Store scalar; value is stktop, scalar name is stknext */
+    { "storeArray1", 2, -1, 1, { OPERAND_UINT1 } },
+    /* Store array element; array at op1<=255, value is top then elem */
+    { "storeArray4", 5, -1, 1, { OPERAND_UINT4 } },
+    /* Store array element; array at op1>=256, value is top then elem */
+    { "storeArrayStk", 1, -2, 0, { OPERAND_NONE } },
+    /* Store array element; value is stktop, then elem, array names */
+    { "storeStk", 1, -1, 0, { OPERAND_NONE } },
+    /* Store general variable; value is stktop, then unparsed name */
 
-    {"incrScalar1",	  2,   0,          1,   {OPERAND_UINT1}},
-	/* Incr scalar at index op1<=255 in frame; incr amount is stktop */
-    {"incrScalarStk",	  1,   -1,         0,   {OPERAND_NONE}},
-	/* Incr scalar; incr amount is stktop, scalar's name is stknext */
-    {"incrArray1",	  2,   -1,         1,   {OPERAND_UINT1}},
-	/* Incr array elem; arr at slot op1<=255, amount is top then elem */
-    {"incrArrayStk",	  1,   -2,         0,   {OPERAND_NONE}},
-	/* Incr array element; amount is top then elem then array names */
-    {"incrStk",		  1,   -1,         0,   {OPERAND_NONE}},
-	/* Incr general variable; amount is stktop then unparsed var name */
-    {"incrScalar1Imm",	  3,   +1,         2,   {OPERAND_UINT1, OPERAND_INT1}},
-	/* Incr scalar at slot op1 <= 255; amount is 2nd operand byte */
-    {"incrScalarStkImm",  2,   0,          1,   {OPERAND_INT1}},
-	/* Incr scalar; scalar name is stktop; incr amount is op1 */
-    {"incrArray1Imm",	  3,   0,         2,   {OPERAND_UINT1, OPERAND_INT1}},
-	/* Incr array elem; array at slot op1 <= 255, elem is stktop,
+    { "incrScalar1", 2, 0, 1, { OPERAND_UINT1 } },
+    /* Incr scalar at index op1<=255 in frame; incr amount is stktop */
+    { "incrScalarStk", 1, -1, 0, { OPERAND_NONE } },
+    /* Incr scalar; incr amount is stktop, scalar's name is stknext */
+    { "incrArray1", 2, -1, 1, { OPERAND_UINT1 } },
+    /* Incr array elem; arr at slot op1<=255, amount is top then elem */
+    { "incrArrayStk", 1, -2, 0, { OPERAND_NONE } },
+    /* Incr array element; amount is top then elem then array names */
+    { "incrStk", 1, -1, 0, { OPERAND_NONE } },
+    /* Incr general variable; amount is stktop then unparsed var name */
+    { "incrScalar1Imm", 3, +1, 2, { OPERAND_UINT1, OPERAND_INT1 } },
+    /* Incr scalar at slot op1 <= 255; amount is 2nd operand byte */
+    { "incrScalarStkImm", 2, 0, 1, { OPERAND_INT1 } },
+    /* Incr scalar; scalar name is stktop; incr amount is op1 */
+    { "incrArray1Imm", 3, 0, 2, { OPERAND_UINT1, OPERAND_INT1 } },
+    /* Incr array elem; array at slot op1 <= 255, elem is stktop,
 	 * amount is 2nd operand byte */
-    {"incrArrayStkImm",	  2,   -1,         1,   {OPERAND_INT1}},
-	/* Incr array element; elem is top then array name, amount is op1 */
-    {"incrStkImm",	  2,   0,         1,   {OPERAND_INT1}},
-	/* Incr general variable; unparsed name is top, amount is op1 */
+    { "incrArrayStkImm", 2, -1, 1, { OPERAND_INT1 } },
+    /* Incr array element; elem is top then array name, amount is op1 */
+    { "incrStkImm", 2, 0, 1, { OPERAND_INT1 } },
+    /* Incr general variable; unparsed name is top, amount is op1 */
 
-    {"jump1",		  2,   0,          1,   {OPERAND_INT1}},
-	/* Jump relative to (pc + op1) */
-    {"jump4",		  5,   0,          1,   {OPERAND_INT4}},
-	/* Jump relative to (pc + op4) */
-    {"jumpTrue1",	  2,   -1,         1,   {OPERAND_INT1}},
-	/* Jump relative to (pc + op1) if stktop expr object is true */
-    {"jumpTrue4",	  5,   -1,         1,   {OPERAND_INT4}},
-	/* Jump relative to (pc + op4) if stktop expr object is true */
-    {"jumpFalse1",	  2,   -1,         1,   {OPERAND_INT1}},
-	/* Jump relative to (pc + op1) if stktop expr object is false */
-    {"jumpFalse4",	  5,   -1,         1,   {OPERAND_INT4}},
-	/* Jump relative to (pc + op4) if stktop expr object is false */
+    { "jump1", 2, 0, 1, { OPERAND_INT1 } },
+    /* Jump relative to (pc + op1) */
+    { "jump4", 5, 0, 1, { OPERAND_INT4 } },
+    /* Jump relative to (pc + op4) */
+    { "jumpTrue1", 2, -1, 1, { OPERAND_INT1 } },
+    /* Jump relative to (pc + op1) if stktop expr object is true */
+    { "jumpTrue4", 5, -1, 1, { OPERAND_INT4 } },
+    /* Jump relative to (pc + op4) if stktop expr object is true */
+    { "jumpFalse1", 2, -1, 1, { OPERAND_INT1 } },
+    /* Jump relative to (pc + op1) if stktop expr object is false */
+    { "jumpFalse4", 5, -1, 1, { OPERAND_INT4 } },
+    /* Jump relative to (pc + op4) if stktop expr object is false */
 
-    {"lor",		  1,   -1,         0,   {OPERAND_NONE}},
-	/* Logical or:	push (stknext || stktop) */
-    {"land",		  1,   -1,         0,   {OPERAND_NONE}},
-	/* Logical and:	push (stknext && stktop) */
-    {"bitor",		  1,   -1,         0,   {OPERAND_NONE}},
-	/* Bitwise or:	push (stknext | stktop) */
-    {"bitxor",		  1,   -1,         0,   {OPERAND_NONE}},
-	/* Bitwise xor	push (stknext ^ stktop) */
-    {"bitand",		  1,   -1,         0,   {OPERAND_NONE}},
-	/* Bitwise and:	push (stknext & stktop) */
-    {"eq",		  1,   -1,         0,   {OPERAND_NONE}},
-	/* Equal:	push (stknext == stktop) */
-    {"neq",		  1,   -1,         0,   {OPERAND_NONE}},
-	/* Not equal:	push (stknext != stktop) */
-    {"lt",		  1,   -1,         0,   {OPERAND_NONE}},
-	/* Less:	push (stknext < stktop) */
-    {"gt",		  1,   -1,         0,   {OPERAND_NONE}},
-	/* Greater:	push (stknext || stktop) */
-    {"le",		  1,   -1,         0,   {OPERAND_NONE}},
-	/* Logical or:	push (stknext || stktop) */
-    {"ge",		  1,   -1,         0,   {OPERAND_NONE}},
-	/* Logical or:	push (stknext || stktop) */
-    {"lshift",		  1,   -1,         0,   {OPERAND_NONE}},
-	/* Left shift:	push (stknext << stktop) */
-    {"rshift",		  1,   -1,         0,   {OPERAND_NONE}},
-	/* Right shift:	push (stknext >> stktop) */
-    {"add",		  1,   -1,         0,   {OPERAND_NONE}},
-	/* Add:		push (stknext + stktop) */
-    {"sub",		  1,   -1,         0,   {OPERAND_NONE}},
-	/* Sub:		push (stkext - stktop) */
-    {"mult",		  1,   -1,         0,   {OPERAND_NONE}},
-	/* Multiply:	push (stknext * stktop) */
-    {"div",		  1,   -1,         0,   {OPERAND_NONE}},
-	/* Divide:	push (stknext / stktop) */
-    {"mod",		  1,   -1,         0,   {OPERAND_NONE}},
-	/* Mod:		push (stknext % stktop) */
-    {"uplus",		  1,   0,          0,   {OPERAND_NONE}},
-	/* Unary plus:	push +stktop */
-    {"uminus",		  1,   0,          0,   {OPERAND_NONE}},
-	/* Unary minus:	push -stktop */
-    {"bitnot",		  1,   0,          0,   {OPERAND_NONE}},
-	/* Bitwise not:	push ~stktop */
-    {"not",		  1,   0,          0,   {OPERAND_NONE}},
-	/* Logical not:	push !stktop */
-    {"callBuiltinFunc1",  2,   1,          1,   {OPERAND_UINT1}},
-	/* Call builtin math function with index op1; any args are on stk */
-    {"callFunc1",	  2,   INT_MIN,    1,   {OPERAND_UINT1}},
-	/* Call non-builtin func objv[0]; <objc,objv>=<op1,top op1>  */
-    {"tryCvtToNumeric",	  1,   0,          0,   {OPERAND_NONE}},
-	/* Try converting stktop to first int then double if possible. */
+    { "lor", 1, -1, 0, { OPERAND_NONE } },
+    /* Logical or:	push (stknext || stktop) */
+    { "land", 1, -1, 0, { OPERAND_NONE } },
+    /* Logical and:	push (stknext && stktop) */
+    { "bitor", 1, -1, 0, { OPERAND_NONE } },
+    /* Bitwise or:	push (stknext | stktop) */
+    { "bitxor", 1, -1, 0, { OPERAND_NONE } },
+    /* Bitwise xor	push (stknext ^ stktop) */
+    { "bitand", 1, -1, 0, { OPERAND_NONE } },
+    /* Bitwise and:	push (stknext & stktop) */
+    { "eq", 1, -1, 0, { OPERAND_NONE } },
+    /* Equal:	push (stknext == stktop) */
+    { "neq", 1, -1, 0, { OPERAND_NONE } },
+    /* Not equal:	push (stknext != stktop) */
+    { "lt", 1, -1, 0, { OPERAND_NONE } },
+    /* Less:	push (stknext < stktop) */
+    { "gt", 1, -1, 0, { OPERAND_NONE } },
+    /* Greater:	push (stknext || stktop) */
+    { "le", 1, -1, 0, { OPERAND_NONE } },
+    /* Logical or:	push (stknext || stktop) */
+    { "ge", 1, -1, 0, { OPERAND_NONE } },
+    /* Logical or:	push (stknext || stktop) */
+    { "lshift", 1, -1, 0, { OPERAND_NONE } },
+    /* Left shift:	push (stknext << stktop) */
+    { "rshift", 1, -1, 0, { OPERAND_NONE } },
+    /* Right shift:	push (stknext >> stktop) */
+    { "add", 1, -1, 0, { OPERAND_NONE } },
+    /* Add:		push (stknext + stktop) */
+    { "sub", 1, -1, 0, { OPERAND_NONE } },
+    /* Sub:		push (stkext - stktop) */
+    { "mult", 1, -1, 0, { OPERAND_NONE } },
+    /* Multiply:	push (stknext * stktop) */
+    { "div", 1, -1, 0, { OPERAND_NONE } },
+    /* Divide:	push (stknext / stktop) */
+    { "mod", 1, -1, 0, { OPERAND_NONE } },
+    /* Mod:		push (stknext % stktop) */
+    { "uplus", 1, 0, 0, { OPERAND_NONE } },
+    /* Unary plus:	push +stktop */
+    { "uminus", 1, 0, 0, { OPERAND_NONE } },
+    /* Unary minus:	push -stktop */
+    { "bitnot", 1, 0, 0, { OPERAND_NONE } },
+    /* Bitwise not:	push ~stktop */
+    { "not", 1, 0, 0, { OPERAND_NONE } },
+    /* Logical not:	push !stktop */
+    { "callBuiltinFunc1", 2, 1, 1, { OPERAND_UINT1 } },
+    /* Call builtin math function with index op1; any args are on stk */
+    { "callFunc1", 2, INT_MIN, 1, { OPERAND_UINT1 } },
+    /* Call non-builtin func objv[0]; <objc,objv>=<op1,top op1>  */
+    { "tryCvtToNumeric", 1, 0, 0, { OPERAND_NONE } },
+    /* Try converting stktop to first int then double if possible. */
 
-    {"break",		  1,   0,          0,   {OPERAND_NONE}},
-	/* Abort closest enclosing loop; if none, return TCL_BREAK code. */
-    {"continue",	  1,   0,          0,   {OPERAND_NONE}},
-	/* Skip to next iteration of closest enclosing loop; if none,
+    { "break", 1, 0, 0, { OPERAND_NONE } },
+    /* Abort closest enclosing loop; if none, return TCL_BREAK code. */
+    { "continue", 1, 0, 0, { OPERAND_NONE } },
+    /* Skip to next iteration of closest enclosing loop; if none,
 	 * return TCL_CONTINUE code. */
 
-    {"foreach_start4",	  5,   0,          1,   {OPERAND_UINT4}},
-	/* Initialize execution of a foreach loop. Operand is aux data index
+    { "foreach_start4", 5, 0, 1, { OPERAND_UINT4 } },
+    /* Initialize execution of a foreach loop. Operand is aux data index
 	 * of the ForeachInfo structure for the foreach command. */
-    {"foreach_step4",	  5,   +1,         1,   {OPERAND_UINT4}},
-	/* "Step" or begin next iteration of foreach loop. Push 0 if to
+    { "foreach_step4", 5, +1, 1, { OPERAND_UINT4 } },
+    /* "Step" or begin next iteration of foreach loop. Push 0 if to
 	 *  terminate loop, else push 1. */
 
-    {"beginCatch4",	  5,   0,          1,   {OPERAND_UINT4}},
-	/* Record start of catch with the operand's exception index.
+    { "beginCatch4", 5, 0, 1, { OPERAND_UINT4 } },
+    /* Record start of catch with the operand's exception index.
 	 * Push the current stack depth onto a special catch stack. */
-    {"endCatch",	  1,   0,          0,   {OPERAND_NONE}},
-	/* End of last catch. Pop the bytecode interpreter's catch stack. */
-    {"pushResult",	  1,   +1,         0,   {OPERAND_NONE}},
-	/* Push the interpreter's object result onto the stack. */
-    {"pushReturnCode",	  1,   +1,         0,   {OPERAND_NONE}},
-	/* Push interpreter's return code (e.g. TCL_OK or TCL_ERROR) as
+    { "endCatch", 1, 0, 0, { OPERAND_NONE } },
+    /* End of last catch. Pop the bytecode interpreter's catch stack. */
+    { "pushResult", 1, +1, 0, { OPERAND_NONE } },
+    /* Push the interpreter's object result onto the stack. */
+    { "pushReturnCode", 1, +1, 0, { OPERAND_NONE } },
+    /* Push interpreter's return code (e.g. TCL_OK or TCL_ERROR) as
 	 * a new object onto the stack. */
-    {"streq",		  1,   -1,         0,   {OPERAND_NONE}},
-	/* Str Equal:	push (stknext eq stktop) */
-    {"strneq",		  1,   -1,         0,   {OPERAND_NONE}},
-	/* Str !Equal:	push (stknext neq stktop) */
-    {"strcmp",		  1,   -1,         0,   {OPERAND_NONE}},
-	/* Str Compare:	push (stknext cmp stktop) */
-    {"strlen",		  1,   0,          0,   {OPERAND_NONE}},
-	/* Str Length:	push (strlen stktop) */
-    {"strindex",	  1,   -1,         0,   {OPERAND_NONE}},
-	/* Str Index:	push (strindex stknext stktop) */
-    {"strmatch",	  2,   -1,         1,   {OPERAND_INT1}},
-	/* Str Match:	push (strmatch stknext stktop) opnd == nocase */
-    {"list",		  5,   INT_MIN,    1,   {OPERAND_UINT4}},
-	/* List:	push (stk1 stk2 ... stktop) */
-    {"listindex",	  1,   -1,         0,   {OPERAND_NONE}},
-	/* List Index:	push (listindex stknext stktop) */
-    {"listlength",	  1,   0,          0,   {OPERAND_NONE}},
-	/* List Len:	push (listlength stktop) */
-    {"appendScalar1",	  2,   0,          1,   {OPERAND_UINT1}},
-	/* Append scalar variable at op1<=255 in frame; value is stktop */
-    {"appendScalar4",	  5,   0,          1,   {OPERAND_UINT4}},
-	/* Append scalar variable at op1 > 255 in frame; value is stktop */
-    {"appendArray1",	  2,   -1,         1,   {OPERAND_UINT1}},
-	/* Append array element; array at op1<=255, value is top then elem */
-    {"appendArray4",	  5,   -1,         1,   {OPERAND_UINT4}},
-	/* Append array element; array at op1>=256, value is top then elem */
-    {"appendArrayStk",	  1,   -2,         0,   {OPERAND_NONE}},
-	/* Append array element; value is stktop, then elem, array names */
-    {"appendStk",	  1,   -1,         0,   {OPERAND_NONE}},
-	/* Append general variable; value is stktop, then unparsed name */
-    {"lappendScalar1",	  2,   0,          1,   {OPERAND_UINT1}},
-	/* Lappend scalar variable at op1<=255 in frame; value is stktop */
-    {"lappendScalar4",	  5,   0,          1,   {OPERAND_UINT4}},
-	/* Lappend scalar variable at op1 > 255 in frame; value is stktop */
-    {"lappendArray1",	  2,   -1,         1,   {OPERAND_UINT1}},
-	/* Lappend array element; array at op1<=255, value is top then elem */
-    {"lappendArray4",	  5,   -1,         1,   {OPERAND_UINT4}},
-	/* Lappend array element; array at op1>=256, value is top then elem */
-    {"lappendArrayStk",	  1,   -2,         0,   {OPERAND_NONE}},
-	/* Lappend array element; value is stktop, then elem, array names */
-    {"lappendStk",	  1,   -1,         0,   {OPERAND_NONE}},
-	/* Lappend general variable; value is stktop, then unparsed name */
-    {"lindexMulti",	  5,   INT_MIN,   1,   {OPERAND_UINT4}},
-        /* Lindex with generalized args, operand is number of stacked objs
+    { "streq", 1, -1, 0, { OPERAND_NONE } },
+    /* Str Equal:	push (stknext eq stktop) */
+    { "strneq", 1, -1, 0, { OPERAND_NONE } },
+    /* Str !Equal:	push (stknext neq stktop) */
+    { "strcmp", 1, -1, 0, { OPERAND_NONE } },
+    /* Str Compare:	push (stknext cmp stktop) */
+    { "strlen", 1, 0, 0, { OPERAND_NONE } },
+    /* Str Length:	push (strlen stktop) */
+    { "strindex", 1, -1, 0, { OPERAND_NONE } },
+    /* Str Index:	push (strindex stknext stktop) */
+    { "strmatch", 2, -1, 1, { OPERAND_INT1 } },
+    /* Str Match:	push (strmatch stknext stktop) opnd == nocase */
+    { "list", 5, INT_MIN, 1, { OPERAND_UINT4 } },
+    /* List:	push (stk1 stk2 ... stktop) */
+    { "listindex", 1, -1, 0, { OPERAND_NONE } },
+    /* List Index:	push (listindex stknext stktop) */
+    { "listlength", 1, 0, 0, { OPERAND_NONE } },
+    /* List Len:	push (listlength stktop) */
+    { "appendScalar1", 2, 0, 1, { OPERAND_UINT1 } },
+    /* Append scalar variable at op1<=255 in frame; value is stktop */
+    { "appendScalar4", 5, 0, 1, { OPERAND_UINT4 } },
+    /* Append scalar variable at op1 > 255 in frame; value is stktop */
+    { "appendArray1", 2, -1, 1, { OPERAND_UINT1 } },
+    /* Append array element; array at op1<=255, value is top then elem */
+    { "appendArray4", 5, -1, 1, { OPERAND_UINT4 } },
+    /* Append array element; array at op1>=256, value is top then elem */
+    { "appendArrayStk", 1, -2, 0, { OPERAND_NONE } },
+    /* Append array element; value is stktop, then elem, array names */
+    { "appendStk", 1, -1, 0, { OPERAND_NONE } },
+    /* Append general variable; value is stktop, then unparsed name */
+    { "lappendScalar1", 2, 0, 1, { OPERAND_UINT1 } },
+    /* Lappend scalar variable at op1<=255 in frame; value is stktop */
+    { "lappendScalar4", 5, 0, 1, { OPERAND_UINT4 } },
+    /* Lappend scalar variable at op1 > 255 in frame; value is stktop */
+    { "lappendArray1", 2, -1, 1, { OPERAND_UINT1 } },
+    /* Lappend array element; array at op1<=255, value is top then elem */
+    { "lappendArray4", 5, -1, 1, { OPERAND_UINT4 } },
+    /* Lappend array element; array at op1>=256, value is top then elem */
+    { "lappendArrayStk", 1, -2, 0, { OPERAND_NONE } },
+    /* Lappend array element; value is stktop, then elem, array names */
+    { "lappendStk", 1, -1, 0, { OPERAND_NONE } },
+    /* Lappend general variable; value is stktop, then unparsed name */
+    { "lindexMulti", 5, INT_MIN, 1, { OPERAND_UINT4 } },
+    /* Lindex with generalized args, operand is number of stacked objs
 	 * used: (operand-1) entries from stktop are the indices; then list
 	 * to process. */
-    {"over",		  5,   +1,         1,   {OPERAND_UINT4}},
-        /* Duplicate the arg-th element from top of stack (TOS=0) */
-    {"lsetList",          1,   -2,         0,   {OPERAND_NONE}},
-        /* Four-arg version of 'lset'. stktop is old value; next is
+    { "over", 5, +1, 1, { OPERAND_UINT4 } },
+    /* Duplicate the arg-th element from top of stack (TOS=0) */
+    { "lsetList", 1, -2, 0, { OPERAND_NONE } },
+    /* Four-arg version of 'lset'. stktop is old value; next is
          * new element value, next is the index list; pushes new value */
-    {"lsetFlat",          5,   INT_MIN,   1,   {OPERAND_UINT4}},
-        /* Three- or >=5-arg version of 'lset', operand is number of
+    { "lsetFlat", 5, INT_MIN, 1, { OPERAND_UINT4 } },
+    /* Three- or >=5-arg version of 'lset', operand is number of
 	 * stacked objs: stktop is old value, next is new element value, next
 	 * come (operand-2) indices; pushes the new value.
 	 */
-    {0}
+    { 0 }
 };
 
 /*
  * Prototypes for procedures defined later in this file:
  */
 
-static void		DupByteCodeInternalRep _ANSI_ARGS_((Tcl_Obj *srcPtr,
-			    Tcl_Obj *copyPtr));
-static unsigned char *	EncodeCmdLocMap _ANSI_ARGS_((
-			    CompileEnv *envPtr, ByteCode *codePtr,
-			    unsigned char *startPtr));
-static void		EnterCmdExtentData _ANSI_ARGS_((
-    			    CompileEnv *envPtr, int cmdNumber,
-			    int numSrcBytes, int numCodeBytes));
-static void		EnterCmdStartData _ANSI_ARGS_((
-    			    CompileEnv *envPtr, int cmdNumber,
-			    int srcOffset, int codeOffset));
-static void		FreeByteCodeInternalRep _ANSI_ARGS_((
-    			    Tcl_Obj *objPtr));
-static int		GetCmdLocEncodingSize _ANSI_ARGS_((
-			    CompileEnv *envPtr));
-static void		LogCompilationInfo _ANSI_ARGS_((Tcl_Interp *interp,
-        		    CONST char *script, CONST char *command,
-			    int length));
+static void DupByteCodeInternalRep _ANSI_ARGS_((Tcl_Obj * srcPtr, Tcl_Obj *copyPtr));
+static unsigned char *EncodeCmdLocMap _ANSI_ARGS_((CompileEnv * envPtr, ByteCode *codePtr,
+                                                   unsigned char *startPtr));
+static void EnterCmdExtentData _ANSI_ARGS_((CompileEnv * envPtr, int cmdNumber, int numSrcBytes,
+                                            int numCodeBytes));
+static void EnterCmdStartData _ANSI_ARGS_((CompileEnv * envPtr, int cmdNumber, int srcOffset,
+                                           int codeOffset));
+static void FreeByteCodeInternalRep _ANSI_ARGS_((Tcl_Obj * objPtr));
+static int GetCmdLocEncodingSize _ANSI_ARGS_((CompileEnv * envPtr));
+static void LogCompilationInfo _ANSI_ARGS_((Tcl_Interp * interp, CONST char *script,
+                                            CONST char *command, int length));
 #ifdef TCL_COMPILE_STATS
-static void		RecordByteCodeStats _ANSI_ARGS_((
-			    ByteCode *codePtr));
+static void RecordByteCodeStats _ANSI_ARGS_((ByteCode * codePtr));
 #endif /* TCL_COMPILE_STATS */
-static int		SetByteCodeFromAny _ANSI_ARGS_((Tcl_Interp *interp,
-			    Tcl_Obj *objPtr));
+static int SetByteCodeFromAny _ANSI_ARGS_((Tcl_Interp * interp, Tcl_Obj *objPtr));
 
 /*
  * The structure below defines the bytecode Tcl object type by
@@ -307,11 +298,11 @@ static int		SetByteCodeFromAny _ANSI_ARGS_((Tcl_Interp *interp,
  */
 
 Tcl_ObjType tclByteCodeType = {
-    "bytecode",				/* name */
-    FreeByteCodeInternalRep,		/* freeIntRepProc */
-    DupByteCodeInternalRep,		/* dupIntRepProc */
-    (Tcl_UpdateStringProc *) NULL,	/* updateStringProc */
-    SetByteCodeFromAny			/* setFromAnyProc */
+    "bytecode",                   /* name */
+    FreeByteCodeInternalRep,      /* freeIntRepProc */
+    DupByteCodeInternalRep,       /* dupIntRepProc */
+    (Tcl_UpdateStringProc *)NULL, /* updateStringProc */
+    SetByteCodeFromAny            /* setFromAnyProc */
 };
 
 /*
@@ -340,11 +331,11 @@ Tcl_ObjType tclByteCodeType = {
  *----------------------------------------------------------------------
  */
 
-int
-TclSetByteCodeFromAny(Tcl_Interp * interp, Tcl_Obj * objPtr, CompileHookProc * hookProc, ClientData clientData)
+int TclSetByteCodeFromAny(Tcl_Interp *interp, Tcl_Obj *objPtr, CompileHookProc *hookProc,
+                          ClientData clientData)
 {
-    Interp *iPtr = (Interp *) interp;
-    CompileEnv compEnv;		/* Compilation environment structure
+    Interp *iPtr = (Interp *)interp;
+    CompileEnv compEnv; /* Compilation environment structure
 				 * allocated in frame. */
     LiteralTable *localTablePtr = &(compEnv.localLitTable);
     register AuxData *auxDataPtr;
@@ -355,8 +346,8 @@ TclSetByteCodeFromAny(Tcl_Interp * interp, Tcl_Obj * objPtr, CompileHookProc * h
 
 #ifdef TCL_COMPILE_DEBUG
     if (!traceInitialized) {
-        if (Tcl_LinkVar(interp, "tcl_traceCompile",
-	            (char *) &tclTraceCompile,  TCL_LINK_INT) != TCL_OK) {
+        if (Tcl_LinkVar(interp, "tcl_traceCompile", (char *)&tclTraceCompile, TCL_LINK_INT) !=
+            TCL_OK) {
             panic("SetByteCodeFromAny: unable to create link for tcl_traceCompile variable");
         }
         traceInitialized = 1;
@@ -364,77 +355,76 @@ TclSetByteCodeFromAny(Tcl_Interp * interp, Tcl_Obj * objPtr, CompileHookProc * h
 #endif
 
     if (iPtr->evalFlags & TCL_BRACKET_TERM) {
-	nested = 1;
+        nested = 1;
     } else {
-	nested = 0;
+        nested = 0;
     }
     string = Tcl_GetStringFromObj(objPtr, &length);
     TclInitCompileEnv(interp, &compEnv, string, length);
     result = TclCompileScript(interp, string, length, nested, &compEnv);
 
     if (result == TCL_OK) {
-	/*
+        /*
 	 * Successful compilation. Add a "done" instruction at the end.
 	 */
 
-	compEnv.numSrcBytes = iPtr->termOffset;
-	TclEmitOpcode(INST_DONE, &compEnv);
+        compEnv.numSrcBytes = iPtr->termOffset;
+        TclEmitOpcode(INST_DONE, &compEnv);
 
-	/*
+        /*
 	 * Invoke the compilation hook procedure if one exists.
 	 */
 
-	if (hookProc) {
-	    result = (*hookProc)(interp, &compEnv, clientData);
-	}
+        if (hookProc) {
+            result = (*hookProc)(interp, &compEnv, clientData);
+        }
 
-	/*
+        /*
 	 * Change the object into a ByteCode object. Ownership of the literal
 	 * objects and aux data items is given to the ByteCode object.
 	 */
 
 #ifdef TCL_COMPILE_DEBUG
-	TclVerifyLocalLiteralTable(&compEnv);
+        TclVerifyLocalLiteralTable(&compEnv);
 #endif /*TCL_COMPILE_DEBUG*/
 
-	TclInitByteCodeObj(objPtr, &compEnv);
+        TclInitByteCodeObj(objPtr, &compEnv);
 #ifdef TCL_COMPILE_DEBUG
-	if (tclTraceCompile >= 2) {
-	    TclPrintByteCodeObj(interp, objPtr);
-	}
+        if (tclTraceCompile >= 2) {
+            TclPrintByteCodeObj(interp, objPtr);
+        }
 #endif /* TCL_COMPILE_DEBUG */
     }
 
     if (result != TCL_OK) {
-	/*
+        /*
 	 * Compilation errors.
 	 */
 
-	entryPtr = compEnv.literalArrayPtr;
-	for (i = 0;  i < compEnv.literalArrayNext;  i++) {
-	    TclReleaseLiteral(interp, entryPtr->objPtr);
-	    entryPtr++;
-	}
+        entryPtr = compEnv.literalArrayPtr;
+        for (i = 0; i < compEnv.literalArrayNext; i++) {
+            TclReleaseLiteral(interp, entryPtr->objPtr);
+            entryPtr++;
+        }
 #ifdef TCL_COMPILE_DEBUG
-	TclVerifyGlobalLiteralTable(iPtr);
+        TclVerifyGlobalLiteralTable(iPtr);
 #endif /*TCL_COMPILE_DEBUG*/
 
-	auxDataPtr = compEnv.auxDataArrayPtr;
-	for (i = 0;  i < compEnv.auxDataArrayNext;  i++) {
-	    if (auxDataPtr->type->freeProc != NULL) {
-		auxDataPtr->type->freeProc(auxDataPtr->clientData);
-	    }
-	    auxDataPtr++;
-	}
+        auxDataPtr = compEnv.auxDataArrayPtr;
+        for (i = 0; i < compEnv.auxDataArrayNext; i++) {
+            if (auxDataPtr->type->freeProc != NULL) {
+                auxDataPtr->type->freeProc(auxDataPtr->clientData);
+            }
+            auxDataPtr++;
+        }
     }
-
 
     /*
      * Free storage allocated during compilation.
      */
 
     if (localTablePtr->buckets != localTablePtr->staticBuckets) {
-	ckfree((char *) localTablePtr->buckets);
+        ckfree((char *)localTablePtr->buckets);
     }
     TclFreeCompileEnv(&compEnv);
     return result;
@@ -463,11 +453,9 @@ TclSetByteCodeFromAny(Tcl_Interp * interp, Tcl_Obj * objPtr, CompileHookProc * h
  *----------------------------------------------------------------------
  */
 
-static int
-SetByteCodeFromAny(Tcl_Interp * interp, Tcl_Obj * objPtr)
+static int SetByteCodeFromAny(Tcl_Interp *interp, Tcl_Obj *objPtr)
 {
-    return TclSetByteCodeFromAny(interp, objPtr,
-	    (CompileHookProc *) NULL, (ClientData) NULL);
+    return TclSetByteCodeFromAny(interp, objPtr, (CompileHookProc *)NULL, (ClientData)NULL);
 }
 
 /*
@@ -489,8 +477,7 @@ SetByteCodeFromAny(Tcl_Interp * interp, Tcl_Obj * objPtr)
  *----------------------------------------------------------------------
  */
 
-static void
-DupByteCodeInternalRep(Tcl_Obj * srcPtr, Tcl_Obj * copyPtr)
+static void DupByteCodeInternalRep(Tcl_Obj *srcPtr, Tcl_Obj *copyPtr)
 {
     return;
 }
@@ -516,15 +503,13 @@ DupByteCodeInternalRep(Tcl_Obj * srcPtr, Tcl_Obj * copyPtr)
  *----------------------------------------------------------------------
  */
 
-static void
-FreeByteCodeInternalRep(register Tcl_Obj * objPtr)
+static void FreeByteCodeInternalRep(register Tcl_Obj *objPtr)
 {
-    register ByteCode *codePtr =
-	    (ByteCode *) objPtr->internalRep.otherValuePtr;
+    register ByteCode *codePtr = (ByteCode *)objPtr->internalRep.otherValuePtr;
 
     codePtr->refCount--;
     if (codePtr->refCount <= 0) {
-	TclCleanupByteCode(codePtr);
+        TclCleanupByteCode(codePtr);
     }
     objPtr->typePtr = NULL;
     objPtr->internalRep.otherValuePtr = NULL;
@@ -550,10 +535,9 @@ FreeByteCodeInternalRep(register Tcl_Obj * objPtr)
  *----------------------------------------------------------------------
  */
 
-void
-TclCleanupByteCode(register ByteCode * codePtr)
+void TclCleanupByteCode(register ByteCode *codePtr)
 {
-    Tcl_Interp *interp = (Tcl_Interp *) *codePtr->interpHandle;
+    Tcl_Interp *interp = (Tcl_Interp *)*codePtr->interpHandle;
     int numLitObjects = codePtr->numLitObjects;
     int numAuxDataItems = codePtr->numAuxDataItems;
     register Tcl_Obj **objArrayPtr;
@@ -562,38 +546,34 @@ TclCleanupByteCode(register ByteCode * codePtr)
 #ifdef TCL_COMPILE_STATS
 
     if (interp != NULL) {
-	ByteCodeStats *statsPtr;
-	Tcl_Time destroyTime;
-	int lifetimeSec, lifetimeMicroSec, log2;
+        ByteCodeStats *statsPtr;
+        Tcl_Time destroyTime;
+        int lifetimeSec, lifetimeMicroSec, log2;
 
-	statsPtr = &((Interp *) interp)->stats;
+        statsPtr = &((Interp *)interp)->stats;
 
-	statsPtr->numByteCodesFreed++;
-	statsPtr->currentSrcBytes -= (double) codePtr->numSrcBytes;
-	statsPtr->currentByteCodeBytes -= (double) codePtr->structureSize;
+        statsPtr->numByteCodesFreed++;
+        statsPtr->currentSrcBytes -= (double)codePtr->numSrcBytes;
+        statsPtr->currentByteCodeBytes -= (double)codePtr->structureSize;
 
-	statsPtr->currentInstBytes   -= (double) codePtr->numCodeBytes;
-	statsPtr->currentLitBytes    -=
-		(double) (codePtr->numLitObjects * sizeof(Tcl_Obj *));
-	statsPtr->currentExceptBytes -=
-		(double) (codePtr->numExceptRanges * sizeof(ExceptionRange));
-	statsPtr->currentAuxBytes    -=
-		(double) (codePtr->numAuxDataItems * sizeof(AuxData));
-	statsPtr->currentCmdMapBytes -= (double) codePtr->numCmdLocBytes;
+        statsPtr->currentInstBytes -= (double)codePtr->numCodeBytes;
+        statsPtr->currentLitBytes -= (double)(codePtr->numLitObjects * sizeof(Tcl_Obj *));
+        statsPtr->currentExceptBytes -= (double)(codePtr->numExceptRanges * sizeof(ExceptionRange));
+        statsPtr->currentAuxBytes -= (double)(codePtr->numAuxDataItems * sizeof(AuxData));
+        statsPtr->currentCmdMapBytes -= (double)codePtr->numCmdLocBytes;
 
-	Tcl_GetTime(&destroyTime);
-	lifetimeSec = destroyTime.sec - codePtr->createTime.sec;
-	if (lifetimeSec > 2000) {	/* avoid overflow */
-	    lifetimeSec = 2000;
-	}
-	lifetimeMicroSec =
-	    1000000*lifetimeSec + (destroyTime.usec - codePtr->createTime.usec);
+        Tcl_GetTime(&destroyTime);
+        lifetimeSec = destroyTime.sec - codePtr->createTime.sec;
+        if (lifetimeSec > 2000) { /* avoid overflow */
+            lifetimeSec = 2000;
+        }
+        lifetimeMicroSec = 1000000 * lifetimeSec + (destroyTime.usec - codePtr->createTime.usec);
 
-	log2 = TclLog2(lifetimeMicroSec);
-	if (log2 > 31) {
-	    log2 = 31;
-	}
-	statsPtr->lifetimeCount[log2]++;
+        log2 = TclLog2(lifetimeMicroSec);
+        if (log2 > 31) {
+            log2 = 31;
+        }
+        statsPtr->lifetimeCount[log2]++;
     }
 #endif /* TCL_COMPILE_STATS */
 
@@ -611,48 +591,48 @@ TclCleanupByteCode(register ByteCode * codePtr)
      */
 
     if (codePtr->flags & TCL_BYTECODE_PRECOMPILED) {
-	register Tcl_Obj *objPtr;
+        register Tcl_Obj *objPtr;
 
-	objArrayPtr = codePtr->objArrayPtr;
-	for (i = 0;  i < numLitObjects;  i++) {
-	    objPtr = *objArrayPtr;
-	    if (objPtr) {
-		Tcl_DecrRefCount(objPtr);
-	    }
-	    objArrayPtr++;
-	}
-	codePtr->numLitObjects = 0;
+        objArrayPtr = codePtr->objArrayPtr;
+        for (i = 0; i < numLitObjects; i++) {
+            objPtr = *objArrayPtr;
+            if (objPtr) {
+                Tcl_DecrRefCount(objPtr);
+            }
+            objArrayPtr++;
+        }
+        codePtr->numLitObjects = 0;
     } else if (interp != NULL) {
-	/*
+        /*
 	 * If the interp has already been freed, then Tcl will have already
 	 * forcefully released all the literals used by ByteCodes compiled
 	 * with respect to that interp.
 	 */
 
-	objArrayPtr = codePtr->objArrayPtr;
-	for (i = 0;  i < numLitObjects;  i++) {
-	    /*
+        objArrayPtr = codePtr->objArrayPtr;
+        for (i = 0; i < numLitObjects; i++) {
+            /*
 	     * TclReleaseLiteral sets a ByteCode's object array entry NULL to
 	     * indicate that it has already freed the literal.
 	     */
 
-	    if (*objArrayPtr != NULL) {
-		TclReleaseLiteral(interp, *objArrayPtr);
-	    }
-	    objArrayPtr++;
-	}
+            if (*objArrayPtr != NULL) {
+                TclReleaseLiteral(interp, *objArrayPtr);
+            }
+            objArrayPtr++;
+        }
     }
 
     auxDataPtr = codePtr->auxDataArrayPtr;
-    for (i = 0;  i < numAuxDataItems;  i++) {
-	if (auxDataPtr->type->freeProc != NULL) {
-	    (*auxDataPtr->type->freeProc)(auxDataPtr->clientData);
-	}
-	auxDataPtr++;
+    for (i = 0; i < numAuxDataItems; i++) {
+        if (auxDataPtr->type->freeProc != NULL) {
+            (*auxDataPtr->type->freeProc)(auxDataPtr->clientData);
+        }
+        auxDataPtr++;
     }
 
     TclHandleRelease(codePtr->interpHandle);
-    ckfree((char *) codePtr);
+    ckfree((char *)codePtr);
 }
 
 /*
@@ -672,10 +652,9 @@ TclCleanupByteCode(register ByteCode * codePtr)
  *----------------------------------------------------------------------
  */
 
-void
-TclInitCompileEnv(Tcl_Interp * interp, register CompileEnv * envPtr, char * string, int numBytes)
+void TclInitCompileEnv(Tcl_Interp *interp, register CompileEnv *envPtr, char *string, int numBytes)
 {
-    Interp *iPtr = (Interp *) interp;
+    Interp *iPtr = (Interp *)interp;
 
     envPtr->iPtr = iPtr;
     envPtr->source = string;
@@ -735,23 +714,22 @@ TclInitCompileEnv(Tcl_Interp * interp, register CompileEnv * envPtr, char * stri
  *----------------------------------------------------------------------
  */
 
-void
-TclFreeCompileEnv(register CompileEnv * envPtr)
+void TclFreeCompileEnv(register CompileEnv *envPtr)
 {
     if (envPtr->mallocedCodeArray) {
-	ckfree((char *) envPtr->codeStart);
+        ckfree((char *)envPtr->codeStart);
     }
     if (envPtr->mallocedLiteralArray) {
-	ckfree((char *) envPtr->literalArrayPtr);
+        ckfree((char *)envPtr->literalArrayPtr);
     }
     if (envPtr->mallocedExceptArray) {
-	ckfree((char *) envPtr->exceptArrayPtr);
+        ckfree((char *)envPtr->exceptArrayPtr);
     }
     if (envPtr->mallocedCmdMap) {
-	ckfree((char *) envPtr->cmdMapPtr);
+        ckfree((char *)envPtr->cmdMapPtr);
     }
     if (envPtr->mallocedAuxDataArray) {
-	ckfree((char *) envPtr->auxDataArrayPtr);
+        ckfree((char *)envPtr->auxDataArrayPtr);
     }
 }
 
@@ -777,16 +755,16 @@ TclFreeCompileEnv(register CompileEnv * envPtr)
  *----------------------------------------------------------------------
  */
 
-int
-TclCompileScript(Tcl_Interp * interp, CONST char * script, int numBytes, int nested, CompileEnv * envPtr)
+int TclCompileScript(Tcl_Interp *interp, CONST char *script, int numBytes, int nested,
+                     CompileEnv *envPtr)
 {
-    Interp *iPtr = (Interp *) interp;
+    Interp *iPtr = (Interp *)interp;
     Tcl_Parse parse;
     int lastTopLevelCmdIndex = -1;
-    				/* Index of most recent toplevel command in
+    /* Index of most recent toplevel command in
  				 * the command location table. Initialized
 				 * to avoid compiler warning. */
-    int startCodeOffset = -1;	/* Offset of first byte of current command's
+    int startCodeOffset = -1; /* Offset of first byte of current command's
                                  * code. Init. to avoid compiler warning. */
     unsigned char *entryCodeNext = envPtr->codeNext;
     CONST char *p, *next;
@@ -800,7 +778,7 @@ TclCompileScript(Tcl_Interp * interp, CONST char * script, int numBytes, int nes
     Tcl_DStringInit(&ds);
 
     if (numBytes < 0) {
-	numBytes = strlen(script);
+        numBytes = strlen(script);
     }
     Tcl_ResetResult(interp);
     isFirstCmd = 1;
@@ -814,13 +792,13 @@ TclCompileScript(Tcl_Interp * interp, CONST char * script, int numBytes, int nes
     bytesLeft = numBytes;
     gotParse = 0;
     do {
-	if (Tcl_ParseCommand(interp, p, bytesLeft, nested, &parse) != TCL_OK) {
-	    code = TCL_ERROR;
-	    goto error;
-	}
-	gotParse = 1;
-	if (nested) {
-	    /*
+        if (Tcl_ParseCommand(interp, p, bytesLeft, nested, &parse) != TCL_OK) {
+            code = TCL_ERROR;
+            goto error;
+        }
+        gotParse = 1;
+        if (nested) {
+            /*
 	     * This is an unusual situation where the caller has passed us
 	     * a non-zero value for "nested".  How unusual?  Well, this
 	     * procedure, TclCompileScript, is internal to Tcl, so all
@@ -848,8 +826,8 @@ TclCompileScript(Tcl_Interp * interp, CONST char * script, int numBytes, int nes
 	     * callers eventually come along and expect it to work...
 	     */
 
-	    if (parse.term == (script + numBytes)) {
-		/*
+            if (parse.term == (script + numBytes)) {
+                /*
 		 * The (nested != 0) case is meant to indicate that the
 		 * caller found an open bracket ([) and asked us to
 		 * parse and compile Tcl commands up to the matching
@@ -857,88 +835,83 @@ TclCompileScript(Tcl_Interp * interp, CONST char * script, int numBytes, int nes
 		 * the case where the close bracket is missing.
 		 */
 
-		Tcl_SetObjResult(interp,
-			Tcl_NewStringObj("missing close-bracket", -1));
-		code = TCL_ERROR;
-		goto error;
-	    }
-	}
-	if (parse.numWords > 0) {
-	    /*
+                Tcl_SetObjResult(interp, Tcl_NewStringObj("missing close-bracket", -1));
+                code = TCL_ERROR;
+                goto error;
+            }
+        }
+        if (parse.numWords > 0) {
+            /*
 	     * If not the first command, pop the previous command's result
 	     * and, if we're compiling a top level command, update the last
 	     * command's code size to account for the pop instruction.
 	     */
 
-	    if (!isFirstCmd) {
-		TclEmitOpcode(INST_POP, envPtr);
-		if (!nested) {
-		    envPtr->cmdMapPtr[lastTopLevelCmdIndex].numCodeBytes =
-			   (envPtr->codeNext - envPtr->codeStart)
-			   - startCodeOffset;
-		}
-	    }
+            if (!isFirstCmd) {
+                TclEmitOpcode(INST_POP, envPtr);
+                if (!nested) {
+                    envPtr->cmdMapPtr[lastTopLevelCmdIndex].numCodeBytes =
+                        (envPtr->codeNext - envPtr->codeStart) - startCodeOffset;
+                }
+            }
 
-	    /*
+            /*
 	     * Determine the actual length of the command.
 	     */
 
-	    commandLength = parse.commandSize;
-	    if (parse.term == parse.commandStart + commandLength - 1) {
-		/*
+            commandLength = parse.commandSize;
+            if (parse.term == parse.commandStart + commandLength - 1) {
+                /*
 		 * The command terminator character (such as ; or ]) is
 		 * the last character in the parsed command.  Reduce the
 		 * length by one so that the trace message doesn't include
 		 * the terminator character.
 		 */
 
-		commandLength -= 1;
-	    }
+                commandLength -= 1;
+            }
 
 #ifdef TCL_COMPILE_DEBUG
-	    /*
+            /*
              * If tracing, print a line for each top level command compiled.
              */
 
-	    if ((tclTraceCompile >= 1)
-		    && !nested && (envPtr->procPtr == NULL)) {
-		fprintf(stdout, "  Compiling: ");
-		TclPrintSource(stdout, parse.commandStart,
-			TclMin(commandLength, 55));
-		fprintf(stdout, "\n");
-	    }
+            if ((tclTraceCompile >= 1) && !nested && (envPtr->procPtr == NULL)) {
+                fprintf(stdout, "  Compiling: ");
+                TclPrintSource(stdout, parse.commandStart, TclMin(commandLength, 55));
+                fprintf(stdout, "\n");
+            }
 #endif
-	    /*
+            /*
 	     * Each iteration of the following loop compiles one word
 	     * from the command.
 	     */
 
-	    envPtr->numCommands++;
-	    currCmdIndex = (envPtr->numCommands - 1);
-	    if (!nested) {
-		lastTopLevelCmdIndex = currCmdIndex;
-	    }
-	    startCodeOffset = (envPtr->codeNext - envPtr->codeStart);
-	    EnterCmdStartData(envPtr, currCmdIndex,
-	            (parse.commandStart - envPtr->source), startCodeOffset);
+            envPtr->numCommands++;
+            currCmdIndex = (envPtr->numCommands - 1);
+            if (!nested) {
+                lastTopLevelCmdIndex = currCmdIndex;
+            }
+            startCodeOffset = (envPtr->codeNext - envPtr->codeStart);
+            EnterCmdStartData(envPtr, currCmdIndex, (parse.commandStart - envPtr->source),
+                              startCodeOffset);
 
-	    for (wordIdx = 0, tokenPtr = parse.tokenPtr;
-		    wordIdx < parse.numWords;
-		    wordIdx++, tokenPtr += (tokenPtr->numComponents + 1)) {
-		if (tokenPtr->type == TCL_TOKEN_SIMPLE_WORD) {
-		    /*
+            for (wordIdx = 0, tokenPtr = parse.tokenPtr; wordIdx < parse.numWords;
+                 wordIdx++, tokenPtr += (tokenPtr->numComponents + 1)) {
+                if (tokenPtr->type == TCL_TOKEN_SIMPLE_WORD) {
+                    /*
 		     * If this is the first word and the command has a
 		     * compile procedure, let it compile the command.
 		     */
 
-		    if (wordIdx == 0) {
-			if (envPtr->procPtr != NULL) {
-			    cmdNsPtr = envPtr->procPtr->cmdPtr->nsPtr;
-			} else {
-			    cmdNsPtr = NULL; /* use current NS */
-			}
+                    if (wordIdx == 0) {
+                        if (envPtr->procPtr != NULL) {
+                            cmdNsPtr = envPtr->procPtr->cmdPtr->nsPtr;
+                        } else {
+                            cmdNsPtr = NULL; /* use current NS */
+                        }
 
-			/*
+                        /*
 			 * We copy the string before trying to find the command
 			 * by name.  We used to modify the string in place, but
 			 * this is not safe because the name resolution
@@ -946,117 +919,111 @@ TclCompileScript(Tcl_Interp * interp, CONST char * script, int numBytes, int nes
 			 * unmodified string.
 			 */
 
-			Tcl_DStringSetLength(&ds, 0);
-			Tcl_DStringAppend(&ds, tokenPtr[1].start,
-				tokenPtr[1].size);
+                        Tcl_DStringSetLength(&ds, 0);
+                        Tcl_DStringAppend(&ds, tokenPtr[1].start, tokenPtr[1].size);
 
-			cmdPtr = (Command *) Tcl_FindCommand(interp,
-				Tcl_DStringValue(&ds),
-			        (Tcl_Namespace *) cmdNsPtr, /*flags*/ 0);
+                        cmdPtr = (Command *)Tcl_FindCommand(interp, Tcl_DStringValue(&ds),
+                                                            (Tcl_Namespace *)cmdNsPtr, /*flags*/ 0);
 
-			if ((cmdPtr != NULL)
-			        && (cmdPtr->compileProc != NULL)
-			        && !(cmdPtr->flags & CMD_HAS_EXEC_TRACES)
-			        && !(iPtr->flags & DONT_COMPILE_CMDS_INLINE)) {
-			    int savedNumCmds = envPtr->numCommands;
+                        if ((cmdPtr != NULL) && (cmdPtr->compileProc != NULL) &&
+                            !(cmdPtr->flags & CMD_HAS_EXEC_TRACES) &&
+                            !(iPtr->flags & DONT_COMPILE_CMDS_INLINE)) {
+                            int savedNumCmds = envPtr->numCommands;
 
-			    code = (*(cmdPtr->compileProc))(interp, &parse,
-			            envPtr);
-			    if (code == TCL_OK) {
-				goto finishCommand;
-			    } else if (code == TCL_OUT_LINE_COMPILE) {
-				/*
+                            code = (*(cmdPtr->compileProc))(interp, &parse, envPtr);
+                            if (code == TCL_OK) {
+                                goto finishCommand;
+                            } else if (code == TCL_OUT_LINE_COMPILE) {
+                                /*
 				 * Restore numCommands to its correct value, removing
 				 * any commands compiled before TCL_OUT_LINE_COMPILE
 				 * [Bug 705406]
 				 */
-				envPtr->numCommands = savedNumCmds;
-			    } else { /* an error */
-				/*
+                                envPtr->numCommands = savedNumCmds;
+                            } else { /* an error */
+                                /*
 				 * There was a compilation error, the last
 				 * command did not get compiled into (*envPtr).
 				 * Decrement the number of commands
 				 * claimed to be in (*envPtr).
 				 */
-				envPtr->numCommands--;
-				goto log;
-			    }
-			}
+                                envPtr->numCommands--;
+                                goto log;
+                            }
+                        }
 
-			/*
+                        /*
 			 * No compile procedure so push the word. If the
 			 * command was found, push a CmdName object to
 			 * reduce runtime lookups.
 			 */
 
-			objIndex = TclRegisterNewLiteral(envPtr,
-				tokenPtr[1].start, tokenPtr[1].size);
-			if (cmdPtr != NULL) {
-			    TclSetCmdNameObj(interp,
-			           envPtr->literalArrayPtr[objIndex].objPtr,
-				   cmdPtr);
-			}
-		    } else {
-			objIndex = TclRegisterNewLiteral(envPtr,
-				tokenPtr[1].start, tokenPtr[1].size);
-		    }
-		    TclEmitPush(objIndex, envPtr);
-		} else {
-		    /*
+                        objIndex =
+                            TclRegisterNewLiteral(envPtr, tokenPtr[1].start, tokenPtr[1].size);
+                        if (cmdPtr != NULL) {
+                            TclSetCmdNameObj(interp, envPtr->literalArrayPtr[objIndex].objPtr,
+                                             cmdPtr);
+                        }
+                    } else {
+                        objIndex =
+                            TclRegisterNewLiteral(envPtr, tokenPtr[1].start, tokenPtr[1].size);
+                    }
+                    TclEmitPush(objIndex, envPtr);
+                } else {
+                    /*
 		     * The word is not a simple string of characters.
 		     */
 
-		    code = TclCompileTokens(interp, tokenPtr+1,
-			    tokenPtr->numComponents, envPtr);
-		    if (code != TCL_OK) {
-			goto log;
-		    }
-		}
-	    }
+                    code = TclCompileTokens(interp, tokenPtr + 1, tokenPtr->numComponents, envPtr);
+                    if (code != TCL_OK) {
+                        goto log;
+                    }
+                }
+            }
 
-	    /*
+            /*
 	     * Emit an invoke instruction for the command. We skip this
 	     * if a compile procedure was found for the command.
 	     */
 
-	    if (wordIdx > 0) {
-		if (wordIdx <= 255) {
-		    TclEmitInstInt1(INST_INVOKE_STK1, wordIdx, envPtr);
-		} else {
-		    TclEmitInstInt4(INST_INVOKE_STK4, wordIdx, envPtr);
-		}
-	    }
+            if (wordIdx > 0) {
+                if (wordIdx <= 255) {
+                    TclEmitInstInt1(INST_INVOKE_STK1, wordIdx, envPtr);
+                } else {
+                    TclEmitInstInt4(INST_INVOKE_STK4, wordIdx, envPtr);
+                }
+            }
 
-	    /*
+            /*
 	     * Update the compilation environment structure and record the
 	     * offsets of the source and code for the command.
 	     */
 
-	    finishCommand:
-	    EnterCmdExtentData(envPtr, currCmdIndex, commandLength,
-		    (envPtr->codeNext-envPtr->codeStart) - startCodeOffset);
-	    isFirstCmd = 0;
-	} /* end if parse.numWords > 0 */
+        finishCommand:
+            EnterCmdExtentData(envPtr, currCmdIndex, commandLength,
+                               (envPtr->codeNext - envPtr->codeStart) - startCodeOffset);
+            isFirstCmd = 0;
+        } /* end if parse.numWords > 0 */
 
-	/*
+        /*
 	 * Advance to the next command in the script.
 	 */
 
-	next = parse.commandStart + parse.commandSize;
-	bytesLeft -= (next - p);
-	p = next;
-	Tcl_FreeParse(&parse);
-	gotParse = 0;
-	if (nested && (*parse.term == ']')) {
-	    /*
+        next = parse.commandStart + parse.commandSize;
+        bytesLeft -= (next - p);
+        p = next;
+        Tcl_FreeParse(&parse);
+        gotParse = 0;
+        if (nested && (*parse.term == ']')) {
+            /*
 	     * We get here in the special case where TCL_BRACKET_TERM was
 	     * set in the interpreter and the latest parsed command was
 	     * terminated by the matching close-bracket we were looking for.
 	     * Stop compilation.
 	     */
 
-	    break;
-	}
+            break;
+        }
     } while (bytesLeft > 0);
 
     /*
@@ -1065,25 +1032,24 @@ TclCompileScript(Tcl_Interp * interp, CONST char * script, int numBytes, int nes
      */
 
     if (envPtr->codeNext == entryCodeNext) {
-	TclEmitPush(TclRegisterLiteral(envPtr, "", 0, /*onHeap*/ 0),
-	        envPtr);
+        TclEmitPush(TclRegisterLiteral(envPtr, "", 0, /*onHeap*/ 0), envPtr);
     }
 
     if (nested) {
-	/*
+        /*
 	 * When (nested != 0) back up 1 character to have
 	 * iPtr->termOffset indicate the offset to the matching
 	 * close-bracket.
 	 */
 
-	iPtr->termOffset = (p - 1) - script;
+        iPtr->termOffset = (p - 1) - script;
     } else {
-	iPtr->termOffset = (p - script);
+        iPtr->termOffset = (p - script);
     }
     Tcl_DStringFree(&ds);
     return TCL_OK;
 
-    error:
+error:
     /*
      * Generate various pieces of error information, such as the line
      * number where the error occurred and information to add to the
@@ -1093,20 +1059,20 @@ TclCompileScript(Tcl_Interp * interp, CONST char * script, int numBytes, int nes
 
     commandLength = parse.commandSize;
     if (parse.term == parse.commandStart + commandLength - 1) {
-	/*
+        /*
 	 * The terminator character (such as ; or ]) of the command where
 	 * the error occurred is the last character in the parsed command.
 	 * Reduce the length by one so that the error message doesn't
 	 * include the terminator character.
 	 */
 
-	commandLength -= 1;
+        commandLength -= 1;
     }
 
-    log:
+log:
     LogCompilationInfo(interp, script, parse.commandStart, commandLength);
     if (gotParse) {
-	Tcl_FreeParse(&parse);
+        Tcl_FreeParse(&parse);
     }
     iPtr->termOffset = (p - script);
     Tcl_DStringFree(&ds);
@@ -1134,10 +1100,9 @@ TclCompileScript(Tcl_Interp * interp, CONST char * script, int numBytes, int nes
  *----------------------------------------------------------------------
  */
 
-int
-TclCompileTokens(Tcl_Interp * interp, Tcl_Token * tokenPtr, int count, CompileEnv * envPtr)
+int TclCompileTokens(Tcl_Interp *interp, Tcl_Token *tokenPtr, int count, CompileEnv *envPtr)
 {
-    Tcl_DString textBuffer;	/* Holds concatenated chars from adjacent
+    Tcl_DString textBuffer; /* Holds concatenated chars from adjacent
 				 * TCL_TOKEN_TEXT, TCL_TOKEN_BS tokens. */
     char buffer[TCL_UTF_MAX];
     CONST char *name, *p;
@@ -1147,60 +1112,56 @@ TclCompileTokens(Tcl_Interp * interp, Tcl_Token * tokenPtr, int count, CompileEn
 
     Tcl_DStringInit(&textBuffer);
     numObjsToConcat = 0;
-    for ( ;  count > 0;  count--, tokenPtr++) {
-	switch (tokenPtr->type) {
-	    case TCL_TOKEN_TEXT:
-		Tcl_DStringAppend(&textBuffer, tokenPtr->start,
-			tokenPtr->size);
-		break;
+    for (; count > 0; count--, tokenPtr++) {
+        switch (tokenPtr->type) {
+        case TCL_TOKEN_TEXT:
+            Tcl_DStringAppend(&textBuffer, tokenPtr->start, tokenPtr->size);
+            break;
 
-	    case TCL_TOKEN_BS:
-		length = Tcl_UtfBackslash(tokenPtr->start, (int *) NULL,
-			buffer);
-		Tcl_DStringAppend(&textBuffer, buffer, length);
-		break;
+        case TCL_TOKEN_BS:
+            length = Tcl_UtfBackslash(tokenPtr->start, (int *)NULL, buffer);
+            Tcl_DStringAppend(&textBuffer, buffer, length);
+            break;
 
-	    case TCL_TOKEN_COMMAND:
-		/*
+        case TCL_TOKEN_COMMAND:
+            /*
 		 * Push any accumulated chars appearing before the command.
 		 */
 
-		if (Tcl_DStringLength(&textBuffer) > 0) {
-		    int literal;
+            if (Tcl_DStringLength(&textBuffer) > 0) {
+                int literal;
 
-		    literal = TclRegisterLiteral(envPtr,
-			    Tcl_DStringValue(&textBuffer),
-			    Tcl_DStringLength(&textBuffer), /*onHeap*/ 0);
-		    TclEmitPush(literal, envPtr);
-		    numObjsToConcat++;
-		    Tcl_DStringFree(&textBuffer);
-		}
+                literal = TclRegisterLiteral(envPtr, Tcl_DStringValue(&textBuffer),
+                                             Tcl_DStringLength(&textBuffer), /*onHeap*/ 0);
+                TclEmitPush(literal, envPtr);
+                numObjsToConcat++;
+                Tcl_DStringFree(&textBuffer);
+            }
 
-		code = TclCompileScript(interp, tokenPtr->start+1,
-			tokenPtr->size-2, /*nested*/ 0,	envPtr);
-		if (code != TCL_OK) {
-		    goto error;
-		}
-		numObjsToConcat++;
-		break;
+            code = TclCompileScript(interp, tokenPtr->start + 1, tokenPtr->size - 2, /*nested*/ 0,
+                                    envPtr);
+            if (code != TCL_OK) {
+                goto error;
+            }
+            numObjsToConcat++;
+            break;
 
-	    case TCL_TOKEN_VARIABLE:
-		/*
+        case TCL_TOKEN_VARIABLE:
+            /*
 		 * Push any accumulated chars appearing before the $<var>.
 		 */
 
-		if (Tcl_DStringLength(&textBuffer) > 0) {
-		    int literal;
+            if (Tcl_DStringLength(&textBuffer) > 0) {
+                int literal;
 
-		    literal = TclRegisterLiteral(envPtr,
-			    Tcl_DStringValue(&textBuffer),
-			    Tcl_DStringLength(&textBuffer), /*onHeap*/ 0);
-		    TclEmitPush(literal, envPtr);
-		    numObjsToConcat++;
-		    Tcl_DStringFree(&textBuffer);
-		}
+                literal = TclRegisterLiteral(envPtr, Tcl_DStringValue(&textBuffer),
+                                             Tcl_DStringLength(&textBuffer), /*onHeap*/ 0);
+                TclEmitPush(literal, envPtr);
+                numObjsToConcat++;
+                Tcl_DStringFree(&textBuffer);
+            }
 
-		/*
+            /*
 		 * Determine how the variable name should be handled: if it contains
 		 * any namespace qualifiers it is not a local variable (localVarName=-1);
 		 * if it looks like an array element and the token has a single component,
@@ -1208,83 +1169,74 @@ TclCompileTokens(Tcl_Interp * interp, Tcl_Token * tokenPtr, int count, CompileEn
 		 * the local variable can safely be created (localVarName=1).
 		 */
 
-		name = tokenPtr[1].start;
-		nameBytes = tokenPtr[1].size;
-		localVarName = -1;
-		if (envPtr->procPtr != NULL) {
-		    localVarName = 1;
-		    for (i = 0, p = name;  i < nameBytes;  i++, p++) {
-			if ((*p == ':') && (i < (nameBytes-1))
-			        && (*(p+1) == ':')) {
-			    localVarName = -1;
-			    break;
-			} else if ((*p == '(')
-			        && (tokenPtr->numComponents == 1)
-				&& (*(name + nameBytes - 1) == ')')) {
-			    localVarName = 0;
-			    break;
-			}
-		    }
-		}
+            name = tokenPtr[1].start;
+            nameBytes = tokenPtr[1].size;
+            localVarName = -1;
+            if (envPtr->procPtr != NULL) {
+                localVarName = 1;
+                for (i = 0, p = name; i < nameBytes; i++, p++) {
+                    if ((*p == ':') && (i < (nameBytes - 1)) && (*(p + 1) == ':')) {
+                        localVarName = -1;
+                        break;
+                    } else if ((*p == '(') && (tokenPtr->numComponents == 1) &&
+                               (*(name + nameBytes - 1) == ')')) {
+                        localVarName = 0;
+                        break;
+                    }
+                }
+            }
 
-		/*
+            /*
 		 * Either push the variable's name, or find its index in
 		 * the array of local variables in a procedure frame.
 		 */
 
-		localVar = -1;
-		if (localVarName != -1) {
-		    localVar = TclFindCompiledLocal(name, nameBytes,
-			        localVarName, /*flags*/ 0, envPtr->procPtr);
-		}
-		if (localVar < 0) {
-		    TclEmitPush(TclRegisterNewLiteral(envPtr, name, nameBytes),
-			    envPtr);
-		}
+            localVar = -1;
+            if (localVarName != -1) {
+                localVar = TclFindCompiledLocal(name, nameBytes, localVarName, /*flags*/ 0,
+                                                envPtr->procPtr);
+            }
+            if (localVar < 0) {
+                TclEmitPush(TclRegisterNewLiteral(envPtr, name, nameBytes), envPtr);
+            }
 
-		/*
+            /*
 		 * Emit instructions to load the variable.
 		 */
 
-		if (tokenPtr->numComponents == 1) {
-		    if (localVar < 0) {
-			TclEmitOpcode(INST_LOAD_SCALAR_STK, envPtr);
-		    } else if (localVar <= 255) {
-			TclEmitInstInt1(INST_LOAD_SCALAR1, localVar,
-			        envPtr);
-		    } else {
-			TclEmitInstInt4(INST_LOAD_SCALAR4, localVar,
-				envPtr);
-		    }
-		} else {
-		    code = TclCompileTokens(interp, tokenPtr+2,
-			    tokenPtr->numComponents-1, envPtr);
-		    if (code != TCL_OK) {
-			char errorBuffer[150];
-			sprintf(errorBuffer,
-			        "\n    (parsing index for array \"%.*s\")",
-				((nameBytes > 100)? 100 : nameBytes), name);
-			Tcl_AddObjErrorInfo(interp, errorBuffer, -1);
-			goto error;
-		    }
-		    if (localVar < 0) {
-			TclEmitOpcode(INST_LOAD_ARRAY_STK, envPtr);
-		    } else if (localVar <= 255) {
-			TclEmitInstInt1(INST_LOAD_ARRAY1, localVar,
-			        envPtr);
-		    } else {
-			TclEmitInstInt4(INST_LOAD_ARRAY4, localVar,
-			        envPtr);
-		    }
-		}
-		numObjsToConcat++;
-		count -= tokenPtr->numComponents;
-		tokenPtr += tokenPtr->numComponents;
-		break;
+            if (tokenPtr->numComponents == 1) {
+                if (localVar < 0) {
+                    TclEmitOpcode(INST_LOAD_SCALAR_STK, envPtr);
+                } else if (localVar <= 255) {
+                    TclEmitInstInt1(INST_LOAD_SCALAR1, localVar, envPtr);
+                } else {
+                    TclEmitInstInt4(INST_LOAD_SCALAR4, localVar, envPtr);
+                }
+            } else {
+                code = TclCompileTokens(interp, tokenPtr + 2, tokenPtr->numComponents - 1, envPtr);
+                if (code != TCL_OK) {
+                    char errorBuffer[150];
+                    sprintf(errorBuffer, "\n    (parsing index for array \"%.*s\")",
+                            ((nameBytes > 100) ? 100 : nameBytes), name);
+                    Tcl_AddObjErrorInfo(interp, errorBuffer, -1);
+                    goto error;
+                }
+                if (localVar < 0) {
+                    TclEmitOpcode(INST_LOAD_ARRAY_STK, envPtr);
+                } else if (localVar <= 255) {
+                    TclEmitInstInt1(INST_LOAD_ARRAY1, localVar, envPtr);
+                } else {
+                    TclEmitInstInt4(INST_LOAD_ARRAY4, localVar, envPtr);
+                }
+            }
+            numObjsToConcat++;
+            count -= tokenPtr->numComponents;
+            tokenPtr += tokenPtr->numComponents;
+            break;
 
-	    default:
-		panic("Unexpected token type in TclCompileTokens");
-	}
+        default:
+            panic("Unexpected token type in TclCompileTokens");
+        }
     }
 
     /*
@@ -1292,12 +1244,12 @@ TclCompileTokens(Tcl_Interp * interp, Tcl_Token * tokenPtr, int count, CompileEn
      */
 
     if (Tcl_DStringLength(&textBuffer) > 0) {
-	int literal;
+        int literal;
 
-	literal = TclRegisterLiteral(envPtr, Tcl_DStringValue(&textBuffer),
-	        Tcl_DStringLength(&textBuffer), /*onHeap*/ 0);
-	TclEmitPush(literal, envPtr);
-	numObjsToConcat++;
+        literal = TclRegisterLiteral(envPtr, Tcl_DStringValue(&textBuffer),
+                                     Tcl_DStringLength(&textBuffer), /*onHeap*/ 0);
+        TclEmitPush(literal, envPtr);
+        numObjsToConcat++;
     }
 
     /*
@@ -1305,11 +1257,11 @@ TclCompileTokens(Tcl_Interp * interp, Tcl_Token * tokenPtr, int count, CompileEn
      */
 
     while (numObjsToConcat > 255) {
-	TclEmitInstInt1(INST_CONCAT1, 255, envPtr);
-	numObjsToConcat -= 254;	/* concat pushes 1 obj, the result */
+        TclEmitInstInt1(INST_CONCAT1, 255, envPtr);
+        numObjsToConcat -= 254; /* concat pushes 1 obj, the result */
     }
     if (numObjsToConcat > 1) {
-	TclEmitInstInt1(INST_CONCAT1, numObjsToConcat, envPtr);
+        TclEmitInstInt1(INST_CONCAT1, numObjsToConcat, envPtr);
     }
 
     /*
@@ -1317,13 +1269,12 @@ TclCompileTokens(Tcl_Interp * interp, Tcl_Token * tokenPtr, int count, CompileEn
      */
 
     if (envPtr->codeNext == entryCodeNext) {
-	TclEmitPush(TclRegisterLiteral(envPtr, "", 0, /*onHeap*/ 0),
-	        envPtr);
+        TclEmitPush(TclRegisterLiteral(envPtr, "", 0, /*onHeap*/ 0), envPtr);
     }
     Tcl_DStringFree(&textBuffer);
     return TCL_OK;
 
-    error:
+error:
     Tcl_DStringFree(&textBuffer);
     return code;
 }
@@ -1349,8 +1300,7 @@ TclCompileTokens(Tcl_Interp * interp, Tcl_Token * tokenPtr, int count, CompileEn
  *----------------------------------------------------------------------
  */
 
-int
-TclCompileCmdWord(Tcl_Interp * interp, Tcl_Token * tokenPtr, int count, CompileEnv * envPtr)
+int TclCompileCmdWord(Tcl_Interp *interp, Tcl_Token *tokenPtr, int count, CompileEnv *envPtr)
 {
     int code;
 
@@ -1360,9 +1310,9 @@ TclCompileCmdWord(Tcl_Interp * interp, Tcl_Token * tokenPtr, int count, CompileE
      */
 
     if ((count == 1) && (tokenPtr->type == TCL_TOKEN_TEXT)) {
-	code = TclCompileScript(interp, tokenPtr->start, tokenPtr->size,
-	        /*nested*/ 0, envPtr);
-	return code;
+        code = TclCompileScript(interp, tokenPtr->start, tokenPtr->size,
+                                /*nested*/ 0, envPtr);
+        return code;
     }
 
     /*
@@ -1373,7 +1323,7 @@ TclCompileCmdWord(Tcl_Interp * interp, Tcl_Token * tokenPtr, int count, CompileE
 
     code = TclCompileTokens(interp, tokenPtr, count, envPtr);
     if (code != TCL_OK) {
-	return code;
+        return code;
     }
     TclEmitOpcode(INST_EVAL_STK, envPtr);
     return TCL_OK;
@@ -1400,8 +1350,7 @@ TclCompileCmdWord(Tcl_Interp * interp, Tcl_Token * tokenPtr, int count, CompileE
  *----------------------------------------------------------------------
  */
 
-int
-TclCompileExprWords(Tcl_Interp * interp, Tcl_Token * tokenPtr, int numWords, CompileEnv * envPtr)
+int TclCompileExprWords(Tcl_Interp *interp, Tcl_Token *tokenPtr, int numWords, CompileEnv *envPtr)
 {
     Tcl_Token *wordPtr;
     int numBytes, i, code;
@@ -1415,10 +1364,10 @@ TclCompileExprWords(Tcl_Interp * interp, Tcl_Token * tokenPtr, int numWords, Com
      */
 
     if ((numWords == 1) && (tokenPtr->type == TCL_TOKEN_SIMPLE_WORD)) {
-	script = tokenPtr[1].start;
-	numBytes = tokenPtr[1].size;
-	code = TclCompileExpr(interp, script, numBytes, envPtr);
-	return code;
+        script = tokenPtr[1].start;
+        numBytes = tokenPtr[1].size;
+        code = TclCompileExpr(interp, script, numBytes, envPtr);
+        return code;
     }
 
     /*
@@ -1427,28 +1376,26 @@ TclCompileExprWords(Tcl_Interp * interp, Tcl_Token * tokenPtr, int numWords, Com
      */
 
     wordPtr = tokenPtr;
-    for (i = 0;  i < numWords;  i++) {
-	code = TclCompileTokens(interp, wordPtr+1, wordPtr->numComponents,
-                envPtr);
-	if (code != TCL_OK) {
-	    break;
-	}
-	if (i < (numWords - 1)) {
-	    TclEmitPush(TclRegisterLiteral(envPtr, " ", 1, /*onHeap*/ 0),
-	            envPtr);
-	}
-	wordPtr += (wordPtr->numComponents + 1);
+    for (i = 0; i < numWords; i++) {
+        code = TclCompileTokens(interp, wordPtr + 1, wordPtr->numComponents, envPtr);
+        if (code != TCL_OK) {
+            break;
+        }
+        if (i < (numWords - 1)) {
+            TclEmitPush(TclRegisterLiteral(envPtr, " ", 1, /*onHeap*/ 0), envPtr);
+        }
+        wordPtr += (wordPtr->numComponents + 1);
     }
     if (code == TCL_OK) {
-	int concatItems = 2*numWords - 1;
-	while (concatItems > 255) {
-	    TclEmitInstInt1(INST_CONCAT1, 255, envPtr);
-	    concatItems -= 254;
-	}
-	if (concatItems > 1) {
-	    TclEmitInstInt1(INST_CONCAT1, concatItems, envPtr);
-	}
-	TclEmitOpcode(INST_EXPR_STK, envPtr);
+        int concatItems = 2 * numWords - 1;
+        while (concatItems > 255) {
+            TclEmitInstInt1(INST_CONCAT1, 255, envPtr);
+            concatItems -= 254;
+        }
+        if (concatItems > 1) {
+            TclEmitInstInt1(INST_CONCAT1, concatItems, envPtr);
+        }
+        TclEmitOpcode(INST_EXPR_STK, envPtr);
     }
 
     return code;
@@ -1479,8 +1426,7 @@ TclCompileExprWords(Tcl_Interp * interp, Tcl_Token * tokenPtr, int numWords, Com
  *----------------------------------------------------------------------
  */
 
-void
-TclInitByteCodeObj(Tcl_Obj * objPtr, register CompileEnv * envPtr)
+void TclInitByteCodeObj(Tcl_Obj *objPtr, register CompileEnv *envPtr)
 {
     register ByteCode *codePtr;
     size_t codeBytes, objArrayBytes, exceptArrayBytes, cmdLocBytes;
@@ -1517,8 +1463,8 @@ TclInitByteCodeObj(Tcl_Obj * objPtr, register CompileEnv * envPtr)
         namespacePtr = envPtr->iPtr->globalNsPtr;
     }
 
-    p = (unsigned char *) ckalloc((size_t) structureSize);
-    codePtr = (ByteCode *) p;
+    p = (unsigned char *)ckalloc((size_t)structureSize);
+    codePtr = (ByteCode *)p;
     codePtr->interpHandle = TclHandlePreserve(iPtr->handle);
     codePtr->compileEpoch = iPtr->compileEpoch;
     codePtr->nsPtr = namespacePtr;
@@ -1540,37 +1486,36 @@ TclInitByteCodeObj(Tcl_Obj * objPtr, register CompileEnv * envPtr)
 
     p += sizeof(ByteCode);
     codePtr->codeStart = p;
-    memcpy((VOID *) p, (VOID *) envPtr->codeStart, (size_t) codeBytes);
+    memcpy((VOID *)p, (VOID *)envPtr->codeStart, (size_t)codeBytes);
 
-    p += TCL_ALIGN(codeBytes);	      /* align object array */
-    codePtr->objArrayPtr = (Tcl_Obj **) p;
-    for (i = 0;  i < numLitObjects;  i++) {
-	codePtr->objArrayPtr[i] = envPtr->literalArrayPtr[i].objPtr;
+    p += TCL_ALIGN(codeBytes); /* align object array */
+    codePtr->objArrayPtr = (Tcl_Obj **)p;
+    for (i = 0; i < numLitObjects; i++) {
+        codePtr->objArrayPtr[i] = envPtr->literalArrayPtr[i].objPtr;
     }
 
-    p += TCL_ALIGN(objArrayBytes);    /* align exception range array */
+    p += TCL_ALIGN(objArrayBytes); /* align exception range array */
     if (exceptArrayBytes > 0) {
-	codePtr->exceptArrayPtr = (ExceptionRange *) p;
-	memcpy((VOID *) p, (VOID *) envPtr->exceptArrayPtr,
-	        (size_t) exceptArrayBytes);
+        codePtr->exceptArrayPtr = (ExceptionRange *)p;
+        memcpy((VOID *)p, (VOID *)envPtr->exceptArrayPtr, (size_t)exceptArrayBytes);
     } else {
-	codePtr->exceptArrayPtr = NULL;
+        codePtr->exceptArrayPtr = NULL;
     }
 
     p += TCL_ALIGN(exceptArrayBytes); /* align AuxData array */
     if (auxDataArrayBytes > 0) {
-	codePtr->auxDataArrayPtr = (AuxData *) p;
-	memcpy((VOID *) p, (VOID *) envPtr->auxDataArrayPtr,
-	        (size_t) auxDataArrayBytes);
+        codePtr->auxDataArrayPtr = (AuxData *)p;
+        memcpy((VOID *)p, (VOID *)envPtr->auxDataArrayPtr, (size_t)auxDataArrayBytes);
     } else {
-	codePtr->auxDataArrayPtr = NULL;
+        codePtr->auxDataArrayPtr = NULL;
     }
 
     p += auxDataArrayBytes;
-    nextPtr = EncodeCmdLocMap(envPtr, codePtr, (unsigned char *) p);
+    nextPtr = EncodeCmdLocMap(envPtr, codePtr, (unsigned char *)p);
 #ifdef TCL_COMPILE_DEBUG
     if (((size_t)(nextPtr - p)) != cmdLocBytes) {
-	panic("TclInitByteCodeObj: encoded cmd location bytes %d != expected size %d\n", (nextPtr - p), cmdLocBytes);
+        panic("TclInitByteCodeObj: encoded cmd location bytes %d != expected size %d\n",
+              (nextPtr - p), cmdLocBytes);
     }
 #endif
 
@@ -1580,8 +1525,7 @@ TclInitByteCodeObj(Tcl_Obj * objPtr, register CompileEnv * envPtr)
      */
 
 #ifdef TCL_COMPILE_STATS
-    codePtr->structureSize = structureSize
-	    - (sizeof(size_t) + sizeof(Tcl_Time));
+    codePtr->structureSize = structureSize - (sizeof(size_t) + sizeof(Tcl_Time));
     Tcl_GetTime(&(codePtr->createTime));
 
     RecordByteCodeStats(codePtr);
@@ -1593,11 +1537,10 @@ TclInitByteCodeObj(Tcl_Obj * objPtr, register CompileEnv * envPtr)
      * compiled ByteCode.
      */
 
-    if ((objPtr->typePtr != NULL) &&
-	    (objPtr->typePtr->freeIntRepProc != NULL)) {
-	(*objPtr->typePtr->freeIntRepProc)(objPtr);
+    if ((objPtr->typePtr != NULL) && (objPtr->typePtr->freeIntRepProc != NULL)) {
+        (*objPtr->typePtr->freeIntRepProc)(objPtr);
     }
-    objPtr->internalRep.otherValuePtr = (VOID *) codePtr;
+    objPtr->internalRep.otherValuePtr = (VOID *)codePtr;
     objPtr->typePtr = &tclByteCodeType;
 }
 
@@ -1623,21 +1566,21 @@ TclInitByteCodeObj(Tcl_Obj * objPtr, register CompileEnv * envPtr)
  *----------------------------------------------------------------------
  */
 
-static void
-LogCompilationInfo(Tcl_Interp * interp, CONST char * script, CONST char * command, int length)
+static void LogCompilationInfo(Tcl_Interp *interp, CONST char *script, CONST char *command,
+                               int length)
 {
     char buffer[200];
     register CONST char *p;
     char *ellipsis = "";
-    Interp *iPtr = (Interp *) interp;
+    Interp *iPtr = (Interp *)interp;
 
     if (iPtr->flags & ERR_ALREADY_LOGGED) {
-	/*
+        /*
 	 * Someone else has already logged error information for this
 	 * command; we shouldn't add anything more.
 	 */
 
-	return;
+        return;
     }
 
     /*
@@ -1646,9 +1589,9 @@ LogCompilationInfo(Tcl_Interp * interp, CONST char * script, CONST char * comman
 
     iPtr->errorLine = 1;
     for (p = script; p != command; p++) {
-	if (*p == '\n') {
-	    iPtr->errorLine++;
-	}
+        if (*p == '\n') {
+            iPtr->errorLine++;
+        }
     }
 
     /*
@@ -1657,22 +1600,21 @@ LogCompilationInfo(Tcl_Interp * interp, CONST char * script, CONST char * comman
      */
 
     if (length < 0) {
-	length = strlen(command);
+        length = strlen(command);
     }
     if (length > 150) {
-	length = 150;
-	ellipsis = "...";
+        length = 150;
+        ellipsis = "...";
     }
-    while ( (command[length] & 0xC0) == 0x80 ) {
+    while ((command[length] & 0xC0) == 0x80) {
         /*
 	 * Back up truncation point so that we don't truncate in the
 	 * middle of a multi-byte character (in UTF-8)
 	 */
-	 length--;
-	 ellipsis = "...";
+        length--;
+        ellipsis = "...";
     }
-    sprintf(buffer, "\n    while compiling\n\"%.*s%s\"",
-	    length, command, ellipsis);
+    sprintf(buffer, "\n    while compiling\n\"%.*s%s\"", length, command, ellipsis);
     Tcl_AddObjErrorInfo(interp, buffer, -1);
 }
 
@@ -1702,8 +1644,8 @@ LogCompilationInfo(Tcl_Interp * interp, CONST char * script, CONST char * comman
  *----------------------------------------------------------------------
  */
 
-int
-TclFindCompiledLocal(register CONST char * name, int nameBytes, int create, int flags, register Proc * procPtr)
+int TclFindCompiledLocal(register CONST char *name, int nameBytes, int create, int flags,
+                         register Proc *procPtr)
 {
     register CompiledLocal *localPtr;
     int localVar = -1;
@@ -1715,18 +1657,18 @@ TclFindCompiledLocal(register CONST char * name, int nameBytes, int create, int 
      */
 
     if (name != NULL) {
-	int localCt = procPtr->numCompiledLocals;
-	localPtr = procPtr->firstLocalPtr;
-	for (i = 0;  i < localCt;  i++) {
-	    if (!TclIsVarTemporary(localPtr)) {
-		char *localName = localPtr->name;
-		if ((nameBytes == localPtr->nameLength)
-	                && (strncmp(name, localName, (unsigned) nameBytes) == 0)) {
-		    return i;
-		}
-	    }
-	    localPtr = localPtr->nextPtr;
-	}
+        int localCt = procPtr->numCompiledLocals;
+        localPtr = procPtr->firstLocalPtr;
+        for (i = 0; i < localCt; i++) {
+            if (!TclIsVarTemporary(localPtr)) {
+                char *localName = localPtr->name;
+                if ((nameBytes == localPtr->nameLength) &&
+                    (strncmp(name, localName, (unsigned)nameBytes) == 0)) {
+                    return i;
+                }
+            }
+            localPtr = localPtr->nextPtr;
+        }
     }
 
     /*
@@ -1734,32 +1676,30 @@ TclFindCompiledLocal(register CONST char * name, int nameBytes, int create, int 
      */
 
     if (create || (name == NULL)) {
-	localVar = procPtr->numCompiledLocals;
-	localPtr = (CompiledLocal *) ckalloc((unsigned)
-	        (sizeof(CompiledLocal) - sizeof(localPtr->name)
-		+ nameBytes+1));
-	if (procPtr->firstLocalPtr == NULL) {
-	    procPtr->firstLocalPtr = procPtr->lastLocalPtr = localPtr;
-	} else {
-	    procPtr->lastLocalPtr->nextPtr = localPtr;
-	    procPtr->lastLocalPtr = localPtr;
-	}
-	localPtr->nextPtr = NULL;
-	localPtr->nameLength = nameBytes;
-	localPtr->frameIndex = localVar;
-	localPtr->flags = flags | VAR_UNDEFINED;
-	if (name == NULL) {
-	    localPtr->flags |= VAR_TEMPORARY;
-	}
-	localPtr->defValuePtr = NULL;
-	localPtr->resolveInfo = NULL;
+        localVar = procPtr->numCompiledLocals;
+        localPtr = (CompiledLocal *)ckalloc(
+            (unsigned)(sizeof(CompiledLocal) - sizeof(localPtr->name) + nameBytes + 1));
+        if (procPtr->firstLocalPtr == NULL) {
+            procPtr->firstLocalPtr = procPtr->lastLocalPtr = localPtr;
+        } else {
+            procPtr->lastLocalPtr->nextPtr = localPtr;
+            procPtr->lastLocalPtr = localPtr;
+        }
+        localPtr->nextPtr = NULL;
+        localPtr->nameLength = nameBytes;
+        localPtr->frameIndex = localVar;
+        localPtr->flags = flags | VAR_UNDEFINED;
+        if (name == NULL) {
+            localPtr->flags |= VAR_TEMPORARY;
+        }
+        localPtr->defValuePtr = NULL;
+        localPtr->resolveInfo = NULL;
 
-	if (name != NULL) {
-	    memcpy((VOID *) localPtr->name, (VOID *) name,
-	            (size_t) nameBytes);
-	}
-	localPtr->name[nameBytes] = '\0';
-	procPtr->numCompiledLocals++;
+        if (name != NULL) {
+            memcpy((VOID *)localPtr->name, (VOID *)name, (size_t)nameBytes);
+        }
+        localPtr->name[nameBytes] = '\0';
+        procPtr->numCompiledLocals++;
     }
     return localVar;
 }
@@ -1782,11 +1722,10 @@ TclFindCompiledLocal(register CONST char * name, int nameBytes, int create, int 
  *----------------------------------------------------------------------
  */
 
-void
-TclInitCompiledLocals(Tcl_Interp * interp, CallFrame * framePtr, Namespace * nsPtr)
+void TclInitCompiledLocals(Tcl_Interp *interp, CallFrame *framePtr, Namespace *nsPtr)
 {
     register CompiledLocal *localPtr;
-    Interp *iPtr = (Interp*) interp;
+    Interp *iPtr = (Interp *)interp;
     Tcl_ResolvedVarInfo *vinfo, *resVarInfo;
     Var *varPtr = framePtr->compiledLocals;
     Var *resolvedVarPtr;
@@ -1800,43 +1739,41 @@ TclInitCompiledLocals(Tcl_Interp * interp, CallFrame * framePtr, Namespace * nsP
      * and we make the compiled local a link to the real variable.
      */
 
-    for (localPtr = framePtr->procPtr->firstLocalPtr;
-	 localPtr != NULL;
-	 localPtr = localPtr->nextPtr) {
-
-	/*
+    for (localPtr = framePtr->procPtr->firstLocalPtr; localPtr != NULL;
+         localPtr = localPtr->nextPtr) {
+        /*
 	 * Check to see if this local is affected by namespace or
 	 * interp resolvers.  The resolver to use is cached for the
 	 * next invocation of the procedure.
 	 */
 
-	if (!(localPtr->flags & (VAR_ARGUMENT|VAR_TEMPORARY|VAR_RESOLVED))
-		&& (nsPtr->compiledVarResProc || iPtr->resolverPtr)) {
-	    resPtr = iPtr->resolverPtr;
+        if (!(localPtr->flags & (VAR_ARGUMENT | VAR_TEMPORARY | VAR_RESOLVED)) &&
+            (nsPtr->compiledVarResProc || iPtr->resolverPtr)) {
+            resPtr = iPtr->resolverPtr;
 
-	    if (nsPtr->compiledVarResProc) {
-		result = (*nsPtr->compiledVarResProc)(nsPtr->interp,
-			localPtr->name, localPtr->nameLength,
-			(Tcl_Namespace *) nsPtr, &vinfo);
-	    } else {
-		result = TCL_CONTINUE;
-	    }
+            if (nsPtr->compiledVarResProc) {
+                result = (*nsPtr->compiledVarResProc)(nsPtr->interp, localPtr->name,
+                                                      localPtr->nameLength, (Tcl_Namespace *)nsPtr,
+                                                      &vinfo);
+            } else {
+                result = TCL_CONTINUE;
+            }
 
-	    while ((result == TCL_CONTINUE) && resPtr) {
-		if (resPtr->compiledVarResProc) {
-		    result = (*resPtr->compiledVarResProc)(nsPtr->interp,
-			    localPtr->name, localPtr->nameLength,
-			    (Tcl_Namespace *) nsPtr, &vinfo);
-		}
-		resPtr = resPtr->nextPtr;
-	    }
-	    if (result == TCL_OK) {
-		localPtr->resolveInfo = vinfo;
-		localPtr->flags |= VAR_RESOLVED;
-	    }
-	}
+            while ((result == TCL_CONTINUE) && resPtr) {
+                if (resPtr->compiledVarResProc) {
+                    result = (*resPtr->compiledVarResProc)(nsPtr->interp, localPtr->name,
+                                                           localPtr->nameLength,
+                                                           (Tcl_Namespace *)nsPtr, &vinfo);
+                }
+                resPtr = resPtr->nextPtr;
+            }
+            if (result == TCL_OK) {
+                localPtr->resolveInfo = vinfo;
+                localPtr->flags |= VAR_RESOLVED;
+            }
+        }
 
-	/*
+        /*
 	 * Now invoke the resolvers to determine the exact variables that
 	 * should be used.
 	 */
@@ -1845,32 +1782,31 @@ TclInitCompiledLocals(Tcl_Interp * interp, CallFrame * framePtr, Namespace * nsP
         resolvedVarPtr = NULL;
 
         if (resVarInfo && resVarInfo->fetchProc) {
-            resolvedVarPtr = (Var*) (*resVarInfo->fetchProc)(interp,
-		    resVarInfo);
+            resolvedVarPtr = (Var *)(*resVarInfo->fetchProc)(interp, resVarInfo);
         }
 
         if (resolvedVarPtr) {
-	    varPtr->name = localPtr->name; /* will be just '\0' if temp var */
-	    varPtr->nsPtr = NULL;
-	    varPtr->hPtr = NULL;
-	    varPtr->refCount = 0;
-	    varPtr->tracePtr = NULL;
-	    varPtr->searchPtr = NULL;
-	    varPtr->flags = 0;
+            varPtr->name = localPtr->name; /* will be just '\0' if temp var */
+            varPtr->nsPtr = NULL;
+            varPtr->hPtr = NULL;
+            varPtr->refCount = 0;
+            varPtr->tracePtr = NULL;
+            varPtr->searchPtr = NULL;
+            varPtr->flags = 0;
             TclSetVarLink(varPtr);
             varPtr->value.linkPtr = resolvedVarPtr;
             resolvedVarPtr->refCount++;
         } else {
-	    varPtr->value.objPtr = NULL;
-	    varPtr->name = localPtr->name; /* will be just '\0' if temp var */
-	    varPtr->nsPtr = NULL;
-	    varPtr->hPtr = NULL;
-	    varPtr->refCount = 0;
-	    varPtr->tracePtr = NULL;
-	    varPtr->searchPtr = NULL;
-	    varPtr->flags = localPtr->flags;
+            varPtr->value.objPtr = NULL;
+            varPtr->name = localPtr->name; /* will be just '\0' if temp var */
+            varPtr->nsPtr = NULL;
+            varPtr->hPtr = NULL;
+            varPtr->refCount = 0;
+            varPtr->tracePtr = NULL;
+            varPtr->searchPtr = NULL;
+            varPtr->flags = localPtr->flags;
         }
-	varPtr++;
+        varPtr++;
     }
 }
 
@@ -1894,10 +1830,9 @@ TclInitCompiledLocals(Tcl_Interp * interp, CallFrame * framePtr, Namespace * nsP
  *----------------------------------------------------------------------
  */
 
-void
-TclExpandCodeArray(void * envArgPtr)
+void TclExpandCodeArray(void *envArgPtr)
 {
-    CompileEnv *envPtr = (CompileEnv*) envArgPtr;	/* Points to the CompileEnv whose code array
+    CompileEnv *envPtr = (CompileEnv *)envArgPtr; /* Points to the CompileEnv whose code array
 							 * must be enlarged. */
 
     /*
@@ -1907,21 +1842,21 @@ TclExpandCodeArray(void * envArgPtr)
      */
 
     size_t currBytes = (envPtr->codeNext - envPtr->codeStart);
-    size_t newBytes  = 2*(envPtr->codeEnd  - envPtr->codeStart);
-    unsigned char *newPtr = (unsigned char *) ckalloc((unsigned) newBytes);
+    size_t newBytes = 2 * (envPtr->codeEnd - envPtr->codeStart);
+    unsigned char *newPtr = (unsigned char *)ckalloc((unsigned)newBytes);
 
     /*
      * Copy from old code array to new, free old code array if needed, and
      * mark new code array as malloced.
      */
 
-    memcpy((VOID *) newPtr, (VOID *) envPtr->codeStart, currBytes);
+    memcpy((VOID *)newPtr, (VOID *)envPtr->codeStart, currBytes);
     if (envPtr->mallocedCodeArray) {
-        ckfree((char *) envPtr->codeStart);
+        ckfree((char *)envPtr->codeStart);
     }
     envPtr->codeStart = newPtr;
     envPtr->codeNext = (newPtr + currBytes);
-    envPtr->codeEnd  = (newPtr + newBytes);
+    envPtr->codeEnd = (newPtr + newBytes);
     envPtr->mallocedCodeArray = 1;
 }
 
@@ -1945,46 +1880,45 @@ TclExpandCodeArray(void * envArgPtr)
  *----------------------------------------------------------------------
  */
 
-static void
-EnterCmdStartData(CompileEnv * envPtr, int cmdIndex, int srcOffset, int codeOffset)
+static void EnterCmdStartData(CompileEnv *envPtr, int cmdIndex, int srcOffset, int codeOffset)
 {
     CmdLocation *cmdLocPtr;
 
     if ((cmdIndex < 0) || (cmdIndex >= envPtr->numCommands)) {
-	panic("EnterCmdStartData: bad command index %d\n", cmdIndex);
+        panic("EnterCmdStartData: bad command index %d\n", cmdIndex);
     }
 
     if (cmdIndex >= envPtr->cmdMapEnd) {
-	/*
+        /*
 	 * Expand the command location array by allocating more storage from
 	 * the heap. The currently allocated CmdLocation entries are stored
 	 * from cmdMapPtr[0] up to cmdMapPtr[envPtr->cmdMapEnd] (inclusive).
 	 */
 
-	size_t currElems = envPtr->cmdMapEnd;
-	size_t newElems  = 2*currElems;
-	size_t currBytes = currElems * sizeof(CmdLocation);
-	size_t newBytes  = newElems  * sizeof(CmdLocation);
-	CmdLocation *newPtr = (CmdLocation *) ckalloc((unsigned) newBytes);
+        size_t currElems = envPtr->cmdMapEnd;
+        size_t newElems = 2 * currElems;
+        size_t currBytes = currElems * sizeof(CmdLocation);
+        size_t newBytes = newElems * sizeof(CmdLocation);
+        CmdLocation *newPtr = (CmdLocation *)ckalloc((unsigned)newBytes);
 
-	/*
+        /*
 	 * Copy from old command location array to new, free old command
 	 * location array if needed, and mark new array as malloced.
 	 */
 
-	memcpy((VOID *) newPtr, (VOID *) envPtr->cmdMapPtr, currBytes);
-	if (envPtr->mallocedCmdMap) {
-	    ckfree((char *) envPtr->cmdMapPtr);
-	}
-	envPtr->cmdMapPtr = (CmdLocation *) newPtr;
-	envPtr->cmdMapEnd = newElems;
-	envPtr->mallocedCmdMap = 1;
+        memcpy((VOID *)newPtr, (VOID *)envPtr->cmdMapPtr, currBytes);
+        if (envPtr->mallocedCmdMap) {
+            ckfree((char *)envPtr->cmdMapPtr);
+        }
+        envPtr->cmdMapPtr = (CmdLocation *)newPtr;
+        envPtr->cmdMapEnd = newElems;
+        envPtr->mallocedCmdMap = 1;
     }
 
     if (cmdIndex > 0) {
-	if (codeOffset < envPtr->cmdMapPtr[cmdIndex-1].codeOffset) {
-	    panic("EnterCmdStartData: cmd map not sorted by code offset");
-	}
+        if (codeOffset < envPtr->cmdMapPtr[cmdIndex - 1].codeOffset) {
+            panic("EnterCmdStartData: cmd map not sorted by code offset");
+        }
     }
 
     cmdLocPtr = &(envPtr->cmdMapPtr[cmdIndex]);
@@ -2015,18 +1949,16 @@ EnterCmdStartData(CompileEnv * envPtr, int cmdIndex, int srcOffset, int codeOffs
  *----------------------------------------------------------------------
  */
 
-static void
-EnterCmdExtentData(CompileEnv * envPtr, int cmdIndex, int numSrcBytes, int numCodeBytes)
+static void EnterCmdExtentData(CompileEnv *envPtr, int cmdIndex, int numSrcBytes, int numCodeBytes)
 {
     CmdLocation *cmdLocPtr;
 
     if ((cmdIndex < 0) || (cmdIndex >= envPtr->numCommands)) {
-	panic("EnterCmdExtentData: bad command index %d\n", cmdIndex);
+        panic("EnterCmdExtentData: bad command index %d\n", cmdIndex);
     }
 
     if (cmdIndex > envPtr->cmdMapEnd) {
-	panic("EnterCmdExtentData: missing start data for command %d\n",
-	        cmdIndex);
+        panic("EnterCmdExtentData: missing start data for command %d\n", cmdIndex);
     }
 
     cmdLocPtr = &(envPtr->cmdMapPtr[cmdIndex]);
@@ -2055,8 +1987,7 @@ EnterCmdExtentData(CompileEnv * envPtr, int cmdIndex, int numSrcBytes, int numCo
  *----------------------------------------------------------------------
  */
 
-int
-TclCreateExceptRange(ExceptionRangeType type, register CompileEnv * envPtr)
+int TclCreateExceptRange(ExceptionRangeType type, register CompileEnv *envPtr)
 {
     register ExceptionRange *rangePtr;
     int index = envPtr->exceptArrayNext;
@@ -2068,27 +1999,24 @@ TclCreateExceptRange(ExceptionRangeType type, register CompileEnv * envPtr)
 	 * [inclusive].
 	 */
 
-	size_t currBytes =
-	        envPtr->exceptArrayNext * sizeof(ExceptionRange);
-	int newElems = 2*envPtr->exceptArrayEnd;
-	size_t newBytes = newElems * sizeof(ExceptionRange);
-	ExceptionRange *newPtr = (ExceptionRange *)
-	        ckalloc((unsigned) newBytes);
+        size_t currBytes = envPtr->exceptArrayNext * sizeof(ExceptionRange);
+        int newElems = 2 * envPtr->exceptArrayEnd;
+        size_t newBytes = newElems * sizeof(ExceptionRange);
+        ExceptionRange *newPtr = (ExceptionRange *)ckalloc((unsigned)newBytes);
 
-	/*
+        /*
 	 * Copy from old ExceptionRange array to new, free old
 	 * ExceptionRange array if needed, and mark the new ExceptionRange
 	 * array as malloced.
 	 */
 
-	memcpy((VOID *) newPtr, (VOID *) envPtr->exceptArrayPtr,
-	        currBytes);
-	if (envPtr->mallocedExceptArray) {
-	    ckfree((char *) envPtr->exceptArrayPtr);
-	}
-	envPtr->exceptArrayPtr = (ExceptionRange *) newPtr;
-	envPtr->exceptArrayEnd = newElems;
-	envPtr->mallocedExceptArray = 1;
+        memcpy((VOID *)newPtr, (VOID *)envPtr->exceptArrayPtr, currBytes);
+        if (envPtr->mallocedExceptArray) {
+            ckfree((char *)envPtr->exceptArrayPtr);
+        }
+        envPtr->exceptArrayPtr = (ExceptionRange *)newPtr;
+        envPtr->exceptArrayEnd = newElems;
+        envPtr->mallocedExceptArray = 1;
     }
     envPtr->exceptArrayNext++;
 
@@ -2126,12 +2054,11 @@ TclCreateExceptRange(ExceptionRangeType type, register CompileEnv * envPtr)
  *----------------------------------------------------------------------
  */
 
-int
-TclCreateAuxData(ClientData clientData, AuxDataType * typePtr, register CompileEnv * envPtr)
+int TclCreateAuxData(ClientData clientData, AuxDataType *typePtr, register CompileEnv *envPtr)
 {
-    int index;			/* Index for the new AuxData structure. */
+    int index; /* Index for the new AuxData structure. */
     register AuxData *auxDataPtr;
-    				/* Points to the new AuxData structure */
+    /* Points to the new AuxData structure */
 
     index = envPtr->auxDataArrayNext;
     if (index >= envPtr->auxDataArrayEnd) {
@@ -2141,24 +2068,23 @@ TclCreateAuxData(ClientData clientData, AuxDataType * typePtr, register CompileE
 	 * [inclusive].
 	 */
 
-	size_t currBytes = envPtr->auxDataArrayNext * sizeof(AuxData);
-	int newElems = 2*envPtr->auxDataArrayEnd;
-	size_t newBytes = newElems * sizeof(AuxData);
-	AuxData *newPtr = (AuxData *) ckalloc((unsigned) newBytes);
+        size_t currBytes = envPtr->auxDataArrayNext * sizeof(AuxData);
+        int newElems = 2 * envPtr->auxDataArrayEnd;
+        size_t newBytes = newElems * sizeof(AuxData);
+        AuxData *newPtr = (AuxData *)ckalloc((unsigned)newBytes);
 
-	/*
+        /*
 	 * Copy from old AuxData array to new, free old AuxData array if
 	 * needed, and mark the new AuxData array as malloced.
 	 */
 
-	memcpy((VOID *) newPtr, (VOID *) envPtr->auxDataArrayPtr,
-	        currBytes);
-	if (envPtr->mallocedAuxDataArray) {
-	    ckfree((char *) envPtr->auxDataArrayPtr);
-	}
-	envPtr->auxDataArrayPtr = newPtr;
-	envPtr->auxDataArrayEnd = newElems;
-	envPtr->mallocedAuxDataArray = 1;
+        memcpy((VOID *)newPtr, (VOID *)envPtr->auxDataArrayPtr, currBytes);
+        if (envPtr->mallocedAuxDataArray) {
+            ckfree((char *)envPtr->auxDataArrayPtr);
+        }
+        envPtr->auxDataArrayPtr = newPtr;
+        envPtr->auxDataArrayEnd = newElems;
+        envPtr->mallocedAuxDataArray = 1;
     }
     envPtr->auxDataArrayNext++;
 
@@ -2185,8 +2111,7 @@ TclCreateAuxData(ClientData clientData, AuxDataType * typePtr, register CompileE
  *----------------------------------------------------------------------
  */
 
-void
-TclInitJumpFixupArray(register JumpFixupArray * fixupArrayPtr)
+void TclInitJumpFixupArray(register JumpFixupArray *fixupArrayPtr)
 {
     fixupArrayPtr->fixup = fixupArrayPtr->staticFixupSpace;
     fixupArrayPtr->next = 0;
@@ -2214,8 +2139,7 @@ TclInitJumpFixupArray(register JumpFixupArray * fixupArrayPtr)
  *----------------------------------------------------------------------
  */
 
-void
-TclExpandJumpFixupArray(register JumpFixupArray * fixupArrayPtr)
+void TclExpandJumpFixupArray(register JumpFixupArray *fixupArrayPtr)
 {
     /*
      * The currently allocated jump fixup entries are stored from fixup[0]
@@ -2224,20 +2148,20 @@ TclExpandJumpFixupArray(register JumpFixupArray * fixupArrayPtr)
      */
 
     size_t currBytes = fixupArrayPtr->next * sizeof(JumpFixup);
-    int newElems = 2*(fixupArrayPtr->end + 1);
+    int newElems = 2 * (fixupArrayPtr->end + 1);
     size_t newBytes = newElems * sizeof(JumpFixup);
-    JumpFixup *newPtr = (JumpFixup *) ckalloc((unsigned) newBytes);
+    JumpFixup *newPtr = (JumpFixup *)ckalloc((unsigned)newBytes);
 
     /*
      * Copy from the old array to new, free the old array if needed,
      * and mark the new array as malloced.
      */
 
-    memcpy((VOID *) newPtr, (VOID *) fixupArrayPtr->fixup, currBytes);
+    memcpy((VOID *)newPtr, (VOID *)fixupArrayPtr->fixup, currBytes);
     if (fixupArrayPtr->mallocedArray) {
-	ckfree((char *) fixupArrayPtr->fixup);
+        ckfree((char *)fixupArrayPtr->fixup);
     }
-    fixupArrayPtr->fixup = (JumpFixup *) newPtr;
+    fixupArrayPtr->fixup = (JumpFixup *)newPtr;
     fixupArrayPtr->end = newElems;
     fixupArrayPtr->mallocedArray = 1;
 }
@@ -2258,11 +2182,10 @@ TclExpandJumpFixupArray(register JumpFixupArray * fixupArrayPtr)
  *----------------------------------------------------------------------
  */
 
-void
-TclFreeJumpFixupArray(register JumpFixupArray * fixupArrayPtr)
+void TclFreeJumpFixupArray(register JumpFixupArray *fixupArrayPtr)
 {
     if (fixupArrayPtr->mallocedArray) {
-	ckfree((char *) fixupArrayPtr->fixup);
+        ckfree((char *)fixupArrayPtr->fixup);
     }
 }
 
@@ -2288,8 +2211,7 @@ TclFreeJumpFixupArray(register JumpFixupArray * fixupArrayPtr)
  *----------------------------------------------------------------------
  */
 
-void
-TclEmitForwardJump(CompileEnv * envPtr, TclJumpType jumpType, JumpFixup * jumpFixupPtr)
+void TclEmitForwardJump(CompileEnv *envPtr, TclJumpType jumpType, JumpFixup *jumpFixupPtr)
 {
     /*
      * Initialize the JumpFixup structure:
@@ -2306,14 +2228,14 @@ TclEmitForwardJump(CompileEnv * envPtr, TclJumpType jumpType, JumpFixup * jumpFi
 
     switch (jumpType) {
     case TCL_UNCONDITIONAL_JUMP:
-	TclEmitInstInt1(INST_JUMP1, 0, envPtr);
-	break;
+        TclEmitInstInt1(INST_JUMP1, 0, envPtr);
+        break;
     case TCL_TRUE_JUMP:
-	TclEmitInstInt1(INST_JUMP_TRUE1, 0, envPtr);
-	break;
+        TclEmitInstInt1(INST_JUMP_TRUE1, 0, envPtr);
+        break;
     default:
-	TclEmitInstInt1(INST_JUMP_FALSE1, 0, envPtr);
-	break;
+        TclEmitInstInt1(INST_JUMP_FALSE1, 0, envPtr);
+        break;
     }
 }
 
@@ -2344,27 +2266,27 @@ TclEmitForwardJump(CompileEnv * envPtr, TclJumpType jumpType, JumpFixup * jumpFi
  *----------------------------------------------------------------------
  */
 
-int
-TclFixupForwardJump(CompileEnv * envPtr, JumpFixup * jumpFixupPtr, int jumpDist, int distThreshold)
+int TclFixupForwardJump(CompileEnv *envPtr, JumpFixup *jumpFixupPtr, int jumpDist,
+                        int distThreshold)
 {
     unsigned char *jumpPc, *p;
     int firstCmd, lastCmd, firstRange, lastRange, k;
     unsigned int numBytes;
 
     if (jumpDist <= distThreshold) {
-	jumpPc = (envPtr->codeStart + jumpFixupPtr->codeOffset);
-	switch (jumpFixupPtr->jumpType) {
-	case TCL_UNCONDITIONAL_JUMP:
-	    TclUpdateInstInt1AtPc(INST_JUMP1, jumpDist, jumpPc);
-	    break;
-	case TCL_TRUE_JUMP:
-	    TclUpdateInstInt1AtPc(INST_JUMP_TRUE1, jumpDist, jumpPc);
-	    break;
-	default:
-	    TclUpdateInstInt1AtPc(INST_JUMP_FALSE1, jumpDist, jumpPc);
-	    break;
-	}
-	return 0;
+        jumpPc = (envPtr->codeStart + jumpFixupPtr->codeOffset);
+        switch (jumpFixupPtr->jumpType) {
+        case TCL_UNCONDITIONAL_JUMP:
+            TclUpdateInstInt1AtPc(INST_JUMP1, jumpDist, jumpPc);
+            break;
+        case TCL_TRUE_JUMP:
+            TclUpdateInstInt1AtPc(INST_JUMP_TRUE1, jumpDist, jumpPc);
+            break;
+        default:
+            TclUpdateInstInt1AtPc(INST_JUMP_FALSE1, jumpDist, jumpPc);
+            break;
+        }
+        return 0;
     }
 
     /*
@@ -2378,22 +2300,22 @@ TclFixupForwardJump(CompileEnv * envPtr, JumpFixup * jumpFixupPtr, int jumpDist,
         TclExpandCodeArray(envPtr);
     }
     jumpPc = (envPtr->codeStart + jumpFixupPtr->codeOffset);
-    for (numBytes = envPtr->codeNext-jumpPc-2, p = jumpPc+2+numBytes-1;
-	    numBytes > 0;  numBytes--, p--) {
-	p[3] = p[0];
+    for (numBytes = envPtr->codeNext - jumpPc - 2, p = jumpPc + 2 + numBytes - 1; numBytes > 0;
+         numBytes--, p--) {
+        p[3] = p[0];
     }
     envPtr->codeNext += 3;
     jumpDist += 3;
     switch (jumpFixupPtr->jumpType) {
     case TCL_UNCONDITIONAL_JUMP:
-	TclUpdateInstInt4AtPc(INST_JUMP4, jumpDist, jumpPc);
-	break;
+        TclUpdateInstInt4AtPc(INST_JUMP4, jumpDist, jumpPc);
+        break;
     case TCL_TRUE_JUMP:
-	TclUpdateInstInt4AtPc(INST_JUMP_TRUE4, jumpDist, jumpPc);
-	break;
+        TclUpdateInstInt4AtPc(INST_JUMP_TRUE4, jumpDist, jumpPc);
+        break;
     default:
-	TclUpdateInstInt4AtPc(INST_JUMP_FALSE4, jumpDist, jumpPc);
-	break;
+        TclUpdateInstInt4AtPc(INST_JUMP_FALSE4, jumpDist, jumpPc);
+        break;
     }
 
     /*
@@ -2402,35 +2324,34 @@ TclFixupForwardJump(CompileEnv * envPtr, JumpFixup * jumpFixupPtr, int jumpDist,
      */
 
     firstCmd = jumpFixupPtr->cmdIndex;
-    lastCmd  = (envPtr->numCommands - 1);
+    lastCmd = (envPtr->numCommands - 1);
     if (firstCmd < lastCmd) {
-	for (k = firstCmd;  k <= lastCmd;  k++) {
-	    (envPtr->cmdMapPtr[k]).codeOffset += 3;
-	}
+        for (k = firstCmd; k <= lastCmd; k++) {
+            (envPtr->cmdMapPtr[k]).codeOffset += 3;
+        }
     }
 
     firstRange = jumpFixupPtr->exceptIndex;
-    lastRange  = (envPtr->exceptArrayNext - 1);
-    for (k = firstRange;  k <= lastRange;  k++) {
-	ExceptionRange *rangePtr = &(envPtr->exceptArrayPtr[k]);
-	rangePtr->codeOffset += 3;
+    lastRange = (envPtr->exceptArrayNext - 1);
+    for (k = firstRange; k <= lastRange; k++) {
+        ExceptionRange *rangePtr = &(envPtr->exceptArrayPtr[k]);
+        rangePtr->codeOffset += 3;
 
-	switch (rangePtr->type) {
-	case LOOP_EXCEPTION_RANGE:
-	    rangePtr->breakOffset += 3;
-	    if (rangePtr->continueOffset != -1) {
-		rangePtr->continueOffset += 3;
-	    }
-	    break;
-	case CATCH_EXCEPTION_RANGE:
-	    rangePtr->catchOffset += 3;
-	    break;
-	default:
-	    panic("TclFixupForwardJump: bad ExceptionRange type %d\n",
-	            rangePtr->type);
-	}
+        switch (rangePtr->type) {
+        case LOOP_EXCEPTION_RANGE:
+            rangePtr->breakOffset += 3;
+            if (rangePtr->continueOffset != -1) {
+                rangePtr->continueOffset += 3;
+            }
+            break;
+        case CATCH_EXCEPTION_RANGE:
+            rangePtr->catchOffset += 3;
+            break;
+        default:
+            panic("TclFixupForwardJump: bad ExceptionRange type %d\n", rangePtr->type);
+        }
     }
-    return 1;			/* the jump was grown */
+    return 1; /* the jump was grown */
 }
 
 /*
@@ -2477,8 +2398,7 @@ TclGetInstructionTable()
  *--------------------------------------------------------------
  */
 
-void
-TclRegisterAuxDataType(AuxDataType * typePtr)
+void TclRegisterAuxDataType(AuxDataType *typePtr)
 {
     register Tcl_HashEntry *hPtr;
     int new;
@@ -2493,7 +2413,7 @@ TclRegisterAuxDataType(AuxDataType * typePtr)
      */
 
     hPtr = Tcl_FindHashEntry(&auxDataTypeTable, typePtr->name);
-    if (hPtr != (Tcl_HashEntry *) NULL) {
+    if (hPtr != (Tcl_HashEntry *)NULL) {
         Tcl_DeleteHashEntry(hPtr);
     }
 
@@ -2525,8 +2445,7 @@ TclRegisterAuxDataType(AuxDataType * typePtr)
  *----------------------------------------------------------------------
  */
 
-AuxDataType *
-TclGetAuxDataType(char * typeName)
+AuxDataType *TclGetAuxDataType(char *typeName)
 {
     register Tcl_HashEntry *hPtr;
     AuxDataType *typePtr = NULL;
@@ -2537,8 +2456,8 @@ TclGetAuxDataType(char * typeName)
     }
 
     hPtr = Tcl_FindHashEntry(&auxDataTypeTable, typeName);
-    if (hPtr != (Tcl_HashEntry *) NULL) {
-        typePtr = (AuxDataType *) Tcl_GetHashValue(hPtr);
+    if (hPtr != (Tcl_HashEntry *)NULL) {
+        typePtr = (AuxDataType *)Tcl_GetHashValue(hPtr);
     }
     Tcl_MutexUnlock(&tableMutex);
 
@@ -2564,8 +2483,7 @@ TclGetAuxDataType(char * typeName)
  *--------------------------------------------------------------
  */
 
-void
-TclInitAuxDataTypeTable()
+void TclInitAuxDataTypeTable()
 {
     /*
      * The table mutex must already be held before this routine is invoked.
@@ -2600,8 +2518,7 @@ TclInitAuxDataTypeTable()
  *----------------------------------------------------------------------
  */
 
-void
-TclFinalizeAuxDataTypeTable()
+void TclFinalizeAuxDataTypeTable()
 {
     Tcl_MutexLock(&tableMutex);
     if (auxDataTypeTableInitialized) {
@@ -2628,56 +2545,55 @@ TclFinalizeAuxDataTypeTable()
  *----------------------------------------------------------------------
  */
 
-static int
-GetCmdLocEncodingSize(CompileEnv * envPtr)
+static int GetCmdLocEncodingSize(CompileEnv *envPtr)
 {
     register CmdLocation *mapPtr = envPtr->cmdMapPtr;
     int numCmds = envPtr->numCommands;
     int codeDelta, codeLen, srcDelta, srcLen;
     int codeDeltaNext, codeLengthNext, srcDeltaNext, srcLengthNext;
-				/* The offsets in their respective byte
+    /* The offsets in their respective byte
 				 * sequences where the next encoded offset
 				 * or length should go. */
     int prevCodeOffset, prevSrcOffset, i;
 
     codeDeltaNext = codeLengthNext = srcDeltaNext = srcLengthNext = 0;
     prevCodeOffset = prevSrcOffset = 0;
-    for (i = 0;  i < numCmds;  i++) {
-	codeDelta = (mapPtr[i].codeOffset - prevCodeOffset);
-	if (codeDelta < 0) {
-	    panic("GetCmdLocEncodingSize: bad code offset");
-	} else if (codeDelta <= 127) {
-	    codeDeltaNext++;
-	} else {
-	    codeDeltaNext += 5;	 /* 1 byte for 0xFF, 4 for positive delta */
-	}
-	prevCodeOffset = mapPtr[i].codeOffset;
+    for (i = 0; i < numCmds; i++) {
+        codeDelta = (mapPtr[i].codeOffset - prevCodeOffset);
+        if (codeDelta < 0) {
+            panic("GetCmdLocEncodingSize: bad code offset");
+        } else if (codeDelta <= 127) {
+            codeDeltaNext++;
+        } else {
+            codeDeltaNext += 5; /* 1 byte for 0xFF, 4 for positive delta */
+        }
+        prevCodeOffset = mapPtr[i].codeOffset;
 
-	codeLen = mapPtr[i].numCodeBytes;
-	if (codeLen < 0) {
-	    panic("GetCmdLocEncodingSize: bad code length");
-	} else if (codeLen <= 127) {
-	    codeLengthNext++;
-	} else {
-	    codeLengthNext += 5; /* 1 byte for 0xFF, 4 for length */
-	}
+        codeLen = mapPtr[i].numCodeBytes;
+        if (codeLen < 0) {
+            panic("GetCmdLocEncodingSize: bad code length");
+        } else if (codeLen <= 127) {
+            codeLengthNext++;
+        } else {
+            codeLengthNext += 5; /* 1 byte for 0xFF, 4 for length */
+        }
 
-	srcDelta = (mapPtr[i].srcOffset - prevSrcOffset);
-	if ((-127 <= srcDelta) && (srcDelta <= 127)) {
-	    srcDeltaNext++;
-	} else {
-	    srcDeltaNext += 5;	 /* 1 byte for 0xFF, 4 for delta */
-	}
-	prevSrcOffset = mapPtr[i].srcOffset;
+        srcDelta = (mapPtr[i].srcOffset - prevSrcOffset);
+        if ((-127 <= srcDelta) && (srcDelta <= 127)) {
+            srcDeltaNext++;
+        } else {
+            srcDeltaNext += 5; /* 1 byte for 0xFF, 4 for delta */
+        }
+        prevSrcOffset = mapPtr[i].srcOffset;
 
-	srcLen = mapPtr[i].numSrcBytes;
-	if (srcLen < 0) {
-	    panic("GetCmdLocEncodingSize: bad source length");
-	} else if (srcLen <= 127) {
-	    srcLengthNext++;
-	} else {
-	    srcLengthNext += 5;	 /* 1 byte for 0xFF, 4 for length */
-	}
+        srcLen = mapPtr[i].numSrcBytes;
+        if (srcLen < 0) {
+            panic("GetCmdLocEncodingSize: bad source length");
+        } else if (srcLen <= 127) {
+            srcLengthNext++;
+        } else {
+            srcLengthNext += 5; /* 1 byte for 0xFF, 4 for length */
+        }
     }
 
     return (codeDeltaNext + codeLengthNext + srcDeltaNext + srcLengthNext);
@@ -2704,8 +2620,8 @@ GetCmdLocEncodingSize(CompileEnv * envPtr)
  *----------------------------------------------------------------------
  */
 
-static unsigned char *
-EncodeCmdLocMap(CompileEnv * envPtr, ByteCode * codePtr, unsigned char * startPtr)
+static unsigned char *EncodeCmdLocMap(CompileEnv *envPtr, ByteCode *codePtr,
+                                      unsigned char *startPtr)
 {
     register CmdLocation *mapPtr = envPtr->cmdMapPtr;
     int numCmds = envPtr->numCommands;
@@ -2719,20 +2635,20 @@ EncodeCmdLocMap(CompileEnv * envPtr, ByteCode * codePtr, unsigned char * startPt
 
     codePtr->codeDeltaStart = p;
     prevOffset = 0;
-    for (i = 0;  i < numCmds;  i++) {
-	codeDelta = (mapPtr[i].codeOffset - prevOffset);
-	if (codeDelta < 0) {
-	    panic("EncodeCmdLocMap: bad code offset");
-	} else if (codeDelta <= 127) {
-	    TclStoreInt1AtPtr(codeDelta, p);
-	    p++;
-	} else {
-	    TclStoreInt1AtPtr(0xFF, p);
-	    p++;
-	    TclStoreInt4AtPtr(codeDelta, p);
-	    p += 4;
-	}
-	prevOffset = mapPtr[i].codeOffset;
+    for (i = 0; i < numCmds; i++) {
+        codeDelta = (mapPtr[i].codeOffset - prevOffset);
+        if (codeDelta < 0) {
+            panic("EncodeCmdLocMap: bad code offset");
+        } else if (codeDelta <= 127) {
+            TclStoreInt1AtPtr(codeDelta, p);
+            p++;
+        } else {
+            TclStoreInt1AtPtr(0xFF, p);
+            p++;
+            TclStoreInt4AtPtr(codeDelta, p);
+            p += 4;
+        }
+        prevOffset = mapPtr[i].codeOffset;
     }
 
     /*
@@ -2740,19 +2656,19 @@ EncodeCmdLocMap(CompileEnv * envPtr, ByteCode * codePtr, unsigned char * startPt
      */
 
     codePtr->codeLengthStart = p;
-    for (i = 0;  i < numCmds;  i++) {
-	codeLen = mapPtr[i].numCodeBytes;
-	if (codeLen < 0) {
-	    panic("EncodeCmdLocMap: bad code length");
-	} else if (codeLen <= 127) {
-	    TclStoreInt1AtPtr(codeLen, p);
-	    p++;
-	} else {
-	    TclStoreInt1AtPtr(0xFF, p);
-	    p++;
-	    TclStoreInt4AtPtr(codeLen, p);
-	    p += 4;
-	}
+    for (i = 0; i < numCmds; i++) {
+        codeLen = mapPtr[i].numCodeBytes;
+        if (codeLen < 0) {
+            panic("EncodeCmdLocMap: bad code length");
+        } else if (codeLen <= 127) {
+            TclStoreInt1AtPtr(codeLen, p);
+            p++;
+        } else {
+            TclStoreInt1AtPtr(0xFF, p);
+            p++;
+            TclStoreInt4AtPtr(codeLen, p);
+            p += 4;
+        }
     }
 
     /*
@@ -2761,18 +2677,18 @@ EncodeCmdLocMap(CompileEnv * envPtr, ByteCode * codePtr, unsigned char * startPt
 
     codePtr->srcDeltaStart = p;
     prevOffset = 0;
-    for (i = 0;  i < numCmds;  i++) {
-	srcDelta = (mapPtr[i].srcOffset - prevOffset);
-	if ((-127 <= srcDelta) && (srcDelta <= 127)) {
-	    TclStoreInt1AtPtr(srcDelta, p);
-	    p++;
-	} else {
-	    TclStoreInt1AtPtr(0xFF, p);
-	    p++;
-	    TclStoreInt4AtPtr(srcDelta, p);
-	    p += 4;
-	}
-	prevOffset = mapPtr[i].srcOffset;
+    for (i = 0; i < numCmds; i++) {
+        srcDelta = (mapPtr[i].srcOffset - prevOffset);
+        if ((-127 <= srcDelta) && (srcDelta <= 127)) {
+            TclStoreInt1AtPtr(srcDelta, p);
+            p++;
+        } else {
+            TclStoreInt1AtPtr(0xFF, p);
+            p++;
+            TclStoreInt4AtPtr(srcDelta, p);
+            p += 4;
+        }
+        prevOffset = mapPtr[i].srcOffset;
     }
 
     /*
@@ -2780,19 +2696,19 @@ EncodeCmdLocMap(CompileEnv * envPtr, ByteCode * codePtr, unsigned char * startPt
      */
 
     codePtr->srcLengthStart = p;
-    for (i = 0;  i < numCmds;  i++) {
-	srcLen = mapPtr[i].numSrcBytes;
-	if (srcLen < 0) {
-	    panic("EncodeCmdLocMap: bad source length");
-	} else if (srcLen <= 127) {
-	    TclStoreInt1AtPtr(srcLen, p);
-	    p++;
-	} else {
-	    TclStoreInt1AtPtr(0xFF, p);
-	    p++;
-	    TclStoreInt4AtPtr(srcLen, p);
-	    p += 4;
-	}
+    for (i = 0; i < numCmds; i++) {
+        srcLen = mapPtr[i].numSrcBytes;
+        if (srcLen < 0) {
+            panic("EncodeCmdLocMap: bad source length");
+        } else if (srcLen <= 127) {
+            TclStoreInt1AtPtr(srcLen, p);
+            p++;
+        } else {
+            TclStoreInt1AtPtr(0xFF, p);
+            p++;
+            TclStoreInt4AtPtr(srcLen, p);
+            p += 4;
+        }
     }
 
     return p;
@@ -2816,18 +2732,17 @@ EncodeCmdLocMap(CompileEnv * envPtr, ByteCode * codePtr, unsigned char * startPt
  *----------------------------------------------------------------------
  */
 
-void
-TclPrintByteCodeObj(Tcl_Interp * interp, Tcl_Obj * objPtr)
+void TclPrintByteCodeObj(Tcl_Interp *interp, Tcl_Obj *objPtr)
 {
-    ByteCode* codePtr = (ByteCode *) objPtr->internalRep.otherValuePtr;
+    ByteCode *codePtr = (ByteCode *)objPtr->internalRep.otherValuePtr;
     unsigned char *codeStart, *codeLimit, *pc;
     unsigned char *codeDeltaNext, *codeLengthNext;
     unsigned char *srcDeltaNext, *srcLengthNext;
     int codeOffset, codeLen, srcOffset, srcLen, numCmds, delta, i;
-    Interp *iPtr = (Interp *) *codePtr->interpHandle;
+    Interp *iPtr = (Interp *)*codePtr->interpHandle;
 
     if (codePtr->refCount <= 0) {
-	return;			/* already freed */
+        return; /* already freed */
     }
 
     codeStart = codePtr->codeStart;
@@ -2839,32 +2754,26 @@ TclPrintByteCodeObj(Tcl_Interp * interp, Tcl_Obj * objPtr)
      */
 
     fprintf(stdout, "\nByteCode 0x%x, refCt %u, epoch %u, interp 0x%x (epoch %u)\n",
-	    (unsigned int) codePtr, codePtr->refCount,
-	    codePtr->compileEpoch, (unsigned int) iPtr,
-	    iPtr->compileEpoch);
+            (unsigned int)codePtr, codePtr->refCount, codePtr->compileEpoch, (unsigned int)iPtr,
+            iPtr->compileEpoch);
     fprintf(stdout, "  Source ");
-    TclPrintSource(stdout, codePtr->source,
-	    TclMin(codePtr->numSrcBytes, 55));
-    fprintf(stdout, "\n  Cmds %d, src %d, inst %d, litObjs %u, aux %d, stkDepth %u, code/src %.2f\n",
-	    numCmds, codePtr->numSrcBytes, codePtr->numCodeBytes,
-	    codePtr->numLitObjects, codePtr->numAuxDataItems,
-	    codePtr->maxStackDepth,
+    TclPrintSource(stdout, codePtr->source, TclMin(codePtr->numSrcBytes, 55));
+    fprintf(stdout,
+            "\n  Cmds %d, src %d, inst %d, litObjs %u, aux %d, stkDepth %u, code/src %.2f\n",
+            numCmds, codePtr->numSrcBytes, codePtr->numCodeBytes, codePtr->numLitObjects,
+            codePtr->numAuxDataItems, codePtr->maxStackDepth,
 #ifdef TCL_COMPILE_STATS
-	    (codePtr->numSrcBytes?
-	            ((float)codePtr->structureSize)/((float)codePtr->numSrcBytes) : 0.0));
+            (codePtr->numSrcBytes ? ((float)codePtr->structureSize) / ((float)codePtr->numSrcBytes)
+                                  : 0.0));
 #else
-	    0.0);
+            0.0);
 #endif
 #ifdef TCL_COMPILE_STATS
-    fprintf(stdout,
-	    "  Code %d = header %d+inst %d+litObj %d+exc %d+aux %d+cmdMap %d\n",
-	    codePtr->structureSize,
-	    (sizeof(ByteCode) - (sizeof(size_t) + sizeof(Tcl_Time))),
-	    codePtr->numCodeBytes,
-	    (codePtr->numLitObjects * sizeof(Tcl_Obj *)),
-	    (codePtr->numExceptRanges * sizeof(ExceptionRange)),
-	    (codePtr->numAuxDataItems * sizeof(AuxData)),
-	    codePtr->numCmdLocBytes);
+    fprintf(stdout, "  Code %d = header %d+inst %d+litObj %d+exc %d+aux %d+cmdMap %d\n",
+            codePtr->structureSize, (sizeof(ByteCode) - (sizeof(size_t) + sizeof(Tcl_Time))),
+            codePtr->numCodeBytes, (codePtr->numLitObjects * sizeof(Tcl_Obj *)),
+            (codePtr->numExceptRanges * sizeof(ExceptionRange)),
+            (codePtr->numAuxDataItems * sizeof(AuxData)), codePtr->numCmdLocBytes);
 #endif /* TCL_COMPILE_STATS */
 
     /*
@@ -2874,30 +2783,28 @@ TclPrintByteCodeObj(Tcl_Interp * interp, Tcl_Obj * objPtr)
      */
 
     if (codePtr->procPtr != NULL) {
-	Proc *procPtr = codePtr->procPtr;
-	int numCompiledLocals = procPtr->numCompiledLocals;
-	fprintf(stdout,
-	        "  Proc 0x%x, refCt %d, args %d, compiled locals %d\n",
-		(unsigned int) procPtr, procPtr->refCount, procPtr->numArgs,
-		numCompiledLocals);
-	if (numCompiledLocals > 0) {
-	    CompiledLocal *localPtr = procPtr->firstLocalPtr;
-	    for (i = 0;  i < numCompiledLocals;  i++) {
-		fprintf(stdout, "      slot %d%s%s%s%s%s%s", i,
-			((localPtr->flags & VAR_SCALAR)?  ", scalar"  : ""),
-			((localPtr->flags & VAR_ARRAY)?  ", array"  : ""),
-			((localPtr->flags & VAR_LINK)?  ", link"  : ""),
-			((localPtr->flags & VAR_ARGUMENT)?  ", arg"  : ""),
-			((localPtr->flags & VAR_TEMPORARY)? ", temp" : ""),
-			((localPtr->flags & VAR_RESOLVED)? ", resolved" : ""));
-		if (TclIsVarTemporary(localPtr)) {
-		    fprintf(stdout,	"\n");
-		} else {
-		    fprintf(stdout,	", \"%s\"\n", localPtr->name);
-		}
-		localPtr = localPtr->nextPtr;
-	    }
-	}
+        Proc *procPtr = codePtr->procPtr;
+        int numCompiledLocals = procPtr->numCompiledLocals;
+        fprintf(stdout, "  Proc 0x%x, refCt %d, args %d, compiled locals %d\n",
+                (unsigned int)procPtr, procPtr->refCount, procPtr->numArgs, numCompiledLocals);
+        if (numCompiledLocals > 0) {
+            CompiledLocal *localPtr = procPtr->firstLocalPtr;
+            for (i = 0; i < numCompiledLocals; i++) {
+                fprintf(stdout, "      slot %d%s%s%s%s%s%s", i,
+                        ((localPtr->flags & VAR_SCALAR) ? ", scalar" : ""),
+                        ((localPtr->flags & VAR_ARRAY) ? ", array" : ""),
+                        ((localPtr->flags & VAR_LINK) ? ", link" : ""),
+                        ((localPtr->flags & VAR_ARGUMENT) ? ", arg" : ""),
+                        ((localPtr->flags & VAR_TEMPORARY) ? ", temp" : ""),
+                        ((localPtr->flags & VAR_RESOLVED) ? ", resolved" : ""));
+                if (TclIsVarTemporary(localPtr)) {
+                    fprintf(stdout, "\n");
+                } else {
+                    fprintf(stdout, ", \"%s\"\n", localPtr->name);
+                }
+                localPtr = localPtr->nextPtr;
+            }
+        }
     }
 
     /*
@@ -2905,29 +2812,25 @@ TclPrintByteCodeObj(Tcl_Interp * interp, Tcl_Obj * objPtr)
      */
 
     if (codePtr->numExceptRanges > 0) {
-	fprintf(stdout, "  Exception ranges %d, depth %d:\n",
-	        codePtr->numExceptRanges, codePtr->maxExceptDepth);
-	for (i = 0;  i < codePtr->numExceptRanges;  i++) {
-	    ExceptionRange *rangePtr = &(codePtr->exceptArrayPtr[i]);
-	    fprintf(stdout, "      %d: level %d, %s, pc %d-%d, ",
-		    i, rangePtr->nestingLevel,
-		    ((rangePtr->type == LOOP_EXCEPTION_RANGE)
-			    ? "loop" : "catch"),
-		    rangePtr->codeOffset,
-		    (rangePtr->codeOffset + rangePtr->numCodeBytes - 1));
-	    switch (rangePtr->type) {
-	    case LOOP_EXCEPTION_RANGE:
-		fprintf(stdout,	"continue %d, break %d\n",
-		        rangePtr->continueOffset, rangePtr->breakOffset);
-		break;
-	    case CATCH_EXCEPTION_RANGE:
-		fprintf(stdout,	"catch %d\n", rangePtr->catchOffset);
-		break;
-	    default:
-		panic("TclPrintByteCodeObj: bad ExceptionRange type %d\n",
-		        rangePtr->type);
-	    }
-	}
+        fprintf(stdout, "  Exception ranges %d, depth %d:\n", codePtr->numExceptRanges,
+                codePtr->maxExceptDepth);
+        for (i = 0; i < codePtr->numExceptRanges; i++) {
+            ExceptionRange *rangePtr = &(codePtr->exceptArrayPtr[i]);
+            fprintf(stdout, "      %d: level %d, %s, pc %d-%d, ", i, rangePtr->nestingLevel,
+                    ((rangePtr->type == LOOP_EXCEPTION_RANGE) ? "loop" : "catch"),
+                    rangePtr->codeOffset, (rangePtr->codeOffset + rangePtr->numCodeBytes - 1));
+            switch (rangePtr->type) {
+            case LOOP_EXCEPTION_RANGE:
+                fprintf(stdout, "continue %d, break %d\n", rangePtr->continueOffset,
+                        rangePtr->breakOffset);
+                break;
+            case CATCH_EXCEPTION_RANGE:
+                fprintf(stdout, "catch %d\n", rangePtr->catchOffset);
+                break;
+            default:
+                panic("TclPrintByteCodeObj: bad ExceptionRange type %d\n", rangePtr->type);
+            }
+        }
     }
 
     /*
@@ -2936,12 +2839,12 @@ TclPrintByteCodeObj(Tcl_Interp * interp, Tcl_Obj * objPtr)
      */
 
     if (numCmds == 0) {
-	pc = codeStart;
-	while (pc < codeLimit) {
-	    fprintf(stdout, "    ");
-	    pc += TclPrintInstruction(codePtr, pc);
-	}
-	return;
+        pc = codeStart;
+        while (pc < codeLimit) {
+            fprintf(stdout, "    ");
+            pc += TclPrintInstruction(codePtr, pc);
+        }
+        return;
     }
 
     /*
@@ -2952,55 +2855,53 @@ TclPrintByteCodeObj(Tcl_Interp * interp, Tcl_Obj * objPtr)
     fprintf(stdout, "  Commands %d:", numCmds);
     codeDeltaNext = codePtr->codeDeltaStart;
     codeLengthNext = codePtr->codeLengthStart;
-    srcDeltaNext  = codePtr->srcDeltaStart;
+    srcDeltaNext = codePtr->srcDeltaStart;
     srcLengthNext = codePtr->srcLengthStart;
     codeOffset = srcOffset = 0;
-    for (i = 0;  i < numCmds;  i++) {
-	if ((unsigned int) (*codeDeltaNext) == (unsigned int) 0xFF) {
-	    codeDeltaNext++;
-	    delta = TclGetInt4AtPtr(codeDeltaNext);
-	    codeDeltaNext += 4;
-	} else {
-	    delta = TclGetInt1AtPtr(codeDeltaNext);
-	    codeDeltaNext++;
-	}
-	codeOffset += delta;
+    for (i = 0; i < numCmds; i++) {
+        if ((unsigned int)(*codeDeltaNext) == (unsigned int)0xFF) {
+            codeDeltaNext++;
+            delta = TclGetInt4AtPtr(codeDeltaNext);
+            codeDeltaNext += 4;
+        } else {
+            delta = TclGetInt1AtPtr(codeDeltaNext);
+            codeDeltaNext++;
+        }
+        codeOffset += delta;
 
-	if ((unsigned int) (*codeLengthNext) == (unsigned int) 0xFF) {
-	    codeLengthNext++;
-	    codeLen = TclGetInt4AtPtr(codeLengthNext);
-	    codeLengthNext += 4;
-	} else {
-	    codeLen = TclGetInt1AtPtr(codeLengthNext);
-	    codeLengthNext++;
-	}
+        if ((unsigned int)(*codeLengthNext) == (unsigned int)0xFF) {
+            codeLengthNext++;
+            codeLen = TclGetInt4AtPtr(codeLengthNext);
+            codeLengthNext += 4;
+        } else {
+            codeLen = TclGetInt1AtPtr(codeLengthNext);
+            codeLengthNext++;
+        }
 
-	if ((unsigned int) (*srcDeltaNext) == (unsigned int) 0xFF) {
-	    srcDeltaNext++;
-	    delta = TclGetInt4AtPtr(srcDeltaNext);
-	    srcDeltaNext += 4;
-	} else {
-	    delta = TclGetInt1AtPtr(srcDeltaNext);
-	    srcDeltaNext++;
-	}
-	srcOffset += delta;
+        if ((unsigned int)(*srcDeltaNext) == (unsigned int)0xFF) {
+            srcDeltaNext++;
+            delta = TclGetInt4AtPtr(srcDeltaNext);
+            srcDeltaNext += 4;
+        } else {
+            delta = TclGetInt1AtPtr(srcDeltaNext);
+            srcDeltaNext++;
+        }
+        srcOffset += delta;
 
-	if ((unsigned int) (*srcLengthNext) == (unsigned int) 0xFF) {
-	    srcLengthNext++;
-	    srcLen = TclGetInt4AtPtr(srcLengthNext);
-	    srcLengthNext += 4;
-	} else {
-	    srcLen = TclGetInt1AtPtr(srcLengthNext);
-	    srcLengthNext++;
-	}
+        if ((unsigned int)(*srcLengthNext) == (unsigned int)0xFF) {
+            srcLengthNext++;
+            srcLen = TclGetInt4AtPtr(srcLengthNext);
+            srcLengthNext += 4;
+        } else {
+            srcLen = TclGetInt1AtPtr(srcLengthNext);
+            srcLengthNext++;
+        }
 
-	fprintf(stdout,	"%s%4d: pc %d-%d, src %d-%d",
-		((i % 2)? "   	" : "\n   "),
-		(i+1), codeOffset, (codeOffset + codeLen - 1),
-		srcOffset, (srcOffset + srcLen - 1));
+        fprintf(stdout, "%s%4d: pc %d-%d, src %d-%d", ((i % 2) ? "   	" : "\n   "), (i + 1),
+                codeOffset, (codeOffset + codeLen - 1), srcOffset, (srcOffset + srcLen - 1));
     }
     if (numCmds > 0) {
-	fprintf(stdout,	"\n");
+        fprintf(stdout, "\n");
     }
 
     /*
@@ -3010,63 +2911,62 @@ TclPrintByteCodeObj(Tcl_Interp * interp, Tcl_Obj * objPtr)
      */
 
     codeDeltaNext = codePtr->codeDeltaStart;
-    srcDeltaNext  = codePtr->srcDeltaStart;
+    srcDeltaNext = codePtr->srcDeltaStart;
     srcLengthNext = codePtr->srcLengthStart;
     codeOffset = srcOffset = 0;
     pc = codeStart;
-    for (i = 0;  i < numCmds;  i++) {
-	if ((unsigned int) (*codeDeltaNext) == (unsigned int) 0xFF) {
-	    codeDeltaNext++;
-	    delta = TclGetInt4AtPtr(codeDeltaNext);
-	    codeDeltaNext += 4;
-	} else {
-	    delta = TclGetInt1AtPtr(codeDeltaNext);
-	    codeDeltaNext++;
-	}
-	codeOffset += delta;
+    for (i = 0; i < numCmds; i++) {
+        if ((unsigned int)(*codeDeltaNext) == (unsigned int)0xFF) {
+            codeDeltaNext++;
+            delta = TclGetInt4AtPtr(codeDeltaNext);
+            codeDeltaNext += 4;
+        } else {
+            delta = TclGetInt1AtPtr(codeDeltaNext);
+            codeDeltaNext++;
+        }
+        codeOffset += delta;
 
-	if ((unsigned int) (*srcDeltaNext) == (unsigned int) 0xFF) {
-	    srcDeltaNext++;
-	    delta = TclGetInt4AtPtr(srcDeltaNext);
-	    srcDeltaNext += 4;
-	} else {
-	    delta = TclGetInt1AtPtr(srcDeltaNext);
-	    srcDeltaNext++;
-	}
-	srcOffset += delta;
+        if ((unsigned int)(*srcDeltaNext) == (unsigned int)0xFF) {
+            srcDeltaNext++;
+            delta = TclGetInt4AtPtr(srcDeltaNext);
+            srcDeltaNext += 4;
+        } else {
+            delta = TclGetInt1AtPtr(srcDeltaNext);
+            srcDeltaNext++;
+        }
+        srcOffset += delta;
 
-	if ((unsigned int) (*srcLengthNext) == (unsigned int) 0xFF) {
-	    srcLengthNext++;
-	    srcLen = TclGetInt4AtPtr(srcLengthNext);
-	    srcLengthNext += 4;
-	} else {
-	    srcLen = TclGetInt1AtPtr(srcLengthNext);
-	    srcLengthNext++;
-	}
+        if ((unsigned int)(*srcLengthNext) == (unsigned int)0xFF) {
+            srcLengthNext++;
+            srcLen = TclGetInt4AtPtr(srcLengthNext);
+            srcLengthNext += 4;
+        } else {
+            srcLen = TclGetInt1AtPtr(srcLengthNext);
+            srcLengthNext++;
+        }
 
-	/*
+        /*
 	 * Print instructions before command i.
 	 */
 
-	while ((pc-codeStart) < codeOffset) {
-	    fprintf(stdout, "    ");
-	    pc += TclPrintInstruction(codePtr, pc);
-	}
+        while ((pc - codeStart) < codeOffset) {
+            fprintf(stdout, "    ");
+            pc += TclPrintInstruction(codePtr, pc);
+        }
 
-	fprintf(stdout, "  Command %d: ", (i+1));
-	TclPrintSource(stdout, (codePtr->source + srcOffset),
-	        TclMin(srcLen, 55));
-	fprintf(stdout, "\n");
+        fprintf(stdout, "  Command %d: ", (i + 1));
+        TclPrintSource(stdout, (codePtr->source + srcOffset), TclMin(srcLen, 55));
+        fprintf(stdout, "\n");
     }
     if (pc < codeLimit) {
-	/*
+        /*
 	 * Print instructions after the last command.
 	 */
 
-	while (pc < codeLimit) {
-	    fprintf(stdout, "    ");
-	    pc += TclPrintInstruction(codePtr, pc);
-	}
+        while (pc < codeLimit) {
+            fprintf(stdout, "    ");
+            pc += TclPrintInstruction(codePtr, pc);
+        }
     }
 }
 #endif /* TCL_COMPILE_DEBUG */
@@ -3088,8 +2988,7 @@ TclPrintByteCodeObj(Tcl_Interp * interp, Tcl_Obj * objPtr)
  *----------------------------------------------------------------------
  */
 
-int
-TclPrintInstruction(ByteCode* codePtr, unsigned char * pc)
+int TclPrintInstruction(ByteCode *codePtr, unsigned char *pc)
 {
     Proc *procPtr = codePtr->procPtr;
     unsigned char opCode = *pc;
@@ -3099,92 +2998,86 @@ TclPrintInstruction(ByteCode* codePtr, unsigned char * pc)
     int opnd, i, j;
 
     fprintf(stdout, "(%u) %s ", pcOffset, instDesc->name);
-    for (i = 0;  i < instDesc->numOperands;  i++) {
-	switch (instDesc->opTypes[i]) {
-	case OPERAND_INT1:
-	    opnd = TclGetInt1AtPtr(pc+1+i);
-	    if ((i == 0) && ((opCode == INST_JUMP1)
-			     || (opCode == INST_JUMP_TRUE1)
-		             || (opCode == INST_JUMP_FALSE1))) {
-		fprintf(stdout, "%d  	# pc %u", opnd, (pcOffset + opnd));
-	    } else {
-		fprintf(stdout, "%d", opnd);
-	    }
-	    break;
-	case OPERAND_INT4:
-	    opnd = TclGetInt4AtPtr(pc+1+i);
-	    if ((i == 0) && ((opCode == INST_JUMP4)
-			     || (opCode == INST_JUMP_TRUE4)
-		             || (opCode == INST_JUMP_FALSE4))) {
-		fprintf(stdout, "%d  	# pc %u", opnd, (pcOffset + opnd));
-	    } else {
-		fprintf(stdout, "%d", opnd);
-	    }
-	    break;
-	case OPERAND_UINT1:
-	    opnd = TclGetUInt1AtPtr(pc+1+i);
-	    if ((i == 0) && (opCode == INST_PUSH1)) {
-		fprintf(stdout, "%u  	# ", (unsigned int) opnd);
-		TclPrintObject(stdout, codePtr->objArrayPtr[opnd], 40);
-	    } else if ((i == 0) && ((opCode == INST_LOAD_SCALAR1)
-				    || (opCode == INST_LOAD_ARRAY1)
-				    || (opCode == INST_STORE_SCALAR1)
-				    || (opCode == INST_STORE_ARRAY1))) {
-		int localCt = procPtr->numCompiledLocals;
-		CompiledLocal *localPtr = procPtr->firstLocalPtr;
-		if (opnd >= localCt) {
-		    panic("TclPrintInstruction: bad local var index %u (%u locals)\n",
-			     (unsigned int) opnd, localCt);
-		    return instDesc->numBytes;
-		}
-		for (j = 0;  j < opnd;  j++) {
-		    localPtr = localPtr->nextPtr;
-		}
-		if (TclIsVarTemporary(localPtr)) {
-		    fprintf(stdout, "%u	# temp var %u",
-			    (unsigned int) opnd, (unsigned int) opnd);
-		} else {
-		    fprintf(stdout, "%u	# var ", (unsigned int) opnd);
-		    TclPrintSource(stdout, localPtr->name, 40);
-		}
-	    } else {
-		fprintf(stdout, "%u ", (unsigned int) opnd);
-	    }
-	    break;
-	case OPERAND_UINT4:
-	    opnd = TclGetUInt4AtPtr(pc+1+i);
-	    if (opCode == INST_PUSH4) {
-		fprintf(stdout, "%u  	# ", opnd);
-		TclPrintObject(stdout, codePtr->objArrayPtr[opnd], 40);
-	    } else if ((i == 0) && ((opCode == INST_LOAD_SCALAR4)
-				    || (opCode == INST_LOAD_ARRAY4)
-				    || (opCode == INST_STORE_SCALAR4)
-				    || (opCode == INST_STORE_ARRAY4))) {
-		int localCt = procPtr->numCompiledLocals;
-		CompiledLocal *localPtr = procPtr->firstLocalPtr;
-		if (opnd >= localCt) {
-		    panic("TclPrintInstruction: bad local var index %u (%u locals)\n",
-			     (unsigned int) opnd, localCt);
-		    return instDesc->numBytes;
-		}
-		for (j = 0;  j < opnd;  j++) {
-		    localPtr = localPtr->nextPtr;
-		}
-		if (TclIsVarTemporary(localPtr)) {
-		    fprintf(stdout, "%u	# temp var %u",
-			    (unsigned int) opnd, (unsigned int) opnd);
-		} else {
-		    fprintf(stdout, "%u	# var ", (unsigned int) opnd);
-		    TclPrintSource(stdout, localPtr->name, 40);
-		}
-	    } else {
-		fprintf(stdout, "%u ", (unsigned int) opnd);
-	    }
-	    break;
-	case OPERAND_NONE:
-	default:
-	    break;
-	}
+    for (i = 0; i < instDesc->numOperands; i++) {
+        switch (instDesc->opTypes[i]) {
+        case OPERAND_INT1:
+            opnd = TclGetInt1AtPtr(pc + 1 + i);
+            if ((i == 0) && ((opCode == INST_JUMP1) || (opCode == INST_JUMP_TRUE1) ||
+                             (opCode == INST_JUMP_FALSE1))) {
+                fprintf(stdout, "%d  	# pc %u", opnd, (pcOffset + opnd));
+            } else {
+                fprintf(stdout, "%d", opnd);
+            }
+            break;
+        case OPERAND_INT4:
+            opnd = TclGetInt4AtPtr(pc + 1 + i);
+            if ((i == 0) && ((opCode == INST_JUMP4) || (opCode == INST_JUMP_TRUE4) ||
+                             (opCode == INST_JUMP_FALSE4))) {
+                fprintf(stdout, "%d  	# pc %u", opnd, (pcOffset + opnd));
+            } else {
+                fprintf(stdout, "%d", opnd);
+            }
+            break;
+        case OPERAND_UINT1:
+            opnd = TclGetUInt1AtPtr(pc + 1 + i);
+            if ((i == 0) && (opCode == INST_PUSH1)) {
+                fprintf(stdout, "%u  	# ", (unsigned int)opnd);
+                TclPrintObject(stdout, codePtr->objArrayPtr[opnd], 40);
+            } else if ((i == 0) &&
+                       ((opCode == INST_LOAD_SCALAR1) || (opCode == INST_LOAD_ARRAY1) ||
+                        (opCode == INST_STORE_SCALAR1) || (opCode == INST_STORE_ARRAY1))) {
+                int localCt = procPtr->numCompiledLocals;
+                CompiledLocal *localPtr = procPtr->firstLocalPtr;
+                if (opnd >= localCt) {
+                    panic("TclPrintInstruction: bad local var index %u (%u locals)\n",
+                          (unsigned int)opnd, localCt);
+                    return instDesc->numBytes;
+                }
+                for (j = 0; j < opnd; j++) {
+                    localPtr = localPtr->nextPtr;
+                }
+                if (TclIsVarTemporary(localPtr)) {
+                    fprintf(stdout, "%u	# temp var %u", (unsigned int)opnd, (unsigned int)opnd);
+                } else {
+                    fprintf(stdout, "%u	# var ", (unsigned int)opnd);
+                    TclPrintSource(stdout, localPtr->name, 40);
+                }
+            } else {
+                fprintf(stdout, "%u ", (unsigned int)opnd);
+            }
+            break;
+        case OPERAND_UINT4:
+            opnd = TclGetUInt4AtPtr(pc + 1 + i);
+            if (opCode == INST_PUSH4) {
+                fprintf(stdout, "%u  	# ", opnd);
+                TclPrintObject(stdout, codePtr->objArrayPtr[opnd], 40);
+            } else if ((i == 0) &&
+                       ((opCode == INST_LOAD_SCALAR4) || (opCode == INST_LOAD_ARRAY4) ||
+                        (opCode == INST_STORE_SCALAR4) || (opCode == INST_STORE_ARRAY4))) {
+                int localCt = procPtr->numCompiledLocals;
+                CompiledLocal *localPtr = procPtr->firstLocalPtr;
+                if (opnd >= localCt) {
+                    panic("TclPrintInstruction: bad local var index %u (%u locals)\n",
+                          (unsigned int)opnd, localCt);
+                    return instDesc->numBytes;
+                }
+                for (j = 0; j < opnd; j++) {
+                    localPtr = localPtr->nextPtr;
+                }
+                if (TclIsVarTemporary(localPtr)) {
+                    fprintf(stdout, "%u	# temp var %u", (unsigned int)opnd, (unsigned int)opnd);
+                } else {
+                    fprintf(stdout, "%u	# var ", (unsigned int)opnd);
+                    TclPrintSource(stdout, localPtr->name, 40);
+                }
+            } else {
+                fprintf(stdout, "%u ", (unsigned int)opnd);
+            }
+            break;
+        case OPERAND_NONE:
+        default:
+            break;
+        }
     }
     fprintf(stdout, "\n");
     return instDesc->numBytes;
@@ -3207,8 +3100,7 @@ TclPrintInstruction(ByteCode* codePtr, unsigned char * pc)
  *----------------------------------------------------------------------
  */
 
-void
-TclPrintObject(FILE * outFile, Tcl_Obj * objPtr, int maxChars)
+void TclPrintObject(FILE *outFile, Tcl_Obj *objPtr, int maxChars)
 {
     char *bytes;
     int length;
@@ -3235,43 +3127,42 @@ TclPrintObject(FILE * outFile, Tcl_Obj * objPtr, int maxChars)
  *----------------------------------------------------------------------
  */
 
-void
-TclPrintSource(FILE * outFile, CONST char * string, int maxChars)
+void TclPrintSource(FILE *outFile, CONST char *string, int maxChars)
 {
     register CONST char *p;
     register int i = 0;
 
     if (string == NULL) {
-	fprintf(outFile, "\"\"");
-	return;
+        fprintf(outFile, "\"\"");
+        return;
     }
 
     fprintf(outFile, "\"");
     p = string;
-    for (;  (*p != '\0') && (i < maxChars);  p++, i++) {
-	switch (*p) {
-	    case '"':
-		fprintf(outFile, "\\\"");
-		continue;
-	    case '\f':
-		fprintf(outFile, "\\f");
-		continue;
-	    case '\n':
-		fprintf(outFile, "\\n");
-		continue;
-            case '\r':
-		fprintf(outFile, "\\r");
-		continue;
-	    case '\t':
-		fprintf(outFile, "\\t");
-		continue;
-            case '\v':
-		fprintf(outFile, "\\v");
-		continue;
-	    default:
-		fprintf(outFile, "%c", *p);
-		continue;
-	}
+    for (; (*p != '\0') && (i < maxChars); p++, i++) {
+        switch (*p) {
+        case '"':
+            fprintf(outFile, "\\\"");
+            continue;
+        case '\f':
+            fprintf(outFile, "\\f");
+            continue;
+        case '\n':
+            fprintf(outFile, "\\n");
+            continue;
+        case '\r':
+            fprintf(outFile, "\\r");
+            continue;
+        case '\t':
+            fprintf(outFile, "\\t");
+            continue;
+        case '\v':
+            fprintf(outFile, "\\v");
+            continue;
+        default:
+            fprintf(outFile, "%c", *p);
+            continue;
+        }
     }
     fprintf(outFile, "\"");
 }
@@ -3297,28 +3188,24 @@ TclPrintSource(FILE * outFile, CONST char * string, int maxChars)
  *----------------------------------------------------------------------
  */
 
-void
-RecordByteCodeStats(ByteCode * codePtr)
+void RecordByteCodeStats(ByteCode *codePtr)
 {
-    Interp *iPtr = (Interp *) *codePtr->interpHandle;
+    Interp *iPtr = (Interp *)*codePtr->interpHandle;
     register ByteCodeStats *statsPtr = &(iPtr->stats);
 
     statsPtr->numCompilations++;
-    statsPtr->totalSrcBytes        += (double) codePtr->numSrcBytes;
-    statsPtr->totalByteCodeBytes   += (double) codePtr->structureSize;
-    statsPtr->currentSrcBytes      += (double) codePtr->numSrcBytes;
-    statsPtr->currentByteCodeBytes += (double) codePtr->structureSize;
+    statsPtr->totalSrcBytes += (double)codePtr->numSrcBytes;
+    statsPtr->totalByteCodeBytes += (double)codePtr->structureSize;
+    statsPtr->currentSrcBytes += (double)codePtr->numSrcBytes;
+    statsPtr->currentByteCodeBytes += (double)codePtr->structureSize;
 
     statsPtr->srcCount[TclLog2(codePtr->numSrcBytes)]++;
     statsPtr->byteCodeCount[TclLog2((int)(codePtr->structureSize))]++;
 
-    statsPtr->currentInstBytes   += (double) codePtr->numCodeBytes;
-    statsPtr->currentLitBytes    +=
-	    (double) (codePtr->numLitObjects * sizeof(Tcl_Obj *));
-    statsPtr->currentExceptBytes +=
-	    (double) (codePtr->numExceptRanges * sizeof(ExceptionRange));
-    statsPtr->currentAuxBytes    +=
-            (double) (codePtr->numAuxDataItems * sizeof(AuxData));
-    statsPtr->currentCmdMapBytes += (double) codePtr->numCmdLocBytes;
+    statsPtr->currentInstBytes += (double)codePtr->numCodeBytes;
+    statsPtr->currentLitBytes += (double)(codePtr->numLitObjects * sizeof(Tcl_Obj *));
+    statsPtr->currentExceptBytes += (double)(codePtr->numExceptRanges * sizeof(ExceptionRange));
+    statsPtr->currentAuxBytes += (double)(codePtr->numAuxDataItems * sizeof(AuxData));
+    statsPtr->currentCmdMapBytes += (double)codePtr->numCmdLocBytes;
 }
 #endif /* TCL_COMPILE_STATS */

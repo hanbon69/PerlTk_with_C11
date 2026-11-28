@@ -46,10 +46,6 @@
 #  define TkCopyAndGlobalEval (*TkintdeclsVptr->V_TkCopyAndGlobalEval)
 #endif
 
-#ifndef TkCreateBindingProcedure
-#  define TkCreateBindingProcedure (*TkintdeclsVptr->V_TkCreateBindingProcedure)
-#endif
-
 #ifndef TkCreateCursorFromData
 #  define TkCreateCursorFromData (*TkintdeclsVptr->V_TkCreateCursorFromData)
 #endif

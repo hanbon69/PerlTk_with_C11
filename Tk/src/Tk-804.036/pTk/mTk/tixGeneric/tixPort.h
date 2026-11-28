@@ -30,33 +30,31 @@
 #endif
 
 #if (!defined(__WIN32__)) && (!defined(_WIN32)) && (!defined(MAC_TCL)) && (!defined(__PM__))
-    /*
+/*
      * The Tcl/Tk porting stuff is needed only in Unix.
      */
 #if !defined(_TCLPORT) && !defined(_TKPORT)
-#  if defined(_TKINT) || defined(_LANG)
-#    include "tkPort.h"
-#  else
-#    include "tclPort.h"
-#  endif
+#if defined(_TKINT) || defined(_LANG)
+#include "tkPort.h"
+#else
+#include "tclPort.h"
 #endif
 #endif
-
+#endif
 
 #if defined(WIN32) || defined(_WIN32) || defined(__WIN32__) || defined(__PM__)
-#   include "tixWinPort.h"
+#include "tixWinPort.h"
 #else
-#   if defined(MAC_TCL)
-#	include "tixMacPort.h"
-#   else
-#	include "tixUnixPort.h"
-#   endif
+#if defined(MAC_TCL)
+#include "tixMacPort.h"
+#else
+#include "tixUnixPort.h"
+#endif
 #endif
 
-
-EXTERN Tcl_HashTable *	TixGetHashTable _ANSI_ARGS_((Tcl_Interp * interp,
-			    char * name, Tcl_InterpDeleteProc *deleteProc));
-#define _TixGetHashTable(i,n,p) TixGetHashTable(i,n,p)
+EXTERN Tcl_HashTable *TixGetHashTable _ANSI_ARGS_((Tcl_Interp * interp, char *name,
+                                                   Tcl_InterpDeleteProc *deleteProc));
+#define _TixGetHashTable(i, n, p) TixGetHashTable(i, n, p)
 
 #if (TK_MAJOR_VERSION > 4)
 
@@ -67,15 +65,11 @@ EXTERN Tcl_HashTable *	TixGetHashTable _ANSI_ARGS_((Tcl_Interp * interp,
 typedef Tk_Font TixFont;
 #define TixFontId(font) Tk_FontId(font)
 
-EXTERN void		TixComputeTextGeometry _ANSI_ARGS_((
-			    TixFont fontStructPtr, char *string,
-			    int numChars, int wrapLength, int *widthPtr,
-			    int *heightPtr));
-EXTERN void		TixDisplayText _ANSI_ARGS_((Display *display,
-			    Drawable drawable, TixFont font,
-			    char *string, int numChars, int x, int y,
-			    int length, Tk_Justify justify, int underline,
-			    GC gc));
+EXTERN void TixComputeTextGeometry _ANSI_ARGS_((TixFont fontStructPtr, char *string, int numChars,
+                                                int wrapLength, int *widthPtr, int *heightPtr));
+EXTERN void TixDisplayText _ANSI_ARGS_((Display * display, Drawable drawable, TixFont font,
+                                        char *string, int numChars, int x, int y, int length,
+                                        Tk_Justify justify, int underline, GC gc));
 
 #define TixFreeFont Tk_FreeFont
 #define TixNameOfFont Tk_NameOfFont
@@ -83,7 +77,7 @@ EXTERN void		TixDisplayText _ANSI_ARGS_((Display *display,
 
 #else
 
-typedef XFontStruct* TixFont;
+typedef XFontStruct *TixFont;
 #define TixFontId(font) ((font)->fid)
 #define TixComputeTextGeometry TkComputeTextGeometry
 #define TixDisplayText TkDisplayText
@@ -92,17 +86,15 @@ typedef XFontStruct* TixFont;
 #define TixGetFont Tk_GetFontStruct
 
 #ifndef TkDisplayText
-EXTERN void		TkDisplayText _ANSI_ARGS_((Display *display,
-			    Drawable drawable, XFontStruct *fontStructPtr,
-			    char *string, int numChars, int x, int y,
-			    int length, Tk_Justify justify, int underline,
-			    GC gc));
+EXTERN void TkDisplayText _ANSI_ARGS_((Display * display, Drawable drawable,
+                                       XFontStruct *fontStructPtr, char *string, int numChars,
+                                       int x, int y, int length, Tk_Justify justify, int underline,
+                                       GC gc));
 #endif
 #ifndef TkComputeTextGeometry
-EXTERN void		TkComputeTextGeometry _ANSI_ARGS_((
-			    XFontStruct *fontStructPtr, char *string,
-			    int numChars, int wrapLength, int *widthPtr,
-			    int *heightPtr));
+EXTERN void TkComputeTextGeometry _ANSI_ARGS_((XFontStruct * fontStructPtr, char *string,
+                                               int numChars, int wrapLength, int *widthPtr,
+                                               int *heightPtr));
 #endif
 
 #endif

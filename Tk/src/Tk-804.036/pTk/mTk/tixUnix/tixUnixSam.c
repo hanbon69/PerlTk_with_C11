@@ -13,28 +13,26 @@
 
 #include "tixSamLib.c"
 
-int		SamTix_Init _ANSI_ARGS_((Tcl_Interp *interp));
+int SamTix_Init _ANSI_ARGS_((Tcl_Interp * interp));
 
-int
-Tixsam_Init(Tcl_Interp * interp)
+int Tixsam_Init(Tcl_Interp *interp)
 {
-    Tcl_Interp * Et_Interp = interp;
+    Tcl_Interp *Et_Interp = interp;
 
-    if (TixInitSam(interp) != TCL_OK ){
-	return TCL_ERROR;
+    if (TixInitSam(interp) != TCL_OK) {
+        return TCL_ERROR;
     }
-    if (LoadScripts(interp) != TCL_OK ){
-	return TCL_ERROR;
+    if (LoadScripts(interp) != TCL_OK) {
+        return TCL_ERROR;
     }
     if (Tcl_GlobalEval(interp, "__tixInit") != TCL_OK) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
 
     return TCL_OK;
 }
 
-int
-Tixsam_SafeInit(Tcl_Interp * interp)
+int Tixsam_SafeInit(Tcl_Interp *interp)
 {
     return Tixsam_Init(interp);
 }

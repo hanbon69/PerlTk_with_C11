@@ -26,8 +26,8 @@
  * Structure needed for the canvas visitor
  */
 typedef struct VisitAssocData {
-    struct VisitAssocData *nextPtr;     /* pointer to next OptionAssocData */
-    struct Tk_VisitorType visitorType;  /* (remaining chars) */
+    struct VisitAssocData *nextPtr;    /* pointer to next OptionAssocData */
+    struct Tk_VisitorType visitorType; /* (remaining chars) */
 } VisitAssocData;
 
 /*
@@ -42,19 +42,19 @@ typedef struct VisitAssocData {
  */
 
 typedef struct TagSearch {
-    TkCanvas *canvasPtr;        /* Canvas widget being searched. */
-    Tk_Uid tag;                 /* Tag to search for.   0 means return
+    TkCanvas *canvasPtr; /* Canvas widget being searched. */
+    Tk_Uid tag;          /* Tag to search for.   0 means return
 				 * all items. */
-    Tk_Item *currentPtr;        /* Pointer to last item returned. */
-    Tk_Item *lastPtr;           /* The item right before the currentPtr
+    Tk_Item *currentPtr; /* Pointer to last item returned. */
+    Tk_Item *lastPtr;    /* The item right before the currentPtr
 				 * is tracked so if the currentPtr is
 				 * deleted we don't have to start from the
 				 * beginning. */
-    int searchOver;             /* Non-zero means NextItem should always
+    int searchOver;      /* Non-zero means NextItem should always
 				 * return NULL. */
 } TagSearch;
 
-#else /* USE_OLD_TAG_SEARCH */
+#else  /* USE_OLD_TAG_SEARCH */
 /*
  * The structure defined below is used to keep track of a tag search
  * in progress.  No field should be accessed by anyone other than
@@ -75,25 +75,25 @@ typedef struct TagSearch {
  */
 
 typedef struct TagSearch {
-    TkCanvas *canvasPtr;        /* Canvas widget being searched. */
-    Tk_Item *currentPtr;        /* Pointer to last item returned. */
-    Tk_Item *lastPtr;           /* The item right before the currentPtr
+    TkCanvas *canvasPtr; /* Canvas widget being searched. */
+    Tk_Item *currentPtr; /* Pointer to last item returned. */
+    Tk_Item *lastPtr;    /* The item right before the currentPtr
 				 * is tracked so if the currentPtr is
 				 * deleted we don't have to start from the
 				 * beginning. */
-    int searchOver;             /* Non-zero means NextItem should always
+    int searchOver;      /* Non-zero means NextItem should always
 				 * return NULL. */
-    int type;                   /* search type */
-    int id;                     /* item id for searches by id */
+    int type;            /* search type */
+    int id;              /* item id for searches by id */
 
-    char *string;               /* tag expression string */
-    int stringIndex;            /* current position in string scan */
-    int stringLength;           /* length of tag expression string */
+    char *string;     /* tag expression string */
+    int stringIndex;  /* current position in string scan */
+    int stringLength; /* length of tag expression string */
 
-    char *rewritebuffer;        /* tag string (after removing escapes) */
-    unsigned int rewritebufferAllocated;        /* available space for rewrites */
+    char *rewritebuffer;                 /* tag string (after removing escapes) */
+    unsigned int rewritebufferAllocated; /* available space for rewrites */
 
-    TagSearchExpr *expr;        /* compiled tag expression */
+    TagSearchExpr *expr; /* compiled tag expression */
 } TagSearch;
 #endif /* USE_OLD_TAG_SEARCH */
 
@@ -102,147 +102,114 @@ typedef struct TagSearch {
  */
 
 static Tk_CustomOption stateOption = {
-    TkStateParseProc,
-    TkStatePrintProc,
-    (ClientData) NULL   /* only "normal" and "disabled" */
+    TkStateParseProc, TkStatePrintProc, (ClientData)NULL /* only "normal" and "disabled" */
 };
 
-static Tk_CustomOption tileOption = {
-    Tk_TileParseProc,
-    Tk_TilePrintProc,
-    (ClientData) NULL
-};
+static Tk_CustomOption tileOption = { Tk_TileParseProc, Tk_TilePrintProc, (ClientData)NULL };
 
-static Tk_CustomOption offsetOption = {
-    Tk_OffsetParseProc,
-    Tk_OffsetPrintProc,
-    (ClientData) TK_OFFSET_RELATIVE
-};
+static Tk_CustomOption offsetOption = { Tk_OffsetParseProc, Tk_OffsetPrintProc,
+                                        (ClientData)TK_OFFSET_RELATIVE };
 
-static int CanvGroupParseProc _ANSI_ARGS_((ClientData clientData,
-	Tcl_Interp *interp, Tk_Window tkwin, Tcl_Obj * value, char *widgRec,
-	int offset));
+static int CanvGroupParseProc _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp,
+                                           Tk_Window tkwin, Tcl_Obj *value, char *widgRec,
+                                           int offset));
 
-static Tcl_Obj * CanvGroupPrintProc _ANSI_ARGS_((ClientData clientData,
-	Tk_Window tkwin, char *widgRec, int offset,
-	Tcl_FreeProc **freeProcPtr));
+static Tcl_Obj *CanvGroupPrintProc _ANSI_ARGS_((ClientData clientData, Tk_Window tkwin,
+                                                char *widgRec, int offset,
+                                                Tcl_FreeProc **freeProcPtr));
 
-static Tk_CustomOption groupOption = {
-    CanvGroupParseProc,
-    CanvGroupPrintProc,
-    (ClientData) NULL
-};
+static Tk_CustomOption groupOption = { CanvGroupParseProc, CanvGroupPrintProc, (ClientData)NULL };
 
 /*
  * Information used for argv parsing.
  */
 
 static Tk_ConfigSpec configSpecs[] = {
-    {TK_CONFIG_CUSTOM, "-activegroup", "activeGroup", "ActiveGroup", "0",
-	Tk_Offset(TkCanvas, activeGroup), TK_CONFIG_DONT_SET_DEFAULT, &groupOption},
-    {TK_CONFIG_BORDER, "-background", "background", "Background",
-	DEF_CANVAS_BG_COLOR, Tk_Offset(TkCanvas, bgBorder),
-	TK_CONFIG_COLOR_ONLY},
-    {TK_CONFIG_BORDER, "-background", "background", "Background",
-	DEF_CANVAS_BG_MONO, Tk_Offset(TkCanvas, bgBorder),
-	TK_CONFIG_MONO_ONLY},
-    {TK_CONFIG_SYNONYM, "-bd", "borderWidth", (char *) NULL,
-	(char *) NULL, 0, 0},
-    {TK_CONFIG_SYNONYM, "-bg", "background", (char *) NULL,
-	(char *) NULL, 0, 0},
-    {TK_CONFIG_PIXELS, "-borderwidth", "borderWidth", "BorderWidth",
-	DEF_CANVAS_BORDER_WIDTH, Tk_Offset(TkCanvas, borderWidth), 0},
-    {TK_CONFIG_DOUBLE, "-closeenough", "closeEnough", "CloseEnough",
-	DEF_CANVAS_CLOSE_ENOUGH, Tk_Offset(TkCanvas, closeEnough), 0},
-    {TK_CONFIG_BOOLEAN, "-confine", "confine", "Confine",
-	DEF_CANVAS_CONFINE, Tk_Offset(TkCanvas, confine), 0},
-    {TK_CONFIG_ACTIVE_CURSOR, "-cursor", "cursor", "Cursor",
-	DEF_CANVAS_CURSOR, Tk_Offset(TkCanvas, cursor), TK_CONFIG_NULL_OK},
-    {TK_CONFIG_CUSTOM, "-disabledtile", "disabledtile", "Tile", (char *) NULL,
-	Tk_Offset(TkCanvas, disabledTile), TK_CONFIG_DONT_SET_DEFAULT, &tileOption},
-    {TK_CONFIG_PIXELS, "-height", "height", "Height",
-	DEF_CANVAS_HEIGHT, Tk_Offset(TkCanvas, height), 0},
-    {TK_CONFIG_COLOR, "-highlightbackground", "highlightBackground",
-	"HighlightBackground", DEF_CANVAS_HIGHLIGHT_BG,
-	Tk_Offset(TkCanvas, highlightBgColorPtr), 0},
-    {TK_CONFIG_COLOR, "-highlightcolor", "highlightColor", "HighlightColor",
-	DEF_CANVAS_HIGHLIGHT, Tk_Offset(TkCanvas, highlightColorPtr), 0},
-    {TK_CONFIG_PIXELS, "-highlightthickness", "highlightThickness",
-	"HighlightThickness",
-	DEF_CANVAS_HIGHLIGHT_WIDTH, Tk_Offset(TkCanvas, highlightWidth), 0},
-    {TK_CONFIG_BORDER, "-insertbackground", "insertBackground", "Foreground",
-	DEF_CANVAS_INSERT_BG, Tk_Offset(TkCanvas, textInfo.insertBorder), 0},
-    {TK_CONFIG_PIXELS, "-insertborderwidth", "insertBorderWidth", "BorderWidth",
-	DEF_CANVAS_INSERT_BD_COLOR,
-	Tk_Offset(TkCanvas, textInfo.insertBorderWidth), TK_CONFIG_COLOR_ONLY},
-    {TK_CONFIG_PIXELS, "-insertborderwidth", "insertBorderWidth", "BorderWidth",
-	DEF_CANVAS_INSERT_BD_MONO,
-	Tk_Offset(TkCanvas, textInfo.insertBorderWidth), TK_CONFIG_MONO_ONLY},
-    {TK_CONFIG_INT, "-insertofftime", "insertOffTime", "OffTime",
-	DEF_CANVAS_INSERT_OFF_TIME, Tk_Offset(TkCanvas, insertOffTime), 0},
-    {TK_CONFIG_INT, "-insertontime", "insertOnTime", "OnTime",
-	DEF_CANVAS_INSERT_ON_TIME, Tk_Offset(TkCanvas, insertOnTime), 0},
-    {TK_CONFIG_PIXELS, "-insertwidth", "insertWidth", "InsertWidth",
-	DEF_CANVAS_INSERT_WIDTH, Tk_Offset(TkCanvas, textInfo.insertWidth), 0},
-    {TK_CONFIG_CUSTOM, "-offset", "offset", "Offset", "0 0",
-	Tk_Offset(TkCanvas, tsoffset),TK_CONFIG_DONT_SET_DEFAULT,
-	&offsetOption},
-    {TK_CONFIG_RELIEF, "-relief", "relief", "Relief",
-	DEF_CANVAS_RELIEF, Tk_Offset(TkCanvas, relief), 0},
-    {TK_CONFIG_LANGARG, "-scrollregion", "scrollRegion", "ScrollRegion",
-	DEF_CANVAS_SCROLL_REGION, Tk_Offset(TkCanvas, regionArg),
-	TK_CONFIG_NULL_OK},
-    {TK_CONFIG_BORDER, "-selectbackground", "selectBackground", "Foreground",
-	DEF_CANVAS_SELECT_COLOR, Tk_Offset(TkCanvas, textInfo.selBorder),
-	TK_CONFIG_COLOR_ONLY},
-    {TK_CONFIG_BORDER, "-selectbackground", "selectBackground", "Foreground",
-	DEF_CANVAS_SELECT_MONO, Tk_Offset(TkCanvas, textInfo.selBorder),
-	TK_CONFIG_MONO_ONLY},
-    {TK_CONFIG_PIXELS, "-selectborderwidth", "selectBorderWidth", "BorderWidth",
-	DEF_CANVAS_SELECT_BD_COLOR,
-	Tk_Offset(TkCanvas, textInfo.selBorderWidth), TK_CONFIG_COLOR_ONLY},
-    {TK_CONFIG_PIXELS, "-selectborderwidth", "selectBorderWidth", "BorderWidth",
-	DEF_CANVAS_SELECT_BD_MONO, Tk_Offset(TkCanvas, textInfo.selBorderWidth),
-	TK_CONFIG_MONO_ONLY},
-    {TK_CONFIG_COLOR, "-selectforeground", "selectForeground", "Background",
-	DEF_CANVAS_SELECT_FG_COLOR, Tk_Offset(TkCanvas, textInfo.selFgColorPtr),
-	TK_CONFIG_COLOR_ONLY},
-    {TK_CONFIG_COLOR, "-selectforeground", "selectForeground", "Background",
-	DEF_CANVAS_SELECT_FG_MONO, Tk_Offset(TkCanvas, textInfo.selFgColorPtr),
-	TK_CONFIG_MONO_ONLY},
-    {TK_CONFIG_CUSTOM, "-state", "state", "State",
-	"normal", Tk_Offset(TkCanvas, canvas_state), TK_CONFIG_DONT_SET_DEFAULT,
-	&stateOption},
-    {TK_CONFIG_STRING, "-takefocus", "takeFocus", "TakeFocus",
-	DEF_CANVAS_TAKE_FOCUS, Tk_Offset(TkCanvas, takeFocus),
-	TK_CONFIG_NULL_OK},
-    {TK_CONFIG_CUSTOM, "-tile", "tile", "Tile", (char *) NULL,
-	Tk_Offset(TkCanvas, tile),TK_CONFIG_DONT_SET_DEFAULT, &tileOption},
-    {TK_CONFIG_PIXELS, "-width", "width", "Width",
-	DEF_CANVAS_WIDTH, Tk_Offset(TkCanvas, width), 0},
-    {TK_CONFIG_CALLBACK, "-xscrollcommand", "xScrollCommand", "ScrollCommand",
-	DEF_CANVAS_X_SCROLL_CMD, Tk_Offset(TkCanvas, xScrollCmd),
-	TK_CONFIG_NULL_OK},
-    {TK_CONFIG_PIXELS, "-xscrollincrement", "xScrollIncrement",
-	"ScrollIncrement",
-	DEF_CANVAS_X_SCROLL_INCREMENT, Tk_Offset(TkCanvas, xScrollIncrement),
-	0},
-    {TK_CONFIG_CALLBACK, "-yscrollcommand", "yScrollCommand", "ScrollCommand",
-	DEF_CANVAS_Y_SCROLL_CMD, Tk_Offset(TkCanvas, yScrollCmd),
-	TK_CONFIG_NULL_OK},
-    {TK_CONFIG_PIXELS, "-yscrollincrement", "yScrollIncrement",
-	"ScrollIncrement",
-	DEF_CANVAS_Y_SCROLL_INCREMENT, Tk_Offset(TkCanvas, yScrollIncrement),
-	0},
-    {TK_CONFIG_END, (char *) NULL, (char *) NULL, (char *) NULL,
-	(char *) NULL, 0, 0}
+    { TK_CONFIG_CUSTOM, "-activegroup", "activeGroup", "ActiveGroup", "0",
+      Tk_Offset(TkCanvas, activeGroup), TK_CONFIG_DONT_SET_DEFAULT, &groupOption },
+    { TK_CONFIG_BORDER, "-background", "background", "Background", DEF_CANVAS_BG_COLOR,
+      Tk_Offset(TkCanvas, bgBorder), TK_CONFIG_COLOR_ONLY },
+    { TK_CONFIG_BORDER, "-background", "background", "Background", DEF_CANVAS_BG_MONO,
+      Tk_Offset(TkCanvas, bgBorder), TK_CONFIG_MONO_ONLY },
+    { TK_CONFIG_SYNONYM, "-bd", "borderWidth", (char *)NULL, (char *)NULL, 0, 0 },
+    { TK_CONFIG_SYNONYM, "-bg", "background", (char *)NULL, (char *)NULL, 0, 0 },
+    { TK_CONFIG_PIXELS, "-borderwidth", "borderWidth", "BorderWidth", DEF_CANVAS_BORDER_WIDTH,
+      Tk_Offset(TkCanvas, borderWidth), 0 },
+    { TK_CONFIG_DOUBLE, "-closeenough", "closeEnough", "CloseEnough", DEF_CANVAS_CLOSE_ENOUGH,
+      Tk_Offset(TkCanvas, closeEnough), 0 },
+    { TK_CONFIG_BOOLEAN, "-confine", "confine", "Confine", DEF_CANVAS_CONFINE,
+      Tk_Offset(TkCanvas, confine), 0 },
+    { TK_CONFIG_ACTIVE_CURSOR, "-cursor", "cursor", "Cursor", DEF_CANVAS_CURSOR,
+      Tk_Offset(TkCanvas, cursor), TK_CONFIG_NULL_OK },
+    { TK_CONFIG_CUSTOM, "-disabledtile", "disabledtile", "Tile", (char *)NULL,
+      Tk_Offset(TkCanvas, disabledTile), TK_CONFIG_DONT_SET_DEFAULT, &tileOption },
+    { TK_CONFIG_PIXELS, "-height", "height", "Height", DEF_CANVAS_HEIGHT,
+      Tk_Offset(TkCanvas, height), 0 },
+    { TK_CONFIG_COLOR, "-highlightbackground", "highlightBackground", "HighlightBackground",
+      DEF_CANVAS_HIGHLIGHT_BG, Tk_Offset(TkCanvas, highlightBgColorPtr), 0 },
+    { TK_CONFIG_COLOR, "-highlightcolor", "highlightColor", "HighlightColor", DEF_CANVAS_HIGHLIGHT,
+      Tk_Offset(TkCanvas, highlightColorPtr), 0 },
+    { TK_CONFIG_PIXELS, "-highlightthickness", "highlightThickness", "HighlightThickness",
+      DEF_CANVAS_HIGHLIGHT_WIDTH, Tk_Offset(TkCanvas, highlightWidth), 0 },
+    { TK_CONFIG_BORDER, "-insertbackground", "insertBackground", "Foreground", DEF_CANVAS_INSERT_BG,
+      Tk_Offset(TkCanvas, textInfo.insertBorder), 0 },
+    { TK_CONFIG_PIXELS, "-insertborderwidth", "insertBorderWidth", "BorderWidth",
+      DEF_CANVAS_INSERT_BD_COLOR, Tk_Offset(TkCanvas, textInfo.insertBorderWidth),
+      TK_CONFIG_COLOR_ONLY },
+    { TK_CONFIG_PIXELS, "-insertborderwidth", "insertBorderWidth", "BorderWidth",
+      DEF_CANVAS_INSERT_BD_MONO, Tk_Offset(TkCanvas, textInfo.insertBorderWidth),
+      TK_CONFIG_MONO_ONLY },
+    { TK_CONFIG_INT, "-insertofftime", "insertOffTime", "OffTime", DEF_CANVAS_INSERT_OFF_TIME,
+      Tk_Offset(TkCanvas, insertOffTime), 0 },
+    { TK_CONFIG_INT, "-insertontime", "insertOnTime", "OnTime", DEF_CANVAS_INSERT_ON_TIME,
+      Tk_Offset(TkCanvas, insertOnTime), 0 },
+    { TK_CONFIG_PIXELS, "-insertwidth", "insertWidth", "InsertWidth", DEF_CANVAS_INSERT_WIDTH,
+      Tk_Offset(TkCanvas, textInfo.insertWidth), 0 },
+    { TK_CONFIG_CUSTOM, "-offset", "offset", "Offset", "0 0", Tk_Offset(TkCanvas, tsoffset),
+      TK_CONFIG_DONT_SET_DEFAULT, &offsetOption },
+    { TK_CONFIG_RELIEF, "-relief", "relief", "Relief", DEF_CANVAS_RELIEF,
+      Tk_Offset(TkCanvas, relief), 0 },
+    { TK_CONFIG_LANGARG, "-scrollregion", "scrollRegion", "ScrollRegion", DEF_CANVAS_SCROLL_REGION,
+      Tk_Offset(TkCanvas, regionArg), TK_CONFIG_NULL_OK },
+    { TK_CONFIG_BORDER, "-selectbackground", "selectBackground", "Foreground",
+      DEF_CANVAS_SELECT_COLOR, Tk_Offset(TkCanvas, textInfo.selBorder), TK_CONFIG_COLOR_ONLY },
+    { TK_CONFIG_BORDER, "-selectbackground", "selectBackground", "Foreground",
+      DEF_CANVAS_SELECT_MONO, Tk_Offset(TkCanvas, textInfo.selBorder), TK_CONFIG_MONO_ONLY },
+    { TK_CONFIG_PIXELS, "-selectborderwidth", "selectBorderWidth", "BorderWidth",
+      DEF_CANVAS_SELECT_BD_COLOR, Tk_Offset(TkCanvas, textInfo.selBorderWidth),
+      TK_CONFIG_COLOR_ONLY },
+    { TK_CONFIG_PIXELS, "-selectborderwidth", "selectBorderWidth", "BorderWidth",
+      DEF_CANVAS_SELECT_BD_MONO, Tk_Offset(TkCanvas, textInfo.selBorderWidth),
+      TK_CONFIG_MONO_ONLY },
+    { TK_CONFIG_COLOR, "-selectforeground", "selectForeground", "Background",
+      DEF_CANVAS_SELECT_FG_COLOR, Tk_Offset(TkCanvas, textInfo.selFgColorPtr),
+      TK_CONFIG_COLOR_ONLY },
+    { TK_CONFIG_COLOR, "-selectforeground", "selectForeground", "Background",
+      DEF_CANVAS_SELECT_FG_MONO, Tk_Offset(TkCanvas, textInfo.selFgColorPtr), TK_CONFIG_MONO_ONLY },
+    { TK_CONFIG_CUSTOM, "-state", "state", "State", "normal", Tk_Offset(TkCanvas, canvas_state),
+      TK_CONFIG_DONT_SET_DEFAULT, &stateOption },
+    { TK_CONFIG_STRING, "-takefocus", "takeFocus", "TakeFocus", DEF_CANVAS_TAKE_FOCUS,
+      Tk_Offset(TkCanvas, takeFocus), TK_CONFIG_NULL_OK },
+    { TK_CONFIG_CUSTOM, "-tile", "tile", "Tile", (char *)NULL, Tk_Offset(TkCanvas, tile),
+      TK_CONFIG_DONT_SET_DEFAULT, &tileOption },
+    { TK_CONFIG_PIXELS, "-width", "width", "Width", DEF_CANVAS_WIDTH, Tk_Offset(TkCanvas, width),
+      0 },
+    { TK_CONFIG_CALLBACK, "-xscrollcommand", "xScrollCommand", "ScrollCommand",
+      DEF_CANVAS_X_SCROLL_CMD, Tk_Offset(TkCanvas, xScrollCmd), TK_CONFIG_NULL_OK },
+    { TK_CONFIG_PIXELS, "-xscrollincrement", "xScrollIncrement", "ScrollIncrement",
+      DEF_CANVAS_X_SCROLL_INCREMENT, Tk_Offset(TkCanvas, xScrollIncrement), 0 },
+    { TK_CONFIG_CALLBACK, "-yscrollcommand", "yScrollCommand", "ScrollCommand",
+      DEF_CANVAS_Y_SCROLL_CMD, Tk_Offset(TkCanvas, yScrollCmd), TK_CONFIG_NULL_OK },
+    { TK_CONFIG_PIXELS, "-yscrollincrement", "yScrollIncrement", "ScrollIncrement",
+      DEF_CANVAS_Y_SCROLL_INCREMENT, Tk_Offset(TkCanvas, yScrollIncrement), 0 },
+    { TK_CONFIG_END, (char *)NULL, (char *)NULL, (char *)NULL, (char *)NULL, 0, 0 }
 };
 
 /*
  * List of all the item types known at present:
  */
 
-static Tk_ItemType *typeList = NULL;    /* NULL means initialization hasn't
+static Tk_ItemType *typeList = NULL; /* NULL means initialization hasn't
 					 * been done yet. */
 
 #ifndef USE_OLD_TAG_SEARCH
@@ -274,90 +241,64 @@ extern Tk_ItemType tkRectangleType, tkTextType, tkWindowType;
  * Prototypes for procedures defined later in this file:
  */
 
-static void             CanvasBindProc _ANSI_ARGS_((ClientData clientData,
-			    XEvent *eventPtr));
-static void             CanvasBlinkProc _ANSI_ARGS_((ClientData clientData));
-static void             CanvasCmdDeletedProc _ANSI_ARGS_((
-			    ClientData clientData));
-static void             CanvasDoEvent _ANSI_ARGS_((TkCanvas *canvasPtr,
-			    XEvent *eventPtr));
-static void             CanvasEventProc _ANSI_ARGS_((ClientData clientData,
-			    XEvent *eventPtr));
-static int              CanvasFetchSelection _ANSI_ARGS_((
-			    ClientData clientData, int offset,
-			    char *buffer, int maxBytes));
-static Tk_Item *        CanvasFindClosest _ANSI_ARGS_((TkCanvas *canvasPtr,
-			    double coords[2]));
-static void             CanvasFocusProc _ANSI_ARGS_((TkCanvas *canvasPtr,
-			    int gotFocus));
-static void             CanvasLostSelection _ANSI_ARGS_((
-			    ClientData clientData));
-static void             CanvasSelectTo _ANSI_ARGS_((TkCanvas *canvasPtr,
-			    Tk_Item *itemPtr, int index));
-static void             CanvasSetOrigin _ANSI_ARGS_((TkCanvas *canvasPtr,
-			    int xOrigin, int yOrigin));
-static void             CanvasUpdateScrollbars _ANSI_ARGS_((
-			    TkCanvas *canvasPtr));
-static int              CanvasWidgetCmd _ANSI_ARGS_((ClientData clientData,
-			    Tcl_Interp *interp, int argc, Tcl_Obj *CONST *args));
-static void             CanvasWorldChanged _ANSI_ARGS_((
-			    ClientData instanceData));
-static int              ConfigureCanvas _ANSI_ARGS_((Tcl_Interp *interp,
-			    TkCanvas *canvasPtr, int argc, Tcl_Obj *CONST *args,
-			    int flags));
-static void             DestroyCanvas _ANSI_ARGS_((char *memPtr));
-static void             DisplayCanvas _ANSI_ARGS_((ClientData clientData));
-static void             DoItem _ANSI_ARGS_((Tcl_Interp *interp,
-			    Tk_Item *itemPtr, Tk_Uid tag));
-static void             EventuallyRedrawItem _ANSI_ARGS_((Tk_Canvas canvas,
-			    Tk_Item *itemPtr));
+static void CanvasBindProc _ANSI_ARGS_((ClientData clientData, XEvent *eventPtr));
+static void CanvasBlinkProc _ANSI_ARGS_((ClientData clientData));
+static void CanvasCmdDeletedProc _ANSI_ARGS_((ClientData clientData));
+static void CanvasDoEvent _ANSI_ARGS_((TkCanvas * canvasPtr, XEvent *eventPtr));
+static void CanvasEventProc _ANSI_ARGS_((ClientData clientData, XEvent *eventPtr));
+static int CanvasFetchSelection _ANSI_ARGS_((ClientData clientData, int offset, char *buffer,
+                                             int maxBytes));
+static Tk_Item *CanvasFindClosest _ANSI_ARGS_((TkCanvas * canvasPtr, double coords[2]));
+static void CanvasFocusProc _ANSI_ARGS_((TkCanvas * canvasPtr, int gotFocus));
+static void CanvasLostSelection _ANSI_ARGS_((ClientData clientData));
+static void CanvasSelectTo _ANSI_ARGS_((TkCanvas * canvasPtr, Tk_Item *itemPtr, int index));
+static void CanvasSetOrigin _ANSI_ARGS_((TkCanvas * canvasPtr, int xOrigin, int yOrigin));
+static void CanvasUpdateScrollbars _ANSI_ARGS_((TkCanvas * canvasPtr));
+static int CanvasWidgetCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int argc,
+                                        Tcl_Obj * CONST * args));
+static void CanvasWorldChanged _ANSI_ARGS_((ClientData instanceData));
+static int ConfigureCanvas _ANSI_ARGS_((Tcl_Interp * interp, TkCanvas *canvasPtr, int argc,
+                                        Tcl_Obj * CONST * args, int flags));
+static void DestroyCanvas _ANSI_ARGS_((char *memPtr));
+static void DisplayCanvas _ANSI_ARGS_((ClientData clientData));
+static void DoItem _ANSI_ARGS_((Tcl_Interp * interp, Tk_Item *itemPtr, Tk_Uid tag));
+static void EventuallyRedrawItem _ANSI_ARGS_((Tk_Canvas canvas, Tk_Item *itemPtr));
 #ifdef USE_OLD_TAG_SEARCH
-static int              FindItems _ANSI_ARGS_((Tcl_Interp *interp,
-			    TkCanvas *canvasPtr, int argc, Tcl_Obj *CONST *args,
-			    Tcl_Obj *newTagObj, int first));
-#else /* USE_OLD_TAG_SEARCH */
-static int              FindItems _ANSI_ARGS_((Tcl_Interp *interp,
-			    TkCanvas *canvasPtr, int argc, Tcl_Obj *CONST *args,
-			    Tcl_Obj *newTagObj, int first,
-			    TagSearch **searchPtrPtr));
+static int FindItems _ANSI_ARGS_((Tcl_Interp * interp, TkCanvas *canvasPtr, int argc,
+                                  Tcl_Obj * CONST * args, Tcl_Obj *newTagObj, int first));
+#else  /* USE_OLD_TAG_SEARCH */
+static int FindItems _ANSI_ARGS_((Tcl_Interp * interp, TkCanvas *canvasPtr, int argc,
+                                  Tcl_Obj * CONST * args, Tcl_Obj *newTagObj, int first,
+                                  TagSearch **searchPtrPtr));
 #endif /* USE_OLD_TAG_SEARCH */
-static int              FindArea _ANSI_ARGS_((Tcl_Interp *interp,
-			    TkCanvas *canvasPtr, Tcl_Obj *CONST *args, Tk_Uid uid,
-			    int enclosed));
-static double           GridAlign _ANSI_ARGS_((double coord, double spacing));
-static CONST char**     GetStringsFromObjs _ANSI_ARGS_((int argc,
-			    Tcl_Obj *CONST *objv));
-static void             TileChangedProc _ANSI_ARGS_((ClientData clientData,
-			    Tk_Tile tile));
-static void             InitCanvas _ANSI_ARGS_((void));
+static int FindArea _ANSI_ARGS_((Tcl_Interp * interp, TkCanvas *canvasPtr, Tcl_Obj * CONST * args,
+                                 Tk_Uid uid, int enclosed));
+static double GridAlign _ANSI_ARGS_((double coord, double spacing));
+static CONST char **GetStringsFromObjs _ANSI_ARGS_((int argc, Tcl_Obj * CONST * objv));
+static void TileChangedProc _ANSI_ARGS_((ClientData clientData, Tk_Tile tile));
+static void InitCanvas _ANSI_ARGS_((void));
 #ifdef USE_OLD_TAG_SEARCH
-static Tk_Item *        NextItem _ANSI_ARGS_((TagSearch *searchPtr));
+static Tk_Item *NextItem _ANSI_ARGS_((TagSearch * searchPtr));
 #endif /* USE_OLD_TAG_SEARCH */
-static void             PickCurrentItem _ANSI_ARGS_((TkCanvas *canvasPtr,
-			    XEvent *eventPtr));
-static Tcl_Obj *        ScrollFractions _ANSI_ARGS_((int screen1,
-			    int screen2, int object1, int object2));
+static void PickCurrentItem _ANSI_ARGS_((TkCanvas * canvasPtr, XEvent *eventPtr));
+static Tcl_Obj *ScrollFractions _ANSI_ARGS_((int screen1, int screen2, int object1, int object2));
 #ifdef USE_OLD_TAG_SEARCH
-static void             RelinkItems _ANSI_ARGS_((TkCanvas *canvasPtr,
-			    Tcl_Obj *tag, Tk_Item *prevPtr));
-static Tk_Item *        StartTagSearch _ANSI_ARGS_((TkCanvas *canvasPtr,
-			    Tcl_Obj *tag, TagSearch *searchPtr));
-#else /* USE_OLD_TAG_SEARCH */
-static int              RelinkItems _ANSI_ARGS_((TkCanvas *canvasPtr,
-			    Tcl_Obj *tag, Tk_Item *prevPtr,
-			    TagSearch **searchPtrPtr));
-static void             TagSearchExprInit _ANSI_ARGS_ ((
-			    TagSearchExpr **exprPtrPtr));
-static void             TagSearchExprDestroy _ANSI_ARGS_((TagSearchExpr *expr));
-static void             TagSearchDestroy _ANSI_ARGS_((TagSearch *searchPtr));
-static int              TagSearchScan _ANSI_ARGS_((TkCanvas *canvasPtr,
-			    Tcl_Obj *tag, TagSearch **searchPtrPtr));
-static int              TagSearchScanExpr _ANSI_ARGS_((Tcl_Interp *interp,
-			    TagSearch *searchPtr, TagSearchExpr *expr));
-static int              TagSearchEvalExpr _ANSI_ARGS_((TagSearchExpr *expr,
-			    Tk_Item *itemPtr));
-static Tk_Item *        TagSearchFirst _ANSI_ARGS_((TagSearch *searchPtr));
-static Tk_Item *        TagSearchNext _ANSI_ARGS_((TagSearch *searchPtr));
+static void RelinkItems _ANSI_ARGS_((TkCanvas * canvasPtr, Tcl_Obj *tag, Tk_Item *prevPtr));
+static Tk_Item *StartTagSearch _ANSI_ARGS_((TkCanvas * canvasPtr, Tcl_Obj *tag,
+                                            TagSearch *searchPtr));
+#else  /* USE_OLD_TAG_SEARCH */
+static int RelinkItems _ANSI_ARGS_((TkCanvas * canvasPtr, Tcl_Obj *tag, Tk_Item *prevPtr,
+                                    TagSearch **searchPtrPtr));
+static void TagSearchExprInit _ANSI_ARGS_((TagSearchExpr * *exprPtrPtr));
+static void TagSearchExprDestroy _ANSI_ARGS_((TagSearchExpr * expr));
+static void TagSearchDestroy _ANSI_ARGS_((TagSearch * searchPtr));
+static int TagSearchScan _ANSI_ARGS_((TkCanvas * canvasPtr, Tcl_Obj *tag,
+                                      TagSearch **searchPtrPtr));
+static int TagSearchScanExpr _ANSI_ARGS_((Tcl_Interp * interp, TagSearch *searchPtr,
+                                          TagSearchExpr *expr));
+static int TagSearchEvalExpr _ANSI_ARGS_((TagSearchExpr * expr, Tk_Item *itemPtr));
+static Tk_Item *TagSearchFirst _ANSI_ARGS_((TagSearch * searchPtr));
+static Tk_Item *TagSearchNext _ANSI_ARGS_((TagSearch * searchPtr));
 #endif /* USE_OLD_TAG_SEARCH */
 
 /*
@@ -366,10 +307,9 @@ static Tk_Item *        TagSearchNext _ANSI_ARGS_((TagSearch *searchPtr));
  */
 
 static Tk_ClassProcs canvasClass = {
-    sizeof(Tk_ClassProcs),      /* size */
-    CanvasWorldChanged,         /* worldChangedProc */
+    sizeof(Tk_ClassProcs), /* size */
+    CanvasWorldChanged,    /* worldChangedProc */
 };
-
 
 /*
  *--------------------------------------------------------------
@@ -389,26 +329,24 @@ static Tk_ClassProcs canvasClass = {
  *--------------------------------------------------------------
  */
 
-int
-Tk_CanvasObjCmd(ClientData clientData, Tcl_Interp * interp, int argc, Tcl_Obj *CONST objv[])
+int Tk_CanvasObjCmd(ClientData clientData, Tcl_Interp *interp, int argc, Tcl_Obj *CONST objv[])
 {
-    Tk_Window tkwin = (Tk_Window) clientData;
+    Tk_Window tkwin = (Tk_Window)clientData;
     TkCanvas *canvasPtr;
     Tk_Window new;
 
     if (typeList == NULL) {
-	InitCanvas();
+        InitCanvas();
     }
 
     if (argc < 2) {
-	Tcl_WrongNumArgs(interp, 1, argv, "pathName ?options?");
-	return TCL_ERROR;
+        Tcl_WrongNumArgs(interp, 1, argv, "pathName ?options?");
+        return TCL_ERROR;
     }
 
-    new = Tk_CreateWindowFromPath(interp, tkwin,
-	    Tcl_GetString(objv[1]), (char *) NULL);
+    new = Tk_CreateWindowFromPath(interp, tkwin, Tcl_GetString(objv[1]), (char *)NULL);
     if (new == NULL) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
 
     /*
@@ -417,13 +355,12 @@ Tk_CanvasObjCmd(ClientData clientData, Tcl_Interp * interp, int argc, Tcl_Obj *C
      * (e.g. resource pointers).
      */
 
-    canvasPtr = (TkCanvas *) ckalloc(sizeof(TkCanvas));
+    canvasPtr = (TkCanvas *)ckalloc(sizeof(TkCanvas));
     canvasPtr->tkwin = new;
     canvasPtr->display = Tk_Display(new);
     canvasPtr->interp = interp;
-    canvasPtr->widgetCmd = Lang_CreateWidget(interp,
-	    canvasPtr->tkwin, CanvasWidgetCmd,
-	    (ClientData) canvasPtr, CanvasCmdDeletedProc);
+    canvasPtr->widgetCmd = Lang_CreateWidget(interp, canvasPtr->tkwin, CanvasWidgetCmd,
+                                             (ClientData)canvasPtr, CanvasCmdDeletedProc);
     canvasPtr->firstItemPtr = NULL;
     canvasPtr->lastItemPtr = NULL;
     canvasPtr->borderWidth = 0;
@@ -453,7 +390,7 @@ Tk_CanvasObjCmd(ClientData clientData, Tcl_Interp * interp, int argc, Tcl_Obj *C
     canvasPtr->textInfo.cursorOn = 0;
     canvasPtr->insertOnTime = 0;
     canvasPtr->insertOffTime = 0;
-    canvasPtr->insertBlinkHandler = (Tcl_TimerToken) NULL;
+    canvasPtr->insertBlinkHandler = (Tcl_TimerToken)NULL;
     canvasPtr->xOrigin = canvasPtr->yOrigin = 0;
     canvasPtr->drawableXOrigin = canvasPtr->drawableYOrigin = 0;
     canvasPtr->bindingTable = NULL;
@@ -496,29 +433,29 @@ Tk_CanvasObjCmd(ClientData clientData, Tcl_Interp * interp, int argc, Tcl_Obj *C
     canvasPtr->bindTagExprs = NULL;
 #endif
     canvasPtr->activeGroup = 0;
-    canvasPtr->updateCmds  = NULL;
+    canvasPtr->updateCmds = NULL;
 
     Tcl_InitHashTable(&canvasPtr->idTable, TCL_ONE_WORD_KEYS);
 
     Tk_SetClass(canvasPtr->tkwin, "Canvas");
-    Tk_SetClassProcs(canvasPtr->tkwin, &canvasClass, (ClientData) canvasPtr);
+    Tk_SetClassProcs(canvasPtr->tkwin, &canvasClass, (ClientData)canvasPtr);
+    Tk_CreateEventHandler(canvasPtr->tkwin, ExposureMask | StructureNotifyMask | FocusChangeMask,
+                          CanvasEventProc, (ClientData)canvasPtr);
     Tk_CreateEventHandler(canvasPtr->tkwin,
-	    ExposureMask|StructureNotifyMask|FocusChangeMask,
-	    CanvasEventProc, (ClientData) canvasPtr);
-    Tk_CreateEventHandler(canvasPtr->tkwin, KeyPressMask|KeyReleaseMask
-	    |ButtonPressMask|ButtonReleaseMask|EnterWindowMask
-	    |LeaveWindowMask|PointerMotionMask|VirtualEventMask,
-	    CanvasBindProc, (ClientData) canvasPtr);
-    Tk_CreateSelHandler(canvasPtr->tkwin, XA_PRIMARY, XA_STRING,
-	    CanvasFetchSelection, (ClientData) canvasPtr, XA_STRING);
-    if (ConfigureCanvas(interp, canvasPtr, argc-2, (Tcl_Obj **)objv+2, 0) != TCL_OK) {
-	goto error;
+                          KeyPressMask | KeyReleaseMask | ButtonPressMask | ButtonReleaseMask |
+                              EnterWindowMask | LeaveWindowMask | PointerMotionMask |
+                              VirtualEventMask,
+                          CanvasBindProc, (ClientData)canvasPtr);
+    Tk_CreateSelHandler(canvasPtr->tkwin, XA_PRIMARY, XA_STRING, CanvasFetchSelection,
+                        (ClientData)canvasPtr, XA_STRING);
+    if (ConfigureCanvas(interp, canvasPtr, argc - 2, (Tcl_Obj **)objv + 2, 0) != TCL_OK) {
+        goto error;
     }
 
     Tcl_SetResult(interp, Tk_PathName(canvasPtr->tkwin), TCL_STATIC);
     return TCL_OK;
 
-    error:
+error:
     Tk_DestroyWindow(canvasPtr->tkwin);
     return TCL_ERROR;
 }
@@ -541,865 +478,866 @@ Tk_CanvasObjCmd(ClientData clientData, Tcl_Interp * interp, int argc, Tcl_Obj *C
  *--------------------------------------------------------------
  */
 
-static int
-CanvasWidgetCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+static int CanvasWidgetCmd(ClientData clientData, Tcl_Interp *interp, int objc,
+                           Tcl_Obj *CONST objv[])
 {
-    TkCanvas *canvasPtr = (TkCanvas *) clientData;
+    TkCanvas *canvasPtr = (TkCanvas *)clientData;
     unsigned int length;
     int c, result;
-    Tk_Item *itemPtr = NULL;            /* Initialization needed only to
+    Tk_Item *itemPtr = NULL; /* Initialization needed only to
 					 * prevent compiler warning. */
 #ifdef USE_OLD_TAG_SEARCH
     TagSearch search;
-#else /* USE_OLD_TAG_SEARCH */
-    TagSearch *searchPtr = NULL;        /* Allocated by first TagSearchScan
+#else  /* USE_OLD_TAG_SEARCH */
+    TagSearch *searchPtr = NULL; /* Allocated by first TagSearchScan
 					 * Freed by TagSearchDestroy */
 #endif /* USE_OLD_TAG_SEARCH */
 
     int index;
     static CONST char *optionStrings[] = {
-	"addtag",       "bbox",         "bind",         "canvasx",
-	"canvasy",      "cget",         "configure",    "coords",
-	"create",       "dchars",       "delete",       "dtag",
-	"find",         "focus",        "gettags",      "icursor",
-	"index",        "insert",       "itemcget",     "itemconfigure",
-	"lower",        "move",         "postscript",   "raise",
-	"scale",        "scan",         "select",       "type",
-	"xview",        "yview",
-	NULL
+        "addtag",  "bbox",       "bind",   "canvasx", "canvasy",  "cget",          "configure",
+        "coords",  "create",     "dchars", "delete",  "dtag",     "find",          "focus",
+        "gettags", "icursor",    "index",  "insert",  "itemcget", "itemconfigure", "lower",
+        "move",    "postscript", "raise",  "scale",   "scan",     "select",        "type",
+        "xview",   "yview",      NULL
     };
     enum options {
-	CANV_ADDTAG,    CANV_BBOX,      CANV_BIND,      CANV_CANVASX,
-	CANV_CANVASY,   CANV_CGET,      CANV_CONFIGURE, CANV_COORDS,
-	CANV_CREATE,    CANV_DCHARS,    CANV_DELETE,    CANV_DTAG,
-	CANV_FIND,      CANV_FOCUS,     CANV_GETTAGS,   CANV_ICURSOR,
-	CANV_INDEX,     CANV_INSERT,    CANV_ITEMCGET,  CANV_ITEMCONFIGURE,
-	CANV_LOWER,     CANV_MOVE,      CANV_POSTSCRIPT,CANV_RAISE,
-	CANV_SCALE,     CANV_SCAN,      CANV_SELECT,    CANV_TYPE,
-	CANV_XVIEW,     CANV_YVIEW,
-	CANV_VISITOR
+        CANV_ADDTAG,
+        CANV_BBOX,
+        CANV_BIND,
+        CANV_CANVASX,
+        CANV_CANVASY,
+        CANV_CGET,
+        CANV_CONFIGURE,
+        CANV_COORDS,
+        CANV_CREATE,
+        CANV_DCHARS,
+        CANV_DELETE,
+        CANV_DTAG,
+        CANV_FIND,
+        CANV_FOCUS,
+        CANV_GETTAGS,
+        CANV_ICURSOR,
+        CANV_INDEX,
+        CANV_INSERT,
+        CANV_ITEMCGET,
+        CANV_ITEMCONFIGURE,
+        CANV_LOWER,
+        CANV_MOVE,
+        CANV_POSTSCRIPT,
+        CANV_RAISE,
+        CANV_SCALE,
+        CANV_SCAN,
+        CANV_SELECT,
+        CANV_TYPE,
+        CANV_XVIEW,
+        CANV_YVIEW,
+        CANV_VISITOR
     };
 
     if (objc < 2) {
-	Tcl_WrongNumArgs(interp, 1, objv, "option ?arg arg ...?");
-	return TCL_ERROR;
+        Tcl_WrongNumArgs(interp, 1, objv, "option ?arg arg ...?");
+        return TCL_ERROR;
     }
-    if (Tcl_GetIndexFromObj(interp, objv[1], optionStrings, "option", 0,
-	    &index) != TCL_OK) {
+    if (Tcl_GetIndexFromObj(interp, objv[1], optionStrings, "option", 0, &index) != TCL_OK) {
 #ifdef NOT_YET
-	if (Tk_GetCanvasVisitor(interp, Tcl_GetStringFromObj(args[1],NULL))) {
-	    index = CANV_VISITOR;
-	    args--; argc++;
-	} else
+        if (Tk_GetCanvasVisitor(interp, Tcl_GetStringFromObj(args[1], NULL))) {
+            index = CANV_VISITOR;
+            args--;
+            argc++;
+        } else
 #endif
-	return TCL_ERROR;
-
+            return TCL_ERROR;
     }
-    Tcl_Preserve((ClientData) canvasPtr);
+    Tcl_Preserve((ClientData)canvasPtr);
 
     result = TCL_OK;
-    switch ((enum options) index) {
-      case CANV_ADDTAG: {
-	if (objc < 4) {
-	    Tcl_WrongNumArgs(interp, 2, objv, "tag searchCommand ?arg arg ...?");
-	    result = TCL_ERROR;
-	    goto done;
-	}
+    switch ((enum options)index) {
+    case CANV_ADDTAG: {
+        if (objc < 4) {
+            Tcl_WrongNumArgs(interp, 2, objv, "tag searchCommand ?arg arg ...?");
+            result = TCL_ERROR;
+            goto done;
+        }
 #ifdef USE_OLD_TAG_SEARCH
-	result = FindItems(interp, canvasPtr, objc, objv, objv[2], 3);
-#else /* USE_OLD_TAG_SEARCH */
-	result = FindItems(interp, canvasPtr, objc, objv, objv[2], 3, &searchPtr);
+        result = FindItems(interp, canvasPtr, objc, objv, objv[2], 3);
+#else  /* USE_OLD_TAG_SEARCH */
+        result = FindItems(interp, canvasPtr, objc, objv, objv[2], 3, &searchPtr);
 #endif /* USE_OLD_TAG_SEARCH */
-	break;
-      }
+        break;
+    }
 
-      case CANV_BBOX: {
-	int i, gotAny;
-	int x1 = 0, y1 = 0, x2 = 0, y2 = 0;     /* Initializations needed
+    case CANV_BBOX: {
+        int i, gotAny;
+        int x1 = 0, y1 = 0, x2 = 0, y2 = 0; /* Initializations needed
 						 * only to prevent compiler
 						 * warnings. */
 
-	if (objc < 3) {
-	    Tcl_WrongNumArgs(interp, 2, objv, "tagOrId ?tagOrId ...?");
-	    result = TCL_ERROR;
-	    goto done;
-	}
-	gotAny = 0;
-	for (i = 2; i < objc; i++) {
+        if (objc < 3) {
+            Tcl_WrongNumArgs(interp, 2, objv, "tagOrId ?tagOrId ...?");
+            result = TCL_ERROR;
+            goto done;
+        }
+        gotAny = 0;
+        for (i = 2; i < objc; i++) {
 #ifdef USE_OLD_TAG_SEARCH
-	    for (itemPtr = StartTagSearch(canvasPtr, objv[i], &search);
-		    itemPtr != NULL; itemPtr = NextItem(&search)) {
-#else /* USE_OLD_TAG_SEARCH */
-	    if ((result = TagSearchScan(canvasPtr, objv[i], &searchPtr)) != TCL_OK) {
-		goto done;
-	    }
-	    for (itemPtr = TagSearchFirst(searchPtr);
-		    itemPtr != NULL; itemPtr = TagSearchNext(searchPtr)) {
+            for (itemPtr = StartTagSearch(canvasPtr, objv[i], &search); itemPtr != NULL;
+                 itemPtr = NextItem(&search)) {
+#else  /* USE_OLD_TAG_SEARCH */
+            if ((result = TagSearchScan(canvasPtr, objv[i], &searchPtr)) != TCL_OK) {
+                goto done;
+            }
+            for (itemPtr = TagSearchFirst(searchPtr); itemPtr != NULL;
+                 itemPtr = TagSearchNext(searchPtr)) {
 #endif /* USE_OLD_TAG_SEARCH */
 
-		if ((itemPtr->x1 >= itemPtr->x2)
-			|| (itemPtr->y1 >= itemPtr->y2)) {
-		    continue;
-		}
-		if (!gotAny) {
-		    x1 = itemPtr->x1;
-		    y1 = itemPtr->y1;
-		    x2 = itemPtr->x2;
-		    y2 = itemPtr->y2;
-		    gotAny = 1;
-		} else {
-		    if (itemPtr->x1 < x1) {
-			x1 = itemPtr->x1;
-		    }
-		    if (itemPtr->y1 < y1) {
-			y1 = itemPtr->y1;
-		    }
-		    if (itemPtr->x2 > x2) {
-			x2 = itemPtr->x2;
-		    }
-		    if (itemPtr->y2 > y2) {
-			y2 = itemPtr->y2;
-		    }
-		}
-	    }
-	}
-	if (gotAny) {
-	    Tcl_IntResults(interp, 4, 0, x1, y1, x2, y2);
-	}
-	break;
-      }
-      case CANV_BIND: {
-	ClientData object;
+                if ((itemPtr->x1 >= itemPtr->x2) || (itemPtr->y1 >= itemPtr->y2)) {
+                    continue;
+                }
+                if (!gotAny) {
+                    x1 = itemPtr->x1;
+                    y1 = itemPtr->y1;
+                    x2 = itemPtr->x2;
+                    y2 = itemPtr->y2;
+                    gotAny = 1;
+                } else {
+                    if (itemPtr->x1 < x1) {
+                        x1 = itemPtr->x1;
+                    }
+                    if (itemPtr->y1 < y1) {
+                        y1 = itemPtr->y1;
+                    }
+                    if (itemPtr->x2 > x2) {
+                        x2 = itemPtr->x2;
+                    }
+                    if (itemPtr->y2 > y2) {
+                        y2 = itemPtr->y2;
+                    }
+                }
+            }
+        }
+        if (gotAny) {
+            Tcl_IntResults(interp, 4, 0, x1, y1, x2, y2);
+        }
+        break;
+    }
+    case CANV_BIND: {
+        ClientData object;
 
-	if ((objc < 3) || (objc > 5)) {
-	    Tcl_WrongNumArgs(interp, 2, objv, "tagOrId ?sequence? ?command?");
-	    result = TCL_ERROR;
-	    goto done;
-	}
+        if ((objc < 3) || (objc > 5)) {
+            Tcl_WrongNumArgs(interp, 2, objv, "tagOrId ?sequence? ?command?");
+            result = TCL_ERROR;
+            goto done;
+        }
 
-	/*
+        /*
 	 * Figure out what object to use for the binding (individual
 	 * item vs. tag).
 	 */
 
-	object = 0;
+        object = 0;
 #ifdef USE_OLD_TAG_SEARCH
-	if (isdigit(UCHAR(Tcl_GetString(objv[2])[0]))) {
-	    int id;
-	    char *end;
-	    Tcl_HashEntry *entryPtr;
+        if (isdigit(UCHAR(Tcl_GetString(objv[2])[0]))) {
+            int id;
+            char *end;
+            Tcl_HashEntry *entryPtr;
 
-	    id = strtoul(Tcl_GetString(objv[2]), &end, 0);
-	    if (*end != 0) {
-		goto bindByTag;
-	    }
-	    entryPtr = Tcl_FindHashEntry(&canvasPtr->idTable, (char *)(intptr_t) id);
-	    if (entryPtr != NULL) {
-		itemPtr = (Tk_Item *) Tcl_GetHashValue(entryPtr);
-		object = (ClientData) itemPtr;
-	    }
+            id = strtoul(Tcl_GetString(objv[2]), &end, 0);
+            if (*end != 0) {
+                goto bindByTag;
+            }
+            entryPtr = Tcl_FindHashEntry(&canvasPtr->idTable, (char *)(intptr_t)id);
+            if (entryPtr != NULL) {
+                itemPtr = (Tk_Item *)Tcl_GetHashValue(entryPtr);
+                object = (ClientData)itemPtr;
+            }
 
-	    if (object == 0) {
-		Tcl_AppendResult(interp, "item \"", Tcl_GetString(objv[2]),
-			"\" doesn't exist", (char *) NULL);
-		result = TCL_ERROR;
-		goto done;
-	    }
-	} else {
-	    bindByTag:
-	    object = (ClientData) Tk_GetUid(Tcl_GetString(objv[2]));
-	}
-#else /* USE_OLD_TAG_SEARCH */
-	if ((result = TagSearchScan(canvasPtr, objv[2], &searchPtr)) != TCL_OK) {
-	    goto done;
-	}
-	if (searchPtr->type == 1) {
-	    Tcl_HashEntry *entryPtr;
+            if (object == 0) {
+                Tcl_AppendResult(interp, "item \"", Tcl_GetString(objv[2]), "\" doesn't exist",
+                                 (char *)NULL);
+                result = TCL_ERROR;
+                goto done;
+            }
+        } else {
+        bindByTag:
+            object = (ClientData)Tk_GetUid(Tcl_GetString(objv[2]));
+        }
+#else  /* USE_OLD_TAG_SEARCH */
+        if ((result = TagSearchScan(canvasPtr, objv[2], &searchPtr)) != TCL_OK) {
+            goto done;
+        }
+        if (searchPtr->type == 1) {
+            Tcl_HashEntry *entryPtr;
 
-	    entryPtr = Tcl_FindHashEntry(&canvasPtr->idTable, (char *)(intptr_t) searchPtr->id);
-	    if (entryPtr != NULL) {
-		itemPtr = (Tk_Item *) Tcl_GetHashValue(entryPtr);
-		object = (ClientData) itemPtr;
-	    }
+            entryPtr = Tcl_FindHashEntry(&canvasPtr->idTable, (char *)(intptr_t)searchPtr->id);
+            if (entryPtr != NULL) {
+                itemPtr = (Tk_Item *)Tcl_GetHashValue(entryPtr);
+                object = (ClientData)itemPtr;
+            }
 
-	    if (object == 0) {
-		Tcl_AppendResult(interp, "item \"", Tcl_GetString(objv[2]),
-			"\" doesn't exist", (char *) NULL);
-		result = TCL_ERROR;
-		goto done;
-	    }
-	} else {
-	    object = (ClientData) searchPtr->expr->uid;
-	}
+            if (object == 0) {
+                Tcl_AppendResult(interp, "item \"", Tcl_GetString(objv[2]), "\" doesn't exist",
+                                 (char *)NULL);
+                result = TCL_ERROR;
+                goto done;
+            }
+        } else {
+            object = (ClientData)searchPtr->expr->uid;
+        }
 #endif /* USE_OLD_TAG_SEARCH */
 
-	/*
+        /*
 	 * Make a binding table if the canvas doesn't already have
 	 * one.
 	 */
 
-	if (canvasPtr->bindingTable == NULL) {
-	    canvasPtr->bindingTable = Tk_CreateBindingTable(interp);
-	}
+        if (canvasPtr->bindingTable == NULL) {
+            canvasPtr->bindingTable = Tk_CreateBindingTable(interp);
+        }
 
-	if (objc == 5) {
-	    int append = 0;
-	    unsigned long mask;
-	    char* argv4 = Tcl_GetStringFromObj(objv[4],NULL);
+        if (objc == 5) {
+            int append = 0;
+            unsigned long mask;
+            char *argv4 = Tcl_GetStringFromObj(objv[4], NULL);
 
-	    if (argv4[0] == 0) {
-		result = Tk_DeleteBinding(interp, canvasPtr->bindingTable,
-			object, Tcl_GetStringFromObj(objv[3], NULL));
-		goto done;
-	    }
+            if (argv4[0] == 0) {
+                result = Tk_DeleteBinding(interp, canvasPtr->bindingTable, object,
+                                          Tcl_GetStringFromObj(objv[3], NULL));
+                goto done;
+            }
 #ifndef USE_OLD_TAG_SEARCH
-	    if (searchPtr->type == 4) {
-		/*
+            if (searchPtr->type == 4) {
+                /*
 		 * if new tag expression, then insert in linked list
 		 */
-		TagSearchExpr *expr, **lastPtr;
+                TagSearchExpr *expr, **lastPtr;
 
-		lastPtr = &(canvasPtr->bindTagExprs);
-		while ((expr = *lastPtr) != NULL) {
-		    if (expr->uid == searchPtr->expr->uid) {
-			break;
-		    }
-		    lastPtr = &(expr->next);
-		}
-		if (!expr) {
-		    /*
+                lastPtr = &(canvasPtr->bindTagExprs);
+                while ((expr = *lastPtr) != NULL) {
+                    if (expr->uid == searchPtr->expr->uid) {
+                        break;
+                    }
+                    lastPtr = &(expr->next);
+                }
+                if (!expr) {
+                    /*
 		     * transfer ownership of expr to bindTagExprs list
 		     */
-		    *lastPtr = searchPtr->expr;
-		    searchPtr->expr->next = NULL;
+                    *lastPtr = searchPtr->expr;
+                    searchPtr->expr->next = NULL;
 
-		    /*
+                    /*
 		     * flag in TagSearch that expr has changed ownership
 		     * so that TagSearchDestroy doesn't try to free it
 		     */
-		    searchPtr->expr = NULL;
-		}
-	    }
+                    searchPtr->expr = NULL;
+                }
+            }
 #endif /* not USE_OLD_TAG_SEARCH */
-	    if (argv4[0] == '+') {
-		argv4++;
-		append = 1;
-	    }
-	    mask = Tk_CreateBinding(interp, canvasPtr->bindingTable,
-		    object, Tcl_GetStringFromObj(objv[3],NULL), objv[4], append);
-	    if (mask == 0) {
-		result = TCL_ERROR;
-		goto done;
-	    }
-	    if (mask & (unsigned) ~(ButtonMotionMask|Button1MotionMask
-		    |Button2MotionMask|Button3MotionMask|Button4MotionMask
-		    |Button5MotionMask|ButtonPressMask|ButtonReleaseMask
-		    |EnterWindowMask|LeaveWindowMask|KeyPressMask
-		    |KeyReleaseMask|PointerMotionMask|VirtualEventMask)) {
-		Tk_DeleteBinding(interp, canvasPtr->bindingTable,
-			object, Tcl_GetStringFromObj(objv[3], NULL));
-		Tcl_ResetResult(interp);
-		Tcl_AppendResult(interp, "requested illegal events; ",
-			"only key, button, motion, enter, leave, and virtual ",
-			"events may be used", (char *) NULL);
-		result = TCL_ERROR;
-		goto done;
-	    }
-	} else if (objc == 4) {
-	    Tcl_Obj *command;
+            if (argv4[0] == '+') {
+                argv4++;
+                append = 1;
+            }
+            mask = Tk_CreateBinding(interp, canvasPtr->bindingTable, object,
+                                    Tcl_GetStringFromObj(objv[3], NULL), objv[4], append);
+            if (mask == 0) {
+                result = TCL_ERROR;
+                goto done;
+            }
+            if (mask & (unsigned)~(ButtonMotionMask | Button1MotionMask | Button2MotionMask |
+                                   Button3MotionMask | Button4MotionMask | Button5MotionMask |
+                                   ButtonPressMask | ButtonReleaseMask | EnterWindowMask |
+                                   LeaveWindowMask | KeyPressMask | KeyReleaseMask |
+                                   PointerMotionMask | VirtualEventMask)) {
+                Tk_DeleteBinding(interp, canvasPtr->bindingTable, object,
+                                 Tcl_GetStringFromObj(objv[3], NULL));
+                Tcl_ResetResult(interp);
+                Tcl_AppendResult(interp, "requested illegal events; ",
+                                 "only key, button, motion, enter, leave, and virtual ",
+                                 "events may be used", (char *)NULL);
+                result = TCL_ERROR;
+                goto done;
+            }
+        } else if (objc == 4) {
+            Tcl_Obj *command;
 
-	    command = Tk_GetBinding(interp, canvasPtr->bindingTable,
-		    object, Tcl_GetStringFromObj(objv[3], NULL));
-	    if (command == NULL) {
-		CONST char *string;
+            command = Tk_GetBinding(interp, canvasPtr->bindingTable, object,
+                                    Tcl_GetStringFromObj(objv[3], NULL));
+            if (command == NULL) {
+                CONST char *string;
 
-		string = Tcl_GetStringResult(interp);
-		/*
+                string = Tcl_GetStringResult(interp);
+                /*
 		 * Ignore missing binding errors.  This is a special hack
 		 * that relies on the error message returned by FindSequence
 		 * in tkBind.c.
 		 */
 
-		if (string[0] != '\0') {
-		    result = TCL_ERROR;
-		    goto done;
-		} else {
-		    Tcl_ResetResult(interp);
-		}
-	    } else {
-		Tcl_SetObjResult(interp, command);
-	    }
-	} else {
-	    Tk_GetAllBindings(interp, canvasPtr->bindingTable, object);
-	}
-	break;
-      }
-      case CANV_CANVASX: {
-	int x;
-	double grid;
+                if (string[0] != '\0') {
+                    result = TCL_ERROR;
+                    goto done;
+                } else {
+                    Tcl_ResetResult(interp);
+                }
+            } else {
+                Tcl_SetObjResult(interp, command);
+            }
+        } else {
+            Tk_GetAllBindings(interp, canvasPtr->bindingTable, object);
+        }
+        break;
+    }
+    case CANV_CANVASX: {
+        int x;
+        double grid;
 
-	if ((objc < 3) || (objc > 4)) {
-	    Tcl_WrongNumArgs(interp, 2, objv, "screenx ?gridspacing?");
-	    result = TCL_ERROR;
-	    goto done;
-	}
-	if (Tk_GetPixelsFromObj(interp, canvasPtr->tkwin, objv[2], &x) != TCL_OK) {
-	    result = TCL_ERROR;
-	    goto done;
-	}
-	if (objc == 4) {
-	    if (Tk_CanvasGetCoordFromObj(interp, (Tk_Canvas) canvasPtr, objv[3],
-		    &grid) != TCL_OK) {
-		result = TCL_ERROR;
-		goto done;
-	    }
-	} else {
-	    grid = 0.0;
-	}
-	x += canvasPtr->xOrigin;
-	Tcl_SetDoubleObj(Tcl_GetObjResult(interp), GridAlign((double) x, grid));
-	break;
-      }
-      case CANV_CANVASY: {
-	int y;
-	double grid;
+        if ((objc < 3) || (objc > 4)) {
+            Tcl_WrongNumArgs(interp, 2, objv, "screenx ?gridspacing?");
+            result = TCL_ERROR;
+            goto done;
+        }
+        if (Tk_GetPixelsFromObj(interp, canvasPtr->tkwin, objv[2], &x) != TCL_OK) {
+            result = TCL_ERROR;
+            goto done;
+        }
+        if (objc == 4) {
+            if (Tk_CanvasGetCoordFromObj(interp, (Tk_Canvas)canvasPtr, objv[3], &grid) != TCL_OK) {
+                result = TCL_ERROR;
+                goto done;
+            }
+        } else {
+            grid = 0.0;
+        }
+        x += canvasPtr->xOrigin;
+        Tcl_SetDoubleObj(Tcl_GetObjResult(interp), GridAlign((double)x, grid));
+        break;
+    }
+    case CANV_CANVASY: {
+        int y;
+        double grid;
 
-	if ((objc < 3) || (objc > 4)) {
-	    Tcl_WrongNumArgs(interp, 2, objv, "screeny ?gridspacing?");
-	    result = TCL_ERROR;
-	    goto done;
-	}
-	if (Tk_GetPixelsFromObj(interp, canvasPtr->tkwin, objv[2], &y) != TCL_OK) {
-	    result = TCL_ERROR;
-	    goto done;
-	}
-	if (objc == 4) {
-	    if (Tk_CanvasGetCoordFromObj(interp, (Tk_Canvas) canvasPtr,
-		    objv[3], &grid) != TCL_OK) {
-		result = TCL_ERROR;
-		goto done;
-	    }
-	} else {
-	    grid = 0.0;
-	}
-	y += canvasPtr->yOrigin;
-	Tcl_SetDoubleObj(Tcl_GetObjResult(interp), GridAlign((double) y, grid));
-	break;
-      }
-      case CANV_CGET: {
-	if (objc != 3) {
-	    Tcl_WrongNumArgs(interp, 2, objv, "option");
-	    result = TCL_ERROR;
-	    goto done;
-	}
-	result = Tk_ConfigureValue(interp, canvasPtr->tkwin, configSpecs,
-		(char *) canvasPtr, Tcl_GetString(objv[2]), 0);
-	break;
-      }
-      case CANV_CONFIGURE: {
-	if (objc == 2) {
-	    result = Tk_ConfigureInfo(interp, canvasPtr->tkwin, configSpecs,
-		    (char *) canvasPtr, (char *) NULL, 0);
-	} else if (objc == 3) {
-	    result = Tk_ConfigureInfo(interp, canvasPtr->tkwin, configSpecs,
-		    (char *) canvasPtr, Tcl_GetString(objv[2]), 0);
-	} else {
-	    result = ConfigureCanvas(interp, canvasPtr, objc-2, objv+2,
-		    TK_CONFIG_ARGV_ONLY);
-	}
-	break;
-      }
-      case CANV_COORDS: {
-	if (objc < 3) {
-	    Tcl_WrongNumArgs(interp, 2, objv, "tagOrId ?x y x y ...?");
-	    result = TCL_ERROR;
-	    goto done;
-	}
+        if ((objc < 3) || (objc > 4)) {
+            Tcl_WrongNumArgs(interp, 2, objv, "screeny ?gridspacing?");
+            result = TCL_ERROR;
+            goto done;
+        }
+        if (Tk_GetPixelsFromObj(interp, canvasPtr->tkwin, objv[2], &y) != TCL_OK) {
+            result = TCL_ERROR;
+            goto done;
+        }
+        if (objc == 4) {
+            if (Tk_CanvasGetCoordFromObj(interp, (Tk_Canvas)canvasPtr, objv[3], &grid) != TCL_OK) {
+                result = TCL_ERROR;
+                goto done;
+            }
+        } else {
+            grid = 0.0;
+        }
+        y += canvasPtr->yOrigin;
+        Tcl_SetDoubleObj(Tcl_GetObjResult(interp), GridAlign((double)y, grid));
+        break;
+    }
+    case CANV_CGET: {
+        if (objc != 3) {
+            Tcl_WrongNumArgs(interp, 2, objv, "option");
+            result = TCL_ERROR;
+            goto done;
+        }
+        result = Tk_ConfigureValue(interp, canvasPtr->tkwin, configSpecs, (char *)canvasPtr,
+                                   Tcl_GetString(objv[2]), 0);
+        break;
+    }
+    case CANV_CONFIGURE: {
+        if (objc == 2) {
+            result = Tk_ConfigureInfo(interp, canvasPtr->tkwin, configSpecs, (char *)canvasPtr,
+                                      (char *)NULL, 0);
+        } else if (objc == 3) {
+            result = Tk_ConfigureInfo(interp, canvasPtr->tkwin, configSpecs, (char *)canvasPtr,
+                                      Tcl_GetString(objv[2]), 0);
+        } else {
+            result = ConfigureCanvas(interp, canvasPtr, objc - 2, objv + 2, TK_CONFIG_ARGV_ONLY);
+        }
+        break;
+    }
+    case CANV_COORDS: {
+        if (objc < 3) {
+            Tcl_WrongNumArgs(interp, 2, objv, "tagOrId ?x y x y ...?");
+            result = TCL_ERROR;
+            goto done;
+        }
 #ifdef USE_OLD_TAG_SEARCH
-	itemPtr = StartTagSearch(canvasPtr, objv[2], &search);
-#else /* USE_OLD_TAG_SEARCH */
-	if ((result = TagSearchScan(canvasPtr, objv[2], &searchPtr)) != TCL_OK) {
-	    goto done;
-	}
-	itemPtr = TagSearchFirst(searchPtr);
+        itemPtr = StartTagSearch(canvasPtr, objv[2], &search);
+#else  /* USE_OLD_TAG_SEARCH */
+        if ((result = TagSearchScan(canvasPtr, objv[2], &searchPtr)) != TCL_OK) {
+            goto done;
+        }
+        itemPtr = TagSearchFirst(searchPtr);
 #endif /* USE_OLD_TAG_SEARCH */
-	if (itemPtr != NULL) {
-	    if (objc != 3) {
-		EventuallyRedrawItem((Tk_Canvas) canvasPtr, itemPtr);
-	    }
-	    if (itemPtr->typePtr->coordProc != NULL) {
-	      if (itemPtr->typePtr->alwaysRedraw & TK_CONFIG_OBJS) {
-		result = (*itemPtr->typePtr->coordProc)(interp,
-			(Tk_Canvas) canvasPtr, itemPtr, objc-3, objv+3);
-	      } else {
-		CONST char **args = GetStringsFromObjs(objc-3, objv+3);
-		result = (*itemPtr->typePtr->coordProc)(interp,
-			(Tk_Canvas) canvasPtr, itemPtr, objc-3, (Tcl_Obj **) args);
-		if (args) ckfree((char *) args);
-	      }
-	    }
-	    if (objc != 3) {
-		EventuallyRedrawItem((Tk_Canvas) canvasPtr, itemPtr);
-	    }
-	}
-	break;
-      }
-      case CANV_CREATE: {
-	Tk_ItemType *typePtr;
-	Tk_ItemType *matchPtr = NULL;
-	Tk_Item *itemPtr;
-	int isNew = 0;
-	Tcl_HashEntry *entryPtr;
-	char *arg;
+        if (itemPtr != NULL) {
+            if (objc != 3) {
+                EventuallyRedrawItem((Tk_Canvas)canvasPtr, itemPtr);
+            }
+            if (itemPtr->typePtr->coordProc != NULL) {
+                if (itemPtr->typePtr->alwaysRedraw & TK_CONFIG_OBJS) {
+                    result = (*itemPtr->typePtr->coordProc)(interp, (Tk_Canvas)canvasPtr, itemPtr,
+                                                            objc - 3, objv + 3);
+                } else {
+                    CONST char **args = GetStringsFromObjs(objc - 3, objv + 3);
+                    result = (*itemPtr->typePtr->coordProc)(interp, (Tk_Canvas)canvasPtr, itemPtr,
+                                                            objc - 3, (Tcl_Obj **)args);
+                    if (args)
+                        ckfree((char *)args);
+                }
+            }
+            if (objc != 3) {
+                EventuallyRedrawItem((Tk_Canvas)canvasPtr, itemPtr);
+            }
+        }
+        break;
+    }
+    case CANV_CREATE: {
+        Tk_ItemType *typePtr;
+        Tk_ItemType *matchPtr = NULL;
+        Tk_Item *itemPtr;
+        int isNew = 0;
+        Tcl_HashEntry *entryPtr;
+        char *arg;
 
-	if (objc < 3) {
-	    Tcl_WrongNumArgs(interp, 2, objv, "type coords ?arg arg ...?");
-	    result = TCL_ERROR;
-	    goto done;
-	}
-	arg = Tcl_GetStringFromObj(objv[2], (int *) &length);
-	c = arg[0];
-	for (typePtr = typeList; typePtr != NULL; typePtr = typePtr->nextPtr) {
-	    if ((c == typePtr->name[0])
-		    && (strncmp(arg, typePtr->name, length) == 0)) {
-		if (matchPtr != NULL) {
-		    badType:
-		    Tcl_AppendResult(interp,
-			    "unknown or ambiguous item type \"",
-			    arg, "\"", (char *) NULL);
-		    result = TCL_ERROR;
-		    goto done;
-		}
-		matchPtr = typePtr;
-	    }
-	}
-	if (matchPtr == NULL) {
-	    goto badType;
-	}
-	if (objc < 4) {
-	    /*
+        if (objc < 3) {
+            Tcl_WrongNumArgs(interp, 2, objv, "type coords ?arg arg ...?");
+            result = TCL_ERROR;
+            goto done;
+        }
+        arg = Tcl_GetStringFromObj(objv[2], (int *)&length);
+        c = arg[0];
+        for (typePtr = typeList; typePtr != NULL; typePtr = typePtr->nextPtr) {
+            if ((c == typePtr->name[0]) && (strncmp(arg, typePtr->name, length) == 0)) {
+                if (matchPtr != NULL) {
+                badType:
+                    Tcl_AppendResult(interp, "unknown or ambiguous item type \"", arg, "\"",
+                                     (char *)NULL);
+                    result = TCL_ERROR;
+                    goto done;
+                }
+                matchPtr = typePtr;
+            }
+        }
+        if (matchPtr == NULL) {
+            goto badType;
+        }
+        if (objc < 4) {
+            /*
 	     * Allow more specific error return.
 	     */
-	    Tcl_WrongNumArgs(interp, 3, objv, "coords ?arg arg ...?");
-	    result = TCL_ERROR;
-	    goto done;
-	}
-	typePtr = matchPtr;
-	itemPtr = (Tk_Item *) ckalloc((unsigned) typePtr->itemSize);
-	itemPtr->id = canvasPtr->nextId;
-	canvasPtr->nextId++;
-	itemPtr->group  = NULL;
-	itemPtr->tagPtr = itemPtr->staticTagSpace;
-	itemPtr->tagSpace = TK_TAG_SPACE;
-	itemPtr->numTags = 0;
-	itemPtr->typePtr = typePtr;
-	itemPtr->state = TK_STATE_NULL;
-	itemPtr->redraw_flags = 0;
-	if (itemPtr->typePtr->alwaysRedraw & TK_CONFIG_OBJS) {
-	    result = (*typePtr->createProc)(interp, (Tk_Canvas) canvasPtr,
-		    itemPtr, objc-3, objv+3);
-	} else {
-	    CONST char **args = GetStringsFromObjs(objc-3, objv+3);
-	    result = (*typePtr->createProc)(interp, (Tk_Canvas) canvasPtr,
-		    itemPtr, objc-3, (Tcl_Obj **) args);
-	    if (args) ckfree((char *) args);
-	}
-	if (result != TCL_OK) {
-	    ckfree((char *) itemPtr);
-	    result = TCL_ERROR;
-	    goto done;
-	}
-	itemPtr->nextPtr = NULL;
-	entryPtr = Tcl_CreateHashEntry(&canvasPtr->idTable,
-		(char *)(intptr_t) itemPtr->id, &isNew);
-	Tcl_SetHashValue(entryPtr, itemPtr);
-	itemPtr->prevPtr = canvasPtr->lastItemPtr;
-	canvasPtr->hotPtr = itemPtr;
-	canvasPtr->hotPrevPtr = canvasPtr->lastItemPtr;
-	if (canvasPtr->lastItemPtr == NULL) {
-	    canvasPtr->firstItemPtr = itemPtr;
-	} else {
-	    canvasPtr->lastItemPtr->nextPtr = itemPtr;
-	}
-	canvasPtr->lastItemPtr = itemPtr;
-	itemPtr->redraw_flags |= FORCE_REDRAW;
-	EventuallyRedrawItem((Tk_Canvas) canvasPtr, itemPtr);
-	canvasPtr->flags |= REPICK_NEEDED;
-	Tcl_SetObjResult(interp,Tcl_NewIntObj(itemPtr->id));
-	break;
-      }
-      case CANV_DCHARS: {
-	int first, last;
-	int x1,x2,y1,y2;
+            Tcl_WrongNumArgs(interp, 3, objv, "coords ?arg arg ...?");
+            result = TCL_ERROR;
+            goto done;
+        }
+        typePtr = matchPtr;
+        itemPtr = (Tk_Item *)ckalloc((unsigned)typePtr->itemSize);
+        itemPtr->id = canvasPtr->nextId;
+        canvasPtr->nextId++;
+        itemPtr->group = NULL;
+        itemPtr->tagPtr = itemPtr->staticTagSpace;
+        itemPtr->tagSpace = TK_TAG_SPACE;
+        itemPtr->numTags = 0;
+        itemPtr->typePtr = typePtr;
+        itemPtr->state = TK_STATE_NULL;
+        itemPtr->redraw_flags = 0;
+        if (itemPtr->typePtr->alwaysRedraw & TK_CONFIG_OBJS) {
+            result =
+                (*typePtr->createProc)(interp, (Tk_Canvas)canvasPtr, itemPtr, objc - 3, objv + 3);
+        } else {
+            CONST char **args = GetStringsFromObjs(objc - 3, objv + 3);
+            result = (*typePtr->createProc)(interp, (Tk_Canvas)canvasPtr, itemPtr, objc - 3,
+                                            (Tcl_Obj **)args);
+            if (args)
+                ckfree((char *)args);
+        }
+        if (result != TCL_OK) {
+            ckfree((char *)itemPtr);
+            result = TCL_ERROR;
+            goto done;
+        }
+        itemPtr->nextPtr = NULL;
+        entryPtr = Tcl_CreateHashEntry(&canvasPtr->idTable, (char *)(intptr_t)itemPtr->id, &isNew);
+        Tcl_SetHashValue(entryPtr, itemPtr);
+        itemPtr->prevPtr = canvasPtr->lastItemPtr;
+        canvasPtr->hotPtr = itemPtr;
+        canvasPtr->hotPrevPtr = canvasPtr->lastItemPtr;
+        if (canvasPtr->lastItemPtr == NULL) {
+            canvasPtr->firstItemPtr = itemPtr;
+        } else {
+            canvasPtr->lastItemPtr->nextPtr = itemPtr;
+        }
+        canvasPtr->lastItemPtr = itemPtr;
+        itemPtr->redraw_flags |= FORCE_REDRAW;
+        EventuallyRedrawItem((Tk_Canvas)canvasPtr, itemPtr);
+        canvasPtr->flags |= REPICK_NEEDED;
+        Tcl_SetObjResult(interp, Tcl_NewIntObj(itemPtr->id));
+        break;
+    }
+    case CANV_DCHARS: {
+        int first, last;
+        int x1, x2, y1, y2;
 
-	if ((objc != 4) && (objc != 5)) {
-	    Tcl_WrongNumArgs(interp, 2, objv, "tagOrId first ?last?");
-	    result = TCL_ERROR;
-	    goto done;
-	}
+        if ((objc != 4) && (objc != 5)) {
+            Tcl_WrongNumArgs(interp, 2, objv, "tagOrId first ?last?");
+            result = TCL_ERROR;
+            goto done;
+        }
 #ifdef USE_OLD_TAG_SEARCH
-	for (itemPtr = StartTagSearch(canvasPtr, objv[2], &search);
-		itemPtr != NULL; itemPtr = NextItem(&search)) {
-#else /* USE_OLD_TAG_SEARCH */
-	if ((result = TagSearchScan(canvasPtr, objv[2], &searchPtr)) != TCL_OK) {
-	    goto done;
-	}
-	for (itemPtr = TagSearchFirst(searchPtr);
-		itemPtr != NULL; itemPtr = TagSearchNext(searchPtr)) {
+        for (itemPtr = StartTagSearch(canvasPtr, objv[2], &search); itemPtr != NULL;
+             itemPtr = NextItem(&search)) {
+#else  /* USE_OLD_TAG_SEARCH */
+        if ((result = TagSearchScan(canvasPtr, objv[2], &searchPtr)) != TCL_OK) {
+            goto done;
+        }
+        for (itemPtr = TagSearchFirst(searchPtr); itemPtr != NULL;
+             itemPtr = TagSearchNext(searchPtr)) {
 #endif /* USE_OLD_TAG_SEARCH */
-	    if ((itemPtr->typePtr->indexProc == NULL)
-		    || (itemPtr->typePtr->dCharsProc == NULL)) {
-		continue;
-	    }
-	    if (itemPtr->typePtr->alwaysRedraw & TK_CONFIG_OBJS) {
-		result = itemPtr->typePtr->indexProc(interp, (Tk_Canvas) canvasPtr,
-			itemPtr, objv[3], &first);
-	    } else {
-		result = itemPtr->typePtr->indexProc(interp, (Tk_Canvas) canvasPtr,
-			itemPtr, objv[3], &first);
-	    }
-	    if (result != TCL_OK) {
-		goto done;
-	    }
-	    if (objc == 5) {
-		if (itemPtr->typePtr->alwaysRedraw & TK_CONFIG_OBJS) {
-		    result = itemPtr->typePtr->indexProc(interp, (Tk_Canvas) canvasPtr,
-			    itemPtr, objv[4], &last);
-		} else {
-		    result = itemPtr->typePtr->indexProc(interp, (Tk_Canvas) canvasPtr,
-			    itemPtr, objv[4], &last);
-		}
-		if (result != TCL_OK) {
-		    goto done;
-		}
-	    } else {
-		last = first;
-	    }
+            if ((itemPtr->typePtr->indexProc == NULL) || (itemPtr->typePtr->dCharsProc == NULL)) {
+                continue;
+            }
+            if (itemPtr->typePtr->alwaysRedraw & TK_CONFIG_OBJS) {
+                result = itemPtr->typePtr->indexProc(interp, (Tk_Canvas)canvasPtr, itemPtr, objv[3],
+                                                     &first);
+            } else {
+                result = itemPtr->typePtr->indexProc(interp, (Tk_Canvas)canvasPtr, itemPtr, objv[3],
+                                                     &first);
+            }
+            if (result != TCL_OK) {
+                goto done;
+            }
+            if (objc == 5) {
+                if (itemPtr->typePtr->alwaysRedraw & TK_CONFIG_OBJS) {
+                    result = itemPtr->typePtr->indexProc(interp, (Tk_Canvas)canvasPtr, itemPtr,
+                                                         objv[4], &last);
+                } else {
+                    result = itemPtr->typePtr->indexProc(interp, (Tk_Canvas)canvasPtr, itemPtr,
+                                                         objv[4], &last);
+                }
+                if (result != TCL_OK) {
+                    goto done;
+                }
+            } else {
+                last = first;
+            }
 
-	    /*
+            /*
 	     * Redraw both item's old and new areas:  it's possible
 	     * that a delete could result in a new area larger than
 	     * the old area. Except if the insertProc sets the
 	     * TK_ITEM_DONT_REDRAW flag, nothing more needs to be done.
 	     */
 
-	    x1 = itemPtr->x1; y1 = itemPtr->y1;
-	    x2 = itemPtr->x2; y2 = itemPtr->y2;
-	    itemPtr->redraw_flags &= ~TK_ITEM_DONT_REDRAW;
-	    (*itemPtr->typePtr->dCharsProc)((Tk_Canvas) canvasPtr,
-		    itemPtr, first, last);
-	    if (!(itemPtr->redraw_flags & TK_ITEM_DONT_REDRAW)) {
-		Tk_CanvasEventuallyRedraw((Tk_Canvas) canvasPtr,
-			x1, y1, x2, y2);
-		EventuallyRedrawItem((Tk_Canvas) canvasPtr, itemPtr);
-	    }
-	    itemPtr->redraw_flags &= ~TK_ITEM_DONT_REDRAW;
-	}
-	break;
-      }
-      case CANV_DELETE: {
-	int i;
-	Tcl_HashEntry *entryPtr;
+            x1 = itemPtr->x1;
+            y1 = itemPtr->y1;
+            x2 = itemPtr->x2;
+            y2 = itemPtr->y2;
+            itemPtr->redraw_flags &= ~TK_ITEM_DONT_REDRAW;
+            (*itemPtr->typePtr->dCharsProc)((Tk_Canvas)canvasPtr, itemPtr, first, last);
+            if (!(itemPtr->redraw_flags & TK_ITEM_DONT_REDRAW)) {
+                Tk_CanvasEventuallyRedraw((Tk_Canvas)canvasPtr, x1, y1, x2, y2);
+                EventuallyRedrawItem((Tk_Canvas)canvasPtr, itemPtr);
+            }
+            itemPtr->redraw_flags &= ~TK_ITEM_DONT_REDRAW;
+        }
+        break;
+    }
+    case CANV_DELETE: {
+        int i;
+        Tcl_HashEntry *entryPtr;
 
-	for (i = 2; i < objc; i++) {
+        for (i = 2; i < objc; i++) {
 #ifdef USE_OLD_TAG_SEARCH
-	    for (itemPtr = StartTagSearch(canvasPtr, objv[i], &search);
-		itemPtr != NULL; itemPtr = NextItem(&search)) {
-#else /* USE_OLD_TAG_SEARCH */
-	    if ((result = TagSearchScan(canvasPtr, objv[i], &searchPtr)) != TCL_OK) {
-		goto done;
-	    }
-	    for (itemPtr = TagSearchFirst(searchPtr);
-		itemPtr != NULL; itemPtr = TagSearchNext(searchPtr)) {
+            for (itemPtr = StartTagSearch(canvasPtr, objv[i], &search); itemPtr != NULL;
+                 itemPtr = NextItem(&search)) {
+#else  /* USE_OLD_TAG_SEARCH */
+            if ((result = TagSearchScan(canvasPtr, objv[i], &searchPtr)) != TCL_OK) {
+                goto done;
+            }
+            for (itemPtr = TagSearchFirst(searchPtr); itemPtr != NULL;
+                 itemPtr = TagSearchNext(searchPtr)) {
 #endif /* USE_OLD_TAG_SEARCH */
-		EventuallyRedrawItem((Tk_Canvas) canvasPtr, itemPtr);
-		if (canvasPtr->bindingTable != NULL) {
-		    Tk_DeleteAllBindings(canvasPtr->bindingTable,
-			    (ClientData) itemPtr);
-		}
-		if (itemPtr->group != NULL) {
-		    TkGroupRemoveItem(itemPtr);
-		}
-		(*itemPtr->typePtr->deleteProc)((Tk_Canvas) canvasPtr, itemPtr,
-			canvasPtr->display);
-		if (itemPtr->tagPtr != itemPtr->staticTagSpace) {
-		    ckfree((char *) itemPtr->tagPtr);
-		}
-		entryPtr = Tcl_FindHashEntry(&canvasPtr->idTable,
-			(char *)(intptr_t) itemPtr->id);
-		Tcl_DeleteHashEntry(entryPtr);
-		if (itemPtr->nextPtr != NULL) {
-		    itemPtr->nextPtr->prevPtr = itemPtr->prevPtr;
-		}
-		if (itemPtr->updateCmd) {
-		    LangFreeCallback(itemPtr->updateCmd);
-		    itemPtr->updateCmd = NULL;
-		}
-		if (itemPtr->prevPtr != NULL) {
-		    itemPtr->prevPtr->nextPtr = itemPtr->nextPtr;
-		}
-		if (canvasPtr->firstItemPtr == itemPtr) {
-		    canvasPtr->firstItemPtr = itemPtr->nextPtr;
-		    if (canvasPtr->firstItemPtr == NULL) {
-			canvasPtr->lastItemPtr = NULL;
-		    }
-		}
-		if (canvasPtr->lastItemPtr == itemPtr) {
-		    canvasPtr->lastItemPtr = itemPtr->prevPtr;
-		}
-		ckfree((char *) itemPtr);
-		if (itemPtr == canvasPtr->currentItemPtr) {
-		    canvasPtr->currentItemPtr = NULL;
-		    canvasPtr->flags |= REPICK_NEEDED;
-		}
-		if (itemPtr == canvasPtr->newCurrentPtr) {
-		    canvasPtr->newCurrentPtr = NULL;
-		    canvasPtr->flags |= REPICK_NEEDED;
-		}
-		if (itemPtr == canvasPtr->textInfo.focusItemPtr) {
-		    canvasPtr->textInfo.focusItemPtr = NULL;
-		}
-		if (itemPtr == canvasPtr->textInfo.selItemPtr) {
-		    canvasPtr->textInfo.selItemPtr = NULL;
-		}
-		if ((itemPtr == canvasPtr->hotPtr)
-			|| (itemPtr == canvasPtr->hotPrevPtr)) {
-		    canvasPtr->hotPtr = NULL;
-		}
-	    }
-	}
-	break;
-      }
-      case CANV_DTAG: {
-	Tk_Uid tag;
-	int i;
+                EventuallyRedrawItem((Tk_Canvas)canvasPtr, itemPtr);
+                if (canvasPtr->bindingTable != NULL) {
+                    Tk_DeleteAllBindings(canvasPtr->bindingTable, (ClientData)itemPtr);
+                }
+                if (itemPtr->group != NULL) {
+                    TkGroupRemoveItem(itemPtr);
+                }
+                (*itemPtr->typePtr->deleteProc)((Tk_Canvas)canvasPtr, itemPtr, canvasPtr->display);
+                if (itemPtr->tagPtr != itemPtr->staticTagSpace) {
+                    ckfree((char *)itemPtr->tagPtr);
+                }
+                entryPtr = Tcl_FindHashEntry(&canvasPtr->idTable, (char *)(intptr_t)itemPtr->id);
+                Tcl_DeleteHashEntry(entryPtr);
+                if (itemPtr->nextPtr != NULL) {
+                    itemPtr->nextPtr->prevPtr = itemPtr->prevPtr;
+                }
+                if (itemPtr->updateCmd) {
+                    LangFreeCallback(itemPtr->updateCmd);
+                    itemPtr->updateCmd = NULL;
+                }
+                if (itemPtr->prevPtr != NULL) {
+                    itemPtr->prevPtr->nextPtr = itemPtr->nextPtr;
+                }
+                if (canvasPtr->firstItemPtr == itemPtr) {
+                    canvasPtr->firstItemPtr = itemPtr->nextPtr;
+                    if (canvasPtr->firstItemPtr == NULL) {
+                        canvasPtr->lastItemPtr = NULL;
+                    }
+                }
+                if (canvasPtr->lastItemPtr == itemPtr) {
+                    canvasPtr->lastItemPtr = itemPtr->prevPtr;
+                }
+                ckfree((char *)itemPtr);
+                if (itemPtr == canvasPtr->currentItemPtr) {
+                    canvasPtr->currentItemPtr = NULL;
+                    canvasPtr->flags |= REPICK_NEEDED;
+                }
+                if (itemPtr == canvasPtr->newCurrentPtr) {
+                    canvasPtr->newCurrentPtr = NULL;
+                    canvasPtr->flags |= REPICK_NEEDED;
+                }
+                if (itemPtr == canvasPtr->textInfo.focusItemPtr) {
+                    canvasPtr->textInfo.focusItemPtr = NULL;
+                }
+                if (itemPtr == canvasPtr->textInfo.selItemPtr) {
+                    canvasPtr->textInfo.selItemPtr = NULL;
+                }
+                if ((itemPtr == canvasPtr->hotPtr) || (itemPtr == canvasPtr->hotPrevPtr)) {
+                    canvasPtr->hotPtr = NULL;
+                }
+            }
+        }
+        break;
+    }
+    case CANV_DTAG: {
+        Tk_Uid tag;
+        int i;
 
-	if ((objc != 3) && (objc != 4)) {
-	    Tcl_WrongNumArgs(interp, 2, objv, "tagOrId ?tagToDelete?");
-	    result = TCL_ERROR;
-	    goto done;
-	}
-	if (objc == 4) {
-	    tag = Tk_GetUid(Tcl_GetStringFromObj(objv[3], NULL));
-	} else {
-	    tag = Tk_GetUid(Tcl_GetStringFromObj(objv[2], NULL));
-	}
+        if ((objc != 3) && (objc != 4)) {
+            Tcl_WrongNumArgs(interp, 2, objv, "tagOrId ?tagToDelete?");
+            result = TCL_ERROR;
+            goto done;
+        }
+        if (objc == 4) {
+            tag = Tk_GetUid(Tcl_GetStringFromObj(objv[3], NULL));
+        } else {
+            tag = Tk_GetUid(Tcl_GetStringFromObj(objv[2], NULL));
+        }
 #ifdef USE_OLD_TAG_SEARCH
-	for (itemPtr = StartTagSearch(canvasPtr, objv[2], &search);
-		itemPtr != NULL; itemPtr = NextItem(&search)) {
-#else /* USE_OLD_TAG_SEARCH */
-	if ((result = TagSearchScan(canvasPtr, objv[2], &searchPtr)) != TCL_OK) {
-	    goto done;
-	}
-	for (itemPtr = TagSearchFirst(searchPtr);
-		itemPtr != NULL; itemPtr = TagSearchNext(searchPtr)) {
+        for (itemPtr = StartTagSearch(canvasPtr, objv[2], &search); itemPtr != NULL;
+             itemPtr = NextItem(&search)) {
+#else  /* USE_OLD_TAG_SEARCH */
+        if ((result = TagSearchScan(canvasPtr, objv[2], &searchPtr)) != TCL_OK) {
+            goto done;
+        }
+        for (itemPtr = TagSearchFirst(searchPtr); itemPtr != NULL;
+             itemPtr = TagSearchNext(searchPtr)) {
 #endif /* USE_OLD_TAG_SEARCH */
-	    for (i = itemPtr->numTags-1; i >= 0; i--) {
-		if (itemPtr->tagPtr[i] == tag) {
-		    itemPtr->tagPtr[i] = itemPtr->tagPtr[itemPtr->numTags-1];
-		    itemPtr->numTags--;
-		}
-	    }
-	}
-	break;
-      }
-      case CANV_FIND: {
-	if (objc < 3) {
-	    Tcl_WrongNumArgs(interp, 2, objv, "searchCommand ?arg arg ...?");
-	    result = TCL_ERROR;
-	    goto done;
-	}
+            for (i = itemPtr->numTags - 1; i >= 0; i--) {
+                if (itemPtr->tagPtr[i] == tag) {
+                    itemPtr->tagPtr[i] = itemPtr->tagPtr[itemPtr->numTags - 1];
+                    itemPtr->numTags--;
+                }
+            }
+        }
+        break;
+    }
+    case CANV_FIND: {
+        if (objc < 3) {
+            Tcl_WrongNumArgs(interp, 2, objv, "searchCommand ?arg arg ...?");
+            result = TCL_ERROR;
+            goto done;
+        }
 #ifdef USE_OLD_TAG_SEARCH
-	result = FindItems(interp, canvasPtr, objc, objv, (Tcl_Obj *) NULL, 2);
-#else /* USE_OLD_TAG_SEARCH */
-	result = FindItems(interp, canvasPtr, objc, objv,
-	    (Tcl_Obj *) NULL, 2, &searchPtr);
+        result = FindItems(interp, canvasPtr, objc, objv, (Tcl_Obj *)NULL, 2);
+#else  /* USE_OLD_TAG_SEARCH */
+        result = FindItems(interp, canvasPtr, objc, objv, (Tcl_Obj *)NULL, 2, &searchPtr);
 #endif /* USE_OLD_TAG_SEARCH */
-	break;
-      }
-      case CANV_FOCUS: {
-	if (objc > 3) {
-	    Tcl_WrongNumArgs(interp, 2, objv, "?tagOrId?");
-	    result = TCL_ERROR;
-	    goto done;
-	}
-	itemPtr = canvasPtr->textInfo.focusItemPtr;
-	if (objc == 2) {
-	    if (itemPtr != NULL) {
-		Tcl_SetObjResult(interp, Tcl_NewIntObj(itemPtr->id));
-	    }
-	    goto done;
-	}
-	if ((itemPtr != NULL) && (canvasPtr->textInfo.gotFocus)) {
-	    EventuallyRedrawItem((Tk_Canvas) canvasPtr, itemPtr);
-	}
-	if (Tcl_GetStringFromObj(objv[2], NULL)[0] == 0) {
-	    canvasPtr->textInfo.focusItemPtr = NULL;
-	    goto done;
-	}
+        break;
+    }
+    case CANV_FOCUS: {
+        if (objc > 3) {
+            Tcl_WrongNumArgs(interp, 2, objv, "?tagOrId?");
+            result = TCL_ERROR;
+            goto done;
+        }
+        itemPtr = canvasPtr->textInfo.focusItemPtr;
+        if (objc == 2) {
+            if (itemPtr != NULL) {
+                Tcl_SetObjResult(interp, Tcl_NewIntObj(itemPtr->id));
+            }
+            goto done;
+        }
+        if ((itemPtr != NULL) && (canvasPtr->textInfo.gotFocus)) {
+            EventuallyRedrawItem((Tk_Canvas)canvasPtr, itemPtr);
+        }
+        if (Tcl_GetStringFromObj(objv[2], NULL)[0] == 0) {
+            canvasPtr->textInfo.focusItemPtr = NULL;
+            goto done;
+        }
 #ifdef USE_OLD_TAG_SEARCH
-	for (itemPtr = StartTagSearch(canvasPtr, objv[2], &search);
-		itemPtr != NULL; itemPtr = NextItem(&search)) {
-#else /* USE_OLD_TAG_SEARCH */
-	if ((result = TagSearchScan(canvasPtr, objv[2], &searchPtr)) != TCL_OK) {
-	    goto done;
-	}
-	for (itemPtr = TagSearchFirst(searchPtr);
-		itemPtr != NULL; itemPtr = TagSearchNext(searchPtr)) {
+        for (itemPtr = StartTagSearch(canvasPtr, objv[2], &search); itemPtr != NULL;
+             itemPtr = NextItem(&search)) {
+#else  /* USE_OLD_TAG_SEARCH */
+        if ((result = TagSearchScan(canvasPtr, objv[2], &searchPtr)) != TCL_OK) {
+            goto done;
+        }
+        for (itemPtr = TagSearchFirst(searchPtr); itemPtr != NULL;
+             itemPtr = TagSearchNext(searchPtr)) {
 #endif /* USE_OLD_TAG_SEARCH */
-	    if (itemPtr->typePtr->icursorProc != NULL) {
-		break;
-	    }
-	}
-	if (itemPtr == NULL) {
-	    goto done;
-	}
-	canvasPtr->textInfo.focusItemPtr = itemPtr;
-	if (canvasPtr->textInfo.gotFocus) {
-	    EventuallyRedrawItem((Tk_Canvas) canvasPtr, itemPtr);
-	}
-	break;
-      }
-      case CANV_GETTAGS: {
-	if (objc != 3) {
-	    Tcl_WrongNumArgs(interp, 2, objv, "tagOrId");
-	    result = TCL_ERROR;
-	    goto done;
-	}
+            if (itemPtr->typePtr->icursorProc != NULL) {
+                break;
+            }
+        }
+        if (itemPtr == NULL) {
+            goto done;
+        }
+        canvasPtr->textInfo.focusItemPtr = itemPtr;
+        if (canvasPtr->textInfo.gotFocus) {
+            EventuallyRedrawItem((Tk_Canvas)canvasPtr, itemPtr);
+        }
+        break;
+    }
+    case CANV_GETTAGS: {
+        if (objc != 3) {
+            Tcl_WrongNumArgs(interp, 2, objv, "tagOrId");
+            result = TCL_ERROR;
+            goto done;
+        }
 #ifdef USE_OLD_TAG_SEARCH
-	itemPtr = StartTagSearch(canvasPtr, objv[2], &search);
-#else /* USE_OLD_TAG_SEARCH */
-	if ((result = TagSearchScan(canvasPtr, objv[2], &searchPtr)) != TCL_OK) {
-	    goto done;
-	}
-	itemPtr = TagSearchFirst(searchPtr);
+        itemPtr = StartTagSearch(canvasPtr, objv[2], &search);
+#else  /* USE_OLD_TAG_SEARCH */
+        if ((result = TagSearchScan(canvasPtr, objv[2], &searchPtr)) != TCL_OK) {
+            goto done;
+        }
+        itemPtr = TagSearchFirst(searchPtr);
 #endif /* USE_OLD_TAG_SEARCH */
-	if (itemPtr != NULL) {
-	    int i;
-	    for (i = 0; i < itemPtr->numTags; i++) {
-		Tcl_AppendElement(interp, (char *) itemPtr->tagPtr[i]);
-	    }
-	}
-	break;
-      }
-      case CANV_ICURSOR: {
-	int index;
+        if (itemPtr != NULL) {
+            int i;
+            for (i = 0; i < itemPtr->numTags; i++) {
+                Tcl_AppendElement(interp, (char *)itemPtr->tagPtr[i]);
+            }
+        }
+        break;
+    }
+    case CANV_ICURSOR: {
+        int index;
 
-	if (objc != 4) {
-	    Tcl_WrongNumArgs(interp, 2, objv, "tagOrId index");
-	    result = TCL_ERROR;
-	    goto done;
-	}
+        if (objc != 4) {
+            Tcl_WrongNumArgs(interp, 2, objv, "tagOrId index");
+            result = TCL_ERROR;
+            goto done;
+        }
 #ifdef USE_OLD_TAG_SEARCH
-	for (itemPtr = StartTagSearch(canvasPtr, objv[2], &search);
-		itemPtr != NULL; itemPtr = NextItem(&search)) {
-#else /* USE_OLD_TAG_SEARCH */
-	if ((result = TagSearchScan(canvasPtr, objv[2], &searchPtr)) != TCL_OK) {
-	    goto done;
-	}
-	for (itemPtr = TagSearchFirst(searchPtr);
-		itemPtr != NULL; itemPtr = TagSearchNext(searchPtr)) {
+        for (itemPtr = StartTagSearch(canvasPtr, objv[2], &search); itemPtr != NULL;
+             itemPtr = NextItem(&search)) {
+#else  /* USE_OLD_TAG_SEARCH */
+        if ((result = TagSearchScan(canvasPtr, objv[2], &searchPtr)) != TCL_OK) {
+            goto done;
+        }
+        for (itemPtr = TagSearchFirst(searchPtr); itemPtr != NULL;
+             itemPtr = TagSearchNext(searchPtr)) {
 #endif /* USE_OLD_TAG_SEARCH */
-	    if ((itemPtr->typePtr->indexProc == NULL)
-		    || (itemPtr->typePtr->icursorProc == NULL)) {
-		goto done;
-	    }
-	    if (itemPtr->typePtr->alwaysRedraw & TK_CONFIG_OBJS) {
-		result = itemPtr->typePtr->indexProc(interp, (Tk_Canvas) canvasPtr,
-			itemPtr, objv[3], &index);
-	    } else {
-		result = itemPtr->typePtr->indexProc(interp, (Tk_Canvas) canvasPtr,
-			itemPtr, objv[3], &index);
-	    }
-	    if (result != TCL_OK) {
-		goto done;
-	    }
-	    (*itemPtr->typePtr->icursorProc)((Tk_Canvas) canvasPtr, itemPtr,
-		    index);
-	    if ((itemPtr == canvasPtr->textInfo.focusItemPtr)
-		    && (canvasPtr->textInfo.cursorOn)) {
-		EventuallyRedrawItem((Tk_Canvas) canvasPtr, itemPtr);
-	    }
-	}
-	break;
-      }
-      case CANV_INDEX: {
+            if ((itemPtr->typePtr->indexProc == NULL) || (itemPtr->typePtr->icursorProc == NULL)) {
+                goto done;
+            }
+            if (itemPtr->typePtr->alwaysRedraw & TK_CONFIG_OBJS) {
+                result = itemPtr->typePtr->indexProc(interp, (Tk_Canvas)canvasPtr, itemPtr, objv[3],
+                                                     &index);
+            } else {
+                result = itemPtr->typePtr->indexProc(interp, (Tk_Canvas)canvasPtr, itemPtr, objv[3],
+                                                     &index);
+            }
+            if (result != TCL_OK) {
+                goto done;
+            }
+            (*itemPtr->typePtr->icursorProc)((Tk_Canvas)canvasPtr, itemPtr, index);
+            if ((itemPtr == canvasPtr->textInfo.focusItemPtr) && (canvasPtr->textInfo.cursorOn)) {
+                EventuallyRedrawItem((Tk_Canvas)canvasPtr, itemPtr);
+            }
+        }
+        break;
+    }
+    case CANV_INDEX: {
+        int index;
 
-	int index;
-
-	if (objc != 4) {
-	    Tcl_WrongNumArgs(interp, 2, objv, "tagOrId string");
-	    result = TCL_ERROR;
-	    goto done;
-	}
+        if (objc != 4) {
+            Tcl_WrongNumArgs(interp, 2, objv, "tagOrId string");
+            result = TCL_ERROR;
+            goto done;
+        }
 #ifdef USE_OLD_TAG_SEARCH
-	for (itemPtr = StartTagSearch(canvasPtr, objv[2], &search);
-		itemPtr != NULL; itemPtr = NextItem(&search)) {
-#else /* USE_OLD_TAG_SEARCH */
-	if ((result = TagSearchScan(canvasPtr, objv[2], &searchPtr)) != TCL_OK) {
-	    goto done;
-	}
-	for (itemPtr = TagSearchFirst(searchPtr);
-		itemPtr != NULL; itemPtr = TagSearchNext(searchPtr)) {
+        for (itemPtr = StartTagSearch(canvasPtr, objv[2], &search); itemPtr != NULL;
+             itemPtr = NextItem(&search)) {
+#else  /* USE_OLD_TAG_SEARCH */
+        if ((result = TagSearchScan(canvasPtr, objv[2], &searchPtr)) != TCL_OK) {
+            goto done;
+        }
+        for (itemPtr = TagSearchFirst(searchPtr); itemPtr != NULL;
+             itemPtr = TagSearchNext(searchPtr)) {
 #endif /* USE_OLD_TAG_SEARCH */
-	    if (itemPtr->typePtr->indexProc != NULL) {
-		break;
-	    }
-	}
-	if (itemPtr == NULL) {
-	    Tcl_AppendResult(interp, "can't find an indexable item \"",
-		    Tcl_GetStringFromObj(objv[2], NULL), "\"", (char *) NULL);
-	    result = TCL_ERROR;
-	    goto done;
-	}
-	if (itemPtr->typePtr->alwaysRedraw & TK_CONFIG_OBJS) {
-	    result = itemPtr->typePtr->indexProc(interp, (Tk_Canvas) canvasPtr,
-		    itemPtr, objv[3], &index);
-	} else {
-	    result = itemPtr->typePtr->indexProc(interp, (Tk_Canvas) canvasPtr,
-		    itemPtr, objv[3], &index);
-	}
-	if (result != TCL_OK) {
-	    goto done;
-	}
-	Tcl_SetObjResult(interp, Tcl_NewIntObj(index));
-	break;
-      }
-      case CANV_INSERT: {
-	int beforeThis;
-	int x1,x2,y1,y2;
+            if (itemPtr->typePtr->indexProc != NULL) {
+                break;
+            }
+        }
+        if (itemPtr == NULL) {
+            Tcl_AppendResult(interp, "can't find an indexable item \"",
+                             Tcl_GetStringFromObj(objv[2], NULL), "\"", (char *)NULL);
+            result = TCL_ERROR;
+            goto done;
+        }
+        if (itemPtr->typePtr->alwaysRedraw & TK_CONFIG_OBJS) {
+            result =
+                itemPtr->typePtr->indexProc(interp, (Tk_Canvas)canvasPtr, itemPtr, objv[3], &index);
+        } else {
+            result =
+                itemPtr->typePtr->indexProc(interp, (Tk_Canvas)canvasPtr, itemPtr, objv[3], &index);
+        }
+        if (result != TCL_OK) {
+            goto done;
+        }
+        Tcl_SetObjResult(interp, Tcl_NewIntObj(index));
+        break;
+    }
+    case CANV_INSERT: {
+        int beforeThis;
+        int x1, x2, y1, y2;
 
-	if (objc != 5) {
-	    Tcl_WrongNumArgs(interp, 2, objv, "tagOrId beforeThis string");
-	    result = TCL_ERROR;
-	    goto done;
-	}
+        if (objc != 5) {
+            Tcl_WrongNumArgs(interp, 2, objv, "tagOrId beforeThis string");
+            result = TCL_ERROR;
+            goto done;
+        }
 #ifdef USE_OLD_TAG_SEARCH
-	for (itemPtr = StartTagSearch(canvasPtr, objv[2], &search);
-		itemPtr != NULL; itemPtr = NextItem(&search)) {
-#else /* USE_OLD_TAG_SEARCH */
-	if ((result = TagSearchScan(canvasPtr, objv[2], &searchPtr)) != TCL_OK) {
-	    goto done;
-	}
-	for (itemPtr = TagSearchFirst(searchPtr);
-		itemPtr != NULL; itemPtr = TagSearchNext(searchPtr)) {
+        for (itemPtr = StartTagSearch(canvasPtr, objv[2], &search); itemPtr != NULL;
+             itemPtr = NextItem(&search)) {
+#else  /* USE_OLD_TAG_SEARCH */
+        if ((result = TagSearchScan(canvasPtr, objv[2], &searchPtr)) != TCL_OK) {
+            goto done;
+        }
+        for (itemPtr = TagSearchFirst(searchPtr); itemPtr != NULL;
+             itemPtr = TagSearchNext(searchPtr)) {
 #endif /* USE_OLD_TAG_SEARCH */
-	    if ((itemPtr->typePtr->indexProc == NULL)
-		    || (itemPtr->typePtr->insertProc == NULL)) {
-		continue;
-	    }
-	    if (itemPtr->typePtr->alwaysRedraw & TK_CONFIG_OBJS) {
-		result = itemPtr->typePtr->indexProc(interp, (Tk_Canvas) canvasPtr,
-			itemPtr, objv[3], &beforeThis);
-	    } else {
-		result = itemPtr->typePtr->indexProc(interp, (Tk_Canvas) canvasPtr,
-			itemPtr, objv[3], &beforeThis);
-	    }
-	    if (result != TCL_OK) {
-		goto done;
-	    }
+            if ((itemPtr->typePtr->indexProc == NULL) || (itemPtr->typePtr->insertProc == NULL)) {
+                continue;
+            }
+            if (itemPtr->typePtr->alwaysRedraw & TK_CONFIG_OBJS) {
+                result = itemPtr->typePtr->indexProc(interp, (Tk_Canvas)canvasPtr, itemPtr, objv[3],
+                                                     &beforeThis);
+            } else {
+                result = itemPtr->typePtr->indexProc(interp, (Tk_Canvas)canvasPtr, itemPtr, objv[3],
+                                                     &beforeThis);
+            }
+            if (result != TCL_OK) {
+                goto done;
+            }
 
-	    /*
+            /*
 	     * Redraw both item's old and new areas:  it's possible
 	     * that an insertion could result in a new area either
 	     * larger or smaller than the old area. Except if the
@@ -1407,614 +1345,593 @@ CanvasWidgetCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *C
 	     * more needs to be done.
 	     */
 
-	    x1 = itemPtr->x1; y1 = itemPtr->y1;
-	    x2 = itemPtr->x2; y2 = itemPtr->y2;
-	    itemPtr->redraw_flags &= ~TK_ITEM_DONT_REDRAW;
-	    if (itemPtr->typePtr->alwaysRedraw & TK_CONFIG_OBJS) {
-		(*itemPtr->typePtr->insertProc)((Tk_Canvas) canvasPtr,
-			itemPtr, beforeThis, objv[4]);
-	    } else {
-		(*itemPtr->typePtr->insertProc)((Tk_Canvas) canvasPtr,
-			itemPtr, beforeThis, objv[4]);
-	    }
-	    if (!(itemPtr->redraw_flags & TK_ITEM_DONT_REDRAW)) {
-		Tk_CanvasEventuallyRedraw((Tk_Canvas) canvasPtr,
-			x1, y1, x2, y2);
-		EventuallyRedrawItem((Tk_Canvas) canvasPtr, itemPtr);
-	    }
-	    itemPtr->redraw_flags &= ~TK_ITEM_DONT_REDRAW;
-	}
-	break;
-      }
-      case CANV_ITEMCGET: {
-	if (objc != 4) {
-	    Tcl_WrongNumArgs(interp, 2, objv, "tagOrId option");
-	    result = TCL_ERROR;
-	    goto done;
-	}
+            x1 = itemPtr->x1;
+            y1 = itemPtr->y1;
+            x2 = itemPtr->x2;
+            y2 = itemPtr->y2;
+            itemPtr->redraw_flags &= ~TK_ITEM_DONT_REDRAW;
+            if (itemPtr->typePtr->alwaysRedraw & TK_CONFIG_OBJS) {
+                (*itemPtr->typePtr->insertProc)((Tk_Canvas)canvasPtr, itemPtr, beforeThis, objv[4]);
+            } else {
+                (*itemPtr->typePtr->insertProc)((Tk_Canvas)canvasPtr, itemPtr, beforeThis, objv[4]);
+            }
+            if (!(itemPtr->redraw_flags & TK_ITEM_DONT_REDRAW)) {
+                Tk_CanvasEventuallyRedraw((Tk_Canvas)canvasPtr, x1, y1, x2, y2);
+                EventuallyRedrawItem((Tk_Canvas)canvasPtr, itemPtr);
+            }
+            itemPtr->redraw_flags &= ~TK_ITEM_DONT_REDRAW;
+        }
+        break;
+    }
+    case CANV_ITEMCGET: {
+        if (objc != 4) {
+            Tcl_WrongNumArgs(interp, 2, objv, "tagOrId option");
+            result = TCL_ERROR;
+            goto done;
+        }
 #ifdef USE_OLD_TAG_SEARCH
-	itemPtr = StartTagSearch(canvasPtr, objv[2], &search);
-#else /* USE_OLD_TAG_SEARCH */
-	if ((result = TagSearchScan(canvasPtr, objv[2], &searchPtr)) != TCL_OK) {
-	    goto done;
-	}
-	itemPtr = TagSearchFirst(searchPtr);
+        itemPtr = StartTagSearch(canvasPtr, objv[2], &search);
+#else  /* USE_OLD_TAG_SEARCH */
+        if ((result = TagSearchScan(canvasPtr, objv[2], &searchPtr)) != TCL_OK) {
+            goto done;
+        }
+        itemPtr = TagSearchFirst(searchPtr);
 #endif /* USE_OLD_TAG_SEARCH */
-	if (itemPtr != NULL) {
-	    result = Tk_ConfigureValue(canvasPtr->interp, canvasPtr->tkwin,
-		    itemPtr->typePtr->configSpecs, (char *) itemPtr,
-		    Tcl_GetStringFromObj(objv[3], NULL), 0);
-	}
-	break;
-      }
-      case CANV_ITEMCONFIGURE: {
-	if (objc < 3) {
-	    Tcl_WrongNumArgs(interp, 2, objv, "tagOrId ?option value ...?");
-	    result = TCL_ERROR;
-	    goto done;
-	}
+        if (itemPtr != NULL) {
+            result = Tk_ConfigureValue(canvasPtr->interp, canvasPtr->tkwin,
+                                       itemPtr->typePtr->configSpecs, (char *)itemPtr,
+                                       Tcl_GetStringFromObj(objv[3], NULL), 0);
+        }
+        break;
+    }
+    case CANV_ITEMCONFIGURE: {
+        if (objc < 3) {
+            Tcl_WrongNumArgs(interp, 2, objv, "tagOrId ?option value ...?");
+            result = TCL_ERROR;
+            goto done;
+        }
 #ifdef USE_OLD_TAG_SEARCH
-	for (itemPtr = StartTagSearch(canvasPtr, objv[2], &search);
-		itemPtr != NULL; itemPtr = NextItem(&search)) {
-#else /* USE_OLD_TAG_SEARCH */
-	if ((result = TagSearchScan(canvasPtr, objv[2], &searchPtr)) != TCL_OK) {
-	    goto done;
-	}
-	for (itemPtr = TagSearchFirst(searchPtr);
-		itemPtr != NULL; itemPtr = TagSearchNext(searchPtr)) {
+        for (itemPtr = StartTagSearch(canvasPtr, objv[2], &search); itemPtr != NULL;
+             itemPtr = NextItem(&search)) {
+#else  /* USE_OLD_TAG_SEARCH */
+        if ((result = TagSearchScan(canvasPtr, objv[2], &searchPtr)) != TCL_OK) {
+            goto done;
+        }
+        for (itemPtr = TagSearchFirst(searchPtr); itemPtr != NULL;
+             itemPtr = TagSearchNext(searchPtr)) {
 #endif /* USE_OLD_TAG_SEARCH */
-	    if (objc == 3) {
-		result = Tk_ConfigureInfo(canvasPtr->interp, canvasPtr->tkwin,
-			itemPtr->typePtr->configSpecs, (char *) itemPtr,
-			(char *) NULL, 0);
-	    } else if (objc == 4) {
-		result = Tk_ConfigureInfo(canvasPtr->interp, canvasPtr->tkwin,
-			itemPtr->typePtr->configSpecs, (char *) itemPtr,
-			Tcl_GetString(objv[3]), 0);
-	    } else {
-		EventuallyRedrawItem((Tk_Canvas) canvasPtr, itemPtr);
-		if (itemPtr->typePtr->alwaysRedraw & TK_CONFIG_OBJS) {
-		result = (*itemPtr->typePtr->configProc)(interp,
-			(Tk_Canvas) canvasPtr, itemPtr, objc-3, objv+3,
-			TK_CONFIG_ARGV_ONLY);
-		} else {
-		CONST char **args = GetStringsFromObjs(objc-3, objv+3);
-		result = (*itemPtr->typePtr->configProc)(interp,
-			(Tk_Canvas) canvasPtr, itemPtr, objc-3, (Tcl_Obj **) args,
-			TK_CONFIG_ARGV_ONLY);
-		}
-		EventuallyRedrawItem((Tk_Canvas) canvasPtr, itemPtr);
-		canvasPtr->flags |= REPICK_NEEDED;
-	    }
-	    if ((result != TCL_OK) || (objc < 5)) {
-		break;
-	    }
-	}
-	break;
-      }
-      case CANV_LOWER: {
-	Tk_Item *itemPtr;
+            if (objc == 3) {
+                result = Tk_ConfigureInfo(canvasPtr->interp, canvasPtr->tkwin,
+                                          itemPtr->typePtr->configSpecs, (char *)itemPtr,
+                                          (char *)NULL, 0);
+            } else if (objc == 4) {
+                result = Tk_ConfigureInfo(canvasPtr->interp, canvasPtr->tkwin,
+                                          itemPtr->typePtr->configSpecs, (char *)itemPtr,
+                                          Tcl_GetString(objv[3]), 0);
+            } else {
+                EventuallyRedrawItem((Tk_Canvas)canvasPtr, itemPtr);
+                if (itemPtr->typePtr->alwaysRedraw & TK_CONFIG_OBJS) {
+                    result =
+                        (*itemPtr->typePtr->configProc)(interp, (Tk_Canvas)canvasPtr, itemPtr,
+                                                        objc - 3, objv + 3, TK_CONFIG_ARGV_ONLY);
+                } else {
+                    CONST char **args = GetStringsFromObjs(objc - 3, objv + 3);
+                    result = (*itemPtr->typePtr->configProc)(interp, (Tk_Canvas)canvasPtr, itemPtr,
+                                                             objc - 3, (Tcl_Obj **)args,
+                                                             TK_CONFIG_ARGV_ONLY);
+                }
+                EventuallyRedrawItem((Tk_Canvas)canvasPtr, itemPtr);
+                canvasPtr->flags |= REPICK_NEEDED;
+            }
+            if ((result != TCL_OK) || (objc < 5)) {
+                break;
+            }
+        }
+        break;
+    }
+    case CANV_LOWER: {
+        Tk_Item *itemPtr;
 
-	if ((objc != 3) && (objc != 4)) {
-	    Tcl_WrongNumArgs(interp, 2, objv, "tagOrId ?belowThis?");
-	    result = TCL_ERROR;
-	    goto done;
-	}
+        if ((objc != 3) && (objc != 4)) {
+            Tcl_WrongNumArgs(interp, 2, objv, "tagOrId ?belowThis?");
+            result = TCL_ERROR;
+            goto done;
+        }
 
-	/*
+        /*
 	 * First find the item just after which we'll insert the
 	 * named items.
 	 */
 
-	if (objc == 3) {
-	    itemPtr = NULL;
-	} else {
+        if (objc == 3) {
+            itemPtr = NULL;
+        } else {
 #ifdef USE_OLD_TAG_SEARCH
-	    itemPtr = StartTagSearch(canvasPtr, objv[3], &search);
-#else /* USE_OLD_TAG_SEARCH */
-	    if ((result = TagSearchScan(canvasPtr, objv[3], &searchPtr)) != TCL_OK) {
-		goto done;
-	    }
-	    itemPtr = TagSearchFirst(searchPtr);
+            itemPtr = StartTagSearch(canvasPtr, objv[3], &search);
+#else  /* USE_OLD_TAG_SEARCH */
+            if ((result = TagSearchScan(canvasPtr, objv[3], &searchPtr)) != TCL_OK) {
+                goto done;
+            }
+            itemPtr = TagSearchFirst(searchPtr);
 #endif /* USE_OLD_TAG_SEARCH */
-	    if (itemPtr == NULL) {
-		Tcl_AppendResult(interp, "tag \"", Tcl_GetString(objv[3]),
-			"\" doesn't match any items", (char *) NULL);
-		goto done;
-	    }
-	    itemPtr = itemPtr->prevPtr;
-	}
+            if (itemPtr == NULL) {
+                Tcl_AppendResult(interp, "tag \"", Tcl_GetString(objv[3]),
+                                 "\" doesn't match any items", (char *)NULL);
+                goto done;
+            }
+            itemPtr = itemPtr->prevPtr;
+        }
 #ifdef USE_OLD_TAG_SEARCH
-	RelinkItems(canvasPtr, objv[2], itemPtr);
-#else /* USE_OLD_TAG_SEARCH */
-	if ((result = RelinkItems(canvasPtr, objv[2], itemPtr, &searchPtr)) != TCL_OK) {
-	    goto done;
-	}
+        RelinkItems(canvasPtr, objv[2], itemPtr);
+#else  /* USE_OLD_TAG_SEARCH */
+        if ((result = RelinkItems(canvasPtr, objv[2], itemPtr, &searchPtr)) != TCL_OK) {
+            goto done;
+        }
 #endif /* USE_OLD_TAG_SEARCH */
-	break;
-      }
-      case CANV_MOVE: {
-	double xAmount, yAmount;
+        break;
+    }
+    case CANV_MOVE: {
+        double xAmount, yAmount;
 
-	if (objc != 5) {
-	    Tcl_WrongNumArgs(interp, 2, objv, "tagOrId xAmount yAmount");
-	    result = TCL_ERROR;
-	    goto done;
-	}
-	if ((Tk_CanvasGetCoordFromObj(interp, (Tk_Canvas) canvasPtr, objv[3],
-		&xAmount) != TCL_OK) || (Tk_CanvasGetCoordFromObj(interp,
-		(Tk_Canvas) canvasPtr, objv[4], &yAmount) != TCL_OK)) {
-	    result = TCL_ERROR;
-	    goto done;
-	}
+        if (objc != 5) {
+            Tcl_WrongNumArgs(interp, 2, objv, "tagOrId xAmount yAmount");
+            result = TCL_ERROR;
+            goto done;
+        }
+        if ((Tk_CanvasGetCoordFromObj(interp, (Tk_Canvas)canvasPtr, objv[3], &xAmount) != TCL_OK) ||
+            (Tk_CanvasGetCoordFromObj(interp, (Tk_Canvas)canvasPtr, objv[4], &yAmount) != TCL_OK)) {
+            result = TCL_ERROR;
+            goto done;
+        }
 #ifdef USE_OLD_TAG_SEARCH
-	for (itemPtr = StartTagSearch(canvasPtr, objv[2], &search);
-		itemPtr != NULL; itemPtr = NextItem(&search)) {
-#else /* USE_OLD_TAG_SEARCH */
-	if ((result = TagSearchScan(canvasPtr, objv[2], &searchPtr)) != TCL_OK) {
-	    goto done;
-	}
-	for (itemPtr = TagSearchFirst(searchPtr);
-		itemPtr != NULL; itemPtr = TagSearchNext(searchPtr)) {
+        for (itemPtr = StartTagSearch(canvasPtr, objv[2], &search); itemPtr != NULL;
+             itemPtr = NextItem(&search)) {
+#else  /* USE_OLD_TAG_SEARCH */
+        if ((result = TagSearchScan(canvasPtr, objv[2], &searchPtr)) != TCL_OK) {
+            goto done;
+        }
+        for (itemPtr = TagSearchFirst(searchPtr); itemPtr != NULL;
+             itemPtr = TagSearchNext(searchPtr)) {
 #endif /* USE_OLD_TAG_SEARCH */
-	    EventuallyRedrawItem((Tk_Canvas) canvasPtr, itemPtr);
-	    (void) (*itemPtr->typePtr->translateProc)((Tk_Canvas) canvasPtr,
-		    itemPtr,  xAmount, yAmount);
-	    EventuallyRedrawItem((Tk_Canvas) canvasPtr, itemPtr);
-	    canvasPtr->flags |= REPICK_NEEDED;
-	}
-	break;
-      }
-      case CANV_POSTSCRIPT: {
-	result = TkCanvPostscriptCmd(canvasPtr, interp, objc, objv);
-	break;
-      }
-      case CANV_RAISE: {
-	Tk_Item *prevPtr;
+            EventuallyRedrawItem((Tk_Canvas)canvasPtr, itemPtr);
+            (void)(*itemPtr->typePtr->translateProc)((Tk_Canvas)canvasPtr, itemPtr, xAmount,
+                                                     yAmount);
+            EventuallyRedrawItem((Tk_Canvas)canvasPtr, itemPtr);
+            canvasPtr->flags |= REPICK_NEEDED;
+        }
+        break;
+    }
+    case CANV_POSTSCRIPT: {
+        result = TkCanvPostscriptCmd(canvasPtr, interp, objc, objv);
+        break;
+    }
+    case CANV_RAISE: {
+        Tk_Item *prevPtr;
 
-	if ((objc != 3) && (objc != 4)) {
-	    Tcl_WrongNumArgs(interp, 2, objv, "tagOrId ?aboveThis?");
-	    result = TCL_ERROR;
-	    goto done;
-	}
+        if ((objc != 3) && (objc != 4)) {
+            Tcl_WrongNumArgs(interp, 2, objv, "tagOrId ?aboveThis?");
+            result = TCL_ERROR;
+            goto done;
+        }
 
-	/*
+        /*
 	 * First find the item just after which we'll insert the
 	 * named items.
 	 */
 
-	if (objc == 3) {
-	    prevPtr = canvasPtr->lastItemPtr;
-	} else {
-	    prevPtr = NULL;
+        if (objc == 3) {
+            prevPtr = canvasPtr->lastItemPtr;
+        } else {
+            prevPtr = NULL;
 #ifdef USE_OLD_TAG_SEARCH
-	    for (itemPtr = StartTagSearch(canvasPtr, objv[3], &search);
-		    itemPtr != NULL; itemPtr = NextItem(&search)) {
-#else /* USE_OLD_TAG_SEARCH */
-	    if ((result = TagSearchScan(canvasPtr, objv[3], &searchPtr)) != TCL_OK) {
-		goto done;
-	    }
-	    for (itemPtr = TagSearchFirst(searchPtr);
-		    itemPtr != NULL; itemPtr = TagSearchNext(searchPtr)) {
+            for (itemPtr = StartTagSearch(canvasPtr, objv[3], &search); itemPtr != NULL;
+                 itemPtr = NextItem(&search)) {
+#else  /* USE_OLD_TAG_SEARCH */
+            if ((result = TagSearchScan(canvasPtr, objv[3], &searchPtr)) != TCL_OK) {
+                goto done;
+            }
+            for (itemPtr = TagSearchFirst(searchPtr); itemPtr != NULL;
+                 itemPtr = TagSearchNext(searchPtr)) {
 #endif /* USE_OLD_TAG_SEARCH */
-		prevPtr = itemPtr;
-	    }
-	    if (prevPtr == NULL) {
-		Tcl_AppendResult(interp, "tagOrId \"", Tcl_GetStringFromObj(objv[3], NULL),
-			"\" doesn't match any items", (char *) NULL);
-		result = TCL_ERROR;
-		goto done;
-	    }
-	}
+                prevPtr = itemPtr;
+            }
+            if (prevPtr == NULL) {
+                Tcl_AppendResult(interp, "tagOrId \"", Tcl_GetStringFromObj(objv[3], NULL),
+                                 "\" doesn't match any items", (char *)NULL);
+                result = TCL_ERROR;
+                goto done;
+            }
+        }
 #ifdef USE_OLD_TAG_SEARCH
-	RelinkItems(canvasPtr, objv[2], prevPtr);
-#else /* USE_OLD_TAG_SEARCH */
-	result = RelinkItems(canvasPtr, objv[2], prevPtr, &searchPtr);
-	if (result != TCL_OK) {
-	    goto done;
-	}
+        RelinkItems(canvasPtr, objv[2], prevPtr);
+#else  /* USE_OLD_TAG_SEARCH */
+        result = RelinkItems(canvasPtr, objv[2], prevPtr, &searchPtr);
+        if (result != TCL_OK) {
+            goto done;
+        }
 #endif /* USE_OLD_TAG_SEARCH */
-	break;
-      }
-      case CANV_SCALE: {
-	double xOrigin, yOrigin, xScale, yScale;
+        break;
+    }
+    case CANV_SCALE: {
+        double xOrigin, yOrigin, xScale, yScale;
 
-	if (objc != 7) {
-	    Tcl_WrongNumArgs(interp, 2, objv, "tagOrId xOrigin yOrigin xScale yScale");
-	    result = TCL_ERROR;
-	    goto done;
-	}
-	if ((Tk_CanvasGetCoordFromObj(interp, (Tk_Canvas) canvasPtr,
-		    objv[3], &xOrigin) != TCL_OK)
-		|| (Tk_CanvasGetCoordFromObj(interp, (Tk_Canvas) canvasPtr,
-		    objv[4], &yOrigin) != TCL_OK)
-		|| (Tcl_GetDoubleFromObj(interp, objv[5], &xScale) != TCL_OK)
-		|| (Tcl_GetDoubleFromObj(interp, objv[6], &yScale) != TCL_OK)) {
-	    result = TCL_ERROR;
-	    goto done;
-	}
-	if ((xScale == 0.0) || (yScale == 0.0)) {
-	    Tcl_SetResult(interp, "scale factor cannot be zero", TCL_STATIC);
-	    result = TCL_ERROR;
-	    goto done;
-	}
+        if (objc != 7) {
+            Tcl_WrongNumArgs(interp, 2, objv, "tagOrId xOrigin yOrigin xScale yScale");
+            result = TCL_ERROR;
+            goto done;
+        }
+        if ((Tk_CanvasGetCoordFromObj(interp, (Tk_Canvas)canvasPtr, objv[3], &xOrigin) != TCL_OK) ||
+            (Tk_CanvasGetCoordFromObj(interp, (Tk_Canvas)canvasPtr, objv[4], &yOrigin) != TCL_OK) ||
+            (Tcl_GetDoubleFromObj(interp, objv[5], &xScale) != TCL_OK) ||
+            (Tcl_GetDoubleFromObj(interp, objv[6], &yScale) != TCL_OK)) {
+            result = TCL_ERROR;
+            goto done;
+        }
+        if ((xScale == 0.0) || (yScale == 0.0)) {
+            Tcl_SetResult(interp, "scale factor cannot be zero", TCL_STATIC);
+            result = TCL_ERROR;
+            goto done;
+        }
 #ifdef USE_OLD_TAG_SEARCH
-	for (itemPtr = StartTagSearch(canvasPtr, objv[2], &search);
-		itemPtr != NULL; itemPtr = NextItem(&search)) {
-#else /* USE_OLD_TAG_SEARCH */
-	if ((result = TagSearchScan(canvasPtr, objv[2], &searchPtr)) != TCL_OK) {
-	    goto done;
-	}
-	for (itemPtr = TagSearchFirst(searchPtr);
-		itemPtr != NULL; itemPtr = TagSearchNext(searchPtr)) {
+        for (itemPtr = StartTagSearch(canvasPtr, objv[2], &search); itemPtr != NULL;
+             itemPtr = NextItem(&search)) {
+#else  /* USE_OLD_TAG_SEARCH */
+        if ((result = TagSearchScan(canvasPtr, objv[2], &searchPtr)) != TCL_OK) {
+            goto done;
+        }
+        for (itemPtr = TagSearchFirst(searchPtr); itemPtr != NULL;
+             itemPtr = TagSearchNext(searchPtr)) {
 #endif /* USE_OLD_TAG_SEARCH */
-	    if (itemPtr->group != canvasPtr->activeGroup) {
-		continue;
-	    }
-	    EventuallyRedrawItem((Tk_Canvas) canvasPtr, itemPtr);
-	    (void) (*itemPtr->typePtr->scaleProc)((Tk_Canvas) canvasPtr,
-		    itemPtr, xOrigin, yOrigin, xScale, yScale);
-	    EventuallyRedrawItem((Tk_Canvas) canvasPtr, itemPtr);
-	    canvasPtr->flags |= REPICK_NEEDED;
-	}
-	break;
-      }
-      case CANV_SCAN: {
-	int x, y, gain=10;
-	static CONST char *optionStrings[] = {
-	    "mark", "dragto", NULL
-	};
+            if (itemPtr->group != canvasPtr->activeGroup) {
+                continue;
+            }
+            EventuallyRedrawItem((Tk_Canvas)canvasPtr, itemPtr);
+            (void)(*itemPtr->typePtr->scaleProc)((Tk_Canvas)canvasPtr, itemPtr, xOrigin, yOrigin,
+                                                 xScale, yScale);
+            EventuallyRedrawItem((Tk_Canvas)canvasPtr, itemPtr);
+            canvasPtr->flags |= REPICK_NEEDED;
+        }
+        break;
+    }
+    case CANV_SCAN: {
+        int x, y, gain = 10;
+        static CONST char *optionStrings[] = { "mark", "dragto", NULL };
 
-	if (objc < 5) {
-	    Tcl_WrongNumArgs(interp, 2, objv, "mark|dragto x y ?dragGain?");
-	    result = TCL_ERROR;
-	} else if (Tcl_GetIndexFromObj(interp, objv[2], optionStrings,
-		"scan option", 0, &index) != TCL_OK) {
-	    result = TCL_ERROR;
-	} else if ((objc != 5) && (objc != 5+index)) {
-	    Tcl_WrongNumArgs(interp, 3, objv, index?"x y ?gain?":"x y");
-	    result = TCL_ERROR;
-	} else if ((Tcl_GetIntFromObj(interp, objv[3], &x) != TCL_OK)
-		|| (Tcl_GetIntFromObj(interp, objv[4], &y) != TCL_OK)){
-	    result = TCL_ERROR;
-	} else if ((objc == 6) &&
-		(Tcl_GetIntFromObj(interp, objv[5], &gain) != TCL_OK)) {
-	    result = TCL_ERROR;
-	} else if (!index) {
-	    canvasPtr->scanX = x;
-	    canvasPtr->scanXOrigin = canvasPtr->xOrigin;
-	    canvasPtr->scanY = y;
-	    canvasPtr->scanYOrigin = canvasPtr->yOrigin;
-	} else {
-	    int newXOrigin, newYOrigin, tmp;
+        if (objc < 5) {
+            Tcl_WrongNumArgs(interp, 2, objv, "mark|dragto x y ?dragGain?");
+            result = TCL_ERROR;
+        } else if (Tcl_GetIndexFromObj(interp, objv[2], optionStrings, "scan option", 0, &index) !=
+                   TCL_OK) {
+            result = TCL_ERROR;
+        } else if ((objc != 5) && (objc != 5 + index)) {
+            Tcl_WrongNumArgs(interp, 3, objv, index ? "x y ?gain?" : "x y");
+            result = TCL_ERROR;
+        } else if ((Tcl_GetIntFromObj(interp, objv[3], &x) != TCL_OK) ||
+                   (Tcl_GetIntFromObj(interp, objv[4], &y) != TCL_OK)) {
+            result = TCL_ERROR;
+        } else if ((objc == 6) && (Tcl_GetIntFromObj(interp, objv[5], &gain) != TCL_OK)) {
+            result = TCL_ERROR;
+        } else if (!index) {
+            canvasPtr->scanX = x;
+            canvasPtr->scanXOrigin = canvasPtr->xOrigin;
+            canvasPtr->scanY = y;
+            canvasPtr->scanYOrigin = canvasPtr->yOrigin;
+        } else {
+            int newXOrigin, newYOrigin, tmp;
 
-	    /*
+            /*
 	     * Compute a new view origin for the canvas, amplifying the
 	     * mouse motion.
 	     */
 
-	    tmp = canvasPtr->scanXOrigin - gain*(x - canvasPtr->scanX)
-		    - canvasPtr->scrollX1;
-	    newXOrigin = canvasPtr->scrollX1 + tmp;
-	    tmp = canvasPtr->scanYOrigin - gain*(y - canvasPtr->scanY)
-		    - canvasPtr->scrollY1;
-	    newYOrigin = canvasPtr->scrollY1 + tmp;
-	    CanvasSetOrigin(canvasPtr, newXOrigin, newYOrigin);
-	}
-	break;
-      }
-      case CANV_SELECT: {
-	int index, optionindex;
-	static CONST char *optionStrings[] = {
-	    "adjust", "clear", "from", "item", "to", NULL
-	};
-	enum options {
-	    CANV_ADJUST, CANV_CLEAR, CANV_FROM, CANV_ITEM, CANV_TO
-	};
+            tmp = canvasPtr->scanXOrigin - gain * (x - canvasPtr->scanX) - canvasPtr->scrollX1;
+            newXOrigin = canvasPtr->scrollX1 + tmp;
+            tmp = canvasPtr->scanYOrigin - gain * (y - canvasPtr->scanY) - canvasPtr->scrollY1;
+            newYOrigin = canvasPtr->scrollY1 + tmp;
+            CanvasSetOrigin(canvasPtr, newXOrigin, newYOrigin);
+        }
+        break;
+    }
+    case CANV_SELECT: {
+        int index, optionindex;
+        static CONST char *optionStrings[] = { "adjust", "clear", "from", "item", "to", NULL };
+        enum options {
+            CANV_ADJUST,
+            CANV_CLEAR,
+            CANV_FROM,
+            CANV_ITEM,
+            CANV_TO
+        };
 
-	if (objc < 3) {
-	    Tcl_WrongNumArgs(interp, 2, objv, "option ?tagOrId? ?arg?");
-	    result = TCL_ERROR;
-	    goto done;
-	}
-	if (objc >= 4) {
+        if (objc < 3) {
+            Tcl_WrongNumArgs(interp, 2, objv, "option ?tagOrId? ?arg?");
+            result = TCL_ERROR;
+            goto done;
+        }
+        if (objc >= 4) {
 #ifdef USE_OLD_TAG_SEARCH
-	    for (itemPtr = StartTagSearch(canvasPtr, objv[3], &search);
-		    itemPtr != NULL; itemPtr = NextItem(&search)) {
-#else /* USE_OLD_TAG_SEARCH */
-	    if ((result = TagSearchScan(canvasPtr, objv[3], &searchPtr)) != TCL_OK) {
-		goto done;
-	    }
-	    for (itemPtr = TagSearchFirst(searchPtr);
-		    itemPtr != NULL; itemPtr = TagSearchNext(searchPtr)) {
+            for (itemPtr = StartTagSearch(canvasPtr, objv[3], &search); itemPtr != NULL;
+                 itemPtr = NextItem(&search)) {
+#else  /* USE_OLD_TAG_SEARCH */
+            if ((result = TagSearchScan(canvasPtr, objv[3], &searchPtr)) != TCL_OK) {
+                goto done;
+            }
+            for (itemPtr = TagSearchFirst(searchPtr); itemPtr != NULL;
+                 itemPtr = TagSearchNext(searchPtr)) {
 #endif /* USE_OLD_TAG_SEARCH */
-		if ((itemPtr->typePtr->indexProc != NULL)
-			&& (itemPtr->typePtr->selectionProc != NULL)){
-		    break;
-		}
-	    }
-	    if (itemPtr == NULL) {
-		Tcl_AppendResult(interp,
-			"can't find an indexable and selectable item \"",
-			Tcl_GetStringFromObj(objv[3], NULL), "\"", (char *) NULL);
-		result = TCL_ERROR;
-		goto done;
-	    }
-	}
-	if (objc == 5) {
-	    if (itemPtr->typePtr->alwaysRedraw & TK_CONFIG_OBJS) {
-		result = itemPtr->typePtr->indexProc(interp, (Tk_Canvas) canvasPtr,
-			itemPtr, objv[4], &index);
-	    } else {
-		result = itemPtr->typePtr->indexProc(interp, (Tk_Canvas) canvasPtr,
-			itemPtr, objv[4], &index);
-	    }
-	    if (result != TCL_OK) {
-		goto done;
-	    }
-	}
-	if (Tcl_GetIndexFromObj(interp, objv[2], optionStrings, "select option", 0,
-		&optionindex) != TCL_OK) {
-	    result = TCL_ERROR;
-	    goto done;
-	}
-	switch ((enum options) optionindex) {
-	  case CANV_ADJUST: {
-	    if (objc != 5) {
-		Tcl_WrongNumArgs(interp, 3, objv, "tagOrId index");
-		result = TCL_ERROR;
-		goto done;
-	    }
-	    if (canvasPtr->textInfo.selItemPtr == itemPtr) {
-		if (index < (canvasPtr->textInfo.selectFirst
-			+ canvasPtr->textInfo.selectLast)/2) {
-		    canvasPtr->textInfo.selectAnchor =
-			    canvasPtr->textInfo.selectLast + 1;
-		} else {
-		    canvasPtr->textInfo.selectAnchor =
-			    canvasPtr->textInfo.selectFirst;
-		}
-	    }
-	    CanvasSelectTo(canvasPtr, itemPtr, index);
-	    break;
-	  }
-	  case CANV_CLEAR: {
-	    if (objc != 3) {
-		Tcl_WrongNumArgs(interp, 3, objv, "tagOrId index");
-		result = TCL_ERROR;
-		goto done;
-	    }
-	    if (canvasPtr->textInfo.selItemPtr != NULL) {
-		EventuallyRedrawItem((Tk_Canvas) canvasPtr,
-			canvasPtr->textInfo.selItemPtr);
-		canvasPtr->textInfo.selItemPtr = NULL;
-	    }
-	    goto done;
-	    break;
-	  }
-	  case CANV_FROM: {
-	    if (objc != 5) {
-		Tcl_WrongNumArgs(interp, 3, objv, "tagOrId index");
-		result = TCL_ERROR;
-		goto done;
-	    }
-	    canvasPtr->textInfo.anchorItemPtr = itemPtr;
-	    canvasPtr->textInfo.selectAnchor = index;
-	    break;
-	  }
-	  case CANV_ITEM: {
-	    if (objc != 3) {
-		Tcl_WrongNumArgs(interp, 3, objv, (char *) NULL);
-		result = TCL_ERROR;
-		goto done;
-	    }
-	    if (canvasPtr->textInfo.selItemPtr != NULL) {
-		char buf[TCL_INTEGER_SPACE];
+                if ((itemPtr->typePtr->indexProc != NULL) &&
+                    (itemPtr->typePtr->selectionProc != NULL)) {
+                    break;
+                }
+            }
+            if (itemPtr == NULL) {
+                Tcl_AppendResult(interp, "can't find an indexable and selectable item \"",
+                                 Tcl_GetStringFromObj(objv[3], NULL), "\"", (char *)NULL);
+                result = TCL_ERROR;
+                goto done;
+            }
+        }
+        if (objc == 5) {
+            if (itemPtr->typePtr->alwaysRedraw & TK_CONFIG_OBJS) {
+                result = itemPtr->typePtr->indexProc(interp, (Tk_Canvas)canvasPtr, itemPtr, objv[4],
+                                                     &index);
+            } else {
+                result = itemPtr->typePtr->indexProc(interp, (Tk_Canvas)canvasPtr, itemPtr, objv[4],
+                                                     &index);
+            }
+            if (result != TCL_OK) {
+                goto done;
+            }
+        }
+        if (Tcl_GetIndexFromObj(interp, objv[2], optionStrings, "select option", 0, &optionindex) !=
+            TCL_OK) {
+            result = TCL_ERROR;
+            goto done;
+        }
+        switch ((enum options)optionindex) {
+        case CANV_ADJUST: {
+            if (objc != 5) {
+                Tcl_WrongNumArgs(interp, 3, objv, "tagOrId index");
+                result = TCL_ERROR;
+                goto done;
+            }
+            if (canvasPtr->textInfo.selItemPtr == itemPtr) {
+                if (index <
+                    (canvasPtr->textInfo.selectFirst + canvasPtr->textInfo.selectLast) / 2) {
+                    canvasPtr->textInfo.selectAnchor = canvasPtr->textInfo.selectLast + 1;
+                } else {
+                    canvasPtr->textInfo.selectAnchor = canvasPtr->textInfo.selectFirst;
+                }
+            }
+            CanvasSelectTo(canvasPtr, itemPtr, index);
+            break;
+        }
+        case CANV_CLEAR: {
+            if (objc != 3) {
+                Tcl_WrongNumArgs(interp, 3, objv, "tagOrId index");
+                result = TCL_ERROR;
+                goto done;
+            }
+            if (canvasPtr->textInfo.selItemPtr != NULL) {
+                EventuallyRedrawItem((Tk_Canvas)canvasPtr, canvasPtr->textInfo.selItemPtr);
+                canvasPtr->textInfo.selItemPtr = NULL;
+            }
+            goto done;
+            break;
+        }
+        case CANV_FROM: {
+            if (objc != 5) {
+                Tcl_WrongNumArgs(interp, 3, objv, "tagOrId index");
+                result = TCL_ERROR;
+                goto done;
+            }
+            canvasPtr->textInfo.anchorItemPtr = itemPtr;
+            canvasPtr->textInfo.selectAnchor = index;
+            break;
+        }
+        case CANV_ITEM: {
+            if (objc != 3) {
+                Tcl_WrongNumArgs(interp, 3, objv, (char *)NULL);
+                result = TCL_ERROR;
+                goto done;
+            }
+            if (canvasPtr->textInfo.selItemPtr != NULL) {
+                char buf[TCL_INTEGER_SPACE];
 
-		sprintf(buf, "%d", canvasPtr->textInfo.selItemPtr->id);
-		Tcl_SetResult(interp, buf, TCL_VOLATILE);
-	    }
-	    break;
-	  }
-	  case CANV_TO: {
-	    if (objc != 5) {
-		Tcl_WrongNumArgs(interp, 2, objv, "tagOrId index");
-		result = TCL_ERROR;
-		goto done;
-	    }
-	    CanvasSelectTo(canvasPtr, itemPtr, index);
-	    break;
-	  }
-	}
-	break;
-      }
-      case CANV_TYPE: {
-	if (objc != 3) {
-	    Tcl_WrongNumArgs(interp, 2, objv, "tag");
-	    result = TCL_ERROR;
-	    goto done;
-	}
+                sprintf(buf, "%d", canvasPtr->textInfo.selItemPtr->id);
+                Tcl_SetResult(interp, buf, TCL_VOLATILE);
+            }
+            break;
+        }
+        case CANV_TO: {
+            if (objc != 5) {
+                Tcl_WrongNumArgs(interp, 2, objv, "tagOrId index");
+                result = TCL_ERROR;
+                goto done;
+            }
+            CanvasSelectTo(canvasPtr, itemPtr, index);
+            break;
+        }
+        }
+        break;
+    }
+    case CANV_TYPE: {
+        if (objc != 3) {
+            Tcl_WrongNumArgs(interp, 2, objv, "tag");
+            result = TCL_ERROR;
+            goto done;
+        }
 #ifdef USE_OLD_TAG_SEARCH
-	itemPtr = StartTagSearch(canvasPtr, objv[2], &search);
-#else /* USE_OLD_TAG_SEARCH */
-	if ((result = TagSearchScan(canvasPtr, objv[2], &searchPtr)) != TCL_OK) {
-	    goto done;
-	}
-	itemPtr = TagSearchFirst(searchPtr);
+        itemPtr = StartTagSearch(canvasPtr, objv[2], &search);
+#else  /* USE_OLD_TAG_SEARCH */
+        if ((result = TagSearchScan(canvasPtr, objv[2], &searchPtr)) != TCL_OK) {
+            goto done;
+        }
+        itemPtr = TagSearchFirst(searchPtr);
 #endif /* USE_OLD_TAG_SEARCH */
-	if (itemPtr != NULL) {
-	    Tcl_SetResult(interp, itemPtr->typePtr->name, TCL_STATIC);
-	}
-	break;
-      }
-      case CANV_XVIEW: {
-	int count, type;
-	int newX = 0;           /* Initialization needed only to prevent
+        if (itemPtr != NULL) {
+            Tcl_SetResult(interp, itemPtr->typePtr->name, TCL_STATIC);
+        }
+        break;
+    }
+    case CANV_XVIEW: {
+        int count, type;
+        int newX = 0; /* Initialization needed only to prevent
 				 * gcc warnings. */
-	double fraction;
+        double fraction;
 
-	if (objc == 2) {
-	    Tcl_SetObjResult(interp, ScrollFractions(
-		    canvasPtr->xOrigin + canvasPtr->inset,
-		    canvasPtr->xOrigin + Tk_Width(canvasPtr->tkwin)
-		    - canvasPtr->inset, canvasPtr->scrollX1,
-		    canvasPtr->scrollX2));
-	} else {
-	    type = Tk_GetScrollInfo(interp, objc, objv, &fraction, &count);
-	    switch (type) {
-		case TK_SCROLL_ERROR:
-		    result = TCL_ERROR;
-		    goto done;
-		case TK_SCROLL_MOVETO:
-		    newX = canvasPtr->scrollX1 - canvasPtr->inset
-			    + (int) (fraction * (canvasPtr->scrollX2
-			    - canvasPtr->scrollX1) + 0.5);
-		    break;
-		case TK_SCROLL_PAGES:
-		    newX = (int) (canvasPtr->xOrigin + count * .9
-			    * (Tk_Width(canvasPtr->tkwin) - 2*canvasPtr->inset));
-		    break;
-		case TK_SCROLL_UNITS:
-		    if (canvasPtr->xScrollIncrement > 0) {
-			newX = canvasPtr->xOrigin
-				+ count*canvasPtr->xScrollIncrement;
-		    } else {
-			newX = (int) (canvasPtr->xOrigin + count * .1
-				* (Tk_Width(canvasPtr->tkwin)
-				- 2*canvasPtr->inset));
-		    }
-		    break;
-	    }
-	    CanvasSetOrigin(canvasPtr, newX, canvasPtr->yOrigin);
-	}
-	break;
-      }
-      case CANV_YVIEW: {
-	int count, type;
-	int newY = 0;           /* Initialization needed only to prevent
+        if (objc == 2) {
+            Tcl_SetObjResult(
+                interp,
+                ScrollFractions(canvasPtr->xOrigin + canvasPtr->inset,
+                                canvasPtr->xOrigin + Tk_Width(canvasPtr->tkwin) - canvasPtr->inset,
+                                canvasPtr->scrollX1, canvasPtr->scrollX2));
+        } else {
+            type = Tk_GetScrollInfo(interp, objc, objv, &fraction, &count);
+            switch (type) {
+            case TK_SCROLL_ERROR:
+                result = TCL_ERROR;
+                goto done;
+            case TK_SCROLL_MOVETO:
+                newX = canvasPtr->scrollX1 - canvasPtr->inset +
+                       (int)(fraction * (canvasPtr->scrollX2 - canvasPtr->scrollX1) + 0.5);
+                break;
+            case TK_SCROLL_PAGES:
+                newX = (int)(canvasPtr->xOrigin +
+                             count * .9 * (Tk_Width(canvasPtr->tkwin) - 2 * canvasPtr->inset));
+                break;
+            case TK_SCROLL_UNITS:
+                if (canvasPtr->xScrollIncrement > 0) {
+                    newX = canvasPtr->xOrigin + count * canvasPtr->xScrollIncrement;
+                } else {
+                    newX = (int)(canvasPtr->xOrigin +
+                                 count * .1 * (Tk_Width(canvasPtr->tkwin) - 2 * canvasPtr->inset));
+                }
+                break;
+            }
+            CanvasSetOrigin(canvasPtr, newX, canvasPtr->yOrigin);
+        }
+        break;
+    }
+    case CANV_YVIEW: {
+        int count, type;
+        int newY = 0; /* Initialization needed only to prevent
 				 * gcc warnings. */
-	double fraction;
+        double fraction;
 
-	if (objc == 2) {
-	    Tcl_SetObjResult(interp,ScrollFractions(\
-		    canvasPtr->yOrigin + canvasPtr->inset,
-		    canvasPtr->yOrigin + Tk_Height(canvasPtr->tkwin)
-		    - canvasPtr->inset, canvasPtr->scrollY1,
-		    canvasPtr->scrollY2));
-	} else {
-	    type = Tk_GetScrollInfo(interp, objc, objv, &fraction, &count);
-	    switch (type) {
-		case TK_SCROLL_ERROR:
-		    result = TCL_ERROR;
-		    goto done;
-		case TK_SCROLL_MOVETO:
-		    newY = canvasPtr->scrollY1 - canvasPtr->inset
-			    + (int) (fraction*(canvasPtr->scrollY2
-			    - canvasPtr->scrollY1) + 0.5);
-		    break;
-		case TK_SCROLL_PAGES:
-		    newY = (int) (canvasPtr->yOrigin + count * .9
-			    * (Tk_Height(canvasPtr->tkwin)
-			    - 2*canvasPtr->inset));
-		    break;
-		case TK_SCROLL_UNITS:
-		    if (canvasPtr->yScrollIncrement > 0) {
-			newY = canvasPtr->yOrigin
-				+ count*canvasPtr->yScrollIncrement;
-		    } else {
-			newY = (int) (canvasPtr->yOrigin + count * .1
-				* (Tk_Height(canvasPtr->tkwin)
-				- 2*canvasPtr->inset));
-		    }
-		    break;
-	    }
-	    CanvasSetOrigin(canvasPtr, canvasPtr->xOrigin, newY);
-	}
-	break;
-      }
-      case CANV_VISITOR: {
-	Tk_VisitorType *matchPtr = NULL;
-	ClientData visitorPtr;
-	Tk_VisitorItemProc *visitProc = NULL;
-	Tk_Item *itemPtr;
+        if (objc == 2) {
+            Tcl_SetObjResult(
+                interp,
+                ScrollFractions(canvasPtr->yOrigin + canvasPtr->inset,
+                                canvasPtr->yOrigin + Tk_Height(canvasPtr->tkwin) - canvasPtr->inset,
+                                canvasPtr->scrollY1, canvasPtr->scrollY2));
+        } else {
+            type = Tk_GetScrollInfo(interp, objc, objv, &fraction, &count);
+            switch (type) {
+            case TK_SCROLL_ERROR:
+                result = TCL_ERROR;
+                goto done;
+            case TK_SCROLL_MOVETO:
+                newY = canvasPtr->scrollY1 - canvasPtr->inset +
+                       (int)(fraction * (canvasPtr->scrollY2 - canvasPtr->scrollY1) + 0.5);
+                break;
+            case TK_SCROLL_PAGES:
+                newY = (int)(canvasPtr->yOrigin +
+                             count * .9 * (Tk_Height(canvasPtr->tkwin) - 2 * canvasPtr->inset));
+                break;
+            case TK_SCROLL_UNITS:
+                if (canvasPtr->yScrollIncrement > 0) {
+                    newY = canvasPtr->yOrigin + count * canvasPtr->yScrollIncrement;
+                } else {
+                    newY = (int)(canvasPtr->yOrigin +
+                                 count * .1 * (Tk_Height(canvasPtr->tkwin) - 2 * canvasPtr->inset));
+                }
+                break;
+            }
+            CanvasSetOrigin(canvasPtr, canvasPtr->xOrigin, newY);
+        }
+        break;
+    }
+    case CANV_VISITOR: {
+        Tk_VisitorType *matchPtr = NULL;
+        ClientData visitorPtr;
+        Tk_VisitorItemProc *visitProc = NULL;
+        Tk_Item *itemPtr;
 
-	if (objc < 4) {
-	    Tcl_WrongNumArgs(interp, 1, objv, "?visitor? type tagOrId ?arg arg ...?");
-	    result = TCL_ERROR;
-	    goto done;
-	}
+        if (objc < 4) {
+            Tcl_WrongNumArgs(interp, 1, objv, "?visitor? type tagOrId ?arg arg ...?");
+            result = TCL_ERROR;
+            goto done;
+        }
 #ifdef NOT_YET
-	matchPtr = Tk_GetCanvasVisitor(interp, Tcl_GetStringFromObj(objv[2], NULL));
+        matchPtr = Tk_GetCanvasVisitor(interp, Tcl_GetStringFromObj(objv[2], NULL));
 #endif
-	if (matchPtr == NULL) {
-	    result = TCL_ERROR;
-	    goto done;
-	}
+        if (matchPtr == NULL) {
+            result = TCL_ERROR;
+            goto done;
+        }
 
-	if (matchPtr->flags & TK_CONFIG_OBJS) {
-	    visitorPtr = (*matchPtr->startProc)(interp, (Tk_Canvas) canvasPtr,
-		    objc-4, objv+4);
-	} else {
-	    visitorPtr = (*matchPtr->startProc)(interp, (Tk_Canvas) canvasPtr,
-		    objc-4, objv+4);
-	}
-	if (visitorPtr == (ClientData) NULL) {
-	    result = TCL_ERROR;
-	    goto done;
-	}
+        if (matchPtr->flags & TK_CONFIG_OBJS) {
+            visitorPtr = (*matchPtr->startProc)(interp, (Tk_Canvas)canvasPtr, objc - 4, objv + 4);
+        } else {
+            visitorPtr = (*matchPtr->startProc)(interp, (Tk_Canvas)canvasPtr, objc - 4, objv + 4);
+        }
+        if (visitorPtr == (ClientData)NULL) {
+            result = TCL_ERROR;
+            goto done;
+        }
 
-	/*
+        /*
 	 * Now go through each of the items.
 	 */
 
 #ifdef USE_OLD_TAG_SEARCH
-	for (itemPtr = StartTagSearch(canvasPtr, objv[3], &search);
-		itemPtr != NULL; itemPtr = NextItem(&search)) {
-#else /* USE_OLD_TAG_SEARCH */
-	if ((result = TagSearchScan(canvasPtr, objv[3], &searchPtr)) != TCL_OK) {
-	    goto done;
-	}
-	for (itemPtr = TagSearchFirst(searchPtr);
-		itemPtr != NULL; itemPtr = TagSearchNext(searchPtr)) {
+        for (itemPtr = StartTagSearch(canvasPtr, objv[3], &search); itemPtr != NULL;
+             itemPtr = NextItem(&search)) {
+#else  /* USE_OLD_TAG_SEARCH */
+        if ((result = TagSearchScan(canvasPtr, objv[3], &searchPtr)) != TCL_OK) {
+            goto done;
+        }
+        for (itemPtr = TagSearchFirst(searchPtr); itemPtr != NULL;
+             itemPtr = TagSearchNext(searchPtr)) {
 #endif /* USE_OLD_TAG_SEARCH */
 
 #ifdef NOT_YET
-	    if (!(itemPtr->typePtr->flags & TK_ITEM_VISITOR_SUPPORT) ||
-		    itemPtr->typePtr->acceptProc < Tk_Offset(Tk_VisitorType,visitArc) ||
-		    itemPtr->typePtr->acceptProc >= matchPtr->typeSize ||
-		    (visitProc = *(Tk_VisitorItemProc **)((char *) matchPtr + itemPtr->typePtr->acceptProc)) == NULL) {
-		continue;
-	    }
+            if (!(itemPtr->typePtr->flags & TK_ITEM_VISITOR_SUPPORT) ||
+                itemPtr->typePtr->acceptProc < Tk_Offset(Tk_VisitorType, visitArc) ||
+                itemPtr->typePtr->acceptProc >= matchPtr->typeSize ||
+                (visitProc = *(Tk_VisitorItemProc **)((char *)matchPtr +
+                                                      itemPtr->typePtr->acceptProc)) == NULL) {
+                continue;
+            }
 #endif
 
-	    EventuallyRedrawItem((Tk_Canvas) canvasPtr, itemPtr);
-	    result = visitProc(canvasPtr->interp,
-		    (Tk_Canvas) canvasPtr, visitorPtr, itemPtr);
+            EventuallyRedrawItem((Tk_Canvas)canvasPtr, itemPtr);
+            result = visitProc(canvasPtr->interp, (Tk_Canvas)canvasPtr, visitorPtr, itemPtr);
 
-	    EventuallyRedrawItem((Tk_Canvas) canvasPtr, itemPtr);
-	    canvasPtr->flags |= REPICK_NEEDED;
-	    if (result != TCL_OK) {
-		break;
-	    }
-	}
+            EventuallyRedrawItem((Tk_Canvas)canvasPtr, itemPtr);
+            canvasPtr->flags |= REPICK_NEEDED;
+            if (result != TCL_OK) {
+                break;
+            }
+        }
 
-	/*
+        /*
 	 * Now call the end function (if any).
 	 */
 
-	if (matchPtr->endProc != NULL) {
-	    if ((*matchPtr->endProc)(interp, (Tk_Canvas) canvasPtr,
-				visitorPtr) != TCL_OK) {
-		result = TCL_ERROR;
-	    }
-	}
-      }
+        if (matchPtr->endProc != NULL) {
+            if ((*matchPtr->endProc)(interp, (Tk_Canvas)canvasPtr, visitorPtr) != TCL_OK) {
+                result = TCL_ERROR;
+            }
+        }
     }
-    done:
+    }
+done:
 #ifndef USE_OLD_TAG_SEARCH
     TagSearchDestroy(searchPtr);
 #endif /* not USE_OLD_TAG_SEARCH */
-    Tcl_Release((ClientData) canvasPtr);
+    Tcl_Release((ClientData)canvasPtr);
     return result;
 }
 
@@ -2036,10 +1953,9 @@ CanvasWidgetCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *C
  *----------------------------------------------------------------------
  */
 
-static void
-DestroyCanvas(char * memPtr)
+static void DestroyCanvas(char *memPtr)
 {
-    TkCanvas *canvasPtr = (TkCanvas *) memPtr;
+    TkCanvas *canvasPtr = (TkCanvas *)memPtr;
     Tk_Item *itemPtr;
 #ifndef USE_OLD_TAG_SEARCH
     TagSearchExpr *expr, *next;
@@ -2049,18 +1965,16 @@ DestroyCanvas(char * memPtr)
      * Free up all of the items in the canvas.
      */
 
-    for (itemPtr = canvasPtr->firstItemPtr; itemPtr != NULL;
-	    itemPtr = canvasPtr->firstItemPtr) {
-	canvasPtr->firstItemPtr = itemPtr->nextPtr;
-	if (itemPtr->group != NULL) {
-	    TkGroupRemoveItem(itemPtr);
-	}
-	(*itemPtr->typePtr->deleteProc)((Tk_Canvas) canvasPtr, itemPtr,
-		canvasPtr->display);
-	if (itemPtr->tagPtr != itemPtr->staticTagSpace) {
-	    ckfree((char *) itemPtr->tagPtr);
-	}
-	ckfree((char *) itemPtr);
+    for (itemPtr = canvasPtr->firstItemPtr; itemPtr != NULL; itemPtr = canvasPtr->firstItemPtr) {
+        canvasPtr->firstItemPtr = itemPtr->nextPtr;
+        if (itemPtr->group != NULL) {
+            TkGroupRemoveItem(itemPtr);
+        }
+        (*itemPtr->typePtr->deleteProc)((Tk_Canvas)canvasPtr, itemPtr, canvasPtr->display);
+        if (itemPtr->tagPtr != itemPtr->staticTagSpace) {
+            ckfree((char *)itemPtr->tagPtr);
+        }
+        ckfree((char *)itemPtr);
     }
 
     /*
@@ -2071,32 +1985,32 @@ DestroyCanvas(char * memPtr)
 
     Tcl_DeleteHashTable(&canvasPtr->idTable);
     if (canvasPtr->pixmapGC != None) {
-	Tk_FreeGC(canvasPtr->display, canvasPtr->pixmapGC);
+        Tk_FreeGC(canvasPtr->display, canvasPtr->pixmapGC);
     }
     if (canvasPtr->tile != NULL) {
-	Tk_FreeTile(canvasPtr->tile);
+        Tk_FreeTile(canvasPtr->tile);
     }
     if (canvasPtr->disabledTile != NULL) {
-	Tk_FreeTile(canvasPtr->disabledTile);
+        Tk_FreeTile(canvasPtr->disabledTile);
     }
 #ifndef USE_OLD_TAG_SEARCH
     expr = canvasPtr->bindTagExprs;
     while (expr) {
-	next = expr->next;
-	TagSearchExprDestroy(expr);
-	expr = next;
+        next = expr->next;
+        TagSearchExprDestroy(expr);
+        expr = next;
     }
 #endif
     Tcl_DeleteTimerHandler(canvasPtr->insertBlinkHandler);
     if (canvasPtr->bindingTable != NULL) {
-	Tk_DeleteBindingTable(canvasPtr->bindingTable);
+        Tk_DeleteBindingTable(canvasPtr->bindingTable);
     }
-    Tk_FreeOptions(configSpecs, (char *) canvasPtr, canvasPtr->display, 0);
+    Tk_FreeOptions(configSpecs, (char *)canvasPtr, canvasPtr->display, 0);
     if (canvasPtr->updateCmds != NULL) {
-	Tcl_DecrRefCount(canvasPtr->updateCmds);
+        Tcl_DecrRefCount(canvasPtr->updateCmds);
     }
     canvasPtr->tkwin = NULL;
-    ckfree((char *) canvasPtr);
+    ckfree((char *)canvasPtr);
 }
 
 /*
@@ -2120,8 +2034,8 @@ DestroyCanvas(char * memPtr)
  *----------------------------------------------------------------------
  */
 
-static int
-ConfigureCanvas(Tcl_Interp * interp, TkCanvas * canvasPtr, int objc, Tcl_Obj *CONST objv[], int flags)
+static int ConfigureCanvas(Tcl_Interp *interp, TkCanvas *canvasPtr, int objc, Tcl_Obj *CONST objv[],
+                           int flags)
 {
     XGCValues gcValues;
     GC new;
@@ -2129,16 +2043,15 @@ ConfigureCanvas(Tcl_Interp * interp, TkCanvas * canvasPtr, int objc, Tcl_Obj *CO
     Pixmap pixmap;
 
     if (canvasPtr->disabledTile) {
-	Tk_SetTileChangedProc(canvasPtr->disabledTile, NULL, (ClientData) canvasPtr);
+        Tk_SetTileChangedProc(canvasPtr->disabledTile, NULL, (ClientData)canvasPtr);
     }
     if (canvasPtr->tile) {
-	Tk_SetTileChangedProc(canvasPtr->tile, NULL, (ClientData) canvasPtr);
+        Tk_SetTileChangedProc(canvasPtr->tile, NULL, (ClientData)canvasPtr);
     }
 
-    if (Tk_ConfigureWidget(interp, canvasPtr->tkwin, configSpecs,
-	    objc, objv, (char *) canvasPtr,
-	    flags|TK_CONFIG_OBJS) != TCL_OK) {
-	return TCL_ERROR;
+    if (Tk_ConfigureWidget(interp, canvasPtr->tkwin, configSpecs, objc, objv, (char *)canvasPtr,
+                           flags | TK_CONFIG_OBJS) != TCL_OK) {
+        return TCL_ERROR;
     }
 
     /*
@@ -2150,31 +2063,30 @@ ConfigureCanvas(Tcl_Interp * interp, TkCanvas * canvasPtr, int objc, Tcl_Obj *CO
     Tk_SetBackgroundFromBorder(canvasPtr->tkwin, canvasPtr->bgBorder);
 
     if (canvasPtr->highlightWidth < 0) {
-	canvasPtr->highlightWidth = 0;
+        canvasPtr->highlightWidth = 0;
     }
     canvasPtr->inset = canvasPtr->borderWidth + canvasPtr->highlightWidth;
 
     tile = canvasPtr->tile;
-    if (canvasPtr->canvas_state == TK_STATE_DISABLED &&
-	    canvasPtr->disabledTile != NULL) {
-	tile = canvasPtr->disabledTile;
+    if (canvasPtr->canvas_state == TK_STATE_DISABLED && canvasPtr->disabledTile != NULL) {
+        tile = canvasPtr->disabledTile;
     }
-    Tk_SetTileChangedProc(tile, TileChangedProc, (ClientData) canvasPtr);
+    Tk_SetTileChangedProc(tile, TileChangedProc, (ClientData)canvasPtr);
 
     gcValues.function = GXcopy;
     gcValues.graphics_exposures = False;
-    if((pixmap = Tk_PixmapOfTile(tile)) != None) {
-	gcValues.fill_style = FillTiled;
-	gcValues.tile = pixmap;
-	new = Tk_GetGC(canvasPtr->tkwin,
-		GCFunction|GCGraphicsExposures|GCTile|GCFillStyle, &gcValues);
+    if ((pixmap = Tk_PixmapOfTile(tile)) != None) {
+        gcValues.fill_style = FillTiled;
+        gcValues.tile = pixmap;
+        new = Tk_GetGC(canvasPtr->tkwin, GCFunction | GCGraphicsExposures | GCTile | GCFillStyle,
+                       &gcValues);
     } else {
-	gcValues.foreground = Tk_3DBorderColor(canvasPtr->bgBorder)->pixel;
-	new = Tk_GetGC(canvasPtr->tkwin,
-		GCFunction|GCGraphicsExposures|GCForeground, &gcValues);
+        gcValues.foreground = Tk_3DBorderColor(canvasPtr->bgBorder)->pixel;
+        new =
+            Tk_GetGC(canvasPtr->tkwin, GCFunction | GCGraphicsExposures | GCForeground, &gcValues);
     }
     if (canvasPtr->pixmapGC != None) {
-	Tk_FreeGC(canvasPtr->display, canvasPtr->pixmapGC);
+        Tk_FreeGC(canvasPtr->display, canvasPtr->pixmapGC);
     }
     canvasPtr->pixmapGC = new;
 
@@ -2182,8 +2094,8 @@ ConfigureCanvas(Tcl_Interp * interp, TkCanvas * canvasPtr, int objc, Tcl_Obj *CO
      * Reset the desired dimensions for the window.
      */
 
-    Tk_GeometryRequest(canvasPtr->tkwin, canvasPtr->width + 2*canvasPtr->inset,
-	    canvasPtr->height + 2*canvasPtr->inset);
+    Tk_GeometryRequest(canvasPtr->tkwin, canvasPtr->width + 2 * canvasPtr->inset,
+                       canvasPtr->height + 2 * canvasPtr->inset);
 
     /*
      * Restart the cursor timing sequence in case the on-time or off-time
@@ -2191,7 +2103,7 @@ ConfigureCanvas(Tcl_Interp * interp, TkCanvas * canvasPtr, int objc, Tcl_Obj *CO
      */
 
     if (canvasPtr->textInfo.gotFocus) {
-	CanvasFocusProc(canvasPtr, 1);
+        CanvasFocusProc(canvasPtr, 1);
     }
 
     /*
@@ -2203,47 +2115,47 @@ ConfigureCanvas(Tcl_Interp * interp, TkCanvas * canvasPtr, int objc, Tcl_Obj *CO
     canvasPtr->scrollX2 = 0;
     canvasPtr->scrollY2 = 0;
     if (canvasPtr->regionArg != NULL) {
-	int argc2;
-	Tcl_Obj * *args2;
+        int argc2;
+        Tcl_Obj **args2;
 
-	if (Tcl_ListObjGetElements(canvasPtr->interp, canvasPtr->regionArg,
-		&argc2, &args2) != TCL_OK) {
-	    return TCL_ERROR;
-	}
-	if (argc2 != 4) {
-	    Tcl_AppendResult(interp, "bad scrollRegion \"",
-		    Tcl_GetString(canvasPtr->regionArg), "\"", (char *) NULL);
-	    badRegion:
-	    /* ckfree(canvasPtr->regionArg); */
-	    canvasPtr->regionArg = NULL;
-	    return TCL_ERROR;
-	}
-	if ((Tk_GetPixels(canvasPtr->interp, canvasPtr->tkwin,
-		    Tcl_GetString(args2[0]), &canvasPtr->scrollX1) != TCL_OK)
-		|| (Tk_GetPixels(canvasPtr->interp, canvasPtr->tkwin,
-		    Tcl_GetString(args2[1]), &canvasPtr->scrollY1) != TCL_OK)
-		|| (Tk_GetPixels(canvasPtr->interp, canvasPtr->tkwin,
-		    Tcl_GetString(args2[2]), &canvasPtr->scrollX2) != TCL_OK)
-		|| (Tk_GetPixels(canvasPtr->interp, canvasPtr->tkwin,
-		    Tcl_GetString(args2[3]), &canvasPtr->scrollY2) != TCL_OK)) {
-	    goto badRegion;
-	}
+        if (Tcl_ListObjGetElements(canvasPtr->interp, canvasPtr->regionArg, &argc2, &args2) !=
+            TCL_OK) {
+            return TCL_ERROR;
+        }
+        if (argc2 != 4) {
+            Tcl_AppendResult(interp, "bad scrollRegion \"", Tcl_GetString(canvasPtr->regionArg),
+                             "\"", (char *)NULL);
+        badRegion:
+            /* ckfree(canvasPtr->regionArg); */
+            canvasPtr->regionArg = NULL;
+            return TCL_ERROR;
+        }
+        if ((Tk_GetPixels(canvasPtr->interp, canvasPtr->tkwin, Tcl_GetString(args2[0]),
+                          &canvasPtr->scrollX1) != TCL_OK) ||
+            (Tk_GetPixels(canvasPtr->interp, canvasPtr->tkwin, Tcl_GetString(args2[1]),
+                          &canvasPtr->scrollY1) != TCL_OK) ||
+            (Tk_GetPixels(canvasPtr->interp, canvasPtr->tkwin, Tcl_GetString(args2[2]),
+                          &canvasPtr->scrollX2) != TCL_OK) ||
+            (Tk_GetPixels(canvasPtr->interp, canvasPtr->tkwin, Tcl_GetString(args2[3]),
+                          &canvasPtr->scrollY2) != TCL_OK)) {
+            goto badRegion;
+        }
     }
 
     flags = canvasPtr->tsoffset.flags;
     if (flags & TK_OFFSET_LEFT) {
-	canvasPtr->tsoffset.xoffset = 0;
+        canvasPtr->tsoffset.xoffset = 0;
     } else if (flags & TK_OFFSET_CENTER) {
-	canvasPtr->tsoffset.xoffset = canvasPtr->width/2;
+        canvasPtr->tsoffset.xoffset = canvasPtr->width / 2;
     } else if (flags & TK_OFFSET_RIGHT) {
-	canvasPtr->tsoffset.xoffset = canvasPtr->width;
+        canvasPtr->tsoffset.xoffset = canvasPtr->width;
     }
     if (flags & TK_OFFSET_TOP) {
-	canvasPtr->tsoffset.yoffset = 0;
+        canvasPtr->tsoffset.yoffset = 0;
     } else if (flags & TK_OFFSET_MIDDLE) {
-	canvasPtr->tsoffset.yoffset = canvasPtr->height/2;
+        canvasPtr->tsoffset.yoffset = canvasPtr->height / 2;
     } else if (flags & TK_OFFSET_BOTTOM) {
-	canvasPtr->tsoffset.yoffset = canvasPtr->height;
+        canvasPtr->tsoffset.yoffset = canvasPtr->height;
     }
 
     /*
@@ -2252,11 +2164,10 @@ ConfigureCanvas(Tcl_Interp * interp, TkCanvas * canvasPtr, int objc, Tcl_Obj *CO
      */
 
     CanvasSetOrigin(canvasPtr, canvasPtr->xOrigin, canvasPtr->yOrigin);
-    canvasPtr->flags |= UPDATE_SCROLLBARS|REDRAW_BORDERS;
-    Tk_CanvasEventuallyRedraw((Tk_Canvas) canvasPtr,
-	    canvasPtr->xOrigin, canvasPtr->yOrigin,
-	    canvasPtr->xOrigin + Tk_Width(canvasPtr->tkwin),
-	    canvasPtr->yOrigin + Tk_Height(canvasPtr->tkwin));
+    canvasPtr->flags |= UPDATE_SCROLLBARS | REDRAW_BORDERS;
+    Tk_CanvasEventuallyRedraw((Tk_Canvas)canvasPtr, canvasPtr->xOrigin, canvasPtr->yOrigin,
+                              canvasPtr->xOrigin + Tk_Width(canvasPtr->tkwin),
+                              canvasPtr->yOrigin + Tk_Height(canvasPtr->tkwin));
     return TCL_OK;
 }
 
@@ -2280,28 +2191,25 @@ ConfigureCanvas(Tcl_Interp * interp, TkCanvas * canvasPtr, int objc, Tcl_Obj *CO
  *---------------------------------------------------------------------------
  */
 
-static void
-CanvasWorldChanged(ClientData instanceData)
+static void CanvasWorldChanged(ClientData instanceData)
 {
     TkCanvas *canvasPtr;
     Tk_Item *itemPtr;
     int result;
 
-    canvasPtr = (TkCanvas *) instanceData;
+    canvasPtr = (TkCanvas *)instanceData;
     itemPtr = canvasPtr->firstItemPtr;
-    for ( ; itemPtr != NULL; itemPtr = itemPtr->nextPtr) {
-	result = (*itemPtr->typePtr->configProc)(canvasPtr->interp,
-		(Tk_Canvas) canvasPtr, itemPtr, 0, NULL,
-		TK_CONFIG_ARGV_ONLY);
-	if (result != TCL_OK) {
-	    Tcl_ResetResult(canvasPtr->interp);
-	}
+    for (; itemPtr != NULL; itemPtr = itemPtr->nextPtr) {
+        result = (*itemPtr->typePtr->configProc)(canvasPtr->interp, (Tk_Canvas)canvasPtr, itemPtr,
+                                                 0, NULL, TK_CONFIG_ARGV_ONLY);
+        if (result != TCL_OK) {
+            Tcl_ResetResult(canvasPtr->interp);
+        }
     }
     canvasPtr->flags |= REPICK_NEEDED;
-    Tk_CanvasEventuallyRedraw((Tk_Canvas) canvasPtr,
-	    canvasPtr->xOrigin, canvasPtr->yOrigin,
-	    canvasPtr->xOrigin + Tk_Width(canvasPtr->tkwin),
-	    canvasPtr->yOrigin + Tk_Height(canvasPtr->tkwin));
+    Tk_CanvasEventuallyRedraw((Tk_Canvas)canvasPtr, canvasPtr->xOrigin, canvasPtr->yOrigin,
+                              canvasPtr->xOrigin + Tk_Width(canvasPtr->tkwin),
+                              canvasPtr->yOrigin + Tk_Height(canvasPtr->tkwin));
 }
 
 /*
@@ -2309,30 +2217,28 @@ CanvasWorldChanged(ClientData instanceData)
  *
  */
 
-static int
-ItemHidden(TkCanvas * canvasPtr, Tk_Item * itemPtr, int picking)
+static int ItemHidden(TkCanvas *canvasPtr, Tk_Item *itemPtr, int picking)
 {
-    if (itemPtr->state == TK_STATE_HIDDEN ||
-	(picking && itemPtr->state == TK_STATE_DISABLED) ||
-	(itemPtr->state == TK_STATE_NULL &&
-	 ( canvasPtr->canvas_state == TK_STATE_HIDDEN ||
-	   (picking && canvasPtr->canvas_state == TK_STATE_DISABLED)) )) {
-	return 1;
+    if (itemPtr->state == TK_STATE_HIDDEN || (picking && itemPtr->state == TK_STATE_DISABLED) ||
+        (itemPtr->state == TK_STATE_NULL &&
+         (canvasPtr->canvas_state == TK_STATE_HIDDEN ||
+          (picking && canvasPtr->canvas_state == TK_STATE_DISABLED)))) {
+        return 1;
     }
     if (itemPtr->group != canvasPtr->activeGroup) {
-	if (!itemPtr->group) {
-	    return 1;
-	}
-	if (!picking) {
-	    return 1;
-	}
-	if (itemPtr->group->state != TK_STATE_ACTIVE) {
-	    return 1;
-	}
-	/* We are member of an "active" group
+        if (!itemPtr->group) {
+            return 1;
+        }
+        if (!picking) {
+            return 1;
+        }
+        if (itemPtr->group->state != TK_STATE_ACTIVE) {
+            return 1;
+        }
+        /* We are member of an "active" group
 	   we are hidden if group is hidden
 	 */
-	return ItemHidden(canvasPtr, itemPtr->group, picking);
+        return ItemHidden(canvasPtr, itemPtr->group, picking);
     }
     return 0;
 }
@@ -2355,10 +2261,9 @@ ItemHidden(TkCanvas * canvasPtr, Tk_Item * itemPtr, int picking)
  *--------------------------------------------------------------
  */
 
-static void
-DisplayCanvas(ClientData clientData)
+static void DisplayCanvas(ClientData clientData)
 {
-    TkCanvas *canvasPtr = (TkCanvas *) clientData;
+    TkCanvas *canvasPtr = (TkCanvas *)clientData;
     Tk_Window tkwin = canvasPtr->tkwin;
     Tk_Item *itemPtr;
     Pixmap pixmap;
@@ -2369,16 +2274,15 @@ DisplayCanvas(ClientData clientData)
     Tk_Tile tile;
 
     if (canvasPtr->tkwin == NULL) {
-	return;
+        return;
     }
-
 
 #ifndef _LANG
     Tcl_DStringInit(&updateCmd);
 #endif
 
     if (!Tk_IsMapped(tkwin)) {
-	goto done;
+        goto done;
     }
 
     /*
@@ -2387,14 +2291,14 @@ DisplayCanvas(ClientData clientData)
      */
 
     while (canvasPtr->flags & REPICK_NEEDED) {
-	Tcl_Preserve((ClientData) canvasPtr);
-	canvasPtr->flags &= ~REPICK_NEEDED;
-	PickCurrentItem(canvasPtr, &canvasPtr->pickEvent);
-	tkwin = canvasPtr->tkwin;
-	Tcl_Release((ClientData) canvasPtr);
-	if (tkwin == NULL) {
-	    return;
-	}
+        Tcl_Preserve((ClientData)canvasPtr);
+        canvasPtr->flags &= ~REPICK_NEEDED;
+        PickCurrentItem(canvasPtr, &canvasPtr->pickEvent);
+        tkwin = canvasPtr->tkwin;
+        Tcl_Release((ClientData)canvasPtr);
+        if (tkwin == NULL) {
+            return;
+        }
     }
 
     /*
@@ -2403,42 +2307,41 @@ DisplayCanvas(ClientData clientData)
      * yet. This can be determined by the FORCE_REDRAW flag.
      */
 
-    for (itemPtr = canvasPtr->firstItemPtr; itemPtr != NULL;
-		itemPtr = itemPtr->nextPtr) {
-	if (itemPtr->redraw_flags & FORCE_REDRAW) {
-	    itemPtr->redraw_flags &= ~FORCE_REDRAW;
-	    EventuallyRedrawItem((Tk_Canvas)canvasPtr, itemPtr);
-	    itemPtr->redraw_flags &= ~FORCE_REDRAW;
-	}
+    for (itemPtr = canvasPtr->firstItemPtr; itemPtr != NULL; itemPtr = itemPtr->nextPtr) {
+        if (itemPtr->redraw_flags & FORCE_REDRAW) {
+            itemPtr->redraw_flags &= ~FORCE_REDRAW;
+            EventuallyRedrawItem((Tk_Canvas)canvasPtr, itemPtr);
+            itemPtr->redraw_flags &= ~FORCE_REDRAW;
+        }
     }
     /*
      * Compute the intersection between the area that needs redrawing
      * and the area that's visible on the screen.
      */
 
-    if ((canvasPtr->redrawX1 < canvasPtr->redrawX2)
-	    && (canvasPtr->redrawY1 < canvasPtr->redrawY2)) {
-	screenX1 = canvasPtr->xOrigin + canvasPtr->inset;
-	screenY1 = canvasPtr->yOrigin + canvasPtr->inset;
-	screenX2 = canvasPtr->xOrigin + Tk_Width(tkwin) - canvasPtr->inset;
-	screenY2 = canvasPtr->yOrigin + Tk_Height(tkwin) - canvasPtr->inset;
-	if (canvasPtr->redrawX1 > screenX1) {
-	    screenX1 = canvasPtr->redrawX1;
-	}
-	if (canvasPtr->redrawY1 > screenY1) {
-	    screenY1 = canvasPtr->redrawY1;
-	}
-	if (canvasPtr->redrawX2 < screenX2) {
-	    screenX2 = canvasPtr->redrawX2;
-	}
-	if (canvasPtr->redrawY2 < screenY2) {
-	    screenY2 = canvasPtr->redrawY2;
-	}
-	if ((screenX1 >= screenX2) || (screenY1 >= screenY2)) {
-	    goto borders;
-	}
+    if ((canvasPtr->redrawX1 < canvasPtr->redrawX2) &&
+        (canvasPtr->redrawY1 < canvasPtr->redrawY2)) {
+        screenX1 = canvasPtr->xOrigin + canvasPtr->inset;
+        screenY1 = canvasPtr->yOrigin + canvasPtr->inset;
+        screenX2 = canvasPtr->xOrigin + Tk_Width(tkwin) - canvasPtr->inset;
+        screenY2 = canvasPtr->yOrigin + Tk_Height(tkwin) - canvasPtr->inset;
+        if (canvasPtr->redrawX1 > screenX1) {
+            screenX1 = canvasPtr->redrawX1;
+        }
+        if (canvasPtr->redrawY1 > screenY1) {
+            screenY1 = canvasPtr->redrawY1;
+        }
+        if (canvasPtr->redrawX2 < screenX2) {
+            screenX2 = canvasPtr->redrawX2;
+        }
+        if (canvasPtr->redrawY2 < screenY2) {
+            screenY2 = canvasPtr->redrawY2;
+        }
+        if ((screenX1 >= screenX2) || (screenY1 >= screenY2)) {
+            goto borders;
+        }
 
-	/*
+        /*
 	 * Redrawing is done in a temporary pixmap that is allocated
 	 * here and freed at the end of the procedure.  All drawing
 	 * is done to the pixmap, and the pixmap is copied to the
@@ -2471,61 +2374,59 @@ DisplayCanvas(ClientData clientData)
 	 */
 
 #ifdef __OPEN32__
-#    define Overlap 0
+#define Overlap 0
 #else
-#    define Overlap 30
+#define Overlap 30
 #endif
-	canvasPtr->drawableXOrigin = screenX1 - Overlap;
-	canvasPtr->drawableYOrigin = screenY1 - Overlap;
-	pixmap = Tk_GetPixmap(Tk_Display(tkwin), Tk_WindowId(tkwin),
-	    (screenX2 + Overlap - canvasPtr->drawableXOrigin),
-	    (screenY2 + Overlap - canvasPtr->drawableYOrigin),
-	    Tk_Depth(tkwin));
+        canvasPtr->drawableXOrigin = screenX1 - Overlap;
+        canvasPtr->drawableYOrigin = screenY1 - Overlap;
+        pixmap = Tk_GetPixmap(Tk_Display(tkwin), Tk_WindowId(tkwin),
+                              (screenX2 + Overlap - canvasPtr->drawableXOrigin),
+                              (screenY2 + Overlap - canvasPtr->drawableYOrigin), Tk_Depth(tkwin));
 
-	/*
+        /*
 	 * Clear the area to be redrawn.
 	 */
 
-	width = screenX2 - screenX1;
-	height = screenY2 - screenY1;
+        width = screenX2 - screenX1;
+        height = screenY2 - screenY1;
 
-	tile = canvasPtr->tile;
-	if (canvasPtr->canvas_state == TK_STATE_DISABLED &&
-		canvasPtr->disabledTile != NULL) {
-	    tile = canvasPtr->disabledTile;
-	}
-	if (tile != NULL) {
-	    int w=0; int h=0;
-	    int flags = canvasPtr->tsoffset.flags;
-	    if (flags & (TK_OFFSET_CENTER|TK_OFFSET_MIDDLE)) {
-		Tk_SizeOfTile(tile, &w, &h);
-		if (flags & TK_OFFSET_CENTER) {
-		    w /= 2;
-		} else {
-		    w = 0;
-		}
-		if (flags & TK_OFFSET_MIDDLE) {
-		    h /= 2;
-		} else {
-		    h = 0;
-		}
-	    }
-	    canvasPtr->tsoffset.xoffset -= w;
-	    canvasPtr->tsoffset.yoffset -= h;
-	    Tk_CanvasSetOffset((Tk_Canvas) canvasPtr, canvasPtr->pixmapGC, &canvasPtr->tsoffset);
-	    canvasPtr->tsoffset.xoffset += w;
-	    canvasPtr->tsoffset.yoffset += h;
-	}
+        tile = canvasPtr->tile;
+        if (canvasPtr->canvas_state == TK_STATE_DISABLED && canvasPtr->disabledTile != NULL) {
+            tile = canvasPtr->disabledTile;
+        }
+        if (tile != NULL) {
+            int w = 0;
+            int h = 0;
+            int flags = canvasPtr->tsoffset.flags;
+            if (flags & (TK_OFFSET_CENTER | TK_OFFSET_MIDDLE)) {
+                Tk_SizeOfTile(tile, &w, &h);
+                if (flags & TK_OFFSET_CENTER) {
+                    w /= 2;
+                } else {
+                    w = 0;
+                }
+                if (flags & TK_OFFSET_MIDDLE) {
+                    h /= 2;
+                } else {
+                    h = 0;
+                }
+            }
+            canvasPtr->tsoffset.xoffset -= w;
+            canvasPtr->tsoffset.yoffset -= h;
+            Tk_CanvasSetOffset((Tk_Canvas)canvasPtr, canvasPtr->pixmapGC, &canvasPtr->tsoffset);
+            canvasPtr->tsoffset.xoffset += w;
+            canvasPtr->tsoffset.yoffset += h;
+        }
 
-	XFillRectangle(Tk_Display(tkwin), pixmap, canvasPtr->pixmapGC,
-		screenX1 - canvasPtr->drawableXOrigin,
-		screenY1 - canvasPtr->drawableYOrigin, (unsigned int) width,
-		(unsigned int) height);
-	if (tile != NULL) {
-	    XSetTSOrigin(Tk_Display(tkwin), canvasPtr->pixmapGC, 0, 0);
-	}
+        XFillRectangle(Tk_Display(tkwin), pixmap, canvasPtr->pixmapGC,
+                       screenX1 - canvasPtr->drawableXOrigin, screenY1 - canvasPtr->drawableYOrigin,
+                       (unsigned int)width, (unsigned int)height);
+        if (tile != NULL) {
+            XSetTSOrigin(Tk_Display(tkwin), canvasPtr->pixmapGC, 0, 0);
+        }
 
-	/*
+        /*
 	 * Scan through the item list, redrawing those items that need it.
 	 * An item must be redraw if either (a) it intersects the smaller
 	 * on-screen area or (b) it intersects the full canvas area and its
@@ -2533,124 +2434,112 @@ DisplayCanvas(ClientData clientData)
 	 * be unmapped when they move off-screen).
 	 */
 
-	for (itemPtr = canvasPtr->firstItemPtr; itemPtr != NULL;
-		itemPtr = itemPtr->nextPtr) {
-	    if ((itemPtr->x1 >= screenX2)
-		    || (itemPtr->y1 >= screenY2)
-		    || (itemPtr->x2 < screenX1)
-		    || (itemPtr->y2 < screenY1)) {
-		if (!(itemPtr->typePtr->alwaysRedraw & 1)
-			|| (itemPtr->x1 >= canvasPtr->redrawX2)
-			|| (itemPtr->y1 >= canvasPtr->redrawY2)
-			|| (itemPtr->x2 < canvasPtr->redrawX1)
-			|| (itemPtr->y2 < canvasPtr->redrawY1)) {
-		    if (!(itemPtr->redraw_flags & NEEDS_DISPLAY)) {
-			continue;
-		    }
-		}
-	    }
-	    if (itemPtr->updateCmd) {
+        for (itemPtr = canvasPtr->firstItemPtr; itemPtr != NULL; itemPtr = itemPtr->nextPtr) {
+            if ((itemPtr->x1 >= screenX2) || (itemPtr->y1 >= screenY2) ||
+                (itemPtr->x2 < screenX1) || (itemPtr->y2 < screenY1)) {
+                if (!(itemPtr->typePtr->alwaysRedraw & 1) || (itemPtr->x1 >= canvasPtr->redrawX2) ||
+                    (itemPtr->y1 >= canvasPtr->redrawY2) || (itemPtr->x2 < canvasPtr->redrawX1) ||
+                    (itemPtr->y2 < canvasPtr->redrawY1)) {
+                    if (!(itemPtr->redraw_flags & NEEDS_DISPLAY)) {
+                        continue;
+                    }
+                }
+            }
+            if (itemPtr->updateCmd) {
 #ifndef _LANG
-		Tcl_DStringAppend(&updateCmd,itemPtr->updateCmd,-1);
-		Tcl_DStringAppend(&updateCmd,"\n",1);
+                Tcl_DStringAppend(&updateCmd, itemPtr->updateCmd, -1);
+                Tcl_DStringAppend(&updateCmd, "\n", 1);
 #else
-		if (canvasPtr->updateCmds == NULL) {
-		   canvasPtr->updateCmds = Tcl_NewListObj(0,NULL);
-		}
-		Tcl_IncrRefCount(itemPtr->updateCmd);
-		Tcl_ListObjAppendElement(canvasPtr->interp,canvasPtr->updateCmds,
-				itemPtr->updateCmd);
+                if (canvasPtr->updateCmds == NULL) {
+                    canvasPtr->updateCmds = Tcl_NewListObj(0, NULL);
+                }
+                Tcl_IncrRefCount(itemPtr->updateCmd);
+                Tcl_ListObjAppendElement(canvasPtr->interp, canvasPtr->updateCmds,
+                                         itemPtr->updateCmd);
 #endif
-	    }
-	    if (ItemHidden(canvasPtr,itemPtr, 0)) {
-		continue;
-	    }
-	    itemPtr->redraw_flags &= ~NEEDS_DISPLAY;
-	    (*itemPtr->typePtr->displayProc)((Tk_Canvas) canvasPtr, itemPtr,
-		    canvasPtr->display, pixmap, screenX1, screenY1, width,
-		    height);
-	}
+            }
+            if (ItemHidden(canvasPtr, itemPtr, 0)) {
+                continue;
+            }
+            itemPtr->redraw_flags &= ~NEEDS_DISPLAY;
+            (*itemPtr->typePtr->displayProc)((Tk_Canvas)canvasPtr, itemPtr, canvasPtr->display,
+                                             pixmap, screenX1, screenY1, width, height);
+        }
 
-	/*
+        /*
 	 * Copy from the temporary pixmap to the screen, then free up
 	 * the temporary pixmap.
 	 */
 
-	XCopyArea(Tk_Display(tkwin), pixmap, Tk_WindowId(tkwin),
-		canvasPtr->pixmapGC,
-		screenX1 - canvasPtr->drawableXOrigin,
-		screenY1 - canvasPtr->drawableYOrigin,
-		(unsigned) (screenX2 - screenX1),
-		(unsigned) (screenY2 - screenY1),
-		screenX1 - canvasPtr->xOrigin, screenY1 - canvasPtr->yOrigin);
-	Tk_FreePixmap(Tk_Display(tkwin), pixmap);
+        XCopyArea(Tk_Display(tkwin), pixmap, Tk_WindowId(tkwin), canvasPtr->pixmapGC,
+                  screenX1 - canvasPtr->drawableXOrigin, screenY1 - canvasPtr->drawableYOrigin,
+                  (unsigned)(screenX2 - screenX1), (unsigned)(screenY2 - screenY1),
+                  screenX1 - canvasPtr->xOrigin, screenY1 - canvasPtr->yOrigin);
+        Tk_FreePixmap(Tk_Display(tkwin), pixmap);
     }
 
     /*
      * Draw the window borders, if needed.
      */
 
-    borders:
+borders:
     if (canvasPtr->flags & REDRAW_BORDERS) {
-	canvasPtr->flags &= ~REDRAW_BORDERS;
-	if (canvasPtr->borderWidth > 0) {
-	    Tk_Draw3DRectangle(tkwin, Tk_WindowId(tkwin),
-		    canvasPtr->bgBorder, canvasPtr->highlightWidth,
-		    canvasPtr->highlightWidth,
-		    Tk_Width(tkwin) - 2*canvasPtr->highlightWidth,
-		    Tk_Height(tkwin) - 2*canvasPtr->highlightWidth,
-		    canvasPtr->borderWidth, canvasPtr->relief);
-	}
-	if (canvasPtr->highlightWidth != 0) {
-	    GC fgGC, bgGC;
+        canvasPtr->flags &= ~REDRAW_BORDERS;
+        if (canvasPtr->borderWidth > 0) {
+            Tk_Draw3DRectangle(tkwin, Tk_WindowId(tkwin), canvasPtr->bgBorder,
+                               canvasPtr->highlightWidth, canvasPtr->highlightWidth,
+                               Tk_Width(tkwin) - 2 * canvasPtr->highlightWidth,
+                               Tk_Height(tkwin) - 2 * canvasPtr->highlightWidth,
+                               canvasPtr->borderWidth, canvasPtr->relief);
+        }
+        if (canvasPtr->highlightWidth != 0) {
+            GC fgGC, bgGC;
 
-	    bgGC = Tk_GCForColor(canvasPtr->highlightBgColorPtr,
-		    Tk_WindowId(tkwin));
-	    if (canvasPtr->textInfo.gotFocus) {
-		fgGC = Tk_GCForColor(canvasPtr->highlightColorPtr,
-			Tk_WindowId(tkwin));
-		TkpDrawHighlightBorder(tkwin, fgGC, bgGC,
-			canvasPtr->highlightWidth, Tk_WindowId(tkwin));
-	    } else {
-		TkpDrawHighlightBorder(tkwin, bgGC, bgGC,
-			canvasPtr->highlightWidth, Tk_WindowId(tkwin));
-	    }
-	}
+            bgGC = Tk_GCForColor(canvasPtr->highlightBgColorPtr, Tk_WindowId(tkwin));
+            if (canvasPtr->textInfo.gotFocus) {
+                fgGC = Tk_GCForColor(canvasPtr->highlightColorPtr, Tk_WindowId(tkwin));
+                TkpDrawHighlightBorder(tkwin, fgGC, bgGC, canvasPtr->highlightWidth,
+                                       Tk_WindowId(tkwin));
+            } else {
+                TkpDrawHighlightBorder(tkwin, bgGC, bgGC, canvasPtr->highlightWidth,
+                                       Tk_WindowId(tkwin));
+            }
+        }
     }
 
-    done:
-    canvasPtr->flags &= ~(REDRAW_PENDING|BBOX_NOT_EMPTY);
+done:
+    canvasPtr->flags &= ~(REDRAW_PENDING | BBOX_NOT_EMPTY);
     canvasPtr->redrawX1 = canvasPtr->redrawX2 = 0;
     canvasPtr->redrawY1 = canvasPtr->redrawY2 = 0;
     if (canvasPtr->flags & UPDATE_SCROLLBARS) {
-	CanvasUpdateScrollbars(canvasPtr);
+        CanvasUpdateScrollbars(canvasPtr);
     }
 #ifndef _LANG
     if (Tcl_DStringValue(&updateCmd) && *Tcl_DStringValue(&updateCmd)) {
-	XFlush(Tk_Display(tkwin));
-	if (Tcl_GlobalEval(canvasPtr->interp,Tcl_DStringValue(&updateCmd))!=TCL_OK) {
-	    Tcl_AddErrorInfo(canvasPtr->interp,"\n    (command bound to canvas update)");
-	    Tcl_BackgroundError(canvasPtr->interp);
-	}
+        XFlush(Tk_Display(tkwin));
+        if (Tcl_GlobalEval(canvasPtr->interp, Tcl_DStringValue(&updateCmd)) != TCL_OK) {
+            Tcl_AddErrorInfo(canvasPtr->interp, "\n    (command bound to canvas update)");
+            Tcl_BackgroundError(canvasPtr->interp);
+        }
     }
     Tcl_DStringFree(&updateCmd);
 #else
     if (canvasPtr->updateCmds != NULL) {
-	Tcl_Obj *updateCmds = canvasPtr->updateCmds;
-	int cmdc;
-	Tcl_Obj **cmds;
-	canvasPtr->updateCmds = NULL;
-	XFlush(Tk_Display(tkwin));
-	if (Tcl_ListObjGetElements(canvasPtr->interp,updateCmds,&cmdc,&cmds) == TCL_OK) {
-	    int i;
-	    for (i=0; i < cmdc; i++) {
-		if (LangDoCallback(canvasPtr->interp,cmds[i],0,0) != TCL_OK) {
-		    Tcl_AddErrorInfo(canvasPtr->interp,"\n    (command bound to canvas update)");
-		    Tcl_BackgroundError(canvasPtr->interp);
-		}
-	    }
-	}
-	Tcl_DecrRefCount(updateCmds);
+        Tcl_Obj *updateCmds = canvasPtr->updateCmds;
+        int cmdc;
+        Tcl_Obj **cmds;
+        canvasPtr->updateCmds = NULL;
+        XFlush(Tk_Display(tkwin));
+        if (Tcl_ListObjGetElements(canvasPtr->interp, updateCmds, &cmdc, &cmds) == TCL_OK) {
+            int i;
+            for (i = 0; i < cmdc; i++) {
+                if (LangDoCallback(canvasPtr->interp, cmds[i], 0, 0) != TCL_OK) {
+                    Tcl_AddErrorInfo(canvasPtr->interp, "\n    (command bound to canvas update)");
+                    Tcl_BackgroundError(canvasPtr->interp);
+                }
+            }
+        }
+        Tcl_DecrRefCount(updateCmds);
     }
 #endif
 }
@@ -2673,77 +2562,70 @@ DisplayCanvas(ClientData clientData)
  *--------------------------------------------------------------
  */
 
-static void
-CanvasEventProc(ClientData clientData, XEvent * eventPtr)
+static void CanvasEventProc(ClientData clientData, XEvent *eventPtr)
 {
-    TkCanvas *canvasPtr = (TkCanvas *) clientData;
+    TkCanvas *canvasPtr = (TkCanvas *)clientData;
 
     if (eventPtr->type == Expose) {
-	int x, y;
+        int x, y;
 
-	x = eventPtr->xexpose.x + canvasPtr->xOrigin;
-	y = eventPtr->xexpose.y + canvasPtr->yOrigin;
-	Tk_CanvasEventuallyRedraw((Tk_Canvas) canvasPtr, x, y,
-		x + eventPtr->xexpose.width,
-		y + eventPtr->xexpose.height);
-	if ((eventPtr->xexpose.x < canvasPtr->inset)
-		|| (eventPtr->xexpose.y < canvasPtr->inset)
-		|| ((eventPtr->xexpose.x + eventPtr->xexpose.width)
-		    > (Tk_Width(canvasPtr->tkwin) - canvasPtr->inset))
-		|| ((eventPtr->xexpose.y + eventPtr->xexpose.height)
-		    > (Tk_Height(canvasPtr->tkwin) - canvasPtr->inset))) {
-	    canvasPtr->flags |= REDRAW_BORDERS;
-	}
+        x = eventPtr->xexpose.x + canvasPtr->xOrigin;
+        y = eventPtr->xexpose.y + canvasPtr->yOrigin;
+        Tk_CanvasEventuallyRedraw((Tk_Canvas)canvasPtr, x, y, x + eventPtr->xexpose.width,
+                                  y + eventPtr->xexpose.height);
+        if ((eventPtr->xexpose.x < canvasPtr->inset) || (eventPtr->xexpose.y < canvasPtr->inset) ||
+            ((eventPtr->xexpose.x + eventPtr->xexpose.width) >
+             (Tk_Width(canvasPtr->tkwin) - canvasPtr->inset)) ||
+            ((eventPtr->xexpose.y + eventPtr->xexpose.height) >
+             (Tk_Height(canvasPtr->tkwin) - canvasPtr->inset))) {
+            canvasPtr->flags |= REDRAW_BORDERS;
+        }
     } else if (eventPtr->type == DestroyNotify) {
-	if (canvasPtr->tkwin != NULL) {
-	    Tcl_DeleteCommandFromToken(canvasPtr->interp,
-		    canvasPtr->widgetCmd);
-	    /* set to NULL not until calling Lang_DeleteWidget */
-	    canvasPtr->tkwin = NULL;
-	}
-	if (canvasPtr->flags & REDRAW_PENDING) {
-	    Tcl_CancelIdleCall(DisplayCanvas, (ClientData) canvasPtr);
-	}
-	Tcl_EventuallyFree((ClientData) canvasPtr,
-		(Tcl_FreeProc *) DestroyCanvas);
+        if (canvasPtr->tkwin != NULL) {
+            Tcl_DeleteCommandFromToken(canvasPtr->interp, canvasPtr->widgetCmd);
+            /* set to NULL not until calling Lang_DeleteWidget */
+            canvasPtr->tkwin = NULL;
+        }
+        if (canvasPtr->flags & REDRAW_PENDING) {
+            Tcl_CancelIdleCall(DisplayCanvas, (ClientData)canvasPtr);
+        }
+        Tcl_EventuallyFree((ClientData)canvasPtr, (Tcl_FreeProc *)DestroyCanvas);
     } else if (eventPtr->type == ConfigureNotify) {
-	canvasPtr->flags |= UPDATE_SCROLLBARS;
+        canvasPtr->flags |= UPDATE_SCROLLBARS;
 
-	/*
+        /*
 	 * The call below is needed in order to recenter the canvas if
 	 * it's confined and its scroll region is smaller than the window.
 	 */
 
-	CanvasSetOrigin(canvasPtr, canvasPtr->xOrigin, canvasPtr->yOrigin);
-	Tk_CanvasEventuallyRedraw((Tk_Canvas) canvasPtr, canvasPtr->xOrigin,
-		canvasPtr->yOrigin,
-		canvasPtr->xOrigin + Tk_Width(canvasPtr->tkwin),
-		canvasPtr->yOrigin + Tk_Height(canvasPtr->tkwin));
-	canvasPtr->flags |= REDRAW_BORDERS;
+        CanvasSetOrigin(canvasPtr, canvasPtr->xOrigin, canvasPtr->yOrigin);
+        Tk_CanvasEventuallyRedraw((Tk_Canvas)canvasPtr, canvasPtr->xOrigin, canvasPtr->yOrigin,
+                                  canvasPtr->xOrigin + Tk_Width(canvasPtr->tkwin),
+                                  canvasPtr->yOrigin + Tk_Height(canvasPtr->tkwin));
+        canvasPtr->flags |= REDRAW_BORDERS;
     } else if (eventPtr->type == FocusIn) {
-	if (eventPtr->xfocus.detail != NotifyInferior) {
-	    CanvasFocusProc(canvasPtr, 1);
-	}
+        if (eventPtr->xfocus.detail != NotifyInferior) {
+            CanvasFocusProc(canvasPtr, 1);
+        }
     } else if (eventPtr->type == FocusOut) {
-	if (eventPtr->xfocus.detail != NotifyInferior) {
-	    CanvasFocusProc(canvasPtr, 0);
-	}
+        if (eventPtr->xfocus.detail != NotifyInferior) {
+            CanvasFocusProc(canvasPtr, 0);
+        }
     } else if (eventPtr->type == UnmapNotify) {
-	Tk_Item *itemPtr;
+        Tk_Item *itemPtr;
 
-	/*
+        /*
 	 * Special hack:  if the canvas is unmapped, then must notify
 	 * all items with "alwaysRedraw" set, so that they know that
 	 * they are no longer displayed.
 	 */
 
-	for (itemPtr = canvasPtr->firstItemPtr; itemPtr != NULL;
-		itemPtr = itemPtr->nextPtr) {
-	    if (itemPtr->typePtr->alwaysRedraw & 1) {
-		(*itemPtr->typePtr->displayProc)((Tk_Canvas) canvasPtr,
-			itemPtr, canvasPtr->display, None, 0, 0, 0, 0);
-	    }
-	}
+        for (itemPtr = canvasPtr->firstItemPtr; itemPtr != NULL; itemPtr = itemPtr->nextPtr) {
+            if (itemPtr->typePtr->alwaysRedraw & 1) {
+                (*itemPtr->typePtr->displayProc)((Tk_Canvas)canvasPtr, itemPtr, canvasPtr->display,
+                                                 None, 0, 0, 0, 0);
+            }
+        }
     }
 }
 
@@ -2765,10 +2647,9 @@ CanvasEventProc(ClientData clientData, XEvent * eventPtr)
  *----------------------------------------------------------------------
  */
 
-static void
-CanvasCmdDeletedProc(ClientData clientData)
+static void CanvasCmdDeletedProc(ClientData clientData)
 {
-    TkCanvas *canvasPtr = (TkCanvas *) clientData;
+    TkCanvas *canvasPtr = (TkCanvas *)clientData;
     Tk_Window tkwin = canvasPtr->tkwin;
 
     /*
@@ -2779,8 +2660,8 @@ CanvasCmdDeletedProc(ClientData clientData)
      */
 
     if (tkwin != NULL) {
-	canvasPtr->tkwin = NULL;
-	Tk_DestroyWindow(tkwin);
+        canvasPtr->tkwin = NULL;
+        Tk_DestroyWindow(tkwin);
     }
 }
 
@@ -2801,47 +2682,45 @@ CanvasCmdDeletedProc(ClientData clientData)
  *--------------------------------------------------------------
  */
 
-void
-Tk_CanvasEventuallyRedraw(Tk_Canvas canvas, int x1, int y1, int x2, int y2)
+void Tk_CanvasEventuallyRedraw(Tk_Canvas canvas, int x1, int y1, int x2, int y2)
 {
-    TkCanvas *canvasPtr = (TkCanvas *) canvas;
+    TkCanvas *canvasPtr = (TkCanvas *)canvas;
     /*
      * If tkwin is NULL, the canvas has been destroyed, so we can't really
      * redraw it.
      */
     if (canvasPtr->tkwin == NULL) {
-	return;
+        return;
     }
 
-    if ((x1 >= x2) || (y1 >= y2) ||
-	    (x2 < canvasPtr->xOrigin) || (y2 < canvasPtr->yOrigin) ||
-	    (x1 >= canvasPtr->xOrigin + Tk_Width(canvasPtr->tkwin)) ||
-	    (y1 >= canvasPtr->yOrigin + Tk_Height(canvasPtr->tkwin))) {
-	return;
+    if ((x1 >= x2) || (y1 >= y2) || (x2 < canvasPtr->xOrigin) || (y2 < canvasPtr->yOrigin) ||
+        (x1 >= canvasPtr->xOrigin + Tk_Width(canvasPtr->tkwin)) ||
+        (y1 >= canvasPtr->yOrigin + Tk_Height(canvasPtr->tkwin))) {
+        return;
     }
     if (canvasPtr->flags & BBOX_NOT_EMPTY) {
-	if (x1 <= canvasPtr->redrawX1) {
-	    canvasPtr->redrawX1 = x1;
-	}
-	if (y1 <= canvasPtr->redrawY1) {
-	    canvasPtr->redrawY1 = y1;
-	}
-	if (x2 >= canvasPtr->redrawX2) {
-	    canvasPtr->redrawX2 = x2;
-	}
-	if (y2 >= canvasPtr->redrawY2) {
-	    canvasPtr->redrawY2 = y2;
-	}
+        if (x1 <= canvasPtr->redrawX1) {
+            canvasPtr->redrawX1 = x1;
+        }
+        if (y1 <= canvasPtr->redrawY1) {
+            canvasPtr->redrawY1 = y1;
+        }
+        if (x2 >= canvasPtr->redrawX2) {
+            canvasPtr->redrawX2 = x2;
+        }
+        if (y2 >= canvasPtr->redrawY2) {
+            canvasPtr->redrawY2 = y2;
+        }
     } else {
-	canvasPtr->redrawX1 = x1;
-	canvasPtr->redrawY1 = y1;
-	canvasPtr->redrawX2 = x2;
-	canvasPtr->redrawY2 = y2;
-	canvasPtr->flags |= BBOX_NOT_EMPTY;
+        canvasPtr->redrawX1 = x1;
+        canvasPtr->redrawY1 = y1;
+        canvasPtr->redrawX2 = x2;
+        canvasPtr->redrawY2 = y2;
+        canvasPtr->flags |= BBOX_NOT_EMPTY;
     }
     if (!(canvasPtr->flags & REDRAW_PENDING)) {
-	Tcl_DoWhenIdle(DisplayCanvas, (ClientData) canvasPtr);
-	canvasPtr->flags |= REDRAW_PENDING;
+        Tcl_DoWhenIdle(DisplayCanvas, (ClientData)canvasPtr);
+        canvasPtr->flags |= REDRAW_PENDING;
     }
 }
 
@@ -2862,56 +2741,53 @@ Tk_CanvasEventuallyRedraw(Tk_Canvas canvas, int x1, int y1, int x2, int y2)
  *--------------------------------------------------------------
  */
 
-static void
-EventuallyRedrawItem(Tk_Canvas canvas, Tk_Item * itemPtr)
+static void EventuallyRedrawItem(Tk_Canvas canvas, Tk_Item *itemPtr)
 {
-    TkCanvas *canvasPtr = (TkCanvas *) canvas;
+    TkCanvas *canvasPtr = (TkCanvas *)canvas;
     if (itemPtr->group) {
-	(itemPtr->group->typePtr->bboxProc)(canvas,itemPtr->group);
-	EventuallyRedrawItem(canvas, itemPtr->group);
+        (itemPtr->group->typePtr->bboxProc)(canvas, itemPtr->group);
+        EventuallyRedrawItem(canvas, itemPtr->group);
     }
     if ((itemPtr->x1 >= itemPtr->x2) || (itemPtr->y1 >= itemPtr->y2) ||
-	    (itemPtr->x2 < canvasPtr->xOrigin) ||
-	    (itemPtr->y2 < canvasPtr->yOrigin) ||
-	    (itemPtr->x1 >= canvasPtr->xOrigin + Tk_Width(canvasPtr->tkwin)) ||
-	    (itemPtr->y1 >= canvasPtr->yOrigin + Tk_Height(canvasPtr->tkwin))) {
-	if (!(itemPtr->typePtr->alwaysRedraw & 1)) {
-	    return;
-	}
+        (itemPtr->x2 < canvasPtr->xOrigin) || (itemPtr->y2 < canvasPtr->yOrigin) ||
+        (itemPtr->x1 >= canvasPtr->xOrigin + Tk_Width(canvasPtr->tkwin)) ||
+        (itemPtr->y1 >= canvasPtr->yOrigin + Tk_Height(canvasPtr->tkwin))) {
+        if (!(itemPtr->typePtr->alwaysRedraw & 1)) {
+            return;
+        }
     }
 
     if (!(itemPtr->redraw_flags & FORCE_REDRAW)) {
-
-	if (canvasPtr->flags & BBOX_NOT_EMPTY) {
-	    if (itemPtr->x1 <= canvasPtr->redrawX1) {
-		canvasPtr->redrawX1 = itemPtr->x1;
-	    }
-	    if (itemPtr->y1 <= canvasPtr->redrawY1) {
-		canvasPtr->redrawY1 = itemPtr->y1;
-	    }
-	    if (itemPtr->x2 >= canvasPtr->redrawX2) {
-		canvasPtr->redrawX2 = itemPtr->x2;
-	    }
-	    if (itemPtr->y2 >= canvasPtr->redrawY2) {
-		canvasPtr->redrawY2 = itemPtr->y2;
-	    }
-	} else {
-	    canvasPtr->redrawX1 = itemPtr->x1;
-	    canvasPtr->redrawY1 = itemPtr->y1;
-	    canvasPtr->redrawX2 = itemPtr->x2;
-	    canvasPtr->redrawY2 = itemPtr->y2;
-	    canvasPtr->flags |= BBOX_NOT_EMPTY;
-	}
-	itemPtr->redraw_flags |= FORCE_REDRAW;
+        if (canvasPtr->flags & BBOX_NOT_EMPTY) {
+            if (itemPtr->x1 <= canvasPtr->redrawX1) {
+                canvasPtr->redrawX1 = itemPtr->x1;
+            }
+            if (itemPtr->y1 <= canvasPtr->redrawY1) {
+                canvasPtr->redrawY1 = itemPtr->y1;
+            }
+            if (itemPtr->x2 >= canvasPtr->redrawX2) {
+                canvasPtr->redrawX2 = itemPtr->x2;
+            }
+            if (itemPtr->y2 >= canvasPtr->redrawY2) {
+                canvasPtr->redrawY2 = itemPtr->y2;
+            }
+        } else {
+            canvasPtr->redrawX1 = itemPtr->x1;
+            canvasPtr->redrawY1 = itemPtr->y1;
+            canvasPtr->redrawX2 = itemPtr->x2;
+            canvasPtr->redrawY2 = itemPtr->y2;
+            canvasPtr->flags |= BBOX_NOT_EMPTY;
+        }
+        itemPtr->redraw_flags |= FORCE_REDRAW;
     }
     while (itemPtr->group) {
-	itemPtr = itemPtr->group;
-	itemPtr->redraw_flags |= NEEDS_DISPLAY;
+        itemPtr = itemPtr->group;
+        itemPtr->redraw_flags |= NEEDS_DISPLAY;
     }
 
     if (!(canvasPtr->flags & REDRAW_PENDING)) {
-	Tcl_DoWhenIdle(DisplayCanvas, (ClientData) canvasPtr);
-	canvasPtr->flags |= REDRAW_PENDING;
+        Tcl_DoWhenIdle(DisplayCanvas, (ClientData)canvasPtr);
+        canvasPtr->flags |= REDRAW_PENDING;
     }
 }
 
@@ -2936,13 +2812,12 @@ EventuallyRedrawItem(Tk_Canvas canvas, Tk_Item * itemPtr)
  *--------------------------------------------------------------
  */
 
-void
-Tk_CreateItemType(Tk_ItemType * typePtr)
+void Tk_CreateItemType(Tk_ItemType *typePtr)
 {
     Tk_ItemType *typePtr2, *prevPtr;
 
     if (typeList == NULL) {
-	InitCanvas();
+        InitCanvas();
     }
 
     /*
@@ -2950,15 +2825,15 @@ Tk_CreateItemType(Tk_ItemType * typePtr)
      */
 
     for (typePtr2 = typeList, prevPtr = NULL; typePtr2 != NULL;
-	    prevPtr = typePtr2, typePtr2 = typePtr2->nextPtr) {
-	if (strcmp(typePtr2->name, typePtr->name) == 0) {
-	    if (prevPtr == NULL) {
-		typeList = typePtr2->nextPtr;
-	    } else {
-		prevPtr->nextPtr = typePtr2->nextPtr;
-	    }
-	    break;
-	}
+         prevPtr = typePtr2, typePtr2 = typePtr2->nextPtr) {
+        if (strcmp(typePtr2->name, typePtr->name) == 0) {
+            if (prevPtr == NULL) {
+                typeList = typePtr2->nextPtr;
+            } else {
+                prevPtr->nextPtr = typePtr2->nextPtr;
+            }
+            break;
+        }
     }
     typePtr->nextPtr = typeList;
     typeList = typePtr;
@@ -2982,11 +2857,10 @@ Tk_CreateItemType(Tk_ItemType * typePtr)
  *----------------------------------------------------------------------
  */
 
-Tk_ItemType *
-Tk_GetItemTypes()
+Tk_ItemType *Tk_GetItemTypes()
 {
     if (typeList == NULL) {
-	InitCanvas();
+        InitCanvas();
     }
     return typeList;
 }
@@ -3009,11 +2883,10 @@ Tk_GetItemTypes()
  *--------------------------------------------------------------
  */
 
-static void
-InitCanvas()
+static void InitCanvas()
 {
     if (typeList != NULL) {
-	return;
+        return;
     }
     typeList = &tkRectangleType;
     tkRectangleType.nextPtr = &tkTextType;
@@ -3065,8 +2938,7 @@ InitCanvas()
  *--------------------------------------------------------------
  */
 
-static Tk_Item *
-StartTagSearch(TkCanvas * canvasPtr, Tcl_Obj * tagObj, TagSearch * searchPtr)
+static Tk_Item *StartTagSearch(TkCanvas *canvasPtr, Tcl_Obj *tagObj, TagSearch *searchPtr)
 {
     int id;
     Tk_Item *itemPtr, *lastPtr;
@@ -3077,7 +2949,7 @@ StartTagSearch(TkCanvas * canvasPtr, Tcl_Obj * tagObj, TagSearch * searchPtr)
     TkWindow *tkwin;
     TkDisplay *dispPtr;
 
-    tkwin = (TkWindow *) canvasPtr->tkwin;
+    tkwin = (TkWindow *)canvasPtr->tkwin;
     dispPtr = tkwin->dispPtr;
 
     /*
@@ -3095,43 +2967,43 @@ StartTagSearch(TkCanvas * canvasPtr, Tcl_Obj * tagObj, TagSearch * searchPtr)
      */
 
     if (isdigit(UCHAR(*tag))) {
-	char *end;
-	Tcl_HashEntry *entryPtr;
+        char *end;
+        Tcl_HashEntry *entryPtr;
 
-	dispPtr->numIdSearches++;
-	id = strtoul(tag, &end, 0);
-	if (*end == 0) {
-	    itemPtr = canvasPtr->hotPtr;
-	    lastPtr = canvasPtr->hotPrevPtr;
-	    if ((itemPtr == NULL) || (itemPtr->id != id) || (lastPtr == NULL)
-		    || (lastPtr->nextPtr != itemPtr)) {
-		dispPtr->numSlowSearches++;
-		entryPtr = Tcl_FindHashEntry(&canvasPtr->idTable, (char *)(intptr_t) id);
-		if (entryPtr != NULL) {
-		    itemPtr = (Tk_Item *)Tcl_GetHashValue(entryPtr);
-		    lastPtr = itemPtr->prevPtr;
-		} else {
-		    lastPtr = itemPtr = NULL;
-		}
-	    }
-	    searchPtr->lastPtr = lastPtr;
-	    searchPtr->searchOver = 1;
-	    canvasPtr->hotPtr = itemPtr;
-	    canvasPtr->hotPrevPtr = lastPtr;
-	    return itemPtr;
-	}
+        dispPtr->numIdSearches++;
+        id = strtoul(tag, &end, 0);
+        if (*end == 0) {
+            itemPtr = canvasPtr->hotPtr;
+            lastPtr = canvasPtr->hotPrevPtr;
+            if ((itemPtr == NULL) || (itemPtr->id != id) || (lastPtr == NULL) ||
+                (lastPtr->nextPtr != itemPtr)) {
+                dispPtr->numSlowSearches++;
+                entryPtr = Tcl_FindHashEntry(&canvasPtr->idTable, (char *)(intptr_t)id);
+                if (entryPtr != NULL) {
+                    itemPtr = (Tk_Item *)Tcl_GetHashValue(entryPtr);
+                    lastPtr = itemPtr->prevPtr;
+                } else {
+                    lastPtr = itemPtr = NULL;
+                }
+            }
+            searchPtr->lastPtr = lastPtr;
+            searchPtr->searchOver = 1;
+            canvasPtr->hotPtr = itemPtr;
+            canvasPtr->hotPrevPtr = lastPtr;
+            return itemPtr;
+        }
     }
 
     searchPtr->tag = uid = Tk_GetUid(tag);
     if (uid == Tk_GetUid("all")) {
-	/*
+        /*
 	 * All items match.
 	 */
 
-	searchPtr->tag = NULL;
-	searchPtr->lastPtr = NULL;
-	searchPtr->currentPtr = canvasPtr->firstItemPtr;
-	return canvasPtr->firstItemPtr;
+        searchPtr->tag = NULL;
+        searchPtr->lastPtr = NULL;
+        searchPtr->currentPtr = canvasPtr->firstItemPtr;
+        return canvasPtr->firstItemPtr;
     }
 
     /*
@@ -3139,15 +3011,14 @@ StartTagSearch(TkCanvas * canvasPtr, Tcl_Obj * tagObj, TagSearch * searchPtr)
      */
 
     for (lastPtr = NULL, itemPtr = canvasPtr->firstItemPtr; itemPtr != NULL;
-	    lastPtr = itemPtr, itemPtr = itemPtr->nextPtr) {
-	for (tagPtr = itemPtr->tagPtr, count = itemPtr->numTags;
-		count > 0; tagPtr++, count--) {
-	    if (*tagPtr == uid) {
-		searchPtr->lastPtr = lastPtr;
-		searchPtr->currentPtr = itemPtr;
-		return itemPtr;
-	    }
-	}
+         lastPtr = itemPtr, itemPtr = itemPtr->nextPtr) {
+        for (tagPtr = itemPtr->tagPtr, count = itemPtr->numTags; count > 0; tagPtr++, count--) {
+            if (*tagPtr == uid) {
+                searchPtr->lastPtr = lastPtr;
+                searchPtr->currentPtr = itemPtr;
+                return itemPtr;
+            }
+        }
     }
     searchPtr->lastPtr = lastPtr;
     searchPtr->searchOver = 1;
@@ -3175,8 +3046,7 @@ StartTagSearch(TkCanvas * canvasPtr, Tcl_Obj * tagObj, TagSearch * searchPtr)
  *--------------------------------------------------------------
  */
 
-static Tk_Item *
-NextItem(TagSearch * searchPtr)
+static Tk_Item *NextItem(TagSearch *searchPtr)
 {
     Tk_Item *itemPtr, *lastPtr;
     int count;
@@ -3190,24 +3060,24 @@ NextItem(TagSearch * searchPtr)
 
     lastPtr = searchPtr->lastPtr;
     if (lastPtr == NULL) {
-	itemPtr = searchPtr->canvasPtr->firstItemPtr;
+        itemPtr = searchPtr->canvasPtr->firstItemPtr;
     } else {
-	itemPtr = lastPtr->nextPtr;
+        itemPtr = lastPtr->nextPtr;
     }
     if ((itemPtr == NULL) || (searchPtr->searchOver)) {
-	searchPtr->searchOver = 1;
-	return NULL;
+        searchPtr->searchOver = 1;
+        return NULL;
     }
     if (itemPtr != searchPtr->currentPtr) {
-	/*
+        /*
 	 * The structure of the list has changed.  Probably the
 	 * previously-returned item was removed from the list.
 	 * In this case, don't advance lastPtr;  just return
 	 * its new successor (i.e. do nothing here).
 	 */
     } else {
-	lastPtr = itemPtr;
-	itemPtr = lastPtr->nextPtr;
+        lastPtr = itemPtr;
+        itemPtr = lastPtr->nextPtr;
     }
 
     /*
@@ -3216,31 +3086,30 @@ NextItem(TagSearch * searchPtr)
 
     uid = searchPtr->tag;
     if (uid == NULL) {
-	searchPtr->lastPtr = lastPtr;
-	searchPtr->currentPtr = itemPtr;
-	return itemPtr;
+        searchPtr->lastPtr = lastPtr;
+        searchPtr->currentPtr = itemPtr;
+        return itemPtr;
     }
 
     /*
      * Look for an item with a particular tag.
      */
 
-    for ( ; itemPtr != NULL; lastPtr = itemPtr, itemPtr = itemPtr->nextPtr) {
-	for (tagPtr = itemPtr->tagPtr, count = itemPtr->numTags;
-		count > 0; tagPtr++, count--) {
-	    if (*tagPtr == uid) {
-		searchPtr->lastPtr = lastPtr;
-		searchPtr->currentPtr = itemPtr;
-		return itemPtr;
-	    }
-	}
+    for (; itemPtr != NULL; lastPtr = itemPtr, itemPtr = itemPtr->nextPtr) {
+        for (tagPtr = itemPtr->tagPtr, count = itemPtr->numTags; count > 0; tagPtr++, count--) {
+            if (*tagPtr == uid) {
+                searchPtr->lastPtr = lastPtr;
+                searchPtr->currentPtr = itemPtr;
+                return itemPtr;
+            }
+        }
     }
     searchPtr->lastPtr = lastPtr;
     searchPtr->searchOver = 1;
     return NULL;
 }
 
-#else /* USE_OLD_TAG_SEARCH */
+#else  /* USE_OLD_TAG_SEARCH */
 /*
  *--------------------------------------------------------------
  *
@@ -3255,16 +3124,15 @@ NextItem(TagSearch * searchPtr)
  *--------------------------------------------------------------
  */
 
-static void
-TagSearchExprInit(TagSearchExpr ** exprPtrPtr)
+static void TagSearchExprInit(TagSearchExpr **exprPtrPtr)
 {
-    TagSearchExpr* expr = *exprPtrPtr;
+    TagSearchExpr *expr = *exprPtrPtr;
 
-    if (! expr) {
-	expr = (TagSearchExpr *) ckalloc(sizeof(TagSearchExpr));
-	expr->allocated = 0;
-	expr->uids = NULL;
-	expr->next = NULL;
+    if (!expr) {
+        expr = (TagSearchExpr *)ckalloc(sizeof(TagSearchExpr));
+        expr->allocated = 0;
+        expr->uids = NULL;
+        expr->next = NULL;
     }
     expr->uid = NULL;
     expr->index = 0;
@@ -3286,14 +3154,13 @@ TagSearchExprInit(TagSearchExpr ** exprPtrPtr)
  *--------------------------------------------------------------
      */
 
-static void
-TagSearchExprDestroy(TagSearchExpr * expr)
+static void TagSearchExprDestroy(TagSearchExpr *expr)
 {
     if (expr) {
-	if (expr->uids) {
-		ckfree((char *)expr->uids);
-	}
-	ckfree((char *)expr);
+        if (expr->uids) {
+            ckfree((char *)expr->uids);
+        }
+        ckfree((char *)expr);
     }
 }
 
@@ -3322,10 +3189,9 @@ TagSearchExprDestroy(TagSearchExpr * expr)
  *--------------------------------------------------------------
  */
 
-static int
-TagSearchScan(TkCanvas * canvasPtr, Tcl_Obj * tagObj, TagSearch ** searchPtrPtr)
+static int TagSearchScan(TkCanvas *canvasPtr, Tcl_Obj *tagObj, TagSearch **searchPtrPtr)
 {
-    char *tag = Tcl_GetStringFromObj(tagObj,NULL);
+    char *tag = Tcl_GetStringFromObj(tagObj, NULL);
     int i;
     TagSearch *searchPtr;
 
@@ -3334,16 +3200,15 @@ TagSearchScan(TkCanvas * canvasPtr, Tcl_Obj * tagObj, TagSearch ** searchPtrPtr)
      */
 
     if (*searchPtrPtr) {
-	searchPtr = *searchPtrPtr;
+        searchPtr = *searchPtrPtr;
     } else {
-	/* Allocate primary search struct on first call */
-	*searchPtrPtr = searchPtr = (TagSearch *) ckalloc(sizeof(TagSearch));
-	searchPtr->expr = NULL;
+        /* Allocate primary search struct on first call */
+        *searchPtrPtr = searchPtr = (TagSearch *)ckalloc(sizeof(TagSearch));
+        searchPtr->expr = NULL;
 
-	/* Allocate buffer for rewritten tags (after de-escaping) */
-	searchPtr->rewritebufferAllocated = 100;
-	searchPtr->rewritebuffer =
-	    ckalloc(searchPtr->rewritebufferAllocated);
+        /* Allocate buffer for rewritten tags (after de-escaping) */
+        searchPtr->rewritebufferAllocated = 100;
+        searchPtr->rewritebuffer = ckalloc(searchPtr->rewritebufferAllocated);
     }
     TagSearchExprInit(&(searchPtr->expr));
 
@@ -3351,12 +3216,10 @@ TagSearchScan(TkCanvas * canvasPtr, Tcl_Obj * tagObj, TagSearch ** searchPtrPtr)
     searchPtr->stringLength = strlen(tag);
 
     /* Make sure there is enough buffer to hold rewritten tags */
-    if ((unsigned int)searchPtr->stringLength >=
-	    searchPtr->rewritebufferAllocated) {
-	searchPtr->rewritebufferAllocated = searchPtr->stringLength + 100;
-	searchPtr->rewritebuffer =
-	    ckrealloc(searchPtr->rewritebuffer,
-		    searchPtr->rewritebufferAllocated);
+    if ((unsigned int)searchPtr->stringLength >= searchPtr->rewritebufferAllocated) {
+        searchPtr->rewritebufferAllocated = searchPtr->stringLength + 100;
+        searchPtr->rewritebuffer =
+            ckrealloc(searchPtr->rewritebuffer, searchPtr->rewritebufferAllocated);
     }
 
     /* Initialize search */
@@ -3372,13 +3235,13 @@ TagSearchScan(TkCanvas * canvasPtr, Tcl_Obj * tagObj, TagSearch ** searchPtrPtr)
      */
 
     if (searchPtr->stringLength && isdigit(UCHAR(*tag))) {
-	char *end;
+        char *end;
 
-	searchPtr->id = strtoul(tag, &end, 0);
-	if (*end == 0) {
-	    searchPtr->type = 1;
-	    return TCL_OK;
-	}
+        searchPtr->id = strtoul(tag, &end, 0);
+        if (*end == 0) {
+            searchPtr->type = 1;
+            return TCL_OK;
+        }
     }
 
     /*
@@ -3390,62 +3253,60 @@ TagSearchScan(TkCanvas * canvasPtr, Tcl_Obj * tagObj, TagSearch ** searchPtrPtr)
 
     /* short circuit impossible searches for null tags */
     if (searchPtr->stringLength == 0) {
-	return TCL_OK;
+        return TCL_OK;
     }
 
     /*
      * Pre-scan tag for at least one unquoted "&&" "||" "^" "!"
      *   if not found then use string as simple tag
      */
-    for (i = 0; i < searchPtr->stringLength ; i++) {
-	if (tag[i] == '"') {
-	    i++;
-	    for ( ; i < searchPtr->stringLength; i++) {
-		if (tag[i] == '\\') {
-		    i++;
-		    continue;
-		}
-		if (tag[i] == '"') {
-		    break;
-		}
-	    }
-	} else {
-	    if ((tag[i] == '&' && tag[i+1] == '&')
-	     || (tag[i] == '|' && tag[i+1] == '|')
-	     || (tag[i] == '^')
-	     || (tag[i] == '!')) {
-		searchPtr->type = 4;
-		break;
-	    }
-	}
+    for (i = 0; i < searchPtr->stringLength; i++) {
+        if (tag[i] == '"') {
+            i++;
+            for (; i < searchPtr->stringLength; i++) {
+                if (tag[i] == '\\') {
+                    i++;
+                    continue;
+                }
+                if (tag[i] == '"') {
+                    break;
+                }
+            }
+        } else {
+            if ((tag[i] == '&' && tag[i + 1] == '&') || (tag[i] == '|' && tag[i + 1] == '|') ||
+                (tag[i] == '^') || (tag[i] == '!')) {
+                searchPtr->type = 4;
+                break;
+            }
+        }
     }
 
     searchPtr->string = tag;
     searchPtr->stringIndex = 0;
     if (searchPtr->type == 4) {
-	/*
+        /*
 	 * an operator was found in the prescan, so
 	 * now compile the tag expression into array of Tk_Uid
 	 * flagging any syntax errors found
 	 */
-	if (TagSearchScanExpr(canvasPtr->interp, searchPtr, searchPtr->expr) != TCL_OK) {
-	    /* Syntax error in tag expression */
-	    /* Result message set by TagSearchScanExpr */
-	    return TCL_ERROR;
-	}
-	searchPtr->expr->length = searchPtr->expr->index;
+        if (TagSearchScanExpr(canvasPtr->interp, searchPtr, searchPtr->expr) != TCL_OK) {
+            /* Syntax error in tag expression */
+            /* Result message set by TagSearchScanExpr */
+            return TCL_ERROR;
+        }
+        searchPtr->expr->length = searchPtr->expr->index;
     } else {
-	if (searchPtr->expr->uid == allUid) {
-	    /*
+        if (searchPtr->expr->uid == allUid) {
+            /*
 	     * All items match.
 	     */
-	    searchPtr->type = 2;
-	} else {
-	    /*
+            searchPtr->type = 2;
+        } else {
+            /*
 	     * Optimized single-tag search
 	     */
-	    searchPtr->type = 3;
-	}
+            searchPtr->type = 3;
+        }
     }
     return TCL_OK;
 }
@@ -3465,13 +3326,12 @@ TagSearchScan(TkCanvas * canvasPtr, Tcl_Obj * tagObj, TagSearch ** searchPtrPtr)
  *--------------------------------------------------------------
  */
 
-static void
-TagSearchDestroy(TagSearch * searchPtr)
+static void TagSearchDestroy(TagSearch *searchPtr)
 {
     if (searchPtr) {
-	TagSearchExprDestroy(searchPtr->expr);
-	ckfree((char *)searchPtr->rewritebuffer);
-	ckfree((char *)searchPtr);
+        TagSearchExprDestroy(searchPtr->expr);
+        ckfree((char *)searchPtr->rewritebuffer);
+        ckfree((char *)searchPtr);
     }
 }
 
@@ -3496,211 +3356,196 @@ TagSearchDestroy(TagSearch * searchPtr)
  *--------------------------------------------------------------
  */
 
-static int
-TagSearchScanExpr(Tcl_Interp * interp, TagSearch * searchPtr, TagSearchExpr * expr)
+static int TagSearchScanExpr(Tcl_Interp *interp, TagSearch *searchPtr, TagSearchExpr *expr)
 {
-    int looking_for_tag;        /* When true, scanner expects
+    int looking_for_tag; /* When true, scanner expects
 				 * next char(s) to be a tag,
 				 * else operand expected */
-    int found_tag;              /* One or more tags found */
-    int found_endquote;         /* For quoted tag string parsing */
-    int negate_result;          /* Pending negation of next tag value */
-    char *tag;                  /* tag from tag expression string */
+    int found_tag;       /* One or more tags found */
+    int found_endquote;  /* For quoted tag string parsing */
+    int negate_result;   /* Pending negation of next tag value */
+    char *tag;           /* tag from tag expression string */
     char c;
 
     negate_result = 0;
     found_tag = 0;
     looking_for_tag = 1;
     while (searchPtr->stringIndex < searchPtr->stringLength) {
-	c = searchPtr->string[searchPtr->stringIndex++];
+        c = searchPtr->string[searchPtr->stringIndex++];
 
-	if (expr->allocated == expr->index) {
-	    expr->allocated += 15;
-	    if (expr->uids) {
-		expr->uids =
-		    (Tk_Uid *) ckrealloc((char *)(expr->uids),
-		    (expr->allocated)*sizeof(Tk_Uid));
-	    } else {
-		expr->uids =
-		(Tk_Uid *) ckalloc((expr->allocated)*sizeof(Tk_Uid));
-	    }
-	}
+        if (expr->allocated == expr->index) {
+            expr->allocated += 15;
+            if (expr->uids) {
+                expr->uids =
+                    (Tk_Uid *)ckrealloc((char *)(expr->uids), (expr->allocated) * sizeof(Tk_Uid));
+            } else {
+                expr->uids = (Tk_Uid *)ckalloc((expr->allocated) * sizeof(Tk_Uid));
+            }
+        }
 
-	if (looking_for_tag) {
+        if (looking_for_tag) {
+            switch (c) {
+            case ' ': /* ignore unquoted whitespace */
+            case '\t':
+            case '\n':
+            case '\r':
+                break;
 
-	    switch (c) {
-		case ' '  :     /* ignore unquoted whitespace */
-		case '\t' :
-		case '\n' :
-		case '\r' :
-		    break;
+            case '!': /* negate next tag or subexpr */
+                if (looking_for_tag > 1) {
+                    Tcl_AppendResult(interp, "Too many '!' in tag search expression", (char *)NULL);
+                    return TCL_ERROR;
+                }
+                looking_for_tag++;
+                negate_result = 1;
+                break;
 
-		case '!'  :     /* negate next tag or subexpr */
-		    if (looking_for_tag > 1) {
-			Tcl_AppendResult(interp,
-			    "Too many '!' in tag search expression",
-			    (char *) NULL);
-			return TCL_ERROR;
-		    }
-		    looking_for_tag++;
-		    negate_result = 1;
-		    break;
-
-		case '('  :     /* scan (negated) subexpr recursively */
-		    if (negate_result) {
-			expr->uids[expr->index++] = negparenUid;
-			negate_result = 0;
-		    } else {
-			expr->uids[expr->index++] = parenUid;
-		    }
-		    if (TagSearchScanExpr(interp, searchPtr, expr) != TCL_OK) {
-			/* Result string should be already set
+            case '(': /* scan (negated) subexpr recursively */
+                if (negate_result) {
+                    expr->uids[expr->index++] = negparenUid;
+                    negate_result = 0;
+                } else {
+                    expr->uids[expr->index++] = parenUid;
+                }
+                if (TagSearchScanExpr(interp, searchPtr, expr) != TCL_OK) {
+                    /* Result string should be already set
 			 * by nested call to tag_expr_scan() */
-			return TCL_ERROR;
-		    }
-		    looking_for_tag = 0;
-		    found_tag = 1;
-		    break;
+                    return TCL_ERROR;
+                }
+                looking_for_tag = 0;
+                found_tag = 1;
+                break;
 
-		case '"'  :     /* quoted tag string */
-		    if (negate_result) {
-			expr->uids[expr->index++] = negtagvalUid;
-			negate_result = 0;
-		    } else {
-			expr->uids[expr->index++] = tagvalUid;
-		    }
-		    tag = searchPtr->rewritebuffer;
-		    found_endquote = 0;
-		    while (searchPtr->stringIndex < searchPtr->stringLength) {
-			c = searchPtr->string[searchPtr->stringIndex++];
-			if (c == '\\') {
-			    c = searchPtr->string[searchPtr->stringIndex++];
-			}
-			if (c == '"') {
-			    found_endquote = 1;
-			    break;
-			}
-			*tag++ = c;
-		    }
-		    if (! found_endquote) {
-			Tcl_AppendResult(interp,
-				"Missing endquote in tag search expression",
-				(char *) NULL);
-			return TCL_ERROR;
-		    }
-		    if (! (tag - searchPtr->rewritebuffer)) {
-			Tcl_AppendResult(interp,
-			    "Null quoted tag string in tag search expression",
-			    (char *) NULL);
-			return TCL_ERROR;
-		    }
-		    *tag++ = '\0';
-		    expr->uids[expr->index++] =
-			Tk_GetUid(searchPtr->rewritebuffer);
-		    looking_for_tag = 0;
-		    found_tag = 1;
-		    break;
+            case '"': /* quoted tag string */
+                if (negate_result) {
+                    expr->uids[expr->index++] = negtagvalUid;
+                    negate_result = 0;
+                } else {
+                    expr->uids[expr->index++] = tagvalUid;
+                }
+                tag = searchPtr->rewritebuffer;
+                found_endquote = 0;
+                while (searchPtr->stringIndex < searchPtr->stringLength) {
+                    c = searchPtr->string[searchPtr->stringIndex++];
+                    if (c == '\\') {
+                        c = searchPtr->string[searchPtr->stringIndex++];
+                    }
+                    if (c == '"') {
+                        found_endquote = 1;
+                        break;
+                    }
+                    *tag++ = c;
+                }
+                if (!found_endquote) {
+                    Tcl_AppendResult(interp, "Missing endquote in tag search expression",
+                                     (char *)NULL);
+                    return TCL_ERROR;
+                }
+                if (!(tag - searchPtr->rewritebuffer)) {
+                    Tcl_AppendResult(interp, "Null quoted tag string in tag search expression",
+                                     (char *)NULL);
+                    return TCL_ERROR;
+                }
+                *tag++ = '\0';
+                expr->uids[expr->index++] = Tk_GetUid(searchPtr->rewritebuffer);
+                looking_for_tag = 0;
+                found_tag = 1;
+                break;
 
-		case '&'  :     /* illegal chars when looking for tag */
-		case '|'  :
-		case '^'  :
-		case ')'  :
-		    Tcl_AppendResult(interp,
-			    "Unexpected operator in tag search expression",
-			    (char *) NULL);
-		    return TCL_ERROR;
+            case '&': /* illegal chars when looking for tag */
+            case '|':
+            case '^':
+            case ')':
+                Tcl_AppendResult(interp, "Unexpected operator in tag search expression",
+                                 (char *)NULL);
+                return TCL_ERROR;
 
-		default :       /* unquoted tag string */
-		    if (negate_result) {
-			expr->uids[expr->index++] = negtagvalUid;
-			negate_result = 0;
-		    } else {
-			expr->uids[expr->index++] = tagvalUid;
-		    }
-		    tag = searchPtr->rewritebuffer;
-		    *tag++ = c;
-		    /* copy rest of tag, including any embedded whitespace */
-		    while (searchPtr->stringIndex < searchPtr->stringLength) {
-			c = searchPtr->string[searchPtr->stringIndex];
-			if (c == '!' || c == '&' || c == '|' || c == '^'
-				|| c == '(' || c == ')' || c == '"') {
-			    break;
-			}
-			*tag++ = c;
-			searchPtr->stringIndex++;
-		    }
-		    /* remove trailing whitespace */
-		    while (1) {
-			c = *--tag;
-			/* there must have been one non-whitespace char,
+            default: /* unquoted tag string */
+                if (negate_result) {
+                    expr->uids[expr->index++] = negtagvalUid;
+                    negate_result = 0;
+                } else {
+                    expr->uids[expr->index++] = tagvalUid;
+                }
+                tag = searchPtr->rewritebuffer;
+                *tag++ = c;
+                /* copy rest of tag, including any embedded whitespace */
+                while (searchPtr->stringIndex < searchPtr->stringLength) {
+                    c = searchPtr->string[searchPtr->stringIndex];
+                    if (c == '!' || c == '&' || c == '|' || c == '^' || c == '(' || c == ')' ||
+                        c == '"') {
+                        break;
+                    }
+                    *tag++ = c;
+                    searchPtr->stringIndex++;
+                }
+                /* remove trailing whitespace */
+                while (1) {
+                    c = *--tag;
+                    /* there must have been one non-whitespace char,
 			 *  so this will terminate */
-			if (c != ' ' && c != '\t' && c != '\n' && c != '\r') {
-			    break;
-			}
-		    }
-		    *++tag = '\0';
-		    expr->uids[expr->index++] =
-			Tk_GetUid(searchPtr->rewritebuffer);
-		    looking_for_tag = 0;
-		    found_tag = 1;
-	    }
+                    if (c != ' ' && c != '\t' && c != '\n' && c != '\r') {
+                        break;
+                    }
+                }
+                *++tag = '\0';
+                expr->uids[expr->index++] = Tk_GetUid(searchPtr->rewritebuffer);
+                looking_for_tag = 0;
+                found_tag = 1;
+            }
 
-	} else {    /* ! looking_for_tag */
+        } else { /* ! looking_for_tag */
 
-	    switch (c) {
-		case ' '  :     /* ignore whitespace */
-		case '\t' :
-		case '\n' :
-		case '\r' :
-		    break;
+            switch (c) {
+            case ' ': /* ignore whitespace */
+            case '\t':
+            case '\n':
+            case '\r':
+                break;
 
-		case '&'  :     /* AND operator */
-		    c = searchPtr->string[searchPtr->stringIndex++];
-		    if (c != '&') {
-			Tcl_AppendResult(interp,
-				"Singleton '&' in tag search expression",
-				(char *) NULL);
-			return TCL_ERROR;
-		    }
-		    expr->uids[expr->index++] = andUid;
-		    looking_for_tag = 1;
-		    break;
+            case '&': /* AND operator */
+                c = searchPtr->string[searchPtr->stringIndex++];
+                if (c != '&') {
+                    Tcl_AppendResult(interp, "Singleton '&' in tag search expression",
+                                     (char *)NULL);
+                    return TCL_ERROR;
+                }
+                expr->uids[expr->index++] = andUid;
+                looking_for_tag = 1;
+                break;
 
-		case '|'  :     /* OR operator */
-		    c = searchPtr->string[searchPtr->stringIndex++];
-		    if (c != '|') {
-			Tcl_AppendResult(interp,
-				"Singleton '|' in tag search expression",
-				(char *) NULL);
-			return TCL_ERROR;
-		    }
-		    expr->uids[expr->index++] = orUid;
-		    looking_for_tag = 1;
-		    break;
+            case '|': /* OR operator */
+                c = searchPtr->string[searchPtr->stringIndex++];
+                if (c != '|') {
+                    Tcl_AppendResult(interp, "Singleton '|' in tag search expression",
+                                     (char *)NULL);
+                    return TCL_ERROR;
+                }
+                expr->uids[expr->index++] = orUid;
+                looking_for_tag = 1;
+                break;
 
-		case '^'  :     /* XOR operator */
-		    expr->uids[expr->index++] = xorUid;
-		    looking_for_tag = 1;
-		    break;
+            case '^': /* XOR operator */
+                expr->uids[expr->index++] = xorUid;
+                looking_for_tag = 1;
+                break;
 
-		case ')'  :     /* end subexpression */
-		    expr->uids[expr->index++] = endparenUid;
-		    goto breakwhile;
+            case ')': /* end subexpression */
+                expr->uids[expr->index++] = endparenUid;
+                goto breakwhile;
 
-		default   :     /* syntax error */
-		    Tcl_AppendResult(interp,
-			    "Invalid boolean operator in tag search expression",
-			    (char *) NULL);
-		    return TCL_ERROR;
-	    }
-	}
+            default: /* syntax error */
+                Tcl_AppendResult(interp, "Invalid boolean operator in tag search expression",
+                                 (char *)NULL);
+                return TCL_ERROR;
+            }
+        }
     }
-    breakwhile:
-    if (found_tag && ! looking_for_tag) {
-	return TCL_OK;
+breakwhile:
+    if (found_tag && !looking_for_tag) {
+        return TCL_OK;
     }
-    Tcl_AppendResult(interp, "Missing tag in tag search expression",
-	    (char *) NULL);
+    Tcl_AppendResult(interp, "Missing tag in tag search expression", (char *)NULL);
     return TCL_ERROR;
 }
 
@@ -3720,86 +3565,85 @@ TagSearchScanExpr(Tcl_Interp * interp, TagSearch * searchPtr, TagSearchExpr * ex
  *--------------------------------------------------------------
  */
 
-static int
-TagSearchEvalExpr(TagSearchExpr * expr, Tk_Item * itemPtr)
+static int TagSearchEvalExpr(TagSearchExpr *expr, Tk_Item *itemPtr)
 {
-    int looking_for_tag;        /* When true, scanner expects
+    int looking_for_tag; /* When true, scanner expects
 				 * next char(s) to be a tag,
 				 * else operand expected */
-    int negate_result;          /* Pending negation of next tag value */
+    int negate_result;   /* Pending negation of next tag value */
     Tk_Uid uid;
     Tk_Uid *tagPtr;
     int count;
-    int result;                 /* Value of expr so far */
+    int result; /* Value of expr so far */
     int parendepth;
 
-    result = 0;  /* just to keep the compiler quiet */
+    result = 0; /* just to keep the compiler quiet */
 
     negate_result = 0;
     looking_for_tag = 1;
     while (expr->index < expr->length) {
-	uid = expr->uids[expr->index++];
-	if (looking_for_tag) {
-	    if (uid == tagvalUid) {
-/*
+        uid = expr->uids[expr->index++];
+        if (looking_for_tag) {
+            if (uid == tagvalUid) {
+                /*
  *              assert(expr->index < expr->length);
  */
-		uid = expr->uids[expr->index++];
-		result = 0;
-		/*
+                uid = expr->uids[expr->index++];
+                result = 0;
+                /*
 		 * set result 1 if tag is found in item's tags
 		 */
-		for (tagPtr = itemPtr->tagPtr, count = itemPtr->numTags;
-		    count > 0; tagPtr++, count--) {
-		    if (*tagPtr == uid) {
-			result = 1;
-			break;
-		    }
-		}
+                for (tagPtr = itemPtr->tagPtr, count = itemPtr->numTags; count > 0;
+                     tagPtr++, count--) {
+                    if (*tagPtr == uid) {
+                        result = 1;
+                        break;
+                    }
+                }
 
-	    } else if (uid == negtagvalUid) {
-		negate_result = ! negate_result;
-/*
+            } else if (uid == negtagvalUid) {
+                negate_result = !negate_result;
+                /*
  *              assert(expr->index < expr->length);
  */
-		uid = expr->uids[expr->index++];
-		result = 0;
-		/*
+                uid = expr->uids[expr->index++];
+                result = 0;
+                /*
 		 * set result 1 if tag is found in item's tags
 		 */
-		for (tagPtr = itemPtr->tagPtr, count = itemPtr->numTags;
-		    count > 0; tagPtr++, count--) {
-		    if (*tagPtr == uid) {
-			result = 1;
-			break;
-		    }
-		}
+                for (tagPtr = itemPtr->tagPtr, count = itemPtr->numTags; count > 0;
+                     tagPtr++, count--) {
+                    if (*tagPtr == uid) {
+                        result = 1;
+                        break;
+                    }
+                }
 
-	    } else if (uid == parenUid) {
-		/*
+            } else if (uid == parenUid) {
+                /*
 		 * evaluate subexpressions with recursion
 		 */
-		result = TagSearchEvalExpr(expr, itemPtr);
+                result = TagSearchEvalExpr(expr, itemPtr);
 
-	    } else if (uid == negparenUid) {
-		negate_result = ! negate_result;
-		/*
+            } else if (uid == negparenUid) {
+                negate_result = !negate_result;
+                /*
 		 * evaluate subexpressions with recursion
 		 */
-		result = TagSearchEvalExpr(expr, itemPtr);
-/*
+                result = TagSearchEvalExpr(expr, itemPtr);
+                /*
  *          } else {
  *              assert(0);
  */
-	    }
-	    if (negate_result) {
-		result = ! result;
-		negate_result = 0;
-	    }
-	    looking_for_tag = 0;
-	} else {    /* ! looking_for_tag */
-	    if (((uid == andUid) && (!result)) || ((uid == orUid) && result)) {
-		/*
+            }
+            if (negate_result) {
+                result = !result;
+                negate_result = 0;
+            }
+            looking_for_tag = 0;
+        } else { /* ! looking_for_tag */
+            if (((uid == andUid) && (!result)) || ((uid == orUid) && result)) {
+                /*
 		 * short circuit expression evaluation
 		 *
 		 * if result before && is 0, or result before || is 1,
@@ -3807,44 +3651,44 @@ TagSearchEvalExpr(TagSearchExpr * expr, Tk_Item * itemPtr)
 		 *   evaluation is needed.
 		 */
 
-		    parendepth = 0;
-		while (expr->index < expr->length) {
-		    uid = expr->uids[expr->index++];
-		    if (uid == tagvalUid || uid == negtagvalUid) {
-			expr->index++;
-			continue;
-		    }
-			if (uid == parenUid || uid == negparenUid) {
-			    parendepth++;
-			continue;
-		    }
-		    if (uid == endparenUid) {
-			    parendepth--;
-			    if (parendepth < 0) {
-				break;
-			    }
-			}
-		    }
-		return result;
+                parendepth = 0;
+                while (expr->index < expr->length) {
+                    uid = expr->uids[expr->index++];
+                    if (uid == tagvalUid || uid == negtagvalUid) {
+                        expr->index++;
+                        continue;
+                    }
+                    if (uid == parenUid || uid == negparenUid) {
+                        parendepth++;
+                        continue;
+                    }
+                    if (uid == endparenUid) {
+                        parendepth--;
+                        if (parendepth < 0) {
+                            break;
+                        }
+                    }
+                }
+                return result;
 
-	    } else if (uid == xorUid) {
-		/*
+            } else if (uid == xorUid) {
+                /*
 		 * if the previous result was 1
 		 *   then negate the next result
 		 */
-		negate_result = result;
+                negate_result = result;
 
-	    } else if (uid == endparenUid) {
-		return result;
-/*
+            } else if (uid == endparenUid) {
+                return result;
+                /*
  *          } else {
  *               assert(0);
  */
-	    }
-	    looking_for_tag = 1;
-	}
+            }
+            looking_for_tag = 1;
+        }
     }
-/*
+    /*
  *  assert(! looking_for_tag);
  */
     return result;
@@ -3873,8 +3717,7 @@ TagSearchEvalExpr(TagSearchExpr * expr, Tk_Item * itemPtr)
  *--------------------------------------------------------------
  */
 
-static Tk_Item *
-TagSearchFirst(TagSearch * searchPtr)
+static Tk_Item *TagSearchFirst(TagSearch *searchPtr)
 {
     Tk_Item *itemPtr, *lastPtr;
     Tk_Uid uid, *tagPtr;
@@ -3882,7 +3725,7 @@ TagSearchFirst(TagSearch * searchPtr)
 
     /* short circuit impossible searches for null tags */
     if (searchPtr->stringLength == 0) {
-	return NULL;
+        return NULL;
     }
 
     /*
@@ -3893,72 +3736,68 @@ TagSearchFirst(TagSearch * searchPtr)
      */
 
     if (searchPtr->type == 1) {
-	Tcl_HashEntry *entryPtr;
+        Tcl_HashEntry *entryPtr;
 
-	itemPtr = searchPtr->canvasPtr->hotPtr;
-	lastPtr = searchPtr->canvasPtr->hotPrevPtr;
-	if ((itemPtr == NULL) || (itemPtr->id != searchPtr->id) || (lastPtr == NULL)
-	    || (lastPtr->nextPtr != itemPtr)) {
-	    entryPtr = Tcl_FindHashEntry(&searchPtr->canvasPtr->idTable,
-		(char *)(intptr_t) searchPtr->id);
-	    if (entryPtr != NULL) {
-		itemPtr = (Tk_Item *)Tcl_GetHashValue(entryPtr);
-		lastPtr = itemPtr->prevPtr;
-	    } else {
-		lastPtr = itemPtr = NULL;
-	    }
-	}
-	searchPtr->lastPtr = lastPtr;
-	searchPtr->searchOver = 1;
-	searchPtr->canvasPtr->hotPtr = itemPtr;
-	searchPtr->canvasPtr->hotPrevPtr = lastPtr;
-	return itemPtr;
+        itemPtr = searchPtr->canvasPtr->hotPtr;
+        lastPtr = searchPtr->canvasPtr->hotPrevPtr;
+        if ((itemPtr == NULL) || (itemPtr->id != searchPtr->id) || (lastPtr == NULL) ||
+            (lastPtr->nextPtr != itemPtr)) {
+            entryPtr =
+                Tcl_FindHashEntry(&searchPtr->canvasPtr->idTable, (char *)(intptr_t)searchPtr->id);
+            if (entryPtr != NULL) {
+                itemPtr = (Tk_Item *)Tcl_GetHashValue(entryPtr);
+                lastPtr = itemPtr->prevPtr;
+            } else {
+                lastPtr = itemPtr = NULL;
+            }
+        }
+        searchPtr->lastPtr = lastPtr;
+        searchPtr->searchOver = 1;
+        searchPtr->canvasPtr->hotPtr = itemPtr;
+        searchPtr->canvasPtr->hotPrevPtr = lastPtr;
+        return itemPtr;
     }
 
     if (searchPtr->type == 2) {
-
-	/*
+        /*
 	 * All items match.
 	 */
 
-	searchPtr->lastPtr = NULL;
-	searchPtr->currentPtr = searchPtr->canvasPtr->firstItemPtr;
-	return searchPtr->canvasPtr->firstItemPtr;
+        searchPtr->lastPtr = NULL;
+        searchPtr->currentPtr = searchPtr->canvasPtr->firstItemPtr;
+        return searchPtr->canvasPtr->firstItemPtr;
     }
 
     if (searchPtr->type == 3) {
-
-	/*
+        /*
 	 * Optimized single-tag search
 	 */
 
-	uid = searchPtr->expr->uid;
-	for (lastPtr = NULL, itemPtr = searchPtr->canvasPtr->firstItemPtr;
-		itemPtr != NULL; lastPtr = itemPtr, itemPtr = itemPtr->nextPtr) {
-	    for (tagPtr = itemPtr->tagPtr, count = itemPtr->numTags;
-		    count > 0; tagPtr++, count--) {
-		if (*tagPtr == uid) {
-		    searchPtr->lastPtr = lastPtr;
-		    searchPtr->currentPtr = itemPtr;
-		    return itemPtr;
-		}
-	    }
-	}
+        uid = searchPtr->expr->uid;
+        for (lastPtr = NULL, itemPtr = searchPtr->canvasPtr->firstItemPtr; itemPtr != NULL;
+             lastPtr = itemPtr, itemPtr = itemPtr->nextPtr) {
+            for (tagPtr = itemPtr->tagPtr, count = itemPtr->numTags; count > 0; tagPtr++, count--) {
+                if (*tagPtr == uid) {
+                    searchPtr->lastPtr = lastPtr;
+                    searchPtr->currentPtr = itemPtr;
+                    return itemPtr;
+                }
+            }
+        }
     } else {
-
-    /*
+        /*
 	 * None of the above.  Search for an item matching the tag expression.
      */
 
-    for (lastPtr = NULL, itemPtr = searchPtr->canvasPtr->firstItemPtr;
-		itemPtr != NULL; lastPtr = itemPtr, itemPtr = itemPtr->nextPtr) {
-	    searchPtr->expr->index = 0;
-	    if (TagSearchEvalExpr(searchPtr->expr, itemPtr)) {
-	    searchPtr->lastPtr = lastPtr;
-	    searchPtr->currentPtr = itemPtr;
-	    return itemPtr;
-	}
-	}
+        for (lastPtr = NULL, itemPtr = searchPtr->canvasPtr->firstItemPtr; itemPtr != NULL;
+             lastPtr = itemPtr, itemPtr = itemPtr->nextPtr) {
+            searchPtr->expr->index = 0;
+            if (TagSearchEvalExpr(searchPtr->expr, itemPtr)) {
+                searchPtr->lastPtr = lastPtr;
+                searchPtr->currentPtr = itemPtr;
+                return itemPtr;
+            }
+        }
     }
     searchPtr->lastPtr = lastPtr;
     searchPtr->searchOver = 1;
@@ -3986,8 +3825,7 @@ TagSearchFirst(TagSearch * searchPtr)
  *--------------------------------------------------------------
  */
 
-static Tk_Item *
-TagSearchNext(TagSearch * searchPtr)
+static Tk_Item *TagSearchNext(TagSearch *searchPtr)
 {
     Tk_Item *itemPtr, *lastPtr;
     Tk_Uid uid, *tagPtr;
@@ -4000,70 +3838,67 @@ TagSearchNext(TagSearch * searchPtr)
 
     lastPtr = searchPtr->lastPtr;
     if (lastPtr == NULL) {
-	itemPtr = searchPtr->canvasPtr->firstItemPtr;
+        itemPtr = searchPtr->canvasPtr->firstItemPtr;
     } else {
-	itemPtr = lastPtr->nextPtr;
+        itemPtr = lastPtr->nextPtr;
     }
     if ((itemPtr == NULL) || (searchPtr->searchOver)) {
-	searchPtr->searchOver = 1;
-	return NULL;
+        searchPtr->searchOver = 1;
+        return NULL;
     }
     if (itemPtr != searchPtr->currentPtr) {
-	/*
+        /*
 	 * The structure of the list has changed.  Probably the
 	 * previously-returned item was removed from the list.
 	 * In this case, don't advance lastPtr;  just return
 	 * its new successor (i.e. do nothing here).
 	 */
     } else {
-	lastPtr = itemPtr;
-	itemPtr = lastPtr->nextPtr;
+        lastPtr = itemPtr;
+        itemPtr = lastPtr->nextPtr;
     }
 
     if (searchPtr->type == 2) {
-
-	/*
+        /*
 	 * All items match.
 	 */
 
-	searchPtr->lastPtr = lastPtr;
-	searchPtr->currentPtr = itemPtr;
-	return itemPtr;
+        searchPtr->lastPtr = lastPtr;
+        searchPtr->currentPtr = itemPtr;
+        return itemPtr;
     }
 
     if (searchPtr->type == 3) {
-
-	/*
+        /*
 	 * Optimized single-tag search
 	 */
 
-	uid = searchPtr->expr->uid;
-	for ( ; itemPtr != NULL; lastPtr = itemPtr, itemPtr = itemPtr->nextPtr) {
-	    for (tagPtr = itemPtr->tagPtr, count = itemPtr->numTags;
-		    count > 0; tagPtr++, count--) {
-		if (*tagPtr == uid) {
-		    searchPtr->lastPtr = lastPtr;
-		    searchPtr->currentPtr = itemPtr;
-		    return itemPtr;
-		}
-	    }
-	}
-	searchPtr->lastPtr = lastPtr;
-	searchPtr->searchOver = 1;
-	return NULL;
+        uid = searchPtr->expr->uid;
+        for (; itemPtr != NULL; lastPtr = itemPtr, itemPtr = itemPtr->nextPtr) {
+            for (tagPtr = itemPtr->tagPtr, count = itemPtr->numTags; count > 0; tagPtr++, count--) {
+                if (*tagPtr == uid) {
+                    searchPtr->lastPtr = lastPtr;
+                    searchPtr->currentPtr = itemPtr;
+                    return itemPtr;
+                }
+            }
+        }
+        searchPtr->lastPtr = lastPtr;
+        searchPtr->searchOver = 1;
+        return NULL;
     }
 
     /*
      * Else.... evaluate tag expression
      */
 
-    for ( ; itemPtr != NULL; lastPtr = itemPtr, itemPtr = itemPtr->nextPtr) {
-	searchPtr->expr->index = 0;
-	if (TagSearchEvalExpr(searchPtr->expr, itemPtr)) {
-	    searchPtr->lastPtr = lastPtr;
-	    searchPtr->currentPtr = itemPtr;
-	    return itemPtr;
-	}
+    for (; itemPtr != NULL; lastPtr = itemPtr, itemPtr = itemPtr->nextPtr) {
+        searchPtr->expr->index = 0;
+        if (TagSearchEvalExpr(searchPtr->expr, itemPtr)) {
+            searchPtr->lastPtr = lastPtr;
+            searchPtr->currentPtr = itemPtr;
+            return itemPtr;
+        }
     }
     searchPtr->lastPtr = lastPtr;
     searchPtr->searchOver = 1;
@@ -4092,8 +3927,7 @@ TagSearchNext(TagSearch * searchPtr)
  *--------------------------------------------------------------
  */
 
-static void
-DoItem(Tcl_Interp * interp, Tk_Item * itemPtr, Tk_Uid tag)
+static void DoItem(Tcl_Interp *interp, Tk_Item *itemPtr, Tk_Uid tag)
 {
     Tk_Uid *tagPtr;
     int count;
@@ -4103,15 +3937,14 @@ DoItem(Tcl_Interp * interp, Tk_Item * itemPtr, Tk_Uid tag)
      */
 
     if (tag == NULL) {
-	Tcl_IntResults(interp, 1, 1, itemPtr->id);
-	return;
+        Tcl_IntResults(interp, 1, 1, itemPtr->id);
+        return;
     }
 
-    for (tagPtr = itemPtr->tagPtr, count = itemPtr->numTags;
-	    count > 0; tagPtr++, count--) {
-	if (tag == *tagPtr) {
-	    return;
-	}
+    for (tagPtr = itemPtr->tagPtr, count = itemPtr->numTags; count > 0; tagPtr++, count--) {
+        if (tag == *tagPtr) {
+            return;
+        }
     }
 
     /*
@@ -4120,18 +3953,16 @@ DoItem(Tcl_Interp * interp, Tk_Item * itemPtr, Tk_Uid tag)
      */
 
     if (itemPtr->tagSpace == itemPtr->numTags) {
-	Tk_Uid *newTagPtr;
+        Tk_Uid *newTagPtr;
 
-	itemPtr->tagSpace += 5;
-	newTagPtr = (Tk_Uid *) ckalloc((unsigned)
-		(itemPtr->tagSpace * sizeof(Tk_Uid)));
-	memcpy((VOID *) newTagPtr, (VOID *) itemPtr->tagPtr,
-		(itemPtr->numTags * sizeof(Tk_Uid)));
-	if (itemPtr->tagPtr != itemPtr->staticTagSpace) {
-	    ckfree((char *) itemPtr->tagPtr);
-	}
-	itemPtr->tagPtr = newTagPtr;
-	tagPtr = &itemPtr->tagPtr[itemPtr->numTags];
+        itemPtr->tagSpace += 5;
+        newTagPtr = (Tk_Uid *)ckalloc((unsigned)(itemPtr->tagSpace * sizeof(Tk_Uid)));
+        memcpy((VOID *)newTagPtr, (VOID *)itemPtr->tagPtr, (itemPtr->numTags * sizeof(Tk_Uid)));
+        if (itemPtr->tagPtr != itemPtr->staticTagSpace) {
+            ckfree((char *)itemPtr->tagPtr);
+        }
+        itemPtr->tagPtr = newTagPtr;
+        tagPtr = &itemPtr->tagPtr[itemPtr->numTags];
     }
 
     /*
@@ -4170,27 +4001,27 @@ DoItem(Tcl_Interp * interp, Tk_Item * itemPtr, Tk_Uid tag)
 static int
 #ifdef USE_OLD_TAG_SEARCH
 FindItems(interp, canvasPtr, argc, objv, newTag, first)
-#else /* USE_OLD_TAG_SEARCH */
+#else                   /* USE_OLD_TAG_SEARCH */
 FindItems(interp, canvasPtr, argc, objv, newTag, first, searchPtrPtr)
-#endif /* USE_OLD_TAG_SEARCH */
-    Tcl_Interp *interp;                 /* Interpreter for error reporting. */
-    TkCanvas *canvasPtr;                /* Canvas whose items are to be
+#endif                  /* USE_OLD_TAG_SEARCH */
+Tcl_Interp *interp;     /* Interpreter for error reporting. */
+TkCanvas *canvasPtr;    /* Canvas whose items are to be
 					 * searched. */
-    int argc;                           /* Number of entries in argv.  Must be
+int argc;               /* Number of entries in argv.  Must be
 					 * greater than zero. */
-    Tcl_Obj *CONST *objv;               /* Arguments that describe what items
+Tcl_Obj * CONST * objv; /* Arguments that describe what items
 					 * to search for (see user doc on
 					 * "find" and "addtag" options). */
-    Tcl_Obj *newTag;                    /* If non-NULL, gives new tag to set
+Tcl_Obj *newTag;        /* If non-NULL, gives new tag to set
 					 * on all found items;  if NULL, then
 					 * ids of found items are returned
 					 * in the interp's result. */
-    int first;                          /* For error messages:  gives number
+int first;              /* For error messages:  gives number
 					 * of elements of argv which are already
 					 * handled. */
 #ifndef USE_OLD_TAG_SEARCH
-    TagSearch **searchPtrPtr;           /* From CanvasWidgetCmd local vars*/
-#endif /* not USE_OLD_TAG_SEARCH */
+TagSearch **searchPtrPtr; /* From CanvasWidgetCmd local vars*/
+#endif                    /* not USE_OLD_TAG_SEARCH */
 {
 #ifdef USE_OLD_TAG_SEARCH
     TagSearch search;
@@ -4198,146 +4029,149 @@ FindItems(interp, canvasPtr, argc, objv, newTag, first, searchPtrPtr)
     Tk_Item *itemPtr;
     Tk_Uid uid;
     int index;
-    static CONST char *optionStrings[] = {
-	"above", "all", "below", "closest",
-	"enclosed", "overlapping", "withtag", "ingroup", NULL
-    };
+    static CONST char *optionStrings[] = { "above",   "all",      "below",
+                                           "closest", "enclosed", "overlapping",
+                                           "withtag", "ingroup",  NULL };
     enum options {
-	CANV_ABOVE, CANV_ALL, CANV_BELOW, CANV_CLOSEST,
-	CANV_ENCLOSED, CANV_OVERLAPPING, CANV_WITHTAG,
-	CANV_INGROUP
+        CANV_ABOVE,
+        CANV_ALL,
+        CANV_BELOW,
+        CANV_CLOSEST,
+        CANV_ENCLOSED,
+        CANV_OVERLAPPING,
+        CANV_WITHTAG,
+        CANV_INGROUP
     };
 
     if (newTag != NULL) {
-	uid = Tk_GetUid(Tcl_GetStringFromObj(newTag, NULL));
+        uid = Tk_GetUid(Tcl_GetStringFromObj(newTag, NULL));
     } else {
-	uid = NULL;
+        uid = NULL;
     }
-    if (Tcl_GetIndexFromObj(interp, objv[first], optionStrings, "search command", 0,
-	    &index) != TCL_OK) {
-	return TCL_ERROR;
+    if (Tcl_GetIndexFromObj(interp, objv[first], optionStrings, "search command", 0, &index) !=
+        TCL_OK) {
+        return TCL_ERROR;
     }
-    switch ((enum options) index) {
-      case CANV_ABOVE: {
-	Tk_Item *lastPtr = NULL;
-	if (argc != first+2) {
-	    Tcl_WrongNumArgs(interp, first+1, argv, "tagOrId");
-	    return TCL_ERROR;
-	}
+    switch ((enum options)index) {
+    case CANV_ABOVE: {
+        Tk_Item *lastPtr = NULL;
+        if (argc != first + 2) {
+            Tcl_WrongNumArgs(interp, first + 1, argv, "tagOrId");
+            return TCL_ERROR;
+        }
 #ifdef USE_OLD_TAG_SEARCH
-	for (itemPtr = StartTagSearch(canvasPtr, objv[first+1], &search);
-		itemPtr != NULL; itemPtr = NextItem(&search)) {
-#else /* USE_OLD_TAG_SEARCH */
-	if (TagSearchScan(canvasPtr, objv[first+1], searchPtrPtr) != TCL_OK) {
-	    return TCL_ERROR;
-	}
-	for (itemPtr = TagSearchFirst(*searchPtrPtr);
-		itemPtr != NULL; itemPtr = TagSearchNext(*searchPtrPtr)) {
+        for (itemPtr = StartTagSearch(canvasPtr, objv[first + 1], &search); itemPtr != NULL;
+             itemPtr = NextItem(&search)) {
+#else  /* USE_OLD_TAG_SEARCH */
+        if (TagSearchScan(canvasPtr, objv[first + 1], searchPtrPtr) != TCL_OK) {
+            return TCL_ERROR;
+        }
+        for (itemPtr = TagSearchFirst(*searchPtrPtr); itemPtr != NULL;
+             itemPtr = TagSearchNext(*searchPtrPtr)) {
 #endif /* USE_OLD_TAG_SEARCH */
-	    lastPtr = itemPtr;
-	}
-	if ((lastPtr != NULL) && (lastPtr->nextPtr != NULL)) {
-	    DoItem(interp, lastPtr->nextPtr, uid);
-	}
-	break;
-      }
-      case CANV_ALL: {
-	if (argc != first+1) {
-	    Tcl_WrongNumArgs(interp, first+1, argv, (char *) NULL);
-	    return TCL_ERROR;
-	}
+            lastPtr = itemPtr;
+        }
+        if ((lastPtr != NULL) && (lastPtr->nextPtr != NULL)) {
+            DoItem(interp, lastPtr->nextPtr, uid);
+        }
+        break;
+    }
+    case CANV_ALL: {
+        if (argc != first + 1) {
+            Tcl_WrongNumArgs(interp, first + 1, argv, (char *)NULL);
+            return TCL_ERROR;
+        }
 
-	for (itemPtr = canvasPtr->firstItemPtr; itemPtr != NULL;
-		itemPtr = itemPtr->nextPtr) {
-	    DoItem(interp, itemPtr, uid);
-	}
-	break;
-      }
-      case CANV_INGROUP: {
-	if (argc != first+1) {
-	    Tcl_WrongNumArgs(interp, first+1, argv, (char *) NULL);
-	    return TCL_ERROR;
-	}
+        for (itemPtr = canvasPtr->firstItemPtr; itemPtr != NULL; itemPtr = itemPtr->nextPtr) {
+            DoItem(interp, itemPtr, uid);
+        }
+        break;
+    }
+    case CANV_INGROUP: {
+        if (argc != first + 1) {
+            Tcl_WrongNumArgs(interp, first + 1, argv, (char *)NULL);
+            return TCL_ERROR;
+        }
 
-	for (itemPtr = canvasPtr->firstItemPtr; itemPtr != NULL;
-		itemPtr = itemPtr->nextPtr) {
-	    if (itemPtr->group == canvasPtr->activeGroup) {
-		DoItem(interp, itemPtr, uid);
-	    }
-	}
-	break;
-      }
-      case CANV_BELOW: {
-	Tk_Item *itemPtr;
+        for (itemPtr = canvasPtr->firstItemPtr; itemPtr != NULL; itemPtr = itemPtr->nextPtr) {
+            if (itemPtr->group == canvasPtr->activeGroup) {
+                DoItem(interp, itemPtr, uid);
+            }
+        }
+        break;
+    }
+    case CANV_BELOW: {
+        Tk_Item *itemPtr;
 
-	if (argc != first+2) {
-	    Tcl_WrongNumArgs(interp, first+1, argv, "tagOrId");
-	    return TCL_ERROR;
-	}
+        if (argc != first + 2) {
+            Tcl_WrongNumArgs(interp, first + 1, argv, "tagOrId");
+            return TCL_ERROR;
+        }
 #ifdef USE_OLD_TAG_SEARCH
-	itemPtr = StartTagSearch(canvasPtr, objv[first+1], &search);
-#else /* USE_OLD_TAG_SEARCH */
-	if (TagSearchScan(canvasPtr, objv[first+1], searchPtrPtr) != TCL_OK) {
-	    return TCL_ERROR;
-	}
-	itemPtr = TagSearchFirst(*searchPtrPtr);
+        itemPtr = StartTagSearch(canvasPtr, objv[first + 1], &search);
+#else  /* USE_OLD_TAG_SEARCH */
+        if (TagSearchScan(canvasPtr, objv[first + 1], searchPtrPtr) != TCL_OK) {
+            return TCL_ERROR;
+        }
+        itemPtr = TagSearchFirst(*searchPtrPtr);
 #endif /* USE_OLD_TAG_SEARCH */
-	if (itemPtr != NULL) {
-	    if (itemPtr->prevPtr != NULL) {
-		DoItem(interp, itemPtr->prevPtr, uid);
-	    }
-	}
-	break;
-      }
-      case CANV_CLOSEST: {
-	double closestDist;
-	Tk_Item *startPtr, *closestPtr;
-	double coords[2], halo;
-	int x1, y1, x2, y2;
+        if (itemPtr != NULL) {
+            if (itemPtr->prevPtr != NULL) {
+                DoItem(interp, itemPtr->prevPtr, uid);
+            }
+        }
+        break;
+    }
+    case CANV_CLOSEST: {
+        double closestDist;
+        Tk_Item *startPtr, *closestPtr;
+        double coords[2], halo;
+        int x1, y1, x2, y2;
 
-	if ((argc < first+3) || (argc > first+5)) {
-	    Tcl_WrongNumArgs(interp, first+1, argv, "x y ?halo? ?start?");
-	    return TCL_ERROR;
-	}
-	if ((Tk_CanvasGetCoordFromObj(interp, (Tk_Canvas) canvasPtr, objv[first+1],
-		&coords[0]) != TCL_OK) || (Tk_CanvasGetCoordFromObj(interp,
-		(Tk_Canvas) canvasPtr, objv[first+2], &coords[1]) != TCL_OK)) {
-	    return TCL_ERROR;
-	}
-	if (argc > first+3) {
-	    if (Tk_CanvasGetCoordFromObj(interp, (Tk_Canvas) canvasPtr, objv[first+3],
-		    &halo) != TCL_OK) {
-		return TCL_ERROR;
-	    }
-	    if (halo < 0.0) {
-		Tcl_AppendResult(interp, "can't have negative halo value \"",
-			Tcl_GetString(objv[first+3]), "\"", (char *) NULL);
-		return TCL_ERROR;
-	    }
-	} else {
-	    halo = 0.0;
-	}
+        if ((argc < first + 3) || (argc > first + 5)) {
+            Tcl_WrongNumArgs(interp, first + 1, argv, "x y ?halo? ?start?");
+            return TCL_ERROR;
+        }
+        if ((Tk_CanvasGetCoordFromObj(interp, (Tk_Canvas)canvasPtr, objv[first + 1], &coords[0]) !=
+             TCL_OK) ||
+            (Tk_CanvasGetCoordFromObj(interp, (Tk_Canvas)canvasPtr, objv[first + 2], &coords[1]) !=
+             TCL_OK)) {
+            return TCL_ERROR;
+        }
+        if (argc > first + 3) {
+            if (Tk_CanvasGetCoordFromObj(interp, (Tk_Canvas)canvasPtr, objv[first + 3], &halo) !=
+                TCL_OK) {
+                return TCL_ERROR;
+            }
+            if (halo < 0.0) {
+                Tcl_AppendResult(interp, "can't have negative halo value \"",
+                                 Tcl_GetString(objv[first + 3]), "\"", (char *)NULL);
+                return TCL_ERROR;
+            }
+        } else {
+            halo = 0.0;
+        }
 
-	/*
+        /*
 	 * Find the item at which to start the search.
 	 */
 
-	startPtr = canvasPtr->firstItemPtr;
-	if (argc == first+5) {
+        startPtr = canvasPtr->firstItemPtr;
+        if (argc == first + 5) {
 #ifdef USE_OLD_TAG_SEARCH
-	    itemPtr = StartTagSearch(canvasPtr, objv[first+4], &search);
-#else /* USE_OLD_TAG_SEARCH */
-	    if (TagSearchScan(canvasPtr, objv[first+4], searchPtrPtr) != TCL_OK) {
-		return TCL_ERROR;
-	    }
-	    itemPtr = TagSearchFirst(*searchPtrPtr);
+            itemPtr = StartTagSearch(canvasPtr, objv[first + 4], &search);
+#else  /* USE_OLD_TAG_SEARCH */
+            if (TagSearchScan(canvasPtr, objv[first + 4], searchPtrPtr) != TCL_OK) {
+                return TCL_ERROR;
+            }
+            itemPtr = TagSearchFirst(*searchPtrPtr);
 #endif /* USE_OLD_TAG_SEARCH */
-	    if (itemPtr != NULL) {
-		startPtr = itemPtr;
-	    }
-	}
+            if (itemPtr != NULL) {
+                startPtr = itemPtr;
+            }
+        }
 
-	/*
+        /*
 	 * The code below is optimized so that it can eliminate most
 	 * items without having to call their item-specific procedures.
 	 * This is done by keeping a bounding box (x1, y1, x2, y2) that
@@ -4345,100 +4179,99 @@ FindItems(interp, canvasPtr, argc, objv, newTag, first, searchPtrPtr)
 	 * chance of being closer than the closest so far.
 	 */
 
-	itemPtr = startPtr;
-	while (itemPtr && ItemHidden(canvasPtr, itemPtr, 1) ) {
-	    itemPtr = itemPtr->nextPtr;
-	}
-	if (itemPtr == NULL) {
-	    return TCL_OK;
-	}
-	closestDist = (*itemPtr->typePtr->pointProc)((Tk_Canvas) canvasPtr,
-		itemPtr, coords) - halo;
-	if (closestDist < 0.0) {
-	    closestDist = 0.0;
-	}
-	while (1) {
-	    double newDist;
+        itemPtr = startPtr;
+        while (itemPtr && ItemHidden(canvasPtr, itemPtr, 1)) {
+            itemPtr = itemPtr->nextPtr;
+        }
+        if (itemPtr == NULL) {
+            return TCL_OK;
+        }
+        closestDist = (*itemPtr->typePtr->pointProc)((Tk_Canvas)canvasPtr, itemPtr, coords) - halo;
+        if (closestDist < 0.0) {
+            closestDist = 0.0;
+        }
+        while (1) {
+            double newDist;
 
-	    /*
+            /*
 	     * Update the bounding box using itemPtr, which is the
 	     * new closest item.
 	     */
 
-	    x1 = (int) (coords[0] - closestDist - halo - 1);
-	    y1 = (int) (coords[1] - closestDist - halo - 1);
-	    x2 = (int) (coords[0] + closestDist + halo + 1);
-	    y2 = (int) (coords[1] + closestDist + halo + 1);
-	    closestPtr = itemPtr;
+            x1 = (int)(coords[0] - closestDist - halo - 1);
+            y1 = (int)(coords[1] - closestDist - halo - 1);
+            x2 = (int)(coords[0] + closestDist + halo + 1);
+            y2 = (int)(coords[1] + closestDist + halo + 1);
+            closestPtr = itemPtr;
 
-	    /*
+            /*
 	     * Search for an item that beats the current closest one.
 	     * Work circularly through the canvas's item list until
 	     * getting back to the starting item.
 	     */
 
-	    while (1) {
-		itemPtr = itemPtr->nextPtr;
-		if (itemPtr == NULL) {
-		    itemPtr = canvasPtr->firstItemPtr;
-		}
-		if (itemPtr == startPtr) {
-		    DoItem(interp, closestPtr, uid);
-		    return TCL_OK;
-		}
-		if (ItemHidden(canvasPtr, itemPtr, 1)) {
-		    continue;
-		}
+            while (1) {
+                itemPtr = itemPtr->nextPtr;
+                if (itemPtr == NULL) {
+                    itemPtr = canvasPtr->firstItemPtr;
+                }
+                if (itemPtr == startPtr) {
+                    DoItem(interp, closestPtr, uid);
+                    return TCL_OK;
+                }
+                if (ItemHidden(canvasPtr, itemPtr, 1)) {
+                    continue;
+                }
 
-		if ((itemPtr->x1 >= x2) || (itemPtr->x2 <= x1)
-			|| (itemPtr->y1 >= y2) || (itemPtr->y2 <= y1)) {
-		    continue;
-		}
-		newDist = (*itemPtr->typePtr->pointProc)((Tk_Canvas) canvasPtr,
-			itemPtr, coords) - halo;
-		if (newDist < 0.0) {
-		    newDist = 0.0;
-		}
-		if (newDist <= closestDist) {
-		    closestDist = newDist;
-		    break;
-		}
-	    }
-	}
-	break;
-      }
-      case CANV_ENCLOSED: {
-	if (argc != first+5) {
-	    Tcl_WrongNumArgs(interp, first+1, argv, "x1 y1 x2 y2");
-	    return TCL_ERROR;
-	}
-	return FindArea(interp, canvasPtr, argv+first+1, uid, 1);
-      }
-      case CANV_OVERLAPPING: {
-	if (argc != first+5) {
-	    Tcl_WrongNumArgs(interp, first+1, argv, "x1 y1 x2 y2");
-	    return TCL_ERROR;
-	}
-	return FindArea(interp, canvasPtr, argv+first+1, uid, 0);
-      }
-      case CANV_WITHTAG: {
-	if (argc != first+2) {
-	    Tcl_WrongNumArgs(interp, first+1, argv, "tagOrId");
-	    return TCL_ERROR;
-	}
+                if ((itemPtr->x1 >= x2) || (itemPtr->x2 <= x1) || (itemPtr->y1 >= y2) ||
+                    (itemPtr->y2 <= y1)) {
+                    continue;
+                }
+                newDist =
+                    (*itemPtr->typePtr->pointProc)((Tk_Canvas)canvasPtr, itemPtr, coords) - halo;
+                if (newDist < 0.0) {
+                    newDist = 0.0;
+                }
+                if (newDist <= closestDist) {
+                    closestDist = newDist;
+                    break;
+                }
+            }
+        }
+        break;
+    }
+    case CANV_ENCLOSED: {
+        if (argc != first + 5) {
+            Tcl_WrongNumArgs(interp, first + 1, argv, "x1 y1 x2 y2");
+            return TCL_ERROR;
+        }
+        return FindArea(interp, canvasPtr, argv + first + 1, uid, 1);
+    }
+    case CANV_OVERLAPPING: {
+        if (argc != first + 5) {
+            Tcl_WrongNumArgs(interp, first + 1, argv, "x1 y1 x2 y2");
+            return TCL_ERROR;
+        }
+        return FindArea(interp, canvasPtr, argv + first + 1, uid, 0);
+    }
+    case CANV_WITHTAG: {
+        if (argc != first + 2) {
+            Tcl_WrongNumArgs(interp, first + 1, argv, "tagOrId");
+            return TCL_ERROR;
+        }
 #ifdef USE_OLD_TAG_SEARCH
-	for (itemPtr = StartTagSearch(canvasPtr, objv[first+1], &search);
-		itemPtr != NULL; itemPtr = NextItem(&search)) {
-#else /* USE_OLD_TAG_SEARCH */
-	if (TagSearchScan(canvasPtr, objv[first+1], searchPtrPtr) != TCL_OK) {
-	    return TCL_ERROR;
-	}
-	for (itemPtr = TagSearchFirst(*searchPtrPtr);
-		itemPtr != NULL; itemPtr = TagSearchNext(*searchPtrPtr)) {
+        for (itemPtr = StartTagSearch(canvasPtr, objv[first + 1], &search); itemPtr != NULL;
+             itemPtr = NextItem(&search)) {
+#else  /* USE_OLD_TAG_SEARCH */
+        if (TagSearchScan(canvasPtr, objv[first + 1], searchPtrPtr) != TCL_OK) {
+            return TCL_ERROR;
+        }
+        for (itemPtr = TagSearchFirst(*searchPtrPtr); itemPtr != NULL;
+             itemPtr = TagSearchNext(*searchPtrPtr)) {
 #endif /* USE_OLD_TAG_SEARCH */
-	    DoItem(interp, itemPtr, uid);
-	}
-      }
+            DoItem(interp, itemPtr, uid);
+        }
+    }
     }
     return TCL_OK;
 }
@@ -4467,28 +4300,28 @@ FindItems(interp, canvasPtr, argc, objv, newTag, first, searchPtrPtr)
  *--------------------------------------------------------------
  */
 
-static int
-FindArea(Tcl_Interp * interp, TkCanvas * canvasPtr, Tcl_Obj *CONST * args, Tk_Uid uid, int enclosed)
+static int FindArea(Tcl_Interp *interp, TkCanvas *canvasPtr, Tcl_Obj * CONST * args, Tk_Uid uid,
+                    int enclosed)
 {
     double rect[4], tmp;
     int x1, y1, x2, y2;
     Tk_Item *itemPtr;
 
-    if ((Tk_CanvasGetCoordFromObj(interp, (Tk_Canvas) canvasPtr, args[0],
-		&rect[0]) != TCL_OK)
-	    || (Tk_CanvasGetCoordFromObj(interp, (Tk_Canvas) canvasPtr, args[1],
-		&rect[1]) != TCL_OK)
-	    || (Tk_CanvasGetCoordFromObj(interp, (Tk_Canvas) canvasPtr, args[2],
-		&rect[2]) != TCL_OK)
-	    || (Tk_CanvasGetCoordFromObj(interp, (Tk_Canvas) canvasPtr, args[3],
-		&rect[3]) != TCL_OK)) {
-	return TCL_ERROR;
+    if ((Tk_CanvasGetCoordFromObj(interp, (Tk_Canvas)canvasPtr, args[0], &rect[0]) != TCL_OK) ||
+        (Tk_CanvasGetCoordFromObj(interp, (Tk_Canvas)canvasPtr, args[1], &rect[1]) != TCL_OK) ||
+        (Tk_CanvasGetCoordFromObj(interp, (Tk_Canvas)canvasPtr, args[2], &rect[2]) != TCL_OK) ||
+        (Tk_CanvasGetCoordFromObj(interp, (Tk_Canvas)canvasPtr, args[3], &rect[3]) != TCL_OK)) {
+        return TCL_ERROR;
     }
     if (rect[0] > rect[2]) {
-	tmp = rect[0]; rect[0] = rect[2]; rect[2] = tmp;
+        tmp = rect[0];
+        rect[0] = rect[2];
+        rect[2] = tmp;
     }
     if (rect[1] > rect[3]) {
-	tmp = rect[1]; rect[1] = rect[3]; rect[3] = tmp;
+        tmp = rect[1];
+        rect[1] = rect[3];
+        rect[3] = tmp;
     }
 
     /*
@@ -4496,23 +4329,21 @@ FindArea(Tcl_Interp * interp, TkCanvas * canvasPtr, Tcl_Obj *CONST * args, Tk_Ui
      * calling item-specific code except for items that are close.
      */
 
-    x1 = (int) (rect[0]-1.0);
-    y1 = (int) (rect[1]-1.0);
-    x2 = (int) (rect[2]+1.0);
-    y2 = (int) (rect[3]+1.0);
-    for (itemPtr = canvasPtr->firstItemPtr; itemPtr != NULL;
-	    itemPtr = itemPtr->nextPtr) {
-	if (ItemHidden(canvasPtr, itemPtr, 1)) {
-	    continue;
-	}
-	if ((itemPtr->x1 >= x2) || (itemPtr->x2 <= x1)
-		|| (itemPtr->y1 >= y2) || (itemPtr->y2 <= y1)) {
-	    continue;
-	}
-	if ((*itemPtr->typePtr->areaProc)((Tk_Canvas) canvasPtr, itemPtr, rect)
-		>= enclosed) {
-	    DoItem(interp, itemPtr, uid);
-	}
+    x1 = (int)(rect[0] - 1.0);
+    y1 = (int)(rect[1] - 1.0);
+    x2 = (int)(rect[2] + 1.0);
+    y2 = (int)(rect[3] + 1.0);
+    for (itemPtr = canvasPtr->firstItemPtr; itemPtr != NULL; itemPtr = itemPtr->nextPtr) {
+        if (ItemHidden(canvasPtr, itemPtr, 1)) {
+            continue;
+        }
+        if ((itemPtr->x1 >= x2) || (itemPtr->x2 <= x1) || (itemPtr->y1 >= y2) ||
+            (itemPtr->y2 <= y1)) {
+            continue;
+        }
+        if ((*itemPtr->typePtr->areaProc)((Tk_Canvas)canvasPtr, itemPtr, rect) >= enclosed) {
+            DoItem(interp, itemPtr, uid);
+        }
     }
     return TCL_OK;
 }
@@ -4538,21 +4369,19 @@ FindArea(Tcl_Interp * interp, TkCanvas * canvasPtr, Tcl_Obj *CONST * args, Tk_Ui
  */
 
 #ifdef USE_OLD_TAG_SEARCH
-static void
-RelinkItems(canvasPtr, tag, prevPtr)
-#else /* USE_OLD_TAG_SEARCH */
-static int
-RelinkItems(canvasPtr, tag, prevPtr, searchPtrPtr)
-#endif /* USE_OLD_TAG_SEARCH */
-    TkCanvas *canvasPtr;        /* Canvas to be modified. */
-    Tcl_Obj *tag;               /* Tag identifying items to be moved
+static void RelinkItems(canvasPtr, tag, prevPtr)
+#else                    /* USE_OLD_TAG_SEARCH */
+static int RelinkItems(canvasPtr, tag, prevPtr, searchPtrPtr)
+#endif                   /* USE_OLD_TAG_SEARCH */
+    TkCanvas *canvasPtr; /* Canvas to be modified. */
+Tcl_Obj *tag;            /* Tag identifying items to be moved
 				 * in the redisplay list. */
-    Tk_Item *prevPtr;           /* Reposition the items so that they
+Tk_Item *prevPtr;        /* Reposition the items so that they
 				 * go just after this item (NULL means
 				 * put at beginning of list). */
 #ifndef USE_OLD_TAG_SEARCH
-    TagSearch **searchPtrPtr;   /* From CanvasWidgetCmd local vars */
-#endif /* not USE_OLD_TAG_SEARCH */
+TagSearch **searchPtrPtr; /* From CanvasWidgetCmd local vars */
+#endif                    /* not USE_OLD_TAG_SEARCH */
 {
     Tk_Item *itemPtr;
 #ifdef USE_OLD_TAG_SEARCH
@@ -4568,47 +4397,47 @@ RelinkItems(canvasPtr, tag, prevPtr, searchPtrPtr)
 
     firstMovePtr = lastMovePtr = NULL;
 #ifdef USE_OLD_TAG_SEARCH
-    for (itemPtr = StartTagSearch(canvasPtr, tag, &search);
-	    itemPtr != NULL; itemPtr = NextItem(&search)) {
-#else /* USE_OLD_TAG_SEARCH */
+    for (itemPtr = StartTagSearch(canvasPtr, tag, &search); itemPtr != NULL;
+         itemPtr = NextItem(&search)) {
+#else  /* USE_OLD_TAG_SEARCH */
     if (TagSearchScan(canvasPtr, tag, searchPtrPtr) != TCL_OK) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
-    for (itemPtr = TagSearchFirst(*searchPtrPtr);
-	    itemPtr != NULL; itemPtr = TagSearchNext(*searchPtrPtr)) {
+    for (itemPtr = TagSearchFirst(*searchPtrPtr); itemPtr != NULL;
+         itemPtr = TagSearchNext(*searchPtrPtr)) {
 #endif /* USE_OLD_TAG_SEARCH */
-	if (itemPtr == prevPtr) {
-	    /*
+        if (itemPtr == prevPtr) {
+            /*
 	     * Item after which insertion is to occur is being
 	     * moved!  Switch to insert after its predecessor.
 	     */
 
-	    prevPtr = prevPtr->prevPtr;
-	}
-	if (itemPtr->prevPtr == NULL) {
-	    if (itemPtr->nextPtr != NULL) {
-		itemPtr->nextPtr->prevPtr = NULL;
-	    }
-	    canvasPtr->firstItemPtr = itemPtr->nextPtr;
-	} else {
-	    if (itemPtr->nextPtr != NULL) {
-		itemPtr->nextPtr->prevPtr = itemPtr->prevPtr;
-	    }
-	    itemPtr->prevPtr->nextPtr = itemPtr->nextPtr;
-	}
-	if (canvasPtr->lastItemPtr == itemPtr) {
-	    canvasPtr->lastItemPtr = itemPtr->prevPtr;
-	}
-	if (firstMovePtr == NULL) {
-	    itemPtr->prevPtr = NULL;
-	    firstMovePtr = itemPtr;
-	} else {
-	    itemPtr->prevPtr = lastMovePtr;
-	    lastMovePtr->nextPtr = itemPtr;
-	}
-	lastMovePtr = itemPtr;
-	EventuallyRedrawItem((Tk_Canvas) canvasPtr, itemPtr);
-	canvasPtr->flags |= REPICK_NEEDED;
+            prevPtr = prevPtr->prevPtr;
+        }
+        if (itemPtr->prevPtr == NULL) {
+            if (itemPtr->nextPtr != NULL) {
+                itemPtr->nextPtr->prevPtr = NULL;
+            }
+            canvasPtr->firstItemPtr = itemPtr->nextPtr;
+        } else {
+            if (itemPtr->nextPtr != NULL) {
+                itemPtr->nextPtr->prevPtr = itemPtr->prevPtr;
+            }
+            itemPtr->prevPtr->nextPtr = itemPtr->nextPtr;
+        }
+        if (canvasPtr->lastItemPtr == itemPtr) {
+            canvasPtr->lastItemPtr = itemPtr->prevPtr;
+        }
+        if (firstMovePtr == NULL) {
+            itemPtr->prevPtr = NULL;
+            firstMovePtr = itemPtr;
+        } else {
+            itemPtr->prevPtr = lastMovePtr;
+            lastMovePtr->nextPtr = itemPtr;
+        }
+        lastMovePtr = itemPtr;
+        EventuallyRedrawItem((Tk_Canvas)canvasPtr, itemPtr);
+        canvasPtr->flags |= REPICK_NEEDED;
     }
 
     /*
@@ -4618,29 +4447,29 @@ RelinkItems(canvasPtr, tag, prevPtr, searchPtrPtr)
 
     if (firstMovePtr == NULL) {
 #ifdef USE_OLD_TAG_SEARCH
-	return;
-#else /* USE_OLD_TAG_SEARCH */
-	return TCL_OK;
+        return;
+#else  /* USE_OLD_TAG_SEARCH */
+        return TCL_OK;
 #endif /* USE_OLD_TAG_SEARCH */
     }
     if (prevPtr == NULL) {
-	if (canvasPtr->firstItemPtr != NULL) {
-	    canvasPtr->firstItemPtr->prevPtr = lastMovePtr;
-	}
-	lastMovePtr->nextPtr = canvasPtr->firstItemPtr;
-	canvasPtr->firstItemPtr = firstMovePtr;
+        if (canvasPtr->firstItemPtr != NULL) {
+            canvasPtr->firstItemPtr->prevPtr = lastMovePtr;
+        }
+        lastMovePtr->nextPtr = canvasPtr->firstItemPtr;
+        canvasPtr->firstItemPtr = firstMovePtr;
     } else {
-	if (prevPtr->nextPtr != NULL) {
-	    prevPtr->nextPtr->prevPtr = lastMovePtr;
-	}
-	lastMovePtr->nextPtr = prevPtr->nextPtr;
-	if (firstMovePtr != NULL) {
-	    firstMovePtr->prevPtr = prevPtr;
-	}
-	prevPtr->nextPtr = firstMovePtr;
+        if (prevPtr->nextPtr != NULL) {
+            prevPtr->nextPtr->prevPtr = lastMovePtr;
+        }
+        lastMovePtr->nextPtr = prevPtr->nextPtr;
+        if (firstMovePtr != NULL) {
+            firstMovePtr->prevPtr = prevPtr;
+        }
+        prevPtr->nextPtr = firstMovePtr;
     }
     if (canvasPtr->lastItemPtr == prevPtr) {
-	canvasPtr->lastItemPtr = lastMovePtr;
+        canvasPtr->lastItemPtr = lastMovePtr;
     }
 #ifndef USE_OLD_TAG_SEARCH
     return TCL_OK;
@@ -4665,12 +4494,11 @@ RelinkItems(canvasPtr, tag, prevPtr, searchPtrPtr)
  *--------------------------------------------------------------
  */
 
-static void
-CanvasBindProc(ClientData clientData, XEvent * eventPtr)
+static void CanvasBindProc(ClientData clientData, XEvent *eventPtr)
 {
-    TkCanvas *canvasPtr = (TkCanvas *) clientData;
+    TkCanvas *canvasPtr = (TkCanvas *)clientData;
 
-    Tcl_Preserve((ClientData) canvasPtr);
+    Tcl_Preserve((ClientData)canvasPtr);
 
     /*
      * This code below keeps track of the current modifier state in
@@ -4679,30 +4507,30 @@ CanvasBindProc(ClientData clientData, XEvent * eventPtr)
      */
 
     if ((eventPtr->type == ButtonPress) || (eventPtr->type == ButtonRelease)) {
-	int mask;
+        int mask;
 
-	switch (eventPtr->xbutton.button) {
-	    case Button1:
-		mask = Button1Mask;
-		break;
-	    case Button2:
-		mask = Button2Mask;
-		break;
-	    case Button3:
-		mask = Button3Mask;
-		break;
-	    case Button4:
-		mask = Button4Mask;
-		break;
-	    case Button5:
-		mask = Button5Mask;
-		break;
-	    default:
-		mask = 0;
-		break;
-	}
+        switch (eventPtr->xbutton.button) {
+        case Button1:
+            mask = Button1Mask;
+            break;
+        case Button2:
+            mask = Button2Mask;
+            break;
+        case Button3:
+            mask = Button3Mask;
+            break;
+        case Button4:
+            mask = Button4Mask;
+            break;
+        case Button5:
+            mask = Button5Mask;
+            break;
+        default:
+            mask = 0;
+            break;
+        }
 
-	/*
+        /*
 	 * For button press events, repick the current item using the
 	 * button state before the event, then process the event.  For
 	 * button release events, first process the event, then repick
@@ -4711,44 +4539,43 @@ CanvasBindProc(ClientData clientData, XEvent * eventPtr)
 	 * current item).
 	 */
 
-	if (eventPtr->type == ButtonPress) {
-	    /*
+        if (eventPtr->type == ButtonPress) {
+            /*
 	     * On a button press, first repick the current item using
 	     * the button state before the event, the process the event.
 	     */
 
-	    canvasPtr->state = eventPtr->xbutton.state;
-	    PickCurrentItem(canvasPtr, eventPtr);
-	    canvasPtr->state ^= mask;
-	    CanvasDoEvent(canvasPtr, eventPtr);
-	} else {
-	    /*
+            canvasPtr->state = eventPtr->xbutton.state;
+            PickCurrentItem(canvasPtr, eventPtr);
+            canvasPtr->state ^= mask;
+            CanvasDoEvent(canvasPtr, eventPtr);
+        } else {
+            /*
 	     * Button release: first process the event, with the button
 	     * still considered to be down.  Then repick the current
 	     * item under the assumption that the button is no longer down.
 	     */
 
-	    canvasPtr->state = eventPtr->xbutton.state;
-	    CanvasDoEvent(canvasPtr, eventPtr);
-	    eventPtr->xbutton.state ^= mask;
-	    canvasPtr->state = eventPtr->xbutton.state;
-	    PickCurrentItem(canvasPtr, eventPtr);
-	    eventPtr->xbutton.state ^= mask;
-	}
-	goto done;
-    } else if ((eventPtr->type == EnterNotify)
-	    || (eventPtr->type == LeaveNotify)) {
-	canvasPtr->state = eventPtr->xcrossing.state;
-	PickCurrentItem(canvasPtr, eventPtr);
-	goto done;
+            canvasPtr->state = eventPtr->xbutton.state;
+            CanvasDoEvent(canvasPtr, eventPtr);
+            eventPtr->xbutton.state ^= mask;
+            canvasPtr->state = eventPtr->xbutton.state;
+            PickCurrentItem(canvasPtr, eventPtr);
+            eventPtr->xbutton.state ^= mask;
+        }
+        goto done;
+    } else if ((eventPtr->type == EnterNotify) || (eventPtr->type == LeaveNotify)) {
+        canvasPtr->state = eventPtr->xcrossing.state;
+        PickCurrentItem(canvasPtr, eventPtr);
+        goto done;
     } else if (eventPtr->type == MotionNotify) {
-	canvasPtr->state = eventPtr->xmotion.state;
-	PickCurrentItem(canvasPtr, eventPtr);
+        canvasPtr->state = eventPtr->xmotion.state;
+        PickCurrentItem(canvasPtr, eventPtr);
     }
     CanvasDoEvent(canvasPtr, eventPtr);
 
-    done:
-    Tcl_Release((ClientData) canvasPtr);
+done:
+    Tcl_Release((ClientData)canvasPtr);
 }
 
 /*
@@ -4776,8 +4603,7 @@ CanvasBindProc(ClientData clientData, XEvent * eventPtr)
  *--------------------------------------------------------------
  */
 
-static void
-PickCurrentItem(TkCanvas * canvasPtr, XEvent * eventPtr)
+static void PickCurrentItem(TkCanvas *canvasPtr, XEvent *eventPtr)
 {
     double coords[2];
     int buttonDown;
@@ -4790,10 +4616,10 @@ PickCurrentItem(TkCanvas * canvasPtr, XEvent * eventPtr)
      * to what the X server does for windows.
      */
 
-    buttonDown = canvasPtr->state
-	    & (Button1Mask|Button2Mask|Button3Mask|Button4Mask|Button5Mask);
+    buttonDown =
+        canvasPtr->state & (Button1Mask | Button2Mask | Button3Mask | Button4Mask | Button5Mask);
     if (!buttonDown) {
-	canvasPtr->flags &= ~LEFT_GRABBED_ITEM;
+        canvasPtr->flags &= ~LEFT_GRABBED_ITEM;
     }
 
     /*
@@ -4809,30 +4635,27 @@ PickCurrentItem(TkCanvas * canvasPtr, XEvent * eventPtr)
      */
 
     if (eventPtr != &canvasPtr->pickEvent) {
-	if ((eventPtr->type == MotionNotify)
-		|| (eventPtr->type == ButtonRelease)) {
-	    canvasPtr->pickEvent.xcrossing.type = EnterNotify;
-	    canvasPtr->pickEvent.xcrossing.serial = eventPtr->xmotion.serial;
-	    canvasPtr->pickEvent.xcrossing.send_event
-		    = eventPtr->xmotion.send_event;
-	    canvasPtr->pickEvent.xcrossing.display = eventPtr->xmotion.display;
-	    canvasPtr->pickEvent.xcrossing.window = eventPtr->xmotion.window;
-	    canvasPtr->pickEvent.xcrossing.root = eventPtr->xmotion.root;
-	    canvasPtr->pickEvent.xcrossing.subwindow = None;
-	    canvasPtr->pickEvent.xcrossing.time = eventPtr->xmotion.time;
-	    canvasPtr->pickEvent.xcrossing.x = eventPtr->xmotion.x;
-	    canvasPtr->pickEvent.xcrossing.y = eventPtr->xmotion.y;
-	    canvasPtr->pickEvent.xcrossing.x_root = eventPtr->xmotion.x_root;
-	    canvasPtr->pickEvent.xcrossing.y_root = eventPtr->xmotion.y_root;
-	    canvasPtr->pickEvent.xcrossing.mode = NotifyNormal;
-	    canvasPtr->pickEvent.xcrossing.detail = NotifyNonlinear;
-	    canvasPtr->pickEvent.xcrossing.same_screen
-		    = eventPtr->xmotion.same_screen;
-	    canvasPtr->pickEvent.xcrossing.focus = False;
-	    canvasPtr->pickEvent.xcrossing.state = eventPtr->xmotion.state;
-	} else  {
-	    canvasPtr->pickEvent = *eventPtr;
-	}
+        if ((eventPtr->type == MotionNotify) || (eventPtr->type == ButtonRelease)) {
+            canvasPtr->pickEvent.xcrossing.type = EnterNotify;
+            canvasPtr->pickEvent.xcrossing.serial = eventPtr->xmotion.serial;
+            canvasPtr->pickEvent.xcrossing.send_event = eventPtr->xmotion.send_event;
+            canvasPtr->pickEvent.xcrossing.display = eventPtr->xmotion.display;
+            canvasPtr->pickEvent.xcrossing.window = eventPtr->xmotion.window;
+            canvasPtr->pickEvent.xcrossing.root = eventPtr->xmotion.root;
+            canvasPtr->pickEvent.xcrossing.subwindow = None;
+            canvasPtr->pickEvent.xcrossing.time = eventPtr->xmotion.time;
+            canvasPtr->pickEvent.xcrossing.x = eventPtr->xmotion.x;
+            canvasPtr->pickEvent.xcrossing.y = eventPtr->xmotion.y;
+            canvasPtr->pickEvent.xcrossing.x_root = eventPtr->xmotion.x_root;
+            canvasPtr->pickEvent.xcrossing.y_root = eventPtr->xmotion.y_root;
+            canvasPtr->pickEvent.xcrossing.mode = NotifyNormal;
+            canvasPtr->pickEvent.xcrossing.detail = NotifyNonlinear;
+            canvasPtr->pickEvent.xcrossing.same_screen = eventPtr->xmotion.same_screen;
+            canvasPtr->pickEvent.xcrossing.focus = False;
+            canvasPtr->pickEvent.xcrossing.state = eventPtr->xmotion.state;
+        } else {
+            canvasPtr->pickEvent = *eventPtr;
+        }
     }
 
     /*
@@ -4843,7 +4666,7 @@ PickCurrentItem(TkCanvas * canvasPtr, XEvent * eventPtr)
      */
 
     if (canvasPtr->flags & REPICK_IN_PROGRESS) {
-	return;
+        return;
     }
 
     /*
@@ -4854,18 +4677,18 @@ PickCurrentItem(TkCanvas * canvasPtr, XEvent * eventPtr)
     coords[0] = canvasPtr->pickEvent.xcrossing.x + canvasPtr->xOrigin;
     coords[1] = canvasPtr->pickEvent.xcrossing.y + canvasPtr->yOrigin;
     if (canvasPtr->pickEvent.type != LeaveNotify) {
-	canvasPtr->newCurrentPtr = CanvasFindClosest(canvasPtr, coords);
+        canvasPtr->newCurrentPtr = CanvasFindClosest(canvasPtr, coords);
     } else {
-	canvasPtr->newCurrentPtr = NULL;
+        canvasPtr->newCurrentPtr = NULL;
     }
 
-    if ((canvasPtr->newCurrentPtr == canvasPtr->currentItemPtr)
-	    && !(canvasPtr->flags & LEFT_GRABBED_ITEM)) {
-	/*
+    if ((canvasPtr->newCurrentPtr == canvasPtr->currentItemPtr) &&
+        !(canvasPtr->flags & LEFT_GRABBED_ITEM)) {
+        /*
 	 * Nothing to do:  the current item hasn't changed.
 	 */
 
-	return;
+        return;
     }
 
     /*
@@ -4875,55 +4698,54 @@ PickCurrentItem(TkCanvas * canvasPtr, XEvent * eventPtr)
      * item.
      */
 
-    if ((canvasPtr->newCurrentPtr != canvasPtr->currentItemPtr)
-	    && (canvasPtr->currentItemPtr != NULL)
-	    && !(canvasPtr->flags & LEFT_GRABBED_ITEM)) {
-	XEvent event;
-	Tk_Item *itemPtr = canvasPtr->currentItemPtr;
-	int i;
+    if ((canvasPtr->newCurrentPtr != canvasPtr->currentItemPtr) &&
+        (canvasPtr->currentItemPtr != NULL) && !(canvasPtr->flags & LEFT_GRABBED_ITEM)) {
+        XEvent event;
+        Tk_Item *itemPtr = canvasPtr->currentItemPtr;
+        int i;
 
-	event = canvasPtr->pickEvent;
-	event.type = LeaveNotify;
+        event = canvasPtr->pickEvent;
+        event.type = LeaveNotify;
 
-	/*
+        /*
 	 * If the event's detail happens to be NotifyInferior the
 	 * binding mechanism will discard the event.  To be consistent,
 	 * always use NotifyAncestor.
 	 */
 
-	event.xcrossing.detail = NotifyAncestor;
-	canvasPtr->flags |= REPICK_IN_PROGRESS;
-	CanvasDoEvent(canvasPtr, &event);
-	canvasPtr->flags &= ~REPICK_IN_PROGRESS;
+        event.xcrossing.detail = NotifyAncestor;
+        canvasPtr->flags |= REPICK_IN_PROGRESS;
+        CanvasDoEvent(canvasPtr, &event);
+        canvasPtr->flags &= ~REPICK_IN_PROGRESS;
 
-	/*
+        /*
 	 * The check below is needed because there could be an event
 	 * handler for <LeaveNotify> that deletes the current item.
 	 */
 
-	if ((itemPtr == canvasPtr->currentItemPtr) && !buttonDown) {
-	    for (i = itemPtr->numTags-1; i >= 0; i--) {
+        if ((itemPtr == canvasPtr->currentItemPtr) && !buttonDown) {
+            for (i = itemPtr->numTags - 1; i >= 0; i--) {
 #ifdef USE_OLD_TAG_SEARCH
-		if (itemPtr->tagPtr[i] == Tk_GetUid("current")) {
-#else /* USE_OLD_TAG_SEARCH */
-		if (itemPtr->tagPtr[i] == currentUid) {
+                if (itemPtr->tagPtr[i] == Tk_GetUid("current")) {
+#else  /* USE_OLD_TAG_SEARCH */
+                if (itemPtr->tagPtr[i] == currentUid) {
 #endif /* USE_OLD_TAG_SEARCH */
-		    itemPtr->tagPtr[i] = itemPtr->tagPtr[itemPtr->numTags-1];
-		    itemPtr->numTags--;
-		    break;
-		}
-	    }
-	}
+                    itemPtr->tagPtr[i] = itemPtr->tagPtr[itemPtr->numTags - 1];
+                    itemPtr->numTags--;
+                    break;
+                }
+            }
+        }
 
-	/*
+        /*
 	 * Note:  during CanvasDoEvent above, it's possible that
 	 * canvasPtr->newCurrentPtr got reset to NULL because the
 	 * item was deleted.
 	 */
     }
     if ((canvasPtr->newCurrentPtr != canvasPtr->currentItemPtr) && buttonDown) {
-	canvasPtr->flags |= LEFT_GRABBED_ITEM;
-	return;
+        canvasPtr->flags |= LEFT_GRABBED_ITEM;
+        return;
     }
 
     /*
@@ -4936,33 +4758,30 @@ PickCurrentItem(TkCanvas * canvasPtr, XEvent * eventPtr)
     canvasPtr->flags &= ~LEFT_GRABBED_ITEM;
     canvasPtr->currentItemPtr = canvasPtr->newCurrentPtr;
     if (prevItemPtr != NULL && prevItemPtr != canvasPtr->currentItemPtr &&
-	    (prevItemPtr->redraw_flags & TK_ITEM_STATE_DEPENDANT)) {
-	EventuallyRedrawItem((Tk_Canvas) canvasPtr, prevItemPtr);
-	(*prevItemPtr->typePtr->configProc)(canvasPtr->interp,
-		(Tk_Canvas) canvasPtr, prevItemPtr, 0, NULL,
-		TK_CONFIG_ARGV_ONLY);
+        (prevItemPtr->redraw_flags & TK_ITEM_STATE_DEPENDANT)) {
+        EventuallyRedrawItem((Tk_Canvas)canvasPtr, prevItemPtr);
+        (*prevItemPtr->typePtr->configProc)(canvasPtr->interp, (Tk_Canvas)canvasPtr, prevItemPtr, 0,
+                                            NULL, TK_CONFIG_ARGV_ONLY);
     }
     if (canvasPtr->currentItemPtr != NULL) {
-	XEvent event;
+        XEvent event;
 
 #ifdef USE_OLD_TAG_SEARCH
-	DoItem((Tcl_Interp *) NULL, canvasPtr->currentItemPtr,
-		Tk_GetUid("current"));
-#else /* USE_OLD_TAG_SEARCH */
-	DoItem((Tcl_Interp *) NULL, canvasPtr->currentItemPtr, currentUid);
+        DoItem((Tcl_Interp *)NULL, canvasPtr->currentItemPtr, Tk_GetUid("current"));
+#else  /* USE_OLD_TAG_SEARCH */
+        DoItem((Tcl_Interp *)NULL, canvasPtr->currentItemPtr, currentUid);
 #endif /* USE_OLD_TAG_SEA */
-	if ((canvasPtr->currentItemPtr->redraw_flags & TK_ITEM_STATE_DEPENDANT &&
-		prevItemPtr != canvasPtr->currentItemPtr)) {
-	    (*canvasPtr->currentItemPtr->typePtr->configProc)(canvasPtr->interp,
-		    (Tk_Canvas) canvasPtr, canvasPtr->currentItemPtr, 0, NULL,
-		    TK_CONFIG_ARGV_ONLY);
-	    EventuallyRedrawItem((Tk_Canvas) canvasPtr,
-		    canvasPtr->currentItemPtr);
-	}
-	event = canvasPtr->pickEvent;
-	event.type = EnterNotify;
-	event.xcrossing.detail = NotifyAncestor;
-	CanvasDoEvent(canvasPtr, &event);
+        if ((canvasPtr->currentItemPtr->redraw_flags & TK_ITEM_STATE_DEPENDANT &&
+             prevItemPtr != canvasPtr->currentItemPtr)) {
+            (*canvasPtr->currentItemPtr->typePtr->configProc)(
+                canvasPtr->interp, (Tk_Canvas)canvasPtr, canvasPtr->currentItemPtr, 0, NULL,
+                TK_CONFIG_ARGV_ONLY);
+            EventuallyRedrawItem((Tk_Canvas)canvasPtr, canvasPtr->currentItemPtr);
+        }
+        event = canvasPtr->pickEvent;
+        event.type = EnterNotify;
+        event.xcrossing.detail = NotifyAncestor;
+        CanvasDoEvent(canvasPtr, &event);
     }
 }
 
@@ -4985,32 +4804,29 @@ PickCurrentItem(TkCanvas * canvasPtr, XEvent * eventPtr)
  *----------------------------------------------------------------------
  */
 
-static Tk_Item *
-CanvasFindClosest(TkCanvas * canvasPtr, double coords[2])
+static Tk_Item *CanvasFindClosest(TkCanvas *canvasPtr, double coords[2])
 {
     Tk_Item *itemPtr;
     Tk_Item *bestPtr;
     int x1, y1, x2, y2;
 
-    x1 = (int) (coords[0] - canvasPtr->closeEnough);
-    y1 = (int) (coords[1] - canvasPtr->closeEnough);
-    x2 = (int) (coords[0] + canvasPtr->closeEnough);
-    y2 = (int) (coords[1] + canvasPtr->closeEnough);
+    x1 = (int)(coords[0] - canvasPtr->closeEnough);
+    y1 = (int)(coords[1] - canvasPtr->closeEnough);
+    x2 = (int)(coords[0] + canvasPtr->closeEnough);
+    y2 = (int)(coords[1] + canvasPtr->closeEnough);
 
     bestPtr = NULL;
-    for (itemPtr = canvasPtr->firstItemPtr; itemPtr != NULL;
-	    itemPtr = itemPtr->nextPtr) {
-	if (ItemHidden(canvasPtr, itemPtr, 1)) {
-	    continue;
-	}
-	if ((itemPtr->x1 > x2) || (itemPtr->x2 < x1)
-		|| (itemPtr->y1 > y2) || (itemPtr->y2 < y1)) {
-	    continue;
-	}
-	if ((*itemPtr->typePtr->pointProc)((Tk_Canvas) canvasPtr,
-		itemPtr, coords) <= canvasPtr->closeEnough) {
-	    bestPtr = itemPtr;
-	}
+    for (itemPtr = canvasPtr->firstItemPtr; itemPtr != NULL; itemPtr = itemPtr->nextPtr) {
+        if (ItemHidden(canvasPtr, itemPtr, 1)) {
+            continue;
+        }
+        if ((itemPtr->x1 > x2) || (itemPtr->x2 < x1) || (itemPtr->y1 > y2) || (itemPtr->y2 < y1)) {
+            continue;
+        }
+        if ((*itemPtr->typePtr->pointProc)((Tk_Canvas)canvasPtr, itemPtr, coords) <=
+            canvasPtr->closeEnough) {
+            bestPtr = itemPtr;
+        }
     }
     return bestPtr;
 }
@@ -5035,8 +4851,7 @@ CanvasFindClosest(TkCanvas * canvasPtr, double coords[2])
  *--------------------------------------------------------------
  */
 
-static void
-CanvasDoEvent(TkCanvas * canvasPtr, XEvent * eventPtr)
+static void CanvasDoEvent(TkCanvas *canvasPtr, XEvent *eventPtr)
 {
 #define NUM_STATIC 3
     ClientData staticObjects[NUM_STATIC];
@@ -5049,15 +4864,15 @@ CanvasDoEvent(TkCanvas * canvasPtr, XEvent * eventPtr)
 #endif /* not USE_OLD_TAG_SEARCH */
 
     if (canvasPtr->bindingTable == NULL) {
-	return;
+        return;
     }
 
     itemPtr = canvasPtr->currentItemPtr;
     if ((eventPtr->type == KeyPress) || (eventPtr->type == KeyRelease)) {
-	itemPtr = canvasPtr->textInfo.focusItemPtr;
+        itemPtr = canvasPtr->textInfo.focusItemPtr;
     }
     if (itemPtr == NULL) {
-	return;
+        return;
     }
 
 #ifdef USE_OLD_TAG_SEARCH
@@ -5070,7 +4885,7 @@ CanvasDoEvent(TkCanvas * canvasPtr, XEvent * eventPtr)
      */
 
     numObjects = itemPtr->numTags + 2;
-#else /* USE_OLD_TAG_SEARCH */
+#else  /* USE_OLD_TAG_SEARCH */
     /*
      * Set up an array with all the relevant objects for processing
      * this event.  The relevant objects are:
@@ -5089,42 +4904,41 @@ CanvasDoEvent(TkCanvas * canvasPtr, XEvent * eventPtr)
     numExprs = 0;
     expr = canvasPtr->bindTagExprs;
     while (expr) {
-	expr->index = 0;
-	expr->match = TagSearchEvalExpr(expr, itemPtr);
-	if (expr->match) {
-	    numExprs++;
-	}
-	expr = expr->next;
+        expr->index = 0;
+        expr->match = TagSearchEvalExpr(expr, itemPtr);
+        if (expr->match) {
+            numExprs++;
+        }
+        expr = expr->next;
     }
 
     numObjects = itemPtr->numTags + numExprs + 2;
 #endif /* not USE_OLD_TAG_SEARCH */
     if (numObjects <= NUM_STATIC) {
-	objectPtr = staticObjects;
+        objectPtr = staticObjects;
     } else {
-	objectPtr = (ClientData *) ckalloc((unsigned)
-		(numObjects * sizeof(ClientData)));
+        objectPtr = (ClientData *)ckalloc((unsigned)(numObjects * sizeof(ClientData)));
     }
 #ifdef USE_OLD_TAG_SEARCH
-    objectPtr[0] = (ClientData) Tk_GetUid("all");
-#else /* USE_OLD_TAG_SEARCH */
-    objectPtr[0] = (ClientData) allUid;
+    objectPtr[0] = (ClientData)Tk_GetUid("all");
+#else  /* USE_OLD_TAG_SEARCH */
+    objectPtr[0] = (ClientData)allUid;
 #endif /* USE_OLD_TAG_SEARCH */
-    for (i = itemPtr->numTags-1; i >= 0; i--) {
-	objectPtr[i+1] = (ClientData) itemPtr->tagPtr[i];
+    for (i = itemPtr->numTags - 1; i >= 0; i--) {
+        objectPtr[i + 1] = (ClientData)itemPtr->tagPtr[i];
     }
-    objectPtr[itemPtr->numTags+1] = (ClientData) itemPtr;
+    objectPtr[itemPtr->numTags + 1] = (ClientData)itemPtr;
 #ifndef USE_OLD_TAG_SEARCH
     /*
      * copy uids of matching expressions into object array
      */
-    i = itemPtr->numTags+2;
+    i = itemPtr->numTags + 2;
     expr = canvasPtr->bindTagExprs;
     while (expr) {
-	if (expr->match) {
-	    objectPtr[i++] = (int *) expr->uid;
-	}
-	expr = expr->next;
+        if (expr->match) {
+            objectPtr[i++] = (int *)expr->uid;
+        }
+        expr = expr->next;
     }
 #endif /* not USE_OLD_TAG_SEARCH */
 
@@ -5134,11 +4948,10 @@ CanvasDoEvent(TkCanvas * canvasPtr, XEvent * eventPtr)
      */
 
     if (canvasPtr->tkwin != NULL) {
-	Tk_BindEvent(canvasPtr->bindingTable, eventPtr, canvasPtr->tkwin,
-		numObjects, objectPtr);
+        Tk_BindEvent(canvasPtr->bindingTable, eventPtr, canvasPtr->tkwin, numObjects, objectPtr);
     }
     if (objectPtr != staticObjects) {
-	ckfree((char *) objectPtr);
+        ckfree((char *)objectPtr);
     }
 }
 
@@ -5160,28 +4973,24 @@ CanvasDoEvent(TkCanvas * canvasPtr, XEvent * eventPtr)
  *----------------------------------------------------------------------
  */
 
-static void
-CanvasBlinkProc(ClientData clientData)
+static void CanvasBlinkProc(ClientData clientData)
 {
-    TkCanvas *canvasPtr = (TkCanvas *) clientData;
+    TkCanvas *canvasPtr = (TkCanvas *)clientData;
 
     if (!canvasPtr->textInfo.gotFocus || (canvasPtr->insertOffTime == 0)) {
-	return;
+        return;
     }
     if (canvasPtr->textInfo.cursorOn) {
-	canvasPtr->textInfo.cursorOn = 0;
-	canvasPtr->insertBlinkHandler = Tcl_CreateTimerHandler(
-		canvasPtr->insertOffTime, CanvasBlinkProc,
-		(ClientData) canvasPtr);
+        canvasPtr->textInfo.cursorOn = 0;
+        canvasPtr->insertBlinkHandler = Tcl_CreateTimerHandler(
+            canvasPtr->insertOffTime, CanvasBlinkProc, (ClientData)canvasPtr);
     } else {
-	canvasPtr->textInfo.cursorOn = 1;
-	canvasPtr->insertBlinkHandler = Tcl_CreateTimerHandler(
-		canvasPtr->insertOnTime, CanvasBlinkProc,
-		(ClientData) canvasPtr);
+        canvasPtr->textInfo.cursorOn = 1;
+        canvasPtr->insertBlinkHandler =
+            Tcl_CreateTimerHandler(canvasPtr->insertOnTime, CanvasBlinkProc, (ClientData)canvasPtr);
     }
     if (canvasPtr->textInfo.focusItemPtr != NULL) {
-	EventuallyRedrawItem((Tk_Canvas) canvasPtr,
-		canvasPtr->textInfo.focusItemPtr);
+        EventuallyRedrawItem((Tk_Canvas)canvasPtr, canvasPtr->textInfo.focusItemPtr);
     }
 }
 
@@ -5203,33 +5012,30 @@ CanvasBlinkProc(ClientData clientData)
  *----------------------------------------------------------------------
  */
 
-static void
-CanvasFocusProc(TkCanvas * canvasPtr, int gotFocus)
+static void CanvasFocusProc(TkCanvas *canvasPtr, int gotFocus)
 {
     Tcl_DeleteTimerHandler(canvasPtr->insertBlinkHandler);
     if (gotFocus) {
-	canvasPtr->textInfo.gotFocus = 1;
-	canvasPtr->textInfo.cursorOn = 1;
-	if (canvasPtr->insertOffTime != 0) {
-	    canvasPtr->insertBlinkHandler = Tcl_CreateTimerHandler(
-		    canvasPtr->insertOffTime, CanvasBlinkProc,
-		    (ClientData) canvasPtr);
-	}
+        canvasPtr->textInfo.gotFocus = 1;
+        canvasPtr->textInfo.cursorOn = 1;
+        if (canvasPtr->insertOffTime != 0) {
+            canvasPtr->insertBlinkHandler = Tcl_CreateTimerHandler(
+                canvasPtr->insertOffTime, CanvasBlinkProc, (ClientData)canvasPtr);
+        }
     } else {
-	canvasPtr->textInfo.gotFocus = 0;
-	canvasPtr->textInfo.cursorOn = 0;
-	canvasPtr->insertBlinkHandler = (Tcl_TimerToken) NULL;
+        canvasPtr->textInfo.gotFocus = 0;
+        canvasPtr->textInfo.cursorOn = 0;
+        canvasPtr->insertBlinkHandler = (Tcl_TimerToken)NULL;
     }
     if (canvasPtr->textInfo.focusItemPtr != NULL) {
-	EventuallyRedrawItem((Tk_Canvas) canvasPtr,
-		canvasPtr->textInfo.focusItemPtr);
+        EventuallyRedrawItem((Tk_Canvas)canvasPtr, canvasPtr->textInfo.focusItemPtr);
     }
     if (canvasPtr->highlightWidth > 0) {
-	canvasPtr->flags |= REDRAW_BORDERS;
-	if (!(canvasPtr->flags & REDRAW_PENDING)) {
-	    Tcl_DoWhenIdle(DisplayCanvas, (ClientData) canvasPtr);
-	    canvasPtr->flags |= REDRAW_PENDING;
-	}
+        canvasPtr->flags |= REDRAW_BORDERS;
+        if (!(canvasPtr->flags & REDRAW_PENDING)) {
+            Tcl_DoWhenIdle(DisplayCanvas, (ClientData)canvasPtr);
+            canvasPtr->flags |= REDRAW_PENDING;
+        }
     }
 }
 
@@ -5250,8 +5056,7 @@ CanvasFocusProc(TkCanvas * canvasPtr, int gotFocus)
  *----------------------------------------------------------------------
  */
 
-static void
-CanvasSelectTo(TkCanvas * canvasPtr, Tk_Item * itemPtr, int index)
+static void CanvasSelectTo(TkCanvas *canvasPtr, Tk_Item *itemPtr, int index)
 {
     int oldFirst, oldLast;
     Tk_Item *oldSelPtr;
@@ -5265,29 +5070,26 @@ CanvasSelectTo(TkCanvas * canvasPtr, Tk_Item * itemPtr, int index)
      */
 
     if (canvasPtr->textInfo.selItemPtr == NULL) {
-	Tk_OwnSelection(canvasPtr->tkwin, XA_PRIMARY, CanvasLostSelection,
-		(ClientData) canvasPtr);
+        Tk_OwnSelection(canvasPtr->tkwin, XA_PRIMARY, CanvasLostSelection, (ClientData)canvasPtr);
     } else if (canvasPtr->textInfo.selItemPtr != itemPtr) {
-	EventuallyRedrawItem((Tk_Canvas) canvasPtr,
-		canvasPtr->textInfo.selItemPtr);
+        EventuallyRedrawItem((Tk_Canvas)canvasPtr, canvasPtr->textInfo.selItemPtr);
     }
     canvasPtr->textInfo.selItemPtr = itemPtr;
 
     if (canvasPtr->textInfo.anchorItemPtr != itemPtr) {
-	canvasPtr->textInfo.anchorItemPtr = itemPtr;
-	canvasPtr->textInfo.selectAnchor = index;
+        canvasPtr->textInfo.anchorItemPtr = itemPtr;
+        canvasPtr->textInfo.selectAnchor = index;
     }
     if (canvasPtr->textInfo.selectAnchor <= index) {
-	canvasPtr->textInfo.selectFirst = canvasPtr->textInfo.selectAnchor;
-	canvasPtr->textInfo.selectLast = index;
+        canvasPtr->textInfo.selectFirst = canvasPtr->textInfo.selectAnchor;
+        canvasPtr->textInfo.selectLast = index;
     } else {
-	canvasPtr->textInfo.selectFirst = index;
-	canvasPtr->textInfo.selectLast = canvasPtr->textInfo.selectAnchor - 1;
+        canvasPtr->textInfo.selectFirst = index;
+        canvasPtr->textInfo.selectLast = canvasPtr->textInfo.selectAnchor - 1;
     }
-    if ((canvasPtr->textInfo.selectFirst != oldFirst)
-	    || (canvasPtr->textInfo.selectLast != oldLast)
-	    || (itemPtr != oldSelPtr)) {
-	EventuallyRedrawItem((Tk_Canvas) canvasPtr, itemPtr);
+    if ((canvasPtr->textInfo.selectFirst != oldFirst) ||
+        (canvasPtr->textInfo.selectLast != oldLast) || (itemPtr != oldSelPtr)) {
+        EventuallyRedrawItem((Tk_Canvas)canvasPtr, itemPtr);
     }
 }
 
@@ -5312,20 +5114,18 @@ CanvasSelectTo(TkCanvas * canvasPtr, Tk_Item * itemPtr, int index)
  *--------------------------------------------------------------
  */
 
-static int
-CanvasFetchSelection(ClientData clientData, int offset, char * buffer, int maxBytes)
+static int CanvasFetchSelection(ClientData clientData, int offset, char *buffer, int maxBytes)
 {
-    TkCanvas *canvasPtr = (TkCanvas *) clientData;
+    TkCanvas *canvasPtr = (TkCanvas *)clientData;
 
     if (canvasPtr->textInfo.selItemPtr == NULL) {
-	return -1;
+        return -1;
     }
     if (canvasPtr->textInfo.selItemPtr->typePtr->selectionProc == NULL) {
-	return -1;
+        return -1;
     }
     return (*canvasPtr->textInfo.selItemPtr->typePtr->selectionProc)(
-	    (Tk_Canvas) canvasPtr, canvasPtr->textInfo.selItemPtr, offset,
-	    buffer, maxBytes);
+        (Tk_Canvas)canvasPtr, canvasPtr->textInfo.selItemPtr, offset, buffer, maxBytes);
 }
 
 /*
@@ -5346,14 +5146,12 @@ CanvasFetchSelection(ClientData clientData, int offset, char * buffer, int maxBy
  *----------------------------------------------------------------------
  */
 
-static void
-CanvasLostSelection(ClientData clientData)
+static void CanvasLostSelection(ClientData clientData)
 {
-    TkCanvas *canvasPtr = (TkCanvas *) clientData;
+    TkCanvas *canvasPtr = (TkCanvas *)clientData;
 
     if (canvasPtr->textInfo.selItemPtr != NULL) {
-	EventuallyRedrawItem((Tk_Canvas) canvasPtr,
-		canvasPtr->textInfo.selItemPtr);
+        EventuallyRedrawItem((Tk_Canvas)canvasPtr, canvasPtr->textInfo.selItemPtr);
     }
     canvasPtr->textInfo.selItemPtr = NULL;
 }
@@ -5377,16 +5175,15 @@ CanvasLostSelection(ClientData clientData)
  *--------------------------------------------------------------
  */
 
-static double
-GridAlign(double coord, double spacing)
+static double GridAlign(double coord, double spacing)
 {
     if (spacing <= 0.0) {
-	return coord;
+        return coord;
     }
     if (coord < 0) {
-	return -((int) ((-coord)/spacing + 0.5)) * spacing;
+        return -((int)((-coord) / spacing + 0.5)) * spacing;
     }
-    return ((int) (coord/spacing + 0.5)) * spacing;
+    return ((int)(coord / spacing + 0.5)) * spacing;
 }
 
 /*
@@ -5410,31 +5207,30 @@ GridAlign(double coord, double spacing)
  *----------------------------------------------------------------------
  */
 
-static Tcl_Obj *
-ScrollFractions(int screen1, int screen2, int object1, int object2)
+static Tcl_Obj *ScrollFractions(int screen1, int screen2, int object1, int object2)
 {
-    Tcl_Obj *result = Tcl_NewListObj(0,NULL);
+    Tcl_Obj *result = Tcl_NewListObj(0, NULL);
     double range, f1, f2;
 
     range = object2 - object1;
     if (range <= 0) {
-	f1 = 0;
-	f2 = 1.0;
+        f1 = 0;
+        f2 = 1.0;
     } else {
-	f1 = (screen1 - object1)/range;
-	if (f1 < 0) {
-	    f1 = 0.0;
-	}
-	f2 = (screen2 - object1)/range;
-	if (f2 > 1.0) {
-	    f2 = 1.0;
-	}
-	if (f2 < f1) {
-	    f2 = f1;
-	}
+        f1 = (screen1 - object1) / range;
+        if (f1 < 0) {
+            f1 = 0.0;
+        }
+        f2 = (screen2 - object1) / range;
+        if (f2 > 1.0) {
+            f2 = 1.0;
+        }
+        if (f2 < f1) {
+            f2 = f1;
+        }
     }
-    Tcl_ListObjAppendElement(NULL, result,Tcl_NewDoubleObj(f1));
-    Tcl_ListObjAppendElement(NULL, result,Tcl_NewDoubleObj(f2));
+    Tcl_ListObjAppendElement(NULL, result, Tcl_NewDoubleObj(f1));
+    Tcl_ListObjAppendElement(NULL, result, Tcl_NewDoubleObj(f2));
     return result;
 }
 
@@ -5459,13 +5255,11 @@ ScrollFractions(int screen1, int screen2, int object1, int object2)
  *--------------------------------------------------------------
  */
 
-static void
-CanvasUpdateScrollbars(TkCanvas * canvasPtr)
+static void CanvasUpdateScrollbars(TkCanvas *canvasPtr)
 {
     int result;
     Tcl_Interp *interp;
-    int xOrigin, yOrigin, inset, width, height, scrollX1, scrollX2,
-	scrollY1, scrollY2;
+    int xOrigin, yOrigin, inset, width, height, scrollX1, scrollX2, scrollY1, scrollY2;
     LangCallback *xScrollCmd, *yScrollCmd;
 
     /*
@@ -5474,14 +5268,14 @@ CanvasUpdateScrollbars(TkCanvas * canvasPtr)
      */
 
     interp = canvasPtr->interp;
-    Tcl_Preserve((ClientData) interp);
+    Tcl_Preserve((ClientData)interp);
     xScrollCmd = canvasPtr->xScrollCmd;
-    if (xScrollCmd !=  NULL) {
-	Tcl_Preserve((ClientData) xScrollCmd);
+    if (xScrollCmd != NULL) {
+        Tcl_Preserve((ClientData)xScrollCmd);
     }
     yScrollCmd = canvasPtr->yScrollCmd;
-    if (yScrollCmd !=  NULL) {
-	Tcl_Preserve((ClientData) yScrollCmd);
+    if (yScrollCmd != NULL) {
+        Tcl_Preserve((ClientData)yScrollCmd);
     }
     xOrigin = canvasPtr->xOrigin;
     yOrigin = canvasPtr->yOrigin;
@@ -5494,39 +5288,39 @@ CanvasUpdateScrollbars(TkCanvas * canvasPtr)
     scrollY2 = canvasPtr->scrollY2;
     canvasPtr->flags &= ~UPDATE_SCROLLBARS;
     if (canvasPtr->xScrollCmd != NULL) {
-	Tcl_Obj *fractions = ScrollFractions(xOrigin + inset,
-		xOrigin + width - inset, scrollX1, scrollX2);
+        Tcl_Obj *fractions =
+            ScrollFractions(xOrigin + inset, xOrigin + width - inset, scrollX1, scrollX2);
 #if 0
 	result = Tcl_VarEval(interp, xScrollCmd, " ",
 		Tcl_GetString(fractions), (char *) NULL);
 #else
-	result = LangDoCallback(interp, xScrollCmd, 0, 1, " %L", fractions);
+        result = LangDoCallback(interp, xScrollCmd, 0, 1, " %L", fractions);
 #endif
-	Tcl_DecrRefCount(fractions);
-	if (result != TCL_OK) {
-	    Tcl_BackgroundError(interp);
-	}
-	Tcl_ResetResult(interp);
-	Tcl_Release((ClientData) xScrollCmd);
+        Tcl_DecrRefCount(fractions);
+        if (result != TCL_OK) {
+            Tcl_BackgroundError(interp);
+        }
+        Tcl_ResetResult(interp);
+        Tcl_Release((ClientData)xScrollCmd);
     }
 
     if (yScrollCmd != NULL) {
-	Tcl_Obj *fractions = ScrollFractions(yOrigin + inset,
-		yOrigin + height - inset, scrollY1, scrollY2);
+        Tcl_Obj *fractions =
+            ScrollFractions(yOrigin + inset, yOrigin + height - inset, scrollY1, scrollY2);
 #if 0
 	result = Tcl_VarEval(interp, yScrollCmd, " ",
 		Tcl_GetString(fractions), (char *) NULL);
 #else
-	result = LangDoCallback(interp, yScrollCmd, 0, 1, " %L", fractions);
+        result = LangDoCallback(interp, yScrollCmd, 0, 1, " %L", fractions);
 #endif
-	Tcl_DecrRefCount(fractions);
-	if (result != TCL_OK) {
-	    Tcl_BackgroundError(interp);
-	}
-	Tcl_ResetResult(interp);
-	Tcl_Release((ClientData) yScrollCmd);
+        Tcl_DecrRefCount(fractions);
+        if (result != TCL_OK) {
+            Tcl_BackgroundError(interp);
+        }
+        Tcl_ResetResult(interp);
+        Tcl_Release((ClientData)yScrollCmd);
     }
-    Tcl_Release((ClientData) interp);
+    Tcl_Release((ClientData)interp);
 }
 
 /*
@@ -5549,8 +5343,7 @@ CanvasUpdateScrollbars(TkCanvas * canvasPtr)
  *--------------------------------------------------------------
  */
 
-static void
-CanvasSetOrigin(TkCanvas * canvasPtr, int xOrigin, int yOrigin)
+static void CanvasSetOrigin(TkCanvas *canvasPtr, int xOrigin, int yOrigin)
 {
     int left, right, top, bottom, delta;
 
@@ -5562,26 +5355,22 @@ CanvasSetOrigin(TkCanvas * canvasPtr, int xOrigin, int yOrigin)
      */
 
     if (canvasPtr->xScrollIncrement > 0) {
-	if (xOrigin >= 0) {
-	    xOrigin += canvasPtr->xScrollIncrement/2;
-	    xOrigin -= (xOrigin + canvasPtr->inset)
-		    % canvasPtr->xScrollIncrement;
-	} else {
-	    xOrigin = (-xOrigin) + canvasPtr->xScrollIncrement/2;
-	    xOrigin = -(xOrigin - (xOrigin - canvasPtr->inset)
-		    % canvasPtr->xScrollIncrement);
-	}
+        if (xOrigin >= 0) {
+            xOrigin += canvasPtr->xScrollIncrement / 2;
+            xOrigin -= (xOrigin + canvasPtr->inset) % canvasPtr->xScrollIncrement;
+        } else {
+            xOrigin = (-xOrigin) + canvasPtr->xScrollIncrement / 2;
+            xOrigin = -(xOrigin - (xOrigin - canvasPtr->inset) % canvasPtr->xScrollIncrement);
+        }
     }
     if (canvasPtr->yScrollIncrement > 0) {
-	if (yOrigin >= 0) {
-	    yOrigin += canvasPtr->yScrollIncrement/2;
-	    yOrigin -= (yOrigin + canvasPtr->inset)
-		    % canvasPtr->yScrollIncrement;
-	} else {
-	    yOrigin = (-yOrigin) + canvasPtr->yScrollIncrement/2;
-	    yOrigin = -(yOrigin - (yOrigin - canvasPtr->inset)
-		    % canvasPtr->yScrollIncrement);
-	}
+        if (yOrigin >= 0) {
+            yOrigin += canvasPtr->yScrollIncrement / 2;
+            yOrigin -= (yOrigin + canvasPtr->inset) % canvasPtr->yScrollIncrement;
+        } else {
+            yOrigin = (-yOrigin) + canvasPtr->yScrollIncrement / 2;
+            yOrigin = -(yOrigin - (yOrigin - canvasPtr->inset) % canvasPtr->yScrollIncrement);
+        }
     }
 
     /*
@@ -5596,42 +5385,40 @@ CanvasSetOrigin(TkCanvas * canvasPtr, int xOrigin, int yOrigin)
      */
 
     if ((canvasPtr->confine) && (canvasPtr->regionArg != NULL)) {
-	left = xOrigin + canvasPtr->inset - canvasPtr->scrollX1;
-	right = canvasPtr->scrollX2
-		- (xOrigin + Tk_Width(canvasPtr->tkwin) - canvasPtr->inset);
-	top = yOrigin + canvasPtr->inset - canvasPtr->scrollY1;
-	bottom = canvasPtr->scrollY2
-		- (yOrigin + Tk_Height(canvasPtr->tkwin) - canvasPtr->inset);
-	if ((left < 0) && (right > 0)) {
-	    delta = (right > -left) ? -left : right;
-	    if (canvasPtr->xScrollIncrement > 0) {
-		delta -= delta % canvasPtr->xScrollIncrement;
-	    }
-	    xOrigin += delta;
-	} else if ((right < 0) && (left > 0)) {
-	    delta = (left > -right) ? -right : left;
-	    if (canvasPtr->xScrollIncrement > 0) {
-		delta -= delta % canvasPtr->xScrollIncrement;
-	    }
-	    xOrigin -= delta;
-	}
-	if ((top < 0) && (bottom > 0)) {
-	    delta = (bottom > -top) ? -top : bottom;
-	    if (canvasPtr->yScrollIncrement > 0) {
-		delta -= delta % canvasPtr->yScrollIncrement;
-	    }
-	    yOrigin += delta;
-	} else if ((bottom < 0) && (top > 0)) {
-	    delta = (top > -bottom) ? -bottom : top;
-	    if (canvasPtr->yScrollIncrement > 0) {
-		delta -= delta % canvasPtr->yScrollIncrement;
-	    }
-	    yOrigin -= delta;
-	}
+        left = xOrigin + canvasPtr->inset - canvasPtr->scrollX1;
+        right = canvasPtr->scrollX2 - (xOrigin + Tk_Width(canvasPtr->tkwin) - canvasPtr->inset);
+        top = yOrigin + canvasPtr->inset - canvasPtr->scrollY1;
+        bottom = canvasPtr->scrollY2 - (yOrigin + Tk_Height(canvasPtr->tkwin) - canvasPtr->inset);
+        if ((left < 0) && (right > 0)) {
+            delta = (right > -left) ? -left : right;
+            if (canvasPtr->xScrollIncrement > 0) {
+                delta -= delta % canvasPtr->xScrollIncrement;
+            }
+            xOrigin += delta;
+        } else if ((right < 0) && (left > 0)) {
+            delta = (left > -right) ? -right : left;
+            if (canvasPtr->xScrollIncrement > 0) {
+                delta -= delta % canvasPtr->xScrollIncrement;
+            }
+            xOrigin -= delta;
+        }
+        if ((top < 0) && (bottom > 0)) {
+            delta = (bottom > -top) ? -top : bottom;
+            if (canvasPtr->yScrollIncrement > 0) {
+                delta -= delta % canvasPtr->yScrollIncrement;
+            }
+            yOrigin += delta;
+        } else if ((bottom < 0) && (top > 0)) {
+            delta = (top > -bottom) ? -bottom : top;
+            if (canvasPtr->yScrollIncrement > 0) {
+                delta -= delta % canvasPtr->yScrollIncrement;
+            }
+            yOrigin -= delta;
+        }
     }
 
     if ((xOrigin == canvasPtr->xOrigin) && (yOrigin == canvasPtr->yOrigin)) {
-	return;
+        return;
     }
 
     /*
@@ -5642,17 +5429,15 @@ CanvasSetOrigin(TkCanvas * canvasPtr, int xOrigin, int yOrigin)
      * so they can explicitly undisplay themselves.
      */
 
-    Tk_CanvasEventuallyRedraw((Tk_Canvas) canvasPtr,
-	    canvasPtr->xOrigin, canvasPtr->yOrigin,
-	    canvasPtr->xOrigin + Tk_Width(canvasPtr->tkwin),
-	    canvasPtr->yOrigin + Tk_Height(canvasPtr->tkwin));
+    Tk_CanvasEventuallyRedraw((Tk_Canvas)canvasPtr, canvasPtr->xOrigin, canvasPtr->yOrigin,
+                              canvasPtr->xOrigin + Tk_Width(canvasPtr->tkwin),
+                              canvasPtr->yOrigin + Tk_Height(canvasPtr->tkwin));
     canvasPtr->xOrigin = xOrigin;
     canvasPtr->yOrigin = yOrigin;
     canvasPtr->flags |= UPDATE_SCROLLBARS;
-    Tk_CanvasEventuallyRedraw((Tk_Canvas) canvasPtr,
-	    canvasPtr->xOrigin, canvasPtr->yOrigin,
-	    canvasPtr->xOrigin + Tk_Width(canvasPtr->tkwin),
-	    canvasPtr->yOrigin + Tk_Height(canvasPtr->tkwin));
+    Tk_CanvasEventuallyRedraw((Tk_Canvas)canvasPtr, canvasPtr->xOrigin, canvasPtr->yOrigin,
+                              canvasPtr->xOrigin + Tk_Width(canvasPtr->tkwin),
+                              canvasPtr->yOrigin + Tk_Height(canvasPtr->tkwin));
 }
 
 /*
@@ -5670,23 +5455,21 @@ CanvasSetOrigin(TkCanvas * canvasPtr, int xOrigin, int yOrigin)
  *----------------------------------------------------------------------
  */
 /* ARGSUSED */
-static CONST char **
-GetStringsFromObjs(int argc, Tcl_Obj *CONST objv[])
+static CONST char **GetStringsFromObjs(int argc, Tcl_Obj *CONST objv[])
 {
     register int i;
     CONST char **argvv;
 
     if (argc <= 0) {
-	return NULL;
+        return NULL;
     }
-    argvv = (CONST char **) ckalloc((argc+1) * sizeof(char *));
+    argvv = (CONST char **)ckalloc((argc + 1) * sizeof(char *));
     for (i = 0; i < argc; i++) {
-	argvv[i]=Tcl_GetStringFromObj(objv[i], (int *) NULL);
+        argvv[i] = Tcl_GetStringFromObj(objv[i], (int *)NULL);
     }
     argvv[argc] = 0;
     return argvv;
 }
-
 
 /*
  *----------------------------------------------------------------------
@@ -5699,8 +5482,7 @@ GetStringsFromObjs(int argc, Tcl_Obj *CONST objv[])
  *----------------------------------------------------------------------
  */
 /* ARGSUSED */
-static void
-TileChangedProc(ClientData clientData, Tk_Tile tile)
+static void TileChangedProc(ClientData clientData, Tk_Tile tile)
 {
     TkCanvas *canvasPtr = (TkCanvas *)clientData;
     /* This a bit of a hack - call ConfigureCanvas with no args
@@ -5708,12 +5490,10 @@ TileChangedProc(ClientData clientData, Tk_Tile tile)
      */
     ConfigureCanvas(canvasPtr->interp, canvasPtr, 0, NULL, 0);
     /* and then re-draw everything */
-    Tk_CanvasEventuallyRedraw((Tk_Canvas) canvasPtr,
-	    canvasPtr->xOrigin, canvasPtr->yOrigin,
-	    canvasPtr->xOrigin + Tk_Width(canvasPtr->tkwin),
-	    canvasPtr->yOrigin + Tk_Height(canvasPtr->tkwin));
+    Tk_CanvasEventuallyRedraw((Tk_Canvas)canvasPtr, canvasPtr->xOrigin, canvasPtr->yOrigin,
+                              canvasPtr->xOrigin + Tk_Width(canvasPtr->tkwin),
+                              canvasPtr->yOrigin + Tk_Height(canvasPtr->tkwin));
 }
-
 
 /*
  *--------------------------------------------------------------
@@ -5737,11 +5517,9 @@ TileChangedProc(ClientData clientData, Tk_Tile tile)
  *--------------------------------------------------------------
  */
 
-int
-Tk_CanvasPsColor(Tcl_Interp * interp, Tk_Canvas canvas, XColor * colorPtr)
+int Tk_CanvasPsColor(Tcl_Interp *interp, Tk_Canvas canvas, XColor *colorPtr)
 {
-    return Tk_PostscriptColor(interp, ((TkCanvas *) canvas)->psInfo,
-	    colorPtr);
+    return Tk_PostscriptColor(interp, ((TkCanvas *)canvas)->psInfo, colorPtr);
 }
 
 /*
@@ -5767,10 +5545,9 @@ Tk_CanvasPsColor(Tcl_Interp * interp, Tk_Canvas canvas, XColor * colorPtr)
  *--------------------------------------------------------------
  */
 
-int
-Tk_CanvasPsFont(Tcl_Interp * interp, Tk_Canvas canvas, Tk_Font tkfont)
+int Tk_CanvasPsFont(Tcl_Interp *interp, Tk_Canvas canvas, Tk_Font tkfont)
 {
-    return Tk_PostscriptFont(interp, ((TkCanvas *) canvas)->psInfo, tkfont);
+    return Tk_PostscriptFont(interp, ((TkCanvas *)canvas)->psInfo, tkfont);
 }
 
 /*
@@ -5795,12 +5572,11 @@ Tk_CanvasPsFont(Tcl_Interp * interp, Tk_Canvas canvas, Tk_Font tkfont)
  *--------------------------------------------------------------
  */
 
-int
-Tk_CanvasPsBitmap(Tcl_Interp * interp, Tk_Canvas canvas, Pixmap bitmap, int startX, int startY, int width, int height)
+int Tk_CanvasPsBitmap(Tcl_Interp *interp, Tk_Canvas canvas, Pixmap bitmap, int startX, int startY,
+                      int width, int height)
 {
-    return Tk_PostscriptBitmap(interp, ((TkCanvas *) canvas)->tkwin,
-	    ((TkCanvas *) canvas)->psInfo, bitmap, startX, startY,
-	    width, height);
+    return Tk_PostscriptBitmap(interp, ((TkCanvas *)canvas)->tkwin, ((TkCanvas *)canvas)->psInfo,
+                               bitmap, startX, startY, width, height);
 }
 
 /*
@@ -5827,11 +5603,10 @@ Tk_CanvasPsBitmap(Tcl_Interp * interp, Tk_Canvas canvas, Pixmap bitmap, int star
  *--------------------------------------------------------------
  */
 
-int
-Tk_CanvasPsStipple(Tcl_Interp * interp, Tk_Canvas canvas, Pixmap bitmap)
+int Tk_CanvasPsStipple(Tcl_Interp *interp, Tk_Canvas canvas, Pixmap bitmap)
 {
-    return Tk_PostscriptStipple(interp, ((TkCanvas *) canvas)->tkwin,
-	    ((TkCanvas *) canvas)->psInfo, bitmap);
+    return Tk_PostscriptStipple(interp, ((TkCanvas *)canvas)->tkwin, ((TkCanvas *)canvas)->psInfo,
+                                bitmap);
 }
 
 /*
@@ -5852,10 +5627,9 @@ Tk_CanvasPsStipple(Tcl_Interp * interp, Tk_Canvas canvas, Pixmap bitmap)
  *--------------------------------------------------------------
  */
 
-double
-Tk_CanvasPsY(Tk_Canvas canvas, double y)
+double Tk_CanvasPsY(Tk_Canvas canvas, double y)
 {
-    return Tk_PostscriptY(y, ((TkCanvas *) canvas)->psInfo);
+    return Tk_PostscriptY(y, ((TkCanvas *)canvas)->psInfo);
 }
 
 /*
@@ -5875,59 +5649,50 @@ Tk_CanvasPsY(Tk_Canvas canvas, double y)
  *--------------------------------------------------------------
  */
 
-void
-Tk_CanvasPsPath(Tcl_Interp * interp, Tk_Canvas canvas, double * coordPtr, int numPoints)
+void Tk_CanvasPsPath(Tcl_Interp *interp, Tk_Canvas canvas, double *coordPtr, int numPoints)
 {
-    Tk_PostscriptPath(interp, ((TkCanvas *) canvas)->psInfo,
-	    coordPtr, numPoints);
+    Tk_PostscriptPath(interp, ((TkCanvas *)canvas)->psInfo, coordPtr, numPoints);
 }
 
-static int
-CanvGroupParseProc(ClientData clientData, Tcl_Interp * interp, Tk_Window tkwin, Tcl_Obj * value, char * widgRec, int offset)
+static int CanvGroupParseProc(ClientData clientData, Tcl_Interp *interp, Tk_Window tkwin,
+                              Tcl_Obj *value, char *widgRec, int offset)
 {
-    Tk_Canvas canvas = (Tk_Canvas) widgRec;
-    TkCanvas *canvasPtr = (TkCanvas *) canvas;
-    Tk_Item **valp = (Tk_Item **) (widgRec+offset);
+    Tk_Canvas canvas = (Tk_Canvas)widgRec;
+    TkCanvas *canvasPtr = (TkCanvas *)canvas;
+    Tk_Item **valp = (Tk_Item **)(widgRec + offset);
     Tk_Item *itemPtr = NULL;
     Tcl_HashEntry *entryPtr = NULL;
     int id = 0;
-    if (Tcl_GetIntFromObj(interp,value,&id) == TCL_OK) {
-	if (id == 0) {
-	    *valp = NULL;
-	    return TCL_OK;
-	}
-	entryPtr = Tcl_FindHashEntry(&canvasPtr->idTable, (char *)(intptr_t) id);
-	if (entryPtr != NULL && (itemPtr = (Tk_Item *) Tcl_GetHashValue(entryPtr)) != NULL) {
-	    if (strcmp(itemPtr->typePtr->name,"group") == 0) {
-		*valp = itemPtr;
-		return TCL_OK;
-	    } else {
-		Tcl_AppendResult(interp,"Id ",Tcl_GetString(value)," is \"",
-				itemPtr->typePtr->name,"\" not \"group\"",NULL);
-	    }
-	} else {
-	    Tcl_AppendResult(interp,"Id ",Tcl_GetString(value)," is not a valid item id", NULL);
-	}
+    if (Tcl_GetIntFromObj(interp, value, &id) == TCL_OK) {
+        if (id == 0) {
+            *valp = NULL;
+            return TCL_OK;
+        }
+        entryPtr = Tcl_FindHashEntry(&canvasPtr->idTable, (char *)(intptr_t)id);
+        if (entryPtr != NULL && (itemPtr = (Tk_Item *)Tcl_GetHashValue(entryPtr)) != NULL) {
+            if (strcmp(itemPtr->typePtr->name, "group") == 0) {
+                *valp = itemPtr;
+                return TCL_OK;
+            } else {
+                Tcl_AppendResult(interp, "Id ", Tcl_GetString(value), " is \"",
+                                 itemPtr->typePtr->name, "\" not \"group\"", NULL);
+            }
+        } else {
+            Tcl_AppendResult(interp, "Id ", Tcl_GetString(value), " is not a valid item id", NULL);
+        }
     }
     return TCL_ERROR;
 }
 
-static Tcl_Obj *
-CanvGroupPrintProc(ClientData clientData, Tk_Window tkwin, char * widgRec, int offset, Tcl_FreeProc ** freeProcPtr)
+static Tcl_Obj *CanvGroupPrintProc(ClientData clientData, Tk_Window tkwin, char *widgRec,
+                                   int offset, Tcl_FreeProc **freeProcPtr)
 {
-    Tk_Item **valp = (Tk_Item **) (widgRec+offset);
+    Tk_Item **valp = (Tk_Item **)(widgRec + offset);
     Tcl_Obj *result = NULL;
     if (*valp) {
-       result = Tcl_NewIntObj((*valp)->id);
-    }
-    else {
-       result = Tcl_NewIntObj(0);
+        result = Tcl_NewIntObj((*valp)->id);
+    } else {
+        result = Tcl_NewIntObj(0);
     }
     return result;
 }
-
-
-
-
-
-

@@ -20,12 +20,12 @@
 
 /* Should use USE_OLD_IMAGE ImgCmpCreate */
 #if (TCL_MAJOR_VERSION <= 7)
-#  define USE_OLD_IMAGE
+#define USE_OLD_IMAGE
 #else
-#  if ((TCL_MAJOR_VERSION == 8) && (TCL_MINOR_VERSION <= 2))
-#  define USE_OLD_IMAGE
-#  endif
-   /* Otherwise use tk.h's definition */
+#if ((TCL_MAJOR_VERSION == 8) && (TCL_MINOR_VERSION <= 2))
+#define USE_OLD_IMAGE
+#endif
+/* Otherwise use tk.h's definition */
 #endif
 
 /*
@@ -38,42 +38,42 @@
  * image:
  */
 typedef struct CmpMaster {
-    Tk_ImageMaster tkMaster;	/* Tk's token for image master.  NULL means
+    Tk_ImageMaster tkMaster; /* Tk's token for image master.  NULL means
 				 * the image is being deleted. */
-    Tcl_Interp *interp;		/* Interpreter for application that is
+    Tcl_Interp *interp;      /* Interpreter for application that is
 				 * using image. */
-    Tcl_Command imageCmd;	/* Token for image command (used to delete
+    Tcl_Command imageCmd;    /* Token for image command (used to delete
 				 * it when the image goes away).  NULL means
 				 * the image command has already been
 				 * deleted. */
-    Display * display;		/* Display of the the window associated with
+    Display *display;        /* Display of the the window associated with
 				 * this image. We need to keep it
 				 * because Tk_Display(CmpMaster.tkwin) may
 				 * be invalid. */
-    Tk_Window tkwin;		/* default options are taken from this window.
+    Tk_Window tkwin;         /* default options are taken from this window.
 				 * If undefined, will use the main window
 				 * of this application */
-    int width, height;		/* Dimensions of image. */
+    int width, height;       /* Dimensions of image. */
     int padX, padY;
-    struct CmpLine * lineHead;
-    struct CmpLine * lineTail;
+    struct CmpLine *lineHead;
+    struct CmpLine *lineTail;
 
     /* Thde default options, etc */
-    int borderWidth;		/* Width of 3-D borders. */
-    Tk_3DBorder background;	/* Used for drawing background. */
-    int relief;			/* Indicates whether window as a whole is
+    int borderWidth;        /* Width of 3-D borders. */
+    Tk_3DBorder background; /* Used for drawing background. */
+    int relief;             /* Indicates whether window as a whole is
 				 * raised, sunken, or flat. */
 
-    TixFont font;		/* Information about text font.*/
-    XColor *foreground;		/* Color for drawing text and bitmaps */
-    GC gc;			/* default GC for drawing text. */
+    TixFont font;       /* Information about text font.*/
+    XColor *foreground; /* Color for drawing text and bitmaps */
+    GC gc;              /* default GC for drawing text. */
 
-    int showBackground;		/* whether the background should be drawn */
-    unsigned int changing;	/* is this image going to call Tk_ImageChanged
+    int showBackground;    /* whether the background should be drawn */
+    unsigned int changing; /* is this image going to call Tk_ImageChanged
 				 * in an idle event? */
     unsigned int isDeleted;
 
-    int winCount;               /* Number of windows using image */
+    int winCount; /* Number of windows using image */
 } CmpMaster;
 
 /* This is the per-instance data - this is currently minimal
@@ -84,35 +84,35 @@ typedef struct CmpMaster {
 */
 
 typedef struct CmpInstance {
-    CmpMaster *master;		/* Master data */
-    Tk_Window tkwin;		/* Window where used */
+    CmpMaster *master; /* Master data */
+    Tk_Window tkwin;   /* Window where used */
 } CmpInstance;
 
-#define TYPE_TEXT	0
-#define TYPE_SPACE	1
-#define TYPE_IMAGE	2
-#define TYPE_BITMAP	3
-#define TYPE_WIDGET	4
+#define TYPE_TEXT 0
+#define TYPE_SPACE 1
+#define TYPE_IMAGE 2
+#define TYPE_BITMAP 3
+#define TYPE_WIDGET 4
 
 typedef struct CmpLine {
     struct CmpMaster *masterPtr;
-    struct CmpLine * next;
-    struct CmpItem * itemHead;
-    struct CmpItem * itemTail;
+    struct CmpLine *next;
+    struct CmpItem *itemHead;
+    struct CmpItem *itemTail;
     int padX, padY;
     Tk_Anchor anchor;
-    int width, height;		/* Dimensions of this line. */
+    int width, height; /* Dimensions of this line. */
 } CmpLine;
 
 /* abstract type */
 
-#define COMMON_MEMBERS \
-    struct CmpLine * line; \
-    struct CmpItem * next; \
-    Tk_Anchor anchor; \
-    char type; \
-    int width; \
-    int height; \
+#define COMMON_MEMBERS                                                                             \
+    struct CmpLine *line;                                                                          \
+    struct CmpItem *next;                                                                          \
+    Tk_Anchor anchor;                                                                              \
+    char type;                                                                                     \
+    int width;                                                                                     \
+    int height;                                                                                    \
     int padX, padY
 
 typedef struct CmpItem {
@@ -125,14 +125,14 @@ typedef struct CmpBitmapItem {
     Pixmap bitmap;
     XColor *foreground;
     XColor *background;
-    GC gc;			/* GC for drawing the bitmap. */
+    GC gc; /* GC for drawing the bitmap. */
 } CmpBitmapItem;
 
 typedef struct CmpImageItem {
     COMMON_MEMBERS;
 
     Tk_Image image;
-    char * imageString;
+    char *imageString;
 } CmpImageItem;
 
 typedef struct CmpSpaceItem {
@@ -143,240 +143,198 @@ typedef struct CmpSpaceItem {
 typedef struct CmpTextItem {
     COMMON_MEMBERS;
 
-    char * text;
+    char *text;
     int numChars;
-    Tk_Justify justify;		/* Justification to use for multi-line text. */
+    Tk_Justify justify; /* Justification to use for multi-line text. */
     int wrapLength;
-    int underline;		/* Index of character to underline.  < 0 means
+    int underline; /* Index of character to underline.  < 0 means
 				 * don't underline anything. */
     XColor *foreground;
-    TixFont font;		/* Information about text font, or NULL. */
-    GC gc;			/* GC for drawing the bitmap. */
+    TixFont font; /* Information about text font, or NULL. */
+    GC gc;        /* GC for drawing the bitmap. */
 } CmpTextItem;
 
 typedef union CmpItemPtr {
-    CmpItem	  * item;
-    CmpBitmapItem * bitmap;
-    CmpImageItem  * image;
-    CmpSpaceItem  * space;
-    CmpTextItem  * text;
+    CmpItem *item;
+    CmpBitmapItem *bitmap;
+    CmpImageItem *image;
+    CmpSpaceItem *space;
+    CmpTextItem *text;
 } CmpItemPtr;
 
 /*
  * The type record for bitmap images:
  */
-static int		ImgCmpCreate _ANSI_ARGS_((Tcl_Interp *interp,
-			    char *name, int argc, Tcl_Obj *CONST *objv,
-			    Tk_ImageType *typePtr, Tk_ImageMaster master,
-			    ClientData *clientDataPtr));
-static ClientData	ImgCmpGet _ANSI_ARGS_((Tk_Window tkwin,
-			    ClientData clientData));
-static void		ImgCmpDisplay _ANSI_ARGS_((ClientData clientData,
-			    Display *display, Drawable drawable,
-			    int imageX, int imageY, int width, int height,
-			    int drawableX, int drawableY));
-static void		ImgCmpFree _ANSI_ARGS_((ClientData clientData,
-			    Display *display));
-static void		ImgCmpDelete _ANSI_ARGS_((ClientData clientData));
-static void		ImgCmpFreeResources _ANSI_ARGS_((ClientData clientData));
-static void		CalculateMasterSize _ANSI_ARGS_((ClientData clientData));
+static int ImgCmpCreate _ANSI_ARGS_((Tcl_Interp * interp, char *name, int argc,
+                                     Tcl_Obj * CONST * objv, Tk_ImageType *typePtr,
+                                     Tk_ImageMaster master, ClientData *clientDataPtr));
+static ClientData ImgCmpGet _ANSI_ARGS_((Tk_Window tkwin, ClientData clientData));
+static void ImgCmpDisplay _ANSI_ARGS_((ClientData clientData, Display *display, Drawable drawable,
+                                       int imageX, int imageY, int width, int height, int drawableX,
+                                       int drawableY));
+static void ImgCmpFree _ANSI_ARGS_((ClientData clientData, Display *display));
+static void ImgCmpDelete _ANSI_ARGS_((ClientData clientData));
+static void ImgCmpFreeResources _ANSI_ARGS_((ClientData clientData));
+static void CalculateMasterSize _ANSI_ARGS_((ClientData clientData));
 
 Tk_ImageType tixCompoundImageType = {
-    "compound",			/* name */
-    ImgCmpCreate,		/* createProc */
-    ImgCmpGet,			/* getProc */
-    ImgCmpDisplay,		/* displayProc */
-    ImgCmpFree,			/* freeProc */
-    ImgCmpDelete,		/* deleteProc */
-    NULL,			/* postscriptProc */
-    (Tk_ImageType *) NULL	/* nextPtr */
+    "compound",          /* name */
+    ImgCmpCreate,        /* createProc */
+    ImgCmpGet,           /* getProc */
+    ImgCmpDisplay,       /* displayProc */
+    ImgCmpFree,          /* freeProc */
+    ImgCmpDelete,        /* deleteProc */
+    NULL,                /* postscriptProc */
+    (Tk_ImageType *)NULL /* nextPtr */
 };
 
 static Tk_ConfigSpec configSpecs[] = {
-    {TK_CONFIG_BORDER, "-background", "background", "Background",
-       DEF_CMPIMAGE_BG_COLOR, Tk_Offset(CmpMaster, background),
-       TK_CONFIG_COLOR_ONLY},
+    { TK_CONFIG_BORDER, "-background", "background", "Background", DEF_CMPIMAGE_BG_COLOR,
+      Tk_Offset(CmpMaster, background), TK_CONFIG_COLOR_ONLY },
 
-    {TK_CONFIG_BORDER, "-background", "background", "Background",
-       DEF_CMPIMAGE_BG_MONO, Tk_Offset(CmpMaster, background),
-       TK_CONFIG_MONO_ONLY},
+    { TK_CONFIG_BORDER, "-background", "background", "Background", DEF_CMPIMAGE_BG_MONO,
+      Tk_Offset(CmpMaster, background), TK_CONFIG_MONO_ONLY },
 
-    {TK_CONFIG_SYNONYM, "-bd", "borderWidth", (char *) NULL,
-       (char *) NULL, 0, 0},
+    { TK_CONFIG_SYNONYM, "-bd", "borderWidth", (char *)NULL, (char *)NULL, 0, 0 },
 
-    {TK_CONFIG_SYNONYM, "-bg", "background", (char *) NULL,
-       (char *) NULL, 0, 0},
+    { TK_CONFIG_SYNONYM, "-bg", "background", (char *)NULL, (char *)NULL, 0, 0 },
 
-    {TK_CONFIG_PIXELS, "-borderwidth", "borderWidth", (char *) NULL,
-       "0", Tk_Offset(CmpMaster, borderWidth), 0},
+    { TK_CONFIG_PIXELS, "-borderwidth", "borderWidth", (char *)NULL, "0",
+      Tk_Offset(CmpMaster, borderWidth), 0 },
 
-    {TK_CONFIG_SYNONYM, "-fg", "foreground", (char *) NULL,
-       (char *) NULL, 0, 0},
+    { TK_CONFIG_SYNONYM, "-fg", "foreground", (char *)NULL, (char *)NULL, 0, 0 },
 
-    {TK_CONFIG_FONT, "-font", "font", "Font",
-       DEF_CMPIMAGE_FONT, Tk_Offset(CmpMaster, font), 0},
+    { TK_CONFIG_FONT, "-font", "font", "Font", DEF_CMPIMAGE_FONT, Tk_Offset(CmpMaster, font), 0 },
 
-    {TK_CONFIG_COLOR, "-foreground", "foreground", "Foreground",
-       DEF_CMPIMAGE_FG_COLOR, Tk_Offset(CmpMaster, foreground),
-       TK_CONFIG_COLOR_ONLY},
+    { TK_CONFIG_COLOR, "-foreground", "foreground", "Foreground", DEF_CMPIMAGE_FG_COLOR,
+      Tk_Offset(CmpMaster, foreground), TK_CONFIG_COLOR_ONLY },
 
-    {TK_CONFIG_COLOR, "-foreground", "foreground", "Foreground",
-       DEF_CMPIMAGE_FG_MONO, Tk_Offset(CmpMaster, foreground),
-       TK_CONFIG_MONO_ONLY},
+    { TK_CONFIG_COLOR, "-foreground", "foreground", "Foreground", DEF_CMPIMAGE_FG_MONO,
+      Tk_Offset(CmpMaster, foreground), TK_CONFIG_MONO_ONLY },
 
-    {TK_CONFIG_PIXELS, "-padx", (char *) NULL, (char *) NULL,
-	"0", Tk_Offset(CmpMaster, padX), 0},
+    { TK_CONFIG_PIXELS, "-padx", (char *)NULL, (char *)NULL, "0", Tk_Offset(CmpMaster, padX), 0 },
 
-    {TK_CONFIG_PIXELS, "-pady", (char *) NULL, (char *) NULL,
-	"0", Tk_Offset(CmpMaster, padY), 0},
+    { TK_CONFIG_PIXELS, "-pady", (char *)NULL, (char *)NULL, "0", Tk_Offset(CmpMaster, padY), 0 },
 
-    {TK_CONFIG_RELIEF, "-relief", (char *) NULL, (char *) NULL,
-	"flat", Tk_Offset(CmpMaster, relief), 0},
+    { TK_CONFIG_RELIEF, "-relief", (char *)NULL, (char *)NULL, "flat", Tk_Offset(CmpMaster, relief),
+      0 },
 
-    {TK_CONFIG_BOOLEAN, "-showbackground", (char *) NULL, (char *) NULL,
-	"0", Tk_Offset(CmpMaster, showBackground), 0},
+    { TK_CONFIG_BOOLEAN, "-showbackground", (char *)NULL, (char *)NULL, "0",
+      Tk_Offset(CmpMaster, showBackground), 0 },
 
-    {TK_CONFIG_WINDOW, "-window", (char *) NULL, (char *) NULL,
-	(char *) NULL, Tk_Offset(CmpMaster, tkwin), TK_CONFIG_NULL_OK},
+    { TK_CONFIG_WINDOW, "-window", (char *)NULL, (char *)NULL, (char *)NULL,
+      Tk_Offset(CmpMaster, tkwin), TK_CONFIG_NULL_OK },
 
-    {TK_CONFIG_END, (char *) NULL, (char *) NULL, (char *) NULL,
-	(char *) NULL, 0, 0}
+    { TK_CONFIG_END, (char *)NULL, (char *)NULL, (char *)NULL, (char *)NULL, 0, 0 }
 };
 
 static Tk_ConfigSpec lineConfigSpecs[] = {
-    {TK_CONFIG_ANCHOR, "-anchor", (char *) NULL, (char *) NULL,
-       "c", Tk_Offset(CmpLine, anchor), 0},
-    {TK_CONFIG_PIXELS, "-padx", (char *) NULL, (char *) NULL,
-       "0", Tk_Offset(CmpLine, padX), 0},
-    {TK_CONFIG_PIXELS, "-pady", (char *) NULL, (char *) NULL,
-       "0", Tk_Offset(CmpLine, padY), 0},
-    {TK_CONFIG_END, (char *) NULL, (char *) NULL, (char *) NULL,
-	(char *) NULL, 0, 0}
+    { TK_CONFIG_ANCHOR, "-anchor", (char *)NULL, (char *)NULL, "c", Tk_Offset(CmpLine, anchor), 0 },
+    { TK_CONFIG_PIXELS, "-padx", (char *)NULL, (char *)NULL, "0", Tk_Offset(CmpLine, padX), 0 },
+    { TK_CONFIG_PIXELS, "-pady", (char *)NULL, (char *)NULL, "0", Tk_Offset(CmpLine, padY), 0 },
+    { TK_CONFIG_END, (char *)NULL, (char *)NULL, (char *)NULL, (char *)NULL, 0, 0 }
 };
 
 static Tk_ConfigSpec bitmapConfigSpecs[] = {
-    {TK_CONFIG_ANCHOR, "-anchor", (char *) NULL, (char *) NULL,
-       "c", Tk_Offset(CmpBitmapItem, anchor), 0},
+    { TK_CONFIG_ANCHOR, "-anchor", (char *)NULL, (char *)NULL, "c",
+      Tk_Offset(CmpBitmapItem, anchor), 0 },
 
-    {TK_CONFIG_COLOR, "-background", "background", "Background",
-       "", Tk_Offset(CmpBitmapItem, background),
-       TK_CONFIG_NULL_OK},
+    { TK_CONFIG_COLOR, "-background", "background", "Background", "",
+      Tk_Offset(CmpBitmapItem, background), TK_CONFIG_NULL_OK },
 
-    {TK_CONFIG_SYNONYM, "-bg", "background", (char *) NULL,
-       (char *) NULL, 0, 0},
+    { TK_CONFIG_SYNONYM, "-bg", "background", (char *)NULL, (char *)NULL, 0, 0 },
 
-    {TK_CONFIG_BITMAP, "-bitmap", (char *) NULL, (char *) NULL,
-       "",  Tk_Offset(CmpBitmapItem, bitmap), TK_CONFIG_NULL_OK},
+    { TK_CONFIG_BITMAP, "-bitmap", (char *)NULL, (char *)NULL, "", Tk_Offset(CmpBitmapItem, bitmap),
+      TK_CONFIG_NULL_OK },
 
-    {TK_CONFIG_SYNONYM, "-fg", "foreground", (char *) NULL,
-       (char *) NULL, 0, 0},
+    { TK_CONFIG_SYNONYM, "-fg", "foreground", (char *)NULL, (char *)NULL, 0, 0 },
 
-    {TK_CONFIG_COLOR, "-foreground", "foreground", "Foreground",
-       "", Tk_Offset(CmpBitmapItem, foreground),
-       TK_CONFIG_NULL_OK},
+    { TK_CONFIG_COLOR, "-foreground", "foreground", "Foreground", "",
+      Tk_Offset(CmpBitmapItem, foreground), TK_CONFIG_NULL_OK },
 
-    {TK_CONFIG_PIXELS, "-padx", (char *) NULL, (char *) NULL,
-       "0", Tk_Offset(CmpBitmapItem, padX), 0},
+    { TK_CONFIG_PIXELS, "-padx", (char *)NULL, (char *)NULL, "0", Tk_Offset(CmpBitmapItem, padX),
+      0 },
 
-    {TK_CONFIG_PIXELS, "-pady", (char *) NULL, (char *) NULL,
-       "0", Tk_Offset(CmpBitmapItem, padY), 0},
+    { TK_CONFIG_PIXELS, "-pady", (char *)NULL, (char *)NULL, "0", Tk_Offset(CmpBitmapItem, padY),
+      0 },
 
-    {TK_CONFIG_END, (char *) NULL, (char *) NULL, (char *) NULL,
-        (char *) NULL, 0, 0}
+    { TK_CONFIG_END, (char *)NULL, (char *)NULL, (char *)NULL, (char *)NULL, 0, 0 }
 };
 
 static Tk_ConfigSpec imageConfigSpecs[] = {
-    {TK_CONFIG_ANCHOR, "-anchor", (char *) NULL, (char *) NULL,
-       "c", Tk_Offset(CmpImageItem, anchor), 0},
-    {TK_CONFIG_STRING, "-image", (char *) NULL, (char *) NULL,
-       (char *) NULL, Tk_Offset(CmpImageItem, imageString), TK_CONFIG_NULL_OK},
-    {TK_CONFIG_PIXELS, "-padx", (char *) NULL, (char *) NULL,
-       "0", Tk_Offset(CmpImageItem, padX), 0},
-    {TK_CONFIG_PIXELS, "-pady", (char *) NULL, (char *) NULL,
-       "0", Tk_Offset(CmpImageItem, padY), 0},
-    {TK_CONFIG_END, (char *) NULL, (char *) NULL, (char *) NULL,
-        (char *) NULL, 0, 0}
+    { TK_CONFIG_ANCHOR, "-anchor", (char *)NULL, (char *)NULL, "c", Tk_Offset(CmpImageItem, anchor),
+      0 },
+    { TK_CONFIG_STRING, "-image", (char *)NULL, (char *)NULL, (char *)NULL,
+      Tk_Offset(CmpImageItem, imageString), TK_CONFIG_NULL_OK },
+    { TK_CONFIG_PIXELS, "-padx", (char *)NULL, (char *)NULL, "0", Tk_Offset(CmpImageItem, padX),
+      0 },
+    { TK_CONFIG_PIXELS, "-pady", (char *)NULL, (char *)NULL, "0", Tk_Offset(CmpImageItem, padY),
+      0 },
+    { TK_CONFIG_END, (char *)NULL, (char *)NULL, (char *)NULL, (char *)NULL, 0, 0 }
 };
 
 static Tk_ConfigSpec spaceConfigSpecs[] = {
-    {TK_CONFIG_PIXELS, "-height", (char *) NULL, (char *) NULL,
-       "0", Tk_Offset(CmpSpaceItem, height), 0},
-    {TK_CONFIG_PIXELS, "-width", (char *) NULL, (char *) NULL,
-       "0", Tk_Offset(CmpSpaceItem, width), 0},
-    {TK_CONFIG_END, (char *) NULL, (char *) NULL, (char *) NULL,
-	(char *) NULL, 0, 0}
+    { TK_CONFIG_PIXELS, "-height", (char *)NULL, (char *)NULL, "0", Tk_Offset(CmpSpaceItem, height),
+      0 },
+    { TK_CONFIG_PIXELS, "-width", (char *)NULL, (char *)NULL, "0", Tk_Offset(CmpSpaceItem, width),
+      0 },
+    { TK_CONFIG_END, (char *)NULL, (char *)NULL, (char *)NULL, (char *)NULL, 0, 0 }
 };
 
 static Tk_ConfigSpec textConfigSpecs[] = {
-    {TK_CONFIG_ANCHOR, "-anchor", (char *) NULL, (char *) NULL,
-       "c", Tk_Offset(CmpTextItem, anchor), 0},
+    { TK_CONFIG_ANCHOR, "-anchor", (char *)NULL, (char *)NULL, "c", Tk_Offset(CmpTextItem, anchor),
+      0 },
 
-    {TK_CONFIG_SYNONYM, "-fg", "foreground", (char *) NULL,
-       (char *) NULL, 0, 0},
+    { TK_CONFIG_SYNONYM, "-fg", "foreground", (char *)NULL, (char *)NULL, 0, 0 },
 
-    {TK_CONFIG_FONT, "-font", (char *) NULL, (char *) NULL,
-       "", Tk_Offset(CmpTextItem, font), TK_CONFIG_NULL_OK},
+    { TK_CONFIG_FONT, "-font", (char *)NULL, (char *)NULL, "", Tk_Offset(CmpTextItem, font),
+      TK_CONFIG_NULL_OK },
 
-    {TK_CONFIG_COLOR, "-foreground", "foreground", "Foreground",
-       "", Tk_Offset(CmpTextItem, foreground),
-       TK_CONFIG_NULL_OK},
+    { TK_CONFIG_COLOR, "-foreground", "foreground", "Foreground", "",
+      Tk_Offset(CmpTextItem, foreground), TK_CONFIG_NULL_OK },
 
-    {TK_CONFIG_JUSTIFY, "-justify", (char *) NULL, (char *) NULL,
-       "left", Tk_Offset(CmpTextItem, justify), 0},
+    { TK_CONFIG_JUSTIFY, "-justify", (char *)NULL, (char *)NULL, "left",
+      Tk_Offset(CmpTextItem, justify), 0 },
 
-    {TK_CONFIG_PIXELS, "-padx", (char *) NULL, (char *) NULL,
-       "0", Tk_Offset(CmpTextItem, padX), 0},
+    { TK_CONFIG_PIXELS, "-padx", (char *)NULL, (char *)NULL, "0", Tk_Offset(CmpTextItem, padX), 0 },
 
-    {TK_CONFIG_PIXELS, "-pady", (char *) NULL, (char *) NULL,
-       "0", Tk_Offset(CmpTextItem, padY), 0},
+    { TK_CONFIG_PIXELS, "-pady", (char *)NULL, (char *)NULL, "0", Tk_Offset(CmpTextItem, padY), 0 },
 
-    {TK_CONFIG_STRING, "-text", (char *) NULL, (char *) NULL,
-       "",  Tk_Offset(CmpTextItem, text), TK_CONFIG_NULL_OK},
+    { TK_CONFIG_STRING, "-text", (char *)NULL, (char *)NULL, "", Tk_Offset(CmpTextItem, text),
+      TK_CONFIG_NULL_OK },
 
-    {TK_CONFIG_INT, "-underline", (char *) NULL, (char *) NULL,
-       "-1", Tk_Offset(CmpTextItem, underline), 0},
+    { TK_CONFIG_INT, "-underline", (char *)NULL, (char *)NULL, "-1",
+      Tk_Offset(CmpTextItem, underline), 0 },
 
-    {TK_CONFIG_PIXELS, "-wraplength", (char *) NULL, (char *) NULL,
-       "0", Tk_Offset(CmpTextItem, wrapLength), 0},
+    { TK_CONFIG_PIXELS, "-wraplength", (char *)NULL, (char *)NULL, "0",
+      Tk_Offset(CmpTextItem, wrapLength), 0 },
 
-    {TK_CONFIG_END, (char *) NULL, (char *) NULL, (char *) NULL,
-        (char *) NULL, 0, 0}
+    { TK_CONFIG_END, (char *)NULL, (char *)NULL, (char *)NULL, (char *)NULL, 0, 0 }
 };
 
 /*
  * Prototypes for procedures used only locally in this file:
  */
 
-static int		ImgCmpCmd _ANSI_ARGS_((ClientData clientData,
-			    Tcl_Interp *interp, int argc, char **argv));
-static void		ImgCmpCmdDeletedProc _ANSI_ARGS_((
-			    ClientData clientData));
-static int		ImgCmpConfigureMaster _ANSI_ARGS_((
-			    CmpMaster *masterPtr, int argc, char **argv,
-			    int flags));
-CmpBitmapItem *		AddNewBitmap _ANSI_ARGS_((CmpMaster *masterPtr,
-			    CmpLine *line,
-			    int argc, char **argv));
-CmpImageItem * 		AddNewImage _ANSI_ARGS_((CmpMaster *masterPtr,
-			    CmpLine *line,
-			    int argc, char **argv));
-CmpSpaceItem * 		AddNewSpace _ANSI_ARGS_((CmpMaster *masterPtr,
-			    CmpLine *line,
-			    int argc, char **argv));
-CmpTextItem * 		AddNewText _ANSI_ARGS_((CmpMaster *masterPtr,
-			    CmpLine *line,
-			    int argc, char **argv));
-CmpLine* 		AddNewLine _ANSI_ARGS_((CmpMaster *masterPtr,
-			    int argc, char **argv));
-static void		CalculateMasterSize _ANSI_ARGS_((
-			    ClientData clientData));
-static void		ChangeImageWhenIdle _ANSI_ARGS_((
-			    CmpMaster *masterPtr));
-static void		ImageProc _ANSI_ARGS_((ClientData clientData,
-			    int x, int y, int width, int height,
-			    int imgWidth, int imgHeight));
-static void 		FreeLine _ANSI_ARGS_((CmpLine * lPtr));
-static void 		FreeItem _ANSI_ARGS_((CmpItemPtr p));
+static int ImgCmpCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int argc,
+                                  char **argv));
+static void ImgCmpCmdDeletedProc _ANSI_ARGS_((ClientData clientData));
+static int ImgCmpConfigureMaster _ANSI_ARGS_((CmpMaster * masterPtr, int argc, char **argv,
+                                              int flags));
+CmpBitmapItem *AddNewBitmap _ANSI_ARGS_((CmpMaster * masterPtr, CmpLine *line, int argc,
+                                         char **argv));
+CmpImageItem *AddNewImage _ANSI_ARGS_((CmpMaster * masterPtr, CmpLine *line, int argc,
+                                       char **argv));
+CmpSpaceItem *AddNewSpace _ANSI_ARGS_((CmpMaster * masterPtr, CmpLine *line, int argc,
+                                       char **argv));
+CmpTextItem *AddNewText _ANSI_ARGS_((CmpMaster * masterPtr, CmpLine *line, int argc, char **argv));
+CmpLine *AddNewLine _ANSI_ARGS_((CmpMaster * masterPtr, int argc, char **argv));
+static void CalculateMasterSize _ANSI_ARGS_((ClientData clientData));
+static void ChangeImageWhenIdle _ANSI_ARGS_((CmpMaster * masterPtr));
+static void ImageProc _ANSI_ARGS_((ClientData clientData, int x, int y, int width, int height,
+                                   int imgWidth, int imgHeight));
+static void FreeLine _ANSI_ARGS_((CmpLine * lPtr));
+static void FreeItem _ANSI_ARGS_((CmpItemPtr p));
 
 /*
  *----------------------------------------------------------------------
@@ -395,19 +353,18 @@ static void 		FreeItem _ANSI_ARGS_((CmpItemPtr p));
  *----------------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-static int
-ImgCmpCreate(interp, name, argc, objv, typePtr, master, clientDataPtr)
-    Tcl_Interp *interp;		/* Interpreter for application containing
+/* ARGSUSED */
+static int ImgCmpCreate(interp, name, argc, objv, typePtr, master, clientDataPtr)
+Tcl_Interp *interp;        /* Interpreter for application containing
 				 * image. */
-    char *name;			/* Name to use for image. */
-    int argc;			/* Number of arguments. */
-    Tcl_Obj *CONST*objv;	/* Argument strings for options (doesn't
+char *name;                /* Name to use for image. */
+int argc;                  /* Number of arguments. */
+Tcl_Obj * CONST * objv;    /* Argument strings for options (doesn't
 				 * include image name or type). */
-    Tk_ImageType *typePtr;	/* Pointer to our type record (not used). */
-    Tk_ImageMaster master;	/* Token for image, to be used by us in
+Tk_ImageType *typePtr;     /* Pointer to our type record (not used). */
+Tk_ImageMaster master;     /* Token for image, to be used by us in
 				 * later callbacks. */
-    ClientData *clientDataPtr;	/* Store manager's token for image here;
+ClientData *clientDataPtr; /* Store manager's token for image here;
 				 * it will be returned in later callbacks. */
 {
     CmpMaster *masterPtr;
@@ -419,18 +376,18 @@ ImgCmpCreate(interp, name, argc, objv, typePtr, master, clientDataPtr)
      * Convert the objv arguments into string equivalent.
      */
     if (argc > 10) {
-	argv = (char **) ckalloc(argc * sizeof(char *));
+        argv = (char **)ckalloc(argc * sizeof(char *));
     }
     for (i = 0; i < argc; i++) {
-	argv[i] = TixGetStringFromObj(objv[i], NULL);
+        argv[i] = TixGetStringFromObj(objv[i], NULL);
     }
 #endif
 
-    masterPtr = (CmpMaster *) ckalloc(sizeof(CmpMaster));
+    masterPtr = (CmpMaster *)ckalloc(sizeof(CmpMaster));
     masterPtr->tkMaster = master;
     masterPtr->interp = interp;
-    masterPtr->imageCmd = Lang_CreateImage(interp, name, ImgCmpCmd,
-	(ClientData)masterPtr, ImgCmpCmdDeletedProc, typePtr);
+    masterPtr->imageCmd = Lang_CreateImage(interp, name, ImgCmpCmd, (ClientData)masterPtr,
+                                           ImgCmpCmdDeletedProc, typePtr);
     masterPtr->tkwin = NULL;
     masterPtr->display = NULL;
     masterPtr->width = 0;
@@ -451,10 +408,10 @@ ImgCmpCreate(interp, name, argc, objv, typePtr, master, clientDataPtr)
     masterPtr->winCount = 0;
 
     if (ImgCmpConfigureMaster(masterPtr, argc, objv, 0) != TCL_OK) {
-	ImgCmpDelete((ClientData) masterPtr);
-	return TCL_ERROR;
+        ImgCmpDelete((ClientData)masterPtr);
+        return TCL_ERROR;
     }
-    *clientDataPtr = (ClientData) masterPtr;
+    *clientDataPtr = (ClientData)masterPtr;
     return TCL_OK;
 }
 
@@ -477,38 +434,36 @@ ImgCmpCreate(interp, name, argc, objv, typePtr, master, clientDataPtr)
  *
  *----------------------------------------------------------------------
  */
-static int
-ImgCmpConfigureMaster(CmpMaster * masterPtr, int argc, char ** argv, int flags)
+static int ImgCmpConfigureMaster(CmpMaster *masterPtr, int argc, char **argv, int flags)
 {
     XGCValues gcValues;
     GC newGC;
     int i;
 
-    if (argc %2) {
-	Tcl_AppendResult(masterPtr->interp, "value missing for option \"",
-	    argv[argc-1], "\"", NULL);
-	return TCL_ERROR;
+    if (argc % 2) {
+        Tcl_AppendResult(masterPtr->interp, "value missing for option \"", argv[argc - 1], "\"",
+                         NULL);
+        return TCL_ERROR;
     }
-    for (i=0; i<argc; i+=2) {
-	size_t length = strlen(argv[i]);
-	if (strncmp(argv[i], "-window", length) == 0) {
-	    masterPtr->tkwin = Tk_NameToWindow(masterPtr->interp, argv[i+1],
-		Tk_MainWindow(masterPtr->interp));
-	    if (masterPtr->tkwin == NULL) {
-		return TCL_ERROR;
-	    }
-	}
+    for (i = 0; i < argc; i += 2) {
+        size_t length = strlen(argv[i]);
+        if (strncmp(argv[i], "-window", length) == 0) {
+            masterPtr->tkwin =
+                Tk_NameToWindow(masterPtr->interp, argv[i + 1], Tk_MainWindow(masterPtr->interp));
+            if (masterPtr->tkwin == NULL) {
+                return TCL_ERROR;
+            }
+        }
     }
     if (masterPtr->tkwin == NULL) {
-	masterPtr->tkwin = Tk_MainWindow(masterPtr->interp);
+        masterPtr->tkwin = Tk_MainWindow(masterPtr->interp);
     }
     masterPtr->display = Tk_Display(masterPtr->tkwin);
 
-    if (Tk_ConfigureWidget(masterPtr->interp, masterPtr->tkwin,
-	    configSpecs, argc, argv, (char *) masterPtr, flags) != TCL_OK) {
-	return TCL_ERROR;
+    if (Tk_ConfigureWidget(masterPtr->interp, masterPtr->tkwin, configSpecs, argc, argv,
+                           (char *)masterPtr, flags) != TCL_OK) {
+        return TCL_ERROR;
     }
-
 
     /*
      * Get the default GC for text and bitmaps
@@ -517,11 +472,10 @@ ImgCmpConfigureMaster(CmpMaster * masterPtr, int argc, char ** argv, int flags)
     gcValues.background = Tk_3DBorderColor(masterPtr->background)->pixel;
     gcValues.font = TixFontId(masterPtr->font);
     gcValues.graphics_exposures = False;
-    newGC = Tk_GetGC(masterPtr->tkwin,
-	 GCBackground|GCForeground|GCFont|GCGraphicsExposures,
-	 &gcValues);
+    newGC = Tk_GetGC(masterPtr->tkwin, GCBackground | GCForeground | GCFont | GCGraphicsExposures,
+                     &gcValues);
     if (masterPtr->gc != None) {
-	Tk_FreeGC(Tk_Display(masterPtr->tkwin), masterPtr->gc);
+        Tk_FreeGC(Tk_Display(masterPtr->tkwin), masterPtr->gc);
     }
     masterPtr->gc = newGC;
 
@@ -546,133 +500,116 @@ ImgCmpConfigureMaster(CmpMaster * masterPtr, int argc, char ** argv, int flags)
  *
  *--------------------------------------------------------------
  */
-static int
-ImgCmpCmd(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
+static int ImgCmpCmd(ClientData clientData, Tcl_Interp *interp, int argc, char **argv)
 {
-    CmpMaster *masterPtr = (CmpMaster *) clientData;
+    CmpMaster *masterPtr = (CmpMaster *)clientData;
     int c, code;
     size_t length;
 
     if (argc < 2) {
-	sprintf(interp->result,
-	    "wrong # args: should be \"%.50s option ?arg arg ...?\"",
-	    argv[0]);
-	return TCL_ERROR;
+        sprintf(interp->result, "wrong # args: should be \"%.50s option ?arg arg ...?\"", argv[0]);
+        return TCL_ERROR;
     }
     c = argv[1][0];
     length = strlen(argv[1]);
     if ((c == 'a') && (strncmp(argv[1], "add", length) == 0)) {
-	if (argc < 3) {
-	    return Tix_ArgcError(interp, argc, argv, 2,
-		"type ?option value? ...");
-	}
-	c = argv[2][0];
-	length = strlen(argv[2]);
+        if (argc < 3) {
+            return Tix_ArgcError(interp, argc, argv, 2, "type ?option value? ...");
+        }
+        c = argv[2][0];
+        length = strlen(argv[2]);
 
-	if ((c == 'l') && (strncmp(argv[2], "line", length) == 0)) {
-	    CmpLine * newLine;
+        if ((c == 'l') && (strncmp(argv[2], "line", length) == 0)) {
+            CmpLine *newLine;
 
-	    newLine = AddNewLine(masterPtr, argc-3, argv+3);
-	    if (newLine == NULL) {
-		return TCL_ERROR;
-	    }
-	}
-	else {
-	    CmpItemPtr p;
+            newLine = AddNewLine(masterPtr, argc - 3, argv + 3);
+            if (newLine == NULL) {
+                return TCL_ERROR;
+            }
+        } else {
+            CmpItemPtr p;
 
-	    if (masterPtr->lineTail == 0) {
-		if (AddNewLine(masterPtr, 0, 0) == NULL) {
-		    return TCL_ERROR;
-		}
-	    }
-	    if ((c == 'b') && (strncmp(argv[2], "bitmap", length) == 0)) {
-		p.bitmap = AddNewBitmap(masterPtr, masterPtr->lineTail,
-		    argc-3, argv+3);
-		if (p.bitmap == NULL) {
-		    return TCL_ERROR;
-		}
-	    }
-	    else if ((c == 'i') && (strncmp(argv[2], "image", length) == 0)) {
-		p.image = AddNewImage(masterPtr, masterPtr->lineTail,
-		    argc-3, argv+3);
-		if (p.image == NULL) {
-		    return TCL_ERROR;
-		}
-	    }
-	    else if ((c == 's') && (strncmp(argv[2], "space", length) == 0)) {
-		p.space = AddNewSpace(masterPtr, masterPtr->lineTail,
-		    argc-3, argv+3);
-		if (p.space == NULL) {
-		    return TCL_ERROR;
-		}
-	    }
-	    else if ((c == 't') && (strncmp(argv[2], "text", length) == 0)) {
-		p.text = AddNewText(masterPtr, masterPtr->lineTail,
-		    argc-3, argv+3);
-		if (p.text == NULL) {
-		    return TCL_ERROR;
-		}
-	    }
-	    else {
-		Tcl_AppendResult(interp, "unknown option \"",
-		    argv[2], "\", must be bitmap, image, line, ",
-		    "space, text or widget", NULL);
-		return TCL_ERROR;
-	    }
+            if (masterPtr->lineTail == 0) {
+                if (AddNewLine(masterPtr, 0, 0) == NULL) {
+                    return TCL_ERROR;
+                }
+            }
+            if ((c == 'b') && (strncmp(argv[2], "bitmap", length) == 0)) {
+                p.bitmap = AddNewBitmap(masterPtr, masterPtr->lineTail, argc - 3, argv + 3);
+                if (p.bitmap == NULL) {
+                    return TCL_ERROR;
+                }
+            } else if ((c == 'i') && (strncmp(argv[2], "image", length) == 0)) {
+                p.image = AddNewImage(masterPtr, masterPtr->lineTail, argc - 3, argv + 3);
+                if (p.image == NULL) {
+                    return TCL_ERROR;
+                }
+            } else if ((c == 's') && (strncmp(argv[2], "space", length) == 0)) {
+                p.space = AddNewSpace(masterPtr, masterPtr->lineTail, argc - 3, argv + 3);
+                if (p.space == NULL) {
+                    return TCL_ERROR;
+                }
+            } else if ((c == 't') && (strncmp(argv[2], "text", length) == 0)) {
+                p.text = AddNewText(masterPtr, masterPtr->lineTail, argc - 3, argv + 3);
+                if (p.text == NULL) {
+                    return TCL_ERROR;
+                }
+            } else {
+                Tcl_AppendResult(interp, "unknown option \"", argv[2],
+                                 "\", must be bitmap, image, line, ", "space, text or widget",
+                                 NULL);
+                return TCL_ERROR;
+            }
 
-	    /* append to the end of the line */
-	    if (masterPtr->lineTail->itemHead == NULL) {
-		masterPtr->lineTail->itemHead =  p.item;
-		masterPtr->lineTail->itemTail = p.item;
-	    } else {
-		masterPtr->lineTail->itemTail->next = p.item;
-		masterPtr->lineTail->itemTail = p.item;
-	    }
-	}
-	ChangeImageWhenIdle(masterPtr);
-	return TCL_OK;
-    } else if ((c == 'c') && (strncmp(argv[1], "cget", length) == 0)
-	    && (length >= 2)) {
-	if (argc != 3) {
-	    Tcl_AppendResult(interp, "wrong # args: should be \"",
-		    argv[0], " cget option\"",
-		    (char *) NULL);
-	    return TCL_ERROR;
-	}
-	return Tk_ConfigureValue(interp, Tk_MainWindow(interp), configSpecs,
-		(char *) masterPtr, argv[2], 0);
-    } else if ((c == 'c') && (strncmp(argv[1], "configure", length) == 0)
-	    && (length >= 2)) {
-	if (argc == 2) {
-	    code = Tk_ConfigureInfo(interp, Tk_MainWindow(interp),
-		configSpecs, (char *) masterPtr, (char *) NULL, 0);
-	} else if (argc == 3) {
-	    code = Tk_ConfigureInfo(interp, Tk_MainWindow(interp),
-		configSpecs, (char *) masterPtr, argv[2], 0);
-	} else {
-	    int i;
-	    for (i=2; i<argc-2; i++) {
-		length = strlen(argv[i]);
-		if (strncmp(argv[i], "-window", length) == 0) {
-		    Tcl_AppendResult(interp, "The -window option cannot ",
-			"be changed.", (char *) NULL);
-		    return TCL_ERROR;
-		}
-	    }
-	    code = ImgCmpConfigureMaster(masterPtr, argc-2, argv+2,
-		TK_CONFIG_ARGV_ONLY);
-	}
-	return code;
-    } else if ((c == 'i') && (strncmp(argv[1], "itemconfigure", length)== 0)) {
-	Tcl_AppendResult(interp, "unimplemented", NULL);
-	return TCL_ERROR;
-    } else if ((c == 'l') && (strncmp(argv[1], "lineconfigure", length)== 0)) {
-	Tcl_AppendResult(interp, "unimplemented", NULL);
-	return TCL_ERROR;
+            /* append to the end of the line */
+            if (masterPtr->lineTail->itemHead == NULL) {
+                masterPtr->lineTail->itemHead = p.item;
+                masterPtr->lineTail->itemTail = p.item;
+            } else {
+                masterPtr->lineTail->itemTail->next = p.item;
+                masterPtr->lineTail->itemTail = p.item;
+            }
+        }
+        ChangeImageWhenIdle(masterPtr);
+        return TCL_OK;
+    } else if ((c == 'c') && (strncmp(argv[1], "cget", length) == 0) && (length >= 2)) {
+        if (argc != 3) {
+            Tcl_AppendResult(interp, "wrong # args: should be \"", argv[0], " cget option\"",
+                             (char *)NULL);
+            return TCL_ERROR;
+        }
+        return Tk_ConfigureValue(interp, Tk_MainWindow(interp), configSpecs, (char *)masterPtr,
+                                 argv[2], 0);
+    } else if ((c == 'c') && (strncmp(argv[1], "configure", length) == 0) && (length >= 2)) {
+        if (argc == 2) {
+            code = Tk_ConfigureInfo(interp, Tk_MainWindow(interp), configSpecs, (char *)masterPtr,
+                                    (char *)NULL, 0);
+        } else if (argc == 3) {
+            code = Tk_ConfigureInfo(interp, Tk_MainWindow(interp), configSpecs, (char *)masterPtr,
+                                    argv[2], 0);
+        } else {
+            int i;
+            for (i = 2; i < argc - 2; i++) {
+                length = strlen(argv[i]);
+                if (strncmp(argv[i], "-window", length) == 0) {
+                    Tcl_AppendResult(interp, "The -window option cannot ", "be changed.",
+                                     (char *)NULL);
+                    return TCL_ERROR;
+                }
+            }
+            code = ImgCmpConfigureMaster(masterPtr, argc - 2, argv + 2, TK_CONFIG_ARGV_ONLY);
+        }
+        return code;
+    } else if ((c == 'i') && (strncmp(argv[1], "itemconfigure", length) == 0)) {
+        Tcl_AppendResult(interp, "unimplemented", NULL);
+        return TCL_ERROR;
+    } else if ((c == 'l') && (strncmp(argv[1], "lineconfigure", length) == 0)) {
+        Tcl_AppendResult(interp, "unimplemented", NULL);
+        return TCL_ERROR;
     } else {
-	Tcl_AppendResult(interp, "bad option \"", argv[1],
-	    "\": must be cget or configure", (char *) NULL);
-	return TCL_ERROR;
+        Tcl_AppendResult(interp, "bad option \"", argv[1], "\": must be cget or configure",
+                         (char *)NULL);
+        return TCL_ERROR;
     }
     return TCL_OK;
 }
@@ -682,37 +619,35 @@ ImgCmpCmd(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
  *
  *----------------------------------------------------------------------
  */
-CmpLine *
-AddNewLine(CmpMaster * masterPtr, int argc, char ** argv)
+CmpLine *AddNewLine(CmpMaster *masterPtr, int argc, char **argv)
 {
-    CmpLine * lPtr = (CmpLine *)ckalloc(sizeof(CmpLine));
+    CmpLine *lPtr = (CmpLine *)ckalloc(sizeof(CmpLine));
 
     lPtr->masterPtr = masterPtr;
     lPtr->next = NULL;
     lPtr->itemHead = NULL;
     lPtr->itemTail = NULL;
-    lPtr->padX   = 0;
-    lPtr->padY   = 0;
-    lPtr->width  = 1;
+    lPtr->padX = 0;
+    lPtr->padY = 0;
+    lPtr->width = 1;
     lPtr->height = 1;
 
     lPtr->anchor = TK_ANCHOR_CENTER;
 
-    if (Tk_ConfigureWidget(masterPtr->interp, masterPtr->tkwin,
-	    lineConfigSpecs, argc, argv, (char *) lPtr,
-	    TK_CONFIG_ARGV_ONLY) != TCL_OK) {
-	FreeLine(lPtr);
-	return NULL;
+    if (Tk_ConfigureWidget(masterPtr->interp, masterPtr->tkwin, lineConfigSpecs, argc, argv,
+                           (char *)lPtr, TK_CONFIG_ARGV_ONLY) != TCL_OK) {
+        FreeLine(lPtr);
+        return NULL;
     }
 
     /*
      * Append to the end of the master's lines
      */
     if (masterPtr->lineHead == NULL) {
-	masterPtr->lineHead = masterPtr->lineTail = lPtr;
+        masterPtr->lineHead = masterPtr->lineTail = lPtr;
     } else {
-	masterPtr->lineTail->next = lPtr;
-	masterPtr->lineTail = lPtr;
+        masterPtr->lineTail->next = lPtr;
+        masterPtr->lineTail = lPtr;
     }
 
     return lPtr;
@@ -723,13 +658,12 @@ AddNewLine(CmpMaster * masterPtr, int argc, char ** argv)
  *
  *----------------------------------------------------------------------
  */
-CmpBitmapItem *
-AddNewBitmap(CmpMaster * masterPtr, CmpLine * line, int argc, char ** argv)
+CmpBitmapItem *AddNewBitmap(CmpMaster *masterPtr, CmpLine *line, int argc, char **argv)
 {
     CmpItemPtr p;
     XGCValues gcValues;
 
-    p.bitmap = (CmpBitmapItem*) ckalloc(sizeof(CmpBitmapItem));
+    p.bitmap = (CmpBitmapItem *)ckalloc(sizeof(CmpBitmapItem));
     p.bitmap->line = line;
     p.bitmap->next = NULL;
     p.bitmap->anchor = TK_ANCHOR_CENTER;
@@ -744,31 +678,29 @@ AddNewBitmap(CmpMaster * masterPtr, CmpLine * line, int argc, char ** argv)
     p.bitmap->background = NULL;
     p.bitmap->gc = None;
 
-    if (Tk_ConfigureWidget(masterPtr->interp, masterPtr->tkwin,
-	    bitmapConfigSpecs, argc, argv, (char *) p.bitmap,
-	    TK_CONFIG_ARGV_ONLY) != TCL_OK) {
-	goto error;
+    if (Tk_ConfigureWidget(masterPtr->interp, masterPtr->tkwin, bitmapConfigSpecs, argc, argv,
+                           (char *)p.bitmap, TK_CONFIG_ARGV_ONLY) != TCL_OK) {
+        goto error;
     }
 
     /* Get the GC for the bitmap */
     if (p.bitmap->background) {
-	gcValues.background = p.bitmap->background->pixel;
+        gcValues.background = p.bitmap->background->pixel;
     } else {
-	gcValues.background = Tk_3DBorderColor(masterPtr->background)->pixel;
+        gcValues.background = Tk_3DBorderColor(masterPtr->background)->pixel;
     }
     if (p.bitmap->foreground) {
-	gcValues.foreground = p.bitmap->foreground->pixel;
+        gcValues.foreground = p.bitmap->foreground->pixel;
     } else {
-	gcValues.foreground = masterPtr->foreground->pixel;
+        gcValues.foreground = masterPtr->foreground->pixel;
     }
     gcValues.graphics_exposures = False;
-    p.bitmap->gc = Tk_GetGC(masterPtr->tkwin,
-	 GCBackground|GCForeground|GCGraphicsExposures,
-	 &gcValues);
+    p.bitmap->gc =
+        Tk_GetGC(masterPtr->tkwin, GCBackground | GCForeground | GCGraphicsExposures, &gcValues);
 
     return p.bitmap;
 
-  error:
+error:
 
     FreeItem(p);
     return NULL;
@@ -779,13 +711,11 @@ AddNewBitmap(CmpMaster * masterPtr, CmpLine * line, int argc, char ** argv)
  *
  *----------------------------------------------------------------------
  */
-CmpImageItem *
-AddNewImage(CmpMaster * masterPtr, CmpLine * line, int argc, char ** argv)
+CmpImageItem *AddNewImage(CmpMaster *masterPtr, CmpLine *line, int argc, char **argv)
 {
     CmpItemPtr p;
 
-
-    p.image = (CmpImageItem*) ckalloc(sizeof(CmpImageItem));
+    p.image = (CmpImageItem *)ckalloc(sizeof(CmpImageItem));
     p.image->line = line;
     p.image->next = NULL;
     p.image->anchor = TK_ANCHOR_CENTER;
@@ -798,24 +728,23 @@ AddNewImage(CmpMaster * masterPtr, CmpLine * line, int argc, char ** argv)
     p.image->imageString = NULL;
     p.image->image = NULL;
 
-    if (Tk_ConfigureWidget(masterPtr->interp, masterPtr->tkwin,
-	    imageConfigSpecs, argc, argv, (char *) p.image,
-	    TK_CONFIG_ARGV_ONLY) != TCL_OK) {
-	goto error;
+    if (Tk_ConfigureWidget(masterPtr->interp, masterPtr->tkwin, imageConfigSpecs, argc, argv,
+                           (char *)p.image, TK_CONFIG_ARGV_ONLY) != TCL_OK) {
+        goto error;
     }
 
     /* Get the image */
     if (p.image->imageString != NULL) {
-	p.image->image = Tk_GetImage(masterPtr->interp, masterPtr->tkwin,
-	    p.image->imageString, ImageProc, (ClientData)p.image);
-	if (p.image->image == NULL) {
-	    goto error;
-	}
+        p.image->image = Tk_GetImage(masterPtr->interp, masterPtr->tkwin, p.image->imageString,
+                                     ImageProc, (ClientData)p.image);
+        if (p.image->image == NULL) {
+            goto error;
+        }
     }
 
     return p.image;
 
-  error:
+error:
 
     FreeItem(p);
     return NULL;
@@ -826,12 +755,11 @@ AddNewImage(CmpMaster * masterPtr, CmpLine * line, int argc, char ** argv)
  *
  *----------------------------------------------------------------------
  */
-CmpSpaceItem *
-AddNewSpace(CmpMaster * masterPtr, CmpLine * line, int argc, char ** argv)
+CmpSpaceItem *AddNewSpace(CmpMaster *masterPtr, CmpLine *line, int argc, char **argv)
 {
     CmpItemPtr p;
 
-    p.space = (CmpSpaceItem*) ckalloc(sizeof(CmpSpaceItem));
+    p.space = (CmpSpaceItem *)ckalloc(sizeof(CmpSpaceItem));
     p.space->line = line;
     p.space->next = NULL;
     p.space->anchor = TK_ANCHOR_CENTER;
@@ -841,15 +769,14 @@ AddNewSpace(CmpMaster * masterPtr, CmpLine * line, int argc, char ** argv)
     p.space->width = 0;
     p.space->height = 0;
 
-    if (Tk_ConfigureWidget(masterPtr->interp, masterPtr->tkwin,
-	spaceConfigSpecs, argc, argv, (char *)p.space,
-	TK_CONFIG_ARGV_ONLY) != TCL_OK) {
-	goto error;
+    if (Tk_ConfigureWidget(masterPtr->interp, masterPtr->tkwin, spaceConfigSpecs, argc, argv,
+                           (char *)p.space, TK_CONFIG_ARGV_ONLY) != TCL_OK) {
+        goto error;
     }
 
     return p.space;
 
-  error:
+error:
 
     FreeItem(p);
     return NULL;
@@ -860,13 +787,12 @@ AddNewSpace(CmpMaster * masterPtr, CmpLine * line, int argc, char ** argv)
  *
  *----------------------------------------------------------------------
  */
-CmpTextItem *
-AddNewText(CmpMaster * masterPtr, CmpLine * line, int argc, char ** argv)
+CmpTextItem *AddNewText(CmpMaster *masterPtr, CmpLine *line, int argc, char **argv)
 {
     CmpItemPtr p;
     XGCValues gcValues;
 
-    p.text = (CmpTextItem*) ckalloc(sizeof(CmpTextItem));
+    p.text = (CmpTextItem *)ckalloc(sizeof(CmpTextItem));
     p.text->line = line;
     p.text->next = NULL;
     p.text->anchor = TK_ANCHOR_CENTER;
@@ -886,32 +812,28 @@ AddNewText(CmpMaster * masterPtr, CmpLine * line, int argc, char ** argv)
     p.text->font = NULL;
     p.text->gc = None;
 
-    if (Tk_ConfigureWidget(masterPtr->interp, masterPtr->tkwin,
-	textConfigSpecs, argc, argv, (char *) p.text,
-	TK_CONFIG_ARGV_ONLY) != TCL_OK) {
-
-	goto error;
+    if (Tk_ConfigureWidget(masterPtr->interp, masterPtr->tkwin, textConfigSpecs, argc, argv,
+                           (char *)p.text, TK_CONFIG_ARGV_ONLY) != TCL_OK) {
+        goto error;
     }
 
     /* Get the GC for the text */
     if (p.text->foreground) {
-	gcValues.foreground = p.text->foreground->pixel;
+        gcValues.foreground = p.text->foreground->pixel;
     } else {
-	gcValues.foreground = masterPtr->foreground->pixel;
+        gcValues.foreground = masterPtr->foreground->pixel;
     }
     if (p.text->font) {
-	gcValues.font = TixFontId(p.text->font);
+        gcValues.font = TixFontId(p.text->font);
     } else {
-	gcValues.font = TixFontId(masterPtr->font);
+        gcValues.font = TixFontId(masterPtr->font);
     }
     gcValues.graphics_exposures = False;
-    p.text->gc = Tk_GetGC(masterPtr->tkwin,
-	 GCFont|GCForeground|GCGraphicsExposures,
-	 &gcValues);
+    p.text->gc = Tk_GetGC(masterPtr->tkwin, GCFont | GCForeground | GCGraphicsExposures, &gcValues);
 
     return p.text;
 
-  error:
+error:
 
     FreeItem(p);
     return NULL;
@@ -935,26 +857,23 @@ AddNewText(CmpMaster * masterPtr, CmpLine * line, int argc, char ** argv)
  *
  *----------------------------------------------------------------------
  */
-static ClientData
-ImgCmpGet(Tk_Window tkwin, ClientData masterData)
+static ClientData ImgCmpGet(Tk_Window tkwin, ClientData masterData)
 {
     CmpMaster *masterPtr = (CmpMaster *)masterData;
 
     if (Tk_Display(tkwin) == masterPtr->display) {
-	CmpInstance *instance = (CmpInstance *) ckalloc(sizeof(CmpInstance));
-	if (instance) {
-	    instance->master = masterPtr;
-	    instance->tkwin  = tkwin;
-	    masterPtr->winCount++;
-	}
-	return (ClientData) instance;
+        CmpInstance *instance = (CmpInstance *)ckalloc(sizeof(CmpInstance));
+        if (instance) {
+            instance->master = masterPtr;
+            instance->tkwin = tkwin;
+            masterPtr->winCount++;
+        }
+        return (ClientData)instance;
     }
 
-    Tcl_AppendResult(masterPtr->interp,
-	"Image \"",
-	Tk_NameOfImage(masterPtr->tkMaster),
-	"\" can only be assigned to display of window \"",
-	Tk_PathName(masterPtr->tkwin), "\"", NULL);
+    Tcl_AppendResult(masterPtr->interp, "Image \"", Tk_NameOfImage(masterPtr->tkMaster),
+                     "\" can only be assigned to display of window \"",
+                     Tk_PathName(masterPtr->tkwin), "\"", NULL);
     Tcl_AddErrorInfo(masterPtr->interp, "\n    (while configuring image \"");
     Tcl_AddErrorInfo(masterPtr->interp, Tk_NameOfImage(masterPtr->tkMaster));
     Tcl_AddErrorInfo(masterPtr->interp, "\")");
@@ -963,94 +882,84 @@ ImgCmpGet(Tk_Window tkwin, ClientData masterData)
     return NULL;
 }
 
-static void
-CalculateMasterSize(ClientData clientData)
+static void CalculateMasterSize(ClientData clientData)
 {
     CmpMaster *masterPtr = (CmpMaster *)clientData;
     CmpLine *lPtr;
     CmpItemPtr p;
 
-    masterPtr->width  = 0;
+    masterPtr->width = 0;
     masterPtr->height = 0;
 
-    for (lPtr = masterPtr->lineHead; lPtr; lPtr=lPtr->next) {
-	lPtr->width  = 0;
-	lPtr->height = 0;
-	for (p.item = lPtr->itemHead; p.item; p.item=p.item->next) {
+    for (lPtr = masterPtr->lineHead; lPtr; lPtr = lPtr->next) {
+        lPtr->width = 0;
+        lPtr->height = 0;
+        for (p.item = lPtr->itemHead; p.item; p.item = p.item->next) {
+            switch (p.item->type) {
+            case TYPE_IMAGE:
+                Tk_SizeOfImage(p.image->image, &p.image->width, &p.image->height);
+                break;
 
-	    switch (p.item->type) {
-	      case TYPE_IMAGE:
-		Tk_SizeOfImage(p.image->image,
-		    &p.image->width, &p.image->height);
-		break;
+            case TYPE_SPACE:
+                /* Do nothing */
+                break;
 
-	      case TYPE_SPACE:
-		/* Do nothing */
-		break;
+            case TYPE_TEXT: {
+                TixFont font;
 
-	      case TYPE_TEXT:
-		{
-		    TixFont font;
+                if (p.text->text == NULL) {
+                    break;
+                }
 
-		    if (p.text->text == NULL) {
-			break;
-		    }
+                if (p.text->font) {
+                    font = p.text->font;
+                } else {
+                    font = masterPtr->font;
+                }
 
-		    if (p.text->font) {
-			font = p.text->font;
-		    } else {
-			font = masterPtr->font;
-		    }
-		
-		    p.text->numChars = -1;
-		    TixComputeTextGeometry(font, p.text->text,
-			p.text->numChars,
-			p.text->wrapLength,
-			&p.text->width, &p.text->height);
-	        }
-		break;
+                p.text->numChars = -1;
+                TixComputeTextGeometry(font, p.text->text, p.text->numChars, p.text->wrapLength,
+                                       &p.text->width, &p.text->height);
+            } break;
 
-	      case TYPE_BITMAP:
-		Tk_SizeOfBitmap(Tk_Display(masterPtr->tkwin),
-		    p.bitmap->bitmap, &p.bitmap->width,
-		    &p.bitmap->height);
-		break;
+            case TYPE_BITMAP:
+                Tk_SizeOfBitmap(Tk_Display(masterPtr->tkwin), p.bitmap->bitmap, &p.bitmap->width,
+                                &p.bitmap->height);
+                break;
 
-	      case TYPE_WIDGET:
+            case TYPE_WIDGET:
 
+                break;
+            }
+            p.item->width += 2 * p.item->padX;
+            p.item->height += 2 * p.item->padY;
 
-		break;
-	    }
-	    p.item->width  += 2*p.item->padX;
-	    p.item->height += 2*p.item->padY;
+            lPtr->width += p.item->width;
+            if (lPtr->height < p.item->height) {
+                lPtr->height = p.item->height;
+            }
+        }
+        lPtr->width += 2 * lPtr->padX;
+        lPtr->height += 2 * lPtr->padY;
 
-	    lPtr->width += p.item->width;
-	    if (lPtr->height < p.item->height) {
-		lPtr->height = p.item->height;
-	    }
-	}
-	lPtr->width  += 2*lPtr->padX;
-	lPtr->height += 2*lPtr->padY;
-
-	if (masterPtr->width < lPtr->width) {
-	    masterPtr->width = lPtr->width;
-	}
-	masterPtr->height += lPtr->height;
+        if (masterPtr->width < lPtr->width) {
+            masterPtr->width = lPtr->width;
+        }
+        masterPtr->height += lPtr->height;
     }
-    masterPtr->width  += 2*masterPtr->padX + 2*masterPtr->borderWidth;
-    masterPtr->height += 2*masterPtr->padY + 2*masterPtr->borderWidth;
+    masterPtr->width += 2 * masterPtr->padX + 2 * masterPtr->borderWidth;
+    masterPtr->height += 2 * masterPtr->padY + 2 * masterPtr->borderWidth;
 
-    Tk_ImageChanged(masterPtr->tkMaster, 0, 0, masterPtr->width,
-	masterPtr->height, masterPtr->width, masterPtr->height);
+    Tk_ImageChanged(masterPtr->tkMaster, 0, 0, masterPtr->width, masterPtr->height,
+                    masterPtr->width, masterPtr->height);
     masterPtr->changing = 0;
 }
 
-static void
-ChangeImageWhenIdle(CmpMaster * masterPtr)
+static void ChangeImageWhenIdle(CmpMaster *masterPtr)
 {
     if (!masterPtr->changing) {
-	masterPtr->changing = 1;
-	Tcl_DoWhenIdle(CalculateMasterSize, (ClientData)masterPtr);
+        masterPtr->changing = 1;
+        Tcl_DoWhenIdle(CalculateMasterSize, (ClientData)masterPtr);
     }
 }
 
@@ -1069,140 +978,136 @@ ChangeImageWhenIdle(CmpMaster * masterPtr)
  *
  *----------------------------------------------------------------------
  */
-static void
-ImgCmpDisplay(clientData, display, drawable, imageX, imageY, width,
-	height, drawableX, drawableY)
-    ClientData clientData;	/* Pointer to CmpInstance structure for
+static void ImgCmpDisplay(clientData, display, drawable, imageX, imageY, width, height, drawableX,
+                          drawableY) ClientData clientData; /* Pointer to CmpInstance structure for
 				 * for instance to be displayed. */
-    Display *display;		/* Display on which to draw image. */
-    Drawable drawable;		/* Pixmap or window in which to draw image. */
-    int imageX, imageY;		/* Upper-left corner of region within image
+Display *display;                                           /* Display on which to draw image. */
+Drawable drawable;        /* Pixmap or window in which to draw image. */
+int imageX, imageY;       /* Upper-left corner of region within image
 				 * to draw. */
-    int width, height;		/* Dimensions of region within image to draw.*/
-    int drawableX, drawableY;	/* Coordinates within drawable that
+int width, height;        /* Dimensions of region within image to draw.*/
+int drawableX, drawableY; /* Coordinates within drawable that
 				 * correspond to imageX and imageY. */
 {
-    CmpInstance *instance = (CmpInstance *) clientData;
-    CmpMaster * masterPtr;
+    CmpInstance *instance = (CmpInstance *)clientData;
+    CmpMaster *masterPtr;
     CmpLine *lPtr;
     CmpItemPtr p;
     int dx, dy, extraX;
 
     if (instance == NULL) {
-	/* attempting to draw into a invalid window (can only be drawn into
+        /* attempting to draw into a invalid window (can only be drawn into
 	 * the original window set by the -window option */
-	return;
+        return;
     }
 
     masterPtr = instance->master;
 
     if (masterPtr == NULL) {
-	/* attempting to draw into a invalid window (can only be drawn into
+        /* attempting to draw into a invalid window (can only be drawn into
 	 * the original window set by the -window option */
-	return;
+        return;
     }
 
     if (masterPtr->showBackground) {
-	Tk_Fill3DRectangle(instance->tkwin, drawable,
-	    masterPtr->background,
-	    drawableX + masterPtr->padX - imageX,
-	    drawableY + masterPtr->padY - imageY,
-	    masterPtr->width  - 2*masterPtr->padX,
-	    masterPtr->height - 2*masterPtr->padY,
-	    masterPtr->borderWidth, masterPtr->relief);
+        Tk_Fill3DRectangle(
+            instance->tkwin, drawable, masterPtr->background, drawableX + masterPtr->padX - imageX,
+            drawableY + masterPtr->padY - imageY, masterPtr->width - 2 * masterPtr->padX,
+            masterPtr->height - 2 * masterPtr->padY, masterPtr->borderWidth, masterPtr->relief);
     }
 
     /* ToDo: Set the clipping region according to the imageX,Y, and
      * width, height */
     dy = drawableY + masterPtr->padY + masterPtr->borderWidth - imageY;
 
-    for (lPtr = masterPtr->lineHead; lPtr; lPtr=lPtr->next) {
-	dx = drawableX + masterPtr->padX - imageX;
-	dx += lPtr->padX;
-	dy += lPtr->padY;
+    for (lPtr = masterPtr->lineHead; lPtr; lPtr = lPtr->next) {
+        dx = drawableX + masterPtr->padX - imageX;
+        dx += lPtr->padX;
+        dy += lPtr->padY;
 
-	extraX = masterPtr->width - 2*masterPtr->padX - lPtr->width;
-	switch (lPtr->anchor) {
-	  case TK_ANCHOR_SW: case TK_ANCHOR_W: case TK_ANCHOR_NW:
-	    extraX = 0;
-	    break;
-	  case TK_ANCHOR_N: case TK_ANCHOR_CENTER: case TK_ANCHOR_S:
-	    extraX /= 2;
-	    break;
-	  case TK_ANCHOR_SE: case TK_ANCHOR_E: case TK_ANCHOR_NE:
-	    break;
-	}
-	dx += extraX;
+        extraX = masterPtr->width - 2 * masterPtr->padX - lPtr->width;
+        switch (lPtr->anchor) {
+        case TK_ANCHOR_SW:
+        case TK_ANCHOR_W:
+        case TK_ANCHOR_NW:
+            extraX = 0;
+            break;
+        case TK_ANCHOR_N:
+        case TK_ANCHOR_CENTER:
+        case TK_ANCHOR_S:
+            extraX /= 2;
+            break;
+        case TK_ANCHOR_SE:
+        case TK_ANCHOR_E:
+        case TK_ANCHOR_NE:
+            break;
+        }
+        dx += extraX;
 
-	for (p.item = lPtr->itemHead; p.item; p.item=p.item->next) {
-	    int extraY;
-	    dx += p.item->padX;
+        for (p.item = lPtr->itemHead; p.item; p.item = p.item->next) {
+            int extraY;
+            dx += p.item->padX;
 
-	    extraY = lPtr->height - 2*lPtr->padY - p.item->height;
-	    switch (p.item->anchor) {
-	      case TK_ANCHOR_SW: case TK_ANCHOR_S: case TK_ANCHOR_SE:
-		break;
-	      case TK_ANCHOR_W: case TK_ANCHOR_CENTER: case TK_ANCHOR_E:
-		extraY /= 2;
-		break;
-	      case TK_ANCHOR_NW: case TK_ANCHOR_N: case TK_ANCHOR_NE:
-		extraY = 0;
-		break;
-	    }
+            extraY = lPtr->height - 2 * lPtr->padY - p.item->height;
+            switch (p.item->anchor) {
+            case TK_ANCHOR_SW:
+            case TK_ANCHOR_S:
+            case TK_ANCHOR_SE:
+                break;
+            case TK_ANCHOR_W:
+            case TK_ANCHOR_CENTER:
+            case TK_ANCHOR_E:
+                extraY /= 2;
+                break;
+            case TK_ANCHOR_NW:
+            case TK_ANCHOR_N:
+            case TK_ANCHOR_NE:
+                extraY = 0;
+                break;
+            }
 
-	    switch (p.item->type) {
-	      case TYPE_IMAGE:
-		Tk_RedrawImage(p.image->image, 0, 0,
-		    p.image->width  - 2*p.item->padX,
-		    p.image->height - 2*p.item->padY,
-		    drawable, dx, dy+extraY);
-		break;
+            switch (p.item->type) {
+            case TYPE_IMAGE:
+                Tk_RedrawImage(p.image->image, 0, 0, p.image->width - 2 * p.item->padX,
+                               p.image->height - 2 * p.item->padY, drawable, dx, dy + extraY);
+                break;
 
-	      case TYPE_SPACE:
-		/* Do nothing */
-		break;
+            case TYPE_SPACE:
+                /* Do nothing */
+                break;
 
-	      case TYPE_TEXT:
-		{
-		    TixFont font;
+            case TYPE_TEXT: {
+                TixFont font;
 
-		    if (p.text->text == NULL) {
-			break;
-		    }
+                if (p.text->text == NULL) {
+                    break;
+                }
 
-		    if (p.text->font) {
-			font = p.text->font;
-		    } else {
-			font = masterPtr->font;
-		    }
+                if (p.text->font) {
+                    font = p.text->font;
+                } else {
+                    font = masterPtr->font;
+                }
 
-		    TixDisplayText(Tk_Display(instance->tkwin), drawable,
-			font, p.text->text, p.text->numChars,
-			dx, dy+extraY,
-			p.text->width - 2*p.item->padX,
-			p.text->justify,
-			p.text->underline,
-			p.text->gc);
-	        }
-		break;
+                TixDisplayText(Tk_Display(instance->tkwin), drawable, font, p.text->text,
+                               p.text->numChars, dx, dy + extraY, p.text->width - 2 * p.item->padX,
+                               p.text->justify, p.text->underline, p.text->gc);
+            } break;
 
-	      case TYPE_BITMAP:
-		XCopyPlane(Tk_Display(instance->tkwin), p.bitmap->bitmap,
-		    drawable, p.bitmap->gc, 0, 0,
-		    p.bitmap->width  - 2*p.item->padX,
-		    p.bitmap->height - 2*p.item->padY,
-		    dx, dy+extraY, 1);
+            case TYPE_BITMAP:
+                XCopyPlane(Tk_Display(instance->tkwin), p.bitmap->bitmap, drawable, p.bitmap->gc, 0,
+                           0, p.bitmap->width - 2 * p.item->padX,
+                           p.bitmap->height - 2 * p.item->padY, dx, dy + extraY, 1);
 
-		break;
+                break;
 
-	      case TYPE_WIDGET:
+            case TYPE_WIDGET:
 
-
-		break;
-	    }
-	    dx += p.item->width - p.item->padX;
-	}
-	dy += lPtr->height - lPtr->padY;
+                break;
+            }
+            dx += p.item->width - p.item->padX;
+        }
+        dy += lPtr->height - lPtr->padY;
     }
 }
 
@@ -1227,20 +1132,18 @@ ImgCmpDisplay(clientData, display, drawable, imageX, imageY, width,
  *----------------------------------------------------------------------
  */
 
-static void
-ImgCmpFree(ClientData clientData, Display * display)
+static void ImgCmpFree(ClientData clientData, Display *display)
 {
-    CmpInstance *instance = (CmpInstance *) clientData;
+    CmpInstance *instance = (CmpInstance *)clientData;
     /* Free per-instance resources and data */
     instance->master->winCount--;
-    ckfree((char *) instance);
+    ckfree((char *)instance);
 }
 
-static void FreeLine(CmpLine * lPtr)
+static void FreeLine(CmpLine *lPtr)
 {
-    Tk_FreeOptions(lineConfigSpecs, (char *)lPtr,
-	Tk_Display(lPtr->masterPtr->tkwin), 0);
-    ckfree((char *) lPtr);
+    Tk_FreeOptions(lineConfigSpecs, (char *)lPtr, Tk_Display(lPtr->masterPtr->tkwin), 0);
+    ckfree((char *)lPtr);
 }
 
 static void FreeItem(CmpItemPtr p)
@@ -1248,35 +1151,35 @@ static void FreeItem(CmpItemPtr p)
     Display *display = p.item->line->masterPtr->display;
 
     switch (p.item->type) {
-      case TYPE_IMAGE:
-	if (p.image->image) {
-	    Tk_FreeImage(p.image->image);
-	}
-	Tk_FreeOptions(imageConfigSpecs, (char *)p.image, display, 0);
-	break;
+    case TYPE_IMAGE:
+        if (p.image->image) {
+            Tk_FreeImage(p.image->image);
+        }
+        Tk_FreeOptions(imageConfigSpecs, (char *)p.image, display, 0);
+        break;
 
-      case TYPE_SPACE:
-	Tk_FreeOptions(spaceConfigSpecs, (char *)p.space, display, 0);
-	break;
+    case TYPE_SPACE:
+        Tk_FreeOptions(spaceConfigSpecs, (char *)p.space, display, 0);
+        break;
 
-      case TYPE_TEXT:
-	if (p.text->gc != None) {
-	    Tk_FreeGC(display, p.text->gc);
-	}
-	Tk_FreeOptions(textConfigSpecs, (char *)p.text, display, 0);
-	break;
+    case TYPE_TEXT:
+        if (p.text->gc != None) {
+            Tk_FreeGC(display, p.text->gc);
+        }
+        Tk_FreeOptions(textConfigSpecs, (char *)p.text, display, 0);
+        break;
 
-      case TYPE_BITMAP:
-	if (p.bitmap->gc != None) {
-	    Tk_FreeGC(display, p.bitmap->gc);
-	}
-	Tk_FreeOptions(bitmapConfigSpecs, (char *)p.bitmap, display, 0);
-	break;
+    case TYPE_BITMAP:
+        if (p.bitmap->gc != None) {
+            Tk_FreeGC(display, p.bitmap->gc);
+        }
+        Tk_FreeOptions(bitmapConfigSpecs, (char *)p.bitmap, display, 0);
+        break;
 
-      case TYPE_WIDGET:
-	break;
+    case TYPE_WIDGET:
+        break;
     }
-    ckfree((char *) p.item);
+    ckfree((char *)p.item);
 }
 
 /*
@@ -1299,57 +1202,54 @@ static void FreeItem(CmpItemPtr p)
  *
  *----------------------------------------------------------------------
  */
-static void
-ImgCmpFreeResources(ClientData masterData)
+static void ImgCmpFreeResources(ClientData masterData)
 {
-    CmpMaster *masterPtr = (CmpMaster *) masterData;
-    CmpLine * lPtr;
+    CmpMaster *masterPtr = (CmpMaster *)masterData;
+    CmpLine *lPtr;
     CmpItemPtr p;
 
-
     if (masterPtr->tkwin == NULL) {
-        return ;
+        return;
     }
 
-    Tcl_Preserve((ClientData) masterPtr);
+    Tcl_Preserve((ClientData)masterPtr);
 
     if (masterPtr->isDeleted == 0) {
+        masterPtr->isDeleted = 1;
 
-	    masterPtr->isDeleted = 1;
+        for (lPtr = masterPtr->lineHead; lPtr;) {
+            CmpLine *toDelete = lPtr;
+            lPtr = lPtr->next;
 
-	    for (lPtr=masterPtr->lineHead; lPtr;) {
-		    CmpLine * toDelete = lPtr;
-		    lPtr = lPtr->next;
+            for (p.item = toDelete->itemHead; p.item;) {
+                CmpItemPtr toDelete;
 
-		    for (p.item=toDelete->itemHead; p.item;) {
-			    CmpItemPtr toDelete;
+                toDelete.item = p.item;
+                p.item = p.item->next;
 
-			    toDelete.item = p.item;
-			    p.item=p.item->next;
+                FreeItem(toDelete);
+            }
+            FreeLine(toDelete);
+        }
 
-			    FreeItem(toDelete);
-		    }
-		    FreeLine(toDelete);
-	    }
+        if (masterPtr->changing) {
+            Tcl_CancelIdleCall(CalculateMasterSize, (ClientData)masterPtr);
+        }
+        masterPtr->tkMaster = NULL;
 
-	    if (masterPtr->changing) {
-		    Tcl_CancelIdleCall(CalculateMasterSize, (ClientData)masterPtr);
-	    }
-	    masterPtr->tkMaster = NULL;
+        if (masterPtr->imageCmd != NULL) {
+            Tcl_DeleteCommandFromToken(masterPtr->interp, masterPtr->imageCmd);
+            masterPtr->imageCmd = NULL;
+        }
 
-	    if (masterPtr->imageCmd != NULL) {
-		    Tcl_DeleteCommandFromToken(masterPtr->interp, masterPtr->imageCmd);
-		    masterPtr->imageCmd = NULL;
-	    }
+        if (masterPtr->gc != None) {
+            Tk_FreeGC(masterPtr->display, masterPtr->gc);
+        }
 
-	    if (masterPtr->gc != None) {
-		    Tk_FreeGC(masterPtr->display, masterPtr->gc);
-	    }
-
-	    Tk_FreeOptions(configSpecs, (char *) masterPtr, masterPtr->display, 0);
+        Tk_FreeOptions(configSpecs, (char *)masterPtr, masterPtr->display, 0);
     }
 
-    Tcl_Release((ClientData) masterPtr);
+    Tcl_Release((ClientData)masterPtr);
 }
 
 /*
@@ -1368,12 +1268,11 @@ ImgCmpFreeResources(ClientData masterData)
  *
  *----------------------------------------------------------------------
  */
-static void
-ImgCmpDelete(ClientData masterData)
+static void ImgCmpDelete(ClientData masterData)
 {
-    CmpMaster *masterPtr = (CmpMaster *) masterData;
+    CmpMaster *masterPtr = (CmpMaster *)masterData;
     ImgCmpFreeResources(masterData);
-    ckfree((char *) masterPtr);
+    ckfree((char *)masterPtr);
 }
 
 /*
@@ -1392,16 +1291,14 @@ ImgCmpDelete(ClientData masterData)
  *
  *----------------------------------------------------------------------
  */
-static void
-ImgCmpCmdDeletedProc(ClientData clientData)
+static void ImgCmpCmdDeletedProc(ClientData clientData)
 {
-    CmpMaster *masterPtr = (CmpMaster *) clientData;
+    CmpMaster *masterPtr = (CmpMaster *)clientData;
 
     masterPtr->imageCmd = NULL;
 
     if (masterPtr->tkMaster != NULL) {
-	    Tk_DeleteImage(masterPtr->interp,
-			   Tk_NameOfImage(masterPtr->tkMaster));
+        Tk_DeleteImage(masterPtr->interp, Tk_NameOfImage(masterPtr->tkMaster));
     }
 }
 /*
@@ -1421,8 +1318,8 @@ ImgCmpCmdDeletedProc(ClientData clientData)
  *
  *----------------------------------------------------------------------
  */
-static void
-ImageProc(ClientData clientData, int x, int y, int width, int height, int imgWidth, int imgHeight)
+static void ImageProc(ClientData clientData, int x, int y, int width, int height, int imgWidth,
+                      int imgHeight)
 {
     CmpItemPtr p;
 
@@ -1430,4 +1327,3 @@ ImageProc(ClientData clientData, int x, int y, int width, int height, int imgWid
 
     ChangeImageWhenIdle(p.item->line->masterPtr);
 }
-

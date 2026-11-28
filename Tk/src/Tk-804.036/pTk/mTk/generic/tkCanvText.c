@@ -21,11 +21,11 @@
  * The structure below defines the record for each text item.
  */
 
-typedef struct TextItem  {
-    Tk_Item header;		/* Generic stuff that's the same for all
+typedef struct TextItem {
+    Tk_Item header; /* Generic stuff that's the same for all
 				 * types.  MUST BE FIRST IN STRUCTURE. */
     Tk_CanvasTextInfo *textInfoPtr;
-				/* Pointer to a structure containing
+    /* Pointer to a structure containing
 				 * information about the selection and
 				 * insertion cursor.  The structure is owned
 				 * by (and shared with) the generic canvas
@@ -34,26 +34,26 @@ typedef struct TextItem  {
      * Fields that are set by widget commands other than "configure".
      */
 
-    double x, y;		/* Positioning point for text. */
-    int insertPos;		/* Character index of character just before
+    double x, y;   /* Positioning point for text. */
+    int insertPos; /* Character index of character just before
 				 * which the insertion cursor is displayed. */
 
     /*
      * Configuration settings that are updated by Tk_ConfigureWidget.
      */
 
-    Tk_Anchor anchor;		/* Where to anchor text relative to (x,y). */
+    Tk_Anchor anchor; /* Where to anchor text relative to (x,y). */
     Tk_TSOffset tsoffset;
-    XColor *color;		/* Color for text. */
-    XColor *activeColor;	/* Color for text. */
-    XColor *disabledColor;	/* Color for text. */
-    Tk_Font tkfont;		/* Font for drawing text. */
-    Tk_Justify justify;		/* Justification mode for text. */
-    Pixmap stipple;		/* Stipple bitmap for text, or None. */
-    Pixmap activeStipple;	/* Stipple bitmap for text, or None. */
-    Pixmap disabledStipple;	/* Stipple bitmap for text, or None. */
-    char *text;			/* Text for item (malloc-ed). */
-    int width;			/* Width of lines for word-wrap, pixels.
+    XColor *color;          /* Color for text. */
+    XColor *activeColor;    /* Color for text. */
+    XColor *disabledColor;  /* Color for text. */
+    Tk_Font tkfont;         /* Font for drawing text. */
+    Tk_Justify justify;     /* Justification mode for text. */
+    Pixmap stipple;         /* Stipple bitmap for text, or None. */
+    Pixmap activeStipple;   /* Stipple bitmap for text, or None. */
+    Pixmap disabledStipple; /* Stipple bitmap for text, or None. */
+    char *text;             /* Text for item (malloc-ed). */
+    int width;              /* Width of lines for word-wrap, pixels.
 				 * Zero means no word-wrap. */
 
     /*
@@ -61,18 +61,18 @@ typedef struct TextItem  {
      * configuration settings above.
      */
 
-    int numChars;		/* Length of text in characters. */
-    int numBytes;		/* Length of text in bytes. */
-    Tk_TextLayout textLayout;	/* Cached text layout information. */
-    int leftEdge;		/* Pixel location of the left edge of the
+    int numChars;             /* Length of text in characters. */
+    int numBytes;             /* Length of text in bytes. */
+    Tk_TextLayout textLayout; /* Cached text layout information. */
+    int leftEdge;             /* Pixel location of the left edge of the
 				 * text item; where the left border of the
 				 * text layout is drawn. */
-    int rightEdge;		/* Pixel just to right of right edge of
+    int rightEdge;            /* Pixel just to right of right edge of
 				 * area of text item.  Used for selecting up
 				 * to end of line. */
-    GC gc;			/* Graphics context for drawing text. */
-    GC selTextGC;		/* Graphics context for selected text. */
-    GC cursorOffGC;		/* If not None, this gives a graphics context
+    GC gc;                    /* Graphics context for drawing text. */
+    GC selTextGC;             /* Graphics context for selected text. */
+    GC cursorOffGC;           /* If not None, this gives a graphics context
 				 * to use to draw the insertion cursor when
 				 * it's off.  Used if the selection and
 				 * insertion cursor colors are the same.  */
@@ -83,101 +83,75 @@ typedef struct TextItem  {
  * Information used for parsing configuration specs:
  */
 
-static Tk_CustomOption stateOption = {
-    TkStateParseProc,
-    TkStatePrintProc, (ClientData) 2
-};
-static Tk_CustomOption tagsOption = {
-    Tk_CanvasTagsParseProc,
-    Tk_CanvasTagsPrintProc, (ClientData) NULL
-};
-static Tk_CustomOption offsetOption = {
-    Tk_OffsetParseProc,
-    Tk_OffsetPrintProc, (ClientData) (TK_OFFSET_RELATIVE)
-};
+static Tk_CustomOption stateOption = { TkStateParseProc, TkStatePrintProc, (ClientData)2 };
+static Tk_CustomOption tagsOption = { Tk_CanvasTagsParseProc, Tk_CanvasTagsPrintProc,
+                                      (ClientData)NULL };
+static Tk_CustomOption offsetOption = { Tk_OffsetParseProc, Tk_OffsetPrintProc,
+                                        (ClientData)(TK_OFFSET_RELATIVE) };
 
 static Tk_ConfigSpec configSpecs[] = {
-    {TK_CONFIG_COLOR, "-activefill", (char *) NULL, (char *) NULL,
-	(char *) NULL, Tk_Offset(TextItem, activeColor), TK_CONFIG_NULL_OK},
-    {TK_CONFIG_BITMAP, "-activestipple", (char *) NULL, (char *) NULL,
-	(char *) NULL, Tk_Offset(TextItem, activeStipple), TK_CONFIG_NULL_OK},
-    {TK_CONFIG_ANCHOR, "-anchor", (char *) NULL, (char *) NULL,
-	"center", Tk_Offset(TextItem, anchor),
-	TK_CONFIG_DONT_SET_DEFAULT},
-    {TK_CONFIG_COLOR, "-disabledfill", (char *) NULL, (char *) NULL,
-	(char *) NULL, Tk_Offset(TextItem, disabledColor), TK_CONFIG_NULL_OK},
-    {TK_CONFIG_BITMAP, "-disabledstipple", (char *) NULL, (char *) NULL,
-	(char *) NULL, Tk_Offset(TextItem, disabledStipple), TK_CONFIG_NULL_OK},
-    {TK_CONFIG_COLOR, "-fill", (char *) NULL, (char *) NULL,
-	"black", Tk_Offset(TextItem, color), TK_CONFIG_NULL_OK},
-    {TK_CONFIG_FONT, "-font", (char *) NULL, (char *) NULL,
-	DEF_CANVTEXT_FONT, Tk_Offset(TextItem, tkfont), 0},
-    {TK_CONFIG_JUSTIFY, "-justify", (char *) NULL, (char *) NULL,
-	"left", Tk_Offset(TextItem, justify),
-	TK_CONFIG_DONT_SET_DEFAULT},
-    {TK_CONFIG_CUSTOM, "-offset", (char *) NULL, (char *) NULL,
-	"0 0", Tk_Offset(TextItem, tsoffset),
-	TK_CONFIG_DONT_SET_DEFAULT, &offsetOption},
-    {TK_CONFIG_CUSTOM, "-state", (char *) NULL, (char *) NULL,
-	(char *) NULL, Tk_Offset(Tk_Item, state), TK_CONFIG_NULL_OK,
-	&stateOption},
-    {TK_CONFIG_BITMAP, "-stipple", (char *) NULL, (char *) NULL,
-	(char *) NULL, Tk_Offset(TextItem, stipple), TK_CONFIG_NULL_OK},
-    {TK_CONFIG_CUSTOM, "-tags", (char *) NULL, (char *) NULL,
-	(char *) NULL, 0, TK_CONFIG_NULL_OK, &tagsOption},
-    {TK_CONFIG_STRING, "-text", (char *) NULL, (char *) NULL,
-	"", Tk_Offset(TextItem, text), 0},
-    {TK_CONFIG_CALLBACK, "-updatecommand", (char *) NULL, (char *) NULL,
-	(char *) NULL, Tk_Offset(Tk_Item, updateCmd), TK_CONFIG_NULL_OK},
-    {TK_CONFIG_PIXELS, "-width", (char *) NULL, (char *) NULL,
-	"0", Tk_Offset(TextItem, width), TK_CONFIG_DONT_SET_DEFAULT},
-    {TK_CONFIG_END, (char *) NULL, (char *) NULL, (char *) NULL,
-	(char *) NULL, 0, 0}
+    { TK_CONFIG_COLOR, "-activefill", (char *)NULL, (char *)NULL, (char *)NULL,
+      Tk_Offset(TextItem, activeColor), TK_CONFIG_NULL_OK },
+    { TK_CONFIG_BITMAP, "-activestipple", (char *)NULL, (char *)NULL, (char *)NULL,
+      Tk_Offset(TextItem, activeStipple), TK_CONFIG_NULL_OK },
+    { TK_CONFIG_ANCHOR, "-anchor", (char *)NULL, (char *)NULL, "center",
+      Tk_Offset(TextItem, anchor), TK_CONFIG_DONT_SET_DEFAULT },
+    { TK_CONFIG_COLOR, "-disabledfill", (char *)NULL, (char *)NULL, (char *)NULL,
+      Tk_Offset(TextItem, disabledColor), TK_CONFIG_NULL_OK },
+    { TK_CONFIG_BITMAP, "-disabledstipple", (char *)NULL, (char *)NULL, (char *)NULL,
+      Tk_Offset(TextItem, disabledStipple), TK_CONFIG_NULL_OK },
+    { TK_CONFIG_COLOR, "-fill", (char *)NULL, (char *)NULL, "black", Tk_Offset(TextItem, color),
+      TK_CONFIG_NULL_OK },
+    { TK_CONFIG_FONT, "-font", (char *)NULL, (char *)NULL, DEF_CANVTEXT_FONT,
+      Tk_Offset(TextItem, tkfont), 0 },
+    { TK_CONFIG_JUSTIFY, "-justify", (char *)NULL, (char *)NULL, "left",
+      Tk_Offset(TextItem, justify), TK_CONFIG_DONT_SET_DEFAULT },
+    { TK_CONFIG_CUSTOM, "-offset", (char *)NULL, (char *)NULL, "0 0", Tk_Offset(TextItem, tsoffset),
+      TK_CONFIG_DONT_SET_DEFAULT, &offsetOption },
+    { TK_CONFIG_CUSTOM, "-state", (char *)NULL, (char *)NULL, (char *)NULL,
+      Tk_Offset(Tk_Item, state), TK_CONFIG_NULL_OK, &stateOption },
+    { TK_CONFIG_BITMAP, "-stipple", (char *)NULL, (char *)NULL, (char *)NULL,
+      Tk_Offset(TextItem, stipple), TK_CONFIG_NULL_OK },
+    { TK_CONFIG_CUSTOM, "-tags", (char *)NULL, (char *)NULL, (char *)NULL, 0, TK_CONFIG_NULL_OK,
+      &tagsOption },
+    { TK_CONFIG_STRING, "-text", (char *)NULL, (char *)NULL, "", Tk_Offset(TextItem, text), 0 },
+    { TK_CONFIG_CALLBACK, "-updatecommand", (char *)NULL, (char *)NULL, (char *)NULL,
+      Tk_Offset(Tk_Item, updateCmd), TK_CONFIG_NULL_OK },
+    { TK_CONFIG_PIXELS, "-width", (char *)NULL, (char *)NULL, "0", Tk_Offset(TextItem, width),
+      TK_CONFIG_DONT_SET_DEFAULT },
+    { TK_CONFIG_END, (char *)NULL, (char *)NULL, (char *)NULL, (char *)NULL, 0, 0 }
 };
 
 /*
  * Prototypes for procedures defined in this file:
  */
 
-static void		ComputeTextBbox _ANSI_ARGS_((Tk_Canvas canvas,
-			    TextItem *textPtr));
-static int		ConfigureText _ANSI_ARGS_((Tcl_Interp *interp,
-			    Tk_Canvas canvas, Tk_Item *itemPtr, int argc,
-			    Tcl_Obj *CONST objv[], int flags));
-static int		CreateText _ANSI_ARGS_((Tcl_Interp *interp,
-			    Tk_Canvas canvas, struct Tk_Item *itemPtr,
-			    int argc, Tcl_Obj *CONST objv[]));
-static void		DeleteText _ANSI_ARGS_((Tk_Canvas canvas,
-			    Tk_Item *itemPtr, Display *display));
-static void		DisplayCanvText _ANSI_ARGS_((Tk_Canvas canvas,
-			    Tk_Item *itemPtr, Display *display, Drawable dst,
-			    int x, int y, int width, int height));
-static int		GetSelText _ANSI_ARGS_((Tk_Canvas canvas,
-			    Tk_Item *itemPtr, int offset, char *buffer,
-			    int maxBytes));
-static int		GetTextIndex _ANSI_ARGS_((Tcl_Interp *interp,
-			    Tk_Canvas canvas, Tk_Item *itemPtr,
-			    Tcl_Obj *obj, int *indexPtr));
-static void		ScaleText _ANSI_ARGS_((Tk_Canvas canvas,
-			    Tk_Item *itemPtr, double originX, double originY,
-			    double scaleX, double scaleY));
-static void		SetTextCursor _ANSI_ARGS_((Tk_Canvas canvas,
-			    Tk_Item *itemPtr, int index));
-static int		TextCoords _ANSI_ARGS_((Tcl_Interp *interp,
-			    Tk_Canvas canvas, Tk_Item *itemPtr,
-			    int argc, Tcl_Obj *CONST objv[]));
-static void		TextDeleteChars _ANSI_ARGS_((Tk_Canvas canvas,
-			    Tk_Item *itemPtr, int first, int last));
-static void		TextInsert _ANSI_ARGS_((Tk_Canvas canvas,
-			    Tk_Item *itemPtr, int beforeThis, Tcl_Obj *string));
-static int		TextToArea _ANSI_ARGS_((Tk_Canvas canvas,
-			    Tk_Item *itemPtr, double *rectPtr));
-static double		TextToPoint _ANSI_ARGS_((Tk_Canvas canvas,
-			    Tk_Item *itemPtr, double *pointPtr));
-static int		TextToPostscript _ANSI_ARGS_((Tcl_Interp *interp,
-			    Tk_Canvas canvas, Tk_Item *itemPtr, int prepass));
-static void		TranslateText _ANSI_ARGS_((Tk_Canvas canvas,
-			    Tk_Item *itemPtr, double deltaX, double deltaY));
+static void ComputeTextBbox _ANSI_ARGS_((Tk_Canvas canvas, TextItem *textPtr));
+static int ConfigureText _ANSI_ARGS_((Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item *itemPtr,
+                                      int argc, Tcl_Obj *CONST objv[], int flags));
+static int CreateText _ANSI_ARGS_((Tcl_Interp * interp, Tk_Canvas canvas, struct Tk_Item *itemPtr,
+                                   int argc, Tcl_Obj *CONST objv[]));
+static void DeleteText _ANSI_ARGS_((Tk_Canvas canvas, Tk_Item *itemPtr, Display *display));
+static void DisplayCanvText _ANSI_ARGS_((Tk_Canvas canvas, Tk_Item *itemPtr, Display *display,
+                                         Drawable dst, int x, int y, int width, int height));
+static int GetSelText _ANSI_ARGS_((Tk_Canvas canvas, Tk_Item *itemPtr, int offset, char *buffer,
+                                   int maxBytes));
+static int GetTextIndex _ANSI_ARGS_((Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item *itemPtr,
+                                     Tcl_Obj *obj, int *indexPtr));
+static void ScaleText _ANSI_ARGS_((Tk_Canvas canvas, Tk_Item *itemPtr, double originX,
+                                   double originY, double scaleX, double scaleY));
+static void SetTextCursor _ANSI_ARGS_((Tk_Canvas canvas, Tk_Item *itemPtr, int index));
+static int TextCoords _ANSI_ARGS_((Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item *itemPtr,
+                                   int argc, Tcl_Obj *CONST objv[]));
+static void TextDeleteChars _ANSI_ARGS_((Tk_Canvas canvas, Tk_Item *itemPtr, int first, int last));
+static void TextInsert _ANSI_ARGS_((Tk_Canvas canvas, Tk_Item *itemPtr, int beforeThis,
+                                    Tcl_Obj *string));
+static int TextToArea _ANSI_ARGS_((Tk_Canvas canvas, Tk_Item *itemPtr, double *rectPtr));
+static double TextToPoint _ANSI_ARGS_((Tk_Canvas canvas, Tk_Item *itemPtr, double *pointPtr));
+static int TextToPostscript _ANSI_ARGS_((Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item *itemPtr,
+                                         int prepass));
+static void TranslateText _ANSI_ARGS_((Tk_Canvas canvas, Tk_Item *itemPtr, double deltaX,
+                                       double deltaY));
 
 /*
  * The structures below defines the rectangle and oval item types
@@ -185,30 +159,30 @@ static void		TranslateText _ANSI_ARGS_((Tk_Canvas canvas,
  */
 
 Tk_ItemType tkTextType = {
-    "text",				/* name */
-    sizeof(TextItem),			/* itemSize */
-    CreateText,				/* createProc */
-    configSpecs,			/* configSpecs */
-    ConfigureText,			/* configureProc */
-    TextCoords,				/* coordProc */
-    DeleteText,				/* deleteProc */
-    DisplayCanvText,			/* displayProc */
-    TK_ITEM_VISITOR_SUPPORT|TK_CONFIG_OBJS,/* flags */
-    TextToPoint,			/* pointProc */
-    TextToArea,				/* areaProc */
-    TextToPostscript,			/* postscriptProc */
-    ScaleText,				/* scaleProc */
-    TranslateText,			/* translateProc */
-    GetTextIndex,			/* indexProc */
-    SetTextCursor,			/* icursorProc */
-    GetSelText,				/* selectionProc */
-    TextInsert,				/* insertProc */
-    TextDeleteChars,			/* dTextProc */
-    (Tk_ItemType *) NULL,		/* nextPtr */
-    (Tk_ItemBboxProc *) ComputeTextBbox,/* bboxProc */
-    Tk_Offset(Tk_VisitorType, visitText), /* acceptProc */
-    NULL,	/* getCoordProc */
-    NULL	/* setCoordProc */
+    "text",                                   /* name */
+    sizeof(TextItem),                         /* itemSize */
+    CreateText,                               /* createProc */
+    configSpecs,                              /* configSpecs */
+    ConfigureText,                            /* configureProc */
+    TextCoords,                               /* coordProc */
+    DeleteText,                               /* deleteProc */
+    DisplayCanvText,                          /* displayProc */
+    TK_ITEM_VISITOR_SUPPORT | TK_CONFIG_OBJS, /* flags */
+    TextToPoint,                              /* pointProc */
+    TextToArea,                               /* areaProc */
+    TextToPostscript,                         /* postscriptProc */
+    ScaleText,                                /* scaleProc */
+    TranslateText,                            /* translateProc */
+    GetTextIndex,                             /* indexProc */
+    SetTextCursor,                            /* icursorProc */
+    GetSelText,                               /* selectionProc */
+    TextInsert,                               /* insertProc */
+    TextDeleteChars,                          /* dTextProc */
+    (Tk_ItemType *)NULL,                      /* nextPtr */
+    (Tk_ItemBboxProc *)ComputeTextBbox,       /* bboxProc */
+    Tk_Offset(Tk_VisitorType, visitText),     /* acceptProc */
+    NULL,                                     /* getCoordProc */
+    NULL                                      /* setCoordProc */
 };
 
 /*
@@ -231,14 +205,14 @@ Tk_ItemType tkTextType = {
  *--------------------------------------------------------------
  */
 
-static int
-CreateText(Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item * itemPtr, int objc, Tcl_Obj *CONST objv[])
+static int CreateText(Tcl_Interp *interp, Tk_Canvas canvas, Tk_Item *itemPtr, int objc,
+                      Tcl_Obj *CONST objv[])
 {
-    TextItem *textPtr = (TextItem *) itemPtr;
+    TextItem *textPtr = (TextItem *)itemPtr;
     int i;
 
     if (objc == 0) {
-	panic("canvas did not pass any coords\n");
+        panic("canvas did not pass any coords\n");
     }
 
     /*
@@ -248,32 +222,32 @@ CreateText(Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item * itemPtr, int objc, T
 
     textPtr->textInfoPtr = Tk_CanvasGetTextInfo(canvas);
 
-    textPtr->insertPos	= 0;
+    textPtr->insertPos = 0;
 
-    textPtr->anchor	= TK_ANCHOR_CENTER;
+    textPtr->anchor = TK_ANCHOR_CENTER;
     textPtr->tsoffset.flags = 0;
     textPtr->tsoffset.xoffset = 0;
     textPtr->tsoffset.yoffset = 0;
-    textPtr->color	= NULL;
+    textPtr->color = NULL;
     textPtr->activeColor = NULL;
     textPtr->disabledColor = NULL;
-    textPtr->tkfont	= NULL;
-    textPtr->justify	= TK_JUSTIFY_LEFT;
-    textPtr->stipple	= None;
+    textPtr->tkfont = NULL;
+    textPtr->justify = TK_JUSTIFY_LEFT;
+    textPtr->stipple = None;
     textPtr->activeStipple = None;
     textPtr->disabledStipple = None;
-    textPtr->text	= NULL;
-    textPtr->width	= 0;
+    textPtr->text = NULL;
+    textPtr->width = 0;
 
-    textPtr->numChars	= 0;
-    textPtr->numBytes	= 0;
+    textPtr->numChars = 0;
+    textPtr->numBytes = 0;
     textPtr->textLayout = NULL;
-    textPtr->leftEdge	= 0;
-    textPtr->rightEdge	= 0;
-    textPtr->gc		= None;
-    textPtr->selTextGC	= None;
+    textPtr->leftEdge = 0;
+    textPtr->rightEdge = 0;
+    textPtr->gc = None;
+    textPtr->selTextGC = None;
     textPtr->cursorOffGC = None;
-    textPtr->tile        = NULL;
+    textPtr->tile = NULL;
 
     /*
      * Process the arguments to fill in the item record.
@@ -281,22 +255,22 @@ CreateText(Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item * itemPtr, int objc, T
      */
 
     if (objc == 1) {
-	i = 1;
+        i = 1;
     } else {
-	char *arg = Tcl_GetString(objv[1]);
-	i = 2;
-	if ((arg[0] == '-') && (arg[1] >= 'a') && (arg[1] <= 'z')) {
-	    i = 1;
-	}
+        char *arg = Tcl_GetString(objv[1]);
+        i = 2;
+        if ((arg[0] == '-') && (arg[1] >= 'a') && (arg[1] <= 'z')) {
+            i = 1;
+        }
     }
     if ((TextCoords(interp, canvas, itemPtr, i, objv) != TCL_OK)) {
-	goto error;
+        goto error;
     }
-    if (ConfigureText(interp, canvas, itemPtr, objc-i, objv+i, 0) == TCL_OK) {
-	return TCL_OK;
+    if (ConfigureText(interp, canvas, itemPtr, objc - i, objv + i, 0) == TCL_OK) {
+        return TCL_OK;
     }
 
-    error:
+error:
     DeleteText(canvas, itemPtr, Tk_Display(Tk_CanvasTkwin(canvas)));
     return TCL_ERROR;
 }
@@ -319,43 +293,41 @@ CreateText(Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item * itemPtr, int objc, T
  *--------------------------------------------------------------
  */
 
-static int
-TextCoords(Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item * itemPtr, int objc, Tcl_Obj *CONST objv[])
+static int TextCoords(Tcl_Interp *interp, Tk_Canvas canvas, Tk_Item *itemPtr, int objc,
+                      Tcl_Obj *CONST objv[])
 {
-    TextItem *textPtr = (TextItem *) itemPtr;
+    TextItem *textPtr = (TextItem *)itemPtr;
 
     if (objc == 0) {
-	Tcl_Obj *obj = Tcl_NewObj();
-	Tcl_Obj *subobj = Tcl_NewDoubleObj(textPtr->x);
-	Tcl_ListObjAppendElement(interp, obj, subobj);
-	subobj = Tcl_NewDoubleObj(textPtr->y);
-	Tcl_ListObjAppendElement(interp, obj, subobj);
-	Tcl_SetObjResult(interp, obj);
+        Tcl_Obj *obj = Tcl_NewObj();
+        Tcl_Obj *subobj = Tcl_NewDoubleObj(textPtr->x);
+        Tcl_ListObjAppendElement(interp, obj, subobj);
+        subobj = Tcl_NewDoubleObj(textPtr->y);
+        Tcl_ListObjAppendElement(interp, obj, subobj);
+        Tcl_SetObjResult(interp, obj);
     } else if (objc < 3) {
-	if (objc==1) {
-	    if (Tcl_ListObjGetElements(interp, objv[0], &objc,
-		    (Tcl_Obj ***) &objv) != TCL_OK) {
-		return TCL_ERROR;
-	    } else if (objc != 2) {
-		char buf[64 + TCL_INTEGER_SPACE];
+        if (objc == 1) {
+            if (Tcl_ListObjGetElements(interp, objv[0], &objc, (Tcl_Obj ***)&objv) != TCL_OK) {
+                return TCL_ERROR;
+            } else if (objc != 2) {
+                char buf[64 + TCL_INTEGER_SPACE];
 
-		sprintf(buf, "wrong # coordinates: expected 2, got %d", objc);
-		Tcl_SetResult(interp, buf, TCL_VOLATILE);
-		return TCL_ERROR;
-	    }
-	}
-	if ((Tk_CanvasGetCoordFromObj(interp, canvas, objv[0], &textPtr->x) != TCL_OK)
-		|| (Tk_CanvasGetCoordFromObj(interp, canvas, objv[1],
-  		    &textPtr->y) != TCL_OK)) {
-	    return TCL_ERROR;
-	}
-	ComputeTextBbox(canvas, textPtr);
+                sprintf(buf, "wrong # coordinates: expected 2, got %d", objc);
+                Tcl_SetResult(interp, buf, TCL_VOLATILE);
+                return TCL_ERROR;
+            }
+        }
+        if ((Tk_CanvasGetCoordFromObj(interp, canvas, objv[0], &textPtr->x) != TCL_OK) ||
+            (Tk_CanvasGetCoordFromObj(interp, canvas, objv[1], &textPtr->y) != TCL_OK)) {
+            return TCL_ERROR;
+        }
+        ComputeTextBbox(canvas, textPtr);
     } else {
-	char buf[64 + TCL_INTEGER_SPACE];
+        char buf[64 + TCL_INTEGER_SPACE];
 
-	sprintf(buf, "wrong # coordinates: expected 0 or 2, got %d", objc);
-	Tcl_SetResult(interp, buf, TCL_VOLATILE);
-	return TCL_ERROR;
+        sprintf(buf, "wrong # coordinates: expected 0 or 2, got %d", objc);
+        Tcl_SetResult(interp, buf, TCL_VOLATILE);
+        return TCL_ERROR;
     }
     return TCL_OK;
 }
@@ -379,10 +351,10 @@ TextCoords(Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item * itemPtr, int objc, T
  *--------------------------------------------------------------
  */
 
-static int
-ConfigureText(Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item * itemPtr, int objc, Tcl_Obj *CONST objv[], int flags)
+static int ConfigureText(Tcl_Interp *interp, Tk_Canvas canvas, Tk_Item *itemPtr, int objc,
+                         Tcl_Obj *CONST objv[], int flags)
 {
-    TextItem *textPtr = (TextItem *) itemPtr;
+    TextItem *textPtr = (TextItem *)itemPtr;
     XGCValues gcValues;
     GC newGC, newSelGC;
     unsigned long mask;
@@ -395,8 +367,9 @@ ConfigureText(Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item * itemPtr, int objc
 
     tkwin = Tk_CanvasTkwin(canvas);
     if (TCL_OK != Tk_ConfigureWidget(interp, tkwin, configSpecs, objc,
-	    (CONST84 Tcl_Obj *CONST*) objv, (char *) textPtr, flags|TK_CONFIG_OBJS)) {
-	return TCL_ERROR;
+                                     (CONST84 Tcl_Obj * CONST *)objv, (char *)textPtr,
+                                     flags | TK_CONFIG_OBJS)) {
+        return TCL_ERROR;
     }
 
     /*
@@ -406,80 +379,77 @@ ConfigureText(Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item * itemPtr, int objc
 
     state = Tk_GetItemState(canvas, itemPtr);
 
-    if (textPtr->activeColor != NULL ||
-	    textPtr->activeStipple != None) {
-	itemPtr->redraw_flags |= TK_ITEM_STATE_DEPENDANT;
+    if (textPtr->activeColor != NULL || textPtr->activeStipple != None) {
+        itemPtr->redraw_flags |= TK_ITEM_STATE_DEPENDANT;
     } else {
-	itemPtr->redraw_flags &= ~TK_ITEM_STATE_DEPENDANT;
+        itemPtr->redraw_flags &= ~TK_ITEM_STATE_DEPENDANT;
     }
 
     color = textPtr->color;
     stipple = textPtr->stipple;
     if (((TkCanvas *)canvas)->currentItemPtr == itemPtr) {
-	if (textPtr->activeColor!=NULL) {
-	    color = textPtr->activeColor;
-	}
-	if (textPtr->activeStipple!=None) {
-	    stipple = textPtr->activeStipple;
-	}
-    } else if (state==TK_STATE_DISABLED) {
-	if (textPtr->disabledColor!=NULL) {
-	    color = textPtr->disabledColor;
-	}
-	if (textPtr->disabledStipple!=None) {
-	    stipple = textPtr->disabledStipple;
-	}
+        if (textPtr->activeColor != NULL) {
+            color = textPtr->activeColor;
+        }
+        if (textPtr->activeStipple != None) {
+            stipple = textPtr->activeStipple;
+        }
+    } else if (state == TK_STATE_DISABLED) {
+        if (textPtr->disabledColor != NULL) {
+            color = textPtr->disabledColor;
+        }
+        if (textPtr->disabledStipple != None) {
+            stipple = textPtr->disabledStipple;
+        }
     }
 
     newGC = newSelGC = None;
     if (textPtr->tkfont != NULL) {
-	gcValues.font = Tk_FontId(textPtr->tkfont);
-	mask = GCFont;
-	if (color != NULL) {
-	    gcValues.foreground = color->pixel;
-	    mask |= GCForeground;
-	    if (stipple != None) {
-		gcValues.stipple = stipple;
-		gcValues.fill_style = FillStippled;
-		mask |= GCStipple|GCFillStyle;
-	    }
-	    newGC = Tk_GetGC(tkwin, mask, &gcValues);
-	}
-	mask &= ~(GCTile|GCFillStyle|GCStipple);
-	if (stipple != None) {
-	    gcValues.stipple = stipple;
-	    gcValues.fill_style = FillStippled;
-	    mask |= GCStipple|GCFillStyle;
-	}
-	gcValues.foreground = textInfoPtr->selFgColorPtr->pixel;
-	newSelGC = Tk_GetGC(tkwin, mask|GCForeground, &gcValues);
+        gcValues.font = Tk_FontId(textPtr->tkfont);
+        mask = GCFont;
+        if (color != NULL) {
+            gcValues.foreground = color->pixel;
+            mask |= GCForeground;
+            if (stipple != None) {
+                gcValues.stipple = stipple;
+                gcValues.fill_style = FillStippled;
+                mask |= GCStipple | GCFillStyle;
+            }
+            newGC = Tk_GetGC(tkwin, mask, &gcValues);
+        }
+        mask &= ~(GCTile | GCFillStyle | GCStipple);
+        if (stipple != None) {
+            gcValues.stipple = stipple;
+            gcValues.fill_style = FillStippled;
+            mask |= GCStipple | GCFillStyle;
+        }
+        gcValues.foreground = textInfoPtr->selFgColorPtr->pixel;
+        newSelGC = Tk_GetGC(tkwin, mask | GCForeground, &gcValues);
     }
     if (textPtr->gc != None) {
-	Tk_FreeGC(Tk_Display(tkwin), textPtr->gc);
+        Tk_FreeGC(Tk_Display(tkwin), textPtr->gc);
     }
     textPtr->gc = newGC;
     if (textPtr->selTextGC != None) {
-	Tk_FreeGC(Tk_Display(tkwin), textPtr->selTextGC);
+        Tk_FreeGC(Tk_Display(tkwin), textPtr->selTextGC);
     }
     textPtr->selTextGC = newSelGC;
 
     selBgColorPtr = Tk_3DBorderColor(textInfoPtr->selBorder);
-    if (Tk_3DBorderColor(textInfoPtr->insertBorder)->pixel
-	    == selBgColorPtr->pixel) {
-	if (selBgColorPtr->pixel == BlackPixelOfScreen(Tk_Screen(tkwin))) {
-	    gcValues.foreground = WhitePixelOfScreen(Tk_Screen(tkwin));
-	} else {
-	    gcValues.foreground = BlackPixelOfScreen(Tk_Screen(tkwin));
-	}
-	newGC = Tk_GetGC(tkwin, GCForeground, &gcValues);
+    if (Tk_3DBorderColor(textInfoPtr->insertBorder)->pixel == selBgColorPtr->pixel) {
+        if (selBgColorPtr->pixel == BlackPixelOfScreen(Tk_Screen(tkwin))) {
+            gcValues.foreground = WhitePixelOfScreen(Tk_Screen(tkwin));
+        } else {
+            gcValues.foreground = BlackPixelOfScreen(Tk_Screen(tkwin));
+        }
+        newGC = Tk_GetGC(tkwin, GCForeground, &gcValues);
     } else {
-	newGC = None;
+        newGC = None;
     }
     if (textPtr->cursorOffGC != None) {
-	Tk_FreeGC(Tk_Display(tkwin), textPtr->cursorOffGC);
+        Tk_FreeGC(Tk_Display(tkwin), textPtr->cursorOffGC);
     }
     textPtr->cursorOffGC = newGC;
-
 
     /*
      * If the text was changed, move the selection and insertion indices
@@ -489,21 +459,20 @@ ConfigureText(Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item * itemPtr, int objc
     textPtr->numBytes = strlen(textPtr->text);
     textPtr->numChars = Tcl_NumUtfChars(textPtr->text, textPtr->numBytes);
     if (textInfoPtr->selItemPtr == itemPtr) {
-
-	if (textInfoPtr->selectFirst >= textPtr->numChars) {
-	    textInfoPtr->selItemPtr = NULL;
-	} else {
-	    if (textInfoPtr->selectLast >= textPtr->numChars) {
-		textInfoPtr->selectLast = textPtr->numChars - 1;
-	    }
-	    if ((textInfoPtr->anchorItemPtr == itemPtr)
-		    && (textInfoPtr->selectAnchor >= textPtr->numChars)) {
-		textInfoPtr->selectAnchor = textPtr->numChars - 1;
-	    }
-	}
+        if (textInfoPtr->selectFirst >= textPtr->numChars) {
+            textInfoPtr->selItemPtr = NULL;
+        } else {
+            if (textInfoPtr->selectLast >= textPtr->numChars) {
+                textInfoPtr->selectLast = textPtr->numChars - 1;
+            }
+            if ((textInfoPtr->anchorItemPtr == itemPtr) &&
+                (textInfoPtr->selectAnchor >= textPtr->numChars)) {
+                textInfoPtr->selectAnchor = textPtr->numChars - 1;
+            }
+        }
     }
     if (textPtr->insertPos >= textPtr->numChars) {
-	textPtr->insertPos = textPtr->numChars;
+        textPtr->insertPos = textPtr->numChars;
     }
 
     ComputeTextBbox(canvas, textPtr);
@@ -527,43 +496,42 @@ ConfigureText(Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item * itemPtr, int objc
  *--------------------------------------------------------------
  */
 
-static void
-DeleteText(Tk_Canvas canvas, Tk_Item * itemPtr, Display * display)
+static void DeleteText(Tk_Canvas canvas, Tk_Item *itemPtr, Display *display)
 {
-    TextItem *textPtr = (TextItem *) itemPtr;
+    TextItem *textPtr = (TextItem *)itemPtr;
 
     if (textPtr->color != NULL) {
-	Tk_FreeColor(textPtr->color);
+        Tk_FreeColor(textPtr->color);
     }
     if (textPtr->activeColor != NULL) {
-	Tk_FreeColor(textPtr->activeColor);
+        Tk_FreeColor(textPtr->activeColor);
     }
     if (textPtr->disabledColor != NULL) {
-	Tk_FreeColor(textPtr->disabledColor);
+        Tk_FreeColor(textPtr->disabledColor);
     }
     Tk_FreeFont(textPtr->tkfont);
     if (textPtr->stipple != None) {
-	Tk_FreeBitmap(display, textPtr->stipple);
+        Tk_FreeBitmap(display, textPtr->stipple);
     }
     if (textPtr->activeStipple != None) {
-	Tk_FreeBitmap(display, textPtr->activeStipple);
+        Tk_FreeBitmap(display, textPtr->activeStipple);
     }
     if (textPtr->disabledStipple != None) {
-	Tk_FreeBitmap(display, textPtr->disabledStipple);
+        Tk_FreeBitmap(display, textPtr->disabledStipple);
     }
     if (textPtr->text != NULL) {
-	ckfree(textPtr->text);
+        ckfree(textPtr->text);
     }
 
     Tk_FreeTextLayout(textPtr->textLayout);
     if (textPtr->gc != None) {
-	Tk_FreeGC(display, textPtr->gc);
+        Tk_FreeGC(display, textPtr->gc);
     }
     if (textPtr->selTextGC != None) {
-	Tk_FreeGC(display, textPtr->selTextGC);
+        Tk_FreeGC(display, textPtr->selTextGC);
     }
     if (textPtr->cursorOffGC != None) {
-	Tk_FreeGC(display, textPtr->cursorOffGC);
+        Tk_FreeGC(display, textPtr->cursorOffGC);
     }
 }
 
@@ -588,20 +556,19 @@ DeleteText(Tk_Canvas canvas, Tk_Item * itemPtr, Display * display)
  *--------------------------------------------------------------
  */
 
-static void
-ComputeTextBbox(Tk_Canvas canvas, TextItem * textPtr)
+static void ComputeTextBbox(Tk_Canvas canvas, TextItem *textPtr)
 {
     Tk_CanvasTextInfo *textInfoPtr;
     int leftX, topY, width, height, fudge;
     Tk_State state = Tk_GetItemState(canvas, &textPtr->header);
 
     Tk_FreeTextLayout(textPtr->textLayout);
-    textPtr->textLayout = Tk_ComputeTextLayout(textPtr->tkfont,
-	    textPtr->text, textPtr->numChars, textPtr->width,
-	    textPtr->justify, 0, &width, &height);
+    textPtr->textLayout =
+        Tk_ComputeTextLayout(textPtr->tkfont, textPtr->text, textPtr->numChars, textPtr->width,
+                             textPtr->justify, 0, &width, &height);
 
     if (state == TK_STATE_HIDDEN || textPtr->color == NULL) {
-	width = height = 0;
+        width = height = 0;
     }
 
     /*
@@ -609,46 +576,46 @@ ComputeTextBbox(Tk_Canvas canvas, TextItem * textPtr)
      * of the bounding box for the text item.
      */
 
-    leftX = (int) floor(textPtr->x + 0.5);
-    topY = (int) floor(textPtr->y + 0.5);
+    leftX = (int)floor(textPtr->x + 0.5);
+    topY = (int)floor(textPtr->y + 0.5);
     switch (textPtr->anchor) {
-	case TK_ANCHOR_NW:
-	case TK_ANCHOR_N:
-	case TK_ANCHOR_NE:
-	    break;
+    case TK_ANCHOR_NW:
+    case TK_ANCHOR_N:
+    case TK_ANCHOR_NE:
+        break;
 
-	case TK_ANCHOR_W:
-	case TK_ANCHOR_CENTER:
-	case TK_ANCHOR_E:
-	    topY -= height / 2;
-	    break;
+    case TK_ANCHOR_W:
+    case TK_ANCHOR_CENTER:
+    case TK_ANCHOR_E:
+        topY -= height / 2;
+        break;
 
-	case TK_ANCHOR_SW:
-	case TK_ANCHOR_S:
-	case TK_ANCHOR_SE:
-	    topY -= height;
-	    break;
+    case TK_ANCHOR_SW:
+    case TK_ANCHOR_S:
+    case TK_ANCHOR_SE:
+        topY -= height;
+        break;
     }
     switch (textPtr->anchor) {
-	case TK_ANCHOR_NW:
-	case TK_ANCHOR_W:
-	case TK_ANCHOR_SW:
-	    break;
+    case TK_ANCHOR_NW:
+    case TK_ANCHOR_W:
+    case TK_ANCHOR_SW:
+        break;
 
-	case TK_ANCHOR_N:
-	case TK_ANCHOR_CENTER:
-	case TK_ANCHOR_S:
-	    leftX -= width / 2;
-	    break;
+    case TK_ANCHOR_N:
+    case TK_ANCHOR_CENTER:
+    case TK_ANCHOR_S:
+        leftX -= width / 2;
+        break;
 
-	case TK_ANCHOR_NE:
-	case TK_ANCHOR_E:
-	case TK_ANCHOR_SE:
-	    leftX -= width;
-	    break;
+    case TK_ANCHOR_NE:
+    case TK_ANCHOR_E:
+    case TK_ANCHOR_SE:
+        leftX -= width;
+        break;
     }
 
-    textPtr->leftEdge  = leftX;
+    textPtr->leftEdge = leftX;
     textPtr->rightEdge = leftX + width;
 
     /*
@@ -661,7 +628,7 @@ ComputeTextBbox(Tk_Canvas canvas, TextItem * textPtr)
     textInfoPtr = textPtr->textInfoPtr;
     fudge = (textInfoPtr->insertWidth + 1) / 2;
     if (textInfoPtr->selBorderWidth > fudge) {
-	fudge = textInfoPtr->selBorderWidth;
+        fudge = textInfoPtr->selBorderWidth;
     }
     textPtr->header.x1 = leftX - fudge;
     textPtr->header.y1 = topY;
@@ -687,8 +654,8 @@ ComputeTextBbox(Tk_Canvas canvas, TextItem * textPtr)
  *--------------------------------------------------------------
  */
 
-static void
-DisplayCanvText(Tk_Canvas canvas, Tk_Item * itemPtr, Display * display, Drawable drawable, int x, int y, int width, int height)
+static void DisplayCanvText(Tk_Canvas canvas, Tk_Item *itemPtr, Display *display, Drawable drawable,
+                            int x, int y, int width, int height)
 {
     TextItem *textPtr;
     Tk_CanvasTextInfo *textInfoPtr;
@@ -697,22 +664,22 @@ DisplayCanvText(Tk_Canvas canvas, Tk_Item * itemPtr, Display * display, Drawable
     Pixmap stipple;
     Tk_State state = Tk_GetItemState(canvas, itemPtr);
 
-    textPtr = (TextItem *) itemPtr;
+    textPtr = (TextItem *)itemPtr;
     textInfoPtr = textPtr->textInfoPtr;
 
     stipple = textPtr->stipple;
     if (((TkCanvas *)canvas)->currentItemPtr == itemPtr) {
-	if (textPtr->activeStipple!=None) {
-	    stipple = textPtr->activeStipple;
-	}
-    } else if (state==TK_STATE_DISABLED) {
-	if (textPtr->disabledStipple!=None) {
-	    stipple = textPtr->disabledStipple;
-	}
+        if (textPtr->activeStipple != None) {
+            stipple = textPtr->activeStipple;
+        }
+    } else if (state == TK_STATE_DISABLED) {
+        if (textPtr->disabledStipple != None) {
+            stipple = textPtr->disabledStipple;
+        }
     }
 
     if (textPtr->gc == None) {
-	return;
+        return;
     }
 
     /*
@@ -722,58 +689,53 @@ DisplayCanvText(Tk_Canvas canvas, Tk_Item * itemPtr, Display * display, Drawable
      */
 
     if (stipple != None) {
-	Tk_CanvasSetOffset(canvas, textPtr->gc, &textPtr->tsoffset);
+        Tk_CanvasSetOffset(canvas, textPtr->gc, &textPtr->tsoffset);
     }
 
     selFirstChar = -1;
-    selLastChar = 0;		/* lint. */
+    selLastChar = 0; /* lint. */
 
     if (textInfoPtr->selItemPtr == itemPtr) {
-	selFirstChar = textInfoPtr->selectFirst;
-	selLastChar = textInfoPtr->selectLast;
-	if (selLastChar > textPtr->numChars) {
-	    selLastChar = textPtr->numChars - 1;
-	}
-	if ((selFirstChar >= 0) && (selFirstChar <= selLastChar)) {
-	    int xFirst, yFirst, hFirst;
-	    int xLast, yLast, wLast;
+        selFirstChar = textInfoPtr->selectFirst;
+        selLastChar = textInfoPtr->selectLast;
+        if (selLastChar > textPtr->numChars) {
+            selLastChar = textPtr->numChars - 1;
+        }
+        if ((selFirstChar >= 0) && (selFirstChar <= selLastChar)) {
+            int xFirst, yFirst, hFirst;
+            int xLast, yLast, wLast;
 
-	    /*
+            /*
 	     * Draw a special background under the selection.
 	     */
 
-	    Tk_CharBbox(textPtr->textLayout, selFirstChar, &xFirst, &yFirst,
-		    NULL, &hFirst);
-	    Tk_CharBbox(textPtr->textLayout, selLastChar, &xLast, &yLast,
-		    &wLast, NULL);
+            Tk_CharBbox(textPtr->textLayout, selFirstChar, &xFirst, &yFirst, NULL, &hFirst);
+            Tk_CharBbox(textPtr->textLayout, selLastChar, &xLast, &yLast, &wLast, NULL);
 
-	    /*
+            /*
 	     * If the selection spans the end of this line, then display
 	     * selection background all the way to the end of the line.
 	     * However, for the last line we only want to display up to the
 	     * last character, not the end of the line.
 	     */
 
-	    x = xFirst;
-	    height = hFirst;
-	    for (y = yFirst ; y <= yLast; y += height) {
-		if (y == yLast) {
-		    width = xLast + wLast - x;
-		} else {
-		    width = textPtr->rightEdge - textPtr->leftEdge - x;
-		}
-		Tk_CanvasDrawableCoords(canvas,
-			(double) (textPtr->leftEdge + x
-				- textInfoPtr->selBorderWidth),
-			(double) (textPtr->header.y1 + y),
-			&drawableX, &drawableY);
-		Tk_Fill3DRectangle(Tk_CanvasTkwin(canvas), drawable,
-			textInfoPtr->selBorder, drawableX, drawableY,
-			width + 2 * textInfoPtr->selBorderWidth,
-			height, textInfoPtr->selBorderWidth, TK_RELIEF_RAISED);
-		x = 0;
-	    }
-	}
+            x = xFirst;
+            height = hFirst;
+            for (y = yFirst; y <= yLast; y += height) {
+                if (y == yLast) {
+                    width = xLast + wLast - x;
+                } else {
+                    width = textPtr->rightEdge - textPtr->leftEdge - x;
+                }
+                Tk_CanvasDrawableCoords(
+                    canvas, (double)(textPtr->leftEdge + x - textInfoPtr->selBorderWidth),
+                    (double)(textPtr->header.y1 + y), &drawableX, &drawableY);
+                Tk_Fill3DRectangle(Tk_CanvasTkwin(canvas), drawable, textInfoPtr->selBorder,
+                                   drawableX, drawableY, width + 2 * textInfoPtr->selBorderWidth,
+                                   height, textInfoPtr->selBorderWidth, TK_RELIEF_RAISED);
+                x = 0;
+            }
+        }
     }
 
     /*
@@ -786,23 +748,17 @@ DisplayCanvText(Tk_Canvas canvas, Tk_Item * itemPtr, Display * display, Drawable
      */
 
     if ((textInfoPtr->focusItemPtr == itemPtr) && (textInfoPtr->gotFocus)) {
-	if (Tk_CharBbox(textPtr->textLayout, textPtr->insertPos,
-		&x, &y, NULL, &height)) {
-	    Tk_CanvasDrawableCoords(canvas,
-		    (double) (textPtr->leftEdge + x
-			    - (textInfoPtr->insertWidth / 2)),
-		    (double) (textPtr->header.y1 + y),
-		    &drawableX, &drawableY);
-	    Tk_SetCaretPos(Tk_CanvasTkwin(canvas), drawableX, drawableY,
-		    height);
-	    if (textInfoPtr->cursorOn) {
-		Tk_Fill3DRectangle(Tk_CanvasTkwin(canvas), drawable,
-			textInfoPtr->insertBorder,
-			drawableX, drawableY,
-			textInfoPtr->insertWidth, height,
-			textInfoPtr->insertBorderWidth, TK_RELIEF_RAISED);
-	    } else if (textPtr->cursorOffGC != None) {
-		/*
+        if (Tk_CharBbox(textPtr->textLayout, textPtr->insertPos, &x, &y, NULL, &height)) {
+            Tk_CanvasDrawableCoords(
+                canvas, (double)(textPtr->leftEdge + x - (textInfoPtr->insertWidth / 2)),
+                (double)(textPtr->header.y1 + y), &drawableX, &drawableY);
+            Tk_SetCaretPos(Tk_CanvasTkwin(canvas), drawableX, drawableY, height);
+            if (textInfoPtr->cursorOn) {
+                Tk_Fill3DRectangle(Tk_CanvasTkwin(canvas), drawable, textInfoPtr->insertBorder,
+                                   drawableX, drawableY, textInfoPtr->insertWidth, height,
+                                   textInfoPtr->insertBorderWidth, TK_RELIEF_RAISED);
+            } else if (textPtr->cursorOffGC != None) {
+                /*
 		 * Redraw the background over the area of the cursor,
 		 * even though the cursor is turned off.  This
 		 * guarantees that the selection won't make the cursor
@@ -810,14 +766,11 @@ DisplayCanvText(Tk_Canvas canvas, Tk_Item * itemPtr, Display * display, Drawable
 		 * in the same color.
 		 */
 
-		XFillRectangle(display, drawable, textPtr->cursorOffGC,
-			drawableX, drawableY,
-			(unsigned) textInfoPtr->insertWidth,
-			(unsigned) height);
-	    }
-	}
+                XFillRectangle(display, drawable, textPtr->cursorOffGC, drawableX, drawableY,
+                               (unsigned)textInfoPtr->insertWidth, (unsigned)height);
+            }
+        }
     }
-
 
     /*
      * Display the text in two pieces: draw the entire text item, then
@@ -826,19 +779,18 @@ DisplayCanvText(Tk_Canvas canvas, Tk_Item * itemPtr, Display * display, Drawable
      * as foreground color) than regular text.
      */
 
-    Tk_CanvasDrawableCoords(canvas, (double) textPtr->leftEdge,
-	    (double) textPtr->header.y1, &drawableX, &drawableY);
-    Tk_DrawTextLayout(display, drawable, textPtr->gc, textPtr->textLayout,
-	    drawableX, drawableY, 0, -1);
+    Tk_CanvasDrawableCoords(canvas, (double)textPtr->leftEdge, (double)textPtr->header.y1,
+                            &drawableX, &drawableY);
+    Tk_DrawTextLayout(display, drawable, textPtr->gc, textPtr->textLayout, drawableX, drawableY, 0,
+                      -1);
 
     if ((selFirstChar >= 0) && (textPtr->selTextGC != textPtr->gc)) {
-	Tk_DrawTextLayout(display, drawable, textPtr->selTextGC,
-	    textPtr->textLayout, drawableX, drawableY, selFirstChar,
-	    selLastChar + 1);
+        Tk_DrawTextLayout(display, drawable, textPtr->selTextGC, textPtr->textLayout, drawableX,
+                          drawableY, selFirstChar, selLastChar + 1);
     }
 
     if (stipple != None) {
-	XSetTSOrigin(display, textPtr->gc, 0, 0);
+        XSetTSOrigin(display, textPtr->gc, 0, 0);
     }
 }
 
@@ -860,32 +812,31 @@ DisplayCanvText(Tk_Canvas canvas, Tk_Item * itemPtr, Display * display, Drawable
  *--------------------------------------------------------------
  */
 
-static void
-TextInsert(Tk_Canvas canvas, Tk_Item * itemPtr, int index, Tcl_Obj * ostring)
+static void TextInsert(Tk_Canvas canvas, Tk_Item *itemPtr, int index, Tcl_Obj *ostring)
 {
-    TextItem *textPtr = (TextItem *) itemPtr;
+    TextItem *textPtr = (TextItem *)itemPtr;
     int byteIndex, byteCount, charsAdded;
     char *new, *text;
     Tk_CanvasTextInfo *textInfoPtr = textPtr->textInfoPtr;
 
-    char * string = Tcl_GetString(ostring);
+    char *string = Tcl_GetString(ostring);
 
     text = textPtr->text;
 
     if (index < 0) {
-	index = 0;
+        index = 0;
     }
     if (index > textPtr->numChars) {
-	index = textPtr->numChars;
+        index = textPtr->numChars;
     }
     byteIndex = Tcl_UtfAtIndex(text, index) - text;
     byteCount = strlen(string);
     if (byteCount == 0) {
-	return;
+        return;
     }
 
-    new = (char *) ckalloc((unsigned) textPtr->numBytes + byteCount + 1);
-    memcpy(new, text, (size_t) byteIndex);
+    new = (char *)ckalloc((unsigned)textPtr->numBytes + byteCount + 1);
+    memcpy(new, text, (size_t)byteIndex);
     strcpy(new + byteIndex, string);
     strcpy(new + byteIndex + byteCount, text + byteIndex);
 
@@ -901,19 +852,18 @@ TextInsert(Tk_Canvas canvas, Tk_Item * itemPtr, int index, Tcl_Obj * ostring)
      */
 
     if (textInfoPtr->selItemPtr == itemPtr) {
-	if (textInfoPtr->selectFirst >= index) {
-	    textInfoPtr->selectFirst += charsAdded;
-	}
-	if (textInfoPtr->selectLast >= index) {
-	    textInfoPtr->selectLast += charsAdded;
-	}
-	if ((textInfoPtr->anchorItemPtr == itemPtr)
-		&& (textInfoPtr->selectAnchor >= index)) {
-	    textInfoPtr->selectAnchor += charsAdded;
-	}
+        if (textInfoPtr->selectFirst >= index) {
+            textInfoPtr->selectFirst += charsAdded;
+        }
+        if (textInfoPtr->selectLast >= index) {
+            textInfoPtr->selectLast += charsAdded;
+        }
+        if ((textInfoPtr->anchorItemPtr == itemPtr) && (textInfoPtr->selectAnchor >= index)) {
+            textInfoPtr->selectAnchor += charsAdded;
+        }
     }
     if (textPtr->insertPos >= index) {
-	textPtr->insertPos += charsAdded;
+        textPtr->insertPos += charsAdded;
     }
     ComputeTextBbox(canvas, textPtr);
 }
@@ -936,32 +886,30 @@ TextInsert(Tk_Canvas canvas, Tk_Item * itemPtr, int index, Tcl_Obj * ostring)
  *--------------------------------------------------------------
  */
 
-static void
-TextDeleteChars(Tk_Canvas canvas, Tk_Item * itemPtr, int first, int last)
+static void TextDeleteChars(Tk_Canvas canvas, Tk_Item *itemPtr, int first, int last)
 {
-    TextItem *textPtr = (TextItem *) itemPtr;
+    TextItem *textPtr = (TextItem *)itemPtr;
     int byteIndex, byteCount, charsRemoved;
     char *new, *text;
     Tk_CanvasTextInfo *textInfoPtr = textPtr->textInfoPtr;
 
     text = textPtr->text;
     if (first < 0) {
-	first = 0;
+        first = 0;
     }
     if (last >= textPtr->numChars) {
-	last = textPtr->numChars - 1;
+        last = textPtr->numChars - 1;
     }
     if (first > last) {
-	return;
+        return;
     }
     charsRemoved = last + 1 - first;
 
     byteIndex = Tcl_UtfAtIndex(text, first) - text;
-    byteCount = Tcl_UtfAtIndex(text + byteIndex, charsRemoved)
-	- (text + byteIndex);
+    byteCount = Tcl_UtfAtIndex(text + byteIndex, charsRemoved) - (text + byteIndex);
 
-    new = (char *) ckalloc((unsigned) (textPtr->numBytes + 1 - byteCount));
-    memcpy(new, text, (size_t) byteIndex);
+    new = (char *)ckalloc((unsigned)(textPtr->numBytes + 1 - byteCount));
+    memcpy(new, text, (size_t)byteIndex);
     strcpy(new + byteIndex, text + byteIndex + byteCount);
 
     ckfree(text);
@@ -975,34 +923,33 @@ TextDeleteChars(Tk_Canvas canvas, Tk_Item * itemPtr, int first, int last)
      */
 
     if (textInfoPtr->selItemPtr == itemPtr) {
-	if (textInfoPtr->selectFirst > first) {
-	    textInfoPtr->selectFirst -= charsRemoved;
-	    if (textInfoPtr->selectFirst < first) {
-		textInfoPtr->selectFirst = first;
-	    }
-	}
-	if (textInfoPtr->selectLast >= first) {
-	    textInfoPtr->selectLast -= charsRemoved;
-	    if (textInfoPtr->selectLast < first - 1) {
-		textInfoPtr->selectLast = first - 1;
-	    }
-	}
-	if (textInfoPtr->selectFirst > textInfoPtr->selectLast) {
-	    textInfoPtr->selItemPtr = NULL;
-	}
-	if ((textInfoPtr->anchorItemPtr == itemPtr)
-		&& (textInfoPtr->selectAnchor > first)) {
-	    textInfoPtr->selectAnchor -= charsRemoved;
-	    if (textInfoPtr->selectAnchor < first) {
-		textInfoPtr->selectAnchor = first;
-	    }
-	}
+        if (textInfoPtr->selectFirst > first) {
+            textInfoPtr->selectFirst -= charsRemoved;
+            if (textInfoPtr->selectFirst < first) {
+                textInfoPtr->selectFirst = first;
+            }
+        }
+        if (textInfoPtr->selectLast >= first) {
+            textInfoPtr->selectLast -= charsRemoved;
+            if (textInfoPtr->selectLast < first - 1) {
+                textInfoPtr->selectLast = first - 1;
+            }
+        }
+        if (textInfoPtr->selectFirst > textInfoPtr->selectLast) {
+            textInfoPtr->selItemPtr = NULL;
+        }
+        if ((textInfoPtr->anchorItemPtr == itemPtr) && (textInfoPtr->selectAnchor > first)) {
+            textInfoPtr->selectAnchor -= charsRemoved;
+            if (textInfoPtr->selectAnchor < first) {
+                textInfoPtr->selectAnchor = first;
+            }
+        }
     }
     if (textPtr->insertPos > first) {
-	textPtr->insertPos -= charsRemoved;
-	if (textPtr->insertPos < first) {
-	    textPtr->insertPos = first;
-	}
+        textPtr->insertPos -= charsRemoved;
+        if (textPtr->insertPos < first) {
+            textPtr->insertPos = first;
+        }
     }
     ComputeTextBbox(canvas, textPtr);
     return;
@@ -1028,21 +975,20 @@ TextDeleteChars(Tk_Canvas canvas, Tk_Item * itemPtr, int first, int last)
  *--------------------------------------------------------------
  */
 
-static double
-TextToPoint(Tk_Canvas canvas, Tk_Item * itemPtr, double * pointPtr)
+static double TextToPoint(Tk_Canvas canvas, Tk_Item *itemPtr, double *pointPtr)
 {
     TextItem *textPtr;
     Tk_State state = Tk_GetItemState(canvas, itemPtr);
     double value;
 
-    textPtr = (TextItem *) itemPtr;
-    value =  (double) Tk_DistanceToTextLayout(textPtr->textLayout,
-	    (int) pointPtr[0] - textPtr->leftEdge,
-	    (int) pointPtr[1] - textPtr->header.y1);
+    textPtr = (TextItem *)itemPtr;
+    value =
+        (double)Tk_DistanceToTextLayout(textPtr->textLayout, (int)pointPtr[0] - textPtr->leftEdge,
+                                        (int)pointPtr[1] - textPtr->header.y1);
 
-    if ((state == TK_STATE_HIDDEN) || (textPtr->color == NULL) ||
-	    (textPtr->text == NULL) || (*textPtr->text == 0)) {
-	value = 1.0e36;
+    if ((state == TK_STATE_HIDDEN) || (textPtr->color == NULL) || (textPtr->text == NULL) ||
+        (*textPtr->text == 0)) {
+        value = 1.0e36;
     }
     return value;
 }
@@ -1067,17 +1013,15 @@ TextToPoint(Tk_Canvas canvas, Tk_Item * itemPtr, double * pointPtr)
  *--------------------------------------------------------------
  */
 
-static int
-TextToArea(Tk_Canvas canvas, Tk_Item * itemPtr, double * rectPtr)
+static int TextToArea(Tk_Canvas canvas, Tk_Item *itemPtr, double *rectPtr)
 {
     TextItem *textPtr;
 
-    textPtr = (TextItem *) itemPtr;
-    return Tk_IntersectTextLayout(textPtr->textLayout,
-	    (int) (rectPtr[0] + 0.5) - textPtr->leftEdge,
-	    (int) (rectPtr[1] + 0.5) - textPtr->header.y1,
-	    (int) (rectPtr[2] - rectPtr[0] + 0.5),
-	    (int) (rectPtr[3] - rectPtr[1] + 0.5));
+    textPtr = (TextItem *)itemPtr;
+    return Tk_IntersectTextLayout(textPtr->textLayout, (int)(rectPtr[0] + 0.5) - textPtr->leftEdge,
+                                  (int)(rectPtr[1] + 0.5) - textPtr->header.y1,
+                                  (int)(rectPtr[2] - rectPtr[0] + 0.5),
+                                  (int)(rectPtr[3] - rectPtr[1] + 0.5));
 }
 
 /*
@@ -1097,14 +1041,14 @@ TextToArea(Tk_Canvas canvas, Tk_Item * itemPtr, double * rectPtr)
  *--------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-static void
-ScaleText(Tk_Canvas canvas, Tk_Item * itemPtr, double originX, double originY, double scaleX, double scaleY)
+/* ARGSUSED */
+static void ScaleText(Tk_Canvas canvas, Tk_Item *itemPtr, double originX, double originY,
+                      double scaleX, double scaleY)
 {
-    TextItem *textPtr = (TextItem *) itemPtr;
+    TextItem *textPtr = (TextItem *)itemPtr;
 
-    textPtr->x = originX + scaleX*(textPtr->x - originX);
-    textPtr->y = originY + scaleY*(textPtr->y - originY);
+    textPtr->x = originX + scaleX * (textPtr->x - originX);
+    textPtr->y = originY + scaleY * (textPtr->y - originY);
     ComputeTextBbox(canvas, textPtr);
     return;
 }
@@ -1128,10 +1072,9 @@ ScaleText(Tk_Canvas canvas, Tk_Item * itemPtr, double originX, double originY, d
  *--------------------------------------------------------------
  */
 
-static void
-TranslateText(Tk_Canvas canvas, Tk_Item * itemPtr, double deltaX, double deltaY)
+static void TranslateText(Tk_Canvas canvas, Tk_Item *itemPtr, double deltaX, double deltaY)
 {
-    TextItem *textPtr = (TextItem *) itemPtr;
+    TextItem *textPtr = (TextItem *)itemPtr;
 
     textPtr->x += deltaX;
     textPtr->y += deltaY;
@@ -1158,24 +1101,24 @@ TranslateText(Tk_Canvas canvas, Tk_Item * itemPtr, double deltaX, double deltaY)
  *--------------------------------------------------------------
  */
 
-static int
-GetTextIndex(Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item * itemPtr, Tcl_Obj * obj, int * indexPtr)
+static int GetTextIndex(Tcl_Interp *interp, Tk_Canvas canvas, Tk_Item *itemPtr, Tcl_Obj *obj,
+                        int *indexPtr)
 {
-    TextItem *textPtr = (TextItem *) itemPtr;
+    TextItem *textPtr = (TextItem *)itemPtr;
     int length;
     int c;
-    TkCanvas *canvasPtr = (TkCanvas *) canvas;
+    TkCanvas *canvasPtr = (TkCanvas *)canvas;
     Tk_CanvasTextInfo *textInfoPtr = textPtr->textInfoPtr;
     char *string;
     int x, y;
-    double dx,dy;
+    double dx, dy;
     char *end, *p;
     Tcl_Obj **objv;
 
-    if (Tcl_ListObjGetElements(interp, obj, &c, &objv) == TCL_OK && c == 2
-	&& Tcl_GetDoubleFromObj(interp, objv[0], &dx) == TCL_OK
-	&& Tcl_GetDoubleFromObj(interp, objv[1], &dy) == TCL_OK) {
-	goto doxy;
+    if (Tcl_ListObjGetElements(interp, obj, &c, &objv) == TCL_OK && c == 2 &&
+        Tcl_GetDoubleFromObj(interp, objv[0], &dx) == TCL_OK &&
+        Tcl_GetDoubleFromObj(interp, objv[1], &dy) == TCL_OK) {
+        goto doxy;
     }
 
     string = Tcl_GetStringFromObj(obj, &length);
@@ -1183,57 +1126,53 @@ GetTextIndex(Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item * itemPtr, Tcl_Obj *
     length = strlen(string);
 
     if ((c == 'e') && (strncmp(string, "end", length) == 0)) {
-	*indexPtr = textPtr->numChars;
+        *indexPtr = textPtr->numChars;
     } else if ((c == 'i') && (strncmp(string, "insert", length) == 0)) {
-	*indexPtr = textPtr->insertPos;
-    } else if ((c == 's') && (strncmp(string, "sel.first", length) == 0)
-	    && (length >= 5)) {
-	if (textInfoPtr->selItemPtr != itemPtr) {
-	    Tcl_SetResult(interp, "selection isn't in item", TCL_STATIC);
-	    return TCL_ERROR;
-	}
-	*indexPtr = textInfoPtr->selectFirst;
-    } else if ((c == 's') && (strncmp(string, "sel.last", length) == 0)
-	    && (length >= 5)) {
-	if (textInfoPtr->selItemPtr != itemPtr) {
-	    Tcl_SetResult(interp, "selection isn't in item", TCL_STATIC);
-	    return TCL_ERROR;
-	}
-	*indexPtr = textInfoPtr->selectLast;
+        *indexPtr = textPtr->insertPos;
+    } else if ((c == 's') && (strncmp(string, "sel.first", length) == 0) && (length >= 5)) {
+        if (textInfoPtr->selItemPtr != itemPtr) {
+            Tcl_SetResult(interp, "selection isn't in item", TCL_STATIC);
+            return TCL_ERROR;
+        }
+        *indexPtr = textInfoPtr->selectFirst;
+    } else if ((c == 's') && (strncmp(string, "sel.last", length) == 0) && (length >= 5)) {
+        if (textInfoPtr->selItemPtr != itemPtr) {
+            Tcl_SetResult(interp, "selection isn't in item", TCL_STATIC);
+            return TCL_ERROR;
+        }
+        *indexPtr = textInfoPtr->selectLast;
     } else if (c == '@') {
-	p = string+1;
-	dx = strtod(p, &end);
-	if ((end == p) || (*end != ',')) {
-	    goto badIndex;
-	}
-	p = end+1;
-	dy = strtod(p, &end);
-	if ((end == p) || (*end != 0)) {
-	    goto badIndex;
-	}
-     doxy:
-	x = (int) ((dx < 0) ? dx - 0.5 : dx + 0.5);
-	y = (int) ((dy < 0) ? dy - 0.5 : dy + 0.5);
-	*indexPtr = Tk_PointToChar(textPtr->textLayout,
-		x + canvasPtr->scrollX1 - textPtr->leftEdge,
-		y + canvasPtr->scrollY1 - textPtr->header.y1);
+        p = string + 1;
+        dx = strtod(p, &end);
+        if ((end == p) || (*end != ',')) {
+            goto badIndex;
+        }
+        p = end + 1;
+        dy = strtod(p, &end);
+        if ((end == p) || (*end != 0)) {
+            goto badIndex;
+        }
+    doxy:
+        x = (int)((dx < 0) ? dx - 0.5 : dx + 0.5);
+        y = (int)((dy < 0) ? dy - 0.5 : dy + 0.5);
+        *indexPtr = Tk_PointToChar(textPtr->textLayout, x + canvasPtr->scrollX1 - textPtr->leftEdge,
+                                   y + canvasPtr->scrollY1 - textPtr->header.y1);
     } else if (Tcl_GetIntFromObj((Tcl_Interp *)NULL, obj, indexPtr) == TCL_OK) {
-	if (*indexPtr < 0){
-	    *indexPtr = 0;
-	} else if (*indexPtr > textPtr->numChars) {
-	    *indexPtr = textPtr->numChars;
-	}
+        if (*indexPtr < 0) {
+            *indexPtr = 0;
+        } else if (*indexPtr > textPtr->numChars) {
+            *indexPtr = textPtr->numChars;
+        }
     } else {
-	/*
+        /*
 	 * Some of the paths here leave messages in the interp's result,
 	 * so we have to clear it out before storing our own message.
 	 */
 
-	badIndex:
-	Tcl_SetResult(interp, (char *) NULL, TCL_STATIC);
-	Tcl_AppendResult(interp, "bad index \"", string, "\"",
-		(char *) NULL);
-	return TCL_ERROR;
+    badIndex:
+        Tcl_SetResult(interp, (char *)NULL, TCL_STATIC);
+        Tcl_AppendResult(interp, "bad index \"", string, "\"", (char *)NULL);
+        return TCL_ERROR;
     }
     return TCL_OK;
 }
@@ -1254,18 +1193,17 @@ GetTextIndex(Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item * itemPtr, Tcl_Obj *
  *--------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-static void
-SetTextCursor(Tk_Canvas canvas, Tk_Item * itemPtr, int index)
+/* ARGSUSED */
+static void SetTextCursor(Tk_Canvas canvas, Tk_Item *itemPtr, int index)
 {
-    TextItem *textPtr = (TextItem *) itemPtr;
+    TextItem *textPtr = (TextItem *)itemPtr;
 
     if (index < 0) {
-	textPtr->insertPos = 0;
-    } else  if (index > textPtr->numChars) {
-	textPtr->insertPos = textPtr->numChars;
+        textPtr->insertPos = 0;
+    } else if (index > textPtr->numChars) {
+        textPtr->insertPos = textPtr->numChars;
     } else {
-	textPtr->insertPos = index;
+        textPtr->insertPos = index;
     }
 }
 
@@ -1290,31 +1228,28 @@ SetTextCursor(Tk_Canvas canvas, Tk_Item * itemPtr, int index)
  *--------------------------------------------------------------
  */
 
-static int
-GetSelText(Tk_Canvas canvas, Tk_Item * itemPtr, int offset, char * buffer, int maxBytes)
+static int GetSelText(Tk_Canvas canvas, Tk_Item *itemPtr, int offset, char *buffer, int maxBytes)
 {
-    TextItem *textPtr = (TextItem *) itemPtr;
+    TextItem *textPtr = (TextItem *)itemPtr;
     int byteCount;
     char *text;
     CONST char *selStart, *selEnd;
     Tk_CanvasTextInfo *textInfoPtr = textPtr->textInfoPtr;
 
-    if ((textInfoPtr->selectFirst < 0) ||
-	    (textInfoPtr->selectFirst > textInfoPtr->selectLast)) {
-	return 0;
+    if ((textInfoPtr->selectFirst < 0) || (textInfoPtr->selectFirst > textInfoPtr->selectLast)) {
+        return 0;
     }
     text = textPtr->text;
     selStart = Tcl_UtfAtIndex(text, textInfoPtr->selectFirst);
-    selEnd = Tcl_UtfAtIndex(selStart,
-	    textInfoPtr->selectLast + 1 - textInfoPtr->selectFirst);
+    selEnd = Tcl_UtfAtIndex(selStart, textInfoPtr->selectLast + 1 - textInfoPtr->selectFirst);
     byteCount = selEnd - selStart - offset;
     if (byteCount > maxBytes) {
-	byteCount = maxBytes;
+        byteCount = maxBytes;
     }
     if (byteCount <= 0) {
-	return 0;
+        return 0;
     }
-    memcpy(buffer, selStart + offset, (size_t) byteCount);
+    memcpy(buffer, selStart + offset, (size_t)byteCount);
     buffer[byteCount] = '\0';
     return byteCount;
 }
@@ -1340,10 +1275,9 @@ GetSelText(Tk_Canvas canvas, Tk_Item * itemPtr, int offset, char * buffer, int m
  *--------------------------------------------------------------
  */
 
-static int
-TextToPostscript(Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item * itemPtr, int prepass)
+static int TextToPostscript(Tcl_Interp *interp, Tk_Canvas canvas, Tk_Item *itemPtr, int prepass)
 {
-    TextItem *textPtr = (TextItem *) itemPtr;
+    TextItem *textPtr = (TextItem *)itemPtr;
     int x, y;
     Tk_FontMetrics fm;
     char *justify;
@@ -1354,72 +1288,102 @@ TextToPostscript(Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item * itemPtr, int p
 
     color = textPtr->color;
     stipple = textPtr->stipple;
-    if (state == TK_STATE_HIDDEN || textPtr->color == NULL ||
-	    textPtr->text == NULL || *textPtr->text == 0) {
-	return TCL_OK;
+    if (state == TK_STATE_HIDDEN || textPtr->color == NULL || textPtr->text == NULL ||
+        *textPtr->text == 0) {
+        return TCL_OK;
     } else if (((TkCanvas *)canvas)->currentItemPtr == itemPtr) {
-	if (textPtr->activeColor!=NULL) {
-	    color = textPtr->activeColor;
-	}
-	if (textPtr->activeStipple!=None) {
-	    stipple = textPtr->activeStipple;
-	}
-    } else if (state==TK_STATE_DISABLED) {
-	if (textPtr->disabledColor!=NULL) {
-	    color = textPtr->disabledColor;
-	}
-	if (textPtr->disabledStipple!=None) {
-	    stipple = textPtr->disabledStipple;
-	}
+        if (textPtr->activeColor != NULL) {
+            color = textPtr->activeColor;
+        }
+        if (textPtr->activeStipple != None) {
+            stipple = textPtr->activeStipple;
+        }
+    } else if (state == TK_STATE_DISABLED) {
+        if (textPtr->disabledColor != NULL) {
+            color = textPtr->disabledColor;
+        }
+        if (textPtr->disabledStipple != None) {
+            stipple = textPtr->disabledStipple;
+        }
     }
 
     if (Tk_CanvasPsFont(interp, canvas, textPtr->tkfont) != TCL_OK) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
     if (prepass != 0) {
-	return TCL_OK;
+        return TCL_OK;
     }
     if (Tk_CanvasPsColor(interp, canvas, color) != TCL_OK) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
     if (stipple != None) {
-	Tcl_AppendResult(interp, "/StippleText {\n    ",
-		(char *) NULL);
-	Tk_CanvasPsStipple(interp, canvas, stipple);
-	Tcl_AppendResult(interp, "} bind def\n", (char *) NULL);
+        Tcl_AppendResult(interp, "/StippleText {\n    ", (char *)NULL);
+        Tk_CanvasPsStipple(interp, canvas, stipple);
+        Tcl_AppendResult(interp, "} bind def\n", (char *)NULL);
     }
 
-    sprintf(buffer, "%.15g %.15g [\n", textPtr->x,
-	    Tk_CanvasPsY(canvas, textPtr->y));
-    Tcl_AppendResult(interp, buffer, (char *) NULL);
+    sprintf(buffer, "%.15g %.15g [\n", textPtr->x, Tk_CanvasPsY(canvas, textPtr->y));
+    Tcl_AppendResult(interp, buffer, (char *)NULL);
 
     Tk_TextLayoutToPostscript(interp, textPtr->textLayout);
 
-    x = 0;  y = 0;  justify = NULL;	/* lint. */
+    x = 0;
+    y = 0;
+    justify = NULL; /* lint. */
     switch (textPtr->anchor) {
-	case TK_ANCHOR_NW:	x = 0; y = 0;	break;
-	case TK_ANCHOR_N:	x = 1; y = 0;	break;
-	case TK_ANCHOR_NE:	x = 2; y = 0;	break;
-	case TK_ANCHOR_E:	x = 2; y = 1;	break;
-	case TK_ANCHOR_SE:	x = 2; y = 2;	break;
-	case TK_ANCHOR_S:	x = 1; y = 2;	break;
-	case TK_ANCHOR_SW:	x = 0; y = 2;	break;
-	case TK_ANCHOR_W:	x = 0; y = 1;	break;
-	case TK_ANCHOR_CENTER:	x = 1; y = 1;	break;
+    case TK_ANCHOR_NW:
+        x = 0;
+        y = 0;
+        break;
+    case TK_ANCHOR_N:
+        x = 1;
+        y = 0;
+        break;
+    case TK_ANCHOR_NE:
+        x = 2;
+        y = 0;
+        break;
+    case TK_ANCHOR_E:
+        x = 2;
+        y = 1;
+        break;
+    case TK_ANCHOR_SE:
+        x = 2;
+        y = 2;
+        break;
+    case TK_ANCHOR_S:
+        x = 1;
+        y = 2;
+        break;
+    case TK_ANCHOR_SW:
+        x = 0;
+        y = 2;
+        break;
+    case TK_ANCHOR_W:
+        x = 0;
+        y = 1;
+        break;
+    case TK_ANCHOR_CENTER:
+        x = 1;
+        y = 1;
+        break;
     }
     switch (textPtr->justify) {
-        case TK_JUSTIFY_LEFT:	justify = "0";	break;
-	case TK_JUSTIFY_CENTER: justify = "0.5";break;
-	case TK_JUSTIFY_RIGHT:  justify = "1";	break;
+    case TK_JUSTIFY_LEFT:
+        justify = "0";
+        break;
+    case TK_JUSTIFY_CENTER:
+        justify = "0.5";
+        break;
+    case TK_JUSTIFY_RIGHT:
+        justify = "1";
+        break;
     }
 
     Tk_GetFontMetrics(textPtr->tkfont, &fm);
-    sprintf(buffer, "] %d %g %g %s %s DrawText\n",
-	    fm.linespace, x / -2.0, y / 2.0, justify,
-	    ((stipple == None) ? "false" : "true"));
-    Tcl_AppendResult(interp, buffer, (char *) NULL);
+    sprintf(buffer, "] %d %g %g %s %s DrawText\n", fm.linespace, x / -2.0, y / 2.0, justify,
+            ((stipple == None) ? "false" : "true"));
+    Tcl_AppendResult(interp, buffer, (char *)NULL);
 
     return TCL_OK;
 }
-
-

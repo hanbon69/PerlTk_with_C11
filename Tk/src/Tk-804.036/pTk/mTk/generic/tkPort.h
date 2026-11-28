@@ -29,25 +29,25 @@
 #endif
 
 #if defined(__WIN32__) || defined(_WIN32)
-#   include "tkWinPort.h"
-#   ifndef strcasecmp
-#       define strcasecmp(a,b) stricmp(a,b)
-#   endif
-#   ifdef __CYGWIN__
-#       undef strcasecmp
-#   endif
+#include "tkWinPort.h"
+#ifndef strcasecmp
+#define strcasecmp(a, b) stricmp(a, b)
+#endif
+#ifdef __CYGWIN__
+#undef strcasecmp
+#endif
 #else
-#   if defined(MAC_TCL)
-#	include "tkMacPort.h"
-#   elif defined(MAC_OSX_TK)
-#	include "../macosx/tkMacOSXPort.h"
-#   else
-#       ifdef __PM__
-#           include "tkOS2Port.h"
-#       else
-#           include "tkUnixPort.h"
-#       endif
-#   endif
+#if defined(MAC_TCL)
+#include "tkMacPort.h"
+#elif defined(MAC_OSX_TK)
+#include "../macosx/tkMacOSXPort.h"
+#else
+#ifdef __PM__
+#include "tkOS2Port.h"
+#else
+#include "tkUnixPort.h"
+#endif
+#endif
 #endif
 
 #endif /* _TKPORT */

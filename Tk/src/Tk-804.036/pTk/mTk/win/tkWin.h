@@ -24,8 +24,8 @@
 #undef WIN32_LEAN_AND_MEAN
 
 #ifdef BUILD_tk
-# undef TCL_STORAGE_CLASS
-# define TCL_STORAGE_CLASS DLLEXPORT
+#undef TCL_STORAGE_CLASS
+#define TCL_STORAGE_CLASS DLLEXPORT
 #endif
 
 /*
@@ -33,14 +33,12 @@
  * and its container window.
  */
 
-#define TK_CLAIMFOCUS	(WM_USER)
-#define TK_GEOMETRYREQ	(WM_USER+1)
-#define TK_ATTACHWINDOW	(WM_USER+2)
-#define TK_DETACHWINDOW	(WM_USER+3)
+#define TK_CLAIMFOCUS (WM_USER)
+#define TK_GEOMETRYREQ (WM_USER + 1)
+#define TK_ATTACHWINDOW (WM_USER + 2)
+#define TK_DETACHWINDOW (WM_USER + 3)
 
-
-typedef void Tcl_HandleProc (ClientData, HANDLE);
-
+typedef void Tcl_HandleProc(ClientData, HANDLE);
 
 /*
  *--------------------------------------------------------------
@@ -54,7 +52,7 @@ typedef void Tcl_HandleProc (ClientData, HANDLE);
 
 extern HINSTANCE TclWinGetTclInstance _ANSI_ARGS_((void));
 
-# undef TCL_STORAGE_CLASS
-# define TCL_STORAGE_CLASS DLLIMPORT
+#undef TCL_STORAGE_CLASS
+#define TCL_STORAGE_CLASS DLLIMPORT
 
 #endif /* _TKWIN */

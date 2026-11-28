@@ -40,10 +40,8 @@ Tk_PhotoGetImage
 Tk_PhotoGetSize
 Tk_PhotoPutBlock
 Tk_PhotoPutBlock_NoComposite
-Tk_PhotoPutZoomedBlock_NoComposite
 Tk_PhotoPutZoomedBlock
 Tk_PhotoSetSize
 Tk_ResetOutlineGC
 Tk_SafeInit
 tkStubsPtr
-

@@ -24,7 +24,7 @@
  */
 
 #ifndef RTLD_NOW
-#   define RTLD_NOW 1
+#define RTLD_NOW 1
 #endif
 
 /*
@@ -45,8 +45,8 @@
  *----------------------------------------------------------------------
  */
 
-int
-TclpDlopen(Tcl_Interp * interp, Tcl_Obj * pathPtr, Tcl_LoadHandle * loadHandle, Tcl_FSUnloadFileProc ** unloadProcPtr)
+int TclpDlopen(Tcl_Interp *interp, Tcl_Obj *pathPtr, Tcl_LoadHandle *loadHandle,
+               Tcl_FSUnloadFileProc **unloadProcPtr)
 {
     static int firstTime = 1;
     int returnCode;
@@ -59,20 +59,21 @@ TclpDlopen(Tcl_Interp * interp, Tcl_Obj * pathPtr, Tcl_LoadHandle * loadHandle, 
      */
 
     if (firstTime) {
-	if (tclExecutableName == NULL) {
-	    Tcl_SetResult(interp,
-		    "don't know name of application binary file, so can't initialize dynamic loader",
-		    TCL_STATIC);
-	    return TCL_ERROR;
-	}
-	returnCode = dld_init(tclExecutableName);
-	if (returnCode != 0) {
-	    Tcl_AppendResult(interp,
-		    "initialization failed for dynamic loader: ",
-		    dld_strerror(returnCode), (char *) NULL);
-	    return TCL_ERROR;
-	}
-	firstTime = 0;
+        if (tclExecutableName == NULL) {
+            Tcl_SetResult(
+                interp,
+                "don't know name of application binary file, so can't initialize dynamic loader",
+                TCL_STATIC);
+            return TCL_ERROR;
+        }
+        returnCode = dld_init(tclExecutableName);
+        if (returnCode != 0) {
+            Tcl_AppendResult(interp,
+                             "initialization failed for dynamic loader: ", dld_strerror(returnCode),
+                             (char *)NULL);
+            return TCL_ERROR;
+        }
+        firstTime = 0;
     }
 
     fileName = Tcl_GetString(pathPtr);
@@ -86,20 +87,19 @@ TclpDlopen(Tcl_Interp * interp, Tcl_Obj * pathPtr, Tcl_LoadHandle * loadHandle, 
     returnCode = dld_link(native);
 
     if (returnCode != 0) {
-	Tcl_DString ds;
-	native = Tcl_UtfToExternalDString(NULL, fileName, -1, &ds);
-	returnCode = dld_link(native);
-	Tcl_DStringFree(&ds);
+        Tcl_DString ds;
+        native = Tcl_UtfToExternalDString(NULL, fileName, -1, &ds);
+        returnCode = dld_link(native);
+        Tcl_DStringFree(&ds);
     }
 
     if (returnCode != 0) {
-	Tcl_AppendResult(interp, "couldn't load file \"",
-			 fileName, "\": ",
-			 dld_strerror(returnCode), (char *) NULL);
-	return TCL_ERROR;
+        Tcl_AppendResult(interp, "couldn't load file \"", fileName,
+                         "\": ", dld_strerror(returnCode), (char *)NULL);
+        return TCL_ERROR;
     }
-    *loadHandle = (Tcl_LoadHandle) strcpy(
-	    (char *) ckalloc((unsigned) (strlen(fileName) + 1)), fileName);
+    *loadHandle =
+        (Tcl_LoadHandle)strcpy((char *)ckalloc((unsigned)(strlen(fileName) + 1)), fileName);
     *unloadProcPtr = &TclpUnloadFile;
     return TCL_OK;
 }
@@ -119,10 +119,10 @@ TclpDlopen(Tcl_Interp * interp, Tcl_Obj * pathPtr, Tcl_LoadHandle * loadHandle, 
  *
  *----------------------------------------------------------------------
  */
-Tcl_PackageInitProc*
-TclpFindSymbol(Tcl_Interp * interp, Tcl_LoadHandle loadHandle, CONST char * symbol)
+Tcl_PackageInitProc *TclpFindSymbol(Tcl_Interp *interp, Tcl_LoadHandle loadHandle,
+                                    CONST char *symbol)
 {
-    return (Tcl_PackageInitProc *) dld_get_func(symbol);
+    return (Tcl_PackageInitProc *)dld_get_func(symbol);
 }
 
 /*
@@ -143,12 +143,11 @@ TclpFindSymbol(Tcl_Interp * interp, Tcl_LoadHandle loadHandle, CONST char * symb
  *----------------------------------------------------------------------
  */
 
-void
-TclpUnloadFile(Tcl_LoadHandle loadHandle)
+void TclpUnloadFile(Tcl_LoadHandle loadHandle)
 {
     char *fileName;
 
-    handle = (char *) loadHandle;
+    handle = (char *)loadHandle;
     dld_unlink_by_file(handle, 0);
     ckfree(handle);
 }
@@ -173,8 +172,7 @@ TclpUnloadFile(Tcl_LoadHandle loadHandle)
  *----------------------------------------------------------------------
  */
 
-int
-TclGuessPackageName(CONST char * fileName, Tcl_DString * bufPtr)
+int TclGuessPackageName(CONST char *fileName, Tcl_DString *bufPtr)
 {
     return 0;
 }

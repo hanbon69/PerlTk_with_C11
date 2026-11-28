@@ -16,7 +16,7 @@
 #include <string.h>
 #include <imgPmap.h>
 
-#if defined(__WIN32__) && !defined (__GNUC__)
+#if defined(__WIN32__) && !defined(__GNUC__)
 #define strncasecmp strnicmp
 #endif
 
@@ -26,76 +26,63 @@
 #endif
 
 #ifndef TCL_STUB_MAGIC
-EXTERN void		panic _ANSI_ARGS_(TCL_VARARGS(char *,format));
+EXTERN void panic _ANSI_ARGS_(TCL_VARARGS(char *, format));
 #endif
 
-#define UCHAR(c) ((unsigned char) (c))
+#define UCHAR(c) ((unsigned char)(c))
 
 /*
  * Prototypes for procedures used only locally in this file:
  */
 
-static int		ImgXpmCreate _ANSI_ARGS_((Tcl_Interp *interp,
-			    char *name, int argc, Tcl_Obj *objv[],
-			    Tk_ImageType *typePtr, Tk_ImageMaster master,
-			    ClientData *clientDataPtr));
-static ClientData	ImgXpmGet _ANSI_ARGS_((Tk_Window tkwin,
-			    ClientData clientData));
-static void		ImgXpmDisplay _ANSI_ARGS_((ClientData clientData,
-			    Display *display, Drawable drawable,
-			    int imageX, int imageY, int width, int height,
-			    int drawableX, int drawableY));
-static void		ImgXpmFree _ANSI_ARGS_((ClientData clientData,
-			    Display *display));
-static void		ImgXpmDelete _ANSI_ARGS_((ClientData clientData));
-static int		ImgXpmCmd _ANSI_ARGS_((ClientData clientData,
-			    Tcl_Interp *interp, int argc, char **argv));
-static void		ImgXpmCmdDeletedProc _ANSI_ARGS_((
-			    ClientData clientData));
-static void		ImgXpmConfigureInstance _ANSI_ARGS_((
-			    PixmapInstance *instancePtr));
-static int		ImgXpmConfigureMaster _ANSI_ARGS_((
-			    PixmapMaster *masterPtr, int argc, char **argv,
-			    int flags));
-static int		ImgXpmGetData _ANSI_ARGS_((Tcl_Interp *interp,
-			    PixmapMaster *masterPtr));
-static char ** 		ImgXpmGetDataFromFile _ANSI_ARGS_((Tcl_Interp * interp,
-			    char * string, int * numLines_return));
-static char ** 		ImgXpmGetDataFromString _ANSI_ARGS_((Tcl_Interp*interp,
-			    char * string, int * numLines_return));
-static void 		ImgXpmGetPixmapFromData _ANSI_ARGS_((
-			    Tcl_Interp * interp,
-			    PixmapMaster *masterPtr,
-			    PixmapInstance *instancePtr));
-static char *		GetType _ANSI_ARGS_((char * colorDefn,
-			    int  * type_ret));
-static char *		GetColor _ANSI_ARGS_((char * colorDefn,
-			    char * colorName, int * type_ret));
+static int ImgXpmCreate _ANSI_ARGS_((Tcl_Interp * interp, char *name, int argc, Tcl_Obj *objv[],
+                                     Tk_ImageType *typePtr, Tk_ImageMaster master,
+                                     ClientData *clientDataPtr));
+static ClientData ImgXpmGet _ANSI_ARGS_((Tk_Window tkwin, ClientData clientData));
+static void ImgXpmDisplay _ANSI_ARGS_((ClientData clientData, Display *display, Drawable drawable,
+                                       int imageX, int imageY, int width, int height, int drawableX,
+                                       int drawableY));
+static void ImgXpmFree _ANSI_ARGS_((ClientData clientData, Display *display));
+static void ImgXpmDelete _ANSI_ARGS_((ClientData clientData));
+static int ImgXpmCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int argc,
+                                  char **argv));
+static void ImgXpmCmdDeletedProc _ANSI_ARGS_((ClientData clientData));
+static void ImgXpmConfigureInstance _ANSI_ARGS_((PixmapInstance * instancePtr));
+static int ImgXpmConfigureMaster _ANSI_ARGS_((PixmapMaster * masterPtr, int argc, char **argv,
+                                              int flags));
+static int ImgXpmGetData _ANSI_ARGS_((Tcl_Interp * interp, PixmapMaster *masterPtr));
+static char **ImgXpmGetDataFromFile _ANSI_ARGS_((Tcl_Interp * interp, char *string,
+                                                 int *numLines_return));
+static char **ImgXpmGetDataFromString _ANSI_ARGS_((Tcl_Interp * interp, char *string,
+                                                   int *numLines_return));
+static void ImgXpmGetPixmapFromData _ANSI_ARGS_((Tcl_Interp * interp, PixmapMaster *masterPtr,
+                                                 PixmapInstance *instancePtr));
+static char *GetType _ANSI_ARGS_((char *colorDefn, int *type_ret));
+static char *GetColor _ANSI_ARGS_((char *colorDefn, char *colorName, int *type_ret));
 
 /*
  * Information used for parsing configuration specs:
  */
 
 static Tk_ConfigSpec configSpecs[] = {
-    {TK_CONFIG_STRING, "-data", (char *) NULL, (char *) NULL,
-	(char *) NULL, Tk_Offset(PixmapMaster, dataString), TK_CONFIG_NULL_OK},
-    {TK_CONFIG_STRING, "-file", (char *) NULL, (char *) NULL,
-	(char *) NULL, Tk_Offset(PixmapMaster, fileString), TK_CONFIG_NULL_OK},
-    {TK_CONFIG_END, (char *) NULL, (char *) NULL, (char *) NULL,
-	(char *) NULL, 0, 0}
+    { TK_CONFIG_STRING, "-data", (char *)NULL, (char *)NULL, (char *)NULL,
+      Tk_Offset(PixmapMaster, dataString), TK_CONFIG_NULL_OK },
+    { TK_CONFIG_STRING, "-file", (char *)NULL, (char *)NULL, (char *)NULL,
+      Tk_Offset(PixmapMaster, fileString), TK_CONFIG_NULL_OK },
+    { TK_CONFIG_END, (char *)NULL, (char *)NULL, (char *)NULL, (char *)NULL, 0, 0 }
 };
 
 Tk_ImageType imgPixmapImageType = {
-    "pixmap",				/* name */
-    (Tk_ImageCreateProc *) ImgXpmCreate,/* createProc */
-    ImgXpmGet,				/* getProc */
-    ImgXpmDisplay,			/* displayProc */
-    ImgXpmFree,				/* freeProc */
-    ImgXpmDelete,			/* deleteProc */
+    "pixmap",                           /* name */
+    (Tk_ImageCreateProc *)ImgXpmCreate, /* createProc */
+    ImgXpmGet,                          /* getProc */
+    ImgXpmDisplay,                      /* displayProc */
+    ImgXpmFree,                         /* freeProc */
+    ImgXpmDelete,                       /* deleteProc */
 #ifdef TK_CONFIG_OBJS
-    (Tk_ImagePostscriptProc *) NULL,	/* postscriptProc */
+    (Tk_ImagePostscriptProc *)NULL, /* postscriptProc */
 #endif
-    (Tk_ImageType *) NULL		/* nextPtr */
+    (Tk_ImageType *)NULL /* nextPtr */
 };
 
 /*
@@ -114,8 +101,8 @@ Tk_ImageType imgPixmapImageType = {
  *
  *----------------------------------------------------------------------
  */
-static int
-ImgXpmCreate(Tcl_Interp * interp, char * name, int argc, Tcl_Obj * objv[], Tk_ImageType * typePtr, Tk_ImageMaster master, ClientData * clientDataPtr)
+static int ImgXpmCreate(Tcl_Interp *interp, char *name, int argc, Tcl_Obj *objv[],
+                        Tk_ImageType *typePtr, Tk_ImageMaster master, ClientData *clientDataPtr)
 {
     PixmapMaster *masterPtr;
     int i;
@@ -134,11 +121,11 @@ ImgXpmCreate(Tcl_Interp * interp, char * name, int argc, Tcl_Obj * objv[], Tk_Im
     }
 #endif
 
-    masterPtr = (PixmapMaster *) ckalloc(sizeof(PixmapMaster));
+    masterPtr = (PixmapMaster *)ckalloc(sizeof(PixmapMaster));
     masterPtr->tkMaster = master;
     masterPtr->interp = interp;
-    masterPtr->imageCmd = Tcl_CreateCommand(interp, name, ImgXpmCmd,
-	    (ClientData) masterPtr, ImgXpmCmdDeletedProc);
+    masterPtr->imageCmd =
+        Tcl_CreateCommand(interp, name, ImgXpmCmd, (ClientData)masterPtr, ImgXpmCmdDeletedProc);
 
     masterPtr->fileString = NULL;
     masterPtr->dataString = NULL;
@@ -147,15 +134,15 @@ ImgXpmCreate(Tcl_Interp * interp, char * name, int argc, Tcl_Obj * objv[], Tk_Im
     masterPtr->instancePtr = NULL;
 
     if (ImgXpmConfigureMaster(masterPtr, argc, objv, 0) != TCL_OK) {
-	ImgXpmDelete((ClientData) masterPtr);
+        ImgXpmDelete((ClientData)masterPtr);
 #if 0
 	if (args != argvbuf) {
 	    ckfree((char *) args);
 	}
 #endif
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
-    *clientDataPtr = (ClientData) masterPtr;
+    *clientDataPtr = (ClientData)masterPtr;
 #if 0
     if (args != argvbuf) {
 	ckfree((char *) args);
@@ -186,30 +173,26 @@ ImgXpmCreate(Tcl_Interp * interp, char * name, int argc, Tcl_Obj * objv[], Tk_Im
  *
  *----------------------------------------------------------------------
  */
-static int
-ImgXpmConfigureMaster(PixmapMaster * masterPtr, int argc, char ** argv, int flags)
+static int ImgXpmConfigureMaster(PixmapMaster *masterPtr, int argc, char **argv, int flags)
 {
     PixmapInstance *instancePtr;
-    char * oldData, * oldFile;
+    char *oldData, *oldFile;
 
     oldData = masterPtr->dataString;
     oldFile = masterPtr->fileString;
 
-    if (Tk_ConfigureWidget(masterPtr->interp, Tk_MainWindow(masterPtr->interp),
-	    configSpecs, argc, argv, (char *) masterPtr, flags)
-	    != TCL_OK) {
-	return TCL_ERROR;
+    if (Tk_ConfigureWidget(masterPtr->interp, Tk_MainWindow(masterPtr->interp), configSpecs, argc,
+                           argv, (char *)masterPtr, flags) != TCL_OK) {
+        return TCL_ERROR;
     }
 
-    if (masterPtr->dataString != NULL ||
-	masterPtr->fileString != NULL) {
-	if (ImgXpmGetData(masterPtr->interp, masterPtr) != TCL_OK) {
-	    goto error;
-	}
+    if (masterPtr->dataString != NULL || masterPtr->fileString != NULL) {
+        if (ImgXpmGetData(masterPtr->interp, masterPtr) != TCL_OK) {
+            goto error;
+        }
     } else {
-	Tcl_AppendResult(masterPtr->interp,
-	    "must specify one of -data or -file", NULL);
-	goto error;
+        Tcl_AppendResult(masterPtr->interp, "must specify one of -data or -file", NULL);
+        goto error;
     }
 
     /*
@@ -218,27 +201,26 @@ ImgXpmConfigureMaster(PixmapMaster * masterPtr, int argc, char ** argv, int flag
      * redisplayed everywhere that it is used.
      */
     for (instancePtr = masterPtr->instancePtr; instancePtr != NULL;
-	instancePtr = instancePtr->nextPtr) {
-	ImgXpmConfigureInstance(instancePtr);
+         instancePtr = instancePtr->nextPtr) {
+        ImgXpmConfigureInstance(instancePtr);
     }
 
     if (masterPtr->data) {
-	Tk_ImageChanged(masterPtr->tkMaster, 0, 0,
-	    masterPtr->size[0], masterPtr->size[1],
-	    masterPtr->size[0], masterPtr->size[1]);
+        Tk_ImageChanged(masterPtr->tkMaster, 0, 0, masterPtr->size[0], masterPtr->size[1],
+                        masterPtr->size[0], masterPtr->size[1]);
     } else {
-	Tk_ImageChanged(masterPtr->tkMaster, 0, 0, 0, 0, 0, 0);
+        Tk_ImageChanged(masterPtr->tkMaster, 0, 0, 0, 0, 0, 0);
     }
 
     return TCL_OK;
 
-  error:
+error:
     /* Restore it to the original (possible valid) mode */
     if (masterPtr->dataString && masterPtr->dataString != oldData) {
-	ckfree(masterPtr->dataString);
+        ckfree(masterPtr->dataString);
     }
     if (masterPtr->fileString && masterPtr->fileString != oldFile) {
-	ckfree(masterPtr->fileString);
+        ckfree(masterPtr->fileString);
     }
     masterPtr->dataString = oldData;
     masterPtr->fileString = oldFile;
@@ -263,13 +245,12 @@ ImgXpmConfigureMaster(PixmapMaster * masterPtr, int argc, char ** argv, int flag
  *	*masterPtr is changed only when successful.
  *----------------------------------------------------------------------
  */
-static int
-ImgXpmGetData(Tcl_Interp * interp, PixmapMaster * masterPtr)
+static int ImgXpmGetData(Tcl_Interp *interp, PixmapMaster *masterPtr)
 {
-    char ** data = NULL;
-    int  isAllocated = 0;		/* do we need to free "data"? */
+    char **data = NULL;
+    int isAllocated = 0; /* do we need to free "data"? */
     int listArgc;
-    char ** listArgv = NULL;
+    char **listArgv = NULL;
     int numLines;
     int size[2];
     int cpp;
@@ -277,92 +258,97 @@ ImgXpmGetData(Tcl_Interp * interp, PixmapMaster * masterPtr)
     int code = TCL_OK;
 
     if (masterPtr->fileString != NULL) {
-	if (Tcl_IsSafe(interp)) {
-	    Tcl_AppendResult(interp, "can't get image from a file in a",
-		    " safe interpreter", (char *) NULL);
-	    return TCL_ERROR;
-	}
-	data = ImgXpmGetDataFromFile(interp, masterPtr->fileString, &numLines);
-	isAllocated = 1;
-    }
-    else if (masterPtr->dataString != NULL) {
-	data = ImgXpmGetDataFromString(interp,masterPtr->dataString,&numLines);
-	isAllocated = 1;
-    }
-    else {
-	/* Should have been enforced by ImgXpmConfigureMaster() */
-	panic("ImgXpmGetData(): -data and -file are all NULL");
+        if (Tcl_IsSafe(interp)) {
+            Tcl_AppendResult(interp, "can't get image from a file in a", " safe interpreter",
+                             (char *)NULL);
+            return TCL_ERROR;
+        }
+        data = ImgXpmGetDataFromFile(interp, masterPtr->fileString, &numLines);
+        isAllocated = 1;
+    } else if (masterPtr->dataString != NULL) {
+        data = ImgXpmGetDataFromString(interp, masterPtr->dataString, &numLines);
+        isAllocated = 1;
+    } else {
+        /* Should have been enforced by ImgXpmConfigureMaster() */
+        panic("ImgXpmGetData(): -data and -file are all NULL");
     }
 
     if (data == NULL) {
-	/* nothing has been allocated yet. Don't need to goto done */
-	return TCL_ERROR;
+        /* nothing has been allocated yet. Don't need to goto done */
+        return TCL_ERROR;
     }
 
     /* Parse the first line of the data and get info about this pixmap */
     if (Tcl_SplitList(interp, data[0], &listArgc, &listArgv) != TCL_OK) {
-	code = TCL_ERROR; goto done;
+        code = TCL_ERROR;
+        goto done;
     }
 
-    if (listArgc < 4) {	/* file format error */
-	code = TCL_ERROR; goto done;
+    if (listArgc < 4) { /* file format error */
+        code = TCL_ERROR;
+        goto done;
     }
 
     if (Tcl_GetInt(interp, listArgv[0], &size[0]) != TCL_OK) {
-	code = TCL_ERROR; goto done;
+        code = TCL_ERROR;
+        goto done;
     }
     if (Tcl_GetInt(interp, listArgv[1], &size[1]) != TCL_OK) {
-	code = TCL_ERROR; goto done;
+        code = TCL_ERROR;
+        goto done;
     }
     if (Tcl_GetInt(interp, listArgv[2], &ncolors) != TCL_OK) {
-	code = TCL_ERROR; goto done;
+        code = TCL_ERROR;
+        goto done;
     }
     if (Tcl_GetInt(interp, listArgv[3], &cpp) != TCL_OK) {
-	code = TCL_ERROR; goto done;
+        code = TCL_ERROR;
+        goto done;
     }
 
     if (isAllocated) {
-	if (numLines != size[1] + ncolors + 1) {
-	    /* the number of lines read from the file/data
+        if (numLines != size[1] + ncolors + 1) {
+            /* the number of lines read from the file/data
 	     * is not the same as specified in the data
 	     */
-	    code = TCL_ERROR; goto done;
-	}
+            code = TCL_ERROR;
+            goto done;
+        }
     }
 
-  done:
+done:
     if (code == TCL_OK) {
-	if (masterPtr->isDataAlloced && masterPtr->data) {
-	    ckfree((char*)masterPtr->data);
-	}
-	masterPtr->isDataAlloced = isAllocated;
-	masterPtr->data = data;
-	masterPtr->size[0] = size[0];
-	masterPtr->size[1] = size[1];
-	masterPtr->cpp = cpp;
-	masterPtr->ncolors = ncolors;
+        if (masterPtr->isDataAlloced && masterPtr->data) {
+            ckfree((char *)masterPtr->data);
+        }
+        masterPtr->isDataAlloced = isAllocated;
+        masterPtr->data = data;
+        masterPtr->size[0] = size[0];
+        masterPtr->size[1] = size[1];
+        masterPtr->cpp = cpp;
+        masterPtr->ncolors = ncolors;
     } else {
-	if (isAllocated && data) {
-	    ckfree((char*)data);
-	}
+        if (isAllocated && data) {
+            ckfree((char *)data);
+        }
 
-	Tcl_ResetResult(interp);
-	Tcl_AppendResult(interp, "File format error", NULL);
+        Tcl_ResetResult(interp);
+        Tcl_AppendResult(interp, "File format error", NULL);
     }
 
     if (listArgv) {
-	ckfree((char*)listArgv);
+        ckfree((char *)listArgv);
     }
 
     return code;
 }
 
-static char ** ImgXpmGetDataFromString(Tcl_Interp * interp, char * string, int * numLines_return)
+static char **ImgXpmGetDataFromString(Tcl_Interp *interp, char *string, int *numLines_return)
 {
     int quoted;
-    char * p, * list;
+    char *p, *list;
     int numLines;
-    char ** data;
+    char **data;
 
     /* skip the leading blanks (leading blanks are not defined in the
      * the XPM definition, but skipping them shouldn't hurt. Also, the ability
@@ -370,56 +356,56 @@ static char ** ImgXpmGetDataFromString(Tcl_Interp * interp, char * string, int *
      * scripts
      */
     while (isspace(UCHAR(*string))) {
-	++ string;
+        ++string;
     }
 
     /* parse the header */
     if (strncmp("/* XPM", string, 6) != 0) {
-	goto error;
+        goto error;
     }
 
     /* strip the comments */
-    for (quoted = 0, p=string; *p;) {
-	if (!quoted) {
-	    if (*p == '"') {
-		quoted = 1;
-		++ p;
-		continue;
-	    }
+    for (quoted = 0, p = string; *p;) {
+        if (!quoted) {
+            if (*p == '"') {
+                quoted = 1;
+                ++p;
+                continue;
+            }
 
-	    if (*p == '/' && *(p+1) == '*') {
-		*p++ = ' ';
-		*p++ = ' ';
-		while (1) {
-		    if (*p == 0) {
-			break;
-		    }
-		    if (*p == '*' && *(p+1) == '/') {
-			*p++ = ' ';
-			*p++ = ' ';
-			break;
-		    }
-		    *p++ = ' ';
-		}
-		continue;
-	    }
-	    ++ p;
-	} else {
-	    if (*p == '"') {
-		quoted = 0;
-	    }
-	    ++ p;
-	}
+            if (*p == '/' && *(p + 1) == '*') {
+                *p++ = ' ';
+                *p++ = ' ';
+                while (1) {
+                    if (*p == 0) {
+                        break;
+                    }
+                    if (*p == '*' && *(p + 1) == '/') {
+                        *p++ = ' ';
+                        *p++ = ' ';
+                        break;
+                    }
+                    *p++ = ' ';
+                }
+                continue;
+            }
+            ++p;
+        } else {
+            if (*p == '"') {
+                quoted = 0;
+            }
+            ++p;
+        }
     }
 
     /* Search for the opening brace */
-    for (p=string; *p;) {
-	if (*p != '{') {
-	    ++ p;
-	} else {
-	    ++p;
-	    break;
-	}
+    for (p = string; *p;) {
+        if (*p != '{') {
+            ++p;
+        } else {
+            ++p;
+            break;
+        }
     }
 
     /* Change the buffer in to a proper TCL list */
@@ -427,31 +413,28 @@ static char ** ImgXpmGetDataFromString(Tcl_Interp * interp, char * string, int *
     list = p;
 
     while (*p) {
-	if (!quoted) {
-	    if (*p == '"') {
-		quoted = 1;
-		++ p;
-		continue;
-	    }
+        if (!quoted) {
+            if (*p == '"') {
+                quoted = 1;
+                ++p;
+                continue;
+            }
 
-	    if (isspace(UCHAR(*p))) {
-		*p = ' ';
-	    }
-	    else if (*p == ',') {
-		*p = ' ';
-	    }
-	    else if (*p == '}') {
-		*p = 0;
-		break;
-	    }
-	    ++p;
-	}
-	else {
-	    if (*p == '"') {
-		quoted = 0;
-	    }
-	    ++ p;
-	}
+            if (isspace(UCHAR(*p))) {
+                *p = ' ';
+            } else if (*p == ',') {
+                *p = ' ';
+            } else if (*p == '}') {
+                *p = 0;
+                break;
+            }
+            ++p;
+        } else {
+            if (*p == '"') {
+                quoted = 0;
+            }
+            ++p;
+        }
     }
 
     /* The following code depends on the fact that Tcl_SplitList
@@ -465,101 +448,88 @@ static char ** ImgXpmGetDataFromString(Tcl_Interp * interp, char * string, int *
      *		list[1] = "\"2\""
      */
     if (Tcl_SplitList(interp, list, &numLines, &data) != TCL_OK) {
-	goto error;
+        goto error;
     } else {
-	if (numLines == 0) {
-	    /* error: empty data? */
-	    if (data != NULL) {
-		ckfree((char*)data);
-		goto error;
-	    }
-	}
-	* numLines_return = numLines;
-	return data;
+        if (numLines == 0) {
+            /* error: empty data? */
+            if (data != NULL) {
+                ckfree((char *)data);
+                goto error;
+            }
+        }
+        *numLines_return = numLines;
+        return data;
     }
 
-  error:
+error:
     Tcl_AppendResult(interp, "File format error", NULL);
-    return (char**) NULL;
+    return (char **)NULL;
 }
 
-static char ** ImgXpmGetDataFromFile(Tcl_Interp * interp, char * fileName, int * numLines_return)
+static char **ImgXpmGetDataFromFile(Tcl_Interp *interp, char *fileName, int *numLines_return)
 {
     Tcl_Channel chan;
     int size;
-    char ** data = (char **) NULL;
+    char **data = (char **)NULL;
     char *cmdBuffer = NULL;
 
     chan = ImgOpenFileChannel(interp, fileName, 0);
     if (!chan) {
-	return (char **) NULL;
+        return (char **)NULL;
     }
 
     size = Tcl_Seek(chan, 0, SEEK_END);
     if (size > 0) {
-	Tcl_Seek(chan, 0, SEEK_SET);
-	cmdBuffer = (char *) ckalloc(size+1);
-	size = Tcl_Read(chan, cmdBuffer, size);
+        Tcl_Seek(chan, 0, SEEK_SET);
+        cmdBuffer = (char *)ckalloc(size + 1);
+        size = Tcl_Read(chan, cmdBuffer, size);
     }
     if (Tcl_Close(interp, chan) != TCL_OK) {
-	goto error;
+        goto error;
     }
     if (size < 0) {
-	Tcl_AppendResult(interp, fileName, ": ",
-		Tcl_PosixError(interp), (char *)NULL);
-	goto error;
+        Tcl_AppendResult(interp, fileName, ": ", Tcl_PosixError(interp), (char *)NULL);
+        goto error;
     }
     cmdBuffer[size] = 0;
 
     data = ImgXpmGetDataFromString(interp, cmdBuffer, numLines_return);
-    error:
+error:
     if (cmdBuffer) {
-	ckfree(cmdBuffer);
+        ckfree(cmdBuffer);
     }
     return data;
 }
 
-
-static char *
-GetType(char * colorDefn, int * type_ret)
+static char *GetType(char *colorDefn, int *type_ret)
 {
-    char * p = colorDefn;
+    char *p = colorDefn;
 
     /* skip white spaces */
     while (*p && isspace(UCHAR(*p))) {
-	p ++;
+        p++;
     }
 
     /* parse the type */
-    if (p[0] != '\0' && p[0] == 'm' &&
-	p[1] != '\0' && isspace(UCHAR(p[1]))) {
-	*type_ret = XPM_MONO;
-	p += 2;
-    }
-    else if (p[0] != '\0' && p[0] == 'g' &&
-	     p[1] != '\0' && p[1] == '4' &&
-	     p[2] != '\0' && isspace(UCHAR(p[2]))) {
-	*type_ret = XPM_GRAY_4;
-	p += 3;
-    }
-    else if (p[0] != '\0' && p[0] == 'g' &&
-	     p[1] != '\0' && isspace(UCHAR(p[1]))) {
-	*type_ret = XPM_GRAY;
-	p += 2;
-    }
-    else if (p[0] != '\0' && p[0] == 'c' &&
-	     p[1] != '\0' && isspace(UCHAR(p[1]))) {
-	*type_ret = XPM_COLOR;
-	p += 2;
-    }
-    else if (p[0] != '\0' && p[0] == 's' &&
-	     p[1] != '\0' && isspace(UCHAR(p[1]))) {
-	*type_ret = XPM_SYMBOLIC;
-	p += 2;
-    }
-    else {
-	*type_ret = XPM_UNKNOWN;
-	return NULL;
+    if (p[0] != '\0' && p[0] == 'm' && p[1] != '\0' && isspace(UCHAR(p[1]))) {
+        *type_ret = XPM_MONO;
+        p += 2;
+    } else if (p[0] != '\0' && p[0] == 'g' && p[1] != '\0' && p[1] == '4' && p[2] != '\0' &&
+               isspace(UCHAR(p[2]))) {
+        *type_ret = XPM_GRAY_4;
+        p += 3;
+    } else if (p[0] != '\0' && p[0] == 'g' && p[1] != '\0' && isspace(UCHAR(p[1]))) {
+        *type_ret = XPM_GRAY;
+        p += 2;
+    } else if (p[0] != '\0' && p[0] == 'c' && p[1] != '\0' && isspace(UCHAR(p[1]))) {
+        *type_ret = XPM_COLOR;
+        p += 2;
+    } else if (p[0] != '\0' && p[0] == 's' && p[1] != '\0' && isspace(UCHAR(p[1]))) {
+        *type_ret = XPM_SYMBOLIC;
+        p += 2;
+    } else {
+        *type_ret = XPM_UNKNOWN;
+        return NULL;
     }
 
     return p;
@@ -568,55 +538,53 @@ GetType(char * colorDefn, int * type_ret)
 /*
  * colorName is guaranteed to be big enough
  */
-static char *
-GetColor(char * colorDefn, char * colorName, int * type_ret)
+static char *GetColor(char *colorDefn, char *colorName, int *type_ret)
 {
     int type;
-    char * p;
+    char *p;
 
     if (!colorDefn) {
-	return NULL;
+        return NULL;
     }
 
     if ((colorDefn = GetType(colorDefn, &type)) == NULL) {
-	/* unknown type */
-	return NULL;
-    }
-    else {
-	*type_ret = type;
+        /* unknown type */
+        return NULL;
+    } else {
+        *type_ret = type;
     }
 
     /* skip white spaces */
     while (*colorDefn && isspace(UCHAR(*colorDefn))) {
-	colorDefn ++;
+        colorDefn++;
     }
 
     p = colorName;
 
     while (1) {
-	int dummy;
+        int dummy;
 
-	while (*colorDefn && !isspace(UCHAR(*colorDefn))) {
-	    *p++ = *colorDefn++;
-	}
+        while (*colorDefn && !isspace(UCHAR(*colorDefn))) {
+            *p++ = *colorDefn++;
+        }
 
-	if (!*colorDefn) {
-	    break;
-	}
+        if (!*colorDefn) {
+            break;
+        }
 
-	if (GetType(colorDefn, &dummy) == NULL) {
-	    /* the next string should also be considered as a part of a color
+        if (GetType(colorDefn, &dummy) == NULL) {
+            /* the next string should also be considered as a part of a color
 	     * name */
 
-	    while (*colorDefn && isspace(UCHAR(*colorDefn))) {
-		*p++ = *colorDefn++;
-	    }
-	} else {
-	    break;
-	}
-	if (!*colorDefn) {
-	    break;
-	}
+            while (*colorDefn && isspace(UCHAR(*colorDefn))) {
+                *p++ = *colorDefn++;
+            }
+        } else {
+            break;
+        }
+        if (!*colorDefn) {
+            break;
+        }
     }
 
     /* Mark the end of the colorName */
@@ -631,22 +599,22 @@ GetColor(char * colorDefn, char * colorName, int * type_ret)
  *	Creates a pixmap for an image instance.
  *----------------------------------------------------------------------
  */
-static void
-ImgXpmGetPixmapFromData(Tcl_Interp * interp, PixmapMaster * masterPtr, PixmapInstance * instancePtr)
+static void ImgXpmGetPixmapFromData(Tcl_Interp *interp, PixmapMaster *masterPtr,
+                                    PixmapInstance *instancePtr)
 {
-    XImage * image = NULL, * mask = NULL;
+    XImage *image = NULL, *mask = NULL;
     int depth, i, j, k, lOffset, isTransp = 0, isMono;
-    ColorStruct * colors;
+    ColorStruct *colors;
 
     depth = Tk_Depth(instancePtr->tkwin);
 
     switch ((Tk_Visual(instancePtr->tkwin))->class) {
-      case StaticGray:
-      case GrayScale:
-	isMono = 1;
-	break;
-      default:
-	isMono = 0;
+    case StaticGray:
+    case GrayScale:
+        isMono = 1;
+        break;
+    default:
+        isMono = 0;
     }
 
     ImgXpmAllocTmpBuffer(masterPtr, instancePtr, &image, &mask);
@@ -655,105 +623,106 @@ ImgXpmGetPixmapFromData(Tcl_Interp * interp, PixmapMaster * masterPtr, PixmapIns
      * Parse the colors
      */
     lOffset = 1;
-    colors = (ColorStruct*)ckalloc(sizeof(ColorStruct)*masterPtr->ncolors);
+    colors = (ColorStruct *)ckalloc(sizeof(ColorStruct) * masterPtr->ncolors);
 
     /*
      * Initialize the color structures
      */
-    for (i=0; i<masterPtr->ncolors; i++) {
-	colors[i].colorPtr = NULL;
-	if (masterPtr->cpp == 1) {
-	    colors[i].c = 0;
-	} else {
-	    colors[i].cstring = (char*)ckalloc(masterPtr->cpp);
-	    colors[i].cstring[0] = 0;
-	}
+    for (i = 0; i < masterPtr->ncolors; i++) {
+        colors[i].colorPtr = NULL;
+        if (masterPtr->cpp == 1) {
+            colors[i].c = 0;
+        } else {
+            colors[i].cstring = (char *)ckalloc(masterPtr->cpp);
+            colors[i].cstring[0] = 0;
+        }
     }
 
-    for (i=0; i<masterPtr->ncolors; i++) {
-	char * colorDefn;		/* the color definition line */
-	char * colorName;		/* temp place to hold the color name
+    for (i = 0; i < masterPtr->ncolors; i++) {
+        char *colorDefn; /* the color definition line */
+        char *colorName; /* temp place to hold the color name
 					 * defined for one type of visual */
-	char * useName;			/* the color name used for this
+        char *useName;   /* the color name used for this
 					 * color. If there are many names
 					 * defined, choose the name that is
 					 * "best" for the target visual
 					 */
-	int found;
+        int found;
 
-	colorDefn = masterPtr->data[i+lOffset]+masterPtr->cpp;
-	colorName = (char*)ckalloc(strlen(colorDefn));
-	useName   = (char*)ckalloc(strlen(colorDefn));
-	found     = 0;
+        colorDefn = masterPtr->data[i + lOffset] + masterPtr->cpp;
+        colorName = (char *)ckalloc(strlen(colorDefn));
+        useName = (char *)ckalloc(strlen(colorDefn));
+        found = 0;
 
-	while (colorDefn && *colorDefn) {
-	    int type;
+        while (colorDefn && *colorDefn) {
+            int type;
 
-	    if ((colorDefn=GetColor(colorDefn, colorName, &type)) == NULL) {
-		break;
-	    }
-	    if (colorName[0] == '\0') {
-		continue;
-	    }
+            if ((colorDefn = GetColor(colorDefn, colorName, &type)) == NULL) {
+                break;
+            }
+            if (colorName[0] == '\0') {
+                continue;
+            }
 
-	    switch (type) {
-	      case XPM_MONO:
-		if (isMono && depth == 1) {
-		    strcpy(useName, colorName);
-		    found = 1; goto gotcolor;
-		}
-		break;
-	      case XPM_GRAY_4:
-		if (isMono && depth == 4) {
-		    strcpy(useName, colorName);
-		    found = 1; goto gotcolor;
-		}
-		break;
-	      case XPM_GRAY:
-		if (isMono && depth > 4) {
-		    strcpy(useName, colorName);
-		    found = 1; goto gotcolor;
-		}
-		break;
-	      case XPM_COLOR:
-		if (!isMono) {
-		    strcpy(useName, colorName);
-		    found = 1; goto gotcolor;
-		}
-		break;
-	    }
-	    if (type != XPM_SYMBOLIC && type != XPM_UNKNOWN) {
-		if (!found) {			/* use this color as default */
-		    strcpy(useName, colorName);
-		    found = 1;
-		}
-	    }
-	}
+            switch (type) {
+            case XPM_MONO:
+                if (isMono && depth == 1) {
+                    strcpy(useName, colorName);
+                    found = 1;
+                    goto gotcolor;
+                }
+                break;
+            case XPM_GRAY_4:
+                if (isMono && depth == 4) {
+                    strcpy(useName, colorName);
+                    found = 1;
+                    goto gotcolor;
+                }
+                break;
+            case XPM_GRAY:
+                if (isMono && depth > 4) {
+                    strcpy(useName, colorName);
+                    found = 1;
+                    goto gotcolor;
+                }
+                break;
+            case XPM_COLOR:
+                if (!isMono) {
+                    strcpy(useName, colorName);
+                    found = 1;
+                    goto gotcolor;
+                }
+                break;
+            }
+            if (type != XPM_SYMBOLIC && type != XPM_UNKNOWN) {
+                if (!found) { /* use this color as default */
+                    strcpy(useName, colorName);
+                    found = 1;
+                }
+            }
+        }
 
-      gotcolor:
-	if (masterPtr->cpp == 1) {
-	    colors[i].c = masterPtr->data[i+lOffset][0];
-	} else {
-	    strncpy(colors[i].cstring, masterPtr->data[i+lOffset],
-		(size_t)masterPtr->cpp);
-	}
+    gotcolor:
+        if (masterPtr->cpp == 1) {
+            colors[i].c = masterPtr->data[i + lOffset][0];
+        } else {
+            strncpy(colors[i].cstring, masterPtr->data[i + lOffset], (size_t)masterPtr->cpp);
+        }
 
-	if (found) {
-	    if (strncasecmp(useName, "none", 5) != 0) {
-		colors[i].colorPtr = Tk_GetColor(interp,
-		    instancePtr->tkwin, Tk_GetUid(useName));
-		if (colors[i].colorPtr == NULL) {
-		    colors[i].colorPtr = Tk_GetColor(interp,
-			instancePtr->tkwin, Tk_GetUid("black"));
-		}
-	    }
-	} else {
-	    colors[i].colorPtr = Tk_GetColor(interp,
-		instancePtr->tkwin, Tk_GetUid("black"));
-	}
+        if (found) {
+            if (strncasecmp(useName, "none", 5) != 0) {
+                colors[i].colorPtr = Tk_GetColor(interp, instancePtr->tkwin, Tk_GetUid(useName));
+                if (colors[i].colorPtr == NULL) {
+                    colors[i].colorPtr =
+                        Tk_GetColor(interp, instancePtr->tkwin, Tk_GetUid("black"));
+                }
+            }
+        } else {
+            colors[i].colorPtr = Tk_GetColor(interp, instancePtr->tkwin, Tk_GetUid("black"));
+        }
 
-	ckfree(colorName);
-	ckfree(useName);
+        ckfree(colorName);
+        ckfree(useName);
     }
 
     lOffset += masterPtr->ncolors;
@@ -761,35 +730,34 @@ ImgXpmGetPixmapFromData(Tcl_Interp * interp, PixmapMaster * masterPtr, PixmapIns
     /*
      * Parse the main body of the image
      */
-    for (i=0; i<masterPtr->size[1]; i++) {
-	char * p = masterPtr->data[i+lOffset];
+    for (i = 0; i < masterPtr->size[1]; i++) {
+        char *p = masterPtr->data[i + lOffset];
 
-	for (j=0; j<masterPtr->size[0]; j++) {
-	    if (masterPtr->cpp == 1) {
-		for (k=0; k<masterPtr->ncolors; k++) {
-		    if (*p == colors[k].c) {
-			ImgXpmSetPixel(instancePtr, image, mask, j, i,
-			        colors[k].colorPtr, &isTransp);
-			break;
-		    }
-		}
-		if (*p) {
-		    p++;
-		}
-	    } else {
-		for (k=0; k<masterPtr->ncolors; k++) {
-		    if (strncmp(p, colors[k].cstring,
-			    (size_t)masterPtr->cpp) == 0) {
-			ImgXpmSetPixel(instancePtr, image, mask, j, i,
-			        colors[k].colorPtr, &isTransp);
-			break;
-		    }
-		}
-		for (k=0; *p && k<masterPtr->cpp; k++) {
-		    p++;
-		}
-	    }
-	}
+        for (j = 0; j < masterPtr->size[0]; j++) {
+            if (masterPtr->cpp == 1) {
+                for (k = 0; k < masterPtr->ncolors; k++) {
+                    if (*p == colors[k].c) {
+                        ImgXpmSetPixel(instancePtr, image, mask, j, i, colors[k].colorPtr,
+                                       &isTransp);
+                        break;
+                    }
+                }
+                if (*p) {
+                    p++;
+                }
+            } else {
+                for (k = 0; k < masterPtr->ncolors; k++) {
+                    if (strncmp(p, colors[k].cstring, (size_t)masterPtr->cpp) == 0) {
+                        ImgXpmSetPixel(instancePtr, image, mask, j, i, colors[k].colorPtr,
+                                       &isTransp);
+                        break;
+                    }
+                }
+                for (k = 0; *p && k < masterPtr->cpp; k++) {
+                    p++;
+                }
+            }
+        }
     }
 
     instancePtr->colors = colors;
@@ -817,31 +785,30 @@ ImgXpmGetPixmapFromData(Tcl_Interp * interp, PixmapMaster * masterPtr, PixmapIns
  *
  *----------------------------------------------------------------------
  */
-static void
-ImgXpmConfigureInstance(PixmapInstance * instancePtr)
+static void ImgXpmConfigureInstance(PixmapInstance *instancePtr)
 {
     PixmapMaster *masterPtr = instancePtr->masterPtr;
 
     if (instancePtr->pixmap != None) {
-	Tk_FreePixmap(Tk_Display(instancePtr->tkwin), instancePtr->pixmap);
+        Tk_FreePixmap(Tk_Display(instancePtr->tkwin), instancePtr->pixmap);
     }
     ImgXpmFreeInstanceData(instancePtr, 0);
 
     if (instancePtr->colors != NULL) {
-	int i;
-	for (i=0; i<masterPtr->ncolors; i++) {
-	    if (instancePtr->colors[i].colorPtr != NULL) {
-		Tk_FreeColor(instancePtr->colors[i].colorPtr);
-	    }
-	    if (masterPtr->cpp != 1) {
-		ckfree(instancePtr->colors[i].cstring);
-	    }
-	}
-	ckfree((char*)instancePtr->colors);
+        int i;
+        for (i = 0; i < masterPtr->ncolors; i++) {
+            if (instancePtr->colors[i].colorPtr != NULL) {
+                Tk_FreeColor(instancePtr->colors[i].colorPtr);
+            }
+            if (masterPtr->cpp != 1) {
+                ckfree(instancePtr->colors[i].cstring);
+            }
+        }
+        ckfree((char *)instancePtr->colors);
     }
 
     if (Tk_WindowId(instancePtr->tkwin) == None) {
-	Tk_MakeWindowExist(instancePtr->tkwin);
+        Tk_MakeWindowExist(instancePtr->tkwin);
     }
 
     /*
@@ -871,69 +838,62 @@ ImgXpmConfigureInstance(PixmapInstance * instancePtr)
  *--------------------------------------------------------------
  */
 
-static int
-ImgXpmCmd(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
+static int ImgXpmCmd(ClientData clientData, Tcl_Interp *interp, int argc, char **argv)
 {
-    PixmapMaster *masterPtr = (PixmapMaster *) clientData;
+    PixmapMaster *masterPtr = (PixmapMaster *)clientData;
     int c, code;
     size_t length;
 
     if (argc < 2) {
-	Tcl_AppendResult(interp, "wrong # args: should be \"",
-		argv[0], " option ?arg arg ...?\"",
-		(char *) NULL);
-	return TCL_ERROR;
+        Tcl_AppendResult(interp, "wrong # args: should be \"", argv[0], " option ?arg arg ...?\"",
+                         (char *)NULL);
+        return TCL_ERROR;
     }
     c = argv[1][0];
     length = strlen(argv[1]);
 
-    if ((c == 'c') && (strncmp(argv[1], "cget", length) == 0)
-	    && (length >= 2)) {
-	if (argc != 3) {
-	    Tcl_AppendResult(interp, "wrong # args: should be \"",
-		    argv[0], " cget option\"",
-		    (char *) NULL);
-	    return TCL_ERROR;
-	}
-	return Tk_ConfigureValue(interp, Tk_MainWindow(interp), configSpecs,
-		(char *) masterPtr, argv[2], 0);
-    } else if ((c == 'c') && (strncmp(argv[1], "configure", length) == 0)
-	    && (length >= 2)) {
-	if (argc == 2) {
-	    code = Tk_ConfigureInfo(interp, Tk_MainWindow(interp),
-		    configSpecs, (char *) masterPtr, (char *) NULL, 0);
-	} else if (argc == 3) {
-	    code = Tk_ConfigureInfo(interp, Tk_MainWindow(interp),
-		    configSpecs, (char *) masterPtr, argv[2], 0);
-	} else {
-	    code = ImgXpmConfigureMaster(masterPtr, argc-2, argv+2,
-		    TK_CONFIG_ARGV_ONLY);
-	}
-	return code;
+    if ((c == 'c') && (strncmp(argv[1], "cget", length) == 0) && (length >= 2)) {
+        if (argc != 3) {
+            Tcl_AppendResult(interp, "wrong # args: should be \"", argv[0], " cget option\"",
+                             (char *)NULL);
+            return TCL_ERROR;
+        }
+        return Tk_ConfigureValue(interp, Tk_MainWindow(interp), configSpecs, (char *)masterPtr,
+                                 argv[2], 0);
+    } else if ((c == 'c') && (strncmp(argv[1], "configure", length) == 0) && (length >= 2)) {
+        if (argc == 2) {
+            code = Tk_ConfigureInfo(interp, Tk_MainWindow(interp), configSpecs, (char *)masterPtr,
+                                    (char *)NULL, 0);
+        } else if (argc == 3) {
+            code = Tk_ConfigureInfo(interp, Tk_MainWindow(interp), configSpecs, (char *)masterPtr,
+                                    argv[2], 0);
+        } else {
+            code = ImgXpmConfigureMaster(masterPtr, argc - 2, argv + 2, TK_CONFIG_ARGV_ONLY);
+        }
+        return code;
     } else if ((c == 'r') && (strncmp(argv[1], "refcount", length) == 0)) {
-	/*
+        /*
 	 * The "refcount" command is for debugging only
 	 */
-	PixmapInstance *instancePtr;
-	int count = 0;
-	char buff[30];
+        PixmapInstance *instancePtr;
+        int count = 0;
+        char buff[30];
 
-	if (argc != 1) {
-	    Tcl_AppendResult(interp, "wrong # args: should be \"",
-		    argv[0], "\"", (char *) NULL);
-	    return TCL_ERROR;
-	}
-	for (instancePtr=masterPtr->instancePtr; instancePtr;
-	     instancePtr = instancePtr->nextPtr) {
-	    count += instancePtr->refCount;
-	}
-	sprintf(buff, "%d", count);
-	Tcl_AppendResult(interp, buff, (char *) NULL);
-	return TCL_OK;
+        if (argc != 1) {
+            Tcl_AppendResult(interp, "wrong # args: should be \"", argv[0], "\"", (char *)NULL);
+            return TCL_ERROR;
+        }
+        for (instancePtr = masterPtr->instancePtr; instancePtr;
+             instancePtr = instancePtr->nextPtr) {
+            count += instancePtr->refCount;
+        }
+        sprintf(buff, "%d", count);
+        Tcl_AppendResult(interp, buff, (char *)NULL);
+        return TCL_OK;
     } else {
-	Tcl_AppendResult(interp, "bad option \"", argv[1],
-	    "\": must be cget, configure or refcount", (char *) NULL);
-	return TCL_ERROR;
+        Tcl_AppendResult(interp, "bad option \"", argv[1],
+                         "\": must be cget, configure or refcount", (char *)NULL);
+        return TCL_ERROR;
     }
 }
 
@@ -956,10 +916,9 @@ ImgXpmCmd(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
  *----------------------------------------------------------------------
  */
 
-static ClientData
-ImgXpmGet(Tk_Window tkwin, ClientData masterData)
+static ClientData ImgXpmGet(Tk_Window tkwin, ClientData masterData)
 {
-    PixmapMaster *masterPtr = (PixmapMaster *) masterData;
+    PixmapMaster *masterPtr = (PixmapMaster *)masterData;
     PixmapInstance *instancePtr;
 
     /*
@@ -968,18 +927,18 @@ ImgXpmGet(Tk_Window tkwin, ClientData masterData)
      */
 
     for (instancePtr = masterPtr->instancePtr; instancePtr != NULL;
-	    instancePtr = instancePtr->nextPtr) {
-	if (instancePtr->tkwin == tkwin) {
-	    instancePtr->refCount++;
-	    return (ClientData) instancePtr;
-	}
+         instancePtr = instancePtr->nextPtr) {
+        if (instancePtr->tkwin == tkwin) {
+            instancePtr->refCount++;
+            return (ClientData)instancePtr;
+        }
     }
 
     /*
      * The image isn't already in use in this window.  Make a new
      * instance of the image.
      */
-    instancePtr = (PixmapInstance *) ckalloc(sizeof(PixmapInstance));
+    instancePtr = (PixmapInstance *)ckalloc(sizeof(PixmapInstance));
     instancePtr->refCount = 1;
     instancePtr->masterPtr = masterPtr;
     instancePtr->tkwin = tkwin;
@@ -995,16 +954,15 @@ ImgXpmGet(Tk_Window tkwin, ClientData masterData)
      * If this is the first instance, must set the size of the image.
      */
     if (instancePtr->nextPtr == NULL) {
-	if (masterPtr->data) {
-	    Tk_ImageChanged(masterPtr->tkMaster, 0, 0,
-	        masterPtr->size[0], masterPtr->size[1],
-	        masterPtr->size[0], masterPtr->size[1]);
-	} else {
-	    Tk_ImageChanged(masterPtr->tkMaster, 0, 0, 0, 0, 0, 0);
-	}
+        if (masterPtr->data) {
+            Tk_ImageChanged(masterPtr->tkMaster, 0, 0, masterPtr->size[0], masterPtr->size[1],
+                            masterPtr->size[0], masterPtr->size[1]);
+        } else {
+            Tk_ImageChanged(masterPtr->tkMaster, 0, 0, 0, 0, 0, 0);
+        }
     }
 
-    return (ClientData) instancePtr;
+    return (ClientData)instancePtr;
 }
 
 /*
@@ -1024,20 +982,19 @@ ImgXpmGet(Tk_Window tkwin, ClientData masterData)
  */
 
 static void
-ImgXpmDisplay(clientData, display, drawable, imageX, imageY, width,
-	height, drawableX, drawableY)
-    ClientData clientData;	/* Pointer to PixmapInstance structure for
+    ImgXpmDisplay(clientData, display, drawable, imageX, imageY, width, height, drawableX,
+                  drawableY) ClientData clientData; /* Pointer to PixmapInstance structure for
 				 * for instance to be displayed. */
-    Display *display;		/* Display on which to draw image. */
-    Drawable drawable;		/* Pixmap or window in which to draw image. */
-    int imageX, imageY;		/* Upper-left corner of region within image
+Display *display;                                   /* Display on which to draw image. */
+Drawable drawable;                                  /* Pixmap or window in which to draw image. */
+int imageX, imageY;                                 /* Upper-left corner of region within image
 				 * to draw. */
-    int width, height;		/* Dimensions of region within image to draw.*/
-    int drawableX, drawableY;	/* Coordinates within drawable that
+int width, height;                                  /* Dimensions of region within image to draw.*/
+int drawableX, drawableY;                           /* Coordinates within drawable that
 				 * correspond to imageX and imageY. */
 {
-    ImgpXpmDisplay(clientData, display, drawable, imageX, imageY, width,
-	height, drawableX, drawableY);
+    ImgpXpmDisplay(clientData, display, drawable, imageX, imageY, width, height, drawableX,
+                   drawableY);
 }
 
 /*
@@ -1057,15 +1014,14 @@ ImgXpmDisplay(clientData, display, drawable, imageX, imageY, width,
  *----------------------------------------------------------------------
  */
 
-static void
-ImgXpmFree(ClientData clientData, Display * display)
+static void ImgXpmFree(ClientData clientData, Display *display)
 {
-    PixmapInstance *instancePtr = (PixmapInstance *) clientData;
+    PixmapInstance *instancePtr = (PixmapInstance *)clientData;
     PixmapInstance *prevPtr;
 
     instancePtr->refCount--;
     if (instancePtr->refCount > 0) {
-	return;
+        return;
     }
 
     /*
@@ -1073,33 +1029,33 @@ ImgXpmFree(ClientData clientData, Display * display)
      * the instance structure.
      */
     if (instancePtr->pixmap != None) {
-	Tk_FreePixmap(display, instancePtr->pixmap);
+        Tk_FreePixmap(display, instancePtr->pixmap);
     }
     ImgXpmFreeInstanceData(instancePtr, 1);
 
     if (instancePtr->colors != NULL) {
-	int i;
-	for (i=0; i<instancePtr->masterPtr->ncolors; i++) {
-	    if (instancePtr->colors[i].colorPtr != NULL) {
-		Tk_FreeColor(instancePtr->colors[i].colorPtr);
-	    }
-	    if (instancePtr->masterPtr->cpp != 1) {
-		ckfree(instancePtr->colors[i].cstring);
-	    }
-	}
-	ckfree((char*)instancePtr->colors);
+        int i;
+        for (i = 0; i < instancePtr->masterPtr->ncolors; i++) {
+            if (instancePtr->colors[i].colorPtr != NULL) {
+                Tk_FreeColor(instancePtr->colors[i].colorPtr);
+            }
+            if (instancePtr->masterPtr->cpp != 1) {
+                ckfree(instancePtr->colors[i].cstring);
+            }
+        }
+        ckfree((char *)instancePtr->colors);
     }
 
     if (instancePtr->masterPtr->instancePtr == instancePtr) {
-	instancePtr->masterPtr->instancePtr = instancePtr->nextPtr;
+        instancePtr->masterPtr->instancePtr = instancePtr->nextPtr;
     } else {
-	for (prevPtr = instancePtr->masterPtr->instancePtr;
-		prevPtr->nextPtr != instancePtr; prevPtr = prevPtr->nextPtr) {
-	    /* Empty loop body */
-	}
-	prevPtr->nextPtr = instancePtr->nextPtr;
+        for (prevPtr = instancePtr->masterPtr->instancePtr; prevPtr->nextPtr != instancePtr;
+             prevPtr = prevPtr->nextPtr) {
+            /* Empty loop body */
+        }
+        prevPtr->nextPtr = instancePtr->nextPtr;
     }
-    ckfree((char *) instancePtr);
+    ckfree((char *)instancePtr);
 }
 
 /*
@@ -1119,26 +1075,25 @@ ImgXpmFree(ClientData clientData, Display * display)
  *----------------------------------------------------------------------
  */
 
-static void
-ImgXpmDelete(ClientData masterData)
+static void ImgXpmDelete(ClientData masterData)
 {
-    PixmapMaster *masterPtr = (PixmapMaster *) masterData;
+    PixmapMaster *masterPtr = (PixmapMaster *)masterData;
 
     if (masterPtr->instancePtr != NULL) {
-	panic("tried to delete pixmap image when instances still exist");
+        panic("tried to delete pixmap image when instances still exist");
     }
     masterPtr->tkMaster = NULL;
     if (masterPtr->imageCmd != NULL) {
-	Tcl_DeleteCommand(masterPtr->interp,
-		Tcl_GetCommandName(masterPtr->interp, masterPtr->imageCmd));
+        Tcl_DeleteCommand(masterPtr->interp,
+                          Tcl_GetCommandName(masterPtr->interp, masterPtr->imageCmd));
     }
     if (masterPtr->isDataAlloced && masterPtr->data != NULL) {
-	ckfree((char*)masterPtr->data);
-	masterPtr->data = NULL;
+        ckfree((char *)masterPtr->data);
+        masterPtr->data = NULL;
     }
 
-    Tk_FreeOptions(configSpecs, (char *) masterPtr, (Display *) NULL, 0);
-    ckfree((char *) masterPtr);
+    Tk_FreeOptions(configSpecs, (char *)masterPtr, (Display *)NULL, 0);
+    ckfree((char *)masterPtr);
 }
 
 /*
@@ -1157,13 +1112,12 @@ ImgXpmDelete(ClientData masterData)
  *
  *----------------------------------------------------------------------
  */
-static void
-ImgXpmCmdDeletedProc(ClientData clientData)
+static void ImgXpmCmdDeletedProc(ClientData clientData)
 {
-    PixmapMaster *masterPtr = (PixmapMaster *) clientData;
+    PixmapMaster *masterPtr = (PixmapMaster *)clientData;
 
     masterPtr->imageCmd = NULL;
     if (masterPtr->tkMaster != NULL) {
-	Tk_DeleteImage(masterPtr->interp, Tk_NameOfImage(masterPtr->tkMaster));
+        Tk_DeleteImage(masterPtr->interp, Tk_NameOfImage(masterPtr->tkMaster));
     }
 }

@@ -13,7 +13,6 @@
 
 #include "tkWinInt.h"
 
-
 /*
  *----------------------------------------------------------------------
  *
@@ -30,12 +29,11 @@
  *----------------------------------------------------------------------
  */
 
-TkRegion
-TkCreateRegion()
+TkRegion TkCreateRegion()
 {
     RECT rect;
     memset(&rect, 0, sizeof(RECT));
-    return (TkRegion) CreateRectRgnIndirect(&rect);
+    return (TkRegion)CreateRectRgnIndirect(&rect);
 }
 
 /*
@@ -54,10 +52,9 @@ TkCreateRegion()
  *----------------------------------------------------------------------
  */
 
-void
-TkDestroyRegion(TkRegion r)
+void TkDestroyRegion(TkRegion r)
 {
-    DeleteObject((HRGN) r);
+    DeleteObject((HRGN)r);
 }
 
 /*
@@ -76,15 +73,14 @@ TkDestroyRegion(TkRegion r)
  *----------------------------------------------------------------------
  */
 
-void
-TkClipBox(TkRegion r, XRectangle* rect_return)
+void TkClipBox(TkRegion r, XRectangle *rect_return)
 {
     RECT rect;
     GetRgnBox((HRGN)r, &rect);
-    rect_return->x = (short) rect.left;
-    rect_return->y = (short) rect.top;
-    rect_return->width = (short) (rect.right - rect.left);
-    rect_return->height = (short) (rect.bottom - rect.top);
+    rect_return->x = (short)rect.left;
+    rect_return->y = (short)rect.top;
+    rect_return->width = (short)(rect.right - rect.left);
+    rect_return->height = (short)(rect.bottom - rect.top);
 }
 
 /*
@@ -103,10 +99,9 @@ TkClipBox(TkRegion r, XRectangle* rect_return)
  *----------------------------------------------------------------------
  */
 
-void
-TkIntersectRegion(TkRegion sra, TkRegion srb, TkRegion dr_return)
+void TkIntersectRegion(TkRegion sra, TkRegion srb, TkRegion dr_return)
 {
-    CombineRgn((HRGN) dr_return, (HRGN) sra, (HRGN) srb, RGN_AND);
+    CombineRgn((HRGN)dr_return, (HRGN)sra, (HRGN)srb, RGN_AND);
 }
 
 /*
@@ -125,13 +120,11 @@ TkIntersectRegion(TkRegion sra, TkRegion srb, TkRegion dr_return)
  *----------------------------------------------------------------------
  */
 
-void
-TkUnionRectWithRegion(XRectangle* rectangle, TkRegion src_region, TkRegion dest_region_return)
+void TkUnionRectWithRegion(XRectangle *rectangle, TkRegion src_region, TkRegion dest_region_return)
 {
-    HRGN rectRgn = CreateRectRgn(rectangle->x, rectangle->y,
-	    rectangle->x + rectangle->width, rectangle->y + rectangle->height);
-    CombineRgn((HRGN) dest_region_return, (HRGN) src_region,
-	    (HRGN) rectRgn, RGN_OR);
+    HRGN rectRgn = CreateRectRgn(rectangle->x, rectangle->y, rectangle->x + rectangle->width,
+                                 rectangle->y + rectangle->height);
+    CombineRgn((HRGN)dest_region_return, (HRGN)src_region, (HRGN)rectRgn, RGN_OR);
     DeleteObject(rectRgn);
 }
 
@@ -153,14 +146,13 @@ TkUnionRectWithRegion(XRectangle* rectangle, TkRegion src_region, TkRegion dest_
  *----------------------------------------------------------------------
  */
 
-int
-TkRectInRegion(TkRegion r, int x, int y, unsigned int width, unsigned int height)
+int TkRectInRegion(TkRegion r, int x, int y, unsigned int width, unsigned int height)
 {
     RECT rect;
     rect.top = y;
     rect.left = x;
-    rect.bottom = y+height;
-    rect.right = x+width;
+    rect.bottom = y + height;
+    rect.right = x + width;
     return RectInRegion((HRGN)r, &rect) ? RectanglePart : RectangleOut;
 }
 
@@ -180,8 +172,7 @@ TkRectInRegion(TkRegion r, int x, int y, unsigned int width, unsigned int height
  *----------------------------------------------------------------------
  */
 
-void
-TkSubtractRegion(TkRegion sra, TkRegion srb, TkRegion dr_return)
+void TkSubtractRegion(TkRegion sra, TkRegion srb, TkRegion dr_return)
 {
-    CombineRgn((HRGN) dr_return, (HRGN) sra, (HRGN) srb, RGN_DIFF);
+    CombineRgn((HRGN)dr_return, (HRGN)sra, (HRGN)srb, RGN_DIFF);
 }

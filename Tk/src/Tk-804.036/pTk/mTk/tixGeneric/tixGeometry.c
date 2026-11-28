@@ -16,26 +16,23 @@
 #include "tixPort.h"
 #include "tix.h"
 
-static Tcl_HashTable clientTable;	/* hash table for geometry managers */
+static Tcl_HashTable clientTable; /* hash table for geometry managers */
 
-static void		StructureProc _ANSI_ARGS_((ClientData clientData,
-			    XEvent *eventPtr));
-static void		GeoReqProc _ANSI_ARGS_((ClientData clientData,
-			    Tk_Window tkwin));
-static void		GeoLostSlaveProc _ANSI_ARGS_((ClientData clientData,
-			    Tk_Window tkwin));
+static void StructureProc _ANSI_ARGS_((ClientData clientData, XEvent *eventPtr));
+static void GeoReqProc _ANSI_ARGS_((ClientData clientData, Tk_Window tkwin));
+static void GeoLostSlaveProc _ANSI_ARGS_((ClientData clientData, Tk_Window tkwin));
 
 typedef struct ClientStruct {
-    Tcl_Interp * interp;
-    Tk_Window    tkwin;
-    char       * command;
-    unsigned     isDeleted : 1;
+    Tcl_Interp *interp;
+    Tk_Window tkwin;
+    char *command;
+    unsigned isDeleted : 1;
 } ClientStruct;
 
 static Tk_GeomMgr geoType = {
-    "tixGeometry",		/* name */
-    GeoReqProc,			/* requestProc */
-    GeoLostSlaveProc,		/* lostSlaveProc */
+    "tixGeometry",    /* name */
+    GeoReqProc,       /* requestProc */
+    GeoLostSlaveProc, /* lostSlaveProc */
 };
 
 /*----------------------------------------------------------------------
@@ -54,10 +51,10 @@ static Tk_GeomMgr geoType = {
 
 static void FreeClientStruct(ClientData clientData)
 {
-    ClientStruct * cnPtr = (ClientStruct *) clientData;
+    ClientStruct *cnPtr = (ClientStruct *)clientData;
 
-    ckfree((char*)cnPtr->command);
-    ckfree((char*)cnPtr);
+    ckfree((char *)cnPtr->command);
+    ckfree((char *)cnPtr);
 }
 
 /* This function is called when the clients initiates a geometry
@@ -65,23 +62,22 @@ static void FreeClientStruct(ClientData clientData)
  * width
  *
  */
-static void
-GeoReqProc(ClientData clientData, Tk_Window tkwin)
+static void GeoReqProc(ClientData clientData, Tk_Window tkwin)
 {
-    ClientStruct * cnPtr = (ClientStruct *) clientData;
+    ClientStruct *cnPtr = (ClientStruct *)clientData;
     int result;
 
     if (cnPtr->isDeleted) {
-	return;
+        return;
     }
 
-    result = Tix_GlobalVarEval(cnPtr->interp,	cnPtr->command, " -request ",
-	Tk_PathName(cnPtr->tkwin), (char*)NULL);
+    result = Tix_GlobalVarEval(cnPtr->interp, cnPtr->command, " -request ",
+                               Tk_PathName(cnPtr->tkwin), (char *)NULL);
 
     if (result != TCL_OK) {
-	Tcl_AddErrorInfo(cnPtr->interp,
-	    "\n    (geometry request command executed by tixManageGeometry)");
-	Tk_BackgroundError(cnPtr->interp);
+        Tcl_AddErrorInfo(cnPtr->interp,
+                         "\n    (geometry request command executed by tixManageGeometry)");
+        Tk_BackgroundError(cnPtr->interp);
     }
 }
 
@@ -89,54 +85,51 @@ GeoReqProc(ClientData clientData, Tk_Window tkwin)
  * This function is called when the clients is grabbed by another
  * geometry manager. %% Should inform with a -lost call
  */
-static void
-GeoLostSlaveProc(ClientData clientData, Tk_Window tkwin)
+static void GeoLostSlaveProc(ClientData clientData, Tk_Window tkwin)
 {
-    ClientStruct  * cnPtr = (ClientStruct *) clientData;
-    Tcl_HashEntry * hashPtr;
+    ClientStruct *cnPtr = (ClientStruct *)clientData;
+    Tcl_HashEntry *hashPtr;
     int result;
 
     if (cnPtr->isDeleted) {
-	return;
+        return;
     }
 
     result = Tix_GlobalVarEval(cnPtr->interp, cnPtr->command, " -lostslave ",
-	Tk_PathName(cnPtr->tkwin), (char*)NULL);
+                               Tk_PathName(cnPtr->tkwin), (char *)NULL);
 
     if (result != TCL_OK) {
-	Tcl_AddErrorInfo(cnPtr->interp,
-	    "\n    (geometry request command executed by tixManageGeometry)");
-	Tk_BackgroundError(cnPtr->interp);
+        Tcl_AddErrorInfo(cnPtr->interp,
+                         "\n    (geometry request command executed by tixManageGeometry)");
+        Tk_BackgroundError(cnPtr->interp);
     }
 
     hashPtr = Tcl_FindHashEntry(&clientTable, (char *)tkwin);
     if (hashPtr) {
-	Tcl_DeleteHashEntry(hashPtr);
+        Tcl_DeleteHashEntry(hashPtr);
     }
     cnPtr->isDeleted = 1;
-    Tk_EventuallyFree((ClientData) cnPtr, (Tix_FreeProc*)FreeClientStruct);
+    Tk_EventuallyFree((ClientData)cnPtr, (Tix_FreeProc *)FreeClientStruct);
 }
 
-
-static void StructureProc(ClientData clientData, XEvent * eventPtr)
+static void StructureProc(ClientData clientData, XEvent *eventPtr)
 {
-    ClientStruct  * cnPtr = (ClientStruct *) clientData;
-    Tcl_HashEntry * hashPtr;
+    ClientStruct *cnPtr = (ClientStruct *)clientData;
+    Tcl_HashEntry *hashPtr;
 
     if (eventPtr->type == DestroyNotify) {
-	if (cnPtr->isDeleted) {
-	    return;
-	}
+        if (cnPtr->isDeleted) {
+            return;
+        }
 
-	hashPtr = Tcl_FindHashEntry(&clientTable, (char *)cnPtr->tkwin);
-	if (hashPtr) {
-	    Tcl_DeleteHashEntry(hashPtr);
-	}
-	cnPtr->isDeleted = 1;
-	Tk_EventuallyFree((ClientData) cnPtr, (Tix_FreeProc*)FreeClientStruct);
+        hashPtr = Tcl_FindHashEntry(&clientTable, (char *)cnPtr->tkwin);
+        if (hashPtr) {
+            Tcl_DeleteHashEntry(hashPtr);
+        }
+        cnPtr->isDeleted = 1;
+        Tk_EventuallyFree((ClientData)cnPtr, (Tix_FreeProc *)FreeClientStruct);
     }
 }
-
 
 /*
  *
@@ -148,43 +141,42 @@ static void StructureProc(ClientData clientData, XEvent * eventPtr)
  */
 TIX_DEFINE_CMD(Tix_ManageGeometryCmd)
 {
-    Tk_Window 		topLevel = (Tk_Window)clientData;
-    Tk_Window		tkwin;
-    ClientStruct      * cnPtr;
-    Tcl_HashEntry     * hashPtr;
-    int			isNew;
-    static int 	        inited = 0;
+    Tk_Window topLevel = (Tk_Window)clientData;
+    Tk_Window tkwin;
+    ClientStruct *cnPtr;
+    Tcl_HashEntry *hashPtr;
+    int isNew;
+    static int inited = 0;
 
-    if (argc!=3) {
-	return Tix_ArgcError(interp, argc, argv, 1, "pathname command");
+    if (argc != 3) {
+        return Tix_ArgcError(interp, argc, argv, 1, "pathname command");
     }
 
     if ((tkwin = Tk_NameToWindow(interp, argv[1], topLevel)) == NULL) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
 
     if (!inited) {
-	Tcl_InitHashTable(&clientTable, TCL_ONE_WORD_KEYS);
-	inited = 1;
+        Tcl_InitHashTable(&clientTable, TCL_ONE_WORD_KEYS);
+        inited = 1;
     }
 
     hashPtr = Tcl_CreateHashEntry(&clientTable, (char *)tkwin, &isNew);
 
     if (!isNew) {
-	cnPtr = (ClientStruct *) Tcl_GetHashValue(hashPtr);
-	ckfree(cnPtr->command);
-	cnPtr->command = tixStrDup(argv[2]);
+        cnPtr = (ClientStruct *)Tcl_GetHashValue(hashPtr);
+        ckfree(cnPtr->command);
+        cnPtr->command = tixStrDup(argv[2]);
     } else {
-	cnPtr = (ClientStruct *) ckalloc(sizeof(ClientStruct));
-	cnPtr->tkwin     = tkwin;
-	cnPtr->interp    = interp;
-	cnPtr->command   = tixStrDup(argv[2]);
-	cnPtr->isDeleted = 0;
-	Tcl_SetHashValue(hashPtr, cnPtr);
+        cnPtr = (ClientStruct *)ckalloc(sizeof(ClientStruct));
+        cnPtr->tkwin = tkwin;
+        cnPtr->interp = interp;
+        cnPtr->command = tixStrDup(argv[2]);
+        cnPtr->isDeleted = 0;
+        Tcl_SetHashValue(hashPtr, cnPtr);
 
-	Tk_ManageGeometry(tkwin, &geoType, (ClientData)cnPtr);
-	Tk_CreateEventHandler(tkwin, StructureNotifyMask,
-	    StructureProc, (ClientData)cnPtr);
+        Tk_ManageGeometry(tkwin, &geoType, (ClientData)cnPtr);
+        Tk_CreateEventHandler(tkwin, StructureNotifyMask, StructureProc, (ClientData)cnPtr);
     }
 
     return TCL_OK;
@@ -212,20 +204,19 @@ TIX_DEFINE_CMD(Tix_GeometryRequestCmd)
     int reqHeight;
 
     if (argc != 4) {
-	return Tix_ArgcError(interp, argc, argv, 1,
-	    "pathname reqwidth reqheight");
+        return Tix_ArgcError(interp, argc, argv, 1, "pathname reqwidth reqheight");
     }
 
     if ((tkwin = Tk_NameToWindow(interp, argv[1], topLevel)) == NULL) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
 
     if (Tk_GetPixels(interp, tkwin, argv[2], &reqWidth) != TCL_OK) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
 
     if (Tk_GetPixels(interp, tkwin, argv[3], &reqHeight) != TCL_OK) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
 
     Tk_GeometryRequest(tkwin, reqWidth, reqHeight);
@@ -250,28 +241,27 @@ TIX_DEFINE_CMD(Tix_MoveResizeWindowCmd)
     int height;
 
     if (argc != 6) {
-	return Tix_ArgcError(interp, argc, argv, 1,
-			     "pathname x y width height");
+        return Tix_ArgcError(interp, argc, argv, 1, "pathname x y width height");
     }
 
     if ((tkwin = Tk_NameToWindow(interp, argv[1], topLevel)) == NULL) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
 
     if (Tk_GetPixels(interp, tkwin, argv[2], &x) != TCL_OK) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
 
     if (Tk_GetPixels(interp, tkwin, argv[3], &y) != TCL_OK) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
 
     if (Tk_GetPixels(interp, tkwin, argv[4], &width) != TCL_OK) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
 
     if (Tk_GetPixels(interp, tkwin, argv[5], &height) != TCL_OK) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
 
     Tk_MoveResizeWindow(tkwin, x, y, width, height);
@@ -289,11 +279,11 @@ TIX_DEFINE_CMD(Tix_MapWindowCmd)
     Tk_Window tkwin;
 
     if (argc != 2) {
-	return Tix_ArgcError(interp, argc, argv, 1, "pathname");
+        return Tix_ArgcError(interp, argc, argv, 1, "pathname");
     }
 
     if ((tkwin = Tk_NameToWindow(interp, argv[1], topLevel)) == NULL) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
 
     Tk_MapWindow(tkwin);
@@ -311,11 +301,11 @@ TIX_DEFINE_CMD(Tix_FlushXCmd)
     Tk_Window tkwin;
 
     if (argc != 2) {
-	return Tix_ArgcError(interp, argc, argv, 1, "pathname");
+        return Tix_ArgcError(interp, argc, argv, 1, "pathname");
     }
 
     if ((tkwin = Tk_NameToWindow(interp, argv[1], topLevel)) == NULL) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
 
 #ifndef _WINDOWS
@@ -331,15 +321,15 @@ TIX_DEFINE_CMD(Tix_FlushXCmd)
  */
 TIX_DEFINE_CMD(Tix_UnmapWindowCmd)
 {
-    Tk_Window 		topLevel = (Tk_Window)clientData;
+    Tk_Window topLevel = (Tk_Window)clientData;
     Tk_Window tkwin;
 
     if (argc != 2) {
-	return Tix_ArgcError(interp, argc, argv, 1, "pathname");
+        return Tix_ArgcError(interp, argc, argv, 1, "pathname");
     }
 
     if ((tkwin = Tk_NameToWindow(interp, argv[1], topLevel)) == NULL) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
 
     Tk_UnmapWindow(tkwin);
@@ -353,15 +343,15 @@ TIX_DEFINE_CMD(Tix_UnmapWindowCmd)
  */
 TIX_DEFINE_CMD(Tix_RaiseWindowCmd)
 {
-    Tk_Window 		topLevel = (Tk_Window)clientData;
+    Tk_Window topLevel = (Tk_Window)clientData;
     Tk_Window tkwin;
 
     if (argc != 2) {
-	return Tix_ArgcError(interp, argc, argv, 1, "pathname");
+        return Tix_ArgcError(interp, argc, argv, 1, "pathname");
     }
 
     if ((tkwin = Tk_NameToWindow(interp, argv[1], topLevel)) == NULL) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
 
     XRaiseWindow(Tk_Display(tkwin), Tk_WindowId(tkwin));

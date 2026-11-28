@@ -18,7 +18,6 @@
 #include "tclIO.h"
 #include <assert.h>
 
-
 /*
  * All static variables used in this file are collected into a single
  * instance of the following structure.  For multi-threaded implementations,
@@ -29,7 +28,6 @@
  */
 
 typedef struct ThreadSpecificData {
-
     /*
      * This variable holds the list of nested ChannelHandlerEventProc
      * invocations.
@@ -71,87 +69,54 @@ static Tcl_ThreadDataKey dataKey;
  * Static functions in this file:
  */
 
-static ChannelBuffer *	AllocChannelBuffer _ANSI_ARGS_((int length));
-static void		ChannelTimerProc _ANSI_ARGS_((
-				ClientData clientData));
-static int		CheckChannelErrors _ANSI_ARGS_((ChannelState *statePtr,
-				int direction));
-static int		CheckFlush _ANSI_ARGS_((Channel *chanPtr,
-				ChannelBuffer *bufPtr, int newlineFlag));
-static int		CheckForDeadChannel _ANSI_ARGS_((Tcl_Interp *interp,
-				ChannelState *statePtr));
-static void		CheckForStdChannelsBeingClosed _ANSI_ARGS_((
-				Tcl_Channel chan));
-static void		CleanupChannelHandlers _ANSI_ARGS_((
-				Tcl_Interp *interp, Channel *chanPtr));
-static int		CloseChannel _ANSI_ARGS_((Tcl_Interp *interp,
-				Channel *chanPtr, int errorCode));
-static void		CommonGetsCleanup _ANSI_ARGS_((Channel *chanPtr,
-				Tcl_Encoding encoding));
-static int		CopyAndTranslateBuffer _ANSI_ARGS_((
-				ChannelState *statePtr, char *result,
-				int space));
-static int		CopyBuffer _ANSI_ARGS_((
-				Channel *chanPtr, char *result, int space));
-static int		CopyData _ANSI_ARGS_((CopyState *csPtr, int mask));
-static void		CopyEventProc _ANSI_ARGS_((ClientData clientData,
-				int mask));
-static void		CreateScriptRecord _ANSI_ARGS_((
-				Tcl_Interp *interp, Channel *chanPtr,
-				int mask, Tcl_Obj *scriptPtr));
-static void		DeleteChannelTable _ANSI_ARGS_((
-				ClientData clientData, Tcl_Interp *interp));
-static void		DeleteScriptRecord _ANSI_ARGS_((Tcl_Interp *interp,
-				Channel *chanPtr, int mask));
-static int              DetachChannel _ANSI_ARGS_((Tcl_Interp *interp,
-				Tcl_Channel chan));
-static void		DiscardInputQueued _ANSI_ARGS_((ChannelState *statePtr,
-				int discardSavedBuffers));
-static void		DiscardOutputQueued _ANSI_ARGS_((
-				ChannelState *chanPtr));
-static int		DoRead _ANSI_ARGS_((Channel *chanPtr, char *srcPtr,
-				int slen));
-static int		DoWrite _ANSI_ARGS_((Channel *chanPtr, CONST char *src,
-				int srcLen));
-static int		DoReadChars _ANSI_ARGS_ ((Channel* chan,
-				Tcl_Obj* objPtr, int toRead, int appendFlag));
-static int		DoWriteChars _ANSI_ARGS_ ((Channel* chan,
-				CONST char* src, int len));
-static int		FilterInputBytes _ANSI_ARGS_((Channel *chanPtr,
-				GetsState *statePtr));
-static int		FlushChannel _ANSI_ARGS_((Tcl_Interp *interp,
-				Channel *chanPtr, int calledFromAsyncFlush));
-static Tcl_HashTable *	GetChannelTable _ANSI_ARGS_((Tcl_Interp *interp));
-static int		GetInput _ANSI_ARGS_((Channel *chanPtr));
-static int		HaveVersion _ANSI_ARGS_((Tcl_ChannelType *typePtr,
-				Tcl_ChannelTypeVersion minimumVersion));
-static void		PeekAhead _ANSI_ARGS_((Channel *chanPtr,
-				char **dstEndPtr, GetsState *gsPtr));
-static int		ReadBytes _ANSI_ARGS_((ChannelState *statePtr,
-				Tcl_Obj *objPtr, int charsLeft,
-				int *offsetPtr));
-static int		ReadChars _ANSI_ARGS_((ChannelState *statePtr,
-				Tcl_Obj *objPtr, int charsLeft,
-				int *offsetPtr, int *factorPtr));
-static void		RecycleBuffer _ANSI_ARGS_((ChannelState *statePtr,
-				ChannelBuffer *bufPtr, int mustDiscard));
-static int		StackSetBlockMode _ANSI_ARGS_((Channel *chanPtr,
-				int mode));
-static int		SetBlockMode _ANSI_ARGS_((Tcl_Interp *interp,
-				Channel *chanPtr, int mode));
-static void		StopCopy _ANSI_ARGS_((CopyState *csPtr));
-static int		TranslateInputEOL _ANSI_ARGS_((ChannelState *statePtr,
-				char *dst, CONST char *src,
-				int *dstLenPtr, int *srcLenPtr));
-static int		TranslateOutputEOL _ANSI_ARGS_((ChannelState *statePtr,
-				char *dst, CONST char *src,
-				int *dstLenPtr, int *srcLenPtr));
-static void		UpdateInterest _ANSI_ARGS_((Channel *chanPtr));
-static int		WriteBytes _ANSI_ARGS_((Channel *chanPtr,
-				CONST char *src, int srcLen));
-static int		WriteChars _ANSI_ARGS_((Channel *chanPtr,
-				CONST char *src, int srcLen));
-
+static ChannelBuffer *AllocChannelBuffer _ANSI_ARGS_((int length));
+static void ChannelTimerProc _ANSI_ARGS_((ClientData clientData));
+static int CheckChannelErrors _ANSI_ARGS_((ChannelState * statePtr, int direction));
+static int CheckFlush _ANSI_ARGS_((Channel * chanPtr, ChannelBuffer *bufPtr, int newlineFlag));
+static int CheckForDeadChannel _ANSI_ARGS_((Tcl_Interp * interp, ChannelState *statePtr));
+static void CheckForStdChannelsBeingClosed _ANSI_ARGS_((Tcl_Channel chan));
+static void CleanupChannelHandlers _ANSI_ARGS_((Tcl_Interp * interp, Channel *chanPtr));
+static int CloseChannel _ANSI_ARGS_((Tcl_Interp * interp, Channel *chanPtr, int errorCode));
+static void CommonGetsCleanup _ANSI_ARGS_((Channel * chanPtr, Tcl_Encoding encoding));
+static int CopyAndTranslateBuffer _ANSI_ARGS_((ChannelState * statePtr, char *result, int space));
+static int CopyBuffer _ANSI_ARGS_((Channel * chanPtr, char *result, int space));
+static int CopyData _ANSI_ARGS_((CopyState * csPtr, int mask));
+static void CopyEventProc _ANSI_ARGS_((ClientData clientData, int mask));
+static void CreateScriptRecord _ANSI_ARGS_((Tcl_Interp * interp, Channel *chanPtr, int mask,
+                                            Tcl_Obj *scriptPtr));
+static void DeleteChannelTable _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp));
+static void DeleteScriptRecord _ANSI_ARGS_((Tcl_Interp * interp, Channel *chanPtr, int mask));
+static int DetachChannel _ANSI_ARGS_((Tcl_Interp * interp, Tcl_Channel chan));
+static void DiscardInputQueued _ANSI_ARGS_((ChannelState * statePtr, int discardSavedBuffers));
+static void DiscardOutputQueued _ANSI_ARGS_((ChannelState * chanPtr));
+static int DoRead _ANSI_ARGS_((Channel * chanPtr, char *srcPtr, int slen));
+static int DoWrite _ANSI_ARGS_((Channel * chanPtr, CONST char *src, int srcLen));
+static int DoReadChars _ANSI_ARGS_((Channel * chan, Tcl_Obj *objPtr, int toRead, int appendFlag));
+static int DoWriteChars _ANSI_ARGS_((Channel * chan, CONST char *src, int len));
+static int FilterInputBytes _ANSI_ARGS_((Channel * chanPtr, GetsState *statePtr));
+static int FlushChannel _ANSI_ARGS_((Tcl_Interp * interp, Channel *chanPtr,
+                                     int calledFromAsyncFlush));
+static Tcl_HashTable *GetChannelTable _ANSI_ARGS_((Tcl_Interp * interp));
+static int GetInput _ANSI_ARGS_((Channel * chanPtr));
+static int HaveVersion _ANSI_ARGS_((Tcl_ChannelType * typePtr,
+                                    Tcl_ChannelTypeVersion minimumVersion));
+static void PeekAhead _ANSI_ARGS_((Channel * chanPtr, char **dstEndPtr, GetsState *gsPtr));
+static int ReadBytes _ANSI_ARGS_((ChannelState * statePtr, Tcl_Obj *objPtr, int charsLeft,
+                                  int *offsetPtr));
+static int ReadChars _ANSI_ARGS_((ChannelState * statePtr, Tcl_Obj *objPtr, int charsLeft,
+                                  int *offsetPtr, int *factorPtr));
+static void RecycleBuffer _ANSI_ARGS_((ChannelState * statePtr, ChannelBuffer *bufPtr,
+                                       int mustDiscard));
+static int StackSetBlockMode _ANSI_ARGS_((Channel * chanPtr, int mode));
+static int SetBlockMode _ANSI_ARGS_((Tcl_Interp * interp, Channel *chanPtr, int mode));
+static void StopCopy _ANSI_ARGS_((CopyState * csPtr));
+static int TranslateInputEOL _ANSI_ARGS_((ChannelState * statePtr, char *dst, CONST char *src,
+                                          int *dstLenPtr, int *srcLenPtr));
+static int TranslateOutputEOL _ANSI_ARGS_((ChannelState * statePtr, char *dst, CONST char *src,
+                                           int *dstLenPtr, int *srcLenPtr));
+static void UpdateInterest _ANSI_ARGS_((Channel * chanPtr));
+static int WriteBytes _ANSI_ARGS_((Channel * chanPtr, CONST char *src, int srcLen));
+static int WriteChars _ANSI_ARGS_((Channel * chanPtr, CONST char *src, int srcLen));
 
 /*
  *---------------------------------------------------------------------------
@@ -170,14 +135,13 @@ static int		WriteChars _ANSI_ARGS_((Channel *chanPtr,
  *---------------------------------------------------------------------------
  */
 
-void
-TclInitIOSubsystem()
+void TclInitIOSubsystem()
 {
     /*
      * By fetching thread local storage we take care of
      * allocating it for each thread.
      */
-    (void) TCL_TSD_INIT(&dataKey);
+    (void)TCL_TSD_INIT(&dataKey);
 }
 
 /*
@@ -198,32 +162,28 @@ TclInitIOSubsystem()
  *-------------------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-void
-TclFinalizeIOSubsystem()
+/* ARGSUSED */
+void TclFinalizeIOSubsystem()
 {
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
-    Channel *chanPtr;			/* Iterates over open channels. */
-    ChannelState *nextCSPtr;		/* Iterates over open channels. */
-    ChannelState *statePtr;		/* state of channel stack */
+    Channel *chanPtr;        /* Iterates over open channels. */
+    ChannelState *nextCSPtr; /* Iterates over open channels. */
+    ChannelState *statePtr;  /* state of channel stack */
 
-    for (statePtr = tsdPtr->firstCSPtr; statePtr != (ChannelState *) NULL;
-	 statePtr = nextCSPtr) {
-	chanPtr		= statePtr->topChanPtr;
-        nextCSPtr	= statePtr->nextCSPtr;
+    for (statePtr = tsdPtr->firstCSPtr; statePtr != (ChannelState *)NULL; statePtr = nextCSPtr) {
+        chanPtr = statePtr->topChanPtr;
+        nextCSPtr = statePtr->nextCSPtr;
 
         /*
          * Set the channel back into blocking mode to ensure that we wait
          * for all data to flush out.
          */
 
-        (void) Tcl_SetChannelOption(NULL, (Tcl_Channel) chanPtr,
-                "-blocking", "on");
+        (void)Tcl_SetChannelOption(NULL, (Tcl_Channel)chanPtr, "-blocking", "on");
 
-        if ((chanPtr == (Channel *) tsdPtr->stdinChannel) ||
-                (chanPtr == (Channel *) tsdPtr->stdoutChannel) ||
-                (chanPtr == (Channel *) tsdPtr->stderrChannel)) {
-
+        if ((chanPtr == (Channel *)tsdPtr->stdinChannel) ||
+            (chanPtr == (Channel *)tsdPtr->stdoutChannel) ||
+            (chanPtr == (Channel *)tsdPtr->stderrChannel)) {
             /*
              * Decrement the refcount which was earlier artificially bumped
              * up to keep the channel from being closed.
@@ -233,35 +193,31 @@ TclFinalizeIOSubsystem()
         }
 
         if (statePtr->refCount <= 0) {
-
-	    /*
+            /*
              * Close it only if the refcount indicates that the channel is not
              * referenced from any interpreter. If it is, that interpreter will
              * close the channel when it gets destroyed.
              */
 
-            (void) Tcl_Close((Tcl_Interp *) NULL, (Tcl_Channel) chanPtr);
+            (void)Tcl_Close((Tcl_Interp *)NULL, (Tcl_Channel)chanPtr);
 
         } else {
-
             /*
              * The refcount is greater than zero, so flush the channel.
              */
 
-            Tcl_Flush((Tcl_Channel) chanPtr);
+            Tcl_Flush((Tcl_Channel)chanPtr);
 
             /*
              * Call the device driver to actually close the underlying
              * device for this channel.
              */
 
-	    if (chanPtr->typePtr->closeProc != TCL_CLOSE2PROC) {
-		(chanPtr->typePtr->closeProc)(chanPtr->instanceData,
-			(Tcl_Interp *) NULL);
-	    } else {
-		(chanPtr->typePtr->close2Proc)(chanPtr->instanceData,
-			(Tcl_Interp *) NULL, 0);
-	    }
+            if (chanPtr->typePtr->closeProc != TCL_CLOSE2PROC) {
+                (chanPtr->typePtr->closeProc)(chanPtr->instanceData, (Tcl_Interp *)NULL);
+            } else {
+                (chanPtr->typePtr->close2Proc)(chanPtr->instanceData, (Tcl_Interp *)NULL, 0);
+            }
 
             /*
              * Finally, we clean up the fields in the channel data structure
@@ -270,12 +226,11 @@ TclFinalizeIOSubsystem()
              * on it.
              */
 
-            chanPtr->instanceData = (ClientData) NULL;
+            chanPtr->instanceData = (ClientData)NULL;
             statePtr->flags |= CHANNEL_DEAD;
         }
     }
 }
-
 
 /*
  *----------------------------------------------------------------------
@@ -294,23 +249,22 @@ TclFinalizeIOSubsystem()
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_SetStdChannel(Tcl_Channel channel, int type)
+void Tcl_SetStdChannel(Tcl_Channel channel, int type)
 {
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
     switch (type) {
-	case TCL_STDIN:
-	    tsdPtr->stdinInitialized = 1;
-	    tsdPtr->stdinChannel = channel;
-	    break;
-	case TCL_STDOUT:
-	    tsdPtr->stdoutInitialized = 1;
-	    tsdPtr->stdoutChannel = channel;
-	    break;
-	case TCL_STDERR:
-	    tsdPtr->stderrInitialized = 1;
-	    tsdPtr->stderrChannel = channel;
-	    break;
+    case TCL_STDIN:
+        tsdPtr->stdinInitialized = 1;
+        tsdPtr->stdinChannel = channel;
+        break;
+    case TCL_STDOUT:
+        tsdPtr->stdoutInitialized = 1;
+        tsdPtr->stdoutChannel = channel;
+        break;
+    case TCL_STDERR:
+        tsdPtr->stderrInitialized = 1;
+        tsdPtr->stderrChannel = channel;
+        break;
     }
 }
 
@@ -330,8 +284,7 @@ Tcl_SetStdChannel(Tcl_Channel channel, int type)
  *
  *----------------------------------------------------------------------
  */
-Tcl_Channel
-Tcl_GetStdChannel(int type)
+Tcl_Channel Tcl_GetStdChannel(int type)
 {
     Tcl_Channel channel = NULL;
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
@@ -342,12 +295,12 @@ Tcl_GetStdChannel(int type)
      */
 
     switch (type) {
-	case TCL_STDIN:
-	    if (!tsdPtr->stdinInitialized) {
-		tsdPtr->stdinChannel = TclpGetDefaultStdChannel(TCL_STDIN);
-		tsdPtr->stdinInitialized = 1;
+    case TCL_STDIN:
+        if (!tsdPtr->stdinInitialized) {
+            tsdPtr->stdinChannel = TclpGetDefaultStdChannel(TCL_STDIN);
+            tsdPtr->stdinInitialized = 1;
 
-		/*
+            /*
                  * Artificially bump the refcount to ensure that the channel
                  * is only closed on exit.
                  *
@@ -356,39 +309,35 @@ Tcl_GetStdChannel(int type)
                  * to the standard input.
                  */
 
-                if (tsdPtr->stdinChannel != (Tcl_Channel) NULL) {
-                    (void) Tcl_RegisterChannel((Tcl_Interp *) NULL,
-                            tsdPtr->stdinChannel);
-                }
-	    }
-	    channel = tsdPtr->stdinChannel;
-	    break;
-	case TCL_STDOUT:
-	    if (!tsdPtr->stdoutInitialized) {
-		tsdPtr->stdoutChannel = TclpGetDefaultStdChannel(TCL_STDOUT);
-		tsdPtr->stdoutInitialized = 1;
-                if (tsdPtr->stdoutChannel != (Tcl_Channel) NULL) {
-                    (void) Tcl_RegisterChannel((Tcl_Interp *) NULL,
-                            tsdPtr->stdoutChannel);
-                }
-	    }
-	    channel = tsdPtr->stdoutChannel;
-	    break;
-	case TCL_STDERR:
-	    if (!tsdPtr->stderrInitialized) {
-		tsdPtr->stderrChannel = TclpGetDefaultStdChannel(TCL_STDERR);
-		tsdPtr->stderrInitialized = 1;
-                if (tsdPtr->stderrChannel != (Tcl_Channel) NULL) {
-                    (void) Tcl_RegisterChannel((Tcl_Interp *) NULL,
-                            tsdPtr->stderrChannel);
-                }
-	    }
-	    channel = tsdPtr->stderrChannel;
-	    break;
+            if (tsdPtr->stdinChannel != (Tcl_Channel)NULL) {
+                (void)Tcl_RegisterChannel((Tcl_Interp *)NULL, tsdPtr->stdinChannel);
+            }
+        }
+        channel = tsdPtr->stdinChannel;
+        break;
+    case TCL_STDOUT:
+        if (!tsdPtr->stdoutInitialized) {
+            tsdPtr->stdoutChannel = TclpGetDefaultStdChannel(TCL_STDOUT);
+            tsdPtr->stdoutInitialized = 1;
+            if (tsdPtr->stdoutChannel != (Tcl_Channel)NULL) {
+                (void)Tcl_RegisterChannel((Tcl_Interp *)NULL, tsdPtr->stdoutChannel);
+            }
+        }
+        channel = tsdPtr->stdoutChannel;
+        break;
+    case TCL_STDERR:
+        if (!tsdPtr->stderrInitialized) {
+            tsdPtr->stderrChannel = TclpGetDefaultStdChannel(TCL_STDERR);
+            tsdPtr->stderrInitialized = 1;
+            if (tsdPtr->stderrChannel != (Tcl_Channel)NULL) {
+                (void)Tcl_RegisterChannel((Tcl_Interp *)NULL, tsdPtr->stderrChannel);
+            }
+        }
+        channel = tsdPtr->stderrChannel;
+        break;
     }
     return channel;
 }
-
 
 /*
  *----------------------------------------------------------------------
@@ -408,15 +357,14 @@ Tcl_GetStdChannel(int type)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_CreateCloseHandler(Tcl_Channel chan, Tcl_CloseProc * proc, ClientData clientData)
+void Tcl_CreateCloseHandler(Tcl_Channel chan, Tcl_CloseProc *proc, ClientData clientData)
 {
     ChannelState *statePtr;
     CloseCallback *cbPtr;
 
-    statePtr = ((Channel *) chan)->state;
+    statePtr = ((Channel *)chan)->state;
 
-    cbPtr = (CloseCallback *) ckalloc((unsigned) sizeof(CloseCallback));
+    cbPtr = (CloseCallback *)ckalloc((unsigned)sizeof(CloseCallback));
     cbPtr->proc = proc;
     cbPtr->clientData = clientData;
 
@@ -443,21 +391,19 @@ Tcl_CreateCloseHandler(Tcl_Channel chan, Tcl_CloseProc * proc, ClientData client
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_DeleteCloseHandler(Tcl_Channel chan, Tcl_CloseProc * proc, ClientData clientData)
+void Tcl_DeleteCloseHandler(Tcl_Channel chan, Tcl_CloseProc *proc, ClientData clientData)
 {
     ChannelState *statePtr;
     CloseCallback *cbPtr, *cbPrevPtr;
 
-    statePtr = ((Channel *) chan)->state;
-    for (cbPtr = statePtr->closeCbPtr, cbPrevPtr = (CloseCallback *) NULL;
-	 cbPtr != (CloseCallback *) NULL;
-	 cbPtr = cbPtr->nextPtr) {
+    statePtr = ((Channel *)chan)->state;
+    for (cbPtr = statePtr->closeCbPtr, cbPrevPtr = (CloseCallback *)NULL;
+         cbPtr != (CloseCallback *)NULL; cbPtr = cbPtr->nextPtr) {
         if ((cbPtr->proc == proc) && (cbPtr->clientData == clientData)) {
-            if (cbPrevPtr == (CloseCallback *) NULL) {
+            if (cbPrevPtr == (CloseCallback *)NULL) {
                 statePtr->closeCbPtr = cbPtr->nextPtr;
             }
-            ckfree((char *) cbPtr);
+            ckfree((char *)cbPtr);
             break;
         } else {
             cbPrevPtr = cbPtr;
@@ -485,20 +431,18 @@ Tcl_DeleteCloseHandler(Tcl_Channel chan, Tcl_CloseProc * proc, ClientData client
  *----------------------------------------------------------------------
  */
 
-static Tcl_HashTable *
-GetChannelTable(Tcl_Interp * interp)
+static Tcl_HashTable *GetChannelTable(Tcl_Interp *interp)
 {
-    Tcl_HashTable *hTblPtr;	/* Hash table of channels. */
+    Tcl_HashTable *hTblPtr; /* Hash table of channels. */
     Tcl_Channel stdinChan, stdoutChan, stderrChan;
 
-    hTblPtr = (Tcl_HashTable *) Tcl_GetAssocData(interp, "tclIO", NULL);
-    if (hTblPtr == (Tcl_HashTable *) NULL) {
-        hTblPtr = (Tcl_HashTable *) ckalloc((unsigned) sizeof(Tcl_HashTable));
+    hTblPtr = (Tcl_HashTable *)Tcl_GetAssocData(interp, "tclIO", NULL);
+    if (hTblPtr == (Tcl_HashTable *)NULL) {
+        hTblPtr = (Tcl_HashTable *)ckalloc((unsigned)sizeof(Tcl_HashTable));
         Tcl_InitHashTable(hTblPtr, TCL_STRING_KEYS);
 
-        (void) Tcl_SetAssocData(interp, "tclIO",
-                (Tcl_InterpDeleteProc *) DeleteChannelTable,
-                (ClientData) hTblPtr);
+        (void)Tcl_SetAssocData(interp, "tclIO", (Tcl_InterpDeleteProc *)DeleteChannelTable,
+                               (ClientData)hTblPtr);
 
         /*
          * If the interpreter is trusted (not "safe"), insert channels
@@ -520,7 +464,6 @@ GetChannelTable(Tcl_Interp * interp)
                 Tcl_RegisterChannel(interp, stderrChan);
             }
         }
-
     }
     return hTblPtr;
 }
@@ -546,16 +489,15 @@ GetChannelTable(Tcl_Interp * interp)
  *----------------------------------------------------------------------
  */
 
-static void
-DeleteChannelTable(ClientData clientData, Tcl_Interp * interp)
+static void DeleteChannelTable(ClientData clientData, Tcl_Interp *interp)
 {
-    Tcl_HashTable *hTblPtr;	/* The hash table. */
-    Tcl_HashSearch hSearch;	/* Search variable. */
-    Tcl_HashEntry *hPtr;	/* Search variable. */
-    Channel *chanPtr;		/* Channel being deleted. */
-    ChannelState *statePtr;	/* State of Channel being deleted. */
+    Tcl_HashTable *hTblPtr; /* The hash table. */
+    Tcl_HashSearch hSearch; /* Search variable. */
+    Tcl_HashEntry *hPtr;    /* Search variable. */
+    Channel *chanPtr;       /* Channel being deleted. */
+    ChannelState *statePtr; /* State of Channel being deleted. */
     EventScriptRecord *sPtr, *prevPtr, *nextPtr;
-    				/* Variables to loop over all channel events
+    /* Variables to loop over all channel events
                                  * registered, to delete the ones that refer
                                  * to the interpreter being deleted. */
 
@@ -564,35 +506,31 @@ DeleteChannelTable(ClientData clientData, Tcl_Interp * interp)
      * refcount reaches zero.
      */
 
-    hTblPtr = (Tcl_HashTable *) clientData;
-    for (hPtr = Tcl_FirstHashEntry(hTblPtr, &hSearch);
-	 hPtr != (Tcl_HashEntry *) NULL;
-	 hPtr = Tcl_FirstHashEntry(hTblPtr, &hSearch)) {
-
-        chanPtr = (Channel *) Tcl_GetHashValue(hPtr);
-	statePtr = chanPtr->state;
+    hTblPtr = (Tcl_HashTable *)clientData;
+    for (hPtr = Tcl_FirstHashEntry(hTblPtr, &hSearch); hPtr != (Tcl_HashEntry *)NULL;
+         hPtr = Tcl_FirstHashEntry(hTblPtr, &hSearch)) {
+        chanPtr = (Channel *)Tcl_GetHashValue(hPtr);
+        statePtr = chanPtr->state;
 
         /*
          * Remove any fileevents registered in this interpreter.
          */
 
-        for (sPtr = statePtr->scriptRecordPtr,
-                 prevPtr = (EventScriptRecord *) NULL;
-	     sPtr != (EventScriptRecord *) NULL;
-	     sPtr = nextPtr) {
+        for (sPtr = statePtr->scriptRecordPtr, prevPtr = (EventScriptRecord *)NULL;
+             sPtr != (EventScriptRecord *)NULL; sPtr = nextPtr) {
             nextPtr = sPtr->nextPtr;
             if (sPtr->interp == interp) {
-                if (prevPtr == (EventScriptRecord *) NULL) {
+                if (prevPtr == (EventScriptRecord *)NULL) {
                     statePtr->scriptRecordPtr = nextPtr;
                 } else {
                     prevPtr->nextPtr = nextPtr;
                 }
 
-                Tcl_DeleteChannelHandler((Tcl_Channel) chanPtr,
-                        TclChannelEventScriptInvoker, (ClientData) sPtr);
+                Tcl_DeleteChannelHandler((Tcl_Channel)chanPtr, TclChannelEventScriptInvoker,
+                                         (ClientData)sPtr);
 
-		Tcl_DecrRefCount(sPtr->scriptPtr);
-                ckfree((char *) sPtr);
+                Tcl_DecrRefCount(sPtr->scriptPtr);
+                ckfree((char *)sPtr);
             } else {
                 prevPtr = sPtr;
             }
@@ -609,12 +547,12 @@ DeleteChannelTable(ClientData clientData, Tcl_Interp * interp)
         statePtr->refCount--;
         if (statePtr->refCount <= 0) {
             if (!(statePtr->flags & BG_FLUSH_SCHEDULED)) {
-                (void) Tcl_Close(interp, (Tcl_Channel) chanPtr);
+                (void)Tcl_Close(interp, (Tcl_Channel)chanPtr);
             }
         }
     }
     Tcl_DeleteHashTable(hTblPtr);
-    ckfree((char *) hTblPtr);
+    ckfree((char *)hTblPtr);
 }
 
 /*
@@ -639,10 +577,9 @@ DeleteChannelTable(ClientData clientData, Tcl_Interp * interp)
  *----------------------------------------------------------------------
  */
 
-static void
-CheckForStdChannelsBeingClosed(Tcl_Channel chan)
+static void CheckForStdChannelsBeingClosed(Tcl_Channel chan)
 {
-    ChannelState *statePtr = ((Channel *) chan)->state;
+    ChannelState *statePtr = ((Channel *)chan)->state;
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
 
     if ((chan == tsdPtr->stdinChannel) && (tsdPtr->stdinInitialized)) {
@@ -651,15 +588,13 @@ CheckForStdChannelsBeingClosed(Tcl_Channel chan)
             tsdPtr->stdinChannel = NULL;
             return;
         }
-    } else if ((chan == tsdPtr->stdoutChannel)
-	    && (tsdPtr->stdoutInitialized)) {
+    } else if ((chan == tsdPtr->stdoutChannel) && (tsdPtr->stdoutInitialized)) {
         if (statePtr->refCount < 2) {
             statePtr->refCount = 0;
             tsdPtr->stdoutChannel = NULL;
             return;
         }
-    } else if ((chan == tsdPtr->stderrChannel)
-	    && (tsdPtr->stderrInitialized)) {
+    } else if ((chan == tsdPtr->stderrChannel) && (tsdPtr->stderrInitialized)) {
         if (statePtr->refCount < 2) {
             statePtr->refCount = 0;
             tsdPtr->stderrChannel = NULL;
@@ -685,17 +620,15 @@ CheckForStdChannelsBeingClosed(Tcl_Channel chan)
  *
  *----------------------------------------------------------------------
  */
-int
-Tcl_IsStandardChannel(Tcl_Channel chan)
+int Tcl_IsStandardChannel(Tcl_Channel chan)
 {
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
 
-    if ((chan == tsdPtr->stdinChannel)
-	|| (chan == tsdPtr->stdoutChannel)
-	|| (chan == tsdPtr->stderrChannel)) {
-	return 1;
+    if ((chan == tsdPtr->stdinChannel) || (chan == tsdPtr->stdoutChannel) ||
+        (chan == tsdPtr->stderrChannel)) {
+        return 1;
     } else {
-	return 0;
+        return 0;
     }
 }
 
@@ -717,37 +650,36 @@ Tcl_IsStandardChannel(Tcl_Channel chan)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_RegisterChannel(Tcl_Interp * interp, Tcl_Channel chan)
+void Tcl_RegisterChannel(Tcl_Interp *interp, Tcl_Channel chan)
 {
-    Tcl_HashTable *hTblPtr;	/* Hash table of channels. */
-    Tcl_HashEntry *hPtr;	/* Search variable. */
-    int new;			/* Is the hash entry new or does it exist? */
-    Channel *chanPtr;		/* The actual channel. */
-    ChannelState *statePtr;	/* State of the actual channel. */
+    Tcl_HashTable *hTblPtr; /* Hash table of channels. */
+    Tcl_HashEntry *hPtr;    /* Search variable. */
+    int new;                /* Is the hash entry new or does it exist? */
+    Channel *chanPtr;       /* The actual channel. */
+    ChannelState *statePtr; /* State of the actual channel. */
 
     /*
      * Always (un)register bottom-most channel in the stack.  This makes
      * management of the channel list easier because no manipulation is
      * necessary during (un)stack operation.
      */
-    chanPtr = ((Channel *) chan)->state->bottomChanPtr;
+    chanPtr = ((Channel *)chan)->state->bottomChanPtr;
     statePtr = chanPtr->state;
 
-    if (statePtr->channelName == (CONST char *) NULL) {
+    if (statePtr->channelName == (CONST char *)NULL) {
         panic("Tcl_RegisterChannel: channel without name");
     }
-    if (interp != (Tcl_Interp *) NULL) {
+    if (interp != (Tcl_Interp *)NULL) {
         hTblPtr = GetChannelTable(interp);
         hPtr = Tcl_CreateHashEntry(hTblPtr, statePtr->channelName, &new);
         if (new == 0) {
-            if (chan == (Tcl_Channel) Tcl_GetHashValue(hPtr)) {
+            if (chan == (Tcl_Channel)Tcl_GetHashValue(hPtr)) {
                 return;
             }
 
-	    panic("Tcl_RegisterChannel: duplicate channel names");
+            panic("Tcl_RegisterChannel: duplicate channel names");
         }
-        Tcl_SetHashValue(hPtr, (ClientData) chanPtr);
+        Tcl_SetHashValue(hPtr, (ClientData)chanPtr);
     }
     statePtr->refCount++;
 }
@@ -778,16 +710,15 @@ Tcl_RegisterChannel(Tcl_Interp * interp, Tcl_Channel chan)
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_UnregisterChannel(Tcl_Interp * interp, Tcl_Channel chan)
+int Tcl_UnregisterChannel(Tcl_Interp *interp, Tcl_Channel chan)
 {
-    ChannelState *statePtr;	/* State of the real channel. */
+    ChannelState *statePtr; /* State of the real channel. */
 
     if (DetachChannel(interp, chan) != TCL_OK) {
         return TCL_OK;
     }
 
-    statePtr = ((Channel *) chan)->state->bottomChanPtr->state;
+    statePtr = ((Channel *)chan)->state->bottomChanPtr->state;
 
     /*
      * Perform special handling for standard channels being closed. If the
@@ -804,30 +735,28 @@ Tcl_UnregisterChannel(Tcl_Interp * interp, Tcl_Channel chan)
      */
 
     if (statePtr->refCount <= 0) {
-
         /*
          * Ensure that if there is another buffer, it gets flushed
          * whether or not we are doing a background flush.
          */
 
         if ((statePtr->curOutPtr != NULL) &&
-                (statePtr->curOutPtr->nextAdded >
-                        statePtr->curOutPtr->nextRemoved)) {
+            (statePtr->curOutPtr->nextAdded > statePtr->curOutPtr->nextRemoved)) {
             statePtr->flags |= BUFFER_READY;
         }
-	Tcl_Preserve((ClientData)statePtr);
+        Tcl_Preserve((ClientData)statePtr);
         if (!(statePtr->flags & BG_FLUSH_SCHEDULED)) {
-	    /* We don't want to re-enter Tcl_Close */
-	    if (!(statePtr->flags & CHANNEL_CLOSED)) {
-		if (Tcl_Close(interp, chan) != TCL_OK) {
-		    statePtr->flags |= CHANNEL_CLOSED;
-		    Tcl_Release((ClientData)statePtr);
-		    return TCL_ERROR;
-		}
-	    }
+            /* We don't want to re-enter Tcl_Close */
+            if (!(statePtr->flags & CHANNEL_CLOSED)) {
+                if (Tcl_Close(interp, chan) != TCL_OK) {
+                    statePtr->flags |= CHANNEL_CLOSED;
+                    Tcl_Release((ClientData)statePtr);
+                    return TCL_ERROR;
+                }
+            }
         }
         statePtr->flags |= CHANNEL_CLOSED;
-	Tcl_Release((ClientData)statePtr);
+        Tcl_Release((ClientData)statePtr);
     }
     return TCL_OK;
 }
@@ -869,8 +798,7 @@ Tcl_UnregisterChannel(Tcl_Interp * interp, Tcl_Channel chan)
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_DetachChannel(Tcl_Interp * interp, Tcl_Channel chan)
+int Tcl_DetachChannel(Tcl_Interp *interp, Tcl_Channel chan)
 {
     if (Tcl_IsStandardChannel(chan)) {
         return TCL_ERROR;
@@ -904,37 +832,36 @@ Tcl_DetachChannel(Tcl_Interp * interp, Tcl_Channel chan)
  *----------------------------------------------------------------------
  */
 
-static int
-DetachChannel(Tcl_Interp * interp, Tcl_Channel chan)
+static int DetachChannel(Tcl_Interp *interp, Tcl_Channel chan)
 {
-    Tcl_HashTable *hTblPtr;	/* Hash table of channels. */
-    Tcl_HashEntry *hPtr;	/* Search variable. */
-    Channel *chanPtr;		/* The real IO channel. */
-    ChannelState *statePtr;	/* State of the real channel. */
+    Tcl_HashTable *hTblPtr; /* Hash table of channels. */
+    Tcl_HashEntry *hPtr;    /* Search variable. */
+    Channel *chanPtr;       /* The real IO channel. */
+    ChannelState *statePtr; /* State of the real channel. */
 
     /*
      * Always (un)register bottom-most channel in the stack.  This makes
      * management of the channel list easier because no manipulation is
      * necessary during (un)stack operation.
      */
-    chanPtr = ((Channel *) chan)->state->bottomChanPtr;
+    chanPtr = ((Channel *)chan)->state->bottomChanPtr;
     statePtr = chanPtr->state;
 
-    if (interp != (Tcl_Interp *) NULL) {
-	hTblPtr = (Tcl_HashTable *) Tcl_GetAssocData(interp, "tclIO", NULL);
-	if (hTblPtr == (Tcl_HashTable *) NULL) {
-	    return TCL_ERROR;
-	}
-	hPtr = Tcl_FindHashEntry(hTblPtr, statePtr->channelName);
-	if (hPtr == (Tcl_HashEntry *) NULL) {
-	    return TCL_ERROR;
-	}
-	if ((Channel *) Tcl_GetHashValue(hPtr) != chanPtr) {
-	    return TCL_ERROR;
-	}
-	Tcl_DeleteHashEntry(hPtr);
+    if (interp != (Tcl_Interp *)NULL) {
+        hTblPtr = (Tcl_HashTable *)Tcl_GetAssocData(interp, "tclIO", NULL);
+        if (hTblPtr == (Tcl_HashTable *)NULL) {
+            return TCL_ERROR;
+        }
+        hPtr = Tcl_FindHashEntry(hTblPtr, statePtr->channelName);
+        if (hPtr == (Tcl_HashEntry *)NULL) {
+            return TCL_ERROR;
+        }
+        if ((Channel *)Tcl_GetHashValue(hPtr) != chanPtr) {
+            return TCL_ERROR;
+        }
+        Tcl_DeleteHashEntry(hPtr);
 
-	/*
+        /*
 	 * Remove channel handlers that refer to this interpreter, so that they
 	 * will not be present if the actual close is delayed and more events
 	 * happen on the channel. This may occur if the channel is shared
@@ -942,14 +869,13 @@ DetachChannel(Tcl_Interp * interp, Tcl_Channel chan)
 	 * flushing active.
 	 */
 
-	CleanupChannelHandlers(interp, chanPtr);
+        CleanupChannelHandlers(interp, chanPtr);
     }
 
     statePtr->refCount--;
 
     return TCL_OK;
 }
-
 
 /*
  *---------------------------------------------------------------------------
@@ -971,13 +897,12 @@ DetachChannel(Tcl_Interp * interp, Tcl_Channel chan)
  *---------------------------------------------------------------------------
  */
 
-Tcl_Channel
-Tcl_GetChannel(Tcl_Interp * interp, CONST char * chanName, int * modePtr)
+Tcl_Channel Tcl_GetChannel(Tcl_Interp *interp, CONST char *chanName, int *modePtr)
 {
-    Channel *chanPtr;		/* The actual channel. */
-    Tcl_HashTable *hTblPtr;	/* Hash table of channels. */
-    Tcl_HashEntry *hPtr;	/* Search variable. */
-    CONST char *name;		/* Translated name. */
+    Channel *chanPtr;       /* The actual channel. */
+    Tcl_HashTable *hTblPtr; /* Hash table of channels. */
+    Tcl_HashEntry *hPtr;    /* Search variable. */
+    CONST char *name;       /* Translated name. */
 
     /*
      * Substitute "stdin", etc.  Note that even though we immediately
@@ -989,24 +914,23 @@ Tcl_GetChannel(Tcl_Interp * interp, CONST char * chanName, int * modePtr)
 
     name = chanName;
     if ((chanName[0] == 's') && (chanName[1] == 't')) {
-	chanPtr = NULL;
-	if (strcmp(chanName, "stdin") == 0) {
-	    chanPtr = (Channel *) Tcl_GetStdChannel(TCL_STDIN);
-	} else if (strcmp(chanName, "stdout") == 0) {
-	    chanPtr = (Channel *) Tcl_GetStdChannel(TCL_STDOUT);
-	} else if (strcmp(chanName, "stderr") == 0) {
-	    chanPtr = (Channel *) Tcl_GetStdChannel(TCL_STDERR);
-	}
-	if (chanPtr != NULL) {
-	    name = chanPtr->state->channelName;
-	}
+        chanPtr = NULL;
+        if (strcmp(chanName, "stdin") == 0) {
+            chanPtr = (Channel *)Tcl_GetStdChannel(TCL_STDIN);
+        } else if (strcmp(chanName, "stdout") == 0) {
+            chanPtr = (Channel *)Tcl_GetStdChannel(TCL_STDOUT);
+        } else if (strcmp(chanName, "stderr") == 0) {
+            chanPtr = (Channel *)Tcl_GetStdChannel(TCL_STDERR);
+        }
+        if (chanPtr != NULL) {
+            name = chanPtr->state->channelName;
+        }
     }
 
     hTblPtr = GetChannelTable(interp);
     hPtr = Tcl_FindHashEntry(hTblPtr, name);
-    if (hPtr == (Tcl_HashEntry *) NULL) {
-        Tcl_AppendResult(interp, "can not find channel named \"",
-                chanName, "\"", (char *) NULL);
+    if (hPtr == (Tcl_HashEntry *)NULL) {
+        Tcl_AppendResult(interp, "can not find channel named \"", chanName, "\"", (char *)NULL);
         return NULL;
     }
 
@@ -1016,13 +940,13 @@ Tcl_GetChannel(Tcl_Interp * interp, CONST char * chanName, int * modePtr)
      * The other APIs compensate where necessary to retrieve the
      * topmost channel again.
      */
-    chanPtr = (Channel *) Tcl_GetHashValue(hPtr);
+    chanPtr = (Channel *)Tcl_GetHashValue(hPtr);
     chanPtr = chanPtr->state->bottomChanPtr;
     if (modePtr != NULL) {
-        *modePtr = (chanPtr->state->flags & (TCL_READABLE|TCL_WRITABLE));
+        *modePtr = (chanPtr->state->flags & (TCL_READABLE | TCL_WRITABLE));
     }
 
-    return (Tcl_Channel) chanPtr;
+    return (Tcl_Channel)chanPtr;
 }
 
 /*
@@ -1043,11 +967,11 @@ Tcl_GetChannel(Tcl_Interp * interp, CONST char * chanName, int * modePtr)
  *----------------------------------------------------------------------
  */
 
-Tcl_Channel
-Tcl_CreateChannel(Tcl_ChannelType * typePtr, CONST char * chanName, ClientData instanceData, int mask)
+Tcl_Channel Tcl_CreateChannel(Tcl_ChannelType *typePtr, CONST char *chanName,
+                              ClientData instanceData, int mask)
 {
-    Channel *chanPtr;		/* The channel structure newly created. */
-    ChannelState *statePtr;	/* The stack-level independent state info
+    Channel *chanPtr;       /* The channel structure newly created. */
+    ChannelState *statePtr; /* The stack-level independent state info
 				 * for the channel. */
     CONST char *name;
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
@@ -1062,33 +986,33 @@ Tcl_CreateChannel(Tcl_ChannelType * typePtr, CONST char * chanName, ClientData i
      * the new system as well.
      */
 
-    assert(sizeof(Tcl_ChannelTypeVersion) == sizeof(Tcl_DriverBlockModeProc*));
+    assert(sizeof(Tcl_ChannelTypeVersion) == sizeof(Tcl_DriverBlockModeProc *));
 
     /*
      * JH: We could subsequently memset these to 0 to avoid the
      * numerous assignments to 0/NULL below.
      */
-    chanPtr  = (Channel *) ckalloc((unsigned) sizeof(Channel));
-    statePtr = (ChannelState *) ckalloc((unsigned) sizeof(ChannelState));
+    chanPtr = (Channel *)ckalloc((unsigned)sizeof(Channel));
+    statePtr = (ChannelState *)ckalloc((unsigned)sizeof(ChannelState));
     chanPtr->state = statePtr;
 
-    chanPtr->instanceData	= instanceData;
-    chanPtr->typePtr		= typePtr;
+    chanPtr->instanceData = instanceData;
+    chanPtr->typePtr = typePtr;
 
     /*
      * Set all the bits that are part of the stack-independent state
      * information for the channel.
      */
 
-    if (chanName != (char *) NULL) {
-	char *tmp = ckalloc((unsigned) (strlen(chanName) + 1));
+    if (chanName != (char *)NULL) {
+        char *tmp = ckalloc((unsigned)(strlen(chanName) + 1));
         statePtr->channelName = tmp;
         strcpy(tmp, chanName);
     } else {
         panic("Tcl_CreateChannel: NULL channel name");
     }
 
-    statePtr->flags		= mask;
+    statePtr->flags = mask;
 
     /*
      * Set the channel to system default encoding.
@@ -1097,12 +1021,12 @@ Tcl_CreateChannel(Tcl_ChannelType * typePtr, CONST char * chanName, ClientData i
     statePtr->encoding = NULL;
     name = Tcl_GetEncodingName(NULL);
     if (strcmp(name, "binary") != 0) {
-    	statePtr->encoding = Tcl_GetEncoding(NULL, name);
+        statePtr->encoding = Tcl_GetEncoding(NULL, name);
     }
-    statePtr->inputEncodingState	= NULL;
-    statePtr->inputEncodingFlags	= TCL_ENCODING_START;
-    statePtr->outputEncodingState	= NULL;
-    statePtr->outputEncodingFlags	= TCL_ENCODING_START;
+    statePtr->inputEncodingState = NULL;
+    statePtr->inputEncodingFlags = TCL_ENCODING_START;
+    statePtr->outputEncodingState = NULL;
+    statePtr->outputEncodingFlags = TCL_ENCODING_START;
 
     /*
      * Set the channel up initially in AUTO input translation mode to
@@ -1112,42 +1036,41 @@ Tcl_CreateChannel(Tcl_ChannelType * typePtr, CONST char * chanName, ClientData i
      * indicator (e.g. ^Z) and does not append an EOF indicator to files.
      */
 
-    statePtr->inputTranslation	= TCL_TRANSLATE_AUTO;
-    statePtr->outputTranslation	= TCL_PLATFORM_TRANSLATION;
-    statePtr->inEofChar		= 0;
-    statePtr->outEofChar	= 0;
+    statePtr->inputTranslation = TCL_TRANSLATE_AUTO;
+    statePtr->outputTranslation = TCL_PLATFORM_TRANSLATION;
+    statePtr->inEofChar = 0;
+    statePtr->outEofChar = 0;
 
-    statePtr->unreportedError	= 0;
-    statePtr->refCount		= 0;
-    statePtr->closeCbPtr	= (CloseCallback *) NULL;
-    statePtr->curOutPtr		= (ChannelBuffer *) NULL;
-    statePtr->outQueueHead	= (ChannelBuffer *) NULL;
-    statePtr->outQueueTail	= (ChannelBuffer *) NULL;
-    statePtr->saveInBufPtr	= (ChannelBuffer *) NULL;
-    statePtr->inQueueHead	= (ChannelBuffer *) NULL;
-    statePtr->inQueueTail	= (ChannelBuffer *) NULL;
-    statePtr->chPtr		= (ChannelHandler *) NULL;
-    statePtr->interestMask	= 0;
-    statePtr->scriptRecordPtr	= (EventScriptRecord *) NULL;
-    statePtr->bufSize		= CHANNELBUFFER_DEFAULT_SIZE;
-    statePtr->timer		= NULL;
-    statePtr->csPtr		= NULL;
+    statePtr->unreportedError = 0;
+    statePtr->refCount = 0;
+    statePtr->closeCbPtr = (CloseCallback *)NULL;
+    statePtr->curOutPtr = (ChannelBuffer *)NULL;
+    statePtr->outQueueHead = (ChannelBuffer *)NULL;
+    statePtr->outQueueTail = (ChannelBuffer *)NULL;
+    statePtr->saveInBufPtr = (ChannelBuffer *)NULL;
+    statePtr->inQueueHead = (ChannelBuffer *)NULL;
+    statePtr->inQueueTail = (ChannelBuffer *)NULL;
+    statePtr->chPtr = (ChannelHandler *)NULL;
+    statePtr->interestMask = 0;
+    statePtr->scriptRecordPtr = (EventScriptRecord *)NULL;
+    statePtr->bufSize = CHANNELBUFFER_DEFAULT_SIZE;
+    statePtr->timer = NULL;
+    statePtr->csPtr = NULL;
 
-    statePtr->outputStage	= NULL;
+    statePtr->outputStage = NULL;
     if ((statePtr->encoding != NULL) && (statePtr->flags & TCL_WRITABLE)) {
-	statePtr->outputStage = (char *)
-	    ckalloc((unsigned) (statePtr->bufSize + 2));
+        statePtr->outputStage = (char *)ckalloc((unsigned)(statePtr->bufSize + 2));
     }
 
     /*
      * As we are creating the channel, it is obviously the top for now
      */
-    statePtr->topChanPtr	= chanPtr;
-    statePtr->bottomChanPtr	= chanPtr;
-    chanPtr->downChanPtr	= (Channel *) NULL;
-    chanPtr->upChanPtr		= (Channel *) NULL;
-    chanPtr->inQueueHead        = (ChannelBuffer*) NULL;
-    chanPtr->inQueueTail        = (ChannelBuffer*) NULL;
+    statePtr->topChanPtr = chanPtr;
+    statePtr->bottomChanPtr = chanPtr;
+    chanPtr->downChanPtr = (Channel *)NULL;
+    chanPtr->upChanPtr = (Channel *)NULL;
+    chanPtr->inQueueHead = (ChannelBuffer *)NULL;
+    chanPtr->inQueueTail = (ChannelBuffer *)NULL;
 
     /*
      * Link the channel into the list of all channels; create an on-exit
@@ -1157,8 +1080,8 @@ Tcl_CreateChannel(Tcl_ChannelType * typePtr, CONST char * chanName, ClientData i
      * JH: Could call Tcl_SpliceChannel, but need to avoid NULL check.
      */
 
-    statePtr->nextCSPtr	= tsdPtr->firstCSPtr;
-    tsdPtr->firstCSPtr	= statePtr;
+    statePtr->nextCSPtr = tsdPtr->firstCSPtr;
+    tsdPtr->firstCSPtr = statePtr;
 
     /*
      * TIP #10. Mark the current thread as the one managing the new
@@ -1166,27 +1089,24 @@ Tcl_CreateChannel(Tcl_ChannelType * typePtr, CONST char * chanName, ClientData i
      *          values even for a non-threaded core.
      */
 
-    statePtr->managingThread = Tcl_GetCurrentThread ();
+    statePtr->managingThread = Tcl_GetCurrentThread();
 
     /*
      * Install this channel in the first empty standard channel slot, if
      * the channel was previously closed explicitly.
      */
 
-    if ((tsdPtr->stdinChannel == NULL) &&
-	    (tsdPtr->stdinInitialized == 1)) {
-	Tcl_SetStdChannel((Tcl_Channel) chanPtr, TCL_STDIN);
-        Tcl_RegisterChannel((Tcl_Interp *) NULL, (Tcl_Channel) chanPtr);
-    } else if ((tsdPtr->stdoutChannel == NULL) &&
-	    (tsdPtr->stdoutInitialized == 1)) {
-	Tcl_SetStdChannel((Tcl_Channel) chanPtr, TCL_STDOUT);
-        Tcl_RegisterChannel((Tcl_Interp *) NULL, (Tcl_Channel) chanPtr);
-    } else if ((tsdPtr->stderrChannel == NULL) &&
-	    (tsdPtr->stderrInitialized == 1)) {
-	Tcl_SetStdChannel((Tcl_Channel) chanPtr, TCL_STDERR);
-        Tcl_RegisterChannel((Tcl_Interp *) NULL, (Tcl_Channel) chanPtr);
+    if ((tsdPtr->stdinChannel == NULL) && (tsdPtr->stdinInitialized == 1)) {
+        Tcl_SetStdChannel((Tcl_Channel)chanPtr, TCL_STDIN);
+        Tcl_RegisterChannel((Tcl_Interp *)NULL, (Tcl_Channel)chanPtr);
+    } else if ((tsdPtr->stdoutChannel == NULL) && (tsdPtr->stdoutInitialized == 1)) {
+        Tcl_SetStdChannel((Tcl_Channel)chanPtr, TCL_STDOUT);
+        Tcl_RegisterChannel((Tcl_Interp *)NULL, (Tcl_Channel)chanPtr);
+    } else if ((tsdPtr->stderrChannel == NULL) && (tsdPtr->stderrInitialized == 1)) {
+        Tcl_SetStdChannel((Tcl_Channel)chanPtr, TCL_STDERR);
+        Tcl_RegisterChannel((Tcl_Interp *)NULL, (Tcl_Channel)chanPtr);
     }
-    return (Tcl_Channel) chanPtr;
+    return (Tcl_Channel)chanPtr;
 }
 
 /*
@@ -1218,12 +1138,12 @@ Tcl_CreateChannel(Tcl_ChannelType * typePtr, CONST char * chanName, ClientData i
  *----------------------------------------------------------------------
  */
 
-Tcl_Channel
-Tcl_StackChannel(Tcl_Interp * interp, Tcl_ChannelType * typePtr, ClientData instanceData, int mask, Tcl_Channel prevChan)
+Tcl_Channel Tcl_StackChannel(Tcl_Interp *interp, Tcl_ChannelType *typePtr, ClientData instanceData,
+                             int mask, Tcl_Channel prevChan)
 {
-    ThreadSpecificData	*tsdPtr = TCL_TSD_INIT(&dataKey);
-    Channel		*chanPtr, *prevChanPtr;
-    ChannelState	*statePtr;
+    ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
+    Channel *chanPtr, *prevChanPtr;
+    ChannelState *statePtr;
 
     /*
      * Find the given channel in the list of all channels.
@@ -1232,17 +1152,17 @@ Tcl_StackChannel(Tcl_Interp * interp, Tcl_ChannelType * typePtr, ClientData inst
      * This operation should occur at the top of a channel stack.
      */
 
-    statePtr    = (ChannelState *) tsdPtr->firstCSPtr;
-    prevChanPtr = ((Channel *) prevChan)->state->topChanPtr;
+    statePtr = (ChannelState *)tsdPtr->firstCSPtr;
+    prevChanPtr = ((Channel *)prevChan)->state->topChanPtr;
 
     while (statePtr->topChanPtr != prevChanPtr) {
-	statePtr = statePtr->nextCSPtr;
+        statePtr = statePtr->nextCSPtr;
     }
 
     if (statePtr == NULL) {
-	Tcl_AppendResult(interp, "couldn't find state for channel \"",
-		Tcl_GetChannelName(prevChan), "\"", (char *) NULL);
-        return (Tcl_Channel) NULL;
+        Tcl_AppendResult(interp, "couldn't find state for channel \"", Tcl_GetChannelName(prevChan),
+                         "\"", (char *)NULL);
+        return (Tcl_Channel)NULL;
     }
 
     /*
@@ -1259,10 +1179,9 @@ Tcl_StackChannel(Tcl_Interp * interp, Tcl_ChannelType * typePtr, ClientData inst
      */
 
     if ((mask & (statePtr->flags & (TCL_READABLE | TCL_WRITABLE))) == 0) {
-	Tcl_AppendResult(interp,
-		"reading and writing both disallowed for channel \"",
-		Tcl_GetChannelName(prevChan), "\"", (char *) NULL);
-        return (Tcl_Channel) NULL;
+        Tcl_AppendResult(interp, "reading and writing both disallowed for channel \"",
+                         Tcl_GetChannelName(prevChan), "\"", (char *)NULL);
+        return (Tcl_Channel)NULL;
     }
 
     /*
@@ -1275,17 +1194,17 @@ Tcl_StackChannel(Tcl_Interp * interp, Tcl_ChannelType * typePtr, ClientData inst
     if ((mask & TCL_WRITABLE) != 0) {
         CopyState *csPtr;
 
-        csPtr           = statePtr->csPtr;
-	statePtr->csPtr = (CopyState*) NULL;
+        csPtr = statePtr->csPtr;
+        statePtr->csPtr = (CopyState *)NULL;
 
-	if (Tcl_Flush((Tcl_Channel) prevChanPtr) != TCL_OK) {
-	    statePtr->csPtr = csPtr;
-	    Tcl_AppendResult(interp, "could not flush channel \"",
-		    Tcl_GetChannelName(prevChan), "\"", (char *) NULL);
-	    return (Tcl_Channel) NULL;
-	}
+        if (Tcl_Flush((Tcl_Channel)prevChanPtr) != TCL_OK) {
+            statePtr->csPtr = csPtr;
+            Tcl_AppendResult(interp, "could not flush channel \"", Tcl_GetChannelName(prevChan),
+                             "\"", (char *)NULL);
+            return (Tcl_Channel)NULL;
+        }
 
-	statePtr->csPtr = csPtr;
+        statePtr->csPtr = csPtr;
     }
     /*
      * Discard any input in the buffers. They are not yet read by the
@@ -1303,25 +1222,24 @@ Tcl_StackChannel(Tcl_Interp * interp, Tcl_ChannelType * typePtr, ClientData inst
      * part back when they are going away.
      */
 
-    if (((mask & TCL_READABLE) != 0) &&
-	(statePtr->inQueueHead != (ChannelBuffer*) NULL)) {
-      /*
+    if (((mask & TCL_READABLE) != 0) && (statePtr->inQueueHead != (ChannelBuffer *)NULL)) {
+        /*
        * Remark: It is possible that the channel buffers contain data from
        * some earlier push-backs.
        */
 
-      statePtr->inQueueTail->nextPtr = prevChanPtr->inQueueHead;
-      prevChanPtr->inQueueHead       = statePtr->inQueueHead;
+        statePtr->inQueueTail->nextPtr = prevChanPtr->inQueueHead;
+        prevChanPtr->inQueueHead = statePtr->inQueueHead;
 
-      if (prevChanPtr->inQueueTail == (ChannelBuffer*) NULL) {
-	prevChanPtr->inQueueTail = statePtr->inQueueTail;
-      }
+        if (prevChanPtr->inQueueTail == (ChannelBuffer *)NULL) {
+            prevChanPtr->inQueueTail = statePtr->inQueueTail;
+        }
 
-      statePtr->inQueueHead          = (ChannelBuffer*) NULL;
-      statePtr->inQueueTail          = (ChannelBuffer*) NULL;
+        statePtr->inQueueHead = (ChannelBuffer *)NULL;
+        statePtr->inQueueTail = (ChannelBuffer *)NULL;
     }
 
-    chanPtr = (Channel *) ckalloc((unsigned) sizeof(Channel));
+    chanPtr = (Channel *)ckalloc((unsigned)sizeof(Channel));
 
     /*
      * Save some of the current state into the new structure,
@@ -1330,23 +1248,23 @@ Tcl_StackChannel(Tcl_Interp * interp, Tcl_ChannelType * typePtr, ClientData inst
      * Remarks:
      */
 
-    chanPtr->state		= statePtr;
-    chanPtr->instanceData	= instanceData;
-    chanPtr->typePtr		= typePtr;
-    chanPtr->downChanPtr	= prevChanPtr;
-    chanPtr->upChanPtr		= (Channel *) NULL;
-    chanPtr->inQueueHead        = (ChannelBuffer*) NULL;
-    chanPtr->inQueueTail        = (ChannelBuffer*) NULL;
+    chanPtr->state = statePtr;
+    chanPtr->instanceData = instanceData;
+    chanPtr->typePtr = typePtr;
+    chanPtr->downChanPtr = prevChanPtr;
+    chanPtr->upChanPtr = (Channel *)NULL;
+    chanPtr->inQueueHead = (ChannelBuffer *)NULL;
+    chanPtr->inQueueTail = (ChannelBuffer *)NULL;
 
     /*
      * Place new block at the head of a possibly existing list of previously
      * stacked channels.
      */
 
-    prevChanPtr->upChanPtr	= chanPtr;
-    statePtr->topChanPtr	= chanPtr;
+    prevChanPtr->upChanPtr = chanPtr;
+    statePtr->topChanPtr = chanPtr;
 
-    return (Tcl_Channel) chanPtr;
+    return (Tcl_Channel)chanPtr;
 }
 
 /*
@@ -1367,10 +1285,9 @@ Tcl_StackChannel(Tcl_Interp * interp, Tcl_ChannelType * typePtr, ClientData inst
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_UnstackChannel (Tcl_Interp * interp, Tcl_Channel chan)
+int Tcl_UnstackChannel(Tcl_Interp *interp, Tcl_Channel chan)
 {
-    Channel      *chanPtr  = (Channel *) chan;
+    Channel *chanPtr = (Channel *)chan;
     ChannelState *statePtr = chanPtr->state;
     int result = 0;
 
@@ -1380,16 +1297,16 @@ Tcl_UnstackChannel (Tcl_Interp * interp, Tcl_Channel chan)
 
     chanPtr = statePtr->topChanPtr;
 
-    if (chanPtr->downChanPtr != (Channel *) NULL) {
+    if (chanPtr->downChanPtr != (Channel *)NULL) {
         /*
 	 * Instead of manipulating the per-thread / per-interp list/hashtable
 	 * of registered channels we wind down the state of the transformation,
 	 * and then restore the state of underlying channel into the old
 	 * structure.
 	 */
-	Channel *downChanPtr = chanPtr->downChanPtr;
+        Channel *downChanPtr = chanPtr->downChanPtr;
 
-	/*
+        /*
 	 * Flush the buffers. This ensures that any data still in them
 	 * at this time _is_ handled by the transformation we are unstacking
 	 * right now. Restrict this to writable channels. Take care to hide
@@ -1397,24 +1314,23 @@ Tcl_UnstackChannel (Tcl_Interp * interp, Tcl_Channel chan)
 	 * CheckForChannelErrors inside.
 	 */
 
-	if (statePtr->flags & TCL_WRITABLE) {
-	    CopyState*    csPtr;
+        if (statePtr->flags & TCL_WRITABLE) {
+            CopyState *csPtr;
 
-	    csPtr           = statePtr->csPtr;
-	    statePtr->csPtr = (CopyState*) NULL;
+            csPtr = statePtr->csPtr;
+            statePtr->csPtr = (CopyState *)NULL;
 
-	    if (Tcl_Flush((Tcl_Channel) chanPtr) != TCL_OK) {
-	        statePtr->csPtr = csPtr;
-		Tcl_AppendResult(interp, "could not flush channel \"",
-			Tcl_GetChannelName((Tcl_Channel) chanPtr), "\"",
-			(char *) NULL);
-		return TCL_ERROR;
-	    }
+            if (Tcl_Flush((Tcl_Channel)chanPtr) != TCL_OK) {
+                statePtr->csPtr = csPtr;
+                Tcl_AppendResult(interp, "could not flush channel \"",
+                                 Tcl_GetChannelName((Tcl_Channel)chanPtr), "\"", (char *)NULL);
+                return TCL_ERROR;
+            }
 
-	    statePtr->csPtr = csPtr;
-	}
+            statePtr->csPtr = csPtr;
+        }
 
-	/*
+        /*
 	 * Anything in the input queue and the push-back buffers of
 	 * the transformation going away is transformed data, but not
 	 * yet read. As unstacking means that the caller does not want
@@ -1424,58 +1340,55 @@ Tcl_UnstackChannel (Tcl_Interp * interp, Tcl_Channel chan)
 	 * input queue and then call 'DiscardInputQueued' on that.
 	 */
 
-	if (((statePtr->flags & TCL_READABLE)  != 0) &&
-	    ((statePtr->inQueueHead != (ChannelBuffer*) NULL) ||
-	     (chanPtr->inQueueHead  != (ChannelBuffer*) NULL))) {
+        if (((statePtr->flags & TCL_READABLE) != 0) &&
+            ((statePtr->inQueueHead != (ChannelBuffer *)NULL) ||
+             (chanPtr->inQueueHead != (ChannelBuffer *)NULL))) {
+            if ((statePtr->inQueueHead != (ChannelBuffer *)NULL) &&
+                (chanPtr->inQueueHead != (ChannelBuffer *)NULL)) {
+                statePtr->inQueueTail->nextPtr = chanPtr->inQueueHead;
+                statePtr->inQueueTail = chanPtr->inQueueTail;
+                statePtr->inQueueHead = statePtr->inQueueTail;
 
-	    if ((statePtr->inQueueHead != (ChannelBuffer*) NULL) &&
-		(chanPtr->inQueueHead  != (ChannelBuffer*) NULL)) {
-	        statePtr->inQueueTail->nextPtr = chanPtr->inQueueHead;
-		statePtr->inQueueTail = chanPtr->inQueueTail;
-	        statePtr->inQueueHead = statePtr->inQueueTail;
+            } else if (chanPtr->inQueueHead != (ChannelBuffer *)NULL) {
+                statePtr->inQueueHead = chanPtr->inQueueHead;
+                statePtr->inQueueTail = chanPtr->inQueueTail;
+            }
 
-	    } else if (chanPtr->inQueueHead != (ChannelBuffer*) NULL) {
-	        statePtr->inQueueHead = chanPtr->inQueueHead;
-		statePtr->inQueueTail = chanPtr->inQueueTail;
-	    }
+            chanPtr->inQueueHead = (ChannelBuffer *)NULL;
+            chanPtr->inQueueTail = (ChannelBuffer *)NULL;
 
-	    chanPtr->inQueueHead          = (ChannelBuffer*) NULL;
-	    chanPtr->inQueueTail          = (ChannelBuffer*) NULL;
+            DiscardInputQueued(statePtr, 0);
+        }
 
-	    DiscardInputQueued (statePtr, 0);
-	}
+        statePtr->topChanPtr = downChanPtr;
+        downChanPtr->upChanPtr = (Channel *)NULL;
 
-	statePtr->topChanPtr	= downChanPtr;
-	downChanPtr->upChanPtr	= (Channel *) NULL;
-
-	/*
+        /*
 	 * Leave this link intact for closeproc
 	 *  chanPtr->downChanPtr	= (Channel *) NULL;
 	 */
 
-	/*
+        /*
 	 * Close and free the channel driver state.
 	 */
 
-	if (chanPtr->typePtr->closeProc != TCL_CLOSE2PROC) {
-	    result = (chanPtr->typePtr->closeProc)(chanPtr->instanceData,
-		    interp);
-	} else {
-	    result = (chanPtr->typePtr->close2Proc)(chanPtr->instanceData,
-		    interp, 0);
-	}
+        if (chanPtr->typePtr->closeProc != TCL_CLOSE2PROC) {
+            result = (chanPtr->typePtr->closeProc)(chanPtr->instanceData, interp);
+        } else {
+            result = (chanPtr->typePtr->close2Proc)(chanPtr->instanceData, interp, 0);
+        }
 
-	chanPtr->typePtr	= NULL;
-	/*
+        chanPtr->typePtr = NULL;
+        /*
 	 * AK: Tcl_NotifyChannel may hold a reference to this block of memory
 	 */
-	Tcl_EventuallyFree((ClientData) chanPtr, TCL_DYNAMIC);
-	UpdateInterest(downChanPtr);
+        Tcl_EventuallyFree((ClientData)chanPtr, TCL_DYNAMIC);
+        UpdateInterest(downChanPtr);
 
-	if (result != 0) {
-	    Tcl_SetErrno(result);
-	    return TCL_ERROR;
-	}
+        if (result != 0) {
+            Tcl_SetErrno(result);
+            return TCL_ERROR;
+        }
     } else {
         /*
 	 * This channel does not cover another one.
@@ -1486,7 +1399,7 @@ Tcl_UnstackChannel (Tcl_Interp * interp, Tcl_Channel chan)
             if (Tcl_Close(interp, chan) != TCL_OK) {
                 return TCL_ERROR;
             }
-	}
+        }
     }
 
     return TCL_OK;
@@ -1510,12 +1423,11 @@ Tcl_UnstackChannel (Tcl_Interp * interp, Tcl_Channel chan)
  *----------------------------------------------------------------------
  */
 
-Tcl_Channel
-Tcl_GetStackedChannel(Tcl_Channel chan)
+Tcl_Channel Tcl_GetStackedChannel(Tcl_Channel chan)
 {
-    Channel *chanPtr = (Channel *) chan;	/* The actual channel. */
+    Channel *chanPtr = (Channel *)chan; /* The actual channel. */
 
-    return (Tcl_Channel) chanPtr->downChanPtr;
+    return (Tcl_Channel)chanPtr->downChanPtr;
 }
 
 /*
@@ -1536,12 +1448,11 @@ Tcl_GetStackedChannel(Tcl_Channel chan)
  *----------------------------------------------------------------------
  */
 
-Tcl_Channel
-Tcl_GetTopChannel(Tcl_Channel chan)
+Tcl_Channel Tcl_GetTopChannel(Tcl_Channel chan)
 {
-    Channel *chanPtr = (Channel *) chan;	/* The actual channel. */
+    Channel *chanPtr = (Channel *)chan; /* The actual channel. */
 
-    return (Tcl_Channel) chanPtr->state->topChanPtr;
+    return (Tcl_Channel)chanPtr->state->topChanPtr;
 }
 
 /*
@@ -1560,10 +1471,9 @@ Tcl_GetTopChannel(Tcl_Channel chan)
  *----------------------------------------------------------------------
  */
 
-ClientData
-Tcl_GetChannelInstanceData(Tcl_Channel chan)
+ClientData Tcl_GetChannelInstanceData(Tcl_Channel chan)
 {
-    Channel *chanPtr = (Channel *) chan;	/* The actual channel. */
+    Channel *chanPtr = (Channel *)chan; /* The actual channel. */
 
     return chanPtr->instanceData;
 }
@@ -1585,10 +1495,9 @@ Tcl_GetChannelInstanceData(Tcl_Channel chan)
  *----------------------------------------------------------------------
  */
 
-Tcl_ThreadId
-Tcl_GetChannelThread(Tcl_Channel chan)
+Tcl_ThreadId Tcl_GetChannelThread(Tcl_Channel chan)
 {
-    Channel *chanPtr = (Channel *) chan;	/* The actual channel. */
+    Channel *chanPtr = (Channel *)chan; /* The actual channel. */
 
     return chanPtr->state->managingThread;
 }
@@ -1609,10 +1518,9 @@ Tcl_GetChannelThread(Tcl_Channel chan)
  *----------------------------------------------------------------------
  */
 
-Tcl_ChannelType *
-Tcl_GetChannelType(Tcl_Channel chan)
+Tcl_ChannelType *Tcl_GetChannelType(Tcl_Channel chan)
 {
-    Channel *chanPtr = (Channel *) chan;	/* The actual channel. */
+    Channel *chanPtr = (Channel *)chan; /* The actual channel. */
 
     return chanPtr->typePtr;
 }
@@ -1634,11 +1542,10 @@ Tcl_GetChannelType(Tcl_Channel chan)
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_GetChannelMode(Tcl_Channel chan)
+int Tcl_GetChannelMode(Tcl_Channel chan)
 {
-    ChannelState *statePtr = ((Channel *) chan)->state;
-					/* State of actual channel. */
+    ChannelState *statePtr = ((Channel *)chan)->state;
+    /* State of actual channel. */
 
     return (statePtr->flags & (TCL_READABLE | TCL_WRITABLE));
 }
@@ -1661,12 +1568,11 @@ Tcl_GetChannelMode(Tcl_Channel chan)
  *----------------------------------------------------------------------
  */
 
-CONST char *
-Tcl_GetChannelName(Tcl_Channel chan)
+CONST char *Tcl_GetChannelName(Tcl_Channel chan)
 {
-    ChannelState *statePtr;	/* State of actual channel. */
+    ChannelState *statePtr; /* State of actual channel. */
 
-    statePtr = ((Channel *) chan)->state;
+    statePtr = ((Channel *)chan)->state;
     return statePtr->channelName;
 }
 
@@ -1687,18 +1593,16 @@ Tcl_GetChannelName(Tcl_Channel chan)
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_GetChannelHandle(Tcl_Channel chan, int direction, ClientData * handlePtr)
+int Tcl_GetChannelHandle(Tcl_Channel chan, int direction, ClientData *handlePtr)
 {
-    Channel *chanPtr;		/* The actual channel. */
+    Channel *chanPtr; /* The actual channel. */
     ClientData handle;
     int result;
 
-    chanPtr = ((Channel *) chan)->state->bottomChanPtr;
-    result = (chanPtr->typePtr->getHandleProc)(chanPtr->instanceData,
-	    direction, &handle);
+    chanPtr = ((Channel *)chan)->state->bottomChanPtr;
+    result = (chanPtr->typePtr->getHandleProc)(chanPtr->instanceData, direction, &handle);
     if (handlePtr) {
-	*handlePtr = handle;
+        *handlePtr = handle;
     }
     return result;
 }
@@ -1728,18 +1632,17 @@ Tcl_GetChannelHandle(Tcl_Channel chan, int direction, ClientData * handlePtr)
  *---------------------------------------------------------------------------
  */
 
-static ChannelBuffer *
-AllocChannelBuffer(int length)
+static ChannelBuffer *AllocChannelBuffer(int length)
 {
     ChannelBuffer *bufPtr;
     int n;
 
     n = length + CHANNELBUFFER_HEADER_SIZE + BUFFER_PADDING + BUFFER_PADDING;
-    bufPtr = (ChannelBuffer *) ckalloc((unsigned) n);
-    bufPtr->nextAdded	= BUFFER_PADDING;
-    bufPtr->nextRemoved	= BUFFER_PADDING;
-    bufPtr->bufLength	= length + BUFFER_PADDING;
-    bufPtr->nextPtr	= (ChannelBuffer *) NULL;
+    bufPtr = (ChannelBuffer *)ckalloc((unsigned)n);
+    bufPtr->nextAdded = BUFFER_PADDING;
+    bufPtr->nextRemoved = BUFFER_PADDING;
+    bufPtr->bufLength = length + BUFFER_PADDING;
+    bufPtr->nextPtr = (ChannelBuffer *)NULL;
     return bufPtr;
 }
 
@@ -1763,15 +1666,14 @@ AllocChannelBuffer(int length)
  *----------------------------------------------------------------------
  */
 
-static void
-RecycleBuffer(ChannelState * statePtr, ChannelBuffer * bufPtr, int mustDiscard)
+static void RecycleBuffer(ChannelState *statePtr, ChannelBuffer *bufPtr, int mustDiscard)
 {
     /*
      * Do we have to free the buffer to the OS?
      */
 
     if (mustDiscard) {
-        ckfree((char *) bufPtr);
+        ckfree((char *)bufPtr);
         return;
     }
 
@@ -1782,7 +1684,7 @@ RecycleBuffer(ChannelState * statePtr, ChannelBuffer * bufPtr, int mustDiscard)
      */
 
     if ((bufPtr->bufLength - BUFFER_PADDING) < statePtr->bufSize) {
-        ckfree((char *) bufPtr);
+        ckfree((char *)bufPtr);
         return;
     }
 
@@ -1791,12 +1693,12 @@ RecycleBuffer(ChannelState * statePtr, ChannelBuffer * bufPtr, int mustDiscard)
      */
 
     if (statePtr->flags & TCL_READABLE) {
-        if (statePtr->inQueueHead == (ChannelBuffer *) NULL) {
+        if (statePtr->inQueueHead == (ChannelBuffer *)NULL) {
             statePtr->inQueueHead = bufPtr;
             statePtr->inQueueTail = bufPtr;
             goto keepit;
         }
-        if (statePtr->saveInBufPtr == (ChannelBuffer *) NULL) {
+        if (statePtr->saveInBufPtr == (ChannelBuffer *)NULL) {
             statePtr->saveInBufPtr = bufPtr;
             goto keepit;
         }
@@ -1807,7 +1709,7 @@ RecycleBuffer(ChannelState * statePtr, ChannelBuffer * bufPtr, int mustDiscard)
      */
 
     if (statePtr->flags & TCL_WRITABLE) {
-        if (statePtr->curOutPtr == (ChannelBuffer *) NULL) {
+        if (statePtr->curOutPtr == (ChannelBuffer *)NULL) {
             statePtr->curOutPtr = bufPtr;
             goto keepit;
         }
@@ -1817,13 +1719,13 @@ RecycleBuffer(ChannelState * statePtr, ChannelBuffer * bufPtr, int mustDiscard)
      * If we reached this code we return the buffer to the OS.
      */
 
-    ckfree((char *) bufPtr);
+    ckfree((char *)bufPtr);
     return;
 
-    keepit:
+keepit:
     bufPtr->nextRemoved = BUFFER_PADDING;
     bufPtr->nextAdded = BUFFER_PADDING;
-    bufPtr->nextPtr = (ChannelBuffer *) NULL;
+    bufPtr->nextPtr = (ChannelBuffer *)NULL;
 }
 
 /*
@@ -1842,18 +1744,17 @@ RecycleBuffer(ChannelState * statePtr, ChannelBuffer * bufPtr, int mustDiscard)
  *----------------------------------------------------------------------
  */
 
-static void
-DiscardOutputQueued(ChannelState * statePtr)
+static void DiscardOutputQueued(ChannelState *statePtr)
 {
     ChannelBuffer *bufPtr;
 
-    while (statePtr->outQueueHead != (ChannelBuffer *) NULL) {
+    while (statePtr->outQueueHead != (ChannelBuffer *)NULL) {
         bufPtr = statePtr->outQueueHead;
         statePtr->outQueueHead = bufPtr->nextPtr;
         RecycleBuffer(statePtr, bufPtr, 0);
     }
-    statePtr->outQueueHead = (ChannelBuffer *) NULL;
-    statePtr->outQueueTail = (ChannelBuffer *) NULL;
+    statePtr->outQueueHead = (ChannelBuffer *)NULL;
+    statePtr->outQueueTail = (ChannelBuffer *)NULL;
 }
 
 /*
@@ -1873,17 +1774,14 @@ DiscardOutputQueued(ChannelState * statePtr)
  *----------------------------------------------------------------------
  */
 
-static int
-CheckForDeadChannel(Tcl_Interp * interp, ChannelState * statePtr)
+static int CheckForDeadChannel(Tcl_Interp *interp, ChannelState *statePtr)
 {
     if (statePtr->flags & CHANNEL_DEAD) {
         Tcl_SetErrno(EINVAL);
-	if (interp) {
-	    Tcl_AppendResult(interp,
-		    "unable to access channel: invalid channel",
-		    (char *) NULL);
-	}
-	return 1;
+        if (interp) {
+            Tcl_AppendResult(interp, "unable to access channel: invalid channel", (char *)NULL);
+        }
+        return 1;
     }
     return 0;
 }
@@ -1909,20 +1807,19 @@ CheckForDeadChannel(Tcl_Interp * interp, ChannelState * statePtr)
  *----------------------------------------------------------------------
  */
 
-static int
-FlushChannel(Tcl_Interp * interp, Channel * chanPtr, int calledFromAsyncFlush)
+static int FlushChannel(Tcl_Interp *interp, Channel *chanPtr, int calledFromAsyncFlush)
 {
     ChannelState *statePtr = chanPtr->state;
-					/* State of the channel stack. */
-    ChannelBuffer *bufPtr;		/* Iterates over buffered output
+    /* State of the channel stack. */
+    ChannelBuffer *bufPtr; /* Iterates over buffered output
                                          * queue. */
-    int toWrite;			/* Amount of output data in current
+    int toWrite;           /* Amount of output data in current
                                          * buffer available to be written. */
-    int written;			/* Amount of output data actually
+    int written;           /* Amount of output data actually
                                          * written in current round. */
-    int errorCode = 0;			/* Stores POSIX error codes from
+    int errorCode = 0;     /* Stores POSIX error codes from
                                          * channel driver operations. */
-    int wroteSome = 0;			/* Set to one if any data was
+    int wroteSome = 0;     /* Set to one if any data was
 					 * written to the driver. */
 
     /*
@@ -1932,7 +1829,8 @@ FlushChannel(Tcl_Interp * interp, Channel * chanPtr, int calledFromAsyncFlush)
      * all interpreters.
      */
 
-    if (CheckForDeadChannel(interp, statePtr)) return -1;
+    if (CheckForDeadChannel(interp, statePtr))
+        return -1;
 
     /*
      * Loop over the queued buffers and attempt to flush as
@@ -1940,26 +1838,25 @@ FlushChannel(Tcl_Interp * interp, Channel * chanPtr, int calledFromAsyncFlush)
      */
 
     while (1) {
-
         /*
          * If the queue is empty and there is a ready current buffer, OR if
          * the current buffer is full, then move the current buffer to the
          * queue.
          */
 
-        if (((statePtr->curOutPtr != (ChannelBuffer *) NULL) &&
-                (statePtr->curOutPtr->nextAdded == statePtr->curOutPtr->bufLength))
-                || ((statePtr->flags & BUFFER_READY) &&
-                        (statePtr->outQueueHead == (ChannelBuffer *) NULL))) {
+        if (((statePtr->curOutPtr != (ChannelBuffer *)NULL) &&
+             (statePtr->curOutPtr->nextAdded == statePtr->curOutPtr->bufLength)) ||
+            ((statePtr->flags & BUFFER_READY) &&
+             (statePtr->outQueueHead == (ChannelBuffer *)NULL))) {
             statePtr->flags &= (~(BUFFER_READY));
-            statePtr->curOutPtr->nextPtr = (ChannelBuffer *) NULL;
-            if (statePtr->outQueueHead == (ChannelBuffer *) NULL) {
+            statePtr->curOutPtr->nextPtr = (ChannelBuffer *)NULL;
+            if (statePtr->outQueueHead == (ChannelBuffer *)NULL) {
                 statePtr->outQueueHead = statePtr->curOutPtr;
             } else {
                 statePtr->outQueueTail->nextPtr = statePtr->curOutPtr;
             }
             statePtr->outQueueTail = statePtr->curOutPtr;
-            statePtr->curOutPtr = (ChannelBuffer *) NULL;
+            statePtr->curOutPtr = (ChannelBuffer *)NULL;
         }
         bufPtr = statePtr->outQueueHead;
 
@@ -1968,8 +1865,7 @@ FlushChannel(Tcl_Interp * interp, Channel * chanPtr, int calledFromAsyncFlush)
          * flush is active, we just return without producing any output.
          */
 
-        if ((!calledFromAsyncFlush) &&
-                (statePtr->flags & BG_FLUSH_SCHEDULED)) {
+        if ((!calledFromAsyncFlush) && (statePtr->flags & BG_FLUSH_SCHEDULED)) {
             return 0;
         }
 
@@ -1977,8 +1873,8 @@ FlushChannel(Tcl_Interp * interp, Channel * chanPtr, int calledFromAsyncFlush)
          * If the output queue is still empty, break out of the while loop.
          */
 
-        if (bufPtr == (ChannelBuffer *) NULL) {
-            break;	/* Out of the "while (1)". */
+        if (bufPtr == (ChannelBuffer *)NULL) {
+            break; /* Out of the "while (1)". */
         }
 
         /*
@@ -1986,18 +1882,16 @@ FlushChannel(Tcl_Interp * interp, Channel * chanPtr, int calledFromAsyncFlush)
          */
 
         toWrite = bufPtr->nextAdded - bufPtr->nextRemoved;
-        written = (chanPtr->typePtr->outputProc) (chanPtr->instanceData,
-                bufPtr->buf + bufPtr->nextRemoved, toWrite,
-		&errorCode);
+        written = (chanPtr->typePtr->outputProc)(
+            chanPtr->instanceData, bufPtr->buf + bufPtr->nextRemoved, toWrite, &errorCode);
 
-	/*
+        /*
          * If the write failed completely attempt to start the asynchronous
          * flush mechanism and break out of this loop - do not attempt to
          * write any more output at this time.
          */
 
         if (written < 0) {
-
             /*
              * If the last attempt to write was interrupted, simply retry.
              */
@@ -2013,18 +1907,18 @@ FlushChannel(Tcl_Interp * interp, Channel * chanPtr, int calledFromAsyncFlush)
              */
 
             if ((errorCode == EWOULDBLOCK) || (errorCode == EAGAIN)) {
-		/*
+                /*
 		 * This used to check for CHANNEL_NONBLOCKING, and panic
 		 * if the channel was blocking.  However, it appears
 		 * that setting stdin to -blocking 0 has some effect on
 		 * the stdout when it's a tty channel (dup'ed underneath)
 		 */
-		if (!(statePtr->flags & BG_FLUSH_SCHEDULED)) {
-		    statePtr->flags |= BG_FLUSH_SCHEDULED;
-		    UpdateInterest(chanPtr);
-		}
-		errorCode = 0;
-		break;
+                if (!(statePtr->flags & BG_FLUSH_SCHEDULED)) {
+                    statePtr->flags |= BG_FLUSH_SCHEDULED;
+                    UpdateInterest(chanPtr);
+                }
+                errorCode = 0;
+                break;
             }
 
             /*
@@ -2037,17 +1931,15 @@ FlushChannel(Tcl_Interp * interp, Channel * chanPtr, int calledFromAsyncFlush)
                 }
             } else {
                 Tcl_SetErrno(errorCode);
-		if (interp != NULL) {
-
-		    /*
+                if (interp != NULL) {
+                    /*
 		     * Casting away CONST here is safe because the
 		     * TCL_VOLATILE flag guarantees CONST treatment
 		     * of the Posix error string.
 		     */
 
-		    Tcl_SetResult(interp,
-			    (char *) Tcl_PosixError(interp), TCL_VOLATILE);
-		}
+                    Tcl_SetResult(interp, (char *)Tcl_PosixError(interp), TCL_VOLATILE);
+                }
             }
 
             /*
@@ -2058,8 +1950,8 @@ FlushChannel(Tcl_Interp * interp, Channel * chanPtr, int calledFromAsyncFlush)
             DiscardOutputQueued(statePtr);
             continue;
         } else {
-	    wroteSome = 1;
-	}
+            wroteSome = 1;
+        }
 
         bufPtr->nextRemoved += written;
 
@@ -2069,12 +1961,12 @@ FlushChannel(Tcl_Interp * interp, Channel * chanPtr, int calledFromAsyncFlush)
 
         if (bufPtr->nextRemoved == bufPtr->nextAdded) {
             statePtr->outQueueHead = bufPtr->nextPtr;
-            if (statePtr->outQueueHead == (ChannelBuffer *) NULL) {
-                statePtr->outQueueTail = (ChannelBuffer *) NULL;
+            if (statePtr->outQueueHead == (ChannelBuffer *)NULL) {
+                statePtr->outQueueTail = (ChannelBuffer *)NULL;
             }
             RecycleBuffer(statePtr, bufPtr, 0);
         }
-    }	/* Closes "while (1)". */
+    } /* Closes "while (1)". */
 
     /*
      * If we wrote some data while flushing in the background, we are done.
@@ -2084,13 +1976,12 @@ FlushChannel(Tcl_Interp * interp, Channel * chanPtr, int calledFromAsyncFlush)
      */
 
     if (statePtr->flags & BG_FLUSH_SCHEDULED) {
-	if (wroteSome) {
-	    return errorCode;
-	} else if (statePtr->outQueueHead == (ChannelBuffer *) NULL) {
-	    statePtr->flags &= (~(BG_FLUSH_SCHEDULED));
-	    (chanPtr->typePtr->watchProc)(chanPtr->instanceData,
-		    statePtr->interestMask);
-	}
+        if (wroteSome) {
+            return errorCode;
+        } else if (statePtr->outQueueHead == (ChannelBuffer *)NULL) {
+            statePtr->flags &= (~(BG_FLUSH_SCHEDULED));
+            (chanPtr->typePtr->watchProc)(chanPtr->instanceData, statePtr->interestMask);
+        }
     }
 
     /*
@@ -2100,11 +1991,10 @@ FlushChannel(Tcl_Interp * interp, Channel * chanPtr, int calledFromAsyncFlush)
      */
 
     if ((statePtr->flags & CHANNEL_CLOSED) && (statePtr->refCount <= 0) &&
-            (statePtr->outQueueHead == (ChannelBuffer *) NULL) &&
-            ((statePtr->curOutPtr == (ChannelBuffer *) NULL) ||
-                    (statePtr->curOutPtr->nextAdded ==
-                            statePtr->curOutPtr->nextRemoved))) {
-	return CloseChannel(interp, chanPtr, errorCode);
+        (statePtr->outQueueHead == (ChannelBuffer *)NULL) &&
+        ((statePtr->curOutPtr == (ChannelBuffer *)NULL) ||
+         (statePtr->curOutPtr->nextAdded == statePtr->curOutPtr->nextRemoved))) {
+        return CloseChannel(interp, chanPtr, errorCode);
     }
     return errorCode;
 }
@@ -2133,12 +2023,11 @@ FlushChannel(Tcl_Interp * interp, Channel * chanPtr, int calledFromAsyncFlush)
  *----------------------------------------------------------------------
  */
 
-static int
-CloseChannel(Tcl_Interp * interp, Channel * chanPtr, int errorCode)
+static int CloseChannel(Tcl_Interp *interp, Channel *chanPtr, int errorCode)
 {
-    int result = 0;			/* Of calling driver close
+    int result = 0;         /* Of calling driver close
                                          * operation. */
-    ChannelState *statePtr;		/* state of the channel stack. */
+    ChannelState *statePtr; /* state of the channel stack. */
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
 
     if (chanPtr == NULL) {
@@ -2156,9 +2045,9 @@ CloseChannel(Tcl_Interp * interp, Channel * chanPtr, int errorCode)
      * Discard a leftover buffer in the current output buffer field.
      */
 
-    if (statePtr->curOutPtr != (ChannelBuffer *) NULL) {
-        ckfree((char *) statePtr->curOutPtr);
-        statePtr->curOutPtr = (ChannelBuffer *) NULL;
+    if (statePtr->curOutPtr != (ChannelBuffer *)NULL) {
+        ckfree((char *)statePtr->curOutPtr);
+        statePtr->curOutPtr = (ChannelBuffer *)NULL;
     }
 
     /*
@@ -2166,7 +2055,7 @@ CloseChannel(Tcl_Interp * interp, Channel * chanPtr, int errorCode)
      * queued for output.
      */
 
-    if (statePtr->outQueueHead != (ChannelBuffer *) NULL) {
+    if (statePtr->outQueueHead != (ChannelBuffer *)NULL) {
         panic("TclFlush, closed channel: queued output left");
     }
 
@@ -2179,24 +2068,23 @@ CloseChannel(Tcl_Interp * interp, Channel * chanPtr, int errorCode)
         int dummy;
         char c;
 
-        c = (char) statePtr->outEofChar;
-        (chanPtr->typePtr->outputProc) (chanPtr->instanceData, &c, 1, &dummy);
+        c = (char)statePtr->outEofChar;
+        (chanPtr->typePtr->outputProc)(chanPtr->instanceData, &c, 1, &dummy);
     }
 
     /*
      * Remove this channel from of the list of all channels.
      */
-    Tcl_CutChannel((Tcl_Channel) chanPtr);
+    Tcl_CutChannel((Tcl_Channel)chanPtr);
 
     /*
      * Close and free the channel driver state.
      */
 
     if (chanPtr->typePtr->closeProc != TCL_CLOSE2PROC) {
-	result = (chanPtr->typePtr->closeProc)(chanPtr->instanceData, interp);
+        result = (chanPtr->typePtr->closeProc)(chanPtr->instanceData, interp);
     } else {
-	result = (chanPtr->typePtr->close2Proc)(chanPtr->instanceData, interp,
-		0);
+        result = (chanPtr->typePtr->close2Proc)(chanPtr->instanceData, interp, 0);
     }
 
     /*
@@ -2206,16 +2094,16 @@ CloseChannel(Tcl_Interp * interp, Channel * chanPtr, int errorCode)
      */
 
     if (chanPtr == statePtr->bottomChanPtr) {
-	if (statePtr->channelName != (char *) NULL) {
-	    ckfree((char *) statePtr->channelName);
-	    statePtr->channelName = NULL;
-	}
+        if (statePtr->channelName != (char *)NULL) {
+            ckfree((char *)statePtr->channelName);
+            statePtr->channelName = NULL;
+        }
 
-	Tcl_FreeEncoding(statePtr->encoding);
-	if (statePtr->outputStage != NULL) {
-	    ckfree((char *) statePtr->outputStage);
-	    statePtr->outputStage = (char *) NULL;
-	}
+        Tcl_FreeEncoding(statePtr->encoding);
+        if (statePtr->outputStage != NULL) {
+            ckfree((char *)statePtr->outputStage);
+            statePtr->outputStage = (char *)NULL;
+        }
     }
 
     /*
@@ -2243,18 +2131,18 @@ CloseChannel(Tcl_Interp * interp, Channel * chanPtr, int errorCode)
      * Mark the channel as deleted by clearing the type structure.
      */
 
-    if (chanPtr->downChanPtr != (Channel *) NULL) {
-	Channel *downChanPtr = chanPtr->downChanPtr;
+    if (chanPtr->downChanPtr != (Channel *)NULL) {
+        Channel *downChanPtr = chanPtr->downChanPtr;
 
-	statePtr->nextCSPtr	= tsdPtr->firstCSPtr;
-	tsdPtr->firstCSPtr	= statePtr;
+        statePtr->nextCSPtr = tsdPtr->firstCSPtr;
+        tsdPtr->firstCSPtr = statePtr;
 
-	statePtr->topChanPtr	= downChanPtr;
-	downChanPtr->upChanPtr	= (Channel *) NULL;
-	chanPtr->typePtr	= NULL;
+        statePtr->topChanPtr = downChanPtr;
+        downChanPtr->upChanPtr = (Channel *)NULL;
+        chanPtr->typePtr = NULL;
 
-	Tcl_EventuallyFree((ClientData) chanPtr, TCL_DYNAMIC);
-	return Tcl_Close(interp, (Tcl_Channel) downChanPtr);
+        Tcl_EventuallyFree((ClientData)chanPtr, TCL_DYNAMIC);
+        return Tcl_Close(interp, (Tcl_Channel)downChanPtr);
     }
 
     /*
@@ -2266,8 +2154,8 @@ CloseChannel(Tcl_Interp * interp, Channel * chanPtr, int errorCode)
      */
     chanPtr->typePtr = NULL;
 
-    Tcl_EventuallyFree((ClientData) statePtr, TCL_DYNAMIC);
-    Tcl_EventuallyFree((ClientData) chanPtr, TCL_DYNAMIC);
+    Tcl_EventuallyFree((ClientData)statePtr, TCL_DYNAMIC);
+    Tcl_EventuallyFree((ClientData)chanPtr, TCL_DYNAMIC);
 
     return errorCode;
 }
@@ -2298,15 +2186,14 @@ CloseChannel(Tcl_Interp * interp, Channel * chanPtr, int errorCode)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_CutChannel(Tcl_Channel chan)
+void Tcl_CutChannel(Tcl_Channel chan)
 {
-    ThreadSpecificData* tsdPtr  = TCL_TSD_INIT(&dataKey);
-    ChannelState *prevCSPtr;		/* Preceding channel state in list of
+    ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
+    ChannelState *prevCSPtr; /* Preceding channel state in list of
                                          * all states - used to splice a
                                          * channel out of the list on close. */
-    ChannelState *statePtr = ((Channel *) chan)->state;
-					/* state of the channel stack. */
+    ChannelState *statePtr = ((Channel *)chan)->state;
+    /* state of the channel stack. */
 
     /*
      * Remove this channel from of the list of all channels
@@ -2316,18 +2203,17 @@ Tcl_CutChannel(Tcl_Channel chan)
     if (tsdPtr->firstCSPtr && (statePtr == tsdPtr->firstCSPtr)) {
         tsdPtr->firstCSPtr = statePtr->nextCSPtr;
     } else {
-        for (prevCSPtr = tsdPtr->firstCSPtr;
-	     prevCSPtr && (prevCSPtr->nextCSPtr != statePtr);
-	     prevCSPtr = prevCSPtr->nextCSPtr) {
+        for (prevCSPtr = tsdPtr->firstCSPtr; prevCSPtr && (prevCSPtr->nextCSPtr != statePtr);
+             prevCSPtr = prevCSPtr->nextCSPtr) {
             /* Empty loop body. */
         }
-        if (prevCSPtr == (ChannelState *) NULL) {
+        if (prevCSPtr == (ChannelState *)NULL) {
             panic("FlushChannel: damaged channel list");
         }
         prevCSPtr->nextCSPtr = statePtr->nextCSPtr;
     }
 
-    statePtr->nextCSPtr = (ChannelState *) NULL;
+    statePtr->nextCSPtr = (ChannelState *)NULL;
 
     TclpCutFileChannel(chan);
 }
@@ -2358,18 +2244,17 @@ Tcl_CutChannel(Tcl_Channel chan)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_SpliceChannel(Tcl_Channel chan)
+void Tcl_SpliceChannel(Tcl_Channel chan)
 {
-    ThreadSpecificData	*tsdPtr = TCL_TSD_INIT(&dataKey);
-    ChannelState	*statePtr = ((Channel *) chan)->state;
+    ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
+    ChannelState *statePtr = ((Channel *)chan)->state;
 
-    if (statePtr->nextCSPtr != (ChannelState *) NULL) {
+    if (statePtr->nextCSPtr != (ChannelState *)NULL) {
         panic("Tcl_SpliceChannel: trying to add channel used in different list");
     }
 
-    statePtr->nextCSPtr	= tsdPtr->firstCSPtr;
-    tsdPtr->firstCSPtr	= statePtr;
+    statePtr->nextCSPtr = tsdPtr->firstCSPtr;
+    tsdPtr->firstCSPtr = statePtr;
 
     /*
      * TIP #10. Mark the current thread as the new one managing this
@@ -2377,7 +2262,7 @@ Tcl_SpliceChannel(Tcl_Channel chan)
      *          values even for a non-threaded core.
      */
 
-    statePtr->managingThread = Tcl_GetCurrentThread ();
+    statePtr->managingThread = Tcl_GetCurrentThread();
 
     TclpSpliceFileChannel(chan);
 }
@@ -2404,17 +2289,16 @@ Tcl_SpliceChannel(Tcl_Channel chan)
  *----------------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-int
-Tcl_Close(Tcl_Interp * interp, Tcl_Channel chan)
+/* ARGSUSED */
+int Tcl_Close(Tcl_Interp *interp, Tcl_Channel chan)
 {
-    CloseCallback *cbPtr;		/* Iterate over close callbacks
+    CloseCallback *cbPtr;   /* Iterate over close callbacks
                                          * for this channel. */
-    Channel *chanPtr;			/* The real IO channel. */
-    ChannelState *statePtr;		/* State of real IO channel. */
-    int result;				/* Of calling FlushChannel. */
+    Channel *chanPtr;       /* The real IO channel. */
+    ChannelState *statePtr; /* State of real IO channel. */
+    int result;             /* Of calling FlushChannel. */
 
-    if (chan == (Tcl_Channel) NULL) {
+    if (chan == (Tcl_Channel)NULL) {
         return TCL_OK;
     }
 
@@ -2432,9 +2316,9 @@ Tcl_Close(Tcl_Interp * interp, Tcl_Channel chan)
      * This operation should occur at the top of a channel stack.
      */
 
-    chanPtr	= (Channel *) chan;
-    statePtr	= chanPtr->state;
-    chanPtr	= statePtr->topChanPtr;
+    chanPtr = (Channel *)chan;
+    statePtr = chanPtr->state;
+    chanPtr = statePtr->topChanPtr;
 
     if (statePtr->refCount > 0) {
         panic("called Tcl_Close on channel with refCount > 0");
@@ -2444,8 +2328,8 @@ Tcl_Close(Tcl_Interp * interp, Tcl_Channel chan)
      * When the channel has an escape sequence driven encoding such as
      * iso2022, the terminated escape sequence must write to the buffer.
      */
-    if ((statePtr->encoding != NULL) && (statePtr->curOutPtr != NULL)
-	    && (CheckChannelErrors(statePtr, TCL_WRITABLE) == 0)) {
+    if ((statePtr->encoding != NULL) && (statePtr->curOutPtr != NULL) &&
+        (CheckChannelErrors(statePtr, TCL_WRITABLE) == 0)) {
         statePtr->outputEncodingFlags |= TCL_ENCODING_END;
         WriteChars(chanPtr, "", 0);
     }
@@ -2456,19 +2340,19 @@ Tcl_Close(Tcl_Interp * interp, Tcl_Channel chan)
      * Invoke the registered close callbacks and delete their records.
      */
 
-    while (statePtr->closeCbPtr != (CloseCallback *) NULL) {
+    while (statePtr->closeCbPtr != (CloseCallback *)NULL) {
         cbPtr = statePtr->closeCbPtr;
         statePtr->closeCbPtr = cbPtr->nextPtr;
-        (cbPtr->proc) (cbPtr->clientData);
-        ckfree((char *) cbPtr);
+        (cbPtr->proc)(cbPtr->clientData);
+        ckfree((char *)cbPtr);
     }
 
     /*
      * Ensure that the last output buffer will be flushed.
      */
 
-    if ((statePtr->curOutPtr != (ChannelBuffer *) NULL) &&
-	    (statePtr->curOutPtr->nextAdded > statePtr->curOutPtr->nextRemoved)) {
+    if ((statePtr->curOutPtr != (ChannelBuffer *)NULL) &&
+        (statePtr->curOutPtr->nextAdded > statePtr->curOutPtr->nextRemoved)) {
         statePtr->flags |= BUFFER_READY;
     }
 
@@ -2478,10 +2362,9 @@ Tcl_Close(Tcl_Interp * interp, Tcl_Channel chan)
      */
 
     if (chanPtr->typePtr->closeProc == TCL_CLOSE2PROC) {
-	result = (chanPtr->typePtr->close2Proc)(chanPtr->instanceData, interp,
-		TCL_CLOSE_READ);
+        result = (chanPtr->typePtr->close2Proc)(chanPtr->instanceData, interp, TCL_CLOSE_READ);
     } else {
-	result = 0;
+        result = 0;
     }
 
     /*
@@ -2515,13 +2398,12 @@ Tcl_Close(Tcl_Interp * interp, Tcl_Channel chan)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_ClearChannelHandlers (Tcl_Channel channel)
+void Tcl_ClearChannelHandlers(Tcl_Channel channel)
 {
-    ChannelHandler *chPtr, *chNext;	/* Iterate over channel handlers. */
-    EventScriptRecord *ePtr, *eNextPtr;	/* Iterate over eventscript records. */
-    Channel *chanPtr;			/* The real IO channel. */
-    ChannelState *statePtr;		/* State of real IO channel. */
+    ChannelHandler *chPtr, *chNext;     /* Iterate over channel handlers. */
+    EventScriptRecord *ePtr, *eNextPtr; /* Iterate over eventscript records. */
+    Channel *chanPtr;                   /* The real IO channel. */
+    ChannelState *statePtr;             /* State of real IO channel. */
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
     NextChannelHandler *nhPtr;
 
@@ -2529,21 +2411,19 @@ Tcl_ClearChannelHandlers (Tcl_Channel channel)
      * This operation should occur at the top of a channel stack.
      */
 
-    chanPtr	= (Channel *) channel;
-    statePtr	= chanPtr->state;
-    chanPtr	= statePtr->topChanPtr;
+    chanPtr = (Channel *)channel;
+    statePtr = chanPtr->state;
+    chanPtr = statePtr->topChanPtr;
 
     /*
      * Remove any references to channel handlers for this channel that
      * may be about to be invoked.
      */
 
-    for (nhPtr = tsdPtr->nestedHandlerPtr;
-	 nhPtr != (NextChannelHandler *) NULL;
-	 nhPtr = nhPtr->nestedHandlerPtr) {
-        if (nhPtr->nextHandlerPtr &&
-		(nhPtr->nextHandlerPtr->chanPtr == chanPtr)) {
-	    nhPtr->nextHandlerPtr = NULL;
+    for (nhPtr = tsdPtr->nestedHandlerPtr; nhPtr != (NextChannelHandler *)NULL;
+         nhPtr = nhPtr->nestedHandlerPtr) {
+        if (nhPtr->nextHandlerPtr && (nhPtr->nextHandlerPtr->chanPtr == chanPtr)) {
+            nhPtr->nextHandlerPtr = NULL;
         }
     }
 
@@ -2552,13 +2432,11 @@ Tcl_ClearChannelHandlers (Tcl_Channel channel)
      * itself.
      */
 
-    for (chPtr = statePtr->chPtr;
-	 chPtr != (ChannelHandler *) NULL;
-	 chPtr = chNext) {
+    for (chPtr = statePtr->chPtr; chPtr != (ChannelHandler *)NULL; chPtr = chNext) {
         chNext = chPtr->nextPtr;
-        ckfree((char *) chPtr);
+        ckfree((char *)chPtr);
     }
-    statePtr->chPtr = (ChannelHandler *) NULL;
+    statePtr->chPtr = (ChannelHandler *)NULL;
 
     /*
      * Cancel any pending copy operation.
@@ -2579,14 +2457,12 @@ Tcl_ClearChannelHandlers (Tcl_Channel channel)
      * Remove any EventScript records for this channel.
      */
 
-    for (ePtr = statePtr->scriptRecordPtr;
-	 ePtr != (EventScriptRecord *) NULL;
-	 ePtr = eNextPtr) {
+    for (ePtr = statePtr->scriptRecordPtr; ePtr != (EventScriptRecord *)NULL; ePtr = eNextPtr) {
         eNextPtr = ePtr->nextPtr;
-	Tcl_DecrRefCount(ePtr->scriptPtr);
-        ckfree((char *) ePtr);
+        Tcl_DecrRefCount(ePtr->scriptPtr);
+        ckfree((char *)ePtr);
     }
-    statePtr->scriptRecordPtr = (EventScriptRecord *) NULL;
+    statePtr->scriptRecordPtr = (EventScriptRecord *)NULL;
 }
 
 /*
@@ -2613,20 +2489,19 @@ Tcl_ClearChannelHandlers (Tcl_Channel channel)
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_Write(Tcl_Channel chan, CONST char * src, int srcLen)
+int Tcl_Write(Tcl_Channel chan, CONST char *src, int srcLen)
 {
     /*
      * Always use the topmost channel of the stack
      */
     Channel *chanPtr;
-    ChannelState *statePtr;	/* state info for channel */
+    ChannelState *statePtr; /* state info for channel */
 
-    statePtr = ((Channel *) chan)->state;
-    chanPtr  = statePtr->topChanPtr;
+    statePtr = ((Channel *)chan)->state;
+    chanPtr = statePtr->topChanPtr;
 
     if (CheckChannelErrors(statePtr, TCL_WRITABLE) != 0) {
-	return -1;
+        return -1;
     }
 
     if (srcLen < 0) {
@@ -2659,15 +2534,14 @@ Tcl_Write(Tcl_Channel chan, CONST char * src, int srcLen)
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_WriteRaw(Tcl_Channel chan, CONST char * src, int srcLen)
+int Tcl_WriteRaw(Tcl_Channel chan, CONST char *src, int srcLen)
 {
-    Channel *chanPtr = ((Channel *) chan);
-    ChannelState *statePtr = chanPtr->state;	/* state info for channel */
+    Channel *chanPtr = ((Channel *)chan);
+    ChannelState *statePtr = chanPtr->state; /* state info for channel */
     int errorCode, written;
 
     if (CheckChannelErrors(statePtr, TCL_WRITABLE | CHANNEL_RAW_MODE) != 0) {
-	return -1;
+        return -1;
     }
 
     if (srcLen < 0) {
@@ -2679,11 +2553,10 @@ Tcl_WriteRaw(Tcl_Channel chan, CONST char * src, int srcLen)
      * The code was stolen from 'FlushChannel'.
      */
 
-    written = (chanPtr->typePtr->outputProc) (chanPtr->instanceData,
-	    src, srcLen, &errorCode);
+    written = (chanPtr->typePtr->outputProc)(chanPtr->instanceData, src, srcLen, &errorCode);
 
     if (written < 0) {
-	Tcl_SetErrno(errorCode);
+        Tcl_SetErrno(errorCode);
     }
 
     return written;
@@ -2712,18 +2585,17 @@ Tcl_WriteRaw(Tcl_Channel chan, CONST char * src, int srcLen)
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_WriteChars(Tcl_Channel chan, CONST char * src, int len)
+int Tcl_WriteChars(Tcl_Channel chan, CONST char *src, int len)
 {
-    ChannelState *statePtr;	/* state info for channel */
+    ChannelState *statePtr; /* state info for channel */
 
-    statePtr = ((Channel *) chan)->state;
+    statePtr = ((Channel *)chan)->state;
 
     if (CheckChannelErrors(statePtr, TCL_WRITABLE) != 0) {
-	return -1;
+        return -1;
     }
 
-    return DoWriteChars ((Channel*) chan, src, len);
+    return DoWriteChars((Channel *)chan, src, len);
 }
 
 /*
@@ -2749,34 +2621,33 @@ Tcl_WriteChars(Tcl_Channel chan, CONST char * src, int len)
  *----------------------------------------------------------------------
  */
 
-static int
-DoWriteChars(Channel* chanPtr, CONST char * src, int len)
+static int DoWriteChars(Channel *chanPtr, CONST char *src, int len)
 {
     /*
      * Always use the topmost channel of the stack
      */
-    ChannelState *statePtr;	/* state info for channel */
+    ChannelState *statePtr; /* state info for channel */
 
     statePtr = chanPtr->state;
-    chanPtr  = statePtr->topChanPtr;
+    chanPtr = statePtr->topChanPtr;
 
     if (len < 0) {
         len = strlen(src);
     }
     if (statePtr->encoding == NULL) {
-	/*
+        /*
 	 * Inefficient way to convert UTF-8 to byte-array, but the
 	 * code parallels the way it is done for objects.
 	 */
 
-	Tcl_Obj *objPtr;
-	int result;
+        Tcl_Obj *objPtr;
+        int result;
 
-	objPtr = Tcl_NewStringObj(src, len);
-	src = (char *) Tcl_GetByteArrayFromObj(objPtr, &len);
-	result = WriteBytes(chanPtr, src, len);
-	Tcl_DecrRefCount(objPtr);
-	return result;
+        objPtr = Tcl_NewStringObj(src, len);
+        src = (char *)Tcl_GetByteArrayFromObj(objPtr, &len);
+        result = WriteBytes(chanPtr, src, len);
+        Tcl_DecrRefCount(objPtr);
+        return result;
     }
     return WriteChars(chanPtr, src, len);
 }
@@ -2806,29 +2677,28 @@ DoWriteChars(Channel* chanPtr, CONST char * src, int len)
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_WriteObj(Tcl_Channel chan, Tcl_Obj * objPtr)
+int Tcl_WriteObj(Tcl_Channel chan, Tcl_Obj *objPtr)
 {
     /*
      * Always use the topmost channel of the stack
      */
     Channel *chanPtr;
-    ChannelState *statePtr;	/* state info for channel */
+    ChannelState *statePtr; /* state info for channel */
     char *src;
     int srcLen;
 
-    statePtr = ((Channel *) chan)->state;
-    chanPtr  = statePtr->topChanPtr;
+    statePtr = ((Channel *)chan)->state;
+    chanPtr = statePtr->topChanPtr;
 
     if (CheckChannelErrors(statePtr, TCL_WRITABLE) != 0) {
-	return -1;
+        return -1;
     }
     if (statePtr->encoding == NULL) {
-	src = (char *) Tcl_GetByteArrayFromObj(objPtr, &srcLen);
-	return WriteBytes(chanPtr, src, srcLen);
+        src = (char *)Tcl_GetByteArrayFromObj(objPtr, &srcLen);
+        return WriteBytes(chanPtr, src, srcLen);
     } else {
-	src = Tcl_GetStringFromObj(objPtr, &srcLen);
-	return WriteChars(chanPtr, src, srcLen);
+        src = Tcl_GetStringFromObj(objPtr, &srcLen);
+        return WriteChars(chanPtr, src, srcLen);
     }
 }
 
@@ -2853,10 +2723,9 @@ Tcl_WriteObj(Tcl_Channel chan, Tcl_Obj * objPtr)
  *----------------------------------------------------------------------
  */
 
-static int
-WriteBytes(Channel * chanPtr, CONST char * src, int srcLen)
+static int WriteBytes(Channel *chanPtr, CONST char *src, int srcLen)
 {
-    ChannelState *statePtr = chanPtr->state;	/* state info for channel */
+    ChannelState *statePtr = chanPtr->state; /* state info for channel */
     ChannelBuffer *bufPtr;
     char *dst;
     int dstMax, sawLF, savedLF, total, dstLen, toWrite;
@@ -2871,47 +2740,47 @@ WriteBytes(Channel * chanPtr, CONST char * src, int srcLen)
      */
 
     while (srcLen + savedLF > 0) {
-	bufPtr = statePtr->curOutPtr;
-	if (bufPtr == NULL) {
-	    bufPtr = AllocChannelBuffer(statePtr->bufSize);
-	    statePtr->curOutPtr	= bufPtr;
-	}
-	dst = bufPtr->buf + bufPtr->nextAdded;
-	dstMax = bufPtr->bufLength - bufPtr->nextAdded;
-	dstLen = dstMax;
+        bufPtr = statePtr->curOutPtr;
+        if (bufPtr == NULL) {
+            bufPtr = AllocChannelBuffer(statePtr->bufSize);
+            statePtr->curOutPtr = bufPtr;
+        }
+        dst = bufPtr->buf + bufPtr->nextAdded;
+        dstMax = bufPtr->bufLength - bufPtr->nextAdded;
+        dstLen = dstMax;
 
-	toWrite = dstLen;
-	if (toWrite > srcLen) {
-	    toWrite = srcLen;
-	}
+        toWrite = dstLen;
+        if (toWrite > srcLen) {
+            toWrite = srcLen;
+        }
 
-	if (savedLF) {
-	    /*
+        if (savedLF) {
+            /*
 	     * A '\n' was left over from last call to TranslateOutputEOL()
 	     * and we need to store it in this buffer.  If the channel is
 	     * line-based, we will need to flush it.
 	     */
 
-	    *dst++ = '\n';
-	    dstLen--;
-	    sawLF++;
-	}
-	sawLF += TranslateOutputEOL(statePtr, dst, src, &dstLen, &toWrite);
-	dstLen += savedLF;
-	savedLF = 0;
+            *dst++ = '\n';
+            dstLen--;
+            sawLF++;
+        }
+        sawLF += TranslateOutputEOL(statePtr, dst, src, &dstLen, &toWrite);
+        dstLen += savedLF;
+        savedLF = 0;
 
-	if (dstLen > dstMax) {
-	    savedLF = 1;
-	    dstLen = dstMax;
-	}
-	bufPtr->nextAdded += dstLen;
-	if (CheckFlush(chanPtr, bufPtr, sawLF) != 0) {
-	    return -1;
-	}
-	total += dstLen;
-	src += toWrite;
-	srcLen -= toWrite;
-	sawLF = 0;
+        if (dstLen > dstMax) {
+            savedLF = 1;
+            dstLen = dstMax;
+        }
+        bufPtr->nextAdded += dstLen;
+        if (CheckFlush(chanPtr, bufPtr, sawLF) != 0) {
+            return -1;
+        }
+        total += dstLen;
+        src += toWrite;
+        srcLen -= toWrite;
+        sawLF = 0;
     }
     return total;
 }
@@ -2938,10 +2807,9 @@ WriteBytes(Channel * chanPtr, CONST char * src, int srcLen)
  *----------------------------------------------------------------------
  */
 
-static int
-WriteChars(Channel * chanPtr, CONST char * src, int srcLen)
+static int WriteChars(Channel *chanPtr, CONST char *src, int srcLen)
 {
-    ChannelState *statePtr = chanPtr->state;	/* state info for channel */
+    ChannelState *statePtr = chanPtr->state; /* state info for channel */
     ChannelBuffer *bufPtr;
     char *dst, *stage;
     int saved, savedLF, sawLF, total, dstLen, stageMax, dstWrote;
@@ -2970,74 +2838,74 @@ WriteChars(Channel * chanPtr, CONST char * src, int srcLen)
     consumedSomething = 1;
     while (consumedSomething && (srcLen + savedLF + endEncoding > 0)) {
         consumedSomething = 0;
-	stage = statePtr->outputStage;
-	stageMax = statePtr->bufSize;
-	stageLen = stageMax;
+        stage = statePtr->outputStage;
+        stageMax = statePtr->bufSize;
+        stageLen = stageMax;
 
-	toWrite = stageLen;
-	if (toWrite > srcLen) {
-	    toWrite = srcLen;
-	}
+        toWrite = stageLen;
+        if (toWrite > srcLen) {
+            toWrite = srcLen;
+        }
 
-	if (savedLF) {
-	    /*
+        if (savedLF) {
+            /*
 	     * A '\n' was left over from last call to TranslateOutputEOL()
 	     * and we need to store it in the staging buffer.  If the
 	     * channel is line-based, we will need to flush the output
 	     * buffer (after translating the staging buffer).
 	     */
 
-	    *stage++ = '\n';
-	    stageLen--;
-	    sawLF++;
-	}
-	sawLF += TranslateOutputEOL(statePtr, stage, src, &stageLen, &toWrite);
+            *stage++ = '\n';
+            stageLen--;
+            sawLF++;
+        }
+        sawLF += TranslateOutputEOL(statePtr, stage, src, &stageLen, &toWrite);
 
-	stage -= savedLF;
-	stageLen += savedLF;
-	savedLF = 0;
+        stage -= savedLF;
+        stageLen += savedLF;
+        savedLF = 0;
 
-	if (stageLen > stageMax) {
-	    savedLF = 1;
-	    stageLen = stageMax;
-	}
-	src += toWrite;
-	srcLen -= toWrite;
+        if (stageLen > stageMax) {
+            savedLF = 1;
+            stageLen = stageMax;
+        }
+        src += toWrite;
+        srcLen -= toWrite;
 
-	/*
+        /*
 	 * Loop over all UTF-8 characters in staging buffer, converting them
 	 * to external encoding, storing them in output buffer.
 	 */
 
-	while (stageLen + saved + endEncoding > 0) {
-	    bufPtr = statePtr->curOutPtr;
-	    if (bufPtr == NULL) {
-		bufPtr = AllocChannelBuffer(statePtr->bufSize);
-		statePtr->curOutPtr = bufPtr;
-	    }
-	    dst = bufPtr->buf + bufPtr->nextAdded;
-	    dstLen = bufPtr->bufLength - bufPtr->nextAdded;
+        while (stageLen + saved + endEncoding > 0) {
+            bufPtr = statePtr->curOutPtr;
+            if (bufPtr == NULL) {
+                bufPtr = AllocChannelBuffer(statePtr->bufSize);
+                statePtr->curOutPtr = bufPtr;
+            }
+            dst = bufPtr->buf + bufPtr->nextAdded;
+            dstLen = bufPtr->bufLength - bufPtr->nextAdded;
 
-	    if (saved != 0) {
-		/*
+            if (saved != 0) {
+                /*
 		 * Here's some translated bytes left over from the last
 		 * buffer that we need to stick at the beginning of this
 		 * buffer.
 		 */
 
-		memcpy((VOID *) dst, (VOID *) safe, (size_t) saved);
-		bufPtr->nextAdded += saved;
-		dst += saved;
-		dstLen -= saved;
-		saved = 0;
-	    }
+                memcpy((VOID *)dst, (VOID *)safe, (size_t)saved);
+                bufPtr->nextAdded += saved;
+                dst += saved;
+                dstLen -= saved;
+                saved = 0;
+            }
 
-	    result = Tcl_UtfToExternal(NULL, encoding, stage, stageLen,
-		    statePtr->outputEncodingFlags,
-		    &statePtr->outputEncodingState, dst,
-		    dstLen + BUFFER_PADDING, &stageRead, &dstWrote, NULL);
+            result =
+                Tcl_UtfToExternal(NULL, encoding, stage, stageLen, statePtr->outputEncodingFlags,
+                                  &statePtr->outputEncodingState, dst, dstLen + BUFFER_PADDING,
+                                  &stageRead, &dstWrote, NULL);
 
-	    /* Fix for SF #506297, reported by Martin Forssen
+            /* Fix for SF #506297, reported by Martin Forssen
 	     * <ruric@users.sourceforge.net>.
 	     *
 	     * The encoding chosen in the script exposing the bug writes out
@@ -3052,26 +2920,26 @@ WriteChars(Channel * chanPtr, CONST char * src, int srcLen)
 	     * UtfToExternal to consume and convert the actual input.
 	     */
 
-	    statePtr->outputEncodingFlags &= ~TCL_ENCODING_START;
-	    /*
+            statePtr->outputEncodingFlags &= ~TCL_ENCODING_START;
+            /*
 	     * The following code must be executed only when result is not 0.
 	     */
-	    if (result && ((stageRead + dstWrote) == 0)) {
-		/*
+            if (result && ((stageRead + dstWrote) == 0)) {
+                /*
 		 * We have an incomplete UTF-8 character at the end of the
 		 * staging buffer.  It will get moved to the beginning of the
 		 * staging buffer followed by more bytes from src.
 		 */
 
-		src -= stageLen;
-		srcLen += stageLen;
-		stageLen = 0;
-		savedLF = 0;
-		break;
-	    }
-	    bufPtr->nextAdded += dstWrote;
-	    if (bufPtr->nextAdded > bufPtr->bufLength) {
-		/*
+                src -= stageLen;
+                srcLen += stageLen;
+                stageLen = 0;
+                savedLF = 0;
+                break;
+            }
+            bufPtr->nextAdded += dstWrote;
+            if (bufPtr->nextAdded > bufPtr->bufLength) {
+                /*
 		 * When translating from UTF-8 to external encoding, we
 		 * allowed the translation to produce a character that
 		 * crossed the end of the output buffer, so that we would
@@ -3080,31 +2948,31 @@ WriteChars(Channel * chanPtr, CONST char * src, int srcLen)
 		 * buffer.
 		 */
 
-		saved = bufPtr->nextAdded - bufPtr->bufLength;
-		memcpy((VOID *) safe, (VOID *) (dst + dstLen), (size_t) saved);
-		bufPtr->nextAdded = bufPtr->bufLength;
-	    }
-	    if (CheckFlush(chanPtr, bufPtr, sawLF) != 0) {
-		return -1;
-	    }
+                saved = bufPtr->nextAdded - bufPtr->bufLength;
+                memcpy((VOID *)safe, (VOID *)(dst + dstLen), (size_t)saved);
+                bufPtr->nextAdded = bufPtr->bufLength;
+            }
+            if (CheckFlush(chanPtr, bufPtr, sawLF) != 0) {
+                return -1;
+            }
 
-	    total += dstWrote;
-	    stage += stageRead;
-	    stageLen -= stageRead;
-	    sawLF = 0;
+            total += dstWrote;
+            stage += stageRead;
+            stageLen -= stageRead;
+            sawLF = 0;
 
-	    consumedSomething = 1;
+            consumedSomething = 1;
 
-	    /*
+            /*
 	     * If all translated characters are written to the buffer,
 	     * endEncoding is set to 0 because the escape sequence may be
 	     * output.
 	     */
 
-	    if ((stageLen + saved == 0) && (result == 0)) {
-		endEncoding = 0;
-	    }
-	}
+            if ((stageLen + saved == 0) && (result == 0)) {
+                endEncoding = 0;
+            }
+        }
     }
 
     /* If nothing was written and it happened because there was no progress
@@ -3112,7 +2980,7 @@ WriteChars(Channel * chanPtr, CONST char * src, int srcLen)
      */
 
     if (!consumedSomething && (total == 0)) {
-        Tcl_SetErrno (EINVAL);
+        Tcl_SetErrno(EINVAL);
         return -1;
     }
     return total;
@@ -3158,8 +3026,8 @@ WriteChars(Channel * chanPtr, CONST char * src, int srcLen)
  *---------------------------------------------------------------------------
  */
 
-static int
-TranslateOutputEOL(ChannelState * statePtr, char * dst, CONST char * src, int * dstLenPtr, int * srcLenPtr)
+static int TranslateOutputEOL(ChannelState *statePtr, char *dst, CONST char *src, int *dstLenPtr,
+                              int *srcLenPtr)
 {
     char *dstEnd;
     int srcLen, newlineFound;
@@ -3168,31 +3036,31 @@ TranslateOutputEOL(ChannelState * statePtr, char * dst, CONST char * src, int * 
     srcLen = *srcLenPtr;
 
     switch (statePtr->outputTranslation) {
-	case TCL_TRANSLATE_LF: {
-	    for (dstEnd = dst + srcLen; dst < dstEnd; ) {
-		if (*src == '\n') {
-		    newlineFound = 1;
-		}
-		*dst++ = *src++;
-	    }
-	    *dstLenPtr = srcLen;
-	    break;
-	}
-	case TCL_TRANSLATE_CR: {
-	    for (dstEnd = dst + srcLen; dst < dstEnd;) {
-		if (*src == '\n') {
-		    *dst++ = '\r';
-		    newlineFound = 1;
-		    src++;
-		} else {
-		    *dst++ = *src++;
-		}
-	    }
-	    *dstLenPtr = srcLen;
-	    break;
-	}
-	case TCL_TRANSLATE_CRLF: {
-	    /*
+    case TCL_TRANSLATE_LF: {
+        for (dstEnd = dst + srcLen; dst < dstEnd;) {
+            if (*src == '\n') {
+                newlineFound = 1;
+            }
+            *dst++ = *src++;
+        }
+        *dstLenPtr = srcLen;
+        break;
+    }
+    case TCL_TRANSLATE_CR: {
+        for (dstEnd = dst + srcLen; dst < dstEnd;) {
+            if (*src == '\n') {
+                *dst++ = '\r';
+                newlineFound = 1;
+                src++;
+            } else {
+                *dst++ = *src++;
+            }
+        }
+        *dstLenPtr = srcLen;
+        break;
+    }
+    case TCL_TRANSLATE_CRLF: {
+        /*
 	     * Since this causes the number of bytes to grow, we
 	     * start off trying to put 'srcLen' bytes into the
 	     * output buffer, but allow it to store more bytes, as
@@ -3200,36 +3068,36 @@ TranslateOutputEOL(ChannelState * statePtr, char * dst, CONST char * src, int * 
 	     * output buffer.
 	     */
 
-	    char *dstStart, *dstMax;
-	    CONST char *srcStart;
+        char *dstStart, *dstMax;
+        CONST char *srcStart;
 
-	    dstStart = dst;
-	    dstMax = dst + *dstLenPtr;
+        dstStart = dst;
+        dstMax = dst + *dstLenPtr;
 
-	    srcStart = src;
+        srcStart = src;
 
-	    if (srcLen < *dstLenPtr) {
-		dstEnd = dst + srcLen;
-	    } else {
-		dstEnd = dst + *dstLenPtr;
-	    }
-	    while (dst < dstEnd) {
-		if (*src == '\n') {
-		    if (dstEnd < dstMax) {
-			dstEnd++;
-		    }
-		    *dst++ = '\r';
-		    newlineFound = 1;
-		}
-		*dst++ = *src++;
-	    }
-	    *srcLenPtr = src - srcStart;
-	    *dstLenPtr = dst - dstStart;
-	    break;
-	}
-	default: {
-	    break;
-	}
+        if (srcLen < *dstLenPtr) {
+            dstEnd = dst + srcLen;
+        } else {
+            dstEnd = dst + *dstLenPtr;
+        }
+        while (dst < dstEnd) {
+            if (*src == '\n') {
+                if (dstEnd < dstMax) {
+                    dstEnd++;
+                }
+                *dst++ = '\r';
+                newlineFound = 1;
+            }
+            *dst++ = *src++;
+        }
+        *srcLenPtr = src - srcStart;
+        *dstLenPtr = dst - dstStart;
+        break;
+    }
+    default: {
+        break;
+    }
     }
     return newlineFound;
 }
@@ -3252,10 +3120,9 @@ TranslateOutputEOL(ChannelState * statePtr, char * dst, CONST char * src, int * 
  *---------------------------------------------------------------------------
  */
 
-static int
-CheckFlush(Channel * chanPtr, ChannelBuffer * bufPtr, int newlineFlag)
+static int CheckFlush(Channel *chanPtr, ChannelBuffer *bufPtr, int newlineFlag)
 {
-    ChannelState *statePtr = chanPtr->state;	/* state info for channel */
+    ChannelState *statePtr = chanPtr->state; /* state info for channel */
     /*
      * The current buffer is ready for output:
      * 1. if it is full.
@@ -3264,20 +3131,20 @@ CheckFlush(Channel * chanPtr, ChannelBuffer * bufPtr, int newlineFlag)
      */
 
     if ((statePtr->flags & BUFFER_READY) == 0) {
-	if (bufPtr->nextAdded == bufPtr->bufLength) {
-	    statePtr->flags |= BUFFER_READY;
-	} else if (statePtr->flags & CHANNEL_LINEBUFFERED) {
-	    if (newlineFlag != 0) {
-		statePtr->flags |= BUFFER_READY;
-	    }
-	} else if (statePtr->flags & CHANNEL_UNBUFFERED) {
-	    statePtr->flags |= BUFFER_READY;
-	}
+        if (bufPtr->nextAdded == bufPtr->bufLength) {
+            statePtr->flags |= BUFFER_READY;
+        } else if (statePtr->flags & CHANNEL_LINEBUFFERED) {
+            if (newlineFlag != 0) {
+                statePtr->flags |= BUFFER_READY;
+            }
+        } else if (statePtr->flags & CHANNEL_UNBUFFERED) {
+            statePtr->flags |= BUFFER_READY;
+        }
     }
     if (statePtr->flags & BUFFER_READY) {
-	if (FlushChannel(NULL, chanPtr, 0) != 0) {
-	    return -1;
-	}
+        if (FlushChannel(NULL, chanPtr, 0) != 0) {
+            return -1;
+        }
     }
     return 0;
 }
@@ -3301,8 +3168,7 @@ CheckFlush(Channel * chanPtr, ChannelBuffer * bufPtr, int newlineFlag)
  *---------------------------------------------------------------------------
  */
 
-int
-Tcl_Gets(Tcl_Channel chan, Tcl_DString * lineRead)
+int Tcl_Gets(Tcl_Channel chan, Tcl_DString *lineRead)
 {
     Tcl_Obj *objPtr;
     int charsStored, length;
@@ -3311,8 +3177,8 @@ Tcl_Gets(Tcl_Channel chan, Tcl_DString * lineRead)
     objPtr = Tcl_NewObj();
     charsStored = Tcl_GetsObj(chan, objPtr);
     if (charsStored > 0) {
-	string = Tcl_GetStringFromObj(objPtr, &length);
-	Tcl_DStringAppend(lineRead, string, length);
+        string = Tcl_GetStringFromObj(objPtr, &length);
+        Tcl_DStringAppend(lineRead, string, length);
     }
     Tcl_DecrRefCount(objPtr);
     return charsStored;
@@ -3343,12 +3209,11 @@ Tcl_Gets(Tcl_Channel chan, Tcl_DString * lineRead)
  *---------------------------------------------------------------------------
  */
 
-int
-Tcl_GetsObj(Tcl_Channel chan, Tcl_Obj * objPtr)
+int Tcl_GetsObj(Tcl_Channel chan, Tcl_Obj *objPtr)
 {
     GetsState gs;
-    Channel *chanPtr = (Channel *) chan;
-    ChannelState *statePtr = chanPtr->state;	/* state info for channel */
+    Channel *chanPtr = (Channel *)chan;
+    ChannelState *statePtr = chanPtr->state; /* state info for channel */
     ChannelBuffer *bufPtr;
     int inEofChar, skip, copiedTotal, oldLength, oldFlags, oldRemoved;
     Tcl_Encoding encoding;
@@ -3362,8 +3227,8 @@ Tcl_GetsObj(Tcl_Channel chan, Tcl_Obj * objPtr)
     chanPtr = statePtr->topChanPtr;
 
     if (CheckChannelErrors(statePtr, TCL_READABLE) != 0) {
-	copiedTotal = -1;
-	goto done;
+        copiedTotal = -1;
+        goto done;
     }
 
     bufPtr = statePtr->inQueueHead;
@@ -3379,7 +3244,7 @@ Tcl_GetsObj(Tcl_Channel chan, Tcl_Obj * objPtr)
     oldState = statePtr->inputEncodingState;
     oldRemoved = BUFFER_PADDING;
     if (bufPtr != NULL) {
-	oldRemoved = bufPtr->nextRemoved;
+        oldRemoved = bufPtr->nextRemoved;
     }
 
     /*
@@ -3389,7 +3254,7 @@ Tcl_GetsObj(Tcl_Channel chan, Tcl_Obj * objPtr)
      */
 
     if (encoding == NULL) {
-	encoding = Tcl_GetEncoding(NULL, "iso8859-1");
+        encoding = Tcl_GetEncoding(NULL, "iso8859-1");
     }
 
     /*
@@ -3397,15 +3262,15 @@ Tcl_GetsObj(Tcl_Channel chan, Tcl_Obj * objPtr)
      * been consumed from the channel buffers.
      */
 
-    gs.objPtr		= objPtr;
-    gs.dstPtr		= &dst;
-    gs.encoding		= encoding;
-    gs.bufPtr		= bufPtr;
-    gs.state		= oldState;
-    gs.rawRead		= 0;
-    gs.bytesWrote	= 0;
-    gs.charsWrote	= 0;
-    gs.totalChars	= 0;
+    gs.objPtr = objPtr;
+    gs.dstPtr = &dst;
+    gs.encoding = encoding;
+    gs.bufPtr = bufPtr;
+    gs.state = oldState;
+    gs.rawRead = 0;
+    gs.bytesWrote = 0;
+    gs.charsWrote = 0;
+    gs.totalChars = 0;
 
     dst = objPtr->bytes + oldLength;
     dstEnd = dst;
@@ -3415,167 +3280,165 @@ Tcl_GetsObj(Tcl_Channel chan, Tcl_Obj * objPtr)
     inEofChar = statePtr->inEofChar;
 
     while (1) {
-	if (dst >= dstEnd) {
-	    if (FilterInputBytes(chanPtr, &gs) != 0) {
-		goto restore;
-	    }
-	    dstEnd = dst + gs.bytesWrote;
-	}
+        if (dst >= dstEnd) {
+            if (FilterInputBytes(chanPtr, &gs) != 0) {
+                goto restore;
+            }
+            dstEnd = dst + gs.bytesWrote;
+        }
 
-	/*
+        /*
 	 * Remember if EOF char is seen, then look for EOL anyhow, because
 	 * the EOL might be before the EOF char.
 	 */
 
-	if (inEofChar != '\0') {
-	    for (eol = dst; eol < dstEnd; eol++) {
-		if (*eol == inEofChar) {
-		    dstEnd = eol;
-		    eof = eol;
-		    break;
-		}
-	    }
-	}
+        if (inEofChar != '\0') {
+            for (eol = dst; eol < dstEnd; eol++) {
+                if (*eol == inEofChar) {
+                    dstEnd = eol;
+                    eof = eol;
+                    break;
+                }
+            }
+        }
 
-	/*
+        /*
 	 * On EOL, leave current file position pointing after the EOL, but
 	 * don't store the EOL in the output string.
 	 */
 
-	switch (statePtr->inputTranslation) {
-	    case TCL_TRANSLATE_LF: {
-		for (eol = dst; eol < dstEnd; eol++) {
-		    if (*eol == '\n') {
-			skip = 1;
-			goto goteol;
-		    }
-		}
-		break;
-	    }
-	    case TCL_TRANSLATE_CR: {
-		for (eol = dst; eol < dstEnd; eol++) {
-		    if (*eol == '\r') {
-			skip = 1;
-			goto goteol;
-		    }
-		}
-		break;
-	    }
-	    case TCL_TRANSLATE_CRLF: {
-		for (eol = dst; eol < dstEnd; eol++) {
-		    if (*eol == '\r') {
-			eol++;
-			if (eol >= dstEnd) {
-			    int offset;
+        switch (statePtr->inputTranslation) {
+        case TCL_TRANSLATE_LF: {
+            for (eol = dst; eol < dstEnd; eol++) {
+                if (*eol == '\n') {
+                    skip = 1;
+                    goto goteol;
+                }
+            }
+            break;
+        }
+        case TCL_TRANSLATE_CR: {
+            for (eol = dst; eol < dstEnd; eol++) {
+                if (*eol == '\r') {
+                    skip = 1;
+                    goto goteol;
+                }
+            }
+            break;
+        }
+        case TCL_TRANSLATE_CRLF: {
+            for (eol = dst; eol < dstEnd; eol++) {
+                if (*eol == '\r') {
+                    eol++;
+                    if (eol >= dstEnd) {
+                        int offset;
 
-			    offset = eol - objPtr->bytes;
-			    dst = dstEnd;
-			    if (FilterInputBytes(chanPtr, &gs) != 0) {
-				goto restore;
-			    }
-			    dstEnd = dst + gs.bytesWrote;
-			    eol = objPtr->bytes + offset;
-			    if (eol >= dstEnd) {
-				skip = 0;
-				goto goteol;
-			    }
-			}
-			if (*eol == '\n') {
-			    eol--;
-			    skip = 2;
-			    goto goteol;
-			}
-		    }
-		}
-		break;
-	    }
-	    case TCL_TRANSLATE_AUTO: {
-		eol = dst;
-		skip = 1;
-		if (statePtr->flags & INPUT_SAW_CR) {
-		    statePtr->flags &= ~INPUT_SAW_CR;
-		    if (*eol == '\n') {
-			/*
+                        offset = eol - objPtr->bytes;
+                        dst = dstEnd;
+                        if (FilterInputBytes(chanPtr, &gs) != 0) {
+                            goto restore;
+                        }
+                        dstEnd = dst + gs.bytesWrote;
+                        eol = objPtr->bytes + offset;
+                        if (eol >= dstEnd) {
+                            skip = 0;
+                            goto goteol;
+                        }
+                    }
+                    if (*eol == '\n') {
+                        eol--;
+                        skip = 2;
+                        goto goteol;
+                    }
+                }
+            }
+            break;
+        }
+        case TCL_TRANSLATE_AUTO: {
+            eol = dst;
+            skip = 1;
+            if (statePtr->flags & INPUT_SAW_CR) {
+                statePtr->flags &= ~INPUT_SAW_CR;
+                if (*eol == '\n') {
+                    /*
 			 * Skip the raw bytes that make up the '\n'.
 			 */
 
-			char tmp[1 + TCL_UTF_MAX];
-			int rawRead;
+                    char tmp[1 + TCL_UTF_MAX];
+                    int rawRead;
 
-			bufPtr = gs.bufPtr;
-			Tcl_ExternalToUtf(NULL, gs.encoding,
-				bufPtr->buf + bufPtr->nextRemoved,
-				gs.rawRead, statePtr->inputEncodingFlags,
-				&gs.state, tmp, 1 + TCL_UTF_MAX, &rawRead,
-				NULL, NULL);
-			bufPtr->nextRemoved += rawRead;
-			gs.rawRead -= rawRead;
-			gs.bytesWrote--;
-			gs.charsWrote--;
-			memmove(dst, dst + 1, (size_t) (dstEnd - dst));
-			dstEnd--;
-		    }
-		}
-		for (eol = dst; eol < dstEnd; eol++) {
-		    if (*eol == '\r') {
-			eol++;
-			if (eol == dstEnd) {
-			    /*
+                    bufPtr = gs.bufPtr;
+                    Tcl_ExternalToUtf(NULL, gs.encoding, bufPtr->buf + bufPtr->nextRemoved,
+                                      gs.rawRead, statePtr->inputEncodingFlags, &gs.state, tmp,
+                                      1 + TCL_UTF_MAX, &rawRead, NULL, NULL);
+                    bufPtr->nextRemoved += rawRead;
+                    gs.rawRead -= rawRead;
+                    gs.bytesWrote--;
+                    gs.charsWrote--;
+                    memmove(dst, dst + 1, (size_t)(dstEnd - dst));
+                    dstEnd--;
+                }
+            }
+            for (eol = dst; eol < dstEnd; eol++) {
+                if (*eol == '\r') {
+                    eol++;
+                    if (eol == dstEnd) {
+                        /*
 			     * If buffer ended on \r, peek ahead to see if a
 			     * \n is available.
 			     */
 
-			    int offset;
+                        int offset;
 
-			    offset = eol - objPtr->bytes;
-			    dst = dstEnd;
-			    PeekAhead(chanPtr, &dstEnd, &gs);
-			    eol = objPtr->bytes + offset;
-			    if (eol >= dstEnd) {
-				eol--;
-				statePtr->flags |= INPUT_SAW_CR;
-				goto goteol;
-			    }
-			}
-			if (*eol == '\n') {
-			    skip++;
-			}
-			eol--;
-			goto goteol;
-		    } else if (*eol == '\n') {
-			goto goteol;
-		    }
-		}
-	    }
-	}
-	if (eof != NULL) {
-	    /*
+                        offset = eol - objPtr->bytes;
+                        dst = dstEnd;
+                        PeekAhead(chanPtr, &dstEnd, &gs);
+                        eol = objPtr->bytes + offset;
+                        if (eol >= dstEnd) {
+                            eol--;
+                            statePtr->flags |= INPUT_SAW_CR;
+                            goto goteol;
+                        }
+                    }
+                    if (*eol == '\n') {
+                        skip++;
+                    }
+                    eol--;
+                    goto goteol;
+                } else if (*eol == '\n') {
+                    goto goteol;
+                }
+            }
+        }
+        }
+        if (eof != NULL) {
+            /*
 	     * EOF character was seen.  On EOF, leave current file position
 	     * pointing at the EOF character, but don't store the EOF
 	     * character in the output string.
 	     */
 
-	    dstEnd = eof;
-	    statePtr->flags |= (CHANNEL_EOF | CHANNEL_STICKY_EOF);
-	    statePtr->inputEncodingFlags |= TCL_ENCODING_END;
-	}
-	if (statePtr->flags & CHANNEL_EOF) {
-	    skip = 0;
-	    eol = dstEnd;
-	    if (eol == objPtr->bytes + oldLength) {
-		/*
+            dstEnd = eof;
+            statePtr->flags |= (CHANNEL_EOF | CHANNEL_STICKY_EOF);
+            statePtr->inputEncodingFlags |= TCL_ENCODING_END;
+        }
+        if (statePtr->flags & CHANNEL_EOF) {
+            skip = 0;
+            eol = dstEnd;
+            if (eol == objPtr->bytes + oldLength) {
+                /*
 		 * If we didn't append any bytes before encountering EOF,
 		 * caller needs to see -1.
 		 */
 
-		Tcl_SetObjLength(objPtr, oldLength);
-		CommonGetsCleanup(chanPtr, encoding);
-		copiedTotal = -1;
-		goto done;
-	    }
-	    goto goteol;
-	}
-	dst = dstEnd;
+                Tcl_SetObjLength(objPtr, oldLength);
+                CommonGetsCleanup(chanPtr, encoding);
+                copiedTotal = -1;
+                goto done;
+            }
+            goto goteol;
+        }
+        dst = dstEnd;
     }
 
     /*
@@ -3586,14 +3449,12 @@ Tcl_GetsObj(Tcl_Channel chan, Tcl_Obj * objPtr)
      * remove the correct number of bytes from the channel buffer.
      */
 
-    goteol:
+goteol:
     bufPtr = gs.bufPtr;
     statePtr->inputEncodingState = gs.state;
-    Tcl_ExternalToUtf(NULL, gs.encoding, bufPtr->buf + bufPtr->nextRemoved,
-	    gs.rawRead, statePtr->inputEncodingFlags,
-	    &statePtr->inputEncodingState, dst,
-	    eol - dst + skip + TCL_UTF_MAX, &gs.rawRead, NULL,
-	    &gs.charsWrote);
+    Tcl_ExternalToUtf(NULL, gs.encoding, bufPtr->buf + bufPtr->nextRemoved, gs.rawRead,
+                      statePtr->inputEncodingFlags, &statePtr->inputEncodingState, dst,
+                      eol - dst + skip + TCL_UTF_MAX, &gs.rawRead, NULL, &gs.charsWrote);
     bufPtr->nextRemoved += gs.rawRead;
 
     /*
@@ -3612,12 +3473,12 @@ Tcl_GetsObj(Tcl_Channel chan, Tcl_Obj * objPtr)
      * an EOL or EOF in the data available.
      */
 
-    restore:
+restore:
     bufPtr = statePtr->inQueueHead;
     bufPtr->nextRemoved = oldRemoved;
 
     for (bufPtr = bufPtr->nextPtr; bufPtr != NULL; bufPtr = bufPtr->nextPtr) {
-	bufPtr->nextRemoved = BUFFER_PADDING;
+        bufPtr->nextRemoved = BUFFER_PADDING;
     }
     CommonGetsCleanup(chanPtr, encoding);
 
@@ -3639,7 +3500,7 @@ Tcl_GetsObj(Tcl_Channel chan, Tcl_Obj * objPtr)
     statePtr->flags |= CHANNEL_NEED_MORE_DATA;
     copiedTotal = -1;
 
-    done:
+done:
     /*
      * Update the notifier state so we don't block while there is still
      * data in the buffers.
@@ -3673,16 +3534,16 @@ Tcl_GetsObj(Tcl_Channel chan, Tcl_Obj * objPtr)
  *---------------------------------------------------------------------------
  */
 
-static int
-FilterInputBytes(Channel * chanPtr, GetsState * gsPtr)
+static int FilterInputBytes(Channel *chanPtr, GetsState *gsPtr)
 {
-    ChannelState *statePtr = chanPtr->state;	/* state info for channel */
+    ChannelState *statePtr = chanPtr->state; /* state info for channel */
     ChannelBuffer *bufPtr;
     char *raw, *rawStart, *rawEnd;
     char *dst;
     int offset, toRead, dstNeeded, spaceLeft, result, rawLen, length;
     Tcl_Obj *objPtr;
-#define ENCODING_LINESIZE   20	/* Lower bound on how many bytes to convert
+#define ENCODING_LINESIZE                                                                          \
+    20 /* Lower bound on how many bytes to convert
 				 * at a time.  Since we don't know a priori
 				 * how many bytes of storage this many source
 				 * bytes will use, we actually need at least
@@ -3698,36 +3559,36 @@ FilterInputBytes(Channel * chanPtr, GetsState * gsPtr)
 
     bufPtr = gsPtr->bufPtr;
     if (bufPtr != NULL) {
-	bufPtr->nextRemoved += gsPtr->rawRead;
-	if (bufPtr->nextRemoved >= bufPtr->nextAdded) {
-	    bufPtr = bufPtr->nextPtr;
-	}
+        bufPtr->nextRemoved += gsPtr->rawRead;
+        if (bufPtr->nextRemoved >= bufPtr->nextAdded) {
+            bufPtr = bufPtr->nextPtr;
+        }
     }
     gsPtr->totalChars += gsPtr->charsWrote;
 
     if ((bufPtr == NULL) || (bufPtr->nextAdded == BUFFER_PADDING)) {
-	/*
+        /*
 	 * All channel buffers were exhausted and the caller still hasn't
 	 * seen EOL.  Need to read more bytes from the channel device.
 	 * Side effect is to allocate another channel buffer.
 	 */
 
-	read:
+    read:
         if (statePtr->flags & CHANNEL_BLOCKED) {
             if (statePtr->flags & CHANNEL_NONBLOCKING) {
-		gsPtr->charsWrote = 0;
-		gsPtr->rawRead = 0;
-		return -1;
-	    }
+                gsPtr->charsWrote = 0;
+                gsPtr->rawRead = 0;
+                return -1;
+            }
             statePtr->flags &= ~CHANNEL_BLOCKED;
         }
-	if (GetInput(chanPtr) != 0) {
-	    gsPtr->charsWrote = 0;
-	    gsPtr->rawRead = 0;
-	    return -1;
-	}
-	bufPtr = statePtr->inQueueTail;
-	gsPtr->bufPtr = bufPtr;
+        if (GetInput(chanPtr) != 0) {
+            gsPtr->charsWrote = 0;
+            gsPtr->rawRead = 0;
+            return -1;
+        }
+        bufPtr = statePtr->inQueueTail;
+        gsPtr->bufPtr = bufPtr;
     }
 
     /*
@@ -3745,26 +3606,25 @@ FilterInputBytes(Channel * chanPtr, GetsState * gsPtr)
     offset = dst - objPtr->bytes;
     toRead = ENCODING_LINESIZE;
     if (toRead > rawLen) {
-	toRead = rawLen;
+        toRead = rawLen;
     }
     dstNeeded = toRead * TCL_UTF_MAX + 1;
     spaceLeft = objPtr->length - offset - TCL_UTF_MAX - 1;
     if (dstNeeded > spaceLeft) {
-	length = offset * 2;
-	if (offset < dstNeeded) {
-	    length = offset + dstNeeded;
-	}
-	length += TCL_UTF_MAX + 1;
-	Tcl_SetObjLength(objPtr, length);
-	spaceLeft = length - offset;
-	dst = objPtr->bytes + offset;
-	*gsPtr->dstPtr = dst;
+        length = offset * 2;
+        if (offset < dstNeeded) {
+            length = offset + dstNeeded;
+        }
+        length += TCL_UTF_MAX + 1;
+        Tcl_SetObjLength(objPtr, length);
+        spaceLeft = length - offset;
+        dst = objPtr->bytes + offset;
+        *gsPtr->dstPtr = dst;
     }
     gsPtr->state = statePtr->inputEncodingState;
-    result = Tcl_ExternalToUtf(NULL, gsPtr->encoding, raw, rawLen,
-	    statePtr->inputEncodingFlags, &statePtr->inputEncodingState,
-	    dst, spaceLeft, &gsPtr->rawRead, &gsPtr->bytesWrote,
-	    &gsPtr->charsWrote);
+    result = Tcl_ExternalToUtf(NULL, gsPtr->encoding, raw, rawLen, statePtr->inputEncodingFlags,
+                               &statePtr->inputEncodingState, dst, spaceLeft, &gsPtr->rawRead,
+                               &gsPtr->bytesWrote, &gsPtr->charsWrote);
 
     /*
      * Make sure that if we go through 'gets', that we reset the
@@ -3773,50 +3633,50 @@ FilterInputBytes(Channel * chanPtr, GetsState * gsPtr)
     statePtr->inputEncodingFlags &= ~TCL_ENCODING_START;
 
     if (result == TCL_CONVERT_MULTIBYTE) {
-	/*
+        /*
 	 * The last few bytes in this channel buffer were the start of a
 	 * multibyte sequence.  If this buffer was full, then move them to
 	 * the next buffer so the bytes will be contiguous.
 	 */
 
-	ChannelBuffer *nextPtr;
-	int extra;
+        ChannelBuffer *nextPtr;
+        int extra;
 
-	nextPtr = bufPtr->nextPtr;
-	if (bufPtr->nextAdded < bufPtr->bufLength) {
-	    if (gsPtr->rawRead > 0) {
-		/*
+        nextPtr = bufPtr->nextPtr;
+        if (bufPtr->nextAdded < bufPtr->bufLength) {
+            if (gsPtr->rawRead > 0) {
+                /*
 		 * Some raw bytes were converted to UTF-8.  Fall through,
 		 * returning those UTF-8 characters because a EOL might be
 		 * present in them.
 		 */
-	    } else if (statePtr->flags & CHANNEL_EOF) {
-		/*
+            } else if (statePtr->flags & CHANNEL_EOF) {
+                /*
 		 * There was a partial character followed by EOF on the
 		 * device.  Fall through, returning that nothing was found.
 		 */
 
-		bufPtr->nextRemoved = bufPtr->nextAdded;
-	    } else {
-		/*
+                bufPtr->nextRemoved = bufPtr->nextAdded;
+            } else {
+                /*
 		 * There are no more cached raw bytes left.  See if we can
 		 * get some more.
 		 */
 
-		goto read;
-	    }
-	} else {
-	    if (nextPtr == NULL) {
-		nextPtr = AllocChannelBuffer(statePtr->bufSize);
-		bufPtr->nextPtr = nextPtr;
-		statePtr->inQueueTail = nextPtr;
-	    }
-	    extra = rawLen - gsPtr->rawRead;
-	    memcpy((VOID *) (nextPtr->buf + BUFFER_PADDING - extra),
-		    (VOID *) (raw + gsPtr->rawRead), (size_t) extra);
-	    nextPtr->nextRemoved -= extra;
-	    bufPtr->nextAdded -= extra;
-	}
+                goto read;
+            }
+        } else {
+            if (nextPtr == NULL) {
+                nextPtr = AllocChannelBuffer(statePtr->bufSize);
+                bufPtr->nextPtr = nextPtr;
+                statePtr->inQueueTail = nextPtr;
+            }
+            extra = rawLen - gsPtr->rawRead;
+            memcpy((VOID *)(nextPtr->buf + BUFFER_PADDING - extra), (VOID *)(raw + gsPtr->rawRead),
+                   (size_t)extra);
+            nextPtr->nextRemoved -= extra;
+            bufPtr->nextAdded -= extra;
+        }
     }
 
     gsPtr->bufPtr = bufPtr;
@@ -3845,10 +3705,9 @@ FilterInputBytes(Channel * chanPtr, GetsState * gsPtr)
  *---------------------------------------------------------------------------
  */
 
-static void
-PeekAhead(Channel * chanPtr, char ** dstEndPtr, GetsState * gsPtr)
+static void PeekAhead(Channel *chanPtr, char **dstEndPtr, GetsState *gsPtr)
 {
-    ChannelState *statePtr = chanPtr->state;	/* state info for channel */
+    ChannelState *statePtr = chanPtr->state; /* state info for channel */
     ChannelBuffer *bufPtr;
     Tcl_DriverBlockModeProc *blockModeProc;
     int bytesLeft;
@@ -3865,37 +3724,37 @@ PeekAhead(Channel * chanPtr, char ** dstEndPtr, GetsState * gsPtr)
 
     blockModeProc = NULL;
     if (bufPtr->nextPtr == NULL) {
-	bytesLeft = bufPtr->nextAdded - (bufPtr->nextRemoved + gsPtr->rawRead);
-	if (bytesLeft == 0) {
-	    if (bufPtr->nextAdded < bufPtr->bufLength) {
-		/*
+        bytesLeft = bufPtr->nextAdded - (bufPtr->nextRemoved + gsPtr->rawRead);
+        if (bytesLeft == 0) {
+            if (bufPtr->nextAdded < bufPtr->bufLength) {
+                /*
 		 * Don't peek ahead if last read was short read.
 		 */
 
-		goto cleanup;
-	    }
-	    if ((statePtr->flags & CHANNEL_NONBLOCKING) == 0) {
-		blockModeProc = Tcl_ChannelBlockModeProc(chanPtr->typePtr);
-		if (blockModeProc == NULL) {
-		    /*
+                goto cleanup;
+            }
+            if ((statePtr->flags & CHANNEL_NONBLOCKING) == 0) {
+                blockModeProc = Tcl_ChannelBlockModeProc(chanPtr->typePtr);
+                if (blockModeProc == NULL) {
+                    /*
 		     * Don't peek ahead if cannot set non-blocking mode.
 		     */
 
-		    goto cleanup;
-		}
-		StackSetBlockMode(chanPtr, TCL_MODE_NONBLOCKING);
-	    }
-	}
+                    goto cleanup;
+                }
+                StackSetBlockMode(chanPtr, TCL_MODE_NONBLOCKING);
+            }
+        }
     }
     if (FilterInputBytes(chanPtr, gsPtr) == 0) {
-	*dstEndPtr = *gsPtr->dstPtr + gsPtr->bytesWrote;
+        *dstEndPtr = *gsPtr->dstPtr + gsPtr->bytesWrote;
     }
     if (blockModeProc != NULL) {
-	StackSetBlockMode(chanPtr, TCL_MODE_BLOCKING);
+        StackSetBlockMode(chanPtr, TCL_MODE_BLOCKING);
     }
     return;
 
-    cleanup:
+cleanup:
     bufPtr->nextRemoved += gsPtr->rawRead;
     gsPtr->rawRead = 0;
     gsPtr->totalChars += gsPtr->charsWrote;
@@ -3920,25 +3779,24 @@ PeekAhead(Channel * chanPtr, char ** dstEndPtr, GetsState * gsPtr)
  *---------------------------------------------------------------------------
  */
 
-static void
-CommonGetsCleanup(Channel * chanPtr, Tcl_Encoding encoding)
+static void CommonGetsCleanup(Channel *chanPtr, Tcl_Encoding encoding)
 {
-    ChannelState *statePtr = chanPtr->state;	/* state info for channel */
+    ChannelState *statePtr = chanPtr->state; /* state info for channel */
     ChannelBuffer *bufPtr, *nextPtr;
 
     bufPtr = statePtr->inQueueHead;
-    for ( ; bufPtr != NULL; bufPtr = nextPtr) {
-	nextPtr = bufPtr->nextPtr;
-	if (bufPtr->nextRemoved < bufPtr->nextAdded) {
-	    break;
-	}
-	RecycleBuffer(statePtr, bufPtr, 0);
+    for (; bufPtr != NULL; bufPtr = nextPtr) {
+        nextPtr = bufPtr->nextPtr;
+        if (bufPtr->nextRemoved < bufPtr->nextAdded) {
+            break;
+        }
+        RecycleBuffer(statePtr, bufPtr, 0);
     }
     statePtr->inQueueHead = bufPtr;
     if (bufPtr == NULL) {
-	statePtr->inQueueTail = NULL;
+        statePtr->inQueueTail = NULL;
     } else {
-	/*
+        /*
 	 * If any multi-byte characters were split across channel buffer
 	 * boundaries, the split-up bytes were moved to the next channel
 	 * buffer by FilterInputBytes().  Move the bytes back to their
@@ -3947,23 +3805,22 @@ CommonGetsCleanup(Channel * chanPtr, Tcl_Encoding encoding)
 	 * bytes really made up multi-byte characters after all.
 	 */
 
-	nextPtr = bufPtr->nextPtr;
-	for ( ; nextPtr != NULL; nextPtr = bufPtr->nextPtr) {
-	    int extra;
+        nextPtr = bufPtr->nextPtr;
+        for (; nextPtr != NULL; nextPtr = bufPtr->nextPtr) {
+            int extra;
 
-	    extra = bufPtr->bufLength - bufPtr->nextAdded;
-	    if (extra > 0) {
-		memcpy((VOID *) (bufPtr->buf + bufPtr->nextAdded),
-			(VOID *) (nextPtr->buf + BUFFER_PADDING - extra),
-			(size_t) extra);
-		bufPtr->nextAdded += extra;
-		nextPtr->nextRemoved = BUFFER_PADDING;
-	    }
-	    bufPtr = nextPtr;
-	}
+            extra = bufPtr->bufLength - bufPtr->nextAdded;
+            if (extra > 0) {
+                memcpy((VOID *)(bufPtr->buf + bufPtr->nextAdded),
+                       (VOID *)(nextPtr->buf + BUFFER_PADDING - extra), (size_t)extra);
+                bufPtr->nextAdded += extra;
+                nextPtr->nextRemoved = BUFFER_PADDING;
+            }
+            bufPtr = nextPtr;
+        }
     }
     if (statePtr->encoding == NULL) {
-	Tcl_FreeEncoding(encoding);
+        Tcl_FreeEncoding(encoding);
     }
 }
 
@@ -3989,11 +3846,10 @@ CommonGetsCleanup(Channel * chanPtr, Tcl_Encoding encoding)
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_Read(Tcl_Channel chan, char * dst, int bytesToRead)
+int Tcl_Read(Tcl_Channel chan, char *dst, int bytesToRead)
 {
-    Channel *chanPtr = (Channel *) chan;
-    ChannelState *statePtr = chanPtr->state;	/* state info for channel */
+    Channel *chanPtr = (Channel *)chan;
+    ChannelState *statePtr = chanPtr->state; /* state info for channel */
 
     /*
      * This operation should occur at the top of a channel stack.
@@ -4002,7 +3858,7 @@ Tcl_Read(Tcl_Channel chan, char * dst, int bytesToRead)
     chanPtr = statePtr->topChanPtr;
 
     if (CheckChannelErrors(statePtr, TCL_READABLE) != 0) {
-	return -1;
+        return -1;
     }
 
     return DoRead(chanPtr, dst, bytesToRead);
@@ -4030,11 +3886,10 @@ Tcl_Read(Tcl_Channel chan, char * dst, int bytesToRead)
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_ReadRaw(Tcl_Channel chan, char * bufPtr, int bytesToRead)
+int Tcl_ReadRaw(Tcl_Channel chan, char *bufPtr, int bytesToRead)
 {
-    Channel *chanPtr = (Channel *) chan;
-    ChannelState *statePtr = chanPtr->state;	/* state info for channel */
+    Channel *chanPtr = (Channel *)chan;
+    ChannelState *statePtr = chanPtr->state; /* state info for channel */
     int nread, result;
     int copied, copiedNow;
 
@@ -4051,7 +3906,7 @@ Tcl_ReadRaw(Tcl_Channel chan, char * bufPtr, int bytesToRead)
      */
 
     if (CheckChannelErrors(statePtr, TCL_READABLE | CHANNEL_RAW_MODE) != 0) {
-	return -1;
+        return -1;
     }
 
     /*
@@ -4061,25 +3916,23 @@ Tcl_ReadRaw(Tcl_Channel chan, char * bufPtr, int bytesToRead)
      */
 
     for (copied = 0; copied < bytesToRead; copied += copiedNow) {
-        copiedNow = CopyBuffer(chanPtr, bufPtr + copied,
-                bytesToRead - copied);
+        copiedNow = CopyBuffer(chanPtr, bufPtr + copied, bytesToRead - copied);
         if (copiedNow == 0) {
             if (statePtr->flags & CHANNEL_EOF) {
-		goto done;
+                goto done;
             }
             if (statePtr->flags & CHANNEL_BLOCKED) {
                 if (statePtr->flags & CHANNEL_NONBLOCKING) {
-		    goto done;
+                    goto done;
                 }
                 statePtr->flags &= (~(CHANNEL_BLOCKED));
             }
 
-	    if ((statePtr->flags & CHANNEL_TIMER_FEV) &&
-		(statePtr->flags & CHANNEL_NONBLOCKING)) {
-	        nread  = -1;
-	        result = EWOULDBLOCK;
-	    } else {
-	      /*
+            if ((statePtr->flags & CHANNEL_TIMER_FEV) && (statePtr->flags & CHANNEL_NONBLOCKING)) {
+                nread = -1;
+                result = EWOULDBLOCK;
+            } else {
+                /*
 	       * Now go to the driver to get as much as is possible to
 	       * fill the remaining request. Do all the error handling
 	       * by ourselves.  The code was stolen from 'GetInput' and
@@ -4088,11 +3941,11 @@ Tcl_ReadRaw(Tcl_Channel chan, char * bufPtr, int bytesToRead)
 	       * The case of 'bytesToRead == 0' at this point cannot happen.
 	       */
 
-	      nread = (chanPtr->typePtr->inputProc)(chanPtr->instanceData,
-			  bufPtr + copied, bytesToRead - copied, &result);
-	    }
-	    if (nread > 0) {
-	        /*
+                nread = (chanPtr->typePtr->inputProc)(chanPtr->instanceData, bufPtr + copied,
+                                                      bytesToRead - copied, &result);
+            }
+            if (nread > 0) {
+                /*
 		 * If we get a short read, signal up that we may be
 		 * BLOCKED. We should avoid calling the driver because
 		 * on some platforms we will block in the low level
@@ -4100,31 +3953,31 @@ Tcl_ReadRaw(Tcl_Channel chan, char * bufPtr, int bytesToRead)
 		 * nonblocking mode.
 		 */
 
-	        if (nread < (bytesToRead - copied)) {
-		    statePtr->flags |= CHANNEL_BLOCKED;
-		}
-	    } else if (nread == 0) {
-	        statePtr->flags |= CHANNEL_EOF;
-		statePtr->inputEncodingFlags |= TCL_ENCODING_END;
-	    } else if (nread < 0) {
-	        if ((result == EWOULDBLOCK) || (result == EAGAIN)) {
-		    if (copied > 0) {
-		      /*
+                if (nread < (bytesToRead - copied)) {
+                    statePtr->flags |= CHANNEL_BLOCKED;
+                }
+            } else if (nread == 0) {
+                statePtr->flags |= CHANNEL_EOF;
+                statePtr->inputEncodingFlags |= TCL_ENCODING_END;
+            } else if (nread < 0) {
+                if ((result == EWOULDBLOCK) || (result == EAGAIN)) {
+                    if (copied > 0) {
+                        /*
 		       * Information that was copied earlier has precedence
 		       * over EAGAIN/WOULDBLOCK handling.
 		       */
-		      return copied;
-		    }
+                        return copied;
+                    }
 
-		    statePtr->flags |= CHANNEL_BLOCKED;
-		    result = EAGAIN;
-		}
+                    statePtr->flags |= CHANNEL_BLOCKED;
+                    result = EAGAIN;
+                }
 
-		Tcl_SetErrno(result);
-		return -1;
-	    }
+                Tcl_SetErrno(result);
+                return -1;
+            }
 
-	    return copied + nread;
+            return copied + nread;
         }
     }
 
@@ -4154,21 +4007,20 @@ done:
  *---------------------------------------------------------------------------
  */
 
-int
-Tcl_ReadChars(chan, objPtr, toRead, appendFlag)
-    Tcl_Channel chan;		/* The channel to read. */
-    Tcl_Obj *objPtr;		/* Input data is stored in this object. */
-    int toRead;			/* Maximum number of characters to store,
+int Tcl_ReadChars(chan, objPtr, toRead, appendFlag)
+Tcl_Channel chan; /* The channel to read. */
+Tcl_Obj *objPtr;  /* Input data is stored in this object. */
+int toRead;       /* Maximum number of characters to store,
 				 * or -1 to read all available data (up to EOF
 				 * or when channel blocks). */
-    int appendFlag;		/* If non-zero, data read from the channel
+int appendFlag;   /* If non-zero, data read from the channel
 				 * will be appended to the object.  Otherwise,
 				 * the data will replace the existing contents
 				 * of the object. */
 
 {
-    Channel*      chanPtr  = (Channel *) chan;
-    ChannelState* statePtr = chanPtr->state;	/* state info for channel */
+    Channel *chanPtr = (Channel *)chan;
+    ChannelState *statePtr = chanPtr->state; /* state info for channel */
 
     /*
      * This operation should occur at the top of a channel stack.
@@ -4182,10 +4034,10 @@ Tcl_ReadChars(chan, objPtr, toRead, appendFlag)
 	 * data in the buffers.
 	 */
         UpdateInterest(chanPtr);
-	return -1;
+        return -1;
     }
 
-    return DoReadChars (chanPtr, objPtr, toRead, appendFlag);
+    return DoReadChars(chanPtr, objPtr, toRead, appendFlag);
 }
 /*
  *---------------------------------------------------------------------------
@@ -4209,111 +4061,109 @@ Tcl_ReadChars(chan, objPtr, toRead, appendFlag)
  *---------------------------------------------------------------------------
  */
 
-static int
-DoReadChars(chanPtr, objPtr, toRead, appendFlag)
-    Channel* chanPtr;		/* The channel to read. */
-    Tcl_Obj *objPtr;		/* Input data is stored in this object. */
-    int toRead;			/* Maximum number of characters to store,
+static int DoReadChars(chanPtr, objPtr, toRead, appendFlag)
+Channel *chanPtr; /* The channel to read. */
+Tcl_Obj *objPtr;  /* Input data is stored in this object. */
+int toRead;       /* Maximum number of characters to store,
 				 * or -1 to read all available data (up to EOF
 				 * or when channel blocks). */
-    int appendFlag;		/* If non-zero, data read from the channel
+int appendFlag;   /* If non-zero, data read from the channel
 				 * will be appended to the object.  Otherwise,
 				 * the data will replace the existing contents
 				 * of the object. */
 
 {
-    ChannelState *statePtr = chanPtr->state;	/* state info for channel */
+    ChannelState *statePtr = chanPtr->state; /* state info for channel */
     ChannelBuffer *bufPtr;
     int offset, factor, copied, copiedNow, result;
     Tcl_Encoding encoding;
-#define UTF_EXPANSION_FACTOR	1024
+#define UTF_EXPANSION_FACTOR 1024
 
     /*
      * This operation should occur at the top of a channel stack.
      */
 
-    chanPtr  = statePtr->topChanPtr;
+    chanPtr = statePtr->topChanPtr;
     encoding = statePtr->encoding;
-    factor   = UTF_EXPANSION_FACTOR;
+    factor = UTF_EXPANSION_FACTOR;
 
     if (appendFlag == 0) {
-	if (encoding == NULL) {
-	    Tcl_SetByteArrayLength(objPtr, 0);
-	} else {
-	    Tcl_SetObjLength(objPtr, 0);
-	    /*
+        if (encoding == NULL) {
+            Tcl_SetByteArrayLength(objPtr, 0);
+        } else {
+            Tcl_SetObjLength(objPtr, 0);
+            /*
 	     * We're going to access objPtr->bytes directly, so
 	     * we must ensure that this is actually a string
 	     * object (otherwise it might have been pure Unicode).
 	     */
-	    Tcl_GetString(objPtr);
-	}
-	offset = 0;
+            Tcl_GetString(objPtr);
+        }
+        offset = 0;
     } else {
-	if (encoding == NULL) {
-	    Tcl_GetByteArrayFromObj(objPtr, &offset);
-	} else {
-	    Tcl_GetStringFromObj(objPtr, &offset);
-	}
+        if (encoding == NULL) {
+            Tcl_GetByteArrayFromObj(objPtr, &offset);
+        } else {
+            Tcl_GetStringFromObj(objPtr, &offset);
+        }
     }
 
-    for (copied = 0; (unsigned) toRead > 0; ) {
-	copiedNow = -1;
-	if (statePtr->inQueueHead != NULL) {
-	    if (encoding == NULL) {
-		copiedNow = ReadBytes(statePtr, objPtr, toRead, &offset);
-	    } else {
-		copiedNow = ReadChars(statePtr, objPtr, toRead, &offset,
-			&factor);
-	    }
+    for (copied = 0; (unsigned)toRead > 0;) {
+        copiedNow = -1;
+        if (statePtr->inQueueHead != NULL) {
+            if (encoding == NULL) {
+                copiedNow = ReadBytes(statePtr, objPtr, toRead, &offset);
+            } else {
+                copiedNow = ReadChars(statePtr, objPtr, toRead, &offset, &factor);
+            }
 
-	    /*
+            /*
 	     * If the current buffer is empty recycle it.
 	     */
 
-	    bufPtr = statePtr->inQueueHead;
-	    if (bufPtr->nextRemoved == bufPtr->nextAdded) {
-		ChannelBuffer *nextPtr;
+            bufPtr = statePtr->inQueueHead;
+            if (bufPtr->nextRemoved == bufPtr->nextAdded) {
+                ChannelBuffer *nextPtr;
 
-		nextPtr = bufPtr->nextPtr;
-		RecycleBuffer(statePtr, bufPtr, 0);
-		statePtr->inQueueHead = nextPtr;
-		if (nextPtr == NULL) {
-		    statePtr->inQueueTail = NULL;
-		}
-	    }
-	}
-	if (copiedNow < 0) {
-	    if (statePtr->flags & CHANNEL_EOF) {
-		break;
-	    }
-	    if (statePtr->flags & CHANNEL_BLOCKED) {
-		if (statePtr->flags & CHANNEL_NONBLOCKING) {
-		    break;
-		}
-		statePtr->flags &= ~CHANNEL_BLOCKED;
-	    }
-	    result = GetInput(chanPtr);
-	    if (result != 0) {
-		if (result == EAGAIN) {
-		    break;
-		}
-		copied = -1;
-		goto done;
-	    }
-	} else {
-	    copied += copiedNow;
-	    toRead -= copiedNow;
-	}
+                nextPtr = bufPtr->nextPtr;
+                RecycleBuffer(statePtr, bufPtr, 0);
+                statePtr->inQueueHead = nextPtr;
+                if (nextPtr == NULL) {
+                    statePtr->inQueueTail = NULL;
+                }
+            }
+        }
+        if (copiedNow < 0) {
+            if (statePtr->flags & CHANNEL_EOF) {
+                break;
+            }
+            if (statePtr->flags & CHANNEL_BLOCKED) {
+                if (statePtr->flags & CHANNEL_NONBLOCKING) {
+                    break;
+                }
+                statePtr->flags &= ~CHANNEL_BLOCKED;
+            }
+            result = GetInput(chanPtr);
+            if (result != 0) {
+                if (result == EAGAIN) {
+                    break;
+                }
+                copied = -1;
+                goto done;
+            }
+        } else {
+            copied += copiedNow;
+            toRead -= copiedNow;
+        }
     }
     statePtr->flags &= ~CHANNEL_BLOCKED;
     if (encoding == NULL) {
-	Tcl_SetByteArrayLength(objPtr, offset);
+        Tcl_SetByteArrayLength(objPtr, offset);
     } else {
-	Tcl_SetObjLength(objPtr, offset);
+        Tcl_SetObjLength(objPtr, offset);
     }
 
-    done:
+done:
     /*
      * Update the notifier state so we don't block while there is still
      * data in the buffers.
@@ -4348,8 +4198,7 @@ DoReadChars(chanPtr, objPtr, toRead, appendFlag)
  *---------------------------------------------------------------------------
  */
 
-static int
-ReadBytes(ChannelState * statePtr, Tcl_Obj * objPtr, int bytesToRead, int * offsetPtr)
+static int ReadBytes(ChannelState *statePtr, Tcl_Obj *objPtr, int bytesToRead, int *offsetPtr)
 {
     int toRead, srcLen, offset, length, srcRead, dstWrote;
     ChannelBuffer *bufPtr;
@@ -4362,45 +4211,45 @@ ReadBytes(ChannelState * statePtr, Tcl_Obj * objPtr, int bytesToRead, int * offs
     srcLen = bufPtr->nextAdded - bufPtr->nextRemoved;
 
     toRead = bytesToRead;
-    if ((unsigned) toRead > (unsigned) srcLen) {
-	toRead = srcLen;
+    if ((unsigned)toRead > (unsigned)srcLen) {
+        toRead = srcLen;
     }
 
-    dst = (char *) Tcl_GetByteArrayFromObj(objPtr, &length);
+    dst = (char *)Tcl_GetByteArrayFromObj(objPtr, &length);
     if (toRead > length - offset - 1) {
-	/*
+        /*
 	 * Double the existing size of the object or make enough room to
 	 * hold all the characters we may get from the source buffer,
 	 * whichever is larger.
 	 */
 
-	length = offset * 2;
-	if (offset < toRead) {
-	    length = offset + toRead + 1;
-	}
-	dst = (char *) Tcl_SetByteArrayLength(objPtr, length);
+        length = offset * 2;
+        if (offset < toRead) {
+            length = offset + toRead + 1;
+        }
+        dst = (char *)Tcl_SetByteArrayLength(objPtr, length);
     }
     dst += offset;
 
     if (statePtr->flags & INPUT_NEED_NL) {
-	statePtr->flags &= ~INPUT_NEED_NL;
-	if ((srcLen == 0) || (*src != '\n')) {
-	    *dst = '\r';
-	    *offsetPtr += 1;
-	    return 1;
-	}
-	*dst++ = '\n';
-	src++;
-	srcLen--;
-	toRead--;
+        statePtr->flags &= ~INPUT_NEED_NL;
+        if ((srcLen == 0) || (*src != '\n')) {
+            *dst = '\r';
+            *offsetPtr += 1;
+            return 1;
+        }
+        *dst++ = '\n';
+        src++;
+        srcLen--;
+        toRead--;
     }
 
     srcRead = srcLen;
     dstWrote = toRead;
     if (TranslateInputEOL(statePtr, dst, src, &dstWrote, &srcRead) != 0) {
-	if (dstWrote == 0) {
-	    return -1;
-	}
+        if (dstWrote == 0) {
+            return -1;
+        }
     }
     bufPtr->nextRemoved += srcRead;
     *offsetPtr += dstWrote;
@@ -4434,8 +4283,8 @@ ReadBytes(ChannelState * statePtr, Tcl_Obj * objPtr, int bytesToRead, int * offs
  *---------------------------------------------------------------------------
  */
 
-static int
-ReadChars(ChannelState * statePtr, Tcl_Obj * objPtr, int charsToRead, int * offsetPtr, int * factorPtr)
+static int ReadChars(ChannelState *statePtr, Tcl_Obj *objPtr, int charsToRead, int *offsetPtr,
+                     int *factorPtr)
 {
     int toRead, factor, offset, spaceLeft, length, srcLen, dstNeeded;
     int srcRead, dstWrote, numChars, dstRead;
@@ -4452,7 +4301,7 @@ ReadChars(ChannelState * statePtr, Tcl_Obj * objPtr, int charsToRead, int * offs
 
     toRead = charsToRead;
     if ((unsigned)toRead > (unsigned)srcLen) {
-	toRead = srcLen;
+        toRead = srcLen;
     }
 
     /*
@@ -4466,75 +4315,75 @@ ReadChars(ChannelState * statePtr, Tcl_Obj * objPtr, int charsToRead, int * offs
     spaceLeft = objPtr->length - offset - TCL_UTF_MAX - 1;
 
     if (dstNeeded > spaceLeft) {
-	/*
+        /*
 	 * Double the existing size of the object or make enough room to
 	 * hold all the characters we want from the source buffer,
 	 * whichever is larger.
 	 */
 
-	length = offset * 2;
-	if (offset < dstNeeded) {
-	    length = offset + dstNeeded;
-	}
-	spaceLeft = length - offset;
-	length += TCL_UTF_MAX + 1;
-	Tcl_SetObjLength(objPtr, length);
+        length = offset * 2;
+        if (offset < dstNeeded) {
+            length = offset + dstNeeded;
+        }
+        spaceLeft = length - offset;
+        length += TCL_UTF_MAX + 1;
+        Tcl_SetObjLength(objPtr, length);
     }
     if (toRead == srcLen) {
-	/*
+        /*
 	 * Want to convert the whole buffer in one pass.  If we have
 	 * enough space, convert it using all available space in object
 	 * rather than using the factor.
 	 */
 
-	dstNeeded = spaceLeft;
+        dstNeeded = spaceLeft;
     }
     dst = objPtr->bytes + offset;
 
     oldState = statePtr->inputEncodingState;
     if (statePtr->flags & INPUT_NEED_NL) {
-	/*
+        /*
 	 * We want a '\n' because the last character we saw was '\r'.
 	 */
 
-	statePtr->flags &= ~INPUT_NEED_NL;
-	Tcl_ExternalToUtf(NULL, statePtr->encoding, src, srcLen,
-		statePtr->inputEncodingFlags, &statePtr->inputEncodingState,
-		dst, TCL_UTF_MAX + 1, &srcRead, &dstWrote, &numChars);
-	if ((dstWrote > 0) && (*dst == '\n')) {
-	    /*
+        statePtr->flags &= ~INPUT_NEED_NL;
+        Tcl_ExternalToUtf(NULL, statePtr->encoding, src, srcLen, statePtr->inputEncodingFlags,
+                          &statePtr->inputEncodingState, dst, TCL_UTF_MAX + 1, &srcRead, &dstWrote,
+                          &numChars);
+        if ((dstWrote > 0) && (*dst == '\n')) {
+            /*
 	     * The next char was a '\n'.  Consume it and produce a '\n'.
 	     */
 
-	    bufPtr->nextRemoved += srcRead;
-	} else {
-	    /*
+            bufPtr->nextRemoved += srcRead;
+        } else {
+            /*
 	     * The next char was not a '\n'.  Produce a '\r'.
 	     */
 
-	    *dst = '\r';
-	}
-	statePtr->inputEncodingFlags &= ~TCL_ENCODING_START;
-	*offsetPtr += 1;
+            *dst = '\r';
+        }
+        statePtr->inputEncodingFlags &= ~TCL_ENCODING_START;
+        *offsetPtr += 1;
         return 1;
     }
 
-    Tcl_ExternalToUtf(NULL, statePtr->encoding, src, srcLen,
-	    statePtr->inputEncodingFlags, &statePtr->inputEncodingState, dst,
-	    dstNeeded + TCL_UTF_MAX, &srcRead, &dstWrote, &numChars);
+    Tcl_ExternalToUtf(NULL, statePtr->encoding, src, srcLen, statePtr->inputEncodingFlags,
+                      &statePtr->inputEncodingState, dst, dstNeeded + TCL_UTF_MAX, &srcRead,
+                      &dstWrote, &numChars);
     if (srcRead == 0) {
-	/*
+        /*
 	 * Not enough bytes in src buffer to make a complete char.  Copy
 	 * the bytes to the next buffer to make a new contiguous string,
 	 * then tell the caller to fill the buffer with more bytes.
 	 */
 
-	ChannelBuffer *nextPtr;
+        ChannelBuffer *nextPtr;
 
-	nextPtr = bufPtr->nextPtr;
-	if (nextPtr == NULL) {
-	    if (srcLen > 0) {
-	        /*
+        nextPtr = bufPtr->nextPtr;
+        if (nextPtr == NULL) {
+            if (srcLen > 0) {
+                /*
 		 * There isn't enough data in the buffers to complete the next
 		 * character, so we need to wait for more data before the next
 		 * file event can be delivered.
@@ -4548,35 +4397,34 @@ ReadChars(ChannelState * statePtr, Tcl_Obj * objPtr, int charsToRead, int * offs
 		 * was complete.
 		 */
 
-	        statePtr->flags |= CHANNEL_NEED_MORE_DATA;
-	    }
-	    return -1;
-	}
-	nextPtr->nextRemoved -= srcLen;
-	memcpy((VOID *) (nextPtr->buf + nextPtr->nextRemoved), (VOID *) src,
-		(size_t) srcLen);
-	RecycleBuffer(statePtr, bufPtr, 0);
-	statePtr->inQueueHead = nextPtr;
-	return ReadChars(statePtr, objPtr, charsToRead, offsetPtr, factorPtr);
+                statePtr->flags |= CHANNEL_NEED_MORE_DATA;
+            }
+            return -1;
+        }
+        nextPtr->nextRemoved -= srcLen;
+        memcpy((VOID *)(nextPtr->buf + nextPtr->nextRemoved), (VOID *)src, (size_t)srcLen);
+        RecycleBuffer(statePtr, bufPtr, 0);
+        statePtr->inQueueHead = nextPtr;
+        return ReadChars(statePtr, objPtr, charsToRead, offsetPtr, factorPtr);
     }
 
     dstRead = dstWrote;
     if (TranslateInputEOL(statePtr, dst, dst, &dstWrote, &dstRead) != 0) {
-	/*
+        /*
 	 * Hit EOF char.  How many bytes of src correspond to where the
 	 * EOF was located in dst? Run the conversion again with an
 	 * output buffer just big enough to hold the data so we can
 	 * get the correct value for srcRead.
 	 */
 
-	if (dstWrote == 0) {
-	    return -1;
-	}
-	statePtr->inputEncodingState = oldState;
-	Tcl_ExternalToUtf(NULL, statePtr->encoding, src, srcLen,
-		statePtr->inputEncodingFlags, &statePtr->inputEncodingState,
-		dst, dstRead + TCL_UTF_MAX, &srcRead, &dstWrote, &numChars);
-	TranslateInputEOL(statePtr, dst, dst, &dstWrote, &dstRead);
+        if (dstWrote == 0) {
+            return -1;
+        }
+        statePtr->inputEncodingState = oldState;
+        Tcl_ExternalToUtf(NULL, statePtr->encoding, src, srcLen, statePtr->inputEncodingFlags,
+                          &statePtr->inputEncodingState, dst, dstRead + TCL_UTF_MAX, &srcRead,
+                          &dstWrote, &numChars);
+        TranslateInputEOL(statePtr, dst, dst, &dstWrote, &dstRead);
     }
 
     /*
@@ -4587,27 +4435,27 @@ ReadChars(ChannelState * statePtr, Tcl_Obj * objPtr, int charsToRead, int * offs
 
     numChars -= (dstRead - dstWrote);
 
-    if ((unsigned) numChars > (unsigned) toRead) {
-	/*
+    if ((unsigned)numChars > (unsigned)toRead) {
+        /*
 	 * Got too many chars.
 	 */
 
-	CONST char *eof;
+        CONST char *eof;
 
-	eof = Tcl_UtfAtIndex(dst, toRead);
-	statePtr->inputEncodingState = oldState;
-	Tcl_ExternalToUtf(NULL, statePtr->encoding, src, srcLen,
-		statePtr->inputEncodingFlags, &statePtr->inputEncodingState,
-		dst, eof - dst + TCL_UTF_MAX, &srcRead, &dstWrote, &numChars);
-	dstRead = dstWrote;
-	TranslateInputEOL(statePtr, dst, dst, &dstWrote, &dstRead);
-	numChars -= (dstRead - dstWrote);
+        eof = Tcl_UtfAtIndex(dst, toRead);
+        statePtr->inputEncodingState = oldState;
+        Tcl_ExternalToUtf(NULL, statePtr->encoding, src, srcLen, statePtr->inputEncodingFlags,
+                          &statePtr->inputEncodingState, dst, eof - dst + TCL_UTF_MAX, &srcRead,
+                          &dstWrote, &numChars);
+        dstRead = dstWrote;
+        TranslateInputEOL(statePtr, dst, dst, &dstWrote, &dstRead);
+        numChars -= (dstRead - dstWrote);
     }
     statePtr->inputEncodingFlags &= ~TCL_ENCODING_START;
 
     bufPtr->nextRemoved += srcRead;
     if (dstWrote > srcRead + 1) {
-	*factorPtr = dstWrote * UTF_EXPANSION_FACTOR / srcRead;
+        *factorPtr = dstWrote * UTF_EXPANSION_FACTOR / srcRead;
     }
     *offsetPtr += dstWrote;
     return numChars;
@@ -4631,8 +4479,8 @@ ReadChars(ChannelState * statePtr, Tcl_Obj * objPtr, int charsToRead, int * offs
  *---------------------------------------------------------------------------
  */
 
-static int
-TranslateInputEOL(ChannelState * statePtr, char * dstStart, CONST char * srcStart, int * dstLenPtr, int * srcLenPtr)
+static int TranslateInputEOL(ChannelState *statePtr, char *dstStart, CONST char *srcStart,
+                             int *dstLenPtr, int *srcLenPtr)
 {
     int dstLen, srcLen, inEofChar;
     CONST char *eof;
@@ -4642,130 +4490,130 @@ TranslateInputEOL(ChannelState * statePtr, char * dstStart, CONST char * srcStar
     eof = NULL;
     inEofChar = statePtr->inEofChar;
     if (inEofChar != '\0') {
-	/*
+        /*
 	 * Find EOF in translated buffer then compress out the EOL.  The
 	 * source buffer may be much longer than the destination buffer --
 	 * we only want to return EOF if the EOF has been copied to the
 	 * destination buffer.
 	 */
 
-	CONST char *src, *srcMax;
+        CONST char *src, *srcMax;
 
-	srcMax = srcStart + *srcLenPtr;
-	for (src = srcStart; src < srcMax; src++) {
-	    if (*src == inEofChar) {
-		eof = src;
-		srcLen = src - srcStart;
-		if (srcLen < dstLen) {
-		    dstLen = srcLen;
-		}
-		*srcLenPtr = srcLen;
-		break;
-	    }
-	}
+        srcMax = srcStart + *srcLenPtr;
+        for (src = srcStart; src < srcMax; src++) {
+            if (*src == inEofChar) {
+                eof = src;
+                srcLen = src - srcStart;
+                if (srcLen < dstLen) {
+                    dstLen = srcLen;
+                }
+                *srcLenPtr = srcLen;
+                break;
+            }
+        }
     }
     switch (statePtr->inputTranslation) {
-	case TCL_TRANSLATE_LF: {
-	    if (dstStart != srcStart) {
-		memcpy((VOID *) dstStart, (VOID *) srcStart, (size_t) dstLen);
-	    }
-	    srcLen = dstLen;
-	    break;
-	}
-	case TCL_TRANSLATE_CR: {
-	    char *dst, *dstEnd;
+    case TCL_TRANSLATE_LF: {
+        if (dstStart != srcStart) {
+            memcpy((VOID *)dstStart, (VOID *)srcStart, (size_t)dstLen);
+        }
+        srcLen = dstLen;
+        break;
+    }
+    case TCL_TRANSLATE_CR: {
+        char *dst, *dstEnd;
 
-	    if (dstStart != srcStart) {
-		memcpy((VOID *) dstStart, (VOID *) srcStart, (size_t) dstLen);
-	    }
-	    dstEnd = dstStart + dstLen;
-	    for (dst = dstStart; dst < dstEnd; dst++) {
-		if (*dst == '\r') {
-		    *dst = '\n';
-		}
-	    }
-	    srcLen = dstLen;
-	    break;
-	}
-	case TCL_TRANSLATE_CRLF: {
-	    char *dst;
-	    CONST char *src, *srcEnd, *srcMax;
+        if (dstStart != srcStart) {
+            memcpy((VOID *)dstStart, (VOID *)srcStart, (size_t)dstLen);
+        }
+        dstEnd = dstStart + dstLen;
+        for (dst = dstStart; dst < dstEnd; dst++) {
+            if (*dst == '\r') {
+                *dst = '\n';
+            }
+        }
+        srcLen = dstLen;
+        break;
+    }
+    case TCL_TRANSLATE_CRLF: {
+        char *dst;
+        CONST char *src, *srcEnd, *srcMax;
 
-	    dst = dstStart;
-	    src = srcStart;
-	    srcEnd = srcStart + dstLen;
-	    srcMax = srcStart + *srcLenPtr;
+        dst = dstStart;
+        src = srcStart;
+        srcEnd = srcStart + dstLen;
+        srcMax = srcStart + *srcLenPtr;
 
-	    for ( ; src < srcEnd; ) {
-		if (*src == '\r') {
-		    src++;
-		    if (src >= srcMax) {
-			statePtr->flags |= INPUT_NEED_NL;
-		    } else if (*src == '\n') {
-			*dst++ = *src++;
-		    } else {
-			*dst++ = '\r';
-		    }
-		} else {
-		    *dst++ = *src++;
-		}
-	    }
-	    srcLen = src - srcStart;
-	    dstLen = dst - dstStart;
-	    break;
-	}
-	case TCL_TRANSLATE_AUTO: {
-	    char *dst;
-	    CONST char *src, *srcEnd, *srcMax;
+        for (; src < srcEnd;) {
+            if (*src == '\r') {
+                src++;
+                if (src >= srcMax) {
+                    statePtr->flags |= INPUT_NEED_NL;
+                } else if (*src == '\n') {
+                    *dst++ = *src++;
+                } else {
+                    *dst++ = '\r';
+                }
+            } else {
+                *dst++ = *src++;
+            }
+        }
+        srcLen = src - srcStart;
+        dstLen = dst - dstStart;
+        break;
+    }
+    case TCL_TRANSLATE_AUTO: {
+        char *dst;
+        CONST char *src, *srcEnd, *srcMax;
 
-	    dst = dstStart;
-	    src = srcStart;
-	    srcEnd = srcStart + dstLen;
-	    srcMax = srcStart + *srcLenPtr;
+        dst = dstStart;
+        src = srcStart;
+        srcEnd = srcStart + dstLen;
+        srcMax = srcStart + *srcLenPtr;
 
-	    if ((statePtr->flags & INPUT_SAW_CR) && (src < srcMax)) {
-		if (*src == '\n') {
-		    src++;
-		}
-		statePtr->flags &= ~INPUT_SAW_CR;
-	    }
-	    for ( ; src < srcEnd; ) {
-		if (*src == '\r') {
-		    src++;
-		    if (src >= srcMax) {
-			statePtr->flags |= INPUT_SAW_CR;
-		    } else if (*src == '\n') {
-			if (srcEnd < srcMax) {
-			    srcEnd++;
-			}
-			src++;
-		    }
-		    *dst++ = '\n';
-		} else {
-		    *dst++ = *src++;
-		}
-	    }
-	    srcLen = src - srcStart;
-	    dstLen = dst - dstStart;
-	    break;
-	}
-	default: {		/* lint. */
-	    return 0;
-	}
+        if ((statePtr->flags & INPUT_SAW_CR) && (src < srcMax)) {
+            if (*src == '\n') {
+                src++;
+            }
+            statePtr->flags &= ~INPUT_SAW_CR;
+        }
+        for (; src < srcEnd;) {
+            if (*src == '\r') {
+                src++;
+                if (src >= srcMax) {
+                    statePtr->flags |= INPUT_SAW_CR;
+                } else if (*src == '\n') {
+                    if (srcEnd < srcMax) {
+                        srcEnd++;
+                    }
+                    src++;
+                }
+                *dst++ = '\n';
+            } else {
+                *dst++ = *src++;
+            }
+        }
+        srcLen = src - srcStart;
+        dstLen = dst - dstStart;
+        break;
+    }
+    default: { /* lint. */
+        return 0;
+    }
     }
     *dstLenPtr = dstLen;
 
     if ((eof != NULL) && (srcStart + srcLen >= eof)) {
-	/*
+        /*
 	 * EOF character was seen in EOL translated range.  Leave current
 	 * file position pointing at the EOF character, but don't store the
 	 * EOF character in the output string.
 	 */
 
-	statePtr->flags |= (CHANNEL_EOF | CHANNEL_STICKY_EOF);
-	statePtr->inputEncodingFlags |= TCL_ENCODING_END;
-	statePtr->flags &= ~(INPUT_SAW_CR | INPUT_NEED_NL);
-	return 1;
+        statePtr->flags |= (CHANNEL_EOF | CHANNEL_STICKY_EOF);
+        statePtr->inputEncodingFlags |= TCL_ENCODING_END;
+        statePtr->flags &= ~(INPUT_SAW_CR | INPUT_NEED_NL);
+        return 1;
     }
 
     *srcLenPtr = srcLen;
@@ -4789,15 +4637,14 @@ TranslateInputEOL(ChannelState * statePtr, char * dstStart, CONST char * srcStar
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_Ungets(Tcl_Channel chan, CONST char * str, int len, int atEnd)
+int Tcl_Ungets(Tcl_Channel chan, CONST char *str, int len, int atEnd)
 {
-    Channel *chanPtr;		/* The real IO channel. */
-    ChannelState *statePtr;	/* State of actual channel. */
-    ChannelBuffer *bufPtr;	/* Buffer to contain the data. */
+    Channel *chanPtr;       /* The real IO channel. */
+    ChannelState *statePtr; /* State of actual channel. */
+    ChannelBuffer *bufPtr;  /* Buffer to contain the data. */
     int i, flags;
 
-    chanPtr = (Channel *) chan;
+    chanPtr = (Channel *)chan;
     statePtr = chanPtr->state;
 
     /*
@@ -4812,8 +4659,8 @@ Tcl_Ungets(Tcl_Channel chan, CONST char * str, int len, int atEnd)
 
     flags = statePtr->flags;
     if (CheckChannelErrors(statePtr, TCL_READABLE) != 0) {
-	len = -1;
-	goto done;
+        len = -1;
+        goto done;
     }
     statePtr->flags = flags;
 
@@ -4826,7 +4673,7 @@ Tcl_Ungets(Tcl_Channel chan, CONST char * str, int len, int atEnd)
      */
 
     if (statePtr->flags & CHANNEL_STICKY_EOF) {
-	goto done;
+        goto done;
     }
     statePtr->flags &= (~(CHANNEL_BLOCKED | CHANNEL_EOF));
 
@@ -4836,12 +4683,12 @@ Tcl_Ungets(Tcl_Channel chan, CONST char * str, int len, int atEnd)
     }
     bufPtr->nextAdded += len;
 
-    if (statePtr->inQueueHead == (ChannelBuffer *) NULL) {
-        bufPtr->nextPtr = (ChannelBuffer *) NULL;
+    if (statePtr->inQueueHead == (ChannelBuffer *)NULL) {
+        bufPtr->nextPtr = (ChannelBuffer *)NULL;
         statePtr->inQueueHead = bufPtr;
         statePtr->inQueueTail = bufPtr;
     } else if (atEnd) {
-        bufPtr->nextPtr = (ChannelBuffer *) NULL;
+        bufPtr->nextPtr = (ChannelBuffer *)NULL;
         statePtr->inQueueTail->nextPtr = bufPtr;
         statePtr->inQueueTail = bufPtr;
     } else {
@@ -4849,7 +4696,7 @@ Tcl_Ungets(Tcl_Channel chan, CONST char * str, int len, int atEnd)
         statePtr->inQueueHead = bufPtr;
     }
 
-    done:
+done:
     /*
      * Update the notifier state so we don't block while there is still
      * data in the buffers.
@@ -4875,12 +4722,11 @@ Tcl_Ungets(Tcl_Channel chan, CONST char * str, int len, int atEnd)
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_Flush(Tcl_Channel chan)
+int Tcl_Flush(Tcl_Channel chan)
 {
-    int result;				/* Of calling FlushChannel. */
-    Channel *chanPtr  = (Channel *) chan;	/* The actual channel. */
-    ChannelState *statePtr = chanPtr->state;	/* State of actual channel. */
+    int result;                              /* Of calling FlushChannel. */
+    Channel *chanPtr = (Channel *)chan;      /* The actual channel. */
+    ChannelState *statePtr = chanPtr->state; /* State of actual channel. */
 
     /*
      * This operation should occur at the top of a channel stack.
@@ -4889,15 +4735,14 @@ Tcl_Flush(Tcl_Channel chan)
     chanPtr = statePtr->topChanPtr;
 
     if (CheckChannelErrors(statePtr, TCL_WRITABLE) != 0) {
-	return -1;
+        return -1;
     }
 
     /*
      * Force current output buffer to be output also.
      */
 
-    if ((statePtr->curOutPtr != NULL)
-	    && (statePtr->curOutPtr->nextAdded > 0)) {
+    if ((statePtr->curOutPtr != NULL) && (statePtr->curOutPtr->nextAdded > 0)) {
         statePtr->flags |= BUFFER_READY;
     }
 
@@ -4927,15 +4772,14 @@ Tcl_Flush(Tcl_Channel chan)
  *----------------------------------------------------------------------
  */
 
-static void
-DiscardInputQueued(ChannelState * statePtr, int discardSavedBuffers)
+static void DiscardInputQueued(ChannelState *statePtr, int discardSavedBuffers)
 {
-    ChannelBuffer *bufPtr, *nxtPtr;	/* Loop variables. */
+    ChannelBuffer *bufPtr, *nxtPtr; /* Loop variables. */
 
     bufPtr = statePtr->inQueueHead;
-    statePtr->inQueueHead = (ChannelBuffer *) NULL;
-    statePtr->inQueueTail = (ChannelBuffer *) NULL;
-    for (; bufPtr != (ChannelBuffer *) NULL; bufPtr = nxtPtr) {
+    statePtr->inQueueHead = (ChannelBuffer *)NULL;
+    statePtr->inQueueTail = (ChannelBuffer *)NULL;
+    for (; bufPtr != (ChannelBuffer *)NULL; bufPtr = nxtPtr) {
         nxtPtr = bufPtr->nextPtr;
         RecycleBuffer(statePtr, bufPtr, discardSavedBuffers);
     }
@@ -4946,9 +4790,9 @@ DiscardInputQueued(ChannelState * statePtr, int discardSavedBuffers)
      */
 
     if (discardSavedBuffers) {
-        if (statePtr->saveInBufPtr != (ChannelBuffer *) NULL) {
-            ckfree((char *) statePtr->saveInBufPtr);
-            statePtr->saveInBufPtr = (ChannelBuffer *) NULL;
+        if (statePtr->saveInBufPtr != (ChannelBuffer *)NULL) {
+            ckfree((char *)statePtr->saveInBufPtr);
+            statePtr->saveInBufPtr = (ChannelBuffer *)NULL;
         }
     }
 }
@@ -4970,14 +4814,13 @@ DiscardInputQueued(ChannelState * statePtr, int discardSavedBuffers)
  *---------------------------------------------------------------------------
  */
 
-static int
-GetInput(Channel * chanPtr)
+static int GetInput(Channel *chanPtr)
 {
-    int toRead;			/* How much to read? */
-    int result;			/* Of calling driver. */
-    int nread;			/* How much was read from channel? */
-    ChannelBuffer *bufPtr;	/* New buffer to add to input queue. */
-    ChannelState *statePtr = chanPtr->state;	/* state info for channel */
+    int toRead;                              /* How much to read? */
+    int result;                              /* Of calling driver. */
+    int nread;                               /* How much was read from channel? */
+    ChannelBuffer *bufPtr;                   /* New buffer to add to input queue. */
+    ChannelState *statePtr = chanPtr->state; /* state info for channel */
 
     /*
      * Prevent reading from a dead channel -- a channel that has been closed
@@ -4987,7 +4830,7 @@ GetInput(Channel * chanPtr)
      */
 
     if (CheckForDeadChannel(NULL, statePtr)) {
-	return EINVAL;
+        return EINVAL;
     }
 
     /*
@@ -5000,17 +4843,17 @@ GetInput(Channel * chanPtr)
      * empty buffer. In the latter case we can recycle it now.
      */
 
-    if (chanPtr->inQueueHead != (ChannelBuffer*) NULL) {
-        if (statePtr->inQueueHead != (ChannelBuffer*) NULL) {
-	    RecycleBuffer(statePtr, statePtr->inQueueHead, 0);
-	    statePtr->inQueueHead = (ChannelBuffer*) NULL;
-	}
+    if (chanPtr->inQueueHead != (ChannelBuffer *)NULL) {
+        if (statePtr->inQueueHead != (ChannelBuffer *)NULL) {
+            RecycleBuffer(statePtr, statePtr->inQueueHead, 0);
+            statePtr->inQueueHead = (ChannelBuffer *)NULL;
+        }
 
-	statePtr->inQueueHead = chanPtr->inQueueHead;
-	statePtr->inQueueTail = chanPtr->inQueueTail;
-	chanPtr->inQueueHead  = (ChannelBuffer*) NULL;
-	chanPtr->inQueueTail  = (ChannelBuffer*) NULL;
-	return 0;
+        statePtr->inQueueHead = chanPtr->inQueueHead;
+        statePtr->inQueueTail = chanPtr->inQueueTail;
+        chanPtr->inQueueHead = (ChannelBuffer *)NULL;
+        chanPtr->inQueueTail = (ChannelBuffer *)NULL;
+        return 0;
     }
 
     /*
@@ -5028,27 +4871,27 @@ GetInput(Channel * chanPtr)
     if ((bufPtr != NULL) && (bufPtr->nextAdded < bufPtr->bufLength)) {
         toRead = bufPtr->bufLength - bufPtr->nextAdded;
     } else {
-	bufPtr = statePtr->saveInBufPtr;
-	statePtr->saveInBufPtr = NULL;
+        bufPtr = statePtr->saveInBufPtr;
+        statePtr->saveInBufPtr = NULL;
 
-	/*
+        /*
 	 * Check the actual buffersize against the requested
 	 * buffersize. Buffers which are smaller than requested are
 	 * squashed. This is done to honor dynamic changes of the
 	 * buffersize made by the user.
 	 */
 
-	if ((bufPtr != NULL) && ((bufPtr->bufLength - BUFFER_PADDING) < statePtr->bufSize)) {
-	  ckfree((char *) bufPtr);
-	  bufPtr = NULL;
-	}
+        if ((bufPtr != NULL) && ((bufPtr->bufLength - BUFFER_PADDING) < statePtr->bufSize)) {
+            ckfree((char *)bufPtr);
+            bufPtr = NULL;
+        }
 
-	if (bufPtr == NULL) {
-	    bufPtr = AllocChannelBuffer(statePtr->bufSize);
-	}
-        bufPtr->nextPtr = (ChannelBuffer *) NULL;
+        if (bufPtr == NULL) {
+            bufPtr = AllocChannelBuffer(statePtr->bufSize);
+        }
+        bufPtr->nextPtr = (ChannelBuffer *)NULL;
 
-	/* SF #427196: Use the actual size of the buffer to determine
+        /* SF #427196: Use the actual size of the buffer to determine
 	 * the number of bytes to read from the channel and not the
 	 * size for new buffers. They can be different if the
 	 * buffersize was changed between reads.
@@ -5061,7 +4904,7 @@ GetInput(Channel * chanPtr)
 	 * are smaller than the formally requested buffersize.
 	 */
 
-	toRead = bufPtr->bufLength - bufPtr->nextAdded;
+        toRead = bufPtr->bufLength - bufPtr->nextAdded;
 
         if (statePtr->inQueueTail == NULL) {
             statePtr->inQueueHead = bufPtr;
@@ -5077,41 +4920,40 @@ GetInput(Channel * chanPtr)
      */
 
     if (statePtr->flags & CHANNEL_EOF) {
-	return 0;
+        return 0;
     }
 
-    if ((statePtr->flags & CHANNEL_TIMER_FEV) &&
-	(statePtr->flags & CHANNEL_NONBLOCKING)) {
+    if ((statePtr->flags & CHANNEL_TIMER_FEV) && (statePtr->flags & CHANNEL_NONBLOCKING)) {
         nread = -1;
         result = EWOULDBLOCK;
     } else {
         nread = (chanPtr->typePtr->inputProc)(chanPtr->instanceData,
-		    bufPtr->buf + bufPtr->nextAdded, toRead, &result);
+                                              bufPtr->buf + bufPtr->nextAdded, toRead, &result);
     }
 
     if (nread > 0) {
-	bufPtr->nextAdded += nread;
+        bufPtr->nextAdded += nread;
 
-	/*
+        /*
 	 * If we get a short read, signal up that we may be BLOCKED. We
 	 * should avoid calling the driver because on some platforms we
 	 * will block in the low level reading code even though the
 	 * channel is set into nonblocking mode.
 	 */
 
-	if (nread < toRead) {
-	    statePtr->flags |= CHANNEL_BLOCKED;
-	}
+        if (nread < toRead) {
+            statePtr->flags |= CHANNEL_BLOCKED;
+        }
     } else if (nread == 0) {
-	statePtr->flags |= CHANNEL_EOF;
-	statePtr->inputEncodingFlags |= TCL_ENCODING_END;
+        statePtr->flags |= CHANNEL_EOF;
+        statePtr->inputEncodingFlags |= TCL_ENCODING_END;
     } else if (nread < 0) {
-	if ((result == EWOULDBLOCK) || (result == EAGAIN)) {
-	    statePtr->flags |= CHANNEL_BLOCKED;
-	    result = EAGAIN;
-	}
-	Tcl_SetErrno(result);
-	return result;
+        if ((result == EWOULDBLOCK) || (result == EAGAIN)) {
+            statePtr->flags |= CHANNEL_BLOCKED;
+            result = EAGAIN;
+        }
+        Tcl_SetErrno(result);
+        return result;
     }
     return 0;
 }
@@ -5134,21 +4976,20 @@ GetInput(Channel * chanPtr)
  *----------------------------------------------------------------------
  */
 
-Tcl_WideInt
-Tcl_Seek(Tcl_Channel chan, Tcl_WideInt offset, int mode)
+Tcl_WideInt Tcl_Seek(Tcl_Channel chan, Tcl_WideInt offset, int mode)
 {
-    Channel *chanPtr = (Channel *) chan;	/* The real IO channel. */
-    ChannelState *statePtr = chanPtr->state;	/* state info for channel */
+    Channel *chanPtr = (Channel *)chan;      /* The real IO channel. */
+    ChannelState *statePtr = chanPtr->state; /* state info for channel */
     int inputBuffered, outputBuffered;
-				/* # bytes held in buffers. */
-    int result;			/* Of device driver operations. */
-    Tcl_WideInt curPos;		/* Position on the device. */
-    int wasAsync;		/* Was the channel nonblocking before the
+    /* # bytes held in buffers. */
+    int result;         /* Of device driver operations. */
+    Tcl_WideInt curPos; /* Position on the device. */
+    int wasAsync;       /* Was the channel nonblocking before the
                                  * seek operation? If so, must restore to
                                  * nonblocking mode after the seek. */
 
     if (CheckChannelErrors(statePtr, TCL_WRITABLE | TCL_READABLE) != 0) {
-	return Tcl_LongAsWide(-1);
+        return Tcl_LongAsWide(-1);
     }
 
     /*
@@ -5159,7 +5000,7 @@ Tcl_Seek(Tcl_Channel chan, Tcl_WideInt offset, int mode)
      */
 
     if (CheckForDeadChannel(NULL, statePtr)) {
-	return Tcl_LongAsWide(-1);
+        return Tcl_LongAsWide(-1);
     }
 
     /*
@@ -5173,7 +5014,7 @@ Tcl_Seek(Tcl_Channel chan, Tcl_WideInt offset, int mode)
      * defined. This means that the channel does not support seeking.
      */
 
-    if (chanPtr->typePtr->seekProc == (Tcl_DriverSeekProc *) NULL) {
+    if (chanPtr->typePtr->seekProc == (Tcl_DriverSeekProc *)NULL) {
         Tcl_SetErrno(EINVAL);
         return Tcl_LongAsWide(-1);
     }
@@ -5212,8 +5053,7 @@ Tcl_Seek(Tcl_Channel chan, Tcl_WideInt offset, int mode)
      * access point. Also clear CR related flags.
      */
 
-    statePtr->flags &=
-        (~(CHANNEL_EOF | CHANNEL_STICKY_EOF | CHANNEL_BLOCKED | INPUT_SAW_CR));
+    statePtr->flags &= (~(CHANNEL_EOF | CHANNEL_STICKY_EOF | CHANNEL_BLOCKED | INPUT_SAW_CR));
 
     /*
      * If the channel is in asynchronous output mode, switch it back
@@ -5226,9 +5066,9 @@ Tcl_Seek(Tcl_Channel chan, Tcl_WideInt offset, int mode)
     if (statePtr->flags & CHANNEL_NONBLOCKING) {
         wasAsync = 1;
         result = StackSetBlockMode(chanPtr, TCL_MODE_BLOCKING);
-	if (result != 0) {
-	    return Tcl_LongAsWide(-1);
-	}
+        if (result != 0) {
+            return Tcl_LongAsWide(-1);
+        }
         statePtr->flags &= (~(CHANNEL_NONBLOCKING));
         if (statePtr->flags & BG_FLUSH_SCHEDULED) {
             statePtr->flags &= (~(BG_FLUSH_SCHEDULED));
@@ -5246,29 +5086,25 @@ Tcl_Seek(Tcl_Channel chan, Tcl_WideInt offset, int mode)
     if (FlushChannel(NULL, chanPtr, 0) != 0) {
         curPos = -1;
     } else {
-
         /*
          * Now seek to the new position in the channel as requested by the
          * caller.  Note that we prefer the wideSeekProc if that is
 	 * available and non-NULL...
          */
 
-	if (HaveVersion(chanPtr->typePtr, TCL_CHANNEL_VERSION_3) &&
-		chanPtr->typePtr->wideSeekProc != NULL) {
-	    curPos = (chanPtr->typePtr->wideSeekProc) (chanPtr->instanceData,
-		    offset, mode, &result);
-	} else if (offset < Tcl_LongAsWide(LONG_MIN) ||
-		offset > Tcl_LongAsWide(LONG_MAX)) {
-	    Tcl_SetErrno(EOVERFLOW);
-	    curPos = Tcl_LongAsWide(-1);
-	} else {
-	    curPos = Tcl_LongAsWide((chanPtr->typePtr->seekProc) (
-		    chanPtr->instanceData, Tcl_WideAsLong(offset), mode,
-		    &result));
-	    if (curPos == Tcl_LongAsWide(-1)) {
-		Tcl_SetErrno(result);
-	    }
-	}
+        if (HaveVersion(chanPtr->typePtr, TCL_CHANNEL_VERSION_3) &&
+            chanPtr->typePtr->wideSeekProc != NULL) {
+            curPos = (chanPtr->typePtr->wideSeekProc)(chanPtr->instanceData, offset, mode, &result);
+        } else if (offset < Tcl_LongAsWide(LONG_MIN) || offset > Tcl_LongAsWide(LONG_MAX)) {
+            Tcl_SetErrno(EOVERFLOW);
+            curPos = Tcl_LongAsWide(-1);
+        } else {
+            curPos = Tcl_LongAsWide((chanPtr->typePtr->seekProc)(
+                chanPtr->instanceData, Tcl_WideAsLong(offset), mode, &result));
+            if (curPos == Tcl_LongAsWide(-1)) {
+                Tcl_SetErrno(result);
+            }
+        }
     }
 
     /*
@@ -5281,9 +5117,9 @@ Tcl_Seek(Tcl_Channel chan, Tcl_WideInt offset, int mode)
     if (wasAsync) {
         statePtr->flags |= CHANNEL_NONBLOCKING;
         result = StackSetBlockMode(chanPtr, TCL_MODE_NONBLOCKING);
-	if (result != 0) {
-	    return Tcl_LongAsWide(-1);
-	}
+        if (result != 0) {
+            return Tcl_LongAsWide(-1);
+        }
     }
 
     return curPos;
@@ -5308,17 +5144,16 @@ Tcl_Seek(Tcl_Channel chan, Tcl_WideInt offset, int mode)
  *----------------------------------------------------------------------
  */
 
-Tcl_WideInt
-Tcl_Tell(Tcl_Channel chan)
+Tcl_WideInt Tcl_Tell(Tcl_Channel chan)
 {
-    Channel *chanPtr = (Channel *) chan;	/* The real IO channel. */
-    ChannelState *statePtr = chanPtr->state;	/* state info for channel */
-    int inputBuffered, outputBuffered;	/* # bytes held in buffers. */
-    int result;				/* Of calling device driver. */
-    Tcl_WideInt curPos;			/* Position on device. */
+    Channel *chanPtr = (Channel *)chan;      /* The real IO channel. */
+    ChannelState *statePtr = chanPtr->state; /* state info for channel */
+    int inputBuffered, outputBuffered;       /* # bytes held in buffers. */
+    int result;                              /* Of calling device driver. */
+    Tcl_WideInt curPos;                      /* Position on device. */
 
     if (CheckChannelErrors(statePtr, TCL_WRITABLE | TCL_READABLE) != 0) {
-	return Tcl_LongAsWide(-1);
+        return Tcl_LongAsWide(-1);
     }
 
     /*
@@ -5329,7 +5164,7 @@ Tcl_Tell(Tcl_Channel chan)
      */
 
     if (CheckForDeadChannel(NULL, statePtr)) {
-	return Tcl_LongAsWide(-1);
+        return Tcl_LongAsWide(-1);
     }
 
     /*
@@ -5343,7 +5178,7 @@ Tcl_Tell(Tcl_Channel chan)
      * defined. This means that the channel does not support seeking.
      */
 
-    if (chanPtr->typePtr->seekProc == (Tcl_DriverSeekProc *) NULL) {
+    if (chanPtr->typePtr->seekProc == (Tcl_DriverSeekProc *)NULL) {
         Tcl_SetErrno(EINVAL);
         return Tcl_LongAsWide(-1);
     }
@@ -5368,12 +5203,12 @@ Tcl_Tell(Tcl_Channel chan)
      */
 
     if (HaveVersion(chanPtr->typePtr, TCL_CHANNEL_VERSION_3) &&
-	    chanPtr->typePtr->wideSeekProc != NULL) {
-	curPos = (chanPtr->typePtr->wideSeekProc) (chanPtr->instanceData,
-		Tcl_LongAsWide(0), SEEK_CUR, &result);
+        chanPtr->typePtr->wideSeekProc != NULL) {
+        curPos = (chanPtr->typePtr->wideSeekProc)(chanPtr->instanceData, Tcl_LongAsWide(0),
+                                                  SEEK_CUR, &result);
     } else {
-	curPos = Tcl_LongAsWide((chanPtr->typePtr->seekProc) (
-		chanPtr->instanceData, 0, SEEK_CUR, &result));
+        curPos = Tcl_LongAsWide(
+            (chanPtr->typePtr->seekProc)(chanPtr->instanceData, 0, SEEK_CUR, &result));
     }
     if (curPos == Tcl_LongAsWide(-1)) {
         Tcl_SetErrno(result);
@@ -5404,8 +5239,7 @@ Tcl_Tell(Tcl_Channel chan)
  *---------------------------------------------------------------------------
  */
 
-int
-Tcl_SeekOld(Tcl_Channel chan, int offset, int mode)
+int Tcl_SeekOld(Tcl_Channel chan, int offset, int mode)
 {
     Tcl_WideInt wOffset, wResult;
 
@@ -5414,8 +5248,7 @@ Tcl_SeekOld(Tcl_Channel chan, int offset, int mode)
     return (int)Tcl_WideAsLong(wResult);
 }
 
-int
-Tcl_TellOld(Tcl_Channel chan)
+int Tcl_TellOld(Tcl_Channel chan)
 {
     Tcl_WideInt wResult;
 
@@ -5441,10 +5274,9 @@ Tcl_TellOld(Tcl_Channel chan)
  *---------------------------------------------------------------------------
  */
 
-static int
-CheckChannelErrors(ChannelState * statePtr, int flags)
+static int CheckChannelErrors(ChannelState *statePtr, int flags)
 {
-    int direction = flags & (TCL_READABLE|TCL_WRITABLE);
+    int direction = flags & (TCL_READABLE | TCL_WRITABLE);
 
     /*
      * Check for unreported error.
@@ -5461,8 +5293,7 @@ CheckChannelErrors(ChannelState * statePtr, int flags)
      * in order to drain data from stacked channels.
      */
 
-    if ((statePtr->flags & CHANNEL_CLOSED) &&
-	    ((flags & CHANNEL_RAW_MODE) == 0)) {
+    if ((statePtr->flags & CHANNEL_CLOSED) && ((flags & CHANNEL_RAW_MODE) == 0)) {
         Tcl_SetErrno(EACCES);
         return -1;
     }
@@ -5485,22 +5316,22 @@ CheckChannelErrors(ChannelState * statePtr, int flags)
      */
 
     if ((statePtr->csPtr != NULL) && ((flags & CHANNEL_RAW_MODE) == 0)) {
-	Tcl_SetErrno(EBUSY);
-	return -1;
+        Tcl_SetErrno(EBUSY);
+        return -1;
     }
 
     if (direction == TCL_READABLE) {
-	/*
+        /*
 	 * If we have not encountered a sticky EOF, clear the EOF bit
 	 * (sticky EOF is set if we have seen the input eofChar, to prevent
 	 * reading beyond the eofChar). Also, always clear the BLOCKED bit.
 	 * We want to discover these conditions anew in each operation.
 	 */
 
-	if ((statePtr->flags & CHANNEL_STICKY_EOF) == 0) {
-	    statePtr->flags &= ~CHANNEL_EOF;
-	}
-	statePtr->flags &= ~(CHANNEL_BLOCKED | CHANNEL_NEED_MORE_DATA);
+        if ((statePtr->flags & CHANNEL_STICKY_EOF) == 0) {
+            statePtr->flags &= ~CHANNEL_EOF;
+        }
+        statePtr->flags &= ~(CHANNEL_BLOCKED | CHANNEL_NEED_MORE_DATA);
     }
 
     return 0;
@@ -5522,15 +5353,15 @@ CheckChannelErrors(ChannelState * statePtr, int flags)
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_Eof(Tcl_Channel chan)
+int Tcl_Eof(Tcl_Channel chan)
 {
-    ChannelState *statePtr = ((Channel *) chan)->state;
-					/* State of real channel structure. */
+    ChannelState *statePtr = ((Channel *)chan)->state;
+    /* State of real channel structure. */
 
     return ((statePtr->flags & CHANNEL_STICKY_EOF) ||
-            ((statePtr->flags & CHANNEL_EOF) &&
-		    (Tcl_InputBuffered(chan) == 0))) ? 1 : 0;
+            ((statePtr->flags & CHANNEL_EOF) && (Tcl_InputBuffered(chan) == 0)))
+               ? 1
+               : 0;
 }
 
 /*
@@ -5549,11 +5380,10 @@ Tcl_Eof(Tcl_Channel chan)
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_InputBlocked(Tcl_Channel chan)
+int Tcl_InputBlocked(Tcl_Channel chan)
 {
-    ChannelState *statePtr = ((Channel *) chan)->state;
-					/* State of real channel structure. */
+    ChannelState *statePtr = ((Channel *)chan)->state;
+    /* State of real channel structure. */
 
     return (statePtr->flags & CHANNEL_BLOCKED) ? 1 : 0;
 }
@@ -5576,17 +5406,15 @@ Tcl_InputBlocked(Tcl_Channel chan)
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_InputBuffered(Tcl_Channel chan)
+int Tcl_InputBuffered(Tcl_Channel chan)
 {
-    ChannelState *statePtr = ((Channel *) chan)->state;
-					/* State of real channel structure. */
+    ChannelState *statePtr = ((Channel *)chan)->state;
+    /* State of real channel structure. */
     ChannelBuffer *bufPtr;
     int bytesBuffered;
 
-    for (bytesBuffered = 0, bufPtr = statePtr->inQueueHead;
-	 bufPtr != (ChannelBuffer *) NULL;
-	 bufPtr = bufPtr->nextPtr) {
+    for (bytesBuffered = 0, bufPtr = statePtr->inQueueHead; bufPtr != (ChannelBuffer *)NULL;
+         bufPtr = bufPtr->nextPtr) {
         bytesBuffered += (bufPtr->nextAdded - bufPtr->nextRemoved);
     }
 
@@ -5594,9 +5422,8 @@ Tcl_InputBuffered(Tcl_Channel chan)
      * Don't forget the bytes in the topmost pushback area.
      */
 
-    for (bufPtr = statePtr->topChanPtr->inQueueHead;
-	 bufPtr != (ChannelBuffer *) NULL;
-	 bufPtr = bufPtr->nextPtr) {
+    for (bufPtr = statePtr->topChanPtr->inQueueHead; bufPtr != (ChannelBuffer *)NULL;
+         bufPtr = bufPtr->nextPtr) {
         bytesBuffered += (bufPtr->nextAdded - bufPtr->nextRemoved);
     }
 
@@ -5621,24 +5448,21 @@ Tcl_InputBuffered(Tcl_Channel chan)
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_OutputBuffered(Tcl_Channel chan)
+int Tcl_OutputBuffered(Tcl_Channel chan)
 {
-    ChannelState *statePtr = ((Channel *) chan)->state;
-                                      /* State of real channel structure. */
+    ChannelState *statePtr = ((Channel *)chan)->state;
+    /* State of real channel structure. */
     ChannelBuffer *bufPtr;
     int bytesBuffered;
 
-    for (bytesBuffered = 0, bufPtr = statePtr->outQueueHead;
-	bufPtr != (ChannelBuffer *) NULL;
-	bufPtr = bufPtr->nextPtr) {
-	bytesBuffered += (bufPtr->nextAdded - bufPtr->nextRemoved);
+    for (bytesBuffered = 0, bufPtr = statePtr->outQueueHead; bufPtr != (ChannelBuffer *)NULL;
+         bufPtr = bufPtr->nextPtr) {
+        bytesBuffered += (bufPtr->nextAdded - bufPtr->nextRemoved);
     }
-    if ((statePtr->curOutPtr != (ChannelBuffer *) NULL) &&
-	(statePtr->curOutPtr->nextAdded > statePtr->curOutPtr->nextRemoved)) {
-	statePtr->flags |= BUFFER_READY;
-	bytesBuffered +=
-	    (statePtr->curOutPtr->nextAdded - statePtr->curOutPtr->nextRemoved);
+    if ((statePtr->curOutPtr != (ChannelBuffer *)NULL) &&
+        (statePtr->curOutPtr->nextAdded > statePtr->curOutPtr->nextRemoved)) {
+        statePtr->flags |= BUFFER_READY;
+        bytesBuffered += (statePtr->curOutPtr->nextAdded - statePtr->curOutPtr->nextRemoved);
     }
 
     return bytesBuffered;
@@ -5662,17 +5486,15 @@ Tcl_OutputBuffered(Tcl_Channel chan)
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_ChannelBuffered(Tcl_Channel chan)
+int Tcl_ChannelBuffered(Tcl_Channel chan)
 {
-    Channel *chanPtr = (Channel *) chan;
-					/* real channel structure. */
+    Channel *chanPtr = (Channel *)chan;
+    /* real channel structure. */
     ChannelBuffer *bufPtr;
     int bytesBuffered;
 
-    for (bytesBuffered = 0, bufPtr = chanPtr->inQueueHead;
-	 bufPtr != (ChannelBuffer *) NULL;
-	 bufPtr = bufPtr->nextPtr) {
+    for (bytesBuffered = 0, bufPtr = chanPtr->inQueueHead; bufPtr != (ChannelBuffer *)NULL;
+         bufPtr = bufPtr->nextPtr) {
         bytesBuffered += (bufPtr->nextAdded - bufPtr->nextRemoved);
     }
 
@@ -5696,10 +5518,9 @@ Tcl_ChannelBuffered(Tcl_Channel chan)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_SetChannelBufferSize(Tcl_Channel chan, int sz)
+void Tcl_SetChannelBufferSize(Tcl_Channel chan, int sz)
 {
-    ChannelState *statePtr;		/* State of real channel structure. */
+    ChannelState *statePtr; /* State of real channel structure. */
 
     /*
      * If the buffer size is smaller than 10 bytes or larger than one MByte,
@@ -5713,16 +5534,15 @@ Tcl_SetChannelBufferSize(Tcl_Channel chan, int sz)
         return;
     }
 
-    statePtr = ((Channel *) chan)->state;
+    statePtr = ((Channel *)chan)->state;
     statePtr->bufSize = sz;
 
     if (statePtr->outputStage != NULL) {
-	ckfree((char *) statePtr->outputStage);
-	statePtr->outputStage = NULL;
+        ckfree((char *)statePtr->outputStage);
+        statePtr->outputStage = NULL;
     }
     if ((statePtr->encoding != NULL) && (statePtr->flags & TCL_WRITABLE)) {
-	statePtr->outputStage = (char *)
-	    ckalloc((unsigned) (statePtr->bufSize + 2));
+        statePtr->outputStage = (char *)ckalloc((unsigned)(statePtr->bufSize + 2));
     }
 }
 
@@ -5742,11 +5562,10 @@ Tcl_SetChannelBufferSize(Tcl_Channel chan, int sz)
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_GetChannelBufferSize(Tcl_Channel chan)
+int Tcl_GetChannelBufferSize(Tcl_Channel chan)
 {
-    ChannelState *statePtr = ((Channel *) chan)->state;
-					/* State of real channel structure. */
+    ChannelState *statePtr = ((Channel *)chan)->state;
+    /* State of real channel structure. */
 
     return statePtr->bufSize;
 }
@@ -5779,36 +5598,33 @@ Tcl_GetChannelBufferSize(Tcl_Channel chan)
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_BadChannelOption(Tcl_Interp * interp, CONST char * optionName, CONST char * optionList)
+int Tcl_BadChannelOption(Tcl_Interp *interp, CONST char *optionName, CONST char *optionList)
 {
     if (interp) {
-	CONST char *genericopt =
-	    "blocking buffering buffersize encoding eofchar translation";
-	CONST char **argv;
-	int  argc, i;
-	Tcl_DString ds;
+        CONST char *genericopt = "blocking buffering buffersize encoding eofchar translation";
+        CONST char **argv;
+        int argc, i;
+        Tcl_DString ds;
 
-	Tcl_DStringInit(&ds);
-	Tcl_DStringAppend(&ds, genericopt, -1);
-	if (optionList && (*optionList)) {
-	    Tcl_DStringAppend(&ds, " ", 1);
-	    Tcl_DStringAppend(&ds, optionList, -1);
-	}
-	if (Tcl_SplitList(interp, Tcl_DStringValue(&ds),
-		&argc, &argv) != TCL_OK) {
-	    panic("malformed option list in channel driver");
-	}
-	Tcl_ResetResult(interp);
-	Tcl_AppendResult(interp, "bad option \"", optionName,
-		"\": should be one of ", (char *) NULL);
-	argc--;
-	for (i = 0; i < argc; i++) {
-	    Tcl_AppendResult(interp, "-", argv[i], ", ", (char *) NULL);
-	}
-	Tcl_AppendResult(interp, "or -", argv[i], (char *) NULL);
-	Tcl_DStringFree(&ds);
-	ckfree((char *) argv);
+        Tcl_DStringInit(&ds);
+        Tcl_DStringAppend(&ds, genericopt, -1);
+        if (optionList && (*optionList)) {
+            Tcl_DStringAppend(&ds, " ", 1);
+            Tcl_DStringAppend(&ds, optionList, -1);
+        }
+        if (Tcl_SplitList(interp, Tcl_DStringValue(&ds), &argc, &argv) != TCL_OK) {
+            panic("malformed option list in channel driver");
+        }
+        Tcl_ResetResult(interp);
+        Tcl_AppendResult(interp, "bad option \"", optionName, "\": should be one of ",
+                         (char *)NULL);
+        argc--;
+        for (i = 0; i < argc; i++) {
+            Tcl_AppendResult(interp, "-", argv[i], ", ", (char *)NULL);
+        }
+        Tcl_AppendResult(interp, "or -", argv[i], (char *)NULL);
+        Tcl_DStringFree(&ds);
+        ckfree((char *)argv);
     }
     Tcl_SetErrno(EINVAL);
     return TCL_ERROR;
@@ -5834,13 +5650,13 @@ Tcl_BadChannelOption(Tcl_Interp * interp, CONST char * optionName, CONST char * 
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_GetChannelOption(Tcl_Interp * interp, Tcl_Channel chan, CONST char * optionName, Tcl_DString * dsPtr)
+int Tcl_GetChannelOption(Tcl_Interp *interp, Tcl_Channel chan, CONST char *optionName,
+                         Tcl_DString *dsPtr)
 {
-    size_t len;			/* Length of optionName string. */
-    char optionVal[128];	/* Buffer for sprintf. */
-    Channel *chanPtr = (Channel *) chan;
-    ChannelState *statePtr = chanPtr->state;	/* state info for channel */
+    size_t len;          /* Length of optionName string. */
+    char optionVal[128]; /* Buffer for sprintf. */
+    Channel *chanPtr = (Channel *)chan;
+    ChannelState *statePtr = chanPtr->state; /* state info for channel */
     int flags;
 
     /*
@@ -5851,7 +5667,7 @@ Tcl_GetChannelOption(Tcl_Interp * interp, Tcl_Channel chan, CONST char * optionN
      */
 
     if (CheckForDeadChannel(interp, statePtr)) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
 
     /*
@@ -5865,13 +5681,13 @@ Tcl_GetChannelOption(Tcl_Interp * interp, Tcl_Channel chan, CONST char * optionN
      */
 
     if (statePtr->csPtr) {
-	if (chanPtr == statePtr->csPtr->readPtr) {
-	    flags = statePtr->csPtr->readFlags;
-	} else {
-	    flags = statePtr->csPtr->writeFlags;
-	}
+        if (chanPtr == statePtr->csPtr->readPtr) {
+            flags = statePtr->csPtr->readFlags;
+        } else {
+            flags = statePtr->csPtr->writeFlags;
+        }
     } else {
-	flags = statePtr->flags;
+        flags = statePtr->flags;
     }
 
     /*
@@ -5879,25 +5695,24 @@ Tcl_GetChannelOption(Tcl_Interp * interp, Tcl_Channel chan, CONST char * optionN
      * options and values.
      */
 
-    if (optionName == (char *) NULL) {
+    if (optionName == (char *)NULL) {
         len = 0;
     } else {
         len = strlen(optionName);
     }
 
-    if ((len == 0) || ((len > 2) && (optionName[1] == 'b') &&
-            (strncmp(optionName, "-blocking", len) == 0))) {
+    if ((len == 0) ||
+        ((len > 2) && (optionName[1] == 'b') && (strncmp(optionName, "-blocking", len) == 0))) {
         if (len == 0) {
             Tcl_DStringAppendElement(dsPtr, "-blocking");
         }
-        Tcl_DStringAppendElement(dsPtr,
-		(flags & CHANNEL_NONBLOCKING) ? "0" : "1");
+        Tcl_DStringAppendElement(dsPtr, (flags & CHANNEL_NONBLOCKING) ? "0" : "1");
         if (len > 0) {
             return TCL_OK;
         }
     }
-    if ((len == 0) || ((len > 7) && (optionName[1] == 'b') &&
-            (strncmp(optionName, "-buffering", len) == 0))) {
+    if ((len == 0) ||
+        ((len > 7) && (optionName[1] == 'b') && (strncmp(optionName, "-buffering", len) == 0))) {
         if (len == 0) {
             Tcl_DStringAppendElement(dsPtr, "-buffering");
         }
@@ -5912,8 +5727,8 @@ Tcl_GetChannelOption(Tcl_Interp * interp, Tcl_Channel chan, CONST char * optionN
             return TCL_OK;
         }
     }
-    if ((len == 0) || ((len > 7) && (optionName[1] == 'b') &&
-            (strncmp(optionName, "-buffersize", len) == 0))) {
+    if ((len == 0) ||
+        ((len > 7) && (optionName[1] == 'b') && (strncmp(optionName, "-buffersize", len) == 0))) {
         if (len == 0) {
             Tcl_DStringAppendElement(dsPtr, "-buffersize");
         }
@@ -5924,29 +5739,26 @@ Tcl_GetChannelOption(Tcl_Interp * interp, Tcl_Channel chan, CONST char * optionN
         }
     }
     if ((len == 0) ||
-	    ((len > 2) && (optionName[1] == 'e') &&
-		    (strncmp(optionName, "-encoding", len) == 0))) {
-	if (len == 0) {
-	    Tcl_DStringAppendElement(dsPtr, "-encoding");
-	}
-	if (statePtr->encoding == NULL) {
-	    Tcl_DStringAppendElement(dsPtr, "binary");
-	} else {
-	    Tcl_DStringAppendElement(dsPtr,
-		    Tcl_GetEncodingName(statePtr->encoding));
-	}
-	if (len > 0) {
-	    return TCL_OK;
-	}
+        ((len > 2) && (optionName[1] == 'e') && (strncmp(optionName, "-encoding", len) == 0))) {
+        if (len == 0) {
+            Tcl_DStringAppendElement(dsPtr, "-encoding");
+        }
+        if (statePtr->encoding == NULL) {
+            Tcl_DStringAppendElement(dsPtr, "binary");
+        } else {
+            Tcl_DStringAppendElement(dsPtr, Tcl_GetEncodingName(statePtr->encoding));
+        }
+        if (len > 0) {
+            return TCL_OK;
+        }
     }
     if ((len == 0) ||
-            ((len > 2) && (optionName[1] == 'e') &&
-                    (strncmp(optionName, "-eofchar", len) == 0))) {
+        ((len > 2) && (optionName[1] == 'e') && (strncmp(optionName, "-eofchar", len) == 0))) {
         if (len == 0) {
             Tcl_DStringAppendElement(dsPtr, "-eofchar");
         }
-        if (((flags & (TCL_READABLE|TCL_WRITABLE)) ==
-                (TCL_READABLE|TCL_WRITABLE)) && (len == 0)) {
+        if (((flags & (TCL_READABLE | TCL_WRITABLE)) == (TCL_READABLE | TCL_WRITABLE)) &&
+            (len == 0)) {
             Tcl_DStringStartSublist(dsPtr);
         }
         if (flags & TCL_READABLE) {
@@ -5969,12 +5781,12 @@ Tcl_GetChannelOption(Tcl_Interp * interp, Tcl_Channel chan, CONST char * optionN
                 Tcl_DStringAppendElement(dsPtr, buf);
             }
         }
-        if ( !(flags & (TCL_READABLE|TCL_WRITABLE))) {
+        if (!(flags & (TCL_READABLE | TCL_WRITABLE))) {
             /* Not readable or writable (server socket) */
             Tcl_DStringAppendElement(dsPtr, "");
         }
-        if (((flags & (TCL_READABLE|TCL_WRITABLE)) ==
-                (TCL_READABLE|TCL_WRITABLE)) && (len == 0)) {
+        if (((flags & (TCL_READABLE | TCL_WRITABLE)) == (TCL_READABLE | TCL_WRITABLE)) &&
+            (len == 0)) {
             Tcl_DStringEndSublist(dsPtr);
         }
         if (len > 0) {
@@ -5982,13 +5794,12 @@ Tcl_GetChannelOption(Tcl_Interp * interp, Tcl_Channel chan, CONST char * optionN
         }
     }
     if ((len == 0) ||
-            ((len > 1) && (optionName[1] == 't') &&
-                    (strncmp(optionName, "-translation", len) == 0))) {
+        ((len > 1) && (optionName[1] == 't') && (strncmp(optionName, "-translation", len) == 0))) {
         if (len == 0) {
             Tcl_DStringAppendElement(dsPtr, "-translation");
         }
-        if (((flags & (TCL_READABLE|TCL_WRITABLE)) ==
-                (TCL_READABLE|TCL_WRITABLE)) && (len == 0)) {
+        if (((flags & (TCL_READABLE | TCL_WRITABLE)) == (TCL_READABLE | TCL_WRITABLE)) &&
+            (len == 0)) {
             Tcl_DStringStartSublist(dsPtr);
         }
         if (flags & TCL_READABLE) {
@@ -6013,35 +5824,34 @@ Tcl_GetChannelOption(Tcl_Interp * interp, Tcl_Channel chan, CONST char * optionN
                 Tcl_DStringAppendElement(dsPtr, "lf");
             }
         }
-        if ( !(flags & (TCL_READABLE|TCL_WRITABLE))) {
+        if (!(flags & (TCL_READABLE | TCL_WRITABLE))) {
             /* Not readable or writable (server socket) */
             Tcl_DStringAppendElement(dsPtr, "auto");
         }
-        if (((flags & (TCL_READABLE|TCL_WRITABLE)) ==
-                (TCL_READABLE|TCL_WRITABLE)) && (len == 0)) {
+        if (((flags & (TCL_READABLE | TCL_WRITABLE)) == (TCL_READABLE | TCL_WRITABLE)) &&
+            (len == 0)) {
             Tcl_DStringEndSublist(dsPtr);
         }
         if (len > 0) {
             return TCL_OK;
         }
     }
-    if (chanPtr->typePtr->getOptionProc != (Tcl_DriverGetOptionProc *) NULL) {
-	/*
+    if (chanPtr->typePtr->getOptionProc != (Tcl_DriverGetOptionProc *)NULL) {
+        /*
 	 * let the driver specific handle additional options
 	 * and result code and message.
 	 */
 
-        return (chanPtr->typePtr->getOptionProc) (chanPtr->instanceData,
-		interp, optionName, dsPtr);
+        return (chanPtr->typePtr->getOptionProc)(chanPtr->instanceData, interp, optionName, dsPtr);
     } else {
-	/*
+        /*
 	 * no driver specific options case.
 	 */
 
         if (len == 0) {
             return TCL_OK;
         }
-	return Tcl_BadChannelOption(interp, optionName, NULL);
+        return Tcl_BadChannelOption(interp, optionName, NULL);
     }
 }
 
@@ -6062,12 +5872,12 @@ Tcl_GetChannelOption(Tcl_Interp * interp, Tcl_Channel chan, CONST char * optionN
  *---------------------------------------------------------------------------
  */
 
-int
-Tcl_SetChannelOption(Tcl_Interp * interp, Tcl_Channel chan, CONST char * optionName, CONST char * newValue)
+int Tcl_SetChannelOption(Tcl_Interp *interp, Tcl_Channel chan, CONST char *optionName,
+                         CONST char *newValue)
 {
-    Channel *chanPtr = (Channel *) chan;	/* The real IO channel. */
-    ChannelState *statePtr = chanPtr->state;	/* state info for channel */
-    size_t len;			/* Length of optionName string. */
+    Channel *chanPtr = (Channel *)chan;      /* The real IO channel. */
+    ChannelState *statePtr = chanPtr->state; /* state info for channel */
+    size_t len;                              /* Length of optionName string. */
     int argc;
     CONST char **argv;
 
@@ -6076,11 +5886,10 @@ Tcl_SetChannelOption(Tcl_Interp * interp, Tcl_Channel chan, CONST char * optionN
      */
 
     if (statePtr->csPtr) {
-	if (interp) {
-	    Tcl_AppendResult(interp,
-		    "unable to set channel options: background copy in progress",
-		    (char *) NULL);
-	}
+        if (interp) {
+            Tcl_AppendResult(interp, "unable to set channel options: background copy in progress",
+                             (char *)NULL);
+        }
         return TCL_ERROR;
     }
 
@@ -6092,7 +5901,7 @@ Tcl_SetChannelOption(Tcl_Interp * interp, Tcl_Channel chan, CONST char * optionN
      */
 
     if (CheckForDeadChannel(NULL, statePtr)) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
 
     /*
@@ -6103,9 +5912,8 @@ Tcl_SetChannelOption(Tcl_Interp * interp, Tcl_Channel chan, CONST char * optionN
 
     len = strlen(optionName);
 
-    if ((len > 2) && (optionName[1] == 'b') &&
-            (strncmp(optionName, "-blocking", len) == 0)) {
-	int newMode;
+    if ((len > 2) && (optionName[1] == 'b') && (strncmp(optionName, "-blocking", len) == 0)) {
+        int newMode;
         if (Tcl_GetBoolean(interp, newValue, &newMode) == TCL_ERROR) {
             return TCL_ERROR;
         }
@@ -6114,67 +5922,63 @@ Tcl_SetChannelOption(Tcl_Interp * interp, Tcl_Channel chan, CONST char * optionN
         } else {
             newMode = TCL_MODE_NONBLOCKING;
         }
-	return SetBlockMode(interp, chanPtr, newMode);
+        return SetBlockMode(interp, chanPtr, newMode);
     } else if ((len > 7) && (optionName[1] == 'b') &&
-            (strncmp(optionName, "-buffering", len) == 0)) {
+               (strncmp(optionName, "-buffering", len) == 0)) {
         len = strlen(newValue);
         if ((newValue[0] == 'f') && (strncmp(newValue, "full", len) == 0)) {
-            statePtr->flags &=
-                (~(CHANNEL_UNBUFFERED|CHANNEL_LINEBUFFERED));
-        } else if ((newValue[0] == 'l') &&
-                (strncmp(newValue, "line", len) == 0)) {
+            statePtr->flags &= (~(CHANNEL_UNBUFFERED | CHANNEL_LINEBUFFERED));
+        } else if ((newValue[0] == 'l') && (strncmp(newValue, "line", len) == 0)) {
             statePtr->flags &= (~(CHANNEL_UNBUFFERED));
             statePtr->flags |= CHANNEL_LINEBUFFERED;
-        } else if ((newValue[0] == 'n') &&
-                (strncmp(newValue, "none", len) == 0)) {
+        } else if ((newValue[0] == 'n') && (strncmp(newValue, "none", len) == 0)) {
             statePtr->flags &= (~(CHANNEL_LINEBUFFERED));
             statePtr->flags |= CHANNEL_UNBUFFERED;
         } else {
             if (interp) {
-                Tcl_AppendResult(interp, "bad value for -buffering: ",
-                        "must be one of full, line, or none",
-                        (char *) NULL);
+                Tcl_AppendResult(interp,
+                                 "bad value for -buffering: ", "must be one of full, line, or none",
+                                 (char *)NULL);
                 return TCL_ERROR;
             }
         }
-	return TCL_OK;
+        return TCL_OK;
     } else if ((len > 7) && (optionName[1] == 'b') &&
-            (strncmp(optionName, "-buffersize", len) == 0)) {
-        statePtr->bufSize = atoi(newValue);	/* INTL: "C", UTF safe. */
+               (strncmp(optionName, "-buffersize", len) == 0)) {
+        statePtr->bufSize = atoi(newValue); /* INTL: "C", UTF safe. */
         if ((statePtr->bufSize < 10) || (statePtr->bufSize > (1024 * 1024))) {
             statePtr->bufSize = CHANNELBUFFER_DEFAULT_SIZE;
         }
     } else if ((len > 2) && (optionName[1] == 'e') &&
-	    (strncmp(optionName, "-encoding", len) == 0)) {
-	Tcl_Encoding encoding;
+               (strncmp(optionName, "-encoding", len) == 0)) {
+        Tcl_Encoding encoding;
 
-	if ((newValue[0] == '\0') || (strcmp(newValue, "binary") == 0)) {
-	    encoding = NULL;
-	} else {
-	    encoding = Tcl_GetEncoding(interp, newValue);
-	    if (encoding == NULL) {
-		return TCL_ERROR;
-	    }
-	}
-	/*
+        if ((newValue[0] == '\0') || (strcmp(newValue, "binary") == 0)) {
+            encoding = NULL;
+        } else {
+            encoding = Tcl_GetEncoding(interp, newValue);
+            if (encoding == NULL) {
+                return TCL_ERROR;
+            }
+        }
+        /*
 	 * When the channel has an escape sequence driven encoding such as
 	 * iso2022, the terminated escape sequence must write to the buffer.
 	 */
-	if ((statePtr->encoding != NULL) && (statePtr->curOutPtr != NULL)
-		&& (CheckChannelErrors(statePtr, TCL_WRITABLE) == 0)) {
-	    statePtr->outputEncodingFlags |= TCL_ENCODING_END;
-	    WriteChars(chanPtr, "", 0);
-	}
-	Tcl_FreeEncoding(statePtr->encoding);
-	statePtr->encoding = encoding;
-	statePtr->inputEncodingState = NULL;
-	statePtr->inputEncodingFlags = TCL_ENCODING_START;
-	statePtr->outputEncodingState = NULL;
-	statePtr->outputEncodingFlags = TCL_ENCODING_START;
-	statePtr->flags &= ~CHANNEL_NEED_MORE_DATA;
-	UpdateInterest(chanPtr);
-    } else if ((len > 2) && (optionName[1] == 'e') &&
-            (strncmp(optionName, "-eofchar", len) == 0)) {
+        if ((statePtr->encoding != NULL) && (statePtr->curOutPtr != NULL) &&
+            (CheckChannelErrors(statePtr, TCL_WRITABLE) == 0)) {
+            statePtr->outputEncodingFlags |= TCL_ENCODING_END;
+            WriteChars(chanPtr, "", 0);
+        }
+        Tcl_FreeEncoding(statePtr->encoding);
+        statePtr->encoding = encoding;
+        statePtr->inputEncodingState = NULL;
+        statePtr->inputEncodingFlags = TCL_ENCODING_START;
+        statePtr->outputEncodingState = NULL;
+        statePtr->outputEncodingFlags = TCL_ENCODING_START;
+        statePtr->flags &= ~CHANNEL_NEED_MORE_DATA;
+        UpdateInterest(chanPtr);
+    } else if ((len > 2) && (optionName[1] == 'e') && (strncmp(optionName, "-eofchar", len) == 0)) {
         if (Tcl_SplitList(interp, newValue, &argc, &argv) == TCL_ERROR) {
             return TCL_ERROR;
         }
@@ -6183,145 +5987,141 @@ Tcl_SetChannelOption(Tcl_Interp * interp, Tcl_Channel chan, CONST char * optionN
             statePtr->outEofChar = 0;
         } else if (argc == 1) {
             if (statePtr->flags & TCL_WRITABLE) {
-                statePtr->outEofChar = (int) argv[0][0];
+                statePtr->outEofChar = (int)argv[0][0];
             }
             if (statePtr->flags & TCL_READABLE) {
-                statePtr->inEofChar = (int) argv[0][0];
+                statePtr->inEofChar = (int)argv[0][0];
             }
         } else if (argc != 2) {
             if (interp) {
-                Tcl_AppendResult(interp,
-                        "bad value for -eofchar: should be a list of zero,",
-                        " one, or two elements", (char *) NULL);
+                Tcl_AppendResult(interp, "bad value for -eofchar: should be a list of zero,",
+                                 " one, or two elements", (char *)NULL);
             }
-            ckfree((char *) argv);
+            ckfree((char *)argv);
             return TCL_ERROR;
         } else {
             if (statePtr->flags & TCL_READABLE) {
-                statePtr->inEofChar = (int) argv[0][0];
+                statePtr->inEofChar = (int)argv[0][0];
             }
             if (statePtr->flags & TCL_WRITABLE) {
-                statePtr->outEofChar = (int) argv[1][0];
+                statePtr->outEofChar = (int)argv[1][0];
             }
         }
         if (argv != NULL) {
-            ckfree((char *) argv);
+            ckfree((char *)argv);
         }
-	return TCL_OK;
+        return TCL_OK;
     } else if ((len > 1) && (optionName[1] == 't') &&
-            (strncmp(optionName, "-translation", len) == 0)) {
-	CONST char *readMode, *writeMode;
+               (strncmp(optionName, "-translation", len) == 0)) {
+        CONST char *readMode, *writeMode;
 
         if (Tcl_SplitList(interp, newValue, &argc, &argv) == TCL_ERROR) {
             return TCL_ERROR;
         }
 
         if (argc == 1) {
-	    readMode = (statePtr->flags & TCL_READABLE) ? argv[0] : NULL;
-	    writeMode = (statePtr->flags & TCL_WRITABLE) ? argv[0] : NULL;
-	} else if (argc == 2) {
-	    readMode = (statePtr->flags & TCL_READABLE) ? argv[0] : NULL;
-	    writeMode = (statePtr->flags & TCL_WRITABLE) ? argv[1] : NULL;
-	} else {
+            readMode = (statePtr->flags & TCL_READABLE) ? argv[0] : NULL;
+            writeMode = (statePtr->flags & TCL_WRITABLE) ? argv[0] : NULL;
+        } else if (argc == 2) {
+            readMode = (statePtr->flags & TCL_READABLE) ? argv[0] : NULL;
+            writeMode = (statePtr->flags & TCL_WRITABLE) ? argv[1] : NULL;
+        } else {
             if (interp) {
-                Tcl_AppendResult(interp,
-                        "bad value for -translation: must be a one or two",
-                        " element list", (char *) NULL);
+                Tcl_AppendResult(interp, "bad value for -translation: must be a one or two",
+                                 " element list", (char *)NULL);
             }
-            ckfree((char *) argv);
+            ckfree((char *)argv);
             return TCL_ERROR;
-	}
+        }
 
-	if (readMode) {
-	    TclEolTranslation translation;
-	    if (*readMode == '\0') {
-		translation = statePtr->inputTranslation;
-	    } else if (strcmp(readMode, "auto") == 0) {
-		translation = TCL_TRANSLATE_AUTO;
-	    } else if (strcmp(readMode, "binary") == 0) {
-		translation = TCL_TRANSLATE_LF;
-		statePtr->inEofChar = 0;
-		Tcl_FreeEncoding(statePtr->encoding);
-		statePtr->encoding = NULL;
-	    } else if (strcmp(readMode, "lf") == 0) {
-		translation = TCL_TRANSLATE_LF;
-	    } else if (strcmp(readMode, "cr") == 0) {
-		translation = TCL_TRANSLATE_CR;
-	    } else if (strcmp(readMode, "crlf") == 0) {
-		translation = TCL_TRANSLATE_CRLF;
-	    } else if (strcmp(readMode, "platform") == 0) {
-		translation = TCL_PLATFORM_TRANSLATION;
-	    } else {
-		if (interp) {
-		    Tcl_AppendResult(interp,
-			    "bad value for -translation: ",
-			    "must be one of auto, binary, cr, lf, crlf,",
-			    " or platform", (char *) NULL);
-		}
-		ckfree((char *) argv);
-		return TCL_ERROR;
-	    }
+        if (readMode) {
+            TclEolTranslation translation;
+            if (*readMode == '\0') {
+                translation = statePtr->inputTranslation;
+            } else if (strcmp(readMode, "auto") == 0) {
+                translation = TCL_TRANSLATE_AUTO;
+            } else if (strcmp(readMode, "binary") == 0) {
+                translation = TCL_TRANSLATE_LF;
+                statePtr->inEofChar = 0;
+                Tcl_FreeEncoding(statePtr->encoding);
+                statePtr->encoding = NULL;
+            } else if (strcmp(readMode, "lf") == 0) {
+                translation = TCL_TRANSLATE_LF;
+            } else if (strcmp(readMode, "cr") == 0) {
+                translation = TCL_TRANSLATE_CR;
+            } else if (strcmp(readMode, "crlf") == 0) {
+                translation = TCL_TRANSLATE_CRLF;
+            } else if (strcmp(readMode, "platform") == 0) {
+                translation = TCL_PLATFORM_TRANSLATION;
+            } else {
+                if (interp) {
+                    Tcl_AppendResult(interp, "bad value for -translation: ",
+                                     "must be one of auto, binary, cr, lf, crlf,", " or platform",
+                                     (char *)NULL);
+                }
+                ckfree((char *)argv);
+                return TCL_ERROR;
+            }
 
-	    /*
+            /*
 	     * Reset the EOL flags since we need to look at any buffered
 	     * data to see if the new translation mode allows us to
 	     * complete the line.
 	     */
 
-	    if (translation != statePtr->inputTranslation) {
-		statePtr->inputTranslation = translation;
-		statePtr->flags &= ~(INPUT_SAW_CR);
-		statePtr->flags &= ~(CHANNEL_NEED_MORE_DATA);
-		UpdateInterest(chanPtr);
-	    }
-	}
-	if (writeMode) {
-	    if (*writeMode == '\0') {
-		/* Do nothing. */
-	    } else if (strcmp(writeMode, "auto") == 0) {
-		/*
+            if (translation != statePtr->inputTranslation) {
+                statePtr->inputTranslation = translation;
+                statePtr->flags &= ~(INPUT_SAW_CR);
+                statePtr->flags &= ~(CHANNEL_NEED_MORE_DATA);
+                UpdateInterest(chanPtr);
+            }
+        }
+        if (writeMode) {
+            if (*writeMode == '\0') {
+                /* Do nothing. */
+            } else if (strcmp(writeMode, "auto") == 0) {
+                /*
 		 * This is a hack to get TCP sockets to produce output
 		 * in CRLF mode if they are being set into AUTO mode.
 		 * A better solution for achieving this effect will be
 		 * coded later.
 		 */
 
-		if (strcmp(Tcl_ChannelName(chanPtr->typePtr), "tcp") == 0) {
-		    statePtr->outputTranslation = TCL_TRANSLATE_CRLF;
-		} else {
-		    statePtr->outputTranslation = TCL_PLATFORM_TRANSLATION;
-		}
-	    } else if (strcmp(writeMode, "binary") == 0) {
-		statePtr->outEofChar = 0;
-		statePtr->outputTranslation = TCL_TRANSLATE_LF;
-		Tcl_FreeEncoding(statePtr->encoding);
-		statePtr->encoding = NULL;
-	    } else if (strcmp(writeMode, "lf") == 0) {
-		statePtr->outputTranslation = TCL_TRANSLATE_LF;
-	    } else if (strcmp(writeMode, "cr") == 0) {
-		statePtr->outputTranslation = TCL_TRANSLATE_CR;
-	    } else if (strcmp(writeMode, "crlf") == 0) {
-		statePtr->outputTranslation = TCL_TRANSLATE_CRLF;
-	    } else if (strcmp(writeMode, "platform") == 0) {
-		statePtr->outputTranslation = TCL_PLATFORM_TRANSLATION;
-	    } else {
-		if (interp) {
-		    Tcl_AppendResult(interp,
-			    "bad value for -translation: ",
-			    "must be one of auto, binary, cr, lf, crlf,",
-			    " or platform", (char *) NULL);
-		}
-		ckfree((char *) argv);
-		return TCL_ERROR;
-	    }
-	}
-        ckfree((char *) argv);
+                if (strcmp(Tcl_ChannelName(chanPtr->typePtr), "tcp") == 0) {
+                    statePtr->outputTranslation = TCL_TRANSLATE_CRLF;
+                } else {
+                    statePtr->outputTranslation = TCL_PLATFORM_TRANSLATION;
+                }
+            } else if (strcmp(writeMode, "binary") == 0) {
+                statePtr->outEofChar = 0;
+                statePtr->outputTranslation = TCL_TRANSLATE_LF;
+                Tcl_FreeEncoding(statePtr->encoding);
+                statePtr->encoding = NULL;
+            } else if (strcmp(writeMode, "lf") == 0) {
+                statePtr->outputTranslation = TCL_TRANSLATE_LF;
+            } else if (strcmp(writeMode, "cr") == 0) {
+                statePtr->outputTranslation = TCL_TRANSLATE_CR;
+            } else if (strcmp(writeMode, "crlf") == 0) {
+                statePtr->outputTranslation = TCL_TRANSLATE_CRLF;
+            } else if (strcmp(writeMode, "platform") == 0) {
+                statePtr->outputTranslation = TCL_PLATFORM_TRANSLATION;
+            } else {
+                if (interp) {
+                    Tcl_AppendResult(interp, "bad value for -translation: ",
+                                     "must be one of auto, binary, cr, lf, crlf,", " or platform",
+                                     (char *)NULL);
+                }
+                ckfree((char *)argv);
+                return TCL_ERROR;
+            }
+        }
+        ckfree((char *)argv);
         return TCL_OK;
     } else if (chanPtr->typePtr->setOptionProc != NULL) {
-        return (*chanPtr->typePtr->setOptionProc)(chanPtr->instanceData,
-                interp, optionName, newValue);
+        return (*chanPtr->typePtr->setOptionProc)(chanPtr->instanceData, interp, optionName,
+                                                  newValue);
     } else {
-	return Tcl_BadChannelOption(interp, optionName, (char *) NULL);
+        return Tcl_BadChannelOption(interp, optionName, (char *)NULL);
     }
 
     /*
@@ -6329,17 +6129,16 @@ Tcl_SetChannelOption(Tcl_Interp * interp, Tcl_Channel chan, CONST char * optionN
      */
 
     if (statePtr->saveInBufPtr != NULL) {
-	RecycleBuffer(statePtr, statePtr->saveInBufPtr, 1);
-	statePtr->saveInBufPtr = NULL;
+        RecycleBuffer(statePtr, statePtr->saveInBufPtr, 1);
+        statePtr->saveInBufPtr = NULL;
     }
     if (statePtr->inQueueHead != NULL) {
-	if ((statePtr->inQueueHead->nextPtr == NULL)
-		&& (statePtr->inQueueHead->nextAdded ==
-			statePtr->inQueueHead->nextRemoved)) {
-	    RecycleBuffer(statePtr, statePtr->inQueueHead, 1);
-	    statePtr->inQueueHead = NULL;
-	    statePtr->inQueueTail = NULL;
-	}
+        if ((statePtr->inQueueHead->nextPtr == NULL) &&
+            (statePtr->inQueueHead->nextAdded == statePtr->inQueueHead->nextRemoved)) {
+            RecycleBuffer(statePtr, statePtr->inQueueHead, 1);
+            statePtr->inQueueHead = NULL;
+            statePtr->inQueueTail = NULL;
+        }
     }
 
     /*
@@ -6347,12 +6146,11 @@ Tcl_SetChannelOption(Tcl_Interp * interp, Tcl_Channel chan, CONST char * optionN
      */
 
     if (statePtr->outputStage != NULL) {
-	ckfree((char *) statePtr->outputStage);
-	statePtr->outputStage = NULL;
+        ckfree((char *)statePtr->outputStage);
+        statePtr->outputStage = NULL;
     }
     if ((statePtr->encoding != NULL) && (statePtr->flags & TCL_WRITABLE)) {
-	statePtr->outputStage = (char *)
-	    ckalloc((unsigned) (statePtr->bufSize + 2));
+        statePtr->outputStage = (char *)ckalloc((unsigned)(statePtr->bufSize + 2));
     }
     return TCL_OK;
 }
@@ -6377,10 +6175,9 @@ Tcl_SetChannelOption(Tcl_Interp * interp, Tcl_Channel chan, CONST char * optionN
  *----------------------------------------------------------------------
  */
 
-static void
-CleanupChannelHandlers(Tcl_Interp * interp, Channel * chanPtr)
+static void CleanupChannelHandlers(Tcl_Interp *interp, Channel *chanPtr)
 {
-    ChannelState *statePtr = chanPtr->state;	/* state info for channel */
+    ChannelState *statePtr = chanPtr->state; /* state info for channel */
     EventScriptRecord *sPtr, *prevPtr, *nextPtr;
 
     /*
@@ -6388,23 +6185,21 @@ CleanupChannelHandlers(Tcl_Interp * interp, Channel * chanPtr)
      * given interpreter.
      */
 
-    for (sPtr = statePtr->scriptRecordPtr,
-             prevPtr = (EventScriptRecord *) NULL;
-	 sPtr != (EventScriptRecord *) NULL;
-	 sPtr = nextPtr) {
+    for (sPtr = statePtr->scriptRecordPtr, prevPtr = (EventScriptRecord *)NULL;
+         sPtr != (EventScriptRecord *)NULL; sPtr = nextPtr) {
         nextPtr = sPtr->nextPtr;
         if (sPtr->interp == interp) {
-            if (prevPtr == (EventScriptRecord *) NULL) {
+            if (prevPtr == (EventScriptRecord *)NULL) {
                 statePtr->scriptRecordPtr = nextPtr;
             } else {
                 prevPtr->nextPtr = nextPtr;
             }
 
-            Tcl_DeleteChannelHandler((Tcl_Channel) chanPtr,
-                    TclChannelEventScriptInvoker, (ClientData) sPtr);
+            Tcl_DeleteChannelHandler((Tcl_Channel)chanPtr, TclChannelEventScriptInvoker,
+                                     (ClientData)sPtr);
 
-	    Tcl_DecrRefCount(sPtr->scriptPtr);
-            ckfree((char *) sPtr);
+            Tcl_DecrRefCount(sPtr->scriptPtr);
+            ckfree((char *)sPtr);
         } else {
             prevPtr = sPtr;
         }
@@ -6430,16 +6225,15 @@ CleanupChannelHandlers(Tcl_Interp * interp, Channel * chanPtr)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_NotifyChannel(Tcl_Channel channel, int mask)
+void Tcl_NotifyChannel(Tcl_Channel channel, int mask)
 {
-    Channel *chanPtr = (Channel *) channel;
-    ChannelState *statePtr = chanPtr->state;	/* state info for channel */
+    Channel *chanPtr = (Channel *)channel;
+    ChannelState *statePtr = chanPtr->state; /* state info for channel */
     ChannelHandler *chPtr;
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
     NextChannelHandler nh;
-    Channel* upChanPtr;
-    Tcl_ChannelType* upTypePtr;
+    Channel *upChanPtr;
+    Tcl_ChannelType *upTypePtr;
 
     /*
      * In contrast to the other API functions this procedure walks towards
@@ -6453,26 +6247,26 @@ Tcl_NotifyChannel(Tcl_Channel channel, int mask)
      * generate their own events and pass them upward.
      */
 
-    while (mask && (chanPtr->upChanPtr != ((Channel*) NULL))) {
-	Tcl_DriverHandlerProc* upHandlerProc;
+    while (mask && (chanPtr->upChanPtr != ((Channel *)NULL))) {
+        Tcl_DriverHandlerProc *upHandlerProc;
 
         upChanPtr = chanPtr->upChanPtr;
-	upTypePtr = upChanPtr->typePtr;
-	upHandlerProc = Tcl_ChannelHandlerProc(upTypePtr);
-	if (upHandlerProc != NULL) {
-	    mask = (*upHandlerProc) (upChanPtr->instanceData, mask);
-	}
+        upTypePtr = upChanPtr->typePtr;
+        upHandlerProc = Tcl_ChannelHandlerProc(upTypePtr);
+        if (upHandlerProc != NULL) {
+            mask = (*upHandlerProc)(upChanPtr->instanceData, mask);
+        }
 
-	/* ELSE:
+        /* ELSE:
 	 * Ignore transformations which are unable to handle the event
 	 * coming from below. Assume that they don't change the mask and
 	 * pass it on.
 	 */
 
-	chanPtr = upChanPtr;
+        chanPtr = upChanPtr;
     }
 
-    channel = (Tcl_Channel) chanPtr;
+    channel = (Tcl_Channel)chanPtr;
 
     /*
      * Here we have either reached the top of the stack or the mask is
@@ -6490,8 +6284,8 @@ Tcl_NotifyChannel(Tcl_Channel channel, int mask)
      * Preserve the channel struct in case the script closes it.
      */
 
-    Tcl_Preserve((ClientData) channel);
-    Tcl_Preserve((ClientData) statePtr);
+    Tcl_Preserve((ClientData)channel);
+    Tcl_Preserve((ClientData)statePtr);
 
     /*
      * If we are flushing in the background, be sure to call FlushChannel
@@ -6501,8 +6295,8 @@ Tcl_NotifyChannel(Tcl_Channel channel, int mask)
      */
 
     if ((statePtr->flags & BG_FLUSH_SCHEDULED) && (mask & TCL_WRITABLE)) {
-	FlushChannel(NULL, chanPtr, 1);
-	mask &= ~TCL_WRITABLE;
+        FlushChannel(NULL, chanPtr, 1);
+        mask &= ~TCL_WRITABLE;
     }
 
     /*
@@ -6510,23 +6304,23 @@ Tcl_NotifyChannel(Tcl_Channel channel, int mask)
      * ChannelHandlerEventProc.
      */
 
-    nh.nextHandlerPtr = (ChannelHandler *) NULL;
+    nh.nextHandlerPtr = (ChannelHandler *)NULL;
     nh.nestedHandlerPtr = tsdPtr->nestedHandlerPtr;
     tsdPtr->nestedHandlerPtr = &nh;
 
-    for (chPtr = statePtr->chPtr; chPtr != (ChannelHandler *) NULL; ) {
-	/*
+    for (chPtr = statePtr->chPtr; chPtr != (ChannelHandler *)NULL;) {
+        /*
 	 * If this channel handler is interested in any of the events that
 	 * have occurred on the channel, invoke its procedure.
 	 */
 
-	if ((chPtr->mask & mask) != 0) {
-	    nh.nextHandlerPtr = chPtr->nextPtr;
-	    (*(chPtr->proc))(chPtr->clientData, mask);
-	    chPtr = nh.nextHandlerPtr;
-	} else {
-	    chPtr = chPtr->nextPtr;
-	}
+        if ((chPtr->mask & mask) != 0) {
+            nh.nextHandlerPtr = chPtr->nextPtr;
+            (*(chPtr->proc))(chPtr->clientData, mask);
+            chPtr = nh.nextHandlerPtr;
+        } else {
+            chPtr = chPtr->nextPtr;
+        }
     }
 
     /*
@@ -6539,8 +6333,8 @@ Tcl_NotifyChannel(Tcl_Channel channel, int mask)
         UpdateInterest(chanPtr);
     }
 
-    Tcl_Release((ClientData) statePtr);
-    Tcl_Release((ClientData) channel);
+    Tcl_Release((ClientData)statePtr);
+    Tcl_Release((ClientData)channel);
 
     tsdPtr->nestedHandlerPtr = nh.nestedHandlerPtr;
 }
@@ -6562,10 +6356,9 @@ Tcl_NotifyChannel(Tcl_Channel channel, int mask)
  *----------------------------------------------------------------------
  */
 
-static void
-UpdateInterest(Channel * chanPtr)
+static void UpdateInterest(Channel *chanPtr)
 {
-    ChannelState *statePtr = chanPtr->state;	/* state info for channel */
+    ChannelState *statePtr = chanPtr->state; /* state info for channel */
     int mask = statePtr->interestMask;
 
     /*
@@ -6574,7 +6367,7 @@ UpdateInterest(Channel * chanPtr)
      */
 
     if (statePtr->flags & BG_FLUSH_SCHEDULED) {
-	mask |= TCL_WRITABLE;
+        mask |= TCL_WRITABLE;
     }
 
     /*
@@ -6585,13 +6378,12 @@ UpdateInterest(Channel * chanPtr)
      */
 
     if (mask & TCL_READABLE) {
-	if (!(statePtr->flags & CHANNEL_NEED_MORE_DATA)
-		&& (statePtr->inQueueHead != (ChannelBuffer *) NULL)
-		&& (statePtr->inQueueHead->nextRemoved <
-			statePtr->inQueueHead->nextAdded)) {
-	    mask &= ~TCL_READABLE;
+        if (!(statePtr->flags & CHANNEL_NEED_MORE_DATA) &&
+            (statePtr->inQueueHead != (ChannelBuffer *)NULL) &&
+            (statePtr->inQueueHead->nextRemoved < statePtr->inQueueHead->nextAdded)) {
+            mask &= ~TCL_READABLE;
 
-	    /*
+            /*
 	     * Andreas Kupries, April 11, 2003
 	     *
 	     * Some operating systems (Solaris 2.6 and higher (but not
@@ -6631,13 +6423,12 @@ UpdateInterest(Channel * chanPtr)
 	     * and also passes the testsuite on all of them.
 	     */
 
-	    mask &= ~TCL_EXCEPTION;
+            mask &= ~TCL_EXCEPTION;
 
-	    if (!statePtr->timer) {
-		statePtr->timer = Tcl_CreateTimerHandler(0, ChannelTimerProc,
-			(ClientData) chanPtr);
-	    }
-	}
+            if (!statePtr->timer) {
+                statePtr->timer = Tcl_CreateTimerHandler(0, ChannelTimerProc, (ClientData)chanPtr);
+            }
+        }
     }
     (chanPtr->typePtr->watchProc)(chanPtr->instanceData, mask);
 }
@@ -6659,44 +6450,40 @@ UpdateInterest(Channel * chanPtr)
  *----------------------------------------------------------------------
  */
 
-static void
-ChannelTimerProc(ClientData clientData)
+static void ChannelTimerProc(ClientData clientData)
 {
-    Channel *chanPtr = (Channel *) clientData;
-    ChannelState *statePtr = chanPtr->state;	/* state info for channel */
+    Channel *chanPtr = (Channel *)clientData;
+    ChannelState *statePtr = chanPtr->state; /* state info for channel */
 
-    if (!(statePtr->flags & CHANNEL_NEED_MORE_DATA)
-	    && (statePtr->interestMask & TCL_READABLE)
-	    && (statePtr->inQueueHead != (ChannelBuffer *) NULL)
-	    && (statePtr->inQueueHead->nextRemoved <
-		    statePtr->inQueueHead->nextAdded)) {
-	/*
+    if (!(statePtr->flags & CHANNEL_NEED_MORE_DATA) && (statePtr->interestMask & TCL_READABLE) &&
+        (statePtr->inQueueHead != (ChannelBuffer *)NULL) &&
+        (statePtr->inQueueHead->nextRemoved < statePtr->inQueueHead->nextAdded)) {
+        /*
 	 * Restart the timer in case a channel handler reenters the
 	 * event loop before UpdateInterest gets called by Tcl_NotifyChannel.
 	 */
 
-	statePtr->timer = Tcl_CreateTimerHandler(0, ChannelTimerProc,
-		(ClientData) chanPtr);
+        statePtr->timer = Tcl_CreateTimerHandler(0, ChannelTimerProc, (ClientData)chanPtr);
 
-	/* Set the TIMER flag to notify the higher levels that the
+        /* Set the TIMER flag to notify the higher levels that the
 	 * driver might have no data for us. We do this only if we are
 	 * in non-blocking mode and the driver has no BlockModeProc
 	 * because only then we really don't know if the driver will
 	 * block or not. A similar test is done in "PeekAhead".
 	 */
 
-	if ((statePtr->flags & CHANNEL_NONBLOCKING) &&
-	    (Tcl_ChannelBlockModeProc(chanPtr->typePtr) == NULL)) {
-	    statePtr->flags |= CHANNEL_TIMER_FEV;
-	}
-	Tcl_Preserve((ClientData) statePtr);
-	Tcl_NotifyChannel((Tcl_Channel)chanPtr, TCL_READABLE);
+        if ((statePtr->flags & CHANNEL_NONBLOCKING) &&
+            (Tcl_ChannelBlockModeProc(chanPtr->typePtr) == NULL)) {
+            statePtr->flags |= CHANNEL_TIMER_FEV;
+        }
+        Tcl_Preserve((ClientData)statePtr);
+        Tcl_NotifyChannel((Tcl_Channel)chanPtr, TCL_READABLE);
 
-	statePtr->flags &= ~CHANNEL_TIMER_FEV;
-	Tcl_Release((ClientData) statePtr);
+        statePtr->flags &= ~CHANNEL_TIMER_FEV;
+        Tcl_Release((ClientData)statePtr);
     } else {
-	statePtr->timer = NULL;
-	UpdateInterest(chanPtr);
+        statePtr->timer = NULL;
+        UpdateInterest(chanPtr);
     }
 }
 
@@ -6722,12 +6509,12 @@ ChannelTimerProc(ClientData clientData)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_CreateChannelHandler(Tcl_Channel chan, int mask, Tcl_ChannelProc * proc, ClientData clientData)
+void Tcl_CreateChannelHandler(Tcl_Channel chan, int mask, Tcl_ChannelProc *proc,
+                              ClientData clientData)
 {
     ChannelHandler *chPtr;
-    Channel *chanPtr = (Channel *) chan;
-    ChannelState *statePtr = chanPtr->state;	/* state info for channel */
+    Channel *chanPtr = (Channel *)chan;
+    ChannelState *statePtr = chanPtr->state; /* state info for channel */
 
     /*
      * Check whether this channel handler is not already registered. If
@@ -6735,16 +6522,14 @@ Tcl_CreateChannelHandler(Tcl_Channel chan, int mask, Tcl_ChannelProc * proc, Cli
      * current values).
      */
 
-    for (chPtr = statePtr->chPtr;
-	 chPtr != (ChannelHandler *) NULL;
-	 chPtr = chPtr->nextPtr) {
+    for (chPtr = statePtr->chPtr; chPtr != (ChannelHandler *)NULL; chPtr = chPtr->nextPtr) {
         if ((chPtr->chanPtr == chanPtr) && (chPtr->proc == proc) &&
-                (chPtr->clientData == clientData)) {
+            (chPtr->clientData == clientData)) {
             break;
         }
     }
-    if (chPtr == (ChannelHandler *) NULL) {
-        chPtr = (ChannelHandler *) ckalloc((unsigned) sizeof(ChannelHandler));
+    if (chPtr == (ChannelHandler *)NULL) {
+        chPtr = (ChannelHandler *)ckalloc((unsigned)sizeof(ChannelHandler));
         chPtr->mask = 0;
         chPtr->proc = proc;
         chPtr->clientData = clientData;
@@ -6767,10 +6552,8 @@ Tcl_CreateChannelHandler(Tcl_Channel chan, int mask, Tcl_ChannelProc * proc, Cli
      */
 
     statePtr->interestMask = 0;
-    for (chPtr = statePtr->chPtr;
-	 chPtr != (ChannelHandler *) NULL;
-	 chPtr = chPtr->nextPtr) {
-	statePtr->interestMask |= chPtr->mask;
+    for (chPtr = statePtr->chPtr; chPtr != (ChannelHandler *)NULL; chPtr = chPtr->nextPtr) {
+        statePtr->interestMask |= chPtr->mask;
     }
 
     UpdateInterest(statePtr->topChanPtr);
@@ -6795,30 +6578,28 @@ Tcl_CreateChannelHandler(Tcl_Channel chan, int mask, Tcl_ChannelProc * proc, Cli
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_DeleteChannelHandler(chan, proc, clientData)
-    Tcl_Channel chan;		/* The channel for which to remove the
+void Tcl_DeleteChannelHandler(chan, proc,
+                              clientData) Tcl_Channel chan; /* The channel for which to remove the
                                  * callback. */
-    Tcl_ChannelProc *proc;	/* The procedure in the callback to delete. */
-    ClientData clientData;	/* The client data in the callback
+Tcl_ChannelProc *proc; /* The procedure in the callback to delete. */
+ClientData clientData; /* The client data in the callback
                                  * to delete. */
 
 {
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
     ChannelHandler *chPtr, *prevChPtr;
-    Channel *chanPtr = (Channel *) chan;
-    ChannelState *statePtr = chanPtr->state;	/* state info for channel */
+    Channel *chanPtr = (Channel *)chan;
+    ChannelState *statePtr = chanPtr->state; /* state info for channel */
     NextChannelHandler *nhPtr;
 
     /*
      * Find the entry and the previous one in the list.
      */
 
-    for (prevChPtr = (ChannelHandler *) NULL, chPtr = statePtr->chPtr;
-	 chPtr != (ChannelHandler *) NULL;
-	 chPtr = chPtr->nextPtr) {
-        if ((chPtr->chanPtr == chanPtr) && (chPtr->clientData == clientData)
-                && (chPtr->proc == proc)) {
+    for (prevChPtr = (ChannelHandler *)NULL, chPtr = statePtr->chPtr;
+         chPtr != (ChannelHandler *)NULL; chPtr = chPtr->nextPtr) {
+        if ((chPtr->chanPtr == chanPtr) && (chPtr->clientData == clientData) &&
+            (chPtr->proc == proc)) {
             break;
         }
         prevChPtr = chPtr;
@@ -6828,7 +6609,7 @@ Tcl_DeleteChannelHandler(chan, proc, clientData)
      * If not found, return without doing anything.
      */
 
-    if (chPtr == (ChannelHandler *) NULL) {
+    if (chPtr == (ChannelHandler *)NULL) {
         return;
     }
 
@@ -6837,9 +6618,8 @@ Tcl_DeleteChannelHandler(chan, proc, clientData)
      * process the next one instead - we are going to delete *this* one.
      */
 
-    for (nhPtr = tsdPtr->nestedHandlerPtr;
-	 nhPtr != (NextChannelHandler *) NULL;
-	 nhPtr = nhPtr->nestedHandlerPtr) {
+    for (nhPtr = tsdPtr->nestedHandlerPtr; nhPtr != (NextChannelHandler *)NULL;
+         nhPtr = nhPtr->nestedHandlerPtr) {
         if (nhPtr->nextHandlerPtr == chPtr) {
             nhPtr->nextHandlerPtr = chPtr->nextPtr;
         }
@@ -6849,12 +6629,12 @@ Tcl_DeleteChannelHandler(chan, proc, clientData)
      * Splice it out of the list of channel handlers.
      */
 
-    if (prevChPtr == (ChannelHandler *) NULL) {
+    if (prevChPtr == (ChannelHandler *)NULL) {
         statePtr->chPtr = chPtr->nextPtr;
     } else {
         prevChPtr->nextPtr = chPtr->nextPtr;
     }
-    ckfree((char *) chPtr);
+    ckfree((char *)chPtr);
 
     /*
      * Recompute the interest list for the channel, so that infinite loops
@@ -6863,9 +6643,7 @@ Tcl_DeleteChannelHandler(chan, proc, clientData)
      */
 
     statePtr->interestMask = 0;
-    for (chPtr = statePtr->chPtr;
-	 chPtr != (ChannelHandler *) NULL;
-	 chPtr = chPtr->nextPtr) {
+    for (chPtr = statePtr->chPtr; chPtr != (ChannelHandler *)NULL; chPtr = chPtr->nextPtr) {
         statePtr->interestMask |= chPtr->mask;
     }
 
@@ -6889,16 +6667,13 @@ Tcl_DeleteChannelHandler(chan, proc, clientData)
  *----------------------------------------------------------------------
  */
 
-static void
-DeleteScriptRecord(Tcl_Interp * interp, Channel * chanPtr, int mask)
+static void DeleteScriptRecord(Tcl_Interp *interp, Channel *chanPtr, int mask)
 {
-    ChannelState *statePtr = chanPtr->state;	/* state info for channel */
+    ChannelState *statePtr = chanPtr->state; /* state info for channel */
     EventScriptRecord *esPtr, *prevEsPtr;
 
-    for (esPtr = statePtr->scriptRecordPtr,
-             prevEsPtr = (EventScriptRecord *) NULL;
-	 esPtr != (EventScriptRecord *) NULL;
-	 prevEsPtr = esPtr, esPtr = esPtr->nextPtr) {
+    for (esPtr = statePtr->scriptRecordPtr, prevEsPtr = (EventScriptRecord *)NULL;
+         esPtr != (EventScriptRecord *)NULL; prevEsPtr = esPtr, esPtr = esPtr->nextPtr) {
         if ((esPtr->interp == interp) && (esPtr->mask == mask)) {
             if (esPtr == statePtr->scriptRecordPtr) {
                 statePtr->scriptRecordPtr = esPtr->nextPtr;
@@ -6906,11 +6681,11 @@ DeleteScriptRecord(Tcl_Interp * interp, Channel * chanPtr, int mask)
                 prevEsPtr->nextPtr = esPtr->nextPtr;
             }
 
-            Tcl_DeleteChannelHandler((Tcl_Channel) chanPtr,
-                    TclChannelEventScriptInvoker, (ClientData) esPtr);
+            Tcl_DeleteChannelHandler((Tcl_Channel)chanPtr, TclChannelEventScriptInvoker,
+                                     (ClientData)esPtr);
 
-	    Tcl_DecrRefCount(esPtr->scriptPtr);
-            ckfree((char *) esPtr);
+            Tcl_DecrRefCount(esPtr->scriptPtr);
+            ckfree((char *)esPtr);
 
             break;
         }
@@ -6934,26 +6709,23 @@ DeleteScriptRecord(Tcl_Interp * interp, Channel * chanPtr, int mask)
  *----------------------------------------------------------------------
  */
 
-static void
-CreateScriptRecord(Tcl_Interp * interp, Channel * chanPtr, int mask, Tcl_Obj * scriptPtr)
+static void CreateScriptRecord(Tcl_Interp *interp, Channel *chanPtr, int mask, Tcl_Obj *scriptPtr)
 {
-    ChannelState *statePtr = chanPtr->state;	/* state info for channel */
+    ChannelState *statePtr = chanPtr->state; /* state info for channel */
     EventScriptRecord *esPtr;
 
-    for (esPtr = statePtr->scriptRecordPtr;
-	 esPtr != (EventScriptRecord *) NULL;
-	 esPtr = esPtr->nextPtr) {
+    for (esPtr = statePtr->scriptRecordPtr; esPtr != (EventScriptRecord *)NULL;
+         esPtr = esPtr->nextPtr) {
         if ((esPtr->interp == interp) && (esPtr->mask == mask)) {
-	    Tcl_DecrRefCount(esPtr->scriptPtr);
-	    esPtr->scriptPtr = (Tcl_Obj *) NULL;
+            Tcl_DecrRefCount(esPtr->scriptPtr);
+            esPtr->scriptPtr = (Tcl_Obj *)NULL;
             break;
         }
     }
-    if (esPtr == (EventScriptRecord *) NULL) {
-        esPtr = (EventScriptRecord *) ckalloc((unsigned)
-                sizeof(EventScriptRecord));
-        Tcl_CreateChannelHandler((Tcl_Channel) chanPtr, mask,
-                TclChannelEventScriptInvoker, (ClientData) esPtr);
+    if (esPtr == (EventScriptRecord *)NULL) {
+        esPtr = (EventScriptRecord *)ckalloc((unsigned)sizeof(EventScriptRecord));
+        Tcl_CreateChannelHandler((Tcl_Channel)chanPtr, mask, TclChannelEventScriptInvoker,
+                                 (ClientData)esPtr);
         esPtr->nextPtr = statePtr->scriptRecordPtr;
         statePtr->scriptRecordPtr = esPtr;
     }
@@ -6982,20 +6754,19 @@ CreateScriptRecord(Tcl_Interp * interp, Channel * chanPtr, int mask, Tcl_Obj * s
  *----------------------------------------------------------------------
  */
 
-void
-TclChannelEventScriptInvoker(ClientData clientData, int mask)
+void TclChannelEventScriptInvoker(ClientData clientData, int mask)
 {
-    Tcl_Interp *interp;		/* Interpreter in which to eval the script. */
-    Channel *chanPtr;		/* The channel for which this handler is
+    Tcl_Interp *interp;       /* Interpreter in which to eval the script. */
+    Channel *chanPtr;         /* The channel for which this handler is
                                  * registered. */
-    EventScriptRecord *esPtr;	/* The event script + interpreter to eval it
+    EventScriptRecord *esPtr; /* The event script + interpreter to eval it
                                  * in. */
-    int result;			/* Result of call to eval script. */
+    int result;               /* Result of call to eval script. */
 
-    esPtr	= (EventScriptRecord *) clientData;
-    chanPtr	= esPtr->chanPtr;
-    mask	= esPtr->mask;
-    interp	= esPtr->interp;
+    esPtr = (EventScriptRecord *)clientData;
+    chanPtr = esPtr->chanPtr;
+    mask = esPtr->mask;
+    interp = esPtr->interp;
 
     /*
      * We must preserve the interpreter so we can report errors on it
@@ -7003,7 +6774,7 @@ TclChannelEventScriptInvoker(ClientData clientData, int mask)
      * that is done by Tcl_NotifyChannel before calling channel handlers.
      */
 
-    Tcl_Preserve((ClientData) interp);
+    Tcl_Preserve((ClientData)interp);
     result = Tcl_EvalObjEx(interp, esPtr->scriptPtr, TCL_EVAL_GLOBAL);
 
     /*
@@ -7015,12 +6786,12 @@ TclChannelEventScriptInvoker(ClientData clientData, int mask)
      */
 
     if (result != TCL_OK) {
-	if (chanPtr->typePtr != NULL) {
-	    DeleteScriptRecord(interp, chanPtr, mask);
-	}
+        if (chanPtr->typePtr != NULL) {
+            DeleteScriptRecord(interp, chanPtr, mask);
+        }
         Tcl_BackgroundError(interp);
     }
-    Tcl_Release((ClientData) interp);
+    Tcl_Release((ClientData)interp);
 }
 
 /*
@@ -7042,41 +6813,38 @@ TclChannelEventScriptInvoker(ClientData clientData, int mask)
  *----------------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-int
-Tcl_FileEventObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+/* ARGSUSED */
+int Tcl_FileEventObjCmd(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
-    Channel *chanPtr;			/* The channel to create
+    Channel *chanPtr;       /* The channel to create
                                          * the handler for. */
-    ChannelState *statePtr;		/* state info for channel */
-    Tcl_Channel chan;			/* The opaque type for the channel. */
+    ChannelState *statePtr; /* state info for channel */
+    Tcl_Channel chan;       /* The opaque type for the channel. */
     char *chanName;
-    int modeIndex;			/* Index of mode argument. */
+    int modeIndex; /* Index of mode argument. */
     int mask;
-    static CONST char *modeOptions[] = {"readable", "writable", NULL};
-    static int maskArray[] = {TCL_READABLE, TCL_WRITABLE};
+    static CONST char *modeOptions[] = { "readable", "writable", NULL };
+    static int maskArray[] = { TCL_READABLE, TCL_WRITABLE };
 
     if ((objc != 3) && (objc != 4)) {
-	Tcl_WrongNumArgs(interp, 1, objv, "channelId event ?script?");
-	return TCL_ERROR;
+        Tcl_WrongNumArgs(interp, 1, objv, "channelId event ?script?");
+        return TCL_ERROR;
     }
-    if (Tcl_GetIndexFromObj(interp, objv[2], modeOptions, "event name", 0,
-	    &modeIndex) != TCL_OK) {
-	return TCL_ERROR;
+    if (Tcl_GetIndexFromObj(interp, objv[2], modeOptions, "event name", 0, &modeIndex) != TCL_OK) {
+        return TCL_ERROR;
     }
     mask = maskArray[modeIndex];
 
     chanName = Tcl_GetString(objv[1]);
     chan = Tcl_GetChannel(interp, chanName, NULL);
-    if (chan == (Tcl_Channel) NULL) {
-	return TCL_ERROR;
+    if (chan == (Tcl_Channel)NULL) {
+        return TCL_ERROR;
     }
-    chanPtr  = (Channel *) chan;
+    chanPtr = (Channel *)chan;
     statePtr = chanPtr->state;
     if ((statePtr->flags & mask) == 0) {
         Tcl_AppendResult(interp, "channel is not ",
-                (mask == TCL_READABLE) ? "readable" : "writable",
-                (char *) NULL);
+                         (mask == TCL_READABLE) ? "readable" : "writable", (char *)NULL);
         return TCL_ERROR;
     }
 
@@ -7085,15 +6853,14 @@ Tcl_FileEventObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Ob
      */
 
     if (objc == 3) {
-	EventScriptRecord *esPtr;
-	for (esPtr = statePtr->scriptRecordPtr;
-             esPtr != (EventScriptRecord *) NULL;
+        EventScriptRecord *esPtr;
+        for (esPtr = statePtr->scriptRecordPtr; esPtr != (EventScriptRecord *)NULL;
              esPtr = esPtr->nextPtr) {
-	    if ((esPtr->interp == interp) && (esPtr->mask == mask)) {
-		Tcl_SetObjResult(interp, esPtr->scriptPtr);
-		break;
-	    }
-	}
+            if ((esPtr->interp == interp) && (esPtr->mask == mask)) {
+                Tcl_SetObjResult(interp, esPtr->scriptPtr);
+                break;
+            }
+        }
         return TCL_OK;
     }
 
@@ -7138,32 +6905,32 @@ Tcl_FileEventObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Ob
  *----------------------------------------------------------------------
  */
 
-int
-TclCopyChannel(Tcl_Interp * interp, Tcl_Channel inChan, Tcl_Channel outChan, int toRead, Tcl_Obj * cmdPtr)
+int TclCopyChannel(Tcl_Interp *interp, Tcl_Channel inChan, Tcl_Channel outChan, int toRead,
+                   Tcl_Obj *cmdPtr)
 {
-    Channel *inPtr = (Channel *) inChan;
-    Channel *outPtr = (Channel *) outChan;
+    Channel *inPtr = (Channel *)inChan;
+    Channel *outPtr = (Channel *)outChan;
     ChannelState *inStatePtr, *outStatePtr;
     int readFlags, writeFlags;
     CopyState *csPtr;
     int nonBlocking = (cmdPtr) ? CHANNEL_NONBLOCKING : 0;
 
-    inStatePtr	= inPtr->state;
-    outStatePtr	= outPtr->state;
+    inStatePtr = inPtr->state;
+    outStatePtr = outPtr->state;
 
     if (inStatePtr->csPtr) {
-	Tcl_AppendStringsToObj(Tcl_GetObjResult(interp), "channel \"",
-		Tcl_GetChannelName(inChan), "\" is busy", NULL);
-	return TCL_ERROR;
+        Tcl_AppendStringsToObj(Tcl_GetObjResult(interp), "channel \"", Tcl_GetChannelName(inChan),
+                               "\" is busy", NULL);
+        return TCL_ERROR;
     }
     if (outStatePtr->csPtr) {
-	Tcl_AppendStringsToObj(Tcl_GetObjResult(interp), "channel \"",
-		Tcl_GetChannelName(outChan), "\" is busy", NULL);
-	return TCL_ERROR;
+        Tcl_AppendStringsToObj(Tcl_GetObjResult(interp), "channel \"", Tcl_GetChannelName(outChan),
+                               "\" is busy", NULL);
+        return TCL_ERROR;
     }
 
-    readFlags	= inStatePtr->flags;
-    writeFlags	= outStatePtr->flags;
+    readFlags = inStatePtr->flags;
+    writeFlags = outStatePtr->flags;
 
     /*
      * Set up the blocking mode appropriately.  Background copies need
@@ -7172,33 +6939,30 @@ TclCopyChannel(Tcl_Interp * interp, Tcl_Channel inChan, Tcl_Channel outChan, int
      */
 
     if (nonBlocking != (readFlags & CHANNEL_NONBLOCKING)) {
-	if (SetBlockMode(interp, inPtr,
-		nonBlocking ? TCL_MODE_NONBLOCKING : TCL_MODE_BLOCKING)
-		!= TCL_OK) {
-	    return TCL_ERROR;
-	}
+        if (SetBlockMode(interp, inPtr, nonBlocking ? TCL_MODE_NONBLOCKING : TCL_MODE_BLOCKING) !=
+            TCL_OK) {
+            return TCL_ERROR;
+        }
     }
     if (inPtr != outPtr) {
-	if (nonBlocking != (writeFlags & CHANNEL_NONBLOCKING)) {
-	    if (SetBlockMode(NULL, outPtr,
-		    nonBlocking ? TCL_MODE_NONBLOCKING : TCL_MODE_BLOCKING)
-		    != TCL_OK) {
-		if (nonBlocking != (readFlags & CHANNEL_NONBLOCKING)) {
-		    SetBlockMode(NULL, inPtr,
-			    (readFlags & CHANNEL_NONBLOCKING)
-			    ? TCL_MODE_NONBLOCKING : TCL_MODE_BLOCKING);
-		    return TCL_ERROR;
-		}
-	    }
-	}
+        if (nonBlocking != (writeFlags & CHANNEL_NONBLOCKING)) {
+            if (SetBlockMode(NULL, outPtr,
+                             nonBlocking ? TCL_MODE_NONBLOCKING : TCL_MODE_BLOCKING) != TCL_OK) {
+                if (nonBlocking != (readFlags & CHANNEL_NONBLOCKING)) {
+                    SetBlockMode(NULL, inPtr,
+                                 (readFlags & CHANNEL_NONBLOCKING) ? TCL_MODE_NONBLOCKING
+                                                                   : TCL_MODE_BLOCKING);
+                    return TCL_ERROR;
+                }
+            }
+        }
     }
 
     /*
      * Make sure the output side is unbuffered.
      */
 
-    outStatePtr->flags = (outStatePtr->flags & ~(CHANNEL_LINEBUFFERED))
-	| CHANNEL_UNBUFFERED;
+    outStatePtr->flags = (outStatePtr->flags & ~(CHANNEL_LINEBUFFERED)) | CHANNEL_UNBUFFERED;
 
     /*
      * Allocate a new CopyState to maintain info about the current copy in
@@ -7206,17 +6970,17 @@ TclCopyChannel(Tcl_Interp * interp, Tcl_Channel inChan, Tcl_Channel outChan, int
      * completed.
      */
 
-    csPtr = (CopyState*) ckalloc(sizeof(CopyState) + inStatePtr->bufSize);
-    csPtr->bufSize    = inStatePtr->bufSize;
-    csPtr->readPtr    = inPtr;
-    csPtr->writePtr   = outPtr;
-    csPtr->readFlags  = readFlags;
+    csPtr = (CopyState *)ckalloc(sizeof(CopyState) + inStatePtr->bufSize);
+    csPtr->bufSize = inStatePtr->bufSize;
+    csPtr->readPtr = inPtr;
+    csPtr->writePtr = outPtr;
+    csPtr->readFlags = readFlags;
     csPtr->writeFlags = writeFlags;
-    csPtr->toRead     = toRead;
-    csPtr->total      = 0;
-    csPtr->interp     = interp;
+    csPtr->toRead = toRead;
+    csPtr->total = 0;
+    csPtr->interp = interp;
     if (cmdPtr) {
-	Tcl_IncrRefCount(cmdPtr);
+        Tcl_IncrRefCount(cmdPtr);
     }
     csPtr->cmdPtr = cmdPtr;
     inStatePtr->csPtr = csPtr;
@@ -7246,25 +7010,24 @@ TclCopyChannel(Tcl_Interp * interp, Tcl_Channel inChan, Tcl_Channel outChan, int
  *----------------------------------------------------------------------
  */
 
-static int
-CopyData(CopyState * csPtr, int mask)
+static int CopyData(CopyState *csPtr, int mask)
 {
     Tcl_Interp *interp;
     Tcl_Obj *cmdPtr, *errObj = NULL, *bufObj = NULL;
     Tcl_Channel inChan, outChan;
     ChannelState *inStatePtr, *outStatePtr;
     int result = TCL_OK, size, total, sizeb;
-    char* buffer;
+    char *buffer;
 
     int inBinary, outBinary, sameEncoding; /* Encoding control */
-    int underflow;	/* input underflow */
+    int underflow;                         /* input underflow */
 
-    inChan	= (Tcl_Channel) csPtr->readPtr;
-    outChan	= (Tcl_Channel) csPtr->writePtr;
-    inStatePtr	= csPtr->readPtr->state;
-    outStatePtr	= csPtr->writePtr->state;
-    interp	= csPtr->interp;
-    cmdPtr	= csPtr->cmdPtr;
+    inChan = (Tcl_Channel)csPtr->readPtr;
+    outChan = (Tcl_Channel)csPtr->writePtr;
+    inStatePtr = csPtr->readPtr->state;
+    outStatePtr = csPtr->writePtr->state;
+    interp = csPtr->interp;
+    cmdPtr = csPtr->cmdPtr;
 
     /*
      * Copy the data the slow way, using the translation mechanism.
@@ -7274,126 +7037,122 @@ CopyData(CopyState * csPtr, int mask)
      * thus gets the bottom of the stack.
      */
 
-    inBinary     = (inStatePtr->encoding  == NULL);
-    outBinary    = (outStatePtr->encoding == NULL);
-    sameEncoding = (inStatePtr->encoding  == outStatePtr->encoding);
+    inBinary = (inStatePtr->encoding == NULL);
+    outBinary = (outStatePtr->encoding == NULL);
+    sameEncoding = (inStatePtr->encoding == outStatePtr->encoding);
 
     if (!(inBinary || sameEncoding)) {
-        bufObj = Tcl_NewObj ();
-	Tcl_IncrRefCount (bufObj);
+        bufObj = Tcl_NewObj();
+        Tcl_IncrRefCount(bufObj);
     }
 
     while (csPtr->toRead != 0) {
-	/*
+        /*
 	 * Check for unreported background errors.
 	 */
 
-	if (inStatePtr->unreportedError != 0) {
-	    Tcl_SetErrno(inStatePtr->unreportedError);
-	    inStatePtr->unreportedError = 0;
-	    goto readError;
-	}
-	if (outStatePtr->unreportedError != 0) {
-	    Tcl_SetErrno(outStatePtr->unreportedError);
-	    outStatePtr->unreportedError = 0;
-	    goto writeError;
-	}
+        if (inStatePtr->unreportedError != 0) {
+            Tcl_SetErrno(inStatePtr->unreportedError);
+            inStatePtr->unreportedError = 0;
+            goto readError;
+        }
+        if (outStatePtr->unreportedError != 0) {
+            Tcl_SetErrno(outStatePtr->unreportedError);
+            outStatePtr->unreportedError = 0;
+            goto writeError;
+        }
 
-	/*
+        /*
 	 * Read up to bufSize bytes.
 	 */
 
-	if ((csPtr->toRead == -1) || (csPtr->toRead > csPtr->bufSize)) {
-	    sizeb = csPtr->bufSize;
-	} else {
-	    sizeb = csPtr->toRead;
-	}
+        if ((csPtr->toRead == -1) || (csPtr->toRead > csPtr->bufSize)) {
+            sizeb = csPtr->bufSize;
+        } else {
+            sizeb = csPtr->toRead;
+        }
 
-	if (inBinary || sameEncoding) {
-	    size = DoRead(inStatePtr->topChanPtr, csPtr->buffer, sizeb);
-	} else {
-	    size = DoReadChars(inStatePtr->topChanPtr, bufObj, sizeb, 0 /* No append */);
-	}
-	underflow = (size >= 0) && (size < sizeb);	/* input underflow */
+        if (inBinary || sameEncoding) {
+            size = DoRead(inStatePtr->topChanPtr, csPtr->buffer, sizeb);
+        } else {
+            size = DoReadChars(inStatePtr->topChanPtr, bufObj, sizeb, 0 /* No append */);
+        }
+        underflow = (size >= 0) && (size < sizeb); /* input underflow */
 
-	if (size < 0) {
-	    readError:
-	    errObj = Tcl_NewObj();
-	    Tcl_AppendStringsToObj(errObj, "error reading \"",
-		    Tcl_GetChannelName(inChan), "\": ",
-		    Tcl_PosixError(interp), (char *) NULL);
-	    break;
-	} else if (underflow) {
-	    /*
+        if (size < 0) {
+        readError:
+            errObj = Tcl_NewObj();
+            Tcl_AppendStringsToObj(errObj, "error reading \"", Tcl_GetChannelName(inChan),
+                                   "\": ", Tcl_PosixError(interp), (char *)NULL);
+            break;
+        } else if (underflow) {
+            /*
 	     * We had an underflow on the read side.  If we are at EOF,
 	     * then the copying is done, otherwise set up a channel
 	     * handler to detect when the channel becomes readable again.
 	     */
 
-	    if ((size == 0) && Tcl_Eof(inChan)) {
-		break;
-	    }
-	    if (! Tcl_Eof(inChan) && !(mask & TCL_READABLE)) {
-		if (mask & TCL_WRITABLE) {
-		    Tcl_DeleteChannelHandler(outChan, CopyEventProc,
-			    (ClientData) csPtr);
-		}
-		Tcl_CreateChannelHandler(inChan, TCL_READABLE,
-			CopyEventProc, (ClientData) csPtr);
-	    }
-	    if (size == 0) {
-	        if (bufObj != (Tcl_Obj*) NULL) {
-		    Tcl_DecrRefCount (bufObj);
-		    bufObj = (Tcl_Obj*) NULL;
-		}
-		return TCL_OK;
-	    }
-	}
+            if ((size == 0) && Tcl_Eof(inChan)) {
+                break;
+            }
+            if (!Tcl_Eof(inChan) && !(mask & TCL_READABLE)) {
+                if (mask & TCL_WRITABLE) {
+                    Tcl_DeleteChannelHandler(outChan, CopyEventProc, (ClientData)csPtr);
+                }
+                Tcl_CreateChannelHandler(inChan, TCL_READABLE, CopyEventProc, (ClientData)csPtr);
+            }
+            if (size == 0) {
+                if (bufObj != (Tcl_Obj *)NULL) {
+                    Tcl_DecrRefCount(bufObj);
+                    bufObj = (Tcl_Obj *)NULL;
+                }
+                return TCL_OK;
+            }
+        }
 
-	/*
+        /*
 	 * Now write the buffer out.
 	 */
 
-	if (inBinary || sameEncoding) {
-	    buffer = csPtr->buffer;
-	    sizeb = size;
-	} else {
-	    buffer = Tcl_GetStringFromObj (bufObj, &sizeb);
-	}
+        if (inBinary || sameEncoding) {
+            buffer = csPtr->buffer;
+            sizeb = size;
+        } else {
+            buffer = Tcl_GetStringFromObj(bufObj, &sizeb);
+        }
 
-	if (outBinary || sameEncoding) {
-	    sizeb = DoWrite(outStatePtr->topChanPtr, buffer, sizeb);
-	} else {
-	    sizeb = DoWriteChars(outStatePtr->topChanPtr, buffer, sizeb);
-	}
+        if (outBinary || sameEncoding) {
+            sizeb = DoWrite(outStatePtr->topChanPtr, buffer, sizeb);
+        } else {
+            sizeb = DoWriteChars(outStatePtr->topChanPtr, buffer, sizeb);
+        }
 
-	if (inBinary || sameEncoding) {
-	    /* Both read and write counted bytes */
-	    size = sizeb;
-	} /* else : Read counted characters, write counted bytes, i.e. size != sizeb */
+        if (inBinary || sameEncoding) {
+            /* Both read and write counted bytes */
+            size = sizeb;
+        } /* else : Read counted characters, write counted bytes, i.e. size != sizeb */
 
-	if (sizeb < 0) {
-	    writeError:
-	    errObj = Tcl_NewObj();
-	    Tcl_AppendStringsToObj(errObj, "error writing \"",
-		    Tcl_GetChannelName(outChan), "\": ",
-		    Tcl_PosixError(interp), (char *) NULL);
-	    break;
-	}
+        if (sizeb < 0) {
+        writeError:
+            errObj = Tcl_NewObj();
+            Tcl_AppendStringsToObj(errObj, "error writing \"", Tcl_GetChannelName(outChan),
+                                   "\": ", Tcl_PosixError(interp), (char *)NULL);
+            break;
+        }
 
-	/*
+        /*
 	 * Update the current byte count.  Do it now so the count is
 	 * valid before a return or break takes us out of the loop.
 	 * The invariant at the top of the loop should be that
 	 * csPtr->toRead holds the number of bytes left to copy.
 	 */
 
-	if (csPtr->toRead != -1) {
-	    csPtr->toRead -= size;
-	}
-	csPtr->total += size;
+        if (csPtr->toRead != -1) {
+            csPtr->toRead -= size;
+        }
+        csPtr->total += size;
 
-	/*
+        /*
 	 * Break loop if EOF && (size>0)
 	 */
 
@@ -7401,55 +7160,52 @@ CopyData(CopyState * csPtr, int mask)
             break;
         }
 
-	/*
+        /*
 	 * Check to see if the write is happening in the background.  If so,
 	 * stop copying and wait for the channel to become writable again.
 	 * After input underflow we already installed a readable handler
 	 * therefore we don't need a writable handler.
 	 */
 
-	if ( ! underflow && (outStatePtr->flags & BG_FLUSH_SCHEDULED) ) {
-	    if (!(mask & TCL_WRITABLE)) {
-		if (mask & TCL_READABLE) {
-		    Tcl_DeleteChannelHandler(inChan, CopyEventProc,
-			    (ClientData) csPtr);
-		}
-		Tcl_CreateChannelHandler(outChan, TCL_WRITABLE,
-			CopyEventProc, (ClientData) csPtr);
-	    }
-	    if (bufObj != (Tcl_Obj*) NULL) {
-	        Tcl_DecrRefCount (bufObj);
-		bufObj = (Tcl_Obj*) NULL;
-	    }
-	    return TCL_OK;
-	}
+        if (!underflow && (outStatePtr->flags & BG_FLUSH_SCHEDULED)) {
+            if (!(mask & TCL_WRITABLE)) {
+                if (mask & TCL_READABLE) {
+                    Tcl_DeleteChannelHandler(inChan, CopyEventProc, (ClientData)csPtr);
+                }
+                Tcl_CreateChannelHandler(outChan, TCL_WRITABLE, CopyEventProc, (ClientData)csPtr);
+            }
+            if (bufObj != (Tcl_Obj *)NULL) {
+                Tcl_DecrRefCount(bufObj);
+                bufObj = (Tcl_Obj *)NULL;
+            }
+            return TCL_OK;
+        }
 
-	/*
+        /*
 	 * For background copies, we only do one buffer per invocation so
 	 * we don't starve the rest of the system.
 	 */
 
-	if (cmdPtr) {
-	    /*
+        if (cmdPtr) {
+            /*
 	     * The first time we enter this code, there won't be a
 	     * channel handler established yet, so do it here.
 	     */
 
-	    if (mask == 0) {
-		Tcl_CreateChannelHandler(outChan, TCL_WRITABLE,
-			CopyEventProc, (ClientData) csPtr);
-	    }
-	    if (bufObj != (Tcl_Obj*) NULL) {
-	        Tcl_DecrRefCount (bufObj);
-		bufObj = (Tcl_Obj*) NULL;
-	    }
-	    return TCL_OK;
-	}
+            if (mask == 0) {
+                Tcl_CreateChannelHandler(outChan, TCL_WRITABLE, CopyEventProc, (ClientData)csPtr);
+            }
+            if (bufObj != (Tcl_Obj *)NULL) {
+                Tcl_DecrRefCount(bufObj);
+                bufObj = (Tcl_Obj *)NULL;
+            }
+            return TCL_OK;
+        }
     } /* while */
 
-    if (bufObj != (Tcl_Obj*) NULL) {
-        Tcl_DecrRefCount (bufObj);
-	bufObj = (Tcl_Obj*) NULL;
+    if (bufObj != (Tcl_Obj *)NULL) {
+        Tcl_DecrRefCount(bufObj);
+        bufObj = (Tcl_Obj *)NULL;
     }
 
     /*
@@ -7459,36 +7215,36 @@ CopyData(CopyState * csPtr, int mask)
 
     total = csPtr->total;
     if (cmdPtr) {
-	/*
+        /*
 	 * Get a private copy of the command so we can mutate it
 	 * by adding arguments.  Note that StopCopy frees our saved
 	 * reference to the original command obj.
 	 */
 
-	cmdPtr = Tcl_DuplicateObj(cmdPtr);
-	Tcl_IncrRefCount(cmdPtr);
-	StopCopy(csPtr);
-	Tcl_Preserve((ClientData) interp);
+        cmdPtr = Tcl_DuplicateObj(cmdPtr);
+        Tcl_IncrRefCount(cmdPtr);
+        StopCopy(csPtr);
+        Tcl_Preserve((ClientData)interp);
 
-	Tcl_ListObjAppendElement(interp, cmdPtr, Tcl_NewIntObj(total));
-	if (errObj) {
-	    Tcl_ListObjAppendElement(interp, cmdPtr, errObj);
-	}
-	if (Tcl_EvalObjEx(interp, cmdPtr, TCL_EVAL_GLOBAL) != TCL_OK) {
-	    Tcl_BackgroundError(interp);
-	    result = TCL_ERROR;
-	}
-	Tcl_DecrRefCount(cmdPtr);
-	Tcl_Release((ClientData) interp);
+        Tcl_ListObjAppendElement(interp, cmdPtr, Tcl_NewIntObj(total));
+        if (errObj) {
+            Tcl_ListObjAppendElement(interp, cmdPtr, errObj);
+        }
+        if (Tcl_EvalObjEx(interp, cmdPtr, TCL_EVAL_GLOBAL) != TCL_OK) {
+            Tcl_BackgroundError(interp);
+            result = TCL_ERROR;
+        }
+        Tcl_DecrRefCount(cmdPtr);
+        Tcl_Release((ClientData)interp);
     } else {
-	StopCopy(csPtr);
-	if (errObj) {
-	    Tcl_SetObjResult(interp, errObj);
-	    result = TCL_ERROR;
-	} else {
-	    Tcl_ResetResult(interp);
-	    Tcl_SetIntObj(Tcl_GetObjResult(interp), total);
-	}
+        StopCopy(csPtr);
+        if (errObj) {
+            Tcl_SetObjResult(interp, errObj);
+            result = TCL_ERROR;
+        } else {
+            Tcl_ResetResult(interp);
+            Tcl_SetIntObj(Tcl_GetObjResult(interp), total);
+        }
     }
     return result;
 }
@@ -7512,15 +7268,14 @@ CopyData(CopyState * csPtr, int mask)
  *----------------------------------------------------------------------
  */
 
-static int
-DoRead(Channel * chanPtr, char * bufPtr, int toRead)
+static int DoRead(Channel *chanPtr, char *bufPtr, int toRead)
 {
-    ChannelState *statePtr = chanPtr->state;	/* state info for channel */
-    int copied;			/* How many characters were copied into
+    ChannelState *statePtr = chanPtr->state; /* state info for channel */
+    int copied;                              /* How many characters were copied into
                                  * the result string? */
-    int copiedNow;		/* How many characters were copied from
+    int copiedNow;                           /* How many characters were copied from
                                  * the current input buffer? */
-    int result;			/* Of calling GetInput. */
+    int result;                              /* Of calling GetInput. */
 
     /*
      * If we have not encountered a sticky EOF, clear the EOF bit. Either
@@ -7534,15 +7289,14 @@ DoRead(Channel * chanPtr, char * bufPtr, int toRead)
     statePtr->flags &= ~(CHANNEL_BLOCKED | CHANNEL_NEED_MORE_DATA);
 
     for (copied = 0; copied < toRead; copied += copiedNow) {
-        copiedNow = CopyAndTranslateBuffer(statePtr, bufPtr + copied,
-                toRead - copied);
+        copiedNow = CopyAndTranslateBuffer(statePtr, bufPtr + copied, toRead - copied);
         if (copiedNow == 0) {
             if (statePtr->flags & CHANNEL_EOF) {
-		goto done;
+                goto done;
             }
             if (statePtr->flags & CHANNEL_BLOCKED) {
                 if (statePtr->flags & CHANNEL_NONBLOCKING) {
-		    goto done;
+                    goto done;
                 }
                 statePtr->flags &= (~(CHANNEL_BLOCKED));
             }
@@ -7551,14 +7305,14 @@ DoRead(Channel * chanPtr, char * bufPtr, int toRead)
                 if (result != EAGAIN) {
                     copied = -1;
                 }
-		goto done;
+                goto done;
             }
         }
     }
 
     statePtr->flags &= (~(CHANNEL_BLOCKED));
 
-    done:
+done:
     /*
      * Update the notifier state so we don't block while there is still
      * data in the buffers.
@@ -7587,15 +7341,14 @@ DoRead(Channel * chanPtr, char * bufPtr, int toRead)
  *----------------------------------------------------------------------
  */
 
-static int
-CopyAndTranslateBuffer(ChannelState * statePtr, char * result, int space)
+static int CopyAndTranslateBuffer(ChannelState *statePtr, char *result, int space)
 {
-    ChannelBuffer *bufPtr;	/* The buffer from which to copy bytes. */
-    int bytesInBuffer;		/* How many bytes are available to be
+    ChannelBuffer *bufPtr; /* The buffer from which to copy bytes. */
+    int bytesInBuffer;     /* How many bytes are available to be
                                  * copied in the current input buffer? */
-    int copied;			/* How many characters were already copied
+    int copied;            /* How many characters were already copied
                                  * into the destination space? */
-    int i;			/* Iterates over the copied input looking
+    int i;                 /* Iterates over the copied input looking
                                  * for the input eofChar. */
 
     /*
@@ -7605,7 +7358,7 @@ CopyAndTranslateBuffer(ChannelState * statePtr, char * result, int space)
      * Note also that if the buffer is empty, we leave it in the queue.
      */
 
-    if (statePtr->inQueueHead == (ChannelBuffer *) NULL) {
+    if (statePtr->inQueueHead == (ChannelBuffer *)NULL) {
         return 0;
     }
     bufPtr = statePtr->inQueueHead;
@@ -7613,151 +7366,141 @@ CopyAndTranslateBuffer(ChannelState * statePtr, char * result, int space)
 
     copied = 0;
     switch (statePtr->inputTranslation) {
-        case TCL_TRANSLATE_LF: {
-            if (bytesInBuffer == 0) {
-                return 0;
-            }
+    case TCL_TRANSLATE_LF: {
+        if (bytesInBuffer == 0) {
+            return 0;
+        }
 
-	    /*
+        /*
              * Copy the current chunk into the result buffer.
              */
 
-	    if (bytesInBuffer < space) {
-		space = bytesInBuffer;
-	    }
-	    memcpy((VOID *) result,
-		    (VOID *) (bufPtr->buf + bufPtr->nextRemoved),
-		    (size_t) space);
-	    bufPtr->nextRemoved += space;
-	    copied = space;
-            break;
-	}
-        case TCL_TRANSLATE_CR: {
-	    char *end;
+        if (bytesInBuffer < space) {
+            space = bytesInBuffer;
+        }
+        memcpy((VOID *)result, (VOID *)(bufPtr->buf + bufPtr->nextRemoved), (size_t)space);
+        bufPtr->nextRemoved += space;
+        copied = space;
+        break;
+    }
+    case TCL_TRANSLATE_CR: {
+        char *end;
 
-            if (bytesInBuffer == 0) {
-                return 0;
-            }
+        if (bytesInBuffer == 0) {
+            return 0;
+        }
 
-	    /*
+        /*
              * Copy the current chunk into the result buffer, then
              * replace all \r with \n.
              */
 
-	    if (bytesInBuffer < space) {
-		space = bytesInBuffer;
-	    }
-	    memcpy((VOID *) result,
-		    (VOID *) (bufPtr->buf + bufPtr->nextRemoved),
-		    (size_t) space);
-	    bufPtr->nextRemoved += space;
-	    copied = space;
+        if (bytesInBuffer < space) {
+            space = bytesInBuffer;
+        }
+        memcpy((VOID *)result, (VOID *)(bufPtr->buf + bufPtr->nextRemoved), (size_t)space);
+        bufPtr->nextRemoved += space;
+        copied = space;
 
-	    for (end = result + copied; result < end; result++) {
-		if (*result == '\r') {
-		    *result = '\n';
-		}
+        for (end = result + copied; result < end; result++) {
+            if (*result == '\r') {
+                *result = '\n';
             }
-            break;
-	}
-        case TCL_TRANSLATE_CRLF: {
-	    char *src, *end, *dst;
-	    int curByte;
+        }
+        break;
+    }
+    case TCL_TRANSLATE_CRLF: {
+        char *src, *end, *dst;
+        int curByte;
 
-            /*
+        /*
              * If there is a held-back "\r" at EOF, produce it now.
              */
 
-	    if (bytesInBuffer == 0) {
-                if ((statePtr->flags & (INPUT_SAW_CR | CHANNEL_EOF)) ==
-                        (INPUT_SAW_CR | CHANNEL_EOF)) {
-                    result[0] = '\r';
-                    statePtr->flags &= ~INPUT_SAW_CR;
-                    return 1;
-                }
-                return 0;
+        if (bytesInBuffer == 0) {
+            if ((statePtr->flags & (INPUT_SAW_CR | CHANNEL_EOF)) == (INPUT_SAW_CR | CHANNEL_EOF)) {
+                result[0] = '\r';
+                statePtr->flags &= ~INPUT_SAW_CR;
+                return 1;
             }
+            return 0;
+        }
 
-            /*
+        /*
              * Copy the current chunk and replace "\r\n" with "\n"
              * (but not standalone "\r"!).
              */
 
-	    if (bytesInBuffer < space) {
-		space = bytesInBuffer;
-	    }
-	    memcpy((VOID *) result,
-		    (VOID *) (bufPtr->buf + bufPtr->nextRemoved),
-		    (size_t) space);
-	    bufPtr->nextRemoved += space;
-	    copied = space;
+        if (bytesInBuffer < space) {
+            space = bytesInBuffer;
+        }
+        memcpy((VOID *)result, (VOID *)(bufPtr->buf + bufPtr->nextRemoved), (size_t)space);
+        bufPtr->nextRemoved += space;
+        copied = space;
 
-	    end = result + copied;
-	    dst = result;
-	    for (src = result; src < end; src++) {
-		curByte = *src;
-		if (curByte == '\n') {
-                    statePtr->flags &= ~INPUT_SAW_CR;
-		} else if (statePtr->flags & INPUT_SAW_CR) {
-		    statePtr->flags &= ~INPUT_SAW_CR;
-		    *dst = '\r';
-		    dst++;
-		}
-		if (curByte == '\r') {
-		    statePtr->flags |= INPUT_SAW_CR;
-		} else {
-		    *dst = (char) curByte;
-		    dst++;
-		}
-	    }
-	    copied = dst - result;
-	    break;
-	}
-        case TCL_TRANSLATE_AUTO: {
-	    char *src, *end, *dst;
-	    int curByte;
-
-            if (bytesInBuffer == 0) {
-                return 0;
+        end = result + copied;
+        dst = result;
+        for (src = result; src < end; src++) {
+            curByte = *src;
+            if (curByte == '\n') {
+                statePtr->flags &= ~INPUT_SAW_CR;
+            } else if (statePtr->flags & INPUT_SAW_CR) {
+                statePtr->flags &= ~INPUT_SAW_CR;
+                *dst = '\r';
+                dst++;
             }
+            if (curByte == '\r') {
+                statePtr->flags |= INPUT_SAW_CR;
+            } else {
+                *dst = (char)curByte;
+                dst++;
+            }
+        }
+        copied = dst - result;
+        break;
+    }
+    case TCL_TRANSLATE_AUTO: {
+        char *src, *end, *dst;
+        int curByte;
 
-            /*
+        if (bytesInBuffer == 0) {
+            return 0;
+        }
+
+        /*
              * Loop over the current buffer, converting "\r" and "\r\n"
              * to "\n".
              */
 
-	    if (bytesInBuffer < space) {
-		space = bytesInBuffer;
-	    }
-	    memcpy((VOID *) result,
-		    (VOID *) (bufPtr->buf + bufPtr->nextRemoved),
-		    (size_t) space);
-	    bufPtr->nextRemoved += space;
-	    copied = space;
+        if (bytesInBuffer < space) {
+            space = bytesInBuffer;
+        }
+        memcpy((VOID *)result, (VOID *)(bufPtr->buf + bufPtr->nextRemoved), (size_t)space);
+        bufPtr->nextRemoved += space;
+        copied = space;
 
-	    end = result + copied;
-	    dst = result;
-	    for (src = result; src < end; src++) {
-		curByte = *src;
-		if (curByte == '\r') {
-		    statePtr->flags |= INPUT_SAW_CR;
-		    *dst = '\n';
-		    dst++;
-		} else {
-		    if ((curByte != '\n') ||
-			    !(statePtr->flags & INPUT_SAW_CR)) {
-			*dst = (char) curByte;
-			dst++;
-		    }
-		    statePtr->flags &= ~INPUT_SAW_CR;
-		}
-	    }
-	    copied = dst - result;
-            break;
-	}
-        default: {
-            panic("unknown eol translation mode");
-	}
+        end = result + copied;
+        dst = result;
+        for (src = result; src < end; src++) {
+            curByte = *src;
+            if (curByte == '\r') {
+                statePtr->flags |= INPUT_SAW_CR;
+                *dst = '\n';
+                dst++;
+            } else {
+                if ((curByte != '\n') || !(statePtr->flags & INPUT_SAW_CR)) {
+                    *dst = (char)curByte;
+                    dst++;
+                }
+                statePtr->flags &= ~INPUT_SAW_CR;
+            }
+        }
+        copied = dst - result;
+        break;
+    }
+    default: {
+        panic("unknown eol translation mode");
+    }
     }
 
     /*
@@ -7768,15 +7511,15 @@ CopyAndTranslateBuffer(ChannelState * statePtr, char * result, int space)
 
     if (statePtr->inEofChar != 0) {
         for (i = 0; i < copied; i++) {
-            if (result[i] == (char) statePtr->inEofChar) {
-		/*
+            if (result[i] == (char)statePtr->inEofChar) {
+                /*
 		 * Set sticky EOF so that no further input is presented
 		 * to the caller.
 		 */
 
-		statePtr->flags |= (CHANNEL_EOF | CHANNEL_STICKY_EOF);
-		statePtr->inputEncodingFlags |= TCL_ENCODING_END;
-		copied = i;
+                statePtr->flags |= (CHANNEL_EOF | CHANNEL_STICKY_EOF);
+                statePtr->inputEncodingFlags |= TCL_ENCODING_END;
+                copied = i;
                 break;
             }
         }
@@ -7788,8 +7531,8 @@ CopyAndTranslateBuffer(ChannelState * statePtr, char * result, int space)
 
     if (bufPtr->nextRemoved == bufPtr->nextAdded) {
         statePtr->inQueueHead = bufPtr->nextPtr;
-        if (statePtr->inQueueHead == (ChannelBuffer *) NULL) {
-            statePtr->inQueueTail = (ChannelBuffer *) NULL;
+        if (statePtr->inQueueHead == (ChannelBuffer *)NULL) {
+            statePtr->inQueueTail = (ChannelBuffer *)NULL;
         }
         RecycleBuffer(statePtr, bufPtr, 0);
     }
@@ -7820,13 +7563,12 @@ CopyAndTranslateBuffer(ChannelState * statePtr, char * result, int space)
  *----------------------------------------------------------------------
  */
 
-static int
-CopyBuffer(Channel * chanPtr, char * result, int space)
+static int CopyBuffer(Channel *chanPtr, char *result, int space)
 {
-    ChannelBuffer *bufPtr;	/* The buffer from which to copy bytes. */
-    int bytesInBuffer;		/* How many bytes are available to be
+    ChannelBuffer *bufPtr; /* The buffer from which to copy bytes. */
+    int bytesInBuffer;     /* How many bytes are available to be
                                  * copied in the current input buffer? */
-    int copied;			/* How many characters were already copied
+    int copied;            /* How many characters were already copied
                                  * into the destination space? */
 
     /*
@@ -7837,7 +7579,7 @@ CopyBuffer(Channel * chanPtr, char * result, int space)
      * don't leave it in the queue, but recycle it.
      */
 
-    if (chanPtr->inQueueHead == (ChannelBuffer *) NULL) {
+    if (chanPtr->inQueueHead == (ChannelBuffer *)NULL) {
         return 0;
     }
     bufPtr = chanPtr->inQueueHead;
@@ -7847,8 +7589,8 @@ CopyBuffer(Channel * chanPtr, char * result, int space)
 
     if (bytesInBuffer == 0) {
         RecycleBuffer(chanPtr->state, bufPtr, 0);
-	chanPtr->inQueueHead = (ChannelBuffer*) NULL;
-	chanPtr->inQueueTail = (ChannelBuffer*) NULL;
+        chanPtr->inQueueHead = (ChannelBuffer *)NULL;
+        chanPtr->inQueueTail = (ChannelBuffer *)NULL;
         return 0;
     }
 
@@ -7860,9 +7602,7 @@ CopyBuffer(Channel * chanPtr, char * result, int space)
         space = bytesInBuffer;
     }
 
-    memcpy((VOID *) result,
-	   (VOID *) (bufPtr->buf + bufPtr->nextRemoved),
-	   (size_t) space);
+    memcpy((VOID *)result, (VOID *)(bufPtr->buf + bufPtr->nextRemoved), (size_t)space);
     bufPtr->nextRemoved += space;
     copied = space;
 
@@ -7878,8 +7618,8 @@ CopyBuffer(Channel * chanPtr, char * result, int space)
 
     if (bufPtr->nextRemoved == bufPtr->nextAdded) {
         chanPtr->inQueueHead = bufPtr->nextPtr;
-        if (chanPtr->inQueueHead == (ChannelBuffer *) NULL) {
-            chanPtr->inQueueTail = (ChannelBuffer *) NULL;
+        if (chanPtr->inQueueHead == (ChannelBuffer *)NULL) {
+            chanPtr->inQueueTail = (ChannelBuffer *)NULL;
         }
         RecycleBuffer(chanPtr->state, bufPtr, 0);
     }
@@ -7912,27 +7652,26 @@ CopyBuffer(Channel * chanPtr, char * result, int space)
  *----------------------------------------------------------------------
  */
 
-static int
-DoWrite(Channel * chanPtr, CONST char * src, int srcLen)
+static int DoWrite(Channel *chanPtr, CONST char *src, int srcLen)
 {
-    ChannelState *statePtr = chanPtr->state;	/* state info for channel */
-    ChannelBuffer *outBufPtr;		/* Current output buffer. */
-    int foundNewline;			/* Did we find a newline in output? */
+    ChannelState *statePtr = chanPtr->state; /* state info for channel */
+    ChannelBuffer *outBufPtr;                /* Current output buffer. */
+    int foundNewline;                        /* Did we find a newline in output? */
     char *dPtr;
-    CONST char *sPtr;			/* Search variables for newline. */
-    int crsent;				/* In CRLF eol translation mode,
+    CONST char *sPtr;    /* Search variables for newline. */
+    int crsent;          /* In CRLF eol translation mode,
                                          * remember the fact that a CR was
                                          * output to the channel without
                                          * its following NL. */
-    int i;				/* Loop index for newline search. */
-    int destCopied;			/* How many bytes were used in this
+    int i;               /* Loop index for newline search. */
+    int destCopied;      /* How many bytes were used in this
                                          * destination buffer to hold the
                                          * output? */
-    int totalDestCopied;		/* How many bytes total were
+    int totalDestCopied; /* How many bytes total were
                                          * copied to the channel buffer? */
-    int srcCopied;			/* How many bytes were copied from
+    int srcCopied;       /* How many bytes were copied from
                                          * the source string? */
-    char *destPtr;			/* Where in line to copy to? */
+    char *destPtr;       /* Where in line to copy to? */
 
     /*
      * If we are in network (or windows) translation mode, record the fact
@@ -7950,12 +7689,11 @@ DoWrite(Channel * chanPtr, CONST char * src, int srcLen)
     totalDestCopied = 0;
 
     while (srcLen > 0) {
-
         /*
          * Make sure there is a current output buffer to accept output.
          */
 
-        if (statePtr->curOutPtr == (ChannelBuffer *) NULL) {
+        if (statePtr->curOutPtr == (ChannelBuffer *)NULL) {
             statePtr->curOutPtr = AllocChannelBuffer(statePtr->bufSize);
         }
 
@@ -7968,41 +7706,40 @@ DoWrite(Channel * chanPtr, CONST char * src, int srcLen)
 
         destPtr = outBufPtr->buf + outBufPtr->nextAdded;
         switch (statePtr->outputTranslation) {
-            case TCL_TRANSLATE_LF:
-                srcCopied = destCopied;
-                memcpy((VOID *) destPtr, (VOID *) src, (size_t) destCopied);
-                break;
-            case TCL_TRANSLATE_CR:
-                srcCopied = destCopied;
-                memcpy((VOID *) destPtr, (VOID *) src, (size_t) destCopied);
-                for (dPtr = destPtr; dPtr < destPtr + destCopied; dPtr++) {
-                    if (*dPtr == '\n') {
-                        *dPtr = '\r';
-                    }
+        case TCL_TRANSLATE_LF:
+            srcCopied = destCopied;
+            memcpy((VOID *)destPtr, (VOID *)src, (size_t)destCopied);
+            break;
+        case TCL_TRANSLATE_CR:
+            srcCopied = destCopied;
+            memcpy((VOID *)destPtr, (VOID *)src, (size_t)destCopied);
+            for (dPtr = destPtr; dPtr < destPtr + destCopied; dPtr++) {
+                if (*dPtr == '\n') {
+                    *dPtr = '\r';
                 }
-                break;
-            case TCL_TRANSLATE_CRLF:
-                for (srcCopied = 0, dPtr = destPtr, sPtr = src;
-                     dPtr < destPtr + destCopied;
-                     dPtr++, sPtr++, srcCopied++) {
-                    if (*sPtr == '\n') {
-                        if (crsent) {
-                            *dPtr = '\n';
-                            crsent = 0;
-                        } else {
-                            *dPtr = '\r';
-                            crsent = 1;
-                            sPtr--, srcCopied--;
-                        }
+            }
+            break;
+        case TCL_TRANSLATE_CRLF:
+            for (srcCopied = 0, dPtr = destPtr, sPtr = src; dPtr < destPtr + destCopied;
+                 dPtr++, sPtr++, srcCopied++) {
+                if (*sPtr == '\n') {
+                    if (crsent) {
+                        *dPtr = '\n';
+                        crsent = 0;
                     } else {
-                        *dPtr = *sPtr;
+                        *dPtr = '\r';
+                        crsent = 1;
+                        sPtr--, srcCopied--;
                     }
+                } else {
+                    *dPtr = *sPtr;
                 }
-                break;
-            case TCL_TRANSLATE_AUTO:
-                panic("Tcl_Write: AUTO output translation mode not supported");
-            default:
-                panic("Tcl_Write: unknown output translation mode");
+            }
+            break;
+        case TCL_TRANSLATE_AUTO:
+            panic("Tcl_Write: AUTO output translation mode not supported");
+        default:
+            panic("Tcl_Write: unknown output translation mode");
         }
 
         /*
@@ -8016,9 +7753,8 @@ DoWrite(Channel * chanPtr, CONST char * src, int srcLen)
             if (outBufPtr->nextAdded == outBufPtr->bufLength) {
                 statePtr->flags |= BUFFER_READY;
             } else if (statePtr->flags & CHANNEL_LINEBUFFERED) {
-                for (sPtr = src, i = 0, foundNewline = 0;
-		     (i < srcCopied) && (!foundNewline);
-		     i++, sPtr++) {
+                for (sPtr = src, i = 0, foundNewline = 0; (i < srcCopied) && (!foundNewline);
+                     i++, sPtr++) {
                     if (*sPtr == '\n') {
                         foundNewline = 1;
                         break;
@@ -8064,10 +7800,9 @@ DoWrite(Channel * chanPtr, CONST char * src, int srcLen)
  *----------------------------------------------------------------------
  */
 
-static void
-CopyEventProc(ClientData clientData, int mask)
+static void CopyEventProc(ClientData clientData, int mask)
 {
-    (void) CopyData((CopyState *)clientData, mask);
+    (void)CopyData((CopyState *)clientData, mask);
 }
 
 /*
@@ -8087,18 +7822,17 @@ CopyEventProc(ClientData clientData, int mask)
  *----------------------------------------------------------------------
  */
 
-static void
-StopCopy(CopyState * csPtr)
+static void StopCopy(CopyState *csPtr)
 {
     ChannelState *inStatePtr, *outStatePtr;
     int nonBlocking;
 
     if (!csPtr) {
-	return;
+        return;
     }
 
-    inStatePtr	= csPtr->readPtr->state;
-    outStatePtr	= csPtr->writePtr->state;
+    inStatePtr = csPtr->readPtr->state;
+    outStatePtr = csPtr->writePtr->state;
 
     /*
      * Restore the old blocking mode and output buffering mode.
@@ -8106,32 +7840,29 @@ StopCopy(CopyState * csPtr)
 
     nonBlocking = (csPtr->readFlags & CHANNEL_NONBLOCKING);
     if (nonBlocking != (inStatePtr->flags & CHANNEL_NONBLOCKING)) {
-	SetBlockMode(NULL, csPtr->readPtr,
-		nonBlocking ? TCL_MODE_NONBLOCKING : TCL_MODE_BLOCKING);
+        SetBlockMode(NULL, csPtr->readPtr, nonBlocking ? TCL_MODE_NONBLOCKING : TCL_MODE_BLOCKING);
     }
     if (csPtr->readPtr != csPtr->writePtr) {
-	nonBlocking = (csPtr->writeFlags & CHANNEL_NONBLOCKING);
-	if (nonBlocking != (outStatePtr->flags & CHANNEL_NONBLOCKING)) {
-	    SetBlockMode(NULL, csPtr->writePtr,
-		    nonBlocking ? TCL_MODE_NONBLOCKING : TCL_MODE_BLOCKING);
-	}
+        nonBlocking = (csPtr->writeFlags & CHANNEL_NONBLOCKING);
+        if (nonBlocking != (outStatePtr->flags & CHANNEL_NONBLOCKING)) {
+            SetBlockMode(NULL, csPtr->writePtr,
+                         nonBlocking ? TCL_MODE_NONBLOCKING : TCL_MODE_BLOCKING);
+        }
     }
     outStatePtr->flags &= ~(CHANNEL_LINEBUFFERED | CHANNEL_UNBUFFERED);
-    outStatePtr->flags |=
-	csPtr->writeFlags & (CHANNEL_LINEBUFFERED | CHANNEL_UNBUFFERED);
+    outStatePtr->flags |= csPtr->writeFlags & (CHANNEL_LINEBUFFERED | CHANNEL_UNBUFFERED);
 
     if (csPtr->cmdPtr) {
-	Tcl_DeleteChannelHandler((Tcl_Channel)csPtr->readPtr, CopyEventProc,
-		(ClientData)csPtr);
-	if (csPtr->readPtr != csPtr->writePtr) {
-	    Tcl_DeleteChannelHandler((Tcl_Channel)csPtr->writePtr,
-		    CopyEventProc, (ClientData)csPtr);
-	}
+        Tcl_DeleteChannelHandler((Tcl_Channel)csPtr->readPtr, CopyEventProc, (ClientData)csPtr);
+        if (csPtr->readPtr != csPtr->writePtr) {
+            Tcl_DeleteChannelHandler((Tcl_Channel)csPtr->writePtr, CopyEventProc,
+                                     (ClientData)csPtr);
+        }
         Tcl_DecrRefCount(csPtr->cmdPtr);
     }
-    inStatePtr->csPtr  = NULL;
+    inStatePtr->csPtr = NULL;
     outStatePtr->csPtr = NULL;
-    ckfree((char*) csPtr);
+    ckfree((char *)csPtr);
 }
 
 /*
@@ -8152,8 +7883,7 @@ StopCopy(CopyState * csPtr)
  *----------------------------------------------------------------------
  */
 
-static int
-StackSetBlockMode(Channel * chanPtr, int mode)
+static int StackSetBlockMode(Channel *chanPtr, int mode)
 {
     int result = 0;
     Tcl_DriverBlockModeProc *blockModeProc;
@@ -8163,16 +7893,16 @@ StackSetBlockMode(Channel * chanPtr, int mode)
      */
 
     chanPtr = chanPtr->state->topChanPtr;
-    while (chanPtr != (Channel *) NULL) {
-	blockModeProc = Tcl_ChannelBlockModeProc(chanPtr->typePtr);
-	if (blockModeProc != NULL) {
-	    result = (*blockModeProc) (chanPtr->instanceData, mode);
-	    if (result != 0) {
-		Tcl_SetErrno(result);
-		return result;
-	    }
-	}
-	chanPtr = chanPtr->downChanPtr;
+    while (chanPtr != (Channel *)NULL) {
+        blockModeProc = Tcl_ChannelBlockModeProc(chanPtr->typePtr);
+        if (blockModeProc != NULL) {
+            result = (*blockModeProc)(chanPtr->instanceData, mode);
+            if (result != 0) {
+                Tcl_SetErrno(result);
+                return result;
+            }
+        }
+        chanPtr = chanPtr->downChanPtr;
     }
     return 0;
 }
@@ -8195,24 +7925,23 @@ StackSetBlockMode(Channel * chanPtr, int mode)
  *----------------------------------------------------------------------
  */
 
-static int
-SetBlockMode(Tcl_Interp * interp, Channel * chanPtr, int mode)
+static int SetBlockMode(Tcl_Interp *interp, Channel *chanPtr, int mode)
 {
-    ChannelState *statePtr = chanPtr->state;	/* state info for channel */
+    ChannelState *statePtr = chanPtr->state; /* state info for channel */
     int result = 0;
 
     result = StackSetBlockMode(chanPtr, mode);
     if (result != 0) {
-	if (interp != (Tcl_Interp *) NULL) {
-	    Tcl_AppendResult(interp, "error setting blocking mode: ",
-		    Tcl_PosixError(interp), (char *) NULL);
-	}
-	return TCL_ERROR;
+        if (interp != (Tcl_Interp *)NULL) {
+            Tcl_AppendResult(interp, "error setting blocking mode: ", Tcl_PosixError(interp),
+                             (char *)NULL);
+        }
+        return TCL_ERROR;
     }
     if (mode == TCL_MODE_BLOCKING) {
-	statePtr->flags &= (~(CHANNEL_NONBLOCKING | BG_FLUSH_SCHEDULED));
+        statePtr->flags &= (~(CHANNEL_NONBLOCKING | BG_FLUSH_SCHEDULED));
     } else {
-	statePtr->flags |= CHANNEL_NONBLOCKING;
+        statePtr->flags |= CHANNEL_NONBLOCKING;
     }
     return TCL_OK;
 }
@@ -8233,10 +7962,9 @@ SetBlockMode(Tcl_Interp * interp, Channel * chanPtr, int mode)
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_GetChannelNames(Tcl_Interp * interp)
+int Tcl_GetChannelNames(Tcl_Interp *interp)
 {
-    return Tcl_GetChannelNamesEx(interp, (char *) NULL);
+    return Tcl_GetChannelNamesEx(interp, (char *)NULL);
 }
 
 /*
@@ -8257,52 +7985,48 @@ Tcl_GetChannelNames(Tcl_Interp * interp)
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_GetChannelNamesEx(Tcl_Interp * interp, CONST char * pattern)
+int Tcl_GetChannelNamesEx(Tcl_Interp *interp, CONST char *pattern)
 {
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
     ChannelState *statePtr;
-    CONST char *name;		/* name for channel */
-    Tcl_Obj *resultPtr;		/* pointer to result object */
-    Tcl_HashTable *hTblPtr;	/* Hash table of channels. */
-    Tcl_HashEntry *hPtr;	/* Search variable. */
-    Tcl_HashSearch hSearch;	/* Search variable. */
+    CONST char *name;       /* name for channel */
+    Tcl_Obj *resultPtr;     /* pointer to result object */
+    Tcl_HashTable *hTblPtr; /* Hash table of channels. */
+    Tcl_HashEntry *hPtr;    /* Search variable. */
+    Tcl_HashSearch hSearch; /* Search variable. */
 
-    if (interp == (Tcl_Interp *) NULL) {
-	return TCL_OK;
+    if (interp == (Tcl_Interp *)NULL) {
+        return TCL_OK;
     }
 
     /*
      * Get the channel table that stores the channels registered
      * for this interpreter.
      */
-    hTblPtr	= GetChannelTable(interp);
-    resultPtr	= Tcl_GetObjResult(interp);
+    hTblPtr = GetChannelTable(interp);
+    resultPtr = Tcl_GetObjResult(interp);
 
-    for (hPtr = Tcl_FirstHashEntry(hTblPtr, &hSearch);
-	 hPtr != (Tcl_HashEntry *) NULL;
-	 hPtr = Tcl_NextHashEntry(&hSearch)) {
-
-	statePtr = ((Channel *) Tcl_GetHashValue(hPtr))->state;
-        if (statePtr->topChanPtr == (Channel *) tsdPtr->stdinChannel) {
-	    name = "stdin";
-	} else if (statePtr->topChanPtr == (Channel *) tsdPtr->stdoutChannel) {
-	    name = "stdout";
-	} else if (statePtr->topChanPtr == (Channel *) tsdPtr->stderrChannel) {
-	    name = "stderr";
-	} else {
-	    /*
+    for (hPtr = Tcl_FirstHashEntry(hTblPtr, &hSearch); hPtr != (Tcl_HashEntry *)NULL;
+         hPtr = Tcl_NextHashEntry(&hSearch)) {
+        statePtr = ((Channel *)Tcl_GetHashValue(hPtr))->state;
+        if (statePtr->topChanPtr == (Channel *)tsdPtr->stdinChannel) {
+            name = "stdin";
+        } else if (statePtr->topChanPtr == (Channel *)tsdPtr->stdoutChannel) {
+            name = "stdout";
+        } else if (statePtr->topChanPtr == (Channel *)tsdPtr->stderrChannel) {
+            name = "stderr";
+        } else {
+            /*
 	     * This is also stored in Tcl_GetHashKey(hTblPtr, hPtr),
 	     * but it's simpler to just grab the name from the statePtr.
 	     */
-	    name = statePtr->channelName;
-	}
+            name = statePtr->channelName;
+        }
 
-	if (((pattern == NULL) || Tcl_StringMatch(name, pattern)) &&
-		(Tcl_ListObjAppendElement(interp, resultPtr,
-			Tcl_NewStringObj(name, -1)) != TCL_OK)) {
-	    return TCL_ERROR;
-	}
+        if (((pattern == NULL) || Tcl_StringMatch(name, pattern)) &&
+            (Tcl_ListObjAppendElement(interp, resultPtr, Tcl_NewStringObj(name, -1)) != TCL_OK)) {
+            return TCL_ERROR;
+        }
     }
     return TCL_OK;
 }
@@ -8324,30 +8048,29 @@ Tcl_GetChannelNamesEx(Tcl_Interp * interp, CONST char * pattern)
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_IsChannelRegistered (Tcl_Interp* interp, Tcl_Channel chan)
+int Tcl_IsChannelRegistered(Tcl_Interp *interp, Tcl_Channel chan)
 {
-    Tcl_HashTable	*hTblPtr;	/* Hash table of channels. */
-    Tcl_HashEntry	*hPtr;		/* Search variable. */
-    Channel		*chanPtr;	/* The real IO channel. */
-    ChannelState	*statePtr;	/* State of the real channel. */
+    Tcl_HashTable *hTblPtr; /* Hash table of channels. */
+    Tcl_HashEntry *hPtr;    /* Search variable. */
+    Channel *chanPtr;       /* The real IO channel. */
+    ChannelState *statePtr; /* State of the real channel. */
 
     /*
      * Always check bottom-most channel in the stack.  This is the one
      * that gets registered.
      */
-    chanPtr = ((Channel *) chan)->state->bottomChanPtr;
+    chanPtr = ((Channel *)chan)->state->bottomChanPtr;
     statePtr = chanPtr->state;
 
-    hTblPtr = (Tcl_HashTable *) Tcl_GetAssocData(interp, "tclIO", NULL);
-    if (hTblPtr == (Tcl_HashTable *) NULL) {
+    hTblPtr = (Tcl_HashTable *)Tcl_GetAssocData(interp, "tclIO", NULL);
+    if (hTblPtr == (Tcl_HashTable *)NULL) {
         return 0;
     }
     hPtr = Tcl_FindHashEntry(hTblPtr, statePtr->channelName);
-    if (hPtr == (Tcl_HashEntry *) NULL) {
+    if (hPtr == (Tcl_HashEntry *)NULL) {
         return 0;
     }
-    if ((Channel *) Tcl_GetHashValue(hPtr) != chanPtr) {
+    if ((Channel *)Tcl_GetHashValue(hPtr) != chanPtr) {
         return 0;
     }
 
@@ -8370,11 +8093,10 @@ Tcl_IsChannelRegistered (Tcl_Interp* interp, Tcl_Channel chan)
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_IsChannelShared (Tcl_Channel chan)
+int Tcl_IsChannelShared(Tcl_Channel chan)
 {
-    ChannelState *statePtr = ((Channel *) chan)->state;
-					/* State of real channel structure. */
+    ChannelState *statePtr = ((Channel *)chan)->state;
+    /* State of real channel structure. */
 
     return ((statePtr->refCount > 1) ? 1 : 0);
 }
@@ -8397,8 +8119,7 @@ Tcl_IsChannelShared (Tcl_Channel chan)
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_IsChannelExisting(CONST char* chanName)
+int Tcl_IsChannelExisting(CONST char *chanName)
 {
     ChannelState *statePtr;
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
@@ -8406,23 +8127,20 @@ Tcl_IsChannelExisting(CONST char* chanName)
     int chanNameLen;
 
     chanNameLen = strlen(chanName);
-    for (statePtr = tsdPtr->firstCSPtr;
-	 statePtr != NULL;
-	 statePtr = statePtr->nextCSPtr) {
-        if (statePtr->topChanPtr == (Channel *) tsdPtr->stdinChannel) {
-	    name = "stdin";
-	} else if (statePtr->topChanPtr == (Channel *) tsdPtr->stdoutChannel) {
-	    name = "stdout";
-	} else if (statePtr->topChanPtr == (Channel *) tsdPtr->stderrChannel) {
-	    name = "stderr";
-	} else {
-	    name = statePtr->channelName;
-	}
+    for (statePtr = tsdPtr->firstCSPtr; statePtr != NULL; statePtr = statePtr->nextCSPtr) {
+        if (statePtr->topChanPtr == (Channel *)tsdPtr->stdinChannel) {
+            name = "stdin";
+        } else if (statePtr->topChanPtr == (Channel *)tsdPtr->stdoutChannel) {
+            name = "stdout";
+        } else if (statePtr->topChanPtr == (Channel *)tsdPtr->stderrChannel) {
+            name = "stderr";
+        } else {
+            name = statePtr->channelName;
+        }
 
-	if ((*chanName == *name) &&
-		(memcmp(name, chanName, (size_t) chanNameLen) == 0)) {
-	    return 1;
-	}
+        if ((*chanName == *name) && (memcmp(name, chanName, (size_t)chanNameLen) == 0)) {
+            return 1;
+        }
     }
 
     return 0;
@@ -8444,8 +8162,7 @@ Tcl_IsChannelExisting(CONST char* chanName)
  *----------------------------------------------------------------------
  */
 
-CONST char *
-Tcl_ChannelName(Tcl_ChannelType * chanTypePtr)
+CONST char *Tcl_ChannelName(Tcl_ChannelType *chanTypePtr)
 {
     return chanTypePtr->typeName;
 }
@@ -8466,19 +8183,18 @@ Tcl_ChannelName(Tcl_ChannelType * chanTypePtr)
  *----------------------------------------------------------------------
  */
 
-Tcl_ChannelTypeVersion
-Tcl_ChannelVersion(Tcl_ChannelType * chanTypePtr)
+Tcl_ChannelTypeVersion Tcl_ChannelVersion(Tcl_ChannelType *chanTypePtr)
 {
     if (chanTypePtr->version == TCL_CHANNEL_VERSION_2) {
-	return TCL_CHANNEL_VERSION_2;
+        return TCL_CHANNEL_VERSION_2;
     } else if (chanTypePtr->version == TCL_CHANNEL_VERSION_3) {
-	return TCL_CHANNEL_VERSION_3;
+        return TCL_CHANNEL_VERSION_3;
     } else {
-	/*
+        /*
 	 * In <v2 channel versions, the version field is occupied
 	 * by the Tcl_DriverBlockModeProc
 	 */
-	return TCL_CHANNEL_VERSION_1;
+        return TCL_CHANNEL_VERSION_1;
     }
 }
 
@@ -8499,8 +8215,7 @@ Tcl_ChannelVersion(Tcl_ChannelType * chanTypePtr)
  *----------------------------------------------------------------------
  */
 
-static int
-HaveVersion(Tcl_ChannelType * chanTypePtr, Tcl_ChannelTypeVersion minimumVersion)
+static int HaveVersion(Tcl_ChannelType *chanTypePtr, Tcl_ChannelTypeVersion minimumVersion)
 {
     Tcl_ChannelTypeVersion actualVersion = Tcl_ChannelVersion(chanTypePtr);
 
@@ -8522,16 +8237,15 @@ HaveVersion(Tcl_ChannelType * chanTypePtr, Tcl_ChannelTypeVersion minimumVersion
  *
  *---------------------------------------------------------------------- */
 
-Tcl_DriverBlockModeProc *
-Tcl_ChannelBlockModeProc(Tcl_ChannelType * chanTypePtr)
+Tcl_DriverBlockModeProc *Tcl_ChannelBlockModeProc(Tcl_ChannelType *chanTypePtr)
 {
     if (HaveVersion(chanTypePtr, TCL_CHANNEL_VERSION_2)) {
-	return chanTypePtr->blockModeProc;
+        return chanTypePtr->blockModeProc;
     } else {
-	/*
+        /*
 	 * The v1 structure had the blockModeProc in a different place.
 	 */
-	return (Tcl_DriverBlockModeProc *) (chanTypePtr->version);
+        return (Tcl_DriverBlockModeProc *)(chanTypePtr->version);
     }
 }
 
@@ -8551,8 +8265,7 @@ Tcl_ChannelBlockModeProc(Tcl_ChannelType * chanTypePtr)
  *----------------------------------------------------------------------
  */
 
-Tcl_DriverCloseProc *
-Tcl_ChannelCloseProc(Tcl_ChannelType * chanTypePtr)
+Tcl_DriverCloseProc *Tcl_ChannelCloseProc(Tcl_ChannelType *chanTypePtr)
 {
     return chanTypePtr->closeProc;
 }
@@ -8573,8 +8286,7 @@ Tcl_ChannelCloseProc(Tcl_ChannelType * chanTypePtr)
  *----------------------------------------------------------------------
  */
 
-Tcl_DriverClose2Proc *
-Tcl_ChannelClose2Proc(Tcl_ChannelType * chanTypePtr)
+Tcl_DriverClose2Proc *Tcl_ChannelClose2Proc(Tcl_ChannelType *chanTypePtr)
 {
     return chanTypePtr->close2Proc;
 }
@@ -8595,8 +8307,7 @@ Tcl_ChannelClose2Proc(Tcl_ChannelType * chanTypePtr)
  *----------------------------------------------------------------------
  */
 
-Tcl_DriverInputProc *
-Tcl_ChannelInputProc(Tcl_ChannelType * chanTypePtr)
+Tcl_DriverInputProc *Tcl_ChannelInputProc(Tcl_ChannelType *chanTypePtr)
 {
     return chanTypePtr->inputProc;
 }
@@ -8617,8 +8328,7 @@ Tcl_ChannelInputProc(Tcl_ChannelType * chanTypePtr)
  *----------------------------------------------------------------------
  */
 
-Tcl_DriverOutputProc *
-Tcl_ChannelOutputProc(Tcl_ChannelType * chanTypePtr)
+Tcl_DriverOutputProc *Tcl_ChannelOutputProc(Tcl_ChannelType *chanTypePtr)
 {
     return chanTypePtr->outputProc;
 }
@@ -8639,8 +8349,7 @@ Tcl_ChannelOutputProc(Tcl_ChannelType * chanTypePtr)
  *----------------------------------------------------------------------
  */
 
-Tcl_DriverSeekProc *
-Tcl_ChannelSeekProc(Tcl_ChannelType * chanTypePtr)
+Tcl_DriverSeekProc *Tcl_ChannelSeekProc(Tcl_ChannelType *chanTypePtr)
 {
     return chanTypePtr->seekProc;
 }
@@ -8661,8 +8370,7 @@ Tcl_ChannelSeekProc(Tcl_ChannelType * chanTypePtr)
  *----------------------------------------------------------------------
  */
 
-Tcl_DriverSetOptionProc *
-Tcl_ChannelSetOptionProc(Tcl_ChannelType * chanTypePtr)
+Tcl_DriverSetOptionProc *Tcl_ChannelSetOptionProc(Tcl_ChannelType *chanTypePtr)
 {
     return chanTypePtr->setOptionProc;
 }
@@ -8683,8 +8391,7 @@ Tcl_ChannelSetOptionProc(Tcl_ChannelType * chanTypePtr)
  *----------------------------------------------------------------------
  */
 
-Tcl_DriverGetOptionProc *
-Tcl_ChannelGetOptionProc(Tcl_ChannelType * chanTypePtr)
+Tcl_DriverGetOptionProc *Tcl_ChannelGetOptionProc(Tcl_ChannelType *chanTypePtr)
 {
     return chanTypePtr->getOptionProc;
 }
@@ -8705,8 +8412,7 @@ Tcl_ChannelGetOptionProc(Tcl_ChannelType * chanTypePtr)
  *----------------------------------------------------------------------
  */
 
-Tcl_DriverWatchProc *
-Tcl_ChannelWatchProc(Tcl_ChannelType * chanTypePtr)
+Tcl_DriverWatchProc *Tcl_ChannelWatchProc(Tcl_ChannelType *chanTypePtr)
 {
     return chanTypePtr->watchProc;
 }
@@ -8727,8 +8433,7 @@ Tcl_ChannelWatchProc(Tcl_ChannelType * chanTypePtr)
  *----------------------------------------------------------------------
  */
 
-Tcl_DriverGetHandleProc *
-Tcl_ChannelGetHandleProc(Tcl_ChannelType * chanTypePtr)
+Tcl_DriverGetHandleProc *Tcl_ChannelGetHandleProc(Tcl_ChannelType *chanTypePtr)
 {
     return chanTypePtr->getHandleProc;
 }
@@ -8749,13 +8454,12 @@ Tcl_ChannelGetHandleProc(Tcl_ChannelType * chanTypePtr)
  *----------------------------------------------------------------------
  */
 
-Tcl_DriverFlushProc *
-Tcl_ChannelFlushProc(Tcl_ChannelType * chanTypePtr)
+Tcl_DriverFlushProc *Tcl_ChannelFlushProc(Tcl_ChannelType *chanTypePtr)
 {
     if (HaveVersion(chanTypePtr, TCL_CHANNEL_VERSION_2)) {
-	return chanTypePtr->flushProc;
+        return chanTypePtr->flushProc;
     } else {
-	return NULL;
+        return NULL;
     }
 }
 
@@ -8775,13 +8479,12 @@ Tcl_ChannelFlushProc(Tcl_ChannelType * chanTypePtr)
  *----------------------------------------------------------------------
  */
 
-Tcl_DriverHandlerProc *
-Tcl_ChannelHandlerProc(Tcl_ChannelType * chanTypePtr)
+Tcl_DriverHandlerProc *Tcl_ChannelHandlerProc(Tcl_ChannelType *chanTypePtr)
 {
     if (HaveVersion(chanTypePtr, TCL_CHANNEL_VERSION_2)) {
-	return chanTypePtr->handlerProc;
+        return chanTypePtr->handlerProc;
     } else {
-	return NULL;
+        return NULL;
     }
 }
 
@@ -8801,12 +8504,11 @@ Tcl_ChannelHandlerProc(Tcl_ChannelType * chanTypePtr)
  *----------------------------------------------------------------------
  */
 
-Tcl_DriverWideSeekProc *
-Tcl_ChannelWideSeekProc(Tcl_ChannelType * chanTypePtr)
+Tcl_DriverWideSeekProc *Tcl_ChannelWideSeekProc(Tcl_ChannelType *chanTypePtr)
 {
     if (HaveVersion(chanTypePtr, TCL_CHANNEL_VERSION_3)) {
-	return chanTypePtr->wideSeekProc;
+        return chanTypePtr->wideSeekProc;
     } else {
-	return NULL;
+        return NULL;
     }
 }

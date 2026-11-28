@@ -13,9 +13,9 @@
  * RCS: @(#) $Id: tclUnixChan.c,v 1.42.2.1 2003/10/23 17:49:06 andreas_kupries Exp $
  */
 
-#include "tclInt.h"	/* Internal definitions for Tcl. */
-#include "tclPort.h"	/* Portability features for Tcl. */
-#include "tclIO.h"	/* To get Channel type declaration. */
+#include "tclInt.h"  /* Internal definitions for Tcl. */
+#include "tclPort.h" /* Portability features for Tcl. */
+#include "tclIO.h"   /* To get Channel type declaration. */
 
 /*
  * sys/ioctl.h has already been included by tclPort.h.	Including termios.h
@@ -45,19 +45,19 @@
 #define SUPPORTS_TTY
 
 #ifdef USE_TERMIOS
-#   include <termios.h>
-#   ifdef HAVE_SYS_IOCTL_H
-#	include <sys/ioctl.h>
-#   endif /* HAVE_SYS_IOCTL_H */
-#   ifdef HAVE_SYS_MODEM_H
-#	include <sys/modem.h>
-#   endif /* HAVE_SYS_MODEM_H */
-#   define IOSTATE			struct termios
-#   define GETIOSTATE(fd, statePtr)	tcgetattr((fd), (statePtr))
-#   define SETIOSTATE(fd, statePtr)	tcsetattr((fd), TCSADRAIN, (statePtr))
-#   define GETCONTROL(fd, intPtr)	ioctl((fd), TIOCMGET, (intPtr))
-#   define SETCONTROL(fd, intPtr)	ioctl((fd), TIOCMSET, (intPtr))
-    /*
+#include <termios.h>
+#ifdef HAVE_SYS_IOCTL_H
+#include <sys/ioctl.h>
+#endif /* HAVE_SYS_IOCTL_H */
+#ifdef HAVE_SYS_MODEM_H
+#include <sys/modem.h>
+#endif /* HAVE_SYS_MODEM_H */
+#define IOSTATE struct termios
+#define GETIOSTATE(fd, statePtr) tcgetattr((fd), (statePtr))
+#define SETIOSTATE(fd, statePtr) tcsetattr((fd), TCSADRAIN, (statePtr))
+#define GETCONTROL(fd, intPtr) ioctl((fd), TIOCMGET, (intPtr))
+#define SETCONTROL(fd, intPtr) ioctl((fd), TIOCMSET, (intPtr))
+/*
      * TIP #35 introduced a different on exit flush/close behavior that
      * doesn't work correctly with standard channels on all systems.
      * The problem is tcflush throws away waiting channel data.	 This may
@@ -67,70 +67,70 @@
      * nothing, and TtyOutputProc being the same old FileOutputProc.
      * -- hobbs [Bug #525783]
      */
-#   define BAD_TIP35_FLUSH 0
-#   if BAD_TIP35_FLUSH
-#	define TTYFLUSH(fd)		tcflush((fd), TCIOFLUSH);
-#   else
-#	define TTYFLUSH(fd)
-#   endif /* BAD_TIP35_FLUSH */
-#   ifdef FIONREAD
-#	define GETREADQUEUE(fd, int)	ioctl((fd), FIONREAD, &(int))
-#   elif defined(FIORDCHK)
-#	define GETREADQUEUE(fd, int)	int = ioctl((fd), FIORDCHK, NULL)
-#   endif /* FIONREAD */
-#   ifdef TIOCOUTQ
-#	define GETWRITEQUEUE(fd, int)	ioctl((fd), TIOCOUTQ, &(int))
-#   endif /* TIOCOUTQ */
-#   if defined(TIOCSBRK) && defined(TIOCCBRK)
+#define BAD_TIP35_FLUSH 0
+#if BAD_TIP35_FLUSH
+#define TTYFLUSH(fd) tcflush((fd), TCIOFLUSH);
+#else
+#define TTYFLUSH(fd)
+#endif /* BAD_TIP35_FLUSH */
+#ifdef FIONREAD
+#define GETREADQUEUE(fd, int) ioctl((fd), FIONREAD, &(int))
+#elif defined(FIORDCHK)
+#define GETREADQUEUE(fd, int) int = ioctl((fd), FIORDCHK, NULL)
+#endif /* FIONREAD */
+#ifdef TIOCOUTQ
+#define GETWRITEQUEUE(fd, int) ioctl((fd), TIOCOUTQ, &(int))
+#endif /* TIOCOUTQ */
+#if defined(TIOCSBRK) && defined(TIOCCBRK)
 /*
  * Can't use ?: operator below because that messes up types on either
  * Linux or Solaris (the two are mutually exclusive!)
  */
-#	define SETBREAK(fd, flag) \
-		if (flag) {				\
-		    ioctl((fd), TIOCSBRK, NULL);	\
-		} else {				\
-		    ioctl((fd), TIOCCBRK, NULL);	\
-		}
-#   endif /* TIOCSBRK&TIOCCBRK */
-#   if !defined(CRTSCTS) && defined(CNEW_RTSCTS)
-#	define CRTSCTS CNEW_RTSCTS
-#   endif /* !CRTSCTS&CNEW_RTSCTS */
-#else	/* !USE_TERMIOS */
+#define SETBREAK(fd, flag)                                                                         \
+    if (flag) {                                                                                    \
+        ioctl((fd), TIOCSBRK, NULL);                                                               \
+    } else {                                                                                       \
+        ioctl((fd), TIOCCBRK, NULL);                                                               \
+    }
+#endif /* TIOCSBRK&TIOCCBRK */
+#if !defined(CRTSCTS) && defined(CNEW_RTSCTS)
+#define CRTSCTS CNEW_RTSCTS
+#endif /* !CRTSCTS&CNEW_RTSCTS */
+#else  /* !USE_TERMIOS */
 
 #ifdef USE_TERMIO
-#   include <termio.h>
-#   define IOSTATE			struct termio
-#   define GETIOSTATE(fd, statePtr)	ioctl((fd), TCGETA, (statePtr))
-#   define SETIOSTATE(fd, statePtr)	ioctl((fd), TCSETAW, (statePtr))
-#else	/* !USE_TERMIO */
+#include <termio.h>
+#define IOSTATE struct termio
+#define GETIOSTATE(fd, statePtr) ioctl((fd), TCGETA, (statePtr))
+#define SETIOSTATE(fd, statePtr) ioctl((fd), TCSETAW, (statePtr))
+#else /* !USE_TERMIO */
 
 #ifdef USE_SGTTY
-#   include <sgtty.h>
-#   define IOSTATE			struct sgttyb
-#   define GETIOSTATE(fd, statePtr)	ioctl((fd), TIOCGETP, (statePtr))
-#   define SETIOSTATE(fd, statePtr)	ioctl((fd), TIOCSETP, (statePtr))
-#else	/* !USE_SGTTY */
-#   undef SUPPORTS_TTY
-#endif	/* !USE_SGTTY */
+#include <sgtty.h>
+#define IOSTATE struct sgttyb
+#define GETIOSTATE(fd, statePtr) ioctl((fd), TIOCGETP, (statePtr))
+#define SETIOSTATE(fd, statePtr) ioctl((fd), TIOCSETP, (statePtr))
+#else /* !USE_SGTTY */
+#undef SUPPORTS_TTY
+#endif /* !USE_SGTTY */
 
-#endif	/* !USE_TERMIO */
-#endif	/* !USE_TERMIOS */
+#endif /* !USE_TERMIO */
+#endif /* !USE_TERMIOS */
 
 /*
  * This structure describes per-instance state of a file based channel.
  */
 
 typedef struct FileState {
-    Tcl_Channel channel;	/* Channel associated with this file. */
-    int fd;			/* File handle. */
-    int validMask;		/* OR'ed combination of TCL_READABLE,
+    Tcl_Channel channel; /* Channel associated with this file. */
+    int fd;              /* File handle. */
+    int validMask;       /* OR'ed combination of TCL_READABLE,
 				 * TCL_WRITABLE, or TCL_EXCEPTION: indicates
 				 * which operations are valid on the file. */
 #ifdef DEPRECATED
-    struct FileState *nextPtr;	/* Pointer to next file in list of all
+    struct FileState *nextPtr; /* Pointer to next file in list of all
 				 * file channels. */
-#endif /* DEPRECATED */
+#endif                         /* DEPRECATED */
 } FileState;
 
 #ifdef SUPPORTS_TTY
@@ -141,11 +141,11 @@ typedef struct FileState {
  */
 
 typedef struct TtyState {
-    FileState fs;		/* Per-instance state of the file
+    FileState fs;       /* Per-instance state of the file
 				 * descriptor.	Must be the first field. */
-    int stateUpdated;		/* Flag to say if the state has been
+    int stateUpdated;   /* Flag to say if the state has been
 				 * modified and needs resetting. */
-    IOSTATE savedState;		/* Initial state of device.  Used to reset
+    IOSTATE savedState; /* Initial state of device.  Used to reset
 				 * state when device closed. */
 } TtyState;
 
@@ -161,13 +161,12 @@ typedef struct TtyAttrs {
     int stop;
 } TtyAttrs;
 
-#endif	/* !SUPPORTS_TTY */
+#endif /* !SUPPORTS_TTY */
 
-#define UNSUPPORTED_OPTION(detail) \
-	if (interp) {							\
-	    Tcl_AppendResult(interp, (detail),				\
-		    " not supported for this platform", (char *) NULL); \
-	}
+#define UNSUPPORTED_OPTION(detail)                                                                 \
+    if (interp) {                                                                                  \
+        Tcl_AppendResult(interp, (detail), " not supported for this platform", (char *)NULL);      \
+    }
 
 #ifdef DEPRECATED
 typedef struct ThreadSpecificData {
@@ -187,13 +186,13 @@ static Tcl_ThreadDataKey dataKey;
  */
 
 typedef struct TcpState {
-    Tcl_Channel channel;	/* Channel associated with this file. */
-    int fd;			/* The socket itself. */
-    int flags;			/* ORed combination of the bitfields
+    Tcl_Channel channel; /* Channel associated with this file. */
+    int fd;              /* The socket itself. */
+    int flags;           /* ORed combination of the bitfields
 				 * defined below. */
     Tcl_TcpAcceptProc *acceptProc;
-				/* Proc to call on accept. */
-    ClientData acceptProcData;	/* The data for the accept proc. */
+    /* Proc to call on accept. */
+    ClientData acceptProcData; /* The data for the accept proc. */
 } TcpState;
 
 /*
@@ -201,8 +200,8 @@ typedef struct TcpState {
  * structure.
  */
 
-#define TCP_ASYNC_SOCKET	(1<<0)	/* Asynchronous socket. */
-#define TCP_ASYNC_CONNECT	(1<<1)	/* Async connect in progress. */
+#define TCP_ASYNC_SOCKET (1 << 0)  /* Asynchronous socket. */
+#define TCP_ASYNC_CONNECT (1 << 1) /* Async connect in progress. */
 
 /*
  * The following defines the maximum length of the listen queue. This is
@@ -212,12 +211,12 @@ typedef struct TcpState {
  */
 
 #ifndef SOMAXCONN
-#   define SOMAXCONN	100
+#define SOMAXCONN 100
 #endif /* SOMAXCONN */
 
 #if (SOMAXCONN < 100)
-#   undef  SOMAXCONN
-#   define SOMAXCONN	100
+#undef SOMAXCONN
+#define SOMAXCONN 100
 #endif /* SOMAXCONN < 100 */
 
 /*
@@ -225,100 +224,80 @@ typedef struct TcpState {
  * for a socket.
  */
 
-#define SOCKET_BUFSIZE	4096
+#define SOCKET_BUFSIZE 4096
 
 /*
  * Static routines for this file:
  */
 
-static TcpState *	CreateSocket _ANSI_ARGS_((Tcl_Interp *interp,
-			    int port, CONST char *host, int server,
-			    CONST char *myaddr, int myport, int async));
-static int		CreateSocketAddress _ANSI_ARGS_(
-			    (struct sockaddr_in *sockaddrPtr,
-			    CONST char *host, int port));
-static int		FileBlockModeProc _ANSI_ARGS_((
-			    ClientData instanceData, int mode));
-static int		FileCloseProc _ANSI_ARGS_((ClientData instanceData,
-			    Tcl_Interp *interp));
-static int		FileGetHandleProc _ANSI_ARGS_((ClientData instanceData,
-			    int direction, ClientData *handlePtr));
-static int		FileInputProc _ANSI_ARGS_((ClientData instanceData,
-			    char *buf, int toRead, int *errorCode));
-static int		FileOutputProc _ANSI_ARGS_((
-			    ClientData instanceData, CONST char *buf,
-			    int toWrite, int *errorCode));
-static int		FileSeekProc _ANSI_ARGS_((ClientData instanceData,
-			    long offset, int mode, int *errorCode));
-static Tcl_WideInt	FileWideSeekProc _ANSI_ARGS_((ClientData instanceData,
-			    Tcl_WideInt offset, int mode, int *errorCode));
-static void		FileWatchProc _ANSI_ARGS_((ClientData instanceData,
-			    int mask));
-static void		TcpAccept _ANSI_ARGS_((ClientData data, int mask));
-static int		TcpBlockModeProc _ANSI_ARGS_((ClientData data,
-			    int mode));
-static int		TcpCloseProc _ANSI_ARGS_((ClientData instanceData,
-			    Tcl_Interp *interp));
-static int		TcpGetHandleProc _ANSI_ARGS_((ClientData instanceData,
-			    int direction, ClientData *handlePtr));
-static int		TcpGetOptionProc _ANSI_ARGS_((ClientData instanceData,
-			    Tcl_Interp *interp, CONST char *optionName,
-			    Tcl_DString *dsPtr));
-static int		TcpInputProc _ANSI_ARGS_((ClientData instanceData,
-			    char *buf, int toRead,  int *errorCode));
-static int		TcpOutputProc _ANSI_ARGS_((ClientData instanceData,
-			    CONST char *buf, int toWrite, int *errorCode));
-static void		TcpWatchProc _ANSI_ARGS_((ClientData instanceData,
-			    int mask));
+static TcpState *CreateSocket _ANSI_ARGS_((Tcl_Interp * interp, int port, CONST char *host,
+                                           int server, CONST char *myaddr, int myport, int async));
+static int CreateSocketAddress _ANSI_ARGS_((struct sockaddr_in * sockaddrPtr, CONST char *host,
+                                            int port));
+static int FileBlockModeProc _ANSI_ARGS_((ClientData instanceData, int mode));
+static int FileCloseProc _ANSI_ARGS_((ClientData instanceData, Tcl_Interp *interp));
+static int FileGetHandleProc _ANSI_ARGS_((ClientData instanceData, int direction,
+                                          ClientData *handlePtr));
+static int FileInputProc _ANSI_ARGS_((ClientData instanceData, char *buf, int toRead,
+                                      int *errorCode));
+static int FileOutputProc _ANSI_ARGS_((ClientData instanceData, CONST char *buf, int toWrite,
+                                       int *errorCode));
+static int FileSeekProc _ANSI_ARGS_((ClientData instanceData, long offset, int mode,
+                                     int *errorCode));
+static Tcl_WideInt FileWideSeekProc _ANSI_ARGS_((ClientData instanceData, Tcl_WideInt offset,
+                                                 int mode, int *errorCode));
+static void FileWatchProc _ANSI_ARGS_((ClientData instanceData, int mask));
+static void TcpAccept _ANSI_ARGS_((ClientData data, int mask));
+static int TcpBlockModeProc _ANSI_ARGS_((ClientData data, int mode));
+static int TcpCloseProc _ANSI_ARGS_((ClientData instanceData, Tcl_Interp *interp));
+static int TcpGetHandleProc _ANSI_ARGS_((ClientData instanceData, int direction,
+                                         ClientData *handlePtr));
+static int TcpGetOptionProc _ANSI_ARGS_((ClientData instanceData, Tcl_Interp *interp,
+                                         CONST char *optionName, Tcl_DString *dsPtr));
+static int TcpInputProc _ANSI_ARGS_((ClientData instanceData, char *buf, int toRead,
+                                     int *errorCode));
+static int TcpOutputProc _ANSI_ARGS_((ClientData instanceData, CONST char *buf, int toWrite,
+                                      int *errorCode));
+static void TcpWatchProc _ANSI_ARGS_((ClientData instanceData, int mask));
 #ifdef SUPPORTS_TTY
-static int		TtyCloseProc _ANSI_ARGS_((ClientData instanceData,
-			    Tcl_Interp *interp));
-static void		TtyGetAttributes _ANSI_ARGS_((int fd,
-			    TtyAttrs *ttyPtr));
-static int		TtyGetOptionProc _ANSI_ARGS_((ClientData instanceData,
-			    Tcl_Interp *interp, CONST char *optionName,
-			    Tcl_DString *dsPtr));
-static FileState *	TtyInit _ANSI_ARGS_((int fd, int initialize));
+static int TtyCloseProc _ANSI_ARGS_((ClientData instanceData, Tcl_Interp *interp));
+static void TtyGetAttributes _ANSI_ARGS_((int fd, TtyAttrs *ttyPtr));
+static int TtyGetOptionProc _ANSI_ARGS_((ClientData instanceData, Tcl_Interp *interp,
+                                         CONST char *optionName, Tcl_DString *dsPtr));
+static FileState *TtyInit _ANSI_ARGS_((int fd, int initialize));
 #if BAD_TIP35_FLUSH
-static int		TtyOutputProc _ANSI_ARGS_((ClientData instanceData,
-			    CONST char *buf, int toWrite, int *errorCode));
+static int TtyOutputProc _ANSI_ARGS_((ClientData instanceData, CONST char *buf, int toWrite,
+                                      int *errorCode));
 #endif /* BAD_TIP35_FLUSH */
-static int		TtyParseMode _ANSI_ARGS_((Tcl_Interp *interp,
-			    CONST char *mode, int *speedPtr, int *parityPtr,
-			    int *dataPtr, int *stopPtr));
-static void		TtySetAttributes _ANSI_ARGS_((int fd,
-			    TtyAttrs *ttyPtr));
-static int		TtySetOptionProc _ANSI_ARGS_((ClientData instanceData,
-			    Tcl_Interp *interp, CONST char *optionName,
-			    CONST char *value));
-#endif	/* SUPPORTS_TTY */
-static int		WaitForConnect _ANSI_ARGS_((TcpState *statePtr,
-			    int *errorCodePtr));
-static Tcl_Channel	MakeTcpClientChannelMode _ANSI_ARGS_(
-			    (ClientData tcpSocket,
-			    int mode));
-
+static int TtyParseMode _ANSI_ARGS_((Tcl_Interp * interp, CONST char *mode, int *speedPtr,
+                                     int *parityPtr, int *dataPtr, int *stopPtr));
+static void TtySetAttributes _ANSI_ARGS_((int fd, TtyAttrs *ttyPtr));
+static int TtySetOptionProc _ANSI_ARGS_((ClientData instanceData, Tcl_Interp *interp,
+                                         CONST char *optionName, CONST char *value));
+#endif /* SUPPORTS_TTY */
+static int WaitForConnect _ANSI_ARGS_((TcpState * statePtr, int *errorCodePtr));
+static Tcl_Channel MakeTcpClientChannelMode _ANSI_ARGS_((ClientData tcpSocket, int mode));
 
 /*
  * This structure describes the channel type structure for file based IO:
  */
 
 static Tcl_ChannelType fileChannelType = {
-    "file",			/* Type name. */
-    TCL_CHANNEL_VERSION_3,	/* v3 channel */
-    FileCloseProc,		/* Close proc. */
-    FileInputProc,		/* Input proc. */
-    FileOutputProc,		/* Output proc. */
-    FileSeekProc,		/* Seek proc. */
-    NULL,			/* Set option proc. */
-    NULL,			/* Get option proc. */
-    FileWatchProc,		/* Initialize notifier. */
-    FileGetHandleProc,		/* Get OS handles out of channel. */
-    NULL,			/* close2proc. */
-    FileBlockModeProc,		/* Set blocking or non-blocking mode.*/
-    NULL,			/* flush proc. */
-    NULL,			/* handler proc. */
-    FileWideSeekProc,		/* wide seek proc. */
+    "file",                /* Type name. */
+    TCL_CHANNEL_VERSION_3, /* v3 channel */
+    FileCloseProc,         /* Close proc. */
+    FileInputProc,         /* Input proc. */
+    FileOutputProc,        /* Output proc. */
+    FileSeekProc,          /* Seek proc. */
+    NULL,                  /* Set option proc. */
+    NULL,                  /* Get option proc. */
+    FileWatchProc,         /* Initialize notifier. */
+    FileGetHandleProc,     /* Get OS handles out of channel. */
+    NULL,                  /* close2proc. */
+    FileBlockModeProc,     /* Set blocking or non-blocking mode.*/
+    NULL,                  /* flush proc. */
+    NULL,                  /* handler proc. */
+    FileWideSeekProc,      /* wide seek proc. */
 };
 
 #ifdef SUPPORTS_TTY
@@ -328,26 +307,26 @@ static Tcl_ChannelType fileChannelType = {
  */
 
 static Tcl_ChannelType ttyChannelType = {
-    "tty",			/* Type name. */
-    TCL_CHANNEL_VERSION_2,	/* v2 channel */
-    TtyCloseProc,		/* Close proc. */
-    FileInputProc,		/* Input proc. */
+    "tty",                 /* Type name. */
+    TCL_CHANNEL_VERSION_2, /* v2 channel */
+    TtyCloseProc,          /* Close proc. */
+    FileInputProc,         /* Input proc. */
 #if BAD_TIP35_FLUSH
-    TtyOutputProc,		/* Output proc. */
-#else /* !BAD_TIP35_FLUSH */
-    FileOutputProc,		/* Output proc. */
-#endif /* BAD_TIP35_FLUSH */
-    NULL,			/* Seek proc. */
-    TtySetOptionProc,		/* Set option proc. */
-    TtyGetOptionProc,		/* Get option proc. */
-    FileWatchProc,		/* Initialize notifier. */
-    FileGetHandleProc,		/* Get OS handles out of channel. */
-    NULL,			/* close2proc. */
-    FileBlockModeProc,		/* Set blocking or non-blocking mode.*/
-    NULL,			/* flush proc. */
-    NULL,			/* handler proc. */
+    TtyOutputProc,     /* Output proc. */
+#else                  /* !BAD_TIP35_FLUSH */
+    FileOutputProc, /* Output proc. */
+#endif                 /* BAD_TIP35_FLUSH */
+    NULL,              /* Seek proc. */
+    TtySetOptionProc,  /* Set option proc. */
+    TtyGetOptionProc,  /* Get option proc. */
+    FileWatchProc,     /* Initialize notifier. */
+    FileGetHandleProc, /* Get OS handles out of channel. */
+    NULL,              /* close2proc. */
+    FileBlockModeProc, /* Set blocking or non-blocking mode.*/
+    NULL,              /* flush proc. */
+    NULL,              /* handler proc. */
 };
-#endif	/* SUPPORTS_TTY */
+#endif /* SUPPORTS_TTY */
 
 /*
  * This structure describes the channel type structure for TCP socket
@@ -355,22 +334,21 @@ static Tcl_ChannelType ttyChannelType = {
  */
 
 static Tcl_ChannelType tcpChannelType = {
-    "tcp",			/* Type name. */
-    TCL_CHANNEL_VERSION_2,	/* v2 channel */
-    TcpCloseProc,		/* Close proc. */
-    TcpInputProc,		/* Input proc. */
-    TcpOutputProc,		/* Output proc. */
-    NULL,			/* Seek proc. */
-    NULL,			/* Set option proc. */
-    TcpGetOptionProc,		/* Get option proc. */
-    TcpWatchProc,		/* Initialize notifier. */
-    TcpGetHandleProc,		/* Get OS handles out of channel. */
-    NULL,			/* close2proc. */
-    TcpBlockModeProc,		/* Set blocking or non-blocking mode.*/
-    NULL,			/* flush proc. */
-    NULL,			/* handler proc. */
+    "tcp",                 /* Type name. */
+    TCL_CHANNEL_VERSION_2, /* v2 channel */
+    TcpCloseProc,          /* Close proc. */
+    TcpInputProc,          /* Input proc. */
+    TcpOutputProc,         /* Output proc. */
+    NULL,                  /* Seek proc. */
+    NULL,                  /* Set option proc. */
+    TcpGetOptionProc,      /* Get option proc. */
+    TcpWatchProc,          /* Initialize notifier. */
+    TcpGetHandleProc,      /* Get OS handles out of channel. */
+    NULL,                  /* close2proc. */
+    TcpBlockModeProc,      /* Set blocking or non-blocking mode.*/
+    NULL,                  /* flush proc. */
+    NULL,                  /* handler proc. */
 };
-
 
 /*
  *----------------------------------------------------------------------
@@ -389,32 +367,31 @@ static Tcl_ChannelType tcpChannelType = {
  *----------------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-static int
-FileBlockModeProc(ClientData instanceData, int mode)
+/* ARGSUSED */
+static int FileBlockModeProc(ClientData instanceData, int mode)
 {
-    FileState *fsPtr = (FileState *) instanceData;
+    FileState *fsPtr = (FileState *)instanceData;
     int curStatus;
 
 #ifndef USE_FIONBIO
     curStatus = fcntl(fsPtr->fd, F_GETFL);
     if (mode == TCL_MODE_BLOCKING) {
-	curStatus &= (~(O_NONBLOCK));
+        curStatus &= (~(O_NONBLOCK));
     } else {
-	curStatus |= O_NONBLOCK;
+        curStatus |= O_NONBLOCK;
     }
     if (fcntl(fsPtr->fd, F_SETFL, curStatus) < 0) {
-	return errno;
+        return errno;
     }
     curStatus = fcntl(fsPtr->fd, F_GETFL);
-#else /* USE_FIONBIO */
+#else  /* USE_FIONBIO */
     if (mode == TCL_MODE_BLOCKING) {
-	curStatus = 0;
+        curStatus = 0;
     } else {
-	curStatus = 1;
+        curStatus = 1;
     }
-    if (ioctl(fsPtr->fd, (int) FIONBIO, &curStatus) < 0) {
-	return errno;
+    if (ioctl(fsPtr->fd, (int)FIONBIO, &curStatus) < 0) {
+        return errno;
     }
 #endif /* !USE_FIONBIO */
     return 0;
@@ -438,11 +415,10 @@ FileBlockModeProc(ClientData instanceData, int mode)
  *----------------------------------------------------------------------
  */
 
-static int
-FileInputProc(ClientData instanceData, char * buf, int toRead, int * errorCodePtr)
+static int FileInputProc(ClientData instanceData, char *buf, int toRead, int *errorCodePtr)
 {
-    FileState *fsPtr = (FileState *) instanceData;
-    int bytesRead;			/* How many bytes were actually
+    FileState *fsPtr = (FileState *)instanceData;
+    int bytesRead; /* How many bytes were actually
 					 * read from the input device? */
 
     *errorCodePtr = 0;
@@ -454,9 +430,9 @@ FileInputProc(ClientData instanceData, char * buf, int toRead, int * errorCodePt
      * nonblocking, the read will never block.
      */
 
-    bytesRead = read(fsPtr->fd, buf, (size_t) toRead);
+    bytesRead = read(fsPtr->fd, buf, (size_t)toRead);
     if (bytesRead > -1) {
-	return bytesRead;
+        return bytesRead;
     }
     *errorCodePtr = errno;
     return -1;
@@ -481,27 +457,26 @@ FileInputProc(ClientData instanceData, char * buf, int toRead, int * errorCodePt
  *----------------------------------------------------------------------
  */
 
-static int
-FileOutputProc(ClientData instanceData, CONST char * buf, int toWrite, int * errorCodePtr)
+static int FileOutputProc(ClientData instanceData, CONST char *buf, int toWrite, int *errorCodePtr)
 {
-    FileState *fsPtr = (FileState *) instanceData;
+    FileState *fsPtr = (FileState *)instanceData;
     int written;
 
     *errorCodePtr = 0;
 
     if (toWrite == 0) {
-	/*
+        /*
 	 * SF Tcl Bug 465765.
 	 * Do not try to write nothing into a file. STREAM based
 	 * implementations will considers this as EOF (if there is a
 	 * pipe behind the file).
 	 */
 
-	return 0;
+        return 0;
     }
-    written = write(fsPtr->fd, buf, (size_t) toWrite);
+    written = write(fsPtr->fd, buf, (size_t)toWrite);
     if (written > -1) {
-	return written;
+        return written;
     }
     *errorCodePtr = errno;
     return -1;
@@ -524,10 +499,9 @@ FileOutputProc(ClientData instanceData, CONST char * buf, int toWrite, int * err
  *----------------------------------------------------------------------
  */
 
-static int
-FileCloseProc(ClientData instanceData, Tcl_Interp * interp)
+static int FileCloseProc(ClientData instanceData, Tcl_Interp *interp)
 {
-    FileState *fsPtr = (FileState *) instanceData;
+    FileState *fsPtr = (FileState *)instanceData;
     int errorCode = 0;
 #ifdef DEPRECATED
     FileState **nextPtrPtr;
@@ -539,13 +513,12 @@ FileCloseProc(ClientData instanceData, Tcl_Interp * interp)
      * Do not close standard channels while in thread-exit.
      */
 
-    if (!TclInThreadExit()
-	    || ((fsPtr->fd != 0) && (fsPtr->fd != 1) && (fsPtr->fd != 2))) {
-	if (close(fsPtr->fd) < 0) {
-	    errorCode = errno;
-	}
+    if (!TclInThreadExit() || ((fsPtr->fd != 0) && (fsPtr->fd != 1) && (fsPtr->fd != 2))) {
+        if (close(fsPtr->fd) < 0) {
+            errorCode = errno;
+        }
     }
-    ckfree((char *) fsPtr);
+    ckfree((char *)fsPtr);
     return errorCode;
 }
 
@@ -569,37 +542,36 @@ FileCloseProc(ClientData instanceData, Tcl_Interp * interp)
  *----------------------------------------------------------------------
  */
 
-static int
-FileSeekProc(ClientData instanceData, long offset, int mode, int * errorCodePtr)
+static int FileSeekProc(ClientData instanceData, long offset, int mode, int *errorCodePtr)
 {
-    FileState *fsPtr = (FileState *) instanceData;
+    FileState *fsPtr = (FileState *)instanceData;
     Tcl_WideInt oldLoc, newLoc;
 
     /*
      * Save our current place in case we need to roll-back the seek.
      */
-    oldLoc = TclOSseek(fsPtr->fd, (Tcl_SeekOffset) 0, SEEK_CUR);
+    oldLoc = TclOSseek(fsPtr->fd, (Tcl_SeekOffset)0, SEEK_CUR);
     if (oldLoc == Tcl_LongAsWide(-1)) {
-	/*
+        /*
 	 * Bad things are happening.  Error out...
 	 */
-	*errorCodePtr = errno;
-	return -1;
+        *errorCodePtr = errno;
+        return -1;
     }
 
-    newLoc = TclOSseek(fsPtr->fd, (Tcl_SeekOffset) offset, mode);
+    newLoc = TclOSseek(fsPtr->fd, (Tcl_SeekOffset)offset, mode);
 
     /*
      * Check for expressability in our return type, and roll-back otherwise.
      */
     if (newLoc > Tcl_LongAsWide(INT_MAX)) {
-	*errorCodePtr = EOVERFLOW;
-	TclOSseek(fsPtr->fd, (Tcl_SeekOffset) oldLoc, SEEK_SET);
-	return -1;
+        *errorCodePtr = EOVERFLOW;
+        TclOSseek(fsPtr->fd, (Tcl_SeekOffset)oldLoc, SEEK_SET);
+        return -1;
     } else {
-	*errorCodePtr = (newLoc == Tcl_LongAsWide(-1)) ? errno : 0;
+        *errorCodePtr = (newLoc == Tcl_LongAsWide(-1)) ? errno : 0;
     }
-    return (int) Tcl_WideAsLong(newLoc);
+    return (int)Tcl_WideAsLong(newLoc);
 }
 
 /*
@@ -623,13 +595,13 @@ FileSeekProc(ClientData instanceData, long offset, int mode, int * errorCodePtr)
  *----------------------------------------------------------------------
  */
 
-static Tcl_WideInt
-FileWideSeekProc(ClientData instanceData, Tcl_WideInt offset, int mode, int * errorCodePtr)
+static Tcl_WideInt FileWideSeekProc(ClientData instanceData, Tcl_WideInt offset, int mode,
+                                    int *errorCodePtr)
 {
-    FileState *fsPtr = (FileState *) instanceData;
+    FileState *fsPtr = (FileState *)instanceData;
     Tcl_WideInt newLoc;
 
-    newLoc = TclOSseek(fsPtr->fd, (Tcl_SeekOffset) offset, mode);
+    newLoc = TclOSseek(fsPtr->fd, (Tcl_SeekOffset)offset, mode);
 
     *errorCodePtr = (newLoc == -1) ? errno : 0;
     return newLoc;
@@ -652,10 +624,9 @@ FileWideSeekProc(ClientData instanceData, Tcl_WideInt offset, int mode, int * er
  *----------------------------------------------------------------------
  */
 
-static void
-FileWatchProc(ClientData instanceData, int mask)
+static void FileWatchProc(ClientData instanceData, int mask)
 {
-    FileState *fsPtr = (FileState *) instanceData;
+    FileState *fsPtr = (FileState *)instanceData;
 
     /*
      * Make sure we only register for events that are valid on this file.
@@ -665,11 +636,10 @@ FileWatchProc(ClientData instanceData, int mask)
 
     mask &= fsPtr->validMask;
     if (mask) {
-	Tcl_CreateFileHandler(fsPtr->fd, mask,
-		(Tcl_FileProc *) Tcl_NotifyChannel,
-		(ClientData) fsPtr->channel);
+        Tcl_CreateFileHandler(fsPtr->fd, mask, (Tcl_FileProc *)Tcl_NotifyChannel,
+                              (ClientData)fsPtr->channel);
     } else {
-	Tcl_DeleteFileHandler(fsPtr->fd);
+        Tcl_DeleteFileHandler(fsPtr->fd);
     }
 }
 
@@ -691,16 +661,15 @@ FileWatchProc(ClientData instanceData, int mask)
  *----------------------------------------------------------------------
  */
 
-static int
-FileGetHandleProc(ClientData instanceData, int direction, ClientData * handlePtr)
+static int FileGetHandleProc(ClientData instanceData, int direction, ClientData *handlePtr)
 {
-    FileState *fsPtr = (FileState *) instanceData;
+    FileState *fsPtr = (FileState *)instanceData;
 
     if (direction & fsPtr->validMask) {
-	*handlePtr = (ClientData) fsPtr->fd;
-	return TCL_OK;
+        *handlePtr = (ClientData)fsPtr->fd;
+        return TCL_OK;
     } else {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
 }
 
@@ -722,11 +691,10 @@ FileGetHandleProc(ClientData instanceData, int direction, ClientData * handlePtr
  *
  *----------------------------------------------------------------------
  */
-static int
-TtyCloseProc(ClientData instanceData, Tcl_Interp * interp)
+static int TtyCloseProc(ClientData instanceData, Tcl_Interp *interp)
 {
 #if BAD_TIP35_FLUSH
-    TtyState *ttyPtr = (TtyState *) instanceData;
+    TtyState *ttyPtr = (TtyState *)instanceData;
 #endif /* BAD_TIP35_FLUSH */
 #ifdef TTYFLUSH
     TTYFLUSH(ttyPtr->fs.fd);
@@ -770,17 +738,16 @@ TtyCloseProc(ClientData instanceData, Tcl_Interp * interp)
  */
 
 #if BAD_TIP35_FLUSH
-static int
-TtyOutputProc(ClientData instanceData, CONST char * buf, int toWrite, int * errorCodePtr)
+static int TtyOutputProc(ClientData instanceData, CONST char *buf, int toWrite, int *errorCodePtr)
 {
     if (TclInExit()) {
-	/*
+        /*
 	 * Do not write data during Tcl exit.
 	 * Serial port may block preventing Tcl from exit.
 	 */
-	return toWrite;
+        return toWrite;
     } else {
-	return FileOutputProc(instanceData, buf, toWrite, errorCodePtr);
+        return FileOutputProc(instanceData, buf, toWrite, errorCodePtr);
     }
 }
 #endif /* BAD_TIP35_FLUSH */
@@ -795,8 +762,7 @@ TtyOutputProc(ClientData instanceData, CONST char * buf, int toWrite, int * erro
  *
  *----------------------------------------------------------------------
  */
-static void
-TtyModemStatusStr(int status, Tcl_DString * dsPtr)
+static void TtyModemStatusStr(int status, Tcl_DString *dsPtr)
 {
 #ifdef TIOCM_CTS
     Tcl_DStringAppendElement(dsPtr, "CTS");
@@ -835,10 +801,10 @@ TtyModemStatusStr(int status, Tcl_DString * dsPtr)
  *----------------------------------------------------------------------
  */
 
-static int
-TtySetOptionProc(ClientData instanceData, Tcl_Interp * interp, CONST char * optionName, CONST char * value)
+static int TtySetOptionProc(ClientData instanceData, Tcl_Interp *interp, CONST char *optionName,
+                            CONST char *value)
 {
-    FileState *fsPtr = (FileState *) instanceData;
+    FileState *fsPtr = (FileState *)instanceData;
     unsigned int len, vlen;
     TtyAttrs tty;
 #ifdef USE_TERMIOS
@@ -854,17 +820,16 @@ TtySetOptionProc(ClientData instanceData, Tcl_Interp * interp, CONST char * opti
      * Option -mode baud,parity,databits,stopbits
      */
     if ((len > 2) && (strncmp(optionName, "-mode", len) == 0)) {
-	if (TtyParseMode(interp, value, &tty.baud, &tty.parity, &tty.data,
-		&tty.stop) != TCL_OK) {
-	    return TCL_ERROR;
-	}
-	/*
+        if (TtyParseMode(interp, value, &tty.baud, &tty.parity, &tty.data, &tty.stop) != TCL_OK) {
+            return TCL_ERROR;
+        }
+        /*
 	 * system calls results should be checked there. -- dl
 	 */
 
-	TtySetAttributes(fsPtr->fd, &tty);
-	((TtyState *) fsPtr)->stateUpdated = 1;
-	return TCL_OK;
+        TtySetAttributes(fsPtr->fd, &tty);
+        ((TtyState *)fsPtr)->stateUpdated = 1;
+        return TCL_OK;
     }
 
 #ifdef USE_TERMIOS
@@ -873,149 +838,144 @@ TtySetOptionProc(ClientData instanceData, Tcl_Interp * interp, CONST char * opti
      * Option -handshake none|xonxoff|rtscts|dtrdsr
      */
     if ((len > 1) && (strncmp(optionName, "-handshake", len) == 0)) {
-	/*
+        /*
 	 * Reset all handshake options
 	 * DTR and RTS are ON by default
 	 */
-	GETIOSTATE(fsPtr->fd, &iostate);
-	iostate.c_iflag &= ~(IXON | IXOFF | IXANY);
+        GETIOSTATE(fsPtr->fd, &iostate);
+        iostate.c_iflag &= ~(IXON | IXOFF | IXANY);
 #ifdef CRTSCTS
-	iostate.c_cflag &= ~CRTSCTS;
+        iostate.c_cflag &= ~CRTSCTS;
 #endif /* CRTSCTS */
-	if (strncasecmp(value, "NONE", vlen) == 0) {
-	    /* leave all handshake options disabled */
-	} else if (strncasecmp(value, "XONXOFF", vlen) == 0) {
-	    iostate.c_iflag |= (IXON | IXOFF | IXANY);
-	} else if (strncasecmp(value, "RTSCTS", vlen) == 0) {
+        if (strncasecmp(value, "NONE", vlen) == 0) {
+            /* leave all handshake options disabled */
+        } else if (strncasecmp(value, "XONXOFF", vlen) == 0) {
+            iostate.c_iflag |= (IXON | IXOFF | IXANY);
+        } else if (strncasecmp(value, "RTSCTS", vlen) == 0) {
 #ifdef CRTSCTS
-	    iostate.c_cflag |= CRTSCTS;
-#else /* !CRTSTS */
-	    UNSUPPORTED_OPTION("-handshake RTSCTS");
-	    return TCL_ERROR;
+            iostate.c_cflag |= CRTSCTS;
+#else  /* !CRTSTS */
+            UNSUPPORTED_OPTION("-handshake RTSCTS");
+            return TCL_ERROR;
 #endif /* CRTSCTS */
-	} else if (strncasecmp(value, "DTRDSR", vlen) == 0) {
-	    UNSUPPORTED_OPTION("-handshake DTRDSR");
-	    return TCL_ERROR;
-	} else {
-	    if (interp) {
-		Tcl_AppendResult(interp, "bad value for -handshake: ",
-			"must be one of xonxoff, rtscts, dtrdsr or none",
-			(char *) NULL);
-	    }
-	    return TCL_ERROR;
-	}
-	SETIOSTATE(fsPtr->fd, &iostate);
-	return TCL_OK;
+        } else if (strncasecmp(value, "DTRDSR", vlen) == 0) {
+            UNSUPPORTED_OPTION("-handshake DTRDSR");
+            return TCL_ERROR;
+        } else {
+            if (interp) {
+                Tcl_AppendResult(interp, "bad value for -handshake: ",
+                                 "must be one of xonxoff, rtscts, dtrdsr or none", (char *)NULL);
+            }
+            return TCL_ERROR;
+        }
+        SETIOSTATE(fsPtr->fd, &iostate);
+        return TCL_OK;
     }
 
     /*
      * Option -xchar {\x11 \x13}
      */
     if ((len > 1) && (strncmp(optionName, "-xchar", len) == 0)) {
-	GETIOSTATE(fsPtr->fd, &iostate);
-	if (Tcl_SplitList(interp, value, &argc, &argv) == TCL_ERROR) {
-	    return TCL_ERROR;
-	}
-	if (argc == 2) {
-	    iostate.c_cc[VSTART] = argv[0][0];
-	    iostate.c_cc[VSTOP]	 = argv[1][0];
-	} else {
-	    if (interp) {
-		Tcl_AppendResult(interp,
-		    "bad value for -xchar: should be a list of two elements",
-		    (char *) NULL);
-	    }
-	    return TCL_ERROR;
-	}
-	SETIOSTATE(fsPtr->fd, &iostate);
-	return TCL_OK;
+        GETIOSTATE(fsPtr->fd, &iostate);
+        if (Tcl_SplitList(interp, value, &argc, &argv) == TCL_ERROR) {
+            return TCL_ERROR;
+        }
+        if (argc == 2) {
+            iostate.c_cc[VSTART] = argv[0][0];
+            iostate.c_cc[VSTOP] = argv[1][0];
+        } else {
+            if (interp) {
+                Tcl_AppendResult(interp, "bad value for -xchar: should be a list of two elements",
+                                 (char *)NULL);
+            }
+            return TCL_ERROR;
+        }
+        SETIOSTATE(fsPtr->fd, &iostate);
+        return TCL_OK;
     }
 
     /*
      * Option -timeout msec
      */
     if ((len > 2) && (strncmp(optionName, "-timeout", len) == 0)) {
-	int msec;
+        int msec;
 
-	GETIOSTATE(fsPtr->fd, &iostate);
-	if (Tcl_GetInt(interp, value, &msec) != TCL_OK) {
-	    return TCL_ERROR;
-	}
-	iostate.c_cc[VMIN]  = 0;
-	iostate.c_cc[VTIME] = (msec == 0) ? 0 : (msec < 100) ? 1 : (msec+50)/100;
-	SETIOSTATE(fsPtr->fd, &iostate);
-	return TCL_OK;
+        GETIOSTATE(fsPtr->fd, &iostate);
+        if (Tcl_GetInt(interp, value, &msec) != TCL_OK) {
+            return TCL_ERROR;
+        }
+        iostate.c_cc[VMIN] = 0;
+        iostate.c_cc[VTIME] = (msec == 0) ? 0 : (msec < 100) ? 1 : (msec + 50) / 100;
+        SETIOSTATE(fsPtr->fd, &iostate);
+        return TCL_OK;
     }
 
     /*
      * Option -ttycontrol {DTR 1 RTS 0 BREAK 0}
      */
     if ((len > 4) && (strncmp(optionName, "-ttycontrol", len) == 0)) {
-	if (Tcl_SplitList(interp, value, &argc, &argv) == TCL_ERROR) {
-	    return TCL_ERROR;
-	}
-	if ((argc % 2) == 1) {
-	    if (interp) {
-		Tcl_AppendResult(interp,
-			"bad value for -ttycontrol: should be a list of",
-			"signal,value pairs", (char *) NULL);
-	    }
-	    return TCL_ERROR;
-	}
+        if (Tcl_SplitList(interp, value, &argc, &argv) == TCL_ERROR) {
+            return TCL_ERROR;
+        }
+        if ((argc % 2) == 1) {
+            if (interp) {
+                Tcl_AppendResult(interp, "bad value for -ttycontrol: should be a list of",
+                                 "signal,value pairs", (char *)NULL);
+            }
+            return TCL_ERROR;
+        }
 
-	GETCONTROL(fsPtr->fd, &control);
-	while (argc > 1) {
-	    if (Tcl_GetBoolean(interp, argv[1], &flag) == TCL_ERROR) {
-		return TCL_ERROR;
-	    }
-	    if (strncasecmp(argv[0], "DTR", strlen(argv[0])) == 0) {
+        GETCONTROL(fsPtr->fd, &control);
+        while (argc > 1) {
+            if (Tcl_GetBoolean(interp, argv[1], &flag) == TCL_ERROR) {
+                return TCL_ERROR;
+            }
+            if (strncasecmp(argv[0], "DTR", strlen(argv[0])) == 0) {
 #ifdef TIOCM_DTR
-		if (flag) {
-		    control |= TIOCM_DTR;
-		} else {
-		    control &= ~TIOCM_DTR;
-		}
-#else /* !TIOCM_DTR */
-		UNSUPPORTED_OPTION("-ttycontrol DTR");
-		return TCL_ERROR;
+                if (flag) {
+                    control |= TIOCM_DTR;
+                } else {
+                    control &= ~TIOCM_DTR;
+                }
+#else  /* !TIOCM_DTR */
+                UNSUPPORTED_OPTION("-ttycontrol DTR");
+                return TCL_ERROR;
 #endif /* TIOCM_DTR */
-	    } else if (strncasecmp(argv[0], "RTS", strlen(argv[0])) == 0) {
+            } else if (strncasecmp(argv[0], "RTS", strlen(argv[0])) == 0) {
 #ifdef TIOCM_RTS
-		if (flag) {
-		    control |= TIOCM_RTS;
-		} else {
-		    control &= ~TIOCM_RTS;
-		}
-#else /* !TIOCM_RTS*/
-		UNSUPPORTED_OPTION("-ttycontrol RTS");
-		return TCL_ERROR;
+                if (flag) {
+                    control |= TIOCM_RTS;
+                } else {
+                    control &= ~TIOCM_RTS;
+                }
+#else  /* !TIOCM_RTS*/
+                UNSUPPORTED_OPTION("-ttycontrol RTS");
+                return TCL_ERROR;
 #endif /* TIOCM_RTS*/
-	    } else if (strncasecmp(argv[0], "BREAK", strlen(argv[0])) == 0) {
+            } else if (strncasecmp(argv[0], "BREAK", strlen(argv[0])) == 0) {
 #ifdef SETBREAK
-		SETBREAK(fsPtr->fd, flag);
-#else /* !SETBREAK */
-		UNSUPPORTED_OPTION("-ttycontrol BREAK");
-		return TCL_ERROR;
+                SETBREAK(fsPtr->fd, flag);
+#else  /* !SETBREAK */
+                UNSUPPORTED_OPTION("-ttycontrol BREAK");
+                return TCL_ERROR;
 #endif /* SETBREAK */
-	    } else {
-		if (interp) {
-		    Tcl_AppendResult(interp,
-			    "bad signal for -ttycontrol: must be ",
-			    "DTR, RTS or BREAK", (char *) NULL);
-		}
-		return TCL_ERROR;
-	    }
-	    argc -= 2, argv += 2;
-	} /* while (argc > 1) */
+            } else {
+                if (interp) {
+                    Tcl_AppendResult(interp, "bad signal for -ttycontrol: must be ",
+                                     "DTR, RTS or BREAK", (char *)NULL);
+                }
+                return TCL_ERROR;
+            }
+            argc -= 2, argv += 2;
+        } /* while (argc > 1) */
 
-	SETCONTROL(fsPtr->fd, &control);
-	return TCL_OK;
+        SETCONTROL(fsPtr->fd, &control);
+        return TCL_OK;
     }
 
-    return Tcl_BadChannelOption(interp, optionName,
-	    "mode handshake timeout ttycontrol xchar ");
+    return Tcl_BadChannelOption(interp, optionName, "mode handshake timeout ttycontrol xchar ");
 
-#else /* !USE_TERMIOS */
+#else  /* !USE_TERMIOS */
     return Tcl_BadChannelOption(interp, optionName, "mode");
 #endif /* USE_TERMIOS */
 }
@@ -1042,28 +1002,28 @@ TtySetOptionProc(ClientData instanceData, Tcl_Interp * interp, CONST char * opti
  *----------------------------------------------------------------------
  */
 
-static int
-TtyGetOptionProc(ClientData instanceData, Tcl_Interp * interp, CONST char * optionName, Tcl_DString * dsPtr)
+static int TtyGetOptionProc(ClientData instanceData, Tcl_Interp *interp, CONST char *optionName,
+                            Tcl_DString *dsPtr)
 {
-    FileState *fsPtr = (FileState *) instanceData;
+    FileState *fsPtr = (FileState *)instanceData;
     unsigned int len;
     char buf[3 * TCL_INTEGER_SPACE + 16];
     TtyAttrs tty;
-    int valid = 0;  /* flag if valid option parsed */
+    int valid = 0; /* flag if valid option parsed */
 
     if (optionName == NULL) {
-	len = 0;
+        len = 0;
     } else {
-	len = strlen(optionName);
+        len = strlen(optionName);
     }
     if (len == 0) {
-	Tcl_DStringAppendElement(dsPtr, "-mode");
+        Tcl_DStringAppendElement(dsPtr, "-mode");
     }
-    if (len==0 || (len>2 && strncmp(optionName, "-mode", len)==0)) {
-	valid = 1;
-	TtyGetAttributes(fsPtr->fd, &tty);
-	sprintf(buf, "%d,%c,%d,%d", tty.baud, tty.parity, tty.data, tty.stop);
-	Tcl_DStringAppendElement(dsPtr, buf);
+    if (len == 0 || (len > 2 && strncmp(optionName, "-mode", len) == 0)) {
+        valid = 1;
+        TtyGetAttributes(fsPtr->fd, &tty);
+        sprintf(buf, "%d,%c,%d,%d", tty.baud, tty.parity, tty.data, tty.stop);
+        Tcl_DStringAppendElement(dsPtr, buf);
     }
 
 #ifdef USE_TERMIOS
@@ -1071,21 +1031,21 @@ TtyGetOptionProc(ClientData instanceData, Tcl_Interp * interp, CONST char * opti
      * get option -xchar
      */
     if (len == 0) {
-	Tcl_DStringAppendElement(dsPtr, "-xchar");
-	Tcl_DStringStartSublist(dsPtr);
+        Tcl_DStringAppendElement(dsPtr, "-xchar");
+        Tcl_DStringStartSublist(dsPtr);
     }
-    if (len==0 || (len>1 && strncmp(optionName, "-xchar", len)==0)) {
-	IOSTATE iostate;
-	valid = 1;
+    if (len == 0 || (len > 1 && strncmp(optionName, "-xchar", len) == 0)) {
+        IOSTATE iostate;
+        valid = 1;
 
-	GETIOSTATE(fsPtr->fd, &iostate);
-	sprintf(buf, "%c", iostate.c_cc[VSTART]);
-	Tcl_DStringAppendElement(dsPtr, buf);
-	sprintf(buf, "%c", iostate.c_cc[VSTOP]);
-	Tcl_DStringAppendElement(dsPtr, buf);
+        GETIOSTATE(fsPtr->fd, &iostate);
+        sprintf(buf, "%c", iostate.c_cc[VSTART]);
+        Tcl_DStringAppendElement(dsPtr, buf);
+        sprintf(buf, "%c", iostate.c_cc[VSTOP]);
+        Tcl_DStringAppendElement(dsPtr, buf);
     }
     if (len == 0) {
-	Tcl_DStringEndSublist(dsPtr);
+        Tcl_DStringEndSublist(dsPtr);
     }
 
     /*
@@ -1094,22 +1054,22 @@ TtyGetOptionProc(ClientData instanceData, Tcl_Interp * interp, CONST char * opti
      * but not returned by unnamed [fconfigure chan]
      */
     if ((len > 1) && (strncmp(optionName, "-queue", len) == 0)) {
-	int inQueue=0, outQueue=0;
-	int inBuffered, outBuffered;
-	valid = 1;
+        int inQueue = 0, outQueue = 0;
+        int inBuffered, outBuffered;
+        valid = 1;
 #ifdef GETREADQUEUE
-	GETREADQUEUE(fsPtr->fd, inQueue);
+        GETREADQUEUE(fsPtr->fd, inQueue);
 #endif /* GETREADQUEUE */
 #ifdef GETWRITEQUEUE
-	GETWRITEQUEUE(fsPtr->fd, outQueue);
+        GETWRITEQUEUE(fsPtr->fd, outQueue);
 #endif /* GETWRITEQUEUE */
-	inBuffered  = Tcl_InputBuffered(fsPtr->channel);
-	outBuffered = Tcl_OutputBuffered(fsPtr->channel);
+        inBuffered = Tcl_InputBuffered(fsPtr->channel);
+        outBuffered = Tcl_OutputBuffered(fsPtr->channel);
 
-	sprintf(buf, "%d", inBuffered+inQueue);
-	Tcl_DStringAppendElement(dsPtr, buf);
-	sprintf(buf, "%d", outBuffered+outQueue);
-	Tcl_DStringAppendElement(dsPtr, buf);
+        sprintf(buf, "%d", inBuffered + inQueue);
+        Tcl_DStringAppendElement(dsPtr, buf);
+        sprintf(buf, "%d", outBuffered + outQueue);
+        Tcl_DStringAppendElement(dsPtr, buf);
     }
 
     /*
@@ -1118,126 +1078,129 @@ TtyGetOptionProc(ClientData instanceData, Tcl_Interp * interp, CONST char * opti
      * but not returned by unnamed [fconfigure chan]
      */
     if ((len > 4) && (strncmp(optionName, "-ttystatus", len) == 0)) {
-	int status;
-	valid = 1;
-	GETCONTROL(fsPtr->fd, &status);
-	TtyModemStatusStr(status, dsPtr);
+        int status;
+        valid = 1;
+        GETCONTROL(fsPtr->fd, &status);
+        TtyModemStatusStr(status, dsPtr);
     }
 #endif /* USE_TERMIOS */
 
     if (valid) {
-	return TCL_OK;
+        return TCL_OK;
     } else {
-	return Tcl_BadChannelOption(interp, optionName,
+        return Tcl_BadChannelOption(interp, optionName,
 #ifdef USE_TERMIOS
-	    "mode queue ttystatus xchar");
-#else /* !USE_TERMIOS */
-	    "mode");
+                                    "mode queue ttystatus xchar");
+#else  /* !USE_TERMIOS */
+                                    "mode");
 #endif /* USE_TERMIOS */
     }
 }
 
 #undef DIRECT_BAUD
 #ifdef B4800
-#   if (B4800 == 4800)
-#	define DIRECT_BAUD
-#   endif /* B4800 == 4800 */
+#if (B4800 == 4800)
+#define DIRECT_BAUD
+#endif /* B4800 == 4800 */
 #endif /* B4800 */
 
 #ifdef DIRECT_BAUD
-#   define TtyGetSpeed(baud)   ((unsigned) (baud))
-#   define TtyGetBaud(speed)   ((int) (speed))
+#define TtyGetSpeed(baud) ((unsigned)(baud))
+#define TtyGetBaud(speed) ((int)(speed))
 #else /* !DIRECT_BAUD */
 
-static struct {int baud; unsigned long speed;} speeds[] = {
+static struct {
+    int baud;
+    unsigned long speed;
+} speeds[] = {
 #ifdef B0
-    {0, B0},
+    { 0, B0 },
 #endif
 #ifdef B50
-    {50, B50},
+    { 50, B50 },
 #endif
 #ifdef B75
-    {75, B75},
+    { 75, B75 },
 #endif
 #ifdef B110
-    {110, B110},
+    { 110, B110 },
 #endif
 #ifdef B134
-    {134, B134},
+    { 134, B134 },
 #endif
 #ifdef B150
-    {150, B150},
+    { 150, B150 },
 #endif
 #ifdef B200
-    {200, B200},
+    { 200, B200 },
 #endif
 #ifdef B300
-    {300, B300},
+    { 300, B300 },
 #endif
 #ifdef B600
-    {600, B600},
+    { 600, B600 },
 #endif
 #ifdef B1200
-    {1200, B1200},
+    { 1200, B1200 },
 #endif
 #ifdef B1800
-    {1800, B1800},
+    { 1800, B1800 },
 #endif
 #ifdef B2400
-    {2400, B2400},
+    { 2400, B2400 },
 #endif
 #ifdef B4800
-    {4800, B4800},
+    { 4800, B4800 },
 #endif
 #ifdef B9600
-    {9600, B9600},
+    { 9600, B9600 },
 #endif
 #ifdef B14400
-    {14400, B14400},
+    { 14400, B14400 },
 #endif
 #ifdef B19200
-    {19200, B19200},
+    { 19200, B19200 },
 #endif
 #ifdef EXTA
-    {19200, EXTA},
+    { 19200, EXTA },
 #endif
 #ifdef B28800
-    {28800, B28800},
+    { 28800, B28800 },
 #endif
 #ifdef B38400
-    {38400, B38400},
+    { 38400, B38400 },
 #endif
 #ifdef EXTB
-    {38400, EXTB},
+    { 38400, EXTB },
 #endif
 #ifdef B57600
-    {57600, B57600},
+    { 57600, B57600 },
 #endif
 #ifdef _B57600
-    {57600, _B57600},
+    { 57600, _B57600 },
 #endif
 #ifdef B76800
-    {76800, B76800},
+    { 76800, B76800 },
 #endif
 #ifdef B115200
-    {115200, B115200},
+    { 115200, B115200 },
 #endif
 #ifdef _B115200
-    {115200, _B115200},
+    { 115200, _B115200 },
 #endif
 #ifdef B153600
-    {153600, B153600},
+    { 153600, B153600 },
 #endif
 #ifdef B230400
-    {230400, B230400},
+    { 230400, B230400 },
 #endif
 #ifdef B307200
-    {307200, B307200},
+    { 307200, B307200 },
 #endif
 #ifdef B460800
-    {460800, B460800},
+    { 460800, B460800 },
 #endif
-    {-1, 0}
+    { -1, 0 }
 };
 
 /*
@@ -1258,8 +1221,7 @@ static struct {int baud; unsigned long speed;} speeds[] = {
  *---------------------------------------------------------------------------
  */
 
-static unsigned long
-TtyGetSpeed(int baud)
+static unsigned long TtyGetSpeed(int baud)
 {
     int bestIdx, bestDiff, i, diff;
 
@@ -1273,14 +1235,14 @@ TtyGetSpeed(int baud)
      */
 
     for (i = 0; speeds[i].baud >= 0; i++) {
-	diff = speeds[i].baud - baud;
-	if (diff < 0) {
-	    diff = -diff;
-	}
-	if (diff < bestDiff) {
-	    bestIdx = i;
-	    bestDiff = diff;
-	}
+        diff = speeds[i].baud - baud;
+        if (diff < 0) {
+            diff = -diff;
+        }
+        if (diff < bestDiff) {
+            bestIdx = i;
+            bestDiff = diff;
+        }
     }
     return speeds[bestIdx].speed;
 }
@@ -1302,21 +1264,19 @@ TtyGetSpeed(int baud)
  *---------------------------------------------------------------------------
  */
 
-static int
-TtyGetBaud(unsigned long speed)
+static int TtyGetBaud(unsigned long speed)
 {
     int i;
 
     for (i = 0; speeds[i].baud >= 0; i++) {
-	if (speeds[i].speed == speed) {
-	    return speeds[i].baud;
-	}
+        if (speeds[i].speed == speed) {
+            return speeds[i].baud;
+        }
     }
     return 0;
 }
 
 #endif /* !DIRECT_BAUD */
-
 
 /*
  *---------------------------------------------------------------------------
@@ -1334,8 +1294,7 @@ TtyGetBaud(unsigned long speed)
  *---------------------------------------------------------------------------
  */
 
-static void
-TtyGetAttributes(int fd, TtyAttrs * ttyPtr)
+static void TtyGetAttributes(int fd, TtyAttrs *ttyPtr)
 {
     IOSTATE iostate;
     int baud, parity, data, stop;
@@ -1347,16 +1306,28 @@ TtyGetAttributes(int fd, TtyAttrs * ttyPtr)
 
     parity = 'n';
 #ifdef PAREXT
-    switch ((int) (iostate.c_cflag & (PARENB | PARODD | PAREXT))) {
-	case PARENB		      : parity = 'e'; break;
-	case PARENB | PARODD	      : parity = 'o'; break;
-	case PARENB |	       PAREXT : parity = 's'; break;
-	case PARENB | PARODD | PAREXT : parity = 'm'; break;
+    switch ((int)(iostate.c_cflag & (PARENB | PARODD | PAREXT))) {
+    case PARENB:
+        parity = 'e';
+        break;
+    case PARENB | PARODD:
+        parity = 'o';
+        break;
+    case PARENB | PAREXT:
+        parity = 's';
+        break;
+    case PARENB | PARODD | PAREXT:
+        parity = 'm';
+        break;
     }
-#else /* !PAREXT */
-    switch ((int) (iostate.c_cflag & (PARENB | PARODD))) {
-	case PARENB		      : parity = 'e'; break;
-	case PARENB | PARODD	      : parity = 'o'; break;
+#else  /* !PAREXT */
+    switch ((int)(iostate.c_cflag & (PARENB | PARODD))) {
+    case PARENB:
+        parity = 'e';
+        break;
+    case PARENB | PARODD:
+        parity = 'o';
+        break;
     }
 #endif /* !PAREXT */
 
@@ -1371,10 +1342,18 @@ TtyGetAttributes(int fd, TtyAttrs * ttyPtr)
 
     parity = 'n';
     switch (iostate.c_cflag & (PARENB | PARODD | PAREXT)) {
-	case PARENB		      : parity = 'e'; break;
-	case PARENB | PARODD	      : parity = 'o'; break;
-	case PARENB |	       PAREXT : parity = 's'; break;
-	case PARENB | PARODD | PAREXT : parity = 'm'; break;
+    case PARENB:
+        parity = 'e';
+        break;
+    case PARENB | PARODD:
+        parity = 'o';
+        break;
+    case PARENB | PAREXT:
+        parity = 's';
+        break;
+    case PARENB | PARODD | PAREXT:
+        parity = 'm';
+        break;
     }
 
     data = iostate.c_cflag & CSIZE;
@@ -1388,9 +1367,9 @@ TtyGetAttributes(int fd, TtyAttrs * ttyPtr)
 
     parity = 'n';
     if (iostate.sg_flags & EVENP) {
-	parity = 'e';
+        parity = 'e';
     } else if (iostate.sg_flags & ODDP) {
-	parity = 'o';
+        parity = 'o';
     }
 
     data = (iostate.sg_flags & (EVENP | ODDP)) ? 7 : 8;
@@ -1398,10 +1377,10 @@ TtyGetAttributes(int fd, TtyAttrs * ttyPtr)
     stop = 1;
 #endif /* USE_SGTTY */
 
-    ttyPtr->baud    = baud;
-    ttyPtr->parity  = parity;
-    ttyPtr->data    = data;
-    ttyPtr->stop    = stop;
+    ttyPtr->baud = baud;
+    ttyPtr->parity = parity;
+    ttyPtr->data = data;
+    ttyPtr->stop = stop;
 }
 
 /*
@@ -1420,8 +1399,7 @@ TtyGetAttributes(int fd, TtyAttrs * ttyPtr)
  *---------------------------------------------------------------------------
  */
 
-static void
-TtySetAttributes(int fd, TtyAttrs * ttyPtr)
+static void TtySetAttributes(int fd, TtyAttrs *ttyPtr)
 {
     IOSTATE iostate;
 
@@ -1435,27 +1413,27 @@ TtySetAttributes(int fd, TtyAttrs * ttyPtr)
     flag = 0;
     parity = ttyPtr->parity;
     if (parity != 'n') {
-	flag |= PARENB;
+        flag |= PARENB;
 #ifdef PAREXT
-	iostate.c_cflag &= ~PAREXT;
-	if ((parity == 'm') || (parity == 's')) {
-	    flag |= PAREXT;
-	}
+        iostate.c_cflag &= ~PAREXT;
+        if ((parity == 'm') || (parity == 's')) {
+            flag |= PAREXT;
+        }
 #endif /* PAREXT */
-	if ((parity == 'm') || (parity == 'o')) {
-	    flag |= PARODD;
-	}
+        if ((parity == 'm') || (parity == 'o')) {
+            flag |= PARODD;
+        }
     }
     data = ttyPtr->data;
     flag |= (data == 5) ? CS5 : (data == 6) ? CS6 : (data == 7) ? CS7 : CS8;
     if (ttyPtr->stop == 2) {
-	flag |= CSTOPB;
+        flag |= CSTOPB;
     }
 
     iostate.c_cflag &= ~(PARENB | PARODD | CSIZE | CSTOPB);
     iostate.c_cflag |= flag;
 
-#endif	/* USE_TERMIOS */
+#endif /* USE_TERMIOS */
 
 #ifdef USE_TERMIO
     int parity, data, flag;
@@ -1467,24 +1445,24 @@ TtySetAttributes(int fd, TtyAttrs * ttyPtr)
     flag = 0;
     parity = ttyPtr->parity;
     if (parity != 'n') {
-	flag |= PARENB;
-	if ((parity == 'm') || (parity == 's')) {
-	    flag |= PAREXT;
-	}
-	if ((parity == 'm') || (parity == 'o')) {
-	    flag |= PARODD;
-	}
+        flag |= PARENB;
+        if ((parity == 'm') || (parity == 's')) {
+            flag |= PAREXT;
+        }
+        if ((parity == 'm') || (parity == 'o')) {
+            flag |= PARODD;
+        }
     }
     data = ttyPtr->data;
     flag |= (data == 5) ? CS5 : (data == 6) ? CS6 : (data == 7) ? CS7 : CS8;
     if (ttyPtr->stop == 2) {
-	flag |= CSTOPB;
+        flag |= CSTOPB;
     }
 
     iostate.c_cflag &= ~(PARENB | PARODD | PAREXT | CSIZE | CSTOPB);
     iostate.c_cflag |= flag;
 
-#endif	/* USE_TERMIO */
+#endif /* USE_TERMIO */
 
 #ifdef USE_SGTTY
     int parity;
@@ -1495,13 +1473,13 @@ TtySetAttributes(int fd, TtyAttrs * ttyPtr)
 
     parity = ttyPtr->parity;
     if (parity == 'e') {
-	iostate.sg_flags &= ~ODDP;
-	iostate.sg_flags |= EVENP;
+        iostate.sg_flags &= ~ODDP;
+        iostate.sg_flags |= EVENP;
     } else if (parity == 'o') {
-	iostate.sg_flags &= ~EVENP;
-	iostate.sg_flags |= ODDP;
+        iostate.sg_flags &= ~EVENP;
+        iostate.sg_flags |= ODDP;
     }
-#endif	/* USE_SGTTY */
+#endif /* USE_SGTTY */
 
     SETIOSTATE(fd, &iostate);
 }
@@ -1525,21 +1503,19 @@ TtySetAttributes(int fd, TtyAttrs * ttyPtr)
  *---------------------------------------------------------------------------
  */
 
-static int
-TtyParseMode(Tcl_Interp * interp, CONST char * mode, int * speedPtr, int * parityPtr, int * dataPtr, int * stopPtr)
+static int TtyParseMode(Tcl_Interp *interp, CONST char *mode, int *speedPtr, int *parityPtr,
+                        int *dataPtr, int *stopPtr)
 {
     int i, end;
     char parity;
     static char *bad = "bad value for -mode";
 
-    i = sscanf(mode, "%d,%c,%d,%d%n", speedPtr, &parity, dataPtr,
-	    stopPtr, &end);
+    i = sscanf(mode, "%d,%c,%d,%d%n", speedPtr, &parity, dataPtr, stopPtr, &end);
     if ((i != 4) || (mode[end] != '\0')) {
-	if (interp != NULL) {
-	    Tcl_AppendResult(interp, bad, ": should be baud,parity,data,stop",
-		    NULL);
-	}
-	return TCL_ERROR;
+        if (interp != NULL) {
+            Tcl_AppendResult(interp, bad, ": should be baud,parity,data,stop", NULL);
+        }
+        return TCL_ERROR;
     }
     /*
      * Only allow setting mark/space parity on platforms that support it
@@ -1548,35 +1524,34 @@ TtyParseMode(Tcl_Interp * interp, CONST char * mode, int * speedPtr, int * parit
      */
     if (
 #if defined(PAREXT) || defined(USE_TERMIO)
-	strchr("noems", parity) == NULL
+        strchr("noems", parity) == NULL
 #else
-	strchr("noe", parity) == NULL
+        strchr("noe", parity) == NULL
 #endif /* PAREXT|USE_TERMIO */
-	) {
-	if (interp != NULL) {
-	    Tcl_AppendResult(interp, bad,
+    ) {
+        if (interp != NULL) {
+            Tcl_AppendResult(interp, bad,
 #if defined(PAREXT) || defined(USE_TERMIO)
-		    " parity: should be n, o, e, m, or s",
+                             " parity: should be n, o, e, m, or s",
 #else
-		    " parity: should be n, o, or e",
+                             " parity: should be n, o, or e",
 #endif /* PAREXT|USE_TERMIO */
-		    NULL);
-	}
-	return TCL_ERROR;
+                             NULL);
+        }
+        return TCL_ERROR;
     }
     *parityPtr = parity;
     if ((*dataPtr < 5) || (*dataPtr > 8)) {
-	if (interp != NULL) {
-	    Tcl_AppendResult(interp, bad, " data: should be 5, 6, 7, or 8",
-		    NULL);
-	}
-	return TCL_ERROR;
+        if (interp != NULL) {
+            Tcl_AppendResult(interp, bad, " data: should be 5, 6, 7, or 8", NULL);
+        }
+        return TCL_ERROR;
     }
     if ((*stopPtr < 0) || (*stopPtr > 2)) {
-	if (interp != NULL) {
-	    Tcl_AppendResult(interp, bad, " stop: should be 1 or 2", NULL);
-	}
-	return TCL_ERROR;
+        if (interp != NULL) {
+            Tcl_AppendResult(interp, bad, " stop: should be 1 or 2", NULL);
+        }
+        return TCL_ERROR;
     }
     return TCL_OK;
 }
@@ -1605,55 +1580,49 @@ TtyParseMode(Tcl_Interp * interp, CONST char * mode, int * speedPtr, int * parit
  *---------------------------------------------------------------------------
  */
 
-static FileState *
-TtyInit(int fd, int initialize)
+static FileState *TtyInit(int fd, int initialize)
 {
     TtyState *ttyPtr;
 
-    ttyPtr = (TtyState *) ckalloc((unsigned) sizeof(TtyState));
+    ttyPtr = (TtyState *)ckalloc((unsigned)sizeof(TtyState));
     GETIOSTATE(fd, &ttyPtr->savedState);
     ttyPtr->stateUpdated = 0;
     if (initialize) {
-	IOSTATE iostate = ttyPtr->savedState;
+        IOSTATE iostate = ttyPtr->savedState;
 
 #if defined(USE_TERMIOS) || defined(USE_TERMIO)
-	if (iostate.c_iflag != IGNBRK ||
-		iostate.c_oflag != 0 ||
-		iostate.c_lflag != 0 ||
-		iostate.c_cflag & CREAD ||
-		iostate.c_cc[VMIN] != 1 ||
-		iostate.c_cc[VTIME] != 0) {
-	    ttyPtr->stateUpdated = 1;
-	}
-	iostate.c_iflag = IGNBRK;
-	iostate.c_oflag = 0;
-	iostate.c_lflag = 0;
-	iostate.c_cflag |= CREAD;
-	iostate.c_cc[VMIN] = 1;
-	iostate.c_cc[VTIME] = 0;
-#endif	/* USE_TERMIOS|USE_TERMIO */
+        if (iostate.c_iflag != IGNBRK || iostate.c_oflag != 0 || iostate.c_lflag != 0 ||
+            iostate.c_cflag & CREAD || iostate.c_cc[VMIN] != 1 || iostate.c_cc[VTIME] != 0) {
+            ttyPtr->stateUpdated = 1;
+        }
+        iostate.c_iflag = IGNBRK;
+        iostate.c_oflag = 0;
+        iostate.c_lflag = 0;
+        iostate.c_cflag |= CREAD;
+        iostate.c_cc[VMIN] = 1;
+        iostate.c_cc[VTIME] = 0;
+#endif /* USE_TERMIOS|USE_TERMIO */
 
 #ifdef USE_SGTTY
-	if ((iostate.sg_flags & (EVENP | ODDP)) ||
-		!(iostate.sg_flags & RAW)) {
-	    ttyPtr->stateUpdated = 1;
-	}
-	iostate.sg_flags &= (EVENP | ODDP);
-	iostate.sg_flags |= RAW;
-#endif	/* USE_SGTTY */
+        if ((iostate.sg_flags & (EVENP | ODDP)) || !(iostate.sg_flags & RAW)) {
+            ttyPtr->stateUpdated = 1;
+        }
+        iostate.sg_flags &= (EVENP | ODDP);
+        iostate.sg_flags |= RAW;
+#endif /* USE_SGTTY */
 
-	/*
+        /*
 	 * Only update if we're changing anything to avoid possible
 	 * blocking.
 	 */
-	if (ttyPtr->stateUpdated) {
-	    SETIOSTATE(fd, &iostate);
-	}
+        if (ttyPtr->stateUpdated) {
+            SETIOSTATE(fd, &iostate);
+        }
     }
 
     return &ttyPtr->fs;
 }
-#endif	/* SUPPORTS_TTY */
+#endif /* SUPPORTS_TTY */
 
 /*
  *----------------------------------------------------------------------
@@ -1674,8 +1643,7 @@ TtyInit(int fd, int initialize)
  *----------------------------------------------------------------------
  */
 
-Tcl_Channel
-TclpOpenFileChannel(Tcl_Interp * interp, Tcl_Obj * pathPtr, int mode, int permissions)
+Tcl_Channel TclpOpenFileChannel(Tcl_Interp *interp, Tcl_Obj *pathPtr, int mode, int permissions)
 {
     int fd, channelPermissions;
     FileState *fsPtr;
@@ -1690,39 +1658,38 @@ TclpOpenFileChannel(Tcl_Interp * interp, Tcl_Obj * pathPtr, int mode, int permis
 #endif /* DEPRECATED */
 
     switch (mode & (O_RDONLY | O_WRONLY | O_RDWR)) {
-	case O_RDONLY:
-	    channelPermissions = TCL_READABLE;
-	    break;
-	case O_WRONLY:
-	    channelPermissions = TCL_WRITABLE;
-	    break;
-	case O_RDWR:
-	    channelPermissions = (TCL_READABLE | TCL_WRITABLE);
-	    break;
-	default:
-	    /*
+    case O_RDONLY:
+        channelPermissions = TCL_READABLE;
+        break;
+    case O_WRONLY:
+        channelPermissions = TCL_WRITABLE;
+        break;
+    case O_RDWR:
+        channelPermissions = (TCL_READABLE | TCL_WRITABLE);
+        break;
+    default:
+        /*
 	     * This may occurr if modeString was "", for example.
 	     */
-	    panic("TclpOpenFileChannel: invalid mode value");
-	    return NULL;
+        panic("TclpOpenFileChannel: invalid mode value");
+        return NULL;
     }
 
     native = Tcl_FSGetNativePath(pathPtr);
     if (native == NULL) {
-	return NULL;
+        return NULL;
     }
     fd = TclOSopen(native, mode, permissions);
 #ifdef SUPPORTS_TTY
-    ctl_tty = (strcmp (native, "/dev/tty") == 0);
+    ctl_tty = (strcmp(native, "/dev/tty") == 0);
 #endif /* SUPPORTS_TTY */
 
     if (fd < 0) {
-	if (interp != (Tcl_Interp *) NULL) {
-	    Tcl_AppendResult(interp, "couldn't open \"",
-		    Tcl_GetString(pathPtr), "\": ",
-		    Tcl_PosixError(interp), (char *) NULL);
-	}
-	return NULL;
+        if (interp != (Tcl_Interp *)NULL) {
+            Tcl_AppendResult(interp, "couldn't open \"", Tcl_GetString(pathPtr),
+                             "\": ", Tcl_PosixError(interp), (char *)NULL);
+        }
+        return NULL;
     }
 
     /*
@@ -1736,7 +1703,7 @@ TclpOpenFileChannel(Tcl_Interp * interp, Tcl_Obj * pathPtr, int mode, int permis
 
 #ifdef SUPPORTS_TTY
     if (!ctl_tty && isatty(fd)) {
-	/*
+        /*
 	 * Initialize the serial port to a set of sane parameters.
 	 * Especially important if the remote device is set to echo and
 	 * the serial port driver was also set to echo -- as soon as a char
@@ -1744,15 +1711,15 @@ TclpOpenFileChannel(Tcl_Interp * interp, Tcl_Obj * pathPtr, int mode, int permis
 	 * then the serial driver would echo it back to the device, etc.
 	 */
 
-	translation = "auto crlf";
-	channelTypePtr = &ttyChannelType;
-	fsPtr = TtyInit(fd, 1);
+        translation = "auto crlf";
+        channelTypePtr = &ttyChannelType;
+        fsPtr = TtyInit(fd, 1);
     } else
-#endif	/* SUPPORTS_TTY */
+#endif /* SUPPORTS_TTY */
     {
-	translation = NULL;
-	channelTypePtr = &fileChannelType;
-	fsPtr = (FileState *) ckalloc((unsigned) sizeof(FileState));
+        translation = NULL;
+        channelTypePtr = &fileChannelType;
+        fsPtr = (FileState *)ckalloc((unsigned)sizeof(FileState));
     }
 
 #ifdef DEPRECATED
@@ -1764,11 +1731,11 @@ TclpOpenFileChannel(Tcl_Interp * interp, Tcl_Obj * pathPtr, int mode, int permis
     fsPtr->validMask = channelPermissions | TCL_EXCEPTION;
     fsPtr->fd = fd;
 
-    fsPtr->channel = Tcl_CreateChannel(channelTypePtr, channelName,
-	    (ClientData) fsPtr, channelPermissions);
+    fsPtr->channel =
+        Tcl_CreateChannel(channelTypePtr, channelName, (ClientData)fsPtr, channelPermissions);
 
     if (translation != NULL) {
-	/*
+        /*
 	 * Gotcha.  Most modems need a "\r" at the end of the command
 	 * sequence.  If you just send "at\n", the modem will not respond
 	 * with "OK" because it never got a "\r" to actually invoke the
@@ -1776,11 +1743,10 @@ TclpOpenFileChannel(Tcl_Interp * interp, Tcl_Obj * pathPtr, int mode, int permis
 	 * output to avoid "bug" reports that the serial port isn't working.
 	 */
 
-	if (Tcl_SetChannelOption(interp, fsPtr->channel, "-translation",
-		translation) != TCL_OK) {
-	    Tcl_Close(NULL, fsPtr->channel);
-	    return NULL;
-	}
+        if (Tcl_SetChannelOption(interp, fsPtr->channel, "-translation", translation) != TCL_OK) {
+            Tcl_Close(NULL, fsPtr->channel);
+            return NULL;
+        }
     }
 
     return fsPtr->channel;
@@ -1802,12 +1768,11 @@ TclpOpenFileChannel(Tcl_Interp * interp, Tcl_Obj * pathPtr, int mode, int permis
  *----------------------------------------------------------------------
  */
 
-Tcl_Channel
-Tcl_MakeFileChannel(ClientData handle, int mode)
+Tcl_Channel Tcl_MakeFileChannel(ClientData handle, int mode)
 {
     FileState *fsPtr;
     char channelName[16 + TCL_INTEGER_SPACE];
-    int fd = (int) handle;
+    int fd = (int)handle;
     Tcl_ChannelType *channelTypePtr;
 #ifdef DEPRECATED
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
@@ -1816,9 +1781,8 @@ Tcl_MakeFileChannel(ClientData handle, int mode)
     socklen_t sockaddrLen = sizeof(sockaddr);
 
     if (mode == 0) {
-	return NULL;
+        return NULL;
     }
-
 
     /*
      * Look to see if a channel with this fd and the same mode already exists.
@@ -1827,10 +1791,9 @@ Tcl_MakeFileChannel(ClientData handle, int mode)
 
 #ifdef DEPRECATED
     for (fsPtr = tsdPtr->firstFilePtr; fsPtr != NULL; fsPtr = fsPtr->nextPtr) {
-	if (fsPtr->fd == fd) {
-	    return ((mode|TCL_EXCEPTION) == fsPtr->validMask) ?
-		    fsPtr->channel : NULL;
-	}
+        if (fsPtr->fd == fd) {
+            return ((mode | TCL_EXCEPTION) == fsPtr->validMask) ? fsPtr->channel : NULL;
+        }
     }
 #endif /* DEPRECATED */
 
@@ -1838,20 +1801,19 @@ Tcl_MakeFileChannel(ClientData handle, int mode)
 
 #ifdef SUPPORTS_TTY
     if (isatty(fd)) {
-	fsPtr = TtyInit(fd, 0);
-	channelTypePtr = &ttyChannelType;
-	sprintf(channelName, "serial%d", fd);
+        fsPtr = TtyInit(fd, 0);
+        channelTypePtr = &ttyChannelType;
+        sprintf(channelName, "serial%d", fd);
     } else
 #endif /* SUPPORTS_TTY */
-    if (getsockname(fd, (struct sockaddr *)&sockaddr, &sockaddrLen) == 0
-            && sockaddrLen > 0
-            && sockaddr.sa_family == AF_INET) {
-        return MakeTcpClientChannelMode((ClientData) fd, mode);
-    } else {
-        channelTypePtr = &fileChannelType;
-        fsPtr = (FileState *) ckalloc((unsigned) sizeof(FileState));
-        sprintf(channelName, "file%d", fd);
-    }
+        if (getsockname(fd, (struct sockaddr *)&sockaddr, &sockaddrLen) == 0 && sockaddrLen > 0 &&
+            sockaddr.sa_family == AF_INET) {
+            return MakeTcpClientChannelMode((ClientData)fd, mode);
+        } else {
+            channelTypePtr = &fileChannelType;
+            fsPtr = (FileState *)ckalloc((unsigned)sizeof(FileState));
+            sprintf(channelName, "file%d", fd);
+        }
 
 #ifdef DEPRECATED
     if (channelTypePtr == &fileChannelType) {
@@ -1861,8 +1823,7 @@ Tcl_MakeFileChannel(ClientData handle, int mode)
 #endif /* DEPRECATED */
     fsPtr->fd = fd;
     fsPtr->validMask = mode | TCL_EXCEPTION;
-    fsPtr->channel = Tcl_CreateChannel(channelTypePtr, channelName,
-	    (ClientData) fsPtr, mode);
+    fsPtr->channel = Tcl_CreateChannel(channelTypePtr, channelName, (ClientData)fsPtr, mode);
 
     return fsPtr->channel;
 }
@@ -1884,38 +1845,37 @@ Tcl_MakeFileChannel(ClientData handle, int mode)
  *----------------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-static int
-TcpBlockModeProc(ClientData instanceData, int mode)
+/* ARGSUSED */
+static int TcpBlockModeProc(ClientData instanceData, int mode)
 {
-    TcpState *statePtr = (TcpState *) instanceData;
+    TcpState *statePtr = (TcpState *)instanceData;
     int setting;
 
 #ifndef USE_FIONBIO
     setting = fcntl(statePtr->fd, F_GETFL);
     if (mode == TCL_MODE_BLOCKING) {
-	statePtr->flags &= (~(TCP_ASYNC_SOCKET));
-	setting &= (~(O_NONBLOCK));
+        statePtr->flags &= (~(TCP_ASYNC_SOCKET));
+        setting &= (~(O_NONBLOCK));
     } else {
-	statePtr->flags |= TCP_ASYNC_SOCKET;
-	setting |= O_NONBLOCK;
+        statePtr->flags |= TCP_ASYNC_SOCKET;
+        setting |= O_NONBLOCK;
     }
     if (fcntl(statePtr->fd, F_SETFL, setting) < 0) {
-	return errno;
+        return errno;
     }
-#else /* USE_FIONBIO */
+#else  /* USE_FIONBIO */
     if (mode == TCL_MODE_BLOCKING) {
-	statePtr->flags &= (~(TCP_ASYNC_SOCKET));
-	setting = 0;
-	if (ioctl(statePtr->fd, (int) FIONBIO, &setting) == -1) {
-	    return errno;
-	}
+        statePtr->flags &= (~(TCP_ASYNC_SOCKET));
+        setting = 0;
+        if (ioctl(statePtr->fd, (int)FIONBIO, &setting) == -1) {
+            return errno;
+        }
     } else {
-	statePtr->flags |= TCP_ASYNC_SOCKET;
-	setting = 1;
-	if (ioctl(statePtr->fd, (int) FIONBIO, &setting) == -1) {
-	    return errno;
-	}
+        statePtr->flags |= TCP_ASYNC_SOCKET;
+        setting = 1;
+        if (ioctl(statePtr->fd, (int)FIONBIO, &setting) == -1) {
+            return errno;
+        }
     }
 #endif /* !USE_FIONBIO */
 
@@ -1939,12 +1899,11 @@ TcpBlockModeProc(ClientData instanceData, int mode)
  *----------------------------------------------------------------------
  */
 
-static int
-WaitForConnect(TcpState * statePtr, int * errorCodePtr)
+static int WaitForConnect(TcpState *statePtr, int *errorCodePtr)
 {
-    int timeOut;		/* How long to wait. */
-    int state;			/* Of calling TclWaitForFile. */
-    int flags;			/* fcntl flags for the socket. */
+    int timeOut; /* How long to wait. */
+    int state;   /* Of calling TclWaitForFile. */
+    int flags;   /* fcntl flags for the socket. */
 
     /*
      * If an asynchronous connect is in progress, attempt to wait for it
@@ -1952,33 +1911,32 @@ WaitForConnect(TcpState * statePtr, int * errorCodePtr)
      */
 
     if (statePtr->flags & TCP_ASYNC_CONNECT) {
-	if (statePtr->flags & TCP_ASYNC_SOCKET) {
-	    timeOut = 0;
-	} else {
-	    timeOut = -1;
-	}
-	errno = 0;
-	state = TclUnixWaitForFile(statePtr->fd,
-		TCL_WRITABLE | TCL_EXCEPTION, timeOut);
-	if (!(statePtr->flags & TCP_ASYNC_SOCKET)) {
+        if (statePtr->flags & TCP_ASYNC_SOCKET) {
+            timeOut = 0;
+        } else {
+            timeOut = -1;
+        }
+        errno = 0;
+        state = TclUnixWaitForFile(statePtr->fd, TCL_WRITABLE | TCL_EXCEPTION, timeOut);
+        if (!(statePtr->flags & TCP_ASYNC_SOCKET)) {
 #ifndef USE_FIONBIO
-	    flags = fcntl(statePtr->fd, F_GETFL);
-	    flags &= (~(O_NONBLOCK));
-	    (void) fcntl(statePtr->fd, F_SETFL, flags);
-#else /* USE_FIONBIO */
-	    flags = 0;
-	    (void) ioctl(statePtr->fd, FIONBIO, &flags);
+            flags = fcntl(statePtr->fd, F_GETFL);
+            flags &= (~(O_NONBLOCK));
+            (void)fcntl(statePtr->fd, F_SETFL, flags);
+#else  /* USE_FIONBIO */
+            flags = 0;
+            (void)ioctl(statePtr->fd, FIONBIO, &flags);
 #endif /* !USE_FIONBIO */
-	}
-	if (state & TCL_EXCEPTION) {
-	    return -1;
-	}
-	if (state & TCL_WRITABLE) {
-	    statePtr->flags &= (~(TCP_ASYNC_CONNECT));
-	} else if (timeOut == 0) {
-	    *errorCodePtr = errno = EWOULDBLOCK;
-	    return -1;
-	}
+        }
+        if (state & TCL_EXCEPTION) {
+            return -1;
+        }
+        if (state & TCL_WRITABLE) {
+            statePtr->flags &= (~(TCP_ASYNC_CONNECT));
+        } else if (timeOut == 0) {
+            *errorCodePtr = errno = EWOULDBLOCK;
+            return -1;
+        }
     }
     return 0;
 }
@@ -2005,28 +1963,27 @@ WaitForConnect(TcpState * statePtr, int * errorCodePtr)
  *----------------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-static int
-TcpInputProc(ClientData instanceData, char * buf, int bufSize, int * errorCodePtr)
+/* ARGSUSED */
+static int TcpInputProc(ClientData instanceData, char *buf, int bufSize, int *errorCodePtr)
 {
-    TcpState *statePtr = (TcpState *) instanceData;
+    TcpState *statePtr = (TcpState *)instanceData;
     int bytesRead, state;
 
     *errorCodePtr = 0;
     state = WaitForConnect(statePtr, errorCodePtr);
     if (state != 0) {
-	return -1;
+        return -1;
     }
-    bytesRead = recv(statePtr->fd, buf, (size_t) bufSize, 0);
+    bytesRead = recv(statePtr->fd, buf, (size_t)bufSize, 0);
     if (bytesRead > -1) {
-	return bytesRead;
+        return bytesRead;
     }
     if (errno == ECONNRESET) {
-	/*
+        /*
 	 * Turn ECONNRESET into a soft EOF condition.
 	 */
 
-	return 0;
+        return 0;
     }
     *errorCodePtr = errno;
     return -1;
@@ -2053,21 +2010,20 @@ TcpInputProc(ClientData instanceData, char * buf, int bufSize, int * errorCodePt
  *----------------------------------------------------------------------
  */
 
-static int
-TcpOutputProc(ClientData instanceData, CONST char * buf, int toWrite, int * errorCodePtr)
+static int TcpOutputProc(ClientData instanceData, CONST char *buf, int toWrite, int *errorCodePtr)
 {
-    TcpState *statePtr = (TcpState *) instanceData;
+    TcpState *statePtr = (TcpState *)instanceData;
     int written;
-    int state;				/* Of waiting for connection. */
+    int state; /* Of waiting for connection. */
 
     *errorCodePtr = 0;
     state = WaitForConnect(statePtr, errorCodePtr);
     if (state != 0) {
-	return -1;
+        return -1;
     }
-    written = send(statePtr->fd, buf, (size_t) toWrite, 0);
+    written = send(statePtr->fd, buf, (size_t)toWrite, 0);
     if (written > -1) {
-	return written;
+        return written;
     }
     *errorCodePtr = errno;
     return -1;
@@ -2091,11 +2047,10 @@ TcpOutputProc(ClientData instanceData, CONST char * buf, int toWrite, int * erro
  *----------------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-static int
-TcpCloseProc(ClientData instanceData, Tcl_Interp * interp)
+/* ARGSUSED */
+static int TcpCloseProc(ClientData instanceData, Tcl_Interp *interp)
 {
-    TcpState *statePtr = (TcpState *) instanceData;
+    TcpState *statePtr = (TcpState *)instanceData;
     int errorCode = 0;
 
     /*
@@ -2110,9 +2065,9 @@ TcpCloseProc(ClientData instanceData, Tcl_Interp * interp)
     Tcl_DeleteFileHandler(statePtr->fd);
 
     if (close(statePtr->fd) < 0) {
-	errorCode = errno;
+        errorCode = errno;
     }
-    ckfree((char *) statePtr);
+    ckfree((char *)statePtr);
 
     return errorCode;
 }
@@ -2138,10 +2093,10 @@ TcpCloseProc(ClientData instanceData, Tcl_Interp * interp)
  *----------------------------------------------------------------------
  */
 
-static int
-TcpGetOptionProc(ClientData instanceData, Tcl_Interp * interp, CONST char * optionName, Tcl_DString * dsPtr)
+static int TcpGetOptionProc(ClientData instanceData, Tcl_Interp *interp, CONST char *optionName,
+                            Tcl_DString *dsPtr)
 {
-    TcpState *statePtr = (TcpState *) instanceData;
+    TcpState *statePtr = (TcpState *)instanceData;
     struct sockaddr_in sockname;
     struct sockaddr_in peername;
     struct hostent *hostEntPtr;
@@ -2149,111 +2104,105 @@ TcpGetOptionProc(ClientData instanceData, Tcl_Interp * interp, CONST char * opti
     size_t len = 0;
     char buf[TCL_INTEGER_SPACE];
 
-    if (optionName != (char *) NULL) {
-	len = strlen(optionName);
+    if (optionName != (char *)NULL) {
+        len = strlen(optionName);
     }
 
-    if ((len > 1) && (optionName[1] == 'e') &&
-	    (strncmp(optionName, "-error", len) == 0)) {
-	socklen_t optlen = sizeof(int);
-	int err, ret;
+    if ((len > 1) && (optionName[1] == 'e') && (strncmp(optionName, "-error", len) == 0)) {
+        socklen_t optlen = sizeof(int);
+        int err, ret;
 
-	ret = getsockopt(statePtr->fd, SOL_SOCKET, SO_ERROR,
-		(char *)&err, &optlen);
-	if (ret < 0) {
-	    err = errno;
-	}
-	if (err != 0) {
-	    Tcl_DStringAppend(dsPtr, Tcl_ErrnoMsg(err), -1);
-	}
-	return TCL_OK;
+        ret = getsockopt(statePtr->fd, SOL_SOCKET, SO_ERROR, (char *)&err, &optlen);
+        if (ret < 0) {
+            err = errno;
+        }
+        if (err != 0) {
+            Tcl_DStringAppend(dsPtr, Tcl_ErrnoMsg(err), -1);
+        }
+        return TCL_OK;
     }
 
     if ((len == 0) ||
-	    ((len > 1) && (optionName[1] == 'p') &&
-		    (strncmp(optionName, "-peername", len) == 0))) {
-	if (getpeername(statePtr->fd, (struct sockaddr *) &peername,
-		&size) >= 0) {
-	    if (len == 0) {
-		Tcl_DStringAppendElement(dsPtr, "-peername");
-		Tcl_DStringStartSublist(dsPtr);
-	    }
-	    Tcl_DStringAppendElement(dsPtr, inet_ntoa(peername.sin_addr));
-	    hostEntPtr = gethostbyaddr(			/* INTL: Native. */
-		    (char *) &peername.sin_addr,
-		    sizeof(peername.sin_addr), AF_INET);
-	    if (hostEntPtr != NULL) {
-		Tcl_DString ds;
+        ((len > 1) && (optionName[1] == 'p') && (strncmp(optionName, "-peername", len) == 0))) {
+        if (getpeername(statePtr->fd, (struct sockaddr *)&peername, &size) >= 0) {
+            if (len == 0) {
+                Tcl_DStringAppendElement(dsPtr, "-peername");
+                Tcl_DStringStartSublist(dsPtr);
+            }
+            Tcl_DStringAppendElement(dsPtr, inet_ntoa(peername.sin_addr));
+            hostEntPtr =
+                gethostbyaddr(/* INTL: Native. */
+                              (char *)&peername.sin_addr, sizeof(peername.sin_addr), AF_INET);
+            if (hostEntPtr != NULL) {
+                Tcl_DString ds;
 
-		Tcl_ExternalToUtfDString(NULL, hostEntPtr->h_name, -1, &ds);
-		Tcl_DStringAppendElement(dsPtr, Tcl_DStringValue(&ds));
-	    } else {
-		Tcl_DStringAppendElement(dsPtr, inet_ntoa(peername.sin_addr));
-	    }
-	    TclFormatInt(buf, ntohs(peername.sin_port));
-	    Tcl_DStringAppendElement(dsPtr, buf);
-	    if (len == 0) {
-		Tcl_DStringEndSublist(dsPtr);
-	    } else {
-		return TCL_OK;
-	    }
-	} else {
-	    /*
+                Tcl_ExternalToUtfDString(NULL, hostEntPtr->h_name, -1, &ds);
+                Tcl_DStringAppendElement(dsPtr, Tcl_DStringValue(&ds));
+            } else {
+                Tcl_DStringAppendElement(dsPtr, inet_ntoa(peername.sin_addr));
+            }
+            TclFormatInt(buf, ntohs(peername.sin_port));
+            Tcl_DStringAppendElement(dsPtr, buf);
+            if (len == 0) {
+                Tcl_DStringEndSublist(dsPtr);
+            } else {
+                return TCL_OK;
+            }
+        } else {
+            /*
 	     * getpeername failed - but if we were asked for all the options
 	     * (len==0), don't flag an error at that point because it could
 	     * be an fconfigure request on a server socket. (which have
 	     * no peer). same must be done on win&mac.
 	     */
 
-	    if (len) {
-		if (interp) {
-		    Tcl_AppendResult(interp, "can't get peername: ",
-			    Tcl_PosixError(interp), (char *) NULL);
-		}
-		return TCL_ERROR;
-	    }
-	}
+            if (len) {
+                if (interp) {
+                    Tcl_AppendResult(interp, "can't get peername: ", Tcl_PosixError(interp),
+                                     (char *)NULL);
+                }
+                return TCL_ERROR;
+            }
+        }
     }
 
     if ((len == 0) ||
-	    ((len > 1) && (optionName[1] == 's') &&
-	    (strncmp(optionName, "-sockname", len) == 0))) {
-	if (getsockname(statePtr->fd, (struct sockaddr *) &sockname,
-		&size) >= 0) {
-	    if (len == 0) {
-		Tcl_DStringAppendElement(dsPtr, "-sockname");
-		Tcl_DStringStartSublist(dsPtr);
-	    }
-	    Tcl_DStringAppendElement(dsPtr, inet_ntoa(sockname.sin_addr));
-	    hostEntPtr = gethostbyaddr(			/* INTL: Native. */
-		    (char *) &sockname.sin_addr,
-		    sizeof(sockname.sin_addr), AF_INET);
-	    if (hostEntPtr != (struct hostent *) NULL) {
-		Tcl_DString ds;
+        ((len > 1) && (optionName[1] == 's') && (strncmp(optionName, "-sockname", len) == 0))) {
+        if (getsockname(statePtr->fd, (struct sockaddr *)&sockname, &size) >= 0) {
+            if (len == 0) {
+                Tcl_DStringAppendElement(dsPtr, "-sockname");
+                Tcl_DStringStartSublist(dsPtr);
+            }
+            Tcl_DStringAppendElement(dsPtr, inet_ntoa(sockname.sin_addr));
+            hostEntPtr =
+                gethostbyaddr(/* INTL: Native. */
+                              (char *)&sockname.sin_addr, sizeof(sockname.sin_addr), AF_INET);
+            if (hostEntPtr != (struct hostent *)NULL) {
+                Tcl_DString ds;
 
-		Tcl_ExternalToUtfDString(NULL, hostEntPtr->h_name, -1, &ds);
-		Tcl_DStringAppendElement(dsPtr, Tcl_DStringValue(&ds));
-	    } else {
-		Tcl_DStringAppendElement(dsPtr, inet_ntoa(sockname.sin_addr));
-	    }
-	    TclFormatInt(buf, ntohs(sockname.sin_port));
-	    Tcl_DStringAppendElement(dsPtr, buf);
-	    if (len == 0) {
-		Tcl_DStringEndSublist(dsPtr);
-	    } else {
-		return TCL_OK;
-	    }
-	} else {
-	    if (interp) {
-		Tcl_AppendResult(interp, "can't get sockname: ",
-			Tcl_PosixError(interp), (char *) NULL);
-	    }
-	    return TCL_ERROR;
-	}
+                Tcl_ExternalToUtfDString(NULL, hostEntPtr->h_name, -1, &ds);
+                Tcl_DStringAppendElement(dsPtr, Tcl_DStringValue(&ds));
+            } else {
+                Tcl_DStringAppendElement(dsPtr, inet_ntoa(sockname.sin_addr));
+            }
+            TclFormatInt(buf, ntohs(sockname.sin_port));
+            Tcl_DStringAppendElement(dsPtr, buf);
+            if (len == 0) {
+                Tcl_DStringEndSublist(dsPtr);
+            } else {
+                return TCL_OK;
+            }
+        } else {
+            if (interp) {
+                Tcl_AppendResult(interp, "can't get sockname: ", Tcl_PosixError(interp),
+                                 (char *)NULL);
+            }
+            return TCL_ERROR;
+        }
     }
 
     if (len > 0) {
-	return Tcl_BadChannelOption(interp, optionName, "peername sockname");
+        return Tcl_BadChannelOption(interp, optionName, "peername sockname");
     }
 
     return TCL_OK;
@@ -2276,10 +2225,9 @@ TcpGetOptionProc(ClientData instanceData, Tcl_Interp * interp, CONST char * opti
  *----------------------------------------------------------------------
  */
 
-static void
-TcpWatchProc(ClientData instanceData, int mask)
+static void TcpWatchProc(ClientData instanceData, int mask)
 {
-    TcpState *statePtr = (TcpState *) instanceData;
+    TcpState *statePtr = (TcpState *)instanceData;
 
     /*
      * Make sure we don't mess with server sockets since they will never
@@ -2288,13 +2236,12 @@ TcpWatchProc(ClientData instanceData, int mask)
      */
 
     if (!statePtr->acceptProc) {
-	if (mask) {
-	    Tcl_CreateFileHandler(statePtr->fd, mask,
-		    (Tcl_FileProc *) Tcl_NotifyChannel,
-		    (ClientData) statePtr->channel);
-	} else {
-	    Tcl_DeleteFileHandler(statePtr->fd);
-	}
+        if (mask) {
+            Tcl_CreateFileHandler(statePtr->fd, mask, (Tcl_FileProc *)Tcl_NotifyChannel,
+                                  (ClientData)statePtr->channel);
+        } else {
+            Tcl_DeleteFileHandler(statePtr->fd);
+        }
     }
 }
 
@@ -2316,11 +2263,10 @@ TcpWatchProc(ClientData instanceData, int mask)
  *----------------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-static int
-TcpGetHandleProc(ClientData instanceData, int direction, ClientData * handlePtr)
+/* ARGSUSED */
+static int TcpGetHandleProc(ClientData instanceData, int direction, ClientData *handlePtr)
 {
-    TcpState *statePtr = (TcpState *) instanceData;
+    TcpState *statePtr = (TcpState *)instanceData;
 
     *handlePtr = (ClientData)statePtr->fd;
     return TCL_OK;
@@ -2344,27 +2290,26 @@ TcpGetHandleProc(ClientData instanceData, int direction, ClientData * handlePtr)
  *----------------------------------------------------------------------
  */
 
-static TcpState *
-CreateSocket(Tcl_Interp * interp, int port, CONST char * host, int server, CONST char * myaddr, int myport, int async)
+static TcpState *CreateSocket(Tcl_Interp *interp, int port, CONST char *host, int server,
+                              CONST char *myaddr, int myport, int async)
 {
     int status, sock, asyncConnect, curState, origState;
-    struct sockaddr_in sockaddr;	/* socket address */
-    struct sockaddr_in mysockaddr;	/* Socket address for client */
+    struct sockaddr_in sockaddr;   /* socket address */
+    struct sockaddr_in mysockaddr; /* Socket address for client */
     TcpState *statePtr;
 
     sock = -1;
     origState = 0;
-    if (! CreateSocketAddress(&sockaddr, host, port)) {
-	goto addressError;
+    if (!CreateSocketAddress(&sockaddr, host, port)) {
+        goto addressError;
     }
-    if ((myaddr != NULL || myport != 0) &&
-	    ! CreateSocketAddress(&mysockaddr, myaddr, myport)) {
-	goto addressError;
+    if ((myaddr != NULL || myport != 0) && !CreateSocketAddress(&mysockaddr, myaddr, myport)) {
+        goto addressError;
     }
 
     sock = socket(AF_INET, SOCK_STREAM, 0);
     if (sock < 0) {
-	goto addressError;
+        goto addressError;
     }
 
     /*
@@ -2383,100 +2328,95 @@ CreateSocket(Tcl_Interp * interp, int port, CONST char * host, int server, CONST
     asyncConnect = 0;
     status = 0;
     if (server) {
-	/*
+        /*
 	 * Set up to reuse server addresses automatically and bind to the
 	 * specified port.
 	 */
 
-	status = 1;
-	(void) setsockopt(sock, SOL_SOCKET, SO_REUSEADDR, (char *) &status,
-		sizeof(status));
-	status = bind(sock, (struct sockaddr *) &sockaddr,
-		sizeof(struct sockaddr));
-	if (status != -1) {
-	    status = listen(sock, SOMAXCONN);
-	}
+        status = 1;
+        (void)setsockopt(sock, SOL_SOCKET, SO_REUSEADDR, (char *)&status, sizeof(status));
+        status = bind(sock, (struct sockaddr *)&sockaddr, sizeof(struct sockaddr));
+        if (status != -1) {
+            status = listen(sock, SOMAXCONN);
+        }
     } else {
-	if (myaddr != NULL || myport != 0) {
-	    curState = 1;
-	    (void) setsockopt(sock, SOL_SOCKET, SO_REUSEADDR,
-		    (char *) &curState, sizeof(curState));
-	    status = bind(sock, (struct sockaddr *) &mysockaddr,
-		    sizeof(struct sockaddr));
-	    if (status < 0) {
-		goto bindError;
-	    }
-	}
+        if (myaddr != NULL || myport != 0) {
+            curState = 1;
+            (void)setsockopt(sock, SOL_SOCKET, SO_REUSEADDR, (char *)&curState, sizeof(curState));
+            status = bind(sock, (struct sockaddr *)&mysockaddr, sizeof(struct sockaddr));
+            if (status < 0) {
+                goto bindError;
+            }
+        }
 
-	/*
+        /*
 	 * Attempt to connect. The connect may fail at present with an
 	 * EINPROGRESS but at a later time it will complete. The caller
 	 * will set up a file handler on the socket if she is interested in
 	 * being informed when the connect completes.
 	 */
 
-	if (async) {
+        if (async) {
 #ifndef USE_FIONBIO
-	    origState = fcntl(sock, F_GETFL);
-	    curState = origState | O_NONBLOCK;
-	    status = fcntl(sock, F_SETFL, curState);
-#else /* USE_FIONBIO */
-	    curState = 1;
-	    status = ioctl(sock, FIONBIO, &curState);
+            origState = fcntl(sock, F_GETFL);
+            curState = origState | O_NONBLOCK;
+            status = fcntl(sock, F_SETFL, curState);
+#else  /* USE_FIONBIO */
+            curState = 1;
+            status = ioctl(sock, FIONBIO, &curState);
 #endif /* !USE_FIONBIO */
-	} else {
-	    status = 0;
-	}
-	if (status > -1) {
-	    status = connect(sock, (struct sockaddr *) &sockaddr,
-		    sizeof(sockaddr));
-	    if (status < 0) {
-		if (errno == EINPROGRESS) {
-		    asyncConnect = 1;
-		    status = 0;
-		}
-	    } else {
-		/*
+        } else {
+            status = 0;
+        }
+        if (status > -1) {
+            status = connect(sock, (struct sockaddr *)&sockaddr, sizeof(sockaddr));
+            if (status < 0) {
+                if (errno == EINPROGRESS) {
+                    asyncConnect = 1;
+                    status = 0;
+                }
+            } else {
+                /*
 		 * Here we are if the connect succeeds. In case of an
 		 * asynchronous connect we have to reset the channel to
 		 * blocking mode.  This appears to happen not very often,
 		 * but e.g. on a HP 9000/800 under HP-UX B.11.00 we enter
 		 * this stage. [Bug: 4388]
 		 */
-		if (async) {
+                if (async) {
 #ifndef USE_FIONBIO
-		    origState = fcntl(sock, F_GETFL);
-		    curState = origState & ~(O_NONBLOCK);
-		    status = fcntl(sock, F_SETFL, curState);
-#else /* USE_FIONBIO */
-		    curState = 0;
-		    status = ioctl(sock, FIONBIO, &curState);
+                    origState = fcntl(sock, F_GETFL);
+                    curState = origState & ~(O_NONBLOCK);
+                    status = fcntl(sock, F_SETFL, curState);
+#else  /* USE_FIONBIO */
+                    curState = 0;
+                    status = ioctl(sock, FIONBIO, &curState);
 #endif /* !USE_FIONBIO */
-		}
-	    }
-	}
+                }
+            }
+        }
     }
 
 bindError:
     if (status < 0) {
-	if (interp != NULL) {
-	    Tcl_AppendResult(interp, "couldn't open socket: ",
-		    Tcl_PosixError(interp), (char *) NULL);
-	}
-	if (sock != -1) {
-	    close(sock);
-	}
-	return NULL;
+        if (interp != NULL) {
+            Tcl_AppendResult(interp, "couldn't open socket: ", Tcl_PosixError(interp),
+                             (char *)NULL);
+        }
+        if (sock != -1) {
+            close(sock);
+        }
+        return NULL;
     }
 
     /*
      * Allocate a new TcpState for this socket.
      */
 
-    statePtr = (TcpState *) ckalloc((unsigned) sizeof(TcpState));
+    statePtr = (TcpState *)ckalloc((unsigned)sizeof(TcpState));
     statePtr->flags = 0;
     if (asyncConnect) {
-	statePtr->flags = TCP_ASYNC_CONNECT;
+        statePtr->flags = TCP_ASYNC_CONNECT;
     }
     statePtr->fd = sock;
 
@@ -2484,11 +2424,10 @@ bindError:
 
 addressError:
     if (sock != -1) {
-	close(sock);
+        close(sock);
     }
     if (interp != NULL) {
-	Tcl_AppendResult(interp, "couldn't open socket: ",
-		Tcl_PosixError(interp), (char *) NULL);
+        Tcl_AppendResult(interp, "couldn't open socket: ", Tcl_PosixError(interp), (char *)NULL);
     }
     return NULL;
 }
@@ -2510,54 +2449,51 @@ addressError:
  *----------------------------------------------------------------------
  */
 
-static int
-CreateSocketAddress(struct sockaddr_in * sockaddrPtr, CONST char * host, int port)
+static int CreateSocketAddress(struct sockaddr_in *sockaddrPtr, CONST char *host, int port)
 {
-    struct hostent *hostent;		/* Host database entry */
-    struct in_addr addr;		/* For 64/32 bit madness */
+    struct hostent *hostent; /* Host database entry */
+    struct in_addr addr;     /* For 64/32 bit madness */
 
-    (void) memset((VOID *) sockaddrPtr, '\0', sizeof(struct sockaddr_in));
+    (void)memset((VOID *)sockaddrPtr, '\0', sizeof(struct sockaddr_in));
     sockaddrPtr->sin_family = AF_INET;
-    sockaddrPtr->sin_port = htons((unsigned short) (port & 0xFFFF));
+    sockaddrPtr->sin_port = htons((unsigned short)(port & 0xFFFF));
     if (host == NULL) {
-	addr.s_addr = INADDR_ANY;
+        addr.s_addr = INADDR_ANY;
     } else {
-	Tcl_DString ds;
-	CONST char *native;
+        Tcl_DString ds;
+        CONST char *native;
 
-	if (host == NULL) {
-	    native = NULL;
-	} else {
-	    native = Tcl_UtfToExternalDString(NULL, host, -1, &ds);
-	}
-	addr.s_addr = inet_addr(native);		/* INTL: Native. */
-	/*
+        if (host == NULL) {
+            native = NULL;
+        } else {
+            native = Tcl_UtfToExternalDString(NULL, host, -1, &ds);
+        }
+        addr.s_addr = inet_addr(native); /* INTL: Native. */
+        /*
 	 * This is 0xFFFFFFFF to ensure that it compares as a 32bit -1
 	 * on either 32 or 64 bits systems.
 	 */
-	if (addr.s_addr == 0xFFFFFFFF) {
-	    hostent = gethostbyname(native);		/* INTL: Native. */
-	    if (hostent != NULL) {
-		memcpy((VOID *) &addr,
-			(VOID *) hostent->h_addr_list[0],
-			(size_t) hostent->h_length);
-	    } else {
-#ifdef	EHOSTUNREACH
-		errno = EHOSTUNREACH;
+        if (addr.s_addr == 0xFFFFFFFF) {
+            hostent = gethostbyname(native); /* INTL: Native. */
+            if (hostent != NULL) {
+                memcpy((VOID *)&addr, (VOID *)hostent->h_addr_list[0], (size_t)hostent->h_length);
+            } else {
+#ifdef EHOSTUNREACH
+                errno = EHOSTUNREACH;
 #else /* !EHOSTUNREACH */
 #ifdef ENXIO
-		errno = ENXIO;
+                errno = ENXIO;
 #endif /* ENXIO */
 #endif /* EHOSTUNREACH */
-		if (native != NULL) {
-		    Tcl_DStringFree(&ds);
-		}
-		return 0;	/* error */
-	    }
-	}
-	if (native != NULL) {
-	    Tcl_DStringFree(&ds);
-	}
+                if (native != NULL) {
+                    Tcl_DStringFree(&ds);
+                }
+                return 0; /* error */
+            }
+        }
+        if (native != NULL) {
+            Tcl_DStringFree(&ds);
+        }
     }
 
     /*
@@ -2568,7 +2504,7 @@ CreateSocketAddress(struct sockaddr_in * sockaddrPtr, CONST char * host, int por
      */
 
     sockaddrPtr->sin_addr.s_addr = addr.s_addr;
-    return 1;	/* Success. */
+    return 1; /* Success. */
 }
 
 /*
@@ -2588,8 +2524,8 @@ CreateSocketAddress(struct sockaddr_in * sockaddrPtr, CONST char * host, int por
  *----------------------------------------------------------------------
  */
 
-Tcl_Channel
-Tcl_OpenTcpClient(Tcl_Interp * interp, int port, CONST char * host, CONST char * myaddr, int myport, int async)
+Tcl_Channel Tcl_OpenTcpClient(Tcl_Interp *interp, int port, CONST char *host, CONST char *myaddr,
+                              int myport, int async)
 {
     TcpState *statePtr;
     char channelName[16 + TCL_INTEGER_SPACE];
@@ -2600,20 +2536,19 @@ Tcl_OpenTcpClient(Tcl_Interp * interp, int port, CONST char * host, CONST char *
 
     statePtr = CreateSocket(interp, port, host, 0, myaddr, myport, async);
     if (statePtr == NULL) {
-	return NULL;
+        return NULL;
     }
 
     statePtr->acceptProc = NULL;
-    statePtr->acceptProcData = (ClientData) NULL;
+    statePtr->acceptProcData = (ClientData)NULL;
 
     sprintf(channelName, "sock%d", statePtr->fd);
 
-    statePtr->channel = Tcl_CreateChannel(&tcpChannelType, channelName,
-	    (ClientData) statePtr, (TCL_READABLE | TCL_WRITABLE));
-    if (Tcl_SetChannelOption(interp, statePtr->channel, "-translation",
-	    "auto crlf") == TCL_ERROR) {
-	Tcl_Close((Tcl_Interp *) NULL, statePtr->channel);
-	return NULL;
+    statePtr->channel = Tcl_CreateChannel(&tcpChannelType, channelName, (ClientData)statePtr,
+                                          (TCL_READABLE | TCL_WRITABLE));
+    if (Tcl_SetChannelOption(interp, statePtr->channel, "-translation", "auto crlf") == TCL_ERROR) {
+        Tcl_Close((Tcl_Interp *)NULL, statePtr->channel);
+        return NULL;
     }
     return statePtr->channel;
 }
@@ -2634,8 +2569,7 @@ Tcl_OpenTcpClient(Tcl_Interp * interp, int port, CONST char * host, CONST char *
  *----------------------------------------------------------------------
  */
 
-Tcl_Channel
-Tcl_MakeTcpClientChannel(ClientData sock)
+Tcl_Channel Tcl_MakeTcpClientChannel(ClientData sock)
 {
     return MakeTcpClientChannelMode(sock, (TCL_READABLE | TCL_WRITABLE));
 }
@@ -2657,26 +2591,24 @@ Tcl_MakeTcpClientChannel(ClientData sock)
  *----------------------------------------------------------------------
  */
 
-static Tcl_Channel
-MakeTcpClientChannelMode(ClientData sock, int mode)
+static Tcl_Channel MakeTcpClientChannelMode(ClientData sock, int mode)
 {
     TcpState *statePtr;
     char channelName[16 + TCL_INTEGER_SPACE];
 
-    statePtr = (TcpState *) ckalloc((unsigned) sizeof(TcpState));
-    statePtr->fd = (int) sock;
+    statePtr = (TcpState *)ckalloc((unsigned)sizeof(TcpState));
+    statePtr->fd = (int)sock;
     statePtr->flags = 0;
     statePtr->acceptProc = NULL;
-    statePtr->acceptProcData = (ClientData) NULL;
+    statePtr->acceptProcData = (ClientData)NULL;
 
     sprintf(channelName, "sock%d", statePtr->fd);
 
-    statePtr->channel = Tcl_CreateChannel(&tcpChannelType, channelName,
-	    (ClientData) statePtr, mode);
-    if (Tcl_SetChannelOption((Tcl_Interp *) NULL, statePtr->channel,
-	    "-translation", "auto crlf") == TCL_ERROR) {
-	Tcl_Close((Tcl_Interp *) NULL, statePtr->channel);
-	return NULL;
+    statePtr->channel = Tcl_CreateChannel(&tcpChannelType, channelName, (ClientData)statePtr, mode);
+    if (Tcl_SetChannelOption((Tcl_Interp *)NULL, statePtr->channel, "-translation", "auto crlf") ==
+        TCL_ERROR) {
+        Tcl_Close((Tcl_Interp *)NULL, statePtr->channel);
+        return NULL;
     }
     return statePtr->channel;
 }
@@ -2699,8 +2631,8 @@ MakeTcpClientChannelMode(ClientData sock, int mode)
  *----------------------------------------------------------------------
  */
 
-Tcl_Channel
-Tcl_OpenTcpServer(Tcl_Interp * interp, int port, CONST char * myHost, Tcl_TcpAcceptProc * acceptProc, ClientData acceptProcData)
+Tcl_Channel Tcl_OpenTcpServer(Tcl_Interp *interp, int port, CONST char *myHost,
+                              Tcl_TcpAcceptProc *acceptProc, ClientData acceptProcData)
 {
     TcpState *statePtr;
     char channelName[16 + TCL_INTEGER_SPACE];
@@ -2711,7 +2643,7 @@ Tcl_OpenTcpServer(Tcl_Interp * interp, int port, CONST char * myHost, Tcl_TcpAcc
 
     statePtr = CreateSocket(interp, port, myHost, 1, NULL, 0, 0);
     if (statePtr == NULL) {
-	return NULL;
+        return NULL;
     }
 
     statePtr->acceptProc = acceptProc;
@@ -2722,11 +2654,9 @@ Tcl_OpenTcpServer(Tcl_Interp * interp, int port, CONST char * myHost, Tcl_TcpAcc
      * from new clients.
      */
 
-    Tcl_CreateFileHandler(statePtr->fd, TCL_READABLE, TcpAccept,
-	    (ClientData) statePtr);
+    Tcl_CreateFileHandler(statePtr->fd, TCL_READABLE, TcpAccept, (ClientData)statePtr);
     sprintf(channelName, "sock%d", statePtr->fd);
-    statePtr->channel = Tcl_CreateChannel(&tcpChannelType, channelName,
-	    (ClientData) statePtr, 0);
+    statePtr->channel = Tcl_CreateChannel(&tcpChannelType, channelName, (ClientData)statePtr, 0);
     return statePtr->channel;
 }
 
@@ -2746,23 +2676,22 @@ Tcl_OpenTcpServer(Tcl_Interp * interp, int port, CONST char * myHost, Tcl_TcpAcc
  *----------------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-static void
-TcpAccept(ClientData data, int mask)
+/* ARGSUSED */
+static void TcpAccept(ClientData data, int mask)
 {
-    TcpState *sockState;		/* Client data of server socket. */
-    int newsock;			/* The new client socket */
-    TcpState *newSockState;		/* State for new socket. */
-    struct sockaddr_in addr;		/* The remote address */
-    socklen_t len;				/* For accept interface */
+    TcpState *sockState;     /* Client data of server socket. */
+    int newsock;             /* The new client socket */
+    TcpState *newSockState;  /* State for new socket. */
+    struct sockaddr_in addr; /* The remote address */
+    socklen_t len;           /* For accept interface */
     char channelName[16 + TCL_INTEGER_SPACE];
 
-    sockState = (TcpState *) data;
+    sockState = (TcpState *)data;
 
     len = sizeof(struct sockaddr_in);
-    newsock = accept(sockState->fd, (struct sockaddr *) &addr, &len);
+    newsock = accept(sockState->fd, (struct sockaddr *)&addr, &len);
     if (newsock < 0) {
-	return;
+        return;
     }
 
     /*
@@ -2770,9 +2699,9 @@ TcpAccept(ClientData data, int mask)
      * being inherited by child processes.
      */
 
-    (void) fcntl(newsock, F_SETFD, FD_CLOEXEC);
+    (void)fcntl(newsock, F_SETFD, FD_CLOEXEC);
 
-    newSockState = (TcpState *) ckalloc((unsigned) sizeof(TcpState));
+    newSockState = (TcpState *)ckalloc((unsigned)sizeof(TcpState));
 
     newSockState->flags = 0;
     newSockState->fd = newsock;
@@ -2780,16 +2709,14 @@ TcpAccept(ClientData data, int mask)
     newSockState->acceptProcData = NULL;
 
     sprintf(channelName, "sock%d", newsock);
-    newSockState->channel = Tcl_CreateChannel(&tcpChannelType, channelName,
-	    (ClientData) newSockState, (TCL_READABLE | TCL_WRITABLE));
+    newSockState->channel = Tcl_CreateChannel(
+        &tcpChannelType, channelName, (ClientData)newSockState, (TCL_READABLE | TCL_WRITABLE));
 
-    Tcl_SetChannelOption(NULL, newSockState->channel, "-translation",
-	    "auto crlf");
+    Tcl_SetChannelOption(NULL, newSockState->channel, "-translation", "auto crlf");
 
     if (sockState->acceptProc != NULL) {
-	(*sockState->acceptProc)(sockState->acceptProcData,
-		newSockState->channel, inet_ntoa(addr.sin_addr),
-		ntohs(addr.sin_port));
+        (*sockState->acceptProc)(sockState->acceptProcData, newSockState->channel,
+                                 inet_ntoa(addr.sin_addr), ntohs(addr.sin_port));
     }
 }
 
@@ -2811,59 +2738,55 @@ TcpAccept(ClientData data, int mask)
  *----------------------------------------------------------------------
  */
 
-Tcl_Channel
-TclpGetDefaultStdChannel(int type)
+Tcl_Channel TclpGetDefaultStdChannel(int type)
 {
     Tcl_Channel channel = NULL;
-    int fd = 0;			/* Initializations needed to prevent */
-    int mode = 0;		/* compiler warning (used before set). */
+    int fd = 0;   /* Initializations needed to prevent */
+    int mode = 0; /* compiler warning (used before set). */
     char *bufMode = NULL;
 
     /*
      * Some #def's to make the code a little clearer!
      */
-#define ZERO_OFFSET	((Tcl_SeekOffset) 0)
-#define ERROR_OFFSET	((Tcl_SeekOffset) -1)
+#define ZERO_OFFSET ((Tcl_SeekOffset)0)
+#define ERROR_OFFSET ((Tcl_SeekOffset) - 1)
 
     switch (type) {
-	case TCL_STDIN:
-	    if ((TclOSseek(0, ZERO_OFFSET, SEEK_CUR) == ERROR_OFFSET)
-		    && (errno == EBADF)) {
-		return (Tcl_Channel) NULL;
-	    }
-	    fd = 0;
-	    mode = TCL_READABLE;
-	    bufMode = "line";
-	    break;
-	case TCL_STDOUT:
-	    if ((TclOSseek(1, ZERO_OFFSET, SEEK_CUR) == ERROR_OFFSET)
-		    && (errno == EBADF)) {
-		return (Tcl_Channel) NULL;
-	    }
-	    fd = 1;
-	    mode = TCL_WRITABLE;
-	    bufMode = "line";
-	    break;
-	case TCL_STDERR:
-	    if ((TclOSseek(2, ZERO_OFFSET, SEEK_CUR) == ERROR_OFFSET)
-		    && (errno == EBADF)) {
-		return (Tcl_Channel) NULL;
-	    }
-	    fd = 2;
-	    mode = TCL_WRITABLE;
-	    bufMode = "none";
-	    break;
-	default:
-	    panic("TclGetDefaultStdChannel: Unexpected channel type");
-	    break;
+    case TCL_STDIN:
+        if ((TclOSseek(0, ZERO_OFFSET, SEEK_CUR) == ERROR_OFFSET) && (errno == EBADF)) {
+            return (Tcl_Channel)NULL;
+        }
+        fd = 0;
+        mode = TCL_READABLE;
+        bufMode = "line";
+        break;
+    case TCL_STDOUT:
+        if ((TclOSseek(1, ZERO_OFFSET, SEEK_CUR) == ERROR_OFFSET) && (errno == EBADF)) {
+            return (Tcl_Channel)NULL;
+        }
+        fd = 1;
+        mode = TCL_WRITABLE;
+        bufMode = "line";
+        break;
+    case TCL_STDERR:
+        if ((TclOSseek(2, ZERO_OFFSET, SEEK_CUR) == ERROR_OFFSET) && (errno == EBADF)) {
+            return (Tcl_Channel)NULL;
+        }
+        fd = 2;
+        mode = TCL_WRITABLE;
+        bufMode = "none";
+        break;
+    default:
+        panic("TclGetDefaultStdChannel: Unexpected channel type");
+        break;
     }
 
 #undef ZERO_OFFSET
 #undef ERROR_OFFSET
 
-    channel = Tcl_MakeFileChannel((ClientData) fd, mode);
+    channel = Tcl_MakeFileChannel((ClientData)fd, mode);
     if (channel == NULL) {
-	return NULL;
+        return NULL;
     }
 
     /*
@@ -2871,9 +2794,9 @@ TclpGetDefaultStdChannel(int type)
      */
 
     if (Tcl_GetChannelType(channel) == &fileChannelType) {
-	Tcl_SetChannelOption(NULL, channel, "-translation", "auto");
+        Tcl_SetChannelOption(NULL, channel, "-translation", "auto");
     } else {
-	Tcl_SetChannelOption(NULL, channel, "-translation", "auto crlf");
+        Tcl_SetChannelOption(NULL, channel, "-translation", "auto crlf");
     }
     Tcl_SetChannelOption(NULL, channel, "-buffering", bufMode);
     return channel;
@@ -2901,8 +2824,8 @@ TclpGetDefaultStdChannel(int type)
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_GetOpenFile(Tcl_Interp * interp, CONST char * string, int forWriting, int checkUsage, ClientData * filePtr)
+int Tcl_GetOpenFile(Tcl_Interp *interp, CONST char *string, int forWriting, int checkUsage,
+                    ClientData *filePtr)
 {
     Tcl_Channel chan;
     int chanMode;
@@ -2912,17 +2835,15 @@ Tcl_GetOpenFile(Tcl_Interp * interp, CONST char * string, int forWriting, int ch
     FILE *f;
 
     chan = Tcl_GetChannel(interp, string, &chanMode);
-    if (chan == (Tcl_Channel) NULL) {
-	return TCL_ERROR;
+    if (chan == (Tcl_Channel)NULL) {
+        return TCL_ERROR;
     }
     if ((forWriting) && ((chanMode & TCL_WRITABLE) == 0)) {
-	Tcl_AppendResult(interp,
-		"\"", string, "\" wasn't opened for writing", (char *) NULL);
-	return TCL_ERROR;
+        Tcl_AppendResult(interp, "\"", string, "\" wasn't opened for writing", (char *)NULL);
+        return TCL_ERROR;
     } else if ((!(forWriting)) && ((chanMode & TCL_READABLE) == 0)) {
-	Tcl_AppendResult(interp,
-		"\"", string, "\" wasn't opened for reading", (char *) NULL);
-	return TCL_ERROR;
+        Tcl_AppendResult(interp, "\"", string, "\" wasn't opened for reading", (char *)NULL);
+        return TCL_ERROR;
     }
 
     /*
@@ -2934,34 +2855,30 @@ Tcl_GetOpenFile(Tcl_Interp * interp, CONST char * string, int forWriting, int ch
     chanTypePtr = Tcl_GetChannelType(chan);
     if ((chanTypePtr == &fileChannelType)
 #ifdef SUPPORTS_TTY
-	    || (chanTypePtr == &ttyChannelType)
+        || (chanTypePtr == &ttyChannelType)
 #endif /* SUPPORTS_TTY */
-	    || (chanTypePtr == &tcpChannelType)
-	    || (strcmp(chanTypePtr->typeName, "pipe") == 0)) {
-	if (Tcl_GetChannelHandle(chan,
-		(forWriting ? TCL_WRITABLE : TCL_READABLE),
-		(ClientData*) &data) == TCL_OK) {
-	    fd = (int) data;
+        || (chanTypePtr == &tcpChannelType) || (strcmp(chanTypePtr->typeName, "pipe") == 0)) {
+        if (Tcl_GetChannelHandle(chan, (forWriting ? TCL_WRITABLE : TCL_READABLE),
+                                 (ClientData *)&data) == TCL_OK) {
+            fd = (int)data;
 
-	    /*
+            /*
 	     * The call to fdopen below is probably dangerous, since it will
 	     * truncate an existing file if the file is being opened
 	     * for writing....
 	     */
 
-	    f = fdopen(fd, (forWriting ? "w" : "r"));
-	    if (f == NULL) {
-		Tcl_AppendResult(interp, "cannot get a FILE * for \"", string,
-			"\"", (char *) NULL);
-		return TCL_ERROR;
-	    }
-	    *filePtr = (ClientData) f;
-	    return TCL_OK;
-	}
+            f = fdopen(fd, (forWriting ? "w" : "r"));
+            if (f == NULL) {
+                Tcl_AppendResult(interp, "cannot get a FILE * for \"", string, "\"", (char *)NULL);
+                return TCL_ERROR;
+            }
+            *filePtr = (ClientData)f;
+            return TCL_OK;
+        }
     }
 
-    Tcl_AppendResult(interp, "\"", string,
-	    "\" cannot be used to get a FILE *", (char *) NULL);
+    Tcl_AppendResult(interp, "\"", string, "\" cannot be used to get a FILE *", (char *)NULL);
     return TCL_ERROR;
 }
 
@@ -2989,15 +2906,14 @@ Tcl_GetOpenFile(Tcl_Interp * interp, CONST char * string, int forWriting, int ch
  *----------------------------------------------------------------------
  */
 
-int
-TclUnixWaitForFile(int fd, int mask, int timeout)
+int TclUnixWaitForFile(int fd, int mask, int timeout)
 {
     Tcl_Time abortTime, now;
     struct timeval blockTime, *timeoutPtr;
     int index, numFound, result = 0;
     fd_mask bit;
-    fd_mask readyMasks[3*MASK_SIZE];
-				/* This array reflects the readable/writable
+    fd_mask readyMasks[3 * MASK_SIZE];
+    /* This array reflects the readable/writable
 				 * conditions that were found to exist by the
 				 * last call to select. */
 
@@ -3007,20 +2923,20 @@ TclUnixWaitForFile(int fd, int mask, int timeout)
      */
 
     if (timeout > 0) {
-	Tcl_GetTime(&now);
-	abortTime.sec = now.sec + timeout/1000;
-	abortTime.usec = now.usec + (timeout%1000)*1000;
-	if (abortTime.usec >= 1000000) {
-	    abortTime.usec -= 1000000;
-	    abortTime.sec += 1;
-	}
-	timeoutPtr = &blockTime;
+        Tcl_GetTime(&now);
+        abortTime.sec = now.sec + timeout / 1000;
+        abortTime.usec = now.usec + (timeout % 1000) * 1000;
+        if (abortTime.usec >= 1000000) {
+            abortTime.usec -= 1000000;
+            abortTime.sec += 1;
+        }
+        timeoutPtr = &blockTime;
     } else if (timeout == 0) {
-	timeoutPtr = &blockTime;
-	blockTime.tv_sec = 0;
-	blockTime.tv_usec = 0;
+        timeoutPtr = &blockTime;
+        blockTime.tv_sec = 0;
+        blockTime.tv_usec = 0;
     } else {
-	timeoutPtr = NULL;
+        timeoutPtr = NULL;
     }
 
     /*
@@ -3028,11 +2944,11 @@ TclUnixWaitForFile(int fd, int mask, int timeout)
      */
 
     if (fd >= FD_SETSIZE) {
-	panic("TclWaitForFile can't handle file id %d", fd);
+        panic("TclWaitForFile can't handle file id %d", fd);
     }
-    memset((VOID *) readyMasks, 0, 3*MASK_SIZE*sizeof(fd_mask));
-    index = fd/(NBBY*sizeof(fd_mask));
-    bit = ((fd_mask)1) << (fd%(NBBY*sizeof(fd_mask)));
+    memset((VOID *)readyMasks, 0, 3 * MASK_SIZE * sizeof(fd_mask));
+    index = fd / (NBBY * sizeof(fd_mask));
+    bit = ((fd_mask)1) << (fd % (NBBY * sizeof(fd_mask)));
 
     /*
      * Loop in a mini-event loop of our own, waiting for either the
@@ -3040,69 +2956,68 @@ TclUnixWaitForFile(int fd, int mask, int timeout)
      */
 
     while (1) {
-	if (timeout > 0) {
-	    blockTime.tv_sec = abortTime.sec - now.sec;
-	    blockTime.tv_usec = abortTime.usec - now.usec;
-	    if (blockTime.tv_usec < 0) {
-		blockTime.tv_sec -= 1;
-		blockTime.tv_usec += 1000000;
-	    }
-	    if (blockTime.tv_sec < 0) {
-		blockTime.tv_sec = 0;
-		blockTime.tv_usec = 0;
-	    }
-	}
+        if (timeout > 0) {
+            blockTime.tv_sec = abortTime.sec - now.sec;
+            blockTime.tv_usec = abortTime.usec - now.usec;
+            if (blockTime.tv_usec < 0) {
+                blockTime.tv_sec -= 1;
+                blockTime.tv_usec += 1000000;
+            }
+            if (blockTime.tv_sec < 0) {
+                blockTime.tv_sec = 0;
+                blockTime.tv_usec = 0;
+            }
+        }
 
-	/*
+        /*
 	 * Set the appropriate bit in the ready masks for the fd.
 	 */
 
-	if (mask & TCL_READABLE) {
-	    readyMasks[index] |= bit;
-	}
-	if (mask & TCL_WRITABLE) {
-	    (readyMasks+MASK_SIZE)[index] |= bit;
-	}
-	if (mask & TCL_EXCEPTION) {
-	    (readyMasks+2*(MASK_SIZE))[index] |= bit;
-	}
+        if (mask & TCL_READABLE) {
+            readyMasks[index] |= bit;
+        }
+        if (mask & TCL_WRITABLE) {
+            (readyMasks + MASK_SIZE)[index] |= bit;
+        }
+        if (mask & TCL_EXCEPTION) {
+            (readyMasks + 2 * (MASK_SIZE))[index] |= bit;
+        }
 
-	/*
+        /*
 	 * Wait for the event or a timeout.
 	 */
 
-	numFound = select(fd+1, (SELECT_MASK *) &readyMasks[0],
-		(SELECT_MASK *) &readyMasks[MASK_SIZE],
-		(SELECT_MASK *) &readyMasks[2*MASK_SIZE], timeoutPtr);
-	if (numFound == 1) {
-	    if (readyMasks[index] & bit) {
-		result |= TCL_READABLE;
-	    }
-	    if ((readyMasks+MASK_SIZE)[index] & bit) {
-		result |= TCL_WRITABLE;
-	    }
-	    if ((readyMasks+2*(MASK_SIZE))[index] & bit) {
-		result |= TCL_EXCEPTION;
-	    }
-	    result &= mask;
-	    if (result) {
-		break;
-	    }
-	}
-	if (timeout == 0) {
-	    break;
-	}
+        numFound =
+            select(fd + 1, (SELECT_MASK *)&readyMasks[0], (SELECT_MASK *)&readyMasks[MASK_SIZE],
+                   (SELECT_MASK *)&readyMasks[2 * MASK_SIZE], timeoutPtr);
+        if (numFound == 1) {
+            if (readyMasks[index] & bit) {
+                result |= TCL_READABLE;
+            }
+            if ((readyMasks + MASK_SIZE)[index] & bit) {
+                result |= TCL_WRITABLE;
+            }
+            if ((readyMasks + 2 * (MASK_SIZE))[index] & bit) {
+                result |= TCL_EXCEPTION;
+            }
+            result &= mask;
+            if (result) {
+                break;
+            }
+        }
+        if (timeout == 0) {
+            break;
+        }
 
-	/*
+        /*
 	 * The select returned early, so we need to recompute the timeout.
 	 */
 
-	Tcl_GetTime(&now);
-	if ((abortTime.sec < now.sec)
-		|| ((abortTime.sec == now.sec)
-		&& (abortTime.usec <= now.usec))) {
-	    break;
-	}
+        Tcl_GetTime(&now);
+        if ((abortTime.sec < now.sec) ||
+            ((abortTime.sec == now.sec) && (abortTime.usec <= now.usec))) {
+            break;
+        }
     }
     return result;
 }
@@ -3124,12 +3039,11 @@ TclUnixWaitForFile(int fd, int mask, int timeout)
  *----------------------------------------------------------------------
  */
 
-void
-TclpCutFileChannel(Tcl_Channel chan)
+void TclpCutFileChannel(Tcl_Channel chan)
 {
 #ifdef DEPRECATED
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
-    Channel *chanPtr = (Channel *) chan;
+    Channel *chanPtr = (Channel *)chan;
     FileState *fsPtr;
     FileState **nextPtrPtr;
     int removed = 0;
@@ -3137,15 +3051,15 @@ TclpCutFileChannel(Tcl_Channel chan)
     if (chanPtr->typePtr != &fileChannelType)
         return;
 
-    fsPtr = (FileState *) chanPtr->instanceData;
+    fsPtr = (FileState *)chanPtr->instanceData;
 
     for (nextPtrPtr = &(tsdPtr->firstFilePtr); (*nextPtrPtr) != NULL;
-	 nextPtrPtr = &((*nextPtrPtr)->nextPtr)) {
-	if ((*nextPtrPtr) == fsPtr) {
-	    (*nextPtrPtr) = fsPtr->nextPtr;
-	    removed = 1;
-	    break;
-	}
+         nextPtrPtr = &((*nextPtrPtr)->nextPtr)) {
+        if ((*nextPtrPtr) == fsPtr) {
+            (*nextPtrPtr) = fsPtr->nextPtr;
+            removed = 1;
+            break;
+        }
     }
 
     /*
@@ -3177,18 +3091,17 @@ TclpCutFileChannel(Tcl_Channel chan)
  *----------------------------------------------------------------------
  */
 
-void
-TclpSpliceFileChannel(Tcl_Channel chan)
+void TclpSpliceFileChannel(Tcl_Channel chan)
 {
 #ifdef DEPRECATED
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
-    Channel *chanPtr = (Channel *) chan;
+    Channel *chanPtr = (Channel *)chan;
     FileState *fsPtr;
 
     if (chanPtr->typePtr != &fileChannelType)
         return;
 
-    fsPtr = (FileState *) chanPtr->instanceData;
+    fsPtr = (FileState *)chanPtr->instanceData;
 
     fsPtr->nextPtr = tsdPtr->firstFilePtr;
     tsdPtr->firstFilePtr = fsPtr;

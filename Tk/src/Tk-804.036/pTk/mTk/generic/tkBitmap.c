@@ -27,7 +27,7 @@
  */
 
 #if defined(__WIN32__) || defined(_WIN32)
-#pragma warning (disable : 4305)
+#pragma warning(disable : 4305)
 #endif
 
 #include "error.bmp"
@@ -44,7 +44,7 @@
 #include "tk.bmp"
 
 #if defined(__WIN32__) || defined(_WIN32)
-#pragma warning (default : 4305)
+#pragma warning(default : 4305)
 #endif
 
 /*
@@ -54,13 +54,13 @@
  */
 
 typedef struct TkBitmap {
-    Pixmap bitmap;		/* X identifier for bitmap.  None means this
+    Pixmap bitmap;              /* X identifier for bitmap.  None means this
 				 * bitmap was created by Tk_DefineBitmap
 				 * and it isn't currently in use. */
-    int width, height;		/* Dimensions of bitmap. */
-    Display *display;		/* Display for which bitmap is valid. */
-    int screenNum;		/* Screen on which bitmap is valid */
-    int resourceRefCount;	/* Number of active uses of this bitmap (each
+    int width, height;          /* Dimensions of bitmap. */
+    Display *display;           /* Display for which bitmap is valid. */
+    int screenNum;              /* Screen on which bitmap is valid */
+    int resourceRefCount;       /* Number of active uses of this bitmap (each
 				 * active use corresponds to a call to
 				 * Tk_AllocBitmapFromObj or Tk_GetBitmap).
 				 * If this count is 0, then this TkBitmap
@@ -70,13 +70,13 @@ typedef struct TkBitmap {
 				 * referring to it.  The structure is freed
 				 * when resourceRefCount and objRefCount
 				 * are both 0. */
-    int objRefCount;		/* Number of Tcl_Obj's that reference
+    int objRefCount;            /* Number of Tcl_Obj's that reference
 				 * this structure. */
-    Tcl_HashEntry *nameHashPtr;	/* Entry in nameTable for this structure
+    Tcl_HashEntry *nameHashPtr; /* Entry in nameTable for this structure
 				 * (needed when deleting). */
-    Tcl_HashEntry *idHashPtr;	/* Entry in idTable for this structure
+    Tcl_HashEntry *idHashPtr;   /* Entry in idTable for this structure
 				 * (needed when deleting). */
-    struct TkBitmap *nextPtr;	/* Points to the next TkBitmap structure with
+    struct TkBitmap *nextPtr;   /* Points to the next TkBitmap structure with
 				 * the same name.  All bitmaps with the
 				 * same name (but different displays or
 				 * screens) are chained together off a
@@ -89,14 +89,14 @@ typedef struct TkBitmap {
  */
 
 typedef struct {
-    CONST char *source;		/* Bitmap bits. */
-    int width, height;		/* Dimensions of bitmap. */
+    CONST char *source; /* Bitmap bits. */
+    int width, height;  /* Dimensions of bitmap. */
 } DataKey;
 
 typedef struct ThreadSpecificData {
-    int initialized;            /* 0 means table below needs initializing. */
+    int initialized; /* 0 means table below needs initializing. */
     Tcl_HashTable predefBitmapTable;
-                                /* Hash table created by Tk_DefineBitmap
+    /* Hash table created by Tk_DefineBitmap
 				 * to map from a name to a collection
 				 * of in-core data about a bitmap.  The
 				 * table is indexed by the address of the
@@ -110,16 +110,13 @@ static Tcl_ThreadDataKey dataKey;
  * Forward declarations for procedures defined in this file:
  */
 
-static void		BitmapInit _ANSI_ARGS_((TkDisplay *dispPtr));
-static void		DupBitmapObjProc _ANSI_ARGS_((Tcl_Obj *srcObjPtr,
-			    Tcl_Obj *dupObjPtr));
-static void		FreeBitmap _ANSI_ARGS_((TkBitmap *bitmapPtr));
-static void		FreeBitmapObjProc _ANSI_ARGS_((Tcl_Obj *objPtr));
-static TkBitmap *	GetBitmap _ANSI_ARGS_((Tcl_Interp *interp,
-			    Tk_Window tkwin, CONST char *name));
-static TkBitmap *	GetBitmapFromObj _ANSI_ARGS_((Tk_Window tkwin,
-			    Tcl_Obj *objPtr));
-static void		InitBitmapObj _ANSI_ARGS_((Tcl_Obj *objPtr));
+static void BitmapInit _ANSI_ARGS_((TkDisplay * dispPtr));
+static void DupBitmapObjProc _ANSI_ARGS_((Tcl_Obj * srcObjPtr, Tcl_Obj *dupObjPtr));
+static void FreeBitmap _ANSI_ARGS_((TkBitmap * bitmapPtr));
+static void FreeBitmapObjProc _ANSI_ARGS_((Tcl_Obj * objPtr));
+static TkBitmap *GetBitmap _ANSI_ARGS_((Tcl_Interp * interp, Tk_Window tkwin, CONST char *name));
+static TkBitmap *GetBitmapFromObj _ANSI_ARGS_((Tk_Window tkwin, Tcl_Obj *objPtr));
+static void InitBitmapObj _ANSI_ARGS_((Tcl_Obj * objPtr));
 
 /*
  * The following structure defines the implementation of the "bitmap" Tcl
@@ -128,11 +125,11 @@ static void		InitBitmapObj _ANSI_ARGS_((Tcl_Obj *objPtr));
  */
 
 Tcl_ObjType tkBitmapObjType = {
-    "bitmap",			/* name */
-    FreeBitmapObjProc,		/* freeIntRepProc */
-    DupBitmapObjProc,		/* dupIntRepProc */
-    NULL,			/* updateStringProc */
-    NULL			/* setFromAnyProc */
+    "bitmap",          /* name */
+    FreeBitmapObjProc, /* freeIntRepProc */
+    DupBitmapObjProc,  /* dupIntRepProc */
+    NULL,              /* updateStringProc */
+    NULL               /* setFromAnyProc */
 };
 
 /*
@@ -160,15 +157,14 @@ Tcl_ObjType tkBitmapObjType = {
  *----------------------------------------------------------------------
  */
 
-Pixmap
-Tk_AllocBitmapFromObj(Tcl_Interp * interp, Tk_Window tkwin, Tcl_Obj * objPtr)
+Pixmap Tk_AllocBitmapFromObj(Tcl_Interp *interp, Tk_Window tkwin, Tcl_Obj *objPtr)
 {
     TkBitmap *bitmapPtr;
 
     if (objPtr->typePtr != &tkBitmapObjType) {
-	InitBitmapObj(objPtr);
+        InitBitmapObj(objPtr);
     }
-    bitmapPtr = (TkBitmap *) objPtr->internalRep.twoPtrValue.ptr1;
+    bitmapPtr = (TkBitmap *)objPtr->internalRep.twoPtrValue.ptr1;
 
     /*
      * If the object currently points to a TkBitmap, see if it's the
@@ -176,19 +172,19 @@ Tk_AllocBitmapFromObj(Tcl_Interp * interp, Tk_Window tkwin, Tcl_Obj * objPtr)
      */
 
     if (bitmapPtr != NULL) {
-	if (bitmapPtr->resourceRefCount == 0) {
-	    /*
+        if (bitmapPtr->resourceRefCount == 0) {
+            /*
 	     * This is a stale reference: it refers to a TkBitmap that's
 	     * no longer in use.  Clear the reference.
 	     */
 
-	    FreeBitmapObjProc(objPtr);
-	    bitmapPtr = NULL;
-	} else if ( (Tk_Display(tkwin) == bitmapPtr->display)
-		&& (Tk_ScreenNumber(tkwin) == bitmapPtr->screenNum) ) {
-	    bitmapPtr->resourceRefCount++;
-	    return bitmapPtr->bitmap;
-	}
+            FreeBitmapObjProc(objPtr);
+            bitmapPtr = NULL;
+        } else if ((Tk_Display(tkwin) == bitmapPtr->display) &&
+                   (Tk_ScreenNumber(tkwin) == bitmapPtr->screenNum)) {
+            bitmapPtr->resourceRefCount++;
+            return bitmapPtr->bitmap;
+        }
     }
 
     /*
@@ -198,19 +194,17 @@ Tk_AllocBitmapFromObj(Tcl_Interp * interp, Tk_Window tkwin, Tcl_Obj * objPtr)
      */
 
     if (bitmapPtr != NULL) {
-	TkBitmap *firstBitmapPtr =
-		(TkBitmap *) Tcl_GetHashValue(bitmapPtr->nameHashPtr);
-	FreeBitmapObjProc(objPtr);
-	for (bitmapPtr = firstBitmapPtr; bitmapPtr != NULL;
-		bitmapPtr = bitmapPtr->nextPtr) {
-	    if ( (Tk_Display(tkwin) == bitmapPtr->display) &&
-		    (Tk_ScreenNumber(tkwin) == bitmapPtr->screenNum) ) {
-		bitmapPtr->resourceRefCount++;
-		bitmapPtr->objRefCount++;
-		objPtr->internalRep.twoPtrValue.ptr1 = (VOID *) bitmapPtr;
-		return bitmapPtr->bitmap;
-	    }
-	}
+        TkBitmap *firstBitmapPtr = (TkBitmap *)Tcl_GetHashValue(bitmapPtr->nameHashPtr);
+        FreeBitmapObjProc(objPtr);
+        for (bitmapPtr = firstBitmapPtr; bitmapPtr != NULL; bitmapPtr = bitmapPtr->nextPtr) {
+            if ((Tk_Display(tkwin) == bitmapPtr->display) &&
+                (Tk_ScreenNumber(tkwin) == bitmapPtr->screenNum)) {
+                bitmapPtr->resourceRefCount++;
+                bitmapPtr->objRefCount++;
+                objPtr->internalRep.twoPtrValue.ptr1 = (VOID *)bitmapPtr;
+                return bitmapPtr->bitmap;
+            }
+        }
     }
 
     /*
@@ -218,9 +212,9 @@ Tk_AllocBitmapFromObj(Tcl_Interp * interp, Tk_Window tkwin, Tcl_Obj * objPtr)
      */
 
     bitmapPtr = GetBitmap(interp, tkwin, Tcl_GetString(objPtr));
-    objPtr->internalRep.twoPtrValue.ptr1 = (VOID *) bitmapPtr;
+    objPtr->internalRep.twoPtrValue.ptr1 = (VOID *)bitmapPtr;
     if (bitmapPtr == NULL) {
-	return None;
+        return None;
     }
     bitmapPtr->objRefCount++;
     return bitmapPtr->bitmap;
@@ -251,12 +245,11 @@ Tk_AllocBitmapFromObj(Tcl_Interp * interp, Tk_Window tkwin, Tcl_Obj * objPtr)
  *----------------------------------------------------------------------
  */
 
-Pixmap
-Tk_GetBitmap(Tcl_Interp * interp, Tk_Window tkwin, CONST char * string)
+Pixmap Tk_GetBitmap(Tcl_Interp *interp, Tk_Window tkwin, CONST char *string)
 {
     TkBitmap *bitmapPtr = GetBitmap(interp, tkwin, string);
     if (bitmapPtr == NULL) {
-	return None;
+        return None;
     }
     return bitmapPtr->bitmap;
 }
@@ -288,8 +281,7 @@ Tk_GetBitmap(Tcl_Interp * interp, Tk_Window tkwin, CONST char * string)
  *----------------------------------------------------------------------
  */
 
-static TkBitmap *
-GetBitmap(Tcl_Interp * interp, Tk_Window tkwin, CONST char * string)
+static TkBitmap *GetBitmap(Tcl_Interp *interp, Tk_Window tkwin, CONST char *string)
 {
     Tcl_HashEntry *nameHashPtr, *predefHashPtr;
     TkBitmap *bitmapPtr, *existingBitmapPtr;
@@ -298,27 +290,26 @@ GetBitmap(Tcl_Interp * interp, Tk_Window tkwin, CONST char * string)
     Pixmap bitmap;
     int width, height;
     int dummy2;
-    TkDisplay *dispPtr = ((TkWindow *) tkwin)->dispPtr;
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-            Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    TkDisplay *dispPtr = ((TkWindow *)tkwin)->dispPtr;
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
 
     if (!dispPtr->bitmapInit) {
-	BitmapInit(dispPtr);
+        BitmapInit(dispPtr);
     }
 
     nameHashPtr = Tcl_CreateHashEntry(&dispPtr->bitmapNameTable, string, &new);
     if (!new) {
-	existingBitmapPtr = (TkBitmap *) Tcl_GetHashValue(nameHashPtr);
-	for (bitmapPtr = existingBitmapPtr; bitmapPtr != NULL;
-		bitmapPtr = bitmapPtr->nextPtr) {
-	    if ( (Tk_Display(tkwin) == bitmapPtr->display) &&
-		    (Tk_ScreenNumber(tkwin) == bitmapPtr->screenNum) ) {
-		bitmapPtr->resourceRefCount++;
-		return bitmapPtr;
-	    }
-	}
+        existingBitmapPtr = (TkBitmap *)Tcl_GetHashValue(nameHashPtr);
+        for (bitmapPtr = existingBitmapPtr; bitmapPtr != NULL; bitmapPtr = bitmapPtr->nextPtr) {
+            if ((Tk_Display(tkwin) == bitmapPtr->display) &&
+                (Tk_ScreenNumber(tkwin) == bitmapPtr->screenNum)) {
+                bitmapPtr->resourceRefCount++;
+                return bitmapPtr;
+            }
+        }
     } else {
-	existingBitmapPtr = NULL;
+        existingBitmapPtr = NULL;
     }
 
     /*
@@ -329,82 +320,76 @@ GetBitmap(Tcl_Interp * interp, Tk_Window tkwin, CONST char * string)
      * defined by a call to Tk_DefineBitmap.
      */
 
-    if (*string == '@') {	/* INTL: ISO char */
-	Tcl_DString buffer;
-	int result;
+    if (*string == '@') { /* INTL: ISO char */
+        Tcl_DString buffer;
+        int result;
 
         if (Tcl_IsSafe(interp)) {
-            Tcl_AppendResult(interp, "can't specify bitmap with '@' in a",
-                    " safe interpreter", (char *) NULL);
+            Tcl_AppendResult(interp, "can't specify bitmap with '@' in a", " safe interpreter",
+                             (char *)NULL);
             goto error;
         }
 
-	/*
+        /*
 	 * Note that we need to cast away the CONST from the string because
 	 * Tcl_TranslateFileName is non const, even though it doesn't modify
 	 * the string.
 	 */
 
-	string = Tcl_TranslateFileName(interp, (char *) string + 1, &buffer);
-	if (string == NULL) {
-	    goto error;
-	}
-	result = TkReadBitmapFile(interp, Tk_Display(tkwin),
-		RootWindowOfScreen(Tk_Screen(tkwin)), string,
-		(unsigned int *) &width, (unsigned int *) &height,
-		&bitmap, &dummy2, &dummy2);
-	if (result != BitmapSuccess) {
-	    if (interp != NULL) {
-		Tcl_AppendResult(interp, "error reading bitmap file \"", string,
-		    "\"", (char *) NULL);
-	    }
-	    Tcl_DStringFree(&buffer);
-	    goto error;
-	}
-	Tcl_DStringFree(&buffer);
+        string = Tcl_TranslateFileName(interp, (char *)string + 1, &buffer);
+        if (string == NULL) {
+            goto error;
+        }
+        result = TkReadBitmapFile(interp, Tk_Display(tkwin), RootWindowOfScreen(Tk_Screen(tkwin)),
+                                  string, (unsigned int *)&width, (unsigned int *)&height, &bitmap,
+                                  &dummy2, &dummy2);
+        if (result != BitmapSuccess) {
+            if (interp != NULL) {
+                Tcl_AppendResult(interp, "error reading bitmap file \"", string, "\"",
+                                 (char *)NULL);
+            }
+            Tcl_DStringFree(&buffer);
+            goto error;
+        }
+        Tcl_DStringFree(&buffer);
     } else {
-	predefHashPtr = Tcl_FindHashEntry(&tsdPtr->predefBitmapTable,
-                string);
-	if (predefHashPtr == NULL) {
-	    /*
+        predefHashPtr = Tcl_FindHashEntry(&tsdPtr->predefBitmapTable, string);
+        if (predefHashPtr == NULL) {
+            /*
 	     * The following platform specific call allows the user to
 	     * define bitmaps that may only exist during run time.  If
 	     * it returns None nothing was found and we return the error.
 	     */
-	    bitmap = TkpGetNativeAppBitmap(Tk_Display(tkwin), string,
-		    &width, &height);
+            bitmap = TkpGetNativeAppBitmap(Tk_Display(tkwin), string, &width, &height);
 
-	    if (bitmap == None) {
-		if (interp != NULL) {
-		    Tcl_AppendResult(interp, "bitmap \"", string,
-			"\" not defined", (char *) NULL);
-		}
-		goto error;
-	    }
-	} else {
-	    predefPtr = (TkPredefBitmap *) Tcl_GetHashValue(predefHashPtr);
-	    width = predefPtr->width;
-	    height = predefPtr->height;
-	    if (predefPtr->native) {
-		bitmap = TkpCreateNativeBitmap(Tk_Display(tkwin),
-		    predefPtr->source);
-		if (bitmap == None) {
-		    panic("native bitmap creation failed");
-		}
-	    } else {
-		bitmap = XCreateBitmapFromData(Tk_Display(tkwin),
-		    RootWindowOfScreen(Tk_Screen(tkwin)),
-		    predefPtr->source,
-		    (unsigned) width, (unsigned) height);
-	    }
-	}
+            if (bitmap == None) {
+                if (interp != NULL) {
+                    Tcl_AppendResult(interp, "bitmap \"", string, "\" not defined", (char *)NULL);
+                }
+                goto error;
+            }
+        } else {
+            predefPtr = (TkPredefBitmap *)Tcl_GetHashValue(predefHashPtr);
+            width = predefPtr->width;
+            height = predefPtr->height;
+            if (predefPtr->native) {
+                bitmap = TkpCreateNativeBitmap(Tk_Display(tkwin), predefPtr->source);
+                if (bitmap == None) {
+                    panic("native bitmap creation failed");
+                }
+            } else {
+                bitmap =
+                    XCreateBitmapFromData(Tk_Display(tkwin), RootWindowOfScreen(Tk_Screen(tkwin)),
+                                          predefPtr->source, (unsigned)width, (unsigned)height);
+            }
+        }
     }
 
     /*
      * Add information about this bitmap to our database.
      */
 
-    bitmapPtr = (TkBitmap *) ckalloc(sizeof(TkBitmap));
+    bitmapPtr = (TkBitmap *)ckalloc(sizeof(TkBitmap));
     bitmapPtr->bitmap = bitmap;
     bitmapPtr->width = width;
     bitmapPtr->height = height;
@@ -413,19 +398,18 @@ GetBitmap(Tcl_Interp * interp, Tk_Window tkwin, CONST char * string)
     bitmapPtr->resourceRefCount = 1;
     bitmapPtr->objRefCount = 0;
     bitmapPtr->nameHashPtr = nameHashPtr;
-    bitmapPtr->idHashPtr = Tcl_CreateHashEntry(&dispPtr->bitmapIdTable,
-            (char *) bitmap, &new);
+    bitmapPtr->idHashPtr = Tcl_CreateHashEntry(&dispPtr->bitmapIdTable, (char *)bitmap, &new);
     if (!new) {
-	panic("bitmap already registered in Tk_GetBitmap");
+        panic("bitmap already registered in Tk_GetBitmap");
     }
     bitmapPtr->nextPtr = existingBitmapPtr;
     Tcl_SetHashValue(nameHashPtr, bitmapPtr);
     Tcl_SetHashValue(bitmapPtr->idHashPtr, bitmapPtr);
     return bitmapPtr;
 
-    error:
+error:
     if (new) {
-	Tcl_DeleteHashEntry(nameHashPtr);
+        Tcl_DeleteHashEntry(nameHashPtr);
     }
     return NULL;
 }
@@ -450,14 +434,13 @@ GetBitmap(Tcl_Interp * interp, Tk_Window tkwin, CONST char * string)
  *----------------------------------------------------------------------
  */
 
-int
-Tk_DefineBitmap(Tcl_Interp * interp, CONST char * name, CONST char * source, int width, int height)
+int Tk_DefineBitmap(Tcl_Interp *interp, CONST char *name, CONST char *source, int width, int height)
 {
     int new;
     Tcl_HashEntry *predefHashPtr;
     TkPredefBitmap *predefPtr;
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-            Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
 
     /*
      * Initialize the Bitmap module if not initialized already for this
@@ -468,17 +451,15 @@ Tk_DefineBitmap(Tcl_Interp * interp, CONST char * name, CONST char * source, int
      */
 
     if (!tsdPtr->initialized) {
-	BitmapInit((TkDisplay *) NULL);
+        BitmapInit((TkDisplay *)NULL);
     }
 
-    predefHashPtr = Tcl_CreateHashEntry(&tsdPtr->predefBitmapTable,
-            name, &new);
+    predefHashPtr = Tcl_CreateHashEntry(&tsdPtr->predefBitmapTable, name, &new);
     if (!new) {
-        Tcl_AppendResult(interp, "bitmap \"", name,
-		"\" is already defined", (char *) NULL);
-	return TCL_ERROR;
+        Tcl_AppendResult(interp, "bitmap \"", name, "\" is already defined", (char *)NULL);
+        return TCL_ERROR;
     }
-    predefPtr = (TkPredefBitmap *) ckalloc(sizeof(TkPredefBitmap));
+    predefPtr = (TkPredefBitmap *)ckalloc(sizeof(TkPredefBitmap));
     predefPtr->source = source;
     predefPtr->width = width;
     predefPtr->height = height;
@@ -504,23 +485,22 @@ Tk_DefineBitmap(Tcl_Interp * interp, CONST char * name, CONST char * source, int
  *--------------------------------------------------------------
  */
 
-CONST char *
-Tk_NameOfBitmap(Display * display, Pixmap bitmap)
+CONST char *Tk_NameOfBitmap(Display *display, Pixmap bitmap)
 {
     Tcl_HashEntry *idHashPtr;
     TkBitmap *bitmapPtr;
     TkDisplay *dispPtr = TkGetDisplay(display);
 
     if (dispPtr == NULL || !dispPtr->bitmapInit) {
-	unknown:
-	panic("Tk_NameOfBitmap received unknown bitmap argument");
+    unknown:
+        panic("Tk_NameOfBitmap received unknown bitmap argument");
     }
 
-    idHashPtr = Tcl_FindHashEntry(&dispPtr->bitmapIdTable, (char *) bitmap);
+    idHashPtr = Tcl_FindHashEntry(&dispPtr->bitmapIdTable, (char *)bitmap);
     if (idHashPtr == NULL) {
-	goto unknown;
+        goto unknown;
     }
-    bitmapPtr = (TkBitmap *) Tcl_GetHashValue(idHashPtr);
+    bitmapPtr = (TkBitmap *)Tcl_GetHashValue(idHashPtr);
     return bitmapPtr->nameHashPtr->key.string;
 }
 
@@ -543,23 +523,22 @@ Tk_NameOfBitmap(Display * display, Pixmap bitmap)
  *--------------------------------------------------------------
  */
 
-void
-Tk_SizeOfBitmap(Display * display, Pixmap bitmap, int * widthPtr, int * heightPtr)
+void Tk_SizeOfBitmap(Display *display, Pixmap bitmap, int *widthPtr, int *heightPtr)
 {
     Tcl_HashEntry *idHashPtr;
     TkBitmap *bitmapPtr;
     TkDisplay *dispPtr = TkGetDisplay(display);
 
     if (!dispPtr->bitmapInit) {
-	unknownBitmap:
-	panic("Tk_SizeOfBitmap received unknown bitmap argument");
+    unknownBitmap:
+        panic("Tk_SizeOfBitmap received unknown bitmap argument");
     }
 
-    idHashPtr = Tcl_FindHashEntry(&dispPtr->bitmapIdTable, (char *) bitmap);
+    idHashPtr = Tcl_FindHashEntry(&dispPtr->bitmapIdTable, (char *)bitmap);
     if (idHashPtr == NULL) {
-	goto unknownBitmap;
+        goto unknownBitmap;
     }
-    bitmapPtr = (TkBitmap *) Tcl_GetHashValue(idHashPtr);
+    bitmapPtr = (TkBitmap *)Tcl_GetHashValue(idHashPtr);
     *widthPtr = bitmapPtr->width;
     *heightPtr = bitmapPtr->height;
 }
@@ -583,33 +562,32 @@ Tk_SizeOfBitmap(Display * display, Pixmap bitmap, int * widthPtr, int * heightPt
  *----------------------------------------------------------------------
  */
 
-static void
-FreeBitmap(TkBitmap * bitmapPtr)
+static void FreeBitmap(TkBitmap *bitmapPtr)
 {
     TkBitmap *prevPtr;
 
     bitmapPtr->resourceRefCount--;
     if (bitmapPtr->resourceRefCount > 0) {
-	return;
+        return;
     }
 
     Tk_FreePixmap(bitmapPtr->display, bitmapPtr->bitmap);
     Tcl_DeleteHashEntry(bitmapPtr->idHashPtr);
-    prevPtr = (TkBitmap *) Tcl_GetHashValue(bitmapPtr->nameHashPtr);
+    prevPtr = (TkBitmap *)Tcl_GetHashValue(bitmapPtr->nameHashPtr);
     if (prevPtr == bitmapPtr) {
-	if (bitmapPtr->nextPtr == NULL) {
-	    Tcl_DeleteHashEntry(bitmapPtr->nameHashPtr);
-	} else {
-	    Tcl_SetHashValue(bitmapPtr->nameHashPtr, bitmapPtr->nextPtr);
-	}
+        if (bitmapPtr->nextPtr == NULL) {
+            Tcl_DeleteHashEntry(bitmapPtr->nameHashPtr);
+        } else {
+            Tcl_SetHashValue(bitmapPtr->nameHashPtr, bitmapPtr->nextPtr);
+        }
     } else {
-	while (prevPtr->nextPtr != bitmapPtr) {
-	    prevPtr = prevPtr->nextPtr;
-	}
-	prevPtr->nextPtr = bitmapPtr->nextPtr;
+        while (prevPtr->nextPtr != bitmapPtr) {
+            prevPtr = prevPtr->nextPtr;
+        }
+        prevPtr->nextPtr = bitmapPtr->nextPtr;
     }
     if (bitmapPtr->objRefCount == 0) {
-	ckfree((char *) bitmapPtr);
+        ckfree((char *)bitmapPtr);
     }
 }
 
@@ -631,21 +609,20 @@ FreeBitmap(TkBitmap * bitmapPtr)
  *----------------------------------------------------------------------
  */
 
-void
-Tk_FreeBitmap(Display * display, Pixmap bitmap)
+void Tk_FreeBitmap(Display *display, Pixmap bitmap)
 {
     Tcl_HashEntry *idHashPtr;
     TkDisplay *dispPtr = TkGetDisplay(display);
 
     if (!dispPtr->bitmapInit) {
-	panic("Tk_FreeBitmap called before Tk_GetBitmap");
+        panic("Tk_FreeBitmap called before Tk_GetBitmap");
     }
 
-    idHashPtr = Tcl_FindHashEntry(&dispPtr->bitmapIdTable, (char *) bitmap);
+    idHashPtr = Tcl_FindHashEntry(&dispPtr->bitmapIdTable, (char *)bitmap);
     if (idHashPtr == NULL) {
-	panic("Tk_FreeBitmap received unknown bitmap argument");
+        panic("Tk_FreeBitmap received unknown bitmap argument");
     }
-    FreeBitmap((TkBitmap *) Tcl_GetHashValue(idHashPtr));
+    FreeBitmap((TkBitmap *)Tcl_GetHashValue(idHashPtr));
 }
 
 /*
@@ -669,8 +646,7 @@ Tk_FreeBitmap(Display * display, Pixmap bitmap)
  *----------------------------------------------------------------------
  */
 
-void
-Tk_FreeBitmapFromObj(Tk_Window tkwin, Tcl_Obj * objPtr)
+void Tk_FreeBitmapFromObj(Tk_Window tkwin, Tcl_Obj *objPtr)
 {
     FreeBitmap(GetBitmapFromObj(tkwin, objPtr));
 }
@@ -695,18 +671,16 @@ Tk_FreeBitmapFromObj(Tk_Window tkwin, Tcl_Obj * objPtr)
  *---------------------------------------------------------------------------
  */
 
-static void
-FreeBitmapObjProc(Tcl_Obj * objPtr)
+static void FreeBitmapObjProc(Tcl_Obj *objPtr)
 {
-    TkBitmap *bitmapPtr = (TkBitmap *) objPtr->internalRep.twoPtrValue.ptr1;
+    TkBitmap *bitmapPtr = (TkBitmap *)objPtr->internalRep.twoPtrValue.ptr1;
 
     if (bitmapPtr != NULL) {
-	bitmapPtr->objRefCount--;
-	if ((bitmapPtr->objRefCount == 0)
-		&& (bitmapPtr->resourceRefCount == 0)) {
-	    ckfree((char *) bitmapPtr);
-	}
-	objPtr->internalRep.twoPtrValue.ptr1 = (VOID *) NULL;
+        bitmapPtr->objRefCount--;
+        if ((bitmapPtr->objRefCount == 0) && (bitmapPtr->resourceRefCount == 0)) {
+            ckfree((char *)bitmapPtr);
+        }
+        objPtr->internalRep.twoPtrValue.ptr1 = (VOID *)NULL;
     }
 }
 
@@ -728,16 +702,15 @@ FreeBitmapObjProc(Tcl_Obj * objPtr)
  *---------------------------------------------------------------------------
  */
 
-static void
-DupBitmapObjProc(Tcl_Obj * srcObjPtr, Tcl_Obj * dupObjPtr)
+static void DupBitmapObjProc(Tcl_Obj *srcObjPtr, Tcl_Obj *dupObjPtr)
 {
-    TkBitmap *bitmapPtr = (TkBitmap *) srcObjPtr->internalRep.twoPtrValue.ptr1;
+    TkBitmap *bitmapPtr = (TkBitmap *)srcObjPtr->internalRep.twoPtrValue.ptr1;
 
     dupObjPtr->typePtr = srcObjPtr->typePtr;
-    dupObjPtr->internalRep.twoPtrValue.ptr1 = (VOID *) bitmapPtr;
+    dupObjPtr->internalRep.twoPtrValue.ptr1 = (VOID *)bitmapPtr;
 
     if (bitmapPtr != NULL) {
-	bitmapPtr->objRefCount++;
+        bitmapPtr->objRefCount++;
     }
 }
 
@@ -767,35 +740,34 @@ DupBitmapObjProc(Tcl_Obj * srcObjPtr, Tcl_Obj * dupObjPtr)
  *----------------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-Pixmap
-Tk_GetBitmapFromData(Tcl_Interp * interp, Tk_Window tkwin, CONST char * source, int width, int height)
+/* ARGSUSED */
+Pixmap Tk_GetBitmapFromData(Tcl_Interp *interp, Tk_Window tkwin, CONST char *source, int width,
+                            int height)
 {
     DataKey nameKey;
     Tcl_HashEntry *dataHashPtr;
     int new;
     char string[16 + TCL_INTEGER_SPACE];
     char *name;
-    TkDisplay *dispPtr = ((TkWindow *) tkwin)->dispPtr;
+    TkDisplay *dispPtr = ((TkWindow *)tkwin)->dispPtr;
 
     BitmapInit(dispPtr);
 
     nameKey.source = source;
     nameKey.width = width;
     nameKey.height = height;
-    dataHashPtr = Tcl_CreateHashEntry(&dispPtr->bitmapDataTable,
-            (char *) &nameKey, &new);
+    dataHashPtr = Tcl_CreateHashEntry(&dispPtr->bitmapDataTable, (char *)&nameKey, &new);
     if (!new) {
-	name = (char *) Tcl_GetHashValue(dataHashPtr);
+        name = (char *)Tcl_GetHashValue(dataHashPtr);
     } else {
-	dispPtr->bitmapAutoNumber++;
-	sprintf(string, "_tk%d", dispPtr->bitmapAutoNumber);
-	name = string;
-	Tcl_SetHashValue(dataHashPtr, name);
-	if (Tk_DefineBitmap(interp, name, source, width, height) != TCL_OK) {
-	    Tcl_DeleteHashEntry(dataHashPtr);
-	    return TCL_ERROR;
-	}
+        dispPtr->bitmapAutoNumber++;
+        sprintf(string, "_tk%d", dispPtr->bitmapAutoNumber);
+        name = string;
+        Tcl_SetHashValue(dataHashPtr, name);
+        if (Tk_DefineBitmap(interp, name, source, width, height) != TCL_OK) {
+            Tcl_DeleteHashEntry(dataHashPtr);
+            return TCL_ERROR;
+        }
     }
     return Tk_GetBitmap(interp, tkwin, name);
 }
@@ -820,8 +792,7 @@ Tk_GetBitmapFromData(Tcl_Interp * interp, Tk_Window tkwin, CONST char * source, 
  *----------------------------------------------------------------------
  */
 
-Pixmap
-Tk_GetBitmapFromObj(Tk_Window tkwin, Tcl_Obj * objPtr)
+Pixmap Tk_GetBitmapFromObj(Tk_Window tkwin, Tcl_Obj *objPtr)
 {
     TkBitmap *bitmapPtr = GetBitmapFromObj(tkwin, objPtr);
     return bitmapPtr->bitmap;
@@ -847,31 +818,28 @@ Tk_GetBitmapFromObj(Tk_Window tkwin, Tcl_Obj * objPtr)
  *----------------------------------------------------------------------
  */
 
-static TkBitmap *
-GetBitmapFromObj(Tk_Window tkwin, Tcl_Obj * objPtr)
+static TkBitmap *GetBitmapFromObj(Tk_Window tkwin, Tcl_Obj *objPtr)
 {
     TkBitmap *bitmapPtr;
     Tcl_HashEntry *hashPtr;
-    TkDisplay *dispPtr = ((TkWindow *) tkwin)->dispPtr;
+    TkDisplay *dispPtr = ((TkWindow *)tkwin)->dispPtr;
 
     if (objPtr->typePtr != &tkBitmapObjType) {
-	InitBitmapObj(objPtr);
+        InitBitmapObj(objPtr);
     }
 
-    bitmapPtr = (TkBitmap *) objPtr->internalRep.twoPtrValue.ptr1;
+    bitmapPtr = (TkBitmap *)objPtr->internalRep.twoPtrValue.ptr1;
     if (bitmapPtr != NULL) {
-	if ((bitmapPtr->resourceRefCount > 0)
-		&& (Tk_Display(tkwin) == bitmapPtr->display)) {
-	    return bitmapPtr;
-	}
-	hashPtr = bitmapPtr->nameHashPtr;
-	FreeBitmapObjProc(objPtr);
+        if ((bitmapPtr->resourceRefCount > 0) && (Tk_Display(tkwin) == bitmapPtr->display)) {
+            return bitmapPtr;
+        }
+        hashPtr = bitmapPtr->nameHashPtr;
+        FreeBitmapObjProc(objPtr);
     } else {
-	hashPtr = Tcl_FindHashEntry(&dispPtr->bitmapNameTable,
-                Tcl_GetString(objPtr));
-	if (hashPtr == NULL) {
-	    goto error;
-	}
+        hashPtr = Tcl_FindHashEntry(&dispPtr->bitmapNameTable, Tcl_GetString(objPtr));
+        if (hashPtr == NULL) {
+            goto error;
+        }
     }
 
     /*
@@ -879,16 +847,16 @@ GetBitmapFromObj(Tk_Window tkwin, Tcl_Obj * objPtr)
      * one or more TkBitmap structures.  See if any of them will work.
      */
 
-    for (bitmapPtr = (TkBitmap *) Tcl_GetHashValue(hashPtr);
-	    bitmapPtr != NULL;  bitmapPtr = bitmapPtr->nextPtr) {
-	if (Tk_Display(tkwin) == bitmapPtr->display) {
-	    objPtr->internalRep.twoPtrValue.ptr1 = (VOID *) bitmapPtr;
-	    bitmapPtr->objRefCount++;
-	    return bitmapPtr;
-	}
+    for (bitmapPtr = (TkBitmap *)Tcl_GetHashValue(hashPtr); bitmapPtr != NULL;
+         bitmapPtr = bitmapPtr->nextPtr) {
+        if (Tk_Display(tkwin) == bitmapPtr->display) {
+            objPtr->internalRep.twoPtrValue.ptr1 = (VOID *)bitmapPtr;
+            bitmapPtr->objRefCount++;
+            return bitmapPtr;
+        }
     }
 
-    error:
+error:
     panic("GetBitmapFromObj called with non-existent bitmap!");
     /*
      * The following code isn't reached; it's just there to please compilers.
@@ -914,8 +882,7 @@ GetBitmapFromObj(Tk_Window tkwin, Tcl_Obj * objPtr)
  *----------------------------------------------------------------------
  */
 
-static void
-InitBitmapObj(Tcl_Obj * objPtr)
+static void InitBitmapObj(Tcl_Obj *objPtr)
 {
     Tcl_ObjType *typePtr;
 
@@ -926,10 +893,10 @@ InitBitmapObj(Tcl_Obj * objPtr)
     Tcl_GetString(objPtr);
     typePtr = objPtr->typePtr;
     if ((typePtr != NULL) && (typePtr->freeIntRepProc != NULL)) {
-	(*typePtr->freeIntRepProc)(objPtr);
+        (*typePtr->freeIntRepProc)(objPtr);
     }
-    TclObjSetType(objPtr,&tkBitmapObjType);
-    objPtr->internalRep.twoPtrValue.ptr1 = (VOID *) NULL;
+    TclObjSetType(objPtr, &tkBitmapObjType);
+    objPtr->internalRep.twoPtrValue.ptr1 = (VOID *)NULL;
 }
 
 /*
@@ -950,12 +917,11 @@ InitBitmapObj(Tcl_Obj * objPtr)
  *----------------------------------------------------------------------
  */
 
-static void
-BitmapInit(TkDisplay * dispPtr)
+static void BitmapInit(TkDisplay *dispPtr)
 {
     Tcl_Interp *dummy;
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-            Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
 
     /*
      * First initialize the data in the ThreadSpecificData strucuture,
@@ -963,35 +929,26 @@ BitmapInit(TkDisplay * dispPtr)
      */
 
     if (!tsdPtr->initialized) {
-	tsdPtr->initialized = 1;
+        tsdPtr->initialized = 1;
         dummy = Tcl_CreateInterp();
-	Tcl_InitHashTable(&tsdPtr->predefBitmapTable, TCL_STRING_KEYS);
+        Tcl_InitHashTable(&tsdPtr->predefBitmapTable, TCL_STRING_KEYS);
 
-        Tk_DefineBitmap(dummy, "error", (char *) error_bits,
-		error_width, error_height);
-        Tk_DefineBitmap(dummy, "gray75", (char *) gray75_bits,
-                gray75_width, gray75_height);
-        Tk_DefineBitmap(dummy, "gray50", (char *) gray50_bits,
-                gray50_width, gray50_height);
-        Tk_DefineBitmap(dummy, "gray25", (char *) gray25_bits,
-                gray25_width, gray25_height);
-        Tk_DefineBitmap(dummy, "gray12", (char *) gray12_bits,
-                gray12_width, gray12_height);
-        Tk_DefineBitmap(dummy, "hourglass", (char *) hourglass_bits,
-                hourglass_width, hourglass_height);
-        Tk_DefineBitmap(dummy, "info", (char *) info_bits,
-	        info_width, info_height);
-        Tk_DefineBitmap(dummy, "questhead", (char *) questhead_bits,
-	        questhead_width, questhead_height);
-        Tk_DefineBitmap(dummy, "question", (char *) question_bits,
-	        question_width, question_height);
-        Tk_DefineBitmap(dummy, "warning", (char *) warning_bits,
-	        warning_width, warning_height);
+        Tk_DefineBitmap(dummy, "error", (char *)error_bits, error_width, error_height);
+        Tk_DefineBitmap(dummy, "gray75", (char *)gray75_bits, gray75_width, gray75_height);
+        Tk_DefineBitmap(dummy, "gray50", (char *)gray50_bits, gray50_width, gray50_height);
+        Tk_DefineBitmap(dummy, "gray25", (char *)gray25_bits, gray25_width, gray25_height);
+        Tk_DefineBitmap(dummy, "gray12", (char *)gray12_bits, gray12_width, gray12_height);
+        Tk_DefineBitmap(dummy, "hourglass", (char *)hourglass_bits, hourglass_width,
+                        hourglass_height);
+        Tk_DefineBitmap(dummy, "info", (char *)info_bits, info_width, info_height);
+        Tk_DefineBitmap(dummy, "questhead", (char *)questhead_bits, questhead_width,
+                        questhead_height);
+        Tk_DefineBitmap(dummy, "question", (char *)question_bits, question_width, question_height);
+        Tk_DefineBitmap(dummy, "warning", (char *)warning_bits, warning_width, warning_height);
 
-        Tk_DefineBitmap(dummy, "transparent", (char *) transparent_bits,
-	        transparent_width, transparent_height);
-        Tk_DefineBitmap(dummy, "Tk", (char *) Tkbmp_bits,
-	        Tkbmp_width, Tkbmp_height);
+        Tk_DefineBitmap(dummy, "transparent", (char *)transparent_bits, transparent_width,
+                        transparent_height);
+        Tk_DefineBitmap(dummy, "Tk", (char *)Tkbmp_bits, Tkbmp_width, Tkbmp_height);
 
         TkpDefineNativeBitmaps();
         Tcl_DeleteInterp(dummy);
@@ -1004,20 +961,19 @@ BitmapInit(TkDisplay * dispPtr)
 
     if (dispPtr != NULL) {
         dispPtr->bitmapInit = 1;
-	Tcl_InitHashTable(&dispPtr->bitmapNameTable, TCL_STRING_KEYS);
-	Tcl_InitHashTable(&dispPtr->bitmapDataTable, sizeof(DataKey)
-                /sizeof(int));
+        Tcl_InitHashTable(&dispPtr->bitmapNameTable, TCL_STRING_KEYS);
+        Tcl_InitHashTable(&dispPtr->bitmapDataTable, sizeof(DataKey) / sizeof(int));
 
-	/*
+        /*
 	 * The call below is tricky:  can't use sizeof(IdKey) because it
 	 * gets padded with extra unpredictable bytes on some 64-bit
 	 * machines.
 	 */
 
-	/*
+        /*
 	 * The comment above doesn't make sense...
 	 */
-	Tcl_InitHashTable(&dispPtr->bitmapIdTable, TCL_ONE_WORD_KEYS);
+        Tcl_InitHashTable(&dispPtr->bitmapIdTable, TCL_ONE_WORD_KEYS);
     }
 }
 
@@ -1038,34 +994,31 @@ BitmapInit(TkDisplay * dispPtr)
  *----------------------------------------------------------------------
  */
 
-int
-TkReadBitmapFile(interp, display, d, filename, width_return, height_return,
-	bitmap_return, x_hot_return, y_hot_return)
-    Tcl_Interp *interp;
-    Display* display;
-    Drawable d;
-    CONST char* filename;
-    unsigned int* width_return;
-    unsigned int* height_return;
-    Pixmap* bitmap_return;
-    int* x_hot_return;
-    int* y_hot_return;
+int TkReadBitmapFile(interp, display, d, filename, width_return, height_return, bitmap_return,
+                     x_hot_return, y_hot_return)
+Tcl_Interp *interp;
+Display *display;
+Drawable d;
+CONST char *filename;
+unsigned int *width_return;
+unsigned int *height_return;
+Pixmap *bitmap_return;
+int *x_hot_return;
+int *y_hot_return;
 {
     char *data;
 
-    data = TkGetBitmapData(interp, NULL, (char *) filename,
-	    (int *) width_return, (int *) height_return, x_hot_return,
-	    y_hot_return);
+    data = TkGetBitmapData(interp, NULL, (char *)filename, (int *)width_return,
+                           (int *)height_return, x_hot_return, y_hot_return);
     if (data == NULL) {
-	return BitmapFileInvalid;
+        return BitmapFileInvalid;
     }
 
-    *bitmap_return = XCreateBitmapFromData(display, d, data, *width_return,
-	    *height_return);
+    *bitmap_return = XCreateBitmapFromData(display, d, data, *width_return, *height_return);
 
     ckfree(data);
     return BitmapSuccess;
-  }
+}
 
 /*
  *----------------------------------------------------------------------
@@ -1086,33 +1039,29 @@ TkReadBitmapFile(interp, display, d, filename, width_return, height_return,
  *----------------------------------------------------------------------
  */
 
-Tcl_Obj *
-TkDebugBitmap(Tk_Window tkwin, char * name)
+Tcl_Obj *TkDebugBitmap(Tk_Window tkwin, char *name)
 {
     TkBitmap *bitmapPtr;
     Tcl_HashEntry *hashPtr;
     Tcl_Obj *resultPtr, *objPtr;
-    TkDisplay *dispPtr = ((TkWindow *) tkwin)->dispPtr;
+    TkDisplay *dispPtr = ((TkWindow *)tkwin)->dispPtr;
 
     resultPtr = Tcl_NewObj();
     hashPtr = Tcl_FindHashEntry(&dispPtr->bitmapNameTable, name);
     if (hashPtr != NULL) {
-	bitmapPtr = (TkBitmap *) Tcl_GetHashValue(hashPtr);
-	if (bitmapPtr == NULL) {
-	    panic("TkDebugBitmap found empty hash table entry");
-	}
-	for ( ; (bitmapPtr != NULL); bitmapPtr = bitmapPtr->nextPtr) {
-	    objPtr = Tcl_NewObj();
-	    Tcl_ListObjAppendElement(NULL, objPtr,
-		    Tcl_NewIntObj(bitmapPtr->resourceRefCount));
-	    Tcl_ListObjAppendElement(NULL, objPtr,
-		    Tcl_NewIntObj(bitmapPtr->objRefCount));
-	    Tcl_ListObjAppendElement(NULL, resultPtr, objPtr);
-	}
+        bitmapPtr = (TkBitmap *)Tcl_GetHashValue(hashPtr);
+        if (bitmapPtr == NULL) {
+            panic("TkDebugBitmap found empty hash table entry");
+        }
+        for (; (bitmapPtr != NULL); bitmapPtr = bitmapPtr->nextPtr) {
+            objPtr = Tcl_NewObj();
+            Tcl_ListObjAppendElement(NULL, objPtr, Tcl_NewIntObj(bitmapPtr->resourceRefCount));
+            Tcl_ListObjAppendElement(NULL, objPtr, Tcl_NewIntObj(bitmapPtr->objRefCount));
+            Tcl_ListObjAppendElement(NULL, resultPtr, objPtr);
+        }
     }
     return resultPtr;
 }
-
 
 /*
  *----------------------------------------------------------------------
@@ -1133,12 +1082,10 @@ TkDebugBitmap(Tk_Window tkwin, char * name)
  *
  *----------------------------------------------------------------------
  */
-Tcl_HashTable *
-TkGetBitmapPredefTable()
+Tcl_HashTable *TkGetBitmapPredefTable()
 {
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-            Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
 
     return &tsdPtr->predefBitmapTable;
 }
-

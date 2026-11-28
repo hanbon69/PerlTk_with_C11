@@ -21,31 +21,22 @@
  * Macro that determines the size of a mark segment:
  */
 
-#define MSEG_SIZE ((unsigned) (Tk_Offset(TkTextSegment, body) \
-	+ sizeof(TkTextMark)))
+#define MSEG_SIZE ((unsigned)(Tk_Offset(TkTextSegment, body) + sizeof(TkTextMark)))
 
 /*
  * Forward references for procedures defined in this file:
  */
 
-static void		InsertUndisplayProc _ANSI_ARGS_((TkText *textPtr,
-			    TkTextDispChunk *chunkPtr));
-static int		MarkDeleteProc _ANSI_ARGS_((TkTextSegment *segPtr,
-			    TkTextLine *linePtr, int treeGone));
-static TkTextSegment *	MarkCleanupProc _ANSI_ARGS_((TkTextSegment *segPtr,
-			    TkTextLine *linePtr));
-static void		MarkCheckProc _ANSI_ARGS_((TkTextSegment *segPtr,
-			    TkTextLine *linePtr));
-static int		MarkLayoutProc _ANSI_ARGS_((TkText *textPtr,
-			    TkTextIndex *indexPtr, TkTextSegment *segPtr,
-			    int offset, int maxX, int maxChars,
-			    int noCharsYet, TkWrapMode wrapMode,
-			    TkTextDispChunk *chunkPtr));
-static int		MarkFindNext _ANSI_ARGS_((Tcl_Interp *interp,
-			    TkText *textPtr, CONST char *markName));
-static int		MarkFindPrev _ANSI_ARGS_((Tcl_Interp *interp,
-			    TkText *textPtr, CONST char *markName));
-
+static void InsertUndisplayProc _ANSI_ARGS_((TkText * textPtr, TkTextDispChunk *chunkPtr));
+static int MarkDeleteProc _ANSI_ARGS_((TkTextSegment * segPtr, TkTextLine *linePtr, int treeGone));
+static TkTextSegment *MarkCleanupProc _ANSI_ARGS_((TkTextSegment * segPtr, TkTextLine *linePtr));
+static void MarkCheckProc _ANSI_ARGS_((TkTextSegment * segPtr, TkTextLine *linePtr));
+static int MarkLayoutProc _ANSI_ARGS_((TkText * textPtr, TkTextIndex *indexPtr,
+                                       TkTextSegment *segPtr, int offset, int maxX, int maxChars,
+                                       int noCharsYet, TkWrapMode wrapMode,
+                                       TkTextDispChunk *chunkPtr));
+static int MarkFindNext _ANSI_ARGS_((Tcl_Interp * interp, TkText *textPtr, CONST char *markName));
+static int MarkFindPrev _ANSI_ARGS_((Tcl_Interp * interp, TkText *textPtr, CONST char *markName));
 
 /*
  * The following structures declare the "mark" segment types.
@@ -55,25 +46,25 @@ static int		MarkFindPrev _ANSI_ARGS_((Tcl_Interp *interp,
  */
 
 Tk_SegType tkTextRightMarkType = {
-    "mark",					/* name */
-    0,						/* leftGravity */
-    (Tk_SegSplitProc *) NULL,			/* splitProc */
-    MarkDeleteProc,				/* deleteProc */
-    MarkCleanupProc,				/* cleanupProc */
-    (Tk_SegLineChangeProc *) NULL,		/* lineChangeProc */
-    MarkLayoutProc,				/* layoutProc */
-    MarkCheckProc				/* checkProc */
+    "mark",                       /* name */
+    0,                            /* leftGravity */
+    (Tk_SegSplitProc *)NULL,      /* splitProc */
+    MarkDeleteProc,               /* deleteProc */
+    MarkCleanupProc,              /* cleanupProc */
+    (Tk_SegLineChangeProc *)NULL, /* lineChangeProc */
+    MarkLayoutProc,               /* layoutProc */
+    MarkCheckProc                 /* checkProc */
 };
 
 Tk_SegType tkTextLeftMarkType = {
-    "mark",					/* name */
-    1,						/* leftGravity */
-    (Tk_SegSplitProc *) NULL,			/* splitProc */
-    MarkDeleteProc,				/* deleteProc */
-    MarkCleanupProc,				/* cleanupProc */
-    (Tk_SegLineChangeProc *) NULL,		/* lineChangeProc */
-    MarkLayoutProc,				/* layoutProc */
-    MarkCheckProc				/* checkProc */
+    "mark",                       /* name */
+    1,                            /* leftGravity */
+    (Tk_SegSplitProc *)NULL,      /* splitProc */
+    MarkDeleteProc,               /* deleteProc */
+    MarkCleanupProc,              /* cleanupProc */
+    (Tk_SegLineChangeProc *)NULL, /* lineChangeProc */
+    MarkLayoutProc,               /* layoutProc */
+    MarkCheckProc                 /* checkProc */
 };
 
 /*
@@ -94,8 +85,7 @@ Tk_SegType tkTextLeftMarkType = {
  *--------------------------------------------------------------
  */
 
-int
-TkTextMarkCmd(register TkText * textPtr, Tcl_Interp * interp, int argc, char ** argv)
+int TkTextMarkCmd(register TkText *textPtr, Tcl_Interp *interp, int argc, char **argv)
 {
     int c, i;
     size_t length;
@@ -106,105 +96,98 @@ TkTextMarkCmd(register TkText * textPtr, Tcl_Interp * interp, int argc, char ** 
     Tk_SegType *newTypePtr;
 
     if (argc < 3) {
-	Tcl_AppendResult(interp, "wrong # args: should be \"",
-		argv[0], " mark option ?arg arg ...?\"", (char *) NULL);
-	return TCL_ERROR;
+        Tcl_AppendResult(interp, "wrong # args: should be \"", argv[0],
+                         " mark option ?arg arg ...?\"", (char *)NULL);
+        return TCL_ERROR;
     }
     c = argv[2][0];
     length = strlen(argv[2]);
     if ((c == 'g') && (strncmp(argv[2], "gravity", length) == 0)) {
-	if (argc < 4 || argc > 5) {
-	    Tcl_AppendResult(interp, "wrong # args: should be \"",
-		    argv[0], " mark gravity markName ?gravity?\"",
-		    (char *) NULL);
-	    return TCL_ERROR;
-	}
-	hPtr = Tcl_FindHashEntry(&textPtr->markTable, argv[3]);
-	if (hPtr == NULL) {
-	    Tcl_AppendResult(interp, "there is no mark named \"",
-		    argv[3], "\"", (char *) NULL);
-	    return TCL_ERROR;
-	}
-	markPtr = (TkTextSegment *) Tcl_GetHashValue(hPtr);
-	if (argc == 4) {
-	    if (markPtr->typePtr == &tkTextRightMarkType) {
-		Tcl_SetResult(interp, "right", TCL_STATIC);
-	    } else {
-		Tcl_SetResult(interp, "left", TCL_STATIC);
-	    }
-	    return TCL_OK;
-	}
-	length = strlen(argv[4]);
-	c = argv[4][0];
-	if ((c == 'l') && (strncmp(argv[4], "left", length) == 0)) {
-	    newTypePtr = &tkTextLeftMarkType;
-	} else if ((c == 'r') && (strncmp(argv[4], "right", length) == 0)) {
-	    newTypePtr = &tkTextRightMarkType;
-	} else {
-	    Tcl_AppendResult(interp, "bad mark gravity \"",
-		    argv[4], "\": must be left or right", (char *) NULL);
-	    return TCL_ERROR;
-	}
-	TkTextMarkSegToIndex(textPtr, markPtr, &index);
-	TkBTreeUnlinkSegment(textPtr->tree, markPtr,
-		markPtr->body.mark.linePtr);
-	markPtr->typePtr = newTypePtr;
-	TkBTreeLinkSegment(markPtr, &index);
+        if (argc < 4 || argc > 5) {
+            Tcl_AppendResult(interp, "wrong # args: should be \"", argv[0],
+                             " mark gravity markName ?gravity?\"", (char *)NULL);
+            return TCL_ERROR;
+        }
+        hPtr = Tcl_FindHashEntry(&textPtr->markTable, argv[3]);
+        if (hPtr == NULL) {
+            Tcl_AppendResult(interp, "there is no mark named \"", argv[3], "\"", (char *)NULL);
+            return TCL_ERROR;
+        }
+        markPtr = (TkTextSegment *)Tcl_GetHashValue(hPtr);
+        if (argc == 4) {
+            if (markPtr->typePtr == &tkTextRightMarkType) {
+                Tcl_SetResult(interp, "right", TCL_STATIC);
+            } else {
+                Tcl_SetResult(interp, "left", TCL_STATIC);
+            }
+            return TCL_OK;
+        }
+        length = strlen(argv[4]);
+        c = argv[4][0];
+        if ((c == 'l') && (strncmp(argv[4], "left", length) == 0)) {
+            newTypePtr = &tkTextLeftMarkType;
+        } else if ((c == 'r') && (strncmp(argv[4], "right", length) == 0)) {
+            newTypePtr = &tkTextRightMarkType;
+        } else {
+            Tcl_AppendResult(interp, "bad mark gravity \"", argv[4], "\": must be left or right",
+                             (char *)NULL);
+            return TCL_ERROR;
+        }
+        TkTextMarkSegToIndex(textPtr, markPtr, &index);
+        TkBTreeUnlinkSegment(textPtr->tree, markPtr, markPtr->body.mark.linePtr);
+        markPtr->typePtr = newTypePtr;
+        TkBTreeLinkSegment(markPtr, &index);
     } else if ((c == 'n') && (strncmp(argv[2], "names", length) == 0)) {
-	if (argc != 3) {
-	    Tcl_AppendResult(interp, "wrong # args: should be \"",
-		    argv[0], " mark names\"", (char *) NULL);
-	    return TCL_ERROR;
-	}
-	for (hPtr = Tcl_FirstHashEntry(&textPtr->markTable, &search);
-		hPtr != NULL; hPtr = Tcl_NextHashEntry(&search)) {
-	    Tcl_AppendElement(interp,
-		    Tcl_GetHashKey(&textPtr->markTable, hPtr));
-	}
+        if (argc != 3) {
+            Tcl_AppendResult(interp, "wrong # args: should be \"", argv[0], " mark names\"",
+                             (char *)NULL);
+            return TCL_ERROR;
+        }
+        for (hPtr = Tcl_FirstHashEntry(&textPtr->markTable, &search); hPtr != NULL;
+             hPtr = Tcl_NextHashEntry(&search)) {
+            Tcl_AppendElement(interp, Tcl_GetHashKey(&textPtr->markTable, hPtr));
+        }
     } else if ((c == 'n') && (strncmp(argv[2], "next", length) == 0)) {
-	if (argc != 4) {
-	    Tcl_AppendResult(interp, "wrong # args: should be \"",
-		    argv[0], " mark next index\"", (char *) NULL);
-	    return TCL_ERROR;
-	}
-	return MarkFindNext(interp, textPtr, argv[3]);
+        if (argc != 4) {
+            Tcl_AppendResult(interp, "wrong # args: should be \"", argv[0], " mark next index\"",
+                             (char *)NULL);
+            return TCL_ERROR;
+        }
+        return MarkFindNext(interp, textPtr, argv[3]);
     } else if ((c == 'p') && (strncmp(argv[2], "previous", length) == 0)) {
-	if (argc != 4) {
-	    Tcl_AppendResult(interp, "wrong # args: should be \"",
-		    argv[0], " mark previous index\"", (char *) NULL);
-	    return TCL_ERROR;
-	}
-	return MarkFindPrev(interp, textPtr, argv[3]);
+        if (argc != 4) {
+            Tcl_AppendResult(interp, "wrong # args: should be \"", argv[0],
+                             " mark previous index\"", (char *)NULL);
+            return TCL_ERROR;
+        }
+        return MarkFindPrev(interp, textPtr, argv[3]);
     } else if ((c == 's') && (strncmp(argv[2], "set", length) == 0)) {
-	if (argc != 5) {
-	    Tcl_AppendResult(interp, "wrong # args: should be \"",
-		    argv[0], " mark set markName index\"", (char *) NULL);
-	    return TCL_ERROR;
-	}
-	if (TkTextGetIndex(interp, textPtr, argv[4], &index) != TCL_OK) {
-	    return TCL_ERROR;
-	}
-	TkTextSetMark(textPtr, argv[3], &index);
+        if (argc != 5) {
+            Tcl_AppendResult(interp, "wrong # args: should be \"", argv[0],
+                             " mark set markName index\"", (char *)NULL);
+            return TCL_ERROR;
+        }
+        if (TkTextGetIndex(interp, textPtr, argv[4], &index) != TCL_OK) {
+            return TCL_ERROR;
+        }
+        TkTextSetMark(textPtr, argv[3], &index);
     } else if ((c == 'u') && (strncmp(argv[2], "unset", length) == 0)) {
-	for (i = 3; i < argc; i++) {
-	    hPtr = Tcl_FindHashEntry(&textPtr->markTable, argv[i]);
-	    if (hPtr != NULL) {
-		markPtr = (TkTextSegment *) Tcl_GetHashValue(hPtr);
-		if ((markPtr == textPtr->insertMarkPtr)
-			|| (markPtr == textPtr->currentMarkPtr)) {
-		    continue;
-		}
-		TkBTreeUnlinkSegment(textPtr->tree, markPtr,
-			markPtr->body.mark.linePtr);
-		Tcl_DeleteHashEntry(hPtr);
-		ckfree((char *) markPtr);
-	    }
-	}
+        for (i = 3; i < argc; i++) {
+            hPtr = Tcl_FindHashEntry(&textPtr->markTable, argv[i]);
+            if (hPtr != NULL) {
+                markPtr = (TkTextSegment *)Tcl_GetHashValue(hPtr);
+                if ((markPtr == textPtr->insertMarkPtr) || (markPtr == textPtr->currentMarkPtr)) {
+                    continue;
+                }
+                TkBTreeUnlinkSegment(textPtr->tree, markPtr, markPtr->body.mark.linePtr);
+                Tcl_DeleteHashEntry(hPtr);
+                ckfree((char *)markPtr);
+            }
+        }
     } else {
-	Tcl_AppendResult(interp, "bad mark option \"", argv[2],
-		"\": must be gravity, names, next, previous, set, or unset",
-		(char *) NULL);
-	return TCL_ERROR;
+        Tcl_AppendResult(interp, "bad mark option \"", argv[2],
+                         "\": must be gravity, names, next, previous, set, or unset", (char *)NULL);
+        return TCL_ERROR;
     }
     return TCL_OK;
 }
@@ -226,8 +209,7 @@ TkTextMarkCmd(register TkText * textPtr, Tcl_Interp * interp, int argc, char ** 
  *----------------------------------------------------------------------
  */
 
-TkTextSegment *
-TkTextSetMark(TkText * textPtr, CONST char * name, TkTextIndex * indexPtr)
+TkTextSegment *TkTextSetMark(TkText *textPtr, CONST char *name, TkTextIndex *indexPtr)
 {
     Tcl_HashEntry *hPtr;
     TkTextSegment *markPtr;
@@ -235,36 +217,34 @@ TkTextSetMark(TkText * textPtr, CONST char * name, TkTextIndex * indexPtr)
     int new;
 
     hPtr = Tcl_CreateHashEntry(&textPtr->markTable, name, &new);
-    markPtr = (TkTextSegment *) Tcl_GetHashValue(hPtr);
+    markPtr = (TkTextSegment *)Tcl_GetHashValue(hPtr);
     if (!new) {
-	/*
+        /*
 	 * If this is the insertion point that's being moved, be sure
 	 * to force a display update at the old position.  Also, don't
 	 * let the insertion cursor be after the final newline of the
 	 * file.
 	 */
 
-	if (markPtr == textPtr->insertMarkPtr) {
-	    TkTextIndex index, index2;
-	    TkTextMarkSegToIndex(textPtr, textPtr->insertMarkPtr, &index);
-	    TkTextIndexForwChars(&index, 1, &index2);
-	    TkTextChanged(textPtr, &index, &index2);
-	    if (TkBTreeLineIndex(indexPtr->linePtr)
-		    == TkBTreeNumLines(textPtr->tree))  {
-		TkTextIndexBackChars(indexPtr, 1, &insertIndex);
-		indexPtr = &insertIndex;
-	    }
-	}
-	TkBTreeUnlinkSegment(textPtr->tree, markPtr,
-		markPtr->body.mark.linePtr);
+        if (markPtr == textPtr->insertMarkPtr) {
+            TkTextIndex index, index2;
+            TkTextMarkSegToIndex(textPtr, textPtr->insertMarkPtr, &index);
+            TkTextIndexForwChars(&index, 1, &index2);
+            TkTextChanged(textPtr, &index, &index2);
+            if (TkBTreeLineIndex(indexPtr->linePtr) == TkBTreeNumLines(textPtr->tree)) {
+                TkTextIndexBackChars(indexPtr, 1, &insertIndex);
+                indexPtr = &insertIndex;
+            }
+        }
+        TkBTreeUnlinkSegment(textPtr->tree, markPtr, markPtr->body.mark.linePtr);
     } else {
-	markPtr = (TkTextSegment *) ckalloc(MSEG_SIZE);
-	markPtr->typePtr = &tkTextRightMarkType;
-	markPtr->size = 0;
-	markPtr->body.mark.textPtr = textPtr;
-	markPtr->body.mark.linePtr = indexPtr->linePtr;
-	markPtr->body.mark.hPtr = hPtr;
-	Tcl_SetHashValue(hPtr, markPtr);
+        markPtr = (TkTextSegment *)ckalloc(MSEG_SIZE);
+        markPtr->typePtr = &tkTextRightMarkType;
+        markPtr->size = 0;
+        markPtr->body.mark.textPtr = textPtr;
+        markPtr->body.mark.linePtr = indexPtr->linePtr;
+        markPtr->body.mark.hPtr = hPtr;
+        Tcl_SetHashValue(hPtr, markPtr);
     }
     TkBTreeLinkSegment(markPtr, indexPtr);
 
@@ -274,10 +254,10 @@ TkTextSetMark(TkText * textPtr, CONST char * name, TkTextIndex * indexPtr)
      */
 
     if (markPtr == textPtr->insertMarkPtr) {
-	TkTextIndex index2;
+        TkTextIndex index2;
 
-	TkTextIndexForwChars(indexPtr, 1, &index2);
-	TkTextChanged(textPtr, indexPtr, &index2);
+        TkTextIndexForwChars(indexPtr, 1, &index2);
+        TkTextChanged(textPtr, indexPtr, &index2);
     }
     return markPtr;
 }
@@ -300,17 +280,15 @@ TkTextSetMark(TkText * textPtr, CONST char * name, TkTextIndex * indexPtr)
  *--------------------------------------------------------------
  */
 
-void
-TkTextMarkSegToIndex(TkText * textPtr, TkTextSegment * markPtr, TkTextIndex * indexPtr)
+void TkTextMarkSegToIndex(TkText *textPtr, TkTextSegment *markPtr, TkTextIndex *indexPtr)
 {
     TkTextSegment *segPtr;
 
     indexPtr->tree = textPtr->tree;
     indexPtr->linePtr = markPtr->body.mark.linePtr;
     indexPtr->byteIndex = 0;
-    for (segPtr = indexPtr->linePtr->segPtr; segPtr != markPtr;
-	    segPtr = segPtr->nextPtr) {
-	indexPtr->byteIndex += segPtr->size;
+    for (segPtr = indexPtr->linePtr->segPtr; segPtr != markPtr; segPtr = segPtr->nextPtr) {
+        indexPtr->byteIndex += segPtr->size;
     }
 }
 
@@ -335,17 +313,15 @@ TkTextMarkSegToIndex(TkText * textPtr, TkTextSegment * markPtr, TkTextIndex * in
  *--------------------------------------------------------------
  */
 
-int
-TkTextMarkNameToIndex(TkText * textPtr, CONST char * name, TkTextIndex * indexPtr)
+int TkTextMarkNameToIndex(TkText *textPtr, CONST char *name, TkTextIndex *indexPtr)
 {
     Tcl_HashEntry *hPtr;
 
     hPtr = Tcl_FindHashEntry(&textPtr->markTable, name);
     if (hPtr == NULL) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
-    TkTextMarkSegToIndex(textPtr, (TkTextSegment *) Tcl_GetHashValue(hPtr),
-	    indexPtr);
+    TkTextMarkSegToIndex(textPtr, (TkTextSegment *)Tcl_GetHashValue(hPtr), indexPtr);
     return TCL_OK;
 }
 
@@ -367,9 +343,8 @@ TkTextMarkNameToIndex(TkText * textPtr, CONST char * name, TkTextIndex * indexPt
  *--------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-static int
-MarkDeleteProc(TkTextSegment * segPtr, TkTextLine * linePtr, int treeGone)
+/* ARGSUSED */
+static int MarkDeleteProc(TkTextSegment *segPtr, TkTextLine *linePtr, int treeGone)
 {
     return 1;
 }
@@ -391,8 +366,7 @@ MarkDeleteProc(TkTextSegment * segPtr, TkTextLine * linePtr, int treeGone)
  *--------------------------------------------------------------
  */
 
-static TkTextSegment *
-MarkCleanupProc(TkTextSegment * markPtr, TkTextLine * linePtr)
+static TkTextSegment *MarkCleanupProc(TkTextSegment *markPtr, TkTextLine *linePtr)
 {
     markPtr->body.mark.linePtr = linePtr;
     return markPtr;
@@ -417,35 +391,34 @@ MarkCleanupProc(TkTextSegment * markPtr, TkTextLine * linePtr)
  *--------------------------------------------------------------
  */
 
-	/*ARGSUSED*/
-static int
-MarkLayoutProc(textPtr, indexPtr, segPtr, offset, maxX, maxChars,
-	noCharsYet, wrapMode, chunkPtr)
-    TkText *textPtr;		/* Text widget being layed out. */
-    TkTextIndex *indexPtr;	/* Identifies first character in chunk. */
-    TkTextSegment *segPtr;	/* Segment corresponding to indexPtr. */
-    int offset;			/* Offset within segPtr corresponding to
+/*ARGSUSED*/
+static int MarkLayoutProc(textPtr, indexPtr, segPtr, offset, maxX, maxChars, noCharsYet, wrapMode,
+                          chunkPtr)
+TkText *textPtr;       /* Text widget being layed out. */
+TkTextIndex *indexPtr; /* Identifies first character in chunk. */
+TkTextSegment *segPtr; /* Segment corresponding to indexPtr. */
+int offset;            /* Offset within segPtr corresponding to
 				 * indexPtr (always 0). */
-    int maxX;			/* Chunk must not occupy pixels at this
+int maxX;              /* Chunk must not occupy pixels at this
 				 * position or higher. */
-    int maxChars;		/* Chunk must not include more than this
+int maxChars;          /* Chunk must not include more than this
 				 * many characters. */
-    int noCharsYet;		/* Non-zero means no characters have been
+int noCharsYet;        /* Non-zero means no characters have been
 				 * assigned to this line yet. */
-    TkWrapMode wrapMode;	/* Not used. */
-    register TkTextDispChunk *chunkPtr;
-				/* Structure to fill in with information
+TkWrapMode wrapMode;   /* Not used. */
+register TkTextDispChunk *chunkPtr;
+/* Structure to fill in with information
 				 * about this chunk.  The x field has already
 				 * been set by the caller. */
 {
     if (segPtr != textPtr->insertMarkPtr) {
-	return -1;
+        return -1;
     }
 
     chunkPtr->displayProc = TkTextInsertDisplayProc;
     chunkPtr->undisplayProc = InsertUndisplayProc;
-    chunkPtr->measureProc = (Tk_ChunkMeasureProc *) NULL;
-    chunkPtr->bboxProc = (Tk_ChunkBboxProc *) NULL;
+    chunkPtr->measureProc = (Tk_ChunkMeasureProc *)NULL;
+    chunkPtr->bboxProc = (Tk_ChunkBboxProc *)NULL;
     chunkPtr->numBytes = 0;
     chunkPtr->minAscent = 0;
     chunkPtr->minDescent = 0;
@@ -459,7 +432,7 @@ MarkLayoutProc(textPtr, indexPtr, segPtr, offset, maxX, maxChars,
      */
 
     chunkPtr->breakIndex = -1;
-    chunkPtr->clientData = (ClientData) textPtr;
+    chunkPtr->clientData = (ClientData)textPtr;
     return 1;
 }
 
@@ -480,21 +453,21 @@ MarkLayoutProc(textPtr, indexPtr, segPtr, offset, maxX, maxChars,
  *--------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-void
-TkTextInsertDisplayProc(TkTextDispChunk * chunkPtr, int x, int y, int height, int baseline, Display * display, Drawable dst, int screenY)
+/* ARGSUSED */
+void TkTextInsertDisplayProc(TkTextDispChunk *chunkPtr, int x, int y, int height, int baseline,
+                             Display *display, Drawable dst, int screenY)
 {
-    TkText *textPtr = (TkText *) chunkPtr->clientData;
-    int halfWidth = textPtr->insertWidth/2;
+    TkText *textPtr = (TkText *)chunkPtr->clientData;
+    int halfWidth = textPtr->insertWidth / 2;
 
     if ((x + halfWidth) < 0) {
-	/*
+        /*
 	 * The insertion cursor is off-screen.
 	 * Indicate caret at 0,0 and return.
 	 */
 
-	Tk_SetCaretPos(textPtr->tkwin, 0, 0, height);
-	return;
+        Tk_SetCaretPos(textPtr->tkwin, 0, 0, height);
+        return;
     }
 
     Tk_SetCaretPos(textPtr->tkwin, x - halfWidth, screenY, height);
@@ -508,13 +481,12 @@ TkTextInsertDisplayProc(TkTextDispChunk * chunkPtr, int x, int y, int height, in
      */
 
     if (textPtr->flags & INSERT_ON) {
-	Tk_Fill3DRectangle(textPtr->tkwin, dst, textPtr->insertBorder,
-		x - halfWidth, y, textPtr->insertWidth, height,
-		textPtr->insertBorderWidth, TK_RELIEF_RAISED);
+        Tk_Fill3DRectangle(textPtr->tkwin, dst, textPtr->insertBorder, x - halfWidth, y,
+                           textPtr->insertWidth, height, textPtr->insertBorderWidth,
+                           TK_RELIEF_RAISED);
     } else if (textPtr->selBorder == textPtr->insertBorder) {
-	Tk_Fill3DRectangle(textPtr->tkwin, dst, textPtr->border,
-		x - halfWidth, y, textPtr->insertWidth, height,
-		0, TK_RELIEF_FLAT);
+        Tk_Fill3DRectangle(textPtr->tkwin, dst, textPtr->border, x - halfWidth, y,
+                           textPtr->insertWidth, height, 0, TK_RELIEF_FLAT);
     }
 }
 
@@ -536,9 +508,8 @@ TkTextInsertDisplayProc(TkTextDispChunk * chunkPtr, int x, int y, int height, in
  *--------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-static void
-InsertUndisplayProc(TkText * textPtr, TkTextDispChunk * chunkPtr)
+/* ARGSUSED */
+static void InsertUndisplayProc(TkText *textPtr, TkTextDispChunk *chunkPtr)
 {
     return;
 }
@@ -561,14 +532,13 @@ InsertUndisplayProc(TkText * textPtr, TkTextDispChunk * chunkPtr)
  *--------------------------------------------------------------
  */
 
-static void
-MarkCheckProc(TkTextSegment * markPtr, TkTextLine * linePtr)
+static void MarkCheckProc(TkTextSegment *markPtr, TkTextLine *linePtr)
 {
     Tcl_HashSearch search;
     Tcl_HashEntry *hPtr;
 
     if (markPtr->body.mark.linePtr != linePtr) {
-	panic("MarkCheckProc: markPtr->body.mark.linePtr bogus");
+        panic("MarkCheckProc: markPtr->body.mark.linePtr bogus");
     }
 
     /*
@@ -576,12 +546,11 @@ MarkCheckProc(TkTextSegment * markPtr, TkTextLine * linePtr)
      * hash table.
      */
 
-    for (hPtr = Tcl_FirstHashEntry(&markPtr->body.mark.textPtr->markTable,
-	    &search); hPtr != markPtr->body.mark.hPtr;
-	    hPtr = Tcl_NextHashEntry(&search)) {
-	if (hPtr == NULL) {
-	    panic("MarkCheckProc couldn't find hash table entry for mark");
-	}
+    for (hPtr = Tcl_FirstHashEntry(&markPtr->body.mark.textPtr->markTable, &search);
+         hPtr != markPtr->body.mark.hPtr; hPtr = Tcl_NextHashEntry(&search)) {
+        if (hPtr == NULL) {
+            panic("MarkCheckProc couldn't find hash table entry for mark");
+        }
     }
 }
 
@@ -601,58 +570,53 @@ MarkCheckProc(TkTextSegment * markPtr, TkTextLine * linePtr)
  *--------------------------------------------------------------
  */
 
-static int
-MarkFindNext(Tcl_Interp * interp, TkText * textPtr, CONST char * string)
+static int MarkFindNext(Tcl_Interp *interp, TkText *textPtr, CONST char *string)
 {
     TkTextIndex index;
     Tcl_HashEntry *hPtr;
     register TkTextSegment *segPtr;
     int offset;
 
-
     hPtr = Tcl_FindHashEntry(&textPtr->markTable, string);
     if (hPtr != NULL) {
-	/*
+        /*
 	 * If given a mark name, return the next mark in the list of
 	 * segments, even if it happens to be at the same character position.
 	 */
-	segPtr = (TkTextSegment *) Tcl_GetHashValue(hPtr);
-	TkTextMarkSegToIndex(textPtr, segPtr, &index);
-	segPtr = segPtr->nextPtr;
+        segPtr = (TkTextSegment *)Tcl_GetHashValue(hPtr);
+        TkTextMarkSegToIndex(textPtr, segPtr, &index);
+        segPtr = segPtr->nextPtr;
     } else {
-	/*
+        /*
 	 * For non-mark name indices we want to return any marks that
 	 * are right at the index.
 	 */
-	if (TkTextGetIndex(interp, textPtr, string, &index) != TCL_OK) {
-	    return TCL_ERROR;
-	}
-	for (offset = 0, segPtr = index.linePtr->segPtr;
-		segPtr != NULL && offset < index.byteIndex;
-		offset += segPtr->size,	segPtr = segPtr->nextPtr) {
-	    /* Empty loop body */ ;
-	}
+        if (TkTextGetIndex(interp, textPtr, string, &index) != TCL_OK) {
+            return TCL_ERROR;
+        }
+        for (offset = 0, segPtr = index.linePtr->segPtr; segPtr != NULL && offset < index.byteIndex;
+             offset += segPtr->size, segPtr = segPtr->nextPtr) {
+            /* Empty loop body */;
+        }
     }
     while (1) {
-	/*
+        /*
 	 * segPtr points at the first possible candidate,
 	 * or NULL if we ran off the end of the line.
 	 */
-	for ( ; segPtr != NULL ; segPtr = segPtr->nextPtr) {
-	    if (segPtr->typePtr == &tkTextRightMarkType ||
-		    segPtr->typePtr == &tkTextLeftMarkType) {
-		Tcl_SetResult(interp,
-		    Tcl_GetHashKey(&textPtr->markTable, segPtr->body.mark.hPtr),
-		    TCL_STATIC);
-		return TCL_OK;
-	    }
-	}
-	index.linePtr = TkBTreeNextLine(index.linePtr);
-	if (index.linePtr == (TkTextLine *) NULL) {
-	    return TCL_OK;
-	}
-	index.byteIndex = 0;
-	segPtr = index.linePtr->segPtr;
+        for (; segPtr != NULL; segPtr = segPtr->nextPtr) {
+            if (segPtr->typePtr == &tkTextRightMarkType || segPtr->typePtr == &tkTextLeftMarkType) {
+                Tcl_SetResult(interp, Tcl_GetHashKey(&textPtr->markTable, segPtr->body.mark.hPtr),
+                              TCL_STATIC);
+                return TCL_OK;
+            }
+        }
+        index.linePtr = TkBTreeNextLine(index.linePtr);
+        if (index.linePtr == (TkTextLine *)NULL) {
+            return TCL_OK;
+        }
+        index.byteIndex = 0;
+        segPtr = index.linePtr->segPtr;
     }
 }
 
@@ -672,61 +636,55 @@ MarkFindNext(Tcl_Interp * interp, TkText * textPtr, CONST char * string)
  *--------------------------------------------------------------
  */
 
-static int
-MarkFindPrev(Tcl_Interp * interp, TkText * textPtr, CONST char * string)
+static int MarkFindPrev(Tcl_Interp *interp, TkText *textPtr, CONST char *string)
 {
     TkTextIndex index;
     Tcl_HashEntry *hPtr;
     register TkTextSegment *segPtr, *seg2Ptr, *prevPtr;
     int offset;
 
-
     hPtr = Tcl_FindHashEntry(&textPtr->markTable, string);
     if (hPtr != NULL) {
-	/*
+        /*
 	 * If given a mark name, return the previous mark in the list of
 	 * segments, even if it happens to be at the same character position.
 	 */
-	segPtr = (TkTextSegment *) Tcl_GetHashValue(hPtr);
-	TkTextMarkSegToIndex(textPtr, segPtr, &index);
+        segPtr = (TkTextSegment *)Tcl_GetHashValue(hPtr);
+        TkTextMarkSegToIndex(textPtr, segPtr, &index);
     } else {
-	/*
+        /*
 	 * For non-mark name indices we do not return any marks that
 	 * are right at the index.
 	 */
-	if (TkTextGetIndex(interp, textPtr, string, &index) != TCL_OK) {
-	    return TCL_ERROR;
-	}
-	for (offset = 0, segPtr = index.linePtr->segPtr;
-		segPtr != NULL && offset < index.byteIndex;
-		offset += segPtr->size, segPtr = segPtr->nextPtr) {
-	    /* Empty loop body */ ;
-	}
+        if (TkTextGetIndex(interp, textPtr, string, &index) != TCL_OK) {
+            return TCL_ERROR;
+        }
+        for (offset = 0, segPtr = index.linePtr->segPtr; segPtr != NULL && offset < index.byteIndex;
+             offset += segPtr->size, segPtr = segPtr->nextPtr) {
+            /* Empty loop body */;
+        }
     }
     while (1) {
-	/*
+        /*
 	 * segPtr points just past the first possible candidate,
 	 * or at the beginning of the line.
 	 */
-	for (prevPtr = NULL, seg2Ptr = index.linePtr->segPtr;
-		seg2Ptr != NULL && seg2Ptr != segPtr;
-		seg2Ptr = seg2Ptr->nextPtr) {
-	    if (seg2Ptr->typePtr == &tkTextRightMarkType ||
-		    seg2Ptr->typePtr == &tkTextLeftMarkType) {
-		prevPtr = seg2Ptr;
-	    }
-	}
-	if (prevPtr != NULL) {
-	    Tcl_SetResult(interp,
-		Tcl_GetHashKey(&textPtr->markTable, prevPtr->body.mark.hPtr),
-		TCL_STATIC);
-	    return TCL_OK;
-	}
-	index.linePtr = TkBTreePreviousLine(index.linePtr);
-	if (index.linePtr == (TkTextLine *) NULL) {
-	    return TCL_OK;
-	}
-	segPtr = NULL;
+        for (prevPtr = NULL, seg2Ptr = index.linePtr->segPtr; seg2Ptr != NULL && seg2Ptr != segPtr;
+             seg2Ptr = seg2Ptr->nextPtr) {
+            if (seg2Ptr->typePtr == &tkTextRightMarkType ||
+                seg2Ptr->typePtr == &tkTextLeftMarkType) {
+                prevPtr = seg2Ptr;
+            }
+        }
+        if (prevPtr != NULL) {
+            Tcl_SetResult(interp, Tcl_GetHashKey(&textPtr->markTable, prevPtr->body.mark.hPtr),
+                          TCL_STATIC);
+            return TCL_OK;
+        }
+        index.linePtr = TkBTreePreviousLine(index.linePtr);
+        if (index.linePtr == (TkTextLine *)NULL) {
+            return TCL_OK;
+        }
+        segPtr = NULL;
     }
 }
-

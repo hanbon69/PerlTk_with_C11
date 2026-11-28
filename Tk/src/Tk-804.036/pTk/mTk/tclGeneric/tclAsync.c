@@ -27,33 +27,32 @@ struct ThreadSpecificData;
  */
 
 typedef struct AsyncHandler {
-    int ready;				/* Non-zero means this handler should
+    int ready;                    /* Non-zero means this handler should
 					 * be invoked in the next call to
 					 * Tcl_AsyncInvoke. */
-    struct AsyncHandler *nextPtr;	/* Next in list of all handlers for
+    struct AsyncHandler *nextPtr; /* Next in list of all handlers for
 					 * the process. */
-    Tcl_AsyncProc *proc;		/* Procedure to call when handler
+    Tcl_AsyncProc *proc;          /* Procedure to call when handler
 					 * is invoked. */
-    ClientData clientData;		/* Value to pass to handler when it
+    ClientData clientData;        /* Value to pass to handler when it
 					 * is invoked. */
     struct ThreadSpecificData *originTsd;
-					/* Used in Tcl_AsyncMark to modify thread-
+    /* Used in Tcl_AsyncMark to modify thread-
 					 * specific data from outside the thread
 					 * it is associated to. */
-    Tcl_ThreadId originThrdId;		/* Origin thread where this token was
+    Tcl_ThreadId originThrdId; /* Origin thread where this token was
 					 * created and where it will be
 					 * yielded. */
 } AsyncHandler;
-
 
 typedef struct ThreadSpecificData {
     /*
      * The variables below maintain a list of all existing handlers
      * specific to the calling thread.
      */
-    AsyncHandler *firstHandler;	    /* First handler defined for process,
+    AsyncHandler *firstHandler; /* First handler defined for process,
 				     * or NULL if none. */
-    AsyncHandler *lastHandler;	    /* Last handler or NULL. */
+    AsyncHandler *lastHandler;  /* Last handler or NULL. */
 
     /*
      * The variable below is set to 1 whenever a handler becomes ready and
@@ -72,11 +71,10 @@ typedef struct ThreadSpecificData {
 
     int asyncActive;
 
-    Tcl_Mutex asyncMutex;   /* Thread-specific AsyncHandler linked-list lock */
+    Tcl_Mutex asyncMutex; /* Thread-specific AsyncHandler linked-list lock */
 
 } ThreadSpecificData;
 static Tcl_ThreadDataKey dataKey;
-
 
 /*
  *----------------------------------------------------------------------
@@ -95,13 +93,12 @@ static Tcl_ThreadDataKey dataKey;
  *----------------------------------------------------------------------
  */
 
-void
-TclFinalizeAsync()
+void TclFinalizeAsync()
 {
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
 
     if (tsdPtr->asyncMutex != NULL) {
-	Tcl_MutexFinalize(&tsdPtr->asyncMutex);
+        Tcl_MutexFinalize(&tsdPtr->asyncMutex);
     }
 }
 
@@ -124,13 +121,12 @@ TclFinalizeAsync()
  *----------------------------------------------------------------------
  */
 
-Tcl_AsyncHandler
-Tcl_AsyncCreate(Tcl_AsyncProc * proc, ClientData clientData)
+Tcl_AsyncHandler Tcl_AsyncCreate(Tcl_AsyncProc *proc, ClientData clientData)
 {
     AsyncHandler *asyncPtr;
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
 
-    asyncPtr = (AsyncHandler *) ckalloc(sizeof(AsyncHandler));
+    asyncPtr = (AsyncHandler *)ckalloc(sizeof(AsyncHandler));
     asyncPtr->ready = 0;
     asyncPtr->nextPtr = NULL;
     asyncPtr->proc = proc;
@@ -140,13 +136,13 @@ Tcl_AsyncCreate(Tcl_AsyncProc * proc, ClientData clientData)
 
     Tcl_MutexLock(&tsdPtr->asyncMutex);
     if (tsdPtr->firstHandler == NULL) {
-	tsdPtr->firstHandler = asyncPtr;
+        tsdPtr->firstHandler = asyncPtr;
     } else {
-	tsdPtr->lastHandler->nextPtr = asyncPtr;
+        tsdPtr->lastHandler->nextPtr = asyncPtr;
     }
     tsdPtr->lastHandler = asyncPtr;
     Tcl_MutexUnlock(&tsdPtr->asyncMutex);
-    return (Tcl_AsyncHandler) asyncPtr;
+    return (Tcl_AsyncHandler)asyncPtr;
 }
 
 /*
@@ -168,16 +164,15 @@ Tcl_AsyncCreate(Tcl_AsyncProc * proc, ClientData clientData)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_AsyncMark(Tcl_AsyncHandler async)
+void Tcl_AsyncMark(Tcl_AsyncHandler async)
 {
-    AsyncHandler *token = (AsyncHandler *) async;
+    AsyncHandler *token = (AsyncHandler *)async;
 
     Tcl_MutexLock(&token->originTsd->asyncMutex);
     token->ready = 1;
     if (!token->originTsd->asyncActive) {
-	token->originTsd->asyncReady = 1;
-	Tcl_ThreadAlert(token->originThrdId);
+        token->originTsd->asyncReady = 1;
+        Tcl_ThreadAlert(token->originThrdId);
     }
     Tcl_MutexUnlock(&token->originTsd->asyncMutex);
 }
@@ -201,8 +196,7 @@ Tcl_AsyncMark(Tcl_AsyncHandler async)
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_AsyncInvoke(Tcl_Interp * interp, int code)
+int Tcl_AsyncInvoke(Tcl_Interp *interp, int code)
 {
     AsyncHandler *asyncPtr;
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
@@ -210,13 +204,13 @@ Tcl_AsyncInvoke(Tcl_Interp * interp, int code)
     Tcl_MutexLock(&tsdPtr->asyncMutex);
 
     if (tsdPtr->asyncReady == 0) {
-	Tcl_MutexUnlock(&tsdPtr->asyncMutex);
-	return code;
+        Tcl_MutexUnlock(&tsdPtr->asyncMutex);
+        return code;
     }
     tsdPtr->asyncReady = 0;
     tsdPtr->asyncActive = 1;
     if (interp == NULL) {
-	code = 0;
+        code = 0;
     }
 
     /*
@@ -231,19 +225,18 @@ Tcl_AsyncInvoke(Tcl_Interp * interp, int code)
      */
 
     while (1) {
-	for (asyncPtr = tsdPtr->firstHandler; asyncPtr != NULL;
-		asyncPtr = asyncPtr->nextPtr) {
-	    if (asyncPtr->ready) {
-		break;
-	    }
-	}
-	if (asyncPtr == NULL) {
-	    break;
-	}
-	asyncPtr->ready = 0;
-	Tcl_MutexUnlock(&tsdPtr->asyncMutex);
-	code = (*asyncPtr->proc)(asyncPtr->clientData, interp, code);
-	Tcl_MutexLock(&tsdPtr->asyncMutex);
+        for (asyncPtr = tsdPtr->firstHandler; asyncPtr != NULL; asyncPtr = asyncPtr->nextPtr) {
+            if (asyncPtr->ready) {
+                break;
+            }
+        }
+        if (asyncPtr == NULL) {
+            break;
+        }
+        asyncPtr->ready = 0;
+        Tcl_MutexUnlock(&tsdPtr->asyncMutex);
+        code = (*asyncPtr->proc)(asyncPtr->clientData, interp, code);
+        Tcl_MutexLock(&tsdPtr->asyncMutex);
     }
     tsdPtr->asyncActive = 0;
     Tcl_MutexUnlock(&tsdPtr->asyncMutex);
@@ -267,31 +260,30 @@ Tcl_AsyncInvoke(Tcl_Interp * interp, int code)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_AsyncDelete(Tcl_AsyncHandler async)
+void Tcl_AsyncDelete(Tcl_AsyncHandler async)
 {
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
-    AsyncHandler *asyncPtr = (AsyncHandler *) async;
+    AsyncHandler *asyncPtr = (AsyncHandler *)async;
     AsyncHandler *prevPtr;
 
     Tcl_MutexLock(&tsdPtr->asyncMutex);
     if (tsdPtr->firstHandler == asyncPtr) {
-	tsdPtr->firstHandler = asyncPtr->nextPtr;
-	if (tsdPtr->firstHandler == NULL) {
-	    tsdPtr->lastHandler = NULL;
-	}
+        tsdPtr->firstHandler = asyncPtr->nextPtr;
+        if (tsdPtr->firstHandler == NULL) {
+            tsdPtr->lastHandler = NULL;
+        }
     } else {
-	prevPtr = tsdPtr->firstHandler;
-	while (prevPtr->nextPtr != asyncPtr) {
-	    prevPtr = prevPtr->nextPtr;
-	}
-	prevPtr->nextPtr = asyncPtr->nextPtr;
-	if (tsdPtr->lastHandler == asyncPtr) {
-	    tsdPtr->lastHandler = prevPtr;
-	}
+        prevPtr = tsdPtr->firstHandler;
+        while (prevPtr->nextPtr != asyncPtr) {
+            prevPtr = prevPtr->nextPtr;
+        }
+        prevPtr->nextPtr = asyncPtr->nextPtr;
+        if (tsdPtr->lastHandler == asyncPtr) {
+            tsdPtr->lastHandler = prevPtr;
+        }
     }
     Tcl_MutexUnlock(&tsdPtr->asyncMutex);
-    ckfree((char *) asyncPtr);
+    ckfree((char *)asyncPtr);
 }
 
 /*
@@ -313,8 +305,7 @@ Tcl_AsyncDelete(Tcl_AsyncHandler async)
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_AsyncReady()
+int Tcl_AsyncReady()
 {
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
     return tsdPtr->asyncReady;

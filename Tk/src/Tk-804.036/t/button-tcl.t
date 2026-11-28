@@ -22,19 +22,22 @@ use Tk;
 use Getopt::Long;
 
 BEGIN {
-    if (!eval q{
+    if (
+        !eval q{
 	use Test::More;
 	1;
-    }) {
-	print "1..0 # skip: no Test::More module\n";
-	exit;
+    }
+        )
+    {
+        print "1..0 # skip: no Test::More module\n";
+        exit;
     }
 }
 
 plan tests => 288;
 
 my $mw = MainWindow->new;
-$mw->geometry("+10+10");
+$mw->geometry ("+10+10");
 
 # proc bogusTrace args {
 #     error "trace aborted"
@@ -45,16 +48,16 @@ my $value2;
 # Create entries in the option database to be sure that geometry options
 # like border width have predictable values.
 
-$mw->option('add', '*Button.borderWidth', 2);
-$mw->option('add', '*Button.highlightThickness', 2);
-$mw->option('add', '*Button.font', '{Helvetica -12 bold}');
+$mw->option ( 'add', '*Button.borderWidth',        2 );
+$mw->option ( 'add', '*Button.highlightThickness', 2 );
+$mw->option ( 'add', '*Button.font',               '{Helvetica -12 bold}' );
 
-$mw->Photo('image1', -file => Tk->findINC("Xcamel.gif"));
+$mw->Photo ( 'image1', -file => Tk->findINC ("Xcamel.gif") );
 
-my $l = $mw->Label(Name => "l", qw(-text Label))->pack;
-my $b = $mw->Button(Name => "b", qw(-text Button))->pack;
-my $c = $mw->Checkbutton(Name => "c", qw(-text Checkbutton))->pack;
-my $r = $mw->Radiobutton(Name => "r", qw(-text Radiobutton))->pack;
+my $l = $mw->Label       ( Name => "l", qw(-text Label) )->pack;
+my $b = $mw->Button      ( Name => "b", qw(-text Button) )->pack;
+my $c = $mw->Checkbutton ( Name => "c", qw(-text Checkbutton) )->pack;
+my $r = $mw->Radiobutton ( Name => "r", qw(-text Radiobutton) )->pack;
 $mw->update;
 
 use constant SKIP_CGET    => 5;
@@ -63,146 +66,189 @@ use constant SKIP_ERROR   => 7;
 use constant SKIP_RESTORE => 8;
 
 sub test_command { }
-my $test_command = $mw->Callback(\&test_command);
-my $test_font = $mw->fontCreate(-family => 'helvetica', -size => 10);
+my $test_command  = $mw->Callback ( \&test_command );
+my $test_font     = $mw->fontCreate ( -family => 'helvetica', -size => 10 );
 my $test_variable = "foo";
 
-my @tests =
-    (
-     ['-activebackground', '#012345', '#012345', 'non-existent',
-      q{unknown color name "non-existent"}, qw{1 1 1 1}
-     ],
-     ['-activeforeground', '#ff0000', '#ff0000', 'non-existent',
-      q{unknown color name "non-existent"}, qw{1 1 1 1}
-     ],
-     ['-anchor', 'nw', 'nw', 'bogus',
-      q{bad anchor "bogus": must be n, ne, e, se, s, sw, w, nw, or center},
-      qw{1 1 1 1}
-     ],
-     ['-background', '#ff0000', '#ff0000', 'non-existent',
-      q{unknown color name "non-existent"}, qw{1 1 1 1}
-     ],
-     ['-bd', '4', '4', 'badValue', q{bad screen distance "badValue"}, qw{1 1 1 1}],
-     ['-bg', '#ff0000', '#ff0000', 'non-existent', q{unknown color name "non-existent"},
-      qw{1 1 1 1}
-     ],
-     ['-bitmap', 'questhead', 'questhead', 'badValue', q{bitmap "badValue" not defined},
-      qw{1 1 1 1}
-     ],
-     ['-borderwidth', '1.3', '1.3', 'badValue', q{bad screen distance "badValue"}, qw{1 1 1 1}],
-     ['-command', $test_command, $test_command, q{}, q{}, qw{0 1 1 1}],
-     ['-compound', 'left', 'left', 'bogus',
-      q{bad compound "bogus": must be bottom, center, left, none, right, or top},
-      qw{1 1 1 1}],
-     ['-cursor', 'arrow', 'arrow', 'badValue', q{bad cursor spec "badValue"}, qw{1 1 1 1}],
-     ['-default', 'active', 'active', 'huh?',
-      q{bad default "huh?": must be active, disabled, or normal},
-      qw{0 1 0 0}],
-     ['-disabledforeground', '#00ff00', '#00ff00', 'xyzzy', q{unknown color name "xyzzy"},
-      qw{1 1 1 1}],
-     ['-fg', '#110022', '#110022', 'bogus', q{unknown color name "bogus"}, qw{1 1 1 1}],
-     ['-font', $test_font, $test_font, q{}, q{font "" doesn't exist}, qw{1 1 1 1}],
-     ['-foreground', '#110022', '#110022', 'bogus', q{unknown color name "bogus"}, qw{1 1 1 1}],
-     ['-height', '18', '18', '20x', q{bad screen distance "20x"}, qw{1 1 1 1}], # original error 'was expected integer but got "20.0"', but Perl does not care about float vs. integer
-     ['-highlightbackground', '#112233', '#112233', 'ugly', q{unknown color name "ugly"},
-      qw{1 1 1 1}],
-     ['-highlightcolor', '#110022', '#110022', 'bogus', q{unknown color name "bogus"},
-      qw{1 1 1 1}],
-     ['-highlightthickness', '6m', '6m', 'badValue', q{bad screen distance "badValue"},
-      qw{1 1 1 1}],
-     ['-image', 'image1', 'image1', 'bogus', q{image "bogus" doesn't exist}, qw{1 1 1 1}],
-     ['-indicatoron', 'yes', '1', '', '', # XXX no error in Perl/Tk: 'no_way', q{expected boolean value but got "no_way"},
-      qw{0 0 1 1}],
-     ['-justify', 'right', 'right', 'bogus',
-      q{bad justification "bogus": must be left, right, or center},
-      qw{1 1 1 1}],
-     ['-offrelief', 'flat', 'flat', '1.5',
-      q{bad relief "1.5": must be flat, groove, raised, ridge, solid, or sunken},
-      qw{0 0 1 1}],
-     ['-offvalue', 'lousy', 'lousy', q{}, q{}, qw{0 0 1 0}],
-     ['-onvalue', 'fantastic', 'fantastic', q{}, q{}, qw{0 0 1 0}],
-     ['-overrelief', '', '', '1.5',
-      q{bad relief "1.5": must be flat, groove, raised, ridge, solid, or sunken},
-      qw(0 1 1 1)],
-     ['-padx', '12m', '12m', '420x', q{bad screen distance "420x"}, qw{1 1 1 1}],
-     ['-pady', '12m', '12m', '420x', q{bad screen distance "420x"}, qw{1 1 1 1}],
-     ['-repeatdelay', '100', '100', 'foo', q{'foo' isn't numeric}, qw{0 1 0 0}], # original error 'expected integer but got "foo"'
-     ['-repeatinterval', '100', '100', 'foo', q{'foo' isn't numeric}, qw{0 1 0 0}], # original error 'expected integer but got "foo"'
-     ['-relief', 'flat', 'flat', '1.5',
-      q{bad relief "1.5": must be flat, groove, raised, ridge, solid, or sunken},
-      qw{1 1 1 1}],
-     ['-selectcolor', '#110022', '#110022', 'bogus', q{unknown color name "bogus"}, qw{0 0 1 1}],
-     ['-selectimage', 'image1', 'image1', 'bogus', q{image "bogus" doesn't exist}, qw{0 0 1 1}],
-     ['-state', 'normal', 'normal', 'bogus',
-      q{bad state "bogus": must be active, disabled, or normal},
-      qw{1 1 1 1}],
-     ['-takefocus', 'any string', 'any string', q{}, q{}, qw{1 1 1 1}],
-     ['-text', 'Sample text', q{Sample text}, q{}, q{}, qw{1 1 1 1}],
-     ['-textvariable', \$test_variable, \$test_variable, q{}, q{}, qw{1 1 1 1}],
+my @tests = (
+    [
+        '-activebackground',                  '#012345',
+        '#012345',                            'non-existent',
+        q{unknown color name "non-existent"}, qw{1 1 1 1}
+    ],
+    [
+        '-activeforeground',                  '#ff0000',
+        '#ff0000',                            'non-existent',
+        q{unknown color name "non-existent"}, qw{1 1 1 1}
+    ],
+    [
+        '-anchor', 'nw', 'nw', 'bogus',
+        q{bad anchor "bogus": must be n, ne, e, se, s, sw, w, nw, or center},
+        qw{1 1 1 1}
+    ],
+    [
+        '-background',                        '#ff0000',
+        '#ff0000',                            'non-existent',
+        q{unknown color name "non-existent"}, qw{1 1 1 1}
+    ],
+    [ '-bd', '4', '4', 'badValue', q{bad screen distance "badValue"}, qw{1 1 1 1} ],
+    [
+        '-bg', '#ff0000', '#ff0000', 'non-existent', q{unknown color name "non-existent"},
+        qw{1 1 1 1}
+    ],
+    [
+        '-bitmap',                        'questhead',
+        'questhead',                      'badValue',
+        q{bitmap "badValue" not defined}, qw{1 1 1 1}
+    ],
+    [ '-borderwidth', '1.3', '1.3', 'badValue', q{bad screen distance "badValue"}, qw{1 1 1 1} ],
+    [ '-command',     $test_command, $test_command, q{}, q{},                      qw{0 1 1 1} ],
+    [
+        '-compound', 'left', 'left', 'bogus',
+        q{bad compound "bogus": must be bottom, center, left, none, right, or top},
+        qw{1 1 1 1}
+    ],
+    [ '-cursor', 'arrow', 'arrow', 'badValue', q{bad cursor spec "badValue"}, qw{1 1 1 1} ],
+    [
+        '-default', 'active', 'active', 'huh?',
+        q{bad default "huh?": must be active, disabled, or normal},
+        qw{0 1 0 0}
+    ],
+    [
+        '-disabledforeground',         '#00ff00', '#00ff00', 'xyzzy',
+        q{unknown color name "xyzzy"}, qw{1 1 1 1}
+    ],
+    [ '-fg',         '#110022',  '#110022',  'bogus', q{unknown color name "bogus"}, qw{1 1 1 1} ],
+    [ '-font',       $test_font, $test_font, q{},     q{font "" doesn't exist},      qw{1 1 1 1} ],
+    [ '-foreground', '#110022',  '#110022',  'bogus', q{unknown color name "bogus"}, qw{1 1 1 1} ],
+    [ '-height',     '18',       '18',       '20x',   q{bad screen distance "20x"},  qw{1 1 1 1} ]
+    , # original error 'was expected integer but got "20.0"', but Perl does not care about float vs. integer
+    [
+        '-highlightbackground',       '#112233', '#112233', 'ugly',
+        q{unknown color name "ugly"}, qw{1 1 1 1}
+    ],
+    [
+        '-highlightcolor', '#110022', '#110022', 'bogus', q{unknown color name "bogus"},
+        qw{1 1 1 1}
+    ],
+    [
+        '-highlightthickness',             '6m',
+        '6m',                              'badValue',
+        q{bad screen distance "badValue"}, qw{1 1 1 1}
+    ],
+    [ '-image', 'image1', 'image1', 'bogus', q{image "bogus" doesn't exist}, qw{1 1 1 1} ],
+    [
+        '-indicatoron', 'yes', '1', '',
+        '',    # XXX no error in Perl/Tk: 'no_way', q{expected boolean value but got "no_way"},
+        qw{0 0 1 1}
+    ],
+    [
+        '-justify', 'right', 'right', 'bogus',
+        q{bad justification "bogus": must be left, right, or center},
+        qw{1 1 1 1}
+    ],
+    [
+        '-offrelief', 'flat', 'flat', '1.5',
+        q{bad relief "1.5": must be flat, groove, raised, ridge, solid, or sunken},
+        qw{0 0 1 1}
+    ],
+    [ '-offvalue', 'lousy',     'lousy',     q{}, q{}, qw{0 0 1 0} ],
+    [ '-onvalue',  'fantastic', 'fantastic', q{}, q{}, qw{0 0 1 0} ],
+    [
+        '-overrelief', '', '', '1.5',
+        q{bad relief "1.5": must be flat, groove, raised, ridge, solid, or sunken},
+        qw(0 1 1 1)
+    ],
+    [ '-padx',        '12m', '12m', '420x', q{bad screen distance "420x"}, qw{1 1 1 1} ],
+    [ '-pady',        '12m', '12m', '420x', q{bad screen distance "420x"}, qw{1 1 1 1} ],
+    [ '-repeatdelay', '100', '100', 'foo',  q{'foo' isn't numeric},        qw{0 1 0 0} ]
+    ,    # original error 'expected integer but got "foo"'
+    [ '-repeatinterval', '100', '100', 'foo', q{'foo' isn't numeric}, qw{0 1 0 0} ]
+    ,    # original error 'expected integer but got "foo"'
+    [
+        '-relief', 'flat', 'flat', '1.5',
+        q{bad relief "1.5": must be flat, groove, raised, ridge, solid, or sunken},
+        qw{1 1 1 1}
+    ],
+    [ '-selectcolor', '#110022', '#110022', 'bogus', q{unknown color name "bogus"},  qw{0 0 1 1} ],
+    [ '-selectimage', 'image1',  'image1',  'bogus', q{image "bogus" doesn't exist}, qw{0 0 1 1} ],
+    [
+        '-state', 'normal', 'normal', 'bogus',
+        q{bad state "bogus": must be active, disabled, or normal},
+        qw{1 1 1 1}
+    ],
+    [ '-takefocus',    'any string',    'any string',    q{}, q{}, qw{1 1 1 1} ],
+    [ '-text',         'Sample text',   q{Sample text},  q{}, q{}, qw{1 1 1 1} ],
+    [ '-textvariable', \$test_variable, \$test_variable, q{}, q{}, qw{1 1 1 1} ],
 ## not in 8.4
-#      ['-tristateimage', 'image1', 'image1', 'bogus', q{image "bogus" doesn't exist},
-#       qw{0 0 1 1}],
-#      ['-tristatevalue', 'unknowable', 'unknowable', q{}, q{}, qw{0 0 1 1}],
-     ['-underline', '5', '5', '3p', q{'3p' isn't numeric}, qw{1 1 1 1}], # original error 'expected integer but got "3p"'
-     ['-value', 'anyString', 'anyString', q{}, q{}, qw{0 0 0 1}],
-     ['-width', '402', '402', '', '', # no error in Perl/Tk: '3p', q{'3p' isn't numeric},
-      qw{1 1 1 1}],
-     ['-wraplength', '100', '100', '6x', q{bad screen distance "6x"}, qw{1 1 1 1}],
- );
+    #      ['-tristateimage', 'image1', 'image1', 'bogus', q{image "bogus" doesn't exist},
+    #       qw{0 0 1 1}],
+    #      ['-tristatevalue', 'unknowable', 'unknowable', q{}, q{}, qw{0 0 1 1}],
+    [ '-underline', '5', '5', '3p', q{'3p' isn't numeric}, qw{1 1 1 1} ]
+    ,    # original error 'expected integer but got "3p"'
+    [ '-value', 'anyString', 'anyString', q{}, q{}, qw{0 0 0 1} ],
+    [
+        '-width', '402', '402', '', '',    # no error in Perl/Tk: '3p', q{'3p' isn't numeric},
+        qw{1 1 1 1}
+    ],
+    [ '-wraplength', '100', '100', '6x', q{bad screen distance "6x"}, qw{1 1 1 1} ],
+);
 
 foreach my $test (@tests) {
-    my($name, $value, $okResult, $badValue, $badResult, @classes) = @$test;
-    for my $i (0 .. 3) {
-	my $w_name = [qw(l b c r)]->[$i];
-	my $hasOption = $classes[$i];
-	my $w = $mw->Widget(".$w_name");
-	die "Cannot get widget from .$w_name" if !$w;
-	my $classname = $w->class;
-	if ($hasOption) {
-	    $w->configure($name, $value);
-	    is(($w->configure($name))[4], $okResult, "configuration option $name for $classname");
+    my ( $name, $value, $okResult, $badValue, $badResult, @classes ) = @$test;
+    for my $i ( 0 .. 3 ) {
+        my $w_name    = [qw(l b c r)]->[$i];
+        my $hasOption = $classes[$i];
+        my $w         = $mw->Widget (".$w_name");
+        die "Cannot get widget from .$w_name" if !$w;
+        my $classname = $w->class;
+        if ($hasOption) {
+            $w->configure ( $name, $value );
+            is ( ( $w->configure ($name) )[4],
+                $okResult, "configuration option $name for $classname" );
 
-	    if ($badValue ne "") {
-		eval {
-		    $w->configure($name, $badValue);
-		};
-		like($@, qr{\Q$badResult}, "bad value for configuration option $name for $classname");
-	    }
-	} else {
-	   eval {
-	       $w->configure($name, $value);
-	   };
-	   like($@, qr{^\Qunknown option "$name"}, "unknown configuration option $name for $classname");
-       }
-	       
+            if ( $badValue ne "" ) {
+                eval { $w->configure ( $name, $badValue ); };
+                like ( $@, qr{\Q$badResult},
+                    "bad value for configuration option $name for $classname" );
+            }
+        }
+        else {
+            eval { $w->configure ( $name, $value ); };
+            like (
+                $@,
+                qr{^\Qunknown option "$name"},
+                "unknown configuration option $name for $classname"
+            );
+        }
+
     }
 }
 
 # Additional check to make sure that -selectcolor may be empty in
 # checkbox widgets
-$c->configure(-selectcolor => '');
-pass('Empty selectcolor in Checkbutton');
+$c->configure ( -selectcolor => '' );
+pass ('Empty selectcolor in Checkbutton');
 
 for my $class (qw(Label Button Checkbutton Radiobutton)) {
     my $x = $mw->$class;
-    is($x->class, $class, "ButtonCreate procedure - setting label $class");
+    is ( $x->class, $class, "ButtonCreate procedure - setting label $class" );
 }
 
 {
-    $mw->optionAdd('*funny.background', 'bogus');
-    eval {
-	$mw->Button(Name => "funny");
-    };
-    like($@, qr{\Qunknown color name "bogus" at},
-	 "ButtonCreate procedure - error in default option value");
+    $mw->optionAdd ( '*funny.background', 'bogus' );
+    eval { $mw->Button ( Name => "funny" ); };
+    like (
+        $@,
+        qr{\Qunknown color name "bogus" at},
+        "ButtonCreate procedure - error in default option value"
+    );
 }
 
 {
-    my $w = eval {
-	$mw->Button(qw(-gorp foo));
-    };
-    like($@, qr{\Qunknown option "-gorp"}, "ButtonCreate procedure - option error");
-    ok(!Tk::Exists($w), "Button did not get created");
+    my $w = eval { $mw->Button (qw(-gorp foo)); };
+    like ( $@, qr{\Qunknown option "-gorp"}, "ButtonCreate procedure - option error" );
+    ok   ( !Tk::Exists ($w), "Button did not get created" );
 }
 
 __END__

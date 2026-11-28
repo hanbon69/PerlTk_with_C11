@@ -23,15 +23,15 @@
  */
 
 typedef struct MaintainSlave {
-    Tk_Window slave;		/* The slave window being positioned. */
-    Tk_Window master;		/* The master that determines slave's
+    Tk_Window slave;   /* The slave window being positioned. */
+    Tk_Window master;  /* The master that determines slave's
 				 * position; it must be a descendant of
 				 * slave's parent. */
-    int x, y;			/* Desired position of slave relative to
+    int x, y;          /* Desired position of slave relative to
 				 * master. */
-    int width, height;		/* Desired dimensions of slave. */
+    int width, height; /* Desired dimensions of slave. */
     struct MaintainSlave *nextPtr;
-				/* Next in list of Maintains associated
+    /* Next in list of Maintains associated
 				 * with master. */
 } MaintainSlave;
 
@@ -41,14 +41,14 @@ typedef struct MaintainSlave {
  */
 
 typedef struct MaintainMaster {
-    Tk_Window ancestor;		/* The lowest ancestor of this window
+    Tk_Window ancestor;      /* The lowest ancestor of this window
 				 * for which we have *not* created a
 				 * StructureNotify handler.  May be the
 				 * same as the window itself. */
-    int checkScheduled;		/* Non-zero means that there is already a
+    int checkScheduled;      /* Non-zero means that there is already a
 				 * call to MaintainCheckProc scheduled as
 				 * an idle handler. */
-    MaintainSlave *slavePtr;	/* First in list of all slaves associated
+    MaintainSlave *slavePtr; /* First in list of all slaves associated
 				 * with this master. */
 } MaintainMaster;
 
@@ -56,11 +56,9 @@ typedef struct MaintainMaster {
  * Prototypes for static procedures in this file:
  */
 
-static void		MaintainCheckProc _ANSI_ARGS_((ClientData clientData));
-static void		MaintainMasterProc _ANSI_ARGS_((ClientData clientData,
-			    XEvent *eventPtr));
-static void		MaintainSlaveProc _ANSI_ARGS_((ClientData clientData,
-			    XEvent *eventPtr));
+static void MaintainCheckProc _ANSI_ARGS_((ClientData clientData));
+static void MaintainMasterProc _ANSI_ARGS_((ClientData clientData, XEvent *eventPtr));
+static void MaintainSlaveProc _ANSI_ARGS_((ClientData clientData, XEvent *eventPtr));
 
 /*
  *--------------------------------------------------------------
@@ -84,16 +82,14 @@ static void		MaintainSlaveProc _ANSI_ARGS_((ClientData clientData,
  *--------------------------------------------------------------
  */
 
-void
-Tk_ManageGeometry(Tk_Window tkwin, Tk_GeomMgr * mgrPtr, ClientData clientData)
+void Tk_ManageGeometry(Tk_Window tkwin, Tk_GeomMgr *mgrPtr, ClientData clientData)
 {
-    register TkWindow *winPtr = (TkWindow *) tkwin;
+    register TkWindow *winPtr = (TkWindow *)tkwin;
 
-    if ((winPtr->geomMgrPtr != NULL) && (mgrPtr != NULL)
-	    && ((winPtr->geomMgrPtr != mgrPtr)
-		|| (winPtr->geomData != clientData))
-	    && (winPtr->geomMgrPtr->lostSlaveProc != NULL)) {
-	(*winPtr->geomMgrPtr->lostSlaveProc)(winPtr->geomData, tkwin);
+    if ((winPtr->geomMgrPtr != NULL) && (mgrPtr != NULL) &&
+        ((winPtr->geomMgrPtr != mgrPtr) || (winPtr->geomData != clientData)) &&
+        (winPtr->geomMgrPtr->lostSlaveProc != NULL)) {
+        (*winPtr->geomMgrPtr->lostSlaveProc)(winPtr->geomData, tkwin);
     }
 
     winPtr->geomMgrPtr = mgrPtr;
@@ -124,10 +120,9 @@ Tk_ManageGeometry(Tk_Window tkwin, Tk_GeomMgr * mgrPtr, ClientData clientData)
  *--------------------------------------------------------------
  */
 
-void
-Tk_GeometryRequest(Tk_Window tkwin, int reqWidth, int reqHeight)
+void Tk_GeometryRequest(Tk_Window tkwin, int reqWidth, int reqHeight)
 {
-    register TkWindow *winPtr = (TkWindow *) tkwin;
+    register TkWindow *winPtr = (TkWindow *)tkwin;
 
     /*
      * X gets very upset if a window requests a width or height of
@@ -135,19 +130,18 @@ Tk_GeometryRequest(Tk_Window tkwin, int reqWidth, int reqHeight)
      */
 
     if (reqWidth <= 0) {
-	reqWidth = 1;
+        reqWidth = 1;
     }
     if (reqHeight <= 0) {
-	reqHeight = 1;
+        reqHeight = 1;
     }
     if ((reqWidth == winPtr->reqWidth) && (reqHeight == winPtr->reqHeight)) {
-	return;
+        return;
     }
     winPtr->reqWidth = reqWidth;
     winPtr->reqHeight = reqHeight;
-    if ((winPtr->geomMgrPtr != NULL)
-	    && (winPtr->geomMgrPtr->requestProc != NULL)) {
-	(*winPtr->geomMgrPtr->requestProc)(winPtr->geomData, tkwin);
+    if ((winPtr->geomMgrPtr != NULL) && (winPtr->geomMgrPtr->requestProc != NULL)) {
+        (*winPtr->geomMgrPtr->requestProc)(winPtr->geomData, tkwin);
     }
 }
 
@@ -171,42 +165,41 @@ Tk_GeometryRequest(Tk_Window tkwin, int reqWidth, int reqHeight)
  *----------------------------------------------------------------------
  */
 
-void
-Tk_SetInternalBorderEx(Tk_Window tkwin, int left, int right, int top, int bottom)
+void Tk_SetInternalBorderEx(Tk_Window tkwin, int left, int right, int top, int bottom)
 {
-    register TkWindow *winPtr = (TkWindow *) tkwin;
+    register TkWindow *winPtr = (TkWindow *)tkwin;
     register int changed = 0;
 
     if (left < 0) {
-	left = 0;
+        left = 0;
     }
     if (left != winPtr->internalBorderLeft) {
-	winPtr->internalBorderLeft = left;
-	changed = 1;
+        winPtr->internalBorderLeft = left;
+        changed = 1;
     }
 
     if (right < 0) {
-	right = 0;
+        right = 0;
     }
     if (right != winPtr->internalBorderRight) {
-	winPtr->internalBorderRight = right;
-	changed = 1;
+        winPtr->internalBorderRight = right;
+        changed = 1;
     }
 
     if (top < 0) {
-	top = 0;
+        top = 0;
     }
     if (top != winPtr->internalBorderTop) {
-	winPtr->internalBorderTop = top;
-	changed = 1;
+        winPtr->internalBorderTop = top;
+        changed = 1;
     }
 
     if (bottom < 0) {
-	bottom = 0;
+        bottom = 0;
     }
     if (bottom != winPtr->internalBorderBottom) {
-	winPtr->internalBorderBottom = bottom;
-	changed = 1;
+        winPtr->internalBorderBottom = bottom;
+        changed = 1;
     }
 
     /*
@@ -218,7 +211,7 @@ Tk_SetInternalBorderEx(Tk_Window tkwin, int left, int right, int top, int bottom
      */
 
     if (changed) {
-	Tk_ResizeWindow(tkwin, Tk_Width(tkwin), Tk_Height(tkwin));
+        Tk_ResizeWindow(tkwin, Tk_Width(tkwin), Tk_Height(tkwin));
     }
 }
 /*
@@ -241,8 +234,7 @@ Tk_SetInternalBorderEx(Tk_Window tkwin, int left, int right, int top, int bottom
  *----------------------------------------------------------------------
  */
 
-void
-Tk_SetInternalBorder(Tk_Window tkwin, int width)
+void Tk_SetInternalBorder(Tk_Window tkwin, int width)
 {
     Tk_SetInternalBorderEx(tkwin, width, width, width, width);
 }
@@ -265,14 +257,12 @@ Tk_SetInternalBorder(Tk_Window tkwin, int width)
  *----------------------------------------------------------------------
  */
 
-void
-Tk_SetMinimumRequestSize(Tk_Window tkwin, int minWidth, int minHeight)
+void Tk_SetMinimumRequestSize(Tk_Window tkwin, int minWidth, int minHeight)
 {
-    register TkWindow *winPtr = (TkWindow *) tkwin;
+    register TkWindow *winPtr = (TkWindow *)tkwin;
 
-    if ((winPtr->minReqWidth == minWidth) &&
-	    (winPtr->minReqHeight == minHeight)) {
-	return;
+    if ((winPtr->minReqWidth == minWidth) && (winPtr->minReqHeight == minHeight)) {
+        return;
     }
 
     winPtr->minReqWidth = minWidth;
@@ -316,39 +306,38 @@ Tk_SetMinimumRequestSize(Tk_Window tkwin, int minWidth, int minHeight)
  *----------------------------------------------------------------------
  */
 
-void
-Tk_MaintainGeometry(Tk_Window slave, Tk_Window master, int x, int y, int width, int height)
+void Tk_MaintainGeometry(Tk_Window slave, Tk_Window master, int x, int y, int width, int height)
 {
     Tcl_HashEntry *hPtr;
     MaintainMaster *masterPtr;
     register MaintainSlave *slavePtr;
     int new, map;
     Tk_Window ancestor, parent;
-    TkDisplay *dispPtr = ((TkWindow *) master)->dispPtr;
+    TkDisplay *dispPtr = ((TkWindow *)master)->dispPtr;
 
     if (master == Tk_Parent(slave)) {
-	/*
+        /*
 	 * If the slave is a direct descendant of the master, don't bother
 	 * setting up the extra infrastructure for management, just make a
 	 * call to Tk_MoveResizeWindow; the parent/child relationship will
 	 * take care of the rest.
 	 */
-	Tk_MoveResizeWindow(slave, x, y, width, height);
+        Tk_MoveResizeWindow(slave, x, y, width, height);
 
-	/*
+        /*
 	 * Map the slave if the master is already mapped; otherwise, wait
 	 * until the master is mapped later (in which case mapping the slave
 	 * is taken care of elsewhere).
 	 */
-	if (Tk_IsMapped(master)) {
-	    Tk_MapWindow(slave);
-	}
-	return;
+        if (Tk_IsMapped(master)) {
+            Tk_MapWindow(slave);
+        }
+        return;
     }
 
     if (!dispPtr->geomInit) {
-	dispPtr->geomInit = 1;
-	Tcl_InitHashTable(&dispPtr->maintainHashTable, TCL_ONE_WORD_KEYS);
+        dispPtr->geomInit = 1;
+        Tcl_InitHashTable(&dispPtr->maintainHashTable, TCL_ONE_WORD_KEYS);
     }
 
     /*
@@ -357,16 +346,15 @@ Tk_MaintainGeometry(Tk_Window slave, Tk_Window master, int x, int y, int width, 
      */
 
     parent = Tk_Parent(slave);
-    hPtr = Tcl_CreateHashEntry(&dispPtr->maintainHashTable,
-            (char *) master, &new);
+    hPtr = Tcl_CreateHashEntry(&dispPtr->maintainHashTable, (char *)master, &new);
     if (!new) {
-	masterPtr = (MaintainMaster *) Tcl_GetHashValue(hPtr);
+        masterPtr = (MaintainMaster *)Tcl_GetHashValue(hPtr);
     } else {
-	masterPtr = (MaintainMaster *) ckalloc(sizeof(MaintainMaster));
-	masterPtr->ancestor = master;
-	masterPtr->checkScheduled = 0;
-	masterPtr->slavePtr = NULL;
-	Tcl_SetHashValue(hPtr, masterPtr);
+        masterPtr = (MaintainMaster *)ckalloc(sizeof(MaintainMaster));
+        masterPtr->ancestor = master;
+        masterPtr->checkScheduled = 0;
+        masterPtr->slavePtr = NULL;
+        Tcl_SetHashValue(hPtr, masterPtr);
     }
 
     /*
@@ -374,19 +362,17 @@ Tk_MaintainGeometry(Tk_Window slave, Tk_Window master, int x, int y, int width, 
      * already one.
      */
 
-    for (slavePtr = masterPtr->slavePtr; slavePtr != NULL;
-	    slavePtr = slavePtr->nextPtr) {
-	if (slavePtr->slave == slave) {
-	    goto gotSlave;
-	}
+    for (slavePtr = masterPtr->slavePtr; slavePtr != NULL; slavePtr = slavePtr->nextPtr) {
+        if (slavePtr->slave == slave) {
+            goto gotSlave;
+        }
     }
-    slavePtr = (MaintainSlave *) ckalloc(sizeof(MaintainSlave));
+    slavePtr = (MaintainSlave *)ckalloc(sizeof(MaintainSlave));
     slavePtr->slave = slave;
     slavePtr->master = master;
     slavePtr->nextPtr = masterPtr->slavePtr;
     masterPtr->slavePtr = slavePtr;
-    Tk_CreateEventHandler(slave, StructureNotifyMask, MaintainSlaveProc,
-	    (ClientData) slavePtr);
+    Tk_CreateEventHandler(slave, StructureNotifyMask, MaintainSlaveProc, (ClientData)slavePtr);
 
     /*
      * Make sure that there are event handlers registered for all
@@ -395,13 +381,12 @@ Tk_MaintainGeometry(Tk_Window slave, Tk_Window master, int x, int y, int width, 
      * and some of its ancestors (masterPtr->ancestor tells how many).
      */
 
-    for (ancestor = master; ancestor != parent;
-	    ancestor = Tk_Parent(ancestor)) {
-	if (ancestor == masterPtr->ancestor) {
-	    Tk_CreateEventHandler(ancestor, StructureNotifyMask,
-		    MaintainMasterProc, (ClientData) masterPtr);
-	    masterPtr->ancestor = Tk_Parent(ancestor);
-	}
+    for (ancestor = master; ancestor != parent; ancestor = Tk_Parent(ancestor)) {
+        if (ancestor == masterPtr->ancestor) {
+            Tk_CreateEventHandler(ancestor, StructureNotifyMask, MaintainMasterProc,
+                                  (ClientData)masterPtr);
+            masterPtr->ancestor = Tk_Parent(ancestor);
+        }
     }
 
     /*
@@ -409,32 +394,30 @@ Tk_MaintainGeometry(Tk_Window slave, Tk_Window master, int x, int y, int width, 
      * window if it's not currently in the right place or state.
      */
 
-    gotSlave:
+gotSlave:
     slavePtr->x = x;
     slavePtr->y = y;
     slavePtr->width = width;
     slavePtr->height = height;
     map = 1;
-    for (ancestor = slavePtr->master; ; ancestor = Tk_Parent(ancestor)) {
-	if (!Tk_IsMapped(ancestor) && (ancestor != parent)) {
-	    map = 0;
-	}
-	if (ancestor == parent) {
-	    if ((x != Tk_X(slavePtr->slave))
-		    || (y != Tk_Y(slavePtr->slave))
-		    || (width != Tk_Width(slavePtr->slave))
-		    || (height != Tk_Height(slavePtr->slave))) {
-		Tk_MoveResizeWindow(slavePtr->slave, x, y, width, height);
-	    }
-	    if (map) {
-		Tk_MapWindow(slavePtr->slave);
-	    } else {
-		Tk_UnmapWindow(slavePtr->slave);
-	    }
-	    break;
-	}
-	x += Tk_X(ancestor) + Tk_Changes(ancestor)->border_width;
-	y += Tk_Y(ancestor) + Tk_Changes(ancestor)->border_width;
+    for (ancestor = slavePtr->master;; ancestor = Tk_Parent(ancestor)) {
+        if (!Tk_IsMapped(ancestor) && (ancestor != parent)) {
+            map = 0;
+        }
+        if (ancestor == parent) {
+            if ((x != Tk_X(slavePtr->slave)) || (y != Tk_Y(slavePtr->slave)) ||
+                (width != Tk_Width(slavePtr->slave)) || (height != Tk_Height(slavePtr->slave))) {
+                Tk_MoveResizeWindow(slavePtr->slave, x, y, width, height);
+            }
+            if (map) {
+                Tk_MapWindow(slavePtr->slave);
+            } else {
+                Tk_UnmapWindow(slavePtr->slave);
+            }
+            break;
+        }
+        x += Tk_X(ancestor) + Tk_Changes(ancestor)->border_width;
+        y += Tk_Y(ancestor) + Tk_Changes(ancestor)->border_width;
     }
 }
 
@@ -458,70 +441,69 @@ Tk_MaintainGeometry(Tk_Window slave, Tk_Window master, int x, int y, int width, 
  *----------------------------------------------------------------------
  */
 
-void
-Tk_UnmaintainGeometry(Tk_Window slave, Tk_Window master)
+void Tk_UnmaintainGeometry(Tk_Window slave, Tk_Window master)
 {
     Tcl_HashEntry *hPtr;
     MaintainMaster *masterPtr;
     register MaintainSlave *slavePtr, *prevPtr;
     Tk_Window ancestor;
-    TkDisplay *dispPtr = ((TkWindow *) slave)->dispPtr;
+    TkDisplay *dispPtr = ((TkWindow *)slave)->dispPtr;
 
     if (master == Tk_Parent(slave)) {
-	/*
+        /*
 	 * If the slave is a direct descendant of the master,
 	 * Tk_MaintainGeometry will not have set up any of the extra
 	 * infrastructure.  Don't even bother to look for it, just return.
 	 */
-	return;
+        return;
     }
 
     if (!dispPtr->geomInit) {
-	dispPtr->geomInit = 1;
-	Tcl_InitHashTable(&dispPtr->maintainHashTable, TCL_ONE_WORD_KEYS);
+        dispPtr->geomInit = 1;
+        Tcl_InitHashTable(&dispPtr->maintainHashTable, TCL_ONE_WORD_KEYS);
     }
 
-    if (!(((TkWindow *) slave)->flags & TK_ALREADY_DEAD)) {
-	Tk_UnmapWindow(slave);
+    if (!(((TkWindow *)slave)->flags & TK_ALREADY_DEAD)) {
+        Tk_UnmapWindow(slave);
     }
-    hPtr = Tcl_FindHashEntry(&dispPtr->maintainHashTable, (char *) master);
+    hPtr = Tcl_FindHashEntry(&dispPtr->maintainHashTable, (char *)master);
     if (hPtr == NULL) {
-	return;
+        return;
     }
-    masterPtr = (MaintainMaster *) Tcl_GetHashValue(hPtr);
+    masterPtr = (MaintainMaster *)Tcl_GetHashValue(hPtr);
     slavePtr = masterPtr->slavePtr;
     if (slavePtr->slave == slave) {
-	masterPtr->slavePtr = slavePtr->nextPtr;
+        masterPtr->slavePtr = slavePtr->nextPtr;
     } else {
-	for (prevPtr = slavePtr, slavePtr = slavePtr->nextPtr; ;
-		prevPtr = slavePtr, slavePtr = slavePtr->nextPtr) {
-	    if (slavePtr == NULL) {
-		return;
-	    }
-	    if (slavePtr->slave == slave) {
-		prevPtr->nextPtr = slavePtr->nextPtr;
-		break;
-	    }
-	}
+        for (prevPtr = slavePtr, slavePtr = slavePtr->nextPtr;;
+             prevPtr = slavePtr, slavePtr = slavePtr->nextPtr) {
+            if (slavePtr == NULL) {
+                return;
+            }
+            if (slavePtr->slave == slave) {
+                prevPtr->nextPtr = slavePtr->nextPtr;
+                break;
+            }
+        }
     }
-    Tk_DeleteEventHandler(slavePtr->slave, StructureNotifyMask,
-	    MaintainSlaveProc, (ClientData) slavePtr);
-    ckfree((char *) slavePtr);
+    Tk_DeleteEventHandler(slavePtr->slave, StructureNotifyMask, MaintainSlaveProc,
+                          (ClientData)slavePtr);
+    ckfree((char *)slavePtr);
     if (masterPtr->slavePtr == NULL) {
-	if (masterPtr->ancestor != NULL) {
-	    for (ancestor = master; ; ancestor = Tk_Parent(ancestor)) {
-		Tk_DeleteEventHandler(ancestor, StructureNotifyMask,
-			MaintainMasterProc, (ClientData) masterPtr);
-		if (ancestor == masterPtr->ancestor) {
-		    break;
-		}
-	    }
-	}
-	if (masterPtr->checkScheduled) {
-	    Tcl_CancelIdleCall(MaintainCheckProc, (ClientData) masterPtr);
-	}
-	Tcl_DeleteHashEntry(hPtr);
-	ckfree((char *) masterPtr);
+        if (masterPtr->ancestor != NULL) {
+            for (ancestor = master;; ancestor = Tk_Parent(ancestor)) {
+                Tk_DeleteEventHandler(ancestor, StructureNotifyMask, MaintainMasterProc,
+                                      (ClientData)masterPtr);
+                if (ancestor == masterPtr->ancestor) {
+                    break;
+                }
+            }
+        }
+        if (masterPtr->checkScheduled) {
+            Tcl_CancelIdleCall(MaintainCheckProc, (ClientData)masterPtr);
+        }
+        Tcl_DeleteHashEntry(hPtr);
+        ckfree((char *)masterPtr);
     }
 }
 
@@ -546,35 +528,33 @@ Tk_UnmaintainGeometry(Tk_Window slave, Tk_Window master)
  *----------------------------------------------------------------------
  */
 
-static void
-MaintainMasterProc(ClientData clientData, XEvent * eventPtr)
+static void MaintainMasterProc(ClientData clientData, XEvent *eventPtr)
 {
-    MaintainMaster *masterPtr = (MaintainMaster *) clientData;
+    MaintainMaster *masterPtr = (MaintainMaster *)clientData;
     MaintainSlave *slavePtr;
     int done;
 
-    if ((eventPtr->type == ConfigureNotify)
-	    || (eventPtr->type == MapNotify)
-	    || (eventPtr->type == UnmapNotify)) {
-	if (!masterPtr->checkScheduled) {
-	    masterPtr->checkScheduled = 1;
-	    Tcl_DoWhenIdle(MaintainCheckProc, (ClientData) masterPtr);
-	}
+    if ((eventPtr->type == ConfigureNotify) || (eventPtr->type == MapNotify) ||
+        (eventPtr->type == UnmapNotify)) {
+        if (!masterPtr->checkScheduled) {
+            masterPtr->checkScheduled = 1;
+            Tcl_DoWhenIdle(MaintainCheckProc, (ClientData)masterPtr);
+        }
     } else if (eventPtr->type == DestroyNotify) {
-	/*
+        /*
 	 * Delete all of the state associated with this master, but
 	 * be careful not to use masterPtr after the last slave is
 	 * deleted, since its memory will have been freed.
 	 */
 
-	done = 0;
-	do {
-	    slavePtr = masterPtr->slavePtr;
-	    if (slavePtr->nextPtr == NULL) {
-		done = 1;
-	    }
-	    Tk_UnmaintainGeometry(slavePtr->slave, slavePtr->master);
-	} while (!done);
+        done = 0;
+        do {
+            slavePtr = masterPtr->slavePtr;
+            if (slavePtr->nextPtr == NULL) {
+                done = 1;
+            }
+            Tk_UnmaintainGeometry(slavePtr->slave, slavePtr->master);
+        } while (!done);
     }
 }
 
@@ -597,13 +577,12 @@ MaintainMasterProc(ClientData clientData, XEvent * eventPtr)
  *----------------------------------------------------------------------
  */
 
-static void
-MaintainSlaveProc(ClientData clientData, XEvent * eventPtr)
+static void MaintainSlaveProc(ClientData clientData, XEvent *eventPtr)
 {
-    MaintainSlave *slavePtr = (MaintainSlave *) clientData;
+    MaintainSlave *slavePtr = (MaintainSlave *)clientData;
 
     if (eventPtr->type == DestroyNotify) {
-	Tk_UnmaintainGeometry(slavePtr->slave, slavePtr->master);
+        Tk_UnmaintainGeometry(slavePtr->slave, slavePtr->master);
     }
 }
 
@@ -628,39 +607,36 @@ MaintainSlaveProc(ClientData clientData, XEvent * eventPtr)
  *----------------------------------------------------------------------
  */
 
-static void
-MaintainCheckProc(ClientData clientData)
+static void MaintainCheckProc(ClientData clientData)
 {
-    MaintainMaster *masterPtr = (MaintainMaster *) clientData;
+    MaintainMaster *masterPtr = (MaintainMaster *)clientData;
     MaintainSlave *slavePtr;
     Tk_Window ancestor, parent;
     int x, y, map;
 
     masterPtr->checkScheduled = 0;
-    for (slavePtr = masterPtr->slavePtr; slavePtr != NULL;
-	    slavePtr = slavePtr->nextPtr) {
-	parent = Tk_Parent(slavePtr->slave);
-	x = slavePtr->x;
-	y = slavePtr->y;
-	map = 1;
-	for (ancestor = slavePtr->master; ; ancestor = Tk_Parent(ancestor)) {
-	    if (!Tk_IsMapped(ancestor) && (ancestor != parent)) {
-		map = 0;
-	    }
-	    if (ancestor == parent) {
-		if ((x != Tk_X(slavePtr->slave))
-			|| (y != Tk_Y(slavePtr->slave))) {
-		    Tk_MoveWindow(slavePtr->slave, x, y);
-		}
-		if (map) {
-		    Tk_MapWindow(slavePtr->slave);
-		} else {
-		    Tk_UnmapWindow(slavePtr->slave);
-		}
-		break;
-	    }
-	    x += Tk_X(ancestor) + Tk_Changes(ancestor)->border_width;
-	    y += Tk_Y(ancestor) + Tk_Changes(ancestor)->border_width;
-	}
+    for (slavePtr = masterPtr->slavePtr; slavePtr != NULL; slavePtr = slavePtr->nextPtr) {
+        parent = Tk_Parent(slavePtr->slave);
+        x = slavePtr->x;
+        y = slavePtr->y;
+        map = 1;
+        for (ancestor = slavePtr->master;; ancestor = Tk_Parent(ancestor)) {
+            if (!Tk_IsMapped(ancestor) && (ancestor != parent)) {
+                map = 0;
+            }
+            if (ancestor == parent) {
+                if ((x != Tk_X(slavePtr->slave)) || (y != Tk_Y(slavePtr->slave))) {
+                    Tk_MoveWindow(slavePtr->slave, x, y);
+                }
+                if (map) {
+                    Tk_MapWindow(slavePtr->slave);
+                } else {
+                    Tk_UnmapWindow(slavePtr->slave);
+                }
+                break;
+            }
+            x += Tk_X(ancestor) + Tk_Changes(ancestor)->border_width;
+            y += Tk_Y(ancestor) + Tk_Changes(ancestor)->border_width;
+        }
     }
 }

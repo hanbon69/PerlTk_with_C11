@@ -24,30 +24,30 @@
  */
 
 typedef struct Container {
-    Window parent;			/* X's window id for the parent of
+    Window parent;             /* X's window id for the parent of
 					 * the pair (the container). */
-    Window parentRoot;			/* Id for the root window of parent's
+    Window parentRoot;         /* Id for the root window of parent's
 					 * screen. */
-    TkWindow *parentPtr;		/* Tk's information about the container,
+    TkWindow *parentPtr;       /* Tk's information about the container,
 					 * or NULL if the container isn't
 					 * in this process. */
-    Window wrapper;			/* X's window id for the wrapper
+    Window wrapper;            /* X's window id for the wrapper
 					 * window for the embedded window.
 					 * Starts off as None, but gets
 					 * filled in when the window is
 					 * eventually created. */
-    TkWindow *embeddedPtr;		/* Tk's information about the embedded
+    TkWindow *embeddedPtr;     /* Tk's information about the embedded
 					 * window, or NULL if the embedded
 					 * application isn't in this process.
 					 * Note that this is *not* the
 					 * same window as wrapper: wrapper is
 					 * the parent of embeddedPtr. */
-    struct Container *nextPtr;		/* Next in list of all containers in
+    struct Container *nextPtr; /* Next in list of all containers in
 					 * this process. */
 } Container;
 
 typedef struct ThreadSpecificData {
-    Container *firstContainerPtr;       /* First in list of all containers
+    Container *firstContainerPtr; /* First in list of all containers
 					 * managed by this process.  */
 } ThreadSpecificData;
 static Tcl_ThreadDataKey dataKey;
@@ -56,21 +56,14 @@ static Tcl_ThreadDataKey dataKey;
  * Prototypes for static procedures defined in this file:
  */
 
-static void		ContainerEventProc _ANSI_ARGS_((
-			    ClientData clientData, XEvent *eventPtr));
-static void		EmbeddedEventProc _ANSI_ARGS_((
-			    ClientData clientData, XEvent *eventPtr));
-static int		EmbedErrorProc _ANSI_ARGS_((ClientData clientData,
-			    XErrorEvent *errEventPtr));
-static void		EmbedFocusProc _ANSI_ARGS_((ClientData clientData,
-			    XEvent *eventPtr));
-static void		EmbedGeometryRequest _ANSI_ARGS_((
-			    Container * containerPtr, int width, int height));
-static void		EmbedSendConfigure _ANSI_ARGS_((
-			    Container *containerPtr));
-static void		EmbedStructureProc _ANSI_ARGS_((ClientData clientData,
-			    XEvent *eventPtr));
-static void		EmbedWindowDeleted _ANSI_ARGS_((TkWindow *winPtr));
+static void ContainerEventProc _ANSI_ARGS_((ClientData clientData, XEvent *eventPtr));
+static void EmbeddedEventProc _ANSI_ARGS_((ClientData clientData, XEvent *eventPtr));
+static int EmbedErrorProc _ANSI_ARGS_((ClientData clientData, XErrorEvent *errEventPtr));
+static void EmbedFocusProc _ANSI_ARGS_((ClientData clientData, XEvent *eventPtr));
+static void EmbedGeometryRequest _ANSI_ARGS_((Container * containerPtr, int width, int height));
+static void EmbedSendConfigure _ANSI_ARGS_((Container * containerPtr));
+static void EmbedStructureProc _ANSI_ARGS_((ClientData clientData, XEvent *eventPtr));
+static void EmbedWindowDeleted _ANSI_ARGS_((TkWindow * winPtr));
 
 /*
  *----------------------------------------------------------------------
@@ -95,38 +88,37 @@ static void		EmbedWindowDeleted _ANSI_ARGS_((TkWindow *winPtr));
  *----------------------------------------------------------------------
  */
 
-int
-TkpUseWindow(Tcl_Interp * interp, Tk_Window tkwin, Tcl_Obj * string)
+int TkpUseWindow(Tcl_Interp *interp, Tk_Window tkwin, Tcl_Obj *string)
 {
-    TkWindow *winPtr = (TkWindow *) tkwin;
+    TkWindow *winPtr = (TkWindow *)tkwin;
     TkWindow *usePtr;
     int id, anyError;
     Window parent;
     Tk_ErrorHandler handler;
     Container *containerPtr;
     XWindowAttributes parentAtts;
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-            Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
 
     if (winPtr->window != None) {
-	panic("TkUseWindow: X window already assigned");
+        panic("TkUseWindow: X window already assigned");
     }
     if (Tcl_GetIntFromObj(interp, string, &id) != TCL_OK) {
         char *s = Tcl_GetString(string);
         char *e = NULL;
-	id = strtoul(s,&e,0);
+        id = strtoul(s, &e, 0);
         if (!e || *e)
-	    return TCL_ERROR;
+            return TCL_ERROR;
     }
-    parent = (Window) id;
+    parent = (Window)id;
 
-    usePtr = (TkWindow *) Tk_IdToWindow(winPtr->display, parent);
+    usePtr = (TkWindow *)Tk_IdToWindow(winPtr->display, parent);
     if (usePtr != NULL) {
-	if (!(usePtr->flags & TK_CONTAINER)) {
-	    Tcl_AppendResult(interp, "window \"", usePtr->pathName,
-                    "\" doesn't have -container option set", (char *) NULL);
-	    return TCL_ERROR;
-	}
+        if (!(usePtr->flags & TK_CONTAINER)) {
+            Tcl_AppendResult(interp, "window \"", usePtr->pathName,
+                             "\" doesn't have -container option set", (char *)NULL);
+            return TCL_ERROR;
+        }
     }
 
     /*
@@ -137,30 +129,28 @@ TkpUseWindow(Tcl_Interp * interp, Tk_Window tkwin, Tcl_Obj * string)
      */
 
     anyError = 0;
-    handler = Tk_CreateErrorHandler(winPtr->display, -1, -1, -1,
-	    EmbedErrorProc, (ClientData) &anyError);
+    handler =
+        Tk_CreateErrorHandler(winPtr->display, -1, -1, -1, EmbedErrorProc, (ClientData)&anyError);
     if (!XGetWindowAttributes(winPtr->display, parent, &parentAtts)) {
-        anyError =  1;
+        anyError = 1;
     }
     XSync(winPtr->display, False);
     Tk_DeleteErrorHandler(handler);
     if (anyError) {
-	if (interp != NULL) {
-	    Tcl_AppendResult(interp, "couldn't create child of window \"",
-		    Tcl_GetString(string), "\"", (char *) NULL);
-	}
-	return TCL_ERROR;
+        if (interp != NULL) {
+            Tcl_AppendResult(interp, "couldn't create child of window \"", Tcl_GetString(string),
+                             "\"", (char *)NULL);
+        }
+        return TCL_ERROR;
     }
-    Tk_SetWindowVisual(tkwin, parentAtts.visual, parentAtts.depth,
-	    parentAtts.colormap);
+    Tk_SetWindowVisual(tkwin, parentAtts.visual, parentAtts.depth, parentAtts.colormap);
 
     /*
      * Create an event handler to clean up the Container structure when
      * tkwin is eventually deleted.
      */
 
-    Tk_CreateEventHandler(tkwin, StructureNotifyMask, EmbeddedEventProc,
-	    (ClientData) winPtr);
+    Tk_CreateEventHandler(tkwin, StructureNotifyMask, EmbeddedEventProc, (ClientData)winPtr);
 
     /*
      * Save information about the container and the embedded window
@@ -170,21 +160,21 @@ TkpUseWindow(Tcl_Interp * interp, Tk_Window tkwin, Tcl_Obj * string)
      */
 
     for (containerPtr = tsdPtr->firstContainerPtr; containerPtr != NULL;
-	    containerPtr = containerPtr->nextPtr) {
-	if (containerPtr->parent == parent) {
-	    winPtr->flags |= TK_BOTH_HALVES;
-	    containerPtr->parentPtr->flags |= TK_BOTH_HALVES;
-	    break;
-	}
+         containerPtr = containerPtr->nextPtr) {
+        if (containerPtr->parent == parent) {
+            winPtr->flags |= TK_BOTH_HALVES;
+            containerPtr->parentPtr->flags |= TK_BOTH_HALVES;
+            break;
+        }
     }
     if (containerPtr == NULL) {
-	containerPtr = (Container *) ckalloc(sizeof(Container));
-	containerPtr->parent = parent;
-	containerPtr->parentRoot = parentAtts.root;
-	containerPtr->parentPtr = NULL;
-	containerPtr->wrapper = None;
-	containerPtr->nextPtr = tsdPtr->firstContainerPtr;
-	tsdPtr->firstContainerPtr = containerPtr;
+        containerPtr = (Container *)ckalloc(sizeof(Container));
+        containerPtr->parent = parent;
+        containerPtr->parentRoot = parentAtts.root;
+        containerPtr->parentPtr = NULL;
+        containerPtr->wrapper = None;
+        containerPtr->nextPtr = tsdPtr->firstContainerPtr;
+        tsdPtr->firstContainerPtr = containerPtr;
     }
     containerPtr->embeddedPtr = winPtr;
     winPtr->flags |= TK_EMBEDDED;
@@ -208,42 +198,38 @@ TkpUseWindow(Tcl_Interp * interp, Tk_Window tkwin, Tcl_Obj * string)
  *----------------------------------------------------------------------
  */
 
-Window
-TkpMakeWindow(TkWindow * winPtr, Window parent)
+Window TkpMakeWindow(TkWindow *winPtr, Window parent)
 {
     Container *containerPtr;
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-            Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
 
     if (winPtr->flags & TK_EMBEDDED) {
-	/*
+        /*
 	 * This window is embedded.  Don't create the new window in the
 	 * given parent; instead, create it as a child of the root window
 	 * of the container's screen.  The window will get reparented
 	 * into a wrapper window later.
 	 */
 
-	for (containerPtr = tsdPtr->firstContainerPtr; ;
-		containerPtr = containerPtr->nextPtr) {
-	    if (containerPtr == NULL) {
-		panic("TkMakeWindow couldn't find container for window");
-	    }
-	    if (containerPtr->embeddedPtr == winPtr) {
-		break;
-	    }
-	}
-	parent = containerPtr->parentRoot;
+        for (containerPtr = tsdPtr->firstContainerPtr;; containerPtr = containerPtr->nextPtr) {
+            if (containerPtr == NULL) {
+                panic("TkMakeWindow couldn't find container for window");
+            }
+            if (containerPtr->embeddedPtr == winPtr) {
+                break;
+            }
+        }
+        parent = containerPtr->parentRoot;
     }
 
 #ifdef __PM__
     return TkMakeWindow(winPtr, parent);
 #else
-    return XCreateWindow(winPtr->display, parent, winPtr->changes.x,
-	    winPtr->changes.y, (unsigned) winPtr->changes.width,
-	    (unsigned) winPtr->changes.height,
-	    (unsigned) winPtr->changes.border_width, winPtr->depth,
-	    InputOutput, winPtr->visual, winPtr->dirtyAtts,
-	    &winPtr->atts);
+    return XCreateWindow(winPtr->display, parent, winPtr->changes.x, winPtr->changes.y,
+                         (unsigned)winPtr->changes.width, (unsigned)winPtr->changes.height,
+                         (unsigned)winPtr->changes.border_width, winPtr->depth, InputOutput,
+                         winPtr->visual, winPtr->dirtyAtts, &winPtr->atts);
 #endif
 }
 
@@ -266,13 +252,12 @@ TkpMakeWindow(TkWindow * winPtr, Window parent)
  *----------------------------------------------------------------------
  */
 
-void
-TkpMakeContainer(Tk_Window tkwin)
+void TkpMakeContainer(Tk_Window tkwin)
 {
-    TkWindow *winPtr = (TkWindow *) tkwin;
+    TkWindow *winPtr = (TkWindow *)tkwin;
     Container *containerPtr;
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-            Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
 
     /*
      * Register the window as a container so that, for example, we can
@@ -280,7 +265,7 @@ TkpMakeContainer(Tk_Window tkwin)
      */
 
     Tk_MakeWindowExist(tkwin);
-    containerPtr = (Container *) ckalloc(sizeof(Container));
+    containerPtr = (Container *)ckalloc(sizeof(Container));
     containerPtr->parent = Tk_WindowId(tkwin);
     containerPtr->parentRoot = RootWindowOfScreen(Tk_Screen(tkwin));
     containerPtr->parentPtr = winPtr;
@@ -297,15 +282,12 @@ TkpMakeContainer(Tk_Window tkwin)
      * we can resize the child to match.
      */
 
-    winPtr->atts.event_mask |= SubstructureRedirectMask|SubstructureNotifyMask;
+    winPtr->atts.event_mask |= SubstructureRedirectMask | SubstructureNotifyMask;
     XSelectInput(winPtr->display, winPtr->window, winPtr->atts.event_mask);
-    Tk_CreateEventHandler(tkwin,
-	    SubstructureNotifyMask|SubstructureRedirectMask,
-	    ContainerEventProc, (ClientData) winPtr);
-    Tk_CreateEventHandler(tkwin, StructureNotifyMask, EmbedStructureProc,
-	    (ClientData) containerPtr);
-    Tk_CreateEventHandler(tkwin, FocusChangeMask, EmbedFocusProc,
-	    (ClientData) containerPtr);
+    Tk_CreateEventHandler(tkwin, SubstructureNotifyMask | SubstructureRedirectMask,
+                          ContainerEventProc, (ClientData)winPtr);
+    Tk_CreateEventHandler(tkwin, StructureNotifyMask, EmbedStructureProc, (ClientData)containerPtr);
+    Tk_CreateEventHandler(tkwin, FocusChangeMask, EmbedFocusProc, (ClientData)containerPtr);
 }
 
 /*
@@ -326,10 +308,9 @@ TkpMakeContainer(Tk_Window tkwin)
  *----------------------------------------------------------------------
  */
 
-static int
-EmbedErrorProc(ClientData clientData, XErrorEvent * errEventPtr)
+static int EmbedErrorProc(ClientData clientData, XErrorEvent *errEventPtr)
 {
-    int *iPtr = (int *) clientData;
+    int *iPtr = (int *)clientData;
 
     *iPtr = 1;
     return 0;
@@ -354,13 +335,12 @@ EmbedErrorProc(ClientData clientData, XErrorEvent * errEventPtr)
  *----------------------------------------------------------------------
  */
 
-static void
-EmbeddedEventProc(ClientData clientData, XEvent * eventPtr)
+static void EmbeddedEventProc(ClientData clientData, XEvent *eventPtr)
 {
-    TkWindow *winPtr = (TkWindow *) clientData;
+    TkWindow *winPtr = (TkWindow *)clientData;
 
     if (eventPtr->type == DestroyNotify) {
-	EmbedWindowDeleted(winPtr);
+        EmbedWindowDeleted(winPtr);
     }
 }
 
@@ -384,14 +364,13 @@ EmbeddedEventProc(ClientData clientData, XEvent * eventPtr)
  *----------------------------------------------------------------------
  */
 
-static void
-ContainerEventProc(ClientData clientData, XEvent * eventPtr)
+static void ContainerEventProc(ClientData clientData, XEvent *eventPtr)
 {
-    TkWindow *winPtr = (TkWindow *) clientData;
+    TkWindow *winPtr = (TkWindow *)clientData;
     Container *containerPtr;
     Tk_ErrorHandler errHandler;
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-            Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
 
     /*
      * Ignore any X protocol errors that happen in this procedure
@@ -399,40 +378,36 @@ ContainerEventProc(ClientData clientData, XEvent * eventPtr)
      * application has deleted its window).
      */
 
-    errHandler = Tk_CreateErrorHandler(eventPtr->xfocus.display, -1,
-	    -1, -1, (Tk_ErrorProc *) NULL, (ClientData) NULL);
+    errHandler = Tk_CreateErrorHandler(eventPtr->xfocus.display, -1, -1, -1, (Tk_ErrorProc *)NULL,
+                                       (ClientData)NULL);
 
     /*
      * Find the Container structure associated with the parent window.
      */
 
     for (containerPtr = tsdPtr->firstContainerPtr;
-	    containerPtr->parent != eventPtr->xmaprequest.parent;
-	    containerPtr = containerPtr->nextPtr) {
-	if (containerPtr == NULL) {
-	    panic("ContainerEventProc couldn't find Container record");
-	}
+         containerPtr->parent != eventPtr->xmaprequest.parent;
+         containerPtr = containerPtr->nextPtr) {
+        if (containerPtr == NULL) {
+            panic("ContainerEventProc couldn't find Container record");
+        }
     }
 
     if (eventPtr->type == CreateNotify) {
-	/*
+        /*
 	 * A new child window has been created in the container. Record
 	 * its id in the Container structure (if more than one child is
 	 * created, just remember the last one and ignore the earlier
 	 * ones).  Also set the child's size to match the container.
 	 */
 
-	containerPtr->wrapper = eventPtr->xcreatewindow.window;
-	XMoveResizeWindow(eventPtr->xcreatewindow.display,
-		containerPtr->wrapper, 0, 0,
-		(unsigned int) Tk_Width(
-			(Tk_Window) containerPtr->parentPtr),
-		(unsigned int) Tk_Height(
-			(Tk_Window) containerPtr->parentPtr));
+        containerPtr->wrapper = eventPtr->xcreatewindow.window;
+        XMoveResizeWindow(eventPtr->xcreatewindow.display, containerPtr->wrapper, 0, 0,
+                          (unsigned int)Tk_Width((Tk_Window)containerPtr->parentPtr),
+                          (unsigned int)Tk_Height((Tk_Window)containerPtr->parentPtr));
     } else if (eventPtr->type == ConfigureRequest) {
-	if ((eventPtr->xconfigurerequest.x != 0)
-		|| (eventPtr->xconfigurerequest.y != 0)) {
-	    /*
+        if ((eventPtr->xconfigurerequest.x != 0) || (eventPtr->xconfigurerequest.y != 0)) {
+            /*
 	     * The embedded application is trying to move itself, which
 	     * isn't legal.  At this point, the window hasn't actually
 	     * moved, but we need to send it a ConfigureNotify event to
@@ -443,30 +418,27 @@ ContainerEventProc(ClientData clientData, XEvent * eventPtr)
 	     * generate a synthetic event.
 	     */
 
-	    if ((eventPtr->xconfigurerequest.width == winPtr->changes.width)
-		    && (eventPtr->xconfigurerequest.height
-		    == winPtr->changes.height)) {
-		EmbedSendConfigure(containerPtr);
-	    }
-	}
-	EmbedGeometryRequest(containerPtr,
-		eventPtr->xconfigurerequest.width,
-		eventPtr->xconfigurerequest.height);
+            if ((eventPtr->xconfigurerequest.width == winPtr->changes.width) &&
+                (eventPtr->xconfigurerequest.height == winPtr->changes.height)) {
+                EmbedSendConfigure(containerPtr);
+            }
+        }
+        EmbedGeometryRequest(containerPtr, eventPtr->xconfigurerequest.width,
+                             eventPtr->xconfigurerequest.height);
     } else if (eventPtr->type == MapRequest) {
-	/*
+        /*
 	 * The embedded application's map request was ignored and simply
 	 * passed on to us, so we have to map the window for it to appear
 	 * on the screen.
 	 */
 
-	XMapWindow(eventPtr->xmaprequest.display,
-		eventPtr->xmaprequest.window);
+        XMapWindow(eventPtr->xmaprequest.display, eventPtr->xmaprequest.window);
     } else if (eventPtr->type == DestroyNotify) {
-	/*
+        /*
 	 * The embedded application is gone.  Destroy the container window.
 	 */
 
-	Tk_DestroyWindow((Tk_Window) winPtr);
+        Tk_DestroyWindow((Tk_Window)winPtr);
     }
     Tk_DeleteErrorHandler(errHandler);
 }
@@ -491,31 +463,27 @@ ContainerEventProc(ClientData clientData, XEvent * eventPtr)
  *----------------------------------------------------------------------
  */
 
-static void
-EmbedStructureProc(ClientData clientData, XEvent * eventPtr)
+static void EmbedStructureProc(ClientData clientData, XEvent *eventPtr)
 {
-    Container *containerPtr = (Container *) clientData;
+    Container *containerPtr = (Container *)clientData;
     Tk_ErrorHandler errHandler;
 
     if (eventPtr->type == ConfigureNotify) {
-	if (containerPtr->wrapper != None) {
-	    /*
+        if (containerPtr->wrapper != None) {
+            /*
 	     * Ignore errors, since the embedded application could have
 	     * deleted its window.
 	     */
 
-	    errHandler = Tk_CreateErrorHandler(eventPtr->xfocus.display, -1,
-		    -1, -1, (Tk_ErrorProc *) NULL, (ClientData) NULL);
-	    XMoveResizeWindow(eventPtr->xconfigure.display,
-		    containerPtr->wrapper, 0, 0,
-		    (unsigned int) Tk_Width(
-			    (Tk_Window) containerPtr->parentPtr),
-		    (unsigned int) Tk_Height(
-			    (Tk_Window) containerPtr->parentPtr));
-	    Tk_DeleteErrorHandler(errHandler);
-	}
+            errHandler = Tk_CreateErrorHandler(eventPtr->xfocus.display, -1, -1, -1,
+                                               (Tk_ErrorProc *)NULL, (ClientData)NULL);
+            XMoveResizeWindow(eventPtr->xconfigure.display, containerPtr->wrapper, 0, 0,
+                              (unsigned int)Tk_Width((Tk_Window)containerPtr->parentPtr),
+                              (unsigned int)Tk_Height((Tk_Window)containerPtr->parentPtr));
+            Tk_DeleteErrorHandler(errHandler);
+        }
     } else if (eventPtr->type == DestroyNotify) {
-	EmbedWindowDeleted(containerPtr->parentPtr);
+        EmbedWindowDeleted(containerPtr->parentPtr);
     }
 }
 
@@ -539,29 +507,27 @@ EmbedStructureProc(ClientData clientData, XEvent * eventPtr)
  *----------------------------------------------------------------------
  */
 
-static void
-EmbedFocusProc(ClientData clientData, XEvent * eventPtr)
+static void EmbedFocusProc(ClientData clientData, XEvent *eventPtr)
 {
-    Container *containerPtr = (Container *) clientData;
+    Container *containerPtr = (Container *)clientData;
     Tk_ErrorHandler errHandler;
     Display *display;
 
     display = Tk_Display(containerPtr->parentPtr);
     if (eventPtr->type == FocusIn) {
-	/*
+        /*
 	 * The focus just arrived at the container.  Change the X focus
 	 * to move it to the embedded application, if there is one.
 	 * Ignore X errors that occur during this operation (it's
 	 * possible that the new focus window isn't mapped).
 	 */
 
-	if (containerPtr->wrapper != None) {
-	    errHandler = Tk_CreateErrorHandler(eventPtr->xfocus.display, -1,
-		    -1, -1, (Tk_ErrorProc *) NULL, (ClientData) NULL);
-	    XSetInputFocus(display, containerPtr->wrapper, RevertToParent,
-		    CurrentTime);
-	    Tk_DeleteErrorHandler(errHandler);
-	}
+        if (containerPtr->wrapper != None) {
+            errHandler = Tk_CreateErrorHandler(eventPtr->xfocus.display, -1, -1, -1,
+                                               (Tk_ErrorProc *)NULL, (ClientData)NULL);
+            XSetInputFocus(display, containerPtr->wrapper, RevertToParent, CurrentTime);
+            Tk_DeleteErrorHandler(errHandler);
+        }
     }
 }
 
@@ -587,8 +553,7 @@ EmbedFocusProc(ClientData clientData, XEvent * eventPtr)
  *----------------------------------------------------------------------
  */
 
-static void
-EmbedGeometryRequest(Container * containerPtr, int width, int height)
+static void EmbedGeometryRequest(Container *containerPtr, int width, int height)
 {
     TkWindow *winPtr = containerPtr->parentPtr;
 
@@ -602,13 +567,12 @@ EmbedGeometryRequest(Container * containerPtr, int width, int height)
      * didn't change then generate a configure event.
      */
 
-    Tk_GeometryRequest((Tk_Window) winPtr, width, height);
+    Tk_GeometryRequest((Tk_Window)winPtr, width, height);
     while (Tcl_DoOneEvent(TCL_IDLE_EVENTS)) {
-	/* Empty loop body. */
+        /* Empty loop body. */
     }
-    if ((winPtr->changes.width != width)
-	    || (winPtr->changes.height != height)) {
-	EmbedSendConfigure(containerPtr);
+    if ((winPtr->changes.width != width) || (winPtr->changes.height != height)) {
+        EmbedSendConfigure(containerPtr);
     }
 }
 
@@ -632,15 +596,13 @@ EmbedGeometryRequest(Container * containerPtr, int width, int height)
  *----------------------------------------------------------------------
  */
 
-static void
-EmbedSendConfigure(Container * containerPtr)
+static void EmbedSendConfigure(Container *containerPtr)
 {
     TkWindow *winPtr = containerPtr->parentPtr;
     XEvent event;
 
     event.xconfigure.type = ConfigureNotify;
-    event.xconfigure.serial =
-	    LastKnownRequestProcessed(winPtr->display);
+    event.xconfigure.serial = LastKnownRequestProcessed(winPtr->display);
     event.xconfigure.send_event = True;
     event.xconfigure.display = winPtr->display;
     event.xconfigure.event = containerPtr->wrapper;
@@ -659,8 +621,7 @@ EmbedSendConfigure(Container * containerPtr)
      * embedded application.
      */
 
-    XSendEvent(winPtr->display, containerPtr->wrapper, False,
-	    0, &event);
+    XSendEvent(winPtr->display, containerPtr->wrapper, False, 0, &event);
 
     /*
      * The following needs to be done if the embedded window is
@@ -668,9 +629,9 @@ EmbedSendConfigure(Container * containerPtr)
      */
 
     if (containerPtr->embeddedPtr == NULL) {
-	XMoveResizeWindow(winPtr->display, containerPtr->wrapper, 0, 0,
-	    (unsigned int) winPtr->changes.width,
-	    (unsigned int) winPtr->changes.height);
+        XMoveResizeWindow(winPtr->display, containerPtr->wrapper, 0, 0,
+                          (unsigned int)winPtr->changes.width,
+                          (unsigned int)winPtr->changes.height);
     }
 }
 
@@ -693,21 +654,19 @@ EmbedSendConfigure(Container * containerPtr)
  *----------------------------------------------------------------------
  */
 
-TkWindow *
-TkpGetOtherWindow(TkWindow * winPtr)
+TkWindow *TkpGetOtherWindow(TkWindow *winPtr)
 {
     Container *containerPtr;
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-            Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
 
-    for (containerPtr = tsdPtr->firstContainerPtr;
-            containerPtr != NULL;
-	    containerPtr = containerPtr->nextPtr) {
-	if (containerPtr->embeddedPtr == winPtr) {
-	    return containerPtr->parentPtr;
-	} else if (containerPtr->parentPtr == winPtr) {
-	    return containerPtr->embeddedPtr;
-	}
+    for (containerPtr = tsdPtr->firstContainerPtr; containerPtr != NULL;
+         containerPtr = containerPtr->nextPtr) {
+        if (containerPtr->embeddedPtr == winPtr) {
+            return containerPtr->parentPtr;
+        } else if (containerPtr->parentPtr == winPtr) {
+            return containerPtr->embeddedPtr;
+        }
     }
     panic("TkpGetOtherWindow couldn't find window");
     return NULL;
@@ -735,51 +694,49 @@ TkpGetOtherWindow(TkWindow * winPtr)
  *----------------------------------------------------------------------
  */
 
-void
-TkpRedirectKeyEvent(TkWindow * winPtr, XEvent * eventPtr)
+void TkpRedirectKeyEvent(TkWindow *winPtr, XEvent *eventPtr)
 {
     Container *containerPtr;
     Window saved;
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-            Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
 
     /*
      * First, find the top-level window corresponding to winPtr.
      */
 
     while (1) {
-	if (winPtr == NULL) {
-	    /*
+        if (winPtr == NULL) {
+            /*
 	     * This window is being deleted.  This is too confusing a
 	     * case to handle so discard the event.
 	     */
 
-	    return;
-	}
-	if (winPtr->flags & TK_TOP_HIERARCHY) {
-	    break;
-	}
-	winPtr = winPtr->parentPtr;
+            return;
+        }
+        if (winPtr->flags & TK_TOP_HIERARCHY) {
+            break;
+        }
+        winPtr = winPtr->parentPtr;
     }
 
     if (winPtr->flags & TK_EMBEDDED) {
-	/*
+        /*
 	 * This application is embedded.  If we got a key event without
 	 * officially having the focus, it means that the focus is
 	 * really in the container, but the mouse was over the embedded
 	 * application.  Send the event back to the container.
 	 */
 
-	for (containerPtr = tsdPtr->firstContainerPtr;
-		containerPtr->embeddedPtr != winPtr;
-		containerPtr = containerPtr->nextPtr) {
-	    /* Empty loop body. */
-	}
-	saved = eventPtr->xkey.window;
-	eventPtr->xkey.window = containerPtr->parent;
-	XSendEvent(eventPtr->xkey.display, eventPtr->xkey.window, False,
-	    KeyPressMask|KeyReleaseMask, eventPtr);
-	eventPtr->xkey.window = saved;
+        for (containerPtr = tsdPtr->firstContainerPtr; containerPtr->embeddedPtr != winPtr;
+             containerPtr = containerPtr->nextPtr) {
+            /* Empty loop body. */
+        }
+        saved = eventPtr->xkey.window;
+        eventPtr->xkey.window = containerPtr->parent;
+        XSendEvent(eventPtr->xkey.display, eventPtr->xkey.window, False,
+                   KeyPressMask | KeyReleaseMask, eventPtr);
+        eventPtr->xkey.window = saved;
     }
 }
 
@@ -802,22 +759,20 @@ TkpRedirectKeyEvent(TkWindow * winPtr, XEvent * eventPtr)
  *----------------------------------------------------------------------
  */
 
-void
-TkpClaimFocus(TkWindow * topLevelPtr, int force)
+void TkpClaimFocus(TkWindow *topLevelPtr, int force)
 {
     XEvent event;
     Container *containerPtr;
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-            Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
 
     if (!(topLevelPtr->flags & TK_EMBEDDED)) {
-	return;
+        return;
     }
 
-    for (containerPtr = tsdPtr->firstContainerPtr;
-	    containerPtr->embeddedPtr != topLevelPtr;
-	    containerPtr = containerPtr->nextPtr) {
-	/* Empty loop body. */
+    for (containerPtr = tsdPtr->firstContainerPtr; containerPtr->embeddedPtr != topLevelPtr;
+         containerPtr = containerPtr->nextPtr) {
+        /* Empty loop body. */
     }
 
     event.xfocus.type = FocusIn;
@@ -926,12 +881,11 @@ TkpTestembedCmd(ClientData clientData, Tcl_Interp * interp, int argc, CONST char
  *----------------------------------------------------------------------
  */
 
-static void
-EmbedWindowDeleted(TkWindow * winPtr)
+static void EmbedWindowDeleted(TkWindow *winPtr)
 {
     Container *containerPtr, *prevPtr;
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-            Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
 
     /*
      * Find the Container structure for this window work.  Delete the
@@ -942,26 +896,25 @@ EmbedWindowDeleted(TkWindow * winPtr)
     prevPtr = NULL;
     containerPtr = tsdPtr->firstContainerPtr;
     while (1) {
-	if (containerPtr->embeddedPtr == winPtr) {
-	    containerPtr->wrapper = None;
-	    containerPtr->embeddedPtr = NULL;
-	    break;
-	}
-	if (containerPtr->parentPtr == winPtr) {
-	    containerPtr->parentPtr = NULL;
-	    break;
-	}
-	prevPtr = containerPtr;
-	containerPtr = containerPtr->nextPtr;
+        if (containerPtr->embeddedPtr == winPtr) {
+            containerPtr->wrapper = None;
+            containerPtr->embeddedPtr = NULL;
+            break;
+        }
+        if (containerPtr->parentPtr == winPtr) {
+            containerPtr->parentPtr = NULL;
+            break;
+        }
+        prevPtr = containerPtr;
+        containerPtr = containerPtr->nextPtr;
     }
-    if ((containerPtr->embeddedPtr == NULL)
-	    && (containerPtr->parentPtr == NULL)) {
-	if (prevPtr == NULL) {
-	    tsdPtr->firstContainerPtr = containerPtr->nextPtr;
-	} else {
-	    prevPtr->nextPtr = containerPtr->nextPtr;
-	}
-	ckfree((char *) containerPtr);
+    if ((containerPtr->embeddedPtr == NULL) && (containerPtr->parentPtr == NULL)) {
+        if (prevPtr == NULL) {
+            tsdPtr->firstContainerPtr = containerPtr->nextPtr;
+        } else {
+            prevPtr->nextPtr = containerPtr->nextPtr;
+        }
+        ckfree((char *)containerPtr);
     }
 }
 
@@ -983,22 +936,18 @@ EmbedWindowDeleted(TkWindow * winPtr)
  *----------------------------------------------------------------------
  */
 
-Window
-TkUnixContainerId(TkWindow * winPtr)
+Window TkUnixContainerId(TkWindow *winPtr)
 {
     Container *containerPtr;
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-            Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
 
-    for (containerPtr = tsdPtr->firstContainerPtr;
-            containerPtr != NULL; containerPtr = containerPtr->nextPtr) {
-	if (containerPtr->embeddedPtr == winPtr) {
-	    return containerPtr->parent;
-	}
+    for (containerPtr = tsdPtr->firstContainerPtr; containerPtr != NULL;
+         containerPtr = containerPtr->nextPtr) {
+        if (containerPtr->embeddedPtr == winPtr) {
+            return containerPtr->parent;
+        }
     }
     panic("TkUnixContainerId couldn't find window");
     return None;
 }
-
-
-

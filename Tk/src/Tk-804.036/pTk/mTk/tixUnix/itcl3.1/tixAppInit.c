@@ -28,8 +28,8 @@ static char sccsid[] = "@(#) tkAppInit.c 1.15 95/06/28 13:14:28";
  */
 
 extern int matherr();
-int *tclDummyMathPtr = (int *) matherr;
-
+int *tclDummyMathPtr = (int *)matherr;
+
 /*
  *----------------------------------------------------------------------
  *
@@ -47,13 +47,12 @@ int *tclDummyMathPtr = (int *) matherr;
  *----------------------------------------------------------------------
  */
 
-int
-main(int argc, char ** argv)
+int main(int argc, char **argv)
 {
     Tk_Main(argc, argv, Tcl_AppInit);
-    return 0;			/* Needed only to prevent compiler warning. */
+    return 0; /* Needed only to prevent compiler warning. */
 }
-
+
 /*
  *----------------------------------------------------------------------
  *
@@ -73,16 +72,15 @@ main(int argc, char ** argv)
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_AppInit(Tcl_Interp * interp)
+int Tcl_AppInit(Tcl_Interp *interp)
 {
     if (Tcl_Init(interp) == TCL_ERROR) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
     if (Tk_Init(interp) == TCL_ERROR) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
-    Tcl_StaticPackage(interp, "Tk",  Tk_Init,  (Tcl_PackageInitProc *) NULL);
+    Tcl_StaticPackage(interp, "Tk", Tk_Init, (Tcl_PackageInitProc *)NULL);
 
     /*
      * Call the init procedures for included packages.  Each call should
@@ -101,19 +99,21 @@ Tcl_AppInit(Tcl_Interp * interp)
         return TCL_ERROR;
     }
     Tcl_StaticPackage(interp, "Itcl", Itcl_Init, Itcl_SafeInit);
-    Tcl_StaticPackage(interp, "Itk", Itk_Init, (Tcl_PackageInitProc *) NULL);
+    Tcl_StaticPackage(interp, "Itk", Itk_Init, (Tcl_PackageInitProc *)NULL);
 
     /*
      *  This is itclsh, so import all [incr Tcl] commands by
      *  default into the global namespace.  Fix up the autoloader
      *  to do the same.
      */
-    if (Tcl_Import(interp, Tcl_GetGlobalNamespace(interp),
-            "::itcl::*", /* allowOverwrite */ 1) != TCL_OK) {
+    if (Tcl_Import(interp, Tcl_GetGlobalNamespace(interp), "::itcl::*", /* allowOverwrite */ 1) !=
+        TCL_OK) {
         return TCL_ERROR;
     }
 
-    if (Tcl_Eval(interp, "auto_mkindex_parser::slavehook { _%@namespace import -force ::itcl::* }") != TCL_OK) {
+    if (Tcl_Eval(interp,
+                 "auto_mkindex_parser::slavehook { _%@namespace import -force ::itcl::* }") !=
+        TCL_OK) {
         return TCL_ERROR;
     }
 
@@ -122,9 +122,9 @@ Tcl_AppInit(Tcl_Interp * interp)
      * they weren't already created by the init procedures called above.
      */
     if (Tix_Init(interp) == TCL_ERROR) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
-    Tcl_StaticPackage(interp, "Tix", Tix_Init, (Tcl_PackageInitProc *) NULL);
+    Tcl_StaticPackage(interp, "Tix", Tix_Init, (Tcl_PackageInitProc *)NULL);
 
     /*
      Tix_SetRcFileName(interp, "~/.tixwishrc");

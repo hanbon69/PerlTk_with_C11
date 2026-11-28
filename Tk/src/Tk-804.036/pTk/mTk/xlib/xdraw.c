@@ -13,7 +13,7 @@
  */
 
 #include "tk.h"
-
+
 /*
  *----------------------------------------------------------------------
  *
@@ -30,8 +30,7 @@
  *----------------------------------------------------------------------
  */
 
-void
-XDrawLine(Display* display, Drawable d, GC gc, int x1, int y1, int x2, int y2)
+void XDrawLine(Display *display, Drawable d, GC gc, int x1, int y1, int x2, int y2)
 {
     XPoint points[2];
 
@@ -41,7 +40,7 @@ XDrawLine(Display* display, Drawable d, GC gc, int x1, int y1, int x2, int y2)
     points[1].y = y2;
     XDrawLines(display, d, gc, points, 2, CoordModeOrigin);
 }
-
+
 /*
  *----------------------------------------------------------------------
  *
@@ -59,8 +58,8 @@ XDrawLine(Display* display, Drawable d, GC gc, int x1, int y1, int x2, int y2)
  *----------------------------------------------------------------------
  */
 
-void
-XFillRectangle(Display* display, Drawable d, GC gc, int x, int y, unsigned int width, unsigned int height)
+void XFillRectangle(Display *display, Drawable d, GC gc, int x, int y, unsigned int width,
+                    unsigned int height)
 {
     XRectangle rectangle;
     rectangle.x = x;

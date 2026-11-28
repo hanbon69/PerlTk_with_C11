@@ -19,15 +19,13 @@
  * Declarations for local procedures defined in this file:
  */
 
-static int		CopyRenameOneFile _ANSI_ARGS_((Tcl_Interp *interp,
-			    Tcl_Obj *srcPathPtr, Tcl_Obj *destPathPtr,
-			    int copyFlag, int force));
-static Tcl_Obj *	FileBasename _ANSI_ARGS_((Tcl_Interp *interp,
-			    Tcl_Obj *pathPtr));
-static int		FileCopyRename _ANSI_ARGS_((Tcl_Interp *interp,
-			    int objc, Tcl_Obj *CONST objv[], int copyFlag));
-static int		FileForceOption _ANSI_ARGS_((Tcl_Interp *interp,
-			    int objc, Tcl_Obj *CONST objv[], int *forcePtr));
+static int CopyRenameOneFile _ANSI_ARGS_((Tcl_Interp * interp, Tcl_Obj *srcPathPtr,
+                                          Tcl_Obj *destPathPtr, int copyFlag, int force));
+static Tcl_Obj *FileBasename _ANSI_ARGS_((Tcl_Interp * interp, Tcl_Obj *pathPtr));
+static int FileCopyRename _ANSI_ARGS_((Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[],
+                                       int copyFlag));
+static int FileForceOption _ANSI_ARGS_((Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[],
+                                        int *forcePtr));
 
 /*
  *---------------------------------------------------------------------------
@@ -48,8 +46,7 @@ static int		FileForceOption _ANSI_ARGS_((Tcl_Interp *interp,
  *---------------------------------------------------------------------------
  */
 
-int
-TclFileRenameCmd(Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+int TclFileRenameCmd(Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
     return FileCopyRename(interp, objc, objv, 0);
 }
@@ -73,8 +70,7 @@ TclFileRenameCmd(Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
  *---------------------------------------------------------------------------
  */
 
-int
-TclFileCopyCmd(Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+int TclFileCopyCmd(Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
     return FileCopyRename(interp, objc, objv, 1);
 }
@@ -96,8 +92,7 @@ TclFileCopyCmd(Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
  *---------------------------------------------------------------------------
  */
 
-static int
-FileCopyRename(Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[], int copyFlag)
+static int FileCopyRename(Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[], int copyFlag)
 {
     int i, result, force;
     Tcl_StatBuf statBuf;
@@ -105,15 +100,14 @@ FileCopyRename(Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[], int copyFla
 
     i = FileForceOption(interp, objc - 2, objv + 2, &force);
     if (i < 0) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
     i += 2;
     if ((objc - i) < 2) {
-	Tcl_AppendResult(interp, "wrong # args: should be \"",
-		Tcl_GetString(objv[0]), " ", Tcl_GetString(objv[1]),
-		" ?options? source ?source ...? target\"",
-		(char *) NULL);
-	return TCL_ERROR;
+        Tcl_AppendResult(interp, "wrong # args: should be \"", Tcl_GetString(objv[0]), " ",
+                         Tcl_GetString(objv[1]), " ?options? source ?source ...? target\"",
+                         (char *)NULL);
+        return TCL_ERROR;
     }
 
     /*
@@ -124,7 +118,7 @@ FileCopyRename(Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[], int copyFla
 
     target = objv[objc - 1];
     if (Tcl_FSConvertToPathType(interp, target) != TCL_OK) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
 
     result = TCL_OK;
@@ -136,25 +130,22 @@ FileCopyRename(Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[], int copyFla
      */
 
     if ((Tcl_FSStat(target, &statBuf) != 0) || !S_ISDIR(statBuf.st_mode)) {
-	if ((objc - i) > 2) {
-	    errno = ENOTDIR;
-	    Tcl_PosixError(interp);
-	    Tcl_AppendResult(interp, "error ",
-		    ((copyFlag) ? "copying" : "renaming"), ": target \"",
-		    Tcl_GetString(target), "\" is not a directory",
-		    (char *) NULL);
-	    result = TCL_ERROR;
-	} else {
-	    /*
+        if ((objc - i) > 2) {
+            errno = ENOTDIR;
+            Tcl_PosixError(interp);
+            Tcl_AppendResult(interp, "error ", ((copyFlag) ? "copying" : "renaming"), ": target \"",
+                             Tcl_GetString(target), "\" is not a directory", (char *)NULL);
+            result = TCL_ERROR;
+        } else {
+            /*
 	     * Even though already have target == translated(objv[i+1]),
 	     * pass the original argument down, so if there's an error, the
 	     * error message will reflect the original arguments.
 	     */
 
-	    result = CopyRenameOneFile(interp, objv[i], objv[i + 1], copyFlag,
-		    force);
-	}
-	return result;
+            result = CopyRenameOneFile(interp, objv[i], objv[i + 1], copyFlag, force);
+        }
+        return result;
     }
 
     /*
@@ -162,30 +153,29 @@ FileCopyRename(Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[], int copyFla
      * from each source, and append it to the end of the target path.
      */
 
-    for ( ; i < objc - 1; i++) {
-	Tcl_Obj *jargv[2];
-	Tcl_Obj *source, *newFileName;
-	Tcl_Obj *temp;
+    for (; i < objc - 1; i++) {
+        Tcl_Obj *jargv[2];
+        Tcl_Obj *source, *newFileName;
+        Tcl_Obj *temp;
 
-	source = FileBasename(interp, objv[i]);
-	if (source == NULL) {
-	    result = TCL_ERROR;
-	    break;
-	}
-	jargv[0] = objv[objc - 1];
-	jargv[1] = source;
-	temp = Tcl_NewListObj(2, jargv);
-	newFileName = Tcl_FSJoinPath(temp, -1);
-	Tcl_IncrRefCount(newFileName);
-	result = CopyRenameOneFile(interp, objv[i], newFileName, copyFlag,
-		force);
-	Tcl_DecrRefCount(newFileName);
-	Tcl_DecrRefCount(temp);
-	Tcl_DecrRefCount(source);
+        source = FileBasename(interp, objv[i]);
+        if (source == NULL) {
+            result = TCL_ERROR;
+            break;
+        }
+        jargv[0] = objv[objc - 1];
+        jargv[1] = source;
+        temp = Tcl_NewListObj(2, jargv);
+        newFileName = Tcl_FSJoinPath(temp, -1);
+        Tcl_IncrRefCount(newFileName);
+        result = CopyRenameOneFile(interp, objv[i], newFileName, copyFlag, force);
+        Tcl_DecrRefCount(newFileName);
+        Tcl_DecrRefCount(temp);
+        Tcl_DecrRefCount(source);
 
-	if (result == TCL_ERROR) {
-	    break;
-	}
+        if (result == TCL_ERROR) {
+            break;
+        }
     }
     return result;
 }
@@ -208,8 +198,7 @@ FileCopyRename(Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[], int copyFla
  *
  *----------------------------------------------------------------------
  */
-int
-TclFileMakeDirsCmd(Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+int TclFileMakeDirsCmd(Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
     Tcl_Obj *errfile;
     int result, i, j, pobjc;
@@ -221,57 +210,55 @@ TclFileMakeDirsCmd(Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 
     result = TCL_OK;
     for (i = 2; i < objc; i++) {
-	if (Tcl_FSConvertToPathType(interp, objv[i]) != TCL_OK) {
-	    result = TCL_ERROR;
-	    break;
-	}
+        if (Tcl_FSConvertToPathType(interp, objv[i]) != TCL_OK) {
+            result = TCL_ERROR;
+            break;
+        }
 
-	split = Tcl_FSSplitPath(objv[i],&pobjc);
-	if (pobjc == 0) {
-	    errno = ENOENT;
-	    errfile = objv[i];
-	    break;
-	}
-	for (j = 0; j < pobjc; j++) {
-	    target = Tcl_FSJoinPath(split, j + 1);
-	    Tcl_IncrRefCount(target);
-	    /*
+        split = Tcl_FSSplitPath(objv[i], &pobjc);
+        if (pobjc == 0) {
+            errno = ENOENT;
+            errfile = objv[i];
+            break;
+        }
+        for (j = 0; j < pobjc; j++) {
+            target = Tcl_FSJoinPath(split, j + 1);
+            Tcl_IncrRefCount(target);
+            /*
 	     * Call Tcl_FSStat() so that if target is a symlink that
 	     * points to a directory we will create subdirectories in
 	     * that directory.
 	     */
 
-	    if (Tcl_FSStat(target, &statBuf) == 0) {
-		if (!S_ISDIR(statBuf.st_mode)) {
-		    errno = EEXIST;
-		    errfile = target;
-		    goto done;
-		}
-	    } else if ((errno != ENOENT)
-		    || (Tcl_FSCreateDirectory(target) != TCL_OK)) {
-		errfile = target;
-		goto done;
-	    }
-	    /* Forget about this sub-path */
-	    Tcl_DecrRefCount(target);
-	    target = NULL;
-	}
-	Tcl_DecrRefCount(split);
-	split = NULL;
+            if (Tcl_FSStat(target, &statBuf) == 0) {
+                if (!S_ISDIR(statBuf.st_mode)) {
+                    errno = EEXIST;
+                    errfile = target;
+                    goto done;
+                }
+            } else if ((errno != ENOENT) || (Tcl_FSCreateDirectory(target) != TCL_OK)) {
+                errfile = target;
+                goto done;
+            }
+            /* Forget about this sub-path */
+            Tcl_DecrRefCount(target);
+            target = NULL;
+        }
+        Tcl_DecrRefCount(split);
+        split = NULL;
     }
 
-    done:
+done:
     if (errfile != NULL) {
-	Tcl_AppendResult(interp, "can't create directory \"",
-		Tcl_GetString(errfile), "\": ", Tcl_PosixError(interp),
-		(char *) NULL);
-	result = TCL_ERROR;
+        Tcl_AppendResult(interp, "can't create directory \"", Tcl_GetString(errfile),
+                         "\": ", Tcl_PosixError(interp), (char *)NULL);
+        result = TCL_ERROR;
     }
     if (split != NULL) {
-	Tcl_DecrRefCount(split);
+        Tcl_DecrRefCount(split);
     }
     if (target != NULL) {
-	Tcl_DecrRefCount(target);
+        Tcl_DecrRefCount(target);
     }
     return result;
 }
@@ -293,8 +280,7 @@ TclFileMakeDirsCmd(Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
  *----------------------------------------------------------------------
  */
 
-int
-TclFileDeleteCmd(Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+int TclFileDeleteCmd(Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
     int i, force, result;
     Tcl_Obj *errfile;
@@ -302,97 +288,94 @@ TclFileDeleteCmd(Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 
     i = FileForceOption(interp, objc - 2, objv + 2, &force);
     if (i < 0) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
     i += 2;
     if ((objc - i) < 1) {
-	Tcl_AppendResult(interp, "wrong # args: should be \"",
-		Tcl_GetString(objv[0]), " ", Tcl_GetString(objv[1]),
-		" ?options? file ?file ...?\"", (char *) NULL);
-	return TCL_ERROR;
+        Tcl_AppendResult(interp, "wrong # args: should be \"", Tcl_GetString(objv[0]), " ",
+                         Tcl_GetString(objv[1]), " ?options? file ?file ...?\"", (char *)NULL);
+        return TCL_ERROR;
     }
 
     errfile = NULL;
     result = TCL_OK;
 
-    for ( ; i < objc; i++) {
-	Tcl_StatBuf statBuf;
+    for (; i < objc; i++) {
+        Tcl_StatBuf statBuf;
 
-	errfile = objv[i];
-	if (Tcl_FSConvertToPathType(interp, objv[i]) != TCL_OK) {
-	    result = TCL_ERROR;
-	    goto done;
-	}
+        errfile = objv[i];
+        if (Tcl_FSConvertToPathType(interp, objv[i]) != TCL_OK) {
+            result = TCL_ERROR;
+            goto done;
+        }
 
-	/*
+        /*
 	 * Call lstat() to get info so can delete symbolic link itself.
 	 */
 
-	if (Tcl_FSLstat(objv[i], &statBuf) != 0) {
-	    /*
+        if (Tcl_FSLstat(objv[i], &statBuf) != 0) {
+            /*
 	     * Trying to delete a file that does not exist is not
 	     * considered an error, just a no-op
 	     */
 
-	    if (errno != ENOENT) {
-		result = TCL_ERROR;
-	    }
-	} else if (S_ISDIR(statBuf.st_mode)) {
-	    /*
+            if (errno != ENOENT) {
+                result = TCL_ERROR;
+            }
+        } else if (S_ISDIR(statBuf.st_mode)) {
+            /*
 	     * We own a reference count on errorBuffer, if it was set
 	     * as a result of this call.
 	     */
-	    result = Tcl_FSRemoveDirectory(objv[i], force, &errorBuffer);
-	    if (result != TCL_OK) {
-		if ((force == 0) && (errno == EEXIST)) {
-		    Tcl_AppendResult(interp, "error deleting \"",
-			    Tcl_GetString(objv[i]),
-			    "\": directory not empty", (char *) NULL);
-		    Tcl_PosixError(interp);
-		    goto done;
-		}
+            result = Tcl_FSRemoveDirectory(objv[i], force, &errorBuffer);
+            if (result != TCL_OK) {
+                if ((force == 0) && (errno == EEXIST)) {
+                    Tcl_AppendResult(interp, "error deleting \"", Tcl_GetString(objv[i]),
+                                     "\": directory not empty", (char *)NULL);
+                    Tcl_PosixError(interp);
+                    goto done;
+                }
 
-		/*
+                /*
 		 * If possible, use the untranslated name for the file.
 		 */
 
-		errfile = errorBuffer;
-		/* FS supposed to check between translated objv and errfile */
-		if (Tcl_FSEqualPaths(objv[i], errfile)) {
-		    errfile = objv[i];
-		}
-	    }
-	} else {
-	    result = Tcl_FSDeleteFile(objv[i]);
-	}
+                errfile = errorBuffer;
+                /* FS supposed to check between translated objv and errfile */
+                if (Tcl_FSEqualPaths(objv[i], errfile)) {
+                    errfile = objv[i];
+                }
+            }
+        } else {
+            result = Tcl_FSDeleteFile(objv[i]);
+        }
 
-	if (result != TCL_OK) {
-	    result = TCL_ERROR;
-	    /*
+        if (result != TCL_OK) {
+            result = TCL_ERROR;
+            /*
 	     * It is important that we break on error, otherwise we
 	     * might end up owning reference counts on numerous
 	     * errorBuffers.
 	     */
-	    break;
-	}
+            break;
+        }
     }
     if (result != TCL_OK) {
-	if (errfile == NULL) {
-	    /*
+        if (errfile == NULL) {
+            /*
 	     * We try to accomodate poor error results from our
 	     * Tcl_FS calls
 	     */
-	    Tcl_AppendResult(interp, "error deleting unknown file: ",
-		    Tcl_PosixError(interp), (char *) NULL);
-	} else {
-	    Tcl_AppendResult(interp, "error deleting \"",
-		    Tcl_GetString(errfile), "\": ",
-		    Tcl_PosixError(interp), (char *) NULL);
-	}
+            Tcl_AppendResult(interp, "error deleting unknown file: ", Tcl_PosixError(interp),
+                             (char *)NULL);
+        } else {
+            Tcl_AppendResult(interp, "error deleting \"", Tcl_GetString(errfile),
+                             "\": ", Tcl_PosixError(interp), (char *)NULL);
+        }
     }
-    done:
+done:
     if (errorBuffer != NULL) {
-	Tcl_DecrRefCount(errorBuffer);
+        Tcl_DecrRefCount(errorBuffer);
     }
     return result;
 }
@@ -416,8 +399,8 @@ TclFileDeleteCmd(Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
  *----------------------------------------------------------------------
  */
 
-static int
-CopyRenameOneFile(Tcl_Interp * interp, Tcl_Obj * source, Tcl_Obj * target, int copyFlag, int force)
+static int CopyRenameOneFile(Tcl_Interp *interp, Tcl_Obj *source, Tcl_Obj *target, int copyFlag,
+                             int force)
 {
     int result;
     Tcl_Obj *errfile, *errorBuffer;
@@ -426,10 +409,10 @@ CopyRenameOneFile(Tcl_Interp * interp, Tcl_Obj * source, Tcl_Obj * target, int c
     Tcl_StatBuf sourceStatBuf, targetStatBuf;
 
     if (Tcl_FSConvertToPathType(interp, source) != TCL_OK) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
     if (Tcl_FSConvertToPathType(interp, target) != TCL_OK) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
 
     errfile = NULL;
@@ -444,20 +427,20 @@ CopyRenameOneFile(Tcl_Interp * interp, Tcl_Obj * source, Tcl_Obj * target, int c
      */
 
     if (Tcl_FSLstat(source, &sourceStatBuf) != 0) {
-	errfile = source;
-	goto done;
+        errfile = source;
+        goto done;
     }
     if (Tcl_FSLstat(target, &targetStatBuf) != 0) {
-	if (errno != ENOENT) {
-	    errfile = target;
-	    goto done;
-	}
+        if (errno != ENOENT) {
+            errfile = target;
+            goto done;
+        }
     } else {
-	if (force == 0) {
-	    errno = EEXIST;
-	    errfile = target;
-	    goto done;
-	}
+        if (force == 0) {
+            errno = EEXIST;
+            errfile = target;
+            goto done;
+        }
 
         /*
          * Prevent copying or renaming a file onto itself.  Under Windows,
@@ -468,55 +451,50 @@ CopyRenameOneFile(Tcl_Interp * interp, Tcl_Obj * source, Tcl_Obj * target, int c
 
         if ((sourceStatBuf.st_ino != 0) && (targetStatBuf.st_ino != 0)) {
             if ((sourceStatBuf.st_ino == targetStatBuf.st_ino) &&
-            	    (sourceStatBuf.st_dev == targetStatBuf.st_dev)) {
-            	result = TCL_OK;
-            	goto done;
+                (sourceStatBuf.st_dev == targetStatBuf.st_dev)) {
+                result = TCL_OK;
+                goto done;
             }
         }
 
-	/*
+        /*
 	 * Prevent copying/renaming a file onto a directory and
 	 * vice-versa.  This is a policy decision based on the fact that
 	 * existing implementations of copy and rename on all platforms
 	 * also prevent this.
 	 */
 
-	if (S_ISDIR(sourceStatBuf.st_mode)
-                && !S_ISDIR(targetStatBuf.st_mode)) {
-	    errno = EISDIR;
-	    Tcl_AppendResult(interp, "can't overwrite file \"",
-		    Tcl_GetString(target), "\" with directory \"",
-		    Tcl_GetString(source), "\"", (char *) NULL);
-	    goto done;
-	}
-	if (!S_ISDIR(sourceStatBuf.st_mode)
-	        && S_ISDIR(targetStatBuf.st_mode)) {
-	    errno = EISDIR;
-	    Tcl_AppendResult(interp, "can't overwrite directory \"",
-		    Tcl_GetString(target), "\" with file \"",
-		    Tcl_GetString(source), "\"", (char *) NULL);
-	    goto done;
-	}
+        if (S_ISDIR(sourceStatBuf.st_mode) && !S_ISDIR(targetStatBuf.st_mode)) {
+            errno = EISDIR;
+            Tcl_AppendResult(interp, "can't overwrite file \"", Tcl_GetString(target),
+                             "\" with directory \"", Tcl_GetString(source), "\"", (char *)NULL);
+            goto done;
+        }
+        if (!S_ISDIR(sourceStatBuf.st_mode) && S_ISDIR(targetStatBuf.st_mode)) {
+            errno = EISDIR;
+            Tcl_AppendResult(interp, "can't overwrite directory \"", Tcl_GetString(target),
+                             "\" with file \"", Tcl_GetString(source), "\"", (char *)NULL);
+            goto done;
+        }
     }
 
     if (copyFlag == 0) {
-	result = Tcl_FSRenameFile(source, target);
-	if (result == TCL_OK) {
-	    goto done;
-	}
+        result = Tcl_FSRenameFile(source, target);
+        if (result == TCL_OK) {
+            goto done;
+        }
 
-	if (errno == EINVAL) {
-	    Tcl_AppendResult(interp, "error renaming \"",
-		    Tcl_GetString(source), "\" to \"",
-		    Tcl_GetString(target), "\": trying to rename a volume or ",
-		    "move a directory into itself", (char *) NULL);
-	    goto done;
-	} else if (errno != EXDEV) {
-	    errfile = target;
-	    goto done;
-	}
+        if (errno == EINVAL) {
+            Tcl_AppendResult(interp, "error renaming \"", Tcl_GetString(source), "\" to \"",
+                             Tcl_GetString(target), "\": trying to rename a volume or ",
+                             "move a directory into itself", (char *)NULL);
+            goto done;
+        } else if (errno != EXDEV) {
+            errfile = target;
+            goto done;
+        }
 
-	/*
+        /*
 	 * The rename failed because the move was across file systems.
 	 * Fall through to copy file and then remove original.  Note that
 	 * the low-level Tcl_FSRenameFileProc in the filesystem is allowed
@@ -572,118 +550,110 @@ CopyRenameOneFile(Tcl_Interp * interp, Tcl_Obj * source, Tcl_Obj * target, int c
 #endif
 
     if (S_ISDIR(sourceStatBuf.st_mode)) {
-	result = Tcl_FSCopyDirectory(actualSource, target, &errorBuffer);
-	if (result != TCL_OK) {
-	    if (errno == EXDEV) {
-		/*
+        result = Tcl_FSCopyDirectory(actualSource, target, &errorBuffer);
+        if (result != TCL_OK) {
+            if (errno == EXDEV) {
+                /*
 		 * The copy failed because we're trying to do a
 		 * cross-filesystem copy.  We do this through our Tcl
 		 * library.
 		 */
-		Tcl_SavedResult savedResult;
-		Tcl_Obj *copyCommand = Tcl_NewListObj(0,NULL);
-		Tcl_IncrRefCount(copyCommand);
-		Tcl_ListObjAppendElement(interp, copyCommand,
-			Tcl_NewStringObj("::tcl::CopyDirectory",-1));
-		if (copyFlag) {
-		    Tcl_ListObjAppendElement(interp, copyCommand,
-					     Tcl_NewStringObj("copying",-1));
-		} else {
-		    Tcl_ListObjAppendElement(interp, copyCommand,
-					     Tcl_NewStringObj("renaming",-1));
-		}
-		Tcl_ListObjAppendElement(interp, copyCommand, source);
-		Tcl_ListObjAppendElement(interp, copyCommand, target);
-		Tcl_SaveResult(interp, &savedResult);
-		result = Tcl_EvalObjEx(interp, copyCommand,
-				       TCL_EVAL_GLOBAL | TCL_EVAL_DIRECT);
-		Tcl_DecrRefCount(copyCommand);
-		if (result != TCL_OK) {
-		    /*
+                Tcl_SavedResult savedResult;
+                Tcl_Obj *copyCommand = Tcl_NewListObj(0, NULL);
+                Tcl_IncrRefCount(copyCommand);
+                Tcl_ListObjAppendElement(interp, copyCommand,
+                                         Tcl_NewStringObj("::tcl::CopyDirectory", -1));
+                if (copyFlag) {
+                    Tcl_ListObjAppendElement(interp, copyCommand, Tcl_NewStringObj("copying", -1));
+                } else {
+                    Tcl_ListObjAppendElement(interp, copyCommand, Tcl_NewStringObj("renaming", -1));
+                }
+                Tcl_ListObjAppendElement(interp, copyCommand, source);
+                Tcl_ListObjAppendElement(interp, copyCommand, target);
+                Tcl_SaveResult(interp, &savedResult);
+                result = Tcl_EvalObjEx(interp, copyCommand, TCL_EVAL_GLOBAL | TCL_EVAL_DIRECT);
+                Tcl_DecrRefCount(copyCommand);
+                if (result != TCL_OK) {
+                    /*
 		     * There was an error in the Tcl-level copy.
 		     * We will pass on the Tcl error message and
 		     * can ensure this by setting errfile to NULL
 		     */
-		    Tcl_DiscardResult(&savedResult);
-		    errfile = NULL;
-		} else {
-		    /* The copy was successful */
-		    Tcl_RestoreResult(interp, &savedResult);
-		}
-	    } else {
-		errfile = errorBuffer;
-		if (Tcl_FSEqualPaths(errfile, source)) {
-		    errfile = source;
-		} else if (Tcl_FSEqualPaths(errfile, target)) {
-		    errfile = target;
-		}
-	    }
-	}
+                    Tcl_DiscardResult(&savedResult);
+                    errfile = NULL;
+                } else {
+                    /* The copy was successful */
+                    Tcl_RestoreResult(interp, &savedResult);
+                }
+            } else {
+                errfile = errorBuffer;
+                if (Tcl_FSEqualPaths(errfile, source)) {
+                    errfile = source;
+                } else if (Tcl_FSEqualPaths(errfile, target)) {
+                    errfile = target;
+                }
+            }
+        }
     } else {
-	result = Tcl_FSCopyFile(actualSource, target);
-	if ((result != TCL_OK) && (errno == EXDEV)) {
-	    result = TclCrossFilesystemCopy(interp, source, target);
-	}
-	if (result != TCL_OK) {
-	    /*
+        result = Tcl_FSCopyFile(actualSource, target);
+        if ((result != TCL_OK) && (errno == EXDEV)) {
+            result = TclCrossFilesystemCopy(interp, source, target);
+        }
+        if (result != TCL_OK) {
+            /*
 	     * We could examine 'errno' to double-check if the problem
 	     * was with the target, but we checked the source above,
 	     * so it should be quite clear
 	     */
-	    errfile = target;
-	    /*
+            errfile = target;
+            /*
 	     * We now need to reset the result, because the above call,
 	     * if it failed, may have put an error message in place.
 	     * (Ideally we would prefer not to pass an interpreter in
 	     * above, but the channel IO code used by
 	     * TclCrossFilesystemCopy currently requires one)
 	     */
-	    Tcl_ResetResult(interp);
-	}
+            Tcl_ResetResult(interp);
+        }
     }
     if ((copyFlag == 0) && (result == TCL_OK)) {
-	if (S_ISDIR(sourceStatBuf.st_mode)) {
-	    result = Tcl_FSRemoveDirectory(source, 1, &errorBuffer);
-	    if (result != TCL_OK) {
-		if (Tcl_FSEqualPaths(errfile, source) == 0) {
-		    errfile = source;
-		}
-	    }
-	} else {
-	    result = Tcl_FSDeleteFile(source);
-	    if (result != TCL_OK) {
-		errfile = source;
-	    }
-	}
-	if (result != TCL_OK) {
-	    Tcl_AppendResult(interp, "can't unlink \"",
-		Tcl_GetString(errfile), "\": ",
-		Tcl_PosixError(interp), (char *) NULL);
-	    errfile = NULL;
-	}
+        if (S_ISDIR(sourceStatBuf.st_mode)) {
+            result = Tcl_FSRemoveDirectory(source, 1, &errorBuffer);
+            if (result != TCL_OK) {
+                if (Tcl_FSEqualPaths(errfile, source) == 0) {
+                    errfile = source;
+                }
+            }
+        } else {
+            result = Tcl_FSDeleteFile(source);
+            if (result != TCL_OK) {
+                errfile = source;
+            }
+        }
+        if (result != TCL_OK) {
+            Tcl_AppendResult(interp, "can't unlink \"", Tcl_GetString(errfile),
+                             "\": ", Tcl_PosixError(interp), (char *)NULL);
+            errfile = NULL;
+        }
     }
 
-    done:
+done:
     if (errfile != NULL) {
-	Tcl_AppendResult(interp,
-		((copyFlag) ? "error copying \"" : "error renaming \""),
-		 Tcl_GetString(source), (char *) NULL);
-	if (errfile != source) {
-	    Tcl_AppendResult(interp, "\" to \"", Tcl_GetString(target),
-			     (char *) NULL);
-	    if (errfile != target) {
-		Tcl_AppendResult(interp, "\": \"", Tcl_GetString(errfile),
-				 (char *) NULL);
-	    }
-	}
-	Tcl_AppendResult(interp, "\": ", Tcl_PosixError(interp),
-		(char *) NULL);
+        Tcl_AppendResult(interp, ((copyFlag) ? "error copying \"" : "error renaming \""),
+                         Tcl_GetString(source), (char *)NULL);
+        if (errfile != source) {
+            Tcl_AppendResult(interp, "\" to \"", Tcl_GetString(target), (char *)NULL);
+            if (errfile != target) {
+                Tcl_AppendResult(interp, "\": \"", Tcl_GetString(errfile), (char *)NULL);
+            }
+        }
+        Tcl_AppendResult(interp, "\": ", Tcl_PosixError(interp), (char *)NULL);
     }
     if (errorBuffer != NULL) {
         Tcl_DecrRefCount(errorBuffer);
     }
     if (actualSource != NULL) {
-	Tcl_DecrRefCount(actualSource);
+        Tcl_DecrRefCount(actualSource);
     }
     return result;
 }
@@ -708,26 +678,25 @@ CopyRenameOneFile(Tcl_Interp * interp, Tcl_Obj * source, Tcl_Obj * target, int c
  *---------------------------------------------------------------------------
  */
 
-static int
-FileForceOption(Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[], int * forcePtr)
+static int FileForceOption(Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[], int *forcePtr)
 {
     int force, i;
 
     force = 0;
     for (i = 0; i < objc; i++) {
-	if (Tcl_GetString(objv[i])[0] != '-') {
-	    break;
-	}
-	if (strcmp(Tcl_GetString(objv[i]), "-force") == 0) {
-	    force = 1;
-	} else if (strcmp(Tcl_GetString(objv[i]), "--") == 0) {
-	    i++;
-	    break;
-	} else {
-	    Tcl_AppendResult(interp, "bad option \"", Tcl_GetString(objv[i]),
-		    "\": should be -force or --", (char *)NULL);
-	    return -1;
-	}
+        if (Tcl_GetString(objv[i])[0] != '-') {
+            break;
+        }
+        if (strcmp(Tcl_GetString(objv[i]), "-force") == 0) {
+            force = 1;
+        } else if (strcmp(Tcl_GetString(objv[i]), "--") == 0) {
+            i++;
+            break;
+        } else {
+            Tcl_AppendResult(interp, "bad option \"", Tcl_GetString(objv[i]),
+                             "\": should be -force or --", (char *)NULL);
+            return -1;
+        }
     }
     *forcePtr = force;
     return i;
@@ -753,8 +722,7 @@ FileForceOption(Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[], int * forc
  *---------------------------------------------------------------------------
  */
 
-static Tcl_Obj *
-FileBasename(Tcl_Interp * interp, Tcl_Obj * pathPtr)
+static Tcl_Obj *FileBasename(Tcl_Interp *interp, Tcl_Obj *pathPtr)
 {
     int objc;
     Tcl_Obj *splitPtr;
@@ -763,29 +731,28 @@ FileBasename(Tcl_Interp * interp, Tcl_Obj * pathPtr)
     splitPtr = Tcl_FSSplitPath(pathPtr, &objc);
 
     if (objc != 0) {
-	if ((objc == 1) && (*Tcl_GetString(pathPtr) == '~')) {
-	    Tcl_DecrRefCount(splitPtr);
-	    if (Tcl_FSConvertToPathType(interp, pathPtr) != TCL_OK) {
-		return NULL;
-	    }
-	    splitPtr = Tcl_FSSplitPath(pathPtr, &objc);
-	}
+        if ((objc == 1) && (*Tcl_GetString(pathPtr) == '~')) {
+            Tcl_DecrRefCount(splitPtr);
+            if (Tcl_FSConvertToPathType(interp, pathPtr) != TCL_OK) {
+                return NULL;
+            }
+            splitPtr = Tcl_FSSplitPath(pathPtr, &objc);
+        }
 
-	/*
+        /*
 	 * Return the last component, unless it is the only component, and it
 	 * is the root of an absolute path.
 	 */
 
-	if (objc > 0) {
-	    Tcl_ListObjIndex(NULL, splitPtr, objc-1, &resultPtr);
-	    if ((objc == 1) &&
-	      (Tcl_FSGetPathType(resultPtr) != TCL_PATH_RELATIVE)) {
-		resultPtr = NULL;
-	    }
-	}
+        if (objc > 0) {
+            Tcl_ListObjIndex(NULL, splitPtr, objc - 1, &resultPtr);
+            if ((objc == 1) && (Tcl_FSGetPathType(resultPtr) != TCL_PATH_RELATIVE)) {
+                resultPtr = NULL;
+            }
+        }
     }
     if (resultPtr == NULL) {
-	resultPtr = Tcl_NewObj();
+        resultPtr = Tcl_NewObj();
     }
     Tcl_IncrRefCount(resultPtr);
     Tcl_DecrRefCount(splitPtr);
@@ -827,24 +794,22 @@ FileBasename(Tcl_Interp * interp, Tcl_Obj * pathPtr)
  *----------------------------------------------------------------------
  */
 
-int
-TclFileAttrsCmd(Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+int TclFileAttrsCmd(Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
     int result;
-    CONST char ** attributeStrings;
-    Tcl_Obj* objStrings = NULL;
+    CONST char **attributeStrings;
+    Tcl_Obj *objStrings = NULL;
     int numObjStrings = -1;
     Tcl_Obj *filePtr;
 
     if (objc < 3) {
-	Tcl_WrongNumArgs(interp, 2, objv,
-		"name ?option? ?value? ?option value ...?");
-	return TCL_ERROR;
+        Tcl_WrongNumArgs(interp, 2, objv, "name ?option? ?value? ?option value ...?");
+        return TCL_ERROR;
     }
 
     filePtr = objv[2];
     if (Tcl_FSConvertToPathType(interp, filePtr) != TCL_OK) {
-    	return TCL_ERROR;
+        return TCL_ERROR;
     }
 
     objc -= 3;
@@ -853,126 +818,121 @@ TclFileAttrsCmd(Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
     Tcl_SetErrno(0);
     attributeStrings = Tcl_FSFileAttrStrings(filePtr, &objStrings);
     if (attributeStrings == NULL) {
-	int index;
-	Tcl_Obj *objPtr;
-	if (objStrings == NULL) {
-	    if (Tcl_GetErrno() != 0) {
-		/*
+        int index;
+        Tcl_Obj *objPtr;
+        if (objStrings == NULL) {
+            if (Tcl_GetErrno() != 0) {
+                /*
 		 * There was an error, probably that the filePtr is
 		 * not accepted by any filesystem
 		 */
-		Tcl_AppendStringsToObj(Tcl_GetObjResult(interp),
-			"could not read \"", Tcl_GetString(filePtr),
-			"\": ", Tcl_PosixError(interp),
-			(char *) NULL);
-		return TCL_ERROR;
-	    }
-	    goto end;
-	}
-	/* We own the object now */
-	Tcl_IncrRefCount(objStrings);
+                Tcl_AppendStringsToObj(Tcl_GetObjResult(interp), "could not read \"",
+                                       Tcl_GetString(filePtr), "\": ", Tcl_PosixError(interp),
+                                       (char *)NULL);
+                return TCL_ERROR;
+            }
+            goto end;
+        }
+        /* We own the object now */
+        Tcl_IncrRefCount(objStrings);
         /* Use objStrings as a list object */
-	if (Tcl_ListObjLength(interp, objStrings, &numObjStrings) != TCL_OK) {
-	    goto end;
-	}
-	attributeStrings = (CONST char **)
-		ckalloc ((1+numObjStrings) * sizeof(char*));
-	for (index = 0; index < numObjStrings; index++) {
-	    Tcl_ListObjIndex(interp, objStrings, index, &objPtr);
-	    attributeStrings[index] = Tcl_GetString(objPtr);
-	}
-	attributeStrings[index] = NULL;
+        if (Tcl_ListObjLength(interp, objStrings, &numObjStrings) != TCL_OK) {
+            goto end;
+        }
+        attributeStrings = (CONST char **)ckalloc((1 + numObjStrings) * sizeof(char *));
+        for (index = 0; index < numObjStrings; index++) {
+            Tcl_ListObjIndex(interp, objStrings, index, &objPtr);
+            attributeStrings[index] = Tcl_GetString(objPtr);
+        }
+        attributeStrings[index] = NULL;
     }
     if (objc == 0) {
-	/*
+        /*
 	 * Get all attributes.
 	 */
 
-	int index;
-	Tcl_Obj *listPtr;
+        int index;
+        Tcl_Obj *listPtr;
 
-	listPtr = Tcl_NewListObj(0, NULL);
-	for (index = 0; attributeStrings[index] != NULL; index++) {
-	    Tcl_Obj *objPtr = Tcl_NewStringObj(attributeStrings[index], -1);
-	    Tcl_ListObjAppendElement(interp, listPtr, objPtr);
-	    /* We now forget about objPtr, it is in the list */
-	    objPtr = NULL;
-	    if (Tcl_FSFileAttrsGet(interp, index, filePtr,
-		    &objPtr) != TCL_OK) {
-		Tcl_DecrRefCount(listPtr);
-		goto end;
-	    }
-	    Tcl_ListObjAppendElement(interp, listPtr, objPtr);
-	}
-    	Tcl_SetObjResult(interp, listPtr);
+        listPtr = Tcl_NewListObj(0, NULL);
+        for (index = 0; attributeStrings[index] != NULL; index++) {
+            Tcl_Obj *objPtr = Tcl_NewStringObj(attributeStrings[index], -1);
+            Tcl_ListObjAppendElement(interp, listPtr, objPtr);
+            /* We now forget about objPtr, it is in the list */
+            objPtr = NULL;
+            if (Tcl_FSFileAttrsGet(interp, index, filePtr, &objPtr) != TCL_OK) {
+                Tcl_DecrRefCount(listPtr);
+                goto end;
+            }
+            Tcl_ListObjAppendElement(interp, listPtr, objPtr);
+        }
+        Tcl_SetObjResult(interp, listPtr);
     } else if (objc == 1) {
-	/*
+        /*
 	 * Get one attribute.
 	 */
 
-	int index;
-	Tcl_Obj *objPtr = NULL;
+        int index;
+        Tcl_Obj *objPtr = NULL;
 
-	if (numObjStrings == 0) {
-	    Tcl_AppendResult(interp, "bad option \"",
-		    Tcl_GetString(objv[0]), "\", there are no file attributes"
-			     " in this filesystem.", (char *) NULL);
-	    goto end;
-	}
+        if (numObjStrings == 0) {
+            Tcl_AppendResult(interp, "bad option \"", Tcl_GetString(objv[0]),
+                             "\", there are no file attributes"
+                             " in this filesystem.",
+                             (char *)NULL);
+            goto end;
+        }
 
-	if (Tcl_GetIndexFromObj(interp, objv[0], attributeStrings,
-		"option", 0, &index) != TCL_OK) {
-	    goto end;
-	}
-	if (Tcl_FSFileAttrsGet(interp, index, filePtr,
-		&objPtr) != TCL_OK) {
-	    goto end;
-	}
-	Tcl_SetObjResult(interp, objPtr);
+        if (Tcl_GetIndexFromObj(interp, objv[0], attributeStrings, "option", 0, &index) != TCL_OK) {
+            goto end;
+        }
+        if (Tcl_FSFileAttrsGet(interp, index, filePtr, &objPtr) != TCL_OK) {
+            goto end;
+        }
+        Tcl_SetObjResult(interp, objPtr);
     } else {
-	/*
+        /*
 	 * Set option/value pairs.
 	 */
 
-	int i, index;
+        int i, index;
 
-	if (numObjStrings == 0) {
-	    Tcl_AppendResult(interp, "bad option \"",
-		    Tcl_GetString(objv[0]), "\", there are no file attributes"
-			     " in this filesystem.", (char *) NULL);
-	    goto end;
-	}
+        if (numObjStrings == 0) {
+            Tcl_AppendResult(interp, "bad option \"", Tcl_GetString(objv[0]),
+                             "\", there are no file attributes"
+                             " in this filesystem.",
+                             (char *)NULL);
+            goto end;
+        }
 
-    	for (i = 0; i < objc ; i += 2) {
-    	    if (Tcl_GetIndexFromObj(interp, objv[i], attributeStrings,
-		    "option", 0, &index) != TCL_OK) {
-		goto end;
-    	    }
-	    if (i + 1 == objc) {
-		Tcl_AppendResult(interp, "value for \"",
-			Tcl_GetString(objv[i]), "\" missing",
-			(char *) NULL);
-		goto end;
-	    }
-    	    if (Tcl_FSFileAttrsSet(interp, index, filePtr,
-    	    	    objv[i + 1]) != TCL_OK) {
-		goto end;
-    	    }
-    	}
+        for (i = 0; i < objc; i += 2) {
+            if (Tcl_GetIndexFromObj(interp, objv[i], attributeStrings, "option", 0, &index) !=
+                TCL_OK) {
+                goto end;
+            }
+            if (i + 1 == objc) {
+                Tcl_AppendResult(interp, "value for \"", Tcl_GetString(objv[i]), "\" missing",
+                                 (char *)NULL);
+                goto end;
+            }
+            if (Tcl_FSFileAttrsSet(interp, index, filePtr, objv[i + 1]) != TCL_OK) {
+                goto end;
+            }
+        }
     }
     result = TCL_OK;
 
-    end:
+end:
     if (numObjStrings != -1) {
-	/* Free up the array we allocated */
-	ckfree((char*)attributeStrings);
-	/*
+        /* Free up the array we allocated */
+        ckfree((char *)attributeStrings);
+        /*
 	 * We don't need this object that was passed to us
 	 * any more.
 	 */
-	if (objStrings != NULL) {
-	    Tcl_DecrRefCount(objStrings);
-	}
+        if (objStrings != NULL) {
+            Tcl_DecrRefCount(objStrings);
+        }
     }
     return result;
 }

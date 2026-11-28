@@ -13,7 +13,6 @@
  * RCS: @(#) $Id: tkStubLib.c,v 1.8 2002/08/31 06:12:27 das Exp $
  */
 
-
 /*
  * We need to ensure that we use the stub macros so that this file contains
  * no references to any of the stub functions.  This will make it possible
@@ -66,7 +65,6 @@ TkIntStubs *tkIntStubsPtr;
 TkIntPlatStubs *tkIntPlatStubsPtr;
 TkIntXlibStubs *tkIntXlibStubsPtr;
 
-
 /*
  *----------------------------------------------------------------------
  *
@@ -89,22 +87,18 @@ TkIntXlibStubs *tkIntXlibStubsPtr;
 #undef Tk_InitStubs
 #endif
 
-CONST char *
-Tk_InitStubs(Tcl_Interp * interp, char * version, int exact)
+CONST char *Tk_InitStubs(Tcl_Interp *interp, char *version, int exact)
 {
     CONST char *actualVersion;
 
-    actualVersion = Tcl_PkgRequireEx(interp, "Tk", version, exact,
-		(ClientData *) &tkStubsPtr);
+    actualVersion = Tcl_PkgRequireEx(interp, "Tk", version, exact, (ClientData *)&tkStubsPtr);
     if (!actualVersion) {
-	return NULL;
+        return NULL;
     }
 
     if (!tkStubsPtr) {
-	Tcl_SetResult(interp,
-		"This implementation of Tk does not support stubs",
-		TCL_STATIC);
-	return NULL;
+        Tcl_SetResult(interp, "This implementation of Tk does not support stubs", TCL_STATIC);
+        return NULL;
     }
 
     tkPlatStubsPtr = tkStubsPtr->hooks->tkPlatStubs;

@@ -24,17 +24,17 @@
  * Declarations of static variables used in this file.
  */
 
-static int captured = 0;		/* 1 if mouse is currently captured. */
+static int captured = 0;                /* 1 if mouse is currently captured. */
 static TkWindow *keyboardWinPtr = NULL; /* Current keyboard grab window. */
-static Tcl_TimerToken mouseTimer;	/* Handle to the latest mouse timer. */
-static int mouseTimerSet = 0;		/* 1 if the mouse timer is active. */
+static Tcl_TimerToken mouseTimer;       /* Handle to the latest mouse timer. */
+static int mouseTimerSet = 0;           /* 1 if the mouse timer is active. */
 
 /*
  * Forward declarations of procedures used in this file.
  */
 
-static void		MouseTimerProc _ANSI_ARGS_((ClientData clientData));
-
+static void MouseTimerProc _ANSI_ARGS_((ClientData clientData));
+
 /*
  *----------------------------------------------------------------------
  *
@@ -51,41 +51,40 @@ static void		MouseTimerProc _ANSI_ARGS_((ClientData clientData));
  *----------------------------------------------------------------------
  */
 
-int
-TkWinGetModifierState()
+int TkWinGetModifierState()
 {
     int state = 0;
 
     if (GetKeyState(VK_SHIFT) & 0x8000) {
-	state |= ShiftMask;
+        state |= ShiftMask;
     }
     if (GetKeyState(VK_CONTROL) & 0x8000) {
-	state |= ControlMask;
+        state |= ControlMask;
     }
     if (GetKeyState(VK_MENU) & 0x8000) {
-	state |= ALT_MASK;
+        state |= ALT_MASK;
     }
     if (GetKeyState(VK_CAPITAL) & 0x0001) {
-	state |= LockMask;
+        state |= LockMask;
     }
     if (GetKeyState(VK_NUMLOCK) & 0x0001) {
-	state |= Mod1Mask;
+        state |= Mod1Mask;
     }
     if (GetKeyState(VK_SCROLL) & 0x0001) {
-	state |= Mod3Mask;
+        state |= Mod3Mask;
     }
     if (GetKeyState(VK_LBUTTON) & 0x8000) {
-	state |= Button1Mask;
+        state |= Button1Mask;
     }
     if (GetKeyState(VK_MBUTTON) & 0x8000) {
-	state |= Button2Mask;
+        state |= Button2Mask;
     }
     if (GetKeyState(VK_RBUTTON) & 0x8000) {
-	state |= Button3Mask;
+        state |= Button3Mask;
     }
     return state;
 }
-
+
 /*
  *----------------------------------------------------------------------
  *
@@ -105,8 +104,7 @@ TkWinGetModifierState()
  *----------------------------------------------------------------------
  */
 
-void
-Tk_PointerEvent(HWND hwnd, int x, int y)
+void Tk_PointerEvent(HWND hwnd, int x, int y)
 {
     POINT pos;
     int state;
@@ -120,7 +118,7 @@ Tk_PointerEvent(HWND hwnd, int x, int y)
      */
 
     if (hwnd) {
-	ClientToScreen(hwnd, &pos);
+        ClientToScreen(hwnd, &pos);
     }
 
     /*
@@ -132,7 +130,7 @@ Tk_PointerEvent(HWND hwnd, int x, int y)
      */
 
     if (captured || hwnd == NULL) {
-	hwnd = WindowFromPoint(pos);
+        hwnd = WindowFromPoint(pos);
     }
     tkwin = Tk_HWNDToWindow(hwnd);
 
@@ -141,12 +139,11 @@ Tk_PointerEvent(HWND hwnd, int x, int y)
     Tk_UpdatePointer(tkwin, pos.x, pos.y, state);
 
     if ((captured || tkwin) && !mouseTimerSet) {
-	mouseTimerSet = 1;
-	mouseTimer = Tcl_CreateTimerHandler(MOUSE_TIMER_INTERVAL,
-		MouseTimerProc, NULL);
+        mouseTimerSet = 1;
+        mouseTimer = Tcl_CreateTimerHandler(MOUSE_TIMER_INTERVAL, MouseTimerProc, NULL);
     }
 }
-
+
 /*
  *----------------------------------------------------------------------
  *
@@ -163,20 +160,18 @@ Tk_PointerEvent(HWND hwnd, int x, int y)
  *----------------------------------------------------------------------
  */
 
-int
-XGrabKeyboard(display, grab_window, owner_events, pointer_mode,
-	keyboard_mode, time)
-    Display* display;
-    Window grab_window;
-    Bool owner_events;
-    int pointer_mode;
-    int keyboard_mode;
-    Time time;
+int XGrabKeyboard(display, grab_window, owner_events, pointer_mode, keyboard_mode, time)
+Display *display;
+Window grab_window;
+Bool owner_events;
+int pointer_mode;
+int keyboard_mode;
+Time time;
 {
     keyboardWinPtr = TkWinGetWinPtr(grab_window);
     return GrabSuccess;
 }
-
+
 /*
  *----------------------------------------------------------------------
  *
@@ -193,12 +188,11 @@ XGrabKeyboard(display, grab_window, owner_events, pointer_mode,
  *----------------------------------------------------------------------
  */
 
-void
-XUngrabKeyboard(Display* display, Time time)
+void XUngrabKeyboard(Display *display, Time time)
 {
     keyboardWinPtr = NULL;
 }
-
+
 /*
  *----------------------------------------------------------------------
  *
@@ -216,8 +210,7 @@ XUngrabKeyboard(Display* display, Time time)
  *----------------------------------------------------------------------
  */
 
-void
-MouseTimerProc(ClientData clientData)
+void MouseTimerProc(ClientData clientData)
 {
     POINT pos;
 
@@ -231,7 +224,7 @@ MouseTimerProc(ClientData clientData)
     GetCursorPos(&pos);
     Tk_PointerEvent(NULL, pos.x, pos.y);
 }
-
+
 /*
  *----------------------------------------------------------------------
  *
@@ -248,15 +241,14 @@ MouseTimerProc(ClientData clientData)
  *----------------------------------------------------------------------
  */
 
-void
-TkWinCancelMouseTimer()
+void TkWinCancelMouseTimer()
 {
     if (mouseTimerSet) {
-	Tcl_DeleteTimerHandler(mouseTimer);
-	mouseTimerSet = 0;
+        Tcl_DeleteTimerHandler(mouseTimer);
+        mouseTimerSet = 0;
     }
 }
-
+
 /*
  *----------------------------------------------------------------------
  *
@@ -274,8 +266,7 @@ TkWinCancelMouseTimer()
  *----------------------------------------------------------------------
  */
 
-void
-TkGetPointerCoords(Tk_Window tkwin, int * xPtr, int * yPtr)
+void TkGetPointerCoords(Tk_Window tkwin, int *xPtr, int *yPtr)
 {
     POINT point;
 
@@ -283,7 +274,7 @@ TkGetPointerCoords(Tk_Window tkwin, int * xPtr, int * yPtr)
     *xPtr = point.x;
     *yPtr = point.y;
 }
-
+
 /*
  *----------------------------------------------------------------------
  *
@@ -303,18 +294,17 @@ TkGetPointerCoords(Tk_Window tkwin, int * xPtr, int * yPtr)
  *----------------------------------------------------------------------
  */
 
-Bool
-XQueryPointer(display, w, root_return, child_return, root_x_return,
-	root_y_return, win_x_return, win_y_return, mask_return)
-    Display* display;
-    Window w;
-    Window* root_return;
-    Window* child_return;
-    int* root_x_return;
-    int* root_y_return;
-    int* win_x_return;
-    int* win_y_return;
-    unsigned int* mask_return;
+Bool XQueryPointer(display, w, root_return, child_return, root_x_return, root_y_return,
+                   win_x_return, win_y_return, mask_return)
+Display *display;
+Window w;
+Window *root_return;
+Window *child_return;
+int *root_x_return;
+int *root_y_return;
+int *win_x_return;
+int *win_y_return;
+unsigned int *mask_return;
 {
     display->request++;
     TkGetPointerCoords(NULL, root_x_return, root_y_return);
@@ -339,25 +329,23 @@ XQueryPointer(display, w, root_return, child_return, root_x_return,
  *----------------------------------------------------------------------
  */
 
-void
-XWarpPointer(display, src_w, dest_w, src_x, src_y, src_width,
-	src_height, dest_x, dest_y)
-    Display* display;
-    Window src_w;
-    Window dest_w;
-    int src_x;
-    int src_y;
-    unsigned int src_width;
-    unsigned int src_height;
-    int dest_x;
-    int dest_y;
+void XWarpPointer(display, src_w, dest_w, src_x, src_y, src_width, src_height, dest_x,
+                  dest_y) Display *display;
+Window src_w;
+Window dest_w;
+int src_x;
+int src_y;
+unsigned int src_width;
+unsigned int src_height;
+int dest_x;
+int dest_y;
 {
     RECT r;
 
     GetWindowRect(Tk_GetHWND(dest_w), &r);
-    SetCursorPos(r.left+dest_x, r.top+dest_y);
+    SetCursorPos(r.left + dest_x, r.top + dest_y);
 }
-
+
 /*
  *----------------------------------------------------------------------
  *
@@ -374,15 +362,14 @@ XWarpPointer(display, src_w, dest_w, src_x, src_y, src_width,
  *----------------------------------------------------------------------
  */
 
-void
-XGetInputFocus(Display * display, Window * focus_return, int * revert_to_return)
+void XGetInputFocus(Display *display, Window *focus_return, int *revert_to_return)
 {
     Tk_Window tkwin = Tk_HWNDToWindow(GetFocus());
     *focus_return = tkwin ? Tk_WindowId(tkwin) : None;
     *revert_to_return = RevertToParent;
     display->request++;
 }
-
+
 /*
  *----------------------------------------------------------------------
  *
@@ -400,19 +387,17 @@ XGetInputFocus(Display * display, Window * focus_return, int * revert_to_return)
  *----------------------------------------------------------------------
  */
 
-
 #ifndef _LANG
 /* Perl/Tk has better one in tkWinWm.c which also does activate of toplevel */
-void
-XSetInputFocus(Display* display, Window focus, int revert_to, Time time)
+void XSetInputFocus(Display *display, Window focus, int revert_to, Time time)
 {
     display->request++;
     if (focus != None) {
-	SetFocus(Tk_GetHWND(focus));
+        SetFocus(Tk_GetHWND(focus));
     }
 }
 #endif
-
+
 /*
  *----------------------------------------------------------------------
  *
@@ -435,8 +420,7 @@ XSetInputFocus(Display* display, Window focus, int revert_to, Time time)
  *----------------------------------------------------------------------
  */
 
-int
-TkpChangeFocus(TkWindow * winPtr, int force)
+int TkpChangeFocus(TkWindow *winPtr, int force)
 {
     TkDisplay *dispPtr = winPtr->dispPtr;
     Window focusWindow;
@@ -444,15 +428,15 @@ TkpChangeFocus(TkWindow * winPtr, int force)
     TkWindow *winPtr2;
 
     if (!force) {
-	XGetInputFocus(dispPtr->display, &focusWindow, &dummy);
-	winPtr2 = (TkWindow *) Tk_IdToWindow(dispPtr->display, focusWindow);
-	if ((winPtr2 == NULL) || (winPtr2->mainPtr != winPtr->mainPtr)) {
-	    return 0;
-	}
+        XGetInputFocus(dispPtr->display, &focusWindow, &dummy);
+        winPtr2 = (TkWindow *)Tk_IdToWindow(dispPtr->display, focusWindow);
+        if ((winPtr2 == NULL) || (winPtr2->mainPtr != winPtr->mainPtr)) {
+            return 0;
+        }
     }
 
     if (winPtr->window == None) {
-	panic("ChangeXFocus got null X window");
+        panic("ChangeXFocus got null X window");
     }
 
     /*
@@ -461,10 +445,9 @@ TkpChangeFocus(TkWindow * winPtr, int force)
      */
 
     if (force) {
-	TkWinSetForegroundWindow(winPtr);
+        TkWinSetForegroundWindow(winPtr);
     }
-    XSetInputFocus(dispPtr->display, winPtr->window, RevertToParent,
-	    CurrentTime);
+    XSetInputFocus(dispPtr->display, winPtr->window, RevertToParent, CurrentTime);
 
     /*
      * Remember the current serial number for the X server and issue
@@ -477,7 +460,7 @@ TkpChangeFocus(TkWindow * winPtr, int force)
     XNoOp(winPtr->display);
     return serial;
 }
-
+
 /*
  *----------------------------------------------------------------------
  *
@@ -497,14 +480,13 @@ TkpChangeFocus(TkWindow * winPtr, int force)
  *----------------------------------------------------------------------
  */
 
-void
-TkpSetCapture(TkWindow * winPtr)
+void TkpSetCapture(TkWindow *winPtr)
 {
     if (winPtr) {
-	SetCapture(Tk_GetHWND(Tk_WindowId(winPtr)));
-	captured = 1;
+        SetCapture(Tk_GetHWND(Tk_WindowId(winPtr)));
+        captured = 1;
     } else {
-	captured = 0;
-	ReleaseCapture();
+        captured = 0;
+        ReleaseCapture();
     }
 }

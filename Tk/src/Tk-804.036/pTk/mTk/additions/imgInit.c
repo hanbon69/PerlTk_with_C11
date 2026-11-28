@@ -3,22 +3,21 @@
  */
 
 #if defined(__WIN32__)
-#   define WIN32_LEAN_AND_MEAN
-#   include <windows.h>
-#   undef WIN32_LEAN_AND_MEAN
-#   if defined(_MSC_VER)
-#	define EXPORT(a,b) __declspec(dllexport) a b
-#   else
-#	if defined(__BORLANDC__)
-#	    define EXPORT(a,b) a _export b
-#	else
-#	    define EXPORT(a,b) a b
-#	endif
-#   endif
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#undef WIN32_LEAN_AND_MEAN
+#if defined(_MSC_VER)
+#define EXPORT(a, b) __declspec(dllexport) a b
 #else
-#   define EXPORT(a,b) a b
+#if defined(__BORLANDC__)
+#define EXPORT(a, b) a _export b
+#else
+#define EXPORT(a, b) a b
 #endif
-
+#endif
+#else
+#define EXPORT(a, b) a b
+#endif
 
 #include "tk.h"
 #include "tkVMacro.h"
@@ -26,15 +25,14 @@
 #include <string.h>
 #include <stdlib.h>
 
-
 #ifndef USE_TCL_STUBS
 #undef Tcl_InitStubs
-#define Tcl_InitStubs(a,b,c) Tcl_PkgRequire(a,"Tcl","8.0",1)
+#define Tcl_InitStubs(a, b, c) Tcl_PkgRequire(a, "Tcl", "8.0", 1)
 #endif
 
 #ifndef USE_TK_STUBS
 #undef Tk_InitStubs
-#define Tk_InitStubs(a,b,c) Tcl_PkgRequire(a,"Tk","8.0",1)
+#define Tk_InitStubs(a, b, c) Tcl_PkgRequire(a, "Tk", "8.0", 1)
 #endif
 
 /*
@@ -44,42 +42,41 @@
 static int char64 _ANSI_ARGS_((int c));
 
 #ifdef ALLOW_B64
-static int tob64 _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp,
-		int argc, Tcl_Obj *CONST objv[]));
-static int fromb64 _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp,
-		int argc, Tcl_Obj *CONST objv[]));
+static int tob64 _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int argc,
+                              Tcl_Obj *CONST objv[]));
+static int fromb64 _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int argc,
+                                Tcl_Obj *CONST objv[]));
 #endif
 
 #ifndef _LANG
 
-extern Tk_ImageType		imgPixmapImageType;
+extern Tk_ImageType imgPixmapImageType;
 
-extern Tk_PhotoImageFormat	imgFmtBMP;
-extern Tk_PhotoImageFormat	imgFmtGIF;
-extern Tk_PhotoImageFormat	imgFmtJPEG;
-extern Tk_PhotoImageFormat	imgFmtPNG;
-extern Tk_PhotoImageFormat	imgFmtPS;
-extern Tk_PhotoImageFormat	imgFmtPDF;
-extern Tk_PhotoImageFormat	imgFmtRAS;
-extern Tk_PhotoImageFormat	imgFmtRAW;
-extern Tk_PhotoImageFormat	imgFmtRGB;
-extern Tk_PhotoImageFormat	imgFmtTIFF;
-extern Tk_PhotoImageFormat	imgFmtXBM;
-extern Tk_PhotoImageFormat	imgFmtXPM;
-extern Tk_PhotoImageFormat	imgFmtWin;
+extern Tk_PhotoImageFormat imgFmtBMP;
+extern Tk_PhotoImageFormat imgFmtGIF;
+extern Tk_PhotoImageFormat imgFmtJPEG;
+extern Tk_PhotoImageFormat imgFmtPNG;
+extern Tk_PhotoImageFormat imgFmtPS;
+extern Tk_PhotoImageFormat imgFmtPDF;
+extern Tk_PhotoImageFormat imgFmtRAS;
+extern Tk_PhotoImageFormat imgFmtRAW;
+extern Tk_PhotoImageFormat imgFmtRGB;
+extern Tk_PhotoImageFormat imgFmtTIFF;
+extern Tk_PhotoImageFormat imgFmtXBM;
+extern Tk_PhotoImageFormat imgFmtXPM;
+extern Tk_PhotoImageFormat imgFmtWin;
 
-static Tk_PhotoImageFormat *Formats[] = {
-	&imgFmtTIFF,
-	&imgFmtPS,
-	&imgFmtPDF,
-	&imgFmtXBM,
-	&imgFmtXPM,
-	&imgFmtBMP,
-	&imgFmtJPEG,
-	&imgFmtPNG,
-	&imgFmtGIF,
-	&imgFmtWin,
-	(Tk_PhotoImageFormat *) NULL};
+static Tk_PhotoImageFormat *Formats[] = { &imgFmtTIFF,
+                                          &imgFmtPS,
+                                          &imgFmtPDF,
+                                          &imgFmtXBM,
+                                          &imgFmtXPM,
+                                          &imgFmtBMP,
+                                          &imgFmtJPEG,
+                                          &imgFmtPNG,
+                                          &imgFmtGIF,
+                                          &imgFmtWin,
+                                          (Tk_PhotoImageFormat *)NULL };
 
 /*
  * The variable "initialized" contains flags indicating which
@@ -111,43 +108,41 @@ static int initialized = 0;
  *--------------------------------------------------------------
  */
 
-EXPORT(int,Img_Init)(interp)
-    Tcl_Interp *interp;
+EXPORT(int, Img_Init)(interp) Tcl_Interp *interp;
 {
     Tk_PhotoImageFormat **formatPtr = Formats;
     char *version;
 
     if ((version = Tcl_InitStubs(interp, "8.0", 0)) == NULL) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
     if (Tk_InitStubs(interp, "8.0", 0) == NULL) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
 
     if (!initialized) {
-	if (!(initialized = ImgObjInit(interp))) {
-	    return TCL_ERROR;
-	}
-	while(*formatPtr) {
-	    Tk_CreatePhotoImageFormat(*formatPtr++);
-	}
+        if (!(initialized = ImgObjInit(interp))) {
+            return TCL_ERROR;
+        }
+        while (*formatPtr) {
+            Tk_CreatePhotoImageFormat(*formatPtr++);
+        }
 #ifdef __WIN32__
-	CreateMutex(NULL, FALSE, "ImgDllMutex");
+        CreateMutex(NULL, FALSE, "ImgDllMutex");
 #endif
 
 #ifndef TCL_MAC
-	Tk_CreateImageType(&imgPixmapImageType);
+        Tk_CreateImageType(&imgPixmapImageType);
 #endif
     }
 #ifdef ALLOW_B64 /* Undocumented feature */
-    Tcl_CreateObjCommand(interp,"img_to_base64", tob64, (ClientData) NULL, NULL);
-    Tcl_CreateObjCommand(interp,"img_from_base64", fromb64, (ClientData) NULL, NULL);
+    Tcl_CreateObjCommand(interp, "img_to_base64", tob64, (ClientData)NULL, NULL);
+    Tcl_CreateObjCommand(interp, "img_from_base64", fromb64, (ClientData)NULL, NULL);
 #endif
-    return Tcl_PkgProvide(interp,"Img", IMG_PATCH_LEVEL);
+    return Tcl_PkgProvide(interp, "Img", IMG_PATCH_LEVEL);
 }
 
-EXPORT(int,Img_SafeInit)(interp)
-    Tcl_Interp *interp;
+EXPORT(int, Img_SafeInit)(interp) Tcl_Interp *interp;
 {
     return Img_Init(interp);
 }
@@ -170,37 +165,150 @@ EXPORT(int,Img_SafeInit)(interp)
  *--------------------------------------------------------------------------
  */
 
-static int
-char64(int c)
+static int char64(int c)
 {
-    switch(c) {
-	case 'A': return 0;	case 'B': return 1;	case 'C': return 2;
-	case 'D': return 3;	case 'E': return 4;	case 'F': return 5;
-	case 'G': return 6;	case 'H': return 7;	case 'I': return 8;
-	case 'J': return 9;	case 'K': return 10;	case 'L': return 11;
-	case 'M': return 12;	case 'N': return 13;	case 'O': return 14;
-	case 'P': return 15;	case 'Q': return 16;	case 'R': return 17;
-	case 'S': return 18;	case 'T': return 19;	case 'U': return 20;
-	case 'V': return 21;	case 'W': return 22;	case 'X': return 23;
-	case 'Y': return 24;	case 'Z': return 25;	case 'a': return 26;
-	case 'b': return 27;	case 'c': return 28;	case 'd': return 29;
-	case 'e': return 30;	case 'f': return 31;	case 'g': return 32;
-	case 'h': return 33;	case 'i': return 34;	case 'j': return 35;
-	case 'k': return 36;	case 'l': return 37;	case 'm': return 38;
-	case 'n': return 39;	case 'o': return 40;	case 'p': return 41;
-	case 'q': return 42;	case 'r': return 43;	case 's': return 44;
-	case 't': return 45;	case 'u': return 46;	case 'v': return 47;
-	case 'w': return 48;	case 'x': return 49;	case 'y': return 50;
-	case 'z': return 51;	case '0': return 52;	case '1': return 53;
-	case '2': return 54;	case '3': return 55;	case '4': return 56;
-	case '5': return 57;	case '6': return 58;	case '7': return 59;
-	case '8': return 60;	case '9': return 61;	case '+': return 62;
-	case '/': return 63;
+    switch (c) {
+    case 'A':
+        return 0;
+    case 'B':
+        return 1;
+    case 'C':
+        return 2;
+    case 'D':
+        return 3;
+    case 'E':
+        return 4;
+    case 'F':
+        return 5;
+    case 'G':
+        return 6;
+    case 'H':
+        return 7;
+    case 'I':
+        return 8;
+    case 'J':
+        return 9;
+    case 'K':
+        return 10;
+    case 'L':
+        return 11;
+    case 'M':
+        return 12;
+    case 'N':
+        return 13;
+    case 'O':
+        return 14;
+    case 'P':
+        return 15;
+    case 'Q':
+        return 16;
+    case 'R':
+        return 17;
+    case 'S':
+        return 18;
+    case 'T':
+        return 19;
+    case 'U':
+        return 20;
+    case 'V':
+        return 21;
+    case 'W':
+        return 22;
+    case 'X':
+        return 23;
+    case 'Y':
+        return 24;
+    case 'Z':
+        return 25;
+    case 'a':
+        return 26;
+    case 'b':
+        return 27;
+    case 'c':
+        return 28;
+    case 'd':
+        return 29;
+    case 'e':
+        return 30;
+    case 'f':
+        return 31;
+    case 'g':
+        return 32;
+    case 'h':
+        return 33;
+    case 'i':
+        return 34;
+    case 'j':
+        return 35;
+    case 'k':
+        return 36;
+    case 'l':
+        return 37;
+    case 'm':
+        return 38;
+    case 'n':
+        return 39;
+    case 'o':
+        return 40;
+    case 'p':
+        return 41;
+    case 'q':
+        return 42;
+    case 'r':
+        return 43;
+    case 's':
+        return 44;
+    case 't':
+        return 45;
+    case 'u':
+        return 46;
+    case 'v':
+        return 47;
+    case 'w':
+        return 48;
+    case 'x':
+        return 49;
+    case 'y':
+        return 50;
+    case 'z':
+        return 51;
+    case '0':
+        return 52;
+    case '1':
+        return 53;
+    case '2':
+        return 54;
+    case '3':
+        return 55;
+    case '4':
+        return 56;
+    case '5':
+        return 57;
+    case '6':
+        return 58;
+    case '7':
+        return 59;
+    case '8':
+        return 60;
+    case '9':
+        return 61;
+    case '+':
+        return 62;
+    case '/':
+        return 63;
 
-	case ' ': case '\t': case '\n': case '\r': case '\f': return IMG_SPACE;
-	case '=': return IMG_PAD;
-	case '\0': return IMG_DONE;
-	default: return IMG_BAD;
+    case ' ':
+    case '\t':
+    case '\n':
+    case '\r':
+    case '\f':
+        return IMG_SPACE;
+    case '=':
+        return IMG_PAD;
+    case '\0':
+        return IMG_DONE;
+    default:
+        return IMG_BAD;
     }
 }
 
@@ -219,27 +327,26 @@ char64(int c)
  *--------------------------------------------------------------------------
  */
 
-int
-ImgRead(MFile * handle, char * dst, int count)
+int ImgRead(MFile *handle, char *dst, int count)
 {
     register int i, c;
     switch (handle->state) {
-      case IMG_STRING:
-	if (count > handle->length) {
-	    count = handle->length;
-	}
-	if (count) {
-	    memcpy(dst, handle->data, count);
-	    handle->length -= count;
-	    handle->data += count;
-	}
-	return count;
-      case IMG_CHAN:
-	return Tcl_Read((Tcl_Channel) handle->data, dst, count);
+    case IMG_STRING:
+        if (count > handle->length) {
+            count = handle->length;
+        }
+        if (count) {
+            memcpy(dst, handle->data, count);
+            handle->length -= count;
+            handle->data += count;
+        }
+        return count;
+    case IMG_CHAN:
+        return Tcl_Read((Tcl_Channel)handle->data, dst, count);
     }
 
-    for(i=0; i<count && (c=ImgGetc(handle)) != IMG_DONE; i++) {
-	*dst++ = c;
+    for (i = 0; i < count && (c = ImgGetc(handle)) != IMG_DONE; i++) {
+        *dst++ = c;
     }
     return i;
 }
@@ -260,54 +367,53 @@ ImgRead(MFile * handle, char * dst, int count)
  *--------------------------------------------------------------------------
  */
 
-int
-ImgGetc(MFile * handle)
+int ImgGetc(MFile *handle)
 {
     int c;
-    int result = 0;			/* Initialization needed only to prevent
+    int result = 0; /* Initialization needed only to prevent
 					 * gcc compiler warning */
     if (handle->state == IMG_DONE) {
-	return IMG_DONE;
+        return IMG_DONE;
     }
 
     if (handle->state == IMG_STRING) {
-	if (!handle->length--) {
-	    handle->state = IMG_DONE;
-	    return IMG_DONE;
-	}
-	return *handle->data++;
+        if (!handle->length--) {
+            handle->state = IMG_DONE;
+            return IMG_DONE;
+        }
+        return *handle->data++;
     }
 
     do {
-	if (!handle->length--) {
-	    handle->state = IMG_DONE;
-	    return IMG_DONE;
-	}
-	c = char64(*handle->data++);
+        if (!handle->length--) {
+            handle->state = IMG_DONE;
+            return IMG_DONE;
+        }
+        c = char64(*handle->data++);
     } while (c == IMG_SPACE);
 
     if (c > IMG_SPECIAL) {
-	handle->state = IMG_DONE;
-	return IMG_DONE;
+        handle->state = IMG_DONE;
+        return IMG_DONE;
     }
 
     switch (handle->state++) {
-	case 0:
-	    handle->c = c<<2;
-	    result = ImgGetc(handle);
-	    break;
-	case 1:
-	    result = handle->c | (c>>4);
-	    handle->c = (c&0xF)<<4;
-	    break;
-	case 2:
-	    result = handle->c | (c>>2);
-	    handle->c = (c&0x3)<<6;
-	    break;
-	case 3:
-	    result = handle->c | c;
-	    handle->state = 0;
-	    break;
+    case 0:
+        handle->c = c << 2;
+        result = ImgGetc(handle);
+        break;
+    case 1:
+        result = handle->c | (c >> 4);
+        handle->c = (c & 0xF) << 4;
+        break;
+    case 2:
+        result = handle->c | (c >> 2);
+        handle->c = (c & 0x3) << 6;
+        break;
+    case 3:
+        result = handle->c | c;
+        handle->state = 0;
+        break;
     }
     return result;
 }
@@ -328,26 +434,25 @@ ImgGetc(MFile * handle)
  *-----------------------------------------------------------------------
  */
 
-int
-ImgWrite(MFile * handle, CONST char * src, int count)
+int ImgWrite(MFile *handle, CONST char *src, int count)
 {
     register int i;
     int curcount, bufcount;
 
     if (handle->state == IMG_CHAN) {
-	return Tcl_Write((Tcl_Channel) handle->data, (char *) src, count);
+        return Tcl_Write((Tcl_Channel)handle->data, (char *)src, count);
     }
     curcount = handle->data - Tcl_DStringValue(handle->buffer);
-    bufcount = curcount + count + count/3 + count/52 + 1024;
+    bufcount = curcount + count + count / 3 + count / 52 + 1024;
 
     /* make sure that the DString contains enough space */
     if (bufcount >= (Tcl_DStringLength(handle->buffer))) {
-	Tcl_DStringSetLength(handle->buffer, bufcount + 4096);
-	handle->data = Tcl_DStringValue(handle->buffer) + curcount;
+        Tcl_DStringSetLength(handle->buffer, bufcount + 4096);
+        handle->data = Tcl_DStringValue(handle->buffer) + curcount;
     }
     /* write the data */
-    for (i=0; (i<count) && (ImgPutc(*src++, handle) != IMG_DONE); i++) {
-	/* empty loop body */
+    for (i = 0; (i < count) && (ImgPutc(*src++, handle) != IMG_DONE); i++) {
+        /* empty loop body */
     }
     return i;
 }
@@ -368,19 +473,13 @@ ImgWrite(MFile * handle, CONST char * src, int count)
  *-----------------------------------------------------------------------
  */
 
-static char base64_table[64] = {
-    'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H',
-    'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P',
-    'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X',
-    'Y', 'Z', 'a', 'b', 'c', 'd', 'e', 'f',
-    'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n',
-    'o', 'p', 'q', 'r', 's', 't', 'u', 'v',
-    'w', 'x', 'y', 'z', '0', '1', '2', '3',
-    '4', '5', '6', '7', '8', '9', '+', '/'
-};
+static char base64_table[64] = { 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M',
+                                 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z',
+                                 'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm',
+                                 'n', 'o', 'p', 'q', 'r', 's', 't', 'u', 'v', 'w', 'x', 'y', 'z',
+                                 '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '+', '/' };
 
-int
-ImgPutc(register int c, register MFile * handle)
+int ImgPutc(register int c, register MFile *handle)
 {
     /* In fact, here should be checked first if the dynamic
      * string contains enough space for the next character.
@@ -394,47 +493,52 @@ ImgPutc(register int c, register MFile * handle)
      */
 
     if (c == IMG_DONE) {
-	switch(handle->state) {
-	    case 0:
-		break;
-	    case 1:
-		*handle->data++ = base64_table[(handle->c<<4)&63];
-		*handle->data++ = '='; *handle->data++ = '='; break;
-	    case 2:
-		*handle->data++ = base64_table[(handle->c<<2)&63];
-		*handle->data++ = '='; break;
-	    default:
-		handle->state = IMG_DONE;
-		return IMG_DONE;
-	}
-	Tcl_DStringSetLength(handle->buffer,
-		(handle->data) - Tcl_DStringValue(handle->buffer));
-	handle->state = IMG_DONE;
-	return IMG_DONE;
+        switch (handle->state) {
+        case 0:
+            break;
+        case 1:
+            *handle->data++ = base64_table[(handle->c << 4) & 63];
+            *handle->data++ = '=';
+            *handle->data++ = '=';
+            break;
+        case 2:
+            *handle->data++ = base64_table[(handle->c << 2) & 63];
+            *handle->data++ = '=';
+            break;
+        default:
+            handle->state = IMG_DONE;
+            return IMG_DONE;
+        }
+        Tcl_DStringSetLength(handle->buffer, (handle->data) - Tcl_DStringValue(handle->buffer));
+        handle->state = IMG_DONE;
+        return IMG_DONE;
     }
 
     if (handle->state == IMG_CHAN) {
-	char ch = (char) c;
-	return (Tcl_Write((Tcl_Channel) handle->data, &ch, 1)>0) ? c : IMG_DONE;
+        char ch = (char)c;
+        return (Tcl_Write((Tcl_Channel)handle->data, &ch, 1) > 0) ? c : IMG_DONE;
     }
 
     c &= 0xff;
     switch (handle->state++) {
-	case 0:
-	    *handle->data++ = base64_table[(c>>2)&63]; break;
-	case 1:
-	    c |= handle->c << 8;
-	    *handle->data++ = base64_table[(c>>4)&63]; break;
-	case 2:
-	    handle->state = 0;
-	    c |= handle->c << 8;
-	    *handle->data++ = base64_table[(c>>6)&63];
-	    *handle->data++ = base64_table[c&63]; break;
+    case 0:
+        *handle->data++ = base64_table[(c >> 2) & 63];
+        break;
+    case 1:
+        c |= handle->c << 8;
+        *handle->data++ = base64_table[(c >> 4) & 63];
+        break;
+    case 2:
+        handle->state = 0;
+        c |= handle->c << 8;
+        *handle->data++ = base64_table[(c >> 6) & 63];
+        *handle->data++ = base64_table[c & 63];
+        break;
     }
     handle->c = c;
     if (handle->length++ > 52) {
-	handle->length = 0;
-	*handle->data++ = '\n';
+        handle->length = 0;
+        *handle->data++ = '\n';
     }
     return c & 0xff;
 };
@@ -453,8 +557,7 @@ ImgPutc(register int c, register MFile * handle)
  *-------------------------------------------------------------------------
  */
 
-void
-ImgWriteInit(Tcl_DString * buffer, MFile * handle)
+void ImgWriteInit(Tcl_DString *buffer, MFile *handle)
 {
     Tcl_DStringSetLength(buffer, 200);
     handle->buffer = buffer;
@@ -477,24 +580,22 @@ ImgWriteInit(Tcl_DString * buffer, MFile * handle)
  *-------------------------------------------------------------------------
  */
 
-
-int
-ImgReadInit(Tcl_Obj * data, int c, MFile * handle)
+int ImgReadInit(Tcl_Obj *data, int c, MFile *handle)
 {
     handle->data = ImgGetByteArrayFromObj(data, &handle->length);
     if (*handle->data == c) {
-	handle->state = IMG_STRING;
-	return 1;
+        handle->state = IMG_STRING;
+        return 1;
     }
-    c = base64_table[(c>>2)&63];
+    c = base64_table[(c >> 2) & 63];
 
-    while((handle->length) && (char64(*handle->data) == IMG_SPACE)) {
-	handle->data++;
-	handle->length--;
+    while ((handle->length) && (char64(*handle->data) == IMG_SPACE)) {
+        handle->data++;
+        handle->length--;
     }
     if (c != *handle->data) {
-	handle->state = IMG_DONE;
-	return 0;
+        handle->state = IMG_DONE;
+        return 0;
     }
     handle->state = 0;
     return 1;
@@ -516,7 +617,7 @@ ImgReadInit(Tcl_Obj * data, int c, MFile * handle)
  */
 
 #ifdef ALLOW_B64
-int tob64(ClientData clientData, Tcl_Interp * interp, int argc, Tcl_Obj *CONST objv[])
+int tob64(ClientData clientData, Tcl_Interp *interp, int argc, Tcl_Obj *CONST objv[])
 {
     Tcl_DString dstring;
     MFile handle;
@@ -525,29 +626,29 @@ int tob64(ClientData clientData, Tcl_Interp * interp, int argc, Tcl_Obj *CONST o
     int len;
 
     if (argc != 2) {
-	Tcl_WrongNumArgs(interp, 1, objv, "filename");
-	return TCL_ERROR;
+        Tcl_WrongNumArgs(interp, 1, objv, "filename");
+        return TCL_ERROR;
     }
 
     chan = ImgOpenFileChannel(interp, Tcl_GetStringFromObj(objv[1], &len), 0);
     if (!chan) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
 
     Tcl_DStringInit(&dstring);
     ImgWriteInit(&dstring, &handle);
 
     while ((len = Tcl_Read(chan, buffer, 1024)) == 1024) {
-	ImgWrite(&handle, buffer, 1024);
+        ImgWrite(&handle, buffer, 1024);
     }
     if (len > 0) {
-	ImgWrite(&handle, buffer, len);
+        ImgWrite(&handle, buffer, len);
     }
     if ((Tcl_Close(interp, chan) == TCL_ERROR) || (len < 0)) {
-	Tcl_DStringFree(&dstring);
-	Tcl_AppendResult(interp, Tcl_GetStringFromObj(objv[1], &len),
-		": ", Tcl_PosixError(interp), (char *)NULL);
-	return TCL_ERROR;
+        Tcl_DStringFree(&dstring);
+        Tcl_AppendResult(interp, Tcl_GetStringFromObj(objv[1], &len), ": ", Tcl_PosixError(interp),
+                         (char *)NULL);
+        return TCL_ERROR;
     }
     ImgPutc(IMG_DONE, &handle);
 
@@ -570,7 +671,7 @@ int tob64(ClientData clientData, Tcl_Interp * interp, int argc, Tcl_Obj *CONST o
  *-------------------------------------------------------------------------
  */
 
-int fromb64(ClientData clientData, Tcl_Interp * interp, int argc, Tcl_Obj *CONST objv[])
+int fromb64(ClientData clientData, Tcl_Interp *interp, int argc, Tcl_Obj *CONST objv[])
 {
     MFile handle;
     Tcl_Channel chan;
@@ -578,36 +679,36 @@ int fromb64(ClientData clientData, Tcl_Interp * interp, int argc, Tcl_Obj *CONST
     int len;
 
     if (argc != 3) {
-	Tcl_WrongNumArgs(interp, 1, objv, "filename data");
-	return TCL_ERROR;
+        Tcl_WrongNumArgs(interp, 1, objv, "filename data");
+        return TCL_ERROR;
     }
 
     chan = ImgOpenFileChannel(interp, Tcl_GetStringFromObj(objv[1], &len), 0644);
     if (!chan) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
 
     handle.data = Tcl_GetStringFromObj(objv[2], &handle.length);
     handle.state = 0;
 
     while ((len = ImgRead(&handle, buffer, 1024)) == 1024) {
-	if (Tcl_Write(chan, buffer, 1024) != 1024) {
-	    goto writeerror;
-	}
+        if (Tcl_Write(chan, buffer, 1024) != 1024) {
+            goto writeerror;
+        }
     }
     if (len > 0) {
-	if (Tcl_Write(chan, buffer, len) != len) {
-	    goto writeerror;
-	}
+        if (Tcl_Write(chan, buffer, len) != len) {
+            goto writeerror;
+        }
     }
     if (Tcl_Close(interp, chan) == TCL_ERROR) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
     return TCL_OK;
 
-    writeerror:
-    Tcl_AppendResult(interp, Tcl_GetStringFromObj(objv[1], &len), ": ",
-	    Tcl_PosixError(interp), (char *)NULL);
+writeerror:
+    Tcl_AppendResult(interp, Tcl_GetStringFromObj(objv[1], &len), ": ", Tcl_PosixError(interp),
+                     (char *)NULL);
     return TCL_ERROR;
 }
 #endif

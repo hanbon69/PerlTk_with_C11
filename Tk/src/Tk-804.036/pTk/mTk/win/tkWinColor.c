@@ -21,8 +21,8 @@
  */
 
 typedef struct WinColor {
-    TkColor info;		/* Generic color information. */
-    int index;			/* Index for GetSysColor(), -1 if color
+    TkColor info; /* Generic color information. */
+    int index;    /* Index for GetSysColor(), -1 if color
 				 * is not a "live" system color. */
 } WinColor;
 
@@ -38,36 +38,60 @@ typedef struct {
     int index;
 } SystemColorEntry;
 
-
-static SystemColorEntry sysColors[] = {
-    "3dDarkShadow",		COLOR_3DDKSHADOW,
-    "3dLight",			COLOR_3DLIGHT,
-    "ActiveBorder",		COLOR_ACTIVEBORDER,
-    "ActiveCaption",		COLOR_ACTIVECAPTION,
-    "AppWorkspace",		COLOR_APPWORKSPACE,
-    "Background",		COLOR_BACKGROUND,
-    "ButtonFace",		COLOR_BTNFACE,
-    "ButtonHighlight",		COLOR_BTNHIGHLIGHT,
-    "ButtonShadow",		COLOR_BTNSHADOW,
-    "ButtonText",		COLOR_BTNTEXT,
-    "CaptionText",		COLOR_CAPTIONTEXT,
-    "DisabledText",		COLOR_GRAYTEXT,
-    "GrayText",			COLOR_GRAYTEXT,
-    "Highlight",		COLOR_HIGHLIGHT,
-    "HighlightText",		COLOR_HIGHLIGHTTEXT,
-    "InactiveBorder",		COLOR_INACTIVEBORDER,
-    "InactiveCaption",		COLOR_INACTIVECAPTION,
-    "InactiveCaptionText",	COLOR_INACTIVECAPTIONTEXT,
-    "InfoBackground",		COLOR_INFOBK,
-    "InfoText",			COLOR_INFOTEXT,
-    "Menu",			COLOR_MENU,
-    "MenuText",			COLOR_MENUTEXT,
-    "Scrollbar",		COLOR_SCROLLBAR,
-    "Window",			COLOR_WINDOW,
-    "WindowFrame",		COLOR_WINDOWFRAME,
-    "WindowText",		COLOR_WINDOWTEXT,
-    NULL,			0
-};
+static SystemColorEntry sysColors[] = { "3dDarkShadow",
+                                        COLOR_3DDKSHADOW,
+                                        "3dLight",
+                                        COLOR_3DLIGHT,
+                                        "ActiveBorder",
+                                        COLOR_ACTIVEBORDER,
+                                        "ActiveCaption",
+                                        COLOR_ACTIVECAPTION,
+                                        "AppWorkspace",
+                                        COLOR_APPWORKSPACE,
+                                        "Background",
+                                        COLOR_BACKGROUND,
+                                        "ButtonFace",
+                                        COLOR_BTNFACE,
+                                        "ButtonHighlight",
+                                        COLOR_BTNHIGHLIGHT,
+                                        "ButtonShadow",
+                                        COLOR_BTNSHADOW,
+                                        "ButtonText",
+                                        COLOR_BTNTEXT,
+                                        "CaptionText",
+                                        COLOR_CAPTIONTEXT,
+                                        "DisabledText",
+                                        COLOR_GRAYTEXT,
+                                        "GrayText",
+                                        COLOR_GRAYTEXT,
+                                        "Highlight",
+                                        COLOR_HIGHLIGHT,
+                                        "HighlightText",
+                                        COLOR_HIGHLIGHTTEXT,
+                                        "InactiveBorder",
+                                        COLOR_INACTIVEBORDER,
+                                        "InactiveCaption",
+                                        COLOR_INACTIVECAPTION,
+                                        "InactiveCaptionText",
+                                        COLOR_INACTIVECAPTIONTEXT,
+                                        "InfoBackground",
+                                        COLOR_INFOBK,
+                                        "InfoText",
+                                        COLOR_INFOTEXT,
+                                        "Menu",
+                                        COLOR_MENU,
+                                        "MenuText",
+                                        COLOR_MENUTEXT,
+                                        "Scrollbar",
+                                        COLOR_SCROLLBAR,
+                                        "Window",
+                                        COLOR_WINDOW,
+                                        "WindowFrame",
+                                        COLOR_WINDOWFRAME,
+                                        "WindowText",
+                                        COLOR_WINDOWTEXT,
+                                        NULL,
+                                        0 };
 
 typedef struct ThreadSpecificData {
     int ncolors;
@@ -78,9 +102,8 @@ static Tcl_ThreadDataKey dataKey;
  * Forward declarations for functions defined later in this file.
  */
 
-static int	FindSystemColor _ANSI_ARGS_((const char *name,
-		    XColor *colorPtr, int *indexPtr));
-
+static int FindSystemColor _ANSI_ARGS_((const char *name, XColor *colorPtr, int *indexPtr));
+
 /*
  *----------------------------------------------------------------------
  *
@@ -99,12 +122,11 @@ static int	FindSystemColor _ANSI_ARGS_((const char *name,
  *----------------------------------------------------------------------
  */
 
-static int
-FindSystemColor(const char * name, XColor * colorPtr, int * indexPtr)
+static int FindSystemColor(const char *name, XColor *colorPtr, int *indexPtr)
 {
     int l, u, r, i;
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-            Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
 
     /*
      * Count the number of elements in the color array if we haven't
@@ -112,20 +134,20 @@ FindSystemColor(const char * name, XColor * colorPtr, int * indexPtr)
      */
 
     if (tsdPtr->ncolors == 0) {
-	SystemColorEntry *ePtr;
-	int version;
+        SystemColorEntry *ePtr;
+        int version;
 
-	version = LOBYTE(LOWORD(GetVersion()));
-	for (ePtr = sysColors; ePtr->name != NULL; ePtr++) {
-	    if (version < 4) {
-		if (ePtr->index == COLOR_3DDKSHADOW) {
-		    ePtr->index = COLOR_BTNSHADOW;
-		} else if (ePtr->index == COLOR_3DLIGHT) {
-		    ePtr->index = COLOR_BTNHIGHLIGHT;
-		}
-	    }
-	    tsdPtr->ncolors++;
-	}
+        version = LOBYTE(LOWORD(GetVersion()));
+        for (ePtr = sysColors; ePtr->name != NULL; ePtr++) {
+            if (version < 4) {
+                if (ePtr->index == COLOR_3DDKSHADOW) {
+                    ePtr->index = COLOR_BTNSHADOW;
+                } else if (ePtr->index == COLOR_3DLIGHT) {
+                    ePtr->index = COLOR_BTNHIGHLIGHT;
+                }
+            }
+            tsdPtr->ncolors++;
+        }
     }
 
     /*
@@ -135,18 +157,18 @@ FindSystemColor(const char * name, XColor * colorPtr, int * indexPtr)
     l = 0;
     u = tsdPtr->ncolors - 1;
     while (l <= u) {
-	i = (l + u) / 2;
-	r = strcasecmp(name, sysColors[i].name);
-	if (r == 0) {
-	    break;
-	} else if (r < 0) {
-	    u = i-1;
-	} else {
-	    l = i+1;
-	}
+        i = (l + u) / 2;
+        r = strcasecmp(name, sysColors[i].name);
+        if (r == 0) {
+            break;
+        } else if (r < 0) {
+            u = i - 1;
+        } else {
+            l = i + 1;
+        }
     }
     if (l > u) {
-	return 0;
+        return 0;
     }
 
     *indexPtr = sysColors[i].index;
@@ -158,11 +180,11 @@ FindSystemColor(const char * name, XColor * colorPtr, int * indexPtr)
     colorPtr->red = GetRValue(colorPtr->pixel) * 257;
     colorPtr->green = GetGValue(colorPtr->pixel) * 257;
     colorPtr->blue = GetBValue(colorPtr->pixel) * 257;
-    colorPtr->flags = DoRed|DoGreen|DoBlue;
+    colorPtr->flags = DoRed | DoGreen | DoBlue;
     colorPtr->pad = 0;
     return 1;
 }
-
+
 /*
  *----------------------------------------------------------------------
  *
@@ -181,12 +203,11 @@ FindSystemColor(const char * name, XColor * colorPtr, int * indexPtr)
  *----------------------------------------------------------------------
  */
 
-TkColor *
-TkpGetColor(Tk_Window tkwin, Tk_Uid name)
+TkColor *TkpGetColor(Tk_Window tkwin, Tk_Uid name)
 {
     WinColor *winColPtr;
     XColor color;
-    int index = -1;		/* -1 indicates that this is not an indirect
+    int index = -1; /* -1 indicates that this is not an indirect
 				 * sytem color. */
     /*
      * Check to see if it is a system color or an X color string.  If the
@@ -194,21 +215,18 @@ TkpGetColor(Tk_Window tkwin, Tk_Uid name)
      * system color index.
      */
 
-    if (((strncasecmp(name, "system", 6) == 0)
-	    && FindSystemColor(name+6, &color, &index))
-	    || XParseColor(Tk_Display(tkwin), Tk_Colormap(tkwin), name,
-		    &color)) {
-	winColPtr = (WinColor *) ckalloc(sizeof(WinColor));
-	winColPtr->info.color = color;
-	winColPtr->index = index;
+    if (((strncasecmp(name, "system", 6) == 0) && FindSystemColor(name + 6, &color, &index)) ||
+        XParseColor(Tk_Display(tkwin), Tk_Colormap(tkwin), name, &color)) {
+        winColPtr = (WinColor *)ckalloc(sizeof(WinColor));
+        winColPtr->info.color = color;
+        winColPtr->index = index;
 
-	XAllocColor(Tk_Display(tkwin), Tk_Colormap(tkwin),
-		&winColPtr->info.color);
- 	return (TkColor *) winColPtr;
+        XAllocColor(Tk_Display(tkwin), Tk_Colormap(tkwin), &winColPtr->info.color);
+        return (TkColor *)winColPtr;
     }
-    return (TkColor *) NULL;
+    return (TkColor *)NULL;
 }
-
+
 /*
  *----------------------------------------------------------------------
  *
@@ -231,10 +249,9 @@ TkpGetColor(Tk_Window tkwin, Tk_Uid name)
  *----------------------------------------------------------------------
  */
 
-TkColor *
-TkpGetColorByValue(Tk_Window tkwin, XColor * colorPtr)
+TkColor *TkpGetColorByValue(Tk_Window tkwin, XColor *colorPtr)
 {
-    WinColor *tkColPtr = (WinColor *) ckalloc(sizeof(WinColor));
+    WinColor *tkColPtr = (WinColor *)ckalloc(sizeof(WinColor));
 
     tkColPtr->info.color.red = colorPtr->red;
     tkColPtr->info.color.green = colorPtr->green;
@@ -242,9 +259,9 @@ TkpGetColorByValue(Tk_Window tkwin, XColor * colorPtr)
     tkColPtr->info.color.pixel = 0;
     tkColPtr->index = -1;
     XAllocColor(Tk_Display(tkwin), Tk_Colormap(tkwin), &tkColPtr->info.color);
-    return (TkColor *) tkColPtr;
+    return (TkColor *)tkColPtr;
 }
-
+
 /*
  *----------------------------------------------------------------------
  *
@@ -262,15 +279,13 @@ TkpGetColorByValue(Tk_Window tkwin, XColor * colorPtr)
  *----------------------------------------------------------------------
  */
 
-void
-TkpFreeColor(TkColor * tkColPtr)
+void TkpFreeColor(TkColor *tkColPtr)
 {
     Screen *screen = tkColPtr->screen;
 
-    XFreeColors(DisplayOfScreen(screen), tkColPtr->colormap,
-	    &tkColPtr->color.pixel, 1, 0L);
+    XFreeColors(DisplayOfScreen(screen), tkColPtr->colormap, &tkColPtr->color.pixel, 1, 0L);
 }
-
+
 /*
  *----------------------------------------------------------------------
  *
@@ -290,16 +305,15 @@ TkpFreeColor(TkColor * tkColPtr)
  *----------------------------------------------------------------------
  */
 
-int
-TkWinIndexOfColor(XColor * colorPtr)
+int TkWinIndexOfColor(XColor *colorPtr)
 {
-    register WinColor *winColPtr = (WinColor *) colorPtr;
+    register WinColor *winColPtr = (WinColor *)colorPtr;
     if (winColPtr->info.magic == COLOR_MAGIC) {
-	return winColPtr->index;
+        return winColPtr->index;
     }
     return -1;
 }
-
+
 /*
  *----------------------------------------------------------------------
  *
@@ -317,10 +331,9 @@ TkWinIndexOfColor(XColor * colorPtr)
  *----------------------------------------------------------------------
  */
 
-int
-XAllocColor(Display* display, Colormap colormap, XColor* color)
+int XAllocColor(Display *display, Colormap colormap, XColor *color)
 {
-    TkWinColormap *cmap = (TkWinColormap *) colormap;
+    TkWinColormap *cmap = (TkWinColormap *)colormap;
     PALETTEENTRY entry, closeEntry;
     HDC dc = GetDC(NULL);
 
@@ -330,23 +343,22 @@ XAllocColor(Display* display, Colormap colormap, XColor* color)
     entry.peFlags = 0;
 
     if (GetDeviceCaps(dc, RASTERCAPS) & RC_PALETTE) {
-	unsigned long sizePalette = GetDeviceCaps(dc, SIZEPALETTE);
-	UINT newPixel, closePixel;
-	int new, refCount;
-	Tcl_HashEntry *entryPtr;
-	UINT index;
+        unsigned long sizePalette = GetDeviceCaps(dc, SIZEPALETTE);
+        UINT newPixel, closePixel;
+        int new, refCount;
+        Tcl_HashEntry *entryPtr;
+        UINT index;
 
-	/*
+        /*
 	 * Find the nearest existing palette entry.
 	 */
-	
-	newPixel = RGB(entry.peRed, entry.peGreen, entry.peBlue);
-	index = GetNearestPaletteIndex(cmap->palette, newPixel);
-	GetPaletteEntries(cmap->palette, index, 1, &closeEntry);
-	closePixel = RGB(closeEntry.peRed, closeEntry.peGreen,
-		closeEntry.peBlue);
 
-	/*
+        newPixel = RGB(entry.peRed, entry.peGreen, entry.peBlue);
+        index = GetNearestPaletteIndex(cmap->palette, newPixel);
+        GetPaletteEntries(cmap->palette, index, 1, &closeEntry);
+        closePixel = RGB(closeEntry.peRed, closeEntry.peGreen, closeEntry.peBlue);
+
+        /*
 	 * If this is not a duplicate, allocate a new entry.  Note that
 	 * we may get values for index that are above the current size
 	 * of the palette.  This happens because we don't shrink the size of
@@ -355,66 +367,59 @@ XAllocColor(Display* display, Colormap colormap, XColor* color)
 	 * those values and just put the new color in as if the colors
 	 * had not matched.
 	 */
-	
-	if ((index >= cmap->size) || (newPixel != closePixel)) {
-	    if (cmap->size == sizePalette) {
-		color->red   = closeEntry.peRed * 257;
-		color->green = closeEntry.peGreen * 257;
-		color->blue  = closeEntry.peBlue * 257;
-		entry = closeEntry;
-		if (index >= cmap->size) {
-		    OutputDebugString("XAllocColor: Colormap is bigger than we thought");
-		}
-	    } else {
-		cmap->size++;
-		ResizePalette(cmap->palette, cmap->size);
-		SetPaletteEntries(cmap->palette, cmap->size - 1, 1, &entry);
-	    }
-	}
 
-	color->pixel = PALETTERGB(entry.peRed, entry.peGreen, entry.peBlue);
-	entryPtr = Tcl_CreateHashEntry(&cmap->refCounts,
-		(char *) color->pixel, &new);
-	if (new) {
-	    refCount = 1;
-	} else {
-	    refCount = ((int) Tcl_GetHashValue(entryPtr)) + 1;
-	}
-	Tcl_SetHashValue(entryPtr, (ClientData)refCount);
+        if ((index >= cmap->size) || (newPixel != closePixel)) {
+            if (cmap->size == sizePalette) {
+                color->red = closeEntry.peRed * 257;
+                color->green = closeEntry.peGreen * 257;
+                color->blue = closeEntry.peBlue * 257;
+                entry = closeEntry;
+                if (index >= cmap->size) {
+                    OutputDebugString("XAllocColor: Colormap is bigger than we thought");
+                }
+            } else {
+                cmap->size++;
+                ResizePalette(cmap->palette, cmap->size);
+                SetPaletteEntries(cmap->palette, cmap->size - 1, 1, &entry);
+            }
+        }
+
+        color->pixel = PALETTERGB(entry.peRed, entry.peGreen, entry.peBlue);
+        entryPtr = Tcl_CreateHashEntry(&cmap->refCounts, (char *)color->pixel, &new);
+        if (new) {
+            refCount = 1;
+        } else {
+            refCount = ((int)Tcl_GetHashValue(entryPtr)) + 1;
+        }
+        Tcl_SetHashValue(entryPtr, (ClientData)refCount);
     } else {
-	
-	/*
+        /*
 	 * Determine what color will actually be used on non-colormap systems.
 	 */
-	
-	color->pixel = GetNearestColor(dc,
-		RGB(entry.peRed, entry.peGreen, entry.peBlue));
-	color->red    = GetRValue(color->pixel) * 257;
-	color->green  = GetGValue(color->pixel) * 257;
-	color->blue   = GetBValue(color->pixel) * 257;
+
+        color->pixel = GetNearestColor(dc, RGB(entry.peRed, entry.peGreen, entry.peBlue));
+        color->red = GetRValue(color->pixel) * 257;
+        color->green = GetGValue(color->pixel) * 257;
+        color->blue = GetBValue(color->pixel) * 257;
     }
 
     ReleaseDC(NULL, dc);
     return 1;
 }
-
 
-void
-XQueryColors(Display* display, Colormap colormap, XColor* color, int ncolors)
+void XQueryColors(Display *display, Colormap colormap, XColor *color, int ncolors)
 {
     /* If I understand what happens above and in tkWinImage.c
        then ->pixel value is always an RGB value regardless of whether
        system uses a palette -  so just unpack it
      */
-    while (ncolors-- > 0)
-     {
-	color->red   = (GetRValue(color->pixel) << 8);
-	color->green = (GetGValue(color->pixel) << 8);
-	color->blue  = (GetBValue(color->pixel) << 8);
-	color++;
-     }
+    while (ncolors-- > 0) {
+        color->red = (GetRValue(color->pixel) << 8);
+        color->green = (GetGValue(color->pixel) << 8);
+        color->blue = (GetBValue(color->pixel) << 8);
+        color++;
+    }
 }
-
 
 /*
  *----------------------------------------------------------------------
@@ -433,10 +438,10 @@ XQueryColors(Display* display, Colormap colormap, XColor* color, int ncolors)
  *----------------------------------------------------------------------
  */
 
-void
-XFreeColors(Display* display, Colormap colormap, unsigned long* pixels, int npixels, unsigned long planes)
+void XFreeColors(Display *display, Colormap colormap, unsigned long *pixels, int npixels,
+                 unsigned long planes)
 {
-    TkWinColormap *cmap = (TkWinColormap *) colormap;
+    TkWinColormap *cmap = (TkWinColormap *)colormap;
     COLORREF cref;
     UINT count, index, refCount;
     int i;
@@ -449,42 +454,39 @@ XFreeColors(Display* display, Colormap colormap, unsigned long* pixels, int npix
      */
 
     if (GetDeviceCaps(dc, RASTERCAPS) & RC_PALETTE) {
-
-	/*
+        /*
 	 * This is really slow for large values of npixels.
 	 */
 
-	for (i = 0; i < npixels; i++) {
-	    entryPtr = Tcl_FindHashEntry(&cmap->refCounts,
-		    (char *) pixels[i]);
-	    if (!entryPtr) {
-		panic("Tried to free a color that isn't allocated.");
-	    }
-	    refCount = (int) Tcl_GetHashValue(entryPtr) - 1;
-	    if (refCount == 0) {
-		cref = pixels[i] & 0x00ffffff;
-		index = GetNearestPaletteIndex(cmap->palette, cref);
-		GetPaletteEntries(cmap->palette, index, 1, &entry);
-		if (cref == RGB(entry.peRed, entry.peGreen, entry.peBlue)) {
-		    count = cmap->size - index;
-		    entries = (PALETTEENTRY *) ckalloc(sizeof(PALETTEENTRY)
-			    * count);
-		    GetPaletteEntries(cmap->palette, index+1, count, entries);
-		    SetPaletteEntries(cmap->palette, index, count, entries);
-		    ckfree((char *) entries);
-		    cmap->size--;
-		} else {
-		    panic("Tried to free a color that isn't allocated.");
-		}
-		Tcl_DeleteHashEntry(entryPtr);
-	    } else {
-		Tcl_SetHashValue(entryPtr, (ClientData)refCount);
-	    }
-	}
+        for (i = 0; i < npixels; i++) {
+            entryPtr = Tcl_FindHashEntry(&cmap->refCounts, (char *)pixels[i]);
+            if (!entryPtr) {
+                panic("Tried to free a color that isn't allocated.");
+            }
+            refCount = (int)Tcl_GetHashValue(entryPtr) - 1;
+            if (refCount == 0) {
+                cref = pixels[i] & 0x00ffffff;
+                index = GetNearestPaletteIndex(cmap->palette, cref);
+                GetPaletteEntries(cmap->palette, index, 1, &entry);
+                if (cref == RGB(entry.peRed, entry.peGreen, entry.peBlue)) {
+                    count = cmap->size - index;
+                    entries = (PALETTEENTRY *)ckalloc(sizeof(PALETTEENTRY) * count);
+                    GetPaletteEntries(cmap->palette, index + 1, count, entries);
+                    SetPaletteEntries(cmap->palette, index, count, entries);
+                    ckfree((char *)entries);
+                    cmap->size--;
+                } else {
+                    panic("Tried to free a color that isn't allocated.");
+                }
+                Tcl_DeleteHashEntry(entryPtr);
+            } else {
+                Tcl_SetHashValue(entryPtr, (ClientData)refCount);
+            }
+        }
     }
     ReleaseDC(NULL, dc);
 }
-
+
 /*
  *----------------------------------------------------------------------
  *
@@ -501,8 +503,7 @@ XFreeColors(Display* display, Colormap colormap, unsigned long* pixels, int npix
  *----------------------------------------------------------------------
  */
 
-Colormap
-XCreateColormap(Display* display, Window w, Visual* visual, int alloc)
+Colormap XCreateColormap(Display *display, Window w, Visual *visual, int alloc)
 {
     char logPalBuf[sizeof(LOGPALETTE) + 256 * sizeof(PALETTEENTRY)];
     LOGPALETTE *logPalettePtr;
@@ -517,13 +518,12 @@ XCreateColormap(Display* display, Window w, Visual* visual, int alloc)
      * Allocate a starting palette with all of the reserved colors.
      */
 
-    logPalettePtr = (LOGPALETTE *) logPalBuf;
+    logPalettePtr = (LOGPALETTE *)logPalBuf;
     logPalettePtr->palVersion = 0x300;
-    sysPal = (HPALETTE) GetStockObject(DEFAULT_PALETTE);
-    logPalettePtr->palNumEntries = GetPaletteEntries(sysPal, 0, 256,
-	    logPalettePtr->palPalEntry);
+    sysPal = (HPALETTE)GetStockObject(DEFAULT_PALETTE);
+    logPalettePtr->palNumEntries = GetPaletteEntries(sysPal, 0, 256, logPalettePtr->palPalEntry);
 
-    cmap = (TkWinColormap *) ckalloc(sizeof(TkWinColormap));
+    cmap = (TkWinColormap *)ckalloc(sizeof(TkWinColormap));
     cmap->size = logPalettePtr->palNumEntries;
     cmap->stale = 0;
     cmap->palette = CreatePalette(logPalettePtr);
@@ -534,15 +534,16 @@ XCreateColormap(Display* display, Window w, Visual* visual, int alloc)
 
     Tcl_InitHashTable(&cmap->refCounts, TCL_ONE_WORD_KEYS);
     for (i = 0; i < logPalettePtr->palNumEntries; i++) {
-	entryPtr = logPalettePtr->palPalEntry + i;
-	hashPtr = Tcl_CreateHashEntry(&cmap->refCounts, (char*) PALETTERGB(
-	    entryPtr->peRed, entryPtr->peGreen, entryPtr->peBlue), &new);
-	Tcl_SetHashValue(hashPtr, (ClientData)1);
+        entryPtr = logPalettePtr->palPalEntry + i;
+        hashPtr = Tcl_CreateHashEntry(
+            &cmap->refCounts,
+            (char *)PALETTERGB(entryPtr->peRed, entryPtr->peGreen, entryPtr->peBlue), &new);
+        Tcl_SetHashValue(hashPtr, (ClientData)1);
     }
 
     return (Colormap)cmap;
 }
-
+
 /*
  *----------------------------------------------------------------------
  *
@@ -561,17 +562,16 @@ XCreateColormap(Display* display, Window w, Visual* visual, int alloc)
  *----------------------------------------------------------------------
  */
 
-void
-XFreeColormap(Display* display, Colormap colormap)
+void XFreeColormap(Display *display, Colormap colormap)
 {
-    TkWinColormap *cmap = (TkWinColormap *) colormap;
+    TkWinColormap *cmap = (TkWinColormap *)colormap;
     if (!DeleteObject(cmap->palette)) {
-	panic("Unable to free colormap, palette is still selected.");
+        panic("Unable to free colormap, palette is still selected.");
     }
     Tcl_DeleteHashTable(&cmap->refCounts);
-    ckfree((char *) cmap);
+    ckfree((char *)cmap);
 }
-
+
 /*
  *----------------------------------------------------------------------
  *
@@ -594,11 +594,11 @@ XFreeColormap(Display* display, Colormap colormap)
 HPALETTE
 TkWinSelectPalette(HDC dc, Colormap colormap)
 {
-    TkWinColormap *cmap = (TkWinColormap *) colormap;
+    TkWinColormap *cmap = (TkWinColormap *)colormap;
     HPALETTE oldPalette;
 
-    oldPalette = SelectPalette(dc, cmap->palette,
-	    (cmap->palette == TkWinGetSystemPalette()) ? FALSE : TRUE);
+    oldPalette =
+        SelectPalette(dc, cmap->palette, (cmap->palette == TkWinGetSystemPalette()) ? FALSE : TRUE);
     RealizePalette(dc);
     return oldPalette;
 }

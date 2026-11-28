@@ -107,6 +107,13 @@ sudo apt install -y \
 - 버퍼 오버플로, null 역참조, 미초기화 사용, 수명 버그, XS 참조계수 결함 수정
 - 상세 결과는 `Tk/TEST-REPORT.md` 참조
 
+### Phase 9 — 코드 스타일
+
+- C/H 482개, Perl 323개, first-party 셸 2개 파일에 스타일 적용
+- `.clang-format`, `.perltidyrc`, `.editorconfig`와 `Tk/tools/format-code.py` 추가
+- XS·생성물·번들 라이브러리 예외는 `docs/CODE-STYLE.md`에 명시
+- 스타일 검사, 클린 C11 빌드, 전체 4370건 통과
+
 ---
 
 ## 3. 경고 정리와 알려진 제한

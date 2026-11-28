@@ -16,7 +16,6 @@
 #include "tkPort.h"
 #include "tkUnixInt.h"
 
-
 /*
  *----------------------------------------------------------------------
  *
@@ -39,8 +38,7 @@
  *----------------------------------------------------------------------
  */
 
-int
-TkpChangeFocus(TkWindow * winPtr, int force)
+int TkpChangeFocus(TkWindow *winPtr, int force)
 {
     TkDisplay *dispPtr = winPtr->dispPtr;
     Tk_ErrorHandler errHandler;
@@ -62,7 +60,7 @@ TkpChangeFocus(TkWindow * winPtr, int force)
 
     serial = 0;
     if (winPtr->atts.override_redirect) {
-	return serial;
+        return serial;
     }
 
     /*
@@ -74,32 +72,31 @@ TkpChangeFocus(TkWindow * winPtr, int force)
 
     XGrabServer(dispPtr->display);
     if (!force) {
-	/*
+        /*
 	 * Find the focus window, then see if it or one of its ancestors
 	 * is a window in our application (it's possible that the focus
 	 * window is in an embedded application, which may or may not be
 	 * in the same process.
 	 */
 
-	XGetInputFocus(dispPtr->display, &window, &dummy);
-	while (1) {
-	    winPtr2 = (TkWindow *) Tk_IdToWindow(dispPtr->display, window);
-	    if ((winPtr2 != NULL) && (winPtr2->mainPtr == winPtr->mainPtr)) {
-		break;
-	    }
-	    if ((window == PointerRoot) || (window == None)) {
-		goto done;
-	    }
-	    XQueryTree(dispPtr->display, window, &root, &parent, &children,
-		    &numChildren);
-	    if (children != NULL) {
-		XFree((void *) children);
-	    }
-	    if (parent == root) {
-		goto done;
-	    }
-	    window = parent;
-	}
+        XGetInputFocus(dispPtr->display, &window, &dummy);
+        while (1) {
+            winPtr2 = (TkWindow *)Tk_IdToWindow(dispPtr->display, window);
+            if ((winPtr2 != NULL) && (winPtr2->mainPtr == winPtr->mainPtr)) {
+                break;
+            }
+            if ((window == PointerRoot) || (window == None)) {
+                goto done;
+            }
+            XQueryTree(dispPtr->display, window, &root, &parent, &children, &numChildren);
+            if (children != NULL) {
+                XFree((void *)children);
+            }
+            if (parent == root) {
+                goto done;
+            }
+            window = parent;
+        }
     }
 
     /*
@@ -108,18 +105,17 @@ TkpChangeFocus(TkWindow * winPtr, int force)
      * to could have gotten unmapped, which will generate an error.
      */
 
-    errHandler = Tk_CreateErrorHandler(dispPtr->display, -1, -1, -1,
-	    (Tk_ErrorProc *) NULL, (ClientData) NULL);
+    errHandler =
+        Tk_CreateErrorHandler(dispPtr->display, -1, -1, -1, (Tk_ErrorProc *)NULL, (ClientData)NULL);
     if (winPtr->window == None) {
-	panic("ChangeXFocus got null X window");
+        panic("ChangeXFocus got null X window");
     }
     /* Use TkCurrentTime so we can get timestamp from WM_PROTOCOL
        client messages etc. If doing a force focus fallback
        to CurrentTime
      */
 
-    XSetInputFocus(dispPtr->display, winPtr->window, RevertToParent,
-	    TkCurrentTime(dispPtr,force));
+    XSetInputFocus(dispPtr->display, winPtr->window, RevertToParent, TkCurrentTime(dispPtr, force));
     Tk_DeleteErrorHandler(errHandler);
 
     /*
@@ -132,7 +128,7 @@ TkpChangeFocus(TkWindow * winPtr, int force)
     serial = NextRequest(winPtr->display);
     XNoOp(winPtr->display);
 
-    done:
+done:
     XUngrabServer(dispPtr->display);
 
     /*

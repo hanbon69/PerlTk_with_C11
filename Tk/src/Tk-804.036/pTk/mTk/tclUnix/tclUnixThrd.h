@@ -10,12 +10,11 @@
  *
  * SCCS: @(#)
  */
- 
+
 #ifndef _TCLUNIXTHRD
 #define _TCLUNIXTHRD
 
 #ifdef TCL_THREADS
-
 
 #endif /* TCL_THREADS */
 #endif /* _TCLUNIXTHRD */

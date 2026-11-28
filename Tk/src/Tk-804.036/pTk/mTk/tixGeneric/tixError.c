@@ -16,17 +16,17 @@
 #include "tixPort.h"
 #include "tixInt.h"
 
-int Tix_ArgcError(Tcl_Interp * interp, int argc, char ** argv, int prefixCount, char * message)
+int Tix_ArgcError(Tcl_Interp *interp, int argc, char **argv, int prefixCount, char *message)
 {
     int i;
 
-    Tcl_AppendResult(interp, "wrong # of arguments, should be \"",(char*)NULL);
+    Tcl_AppendResult(interp, "wrong # of arguments, should be \"", (char *)NULL);
 
-    for (i=0; i<prefixCount && i<argc; i++) {
-	Tcl_AppendResult(interp, argv[i], " ", (char*)NULL);
+    for (i = 0; i < prefixCount && i < argc; i++) {
+        Tcl_AppendResult(interp, argv[i], " ", (char *)NULL);
     }
 
-    Tcl_AppendResult(interp, message, "\".", (char*)NULL);
+    Tcl_AppendResult(interp, message, "\".", (char *)NULL);
 
     return TCL_ERROR;
 }

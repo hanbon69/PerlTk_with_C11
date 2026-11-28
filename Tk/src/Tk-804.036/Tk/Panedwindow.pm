@@ -2,18 +2,18 @@ package Tk::Panedwindow;
 use strict;
 
 use vars qw/$VERSION/;
-$VERSION = '4.004'; # sprintf '4.%03d', q$Revision: #3 $ =~ /#(\d+)/;
+$VERSION = '4.004';    # sprintf '4.%03d', q$Revision: #3 $ =~ /#(\d+)/;
 
 # A Panedwindow widget (similar to Adjuster).
 
-use Tk qw/Ev/;
+use Tk   qw/Ev/;
 use base qw/Tk::Widget/;
 
 Construct Tk::Widget 'Panedwindow';
 
 sub Tk_cmd { \&Tk::panedwindow }
 
-Tk::Methods('add', 'forget', 'identify', 'proxy', 'sash', 'panes');
+Tk::Methods ( 'add', 'forget', 'identify', 'proxy', 'sash', 'panes' );
 
 use Tk::Submethods (
     'proxy' => [qw/coord forget place/],
@@ -22,22 +22,22 @@ use Tk::Submethods (
 
 sub ClassInit {
 
-    my ($class,$mw) = @_;
+    my ( $class, $mw ) = @_;
 
-    $class->SUPER::ClassInit($mw);
+    $class->SUPER::ClassInit ($mw);
 
-    $mw->bind($class, '<Button-1>' => ['MarkSash' => Ev('x'), Ev('y'), 1]);
-    $mw->bind($class, '<Button-2>' => ['MarkSash' => Ev('x'), Ev('y'), 0]);
-    $mw->bind($class, '<B1-Motion>' => ['DragSash' => Ev('x'), Ev('y'), 1]);
-    $mw->bind($class, '<B2-Motion>' => ['DragSash' => Ev('x'), Ev('y'), 0]);
-    $mw->bind($class, '<ButtonRelease-1>' => ['ReleaseSash' => 1]);
-    $mw->bind($class, '<ButtonRelease-2>' => ['ReleaseSash' => 0]);
-    $mw->bind($class, '<Motion>' => ['Motion' => Ev('x'), Ev('y')]);
-    $mw->bind($class, '<Leave>' => ['Leave']);
+    $mw->bind ( $class, '<Button-1>'        => [ 'MarkSash'    => Ev ('x'), Ev ('y'), 1 ] );
+    $mw->bind ( $class, '<Button-2>'        => [ 'MarkSash'    => Ev ('x'), Ev ('y'), 0 ] );
+    $mw->bind ( $class, '<B1-Motion>'       => [ 'DragSash'    => Ev ('x'), Ev ('y'), 1 ] );
+    $mw->bind ( $class, '<B2-Motion>'       => [ 'DragSash'    => Ev ('x'), Ev ('y'), 0 ] );
+    $mw->bind ( $class, '<ButtonRelease-1>' => [ 'ReleaseSash' => 1 ] );
+    $mw->bind ( $class, '<ButtonRelease-2>' => [ 'ReleaseSash' => 0 ] );
+    $mw->bind ( $class, '<Motion>'          => [ 'Motion'      => Ev ('x'), Ev ('y') ] );
+    $mw->bind ( $class, '<Leave>'           => ['Leave'] );
 
     return $class;
 
-} # end ClassInit
+}    # end ClassInit
 
 sub MarkSash {
 
@@ -53,21 +53,21 @@ sub MarkSash {
     # Results:
     #   None
 
-    my ($w, $x, $y, $proxy) = @_;
+    my ( $w, $x, $y, $proxy ) = @_;
 
-    my @what = $w->identify($x, $y);
+    my @what = $w->identify ( $x, $y );
     if ( @what == 2 ) {
-	my ($index, $which) = @what[0 .. 1];
-	if (not $Tk::strictMotif or $which eq 'handle') {
-	    $w->sashMark($index, $x, $y) if not $proxy;
-	    $w->{_sash} = $index;
-	    my ($sx, $sy) = $w->sashCoord($index);
-	    $w->{_dx} = $sx - $x;
-	    $w->{_dy} = $sy - $y;
-	}
+        my ( $index, $which ) = @what[ 0 .. 1 ];
+        if ( not $Tk::strictMotif or $which eq 'handle' ) {
+            $w->sashMark ( $index, $x, $y ) if not $proxy;
+            $w->{_sash} = $index;
+            my ( $sx, $sy ) = $w->sashCoord ($index);
+            $w->{_dx} = $sx - $x;
+            $w->{_dy} = $sy - $y;
+        }
     }
 
-} # end MarkSash
+}    # end MarkSash
 
 sub DragSash {
 
@@ -83,17 +83,18 @@ sub DragSash {
     # Results:
     #   Moves sash
 
-    my ($w, $x, $y, $proxy) = @_;
+    my ( $w, $x, $y, $proxy ) = @_;
 
     if ( exists $w->{_sash} ) {
-	if ($proxy) {
-	    $w->proxyPlace($x + $w->{_dx}, $y + $w->{_dy});
-	} else {
-	    $w->sashPlace($w->{_sash}, $x + $w->{_dx}, $y + $w->{_dy});
-	}
+        if ($proxy) {
+            $w->proxyPlace ( $x + $w->{_dx}, $y + $w->{_dy} );
+        }
+        else {
+            $w->sashPlace ( $w->{_sash}, $x + $w->{_dx}, $y + $w->{_dy} );
+        }
     }
 
-} # end DragSash
+}    # end DragSash
 
 sub ReleaseSash {
 
@@ -107,18 +108,18 @@ sub ReleaseSash {
     # Results:
     #   Returns ...
 
-    my ($w, $proxy) = @_;
+    my ( $w, $proxy ) = @_;
 
     if ( exists $w->{_sash} ) {
-	if ($proxy) {
-	    my ($x, $y) = $w->proxyCoord;
-	    $w->sashPlace($w->{_sash}, $x, $y);
-	    $w->proxyForget;
-	}
-	delete $w->{'_sash', '_dx', '_dy'};
+        if ($proxy) {
+            my ( $x, $y ) = $w->proxyCoord;
+            $w->sashPlace ( $w->{_sash}, $x, $y );
+            $w->proxyForget;
+        }
+        delete $w->{ '_sash', '_dx', '_dy' };
     }
 
-} # end ReleaseSash
+}    # end ReleaseSash
 
 sub Motion {
 
@@ -135,37 +136,40 @@ sub Motion {
     #   May change the cursor. Sets up a timer to verify that we are still
     #   over the widget.
 
-    my ($w, $x, $y) = @_;
+    my ( $w, $x, $y ) = @_;
 
-    my @id = $w->identify($x, $y);
-    if ( (@id == 2) and
-	 (not $Tk::strictMotif or $id[1] eq 'handle') ) {
-	if ( not exists $w->{_panecursor} ) {
-	    $w->{_panecursor} = $w->cget(-cursor);
-	    if ( not defined $w->cget(-sashcursor) ) {
-		if ( $w->cget(-orient) eq 'horizontal' ) {
-		    $w->configure(-cursor => 'sb_h_double_arrow');
-		} else {
-		    $w->configure(-cursor => 'sb_v_double_arrow');
-		}
-	    } else {
-		$w->configure(-cursor => $w->cget(-sashcursor));
-	    }
-	    if ( exists $w->{_pwAfterId} ) {
-		$w->afterCancel($w->{_pwAfterId});
-	    }
-	    $w->{_pwAfterId} = $w->after(150 => ['Cursor' => $w]);
-	}
-	return
+    my @id = $w->identify ( $x, $y );
+    if (    ( @id == 2 )
+        and ( not $Tk::strictMotif or $id[1] eq 'handle' ) )
+    {
+        if ( not exists $w->{_panecursor} ) {
+            $w->{_panecursor} = $w->cget ( -cursor );
+            if ( not defined $w->cget ( -sashcursor ) ) {
+                if ( $w->cget ( -orient ) eq 'horizontal' ) {
+                    $w->configure ( -cursor => 'sb_h_double_arrow' );
+                }
+                else {
+                    $w->configure ( -cursor => 'sb_v_double_arrow' );
+                }
+            }
+            else {
+                $w->configure ( -cursor => $w->cget ( -sashcursor ) );
+            }
+            if ( exists $w->{_pwAfterId} ) {
+                $w->afterCancel ( $w->{_pwAfterId} );
+            }
+            $w->{_pwAfterId} = $w->after ( 150 => [ 'Cursor' => $w ] );
+        }
+        return;
     }
     if ( exists $w->{_panecursor} ) {
-	$w->configure(-cursor => $w->{_panecursor});
-	delete $w->{_panecursor};
+        $w->configure ( -cursor => $w->{_panecursor} );
+        delete $w->{_panecursor};
     }
 
-} # end Motion
+}    # end Motion
 
-sub  Cursor {
+sub Cursor {
 
     # Cursor
     #
@@ -182,19 +186,20 @@ sub  Cursor {
     my ($w) = @_;
 
     if ( exists $w->{_panecursor} ) {
-	if ( $w->containing($w->pointerx, $w->pointery) == $w ) {
-	    $w->{_pwAfterId} = $w->after(150 => ['Cursor' => $w]);
-	} else {
-	    $w->configure(-cursor => $w->{_panecursor});
-	    delete $w->{_panecursor};
-	    if ( exists $w->{_pwAfterId} ) {
-		$w->afterCancel($w->{_pwAfterId});
-		delete $w->{_pwAfterId};
-	    }
-	}
+        if ( $w->containing ( $w->pointerx, $w->pointery ) == $w ) {
+            $w->{_pwAfterId} = $w->after ( 150 => [ 'Cursor' => $w ] );
+        }
+        else {
+            $w->configure ( -cursor => $w->{_panecursor} );
+            delete $w->{_panecursor};
+            if ( exists $w->{_pwAfterId} ) {
+                $w->afterCancel ( $w->{_pwAfterId} );
+                delete $w->{_pwAfterId};
+            }
+        }
     }
 
-} # end Cursor
+}    # end Cursor
 
 sub Leave {
 
@@ -210,12 +215,11 @@ sub Leave {
     my ($w) = @_;
 
     if ( exists $w->{_panecursor} ) {
-        $w->configure(-cursor => $w->{_panecursor});
+        $w->configure ( -cursor => $w->{_panecursor} );
         delete $w->{_panecursor};
     }
 
-} # end Leave
-
+}    # end Leave
 
 1;
 __END__

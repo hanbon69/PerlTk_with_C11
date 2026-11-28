@@ -19,10 +19,8 @@ typedef struct ThreadSpecificData {
 } ThreadSpecificData;
 static Tcl_ThreadDataKey dataKey;
 
+static int PreprocessMenu _ANSI_ARGS_((TkMenu * menuPtr));
 
-static int			PreprocessMenu _ANSI_ARGS_((TkMenu *menuPtr));
-
-
 /*
  *----------------------------------------------------------------------
  *
@@ -41,64 +39,58 @@ static int			PreprocessMenu _ANSI_ARGS_((TkMenu *menuPtr));
  *----------------------------------------------------------------------
  */
 
-static int
-PreprocessMenu(TkMenu * menuPtr)
+static int PreprocessMenu(TkMenu *menuPtr)
 {
     int index, result, finished;
     TkMenu *cascadeMenuPtr;
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *) 
-            Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
-   
-    Tcl_Preserve((ClientData) menuPtr);
-    
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+
+    Tcl_Preserve((ClientData)menuPtr);
+
     /*
      * First, let's process the post command on ourselves. If this command
      * destroys this menu, or if there was an error, we are done.
      */
-     
+
     result = TkPostCommand(menuPtr);
     if ((result != TCL_OK) || (menuPtr->tkwin == NULL)) {
-    	goto done;
+        goto done;
     }
-    
+
     /*
      * Now, we go through structure and process all of the commands.
      * Since the structure is changing, we stop after we do one command,
      * and start over. When we get through without doing any, we are done.
      */
-    
-    
+
     do {
-    	finished = 1;
+        finished = 1;
         for (index = 0; index < menuPtr->numEntries; index++) {
-            if ((menuPtr->entries[index]->type == CASCADE_ENTRY)
-            	    && (menuPtr->entries[index]->namePtr != NULL)) {
-            	if ((menuPtr->entries[index]->childMenuRefPtr != NULL)
-            		&& (menuPtr->entries[index]->childMenuRefPtr->menuPtr
-            		!= NULL)) {
-            	    cascadeMenuPtr =
-            	    	    menuPtr->entries[index]->childMenuRefPtr->menuPtr;
-            	    if (cascadeMenuPtr->postCommandGeneration != 
-            	    	    tsdPtr->postCommandGeneration) {
-            	    	cascadeMenuPtr->postCommandGeneration = 
-            	    		tsdPtr->postCommandGeneration;
-            	        result = PreprocessMenu(cascadeMenuPtr);
-            	        if (result != TCL_OK) {
-            	            goto done;
-            	        }
-            	        finished = 0;
-            	        break;
-            	    }
-            	}
+            if ((menuPtr->entries[index]->type == CASCADE_ENTRY) &&
+                (menuPtr->entries[index]->namePtr != NULL)) {
+                if ((menuPtr->entries[index]->childMenuRefPtr != NULL) &&
+                    (menuPtr->entries[index]->childMenuRefPtr->menuPtr != NULL)) {
+                    cascadeMenuPtr = menuPtr->entries[index]->childMenuRefPtr->menuPtr;
+                    if (cascadeMenuPtr->postCommandGeneration != tsdPtr->postCommandGeneration) {
+                        cascadeMenuPtr->postCommandGeneration = tsdPtr->postCommandGeneration;
+                        result = PreprocessMenu(cascadeMenuPtr);
+                        if (result != TCL_OK) {
+                            goto done;
+                        }
+                        finished = 0;
+                        break;
+                    }
+                }
             }
         }
     } while (!finished);
-    
-    done:
+
+done:
     Tcl_Release((ClientData)menuPtr);
     return result;
 }
-
+
 /*
  *----------------------------------------------------------------------
  *
@@ -129,11 +121,10 @@ PreprocessMenu(TkMenu * menuPtr)
  *----------------------------------------------------------------------
  */
 
-int
-TkPreprocessMenu(TkMenu * menuPtr)
+int TkPreprocessMenu(TkMenu *menuPtr)
 {
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *) 
-            Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
 
     tsdPtr->postCommandGeneration++;
     menuPtr->postCommandGeneration = tsdPtr->postCommandGeneration;

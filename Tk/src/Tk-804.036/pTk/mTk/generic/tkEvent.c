@@ -19,7 +19,7 @@
 #include <signal.h>
 
 /* This does not belong here it belong in the platform window manager code! */
-extern Window XmuClientWindow _ANSI_ARGS_((Display *dpy, Window win));
+extern Window XmuClientWindow _ANSI_ARGS_((Display * dpy, Window win));
 
 /*
  * There's a potential problem if a handler is deleted while it's
@@ -34,12 +34,12 @@ extern Window XmuClientWindow _ANSI_ARGS_((Display *dpy, Window win));
  */
 
 typedef struct InProgress {
-    XEvent *eventPtr;		 /* Event currently being handled. */
-    TkWindow *winPtr;		 /* Window for event.  Gets set to None if
+    XEvent *eventPtr;            /* Event currently being handled. */
+    TkWindow *winPtr;            /* Window for event.  Gets set to None if
 				  * window is deleted while event is being
 				  * handled. */
     TkEventHandler *nextHandler; /* Next handler in search. */
-    struct InProgress *nextPtr;	 /* Next higher nested search. */
+    struct InProgress *nextPtr;  /* Next higher nested search. */
 } InProgress;
 
 /*
@@ -49,11 +49,11 @@ typedef struct InProgress {
  */
 
 typedef struct GenericHandler {
-    Tk_GenericProc *proc;	/* Procedure to dispatch on all X events. */
-    ClientData clientData;	/* Client data to pass to procedure. */
-    int deleteFlag;		/* Flag to set when this handler is deleted. */
+    Tk_GenericProc *proc;  /* Procedure to dispatch on all X events. */
+    ClientData clientData; /* Client data to pass to procedure. */
+    int deleteFlag;        /* Flag to set when this handler is deleted. */
     struct GenericHandler *nextPtr;
-				/* Next handler in list of all generic
+    /* Next handler in list of all generic
 				 * handlers, or NULL for end of list. */
 } GenericHandler;
 
@@ -72,8 +72,8 @@ typedef struct GenericHandler {
  */
 
 typedef struct TkWindowEvent {
-    Tcl_Event header;		/* Standard information for all events. */
-    XEvent event;		/* The X event. */
+    Tcl_Event header; /* Standard information for all events. */
+    XEvent event;     /* The X event. */
 } TkWindowEvent;
 
 /*
@@ -81,50 +81,46 @@ typedef struct TkWindowEvent {
  */
 
 static unsigned long eventMasks[TK_LASTEVENT] = {
-    0,
-    0,
-    KeyPressMask,			/* KeyPress */
-    KeyReleaseMask,			/* KeyRelease */
-    ButtonPressMask,			/* ButtonPress */
-    ButtonReleaseMask,			/* ButtonRelease */
-    PointerMotionMask|PointerMotionHintMask|ButtonMotionMask
-	    |Button1MotionMask|Button2MotionMask|Button3MotionMask
-	    |Button4MotionMask|Button5MotionMask,
-					/* MotionNotify */
-    EnterWindowMask,			/* EnterNotify */
-    LeaveWindowMask,			/* LeaveNotify */
-    FocusChangeMask,			/* FocusIn */
-    FocusChangeMask,			/* FocusOut */
-    KeymapStateMask,			/* KeymapNotify */
-    ExposureMask,			/* Expose */
-    ExposureMask,			/* GraphicsExpose */
-    ExposureMask,			/* NoExpose */
-    VisibilityChangeMask,		/* VisibilityNotify */
-    SubstructureNotifyMask,		/* CreateNotify */
-    StructureNotifyMask,		/* DestroyNotify */
-    StructureNotifyMask,		/* UnmapNotify */
-    StructureNotifyMask,		/* MapNotify */
-    SubstructureRedirectMask,		/* MapRequest */
-    StructureNotifyMask,		/* ReparentNotify */
-    StructureNotifyMask,		/* ConfigureNotify */
-    SubstructureRedirectMask,		/* ConfigureRequest */
-    StructureNotifyMask,		/* GravityNotify */
-    ResizeRedirectMask,			/* ResizeRequest */
-    StructureNotifyMask,		/* CirculateNotify */
-    SubstructureRedirectMask,		/* CirculateRequest */
-    PropertyChangeMask,			/* PropertyNotify */
-    0,					/* SelectionClear */
-    0,					/* SelectionRequest */
-    0,					/* SelectionNotify */
-    ColormapChangeMask,			/* ColormapNotify */
-    0,					/* ClientMessage */
-    0,					/* Mapping Notify */
-    VirtualEventMask,			/* VirtualEvents */
-    ActivateMask,			/* ActivateNotify */
-    ActivateMask,			/* DeactivateNotify */
-    MouseWheelMask			/* MouseWheelEvent */
+    0, 0, KeyPressMask, /* KeyPress */
+    KeyReleaseMask,     /* KeyRelease */
+    ButtonPressMask,    /* ButtonPress */
+    ButtonReleaseMask,  /* ButtonRelease */
+    PointerMotionMask | PointerMotionHintMask | ButtonMotionMask | Button1MotionMask |
+        Button2MotionMask | Button3MotionMask | Button4MotionMask | Button5MotionMask,
+    /* MotionNotify */
+    EnterWindowMask,          /* EnterNotify */
+    LeaveWindowMask,          /* LeaveNotify */
+    FocusChangeMask,          /* FocusIn */
+    FocusChangeMask,          /* FocusOut */
+    KeymapStateMask,          /* KeymapNotify */
+    ExposureMask,             /* Expose */
+    ExposureMask,             /* GraphicsExpose */
+    ExposureMask,             /* NoExpose */
+    VisibilityChangeMask,     /* VisibilityNotify */
+    SubstructureNotifyMask,   /* CreateNotify */
+    StructureNotifyMask,      /* DestroyNotify */
+    StructureNotifyMask,      /* UnmapNotify */
+    StructureNotifyMask,      /* MapNotify */
+    SubstructureRedirectMask, /* MapRequest */
+    StructureNotifyMask,      /* ReparentNotify */
+    StructureNotifyMask,      /* ConfigureNotify */
+    SubstructureRedirectMask, /* ConfigureRequest */
+    StructureNotifyMask,      /* GravityNotify */
+    ResizeRedirectMask,       /* ResizeRequest */
+    StructureNotifyMask,      /* CirculateNotify */
+    SubstructureRedirectMask, /* CirculateRequest */
+    PropertyChangeMask,       /* PropertyNotify */
+    0,                        /* SelectionClear */
+    0,                        /* SelectionRequest */
+    0,                        /* SelectionNotify */
+    ColormapChangeMask,       /* ColormapNotify */
+    0,                        /* ClientMessage */
+    0,                        /* Mapping Notify */
+    VirtualEventMask,         /* VirtualEvents */
+    ActivateMask,             /* ActivateNotify */
+    ActivateMask,             /* DeactivateNotify */
+    MouseWheelMask            /* MouseWheelEvent */
 };
-
 
 /*
  * The structure below is used to store Data for the Event module that
@@ -133,16 +129,16 @@ static unsigned long eventMasks[TK_LASTEVENT] = {
  */
 
 typedef struct ThreadSpecificData {
-    int handlersActive;		/* The following variable has a non-zero
+    int handlersActive;     /* The following variable has a non-zero
 				 * value when a handler is active. */
-    InProgress *pendingPtr;	/* Topmost search in progress, or
+    InProgress *pendingPtr; /* Topmost search in progress, or
 				 * NULL if none. */
 
-    GenericHandler *genericList; /* First handler in the list, or NULL. */
-    GenericHandler *lastGenericPtr;	/* Last handler in list. */
+    GenericHandler *genericList;    /* First handler in the list, or NULL. */
+    GenericHandler *lastGenericPtr; /* Last handler in list. */
 
-    GenericHandler *cmList; /* First handler in the list, or NULL. */
-    GenericHandler *lastCmPtr;	/* Last handler in list. */
+    GenericHandler *cmList;    /* First handler in the list, or NULL. */
+    GenericHandler *lastCmPtr; /* Last handler in list. */
 
     /*
      * If someone has called Tk_RestrictEvents, the information below
@@ -150,9 +146,9 @@ typedef struct ThreadSpecificData {
      */
 
     Tk_RestrictProc *restrictProc;
-				/* Procedure to call.  NULL means no
+    /* Procedure to call.  NULL means no
 				 * restrictProc is currently in effect. */
-    ClientData restrictArg;	/* Argument to pass to restrictProc. */
+    ClientData restrictArg; /* Argument to pass to restrictProc. */
 } ThreadSpecificData;
 static Tcl_ThreadDataKey dataKey;
 
@@ -161,12 +157,9 @@ static Tcl_ThreadDataKey dataKey;
  * this file.
  */
 
-static void		DelayedMotionProc _ANSI_ARGS_((ClientData clientData));
-static int		WindowEventProc _ANSI_ARGS_((Tcl_Event *evPtr,
-			    int flags));
-static int		TkXErrorHandler _ANSI_ARGS_((ClientData clientData,
-			    XErrorEvent *errEventPtr));
-
+static void DelayedMotionProc _ANSI_ARGS_((ClientData clientData));
+static int WindowEventProc _ANSI_ARGS_((Tcl_Event * evPtr, int flags));
+static int TkXErrorHandler _ANSI_ARGS_((ClientData clientData, XErrorEvent *errEventPtr));
 
 /*
  *--------------------------------------------------------------
@@ -188,11 +181,11 @@ static int		TkXErrorHandler _ANSI_ARGS_((ClientData clientData,
  *--------------------------------------------------------------
  */
 
-void
-Tk_CreateEventHandler(Tk_Window token, unsigned long mask, Tk_EventProc * proc, ClientData clientData)
+void Tk_CreateEventHandler(Tk_Window token, unsigned long mask, Tk_EventProc *proc,
+                           ClientData clientData)
 {
     register TkEventHandler *handlerPtr;
-    register TkWindow *winPtr = (TkWindow *) token;
+    register TkWindow *winPtr = (TkWindow *)token;
     int found;
 
     /*
@@ -206,22 +199,19 @@ Tk_CreateEventHandler(Tk_Window token, unsigned long mask, Tk_EventProc * proc, 
 
     found = 0;
     if (winPtr->handlerList == NULL) {
-	handlerPtr = (TkEventHandler *) ckalloc(
-		(unsigned) sizeof(TkEventHandler));
-	winPtr->handlerList = handlerPtr;
-	goto initHandler;
+        handlerPtr = (TkEventHandler *)ckalloc((unsigned)sizeof(TkEventHandler));
+        winPtr->handlerList = handlerPtr;
+        goto initHandler;
     } else {
-	for (handlerPtr = winPtr->handlerList; ;
-		handlerPtr = handlerPtr->nextPtr) {
-	    if ((handlerPtr->proc == proc)
-		    && (handlerPtr->clientData == clientData)) {
-		handlerPtr->mask = mask;
-		found = 1;
-	    }
-	    if (handlerPtr->nextPtr == NULL) {
-		break;
-	    }
-	}
+        for (handlerPtr = winPtr->handlerList;; handlerPtr = handlerPtr->nextPtr) {
+            if ((handlerPtr->proc == proc) && (handlerPtr->clientData == clientData)) {
+                handlerPtr->mask = mask;
+                found = 1;
+            }
+            if (handlerPtr->nextPtr == NULL) {
+                break;
+            }
+        }
     }
 
     /*
@@ -229,14 +219,13 @@ Tk_CreateEventHandler(Tk_Window token, unsigned long mask, Tk_EventProc * proc, 
      */
 
     if (!found) {
-	handlerPtr->nextPtr = (TkEventHandler *)
-		ckalloc(sizeof(TkEventHandler));
-	handlerPtr = handlerPtr->nextPtr;
-	initHandler:
-	handlerPtr->mask = mask;
-	handlerPtr->proc = proc;
-	handlerPtr->clientData = clientData;
-	handlerPtr->nextPtr = NULL;
+        handlerPtr->nextPtr = (TkEventHandler *)ckalloc(sizeof(TkEventHandler));
+        handlerPtr = handlerPtr->nextPtr;
+    initHandler:
+        handlerPtr->mask = mask;
+        handlerPtr->proc = proc;
+        handlerPtr->clientData = clientData;
+        handlerPtr->nextPtr = NULL;
     }
 
     /*
@@ -263,30 +252,30 @@ Tk_CreateEventHandler(Tk_Window token, unsigned long mask, Tk_EventProc * proc, 
  *--------------------------------------------------------------
  */
 
-void
-Tk_DeleteEventHandler(Tk_Window token, unsigned long mask, Tk_EventProc * proc, ClientData clientData)
+void Tk_DeleteEventHandler(Tk_Window token, unsigned long mask, Tk_EventProc *proc,
+                           ClientData clientData)
 {
     register TkEventHandler *handlerPtr;
     register InProgress *ipPtr;
     TkEventHandler *prevPtr;
-    register TkWindow *winPtr = (TkWindow *) token;
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-            Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    register TkWindow *winPtr = (TkWindow *)token;
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
 
     /*
      * Find the event handler to be deleted, or return
      * immediately if it doesn't exist.
      */
 
-    for (handlerPtr = winPtr->handlerList, prevPtr = NULL; ;
-	    prevPtr = handlerPtr, handlerPtr = handlerPtr->nextPtr) {
-	if (handlerPtr == NULL) {
-	    return;
-	}
-	if ((handlerPtr->mask == mask) && (handlerPtr->proc == proc)
-		&& (handlerPtr->clientData == clientData)) {
-	    break;
-	}
+    for (handlerPtr = winPtr->handlerList, prevPtr = NULL;;
+         prevPtr = handlerPtr, handlerPtr = handlerPtr->nextPtr) {
+        if (handlerPtr == NULL) {
+            return;
+        }
+        if ((handlerPtr->mask == mask) && (handlerPtr->proc == proc) &&
+            (handlerPtr->clientData == clientData)) {
+            break;
+        }
     }
 
     /*
@@ -295,9 +284,9 @@ Tk_DeleteEventHandler(Tk_Window token, unsigned long mask, Tk_EventProc * proc, 
      */
 
     for (ipPtr = tsdPtr->pendingPtr; ipPtr != NULL; ipPtr = ipPtr->nextPtr) {
-	if (ipPtr->nextHandler == handlerPtr) {
-	    ipPtr->nextHandler = handlerPtr->nextPtr;
-	}
+        if (ipPtr->nextHandler == handlerPtr) {
+            ipPtr->nextHandler = handlerPtr->nextPtr;
+        }
     }
 
     /*
@@ -305,12 +294,11 @@ Tk_DeleteEventHandler(Tk_Window token, unsigned long mask, Tk_EventProc * proc, 
      */
 
     if (prevPtr == NULL) {
-	winPtr->handlerList = handlerPtr->nextPtr;
+        winPtr->handlerList = handlerPtr->nextPtr;
     } else {
-	prevPtr->nextPtr = handlerPtr->nextPtr;
+        prevPtr->nextPtr = handlerPtr->nextPtr;
     }
-    ckfree((char *) handlerPtr);
-
+    ckfree((char *)handlerPtr);
 
     /*
      * No need to call XSelectInput:  Tk always selects on all events
@@ -337,25 +325,24 @@ Tk_DeleteEventHandler(Tk_Window token, unsigned long mask, Tk_EventProc * proc, 
  *--------------------------------------------------------------
  */
 
-void
-Tk_CreateGenericHandler(Tk_GenericProc * proc, ClientData clientData)
+void Tk_CreateGenericHandler(Tk_GenericProc *proc, ClientData clientData)
 {
     GenericHandler *handlerPtr;
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-            Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
 
-    handlerPtr = (GenericHandler *) ckalloc (sizeof (GenericHandler));
+    handlerPtr = (GenericHandler *)ckalloc(sizeof(GenericHandler));
 
-    handlerPtr->proc		= proc;
-    handlerPtr->clientData	= clientData;
-    handlerPtr->deleteFlag	= 0;
-    handlerPtr->nextPtr		= NULL;
+    handlerPtr->proc = proc;
+    handlerPtr->clientData = clientData;
+    handlerPtr->deleteFlag = 0;
+    handlerPtr->nextPtr = NULL;
     if (tsdPtr->genericList == NULL) {
-	tsdPtr->genericList	= handlerPtr;
+        tsdPtr->genericList = handlerPtr;
     } else {
-	tsdPtr->lastGenericPtr->nextPtr = handlerPtr;
+        tsdPtr->lastGenericPtr->nextPtr = handlerPtr;
     }
-    tsdPtr->lastGenericPtr	= handlerPtr;
+    tsdPtr->lastGenericPtr = handlerPtr;
 }
 
 /*
@@ -377,17 +364,16 @@ Tk_CreateGenericHandler(Tk_GenericProc * proc, ClientData clientData)
  *--------------------------------------------------------------
  */
 
-void
-Tk_DeleteGenericHandler(Tk_GenericProc * proc, ClientData clientData)
+void Tk_DeleteGenericHandler(Tk_GenericProc *proc, ClientData clientData)
 {
-    GenericHandler * handler;
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-	Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    GenericHandler *handler;
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
 
     for (handler = tsdPtr->genericList; handler; handler = handler->nextPtr) {
-	if ((handler->proc == proc) && (handler->clientData == clientData)) {
-	    handler->deleteFlag = 1;
-	}
+        if ((handler->proc == proc) && (handler->clientData == clientData)) {
+            handler->deleteFlag = 1;
+        }
     }
 }
 
@@ -409,30 +395,28 @@ Tk_DeleteGenericHandler(Tk_GenericProc * proc, ClientData clientData)
  *--------------------------------------------------------------
  */
 
-void
-Tk_CreateClientMessageHandler(Tk_ClientMessageProc * proc)
+void Tk_CreateClientMessageHandler(Tk_ClientMessageProc *proc)
 {
     GenericHandler *handlerPtr;
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-	Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
 
     /*
      * We use a GenericHandler struct, because it's basically the same,
      * except with an extra clientData field we'll never use.
      */
-    handlerPtr = (GenericHandler *)
-	ckalloc (sizeof (GenericHandler));
+    handlerPtr = (GenericHandler *)ckalloc(sizeof(GenericHandler));
 
-    handlerPtr->proc		= (Tk_GenericProc *) proc;
-    handlerPtr->clientData	= NULL;	/* never used */
-    handlerPtr->deleteFlag	= 0;
-    handlerPtr->nextPtr		= NULL;
+    handlerPtr->proc = (Tk_GenericProc *)proc;
+    handlerPtr->clientData = NULL; /* never used */
+    handlerPtr->deleteFlag = 0;
+    handlerPtr->nextPtr = NULL;
     if (tsdPtr->cmList == NULL) {
-	tsdPtr->cmList		= handlerPtr;
+        tsdPtr->cmList = handlerPtr;
     } else {
-	tsdPtr->lastCmPtr->nextPtr = handlerPtr;
+        tsdPtr->lastCmPtr->nextPtr = handlerPtr;
     }
-    tsdPtr->lastCmPtr		= handlerPtr;
+    tsdPtr->lastCmPtr = handlerPtr;
 }
 
 /*
@@ -454,18 +438,16 @@ Tk_CreateClientMessageHandler(Tk_ClientMessageProc * proc)
  *--------------------------------------------------------------
  */
 
-void
-Tk_DeleteClientMessageHandler(Tk_ClientMessageProc * proc)
+void Tk_DeleteClientMessageHandler(Tk_ClientMessageProc *proc)
 {
-    GenericHandler * handler;
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-	Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    GenericHandler *handler;
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
 
-    for (handler = tsdPtr->cmList; handler != NULL;
-	 handler = handler->nextPtr) {
-	if (handler->proc == (Tk_GenericProc *) proc) {
-	    handler->deleteFlag = 1;
-	}
+    for (handler = tsdPtr->cmList; handler != NULL; handler = handler->nextPtr) {
+        if (handler->proc == (Tk_GenericProc *)proc) {
+            handler->deleteFlag = 1;
+        }
     }
 }
 
@@ -488,20 +470,19 @@ Tk_DeleteClientMessageHandler(Tk_ClientMessageProc * proc)
  *--------------------------------------------------------------
  */
 
-void
-TkEventInit _ANSI_ARGS_((void))
+void TkEventInit _ANSI_ARGS_((void))
 {
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-	Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
 
-    tsdPtr->handlersActive	= 0;
-    tsdPtr->pendingPtr		= NULL;
-    tsdPtr->genericList		= NULL;
-    tsdPtr->lastGenericPtr	= NULL;
-    tsdPtr->cmList		= NULL;
-    tsdPtr->lastCmPtr		= NULL;
-    tsdPtr->restrictProc	= NULL;
-    tsdPtr->restrictArg		= NULL;
+    tsdPtr->handlersActive = 0;
+    tsdPtr->pendingPtr = NULL;
+    tsdPtr->genericList = NULL;
+    tsdPtr->lastGenericPtr = NULL;
+    tsdPtr->cmList = NULL;
+    tsdPtr->lastCmPtr = NULL;
+    tsdPtr->restrictProc = NULL;
+    tsdPtr->restrictArg = NULL;
 }
 
 /*
@@ -523,12 +504,11 @@ TkEventInit _ANSI_ARGS_((void))
  *--------------------------------------------------------------
  */
 
-static int
-TkXErrorHandler (ClientData clientData, XErrorEvent * errEventPtr)
+static int TkXErrorHandler(ClientData clientData, XErrorEvent *errEventPtr)
 {
     int *error;
 
-    error = (int *) clientData;
+    error = (int *)clientData;
     *error = 1;
     return 0;
 }
@@ -550,8 +530,7 @@ TkXErrorHandler (ClientData clientData, XErrorEvent * errEventPtr)
  *--------------------------------------------------------------
  */
 
-static Window
-ParentXId(Display * display, Window w)
+static Window ParentXId(Display *display, Window w)
 {
     Tk_ErrorHandler handler;
     int gotXError;
@@ -564,8 +543,7 @@ ParentXId(Display * display, Window w)
     /* Handle errors ourselves. */
 
     gotXError = 0;
-    handler = Tk_CreateErrorHandler(display, -1, -1, -1,
-			TkXErrorHandler, (ClientData) (&gotXError));
+    handler = Tk_CreateErrorHandler(display, -1, -1, -1, TkXErrorHandler, (ClientData)(&gotXError));
 
     /* Get the parent window. */
 
@@ -576,7 +554,7 @@ ParentXId(Display * display, Window w)
     Tk_DeleteErrorHandler(handler);
     XSync(display, False);
     if (status != 0 && childList != NULL) {
-	XFree(childList);
+        XFree(childList);
     }
     if (status == 0) {
         parent = None;
@@ -602,8 +580,7 @@ ParentXId(Display * display, Window w)
  *--------------------------------------------------------------
  */
 
-void
-Tk_HandleEvent(XEvent * eventPtr)
+void Tk_HandleEvent(XEvent *eventPtr)
 {
     register TkEventHandler *handlerPtr;
     register GenericHandler *genericPtr;
@@ -614,9 +591,9 @@ Tk_HandleEvent(XEvent * eventPtr)
     Window handlerWindow;
     Window parentXId;
     TkDisplay *dispPtr;
-    Tcl_Interp *interp = (Tcl_Interp *) NULL;
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-	Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    Tcl_Interp *interp = (Tcl_Interp *)NULL;
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
 
     /*
      * Hack for simulated X-events: Correct the state field
@@ -624,40 +601,51 @@ Tk_HandleEvent(XEvent * eventPtr)
      * and ButtonRelease events.
      */
 
-    if (eventPtr->type==ButtonPress) {
-	dispPtr = TkGetDisplay(eventPtr->xbutton.display);
-	dispPtr->mouseButtonWindow = eventPtr->xbutton.window;
-	eventPtr->xbutton.state |= dispPtr->mouseButtonState;
-	switch (eventPtr->xbutton.button) {
-	    case 1: dispPtr->mouseButtonState |= Button1Mask; break;
-	    case 2: dispPtr->mouseButtonState |= Button2Mask; break;
-	    case 3: dispPtr->mouseButtonState |= Button3Mask; break;
-	}
-    } else if (eventPtr->type==ButtonRelease) {
-	dispPtr = TkGetDisplay(eventPtr->xbutton.display);
-	dispPtr->mouseButtonWindow = 0;
-	switch (eventPtr->xbutton.button) {
-	    case 1: dispPtr->mouseButtonState &= ~Button1Mask; break;
-	    case 2: dispPtr->mouseButtonState &= ~Button2Mask; break;
-	    case 3: dispPtr->mouseButtonState &= ~Button3Mask; break;
-	}
-	eventPtr->xbutton.state |= dispPtr->mouseButtonState;
-    } else if (eventPtr->type==MotionNotify) {
-	dispPtr = TkGetDisplay(eventPtr->xmotion.display);
-	if (dispPtr->mouseButtonState & (Button1Mask|Button2Mask|Button3Mask)) {
-	    if (eventPtr->xbutton.window != dispPtr->mouseButtonWindow) {
-	        /*
+    if (eventPtr->type == ButtonPress) {
+        dispPtr = TkGetDisplay(eventPtr->xbutton.display);
+        dispPtr->mouseButtonWindow = eventPtr->xbutton.window;
+        eventPtr->xbutton.state |= dispPtr->mouseButtonState;
+        switch (eventPtr->xbutton.button) {
+        case 1:
+            dispPtr->mouseButtonState |= Button1Mask;
+            break;
+        case 2:
+            dispPtr->mouseButtonState |= Button2Mask;
+            break;
+        case 3:
+            dispPtr->mouseButtonState |= Button3Mask;
+            break;
+        }
+    } else if (eventPtr->type == ButtonRelease) {
+        dispPtr = TkGetDisplay(eventPtr->xbutton.display);
+        dispPtr->mouseButtonWindow = 0;
+        switch (eventPtr->xbutton.button) {
+        case 1:
+            dispPtr->mouseButtonState &= ~Button1Mask;
+            break;
+        case 2:
+            dispPtr->mouseButtonState &= ~Button2Mask;
+            break;
+        case 3:
+            dispPtr->mouseButtonState &= ~Button3Mask;
+            break;
+        }
+        eventPtr->xbutton.state |= dispPtr->mouseButtonState;
+    } else if (eventPtr->type == MotionNotify) {
+        dispPtr = TkGetDisplay(eventPtr->xmotion.display);
+        if (dispPtr->mouseButtonState & (Button1Mask | Button2Mask | Button3Mask)) {
+            if (eventPtr->xbutton.window != dispPtr->mouseButtonWindow) {
+                /*
 	         * This motion event should not be interpreted as a button
 	         * press + motion event since this is not the same window
 	         * the button was pressed down in.
 	         */
-	        dispPtr->mouseButtonState &=
-	                ~(Button1Mask|Button2Mask|Button3Mask);
-	        dispPtr->mouseButtonWindow = 0;
-	    } else {
-	        eventPtr->xmotion.state |= dispPtr->mouseButtonState;
-	    }
-	}
+                dispPtr->mouseButtonState &= ~(Button1Mask | Button2Mask | Button3Mask);
+                dispPtr->mouseButtonWindow = 0;
+            } else {
+                eventPtr->xmotion.state |= dispPtr->mouseButtonState;
+            }
+        }
     }
 
     /*
@@ -666,43 +654,42 @@ Tk_HandleEvent(XEvent * eventPtr)
      * an event is fully processed, go no further.
      */
 
-    for (genPrevPtr = NULL, genericPtr = tsdPtr->genericList;
-            genericPtr != NULL; ) {
-	if (genericPtr->deleteFlag) {
-	    if (!tsdPtr->handlersActive) {
-		GenericHandler *tmpPtr;
+    for (genPrevPtr = NULL, genericPtr = tsdPtr->genericList; genericPtr != NULL;) {
+        if (genericPtr->deleteFlag) {
+            if (!tsdPtr->handlersActive) {
+                GenericHandler *tmpPtr;
 
-		/*
+                /*
 		 * This handler needs to be deleted and there are no
 		 * calls pending through the handler, so now is a safe
 		 * time to delete it.
 		 */
 
-		tmpPtr = genericPtr->nextPtr;
-		if (genPrevPtr == NULL) {
-		    tsdPtr->genericList = tmpPtr;
-		} else {
-		    genPrevPtr->nextPtr = tmpPtr;
-		}
-		if (tmpPtr == NULL) {
-		    tsdPtr->lastGenericPtr = genPrevPtr;
-		}
-		(void) ckfree((char *) genericPtr);
-		genericPtr = tmpPtr;
-		continue;
-	    }
-	} else {
-	    int done;
+                tmpPtr = genericPtr->nextPtr;
+                if (genPrevPtr == NULL) {
+                    tsdPtr->genericList = tmpPtr;
+                } else {
+                    genPrevPtr->nextPtr = tmpPtr;
+                }
+                if (tmpPtr == NULL) {
+                    tsdPtr->lastGenericPtr = genPrevPtr;
+                }
+                (void)ckfree((char *)genericPtr);
+                genericPtr = tmpPtr;
+                continue;
+            }
+        } else {
+            int done;
 
-	    tsdPtr->handlersActive++;
-	    done = (*genericPtr->proc)(genericPtr->clientData, eventPtr);
-	    tsdPtr->handlersActive--;
-	    if (done) {
-		return;
-	    }
-	}
-	genPrevPtr = genericPtr;
-	genericPtr = genPrevPtr->nextPtr;
+            tsdPtr->handlersActive++;
+            done = (*genericPtr->proc)(genericPtr->clientData, eventPtr);
+            tsdPtr->handlersActive--;
+            if (done) {
+                return;
+            }
+        }
+        genPrevPtr = genericPtr;
+        genericPtr = genPrevPtr->nextPtr;
     }
 
     /*
@@ -713,12 +700,12 @@ Tk_HandleEvent(XEvent * eventPtr)
      */
 
     if (eventPtr->type == MappingNotify) {
-	dispPtr = TkGetDisplay(eventPtr->xmapping.display);
-	if (dispPtr != NULL) {
-	    XRefreshKeyboardMapping(&eventPtr->xmapping);
-	    dispPtr->bindInfoStale = 1;
-	}
-	return;
+        dispPtr = TkGetDisplay(eventPtr->xmapping.display);
+        if (dispPtr != NULL) {
+            XRefreshKeyboardMapping(&eventPtr->xmapping);
+            dispPtr->bindInfoStale = 1;
+        }
+        return;
     }
 
     /*
@@ -732,12 +719,12 @@ Tk_HandleEvent(XEvent * eventPtr)
     handlerWindow = eventPtr->xany.window;
     mask = eventMasks[eventPtr->xany.type];
     if (mask == StructureNotifyMask) {
-	if (eventPtr->xmap.event != eventPtr->xmap.window) {
-	    mask = SubstructureNotifyMask;
-	    handlerWindow = eventPtr->xmap.event;
-	}
+        if (eventPtr->xmap.event != eventPtr->xmap.window) {
+            mask = SubstructureNotifyMask;
+            handlerWindow = eventPtr->xmap.event;
+        }
     }
-    winPtr = (TkWindow *) Tk_IdToWindow(eventPtr->xany.display, handlerWindow);
+    winPtr = (TkWindow *)Tk_IdToWindow(eventPtr->xany.display, handlerWindow);
 
     /* Some Drag&Drop messages get sent to wrappers for which there is
      * an X ICCM scheme to locate the "real" window - it is not clear
@@ -745,11 +732,11 @@ Tk_HandleEvent(XEvent * eventPtr)
      */
     if (winPtr == NULL && eventPtr->type == ClientMessage) {
         handlerWindow = XmuClientWindow(eventPtr->xany.display, handlerWindow);
-	winPtr = (TkWindow *) Tk_IdToWindow(eventPtr->xany.display, handlerWindow);
+        winPtr = (TkWindow *)Tk_IdToWindow(eventPtr->xany.display, handlerWindow);
     }
 
     if (winPtr == NULL) {
-	/*
+        /*
 	 * There isn't a TkWindow structure for this window.
 	 * However, if the event is a PropertyNotify event then call
 	 * the selection manager (it deals beneath-the-table with
@@ -758,29 +745,29 @@ Tk_HandleEvent(XEvent * eventPtr)
 	 * we must propagate the PropertyNotify event up to the parent.
 	 */
 
-	if (eventPtr->type != PropertyNotify) {
-	    return;
-	}
+        if (eventPtr->type != PropertyNotify) {
+            return;
+        }
 
-	TkSelPropProc(eventPtr);
+        TkSelPropProc(eventPtr);
 
-	/* Get handlerWindow's parent. */
+        /* Get handlerWindow's parent. */
 
-	parentXId = ParentXId(eventPtr->xany.display, handlerWindow);
-	if (parentXId == None) {
-	    return;
-	}
+        parentXId = ParentXId(eventPtr->xany.display, handlerWindow);
+        if (parentXId == None) {
+            return;
+        }
 
-	winPtr = (TkWindow *) Tk_IdToWindow(eventPtr->xany.display, parentXId);
-	if (winPtr == NULL) {
-	    return;
-	}
+        winPtr = (TkWindow *)Tk_IdToWindow(eventPtr->xany.display, parentXId);
+        if (winPtr == NULL) {
+            return;
+        }
 
-	if (!(winPtr->flags & TK_PROP_PROPCHANGE)) {
-	    return;
-	}
+        if (!(winPtr->flags & TK_PROP_PROPCHANGE)) {
+            return;
+        }
 
-	handlerWindow = parentXId;
+        handlerWindow = parentXId;
     }
 
     /*
@@ -792,13 +779,11 @@ Tk_HandleEvent(XEvent * eventPtr)
      * after the DestroyNotify event has been completely handled).
      */
 
-    if ((winPtr->flags & TK_ALREADY_DEAD)
-	    && (eventPtr->type != DestroyNotify)) {
-	return;
+    if ((winPtr->flags & TK_ALREADY_DEAD) && (eventPtr->type != DestroyNotify)) {
+        return;
     }
 
     if (winPtr->mainPtr != NULL) {
-
         /*
          * Protect interpreter for this window from possible deletion
          * while we are dealing with the event for this window. Thus,
@@ -807,21 +792,21 @@ Tk_HandleEvent(XEvent * eventPtr)
          */
 
         interp = winPtr->mainPtr->interp;
-        Tcl_Preserve((ClientData) interp);
+        Tcl_Preserve((ClientData)interp);
 
-	/*
+        /*
 	 * Call focus-related code to look at FocusIn, FocusOut, Enter,
 	 * and Leave events;  depending on its return value, ignore the
 	 * event.
 	 */
 
-	if ((mask & (FocusChangeMask|EnterWindowMask|LeaveWindowMask))
-		&& !TkFocusFilterEvent(winPtr, eventPtr)) {
-            Tcl_Release((ClientData) interp);
-	    return;
-	}
+        if ((mask & (FocusChangeMask | EnterWindowMask | LeaveWindowMask)) &&
+            !TkFocusFilterEvent(winPtr, eventPtr)) {
+            Tcl_Release((ClientData)interp);
+            return;
+        }
 
-	/*
+        /*
 	 * Redirect KeyPress and KeyRelease events to the focus window,
 	 * or ignore them entirely if there is no focus window.  We also
 	 * route the MouseWheel event to the focus window.  The MouseWheel
@@ -829,33 +814,33 @@ Tk_HandleEvent(XEvent * eventPtr)
 	 * available on the Windows version of Tk.
 	 */
 
-	if (mask & (KeyPressMask|KeyReleaseMask|MouseWheelMask)) {
-	    winPtr->dispPtr->lastEventTime = eventPtr->xkey.time;
-	    winPtr = TkFocusKeyEvent(winPtr, eventPtr);
-	    if (winPtr == NULL) {
-                Tcl_Release((ClientData) interp);
-		return;
-	    }
-	}
+        if (mask & (KeyPressMask | KeyReleaseMask | MouseWheelMask)) {
+            winPtr->dispPtr->lastEventTime = eventPtr->xkey.time;
+            winPtr = TkFocusKeyEvent(winPtr, eventPtr);
+            if (winPtr == NULL) {
+                Tcl_Release((ClientData)interp);
+                return;
+            }
+        }
 
-	/*
+        /*
 	 * Call a grab-related procedure to do special processing on
 	 * pointer events.
 	 */
 
-	if (mask & (ButtonPressMask|ButtonReleaseMask|PointerMotionMask
-		|EnterWindowMask|LeaveWindowMask)) {
-	    if (mask & (ButtonPressMask|ButtonReleaseMask)) {
-		winPtr->dispPtr->lastEventTime = eventPtr->xbutton.time;
-	    } else if (mask & PointerMotionMask) {
-		winPtr->dispPtr->lastEventTime = eventPtr->xmotion.time;
-	    } else {
-		winPtr->dispPtr->lastEventTime = eventPtr->xcrossing.time;
-	    }
-	    if (TkPointerEvent(eventPtr, winPtr) == 0) {
+        if (mask & (ButtonPressMask | ButtonReleaseMask | PointerMotionMask | EnterWindowMask |
+                    LeaveWindowMask)) {
+            if (mask & (ButtonPressMask | ButtonReleaseMask)) {
+                winPtr->dispPtr->lastEventTime = eventPtr->xbutton.time;
+            } else if (mask & PointerMotionMask) {
+                winPtr->dispPtr->lastEventTime = eventPtr->xmotion.time;
+            } else {
+                winPtr->dispPtr->lastEventTime = eventPtr->xcrossing.time;
+            }
+            if (TkPointerEvent(eventPtr, winPtr) == 0) {
                 goto done;
-	    }
-	}
+            }
+        }
     }
 
 #ifdef TK_USE_INPUT_METHODS
@@ -868,66 +853,60 @@ Tk_HandleEvent(XEvent * eventPtr)
      */
     dispPtr = winPtr->dispPtr;
     if ((dispPtr->flags & TK_DISPLAY_USE_IM)) {
-	if (!(winPtr->flags & (TK_CHECKED_IC|TK_ALREADY_DEAD))) {
-	    winPtr->flags |= TK_CHECKED_IC;
-	    if (dispPtr->inputMethod != NULL) {
+        if (!(winPtr->flags & (TK_CHECKED_IC | TK_ALREADY_DEAD))) {
+            winPtr->flags |= TK_CHECKED_IC;
+            if (dispPtr->inputMethod != NULL) {
 #if TK_XIM_SPOT
-		if (dispPtr->flags & TK_DISPLAY_XIM_SPOT) {
-		    XVaNestedList preedit_attr;
-		    XPoint spot = {0, 0};
+                if (dispPtr->flags & TK_DISPLAY_XIM_SPOT) {
+                    XVaNestedList preedit_attr;
+                    XPoint spot = { 0, 0 };
 
-		    if (dispPtr->inputXfs == NULL) {
-			/*
+                    if (dispPtr->inputXfs == NULL) {
+                        /*
 			 * We only need to create one XFontSet
 			 */
-			char      **missing_list;
-			int       missing_count;
-			char      *def_string;
+                        char **missing_list;
+                        int missing_count;
+                        char *def_string;
 
-			dispPtr->inputXfs = XCreateFontSet(dispPtr->display,
-				"-*-*-*-R-Normal--14-130-75-75-*-*",
-				&missing_list, &missing_count, &def_string);
-			if (missing_count > 0) {
-			    XFreeStringList(missing_list);
-			}
-		    }
+                        dispPtr->inputXfs =
+                            XCreateFontSet(dispPtr->display, "-*-*-*-R-Normal--14-130-75-75-*-*",
+                                           &missing_list, &missing_count, &def_string);
+                        if (missing_count > 0) {
+                            XFreeStringList(missing_list);
+                        }
+                    }
 
-		    preedit_attr = XVaCreateNestedList(0, XNSpotLocation,
-			    &spot, XNFontSet, dispPtr->inputXfs, NULL);
-		    if (winPtr->inputContext != NULL)
-		        panic("inputContext not NULL");
-		    winPtr->inputContext = XCreateIC(dispPtr->inputMethod,
-			    XNInputStyle, XIMPreeditPosition|XIMStatusNothing,
-			    XNClientWindow, winPtr->window,
-			    XNFocusWindow, winPtr->window,
-			    XNPreeditAttributes, preedit_attr,
-			    NULL);
-		    XFree(preedit_attr);
-		} else {
-		    if (winPtr->inputContext != NULL)
-		        panic("inputContext not NULL");
-		    winPtr->inputContext = XCreateIC(dispPtr->inputMethod,
-			    XNInputStyle, XIMPreeditNothing|XIMStatusNothing,
-			    XNClientWindow, winPtr->window,
-			    XNFocusWindow, winPtr->window,
-			    NULL);
-		}
+                    preedit_attr = XVaCreateNestedList(0, XNSpotLocation, &spot, XNFontSet,
+                                                       dispPtr->inputXfs, NULL);
+                    if (winPtr->inputContext != NULL)
+                        panic("inputContext not NULL");
+                    winPtr->inputContext = XCreateIC(
+                        dispPtr->inputMethod, XNInputStyle, XIMPreeditPosition | XIMStatusNothing,
+                        XNClientWindow, winPtr->window, XNFocusWindow, winPtr->window,
+                        XNPreeditAttributes, preedit_attr, NULL);
+                    XFree(preedit_attr);
+                } else {
+                    if (winPtr->inputContext != NULL)
+                        panic("inputContext not NULL");
+                    winPtr->inputContext = XCreateIC(
+                        dispPtr->inputMethod, XNInputStyle, XIMPreeditNothing | XIMStatusNothing,
+                        XNClientWindow, winPtr->window, XNFocusWindow, winPtr->window, NULL);
+                }
 #else
-		if (winPtr->inputContext != NULL)
-		    panic("inputContext not NULL");
-		winPtr->inputContext = XCreateIC(dispPtr->inputMethod,
-			XNInputStyle, XIMPreeditNothing|XIMStatusNothing,
-			XNClientWindow, winPtr->window,
-			XNFocusWindow, winPtr->window,
-			NULL);
+                if (winPtr->inputContext != NULL)
+                    panic("inputContext not NULL");
+                winPtr->inputContext = XCreateIC(
+                    dispPtr->inputMethod, XNInputStyle, XIMPreeditNothing | XIMStatusNothing,
+                    XNClientWindow, winPtr->window, XNFocusWindow, winPtr->window, NULL);
 #endif
-	    }
-	}
-	if (eventPtr->type == KeyPress || eventPtr->type == KeyRelease) {
-	    if (XFilterEvent(eventPtr, None)) {
-		goto done;
-	    }
-	}
+            }
+        }
+        if (eventPtr->type == KeyPress || eventPtr->type == KeyRelease) {
+            if (XFilterEvent(eventPtr, None)) {
+                goto done;
+            }
+        }
     }
 #endif /* TK_USE_INPUT_METHODS */
 
@@ -937,7 +916,7 @@ Tk_HandleEvent(XEvent * eventPtr)
      */
 
     if (eventPtr->type == PropertyNotify) {
-	winPtr->dispPtr->lastEventTime = eventPtr->xproperty.time;
+        winPtr->dispPtr->lastEventTime = eventPtr->xproperty.time;
     }
 
     /*
@@ -956,93 +935,90 @@ Tk_HandleEvent(XEvent * eventPtr)
 
     tsdPtr->pendingPtr = &ip;
     if (mask == 0) {
-	if ((eventPtr->type == SelectionClear)
-		|| (eventPtr->type == SelectionRequest)
-		|| (eventPtr->type == SelectionNotify)) {
-	    TkSelEventProc((Tk_Window) winPtr, eventPtr);
-	} else if (eventPtr->type == ClientMessage) {
-	    if (eventPtr->xclient.message_type ==
-		    Tk_InternAtom((Tk_Window) winPtr, "WM_PROTOCOLS")) {
-		TkWmProtocolEventProc(winPtr, eventPtr);
-	    } else {
-		/* Perl/Tk had/has its own hook for this */
-		if (eventPtr && winPtr && winPtr->mainPtr) {
-		    LangClientMessage(winPtr->mainPtr->interp, (Tk_Window) winPtr, eventPtr);
-		}
+        if ((eventPtr->type == SelectionClear) || (eventPtr->type == SelectionRequest) ||
+            (eventPtr->type == SelectionNotify)) {
+            TkSelEventProc((Tk_Window)winPtr, eventPtr);
+        } else if (eventPtr->type == ClientMessage) {
+            if (eventPtr->xclient.message_type ==
+                Tk_InternAtom((Tk_Window)winPtr, "WM_PROTOCOLS")) {
+                TkWmProtocolEventProc(winPtr, eventPtr);
+            } else {
+                /* Perl/Tk had/has its own hook for this */
+                if (eventPtr && winPtr && winPtr->mainPtr) {
+                    LangClientMessage(winPtr->mainPtr->interp, (Tk_Window)winPtr, eventPtr);
+                }
 
-		/*
+                /*
 		 * Finally, invoke any ClientMessage event handlers.
 		 */
 
-		for (genPrevPtr = NULL, genericPtr = tsdPtr->cmList;
-		     genericPtr != NULL; ) {
-		    if (genericPtr->deleteFlag) {
-			if (!tsdPtr->handlersActive) {
-			    GenericHandler *tmpPtr;
+                for (genPrevPtr = NULL, genericPtr = tsdPtr->cmList; genericPtr != NULL;) {
+                    if (genericPtr->deleteFlag) {
+                        if (!tsdPtr->handlersActive) {
+                            GenericHandler *tmpPtr;
 
-			    /*
+                            /*
 			     * This handler needs to be deleted and there are
 			     * no calls pending through any handlers, so now
 			     * is a safe time to delete it.
 			     */
 
-			    tmpPtr = genericPtr->nextPtr;
-			    if (genPrevPtr == NULL) {
-				tsdPtr->cmList = tmpPtr;
-			    } else {
-				genPrevPtr->nextPtr = tmpPtr;
-			    }
-			    if (tmpPtr == NULL) {
-				tsdPtr->lastGenericPtr = genPrevPtr;
-			    }
-			    (void) ckfree((char *) genericPtr);
-			    genericPtr = tmpPtr;
-			    continue;
-			}
-		    } else {
-			int done;
+                            tmpPtr = genericPtr->nextPtr;
+                            if (genPrevPtr == NULL) {
+                                tsdPtr->cmList = tmpPtr;
+                            } else {
+                                genPrevPtr->nextPtr = tmpPtr;
+                            }
+                            if (tmpPtr == NULL) {
+                                tsdPtr->lastGenericPtr = genPrevPtr;
+                            }
+                            (void)ckfree((char *)genericPtr);
+                            genericPtr = tmpPtr;
+                            continue;
+                        }
+                    } else {
+                        int done;
 
-			tsdPtr->handlersActive++;
-			done = (*(Tk_ClientMessageProc *)genericPtr->proc)
-			    ((Tk_Window) winPtr, eventPtr);
-			tsdPtr->handlersActive--;
-			if (done) {
-			    break;
-			}
-		    }
-		    genPrevPtr	= genericPtr;
-		    genericPtr	= genPrevPtr->nextPtr;
-		}
-	    }
-	}
+                        tsdPtr->handlersActive++;
+                        done = (*(Tk_ClientMessageProc *)genericPtr->proc)((Tk_Window)winPtr,
+                                                                           eventPtr);
+                        tsdPtr->handlersActive--;
+                        if (done) {
+                            break;
+                        }
+                    }
+                    genPrevPtr = genericPtr;
+                    genericPtr = genPrevPtr->nextPtr;
+                }
+            }
+        }
     } else {
-	for (handlerPtr = winPtr->handlerList; handlerPtr != NULL; ) {
-	    if ((handlerPtr->mask & mask) != 0) {
-		ip.nextHandler = handlerPtr->nextPtr;
-		(*(handlerPtr->proc))(handlerPtr->clientData, eventPtr);
-		handlerPtr = ip.nextHandler;
-	    } else {
-		handlerPtr = handlerPtr->nextPtr;
-	    }
-	}
+        for (handlerPtr = winPtr->handlerList; handlerPtr != NULL;) {
+            if ((handlerPtr->mask & mask) != 0) {
+                ip.nextHandler = handlerPtr->nextPtr;
+                (*(handlerPtr->proc))(handlerPtr->clientData, eventPtr);
+                handlerPtr = ip.nextHandler;
+            } else {
+                handlerPtr = handlerPtr->nextPtr;
+            }
+        }
 
-	/*
+        /*
 	 * Pass the event to the "bind" command mechanism.  But, don't
 	 * do this for SubstructureNotify events.  The "bind" command
 	 * doesn't support them anyway, and it's easier to filter out
 	 * these events here than in the lower-level procedures.
 	 */
 
-	/*
+        /*
 	 * ...well, except when we use the tkwm patches, in which case
 	 * we DO handle CreateNotify events, so we gotta pass 'em through.
 	 */
 
-	if ((ip.winPtr != None)
-		&& ((mask != SubstructureNotifyMask)
-				|| (eventPtr->type == CreateNotify))) {
-	    TkBindEventProc(winPtr, eventPtr);
-	}
+        if ((ip.winPtr != None) &&
+            ((mask != SubstructureNotifyMask) || (eventPtr->type == CreateNotify))) {
+            TkBindEventProc(winPtr, eventPtr);
+        }
     }
     tsdPtr->pendingPtr = ip.nextPtr;
 done:
@@ -1051,8 +1027,8 @@ done:
      * deleted if requested.
      */
 
-    if (interp != (Tcl_Interp *) NULL) {
-        Tcl_Release((ClientData) interp);
+    if (interp != (Tcl_Interp *)NULL) {
+        Tcl_Release((ClientData)interp);
     }
 }
 
@@ -1074,13 +1050,12 @@ done:
  *--------------------------------------------------------------
  */
 
-void
-TkEventDeadWindow(TkWindow * winPtr)
+void TkEventDeadWindow(TkWindow *winPtr)
 {
     register TkEventHandler *handlerPtr;
     register InProgress *ipPtr;
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-            Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
 
     /*
      * While deleting all the handlers, be careful to check for
@@ -1090,18 +1065,17 @@ TkEventDeadWindow(TkWindow * winPtr)
      */
 
     while (winPtr->handlerList != NULL) {
-	handlerPtr = winPtr->handlerList;
-	winPtr->handlerList = handlerPtr->nextPtr;
-	for (ipPtr = tsdPtr->pendingPtr; ipPtr != NULL;
-                ipPtr = ipPtr->nextPtr) {
-	    if (ipPtr->nextHandler == handlerPtr) {
-		ipPtr->nextHandler = NULL;
-	    }
-	    if (ipPtr->winPtr == winPtr) {
-		ipPtr->winPtr = None;
-	    }
-	}
-	ckfree((char *) handlerPtr);
+        handlerPtr = winPtr->handlerList;
+        winPtr->handlerList = handlerPtr->nextPtr;
+        for (ipPtr = tsdPtr->pendingPtr; ipPtr != NULL; ipPtr = ipPtr->nextPtr) {
+            if (ipPtr->nextHandler == handlerPtr) {
+                ipPtr->nextHandler = NULL;
+            }
+            if (ipPtr->winPtr == winPtr) {
+                ipPtr->winPtr = None;
+            }
+        }
+        ckfree((char *)handlerPtr);
     }
 }
 
@@ -1126,33 +1100,32 @@ TkEventDeadWindow(TkWindow * winPtr)
  *----------------------------------------------------------------------
  */
 
-Time
-TkCurrentTime(TkDisplay *dispPtr, int fallbackCurrent)
+Time TkCurrentTime(TkDisplay *dispPtr, int fallbackCurrent)
 {
     register XEvent *eventPtr;
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-            Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
     InProgress *pending;
 
     pending = tsdPtr->pendingPtr;
     while (pending != NULL) {
-	eventPtr = pending->eventPtr;
-	switch (eventPtr->type) {
-	case ButtonPress:
-	case ButtonRelease:
-	    return eventPtr->xbutton.time;
-	case KeyPress:
-	case KeyRelease:
-	    return eventPtr->xkey.time;
-	case MotionNotify:
-	    return eventPtr->xmotion.time;
-	case EnterNotify:
-	case LeaveNotify:
-	    return eventPtr->xcrossing.time;
-	case PropertyNotify:
-	    return eventPtr->xproperty.time;
-	}
-	pending = pending->nextPtr;
+        eventPtr = pending->eventPtr;
+        switch (eventPtr->type) {
+        case ButtonPress:
+        case ButtonRelease:
+            return eventPtr->xbutton.time;
+        case KeyPress:
+        case KeyRelease:
+            return eventPtr->xkey.time;
+        case MotionNotify:
+            return eventPtr->xmotion.time;
+        case EnterNotify:
+        case LeaveNotify:
+            return eventPtr->xcrossing.time;
+        case PropertyNotify:
+            return eventPtr->xproperty.time;
+        }
+        pending = pending->nextPtr;
     }
     return (fallbackCurrent) ? CurrentTime : dispPtr->lastEventTime;
 }
@@ -1179,12 +1152,11 @@ TkCurrentTime(TkDisplay *dispPtr, int fallbackCurrent)
  *----------------------------------------------------------------------
  */
 
-Tk_RestrictProc *
-Tk_RestrictEvents(Tk_RestrictProc * proc, ClientData arg, ClientData * prevArgPtr)
+Tk_RestrictProc *Tk_RestrictEvents(Tk_RestrictProc *proc, ClientData arg, ClientData *prevArgPtr)
 {
     Tk_RestrictProc *prev;
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-            Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
 
     prev = tsdPtr->restrictProc;
     *prevArgPtr = tsdPtr->restrictArg;
@@ -1210,16 +1182,15 @@ Tk_RestrictEvents(Tk_RestrictProc * proc, ClientData arg, ClientData * prevArgPt
  *----------------------------------------------------------------------
  */
 
-int
-Tk_CollapseMotionEvents(Display * display, int collapse)
+int Tk_CollapseMotionEvents(Display *display, int collapse)
 {
-    TkDisplay *dispPtr = (TkDisplay *) display;
+    TkDisplay *dispPtr = (TkDisplay *)display;
     int prev = (dispPtr->flags & TK_DISPLAY_COLLAPSE_MOTION_EVENTS);
 
     if (collapse) {
-	dispPtr->flags |= TK_DISPLAY_COLLAPSE_MOTION_EVENTS;
+        dispPtr->flags |= TK_DISPLAY_COLLAPSE_MOTION_EVENTS;
     } else {
-	dispPtr->flags &= ~TK_DISPLAY_COLLAPSE_MOTION_EVENTS;
+        dispPtr->flags &= ~TK_DISPLAY_COLLAPSE_MOTION_EVENTS;
     }
     return prev;
 }
@@ -1243,8 +1214,7 @@ Tk_CollapseMotionEvents(Display * display, int collapse)
  *----------------------------------------------------------------------
  */
 
-void
-Tk_QueueWindowEvent(XEvent * eventPtr, Tcl_QueuePosition position)
+void Tk_QueueWindowEvent(XEvent *eventPtr, Tcl_QueuePosition position)
 {
     TkWindowEvent *wevPtr;
     TkDisplay *dispPtr;
@@ -1253,13 +1223,13 @@ Tk_QueueWindowEvent(XEvent * eventPtr, Tcl_QueuePosition position)
      * Find our display structure for the event's display.
      */
 
-    for (dispPtr = TkGetDisplayList(); ; dispPtr = dispPtr->nextPtr) {
-	if (dispPtr == NULL) {
-	    return;
-	}
-	if (dispPtr->display == eventPtr->xany.display) {
-	    break;
-	}
+    for (dispPtr = TkGetDisplayList();; dispPtr = dispPtr->nextPtr) {
+        if (dispPtr == NULL) {
+            return;
+        }
+        if (dispPtr->display == eventPtr->xany.display) {
+            break;
+        }
     }
 
     /*
@@ -1268,74 +1238,73 @@ Tk_QueueWindowEvent(XEvent * eventPtr, Tcl_QueuePosition position)
      * user wishes to receive all the motion data)
      */
     if (!(dispPtr->flags & TK_DISPLAY_COLLAPSE_MOTION_EVENTS)) {
-	wevPtr = (TkWindowEvent *) ckalloc(sizeof(TkWindowEvent));
-	wevPtr->header.proc = WindowEventProc;
-	wevPtr->event = *eventPtr;
-	Tcl_QueueEvent(&wevPtr->header, position);
-	return;
+        wevPtr = (TkWindowEvent *)ckalloc(sizeof(TkWindowEvent));
+        wevPtr->header.proc = WindowEventProc;
+        wevPtr->event = *eventPtr;
+        Tcl_QueueEvent(&wevPtr->header, position);
+        return;
     }
 
-    if (eventPtr->xany.window == PointerWindow && eventPtr->type == ClientMessage)
-     {
-      /* XDE Drag&Drop does SendEvent to 0 which is "PointerWindow".
+    if (eventPtr->xany.window == PointerWindow && eventPtr->type == ClientMessage) {
+        /* XDE Drag&Drop does SendEvent to 0 which is "PointerWindow".
          X does not fill in real Window so do so here
          The pointer may have moved - but what else can we do ?
        */
-      Window root = DefaultRootWindow(eventPtr->xany.display);
-      Window child = None;
-      int rx, ry, wx, wy;
-      unsigned int mask;
-      if (!XQueryPointer(eventPtr->xany.display, root, &root, &child, &rx, &ry, &wx, &wy, &mask) || child == None)
-       child = root;
-      while (child != None)
-       {
-        eventPtr->xany.window = child;
-        XTranslateCoordinates(eventPtr->xany.display, root, child, rx, ry, &wx, &wy, &child);
-       }
+        Window root = DefaultRootWindow(eventPtr->xany.display);
+        Window child = None;
+        int rx, ry, wx, wy;
+        unsigned int mask;
+        if (!XQueryPointer(eventPtr->xany.display, root, &root, &child, &rx, &ry, &wx, &wy,
+                           &mask) ||
+            child == None)
+            child = root;
+        while (child != None) {
+            eventPtr->xany.window = child;
+            XTranslateCoordinates(eventPtr->xany.display, root, child, rx, ry, &wx, &wy, &child);
+        }
     }
 
     if ((dispPtr->delayedMotionPtr != NULL) && (position == TCL_QUEUE_TAIL)) {
-	if ((eventPtr->type == MotionNotify) && (eventPtr->xmotion.window
-		== dispPtr->delayedMotionPtr->event.xmotion.window)) {
-	    /*
+        if ((eventPtr->type == MotionNotify) &&
+            (eventPtr->xmotion.window == dispPtr->delayedMotionPtr->event.xmotion.window)) {
+            /*
 	     * The new event is a motion event in the same window as the
 	     * saved motion event.  Just replace the saved event with the
 	     * new one.
 	     */
 
-	    dispPtr->delayedMotionPtr->event = *eventPtr;
-	    return;
-	} else if ((eventPtr->type != GraphicsExpose)
-		&& (eventPtr->type != NoExpose)
-		&& (eventPtr->type != Expose)) {
-	    /*
+            dispPtr->delayedMotionPtr->event = *eventPtr;
+            return;
+        } else if ((eventPtr->type != GraphicsExpose) && (eventPtr->type != NoExpose) &&
+                   (eventPtr->type != Expose)) {
+            /*
 	     * The new event may conflict with the saved motion event.  Queue
 	     * the saved motion event now so that it will be processed before
 	     * the new event.
 	     */
 
-	    Tcl_QueueProcEvent(WindowEventProc, &dispPtr->delayedMotionPtr->header, position);
-	    dispPtr->delayedMotionPtr = NULL;
-	    Tcl_CancelIdleCall(DelayedMotionProc, (ClientData) dispPtr);
-	}
+            Tcl_QueueProcEvent(WindowEventProc, &dispPtr->delayedMotionPtr->header, position);
+            dispPtr->delayedMotionPtr = NULL;
+            Tcl_CancelIdleCall(DelayedMotionProc, (ClientData)dispPtr);
+        }
     }
 
-    wevPtr = (TkWindowEvent *) ckalloc(sizeof(TkWindowEvent));
+    wevPtr = (TkWindowEvent *)ckalloc(sizeof(TkWindowEvent));
     wevPtr->event = *eventPtr;
     if ((eventPtr->type == MotionNotify) && (position == TCL_QUEUE_TAIL)) {
-	/*
+        /*
 	 * The new event is a motion event so don't queue it immediately;
 	 * save it around in case another motion event arrives that it can
 	 * be collapsed with.
 	 */
 
-	if (dispPtr->delayedMotionPtr != NULL) {
-	    panic("Tk_QueueWindowEvent found unexpected delayed motion event");
-	}
-	dispPtr->delayedMotionPtr = wevPtr;
-	Tcl_DoWhenIdle(DelayedMotionProc, (ClientData) dispPtr);
+        if (dispPtr->delayedMotionPtr != NULL) {
+            panic("Tk_QueueWindowEvent found unexpected delayed motion event");
+        }
+        dispPtr->delayedMotionPtr = wevPtr;
+        Tcl_DoWhenIdle(DelayedMotionProc, (ClientData)dispPtr);
     } else {
-	Tcl_QueueProcEvent(WindowEventProc, &wevPtr->header, position);
+        Tcl_QueueProcEvent(WindowEventProc, &wevPtr->header, position);
     }
 }
 
@@ -1356,8 +1325,7 @@ Tk_QueueWindowEvent(XEvent * eventPtr, Tcl_QueuePosition position)
  *---------------------------------------------------------------------------
  */
 
-void
-TkQueueEventForAllChildren(TkWindow * winPtr, XEvent * eventPtr)
+void TkQueueEventForAllChildren(TkWindow *winPtr, XEvent *eventPtr)
 {
     TkWindow *childPtr;
 
@@ -1366,10 +1334,10 @@ TkQueueEventForAllChildren(TkWindow * winPtr, XEvent * eventPtr)
 
     childPtr = winPtr->childList;
     while (childPtr != NULL) {
-	if (!Tk_TopWinHierarchy(childPtr)) {
-	    TkQueueEventForAllChildren(childPtr, eventPtr);
-	}
-	childPtr = childPtr->nextPtr;
+        if (!Tk_TopWinHierarchy(childPtr)) {
+            TkQueueEventForAllChildren(childPtr, eventPtr);
+        }
+        childPtr = childPtr->nextPtr;
     }
 }
 
@@ -1395,38 +1363,37 @@ TkQueueEventForAllChildren(TkWindow * winPtr, XEvent * eventPtr)
  *----------------------------------------------------------------------
  */
 
-static int
-WindowEventProc(Tcl_Event * evPtr, int flags)
+static int WindowEventProc(Tcl_Event *evPtr, int flags)
 {
-    TkWindowEvent *wevPtr = (TkWindowEvent *) evPtr;
+    TkWindowEvent *wevPtr = (TkWindowEvent *)evPtr;
     Tk_RestrictAction result;
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-            Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
 
     if (!(flags & TCL_WINDOW_EVENTS)) {
-	return 0;
+        return 0;
     }
     if (tsdPtr->restrictProc != NULL) {
-	result = (*tsdPtr->restrictProc)(tsdPtr->restrictArg, &wevPtr->event);
-	if (result != TK_PROCESS_EVENT) {
-	    if (result == TK_DEFER_EVENT) {
-		/* TK_DEFER_EVENT */
-		/* WARNING - Beware this happening to SelectionNotify events
+        result = (*tsdPtr->restrictProc)(tsdPtr->restrictArg, &wevPtr->event);
+        if (result != TK_PROCESS_EVENT) {
+            if (result == TK_DEFER_EVENT) {
+                /* TK_DEFER_EVENT */
+                /* WARNING - Beware this happening to SelectionNotify events
 		 * DragDrop is broken if they don't happen...
 		 */
-		return 0;
-	    } else {
-		/*
+                return 0;
+            } else {
+                /*
 		 * TK_DISCARD_EVENT: return and say we processed the event,
 		 * even though we didn't do anything at all.
 		 */
-		if (result != TK_DISCARD_EVENT) {
-		    LangDebug("Bad restrict proc code %d\n", result);
-		    return 0; /* DEFER instead */
-		}
-		return 1;
-	    }
-	}
+                if (result != TK_DISCARD_EVENT) {
+                    LangDebug("Bad restrict proc code %d\n", result);
+                    return 0; /* DEFER instead */
+                }
+                return 1;
+            }
+        }
     }
     Tk_HandleEvent(&wevPtr->event);
     return 1;
@@ -1451,13 +1418,12 @@ WindowEventProc(Tcl_Event * evPtr, int flags)
  *----------------------------------------------------------------------
  */
 
-static void
-DelayedMotionProc(ClientData clientData)
+static void DelayedMotionProc(ClientData clientData)
 {
-    TkDisplay *dispPtr = (TkDisplay *) clientData;
+    TkDisplay *dispPtr = (TkDisplay *)clientData;
 
     if (dispPtr->delayedMotionPtr == NULL) {
-	panic("DelayedMotionProc found no delayed mouse motion event");
+        panic("DelayedMotionProc found no delayed mouse motion event");
     }
     Tcl_QueueProcEvent(WindowEventProc, &dispPtr->delayedMotionPtr->header, TCL_QUEUE_TAIL);
     dispPtr->delayedMotionPtr = NULL;
@@ -1480,11 +1446,9 @@ DelayedMotionProc(ClientData clientData)
  *--------------------------------------------------------------
  */
 
-void
-Tk_MainLoop()
+void Tk_MainLoop()
 {
     while (Tk_GetNumMainWindows() > 0) {
-	Tcl_DoOneEvent(0);
+        Tcl_DoOneEvent(0);
     }
 }
-

@@ -19,23 +19,22 @@
  */
 
 typedef struct AcceptCallback {
-    char *script;			/* Script to invoke. */
-    Tcl_Interp *interp;			/* Interpreter in which to run it. */
+    char *script;       /* Script to invoke. */
+    Tcl_Interp *interp; /* Interpreter in which to run it. */
 } AcceptCallback;
 
 /*
  * Static functions for this file:
  */
 
-static void	AcceptCallbackProc _ANSI_ARGS_((ClientData callbackData,
-	            Tcl_Channel chan, char *address, int port));
-static void	RegisterTcpServerInterpCleanup _ANSI_ARGS_((Tcl_Interp *interp,
-	            AcceptCallback *acceptCallbackPtr));
-static void	TcpAcceptCallbacksDeleteProc _ANSI_ARGS_((
-		    ClientData clientData, Tcl_Interp *interp));
-static void	TcpServerCloseProc _ANSI_ARGS_((ClientData callbackData));
-static void	UnregisterTcpServerInterpCleanupProc _ANSI_ARGS_((
-		    Tcl_Interp *interp, AcceptCallback *acceptCallbackPtr));
+static void AcceptCallbackProc _ANSI_ARGS_((ClientData callbackData, Tcl_Channel chan,
+                                            char *address, int port));
+static void RegisterTcpServerInterpCleanup _ANSI_ARGS_((Tcl_Interp * interp,
+                                                        AcceptCallback *acceptCallbackPtr));
+static void TcpAcceptCallbacksDeleteProc _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp));
+static void TcpServerCloseProc _ANSI_ARGS_((ClientData callbackData));
+static void UnregisterTcpServerInterpCleanupProc _ANSI_ARGS_((Tcl_Interp * interp,
+                                                              AcceptCallback *acceptCallbackPtr));
 
 /*
  *----------------------------------------------------------------------
@@ -54,74 +53,72 @@ static void	UnregisterTcpServerInterpCleanupProc _ANSI_ARGS_((
  *----------------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-int
-Tcl_PutsObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+/* ARGSUSED */
+int Tcl_PutsObjCmd(ClientData dummy, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
-    Tcl_Channel chan;			/* The channel to puts on. */
-    Tcl_Obj *string;			/* String to write. */
-    int newline;			/* Add a newline at end? */
-    char *channelId;			/* Name of channel for puts. */
-    int result;				/* Result of puts operation. */
-    int mode;				/* Mode in which channel is opened. */
+    Tcl_Channel chan; /* The channel to puts on. */
+    Tcl_Obj *string;  /* String to write. */
+    int newline;      /* Add a newline at end? */
+    char *channelId;  /* Name of channel for puts. */
+    int result;       /* Result of puts operation. */
+    int mode;         /* Mode in which channel is opened. */
 
     switch (objc) {
     case 2: /* puts $x */
-	string = objv[1];
-	newline = 1;
-	channelId = "stdout";
-	break;
+        string = objv[1];
+        newline = 1;
+        channelId = "stdout";
+        break;
 
     case 3: /* puts -nonewline $x  or  puts $chan $x */
-	if (strcmp(Tcl_GetString(objv[1]), "-nonewline") == 0) {
-	    newline = 0;
-	    channelId = "stdout";
-	} else {
-	    newline = 1;
-	    channelId = Tcl_GetString(objv[1]);
-	}
-	string = objv[2];
-	break;
+        if (strcmp(Tcl_GetString(objv[1]), "-nonewline") == 0) {
+            newline = 0;
+            channelId = "stdout";
+        } else {
+            newline = 1;
+            channelId = Tcl_GetString(objv[1]);
+        }
+        string = objv[2];
+        break;
 
     case 4: /* puts -nonewline $chan $x  or  puts $chan $x nonewline */
-	if (strcmp(Tcl_GetString(objv[1]), "-nonewline") == 0) {
-	    channelId = Tcl_GetString(objv[2]);
-	    string = objv[3];
-	} else {
-	    /*
+        if (strcmp(Tcl_GetString(objv[1]), "-nonewline") == 0) {
+            channelId = Tcl_GetString(objv[2]);
+            string = objv[3];
+        } else {
+            /*
 	     * The code below provides backwards compatibility with an
 	     * old form of the command that is no longer recommended
 	     * or documented.
 	     */
 
-	    char *arg;
-	    int length;
+            char *arg;
+            int length;
 
-	    arg = Tcl_GetStringFromObj(objv[3], &length);
-	    if (strncmp(arg, "nonewline", (size_t) length) != 0) {
-		Tcl_AppendResult(interp, "bad argument \"", arg,
-				 "\": should be \"nonewline\"",
-				 (char *) NULL);
-		return TCL_ERROR;
-	    }
-	    channelId = Tcl_GetString(objv[1]);
-	    string = objv[2];
-	}
-	newline = 0;
-	break;
+            arg = Tcl_GetStringFromObj(objv[3], &length);
+            if (strncmp(arg, "nonewline", (size_t)length) != 0) {
+                Tcl_AppendResult(interp, "bad argument \"", arg, "\": should be \"nonewline\"",
+                                 (char *)NULL);
+                return TCL_ERROR;
+            }
+            channelId = Tcl_GetString(objv[1]);
+            string = objv[2];
+        }
+        newline = 0;
+        break;
 
     default: /* puts  or  puts some bad number of arguments... */
-	Tcl_WrongNumArgs(interp, 1, objv, "?-nonewline? ?channelId? string");
-	return TCL_ERROR;
+        Tcl_WrongNumArgs(interp, 1, objv, "?-nonewline? ?channelId? string");
+        return TCL_ERROR;
     }
 
     chan = Tcl_GetChannel(interp, channelId, &mode);
-    if (chan == (Tcl_Channel) NULL) {
+    if (chan == (Tcl_Channel)NULL) {
         return TCL_ERROR;
     }
     if ((mode & TCL_WRITABLE) == 0) {
-	Tcl_AppendResult(interp, "channel \"", channelId,
-                "\" wasn't opened for writing", (char *) NULL);
+        Tcl_AppendResult(interp, "channel \"", channelId, "\" wasn't opened for writing",
+                         (char *)NULL);
         return TCL_ERROR;
     }
 
@@ -137,9 +134,9 @@ Tcl_PutsObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST o
     }
     return TCL_OK;
 
-    error:
-    Tcl_AppendResult(interp, "error writing \"", channelId, "\": ",
-	    Tcl_PosixError(interp), (char *) NULL);
+error:
+    Tcl_AppendResult(interp, "error writing \"", channelId, "\": ", Tcl_PosixError(interp),
+                     (char *)NULL);
     return TCL_ERROR;
 }
 
@@ -160,33 +157,32 @@ Tcl_PutsObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST o
  *----------------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-int
-Tcl_FlushObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+/* ARGSUSED */
+int Tcl_FlushObjCmd(ClientData dummy, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
-    Tcl_Channel chan;			/* The channel to flush on. */
+    Tcl_Channel chan; /* The channel to flush on. */
     char *channelId;
     int mode;
 
     if (objc != 2) {
-	Tcl_WrongNumArgs(interp, 1, objv, "channelId");
-	return TCL_ERROR;
+        Tcl_WrongNumArgs(interp, 1, objv, "channelId");
+        return TCL_ERROR;
     }
     channelId = Tcl_GetString(objv[1]);
     chan = Tcl_GetChannel(interp, channelId, &mode);
-    if (chan == (Tcl_Channel) NULL) {
-	return TCL_ERROR;
+    if (chan == (Tcl_Channel)NULL) {
+        return TCL_ERROR;
     }
     if ((mode & TCL_WRITABLE) == 0) {
-	Tcl_AppendResult(interp, "channel \"", channelId,
-		"\" wasn't opened for writing", (char *) NULL);
+        Tcl_AppendResult(interp, "channel \"", channelId, "\" wasn't opened for writing",
+                         (char *)NULL);
         return TCL_ERROR;
     }
 
     if (Tcl_Flush(chan) != TCL_OK) {
-	Tcl_AppendResult(interp, "error flushing \"", channelId, "\": ",
-		Tcl_PosixError(interp), (char *) NULL);
-	return TCL_ERROR;
+        Tcl_AppendResult(interp, "error flushing \"", channelId, "\": ", Tcl_PosixError(interp),
+                         (char *)NULL);
+        return TCL_ERROR;
     }
     return TCL_OK;
 }
@@ -208,28 +204,26 @@ Tcl_FlushObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST 
  *----------------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-int
-Tcl_GetsObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+/* ARGSUSED */
+int Tcl_GetsObjCmd(ClientData dummy, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
-    Tcl_Channel chan;			/* The channel to read from. */
-    int lineLen;			/* Length of line just read. */
-    int mode;				/* Mode in which channel is opened. */
+    Tcl_Channel chan; /* The channel to read from. */
+    int lineLen;      /* Length of line just read. */
+    int mode;         /* Mode in which channel is opened. */
     char *name;
     Tcl_Obj *resultPtr, *linePtr;
 
     if ((objc != 2) && (objc != 3)) {
-	Tcl_WrongNumArgs(interp, 1, objv, "channelId ?varName?");
-	return TCL_ERROR;
+        Tcl_WrongNumArgs(interp, 1, objv, "channelId ?varName?");
+        return TCL_ERROR;
     }
     name = Tcl_GetString(objv[1]);
     chan = Tcl_GetChannel(interp, name, &mode);
-    if (chan == (Tcl_Channel) NULL) {
-	return TCL_ERROR;
+    if (chan == (Tcl_Channel)NULL) {
+        return TCL_ERROR;
     }
     if ((mode & TCL_READABLE) == 0) {
-	Tcl_AppendResult(interp, "channel \"", name,
-		"\" wasn't opened for reading", (char *) NULL);
+        Tcl_AppendResult(interp, "channel \"", name, "\" wasn't opened for reading", (char *)NULL);
         return TCL_ERROR;
     }
 
@@ -238,25 +232,24 @@ Tcl_GetsObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST o
     lineLen = Tcl_GetsObj(chan, linePtr);
     if (lineLen < 0) {
         if (!Tcl_Eof(chan) && !Tcl_InputBlocked(chan)) {
-	    Tcl_DecrRefCount(linePtr);
-	    Tcl_ResetResult(interp);
-	    Tcl_AppendResult(interp, "error reading \"", name, "\": ",
-		    Tcl_PosixError(interp), (char *) NULL);
+            Tcl_DecrRefCount(linePtr);
+            Tcl_ResetResult(interp);
+            Tcl_AppendResult(interp, "error reading \"", name, "\": ", Tcl_PosixError(interp),
+                             (char *)NULL);
             return TCL_ERROR;
         }
         lineLen = -1;
     }
     if (objc == 3) {
-	if (Tcl_ObjSetVar2(interp, objv[2], NULL, linePtr,
-		TCL_LEAVE_ERR_MSG) == NULL) {
-	    Tcl_DecrRefCount(linePtr);
+        if (Tcl_ObjSetVar2(interp, objv[2], NULL, linePtr, TCL_LEAVE_ERR_MSG) == NULL) {
+            Tcl_DecrRefCount(linePtr);
             return TCL_ERROR;
         }
-	resultPtr = Tcl_GetObjResult(interp);
-	Tcl_SetIntObj(resultPtr, lineLen);
+        resultPtr = Tcl_GetObjResult(interp);
+        Tcl_SetIntObj(resultPtr, lineLen);
         return TCL_OK;
     } else {
-	Tcl_SetObjResult(interp, linePtr);
+        Tcl_SetObjResult(interp, linePtr);
     }
     return TCL_OK;
 }
@@ -278,31 +271,30 @@ Tcl_GetsObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST o
  *----------------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-int
-Tcl_ReadObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+/* ARGSUSED */
+int Tcl_ReadObjCmd(ClientData dummy, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
-    Tcl_Channel chan;		/* The channel to read from. */
-    int newline, i;		/* Discard newline at end? */
-    int toRead;			/* How many bytes to read? */
-    int charactersRead;		/* How many characters were read? */
-    int mode;			/* Mode in which channel is opened. */
+    Tcl_Channel chan;   /* The channel to read from. */
+    int newline, i;     /* Discard newline at end? */
+    int toRead;         /* How many bytes to read? */
+    int charactersRead; /* How many characters were read? */
+    int mode;           /* Mode in which channel is opened. */
     char *name;
     Tcl_Obj *resultPtr;
 
     if ((objc != 2) && (objc != 3)) {
-	argerror:
-	Tcl_WrongNumArgs(interp, 1, objv, "channelId ?numChars?");
-	Tcl_AppendResult(interp, " or \"", Tcl_GetString(objv[0]),
-		" ?-nonewline? channelId\"", (char *) NULL);
-	return TCL_ERROR;
+    argerror:
+        Tcl_WrongNumArgs(interp, 1, objv, "channelId ?numChars?");
+        Tcl_AppendResult(interp, " or \"", Tcl_GetString(objv[0]), " ?-nonewline? channelId\"",
+                         (char *)NULL);
+        return TCL_ERROR;
     }
 
     i = 1;
     newline = 0;
     if (strcmp(Tcl_GetString(objv[1]), "-nonewline") == 0) {
-	newline = 1;
-	i++;
+        newline = 1;
+        i++;
     }
 
     if (i == objc) {
@@ -311,15 +303,14 @@ Tcl_ReadObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST o
 
     name = Tcl_GetString(objv[i]);
     chan = Tcl_GetChannel(interp, name, &mode);
-    if (chan == (Tcl_Channel) NULL) {
-	return TCL_ERROR;
-    }
-    if ((mode & TCL_READABLE) == 0) {
-	Tcl_AppendResult(interp, "channel \"", name,
-                "\" wasn't opened for reading", (char *) NULL);
+    if (chan == (Tcl_Channel)NULL) {
         return TCL_ERROR;
     }
-    i++;	/* Consumed channel name. */
+    if ((mode & TCL_READABLE) == 0) {
+        Tcl_AppendResult(interp, "channel \"", name, "\" wasn't opened for reading", (char *)NULL);
+        return TCL_ERROR;
+    }
+    i++; /* Consumed channel name. */
 
     /*
      * Compute how many bytes to read, and see whether the final
@@ -328,19 +319,19 @@ Tcl_ReadObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST o
 
     toRead = -1;
     if (i < objc) {
-	char *arg;
+        char *arg;
 
-	arg = Tcl_GetString(objv[i]);
-	if (isdigit(UCHAR(arg[0]))) { /* INTL: digit */
-	    if (Tcl_GetIntFromObj(interp, objv[i], &toRead) != TCL_OK) {
+        arg = Tcl_GetString(objv[i]);
+        if (isdigit(UCHAR(arg[0]))) { /* INTL: digit */
+            if (Tcl_GetIntFromObj(interp, objv[i], &toRead) != TCL_OK) {
                 return TCL_ERROR;
-	    }
-	} else if (strcmp(arg, "nonewline") == 0) {
-	    newline = 1;
-	} else {
-	    Tcl_AppendResult(interp, "bad argument \"", arg,
-		    "\": should be \"nonewline\"", (char *) NULL);
-	    return TCL_ERROR;
+            }
+        } else if (strcmp(arg, "nonewline") == 0) {
+            newline = 1;
+        } else {
+            Tcl_AppendResult(interp, "bad argument \"", arg, "\": should be \"nonewline\"",
+                             (char *)NULL);
+            return TCL_ERROR;
         }
     }
 
@@ -348,11 +339,11 @@ Tcl_ReadObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST o
     Tcl_IncrRefCount(resultPtr);
     charactersRead = Tcl_ReadChars(chan, resultPtr, toRead, 0);
     if (charactersRead < 0) {
-	Tcl_ResetResult(interp);
-	Tcl_AppendResult(interp, "error reading \"", name, "\": ",
-		Tcl_PosixError(interp), (char *) NULL);
-	Tcl_DecrRefCount(resultPtr);
-	return TCL_ERROR;
+        Tcl_ResetResult(interp);
+        Tcl_AppendResult(interp, "error reading \"", name, "\": ", Tcl_PosixError(interp),
+                         (char *)NULL);
+        Tcl_DecrRefCount(resultPtr);
+        return TCL_ERROR;
     }
 
     /*
@@ -360,13 +351,13 @@ Tcl_ReadObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST o
      */
 
     if ((charactersRead > 0) && (newline != 0)) {
-	char *result;
-	int length;
+        char *result;
+        int length;
 
-	result = Tcl_GetStringFromObj(resultPtr, &length);
-	if (result[length - 1] == '\n') {
-	    Tcl_SetObjLength(resultPtr, length - 1);
-	}
+        result = Tcl_GetStringFromObj(resultPtr, &length);
+        if (result[length - 1] == '\n') {
+            Tcl_SetObjLength(resultPtr, length - 1);
+        }
     }
     Tcl_SetObjResult(interp, resultPtr);
     Tcl_DecrRefCount(resultPtr);
@@ -391,46 +382,43 @@ Tcl_ReadObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST o
  *----------------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-int
-Tcl_SeekObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+/* ARGSUSED */
+int Tcl_SeekObjCmd(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
-    Tcl_Channel chan;			/* The channel to tell on. */
-    Tcl_WideInt offset;			/* Where to seek? */
-    int mode;				/* How to seek? */
-    Tcl_WideInt result;			/* Of calling Tcl_Seek. */
+    Tcl_Channel chan;   /* The channel to tell on. */
+    Tcl_WideInt offset; /* Where to seek? */
+    int mode;           /* How to seek? */
+    Tcl_WideInt result; /* Of calling Tcl_Seek. */
     char *chanName;
     int optionIndex;
-    static CONST char *originOptions[] = {
-	"start", "current", "end", (char *) NULL
-    };
-    static int modeArray[] = {SEEK_SET, SEEK_CUR, SEEK_END};
+    static CONST char *originOptions[] = { "start", "current", "end", (char *)NULL };
+    static int modeArray[] = { SEEK_SET, SEEK_CUR, SEEK_END };
 
     if ((objc != 3) && (objc != 4)) {
-	Tcl_WrongNumArgs(interp, 1, objv, "channelId offset ?origin?");
-	return TCL_ERROR;
+        Tcl_WrongNumArgs(interp, 1, objv, "channelId offset ?origin?");
+        return TCL_ERROR;
     }
     chanName = Tcl_GetString(objv[1]);
     chan = Tcl_GetChannel(interp, chanName, NULL);
-    if (chan == (Tcl_Channel) NULL) {
-	return TCL_ERROR;
+    if (chan == (Tcl_Channel)NULL) {
+        return TCL_ERROR;
     }
     if (Tcl_GetWideIntFromObj(interp, objv[2], &offset) != TCL_OK) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
     mode = SEEK_SET;
     if (objc == 4) {
-	if (Tcl_GetIndexFromObj(interp, objv[3], originOptions, "origin", 0,
-		&optionIndex) != TCL_OK) {
-	    return TCL_ERROR;
-	}
-	mode = modeArray[optionIndex];
+        if (Tcl_GetIndexFromObj(interp, objv[3], originOptions, "origin", 0, &optionIndex) !=
+            TCL_OK) {
+            return TCL_ERROR;
+        }
+        mode = modeArray[optionIndex];
     }
 
     result = Tcl_Seek(chan, offset, mode);
     if (result == Tcl_LongAsWide(-1)) {
-        Tcl_AppendResult(interp, "error during seek on \"",
-		chanName, "\": ", Tcl_PosixError(interp), (char *) NULL);
+        Tcl_AppendResult(interp, "error during seek on \"", chanName,
+                         "\": ", Tcl_PosixError(interp), (char *)NULL);
         return TCL_ERROR;
     }
     return TCL_OK;
@@ -453,16 +441,15 @@ Tcl_SeekObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CO
  *----------------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-int
-Tcl_TellObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+/* ARGSUSED */
+int Tcl_TellObjCmd(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
-    Tcl_Channel chan;			/* The channel to tell on. */
+    Tcl_Channel chan; /* The channel to tell on. */
     char *chanName;
 
     if (objc != 2) {
-	Tcl_WrongNumArgs(interp, 1, objv, "channelId");
-	return TCL_ERROR;
+        Tcl_WrongNumArgs(interp, 1, objv, "channelId");
+        return TCL_ERROR;
     }
     /*
      * Try to find a channel with the right name and permissions in
@@ -471,8 +458,8 @@ Tcl_TellObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CO
 
     chanName = Tcl_GetString(objv[1]);
     chan = Tcl_GetChannel(interp, chanName, NULL);
-    if (chan == (Tcl_Channel) NULL) {
-	return TCL_ERROR;
+    if (chan == (Tcl_Channel)NULL) {
+        return TCL_ERROR;
     }
     Tcl_SetWideIntObj(Tcl_GetObjResult(interp), Tcl_Tell(chan));
     return TCL_OK;
@@ -495,22 +482,21 @@ Tcl_TellObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CO
  *----------------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-int
-Tcl_CloseObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+/* ARGSUSED */
+int Tcl_CloseObjCmd(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
-    Tcl_Channel chan;			/* The channel to close. */
+    Tcl_Channel chan; /* The channel to close. */
     char *arg;
 
     if (objc != 2) {
-	Tcl_WrongNumArgs(interp, 1, objv, "channelId");
-	return TCL_ERROR;
+        Tcl_WrongNumArgs(interp, 1, objv, "channelId");
+        return TCL_ERROR;
     }
 
     arg = Tcl_GetString(objv[1]);
     chan = Tcl_GetChannel(interp, arg, NULL);
-    if (chan == (Tcl_Channel) NULL) {
-	return TCL_ERROR;
+    if (chan == (Tcl_Channel)NULL) {
+        return TCL_ERROR;
     }
 
     if (Tcl_UnregisterChannel(interp, chan) != TCL_OK) {
@@ -525,14 +511,14 @@ Tcl_CloseObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *C
          * have a terminating newline.
          */
 
-	Tcl_Obj *resultPtr;
-	char *string;
-	int len;
+        Tcl_Obj *resultPtr;
+        char *string;
+        int len;
 
-	resultPtr = Tcl_GetObjResult(interp);
-	string = Tcl_GetStringFromObj(resultPtr, &len);
+        resultPtr = Tcl_GetObjResult(interp);
+        string = Tcl_GetStringFromObj(resultPtr, &len);
         if ((len > 0) && (string[len - 1] == '\n')) {
-	    Tcl_SetObjLength(resultPtr, len - 1);
+            Tcl_SetObjLength(resultPtr, len - 1);
         }
         return TCL_ERROR;
     }
@@ -557,38 +543,36 @@ Tcl_CloseObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *C
  *----------------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-int
-Tcl_FconfigureObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+/* ARGSUSED */
+int Tcl_FconfigureObjCmd(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
     char *chanName, *optionName, *valueName;
-    Tcl_Channel chan;			/* The channel to set a mode on. */
-    int i;				/* Iterate over arg-value pairs. */
-    Tcl_DString ds;			/* DString to hold result of
+    Tcl_Channel chan; /* The channel to set a mode on. */
+    int i;            /* Iterate over arg-value pairs. */
+    Tcl_DString ds;   /* DString to hold result of
                                          * calling Tcl_GetChannelOption. */
 
     if ((objc < 2) || (((objc % 2) == 1) && (objc != 3))) {
-	Tcl_WrongNumArgs(interp, 1, objv,
-		"channelId ?optionName? ?value? ?optionName value?...");
+        Tcl_WrongNumArgs(interp, 1, objv, "channelId ?optionName? ?value? ?optionName value?...");
         return TCL_ERROR;
     }
     chanName = Tcl_GetString(objv[1]);
     chan = Tcl_GetChannel(interp, chanName, NULL);
-    if (chan == (Tcl_Channel) NULL) {
+    if (chan == (Tcl_Channel)NULL) {
         return TCL_ERROR;
     }
     if (objc == 2) {
         Tcl_DStringInit(&ds);
-        if (Tcl_GetChannelOption(interp, chan, (char *) NULL, &ds) != TCL_OK) {
-	    Tcl_DStringFree(&ds);
-	    return TCL_ERROR;
+        if (Tcl_GetChannelOption(interp, chan, (char *)NULL, &ds) != TCL_OK) {
+            Tcl_DStringFree(&ds);
+            return TCL_ERROR;
         }
         Tcl_DStringResult(interp, &ds);
         return TCL_OK;
     }
     if (objc == 3) {
         Tcl_DStringInit(&ds);
-	optionName = Tcl_GetString(objv[2]);
+        optionName = Tcl_GetString(objv[2]);
         if (Tcl_GetChannelOption(interp, chan, optionName, &ds) != TCL_OK) {
             Tcl_DStringFree(&ds);
             return TCL_ERROR;
@@ -597,10 +581,9 @@ Tcl_FconfigureObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_O
         return TCL_OK;
     }
     for (i = 3; i < objc; i += 2) {
-	optionName = Tcl_GetString(objv[i-1]);
-	valueName = Tcl_GetString(objv[i]);
-        if (Tcl_SetChannelOption(interp, chan, optionName, valueName)
-		!= TCL_OK) {
+        optionName = Tcl_GetString(objv[i - 1]);
+        valueName = Tcl_GetString(objv[i]);
+        if (Tcl_SetChannelOption(interp, chan, optionName, valueName) != TCL_OK) {
             return TCL_ERROR;
         }
     }
@@ -625,23 +608,22 @@ Tcl_FconfigureObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_O
  *---------------------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-int
-Tcl_EofObjCmd(ClientData unused, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+/* ARGSUSED */
+int Tcl_EofObjCmd(ClientData unused, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
     Tcl_Channel chan;
     int dummy;
     char *arg;
 
     if (objc != 2) {
-	Tcl_WrongNumArgs(interp, 1, objv, "channelId");
+        Tcl_WrongNumArgs(interp, 1, objv, "channelId");
         return TCL_ERROR;
     }
 
     arg = Tcl_GetString(objv[1]);
     chan = Tcl_GetChannel(interp, arg, &dummy);
     if (chan == NULL) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
 
     Tcl_SetBooleanObj(Tcl_GetObjResult(interp), Tcl_Eof(chan));
@@ -665,14 +647,12 @@ Tcl_EofObjCmd(ClientData unused, Tcl_Interp * interp, int objc, Tcl_Obj *CONST o
  *----------------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-int
-Tcl_ExecObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+/* ARGSUSED */
+int Tcl_ExecObjCmd(ClientData dummy, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
 #ifdef MAC_TCL
 
-    Tcl_AppendResult(interp, "exec not implemented under Mac OS",
-		(char *)NULL);
+    Tcl_AppendResult(interp, "exec not implemented under Mac OS", (char *)NULL);
     return TCL_ERROR;
 
 #else /* !MAC_TCL */
@@ -690,11 +670,10 @@ Tcl_ExecObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST o
     Tcl_Channel chan;
     CONST char *argStorage[NUM_ARGS];
     int argc, background, i, index, keepNewline, result, skip, length;
-    static CONST char *options[] = {
-	"-keepnewline",	"--",		NULL
-    };
+    static CONST char *options[] = { "-keepnewline", "--", NULL };
     enum options {
-	EXEC_KEEPNEWLINE, EXEC_LAST
+        EXEC_KEEPNEWLINE,
+        EXEC_LAST
     };
 
     /*
@@ -703,24 +682,24 @@ Tcl_ExecObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST o
 
     keepNewline = 0;
     for (skip = 1; skip < objc; skip++) {
-	string = Tcl_GetString(objv[skip]);
-	if (string[0] != '-') {
-	    break;
-	}
-	if (Tcl_GetIndexFromObj(interp, objv[skip], options, "switch",
-		TCL_EXACT, &index) != TCL_OK) {
-	    return TCL_ERROR;
-	}
-	if (index == EXEC_KEEPNEWLINE) {
-	    keepNewline = 1;
-	} else {
-	    skip++;
-	    break;
-	}
+        string = Tcl_GetString(objv[skip]);
+        if (string[0] != '-') {
+            break;
+        }
+        if (Tcl_GetIndexFromObj(interp, objv[skip], options, "switch", TCL_EXACT, &index) !=
+            TCL_OK) {
+            return TCL_ERROR;
+        }
+        if (index == EXEC_KEEPNEWLINE) {
+            keepNewline = 1;
+        } else {
+            skip++;
+            break;
+        }
     }
     if (objc <= skip) {
-	Tcl_WrongNumArgs(interp, 1, objv, "?switches? arg ?arg ...?");
-	return TCL_ERROR;
+        Tcl_WrongNumArgs(interp, 1, objv, "?switches? arg ?arg ...?");
+        return TCL_ERROR;
     }
 
     /*
@@ -730,7 +709,7 @@ Tcl_ExecObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST o
     background = 0;
     string = Tcl_GetString(objv[objc - 1]);
     if ((string[0] == '&') && (string[1] == '\0')) {
-	objc--;
+        objc--;
         background = 1;
     }
 
@@ -743,7 +722,7 @@ Tcl_ExecObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST o
     argv = argStorage;
     argc = objc - skip;
     if ((argc + 1) > sizeof(argv) / sizeof(argv[0])) {
-	argv = (CONST char **) ckalloc((unsigned)(argc + 1) * sizeof(char *));
+        argv = (CONST char **)ckalloc((unsigned)(argc + 1) * sizeof(char *));
     }
 
     /*
@@ -752,22 +731,21 @@ Tcl_ExecObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST o
      */
 
     for (i = 0; i < argc; i++) {
-	argv[i] = Tcl_GetString(objv[i + skip]);
+        argv[i] = Tcl_GetString(objv[i + skip]);
     }
     argv[argc] = NULL;
-    chan = Tcl_OpenCommandChannel(interp, argc, argv,
-            (background ? 0 : TCL_STDOUT | TCL_STDERR));
+    chan = Tcl_OpenCommandChannel(interp, argc, argv, (background ? 0 : TCL_STDOUT | TCL_STDERR));
 
     /*
      * Free the argv array if malloc'ed storage was used.
      */
 
     if (argv != argStorage) {
-	ckfree((char *)argv);
+        ckfree((char *)argv);
     }
 
-    if (chan == (Tcl_Channel) NULL) {
-	return TCL_ERROR;
+    if (chan == (Tcl_Channel)NULL) {
+        return TCL_ERROR;
     }
 
     if (background) {
@@ -778,20 +756,20 @@ Tcl_ExecObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST o
 
         TclGetAndDetachPids(interp, chan);
         if (Tcl_Close(interp, chan) != TCL_OK) {
-	    return TCL_ERROR;
+            return TCL_ERROR;
         }
-	return TCL_OK;
+        return TCL_OK;
     }
 
     resultPtr = Tcl_NewObj();
     if (Tcl_GetChannelHandle(chan, TCL_READABLE, NULL) == TCL_OK) {
-	if (Tcl_ReadChars(chan, resultPtr, -1, 0) < 0) {
-	    Tcl_ResetResult(interp);
-	    Tcl_AppendResult(interp, "error reading output from command: ",
-		    Tcl_PosixError(interp), (char *) NULL);
-	    Tcl_DecrRefCount(resultPtr);
-	    return TCL_ERROR;
-	}
+        if (Tcl_ReadChars(chan, resultPtr, -1, 0) < 0) {
+            Tcl_ResetResult(interp);
+            Tcl_AppendResult(interp, "error reading output from command: ", Tcl_PosixError(interp),
+                             (char *)NULL);
+            Tcl_DecrRefCount(resultPtr);
+            return TCL_ERROR;
+        }
     }
     /*
      * If the process produced anything on stderr, it will have been
@@ -809,10 +787,10 @@ Tcl_ExecObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST o
      */
 
     if (keepNewline == 0) {
-	string = Tcl_GetStringFromObj(resultPtr, &length);
-	if ((length > 0) && (string[length - 1] == '\n')) {
-	    Tcl_SetObjLength(resultPtr, length - 1);
-	}
+        string = Tcl_GetStringFromObj(resultPtr, &length);
+        if ((length > 0) && (string[length - 1] == '\n')) {
+            Tcl_SetObjLength(resultPtr, length - 1);
+        }
     }
     Tcl_SetObjResult(interp, resultPtr);
 
@@ -838,16 +816,15 @@ Tcl_ExecObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST o
  *---------------------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-int
-Tcl_FblockedObjCmd(ClientData unused, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+/* ARGSUSED */
+int Tcl_FblockedObjCmd(ClientData unused, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
     Tcl_Channel chan;
     int mode;
     char *arg;
 
     if (objc != 2) {
-	Tcl_WrongNumArgs(interp, 1, objv, "channelId");
+        Tcl_WrongNumArgs(interp, 1, objv, "channelId");
         return TCL_ERROR;
     }
 
@@ -857,8 +834,8 @@ Tcl_FblockedObjCmd(ClientData unused, Tcl_Interp * interp, int objc, Tcl_Obj *CO
         return TCL_ERROR;
     }
     if ((mode & TCL_READABLE) == 0) {
-	Tcl_AppendStringsToObj(Tcl_GetObjResult(interp), "channel \"",
-		arg, "\" wasn't opened for reading", (char *) NULL);
+        Tcl_AppendStringsToObj(Tcl_GetObjResult(interp), "channel \"", arg,
+                               "\" wasn't opened for reading", (char *)NULL);
         return TCL_ERROR;
     }
 
@@ -883,34 +860,33 @@ Tcl_FblockedObjCmd(ClientData unused, Tcl_Interp * interp, int objc, Tcl_Obj *CO
  *----------------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-int
-Tcl_OpenObjCmd(ClientData notUsed, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+/* ARGSUSED */
+int Tcl_OpenObjCmd(ClientData notUsed, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
     int pipeline, prot;
     char *modeString, *what;
     Tcl_Channel chan;
 
     if ((objc < 2) || (objc > 4)) {
-	Tcl_WrongNumArgs(interp, 1, objv, "fileName ?access? ?permissions?");
-	return TCL_ERROR;
+        Tcl_WrongNumArgs(interp, 1, objv, "fileName ?access? ?permissions?");
+        return TCL_ERROR;
     }
     prot = 0666;
     if (objc == 2) {
-	modeString = "r";
+        modeString = "r";
     } else {
-	modeString = Tcl_GetString(objv[2]);
-	if (objc == 4) {
-	    if (Tcl_GetIntFromObj(interp, objv[3], &prot) != TCL_OK) {
-		return TCL_ERROR;
-	    }
-	}
+        modeString = Tcl_GetString(objv[2]);
+        if (objc == 4) {
+            if (Tcl_GetIntFromObj(interp, objv[3], &prot) != TCL_OK) {
+                return TCL_ERROR;
+            }
+        }
     }
 
     pipeline = 0;
     what = Tcl_GetString(objv[1]);
     if (what[0] == '|') {
-	pipeline = 1;
+        pipeline = 1;
     }
 
     /*
@@ -921,47 +897,45 @@ Tcl_OpenObjCmd(ClientData notUsed, Tcl_Interp * interp, int objc, Tcl_Obj *CONST
         chan = Tcl_FSOpenFileChannel(interp, objv[1], modeString, prot);
     } else {
 #ifdef MAC_TCL
-	Tcl_AppendResult(interp,
-		"command pipelines not supported on Macintosh OS",
-		(char *)NULL);
-	return TCL_ERROR;
+        Tcl_AppendResult(interp, "command pipelines not supported on Macintosh OS", (char *)NULL);
+        return TCL_ERROR;
 #else
-	int mode, seekFlag, cmdObjc;
-	CONST char **cmdArgv;
+        int mode, seekFlag, cmdObjc;
+        CONST char **cmdArgv;
 
-        if (Tcl_SplitList(interp, what+1, &cmdObjc, &cmdArgv) != TCL_OK) {
+        if (Tcl_SplitList(interp, what + 1, &cmdObjc, &cmdArgv) != TCL_OK) {
             return TCL_ERROR;
         }
 
         mode = TclGetOpenMode(interp, modeString, &seekFlag);
         if (mode == -1) {
-	    chan = NULL;
+            chan = NULL;
         } else {
-	    int flags = TCL_STDERR | TCL_ENFORCE_MODE;
-	    switch (mode & (O_RDONLY | O_WRONLY | O_RDWR)) {
-		case O_RDONLY:
-		    flags |= TCL_STDOUT;
-		    break;
-		case O_WRONLY:
-		    flags |= TCL_STDIN;
-		    break;
-		case O_RDWR:
-		    flags |= (TCL_STDIN | TCL_STDOUT);
-		    break;
-		default:
-		    panic("Tcl_OpenCmd: invalid mode value");
-		    break;
-	    }
-	    chan = Tcl_OpenCommandChannel(interp, cmdObjc, cmdArgv, flags);
-	}
-        ckfree((char *) cmdArgv);
+            int flags = TCL_STDERR | TCL_ENFORCE_MODE;
+            switch (mode & (O_RDONLY | O_WRONLY | O_RDWR)) {
+            case O_RDONLY:
+                flags |= TCL_STDOUT;
+                break;
+            case O_WRONLY:
+                flags |= TCL_STDIN;
+                break;
+            case O_RDWR:
+                flags |= (TCL_STDIN | TCL_STDOUT);
+                break;
+            default:
+                panic("Tcl_OpenCmd: invalid mode value");
+                break;
+            }
+            chan = Tcl_OpenCommandChannel(interp, cmdObjc, cmdArgv, flags);
+        }
+        ckfree((char *)cmdArgv);
 #endif
     }
-    if (chan == (Tcl_Channel) NULL) {
+    if (chan == (Tcl_Channel)NULL) {
         return TCL_ERROR;
     }
     Tcl_RegisterChannel(interp, chan);
-    Tcl_AppendResult(interp, Tcl_GetChannelName(chan), (char *) NULL);
+    Tcl_AppendResult(interp, Tcl_GetChannelName(chan), (char *)NULL);
     return TCL_OK;
 }
 
@@ -986,24 +960,22 @@ Tcl_OpenObjCmd(ClientData notUsed, Tcl_Interp * interp, int objc, Tcl_Obj *CONST
  *----------------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-static void
-TcpAcceptCallbacksDeleteProc(ClientData clientData, Tcl_Interp * interp)
+/* ARGSUSED */
+static void TcpAcceptCallbacksDeleteProc(ClientData clientData, Tcl_Interp *interp)
 {
     Tcl_HashTable *hTblPtr;
     Tcl_HashEntry *hPtr;
     Tcl_HashSearch hSearch;
     AcceptCallback *acceptCallbackPtr;
 
-    hTblPtr = (Tcl_HashTable *) clientData;
-    for (hPtr = Tcl_FirstHashEntry(hTblPtr, &hSearch);
-             hPtr != (Tcl_HashEntry *) NULL;
-             hPtr = Tcl_NextHashEntry(&hSearch)) {
-        acceptCallbackPtr = (AcceptCallback *) Tcl_GetHashValue(hPtr);
-        acceptCallbackPtr->interp = (Tcl_Interp *) NULL;
+    hTblPtr = (Tcl_HashTable *)clientData;
+    for (hPtr = Tcl_FirstHashEntry(hTblPtr, &hSearch); hPtr != (Tcl_HashEntry *)NULL;
+         hPtr = Tcl_NextHashEntry(&hSearch)) {
+        acceptCallbackPtr = (AcceptCallback *)Tcl_GetHashValue(hPtr);
+        acceptCallbackPtr->interp = (Tcl_Interp *)NULL;
     }
     Tcl_DeleteHashTable(hTblPtr);
-    ckfree((char *) hTblPtr);
+    ckfree((char *)hTblPtr);
 }
 
 /*
@@ -1026,29 +998,26 @@ TcpAcceptCallbacksDeleteProc(ClientData clientData, Tcl_Interp * interp)
  *----------------------------------------------------------------------
  */
 
-static void
-RegisterTcpServerInterpCleanup(Tcl_Interp * interp, AcceptCallback * acceptCallbackPtr)
+static void RegisterTcpServerInterpCleanup(Tcl_Interp *interp, AcceptCallback *acceptCallbackPtr)
 {
-    Tcl_HashTable *hTblPtr;	/* Hash table for accept callback
+    Tcl_HashTable *hTblPtr; /* Hash table for accept callback
                                  * records to smash when the interpreter
                                  * will be deleted. */
-    Tcl_HashEntry *hPtr;	/* Entry for this record. */
-    int new;			/* Is the entry new? */
+    Tcl_HashEntry *hPtr;    /* Entry for this record. */
+    int new;                /* Is the entry new? */
 
-    hTblPtr = (Tcl_HashTable *) Tcl_GetAssocData(interp,
-            "tclTCPAcceptCallbacks",
-            NULL);
-    if (hTblPtr == (Tcl_HashTable *) NULL) {
-        hTblPtr = (Tcl_HashTable *) ckalloc((unsigned) sizeof(Tcl_HashTable));
+    hTblPtr = (Tcl_HashTable *)Tcl_GetAssocData(interp, "tclTCPAcceptCallbacks", NULL);
+    if (hTblPtr == (Tcl_HashTable *)NULL) {
+        hTblPtr = (Tcl_HashTable *)ckalloc((unsigned)sizeof(Tcl_HashTable));
         Tcl_InitHashTable(hTblPtr, TCL_ONE_WORD_KEYS);
-        (void) Tcl_SetAssocData(interp, "tclTCPAcceptCallbacks",
-                TcpAcceptCallbacksDeleteProc, (ClientData) hTblPtr);
+        (void)Tcl_SetAssocData(interp, "tclTCPAcceptCallbacks", TcpAcceptCallbacksDeleteProc,
+                               (ClientData)hTblPtr);
     }
-    hPtr = Tcl_CreateHashEntry(hTblPtr, (char *) acceptCallbackPtr, &new);
+    hPtr = Tcl_CreateHashEntry(hTblPtr, (char *)acceptCallbackPtr, &new);
     if (!new) {
         panic("RegisterTcpServerCleanup: damaged accept record table");
     }
-    Tcl_SetHashValue(hPtr, (ClientData) acceptCallbackPtr);
+    Tcl_SetHashValue(hPtr, (ClientData)acceptCallbackPtr);
 }
 
 /*
@@ -1070,19 +1039,18 @@ RegisterTcpServerInterpCleanup(Tcl_Interp * interp, AcceptCallback * acceptCallb
  *----------------------------------------------------------------------
  */
 
-static void
-UnregisterTcpServerInterpCleanupProc(Tcl_Interp * interp, AcceptCallback * acceptCallbackPtr)
+static void UnregisterTcpServerInterpCleanupProc(Tcl_Interp *interp,
+                                                 AcceptCallback *acceptCallbackPtr)
 {
     Tcl_HashTable *hTblPtr;
     Tcl_HashEntry *hPtr;
 
-    hTblPtr = (Tcl_HashTable *) Tcl_GetAssocData(interp,
-            "tclTCPAcceptCallbacks", NULL);
-    if (hTblPtr == (Tcl_HashTable *) NULL) {
+    hTblPtr = (Tcl_HashTable *)Tcl_GetAssocData(interp, "tclTCPAcceptCallbacks", NULL);
+    if (hTblPtr == (Tcl_HashTable *)NULL) {
         return;
     }
-    hPtr = Tcl_FindHashEntry(hTblPtr, (char *) acceptCallbackPtr);
-    if (hPtr == (Tcl_HashEntry *) NULL) {
+    hPtr = Tcl_FindHashEntry(hTblPtr, (char *)acceptCallbackPtr);
+    if (hPtr == (Tcl_HashEntry *)NULL) {
         return;
     }
     Tcl_DeleteHashEntry(hPtr);
@@ -1105,8 +1073,7 @@ UnregisterTcpServerInterpCleanupProc(Tcl_Interp * interp, AcceptCallback * accep
  *----------------------------------------------------------------------
  */
 
-static void
-AcceptCallbackProc(ClientData callbackData, Tcl_Channel chan, char * address, int port)
+static void AcceptCallbackProc(ClientData callbackData, Tcl_Channel chan, char *address, int port)
 {
     AcceptCallback *acceptCallbackPtr;
     Tcl_Interp *interp;
@@ -1114,7 +1081,7 @@ AcceptCallbackProc(ClientData callbackData, Tcl_Channel chan, char * address, in
     char portBuf[TCL_INTEGER_SPACE];
     int result;
 
-    acceptCallbackPtr = (AcceptCallback *) callbackData;
+    acceptCallbackPtr = (AcceptCallback *)callbackData;
 
     /*
      * Check if the callback is still valid; the interpreter may have gone
@@ -1122,15 +1089,14 @@ AcceptCallbackProc(ClientData callbackData, Tcl_Channel chan, char * address, in
      * data to NULL.
      */
 
-    if (acceptCallbackPtr->interp != (Tcl_Interp *) NULL) {
-
+    if (acceptCallbackPtr->interp != (Tcl_Interp *)NULL) {
         script = acceptCallbackPtr->script;
         interp = acceptCallbackPtr->interp;
 
-        Tcl_Preserve((ClientData) script);
-        Tcl_Preserve((ClientData) interp);
+        Tcl_Preserve((ClientData)script);
+        Tcl_Preserve((ClientData)interp);
 
-	TclFormatInt(portBuf, port);
+        TclFormatInt(portBuf, port);
         Tcl_RegisterChannel(interp, chan);
 
         /*
@@ -1138,13 +1104,13 @@ AcceptCallbackProc(ClientData callbackData, Tcl_Channel chan, char * address, in
          * being deleted while the script is being evaluated.
          */
 
-        Tcl_RegisterChannel((Tcl_Interp *) NULL,  chan);
+        Tcl_RegisterChannel((Tcl_Interp *)NULL, chan);
 
-        result = Tcl_VarEval(interp, script, " ", Tcl_GetChannelName(chan),
-                " ", address, " ", portBuf, (char *) NULL);
+        result = Tcl_VarEval(interp, script, " ", Tcl_GetChannelName(chan), " ", address, " ",
+                             portBuf, (char *)NULL);
         if (result != TCL_OK) {
             Tcl_BackgroundError(interp);
-	    Tcl_UnregisterChannel(interp, chan);
+            Tcl_UnregisterChannel(interp, chan);
         }
 
         /*
@@ -1152,18 +1118,17 @@ AcceptCallbackProc(ClientData callbackData, Tcl_Channel chan, char * address, in
          * not safe anymore to use "chan", because it may now be deleted.
          */
 
-        Tcl_UnregisterChannel((Tcl_Interp *) NULL, chan);
+        Tcl_UnregisterChannel((Tcl_Interp *)NULL, chan);
 
-        Tcl_Release((ClientData) interp);
-        Tcl_Release((ClientData) script);
+        Tcl_Release((ClientData)interp);
+        Tcl_Release((ClientData)script);
     } else {
-
         /*
          * The interpreter has been deleted, so there is no useful
          * way to utilize the client socket - just close it.
          */
 
-        Tcl_Close((Tcl_Interp *) NULL, chan);
+        Tcl_Close((Tcl_Interp *)NULL, chan);
     }
 }
 
@@ -1188,19 +1153,17 @@ AcceptCallbackProc(ClientData callbackData, Tcl_Channel chan, char * address, in
  *----------------------------------------------------------------------
  */
 
-static void
-TcpServerCloseProc(ClientData callbackData)
+static void TcpServerCloseProc(ClientData callbackData)
 {
     AcceptCallback *acceptCallbackPtr;
-    				/* The actual data. */
+    /* The actual data. */
 
-    acceptCallbackPtr = (AcceptCallback *) callbackData;
-    if (acceptCallbackPtr->interp != (Tcl_Interp *) NULL) {
-        UnregisterTcpServerInterpCleanupProc(acceptCallbackPtr->interp,
-                acceptCallbackPtr);
+    acceptCallbackPtr = (AcceptCallback *)callbackData;
+    if (acceptCallbackPtr->interp != (Tcl_Interp *)NULL) {
+        UnregisterTcpServerInterpCleanupProc(acceptCallbackPtr->interp, acceptCallbackPtr);
     }
-    Tcl_EventuallyFree((ClientData) acceptCallbackPtr->script, TCL_DYNAMIC);
-    ckfree((char *) acceptCallbackPtr);
+    Tcl_EventuallyFree((ClientData)acceptCallbackPtr->script, TCL_DYNAMIC);
+    ckfree((char *)acceptCallbackPtr);
 }
 
 /*
@@ -1220,14 +1183,15 @@ TcpServerCloseProc(ClientData callbackData)
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_SocketObjCmd(ClientData notUsed, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+int Tcl_SocketObjCmd(ClientData notUsed, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
-    static CONST char *socketOptions[] = {
-	"-async", "-myaddr", "-myport","-server", (char *) NULL
-    };
+    static CONST char *socketOptions[] = { "-async", "-myaddr", "-myport", "-server",
+                                           (char *)NULL };
     enum socketOptions {
-	SKT_ASYNC,      SKT_MYADDR,      SKT_MYPORT,      SKT_SERVER
+        SKT_ASYNC,
+        SKT_MYADDR,
+        SKT_MYPORT,
+        SKT_SERVER
     };
     int optionIndex, a, server, port;
     char *arg, *copyScript, *host, *script;
@@ -1241,121 +1205,107 @@ Tcl_SocketObjCmd(ClientData notUsed, Tcl_Interp * interp, int objc, Tcl_Obj *CON
     script = NULL;
 
     if (TclpHasSockets(interp) != TCL_OK) {
-	return TCL_ERROR;
-    }
-
-    for (a = 1; a < objc; a++) {
-	arg = Tcl_GetString(objv[a]);
-	if (arg[0] != '-') {
-	    break;
-	}
-	if (Tcl_GetIndexFromObj(interp, objv[a], socketOptions,
-		"option", TCL_EXACT, &optionIndex) != TCL_OK) {
-	    return TCL_ERROR;
-	}
-	switch ((enum socketOptions) optionIndex) {
-	    case SKT_ASYNC: {
-                if (server == 1) {
-                    Tcl_AppendResult(interp,
-                            "cannot set -async option for server sockets",
-                            (char *) NULL);
-                    return TCL_ERROR;
-                }
-                async = 1;
-		break;
-	    }
-	    case SKT_MYADDR: {
-		a++;
-                if (a >= objc) {
-		    Tcl_AppendResult(interp,
-			    "no argument given for -myaddr option",
-                            (char *) NULL);
-		    return TCL_ERROR;
-		}
-                myaddr = Tcl_GetString(objv[a]);
-		break;
-	    }
-	    case SKT_MYPORT: {
-		char *myPortName;
-		a++;
-                if (a >= objc) {
-		    Tcl_AppendResult(interp,
-			    "no argument given for -myport option",
-                            (char *) NULL);
-		    return TCL_ERROR;
-		}
-		myPortName = Tcl_GetString(objv[a]);
-		if (TclSockGetPort(interp, myPortName, "tcp", &myport)
-			!= TCL_OK) {
-		    return TCL_ERROR;
-		}
-		break;
-	    }
-	    case SKT_SERVER: {
-                if (async == 1) {
-                    Tcl_AppendResult(interp,
-                            "cannot set -async option for server sockets",
-                            (char *) NULL);
-                    return TCL_ERROR;
-                }
-		server = 1;
-		a++;
-		if (a >= objc) {
-		    Tcl_AppendResult(interp,
-			    "no argument given for -server option",
-                            (char *) NULL);
-		    return TCL_ERROR;
-		}
-                script = Tcl_GetString(objv[a]);
-		break;
-	    }
-	    default: {
-		panic("Tcl_SocketObjCmd: bad option index to SocketOptions");
-	    }
-	}
-    }
-    if (server) {
-        host = myaddr;		/* NULL implies INADDR_ANY */
-	if (myport != 0) {
-	    Tcl_AppendResult(interp, "Option -myport is not valid for servers",
-		    NULL);
-	    return TCL_ERROR;
-	}
-    } else if (a < objc) {
-	host = Tcl_GetString(objv[a]);
-	a++;
-    } else {
-wrongNumArgs:
-	Tcl_AppendResult(interp, "wrong # args: should be either:\n",
-		Tcl_GetString(objv[0]),
-                " ?-myaddr addr? ?-myport myport? ?-async? host port\n",
-		Tcl_GetString(objv[0]),
-                " -server command ?-myaddr addr? port",
-                (char *) NULL);
         return TCL_ERROR;
     }
 
-    if (a == objc-1) {
-	if (TclSockGetPort(interp, Tcl_GetString(objv[a]),
-		"tcp", &port) != TCL_OK) {
-	    return TCL_ERROR;
-	}
+    for (a = 1; a < objc; a++) {
+        arg = Tcl_GetString(objv[a]);
+        if (arg[0] != '-') {
+            break;
+        }
+        if (Tcl_GetIndexFromObj(interp, objv[a], socketOptions, "option", TCL_EXACT,
+                                &optionIndex) != TCL_OK) {
+            return TCL_ERROR;
+        }
+        switch ((enum socketOptions)optionIndex) {
+        case SKT_ASYNC: {
+            if (server == 1) {
+                Tcl_AppendResult(interp, "cannot set -async option for server sockets",
+                                 (char *)NULL);
+                return TCL_ERROR;
+            }
+            async = 1;
+            break;
+        }
+        case SKT_MYADDR: {
+            a++;
+            if (a >= objc) {
+                Tcl_AppendResult(interp, "no argument given for -myaddr option", (char *)NULL);
+                return TCL_ERROR;
+            }
+            myaddr = Tcl_GetString(objv[a]);
+            break;
+        }
+        case SKT_MYPORT: {
+            char *myPortName;
+            a++;
+            if (a >= objc) {
+                Tcl_AppendResult(interp, "no argument given for -myport option", (char *)NULL);
+                return TCL_ERROR;
+            }
+            myPortName = Tcl_GetString(objv[a]);
+            if (TclSockGetPort(interp, myPortName, "tcp", &myport) != TCL_OK) {
+                return TCL_ERROR;
+            }
+            break;
+        }
+        case SKT_SERVER: {
+            if (async == 1) {
+                Tcl_AppendResult(interp, "cannot set -async option for server sockets",
+                                 (char *)NULL);
+                return TCL_ERROR;
+            }
+            server = 1;
+            a++;
+            if (a >= objc) {
+                Tcl_AppendResult(interp, "no argument given for -server option", (char *)NULL);
+                return TCL_ERROR;
+            }
+            script = Tcl_GetString(objv[a]);
+            break;
+        }
+        default: {
+            panic("Tcl_SocketObjCmd: bad option index to SocketOptions");
+        }
+        }
+    }
+    if (server) {
+        host = myaddr; /* NULL implies INADDR_ANY */
+        if (myport != 0) {
+            Tcl_AppendResult(interp, "Option -myport is not valid for servers", NULL);
+            return TCL_ERROR;
+        }
+    } else if (a < objc) {
+        host = Tcl_GetString(objv[a]);
+        a++;
     } else {
-	goto wrongNumArgs;
+    wrongNumArgs:
+        Tcl_AppendResult(interp, "wrong # args: should be either:\n", Tcl_GetString(objv[0]),
+                         " ?-myaddr addr? ?-myport myport? ?-async? host port\n",
+                         Tcl_GetString(objv[0]), " -server command ?-myaddr addr? port",
+                         (char *)NULL);
+        return TCL_ERROR;
+    }
+
+    if (a == objc - 1) {
+        if (TclSockGetPort(interp, Tcl_GetString(objv[a]), "tcp", &port) != TCL_OK) {
+            return TCL_ERROR;
+        }
+    } else {
+        goto wrongNumArgs;
     }
 
     if (server) {
-        acceptCallbackPtr = (AcceptCallback *) ckalloc((unsigned)
-                sizeof(AcceptCallback));
-        copyScript = ckalloc((unsigned) strlen(script) + 1);
+        acceptCallbackPtr = (AcceptCallback *)ckalloc((unsigned)sizeof(AcceptCallback));
+        copyScript = ckalloc((unsigned)strlen(script) + 1);
         strcpy(copyScript, script);
         acceptCallbackPtr->script = copyScript;
         acceptCallbackPtr->interp = interp;
         chan = Tcl_OpenTcpServer(interp, port, host, AcceptCallbackProc,
-                (ClientData) acceptCallbackPtr);
-        if (chan == (Tcl_Channel) NULL) {
+                                 (ClientData)acceptCallbackPtr);
+        if (chan == (Tcl_Channel)NULL) {
             ckfree(copyScript);
-            ckfree((char *) acceptCallbackPtr);
+            ckfree((char *)acceptCallbackPtr);
             return TCL_ERROR;
         }
 
@@ -1374,16 +1324,15 @@ wrongNumArgs:
          * need to be informed when the interpreter is deleted.
          */
 
-        Tcl_CreateCloseHandler(chan, TcpServerCloseProc,
-                (ClientData) acceptCallbackPtr);
+        Tcl_CreateCloseHandler(chan, TcpServerCloseProc, (ClientData)acceptCallbackPtr);
     } else {
         chan = Tcl_OpenTcpClient(interp, port, host, myaddr, myport, async);
-        if (chan == (Tcl_Channel) NULL) {
+        if (chan == (Tcl_Channel)NULL) {
             return TCL_ERROR;
         }
     }
     Tcl_RegisterChannel(interp, chan);
-    Tcl_AppendResult(interp, Tcl_GetChannelName(chan), (char *) NULL);
+    Tcl_AppendResult(interp, Tcl_GetChannelName(chan), (char *)NULL);
 
     return TCL_OK;
 }
@@ -1406,21 +1355,22 @@ wrongNumArgs:
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_FcopyObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+int Tcl_FcopyObjCmd(ClientData dummy, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
     Tcl_Channel inChan, outChan;
     char *arg;
     int mode, i;
     int toRead, index;
     Tcl_Obj *cmdPtr;
-    static CONST char* switches[] = { "-size", "-command", NULL };
-    enum { FcopySize, FcopyCommand };
+    static CONST char *switches[] = { "-size", "-command", NULL };
+    enum {
+        FcopySize,
+        FcopyCommand
+    };
 
     if ((objc < 3) || (objc > 7) || (objc == 4) || (objc == 6)) {
-	Tcl_WrongNumArgs(interp, 1, objv,
-		"input output ?-size size? ?-command callback?");
-	return TCL_ERROR;
+        Tcl_WrongNumArgs(interp, 1, objv, "input output ?-size size? ?-command callback?");
+        return TCL_ERROR;
     }
 
     /*
@@ -1430,44 +1380,41 @@ Tcl_FcopyObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST 
 
     arg = Tcl_GetString(objv[1]);
     inChan = Tcl_GetChannel(interp, arg, &mode);
-    if (inChan == (Tcl_Channel) NULL) {
-	return TCL_ERROR;
+    if (inChan == (Tcl_Channel)NULL) {
+        return TCL_ERROR;
     }
     if ((mode & TCL_READABLE) == 0) {
-	Tcl_AppendStringsToObj(Tcl_GetObjResult(interp), "channel \"",
-		Tcl_GetString(objv[1]),
-                "\" wasn't opened for reading", (char *) NULL);
+        Tcl_AppendStringsToObj(Tcl_GetObjResult(interp), "channel \"", Tcl_GetString(objv[1]),
+                               "\" wasn't opened for reading", (char *)NULL);
         return TCL_ERROR;
     }
     arg = Tcl_GetString(objv[2]);
     outChan = Tcl_GetChannel(interp, arg, &mode);
-    if (outChan == (Tcl_Channel) NULL) {
-	return TCL_ERROR;
+    if (outChan == (Tcl_Channel)NULL) {
+        return TCL_ERROR;
     }
     if ((mode & TCL_WRITABLE) == 0) {
-	Tcl_AppendStringsToObj(Tcl_GetObjResult(interp), "channel \"",
-		Tcl_GetString(objv[1]),
-                "\" wasn't opened for writing", (char *) NULL);
+        Tcl_AppendStringsToObj(Tcl_GetObjResult(interp), "channel \"", Tcl_GetString(objv[1]),
+                               "\" wasn't opened for writing", (char *)NULL);
         return TCL_ERROR;
     }
 
     toRead = -1;
     cmdPtr = NULL;
     for (i = 3; i < objc; i += 2) {
-	if (Tcl_GetIndexFromObj(interp, objv[i], switches, "switch", 0,
-		(int *) &index) != TCL_OK) {
-	    return TCL_ERROR;
-	}
-	switch (index) {
-	    case FcopySize:
-		if (Tcl_GetIntFromObj(interp, objv[i+1], &toRead) != TCL_OK) {
-		    return TCL_ERROR;
-		}
-		break;
-	    case FcopyCommand:
-		cmdPtr = objv[i+1];
-		break;
-	}
+        if (Tcl_GetIndexFromObj(interp, objv[i], switches, "switch", 0, (int *)&index) != TCL_OK) {
+            return TCL_ERROR;
+        }
+        switch (index) {
+        case FcopySize:
+            if (Tcl_GetIntFromObj(interp, objv[i + 1], &toRead) != TCL_OK) {
+                return TCL_ERROR;
+            }
+            break;
+        case FcopyCommand:
+            cmdPtr = objv[i + 1];
+            break;
+        }
     }
 
     return TclCopyChannel(interp, inChan, outChan, toRead, cmdPtr);

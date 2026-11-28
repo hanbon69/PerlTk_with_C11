@@ -24,20 +24,19 @@
  */
 
 typedef struct ScrollInfo {
-    int done;			/* Flag is 0 until filtering is done. */
-    Display *display;		/* Display to filter. */
-    Window window;		/* Window to filter. */
-    TkRegion region;		/* Region into which damage is accumulated. */
-    int dx, dy;			/* Amount by which window was shifted. */
+    int done;         /* Flag is 0 until filtering is done. */
+    Display *display; /* Display to filter. */
+    Window window;    /* Window to filter. */
+    TkRegion region;  /* Region into which damage is accumulated. */
+    int dx, dy;       /* Amount by which window was shifted. */
 } ScrollInfo;
 
 /*
  * Forward declarations for procedures declared later in this file:
  */
 
-static Tk_RestrictAction	ScrollRestrictProc _ANSI_ARGS_((
-    				    ClientData arg, XEvent *eventPtr));
-
+static Tk_RestrictAction ScrollRestrictProc _ANSI_ARGS_((ClientData arg, XEvent *eventPtr));
+
 /*
  *----------------------------------------------------------------------
  *
@@ -58,15 +57,15 @@ static Tk_RestrictAction	ScrollRestrictProc _ANSI_ARGS_((
  *----------------------------------------------------------------------
  */
 
-int
-TkScrollWindow(Tk_Window tkwin, GC gc, int x, int y, int width, int height, int dx, int dy, TkRegion damageRgn)
+int TkScrollWindow(Tk_Window tkwin, GC gc, int x, int y, int width, int height, int dx, int dy,
+                   TkRegion damageRgn)
 {
     Tk_RestrictProc *oldProc;
     ClientData oldArg, dummy;
     ScrollInfo info;
-    
-    XCopyArea(Tk_Display(tkwin), Tk_WindowId(tkwin), Tk_WindowId(tkwin), gc,
-	    x, y, (unsigned int) width, (unsigned int) height, x + dx, y + dy);
+
+    XCopyArea(Tk_Display(tkwin), Tk_WindowId(tkwin), Tk_WindowId(tkwin), gc, x, y,
+              (unsigned int)width, (unsigned int)height, x + dx, y + dy);
 
     info.done = 0;
     info.window = Tk_WindowId(tkwin);
@@ -82,20 +81,19 @@ TkScrollWindow(Tk_Window tkwin, GC gc, int x, int y, int width, int height, int 
      */
 
     TkpSync(info.display);
-    oldProc = Tk_RestrictEvents(ScrollRestrictProc, (ClientData) &info,
-	    &oldArg);
+    oldProc = Tk_RestrictEvents(ScrollRestrictProc, (ClientData)&info, &oldArg);
     while (!info.done) {
-	Tcl_ServiceEvent(TCL_WINDOW_EVENTS);
+        Tcl_ServiceEvent(TCL_WINDOW_EVENTS);
     }
     Tk_RestrictEvents(oldProc, oldArg, &dummy);
 
-    if (XEmptyRegion((Region) damageRgn)) {
-	return 0;
+    if (XEmptyRegion((Region)damageRgn)) {
+        return 0;
     } else {
-	return 1;
+        return 1;
     }
 }
-
+
 /*
  *----------------------------------------------------------------------
  *
@@ -116,37 +114,34 @@ TkScrollWindow(Tk_Window tkwin, GC gc, int x, int y, int width, int height, int 
  *----------------------------------------------------------------------
  */
 
-static Tk_RestrictAction
-ScrollRestrictProc(ClientData arg, XEvent * eventPtr)
+static Tk_RestrictAction ScrollRestrictProc(ClientData arg, XEvent *eventPtr)
 {
-    ScrollInfo *info = (ScrollInfo *) arg;
+    ScrollInfo *info = (ScrollInfo *)arg;
     XRectangle rect;
 
     /*
      * Defer events which aren't for the specified window.
      */
 
-    if (info->done || (eventPtr->xany.display != info->display)
-	    || (eventPtr->xany.window != info->window)) {
-	return TK_DEFER_EVENT;
+    if (info->done || (eventPtr->xany.display != info->display) ||
+        (eventPtr->xany.window != info->window)) {
+        return TK_DEFER_EVENT;
     }
 
     if (eventPtr->type == NoExpose) {
-	info->done = 1;
+        info->done = 1;
     } else if (eventPtr->type == GraphicsExpose) {
-	rect.x = eventPtr->xgraphicsexpose.x;
-	rect.y = eventPtr->xgraphicsexpose.y;
-	rect.width = eventPtr->xgraphicsexpose.width;
-	rect.height = eventPtr->xgraphicsexpose.height;
-	XUnionRectWithRegion(&rect, (Region) info->region,
-		(Region) info->region);
+        rect.x = eventPtr->xgraphicsexpose.x;
+        rect.y = eventPtr->xgraphicsexpose.y;
+        rect.width = eventPtr->xgraphicsexpose.width;
+        rect.height = eventPtr->xgraphicsexpose.height;
+        XUnionRectWithRegion(&rect, (Region)info->region, (Region)info->region);
 
-	if (eventPtr->xgraphicsexpose.count == 0) {
-	    info->done = 1;
-	}
+        if (eventPtr->xgraphicsexpose.count == 0) {
+            info->done = 1;
+        }
     } else if (eventPtr->type == Expose) {
-
-	/*
+        /*
 	 * This case is tricky.  This event was already queued before
 	 * the XCopyArea was issued.  If this area overlaps the area
 	 * being copied, then some of the copied area may be invalid.
@@ -154,22 +149,20 @@ ScrollRestrictProc(ClientData arg, XEvent * eventPtr)
 	 * original area and the shifted area as damaged.
 	 */
 
-	rect.x = eventPtr->xexpose.x;
-	rect.y = eventPtr->xexpose.y;
-	rect.width = eventPtr->xexpose.width;
-	rect.height = eventPtr->xexpose.height;
-	XUnionRectWithRegion(&rect, (Region) info->region,
-		(Region) info->region);
-	rect.x += info->dx;
-	rect.y += info->dy;
-	XUnionRectWithRegion(&rect, (Region) info->region,
-		(Region) info->region);
+        rect.x = eventPtr->xexpose.x;
+        rect.y = eventPtr->xexpose.y;
+        rect.width = eventPtr->xexpose.width;
+        rect.height = eventPtr->xexpose.height;
+        XUnionRectWithRegion(&rect, (Region)info->region, (Region)info->region);
+        rect.x += info->dx;
+        rect.y += info->dy;
+        XUnionRectWithRegion(&rect, (Region)info->region, (Region)info->region);
     } else {
-	return TK_DEFER_EVENT;
+        return TK_DEFER_EVENT;
     }
     return TK_DISCARD_EVENT;
 }
-
+
 /*
  *----------------------------------------------------------------------
  *
@@ -192,9 +185,8 @@ ScrollRestrictProc(ClientData arg, XEvent * eventPtr)
  *----------------------------------------------------------------------
  */
 
-void 
-TkpDrawHighlightBorder(Tk_Window tkwin, GC fgGC, GC bgGC, int highlightWidth, Drawable drawable)
+void TkpDrawHighlightBorder(Tk_Window tkwin, GC fgGC, GC bgGC, int highlightWidth,
+                            Drawable drawable)
 {
     TkDrawInsetFocusHighlight(tkwin, fgGC, highlightWidth, drawable, 0);
 }
-

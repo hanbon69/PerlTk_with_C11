@@ -26,7 +26,7 @@
 #define _TCLUNIXPORT
 
 #ifndef _LANG
-#   include "Lang.h"
+#include "Lang.h"
 #endif
 
 /*
@@ -39,96 +39,94 @@
 #include <errno.h>
 #include <fcntl.h>
 #ifdef HAVE_NET_ERRNO_H
-#   include <net/errno.h>
+#include <net/errno.h>
 #endif
 #include <pwd.h>
 #include <signal.h>
 #ifdef HAVE_SYS_PARAM_H
-#   include <sys/param.h>
+#include <sys/param.h>
 #endif
 #include <sys/types.h>
 #ifdef USE_DIRENT2_H
-#   include "../compat/dirent2.h"
+#include "../compat/dirent2.h"
 #else
 #ifdef NO_DIRENT_H
-#   include "../compat/dirent.h"
+#include "../compat/dirent.h"
 #else
-#   include <dirent.h>
+#include <dirent.h>
 #endif
 #endif
 
 #ifdef HAVE_STRUCT_DIRENT64
-typedef struct dirent64	Tcl_DirEntry;
-#   define TclOSreaddir		readdir64
-#   define TclOSreaddir_r	readdir64_r
+typedef struct dirent64 Tcl_DirEntry;
+#define TclOSreaddir readdir64
+#define TclOSreaddir_r readdir64_r
 #else
-typedef struct dirent	Tcl_DirEntry;
-#   define TclOSreaddir		readdir
-#   define TclOSreaddir_r	readdir_r
+typedef struct dirent Tcl_DirEntry;
+#define TclOSreaddir readdir
+#define TclOSreaddir_r readdir_r
 #endif
 
 #ifdef HAVE_TYPE_OFF64_T
-typedef off64_t		Tcl_SeekOffset;
-#   define TclOSseek		lseek64
-#   define TclOSopen		open64
+typedef off64_t Tcl_SeekOffset;
+#define TclOSseek lseek64
+#define TclOSopen open64
 #else
-typedef off_t		Tcl_SeekOffset;
-#   define TclOSseek		lseek
-#   define TclOSopen		open
+typedef off_t Tcl_SeekOffset;
+#define TclOSseek lseek
+#define TclOSopen open
 #endif
 
 #ifdef HAVE_STRUCT_STAT64
-#   define TclOSstat		stat64
-#   define TclOSlstat		lstat64
+#define TclOSstat stat64
+#define TclOSlstat lstat64
 #else
-#   define TclOSstat		stat
-#   define TclOSlstat		lstat
+#define TclOSstat stat
+#define TclOSlstat lstat
 #endif
 
 #if !HAVE_STRTOLL && defined(TCL_WIDE_INT_TYPE) && !TCL_WIDE_INT_IS_LONG
-EXTERN Tcl_WideInt	strtoll _ANSI_ARGS_((CONST char *string,
-					     char **endPtr, int base));
-EXTERN Tcl_WideUInt	strtoull _ANSI_ARGS_((CONST char *string,
-					      char **endPtr, int base));
+EXTERN Tcl_WideInt strtoll _ANSI_ARGS_((CONST char *string, char **endPtr, int base));
+EXTERN Tcl_WideUInt strtoull _ANSI_ARGS_((CONST char *string, char **endPtr, int base));
 #endif
 
 #include <sys/file.h>
 #ifdef HAVE_SYS_SELECT_H
-#   include <sys/select.h>
+#include <sys/select.h>
 #endif
 #include <sys/stat.h>
 #if TIME_WITH_SYS_TIME
-#   include <sys/time.h>
-#   include <time.h>
+#include <sys/time.h>
+#include <time.h>
 #else
 #if HAVE_SYS_TIME_H
-#   include <sys/time.h>
+#include <sys/time.h>
 #else
-#   include <time.h>
+#include <time.h>
 #endif
 #endif
 #ifndef NO_SYS_WAIT_H
-#   include <sys/wait.h>
+#include <sys/wait.h>
 #endif
 #ifdef HAVE_UNISTD_H
-#   include <unistd.h>
+#include <unistd.h>
 #else
-#   include "../compat/unistd.h"
+#include "../compat/unistd.h"
 #endif
-#ifdef	USE_FIONBIO
-    /*
+#ifdef USE_FIONBIO
+/*
      * Not using the Posix fcntl(...,O_NONBLOCK,...) interface, instead
      * we are using ioctl(..,FIONBIO,..).
      */
 
-#   ifdef HAVE_SYS_FILIO_H
-#	include	<sys/filio.h>	/* For FIONBIO. */
-#   endif
+#ifdef HAVE_SYS_FILIO_H
+#include <sys/filio.h> /* For FIONBIO. */
+#endif
 
-#   ifdef HAVE_SYS_IOCTL_H
-#	include	<sys/ioctl.h>	/* For FIONBIO. */
-#   endif
-#endif	/* USE_FIONBIO */
+#ifdef HAVE_SYS_IOCTL_H
+#include <sys/ioctl.h> /* For FIONBIO. */
+#endif
+#endif /* USE_FIONBIO */
 #include <utime.h>
 
 /*
@@ -136,13 +134,13 @@ EXTERN Tcl_WideUInt	strtoull _ANSI_ARGS_((CONST char *string,
  * each system.
  */
 
-#include <sys/socket.h>		/* struct sockaddr, SOCK_STREAM, ... */
+#include <sys/socket.h> /* struct sockaddr, SOCK_STREAM, ... */
 #ifndef NO_UNAME
-#   include <sys/utsname.h>	/* uname system call. */
+#include <sys/utsname.h> /* uname system call. */
 #endif
-#include <netinet/in.h>		/* struct in_addr, struct sockaddr_in */
-#include <arpa/inet.h>		/* inet_ntoa() */
-#include <netdb.h>		/* gethostbyname() */
+#include <netinet/in.h> /* struct in_addr, struct sockaddr_in */
+#include <arpa/inet.h>  /* inet_ntoa() */
+#include <netdb.h>      /* gethostbyname() */
 
 /*
  * Some platforms (e.g. SunOS) don't define FLT_MAX and FLT_MIN, so we
@@ -151,26 +149,26 @@ EXTERN Tcl_WideUInt	strtoull _ANSI_ARGS_((CONST char *string,
  */
 
 #ifndef NO_FLOAT_H
-#   include <float.h>
+#include <float.h>
 #else
 #ifndef NO_VALUES_H
-#   include <values.h>
+#include <values.h>
 #endif
 #endif
 
 #ifndef FLT_MAX
-#   ifdef MAXFLOAT
-#	define FLT_MAX MAXFLOAT
-#   else
-#	define FLT_MAX 3.402823466E+38F
-#   endif
+#ifdef MAXFLOAT
+#define FLT_MAX MAXFLOAT
+#else
+#define FLT_MAX 3.402823466E+38F
+#endif
 #endif
 #ifndef FLT_MIN
-#   ifdef MINFLOAT
-#	define FLT_MIN MINFLOAT
-#   else
-#	define FLT_MIN 1.175494351E-38F
-#   endif
+#ifdef MINFLOAT
+#define FLT_MIN MINFLOAT
+#else
+#define FLT_MIN 1.175494351E-38F
+#endif
 #endif
 
 /*
@@ -178,7 +176,7 @@ EXTERN Tcl_WideUInt	strtoull _ANSI_ARGS_((CONST char *string,
  */
 
 #ifndef O_NONBLOCK
-#   define O_NONBLOCK 0x80
+#define O_NONBLOCK 0x80
 #endif
 
 /*
@@ -188,9 +186,9 @@ EXTERN Tcl_WideUInt	strtoull _ANSI_ARGS_((CONST char *string,
  */
 
 #ifdef HPUX
-#  define NBIO_FLAG O_NONBLOCK
+#define NBIO_FLAG O_NONBLOCK
 #else
-#  define NBIO_FLAG O_NDELAY
+#define NBIO_FLAG O_NDELAY
 #endif
 
 /*
@@ -199,12 +197,12 @@ EXTERN Tcl_WideUInt	strtoull _ANSI_ARGS_((CONST char *string,
  */
 
 #ifdef _AIX
-#   define WAIT_STATUS_TYPE pid_t
+#define WAIT_STATUS_TYPE pid_t
 #else
 #ifndef NO_UNION_WAIT
-#   define WAIT_STATUS_TYPE union wait
+#define WAIT_STATUS_TYPE union wait
 #else
-#   define WAIT_STATUS_TYPE int
+#define WAIT_STATUS_TYPE int
 #endif
 #endif
 
@@ -214,27 +212,28 @@ EXTERN Tcl_WideUInt	strtoull _ANSI_ARGS_((CONST char *string,
  */
 
 #ifndef WIFEXITED
-#   define WIFEXITED(stat)  (((*((int *) &(stat))) & 0xff) == 0)
+#define WIFEXITED(stat) (((*((int *)&(stat))) & 0xff) == 0)
 #endif
 
 #ifndef WEXITSTATUS
-#   define WEXITSTATUS(stat) (((*((int *) &(stat))) >> 8) & 0xff)
+#define WEXITSTATUS(stat) (((*((int *)&(stat))) >> 8) & 0xff)
 #endif
 
 #ifndef WIFSIGNALED
-#   define WIFSIGNALED(stat) (((*((int *) &(stat)))) && ((*((int *) &(stat))) == ((*((int *) &(stat))) & 0x00ff)))
+#define WIFSIGNALED(stat)                                                                          \
+    (((*((int *)&(stat)))) && ((*((int *)&(stat))) == ((*((int *)&(stat))) & 0x00ff)))
 #endif
 
 #ifndef WTERMSIG
-#   define WTERMSIG(stat)    ((*((int *) &(stat))) & 0x7f)
+#define WTERMSIG(stat) ((*((int *)&(stat))) & 0x7f)
 #endif
 
 #ifndef WIFSTOPPED
-#   define WIFSTOPPED(stat)  (((*((int *) &(stat))) & 0xff) == 0177)
+#define WIFSTOPPED(stat) (((*((int *)&(stat))) & 0xff) == 0177)
 #endif
 
 #ifndef WSTOPSIG
-#   define WSTOPSIG(stat)    (((*((int *) &(stat))) >> 8) & 0xff)
+#define WSTOPSIG(stat) (((*((int *)&(stat))) >> 8) & 0xff)
 #endif
 
 /*
@@ -243,10 +242,10 @@ EXTERN Tcl_WideUInt	strtoull _ANSI_ARGS_((CONST char *string,
  */
 
 #ifndef WNOHANG
-#   define WNOHANG 1
+#define WNOHANG 1
 #endif
 #ifndef WUNTRACED
-#   define WUNTRACED 2
+#define WUNTRACED 2
 #endif
 
 /*
@@ -255,13 +254,13 @@ EXTERN Tcl_WideUInt	strtoull _ANSI_ARGS_((CONST char *string,
  */
 
 #ifndef SEEK_SET
-#   define SEEK_SET 0
+#define SEEK_SET 0
 #endif
 #ifndef SEEK_CUR
-#   define SEEK_CUR 1
+#define SEEK_CUR 1
 #endif
 #ifndef SEEK_END
-#   define SEEK_END 2
+#define SEEK_END 2
 #endif
 
 /*
@@ -272,24 +271,23 @@ EXTERN Tcl_WideUInt	strtoull _ANSI_ARGS_((CONST char *string,
  */
 
 #ifdef NO_GETTOD
-#   include <sys/times.h>
-#   include <sys/param.h>
-#   ifndef CLK_TCK
-#       ifdef HZ
-#           define CLK_TCK HZ
-#       else
-#           define CLK_TCK 60
-#       endif
-#   endif
+#include <sys/times.h>
+#include <sys/param.h>
+#ifndef CLK_TCK
+#ifdef HZ
+#define CLK_TCK HZ
 #else
-#   ifdef HAVE_BSDGETTIMEOFDAY
-#	define gettimeofday BSDgettimeofday
-#   endif
+#define CLK_TCK 60
+#endif
+#endif
+#else
+#ifdef HAVE_BSDGETTIMEOFDAY
+#define gettimeofday BSDgettimeofday
+#endif
 #endif
 
 #ifdef GETTOD_NOT_DECLARED
-EXTERN int		gettimeofday _ANSI_ARGS_((struct timeval *tp,
-			    struct timezone *tzp));
+EXTERN int gettimeofday _ANSI_ARGS_((struct timeval * tp, struct timezone *tzp));
 #endif
 
 /*
@@ -297,16 +295,16 @@ EXTERN int		gettimeofday _ANSI_ARGS_((struct timeval *tp,
  */
 
 #ifndef F_OK
-#    define F_OK 00
+#define F_OK 00
 #endif
 #ifndef X_OK
-#    define X_OK 01
+#define X_OK 01
 #endif
 #ifndef W_OK
-#    define W_OK 02
+#define W_OK 02
 #endif
 #ifndef R_OK
-#    define R_OK 04
+#define R_OK 04
 #endif
 
 /*
@@ -315,7 +313,7 @@ EXTERN int		gettimeofday _ANSI_ARGS_((struct timeval *tp,
  */
 
 #ifndef FD_CLOEXEC
-#   define FD_CLOEXEC 1
+#define FD_CLOEXEC 1
 #endif
 
 /*
@@ -324,10 +322,10 @@ EXTERN int		gettimeofday _ANSI_ARGS_((struct timeval *tp,
  */
 
 #ifndef S_IFLNK
-#   undef TclOSlstat
-#   define lstat	stat
-#   define lstat64	stat64
-#   define TclOSlstat	TclOSstat
+#undef TclOSlstat
+#define lstat stat
+#define lstat64 stat64
+#define TclOSlstat TclOSstat
 #endif
 
 /*
@@ -336,53 +334,53 @@ EXTERN int		gettimeofday _ANSI_ARGS_((struct timeval *tp,
  */
 
 #ifndef S_ISREG
-#   ifdef S_IFREG
-#       define S_ISREG(m) (((m) & S_IFMT) == S_IFREG)
-#   else
-#       define S_ISREG(m) 0
-#   endif
+#ifdef S_IFREG
+#define S_ISREG(m) (((m) & S_IFMT) == S_IFREG)
+#else
+#define S_ISREG(m) 0
+#endif
 #endif /* !S_ISREG */
 #ifndef S_ISDIR
-#   ifdef S_IFDIR
-#       define S_ISDIR(m) (((m) & S_IFMT) == S_IFDIR)
-#   else
-#       define S_ISDIR(m) 0
-#   endif
+#ifdef S_IFDIR
+#define S_ISDIR(m) (((m) & S_IFMT) == S_IFDIR)
+#else
+#define S_ISDIR(m) 0
+#endif
 #endif /* !S_ISDIR */
 #ifndef S_ISCHR
-#   ifdef S_IFCHR
-#       define S_ISCHR(m) (((m) & S_IFMT) == S_IFCHR)
-#   else
-#       define S_ISCHR(m) 0
-#   endif
+#ifdef S_IFCHR
+#define S_ISCHR(m) (((m) & S_IFMT) == S_IFCHR)
+#else
+#define S_ISCHR(m) 0
+#endif
 #endif /* !S_ISCHR */
 #ifndef S_ISBLK
-#   ifdef S_IFBLK
-#       define S_ISBLK(m) (((m) & S_IFMT) == S_IFBLK)
-#   else
-#       define S_ISBLK(m) 0
-#   endif
+#ifdef S_IFBLK
+#define S_ISBLK(m) (((m) & S_IFMT) == S_IFBLK)
+#else
+#define S_ISBLK(m) 0
+#endif
 #endif /* !S_ISBLK */
 #ifndef S_ISFIFO
-#   ifdef S_IFIFO
-#       define S_ISFIFO(m) (((m) & S_IFMT) == S_IFIFO)
-#   else
-#       define S_ISFIFO(m) 0
-#   endif
+#ifdef S_IFIFO
+#define S_ISFIFO(m) (((m) & S_IFMT) == S_IFIFO)
+#else
+#define S_ISFIFO(m) 0
+#endif
 #endif /* !S_ISFIFO */
 #ifndef S_ISLNK
-#   ifdef S_IFLNK
-#       define S_ISLNK(m) (((m) & S_IFMT) == S_IFLNK)
-#   else
-#       define S_ISLNK(m) 0
-#   endif
+#ifdef S_IFLNK
+#define S_ISLNK(m) (((m) & S_IFMT) == S_IFLNK)
+#else
+#define S_ISLNK(m) 0
+#endif
 #endif /* !S_ISLNK */
 #ifndef S_ISSOCK
-#   ifdef S_IFSOCK
-#       define S_ISSOCK(m) (((m) & S_IFMT) == S_IFSOCK)
-#   else
-#       define S_ISSOCK(m) 0
-#   endif
+#ifdef S_IFSOCK
+#define S_ISSOCK(m) (((m) & S_IFMT) == S_IFSOCK)
+#else
+#define S_ISSOCK(m) 0
+#endif
 #endif /* !S_ISSOCK */
 
 /*
@@ -390,19 +388,19 @@ EXTERN int		gettimeofday _ANSI_ARGS_((struct timeval *tp,
  */
 
 #ifndef MAXPATHLEN
-#   ifdef PATH_MAX
-#       define MAXPATHLEN PATH_MAX
-#   else
-#       define MAXPATHLEN 2048
-#   endif
+#ifdef PATH_MAX
+#define MAXPATHLEN PATH_MAX
+#else
+#define MAXPATHLEN 2048
+#endif
 #endif
 
 #ifndef MAXNAMLEN
-#   ifdef NAME_MAX
-#	define MAXNAMLEN NAME_MAX
-#   else
-#	define MAXNAMLEN 255
-#   endif
+#ifdef NAME_MAX
+#define MAXNAMLEN NAME_MAX
+#else
+#define MAXNAMLEN 255
+#endif
 #endif
 
 /*
@@ -410,7 +408,7 @@ EXTERN int		gettimeofday _ANSI_ARGS_((struct timeval *tp,
  */
 
 #ifndef L_tmpnam
-#   define L_tmpnam 100
+#define L_tmpnam 100
 #endif
 
 /*
@@ -419,16 +417,16 @@ EXTERN int		gettimeofday _ANSI_ARGS_((struct timeval *tp,
  */
 
 #ifndef NO_FD_SET
-#   define SELECT_MASK fd_set
+#define SELECT_MASK fd_set
 #else /* NO_FD_SET */
-#   ifndef _AIX
-	typedef long fd_mask;
-#   endif /* !AIX */
-#   if defined(_IBMR2)
-#	define SELECT_MASK void
-#   else /* !defined(_IBMR2) */
-#	define SELECT_MASK int
-#   endif /* defined(_IBMR2) */
+#ifndef _AIX
+typedef long fd_mask;
+#endif /* !AIX */
+#if defined(_IBMR2)
+#define SELECT_MASK void
+#else /* !defined(_IBMR2) */
+#define SELECT_MASK int
+#endif /* defined(_IBMR2) */
 #endif /* !NO_FD_SET */
 
 /*
@@ -436,7 +434,7 @@ EXTERN int		gettimeofday _ANSI_ARGS_((struct timeval *tp,
  */
 
 #ifndef NBBY
-#   define NBBY 8
+#define NBBY 8
 #endif
 
 /*
@@ -444,17 +442,17 @@ EXTERN int		gettimeofday _ANSI_ARGS_((struct timeval *tp,
  */
 
 #ifndef FD_SETSIZE
-#   ifdef OPEN_MAX
-#	define FD_SETSIZE OPEN_MAX
-#   else
-#	define FD_SETSIZE 256
-#   endif
+#ifdef OPEN_MAX
+#define FD_SETSIZE OPEN_MAX
+#else
+#define FD_SETSIZE 256
+#endif
 #endif /* FD_SETSIZE */
 #if !defined(howmany)
-#   define howmany(x, y) (((x)+((y)-1))/(y))
+#define howmany(x, y) (((x) + ((y) - 1)) / (y))
 #endif /* !defined(howmany) */
 #ifndef NFDBITS
-#   define NFDBITS NBBY*sizeof(fd_mask)
+#define NFDBITS NBBY * sizeof(fd_mask)
 #endif /* NFDBITS */
 #define MASK_SIZE howmany(FD_SETSIZE, NFDBITS)
 
@@ -472,11 +470,11 @@ extern int errno;
  */
 
 #ifndef EOVERFLOW
-#   ifdef EFBIG
-#	define EOVERFLOW EFBIG
-#   else /* !EFBIG */
-#	define EOVERFLOW EINVAL
-#   endif /* EFBIG */
+#ifdef EFBIG
+#define EOVERFLOW EFBIG
+#else /* !EFBIG */
+#define EOVERFLOW EINVAL
+#endif /* EFBIG */
 #endif /* EOVERFLOW */
 
 /*
@@ -484,7 +482,7 @@ extern int errno;
  */
 
 #if defined(_sgi) || defined(__sgi) || (defined(__APPLE__) && defined(__DYNAMIC__))
-#   define environ _environ
+#define environ _environ
 #endif
 extern char **environ;
 
@@ -502,7 +500,7 @@ extern double strtod();
  * There is no platform-specific panic routine for Unix in the Tcl internals.
  */
 
-#define TclpPanic ((Tcl_PanicProc *) NULL)
+#define TclpPanic ((Tcl_PanicProc *)NULL)
 
 /*
  *---------------------------------------------------------------------------
@@ -517,9 +515,9 @@ extern double strtod();
  */
 
 #ifdef DJGPP
-#define	TCL_PLATFORM_TRANSLATION	TCL_TRANSLATE_CRLF
+#define TCL_PLATFORM_TRANSLATION TCL_TRANSLATE_CRLF
 #else
-#define	TCL_PLATFORM_TRANSLATION	TCL_TRANSLATE_LF
+#define TCL_PLATFORM_TRANSLATION TCL_TRANSLATE_LF
 #endif
 
 /*
@@ -527,8 +525,8 @@ extern double strtod();
  * address platform-specific issues.
  */
 
-#define TclpGetPid(pid)		((unsigned long) (pid))
-#define TclpReleaseFile(file)	/* Nothing. */
+#define TclpGetPid(pid) ((unsigned long)(pid))
+#define TclpReleaseFile(file) /* Nothing. */
 
 /*
  * The following defines wrap the system memory allocation routines for
@@ -536,9 +534,9 @@ extern double strtod();
  */
 
 #if USE_TCLALLOC
-#   define TclpSysAlloc(size, isBin)	malloc((size_t)size)
-#   define TclpSysFree(ptr)		free((char*)ptr)
-#   define TclpSysRealloc(ptr, size)	realloc((char*)ptr, (size_t)size)
+#define TclpSysAlloc(size, isBin) malloc((size_t)size)
+#define TclpSysFree(ptr) free((char *)ptr)
+#define TclpSysRealloc(ptr, size) realloc((char *)ptr, (size_t)size)
 #endif
 
 /*
@@ -546,7 +544,7 @@ extern double strtod();
  * functions.
  */
 
-#define TclpExit		exit
+#define TclpExit exit
 
 /*
  * Platform specific mutex definition used by memory allocators.
@@ -558,17 +556,17 @@ extern double strtod();
 #ifdef TCL_THREADS
 #include <pthread.h>
 typedef pthread_mutex_t TclpMutex;
-EXTERN void	TclpMutexInit _ANSI_ARGS_((TclpMutex *mPtr));
-EXTERN void	TclpMutexLock _ANSI_ARGS_((TclpMutex *mPtr));
-EXTERN void	TclpMutexUnlock _ANSI_ARGS_((TclpMutex *mPtr));
-EXTERN Tcl_DirEntry * 	TclpReaddir(DIR *);
-EXTERN struct tm *     	TclpLocaltime(time_t *);
-EXTERN struct tm *     	TclpGmtime(time_t *);
-EXTERN char *          	TclpInetNtoa(struct in_addr);
-#define readdir(x)	TclpReaddir(x)
-#define localtime(x)	TclpLocaltime(x)
-#define gmtime(x)	TclpGmtime(x)
-#define inet_ntoa(x)	TclpInetNtoa(x)
+EXTERN void TclpMutexInit _ANSI_ARGS_((TclpMutex * mPtr));
+EXTERN void TclpMutexLock _ANSI_ARGS_((TclpMutex * mPtr));
+EXTERN void TclpMutexUnlock _ANSI_ARGS_((TclpMutex * mPtr));
+EXTERN Tcl_DirEntry *TclpReaddir(DIR *);
+EXTERN struct tm *TclpLocaltime(time_t *);
+EXTERN struct tm *TclpGmtime(time_t *);
+EXTERN char *TclpInetNtoa(struct in_addr);
+#define readdir(x) TclpReaddir(x)
+#define localtime(x) TclpLocaltime(x)
+#define gmtime(x) TclpGmtime(x)
+#define inet_ntoa(x) TclpInetNtoa(x)
 #undef TclOSreaddir
 #define TclOSreaddir(x) TclpReaddir(x)
 #ifdef MAC_OSX_TCL
@@ -580,9 +578,9 @@ EXTERN char *          	TclpInetNtoa(struct in_addr);
 #endif
 #else
 typedef int TclpMutex;
-#define	TclpMutexInit(a)
-#define	TclpMutexLock(a)
-#define	TclpMutexUnlock(a)
+#define TclpMutexInit(a)
+#define TclpMutexLock(a)
+#define TclpMutexUnlock(a)
 #endif /* TCL_THREADS */
 
 #include "tclPlatDecls.h"

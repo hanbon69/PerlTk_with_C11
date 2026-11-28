@@ -44,37 +44,28 @@ static char sccsid[] = "@(#)strcasecmp.c      8.1 (Berkeley) 6/4/93";
 
 typedef unsigned char u_char;
 
-int
-strcasecmp(s1, s2)
-      const char *s1, *s2;
+int strcasecmp(s1, s2) const char *s1, *s2;
 {
-      register const u_char
-                      *us1 = (const u_char *)s1,
-                      *us2 = (const u_char *)s2;
+    register const u_char *us1 = (const u_char *)s1, *us2 = (const u_char *)s2;
 
-      while (tolower(*us1) == tolower(*us2++))
-              if (*us1++ == '\0')
-                      return (0);
-      return (tolower(*us1) - tolower(*--us2));
+    while (tolower(*us1) == tolower(*us2++))
+        if (*us1++ == '\0')
+            return (0);
+    return (tolower(*us1) - tolower(*--us2));
 }
 
-int
-strncasecmp(s1, s2, n)
-      const char *s1, *s2;
-      register size_t n;
+int strncasecmp(s1, s2, n) const char *s1, *s2;
+register size_t n;
 {
-      if (n != 0) {
-              register const u_char
-                              *us1 = (const u_char *)s1,
-                              *us2 = (const u_char *)s2;
+    if (n != 0) {
+        register const u_char *us1 = (const u_char *)s1, *us2 = (const u_char *)s2;
 
-              do {
-                      if (tolower(*us1) != tolower(*us2++))
-                              return (tolower(*us1) - tolower(*--us2));
-                      if (*us1++ == '\0')
-                              break;
-              } while (--n != 0);
-      }
-      return (0);
+        do {
+            if (tolower(*us1) != tolower(*us2++))
+                return (tolower(*us1) - tolower(*--us2));
+            if (*us1++ == '\0')
+                break;
+        } while (--n != 0);
+    }
+    return (0);
 }
-

@@ -33,17 +33,15 @@
  *----------------------------------------------------------------------
  */
 
-void
-TkGetServerInfo(Tcl_Interp * interp, Tk_Window tkwin)
+void TkGetServerInfo(Tcl_Interp *interp, Tk_Window tkwin)
 {
     char buffer[8 + TCL_INTEGER_SPACE * 2];
     char buffer2[TCL_INTEGER_SPACE];
 
     sprintf(buffer, "X%dR%d ", ProtocolVersion(Tk_Display(tkwin)),
-	    ProtocolRevision(Tk_Display(tkwin)));
+            ProtocolRevision(Tk_Display(tkwin)));
     sprintf(buffer2, " %d", VendorRelease(Tk_Display(tkwin)));
-    Tcl_AppendResult(interp, buffer, ServerVendor(Tk_Display(tkwin)),
-	    buffer2, (char *) NULL);
+    Tcl_AppendResult(interp, buffer, ServerVendor(Tk_Display(tkwin)), buffer2, (char *)NULL);
 }
 
 /*
@@ -64,14 +62,13 @@ TkGetServerInfo(Tcl_Interp * interp, Tk_Window tkwin)
  *----------------------------------------------------------------------
  */
 
-CONST char *
-TkGetDefaultScreenName(Tcl_Interp * interp, CONST char * screenName)
+CONST char *TkGetDefaultScreenName(Tcl_Interp *interp, CONST char *screenName)
 {
     if ((screenName == NULL) || (screenName[0] == '\0')) {
 #if 0
 	screenName = Tcl_GetVar2(interp, "env", "DISPLAY", TCL_GLOBAL_ONLY);
 #else
-	screenName = getenv("DISPLAY");
+        screenName = getenv("DISPLAY");
 #endif
     }
     return screenName;
@@ -93,10 +90,9 @@ TkGetDefaultScreenName(Tcl_Interp * interp, CONST char * screenName)
  *----------------------------------------------------------------------
  */
 
-void
-Tk_UpdatePointer(Tk_Window tkwin, int x, int y, int state)
+void Tk_UpdatePointer(Tk_Window tkwin, int x, int y, int state)
 {
-  /*
+    /*
    * This function intentionally left blank
    */
 }

@@ -20,14 +20,14 @@
  * Forward declarations for procedures defined later in this file:
  */
 
-static void		DisplayHorizontalScale _ANSI_ARGS_((TkScale *scalePtr,
-			    Drawable drawable, XRectangle *drawnAreaPtr));
-static void		DisplayHorizontalValue _ANSI_ARGS_((TkScale *scalePtr,
-			    Drawable drawable, double value, int top));
-static void		DisplayVerticalScale _ANSI_ARGS_((TkScale *scalePtr,
-			    Drawable drawable, XRectangle *drawnAreaPtr));
-static void		DisplayVerticalValue _ANSI_ARGS_((TkScale *scalePtr,
-			    Drawable drawable, double value, int rightEdge));
+static void DisplayHorizontalScale _ANSI_ARGS_((TkScale * scalePtr, Drawable drawable,
+                                                XRectangle *drawnAreaPtr));
+static void DisplayHorizontalValue _ANSI_ARGS_((TkScale * scalePtr, Drawable drawable, double value,
+                                                int top));
+static void DisplayVerticalScale _ANSI_ARGS_((TkScale * scalePtr, Drawable drawable,
+                                              XRectangle *drawnAreaPtr));
+static void DisplayVerticalValue _ANSI_ARGS_((TkScale * scalePtr, Drawable drawable, double value,
+                                              int rightEdge));
 
 /*
  *----------------------------------------------------------------------
@@ -45,10 +45,9 @@ static void		DisplayVerticalValue _ANSI_ARGS_((TkScale *scalePtr,
  *----------------------------------------------------------------------
  */
 
-TkScale *
-TkpCreateScale(Tk_Window tkwin)
+TkScale *TkpCreateScale(Tk_Window tkwin)
 {
-    return (TkScale *) ckalloc(sizeof(TkScale));
+    return (TkScale *)ckalloc(sizeof(TkScale));
 }
 
 /*
@@ -69,10 +68,9 @@ TkpCreateScale(Tk_Window tkwin)
  *----------------------------------------------------------------------
  */
 
-void
-TkpDestroyScale(TkScale * scalePtr)
+void TkpDestroyScale(TkScale *scalePtr)
 {
-    Tcl_EventuallyFree((ClientData) scalePtr, TCL_DYNAMIC);
+    Tcl_EventuallyFree((ClientData)scalePtr, TCL_DYNAMIC);
 }
 
 /*
@@ -95,8 +93,7 @@ TkpDestroyScale(TkScale * scalePtr)
  *--------------------------------------------------------------
  */
 
-static void
-DisplayVerticalScale(TkScale * scalePtr, Drawable drawable, XRectangle * drawnAreaPtr)
+static void DisplayVerticalScale(TkScale *scalePtr, Drawable drawable, XRectangle *drawnAreaPtr)
 {
     Tk_Window tkwin = scalePtr->tkwin;
     int x, y, width, height, shadowWidth;
@@ -108,55 +105,50 @@ DisplayVerticalScale(TkScale * scalePtr, Drawable drawable, XRectangle * drawnAr
      */
 
     if (!(scalePtr->flags & REDRAW_OTHER)) {
-	drawnAreaPtr->x = scalePtr->vertTickRightX;
-	drawnAreaPtr->y = scalePtr->inset;
-	drawnAreaPtr->width = scalePtr->vertTroughX + scalePtr->width
-		+ 2*scalePtr->borderWidth - scalePtr->vertTickRightX;
-	drawnAreaPtr->height -= 2*scalePtr->inset;
+        drawnAreaPtr->x = scalePtr->vertTickRightX;
+        drawnAreaPtr->y = scalePtr->inset;
+        drawnAreaPtr->width = scalePtr->vertTroughX + scalePtr->width + 2 * scalePtr->borderWidth -
+                              scalePtr->vertTickRightX;
+        drawnAreaPtr->height -= 2 * scalePtr->inset;
     }
-    Tk_Fill3DRectangle(tkwin, drawable, scalePtr->bgBorder,
-	    drawnAreaPtr->x, drawnAreaPtr->y, drawnAreaPtr->width,
-	    drawnAreaPtr->height, 0, TK_RELIEF_FLAT);
+    Tk_Fill3DRectangle(tkwin, drawable, scalePtr->bgBorder, drawnAreaPtr->x, drawnAreaPtr->y,
+                       drawnAreaPtr->width, drawnAreaPtr->height, 0, TK_RELIEF_FLAT);
     if (scalePtr->flags & REDRAW_OTHER) {
-	/*
+        /*
 	 * Display the tick marks.
 	 */
 
-	if (tickInterval != 0) {
-	    double ticks, maxTicks;
+        if (tickInterval != 0) {
+            double ticks, maxTicks;
 
-	    /*
+            /*
 	     * Ensure that we will only draw enough of the tick values
 	     * such that they don't overlap
 	     */
-	    ticks = fabs((scalePtr->toValue - scalePtr->fromValue)
-		    / tickInterval);
-	    maxTicks = (double) Tk_Height(tkwin)
-		/ (double) scalePtr->fontHeight;
-	    if (ticks > maxTicks) {
-		tickInterval *= (ticks / maxTicks);
-	    }
-	    for (tickValue = scalePtr->fromValue; ;
-		 tickValue += tickInterval) {
-		/*
+            ticks = fabs((scalePtr->toValue - scalePtr->fromValue) / tickInterval);
+            maxTicks = (double)Tk_Height(tkwin) / (double)scalePtr->fontHeight;
+            if (ticks > maxTicks) {
+                tickInterval *= (ticks / maxTicks);
+            }
+            for (tickValue = scalePtr->fromValue;; tickValue += tickInterval) {
+                /*
 		 * The TkRoundToResolution call gets rid of accumulated
 		 * round-off errors, if any.
 		 */
 
-		tickValue = TkRoundToResolution(scalePtr, tickValue);
-		if (scalePtr->toValue >= scalePtr->fromValue) {
-		    if (tickValue > scalePtr->toValue) {
-			break;
-		    }
-		} else {
-		    if (tickValue < scalePtr->toValue) {
-			break;
-		    }
-		}
-		DisplayVerticalValue(scalePtr, drawable, tickValue,
-			scalePtr->vertTickRightX);
-	    }
-	}
+                tickValue = TkRoundToResolution(scalePtr, tickValue);
+                if (scalePtr->toValue >= scalePtr->fromValue) {
+                    if (tickValue > scalePtr->toValue) {
+                        break;
+                    }
+                } else {
+                    if (tickValue < scalePtr->toValue) {
+                        break;
+                    }
+                }
+                DisplayVerticalValue(scalePtr, drawable, tickValue, scalePtr->vertTickRightX);
+            }
+        }
     }
 
     /*
@@ -164,61 +156,56 @@ DisplayVerticalScale(TkScale * scalePtr, Drawable drawable, XRectangle * drawnAr
      */
 
     if (scalePtr->showValue) {
-	DisplayVerticalValue(scalePtr, drawable, scalePtr->value,
-		scalePtr->vertValueRightX);
+        DisplayVerticalValue(scalePtr, drawable, scalePtr->value, scalePtr->vertValueRightX);
     }
 
     /*
      * Display the trough and the slider.
      */
 
-    Tk_Draw3DRectangle(tkwin, drawable,
-	    scalePtr->bgBorder, scalePtr->vertTroughX, scalePtr->inset,
-	    scalePtr->width + 2*scalePtr->borderWidth,
-	    Tk_Height(tkwin) - 2*scalePtr->inset, scalePtr->borderWidth,
-	    TK_RELIEF_SUNKEN);
+    Tk_Draw3DRectangle(tkwin, drawable, scalePtr->bgBorder, scalePtr->vertTroughX, scalePtr->inset,
+                       scalePtr->width + 2 * scalePtr->borderWidth,
+                       Tk_Height(tkwin) - 2 * scalePtr->inset, scalePtr->borderWidth,
+                       TK_RELIEF_SUNKEN);
     XFillRectangle(scalePtr->display, drawable, scalePtr->troughGC,
-	    scalePtr->vertTroughX + scalePtr->borderWidth,
-	    scalePtr->inset + scalePtr->borderWidth,
-	    (unsigned) scalePtr->width,
-	    (unsigned) (Tk_Height(tkwin) - 2*scalePtr->inset
-		- 2*scalePtr->borderWidth));
+                   scalePtr->vertTroughX + scalePtr->borderWidth,
+                   scalePtr->inset + scalePtr->borderWidth, (unsigned)scalePtr->width,
+                   (unsigned)(Tk_Height(tkwin) - 2 * scalePtr->inset - 2 * scalePtr->borderWidth));
     if (scalePtr->state == STATE_ACTIVE) {
-	sliderBorder = scalePtr->activeBorder;
+        sliderBorder = scalePtr->activeBorder;
     } else {
-	sliderBorder = scalePtr->bgBorder;
+        sliderBorder = scalePtr->bgBorder;
     }
     width = scalePtr->width;
-    height = scalePtr->sliderLength/2;
+    height = scalePtr->sliderLength / 2;
     x = scalePtr->vertTroughX + scalePtr->borderWidth;
     y = TkScaleValueToPixel(scalePtr, scalePtr->value) - height;
-    shadowWidth = scalePtr->borderWidth/2;
+    shadowWidth = scalePtr->borderWidth / 2;
     if (shadowWidth == 0) {
-	shadowWidth = 1;
+        shadowWidth = 1;
     }
-    Tk_Draw3DRectangle(tkwin, drawable, sliderBorder, x, y, width,
-	    2*height, shadowWidth, scalePtr->sliderRelief);
+    Tk_Draw3DRectangle(tkwin, drawable, sliderBorder, x, y, width, 2 * height, shadowWidth,
+                       scalePtr->sliderRelief);
     x += shadowWidth;
     y += shadowWidth;
-    width -= 2*shadowWidth;
+    width -= 2 * shadowWidth;
     height -= shadowWidth;
-    Tk_Fill3DRectangle(tkwin, drawable, sliderBorder, x, y, width,
-	    height, shadowWidth, scalePtr->sliderRelief);
-    Tk_Fill3DRectangle(tkwin, drawable, sliderBorder, x, y+height,
-	    width, height, shadowWidth, scalePtr->sliderRelief);
+    Tk_Fill3DRectangle(tkwin, drawable, sliderBorder, x, y, width, height, shadowWidth,
+                       scalePtr->sliderRelief);
+    Tk_Fill3DRectangle(tkwin, drawable, sliderBorder, x, y + height, width, height, shadowWidth,
+                       scalePtr->sliderRelief);
 
     /*
      * Draw the label to the right of the scale.
      */
 
     if ((scalePtr->flags & REDRAW_OTHER) && (scalePtr->labelLength != 0)) {
-	Tk_FontMetrics fm;
+        Tk_FontMetrics fm;
 
-	Tk_GetFontMetrics(scalePtr->tkfont, &fm);
-	Tk_DrawChars(scalePtr->display, drawable, scalePtr->textGC,
-		scalePtr->tkfont, scalePtr->label,
-                scalePtr->labelLength, scalePtr->vertLabelX,
-                scalePtr->inset + (3*fm.ascent)/2);
+        Tk_GetFontMetrics(scalePtr->tkfont, &fm);
+        Tk_DrawChars(scalePtr->display, drawable, scalePtr->textGC, scalePtr->tkfont,
+                     scalePtr->label, scalePtr->labelLength, scalePtr->vertLabelX,
+                     scalePtr->inset + (3 * fm.ascent) / 2);
     }
 }
 
@@ -241,8 +228,8 @@ DisplayVerticalScale(TkScale * scalePtr, Drawable drawable, XRectangle * drawnAr
  *----------------------------------------------------------------------
  */
 
-static void
-DisplayVerticalValue(register TkScale * scalePtr, Drawable drawable, double value, int rightEdge)
+static void DisplayVerticalValue(register TkScale *scalePtr, Drawable drawable, double value,
+                                 int rightEdge)
 {
     register Tk_Window tkwin = scalePtr->tkwin;
     int y, width, length;
@@ -250,9 +237,9 @@ DisplayVerticalValue(register TkScale * scalePtr, Drawable drawable, double valu
     Tk_FontMetrics fm;
 
     Tk_GetFontMetrics(scalePtr->tkfont, &fm);
-    y = TkScaleValueToPixel(scalePtr, value) + fm.ascent/2;
+    y = TkScaleValueToPixel(scalePtr, value) + fm.ascent / 2;
     sprintf(valueString, scalePtr->format, value);
-    length = (int) strlen(valueString);
+    length = (int)strlen(valueString);
     width = Tk_TextWidth(scalePtr->tkfont, valueString, length);
 
     /*
@@ -261,13 +248,13 @@ DisplayVerticalValue(register TkScale * scalePtr, Drawable drawable, double valu
      */
 
     if ((y - fm.ascent) < (scalePtr->inset + SPACING)) {
-	y = scalePtr->inset + SPACING + fm.ascent;
+        y = scalePtr->inset + SPACING + fm.ascent;
     }
     if ((y + fm.descent) > (Tk_Height(tkwin) - scalePtr->inset - SPACING)) {
-	y = Tk_Height(tkwin) - scalePtr->inset - SPACING - fm.descent;
+        y = Tk_Height(tkwin) - scalePtr->inset - SPACING - fm.descent;
     }
-    Tk_DrawChars(scalePtr->display, drawable, scalePtr->textGC,
-	    scalePtr->tkfont, valueString, length, rightEdge - width, y);
+    Tk_DrawChars(scalePtr->display, drawable, scalePtr->textGC, scalePtr->tkfont, valueString,
+                 length, rightEdge - width, y);
 }
 
 /*
@@ -290,8 +277,7 @@ DisplayVerticalValue(register TkScale * scalePtr, Drawable drawable, double valu
  *--------------------------------------------------------------
  */
 
-static void
-DisplayHorizontalScale(TkScale * scalePtr, Drawable drawable, XRectangle * drawnAreaPtr)
+static void DisplayHorizontalScale(TkScale *scalePtr, Drawable drawable, XRectangle *drawnAreaPtr)
 {
     register Tk_Window tkwin = scalePtr->tkwin;
     int x, y, width, height, shadowWidth;
@@ -303,58 +289,54 @@ DisplayHorizontalScale(TkScale * scalePtr, Drawable drawable, XRectangle * drawn
      */
 
     if (!(scalePtr->flags & REDRAW_OTHER)) {
-	drawnAreaPtr->x = scalePtr->inset;
-	drawnAreaPtr->y = scalePtr->horizValueY;
-	drawnAreaPtr->width -= 2*scalePtr->inset;
-	drawnAreaPtr->height = scalePtr->horizTroughY + scalePtr->width
-		+ 2*scalePtr->borderWidth - scalePtr->horizValueY;
+        drawnAreaPtr->x = scalePtr->inset;
+        drawnAreaPtr->y = scalePtr->horizValueY;
+        drawnAreaPtr->width -= 2 * scalePtr->inset;
+        drawnAreaPtr->height = scalePtr->horizTroughY + scalePtr->width +
+                               2 * scalePtr->borderWidth - scalePtr->horizValueY;
     }
-    Tk_Fill3DRectangle(tkwin, drawable, scalePtr->bgBorder,
-	    drawnAreaPtr->x, drawnAreaPtr->y, drawnAreaPtr->width,
-	    drawnAreaPtr->height, 0, TK_RELIEF_FLAT);
+    Tk_Fill3DRectangle(tkwin, drawable, scalePtr->bgBorder, drawnAreaPtr->x, drawnAreaPtr->y,
+                       drawnAreaPtr->width, drawnAreaPtr->height, 0, TK_RELIEF_FLAT);
     if (scalePtr->flags & REDRAW_OTHER) {
-	/*
+        /*
 	 * Display the tick marks.
 	 */
 
-	if (tickInterval != 0) {
-	    char valueString[PRINT_CHARS];
-	    double ticks, maxTicks;
+        if (tickInterval != 0) {
+            char valueString[PRINT_CHARS];
+            double ticks, maxTicks;
 
-	    /*
+            /*
 	     * Ensure that we will only draw enough of the tick values
 	     * such that they don't overlap.  We base this off the width that
 	     * fromValue would take.  Not exact, but better than no constraint.
 	     */
-	    ticks = fabs((scalePtr->toValue - scalePtr->fromValue)
-		    / tickInterval);
-	    sprintf(valueString, scalePtr->format, scalePtr->fromValue);
-	    maxTicks = (double) Tk_Width(tkwin)
-		/ (double) Tk_TextWidth(scalePtr->tkfont, valueString, -1);
-	    if (ticks > maxTicks) {
-		tickInterval *= (ticks / maxTicks);
-	    }
-	    for (tickValue = scalePtr->fromValue; ;
-		 tickValue += tickInterval) {
-		/*
+            ticks = fabs((scalePtr->toValue - scalePtr->fromValue) / tickInterval);
+            sprintf(valueString, scalePtr->format, scalePtr->fromValue);
+            maxTicks =
+                (double)Tk_Width(tkwin) / (double)Tk_TextWidth(scalePtr->tkfont, valueString, -1);
+            if (ticks > maxTicks) {
+                tickInterval *= (ticks / maxTicks);
+            }
+            for (tickValue = scalePtr->fromValue;; tickValue += tickInterval) {
+                /*
 		 * The TkRoundToResolution call gets rid of accumulated
 		 * round-off errors, if any.
 		 */
 
-		tickValue = TkRoundToResolution(scalePtr, tickValue);
-		if (scalePtr->toValue >= scalePtr->fromValue) {
-		    if (tickValue > scalePtr->toValue) {
-			break;
-		    }
-		} else {
-		    if (tickValue < scalePtr->toValue) {
-			break;
-		    }
-		}
-		DisplayHorizontalValue(scalePtr, drawable, tickValue,
-			scalePtr->horizTickY);
-	    }
-	}
+                tickValue = TkRoundToResolution(scalePtr, tickValue);
+                if (scalePtr->toValue >= scalePtr->fromValue) {
+                    if (tickValue > scalePtr->toValue) {
+                        break;
+                    }
+                } else {
+                    if (tickValue < scalePtr->toValue) {
+                        break;
+                    }
+                }
+                DisplayHorizontalValue(scalePtr, drawable, tickValue, scalePtr->horizTickY);
+            }
+        }
     }
 
     /*
@@ -362,8 +344,7 @@ DisplayHorizontalScale(TkScale * scalePtr, Drawable drawable, XRectangle * drawn
      */
 
     if (scalePtr->showValue) {
-	DisplayHorizontalValue(scalePtr, drawable, scalePtr->value,
-		scalePtr->horizValueY);
+        DisplayHorizontalValue(scalePtr, drawable, scalePtr->value, scalePtr->horizValueY);
     }
 
     /*
@@ -371,53 +352,49 @@ DisplayHorizontalScale(TkScale * scalePtr, Drawable drawable, XRectangle * drawn
      */
 
     y = scalePtr->horizTroughY;
-    Tk_Draw3DRectangle(tkwin, drawable,
-	    scalePtr->bgBorder, scalePtr->inset, y,
-	    Tk_Width(tkwin) - 2*scalePtr->inset,
-	    scalePtr->width + 2*scalePtr->borderWidth,
-	    scalePtr->borderWidth, TK_RELIEF_SUNKEN);
+    Tk_Draw3DRectangle(tkwin, drawable, scalePtr->bgBorder, scalePtr->inset, y,
+                       Tk_Width(tkwin) - 2 * scalePtr->inset,
+                       scalePtr->width + 2 * scalePtr->borderWidth, scalePtr->borderWidth,
+                       TK_RELIEF_SUNKEN);
     XFillRectangle(scalePtr->display, drawable, scalePtr->troughGC,
-	    scalePtr->inset + scalePtr->borderWidth,
-	    y + scalePtr->borderWidth,
-	    (unsigned) (Tk_Width(tkwin) - 2*scalePtr->inset
-		- 2*scalePtr->borderWidth),
-	    (unsigned) scalePtr->width);
+                   scalePtr->inset + scalePtr->borderWidth, y + scalePtr->borderWidth,
+                   (unsigned)(Tk_Width(tkwin) - 2 * scalePtr->inset - 2 * scalePtr->borderWidth),
+                   (unsigned)scalePtr->width);
     if (scalePtr->state == STATE_ACTIVE) {
-	sliderBorder = scalePtr->activeBorder;
+        sliderBorder = scalePtr->activeBorder;
     } else {
-	sliderBorder = scalePtr->bgBorder;
+        sliderBorder = scalePtr->bgBorder;
     }
-    width = scalePtr->sliderLength/2;
+    width = scalePtr->sliderLength / 2;
     height = scalePtr->width;
     x = TkScaleValueToPixel(scalePtr, scalePtr->value) - width;
     y += scalePtr->borderWidth;
-    shadowWidth = scalePtr->borderWidth/2;
+    shadowWidth = scalePtr->borderWidth / 2;
     if (shadowWidth == 0) {
-	shadowWidth = 1;
+        shadowWidth = 1;
     }
-    Tk_Draw3DRectangle(tkwin, drawable, sliderBorder,
-	    x, y, 2*width, height, shadowWidth, scalePtr->sliderRelief);
+    Tk_Draw3DRectangle(tkwin, drawable, sliderBorder, x, y, 2 * width, height, shadowWidth,
+                       scalePtr->sliderRelief);
     x += shadowWidth;
     y += shadowWidth;
     width -= shadowWidth;
-    height -= 2*shadowWidth;
-    Tk_Fill3DRectangle(tkwin, drawable, sliderBorder, x, y, width, height,
-	    shadowWidth, scalePtr->sliderRelief);
-    Tk_Fill3DRectangle(tkwin, drawable, sliderBorder, x+width, y,
-	    width, height, shadowWidth, scalePtr->sliderRelief);
+    height -= 2 * shadowWidth;
+    Tk_Fill3DRectangle(tkwin, drawable, sliderBorder, x, y, width, height, shadowWidth,
+                       scalePtr->sliderRelief);
+    Tk_Fill3DRectangle(tkwin, drawable, sliderBorder, x + width, y, width, height, shadowWidth,
+                       scalePtr->sliderRelief);
 
     /*
      * Draw the label at the top of the scale.
      */
 
     if ((scalePtr->flags & REDRAW_OTHER) && (scalePtr->labelLength != 0)) {
-	Tk_FontMetrics fm;
+        Tk_FontMetrics fm;
 
-	Tk_GetFontMetrics(scalePtr->tkfont, &fm);
-	Tk_DrawChars(scalePtr->display, drawable, scalePtr->textGC,
-		scalePtr->tkfont, scalePtr->label,
-                scalePtr->labelLength, scalePtr->inset + fm.ascent/2,
-                scalePtr->horizLabelY + fm.ascent);
+        Tk_GetFontMetrics(scalePtr->tkfont, &fm);
+        Tk_DrawChars(scalePtr->display, drawable, scalePtr->textGC, scalePtr->tkfont,
+                     scalePtr->label, scalePtr->labelLength, scalePtr->inset + fm.ascent / 2,
+                     scalePtr->horizLabelY + fm.ascent);
     }
 }
 
@@ -440,8 +417,8 @@ DisplayHorizontalScale(TkScale * scalePtr, Drawable drawable, XRectangle * drawn
  *----------------------------------------------------------------------
  */
 
-static void
-DisplayHorizontalValue(register TkScale * scalePtr, Drawable drawable, double value, int top)
+static void DisplayHorizontalValue(register TkScale *scalePtr, Drawable drawable, double value,
+                                   int top)
 {
     register Tk_Window tkwin = scalePtr->tkwin;
     int x, y, length, width;
@@ -452,7 +429,7 @@ DisplayHorizontalValue(register TkScale * scalePtr, Drawable drawable, double va
     Tk_GetFontMetrics(scalePtr->tkfont, &fm);
     y = top + fm.ascent;
     sprintf(valueString, scalePtr->format, value);
-    length = (int) strlen(valueString);
+    length = (int)strlen(valueString);
     width = Tk_TextWidth(scalePtr->tkfont, valueString, length);
 
     /*
@@ -460,15 +437,15 @@ DisplayHorizontalValue(register TkScale * scalePtr, Drawable drawable, double va
      * inside the window.
      */
 
-    x -= (width)/2;
+    x -= (width) / 2;
     if (x < (scalePtr->inset + SPACING)) {
-	x = scalePtr->inset + SPACING;
+        x = scalePtr->inset + SPACING;
     }
     if (x > (Tk_Width(tkwin) - scalePtr->inset)) {
-	x = Tk_Width(tkwin) - scalePtr->inset - SPACING - width;
+        x = Tk_Width(tkwin) - scalePtr->inset - SPACING - width;
     }
-    Tk_DrawChars(scalePtr->display, drawable, scalePtr->textGC,
-	    scalePtr->tkfont, valueString, length, x, y);
+    Tk_DrawChars(scalePtr->display, drawable, scalePtr->textGC, scalePtr->tkfont, valueString,
+                 length, x, y);
 }
 
 /*
@@ -488,10 +465,9 @@ DisplayHorizontalValue(register TkScale * scalePtr, Drawable drawable, double va
  *----------------------------------------------------------------------
  */
 
-void
-TkpDisplayScale(ClientData clientData)
+void TkpDisplayScale(ClientData clientData)
 {
-    TkScale *scalePtr = (TkScale *) clientData;
+    TkScale *scalePtr = (TkScale *)clientData;
     Tk_Window tkwin = scalePtr->tkwin;
     Tcl_Interp *interp = scalePtr->interp;
     Pixmap pixmap;
@@ -500,28 +476,29 @@ TkpDisplayScale(ClientData clientData)
 
     scalePtr->flags &= ~REDRAW_PENDING;
     if ((scalePtr->tkwin == NULL) || !Tk_IsMapped(scalePtr->tkwin)) {
-	goto done;
+        goto done;
     }
 
     /*
      * Invoke the scale's command if needed.
      */
-    Tcl_Preserve((ClientData) scalePtr);
+    Tcl_Preserve((ClientData)scalePtr);
     if ((scalePtr->flags & INVOKE_COMMAND) && (scalePtr->command != NULL)) {
-	Tcl_Preserve((ClientData) interp);
-	result = LangDoCallback(scalePtr->interp, scalePtr->command,0,1,scalePtr->format, scalePtr->value);
-	if (result != TCL_OK) {
-	    Tcl_AddErrorInfo(interp, "\n    (command executed by scale)");
-	    Tcl_BackgroundError(interp);
-	}
-	Tcl_Release((ClientData) interp);
+        Tcl_Preserve((ClientData)interp);
+        result = LangDoCallback(scalePtr->interp, scalePtr->command, 0, 1, scalePtr->format,
+                                scalePtr->value);
+        if (result != TCL_OK) {
+            Tcl_AddErrorInfo(interp, "\n    (command executed by scale)");
+            Tcl_BackgroundError(interp);
+        }
+        Tcl_Release((ClientData)interp);
     }
     scalePtr->flags &= ~INVOKE_COMMAND;
     if (scalePtr->flags & SCALE_DELETED) {
-	Tcl_Release((ClientData) scalePtr);
-	return;
+        Tcl_Release((ClientData)scalePtr);
+        return;
     }
-    Tcl_Release((ClientData) scalePtr);
+    Tcl_Release((ClientData)scalePtr);
 
     /*
      * In order to avoid screen flashes, this procedure redraws
@@ -530,8 +507,8 @@ TkpDisplayScale(ClientData clientData)
      * point in time where the on-sreen image has been cleared.
      */
 
-    pixmap = Tk_GetPixmap(scalePtr->display, Tk_WindowId(tkwin),
-	    Tk_Width(tkwin), Tk_Height(tkwin), Tk_Depth(tkwin));
+    pixmap = Tk_GetPixmap(scalePtr->display, Tk_WindowId(tkwin), Tk_Width(tkwin), Tk_Height(tkwin),
+                          Tk_Depth(tkwin));
     drawnArea.x = 0;
     drawnArea.y = 0;
     drawnArea.width = Tk_Width(tkwin);
@@ -544,9 +521,9 @@ TkpDisplayScale(ClientData clientData)
      */
 
     if (scalePtr->orient == ORIENT_VERTICAL) {
-	DisplayVerticalScale(scalePtr, pixmap, &drawnArea);
+        DisplayVerticalScale(scalePtr, pixmap, &drawnArea);
     } else {
-	DisplayHorizontalScale(scalePtr, pixmap, &drawnArea);
+        DisplayHorizontalScale(scalePtr, pixmap, &drawnArea);
     }
 
     /*
@@ -556,24 +533,23 @@ TkpDisplayScale(ClientData clientData)
      */
 
     if (scalePtr->flags & REDRAW_OTHER) {
-	if (scalePtr->relief != TK_RELIEF_FLAT) {
-	    Tk_Draw3DRectangle(tkwin, pixmap, scalePtr->bgBorder,
-		    scalePtr->highlightWidth, scalePtr->highlightWidth,
-		    Tk_Width(tkwin) - 2*scalePtr->highlightWidth,
-		    Tk_Height(tkwin) - 2*scalePtr->highlightWidth,
-		    scalePtr->borderWidth, scalePtr->relief);
-	}
-	if (scalePtr->highlightWidth != 0) {
-	    GC gc;
+        if (scalePtr->relief != TK_RELIEF_FLAT) {
+            Tk_Draw3DRectangle(tkwin, pixmap, scalePtr->bgBorder, scalePtr->highlightWidth,
+                               scalePtr->highlightWidth,
+                               Tk_Width(tkwin) - 2 * scalePtr->highlightWidth,
+                               Tk_Height(tkwin) - 2 * scalePtr->highlightWidth,
+                               scalePtr->borderWidth, scalePtr->relief);
+        }
+        if (scalePtr->highlightWidth != 0) {
+            GC gc;
 
-	    if (scalePtr->flags & GOT_FOCUS) {
-		gc = Tk_GCForColor(scalePtr->highlightColorPtr, pixmap);
-	    } else {
-		gc = Tk_GCForColor(
-                        Tk_3DBorderColor(scalePtr->highlightBorder), pixmap);
-	    }
-	    Tk_DrawFocusHighlight(tkwin, gc, scalePtr->highlightWidth, pixmap);
-	}
+            if (scalePtr->flags & GOT_FOCUS) {
+                gc = Tk_GCForColor(scalePtr->highlightColorPtr, pixmap);
+            } else {
+                gc = Tk_GCForColor(Tk_3DBorderColor(scalePtr->highlightBorder), pixmap);
+            }
+            Tk_DrawFocusHighlight(tkwin, gc, scalePtr->highlightWidth, pixmap);
+        }
     }
 
     /*
@@ -581,12 +557,11 @@ TkpDisplayScale(ClientData clientData)
      * then delete the pixmap.
      */
 
-    XCopyArea(scalePtr->display, pixmap, Tk_WindowId(tkwin),
-	    scalePtr->copyGC, drawnArea.x, drawnArea.y, drawnArea.width,
-	    drawnArea.height, drawnArea.x, drawnArea.y);
+    XCopyArea(scalePtr->display, pixmap, Tk_WindowId(tkwin), scalePtr->copyGC, drawnArea.x,
+              drawnArea.y, drawnArea.width, drawnArea.height, drawnArea.x, drawnArea.y);
     Tk_FreePixmap(scalePtr->display, pixmap);
 
-    done:
+done:
     scalePtr->flags &= ~REDRAW_ALL;
 }
 
@@ -609,48 +584,41 @@ TkpDisplayScale(ClientData clientData)
  *----------------------------------------------------------------------
  */
 
-int
-TkpScaleElement(TkScale * scalePtr, int x, int y)
+int TkpScaleElement(TkScale *scalePtr, int x, int y)
 {
     int sliderFirst;
 
     if (scalePtr->orient == ORIENT_VERTICAL) {
-	if ((x < scalePtr->vertTroughX)
-		|| (x >= (scalePtr->vertTroughX + 2*scalePtr->borderWidth +
-		scalePtr->width))) {
-	    return OTHER;
-	}
-	if ((y < scalePtr->inset)
-		|| (y >= (Tk_Height(scalePtr->tkwin) - scalePtr->inset))) {
-	    return OTHER;
-	}
-	sliderFirst = TkScaleValueToPixel(scalePtr, scalePtr->value)
-		- scalePtr->sliderLength/2;
-	if (y < sliderFirst) {
-	    return TROUGH1;
-	}
-	if (y < (sliderFirst+scalePtr->sliderLength)) {
-	    return SLIDER;
-	}
-	return TROUGH2;
+        if ((x < scalePtr->vertTroughX) ||
+            (x >= (scalePtr->vertTroughX + 2 * scalePtr->borderWidth + scalePtr->width))) {
+            return OTHER;
+        }
+        if ((y < scalePtr->inset) || (y >= (Tk_Height(scalePtr->tkwin) - scalePtr->inset))) {
+            return OTHER;
+        }
+        sliderFirst = TkScaleValueToPixel(scalePtr, scalePtr->value) - scalePtr->sliderLength / 2;
+        if (y < sliderFirst) {
+            return TROUGH1;
+        }
+        if (y < (sliderFirst + scalePtr->sliderLength)) {
+            return SLIDER;
+        }
+        return TROUGH2;
     }
 
-    if ((y < scalePtr->horizTroughY)
-	    || (y >= (scalePtr->horizTroughY + 2*scalePtr->borderWidth +
-	    scalePtr->width))) {
-	return OTHER;
+    if ((y < scalePtr->horizTroughY) ||
+        (y >= (scalePtr->horizTroughY + 2 * scalePtr->borderWidth + scalePtr->width))) {
+        return OTHER;
     }
-    if ((x < scalePtr->inset)
-	    || (x >= (Tk_Width(scalePtr->tkwin) - scalePtr->inset))) {
-	return OTHER;
+    if ((x < scalePtr->inset) || (x >= (Tk_Width(scalePtr->tkwin) - scalePtr->inset))) {
+        return OTHER;
     }
-    sliderFirst = TkScaleValueToPixel(scalePtr, scalePtr->value)
-	    - scalePtr->sliderLength/2;
+    sliderFirst = TkScaleValueToPixel(scalePtr, scalePtr->value) - scalePtr->sliderLength / 2;
     if (x < sliderFirst) {
-	return TROUGH1;
+        return TROUGH1;
     }
-    if (x < (sliderFirst+scalePtr->sliderLength)) {
-	return SLIDER;
+    if (x < (sliderFirst + scalePtr->sliderLength)) {
+        return SLIDER;
     }
     return TROUGH2;
 }

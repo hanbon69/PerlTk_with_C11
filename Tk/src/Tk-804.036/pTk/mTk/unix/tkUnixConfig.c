@@ -15,7 +15,6 @@
 #include "tk.h"
 #include "tkInt.h"
 
-
 /*
  *----------------------------------------------------------------------
  *
@@ -35,8 +34,7 @@
  *----------------------------------------------------------------------
  */
 
-Tcl_Obj *
-TkpGetSystemDefault(Tk_Window tkwin, CONST char * dbName, CONST char * className)
+Tcl_Obj *TkpGetSystemDefault(Tk_Window tkwin, CONST char *dbName, CONST char *className)
 {
     return NULL;
 }

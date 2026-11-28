@@ -10,8 +10,7 @@ VFUNC(void,TkAboutDlg,V_TkAboutDlg,_ANSI_ARGS_((void)))
 
 #ifndef TkAlignImageData
 #ifdef __WIN32__
-VFUNC(char *,TkAlignImageData,V_TkAlignImageData,_ANSI_ARGS_((XImage * image,
-				int alignment, int bitOrder)))
+VFUNC(char *,TkAlignImageData,V_TkAlignImageData,_ANSI_ARGS_((XImage * image, int alignment, int bitOrder)))
 #endif /* #ifdef __WIN32__ */
 #endif /* #ifndef TkAlignImageData */
 
@@ -23,8 +22,7 @@ VFUNC(void,TkCreateXEventSource,V_TkCreateXEventSource,_ANSI_ARGS_((void)))
 
 #ifndef TkFreeWindowId
 #if !(defined(__WIN32__) || defined(MAC_TCL) || defined(MAC_OSX_TK))
-VFUNC(void,TkFreeWindowId,V_TkFreeWindowId,_ANSI_ARGS_((TkDisplay * dispPtr,
-				Window w)))
+VFUNC(void,TkFreeWindowId,V_TkFreeWindowId,_ANSI_ARGS_((TkDisplay * dispPtr, Window w)))
 #endif /* #if !(defined(__WIN32__) || defined(MAC_TCL) || defined(MAC_OSX_TK)) */
 #endif /* #ifndef TkFreeWindowId */
 
@@ -45,27 +43,22 @@ VFUNC(void,TkGenWMDestroyEvent,V_TkGenWMDestroyEvent,_ANSI_ARGS_((Tk_Window tkwi
 
 #ifndef TkGenerateActivateEvents
 #ifdef MAC_OSX_TK
-VFUNC(void,TkGenerateActivateEvents,V_TkGenerateActivateEvents,_ANSI_ARGS_((
-				TkWindow * winPtr, int active)))
+VFUNC(void,TkGenerateActivateEvents,V_TkGenerateActivateEvents,_ANSI_ARGS_((TkWindow * winPtr, int active)))
 #endif /* #ifdef MAC_OSX_TK */
 #ifdef MAC_TCL
-VFUNC(void,TkGenerateActivateEvents,V_TkGenerateActivateEvents,_ANSI_ARGS_((
-				TkWindow * winPtr, int active)))
+VFUNC(void,TkGenerateActivateEvents,V_TkGenerateActivateEvents,_ANSI_ARGS_((TkWindow * winPtr, int active)))
 #endif /* #ifdef MAC_TCL */
 #ifdef __WIN32__
-VFUNC(void,TkGenerateActivateEvents,V_TkGenerateActivateEvents,_ANSI_ARGS_((
-				TkWindow * winPtr, int active)))
+VFUNC(void,TkGenerateActivateEvents,V_TkGenerateActivateEvents,_ANSI_ARGS_((TkWindow * winPtr, int active)))
 #endif /* #ifdef __WIN32__ */
 #endif /* #ifndef TkGenerateActivateEvents */
 
 #ifndef TkGenerateButtonEvent
 #ifdef MAC_OSX_TK
-VFUNC(int,TkGenerateButtonEvent,V_TkGenerateButtonEvent,_ANSI_ARGS_((int x, int y,
-				Window window, unsigned int state)))
+VFUNC(int,TkGenerateButtonEvent,V_TkGenerateButtonEvent,_ANSI_ARGS_((int x, int y, Window window, unsigned int state)))
 #endif /* #ifdef MAC_OSX_TK */
 #ifdef MAC_TCL
-VFUNC(int,TkGenerateButtonEvent,V_TkGenerateButtonEvent,_ANSI_ARGS_((int x, int y,
-				Window window, unsigned int state)))
+VFUNC(int,TkGenerateButtonEvent,V_TkGenerateButtonEvent,_ANSI_ARGS_((int x, int y, Window window, unsigned int state)))
 #endif /* #ifdef MAC_TCL */
 #endif /* #ifndef TkGenerateButtonEvent */
 
@@ -104,8 +97,7 @@ VFUNC(MacDrawable *,TkMacContainerId,V_TkMacContainerId,_ANSI_ARGS_((TkWindow * 
 
 #ifndef TkMacDispatchMenuEvent
 #ifdef MAC_TCL
-VFUNC(int,TkMacDispatchMenuEvent,V_TkMacDispatchMenuEvent,_ANSI_ARGS_((int menuID,
-				int index)))
+VFUNC(int,TkMacDispatchMenuEvent,V_TkMacDispatchMenuEvent,_ANSI_ARGS_((int menuID, int index)))
 #endif /* #ifdef MAC_TCL */
 #endif /* #ifndef TkMacDispatchMenuEvent */
 
@@ -129,8 +121,7 @@ VFUNC(MacDrawable *,TkMacGetHostToplevel,V_TkMacGetHostToplevel,_ANSI_ARGS_((TkW
 
 #ifndef TkMacGetScrollbarGrowWindow
 #ifdef MAC_TCL
-VFUNC(TkWindow *,TkMacGetScrollbarGrowWindow,V_TkMacGetScrollbarGrowWindow,_ANSI_ARGS_((
-				TkWindow * winPtr)))
+VFUNC(TkWindow *,TkMacGetScrollbarGrowWindow,V_TkMacGetScrollbarGrowWindow,_ANSI_ARGS_((TkWindow * winPtr)))
 #endif /* #ifdef MAC_TCL */
 #endif /* #ifndef TkMacGetScrollbarGrowWindow */
 
@@ -142,15 +133,13 @@ VFUNC(Window,TkMacGetXWindow,V_TkMacGetXWindow,_ANSI_ARGS_((WindowRef macWinPtr)
 
 #ifndef TkMacGrowToplevel
 #ifdef MAC_TCL
-VFUNC(int,TkMacGrowToplevel,V_TkMacGrowToplevel,_ANSI_ARGS_((WindowRef whichWindow,
-				Point start)))
+VFUNC(int,TkMacGrowToplevel,V_TkMacGrowToplevel,_ANSI_ARGS_((WindowRef whichWindow, Point start)))
 #endif /* #ifdef MAC_TCL */
 #endif /* #ifndef TkMacGrowToplevel */
 
 #ifndef TkMacHandleMenuSelect
 #ifdef MAC_TCL
-VFUNC(void,TkMacHandleMenuSelect,V_TkMacHandleMenuSelect,_ANSI_ARGS_((long mResult,
-				int optionKeyPressed)))
+VFUNC(void,TkMacHandleMenuSelect,V_TkMacHandleMenuSelect,_ANSI_ARGS_((long mResult, int optionKeyPressed)))
 #endif /* #ifdef MAC_TCL */
 #endif /* #ifndef TkMacHandleMenuSelect */
 
@@ -168,29 +157,25 @@ VFUNC(void,TkMacInstallCursor,V_TkMacInstallCursor,_ANSI_ARGS_((int resizeOverri
 
 #ifndef TkMacInvalidateWindow
 #ifdef MAC_TCL
-VFUNC(void,TkMacInvalidateWindow,V_TkMacInvalidateWindow,_ANSI_ARGS_((
-				MacDrawable * macWin, int flag)))
+VFUNC(void,TkMacInvalidateWindow,V_TkMacInvalidateWindow,_ANSI_ARGS_((MacDrawable * macWin, int flag)))
 #endif /* #ifdef MAC_TCL */
 #endif /* #ifndef TkMacInvalidateWindow */
 
 #ifndef TkMacIsCharacterMissing
 #ifdef MAC_TCL
-VFUNC(int,TkMacIsCharacterMissing,V_TkMacIsCharacterMissing,_ANSI_ARGS_((Tk_Font tkfont,
-				unsigned int searchChar)))
+VFUNC(int,TkMacIsCharacterMissing,V_TkMacIsCharacterMissing,_ANSI_ARGS_((Tk_Font tkfont, unsigned int searchChar)))
 #endif /* #ifdef MAC_TCL */
 #endif /* #ifndef TkMacIsCharacterMissing */
 
 #ifndef TkMacMakeRealWindowExist
 #ifdef MAC_TCL
-VFUNC(void,TkMacMakeRealWindowExist,V_TkMacMakeRealWindowExist,_ANSI_ARGS_((
-				TkWindow * winPtr)))
+VFUNC(void,TkMacMakeRealWindowExist,V_TkMacMakeRealWindowExist,_ANSI_ARGS_((TkWindow * winPtr)))
 #endif /* #ifdef MAC_TCL */
 #endif /* #ifndef TkMacMakeRealWindowExist */
 
 #ifndef TkMacMakeStippleMap
 #ifdef MAC_TCL
-VFUNC(BitMapPtr,TkMacMakeStippleMap,V_TkMacMakeStippleMap,_ANSI_ARGS_((Drawable d1,
-				Drawable d2)))
+VFUNC(BitMapPtr,TkMacMakeStippleMap,V_TkMacMakeStippleMap,_ANSI_ARGS_((Drawable d1, Drawable d2)))
 #endif /* #ifdef MAC_TCL */
 #endif /* #ifndef TkMacMakeStippleMap */
 
@@ -220,15 +205,13 @@ VFUNC(MacDrawable *,TkMacOSXContainerId,V_TkMacOSXContainerId,_ANSI_ARGS_((TkWin
 
 #ifndef TkMacOSXDispatchMenuEvent
 #ifdef MAC_OSX_TK
-VFUNC(int,TkMacOSXDispatchMenuEvent,V_TkMacOSXDispatchMenuEvent,_ANSI_ARGS_((int menuID,
-				int index)))
+VFUNC(int,TkMacOSXDispatchMenuEvent,V_TkMacOSXDispatchMenuEvent,_ANSI_ARGS_((int menuID, int index)))
 #endif /* #ifdef MAC_OSX_TK */
 #endif /* #ifndef TkMacOSXDispatchMenuEvent */
 
 #ifndef TkMacOSXDoHLEvent
 #ifdef MAC_OSX_TK
-VFUNC(int,TkMacOSXDoHLEvent,V_TkMacOSXDoHLEvent,_ANSI_ARGS_((
-				EventRecord * theEvent)))
+VFUNC(int,TkMacOSXDoHLEvent,V_TkMacOSXDoHLEvent,_ANSI_ARGS_((EventRecord * theEvent)))
 #endif /* #ifdef MAC_OSX_TK */
 #endif /* #ifndef TkMacOSXDoHLEvent */
 
@@ -240,8 +223,7 @@ VFUNC(Tk_Window,TkMacOSXGetCapture,V_TkMacOSXGetCapture,_ANSI_ARGS_((void)))
 
 #ifndef TkMacOSXGetHostToplevel
 #ifdef MAC_OSX_TK
-VFUNC(MacDrawable *,TkMacOSXGetHostToplevel,V_TkMacOSXGetHostToplevel,_ANSI_ARGS_((
-				TkWindow * winPtr)))
+VFUNC(MacDrawable *,TkMacOSXGetHostToplevel,V_TkMacOSXGetHostToplevel,_ANSI_ARGS_((TkWindow * winPtr)))
 #endif /* #ifdef MAC_OSX_TK */
 #endif /* #ifndef TkMacOSXGetHostToplevel */
 
@@ -253,15 +235,13 @@ VFUNC(Window,TkMacOSXGetXWindow,V_TkMacOSXGetXWindow,_ANSI_ARGS_((WindowRef macW
 
 #ifndef TkMacOSXGrowToplevel
 #ifdef MAC_OSX_TK
-VFUNC(int,TkMacOSXGrowToplevel,V_TkMacOSXGrowToplevel,_ANSI_ARGS_((
-				WindowRef whichWindow, Point start)))
+VFUNC(int,TkMacOSXGrowToplevel,V_TkMacOSXGrowToplevel,_ANSI_ARGS_((WindowRef whichWindow, Point start)))
 #endif /* #ifdef MAC_OSX_TK */
 #endif /* #ifndef TkMacOSXGrowToplevel */
 
 #ifndef TkMacOSXHandleMenuSelect
 #ifdef MAC_OSX_TK
-VFUNC(void,TkMacOSXHandleMenuSelect,V_TkMacOSXHandleMenuSelect,_ANSI_ARGS_((long mResult,
-				int optionKeyPressed)))
+VFUNC(void,TkMacOSXHandleMenuSelect,V_TkMacOSXHandleMenuSelect,_ANSI_ARGS_((long mResult, int optionKeyPressed)))
 #endif /* #ifdef MAC_OSX_TK */
 #endif /* #ifndef TkMacOSXHandleMenuSelect */
 
@@ -273,36 +253,31 @@ VFUNC(void,TkMacOSXHandleTearoffMenu,V_TkMacOSXHandleTearoffMenu,_ANSI_ARGS_((vo
 
 #ifndef TkMacOSXInstallCursor
 #ifdef MAC_OSX_TK
-VFUNC(void,TkMacOSXInstallCursor,V_TkMacOSXInstallCursor,_ANSI_ARGS_((
-				int resizeOverride)))
+VFUNC(void,TkMacOSXInstallCursor,V_TkMacOSXInstallCursor,_ANSI_ARGS_((int resizeOverride)))
 #endif /* #ifdef MAC_OSX_TK */
 #endif /* #ifndef TkMacOSXInstallCursor */
 
 #ifndef TkMacOSXInvalidateWindow
 #ifdef MAC_OSX_TK
-VFUNC(void,TkMacOSXInvalidateWindow,V_TkMacOSXInvalidateWindow,_ANSI_ARGS_((
-				MacDrawable * macWin, int flag)))
+VFUNC(void,TkMacOSXInvalidateWindow,V_TkMacOSXInvalidateWindow,_ANSI_ARGS_((MacDrawable * macWin, int flag)))
 #endif /* #ifdef MAC_OSX_TK */
 #endif /* #ifndef TkMacOSXInvalidateWindow */
 
 #ifndef TkMacOSXIsCharacterMissing
 #ifdef MAC_OSX_TK
-VFUNC(int,TkMacOSXIsCharacterMissing,V_TkMacOSXIsCharacterMissing,_ANSI_ARGS_((
-				Tk_Font tkfont, unsigned int searchChar)))
+VFUNC(int,TkMacOSXIsCharacterMissing,V_TkMacOSXIsCharacterMissing,_ANSI_ARGS_((Tk_Font tkfont, unsigned int searchChar)))
 #endif /* #ifdef MAC_OSX_TK */
 #endif /* #ifndef TkMacOSXIsCharacterMissing */
 
 #ifndef TkMacOSXMakeRealWindowExist
 #ifdef MAC_OSX_TK
-VFUNC(void,TkMacOSXMakeRealWindowExist,V_TkMacOSXMakeRealWindowExist,_ANSI_ARGS_((
-				TkWindow * winPtr)))
+VFUNC(void,TkMacOSXMakeRealWindowExist,V_TkMacOSXMakeRealWindowExist,_ANSI_ARGS_((TkWindow * winPtr)))
 #endif /* #ifdef MAC_OSX_TK */
 #endif /* #ifndef TkMacOSXMakeRealWindowExist */
 
 #ifndef TkMacOSXMakeStippleMap
 #ifdef MAC_OSX_TK
-VFUNC(BitMapPtr,TkMacOSXMakeStippleMap,V_TkMacOSXMakeStippleMap,_ANSI_ARGS_((Drawable d1,
-				Drawable d2)))
+VFUNC(BitMapPtr,TkMacOSXMakeStippleMap,V_TkMacOSXMakeStippleMap,_ANSI_ARGS_((Drawable d1, Drawable d2)))
 #endif /* #ifdef MAC_OSX_TK */
 #endif /* #ifndef TkMacOSXMakeStippleMap */
 
@@ -320,8 +295,7 @@ VFUNC(void,TkMacOSXPreprocessMenu,V_TkMacOSXPreprocessMenu,_ANSI_ARGS_((void)))
 
 #ifndef TkMacOSXRegisterOffScreenWindow
 #ifdef MAC_OSX_TK
-VFUNC(void,TkMacOSXRegisterOffScreenWindow,V_TkMacOSXRegisterOffScreenWindow,_ANSI_ARGS_((
-				Window window, GWorldPtr portPtr)))
+VFUNC(void,TkMacOSXRegisterOffScreenWindow,V_TkMacOSXRegisterOffScreenWindow,_ANSI_ARGS_((Window window, GWorldPtr portPtr)))
 #endif /* #ifdef MAC_OSX_TK */
 #endif /* #ifndef TkMacOSXRegisterOffScreenWindow */
 
@@ -339,29 +313,25 @@ VFUNC(void,TkMacOSXSetHelpMenuItemCount,V_TkMacOSXSetHelpMenuItemCount,_ANSI_ARG
 
 #ifndef TkMacOSXSetScrollbarGrow
 #ifdef MAC_OSX_TK
-VFUNC(void,TkMacOSXSetScrollbarGrow,V_TkMacOSXSetScrollbarGrow,_ANSI_ARGS_((
-				TkWindow * winPtr, int flag)))
+VFUNC(void,TkMacOSXSetScrollbarGrow,V_TkMacOSXSetScrollbarGrow,_ANSI_ARGS_((TkWindow * winPtr, int flag)))
 #endif /* #ifdef MAC_OSX_TK */
 #endif /* #ifndef TkMacOSXSetScrollbarGrow */
 
 #ifndef TkMacOSXSetUpClippingRgn
 #ifdef MAC_OSX_TK
-VFUNC(void,TkMacOSXSetUpClippingRgn,V_TkMacOSXSetUpClippingRgn,_ANSI_ARGS_((
-				Drawable drawable)))
+VFUNC(void,TkMacOSXSetUpClippingRgn,V_TkMacOSXSetUpClippingRgn,_ANSI_ARGS_((Drawable drawable)))
 #endif /* #ifdef MAC_OSX_TK */
 #endif /* #ifndef TkMacOSXSetUpClippingRgn */
 
 #ifndef TkMacOSXSetUpGraphicsPort
 #ifdef MAC_OSX_TK
-VFUNC(void,TkMacOSXSetUpGraphicsPort,V_TkMacOSXSetUpGraphicsPort,_ANSI_ARGS_((GC gc,
-				GWorldPtr destPort)))
+VFUNC(void,TkMacOSXSetUpGraphicsPort,V_TkMacOSXSetUpGraphicsPort,_ANSI_ARGS_((GC gc, GWorldPtr destPort)))
 #endif /* #ifdef MAC_OSX_TK */
 #endif /* #ifndef TkMacOSXSetUpGraphicsPort */
 
 #ifndef TkMacOSXUnregisterMacWindow
 #ifdef MAC_OSX_TK
-VFUNC(void,TkMacOSXUnregisterMacWindow,V_TkMacOSXUnregisterMacWindow,_ANSI_ARGS_((
-				WindowRef portPtr)))
+VFUNC(void,TkMacOSXUnregisterMacWindow,V_TkMacOSXUnregisterMacWindow,_ANSI_ARGS_((WindowRef portPtr)))
 #endif /* #ifdef MAC_OSX_TK */
 #endif /* #ifndef TkMacOSXUnregisterMacWindow */
 
@@ -379,30 +349,25 @@ VFUNC(int,TkMacOSXUseMenuID,V_TkMacOSXUseMenuID,_ANSI_ARGS_((short macID)))
 
 #ifndef TkMacOSXVisableClipRgn
 #ifdef MAC_OSX_TK
-VFUNC(RgnHandle,TkMacOSXVisableClipRgn,V_TkMacOSXVisableClipRgn,_ANSI_ARGS_((
-				TkWindow * winPtr)))
+VFUNC(RgnHandle,TkMacOSXVisableClipRgn,V_TkMacOSXVisableClipRgn,_ANSI_ARGS_((TkWindow * winPtr)))
 #endif /* #ifdef MAC_OSX_TK */
 #endif /* #ifndef TkMacOSXVisableClipRgn */
 
 #ifndef TkMacOSXWinBounds
 #ifdef MAC_OSX_TK
-VFUNC(void,TkMacOSXWinBounds,V_TkMacOSXWinBounds,_ANSI_ARGS_((TkWindow * winPtr,
-				Rect * geometry)))
+VFUNC(void,TkMacOSXWinBounds,V_TkMacOSXWinBounds,_ANSI_ARGS_((TkWindow * winPtr, Rect *geometry)))
 #endif /* #ifdef MAC_OSX_TK */
 #endif /* #ifndef TkMacOSXWinBounds */
 
 #ifndef TkMacOSXWindowOffset
 #ifdef MAC_OSX_TK
-VFUNC(void,TkMacOSXWindowOffset,V_TkMacOSXWindowOffset,_ANSI_ARGS_((WindowRef wRef,
-				int * xOffset, int * yOffset)))
+VFUNC(void,TkMacOSXWindowOffset,V_TkMacOSXWindowOffset,_ANSI_ARGS_((WindowRef wRef, int *xOffset, int *yOffset)))
 #endif /* #ifdef MAC_OSX_TK */
 #endif /* #ifndef TkMacOSXWindowOffset */
 
 #ifndef TkMacOSXZoomToplevel
 #ifdef MAC_OSX_TK
-VFUNC(int,TkMacOSXZoomToplevel,V_TkMacOSXZoomToplevel,_ANSI_ARGS_((
-				WindowPtr whichWindow, Point where,
-				short zoomPart)))
+VFUNC(int,TkMacOSXZoomToplevel,V_TkMacOSXZoomToplevel,_ANSI_ARGS_((WindowPtr whichWindow, Point where, short zoomPart)))
 #endif /* #ifdef MAC_OSX_TK */
 #endif /* #ifndef TkMacOSXZoomToplevel */
 
@@ -414,8 +379,7 @@ VFUNC(void,TkMacPreprocessMenu,V_TkMacPreprocessMenu,_ANSI_ARGS_((void)))
 
 #ifndef TkMacRegisterOffScreenWindow
 #ifdef MAC_TCL
-VFUNC(void,TkMacRegisterOffScreenWindow,V_TkMacRegisterOffScreenWindow,_ANSI_ARGS_((
-				Window window, GWorldPtr portPtr)))
+VFUNC(void,TkMacRegisterOffScreenWindow,V_TkMacRegisterOffScreenWindow,_ANSI_ARGS_((Window window, GWorldPtr portPtr)))
 #endif /* #ifdef MAC_TCL */
 #endif /* #ifndef TkMacRegisterOffScreenWindow */
 
@@ -433,8 +397,7 @@ VFUNC(void,TkMacSetHelpMenuItemCount,V_TkMacSetHelpMenuItemCount,_ANSI_ARGS_((vo
 
 #ifndef TkMacSetScrollbarGrow
 #ifdef MAC_TCL
-VFUNC(void,TkMacSetScrollbarGrow,V_TkMacSetScrollbarGrow,_ANSI_ARGS_((TkWindow * winPtr,
-				int flag)))
+VFUNC(void,TkMacSetScrollbarGrow,V_TkMacSetScrollbarGrow,_ANSI_ARGS_((TkWindow * winPtr, int flag)))
 #endif /* #ifdef MAC_TCL */
 #endif /* #ifndef TkMacSetScrollbarGrow */
 
@@ -452,8 +415,7 @@ VFUNC(void,TkMacSetUpGraphicsPort,V_TkMacSetUpGraphicsPort,_ANSI_ARGS_((GC gc)))
 
 #ifndef TkMacUnregisterMacWindow
 #ifdef MAC_TCL
-VFUNC(void,TkMacUnregisterMacWindow,V_TkMacUnregisterMacWindow,_ANSI_ARGS_((
-				GWorldPtr portPtr)))
+VFUNC(void,TkMacUnregisterMacWindow,V_TkMacUnregisterMacWindow,_ANSI_ARGS_((GWorldPtr portPtr)))
 #endif /* #ifdef MAC_TCL */
 #endif /* #ifndef TkMacUnregisterMacWindow */
 
@@ -477,22 +439,19 @@ VFUNC(RgnHandle,TkMacVisableClipRgn,V_TkMacVisableClipRgn,_ANSI_ARGS_((TkWindow 
 
 #ifndef TkMacWinBounds
 #ifdef MAC_TCL
-VFUNC(void,TkMacWinBounds,V_TkMacWinBounds,_ANSI_ARGS_((TkWindow * winPtr,
-				Rect * geometry)))
+VFUNC(void,TkMacWinBounds,V_TkMacWinBounds,_ANSI_ARGS_((TkWindow * winPtr, Rect *geometry)))
 #endif /* #ifdef MAC_TCL */
 #endif /* #ifndef TkMacWinBounds */
 
 #ifndef TkMacWindowOffset
 #ifdef MAC_TCL
-VFUNC(void,TkMacWindowOffset,V_TkMacWindowOffset,_ANSI_ARGS_((WindowRef wRef,
-				int * xOffset, int * yOffset)))
+VFUNC(void,TkMacWindowOffset,V_TkMacWindowOffset,_ANSI_ARGS_((WindowRef wRef, int *xOffset, int *yOffset)))
 #endif /* #ifdef MAC_TCL */
 #endif /* #ifndef TkMacWindowOffset */
 
 #ifndef TkMacZoomToplevel
 #ifdef MAC_TCL
-VFUNC(int,TkMacZoomToplevel,V_TkMacZoomToplevel,_ANSI_ARGS_((WindowPtr whichWindow,
-				Point where, short zoomPart)))
+VFUNC(int,TkMacZoomToplevel,V_TkMacZoomToplevel,_ANSI_ARGS_((WindowPtr whichWindow, Point where, short zoomPart)))
 #endif /* #ifdef MAC_TCL */
 #endif /* #ifndef TkMacZoomToplevel */
 
@@ -516,30 +475,25 @@ VFUNC(void,TkSendCleanup,V_TkSendCleanup,_ANSI_ARGS_((TkDisplay * dispPtr)))
 
 #ifndef TkSetMacColor
 #ifdef MAC_OSX_TK
-VFUNC(int,TkSetMacColor,V_TkSetMacColor,_ANSI_ARGS_((unsigned long pixel,
-				RGBColor * macColor)))
+VFUNC(int,TkSetMacColor,V_TkSetMacColor,_ANSI_ARGS_((unsigned long pixel, RGBColor *macColor)))
 #endif /* #ifdef MAC_OSX_TK */
 #ifdef MAC_TCL
-VFUNC(int,TkSetMacColor,V_TkSetMacColor,_ANSI_ARGS_((unsigned long pixel,
-				RGBColor * macColor)))
+VFUNC(int,TkSetMacColor,V_TkSetMacColor,_ANSI_ARGS_((unsigned long pixel, RGBColor *macColor)))
 #endif /* #ifdef MAC_TCL */
 #endif /* #ifndef TkSetMacColor */
 
 #ifndef TkSetPixmapColormap
 #ifdef __WIN32__
-VFUNC(void,TkSetPixmapColormap,V_TkSetPixmapColormap,_ANSI_ARGS_((Pixmap pixmap,
-				Colormap colormap)))
+VFUNC(void,TkSetPixmapColormap,V_TkSetPixmapColormap,_ANSI_ARGS_((Pixmap pixmap, Colormap colormap)))
 #endif /* #ifdef __WIN32__ */
 #endif /* #ifndef TkSetPixmapColormap */
 
 #ifndef TkSetWMName
 #ifdef MAC_OSX_TK
-VFUNC(void,TkSetWMName,V_TkSetWMName,_ANSI_ARGS_((TkWindow * winPtr,
-				Tk_Uid titleUid)))
+VFUNC(void,TkSetWMName,V_TkSetWMName,_ANSI_ARGS_((TkWindow * winPtr, Tk_Uid titleUid)))
 #endif /* #ifdef MAC_OSX_TK */
 #ifdef MAC_TCL
-VFUNC(void,TkSetWMName,V_TkSetWMName,_ANSI_ARGS_((TkWindow * winPtr,
-				Tk_Uid titleUid)))
+VFUNC(void,TkSetWMName,V_TkSetWMName,_ANSI_ARGS_((TkWindow * winPtr, Tk_Uid titleUid)))
 #endif /* #ifdef MAC_TCL */
 #endif /* #ifndef TkSetWMName */
 
@@ -566,8 +520,7 @@ VFUNC(int,TkUnixDoOneXEvent,V_TkUnixDoOneXEvent,_ANSI_ARGS_((Tcl_Time * timePtr)
 
 #ifndef TkUnixSetMenubar
 #if !(defined(__WIN32__) || defined(MAC_TCL) || defined(MAC_OSX_TK))
-VFUNC(void,TkUnixSetMenubar,V_TkUnixSetMenubar,_ANSI_ARGS_((Tk_Window tkwin,
-				Tk_Window menubar)))
+VFUNC(void,TkUnixSetMenubar,V_TkUnixSetMenubar,_ANSI_ARGS_((Tk_Window tkwin, Tk_Window menubar)))
 #endif /* #if !(defined(__WIN32__) || defined(MAC_TCL) || defined(MAC_OSX_TK)) */
 #endif /* #ifndef TkUnixSetMenubar */
 
@@ -579,8 +532,7 @@ VFUNC(void,TkWinCancelMouseTimer,V_TkWinCancelMouseTimer,_ANSI_ARGS_((void)))
 
 #ifndef TkWinClipboardRender
 #ifdef __WIN32__
-VFUNC(void,TkWinClipboardRender,V_TkWinClipboardRender,_ANSI_ARGS_((
-				TkDisplay * dispPtr, UINT format)))
+VFUNC(void,TkWinClipboardRender,V_TkWinClipboardRender,_ANSI_ARGS_((TkDisplay * dispPtr, UINT format)))
 #endif /* #ifdef __WIN32__ */
 #endif /* #ifndef TkWinClipboardRender */
 
@@ -592,37 +544,33 @@ VFUNC(void,TkWinDialogDebug,V_TkWinDialogDebug,_ANSI_ARGS_((int debug)))
 
 #ifndef TkWinEmbeddedEventProc
 #ifdef __WIN32__
-VFUNC(LRESULT,TkWinEmbeddedEventProc,V_TkWinEmbeddedEventProc,_ANSI_ARGS_((HWND hwnd,
-				UINT message, WPARAM wParam, LPARAM lParam)))
+VFUNC(LRESULT,TkWinEmbeddedEventProc,V_TkWinEmbeddedEventProc,_ANSI_ARGS_((HWND hwnd, UINT message, WPARAM wParam,
+                                                   LPARAM lParam)))
 #endif /* #ifdef __WIN32__ */
 #endif /* #ifndef TkWinEmbeddedEventProc */
 
 #ifndef TkWinFillRect
 #ifdef __WIN32__
-VFUNC(void,TkWinFillRect,V_TkWinFillRect,_ANSI_ARGS_((HDC dc, int x, int y,
-				int width, int height, int pixel)))
+VFUNC(void,TkWinFillRect,V_TkWinFillRect,_ANSI_ARGS_((HDC dc, int x, int y, int width, int height, int pixel)))
 #endif /* #ifdef __WIN32__ */
 #endif /* #ifndef TkWinFillRect */
 
 #ifndef TkWinGetBorderPixels
 #ifdef __WIN32__
-VFUNC(COLORREF,TkWinGetBorderPixels,V_TkWinGetBorderPixels,_ANSI_ARGS_((Tk_Window tkwin,
-				Tk_3DBorder border, int which)))
+VFUNC(COLORREF,TkWinGetBorderPixels,V_TkWinGetBorderPixels,_ANSI_ARGS_((Tk_Window tkwin, Tk_3DBorder border, int which)))
 #endif /* #ifdef __WIN32__ */
 #endif /* #ifndef TkWinGetBorderPixels */
 
 #ifndef TkWinGetDrawableDC
 #ifdef __WIN32__
-VFUNC(HDC,TkWinGetDrawableDC,V_TkWinGetDrawableDC,_ANSI_ARGS_((Display * display,
-				Drawable d, TkWinDCState* state)))
+VFUNC(HDC,TkWinGetDrawableDC,V_TkWinGetDrawableDC,_ANSI_ARGS_((Display * display, Drawable d, TkWinDCState *state)))
 #endif /* #ifdef __WIN32__ */
 #endif /* #ifndef TkWinGetDrawableDC */
 
 #ifndef TkWinGetMenuSystemDefault
 #ifdef __WIN32__
-VFUNC(Tcl_Obj *,TkWinGetMenuSystemDefault,V_TkWinGetMenuSystemDefault,_ANSI_ARGS_((
-				Tk_Window tkwin, CONST char * dbName,
-				CONST char * className)))
+VFUNC(Tcl_Obj *,TkWinGetMenuSystemDefault,V_TkWinGetMenuSystemDefault,_ANSI_ARGS_((Tk_Window tkwin, CONST char *dbName,
+                                                       CONST char *className)))
 #endif /* #ifdef __WIN32__ */
 #endif /* #ifndef TkWinGetMenuSystemDefault */
 
@@ -652,9 +600,8 @@ VFUNC(HWND,TkWinGetWrapperWindow,V_TkWinGetWrapperWindow,_ANSI_ARGS_((Tk_Window 
 
 #ifndef TkWinHandleMenuEvent
 #ifdef __WIN32__
-VFUNC(int,TkWinHandleMenuEvent,V_TkWinHandleMenuEvent,_ANSI_ARGS_((HWND * phwnd,
-				UINT * pMessage, WPARAM * pwParam,
-				LPARAM * plParam, LRESULT * plResult)))
+VFUNC(int,TkWinHandleMenuEvent,V_TkWinHandleMenuEvent,_ANSI_ARGS_((HWND * phwnd, UINT *pMessage, WPARAM *pwParam,
+                                             LPARAM *plParam, LRESULT *plResult)))
 #endif /* #ifdef __WIN32__ */
 #endif /* #ifndef TkWinHandleMenuEvent */
 
@@ -666,29 +613,25 @@ VFUNC(int,TkWinIndexOfColor,V_TkWinIndexOfColor,_ANSI_ARGS_((XColor * colorPtr))
 
 #ifndef TkWinReleaseDrawableDC
 #ifdef __WIN32__
-VFUNC(void,TkWinReleaseDrawableDC,V_TkWinReleaseDrawableDC,_ANSI_ARGS_((Drawable d,
-				HDC hdc, TkWinDCState* state)))
+VFUNC(void,TkWinReleaseDrawableDC,V_TkWinReleaseDrawableDC,_ANSI_ARGS_((Drawable d, HDC hdc, TkWinDCState *state)))
 #endif /* #ifdef __WIN32__ */
 #endif /* #ifndef TkWinReleaseDrawableDC */
 
 #ifndef TkWinResendEvent
 #ifdef __WIN32__
-VFUNC(LRESULT,TkWinResendEvent,V_TkWinResendEvent,_ANSI_ARGS_((WNDPROC wndproc,
-				HWND hwnd, XEvent * eventPtr)))
+VFUNC(LRESULT,TkWinResendEvent,V_TkWinResendEvent,_ANSI_ARGS_((WNDPROC wndproc, HWND hwnd, XEvent *eventPtr)))
 #endif /* #ifdef __WIN32__ */
 #endif /* #ifndef TkWinResendEvent */
 
 #ifndef TkWinSelectPalette
 #ifdef __WIN32__
-VFUNC(HPALETTE,TkWinSelectPalette,V_TkWinSelectPalette,_ANSI_ARGS_((HDC dc,
-				Colormap colormap)))
+VFUNC(HPALETTE,TkWinSelectPalette,V_TkWinSelectPalette,_ANSI_ARGS_((HDC dc, Colormap colormap)))
 #endif /* #ifdef __WIN32__ */
 #endif /* #ifndef TkWinSelectPalette */
 
 #ifndef TkWinSetForegroundWindow
 #ifdef __WIN32__
-VFUNC(void,TkWinSetForegroundWindow,V_TkWinSetForegroundWindow,_ANSI_ARGS_((
-				TkWindow * winPtr)))
+VFUNC(void,TkWinSetForegroundWindow,V_TkWinSetForegroundWindow,_ANSI_ARGS_((TkWindow * winPtr)))
 #endif /* #ifdef __WIN32__ */
 #endif /* #ifndef TkWinSetForegroundWindow */
 
@@ -700,15 +643,13 @@ VFUNC(void,TkWinSetHINSTANCE,V_TkWinSetHINSTANCE,_ANSI_ARGS_((HINSTANCE hInstanc
 
 #ifndef TkWinSetMenu
 #ifdef __WIN32__
-VFUNC(void,TkWinSetMenu,V_TkWinSetMenu,_ANSI_ARGS_((Tk_Window tkwin,
-				HMENU hMenu)))
+VFUNC(void,TkWinSetMenu,V_TkWinSetMenu,_ANSI_ARGS_((Tk_Window tkwin, HMENU hMenu)))
 #endif /* #ifdef __WIN32__ */
 #endif /* #ifndef TkWinSetMenu */
 
 #ifndef TkWinSetWindowPos
 #ifdef __WIN32__
-VFUNC(void,TkWinSetWindowPos,V_TkWinSetWindowPos,_ANSI_ARGS_((HWND hwnd,
-				HWND siblingHwnd, int pos)))
+VFUNC(void,TkWinSetWindowPos,V_TkWinSetWindowPos,_ANSI_ARGS_((HWND hwnd, HWND siblingHwnd, int pos)))
 #endif /* #ifdef __WIN32__ */
 #endif /* #ifndef TkWinSetWindowPos */
 
@@ -738,19 +679,18 @@ VFUNC(void,TkWmCleanup,V_TkWmCleanup,_ANSI_ARGS_((TkDisplay * dispPtr)))
 
 #ifndef Tk_TopCoordsToWindow
 #ifdef MAC_OSX_TK
-VFUNC(Tk_Window,Tk_TopCoordsToWindow,V_Tk_TopCoordsToWindow,_ANSI_ARGS_((Tk_Window tkwin,
-				int rootX, int rootY, int * newX, int * newY)))
+VFUNC(Tk_Window,Tk_TopCoordsToWindow,V_Tk_TopCoordsToWindow,_ANSI_ARGS_((Tk_Window tkwin, int rootX, int rootY, int *newX,
+                                                   int *newY)))
 #endif /* #ifdef MAC_OSX_TK */
 #ifdef MAC_TCL
-VFUNC(Tk_Window,Tk_TopCoordsToWindow,V_Tk_TopCoordsToWindow,_ANSI_ARGS_((Tk_Window tkwin,
-				int rootX, int rootY, int * newX, int * newY)))
+VFUNC(Tk_Window,Tk_TopCoordsToWindow,V_Tk_TopCoordsToWindow,_ANSI_ARGS_((Tk_Window tkwin, int rootX, int rootY, int *newX,
+                                                   int *newY)))
 #endif /* #ifdef MAC_TCL */
 #endif /* #ifndef Tk_TopCoordsToWindow */
 
 #ifndef TkpCmapStressed
 #if !(defined(__WIN32__) || defined(MAC_TCL) || defined(MAC_OSX_TK))
-VFUNC(int,TkpCmapStressed,V_TkpCmapStressed,_ANSI_ARGS_((Tk_Window tkwin,
-				Colormap colormap)))
+VFUNC(int,TkpCmapStressed,V_TkpCmapStressed,_ANSI_ARGS_((Tk_Window tkwin, Colormap colormap)))
 #endif /* #if !(defined(__WIN32__) || defined(MAC_TCL) || defined(MAC_OSX_TK)) */
 #endif /* #ifndef TkpCmapStressed */
 
@@ -777,19 +717,16 @@ VFUNC(int,TkpIsWindowFloating,V_TkpIsWindowFloating,_ANSI_ARGS_((WindowRef windo
 
 #ifndef TkpPrintWindowId
 #ifdef __WIN32__
-VFUNC(void,TkpPrintWindowId,V_TkpPrintWindowId,_ANSI_ARGS_((char * buf,
-				Window window)))
+VFUNC(void,TkpPrintWindowId,V_TkpPrintWindowId,_ANSI_ARGS_((char *buf, Window window)))
 #endif /* #ifdef __WIN32__ */
 #endif /* #ifndef TkpPrintWindowId */
 
 #ifndef TkpScanWindowId
 #if !(defined(__WIN32__) || defined(MAC_TCL) || defined(MAC_OSX_TK))
-VFUNC(int,TkpScanWindowId,V_TkpScanWindowId,_ANSI_ARGS_((Tcl_Interp * interp,
-				Tcl_Obj *string, Window * idPtr)))
+VFUNC(int,TkpScanWindowId,V_TkpScanWindowId,_ANSI_ARGS_((Tcl_Interp * interp, Tcl_Obj *string, Window *idPtr)))
 #endif /* #if !(defined(__WIN32__) || defined(MAC_TCL) || defined(MAC_OSX_TK)) */
 #ifdef __WIN32__
-VFUNC(int,TkpScanWindowId,V_TkpScanWindowId,_ANSI_ARGS_((Tcl_Interp * interp,
-				Tcl_Obj * string, Window * idPtr)))
+VFUNC(int,TkpScanWindowId,V_TkpScanWindowId,_ANSI_ARGS_((Tcl_Interp * interp, Tcl_Obj *string, Window *idPtr)))
 #endif /* #ifdef __WIN32__ */
 #endif /* #ifndef TkpScanWindowId */
 
@@ -825,20 +762,16 @@ VFUNC(void,TkpSync,V_TkpSync,_ANSI_ARGS_((Display * display)))
 
 #ifndef TkpWmSetState
 #if !(defined(__WIN32__) || defined(MAC_TCL) || defined(MAC_OSX_TK))
-VFUNC(int,TkpWmSetState,V_TkpWmSetState,_ANSI_ARGS_((TkWindow * winPtr,
-				int state)))
+VFUNC(int,TkpWmSetState,V_TkpWmSetState,_ANSI_ARGS_((TkWindow * winPtr, int state)))
 #endif /* #if !(defined(__WIN32__) || defined(MAC_TCL) || defined(MAC_OSX_TK)) */
 #ifdef MAC_OSX_TK
-VFUNC(void,TkpWmSetState,V_TkpWmSetState,_ANSI_ARGS_((TkWindow * winPtr,
-				int state)))
+VFUNC(void,TkpWmSetState,V_TkpWmSetState,_ANSI_ARGS_((TkWindow * winPtr, int state)))
 #endif /* #ifdef MAC_OSX_TK */
 #ifdef MAC_TCL
-VFUNC(void,TkpWmSetState,V_TkpWmSetState,_ANSI_ARGS_((TkWindow * winPtr,
-				int state)))
+VFUNC(void,TkpWmSetState,V_TkpWmSetState,_ANSI_ARGS_((TkWindow * winPtr, int state)))
 #endif /* #ifdef MAC_TCL */
 #ifdef __WIN32__
-VFUNC(void,TkpWmSetState,V_TkpWmSetState,_ANSI_ARGS_((TkWindow * winPtr,
-				int state)))
+VFUNC(void,TkpWmSetState,V_TkpWmSetState,_ANSI_ARGS_((TkWindow * winPtr, int state)))
 #endif /* #ifdef __WIN32__ */
 #endif /* #ifndef TkpWmSetState */
 

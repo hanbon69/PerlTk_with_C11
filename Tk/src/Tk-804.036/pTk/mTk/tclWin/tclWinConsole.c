@@ -37,18 +37,19 @@ TCL_DECLARE_MUTEX(consoleMutex)
  * Bit masks used in the flags field of the ConsoleInfo structure below.
  */
 
-#define CONSOLE_PENDING	(1<<0)	/* Message is pending in the queue. */
-#define CONSOLE_ASYNC	(1<<1)	/* Channel is non-blocking. */
+#define CONSOLE_PENDING (1 << 0) /* Message is pending in the queue. */
+#define CONSOLE_ASYNC (1 << 1)   /* Channel is non-blocking. */
 
 /*
  * Bit masks used in the sharedFlags field of the ConsoleInfo structure below.
  */
 
-#define CONSOLE_EOF	  (1<<2)  /* Console has reached EOF. */
-#define CONSOLE_BUFFERED  (1<<3)  /* data was read into a buffer by the reader
+#define CONSOLE_EOF (1 << 2) /* Console has reached EOF. */
+#define CONSOLE_BUFFERED                                                                           \
+    (1 << 3) /* data was read into a buffer by the reader
 				     thread */
 
-#define CONSOLE_BUFFER_SIZE (8*1024)
+#define CONSOLE_BUFFER_SIZE (8 * 1024)
 /*
  * This structure describes per-instance data for a console based channel.
  */
@@ -56,59 +57,59 @@ TCL_DECLARE_MUTEX(consoleMutex)
 typedef struct ConsoleInfo {
     HANDLE handle;
     int type;
-    struct ConsoleInfo *nextPtr;/* Pointer to next registered console. */
-    Tcl_Channel channel;	/* Pointer to channel structure. */
-    int validMask;		/* OR'ed combination of TCL_READABLE,
+    struct ConsoleInfo *nextPtr; /* Pointer to next registered console. */
+    Tcl_Channel channel;         /* Pointer to channel structure. */
+    int validMask;               /* OR'ed combination of TCL_READABLE,
 				 * TCL_WRITABLE, or TCL_EXCEPTION: indicates
 				 * which operations are valid on the file. */
-    int watchMask;		/* OR'ed combination of TCL_READABLE,
+    int watchMask;               /* OR'ed combination of TCL_READABLE,
 				 * TCL_WRITABLE, or TCL_EXCEPTION: indicates
 				 * which events should be reported. */
-    int flags;			/* State flags, see above for a list. */
-    Tcl_ThreadId threadId;	/* Thread to which events should be reported.
+    int flags;                   /* State flags, see above for a list. */
+    Tcl_ThreadId threadId;       /* Thread to which events should be reported.
 				 * This value is used by the reader/writer
 				 * threads. */
-    HANDLE writeThread;		/* Handle to writer thread. */
-    HANDLE readThread;		/* Handle to reader thread. */
-    HANDLE writable;		/* Manual-reset event to signal when the
+    HANDLE writeThread;          /* Handle to writer thread. */
+    HANDLE readThread;           /* Handle to reader thread. */
+    HANDLE writable;             /* Manual-reset event to signal when the
 				 * writer thread has finished waiting for
 				 * the current buffer to be written. */
-    HANDLE readable;		/* Manual-reset event to signal when the
+    HANDLE readable;             /* Manual-reset event to signal when the
 				 * reader thread has finished waiting for
 				 * input. */
-    HANDLE startWriter;		/* Auto-reset event used by the main thread to
+    HANDLE startWriter;          /* Auto-reset event used by the main thread to
 				 * signal when the writer thread should attempt
 				 * to write to the console. */
-    HANDLE stopWriter;		/* Auto-reset event used by the main thread to
+    HANDLE stopWriter;           /* Auto-reset event used by the main thread to
 				 * signal when the writer thread should exit.
 				 */
-    HANDLE startReader;		/* Auto-reset event used by the main thread to
+    HANDLE startReader;          /* Auto-reset event used by the main thread to
 				 * signal when the reader thread should attempt
 				 * to read from the console. */
-    HANDLE stopReader;		/* Auto-reset event used by the main thread to
+    HANDLE stopReader;           /* Auto-reset event used by the main thread to
 				 * signal when the reader thread should exit.
 				 */
-    DWORD writeError;		/* An error caused by the last background
+    DWORD writeError;            /* An error caused by the last background
 				 * write.  Set to 0 if no error has been
 				 * detected.  This word is shared with the
 				 * writer thread so access must be
 				 * synchronized with the writable object.
 				 */
-    char *writeBuf;		/* Current background output buffer.
+    char *writeBuf;              /* Current background output buffer.
 				 * Access is synchronized with the writable
 				 * object. */
-    int writeBufLen;		/* Size of write buffer.  Access is
+    int writeBufLen;             /* Size of write buffer.  Access is
 				 * synchronized with the writable
 				 * object. */
-    int toWrite;		/* Current amount to be written.  Access is
+    int toWrite;                 /* Current amount to be written.  Access is
 				 * synchronized with the writable object. */
-    int readFlags;		/* Flags that are shared with the reader
+    int readFlags;               /* Flags that are shared with the reader
 				 * thread.  Access is synchronized with the
 				 * readable object.  */
-    int bytesRead;              /* number of bytes in the buffer */
-    int offset;                 /* number of bytes read out of the buffer */
+    int bytesRead;               /* number of bytes in the buffer */
+    int offset;                  /* number of bytes read out of the buffer */
     char buffer[CONSOLE_BUFFER_SIZE];
-                                /* Data consumed by reader thread. */
+    /* Data consumed by reader thread. */
 } ConsoleInfo;
 
 typedef struct ThreadSpecificData {
@@ -128,9 +129,9 @@ static Tcl_ThreadDataKey dataKey;
  */
 
 typedef struct ConsoleEvent {
-    Tcl_Event header;		/* Information that is standard for
+    Tcl_Event header;     /* Information that is standard for
 				 * all events. */
-    ConsoleInfo *infoPtr;	/* Pointer to console info structure.  Note
+    ConsoleInfo *infoPtr; /* Pointer to console info structure.  Note
 				 * that we still have to verify that the
 				 * console exists before dereferencing this
 				 * pointer. */
@@ -140,25 +141,21 @@ typedef struct ConsoleEvent {
  * Declarations for functions used only in this file.
  */
 
-static int		ConsoleBlockModeProc(ClientData instanceData, int mode);
-static void		ConsoleCheckProc(ClientData clientData, int flags);
-static int		ConsoleCloseProc(ClientData instanceData,
-			    Tcl_Interp *interp);
-static int		ConsoleEventProc(Tcl_Event *evPtr, int flags);
-static void		ConsoleExitHandler(ClientData clientData);
-static int		ConsoleGetHandleProc(ClientData instanceData,
-			    int direction, ClientData *handlePtr);
+static int ConsoleBlockModeProc(ClientData instanceData, int mode);
+static void ConsoleCheckProc(ClientData clientData, int flags);
+static int ConsoleCloseProc(ClientData instanceData, Tcl_Interp *interp);
+static int ConsoleEventProc(Tcl_Event *evPtr, int flags);
+static void ConsoleExitHandler(ClientData clientData);
+static int ConsoleGetHandleProc(ClientData instanceData, int direction, ClientData *handlePtr);
 static ThreadSpecificData *ConsoleInit(void);
-static int		ConsoleInputProc(ClientData instanceData, char *buf,
-			    int toRead, int *errorCode);
-static int		ConsoleOutputProc(ClientData instanceData,
-			    CONST char *buf, int toWrite, int *errorCode);
-static DWORD WINAPI	ConsoleReaderThread(LPVOID arg);
-static void		ConsoleSetupProc(ClientData clientData, int flags);
-static void		ConsoleWatchProc(ClientData instanceData, int mask);
-static DWORD WINAPI	ConsoleWriterThread(LPVOID arg);
-static void		ProcExitHandler(ClientData clientData);
-static int		WaitForRead(ConsoleInfo *infoPtr, int blocking);
+static int ConsoleInputProc(ClientData instanceData, char *buf, int toRead, int *errorCode);
+static int ConsoleOutputProc(ClientData instanceData, CONST char *buf, int toWrite, int *errorCode);
+static DWORD WINAPI ConsoleReaderThread(LPVOID arg);
+static void ConsoleSetupProc(ClientData clientData, int flags);
+static void ConsoleWatchProc(ClientData instanceData, int mask);
+static DWORD WINAPI ConsoleWriterThread(LPVOID arg);
+static void ProcExitHandler(ClientData clientData);
+static int WaitForRead(ConsoleInfo *infoPtr, int blocking);
 
 /*
  * This structure describes the channel type structure for command console
@@ -166,20 +163,20 @@ static int		WaitForRead(ConsoleInfo *infoPtr, int blocking);
  */
 
 static Tcl_ChannelType consoleChannelType = {
-    "console",			/* Type name. */
-    TCL_CHANNEL_VERSION_2,	/* v2 channel */
-    ConsoleCloseProc,		/* Close proc. */
-    ConsoleInputProc,		/* Input proc. */
-    ConsoleOutputProc,		/* Output proc. */
-    NULL,			/* Seek proc. */
-    NULL,			/* Set option proc. */
-    NULL,			/* Get option proc. */
-    ConsoleWatchProc,		/* Set up notifier to watch the channel. */
-    ConsoleGetHandleProc,	/* Get an OS handle from channel. */
-    NULL,			/* close2proc. */
-    ConsoleBlockModeProc,	/* Set blocking or non-blocking mode.*/
-    NULL,			/* flush proc. */
-    NULL,			/* handler proc. */
+    "console",             /* Type name. */
+    TCL_CHANNEL_VERSION_2, /* v2 channel */
+    ConsoleCloseProc,      /* Close proc. */
+    ConsoleInputProc,      /* Input proc. */
+    ConsoleOutputProc,     /* Output proc. */
+    NULL,                  /* Seek proc. */
+    NULL,                  /* Set option proc. */
+    NULL,                  /* Get option proc. */
+    ConsoleWatchProc,      /* Set up notifier to watch the channel. */
+    ConsoleGetHandleProc,  /* Get an OS handle from channel. */
+    NULL,                  /* close2proc. */
+    ConsoleBlockModeProc,  /* Set blocking or non-blocking mode.*/
+    NULL,                  /* flush proc. */
+    NULL,                  /* handler proc. */
 };
 
 /*
@@ -198,8 +195,7 @@ static Tcl_ChannelType consoleChannelType = {
  *----------------------------------------------------------------------
  */
 
-static ThreadSpecificData *
-ConsoleInit()
+static ThreadSpecificData *ConsoleInit()
 {
     ThreadSpecificData *tsdPtr;
 
@@ -209,20 +205,20 @@ ConsoleInit()
      */
 
     if (!initialized) {
-	Tcl_MutexLock(&consoleMutex);
-	if (!initialized) {
-	    initialized = 1;
-	    Tcl_CreateExitHandler(ProcExitHandler, NULL);
-	}
-	Tcl_MutexUnlock(&consoleMutex);
+        Tcl_MutexLock(&consoleMutex);
+        if (!initialized) {
+            initialized = 1;
+            Tcl_CreateExitHandler(ProcExitHandler, NULL);
+        }
+        Tcl_MutexUnlock(&consoleMutex);
     }
 
     tsdPtr = (ThreadSpecificData *)TclThreadDataKeyGet(&dataKey);
     if (tsdPtr == NULL) {
-	tsdPtr = TCL_TSD_INIT(&dataKey);
-	tsdPtr->firstConsolePtr = NULL;
-	Tcl_CreateEventSource(ConsoleSetupProc, ConsoleCheckProc, NULL);
-	Tcl_CreateThreadExitHandler(ConsoleExitHandler, NULL);
+        tsdPtr = TCL_TSD_INIT(&dataKey);
+        tsdPtr->firstConsolePtr = NULL;
+        Tcl_CreateEventSource(ConsoleSetupProc, ConsoleCheckProc, NULL);
+        Tcl_CreateThreadExitHandler(ConsoleExitHandler, NULL);
     }
     return tsdPtr;
 }
@@ -244,9 +240,7 @@ ConsoleInit()
  *----------------------------------------------------------------------
  */
 
-static void
-ConsoleExitHandler(
-    ClientData clientData)	/* Old window proc */
+static void ConsoleExitHandler(ClientData clientData) /* Old window proc */
 {
     Tcl_DeleteEventSource(ConsoleSetupProc, ConsoleCheckProc, NULL);
 }
@@ -268,9 +262,7 @@ ConsoleExitHandler(
  *----------------------------------------------------------------------
  */
 
-static void
-ProcExitHandler(
-    ClientData clientData)	/* Old window proc */
+static void ProcExitHandler(ClientData clientData) /* Old window proc */
 {
     Tcl_MutexLock(&consoleMutex);
     initialized = 0;
@@ -294,10 +286,8 @@ ProcExitHandler(
  *----------------------------------------------------------------------
  */
 
-void
-ConsoleSetupProc(
-    ClientData data,		/* Not used. */
-    int flags)			/* Event flags as passed to Tcl_DoOneEvent. */
+void ConsoleSetupProc(ClientData data, /* Not used. */
+                      int flags)       /* Event flags as passed to Tcl_DoOneEvent. */
 {
     ConsoleInfo *infoPtr;
     Tcl_Time blockTime = { 0, 0 };
@@ -305,28 +295,27 @@ ConsoleSetupProc(
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
 
     if (!(flags & TCL_FILE_EVENTS)) {
-	return;
+        return;
     }
 
     /*
      * Look to see if any events are already pending.  If they are, poll.
      */
 
-    for (infoPtr = tsdPtr->firstConsolePtr; infoPtr != NULL;
-	    infoPtr = infoPtr->nextPtr) {
-	if (infoPtr->watchMask & TCL_WRITABLE) {
-	    if (WaitForSingleObject(infoPtr->writable, 0) != WAIT_TIMEOUT) {
-		block = 0;
-	    }
-	}
-	if (infoPtr->watchMask & TCL_READABLE) {
-	    if (WaitForRead(infoPtr, 0) >= 0) {
-		block = 0;
-	    }
-	}
+    for (infoPtr = tsdPtr->firstConsolePtr; infoPtr != NULL; infoPtr = infoPtr->nextPtr) {
+        if (infoPtr->watchMask & TCL_WRITABLE) {
+            if (WaitForSingleObject(infoPtr->writable, 0) != WAIT_TIMEOUT) {
+                block = 0;
+            }
+        }
+        if (infoPtr->watchMask & TCL_READABLE) {
+            if (WaitForRead(infoPtr, 0) >= 0) {
+                block = 0;
+            }
+        }
     }
     if (!block) {
-	Tcl_SetMaxBlockTime(&blockTime);
+        Tcl_SetMaxBlockTime(&blockTime);
     }
 }
 
@@ -347,10 +336,8 @@ ConsoleSetupProc(
  *----------------------------------------------------------------------
  */
 
-static void
-ConsoleCheckProc(
-    ClientData data,		/* Not used. */
-    int flags)			/* Event flags as passed to Tcl_DoOneEvent. */
+static void ConsoleCheckProc(ClientData data, /* Not used. */
+                             int flags)       /* Event flags as passed to Tcl_DoOneEvent. */
 {
     ConsoleInfo *infoPtr;
     ConsoleEvent *evPtr;
@@ -358,7 +345,7 @@ ConsoleCheckProc(
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
 
     if (!(flags & TCL_FILE_EVENTS)) {
-	return;
+        return;
     }
 
     /*
@@ -366,39 +353,37 @@ ConsoleCheckProc(
      * queued.
      */
 
-    for (infoPtr = tsdPtr->firstConsolePtr; infoPtr != NULL;
-	    infoPtr = infoPtr->nextPtr) {
-	if (infoPtr->flags & CONSOLE_PENDING) {
-	    continue;
-	}
+    for (infoPtr = tsdPtr->firstConsolePtr; infoPtr != NULL; infoPtr = infoPtr->nextPtr) {
+        if (infoPtr->flags & CONSOLE_PENDING) {
+            continue;
+        }
 
-	/*
+        /*
 	 * Queue an event if the console is signaled for reading or writing.
 	 */
 
-	needEvent = 0;
-	if (infoPtr->watchMask & TCL_WRITABLE) {
-	    if (WaitForSingleObject(infoPtr->writable, 0) != WAIT_TIMEOUT) {
-		needEvent = 1;
-	    }
-	}
+        needEvent = 0;
+        if (infoPtr->watchMask & TCL_WRITABLE) {
+            if (WaitForSingleObject(infoPtr->writable, 0) != WAIT_TIMEOUT) {
+                needEvent = 1;
+            }
+        }
 
-	if (infoPtr->watchMask & TCL_READABLE) {
-	    if (WaitForRead(infoPtr, 0) >= 0) {
-		needEvent = 1;
-	    }
-	}
+        if (infoPtr->watchMask & TCL_READABLE) {
+            if (WaitForRead(infoPtr, 0) >= 0) {
+                needEvent = 1;
+            }
+        }
 
-	if (needEvent) {
-	    infoPtr->flags |= CONSOLE_PENDING;
-	    evPtr = (ConsoleEvent *) ckalloc(sizeof(ConsoleEvent));
-	    evPtr->header.proc = ConsoleEventProc;
-	    evPtr->infoPtr = infoPtr;
-	    Tcl_QueueEvent((Tcl_Event *) evPtr, TCL_QUEUE_TAIL);
-	}
+        if (needEvent) {
+            infoPtr->flags |= CONSOLE_PENDING;
+            evPtr = (ConsoleEvent *)ckalloc(sizeof(ConsoleEvent));
+            evPtr->header.proc = ConsoleEventProc;
+            evPtr->infoPtr = infoPtr;
+            Tcl_QueueEvent((Tcl_Event *)evPtr, TCL_QUEUE_TAIL);
+        }
     }
 }
-
 
 /*
  *----------------------------------------------------------------------
@@ -416,13 +401,11 @@ ConsoleCheckProc(
  *----------------------------------------------------------------------
  */
 
-static int
-ConsoleBlockModeProc(
-    ClientData instanceData,	/* Instance data for channel. */
-    int mode)			/* TCL_MODE_BLOCKING or
+static int ConsoleBlockModeProc(ClientData instanceData, /* Instance data for channel. */
+                                int mode)                /* TCL_MODE_BLOCKING or
                                  * TCL_MODE_NONBLOCKING. */
 {
-    ConsoleInfo *infoPtr = (ConsoleInfo *) instanceData;
+    ConsoleInfo *infoPtr = (ConsoleInfo *)instanceData;
 
     /*
      * Consoles on Windows can not be switched between blocking and nonblocking,
@@ -432,9 +415,9 @@ ConsoleBlockModeProc(
      */
 
     if (mode == TCL_MODE_NONBLOCKING) {
-	infoPtr->flags |= CONSOLE_ASYNC;
+        infoPtr->flags |= CONSOLE_ASYNC;
     } else {
-	infoPtr->flags &= ~(CONSOLE_ASYNC);
+        infoPtr->flags &= ~(CONSOLE_ASYNC);
     }
     return 0;
 }
@@ -455,12 +438,10 @@ ConsoleBlockModeProc(
  *----------------------------------------------------------------------
  */
 
-static int
-ConsoleCloseProc(
-    ClientData instanceData,	/* Pointer to ConsoleInfo structure. */
-    Tcl_Interp *interp)		/* For error reporting. */
+static int ConsoleCloseProc(ClientData instanceData, /* Pointer to ConsoleInfo structure. */
+                            Tcl_Interp *interp)      /* For error reporting. */
 {
-    ConsoleInfo *consolePtr = (ConsoleInfo *) instanceData;
+    ConsoleInfo *consolePtr = (ConsoleInfo *)instanceData;
     int errorCode;
     ConsoleInfo *infoPtr, **nextPtrPtr;
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
@@ -475,31 +456,28 @@ ConsoleCloseProc(
      */
 
     if (consolePtr->readThread) {
-
-	/*
+        /*
 	 * The thread may already have closed on it's own.  Check it's
 	 * exit code.
 	 */
 
-	GetExitCodeThread(consolePtr->readThread, &exitCode);
+        GetExitCodeThread(consolePtr->readThread, &exitCode);
 
-	if (exitCode == STILL_ACTIVE) {
-
-	    /*
+        if (exitCode == STILL_ACTIVE) {
+            /*
 	     * Set the stop event so that if the reader thread is blocked
 	     * in ConsoleReaderThread on WaitForMultipleEvents, it will exit
 	     * cleanly.
 	     */
 
-	    SetEvent(consolePtr->stopReader);
+            SetEvent(consolePtr->stopReader);
 
-	    /*
+            /*
 	     * Wait at most 20 milliseconds for the reader thread to close.
 	     */
 
-	    if (WaitForSingleObject(consolePtr->readThread, 20)
-		    == WAIT_TIMEOUT) {
-		/*
+            if (WaitForSingleObject(consolePtr->readThread, 20) == WAIT_TIMEOUT) {
+                /*
 		 * Forcibly terminate the background thread as a last
 		 * resort.  Note that we need to guard against
 		 * terminating the thread while it is in the middle of
@@ -507,19 +485,19 @@ ConsoleCloseProc(
 		 * the notifier lock.
 		 */
 
-		Tcl_MutexLock(&consoleMutex);
+                Tcl_MutexLock(&consoleMutex);
 
-		/* BUG: this leaks memory. */
-		TerminateThread(consolePtr->readThread, 0);
-		Tcl_MutexUnlock(&consoleMutex);
-	    }
-	}
+                /* BUG: this leaks memory. */
+                TerminateThread(consolePtr->readThread, 0);
+                Tcl_MutexUnlock(&consoleMutex);
+            }
+        }
 
-	CloseHandle(consolePtr->readThread);
-	CloseHandle(consolePtr->readable);
-	CloseHandle(consolePtr->startReader);
-	CloseHandle(consolePtr->stopReader);
-	consolePtr->readThread = NULL;
+        CloseHandle(consolePtr->readThread);
+        CloseHandle(consolePtr->readable);
+        CloseHandle(consolePtr->startReader);
+        CloseHandle(consolePtr->stopReader);
+        consolePtr->readThread = NULL;
     }
     consolePtr->validMask &= ~TCL_READABLE;
 
@@ -530,37 +508,36 @@ ConsoleCloseProc(
      */
 
     if (consolePtr->writeThread) {
-	if (consolePtr->toWrite) {
-	    /*
+        if (consolePtr->toWrite) {
+            /*
 	     * We only need to wait if there is something to write.
 	     * This may prevent infinite wait on exit. [python bug 216289]
 	     */
-	    WaitForSingleObject(consolePtr->writable, INFINITE);
-	}
+            WaitForSingleObject(consolePtr->writable, INFINITE);
+        }
 
-	/*
+        /*
 	 * The thread may already have closed on it's own.  Check it's
 	 * exit code.
 	 */
 
-	GetExitCodeThread(consolePtr->writeThread, &exitCode);
+        GetExitCodeThread(consolePtr->writeThread, &exitCode);
 
-	if (exitCode == STILL_ACTIVE) {
-	    /*
+        if (exitCode == STILL_ACTIVE) {
+            /*
 	     * Set the stop event so that if the reader thread is blocked
 	     * in ConsoleWriterThread on WaitForMultipleEvents, it will
 	     * exit cleanly.
 	     */
 
-	    SetEvent(consolePtr->stopWriter);
+            SetEvent(consolePtr->stopWriter);
 
-	    /*
+            /*
 	     * Wait at most 20 milliseconds for the writer thread to close.
 	     */
 
-	    if (WaitForSingleObject(consolePtr->writeThread, 20)
-		    == WAIT_TIMEOUT) {
-		/*
+            if (WaitForSingleObject(consolePtr->writeThread, 20) == WAIT_TIMEOUT) {
+                /*
 		 * Forcibly terminate the background thread as a last
 		 * resort.  Note that we need to guard against
 		 * terminating the thread while it is in the middle of
@@ -568,22 +545,21 @@ ConsoleCloseProc(
 		 * the notifier lock.
 		 */
 
-		Tcl_MutexLock(&consoleMutex);
+                Tcl_MutexLock(&consoleMutex);
 
-		/* BUG: this leaks memory. */
-		TerminateThread(consolePtr->writeThread, 0);
-		Tcl_MutexUnlock(&consoleMutex);
-	    }
-	}
+                /* BUG: this leaks memory. */
+                TerminateThread(consolePtr->writeThread, 0);
+                Tcl_MutexUnlock(&consoleMutex);
+            }
+        }
 
-	CloseHandle(consolePtr->writeThread);
-	CloseHandle(consolePtr->writable);
-	CloseHandle(consolePtr->startWriter);
-	CloseHandle(consolePtr->stopWriter);
-	consolePtr->writeThread = NULL;
+        CloseHandle(consolePtr->writeThread);
+        CloseHandle(consolePtr->writable);
+        CloseHandle(consolePtr->startWriter);
+        CloseHandle(consolePtr->stopWriter);
+        consolePtr->writeThread = NULL;
     }
     consolePtr->validMask &= ~TCL_WRITABLE;
-
 
     /*
      * Don't close the Win32 handle if the handle is a standard channel
@@ -591,14 +567,13 @@ ConsoleCloseProc(
      * the stdio of another.
      */
 
-    if (!TclInThreadExit()
-	    || ((GetStdHandle(STD_INPUT_HANDLE) != consolePtr->handle)
-		&& (GetStdHandle(STD_OUTPUT_HANDLE) != consolePtr->handle)
-		&& (GetStdHandle(STD_ERROR_HANDLE) != consolePtr->handle))) {
-	if (CloseHandle(consolePtr->handle) == FALSE) {
-	    TclWinConvertError(GetLastError());
-	    errorCode = errno;
-	}
+    if (!TclInThreadExit() || ((GetStdHandle(STD_INPUT_HANDLE) != consolePtr->handle) &&
+                               (GetStdHandle(STD_OUTPUT_HANDLE) != consolePtr->handle) &&
+                               (GetStdHandle(STD_ERROR_HANDLE) != consolePtr->handle))) {
+        if (CloseHandle(consolePtr->handle) == FALSE) {
+            TclWinConvertError(GetLastError());
+            errorCode = errno;
+        }
     }
 
     consolePtr->watchMask &= consolePtr->validMask;
@@ -607,19 +582,18 @@ ConsoleCloseProc(
      * Remove the file from the list of watched files.
      */
 
-    for (nextPtrPtr = &(tsdPtr->firstConsolePtr), infoPtr = *nextPtrPtr;
-	    infoPtr != NULL;
-	    nextPtrPtr = &infoPtr->nextPtr, infoPtr = *nextPtrPtr) {
-	if (infoPtr == (ConsoleInfo *)consolePtr) {
-	    *nextPtrPtr = infoPtr->nextPtr;
-	    break;
-	}
+    for (nextPtrPtr = &(tsdPtr->firstConsolePtr), infoPtr = *nextPtrPtr; infoPtr != NULL;
+         nextPtrPtr = &infoPtr->nextPtr, infoPtr = *nextPtrPtr) {
+        if (infoPtr == (ConsoleInfo *)consolePtr) {
+            *nextPtrPtr = infoPtr->nextPtr;
+            break;
+        }
     }
     if (consolePtr->writeBuf != NULL) {
-	ckfree(consolePtr->writeBuf);
-	consolePtr->writeBuf = 0;
+        ckfree(consolePtr->writeBuf);
+        consolePtr->writeBuf = 0;
     }
-    ckfree((char*) consolePtr);
+    ckfree((char *)consolePtr);
 
     return errorCode;
 }
@@ -642,15 +616,13 @@ ConsoleCloseProc(
  *----------------------------------------------------------------------
  */
 
-static int
-ConsoleInputProc(
-    ClientData instanceData,		/* Console state. */
-    char *buf,				/* Where to store data read. */
-    int bufSize,			/* How much space is available
+static int ConsoleInputProc(ClientData instanceData, /* Console state. */
+                            char *buf,               /* Where to store data read. */
+                            int bufSize,             /* How much space is available
                                          * in the buffer? */
-    int *errorCode)			/* Where to store error code. */
+                            int *errorCode)          /* Where to store error code. */
 {
-    ConsoleInfo *infoPtr = (ConsoleInfo *) instanceData;
+    ConsoleInfo *infoPtr = (ConsoleInfo *)instanceData;
     DWORD count, bytesRead = 0;
     int result;
 
@@ -667,32 +639,32 @@ ConsoleInputProc(
      */
 
     if (result == -1) {
-	*errorCode = errno;
-	return -1;
+        *errorCode = errno;
+        return -1;
     }
 
     if (infoPtr->readFlags & CONSOLE_BUFFERED) {
-	/*
+        /*
 	 * Data is stored in the buffer.
 	 */
 
-	if (bufSize < (infoPtr->bytesRead - infoPtr->offset)) {
-	    memcpy(buf, &infoPtr->buffer[infoPtr->offset], (size_t) bufSize);
-	    bytesRead = bufSize;
-	    infoPtr->offset += bufSize;
-	} else {
-	    memcpy(buf, &infoPtr->buffer[infoPtr->offset], (size_t) bufSize);
-	    bytesRead = infoPtr->bytesRead - infoPtr->offset;
+        if (bufSize < (infoPtr->bytesRead - infoPtr->offset)) {
+            memcpy(buf, &infoPtr->buffer[infoPtr->offset], (size_t)bufSize);
+            bytesRead = bufSize;
+            infoPtr->offset += bufSize;
+        } else {
+            memcpy(buf, &infoPtr->buffer[infoPtr->offset], (size_t)bufSize);
+            bytesRead = infoPtr->bytesRead - infoPtr->offset;
 
-	    /*
+            /*
 	     * Reset the buffer
 	     */
 
-	    infoPtr->readFlags &= ~CONSOLE_BUFFERED;
-	    infoPtr->offset = 0;
-	}
+            infoPtr->readFlags &= ~CONSOLE_BUFFERED;
+            infoPtr->offset = 0;
+        }
 
-	return bytesRead;
+        return bytesRead;
     }
 
     /*
@@ -701,10 +673,10 @@ ConsoleInputProc(
      * at least one byte is available or an EOF occurs.
      */
 
-    if (ReadConsole(infoPtr->handle, (LPVOID) buf, (DWORD) bufSize, &count,
-		    (LPOVERLAPPED) NULL) == TRUE) {
-	buf[count] = '\0';
-	return count;
+    if (ReadConsole(infoPtr->handle, (LPVOID)buf, (DWORD)bufSize, &count, (LPOVERLAPPED)NULL) ==
+        TRUE) {
+        buf[count] = '\0';
+        return count;
     }
 
     return -1;
@@ -728,26 +700,24 @@ ConsoleInputProc(
  *----------------------------------------------------------------------
  */
 
-static int
-ConsoleOutputProc(
-    ClientData instanceData,		/* Console state. */
-    CONST char *buf,			/* The data buffer. */
-    int toWrite,			/* How many bytes to write? */
-    int *errorCode)			/* Where to store error code. */
+static int ConsoleOutputProc(ClientData instanceData, /* Console state. */
+                             CONST char *buf,         /* The data buffer. */
+                             int toWrite,             /* How many bytes to write? */
+                             int *errorCode)          /* Where to store error code. */
 {
-    ConsoleInfo *infoPtr = (ConsoleInfo *) instanceData;
+    ConsoleInfo *infoPtr = (ConsoleInfo *)instanceData;
     DWORD bytesWritten, timeout;
 
     *errorCode = 0;
     timeout = (infoPtr->flags & CONSOLE_ASYNC) ? 0 : INFINITE;
     if (WaitForSingleObject(infoPtr->writable, timeout) == WAIT_TIMEOUT) {
-	/*
+        /*
 	 * The writer thread is blocked waiting for a write to complete
 	 * and the channel is in non-blocking mode.
 	 */
 
-	errno = EAGAIN;
-	goto error;
+        errno = EAGAIN;
+        goto error;
     }
 
     /*
@@ -755,51 +725,50 @@ ConsoleOutputProc(
      */
 
     if (infoPtr->writeError) {
-	TclWinConvertError(infoPtr->writeError);
-	infoPtr->writeError = 0;
-	goto error;
+        TclWinConvertError(infoPtr->writeError);
+        infoPtr->writeError = 0;
+        goto error;
     }
 
     if (infoPtr->flags & CONSOLE_ASYNC) {
-	/*
+        /*
 	 * The console is non-blocking, so copy the data into the output
 	 * buffer and restart the writer thread.
 	 */
 
-	if (toWrite > infoPtr->writeBufLen) {
-	    /*
+        if (toWrite > infoPtr->writeBufLen) {
+            /*
 	     * Reallocate the buffer to be large enough to hold the data.
 	     */
 
-	    if (infoPtr->writeBuf) {
-		ckfree(infoPtr->writeBuf);
-	    }
-	    infoPtr->writeBufLen = toWrite;
-	    infoPtr->writeBuf = ckalloc((unsigned int) toWrite);
-	}
-	memcpy(infoPtr->writeBuf, buf, (size_t) toWrite);
-	infoPtr->toWrite = toWrite;
-	ResetEvent(infoPtr->writable);
-	SetEvent(infoPtr->startWriter);
-	bytesWritten = toWrite;
+            if (infoPtr->writeBuf) {
+                ckfree(infoPtr->writeBuf);
+            }
+            infoPtr->writeBufLen = toWrite;
+            infoPtr->writeBuf = ckalloc((unsigned int)toWrite);
+        }
+        memcpy(infoPtr->writeBuf, buf, (size_t)toWrite);
+        infoPtr->toWrite = toWrite;
+        ResetEvent(infoPtr->writable);
+        SetEvent(infoPtr->startWriter);
+        bytesWritten = toWrite;
     } else {
-	/*
+        /*
 	 * In the blocking case, just try to write the buffer directly.
 	 * This avoids an unnecessary copy.
 	 */
 
-	if (WriteFile(infoPtr->handle, (LPVOID) buf, (DWORD) toWrite,
-		&bytesWritten, (LPOVERLAPPED) NULL) == FALSE) {
-	    TclWinConvertError(GetLastError());
-	    goto error;
-	}
+        if (WriteFile(infoPtr->handle, (LPVOID)buf, (DWORD)toWrite, &bytesWritten,
+                      (LPOVERLAPPED)NULL) == FALSE) {
+            TclWinConvertError(GetLastError());
+            goto error;
+        }
     }
     return bytesWritten;
 
-    error:
+error:
     *errorCode = errno;
     return -1;
-
 }
 
 /*
@@ -823,10 +792,8 @@ ConsoleOutputProc(
  *----------------------------------------------------------------------
  */
 
-static int
-ConsoleEventProc(
-    Tcl_Event *evPtr,		/* Event to service. */
-    int flags)			/* Flags that indicate what events to
+static int ConsoleEventProc(Tcl_Event *evPtr, /* Event to service. */
+                            int flags)        /* Flags that indicate what events to
 				 * handle, such as TCL_FILE_EVENTS. */
 {
     ConsoleEvent *consoleEvPtr = (ConsoleEvent *)evPtr;
@@ -835,7 +802,7 @@ ConsoleEventProc(
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
 
     if (!(flags & TCL_FILE_EVENTS)) {
-	return 0;
+        return 0;
     }
 
     /*
@@ -845,12 +812,11 @@ ConsoleEventProc(
      * event is in the queue.
      */
 
-    for (infoPtr = tsdPtr->firstConsolePtr; infoPtr != NULL;
-	    infoPtr = infoPtr->nextPtr) {
-	if (consoleEvPtr->infoPtr == infoPtr) {
-	    infoPtr->flags &= ~(CONSOLE_PENDING);
-	    break;
-	}
+    for (infoPtr = tsdPtr->firstConsolePtr; infoPtr != NULL; infoPtr = infoPtr->nextPtr) {
+        if (consoleEvPtr->infoPtr == infoPtr) {
+            infoPtr->flags &= ~(CONSOLE_PENDING);
+            break;
+        }
     }
 
     /*
@@ -858,7 +824,7 @@ ConsoleEventProc(
      */
 
     if (!infoPtr) {
-	return 1;
+        return 1;
     }
 
     /*
@@ -869,19 +835,19 @@ ConsoleEventProc(
 
     mask = 0;
     if (infoPtr->watchMask & TCL_WRITABLE) {
-	if (WaitForSingleObject(infoPtr->writable, 0) != WAIT_TIMEOUT) {
-	    mask = TCL_WRITABLE;
-	}
+        if (WaitForSingleObject(infoPtr->writable, 0) != WAIT_TIMEOUT) {
+            mask = TCL_WRITABLE;
+        }
     }
 
     if (infoPtr->watchMask & TCL_READABLE) {
-	if (WaitForRead(infoPtr, 0) >= 0) {
-	    if (infoPtr->readFlags & CONSOLE_EOF) {
-		mask = TCL_READABLE;
-	    } else {
-		mask |= TCL_READABLE;
-	    }
-	}
+        if (WaitForRead(infoPtr, 0) >= 0) {
+            if (infoPtr->readFlags & CONSOLE_EOF) {
+                mask = TCL_READABLE;
+            } else {
+                mask |= TCL_READABLE;
+            }
+        }
     }
 
     /*
@@ -909,15 +875,13 @@ ConsoleEventProc(
  *----------------------------------------------------------------------
  */
 
-static void
-ConsoleWatchProc(
-    ClientData instanceData,		/* Console state. */
-    int mask)				/* What events to watch for, OR-ed
+static void ConsoleWatchProc(ClientData instanceData, /* Console state. */
+                             int mask)                /* What events to watch for, OR-ed
                                          * combination of TCL_READABLE,
                                          * TCL_WRITABLE and TCL_EXCEPTION. */
 {
     ConsoleInfo **nextPtrPtr, *ptr;
-    ConsoleInfo *infoPtr = (ConsoleInfo *) instanceData;
+    ConsoleInfo *infoPtr = (ConsoleInfo *)instanceData;
     int oldMask = infoPtr->watchMask;
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
 
@@ -929,27 +893,26 @@ ConsoleWatchProc(
 
     infoPtr->watchMask = mask & infoPtr->validMask;
     if (infoPtr->watchMask) {
-	Tcl_Time blockTime = { 0, 0 };
-	if (!oldMask) {
-	    infoPtr->nextPtr = tsdPtr->firstConsolePtr;
-	    tsdPtr->firstConsolePtr = infoPtr;
-	}
-	Tcl_SetMaxBlockTime(&blockTime);
+        Tcl_Time blockTime = { 0, 0 };
+        if (!oldMask) {
+            infoPtr->nextPtr = tsdPtr->firstConsolePtr;
+            tsdPtr->firstConsolePtr = infoPtr;
+        }
+        Tcl_SetMaxBlockTime(&blockTime);
     } else {
-	if (oldMask) {
-	    /*
+        if (oldMask) {
+            /*
 	     * Remove the console from the list of watched consoles.
 	     */
 
-	    for (nextPtrPtr = &(tsdPtr->firstConsolePtr), ptr = *nextPtrPtr;
-		 ptr != NULL;
-		 nextPtrPtr = &ptr->nextPtr, ptr = *nextPtrPtr) {
-		if (infoPtr == ptr) {
-		    *nextPtrPtr = ptr->nextPtr;
-		    break;
-		}
-	    }
-	}
+            for (nextPtrPtr = &(tsdPtr->firstConsolePtr), ptr = *nextPtrPtr; ptr != NULL;
+                 nextPtrPtr = &ptr->nextPtr, ptr = *nextPtrPtr) {
+                if (infoPtr == ptr) {
+                    *nextPtrPtr = ptr->nextPtr;
+                    break;
+                }
+            }
+        }
     }
 }
 
@@ -971,15 +934,13 @@ ConsoleWatchProc(
  *----------------------------------------------------------------------
  */
 
-static int
-ConsoleGetHandleProc(
-    ClientData instanceData,	/* The console state. */
-    int direction,		/* TCL_READABLE or TCL_WRITABLE */
-    ClientData *handlePtr)	/* Where to store the handle.  */
+static int ConsoleGetHandleProc(ClientData instanceData, /* The console state. */
+                                int direction,           /* TCL_READABLE or TCL_WRITABLE */
+                                ClientData *handlePtr)   /* Where to store the handle.  */
 {
-    ConsoleInfo *infoPtr = (ConsoleInfo *) instanceData;
+    ConsoleInfo *infoPtr = (ConsoleInfo *)instanceData;
 
-    *handlePtr = (ClientData) infoPtr->handle;
+    *handlePtr = (ClientData)infoPtr->handle;
     return TCL_OK;
 }
 
@@ -1006,10 +967,8 @@ ConsoleGetHandleProc(
  *----------------------------------------------------------------------
  */
 
-static int
-WaitForRead(
-    ConsoleInfo *infoPtr,		/* Console state. */
-    int blocking)		/* Indicates whether call should be
+static int WaitForRead(ConsoleInfo *infoPtr, /* Console state. */
+                       int blocking)         /* Indicates whether call should be
 				 * blocking or not. */
 {
     DWORD timeout, count;
@@ -1017,73 +976,72 @@ WaitForRead(
     INPUT_RECORD input;
 
     while (1) {
-	/*
+        /*
 	 * Synchronize with the reader thread.
 	 */
 
-	timeout = blocking ? INFINITE : 0;
-	if (WaitForSingleObject(infoPtr->readable, timeout) == WAIT_TIMEOUT) {
-	    /*
+        timeout = blocking ? INFINITE : 0;
+        if (WaitForSingleObject(infoPtr->readable, timeout) == WAIT_TIMEOUT) {
+            /*
 	     * The reader thread is blocked waiting for data and the channel
 	     * is in non-blocking mode.
 	     */
-	    errno = EAGAIN;
-	    return -1;
-	}
+            errno = EAGAIN;
+            return -1;
+        }
 
-	/*
+        /*
 	 * At this point, the two threads are synchronized, so it is safe
 	 * to access shared state.
 	 */
 
-	/*
+        /*
 	 * If the console has hit EOF, it is always readable.
 	 */
 
-	if (infoPtr->readFlags & CONSOLE_EOF) {
-	    return 1;
-	}
+        if (infoPtr->readFlags & CONSOLE_EOF) {
+            return 1;
+        }
 
-	if (PeekConsoleInput(handle, &input, 1, &count) == FALSE) {
+        if (PeekConsoleInput(handle, &input, 1, &count) == FALSE) {
             /*
 	     * Check to see if the peek failed because of EOF.
 	     */
 
-	    TclWinConvertError(GetLastError());
+            TclWinConvertError(GetLastError());
 
-	    if (errno == EOF) {
-		infoPtr->readFlags |= CONSOLE_EOF;
-		return 1;
-	    }
+            if (errno == EOF) {
+                infoPtr->readFlags |= CONSOLE_EOF;
+                return 1;
+            }
 
-	    /*
+            /*
 	     * Ignore errors if there is data in the buffer.
 	     */
 
-	    if (infoPtr->readFlags & CONSOLE_BUFFERED) {
-		return 0;
-	    } else {
-		return -1;
-	    }
-	}
+            if (infoPtr->readFlags & CONSOLE_BUFFERED) {
+                return 0;
+            } else {
+                return -1;
+            }
+        }
 
-	/*
+        /*
 	 * If there is data in the buffer, the console must be
 	 * readable (since it is a line-oriented device).
 	 */
 
-	if (infoPtr->readFlags & CONSOLE_BUFFERED) {
-	    return 1;
-	}
+        if (infoPtr->readFlags & CONSOLE_BUFFERED) {
+            return 1;
+        }
 
-
-	/*
+        /*
 	 * There wasn't any data available, so reset the thread and
 	 * try again.
 	 */
 
-	ResetEvent(infoPtr->readable);
-	SetEvent(infoPtr->startReader);
+        ResetEvent(infoPtr->readable);
+        SetEvent(infoPtr->startReader);
     }
 }
 
@@ -1106,8 +1064,7 @@ WaitForRead(
  *----------------------------------------------------------------------
  */
 
-static DWORD WINAPI
-ConsoleReaderThread(LPVOID arg)
+static DWORD WINAPI ConsoleReaderThread(LPVOID arg)
 {
     ConsoleInfo *infoPtr = (ConsoleInfo *)arg;
     HANDLE *handle = infoPtr->handle;
@@ -1119,59 +1076,59 @@ ConsoleReaderThread(LPVOID arg)
     wEvents[1] = infoPtr->startReader;
 
     for (;;) {
-	/*
+        /*
 	 * Wait for the main thread to signal before attempting to wait.
 	 */
 
-	waitResult = WaitForMultipleObjects(2, wEvents, FALSE, INFINITE);
+        waitResult = WaitForMultipleObjects(2, wEvents, FALSE, INFINITE);
 
-	if (waitResult != (WAIT_OBJECT_0 + 1)) {
-	    /*
+        if (waitResult != (WAIT_OBJECT_0 + 1)) {
+            /*
 	     * The start event was not signaled.  It must be the stop event
 	     * or an error, so exit this thread.
 	     */
 
-	    break;
-	}
+            break;
+        }
 
-	count = 0;
+        count = 0;
 
-	/*
+        /*
 	 * Look for data on the console, but first ignore any events
 	 * that are not KEY_EVENTs
 	 */
-	if (ReadConsoleA(handle, infoPtr->buffer, CONSOLE_BUFFER_SIZE,
-		(LPDWORD) &infoPtr->bytesRead, NULL) != FALSE) {
-	    /*
+        if (ReadConsoleA(handle, infoPtr->buffer, CONSOLE_BUFFER_SIZE, (LPDWORD)&infoPtr->bytesRead,
+                         NULL) != FALSE) {
+            /*
 	     * Data was stored in the buffer.
 	     */
 
-	    infoPtr->readFlags |= CONSOLE_BUFFERED;
-	} else {
-	    DWORD err;
-	    err = GetLastError();
+            infoPtr->readFlags |= CONSOLE_BUFFERED;
+        } else {
+            DWORD err;
+            err = GetLastError();
 
-	    if (err == EOF) {
-		infoPtr->readFlags = CONSOLE_EOF;
-	    }
-	}
+            if (err == EOF) {
+                infoPtr->readFlags = CONSOLE_EOF;
+            }
+        }
 
-	/*
+        /*
 	 * Signal the main thread by signalling the readable event and
 	 * then waking up the notifier thread.
 	 */
 
-	SetEvent(infoPtr->readable);
+        SetEvent(infoPtr->readable);
 
-	/*
+        /*
 	 * Alert the foreground thread.  Note that we need to treat this like
 	 * a critical section so the foreground thread does not terminate
 	 * this thread while we are holding a mutex in the notifier code.
 	 */
 
-	Tcl_MutexLock(&consoleMutex);
-	Tcl_ThreadAlert(infoPtr->threadId);
-	Tcl_MutexUnlock(&consoleMutex);
+        Tcl_MutexLock(&consoleMutex);
+        Tcl_ThreadAlert(infoPtr->threadId);
+        Tcl_MutexUnlock(&consoleMutex);
     }
 
     return 0;
@@ -1195,10 +1152,8 @@ ConsoleReaderThread(LPVOID arg)
  *----------------------------------------------------------------------
  */
 
-static DWORD WINAPI
-ConsoleWriterThread(LPVOID arg)
+static DWORD WINAPI ConsoleWriterThread(LPVOID arg)
 {
-
     ConsoleInfo *infoPtr = (ConsoleInfo *)arg;
     HANDLE *handle = infoPtr->handle;
     DWORD count, toWrite, waitResult;
@@ -1210,60 +1165,58 @@ ConsoleWriterThread(LPVOID arg)
     wEvents[1] = infoPtr->startWriter;
 
     for (;;) {
-	/*
+        /*
 	 * Wait for the main thread to signal before attempting to write.
 	 */
 
-	waitResult = WaitForMultipleObjects(2, wEvents, FALSE, INFINITE);
+        waitResult = WaitForMultipleObjects(2, wEvents, FALSE, INFINITE);
 
-	if (waitResult != (WAIT_OBJECT_0 + 1)) {
-	    /*
+        if (waitResult != (WAIT_OBJECT_0 + 1)) {
+            /*
 	     * The start event was not signaled.  It must be the stop event
 	     * or an error, so exit this thread.
 	     */
 
-	    break;
-	}
+            break;
+        }
 
-	buf = infoPtr->writeBuf;
-	toWrite = infoPtr->toWrite;
+        buf = infoPtr->writeBuf;
+        toWrite = infoPtr->toWrite;
 
-	/*
+        /*
 	 * Loop until all of the bytes are written or an error occurs.
 	 */
 
-	while (toWrite > 0) {
-	    if (WriteConsoleA(handle, buf, toWrite, &count, NULL) == FALSE) {
-		infoPtr->writeError = GetLastError();
-		break;
-	    } else {
-		toWrite -= count;
-		buf += count;
-	    }
-	}
+        while (toWrite > 0) {
+            if (WriteConsoleA(handle, buf, toWrite, &count, NULL) == FALSE) {
+                infoPtr->writeError = GetLastError();
+                break;
+            } else {
+                toWrite -= count;
+                buf += count;
+            }
+        }
 
-	/*
+        /*
 	 * Signal the main thread by signalling the writable event and
 	 * then waking up the notifier thread.
 	 */
 
-	SetEvent(infoPtr->writable);
+        SetEvent(infoPtr->writable);
 
-	/*
+        /*
 	 * Alert the foreground thread.  Note that we need to treat this like
 	 * a critical section so the foreground thread does not terminate
 	 * this thread while we are holding a mutex in the notifier code.
 	 */
 
-	Tcl_MutexLock(&consoleMutex);
-	Tcl_ThreadAlert(infoPtr->threadId);
-	Tcl_MutexUnlock(&consoleMutex);
+        Tcl_MutexLock(&consoleMutex);
+        Tcl_ThreadAlert(infoPtr->threadId);
+        Tcl_MutexUnlock(&consoleMutex);
     }
 
     return 0;
 }
-
-
 
 /*
  *----------------------------------------------------------------------
@@ -1283,8 +1236,7 @@ ConsoleWriterThread(LPVOID arg)
  *----------------------------------------------------------------------
  */
 
-Tcl_Channel
-TclWinOpenConsoleChannel(HANDLE handle, char * channelName, int permissions)
+Tcl_Channel TclWinOpenConsoleChannel(HANDLE handle, char *channelName, int permissions)
 {
     char encoding[4 + TCL_INTEGER_SPACE];
     ConsoleInfo *infoPtr;
@@ -1297,7 +1249,7 @@ TclWinOpenConsoleChannel(HANDLE handle, char * channelName, int permissions)
      * See if a channel with this handle already exists.
      */
 
-    infoPtr = (ConsoleInfo *) ckalloc((unsigned) sizeof(ConsoleInfo));
+    infoPtr = (ConsoleInfo *)ckalloc((unsigned)sizeof(ConsoleInfo));
     memset(infoPtr, 0, sizeof(ConsoleInfo));
 
     infoPtr->validMask = permissions;
@@ -1311,40 +1263,38 @@ TclWinOpenConsoleChannel(HANDLE handle, char * channelName, int permissions)
      * handles (stdin/stdout/stderr for instance).
      */
 
-    wsprintfA(channelName, "file%lx", (int) infoPtr);
+    wsprintfA(channelName, "file%lx", (int)infoPtr);
 
-    infoPtr->channel = Tcl_CreateChannel(&consoleChannelType, channelName,
-            (ClientData) infoPtr, permissions);
+    infoPtr->channel =
+        Tcl_CreateChannel(&consoleChannelType, channelName, (ClientData)infoPtr, permissions);
 
     infoPtr->threadId = Tcl_GetCurrentThread();
 
     if (permissions & TCL_READABLE) {
-	/*
+        /*
 	 * Make sure the console input buffer is ready for only character
 	 * input notifications and the buffer is set for line buffering.
 	 * IOW, we only want to catch when complete lines are ready for
 	 * reading.
 	 */
-	GetConsoleMode(infoPtr->handle, &modes);
-	modes &= ~(ENABLE_WINDOW_INPUT | ENABLE_MOUSE_INPUT);
-	modes |= ENABLE_LINE_INPUT;
-	SetConsoleMode(infoPtr->handle, modes);
+        GetConsoleMode(infoPtr->handle, &modes);
+        modes &= ~(ENABLE_WINDOW_INPUT | ENABLE_MOUSE_INPUT);
+        modes |= ENABLE_LINE_INPUT;
+        SetConsoleMode(infoPtr->handle, modes);
 
-	infoPtr->readable = CreateEvent(NULL, TRUE, TRUE, NULL);
-	infoPtr->startReader = CreateEvent(NULL, FALSE, FALSE, NULL);
-	infoPtr->stopReader = CreateEvent(NULL, FALSE, FALSE, NULL);
-	infoPtr->readThread = CreateThread(NULL, 256, ConsoleReaderThread,
-	        infoPtr, 0, &id);
-	SetThreadPriority(infoPtr->readThread, THREAD_PRIORITY_HIGHEST);
+        infoPtr->readable = CreateEvent(NULL, TRUE, TRUE, NULL);
+        infoPtr->startReader = CreateEvent(NULL, FALSE, FALSE, NULL);
+        infoPtr->stopReader = CreateEvent(NULL, FALSE, FALSE, NULL);
+        infoPtr->readThread = CreateThread(NULL, 256, ConsoleReaderThread, infoPtr, 0, &id);
+        SetThreadPriority(infoPtr->readThread, THREAD_PRIORITY_HIGHEST);
     }
 
     if (permissions & TCL_WRITABLE) {
-	infoPtr->writable = CreateEvent(NULL, TRUE, TRUE, NULL);
-	infoPtr->startWriter = CreateEvent(NULL, FALSE, FALSE, NULL);
-	infoPtr->stopWriter = CreateEvent(NULL, FALSE, FALSE, NULL);
-	infoPtr->writeThread = CreateThread(NULL, 256, ConsoleWriterThread,
-	        infoPtr, 0, &id);
-	SetThreadPriority(infoPtr->writeThread, THREAD_PRIORITY_HIGHEST);
+        infoPtr->writable = CreateEvent(NULL, TRUE, TRUE, NULL);
+        infoPtr->startWriter = CreateEvent(NULL, FALSE, FALSE, NULL);
+        infoPtr->stopWriter = CreateEvent(NULL, FALSE, FALSE, NULL);
+        infoPtr->writeThread = CreateThread(NULL, 256, ConsoleWriterThread, infoPtr, 0, &id);
+        SetThreadPriority(infoPtr->writeThread, THREAD_PRIORITY_HIGHEST);
     }
 
     /*

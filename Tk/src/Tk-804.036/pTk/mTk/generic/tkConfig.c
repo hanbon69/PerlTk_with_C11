@@ -56,22 +56,22 @@
  */
 
 typedef struct TkOption {
-    CONST Tk_OptionSpec *specPtr;	/* The original spec from the template
+    CONST Tk_OptionSpec *specPtr; /* The original spec from the template
 					 * passed to Tk_CreateOptionTable.*/
-    Tk_Uid dbNameUID;		 	/* The Uid form of the option database
+    Tk_Uid dbNameUID;             /* The Uid form of the option database
 					 * name. */
-    Tk_Uid dbClassUID;			/* The Uid form of the option database
+    Tk_Uid dbClassUID;            /* The Uid form of the option database
 					 * class name. */
-    Tcl_Obj *defaultPtr;		/* Default value for this option. */
+    Tcl_Obj *defaultPtr;          /* Default value for this option. */
     union {
-	Tcl_Obj *monoColorPtr;		/* For color and border options, this
+        Tcl_Obj *monoColorPtr;             /* For color and border options, this
 					 * is an alternate default value to
 					 * use on monochrome displays. */
-	struct TkOption *synonymPtr;	/* For synonym options, this points to
+        struct TkOption *synonymPtr;       /* For synonym options, this points to
 					 * the master entry. */
-	struct Tk_ObjCustomOption *custom;  /* For TK_OPTION_CUSTOM. */
+        struct Tk_ObjCustomOption *custom; /* For TK_OPTION_CUSTOM. */
     } extra;
-    int flags;				/* Miscellaneous flag values; see
+    int flags; /* Miscellaneous flag values; see
 					 * below for definitions. */
 } Option;
 
@@ -83,7 +83,7 @@ typedef struct TkOption {
  *				the option when it is no longer needed.
  */
 
-#define OPTION_NEEDS_FREEING		1
+#define OPTION_NEEDS_FREEING 1
 
 /*
  * One of the following exists for each Tk_OptionSpec array that has
@@ -91,22 +91,22 @@ typedef struct TkOption {
  */
 
 typedef struct OptionTable {
-    int refCount;			/* Counts the number of uses of this
+    int refCount;                /* Counts the number of uses of this
 					 * table (the number of times
 					 * Tk_CreateOptionTable has returned
 					 * it).  This can be greater than 1 if
 					 * it is shared along several option
 					 * table  chains, or if the same table
 					 * is used for multiple purposes. */
-    Tcl_HashEntry *hashEntryPtr;	/* Hash table entry that refers to this
+    Tcl_HashEntry *hashEntryPtr; /* Hash table entry that refers to this
 					 * table; used to delete the entry. */
-    struct OptionTable *nextPtr;	/* If templatePtr was part of a chain
+    struct OptionTable *nextPtr; /* If templatePtr was part of a chain
 					 * of templates, this points to the
 					 * table corresponding to the next
 					 * template in the chain. */
-    int numOptions;			/* The number of items in the options
+    int numOptions;              /* The number of items in the options
 					 * array below. */
-    Option options[1];			/* Information about the individual
+    Option options[1];           /* Information about the individual
 					 * options in the table.  This must be
 					 * the last field in the structure:
 					 * the actual size of the array will
@@ -117,26 +117,20 @@ typedef struct OptionTable {
  * Forward declarations for procedures defined later in this file:
  */
 
-static int		DoObjConfig _ANSI_ARGS_((Tcl_Interp *interp,
-			    char *recordPtr, Option *optionPtr,
-			    Tcl_Obj *valuePtr, Tk_Window tkwin,
-			    Tk_SavedOption *savePtr));
-static void		DestroyOptionHashTable _ANSI_ARGS_((
-			    ClientData clientData, Tcl_Interp *interp));
-static void		FreeResources _ANSI_ARGS_((Option *optionPtr,
-			    Tcl_Obj *objPtr, char *internalPtr,
-			    Tk_Window tkwin));
-static Tcl_Obj *	GetConfigList _ANSI_ARGS_((Tcl_Interp *interp, char *recordPtr,
-			    Option *optionPtr, Tk_Window tkwin));
-static Tcl_Obj *	GetObjectForOption _ANSI_ARGS_((Tcl_Interp *interp, char *recordPtr,
-			    Option *optionPtr, Tk_Window tkwin));
-static Option *		GetOption _ANSI_ARGS_((CONST char *name,
-			    OptionTable *tablePtr));
-static Option *		GetOptionFromObj _ANSI_ARGS_((Tcl_Interp *interp,
-			    Tcl_Obj *objPtr, OptionTable *tablePtr));
-static int		ObjectIsEmpty _ANSI_ARGS_((Tcl_Obj *objPtr));
-static int		SetOptionFromAny _ANSI_ARGS_((Tcl_Interp *interp,
-			    Tcl_Obj *objPtr));
+static int DoObjConfig _ANSI_ARGS_((Tcl_Interp * interp, char *recordPtr, Option *optionPtr,
+                                    Tcl_Obj *valuePtr, Tk_Window tkwin, Tk_SavedOption *savePtr));
+static void DestroyOptionHashTable _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp));
+static void FreeResources _ANSI_ARGS_((Option * optionPtr, Tcl_Obj *objPtr, char *internalPtr,
+                                       Tk_Window tkwin));
+static Tcl_Obj *GetConfigList _ANSI_ARGS_((Tcl_Interp * interp, char *recordPtr, Option *optionPtr,
+                                           Tk_Window tkwin));
+static Tcl_Obj *GetObjectForOption _ANSI_ARGS_((Tcl_Interp * interp, char *recordPtr,
+                                                Option *optionPtr, Tk_Window tkwin));
+static Option *GetOption _ANSI_ARGS_((CONST char *name, OptionTable *tablePtr));
+static Option *GetOptionFromObj _ANSI_ARGS_((Tcl_Interp * interp, Tcl_Obj *objPtr,
+                                             OptionTable *tablePtr));
+static int ObjectIsEmpty _ANSI_ARGS_((Tcl_Obj * objPtr));
+static int SetOptionFromAny _ANSI_ARGS_((Tcl_Interp * interp, Tcl_Obj *objPtr));
 
 /*
  * The structure below defines an object type that is used to cache the
@@ -146,11 +140,11 @@ static int		SetOptionFromAny _ANSI_ARGS_((Tcl_Interp *interp,
  */
 
 Tcl_ObjType tkOptionObjType = {
-    "option",				/* name */
-    (Tcl_FreeInternalRepProc *) NULL,	/* freeIntRepProc */
-    (Tcl_DupInternalRepProc *) NULL,	/* dupIntRepProc */
-    (Tcl_UpdateStringProc *) NULL,	/* updateStringProc */
-    SetOptionFromAny			/* setFromAnyProc */
+    "option",                        /* name */
+    (Tcl_FreeInternalRepProc *)NULL, /* freeIntRepProc */
+    (Tcl_DupInternalRepProc *)NULL,  /* dupIntRepProc */
+    (Tcl_UpdateStringProc *)NULL,    /* updateStringProc */
+    SetOptionFromAny                 /* setFromAnyProc */
 };
 
 /*
@@ -171,8 +165,7 @@ Tcl_ObjType tkOptionObjType = {
  *--------------------------------------------------------------
  */
 
-Tk_OptionTable
-Tk_CreateOptionTable(Tcl_Interp * interp, CONST Tk_OptionSpec * templatePtr)
+Tk_OptionTable Tk_CreateOptionTable(Tcl_Interp *interp, CONST Tk_OptionSpec *templatePtr)
 {
     Tcl_HashTable *hashTablePtr;
     Tcl_HashEntry *hashEntryPtr;
@@ -192,13 +185,11 @@ Tk_CreateOptionTable(Tcl_Interp * interp, CONST Tk_OptionSpec * templatePtr)
      * or creates a new one if it doesn't already exist.
      */
 
-    hashTablePtr = (Tcl_HashTable *) Tcl_GetAssocData(interp, OPTION_HASH_KEY,
-	    NULL);
+    hashTablePtr = (Tcl_HashTable *)Tcl_GetAssocData(interp, OPTION_HASH_KEY, NULL);
     if (hashTablePtr == NULL) {
-	hashTablePtr = (Tcl_HashTable *) ckalloc(sizeof(Tcl_HashTable));
-	Tcl_InitHashTable(hashTablePtr, TCL_ONE_WORD_KEYS);
-	Tcl_SetAssocData(interp, OPTION_HASH_KEY, DestroyOptionHashTable,
-		(ClientData) hashTablePtr);
+        hashTablePtr = (Tcl_HashTable *)ckalloc(sizeof(Tcl_HashTable));
+        Tcl_InitHashTable(hashTablePtr, TCL_ONE_WORD_KEYS);
+        Tcl_SetAssocData(interp, OPTION_HASH_KEY, DestroyOptionHashTable, (ClientData)hashTablePtr);
     }
 
     /*
@@ -206,12 +197,11 @@ Tk_CreateOptionTable(Tcl_Interp * interp, CONST Tk_OptionSpec * templatePtr)
      * so, just reuse the existing table.
      */
 
-    hashEntryPtr = Tcl_CreateHashEntry(hashTablePtr, (char *) templatePtr,
-	    &newEntry);
+    hashEntryPtr = Tcl_CreateHashEntry(hashTablePtr, (char *)templatePtr, &newEntry);
     if (!newEntry) {
-	tablePtr = (OptionTable *) Tcl_GetHashValue(hashEntryPtr);
-	tablePtr->refCount++;
-	return (Tk_OptionTable) tablePtr;
+        tablePtr = (OptionTable *)Tcl_GetHashValue(hashEntryPtr);
+        tablePtr->refCount++;
+        return (Tk_OptionTable)tablePtr;
     }
 
     /*
@@ -221,10 +211,9 @@ Tk_CreateOptionTable(Tcl_Interp * interp, CONST Tk_OptionSpec * templatePtr)
 
     numOptions = 0;
     for (specPtr = templatePtr; specPtr->type != TK_OPTION_END; specPtr++) {
-	numOptions++;
+        numOptions++;
     }
-    tablePtr = (OptionTable *) (ckalloc(sizeof(OptionTable)
-	    + ((numOptions - 1)  * sizeof(Option))));
+    tablePtr = (OptionTable *)(ckalloc(sizeof(OptionTable) + ((numOptions - 1) * sizeof(Option))));
     tablePtr->refCount = 1;
     tablePtr->hashEntryPtr = hashEntryPtr;
     tablePtr->nextPtr = NULL;
@@ -234,76 +223,64 @@ Tk_CreateOptionTable(Tcl_Interp * interp, CONST Tk_OptionSpec * templatePtr)
      * Initialize all of the Option structures in the table.
      */
 
-    for (specPtr = templatePtr, optionPtr = tablePtr->options;
-	    specPtr->type != TK_OPTION_END; specPtr++, optionPtr++) {
-	optionPtr->specPtr = specPtr;
-	optionPtr->dbNameUID = NULL;
-	optionPtr->dbClassUID = NULL;
-	optionPtr->defaultPtr = NULL;
-	optionPtr->extra.monoColorPtr = NULL;
-	optionPtr->flags = 0;
+    for (specPtr = templatePtr, optionPtr = tablePtr->options; specPtr->type != TK_OPTION_END;
+         specPtr++, optionPtr++) {
+        optionPtr->specPtr = specPtr;
+        optionPtr->dbNameUID = NULL;
+        optionPtr->dbClassUID = NULL;
+        optionPtr->defaultPtr = NULL;
+        optionPtr->extra.monoColorPtr = NULL;
+        optionPtr->flags = 0;
 
-	if (specPtr->type == TK_OPTION_SYNONYM) {
-	    /*
+        if (specPtr->type == TK_OPTION_SYNONYM) {
+            /*
 	     * This is a synonym option; find the master option that it
 	     * refers to and create a pointer from the synonym to the
 	     * master.
 	     */
 
-	    for (specPtr2 = templatePtr, i = 0; ; specPtr2++, i++) {
-		if (specPtr2->type == TK_OPTION_END) {
-		    panic("Tk_CreateOptionTable couldn't find synonym");
-		}
-		if (strcmp(specPtr2->optionName,
-			(char *) specPtr->clientData) == 0) {
-		    optionPtr->extra.synonymPtr = tablePtr->options + i;
-		    break;
-		}
-	    }
-	} else {
-	    if (specPtr->dbName != NULL) {
-		optionPtr->dbNameUID = Tk_GetUid(specPtr->dbName);
-	    }
-	    if (specPtr->dbClass != NULL) {
-		optionPtr->dbClassUID =
-			Tk_GetUid(specPtr->dbClass);
-	    }
-	    if (specPtr->defValue != NULL) {
-		optionPtr->defaultPtr =
-			Tcl_NewStringObj(specPtr->defValue, -1);
-		Tcl_IncrRefCount(optionPtr->defaultPtr);
-	    }
-	    if (((specPtr->type == TK_OPTION_COLOR)
-		    || (specPtr->type == TK_OPTION_BORDER))
-		    && (specPtr->clientData != NULL)) {
-		optionPtr->extra.monoColorPtr =
-			Tcl_NewStringObj((char *) specPtr->clientData, -1);
-		Tcl_IncrRefCount(optionPtr->extra.monoColorPtr);
-	    }
+            for (specPtr2 = templatePtr, i = 0;; specPtr2++, i++) {
+                if (specPtr2->type == TK_OPTION_END) {
+                    panic("Tk_CreateOptionTable couldn't find synonym");
+                }
+                if (strcmp(specPtr2->optionName, (char *)specPtr->clientData) == 0) {
+                    optionPtr->extra.synonymPtr = tablePtr->options + i;
+                    break;
+                }
+            }
+        } else {
+            if (specPtr->dbName != NULL) {
+                optionPtr->dbNameUID = Tk_GetUid(specPtr->dbName);
+            }
+            if (specPtr->dbClass != NULL) {
+                optionPtr->dbClassUID = Tk_GetUid(specPtr->dbClass);
+            }
+            if (specPtr->defValue != NULL) {
+                optionPtr->defaultPtr = Tcl_NewStringObj(specPtr->defValue, -1);
+                Tcl_IncrRefCount(optionPtr->defaultPtr);
+            }
+            if (((specPtr->type == TK_OPTION_COLOR) || (specPtr->type == TK_OPTION_BORDER)) &&
+                (specPtr->clientData != NULL)) {
+                optionPtr->extra.monoColorPtr = Tcl_NewStringObj((char *)specPtr->clientData, -1);
+                Tcl_IncrRefCount(optionPtr->extra.monoColorPtr);
+            }
 
-	    if (specPtr->type == TK_OPTION_CUSTOM) {
-		/*
+            if (specPtr->type == TK_OPTION_CUSTOM) {
+                /*
 		 * Get the custom parsing, etc., functions.
 		 */
-		optionPtr->extra.custom =
-		    (Tk_ObjCustomOption *)specPtr->clientData;
-	    }
-	}
-	if (((specPtr->type == TK_OPTION_STRING)
-		&& (specPtr->internalOffset >= 0))
-		|| (specPtr->type == TK_OPTION_COLOR)
-		|| (specPtr->type == TK_OPTION_FONT)
-		|| (specPtr->type == TK_OPTION_BITMAP)
-		|| (specPtr->type == TK_OPTION_BORDER)
-		|| (specPtr->type == TK_OPTION_CURSOR)
-		|| (specPtr->type == TK_OPTION_OBJ)
-		|| (specPtr->type == TK_OPTION_CALLBACK)
-		|| (specPtr->type == TK_OPTION_SCALARVAR)
-		|| (specPtr->type == TK_OPTION_ARRAYVAR)
-		|| (specPtr->type == TK_OPTION_HASHVAR)
-		|| (specPtr->type == TK_OPTION_CUSTOM)) {
-	    optionPtr->flags |= OPTION_NEEDS_FREEING;
-	}
+                optionPtr->extra.custom = (Tk_ObjCustomOption *)specPtr->clientData;
+            }
+        }
+        if (((specPtr->type == TK_OPTION_STRING) && (specPtr->internalOffset >= 0)) ||
+            (specPtr->type == TK_OPTION_COLOR) || (specPtr->type == TK_OPTION_FONT) ||
+            (specPtr->type == TK_OPTION_BITMAP) || (specPtr->type == TK_OPTION_BORDER) ||
+            (specPtr->type == TK_OPTION_CURSOR) || (specPtr->type == TK_OPTION_OBJ) ||
+            (specPtr->type == TK_OPTION_CALLBACK) || (specPtr->type == TK_OPTION_SCALARVAR) ||
+            (specPtr->type == TK_OPTION_ARRAYVAR) || (specPtr->type == TK_OPTION_HASHVAR) ||
+            (specPtr->type == TK_OPTION_CUSTOM)) {
+            optionPtr->flags |= OPTION_NEEDS_FREEING;
+        }
     }
     tablePtr->hashEntryPtr = hashEntryPtr;
     Tcl_SetHashValue(hashEntryPtr, tablePtr);
@@ -315,11 +292,11 @@ Tk_CreateOptionTable(Tcl_Interp * interp, CONST Tk_OptionSpec * templatePtr)
      */
 
     if (specPtr->clientData != NULL) {
-	tablePtr->nextPtr = (OptionTable *) Tk_CreateOptionTable(interp,
-		(Tk_OptionSpec *) specPtr->clientData);
+        tablePtr->nextPtr =
+            (OptionTable *)Tk_CreateOptionTable(interp, (Tk_OptionSpec *)specPtr->clientData);
     }
 
-    return (Tk_OptionTable) tablePtr;
+    return (Tk_OptionTable)tablePtr;
 }
 
 /*
@@ -340,35 +317,34 @@ Tk_CreateOptionTable(Tcl_Interp * interp, CONST Tk_OptionSpec * templatePtr)
  *----------------------------------------------------------------------
  */
 
-void
-Tk_DeleteOptionTable(Tk_OptionTable optionTable)
+void Tk_DeleteOptionTable(Tk_OptionTable optionTable)
 {
-    OptionTable *tablePtr = (OptionTable *) optionTable;
+    OptionTable *tablePtr = (OptionTable *)optionTable;
     Option *optionPtr;
     int count;
 
     tablePtr->refCount--;
     if (tablePtr->refCount > 0) {
-	return;
+        return;
     }
 
     if (tablePtr->nextPtr != NULL) {
-	Tk_DeleteOptionTable((Tk_OptionTable) tablePtr->nextPtr);
+        Tk_DeleteOptionTable((Tk_OptionTable)tablePtr->nextPtr);
     }
 
-    for (count = tablePtr->numOptions - 1, optionPtr = tablePtr->options;
-	    count > 0;  count--, optionPtr++) {
-	if (optionPtr->defaultPtr != NULL) {
-	    Tcl_DecrRefCount(optionPtr->defaultPtr);
-	}
-	if (((optionPtr->specPtr->type == TK_OPTION_COLOR)
-		|| (optionPtr->specPtr->type == TK_OPTION_BORDER))
-		&& (optionPtr->extra.monoColorPtr != NULL)) {
-	    Tcl_DecrRefCount(optionPtr->extra.monoColorPtr);
-	}
+    for (count = tablePtr->numOptions - 1, optionPtr = tablePtr->options; count > 0;
+         count--, optionPtr++) {
+        if (optionPtr->defaultPtr != NULL) {
+            Tcl_DecrRefCount(optionPtr->defaultPtr);
+        }
+        if (((optionPtr->specPtr->type == TK_OPTION_COLOR) ||
+             (optionPtr->specPtr->type == TK_OPTION_BORDER)) &&
+            (optionPtr->extra.monoColorPtr != NULL)) {
+            Tcl_DecrRefCount(optionPtr->extra.monoColorPtr);
+        }
     }
     Tcl_DeleteHashEntry(tablePtr->hashEntryPtr);
-    ckfree((char *) tablePtr);
+    ckfree((char *)tablePtr);
 }
 
 /*
@@ -391,20 +367,18 @@ Tk_DeleteOptionTable(Tk_OptionTable optionTable)
  *----------------------------------------------------------------------
  */
 
-static void
-DestroyOptionHashTable(ClientData clientData, Tcl_Interp * interp)
+static void DestroyOptionHashTable(ClientData clientData, Tcl_Interp *interp)
 {
-    Tcl_HashTable *hashTablePtr = (Tcl_HashTable *) clientData;
+    Tcl_HashTable *hashTablePtr = (Tcl_HashTable *)clientData;
     Tcl_HashSearch search;
     Tcl_HashEntry *hashEntryPtr;
     OptionTable *tablePtr;
 
-    for (hashEntryPtr = Tcl_FirstHashEntry(hashTablePtr, &search);
-	    hashEntryPtr != NULL;
-	    hashEntryPtr = Tcl_NextHashEntry(&search)) {
-	tablePtr = (OptionTable *) Tcl_GetHashValue(hashEntryPtr);
+    for (hashEntryPtr = Tcl_FirstHashEntry(hashTablePtr, &search); hashEntryPtr != NULL;
+         hashEntryPtr = Tcl_NextHashEntry(&search)) {
+        tablePtr = (OptionTable *)Tcl_GetHashValue(hashEntryPtr);
 
-	/*
+        /*
 	 * The following statements do two tricky things:
 	 * 1. They ensure that the option table is deleted, even if
 	 *    there are outstanding references to it.
@@ -415,12 +389,12 @@ DestroyOptionHashTable(ClientData clientData, Tcl_Interp * interp)
 	 *    been deleted).
 	 */
 
-	tablePtr->refCount = 1;
-	tablePtr->nextPtr = NULL;
-	Tk_DeleteOptionTable((Tk_OptionTable) tablePtr);
+        tablePtr->refCount = 1;
+        tablePtr->nextPtr = NULL;
+        Tk_DeleteOptionTable((Tk_OptionTable)tablePtr);
     }
     Tcl_DeleteHashTable(hashTablePtr);
-    ckfree((char *) hashTablePtr);
+    ckfree((char *)hashTablePtr);
 }
 
 /*
@@ -445,16 +419,17 @@ DestroyOptionHashTable(ClientData clientData, Tcl_Interp * interp)
  *--------------------------------------------------------------
  */
 
-int
-Tk_InitOptions(Tcl_Interp * interp, char * recordPtr, Tk_OptionTable optionTable, Tk_Window tkwin)
+int Tk_InitOptions(Tcl_Interp *interp, char *recordPtr, Tk_OptionTable optionTable, Tk_Window tkwin)
 {
-    OptionTable *tablePtr = (OptionTable *) optionTable;
+    OptionTable *tablePtr = (OptionTable *)optionTable;
     Option *optionPtr;
     int count;
     Tk_Uid value;
     Tcl_Obj *valuePtr;
     enum {
-	OPTION_DATABASE, SYSTEM_DEFAULT, TABLE_DEFAULT
+        OPTION_DATABASE,
+        SYSTEM_DEFAULT,
+        TABLE_DEFAULT
     } source;
 
     /*
@@ -464,10 +439,9 @@ Tk_InitOptions(Tcl_Interp * interp, char * recordPtr, Tk_OptionTable optionTable
      */
 
     if (tablePtr->nextPtr != NULL) {
-	if (Tk_InitOptions(interp, recordPtr,
-		(Tk_OptionTable) tablePtr->nextPtr, tkwin) != TCL_OK) {
-	    return TCL_ERROR;
-	}
+        if (Tk_InitOptions(interp, recordPtr, (Tk_OptionTable)tablePtr->nextPtr, tkwin) != TCL_OK) {
+            return TCL_ERROR;
+        }
     }
 
     /*
@@ -475,108 +449,101 @@ Tk_InitOptions(Tcl_Interp * interp, char * recordPtr, Tk_OptionTable optionTable
      * turn.
      */
 
-    for (optionPtr = tablePtr->options, count = tablePtr->numOptions;
-	    count > 0; optionPtr++, count--) {
-
-	/*
+    for (optionPtr = tablePtr->options, count = tablePtr->numOptions; count > 0;
+         optionPtr++, count--) {
+        /*
 	 * If we specify TK_OPTION_DONT_SET_DEFAULT, then the user has
 	 * processed and set a default for this already.
 	 */
-	if ((optionPtr->specPtr->type == TK_OPTION_SYNONYM) ||
-		(optionPtr->specPtr->flags & TK_OPTION_DONT_SET_DEFAULT)) {
-	    continue;
-	}
-	source = TABLE_DEFAULT;
+        if ((optionPtr->specPtr->type == TK_OPTION_SYNONYM) ||
+            (optionPtr->specPtr->flags & TK_OPTION_DONT_SET_DEFAULT)) {
+            continue;
+        }
+        source = TABLE_DEFAULT;
 
-	/*
+        /*
 	 * We look in three places for the initial value, using the first
 	 * non-NULL value that we find.  First, check the option database.
 	 */
 
-	valuePtr = NULL;
-	if (optionPtr->dbNameUID != NULL) {
-	    value = Tk_GetOption(tkwin, optionPtr->dbNameUID,
-		    optionPtr->dbClassUID);
-	    if (value != NULL) {
-		valuePtr = Tcl_NewStringObj(value, -1);
-		source = OPTION_DATABASE;
-	    }
-	}
+        valuePtr = NULL;
+        if (optionPtr->dbNameUID != NULL) {
+            value = Tk_GetOption(tkwin, optionPtr->dbNameUID, optionPtr->dbClassUID);
+            if (value != NULL) {
+                valuePtr = Tcl_NewStringObj(value, -1);
+                source = OPTION_DATABASE;
+            }
+        }
 
-	/*
+        /*
 	 * Second, check for a system-specific default value.
 	 */
-	if ((valuePtr == NULL)
-		&& (optionPtr->dbNameUID != NULL)) {
-	    valuePtr = TkpGetSystemDefault(tkwin, optionPtr->dbNameUID,
-		    optionPtr->dbClassUID);
-	    if (valuePtr != NULL) {
-		source = SYSTEM_DEFAULT;
-	    }
-	}
+        if ((valuePtr == NULL) && (optionPtr->dbNameUID != NULL)) {
+            valuePtr = TkpGetSystemDefault(tkwin, optionPtr->dbNameUID, optionPtr->dbClassUID);
+            if (valuePtr != NULL) {
+                source = SYSTEM_DEFAULT;
+            }
+        }
 
-	/*
+        /*
 	 * Third and last, use the default value supplied by the option
 	 * table.  In the case of color objects, we pick one of two
 	 * values depending on whether the screen is mono or color.
 	 */
 
-	if (valuePtr == NULL) {
-	    if ((tkwin != NULL)
-		    && ((optionPtr->specPtr->type == TK_OPTION_COLOR)
-		    || (optionPtr->specPtr->type == TK_OPTION_BORDER))
-		    && (Tk_Depth(tkwin) <= 1)
-		    && (optionPtr->extra.monoColorPtr != NULL)) {
-		valuePtr = optionPtr->extra.monoColorPtr;
-	    } else {
-		valuePtr = optionPtr->defaultPtr;
-	    }
-	}
+        if (valuePtr == NULL) {
+            if ((tkwin != NULL) &&
+                ((optionPtr->specPtr->type == TK_OPTION_COLOR) ||
+                 (optionPtr->specPtr->type == TK_OPTION_BORDER)) &&
+                (Tk_Depth(tkwin) <= 1) && (optionPtr->extra.monoColorPtr != NULL)) {
+                valuePtr = optionPtr->extra.monoColorPtr;
+            } else {
+                valuePtr = optionPtr->defaultPtr;
+            }
+        }
 
-	if (valuePtr == NULL) {
-	    continue;
-	}
+        if (valuePtr == NULL) {
+            continue;
+        }
 
-	/*
+        /*
 	 * Bump the reference count on valuePtr, so that it is strongly
 	 * referenced here, and will be properly free'd when finished,
 	 * regardless of what DoObjConfig does.
 	 */
-	Tcl_IncrRefCount(valuePtr);
+        Tcl_IncrRefCount(valuePtr);
 
-	if (DoObjConfig(interp, recordPtr, optionPtr, valuePtr, tkwin,
-		(Tk_SavedOption *) NULL) != TCL_OK) {
-	    if (interp != NULL) {
-		char msg[200];
+        if (DoObjConfig(interp, recordPtr, optionPtr, valuePtr, tkwin, (Tk_SavedOption *)NULL) !=
+            TCL_OK) {
+            if (interp != NULL) {
+                char msg[200];
 
-		switch (source) {
-		    case OPTION_DATABASE:
-			sprintf(msg, "\n    (database entry for \"%.50s\")",
-				optionPtr->specPtr->optionName);
-			break;
-		    case SYSTEM_DEFAULT:
-			sprintf(msg, "\n    (system default for \"%.50s\")",
-				optionPtr->specPtr->optionName);
-			break;
-		    case TABLE_DEFAULT:
-			sprintf(msg, "\n    (default value for \"%.50s\")",
-				optionPtr->specPtr->optionName);
-		}
-		if (tkwin != NULL) {
-		    sprintf(msg + strlen(msg) - 1, " in widget \"%.50s\")",
-			    Tk_PathName(tkwin));
-		}
-		Tcl_AddErrorInfo(interp, msg);
-	    }
-	    Tcl_DecrRefCount(valuePtr);
-	    return TCL_ERROR;
-	}
-	Tcl_DecrRefCount(valuePtr);
+                switch (source) {
+                case OPTION_DATABASE:
+                    sprintf(msg, "\n    (database entry for \"%.50s\")",
+                            optionPtr->specPtr->optionName);
+                    break;
+                case SYSTEM_DEFAULT:
+                    sprintf(msg, "\n    (system default for \"%.50s\")",
+                            optionPtr->specPtr->optionName);
+                    break;
+                case TABLE_DEFAULT:
+                    sprintf(msg, "\n    (default value for \"%.50s\")",
+                            optionPtr->specPtr->optionName);
+                }
+                if (tkwin != NULL) {
+                    sprintf(msg + strlen(msg) - 1, " in widget \"%.50s\")", Tk_PathName(tkwin));
+                }
+                Tcl_AddErrorInfo(interp, msg);
+            }
+            Tcl_DecrRefCount(valuePtr);
+            return TCL_ERROR;
+        }
+        Tcl_DecrRefCount(valuePtr);
 
-	if (source == OPTION_DATABASE) {
-		Tcl_DecrRefCount(valuePtr);
-	}
-
+        if (source == OPTION_DATABASE) {
+            Tcl_DecrRefCount(valuePtr);
+        }
     }
     return TCL_OK;
 }
@@ -605,16 +572,16 @@ Tk_InitOptions(Tcl_Interp * interp, char * recordPtr, Tk_OptionTable optionTable
  *--------------------------------------------------------------
  */
 
-static int
-DoObjConfig(Tcl_Interp * interp, char * recordPtr, Option * optionPtr, Tcl_Obj * valuePtr, Tk_Window tkwin, Tk_SavedOption * savedOptionPtr)
+static int DoObjConfig(Tcl_Interp *interp, char *recordPtr, Option *optionPtr, Tcl_Obj *valuePtr,
+                       Tk_Window tkwin, Tk_SavedOption *savedOptionPtr)
 {
     Tcl_Obj **slotPtrPtr, *oldPtr;
-    char *internalPtr;		/* Points to location in record where
+    char *internalPtr;       /* Points to location in record where
 				 * internal representation of value should
 				 * be stored, or NULL. */
-    char *oldInternalPtr;	/* Points to location in which to save old
+    char *oldInternalPtr;    /* Points to location in which to save old
 				 * internal representation of value. */
-    Tk_SavedOption internal;	/* Used to save the old internal representation
+    Tk_SavedOption internal; /* Used to save the old internal representation
 				 * of the value if savedOptionPtr is NULL. */
     CONST Tk_OptionSpec *specPtr;
     int nullOK;
@@ -625,11 +592,11 @@ DoObjConfig(Tcl_Interp * interp, char * recordPtr, Option * optionPtr, Tcl_Obj *
 
     specPtr = optionPtr->specPtr;
     if (specPtr->objOffset >= 0) {
-	slotPtrPtr = (Tcl_Obj **) (recordPtr + specPtr->objOffset);
-	oldPtr = *slotPtrPtr;
+        slotPtrPtr = (Tcl_Obj **)(recordPtr + specPtr->objOffset);
+        oldPtr = *slotPtrPtr;
     } else {
-	slotPtrPtr = NULL;
-	oldPtr = NULL;
+        slotPtrPtr = NULL;
+        oldPtr = NULL;
     }
 
     /*
@@ -638,312 +605,305 @@ DoObjConfig(Tcl_Interp * interp, char * recordPtr, Option * optionPtr, Tcl_Obj *
      */
 
     if (specPtr->internalOffset >= 0) {
-	internalPtr = recordPtr + specPtr->internalOffset;
+        internalPtr = recordPtr + specPtr->internalOffset;
     } else {
-	internalPtr = NULL;
+        internalPtr = NULL;
     }
     if (savedOptionPtr != NULL) {
-	savedOptionPtr->optionPtr = optionPtr;
-	savedOptionPtr->valuePtr = oldPtr;
-	oldInternalPtr = (char *) &savedOptionPtr->internalForm;
+        savedOptionPtr->optionPtr = optionPtr;
+        savedOptionPtr->valuePtr = oldPtr;
+        oldInternalPtr = (char *)&savedOptionPtr->internalForm;
     } else {
-	oldInternalPtr = (char *) &internal.internalForm;
+        oldInternalPtr = (char *)&internal.internalForm;
     }
     nullOK = (optionPtr->specPtr->flags & TK_OPTION_NULL_OK);
     switch (optionPtr->specPtr->type) {
-	case TK_OPTION_BOOLEAN: {
-	    int new;
+    case TK_OPTION_BOOLEAN: {
+        int new;
 
-	    if (Tcl_GetBooleanFromObj(interp, valuePtr, &new)
-		    != TCL_OK) {
-		return TCL_ERROR;
-	    }
-	    if (internalPtr != NULL) {
-		*((int *) oldInternalPtr) = *((int *) internalPtr);
-		*((int *) internalPtr) = new;
-	    }
-	    break;
-	}
-	case TK_OPTION_INT: {
-	    int new;
+        if (Tcl_GetBooleanFromObj(interp, valuePtr, &new) != TCL_OK) {
+            return TCL_ERROR;
+        }
+        if (internalPtr != NULL) {
+            *((int *)oldInternalPtr) = *((int *)internalPtr);
+            *((int *)internalPtr) = new;
+        }
+        break;
+    }
+    case TK_OPTION_INT: {
+        int new;
 
-	    if (Tcl_GetIntFromObj(interp, valuePtr, &new) != TCL_OK) {
-		return TCL_ERROR;
-	    }
-	    if (internalPtr != NULL) {
-		*((int *) oldInternalPtr) = *((int *) internalPtr);
-		*((int *) internalPtr) = new;
-	    }
-	    break;
-	}
-	case TK_OPTION_DOUBLE: {
-	    double new;
+        if (Tcl_GetIntFromObj(interp, valuePtr, &new) != TCL_OK) {
+            return TCL_ERROR;
+        }
+        if (internalPtr != NULL) {
+            *((int *)oldInternalPtr) = *((int *)internalPtr);
+            *((int *)internalPtr) = new;
+        }
+        break;
+    }
+    case TK_OPTION_DOUBLE: {
+        double new;
 
-	    if (nullOK && ObjectIsEmpty(valuePtr)) {
-		valuePtr = NULL;
-		new = 0;
-	    } else {
-		if (Tcl_GetDoubleFromObj(interp, valuePtr, &new) != TCL_OK) {
-		    return TCL_ERROR;
-		}
-	    }
+        if (nullOK && ObjectIsEmpty(valuePtr)) {
+            valuePtr = NULL;
+            new = 0;
+        } else {
+            if (Tcl_GetDoubleFromObj(interp, valuePtr, &new) != TCL_OK) {
+                return TCL_ERROR;
+            }
+        }
 
-	    if (internalPtr != NULL) {
-		*((double *) oldInternalPtr) = *((double *) internalPtr);
-		*((double *) internalPtr) = new;
-	    }
-	    break;
-	}
-	case TK_OPTION_STRING: {
-	    char *new, *value;
-	    int length;
+        if (internalPtr != NULL) {
+            *((double *)oldInternalPtr) = *((double *)internalPtr);
+            *((double *)internalPtr) = new;
+        }
+        break;
+    }
+    case TK_OPTION_STRING: {
+        char *new, *value;
+        int length;
 
-	    if (nullOK && ObjectIsEmpty(valuePtr)) {
-		valuePtr = NULL;
-	    }
-	    if (internalPtr != NULL) {
-		if (valuePtr != NULL) {
-		    value = Tcl_GetStringFromObj(valuePtr, &length);
-		    new = ckalloc((unsigned) (length + 1));
-		    strcpy(new, value);
-		} else {
-		    new = NULL;
-		}
-		*((char **) oldInternalPtr) = *((char **) internalPtr);
-		*((char **) internalPtr) = new;
-	    } else {
-		/* Make sure it is string-able _now_ */
-		(void) Tcl_GetString(valuePtr);
-	    }
-	    break;
-	}
-	case TK_OPTION_STRING_TABLE: {
-	    int new;
+        if (nullOK && ObjectIsEmpty(valuePtr)) {
+            valuePtr = NULL;
+        }
+        if (internalPtr != NULL) {
+            if (valuePtr != NULL) {
+                value = Tcl_GetStringFromObj(valuePtr, &length);
+                new = ckalloc((unsigned)(length + 1));
+                strcpy(new, value);
+            } else {
+                new = NULL;
+            }
+            *((char **)oldInternalPtr) = *((char **)internalPtr);
+            *((char **)internalPtr) = new;
+        } else {
+            /* Make sure it is string-able _now_ */
+            (void)Tcl_GetString(valuePtr);
+        }
+        break;
+    }
+    case TK_OPTION_STRING_TABLE: {
+        int new;
 
-	    if (Tcl_GetIndexFromObj(interp, valuePtr,
-		    (CONST char **) optionPtr->specPtr->clientData,
-		    optionPtr->specPtr->optionName+1, 0, &new) != TCL_OK) {
-		return TCL_ERROR;
-	    }
-	    if (internalPtr != NULL) {
-		*((int *) oldInternalPtr) = *((int *) internalPtr);
-		*((int *) internalPtr) = new;
-	    }
-	    break;
-	}
-	case TK_OPTION_COLOR: {
-	    XColor *newPtr;
+        if (Tcl_GetIndexFromObj(interp, valuePtr, (CONST char **)optionPtr->specPtr->clientData,
+                                optionPtr->specPtr->optionName + 1, 0, &new) != TCL_OK) {
+            return TCL_ERROR;
+        }
+        if (internalPtr != NULL) {
+            *((int *)oldInternalPtr) = *((int *)internalPtr);
+            *((int *)internalPtr) = new;
+        }
+        break;
+    }
+    case TK_OPTION_COLOR: {
+        XColor *newPtr;
 
-	    if (nullOK && ObjectIsEmpty(valuePtr)) {
-		valuePtr = NULL;
-		newPtr = NULL;
-	    } else {
-		newPtr = Tk_AllocColorFromObj(interp, tkwin, valuePtr);
-		if (newPtr == NULL) {
-		    return TCL_ERROR;
-		}
-	    }
-	    if (internalPtr != NULL) {
-		*((XColor **) oldInternalPtr) = *((XColor **) internalPtr);
-		*((XColor **) internalPtr) = newPtr;
-	    }
-	    break;
-	}
-	case TK_OPTION_FONT: {
-	    Tk_Font new;
+        if (nullOK && ObjectIsEmpty(valuePtr)) {
+            valuePtr = NULL;
+            newPtr = NULL;
+        } else {
+            newPtr = Tk_AllocColorFromObj(interp, tkwin, valuePtr);
+            if (newPtr == NULL) {
+                return TCL_ERROR;
+            }
+        }
+        if (internalPtr != NULL) {
+            *((XColor **)oldInternalPtr) = *((XColor **)internalPtr);
+            *((XColor **)internalPtr) = newPtr;
+        }
+        break;
+    }
+    case TK_OPTION_FONT: {
+        Tk_Font new;
 
-	    if (nullOK && ObjectIsEmpty(valuePtr)) {
-		valuePtr = NULL;
-		new = NULL;
-	    } else {
-		new = Tk_AllocFontFromObj(interp, tkwin, valuePtr);
-		if (new == NULL) {
-		    return TCL_ERROR;
-		}
-	    }
-	    if (internalPtr != NULL) {
-		*((Tk_Font *) oldInternalPtr) = *((Tk_Font *) internalPtr);
-		*((Tk_Font *) internalPtr) = new;
-	    }
-	    break;
-	}
-	case TK_OPTION_STYLE: {
-	    Tk_Style new;
+        if (nullOK && ObjectIsEmpty(valuePtr)) {
+            valuePtr = NULL;
+            new = NULL;
+        } else {
+            new = Tk_AllocFontFromObj(interp, tkwin, valuePtr);
+            if (new == NULL) {
+                return TCL_ERROR;
+            }
+        }
+        if (internalPtr != NULL) {
+            *((Tk_Font *)oldInternalPtr) = *((Tk_Font *)internalPtr);
+            *((Tk_Font *)internalPtr) = new;
+        }
+        break;
+    }
+    case TK_OPTION_STYLE: {
+        Tk_Style new;
 
-	    if (nullOK && ObjectIsEmpty(valuePtr)) {
-		valuePtr = NULL;
-		new = NULL;
-	    } else {
-		new = Tk_AllocStyleFromObj(interp, valuePtr);
-		if (new == NULL) {
-		    return TCL_ERROR;
-		}
-	    }
-	    if (internalPtr != NULL) {
-		*((Tk_Style *) oldInternalPtr) = *((Tk_Style *) internalPtr);
-		*((Tk_Style *) internalPtr) = new;
-	    }
-	    break;
-	}
-	case TK_OPTION_BITMAP: {
-	    Pixmap new;
+        if (nullOK && ObjectIsEmpty(valuePtr)) {
+            valuePtr = NULL;
+            new = NULL;
+        } else {
+            new = Tk_AllocStyleFromObj(interp, valuePtr);
+            if (new == NULL) {
+                return TCL_ERROR;
+            }
+        }
+        if (internalPtr != NULL) {
+            *((Tk_Style *)oldInternalPtr) = *((Tk_Style *)internalPtr);
+            *((Tk_Style *)internalPtr) = new;
+        }
+        break;
+    }
+    case TK_OPTION_BITMAP: {
+        Pixmap new;
 
-	    if (nullOK && ObjectIsEmpty(valuePtr)) {
-		valuePtr = NULL;
-		new = None;
-	    } else {
-		new = Tk_AllocBitmapFromObj(interp, tkwin, valuePtr);
-		if (new == None) {
-		    return TCL_ERROR;
-		}
-	    }
-	    if (internalPtr != NULL) {
-		*((Pixmap *) oldInternalPtr) = *((Pixmap *) internalPtr);
-		*((Pixmap *) internalPtr) = new;
-	    }
-	    break;
-	}
-	case TK_OPTION_BORDER: {
-	    Tk_3DBorder new;
+        if (nullOK && ObjectIsEmpty(valuePtr)) {
+            valuePtr = NULL;
+            new = None;
+        } else {
+            new = Tk_AllocBitmapFromObj(interp, tkwin, valuePtr);
+            if (new == None) {
+                return TCL_ERROR;
+            }
+        }
+        if (internalPtr != NULL) {
+            *((Pixmap *)oldInternalPtr) = *((Pixmap *)internalPtr);
+            *((Pixmap *)internalPtr) = new;
+        }
+        break;
+    }
+    case TK_OPTION_BORDER: {
+        Tk_3DBorder new;
 
-	    if (nullOK && ObjectIsEmpty(valuePtr)) {
-		valuePtr = NULL;
-		new = NULL;
-	    } else {
-		new = Tk_Alloc3DBorderFromObj(interp, tkwin, valuePtr);
-		if (new == NULL) {
-		    return TCL_ERROR;
-		}
-	    }
-	    if (internalPtr != NULL) {
-		*((Tk_3DBorder *) oldInternalPtr) =
-			*((Tk_3DBorder *) internalPtr);
-		*((Tk_3DBorder *) internalPtr) = new;
-	    }
-	    break;
-	}
-	case TK_OPTION_RELIEF: {
-	    int new;
+        if (nullOK && ObjectIsEmpty(valuePtr)) {
+            valuePtr = NULL;
+            new = NULL;
+        } else {
+            new = Tk_Alloc3DBorderFromObj(interp, tkwin, valuePtr);
+            if (new == NULL) {
+                return TCL_ERROR;
+            }
+        }
+        if (internalPtr != NULL) {
+            *((Tk_3DBorder *)oldInternalPtr) = *((Tk_3DBorder *)internalPtr);
+            *((Tk_3DBorder *)internalPtr) = new;
+        }
+        break;
+    }
+    case TK_OPTION_RELIEF: {
+        int new;
 
-	    if (nullOK && ObjectIsEmpty(valuePtr)) {
-		valuePtr = NULL;
-		new = TK_RELIEF_NULL;
-	    } else {
-		if (Tk_GetReliefFromObj(interp, valuePtr, &new) != TCL_OK) {
-		    return TCL_ERROR;
-		}
-	    }
-	    if (internalPtr != NULL) {
-		*((int *) oldInternalPtr) = *((int *) internalPtr);
-		*((int *) internalPtr) = new;
-	    }
-	    break;
-	}
-	case TK_OPTION_CURSOR: {
-	    Tk_Cursor new;
+        if (nullOK && ObjectIsEmpty(valuePtr)) {
+            valuePtr = NULL;
+            new = TK_RELIEF_NULL;
+        } else {
+            if (Tk_GetReliefFromObj(interp, valuePtr, &new) != TCL_OK) {
+                return TCL_ERROR;
+            }
+        }
+        if (internalPtr != NULL) {
+            *((int *)oldInternalPtr) = *((int *)internalPtr);
+            *((int *)internalPtr) = new;
+        }
+        break;
+    }
+    case TK_OPTION_CURSOR: {
+        Tk_Cursor new;
 
-	    if (nullOK && ObjectIsEmpty(valuePtr)) {
-		new = None;
-		valuePtr = NULL;
-	    } else {
-		new = Tk_AllocCursorFromObj(interp, tkwin, valuePtr);
-		if (new == None) {
-		    return TCL_ERROR;
-		}
-	    }
-	    if (internalPtr != NULL) {
-		*((Tk_Cursor *) oldInternalPtr) = *((Tk_Cursor *) internalPtr);
-		*((Tk_Cursor *) internalPtr) = new;
-	    }
-	    Tk_DefineCursor(tkwin, new);
-	    break;
-	}
-	case TK_OPTION_JUSTIFY: {
-	    Tk_Justify new;
+        if (nullOK && ObjectIsEmpty(valuePtr)) {
+            new = None;
+            valuePtr = NULL;
+        } else {
+            new = Tk_AllocCursorFromObj(interp, tkwin, valuePtr);
+            if (new == None) {
+                return TCL_ERROR;
+            }
+        }
+        if (internalPtr != NULL) {
+            *((Tk_Cursor *)oldInternalPtr) = *((Tk_Cursor *)internalPtr);
+            *((Tk_Cursor *)internalPtr) = new;
+        }
+        Tk_DefineCursor(tkwin, new);
+        break;
+    }
+    case TK_OPTION_JUSTIFY: {
+        Tk_Justify new;
 
-	    if (Tk_GetJustifyFromObj(interp, valuePtr, &new) != TCL_OK) {
-		return TCL_ERROR;
-	    }
-	    if (internalPtr != NULL) {
-		*((Tk_Justify *) oldInternalPtr)
-			= *((Tk_Justify *) internalPtr);
-		*((Tk_Justify *) internalPtr) = new;
-	    }
-	    break;
-	}
-	case TK_OPTION_ANCHOR: {
-	    Tk_Anchor new;
+        if (Tk_GetJustifyFromObj(interp, valuePtr, &new) != TCL_OK) {
+            return TCL_ERROR;
+        }
+        if (internalPtr != NULL) {
+            *((Tk_Justify *)oldInternalPtr) = *((Tk_Justify *)internalPtr);
+            *((Tk_Justify *)internalPtr) = new;
+        }
+        break;
+    }
+    case TK_OPTION_ANCHOR: {
+        Tk_Anchor new;
 
-	    if (Tk_GetAnchorFromObj(interp, valuePtr, &new) != TCL_OK) {
-		return TCL_ERROR;
-	    }
-	    if (internalPtr != NULL) {
-		*((Tk_Anchor *) oldInternalPtr)
-			= *((Tk_Anchor *) internalPtr);
-		*((Tk_Anchor *) internalPtr) = new;
-	    }
-	    break;
-	}
-	case TK_OPTION_PIXELS: {
-	    int new;
+        if (Tk_GetAnchorFromObj(interp, valuePtr, &new) != TCL_OK) {
+            return TCL_ERROR;
+        }
+        if (internalPtr != NULL) {
+            *((Tk_Anchor *)oldInternalPtr) = *((Tk_Anchor *)internalPtr);
+            *((Tk_Anchor *)internalPtr) = new;
+        }
+        break;
+    }
+    case TK_OPTION_PIXELS: {
+        int new;
 
-	    if (nullOK && ObjectIsEmpty(valuePtr)) {
-		valuePtr = NULL;
-		new = 0;
-	    } else {
-		if (Tk_GetPixelsFromObj(interp, tkwin, valuePtr,
-			&new) != TCL_OK) {
-		    return TCL_ERROR;
-		}
-	    }
-	    if (internalPtr != NULL) {
-		*((int *) oldInternalPtr) = *((int *) internalPtr);
-		*((int *) internalPtr) = new;
-	    }
-	    break;
-	}
-	case TK_OPTION_WINDOW: {
-	    Tk_Window new;
+        if (nullOK && ObjectIsEmpty(valuePtr)) {
+            valuePtr = NULL;
+            new = 0;
+        } else {
+            if (Tk_GetPixelsFromObj(interp, tkwin, valuePtr, &new) != TCL_OK) {
+                return TCL_ERROR;
+            }
+        }
+        if (internalPtr != NULL) {
+            *((int *)oldInternalPtr) = *((int *)internalPtr);
+            *((int *)internalPtr) = new;
+        }
+        break;
+    }
+    case TK_OPTION_WINDOW: {
+        Tk_Window new;
 
-	    if (nullOK && ObjectIsEmpty(valuePtr)) {
-		valuePtr = NULL;
-		new = None;
-	    } else {
-		if (TkGetWindowFromObj(interp, tkwin, valuePtr, &new)
-			!= TCL_OK) {
-		    return TCL_ERROR;
-		}
-	    }
-	    if (internalPtr != NULL) {
-		*((Tk_Window *) oldInternalPtr) = *((Tk_Window *) internalPtr);
-		*((Tk_Window *) internalPtr) = new;
-	    }
-	    break;
-	}
-	/* As we make a copy or increment REFCNT use internal slot
+        if (nullOK && ObjectIsEmpty(valuePtr)) {
+            valuePtr = NULL;
+            new = None;
+        } else {
+            if (TkGetWindowFromObj(interp, tkwin, valuePtr, &new) != TCL_OK) {
+                return TCL_ERROR;
+            }
+        }
+        if (internalPtr != NULL) {
+            *((Tk_Window *)oldInternalPtr) = *((Tk_Window *)internalPtr);
+            *((Tk_Window *)internalPtr) = new;
+        }
+        break;
+    }
+    /* As we make a copy or increment REFCNT use internal slot
 	   to give us the hook to free it again
 	 */
-	case TK_OPTION_SCALARVAR:
-	case TK_OPTION_ARRAYVAR:
-	case TK_OPTION_HASHVAR:
-	case TK_OPTION_CALLBACK:
-	case TK_OPTION_OBJ: {
-	    int code = TCL_OK;
-	    if (nullOK && (LangNull(valuePtr)||ObjectIsEmpty(valuePtr))) {
-		valuePtr = NULL;
-	    }
-	    if (internalPtr != NULL) {
-		*((Tcl_Obj **) oldInternalPtr) = *((Tcl_Obj **) internalPtr);
-		code = LangConfigObj(interp,(Tcl_Obj **) internalPtr,
-					     valuePtr,optionPtr->specPtr->type);
-		if (code != TCL_OK) {
-		  return code;
-		}
-	    } else {
-		LangDebug("No attempt to save internal form of %s's %s\n",
-			   Tk_Class(tkwin), specPtr->optionName);
-		abort();
-	    }
+    case TK_OPTION_SCALARVAR:
+    case TK_OPTION_ARRAYVAR:
+    case TK_OPTION_HASHVAR:
+    case TK_OPTION_CALLBACK:
+    case TK_OPTION_OBJ: {
+        int code = TCL_OK;
+        if (nullOK && (LangNull(valuePtr) || ObjectIsEmpty(valuePtr))) {
+            valuePtr = NULL;
+        }
+        if (internalPtr != NULL) {
+            *((Tcl_Obj **)oldInternalPtr) = *((Tcl_Obj **)internalPtr);
+            code =
+                LangConfigObj(interp, (Tcl_Obj **)internalPtr, valuePtr, optionPtr->specPtr->type);
+            if (code != TCL_OK) {
+                return code;
+            }
+        } else {
+            LangDebug("No attempt to save internal form of %s's %s\n", Tk_Class(tkwin),
+                      specPtr->optionName);
+            abort();
+        }
 #if 0
 	if (optionPtr->specPtr->type == TK_OPTION_SCALARVAR) {
 		LangDebug("configure %s's %s\n",
@@ -954,26 +914,24 @@ DoObjConfig(Tcl_Interp * interp, char * recordPtr, Option * optionPtr, Tcl_Obj *
 
 	}
 #endif
-	    break;
-	}
-	case TK_OPTION_CUSTOM: {
-	    Tk_ObjCustomOption *custom = optionPtr->extra.custom;
-	    if (custom->setProc(custom->clientData, interp, tkwin,
-		    &valuePtr, recordPtr, optionPtr->specPtr->internalOffset,
-		    (char *)oldInternalPtr,
-		    optionPtr->specPtr->flags) != TCL_OK) {
-		return TCL_ERROR;
-	    }
-	    break;
-	}
+        break;
+    }
+    case TK_OPTION_CUSTOM: {
+        Tk_ObjCustomOption *custom = optionPtr->extra.custom;
+        if (custom->setProc(custom->clientData, interp, tkwin, &valuePtr, recordPtr,
+                            optionPtr->specPtr->internalOffset, (char *)oldInternalPtr,
+                            optionPtr->specPtr->flags) != TCL_OK) {
+            return TCL_ERROR;
+        }
+        break;
+    }
 
-	default: {
-	    char buf[40+TCL_INTEGER_SPACE];
-	    sprintf(buf, "bad config table: unknown type %d",
-		    optionPtr->specPtr->type);
-	    Tcl_SetResult(interp, buf, TCL_VOLATILE);
-	    return TCL_ERROR;
-	}
+    default: {
+        char buf[40 + TCL_INTEGER_SPACE];
+        sprintf(buf, "bad config table: unknown type %d", optionPtr->specPtr->type);
+        Tcl_SetResult(interp, buf, TCL_VOLATILE);
+        return TCL_ERROR;
+    }
     }
 
     /*
@@ -983,21 +941,21 @@ DoObjConfig(Tcl_Interp * interp, char * recordPtr, Option * optionPtr, Tcl_Obj *
      */
 
     if (savedOptionPtr == NULL) {
-	if (optionPtr->flags & OPTION_NEEDS_FREEING) {
-	    FreeResources(optionPtr, oldPtr, oldInternalPtr, tkwin);
-	}
-	if (oldPtr != NULL) {
-	    Tcl_DecrRefCount(oldPtr);
-	}
+        if (optionPtr->flags & OPTION_NEEDS_FREEING) {
+            FreeResources(optionPtr, oldPtr, oldInternalPtr, tkwin);
+        }
+        if (oldPtr != NULL) {
+            Tcl_DecrRefCount(oldPtr);
+        }
     }
     if (slotPtrPtr != NULL) {
 #ifdef _LANG
-	*slotPtrPtr = LangCopyArg(valuePtr);
+        *slotPtrPtr = LangCopyArg(valuePtr);
 #else
-	*slotPtrPtr = valuePtr;
-	if (valuePtr != NULL) {
-	    Tcl_IncrRefCount(valuePtr);
-	}
+        *slotPtrPtr = valuePtr;
+        if (valuePtr != NULL) {
+            Tcl_IncrRefCount(valuePtr);
+        }
 #endif
     }
     return TCL_OK;
@@ -1021,16 +979,14 @@ DoObjConfig(Tcl_Interp * interp, char * recordPtr, Option * optionPtr, Tcl_Obj *
  *----------------------------------------------------------------------
  */
 
-static int
-ObjectIsEmpty(Tcl_Obj * objPtr)
+static int ObjectIsEmpty(Tcl_Obj *objPtr)
 {
-
     if (objPtr == NULL) {
-	return 1;
+        return 1;
     }
 #ifdef USE_TCL_STRUCT
     if (objPtr->bytes != NULL) {
-	return (objPtr->length == 0);
+        return (objPtr->length == 0);
     }
 #endif
 #if 0
@@ -1062,8 +1018,7 @@ ObjectIsEmpty(Tcl_Obj * objPtr)
  *----------------------------------------------------------------------
  */
 
-static Option *
-GetOption(CONST char * name, OptionTable * tablePtr)
+static Option *GetOption(CONST char *name, OptionTable *tablePtr)
 {
     Option *bestPtr, *optionPtr;
     OptionTable *tablePtr2;
@@ -1082,23 +1037,21 @@ GetOption(CONST char * name, OptionTable * tablePtr)
      */
 
     bestPtr = NULL;
-    for (tablePtr2 = tablePtr; tablePtr2 != NULL;
-	    tablePtr2 = tablePtr2->nextPtr) {
-	for (optionPtr = tablePtr2->options, count = tablePtr2->numOptions;
-		count > 0; optionPtr++, count--) {
-	    for (p1 = name, p2 = optionPtr->specPtr->optionName;
-		    *p1 == *p2; p1++, p2++) {
-		if (*p1 == 0) {
-		    /*
+    for (tablePtr2 = tablePtr; tablePtr2 != NULL; tablePtr2 = tablePtr2->nextPtr) {
+        for (optionPtr = tablePtr2->options, count = tablePtr2->numOptions; count > 0;
+             optionPtr++, count--) {
+            for (p1 = name, p2 = optionPtr->specPtr->optionName; *p1 == *p2; p1++, p2++) {
+                if (*p1 == 0) {
+                    /*
 		     * This is an exact match.  We're done.
 		     */
 
-		    bestPtr = optionPtr;
-		    goto done;
-		}
-	    }
-	    if (*p1 == 0) {
-		/*
+                    bestPtr = optionPtr;
+                    goto done;
+                }
+            }
+            if (*p1 == 0) {
+                /*
 		 * The name is an abbreviation for this option.  Keep
 		 * to make sure that the abbreviation only matches one
 		 * option name.  If we've already found a match in the
@@ -1107,22 +1060,21 @@ GetOption(CONST char * name, OptionTable * tablePtr)
 		 * option overrides the second.
 		 */
 
-		if (bestPtr == NULL) {
-		    bestPtr = optionPtr;
-		} else {
-		    if (strcmp(bestPtr->specPtr->optionName,
-			    optionPtr->specPtr->optionName) != 0) {
-			goto error;
-		    }
-		}
-	    }
-	}
+                if (bestPtr == NULL) {
+                    bestPtr = optionPtr;
+                } else {
+                    if (strcmp(bestPtr->specPtr->optionName, optionPtr->specPtr->optionName) != 0) {
+                        goto error;
+                    }
+                }
+            }
+        }
     }
 
-    done:
+done:
     return bestPtr;
 
-    error:
+error:
     return NULL;
 }
 
@@ -1150,8 +1102,7 @@ GetOption(CONST char * name, OptionTable * tablePtr)
  *----------------------------------------------------------------------
  */
 
-static Option *
-GetOptionFromObj(Tcl_Interp * interp, Tcl_Obj * objPtr, OptionTable * tablePtr)
+static Option *GetOptionFromObj(Tcl_Interp *interp, Tcl_Obj *objPtr, OptionTable *tablePtr)
 {
     Option *bestPtr;
     char *name;
@@ -1161,8 +1112,8 @@ GetOptionFromObj(Tcl_Interp * interp, Tcl_Obj * objPtr, OptionTable * tablePtr)
      */
 
     if (objPtr->typePtr == &tkOptionObjType) {
-        if (objPtr->internalRep.twoPtrValue.ptr1 == (VOID *) tablePtr) {
-            return (Option *) objPtr->internalRep.twoPtrValue.ptr2;
+        if (objPtr->internalRep.twoPtrValue.ptr1 == (VOID *)tablePtr) {
+            return (Option *)objPtr->internalRep.twoPtrValue.ptr2;
         }
     }
 
@@ -1170,25 +1121,23 @@ GetOptionFromObj(Tcl_Interp * interp, Tcl_Obj * objPtr, OptionTable * tablePtr)
      * The answer isn't cached.
      */
 
-    name = Tcl_GetStringFromObj(objPtr, (int *) NULL);
+    name = Tcl_GetStringFromObj(objPtr, (int *)NULL);
     bestPtr = GetOption(name, tablePtr);
     if (bestPtr == NULL) {
-	goto error;
+        goto error;
     }
 
-    if ((objPtr->typePtr != NULL)
-	    && (objPtr->typePtr->freeIntRepProc != NULL)) {
-	objPtr->typePtr->freeIntRepProc(objPtr);
+    if ((objPtr->typePtr != NULL) && (objPtr->typePtr->freeIntRepProc != NULL)) {
+        objPtr->typePtr->freeIntRepProc(objPtr);
     }
-    objPtr->internalRep.twoPtrValue.ptr1 = (VOID *) tablePtr;
-    objPtr->internalRep.twoPtrValue.ptr2 = (VOID *) bestPtr;
-    TclObjSetType(objPtr,&tkOptionObjType);
+    objPtr->internalRep.twoPtrValue.ptr1 = (VOID *)tablePtr;
+    objPtr->internalRep.twoPtrValue.ptr2 = (VOID *)bestPtr;
+    TclObjSetType(objPtr, &tkOptionObjType);
     return bestPtr;
 
-    error:
+error:
     if (interp != NULL) {
-	Tcl_AppendResult(interp, "unknown option \"", name,
-		"\"", (char *) NULL);
+        Tcl_AppendResult(interp, "unknown option \"", name, "\"", (char *)NULL);
     }
     return NULL;
 }
@@ -1217,14 +1166,13 @@ GetOptionFromObj(Tcl_Interp * interp, Tcl_Obj * objPtr, OptionTable * tablePtr)
  *----------------------------------------------------------------------
  */
 
-CONST Tk_OptionSpec *
-TkGetOptionSpec(CONST char * name, Tk_OptionTable optionTable)
+CONST Tk_OptionSpec *TkGetOptionSpec(CONST char *name, Tk_OptionTable optionTable)
 {
     Option *optionPtr;
 
-    optionPtr = GetOption(name, (OptionTable *) optionTable);
+    optionPtr = GetOption(name, (OptionTable *)optionTable);
     if (optionPtr == NULL) {
-	return NULL;
+        return NULL;
     }
     return optionPtr->specPtr;
 }
@@ -1249,12 +1197,10 @@ TkGetOptionSpec(CONST char * name, Tk_OptionTable optionTable)
  *----------------------------------------------------------------------
  */
 
-static int
-SetOptionFromAny(Tcl_Interp * interp, register Tcl_Obj * objPtr)
+static int SetOptionFromAny(Tcl_Interp *interp, register Tcl_Obj *objPtr)
 {
     Tcl_AppendToObj(Tcl_GetObjResult(interp),
-	    "can't convert value to option except via GetOptionFromObj API",
-	    -1);
+                    "can't convert value to option except via GetOptionFromObj API", -1);
     return TCL_ERROR;
 }
 
@@ -1285,25 +1231,23 @@ SetOptionFromAny(Tcl_Interp * interp, register Tcl_Obj * objPtr)
  *--------------------------------------------------------------
  */
 
-int
-Tk_SetOptions(interp, recordPtr, optionTable, objc, objv, tkwin, savePtr,
-	maskPtr)
-    Tcl_Interp *interp;			/* Interpreter for error reporting.
+int Tk_SetOptions(interp, recordPtr, optionTable, objc, objv, tkwin, savePtr, maskPtr)
+Tcl_Interp *interp;         /* Interpreter for error reporting.
 					 * If NULL, then no error message is
 					 * returned.*/
-    char *recordPtr;	    		/* The record to configure. */
-    Tk_OptionTable optionTable;		/* Describes valid options. */
-    int objc;				/* The number of elements in objv. */
-    Tcl_Obj *CONST objv[];		/* Contains one or more name-value
+char *recordPtr;            /* The record to configure. */
+Tk_OptionTable optionTable; /* Describes valid options. */
+int objc;                   /* The number of elements in objv. */
+Tcl_Obj *CONST objv[];      /* Contains one or more name-value
 					 * pairs. */
-    Tk_Window tkwin;			/* Window associated with the thing
+Tk_Window tkwin;            /* Window associated with the thing
 					 * being configured; needed for some
 					 * options (such as colors). */
-    Tk_SavedOptions *savePtr;		/* If non-NULL, the old values of
+Tk_SavedOptions *savePtr;   /* If non-NULL, the old values of
 					 * modified options are saved here
 					 * so that they can be restored
 					 * after an error. */
-    int *maskPtr;			/* It non-NULL, this word is modified
+int *maskPtr;               /* It non-NULL, this word is modified
 					 * on a successful return to hold the
 					 * bit-wise OR of the typeMask fields
 					 * of all options that were modified
@@ -1311,7 +1255,7 @@ Tk_SetOptions(interp, recordPtr, optionTable, objc, objv, tkwin, savePtr,
 					 * to figure out which options
 					 * actually changed. */
 {
-    OptionTable *tablePtr = (OptionTable *) optionTable;
+    OptionTable *tablePtr = (OptionTable *)optionTable;
     Option *optionPtr;
     Tk_SavedOptions *lastSavePtr, *newSavePtr;
     int mask;
@@ -1322,30 +1266,30 @@ Tk_SetOptions(interp, recordPtr, optionTable, objc, objv, tkwin, savePtr,
      * reset widget class if necessary and re-set the defaults
      * in the option table.
      */
-    if (tkwin && objc >= 2 && strcmp(Tcl_GetString(objv[0]),"-class") == 0) {
-	char *new = Tcl_GetString(objv[1]);
-	if (strcmp(new,Tk_Class(tkwin)) != 0) {
-	    Tk_SetClass(tkwin, Tcl_GetString(objv[1]));
-	    if (Tk_InitOptions(interp, recordPtr, optionTable, tkwin) != TCL_OK) {
-		return TCL_ERROR;
-	    }
-	}
-	/* See if option was legal */
-	optionPtr = GetOptionFromObj(interp, objv[0], tablePtr);
-	if (optionPtr == NULL) {
-	    if (interp)
-		Tcl_ResetResult(interp);
-	    objc -= 2;
-	    objv += 2;
-	}
+    if (tkwin && objc >= 2 && strcmp(Tcl_GetString(objv[0]), "-class") == 0) {
+        char *new = Tcl_GetString(objv[1]);
+        if (strcmp(new, Tk_Class(tkwin)) != 0) {
+            Tk_SetClass(tkwin, Tcl_GetString(objv[1]));
+            if (Tk_InitOptions(interp, recordPtr, optionTable, tkwin) != TCL_OK) {
+                return TCL_ERROR;
+            }
+        }
+        /* See if option was legal */
+        optionPtr = GetOptionFromObj(interp, objv[0], tablePtr);
+        if (optionPtr == NULL) {
+            if (interp)
+                Tcl_ResetResult(interp);
+            objc -= 2;
+            objv += 2;
+        }
     }
 #endif
 
     if (savePtr != NULL) {
-	savePtr->recordPtr = recordPtr;
-	savePtr->tkwin = tkwin;
-	savePtr->numItems = 0;
-	savePtr->nextPtr = NULL;
+        savePtr->recordPtr = recordPtr;
+        savePtr->tkwin = tkwin;
+        savePtr->numItems = 0;
+        savePtr->nextPtr = NULL;
     }
     lastSavePtr = savePtr;
 
@@ -1355,62 +1299,59 @@ Tk_SetOptions(interp, recordPtr, optionTable, objc, objv, tkwin, savePtr,
      */
 
     mask = 0;
-    for ( ; objc > 0; objc -= 2, objv += 2) {
-	optionPtr = GetOptionFromObj(interp, objv[0], tablePtr);
-	if (optionPtr == NULL) {
-	    goto error;
-	}
-	if (optionPtr->specPtr->type == TK_OPTION_SYNONYM) {
-	    optionPtr = optionPtr->extra.synonymPtr;
-	}
+    for (; objc > 0; objc -= 2, objv += 2) {
+        optionPtr = GetOptionFromObj(interp, objv[0], tablePtr);
+        if (optionPtr == NULL) {
+            goto error;
+        }
+        if (optionPtr->specPtr->type == TK_OPTION_SYNONYM) {
+            optionPtr = optionPtr->extra.synonymPtr;
+        }
 
-	if (objc < 2) {
-	    if (interp != NULL) {
-		Tcl_AppendStringsToObj(Tcl_GetObjResult(interp),
-			"value for \"", Tcl_GetStringFromObj(*objv, NULL),
-			"\" missing", (char *) NULL);
-		goto error;
-	    }
-	}
-	if ((savePtr != NULL)
-		&& (lastSavePtr->numItems >= TK_NUM_SAVED_OPTIONS)) {
-	    /*
+        if (objc < 2) {
+            if (interp != NULL) {
+                Tcl_AppendStringsToObj(Tcl_GetObjResult(interp), "value for \"",
+                                       Tcl_GetStringFromObj(*objv, NULL), "\" missing",
+                                       (char *)NULL);
+                goto error;
+            }
+        }
+        if ((savePtr != NULL) && (lastSavePtr->numItems >= TK_NUM_SAVED_OPTIONS)) {
+            /*
 	     * We've run out of space for saving old option values.  Allocate
 	     * more space.
 	     */
 
-	    newSavePtr = (Tk_SavedOptions *) ckalloc(sizeof(
-		    Tk_SavedOptions));
-	    newSavePtr->recordPtr = recordPtr;
-	    newSavePtr->tkwin = tkwin;
-	    newSavePtr->numItems = 0;
-	    newSavePtr->nextPtr = NULL;
-	    lastSavePtr->nextPtr = newSavePtr;
-	    lastSavePtr = newSavePtr;
-	}
-	if (DoObjConfig(interp, recordPtr, optionPtr, objv[1], tkwin,
-		(savePtr != NULL) ? &lastSavePtr->items[lastSavePtr->numItems]
-		: (Tk_SavedOption *) NULL) != TCL_OK) {
-	    char msg[100];
+            newSavePtr = (Tk_SavedOptions *)ckalloc(sizeof(Tk_SavedOptions));
+            newSavePtr->recordPtr = recordPtr;
+            newSavePtr->tkwin = tkwin;
+            newSavePtr->numItems = 0;
+            newSavePtr->nextPtr = NULL;
+            lastSavePtr->nextPtr = newSavePtr;
+            lastSavePtr = newSavePtr;
+        }
+        if (DoObjConfig(interp, recordPtr, optionPtr, objv[1], tkwin,
+                        (savePtr != NULL) ? &lastSavePtr->items[lastSavePtr->numItems]
+                                          : (Tk_SavedOption *)NULL) != TCL_OK) {
+            char msg[100];
 
-	    sprintf(msg, "\n    (processing \"%.40s\" option)",
-		    Tcl_GetStringFromObj(*objv, NULL));
-	    Tcl_AddErrorInfo(interp, msg);
-	    goto error;
-	}
-	if (savePtr != NULL) {
-	    lastSavePtr->numItems++;
-	}
-	mask |= optionPtr->specPtr->typeMask;
+            sprintf(msg, "\n    (processing \"%.40s\" option)", Tcl_GetStringFromObj(*objv, NULL));
+            Tcl_AddErrorInfo(interp, msg);
+            goto error;
+        }
+        if (savePtr != NULL) {
+            lastSavePtr->numItems++;
+        }
+        mask |= optionPtr->specPtr->typeMask;
     }
     if (maskPtr != NULL) {
-	*maskPtr = mask;
+        *maskPtr = mask;
     }
     return TCL_OK;
 
-    error:
+error:
     if (savePtr != NULL) {
-	Tk_RestoreSavedOptions(savePtr);
+        Tk_RestoreSavedOptions(savePtr);
     }
     return TCL_ERROR;
 }
@@ -1434,16 +1375,15 @@ Tk_SetOptions(interp, recordPtr, optionTable, objc, objv, tkwin, savePtr,
  *----------------------------------------------------------------------
  */
 
-void
-Tk_RestoreSavedOptions(Tk_SavedOptions * savePtr)
+void Tk_RestoreSavedOptions(Tk_SavedOptions *savePtr)
 {
     int i;
     size_t pointerSize = sizeof(void *);
     Option *optionPtr;
-    Tcl_Obj *newPtr;		/* New object value of option, which we
+    Tcl_Obj *newPtr;   /* New object value of option, which we
 				 * replace with old value and free.  Taken
 				 * from record. */
-    char *internalPtr;		/* Points to internal value of option in
+    char *internalPtr; /* Points to internal value of option in
 				 * record. */
     CONST Tk_OptionSpec *specPtr;
 
@@ -1454,156 +1394,136 @@ Tk_RestoreSavedOptions(Tk_SavedOptions * savePtr)
      */
 
     if (savePtr->nextPtr != NULL) {
-	Tk_RestoreSavedOptions(savePtr->nextPtr);
-	ckfree((char *) savePtr->nextPtr);
-	savePtr->nextPtr = NULL;
+        Tk_RestoreSavedOptions(savePtr->nextPtr);
+        ckfree((char *)savePtr->nextPtr);
+        savePtr->nextPtr = NULL;
     }
     for (i = savePtr->numItems - 1; i >= 0; i--) {
-	optionPtr = savePtr->items[i].optionPtr;
-	specPtr = optionPtr->specPtr;
+        optionPtr = savePtr->items[i].optionPtr;
+        specPtr = optionPtr->specPtr;
 
-	/*
+        /*
 	 * First free the new value of the option, which is currently
 	 * in the record.
 	 */
 
-	if (specPtr->objOffset >= 0) {
-	    newPtr = *((Tcl_Obj **) (savePtr->recordPtr + specPtr->objOffset));
-	} else {
-	    newPtr = NULL;
-	}
-	if (specPtr->internalOffset >= 0) {
-	    internalPtr = savePtr->recordPtr + specPtr->internalOffset;
-	} else {
-	    internalPtr = NULL;
-	}
-	if (optionPtr->flags & OPTION_NEEDS_FREEING) {
-	    FreeResources(optionPtr, newPtr, internalPtr, savePtr->tkwin);
-	}
-	if (newPtr != NULL) {
-	    Tcl_DecrRefCount(newPtr);
-	}
+        if (specPtr->objOffset >= 0) {
+            newPtr = *((Tcl_Obj **)(savePtr->recordPtr + specPtr->objOffset));
+        } else {
+            newPtr = NULL;
+        }
+        if (specPtr->internalOffset >= 0) {
+            internalPtr = savePtr->recordPtr + specPtr->internalOffset;
+        } else {
+            internalPtr = NULL;
+        }
+        if (optionPtr->flags & OPTION_NEEDS_FREEING) {
+            FreeResources(optionPtr, newPtr, internalPtr, savePtr->tkwin);
+        }
+        if (newPtr != NULL) {
+            Tcl_DecrRefCount(newPtr);
+        }
 
-	/*
+        /*
 	 * Now restore the old value of the option.
 	 */
 
-	if (specPtr->objOffset >= 0) {
-	    *((Tcl_Obj **) (savePtr->recordPtr + specPtr->objOffset))
-		    = savePtr->items[i].valuePtr;
-	}
-	if (specPtr->internalOffset >= 0) {
-	    switch (specPtr->type) {
-		case TK_OPTION_BOOLEAN: {
-		    memcpy(internalPtr, &savePtr->items[i].internalForm,
-			    sizeof(int));
-		    break;
-		}
-		case TK_OPTION_INT: {
-		    memcpy(internalPtr, &savePtr->items[i].internalForm,
-			    sizeof(int));
-		    break;
-		}
-		case TK_OPTION_DOUBLE: {
-		    memcpy(internalPtr, &savePtr->items[i].internalForm,
-			    sizeof(double));
-		    break;
-		}
-		case TK_OPTION_STRING: {
-		    memcpy(internalPtr, &savePtr->items[i].internalForm,
-			    pointerSize);
-		    break;
-		}
-		case TK_OPTION_STRING_TABLE: {
-		    memcpy(internalPtr, &savePtr->items[i].internalForm,
-			    sizeof(int));
-		    break;
-		}
-		case TK_OPTION_COLOR: {
-		    memcpy(internalPtr, &savePtr->items[i].internalForm,
-			    pointerSize);
-		    break;
-		}
-		case TK_OPTION_FONT: {
-		    memcpy(internalPtr, &savePtr->items[i].internalForm,
-			    pointerSize);
-		    break;
-		}
-		case TK_OPTION_STYLE: {
-		    memcpy(internalPtr, &savePtr->items[i].internalForm,
-			    pointerSize);
-		    break;
-		}
-		case TK_OPTION_BITMAP: {
-		    memcpy(internalPtr, &savePtr->items[i].internalForm,
-			    sizeof(Pixmap));
-		    break;
-		}
-		case TK_OPTION_BORDER: {
-		    memcpy(internalPtr, &savePtr->items[i].internalForm,
-			    pointerSize);
-		    break;
-		}
-		case TK_OPTION_RELIEF: {
-		    memcpy(internalPtr, &savePtr->items[i].internalForm,
-			    sizeof(int));
-		    break;
-		}
-		case TK_OPTION_CURSOR: {
-		    memcpy(internalPtr, &savePtr->items[i].internalForm,
-			    pointerSize);
-		    Tk_DefineCursor(savePtr->tkwin,
-			    *((Tk_Cursor *) internalPtr));
-		    break;
-		}
-		case TK_OPTION_JUSTIFY: {
-		    memcpy(internalPtr, &savePtr->items[i].internalForm,
-			    sizeof(Tk_Justify));
-		    break;
-		}
-		case TK_OPTION_ANCHOR: {
-		    memcpy(internalPtr, &savePtr->items[i].internalForm,
-			    sizeof(Tk_Anchor));
-		    break;
-		}
-		case TK_OPTION_PIXELS: {
-		    memcpy(internalPtr, &savePtr->items[i].internalForm,
-			    sizeof(int));
-		    break;
-		}
-		case TK_OPTION_WINDOW: {
-		    memcpy(internalPtr, &savePtr->items[i].internalForm,
-			    pointerSize);
-		    break;
-		}
-		case TK_OPTION_SCALARVAR:
-		case TK_OPTION_ARRAYVAR:
-		case TK_OPTION_HASHVAR:
-		case TK_OPTION_CALLBACK:
-		case TK_OPTION_OBJ: {
-		    memcpy(internalPtr, &savePtr->items[i].internalForm,
-			    pointerSize);
+        if (specPtr->objOffset >= 0) {
+            *((Tcl_Obj **)(savePtr->recordPtr + specPtr->objOffset)) = savePtr->items[i].valuePtr;
+        }
+        if (specPtr->internalOffset >= 0) {
+            switch (specPtr->type) {
+            case TK_OPTION_BOOLEAN: {
+                memcpy(internalPtr, &savePtr->items[i].internalForm, sizeof(int));
+                break;
+            }
+            case TK_OPTION_INT: {
+                memcpy(internalPtr, &savePtr->items[i].internalForm, sizeof(int));
+                break;
+            }
+            case TK_OPTION_DOUBLE: {
+                memcpy(internalPtr, &savePtr->items[i].internalForm, sizeof(double));
+                break;
+            }
+            case TK_OPTION_STRING: {
+                memcpy(internalPtr, &savePtr->items[i].internalForm, pointerSize);
+                break;
+            }
+            case TK_OPTION_STRING_TABLE: {
+                memcpy(internalPtr, &savePtr->items[i].internalForm, sizeof(int));
+                break;
+            }
+            case TK_OPTION_COLOR: {
+                memcpy(internalPtr, &savePtr->items[i].internalForm, pointerSize);
+                break;
+            }
+            case TK_OPTION_FONT: {
+                memcpy(internalPtr, &savePtr->items[i].internalForm, pointerSize);
+                break;
+            }
+            case TK_OPTION_STYLE: {
+                memcpy(internalPtr, &savePtr->items[i].internalForm, pointerSize);
+                break;
+            }
+            case TK_OPTION_BITMAP: {
+                memcpy(internalPtr, &savePtr->items[i].internalForm, sizeof(Pixmap));
+                break;
+            }
+            case TK_OPTION_BORDER: {
+                memcpy(internalPtr, &savePtr->items[i].internalForm, pointerSize);
+                break;
+            }
+            case TK_OPTION_RELIEF: {
+                memcpy(internalPtr, &savePtr->items[i].internalForm, sizeof(int));
+                break;
+            }
+            case TK_OPTION_CURSOR: {
+                memcpy(internalPtr, &savePtr->items[i].internalForm, pointerSize);
+                Tk_DefineCursor(savePtr->tkwin, *((Tk_Cursor *)internalPtr));
+                break;
+            }
+            case TK_OPTION_JUSTIFY: {
+                memcpy(internalPtr, &savePtr->items[i].internalForm, sizeof(Tk_Justify));
+                break;
+            }
+            case TK_OPTION_ANCHOR: {
+                memcpy(internalPtr, &savePtr->items[i].internalForm, sizeof(Tk_Anchor));
+                break;
+            }
+            case TK_OPTION_PIXELS: {
+                memcpy(internalPtr, &savePtr->items[i].internalForm, sizeof(int));
+                break;
+            }
+            case TK_OPTION_WINDOW: {
+                memcpy(internalPtr, &savePtr->items[i].internalForm, pointerSize);
+                break;
+            }
+            case TK_OPTION_SCALARVAR:
+            case TK_OPTION_ARRAYVAR:
+            case TK_OPTION_HASHVAR:
+            case TK_OPTION_CALLBACK:
+            case TK_OPTION_OBJ: {
+                memcpy(internalPtr, &savePtr->items[i].internalForm, pointerSize);
 #if 0
 		    LangDebug("restore %s's %s\n",
 			Tk_Class(savePtr->tkwin), optionPtr->specPtr->optionName);
 		    LangDumpVec("Now",1,(Tcl_Obj **) internalPtr);
 #endif
-		    break;
-		}
-		case TK_OPTION_CUSTOM: {
-		    Tk_ObjCustomOption *custom = optionPtr->extra.custom;
-		    if (custom->restoreProc != NULL) {
-			custom->restoreProc(custom->clientData, savePtr->tkwin,
-				internalPtr,
-				(char *)&savePtr->items[i].internalForm);
-		    }
-		    break;
-		}
-		default: {
-		    panic("bad option type in Tk_RestoreSavedOptions");
-		}
-	    }
-	}
+                break;
+            }
+            case TK_OPTION_CUSTOM: {
+                Tk_ObjCustomOption *custom = optionPtr->extra.custom;
+                if (custom->restoreProc != NULL) {
+                    custom->restoreProc(custom->clientData, savePtr->tkwin, internalPtr,
+                                        (char *)&savePtr->items[i].internalForm);
+                }
+                break;
+            }
+            default: {
+                panic("bad option type in Tk_RestoreSavedOptions");
+            }
+            }
+        }
     }
     savePtr->numItems = 0;
 }
@@ -1625,32 +1545,30 @@ Tk_RestoreSavedOptions(Tk_SavedOptions * savePtr)
  *--------------------------------------------------------------
  */
 
-void
-Tk_FreeSavedOptions(Tk_SavedOptions * savePtr)
+void Tk_FreeSavedOptions(Tk_SavedOptions *savePtr)
 {
     int count;
     Tk_SavedOption *savedOptionPtr;
 
     if (savePtr == NULL) {
-	return;
+        return;
     }
     if (savePtr->nextPtr != NULL) {
-	Tk_FreeSavedOptions(savePtr->nextPtr);
-	ckfree((char *) savePtr->nextPtr);
+        Tk_FreeSavedOptions(savePtr->nextPtr);
+        ckfree((char *)savePtr->nextPtr);
     }
     savedOptionPtr = NULL;
     if (savePtr->numItems > 0) {
-	savedOptionPtr = &savePtr->items[savePtr->numItems-1];
+        savedOptionPtr = &savePtr->items[savePtr->numItems - 1];
     }
-    for (count = savePtr->numItems;
-	    count > 0;  count--, savedOptionPtr--) {
-	if (savedOptionPtr->optionPtr->flags & OPTION_NEEDS_FREEING) {
-	    FreeResources(savedOptionPtr->optionPtr, savedOptionPtr->valuePtr,
-		    (char *) &savedOptionPtr->internalForm, savePtr->tkwin);
-	}
-	if (savedOptionPtr->valuePtr != NULL) {
-	    Tcl_DecrRefCount(savedOptionPtr->valuePtr);
-	}
+    for (count = savePtr->numItems; count > 0; count--, savedOptionPtr--) {
+        if (savedOptionPtr->optionPtr->flags & OPTION_NEEDS_FREEING) {
+            FreeResources(savedOptionPtr->optionPtr, savedOptionPtr->valuePtr,
+                          (char *)&savedOptionPtr->internalForm, savePtr->tkwin);
+        }
+        if (savedOptionPtr->valuePtr != NULL) {
+            Tcl_DecrRefCount(savedOptionPtr->valuePtr);
+        }
     }
 }
 
@@ -1671,9 +1589,8 @@ Tk_FreeSavedOptions(Tk_SavedOptions * savePtr)
  *----------------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-void
-Tk_FreeConfigOptions(char * recordPtr, Tk_OptionTable optionTable, Tk_Window tkwin)
+/* ARGSUSED */
+void Tk_FreeConfigOptions(char *recordPtr, Tk_OptionTable optionTable, Tk_Window tkwin)
 {
     OptionTable *tablePtr;
     Option *optionPtr;
@@ -1682,33 +1599,32 @@ Tk_FreeConfigOptions(char * recordPtr, Tk_OptionTable optionTable, Tk_Window tkw
     char *oldInternalPtr;
     CONST Tk_OptionSpec *specPtr;
 
-    for (tablePtr = (OptionTable *) optionTable; tablePtr != NULL;
-	    tablePtr = tablePtr->nextPtr) {
-	for (optionPtr = tablePtr->options, count = tablePtr->numOptions;
-		count > 0; optionPtr++, count--) {
-	    specPtr = optionPtr->specPtr;
-	    if (specPtr->type == TK_OPTION_SYNONYM) {
-		continue;
-	    }
-	    if (specPtr->objOffset >= 0) {
-		oldPtrPtr = (Tcl_Obj **) (recordPtr + specPtr->objOffset);
-		oldPtr = *oldPtrPtr;
-		*oldPtrPtr = NULL;
-	    } else {
-		oldPtr = NULL;
-	    }
-	    if (specPtr->internalOffset >= 0) {
-		oldInternalPtr = recordPtr + specPtr->internalOffset;
-	    } else {
-		oldInternalPtr = NULL;
-	    }
-	    if (optionPtr->flags & OPTION_NEEDS_FREEING) {
-		FreeResources(optionPtr, oldPtr, oldInternalPtr, tkwin);
-	    }
-	    if (oldPtr != NULL) {
-		Tcl_DecrRefCount(oldPtr);
-	    }
-	}
+    for (tablePtr = (OptionTable *)optionTable; tablePtr != NULL; tablePtr = tablePtr->nextPtr) {
+        for (optionPtr = tablePtr->options, count = tablePtr->numOptions; count > 0;
+             optionPtr++, count--) {
+            specPtr = optionPtr->specPtr;
+            if (specPtr->type == TK_OPTION_SYNONYM) {
+                continue;
+            }
+            if (specPtr->objOffset >= 0) {
+                oldPtrPtr = (Tcl_Obj **)(recordPtr + specPtr->objOffset);
+                oldPtr = *oldPtrPtr;
+                *oldPtrPtr = NULL;
+            } else {
+                oldPtr = NULL;
+            }
+            if (specPtr->internalOffset >= 0) {
+                oldInternalPtr = recordPtr + specPtr->internalOffset;
+            } else {
+                oldInternalPtr = NULL;
+            }
+            if (optionPtr->flags & OPTION_NEEDS_FREEING) {
+                FreeResources(optionPtr, oldPtr, oldInternalPtr, tkwin);
+            }
+            if (oldPtr != NULL) {
+                Tcl_DecrRefCount(oldPtr);
+            }
+        }
     }
 }
 
@@ -1730,8 +1646,7 @@ Tk_FreeConfigOptions(char * recordPtr, Tk_OptionTable optionTable, Tk_Window tkw
  *----------------------------------------------------------------------
  */
 
-static void
-FreeResources(Option * optionPtr, Tcl_Obj * objPtr, char * internalPtr, Tk_Window tkwin)
+static void FreeResources(Option *optionPtr, Tcl_Obj *objPtr, char *internalPtr, Tk_Window tkwin)
 {
     int internalFormExists;
 
@@ -1743,97 +1658,96 @@ FreeResources(Option * optionPtr, Tcl_Obj * objPtr, char * internalPtr, Tk_Windo
 
     internalFormExists = optionPtr->specPtr->internalOffset >= 0;
     switch (optionPtr->specPtr->type) {
-	case TK_OPTION_STRING:
-	    if (internalFormExists) {
-		if (*((char **) internalPtr) != NULL) {
-		    ckfree(*((char **) internalPtr));
-		    *((char **) internalPtr) = NULL;
-		}
-	    }
-	    break;
-	case TK_OPTION_SCALARVAR:
-	case TK_OPTION_ARRAYVAR:
-	case TK_OPTION_HASHVAR:
-	case TK_OPTION_CALLBACK:
-	case TK_OPTION_OBJ:
-	    if (internalFormExists) {
-		if (*((Tcl_Obj **) internalPtr) != NULL) {
+    case TK_OPTION_STRING:
+        if (internalFormExists) {
+            if (*((char **)internalPtr) != NULL) {
+                ckfree(*((char **)internalPtr));
+                *((char **)internalPtr) = NULL;
+            }
+        }
+        break;
+    case TK_OPTION_SCALARVAR:
+    case TK_OPTION_ARRAYVAR:
+    case TK_OPTION_HASHVAR:
+    case TK_OPTION_CALLBACK:
+    case TK_OPTION_OBJ:
+        if (internalFormExists) {
+            if (*((Tcl_Obj **)internalPtr) != NULL) {
 #if 0
 		    LangDebug("free %s's %s\n",
 			Tk_Class(tkwin), optionPtr->specPtr->optionName);
 		    LangDumpVec("Was",1,(Tcl_Obj **) internalPtr);
 #endif
-		    Tcl_DecrRefCount(*((Tcl_Obj **) internalPtr));
-		    *((Tcl_Obj **) internalPtr) = NULL;
-		}
-	    }
-	    break;
-	case TK_OPTION_COLOR:
-	    if (internalFormExists) {
-		if (*((XColor **) internalPtr) != NULL) {
-		    Tk_FreeColor(*((XColor **) internalPtr));
-		    *((XColor **) internalPtr) = NULL;
-		}
-	    } else if (objPtr != NULL) {
-		Tk_FreeColorFromObj(tkwin, objPtr);
-	    }
-	    break;
-	case TK_OPTION_FONT:
-	    if (internalFormExists) {
-		Tk_FreeFont(*((Tk_Font *) internalPtr));
-		*((Tk_Font *) internalPtr) = NULL;
-	    } else if (objPtr != NULL) {
-		Tk_FreeFontFromObj(tkwin, objPtr);
-	    }
-	    break;
-	case TK_OPTION_STYLE:
-	    if (internalFormExists) {
-		Tk_FreeStyle(*((Tk_Style *) internalPtr));
-		*((Tk_Style *) internalPtr) = NULL;
-	    } else if (objPtr != NULL) {
-		Tk_FreeStyleFromObj(objPtr);
-	    }
-	    break;
-	case TK_OPTION_BITMAP:
-	    if (internalFormExists) {
-		if (*((Pixmap *) internalPtr) != None) {
-		    Tk_FreeBitmap(Tk_Display(tkwin), *((Pixmap *) internalPtr));
-		    *((Pixmap *) internalPtr) = None;
-		}
-	    } else if (objPtr != NULL) {
-		Tk_FreeBitmapFromObj(tkwin, objPtr);
-	    }
-	    break;
-	case TK_OPTION_BORDER:
-	    if (internalFormExists) {
-		if (*((Tk_3DBorder *) internalPtr) != NULL) {
-		    Tk_Free3DBorder(*((Tk_3DBorder *) internalPtr));
-		    *((Tk_3DBorder *) internalPtr) = NULL;
-		}
-	    } else if (objPtr != NULL) {
-		Tk_Free3DBorderFromObj(tkwin, objPtr);
-	    }
-	    break;
-	case TK_OPTION_CURSOR:
-	    if (internalFormExists) {
-		if (*((Tk_Cursor *) internalPtr) != None) {
-		    Tk_FreeCursor(Tk_Display(tkwin),
-			    *((Tk_Cursor *) internalPtr));
-		    *((Tk_Cursor *) internalPtr) = None;
-		}
-	    } else if (objPtr != NULL) {
-		Tk_FreeCursorFromObj(tkwin, objPtr);
-	    }
-	    break;
-	case TK_OPTION_CUSTOM: {
-	    Tk_ObjCustomOption *custom = optionPtr->extra.custom;
-	    if (internalFormExists && custom->freeProc != NULL) {
-		custom->freeProc(custom->clientData, tkwin, internalPtr);
-	    }
-	    break;
-	}
-	default:
-	    break;
+                Tcl_DecrRefCount(*((Tcl_Obj **)internalPtr));
+                *((Tcl_Obj **)internalPtr) = NULL;
+            }
+        }
+        break;
+    case TK_OPTION_COLOR:
+        if (internalFormExists) {
+            if (*((XColor **)internalPtr) != NULL) {
+                Tk_FreeColor(*((XColor **)internalPtr));
+                *((XColor **)internalPtr) = NULL;
+            }
+        } else if (objPtr != NULL) {
+            Tk_FreeColorFromObj(tkwin, objPtr);
+        }
+        break;
+    case TK_OPTION_FONT:
+        if (internalFormExists) {
+            Tk_FreeFont(*((Tk_Font *)internalPtr));
+            *((Tk_Font *)internalPtr) = NULL;
+        } else if (objPtr != NULL) {
+            Tk_FreeFontFromObj(tkwin, objPtr);
+        }
+        break;
+    case TK_OPTION_STYLE:
+        if (internalFormExists) {
+            Tk_FreeStyle(*((Tk_Style *)internalPtr));
+            *((Tk_Style *)internalPtr) = NULL;
+        } else if (objPtr != NULL) {
+            Tk_FreeStyleFromObj(objPtr);
+        }
+        break;
+    case TK_OPTION_BITMAP:
+        if (internalFormExists) {
+            if (*((Pixmap *)internalPtr) != None) {
+                Tk_FreeBitmap(Tk_Display(tkwin), *((Pixmap *)internalPtr));
+                *((Pixmap *)internalPtr) = None;
+            }
+        } else if (objPtr != NULL) {
+            Tk_FreeBitmapFromObj(tkwin, objPtr);
+        }
+        break;
+    case TK_OPTION_BORDER:
+        if (internalFormExists) {
+            if (*((Tk_3DBorder *)internalPtr) != NULL) {
+                Tk_Free3DBorder(*((Tk_3DBorder *)internalPtr));
+                *((Tk_3DBorder *)internalPtr) = NULL;
+            }
+        } else if (objPtr != NULL) {
+            Tk_Free3DBorderFromObj(tkwin, objPtr);
+        }
+        break;
+    case TK_OPTION_CURSOR:
+        if (internalFormExists) {
+            if (*((Tk_Cursor *)internalPtr) != None) {
+                Tk_FreeCursor(Tk_Display(tkwin), *((Tk_Cursor *)internalPtr));
+                *((Tk_Cursor *)internalPtr) = None;
+            }
+        } else if (objPtr != NULL) {
+            Tk_FreeCursorFromObj(tkwin, objPtr);
+        }
+        break;
+    case TK_OPTION_CUSTOM: {
+        Tk_ObjCustomOption *custom = optionPtr->extra.custom;
+        if (internalFormExists && custom->freeProc != NULL) {
+            custom->freeProc(custom->clientData, tkwin, internalPtr);
+        }
+        break;
+    }
+    default:
+        break;
     }
 }
 
@@ -1866,11 +1780,11 @@ FreeResources(Option * optionPtr, Tcl_Obj * objPtr, char * internalPtr, Tk_Windo
  *--------------------------------------------------------------
  */
 
-Tcl_Obj *
-Tk_GetOptionInfo(Tcl_Interp * interp, char * recordPtr, Tk_OptionTable optionTable, Tcl_Obj * namePtr, Tk_Window tkwin)
+Tcl_Obj *Tk_GetOptionInfo(Tcl_Interp *interp, char *recordPtr, Tk_OptionTable optionTable,
+                          Tcl_Obj *namePtr, Tk_Window tkwin)
 {
     Tcl_Obj *resultPtr;
-    OptionTable *tablePtr = (OptionTable *) optionTable;
+    OptionTable *tablePtr = (OptionTable *)optionTable;
     Option *optionPtr;
     int count;
 
@@ -1880,14 +1794,14 @@ Tk_GetOptionInfo(Tcl_Interp * interp, char * recordPtr, Tk_OptionTable optionTab
      */
 
     if (namePtr != NULL) {
-	optionPtr = GetOptionFromObj(interp, namePtr, tablePtr);
-	if (optionPtr == NULL) {
-	    return (Tcl_Obj *) NULL;
-	}
-	if (optionPtr->specPtr->type == TK_OPTION_SYNONYM) {
-	    optionPtr = optionPtr->extra.synonymPtr;
-	}
-	return GetConfigList(interp, recordPtr, optionPtr, tkwin);
+        optionPtr = GetOptionFromObj(interp, namePtr, tablePtr);
+        if (optionPtr == NULL) {
+            return (Tcl_Obj *)NULL;
+        }
+        if (optionPtr->specPtr->type == TK_OPTION_SYNONYM) {
+            optionPtr = optionPtr->extra.synonymPtr;
+        }
+        return GetConfigList(interp, recordPtr, optionPtr, tkwin);
     }
 
     /*
@@ -1895,13 +1809,13 @@ Tk_GetOptionInfo(Tcl_Interp * interp, char * recordPtr, Tk_OptionTable optionTab
      * their information.
      */
 
-    resultPtr = Tcl_NewListObj(0, (Tcl_Obj **) NULL);
+    resultPtr = Tcl_NewListObj(0, (Tcl_Obj **)NULL);
     for (; tablePtr != NULL; tablePtr = tablePtr->nextPtr) {
-	for (optionPtr = tablePtr->options, count = tablePtr->numOptions;
-		count > 0; optionPtr++, count--) {
-	    Tcl_ListObjAppendElement(interp, resultPtr,
-		    GetConfigList(interp, recordPtr, optionPtr, tkwin));
-	}
+        for (optionPtr = tablePtr->options, count = tablePtr->numOptions; count > 0;
+             optionPtr++, count--) {
+            Tcl_ListObjAppendElement(interp, resultPtr,
+                                     GetConfigList(interp, recordPtr, optionPtr, tkwin));
+        }
     }
     return resultPtr;
 }
@@ -1924,60 +1838,57 @@ Tk_GetOptionInfo(Tcl_Interp * interp, char * recordPtr, Tk_OptionTable optionTab
  *--------------------------------------------------------------
  */
 
-static Tcl_Obj *
-GetConfigList(Tcl_Interp * interp, char * recordPtr, Option * optionPtr, Tk_Window tkwin)
+static Tcl_Obj *GetConfigList(Tcl_Interp *interp, char *recordPtr, Option *optionPtr,
+                              Tk_Window tkwin)
 {
     Tcl_Obj *listPtr, *elementPtr;
 
-    listPtr = Tcl_NewListObj(0, (Tcl_Obj **) NULL);
-    Tcl_ListObjAppendElement(interp, listPtr,
-	    Tcl_NewStringObj(optionPtr->specPtr->optionName, -1));
+    listPtr = Tcl_NewListObj(0, (Tcl_Obj **)NULL);
+    Tcl_ListObjAppendElement(interp, listPtr, Tcl_NewStringObj(optionPtr->specPtr->optionName, -1));
 
     if (optionPtr->specPtr->type == TK_OPTION_SYNONYM) {
-	elementPtr = Tcl_NewStringObj(
-		optionPtr->extra.synonymPtr->specPtr->optionName, -1);
-	Tcl_ListObjAppendElement(interp, listPtr, elementPtr);
+        elementPtr = Tcl_NewStringObj(optionPtr->extra.synonymPtr->specPtr->optionName, -1);
+        Tcl_ListObjAppendElement(interp, listPtr, elementPtr);
     } else {
-	if (optionPtr->dbNameUID == NULL) {
-	    elementPtr = Tcl_NewObj();
-	} else {
-	    elementPtr = Tcl_NewStringObj(optionPtr->dbNameUID, -1);
-	}
-	Tcl_ListObjAppendElement(interp, listPtr, elementPtr);
+        if (optionPtr->dbNameUID == NULL) {
+            elementPtr = Tcl_NewObj();
+        } else {
+            elementPtr = Tcl_NewStringObj(optionPtr->dbNameUID, -1);
+        }
+        Tcl_ListObjAppendElement(interp, listPtr, elementPtr);
 
-	if (optionPtr->dbClassUID == NULL) {
-	    elementPtr = Tcl_NewObj();
-	} else {
-	    elementPtr = Tcl_NewStringObj(optionPtr->dbClassUID, -1);
-	}
-	Tcl_ListObjAppendElement(interp, listPtr, elementPtr);
+        if (optionPtr->dbClassUID == NULL) {
+            elementPtr = Tcl_NewObj();
+        } else {
+            elementPtr = Tcl_NewStringObj(optionPtr->dbClassUID, -1);
+        }
+        Tcl_ListObjAppendElement(interp, listPtr, elementPtr);
 
-	if ((tkwin != NULL) && ((optionPtr->specPtr->type == TK_OPTION_COLOR)
-		|| (optionPtr->specPtr->type == TK_OPTION_BORDER))
-		&& (Tk_Depth(tkwin) <= 1)
-		&& (optionPtr->extra.monoColorPtr != NULL)) {
-	    elementPtr = optionPtr->extra.monoColorPtr;
-	    Tcl_IncrRefCount(elementPtr);
-	} else if (optionPtr->defaultPtr != NULL) {
-	    elementPtr = optionPtr->defaultPtr;
-	    Tcl_IncrRefCount(elementPtr);
-	} else {
-	    elementPtr = Tcl_NewObj();
-	}
-	Tcl_ListObjAppendElement(interp, listPtr, elementPtr);
+        if ((tkwin != NULL) &&
+            ((optionPtr->specPtr->type == TK_OPTION_COLOR) ||
+             (optionPtr->specPtr->type == TK_OPTION_BORDER)) &&
+            (Tk_Depth(tkwin) <= 1) && (optionPtr->extra.monoColorPtr != NULL)) {
+            elementPtr = optionPtr->extra.monoColorPtr;
+            Tcl_IncrRefCount(elementPtr);
+        } else if (optionPtr->defaultPtr != NULL) {
+            elementPtr = optionPtr->defaultPtr;
+            Tcl_IncrRefCount(elementPtr);
+        } else {
+            elementPtr = Tcl_NewObj();
+        }
+        Tcl_ListObjAppendElement(interp, listPtr, elementPtr);
 
-	if (optionPtr->specPtr->objOffset >= 0) {
-	    elementPtr = *((Tcl_Obj **) (recordPtr
-		    + optionPtr->specPtr->objOffset));
-	    if (elementPtr == NULL) {
-		elementPtr = Tcl_NewObj();
-	    } else {
-		Tcl_IncrRefCount(elementPtr);
-	    }
-	} else {
-	    elementPtr = GetObjectForOption(interp, recordPtr, optionPtr, tkwin);
-	}
-	Tcl_ListObjAppendElement(interp, listPtr, elementPtr);
+        if (optionPtr->specPtr->objOffset >= 0) {
+            elementPtr = *((Tcl_Obj **)(recordPtr + optionPtr->specPtr->objOffset));
+            if (elementPtr == NULL) {
+                elementPtr = Tcl_NewObj();
+            } else {
+                Tcl_IncrRefCount(elementPtr);
+            }
+        } else {
+            elementPtr = GetObjectForOption(interp, recordPtr, optionPtr, tkwin);
+        }
+        Tcl_ListObjAppendElement(interp, listPtr, elementPtr);
     }
     return listPtr;
 }
@@ -2002,148 +1913,142 @@ GetConfigList(Tcl_Interp * interp, char * recordPtr, Option * optionPtr, Tk_Wind
  *----------------------------------------------------------------------
  */
 
-static Tcl_Obj *
-GetObjectForOption(Tcl_Interp * interp, char * recordPtr, Option * optionPtr, Tk_Window tkwin)
+static Tcl_Obj *GetObjectForOption(Tcl_Interp *interp, char *recordPtr, Option *optionPtr,
+                                   Tk_Window tkwin)
 {
     Tcl_Obj *objPtr;
-    char *internalPtr;		/* Points to internal value of option in
+    char *internalPtr; /* Points to internal value of option in
 				 * record. */
 
     internalPtr = recordPtr + optionPtr->specPtr->internalOffset;
     objPtr = NULL;
     switch (optionPtr->specPtr->type) {
-	case TK_OPTION_BOOLEAN: {
-	    objPtr = Tcl_NewIntObj(*((int *) internalPtr));
-	    break;
-	}
-	case TK_OPTION_INT: {
-	    objPtr = Tcl_NewIntObj(*((int *) internalPtr));
-	    break;
-	}
-	case TK_OPTION_DOUBLE: {
-	    objPtr = Tcl_NewDoubleObj(*((double *) internalPtr));
-	    break;
-	}
-	case TK_OPTION_STRING: {
-	    objPtr = Tcl_NewStringObj(*((char **) internalPtr), -1);
-	    break;
-	}
-	case TK_OPTION_STRING_TABLE: {
-	    objPtr = Tcl_NewStringObj(
-		    ((char **) optionPtr->specPtr->clientData)[
-		    *((int *) internalPtr)], -1);
-	    break;
-	}
-	case TK_OPTION_COLOR: {
-	    XColor *colorPtr = *((XColor **) internalPtr);
-	    if (colorPtr != NULL) {
-		objPtr = Tcl_NewStringObj(Tk_NameOfColor(colorPtr), -1);
-	    }
-	    break;
-	}
-	case TK_OPTION_FONT: {
-	    Tk_Font tkfont = *((Tk_Font *) internalPtr);
-	    if (tkfont != NULL) {
-		objPtr = LangFontObj(interp,tkfont,NULL);
-	    }
-	    break;
-	}
-	case TK_OPTION_STYLE: {
-	    Tk_Style style = *((Tk_Style *) internalPtr);
-	    if (style != NULL) {
-		objPtr = Tcl_NewStringObj(Tk_NameOfStyle(style), -1);
-	    }
-	    break;
-	}
-	case TK_OPTION_BITMAP: {
-	    Pixmap pixmap = *((Pixmap *) internalPtr);
-	    if (pixmap != None) {
-		objPtr = Tcl_NewStringObj(Tk_NameOfBitmap(Tk_Display(tkwin),
-			pixmap), -1);
-	    }
-	    break;
-	}
-	case TK_OPTION_BORDER: {
-	    Tk_3DBorder border = *((Tk_3DBorder *) internalPtr);
-	    if (border != NULL) {
-		objPtr = Tcl_NewStringObj(Tk_NameOf3DBorder(border), -1);
-	    }
-	    break;
-	}
-	case TK_OPTION_RELIEF: {
-	    objPtr = Tcl_NewStringObj(Tk_NameOfRelief(
-		    *((int *) internalPtr)), -1);
-	    break;
-	}
-	case TK_OPTION_CURSOR: {
-	    Tk_Cursor cursor = *((Tk_Cursor *) internalPtr);
-	    if (cursor != None) {
-		objPtr = Tcl_NewStringObj(
-			Tk_NameOfCursor(Tk_Display(tkwin), cursor), -1);
+    case TK_OPTION_BOOLEAN: {
+        objPtr = Tcl_NewIntObj(*((int *)internalPtr));
+        break;
+    }
+    case TK_OPTION_INT: {
+        objPtr = Tcl_NewIntObj(*((int *)internalPtr));
+        break;
+    }
+    case TK_OPTION_DOUBLE: {
+        objPtr = Tcl_NewDoubleObj(*((double *)internalPtr));
+        break;
+    }
+    case TK_OPTION_STRING: {
+        objPtr = Tcl_NewStringObj(*((char **)internalPtr), -1);
+        break;
+    }
+    case TK_OPTION_STRING_TABLE: {
+        objPtr =
+            Tcl_NewStringObj(((char **)optionPtr->specPtr->clientData)[*((int *)internalPtr)], -1);
+        break;
+    }
+    case TK_OPTION_COLOR: {
+        XColor *colorPtr = *((XColor **)internalPtr);
+        if (colorPtr != NULL) {
+            objPtr = Tcl_NewStringObj(Tk_NameOfColor(colorPtr), -1);
+        }
+        break;
+    }
+    case TK_OPTION_FONT: {
+        Tk_Font tkfont = *((Tk_Font *)internalPtr);
+        if (tkfont != NULL) {
+            objPtr = LangFontObj(interp, tkfont, NULL);
+        }
+        break;
+    }
+    case TK_OPTION_STYLE: {
+        Tk_Style style = *((Tk_Style *)internalPtr);
+        if (style != NULL) {
+            objPtr = Tcl_NewStringObj(Tk_NameOfStyle(style), -1);
+        }
+        break;
+    }
+    case TK_OPTION_BITMAP: {
+        Pixmap pixmap = *((Pixmap *)internalPtr);
+        if (pixmap != None) {
+            objPtr = Tcl_NewStringObj(Tk_NameOfBitmap(Tk_Display(tkwin), pixmap), -1);
+        }
+        break;
+    }
+    case TK_OPTION_BORDER: {
+        Tk_3DBorder border = *((Tk_3DBorder *)internalPtr);
+        if (border != NULL) {
+            objPtr = Tcl_NewStringObj(Tk_NameOf3DBorder(border), -1);
+        }
+        break;
+    }
+    case TK_OPTION_RELIEF: {
+        objPtr = Tcl_NewStringObj(Tk_NameOfRelief(*((int *)internalPtr)), -1);
+        break;
+    }
+    case TK_OPTION_CURSOR: {
+        Tk_Cursor cursor = *((Tk_Cursor *)internalPtr);
+        if (cursor != None) {
+            objPtr = Tcl_NewStringObj(Tk_NameOfCursor(Tk_Display(tkwin), cursor), -1);
 #ifdef _LANG
-	    {
-	     Tcl_Obj **elemv;
-	     int elemc;
-	     Tcl_ListObjGetElements(interp,objPtr,&elemc,&elemv);
-	    }
+            {
+                Tcl_Obj **elemv;
+                int elemc;
+                Tcl_ListObjGetElements(interp, objPtr, &elemc, &elemv);
+            }
 #endif
-	    }
-	    break;
-	}
-	case TK_OPTION_JUSTIFY: {
-	    objPtr = Tcl_NewStringObj(Tk_NameOfJustify(
-		    *((Tk_Justify *) internalPtr)), -1);
-	    break;
-	}
-	case TK_OPTION_ANCHOR: {
-	    objPtr = Tcl_NewStringObj(Tk_NameOfAnchor(
-		    *((Tk_Anchor *) internalPtr)), -1);
-	    break;
-	}
-	case TK_OPTION_PIXELS: {
-	    objPtr = Tcl_NewIntObj(*((int *) internalPtr));
-	    break;
-	}
-	case TK_OPTION_WINDOW: {
-	    Tk_Window tkwin = *((Tk_Window *) internalPtr);
-	    if (tkwin != NULL) {
-		objPtr = LangWidgetObj(interp,tkwin);
-	    }
-	    break;
-	}
-	case TK_OPTION_SCALARVAR:
-	case TK_OPTION_ARRAYVAR:
-	case TK_OPTION_HASHVAR: {
-	    LangSetVar(&objPtr,*((Tcl_Obj **) internalPtr));
-	    break;
-	}
-	
-	case TK_OPTION_CALLBACK:
-	case TK_OPTION_OBJ: {
-	    Tcl_Obj *obj = *((Tcl_Obj **) internalPtr);
-	    if (obj != NULL) {
-		Tcl_IncrRefCount(obj);
-		objPtr = obj;
+        }
+        break;
+    }
+    case TK_OPTION_JUSTIFY: {
+        objPtr = Tcl_NewStringObj(Tk_NameOfJustify(*((Tk_Justify *)internalPtr)), -1);
+        break;
+    }
+    case TK_OPTION_ANCHOR: {
+        objPtr = Tcl_NewStringObj(Tk_NameOfAnchor(*((Tk_Anchor *)internalPtr)), -1);
+        break;
+    }
+    case TK_OPTION_PIXELS: {
+        objPtr = Tcl_NewIntObj(*((int *)internalPtr));
+        break;
+    }
+    case TK_OPTION_WINDOW: {
+        Tk_Window tkwin = *((Tk_Window *)internalPtr);
+        if (tkwin != NULL) {
+            objPtr = LangWidgetObj(interp, tkwin);
+        }
+        break;
+    }
+    case TK_OPTION_SCALARVAR:
+    case TK_OPTION_ARRAYVAR:
+    case TK_OPTION_HASHVAR: {
+        LangSetVar(&objPtr, *((Tcl_Obj **)internalPtr));
+        break;
+    }
+
+    case TK_OPTION_CALLBACK:
+    case TK_OPTION_OBJ: {
+        Tcl_Obj *obj = *((Tcl_Obj **)internalPtr);
+        if (obj != NULL) {
+            Tcl_IncrRefCount(obj);
+            objPtr = obj;
 #if 0
 		LangDebug("return %s's %s\n",
 			Tk_Class(tkwin), optionPtr->specPtr->optionName);
 		LangDumpVec("Now",1,&obj);
 #endif
-	    }
-	    break;
-	}
-	case TK_OPTION_CUSTOM: {
-	    Tk_ObjCustomOption *custom = optionPtr->extra.custom;
-	    objPtr = custom->getProc(custom->clientData, tkwin, recordPtr,
-		    optionPtr->specPtr->internalOffset);
-	    break;
-	}
-	default: {
-	    panic("bad option type in GetObjectForOption");
-	}
+        }
+        break;
+    }
+    case TK_OPTION_CUSTOM: {
+        Tk_ObjCustomOption *custom = optionPtr->extra.custom;
+        objPtr = custom->getProc(custom->clientData, tkwin, recordPtr,
+                                 optionPtr->specPtr->internalOffset);
+        break;
+    }
+    default: {
+        panic("bad option type in GetObjectForOption");
+    }
     }
     if (objPtr == NULL) {
-	objPtr = Tcl_NewObj();
+        objPtr = Tcl_NewObj();
     }
     return objPtr;
 }
@@ -2168,35 +2073,35 @@ GetObjectForOption(Tcl_Interp * interp, char * recordPtr, Option * optionPtr, Tk
  *----------------------------------------------------------------------
  */
 
-Tcl_Obj *
-Tk_GetOptionValue(Tcl_Interp * interp, char * recordPtr, Tk_OptionTable optionTable, Tcl_Obj * namePtr, Tk_Window tkwin)
+Tcl_Obj *Tk_GetOptionValue(Tcl_Interp *interp, char *recordPtr, Tk_OptionTable optionTable,
+                           Tcl_Obj *namePtr, Tk_Window tkwin)
 {
-    OptionTable *tablePtr = (OptionTable *) optionTable;
+    OptionTable *tablePtr = (OptionTable *)optionTable;
     Option *optionPtr;
     Tcl_Obj *resultPtr;
 
     optionPtr = GetOptionFromObj(interp, namePtr, tablePtr);
     if (optionPtr == NULL) {
-	return NULL;
+        return NULL;
     }
     if (optionPtr->specPtr->type == TK_OPTION_SYNONYM) {
-	optionPtr = optionPtr->extra.synonymPtr;
+        optionPtr = optionPtr->extra.synonymPtr;
     }
     if (optionPtr->specPtr->objOffset >= 0) {
-	resultPtr = *((Tcl_Obj **) (recordPtr + optionPtr->specPtr->objOffset));
-	if (resultPtr == NULL) {
-	    /*
+        resultPtr = *((Tcl_Obj **)(recordPtr + optionPtr->specPtr->objOffset));
+        if (resultPtr == NULL) {
+            /*
 	     * This option has a null value and is represented by a null
 	     * object pointer.  We can't return the null pointer, since that
 	     * would indicate an error.  Instead, return a new empty object.
 	     */
 
-	    resultPtr = Tcl_NewObj();
-	} else {
-	    Tcl_IncrRefCount(resultPtr);
-	}
+            resultPtr = Tcl_NewObj();
+        } else {
+            Tcl_IncrRefCount(resultPtr);
+        }
     } else {
-	resultPtr = GetObjectForOption(interp, recordPtr, optionPtr, tkwin);
+        resultPtr = GetObjectForOption(interp, recordPtr, optionPtr, tkwin);
     }
     return resultPtr;
 }
@@ -2226,20 +2131,18 @@ Tk_GetOptionValue(Tcl_Interp * interp, char * recordPtr, Tk_OptionTable optionTa
  *----------------------------------------------------------------------
  */
 
-Tcl_Obj *
-TkDebugConfig(Tcl_Interp * interp, Tk_OptionTable table)
+Tcl_Obj *TkDebugConfig(Tcl_Interp *interp, Tk_OptionTable table)
 {
-    OptionTable *tablePtr = (OptionTable *) table;
+    OptionTable *tablePtr = (OptionTable *)table;
     Tcl_HashTable *hashTablePtr;
     Tcl_HashEntry *hashEntryPtr;
     Tcl_HashSearch search;
     Tcl_Obj *objPtr;
 
     objPtr = Tcl_NewObj();
-    hashTablePtr = (Tcl_HashTable *) Tcl_GetAssocData(interp, OPTION_HASH_KEY,
-	    NULL);
+    hashTablePtr = (Tcl_HashTable *)Tcl_GetAssocData(interp, OPTION_HASH_KEY, NULL);
     if (hashTablePtr == NULL) {
-	return objPtr;
+        return objPtr;
     }
 
     /*
@@ -2247,24 +2150,20 @@ TkDebugConfig(Tcl_Interp * interp, Tk_OptionTable table)
      * one we want still is valid.
      */
 
-    for (hashEntryPtr = Tcl_FirstHashEntry(hashTablePtr, &search);
-	    hashEntryPtr != NULL;
-	    hashEntryPtr = Tcl_NextHashEntry(&search)) {
-	if (tablePtr == (OptionTable *) Tcl_GetHashValue(hashEntryPtr)) {
-	    for ( ; tablePtr != NULL; tablePtr = tablePtr->nextPtr) {
-		Tcl_ListObjAppendElement((Tcl_Interp *) NULL, objPtr,
-			Tcl_NewIntObj(tablePtr->refCount));
-		Tcl_ListObjAppendElement((Tcl_Interp *) NULL, objPtr,
-			Tcl_NewIntObj(tablePtr->numOptions));
-		Tcl_ListObjAppendElement((Tcl_Interp *) NULL, objPtr,
-			Tcl_NewStringObj(
-				tablePtr->options[0].specPtr->optionName,
-			-1));
-	    }
-	    break;
-	}
+    for (hashEntryPtr = Tcl_FirstHashEntry(hashTablePtr, &search); hashEntryPtr != NULL;
+         hashEntryPtr = Tcl_NextHashEntry(&search)) {
+        if (tablePtr == (OptionTable *)Tcl_GetHashValue(hashEntryPtr)) {
+            for (; tablePtr != NULL; tablePtr = tablePtr->nextPtr) {
+                Tcl_ListObjAppendElement((Tcl_Interp *)NULL, objPtr,
+                                         Tcl_NewIntObj(tablePtr->refCount));
+                Tcl_ListObjAppendElement((Tcl_Interp *)NULL, objPtr,
+                                         Tcl_NewIntObj(tablePtr->numOptions));
+                Tcl_ListObjAppendElement(
+                    (Tcl_Interp *)NULL, objPtr,
+                    Tcl_NewStringObj(tablePtr->options[0].specPtr->optionName, -1));
+            }
+            break;
+        }
     }
     return objPtr;
 }
-
-

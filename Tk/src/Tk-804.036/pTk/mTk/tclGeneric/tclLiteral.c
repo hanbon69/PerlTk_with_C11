@@ -23,21 +23,17 @@
  * a literal's hash table to make it larger.
  */
 
-#define REBUILD_MULTIPLIER	3
+#define REBUILD_MULTIPLIER 3
 
 /*
  * Procedure prototypes for static procedures in this file:
  */
 
-static int		AddLocalLiteralEntry _ANSI_ARGS_((
-			    CompileEnv *envPtr, LiteralEntry *globalPtr,
-			    int localHash));
-static void		ExpandLocalLiteralArray _ANSI_ARGS_((
-			    CompileEnv *envPtr));
-static unsigned int	HashString _ANSI_ARGS_((CONST char *bytes,
-			    int length));
-static void		RebuildLiteralTable _ANSI_ARGS_((
-			    LiteralTable *tablePtr));
+static int AddLocalLiteralEntry _ANSI_ARGS_((CompileEnv * envPtr, LiteralEntry *globalPtr,
+                                             int localHash));
+static void ExpandLocalLiteralArray _ANSI_ARGS_((CompileEnv * envPtr));
+static unsigned int HashString _ANSI_ARGS_((CONST char *bytes, int length));
+static void RebuildLiteralTable _ANSI_ARGS_((LiteralTable * tablePtr));
 
 /*
  *----------------------------------------------------------------------
@@ -57,12 +53,10 @@ static void		RebuildLiteralTable _ANSI_ARGS_((
  *----------------------------------------------------------------------
  */
 
-void
-TclInitLiteralTable(register LiteralTable * tablePtr)
+void TclInitLiteralTable(register LiteralTable *tablePtr)
 {
 #if (TCL_SMALL_HASH_TABLE != 4)
-    panic("TclInitLiteralTable: TCL_SMALL_HASH_TABLE is %d, not 4\n",
-	    TCL_SMALL_HASH_TABLE);
+    panic("TclInitLiteralTable: TCL_SMALL_HASH_TABLE is %d, not 4\n", TCL_SMALL_HASH_TABLE);
 #endif
 
     tablePtr->buckets = tablePtr->staticBuckets;
@@ -70,7 +64,7 @@ TclInitLiteralTable(register LiteralTable * tablePtr)
     tablePtr->staticBuckets[2] = tablePtr->staticBuckets[3] = 0;
     tablePtr->numBuckets = TCL_SMALL_HASH_TABLE;
     tablePtr->numEntries = 0;
-    tablePtr->rebuildSize = TCL_SMALL_HASH_TABLE*REBUILD_MULTIPLIER;
+    tablePtr->rebuildSize = TCL_SMALL_HASH_TABLE * REBUILD_MULTIPLIER;
     tablePtr->mask = 3;
 }
 
@@ -94,8 +88,7 @@ TclInitLiteralTable(register LiteralTable * tablePtr)
  *----------------------------------------------------------------------
  */
 
-void
-TclDeleteLiteralTable(Tcl_Interp * interp, LiteralTable * tablePtr)
+void TclDeleteLiteralTable(Tcl_Interp *interp, LiteralTable *tablePtr)
 {
     LiteralEntry *entryPtr;
     int i, start;
@@ -107,19 +100,19 @@ TclDeleteLiteralTable(Tcl_Interp * interp, LiteralTable * tablePtr)
      */
 
 #ifdef TCL_COMPILE_DEBUG
-    TclVerifyGlobalLiteralTable((Interp *) interp);
+    TclVerifyGlobalLiteralTable((Interp *)interp);
 #endif /*TCL_COMPILE_DEBUG*/
 
     start = 0;
     while (tablePtr->numEntries > 0) {
-	for (i = start;  i < tablePtr->numBuckets;  i++) {
-	    entryPtr = tablePtr->buckets[i];
-	    if (entryPtr != NULL) {
-		TclReleaseLiteral(interp, entryPtr->objPtr);
-		start = i;
-		break;
-	    }
-	}
+        for (i = start; i < tablePtr->numBuckets; i++) {
+            entryPtr = tablePtr->buckets[i];
+            if (entryPtr != NULL) {
+                TclReleaseLiteral(interp, entryPtr->objPtr);
+                start = i;
+                break;
+            }
+        }
     }
 
     /*
@@ -127,7 +120,7 @@ TclDeleteLiteralTable(Tcl_Interp * interp, LiteralTable * tablePtr)
      */
 
     if (tablePtr->buckets != tablePtr->staticBuckets) {
-	ckfree((char *) tablePtr->buckets);
+        ckfree((char *)tablePtr->buckets);
     }
 }
 
@@ -159,8 +152,7 @@ TclDeleteLiteralTable(Tcl_Interp * interp, LiteralTable * tablePtr)
  *----------------------------------------------------------------------
  */
 
-int
-TclRegisterLiteral(CompileEnv * envPtr, register char * bytes, int length, int onHeap)
+int TclRegisterLiteral(CompileEnv *envPtr, register char *bytes, int length, int onHeap)
 {
     Interp *iPtr = envPtr->iPtr;
     LiteralTable *globalTablePtr = &(iPtr->literalTable);
@@ -173,7 +165,7 @@ TclRegisterLiteral(CompileEnv * envPtr, register char * bytes, int length, int o
     char buf[TCL_INTEGER_SPACE];
 
     if (length < 0) {
-	length = (bytes? strlen(bytes) : 0);
+        length = (bytes ? strlen(bytes) : 0);
     }
     hash = HashString(bytes, length);
 
@@ -183,23 +175,22 @@ TclRegisterLiteral(CompileEnv * envPtr, register char * bytes, int length, int o
      */
 
     localHash = (hash & localTablePtr->mask);
-    for (localPtr = localTablePtr->buckets[localHash];
-	  localPtr != NULL;  localPtr = localPtr->nextPtr) {
-	objPtr = localPtr->objPtr;
-	if ((objPtr->length == length) && ((length == 0)
-		|| ((objPtr->bytes[0] == bytes[0])
-			&& (memcmp(objPtr->bytes, bytes, (unsigned) length)
-				== 0)))) {
-	    if (onHeap) {
-		ckfree(bytes);
-	    }
-	    objIndex = (localPtr - envPtr->literalArrayPtr);
+    for (localPtr = localTablePtr->buckets[localHash]; localPtr != NULL;
+         localPtr = localPtr->nextPtr) {
+        objPtr = localPtr->objPtr;
+        if ((objPtr->length == length) &&
+            ((length == 0) || ((objPtr->bytes[0] == bytes[0]) &&
+                               (memcmp(objPtr->bytes, bytes, (unsigned)length) == 0)))) {
+            if (onHeap) {
+                ckfree(bytes);
+            }
+            objIndex = (localPtr - envPtr->literalArrayPtr);
 #ifdef TCL_COMPILE_DEBUG
-	    TclVerifyLocalLiteralTable(envPtr);
+            TclVerifyLocalLiteralTable(envPtr);
 #endif /*TCL_COMPILE_DEBUG*/
 
-	    return objIndex;
-	}
+            return objIndex;
+        }
     }
 
     /*
@@ -208,32 +199,30 @@ TclRegisterLiteral(CompileEnv * envPtr, register char * bytes, int length, int o
      */
 
     globalHash = (hash & globalTablePtr->mask);
-    for (globalPtr = globalTablePtr->buckets[globalHash];
-	 globalPtr != NULL;  globalPtr = globalPtr->nextPtr) {
-	objPtr = globalPtr->objPtr;
-	if ((objPtr->length == length) && ((length == 0)
-		|| ((objPtr->bytes[0] == bytes[0])
-			&& (memcmp(objPtr->bytes, bytes, (unsigned) length)
-				== 0)))) {
-	    /*
+    for (globalPtr = globalTablePtr->buckets[globalHash]; globalPtr != NULL;
+         globalPtr = globalPtr->nextPtr) {
+        objPtr = globalPtr->objPtr;
+        if ((objPtr->length == length) &&
+            ((length == 0) || ((objPtr->bytes[0] == bytes[0]) &&
+                               (memcmp(objPtr->bytes, bytes, (unsigned)length) == 0)))) {
+            /*
 	     * A global literal was found. Add an entry to the CompileEnv's
 	     * local literal array.
 	     */
 
-	    if (onHeap) {
-		ckfree(bytes);
-	    }
-	    objIndex = AddLocalLiteralEntry(envPtr, globalPtr, localHash);
+            if (onHeap) {
+                ckfree(bytes);
+            }
+            objIndex = AddLocalLiteralEntry(envPtr, globalPtr, localHash);
 #ifdef TCL_COMPILE_DEBUG
-	    if (globalPtr->refCount < 1) {
-		panic("TclRegisterLiteral: global literal \"%.*s\" had bad refCount %d",
-			(length>60? 60 : length), bytes,
-			globalPtr->refCount);
-	    }
-	    TclVerifyLocalLiteralTable(envPtr);
+            if (globalPtr->refCount < 1) {
+                panic("TclRegisterLiteral: global literal \"%.*s\" had bad refCount %d",
+                      (length > 60 ? 60 : length), bytes, globalPtr->refCount);
+            }
+            TclVerifyLocalLiteralTable(envPtr);
 #endif /*TCL_COMPILE_DEBUG*/
-	    return objIndex;
-	}
+            return objIndex;
+        }
     }
 
     /*
@@ -245,33 +234,33 @@ TclRegisterLiteral(CompileEnv * envPtr, register char * bytes, int length, int o
     TclNewObj(objPtr);
     Tcl_IncrRefCount(objPtr);
     if (onHeap) {
-	objPtr->bytes = bytes;
-	objPtr->length = length;
+        objPtr->bytes = bytes;
+        objPtr->length = length;
     } else {
-	TclInitStringRep(objPtr, bytes, length);
+        TclInitStringRep(objPtr, bytes, length);
     }
 
     if (TclLooksLikeInt(bytes, length)) {
-	/*
+        /*
 	 * From here we use the objPtr, because it is NULL terminated
 	 */
-	if (TclGetLong((Tcl_Interp *) NULL, objPtr->bytes, &n) == TCL_OK) {
-	    TclFormatInt(buf, n);
-	    if (strcmp(objPtr->bytes, buf) == 0) {
-		objPtr->internalRep.longValue = n;
-		objPtr->typePtr = &tclIntType;
-	    }
-	}
+        if (TclGetLong((Tcl_Interp *)NULL, objPtr->bytes, &n) == TCL_OK) {
+            TclFormatInt(buf, n);
+            if (strcmp(objPtr->bytes, buf) == 0) {
+                objPtr->internalRep.longValue = n;
+                objPtr->typePtr = &tclIntType;
+            }
+        }
     }
 
 #ifdef TCL_COMPILE_DEBUG
-    if (TclLookupLiteralEntry((Tcl_Interp *) iPtr, objPtr) != NULL) {
-	panic("TclRegisterLiteral: literal \"%.*s\" found globally but shouldn't be",
-	        (length>60? 60 : length), bytes);
+    if (TclLookupLiteralEntry((Tcl_Interp *)iPtr, objPtr) != NULL) {
+        panic("TclRegisterLiteral: literal \"%.*s\" found globally but shouldn't be",
+              (length > 60 ? 60 : length), bytes);
     }
 #endif
 
-    globalPtr = (LiteralEntry *) ckalloc((unsigned) sizeof(LiteralEntry));
+    globalPtr = (LiteralEntry *)ckalloc((unsigned)sizeof(LiteralEntry));
     globalPtr->objPtr = objPtr;
     globalPtr->refCount = 0;
     globalPtr->nextPtr = globalTablePtr->buckets[globalHash];
@@ -284,7 +273,7 @@ TclRegisterLiteral(CompileEnv * envPtr, register char * bytes, int length, int o
      */
 
     if (globalTablePtr->numEntries >= globalTablePtr->rebuildSize) {
-	RebuildLiteralTable(globalTablePtr);
+        RebuildLiteralTable(globalTablePtr);
     }
     objIndex = AddLocalLiteralEntry(envPtr, globalPtr, localHash);
 
@@ -292,28 +281,27 @@ TclRegisterLiteral(CompileEnv * envPtr, register char * bytes, int length, int o
     TclVerifyGlobalLiteralTable(iPtr);
     TclVerifyLocalLiteralTable(envPtr);
     {
-	LiteralEntry *entryPtr;
-	int found, i;
-	found = 0;
-	for (i = 0;  i < globalTablePtr->numBuckets;  i++) {
-	    for (entryPtr = globalTablePtr->buckets[i];
-		    entryPtr != NULL;  entryPtr = entryPtr->nextPtr) {
-		if ((entryPtr == globalPtr)
-		        && (entryPtr->objPtr == objPtr)) {
-		    found = 1;
-		}
-	    }
-	}
-	if (!found) {
-	    panic("TclRegisterLiteral: literal \"%.*s\" wasn't global",
-	            (length>60? 60 : length), bytes);
-	}
+        LiteralEntry *entryPtr;
+        int found, i;
+        found = 0;
+        for (i = 0; i < globalTablePtr->numBuckets; i++) {
+            for (entryPtr = globalTablePtr->buckets[i]; entryPtr != NULL;
+                 entryPtr = entryPtr->nextPtr) {
+                if ((entryPtr == globalPtr) && (entryPtr->objPtr == objPtr)) {
+                    found = 1;
+                }
+            }
+        }
+        if (!found) {
+            panic("TclRegisterLiteral: literal \"%.*s\" wasn't global", (length > 60 ? 60 : length),
+                  bytes);
+        }
     }
 #endif /*TCL_COMPILE_DEBUG*/
 #ifdef TCL_COMPILE_STATS
     iPtr->stats.numLiteralsCreated++;
-    iPtr->stats.totalLitStringBytes   += (double) (length + 1);
-    iPtr->stats.currentLitStringBytes += (double) (length + 1);
+    iPtr->stats.totalLitStringBytes += (double)(length + 1);
+    iPtr->stats.currentLitStringBytes += (double)(length + 1);
     iPtr->stats.literalCount[TclLog2(length)]++;
 #endif /*TCL_COMPILE_STATS*/
     return objIndex;
@@ -336,10 +324,9 @@ TclRegisterLiteral(CompileEnv * envPtr, register char * bytes, int length, int o
  *----------------------------------------------------------------------
  */
 
-LiteralEntry *
-TclLookupLiteralEntry(Tcl_Interp * interp, register Tcl_Obj * objPtr)
+LiteralEntry *TclLookupLiteralEntry(Tcl_Interp *interp, register Tcl_Obj *objPtr)
 {
-    Interp *iPtr = (Interp *) interp;
+    Interp *iPtr = (Interp *)interp;
     LiteralTable *globalTablePtr = &(iPtr->literalTable);
     register LiteralEntry *entryPtr;
     char *bytes;
@@ -347,8 +334,8 @@ TclLookupLiteralEntry(Tcl_Interp * interp, register Tcl_Obj * objPtr)
 
     bytes = Tcl_GetStringFromObj(objPtr, &length);
     globalHash = (HashString(bytes, length) & globalTablePtr->mask);
-    for (entryPtr = globalTablePtr->buckets[globalHash];
-            entryPtr != NULL;  entryPtr = entryPtr->nextPtr) {
+    for (entryPtr = globalTablePtr->buckets[globalHash]; entryPtr != NULL;
+         entryPtr = entryPtr->nextPtr) {
         if (entryPtr->objPtr == objPtr) {
             return entryPtr;
         }
@@ -376,8 +363,7 @@ TclLookupLiteralEntry(Tcl_Interp * interp, register Tcl_Obj * objPtr)
  *----------------------------------------------------------------------
  */
 
-void
-TclHideLiteral(Tcl_Interp * interp, register CompileEnv * envPtr, int index)
+void TclHideLiteral(Tcl_Interp *interp, register CompileEnv *envPtr, int index)
 {
     LiteralEntry **nextPtrPtr, *entryPtr, *lPtr;
     LiteralTable *localTablePtr = &(envPtr->localLitTable);
@@ -404,13 +390,13 @@ TclHideLiteral(Tcl_Interp * interp, register CompileEnv * envPtr, int index)
     nextPtrPtr = &localTablePtr->buckets[localHash];
 
     for (entryPtr = *nextPtrPtr; entryPtr != NULL; entryPtr = *nextPtrPtr) {
-	if (entryPtr == lPtr) {
-	    *nextPtrPtr = lPtr->nextPtr;
-	    lPtr->nextPtr = NULL;
-	    localTablePtr->numEntries--;
-	    break;
-	}
-	nextPtrPtr = &entryPtr->nextPtr;
+        if (entryPtr == lPtr) {
+            *nextPtrPtr = lPtr->nextPtr;
+            lPtr->nextPtr = NULL;
+            localTablePtr->numEntries--;
+            break;
+        }
+        nextPtrPtr = &entryPtr->nextPtr;
     }
 }
 
@@ -436,14 +422,13 @@ TclHideLiteral(Tcl_Interp * interp, register CompileEnv * envPtr, int index)
  *----------------------------------------------------------------------
  */
 
-int
-TclAddLiteralObj(register CompileEnv * envPtr, Tcl_Obj * objPtr, LiteralEntry ** litPtrPtr)
+int TclAddLiteralObj(register CompileEnv *envPtr, Tcl_Obj *objPtr, LiteralEntry **litPtrPtr)
 {
     register LiteralEntry *lPtr;
     int objIndex;
 
     if (envPtr->literalArrayNext >= envPtr->literalArrayEnd) {
-	ExpandLocalLiteralArray(envPtr);
+        ExpandLocalLiteralArray(envPtr);
     }
     objIndex = envPtr->literalArrayNext;
     envPtr->literalArrayNext++;
@@ -451,11 +436,11 @@ TclAddLiteralObj(register CompileEnv * envPtr, Tcl_Obj * objPtr, LiteralEntry **
     lPtr = &(envPtr->literalArrayPtr[objIndex]);
     lPtr->objPtr = objPtr;
     Tcl_IncrRefCount(objPtr);
-    lPtr->refCount = -1;	/* i.e., unused */
+    lPtr->refCount = -1; /* i.e., unused */
     lPtr->nextPtr = NULL;
 
     if (litPtrPtr) {
-	*litPtrPtr = lPtr;
+        *litPtrPtr = lPtr;
     }
 
     return objIndex;
@@ -481,8 +466,7 @@ TclAddLiteralObj(register CompileEnv * envPtr, Tcl_Obj * objPtr, LiteralEntry **
  *----------------------------------------------------------------------
  */
 
-static int
-AddLocalLiteralEntry(register CompileEnv * envPtr, LiteralEntry * globalPtr, int localHash)
+static int AddLocalLiteralEntry(register CompileEnv *envPtr, LiteralEntry *globalPtr, int localHash)
 {
     register LiteralTable *localTablePtr = &(envPtr->localLitTable);
     LiteralEntry *localPtr;
@@ -506,28 +490,28 @@ AddLocalLiteralEntry(register CompileEnv * envPtr, LiteralEntry * globalPtr, int
      */
 
     if (localTablePtr->numEntries >= localTablePtr->rebuildSize) {
-	RebuildLiteralTable(localTablePtr);
+        RebuildLiteralTable(localTablePtr);
     }
 
 #ifdef TCL_COMPILE_DEBUG
     TclVerifyLocalLiteralTable(envPtr);
     {
-	char *bytes;
-	int length, found, i;
-	found = 0;
-	for (i = 0;  i < localTablePtr->numBuckets;  i++) {
-	    for (localPtr = localTablePtr->buckets[i];
-		    localPtr != NULL;  localPtr = localPtr->nextPtr) {
-		if (localPtr->objPtr == globalPtr->objPtr) {
-		    found = 1;
-		}
-	    }
-	}
-	if (!found) {
-	    bytes = Tcl_GetStringFromObj(globalPtr->objPtr, &length);
-	    panic("AddLocalLiteralEntry: literal \"%.*s\" wasn't found locally",
-	            (length>60? 60 : length), bytes);
-	}
+        char *bytes;
+        int length, found, i;
+        found = 0;
+        for (i = 0; i < localTablePtr->numBuckets; i++) {
+            for (localPtr = localTablePtr->buckets[i]; localPtr != NULL;
+                 localPtr = localPtr->nextPtr) {
+                if (localPtr->objPtr == globalPtr->objPtr) {
+                    found = 1;
+                }
+            }
+        }
+        if (!found) {
+            bytes = Tcl_GetStringFromObj(globalPtr->objPtr, &length);
+            panic("AddLocalLiteralEntry: literal \"%.*s\" wasn't found locally",
+                  (length > 60 ? 60 : length), bytes);
+        }
     }
 #endif /*TCL_COMPILE_DEBUG*/
     return objIndex;
@@ -554,8 +538,7 @@ AddLocalLiteralEntry(register CompileEnv * envPtr, LiteralEntry * globalPtr, int
  *----------------------------------------------------------------------
  */
 
-static void
-ExpandLocalLiteralArray(register CompileEnv * envPtr)
+static void ExpandLocalLiteralArray(register CompileEnv *envPtr)
 {
     /*
      * The current allocated local literal entries are stored between
@@ -566,8 +549,7 @@ ExpandLocalLiteralArray(register CompileEnv * envPtr)
     int currElems = envPtr->literalArrayNext;
     size_t currBytes = (currElems * sizeof(LiteralEntry));
     register LiteralEntry *currArrayPtr = envPtr->literalArrayPtr;
-    register LiteralEntry *newArrayPtr =
-	    (LiteralEntry *) ckalloc((unsigned) (2 * currBytes));
+    register LiteralEntry *newArrayPtr = (LiteralEntry *)ckalloc((unsigned)(2 * currBytes));
     int i;
 
     /*
@@ -575,20 +557,18 @@ ExpandLocalLiteralArray(register CompileEnv * envPtr)
      * literal table's bucket array.
      */
 
-    memcpy((VOID *) newArrayPtr, (VOID *) currArrayPtr, currBytes);
-    for (i = 0;  i < currElems;  i++) {
-	if (currArrayPtr[i].nextPtr == NULL) {
-	    newArrayPtr[i].nextPtr = NULL;
-	} else {
-	    newArrayPtr[i].nextPtr = newArrayPtr
-		    + (currArrayPtr[i].nextPtr - currArrayPtr);
-	}
+    memcpy((VOID *)newArrayPtr, (VOID *)currArrayPtr, currBytes);
+    for (i = 0; i < currElems; i++) {
+        if (currArrayPtr[i].nextPtr == NULL) {
+            newArrayPtr[i].nextPtr = NULL;
+        } else {
+            newArrayPtr[i].nextPtr = newArrayPtr + (currArrayPtr[i].nextPtr - currArrayPtr);
+        }
     }
-    for (i = 0;  i < localTablePtr->numBuckets;  i++) {
-	if (localTablePtr->buckets[i] != NULL) {
-	    localTablePtr->buckets[i] = newArrayPtr
-	            + (localTablePtr->buckets[i] - currArrayPtr);
-	}
+    for (i = 0; i < localTablePtr->numBuckets; i++) {
+        if (localTablePtr->buckets[i] != NULL) {
+            localTablePtr->buckets[i] = newArrayPtr + (localTablePtr->buckets[i] - currArrayPtr);
+        }
     }
 
     /*
@@ -597,7 +577,7 @@ ExpandLocalLiteralArray(register CompileEnv * envPtr)
      */
 
     if (envPtr->mallocedLiteralArray) {
-	ckfree((char *) currArrayPtr);
+        ckfree((char *)currArrayPtr);
     }
     envPtr->literalArrayPtr = newArrayPtr;
     envPtr->literalArrayEnd = (2 * currElems);
@@ -625,13 +605,12 @@ ExpandLocalLiteralArray(register CompileEnv * envPtr)
  *----------------------------------------------------------------------
  */
 
-void
-TclReleaseLiteral(Tcl_Interp * interp, register Tcl_Obj * objPtr)
+void TclReleaseLiteral(Tcl_Interp *interp, register Tcl_Obj *objPtr)
 {
-    Interp *iPtr = (Interp *) interp;
+    Interp *iPtr = (Interp *)interp;
     LiteralTable *globalTablePtr = &(iPtr->literalTable);
     register LiteralEntry *entryPtr, *prevPtr;
-    ByteCode* codePtr;
+    ByteCode *codePtr;
     char *bytes;
     int length, index;
 
@@ -644,31 +623,30 @@ TclReleaseLiteral(Tcl_Interp * interp, register Tcl_Obj * objPtr)
      * it is a hidden local literal.
      */
 
-    for (prevPtr = NULL, entryPtr = globalTablePtr->buckets[index];
-	    entryPtr != NULL;
-	    prevPtr = entryPtr, entryPtr = entryPtr->nextPtr) {
-	if (entryPtr->objPtr == objPtr) {
-	    entryPtr->refCount--;
+    for (prevPtr = NULL, entryPtr = globalTablePtr->buckets[index]; entryPtr != NULL;
+         prevPtr = entryPtr, entryPtr = entryPtr->nextPtr) {
+        if (entryPtr->objPtr == objPtr) {
+            entryPtr->refCount--;
 
-	    /*
+            /*
 	     * If the literal is no longer being used by any ByteCode,
 	     * delete the entry then remove the reference corresponding
 	     * to the global literal table entry (decrement the ref count
 	     * of the object).
 	     */
 
-	    if (entryPtr->refCount == 0) {
-		if (prevPtr == NULL) {
-		    globalTablePtr->buckets[index] = entryPtr->nextPtr;
-		} else {
-		    prevPtr->nextPtr = entryPtr->nextPtr;
-		}
-		ckfree((char *) entryPtr);
-		globalTablePtr->numEntries--;
+            if (entryPtr->refCount == 0) {
+                if (prevPtr == NULL) {
+                    globalTablePtr->buckets[index] = entryPtr->nextPtr;
+                } else {
+                    prevPtr->nextPtr = entryPtr->nextPtr;
+                }
+                ckfree((char *)entryPtr);
+                globalTablePtr->numEntries--;
 
-		TclDecrRefCount(objPtr);
+                TclDecrRefCount(objPtr);
 
-		/*
+                /*
 		 * Check if the LiteralEntry is only being kept alive by
 		 * a circular reference from a ByteCode stored as its
 		 * internal rep. In that case, set the ByteCode object array
@@ -676,20 +654,19 @@ TclReleaseLiteral(Tcl_Interp * interp, register Tcl_Obj * objPtr)
 		 * release this about to be freed literal again.
 		 */
 
-		if (objPtr->typePtr == &tclByteCodeType) {
-		    codePtr = (ByteCode *) objPtr->internalRep.otherValuePtr;
-		    if ((codePtr->numLitObjects == 1)
-		            && (codePtr->objArrayPtr[0] == objPtr)) {
-			codePtr->objArrayPtr[0] = NULL;
-		    }
-		}
+                if (objPtr->typePtr == &tclByteCodeType) {
+                    codePtr = (ByteCode *)objPtr->internalRep.otherValuePtr;
+                    if ((codePtr->numLitObjects == 1) && (codePtr->objArrayPtr[0] == objPtr)) {
+                        codePtr->objArrayPtr[0] = NULL;
+                    }
+                }
 
 #ifdef TCL_COMPILE_STATS
-		iPtr->stats.currentLitStringBytes -= (double) (length + 1);
+                iPtr->stats.currentLitStringBytes -= (double)(length + 1);
 #endif /*TCL_COMPILE_STATS*/
-	    }
-	    break;
-	}
+            }
+            break;
+        }
     }
 
     /*
@@ -718,8 +695,7 @@ TclReleaseLiteral(Tcl_Interp * interp, register Tcl_Obj * objPtr)
  *----------------------------------------------------------------------
  */
 
-static unsigned int
-HashString(register CONST char * bytes, int length)
+static unsigned int HashString(register CONST char *bytes, int length)
 {
     register unsigned int result;
     register int i;
@@ -741,8 +717,8 @@ HashString(register CONST char * bytes, int length)
      */
 
     result = 0;
-    for (i = 0;  i < length;  i++) {
-	result += (result<<3) + *bytes++;
+    for (i = 0; i < length; i++) {
+        result += (result << 3) + *bytes++;
     }
     return result;
 }
@@ -765,8 +741,7 @@ HashString(register CONST char * bytes, int length)
  *----------------------------------------------------------------------
  */
 
-static void
-RebuildLiteralTable(register LiteralTable * tablePtr)
+static void RebuildLiteralTable(register LiteralTable *tablePtr)
 {
     LiteralEntry **oldBuckets;
     register LiteralEntry **oldChainPtr, **newChainPtr;
@@ -784,12 +759,11 @@ RebuildLiteralTable(register LiteralTable * tablePtr)
      */
 
     tablePtr->numBuckets *= 4;
-    tablePtr->buckets = (LiteralEntry **) ckalloc((unsigned)
-	    (tablePtr->numBuckets * sizeof(LiteralEntry *)));
-    for (count = tablePtr->numBuckets, newChainPtr = tablePtr->buckets;
-	    count > 0;
-	    count--, newChainPtr++) {
-	*newChainPtr = NULL;
+    tablePtr->buckets =
+        (LiteralEntry **)ckalloc((unsigned)(tablePtr->numBuckets * sizeof(LiteralEntry *)));
+    for (count = tablePtr->numBuckets, newChainPtr = tablePtr->buckets; count > 0;
+         count--, newChainPtr++) {
+        *newChainPtr = NULL;
     }
     tablePtr->rebuildSize *= 4;
     tablePtr->mask = (tablePtr->mask << 2) + 3;
@@ -798,19 +772,16 @@ RebuildLiteralTable(register LiteralTable * tablePtr)
      * Rehash all of the existing entries into the new bucket array.
      */
 
-    for (oldChainPtr = oldBuckets;
-	    oldSize > 0;
-	    oldSize--, oldChainPtr++) {
-	for (entryPtr = *oldChainPtr;  entryPtr != NULL;
-	        entryPtr = *oldChainPtr) {
-	    bytes = Tcl_GetStringFromObj(entryPtr->objPtr, &length);
-	    index = (HashString(bytes, length) & tablePtr->mask);
+    for (oldChainPtr = oldBuckets; oldSize > 0; oldSize--, oldChainPtr++) {
+        for (entryPtr = *oldChainPtr; entryPtr != NULL; entryPtr = *oldChainPtr) {
+            bytes = Tcl_GetStringFromObj(entryPtr->objPtr, &length);
+            index = (HashString(bytes, length) & tablePtr->mask);
 
-	    *oldChainPtr = entryPtr->nextPtr;
-	    bucketPtr = &(tablePtr->buckets[index]);
-	    entryPtr->nextPtr = *bucketPtr;
-	    *bucketPtr = entryPtr;
-	}
+            *oldChainPtr = entryPtr->nextPtr;
+            bucketPtr = &(tablePtr->buckets[index]);
+            entryPtr->nextPtr = *bucketPtr;
+            *bucketPtr = entryPtr;
+        }
     }
 
     /*
@@ -818,7 +789,7 @@ RebuildLiteralTable(register LiteralTable * tablePtr)
      */
 
     if (oldBuckets != tablePtr->staticBuckets) {
-	ckfree((char *) oldBuckets);
+        ckfree((char *)oldBuckets);
     }
 }
 
@@ -842,8 +813,7 @@ RebuildLiteralTable(register LiteralTable * tablePtr)
  *----------------------------------------------------------------------
  */
 
-char *
-TclLiteralStats(LiteralTable * tablePtr)
+char *TclLiteralStats(LiteralTable *tablePtr)
 {
 #define NUM_COUNTERS 10
     int count[NUM_COUNTERS], overflow, i, j;
@@ -856,41 +826,38 @@ TclLiteralStats(LiteralTable * tablePtr)
      * j is the number of entries in the chain.
      */
 
-    for (i = 0;  i < NUM_COUNTERS;  i++) {
-	count[i] = 0;
+    for (i = 0; i < NUM_COUNTERS; i++) {
+        count[i] = 0;
     }
     overflow = 0;
     average = 0.0;
-    for (i = 0;  i < tablePtr->numBuckets;  i++) {
-	j = 0;
-	for (entryPtr = tablePtr->buckets[i];  entryPtr != NULL;
-	        entryPtr = entryPtr->nextPtr) {
-	    j++;
-	}
-	if (j < NUM_COUNTERS) {
-	    count[j]++;
-	} else {
-	    overflow++;
-	}
-	tmp = j;
-	average += (tmp+1.0)*(tmp/tablePtr->numEntries)/2.0;
+    for (i = 0; i < tablePtr->numBuckets; i++) {
+        j = 0;
+        for (entryPtr = tablePtr->buckets[i]; entryPtr != NULL; entryPtr = entryPtr->nextPtr) {
+            j++;
+        }
+        if (j < NUM_COUNTERS) {
+            count[j]++;
+        } else {
+            overflow++;
+        }
+        tmp = j;
+        average += (tmp + 1.0) * (tmp / tablePtr->numEntries) / 2.0;
     }
 
     /*
      * Print out the histogram and a few other pieces of information.
      */
 
-    result = (char *) ckalloc((unsigned) ((NUM_COUNTERS*60) + 300));
-    sprintf(result, "%d entries in table, %d buckets\n",
-	    tablePtr->numEntries, tablePtr->numBuckets);
+    result = (char *)ckalloc((unsigned)((NUM_COUNTERS * 60) + 300));
+    sprintf(result, "%d entries in table, %d buckets\n", tablePtr->numEntries,
+            tablePtr->numBuckets);
     p = result + strlen(result);
     for (i = 0; i < NUM_COUNTERS; i++) {
-	sprintf(p, "number of buckets with %d entries: %d\n",
-		i, count[i]);
-	p += strlen(p);
+        sprintf(p, "number of buckets with %d entries: %d\n", i, count[i]);
+        p += strlen(p);
     }
-    sprintf(p, "number of buckets with %d or more entries: %d\n",
-	    NUM_COUNTERS, overflow);
+    sprintf(p, "number of buckets with %d or more entries: %d\n", NUM_COUNTERS, overflow);
     p += strlen(p);
     sprintf(p, "average search distance for entry: %.1f", average);
     return result;
@@ -914,8 +881,7 @@ TclLiteralStats(LiteralTable * tablePtr)
  *----------------------------------------------------------------------
  */
 
-void
-TclVerifyLocalLiteralTable(CompileEnv * envPtr)
+void TclVerifyLocalLiteralTable(CompileEnv *envPtr)
 {
     register LiteralTable *localTablePtr = &(envPtr->localLitTable);
     register LiteralEntry *localPtr;
@@ -924,30 +890,27 @@ TclVerifyLocalLiteralTable(CompileEnv * envPtr)
     int length, count;
 
     count = 0;
-    for (i = 0;  i < localTablePtr->numBuckets;  i++) {
-	for (localPtr = localTablePtr->buckets[i];
-	        localPtr != NULL;  localPtr = localPtr->nextPtr) {
-	    count++;
-	    if (localPtr->refCount != -1) {
-		bytes = Tcl_GetStringFromObj(localPtr->objPtr, &length);
-		panic("TclVerifyLocalLiteralTable: local literal \"%.*s\" had bad refCount %d",
-		        (length>60? 60 : length), bytes,
-		        localPtr->refCount);
-	    }
-	    if (TclLookupLiteralEntry((Tcl_Interp *) envPtr->iPtr,
-		    localPtr->objPtr) == NULL) {
-		bytes = Tcl_GetStringFromObj(localPtr->objPtr, &length);
-		panic("TclVerifyLocalLiteralTable: local literal \"%.*s\" is not global",
-		         (length>60? 60 : length), bytes);
-	    }
-	    if (localPtr->objPtr->bytes == NULL) {
-		panic("TclVerifyLocalLiteralTable: literal has NULL string rep");
-	    }
-	}
+    for (i = 0; i < localTablePtr->numBuckets; i++) {
+        for (localPtr = localTablePtr->buckets[i]; localPtr != NULL; localPtr = localPtr->nextPtr) {
+            count++;
+            if (localPtr->refCount != -1) {
+                bytes = Tcl_GetStringFromObj(localPtr->objPtr, &length);
+                panic("TclVerifyLocalLiteralTable: local literal \"%.*s\" had bad refCount %d",
+                      (length > 60 ? 60 : length), bytes, localPtr->refCount);
+            }
+            if (TclLookupLiteralEntry((Tcl_Interp *)envPtr->iPtr, localPtr->objPtr) == NULL) {
+                bytes = Tcl_GetStringFromObj(localPtr->objPtr, &length);
+                panic("TclVerifyLocalLiteralTable: local literal \"%.*s\" is not global",
+                      (length > 60 ? 60 : length), bytes);
+            }
+            if (localPtr->objPtr->bytes == NULL) {
+                panic("TclVerifyLocalLiteralTable: literal has NULL string rep");
+            }
+        }
     }
     if (count != localTablePtr->numEntries) {
-	panic("TclVerifyLocalLiteralTable: local literal table had %d entries, should be %d",
-	      count, localTablePtr->numEntries);
+        panic("TclVerifyLocalLiteralTable: local literal table had %d entries, should be %d", count,
+              localTablePtr->numEntries);
     }
 }
 
@@ -967,8 +930,7 @@ TclVerifyLocalLiteralTable(CompileEnv * envPtr)
  *----------------------------------------------------------------------
  */
 
-void
-TclVerifyGlobalLiteralTable(Interp * iPtr)
+void TclVerifyGlobalLiteralTable(Interp *iPtr)
 {
     register LiteralTable *globalTablePtr = &(iPtr->literalTable);
     register LiteralEntry *globalPtr;
@@ -977,24 +939,23 @@ TclVerifyGlobalLiteralTable(Interp * iPtr)
     int length, count;
 
     count = 0;
-    for (i = 0;  i < globalTablePtr->numBuckets;  i++) {
-	for (globalPtr = globalTablePtr->buckets[i];
-	        globalPtr != NULL;  globalPtr = globalPtr->nextPtr) {
-	    count++;
-	    if (globalPtr->refCount < 1) {
-		bytes = Tcl_GetStringFromObj(globalPtr->objPtr, &length);
-		panic("TclVerifyGlobalLiteralTable: global literal \"%.*s\" had bad refCount %d",
-		        (length>60? 60 : length), bytes,
-		        globalPtr->refCount);
-	    }
-	    if (globalPtr->objPtr->bytes == NULL) {
-		panic("TclVerifyGlobalLiteralTable: literal has NULL string rep");
-	    }
-	}
+    for (i = 0; i < globalTablePtr->numBuckets; i++) {
+        for (globalPtr = globalTablePtr->buckets[i]; globalPtr != NULL;
+             globalPtr = globalPtr->nextPtr) {
+            count++;
+            if (globalPtr->refCount < 1) {
+                bytes = Tcl_GetStringFromObj(globalPtr->objPtr, &length);
+                panic("TclVerifyGlobalLiteralTable: global literal \"%.*s\" had bad refCount %d",
+                      (length > 60 ? 60 : length), bytes, globalPtr->refCount);
+            }
+            if (globalPtr->objPtr->bytes == NULL) {
+                panic("TclVerifyGlobalLiteralTable: literal has NULL string rep");
+            }
+        }
     }
     if (count != globalTablePtr->numEntries) {
-	panic("TclVerifyGlobalLiteralTable: global literal table had %d entries, should be %d",
-	      count, globalTablePtr->numEntries);
+        panic("TclVerifyGlobalLiteralTable: global literal table had %d entries, should be %d",
+              count, globalTablePtr->numEntries);
     }
 }
 #endif /*TCL_COMPILE_DEBUG*/

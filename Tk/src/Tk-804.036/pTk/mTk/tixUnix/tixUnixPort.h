@@ -18,7 +18,6 @@
 #ifndef _TIX_UNIXPORT_H_
 #define _TIX_UNIXPORT_H_
 
-
 #ifdef UCHAR_SUPPORTED
 typedef unsigned char UNSIGNED_CHAR;
 #else

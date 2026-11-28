@@ -20,13 +20,13 @@
 #include "tkCanvases.h"
 
 #undef MIN
-#define MIN(a,b) (((a) < (b)) ? (a) : (b))
+#define MIN(a, b) (((a) < (b)) ? (a) : (b))
 #undef MAX
-#define MAX(a,b) (((a) > (b)) ? (a) : (b))
+#define MAX(a, b) (((a) > (b)) ? (a) : (b))
 #ifndef PI
-#   define PI 3.14159265358979323846
+#define PI 3.14159265358979323846
 #endif /* PI */
-
+
 /*
  *--------------------------------------------------------------
  *
@@ -45,8 +45,7 @@
  *--------------------------------------------------------------
  */
 
-double
-TkLineToPoint(double *end1Ptr, double *end2Ptr, double *pointPtr)
+double TkLineToPoint(double *end1Ptr, double *end2Ptr, double *pointPtr)
 {
     double x, y;
 
@@ -57,66 +56,64 @@ TkLineToPoint(double *end1Ptr, double *end2Ptr, double *pointPtr)
      */
 
     if (end1Ptr[0] == end2Ptr[0]) {
-
-	/*
+        /*
 	 * Vertical edge.
 	 */
 
-	x = end1Ptr[0];
-	if (end1Ptr[1] >= end2Ptr[1]) {
-	    y = MIN(end1Ptr[1], pointPtr[1]);
-	    y = MAX(y, end2Ptr[1]);
-	} else {
-	    y = MIN(end2Ptr[1], pointPtr[1]);
-	    y = MAX(y, end1Ptr[1]);
-	}
+        x = end1Ptr[0];
+        if (end1Ptr[1] >= end2Ptr[1]) {
+            y = MIN(end1Ptr[1], pointPtr[1]);
+            y = MAX(y, end2Ptr[1]);
+        } else {
+            y = MIN(end2Ptr[1], pointPtr[1]);
+            y = MAX(y, end1Ptr[1]);
+        }
     } else if (end1Ptr[1] == end2Ptr[1]) {
-
-	/*
+        /*
 	 * Horizontal edge.
 	 */
 
-	y = end1Ptr[1];
-	if (end1Ptr[0] >= end2Ptr[0]) {
-	    x = MIN(end1Ptr[0], pointPtr[0]);
-	    x = MAX(x, end2Ptr[0]);
-	} else {
-	    x = MIN(end2Ptr[0], pointPtr[0]);
-	    x = MAX(x, end1Ptr[0]);
-	}
+        y = end1Ptr[1];
+        if (end1Ptr[0] >= end2Ptr[0]) {
+            x = MIN(end1Ptr[0], pointPtr[0]);
+            x = MAX(x, end2Ptr[0]);
+        } else {
+            x = MIN(end2Ptr[0], pointPtr[0]);
+            x = MAX(x, end1Ptr[0]);
+        }
     } else {
-	double m1, b1, m2, b2;
+        double m1, b1, m2, b2;
 
-	/*
+        /*
 	 * The edge is neither horizontal nor vertical.  Convert the
 	 * edge to a line equation of the form y = m1*x + b1.  Then
 	 * compute a line perpendicular to this edge but passing
 	 * through the point, also in the form y = m2*x + b2.
 	 */
 
-	m1 = (end2Ptr[1] - end1Ptr[1])/(end2Ptr[0] - end1Ptr[0]);
-	b1 = end1Ptr[1] - m1*end1Ptr[0];
-	m2 = -1.0/m1;
-	b2 = pointPtr[1] - m2*pointPtr[0];
-	x = (b2 - b1)/(m1 - m2);
-	y = m1*x + b1;
-	if (end1Ptr[0] > end2Ptr[0]) {
-	    if (x > end1Ptr[0]) {
-		x = end1Ptr[0];
-		y = end1Ptr[1];
-	    } else if (x < end2Ptr[0]) {
-		x = end2Ptr[0];
-		y = end2Ptr[1];
-	    }
-	} else {
-	    if (x > end2Ptr[0]) {
-		x = end2Ptr[0];
-		y = end2Ptr[1];
-	    } else if (x < end1Ptr[0]) {
-		x = end1Ptr[0];
-		y = end1Ptr[1];
-	    }
-	}
+        m1 = (end2Ptr[1] - end1Ptr[1]) / (end2Ptr[0] - end1Ptr[0]);
+        b1 = end1Ptr[1] - m1 * end1Ptr[0];
+        m2 = -1.0 / m1;
+        b2 = pointPtr[1] - m2 * pointPtr[0];
+        x = (b2 - b1) / (m1 - m2);
+        y = m1 * x + b1;
+        if (end1Ptr[0] > end2Ptr[0]) {
+            if (x > end1Ptr[0]) {
+                x = end1Ptr[0];
+                y = end1Ptr[1];
+            } else if (x < end2Ptr[0]) {
+                x = end2Ptr[0];
+                y = end2Ptr[1];
+            }
+        } else {
+            if (x > end2Ptr[0]) {
+                x = end2Ptr[0];
+                y = end2Ptr[1];
+            } else if (x < end1Ptr[0]) {
+                x = end1Ptr[0];
+                y = end1Ptr[1];
+            }
+        }
     }
 
     /*
@@ -125,7 +122,7 @@ TkLineToPoint(double *end1Ptr, double *end2Ptr, double *pointPtr)
 
     return hypot(pointPtr[0] - x, pointPtr[1] - y);
 }
-
+
 /*
  *--------------------------------------------------------------
  *
@@ -146,8 +143,7 @@ TkLineToPoint(double *end1Ptr, double *end2Ptr, double *pointPtr)
  *--------------------------------------------------------------
  */
 
-int
-TkLineToArea(double *end1Ptr, double *end2Ptr, double *rectPtr)
+int TkLineToArea(double *end1Ptr, double *end2Ptr, double *rectPtr)
 {
     int inside1, inside2;
 
@@ -156,15 +152,15 @@ TkLineToArea(double *end1Ptr, double *end2Ptr, double *rectPtr)
      * are inside the rectangle or not.
      */
 
-    inside1 = (end1Ptr[0] >= rectPtr[0]) && (end1Ptr[0] <= rectPtr[2])
-	    && (end1Ptr[1] >= rectPtr[1]) && (end1Ptr[1] <= rectPtr[3]);
-    inside2 = (end2Ptr[0] >= rectPtr[0]) && (end2Ptr[0] <= rectPtr[2])
-	    && (end2Ptr[1] >= rectPtr[1]) && (end2Ptr[1] <= rectPtr[3]);
+    inside1 = (end1Ptr[0] >= rectPtr[0]) && (end1Ptr[0] <= rectPtr[2]) &&
+              (end1Ptr[1] >= rectPtr[1]) && (end1Ptr[1] <= rectPtr[3]);
+    inside2 = (end2Ptr[0] >= rectPtr[0]) && (end2Ptr[0] <= rectPtr[2]) &&
+              (end2Ptr[1] >= rectPtr[1]) && (end2Ptr[1] <= rectPtr[3]);
     if (inside1 != inside2) {
-	return 0;
+        return 0;
     }
     if (inside1 & inside2) {
-	return 1;
+        return 1;
     }
 
     /*
@@ -175,89 +171,87 @@ TkLineToArea(double *end1Ptr, double *end2Ptr, double *rectPtr)
      */
 
     if (end1Ptr[0] == end2Ptr[0]) {
-	/*
+        /*
 	 * Vertical line.
 	 */
-    
-	if (((end1Ptr[1] >= rectPtr[1]) ^ (end2Ptr[1] >= rectPtr[1]))
-		&& (end1Ptr[0] >= rectPtr[0])
-		&& (end1Ptr[0] <= rectPtr[2])) {
-	    return 0;
-	}
+
+        if (((end1Ptr[1] >= rectPtr[1]) ^ (end2Ptr[1] >= rectPtr[1])) &&
+            (end1Ptr[0] >= rectPtr[0]) && (end1Ptr[0] <= rectPtr[2])) {
+            return 0;
+        }
     } else if (end1Ptr[1] == end2Ptr[1]) {
-	/*
+        /*
 	 * Horizontal line.
 	 */
-    
-	if (((end1Ptr[0] >= rectPtr[0]) ^ (end2Ptr[0] >= rectPtr[0]))
-		&& (end1Ptr[1] >= rectPtr[1])
-		&& (end1Ptr[1] <= rectPtr[3])) {
-	    return 0;
-	}
+
+        if (((end1Ptr[0] >= rectPtr[0]) ^ (end2Ptr[0] >= rectPtr[0])) &&
+            (end1Ptr[1] >= rectPtr[1]) && (end1Ptr[1] <= rectPtr[3])) {
+            return 0;
+        }
     } else {
-	double m, x, y, low, high;
-    
-	/*
+        double m, x, y, low, high;
+
+        /*
 	 * Diagonal line.  Compute slope of line and use
 	 * for intersection checks against each of the
 	 * sides of the rectangle: left, right, bottom, top.
 	 */
-    
-	m = (end2Ptr[1] - end1Ptr[1])/(end2Ptr[0] - end1Ptr[0]);
-	if (end1Ptr[0] < end2Ptr[0]) {
-	    low = end1Ptr[0];  high = end2Ptr[0];
-	} else {
-	    low = end2Ptr[0]; high = end1Ptr[0];
-	}
-    
-	/*
+
+        m = (end2Ptr[1] - end1Ptr[1]) / (end2Ptr[0] - end1Ptr[0]);
+        if (end1Ptr[0] < end2Ptr[0]) {
+            low = end1Ptr[0];
+            high = end2Ptr[0];
+        } else {
+            low = end2Ptr[0];
+            high = end1Ptr[0];
+        }
+
+        /*
 	 * Left edge.
 	 */
-    
-	y = end1Ptr[1] + (rectPtr[0] - end1Ptr[0])*m;
-	if ((rectPtr[0] >= low) && (rectPtr[0] <= high)
-		&& (y >= rectPtr[1]) && (y <= rectPtr[3])) {
-	    return 0;
-	}
-    
-	/*
+
+        y = end1Ptr[1] + (rectPtr[0] - end1Ptr[0]) * m;
+        if ((rectPtr[0] >= low) && (rectPtr[0] <= high) && (y >= rectPtr[1]) && (y <= rectPtr[3])) {
+            return 0;
+        }
+
+        /*
 	 * Right edge.
 	 */
-    
-	y += (rectPtr[2] - rectPtr[0])*m;
-	if ((y >= rectPtr[1]) && (y <= rectPtr[3])
-		&& (rectPtr[2] >= low) && (rectPtr[2] <= high)) {
-	    return 0;
-	}
-    
-	/*
+
+        y += (rectPtr[2] - rectPtr[0]) * m;
+        if ((y >= rectPtr[1]) && (y <= rectPtr[3]) && (rectPtr[2] >= low) && (rectPtr[2] <= high)) {
+            return 0;
+        }
+
+        /*
 	 * Bottom edge.
 	 */
-    
-	if (end1Ptr[1] < end2Ptr[1]) {
-	    low = end1Ptr[1];  high = end2Ptr[1];
-	} else {
-	    low = end2Ptr[1]; high = end1Ptr[1];
-	}
-	x = end1Ptr[0] + (rectPtr[1] - end1Ptr[1])/m;
-	if ((x >= rectPtr[0]) && (x <= rectPtr[2])
-		&& (rectPtr[1] >= low) && (rectPtr[1] <= high)) {
-	    return 0;
-	}
-    
-	/*
+
+        if (end1Ptr[1] < end2Ptr[1]) {
+            low = end1Ptr[1];
+            high = end2Ptr[1];
+        } else {
+            low = end2Ptr[1];
+            high = end1Ptr[1];
+        }
+        x = end1Ptr[0] + (rectPtr[1] - end1Ptr[1]) / m;
+        if ((x >= rectPtr[0]) && (x <= rectPtr[2]) && (rectPtr[1] >= low) && (rectPtr[1] <= high)) {
+            return 0;
+        }
+
+        /*
 	 * Top edge.
 	 */
-    
-	x += (rectPtr[3] - rectPtr[1])/m;
-	if ((x >= rectPtr[0]) && (x <= rectPtr[2])
-		&& (rectPtr[3] >= low) && (rectPtr[3] <= high)) {
-	    return 0;
-	}
+
+        x += (rectPtr[3] - rectPtr[1]) / m;
+        if ((x >= rectPtr[0]) && (x <= rectPtr[2]) && (rectPtr[3] >= low) && (rectPtr[3] <= high)) {
+            return 0;
+        }
     }
     return -1;
 }
-
+
 /*
  *--------------------------------------------------------------
  *
@@ -278,28 +272,28 @@ TkLineToArea(double *end1Ptr, double *end2Ptr, double *rectPtr)
  *--------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-int
-TkThickPolyLineToArea(double * coordPtr, int numPoints, double width, int capStyle, int joinStyle, double * rectPtr)
+/* ARGSUSED */
+int TkThickPolyLineToArea(double *coordPtr, int numPoints, double width, int capStyle,
+                          int joinStyle, double *rectPtr)
 {
     double radius, poly[10];
     int count;
-    int changedMiterToBevel;	/* Non-zero means that a mitered corner
+    int changedMiterToBevel; /* Non-zero means that a mitered corner
 				 * had to be treated as beveled after all
 				 * because the angle was < 11 degrees. */
-    int inside;			/* Tentative guess about what to return,
+    int inside;              /* Tentative guess about what to return,
 				 * based on all points seen so far:  one
 				 * means everything seen so far was
 				 * inside the area;  -1 means everything
 				 * was outside the area.  0 means overlap
-				 * has been found. */ 
+				 * has been found. */
 
-    radius = width/2.0;
+    radius = width / 2.0;
     inside = -1;
 
-    if ((coordPtr[0] >= rectPtr[0]) && (coordPtr[0] <= rectPtr[2])
-	    && (coordPtr[1] >= rectPtr[1]) && (coordPtr[1] <= rectPtr[3])) {
-	inside = 1;
+    if ((coordPtr[0] >= rectPtr[0]) && (coordPtr[0] <= rectPtr[2]) && (coordPtr[1] >= rectPtr[1]) &&
+        (coordPtr[1] <= rectPtr[3])) {
+        inside = 1;
     }
 
     /*
@@ -311,75 +305,73 @@ TkThickPolyLineToArea(double * coordPtr, int numPoints, double width, int capSty
 
     changedMiterToBevel = 0;
     for (count = numPoints; count >= 2; count--, coordPtr += 2) {
-
-	/*
+        /*
 	 * If rounding is done around the first point of the edge
 	 * then test a circular region around the point with the
 	 * area.
 	 */
 
-	if (((capStyle == CapRound) && (count == numPoints))
-		|| ((joinStyle == JoinRound) && (count != numPoints))) {
-	    poly[0] = coordPtr[0] - radius;
-	    poly[1] = coordPtr[1] - radius;
-	    poly[2] = coordPtr[0] + radius;
-	    poly[3] = coordPtr[1] + radius;
-	    if (TkOvalToArea(poly, rectPtr) != inside) {
-		return 0;
-	    }
-	}
+        if (((capStyle == CapRound) && (count == numPoints)) ||
+            ((joinStyle == JoinRound) && (count != numPoints))) {
+            poly[0] = coordPtr[0] - radius;
+            poly[1] = coordPtr[1] - radius;
+            poly[2] = coordPtr[0] + radius;
+            poly[3] = coordPtr[1] + radius;
+            if (TkOvalToArea(poly, rectPtr) != inside) {
+                return 0;
+            }
+        }
 
-	/*
+        /*
 	 * Compute the polygonal shape corresponding to this edge,
 	 * consisting of two points for the first point of the edge
 	 * and two points for the last point of the edge.
 	 */
 
-	if (count == numPoints) {
-	    TkGetButtPoints(coordPtr+2, coordPtr, width,
-		    capStyle == CapProjecting, poly, poly+2);
-	} else if ((joinStyle == JoinMiter) && !changedMiterToBevel) {
-	    poly[0] = poly[6];
-	    poly[1] = poly[7];
-	    poly[2] = poly[4];
-	    poly[3] = poly[5];
-	} else {
-	    TkGetButtPoints(coordPtr+2, coordPtr, width, 0, poly, poly+2);
+        if (count == numPoints) {
+            TkGetButtPoints(coordPtr + 2, coordPtr, width, capStyle == CapProjecting, poly,
+                            poly + 2);
+        } else if ((joinStyle == JoinMiter) && !changedMiterToBevel) {
+            poly[0] = poly[6];
+            poly[1] = poly[7];
+            poly[2] = poly[4];
+            poly[3] = poly[5];
+        } else {
+            TkGetButtPoints(coordPtr + 2, coordPtr, width, 0, poly, poly + 2);
 
-	    /*
+            /*
 	     * If the last joint was beveled, then also check a
 	     * polygon comprising the last two points of the previous
 	     * polygon and the first two from this polygon;  this checks
 	     * the wedges that fill the beveled joint.
 	     */
 
-	    if ((joinStyle == JoinBevel) || changedMiterToBevel) {
-		poly[8] = poly[0];
-		poly[9] = poly[1];
-		if (TkPolygonToArea(poly, 5, rectPtr) != inside) {
-		    return 0;
-		}
-		changedMiterToBevel = 0;
-	    }
-	}
-	if (count == 2) {
-	    TkGetButtPoints(coordPtr, coordPtr+2, width,
-		    capStyle == CapProjecting, poly+4, poly+6);
-	} else if (joinStyle == JoinMiter) {
-	    if (TkGetMiterPoints(coordPtr, coordPtr+2, coordPtr+4,
-		    (double) width, poly+4, poly+6) == 0) {
-		changedMiterToBevel = 1;
-		TkGetButtPoints(coordPtr, coordPtr+2, width, 0, poly+4,
-			poly+6);
-	    }
-	} else {
-	    TkGetButtPoints(coordPtr, coordPtr+2, width, 0, poly+4, poly+6);
-	}
-	poly[8] = poly[0];
-	poly[9] = poly[1];
-	if (TkPolygonToArea(poly, 5, rectPtr) != inside) {
-	    return 0;
-	}
+            if ((joinStyle == JoinBevel) || changedMiterToBevel) {
+                poly[8] = poly[0];
+                poly[9] = poly[1];
+                if (TkPolygonToArea(poly, 5, rectPtr) != inside) {
+                    return 0;
+                }
+                changedMiterToBevel = 0;
+            }
+        }
+        if (count == 2) {
+            TkGetButtPoints(coordPtr, coordPtr + 2, width, capStyle == CapProjecting, poly + 4,
+                            poly + 6);
+        } else if (joinStyle == JoinMiter) {
+            if (TkGetMiterPoints(coordPtr, coordPtr + 2, coordPtr + 4, (double)width, poly + 4,
+                                 poly + 6) == 0) {
+                changedMiterToBevel = 1;
+                TkGetButtPoints(coordPtr, coordPtr + 2, width, 0, poly + 4, poly + 6);
+            }
+        } else {
+            TkGetButtPoints(coordPtr, coordPtr + 2, width, 0, poly + 4, poly + 6);
+        }
+        poly[8] = poly[0];
+        poly[9] = poly[1];
+        if (TkPolygonToArea(poly, 5, rectPtr) != inside) {
+            return 0;
+        }
     }
 
     /*
@@ -388,18 +380,18 @@ TkThickPolyLineToArea(double * coordPtr, int numPoints, double width, int capSty
      */
 
     if (capStyle == CapRound) {
-	poly[0] = coordPtr[0] - radius;
-	poly[1] = coordPtr[1] - radius;
-	poly[2] = coordPtr[0] + radius;
-	poly[3] = coordPtr[1] + radius;
-	if (TkOvalToArea(poly, rectPtr) != inside) {
-	    return 0;
-	}
+        poly[0] = coordPtr[0] - radius;
+        poly[1] = coordPtr[1] - radius;
+        poly[2] = coordPtr[0] + radius;
+        poly[3] = coordPtr[1] + radius;
+        if (TkOvalToArea(poly, rectPtr) != inside) {
+            return 0;
+        }
     }
 
     return inside;
 }
-
+
 /*
  *--------------------------------------------------------------
  *
@@ -419,12 +411,11 @@ TkThickPolyLineToArea(double * coordPtr, int numPoints, double width, int capSty
  *--------------------------------------------------------------
  */
 
-double
-TkPolygonToPoint(double * polyPtr, int numPoints, double * pointPtr)
+double TkPolygonToPoint(double *polyPtr, int numPoints, double *pointPtr)
 {
-    double bestDist;		/* Closest distance between point and
+    double bestDist;   /* Closest distance between point and
 				 * any edge in polygon. */
-    int intersections;		/* Number of edges in the polygon that
+    int intersections; /* Number of edges in the polygon that
 				 * intersect a ray extending vertically
 				 * upwards from the point to infinity. */
     int count;
@@ -444,101 +435,97 @@ TkPolygonToPoint(double * polyPtr, int numPoints, double * pointPtr)
     intersections = 0;
 
     for (count = numPoints, pPtr = polyPtr; count > 1; count--, pPtr += 2) {
-	double x, y, dist;
+        double x, y, dist;
 
-	/*
+        /*
 	 * Compute the point on the current edge closest to the point
 	 * and update the intersection count.  This must be done
 	 * separately for vertical edges, horizontal edges, and
 	 * other edges.
 	 */
 
-	if (pPtr[2] == pPtr[0]) {
-
-	    /*
+        if (pPtr[2] == pPtr[0]) {
+            /*
 	     * Vertical edge.
 	     */
 
-	    x = pPtr[0];
-	    if (pPtr[1] >= pPtr[3]) {
-		y = MIN(pPtr[1], pointPtr[1]);
-		y = MAX(y, pPtr[3]);
-	    } else {
-		y = MIN(pPtr[3], pointPtr[1]);
-		y = MAX(y, pPtr[1]);
-	    }
-	} else if (pPtr[3] == pPtr[1]) {
-
-	    /*
+            x = pPtr[0];
+            if (pPtr[1] >= pPtr[3]) {
+                y = MIN(pPtr[1], pointPtr[1]);
+                y = MAX(y, pPtr[3]);
+            } else {
+                y = MIN(pPtr[3], pointPtr[1]);
+                y = MAX(y, pPtr[1]);
+            }
+        } else if (pPtr[3] == pPtr[1]) {
+            /*
 	     * Horizontal edge.
 	     */
 
-	    y = pPtr[1];
-	    if (pPtr[0] >= pPtr[2]) {
-		x = MIN(pPtr[0], pointPtr[0]);
-		x = MAX(x, pPtr[2]);
-		if ((pointPtr[1] < y) && (pointPtr[0] < pPtr[0])
-			&& (pointPtr[0] >= pPtr[2])) {
-		    intersections++;
-		}
-	    } else {
-		x = MIN(pPtr[2], pointPtr[0]);
-		x = MAX(x, pPtr[0]);
-		if ((pointPtr[1] < y) && (pointPtr[0] < pPtr[2])
-			&& (pointPtr[0] >= pPtr[0])) {
-		    intersections++;
-		}
-	    }
-	} else {
-	    double m1, b1, m2, b2;
-	    int lower;			/* Non-zero means point below line. */
+            y = pPtr[1];
+            if (pPtr[0] >= pPtr[2]) {
+                x = MIN(pPtr[0], pointPtr[0]);
+                x = MAX(x, pPtr[2]);
+                if ((pointPtr[1] < y) && (pointPtr[0] < pPtr[0]) && (pointPtr[0] >= pPtr[2])) {
+                    intersections++;
+                }
+            } else {
+                x = MIN(pPtr[2], pointPtr[0]);
+                x = MAX(x, pPtr[0]);
+                if ((pointPtr[1] < y) && (pointPtr[0] < pPtr[2]) && (pointPtr[0] >= pPtr[0])) {
+                    intersections++;
+                }
+            }
+        } else {
+            double m1, b1, m2, b2;
+            int lower; /* Non-zero means point below line. */
 
-	    /*
+            /*
 	     * The edge is neither horizontal nor vertical.  Convert the
 	     * edge to a line equation of the form y = m1*x + b1.  Then
 	     * compute a line perpendicular to this edge but passing
 	     * through the point, also in the form y = m2*x + b2.
 	     */
 
-	    m1 = (pPtr[3] - pPtr[1])/(pPtr[2] - pPtr[0]);
-	    b1 = pPtr[1] - m1*pPtr[0];
-	    m2 = -1.0/m1;
-	    b2 = pointPtr[1] - m2*pointPtr[0];
-	    x = (b2 - b1)/(m1 - m2);
-	    y = m1*x + b1;
-	    if (pPtr[0] > pPtr[2]) {
-		if (x > pPtr[0]) {
-		    x = pPtr[0];
-		    y = pPtr[1];
-		} else if (x < pPtr[2]) {
-		    x = pPtr[2];
-		    y = pPtr[3];
-		}
-	    } else {
-		if (x > pPtr[2]) {
-		    x = pPtr[2];
-		    y = pPtr[3];
-		} else if (x < pPtr[0]) {
-		    x = pPtr[0];
-		    y = pPtr[1];
-		}
-	    }
-	    lower = (m1*pointPtr[0] + b1) > pointPtr[1];
-	    if (lower && (pointPtr[0] >= MIN(pPtr[0], pPtr[2]))
-		    && (pointPtr[0] < MAX(pPtr[0], pPtr[2]))) {
-		intersections++;
-	    }
-	}
+            m1 = (pPtr[3] - pPtr[1]) / (pPtr[2] - pPtr[0]);
+            b1 = pPtr[1] - m1 * pPtr[0];
+            m2 = -1.0 / m1;
+            b2 = pointPtr[1] - m2 * pointPtr[0];
+            x = (b2 - b1) / (m1 - m2);
+            y = m1 * x + b1;
+            if (pPtr[0] > pPtr[2]) {
+                if (x > pPtr[0]) {
+                    x = pPtr[0];
+                    y = pPtr[1];
+                } else if (x < pPtr[2]) {
+                    x = pPtr[2];
+                    y = pPtr[3];
+                }
+            } else {
+                if (x > pPtr[2]) {
+                    x = pPtr[2];
+                    y = pPtr[3];
+                } else if (x < pPtr[0]) {
+                    x = pPtr[0];
+                    y = pPtr[1];
+                }
+            }
+            lower = (m1 * pointPtr[0] + b1) > pointPtr[1];
+            if (lower && (pointPtr[0] >= MIN(pPtr[0], pPtr[2])) &&
+                (pointPtr[0] < MAX(pPtr[0], pPtr[2]))) {
+                intersections++;
+            }
+        }
 
-	/*
+        /*
 	 * Compute the distance to the closest point, and see if that
 	 * is the best distance seen so far.
 	 */
 
-	dist = hypot(pointPtr[0] - x, pointPtr[1] - y);
-	if (dist < bestDist) {
-	    bestDist = dist;
-	}
+        dist = hypot(pointPtr[0] - x, pointPtr[1] - y);
+        if (dist < bestDist) {
+            bestDist = dist;
+        }
     }
 
     /*
@@ -547,11 +534,11 @@ TkPolygonToPoint(double * polyPtr, int numPoints, double * pointPtr)
      */
 
     if (intersections & 0x1) {
-	return 0.0;
+        return 0.0;
     }
     return bestDist;
 }
-
+
 /*
  *--------------------------------------------------------------
  *
@@ -572,10 +559,9 @@ TkPolygonToPoint(double * polyPtr, int numPoints, double * pointPtr)
  *--------------------------------------------------------------
  */
 
-int
-TkPolygonToArea(double * polyPtr, int numPoints, register double * rectPtr)
+int TkPolygonToArea(double *polyPtr, int numPoints, register double *rectPtr)
 {
-    int state;			/* State of all edges seen so far (-1 means
+    int state; /* State of all edges seen so far (-1 means
 				 * outside, 1 means inside, won't ever be
 				 * 0). */
     int count;
@@ -587,15 +573,14 @@ TkPolygonToArea(double * polyPtr, int numPoints, register double * rectPtr)
      * "intersecting".
      */
 
-    state = TkLineToArea(polyPtr, polyPtr+2, rectPtr);
+    state = TkLineToArea(polyPtr, polyPtr + 2, rectPtr);
     if (state == 0) {
-	return 0;
+        return 0;
     }
-    for (pPtr = polyPtr+2, count = numPoints-1; count >= 2;
-	    pPtr += 2, count--) {
-	if (TkLineToArea(pPtr, pPtr+2, rectPtr) != state) {
-	    return 0;
-	}
+    for (pPtr = polyPtr + 2, count = numPoints - 1; count >= 2; pPtr += 2, count--) {
+        if (TkLineToArea(pPtr, pPtr + 2, rectPtr) != state) {
+            return 0;
+        }
     }
 
     /*
@@ -606,14 +591,14 @@ TkPolygonToArea(double * polyPtr, int numPoints, register double * rectPtr)
      */
 
     if (state == 1) {
-	return 1;
+        return 1;
     }
     if (TkPolygonToPoint(polyPtr, numPoints, rectPtr) == 0.0) {
-	return 0;
+        return 0;
     }
     return -1;
 }
-
+
 /*
  *--------------------------------------------------------------
  *
@@ -637,9 +622,8 @@ TkPolygonToArea(double * polyPtr, int numPoints, register double * rectPtr)
  *--------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-double
-TkOvalToPoint(double *ovalPtr, double width, int filled, double *pointPtr)
+/* ARGSUSED */
+double TkOvalToPoint(double *ovalPtr, double width, int filled, double *pointPtr)
 {
     double xDelta, yDelta, scaledDistance, distToOutline, distToCenter;
     double xDiam, yDiam;
@@ -650,12 +634,11 @@ TkOvalToPoint(double *ovalPtr, double width, int filled, double *pointPtr)
      * has been transformed to a circle with unit radius.
      */
 
-    xDelta = (pointPtr[0] - (ovalPtr[0] + ovalPtr[2])/2.0);
-    yDelta = (pointPtr[1] - (ovalPtr[1] + ovalPtr[3])/2.0);
+    xDelta = (pointPtr[0] - (ovalPtr[0] + ovalPtr[2]) / 2.0);
+    yDelta = (pointPtr[1] - (ovalPtr[1] + ovalPtr[3]) / 2.0);
     distToCenter = hypot(xDelta, yDelta);
-    scaledDistance = hypot(xDelta / ((ovalPtr[2] + width - ovalPtr[0])/2.0),
-	    yDelta / ((ovalPtr[3] + width - ovalPtr[1])/2.0));
-
+    scaledDistance = hypot(xDelta / ((ovalPtr[2] + width - ovalPtr[0]) / 2.0),
+                           yDelta / ((ovalPtr[3] + width - ovalPtr[1]) / 2.0));
 
     /*
      * If the scaled distance is greater than 1 then it means no
@@ -669,7 +652,7 @@ TkOvalToPoint(double *ovalPtr, double width, int filled, double *pointPtr)
      */
 
     if (scaledDistance > 1.0) {
-	return (distToCenter/scaledDistance) * (scaledDistance - 1.0);
+        return (distToCenter / scaledDistance) * (scaledDistance - 1.0);
     }
 
     /*
@@ -681,33 +664,32 @@ TkOvalToPoint(double *ovalPtr, double width, int filled, double *pointPtr)
      */
 
     if (filled) {
-	return 0.0;
+        return 0.0;
     }
     if (scaledDistance > 1E-10) {
-	distToOutline = (distToCenter/scaledDistance) * (1.0 - scaledDistance)
-		- width;
+        distToOutline = (distToCenter / scaledDistance) * (1.0 - scaledDistance) - width;
     } else {
-	/*
+        /*
 	 * Avoid dividing by a very small number (it could cause an
 	 * arithmetic overflow).  This problem occurs if the point is
 	 * very close to the center of the oval.
 	 */
 
-	xDiam = ovalPtr[2] - ovalPtr[0];
-	yDiam = ovalPtr[3] - ovalPtr[1];
-	if (xDiam < yDiam) {
-	    distToOutline = (xDiam - width)/2;
-	} else {
-	    distToOutline = (yDiam - width)/2;
-	}
+        xDiam = ovalPtr[2] - ovalPtr[0];
+        yDiam = ovalPtr[3] - ovalPtr[1];
+        if (xDiam < yDiam) {
+            distToOutline = (xDiam - width) / 2;
+        } else {
+            distToOutline = (yDiam - width) / 2;
+        }
     }
 
     if (distToOutline < 0.0) {
-	return 0.0;
+        return 0.0;
     }
     return distToOutline;
 }
-
+
 /*
  *--------------------------------------------------------------
  *
@@ -728,8 +710,7 @@ TkOvalToPoint(double *ovalPtr, double width, int filled, double *pointPtr)
  *--------------------------------------------------------------
  */
 
-int
-TkOvalToArea(register double * ovalPtr, register double * rectPtr)
+int TkOvalToArea(register double *ovalPtr, register double *rectPtr)
 {
     double centerX, centerY, radX, radY, deltaX, deltaY;
 
@@ -738,13 +719,13 @@ TkOvalToArea(register double * ovalPtr, register double * rectPtr)
      * outside rectangle.
      */
 
-    if ((rectPtr[0] <= ovalPtr[0]) && (rectPtr[2] >= ovalPtr[2])
-	    && (rectPtr[1] <= ovalPtr[1]) && (rectPtr[3] >= ovalPtr[3])) {
-	return 1;
+    if ((rectPtr[0] <= ovalPtr[0]) && (rectPtr[2] >= ovalPtr[2]) && (rectPtr[1] <= ovalPtr[1]) &&
+        (rectPtr[3] >= ovalPtr[3])) {
+        return 1;
     }
-    if ((rectPtr[2] < ovalPtr[0]) || (rectPtr[0] > ovalPtr[2])
-	    || (rectPtr[3] < ovalPtr[1]) || (rectPtr[1] > ovalPtr[3])) {
-	return -1;
+    if ((rectPtr[2] < ovalPtr[0]) || (rectPtr[0] > ovalPtr[2]) || (rectPtr[3] < ovalPtr[1]) ||
+        (rectPtr[1] > ovalPtr[3])) {
+        return -1;
     }
 
     /*
@@ -755,17 +736,17 @@ TkOvalToArea(register double * ovalPtr, register double * rectPtr)
      * the rectangle intersects the oval.
      */
 
-    centerX = (ovalPtr[0] + ovalPtr[2])/2;
-    centerY = (ovalPtr[1] + ovalPtr[3])/2;
-    radX = (ovalPtr[2] - ovalPtr[0])/2;
-    radY = (ovalPtr[3] - ovalPtr[1])/2;
+    centerX = (ovalPtr[0] + ovalPtr[2]) / 2;
+    centerY = (ovalPtr[1] + ovalPtr[3]) / 2;
+    radX = (ovalPtr[2] - ovalPtr[0]) / 2;
+    radY = (ovalPtr[3] - ovalPtr[1]) / 2;
 
     deltaY = rectPtr[1] - centerY;
     if (deltaY < 0.0) {
-	deltaY = centerY - rectPtr[3];
-	if (deltaY < 0.0) {
-	    deltaY = 0;
-	}
+        deltaY = centerY - rectPtr[3];
+        if (deltaY < 0.0) {
+            deltaY = 0;
+        }
     }
     deltaY /= radY;
     deltaY *= deltaY;
@@ -774,28 +755,28 @@ TkOvalToArea(register double * ovalPtr, register double * rectPtr)
      * Left side:
      */
 
-    deltaX = (rectPtr[0] - centerX)/radX;
+    deltaX = (rectPtr[0] - centerX) / radX;
     deltaX *= deltaX;
     if ((deltaX + deltaY) <= 1.0) {
-	return 0;
+        return 0;
     }
 
     /*
      * Right side:
      */
 
-    deltaX = (rectPtr[2] - centerX)/radX;
+    deltaX = (rectPtr[2] - centerX) / radX;
     deltaX *= deltaX;
     if ((deltaX + deltaY) <= 1.0) {
-	return 0;
+        return 0;
     }
 
     deltaX = rectPtr[0] - centerX;
     if (deltaX < 0.0) {
-	deltaX = centerX - rectPtr[2];
-	if (deltaX < 0.0) {
-	    deltaX = 0;
-	}
+        deltaX = centerX - rectPtr[2];
+        if (deltaX < 0.0) {
+            deltaX = 0;
+        }
     }
     deltaX /= radX;
     deltaX *= deltaX;
@@ -804,25 +785,25 @@ TkOvalToArea(register double * ovalPtr, register double * rectPtr)
      * Bottom side:
      */
 
-    deltaY = (rectPtr[1] - centerY)/radY;
+    deltaY = (rectPtr[1] - centerY) / radY;
     deltaY *= deltaY;
     if ((deltaX + deltaY) < 1.0) {
-	return 0;
+        return 0;
     }
 
     /*
      * Top side:
      */
 
-    deltaY = (rectPtr[3] - centerY)/radY;
+    deltaY = (rectPtr[3] - centerY) / radY;
     deltaY *= deltaY;
     if ((deltaX + deltaY) < 1.0) {
-	return 0;
+        return 0;
     }
 
     return -1;
 }
-
+
 /*
  *--------------------------------------------------------------
  *
@@ -840,28 +821,27 @@ TkOvalToArea(register double * ovalPtr, register double * rectPtr)
  *--------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-void
-TkIncludePoint(register Tk_Item * itemPtr, double * pointPtr)
+/* ARGSUSED */
+void TkIncludePoint(register Tk_Item *itemPtr, double *pointPtr)
 {
     int tmp;
 
-    tmp = (int) (pointPtr[0] + 0.5);
+    tmp = (int)(pointPtr[0] + 0.5);
     if (tmp < itemPtr->x1) {
-	itemPtr->x1 = tmp;
+        itemPtr->x1 = tmp;
     }
     if (tmp > itemPtr->x2) {
-	itemPtr->x2 = tmp;
+        itemPtr->x2 = tmp;
     }
-    tmp = (int) (pointPtr[1] + 0.5);
+    tmp = (int)(pointPtr[1] + 0.5);
     if (tmp < itemPtr->y1) {
-	itemPtr->y1 = tmp;
+        itemPtr->y1 = tmp;
     }
     if (tmp > itemPtr->y2) {
-	itemPtr->y2 = tmp;
+        itemPtr->y2 = tmp;
     }
 }
-
+
 /*
  *--------------------------------------------------------------
  *
@@ -883,28 +863,27 @@ TkIncludePoint(register Tk_Item * itemPtr, double * pointPtr)
  *--------------------------------------------------------------
  */
 
-void
-TkBezierScreenPoints(Tk_Canvas canvas, double control[], int numSteps, register XPoint * xPointPtr)
+void TkBezierScreenPoints(Tk_Canvas canvas, double control[], int numSteps,
+                          register XPoint *xPointPtr)
 {
     int i;
     double u, u2, u3, t, t2, t3;
 
     for (i = 1; i <= numSteps; i++, xPointPtr++) {
-	t = ((double) i)/((double) numSteps);
-	t2 = t*t;
-	t3 = t2*t;
-	u = 1.0 - t;
-	u2 = u*u;
-	u3 = u2*u;
-	Tk_CanvasDrawableCoords(canvas,
-		(control[0]*u3 + 3.0 * (control[2]*t*u2 + control[4]*t2*u)
-		    + control[6]*t3),
-		(control[1]*u3 + 3.0 * (control[3]*t*u2 + control[5]*t2*u)
-		    + control[7]*t3),
-		&xPointPtr->x, &xPointPtr->y);
+        t = ((double)i) / ((double)numSteps);
+        t2 = t * t;
+        t3 = t2 * t;
+        u = 1.0 - t;
+        u2 = u * u;
+        u3 = u2 * u;
+        Tk_CanvasDrawableCoords(
+            canvas,
+            (control[0] * u3 + 3.0 * (control[2] * t * u2 + control[4] * t2 * u) + control[6] * t3),
+            (control[1] * u3 + 3.0 * (control[3] * t * u2 + control[5] * t2 * u) + control[7] * t3),
+            &xPointPtr->x, &xPointPtr->y);
     }
 }
-
+
 /*
  *--------------------------------------------------------------
  *
@@ -926,26 +905,25 @@ TkBezierScreenPoints(Tk_Canvas canvas, double control[], int numSteps, register 
  *--------------------------------------------------------------
  */
 
-void
-TkBezierPoints(double control[], int numSteps, register double * coordPtr)
+void TkBezierPoints(double control[], int numSteps, register double *coordPtr)
 {
     int i;
     double u, u2, u3, t, t2, t3;
 
     for (i = 1; i <= numSteps; i++, coordPtr += 2) {
-	t = ((double) i)/((double) numSteps);
-	t2 = t*t;
-	t3 = t2*t;
-	u = 1.0 - t;
-	u2 = u*u;
-	u3 = u2*u;
-	coordPtr[0] = control[0]*u3
-		+ 3.0 * (control[2]*t*u2 + control[4]*t2*u) + control[6]*t3;
-	coordPtr[1] = control[1]*u3
-		+ 3.0 * (control[3]*t*u2 + control[5]*t2*u) + control[7]*t3;
+        t = ((double)i) / ((double)numSteps);
+        t2 = t * t;
+        t3 = t2 * t;
+        u = 1.0 - t;
+        u2 = u * u;
+        u3 = u2 * u;
+        coordPtr[0] =
+            control[0] * u3 + 3.0 * (control[2] * t * u2 + control[4] * t2 * u) + control[6] * t3;
+        coordPtr[1] =
+            control[1] * u3 + 3.0 * (control[3] * t * u2 + control[5] * t2 * u) + control[7] * t3;
     }
 }
-
+
 /*
  *--------------------------------------------------------------
  *
@@ -972,11 +950,11 @@ TkBezierPoints(double control[], int numSteps, register double * coordPtr)
  *--------------------------------------------------------------
  */
 
-int
-TkMakeBezierCurve(Tk_Canvas canvas, double * pointPtr, int numPoints, int numSteps, XPoint xPoints[], double dblPoints[])
+int TkMakeBezierCurve(Tk_Canvas canvas, double *pointPtr, int numPoints, int numSteps,
+                      XPoint xPoints[], double dblPoints[])
 {
     int closed, outputPoints, i;
-    int numCoords = numPoints*2;
+    int numCoords = numPoints * 2;
     double control[8];
 
     /*
@@ -986,132 +964,127 @@ TkMakeBezierCurve(Tk_Canvas canvas, double * pointPtr, int numPoints, int numSte
      */
 
     if (!pointPtr) {
-	/* Of pointPtr == NULL, this function returns an upper limit.
+        /* Of pointPtr == NULL, this function returns an upper limit.
 	 * of the array size to store the coordinates. This can be
 	 * used to allocate storage, before the actual coordinates
 	 * are calculated. */
-	return 1 + numPoints * numSteps;
+        return 1 + numPoints * numSteps;
     }
 
     outputPoints = 0;
-    if ((pointPtr[0] == pointPtr[numCoords-2])
-	    && (pointPtr[1] == pointPtr[numCoords-1])) {
-	closed = 1;
-	control[0] = 0.5*pointPtr[numCoords-4] + 0.5*pointPtr[0];
-	control[1] = 0.5*pointPtr[numCoords-3] + 0.5*pointPtr[1];
-	control[2] = 0.167*pointPtr[numCoords-4] + 0.833*pointPtr[0];
-	control[3] = 0.167*pointPtr[numCoords-3] + 0.833*pointPtr[1];
-	control[4] = 0.833*pointPtr[0] + 0.167*pointPtr[2];
-	control[5] = 0.833*pointPtr[1] + 0.167*pointPtr[3];
-	control[6] = 0.5*pointPtr[0] + 0.5*pointPtr[2];
-	control[7] = 0.5*pointPtr[1] + 0.5*pointPtr[3];
-	if (xPoints != NULL) {
-	    Tk_CanvasDrawableCoords(canvas, control[0], control[1],
-		    &xPoints->x, &xPoints->y);
-	    TkBezierScreenPoints(canvas, control, numSteps, xPoints+1);
-	    xPoints += numSteps+1;
-	}
-	if (dblPoints != NULL) {
-	    dblPoints[0] = control[0];
-	    dblPoints[1] = control[1];
-	    TkBezierPoints(control, numSteps, dblPoints+2);
-	    dblPoints += 2*(numSteps+1);
-	}
-	outputPoints += numSteps+1;
+    if ((pointPtr[0] == pointPtr[numCoords - 2]) && (pointPtr[1] == pointPtr[numCoords - 1])) {
+        closed = 1;
+        control[0] = 0.5 * pointPtr[numCoords - 4] + 0.5 * pointPtr[0];
+        control[1] = 0.5 * pointPtr[numCoords - 3] + 0.5 * pointPtr[1];
+        control[2] = 0.167 * pointPtr[numCoords - 4] + 0.833 * pointPtr[0];
+        control[3] = 0.167 * pointPtr[numCoords - 3] + 0.833 * pointPtr[1];
+        control[4] = 0.833 * pointPtr[0] + 0.167 * pointPtr[2];
+        control[5] = 0.833 * pointPtr[1] + 0.167 * pointPtr[3];
+        control[6] = 0.5 * pointPtr[0] + 0.5 * pointPtr[2];
+        control[7] = 0.5 * pointPtr[1] + 0.5 * pointPtr[3];
+        if (xPoints != NULL) {
+            Tk_CanvasDrawableCoords(canvas, control[0], control[1], &xPoints->x, &xPoints->y);
+            TkBezierScreenPoints(canvas, control, numSteps, xPoints + 1);
+            xPoints += numSteps + 1;
+        }
+        if (dblPoints != NULL) {
+            dblPoints[0] = control[0];
+            dblPoints[1] = control[1];
+            TkBezierPoints(control, numSteps, dblPoints + 2);
+            dblPoints += 2 * (numSteps + 1);
+        }
+        outputPoints += numSteps + 1;
     } else {
-	closed = 0;
-	if (xPoints != NULL) {
-	    Tk_CanvasDrawableCoords(canvas, pointPtr[0], pointPtr[1],
-		    &xPoints->x, &xPoints->y);
-	    xPoints += 1;
-	}
-	if (dblPoints != NULL) {
-	    dblPoints[0] = pointPtr[0];
-	    dblPoints[1] = pointPtr[1];
-	    dblPoints += 2;
-	}
-	outputPoints += 1;
+        closed = 0;
+        if (xPoints != NULL) {
+            Tk_CanvasDrawableCoords(canvas, pointPtr[0], pointPtr[1], &xPoints->x, &xPoints->y);
+            xPoints += 1;
+        }
+        if (dblPoints != NULL) {
+            dblPoints[0] = pointPtr[0];
+            dblPoints[1] = pointPtr[1];
+            dblPoints += 2;
+        }
+        outputPoints += 1;
     }
 
     for (i = 2; i < numPoints; i++, pointPtr += 2) {
-	/*
+        /*
 	 * Set up the first two control points.  This is done
 	 * differently for the first spline of an open curve
 	 * than for other cases.
 	 */
 
-	if ((i == 2) && !closed) {
-	    control[0] = pointPtr[0];
-	    control[1] = pointPtr[1];
-	    control[2] = 0.333*pointPtr[0] + 0.667*pointPtr[2];
-	    control[3] = 0.333*pointPtr[1] + 0.667*pointPtr[3];
-	} else {
-	    control[0] = 0.5*pointPtr[0] + 0.5*pointPtr[2];
-	    control[1] = 0.5*pointPtr[1] + 0.5*pointPtr[3];
-	    control[2] = 0.167*pointPtr[0] + 0.833*pointPtr[2];
-	    control[3] = 0.167*pointPtr[1] + 0.833*pointPtr[3];
-	}
+        if ((i == 2) && !closed) {
+            control[0] = pointPtr[0];
+            control[1] = pointPtr[1];
+            control[2] = 0.333 * pointPtr[0] + 0.667 * pointPtr[2];
+            control[3] = 0.333 * pointPtr[1] + 0.667 * pointPtr[3];
+        } else {
+            control[0] = 0.5 * pointPtr[0] + 0.5 * pointPtr[2];
+            control[1] = 0.5 * pointPtr[1] + 0.5 * pointPtr[3];
+            control[2] = 0.167 * pointPtr[0] + 0.833 * pointPtr[2];
+            control[3] = 0.167 * pointPtr[1] + 0.833 * pointPtr[3];
+        }
 
-	/*
+        /*
 	 * Set up the last two control points.  This is done
 	 * differently for the last spline of an open curve
 	 * than for other cases.
 	 */
 
-	if ((i == (numPoints-1)) && !closed) {
-	    control[4] = .667*pointPtr[2] + .333*pointPtr[4];
-	    control[5] = .667*pointPtr[3] + .333*pointPtr[5];
-	    control[6] = pointPtr[4];
-	    control[7] = pointPtr[5];
-	} else {
-	    control[4] = .833*pointPtr[2] + .167*pointPtr[4];
-	    control[5] = .833*pointPtr[3] + .167*pointPtr[5];
-	    control[6] = 0.5*pointPtr[2] + 0.5*pointPtr[4];
-	    control[7] = 0.5*pointPtr[3] + 0.5*pointPtr[5];
-	}
+        if ((i == (numPoints - 1)) && !closed) {
+            control[4] = .667 * pointPtr[2] + .333 * pointPtr[4];
+            control[5] = .667 * pointPtr[3] + .333 * pointPtr[5];
+            control[6] = pointPtr[4];
+            control[7] = pointPtr[5];
+        } else {
+            control[4] = .833 * pointPtr[2] + .167 * pointPtr[4];
+            control[5] = .833 * pointPtr[3] + .167 * pointPtr[5];
+            control[6] = 0.5 * pointPtr[2] + 0.5 * pointPtr[4];
+            control[7] = 0.5 * pointPtr[3] + 0.5 * pointPtr[5];
+        }
 
-	/*
+        /*
 	 * If the first two points coincide, or if the last
 	 * two points coincide, then generate a single
 	 * straight-line segment by outputting the last control
 	 * point.
 	 */
 
-	if (((pointPtr[0] == pointPtr[2]) && (pointPtr[1] == pointPtr[3]))
-		|| ((pointPtr[2] == pointPtr[4])
-		&& (pointPtr[3] == pointPtr[5]))) {
-	    if (xPoints != NULL) {
-		Tk_CanvasDrawableCoords(canvas, control[6], control[7],
-			&xPoints[0].x, &xPoints[0].y);
-		xPoints++;
-	    }
-	    if (dblPoints != NULL) {
-		dblPoints[0] = control[6];
-		dblPoints[1] = control[7];
-		dblPoints += 2;
-	    }
-	    outputPoints += 1;
-	    continue;
-	}
+        if (((pointPtr[0] == pointPtr[2]) && (pointPtr[1] == pointPtr[3])) ||
+            ((pointPtr[2] == pointPtr[4]) && (pointPtr[3] == pointPtr[5]))) {
+            if (xPoints != NULL) {
+                Tk_CanvasDrawableCoords(canvas, control[6], control[7], &xPoints[0].x,
+                                        &xPoints[0].y);
+                xPoints++;
+            }
+            if (dblPoints != NULL) {
+                dblPoints[0] = control[6];
+                dblPoints[1] = control[7];
+                dblPoints += 2;
+            }
+            outputPoints += 1;
+            continue;
+        }
 
-	/*
+        /*
 	 * Generate a Bezier spline using the control points.
 	 */
 
-
-	if (xPoints != NULL) {
-	    TkBezierScreenPoints(canvas, control, numSteps, xPoints);
-	    xPoints += numSteps;
-	}
-	if (dblPoints != NULL) {
-	    TkBezierPoints(control, numSteps, dblPoints);
-	    dblPoints += 2*numSteps;
-	}
-	outputPoints += numSteps;
+        if (xPoints != NULL) {
+            TkBezierScreenPoints(canvas, control, numSteps, xPoints);
+            xPoints += numSteps;
+        }
+        if (dblPoints != NULL) {
+            TkBezierPoints(control, numSteps, dblPoints);
+            dblPoints += 2 * numSteps;
+        }
+        outputPoints += numSteps;
     }
     return outputPoints;
 }
-
+
 /*
  *--------------------------------------------------------------
  *
@@ -1130,11 +1103,10 @@ TkMakeBezierCurve(Tk_Canvas canvas, double * pointPtr, int numPoints, int numSte
  *--------------------------------------------------------------
  */
 
-void
-TkMakeBezierPostscript(Tcl_Interp * interp, Tk_Canvas canvas, double * pointPtr, int numPoints)
+void TkMakeBezierPostscript(Tcl_Interp *interp, Tk_Canvas canvas, double *pointPtr, int numPoints)
 {
     int closed, i;
-    int numCoords = numPoints*2;
+    int numCoords = numPoints * 2;
     double control[8];
     char buffer[200];
 
@@ -1144,64 +1116,60 @@ TkMakeBezierPostscript(Tcl_Interp * interp, Tk_Canvas canvas, double * pointPtr,
      * just put the first point into the path.
      */
 
-    if ((pointPtr[0] == pointPtr[numCoords-2])
-	    && (pointPtr[1] == pointPtr[numCoords-1])) {
-	closed = 1;
-	control[0] = 0.5*pointPtr[numCoords-4] + 0.5*pointPtr[0];
-	control[1] = 0.5*pointPtr[numCoords-3] + 0.5*pointPtr[1];
-	control[2] = 0.167*pointPtr[numCoords-4] + 0.833*pointPtr[0];
-	control[3] = 0.167*pointPtr[numCoords-3] + 0.833*pointPtr[1];
-	control[4] = 0.833*pointPtr[0] + 0.167*pointPtr[2];
-	control[5] = 0.833*pointPtr[1] + 0.167*pointPtr[3];
-	control[6] = 0.5*pointPtr[0] + 0.5*pointPtr[2];
-	control[7] = 0.5*pointPtr[1] + 0.5*pointPtr[3];
-	sprintf(buffer, "%.15g %.15g moveto\n%.15g %.15g %.15g %.15g %.15g %.15g curveto\n",
-		control[0], Tk_CanvasPsY(canvas, control[1]),
-		control[2], Tk_CanvasPsY(canvas, control[3]),
-		control[4], Tk_CanvasPsY(canvas, control[5]),
-		control[6], Tk_CanvasPsY(canvas, control[7]));
+    if ((pointPtr[0] == pointPtr[numCoords - 2]) && (pointPtr[1] == pointPtr[numCoords - 1])) {
+        closed = 1;
+        control[0] = 0.5 * pointPtr[numCoords - 4] + 0.5 * pointPtr[0];
+        control[1] = 0.5 * pointPtr[numCoords - 3] + 0.5 * pointPtr[1];
+        control[2] = 0.167 * pointPtr[numCoords - 4] + 0.833 * pointPtr[0];
+        control[3] = 0.167 * pointPtr[numCoords - 3] + 0.833 * pointPtr[1];
+        control[4] = 0.833 * pointPtr[0] + 0.167 * pointPtr[2];
+        control[5] = 0.833 * pointPtr[1] + 0.167 * pointPtr[3];
+        control[6] = 0.5 * pointPtr[0] + 0.5 * pointPtr[2];
+        control[7] = 0.5 * pointPtr[1] + 0.5 * pointPtr[3];
+        sprintf(buffer, "%.15g %.15g moveto\n%.15g %.15g %.15g %.15g %.15g %.15g curveto\n",
+                control[0], Tk_CanvasPsY(canvas, control[1]), control[2],
+                Tk_CanvasPsY(canvas, control[3]), control[4], Tk_CanvasPsY(canvas, control[5]),
+                control[6], Tk_CanvasPsY(canvas, control[7]));
     } else {
-	closed = 0;
-	control[6] = pointPtr[0];
-	control[7] = pointPtr[1];
-	sprintf(buffer, "%.15g %.15g moveto\n",
-		control[6], Tk_CanvasPsY(canvas, control[7]));
+        closed = 0;
+        control[6] = pointPtr[0];
+        control[7] = pointPtr[1];
+        sprintf(buffer, "%.15g %.15g moveto\n", control[6], Tk_CanvasPsY(canvas, control[7]));
     }
-    Tcl_AppendResult(interp, buffer, (char *) NULL);
+    Tcl_AppendResult(interp, buffer, (char *)NULL);
 
     /*
      * Cycle through all the remaining points in the curve, generating
      * a curve section for each vertex in the linear path.
      */
 
-    for (i = numPoints-2, pointPtr += 2; i > 0; i--, pointPtr += 2) {
-	control[2] = 0.333*control[6] + 0.667*pointPtr[0];
-	control[3] = 0.333*control[7] + 0.667*pointPtr[1];
+    for (i = numPoints - 2, pointPtr += 2; i > 0; i--, pointPtr += 2) {
+        control[2] = 0.333 * control[6] + 0.667 * pointPtr[0];
+        control[3] = 0.333 * control[7] + 0.667 * pointPtr[1];
 
-	/*
+        /*
 	 * Set up the last two control points.  This is done
 	 * differently for the last spline of an open curve
 	 * than for other cases.
 	 */
 
-	if ((i == 1) && !closed) {
-	    control[6] = pointPtr[2];
-	    control[7] = pointPtr[3];
-	} else {
-	    control[6] = 0.5*pointPtr[0] + 0.5*pointPtr[2];
-	    control[7] = 0.5*pointPtr[1] + 0.5*pointPtr[3];
-	}
-	control[4] = 0.333*control[6] + 0.667*pointPtr[0];
-	control[5] = 0.333*control[7] + 0.667*pointPtr[1];
+        if ((i == 1) && !closed) {
+            control[6] = pointPtr[2];
+            control[7] = pointPtr[3];
+        } else {
+            control[6] = 0.5 * pointPtr[0] + 0.5 * pointPtr[2];
+            control[7] = 0.5 * pointPtr[1] + 0.5 * pointPtr[3];
+        }
+        control[4] = 0.333 * control[6] + 0.667 * pointPtr[0];
+        control[5] = 0.333 * control[7] + 0.667 * pointPtr[1];
 
-	sprintf(buffer, "%.15g %.15g %.15g %.15g %.15g %.15g curveto\n",
-		control[2], Tk_CanvasPsY(canvas, control[3]),
-		control[4], Tk_CanvasPsY(canvas, control[5]),
-		control[6], Tk_CanvasPsY(canvas, control[7]));
-	Tcl_AppendResult(interp, buffer, (char *) NULL);
+        sprintf(buffer, "%.15g %.15g %.15g %.15g %.15g %.15g curveto\n", control[2],
+                Tk_CanvasPsY(canvas, control[3]), control[4], Tk_CanvasPsY(canvas, control[5]),
+                control[6], Tk_CanvasPsY(canvas, control[7]));
+        Tcl_AppendResult(interp, buffer, (char *)NULL);
     }
 }
-
+
 /*
  *--------------------------------------------------------------
  *
@@ -1225,21 +1193,20 @@ TkMakeBezierPostscript(Tcl_Interp * interp, Tk_Canvas canvas, double * pointPtr,
  *--------------------------------------------------------------
  */
 
-int
-TkGetMiterPoints(double p1[], double p2[], double p3[], double width, double m1[], double m2[])
+int TkGetMiterPoints(double p1[], double p2[], double p3[], double width, double m1[], double m2[])
 {
-    double theta1;		/* Angle of segment p2-p1. */
-    double theta2;		/* Angle of segment p2-p3. */
-    double theta;		/* Angle between line segments (angle
+    double theta1;         /* Angle of segment p2-p1. */
+    double theta2;         /* Angle of segment p2-p3. */
+    double theta;          /* Angle between line segments (angle
 				 * of joint). */
-    double theta3;		/* Angle that bisects theta1 and
+    double theta3;         /* Angle that bisects theta1 and
 				 * theta2 and points to m1. */
-    double dist;		/* Distance of miter points from p2. */
-    double deltaX, deltaY;	/* X and y offsets cooresponding to
+    double dist;           /* Distance of miter points from p2. */
+    double deltaX, deltaY; /* X and y offsets cooresponding to
 				 * dist (fudge factors for bounding
 				 * box). */
     double p1x, p1y, p2x, p2y, p3x, p3y;
-    static double elevenDegrees = (11.0*2.0*PI)/360.0;
+    static double elevenDegrees = (11.0 * 2.0 * PI) / 360.0;
 
     /*
      * Round the coordinates to integers to mimic what happens when the
@@ -1247,39 +1214,39 @@ TkGetMiterPoints(double p1[], double p2[], double p3[], double width, double m1[
      * of a mitered line can be miscomputed greatly.
      */
 
-    p1x = floor(p1[0]+0.5);
-    p1y = floor(p1[1]+0.5);
-    p2x = floor(p2[0]+0.5);
-    p2y = floor(p2[1]+0.5);
-    p3x = floor(p3[0]+0.5);
-    p3y = floor(p3[1]+0.5);
+    p1x = floor(p1[0] + 0.5);
+    p1y = floor(p1[1] + 0.5);
+    p2x = floor(p2[0] + 0.5);
+    p2y = floor(p2[1] + 0.5);
+    p3x = floor(p3[0] + 0.5);
+    p3y = floor(p3[1] + 0.5);
 
     if (p2y == p1y) {
-	theta1 = (p2x < p1x) ? 0 : PI;
+        theta1 = (p2x < p1x) ? 0 : PI;
     } else if (p2x == p1x) {
-	theta1 = (p2y < p1y) ? PI/2.0 : -PI/2.0;
+        theta1 = (p2y < p1y) ? PI / 2.0 : -PI / 2.0;
     } else {
-	theta1 = atan2(p1y - p2y, p1x - p2x);
+        theta1 = atan2(p1y - p2y, p1x - p2x);
     }
     if (p3y == p2y) {
-	theta2 = (p3x > p2x) ? 0 : PI;
+        theta2 = (p3x > p2x) ? 0 : PI;
     } else if (p3x == p2x) {
-	theta2 = (p3y > p2y) ? PI/2.0 : -PI/2.0;
+        theta2 = (p3y > p2y) ? PI / 2.0 : -PI / 2.0;
     } else {
-	theta2 = atan2(p3y - p2y, p3x - p2x);
+        theta2 = atan2(p3y - p2y, p3x - p2x);
     }
     theta = theta1 - theta2;
     if (theta > PI) {
-	theta -= 2*PI;
+        theta -= 2 * PI;
     } else if (theta < -PI) {
-	theta += 2*PI;
+        theta += 2 * PI;
     }
     if ((theta < elevenDegrees) && (theta > -elevenDegrees)) {
-	return 0;
+        return 0;
     }
-    dist = 0.5*width/sin(0.5*theta);
+    dist = 0.5 * width / sin(0.5 * theta);
     if (dist < 0.0) {
-	dist = -dist;
+        dist = -dist;
     }
 
     /*
@@ -1287,19 +1254,19 @@ TkGetMiterPoints(double p1[], double p2[], double p3[], double width, double m1[
      * looking from p1 to p2).
      */
 
-    theta3 = (theta1 + theta2)/2.0;
+    theta3 = (theta1 + theta2) / 2.0;
     if (sin(theta3 - (theta1 + PI)) < 0.0) {
-	theta3 += PI;
+        theta3 += PI;
     }
-    deltaX = dist*cos(theta3);
+    deltaX = dist * cos(theta3);
     m1[0] = p2x + deltaX;
     m2[0] = p2x - deltaX;
-    deltaY = dist*sin(theta3);
+    deltaY = dist * sin(theta3);
     m1[1] = p2y + deltaY;
     m2[1] = p2y - deltaY;
     return 1;
 }
-
+
 /*
  *--------------------------------------------------------------
  *
@@ -1337,29 +1304,28 @@ TkGetMiterPoints(double p1[], double p2[], double p3[], double width, double m1[
  *--------------------------------------------------------------
  */
 
-void
-TkGetButtPoints(double p1[], double p2[], double width, int project, double m1[], double m2[])
+void TkGetButtPoints(double p1[], double p2[], double width, int project, double m1[], double m2[])
 {
-    double length;		/* Length of p1-p2 segment. */
-    double deltaX, deltaY;	/* Increments in coords. */
+    double length;         /* Length of p1-p2 segment. */
+    double deltaX, deltaY; /* Increments in coords. */
 
     width *= 0.5;
     length = hypot(p2[0] - p1[0], p2[1] - p1[1]);
     if (length == 0.0) {
-	m1[0] = m2[0] = p2[0];
-	m1[1] = m2[1] = p2[1];
+        m1[0] = m2[0] = p2[0];
+        m1[1] = m2[1] = p2[1];
     } else {
-	deltaX = -width * (p2[1] - p1[1]) / length;
-	deltaY = width * (p2[0] - p1[0]) / length;
-	m1[0] = p2[0] + deltaX;
-	m2[0] = p2[0] - deltaX;
-	m1[1] = p2[1] + deltaY;
-	m2[1] = p2[1] - deltaY;
-	if (project) {
-	    m1[0] += deltaY;
-	    m2[0] += deltaY;
-	    m1[1] -= deltaX;
-	    m2[1] -= deltaX;
-	}
+        deltaX = -width * (p2[1] - p1[1]) / length;
+        deltaY = width * (p2[0] - p1[0]) / length;
+        m1[0] = p2[0] + deltaX;
+        m2[0] = p2[0] - deltaX;
+        m1[1] = p2[1] + deltaY;
+        m2[1] = p2[1] - deltaY;
+        if (project) {
+            m1[0] += deltaY;
+            m2[0] += deltaY;
+            m1[1] -= deltaX;
+            m2[1] -= deltaX;
+        }
     }
 }

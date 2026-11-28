@@ -14,7 +14,6 @@
 
 #include "tkWinInt.h"
 
-
 /*
  *----------------------------------------------------------------------
  *
@@ -31,45 +30,43 @@
  *----------------------------------------------------------------------
  */
 
-Pixmap
-Tk_GetPixmap(Display* display, Drawable d, int width, int height, int depth)
+Pixmap Tk_GetPixmap(Display *display, Drawable d, int width, int height, int depth)
 {
     TkWinDrawable *newTwdPtr, *twdPtr;
     int planes;
     Screen *screen;
-    
+
     display->request++;
 
-    newTwdPtr = (TkWinDrawable*) ckalloc(sizeof(TkWinDrawable));
+    newTwdPtr = (TkWinDrawable *)ckalloc(sizeof(TkWinDrawable));
     newTwdPtr->type = TWD_BITMAP;
     newTwdPtr->bitmap.depth = depth;
     twdPtr = (TkWinDrawable *)d;
     if (twdPtr->type != TWD_BITMAP) {
-	if (twdPtr->window.winPtr == NULL) {
-	    newTwdPtr->bitmap.colormap = DefaultColormap(display,
-		    DefaultScreen(display));
-	} else {
-	    newTwdPtr->bitmap.colormap = twdPtr->window.winPtr->atts.colormap;
-	}
+        if (twdPtr->window.winPtr == NULL) {
+            newTwdPtr->bitmap.colormap = DefaultColormap(display, DefaultScreen(display));
+        } else {
+            newTwdPtr->bitmap.colormap = twdPtr->window.winPtr->atts.colormap;
+        }
     } else {
-	newTwdPtr->bitmap.colormap = twdPtr->bitmap.colormap;
+        newTwdPtr->bitmap.colormap = twdPtr->bitmap.colormap;
     }
     screen = &display->screens[0];
     planes = 1;
     if (depth == screen->root_depth) {
-	planes = (int) screen->ext_data;
-	depth /= planes;
+        planes = (int)screen->ext_data;
+        depth /= planes;
     }
     newTwdPtr->bitmap.handle = CreateBitmap(width, height, planes, depth, NULL);
 
     if (newTwdPtr->bitmap.handle == NULL) {
-	ckfree((char *) newTwdPtr);
-	return None;
+        ckfree((char *)newTwdPtr);
+        return None;
     }
-    
+
     return (Pixmap)newTwdPtr;
 }
-
+
 /*
  *----------------------------------------------------------------------
  *
@@ -86,18 +83,17 @@ Tk_GetPixmap(Display* display, Drawable d, int width, int height, int depth)
  *----------------------------------------------------------------------
  */
 
-void
-Tk_FreePixmap(Display* display, Pixmap pixmap)
+void Tk_FreePixmap(Display *display, Pixmap pixmap)
 {
-    TkWinDrawable *twdPtr = (TkWinDrawable *) pixmap;
+    TkWinDrawable *twdPtr = (TkWinDrawable *)pixmap;
 
     display->request++;
     if (twdPtr != NULL) {
-	DeleteObject(twdPtr->bitmap.handle);
-	ckfree((char *)twdPtr);
+        DeleteObject(twdPtr->bitmap.handle);
+        ckfree((char *)twdPtr);
     }
 }
-
+
 /*
  *----------------------------------------------------------------------
  *
@@ -115,13 +111,12 @@ Tk_FreePixmap(Display* display, Pixmap pixmap)
  *----------------------------------------------------------------------
  */
 
-void
-TkSetPixmapColormap(Pixmap pixmap, Colormap colormap)
+void TkSetPixmapColormap(Pixmap pixmap, Colormap colormap)
 {
     TkWinDrawable *twdPtr = (TkWinDrawable *)pixmap;
     twdPtr->bitmap.colormap = colormap;
 }
-
+
 /*
  *----------------------------------------------------------------------
  *
@@ -140,33 +135,31 @@ TkSetPixmapColormap(Pixmap pixmap, Colormap colormap)
  *----------------------------------------------------------------------
  */
 
-int
-XGetGeometry(display, d, root_return, x_return, y_return, width_return,
-	height_return, border_width_return, depth_return)
-    Display* display;
-    Drawable d;
-    Window* root_return;
-    int* x_return;
-    int* y_return;
-    unsigned int* width_return;
-    unsigned int* height_return;
-    unsigned int* border_width_return;
-    unsigned int* depth_return;
+int XGetGeometry(display, d, root_return, x_return, y_return, width_return, height_return,
+                 border_width_return, depth_return)
+Display *display;
+Drawable d;
+Window *root_return;
+int *x_return;
+int *y_return;
+unsigned int *width_return;
+unsigned int *height_return;
+unsigned int *border_width_return;
+unsigned int *depth_return;
 {
     TkWinDrawable *twdPtr = (TkWinDrawable *)d;
 
     if (twdPtr->type == TWD_BITMAP) {
-	HDC dc;
-	BITMAPINFO info;
+        HDC dc;
+        BITMAPINFO info;
 
-	if (twdPtr->bitmap.handle == NULL) {
+        if (twdPtr->bitmap.handle == NULL) {
             panic("XGetGeometry: invalid pixmap");
         }
         dc = GetDC(NULL);
         info.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
         info.bmiHeader.biBitCount = 0;
-        if (!GetDIBits(dc, twdPtr->bitmap.handle, 0, 0, NULL, &info,
-                DIB_RGB_COLORS)) {
+        if (!GetDIBits(dc, twdPtr->bitmap.handle, 0, 0, NULL, &info, DIB_RGB_COLORS)) {
             panic("XGetGeometry: unable to get bitmap size");
         }
         ReleaseDC(NULL, dc);
@@ -174,7 +167,7 @@ XGetGeometry(display, d, root_return, x_return, y_return, width_return,
         *width_return = info.bmiHeader.biWidth;
         *height_return = info.bmiHeader.biHeight;
     } else if (twdPtr->type == TWD_WINDOW) {
-	RECT rect;
+        RECT rect;
 
         if (twdPtr->window.handle == NULL) {
             panic("XGetGeometry: invalid window");

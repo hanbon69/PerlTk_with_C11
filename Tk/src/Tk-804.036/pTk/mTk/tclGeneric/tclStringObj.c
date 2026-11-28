@@ -41,25 +41,19 @@
  * Prototypes for procedures defined later in this file:
  */
 
-static void		AppendUnicodeToUnicodeRep _ANSI_ARGS_((
-    			    Tcl_Obj *objPtr, CONST Tcl_UniChar *unicode,
-			    int appendNumChars));
-static void		AppendUnicodeToUtfRep _ANSI_ARGS_((
-    			    Tcl_Obj *objPtr, CONST Tcl_UniChar *unicode,
-			    int numChars));
-static void		AppendUtfToUnicodeRep _ANSI_ARGS_((Tcl_Obj *objPtr,
-    			    CONST char *bytes, int numBytes));
-static void		AppendUtfToUtfRep _ANSI_ARGS_((Tcl_Obj *objPtr,
-    			    CONST char *bytes, int numBytes));
+static void AppendUnicodeToUnicodeRep _ANSI_ARGS_((Tcl_Obj * objPtr, CONST Tcl_UniChar *unicode,
+                                                   int appendNumChars));
+static void AppendUnicodeToUtfRep _ANSI_ARGS_((Tcl_Obj * objPtr, CONST Tcl_UniChar *unicode,
+                                               int numChars));
+static void AppendUtfToUnicodeRep _ANSI_ARGS_((Tcl_Obj * objPtr, CONST char *bytes, int numBytes));
+static void AppendUtfToUtfRep _ANSI_ARGS_((Tcl_Obj * objPtr, CONST char *bytes, int numBytes));
 
-static void		FillUnicodeRep _ANSI_ARGS_((Tcl_Obj *objPtr));
+static void FillUnicodeRep _ANSI_ARGS_((Tcl_Obj * objPtr));
 
-static void		FreeStringInternalRep _ANSI_ARGS_((Tcl_Obj *objPtr));
-static void		DupStringInternalRep _ANSI_ARGS_((Tcl_Obj *objPtr,
-			    Tcl_Obj *copyPtr));
-static int		SetStringFromAny _ANSI_ARGS_((Tcl_Interp *interp,
-			    Tcl_Obj *objPtr));
-static void		UpdateStringOfString _ANSI_ARGS_((Tcl_Obj *objPtr));
+static void FreeStringInternalRep _ANSI_ARGS_((Tcl_Obj * objPtr));
+static void DupStringInternalRep _ANSI_ARGS_((Tcl_Obj * objPtr, Tcl_Obj *copyPtr));
+static int SetStringFromAny _ANSI_ARGS_((Tcl_Interp * interp, Tcl_Obj *objPtr));
+static void UpdateStringOfString _ANSI_ARGS_((Tcl_Obj * objPtr));
 
 /*
  * The structure below defines the string Tcl object type by means of
@@ -67,11 +61,11 @@ static void		UpdateStringOfString _ANSI_ARGS_((Tcl_Obj *objPtr));
  */
 
 Tcl_ObjType tclStringType = {
-    "string",				/* name */
-    FreeStringInternalRep,		/* freeIntRepPro */
-    DupStringInternalRep,		/* dupIntRepProc */
-    UpdateStringOfString,		/* updateStringProc */
-    SetStringFromAny			/* setFromAnyProc */
+    "string",              /* name */
+    FreeStringInternalRep, /* freeIntRepPro */
+    DupStringInternalRep,  /* dupIntRepProc */
+    UpdateStringOfString,  /* updateStringProc */
+    SetStringFromAny       /* setFromAnyProc */
 };
 
 /*
@@ -85,32 +79,28 @@ Tcl_ObjType tclStringType = {
  */
 
 typedef struct String {
-    int numChars;		/* The number of chars in the string.
+    int numChars;           /* The number of chars in the string.
 				 * -1 means this value has not been
 				 * calculated. >= 0 means that there is a
 				 * valid Unicode rep, or that the number
 				 * of UTF bytes == the number of chars. */
-    size_t allocated;		/* The amount of space actually allocated
+    size_t allocated;       /* The amount of space actually allocated
 				 * for the UTF string (minus 1 byte for
 				 * the termination char). */
-    size_t uallocated;		/* The amount of space actually allocated
+    size_t uallocated;      /* The amount of space actually allocated
 				 * for the Unicode string (minus 2 bytes for
 				 * the termination char). */
-    int hasUnicode;		/* Boolean determining whether the string
+    int hasUnicode;         /* Boolean determining whether the string
 				 * has a Unicode representation. */
-    Tcl_UniChar unicode[2];	/* The array of Unicode chars.  The actual
+    Tcl_UniChar unicode[2]; /* The array of Unicode chars.  The actual
 				 * size of this field depends on the
 				 * 'uallocated' field above. */
 } String;
 
-#define STRING_UALLOC(numChars)	\
-		(numChars * sizeof(Tcl_UniChar))
-#define STRING_SIZE(ualloc)	\
-		((unsigned) (sizeof(String) - sizeof(Tcl_UniChar) + ualloc))
-#define GET_STRING(objPtr) \
-		((String *) (objPtr)->internalRep.otherValuePtr)
-#define SET_STRING(objPtr, stringPtr) \
-		(objPtr)->internalRep.otherValuePtr = (VOID *) (stringPtr)
+#define STRING_UALLOC(numChars) (numChars * sizeof(Tcl_UniChar))
+#define STRING_SIZE(ualloc) ((unsigned)(sizeof(String) - sizeof(Tcl_UniChar) + ualloc))
+#define GET_STRING(objPtr) ((String *)(objPtr)->internalRep.otherValuePtr)
+#define SET_STRING(objPtr, stringPtr) (objPtr)->internalRep.otherValuePtr = (VOID *)(stringPtr)
 
 /*
  * TCL STRING GROWTH ALGORITHM
@@ -147,9 +137,8 @@ typedef struct String {
  *				Default is 1024 (1 kilobyte).
  */
 #ifndef TCL_GROWTH_MIN_ALLOC
-#define TCL_GROWTH_MIN_ALLOC	1024
+#define TCL_GROWTH_MIN_ALLOC 1024
 #endif
-
 
 /*
  *----------------------------------------------------------------------
@@ -180,21 +169,19 @@ typedef struct String {
 #ifdef TCL_MEM_DEBUG
 #undef Tcl_NewStringObj
 
-Tcl_Obj *
-Tcl_NewStringObj(CONST char * bytes, int length)
+Tcl_Obj *Tcl_NewStringObj(CONST char *bytes, int length)
 {
     return Tcl_DbNewStringObj(bytes, length, "unknown", 0);
 }
 
-#else /* if not TCL_MEM_DEBUG */
+#else  /* if not TCL_MEM_DEBUG */
 
-Tcl_Obj *
-Tcl_NewStringObj(CONST char * bytes, int length)
+Tcl_Obj *Tcl_NewStringObj(CONST char *bytes, int length)
 {
     register Tcl_Obj *objPtr;
 
     if (length < 0) {
-	length = (bytes? strlen(bytes) : 0);
+        length = (bytes ? strlen(bytes) : 0);
     }
     TclNewObj(objPtr);
     TclInitStringRep(objPtr, bytes, length);
@@ -234,23 +221,21 @@ Tcl_NewStringObj(CONST char * bytes, int length)
 
 #ifdef TCL_MEM_DEBUG
 
-Tcl_Obj *
-Tcl_DbNewStringObj(CONST char * bytes, int length, CONST char * file, int line)
+Tcl_Obj *Tcl_DbNewStringObj(CONST char *bytes, int length, CONST char *file, int line)
 {
     register Tcl_Obj *objPtr;
 
     if (length < 0) {
-	length = (bytes? strlen(bytes) : 0);
+        length = (bytes ? strlen(bytes) : 0);
     }
     TclDbNewObj(objPtr, file, line);
     TclInitStringRep(objPtr, bytes, length);
     return objPtr;
 }
 
-#else /* if not TCL_MEM_DEBUG */
+#else  /* if not TCL_MEM_DEBUG */
 
-Tcl_Obj *
-Tcl_DbNewStringObj(CONST char * bytes, register int length, CONST char * file, int line)
+Tcl_Obj *Tcl_DbNewStringObj(CONST char *bytes, register int length, CONST char *file, int line)
 {
     return Tcl_NewStringObj(bytes, length);
 }
@@ -276,18 +261,19 @@ Tcl_DbNewStringObj(CONST char * bytes, register int length, CONST char * file, i
  *---------------------------------------------------------------------------
  */
 
-Tcl_Obj *
-Tcl_NewUnicodeObj(CONST Tcl_UniChar * unicode, int numChars)
+Tcl_Obj *Tcl_NewUnicodeObj(CONST Tcl_UniChar *unicode, int numChars)
 {
     Tcl_Obj *objPtr;
     String *stringPtr;
     size_t uallocated;
 
     if (numChars < 0) {
-	numChars = 0;
-	if (unicode) {
-	    while (unicode[numChars] != 0) { numChars++; }
-	}
+        numChars = 0;
+        if (unicode) {
+            while (unicode[numChars] != 0) {
+                numChars++;
+            }
+        }
     }
     uallocated = STRING_UALLOC(numChars);
 
@@ -299,12 +285,12 @@ Tcl_NewUnicodeObj(CONST Tcl_UniChar * unicode, int numChars)
     Tcl_InvalidateStringRep(objPtr);
     objPtr->typePtr = &tclStringType;
 
-    stringPtr = (String *) ckalloc(STRING_SIZE(uallocated));
+    stringPtr = (String *)ckalloc(STRING_SIZE(uallocated));
     stringPtr->numChars = numChars;
     stringPtr->uallocated = uallocated;
     stringPtr->hasUnicode = (numChars > 0);
     stringPtr->allocated = 0;
-    memcpy((VOID *) stringPtr->unicode, (VOID *) unicode, uallocated);
+    memcpy((VOID *)stringPtr->unicode, (VOID *)unicode, uallocated);
     stringPtr->unicode[numChars] = 0;
     SET_STRING(objPtr, stringPtr);
     return objPtr;
@@ -327,8 +313,7 @@ Tcl_NewUnicodeObj(CONST Tcl_UniChar * unicode, int numChars)
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_GetCharLength(Tcl_Obj * objPtr)
+int Tcl_GetCharLength(Tcl_Obj *objPtr)
 {
     String *stringPtr;
 
@@ -341,50 +326,50 @@ Tcl_GetCharLength(Tcl_Obj * objPtr)
      */
 
     if (stringPtr->numChars == -1) {
-	register int i = objPtr->length;
-	register unsigned char *str = (unsigned char *) objPtr->bytes;
+        register int i = objPtr->length;
+        register unsigned char *str = (unsigned char *)objPtr->bytes;
 
-	/*
+        /*
 	 * This is a speed sensitive function, so run specially over the
 	 * string to count continuous ascii characters before resorting
 	 * to the Tcl_NumUtfChars call.  This is a long form of:
 	 stringPtr->numChars = Tcl_NumUtfChars(objPtr->bytes, objPtr->length);
 	*/
 
-	while (i && (*str < 0xC0)) { i--; str++; }
-	stringPtr->numChars = objPtr->length - i;
-	if (i) {
-	    stringPtr->numChars += Tcl_NumUtfChars(objPtr->bytes
-		    + (objPtr->length - i), i);
-	}
+        while (i && (*str < 0xC0)) {
+            i--;
+            str++;
+        }
+        stringPtr->numChars = objPtr->length - i;
+        if (i) {
+            stringPtr->numChars += Tcl_NumUtfChars(objPtr->bytes + (objPtr->length - i), i);
+        }
 
- 	if (stringPtr->numChars == objPtr->length) {
-
-	    /*
+        if (stringPtr->numChars == objPtr->length) {
+            /*
 	     * Since we've just calculated the number of chars, and all
 	     * UTF chars are 1-byte long, we don't need to store the
 	     * unicode string.
 	     */
 
-	    stringPtr->hasUnicode = 0;
+            stringPtr->hasUnicode = 0;
 
-	} else {
-
-	    /*
+        } else {
+            /*
 	     * Since we've just calucalated the number of chars, and not
 	     * all UTF chars are 1-byte long, go ahead and populate the
 	     * unicode string.
 	     */
 
-	    FillUnicodeRep(objPtr);
+            FillUnicodeRep(objPtr);
 
-	    /*
+            /*
 	     * We need to fetch the pointer again because we have just
 	     * reallocated the structure to make room for the Unicode data.
 	     */
 
-	    stringPtr = GET_STRING(objPtr);
-	}
+            stringPtr = GET_STRING(objPtr);
+        }
     }
     return stringPtr->numChars;
 }
@@ -406,8 +391,7 @@ Tcl_GetCharLength(Tcl_Obj * objPtr)
  *----------------------------------------------------------------------
  */
 
-Tcl_UniChar
-Tcl_GetUniChar(Tcl_Obj * objPtr, int index)
+Tcl_UniChar Tcl_GetUniChar(Tcl_Obj *objPtr, int index)
 {
     Tcl_UniChar unichar;
     String *stringPtr;
@@ -416,33 +400,31 @@ Tcl_GetUniChar(Tcl_Obj * objPtr, int index)
     stringPtr = GET_STRING(objPtr);
 
     if (stringPtr->numChars == -1) {
-
-	/*
+        /*
 	 * We haven't yet calculated the length, so we don't have the
 	 * Unicode str.  We need to know the number of chars before we
 	 * can do indexing.
 	 */
 
-	Tcl_GetCharLength(objPtr);
+        Tcl_GetCharLength(objPtr);
 
-	/*
+        /*
 	 * We need to fetch the pointer again because we may have just
 	 * reallocated the structure.
 	 */
 
-	stringPtr = GET_STRING(objPtr);
+        stringPtr = GET_STRING(objPtr);
     }
     if (stringPtr->hasUnicode == 0) {
-
-	/*
+        /*
 	 * All of the characters in the Utf string are 1 byte chars,
 	 * so we don't store the unicode char.  We get the Utf string
 	 * and convert the index'th byte to a Unicode character.
 	 */
 
-	unichar = (Tcl_UniChar) objPtr->bytes[index];
+        unichar = (Tcl_UniChar)objPtr->bytes[index];
     } else {
-	unichar = stringPtr->unicode[index];
+        unichar = stringPtr->unicode[index];
     }
     return unichar;
 }
@@ -466,8 +448,7 @@ Tcl_GetUniChar(Tcl_Obj * objPtr, int index)
  *----------------------------------------------------------------------
  */
 
-Tcl_UniChar *
-Tcl_GetUnicode(Tcl_Obj * objPtr)
+Tcl_UniChar *Tcl_GetUnicode(Tcl_Obj *objPtr)
 {
     String *stringPtr;
 
@@ -475,8 +456,7 @@ Tcl_GetUnicode(Tcl_Obj * objPtr)
     stringPtr = GET_STRING(objPtr);
 
     if ((stringPtr->numChars == -1) || (stringPtr->hasUnicode == 0)) {
-
-	/*
+        /*
 	 * We haven't yet calculated the length, or all of the characters
 	 * in the Utf string are 1 byte chars (so we didn't store the
 	 * unicode str).  Since this function must return a unicode string,
@@ -484,14 +464,14 @@ Tcl_GetUnicode(Tcl_Obj * objPtr)
 	 * calculated and stored now.
 	 */
 
-	FillUnicodeRep(objPtr);
+        FillUnicodeRep(objPtr);
 
-	/*
+        /*
 	 * We need to fetch the pointer again because we have just
 	 * reallocated the structure to make room for the Unicode data.
 	 */
 
-	stringPtr = GET_STRING(objPtr);
+        stringPtr = GET_STRING(objPtr);
     }
     return stringPtr->unicode;
 }
@@ -515,8 +495,7 @@ Tcl_GetUnicode(Tcl_Obj * objPtr)
  *----------------------------------------------------------------------
  */
 
-Tcl_UniChar *
-Tcl_GetUnicodeFromObj(Tcl_Obj * objPtr, int * lengthPtr)
+Tcl_UniChar *Tcl_GetUnicodeFromObj(Tcl_Obj *objPtr, int *lengthPtr)
 {
     String *stringPtr;
 
@@ -524,8 +503,7 @@ Tcl_GetUnicodeFromObj(Tcl_Obj * objPtr, int * lengthPtr)
     stringPtr = GET_STRING(objPtr);
 
     if ((stringPtr->numChars == -1) || (stringPtr->hasUnicode == 0)) {
-
-	/*
+        /*
 	 * We haven't yet calculated the length, or all of the characters
 	 * in the Utf string are 1 byte chars (so we didn't store the
 	 * unicode str).  Since this function must return a unicode string,
@@ -533,18 +511,18 @@ Tcl_GetUnicodeFromObj(Tcl_Obj * objPtr, int * lengthPtr)
 	 * calculated and stored now.
 	 */
 
-	FillUnicodeRep(objPtr);
+        FillUnicodeRep(objPtr);
 
-	/*
+        /*
 	 * We need to fetch the pointer again because we have just
 	 * reallocated the structure to make room for the Unicode data.
 	 */
 
-	stringPtr = GET_STRING(objPtr);
+        stringPtr = GET_STRING(objPtr);
     }
 
     if (lengthPtr != NULL) {
-	*lengthPtr = stringPtr->numChars;
+        *lengthPtr = stringPtr->numChars;
     }
     return stringPtr->unicode;
 }
@@ -568,55 +546,52 @@ Tcl_GetUnicodeFromObj(Tcl_Obj * objPtr, int * lengthPtr)
  *----------------------------------------------------------------------
  */
 
-Tcl_Obj *
-Tcl_GetRange(Tcl_Obj * objPtr, int first, int last)
+Tcl_Obj *Tcl_GetRange(Tcl_Obj *objPtr, int first, int last)
 {
-    Tcl_Obj *newObjPtr;		/* The Tcl object to find the range of. */
+    Tcl_Obj *newObjPtr; /* The Tcl object to find the range of. */
     String *stringPtr;
 
     SetStringFromAny(NULL, objPtr);
     stringPtr = GET_STRING(objPtr);
 
     if (stringPtr->numChars == -1) {
-
-	/*
+        /*
 	 * We haven't yet calculated the length, so we don't have the
 	 * Unicode str.  We need to know the number of chars before we
 	 * can do indexing.
 	 */
 
-	Tcl_GetCharLength(objPtr);
+        Tcl_GetCharLength(objPtr);
 
-	/*
+        /*
 	 * We need to fetch the pointer again because we may have just
 	 * reallocated the structure.
 	 */
 
-	stringPtr = GET_STRING(objPtr);
+        stringPtr = GET_STRING(objPtr);
     }
 
     if (stringPtr->numChars == objPtr->length) {
-	char *str = Tcl_GetString(objPtr);
+        char *str = Tcl_GetString(objPtr);
 
-	/*
+        /*
 	 * All of the characters in the Utf string are 1 byte chars,
 	 * so we don't store the unicode char.  Create a new string
 	 * object containing the specified range of chars.
 	 */
 
-	newObjPtr = Tcl_NewStringObj(&str[first], last-first+1);
+        newObjPtr = Tcl_NewStringObj(&str[first], last - first + 1);
 
-	/*
+        /*
 	 * Since we know the new string only has 1-byte chars, we
 	 * can set it's numChars field.
 	 */
 
-	SetStringFromAny(NULL, newObjPtr);
-	stringPtr = GET_STRING(newObjPtr);
-	stringPtr->numChars = last-first+1;
+        SetStringFromAny(NULL, newObjPtr);
+        stringPtr = GET_STRING(newObjPtr);
+        stringPtr->numChars = last - first + 1;
     } else {
-	newObjPtr = Tcl_NewUnicodeObj(stringPtr->unicode + first,
-		last-first+1);
+        newObjPtr = Tcl_NewUnicodeObj(stringPtr->unicode + first, last - first + 1);
     }
     return newObjPtr;
 }
@@ -642,8 +617,7 @@ Tcl_GetRange(Tcl_Obj * objPtr, int first, int last)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_SetStringObj(register Tcl_Obj * objPtr, CONST char * bytes, register int length)
+void Tcl_SetStringObj(register Tcl_Obj *objPtr, CONST char *bytes, register int length)
 {
     register Tcl_ObjType *oldTypePtr = objPtr->typePtr;
 
@@ -653,7 +627,7 @@ Tcl_SetStringObj(register Tcl_Obj * objPtr, CONST char * bytes, register int len
      */
 
     if (Tcl_IsShared(objPtr)) {
-	panic("Tcl_SetStringObj called with shared object");
+        panic("Tcl_SetStringObj called with shared object");
     }
 
     /*
@@ -661,13 +635,13 @@ Tcl_SetStringObj(register Tcl_Obj * objPtr, CONST char * bytes, register int len
      */
 
     if ((oldTypePtr != NULL) && (oldTypePtr->freeIntRepProc != NULL)) {
-	oldTypePtr->freeIntRepProc(objPtr);
+        oldTypePtr->freeIntRepProc(objPtr);
     }
     objPtr->typePtr = NULL;
 
     Tcl_InvalidateStringRep(objPtr);
     if (length < 0) {
-	length = (bytes? strlen(bytes) : 0);
+        length = (bytes ? strlen(bytes) : 0);
     }
     TclInitStringRep(objPtr, bytes, length);
 }
@@ -696,13 +670,12 @@ Tcl_SetStringObj(register Tcl_Obj * objPtr, CONST char * bytes, register int len
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_SetObjLength(register Tcl_Obj * objPtr, register int length)
+void Tcl_SetObjLength(register Tcl_Obj *objPtr, register int length)
 {
     String *stringPtr;
 
     if (Tcl_IsShared(objPtr)) {
-	panic("Tcl_SetObjLength called with shared object");
+        panic("Tcl_SetObjLength called with shared object");
     }
     SetStringFromAny(NULL, objPtr);
 
@@ -710,29 +683,27 @@ Tcl_SetObjLength(register Tcl_Obj * objPtr, register int length)
 
     /* Check that we're not extending a pure unicode string */
 
-    if (length > (int) stringPtr->allocated &&
-	    (objPtr->bytes != NULL || stringPtr->hasUnicode == 0)) {
-	char *new;
+    if (length > (int)stringPtr->allocated &&
+        (objPtr->bytes != NULL || stringPtr->hasUnicode == 0)) {
+        char *new;
 
-	/*
+        /*
 	 * Not enough space in current string. Reallocate the string
 	 * space and free the old string.
 	 */
-	if (objPtr->bytes != tclEmptyStringRep && objPtr->bytes != NULL) {
-	    new = (char *) ckrealloc((char *)objPtr->bytes,
-		    (unsigned)(length+1));
-	} else {
-	    new = (char *) ckalloc((unsigned) (length+1));
-	    if (objPtr->bytes != NULL && objPtr->length != 0) {
-		memcpy((VOID *) new, (VOID *) objPtr->bytes,
-			(size_t) objPtr->length);
-		Tcl_InvalidateStringRep(objPtr);
-	    }
-	}
-	objPtr->bytes = new;
-	stringPtr->allocated = length;
-	/* Invalidate the unicode data. */
-	stringPtr->hasUnicode = 0;
+        if (objPtr->bytes != tclEmptyStringRep && objPtr->bytes != NULL) {
+            new = (char *)ckrealloc((char *)objPtr->bytes, (unsigned)(length + 1));
+        } else {
+            new = (char *)ckalloc((unsigned)(length + 1));
+            if (objPtr->bytes != NULL && objPtr->length != 0) {
+                memcpy((VOID *)new, (VOID *)objPtr->bytes, (size_t)objPtr->length);
+                Tcl_InvalidateStringRep(objPtr);
+            }
+        }
+        objPtr->bytes = new;
+        stringPtr->allocated = length;
+        /* Invalidate the unicode data. */
+        stringPtr->hasUnicode = 0;
     }
 
     if (objPtr->bytes != NULL) {
@@ -748,8 +719,7 @@ Tcl_SetObjLength(register Tcl_Obj * objPtr, register int length)
         /* Changing length of pure unicode string */
         size_t uallocated = STRING_UALLOC(length);
         if (uallocated > stringPtr->uallocated) {
-            stringPtr = (String *) ckrealloc((char*) stringPtr,
-                    STRING_SIZE(uallocated));
+            stringPtr = (String *)ckrealloc((char *)stringPtr, STRING_SIZE(uallocated));
             SET_STRING(objPtr, stringPtr);
             stringPtr->uallocated = uallocated;
         }
@@ -786,13 +756,12 @@ Tcl_SetObjLength(register Tcl_Obj * objPtr, register int length)
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_AttemptSetObjLength(register Tcl_Obj * objPtr, register int length)
+int Tcl_AttemptSetObjLength(register Tcl_Obj *objPtr, register int length)
 {
     String *stringPtr;
 
     if (Tcl_IsShared(objPtr)) {
-	panic("Tcl_AttemptSetObjLength called with shared object");
+        panic("Tcl_AttemptSetObjLength called with shared object");
     }
     SetStringFromAny(NULL, objPtr);
 
@@ -800,64 +769,61 @@ Tcl_AttemptSetObjLength(register Tcl_Obj * objPtr, register int length)
 
     /* Check that we're not extending a pure unicode string */
 
-    if (length > (int) stringPtr->allocated &&
-	    (objPtr->bytes != NULL || stringPtr->hasUnicode == 0)) {
-	char *new;
+    if (length > (int)stringPtr->allocated &&
+        (objPtr->bytes != NULL || stringPtr->hasUnicode == 0)) {
+        char *new;
 
-	/*
+        /*
 	 * Not enough space in current string. Reallocate the string
 	 * space and free the old string.
 	 */
-	if (objPtr->bytes != tclEmptyStringRep && objPtr->bytes != NULL) {
-	    new = (char *) attemptckrealloc((char *)objPtr->bytes,
-		    (unsigned)(length+1));
-	    if (new == NULL) {
-		return 0;
-	    }
-	} else {
-	    new = (char *) attemptckalloc((unsigned) (length+1));
-	    if (new == NULL) {
-		return 0;
-	    }
-	    if (objPtr->bytes != NULL && objPtr->length != 0) {
- 	    	memcpy((VOID *) new, (VOID *) objPtr->bytes,
- 		    	(size_t) objPtr->length);
- 	    	Tcl_InvalidateStringRep(objPtr);
-	    }
-	}
-	objPtr->bytes = new;
-	stringPtr->allocated = length;
-	/* Invalidate the unicode data. */
-	stringPtr->hasUnicode = 0;
+        if (objPtr->bytes != tclEmptyStringRep && objPtr->bytes != NULL) {
+            new = (char *)attemptckrealloc((char *)objPtr->bytes, (unsigned)(length + 1));
+            if (new == NULL) {
+                return 0;
+            }
+        } else {
+            new = (char *)attemptckalloc((unsigned)(length + 1));
+            if (new == NULL) {
+                return 0;
+            }
+            if (objPtr->bytes != NULL && objPtr->length != 0) {
+                memcpy((VOID *)new, (VOID *)objPtr->bytes, (size_t)objPtr->length);
+                Tcl_InvalidateStringRep(objPtr);
+            }
+        }
+        objPtr->bytes = new;
+        stringPtr->allocated = length;
+        /* Invalidate the unicode data. */
+        stringPtr->hasUnicode = 0;
     }
 
     if (objPtr->bytes != NULL) {
-	objPtr->length = length;
-	if (objPtr->bytes != tclEmptyStringRep) {
-	    /* Ensure the string is NULL-terminated */
-	    objPtr->bytes[length] = 0;
-	}
-	/* Invalidate the unicode data. */
-	stringPtr->numChars = -1;
-	stringPtr->hasUnicode = 0;
+        objPtr->length = length;
+        if (objPtr->bytes != tclEmptyStringRep) {
+            /* Ensure the string is NULL-terminated */
+            objPtr->bytes[length] = 0;
+        }
+        /* Invalidate the unicode data. */
+        stringPtr->numChars = -1;
+        stringPtr->hasUnicode = 0;
     } else {
-	/* Changing length of pure unicode string */
-	size_t uallocated = STRING_UALLOC(length);
-	if (uallocated > stringPtr->uallocated) {
-	    stringPtr = (String *) attemptckrealloc((char*) stringPtr,
-		    STRING_SIZE(uallocated));
-	    if (stringPtr == NULL) {
-	        return 0;
-	    }
-	    SET_STRING(objPtr, stringPtr);
-	    stringPtr->uallocated = uallocated;
-	}
-	stringPtr->numChars = length;
-	stringPtr->hasUnicode = (length > 0);
-	/* Ensure the string is NULL-terminated */
-	stringPtr->unicode[length] = 0;
-	stringPtr->allocated = 0;
-	objPtr->length = 0;
+        /* Changing length of pure unicode string */
+        size_t uallocated = STRING_UALLOC(length);
+        if (uallocated > stringPtr->uallocated) {
+            stringPtr = (String *)attemptckrealloc((char *)stringPtr, STRING_SIZE(uallocated));
+            if (stringPtr == NULL) {
+                return 0;
+            }
+            SET_STRING(objPtr, stringPtr);
+            stringPtr->uallocated = uallocated;
+        }
+        stringPtr->numChars = length;
+        stringPtr->hasUnicode = (length > 0);
+        /* Ensure the string is NULL-terminated */
+        stringPtr->unicode[length] = 0;
+        stringPtr->allocated = 0;
+        objPtr->length = 0;
     }
     return 1;
 }
@@ -878,18 +844,19 @@ Tcl_AttemptSetObjLength(register Tcl_Obj * objPtr, register int length)
  *---------------------------------------------------------------------------
  */
 
-void
-Tcl_SetUnicodeObj(Tcl_Obj * objPtr, CONST Tcl_UniChar * unicode, int numChars)
+void Tcl_SetUnicodeObj(Tcl_Obj *objPtr, CONST Tcl_UniChar *unicode, int numChars)
 {
     Tcl_ObjType *typePtr;
     String *stringPtr;
     size_t uallocated;
 
     if (numChars < 0) {
-	numChars = 0;
-	if (unicode) {
-	    while (unicode[numChars] != 0) { numChars++; }
-	}
+        numChars = 0;
+        if (unicode) {
+            while (unicode[numChars] != 0) {
+                numChars++;
+            }
+        }
     }
     uallocated = STRING_UALLOC(numChars);
 
@@ -899,7 +866,7 @@ Tcl_SetUnicodeObj(Tcl_Obj * objPtr, CONST Tcl_UniChar * unicode, int numChars)
 
     typePtr = objPtr->typePtr;
     if ((typePtr != NULL) && (typePtr->freeIntRepProc) != NULL) {
-	(*typePtr->freeIntRepProc)(objPtr);
+        (*typePtr->freeIntRepProc)(objPtr);
     }
     objPtr->typePtr = &tclStringType;
 
@@ -907,12 +874,12 @@ Tcl_SetUnicodeObj(Tcl_Obj * objPtr, CONST Tcl_UniChar * unicode, int numChars)
      * Allocate enough space for the String structure + Unicode string.
      */
 
-    stringPtr = (String *) ckalloc(STRING_SIZE(uallocated));
+    stringPtr = (String *)ckalloc(STRING_SIZE(uallocated));
     stringPtr->numChars = numChars;
     stringPtr->uallocated = uallocated;
     stringPtr->hasUnicode = (numChars > 0);
     stringPtr->allocated = 0;
-    memcpy((VOID *) stringPtr->unicode, (VOID *) unicode, uallocated);
+    memcpy((VOID *)stringPtr->unicode, (VOID *)unicode, uallocated);
     stringPtr->unicode[numChars] = 0;
     SET_STRING(objPtr, stringPtr);
     Tcl_InvalidateStringRep(objPtr);
@@ -936,22 +903,21 @@ Tcl_SetUnicodeObj(Tcl_Obj * objPtr, CONST Tcl_UniChar * unicode, int numChars)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_AppendToObj(register Tcl_Obj * objPtr, CONST char * bytes, register int length)
+void Tcl_AppendToObj(register Tcl_Obj *objPtr, CONST char *bytes, register int length)
 {
     String *stringPtr;
 
     if (Tcl_IsShared(objPtr)) {
-	panic("Tcl_AppendToObj called with shared object");
+        panic("Tcl_AppendToObj called with shared object");
     }
 
     SetStringFromAny(NULL, objPtr);
 
     if (length < 0) {
-	length = (bytes ? strlen(bytes) : 0);
+        length = (bytes ? strlen(bytes) : 0);
     }
     if (length == 0) {
-	return;
+        return;
     }
 
     /*
@@ -962,11 +928,11 @@ Tcl_AppendToObj(register Tcl_Obj * objPtr, CONST char * bytes, register int leng
 
     stringPtr = GET_STRING(objPtr);
     if (stringPtr->hasUnicode != 0) {
-	AppendUtfToUnicodeRep(objPtr, bytes, length);
+        AppendUtfToUnicodeRep(objPtr, bytes, length);
 
-	stringPtr = GET_STRING(objPtr);
+        stringPtr = GET_STRING(objPtr);
     } else {
-	AppendUtfToUtfRep(objPtr, bytes, length);
+        AppendUtfToUtfRep(objPtr, bytes, length);
     }
 }
 
@@ -987,17 +953,16 @@ Tcl_AppendToObj(register Tcl_Obj * objPtr, CONST char * bytes, register int leng
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_AppendUnicodeToObj(register Tcl_Obj * objPtr, CONST Tcl_UniChar * unicode, int length)
+void Tcl_AppendUnicodeToObj(register Tcl_Obj *objPtr, CONST Tcl_UniChar *unicode, int length)
 {
     String *stringPtr;
 
     if (Tcl_IsShared(objPtr)) {
-	panic("Tcl_AppendUnicodeToObj called with shared object");
+        panic("Tcl_AppendUnicodeToObj called with shared object");
     }
 
     if (length == 0) {
-	return;
+        return;
     }
 
     SetStringFromAny(NULL, objPtr);
@@ -1010,9 +975,9 @@ Tcl_AppendUnicodeToObj(register Tcl_Obj * objPtr, CONST Tcl_UniChar * unicode, i
      */
 
     if (stringPtr->hasUnicode != 0) {
-	AppendUnicodeToUnicodeRep(objPtr, unicode, length);
+        AppendUnicodeToUnicodeRep(objPtr, unicode, length);
     } else {
-	AppendUnicodeToUtfRep(objPtr, unicode, length);
+        AppendUnicodeToUtfRep(objPtr, unicode, length);
     }
 }
 
@@ -1034,8 +999,7 @@ Tcl_AppendUnicodeToObj(register Tcl_Obj * objPtr, CONST Tcl_UniChar * unicode, i
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_AppendObjToObj(Tcl_Obj * objPtr, Tcl_Obj * appendObjPtr)
+void Tcl_AppendObjToObj(Tcl_Obj *objPtr, Tcl_Obj *appendObjPtr)
 {
     String *stringPtr;
     int length, numChars, allOneByteChars;
@@ -1050,31 +1014,27 @@ Tcl_AppendObjToObj(Tcl_Obj * objPtr, Tcl_Obj * appendObjPtr)
 
     stringPtr = GET_STRING(objPtr);
     if (stringPtr->hasUnicode != 0) {
-
-	/*
+        /*
 	 * If appendObjPtr is not of the "String" type, don't convert it.
 	 */
 
-	if (appendObjPtr->typePtr == &tclStringType) {
-	    stringPtr = GET_STRING(appendObjPtr);
-	    if ((stringPtr->numChars == -1)
-		    || (stringPtr->hasUnicode == 0)) {
-
-		/*
+        if (appendObjPtr->typePtr == &tclStringType) {
+            stringPtr = GET_STRING(appendObjPtr);
+            if ((stringPtr->numChars == -1) || (stringPtr->hasUnicode == 0)) {
+                /*
 		 * If appendObjPtr is a string obj with no valid Unicode
 		 * rep, then fill its unicode rep.
 		 */
 
-		FillUnicodeRep(appendObjPtr);
-		stringPtr = GET_STRING(appendObjPtr);
-	    }
-	    AppendUnicodeToUnicodeRep(objPtr, stringPtr->unicode,
-		    stringPtr->numChars);
-	} else {
-	    bytes = Tcl_GetStringFromObj(appendObjPtr, &length);
-	    AppendUtfToUnicodeRep(objPtr, bytes, length);
-	}
-	return;
+                FillUnicodeRep(appendObjPtr);
+                stringPtr = GET_STRING(appendObjPtr);
+            }
+            AppendUnicodeToUnicodeRep(objPtr, stringPtr->unicode, stringPtr->numChars);
+        } else {
+            bytes = Tcl_GetStringFromObj(appendObjPtr, &length);
+            AppendUtfToUnicodeRep(objPtr, bytes, length);
+        }
+        return;
     }
 
     /*
@@ -1088,18 +1048,18 @@ Tcl_AppendObjToObj(Tcl_Obj * objPtr, Tcl_Obj * appendObjPtr)
     allOneByteChars = 0;
     numChars = stringPtr->numChars;
     if ((numChars >= 0) && (appendObjPtr->typePtr == &tclStringType)) {
-	stringPtr = GET_STRING(appendObjPtr);
-	if ((stringPtr->numChars >= 0) && (stringPtr->numChars == length)) {
-	    numChars += stringPtr->numChars;
-	    allOneByteChars = 1;
-	}
+        stringPtr = GET_STRING(appendObjPtr);
+        if ((stringPtr->numChars >= 0) && (stringPtr->numChars == length)) {
+            numChars += stringPtr->numChars;
+            allOneByteChars = 1;
+        }
     }
 
     AppendUtfToUtfRep(objPtr, bytes, length);
 
     if (allOneByteChars) {
-	stringPtr = GET_STRING(objPtr);
-	stringPtr->numChars = numChars;
+        stringPtr = GET_STRING(objPtr);
+        stringPtr->numChars = numChars;
     }
 }
 
@@ -1120,20 +1080,22 @@ Tcl_AppendObjToObj(Tcl_Obj * objPtr, Tcl_Obj * appendObjPtr)
  *----------------------------------------------------------------------
  */
 
-static void
-AppendUnicodeToUnicodeRep(Tcl_Obj * objPtr, CONST Tcl_UniChar * unicode, int appendNumChars)
+static void AppendUnicodeToUnicodeRep(Tcl_Obj *objPtr, CONST Tcl_UniChar *unicode,
+                                      int appendNumChars)
 {
     String *stringPtr, *tmpString;
     size_t numChars;
 
     if (appendNumChars < 0) {
-	appendNumChars = 0;
-	if (unicode) {
-	    while (unicode[appendNumChars] != 0) { appendNumChars++; }
-	}
+        appendNumChars = 0;
+        if (unicode) {
+            while (unicode[appendNumChars] != 0) {
+                appendNumChars++;
+            }
+        }
     }
     if (appendNumChars == 0) {
-	return;
+        return;
     }
 
     SetStringFromAny(NULL, objPtr);
@@ -1150,18 +1112,15 @@ AppendUnicodeToUnicodeRep(Tcl_Obj * objPtr, CONST Tcl_UniChar * unicode, int app
     numChars = stringPtr->numChars + appendNumChars;
 
     if (STRING_UALLOC(numChars) >= stringPtr->uallocated) {
-     	stringPtr->uallocated = STRING_UALLOC(2 * numChars);
-	tmpString = (String *) attemptckrealloc((char *)stringPtr,
-		STRING_SIZE(stringPtr->uallocated));
-	if (tmpString == NULL) {
-	    stringPtr->uallocated =
-	        STRING_UALLOC(numChars + appendNumChars)
-		+ TCL_GROWTH_MIN_ALLOC;
-	    tmpString = (String *) ckrealloc((char *)stringPtr,
-		    STRING_SIZE(stringPtr->uallocated));
-	}
-	stringPtr = tmpString;
-	SET_STRING(objPtr, stringPtr);
+        stringPtr->uallocated = STRING_UALLOC(2 * numChars);
+        tmpString =
+            (String *)attemptckrealloc((char *)stringPtr, STRING_SIZE(stringPtr->uallocated));
+        if (tmpString == NULL) {
+            stringPtr->uallocated = STRING_UALLOC(numChars + appendNumChars) + TCL_GROWTH_MIN_ALLOC;
+            tmpString = (String *)ckrealloc((char *)stringPtr, STRING_SIZE(stringPtr->uallocated));
+        }
+        stringPtr = tmpString;
+        SET_STRING(objPtr, stringPtr);
     }
 
     /*
@@ -1169,8 +1128,8 @@ AppendUnicodeToUnicodeRep(Tcl_Obj * objPtr, CONST Tcl_UniChar * unicode, int app
      * trailing null.
      */
 
-    memcpy((VOID*) (stringPtr->unicode + stringPtr->numChars), unicode,
-	    appendNumChars * sizeof(Tcl_UniChar));
+    memcpy((VOID *)(stringPtr->unicode + stringPtr->numChars), unicode,
+           appendNumChars * sizeof(Tcl_UniChar));
     stringPtr->unicode[numChars] = 0;
     stringPtr->numChars = numChars;
 
@@ -1194,20 +1153,21 @@ AppendUnicodeToUnicodeRep(Tcl_Obj * objPtr, CONST Tcl_UniChar * unicode, int app
  *----------------------------------------------------------------------
  */
 
-static void
-AppendUnicodeToUtfRep(Tcl_Obj * objPtr, CONST Tcl_UniChar * unicode, int numChars)
+static void AppendUnicodeToUtfRep(Tcl_Obj *objPtr, CONST Tcl_UniChar *unicode, int numChars)
 {
     Tcl_DString dsPtr;
     CONST char *bytes;
 
     if (numChars < 0) {
-	numChars = 0;
-	if (unicode) {
-	    while (unicode[numChars] != 0) { numChars++; }
-	}
+        numChars = 0;
+        if (unicode) {
+            while (unicode[numChars] != 0) {
+                numChars++;
+            }
+        }
     }
     if (numChars == 0) {
-	return;
+        return;
     }
 
     Tcl_DStringInit(&dsPtr);
@@ -1234,18 +1194,17 @@ AppendUnicodeToUtfRep(Tcl_Obj * objPtr, CONST Tcl_UniChar * unicode, int numChar
  *----------------------------------------------------------------------
  */
 
-static void
-AppendUtfToUnicodeRep(Tcl_Obj * objPtr, CONST char * bytes, int numBytes)
+static void AppendUtfToUnicodeRep(Tcl_Obj *objPtr, CONST char *bytes, int numBytes)
 {
     Tcl_DString dsPtr;
     int numChars;
     Tcl_UniChar *unicode;
 
     if (numBytes < 0) {
-	numBytes = (bytes ? strlen(bytes) : 0);
+        numBytes = (bytes ? strlen(bytes) : 0);
     }
     if (numBytes == 0) {
-	return;
+        return;
     }
 
     Tcl_DStringInit(&dsPtr);
@@ -1272,17 +1231,16 @@ AppendUtfToUnicodeRep(Tcl_Obj * objPtr, CONST char * bytes, int numBytes)
  *----------------------------------------------------------------------
  */
 
-static void
-AppendUtfToUtfRep(Tcl_Obj * objPtr, CONST char * bytes, int numBytes)
+static void AppendUtfToUtfRep(Tcl_Obj *objPtr, CONST char *bytes, int numBytes)
 {
     String *stringPtr;
     int newLength, oldLength;
 
     if (numBytes < 0) {
-	numBytes = (bytes ? strlen(bytes) : 0);
+        numBytes = (bytes ? strlen(bytes) : 0);
     }
     if (numBytes == 0) {
-	return;
+        return;
     }
 
     /*
@@ -1294,9 +1252,8 @@ AppendUtfToUtfRep(Tcl_Obj * objPtr, CONST char * bytes, int numBytes)
     newLength = numBytes + oldLength;
 
     stringPtr = GET_STRING(objPtr);
-    if (newLength > (int) stringPtr->allocated) {
-
-	/*
+    if (newLength > (int)stringPtr->allocated) {
+        /*
 	 * There isn't currently enough space in the string representation
 	 * so allocate additional space.  First, try to double the length
 	 * required.  If that fails, try a more modest allocation.  See the
@@ -1304,10 +1261,9 @@ AppendUtfToUtfRep(Tcl_Obj * objPtr, CONST char * bytes, int numBytes)
 	 * explanation of this growth algorithm.
 	 */
 
-	if (Tcl_AttemptSetObjLength(objPtr, 2 * newLength) == 0) {
-	    Tcl_SetObjLength(objPtr,
-		    newLength + numBytes + TCL_GROWTH_MIN_ALLOC);
-	}
+        if (Tcl_AttemptSetObjLength(objPtr, 2 * newLength) == 0) {
+            Tcl_SetObjLength(objPtr, newLength + numBytes + TCL_GROWTH_MIN_ALLOC);
+        }
     }
 
     /*
@@ -1317,8 +1273,7 @@ AppendUtfToUtfRep(Tcl_Obj * objPtr, CONST char * bytes, int numBytes)
     stringPtr->numChars = -1;
     stringPtr->hasUnicode = 0;
 
-    memcpy((VOID *) (objPtr->bytes + oldLength), (VOID *) bytes,
-	    (size_t) numBytes);
+    memcpy((VOID *)(objPtr->bytes + oldLength), (VOID *)bytes, (size_t)numBytes);
     objPtr->bytes[newLength] = 0;
     objPtr->length = newLength;
 }
@@ -1341,8 +1296,7 @@ AppendUtfToUtfRep(Tcl_Obj * objPtr, CONST char * bytes, int numBytes)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_AppendStringsToObjVA (Tcl_Obj * objPtr, va_list argList)
+void Tcl_AppendStringsToObjVA(Tcl_Obj *objPtr, va_list argList)
 {
 #define STATIC_LIST_SIZE 16
     String *stringPtr;
@@ -1354,7 +1308,7 @@ Tcl_AppendStringsToObjVA (Tcl_Obj * objPtr, va_list argList)
     int nargs, i;
 
     if (Tcl_IsShared(objPtr)) {
-	panic("Tcl_AppendStringsToObj called with shared object");
+        panic("Tcl_AppendStringsToObj called with shared object");
     }
 
     SetStringFromAny(NULL, objPtr);
@@ -1370,36 +1324,34 @@ Tcl_AppendStringsToObjVA (Tcl_Obj * objPtr, va_list argList)
     newLength = 0;
     oldLength = objPtr->length;
     while (1) {
-	string = va_arg(argList, char *);
-	if (string == NULL) {
-	    break;
-	}
- 	if (nargs >= nargs_space) {
- 	    /*
+        string = va_arg(argList, char *);
+        if (string == NULL) {
+            break;
+        }
+        if (nargs >= nargs_space) {
+            /*
  	     * Expand the args buffer
  	     */
- 	    nargs_space += STATIC_LIST_SIZE;
- 	    if (args == static_list) {
- 	    	args = (void *)ckalloc(nargs_space * sizeof(char *));
- 		for (i = 0; i < nargs; ++i) {
- 		    args[i] = static_list[i];
- 		}
- 	    } else {
- 		args = (void *)ckrealloc((void *)args,
-			nargs_space * sizeof(char *));
- 	    }
- 	}
-	newLength += strlen(string);
-	args[nargs++] = string;
+            nargs_space += STATIC_LIST_SIZE;
+            if (args == static_list) {
+                args = (void *)ckalloc(nargs_space * sizeof(char *));
+                for (i = 0; i < nargs; ++i) {
+                    args[i] = static_list[i];
+                }
+            } else {
+                args = (void *)ckrealloc((void *)args, nargs_space * sizeof(char *));
+            }
+        }
+        newLength += strlen(string);
+        args[nargs++] = string;
     }
     if (newLength == 0) {
-	goto done;
+        goto done;
     }
 
     stringPtr = GET_STRING(objPtr);
-    if (oldLength + newLength > (int) stringPtr->allocated) {
-
-	/*
+    if (oldLength + newLength > (int)stringPtr->allocated) {
+        /*
 	 * There isn't currently enough space in the string
 	 * representation, so allocate additional space.  If the current
 	 * string representation isn't empty (i.e. it looks like we're
@@ -1411,16 +1363,15 @@ Tcl_AppendStringsToObjVA (Tcl_Obj * objPtr, va_list argList)
 	 * representation is empty, exactly enough memory is allocated.
 	 */
 
-	if (oldLength == 0) {
-	    Tcl_SetObjLength(objPtr, newLength);
-	} else {
-	    attemptLength = 2 * (oldLength + newLength);
-	    if (Tcl_AttemptSetObjLength(objPtr, attemptLength) == 0) {
-		attemptLength = oldLength + (2 * newLength) +
-		    TCL_GROWTH_MIN_ALLOC;
-		Tcl_SetObjLength(objPtr, attemptLength);
-	    }
-	}
+        if (oldLength == 0) {
+            Tcl_SetObjLength(objPtr, newLength);
+        } else {
+            attemptLength = 2 * (oldLength + newLength);
+            if (Tcl_AttemptSetObjLength(objPtr, attemptLength) == 0) {
+                attemptLength = oldLength + (2 * newLength) + TCL_GROWTH_MIN_ALLOC;
+                Tcl_SetObjLength(objPtr, attemptLength);
+            }
+        }
     }
 
     /*
@@ -1430,15 +1381,15 @@ Tcl_AppendStringsToObjVA (Tcl_Obj * objPtr, va_list argList)
 
     dst = objPtr->bytes + oldLength;
     for (i = 0; i < nargs; ++i) {
- 	string = args[i];
-	if (string == NULL) {
-	    break;
-	}
-	while (*string != 0) {
-	    *dst = *string;
-	    dst++;
-	    string++;
-	}
+        string = args[i];
+        if (string == NULL) {
+            break;
+        }
+        while (*string != 0) {
+            *dst = *string;
+            dst++;
+            string++;
+        }
     }
 
     /*
@@ -1449,18 +1400,18 @@ Tcl_AppendStringsToObjVA (Tcl_Obj * objPtr, va_list argList)
      */
 
     if (dst != NULL) {
-	*dst = 0;
+        *dst = 0;
     }
     objPtr->length = oldLength + newLength;
 
-    done:
+done:
     /*
      * If we had to allocate a buffer from the heap,
      * free it now.
      */
 
     if (args != static_list) {
-     	ckfree((void *)args);
+        ckfree((void *)args);
     }
 #undef STATIC_LIST_SIZE
 }
@@ -1483,13 +1434,12 @@ Tcl_AppendStringsToObjVA (Tcl_Obj * objPtr, va_list argList)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_AppendStringsToObj TCL_VARARGS_DEF(Tcl_Obj *,arg1)
+void Tcl_AppendStringsToObj TCL_VARARGS_DEF(Tcl_Obj *, arg1)
 {
     register Tcl_Obj *objPtr;
     va_list argList;
 
-    objPtr = TCL_VARARGS_START(Tcl_Obj *,arg1,argList);
+    objPtr = TCL_VARARGS_START(Tcl_Obj *, arg1, argList);
     Tcl_AppendStringsToObjVA(objPtr, argList);
     va_end(argList);
 }
@@ -1511,8 +1461,7 @@ Tcl_AppendStringsToObj TCL_VARARGS_DEF(Tcl_Obj *,arg1)
  *---------------------------------------------------------------------------
  */
 
-static void
-FillUnicodeRep(Tcl_Obj * objPtr)
+static void FillUnicodeRep(Tcl_Obj *objPtr)
 {
     String *stringPtr;
     size_t uallocated;
@@ -1522,19 +1471,18 @@ FillUnicodeRep(Tcl_Obj * objPtr)
 
     stringPtr = GET_STRING(objPtr);
     if (stringPtr->numChars == -1) {
-	stringPtr->numChars = Tcl_NumUtfChars(src, objPtr->length);
+        stringPtr->numChars = Tcl_NumUtfChars(src, objPtr->length);
     }
     stringPtr->hasUnicode = (stringPtr->numChars > 0);
 
     uallocated = STRING_UALLOC(stringPtr->numChars);
     if (uallocated > stringPtr->uallocated) {
-
-	/*
+        /*
 	 * If not enough space has been allocated for the unicode rep,
 	 * reallocate the internal rep object.
 	 */
 
-	/*
+        /*
 	 * There isn't currently enough space in the Unicode
 	 * representation so allocate additional space.  If the current
 	 * Unicode representation isn't empty (i.e. it looks like we've
@@ -1542,12 +1490,11 @@ FillUnicodeRep(Tcl_Obj * objPtr)
 	 * that we won't have to do as much reallocation in the future.
 	 */
 
-	if (stringPtr->uallocated > 0) {
-	    uallocated *= 2;
-	}
-	stringPtr = (String *) ckrealloc((char*) stringPtr,
-		STRING_SIZE(uallocated));
-	stringPtr->uallocated = uallocated;
+        if (stringPtr->uallocated > 0) {
+            uallocated *= 2;
+        }
+        stringPtr = (String *)ckrealloc((char *)stringPtr, STRING_SIZE(uallocated));
+        stringPtr->uallocated = uallocated;
     }
 
     /*
@@ -1556,7 +1503,7 @@ FillUnicodeRep(Tcl_Obj * objPtr)
 
     srcEnd = src + objPtr->length;
     for (dst = stringPtr->unicode; src < srcEnd; dst++) {
-	src += TclUtfToUniChar(src, dst);
+        src += TclUtfToUniChar(src, dst);
     }
     *dst = 0;
 
@@ -1581,8 +1528,7 @@ FillUnicodeRep(Tcl_Obj * objPtr)
  *----------------------------------------------------------------------
  */
 
-static void
-DupStringInternalRep(register Tcl_Obj * srcPtr, register Tcl_Obj * copyPtr)
+static void DupStringInternalRep(register Tcl_Obj *srcPtr, register Tcl_Obj *copyPtr)
 {
     String *srcStringPtr = GET_STRING(srcPtr);
     String *copyStringPtr = NULL;
@@ -1595,17 +1541,15 @@ DupStringInternalRep(register Tcl_Obj * srcPtr, register Tcl_Obj * copyPtr)
      */
 
     if (srcStringPtr->hasUnicode == 0) {
-    	copyStringPtr = (String *) ckalloc(STRING_SIZE(STRING_UALLOC(0)));
-	copyStringPtr->uallocated = STRING_UALLOC(0);
+        copyStringPtr = (String *)ckalloc(STRING_SIZE(STRING_UALLOC(0)));
+        copyStringPtr->uallocated = STRING_UALLOC(0);
     } else {
-	copyStringPtr = (String *) ckalloc(
-	    STRING_SIZE(srcStringPtr->uallocated));
-	copyStringPtr->uallocated = srcStringPtr->uallocated;
+        copyStringPtr = (String *)ckalloc(STRING_SIZE(srcStringPtr->uallocated));
+        copyStringPtr->uallocated = srcStringPtr->uallocated;
 
-	memcpy((VOID *) copyStringPtr->unicode,
-		(VOID *) srcStringPtr->unicode,
-		(size_t) srcStringPtr->numChars * sizeof(Tcl_UniChar));
-	copyStringPtr->unicode[srcStringPtr->numChars] = 0;
+        memcpy((VOID *)copyStringPtr->unicode, (VOID *)srcStringPtr->unicode,
+               (size_t)srcStringPtr->numChars * sizeof(Tcl_UniChar));
+        copyStringPtr->unicode[srcStringPtr->numChars] = 0;
     }
     copyStringPtr->numChars = srcStringPtr->numChars;
     copyStringPtr->hasUnicode = srcStringPtr->hasUnicode;
@@ -1640,8 +1584,7 @@ DupStringInternalRep(register Tcl_Obj * srcPtr, register Tcl_Obj * copyPtr)
  *----------------------------------------------------------------------
  */
 
-static int
-SetStringFromAny(Tcl_Interp * interp, register Tcl_Obj * objPtr)
+static int SetStringFromAny(Tcl_Interp *interp, register Tcl_Obj *objPtr)
 {
     /*
      * The Unicode object is optimized for the case where each UTF char
@@ -1650,34 +1593,34 @@ SetStringFromAny(Tcl_Interp * interp, register Tcl_Obj * objPtr)
      */
 
     if (objPtr->typePtr != &tclStringType) {
-	String *stringPtr;
+        String *stringPtr;
 
-	if (objPtr->typePtr != NULL) {
-	    if (objPtr->bytes == NULL) {
-		objPtr->typePtr->updateStringProc(objPtr);
-	    }
-	    if ((objPtr->typePtr->freeIntRepProc) != NULL) {
-		(*objPtr->typePtr->freeIntRepProc)(objPtr);
-	    }
-	}
-	objPtr->typePtr = &tclStringType;
+        if (objPtr->typePtr != NULL) {
+            if (objPtr->bytes == NULL) {
+                objPtr->typePtr->updateStringProc(objPtr);
+            }
+            if ((objPtr->typePtr->freeIntRepProc) != NULL) {
+                (*objPtr->typePtr->freeIntRepProc)(objPtr);
+            }
+        }
+        objPtr->typePtr = &tclStringType;
 
-	/*
+        /*
 	 * Allocate enough space for the basic String structure.
 	 */
 
-	stringPtr = (String *) ckalloc(STRING_SIZE(STRING_UALLOC(0)));
-	stringPtr->numChars = -1;
-	stringPtr->uallocated = STRING_UALLOC(0);
-	stringPtr->hasUnicode = 0;
+        stringPtr = (String *)ckalloc(STRING_SIZE(STRING_UALLOC(0)));
+        stringPtr->numChars = -1;
+        stringPtr->uallocated = STRING_UALLOC(0);
+        stringPtr->hasUnicode = 0;
 
-	if (objPtr->bytes != NULL) {
-	    stringPtr->allocated = objPtr->length;
- 	    objPtr->bytes[objPtr->length] = 0;
-	} else {
-	    objPtr->length = 0;
-	}
-	SET_STRING(objPtr, stringPtr);
+        if (objPtr->bytes != NULL) {
+            stringPtr->allocated = objPtr->length;
+            objPtr->bytes[objPtr->length] = 0;
+        } else {
+            objPtr->length = 0;
+        }
+        SET_STRING(objPtr, stringPtr);
     }
     return TCL_OK;
 }
@@ -1700,8 +1643,7 @@ SetStringFromAny(Tcl_Interp * interp, register Tcl_Obj * objPtr)
  *----------------------------------------------------------------------
  */
 
-static void
-UpdateStringOfString(Tcl_Obj * objPtr)
+static void UpdateStringOfString(Tcl_Obj *objPtr)
 {
     int i, size;
     Tcl_UniChar *unicode;
@@ -1711,40 +1653,38 @@ UpdateStringOfString(Tcl_Obj * objPtr)
 
     stringPtr = GET_STRING(objPtr);
     if ((objPtr->bytes == NULL) || (stringPtr->allocated == 0)) {
-
-	if (stringPtr->numChars <= 0) {
-
-	    /*
+        if (stringPtr->numChars <= 0) {
+            /*
 	     * If there is no Unicode rep, or the string has 0 chars,
 	     * then set the string rep to an empty string.
 	     */
 
-	    objPtr->bytes = tclEmptyStringRep;
-	    objPtr->length = 0;
-	    return;
-	}
+            objPtr->bytes = tclEmptyStringRep;
+            objPtr->length = 0;
+            return;
+        }
 
-	unicode = stringPtr->unicode;
+        unicode = stringPtr->unicode;
 
-	/*
+        /*
 	 * Translate the Unicode string to UTF.  "size" will hold the
 	 * amount of space the UTF string needs.
 	 */
 
-	size = 0;
-	for (i = 0; i < stringPtr->numChars; i++) {
-	    size += Tcl_UniCharToUtf((int) unicode[i], dummy);
-	}
+        size = 0;
+        for (i = 0; i < stringPtr->numChars; i++) {
+            size += Tcl_UniCharToUtf((int)unicode[i], dummy);
+        }
 
-	dst = (char *) ckalloc((unsigned) (size + 1));
-	objPtr->bytes = dst;
-	objPtr->length = size;
-	stringPtr->allocated = size;
+        dst = (char *)ckalloc((unsigned)(size + 1));
+        objPtr->bytes = dst;
+        objPtr->length = size;
+        stringPtr->allocated = size;
 
-	for (i = 0; i < stringPtr->numChars; i++) {
-	    dst += Tcl_UniCharToUtf(unicode[i], dst);
-	}
-	*dst = '\0';
+        for (i = 0; i < stringPtr->numChars; i++) {
+            dst += Tcl_UniCharToUtf(unicode[i], dst);
+        }
+        *dst = '\0';
     }
     return;
 }
@@ -1766,8 +1706,7 @@ UpdateStringOfString(Tcl_Obj * objPtr)
  *----------------------------------------------------------------------
  */
 
-static void
-FreeStringInternalRep(Tcl_Obj * objPtr)
+static void FreeStringInternalRep(Tcl_Obj *objPtr)
 {
-    ckfree((char *) GET_STRING(objPtr));
+    ckfree((char *)GET_STRING(objPtr));
 }

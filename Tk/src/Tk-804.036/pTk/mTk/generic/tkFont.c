@@ -25,15 +25,15 @@
  */
 
 typedef struct TkFontInfo {
-    Tcl_HashTable fontCache;	/* Map a string to an existing Tk_Font.
+    Tcl_HashTable fontCache;  /* Map a string to an existing Tk_Font.
 				 * Keys are string font names, values are
 				 * TkFont pointers. */
-    Tcl_HashTable namedTable;	/* Map a name to a set of attributes for a
+    Tcl_HashTable namedTable; /* Map a name to a set of attributes for a
 				 * font, used when constructing a Tk_Font from
 				 * a named font description.  Keys are
 				 * strings, values are NamedFont pointers. */
-    TkMainInfo *mainPtr;	/* Application that owns this structure. */
-    int updatePending;		/* Non-zero when a World Changed event has
+    TkMainInfo *mainPtr;      /* Application that owns this structure. */
+    int updatePending;        /* Non-zero when a World Changed event has
 				 * already been queued to handle a change to
 				 * a named font. */
 } TkFontInfo;
@@ -45,10 +45,10 @@ typedef struct TkFontInfo {
  */
 
 typedef struct NamedFont {
-    int refCount;		/* Number of users of named font. */
-    int deletePending;		/* Non-zero if font should be deleted when
+    int refCount;        /* Number of users of named font. */
+    int deletePending;   /* Non-zero if font should be deleted when
 				 * last reference goes away. */
-    TkFontAttributes fa;	/* Desired attributes for named font. */
+    TkFontAttributes fa; /* Desired attributes for named font. */
 } NamedFont;
 
 /*
@@ -68,37 +68,37 @@ typedef struct NamedFont {
  */
 
 typedef struct LayoutChunk {
-    CONST char *start;		/* Pointer to simple string to be displayed.
+    CONST char *start;   /* Pointer to simple string to be displayed.
 				 * This is a pointer into the TkTextLayout's
 				 * string. */
-    int numBytes;		/* The number of bytes in this chunk. */
-    int numChars;		/* The number of characters in this chunk. */
-    int numDisplayChars;	/* The number of characters to display when
+    int numBytes;        /* The number of bytes in this chunk. */
+    int numChars;        /* The number of characters in this chunk. */
+    int numDisplayChars; /* The number of characters to display when
 				 * this chunk is displayed.  Can be less than
 				 * numChars if extra space characters were
 				 * absorbed by the end of the chunk.  This
 				 * will be < 0 if this is a chunk that is
 				 * holding a tab or newline. */
-    int x, y;			/* The origin of the first character in this
+    int x, y;            /* The origin of the first character in this
 				 * chunk with respect to the upper-left hand
 				 * corner of the TextLayout. */
-    int totalWidth;		/* Width in pixels of this chunk.  Used
+    int totalWidth;      /* Width in pixels of this chunk.  Used
 				 * when hit testing the invisible spaces at
 				 * the end of a chunk. */
-    int displayWidth;		/* Width in pixels of the displayable
+    int displayWidth;    /* Width in pixels of the displayable
 				 * characters in this chunk.  Can be less than
 				 * width if extra space characters were
 				 * absorbed by the end of the chunk. */
 } LayoutChunk;
 
 typedef struct TextLayout {
-    Tk_Font tkfont;		/* The font used when laying out the text. */
-    CONST char *string;		/* The string that was layed out. */
-    int width;			/* The maximum width of all lines in the
+    Tk_Font tkfont;        /* The font used when laying out the text. */
+    CONST char *string;    /* The string that was layed out. */
+    int width;             /* The maximum width of all lines in the
 				 * text layout. */
-    int numChunks;		/* Number of chunks actually used in
+    int numChunks;         /* Number of chunks actually used in
 				 * following array. */
-    LayoutChunk chunks[1];	/* Array of chunks.  The actual size will
+    LayoutChunk chunks[1]; /* Array of chunks.  The actual size will
 				 * be maxChunks.  THIS FIELD MUST BE THE LAST
 				 * IN THE STRUCTURE. */
 } TextLayout;
@@ -110,37 +110,27 @@ typedef struct TextLayout {
  * name strings.
  */
 
-static TkStateMap weightMap[] = {
-    {TK_FW_NORMAL,	"normal"},
-    {TK_FW_BOLD,	"bold"},
-    /* These are additions from the X world */
-    {TK_FW_NORMAL,	"medium"},
-    {TK_FW_NORMAL,	"book"},
-    {TK_FW_NORMAL,	"light"},
-    {TK_FW_BOLD,	"demi"},
-    {TK_FW_BOLD,	"demibold"},
-    {TK_FW_UNKNOWN,	NULL}
-};
+static TkStateMap weightMap[] = { { TK_FW_NORMAL, "normal" },
+                                  { TK_FW_BOLD, "bold" },
+                                  /* These are additions from the X world */
+                                  { TK_FW_NORMAL, "medium" },
+                                  { TK_FW_NORMAL, "book" },
+                                  { TK_FW_NORMAL, "light" },
+                                  { TK_FW_BOLD, "demi" },
+                                  { TK_FW_BOLD, "demibold" },
+                                  { TK_FW_UNKNOWN, NULL } };
 
-static TkStateMap slantMap[] = {
-    {TK_FS_ROMAN,	"roman"},
-    {TK_FS_ITALIC,	"italic"},
-    /* These are additions from the X world */
-    {TK_FS_ROMAN,	"r"},
-    {TK_FS_ITALIC,	"i"},
-    {TK_FS_ITALIC,	"o"},
-    {TK_FS_UNKNOWN,	NULL}
-};
+static TkStateMap slantMap[] = { { TK_FS_ROMAN, "roman" },
+                                 { TK_FS_ITALIC, "italic" },
+                                 /* These are additions from the X world */
+                                 { TK_FS_ROMAN, "r" },
+                                 { TK_FS_ITALIC, "i" },
+                                 { TK_FS_ITALIC, "o" },
+                                 { TK_FS_UNKNOWN, NULL } };
 
-static TkStateMap underlineMap[] = {
-    {1,			"underline"},
-    {0,			NULL}
-};
+static TkStateMap underlineMap[] = { { 1, "underline" }, { 0, NULL } };
 
-static TkStateMap overstrikeMap[] = {
-    {1,			"overstrike"},
-    {0,			NULL}
-};
+static TkStateMap overstrikeMap[] = { { 1, "overstrike" }, { 0, NULL } };
 
 /*
  * The following structures are used when parsing XLFD's into a set of
@@ -148,53 +138,39 @@ static TkStateMap overstrikeMap[] = {
  */
 
 static TkStateMap xlfdWeightMap[] = {
-    {TK_FW_NORMAL,	"normal"},
-    {TK_FW_NORMAL,	"medium"},
-    {TK_FW_NORMAL,	"book"},
-    {TK_FW_NORMAL,	"light"},
-    {TK_FW_BOLD,	"bold"},
-    {TK_FW_BOLD,	"demi"},
-    {TK_FW_BOLD,	"demibold"},
-    {TK_FW_NORMAL,	NULL}		/* Assume anything else is "normal". */
+    { TK_FW_NORMAL, "normal" }, { TK_FW_NORMAL, "medium" }, { TK_FW_NORMAL, "book" },
+    { TK_FW_NORMAL, "light" },  { TK_FW_BOLD, "bold" },     { TK_FW_BOLD, "demi" },
+    { TK_FW_BOLD, "demibold" }, { TK_FW_NORMAL, NULL } /* Assume anything else is "normal". */
 };
 
 static TkStateMap xlfdSlantMap[] = {
-    {TK_FS_ROMAN,	"r"},
-    {TK_FS_ITALIC,	"i"},
-    {TK_FS_OBLIQUE,	"o"},
-    {TK_FS_ROMAN,	NULL}		/* Assume anything else is "roman". */
+    { TK_FS_ROMAN, "r" },
+    { TK_FS_ITALIC, "i" },
+    { TK_FS_OBLIQUE, "o" },
+    { TK_FS_ROMAN, NULL } /* Assume anything else is "roman". */
 };
 
-static TkStateMap xlfdSetwidthMap[] = {
-    {TK_SW_NORMAL,	"normal"},
-    {TK_SW_CONDENSE,	"narrow"},
-    {TK_SW_CONDENSE,	"semicondensed"},
-    {TK_SW_CONDENSE,	"condensed"},
-    {TK_SW_UNKNOWN,	NULL}
-};
+static TkStateMap xlfdSetwidthMap[] = { { TK_SW_NORMAL, "normal" },
+                                        { TK_SW_CONDENSE, "narrow" },
+                                        { TK_SW_CONDENSE, "semicondensed" },
+                                        { TK_SW_CONDENSE, "condensed" },
+                                        { TK_SW_UNKNOWN, NULL } };
 
 /*
  * The following structure and defines specify the valid builtin options
  * when configuring a set of font attributes.
  */
 
-static CONST char *fontOpt[] = {
-    "-family",
-    "-size",
-    "-weight",
-    "-slant",
-    "-underline",
-    "-overstrike",
-    NULL
-};
+static CONST char *fontOpt[] = { "-family",    "-size",       "-weight", "-slant",
+                                 "-underline", "-overstrike", NULL };
 
-#define FONT_FAMILY	0
-#define FONT_SIZE	1
-#define FONT_WEIGHT	2
-#define FONT_SLANT	3
-#define FONT_UNDERLINE	4
-#define FONT_OVERSTRIKE	5
-#define FONT_NUMFIELDS	6
+#define FONT_FAMILY 0
+#define FONT_SIZE 1
+#define FONT_WEIGHT 2
+#define FONT_SLANT 3
+#define FONT_UNDERLINE 4
+#define FONT_OVERSTRIKE 5
+#define FONT_NUMFIELDS 6
 
 /*
  * Hardcoded font aliases.  These are used to describe (mostly) identical
@@ -203,61 +179,45 @@ static CONST char *fontOpt[] = {
  * lists, the other names in the alias list are also automatically tried.
  */
 
-static char *timesAliases[] = {
-    "Times",			/* Unix. */
-    "Times New Roman",		/* Windows. */
-    "New York",			/* Mac. */
-    NULL
-};
+static char *timesAliases[] = { "Times",           /* Unix. */
+                                "Times New Roman", /* Windows. */
+                                "New York",        /* Mac. */
+                                NULL };
 
-static char *helveticaAliases[] = {
-    "Helvetica",		/* Unix. */
-    "Arial",			/* Windows. */
-    "Geneva",			/* Mac. */
-    NULL
-};
+static char *helveticaAliases[] = { "Helvetica", /* Unix. */
+                                    "Arial",     /* Windows. */
+                                    "Geneva",    /* Mac. */
+                                    NULL };
 
-static char *courierAliases[] = {
-    "Courier",			/* Unix and Mac. */
-    "Courier New",		/* Windows. */
-    NULL
-};
+static char *courierAliases[] = { "Courier",     /* Unix and Mac. */
+                                  "Courier New", /* Windows. */
+                                  NULL };
 
-static char *minchoAliases[] = {
-    "mincho",			/* Unix. */
-    "\357\274\255\357\274\263 \346\230\216\346\234\235",
-				/* Windows (MS mincho). */
-    "\346\234\254\346\230\216\346\234\235\342\210\222\357\274\255",
-				/* Mac (honmincho-M). */
-    NULL
-};
+static char *minchoAliases[] = { "mincho", /* Unix. */
+                                 "\357\274\255\357\274\263 \346\230\216\346\234\235",
+                                 /* Windows (MS mincho). */
+                                 "\346\234\254\346\230\216\346\234\235\342\210\222\357\274\255",
+                                 /* Mac (honmincho-M). */
+                                 NULL };
 
 static char *gothicAliases[] = {
-    "gothic",			/* Unix. */
+    "gothic", /* Unix. */
     "\357\274\255\357\274\263 \343\202\264\343\202\267\343\203\203\343\202\257",
-				/* Windows (MS goshikku). */
+    /* Windows (MS goshikku). */
     "\344\270\270\343\202\264\343\202\267\343\203\203\343\202\257\342\210\222\357\274\255",
-				/* Mac (goshikku-M). */
+    /* Mac (goshikku-M). */
     NULL
 };
 
-static char *dingbatsAliases[] = {
-    "dingbats", "zapfdingbats", "itc zapfdingbats",
-				/* Unix. */
-				/* Windows. */
-    "zapf dingbats",		/* Mac. */
-    NULL
-};
+static char *dingbatsAliases[] = { "dingbats", "zapfdingbats", "itc zapfdingbats",
+                                   /* Unix. */
+                                   /* Windows. */
+                                   "zapf dingbats", /* Mac. */
+                                   NULL };
 
-static char **fontAliases[] = {
-    timesAliases,
-    helveticaAliases,
-    courierAliases,
-    minchoAliases,
-    gothicAliases,
-    dingbatsAliases,
-    NULL
-};
+static char **fontAliases[] = { timesAliases,  helveticaAliases, courierAliases,
+                                minchoAliases, gothicAliases,    dingbatsAliases,
+                                NULL };
 
 /*
  * Hardcoded font classes.  If the character cannot be found in the base
@@ -265,50 +225,37 @@ static char **fontAliases[] = {
  * font should be examined also.
  */
 
-static char *systemClass[] = {
-    "fixed",				/* Unix. */
-					/* Windows. */
-    "chicago", "osaka", "sistemny",	/* Mac. */
-    NULL
-};
+static char *systemClass[] = { "fixed",                        /* Unix. */
+                                                               /* Windows. */
+                               "chicago", "osaka", "sistemny", /* Mac. */
+                               NULL };
 
-static char *serifClass[] = {
-    "times", "palatino", "mincho",	/* All platforms. */
-    "song ti",				/* Unix. */
-    "ms serif", "simplified arabic", 	/* Windows. */
-    "latinski",				/* Mac. */
-    NULL
-};
+static char *serifClass[] = { "times",    "palatino",          "mincho", /* All platforms. */
+                              "song ti",                                 /* Unix. */
+                              "ms serif", "simplified arabic",           /* Windows. */
+                              "latinski",                                /* Mac. */
+                              NULL };
 
-static char *sansClass[] = {
-    "helvetica", "gothic",		/* All platforms. */
-					/* Unix. */
-    "arial unicode ms",	    		/* MS Office etc. */
-    "ms sans serif", "traditional arabic",
-					/* Windows. */
-    "bastion",				/* Mac. */
-    NULL
-};
+static char *sansClass[] = { "helvetica", "gothic", /* All platforms. */
+                                                    /* Unix. */
+                             "arial unicode ms",    /* MS Office etc. */
+                             "ms sans serif", "traditional arabic",
+                             /* Windows. */
+                             "bastion", /* Mac. */
+                             NULL };
 
-static char *monoClass[] = {
-    "courier", "gothic",		/* All platforms. */
-    "fangsong ti",			/* Unix. */
-    "simplified arabic fixed",		/* Windows. */
-    "monaco", "pryamoy",		/* Mac. */
-    NULL
-};
+static char *monoClass[] = { "courier",
+                             "gothic",                  /* All platforms. */
+                             "fangsong ti",             /* Unix. */
+                             "simplified arabic fixed", /* Windows. */
+                             "monaco",
+                             "pryamoy", /* Mac. */
+                             NULL };
 
-static char *symbolClass[] = {
-    "symbol", "dingbats", "wingdings", NULL
-};
+static char *symbolClass[] = { "symbol", "dingbats", "wingdings", NULL };
 
 static char **fontFallbacks[] = {
-    systemClass,
-    serifClass,
-    sansClass,
-    monoClass,
-    symbolClass,
-    NULL
+    systemClass, serifClass, sansClass, monoClass, symbolClass, NULL
 };
 
 /*
@@ -317,50 +264,39 @@ static char **fontFallbacks[] = {
  * found, all font families in the system are examined.
  */
 
-static char *globalFontClass[] = {
-    "symbol",			/* All platforms. */
-				/* Unix. */
-    "lucida sans unicode",	/* Windows. */
-    "bitstream cyberbit",	/* Windows popular CJK font */
-    "chicago",			/* Mac. */
-    "fixed",                    /* X11 font with growing repertoire */
-    "arial unicode ms",		/* MS Office etc. */
-    "unifont",			/* GNU font with wide repertoire but ugly */
-    NULL
-};
+static char *globalFontClass[] = { "symbol", /* All platforms. */
+                                   /* Unix. */
+                                   "lucida sans unicode", /* Windows. */
+                                   "bitstream cyberbit",  /* Windows popular CJK font */
+                                   "chicago",             /* Mac. */
+                                   "fixed",               /* X11 font with growing repertoire */
+                                   "arial unicode ms",    /* MS Office etc. */
+                                   "unifont", /* GNU font with wide repertoire but ugly */
+                                   NULL };
 
-#define GetFontAttributes(tkfont) \
-		((CONST TkFontAttributes *) &((TkFont *) (tkfont))->fa)
+#define GetFontAttributes(tkfont) ((CONST TkFontAttributes *)&((TkFont *)(tkfont))->fa)
 
-#define GetFontMetrics(tkfont)    \
-		((CONST TkFontMetrics *) &((TkFont *) (tkfont))->fm)
+#define GetFontMetrics(tkfont) ((CONST TkFontMetrics *)&((TkFont *)(tkfont))->fm)
 
-
-static int		ConfigAttributesObj _ANSI_ARGS_((Tcl_Interp *interp,
-			    Tk_Window tkwin, int objc, Tcl_Obj *CONST objv[],
-			    TkFontAttributes *faPtr));
-static int		CreateNamedFont _ANSI_ARGS_((Tcl_Interp *interp,
-			    Tk_Window tkwin, CONST char *name,
-			    TkFontAttributes *faPtr));
-static void		DupFontObjProc _ANSI_ARGS_((Tcl_Obj *srcObjPtr,
-			    Tcl_Obj *dupObjPtr));
-static int		FieldSpecified _ANSI_ARGS_((CONST char *field));
-static void		FreeFontObjProc _ANSI_ARGS_((Tcl_Obj *objPtr));
-static int		GetAttributeInfoObj _ANSI_ARGS_((Tcl_Interp *interp,
-			    CONST TkFontAttributes *faPtr, Tcl_Obj *objPtr));
-static LayoutChunk *	NewChunk _ANSI_ARGS_((TextLayout **layoutPtrPtr,
-			    int *maxPtr, CONST char *start, int numChars,
-			    int curX, int newX, int y));
-static int		ParseFontNameObj _ANSI_ARGS_((Tcl_Interp *interp,
-			    Tk_Window tkwin, Tcl_Obj *objPtr,
-			    TkFontAttributes *faPtr));
-static void		RecomputeWidgets _ANSI_ARGS_((TkWindow *winPtr));
-static int		SetFontFromAny _ANSI_ARGS_((Tcl_Interp *interp,
-			    Tcl_Obj *objPtr));
-static void		TheWorldHasChanged _ANSI_ARGS_((
-			    ClientData clientData));
-static void		UpdateDependentFonts _ANSI_ARGS_((TkFontInfo *fiPtr,
-			    Tk_Window tkwin, Tcl_HashEntry *namedHashPtr));
+static int ConfigAttributesObj _ANSI_ARGS_((Tcl_Interp * interp, Tk_Window tkwin, int objc,
+                                            Tcl_Obj *CONST objv[], TkFontAttributes *faPtr));
+static int CreateNamedFont _ANSI_ARGS_((Tcl_Interp * interp, Tk_Window tkwin, CONST char *name,
+                                        TkFontAttributes *faPtr));
+static void DupFontObjProc _ANSI_ARGS_((Tcl_Obj * srcObjPtr, Tcl_Obj *dupObjPtr));
+static int FieldSpecified _ANSI_ARGS_((CONST char *field));
+static void FreeFontObjProc _ANSI_ARGS_((Tcl_Obj * objPtr));
+static int GetAttributeInfoObj _ANSI_ARGS_((Tcl_Interp * interp, CONST TkFontAttributes *faPtr,
+                                            Tcl_Obj *objPtr));
+static LayoutChunk *NewChunk _ANSI_ARGS_((TextLayout * *layoutPtrPtr, int *maxPtr,
+                                          CONST char *start, int numChars, int curX, int newX,
+                                          int y));
+static int ParseFontNameObj _ANSI_ARGS_((Tcl_Interp * interp, Tk_Window tkwin, Tcl_Obj *objPtr,
+                                         TkFontAttributes *faPtr));
+static void RecomputeWidgets _ANSI_ARGS_((TkWindow * winPtr));
+static int SetFontFromAny _ANSI_ARGS_((Tcl_Interp * interp, Tcl_Obj *objPtr));
+static void TheWorldHasChanged _ANSI_ARGS_((ClientData clientData));
+static void UpdateDependentFonts _ANSI_ARGS_((TkFontInfo * fiPtr, Tk_Window tkwin,
+                                              Tcl_HashEntry *namedHashPtr));
 
 /*
  * The following structure defines the implementation of the "font" Tcl
@@ -370,13 +306,12 @@ static void		UpdateDependentFonts _ANSI_ARGS_((TkFontInfo *fiPtr,
  */
 
 Tcl_ObjType tkFontObjType = {
-    "font",			/* name */
-    FreeFontObjProc,		/* freeIntRepProc */
-    DupFontObjProc,		/* dupIntRepProc */
-    NULL,			/* updateStringProc */
-    SetFontFromAny		/* setFromAnyProc */
+    "font",          /* name */
+    FreeFontObjProc, /* freeIntRepProc */
+    DupFontObjProc,  /* dupIntRepProc */
+    NULL,            /* updateStringProc */
+    SetFontFromAny   /* setFromAnyProc */
 };
-
 
 /*
  *---------------------------------------------------------------------------
@@ -396,12 +331,11 @@ Tcl_ObjType tkFontObjType = {
  *
  *---------------------------------------------------------------------------
  */
-void
-TkFontPkgInit(TkMainInfo * mainPtr)
+void TkFontPkgInit(TkMainInfo *mainPtr)
 {
     TkFontInfo *fiPtr;
 
-    fiPtr = (TkFontInfo *) ckalloc(sizeof(TkFontInfo));
+    fiPtr = (TkFontInfo *)ckalloc(sizeof(TkFontInfo));
     Tcl_InitHashTable(&fiPtr->fontCache, TCL_STRING_KEYS);
     Tcl_InitHashTable(&fiPtr->namedTable, TCL_STRING_KEYS);
     fiPtr->mainPtr = mainPtr;
@@ -429,8 +363,7 @@ TkFontPkgInit(TkMainInfo * mainPtr)
  *---------------------------------------------------------------------------
  */
 
-void
-TkFontPkgFree(TkMainInfo * mainPtr)
+void TkFontPkgFree(TkMainInfo *mainPtr)
 {
     TkFontInfo *fiPtr;
     Tcl_HashEntry *hPtr, *searchPtr;
@@ -440,30 +373,28 @@ TkFontPkgFree(TkMainInfo * mainPtr)
     fiPtr = mainPtr->fontInfoPtr;
 
     fontsLeft = 0;
-    for (searchPtr = Tcl_FirstHashEntry(&fiPtr->fontCache, &search);
-	    searchPtr != NULL;
-	    searchPtr = Tcl_NextHashEntry(&search)) {
-	fontsLeft++;
-	fprintf(stderr, "Font %s still in cache.\n",
-		Tcl_GetHashKey(&fiPtr->fontCache, searchPtr));
+    for (searchPtr = Tcl_FirstHashEntry(&fiPtr->fontCache, &search); searchPtr != NULL;
+         searchPtr = Tcl_NextHashEntry(&search)) {
+        fontsLeft++;
+        fprintf(stderr, "Font %s still in cache.\n", Tcl_GetHashKey(&fiPtr->fontCache, searchPtr));
     }
 #ifdef PURIFY
     if (fontsLeft) {
-	panic("TkFontPkgFree: all fonts should have been freed already");
+        panic("TkFontPkgFree: all fonts should have been freed already");
     }
 #endif
     Tcl_DeleteHashTable(&fiPtr->fontCache);
 
     hPtr = Tcl_FirstHashEntry(&fiPtr->namedTable, &search);
     while (hPtr != NULL) {
-	ckfree((char *) Tcl_GetHashValue(hPtr));
-	hPtr = Tcl_NextHashEntry(&search);
+        ckfree((char *)Tcl_GetHashValue(hPtr));
+        hPtr = Tcl_NextHashEntry(&search);
     }
     Tcl_DeleteHashTable(&fiPtr->namedTable);
     if (fiPtr->updatePending != 0) {
-	Tcl_CancelIdleCall(TheWorldHasChanged, (ClientData) fiPtr);
+        Tcl_CancelIdleCall(TheWorldHasChanged, (ClientData)fiPtr);
     }
-    ckfree((char *) fiPtr);
+    ckfree((char *)fiPtr);
 }
 
 /*
@@ -483,312 +414,309 @@ TkFontPkgFree(TkMainInfo * mainPtr)
  *----------------------------------------------------------------------
  */
 
-int
-Tk_FontObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+int Tk_FontObjCmd(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
     int index;
     Tk_Window tkwin;
     TkFontInfo *fiPtr;
-    static CONST char *optionStrings[] = {
-	"actual",	"configure",	"create",	"delete",
-	"families",	"measure",	"metrics",	"names",
-	"subfonts",
-	NULL
-    };
+    static CONST char *optionStrings[] = { "actual",  "configure", "create", "delete",   "families",
+                                           "measure", "metrics",   "names",  "subfonts", NULL };
     enum options {
-	FONT_ACTUAL,	FONT_CONFIGURE,	FONT_CREATE,	FONT_DELETE,
-	FONT_FAMILIES,	FONT_MEASURE,	FONT_METRICS,	FONT_NAMES,
-	FONT_SUBFONTS
+        FONT_ACTUAL,
+        FONT_CONFIGURE,
+        FONT_CREATE,
+        FONT_DELETE,
+        FONT_FAMILIES,
+        FONT_MEASURE,
+        FONT_METRICS,
+        FONT_NAMES,
+        FONT_SUBFONTS
     };
 
-    tkwin = (Tk_Window) clientData;
-    fiPtr = ((TkWindow *) tkwin)->mainPtr->fontInfoPtr;
+    tkwin = (Tk_Window)clientData;
+    fiPtr = ((TkWindow *)tkwin)->mainPtr->fontInfoPtr;
 
     if (objc < 2) {
-	Tcl_WrongNumArgs(interp, 1, objv, "option ?arg?");
-	return TCL_ERROR;
+        Tcl_WrongNumArgs(interp, 1, objv, "option ?arg?");
+        return TCL_ERROR;
     }
-    if (Tcl_GetIndexFromObj(interp, objv[1], optionStrings, "option", 0,
-	    &index) != TCL_OK) {
-	return TCL_ERROR;
+    if (Tcl_GetIndexFromObj(interp, objv[1], optionStrings, "option", 0, &index) != TCL_OK) {
+        return TCL_ERROR;
     }
 
-    switch ((enum options) index) {
-	case FONT_SUBFONTS: {
-	    int skip;
-	    Tk_Font tkfont;
+    switch ((enum options)index) {
+    case FONT_SUBFONTS: {
+        int skip;
+        Tk_Font tkfont;
 
-	    skip = TkGetDisplayOf(interp, objc - 3, objv + 3, &tkwin);
-	    if (skip < 0) {
-		return TCL_ERROR;
-	    }
-	    if ((objc < 3) || (objc - skip > 4)) {
-		Tcl_WrongNumArgs(interp, 2, objv,
-			"font ?-displayof window? ?option?");
-		return TCL_ERROR;
-	    }
-	    tkfont = Tk_AllocFontFromObj(interp, tkwin, objv[2]);
-	    if (tkfont == NULL) {
-		return TCL_ERROR;
-	    }
-	    TkpGetSubFonts(interp, tkfont);
-	    Tk_FreeFont(tkfont);
-	    return TCL_OK;
-	}
-	case FONT_ACTUAL: {
-	    int skip, result;
-	    Tk_Font tkfont;
-	    Tcl_Obj *objPtr;
-	    CONST TkFontAttributes *faPtr;
+        skip = TkGetDisplayOf(interp, objc - 3, objv + 3, &tkwin);
+        if (skip < 0) {
+            return TCL_ERROR;
+        }
+        if ((objc < 3) || (objc - skip > 4)) {
+            Tcl_WrongNumArgs(interp, 2, objv, "font ?-displayof window? ?option?");
+            return TCL_ERROR;
+        }
+        tkfont = Tk_AllocFontFromObj(interp, tkwin, objv[2]);
+        if (tkfont == NULL) {
+            return TCL_ERROR;
+        }
+        TkpGetSubFonts(interp, tkfont);
+        Tk_FreeFont(tkfont);
+        return TCL_OK;
+    }
+    case FONT_ACTUAL: {
+        int skip, result;
+        Tk_Font tkfont;
+        Tcl_Obj *objPtr;
+        CONST TkFontAttributes *faPtr;
 
-	    skip = TkGetDisplayOf(interp, objc - 3, objv + 3, &tkwin);
-	    if (skip < 0) {
-		return TCL_ERROR;
-	    }
-	    if ((objc < 3) || (objc - skip > 4)) {
-		Tcl_WrongNumArgs(interp, 2, objv,
-			"font ?-displayof window? ?option?");
-		return TCL_ERROR;
-	    }
-	    tkfont = Tk_AllocFontFromObj(interp, tkwin, objv[2]);
-	    if (tkfont == NULL) {
-		return TCL_ERROR;
-	    }
-	    objc -= skip;
-	    objv += skip;
-	    faPtr = GetFontAttributes(tkfont);
-	    objPtr = NULL;
-	    if (objc > 3) {
-		objPtr = objv[3];
-	    }
-	    result = GetAttributeInfoObj(interp, faPtr, objPtr);
-	    Tk_FreeFont(tkfont);
-	    return result;
-	}
-	case FONT_CONFIGURE: {
-	    int result;
-	    char *string;
-	    Tcl_Obj *objPtr;
-	    NamedFont *nfPtr;
-	    Tcl_HashEntry *namedHashPtr;
+        skip = TkGetDisplayOf(interp, objc - 3, objv + 3, &tkwin);
+        if (skip < 0) {
+            return TCL_ERROR;
+        }
+        if ((objc < 3) || (objc - skip > 4)) {
+            Tcl_WrongNumArgs(interp, 2, objv, "font ?-displayof window? ?option?");
+            return TCL_ERROR;
+        }
+        tkfont = Tk_AllocFontFromObj(interp, tkwin, objv[2]);
+        if (tkfont == NULL) {
+            return TCL_ERROR;
+        }
+        objc -= skip;
+        objv += skip;
+        faPtr = GetFontAttributes(tkfont);
+        objPtr = NULL;
+        if (objc > 3) {
+            objPtr = objv[3];
+        }
+        result = GetAttributeInfoObj(interp, faPtr, objPtr);
+        Tk_FreeFont(tkfont);
+        return result;
+    }
+    case FONT_CONFIGURE: {
+        int result;
+        char *string;
+        Tcl_Obj *objPtr;
+        NamedFont *nfPtr;
+        Tcl_HashEntry *namedHashPtr;
 
-	    if (objc < 3) {
-		Tcl_WrongNumArgs(interp, 2, objv, "fontname ?options?");
-		return TCL_ERROR;
-	    }
-	    string = Tcl_GetString(objv[2]);
-	    namedHashPtr = Tcl_FindHashEntry(&fiPtr->namedTable, string);
-	    nfPtr = NULL;		/* lint. */
-	    if (namedHashPtr != NULL) {
-		nfPtr = (NamedFont *) Tcl_GetHashValue(namedHashPtr);
-	    }
-	    if ((namedHashPtr == NULL) || (nfPtr->deletePending != 0)) {
-		Tcl_AppendResult(interp, "named font \"", string,
-			"\" doesn't exist", NULL);
-		return TCL_ERROR;
-	    }
-	    if (objc == 3) {
-		objPtr = NULL;
-	    } else if (objc == 4) {
-		objPtr = objv[3];
-	    } else {
-		result = ConfigAttributesObj(interp, tkwin, objc - 3,
-			objv + 3, &nfPtr->fa);
-		UpdateDependentFonts(fiPtr, tkwin, namedHashPtr);
-		return result;
-	    }
-	    return GetAttributeInfoObj(interp, &nfPtr->fa, objPtr);
-	}
-	case FONT_CREATE: {
-	    int skip, i;
-	    char *name;
-	    char buf[16 + TCL_INTEGER_SPACE];
-	    TkFontAttributes fa;
-	    Tcl_HashEntry *namedHashPtr;
+        if (objc < 3) {
+            Tcl_WrongNumArgs(interp, 2, objv, "fontname ?options?");
+            return TCL_ERROR;
+        }
+        string = Tcl_GetString(objv[2]);
+        namedHashPtr = Tcl_FindHashEntry(&fiPtr->namedTable, string);
+        nfPtr = NULL; /* lint. */
+        if (namedHashPtr != NULL) {
+            nfPtr = (NamedFont *)Tcl_GetHashValue(namedHashPtr);
+        }
+        if ((namedHashPtr == NULL) || (nfPtr->deletePending != 0)) {
+            Tcl_AppendResult(interp, "named font \"", string, "\" doesn't exist", NULL);
+            return TCL_ERROR;
+        }
+        if (objc == 3) {
+            objPtr = NULL;
+        } else if (objc == 4) {
+            objPtr = objv[3];
+        } else {
+            result = ConfigAttributesObj(interp, tkwin, objc - 3, objv + 3, &nfPtr->fa);
+            UpdateDependentFonts(fiPtr, tkwin, namedHashPtr);
+            return result;
+        }
+        return GetAttributeInfoObj(interp, &nfPtr->fa, objPtr);
+    }
+    case FONT_CREATE: {
+        int skip, i;
+        char *name;
+        char buf[16 + TCL_INTEGER_SPACE];
+        TkFontAttributes fa;
+        Tcl_HashEntry *namedHashPtr;
 
-	    skip = 3;
-	    if (objc < 3) {
-		name = NULL;
-	    } else {
-		name = Tcl_GetString(objv[2]);
-		if (name[0] == '-') {
-		    name = NULL;
-		}
-	    }
-	    if (name == NULL) {
-		/*
+        skip = 3;
+        if (objc < 3) {
+            name = NULL;
+        } else {
+            name = Tcl_GetString(objv[2]);
+            if (name[0] == '-') {
+                name = NULL;
+            }
+        }
+        if (name == NULL) {
+            /*
 		 * No font name specified.  Generate one of the form "fontX".
 		 */
 
-		for (i = 1; ; i++) {
-		    sprintf(buf, "font%d", i);
-		    namedHashPtr = Tcl_FindHashEntry(&fiPtr->namedTable, buf);
-		    if (namedHashPtr == NULL) {
-			break;
-		    }
-		}
-		name = buf;
-		skip = 2;
-	    }
-	    TkInitFontAttributes(&fa);
-	    if (ConfigAttributesObj(interp, tkwin, objc - skip, objv + skip,
-		    &fa) != TCL_OK) {
-		return TCL_ERROR;
-	    }
-	    if (CreateNamedFont(interp, tkwin, name, &fa) != TCL_OK) {
-		return TCL_ERROR;
-	    }
-	    Tcl_SetObjResult(interp, LangFontObj( interp, NULL, name));
-	    break;
-	}
-	case FONT_DELETE: {
-	    int i;
-	    char *string;
-	    NamedFont *nfPtr;
-	    Tcl_HashEntry *namedHashPtr;
+            for (i = 1;; i++) {
+                sprintf(buf, "font%d", i);
+                namedHashPtr = Tcl_FindHashEntry(&fiPtr->namedTable, buf);
+                if (namedHashPtr == NULL) {
+                    break;
+                }
+            }
+            name = buf;
+            skip = 2;
+        }
+        TkInitFontAttributes(&fa);
+        if (ConfigAttributesObj(interp, tkwin, objc - skip, objv + skip, &fa) != TCL_OK) {
+            return TCL_ERROR;
+        }
+        if (CreateNamedFont(interp, tkwin, name, &fa) != TCL_OK) {
+            return TCL_ERROR;
+        }
+        Tcl_SetObjResult(interp, LangFontObj(interp, NULL, name));
+        break;
+    }
+    case FONT_DELETE: {
+        int i;
+        char *string;
+        NamedFont *nfPtr;
+        Tcl_HashEntry *namedHashPtr;
 
-	    /*
+        /*
 	     * Delete the named font.  If there are still widgets using this
 	     * font, then it isn't deleted right away.
 	     */
 
-	    if (objc < 3) {
-		Tcl_WrongNumArgs(interp, 2, objv, "fontname ?fontname ...?");
-		return TCL_ERROR;
-	    }
-	    for (i = 2; i < objc; i++) {
-		string = Tcl_GetString(objv[i]);
-		namedHashPtr = Tcl_FindHashEntry(&fiPtr->namedTable, string);
-		if (namedHashPtr == NULL) {
-		    Tcl_AppendResult(interp, "named font \"", string,
-			    "\" doesn't exist", (char *) NULL);
-		    return TCL_ERROR;
-		}
-		nfPtr = (NamedFont *) Tcl_GetHashValue(namedHashPtr);
-		if (nfPtr->refCount != 0) {
-		    nfPtr->deletePending = 1;
-		} else {
-		    Tcl_DeleteHashEntry(namedHashPtr);
-		    ckfree((char *) nfPtr);
-		}
-	    }
-	    break;
-	}
-	case FONT_FAMILIES: {
-	    int skip;
+        if (objc < 3) {
+            Tcl_WrongNumArgs(interp, 2, objv, "fontname ?fontname ...?");
+            return TCL_ERROR;
+        }
+        for (i = 2; i < objc; i++) {
+            string = Tcl_GetString(objv[i]);
+            namedHashPtr = Tcl_FindHashEntry(&fiPtr->namedTable, string);
+            if (namedHashPtr == NULL) {
+                Tcl_AppendResult(interp, "named font \"", string, "\" doesn't exist", (char *)NULL);
+                return TCL_ERROR;
+            }
+            nfPtr = (NamedFont *)Tcl_GetHashValue(namedHashPtr);
+            if (nfPtr->refCount != 0) {
+                nfPtr->deletePending = 1;
+            } else {
+                Tcl_DeleteHashEntry(namedHashPtr);
+                ckfree((char *)nfPtr);
+            }
+        }
+        break;
+    }
+    case FONT_FAMILIES: {
+        int skip;
 
-	    skip = TkGetDisplayOf(interp, objc - 2, objv + 2, &tkwin);
-	    if (skip < 0) {
-		return TCL_ERROR;
-	    }
-	    if (objc - skip != 2) {
-		Tcl_WrongNumArgs(interp, 2, objv, "?-displayof window?");
-		return TCL_ERROR;
-	    }
-	    TkpGetFontFamilies(interp, tkwin);
-	    break;
-	}
-	case FONT_MEASURE: {
-	    char *string;
-	    Tk_Font tkfont;
-	    int length, skip;
-	    Tcl_Obj *resultPtr;
+        skip = TkGetDisplayOf(interp, objc - 2, objv + 2, &tkwin);
+        if (skip < 0) {
+            return TCL_ERROR;
+        }
+        if (objc - skip != 2) {
+            Tcl_WrongNumArgs(interp, 2, objv, "?-displayof window?");
+            return TCL_ERROR;
+        }
+        TkpGetFontFamilies(interp, tkwin);
+        break;
+    }
+    case FONT_MEASURE: {
+        char *string;
+        Tk_Font tkfont;
+        int length, skip;
+        Tcl_Obj *resultPtr;
 
-	    skip = TkGetDisplayOf(interp, objc - 3, objv + 3, &tkwin);
-	    if (skip < 0) {
-		return TCL_ERROR;
-	    }
-	    if (objc - skip != 4) {
-		Tcl_WrongNumArgs(interp, 2, objv,
-			"font ?-displayof window? text");
-		return TCL_ERROR;
-	    }
-	    tkfont = Tk_AllocFontFromObj(interp, tkwin, objv[2]);
-	    if (tkfont == NULL) {
-		return TCL_ERROR;
-	    }
-	    string = Tcl_GetStringFromObj(objv[3 + skip], &length);
-	    resultPtr = Tcl_GetObjResult(interp);
-	    Tcl_SetIntObj(resultPtr, Tk_TextWidth(tkfont, string, length));
-	    Tk_FreeFont(tkfont);
-	    break;
-	}
-	case FONT_METRICS: {
-	    Tk_Font tkfont;
-	    int skip, index, i;
-	    CONST TkFontMetrics *fmPtr;
-	    static CONST char *switches[] = {
-		"-ascent", "-descent", "-linespace", "-fixed", NULL
-	    };
+        skip = TkGetDisplayOf(interp, objc - 3, objv + 3, &tkwin);
+        if (skip < 0) {
+            return TCL_ERROR;
+        }
+        if (objc - skip != 4) {
+            Tcl_WrongNumArgs(interp, 2, objv, "font ?-displayof window? text");
+            return TCL_ERROR;
+        }
+        tkfont = Tk_AllocFontFromObj(interp, tkwin, objv[2]);
+        if (tkfont == NULL) {
+            return TCL_ERROR;
+        }
+        string = Tcl_GetStringFromObj(objv[3 + skip], &length);
+        resultPtr = Tcl_GetObjResult(interp);
+        Tcl_SetIntObj(resultPtr, Tk_TextWidth(tkfont, string, length));
+        Tk_FreeFont(tkfont);
+        break;
+    }
+    case FONT_METRICS: {
+        Tk_Font tkfont;
+        int skip, index, i;
+        CONST TkFontMetrics *fmPtr;
+        static CONST char *switches[] = { "-ascent", "-descent", "-linespace", "-fixed", NULL };
 
-	    skip = TkGetDisplayOf(interp, objc - 3, objv + 3, &tkwin);
-	    if (skip < 0) {
-		return TCL_ERROR;
-	    }
-	    if ((objc < 3) || ((objc - skip) > 4)) {
-		Tcl_WrongNumArgs(interp, 2, objv,
-			"font ?-displayof window? ?option?");
-		return TCL_ERROR;
-	    }
-	    tkfont = Tk_AllocFontFromObj(interp, tkwin, objv[2]);
-	    if (tkfont == NULL) {
-		return TCL_ERROR;
-	    }
-	    objc -= skip;
-	    objv += skip;
-	    fmPtr = GetFontMetrics(tkfont);
-	    if (objc == 3) {
-		Tcl_AppendElement(interp, "-ascent");
-		Tcl_IntResults(interp, 1, 1, fmPtr->ascent);
-		Tcl_AppendElement(interp, "-descent");
-		Tcl_IntResults(interp, 1, 1, fmPtr->descent);
-		Tcl_AppendElement(interp, "-linespace");
-		Tcl_IntResults(interp, 1, 1, fmPtr->ascent + fmPtr->descent);
-		Tcl_AppendElement(interp, "-fixed");
-		Tcl_IntResults(interp, 1, 1, fmPtr->fixed);
-	    } else {
-		if (Tcl_GetIndexFromObj(interp, objv[3], switches,
-			"metric", 0, &index) != TCL_OK) {
-		    Tk_FreeFont(tkfont);
-		    return TCL_ERROR;
-		}
-		i = 0;			/* Needed only to prevent compiler
+        skip = TkGetDisplayOf(interp, objc - 3, objv + 3, &tkwin);
+        if (skip < 0) {
+            return TCL_ERROR;
+        }
+        if ((objc < 3) || ((objc - skip) > 4)) {
+            Tcl_WrongNumArgs(interp, 2, objv, "font ?-displayof window? ?option?");
+            return TCL_ERROR;
+        }
+        tkfont = Tk_AllocFontFromObj(interp, tkwin, objv[2]);
+        if (tkfont == NULL) {
+            return TCL_ERROR;
+        }
+        objc -= skip;
+        objv += skip;
+        fmPtr = GetFontMetrics(tkfont);
+        if (objc == 3) {
+            Tcl_AppendElement(interp, "-ascent");
+            Tcl_IntResults(interp, 1, 1, fmPtr->ascent);
+            Tcl_AppendElement(interp, "-descent");
+            Tcl_IntResults(interp, 1, 1, fmPtr->descent);
+            Tcl_AppendElement(interp, "-linespace");
+            Tcl_IntResults(interp, 1, 1, fmPtr->ascent + fmPtr->descent);
+            Tcl_AppendElement(interp, "-fixed");
+            Tcl_IntResults(interp, 1, 1, fmPtr->fixed);
+        } else {
+            if (Tcl_GetIndexFromObj(interp, objv[3], switches, "metric", 0, &index) != TCL_OK) {
+                Tk_FreeFont(tkfont);
+                return TCL_ERROR;
+            }
+            i = 0; /* Needed only to prevent compiler
 					 * warning. */
-		switch (index) {
-		    case 0: i = fmPtr->ascent;			break;
-		    case 1: i = fmPtr->descent;			break;
-		    case 2: i = fmPtr->ascent + fmPtr->descent;	break;
-		    case 3: i = fmPtr->fixed;			break;
-		}
-		Tcl_SetIntObj(Tcl_GetObjResult(interp), i);
-	    }
-	    Tk_FreeFont(tkfont);
-	    break;
-	}
-	case FONT_NAMES: {
-	    char *string;
-	    NamedFont *nfPtr;
-	    Tcl_HashSearch search;
-	    Tcl_HashEntry *namedHashPtr;
-	    Tcl_Obj *strPtr, *resultPtr;
+            switch (index) {
+            case 0:
+                i = fmPtr->ascent;
+                break;
+            case 1:
+                i = fmPtr->descent;
+                break;
+            case 2:
+                i = fmPtr->ascent + fmPtr->descent;
+                break;
+            case 3:
+                i = fmPtr->fixed;
+                break;
+            }
+            Tcl_SetIntObj(Tcl_GetObjResult(interp), i);
+        }
+        Tk_FreeFont(tkfont);
+        break;
+    }
+    case FONT_NAMES: {
+        char *string;
+        NamedFont *nfPtr;
+        Tcl_HashSearch search;
+        Tcl_HashEntry *namedHashPtr;
+        Tcl_Obj *strPtr, *resultPtr;
 
-	    if (objc != 2) {
-		Tcl_WrongNumArgs(interp, 1, objv, "names");
-		return TCL_ERROR;
-	    }
-	    resultPtr = Tcl_GetObjResult(interp);
-	    namedHashPtr = Tcl_FirstHashEntry(&fiPtr->namedTable, &search);
-	    while (namedHashPtr != NULL) {
-		nfPtr = (NamedFont *) Tcl_GetHashValue(namedHashPtr);
-		if (nfPtr->deletePending == 0) {
-		    string = Tcl_GetHashKey(&fiPtr->namedTable, namedHashPtr);
-		    strPtr = LangFontObj(interp, NULL, string);
-		    Tcl_ListObjAppendElement(interp, resultPtr, strPtr);
-		}
-		namedHashPtr = Tcl_NextHashEntry(&search);
-	    }
-	    break;
-	}
+        if (objc != 2) {
+            Tcl_WrongNumArgs(interp, 1, objv, "names");
+            return TCL_ERROR;
+        }
+        resultPtr = Tcl_GetObjResult(interp);
+        namedHashPtr = Tcl_FirstHashEntry(&fiPtr->namedTable, &search);
+        while (namedHashPtr != NULL) {
+            nfPtr = (NamedFont *)Tcl_GetHashValue(namedHashPtr);
+            if (nfPtr->deletePending == 0) {
+                string = Tcl_GetHashKey(&fiPtr->namedTable, namedHashPtr);
+                strPtr = LangFontObj(interp, NULL, string);
+                Tcl_ListObjAppendElement(interp, resultPtr, strPtr);
+            }
+            namedHashPtr = Tcl_NextHashEntry(&search);
+        }
+        break;
+    }
     }
     return TCL_OK;
 }
@@ -812,58 +740,55 @@ Tk_FontObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CON
  *---------------------------------------------------------------------------
  */
 
-static void
-UpdateDependentFonts(TkFontInfo * fiPtr, Tk_Window tkwin, Tcl_HashEntry * namedHashPtr)
+static void UpdateDependentFonts(TkFontInfo *fiPtr, Tk_Window tkwin, Tcl_HashEntry *namedHashPtr)
 {
     Tcl_HashEntry *cacheHashPtr;
     Tcl_HashSearch search;
     TkFont *fontPtr;
     NamedFont *nfPtr;
 
-    nfPtr = (NamedFont *) Tcl_GetHashValue(namedHashPtr);
+    nfPtr = (NamedFont *)Tcl_GetHashValue(namedHashPtr);
     if (nfPtr->refCount == 0) {
-	/*
+        /*
 	 * Well nobody's using this named font, so don't have to tell
 	 * any widgets to recompute themselves.
 	 */
 
-	return;
+        return;
     }
 
     cacheHashPtr = Tcl_FirstHashEntry(&fiPtr->fontCache, &search);
     while (cacheHashPtr != NULL) {
-	for (fontPtr = (TkFont *) Tcl_GetHashValue(cacheHashPtr);
-		fontPtr != NULL; fontPtr = fontPtr->nextPtr) {
-	    if (fontPtr->namedHashPtr == namedHashPtr) {
-		TkpGetFontFromAttributes(fontPtr, tkwin, &nfPtr->fa);
-		if (fiPtr->updatePending == 0) {
-		    fiPtr->updatePending = 1;
-		    Tcl_DoWhenIdle(TheWorldHasChanged, (ClientData) fiPtr);
-		}
-	    }
-	}
-	cacheHashPtr = Tcl_NextHashEntry(&search);
+        for (fontPtr = (TkFont *)Tcl_GetHashValue(cacheHashPtr); fontPtr != NULL;
+             fontPtr = fontPtr->nextPtr) {
+            if (fontPtr->namedHashPtr == namedHashPtr) {
+                TkpGetFontFromAttributes(fontPtr, tkwin, &nfPtr->fa);
+                if (fiPtr->updatePending == 0) {
+                    fiPtr->updatePending = 1;
+                    Tcl_DoWhenIdle(TheWorldHasChanged, (ClientData)fiPtr);
+                }
+            }
+        }
+        cacheHashPtr = Tcl_NextHashEntry(&search);
     }
 }
 
-static void
-TheWorldHasChanged(ClientData clientData)
+static void TheWorldHasChanged(ClientData clientData)
 {
     TkFontInfo *fiPtr;
 
-    fiPtr = (TkFontInfo *) clientData;
+    fiPtr = (TkFontInfo *)clientData;
     fiPtr->updatePending = 0;
 
     RecomputeWidgets(fiPtr->mainPtr->winPtr);
 }
 
-static void
-RecomputeWidgets(TkWindow * winPtr)
+static void RecomputeWidgets(TkWindow *winPtr)
 {
     Tk_ClassWorldChangedProc *proc;
     proc = Tk_GetClassProc(winPtr->classProcsPtr, worldChangedProc);
     if (proc != NULL) {
-	(*proc)(winPtr->instanceData);
+        (*proc)(winPtr->instanceData);
     }
 
     /*
@@ -885,7 +810,7 @@ RecomputeWidgets(TkWindow * winPtr)
      * version of the code below.
      */
     for (winPtr = winPtr->childList; winPtr != NULL; winPtr = winPtr->nextPtr) {
-	RecomputeWidgets(winPtr);
+        RecomputeWidgets(winPtr);
     }
 }
 
@@ -913,40 +838,39 @@ RecomputeWidgets(TkWindow * winPtr)
  *---------------------------------------------------------------------------
  */
 
-static int
-CreateNamedFont(Tcl_Interp * interp, Tk_Window tkwin, CONST char * name, TkFontAttributes * faPtr)
+static int CreateNamedFont(Tcl_Interp *interp, Tk_Window tkwin, CONST char *name,
+                           TkFontAttributes *faPtr)
 {
     TkFontInfo *fiPtr;
     Tcl_HashEntry *namedHashPtr;
     int new;
     NamedFont *nfPtr;
 
-    fiPtr = ((TkWindow *) tkwin)->mainPtr->fontInfoPtr;
+    fiPtr = ((TkWindow *)tkwin)->mainPtr->fontInfoPtr;
 
     namedHashPtr = Tcl_CreateHashEntry(&fiPtr->namedTable, name, &new);
 
     if (new == 0) {
-	nfPtr = (NamedFont *) Tcl_GetHashValue(namedHashPtr);
-	if (nfPtr->deletePending == 0) {
-	    Tcl_ResetResult(interp);
-	    Tcl_AppendResult(interp, "named font \"", name,
-		    "\" already exists", (char *) NULL);
-	    return TCL_ERROR;
-	}
+        nfPtr = (NamedFont *)Tcl_GetHashValue(namedHashPtr);
+        if (nfPtr->deletePending == 0) {
+            Tcl_ResetResult(interp);
+            Tcl_AppendResult(interp, "named font \"", name, "\" already exists", (char *)NULL);
+            return TCL_ERROR;
+        }
 
-	/*
+        /*
 	 * Recreating a named font with the same name as a previous
 	 * named font.  Some widgets were still using that named
 	 * font, so they need to get redisplayed.
 	 */
 
-	nfPtr->fa = *faPtr;
-	nfPtr->deletePending = 0;
-	UpdateDependentFonts(fiPtr, tkwin, namedHashPtr);
-	return TCL_OK;
+        nfPtr->fa = *faPtr;
+        nfPtr->deletePending = 0;
+        UpdateDependentFonts(fiPtr, tkwin, namedHashPtr);
+        return TCL_OK;
     }
 
-    nfPtr = (NamedFont *) ckalloc(sizeof(NamedFont));
+    nfPtr = (NamedFont *)ckalloc(sizeof(NamedFont));
     nfPtr->fa = *faPtr;
     nfPtr->refCount = 0;
     nfPtr->deletePending = 0;
@@ -976,13 +900,12 @@ CreateNamedFont(Tcl_Interp * interp, Tk_Window tkwin, CONST char * name, TkFontA
  *---------------------------------------------------------------------------
  */
 
-Tk_Font
-Tk_GetFont(Tcl_Interp * interp, Tk_Window tkwin, CONST char * string)
+Tk_Font Tk_GetFont(Tcl_Interp *interp, Tk_Window tkwin, CONST char *string)
 {
     Tk_Font tkfont;
     Tcl_Obj *strPtr;
 
-    strPtr = Tcl_NewStringObj((char *) string, -1);
+    strPtr = Tcl_NewStringObj((char *)string, -1);
     Tcl_IncrRefCount(strPtr);
     tkfont = Tk_AllocFontFromObj(interp, tkwin, strPtr);
     Tcl_DecrRefCount(strPtr);
@@ -1011,8 +934,7 @@ Tk_GetFont(Tcl_Interp * interp, Tk_Window tkwin, CONST char * string)
  *---------------------------------------------------------------------------
  */
 
-Tk_Font
-Tk_AllocFontFromObj(Tcl_Interp * interp, Tk_Window tkwin, Tcl_Obj * objPtr)
+Tk_Font Tk_AllocFontFromObj(Tcl_Interp *interp, Tk_Window tkwin, Tcl_Obj *objPtr)
 {
     TkFontInfo *fiPtr;
     Tcl_HashEntry *cacheHashPtr, *namedHashPtr;
@@ -1020,26 +942,26 @@ Tk_AllocFontFromObj(Tcl_Interp * interp, Tk_Window tkwin, Tcl_Obj * objPtr)
     int new, descent;
     NamedFont *nfPtr;
 
-    fiPtr = ((TkWindow *) tkwin)->mainPtr->fontInfoPtr;
+    fiPtr = ((TkWindow *)tkwin)->mainPtr->fontInfoPtr;
     if (objPtr->typePtr != &tkFontObjType) {
-	SetFontFromAny(interp, objPtr);
+        SetFontFromAny(interp, objPtr);
     }
 
-    oldFontPtr = (TkFont *) objPtr->internalRep.twoPtrValue.ptr1;
+    oldFontPtr = (TkFont *)objPtr->internalRep.twoPtrValue.ptr1;
 
     if (oldFontPtr != NULL) {
-	if (oldFontPtr->resourceRefCount == 0) {
-	    /*
+        if (oldFontPtr->resourceRefCount == 0) {
+            /*
 	     * This is a stale reference: it refers to a TkFont that's
 	     * no longer in use.  Clear the reference.
 	     */
 
-	    FreeFontObjProc(objPtr);
-	    oldFontPtr = NULL;
-	} else if (Tk_Screen(tkwin) == oldFontPtr->screen) {
-	    oldFontPtr->resourceRefCount++;
-	    return (Tk_Font) oldFontPtr;
-	}
+            FreeFontObjProc(objPtr);
+            oldFontPtr = NULL;
+        } else if (Tk_Screen(tkwin) == oldFontPtr->screen) {
+            oldFontPtr->resourceRefCount++;
+            return (Tk_Font)oldFontPtr;
+        }
     }
 
     /*
@@ -1049,63 +971,60 @@ Tk_AllocFontFromObj(Tcl_Interp * interp, Tk_Window tkwin, Tcl_Obj * objPtr)
 
     new = 0;
     if (oldFontPtr != NULL) {
-	cacheHashPtr = oldFontPtr->cacheHashPtr;
-	FreeFontObjProc(objPtr);
+        cacheHashPtr = oldFontPtr->cacheHashPtr;
+        FreeFontObjProc(objPtr);
     } else {
-	cacheHashPtr = Tcl_CreateHashEntry(&fiPtr->fontCache,
-		Tcl_GetString(objPtr), &new);
+        cacheHashPtr = Tcl_CreateHashEntry(&fiPtr->fontCache, Tcl_GetString(objPtr), &new);
     }
-    firstFontPtr = (TkFont *) Tcl_GetHashValue(cacheHashPtr);
-    for (fontPtr = firstFontPtr; (fontPtr != NULL);
-	    fontPtr = fontPtr->nextPtr) {
-	if (Tk_Screen(tkwin) == fontPtr->screen) {
-	    fontPtr->resourceRefCount++;
-	    fontPtr->objRefCount++;
-	    objPtr->internalRep.twoPtrValue.ptr1 = (VOID *) fontPtr;
-	    return (Tk_Font) fontPtr;
-	}
+    firstFontPtr = (TkFont *)Tcl_GetHashValue(cacheHashPtr);
+    for (fontPtr = firstFontPtr; (fontPtr != NULL); fontPtr = fontPtr->nextPtr) {
+        if (Tk_Screen(tkwin) == fontPtr->screen) {
+            fontPtr->resourceRefCount++;
+            fontPtr->objRefCount++;
+            objPtr->internalRep.twoPtrValue.ptr1 = (VOID *)fontPtr;
+            return (Tk_Font)fontPtr;
+        }
     }
 
     /*
      * The desired font isn't in the table.  Make a new one.
      */
 
-    namedHashPtr = Tcl_FindHashEntry(&fiPtr->namedTable,
-	    Tcl_GetString(objPtr));
+    namedHashPtr = Tcl_FindHashEntry(&fiPtr->namedTable, Tcl_GetString(objPtr));
     if (namedHashPtr != NULL) {
-	/*
+        /*
 	 * Construct a font based on a named font.
 	 */
 
-	nfPtr = (NamedFont *) Tcl_GetHashValue(namedHashPtr);
-	nfPtr->refCount++;
+        nfPtr = (NamedFont *)Tcl_GetHashValue(namedHashPtr);
+        nfPtr->refCount++;
 
-	fontPtr = TkpGetFontFromAttributes(NULL, tkwin, &nfPtr->fa);
+        fontPtr = TkpGetFontFromAttributes(NULL, tkwin, &nfPtr->fa);
     } else {
-	/*
+        /*
 	 * Native font?
 	 */
 
-	fontPtr = TkpGetNativeFont(tkwin, Tcl_GetString(objPtr));
-	if (fontPtr == NULL) {
-	    TkFontAttributes fa;
-	    Tcl_Obj *dupObjPtr = Tcl_DuplicateObj(objPtr);
+        fontPtr = TkpGetNativeFont(tkwin, Tcl_GetString(objPtr));
+        if (fontPtr == NULL) {
+            TkFontAttributes fa;
+            Tcl_Obj *dupObjPtr = Tcl_DuplicateObj(objPtr);
 
-	    if (ParseFontNameObj(interp, tkwin, dupObjPtr, &fa) != TCL_OK) {
-		if (new) {
-		    Tcl_DeleteHashEntry(cacheHashPtr);
-		}
-		Tcl_DecrRefCount(dupObjPtr);
-		return NULL;
-	    }
-	    Tcl_DecrRefCount(dupObjPtr);
+            if (ParseFontNameObj(interp, tkwin, dupObjPtr, &fa) != TCL_OK) {
+                if (new) {
+                    Tcl_DeleteHashEntry(cacheHashPtr);
+                }
+                Tcl_DecrRefCount(dupObjPtr);
+                return NULL;
+            }
+            Tcl_DecrRefCount(dupObjPtr);
 
-	    /*
+            /*
 	     * String contained the attributes inline.
 	     */
 
-	    fontPtr = TkpGetFontFromAttributes(NULL, tkwin, &fa);
-	}
+            fontPtr = TkpGetFontFromAttributes(NULL, tkwin, &fa);
+        }
     }
 
     /*
@@ -1113,13 +1032,14 @@ Tk_AllocFontFromObj(Tcl_Interp * interp, Tk_Window tkwin, Tcl_Obj * objPtr)
      */
 
     if (fontPtr == NULL) {
-	if (new) {
-	    Tcl_DeleteHashEntry(cacheHashPtr);
-	}
-	Tcl_SetObjResult(interp, Tcl_NewStringObj(
-		"failed to allocate font due to internal system font engine"
-		" problem", -1));
-	return NULL;
+        if (new) {
+            Tcl_DeleteHashEntry(cacheHashPtr);
+        }
+        Tcl_SetObjResult(
+            interp, Tcl_NewStringObj("failed to allocate font due to internal system font engine"
+                                     " problem",
+                                     -1));
+        return NULL;
     }
 
     fontPtr->resourceRefCount = 1;
@@ -1130,9 +1050,9 @@ Tk_AllocFontFromObj(Tcl_Interp * interp, Tk_Window tkwin, Tcl_Obj * objPtr)
     fontPtr->nextPtr = firstFontPtr;
     Tcl_SetHashValue(cacheHashPtr, fontPtr);
 
-    Tk_MeasureChars((Tk_Font) fontPtr, "0", 1, -1, 0, &fontPtr->tabWidth);
+    Tk_MeasureChars((Tk_Font)fontPtr, "0", 1, -1, 0, &fontPtr->tabWidth);
     if (fontPtr->tabWidth == 0) {
-	fontPtr->tabWidth = fontPtr->fm.maxWidth;
+        fontPtr->tabWidth = fontPtr->fm.maxWidth;
     }
     fontPtr->tabWidth *= 8;
 
@@ -1142,7 +1062,7 @@ Tk_AllocFontFromObj(Tcl_Interp * interp, Tk_Window tkwin, Tcl_Obj * objPtr)
      */
 
     if (fontPtr->tabWidth == 0) {
-	fontPtr->tabWidth = 1;
+        fontPtr->tabWidth = 1;
     }
 
     /*
@@ -1154,24 +1074,24 @@ Tk_AllocFontFromObj(Tcl_Interp * interp, Tk_Window tkwin, Tcl_Obj * objPtr)
     fontPtr->underlinePos = descent / 2;
     fontPtr->underlineHeight = TkFontGetPixels(Tk_Screen(tkwin), fontPtr->fa.size) / 10;
     if (fontPtr->underlineHeight == 0) {
-	fontPtr->underlineHeight = 1;
+        fontPtr->underlineHeight = 1;
     }
     if (fontPtr->underlinePos + fontPtr->underlineHeight > descent) {
-	/*
+        /*
 	 * If this set of values would cause the bottom of the underline
 	 * bar to stick below the descent of the font, jack the underline
 	 * up a bit higher.
 	 */
 
-	fontPtr->underlineHeight = descent - fontPtr->underlinePos;
-	if (fontPtr->underlineHeight == 0) {
-	    fontPtr->underlinePos--;
-	    fontPtr->underlineHeight = 1;
-	}
+        fontPtr->underlineHeight = descent - fontPtr->underlinePos;
+        if (fontPtr->underlineHeight == 0) {
+            fontPtr->underlinePos--;
+            fontPtr->underlineHeight = 1;
+        }
     }
 
-    objPtr->internalRep.twoPtrValue.ptr1 = (VOID *) fontPtr;
-    return (Tk_Font) fontPtr;
+    objPtr->internalRep.twoPtrValue.ptr1 = (VOID *)fontPtr;
+    return (Tk_Font)fontPtr;
 }
 
 /*
@@ -1193,31 +1113,30 @@ Tk_AllocFontFromObj(Tcl_Interp * interp, Tk_Window tkwin, Tcl_Obj * objPtr)
  *----------------------------------------------------------------------
  */
 
-Tk_Font
-Tk_GetFontFromObj(Tk_Window tkwin, Tcl_Obj * objPtr)
+Tk_Font Tk_GetFontFromObj(Tk_Window tkwin, Tcl_Obj *objPtr)
 {
-    TkFontInfo *fiPtr = ((TkWindow *) tkwin)->mainPtr->fontInfoPtr;
+    TkFontInfo *fiPtr = ((TkWindow *)tkwin)->mainPtr->fontInfoPtr;
     TkFont *fontPtr;
     Tcl_HashEntry *hashPtr;
 
     if (objPtr->typePtr != &tkFontObjType) {
-	SetFontFromAny((Tcl_Interp *) NULL, objPtr);
+        SetFontFromAny((Tcl_Interp *)NULL, objPtr);
     }
 
-    fontPtr = (TkFont *) objPtr->internalRep.twoPtrValue.ptr1;
+    fontPtr = (TkFont *)objPtr->internalRep.twoPtrValue.ptr1;
 
     if (fontPtr != NULL) {
-	if (fontPtr->resourceRefCount == 0) {
-	    /*
+        if (fontPtr->resourceRefCount == 0) {
+            /*
 	     * This is a stale reference: it refers to a TkFont that's
 	     * no longer in use.  Clear the reference.
 	     */
 
-	    FreeFontObjProc(objPtr);
-	    fontPtr = NULL;
-	} else if (Tk_Screen(tkwin) == fontPtr->screen) {
-	    return (Tk_Font) fontPtr;
-	}
+            FreeFontObjProc(objPtr);
+            fontPtr = NULL;
+        } else if (Tk_Screen(tkwin) == fontPtr->screen) {
+            return (Tk_Font)fontPtr;
+        }
     }
 
     /*
@@ -1226,20 +1145,20 @@ Tk_GetFontFromObj(Tk_Window tkwin, Tcl_Obj * objPtr)
      */
 
     if (fontPtr != NULL) {
-	hashPtr = fontPtr->cacheHashPtr;
-	FreeFontObjProc(objPtr);
+        hashPtr = fontPtr->cacheHashPtr;
+        FreeFontObjProc(objPtr);
     } else {
-	hashPtr = Tcl_FindHashEntry(&fiPtr->fontCache, Tcl_GetString(objPtr));
+        hashPtr = Tcl_FindHashEntry(&fiPtr->fontCache, Tcl_GetString(objPtr));
     }
     if (hashPtr != NULL) {
-	for (fontPtr = (TkFont *) Tcl_GetHashValue(hashPtr); fontPtr != NULL;
-		fontPtr = fontPtr->nextPtr) {
-	    if (Tk_Screen(tkwin) == fontPtr->screen) {
-		fontPtr->objRefCount++;
-		objPtr->internalRep.twoPtrValue.ptr1 = (VOID *) fontPtr;
-		return (Tk_Font) fontPtr;
-	    }
-	}
+        for (fontPtr = (TkFont *)Tcl_GetHashValue(hashPtr); fontPtr != NULL;
+             fontPtr = fontPtr->nextPtr) {
+            if (Tk_Screen(tkwin) == fontPtr->screen) {
+                fontPtr->objRefCount++;
+                objPtr->internalRep.twoPtrValue.ptr1 = (VOID *)fontPtr;
+                return (Tk_Font)fontPtr;
+            }
+        }
     }
 
     panic("Tk_GetFontFromObj called with non-existent font!");
@@ -1264,8 +1183,7 @@ Tk_GetFontFromObj(Tk_Window tkwin, Tcl_Obj * objPtr)
  *----------------------------------------------------------------------
  */
 
-static int
-SetFontFromAny(Tcl_Interp * interp, Tcl_Obj * objPtr)
+static int SetFontFromAny(Tcl_Interp *interp, Tcl_Obj *objPtr)
 {
     Tcl_ObjType *typePtr;
 
@@ -1276,9 +1194,9 @@ SetFontFromAny(Tcl_Interp * interp, Tcl_Obj * objPtr)
     Tcl_GetString(objPtr);
     typePtr = objPtr->typePtr;
     if ((typePtr != NULL) && (typePtr->freeIntRepProc != NULL)) {
-	(*typePtr->freeIntRepProc)(objPtr);
+        (*typePtr->freeIntRepProc)(objPtr);
     }
-    TclObjSetType(objPtr,&tkFontObjType);
+    TclObjSetType(objPtr, &tkFontObjType);
     objPtr->internalRep.twoPtrValue.ptr1 = NULL;
 
     return TCL_OK;
@@ -1303,12 +1221,11 @@ SetFontFromAny(Tcl_Interp * interp, Tcl_Obj * objPtr)
  *---------------------------------------------------------------------------
  */
 
-CONST char *
-Tk_NameOfFont(Tk_Font tkfont)
+CONST char *Tk_NameOfFont(Tk_Font tkfont)
 {
     TkFont *fontPtr;
 
-    fontPtr = (TkFont *) tkfont;
+    fontPtr = (TkFont *)tkfont;
     return fontPtr->cacheHashPtr->key.string;
 }
 
@@ -1329,52 +1246,51 @@ Tk_NameOfFont(Tk_Font tkfont)
  *---------------------------------------------------------------------------
  */
 
-void
-Tk_FreeFont(Tk_Font tkfont)
+void Tk_FreeFont(Tk_Font tkfont)
 {
     TkFont *fontPtr, *prevPtr;
     NamedFont *nfPtr;
 
     if (tkfont == NULL) {
-	return;
+        return;
     }
-    fontPtr = (TkFont *) tkfont;
+    fontPtr = (TkFont *)tkfont;
     fontPtr->resourceRefCount--;
     if (fontPtr->resourceRefCount > 0) {
-	return;
+        return;
     }
     if (fontPtr->namedHashPtr != NULL) {
-	/*
+        /*
 	 * This font derived from a named font.  Reduce the reference
 	 * count on the named font and free it if no-one else is
 	 * using it.
 	 */
 
-	nfPtr = (NamedFont *) Tcl_GetHashValue(fontPtr->namedHashPtr);
-	nfPtr->refCount--;
-	if ((nfPtr->refCount == 0) && (nfPtr->deletePending != 0)) {
-	    Tcl_DeleteHashEntry(fontPtr->namedHashPtr);
-	    ckfree((char *) nfPtr);
-	}
+        nfPtr = (NamedFont *)Tcl_GetHashValue(fontPtr->namedHashPtr);
+        nfPtr->refCount--;
+        if ((nfPtr->refCount == 0) && (nfPtr->deletePending != 0)) {
+            Tcl_DeleteHashEntry(fontPtr->namedHashPtr);
+            ckfree((char *)nfPtr);
+        }
     }
 
-    prevPtr = (TkFont *) Tcl_GetHashValue(fontPtr->cacheHashPtr);
+    prevPtr = (TkFont *)Tcl_GetHashValue(fontPtr->cacheHashPtr);
     if (prevPtr == fontPtr) {
-	if (fontPtr->nextPtr == NULL) {
-	    Tcl_DeleteHashEntry(fontPtr->cacheHashPtr);
-	} else  {
-	    Tcl_SetHashValue(fontPtr->cacheHashPtr, fontPtr->nextPtr);
-	}
+        if (fontPtr->nextPtr == NULL) {
+            Tcl_DeleteHashEntry(fontPtr->cacheHashPtr);
+        } else {
+            Tcl_SetHashValue(fontPtr->cacheHashPtr, fontPtr->nextPtr);
+        }
     } else {
-	while (prevPtr->nextPtr != fontPtr) {
-	    prevPtr = prevPtr->nextPtr;
-	}
-	prevPtr->nextPtr = fontPtr->nextPtr;
+        while (prevPtr->nextPtr != fontPtr) {
+            prevPtr = prevPtr->nextPtr;
+        }
+        prevPtr->nextPtr = fontPtr->nextPtr;
     }
 
     TkpDeleteFont(fontPtr);
     if (fontPtr->objRefCount == 0) {
-	ckfree((char *) fontPtr);
+        ckfree((char *)fontPtr);
     }
 }
 
@@ -1396,8 +1312,7 @@ Tk_FreeFont(Tk_Font tkfont)
  *---------------------------------------------------------------------------
  */
 
-void
-Tk_FreeFontFromObj(Tk_Window tkwin, Tcl_Obj * objPtr)
+void Tk_FreeFontFromObj(Tk_Window tkwin, Tcl_Obj *objPtr)
 {
     Tk_FreeFont(Tk_GetFontFromObj(tkwin, objPtr));
 }
@@ -1422,17 +1337,16 @@ Tk_FreeFontFromObj(Tk_Window tkwin, Tcl_Obj * objPtr)
  *---------------------------------------------------------------------------
  */
 
-static void
-FreeFontObjProc(Tcl_Obj * objPtr)
+static void FreeFontObjProc(Tcl_Obj *objPtr)
 {
-    TkFont *fontPtr = (TkFont *) objPtr->internalRep.twoPtrValue.ptr1;
+    TkFont *fontPtr = (TkFont *)objPtr->internalRep.twoPtrValue.ptr1;
 
     if (fontPtr != NULL) {
-	fontPtr->objRefCount--;
-	if ((fontPtr->resourceRefCount == 0) && (fontPtr->objRefCount == 0)) {
-	    ckfree((char *) fontPtr);
-	    objPtr->internalRep.twoPtrValue.ptr1 = NULL;
-	}
+        fontPtr->objRefCount--;
+        if ((fontPtr->resourceRefCount == 0) && (fontPtr->objRefCount == 0)) {
+            ckfree((char *)fontPtr);
+            objPtr->internalRep.twoPtrValue.ptr1 = NULL;
+        }
     }
 }
 
@@ -1454,16 +1368,15 @@ FreeFontObjProc(Tcl_Obj * objPtr)
  *---------------------------------------------------------------------------
  */
 
-static void
-DupFontObjProc(Tcl_Obj * srcObjPtr, Tcl_Obj * dupObjPtr)
+static void DupFontObjProc(Tcl_Obj *srcObjPtr, Tcl_Obj *dupObjPtr)
 {
-    TkFont *fontPtr = (TkFont *) srcObjPtr->internalRep.twoPtrValue.ptr1;
+    TkFont *fontPtr = (TkFont *)srcObjPtr->internalRep.twoPtrValue.ptr1;
 
     dupObjPtr->typePtr = srcObjPtr->typePtr;
-    dupObjPtr->internalRep.twoPtrValue.ptr1 = (VOID *) fontPtr;
+    dupObjPtr->internalRep.twoPtrValue.ptr1 = (VOID *)fontPtr;
 
     if (fontPtr != NULL) {
-	fontPtr->objRefCount++;
+        fontPtr->objRefCount++;
     }
 }
 
@@ -1486,12 +1399,11 @@ DupFontObjProc(Tcl_Obj * srcObjPtr, Tcl_Obj * dupObjPtr)
  *---------------------------------------------------------------------------
  */
 
-Font
-Tk_FontId(Tk_Font tkfont)
+Font Tk_FontId(Tk_Font tkfont)
 {
     TkFont *fontPtr;
 
-    fontPtr = (TkFont *) tkfont;
+    fontPtr = (TkFont *)tkfont;
     return fontPtr->fid;
 }
 
@@ -1515,12 +1427,11 @@ Tk_FontId(Tk_Font tkfont)
  *
  *---------------------------------------------------------------------------
  */
-void
-Tk_GetFontMetrics(Tk_Font tkfont, Tk_FontMetrics * fmPtr)
+void Tk_GetFontMetrics(Tk_Font tkfont, Tk_FontMetrics *fmPtr)
 {
     TkFont *fontPtr;
 
-    fontPtr = (TkFont *) tkfont;
+    fontPtr = (TkFont *)tkfont;
     fmPtr->ascent = fontPtr->fm.ascent;
     fmPtr->descent = fontPtr->fm.descent;
     fmPtr->linespace = fontPtr->fm.ascent + fontPtr->fm.descent;
@@ -1554,8 +1465,7 @@ Tk_GetFontMetrics(Tk_Font tkfont, Tk_FontMetrics * fmPtr)
  *---------------------------------------------------------------------------
  */
 
-int
-Tk_PostscriptFontName(Tk_Font tkfont, Tcl_DString * dsPtr)
+int Tk_PostscriptFontName(Tk_Font tkfont, Tcl_DString *dsPtr)
 {
     TkFont *fontPtr;
     Tk_Uid family, weightString, slantString;
@@ -1563,7 +1473,7 @@ Tk_PostscriptFontName(Tk_Font tkfont, Tcl_DString * dsPtr)
     int upper, len;
 
     len = Tcl_DStringLength(dsPtr);
-    fontPtr = (TkFont *) tkfont;
+    fontPtr = (TkFont *)tkfont;
 
     /*
      * Convert the case-insensitive Tk_Font family name to the
@@ -1573,64 +1483,62 @@ Tk_PostscriptFontName(Tk_Font tkfont, Tcl_DString * dsPtr)
 
     family = fontPtr->fa.family;
     if (strncasecmp(family, "itc ", 4) == 0) {
-	family = family + 4;
+        family = family + 4;
     }
-    if ((strcasecmp(family, "Arial") == 0)
-	    || (strcasecmp(family, "Geneva") == 0)) {
-	family = "Helvetica";
-    } else if ((strcasecmp(family, "Times New Roman") == 0)
-	    || (strcasecmp(family, "New York") == 0)) {
-	family = "Times";
-    } else if ((strcasecmp(family, "Courier New") == 0)
-	    || (strcasecmp(family, "Monaco") == 0)) {
-	family = "Courier";
+    if ((strcasecmp(family, "Arial") == 0) || (strcasecmp(family, "Geneva") == 0)) {
+        family = "Helvetica";
+    } else if ((strcasecmp(family, "Times New Roman") == 0) ||
+               (strcasecmp(family, "New York") == 0)) {
+        family = "Times";
+    } else if ((strcasecmp(family, "Courier New") == 0) || (strcasecmp(family, "Monaco") == 0)) {
+        family = "Courier";
     } else if (strcasecmp(family, "AvantGarde") == 0) {
-	family = "AvantGarde";
+        family = "AvantGarde";
     } else if (strcasecmp(family, "ZapfChancery") == 0) {
-	family = "ZapfChancery";
+        family = "ZapfChancery";
     } else if (strcasecmp(family, "ZapfDingbats") == 0) {
-	family = "ZapfDingbats";
+        family = "ZapfDingbats";
     } else {
-	Tcl_UniChar ch;
+        Tcl_UniChar ch;
 
-	/*
+        /*
 	 * Inline, capitalize the first letter of each word, lowercase the
 	 * rest of the letters in each word, and then take out the spaces
 	 * between the words.  This may make the DString shorter, which is
 	 * safe to do.
 	 */
 
-	Tcl_DStringAppend(dsPtr, family, -1);
+        Tcl_DStringAppend(dsPtr, family, -1);
 
-	src = dest = Tcl_DStringValue(dsPtr) + len;
-	upper = 1;
-	for (; *src != '\0'; ) {
-	    while (isspace(UCHAR(*src))) { /* INTL: ISO space */
-		src++;
-		upper = 1;
-	    }
-	    src += Tcl_UtfToUniChar(src, &ch);
-	    if (upper) {
-		ch = Tcl_UniCharToUpper(ch);
-		upper = 0;
-	    } else {
-	        ch = Tcl_UniCharToLower(ch);
-	    }
-	    dest += Tcl_UniCharToUtf(ch, dest);
-	}
-	*dest = '\0';
-	Tcl_DStringSetLength(dsPtr, dest - Tcl_DStringValue(dsPtr));
-	family = Tcl_DStringValue(dsPtr) + len;
+        src = dest = Tcl_DStringValue(dsPtr) + len;
+        upper = 1;
+        for (; *src != '\0';) {
+            while (isspace(UCHAR(*src))) { /* INTL: ISO space */
+                src++;
+                upper = 1;
+            }
+            src += Tcl_UtfToUniChar(src, &ch);
+            if (upper) {
+                ch = Tcl_UniCharToUpper(ch);
+                upper = 0;
+            } else {
+                ch = Tcl_UniCharToLower(ch);
+            }
+            dest += Tcl_UniCharToUtf(ch, dest);
+        }
+        *dest = '\0';
+        Tcl_DStringSetLength(dsPtr, dest - Tcl_DStringValue(dsPtr));
+        family = Tcl_DStringValue(dsPtr) + len;
     }
     if (family != Tcl_DStringValue(dsPtr) + len) {
-	Tcl_DStringAppend(dsPtr, family, -1);
-	family = Tcl_DStringValue(dsPtr) + len;
+        Tcl_DStringAppend(dsPtr, family, -1);
+        family = Tcl_DStringValue(dsPtr) + len;
     }
 
     if (strcasecmp(family, "NewCenturySchoolbook") == 0) {
-	Tcl_DStringSetLength(dsPtr, len);
-	Tcl_DStringAppend(dsPtr, "NewCenturySchlbk", -1);
-	family = Tcl_DStringValue(dsPtr) + len;
+        Tcl_DStringSetLength(dsPtr, len);
+        Tcl_DStringAppend(dsPtr, "NewCenturySchlbk", -1);
+        family = Tcl_DStringValue(dsPtr) + len;
     }
 
     /*
@@ -1639,20 +1547,19 @@ Tk_PostscriptFontName(Tk_Font tkfont, Tcl_DString * dsPtr)
 
     weightString = NULL;
     if (fontPtr->fa.weight == TK_FW_NORMAL) {
-	if (strcmp(family, "Bookman") == 0) {
-	    weightString = "Light";
-	} else if (strcmp(family, "AvantGarde") == 0) {
-	    weightString = "Book";
-	} else if (strcmp(family, "ZapfChancery") == 0) {
-	    weightString = "Medium";
-	}
+        if (strcmp(family, "Bookman") == 0) {
+            weightString = "Light";
+        } else if (strcmp(family, "AvantGarde") == 0) {
+            weightString = "Book";
+        } else if (strcmp(family, "ZapfChancery") == 0) {
+            weightString = "Medium";
+        }
     } else {
-	if ((strcmp(family, "Bookman") == 0)
-		|| (strcmp(family, "AvantGarde") == 0)) {
-	    weightString = "Demi";
-	} else {
-	    weightString = "Bold";
-	}
+        if ((strcmp(family, "Bookman") == 0) || (strcmp(family, "AvantGarde") == 0)) {
+            weightString = "Demi";
+        } else {
+            weightString = "Bold";
+        }
     }
 
     /*
@@ -1661,15 +1568,14 @@ Tk_PostscriptFontName(Tk_Font tkfont, Tcl_DString * dsPtr)
 
     slantString = NULL;
     if (fontPtr->fa.slant == TK_FS_ROMAN) {
-	;
+        ;
     } else {
-	if ((strcmp(family, "Helvetica") == 0)
-		|| (strcmp(family, "Courier") == 0)
-		|| (strcmp(family, "AvantGarde") == 0)) {
-	    slantString = "Oblique";
-	} else {
-	    slantString = "Italic";
-	}
+        if ((strcmp(family, "Helvetica") == 0) || (strcmp(family, "Courier") == 0) ||
+            (strcmp(family, "AvantGarde") == 0)) {
+            slantString = "Oblique";
+        } else {
+            slantString = "Italic";
+        }
     }
 
     /*
@@ -1678,19 +1584,18 @@ Tk_PostscriptFontName(Tk_Font tkfont, Tcl_DString * dsPtr)
      */
 
     if ((slantString == NULL) && (weightString == NULL)) {
-	if ((strcmp(family, "Times") == 0)
-		|| (strcmp(family, "NewCenturySchlbk") == 0)
-		|| (strcmp(family, "Palatino") == 0)) {
-	    Tcl_DStringAppend(dsPtr, "-Roman", -1);
-	}
+        if ((strcmp(family, "Times") == 0) || (strcmp(family, "NewCenturySchlbk") == 0) ||
+            (strcmp(family, "Palatino") == 0)) {
+            Tcl_DStringAppend(dsPtr, "-Roman", -1);
+        }
     } else {
-	Tcl_DStringAppend(dsPtr, "-", -1);
-	if (weightString != NULL) {
-	    Tcl_DStringAppend(dsPtr, weightString, -1);
-	}
-	if (slantString != NULL) {
-	    Tcl_DStringAppend(dsPtr, slantString, -1);
-	}
+        Tcl_DStringAppend(dsPtr, "-", -1);
+        if (weightString != NULL) {
+            Tcl_DStringAppend(dsPtr, weightString, -1);
+        }
+        if (slantString != NULL) {
+            Tcl_DStringAppend(dsPtr, slantString, -1);
+        }
     }
 
     return TkFontGetPoints(fontPtr->screen, fontPtr->fa.size);
@@ -1714,13 +1619,12 @@ Tk_PostscriptFontName(Tk_Font tkfont, Tcl_DString * dsPtr)
  *---------------------------------------------------------------------------
  */
 
-int
-Tk_TextWidth(Tk_Font tkfont, CONST char * string, int numBytes)
+int Tk_TextWidth(Tk_Font tkfont, CONST char *string, int numBytes)
 {
     int width;
 
     if (numBytes < 0) {
-	numBytes = strlen(string);
+        numBytes = strlen(string);
     }
     Tk_MeasureChars(tkfont, string, numBytes, -1, 0, &width);
     return width;
@@ -1748,35 +1652,32 @@ Tk_TextWidth(Tk_Font tkfont, CONST char * string, int numBytes)
  *----------------------------------------------------------------------
  */
 
-void
-Tk_UnderlineChars(display, drawable, gc, tkfont, string, x, y, firstByte,
-	lastByte)
-    Display *display;		/* Display on which to draw. */
-    Drawable drawable;		/* Window or pixmap in which to draw. */
-    GC gc;			/* Graphics context for actually drawing
+void Tk_UnderlineChars(display, drawable, gc, tkfont, string, x, y, firstByte,
+                       lastByte) Display *display; /* Display on which to draw. */
+Drawable drawable;                                 /* Window or pixmap in which to draw. */
+GC gc;                                             /* Graphics context for actually drawing
 				 * line. */
-    Tk_Font tkfont;		/* Font used in GC;  must have been allocated
+Tk_Font tkfont;                                    /* Font used in GC;  must have been allocated
 				 * by Tk_GetFont().  Used for character
 				 * dimensions, etc. */
-    CONST char *string;		/* String containing characters to be
+CONST char *string;                                /* String containing characters to be
 				 * underlined or overstruck. */
-    int x, y;			/* Coordinates at which first character of
+int x, y;                                          /* Coordinates at which first character of
 				 * string is drawn. */
-    int firstByte;		/* Index of first byte of first character. */
-    int lastByte;		/* Index of first byte after the last
+int firstByte;                                     /* Index of first byte of first character. */
+int lastByte;                                      /* Index of first byte after the last
 				 * character. */
 {
     TkFont *fontPtr;
     int startX, endX;
 
-    fontPtr = (TkFont *) tkfont;
+    fontPtr = (TkFont *)tkfont;
 
     Tk_MeasureChars(tkfont, string, firstByte, -1, 0, &startX);
     Tk_MeasureChars(tkfont, string, lastByte, -1, 0, &endX);
 
-    XFillRectangle(display, drawable, gc, x + startX,
-	    y + fontPtr->underlinePos, (unsigned int) (endX - startX),
-	    (unsigned int) fontPtr->underlineHeight);
+    XFillRectangle(display, drawable, gc, x + startX, y + fontPtr->underlinePos,
+                   (unsigned int)(endX - startX), (unsigned int)fontPtr->underlineHeight);
 }
 
 /*
@@ -1811,25 +1712,24 @@ Tk_UnderlineChars(display, drawable, gc, tkfont, string, x, y, firstByte,
  *---------------------------------------------------------------------------
  */
 
-Tk_TextLayout
-Tk_ComputeTextLayout(tkfont, string, numChars, wrapLength, justify, flags,
-	widthPtr, heightPtr)
-    Tk_Font tkfont;		/* Font that will be used to display text. */
-    CONST char *string;		/* String whose dimensions are to be
+Tk_TextLayout Tk_ComputeTextLayout(tkfont, string, numChars, wrapLength, justify, flags, widthPtr,
+                                   heightPtr)
+Tk_Font tkfont;     /* Font that will be used to display text. */
+CONST char *string; /* String whose dimensions are to be
 				 * computed. */
-    int numChars;		/* Number of characters to consider from
+int numChars;       /* Number of characters to consider from
 				 * string, or < 0 for strlen(). */
-    int wrapLength;		/* Longest permissible line length, in
+int wrapLength;     /* Longest permissible line length, in
 				 * pixels.  <= 0 means no automatic wrapping:
 				 * just let lines get as long as needed. */
-    Tk_Justify justify;		/* How to justify lines. */
-    int flags;			/* Flag bits OR-ed together.
+Tk_Justify justify; /* How to justify lines. */
+int flags;          /* Flag bits OR-ed together.
 				 * TK_IGNORE_TABS means that tab characters
 				 * should not be expanded.  TK_IGNORE_NEWLINES
 				 * means that newline characters should not
 				 * cause a line break. */
-    int *widthPtr;		/* Filled with width of string. */
-    int *heightPtr;		/* Filled with height of string. */
+int *widthPtr;      /* Filled with width of string. */
+int *heightPtr;     /* Filled with height of string. */
 {
     TkFont *fontPtr;
     CONST char *start, *end, *special;
@@ -1844,15 +1744,15 @@ Tk_ComputeTextLayout(tkfont, string, numChars, wrapLength, justify, flags,
 
     Tcl_DStringInit(&lineBuffer);
 
-    fontPtr = (TkFont *) tkfont;
+    fontPtr = (TkFont *)tkfont;
     if ((fontPtr == NULL) || (string == NULL)) {
-	if (widthPtr != NULL) {
-	    *widthPtr = 0;
-	}
-	if (heightPtr != NULL) {
-	    *heightPtr = 0;
-	}
-	return NULL;
+        if (widthPtr != NULL) {
+            *widthPtr = 0;
+        }
+        if (heightPtr != NULL) {
+            *heightPtr = 0;
+        }
+        return NULL;
     }
 
     fmPtr = &fontPtr->fm;
@@ -1860,19 +1760,18 @@ Tk_ComputeTextLayout(tkfont, string, numChars, wrapLength, justify, flags,
     height = fmPtr->ascent + fmPtr->descent;
 
     if (numChars < 0) {
-	numChars = Tcl_NumUtfChars(string, -1);
+        numChars = Tcl_NumUtfChars(string, -1);
     }
     if (wrapLength == 0) {
-	wrapLength = -1;
+        wrapLength = -1;
     }
 
     maxChunks = 1;
 
-    layoutPtr = (TextLayout *) ckalloc(sizeof(TextLayout)
-	    + (maxChunks - 1) * sizeof(LayoutChunk));
-    layoutPtr->tkfont	    = tkfont;
-    layoutPtr->string	    = string;
-    layoutPtr->numChunks    = 0;
+    layoutPtr = (TextLayout *)ckalloc(sizeof(TextLayout) + (maxChunks - 1) * sizeof(LayoutChunk));
+    layoutPtr->tkfont = tkfont;
+    layoutPtr->string = string;
+    layoutPtr->numChunks = 0;
 
     baseline = fmPtr->ascent;
     maxWidth = 0;
@@ -1888,9 +1787,9 @@ Tk_ComputeTextLayout(tkfont, string, numChars, wrapLength, justify, flags,
 
     flags &= TK_IGNORE_TABS | TK_IGNORE_NEWLINES;
     flags |= TK_WHOLE_WORDS | TK_AT_LEAST_ONE;
-    for (start = string; start < end; ) {
-	if (start >= special) {
-	    /*
+    for (start = string; start < end;) {
+        if (start >= special) {
+            /*
 	     * Find the next special character in the string.
 	     *
 	     * INTL: Note that it is safe to increment by byte, because we are
@@ -1899,133 +1798,132 @@ Tk_ComputeTextLayout(tkfont, string, numChars, wrapLength, justify, flags,
 	     * whitespace set.
 	     */
 
-	    for (special = start; special < end; special++) {
-		if (!(flags & TK_IGNORE_NEWLINES)) {
-		    if ((*special == '\n') || (*special == '\r')) {
-			break;
-		    }
-		}
-		if (!(flags & TK_IGNORE_TABS)) {
-		    if (*special == '\t') {
-			break;
-		    }
-		}
-	    }
-	}
+            for (special = start; special < end; special++) {
+                if (!(flags & TK_IGNORE_NEWLINES)) {
+                    if ((*special == '\n') || (*special == '\r')) {
+                        break;
+                    }
+                }
+                if (!(flags & TK_IGNORE_TABS)) {
+                    if (*special == '\t') {
+                        break;
+                    }
+                }
+            }
+        }
 
-	/*
+        /*
 	 * Special points at the next special character (or the end of the
 	 * string).  Process characters between start and special.
 	 */
 
-	chunkPtr = NULL;
-	if (start < special) {
-	    bytesThisChunk = Tk_MeasureChars(tkfont, start, special - start,
-		    wrapLength - curX, flags, &newX);
-	    newX += curX;
-	    flags &= ~TK_AT_LEAST_ONE;
-	    if (bytesThisChunk > 0) {
-		chunkPtr = NewChunk(&layoutPtr, &maxChunks, start,
-			bytesThisChunk, curX, newX, baseline);
+        chunkPtr = NULL;
+        if (start < special) {
+            bytesThisChunk =
+                Tk_MeasureChars(tkfont, start, special - start, wrapLength - curX, flags, &newX);
+            newX += curX;
+            flags &= ~TK_AT_LEAST_ONE;
+            if (bytesThisChunk > 0) {
+                chunkPtr =
+                    NewChunk(&layoutPtr, &maxChunks, start, bytesThisChunk, curX, newX, baseline);
 
-		start += bytesThisChunk;
-		curX = newX;
-	    }
-	}
+                start += bytesThisChunk;
+                curX = newX;
+            }
+        }
 
-	if ((start == special) && (special < end)) {
-	    /*
+        if ((start == special) && (special < end)) {
+            /*
 	     * Handle the special character.
 	     *
 	     * INTL: Special will be pointing at a 7-bit character so we
 	     * can safely treat it as a single byte.
 	     */
 
-	    chunkPtr = NULL;
-	    if (*special == '\t') {
-		newX = curX + fontPtr->tabWidth;
-		newX -= newX % fontPtr->tabWidth;
-		NewChunk(&layoutPtr, &maxChunks, start, 1, curX, newX,
-			baseline)->numDisplayChars = -1;
-		start++;
-		if ((start < end) &&
-			((wrapLength <= 0) || (newX <= wrapLength))) {
-		    /*
+            chunkPtr = NULL;
+            if (*special == '\t') {
+                newX = curX + fontPtr->tabWidth;
+                newX -= newX % fontPtr->tabWidth;
+                NewChunk(&layoutPtr, &maxChunks, start, 1, curX, newX, baseline)->numDisplayChars =
+                    -1;
+                start++;
+                if ((start < end) && ((wrapLength <= 0) || (newX <= wrapLength))) {
+                    /*
 		     * More chars can still fit on this line.
 		     */
 
-		    curX = newX;
-		    flags &= ~TK_AT_LEAST_ONE;
-		    continue;
-		}
-	    } else {
-		NewChunk(&layoutPtr, &maxChunks, start, 1, curX, curX,
-			baseline)->numDisplayChars = -1;
-		start++;
-		goto wrapLine;
-	    }
-	}
+                    curX = newX;
+                    flags &= ~TK_AT_LEAST_ONE;
+                    continue;
+                }
+            } else {
+                NewChunk(&layoutPtr, &maxChunks, start, 1, curX, curX, baseline)->numDisplayChars =
+                    -1;
+                start++;
+                goto wrapLine;
+            }
+        }
 
-	/*
+        /*
 	 * No more characters are going to go on this line, either because
 	 * no more characters can fit or there are no more characters left.
 	 * Consume all extra spaces at end of line.
 	 */
 
-	while ((start < end) && isspace(UCHAR(*start))) { /* INTL: ISO space */
-	    if (!(flags & TK_IGNORE_NEWLINES)) {
-		if ((*start == '\n') || (*start == '\r')) {
-		    break;
-		}
-	    }
-	    if (!(flags & TK_IGNORE_TABS)) {
-		if (*start == '\t') {
-		    break;
-		}
-	    }
-	    start++;
-	}
-	if (chunkPtr != NULL) {
-	    CONST char *end;
+        while ((start < end) && isspace(UCHAR(*start))) { /* INTL: ISO space */
+            if (!(flags & TK_IGNORE_NEWLINES)) {
+                if ((*start == '\n') || (*start == '\r')) {
+                    break;
+                }
+            }
+            if (!(flags & TK_IGNORE_TABS)) {
+                if (*start == '\t') {
+                    break;
+                }
+            }
+            start++;
+        }
+        if (chunkPtr != NULL) {
+            CONST char *end;
 
-	    /*
+            /*
 	     * Append all the extra spaces on this line to the end of the
 	     * last text chunk.  This is a little tricky because we are
 	     * switching back and forth between characters and bytes.
 	     */
 
-	    end = chunkPtr->start + chunkPtr->numBytes;
-	    bytesThisChunk = start - end;
-	    if (bytesThisChunk > 0) {
-		bytesThisChunk = Tk_MeasureChars(tkfont, end, bytesThisChunk,
-			-1, 0, &chunkPtr->totalWidth);
-		chunkPtr->numBytes += bytesThisChunk;
-		chunkPtr->numChars += Tcl_NumUtfChars(end, bytesThisChunk);
-		chunkPtr->totalWidth += curX;
-	    }
-	}
+            end = chunkPtr->start + chunkPtr->numBytes;
+            bytesThisChunk = start - end;
+            if (bytesThisChunk > 0) {
+                bytesThisChunk =
+                    Tk_MeasureChars(tkfont, end, bytesThisChunk, -1, 0, &chunkPtr->totalWidth);
+                chunkPtr->numBytes += bytesThisChunk;
+                chunkPtr->numChars += Tcl_NumUtfChars(end, bytesThisChunk);
+                chunkPtr->totalWidth += curX;
+            }
+        }
 
-        wrapLine:
-	flags |= TK_AT_LEAST_ONE;
+    wrapLine:
+        flags |= TK_AT_LEAST_ONE;
 
-	/*
+        /*
 	 * Save current line length, then move current position to start of
 	 * next line.
 	 */
 
-	if (curX > maxWidth) {
-	    maxWidth = curX;
-	}
+        if (curX > maxWidth) {
+            maxWidth = curX;
+        }
 
-	/*
+        /*
 	 * Remember width of this line, so that all chunks on this line
 	 * can be centered or right justified, if necessary.
 	 */
 
-	Tcl_DStringAppend(&lineBuffer, (char *) &curX, sizeof(curX));
+        Tcl_DStringAppend(&lineBuffer, (char *)&curX, sizeof(curX));
 
-	curX = 0;
-	baseline += height;
+        curX = 0;
+        baseline += height;
     }
 
     /*
@@ -2035,71 +1933,70 @@ Tk_ComputeTextLayout(tkfont, string, numChars, wrapLength, justify, flags,
      */
 
     if ((layoutPtr->numChunks > 0) && ((flags & TK_IGNORE_NEWLINES) == 0)) {
-	if (layoutPtr->chunks[layoutPtr->numChunks - 1].start[0] == '\n') {
-	    chunkPtr = NewChunk(&layoutPtr, &maxChunks, start, 0, curX,
-		    curX, baseline);
-	    chunkPtr->numDisplayChars = -1;
-	    Tcl_DStringAppend(&lineBuffer, (char *) &curX, sizeof(curX));
-	    baseline += height;
-	}
+        if (layoutPtr->chunks[layoutPtr->numChunks - 1].start[0] == '\n') {
+            chunkPtr = NewChunk(&layoutPtr, &maxChunks, start, 0, curX, curX, baseline);
+            chunkPtr->numDisplayChars = -1;
+            Tcl_DStringAppend(&lineBuffer, (char *)&curX, sizeof(curX));
+            baseline += height;
+        }
     }
 
     layoutPtr->width = maxWidth;
     layoutHeight = baseline - fmPtr->ascent;
     if (layoutPtr->numChunks == 0) {
-	layoutHeight = height;
+        layoutHeight = height;
 
-	/*
+        /*
 	 * This fake chunk is used by the other procedures so that they can
 	 * pretend that there is a chunk with no chars in it, which makes
 	 * the coding simpler.
 	 */
 
-	layoutPtr->numChunks = 1;
-	layoutPtr->chunks[0].start		= string;
-	layoutPtr->chunks[0].numBytes		= 0;
-	layoutPtr->chunks[0].numChars		= 0;
-	layoutPtr->chunks[0].numDisplayChars	= -1;
-	layoutPtr->chunks[0].x			= 0;
-	layoutPtr->chunks[0].y			= fmPtr->ascent;
-	layoutPtr->chunks[0].totalWidth		= 0;
-	layoutPtr->chunks[0].displayWidth	= 0;
+        layoutPtr->numChunks = 1;
+        layoutPtr->chunks[0].start = string;
+        layoutPtr->chunks[0].numBytes = 0;
+        layoutPtr->chunks[0].numChars = 0;
+        layoutPtr->chunks[0].numDisplayChars = -1;
+        layoutPtr->chunks[0].x = 0;
+        layoutPtr->chunks[0].y = fmPtr->ascent;
+        layoutPtr->chunks[0].totalWidth = 0;
+        layoutPtr->chunks[0].displayWidth = 0;
     } else {
-	/*
+        /*
 	 * Using maximum line length, shift all the chunks so that the lines
 	 * are all justified correctly.
 	 */
 
-	curLine = 0;
-	chunkPtr = layoutPtr->chunks;
-	y = chunkPtr->y;
-	lineLengths = (int *) Tcl_DStringValue(&lineBuffer);
-	for (n = 0; n < layoutPtr->numChunks; n++) {
-	    int extra;
+        curLine = 0;
+        chunkPtr = layoutPtr->chunks;
+        y = chunkPtr->y;
+        lineLengths = (int *)Tcl_DStringValue(&lineBuffer);
+        for (n = 0; n < layoutPtr->numChunks; n++) {
+            int extra;
 
-	    if (chunkPtr->y != y) {
-		curLine++;
-		y = chunkPtr->y;
-	    }
-	    extra = maxWidth - lineLengths[curLine];
-	    if (justify == TK_JUSTIFY_CENTER) {
-		chunkPtr->x += extra / 2;
-	    } else if (justify == TK_JUSTIFY_RIGHT) {
-		chunkPtr->x += extra;
-	    }
-	    chunkPtr++;
-	}
+            if (chunkPtr->y != y) {
+                curLine++;
+                y = chunkPtr->y;
+            }
+            extra = maxWidth - lineLengths[curLine];
+            if (justify == TK_JUSTIFY_CENTER) {
+                chunkPtr->x += extra / 2;
+            } else if (justify == TK_JUSTIFY_RIGHT) {
+                chunkPtr->x += extra;
+            }
+            chunkPtr++;
+        }
     }
 
     if (widthPtr != NULL) {
-	*widthPtr = layoutPtr->width;
+        *widthPtr = layoutPtr->width;
     }
     if (heightPtr != NULL) {
-	*heightPtr = layoutHeight;
+        *heightPtr = layoutHeight;
     }
     Tcl_DStringFree(&lineBuffer);
 
-    return (Tk_TextLayout) layoutPtr;
+    return (Tk_TextLayout)layoutPtr;
 }
 
 /*
@@ -2119,14 +2016,13 @@ Tk_ComputeTextLayout(tkfont, string, numChars, wrapLength, justify, flags,
  *---------------------------------------------------------------------------
  */
 
-void
-Tk_FreeTextLayout(Tk_TextLayout textLayout)
+void Tk_FreeTextLayout(Tk_TextLayout textLayout)
 {
     TextLayout *layoutPtr;
 
-    layoutPtr = (TextLayout *) textLayout;
+    layoutPtr = (TextLayout *)textLayout;
     if (layoutPtr != NULL) {
-	ckfree((char *) layoutPtr);
+        ckfree((char *)layoutPtr);
     }
 }
 
@@ -2151,8 +2047,8 @@ Tk_FreeTextLayout(Tk_TextLayout textLayout)
  *---------------------------------------------------------------------------
  */
 
-void
-Tk_DrawTextLayout(Display * display, Drawable drawable, GC gc, Tk_TextLayout layout, int x, int y, int firstChar, int lastChar)
+void Tk_DrawTextLayout(Display *display, Drawable drawable, GC gc, Tk_TextLayout layout, int x,
+                       int y, int firstChar, int lastChar)
 {
     TextLayout *layoutPtr;
     int i, numDisplayChars, drawX;
@@ -2160,41 +2056,40 @@ Tk_DrawTextLayout(Display * display, Drawable drawable, GC gc, Tk_TextLayout lay
     CONST char *lastByte;
     LayoutChunk *chunkPtr;
 
-    layoutPtr = (TextLayout *) layout;
+    layoutPtr = (TextLayout *)layout;
     if (layoutPtr == NULL) {
-	return;
+        return;
     }
 
     if (lastChar < 0) {
-	lastChar = 100000000;
+        lastChar = 100000000;
     }
     chunkPtr = layoutPtr->chunks;
     for (i = 0; i < layoutPtr->numChunks; i++) {
-	numDisplayChars = chunkPtr->numDisplayChars;
-	if ((numDisplayChars > 0) && (firstChar < numDisplayChars)) {
-	    if (firstChar <= 0) {
-		drawX = 0;
-		firstChar = 0;
-		firstByte = chunkPtr->start;
-	    } else {
-		firstByte = Tcl_UtfAtIndex(chunkPtr->start, firstChar);
-		Tk_MeasureChars(layoutPtr->tkfont, chunkPtr->start,
-			firstByte - chunkPtr->start, -1, 0, &drawX);
-	    }
-	    if (lastChar < numDisplayChars) {
-		numDisplayChars = lastChar;
-	    }
-	    lastByte = Tcl_UtfAtIndex(chunkPtr->start, numDisplayChars);
-	    Tk_DrawChars(display, drawable, gc, layoutPtr->tkfont,
-		    firstByte, lastByte - firstByte,
-		    x + chunkPtr->x + drawX, y + chunkPtr->y);
-	}
-	firstChar -= chunkPtr->numChars;
-	lastChar -= chunkPtr->numChars;
-	if (lastChar <= 0) {
-	    break;
-	}
-	chunkPtr++;
+        numDisplayChars = chunkPtr->numDisplayChars;
+        if ((numDisplayChars > 0) && (firstChar < numDisplayChars)) {
+            if (firstChar <= 0) {
+                drawX = 0;
+                firstChar = 0;
+                firstByte = chunkPtr->start;
+            } else {
+                firstByte = Tcl_UtfAtIndex(chunkPtr->start, firstChar);
+                Tk_MeasureChars(layoutPtr->tkfont, chunkPtr->start, firstByte - chunkPtr->start, -1,
+                                0, &drawX);
+            }
+            if (lastChar < numDisplayChars) {
+                numDisplayChars = lastChar;
+            }
+            lastByte = Tcl_UtfAtIndex(chunkPtr->start, numDisplayChars);
+            Tk_DrawChars(display, drawable, gc, layoutPtr->tkfont, firstByte, lastByte - firstByte,
+                         x + chunkPtr->x + drawX, y + chunkPtr->y);
+        }
+        firstChar -= chunkPtr->numChars;
+        lastChar -= chunkPtr->numChars;
+        if (lastChar <= 0) {
+            break;
+        }
+        chunkPtr++;
     }
 }
 
@@ -2222,21 +2117,20 @@ Tk_DrawTextLayout(Display * display, Drawable drawable, GC gc, Tk_TextLayout lay
  *---------------------------------------------------------------------------
  */
 
-void
-Tk_UnderlineTextLayout(Display * display, Drawable drawable, GC gc, Tk_TextLayout layout, int x, int y, int underline)
+void Tk_UnderlineTextLayout(Display *display, Drawable drawable, GC gc, Tk_TextLayout layout, int x,
+                            int y, int underline)
 {
     TextLayout *layoutPtr;
     TkFont *fontPtr;
     int xx, yy, width, height;
 
-    if ((Tk_CharBbox(layout, underline, &xx, &yy, &width, &height) != 0)
-	    && (width != 0)) {
-	layoutPtr = (TextLayout *) layout;
-	fontPtr = (TkFont *) layoutPtr->tkfont;
+    if ((Tk_CharBbox(layout, underline, &xx, &yy, &width, &height) != 0) && (width != 0)) {
+        layoutPtr = (TextLayout *)layout;
+        fontPtr = (TkFont *)layoutPtr->tkfont;
 
-	XFillRectangle(display, drawable, gc, x + xx,
-		y + yy + fontPtr->fm.ascent + fontPtr->underlinePos,
-		(unsigned int) width, (unsigned int) fontPtr->underlineHeight);
+        XFillRectangle(display, drawable, gc, x + xx,
+                       y + yy + fontPtr->fm.ascent + fontPtr->underlinePos, (unsigned int)width,
+                       (unsigned int)fontPtr->underlineHeight);
     }
 }
 
@@ -2272,8 +2166,7 @@ Tk_UnderlineTextLayout(Display * display, Drawable drawable, GC gc, Tk_TextLayou
  *---------------------------------------------------------------------------
  */
 
-int
-Tk_PointToChar(Tk_TextLayout layout, int x, int y)
+int Tk_PointToChar(Tk_TextLayout layout, int x, int y)
 {
     TextLayout *layoutPtr;
     LayoutChunk *chunkPtr, *lastPtr;
@@ -2281,90 +2174,89 @@ Tk_PointToChar(Tk_TextLayout layout, int x, int y)
     int i, n, dummy, baseline, pos, numChars;
 
     if (y < 0) {
-	/*
+        /*
 	 * Point lies above any line in this layout.  Return the index of
 	 * the first char.
 	 */
 
-	return 0;
+        return 0;
     }
 
     /*
      * Find which line contains the point.
      */
 
-    layoutPtr = (TextLayout *) layout;
-    fontPtr = (TkFont *) layoutPtr->tkfont;
+    layoutPtr = (TextLayout *)layout;
+    fontPtr = (TkFont *)layoutPtr->tkfont;
     lastPtr = chunkPtr = layoutPtr->chunks;
     numChars = 0;
     for (i = 0; i < layoutPtr->numChunks; i++) {
-	baseline = chunkPtr->y;
-	if (y < baseline + fontPtr->fm.descent) {
-	    if (x < chunkPtr->x) {
-		/*
+        baseline = chunkPtr->y;
+        if (y < baseline + fontPtr->fm.descent) {
+            if (x < chunkPtr->x) {
+                /*
 		 * Point is to the left of all chunks on this line.  Return
 		 * the index of the first character on this line.
 		 */
 
-		return numChars;
-	    }
-	    if (x >= layoutPtr->width) {
-		/*
+                return numChars;
+            }
+            if (x >= layoutPtr->width) {
+                /*
 		 * If point lies off right side of the text layout, return
 		 * the last char in the last chunk on this line.  Without
 		 * this, it might return the index of the first char that
 		 * was located outside of the text layout.
 		 */
 
-		x = INT_MAX;
-	    }
+                x = INT_MAX;
+            }
 
-	    /*
+            /*
 	     * Examine all chunks on this line to see which one contains
 	     * the specified point.
 	     */
 
-	    lastPtr = chunkPtr;
-	    while ((i < layoutPtr->numChunks) && (chunkPtr->y == baseline))  {
-		if (x < chunkPtr->x + chunkPtr->totalWidth) {
-		    /*
+            lastPtr = chunkPtr;
+            while ((i < layoutPtr->numChunks) && (chunkPtr->y == baseline)) {
+                if (x < chunkPtr->x + chunkPtr->totalWidth) {
+                    /*
 		     * Point falls on one of the characters in this chunk.
 		     */
 
-		    if (chunkPtr->numDisplayChars < 0) {
-			/*
+                    if (chunkPtr->numDisplayChars < 0) {
+                        /*
 			 * This is a special chunk that encapsulates a single
 			 * tab or newline char.
 			 */
 
-			return numChars;
-		    }
-		    n = Tk_MeasureChars((Tk_Font) fontPtr, chunkPtr->start,
-			    chunkPtr->numBytes, x - chunkPtr->x,
-			    0, &dummy);
-		    return numChars + Tcl_NumUtfChars(chunkPtr->start, n);
-		}
-		numChars += chunkPtr->numChars;
-		lastPtr = chunkPtr;
-		chunkPtr++;
-		i++;
-	    }
+                        return numChars;
+                    }
+                    n = Tk_MeasureChars((Tk_Font)fontPtr, chunkPtr->start, chunkPtr->numBytes,
+                                        x - chunkPtr->x, 0, &dummy);
+                    return numChars + Tcl_NumUtfChars(chunkPtr->start, n);
+                }
+                numChars += chunkPtr->numChars;
+                lastPtr = chunkPtr;
+                chunkPtr++;
+                i++;
+            }
 
-	    /*
+            /*
 	     * Point is to the right of all chars in all the chunks on this
 	     * line.  Return the index just past the last char in the last
 	     * chunk on this line.
 	     */
 
-	    pos = numChars;
-	    if (i < layoutPtr->numChunks) {
-		pos--;
-	    }
-	    return pos;
-	}
-	numChars += chunkPtr->numChars;
-	lastPtr = chunkPtr;
-	chunkPtr++;
+            pos = numChars;
+            if (i < layoutPtr->numChunks) {
+                pos--;
+            }
+            return pos;
+        }
+        numChars += chunkPtr->numChars;
+        lastPtr = chunkPtr;
+        chunkPtr++;
     }
 
     /*
@@ -2410,8 +2302,8 @@ Tk_PointToChar(Tk_TextLayout layout, int x, int y)
  *---------------------------------------------------------------------------
  */
 
-int
-Tk_CharBbox(Tk_TextLayout layout, int index, int * xPtr, int * yPtr, int * widthPtr, int * heightPtr)
+int Tk_CharBbox(Tk_TextLayout layout, int index, int *xPtr, int *yPtr, int *widthPtr,
+                int *heightPtr)
 {
     TextLayout *layoutPtr;
     LayoutChunk *chunkPtr;
@@ -2421,74 +2313,72 @@ Tk_CharBbox(Tk_TextLayout layout, int index, int * xPtr, int * yPtr, int * width
     CONST char *end;
 
     if (index < 0) {
-	return 0;
+        return 0;
     }
 
-    layoutPtr = (TextLayout *) layout;
+    layoutPtr = (TextLayout *)layout;
     chunkPtr = layoutPtr->chunks;
     tkfont = layoutPtr->tkfont;
-    fontPtr = (TkFont *) tkfont;
+    fontPtr = (TkFont *)tkfont;
 
     for (i = 0; i < layoutPtr->numChunks; i++) {
-	if (chunkPtr->numDisplayChars < 0) {
-	    if (index == 0) {
-		x = chunkPtr->x;
-		w = chunkPtr->totalWidth;
-		goto check;
-	    }
-	} else if (index < chunkPtr->numChars) {
-	    end = Tcl_UtfAtIndex(chunkPtr->start, index);
-	    if (xPtr != NULL) {
-		Tk_MeasureChars(tkfont, chunkPtr->start,
-			end -  chunkPtr->start, -1, 0, &x);
-		x += chunkPtr->x;
-	    }
-	    if (widthPtr != NULL) {
-		Tk_MeasureChars(tkfont, end, Tcl_UtfNext(end) - end,
-			-1, 0, &w);
-	    }
-	    goto check;
-	}
-	index -= chunkPtr->numChars;
-	chunkPtr++;
+        if (chunkPtr->numDisplayChars < 0) {
+            if (index == 0) {
+                x = chunkPtr->x;
+                w = chunkPtr->totalWidth;
+                goto check;
+            }
+        } else if (index < chunkPtr->numChars) {
+            end = Tcl_UtfAtIndex(chunkPtr->start, index);
+            if (xPtr != NULL) {
+                Tk_MeasureChars(tkfont, chunkPtr->start, end - chunkPtr->start, -1, 0, &x);
+                x += chunkPtr->x;
+            }
+            if (widthPtr != NULL) {
+                Tk_MeasureChars(tkfont, end, Tcl_UtfNext(end) - end, -1, 0, &w);
+            }
+            goto check;
+        }
+        index -= chunkPtr->numChars;
+        chunkPtr++;
     }
     if (index == 0) {
-	/*
+        /*
 	 * Special case to get location just past last char in layout.
 	 */
 
-	chunkPtr--;
-	x = chunkPtr->x + chunkPtr->totalWidth;
-	w = 0;
+        chunkPtr--;
+        x = chunkPtr->x + chunkPtr->totalWidth;
+        w = 0;
     } else {
-	return 0;
+        return 0;
     }
 
-    /*
+/*
      * Ensure that the bbox lies within the text layout.  This forces all
      * chars that extend off the right edge of the text layout to have
      * truncated widths, and all chars that are completely off the right
      * edge of the text layout to peg to the edge and have 0 width.
      */
-    check:
+check:
     if (yPtr != NULL) {
-	*yPtr = chunkPtr->y - fontPtr->fm.ascent;
+        *yPtr = chunkPtr->y - fontPtr->fm.ascent;
     }
     if (heightPtr != NULL) {
-	*heightPtr = fontPtr->fm.ascent + fontPtr->fm.descent;
+        *heightPtr = fontPtr->fm.ascent + fontPtr->fm.descent;
     }
 
     if (x > layoutPtr->width) {
-	x = layoutPtr->width;
+        x = layoutPtr->width;
     }
     if (xPtr != NULL) {
-	*xPtr = x;
+        *xPtr = x;
     }
     if (widthPtr != NULL) {
-	if (x + w > layoutPtr->width) {
-	    w = layoutPtr->width - x;
-	}
-	*widthPtr = w;
+        if (x + w > layoutPtr->width) {
+            w = layoutPtr->width - x;
+        }
+        *widthPtr = w;
     }
 
     return 1;
@@ -2516,60 +2406,59 @@ Tk_CharBbox(Tk_TextLayout layout, int index, int * xPtr, int * yPtr, int * width
  *---------------------------------------------------------------------------
  */
 
-int
-Tk_DistanceToTextLayout(Tk_TextLayout layout, int x, int y)
+int Tk_DistanceToTextLayout(Tk_TextLayout layout, int x, int y)
 {
     int i, x1, x2, y1, y2, xDiff, yDiff, dist, minDist, ascent, descent;
     LayoutChunk *chunkPtr;
     TextLayout *layoutPtr;
     TkFont *fontPtr;
 
-    layoutPtr = (TextLayout *) layout;
-    fontPtr = (TkFont *) layoutPtr->tkfont;
+    layoutPtr = (TextLayout *)layout;
+    fontPtr = (TkFont *)layoutPtr->tkfont;
     ascent = fontPtr->fm.ascent;
     descent = fontPtr->fm.descent;
 
     minDist = 0;
     chunkPtr = layoutPtr->chunks;
     for (i = 0; i < layoutPtr->numChunks; i++) {
-	if (chunkPtr->start[0] == '\n') {
-	    /*
+        if (chunkPtr->start[0] == '\n') {
+            /*
 	     * Newline characters are not counted when computing distance
 	     * (but tab characters would still be considered).
 	     */
 
-	    chunkPtr++;
-	    continue;
-	}
+            chunkPtr++;
+            continue;
+        }
 
-	x1 = chunkPtr->x;
-	y1 = chunkPtr->y - ascent;
-	x2 = chunkPtr->x + chunkPtr->displayWidth;
-	y2 = chunkPtr->y + descent;
+        x1 = chunkPtr->x;
+        y1 = chunkPtr->y - ascent;
+        x2 = chunkPtr->x + chunkPtr->displayWidth;
+        y2 = chunkPtr->y + descent;
 
-	if (x < x1) {
-	    xDiff = x1 - x;
-	} else if (x >= x2) {
-	    xDiff = x - x2 + 1;
-	} else {
-	    xDiff = 0;
-	}
+        if (x < x1) {
+            xDiff = x1 - x;
+        } else if (x >= x2) {
+            xDiff = x - x2 + 1;
+        } else {
+            xDiff = 0;
+        }
 
-	if (y < y1) {
-	    yDiff = y1 - y;
-	} else if (y >= y2) {
-	    yDiff = y - y2 + 1;
-	} else {
-	    yDiff = 0;
-	}
-	if ((xDiff == 0) && (yDiff == 0)) {
-	    return 0;
-	}
-	dist = (int) hypot((double) xDiff, (double) yDiff);
-	if ((dist < minDist) || (minDist == 0)) {
-	    minDist = dist;
-	}
-	chunkPtr++;
+        if (y < y1) {
+            yDiff = y1 - y;
+        } else if (y >= y2) {
+            yDiff = y - y2 + 1;
+        } else {
+            yDiff = 0;
+        }
+        if ((xDiff == 0) && (yDiff == 0)) {
+            return 0;
+        }
+        dist = (int)hypot((double)xDiff, (double)yDiff);
+        if ((dist < minDist) || (minDist == 0)) {
+            minDist = dist;
+        }
+        chunkPtr++;
     }
     return minDist;
 }
@@ -2595,8 +2484,7 @@ Tk_DistanceToTextLayout(Tk_TextLayout layout, int x, int y)
  *---------------------------------------------------------------------------
  */
 
-int
-Tk_IntersectTextLayout(Tk_TextLayout layout, int x, int y, int width, int height)
+int Tk_IntersectTextLayout(Tk_TextLayout layout, int x, int y, int width, int height)
 {
     int result, i, x1, y1, x2, y2;
     TextLayout *layoutPtr;
@@ -2611,47 +2499,45 @@ Tk_IntersectTextLayout(Tk_TextLayout layout, int x, int y, int width, int height
      * been processed and see if they were all inside or all outside.
      */
 
-    layoutPtr = (TextLayout *) layout;
+    layoutPtr = (TextLayout *)layout;
     chunkPtr = layoutPtr->chunks;
-    fontPtr = (TkFont *) layoutPtr->tkfont;
+    fontPtr = (TkFont *)layoutPtr->tkfont;
 
-    left    = x;
-    top	    = y;
-    right   = x + width;
-    bottom  = y + height;
+    left = x;
+    top = y;
+    right = x + width;
+    bottom = y + height;
 
     result = 0;
     for (i = 0; i < layoutPtr->numChunks; i++) {
-	if (chunkPtr->start[0] == '\n') {
-	    /*
+        if (chunkPtr->start[0] == '\n') {
+            /*
 	     * Newline characters are not counted when computing area
 	     * intersection (but tab characters would still be considered).
 	     */
 
-	    chunkPtr++;
-	    continue;
-	}
+            chunkPtr++;
+            continue;
+        }
 
-	x1 = chunkPtr->x;
-	y1 = chunkPtr->y - fontPtr->fm.ascent;
-	x2 = chunkPtr->x + chunkPtr->displayWidth;
-	y2 = chunkPtr->y + fontPtr->fm.descent;
+        x1 = chunkPtr->x;
+        y1 = chunkPtr->y - fontPtr->fm.ascent;
+        x2 = chunkPtr->x + chunkPtr->displayWidth;
+        y2 = chunkPtr->y + fontPtr->fm.descent;
 
-	if ((right < x1) || (left >= x2)
-		|| (bottom < y1) || (top >= y2)) {
-	    if (result == 1) {
-		return 0;
-	    }
-	    result = -1;
-	} else if ((x1 < left) || (x2 >= right)
-		|| (y1 < top) || (y2 >= bottom)) {
-	    return 0;
-	} else if (result == -1) {
-	    return 0;
-	} else {
-	    result = 1;
-	}
-	chunkPtr++;
+        if ((right < x1) || (left >= x2) || (bottom < y1) || (top >= y2)) {
+            if (result == 1) {
+                return 0;
+            }
+            result = -1;
+        } else if ((x1 < left) || (x2 >= right) || (y1 < top) || (y2 >= bottom)) {
+            return 0;
+        } else if (result == -1) {
+            return 0;
+        } else {
+            result = 1;
+        }
+        chunkPtr++;
     }
     return result;
 }
@@ -2696,59 +2582,58 @@ Tk_IntersectTextLayout(Tk_TextLayout layout, int x, int y, int width, int height
  *---------------------------------------------------------------------------
  */
 
-void
-Tk_TextLayoutToPostscript(Tcl_Interp * interp, Tk_TextLayout layout)
+void Tk_TextLayoutToPostscript(Tcl_Interp *interp, Tk_TextLayout layout)
 {
 #define MAXUSE 128
-    char buf[MAXUSE+30];
+    char buf[MAXUSE + 30];
     LayoutChunk *chunkPtr;
     int i, j, used, c, baseline;
     Tcl_UniChar ch;
-    CONST char *p, *last_p,*glyphname;
+    CONST char *p, *last_p, *glyphname;
     TextLayout *layoutPtr;
-    char uindex[5]="\0\0\0\0";
+    char uindex[5] = "\0\0\0\0";
     char one_char[5];
     int charsize;
-    int bytecount=0;
+    int bytecount = 0;
 
-    layoutPtr = (TextLayout *) layout;
+    layoutPtr = (TextLayout *)layout;
     chunkPtr = layoutPtr->chunks;
     baseline = chunkPtr->y;
     used = 0;
     buf[used++] = '[';
     buf[used++] = '(';
     for (i = 0; i < layoutPtr->numChunks; i++) {
-	if (baseline != chunkPtr->y) {
-	    buf[used++] = ')';
-	    buf[used++] = ']';
-	    buf[used++] = '\n';
-	    buf[used++] = '[';
-	    buf[used++] = '(';
-	    baseline = chunkPtr->y;
-	}
-	if (chunkPtr->numDisplayChars <= 0) {
-	    if (chunkPtr->start[0] == '\t') {
-		buf[used++] = '\\';
-		buf[used++] = 't';
-	    }
-	} else {
-	    p = chunkPtr->start;
-	    for (j = 0; j < chunkPtr->numDisplayChars; j++) {
-		/*
+        if (baseline != chunkPtr->y) {
+            buf[used++] = ')';
+            buf[used++] = ']';
+            buf[used++] = '\n';
+            buf[used++] = '[';
+            buf[used++] = '(';
+            baseline = chunkPtr->y;
+        }
+        if (chunkPtr->numDisplayChars <= 0) {
+            if (chunkPtr->start[0] == '\t') {
+                buf[used++] = '\\';
+                buf[used++] = 't';
+            }
+        } else {
+            p = chunkPtr->start;
+            for (j = 0; j < chunkPtr->numDisplayChars; j++) {
+                /*
 		 * INTL: For now we just treat the characters as binary
 		 * data and display the lower byte.  Eventually this should
 		 * be revised to handle international postscript fonts.
 		 */
-		last_p=p;
-		p +=(charsize= Tcl_UtfToUniChar(p,&ch));
-		Tcl_UtfToExternal(interp,NULL,last_p,charsize,0,NULL,one_char,4,
-			NULL,&bytecount,NULL);
-		if (bytecount == 1) {
-		    c = UCHAR(one_char[0]);
-		    /* c = UCHAR( ch & 0xFF) */;
-		    if ((c == '(') || (c == ')') || (c == '\\') || (c < 0x20)
-			    || (c >= UCHAR(0x7f))) {
-			/*
+                last_p = p;
+                p += (charsize = Tcl_UtfToUniChar(p, &ch));
+                Tcl_UtfToExternal(interp, NULL, last_p, charsize, 0, NULL, one_char, 4, NULL,
+                                  &bytecount, NULL);
+                if (bytecount == 1) {
+                    c = UCHAR(one_char[0]);
+                    /* c = UCHAR( ch & 0xFF) */;
+                    if ((c == '(') || (c == ')') || (c == '\\') || (c < 0x20) ||
+                        (c >= UCHAR(0x7f))) {
+                        /*
 			 * Tricky point:  the "03" is necessary in the sprintf
 			 * below, so that a full three digits of octal are
 			 * always generated.  Without the "03", a number
@@ -2756,53 +2641,52 @@ Tk_TextLayoutToPostscript(Tcl_Interp * interp, Tk_TextLayout layout)
 			 * Postscript as part of this sequence.
 			 */
 
-			sprintf(buf + used, "\\%03o", c);
-			used += 4;
-		    } else {
-			buf[used++] = c;
-		    }
-		} else {
-		    /* This character doesn't belong to system character set.
+                        sprintf(buf + used, "\\%03o", c);
+                        used += 4;
+                    } else {
+                        buf[used++] = c;
+                    }
+                } else {
+                    /* This character doesn't belong to system character set.
 		     * So, we must use full glyph name */
-		    sprintf(uindex,"%04X",ch); /* endianness? */
-		    if ((glyphname = Tcl_GetVar2( interp , "::tk::psglyphs",uindex,0))) {
-			if (used > 0 && buf [used-1] == '(')
-			    --used;
-			else
-			    buf[used++] = ')';
-			buf[used++] = '/';
-			while( (*glyphname) && (used < (MAXUSE+27)))
-			    buf[used++] = *glyphname++ ;
-			buf[used++] = '(';
-		    }
-                    else {
-		        LangDebug("No PostScript glyph for U+%04x\n",ch);
-		    }
-		}
-		if (used >= MAXUSE) {
-		    buf[used] = '\0';
-		    Tcl_AppendResult(interp, buf, (char *) NULL);
-		    used = 0;
-		}
-	    }
-	}
-	if (used >= MAXUSE) {
-	    /*
+                    sprintf(uindex, "%04X", ch); /* endianness? */
+                    if ((glyphname = Tcl_GetVar2(interp, "::tk::psglyphs", uindex, 0))) {
+                        if (used > 0 && buf[used - 1] == '(')
+                            --used;
+                        else
+                            buf[used++] = ')';
+                        buf[used++] = '/';
+                        while ((*glyphname) && (used < (MAXUSE + 27)))
+                            buf[used++] = *glyphname++;
+                        buf[used++] = '(';
+                    } else {
+                        LangDebug("No PostScript glyph for U+%04x\n", ch);
+                    }
+                }
+                if (used >= MAXUSE) {
+                    buf[used] = '\0';
+                    Tcl_AppendResult(interp, buf, (char *)NULL);
+                    used = 0;
+                }
+            }
+        }
+        if (used >= MAXUSE) {
+            /*
 	     * If there are a whole bunch of returns or tabs in a row,
 	     * then buf[] could get filled up.
 	     */
 
-	    buf[used] = '\0';
-	    Tcl_AppendResult(interp, buf, (char *) NULL);
-	    used = 0;
-	}
-	chunkPtr++;
+            buf[used] = '\0';
+            Tcl_AppendResult(interp, buf, (char *)NULL);
+            used = 0;
+        }
+        chunkPtr++;
     }
     buf[used++] = ')';
     buf[used++] = ']';
     buf[used++] = '\n';
     buf[used] = '\0';
-    Tcl_AppendResult(interp, buf, (char *) NULL);
+    Tcl_AppendResult(interp, buf, (char *)NULL);
 }
 
 /*
@@ -2827,79 +2711,77 @@ Tk_TextLayoutToPostscript(Tcl_Interp * interp, Tk_TextLayout layout)
  *---------------------------------------------------------------------------
  */
 
-static int
-ConfigAttributesObj(Tcl_Interp * interp, Tk_Window tkwin, int objc, Tcl_Obj *CONST objv[], TkFontAttributes * faPtr)
+static int ConfigAttributesObj(Tcl_Interp *interp, Tk_Window tkwin, int objc, Tcl_Obj *CONST objv[],
+                               TkFontAttributes *faPtr)
 {
     int i, n, index;
     Tcl_Obj *optionPtr, *valuePtr;
     char *value;
 
     for (i = 0; i < objc; i += 2) {
-	optionPtr = objv[i];
-	valuePtr = objv[i + 1];
+        optionPtr = objv[i];
+        valuePtr = objv[i + 1];
 
-	if (Tcl_GetIndexFromObj(interp, optionPtr, fontOpt, "option", 1,
-		&index) != TCL_OK) {
-	    return TCL_ERROR;
-	}
-	if ((i+2 >= objc) && (objc & 1)) {
-	    /*
+        if (Tcl_GetIndexFromObj(interp, optionPtr, fontOpt, "option", 1, &index) != TCL_OK) {
+            return TCL_ERROR;
+        }
+        if ((i + 2 >= objc) && (objc & 1)) {
+            /*
 	     * This test occurs after Tcl_GetIndexFromObj() so that
 	     * "font create xyz -xyz" will return the error message
 	     * that "-xyz" is a bad option, rather than that the value
 	     * for "-xyz" is missing.
 	     */
 
-	    Tcl_AppendResult(interp, "value for \"",
-		    Tcl_GetString(optionPtr), "\" option missing",
-		    (char *) NULL);
-	    return TCL_ERROR;
-	}
+            Tcl_AppendResult(interp, "value for \"", Tcl_GetString(optionPtr), "\" option missing",
+                             (char *)NULL);
+            return TCL_ERROR;
+        }
 
-	switch (index) {
-	    case FONT_FAMILY: {
-		value = Tcl_GetString(valuePtr);
-		faPtr->family = Tk_GetUid(value);
-		break;
-	    }
-	    case FONT_SIZE: {
-		if (Tcl_GetIntFromObj(interp, valuePtr, &n) != TCL_OK) {
-		    return TCL_ERROR;
-		}
-		faPtr->size = n;
-		break;
-	    }
-	    case FONT_WEIGHT: {
-		n = TkFindStateNumObj(interp, optionPtr, weightMap, valuePtr);
-		if (n == TK_FW_UNKNOWN) {
-		    return TCL_ERROR;
-		}
-		faPtr->weight = n;
-		break;
-	    }
-	    case FONT_SLANT: {
-		n = TkFindStateNumObj(interp, optionPtr, slantMap, valuePtr);
-		if (n == TK_FS_UNKNOWN) {
-		    return TCL_ERROR;
-		}
-		faPtr->slant = n;
-		break;
-	    }
-	    case FONT_UNDERLINE: {
-		if (Tcl_GetBooleanFromObj(interp, valuePtr, &n) != TCL_OK) {
-		    return TCL_ERROR;
-		}
-		faPtr->underline = n;
-		break;
-	    }
-	    case FONT_OVERSTRIKE: {
-		if (Tcl_GetBooleanFromObj(interp, valuePtr, &n) != TCL_OK) {
-		    return TCL_ERROR;
-		}
-		faPtr->overstrike = n;
-		break;
-	    }
-	}
+        switch (index) {
+        case FONT_FAMILY: {
+            value = Tcl_GetString(valuePtr);
+            faPtr->family = Tk_GetUid(value);
+            break;
+        }
+        case FONT_SIZE: {
+            if (Tcl_GetIntFromObj(interp, valuePtr, &n) != TCL_OK) {
+                return TCL_ERROR;
+            }
+            faPtr->size = n;
+            break;
+        }
+        case FONT_WEIGHT: {
+            n = TkFindStateNumObj(interp, optionPtr, weightMap, valuePtr);
+            if (n == TK_FW_UNKNOWN) {
+                return TCL_ERROR;
+            }
+            faPtr->weight = n;
+            break;
+        }
+        case FONT_SLANT: {
+            n = TkFindStateNumObj(interp, optionPtr, slantMap, valuePtr);
+            if (n == TK_FS_UNKNOWN) {
+                return TCL_ERROR;
+            }
+            faPtr->slant = n;
+            break;
+        }
+        case FONT_UNDERLINE: {
+            if (Tcl_GetBooleanFromObj(interp, valuePtr, &n) != TCL_OK) {
+                return TCL_ERROR;
+            }
+            faPtr->underline = n;
+            break;
+        }
+        case FONT_OVERSTRIKE: {
+            if (Tcl_GetBooleanFromObj(interp, valuePtr, &n) != TCL_OK) {
+                return TCL_ERROR;
+            }
+            faPtr->overstrike = n;
+            break;
+        }
+        }
     }
     return TCL_OK;
 }
@@ -2927,8 +2809,7 @@ ConfigAttributesObj(Tcl_Interp * interp, Tk_Window tkwin, int objc, Tcl_Obj *CON
  *---------------------------------------------------------------------------
  */
 
-static int
-GetAttributeInfoObj(Tcl_Interp * interp, CONST TkFontAttributes * faPtr, Tcl_Obj * objPtr)
+static int GetAttributeInfoObj(Tcl_Interp *interp, CONST TkFontAttributes *faPtr, Tcl_Obj *objPtr)
 {
     int i, index, start, end;
     CONST char *str;
@@ -2939,51 +2820,50 @@ GetAttributeInfoObj(Tcl_Interp * interp, CONST TkFontAttributes * faPtr, Tcl_Obj
     start = 0;
     end = FONT_NUMFIELDS;
     if (objPtr != NULL) {
-	if (Tcl_GetIndexFromObj(interp, objPtr, fontOpt, "option", TCL_EXACT,
-		&index) != TCL_OK) {
-	    return TCL_ERROR;
-	}
-	start = index;
-	end = index + 1;
+        if (Tcl_GetIndexFromObj(interp, objPtr, fontOpt, "option", TCL_EXACT, &index) != TCL_OK) {
+            return TCL_ERROR;
+        }
+        start = index;
+        end = index + 1;
     }
 
     valuePtr = NULL;
     for (i = start; i < end; i++) {
-	switch (i) {
-	    case FONT_FAMILY:
-		str = faPtr->family;
-		valuePtr = Tcl_NewStringObj(str, ((str == NULL) ? 0 : -1));
-		break;
+        switch (i) {
+        case FONT_FAMILY:
+            str = faPtr->family;
+            valuePtr = Tcl_NewStringObj(str, ((str == NULL) ? 0 : -1));
+            break;
 
-	    case FONT_SIZE:
-		valuePtr = Tcl_NewIntObj(faPtr->size);
-		break;
+        case FONT_SIZE:
+            valuePtr = Tcl_NewIntObj(faPtr->size);
+            break;
 
-	    case FONT_WEIGHT:
-		str = TkFindStateString(weightMap, faPtr->weight);
-		valuePtr = Tcl_NewStringObj(str, -1);
-		break;
+        case FONT_WEIGHT:
+            str = TkFindStateString(weightMap, faPtr->weight);
+            valuePtr = Tcl_NewStringObj(str, -1);
+            break;
 
-	    case FONT_SLANT:
-		str = TkFindStateString(slantMap, faPtr->slant);
-		valuePtr = Tcl_NewStringObj(str, -1);
-		break;
+        case FONT_SLANT:
+            str = TkFindStateString(slantMap, faPtr->slant);
+            valuePtr = Tcl_NewStringObj(str, -1);
+            break;
 
-	    case FONT_UNDERLINE:
-		valuePtr = Tcl_NewBooleanObj(faPtr->underline);
-		break;
+        case FONT_UNDERLINE:
+            valuePtr = Tcl_NewBooleanObj(faPtr->underline);
+            break;
 
-	    case FONT_OVERSTRIKE:
-		valuePtr = Tcl_NewBooleanObj(faPtr->overstrike);
-		break;
-	}
-	if (objPtr != NULL) {
-	    Tcl_SetObjResult(interp, valuePtr);
-	    return TCL_OK;
-	}
-	optionPtr = Tcl_NewStringObj(fontOpt[i], -1);
-	Tcl_ListObjAppendElement(NULL, resultPtr, optionPtr);
-	Tcl_ListObjAppendElement(NULL, resultPtr, valuePtr);
+        case FONT_OVERSTRIKE:
+            valuePtr = Tcl_NewBooleanObj(faPtr->overstrike);
+            break;
+        }
+        if (objPtr != NULL) {
+            Tcl_SetObjResult(interp, valuePtr);
+            return TCL_OK;
+        }
+        optionPtr = Tcl_NewStringObj(fontOpt[i], -1);
+        Tcl_ListObjAppendElement(NULL, resultPtr, optionPtr);
+        Tcl_ListObjAppendElement(NULL, resultPtr, valuePtr);
     }
     return TCL_OK;
 }
@@ -3013,8 +2893,8 @@ GetAttributeInfoObj(Tcl_Interp * interp, CONST TkFontAttributes * faPtr, Tcl_Obj
  *---------------------------------------------------------------------------
  */
 
-static int
-ParseFontNameObj(Tcl_Interp * interp, Tk_Window tkwin, Tcl_Obj * objPtr, TkFontAttributes * faPtr)
+static int ParseFontNameObj(Tcl_Interp *interp, Tk_Window tkwin, Tcl_Obj *objPtr,
+                            TkFontAttributes *faPtr)
 {
     char *dash;
     int objc, result, i, n;
@@ -3025,42 +2905,41 @@ ParseFontNameObj(Tcl_Interp * interp, Tk_Window tkwin, Tcl_Obj * objPtr, TkFontA
 
     string = Tcl_GetString(objPtr);
     if (*string == '-') {
-	/*
+        /*
 	 * This may be an XLFD or an "-option value" string.
 	 *
 	 * If the string begins with "-*" or a "-foundry-family-*" pattern,
 	 * then consider it an XLFD.
 	 */
 
-	if (string[1] == '*') {
-	    goto xlfd;
-	}
-	dash = strchr(string + 1, '-');
-	if ((dash != NULL)
-		&& (!isspace(UCHAR(dash[-1])))) { /* INTL: ISO space */
-	    goto xlfd;
-	}
+        if (string[1] == '*') {
+            goto xlfd;
+        }
+        dash = strchr(string + 1, '-');
+        if ((dash != NULL) && (!isspace(UCHAR(dash[-1])))) { /* INTL: ISO space */
+            goto xlfd;
+        }
 
-	if (Tcl_ListObjGetElements(interp, objPtr, &objc, &objv) != TCL_OK) {
-	    return TCL_ERROR;
-	}
+        if (Tcl_ListObjGetElements(interp, objPtr, &objc, &objv) != TCL_OK) {
+            return TCL_ERROR;
+        }
 
-	return ConfigAttributesObj(interp, tkwin, objc, objv, faPtr);
+        return ConfigAttributesObj(interp, tkwin, objc, objv, faPtr);
     }
 
     if (*string == '*') {
-	/*
+        /*
 	 * This is appears to be an XLFD.  Under Unix, all valid XLFDs were
 	 * already handled by TkpGetNativeFont.  If we are here, either we
 	 * have something that initially looks like an XLFD but isn't or we
 	 * have encountered an XLFD on Windows or Mac.
 	 */
 
-	xlfd:
-	result = TkFontParseXLFD(string, faPtr, NULL);
-	if (result == TCL_OK) {
-	    return TCL_OK;
-	}
+    xlfd:
+        result = TkFontParseXLFD(string, faPtr, NULL);
+        if (result == TCL_OK) {
+            return TCL_OK;
+        }
     }
 
     /*
@@ -3068,57 +2947,55 @@ ParseFontNameObj(Tcl_Interp * interp, Tk_Window tkwin, Tcl_Obj * objPtr, TkFontA
      * "font size style" list.
      */
 
-    if ((Tcl_ListObjGetElements(NULL, objPtr, &objc, &objv) != TCL_OK)
-	    || (objc < 1)) {
-	Tcl_AppendResult(interp, "font \"", string, "\" doesn't exist",
-		(char *) NULL);
-	return TCL_ERROR;
+    if ((Tcl_ListObjGetElements(NULL, objPtr, &objc, &objv) != TCL_OK) || (objc < 1)) {
+        Tcl_AppendResult(interp, "font \"", string, "\" doesn't exist", (char *)NULL);
+        return TCL_ERROR;
     }
 
     faPtr->family = Tk_GetUid(Tcl_GetString(objv[0]));
     if (objc > 1) {
-	if (Tcl_GetIntFromObj(interp, objv[1], &n) != TCL_OK) {
-	    return TCL_ERROR;
-	}
-	faPtr->size = n;
+        if (Tcl_GetIntFromObj(interp, objv[1], &n) != TCL_OK) {
+            return TCL_ERROR;
+        }
+        faPtr->size = n;
     }
 
     i = 2;
     if (objc == 3) {
-	if (Tcl_ListObjGetElements(interp, objv[2], &objc, &objv) != TCL_OK) {
-	    return TCL_ERROR;
-	}
-	i = 0;
+        if (Tcl_ListObjGetElements(interp, objv[2], &objc, &objv) != TCL_OK) {
+            return TCL_ERROR;
+        }
+        i = 0;
     }
-    for ( ; i < objc; i++) {
-	n = TkFindStateNumObj(NULL, NULL, weightMap, objv[i]);
-	if (n != TK_FW_UNKNOWN) {
-	    faPtr->weight = n;
-	    continue;
-	}
-	n = TkFindStateNumObj(NULL, NULL, slantMap, objv[i]);
-	if (n != TK_FS_UNKNOWN) {
-	    faPtr->slant = n;
-	    continue;
-	}
-	n = TkFindStateNumObj(NULL, NULL, underlineMap, objv[i]);
-	if (n != 0) {
-	    faPtr->underline = n;
-	    continue;
-	}
-	n = TkFindStateNumObj(NULL, NULL, overstrikeMap, objv[i]);
-	if (n != 0) {
-	    faPtr->overstrike = n;
-	    continue;
-	}
+    for (; i < objc; i++) {
+        n = TkFindStateNumObj(NULL, NULL, weightMap, objv[i]);
+        if (n != TK_FW_UNKNOWN) {
+            faPtr->weight = n;
+            continue;
+        }
+        n = TkFindStateNumObj(NULL, NULL, slantMap, objv[i]);
+        if (n != TK_FS_UNKNOWN) {
+            faPtr->slant = n;
+            continue;
+        }
+        n = TkFindStateNumObj(NULL, NULL, underlineMap, objv[i]);
+        if (n != 0) {
+            faPtr->underline = n;
+            continue;
+        }
+        n = TkFindStateNumObj(NULL, NULL, overstrikeMap, objv[i]);
+        if (n != 0) {
+            faPtr->overstrike = n;
+            continue;
+        }
 
-	/*
+        /*
 	 * Unknown style.
 	 */
 
-	Tcl_AppendResult(interp, "unknown font style \"",
-		Tcl_GetString(objv[i]), "\"", (char *) NULL);
-	return TCL_ERROR;
+        Tcl_AppendResult(interp, "unknown font style \"", Tcl_GetString(objv[i]), "\"",
+                         (char *)NULL);
+        return TCL_ERROR;
     }
     return TCL_OK;
 }
@@ -3145,8 +3022,8 @@ ParseFontNameObj(Tcl_Interp * interp, Tk_Window tkwin, Tcl_Obj * objPtr, TkFontA
  *
  *---------------------------------------------------------------------------
  */
-static LayoutChunk *
-NewChunk(TextLayout ** layoutPtrPtr, int * maxPtr, CONST char * start, int numBytes, int curX, int newX, int y)
+static LayoutChunk *NewChunk(TextLayout **layoutPtrPtr, int *maxPtr, CONST char *start,
+                             int numBytes, int curX, int newX, int y)
 {
     TextLayout *layoutPtr;
     LayoutChunk *chunkPtr;
@@ -3156,23 +3033,23 @@ NewChunk(TextLayout ** layoutPtrPtr, int * maxPtr, CONST char * start, int numBy
     layoutPtr = *layoutPtrPtr;
     maxChunks = *maxPtr;
     if (layoutPtr->numChunks == maxChunks) {
-	maxChunks *= 2;
-	s = sizeof(TextLayout) + ((maxChunks - 1) * sizeof(LayoutChunk));
-	layoutPtr = (TextLayout *) ckrealloc((char *) layoutPtr, s);
+        maxChunks *= 2;
+        s = sizeof(TextLayout) + ((maxChunks - 1) * sizeof(LayoutChunk));
+        layoutPtr = (TextLayout *)ckrealloc((char *)layoutPtr, s);
 
-	*layoutPtrPtr = layoutPtr;
-	*maxPtr = maxChunks;
+        *layoutPtrPtr = layoutPtr;
+        *maxPtr = maxChunks;
     }
     numChars = Tcl_NumUtfChars(start, numBytes);
     chunkPtr = &layoutPtr->chunks[layoutPtr->numChunks];
-    chunkPtr->start		= start;
-    chunkPtr->numBytes		= numBytes;
-    chunkPtr->numChars		= numChars;
-    chunkPtr->numDisplayChars	= numChars;
-    chunkPtr->x			= curX;
-    chunkPtr->y			= y;
-    chunkPtr->totalWidth	= newX - curX;
-    chunkPtr->displayWidth	= newX - curX;
+    chunkPtr->start = start;
+    chunkPtr->numBytes = numBytes;
+    chunkPtr->numChars = numChars;
+    chunkPtr->numDisplayChars = numChars;
+    chunkPtr->x = curX;
+    chunkPtr->y = y;
+    chunkPtr->totalWidth = newX - curX;
+    chunkPtr->displayWidth = newX - curX;
     layoutPtr->numChunks++;
 
     return chunkPtr;
@@ -3196,8 +3073,7 @@ NewChunk(TextLayout ** layoutPtrPtr, int * maxPtr, CONST char * start, int numBy
  *---------------------------------------------------------------------------
  */
 
-int
-TkFontParseXLFD(CONST char * string, TkFontAttributes * faPtr, TkXLFDAttributes * xaPtr)
+int TkFontParseXLFD(CONST char *string, TkFontAttributes *faPtr, TkXLFDAttributes *xaPtr)
 {
     char *src;
     CONST char *str;
@@ -3207,7 +3083,7 @@ TkFontParseXLFD(CONST char * string, TkFontAttributes * faPtr, TkXLFDAttributes 
     TkXLFDAttributes xa;
 
     if (xaPtr == NULL) {
-	xaPtr = &xa;
+        xaPtr = &xa;
     }
     TkInitFontAttributes(faPtr);
     TkInitXLFDAttributes(xaPtr);
@@ -3215,33 +3091,32 @@ TkFontParseXLFD(CONST char * string, TkFontAttributes * faPtr, TkXLFDAttributes 
     memset(field, '\0', sizeof(field));
 
     if (!(str = string)) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
     if (*str == '-') {
-	str++;
+        str++;
     }
 
     Tcl_DStringInit(&ds);
-    Tcl_DStringAppend(&ds, (char *) str, -1);
+    Tcl_DStringAppend(&ds, (char *)str, -1);
     src = Tcl_DStringValue(&ds);
 
     field[0] = src;
     for (i = 0; *src != '\0'; src++) {
-	if (!(*src & 0x80)
-		&& Tcl_UniCharIsUpper(UCHAR(*src))) {
-	    *src = (char) Tcl_UniCharToLower(UCHAR(*src));
-	}
-	if (*src == '-') {
-	    i++;
-	    if (i == XLFD_NUMFIELDS) {
-		continue;
-	    }
-	    *src = '\0';
-	    field[i] = src + 1;
-	    if (i > XLFD_NUMFIELDS) {
-		break;
-	    }
-	}
+        if (!(*src & 0x80) && Tcl_UniCharIsUpper(UCHAR(*src))) {
+            *src = (char)Tcl_UniCharToLower(UCHAR(*src));
+        }
+        if (*src == '-') {
+            i++;
+            if (i == XLFD_NUMFIELDS) {
+                continue;
+            }
+            *src = '\0';
+            field[i] = src + 1;
+            if (i > XLFD_NUMFIELDS) {
+                break;
+            }
+        }
     }
 
     /*
@@ -3256,13 +3131,13 @@ TkFontParseXLFD(CONST char * string, TkFontAttributes * faPtr, TkXLFDAttributes 
      */
 
     if ((i > XLFD_ADD_STYLE) && (FieldSpecified(field[XLFD_ADD_STYLE]))) {
-	if (atoi(field[XLFD_ADD_STYLE]) != 0) {
-	    for (j = XLFD_NUMFIELDS - 1; j >= XLFD_ADD_STYLE; j--) {
-		field[j + 1] = field[j];
-	    }
-	    field[XLFD_ADD_STYLE] = NULL;
-	    i++;
-	}
+        if (atoi(field[XLFD_ADD_STYLE]) != 0) {
+            for (j = XLFD_NUMFIELDS - 1; j >= XLFD_ADD_STYLE; j--) {
+                field[j + 1] = field[j];
+            }
+            field[XLFD_ADD_STYLE] = NULL;
+            i++;
+        }
     }
 
     /*
@@ -3270,33 +3145,30 @@ TkFontParseXLFD(CONST char * string, TkFontAttributes * faPtr, TkXLFDAttributes 
      */
 
     if (i < XLFD_FAMILY) {
-	Tcl_DStringFree(&ds);
-	return TCL_ERROR;
+        Tcl_DStringFree(&ds);
+        return TCL_ERROR;
     }
 
     if (FieldSpecified(field[XLFD_FOUNDRY])) {
-	xaPtr->foundry = Tk_GetUid(field[XLFD_FOUNDRY]);
+        xaPtr->foundry = Tk_GetUid(field[XLFD_FOUNDRY]);
     }
 
     if (FieldSpecified(field[XLFD_FAMILY])) {
-	faPtr->family = Tk_GetUid(field[XLFD_FAMILY]);
+        faPtr->family = Tk_GetUid(field[XLFD_FAMILY]);
     }
     if (FieldSpecified(field[XLFD_WEIGHT])) {
-	faPtr->weight = TkFindStateNum(NULL, NULL, xlfdWeightMap,
-		field[XLFD_WEIGHT]);
+        faPtr->weight = TkFindStateNum(NULL, NULL, xlfdWeightMap, field[XLFD_WEIGHT]);
     }
     if (FieldSpecified(field[XLFD_SLANT])) {
-	xaPtr->slant = TkFindStateNum(NULL, NULL, xlfdSlantMap,
-		field[XLFD_SLANT]);
-	if (xaPtr->slant == TK_FS_ROMAN) {
-	    faPtr->slant = TK_FS_ROMAN;
-	} else {
-	    faPtr->slant = TK_FS_ITALIC;
-	}
+        xaPtr->slant = TkFindStateNum(NULL, NULL, xlfdSlantMap, field[XLFD_SLANT]);
+        if (xaPtr->slant == TK_FS_ROMAN) {
+            faPtr->slant = TK_FS_ROMAN;
+        } else {
+            faPtr->slant = TK_FS_ITALIC;
+        }
     }
     if (FieldSpecified(field[XLFD_SETWIDTH])) {
-	xaPtr->setwidth = TkFindStateNum(NULL, NULL, xlfdSetwidthMap,
-		field[XLFD_SETWIDTH]);
+        xaPtr->setwidth = TkFindStateNum(NULL, NULL, xlfdSetwidthMap, field[XLFD_SETWIDTH]);
     }
 
     /* XLFD_ADD_STYLE ignored. */
@@ -3309,8 +3181,8 @@ TkFontParseXLFD(CONST char * string, TkFontAttributes * faPtr, TkXLFDAttributes 
     faPtr->size = 12;
 
     if (FieldSpecified(field[XLFD_POINT_SIZE])) {
-	if (field[XLFD_POINT_SIZE][0] == '[') {
-	    /*
+        if (field[XLFD_POINT_SIZE][0] == '[') {
+            /*
 	     * Some X fonts have the point size specified as follows:
 	     *
 	     *	    [ N1 N2 N3 N4 ]
@@ -3320,13 +3192,12 @@ TkFontParseXLFD(CONST char * string, TkFontAttributes * faPtr, TkXLFDAttributes 
 	     * the purpose of, so I ignore them.
 	     */
 
-	    faPtr->size = atoi(field[XLFD_POINT_SIZE] + 1);
-	} else if (Tcl_GetInt(NULL, field[XLFD_POINT_SIZE],
-		&faPtr->size) == TCL_OK) {
-	    faPtr->size /= 10;
-	} else {
-	    return TCL_ERROR;
-	}
+            faPtr->size = atoi(field[XLFD_POINT_SIZE] + 1);
+        } else if (Tcl_GetInt(NULL, field[XLFD_POINT_SIZE], &faPtr->size) == TCL_OK) {
+            faPtr->size /= 10;
+        } else {
+            return TCL_ERROR;
+        }
     }
 
     /*
@@ -3334,8 +3205,8 @@ TkFontParseXLFD(CONST char * string, TkFontAttributes * faPtr, TkXLFDAttributes 
      */
 
     if (FieldSpecified(field[XLFD_PIXEL_SIZE])) {
-	if (field[XLFD_PIXEL_SIZE][0] == '[') {
-	    /*
+        if (field[XLFD_PIXEL_SIZE][0] == '[') {
+            /*
 	     * Some X fonts have the pixel size specified as follows:
 	     *
 	     *	    [ N1 N2 N3 N4 ]
@@ -3345,11 +3216,10 @@ TkFontParseXLFD(CONST char * string, TkFontAttributes * faPtr, TkXLFDAttributes 
 	     * the purpose of, so I ignore them.
 	     */
 
-	    faPtr->size = atoi(field[XLFD_PIXEL_SIZE] + 1);
-	} else if (Tcl_GetInt(NULL, field[XLFD_PIXEL_SIZE],
-		&faPtr->size) != TCL_OK) {
-	    return TCL_ERROR;
-	}
+            faPtr->size = atoi(field[XLFD_PIXEL_SIZE] + 1);
+        } else if (Tcl_GetInt(NULL, field[XLFD_PIXEL_SIZE], &faPtr->size) != TCL_OK) {
+            return TCL_ERROR;
+        }
     }
 
     faPtr->size = -faPtr->size;
@@ -3363,9 +3233,9 @@ TkFontParseXLFD(CONST char * string, TkFontAttributes * faPtr, TkXLFDAttributes 
     /* XLFD_AVERAGE_WIDTH ignored. */
 
     if (FieldSpecified(field[XLFD_CHARSET])) {
-	xaPtr->charset = Tk_GetUid(field[XLFD_CHARSET]);
+        xaPtr->charset = Tk_GetUid(field[XLFD_CHARSET]);
     } else {
-	xaPtr->charset = Tk_GetUid("iso8859-1");
+        xaPtr->charset = Tk_GetUid("iso8859-1");
     }
     Tcl_DStringFree(&ds);
     return TCL_OK;
@@ -3389,13 +3259,12 @@ TkFontParseXLFD(CONST char * string, TkFontAttributes * faPtr, TkXLFDAttributes 
  *---------------------------------------------------------------------------
  */
 
-static int
-FieldSpecified(CONST char * field)
+static int FieldSpecified(CONST char *field)
 {
     char ch;
 
     if (field == NULL) {
-	return 0;
+        return 0;
     }
     ch = field[0];
     return (ch != '*' && ch != '?');
@@ -3418,19 +3287,18 @@ FieldSpecified(CONST char * field)
  *---------------------------------------------------------------------------
  */
 
-int
-TkFontGetPixels(Screen * screen, int size)
+int TkFontGetPixels(Screen *screen, int size)
 {
     double d;
 
     if (size < 0) {
-	return -size;
+        return -size;
     }
 
     d = size * 25.4 / 72.0;
     d *= WidthOfScreen(screen);
     d /= WidthMMOfScreen(screen);
-    return (int) (d + 0.5);
+    return (int)(d + 0.5);
 }
 
 /*
@@ -3450,19 +3318,18 @@ TkFontGetPixels(Screen * screen, int size)
  *---------------------------------------------------------------------------
  */
 
-int
-TkFontGetPoints(Screen * screen, int size)
+int TkFontGetPoints(Screen *screen, int size)
 {
     double d;
 
     if (size >= 0) {
-	return size;
+        return size;
     }
 
     d = -size * 72.0 / 25.4;
     d *= WidthMMOfScreen(screen);
     d /= WidthOfScreen(screen);
-    return (int) (d + 0.5);
+    return (int)(d + 0.5);
 }
 
 /*
@@ -3484,17 +3351,16 @@ TkFontGetPoints(Screen * screen, int size)
  *-------------------------------------------------------------------------
  */
 
-char **
-TkFontGetAliasList(CONST char * faceName)
+char **TkFontGetAliasList(CONST char *faceName)
 {
     int i, j;
 
     for (i = 0; fontAliases[i] != NULL; i++) {
-	for (j = 0; fontAliases[i][j] != NULL; j++) {
-	    if (strcasecmp(faceName, fontAliases[i][j]) == 0) {
-		return fontAliases[i];
-	    }
-	}
+        for (j = 0; fontAliases[i][j] != NULL; j++) {
+            if (strcasecmp(faceName, fontAliases[i][j]) == 0) {
+                return fontAliases[i];
+            }
+        }
     }
     return NULL;
 }
@@ -3517,8 +3383,7 @@ TkFontGetAliasList(CONST char * faceName)
  *-------------------------------------------------------------------------
  */
 
-char ***
-TkFontGetFallbacks()
+char ***TkFontGetFallbacks()
 {
     return fontFallbacks;
 }
@@ -3542,8 +3407,7 @@ TkFontGetFallbacks()
  *-------------------------------------------------------------------------
  */
 
-char **
-TkFontGetGlobalClass()
+char **TkFontGetGlobalClass()
 {
     return globalFontClass;
 }
@@ -3565,8 +3429,7 @@ TkFontGetGlobalClass()
  *-------------------------------------------------------------------------
  */
 
-char **
-TkFontGetSymbolClass()
+char **TkFontGetSymbolClass()
 {
     return symbolClass;
 }
@@ -3590,29 +3453,25 @@ TkFontGetSymbolClass()
  *----------------------------------------------------------------------
  */
 
-Tcl_Obj *
-TkDebugFont(Tk_Window tkwin, char * name)
+Tcl_Obj *TkDebugFont(Tk_Window tkwin, char *name)
 {
     TkFont *fontPtr;
     Tcl_HashEntry *hashPtr;
     Tcl_Obj *resultPtr, *objPtr;
 
     resultPtr = Tcl_NewObj();
-    hashPtr = Tcl_FindHashEntry(
-	    &((TkWindow *) tkwin)->mainPtr->fontInfoPtr->fontCache, name);
+    hashPtr = Tcl_FindHashEntry(&((TkWindow *)tkwin)->mainPtr->fontInfoPtr->fontCache, name);
     if (hashPtr != NULL) {
-	fontPtr = (TkFont *) Tcl_GetHashValue(hashPtr);
-	if (fontPtr == NULL) {
-	    panic("TkDebugFont found empty hash table entry");
-	}
-	for ( ; (fontPtr != NULL); fontPtr = fontPtr->nextPtr) {
-	    objPtr = Tcl_NewObj();
-	    Tcl_ListObjAppendElement(NULL, objPtr,
-		    Tcl_NewIntObj(fontPtr->resourceRefCount));
-	    Tcl_ListObjAppendElement(NULL, objPtr,
-		    Tcl_NewIntObj(fontPtr->objRefCount));
-	    Tcl_ListObjAppendElement(NULL, resultPtr, objPtr);
-	}
+        fontPtr = (TkFont *)Tcl_GetHashValue(hashPtr);
+        if (fontPtr == NULL) {
+            panic("TkDebugFont found empty hash table entry");
+        }
+        for (; (fontPtr != NULL); fontPtr = fontPtr->nextPtr) {
+            objPtr = Tcl_NewObj();
+            Tcl_ListObjAppendElement(NULL, objPtr, Tcl_NewIntObj(fontPtr->resourceRefCount));
+            Tcl_ListObjAppendElement(NULL, objPtr, Tcl_NewIntObj(fontPtr->objRefCount));
+            Tcl_ListObjAppendElement(NULL, resultPtr, objPtr);
+        }
     }
     return resultPtr;
 }
@@ -3636,28 +3495,23 @@ TkDebugFont(Tk_Window tkwin, char * name)
  *----------------------------------------------------------------------
  */
 
-int
-TkFontGetFirstTextLayout(
-    Tk_TextLayout layout,	/* Layout information, from a previous call
+int TkFontGetFirstTextLayout(Tk_TextLayout layout, /* Layout information, from a previous call
 				 * to Tk_ComputeTextLayout(). */
-    Tk_Font * font,
-    char    * dst)
+                             Tk_Font *font, char *dst)
 {
-    TextLayout  *layoutPtr;
+    TextLayout *layoutPtr;
     LayoutChunk *chunkPtr;
     int numBytesInChunk;
 
     layoutPtr = (TextLayout *)layout;
-    if ((layoutPtr==NULL)
-            || (layoutPtr->numChunks==0)
-            || (layoutPtr->chunks->numDisplayChars <= 0)) {
+    if ((layoutPtr == NULL) || (layoutPtr->numChunks == 0) ||
+        (layoutPtr->chunks->numDisplayChars <= 0)) {
         dst[0] = '\0';
         return 0;
     }
     chunkPtr = layoutPtr->chunks;
     numBytesInChunk = chunkPtr->numBytes;
-    strncpy(dst, chunkPtr->start, (size_t) numBytesInChunk);
+    strncpy(dst, chunkPtr->start, (size_t)numBytesInChunk);
     *font = layoutPtr->tkfont;
     return numBytesInChunk;
 }
-

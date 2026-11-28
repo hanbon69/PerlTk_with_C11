@@ -18,7 +18,6 @@
 #include "tclPort.h"
 #include "tclMath.h"
 
-
 /*
  *----------------------------------------------------------------------
  *
@@ -38,8 +37,7 @@
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_GetInt(Tcl_Interp * interp, CONST char * string, int * intPtr)
+int Tcl_GetInt(Tcl_Interp *interp, CONST char *string, int *intPtr)
 {
     char *end;
     CONST char *p = string;
@@ -59,27 +57,26 @@ Tcl_GetInt(Tcl_Interp * interp, CONST char * string, int * intPtr)
      * signed characters, and the C standard implies that this is all
      * unnecessary. [Bug #634856]
      */
-    for ( ; isspace(UCHAR(*p)); p++) {	/* INTL: ISO space. */
-	/* Empty loop body. */
+    for (; isspace(UCHAR(*p)); p++) { /* INTL: ISO space. */
+                                      /* Empty loop body. */
     }
     if (*p == '-') {
-	p++;
-	i = -((long)strtoul(p, &end, 0)); /* INTL: Tcl source. */
+        p++;
+        i = -((long)strtoul(p, &end, 0)); /* INTL: Tcl source. */
     } else if (*p == '+') {
-	p++;
-	i = strtoul(p, &end, 0); /* INTL: Tcl source. */
+        p++;
+        i = strtoul(p, &end, 0); /* INTL: Tcl source. */
     } else
 #else
-	i = strtoul(p, &end, 0); /* INTL: Tcl source. */
+    i = strtoul(p, &end, 0); /* INTL: Tcl source. */
 #endif
-    if (end == p) {
-	badInteger:
-        if (interp != (Tcl_Interp *) NULL) {
-	    Tcl_AppendResult(interp, "expected integer but got \"", string,
-		    "\"", (char *) NULL);
-	    TclCheckBadOctal(interp, string);
+        if (end == p) {
+    badInteger:
+        if (interp != (Tcl_Interp *)NULL) {
+            Tcl_AppendResult(interp, "expected integer but got \"", string, "\"", (char *)NULL);
+            TclCheckBadOctal(interp, string);
         }
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
 
     /*
@@ -88,22 +85,21 @@ Tcl_GetInt(Tcl_Interp * interp, CONST char * string, int * intPtr)
      * an int.
      */
 
-    if ((errno == ERANGE) || (((long)(int) i) != i)) {
-        if (interp != (Tcl_Interp *) NULL) {
-	    Tcl_SetResult(interp, "integer value too large to represent",
-		    TCL_STATIC);
-            Tcl_SetErrorCode(interp, "ARITH", "IOVERFLOW",
-		    Tcl_GetStringResult(interp), (char *) NULL);
+    if ((errno == ERANGE) || (((long)(int)i) != i)) {
+        if (interp != (Tcl_Interp *)NULL) {
+            Tcl_SetResult(interp, "integer value too large to represent", TCL_STATIC);
+            Tcl_SetErrorCode(interp, "ARITH", "IOVERFLOW", Tcl_GetStringResult(interp),
+                             (char *)NULL);
         }
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
     while ((*end != '\0') && isspace(UCHAR(*end))) { /* INTL: ISO space. */
-	end++;
+        end++;
     }
     if (*end != 0) {
-	goto badInteger;
+        goto badInteger;
     }
-    *intPtr = (int) i;
+    *intPtr = (int)i;
     return TCL_OK;
 }
 
@@ -129,8 +125,7 @@ Tcl_GetInt(Tcl_Interp * interp, CONST char * string, int * intPtr)
  *----------------------------------------------------------------------
  */
 
-int
-TclGetLong(Tcl_Interp * interp, CONST char * string, long * longPtr)
+int TclGetLong(Tcl_Interp *interp, CONST char *string, long *longPtr)
 {
     char *end;
     CONST char *p = string;
@@ -143,42 +138,40 @@ TclGetLong(Tcl_Interp * interp, CONST char * string, long * longPtr)
 
     errno = 0;
 #ifdef TCL_STRTOUL_SIGN_CHECK
-    for ( ; isspace(UCHAR(*p)); p++) {	/* INTL: ISO space. */
-	/* Empty loop body. */
+    for (; isspace(UCHAR(*p)); p++) { /* INTL: ISO space. */
+                                      /* Empty loop body. */
     }
     if (*p == '-') {
-	p++;
-	i = -(int)strtoul(p, &end, 0); /* INTL: Tcl source. */
+        p++;
+        i = -(int)strtoul(p, &end, 0); /* INTL: Tcl source. */
     } else if (*p == '+') {
-	p++;
-	i = strtoul(p, &end, 0); /* INTL: Tcl source. */
+        p++;
+        i = strtoul(p, &end, 0); /* INTL: Tcl source. */
     } else
 #else
-	i = strtoul(p, &end, 0); /* INTL: Tcl source. */
+    i = strtoul(p, &end, 0); /* INTL: Tcl source. */
 #endif
-    if (end == p) {
-	badInteger:
-        if (interp != (Tcl_Interp *) NULL) {
-	    Tcl_AppendResult(interp, "expected integer but got \"", string,
-		    "\"", (char *) NULL);
-	    TclCheckBadOctal(interp, string);
+        if (end == p) {
+    badInteger:
+        if (interp != (Tcl_Interp *)NULL) {
+            Tcl_AppendResult(interp, "expected integer but got \"", string, "\"", (char *)NULL);
+            TclCheckBadOctal(interp, string);
         }
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
     if (errno == ERANGE) {
-        if (interp != (Tcl_Interp *) NULL) {
-	    Tcl_SetResult(interp, "integer value too large to represent",
-		    TCL_STATIC);
-            Tcl_SetErrorCode(interp, "ARITH", "IOVERFLOW",
-                    Tcl_GetStringResult(interp), (char *) NULL);
+        if (interp != (Tcl_Interp *)NULL) {
+            Tcl_SetResult(interp, "integer value too large to represent", TCL_STATIC);
+            Tcl_SetErrorCode(interp, "ARITH", "IOVERFLOW", Tcl_GetStringResult(interp),
+                             (char *)NULL);
         }
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
     while ((*end != '\0') && isspace(UCHAR(*end))) { /* INTL: ISO space. */
-	end++;
+        end++;
     }
     if (*end != 0) {
-	goto badInteger;
+        goto badInteger;
     }
     *longPtr = i;
     return TCL_OK;
@@ -204,8 +197,7 @@ TclGetLong(Tcl_Interp * interp, CONST char * string, long * longPtr)
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_GetDouble(Tcl_Interp * interp, CONST char * string, double * doublePtr)
+int Tcl_GetDouble(Tcl_Interp *interp, CONST char *string, double *doublePtr)
 {
     char *end;
     double d;
@@ -213,25 +205,24 @@ Tcl_GetDouble(Tcl_Interp * interp, CONST char * string, double * doublePtr)
     errno = 0;
     d = strtod(string, &end); /* INTL: Tcl source. */
     if (end == string) {
-	badDouble:
-        if (interp != (Tcl_Interp *) NULL) {
-            Tcl_AppendResult(interp,
-                    "expected floating-point number but got \"",
-                    string, "\"", (char *) NULL);
+    badDouble:
+        if (interp != (Tcl_Interp *)NULL) {
+            Tcl_AppendResult(interp, "expected floating-point number but got \"", string, "\"",
+                             (char *)NULL);
         }
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
     if (errno != 0 && (d == HUGE_VAL || d == -HUGE_VAL || d == 0)) {
-        if (interp != (Tcl_Interp *) NULL) {
+        if (interp != (Tcl_Interp *)NULL) {
             TclExprFloatError(interp, d);
         }
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
     while ((*end != 0) && isspace(UCHAR(*end))) { /* INTL: ISO space. */
-	end++;
+        end++;
     }
     if (*end != 0) {
-	goto badDouble;
+        goto badDouble;
     }
     *doublePtr = d;
     return TCL_OK;
@@ -257,8 +248,7 @@ Tcl_GetDouble(Tcl_Interp * interp, CONST char * string, double * doublePtr)
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_GetBoolean(Tcl_Interp * interp, CONST char * string, int * boolPtr)
+int Tcl_GetBoolean(Tcl_Interp *interp, CONST char *string, int *boolPtr)
 {
     int i;
     char lowerCase[10], c;
@@ -270,46 +260,46 @@ Tcl_GetBoolean(Tcl_Interp * interp, CONST char * string, int * boolPtr)
      */
 
     for (i = 0; i < 9; i++) {
-	c = string[i];
-	if (c == 0) {
-	    break;
-	}
-	if ((c >= 'A') && (c <= 'Z')) {
-	    c += (char) ('a' - 'A');
-	}
-	lowerCase[i] = c;
+        c = string[i];
+        if (c == 0) {
+            break;
+        }
+        if ((c >= 'A') && (c <= 'Z')) {
+            c += (char)('a' - 'A');
+        }
+        lowerCase[i] = c;
     }
     lowerCase[i] = 0;
 
     length = strlen(lowerCase);
     c = lowerCase[0];
     if ((c == '0') && (lowerCase[1] == '\0')) {
-	*boolPtr = 0;
+        *boolPtr = 0;
     } else if ((c == '1') && (lowerCase[1] == '\0')) {
-	*boolPtr = 1;
+        *boolPtr = 1;
     } else if ((c == 'y') && (strncmp(lowerCase, "yes", length) == 0)) {
-	*boolPtr = 1;
+        *boolPtr = 1;
     } else if ((c == 'n') && (strncmp(lowerCase, "no", length) == 0)) {
-	*boolPtr = 0;
+        *boolPtr = 0;
     } else if ((c == 't') && (strncmp(lowerCase, "true", length) == 0)) {
-	*boolPtr = 1;
+        *boolPtr = 1;
     } else if ((c == 'f') && (strncmp(lowerCase, "false", length) == 0)) {
-	*boolPtr = 0;
+        *boolPtr = 0;
     } else if ((c == 'o') && (length >= 2)) {
-	if (strncmp(lowerCase, "on", length) == 0) {
-	    *boolPtr = 1;
-	} else if (strncmp(lowerCase, "off", length) == 0) {
-	    *boolPtr = 0;
-	} else {
-	    goto badBoolean;
-	}
-    } else {
-	badBoolean:
-        if (interp != (Tcl_Interp *) NULL) {
-            Tcl_AppendResult(interp, "expected boolean value but got \"",
-                    string, "\"", (char *) NULL);
+        if (strncmp(lowerCase, "on", length) == 0) {
+            *boolPtr = 1;
+        } else if (strncmp(lowerCase, "off", length) == 0) {
+            *boolPtr = 0;
+        } else {
+            goto badBoolean;
         }
-	return TCL_ERROR;
+    } else {
+    badBoolean:
+        if (interp != (Tcl_Interp *)NULL) {
+            Tcl_AppendResult(interp, "expected boolean value but got \"", string, "\"",
+                             (char *)NULL);
+        }
+        return TCL_ERROR;
     }
     return TCL_OK;
 }

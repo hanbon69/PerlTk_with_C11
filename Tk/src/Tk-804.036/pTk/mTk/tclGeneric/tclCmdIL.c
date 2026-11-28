@@ -29,9 +29,9 @@
  */
 
 typedef struct SortElement {
-    Tcl_Obj *objPtr;			/* Object being sorted. */
-    int count;				/* number of same elements in list */
-    struct SortElement *nextPtr;        /* Next element in the list, or
+    Tcl_Obj *objPtr;             /* Object being sorted. */
+    int count;                   /* number of same elements in list */
+    struct SortElement *nextPtr; /* Next element in the list, or
 					 * NULL for end of list. */
 } SortElement;
 
@@ -44,19 +44,19 @@ typedef struct SortElement {
  */
 
 typedef struct SortInfo {
-    int isIncreasing;		/* Nonzero means sort in increasing order. */
-    int sortMode;		/* The sort mode.  One of SORTMODE_*
+    int isIncreasing;       /* Nonzero means sort in increasing order. */
+    int sortMode;           /* The sort mode.  One of SORTMODE_*
 				 * values defined below */
-    Tcl_Obj *compareCmdPtr;     /* The Tcl comparison command when sortMode
+    Tcl_Obj *compareCmdPtr; /* The Tcl comparison command when sortMode
 				 * is SORTMODE_COMMAND.  Pre-initialized to
 				 * hold base of command.*/
-    int index;			/* If the -index option was specified, this
+    int index;              /* If the -index option was specified, this
 				 * holds the index of the list element
 				 * to extract for comparison.  If -index
 				 * wasn't specified, this is -1. */
-    Tcl_Interp *interp;		/* The interpreter in which the sortis
+    Tcl_Interp *interp;     /* The interpreter in which the sortis
 				 * being done. */
-    int resultCode;		/* Completion code for the lsort command.
+    int resultCode;         /* Completion code for the lsort command.
 				 * If an error occurs during the sort this
 				 * is changed from TCL_OK to  TCL_ERROR. */
 } SortInfo;
@@ -66,97 +66,72 @@ typedef struct SortInfo {
  * following values.
  */
 
-#define SORTMODE_ASCII      0
-#define SORTMODE_INTEGER    1
-#define SORTMODE_REAL       2
-#define SORTMODE_COMMAND    3
+#define SORTMODE_ASCII 0
+#define SORTMODE_INTEGER 1
+#define SORTMODE_REAL 2
+#define SORTMODE_COMMAND 3
 #define SORTMODE_DICTIONARY 4
 
 /*
  * Magic values for the index field of the SortInfo structure.
  * Note that the index "end-1" will be translated to SORTIDX_END-1, etc.
  */
-#define SORTIDX_NONE	-1		/* Not indexed; use whole value. */
-#define SORTIDX_END	-2		/* Indexed from end. */
+#define SORTIDX_NONE -1 /* Not indexed; use whole value. */
+#define SORTIDX_END -2  /* Indexed from end. */
 
 /*
  * Forward declarations for procedures defined in this file:
  */
 
-static void		AppendLocals _ANSI_ARGS_((Tcl_Interp *interp,
-			    Tcl_Obj *listPtr, CONST char *pattern,
-			    int includeLinks));
-static int		DictionaryCompare _ANSI_ARGS_((char *left,
-			    char *right));
-static int		InfoArgsCmd _ANSI_ARGS_((ClientData dummy,
-			    Tcl_Interp *interp, int objc,
-			    Tcl_Obj *CONST objv[]));
-static int		InfoBodyCmd _ANSI_ARGS_((ClientData dummy,
-			    Tcl_Interp *interp, int objc,
-			    Tcl_Obj *CONST objv[]));
-static int		InfoCmdCountCmd _ANSI_ARGS_((ClientData dummy,
-			    Tcl_Interp *interp, int objc,
-			    Tcl_Obj *CONST objv[]));
-static int		InfoCommandsCmd _ANSI_ARGS_((ClientData dummy,
-			    Tcl_Interp *interp, int objc,
-			    Tcl_Obj *CONST objv[]));
-static int		InfoCompleteCmd _ANSI_ARGS_((ClientData dummy,
-			    Tcl_Interp *interp, int objc,
-			    Tcl_Obj *CONST objv[]));
-static int		InfoDefaultCmd _ANSI_ARGS_((ClientData dummy,
-			    Tcl_Interp *interp, int objc,
-			    Tcl_Obj *CONST objv[]));
-static int		InfoExistsCmd _ANSI_ARGS_((ClientData dummy,
-			    Tcl_Interp *interp, int objc,
-			    Tcl_Obj *CONST objv[]));
-static int		InfoFunctionsCmd _ANSI_ARGS_((ClientData dummy,
-			    Tcl_Interp *interp, int objc,
-			    Tcl_Obj *CONST objv[]));
-static int		InfoGlobalsCmd _ANSI_ARGS_((ClientData dummy,
-			    Tcl_Interp *interp, int objc,
-			    Tcl_Obj *CONST objv[]));
-static int		InfoHostnameCmd _ANSI_ARGS_((ClientData dummy,
-			    Tcl_Interp *interp, int objc,
-			    Tcl_Obj *CONST objv[]));
-static int		InfoLevelCmd _ANSI_ARGS_((ClientData dummy,
-			    Tcl_Interp *interp, int objc,
-			    Tcl_Obj *CONST objv[]));
-static int		InfoLibraryCmd _ANSI_ARGS_((ClientData dummy,
-			    Tcl_Interp *interp, int objc,
-			    Tcl_Obj *CONST objv[]));
-static int		InfoLoadedCmd _ANSI_ARGS_((ClientData dummy,
-			    Tcl_Interp *interp, int objc,
-			    Tcl_Obj *CONST objv[]));
-static int		InfoLocalsCmd _ANSI_ARGS_((ClientData dummy,
-			    Tcl_Interp *interp, int objc,
-			    Tcl_Obj *CONST objv[]));
-static int		InfoNameOfExecutableCmd _ANSI_ARGS_((
-			    ClientData dummy, Tcl_Interp *interp, int objc,
-			    Tcl_Obj *CONST objv[]));
-static int		InfoPatchLevelCmd _ANSI_ARGS_((ClientData dummy,
-			    Tcl_Interp *interp, int objc,
-			    Tcl_Obj *CONST objv[]));
-static int		InfoProcsCmd _ANSI_ARGS_((ClientData dummy,
-			    Tcl_Interp *interp, int objc,
-			    Tcl_Obj *CONST objv[]));
-static int		InfoScriptCmd _ANSI_ARGS_((ClientData dummy,
-			    Tcl_Interp *interp, int objc,
-			    Tcl_Obj *CONST objv[]));
-static int		InfoSharedlibCmd _ANSI_ARGS_((ClientData dummy,
-			    Tcl_Interp *interp, int objc,
-			    Tcl_Obj *CONST objv[]));
-static int		InfoTclVersionCmd _ANSI_ARGS_((ClientData dummy,
-			    Tcl_Interp *interp, int objc,
-			    Tcl_Obj *CONST objv[]));
-static int		InfoVarsCmd _ANSI_ARGS_((ClientData dummy,
-			    Tcl_Interp *interp, int objc,
-			    Tcl_Obj *CONST objv[]));
-static SortElement *    MergeSort _ANSI_ARGS_((SortElement *headPt,
-			    SortInfo *infoPtr));
-static SortElement *    MergeLists _ANSI_ARGS_((SortElement *leftPtr,
-			    SortElement *rightPtr, SortInfo *infoPtr));
-static int		SortCompare _ANSI_ARGS_((Tcl_Obj *firstPtr,
-			    Tcl_Obj *second, SortInfo *infoPtr));
+static void AppendLocals _ANSI_ARGS_((Tcl_Interp * interp, Tcl_Obj *listPtr, CONST char *pattern,
+                                      int includeLinks));
+static int DictionaryCompare _ANSI_ARGS_((char *left, char *right));
+static int InfoArgsCmd _ANSI_ARGS_((ClientData dummy, Tcl_Interp *interp, int objc,
+                                    Tcl_Obj *CONST objv[]));
+static int InfoBodyCmd _ANSI_ARGS_((ClientData dummy, Tcl_Interp *interp, int objc,
+                                    Tcl_Obj *CONST objv[]));
+static int InfoCmdCountCmd _ANSI_ARGS_((ClientData dummy, Tcl_Interp *interp, int objc,
+                                        Tcl_Obj *CONST objv[]));
+static int InfoCommandsCmd _ANSI_ARGS_((ClientData dummy, Tcl_Interp *interp, int objc,
+                                        Tcl_Obj *CONST objv[]));
+static int InfoCompleteCmd _ANSI_ARGS_((ClientData dummy, Tcl_Interp *interp, int objc,
+                                        Tcl_Obj *CONST objv[]));
+static int InfoDefaultCmd _ANSI_ARGS_((ClientData dummy, Tcl_Interp *interp, int objc,
+                                       Tcl_Obj *CONST objv[]));
+static int InfoExistsCmd _ANSI_ARGS_((ClientData dummy, Tcl_Interp *interp, int objc,
+                                      Tcl_Obj *CONST objv[]));
+static int InfoFunctionsCmd _ANSI_ARGS_((ClientData dummy, Tcl_Interp *interp, int objc,
+                                         Tcl_Obj *CONST objv[]));
+static int InfoGlobalsCmd _ANSI_ARGS_((ClientData dummy, Tcl_Interp *interp, int objc,
+                                       Tcl_Obj *CONST objv[]));
+static int InfoHostnameCmd _ANSI_ARGS_((ClientData dummy, Tcl_Interp *interp, int objc,
+                                        Tcl_Obj *CONST objv[]));
+static int InfoLevelCmd _ANSI_ARGS_((ClientData dummy, Tcl_Interp *interp, int objc,
+                                     Tcl_Obj *CONST objv[]));
+static int InfoLibraryCmd _ANSI_ARGS_((ClientData dummy, Tcl_Interp *interp, int objc,
+                                       Tcl_Obj *CONST objv[]));
+static int InfoLoadedCmd _ANSI_ARGS_((ClientData dummy, Tcl_Interp *interp, int objc,
+                                      Tcl_Obj *CONST objv[]));
+static int InfoLocalsCmd _ANSI_ARGS_((ClientData dummy, Tcl_Interp *interp, int objc,
+                                      Tcl_Obj *CONST objv[]));
+static int InfoNameOfExecutableCmd _ANSI_ARGS_((ClientData dummy, Tcl_Interp *interp, int objc,
+                                                Tcl_Obj *CONST objv[]));
+static int InfoPatchLevelCmd _ANSI_ARGS_((ClientData dummy, Tcl_Interp *interp, int objc,
+                                          Tcl_Obj *CONST objv[]));
+static int InfoProcsCmd _ANSI_ARGS_((ClientData dummy, Tcl_Interp *interp, int objc,
+                                     Tcl_Obj *CONST objv[]));
+static int InfoScriptCmd _ANSI_ARGS_((ClientData dummy, Tcl_Interp *interp, int objc,
+                                      Tcl_Obj *CONST objv[]));
+static int InfoSharedlibCmd _ANSI_ARGS_((ClientData dummy, Tcl_Interp *interp, int objc,
+                                         Tcl_Obj *CONST objv[]));
+static int InfoTclVersionCmd _ANSI_ARGS_((ClientData dummy, Tcl_Interp *interp, int objc,
+                                          Tcl_Obj *CONST objv[]));
+static int InfoVarsCmd _ANSI_ARGS_((ClientData dummy, Tcl_Interp *interp, int objc,
+                                    Tcl_Obj *CONST objv[]));
+static SortElement *MergeSort _ANSI_ARGS_((SortElement * headPt, SortInfo *infoPtr));
+static SortElement *MergeLists _ANSI_ARGS_((SortElement * leftPtr, SortElement *rightPtr,
+                                            SortInfo *infoPtr));
+static int SortCompare _ANSI_ARGS_((Tcl_Obj * firstPtr, Tcl_Obj *second, SortInfo *infoPtr));
 
 /*
  *----------------------------------------------------------------------
@@ -179,16 +154,15 @@ static int		SortCompare _ANSI_ARGS_((Tcl_Obj *firstPtr,
  *----------------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-int
-Tcl_IfObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+/* ARGSUSED */
+int Tcl_IfObjCmd(ClientData dummy, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
-    int thenScriptIndex = 0;	/* then script to be evaled after syntax check */
+    int thenScriptIndex = 0; /* then script to be evaled after syntax check */
     int i, result, value;
     char *clause;
     i = 1;
     while (1) {
-	/*
+        /*
 	 * At this point in the loop, objv and objc refer to an expression
 	 * to test, either for the main expression or an expression
 	 * following an "elseif".  The arguments after the expression must
@@ -196,56 +170,56 @@ Tcl_IfObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST obj
 	 * true.
 	 */
 
-	if (i >= objc) {
-	    clause = Tcl_GetString(objv[i-1]);
-	    Tcl_AppendResult(interp, "wrong # args: no expression after \"",
-		    clause, "\" argument", (char *) NULL);
-	    return TCL_ERROR;
-	}
-	if (!thenScriptIndex) {
-	    result = Tcl_ExprBooleanObj(interp, objv[i], &value);
-	    if (result != TCL_OK) {
-		return result;
-	    }
-	}
-	i++;
-	if (i >= objc) {
-	    missingScript:
-	    clause = Tcl_GetString(objv[i-1]);
-	    Tcl_AppendResult(interp, "wrong # args: no script following \"",
-		    clause, "\" argument", (char *) NULL);
-	    return TCL_ERROR;
-	}
-	clause = Tcl_GetString(objv[i]);
-	if ((i < objc) && (strcmp(clause, "then") == 0)) {
-	    i++;
-	}
-	if (i >= objc) {
-	    goto missingScript;
-	}
-	if (value) {
-	    thenScriptIndex = i;
-	    value = 0;
-	}
+        if (i >= objc) {
+            clause = Tcl_GetString(objv[i - 1]);
+            Tcl_AppendResult(interp, "wrong # args: no expression after \"", clause, "\" argument",
+                             (char *)NULL);
+            return TCL_ERROR;
+        }
+        if (!thenScriptIndex) {
+            result = Tcl_ExprBooleanObj(interp, objv[i], &value);
+            if (result != TCL_OK) {
+                return result;
+            }
+        }
+        i++;
+        if (i >= objc) {
+        missingScript:
+            clause = Tcl_GetString(objv[i - 1]);
+            Tcl_AppendResult(interp, "wrong # args: no script following \"", clause, "\" argument",
+                             (char *)NULL);
+            return TCL_ERROR;
+        }
+        clause = Tcl_GetString(objv[i]);
+        if ((i < objc) && (strcmp(clause, "then") == 0)) {
+            i++;
+        }
+        if (i >= objc) {
+            goto missingScript;
+        }
+        if (value) {
+            thenScriptIndex = i;
+            value = 0;
+        }
 
-	/*
+        /*
 	 * The expression evaluated to false.  Skip the command, then
 	 * see if there is an "else" or "elseif" clause.
 	 */
 
-	i++;
-	if (i >= objc) {
-	    if (thenScriptIndex) {
-		return Tcl_EvalObjEx(interp, objv[thenScriptIndex], 0);
-	    }
-	    return TCL_OK;
-	}
-	clause = Tcl_GetString(objv[i]);
-	if ((clause[0] == 'e') && (strcmp(clause, "elseif") == 0)) {
-	    i++;
-	    continue;
-	}
-	break;
+        i++;
+        if (i >= objc) {
+            if (thenScriptIndex) {
+                return Tcl_EvalObjEx(interp, objv[thenScriptIndex], 0);
+            }
+            return TCL_OK;
+        }
+        clause = Tcl_GetString(objv[i]);
+        if ((clause[0] == 'e') && (strcmp(clause, "elseif") == 0)) {
+            i++;
+            continue;
+        }
+        break;
     }
 
     /*
@@ -255,22 +229,21 @@ Tcl_IfObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST obj
      */
 
     if (strcmp(clause, "else") == 0) {
-	i++;
-	if (i >= objc) {
-	    Tcl_AppendResult(interp,
-		    "wrong # args: no script following \"else\" argument",
-		    (char *) NULL);
-	    return TCL_ERROR;
-	}
+        i++;
+        if (i >= objc) {
+            Tcl_AppendResult(interp, "wrong # args: no script following \"else\" argument",
+                             (char *)NULL);
+            return TCL_ERROR;
+        }
     }
     if (i < objc - 1) {
-	Tcl_AppendResult(interp,
-		"wrong # args: extra words after \"else\" clause in \"if\" command",
-		(char *) NULL);
-	return TCL_ERROR;
+        Tcl_AppendResult(interp,
+                         "wrong # args: extra words after \"else\" clause in \"if\" command",
+                         (char *)NULL);
+        return TCL_ERROR;
     }
     if (thenScriptIndex) {
-	return Tcl_EvalObjEx(interp, objv[thenScriptIndex], 0);
+        return Tcl_EvalObjEx(interp, objv[thenScriptIndex], 0);
     }
     return Tcl_EvalObjEx(interp, objv[i], 0);
 }
@@ -296,16 +269,15 @@ Tcl_IfObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST obj
  *----------------------------------------------------------------------
  */
 
-    /* ARGSUSED */
-int
-Tcl_IncrObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+/* ARGSUSED */
+int Tcl_IncrObjCmd(ClientData dummy, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
     long incrAmount;
     Tcl_Obj *newValuePtr;
 
     if ((objc != 2) && (objc != 3)) {
         Tcl_WrongNumArgs(interp, 1, objv, "varName ?increment?");
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
 
     /*
@@ -313,45 +285,43 @@ Tcl_IncrObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST o
      */
 
     if (objc == 2) {
-	incrAmount = 1;
+        incrAmount = 1;
     } else {
-	if (Tcl_GetLongFromObj(interp, objv[2], &incrAmount) != TCL_OK) {
-	    Tcl_AddErrorInfo(interp, "\n    (reading increment)");
-	    return TCL_ERROR;
-	}
-	/*
+        if (Tcl_GetLongFromObj(interp, objv[2], &incrAmount) != TCL_OK) {
+            Tcl_AddErrorInfo(interp, "\n    (reading increment)");
+            return TCL_ERROR;
+        }
+        /*
 	 * Need to be a bit cautious to ensure that [expr]-like rules
 	 * are enforced for interpretation of wide integers, despite
 	 * the fact that the underlying API itself is a 'long' only one.
 	 */
-	if (objv[2]->typePtr == &tclIntType) {
-	    incrAmount = objv[2]->internalRep.longValue;
-	} else if (objv[2]->typePtr == &tclWideIntType) {
-	    TclGetLongFromWide(incrAmount,objv[2]);
-	} else {
-	    Tcl_WideInt wide;
+        if (objv[2]->typePtr == &tclIntType) {
+            incrAmount = objv[2]->internalRep.longValue;
+        } else if (objv[2]->typePtr == &tclWideIntType) {
+            TclGetLongFromWide(incrAmount, objv[2]);
+        } else {
+            Tcl_WideInt wide;
 
-	    if (Tcl_GetWideIntFromObj(interp, objv[2], &wide) != TCL_OK) {
-		Tcl_AddErrorInfo(interp, "\n    (reading increment)");
-		return TCL_ERROR;
-	    }
-	    incrAmount = Tcl_WideAsLong(wide);
-	    if ((wide <= Tcl_LongAsWide(LONG_MAX))
-		    && (wide >= Tcl_LongAsWide(LONG_MIN))) {
-		objv[2]->typePtr = &tclIntType;
-		objv[2]->internalRep.longValue = incrAmount;
-	    }
-	}
+            if (Tcl_GetWideIntFromObj(interp, objv[2], &wide) != TCL_OK) {
+                Tcl_AddErrorInfo(interp, "\n    (reading increment)");
+                return TCL_ERROR;
+            }
+            incrAmount = Tcl_WideAsLong(wide);
+            if ((wide <= Tcl_LongAsWide(LONG_MAX)) && (wide >= Tcl_LongAsWide(LONG_MIN))) {
+                objv[2]->typePtr = &tclIntType;
+                objv[2]->internalRep.longValue = incrAmount;
+            }
+        }
     }
 
     /*
      * Increment the variable's value.
      */
 
-    newValuePtr = TclIncrVar2(interp, objv[1], (Tcl_Obj *) NULL, incrAmount,
-	    TCL_LEAVE_ERR_MSG);
+    newValuePtr = TclIncrVar2(interp, objv[1], (Tcl_Obj *)NULL, incrAmount, TCL_LEAVE_ERR_MSG);
     if (newValuePtr == NULL) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
 
     /*
@@ -380,23 +350,53 @@ Tcl_IncrObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST o
  *----------------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-int
-Tcl_InfoObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+/* ARGSUSED */
+int Tcl_InfoObjCmd(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
-    static CONST char *subCmds[] = {
-            "args", "body", "cmdcount", "commands",
-	     "complete", "default", "exists", "functions", "globals",
-	     "hostname", "level", "library", "loaded",
-	     "locals", "nameofexecutable", "patchlevel", "procs",
-	     "script", "sharedlibextension", "tclversion", "vars",
-	     (char *) NULL};
+    static CONST char *subCmds[] = { "args",
+                                     "body",
+                                     "cmdcount",
+                                     "commands",
+                                     "complete",
+                                     "default",
+                                     "exists",
+                                     "functions",
+                                     "globals",
+                                     "hostname",
+                                     "level",
+                                     "library",
+                                     "loaded",
+                                     "locals",
+                                     "nameofexecutable",
+                                     "patchlevel",
+                                     "procs",
+                                     "script",
+                                     "sharedlibextension",
+                                     "tclversion",
+                                     "vars",
+                                     (char *)NULL };
     enum ISubCmdIdx {
-	    IArgsIdx, IBodyIdx, ICmdCountIdx, ICommandsIdx,
-	    ICompleteIdx, IDefaultIdx, IExistsIdx, IFunctionsIdx, IGlobalsIdx,
-	    IHostnameIdx, ILevelIdx, ILibraryIdx, ILoadedIdx,
-	    ILocalsIdx, INameOfExecutableIdx, IPatchLevelIdx, IProcsIdx,
-	    IScriptIdx, ISharedLibExtensionIdx, ITclVersionIdx, IVarsIdx
+        IArgsIdx,
+        IBodyIdx,
+        ICmdCountIdx,
+        ICommandsIdx,
+        ICompleteIdx,
+        IDefaultIdx,
+        IExistsIdx,
+        IFunctionsIdx,
+        IGlobalsIdx,
+        IHostnameIdx,
+        ILevelIdx,
+        ILibraryIdx,
+        ILoadedIdx,
+        ILocalsIdx,
+        INameOfExecutableIdx,
+        IPatchLevelIdx,
+        IProcsIdx,
+        IScriptIdx,
+        ISharedLibExtensionIdx,
+        ITclVersionIdx,
+        IVarsIdx
     };
     int index, result;
 
@@ -405,76 +405,75 @@ Tcl_InfoObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CO
         return TCL_ERROR;
     }
 
-    result = Tcl_GetIndexFromObj(interp, objv[1], subCmds, "option", 0,
-	    (int *) &index);
+    result = Tcl_GetIndexFromObj(interp, objv[1], subCmds, "option", 0, (int *)&index);
     if (result != TCL_OK) {
-	return result;
+        return result;
     }
 
     switch (index) {
-        case IArgsIdx:
-	    result = InfoArgsCmd(clientData, interp, objc, objv);
-            break;
-	case IBodyIdx:
-	    result = InfoBodyCmd(clientData, interp, objc, objv);
-	    break;
-	case ICmdCountIdx:
-	    result = InfoCmdCountCmd(clientData, interp, objc, objv);
-	    break;
-        case ICommandsIdx:
-	    result = InfoCommandsCmd(clientData, interp, objc, objv);
-	    break;
-        case ICompleteIdx:
-	    result = InfoCompleteCmd(clientData, interp, objc, objv);
-	    break;
-	case IDefaultIdx:
-	    result = InfoDefaultCmd(clientData, interp, objc, objv);
-	    break;
-	case IExistsIdx:
-	    result = InfoExistsCmd(clientData, interp, objc, objv);
-	    break;
-	case IFunctionsIdx:
-	    result = InfoFunctionsCmd(clientData, interp, objc, objv);
-	    break;
-        case IGlobalsIdx:
-	    result = InfoGlobalsCmd(clientData, interp, objc, objv);
-	    break;
-        case IHostnameIdx:
-	    result = InfoHostnameCmd(clientData, interp, objc, objv);
-	    break;
-	case ILevelIdx:
-	    result = InfoLevelCmd(clientData, interp, objc, objv);
-	    break;
-	case ILibraryIdx:
-	    result = InfoLibraryCmd(clientData, interp, objc, objv);
-	    break;
-        case ILoadedIdx:
-	    result = InfoLoadedCmd(clientData, interp, objc, objv);
-	    break;
-        case ILocalsIdx:
-	    result = InfoLocalsCmd(clientData, interp, objc, objv);
-	    break;
-	case INameOfExecutableIdx:
-	    result = InfoNameOfExecutableCmd(clientData, interp, objc, objv);
-	    break;
-	case IPatchLevelIdx:
-	    result = InfoPatchLevelCmd(clientData, interp, objc, objv);
-	    break;
-        case IProcsIdx:
-	    result = InfoProcsCmd(clientData, interp, objc, objv);
-	    break;
-        case IScriptIdx:
-	    result = InfoScriptCmd(clientData, interp, objc, objv);
-	    break;
-	case ISharedLibExtensionIdx:
-	    result = InfoSharedlibCmd(clientData, interp, objc, objv);
-	    break;
-	case ITclVersionIdx:
-	    result = InfoTclVersionCmd(clientData, interp, objc, objv);
-	    break;
-	case IVarsIdx:
-	    result = InfoVarsCmd(clientData, interp, objc, objv);
-	    break;
+    case IArgsIdx:
+        result = InfoArgsCmd(clientData, interp, objc, objv);
+        break;
+    case IBodyIdx:
+        result = InfoBodyCmd(clientData, interp, objc, objv);
+        break;
+    case ICmdCountIdx:
+        result = InfoCmdCountCmd(clientData, interp, objc, objv);
+        break;
+    case ICommandsIdx:
+        result = InfoCommandsCmd(clientData, interp, objc, objv);
+        break;
+    case ICompleteIdx:
+        result = InfoCompleteCmd(clientData, interp, objc, objv);
+        break;
+    case IDefaultIdx:
+        result = InfoDefaultCmd(clientData, interp, objc, objv);
+        break;
+    case IExistsIdx:
+        result = InfoExistsCmd(clientData, interp, objc, objv);
+        break;
+    case IFunctionsIdx:
+        result = InfoFunctionsCmd(clientData, interp, objc, objv);
+        break;
+    case IGlobalsIdx:
+        result = InfoGlobalsCmd(clientData, interp, objc, objv);
+        break;
+    case IHostnameIdx:
+        result = InfoHostnameCmd(clientData, interp, objc, objv);
+        break;
+    case ILevelIdx:
+        result = InfoLevelCmd(clientData, interp, objc, objv);
+        break;
+    case ILibraryIdx:
+        result = InfoLibraryCmd(clientData, interp, objc, objv);
+        break;
+    case ILoadedIdx:
+        result = InfoLoadedCmd(clientData, interp, objc, objv);
+        break;
+    case ILocalsIdx:
+        result = InfoLocalsCmd(clientData, interp, objc, objv);
+        break;
+    case INameOfExecutableIdx:
+        result = InfoNameOfExecutableCmd(clientData, interp, objc, objv);
+        break;
+    case IPatchLevelIdx:
+        result = InfoPatchLevelCmd(clientData, interp, objc, objv);
+        break;
+    case IProcsIdx:
+        result = InfoProcsCmd(clientData, interp, objc, objv);
+        break;
+    case IScriptIdx:
+        result = InfoScriptCmd(clientData, interp, objc, objv);
+        break;
+    case ISharedLibExtensionIdx:
+        result = InfoSharedlibCmd(clientData, interp, objc, objv);
+        break;
+    case ITclVersionIdx:
+        result = InfoTclVersionCmd(clientData, interp, objc, objv);
+        break;
+    case IVarsIdx:
+        result = InfoVarsCmd(clientData, interp, objc, objv);
+        break;
     }
     return result;
 }
@@ -499,10 +498,9 @@ Tcl_InfoObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CO
  *----------------------------------------------------------------------
  */
 
-static int
-InfoArgsCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+static int InfoArgsCmd(ClientData dummy, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
-    register Interp *iPtr = (Interp *) interp;
+    register Interp *iPtr = (Interp *)interp;
     char *name;
     Proc *procPtr;
     CompiledLocal *localPtr;
@@ -516,8 +514,8 @@ InfoArgsCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv
     name = Tcl_GetString(objv[2]);
     procPtr = TclFindProc(iPtr, name);
     if (procPtr == NULL) {
-        Tcl_AppendStringsToObj(Tcl_GetObjResult(interp),
-                "\"", name, "\" isn't a procedure", (char *) NULL);
+        Tcl_AppendStringsToObj(Tcl_GetObjResult(interp), "\"", name, "\" isn't a procedure",
+                               (char *)NULL);
         return TCL_ERROR;
     }
 
@@ -525,12 +523,10 @@ InfoArgsCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv
      * Build a return list containing the arguments.
      */
 
-    listObjPtr = Tcl_NewListObj(0, (Tcl_Obj **) NULL);
-    for (localPtr = procPtr->firstLocalPtr;  localPtr != NULL;
-            localPtr = localPtr->nextPtr) {
+    listObjPtr = Tcl_NewListObj(0, (Tcl_Obj **)NULL);
+    for (localPtr = procPtr->firstLocalPtr; localPtr != NULL; localPtr = localPtr->nextPtr) {
         if (TclIsVarArgument(localPtr)) {
-            Tcl_ListObjAppendElement(interp, listObjPtr,
-		    Tcl_NewStringObj(localPtr->name, -1));
+            Tcl_ListObjAppendElement(interp, listObjPtr, Tcl_NewStringObj(localPtr->name, -1));
         }
     }
     Tcl_SetObjResult(interp, listObjPtr);
@@ -557,10 +553,9 @@ InfoArgsCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv
  *----------------------------------------------------------------------
  */
 
-static int
-InfoBodyCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+static int InfoBodyCmd(ClientData dummy, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
-    register Interp *iPtr = (Interp *) interp;
+    register Interp *iPtr = (Interp *)interp;
     char *name;
     Proc *procPtr;
     Tcl_Obj *bodyPtr, *resultPtr;
@@ -573,8 +568,8 @@ InfoBodyCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv
     name = Tcl_GetString(objv[2]);
     procPtr = TclFindProc(iPtr, name);
     if (procPtr == NULL) {
-        Tcl_AppendStringsToObj(Tcl_GetObjResult(interp),
-		"\"", name, "\" isn't a procedure", (char *) NULL);
+        Tcl_AppendStringsToObj(Tcl_GetObjResult(interp), "\"", name, "\" isn't a procedure",
+                               (char *)NULL);
         return TCL_ERROR;
     }
 
@@ -589,11 +584,11 @@ InfoBodyCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv
 
     bodyPtr = procPtr->bodyPtr;
     if (bodyPtr->bytes == NULL) {
-	/*
+        /*
 	 * The string rep might not be valid if the procedure has
 	 * never been run before.  [Bug #545644]
 	 */
-	(void) Tcl_GetString(bodyPtr);
+        (void)Tcl_GetString(bodyPtr);
     }
     resultPtr = Tcl_NewStringObj(bodyPtr->bytes, bodyPtr->length);
 
@@ -622,10 +617,9 @@ InfoBodyCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv
  *----------------------------------------------------------------------
  */
 
-static int
-InfoCmdCountCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+static int InfoCmdCountCmd(ClientData dummy, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
-    Interp *iPtr = (Interp *) interp;
+    Interp *iPtr = (Interp *)interp;
 
     if (objc != 2) {
         Tcl_WrongNumArgs(interp, 2, objv, NULL);
@@ -660,18 +654,17 @@ InfoCmdCountCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST 
  *----------------------------------------------------------------------
  */
 
-static int
-InfoCommandsCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+static int InfoCommandsCmd(ClientData dummy, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
     char *cmdName, *pattern;
     CONST char *simplePattern;
     register Tcl_HashEntry *entryPtr;
     Tcl_HashSearch search;
     Namespace *nsPtr;
-    Namespace *globalNsPtr = (Namespace *) Tcl_GetGlobalNamespace(interp);
-    Namespace *currNsPtr   = (Namespace *) Tcl_GetCurrentNamespace(interp);
+    Namespace *globalNsPtr = (Namespace *)Tcl_GetGlobalNamespace(interp);
+    Namespace *currNsPtr = (Namespace *)Tcl_GetCurrentNamespace(interp);
     Tcl_Obj *listPtr, *elemObjPtr;
-    int specificNsInPattern = 0;  /* Init. to avoid compiler warning. */
+    int specificNsInPattern = 0; /* Init. to avoid compiler warning. */
     Tcl_Command cmd;
 
     /*
@@ -681,10 +674,10 @@ InfoCommandsCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST 
 
     if (objc == 2) {
         simplePattern = NULL;
-	nsPtr = currNsPtr;
-	specificNsInPattern = 0;
+        nsPtr = currNsPtr;
+        specificNsInPattern = 0;
     } else if (objc == 3) {
-	/*
+        /*
 	 * From the pattern, get the effective namespace and the simple
 	 * pattern (no namespace qualifiers or ::'s) at the end. If an
 	 * error was found while parsing the pattern, return it. Otherwise,
@@ -692,16 +685,15 @@ InfoCommandsCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST 
 	 * return an empty list since no commands there can be found.
 	 */
 
-	Namespace *dummy1NsPtr, *dummy2NsPtr;
+        Namespace *dummy1NsPtr, *dummy2NsPtr;
 
+        pattern = Tcl_GetString(objv[2]);
+        TclGetNamespaceForQualName(interp, pattern, (Namespace *)NULL,
+                                   /*flags*/ 0, &nsPtr, &dummy1NsPtr, &dummy2NsPtr, &simplePattern);
 
-	pattern = Tcl_GetString(objv[2]);
-	TclGetNamespaceForQualName(interp, pattern, (Namespace *) NULL,
-           /*flags*/ 0, &nsPtr, &dummy1NsPtr, &dummy2NsPtr, &simplePattern);
-
-	if (nsPtr != NULL) {	/* we successfully found the pattern's ns */
-	    specificNsInPattern = (strcmp(simplePattern, pattern) != 0);
-	}
+        if (nsPtr != NULL) { /* we successfully found the pattern's ns */
+            specificNsInPattern = (strcmp(simplePattern, pattern) != 0);
+        }
     } else {
         Tcl_WrongNumArgs(interp, 2, objv, "?pattern?");
         return TCL_ERROR;
@@ -714,27 +706,26 @@ InfoCommandsCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST 
      * with the namespace name.
      */
 
-    listPtr = Tcl_NewListObj(0, (Tcl_Obj **) NULL);
+    listPtr = Tcl_NewListObj(0, (Tcl_Obj **)NULL);
 
     if (nsPtr != NULL) {
-	entryPtr = Tcl_FirstHashEntry(&nsPtr->cmdTable, &search);
-	while (entryPtr != NULL) {
-	    cmdName = Tcl_GetHashKey(&nsPtr->cmdTable, entryPtr);
-	    if ((simplePattern == NULL)
-	            || Tcl_StringMatch(cmdName, simplePattern)) {
-		if (specificNsInPattern) {
-		    cmd = (Tcl_Command) Tcl_GetHashValue(entryPtr);
-		    elemObjPtr = Tcl_NewObj();
-		    Tcl_GetCommandFullName(interp, cmd, elemObjPtr);
-		} else {
-		    elemObjPtr = Tcl_NewStringObj(cmdName, -1);
-		}
-		Tcl_ListObjAppendElement(interp, listPtr, elemObjPtr);
-	    }
-	    entryPtr = Tcl_NextHashEntry(&search);
-	}
+        entryPtr = Tcl_FirstHashEntry(&nsPtr->cmdTable, &search);
+        while (entryPtr != NULL) {
+            cmdName = Tcl_GetHashKey(&nsPtr->cmdTable, entryPtr);
+            if ((simplePattern == NULL) || Tcl_StringMatch(cmdName, simplePattern)) {
+                if (specificNsInPattern) {
+                    cmd = (Tcl_Command)Tcl_GetHashValue(entryPtr);
+                    elemObjPtr = Tcl_NewObj();
+                    Tcl_GetCommandFullName(interp, cmd, elemObjPtr);
+                } else {
+                    elemObjPtr = Tcl_NewStringObj(cmdName, -1);
+                }
+                Tcl_ListObjAppendElement(interp, listPtr, elemObjPtr);
+            }
+            entryPtr = Tcl_NextHashEntry(&search);
+        }
 
-	/*
+        /*
 	 * If the effective namespace isn't the global :: namespace, and a
 	 * specific namespace wasn't requested in the pattern, then add in
 	 * all global :: commands that match the simple pattern. Of course,
@@ -742,20 +733,18 @@ InfoCommandsCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST 
 	 * the effective namespace.
 	 */
 
-	if ((nsPtr != globalNsPtr) && !specificNsInPattern) {
-	    entryPtr = Tcl_FirstHashEntry(&globalNsPtr->cmdTable, &search);
-	    while (entryPtr != NULL) {
-		cmdName = Tcl_GetHashKey(&globalNsPtr->cmdTable, entryPtr);
-		if ((simplePattern == NULL)
-	                || Tcl_StringMatch(cmdName, simplePattern)) {
-		    if (Tcl_FindHashEntry(&nsPtr->cmdTable, cmdName) == NULL) {
-			Tcl_ListObjAppendElement(interp, listPtr,
-				Tcl_NewStringObj(cmdName, -1));
-		    }
-		}
-		entryPtr = Tcl_NextHashEntry(&search);
-	    }
-	}
+        if ((nsPtr != globalNsPtr) && !specificNsInPattern) {
+            entryPtr = Tcl_FirstHashEntry(&globalNsPtr->cmdTable, &search);
+            while (entryPtr != NULL) {
+                cmdName = Tcl_GetHashKey(&globalNsPtr->cmdTable, entryPtr);
+                if ((simplePattern == NULL) || Tcl_StringMatch(cmdName, simplePattern)) {
+                    if (Tcl_FindHashEntry(&nsPtr->cmdTable, cmdName) == NULL) {
+                        Tcl_ListObjAppendElement(interp, listPtr, Tcl_NewStringObj(cmdName, -1));
+                    }
+                }
+                entryPtr = Tcl_NextHashEntry(&search);
+            }
+        }
     }
 
     Tcl_SetObjResult(interp, listPtr);
@@ -783,8 +772,7 @@ InfoCommandsCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST 
  *----------------------------------------------------------------------
  */
 
-static int
-InfoCompleteCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+static int InfoCompleteCmd(ClientData dummy, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
     if (objc != 3) {
         Tcl_WrongNumArgs(interp, 2, objv, "command");
@@ -792,9 +780,9 @@ InfoCompleteCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST 
     }
 
     if (TclObjCommandComplete(objv[2])) {
-	Tcl_SetIntObj(Tcl_GetObjResult(interp), 1);
+        Tcl_SetIntObj(Tcl_GetObjResult(interp), 1);
     } else {
-	Tcl_SetIntObj(Tcl_GetObjResult(interp), 0);
+        Tcl_SetIntObj(Tcl_GetObjResult(interp), 0);
     }
 
     return TCL_OK;
@@ -821,10 +809,9 @@ InfoCompleteCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST 
  *----------------------------------------------------------------------
  */
 
-static int
-InfoDefaultCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+static int InfoDefaultCmd(ClientData dummy, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
-    Interp *iPtr = (Interp *) interp;
+    Interp *iPtr = (Interp *)interp;
     char *procName, *argName, *varName;
     Proc *procPtr;
     CompiledLocal *localPtr;
@@ -840,44 +827,39 @@ InfoDefaultCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST o
 
     procPtr = TclFindProc(iPtr, procName);
     if (procPtr == NULL) {
-	Tcl_AppendStringsToObj(Tcl_GetObjResult(interp),
-		"\"", procName, "\" isn't a procedure", (char *) NULL);
+        Tcl_AppendStringsToObj(Tcl_GetObjResult(interp), "\"", procName, "\" isn't a procedure",
+                               (char *)NULL);
         return TCL_ERROR;
     }
 
-    for (localPtr = procPtr->firstLocalPtr;  localPtr != NULL;
-            localPtr = localPtr->nextPtr) {
-        if (TclIsVarArgument(localPtr)
-		&& (strcmp(argName, localPtr->name) == 0)) {
+    for (localPtr = procPtr->firstLocalPtr; localPtr != NULL; localPtr = localPtr->nextPtr) {
+        if (TclIsVarArgument(localPtr) && (strcmp(argName, localPtr->name) == 0)) {
             if (localPtr->defValuePtr != NULL) {
-		valueObjPtr = Tcl_ObjSetVar2(interp, objv[4], NULL,
-			localPtr->defValuePtr, 0);
+                valueObjPtr = Tcl_ObjSetVar2(interp, objv[4], NULL, localPtr->defValuePtr, 0);
                 if (valueObjPtr == NULL) {
-                    defStoreError:
-		    varName = Tcl_GetString(objv[4]);
-		    Tcl_AppendStringsToObj(Tcl_GetObjResult(interp),
-	                    "couldn't store default value in variable \"",
-			    varName, "\"", (char *) NULL);
+                defStoreError:
+                    varName = Tcl_GetString(objv[4]);
+                    Tcl_AppendStringsToObj(Tcl_GetObjResult(interp),
+                                           "couldn't store default value in variable \"", varName,
+                                           "\"", (char *)NULL);
                     return TCL_ERROR;
                 }
-		Tcl_SetIntObj(Tcl_GetObjResult(interp), 1);
+                Tcl_SetIntObj(Tcl_GetObjResult(interp), 1);
             } else {
                 Tcl_Obj *nullObjPtr = Tcl_NewObj();
-                valueObjPtr = Tcl_ObjSetVar2(interp, objv[4], NULL,
-			nullObjPtr, 0);
+                valueObjPtr = Tcl_ObjSetVar2(interp, objv[4], NULL, nullObjPtr, 0);
                 if (valueObjPtr == NULL) {
                     Tcl_DecrRefCount(nullObjPtr); /* free unneeded obj */
                     goto defStoreError;
                 }
-		Tcl_SetIntObj(Tcl_GetObjResult(interp), 0);
+                Tcl_SetIntObj(Tcl_GetObjResult(interp), 0);
             }
             return TCL_OK;
         }
     }
 
-    Tcl_AppendStringsToObj(Tcl_GetObjResult(interp),
-	    "procedure \"", procName, "\" doesn't have an argument \"",
-	    argName, "\"", (char *) NULL);
+    Tcl_AppendStringsToObj(Tcl_GetObjResult(interp), "procedure \"", procName,
+                           "\" doesn't have an argument \"", argName, "\"", (char *)NULL);
     return TCL_ERROR;
 }
 
@@ -901,8 +883,7 @@ InfoDefaultCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST o
  *----------------------------------------------------------------------
  */
 
-static int
-InfoExistsCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+static int InfoExistsCmd(ClientData dummy, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
     char *varName;
     Var *varPtr;
@@ -943,8 +924,7 @@ InfoExistsCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST ob
  *----------------------------------------------------------------------
  */
 
-static int
-InfoFunctionsCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+static int InfoFunctionsCmd(ClientData dummy, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
     char *pattern;
     Tcl_Obj *listPtr;
@@ -960,7 +940,7 @@ InfoFunctionsCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST
 
     listPtr = Tcl_ListMathFuncs(interp, pattern);
     if (listPtr == NULL) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
     Tcl_SetObjResult(interp, listPtr);
     return TCL_OK;
@@ -987,11 +967,10 @@ InfoFunctionsCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST
  *----------------------------------------------------------------------
  */
 
-static int
-InfoGlobalsCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+static int InfoGlobalsCmd(ClientData dummy, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
     char *varName, *pattern;
-    Namespace *globalNsPtr = (Namespace *) Tcl_GetGlobalNamespace(interp);
+    Namespace *globalNsPtr = (Namespace *)Tcl_GetGlobalNamespace(interp);
     register Tcl_HashEntry *entryPtr;
     Tcl_HashSearch search;
     Var *varPtr;
@@ -1011,18 +990,16 @@ InfoGlobalsCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST o
      * list of all global variables that match the pattern.
      */
 
-    listPtr = Tcl_NewListObj(0, (Tcl_Obj **) NULL);
-    for (entryPtr = Tcl_FirstHashEntry(&globalNsPtr->varTable, &search);
-            entryPtr != NULL;
-            entryPtr = Tcl_NextHashEntry(&search)) {
-        varPtr = (Var *) Tcl_GetHashValue(entryPtr);
+    listPtr = Tcl_NewListObj(0, (Tcl_Obj **)NULL);
+    for (entryPtr = Tcl_FirstHashEntry(&globalNsPtr->varTable, &search); entryPtr != NULL;
+         entryPtr = Tcl_NextHashEntry(&search)) {
+        varPtr = (Var *)Tcl_GetHashValue(entryPtr);
         if (TclIsVarUndefined(varPtr)) {
             continue;
         }
         varName = Tcl_GetHashKey(&globalNsPtr->varTable, entryPtr);
         if ((pattern == NULL) || Tcl_StringMatch(varName, pattern)) {
-            Tcl_ListObjAppendElement(interp, listPtr,
-		    Tcl_NewStringObj(varName, -1));
+            Tcl_ListObjAppendElement(interp, listPtr, Tcl_NewStringObj(varName, -1));
         }
     }
     Tcl_SetObjResult(interp, listPtr);
@@ -1049,8 +1026,7 @@ InfoGlobalsCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST o
  *----------------------------------------------------------------------
  */
 
-static int
-InfoHostnameCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+static int InfoHostnameCmd(ClientData dummy, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
     CONST char *name;
     if (objc != 2) {
@@ -1060,12 +1036,11 @@ InfoHostnameCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST 
 
     name = Tcl_GetHostName();
     if (name) {
-	Tcl_SetStringObj(Tcl_GetObjResult(interp), name, -1);
-	return TCL_OK;
+        Tcl_SetStringObj(Tcl_GetObjResult(interp), name, -1);
+        return TCL_OK;
     } else {
-	Tcl_SetStringObj(Tcl_GetObjResult(interp),
-		"unable to determine name of host", -1);
-	return TCL_ERROR;
+        Tcl_SetStringObj(Tcl_GetObjResult(interp), "unable to determine name of host", -1);
+        return TCL_ERROR;
     }
 }
 
@@ -1089,15 +1064,14 @@ InfoHostnameCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST 
  *----------------------------------------------------------------------
  */
 
-static int
-InfoLevelCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+static int InfoLevelCmd(ClientData dummy, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
-    Interp *iPtr = (Interp *) interp;
+    Interp *iPtr = (Interp *)interp;
     int level;
     CallFrame *framePtr;
     Tcl_Obj *listPtr;
 
-    if (objc == 2) {		/* just "info level" */
+    if (objc == 2) { /* just "info level" */
         if (iPtr->varFramePtr == NULL) {
             Tcl_SetIntObj(Tcl_GetObjResult(interp), 0);
         } else {
@@ -1110,17 +1084,14 @@ InfoLevelCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST obj
         }
         if (level <= 0) {
             if (iPtr->varFramePtr == NULL) {
-                levelError:
-		Tcl_AppendStringsToObj(Tcl_GetObjResult(interp),
-			"bad level \"",
-			Tcl_GetString(objv[2]),
-			"\"", (char *) NULL);
+            levelError:
+                Tcl_AppendStringsToObj(Tcl_GetObjResult(interp), "bad level \"",
+                                       Tcl_GetString(objv[2]), "\"", (char *)NULL);
                 return TCL_ERROR;
             }
             level += iPtr->varFramePtr->level;
         }
-        for (framePtr = iPtr->varFramePtr;  framePtr != NULL;
-                framePtr = framePtr->callerVarPtr) {
+        for (framePtr = iPtr->varFramePtr; framePtr != NULL; framePtr = framePtr->callerVarPtr) {
             if (framePtr->level == level) {
                 break;
             }
@@ -1159,8 +1130,7 @@ InfoLevelCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST obj
  *----------------------------------------------------------------------
  */
 
-static int
-InfoLibraryCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+static int InfoLibraryCmd(ClientData dummy, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
     CONST char *libDirName;
 
@@ -1174,8 +1144,7 @@ InfoLibraryCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST o
         Tcl_SetStringObj(Tcl_GetObjResult(interp), libDirName, -1);
         return TCL_OK;
     }
-    Tcl_SetStringObj(Tcl_GetObjResult(interp),
-            "no library has been specified for Tcl", -1);
+    Tcl_SetStringObj(Tcl_GetObjResult(interp), "no library has been specified for Tcl", -1);
     return TCL_ERROR;
 }
 
@@ -1200,8 +1169,7 @@ InfoLibraryCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST o
  *----------------------------------------------------------------------
  */
 
-static int
-InfoLoadedCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+static int InfoLoadedCmd(ClientData dummy, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
     char *interpName;
     int result;
@@ -1211,10 +1179,10 @@ InfoLoadedCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST ob
         return TCL_ERROR;
     }
 
-    if (objc == 2) {		/* get loaded pkgs in all interpreters */
-	interpName = NULL;
-    } else {			/* get pkgs just in specified interp */
-	interpName = Tcl_GetString(objv[2]);
+    if (objc == 2) { /* get loaded pkgs in all interpreters */
+        interpName = NULL;
+    } else { /* get pkgs just in specified interp */
+        interpName = Tcl_GetString(objv[2]);
     }
     result = TclGetLoadedPackages(interp, interpName);
     return result;
@@ -1241,10 +1209,9 @@ InfoLoadedCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST ob
  *----------------------------------------------------------------------
  */
 
-static int
-InfoLocalsCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+static int InfoLocalsCmd(ClientData dummy, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
-    Interp *iPtr = (Interp *) interp;
+    Interp *iPtr = (Interp *)interp;
     char *pattern;
     Tcl_Obj *listPtr;
 
@@ -1267,7 +1234,7 @@ InfoLocalsCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST ob
      * table (if one exists).
      */
 
-    listPtr = Tcl_NewListObj(0, (Tcl_Obj **) NULL);
+    listPtr = Tcl_NewListObj(0, (Tcl_Obj **)NULL);
     AppendLocals(interp, listPtr, pattern, 0);
     Tcl_SetObjResult(interp, listPtr);
     return TCL_OK;
@@ -1290,10 +1257,10 @@ InfoLocalsCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST ob
  *----------------------------------------------------------------------
  */
 
-static void
-AppendLocals(Tcl_Interp * interp, Tcl_Obj * listPtr, CONST char * pattern, int includeLinks)
+static void AppendLocals(Tcl_Interp *interp, Tcl_Obj *listPtr, CONST char *pattern,
+                         int includeLinks)
 {
-    Interp *iPtr = (Interp *) interp;
+    Interp *iPtr = (Interp *)interp;
     CompiledLocal *localPtr;
     Var *varPtr;
     int i, localVarCt;
@@ -1308,37 +1275,32 @@ AppendLocals(Tcl_Interp * interp, Tcl_Obj * listPtr, CONST char * pattern, int i
     localVarTablePtr = iPtr->varFramePtr->varTablePtr;
 
     for (i = 0; i < localVarCt; i++) {
-	/*
+        /*
 	 * Skip nameless (temporary) variables and undefined variables
 	 */
 
-	if (!TclIsVarTemporary(localPtr) && !TclIsVarUndefined(varPtr)
-	        && (includeLinks || !TclIsVarLink(varPtr))) {
-	    varName = varPtr->name;
-	    if ((pattern == NULL) || Tcl_StringMatch(varName, pattern)) {
-		Tcl_ListObjAppendElement(interp, listPtr,
-		        Tcl_NewStringObj(varName, -1));
-	    }
+        if (!TclIsVarTemporary(localPtr) && !TclIsVarUndefined(varPtr) &&
+            (includeLinks || !TclIsVarLink(varPtr))) {
+            varName = varPtr->name;
+            if ((pattern == NULL) || Tcl_StringMatch(varName, pattern)) {
+                Tcl_ListObjAppendElement(interp, listPtr, Tcl_NewStringObj(varName, -1));
+            }
         }
-	varPtr++;
-	localPtr = localPtr->nextPtr;
+        varPtr++;
+        localPtr = localPtr->nextPtr;
     }
 
     if (localVarTablePtr != NULL) {
-	for (entryPtr = Tcl_FirstHashEntry(localVarTablePtr, &search);
-	        entryPtr != NULL;
-                entryPtr = Tcl_NextHashEntry(&search)) {
-	    varPtr = (Var *) Tcl_GetHashValue(entryPtr);
-	    if (!TclIsVarUndefined(varPtr)
-		    && (includeLinks || !TclIsVarLink(varPtr))) {
-		varName = Tcl_GetHashKey(localVarTablePtr, entryPtr);
-		if ((pattern == NULL)
-		        || Tcl_StringMatch(varName, pattern)) {
-		    Tcl_ListObjAppendElement(interp, listPtr,
-			    Tcl_NewStringObj(varName, -1));
-		}
-	    }
-	}
+        for (entryPtr = Tcl_FirstHashEntry(localVarTablePtr, &search); entryPtr != NULL;
+             entryPtr = Tcl_NextHashEntry(&search)) {
+            varPtr = (Var *)Tcl_GetHashValue(entryPtr);
+            if (!TclIsVarUndefined(varPtr) && (includeLinks || !TclIsVarLink(varPtr))) {
+                varName = Tcl_GetHashKey(localVarTablePtr, entryPtr);
+                if ((pattern == NULL) || Tcl_StringMatch(varName, pattern)) {
+                    Tcl_ListObjAppendElement(interp, listPtr, Tcl_NewStringObj(varName, -1));
+                }
+            }
+        }
     }
 }
 
@@ -1363,8 +1325,8 @@ AppendLocals(Tcl_Interp * interp, Tcl_Obj * listPtr, CONST char * pattern, int i
  *----------------------------------------------------------------------
  */
 
-static int
-InfoNameOfExecutableCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+static int InfoNameOfExecutableCmd(ClientData dummy, Tcl_Interp *interp, int objc,
+                                   Tcl_Obj *CONST objv[])
 {
     CONST char *nameOfExecutable;
 
@@ -1376,7 +1338,7 @@ InfoNameOfExecutableCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj
     nameOfExecutable = Tcl_GetNameOfExecutable();
 
     if (nameOfExecutable != NULL) {
-	Tcl_SetStringObj(Tcl_GetObjResult(interp), nameOfExecutable, -1);
+        Tcl_SetStringObj(Tcl_GetObjResult(interp), nameOfExecutable, -1);
     }
     return TCL_OK;
 }
@@ -1402,8 +1364,7 @@ InfoNameOfExecutableCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj
  *----------------------------------------------------------------------
  */
 
-static int
-InfoPatchLevelCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+static int InfoPatchLevelCmd(ClientData dummy, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
     CONST char *patchlevel;
 
@@ -1412,8 +1373,7 @@ InfoPatchLevelCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONS
         return TCL_ERROR;
     }
 
-    patchlevel = Tcl_GetVar(interp, "tcl_patchLevel",
-            (TCL_GLOBAL_ONLY | TCL_LEAVE_ERR_MSG));
+    patchlevel = Tcl_GetVar(interp, "tcl_patchLevel", (TCL_GLOBAL_ONLY | TCL_LEAVE_ERR_MSG));
     if (patchlevel != NULL) {
         Tcl_SetStringObj(Tcl_GetObjResult(interp), patchlevel, -1);
         return TCL_OK;
@@ -1445,18 +1405,17 @@ InfoPatchLevelCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONS
  *----------------------------------------------------------------------
  */
 
-static int
-InfoProcsCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+static int InfoProcsCmd(ClientData dummy, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
     char *cmdName, *pattern;
     CONST char *simplePattern;
     Namespace *nsPtr;
 #ifdef INFO_PROCS_SEARCH_GLOBAL_NS
-    Namespace *globalNsPtr = (Namespace *) Tcl_GetGlobalNamespace(interp);
+    Namespace *globalNsPtr = (Namespace *)Tcl_GetGlobalNamespace(interp);
 #endif
-    Namespace *currNsPtr   = (Namespace *) Tcl_GetCurrentNamespace(interp);
+    Namespace *currNsPtr = (Namespace *)Tcl_GetCurrentNamespace(interp);
     Tcl_Obj *listPtr, *elemObjPtr;
-    int specificNsInPattern = 0;  /* Init. to avoid compiler warning. */
+    int specificNsInPattern = 0; /* Init. to avoid compiler warning. */
     register Tcl_HashEntry *entryPtr;
     Tcl_HashSearch search;
     Command *cmdPtr, *realCmdPtr;
@@ -1467,11 +1426,11 @@ InfoProcsCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST obj
      */
 
     if (objc == 2) {
-	simplePattern = NULL;
-	nsPtr = currNsPtr;
-	specificNsInPattern = 0;
+        simplePattern = NULL;
+        nsPtr = currNsPtr;
+        specificNsInPattern = 0;
     } else if (objc == 3) {
-	/*
+        /*
 	 * From the pattern, get the effective namespace and the simple
 	 * pattern (no namespace qualifiers or ::'s) at the end. If an
 	 * error was found while parsing the pattern, return it. Otherwise,
@@ -1479,16 +1438,15 @@ InfoProcsCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST obj
 	 * return an empty list since no commands there can be found.
 	 */
 
-	Namespace *dummy1NsPtr, *dummy2NsPtr;
+        Namespace *dummy1NsPtr, *dummy2NsPtr;
 
-	pattern = Tcl_GetString(objv[2]);
-	TclGetNamespaceForQualName(interp, pattern, (Namespace *) NULL,
-		/*flags*/ 0, &nsPtr, &dummy1NsPtr, &dummy2NsPtr,
-		&simplePattern);
+        pattern = Tcl_GetString(objv[2]);
+        TclGetNamespaceForQualName(interp, pattern, (Namespace *)NULL,
+                                   /*flags*/ 0, &nsPtr, &dummy1NsPtr, &dummy2NsPtr, &simplePattern);
 
-	if (nsPtr != NULL) {	/* we successfully found the pattern's ns */
-	    specificNsInPattern = (strcmp(simplePattern, pattern) != 0);
-	}
+        if (nsPtr != NULL) { /* we successfully found the pattern's ns */
+            specificNsInPattern = (strcmp(simplePattern, pattern) != 0);
+        }
     } else {
         Tcl_WrongNumArgs(interp, 2, objv, "?pattern?");
         return TCL_ERROR;
@@ -1501,35 +1459,31 @@ InfoProcsCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST obj
      * with the namespace name.
      */
 
-    listPtr = Tcl_NewListObj(0, (Tcl_Obj **) NULL);
+    listPtr = Tcl_NewListObj(0, (Tcl_Obj **)NULL);
     if (nsPtr != NULL) {
-	entryPtr = Tcl_FirstHashEntry(&nsPtr->cmdTable, &search);
-	while (entryPtr != NULL) {
-	    cmdName = Tcl_GetHashKey(&nsPtr->cmdTable, entryPtr);
-	    if ((simplePattern == NULL)
-	            || Tcl_StringMatch(cmdName, simplePattern)) {
-		cmdPtr = (Command *) Tcl_GetHashValue(entryPtr);
+        entryPtr = Tcl_FirstHashEntry(&nsPtr->cmdTable, &search);
+        while (entryPtr != NULL) {
+            cmdName = Tcl_GetHashKey(&nsPtr->cmdTable, entryPtr);
+            if ((simplePattern == NULL) || Tcl_StringMatch(cmdName, simplePattern)) {
+                cmdPtr = (Command *)Tcl_GetHashValue(entryPtr);
 
-		realCmdPtr = (Command *)
-		    TclGetOriginalCommand((Tcl_Command) cmdPtr);
+                realCmdPtr = (Command *)TclGetOriginalCommand((Tcl_Command)cmdPtr);
 
-		if (TclIsProc(cmdPtr)
-		        || ((realCmdPtr != NULL) && TclIsProc(realCmdPtr))) {
-		    if (specificNsInPattern) {
-			elemObjPtr = Tcl_NewObj();
-			Tcl_GetCommandFullName(interp, (Tcl_Command) cmdPtr,
-				elemObjPtr);
-		    } else {
-			elemObjPtr = Tcl_NewStringObj(cmdName, -1);
-		    }
+                if (TclIsProc(cmdPtr) || ((realCmdPtr != NULL) && TclIsProc(realCmdPtr))) {
+                    if (specificNsInPattern) {
+                        elemObjPtr = Tcl_NewObj();
+                        Tcl_GetCommandFullName(interp, (Tcl_Command)cmdPtr, elemObjPtr);
+                    } else {
+                        elemObjPtr = Tcl_NewStringObj(cmdName, -1);
+                    }
 
-		    Tcl_ListObjAppendElement(interp, listPtr, elemObjPtr);
-		}
-	    }
-	    entryPtr = Tcl_NextHashEntry(&search);
-	}
+                    Tcl_ListObjAppendElement(interp, listPtr, elemObjPtr);
+                }
+            }
+            entryPtr = Tcl_NextHashEntry(&search);
+        }
 
-	/*
+        /*
 	 * If the effective namespace isn't the global :: namespace, and a
 	 * specific namespace wasn't requested in the pattern, then add in
 	 * all global :: procs that match the simple pattern. Of course,
@@ -1538,34 +1492,31 @@ InfoProcsCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST obj
 	 */
 
 #ifdef INFO_PROCS_SEARCH_GLOBAL_NS
-	/*
+        /*
 	 * If "info procs" worked like "info commands", returning the
 	 * commands also seen in the global namespace, then you would
 	 * include this code.  As this could break backwards compatibilty
 	 * with 8.0-8.2, we decided not to "fix" it in 8.3, leaving the
 	 * behavior slightly different.
 	 */
-	if ((nsPtr != globalNsPtr) && !specificNsInPattern) {
-	    entryPtr = Tcl_FirstHashEntry(&globalNsPtr->cmdTable, &search);
-	    while (entryPtr != NULL) {
-		cmdName = Tcl_GetHashKey(&globalNsPtr->cmdTable, entryPtr);
-		if ((simplePattern == NULL)
-	                || Tcl_StringMatch(cmdName, simplePattern)) {
-		    if (Tcl_FindHashEntry(&nsPtr->cmdTable, cmdName) == NULL) {
-			cmdPtr = (Command *) Tcl_GetHashValue(entryPtr);
-			realCmdPtr = (Command *) TclGetOriginalCommand(
-			        (Tcl_Command) cmdPtr);
+        if ((nsPtr != globalNsPtr) && !specificNsInPattern) {
+            entryPtr = Tcl_FirstHashEntry(&globalNsPtr->cmdTable, &search);
+            while (entryPtr != NULL) {
+                cmdName = Tcl_GetHashKey(&globalNsPtr->cmdTable, entryPtr);
+                if ((simplePattern == NULL) || Tcl_StringMatch(cmdName, simplePattern)) {
+                    if (Tcl_FindHashEntry(&nsPtr->cmdTable, cmdName) == NULL) {
+                        cmdPtr = (Command *)Tcl_GetHashValue(entryPtr);
+                        realCmdPtr = (Command *)TclGetOriginalCommand((Tcl_Command)cmdPtr);
 
-			if (TclIsProc(cmdPtr) || ((realCmdPtr != NULL)
-				&& TclIsProc(realCmdPtr))) {
-			    Tcl_ListObjAppendElement(interp, listPtr,
-			            Tcl_NewStringObj(cmdName, -1));
-			}
-		    }
-		}
-		entryPtr = Tcl_NextHashEntry(&search);
-	    }
-	}
+                        if (TclIsProc(cmdPtr) || ((realCmdPtr != NULL) && TclIsProc(realCmdPtr))) {
+                            Tcl_ListObjAppendElement(interp, listPtr,
+                                                     Tcl_NewStringObj(cmdName, -1));
+                        }
+                    }
+                }
+                entryPtr = Tcl_NextHashEntry(&search);
+            }
+        }
 #endif
     }
 
@@ -1597,21 +1548,20 @@ InfoProcsCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST obj
  *----------------------------------------------------------------------
  */
 
-static int
-InfoScriptCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+static int InfoScriptCmd(ClientData dummy, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
-    Interp *iPtr = (Interp *) interp;
+    Interp *iPtr = (Interp *)interp;
     if ((objc != 2) && (objc != 3)) {
         Tcl_WrongNumArgs(interp, 2, objv, "?filename?");
         return TCL_ERROR;
     }
 
     if (objc == 3) {
-	if (iPtr->scriptFile != NULL) {
-	    Tcl_DecrRefCount(iPtr->scriptFile);
-	}
-	iPtr->scriptFile = objv[2];
-	Tcl_IncrRefCount(iPtr->scriptFile);
+        if (iPtr->scriptFile != NULL) {
+            Tcl_DecrRefCount(iPtr->scriptFile);
+        }
+        iPtr->scriptFile = objv[2];
+        Tcl_IncrRefCount(iPtr->scriptFile);
     }
     if (iPtr->scriptFile != NULL) {
         Tcl_SetObjResult(interp, iPtr->scriptFile);
@@ -1640,8 +1590,7 @@ InfoScriptCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST ob
  *----------------------------------------------------------------------
  */
 
-static int
-InfoSharedlibCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+static int InfoSharedlibCmd(ClientData dummy, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
     if (objc != 2) {
         Tcl_WrongNumArgs(interp, 2, objv, NULL);
@@ -1674,8 +1623,7 @@ InfoSharedlibCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST
  *----------------------------------------------------------------------
  */
 
-static int
-InfoTclVersionCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+static int InfoTclVersionCmd(ClientData dummy, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
     CONST char *version;
 
@@ -1684,8 +1632,7 @@ InfoTclVersionCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONS
         return TCL_ERROR;
     }
 
-    version = Tcl_GetVar(interp, "tcl_version",
-        (TCL_GLOBAL_ONLY | TCL_LEAVE_ERR_MSG));
+    version = Tcl_GetVar(interp, "tcl_version", (TCL_GLOBAL_ONLY | TCL_LEAVE_ERR_MSG));
     if (version != NULL) {
         Tcl_SetStringObj(Tcl_GetObjResult(interp), version, -1);
         return TCL_OK;
@@ -1717,20 +1664,19 @@ InfoTclVersionCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONS
  *----------------------------------------------------------------------
  */
 
-static int
-InfoVarsCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+static int InfoVarsCmd(ClientData dummy, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
-    Interp *iPtr = (Interp *) interp;
+    Interp *iPtr = (Interp *)interp;
     char *varName, *pattern;
     CONST char *simplePattern;
     register Tcl_HashEntry *entryPtr;
     Tcl_HashSearch search;
     Var *varPtr;
     Namespace *nsPtr;
-    Namespace *globalNsPtr = (Namespace *) Tcl_GetGlobalNamespace(interp);
-    Namespace *currNsPtr   = (Namespace *) Tcl_GetCurrentNamespace(interp);
+    Namespace *globalNsPtr = (Namespace *)Tcl_GetGlobalNamespace(interp);
+    Namespace *currNsPtr = (Namespace *)Tcl_GetCurrentNamespace(interp);
     Tcl_Obj *listPtr, *elemObjPtr;
-    int specificNsInPattern = 0;  /* Init. to avoid compiler warning. */
+    int specificNsInPattern = 0; /* Init. to avoid compiler warning. */
 
     /*
      * Get the pattern and find the "effective namespace" in which to
@@ -1740,10 +1686,10 @@ InfoVarsCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv
 
     if (objc == 2) {
         simplePattern = NULL;
-	nsPtr = currNsPtr;
-	specificNsInPattern = 0;
+        nsPtr = currNsPtr;
+        specificNsInPattern = 0;
     } else if (objc == 3) {
-	/*
+        /*
 	 * From the pattern, get the effective namespace and the simple
 	 * pattern (no namespace qualifiers or ::'s) at the end. If an
 	 * error was found while parsing the pattern, return it. Otherwise,
@@ -1751,16 +1697,15 @@ InfoVarsCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv
 	 * return an empty list since no variables there can be found.
 	 */
 
-	Namespace *dummy1NsPtr, *dummy2NsPtr;
+        Namespace *dummy1NsPtr, *dummy2NsPtr;
 
         pattern = Tcl_GetString(objv[2]);
-	TclGetNamespaceForQualName(interp, pattern, (Namespace *) NULL,
-		/*flags*/ 0, &nsPtr, &dummy1NsPtr, &dummy2NsPtr,
-		&simplePattern);
+        TclGetNamespaceForQualName(interp, pattern, (Namespace *)NULL,
+                                   /*flags*/ 0, &nsPtr, &dummy1NsPtr, &dummy2NsPtr, &simplePattern);
 
-	if (nsPtr != NULL) {	/* we successfully found the pattern's ns */
-	    specificNsInPattern = (strcmp(simplePattern, pattern) != 0);
-	}
+        if (nsPtr != NULL) { /* we successfully found the pattern's ns */
+            specificNsInPattern = (strcmp(simplePattern, pattern) != 0);
+        }
     } else {
         Tcl_WrongNumArgs(interp, 2, objv, "?pattern?");
         return TCL_ERROR;
@@ -1771,43 +1716,38 @@ InfoVarsCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv
      */
 
     if (nsPtr == NULL) {
-	return TCL_OK;
+        return TCL_OK;
     }
 
-    listPtr = Tcl_NewListObj(0, (Tcl_Obj **) NULL);
+    listPtr = Tcl_NewListObj(0, (Tcl_Obj **)NULL);
 
-    if ((iPtr->varFramePtr == NULL)
-	    || !iPtr->varFramePtr->isProcCallFrame
-	    || specificNsInPattern) {
-	/*
+    if ((iPtr->varFramePtr == NULL) || !iPtr->varFramePtr->isProcCallFrame || specificNsInPattern) {
+        /*
 	 * There is no frame pointer, the frame pointer was pushed only
 	 * to activate a namespace, or we are in a procedure call frame
 	 * but a specific namespace was specified. Create a list containing
 	 * only the variables in the effective namespace's variable table.
 	 */
 
-	entryPtr = Tcl_FirstHashEntry(&nsPtr->varTable, &search);
-	while (entryPtr != NULL) {
-	    varPtr = (Var *) Tcl_GetHashValue(entryPtr);
-	    if (!TclIsVarUndefined(varPtr)
-		    || (varPtr->flags & VAR_NAMESPACE_VAR)) {
-		varName = Tcl_GetHashKey(&nsPtr->varTable, entryPtr);
-		if ((simplePattern == NULL)
-	                || Tcl_StringMatch(varName, simplePattern)) {
-		    if (specificNsInPattern) {
-			elemObjPtr = Tcl_NewObj();
-			Tcl_GetVariableFullName(interp, (Tcl_Var) varPtr,
-			        elemObjPtr);
-		    } else {
-			elemObjPtr = Tcl_NewStringObj(varName, -1);
-		    }
-		    Tcl_ListObjAppendElement(interp, listPtr, elemObjPtr);
-		}
-	    }
-	    entryPtr = Tcl_NextHashEntry(&search);
-	}
+        entryPtr = Tcl_FirstHashEntry(&nsPtr->varTable, &search);
+        while (entryPtr != NULL) {
+            varPtr = (Var *)Tcl_GetHashValue(entryPtr);
+            if (!TclIsVarUndefined(varPtr) || (varPtr->flags & VAR_NAMESPACE_VAR)) {
+                varName = Tcl_GetHashKey(&nsPtr->varTable, entryPtr);
+                if ((simplePattern == NULL) || Tcl_StringMatch(varName, simplePattern)) {
+                    if (specificNsInPattern) {
+                        elemObjPtr = Tcl_NewObj();
+                        Tcl_GetVariableFullName(interp, (Tcl_Var)varPtr, elemObjPtr);
+                    } else {
+                        elemObjPtr = Tcl_NewStringObj(varName, -1);
+                    }
+                    Tcl_ListObjAppendElement(interp, listPtr, elemObjPtr);
+                }
+            }
+            entryPtr = Tcl_NextHashEntry(&search);
+        }
 
-	/*
+        /*
 	 * If the effective namespace isn't the global :: namespace, and a
 	 * specific namespace wasn't requested in the pattern (i.e., the
 	 * pattern only specifies variable names), then add in all global ::
@@ -1816,27 +1756,24 @@ InfoVarsCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv
 	 * namespace.
 	 */
 
-	if ((nsPtr != globalNsPtr) && !specificNsInPattern) {
-	    entryPtr = Tcl_FirstHashEntry(&globalNsPtr->varTable, &search);
-	    while (entryPtr != NULL) {
-		varPtr = (Var *) Tcl_GetHashValue(entryPtr);
-		if (!TclIsVarUndefined(varPtr)
-		        || (varPtr->flags & VAR_NAMESPACE_VAR)) {
-		    varName = Tcl_GetHashKey(&globalNsPtr->varTable,
-			    entryPtr);
-		    if ((simplePattern == NULL)
-	                    || Tcl_StringMatch(varName, simplePattern)) {
-			if (Tcl_FindHashEntry(&nsPtr->varTable, varName) == NULL) {
-			    Tcl_ListObjAppendElement(interp, listPtr,
-			            Tcl_NewStringObj(varName, -1));
-			}
-		    }
-		}
-		entryPtr = Tcl_NextHashEntry(&search);
-	    }
-	}
+        if ((nsPtr != globalNsPtr) && !specificNsInPattern) {
+            entryPtr = Tcl_FirstHashEntry(&globalNsPtr->varTable, &search);
+            while (entryPtr != NULL) {
+                varPtr = (Var *)Tcl_GetHashValue(entryPtr);
+                if (!TclIsVarUndefined(varPtr) || (varPtr->flags & VAR_NAMESPACE_VAR)) {
+                    varName = Tcl_GetHashKey(&globalNsPtr->varTable, entryPtr);
+                    if ((simplePattern == NULL) || Tcl_StringMatch(varName, simplePattern)) {
+                        if (Tcl_FindHashEntry(&nsPtr->varTable, varName) == NULL) {
+                            Tcl_ListObjAppendElement(interp, listPtr,
+                                                     Tcl_NewStringObj(varName, -1));
+                        }
+                    }
+                }
+                entryPtr = Tcl_NextHashEntry(&search);
+            }
+        }
     } else if (((Interp *)interp)->varFramePtr->procPtr != NULL) {
-	AppendLocals(interp, listPtr, simplePattern, 1);
+        AppendLocals(interp, listPtr, simplePattern, 1);
     }
 
     Tcl_SetObjResult(interp, listPtr);
@@ -1860,9 +1797,8 @@ InfoVarsCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv
  *----------------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-int
-Tcl_JoinObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+/* ARGSUSED */
+int Tcl_JoinObjCmd(ClientData dummy, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
     char *joinString, *bytes;
     int joinLength, listLen, length, i, result;
@@ -1870,13 +1806,13 @@ Tcl_JoinObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST o
     Tcl_Obj *resObjPtr;
 
     if (objc == 2) {
-	joinString = " ";
-	joinLength = 1;
+        joinString = " ";
+        joinLength = 1;
     } else if (objc == 3) {
-	joinString = Tcl_GetStringFromObj(objv[2], &joinLength);
+        joinString = Tcl_GetStringFromObj(objv[2], &joinLength);
     } else {
-	Tcl_WrongNumArgs(interp, 1, objv, "list ?joinString?");
-	return TCL_ERROR;
+        Tcl_WrongNumArgs(interp, 1, objv, "list ?joinString?");
+        return TCL_ERROR;
     }
 
     /*
@@ -1886,7 +1822,7 @@ Tcl_JoinObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST o
 
     result = Tcl_ListObjGetElements(interp, objv[1], &listLen, &elemPtrs);
     if (result != TCL_OK) {
-	return result;
+        return result;
     }
 
     /*
@@ -1896,12 +1832,12 @@ Tcl_JoinObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST o
 
     resObjPtr = Tcl_GetObjResult(interp);
 
-    for (i = 0;  i < listLen;  i++) {
-	bytes = Tcl_GetStringFromObj(elemPtrs[i], &length);
-	if (i > 0) {
-	    Tcl_AppendToObj(resObjPtr, joinString, joinLength);
-	}
-	Tcl_AppendToObj(resObjPtr, bytes, length);
+    for (i = 0; i < listLen; i++) {
+        bytes = Tcl_GetStringFromObj(elemPtrs[i], &length);
+        if (i > 0) {
+            Tcl_AppendToObj(resObjPtr, joinString, joinLength);
+        }
+        Tcl_AppendToObj(resObjPtr, bytes, length);
     }
     return TCL_OK;
 }
@@ -1923,16 +1859,14 @@ Tcl_JoinObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST o
  *----------------------------------------------------------------------
  */
 
-    /* ARGSUSED */
-int
-Tcl_LindexObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+/* ARGSUSED */
+int Tcl_LindexObjCmd(ClientData dummy, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
-
-    Tcl_Obj *elemPtr;		/* Pointer to the element being extracted */
+    Tcl_Obj *elemPtr; /* Pointer to the element being extracted */
 
     if (objc < 2) {
-	Tcl_WrongNumArgs(interp, 1, objv, "list ?index...?");
-	return TCL_ERROR;
+        Tcl_WrongNumArgs(interp, 1, objv, "list ?index...?");
+        return TCL_ERROR;
     }
 
     /*
@@ -1942,26 +1876,23 @@ Tcl_LindexObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST
      * single indices and processed as such in TclLindexFlat.
      */
 
-    if ( objc == 3 ) {
-
-	elemPtr = TclLindexList( interp, objv[ 1 ], objv[ 2 ] );
+    if (objc == 3) {
+        elemPtr = TclLindexList(interp, objv[1], objv[2]);
 
     } else {
-
-	elemPtr = TclLindexFlat( interp, objv[ 1 ], objc-2, objv+2 );
-
+        elemPtr = TclLindexFlat(interp, objv[1], objc - 2, objv + 2);
     }
 
     /*
      * Set the interpreter's object result to the last element extracted
      */
 
-    if ( elemPtr == NULL ) {
-	return TCL_ERROR;
+    if (elemPtr == NULL) {
+        return TCL_ERROR;
     } else {
-	Tcl_SetObjResult(interp, elemPtr);
-	Tcl_DecrRefCount( elemPtr );
-	return TCL_OK;
+        Tcl_SetObjResult(interp, elemPtr);
+        Tcl_DecrRefCount(elemPtr);
+        return TCL_OK;
     }
 }
 
@@ -1992,18 +1923,16 @@ Tcl_LindexObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST
  *----------------------------------------------------------------------
  */
 
-Tcl_Obj *
-TclLindexList(Tcl_Interp* interp, Tcl_Obj* listPtr, Tcl_Obj* argPtr)
+Tcl_Obj *TclLindexList(Tcl_Interp *interp, Tcl_Obj *listPtr, Tcl_Obj *argPtr)
 {
-
-    Tcl_Obj **elemPtrs;		/* Elements of the list being manipulated. */
-    int listLen;		/* Length of the list being manipulated. */
-    int index;			/* Index into the list */
-    int result;			/* Result returned from a Tcl library call */
-    int i;			/* Current index number */
-    Tcl_Obj** indices;		/* Array of list indices */
-    int indexCount;		/* Size of the array of list indices */
-    Tcl_Obj* oldListPtr;	/* Temp location to preserve the list
+    Tcl_Obj **elemPtrs;  /* Elements of the list being manipulated. */
+    int listLen;         /* Length of the list being manipulated. */
+    int index;           /* Index into the list */
+    int result;          /* Result returned from a Tcl library call */
+    int i;               /* Current index number */
+    Tcl_Obj **indices;   /* Array of list indices */
+    int indexCount;      /* Size of the array of list indices */
+    Tcl_Obj *oldListPtr; /* Temp location to preserve the list
 				 * pointer when replacing it with a sublist */
 
     /*
@@ -2012,24 +1941,20 @@ TclLindexList(Tcl_Interp* interp, Tcl_Obj* listPtr, Tcl_Obj* argPtr)
      * repeated shimmering; see TIP#22 and TIP#33 for the details.
      */
 
-    if ( argPtr->typePtr != &tclListType
-	 && TclGetIntForIndex( NULL , argPtr, 0, &index ) == TCL_OK ) {
-
-	/*
+    if (argPtr->typePtr != &tclListType && TclGetIntForIndex(NULL, argPtr, 0, &index) == TCL_OK) {
+        /*
 	 * argPtr designates a single index.
 	 */
 
-	return TclLindexFlat( interp, listPtr, 1, &argPtr );
+        return TclLindexFlat(interp, listPtr, 1, &argPtr);
 
-    } else if ( Tcl_ListObjGetElements( NULL, argPtr, &indexCount, &indices )
-		!= TCL_OK ) {
-
-	/*
+    } else if (Tcl_ListObjGetElements(NULL, argPtr, &indexCount, &indices) != TCL_OK) {
+        /*
 	 * argPtr designates something that is neither an index nor a
 	 * well-formed list.  Report the error via TclLindexFlat.
 	 */
 
-	return TclLindexFlat( interp, listPtr, 1, &argPtr );
+        return TclLindexFlat(interp, listPtr, 1, &argPtr);
     }
 
     /*
@@ -2037,90 +1962,84 @@ TclLindexList(Tcl_Interp* interp, Tcl_Obj* listPtr, Tcl_Obj* argPtr)
      * the activation record.
      */
 
-    Tcl_IncrRefCount( listPtr );
+    Tcl_IncrRefCount(listPtr);
 
     /*
      * argPtr designates a list, and the 'else if' above has parsed it
      * into indexCount and indices.
      */
 
-    for ( i = 0; i < indexCount; ++i ) {
-
-	/*
+    for (i = 0; i < indexCount; ++i) {
+        /*
 	 * Convert the current listPtr to a list if necessary.
 	 */
 
-	result = Tcl_ListObjGetElements( interp, listPtr,
-					 &listLen, &elemPtrs);
-	if (result != TCL_OK) {
-	    Tcl_DecrRefCount( listPtr );
-	    return NULL;
-	}
+        result = Tcl_ListObjGetElements(interp, listPtr, &listLen, &elemPtrs);
+        if (result != TCL_OK) {
+            Tcl_DecrRefCount(listPtr);
+            return NULL;
+        }
 
-	/*
+        /*
 	 * Get the index from indices[ i ]
 	 */
 
-	result = TclGetIntForIndex( interp, indices[ i ],
-				    /*endValue*/ (listLen - 1),
-				    &index );
-	if ( result != TCL_OK ) {
-	    /*
+        result = TclGetIntForIndex(interp, indices[i],
+                                   /*endValue*/ (listLen - 1), &index);
+        if (result != TCL_OK) {
+            /*
 	     * Index could not be parsed
 	     */
 
-	    Tcl_DecrRefCount( listPtr );
-	    return NULL;
+            Tcl_DecrRefCount(listPtr);
+            return NULL;
 
-	} else if ( index < 0
-		    || index >= listLen ) {
-	    /*
+        } else if (index < 0 || index >= listLen) {
+            /*
 	     * Index is out of range
 	     */
-	    Tcl_DecrRefCount( listPtr );
-	    listPtr = Tcl_NewObj();
-	    Tcl_IncrRefCount( listPtr );
-	    return listPtr;
-	}
+            Tcl_DecrRefCount(listPtr);
+            listPtr = Tcl_NewObj();
+            Tcl_IncrRefCount(listPtr);
+            return listPtr;
+        }
 
-	/*
+        /*
 	 * Make sure listPtr still refers to a list object.
 	 * If it shared a Tcl_Obj structure with the arguments, then
 	 * it might have just been converted to something else.
 	 */
 
-	if (listPtr->typePtr != &tclListType) {
-	    result = Tcl_ListObjGetElements(interp, listPtr, &listLen,
-					    &elemPtrs);
-	    if (result != TCL_OK) {
-		Tcl_DecrRefCount( listPtr );
-		return NULL;
-	    }
-	}
+        if (listPtr->typePtr != &tclListType) {
+            result = Tcl_ListObjGetElements(interp, listPtr, &listLen, &elemPtrs);
+            if (result != TCL_OK) {
+                Tcl_DecrRefCount(listPtr);
+                return NULL;
+            }
+        }
 
-	/*
+        /*
 	 * Extract the pointer to the appropriate element
 	 */
 
-	oldListPtr = listPtr;
-	listPtr = elemPtrs[ index ];
-	Tcl_IncrRefCount( listPtr );
-	Tcl_DecrRefCount( oldListPtr );
+        oldListPtr = listPtr;
+        listPtr = elemPtrs[index];
+        Tcl_IncrRefCount(listPtr);
+        Tcl_DecrRefCount(oldListPtr);
 
-	/*
+        /*
 	 * The work we did above may have caused the internal rep
 	 * of *argPtr to change to something else.  Get it back.
 	 */
 
-	result = Tcl_ListObjGetElements( interp, argPtr,
-					 &indexCount, &indices );
-	if ( result != TCL_OK ) {
-	    /*
+        result = Tcl_ListObjGetElements(interp, argPtr, &indexCount, &indices);
+        if (result != TCL_OK) {
+            /*
 	     * This can't happen unless some extension corrupted a Tcl_Obj.
 	     */
-	    Tcl_DecrRefCount( listPtr );
-	    return NULL;
-	}
+            Tcl_DecrRefCount(listPtr);
+            return NULL;
+        }
 
     } /* end for */
 
@@ -2155,19 +2074,18 @@ TclLindexList(Tcl_Interp* interp, Tcl_Obj* listPtr, Tcl_Obj* argPtr)
  *----------------------------------------------------------------------
  */
 
-Tcl_Obj *
-TclLindexFlat(Tcl_Interp* interp, Tcl_Obj* listPtr, int indexCount, Tcl_Obj* CONST indexArray[])
+Tcl_Obj *TclLindexFlat(Tcl_Interp *interp, Tcl_Obj *listPtr, int indexCount,
+                       Tcl_Obj *CONST indexArray[])
 {
-
-    int i;			/* Current list index */
-    int result;			/* Result of Tcl library calls */
-    int listLen;		/* Length of the current list being
+    int i;               /* Current list index */
+    int result;          /* Result of Tcl library calls */
+    int listLen;         /* Length of the current list being
 				 * processed */
-    Tcl_Obj** elemPtrs;		/* Array of pointers to the elements
+    Tcl_Obj **elemPtrs;  /* Array of pointers to the elements
 				 * of the current list */
-    int index;			/* Parsed version of the current element
+    int index;           /* Parsed version of the current element
 				 * of indexArray  */
-    Tcl_Obj* oldListPtr;	/* Temporary to hold listPtr so that
+    Tcl_Obj *oldListPtr; /* Temporary to hold listPtr so that
 				 * its ref count can be decremented. */
 
     /*
@@ -2175,76 +2093,67 @@ TclLindexFlat(Tcl_Interp* interp, Tcl_Obj* listPtr, int indexCount, Tcl_Obj* CON
      * maintaining in the C activation record.
      */
 
-    Tcl_IncrRefCount( listPtr );
+    Tcl_IncrRefCount(listPtr);
 
-    for ( i = 0; i < indexCount; ++i ) {
-
-	/*
+    for (i = 0; i < indexCount; ++i) {
+        /*
 	 * Convert the current listPtr to a list if necessary.
 	 */
 
-	result = Tcl_ListObjGetElements(interp, listPtr,
-					&listLen, &elemPtrs);
-	if (result != TCL_OK) {
-	    Tcl_DecrRefCount( listPtr );
-	    return NULL;
-	}
+        result = Tcl_ListObjGetElements(interp, listPtr, &listLen, &elemPtrs);
+        if (result != TCL_OK) {
+            Tcl_DecrRefCount(listPtr);
+            return NULL;
+        }
 
-	/*
+        /*
 	 * Get the index from objv[i]
 	 */
 
-	result = TclGetIntForIndex( interp, indexArray[ i ],
-				    /*endValue*/ (listLen - 1),
-				    &index );
-	if ( result != TCL_OK ) {
+        result = TclGetIntForIndex(interp, indexArray[i],
+                                   /*endValue*/ (listLen - 1), &index);
+        if (result != TCL_OK) {
+            /* Index could not be parsed */
 
-	    /* Index could not be parsed */
+            Tcl_DecrRefCount(listPtr);
+            return NULL;
 
-	    Tcl_DecrRefCount( listPtr );
-	    return NULL;
-
-	} else if ( index < 0
-		    || index >= listLen ) {
-
-	    /*
+        } else if (index < 0 || index >= listLen) {
+            /*
 	     * Index is out of range
 	     */
 
-	    Tcl_DecrRefCount( listPtr );
-	    listPtr = Tcl_NewObj();
-	    Tcl_IncrRefCount( listPtr );
-	    return listPtr;
-	}
+            Tcl_DecrRefCount(listPtr);
+            listPtr = Tcl_NewObj();
+            Tcl_IncrRefCount(listPtr);
+            return listPtr;
+        }
 
-	/*
+        /*
 	 * Make sure listPtr still refers to a list object.
 	 * It might have been converted to something else above
 	 * if objv[1] overlaps with one of the other parameters.
 	 */
 
-	if (listPtr->typePtr != &tclListType) {
-	    result = Tcl_ListObjGetElements(interp, listPtr, &listLen,
-					    &elemPtrs);
-	    if (result != TCL_OK) {
-		Tcl_DecrRefCount( listPtr );
-		return NULL;
-	    }
-	}
+        if (listPtr->typePtr != &tclListType) {
+            result = Tcl_ListObjGetElements(interp, listPtr, &listLen, &elemPtrs);
+            if (result != TCL_OK) {
+                Tcl_DecrRefCount(listPtr);
+                return NULL;
+            }
+        }
 
-	/*
+        /*
 	 * Extract the pointer to the appropriate element
 	 */
 
-	oldListPtr = listPtr;
-	listPtr = elemPtrs[ index ];
-	Tcl_IncrRefCount( listPtr );
-	Tcl_DecrRefCount( oldListPtr );
-
+        oldListPtr = listPtr;
+        listPtr = elemPtrs[index];
+        Tcl_IncrRefCount(listPtr);
+        Tcl_DecrRefCount(oldListPtr);
     }
 
     return listPtr;
-
 }
 
 /*
@@ -2265,21 +2174,21 @@ TclLindexFlat(Tcl_Interp* interp, Tcl_Obj* listPtr, int indexCount, Tcl_Obj* CON
  *----------------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-int
-Tcl_LinsertObjCmd(ClientData dummy, Tcl_Interp * interp, register int objc, Tcl_Obj *CONST objv[])
+/* ARGSUSED */
+int Tcl_LinsertObjCmd(ClientData dummy, Tcl_Interp *interp, register int objc,
+                      Tcl_Obj *CONST objv[])
 {
     Tcl_Obj *listPtr;
     int index, isDuplicate, len, result;
 
     if (objc < 4) {
-	Tcl_WrongNumArgs(interp, 1, objv, "list index element ?element ...?");
-	return TCL_ERROR;
+        Tcl_WrongNumArgs(interp, 1, objv, "list index element ?element ...?");
+        return TCL_ERROR;
     }
 
     result = Tcl_ListObjLength(interp, objv[1], &len);
     if (result != TCL_OK) {
-	return result;
+        return result;
     }
 
     /*
@@ -2290,10 +2199,10 @@ Tcl_LinsertObjCmd(ClientData dummy, Tcl_Interp * interp, register int objc, Tcl_
 
     result = TclGetIntForIndex(interp, objv[2], /*end*/ len, &index);
     if (result != TCL_OK) {
-	return result;
+        return result;
     }
     if (index > len) {
-	index = len;
+        index = len;
     }
 
     /*
@@ -2304,24 +2213,23 @@ Tcl_LinsertObjCmd(ClientData dummy, Tcl_Interp * interp, register int objc, Tcl_
     listPtr = objv[1];
     isDuplicate = 0;
     if (Tcl_IsShared(listPtr)) {
-	listPtr = Tcl_DuplicateObj(listPtr);
-	isDuplicate = 1;
+        listPtr = Tcl_DuplicateObj(listPtr);
+        isDuplicate = 1;
     }
 
     if ((objc == 4) && (index == len)) {
-	/*
+        /*
 	 * Special case: insert one element at the end of the list.
 	 */
-	result = Tcl_ListObjAppendElement(interp, listPtr, objv[3]);
+        result = Tcl_ListObjAppendElement(interp, listPtr, objv[3]);
     } else if (objc > 3) {
-	result = Tcl_ListObjReplace(interp, listPtr, index, 0,
-				    (objc-3), &(objv[3]));
+        result = Tcl_ListObjReplace(interp, listPtr, index, 0, (objc - 3), &(objv[3]));
     }
     if (result != TCL_OK) {
-	if (isDuplicate) {
-	    Tcl_DecrRefCount(listPtr); /* free unneeded obj */
-	}
-	return result;
+        if (isDuplicate) {
+            Tcl_DecrRefCount(listPtr); /* free unneeded obj */
+        }
+        return result;
     }
 
     /*
@@ -2349,9 +2257,9 @@ Tcl_LinsertObjCmd(ClientData dummy, Tcl_Interp * interp, register int objc, Tcl_
  *----------------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-int
-Tcl_ListObjCmd(ClientData dummy, Tcl_Interp * interp, register int objc, register Tcl_Obj *CONST objv[])
+/* ARGSUSED */
+int Tcl_ListObjCmd(ClientData dummy, Tcl_Interp *interp, register int objc,
+                   register Tcl_Obj *CONST objv[])
 {
     /*
      * If there are no list elements, the result is an empty object.
@@ -2359,7 +2267,7 @@ Tcl_ListObjCmd(ClientData dummy, Tcl_Interp * interp, register int objc, registe
      */
 
     if (objc > 1) {
-	Tcl_SetListObj(Tcl_GetObjResult(interp), (objc-1), &(objv[1]));
+        Tcl_SetListObj(Tcl_GetObjResult(interp), (objc - 1), &(objv[1]));
     }
     return TCL_OK;
 }
@@ -2381,20 +2289,20 @@ Tcl_ListObjCmd(ClientData dummy, Tcl_Interp * interp, register int objc, registe
  *----------------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-int
-Tcl_LlengthObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, register Tcl_Obj *CONST objv[])
+/* ARGSUSED */
+int Tcl_LlengthObjCmd(ClientData dummy, Tcl_Interp *interp, int objc,
+                      register Tcl_Obj *CONST objv[])
 {
     int listLen, result;
 
     if (objc != 2) {
-	Tcl_WrongNumArgs(interp, 1, objv, "list");
-	return TCL_ERROR;
+        Tcl_WrongNumArgs(interp, 1, objv, "list");
+        return TCL_ERROR;
     }
 
     result = Tcl_ListObjLength(interp, objv[1], &listLen);
     if (result != TCL_OK) {
-	return result;
+        return result;
     }
 
     /*
@@ -2423,17 +2331,17 @@ Tcl_LlengthObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, register Tcl_
  *----------------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-int
-Tcl_LrangeObjCmd(ClientData notUsed, Tcl_Interp * interp, int objc, register Tcl_Obj *CONST objv[])
+/* ARGSUSED */
+int Tcl_LrangeObjCmd(ClientData notUsed, Tcl_Interp *interp, int objc,
+                     register Tcl_Obj *CONST objv[])
 {
     Tcl_Obj *listPtr;
     Tcl_Obj **elemPtrs;
     int listLen, first, last, numElems, result;
 
     if (objc != 4) {
-	Tcl_WrongNumArgs(interp, 1, objv, "list first last");
-	return TCL_ERROR;
+        Tcl_WrongNumArgs(interp, 1, objv, "list first last");
+        return TCL_ERROR;
     }
 
     /*
@@ -2444,33 +2352,31 @@ Tcl_LrangeObjCmd(ClientData notUsed, Tcl_Interp * interp, int objc, register Tcl
     listPtr = objv[1];
     result = Tcl_ListObjGetElements(interp, listPtr, &listLen, &elemPtrs);
     if (result != TCL_OK) {
-	return result;
+        return result;
     }
 
     /*
      * Get the first and last indexes.
      */
 
-    result = TclGetIntForIndex(interp, objv[2], /*endValue*/ (listLen - 1),
-	    &first);
+    result = TclGetIntForIndex(interp, objv[2], /*endValue*/ (listLen - 1), &first);
     if (result != TCL_OK) {
-	return result;
+        return result;
     }
     if (first < 0) {
-	first = 0;
+        first = 0;
     }
 
-    result = TclGetIntForIndex(interp, objv[3], /*endValue*/ (listLen - 1),
-	    &last);
+    result = TclGetIntForIndex(interp, objv[3], /*endValue*/ (listLen - 1), &last);
     if (result != TCL_OK) {
-	return result;
+        return result;
     }
     if (last >= listLen) {
-	last = (listLen - 1);
+        last = (listLen - 1);
     }
 
     if (first > last) {
-	return TCL_OK;		/* the result is an empty object */
+        return TCL_OK; /* the result is an empty object */
     }
 
     /*
@@ -2479,8 +2385,7 @@ Tcl_LrangeObjCmd(ClientData notUsed, Tcl_Interp * interp, int objc, register Tcl
      */
 
     if (listPtr->typePtr != &tclListType) {
-        result = Tcl_ListObjGetElements(interp, listPtr, &listLen,
-                &elemPtrs);
+        result = Tcl_ListObjGetElements(interp, listPtr, &listLen, &elemPtrs);
         if (result != TCL_OK) {
             return result;
         }
@@ -2514,22 +2419,20 @@ Tcl_LrangeObjCmd(ClientData notUsed, Tcl_Interp * interp, int objc, register Tcl
  *----------------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-int
-Tcl_LreplaceObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+/* ARGSUSED */
+int Tcl_LreplaceObjCmd(ClientData dummy, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
     register Tcl_Obj *listPtr;
     int isDuplicate, first, last, listLen, numToDelete, result;
 
     if (objc < 4) {
-	Tcl_WrongNumArgs(interp, 1, objv,
-		"list first last ?element element ...?");
-	return TCL_ERROR;
+        Tcl_WrongNumArgs(interp, 1, objv, "list first last ?element element ...?");
+        return TCL_ERROR;
     }
 
     result = Tcl_ListObjLength(interp, objv[1], &listLen);
     if (result != TCL_OK) {
-	return result;
+        return result;
     }
 
     /*
@@ -2540,16 +2443,16 @@ Tcl_LreplaceObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CON
 
     result = TclGetIntForIndex(interp, objv[2], /*end*/ (listLen - 1), &first);
     if (result != TCL_OK) {
-	return result;
+        return result;
     }
 
     result = TclGetIntForIndex(interp, objv[3], /*end*/ (listLen - 1), &last);
     if (result != TCL_OK) {
-	return result;
+        return result;
     }
 
-    if (first < 0)  {
-    	first = 0;
+    if (first < 0) {
+        first = 0;
     }
 
     /*
@@ -2560,18 +2463,17 @@ Tcl_LreplaceObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CON
      */
 
     if ((first >= listLen) && (listLen > 0)) {
-	Tcl_AppendStringsToObj(Tcl_GetObjResult(interp),
-		"list doesn't contain element ",
-		Tcl_GetString(objv[2]), (int *) NULL);
-	return TCL_ERROR;
+        Tcl_AppendStringsToObj(Tcl_GetObjResult(interp), "list doesn't contain element ",
+                               Tcl_GetString(objv[2]), (int *)NULL);
+        return TCL_ERROR;
     }
     if (last >= listLen) {
-    	last = (listLen - 1);
+        last = (listLen - 1);
     }
     if (first <= last) {
-	numToDelete = (last - first + 1);
+        numToDelete = (last - first + 1);
     } else {
-	numToDelete = 0;
+        numToDelete = 0;
     }
 
     /*
@@ -2582,21 +2484,19 @@ Tcl_LreplaceObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CON
     listPtr = objv[1];
     isDuplicate = 0;
     if (Tcl_IsShared(listPtr)) {
-	listPtr = Tcl_DuplicateObj(listPtr);
-	isDuplicate = 1;
+        listPtr = Tcl_DuplicateObj(listPtr);
+        isDuplicate = 1;
     }
     if (objc > 4) {
-	result = Tcl_ListObjReplace(interp, listPtr, first, numToDelete,
-	        (objc-4), &(objv[4]));
+        result = Tcl_ListObjReplace(interp, listPtr, first, numToDelete, (objc - 4), &(objv[4]));
     } else {
-	result = Tcl_ListObjReplace(interp, listPtr, first, numToDelete,
-		0, NULL);
+        result = Tcl_ListObjReplace(interp, listPtr, first, numToDelete, 0, NULL);
     }
     if (result != TCL_OK) {
-	if (isDuplicate) {
-	    Tcl_DecrRefCount(listPtr); /* free unneeded obj */
-	}
-	return result;
+        if (isDuplicate) {
+            Tcl_DecrRefCount(listPtr); /* free unneeded obj */
+        }
+        return result;
     }
 
     /*
@@ -2624,8 +2524,7 @@ Tcl_LreplaceObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CON
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_LsearchObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+int Tcl_LsearchObjCmd(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
     char *bytes, *patternBytes;
     int i, match, mode, index, result, listc, length, elemLen;
@@ -2634,23 +2533,36 @@ Tcl_LsearchObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj 
     double patDouble, objDouble;
     Tcl_Obj *patObj, **listv, *listPtr, *startPtr;
     Tcl_RegExp regexp = NULL;
-    static CONST char *options[] = {
-	"-all",	    "-ascii", "-decreasing", "-dictionary",
-	"-exact",   "-glob",  "-increasing", "-inline",
-	"-integer", "-not",   "-real",	     "-regexp",
-	"-sorted",  "-start", NULL
-    };
+    static CONST char *options[] = { "-all",  "-ascii",      "-decreasing", "-dictionary", "-exact",
+                                     "-glob", "-increasing", "-inline",     "-integer",    "-not",
+                                     "-real", "-regexp",     "-sorted",     "-start",      NULL };
     enum options {
-	LSEARCH_ALL, LSEARCH_ASCII, LSEARCH_DECREASING, LSEARCH_DICTIONARY,
-	LSEARCH_EXACT, LSEARCH_GLOB, LSEARCH_INCREASING, LSEARCH_INLINE,
-	LSEARCH_INTEGER, LSEARCH_NOT, LSEARCH_REAL, LSEARCH_REGEXP,
-	LSEARCH_SORTED, LSEARCH_START
+        LSEARCH_ALL,
+        LSEARCH_ASCII,
+        LSEARCH_DECREASING,
+        LSEARCH_DICTIONARY,
+        LSEARCH_EXACT,
+        LSEARCH_GLOB,
+        LSEARCH_INCREASING,
+        LSEARCH_INLINE,
+        LSEARCH_INTEGER,
+        LSEARCH_NOT,
+        LSEARCH_REAL,
+        LSEARCH_REGEXP,
+        LSEARCH_SORTED,
+        LSEARCH_START
     };
     enum datatypes {
-	ASCII, DICTIONARY, INTEGER, REAL
+        ASCII,
+        DICTIONARY,
+        INTEGER,
+        REAL
     };
     enum modes {
-	EXACT, GLOB, REGEXP, SORTED
+        EXACT,
+        GLOB,
+        REGEXP,
+        SORTED
     };
 
     mode = GLOB;
@@ -2664,101 +2576,99 @@ Tcl_LsearchObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj 
     offset = 0;
 
     if (objc < 3) {
-	Tcl_WrongNumArgs(interp, 1, objv, "?options? list pattern");
-	return TCL_ERROR;
+        Tcl_WrongNumArgs(interp, 1, objv, "?options? list pattern");
+        return TCL_ERROR;
     }
 
-    for (i = 1; i < objc-2; i++) {
-	if (Tcl_GetIndexFromObj(interp, objv[i], options, "option", 0, &index)
-		!= TCL_OK) {
-	    if (startPtr) {
-		Tcl_DecrRefCount(startPtr);
-	    }
-	    return TCL_ERROR;
-	}
-	switch ((enum options) index) {
-	case LSEARCH_ALL:		/* -all */
-	    allMatches = 1;
-	    break;
-	case LSEARCH_ASCII:		/* -ascii */
-	    dataType = ASCII;
-	    break;
-	case LSEARCH_DECREASING:	/* -decreasing */
-	    isIncreasing = 0;
-	    break;
-	case LSEARCH_DICTIONARY:	/* -dictionary */
-	    dataType = DICTIONARY;
-	    break;
-	case LSEARCH_EXACT:		/* -increasing */
-	    mode = EXACT;
-	    break;
-	case LSEARCH_GLOB:		/* -glob */
-	    mode = GLOB;
-	    break;
-	case LSEARCH_INCREASING:	/* -increasing */
-	    isIncreasing = 1;
-	    break;
-	case LSEARCH_INLINE:		/* -inline */
-	    inlineReturn = 1;
-	    break;
-	case LSEARCH_INTEGER:		/* -integer */
-	    dataType = INTEGER;
-	    break;
-	case LSEARCH_NOT:		/* -not */
-	    negatedMatch = 1;
-	    break;
-	case LSEARCH_REAL:		/* -real */
-	    dataType = REAL;
-	    break;
-	case LSEARCH_REGEXP:		/* -regexp */
-	    mode = REGEXP;
-	    break;
-	case LSEARCH_SORTED:		/* -sorted */
-	    mode = SORTED;
-	    break;
-	case LSEARCH_START:		/* -start */
-	    /*
+    for (i = 1; i < objc - 2; i++) {
+        if (Tcl_GetIndexFromObj(interp, objv[i], options, "option", 0, &index) != TCL_OK) {
+            if (startPtr) {
+                Tcl_DecrRefCount(startPtr);
+            }
+            return TCL_ERROR;
+        }
+        switch ((enum options)index) {
+        case LSEARCH_ALL: /* -all */
+            allMatches = 1;
+            break;
+        case LSEARCH_ASCII: /* -ascii */
+            dataType = ASCII;
+            break;
+        case LSEARCH_DECREASING: /* -decreasing */
+            isIncreasing = 0;
+            break;
+        case LSEARCH_DICTIONARY: /* -dictionary */
+            dataType = DICTIONARY;
+            break;
+        case LSEARCH_EXACT: /* -increasing */
+            mode = EXACT;
+            break;
+        case LSEARCH_GLOB: /* -glob */
+            mode = GLOB;
+            break;
+        case LSEARCH_INCREASING: /* -increasing */
+            isIncreasing = 1;
+            break;
+        case LSEARCH_INLINE: /* -inline */
+            inlineReturn = 1;
+            break;
+        case LSEARCH_INTEGER: /* -integer */
+            dataType = INTEGER;
+            break;
+        case LSEARCH_NOT: /* -not */
+            negatedMatch = 1;
+            break;
+        case LSEARCH_REAL: /* -real */
+            dataType = REAL;
+            break;
+        case LSEARCH_REGEXP: /* -regexp */
+            mode = REGEXP;
+            break;
+        case LSEARCH_SORTED: /* -sorted */
+            mode = SORTED;
+            break;
+        case LSEARCH_START: /* -start */
+            /*
 	     * If there was a previous -start option, release its saved
 	     * index because it will either be replaced or there will be
 	     * an error.
 	     */
-	    if (startPtr) {
-		Tcl_DecrRefCount(startPtr);
-	    }
-	    if (i > objc-4) {
-		Tcl_AppendResult(interp, "missing starting index", NULL);
-		return TCL_ERROR;
-	    }
-	    i++;
-	    if (objv[i] == objv[objc - 2]) {
-		/*
+            if (startPtr) {
+                Tcl_DecrRefCount(startPtr);
+            }
+            if (i > objc - 4) {
+                Tcl_AppendResult(interp, "missing starting index", NULL);
+                return TCL_ERROR;
+            }
+            i++;
+            if (objv[i] == objv[objc - 2]) {
+                /*
 		 * Take copy to prevent shimmering problems.  Note
 		 * that it does not matter if the index obj is also a
 		 * component of the list being searched.  We only need
 		 * to copy where the list and the index are
 		 * one-and-the-same.
 		 */
-		startPtr = Tcl_DuplicateObj(objv[i]);
-	    } else {
-		startPtr = objv[i];
-		Tcl_IncrRefCount(startPtr);
-	    }
-	}
+                startPtr = Tcl_DuplicateObj(objv[i]);
+            } else {
+                startPtr = objv[i];
+                Tcl_IncrRefCount(startPtr);
+            }
+        }
     }
 
-    if ((enum modes) mode == REGEXP) {
-	/*
+    if ((enum modes)mode == REGEXP) {
+        /*
 	 * We can shimmer regexp/list if listv[i] == pattern, so get the
 	 * regexp rep before the list rep.
 	 */
-	regexp = Tcl_GetRegExpFromObj(interp, objv[objc - 1],
-		TCL_REG_ADVANCED | TCL_REG_NOSUB);
-	if (regexp == NULL) {
-	    if (startPtr) {
-		Tcl_DecrRefCount(startPtr);
-	    }
-	    return TCL_ERROR;
-	}
+        regexp = Tcl_GetRegExpFromObj(interp, objv[objc - 1], TCL_REG_ADVANCED | TCL_REG_NOSUB);
+        if (regexp == NULL) {
+            if (startPtr) {
+                Tcl_DecrRefCount(startPtr);
+            }
+            return TCL_ERROR;
+        }
     }
 
     /*
@@ -2768,52 +2678,52 @@ Tcl_LsearchObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj 
 
     result = Tcl_ListObjGetElements(interp, objv[objc - 2], &listc, &listv);
     if (result != TCL_OK) {
-	if (startPtr) {
-	    Tcl_DecrRefCount(startPtr);
-	}
-	return result;
+        if (startPtr) {
+            Tcl_DecrRefCount(startPtr);
+        }
+        return result;
     }
 
     /*
      * Get the user-specified start offset.
      */
     if (startPtr) {
-	result = TclGetIntForIndex(interp, startPtr, listc-1, &offset);
-	Tcl_DecrRefCount(startPtr);
-	if (result != TCL_OK) {
-	    return result;
-	}
-	if (offset > listc-1) {
-	    offset = listc-1;
-	}
-	if (offset < 0) {
-	    offset = 0;
-	}
+        result = TclGetIntForIndex(interp, startPtr, listc - 1, &offset);
+        Tcl_DecrRefCount(startPtr);
+        if (result != TCL_OK) {
+            return result;
+        }
+        if (offset > listc - 1) {
+            offset = listc - 1;
+        }
+        if (offset < 0) {
+            offset = 0;
+        }
     }
 
     patObj = objv[objc - 1];
     patternBytes = NULL;
-    if ((enum modes) mode == EXACT || (enum modes) mode == SORTED) {
-	switch ((enum datatypes) dataType) {
-	case ASCII:
-	case DICTIONARY:
-	    patternBytes = Tcl_GetStringFromObj(patObj, &length);
-	    break;
-	case INTEGER:
-	    result = Tcl_GetIntFromObj(interp, patObj, &patInt);
-	    if (result != TCL_OK) {
-		return result;
-	    }
-	    break;
-	case REAL:
-	    result = Tcl_GetDoubleFromObj(interp, patObj, &patDouble);
-	    if (result != TCL_OK) {
-		return result;
-	    }
-	    break;
-	}
+    if ((enum modes)mode == EXACT || (enum modes)mode == SORTED) {
+        switch ((enum datatypes)dataType) {
+        case ASCII:
+        case DICTIONARY:
+            patternBytes = Tcl_GetStringFromObj(patObj, &length);
+            break;
+        case INTEGER:
+            result = Tcl_GetIntFromObj(interp, patObj, &patInt);
+            if (result != TCL_OK) {
+                return result;
+            }
+            break;
+        case REAL:
+            result = Tcl_GetDoubleFromObj(interp, patObj, &patDouble);
+            if (result != TCL_OK) {
+                return result;
+            }
+            break;
+        }
     } else {
-	patternBytes = Tcl_GetStringFromObj(patObj, &length);
+        patternBytes = Tcl_GetStringFromObj(patObj, &length);
     }
 
     /*
@@ -2824,56 +2734,56 @@ Tcl_LsearchObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj 
     index = -1;
     match = 0;
 
-    if ((enum modes) mode == SORTED && !allMatches && !negatedMatch) {
-	/*
+    if ((enum modes)mode == SORTED && !allMatches && !negatedMatch) {
+        /*
 	 * If the data is sorted, we can do a more intelligent search.
 	 * Note that there is no point in being smart when -all was
 	 * specified; in that case, we have to look at all items anyway,
 	 * and there is no sense in doing this when the match sense is
 	 * inverted.
 	 */
-	lower = offset - 1;
-	upper = listc;
-	while (lower + 1 != upper) {
-	    i = (lower + upper)/2;
-	    switch ((enum datatypes) dataType) {
-	    case ASCII:
-		bytes = Tcl_GetString(listv[i]);
-		match = strcmp(patternBytes, bytes);
-		break;
-	    case DICTIONARY:
-		bytes = Tcl_GetString(listv[i]);
-		match = DictionaryCompare(patternBytes, bytes);
-		break;
-	    case INTEGER:
-		result = Tcl_GetIntFromObj(interp, listv[i], &objInt);
-		if (result != TCL_OK) {
-		    return result;
-		}
-		if (patInt == objInt) {
-		    match = 0;
-		} else if (patInt < objInt) {
-		    match = -1;
-		} else {
-		    match = 1;
-		}
-		break;
-	    case REAL:
-		result = Tcl_GetDoubleFromObj(interp, listv[i], &objDouble);
-		if (result != TCL_OK) {
-		    return result;
-		}
-		if (patDouble == objDouble) {
-		    match = 0;
-		} else if (patDouble < objDouble) {
-		    match = -1;
-		} else {
-		    match = 1;
-		}
-		break;
-	    }
-	    if (match == 0) {
-		/*
+        lower = offset - 1;
+        upper = listc;
+        while (lower + 1 != upper) {
+            i = (lower + upper) / 2;
+            switch ((enum datatypes)dataType) {
+            case ASCII:
+                bytes = Tcl_GetString(listv[i]);
+                match = strcmp(patternBytes, bytes);
+                break;
+            case DICTIONARY:
+                bytes = Tcl_GetString(listv[i]);
+                match = DictionaryCompare(patternBytes, bytes);
+                break;
+            case INTEGER:
+                result = Tcl_GetIntFromObj(interp, listv[i], &objInt);
+                if (result != TCL_OK) {
+                    return result;
+                }
+                if (patInt == objInt) {
+                    match = 0;
+                } else if (patInt < objInt) {
+                    match = -1;
+                } else {
+                    match = 1;
+                }
+                break;
+            case REAL:
+                result = Tcl_GetDoubleFromObj(interp, listv[i], &objDouble);
+                if (result != TCL_OK) {
+                    return result;
+                }
+                if (patDouble == objDouble) {
+                    match = 0;
+                } else if (patDouble < objDouble) {
+                    match = -1;
+                } else {
+                    match = 1;
+                }
+                break;
+            }
+            if (match == 0) {
+                /*
 		 * Normally, binary search is written to stop when it
 		 * finds a match.  If there are duplicates of an element in
 		 * the list, our first match might not be the first occurance.
@@ -2885,126 +2795,122 @@ Tcl_LsearchObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj 
 		 * comparisons (normal binary search might "get lucky" with
 		 * an early comparison).
 		 */
-		index = i;
-		upper = i;
-	    } else if (match > 0) {
-		if (isIncreasing) {
-		    lower = i;
-		} else {
-		    upper = i;
-		}
-	    } else {
-		if (isIncreasing) {
-		    upper = i;
-		} else {
-		    lower = i;
-		}
-	    }
-	}
+                index = i;
+                upper = i;
+            } else if (match > 0) {
+                if (isIncreasing) {
+                    lower = i;
+                } else {
+                    upper = i;
+                }
+            } else {
+                if (isIncreasing) {
+                    upper = i;
+                } else {
+                    lower = i;
+                }
+            }
+        }
 
     } else {
-	/*
+        /*
 	 * We need to do a linear search, because (at least one) of:
 	 *   - our matcher can only tell equal vs. not equal
 	 *   - our matching sense is negated
 	 *   - we're building a list of all matched items
 	 */
-	if (allMatches) {
-	    listPtr = Tcl_NewListObj(0, (Tcl_Obj **) NULL);
-	}
-	for (i = offset; i < listc; i++) {
-	    match = 0;
-	    switch ((enum modes) mode) {
-	    case SORTED:
-	    case EXACT:
-		switch ((enum datatypes) dataType) {
-		case ASCII:
-		    bytes = Tcl_GetStringFromObj(listv[i], &elemLen);
-		    if (length == elemLen) {
-			match = (memcmp(bytes, patternBytes,
-				(size_t) length) == 0);
-		    }
-		    break;
-		case DICTIONARY:
-		    bytes = Tcl_GetString(listv[i]);
-		    match = (DictionaryCompare(bytes, patternBytes) == 0);
-		    break;
-		case INTEGER:
-		    result = Tcl_GetIntFromObj(interp, listv[i], &objInt);
-		    if (result != TCL_OK) {
-			if (listPtr) {
-			    Tcl_DecrRefCount(listPtr);
-			}
-			return result;
-		    }
-		    match = (objInt == patInt);
-		    break;
-		case REAL:
-		    result = Tcl_GetDoubleFromObj(interp, listv[i],
-			    &objDouble);
-		    if (result != TCL_OK) {
-			if (listPtr) {
-			    Tcl_DecrRefCount(listPtr);
-			}
-			return result;
-		    }
-		    match = (objDouble == patDouble);
-		    break;
-		}
-		break;
-	    case GLOB:
-		match = Tcl_StringMatch(Tcl_GetString(listv[i]),
-			patternBytes);
-		break;
-	    case REGEXP:
-		match = Tcl_RegExpExecObj(interp, regexp, listv[i], 0, 0, 0);
-		if (match < 0) {
-		    Tcl_DecrRefCount(patObj);
-		    if (listPtr) {
-			Tcl_DecrRefCount(listPtr);
-		    }
-		    return TCL_ERROR;
-		}
-		break;
-	    }
-	    /*
+        if (allMatches) {
+            listPtr = Tcl_NewListObj(0, (Tcl_Obj **)NULL);
+        }
+        for (i = offset; i < listc; i++) {
+            match = 0;
+            switch ((enum modes)mode) {
+            case SORTED:
+            case EXACT:
+                switch ((enum datatypes)dataType) {
+                case ASCII:
+                    bytes = Tcl_GetStringFromObj(listv[i], &elemLen);
+                    if (length == elemLen) {
+                        match = (memcmp(bytes, patternBytes, (size_t)length) == 0);
+                    }
+                    break;
+                case DICTIONARY:
+                    bytes = Tcl_GetString(listv[i]);
+                    match = (DictionaryCompare(bytes, patternBytes) == 0);
+                    break;
+                case INTEGER:
+                    result = Tcl_GetIntFromObj(interp, listv[i], &objInt);
+                    if (result != TCL_OK) {
+                        if (listPtr) {
+                            Tcl_DecrRefCount(listPtr);
+                        }
+                        return result;
+                    }
+                    match = (objInt == patInt);
+                    break;
+                case REAL:
+                    result = Tcl_GetDoubleFromObj(interp, listv[i], &objDouble);
+                    if (result != TCL_OK) {
+                        if (listPtr) {
+                            Tcl_DecrRefCount(listPtr);
+                        }
+                        return result;
+                    }
+                    match = (objDouble == patDouble);
+                    break;
+                }
+                break;
+            case GLOB:
+                match = Tcl_StringMatch(Tcl_GetString(listv[i]), patternBytes);
+                break;
+            case REGEXP:
+                match = Tcl_RegExpExecObj(interp, regexp, listv[i], 0, 0, 0);
+                if (match < 0) {
+                    Tcl_DecrRefCount(patObj);
+                    if (listPtr) {
+                        Tcl_DecrRefCount(listPtr);
+                    }
+                    return TCL_ERROR;
+                }
+                break;
+            }
+            /*
 	     * Invert match condition for -not
 	     */
-	    if (negatedMatch) {
-		match = !match;
-	    }
-	    if (match != 0) {
-		if (!allMatches) {
-		    index = i;
-		    break;
-		} else if (inlineReturn) {
-		    /*
+            if (negatedMatch) {
+                match = !match;
+            }
+            if (match != 0) {
+                if (!allMatches) {
+                    index = i;
+                    break;
+                } else if (inlineReturn) {
+                    /*
 		     * Note that these appends are not expected to fail.
 		     */
-		    Tcl_ListObjAppendElement(interp, listPtr, listv[i]);
-		} else {
-		    Tcl_ListObjAppendElement(interp, listPtr,
-			    Tcl_NewIntObj(i));
-		}
-	    }
-	}
+                    Tcl_ListObjAppendElement(interp, listPtr, listv[i]);
+                } else {
+                    Tcl_ListObjAppendElement(interp, listPtr, Tcl_NewIntObj(i));
+                }
+            }
+        }
     }
 
     /*
      * Return everything or a single value.
      */
     if (allMatches) {
-	Tcl_SetObjResult(interp, listPtr);
+        Tcl_SetObjResult(interp, listPtr);
     } else if (!inlineReturn) {
-	Tcl_SetIntObj(Tcl_GetObjResult(interp), index);
+        Tcl_SetIntObj(Tcl_GetObjResult(interp), index);
     } else if (index < 0) {
-	/*
+        /*
 	 * Is this superfluous?  The result should be a blank object
 	 * by default...
 	 */
-	Tcl_SetObjResult(interp, Tcl_NewObj());
+        Tcl_SetObjResult(interp, Tcl_NewObj());
     } else {
-	Tcl_SetObjResult(interp, listv[index]);
+        Tcl_SetObjResult(interp, listv[index]);
     }
     return TCL_OK;
 }
@@ -3026,26 +2932,23 @@ Tcl_LsearchObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj 
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_LsetObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+int Tcl_LsetObjCmd(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
-
-    Tcl_Obj* listPtr;		/* Pointer to the list being altered. */
-    Tcl_Obj* finalValuePtr;	/* Value finally assigned to the variable */
+    Tcl_Obj *listPtr;       /* Pointer to the list being altered. */
+    Tcl_Obj *finalValuePtr; /* Value finally assigned to the variable */
 
     /* Check parameter count */
 
-    if ( objc < 3 ) {
-	Tcl_WrongNumArgs( interp, 1, objv, "listVar index ?index...? value" );
-	return TCL_ERROR;
+    if (objc < 3) {
+        Tcl_WrongNumArgs(interp, 1, objv, "listVar index ?index...? value");
+        return TCL_ERROR;
     }
 
     /* Look up the list variable's value */
 
-    listPtr = Tcl_ObjGetVar2( interp, objv[ 1 ], (Tcl_Obj*) NULL,
-			      TCL_LEAVE_ERR_MSG );
-    if ( listPtr == NULL ) {
-	return TCL_ERROR;
+    listPtr = Tcl_ObjGetVar2(interp, objv[1], (Tcl_Obj *)NULL, TCL_LEAVE_ERR_MSG);
+    if (listPtr == NULL) {
+        return TCL_ERROR;
     }
 
     /*
@@ -3053,36 +2956,32 @@ Tcl_LsetObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CO
      * else an unshared copy of it.
      */
 
-    if ( objc == 4 ) {
-	finalValuePtr = TclLsetList( interp, listPtr,
-				     objv[ 2 ], objv[ 3 ] );
+    if (objc == 4) {
+        finalValuePtr = TclLsetList(interp, listPtr, objv[2], objv[3]);
     } else {
-	finalValuePtr = TclLsetFlat( interp, listPtr,
-				     objc-3, objv+2, objv[ objc-1 ] );
+        finalValuePtr = TclLsetFlat(interp, listPtr, objc - 3, objv + 2, objv[objc - 1]);
     }
 
     /*
      * If substitution has failed, bail out.
      */
 
-    if ( finalValuePtr == NULL ) {
-	return TCL_ERROR;
+    if (finalValuePtr == NULL) {
+        return TCL_ERROR;
     }
 
     /* Finally, update the variable so that traces fire. */
 
-    listPtr = Tcl_ObjSetVar2( interp, objv[1], NULL, finalValuePtr,
-			      TCL_LEAVE_ERR_MSG );
-    Tcl_DecrRefCount( finalValuePtr );
-    if ( listPtr == NULL ) {
-	return TCL_ERROR;
+    listPtr = Tcl_ObjSetVar2(interp, objv[1], NULL, finalValuePtr, TCL_LEAVE_ERR_MSG);
+    Tcl_DecrRefCount(finalValuePtr);
+    if (listPtr == NULL) {
+        return TCL_ERROR;
     }
 
     /* Return the new value of the variable as the interpreter result. */
 
-    Tcl_SetObjResult( interp, listPtr );
+    Tcl_SetObjResult(interp, listPtr);
     return TCL_OK;
-
 }
 
 /*
@@ -3102,8 +3001,7 @@ Tcl_LsetObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CO
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_LsortObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+int Tcl_LsortObjCmd(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
     int i, index, unique;
     Tcl_Obj *resultPtr;
@@ -3111,18 +3009,17 @@ Tcl_LsortObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *C
     Tcl_Obj *cmdPtr, **listObjPtrs;
     SortElement *elementArray;
     SortElement *elementPtr;
-    SortInfo sortInfo;                  /* Information about this sort that
+    SortInfo sortInfo; /* Information about this sort that
                                          * needs to be passed to the
                                          * comparison function */
-    static CONST char *switches[] = {
-	"-ascii", "-command", "-decreasing", "-dictionary", "-increasing",
-	"-index", "-integer", "-real", "-unique", (char *) NULL
-    };
+    static CONST char *switches[] = { "-ascii",      "-command",  "-decreasing", "-dictionary",
+                                      "-increasing", "-index",    "-integer",    "-real",
+                                      "-unique",     (char *)NULL };
 
     resultPtr = Tcl_GetObjResult(interp);
     if (objc < 2) {
-	Tcl_WrongNumArgs(interp, 1, objv, "?options? list");
-	return TCL_ERROR;
+        Tcl_WrongNumArgs(interp, 1, objv, "?options? list");
+        return TCL_ERROR;
     }
 
     /*
@@ -3136,122 +3033,113 @@ Tcl_LsortObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *C
     sortInfo.resultCode = TCL_OK;
     cmdPtr = NULL;
     unique = 0;
-    for (i = 1; i < objc-1; i++) {
-	if (Tcl_GetIndexFromObj(interp, objv[i], switches, "option", 0, &index)
-		!= TCL_OK) {
-	    return TCL_ERROR;
-	}
-	switch (index) {
-	    case 0:			/* -ascii */
-		sortInfo.sortMode = SORTMODE_ASCII;
-		break;
-	    case 1:			/* -command */
-		if (i == (objc-2)) {
-		    Tcl_AppendToObj(resultPtr,
-			    "\"-command\" option must be followed by comparison command",
-			    -1);
-		    return TCL_ERROR;
-		}
-		sortInfo.sortMode = SORTMODE_COMMAND;
-		cmdPtr = objv[i+1];
-		i++;
-		break;
-	    case 2:			/* -decreasing */
-		sortInfo.isIncreasing = 0;
-		break;
-	    case 3:			/* -dictionary */
-		sortInfo.sortMode = SORTMODE_DICTIONARY;
-		break;
-	    case 4:			/* -increasing */
-		sortInfo.isIncreasing = 1;
-		break;
-	    case 5:			/* -index */
-		if (i == (objc-2)) {
-		    Tcl_AppendToObj(resultPtr,
-			    "\"-index\" option must be followed by list index",
-			    -1);
-		    return TCL_ERROR;
-		}
-		if (TclGetIntForIndex(interp, objv[i+1], SORTIDX_END,
-			&sortInfo.index) != TCL_OK) {
-		    return TCL_ERROR;
-		}
-		i++;
-		break;
-	    case 6:			/* -integer */
-		sortInfo.sortMode = SORTMODE_INTEGER;
-		break;
-	    case 7:			/* -real */
-		sortInfo.sortMode = SORTMODE_REAL;
-		break;
-	    case 8:			/* -unique */
-		unique = 1;
-		break;
-	}
+    for (i = 1; i < objc - 1; i++) {
+        if (Tcl_GetIndexFromObj(interp, objv[i], switches, "option", 0, &index) != TCL_OK) {
+            return TCL_ERROR;
+        }
+        switch (index) {
+        case 0: /* -ascii */
+            sortInfo.sortMode = SORTMODE_ASCII;
+            break;
+        case 1: /* -command */
+            if (i == (objc - 2)) {
+                Tcl_AppendToObj(resultPtr,
+                                "\"-command\" option must be followed by comparison command", -1);
+                return TCL_ERROR;
+            }
+            sortInfo.sortMode = SORTMODE_COMMAND;
+            cmdPtr = objv[i + 1];
+            i++;
+            break;
+        case 2: /* -decreasing */
+            sortInfo.isIncreasing = 0;
+            break;
+        case 3: /* -dictionary */
+            sortInfo.sortMode = SORTMODE_DICTIONARY;
+            break;
+        case 4: /* -increasing */
+            sortInfo.isIncreasing = 1;
+            break;
+        case 5: /* -index */
+            if (i == (objc - 2)) {
+                Tcl_AppendToObj(resultPtr, "\"-index\" option must be followed by list index", -1);
+                return TCL_ERROR;
+            }
+            if (TclGetIntForIndex(interp, objv[i + 1], SORTIDX_END, &sortInfo.index) != TCL_OK) {
+                return TCL_ERROR;
+            }
+            i++;
+            break;
+        case 6: /* -integer */
+            sortInfo.sortMode = SORTMODE_INTEGER;
+            break;
+        case 7: /* -real */
+            sortInfo.sortMode = SORTMODE_REAL;
+            break;
+        case 8: /* -unique */
+            unique = 1;
+            break;
+        }
     }
     if (sortInfo.sortMode == SORTMODE_COMMAND) {
-	/*
+        /*
 	 * The existing command is a list. We want to flatten it, append
 	 * two dummy arguments on the end, and replace these arguments
 	 * later.
 	 */
 
         Tcl_Obj *newCommandPtr = Tcl_DuplicateObj(cmdPtr);
-	Tcl_Obj *newObjPtr = Tcl_NewObj();
+        Tcl_Obj *newObjPtr = Tcl_NewObj();
 
-	Tcl_IncrRefCount(newCommandPtr);
-	if (Tcl_ListObjAppendElement(interp, newCommandPtr, newObjPtr)
-		!= TCL_OK) {
-	    Tcl_DecrRefCount(newCommandPtr);
-	    Tcl_IncrRefCount(newObjPtr);
-	    Tcl_DecrRefCount(newObjPtr);
-	    return TCL_ERROR;
-	}
-	Tcl_ListObjAppendElement(interp, newCommandPtr, Tcl_NewObj());
-	sortInfo.compareCmdPtr = newCommandPtr;
+        Tcl_IncrRefCount(newCommandPtr);
+        if (Tcl_ListObjAppendElement(interp, newCommandPtr, newObjPtr) != TCL_OK) {
+            Tcl_DecrRefCount(newCommandPtr);
+            Tcl_IncrRefCount(newObjPtr);
+            Tcl_DecrRefCount(newObjPtr);
+            return TCL_ERROR;
+        }
+        Tcl_ListObjAppendElement(interp, newCommandPtr, Tcl_NewObj());
+        sortInfo.compareCmdPtr = newCommandPtr;
     }
 
-    sortInfo.resultCode = Tcl_ListObjGetElements(interp, objv[objc-1],
-	    &length, &listObjPtrs);
+    sortInfo.resultCode = Tcl_ListObjGetElements(interp, objv[objc - 1], &length, &listObjPtrs);
     if (sortInfo.resultCode != TCL_OK || length <= 0) {
-	goto done;
+        goto done;
     }
-    elementArray = (SortElement *) ckalloc(length * sizeof(SortElement));
-    for (i=0; i < length; i++){
-	elementArray[i].objPtr = listObjPtrs[i];
-	elementArray[i].count = 0;
-	elementArray[i].nextPtr = &elementArray[i+1];
+    elementArray = (SortElement *)ckalloc(length * sizeof(SortElement));
+    for (i = 0; i < length; i++) {
+        elementArray[i].objPtr = listObjPtrs[i];
+        elementArray[i].count = 0;
+        elementArray[i].nextPtr = &elementArray[i + 1];
     }
-    elementArray[length-1].nextPtr = NULL;
+    elementArray[length - 1].nextPtr = NULL;
     elementPtr = MergeSort(elementArray, &sortInfo);
     if (sortInfo.resultCode == TCL_OK) {
-	/*
+        /*
 	 * Note: must clear the interpreter's result object: it could
 	 * have been set by the -command script.
 	 */
 
-	Tcl_ResetResult(interp);
-	resultPtr = Tcl_GetObjResult(interp);
-	if (unique) {
-	    for (; elementPtr != NULL; elementPtr = elementPtr->nextPtr){
-		if (elementPtr->count == 0) {
-		    Tcl_ListObjAppendElement(interp, resultPtr,
-			    elementPtr->objPtr);
-		}
-	    }
-	} else {
-	    for (; elementPtr != NULL; elementPtr = elementPtr->nextPtr){
-		Tcl_ListObjAppendElement(interp, resultPtr,
-			elementPtr->objPtr);
-	    }
-	}
+        Tcl_ResetResult(interp);
+        resultPtr = Tcl_GetObjResult(interp);
+        if (unique) {
+            for (; elementPtr != NULL; elementPtr = elementPtr->nextPtr) {
+                if (elementPtr->count == 0) {
+                    Tcl_ListObjAppendElement(interp, resultPtr, elementPtr->objPtr);
+                }
+            }
+        } else {
+            for (; elementPtr != NULL; elementPtr = elementPtr->nextPtr) {
+                Tcl_ListObjAppendElement(interp, resultPtr, elementPtr->objPtr);
+            }
+        }
     }
-    ckfree((char*) elementArray);
+    ckfree((char *)elementArray);
 
-    done:
+done:
     if (sortInfo.sortMode == SORTMODE_COMMAND) {
-	Tcl_DecrRefCount(sortInfo.compareCmdPtr);
-	sortInfo.compareCmdPtr = NULL;
+        Tcl_DecrRefCount(sortInfo.compareCmdPtr);
+        sortInfo.compareCmdPtr = NULL;
     }
     return sortInfo.resultCode;
 }
@@ -3274,8 +3162,7 @@ Tcl_LsortObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *C
  *----------------------------------------------------------------------
  */
 
-static SortElement *
-MergeSort(SortElement * headPtr, SortInfo * infoPtr)
+static SortElement *MergeSort(SortElement *headPtr, SortInfo *infoPtr)
 {
     /*
      * The subList array below holds pointers to temporary lists built
@@ -3283,29 +3170,29 @@ MergeSort(SortElement * headPtr, SortInfo * infoPtr)
      * length 2**i.
      */
 
-#   define NUM_LISTS 30
+#define NUM_LISTS 30
     SortElement *subList[NUM_LISTS];
     SortElement *elementPtr;
     int i;
 
-    for(i = 0; i < NUM_LISTS; i++){
+    for (i = 0; i < NUM_LISTS; i++) {
         subList[i] = NULL;
     }
     while (headPtr != NULL) {
-	elementPtr = headPtr;
-	headPtr = headPtr->nextPtr;
-	elementPtr->nextPtr = 0;
-	for (i = 0; (i < NUM_LISTS) && (subList[i] != NULL); i++){
-	    elementPtr = MergeLists(subList[i], elementPtr, infoPtr);
-	    subList[i] = NULL;
-	}
-	if (i >= NUM_LISTS) {
-	    i = NUM_LISTS-1;
-	}
-	subList[i] = elementPtr;
+        elementPtr = headPtr;
+        headPtr = headPtr->nextPtr;
+        elementPtr->nextPtr = 0;
+        for (i = 0; (i < NUM_LISTS) && (subList[i] != NULL); i++) {
+            elementPtr = MergeLists(subList[i], elementPtr, infoPtr);
+            subList[i] = NULL;
+        }
+        if (i >= NUM_LISTS) {
+            i = NUM_LISTS - 1;
+        }
+        subList[i] = elementPtr;
     }
     elementPtr = NULL;
-    for (i = 0; i < NUM_LISTS; i++){
+    for (i = 0; i < NUM_LISTS; i++) {
         elementPtr = MergeLists(subList[i], elementPtr, infoPtr);
     }
     return elementPtr;
@@ -3329,8 +3216,7 @@ MergeSort(SortElement * headPtr, SortInfo * infoPtr)
  *----------------------------------------------------------------------
  */
 
-static SortElement *
-MergeLists(SortElement * leftPtr, SortElement * rightPtr, SortInfo * infoPtr)
+static SortElement *MergeLists(SortElement *leftPtr, SortElement *rightPtr, SortInfo *infoPtr)
 {
     SortElement *headPtr;
     SortElement *tailPtr;
@@ -3344,35 +3230,35 @@ MergeLists(SortElement * leftPtr, SortElement * rightPtr, SortInfo * infoPtr)
     }
     cmp = SortCompare(leftPtr->objPtr, rightPtr->objPtr, infoPtr);
     if (cmp > 0) {
-	tailPtr = rightPtr;
-	rightPtr = rightPtr->nextPtr;
+        tailPtr = rightPtr;
+        rightPtr = rightPtr->nextPtr;
     } else {
-	if (cmp == 0) {
-	    leftPtr->count++;
-	}
-	tailPtr = leftPtr;
-	leftPtr = leftPtr->nextPtr;
+        if (cmp == 0) {
+            leftPtr->count++;
+        }
+        tailPtr = leftPtr;
+        leftPtr = leftPtr->nextPtr;
     }
     headPtr = tailPtr;
     while ((leftPtr != NULL) && (rightPtr != NULL)) {
-	cmp = SortCompare(leftPtr->objPtr, rightPtr->objPtr, infoPtr);
-	if (cmp > 0) {
-	    tailPtr->nextPtr = rightPtr;
-	    tailPtr = rightPtr;
-	    rightPtr = rightPtr->nextPtr;
-	} else {
-	    if (cmp == 0) {
-		leftPtr->count++;
-	    }
-	    tailPtr->nextPtr = leftPtr;
-	    tailPtr = leftPtr;
-	    leftPtr = leftPtr->nextPtr;
-	}
+        cmp = SortCompare(leftPtr->objPtr, rightPtr->objPtr, infoPtr);
+        if (cmp > 0) {
+            tailPtr->nextPtr = rightPtr;
+            tailPtr = rightPtr;
+            rightPtr = rightPtr->nextPtr;
+        } else {
+            if (cmp == 0) {
+                leftPtr->count++;
+            }
+            tailPtr->nextPtr = leftPtr;
+            tailPtr = leftPtr;
+            leftPtr = leftPtr->nextPtr;
+        }
     }
     if (leftPtr != NULL) {
-       tailPtr->nextPtr = leftPtr;
+        tailPtr->nextPtr = leftPtr;
     } else {
-       tailPtr->nextPtr = rightPtr;
+        tailPtr->nextPtr = rightPtr;
     }
     return headPtr;
 }
@@ -3398,8 +3284,7 @@ MergeLists(SortElement * leftPtr, SortElement * rightPtr, SortInfo * infoPtr)
  *----------------------------------------------------------------------
  */
 
-static int
-SortCompare(Tcl_Obj * objPtr1, Tcl_Obj * objPtr2, SortInfo * infoPtr)
+static int SortCompare(Tcl_Obj *objPtr1, Tcl_Obj *objPtr2, SortInfo *infoPtr)
 {
     int order, listLen, index;
     Tcl_Obj *objPtr;
@@ -3407,143 +3292,135 @@ SortCompare(Tcl_Obj * objPtr1, Tcl_Obj * objPtr2, SortInfo * infoPtr)
 
     order = 0;
     if (infoPtr->resultCode != TCL_OK) {
-	/*
+        /*
 	 * Once an error has occurred, skip any future comparisons
 	 * so as to preserve the error message in sortInterp->result.
 	 */
 
-	return order;
+        return order;
     }
     if (infoPtr->index != SORTIDX_NONE) {
-	/*
+        /*
 	 * The "-index" option was specified.  Treat each object as a
 	 * list, extract the requested element from each list, and
 	 * compare the elements, not the lists.  "end"-relative indices
 	 * are signaled here with large negative values.
 	 */
 
-	if (Tcl_ListObjLength(infoPtr->interp, objPtr1, &listLen) != TCL_OK) {
-	    infoPtr->resultCode = TCL_ERROR;
-	    return order;
-	}
-	if (infoPtr->index < SORTIDX_NONE) {
-	    index = listLen + infoPtr->index + 1;
-	} else {
-	    index = infoPtr->index;
-	}
+        if (Tcl_ListObjLength(infoPtr->interp, objPtr1, &listLen) != TCL_OK) {
+            infoPtr->resultCode = TCL_ERROR;
+            return order;
+        }
+        if (infoPtr->index < SORTIDX_NONE) {
+            index = listLen + infoPtr->index + 1;
+        } else {
+            index = infoPtr->index;
+        }
 
-	if (Tcl_ListObjIndex(infoPtr->interp, objPtr1, index, &objPtr)
-		!= TCL_OK) {
-	    infoPtr->resultCode = TCL_ERROR;
-	    return order;
-	}
-	if (objPtr == NULL) {
-	    objPtr = objPtr1;
-	    missingElement:
-	    TclFormatInt(buffer, infoPtr->index);
-	    Tcl_AppendStringsToObj(Tcl_GetObjResult(infoPtr->interp),
-			"element ", buffer, " missing from sublist \"",
-			Tcl_GetString(objPtr), "\"", (char *) NULL);
-	    infoPtr->resultCode = TCL_ERROR;
-	    return order;
-	}
-	objPtr1 = objPtr;
+        if (Tcl_ListObjIndex(infoPtr->interp, objPtr1, index, &objPtr) != TCL_OK) {
+            infoPtr->resultCode = TCL_ERROR;
+            return order;
+        }
+        if (objPtr == NULL) {
+            objPtr = objPtr1;
+        missingElement:
+            TclFormatInt(buffer, infoPtr->index);
+            Tcl_AppendStringsToObj(Tcl_GetObjResult(infoPtr->interp), "element ", buffer,
+                                   " missing from sublist \"", Tcl_GetString(objPtr), "\"",
+                                   (char *)NULL);
+            infoPtr->resultCode = TCL_ERROR;
+            return order;
+        }
+        objPtr1 = objPtr;
 
-	if (Tcl_ListObjLength(infoPtr->interp, objPtr2, &listLen) != TCL_OK) {
-	    infoPtr->resultCode = TCL_ERROR;
-	    return order;
-	}
-	if (infoPtr->index < SORTIDX_NONE) {
-	    index = listLen + infoPtr->index + 1;
-	} else {
-	    index = infoPtr->index;
-	}
+        if (Tcl_ListObjLength(infoPtr->interp, objPtr2, &listLen) != TCL_OK) {
+            infoPtr->resultCode = TCL_ERROR;
+            return order;
+        }
+        if (infoPtr->index < SORTIDX_NONE) {
+            index = listLen + infoPtr->index + 1;
+        } else {
+            index = infoPtr->index;
+        }
 
-	if (Tcl_ListObjIndex(infoPtr->interp, objPtr2, index, &objPtr)
-		!= TCL_OK) {
-	    infoPtr->resultCode = TCL_ERROR;
-	    return order;
-	}
-	if (objPtr == NULL) {
-	    objPtr = objPtr2;
-	    goto missingElement;
-	}
-	objPtr2 = objPtr;
+        if (Tcl_ListObjIndex(infoPtr->interp, objPtr2, index, &objPtr) != TCL_OK) {
+            infoPtr->resultCode = TCL_ERROR;
+            return order;
+        }
+        if (objPtr == NULL) {
+            objPtr = objPtr2;
+            goto missingElement;
+        }
+        objPtr2 = objPtr;
     }
     if (infoPtr->sortMode == SORTMODE_ASCII) {
-	order = strcmp(Tcl_GetString(objPtr1), Tcl_GetString(objPtr2));
+        order = strcmp(Tcl_GetString(objPtr1), Tcl_GetString(objPtr2));
     } else if (infoPtr->sortMode == SORTMODE_DICTIONARY) {
-	order = DictionaryCompare(
-		Tcl_GetString(objPtr1),	Tcl_GetString(objPtr2));
+        order = DictionaryCompare(Tcl_GetString(objPtr1), Tcl_GetString(objPtr2));
     } else if (infoPtr->sortMode == SORTMODE_INTEGER) {
-	long a, b;
+        long a, b;
 
-	if ((Tcl_GetLongFromObj(infoPtr->interp, objPtr1, &a) != TCL_OK)
-		|| (Tcl_GetLongFromObj(infoPtr->interp, objPtr2, &b)
-		!= TCL_OK)) {
-	    infoPtr->resultCode = TCL_ERROR;
-	    return order;
-	}
-	if (a > b) {
-	    order = 1;
-	} else if (b > a) {
-	    order = -1;
-	}
+        if ((Tcl_GetLongFromObj(infoPtr->interp, objPtr1, &a) != TCL_OK) ||
+            (Tcl_GetLongFromObj(infoPtr->interp, objPtr2, &b) != TCL_OK)) {
+            infoPtr->resultCode = TCL_ERROR;
+            return order;
+        }
+        if (a > b) {
+            order = 1;
+        } else if (b > a) {
+            order = -1;
+        }
     } else if (infoPtr->sortMode == SORTMODE_REAL) {
-	double a, b;
+        double a, b;
 
-	if ((Tcl_GetDoubleFromObj(infoPtr->interp, objPtr1, &a) != TCL_OK)
-	      || (Tcl_GetDoubleFromObj(infoPtr->interp, objPtr2, &b)
-		      != TCL_OK)) {
-	    infoPtr->resultCode = TCL_ERROR;
-	    return order;
-	}
-	if (a > b) {
-	    order = 1;
-	} else if (b > a) {
-	    order = -1;
-	}
+        if ((Tcl_GetDoubleFromObj(infoPtr->interp, objPtr1, &a) != TCL_OK) ||
+            (Tcl_GetDoubleFromObj(infoPtr->interp, objPtr2, &b) != TCL_OK)) {
+            infoPtr->resultCode = TCL_ERROR;
+            return order;
+        }
+        if (a > b) {
+            order = 1;
+        } else if (b > a) {
+            order = -1;
+        }
     } else {
-	Tcl_Obj **objv, *paramObjv[2];
-	int objc;
+        Tcl_Obj **objv, *paramObjv[2];
+        int objc;
 
-	paramObjv[0] = objPtr1;
-	paramObjv[1] = objPtr2;
+        paramObjv[0] = objPtr1;
+        paramObjv[1] = objPtr2;
 
-  	/*
+        /*
  	 * We made space in the command list for the two things to
 	 * compare. Replace them and evaluate the result.
 	 */
 
-	Tcl_ListObjLength(infoPtr->interp, infoPtr->compareCmdPtr, &objc);
-	Tcl_ListObjReplace(infoPtr->interp, infoPtr->compareCmdPtr, objc - 2,
-		2, 2, paramObjv);
-   	Tcl_ListObjGetElements(infoPtr->interp, infoPtr->compareCmdPtr,
-		&objc, &objv);
+        Tcl_ListObjLength(infoPtr->interp, infoPtr->compareCmdPtr, &objc);
+        Tcl_ListObjReplace(infoPtr->interp, infoPtr->compareCmdPtr, objc - 2, 2, 2, paramObjv);
+        Tcl_ListObjGetElements(infoPtr->interp, infoPtr->compareCmdPtr, &objc, &objv);
 
-	infoPtr->resultCode = Tcl_EvalObjv(infoPtr->interp, objc, objv, 0);
+        infoPtr->resultCode = Tcl_EvalObjv(infoPtr->interp, objc, objv, 0);
 
-  	if (infoPtr->resultCode != TCL_OK) {
-	    Tcl_AddErrorInfo(infoPtr->interp,
-		    "\n    (-compare command)");
-	    return order;
-	}
+        if (infoPtr->resultCode != TCL_OK) {
+            Tcl_AddErrorInfo(infoPtr->interp, "\n    (-compare command)");
+            return order;
+        }
 
-	/*
+        /*
 	 * Parse the result of the command.
 	 */
 
-	if (Tcl_GetIntFromObj(infoPtr->interp,
-		Tcl_GetObjResult(infoPtr->interp), &order) != TCL_OK) {
-	    Tcl_ResetResult(infoPtr->interp);
-	    Tcl_AppendToObj(Tcl_GetObjResult(infoPtr->interp),
-		    "-compare command returned non-integer result", -1);
-	    infoPtr->resultCode = TCL_ERROR;
-	    return order;
-	}
+        if (Tcl_GetIntFromObj(infoPtr->interp, Tcl_GetObjResult(infoPtr->interp), &order) !=
+            TCL_OK) {
+            Tcl_ResetResult(infoPtr->interp);
+            Tcl_AppendToObj(Tcl_GetObjResult(infoPtr->interp),
+                            "-compare command returned non-integer result", -1);
+            infoPtr->resultCode = TCL_ERROR;
+            return order;
+        }
     }
     if (!infoPtr->isIncreasing) {
-	order = -order;
+        order = -order;
     }
     return order;
 }
@@ -3572,17 +3449,16 @@ SortCompare(Tcl_Obj * objPtr1, Tcl_Obj * objPtr2, SortInfo * infoPtr)
  *----------------------------------------------------------------------
  */
 
-static int
-DictionaryCompare(char * left, char * right)
+static int DictionaryCompare(char *left, char *right)
 {
     Tcl_UniChar uniLeft, uniRight, uniLeftLower, uniRightLower;
     int diff, zeros;
     int secondaryDiff = 0;
 
     while (1) {
-	if (isdigit(UCHAR(*right)) /* INTL: digit */
-		&& isdigit(UCHAR(*left))) { /* INTL: digit */
-	    /*
+        if (isdigit(UCHAR(*right))      /* INTL: digit */
+            && isdigit(UCHAR(*left))) { /* INTL: digit */
+            /*
 	     * There are decimal numbers embedded in the two
 	     * strings.  Compare them as numbers, rather than
 	     * strings.  If one number has more leading zeros than
@@ -3590,91 +3466,89 @@ DictionaryCompare(char * left, char * right)
 	     * later, but only as a secondary choice.
 	     */
 
-	    zeros = 0;
-	    while ((*right == '0') && (isdigit(UCHAR(right[1])))) {
-		right++;
-		zeros--;
-	    }
-	    while ((*left == '0') && (isdigit(UCHAR(left[1])))) {
-		left++;
-		zeros++;
-	    }
-	    if (secondaryDiff == 0) {
-		secondaryDiff = zeros;
-	    }
+            zeros = 0;
+            while ((*right == '0') && (isdigit(UCHAR(right[1])))) {
+                right++;
+                zeros--;
+            }
+            while ((*left == '0') && (isdigit(UCHAR(left[1])))) {
+                left++;
+                zeros++;
+            }
+            if (secondaryDiff == 0) {
+                secondaryDiff = zeros;
+            }
 
-	    /*
+            /*
 	     * The code below compares the numbers in the two
 	     * strings without ever converting them to integers.  It
 	     * does this by first comparing the lengths of the
 	     * numbers and then comparing the digit values.
 	     */
 
-	    diff = 0;
-	    while (1) {
-		if (diff == 0) {
-		    diff = UCHAR(*left) - UCHAR(*right);
-		}
-		right++;
-		left++;
-		if (!isdigit(UCHAR(*right))) { /* INTL: digit */
-		    if (isdigit(UCHAR(*left))) { /* INTL: digit */
-			return 1;
-		    } else {
-			/*
+            diff = 0;
+            while (1) {
+                if (diff == 0) {
+                    diff = UCHAR(*left) - UCHAR(*right);
+                }
+                right++;
+                left++;
+                if (!isdigit(UCHAR(*right))) {   /* INTL: digit */
+                    if (isdigit(UCHAR(*left))) { /* INTL: digit */
+                        return 1;
+                    } else {
+                        /*
 			 * The two numbers have the same length. See
 			 * if their values are different.
 			 */
 
-			if (diff != 0) {
-			    return diff;
-			}
-			break;
-		    }
-		} else if (!isdigit(UCHAR(*left))) { /* INTL: digit */
-		    return -1;
-		}
-	    }
-	    continue;
-	}
+                        if (diff != 0) {
+                            return diff;
+                        }
+                        break;
+                    }
+                } else if (!isdigit(UCHAR(*left))) { /* INTL: digit */
+                    return -1;
+                }
+            }
+            continue;
+        }
 
-	/*
+        /*
 	 * Convert character to Unicode for comparison purposes.  If either
 	 * string is at the terminating null, do a byte-wise comparison and
 	 * bail out immediately.
 	 */
 
-	if ((*left != '\0') && (*right != '\0')) {
-	    left += Tcl_UtfToUniChar(left, &uniLeft);
-	    right += Tcl_UtfToUniChar(right, &uniRight);
-	    /*
+        if ((*left != '\0') && (*right != '\0')) {
+            left += Tcl_UtfToUniChar(left, &uniLeft);
+            right += Tcl_UtfToUniChar(right, &uniRight);
+            /*
 	     * Convert both chars to lower for the comparison, because
 	     * dictionary sorts are case insensitve.  Covert to lower, not
 	     * upper, so chars between Z and a will sort before A (where most
 	     * other interesting punctuations occur)
 	     */
-	    uniLeftLower = Tcl_UniCharToLower(uniLeft);
-	    uniRightLower = Tcl_UniCharToLower(uniRight);
-	} else {
-	    diff = UCHAR(*left) - UCHAR(*right);
-	    break;
-	}
+            uniLeftLower = Tcl_UniCharToLower(uniLeft);
+            uniRightLower = Tcl_UniCharToLower(uniRight);
+        } else {
+            diff = UCHAR(*left) - UCHAR(*right);
+            break;
+        }
 
         diff = uniLeftLower - uniRightLower;
         if (diff) {
-	    return diff;
-	} else if (secondaryDiff == 0) {
-	    if (Tcl_UniCharIsUpper(uniLeft) &&
-		    Tcl_UniCharIsLower(uniRight)) {
-		secondaryDiff = -1;
-	    } else if (Tcl_UniCharIsUpper(uniRight)
-		    && Tcl_UniCharIsLower(uniLeft)) {
-		secondaryDiff = 1;
-	    }
+            return diff;
+        } else if (secondaryDiff == 0) {
+            if (Tcl_UniCharIsUpper(uniLeft) && Tcl_UniCharIsLower(uniRight)) {
+                secondaryDiff = -1;
+            } else if (Tcl_UniCharIsUpper(uniRight) && Tcl_UniCharIsLower(uniLeft)) {
+                secondaryDiff = 1;
+            }
         }
     }
     if (diff == 0) {
-	diff = secondaryDiff;
+        diff = secondaryDiff;
     }
     return diff;
 }

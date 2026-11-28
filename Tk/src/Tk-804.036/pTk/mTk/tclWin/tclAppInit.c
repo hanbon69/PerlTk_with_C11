@@ -19,24 +19,23 @@
 #include <locale.h>
 
 #ifdef TCL_TEST
-extern int		Procbodytest_Init _ANSI_ARGS_((Tcl_Interp *interp));
-extern int		Procbodytest_SafeInit _ANSI_ARGS_((Tcl_Interp *interp));
-extern int		Tcltest_Init _ANSI_ARGS_((Tcl_Interp *interp));
-extern int		TclObjTest_Init _ANSI_ARGS_((Tcl_Interp *interp));
+extern int Procbodytest_Init _ANSI_ARGS_((Tcl_Interp * interp));
+extern int Procbodytest_SafeInit _ANSI_ARGS_((Tcl_Interp * interp));
+extern int Tcltest_Init _ANSI_ARGS_((Tcl_Interp * interp));
+extern int TclObjTest_Init _ANSI_ARGS_((Tcl_Interp * interp));
 #ifdef TCL_THREADS
-extern int		TclThread_Init _ANSI_ARGS_((Tcl_Interp *interp));
+extern int TclThread_Init _ANSI_ARGS_((Tcl_Interp * interp));
 #endif
 #endif /* TCL_TEST */
 
-static void		setargv _ANSI_ARGS_((int *argcPtr, char ***argvPtr));
-static BOOL __stdcall	sigHandler (DWORD fdwCtrlType);
-static Tcl_AsyncProc	asyncExit;
-static void		AppInitExitHandler(ClientData clientData);
+static void setargv _ANSI_ARGS_((int *argcPtr, char ***argvPtr));
+static BOOL __stdcall sigHandler(DWORD fdwCtrlType);
+static Tcl_AsyncProc asyncExit;
+static void AppInitExitHandler(ClientData clientData);
 
-static char **          argvSave = NULL;
+static char **argvSave = NULL;
 static Tcl_AsyncHandler exitToken = NULL;
-static DWORD            exitErrorCode = 0;
-
+static DWORD exitErrorCode = 0;
 
 /*
  *----------------------------------------------------------------------
@@ -55,8 +54,7 @@ static DWORD            exitErrorCode = 0;
  *----------------------------------------------------------------------
  */
 
-int
-main(int argc, char ** argv)
+int main(int argc, char **argv)
 {
     /*
      * The following #if block allows you to change the AppInit
@@ -68,7 +66,7 @@ main(int argc, char ** argv)
 #ifndef TCL_LOCAL_APPINIT
 #define TCL_LOCAL_APPINIT Tcl_AppInit
 #endif
-    extern int TCL_LOCAL_APPINIT _ANSI_ARGS_((Tcl_Interp *interp));
+    extern int TCL_LOCAL_APPINIT _ANSI_ARGS_((Tcl_Interp * interp));
 
     /*
      * The following #if block allows you to change how Tcl finds the startup
@@ -80,7 +78,7 @@ main(int argc, char ** argv)
     extern int TCL_LOCAL_MAIN_HOOK _ANSI_ARGS_((int *argc, char ***argv));
 #endif
 
-    char buffer[MAX_PATH +1];
+    char buffer[MAX_PATH + 1];
     char *p;
     /*
      * Set up the default locale to be standard "C" locale so parsing
@@ -103,9 +101,9 @@ main(int argc, char ** argv)
     GetModuleFileName(NULL, buffer, sizeof(buffer));
     argv[0] = buffer;
     for (p = buffer; *p != '\0'; p++) {
-	if (*p == '\\') {
-	    *p = '/';
-	}
+        if (*p == '\\') {
+            *p = '/';
+        }
     }
 
 #ifdef TCL_LOCAL_MAIN_HOOK
@@ -114,9 +112,8 @@ main(int argc, char ** argv)
 
     Tcl_Main(argc, argv, TCL_LOCAL_APPINIT);
 
-    return 0;			/* Needed only to prevent compiler warning. */
+    return 0; /* Needed only to prevent compiler warning. */
 }
-
 
 /*
  *----------------------------------------------------------------------
@@ -137,11 +134,10 @@ main(int argc, char ** argv)
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_AppInit(Tcl_Interp * interp)
+int Tcl_AppInit(Tcl_Interp *interp)
 {
     if (Tcl_Init(interp) == TCL_ERROR) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
 
     /*
@@ -158,40 +154,38 @@ Tcl_AppInit(Tcl_Interp * interp)
 
 #ifdef TCL_TEST
     if (Tcltest_Init(interp) == TCL_ERROR) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
-    Tcl_StaticPackage(interp, "Tcltest", Tcltest_Init,
-            (Tcl_PackageInitProc *) NULL);
+    Tcl_StaticPackage(interp, "Tcltest", Tcltest_Init, (Tcl_PackageInitProc *)NULL);
     if (TclObjTest_Init(interp) == TCL_ERROR) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
 #ifdef TCL_THREADS
     if (TclThread_Init(interp) == TCL_ERROR) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
 #endif
     if (Procbodytest_Init(interp) == TCL_ERROR) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
-    Tcl_StaticPackage(interp, "procbodytest", Procbodytest_Init,
-            Procbodytest_SafeInit);
+    Tcl_StaticPackage(interp, "procbodytest", Procbodytest_Init, Procbodytest_SafeInit);
 #endif /* TCL_TEST */
 
 #if defined(STATIC_BUILD) && defined(TCL_USE_STATIC_PACKAGES)
     {
-	extern Tcl_PackageInitProc Registry_Init;
-	extern Tcl_PackageInitProc Dde_Init;
+        extern Tcl_PackageInitProc Registry_Init;
+        extern Tcl_PackageInitProc Dde_Init;
 
-	if (Registry_Init(interp) == TCL_ERROR) {
-	    return TCL_ERROR;
-	}
-	Tcl_StaticPackage(interp, "registry", Registry_Init, NULL);
+        if (Registry_Init(interp) == TCL_ERROR) {
+            return TCL_ERROR;
+        }
+        Tcl_StaticPackage(interp, "registry", Registry_Init, NULL);
 
-	if (Dde_Init(interp) == TCL_ERROR) {
-	    return TCL_ERROR;
-	}
-	Tcl_StaticPackage(interp, "dde", Dde_Init, NULL);
-   }
+        if (Dde_Init(interp) == TCL_ERROR) {
+            return TCL_ERROR;
+        }
+        Tcl_StaticPackage(interp, "dde", Dde_Init, NULL);
+    }
 #endif
 
     /*
@@ -238,9 +232,7 @@ Tcl_AppInit(Tcl_Interp * interp)
  *----------------------------------------------------------------------
  */
 
-static void
-AppInitExitHandler(
-    ClientData clientData)
+static void AppInitExitHandler(ClientData clientData)
 {
     if (argvSave != NULL) {
         ckfree((char *)argvSave);
@@ -284,14 +276,13 @@ AppInitExitHandler(
  *--------------------------------------------------------------------------
  */
 
-static void
-setargv(int * argcPtr, char *** argvPtr)
+static void setargv(int *argcPtr, char ***argvPtr)
 {
     char *cmdLine, *p, *arg, *argSpace;
     char **argv;
     int argc, size, inquote, copy, slashes;
 
-    cmdLine = GetCommandLine();	/* INTL: BUG */
+    cmdLine = GetCommandLine(); /* INTL: BUG */
 
     /*
      * Precompute an overly pessimistic guess at the number of arguments
@@ -300,71 +291,70 @@ setargv(int * argcPtr, char *** argvPtr)
 
     size = 2;
     for (p = cmdLine; *p != '\0'; p++) {
-	if ((*p == ' ') || (*p == '\t')) {	/* INTL: ISO space. */
-	    size++;
-	    while ((*p == ' ') || (*p == '\t')) { /* INTL: ISO space. */
-		p++;
-	    }
-	    if (*p == '\0') {
-		break;
-	    }
-	}
+        if ((*p == ' ') || (*p == '\t')) { /* INTL: ISO space. */
+            size++;
+            while ((*p == ' ') || (*p == '\t')) { /* INTL: ISO space. */
+                p++;
+            }
+            if (*p == '\0') {
+                break;
+            }
+        }
     }
-    argSpace = (char *) Tcl_Alloc(
-	    (unsigned) (size * sizeof(char *) + strlen(cmdLine) + 1));
-    argv = (char **) argSpace;
+    argSpace = (char *)Tcl_Alloc((unsigned)(size * sizeof(char *) + strlen(cmdLine) + 1));
+    argv = (char **)argSpace;
     argSpace += size * sizeof(char *);
     size--;
 
     p = cmdLine;
     for (argc = 0; argc < size; argc++) {
-	argv[argc] = arg = argSpace;
-	while ((*p == ' ') || (*p == '\t')) {	/* INTL: ISO space. */
-	    p++;
-	}
-	if (*p == '\0') {
-	    break;
-	}
+        argv[argc] = arg = argSpace;
+        while ((*p == ' ') || (*p == '\t')) { /* INTL: ISO space. */
+            p++;
+        }
+        if (*p == '\0') {
+            break;
+        }
 
-	inquote = 0;
-	slashes = 0;
-	while (1) {
-	    copy = 1;
-	    while (*p == '\\') {
-		slashes++;
-		p++;
-	    }
-	    if (*p == '"') {
-		if ((slashes & 1) == 0) {
-		    copy = 0;
-		    if ((inquote) && (p[1] == '"')) {
-			p++;
-			copy = 1;
-		    } else {
-			inquote = !inquote;
-		    }
+        inquote = 0;
+        slashes = 0;
+        while (1) {
+            copy = 1;
+            while (*p == '\\') {
+                slashes++;
+                p++;
+            }
+            if (*p == '"') {
+                if ((slashes & 1) == 0) {
+                    copy = 0;
+                    if ((inquote) && (p[1] == '"')) {
+                        p++;
+                        copy = 1;
+                    } else {
+                        inquote = !inquote;
+                    }
                 }
                 slashes >>= 1;
             }
 
             while (slashes) {
-		*arg = '\\';
-		arg++;
-		slashes--;
-	    }
+                *arg = '\\';
+                arg++;
+                slashes--;
+            }
 
-	    if ((*p == '\0')
-		    || (!inquote && ((*p == ' ') || (*p == '\t')))) { /* INTL: ISO space. */
-		break;
-	    }
-	    if (copy != 0) {
-		*arg = *p;
-		arg++;
-	    }
-	    p++;
+            if ((*p == '\0') ||
+                (!inquote && ((*p == ' ') || (*p == '\t')))) { /* INTL: ISO space. */
+                break;
+            }
+            if (copy != 0) {
+                *arg = *p;
+                arg++;
+            }
+            p++;
         }
-	*arg = '\0';
-	argSpace = arg + 1;
+        *arg = '\0';
+        argSpace = arg + 1;
     }
     argv[argc] = NULL;
 
@@ -388,8 +378,7 @@ setargv(int * argcPtr, char *** argvPtr)
  *----------------------------------------------------------------------
  */
 
-int
-asyncExit (ClientData clientData, Tcl_Interp *interp, int code)
+int asyncExit(ClientData clientData, Tcl_Interp *interp, int code)
 {
     Tcl_Exit((int)exitErrorCode);
 
@@ -417,14 +406,13 @@ asyncExit (ClientData clientData, Tcl_Interp *interp, int code)
  *----------------------------------------------------------------------
  */
 
-BOOL __stdcall
-sigHandler(DWORD fdwCtrlType)
+BOOL __stdcall sigHandler(DWORD fdwCtrlType)
 {
     HANDLE hStdIn;
 
     if (!exitToken) {
-	/* Async token must have been destroyed, punt gracefully. */
-	return FALSE;
+        /* Async token must have been destroyed, punt gracefully. */
+        return FALSE;
     }
 
     /*
@@ -442,7 +430,7 @@ sigHandler(DWORD fdwCtrlType)
      */
     hStdIn = GetStdHandle(STD_INPUT_HANDLE);
     if (hStdIn) {
-	CloseHandle(hStdIn);
+        CloseHandle(hStdIn);
     }
 
     /* indicate to the OS not to call the default terminator */

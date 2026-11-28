@@ -1,3 +1,3 @@
-use Test::More (tests => 1);
+use Test::More ( tests => 1 );
 
-use_ok('Tk::Event');
+use_ok ('Tk::Event');

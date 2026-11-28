@@ -15,7 +15,6 @@
 #include "tkPort.h"
 #include "xbytes.h"
 
-
 /*
  *----------------------------------------------------------------------
  *
@@ -34,15 +33,14 @@
  *----------------------------------------------------------------------
  */
 
-char *
-TkAlignImageData(XImage * image, int alignment, int bitOrder)
+char *TkAlignImageData(XImage *image, int alignment, int bitOrder)
 {
     long dataWidth;
     char *data, *srcPtr, *destPtr;
     int i, j;
 
     if (image->bits_per_pixel != 1) {
-	Tcl_Panic("TkAlignImageData: Can't handle image depths greater than 1.");
+        Tcl_Panic("TkAlignImageData: Can't handle image depths greater than 1.");
     }
 
     /*
@@ -51,24 +49,24 @@ TkAlignImageData(XImage * image, int alignment, int bitOrder)
 
     dataWidth = image->bytes_per_line;
     if (dataWidth % alignment) {
-	dataWidth += (alignment - (dataWidth % alignment));
+        dataWidth += (alignment - (dataWidth % alignment));
     }
 
     data = ckalloc(dataWidth * image->height);
 
     destPtr = data;
     for (i = 0; i < image->height; i++) {
-	srcPtr = &image->data[i * image->bytes_per_line];
-	for (j = 0; j < dataWidth; j++) {
-	    if (j >= image->bytes_per_line) {
-		*destPtr = 0;
-	    } else if (image->bitmap_bit_order != bitOrder) {
-		*destPtr = xBitReverseTable[(unsigned char)(*(srcPtr++))];
-	    } else {
-		*destPtr = *(srcPtr++);
-	    }
-	    destPtr++;
-	}
+        srcPtr = &image->data[i * image->bytes_per_line];
+        for (j = 0; j < dataWidth; j++) {
+            if (j >= image->bytes_per_line) {
+                *destPtr = 0;
+            } else if (image->bitmap_bit_order != bitOrder) {
+                *destPtr = xBitReverseTable[(unsigned char)(*(srcPtr++))];
+            } else {
+                *destPtr = *(srcPtr++);
+            }
+            destPtr++;
+        }
     }
     return data;
 }

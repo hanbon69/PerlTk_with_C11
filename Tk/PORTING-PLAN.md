@@ -22,6 +22,7 @@
 | 6 테스트/검증 | ✅ 완료 | 일반·ASan/UBSan 환경에서 4370건 통과 + GUI·이미지 스모크 |
 | 7 패키징/릴리스 | ✅ 완료 | Phase별 커밋 + C11 빌드 스크립트 + 최종 이식 문서 |
 | 8 메모리 안전 | ✅ 완료 | ASan/UBSan + Clang/GCC 정적 분석, 발견 결함 수정 |
+| 9 코드 스타일 | ✅ 완료 | C/H·Perl·셸 통일 + `.clang-format`/`.perltidyrc` + 검사 도구 |
 
 ### Phase 1 완료 내역
 
@@ -367,6 +368,16 @@ Phase 7  패키징/릴리스  : 패치셋/포크 정리
   - `Tk_FreeSavedOptions`의 `items[-1]`, Frame 길이 타입 혼동.
   - Tcl 할당 실패 처리와 HashStats 버퍼 경계 검사.
 - **32비트**: 64비트 전용으로 제한하지는 않았지만, 현재 검증은 x86_64만 수행했다.
+
+### Phase 9 — 코드 스타일 통일
+
+- **결정**: Tcl/Tk 계열의 공백 4칸 C/H 스타일과 Perl/Tk의 공백 4칸 Perl 스타일을 사용.
+- **적용**: first-party C/H 482개, Perl 323개, 셸 2개 파일에 포맷/검사 적용.
+- **도구**: `.clang-format`, `.perltidyrc`, `.editorconfig`, `Tk/tools/format-code.py`.
+- **예외**: 번들 jpeg/png/zlib, mkVFunc/xsubpp 생성물, XS 전용 선언은 자동 포맷 제외.
+- **검증**: 스타일 검사 통과, 클린 C11 빌드 오류·경고 0건, 전체 4370건 통과.
+- **빌드 도구 호환**: `_ANSI_ARGS_` 닫는 괄호 규칙과 XS 줄바꿈 금지 규칙을 문서화.
+  클린 빌드에서 확인된 Perl/Tk용 `Tix_GlobalVarEval` 구현 누락도 함께 보완.
 
 ---
 

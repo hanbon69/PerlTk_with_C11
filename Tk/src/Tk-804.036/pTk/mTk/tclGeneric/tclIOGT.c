@@ -17,49 +17,36 @@
 #include "tclPort.h"
 #include "tclIO.h"
 
-
 /*
  * Forward declarations of internal procedures.
  * First the driver procedures of the transformation.
  */
 
-static int		TransformBlockModeProc _ANSI_ARGS_ ((
-				ClientData instanceData, int mode));
-static int		TransformCloseProc _ANSI_ARGS_ ((
-				ClientData instanceData, Tcl_Interp* interp));
-static int		TransformInputProc _ANSI_ARGS_ ((
-				ClientData instanceData,
-				char* buf, int toRead, int* errorCodePtr));
-static int		TransformOutputProc _ANSI_ARGS_ ((
-				ClientData instanceData, CONST char *buf,
-				int toWrite, int* errorCodePtr));
-static int		TransformSeekProc _ANSI_ARGS_ ((
-				ClientData instanceData, long offset,
-				int mode, int* errorCodePtr));
-static int		TransformSetOptionProc _ANSI_ARGS_((
-				ClientData instanceData, Tcl_Interp *interp,
-				CONST char *optionName, CONST char *value));
-static int		TransformGetOptionProc _ANSI_ARGS_((
-				ClientData instanceData, Tcl_Interp *interp,
-				CONST char *optionName, Tcl_DString *dsPtr));
-static void		TransformWatchProc _ANSI_ARGS_ ((
-				ClientData instanceData, int mask));
-static int		TransformGetFileHandleProc _ANSI_ARGS_ ((
-				ClientData instanceData, int direction,
-				ClientData* handlePtr));
-static int		TransformNotifyProc _ANSI_ARGS_ ((
-				ClientData instanceData, int mask));
-static Tcl_WideInt	TransformWideSeekProc _ANSI_ARGS_ ((
-				ClientData instanceData, Tcl_WideInt offset,
-				int mode, int* errorCodePtr));
+static int TransformBlockModeProc _ANSI_ARGS_((ClientData instanceData, int mode));
+static int TransformCloseProc _ANSI_ARGS_((ClientData instanceData, Tcl_Interp *interp));
+static int TransformInputProc _ANSI_ARGS_((ClientData instanceData, char *buf, int toRead,
+                                           int *errorCodePtr));
+static int TransformOutputProc _ANSI_ARGS_((ClientData instanceData, CONST char *buf, int toWrite,
+                                            int *errorCodePtr));
+static int TransformSeekProc _ANSI_ARGS_((ClientData instanceData, long offset, int mode,
+                                          int *errorCodePtr));
+static int TransformSetOptionProc _ANSI_ARGS_((ClientData instanceData, Tcl_Interp *interp,
+                                               CONST char *optionName, CONST char *value));
+static int TransformGetOptionProc _ANSI_ARGS_((ClientData instanceData, Tcl_Interp *interp,
+                                               CONST char *optionName, Tcl_DString *dsPtr));
+static void TransformWatchProc _ANSI_ARGS_((ClientData instanceData, int mask));
+static int TransformGetFileHandleProc _ANSI_ARGS_((ClientData instanceData, int direction,
+                                                   ClientData *handlePtr));
+static int TransformNotifyProc _ANSI_ARGS_((ClientData instanceData, int mask));
+static Tcl_WideInt TransformWideSeekProc _ANSI_ARGS_((ClientData instanceData, Tcl_WideInt offset,
+                                                      int mode, int *errorCodePtr));
 
 /*
  * Forward declarations of internal procedures.
  * Secondly the procedures for handling and generating fileeevents.
  */
 
-static void		TransformChannelHandlerTimer _ANSI_ARGS_ ((
-				ClientData clientData));
+static void TransformChannelHandlerTimer _ANSI_ARGS_((ClientData clientData));
 
 /*
  * Forward declarations of internal procedures.
@@ -68,10 +55,9 @@ static void		TransformChannelHandlerTimer _ANSI_ARGS_ ((
 
 typedef struct TransformChannelData TransformChannelData;
 
-static int		ExecuteCallback _ANSI_ARGS_ ((
-				TransformChannelData* ctrl, Tcl_Interp* interp,
-				unsigned char* op, unsigned char* buf,
-				int bufLen, int transmit, int preserve));
+static int ExecuteCallback _ANSI_ARGS_((TransformChannelData * ctrl, Tcl_Interp *interp,
+                                        unsigned char *op, unsigned char *buf, int bufLen,
+                                        int transmit, int preserve));
 
 /*
  * Action codes to give to 'ExecuteCallback' (argument 'transmit')
@@ -79,17 +65,17 @@ static int		ExecuteCallback _ANSI_ARGS_ ((
  * it calls.
  */
 
-#define TRANSMIT_DONT  (0) /* No transfer to do */
-#define TRANSMIT_DOWN  (1) /* Transfer to the underlying channel */
-#define TRANSMIT_SELF  (2) /* Transfer into our channel. */
-#define TRANSMIT_IBUF  (3) /* Transfer to internal input buffer */
-#define TRANSMIT_NUM   (4) /* Transfer number to 'maxRead' */
+#define TRANSMIT_DONT (0) /* No transfer to do */
+#define TRANSMIT_DOWN (1) /* Transfer to the underlying channel */
+#define TRANSMIT_SELF (2) /* Transfer into our channel. */
+#define TRANSMIT_IBUF (3) /* Transfer to internal input buffer */
+#define TRANSMIT_NUM (4)  /* Transfer number to 'maxRead' */
 
 /*
  * Codes for 'preserve' of 'ExecuteCallback'
  */
 
-#define P_PRESERVE    (1)
+#define P_PRESERVE (1)
 #define P_NO_PRESERVE (0)
 
 /*
@@ -97,18 +83,18 @@ static int		ExecuteCallback _ANSI_ARGS_ ((
  * a transformation. Argument 'op' of 'ExecuteCallback'.
  */
 
-#define A_CREATE_WRITE	(UCHARP ("create/write"))
-#define A_DELETE_WRITE	(UCHARP ("delete/write"))
-#define A_FLUSH_WRITE	(UCHARP ("flush/write"))
-#define A_WRITE		(UCHARP ("write"))
+#define A_CREATE_WRITE (UCHARP("create/write"))
+#define A_DELETE_WRITE (UCHARP("delete/write"))
+#define A_FLUSH_WRITE (UCHARP("flush/write"))
+#define A_WRITE (UCHARP("write"))
 
-#define A_CREATE_READ	(UCHARP ("create/read"))
-#define A_DELETE_READ	(UCHARP ("delete/read"))
-#define A_FLUSH_READ	(UCHARP ("flush/read"))
-#define A_READ		(UCHARP ("read"))
+#define A_CREATE_READ (UCHARP("create/read"))
+#define A_DELETE_READ (UCHARP("delete/read"))
+#define A_FLUSH_READ (UCHARP("flush/read"))
+#define A_READ (UCHARP("read"))
 
-#define A_QUERY_MAXREAD (UCHARP ("query/maxRead"))
-#define A_CLEAR_READ	(UCHARP ("clear/read"))
+#define A_QUERY_MAXREAD (UCHARP("query/maxRead"))
+#define A_CLEAR_READ (UCHARP("clear/read"))
 
 /*
  * Management of a simple buffer.
@@ -116,13 +102,11 @@ static int		ExecuteCallback _ANSI_ARGS_ ((
 
 typedef struct ResultBuffer ResultBuffer;
 
-static void		ResultClear  _ANSI_ARGS_ ((ResultBuffer* r));
-static void		ResultInit   _ANSI_ARGS_ ((ResultBuffer* r));
-static int		ResultLength _ANSI_ARGS_ ((ResultBuffer* r));
-static int		ResultCopy   _ANSI_ARGS_ ((ResultBuffer* r,
-				unsigned char* buf, int toRead));
-static void		ResultAdd    _ANSI_ARGS_ ((ResultBuffer* r,
-				unsigned char* buf, int toWrite));
+static void ResultClear _ANSI_ARGS_((ResultBuffer * r));
+static void ResultInit _ANSI_ARGS_((ResultBuffer * r));
+static int ResultLength _ANSI_ARGS_((ResultBuffer * r));
+static int ResultCopy _ANSI_ARGS_((ResultBuffer * r, unsigned char *buf, int toRead));
+static void ResultAdd _ANSI_ARGS_((ResultBuffer * r, unsigned char *buf, int toWrite));
 
 /*
  * This structure describes the channel type structure for tcl based
@@ -130,28 +114,28 @@ static void		ResultAdd    _ANSI_ARGS_ ((ResultBuffer* r,
  */
 
 static Tcl_ChannelType transformChannelType = {
-    "transform",			/* Type name. */
+    "transform", /* Type name. */
     TCL_CHANNEL_VERSION_2,
-    TransformCloseProc,			/* Close proc. */
-    TransformInputProc,			/* Input proc. */
-    TransformOutputProc,		/* Output proc. */
-    TransformSeekProc,			/* Seek proc. */
-    TransformSetOptionProc,		/* Set option proc. */
-    TransformGetOptionProc,		/* Get option proc. */
-    TransformWatchProc,			/* Initialize notifier. */
-    TransformGetFileHandleProc,		/* Get OS handles out of channel. */
-    NULL,				/* close2proc */
-    TransformBlockModeProc,		/* Set blocking/nonblocking mode.*/
-    NULL,				/* Flush proc. */
-    TransformNotifyProc,                /* Handling of events bubbling up */
-    TransformWideSeekProc,		/* Wide seek proc */
+    TransformCloseProc,         /* Close proc. */
+    TransformInputProc,         /* Input proc. */
+    TransformOutputProc,        /* Output proc. */
+    TransformSeekProc,          /* Seek proc. */
+    TransformSetOptionProc,     /* Set option proc. */
+    TransformGetOptionProc,     /* Get option proc. */
+    TransformWatchProc,         /* Initialize notifier. */
+    TransformGetFileHandleProc, /* Get OS handles out of channel. */
+    NULL,                       /* close2proc */
+    TransformBlockModeProc,     /* Set blocking/nonblocking mode.*/
+    NULL,                       /* Flush proc. */
+    TransformNotifyProc,        /* Handling of events bubbling up */
+    TransformWideSeekProc,      /* Wide seek proc */
 };
 
 /*
  * Possible values for 'flags' field in control structure, see below.
  */
 
-#define CHANNEL_ASYNC		(1<<0) /* non-blocking mode */
+#define CHANNEL_ASYNC (1 << 0) /* non-blocking mode */
 
 /*
  * Definition of the structure containing the information about the
@@ -159,9 +143,9 @@ static Tcl_ChannelType transformChannelType = {
  */
 
 struct ResultBuffer {
-    unsigned char* buf;       /* Reference to the buffer area */
-    int		   allocated; /* Allocated size of the buffer area */
-    int		   used;      /* Number of bytes in the buffer, <= allocated */
+    unsigned char *buf; /* Reference to the buffer area */
+    int allocated;      /* Allocated size of the buffer area */
+    int used;           /* Number of bytes in the buffer, <= allocated */
 };
 
 /*
@@ -181,8 +165,8 @@ struct ResultBuffer {
  * Convenience macro to make some casts easier to use.
  */
 
-#define UCHARP(x) ((unsigned char*) (x))
-#define NO_INTERP ((Tcl_Interp*) NULL)
+#define UCHARP(x) ((unsigned char *)(x))
+#define NO_INTERP ((Tcl_Interp *)NULL)
 
 /*
  * Definition of a structure used by all transformations generated here to
@@ -190,7 +174,6 @@ struct ResultBuffer {
  */
 
 struct TransformChannelData {
-
     /*
      * General section. Data to integrate the transformation into the channel
      * system.
@@ -210,19 +193,18 @@ struct TransformChannelData {
      * Transformation specific data.
      */
 
-    int maxRead;            /* Maximum allowed number of bytes to read, as
+    int maxRead;         /* Maximum allowed number of bytes to read, as
 			     * given to us by the tcl script implementing the
 			     * transformation. */
-    Tcl_Interp*    interp;  /* Reference to the interpreter which created the
+    Tcl_Interp *interp;  /* Reference to the interpreter which created the
 			     * transformation. Used to execute the code
 			     * below. */
-    Tcl_Obj*       command; /* Tcl code to execute for a buffer */
-    ResultBuffer   result;  /* Internal buffer used to store the result of a
+    Tcl_Obj *command;    /* Tcl code to execute for a buffer */
+    ResultBuffer result; /* Internal buffer used to store the result of a
 			     * transformation of incoming data. Additionally
 			     * serves as buffer of all data not yet consumed by
 			     * the reader. */
 };
-
 
 /*
  *----------------------------------------------------------------------
@@ -242,25 +224,24 @@ struct TransformChannelData {
  *----------------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-int
-TclChannelTransform(Tcl_Interp * interp, Tcl_Channel chan, Tcl_Obj * cmdObjPtr)
+/* ARGSUSED */
+int TclChannelTransform(Tcl_Interp *interp, Tcl_Channel chan, Tcl_Obj *cmdObjPtr)
 {
-    Channel			*chanPtr;	/* The actual channel. */
-    ChannelState		*statePtr;	/* state info for channel */
-    int				mode;		/* rw mode of the channel */
-    TransformChannelData	*dataPtr;
-    int				res;
-    Tcl_DString			ds;
+    Channel *chanPtr;       /* The actual channel. */
+    ChannelState *statePtr; /* state info for channel */
+    int mode;               /* rw mode of the channel */
+    TransformChannelData *dataPtr;
+    int res;
+    Tcl_DString ds;
 
-    if (chan == (Tcl_Channel) NULL) {
-	return TCL_ERROR;
+    if (chan == (Tcl_Channel)NULL) {
+        return TCL_ERROR;
     }
-    chanPtr	= (Channel *) chan;
-    statePtr	= chanPtr->state;
-    chanPtr	= statePtr->topChanPtr;
-    chan	= (Tcl_Channel) chanPtr;
-    mode	= (statePtr->flags & (TCL_READABLE|TCL_WRITABLE));
+    chanPtr = (Channel *)chan;
+    statePtr = chanPtr->state;
+    chanPtr = statePtr->topChanPtr;
+    chan = (Tcl_Channel)chanPtr;
+    mode = (statePtr->flags & (TCL_READABLE | TCL_WRITABLE));
 
     /*
      * Now initialize the transformation state and stack it upon the
@@ -269,42 +250,42 @@ TclChannelTransform(Tcl_Interp * interp, Tcl_Channel chan, Tcl_Obj * cmdObjPtr)
      * use the same for us too.
      */
 
-    dataPtr = (TransformChannelData*) ckalloc(sizeof(TransformChannelData));
+    dataPtr = (TransformChannelData *)ckalloc(sizeof(TransformChannelData));
 
-    Tcl_DStringInit (&ds);
+    Tcl_DStringInit(&ds);
     Tcl_GetChannelOption(interp, chan, "-blocking", &ds);
 
     dataPtr->readIsFlushed = 0;
-    dataPtr->flags	= 0;
+    dataPtr->flags = 0;
 
     if (ds.string[0] == '0') {
-	dataPtr->flags |= CHANNEL_ASYNC;
+        dataPtr->flags |= CHANNEL_ASYNC;
     }
 
-    Tcl_DStringFree (&ds);
+    Tcl_DStringFree(&ds);
 
-    dataPtr->self	= chan;
-    dataPtr->watchMask	= 0;
-    dataPtr->mode	= mode;
-    dataPtr->timer	= (Tcl_TimerToken) NULL;
-    dataPtr->maxRead	= 4096; /* Initial value not relevant */
-    dataPtr->interp	= interp;
-    dataPtr->command	= cmdObjPtr;
+    dataPtr->self = chan;
+    dataPtr->watchMask = 0;
+    dataPtr->mode = mode;
+    dataPtr->timer = (Tcl_TimerToken)NULL;
+    dataPtr->maxRead = 4096; /* Initial value not relevant */
+    dataPtr->interp = interp;
+    dataPtr->command = cmdObjPtr;
 
     Tcl_IncrRefCount(dataPtr->command);
 
     ResultInit(&dataPtr->result);
 
-    dataPtr->self = Tcl_StackChannel(interp, &transformChannelType,
-	    (ClientData) dataPtr, mode, chan);
-    if (dataPtr->self == (Tcl_Channel) NULL) {
-	Tcl_AppendResult(interp, "\nfailed to stack channel \"",
-		Tcl_GetChannelName(chan), "\"", (char *) NULL);
+    dataPtr->self =
+        Tcl_StackChannel(interp, &transformChannelType, (ClientData)dataPtr, mode, chan);
+    if (dataPtr->self == (Tcl_Channel)NULL) {
+        Tcl_AppendResult(interp, "\nfailed to stack channel \"", Tcl_GetChannelName(chan), "\"",
+                         (char *)NULL);
 
-	Tcl_DecrRefCount(dataPtr->command);
-	ResultClear(&dataPtr->result);
-	ckfree((VOID *) dataPtr);
-	return TCL_ERROR;
+        Tcl_DecrRefCount(dataPtr->command);
+        ResultClear(&dataPtr->result);
+        ckfree((VOID *)dataPtr);
+        return TCL_ERROR;
     }
 
     /*
@@ -312,26 +293,26 @@ TclChannelTransform(Tcl_Interp * interp, Tcl_Channel chan, Tcl_Obj * cmdObjPtr)
      */
 
     if (dataPtr->mode & TCL_WRITABLE) {
-	res = ExecuteCallback (dataPtr, NO_INTERP, A_CREATE_WRITE,
-		NULL, 0, TRANSMIT_DONT, P_NO_PRESERVE);
+        res = ExecuteCallback(dataPtr, NO_INTERP, A_CREATE_WRITE, NULL, 0, TRANSMIT_DONT,
+                              P_NO_PRESERVE);
 
-	if (res != TCL_OK) {
-	    Tcl_UnstackChannel(interp, chan);
-	    return TCL_ERROR;
-	}
+        if (res != TCL_OK) {
+            Tcl_UnstackChannel(interp, chan);
+            return TCL_ERROR;
+        }
     }
 
     if (dataPtr->mode & TCL_READABLE) {
-	res = ExecuteCallback (dataPtr, NO_INTERP, A_CREATE_READ,
-		NULL, 0, TRANSMIT_DONT, P_NO_PRESERVE);
+        res = ExecuteCallback(dataPtr, NO_INTERP, A_CREATE_READ, NULL, 0, TRANSMIT_DONT,
+                              P_NO_PRESERVE);
 
-	if (res != TCL_OK) {
-	    ExecuteCallback (dataPtr, NO_INTERP, A_DELETE_WRITE,
-		    NULL, 0, TRANSMIT_DONT, P_NO_PRESERVE);
+        if (res != TCL_OK) {
+            ExecuteCallback(dataPtr, NO_INTERP, A_DELETE_WRITE, NULL, 0, TRANSMIT_DONT,
+                            P_NO_PRESERVE);
 
-	    Tcl_UnstackChannel(interp, chan);
-	    return TCL_ERROR;
-	}
+            Tcl_UnstackChannel(interp, chan);
+            return TCL_ERROR;
+        }
     }
 
     return TCL_OK;
@@ -356,8 +337,8 @@ TclChannelTransform(Tcl_Interp * interp, Tcl_Channel chan, Tcl_Obj * cmdObjPtr)
  *------------------------------------------------------*
  */
 
-static int
-ExecuteCallback (TransformChannelData* dataPtr, Tcl_Interp* interp, unsigned char* op, unsigned char* buf, int bufLen, int transmit, int preserve)
+static int ExecuteCallback(TransformChannelData *dataPtr, Tcl_Interp *interp, unsigned char *op,
+                           unsigned char *buf, int bufLen, int transmit, int preserve)
 {
     /*
      * Step 1, create the complete command to execute. Do this by appending
@@ -367,19 +348,19 @@ ExecuteCallback (TransformChannelData* dataPtr, Tcl_Interp* interp, unsigned cha
      * arguments. Feather's curried commands would come in handy here.
      */
 
-    Tcl_Obj* resObj;		    /* See below, switch (transmit) */
+    Tcl_Obj *resObj; /* See below, switch (transmit) */
     int resLen;
-    unsigned char* resBuf;
+    unsigned char *resBuf;
     Tcl_SavedResult ciSave;
     int res = TCL_OK;
-    Tcl_Obj* command = Tcl_DuplicateObj (dataPtr->command);
-    Tcl_Obj* temp;
+    Tcl_Obj *command = Tcl_DuplicateObj(dataPtr->command);
+    Tcl_Obj *temp;
 
     if (preserve) {
-	Tcl_SaveResult (dataPtr->interp, &ciSave);
+        Tcl_SaveResult(dataPtr->interp, &ciSave);
     }
 
-    if (command == (Tcl_Obj*) NULL) {
+    if (command == (Tcl_Obj *)NULL) {
         /* Memory allocation problem */
         res = TCL_ERROR;
         goto cleanup;
@@ -387,9 +368,9 @@ ExecuteCallback (TransformChannelData* dataPtr, Tcl_Interp* interp, unsigned cha
 
     Tcl_IncrRefCount(command);
 
-    temp = Tcl_NewStringObj((char*) op, -1);
+    temp = Tcl_NewStringObj((char *)op, -1);
 
-    if (temp == (Tcl_Obj*) NULL) {
+    if (temp == (Tcl_Obj *)NULL) {
         /* Memory allocation problem */
         res = TCL_ERROR;
         goto cleanup;
@@ -398,7 +379,7 @@ ExecuteCallback (TransformChannelData* dataPtr, Tcl_Interp* interp, unsigned cha
     res = Tcl_ListObjAppendElement(dataPtr->interp, command, temp);
 
     if (res != TCL_OK)
-	goto cleanup;
+        goto cleanup;
 
     /*
      * Use a byte-array to prevent the misinterpretation of binary data
@@ -407,13 +388,13 @@ ExecuteCallback (TransformChannelData* dataPtr, Tcl_Interp* interp, unsigned cha
 
     temp = Tcl_NewByteArrayObj(buf, bufLen);
 
-    if (temp == (Tcl_Obj*) NULL) {
+    if (temp == (Tcl_Obj *)NULL) {
         /* Memory allocation problem */
-	res = TCL_ERROR;
+        res = TCL_ERROR;
         goto cleanup;
     }
 
-    res = Tcl_ListObjAppendElement (dataPtr->interp, command, temp);
+    res = Tcl_ListObjAppendElement(dataPtr->interp, command, temp);
 
     if (res != TCL_OK)
         goto cleanup;
@@ -426,14 +407,13 @@ ExecuteCallback (TransformChannelData* dataPtr, Tcl_Interp* interp, unsigned cha
      * message into current interpreter. Don't copy if in preservation mode.
      */
 
-    res = Tcl_GlobalEvalObj (dataPtr->interp, command);
-    Tcl_DecrRefCount (command);
-    command = (Tcl_Obj*) NULL;
+    res = Tcl_GlobalEvalObj(dataPtr->interp, command);
+    Tcl_DecrRefCount(command);
+    command = (Tcl_Obj *)NULL;
 
-    if ((res != TCL_OK) && (interp != NO_INTERP) &&
-	    (dataPtr->interp != interp) && !preserve) {
+    if ((res != TCL_OK) && (interp != NO_INTERP) && (dataPtr->interp != interp) && !preserve) {
         Tcl_SetObjResult(interp, Tcl_GetObjResult(dataPtr->interp));
-	return res;
+        return res;
     }
 
     /*
@@ -442,50 +422,49 @@ ExecuteCallback (TransformChannelData* dataPtr, Tcl_Interp* interp, unsigned cha
      */
 
     switch (transmit) {
-	case TRANSMIT_DONT:
-	    /* nothing to do */
-	    break;
+    case TRANSMIT_DONT:
+        /* nothing to do */
+        break;
 
-	case TRANSMIT_DOWN:
-	    resObj = Tcl_GetObjResult(dataPtr->interp);
-	    resBuf = (unsigned char*) Tcl_GetByteArrayFromObj(resObj, &resLen);
-	    Tcl_WriteRaw(Tcl_GetStackedChannel(dataPtr->self),
-		    (char*) resBuf, resLen);
-	    break;
+    case TRANSMIT_DOWN:
+        resObj = Tcl_GetObjResult(dataPtr->interp);
+        resBuf = (unsigned char *)Tcl_GetByteArrayFromObj(resObj, &resLen);
+        Tcl_WriteRaw(Tcl_GetStackedChannel(dataPtr->self), (char *)resBuf, resLen);
+        break;
 
-	case TRANSMIT_SELF:
-	    resObj = Tcl_GetObjResult (dataPtr->interp);
-	    resBuf = (unsigned char*) Tcl_GetByteArrayFromObj(resObj, &resLen);
-	    Tcl_WriteRaw(dataPtr->self, (char*) resBuf, resLen);
-	    break;
+    case TRANSMIT_SELF:
+        resObj = Tcl_GetObjResult(dataPtr->interp);
+        resBuf = (unsigned char *)Tcl_GetByteArrayFromObj(resObj, &resLen);
+        Tcl_WriteRaw(dataPtr->self, (char *)resBuf, resLen);
+        break;
 
-	case TRANSMIT_IBUF:
-	    resObj = Tcl_GetObjResult (dataPtr->interp);
-	    resBuf = (unsigned char*) Tcl_GetByteArrayFromObj(resObj, &resLen);
-	    ResultAdd(&dataPtr->result, resBuf, resLen);
-	    break;
+    case TRANSMIT_IBUF:
+        resObj = Tcl_GetObjResult(dataPtr->interp);
+        resBuf = (unsigned char *)Tcl_GetByteArrayFromObj(resObj, &resLen);
+        ResultAdd(&dataPtr->result, resBuf, resLen);
+        break;
 
-	case TRANSMIT_NUM:
-	    /* Interpret result as integer number */
-	    resObj = Tcl_GetObjResult (dataPtr->interp);
-	    Tcl_GetIntFromObj(dataPtr->interp, resObj, &dataPtr->maxRead);
-	    break;
+    case TRANSMIT_NUM:
+        /* Interpret result as integer number */
+        resObj = Tcl_GetObjResult(dataPtr->interp);
+        Tcl_GetIntFromObj(dataPtr->interp, resObj, &dataPtr->maxRead);
+        break;
     }
 
     Tcl_ResetResult(dataPtr->interp);
 
     if (preserve) {
-	Tcl_RestoreResult(dataPtr->interp, &ciSave);
+        Tcl_RestoreResult(dataPtr->interp, &ciSave);
     }
 
     return res;
 
-    cleanup:
+cleanup:
     if (preserve) {
-	Tcl_RestoreResult(dataPtr->interp, &ciSave);
+        Tcl_RestoreResult(dataPtr->interp, &ciSave);
     }
 
-    if (command != (Tcl_Obj*) NULL) {
+    if (command != (Tcl_Obj *)NULL) {
         Tcl_DecrRefCount(command);
     }
 
@@ -511,10 +490,9 @@ ExecuteCallback (TransformChannelData* dataPtr, Tcl_Interp* interp, unsigned cha
  *------------------------------------------------------*
  */
 
-static int
-TransformBlockModeProc (ClientData instanceData, int mode)
+static int TransformBlockModeProc(ClientData instanceData, int mode)
 {
-    TransformChannelData* dataPtr = (TransformChannelData*) instanceData;
+    TransformChannelData *dataPtr = (TransformChannelData *)instanceData;
 
     if (mode == TCL_MODE_NONBLOCKING) {
         dataPtr->flags |= CHANNEL_ASYNC;
@@ -542,10 +520,9 @@ TransformBlockModeProc (ClientData instanceData, int mode)
  *------------------------------------------------------*
  */
 
-static int
-TransformCloseProc (ClientData instanceData, Tcl_Interp* interp)
+static int TransformCloseProc(ClientData instanceData, Tcl_Interp *interp)
 {
-    TransformChannelData* dataPtr = (TransformChannelData*) instanceData;
+    TransformChannelData *dataPtr = (TransformChannelData *)instanceData;
 
     /*
      * Important: In this procedure 'dataPtr->self' already points to
@@ -561,9 +538,9 @@ TransformCloseProc (ClientData instanceData, Tcl_Interp* interp)
      * removed channel.
      */
 
-    if (dataPtr->timer != (Tcl_TimerToken) NULL) {
-        Tcl_DeleteTimerHandler (dataPtr->timer);
-	dataPtr->timer = (Tcl_TimerToken) NULL;
+    if (dataPtr->timer != (Tcl_TimerToken)NULL) {
+        Tcl_DeleteTimerHandler(dataPtr->timer);
+        dataPtr->timer = (Tcl_TimerToken)NULL;
     }
 
     /*
@@ -574,24 +551,20 @@ TransformCloseProc (ClientData instanceData, Tcl_Interp* interp)
      */
 
     if (dataPtr->mode & TCL_WRITABLE) {
-        ExecuteCallback (dataPtr, interp, A_FLUSH_WRITE,
-		NULL, 0, TRANSMIT_DOWN, 1);
+        ExecuteCallback(dataPtr, interp, A_FLUSH_WRITE, NULL, 0, TRANSMIT_DOWN, 1);
     }
 
     if ((dataPtr->mode & TCL_READABLE) && !dataPtr->readIsFlushed) {
-	dataPtr->readIsFlushed = 1;
-        ExecuteCallback (dataPtr, interp, A_FLUSH_READ,
-		NULL, 0, TRANSMIT_IBUF, 1);
+        dataPtr->readIsFlushed = 1;
+        ExecuteCallback(dataPtr, interp, A_FLUSH_READ, NULL, 0, TRANSMIT_IBUF, 1);
     }
 
     if (dataPtr->mode & TCL_WRITABLE) {
-        ExecuteCallback (dataPtr, interp, A_DELETE_WRITE,
-		NULL, 0, TRANSMIT_DONT, 1);
+        ExecuteCallback(dataPtr, interp, A_DELETE_WRITE, NULL, 0, TRANSMIT_DONT, 1);
     }
 
     if (dataPtr->mode & TCL_READABLE) {
-        ExecuteCallback (dataPtr, interp, A_DELETE_READ,
-		NULL, 0, TRANSMIT_DONT, 1);
+        ExecuteCallback(dataPtr, interp, A_DELETE_READ, NULL, 0, TRANSMIT_DONT, 1);
     }
 
     /*
@@ -600,7 +573,7 @@ TransformCloseProc (ClientData instanceData, Tcl_Interp* interp)
 
     ResultClear(&dataPtr->result);
     Tcl_DecrRefCount(dataPtr->command);
-    ckfree((VOID*) dataPtr);
+    ckfree((VOID *)dataPtr);
 
     return TCL_OK;
 }
@@ -621,19 +594,18 @@ TransformCloseProc (ClientData instanceData, Tcl_Interp* interp)
  *------------------------------------------------------*
  */
 
-static int
-TransformInputProc (ClientData instanceData, char* buf, int toRead, int* errorCodePtr)
+static int TransformInputProc(ClientData instanceData, char *buf, int toRead, int *errorCodePtr)
 {
-    TransformChannelData* dataPtr = (TransformChannelData*) instanceData;
+    TransformChannelData *dataPtr = (TransformChannelData *)instanceData;
     int gotBytes, read, res, copied;
     Tcl_Channel downChan;
 
     /* should assert (dataPtr->mode & TCL_READABLE) */
 
     if (toRead == 0) {
-	/* Catch a no-op.
+        /* Catch a no-op.
 	 */
-	return 0;
+        return 0;
     }
 
     gotBytes = 0;
@@ -645,20 +617,20 @@ TransformInputProc (ClientData instanceData, char* buf, int toRead, int* errorCo
 	 * below, possibly EOF).
 	 */
 
-        copied    = ResultCopy (&dataPtr->result, UCHARP (buf), toRead);
+        copied = ResultCopy(&dataPtr->result, UCHARP(buf), toRead);
 
-	toRead   -= copied;
-	buf      += copied;
-	gotBytes += copied;
+        toRead -= copied;
+        buf += copied;
+        gotBytes += copied;
 
-	if (toRead == 0) {
-	    /* The request was completely satisfied from our buffers.
+        if (toRead == 0) {
+            /* The request was completely satisfied from our buffers.
 	     * We can break out of the loop and return to the caller.
 	     */
-	    return gotBytes;
-	}
+            return gotBytes;
+        }
 
-	/*
+        /*
 	 * Length (dataPtr->result) == 0, toRead > 0 here . Use the incoming
 	 * 'buf'! as target to store the intermediary information read
 	 * from the underlying channel.
@@ -670,37 +642,37 @@ TransformInputProc (ClientData instanceData, char* buf, int toRead, int* errorCo
 	 * or by pattern matching.
 	 */
 
-	ExecuteCallback (dataPtr, NO_INTERP, A_QUERY_MAXREAD,
-		NULL, 0, TRANSMIT_NUM /* -> maxRead */, 1);
+        ExecuteCallback(dataPtr, NO_INTERP, A_QUERY_MAXREAD, NULL, 0, TRANSMIT_NUM /* -> maxRead */,
+                        1);
 
-	if (dataPtr->maxRead >= 0) {
-	    if (dataPtr->maxRead < toRead) {
-	        toRead = dataPtr->maxRead;
-	    }
-	} /* else: 'maxRead < 0' == Accept the current value of toRead */
+        if (dataPtr->maxRead >= 0) {
+            if (dataPtr->maxRead < toRead) {
+                toRead = dataPtr->maxRead;
+            }
+        } /* else: 'maxRead < 0' == Accept the current value of toRead */
 
-	if (toRead <= 0) {
-	    return gotBytes;
-	}
+        if (toRead <= 0) {
+            return gotBytes;
+        }
 
-	read = Tcl_ReadRaw(downChan, buf, toRead);
+        read = Tcl_ReadRaw(downChan, buf, toRead);
 
-	if (read < 0) {
-	    /* Report errors to caller. EAGAIN is a special situation.
+        if (read < 0) {
+            /* Report errors to caller. EAGAIN is a special situation.
 	     * If we had some data before we report that instead of the
 	     * request to re-try.
 	     */
 
-	    if ((Tcl_GetErrno() == EAGAIN) && (gotBytes > 0)) {
-	        return gotBytes;
-	    }
+            if ((Tcl_GetErrno() == EAGAIN) && (gotBytes > 0)) {
+                return gotBytes;
+            }
 
-	    *errorCodePtr = Tcl_GetErrno();
-	    return -1;
-	}
+            *errorCodePtr = Tcl_GetErrno();
+            return -1;
+        }
 
-	if (read == 0) {
-	    /*
+        if (read == 0) {
+            /*
 	     * Check wether we hit on EOF in the underlying channel or
 	     * not. If not differentiate between blocking and
 	     * non-blocking modes. In non-blocking mode we ran
@@ -711,45 +683,45 @@ TransformInputProc (ClientData instanceData, char* buf, int toRead, int* errorCo
 	     * to convert and flush all waiting partial data.
 	     */
 
-	    if (! Tcl_Eof (downChan)) {
-	        if ((gotBytes == 0) && (dataPtr->flags & CHANNEL_ASYNC)) {
-		    *errorCodePtr = EWOULDBLOCK;
-		    return -1;
-		} else {
-		    return gotBytes;
-		}
-	    } else {
-	        if (dataPtr->readIsFlushed) {
-		    /* Already flushed, nothing to do anymore
+            if (!Tcl_Eof(downChan)) {
+                if ((gotBytes == 0) && (dataPtr->flags & CHANNEL_ASYNC)) {
+                    *errorCodePtr = EWOULDBLOCK;
+                    return -1;
+                } else {
+                    return gotBytes;
+                }
+            } else {
+                if (dataPtr->readIsFlushed) {
+                    /* Already flushed, nothing to do anymore
 		     */
-		    return gotBytes;
-		}
+                    return gotBytes;
+                }
 
-		dataPtr->readIsFlushed = 1;
+                dataPtr->readIsFlushed = 1;
 
-		ExecuteCallback (dataPtr, NO_INTERP, A_FLUSH_READ,
-			NULL, 0, TRANSMIT_IBUF, P_PRESERVE);
+                ExecuteCallback(dataPtr, NO_INTERP, A_FLUSH_READ, NULL, 0, TRANSMIT_IBUF,
+                                P_PRESERVE);
 
-		if (ResultLength (&dataPtr->result) == 0) {
-		    /* we had nothing to flush */
-		    return gotBytes;
-		}
+                if (ResultLength(&dataPtr->result) == 0) {
+                    /* we had nothing to flush */
+                    return gotBytes;
+                }
 
-		continue; /* at: while (toRead > 0) */
-	    }
-	} /* read == 0 */
+                continue; /* at: while (toRead > 0) */
+            }
+        } /* read == 0 */
 
-	/* Transform the read chunk and add the result to our
+        /* Transform the read chunk and add the result to our
 	 * read buffer (dataPtr->result)
 	 */
 
-	res = ExecuteCallback (dataPtr, NO_INTERP, A_READ,
-		UCHARP (buf), read, TRANSMIT_IBUF, P_PRESERVE);
+        res = ExecuteCallback(dataPtr, NO_INTERP, A_READ, UCHARP(buf), read, TRANSMIT_IBUF,
+                              P_PRESERVE);
 
-	if (res != TCL_OK) {
-	    *errorCodePtr = EINVAL;
-	    return -1;
-	}
+        if (res != TCL_OK) {
+            *errorCodePtr = EINVAL;
+            return -1;
+        }
     } /* while toRead > 0 */
 
     return gotBytes;
@@ -772,27 +744,26 @@ TransformInputProc (ClientData instanceData, char* buf, int toRead, int* errorCo
  *------------------------------------------------------*
  */
 
-static int
-TransformOutputProc (ClientData instanceData, CONST char* buf, int toWrite, int* errorCodePtr)
+static int TransformOutputProc(ClientData instanceData, CONST char *buf, int toWrite,
+                               int *errorCodePtr)
 {
-    TransformChannelData* dataPtr = (TransformChannelData*) instanceData;
+    TransformChannelData *dataPtr = (TransformChannelData *)instanceData;
     int res;
 
     /* should assert (dataPtr->mode & TCL_WRITABLE) */
 
     if (toWrite == 0) {
-	/* Catch a no-op.
+        /* Catch a no-op.
 	 */
-	return 0;
+        return 0;
     }
 
-    res = ExecuteCallback (dataPtr, NO_INTERP, A_WRITE,
-	    UCHARP (buf), toWrite,
-	    TRANSMIT_DOWN, P_NO_PRESERVE);
+    res = ExecuteCallback(dataPtr, NO_INTERP, A_WRITE, UCHARP(buf), toWrite, TRANSMIT_DOWN,
+                          P_NO_PRESERVE);
 
     if (res != TCL_OK) {
         *errorCodePtr = EINVAL;
-	return -1;
+        return -1;
     }
 
     return toWrite;
@@ -821,21 +792,19 @@ TransformOutputProc (ClientData instanceData, CONST char* buf, int toWrite, int*
  *------------------------------------------------------*
  */
 
-static int
-TransformSeekProc (ClientData instanceData, long offset, int mode, int* errorCodePtr)
+static int TransformSeekProc(ClientData instanceData, long offset, int mode, int *errorCodePtr)
 {
-    TransformChannelData* dataPtr	= (TransformChannelData*) instanceData;
-    Tcl_Channel           parent        = Tcl_GetStackedChannel(dataPtr->self);
-    Tcl_ChannelType*      parentType	= Tcl_GetChannelType(parent);
-    Tcl_DriverSeekProc*   parentSeekProc = Tcl_ChannelSeekProc(parentType);
+    TransformChannelData *dataPtr = (TransformChannelData *)instanceData;
+    Tcl_Channel parent = Tcl_GetStackedChannel(dataPtr->self);
+    Tcl_ChannelType *parentType = Tcl_GetChannelType(parent);
+    Tcl_DriverSeekProc *parentSeekProc = Tcl_ChannelSeekProc(parentType);
 
     if ((offset == 0) && (mode == SEEK_CUR)) {
         /* This is no seek but a request to tell the caller the current
 	 * location. Simply pass the request down.
 	 */
 
-	return (*parentSeekProc) (Tcl_GetChannelInstanceData(parent),
-		offset, mode, errorCodePtr);
+        return (*parentSeekProc)(Tcl_GetChannelInstanceData(parent), offset, mode, errorCodePtr);
     }
 
     /*
@@ -845,19 +814,16 @@ TransformSeekProc (ClientData instanceData, long offset, int mode, int* errorCod
      */
 
     if (dataPtr->mode & TCL_WRITABLE) {
-        ExecuteCallback (dataPtr, NO_INTERP, A_FLUSH_WRITE,
-		NULL, 0, TRANSMIT_DOWN, P_NO_PRESERVE);
+        ExecuteCallback(dataPtr, NO_INTERP, A_FLUSH_WRITE, NULL, 0, TRANSMIT_DOWN, P_NO_PRESERVE);
     }
 
     if (dataPtr->mode & TCL_READABLE) {
-        ExecuteCallback (dataPtr, NO_INTERP, A_CLEAR_READ,
-		NULL, 0, TRANSMIT_DONT, P_NO_PRESERVE);
-	ResultClear(&dataPtr->result);
-	dataPtr->readIsFlushed = 0;
+        ExecuteCallback(dataPtr, NO_INTERP, A_CLEAR_READ, NULL, 0, TRANSMIT_DONT, P_NO_PRESERVE);
+        ResultClear(&dataPtr->result);
+        dataPtr->readIsFlushed = 0;
     }
 
-    return (*parentSeekProc) (Tcl_GetChannelInstanceData(parent),
-	    offset, mode, errorCodePtr);
+    return (*parentSeekProc)(Tcl_GetChannelInstanceData(parent), offset, mode, errorCodePtr);
 }
 
 /*
@@ -881,21 +847,15 @@ TransformSeekProc (ClientData instanceData, long offset, int mode, int* errorCod
  *----------------------------------------------------------------------
  */
 
-static Tcl_WideInt
-TransformWideSeekProc (ClientData instanceData, Tcl_WideInt offset, int mode, int* errorCodePtr)
+static Tcl_WideInt TransformWideSeekProc(ClientData instanceData, Tcl_WideInt offset, int mode,
+                                         int *errorCodePtr)
 {
-    TransformChannelData* dataPtr =
-	(TransformChannelData*) instanceData;
-    Tcl_Channel parent =
-	Tcl_GetStackedChannel(dataPtr->self);
-    Tcl_ChannelType* parentType	=
-	Tcl_GetChannelType(parent);
-    Tcl_DriverSeekProc* parentSeekProc =
-	Tcl_ChannelSeekProc(parentType);
-    Tcl_DriverWideSeekProc* parentWideSeekProc =
-	Tcl_ChannelWideSeekProc(parentType);
-    ClientData parentData =
-	Tcl_GetChannelInstanceData(parent);
+    TransformChannelData *dataPtr = (TransformChannelData *)instanceData;
+    Tcl_Channel parent = Tcl_GetStackedChannel(dataPtr->self);
+    Tcl_ChannelType *parentType = Tcl_GetChannelType(parent);
+    Tcl_DriverSeekProc *parentSeekProc = Tcl_ChannelSeekProc(parentType);
+    Tcl_DriverWideSeekProc *parentWideSeekProc = Tcl_ChannelWideSeekProc(parentType);
+    ClientData parentData = Tcl_GetChannelInstanceData(parent);
 
     if ((offset == Tcl_LongAsWide(0)) && (mode == SEEK_CUR)) {
         /*
@@ -903,13 +863,11 @@ TransformWideSeekProc (ClientData instanceData, Tcl_WideInt offset, int mode, in
 	 * location. Simply pass the request down.
 	 */
 
-	if (parentWideSeekProc != NULL) {
-	    return (*parentWideSeekProc) (parentData, offset, mode,
-		    errorCodePtr);
-	}
+        if (parentWideSeekProc != NULL) {
+            return (*parentWideSeekProc)(parentData, offset, mode, errorCodePtr);
+        }
 
-	return Tcl_LongAsWide((*parentSeekProc) (parentData, 0, mode,
-		errorCodePtr));
+        return Tcl_LongAsWide((*parentSeekProc)(parentData, 0, mode, errorCodePtr));
     }
 
     /*
@@ -919,22 +877,20 @@ TransformWideSeekProc (ClientData instanceData, Tcl_WideInt offset, int mode, in
      */
 
     if (dataPtr->mode & TCL_WRITABLE) {
-        ExecuteCallback (dataPtr, NO_INTERP, A_FLUSH_WRITE,
-		NULL, 0, TRANSMIT_DOWN, P_NO_PRESERVE);
+        ExecuteCallback(dataPtr, NO_INTERP, A_FLUSH_WRITE, NULL, 0, TRANSMIT_DOWN, P_NO_PRESERVE);
     }
 
     if (dataPtr->mode & TCL_READABLE) {
-        ExecuteCallback (dataPtr, NO_INTERP, A_CLEAR_READ,
-		NULL, 0, TRANSMIT_DONT, P_NO_PRESERVE);
-	ResultClear(&dataPtr->result);
-	dataPtr->readIsFlushed = 0;
+        ExecuteCallback(dataPtr, NO_INTERP, A_CLEAR_READ, NULL, 0, TRANSMIT_DONT, P_NO_PRESERVE);
+        ResultClear(&dataPtr->result);
+        dataPtr->readIsFlushed = 0;
     }
 
     /*
      * If we have a wide seek capability, we should stick with that.
      */
     if (parentWideSeekProc != NULL) {
-	return (*parentWideSeekProc) (parentData, offset, mode, errorCodePtr);
+        return (*parentWideSeekProc)(parentData, offset, mode, errorCodePtr);
     }
 
     /*
@@ -944,12 +900,12 @@ TransformWideSeekProc (ClientData instanceData, Tcl_WideInt offset, int mode, in
      * bits of the offset.)  Luckily, there's a defined error for what
      * happens when trying to go out of the representable range.
      */
-    if (offset<Tcl_LongAsWide(LONG_MIN) || offset>Tcl_LongAsWide(LONG_MAX)) {
-	*errorCodePtr = EOVERFLOW;
-	return Tcl_LongAsWide(-1);
+    if (offset < Tcl_LongAsWide(LONG_MIN) || offset > Tcl_LongAsWide(LONG_MAX)) {
+        *errorCodePtr = EOVERFLOW;
+        return Tcl_LongAsWide(-1);
     }
-    return Tcl_LongAsWide((*parentSeekProc) (parentData,
-	    Tcl_WideAsLong(offset), mode, errorCodePtr));
+    return Tcl_LongAsWide(
+        (*parentSeekProc)(parentData, Tcl_WideAsLong(offset), mode, errorCodePtr));
 }
 
 /*
@@ -971,17 +927,16 @@ TransformWideSeekProc (ClientData instanceData, Tcl_WideInt offset, int mode, in
  *------------------------------------------------------*
  */
 
-static int
-TransformSetOptionProc (ClientData instanceData, Tcl_Interp * interp, CONST char * optionName, CONST char * value)
+static int TransformSetOptionProc(ClientData instanceData, Tcl_Interp *interp,
+                                  CONST char *optionName, CONST char *value)
 {
-    TransformChannelData* dataPtr = (TransformChannelData*) instanceData;
+    TransformChannelData *dataPtr = (TransformChannelData *)instanceData;
     Tcl_Channel downChan = Tcl_GetStackedChannel(dataPtr->self);
     Tcl_DriverSetOptionProc *setOptionProc;
 
     setOptionProc = Tcl_ChannelSetOptionProc(Tcl_GetChannelType(downChan));
     if (setOptionProc != NULL) {
-	return (*setOptionProc)(Tcl_GetChannelInstanceData(downChan),
-		interp, optionName, value);
+        return (*setOptionProc)(Tcl_GetChannelInstanceData(downChan), interp, optionName, value);
     }
     return TCL_ERROR;
 }
@@ -1005,22 +960,21 @@ TransformSetOptionProc (ClientData instanceData, Tcl_Interp * interp, CONST char
  *------------------------------------------------------*
  */
 
-static int
-TransformGetOptionProc (ClientData instanceData, Tcl_Interp* interp, CONST char* optionName, Tcl_DString* dsPtr)
+static int TransformGetOptionProc(ClientData instanceData, Tcl_Interp *interp,
+                                  CONST char *optionName, Tcl_DString *dsPtr)
 {
-    TransformChannelData* dataPtr = (TransformChannelData*) instanceData;
+    TransformChannelData *dataPtr = (TransformChannelData *)instanceData;
     Tcl_Channel downChan = Tcl_GetStackedChannel(dataPtr->self);
     Tcl_DriverGetOptionProc *getOptionProc;
 
     getOptionProc = Tcl_ChannelGetOptionProc(Tcl_GetChannelType(downChan));
     if (getOptionProc != NULL) {
-	return (*getOptionProc)(Tcl_GetChannelInstanceData(downChan),
-		interp, optionName, dsPtr);
-    } else if (optionName == (CONST char*) NULL) {
-	/*
+        return (*getOptionProc)(Tcl_GetChannelInstanceData(downChan), interp, optionName, dsPtr);
+    } else if (optionName == (CONST char *)NULL) {
+        /*
 	 * Request is query for all options, this is ok.
 	 */
-	return TCL_OK;
+        return TCL_OK;
     }
     /*
      * Request for a specific option has to fail, we don't have any.
@@ -1045,17 +999,16 @@ TransformGetOptionProc (ClientData instanceData, Tcl_Interp* interp, CONST char*
  *
  *------------------------------------------------------*
  */
-	/* ARGSUSED */
-static void
-TransformWatchProc (ClientData instanceData, int mask)
+/* ARGSUSED */
+static void TransformWatchProc(ClientData instanceData, int mask)
 {
     /* The caller expressed interest in events occuring for this
      * channel. We are forwarding the call to the underlying
      * channel now.
      */
 
-    TransformChannelData* dataPtr = (TransformChannelData*) instanceData;
-    Tcl_Channel     downChan;
+    TransformChannelData *dataPtr = (TransformChannelData *)instanceData;
+    Tcl_Channel downChan;
 
     dataPtr->watchMask = mask;
 
@@ -1069,35 +1022,32 @@ TransformWatchProc (ClientData instanceData, int mask)
 
     downChan = Tcl_GetStackedChannel(dataPtr->self);
 
-    (Tcl_GetChannelType(downChan))
-	->watchProc(Tcl_GetChannelInstanceData(downChan), mask);
+    (Tcl_GetChannelType(downChan))->watchProc(Tcl_GetChannelInstanceData(downChan), mask);
 
     /*
      * Management of the internal timer.
      */
 
-    if ((dataPtr->timer != (Tcl_TimerToken) NULL) &&
-	    (!(mask & TCL_READABLE) || (ResultLength(&dataPtr->result) == 0))) {
-
+    if ((dataPtr->timer != (Tcl_TimerToken)NULL) &&
+        (!(mask & TCL_READABLE) || (ResultLength(&dataPtr->result) == 0))) {
         /* A pending timer exists, but either is there no (more)
 	 * interest in the events it generates or nothing is availablee
 	 * for reading, so remove it.
 	 */
 
-        Tcl_DeleteTimerHandler (dataPtr->timer);
-	dataPtr->timer = (Tcl_TimerToken) NULL;
+        Tcl_DeleteTimerHandler(dataPtr->timer);
+        dataPtr->timer = (Tcl_TimerToken)NULL;
     }
 
-    if ((dataPtr->timer == (Tcl_TimerToken) NULL) &&
-	    (mask & TCL_READABLE) && (ResultLength (&dataPtr->result) > 0)) {
-
+    if ((dataPtr->timer == (Tcl_TimerToken)NULL) && (mask & TCL_READABLE) &&
+        (ResultLength(&dataPtr->result) > 0)) {
         /* There is no pending timer, but there is interest in readable
 	 * events and we actually have data waiting, so generate a timer
 	 * to flush that.
 	 */
 
-	dataPtr->timer = Tcl_CreateTimerHandler (FLUSH_DELAY,
-		TransformChannelHandlerTimer, (ClientData) dataPtr);
+        dataPtr->timer =
+            Tcl_CreateTimerHandler(FLUSH_DELAY, TransformChannelHandlerTimer, (ClientData)dataPtr);
     }
 }
 
@@ -1118,18 +1068,16 @@ TransformWatchProc (ClientData instanceData, int mask)
  *
  *------------------------------------------------------*
  */
-static int
-TransformGetFileHandleProc (ClientData instanceData, int direction, ClientData* handlePtr)
+static int TransformGetFileHandleProc(ClientData instanceData, int direction, ClientData *handlePtr)
 {
     /*
      * Return the handle belonging to parent channel.
      * IOW, pass the request down and the result up.
      */
 
-    TransformChannelData* dataPtr = (TransformChannelData*) instanceData;
+    TransformChannelData *dataPtr = (TransformChannelData *)instanceData;
 
-    return Tcl_GetChannelHandle(Tcl_GetStackedChannel(dataPtr->self),
-	    direction, handlePtr);
+    return Tcl_GetChannelHandle(Tcl_GetStackedChannel(dataPtr->self), direction, handlePtr);
 }
 
 /*
@@ -1151,10 +1099,9 @@ TransformGetFileHandleProc (ClientData instanceData, int direction, ClientData* 
  *------------------------------------------------------*
  */
 
-static int
-TransformNotifyProc (ClientData clientData, int mask)
+static int TransformNotifyProc(ClientData clientData, int mask)
 {
-    TransformChannelData* dataPtr = (TransformChannelData*) clientData;
+    TransformChannelData *dataPtr = (TransformChannelData *)clientData;
 
     /*
      * An event occured in the underlying channel.  This
@@ -1162,8 +1109,8 @@ TransformNotifyProc (ClientData clientData, int mask)
      * incoming mask unchanged.
      */
 
-    if (dataPtr->timer != (Tcl_TimerToken) NULL) {
-	/*
+    if (dataPtr->timer != (Tcl_TimerToken)NULL) {
+        /*
 	 * Delete an existing timer. It was not fired, yet we are
 	 * here, so the channel below generated such an event and we
 	 * don't have to. The renewal of the interest after the
@@ -1171,8 +1118,8 @@ TransformNotifyProc (ClientData clientData, int mask)
 	 * recreate the timer (in TransformWatchProc).
 	 */
 
-	Tcl_DeleteTimerHandler (dataPtr->timer);
-	dataPtr->timer = (Tcl_TimerToken) NULL;
+        Tcl_DeleteTimerHandler(dataPtr->timer);
+        dataPtr->timer = (Tcl_TimerToken)NULL;
     }
 
     return mask;
@@ -1195,21 +1142,19 @@ TransformNotifyProc (ClientData clientData, int mask)
  *------------------------------------------------------*
  */
 
-static void
-TransformChannelHandlerTimer (ClientData clientData)
+static void TransformChannelHandlerTimer(ClientData clientData)
 {
-    TransformChannelData* dataPtr = (TransformChannelData*) clientData;
+    TransformChannelData *dataPtr = (TransformChannelData *)clientData;
 
-    dataPtr->timer = (Tcl_TimerToken) NULL;
+    dataPtr->timer = (Tcl_TimerToken)NULL;
 
-    if (!(dataPtr->watchMask & TCL_READABLE) ||
-	    (ResultLength (&dataPtr->result) == 0)) {
-	/* The timer fired, but either is there no (more)
+    if (!(dataPtr->watchMask & TCL_READABLE) || (ResultLength(&dataPtr->result) == 0)) {
+        /* The timer fired, but either is there no (more)
 	 * interest in the events it generates or nothing is available
 	 * for reading, so ignore it and don't recreate it.
 	 */
 
-	return;
+        return;
     }
 
     Tcl_NotifyChannel(dataPtr->self, TCL_READABLE);
@@ -1231,15 +1176,14 @@ TransformChannelHandlerTimer (ClientData clientData)
  *------------------------------------------------------*
  */
 
-static void
-ResultClear (ResultBuffer* r)
+static void ResultClear(ResultBuffer *r)
 {
     r->used = 0;
 
     if (r->allocated) {
-        ckfree((char*) r->buf);
-	r->buf       = UCHARP (NULL);
-	r->allocated = 0;
+        ckfree((char *)r->buf);
+        r->buf = UCHARP(NULL);
+        r->allocated = 0;
     }
 }
 
@@ -1261,12 +1205,11 @@ ResultClear (ResultBuffer* r)
  *------------------------------------------------------*
  */
 
-static void
-ResultInit (ResultBuffer* r)
+static void ResultInit(ResultBuffer *r)
 {
-    r->used      = 0;
+    r->used = 0;
     r->allocated = 0;
-    r->buf       = UCHARP (NULL);
+    r->buf = UCHARP(NULL);
 }
 
 /*
@@ -1285,8 +1228,7 @@ ResultInit (ResultBuffer* r)
  *------------------------------------------------------*
  */
 
-static int
-ResultLength (ResultBuffer* r)
+static int ResultLength(ResultBuffer *r)
 {
     return r->used;
 }
@@ -1311,8 +1253,7 @@ ResultLength (ResultBuffer* r)
  *------------------------------------------------------*
  */
 
-static int
-ResultCopy (ResultBuffer* r, unsigned char* buf, int toRead)
+static int ResultCopy(ResultBuffer *r, unsigned char *buf, int toRead)
 {
     if (r->used == 0) {
         /* Nothing to copy in the case of an empty buffer.
@@ -1325,9 +1266,9 @@ ResultCopy (ResultBuffer* r, unsigned char* buf, int toRead)
         /* We have just enough. Copy everything to the caller.
 	 */
 
-        memcpy ((VOID*) buf, (VOID*) r->buf, (size_t) toRead);
-	r->used = 0;
-	return toRead;
+        memcpy((VOID *)buf, (VOID *)r->buf, (size_t)toRead);
+        r->used = 0;
+        return toRead;
     }
 
     if (r->used > toRead) {
@@ -1336,20 +1277,19 @@ ResultCopy (ResultBuffer* r, unsigned char* buf, int toRead)
 	 * the remaining bytes down.
 	 */
 
-        memcpy  ((VOID*) buf,    (VOID*) r->buf,            (size_t) toRead);
-	memmove ((VOID*) r->buf, (VOID*) (r->buf + toRead),
-		(size_t) r->used - toRead);
+        memcpy((VOID *)buf, (VOID *)r->buf, (size_t)toRead);
+        memmove((VOID *)r->buf, (VOID *)(r->buf + toRead), (size_t)r->used - toRead);
 
-	r->used -= toRead;
-	return toRead;
+        r->used -= toRead;
+        return toRead;
     }
 
     /* There is not enough in the buffer to satisfy the caller, so
      * take everything.
      */
 
-    memcpy((VOID*) buf, (VOID*) r->buf, (size_t) r->used);
-    toRead  = r->used;
+    memcpy((VOID *)buf, (VOID *)r->buf, (size_t)r->used);
+    toRead = r->used;
     r->used = 0;
     return toRead;
 }
@@ -1371,24 +1311,22 @@ ResultCopy (ResultBuffer* r, unsigned char* buf, int toRead)
  *------------------------------------------------------*
  */
 
-static void
-ResultAdd (ResultBuffer* r, unsigned char* buf, int toWrite)
+static void ResultAdd(ResultBuffer *r, unsigned char *buf, int toWrite)
 {
     if ((r->used + toWrite) > r->allocated) {
         /* Extension of the internal buffer is required.
 	 */
 
         if (r->allocated == 0) {
-	    r->allocated = toWrite + INCREMENT;
-	    r->buf       = UCHARP (ckalloc((unsigned) r->allocated));
-	} else {
-	    r->allocated += toWrite + INCREMENT;
-	    r->buf        = UCHARP (ckrealloc((char*) r->buf,
-		    (unsigned) r->allocated));
-	}
+            r->allocated = toWrite + INCREMENT;
+            r->buf = UCHARP(ckalloc((unsigned)r->allocated));
+        } else {
+            r->allocated += toWrite + INCREMENT;
+            r->buf = UCHARP(ckrealloc((char *)r->buf, (unsigned)r->allocated));
+        }
     }
 
     /* now copy data */
-    memcpy(r->buf + r->used, buf, (size_t) toWrite);
+    memcpy(r->buf + r->used, buf, (size_t)toWrite);
     r->used += toWrite;
 }

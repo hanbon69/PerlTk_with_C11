@@ -19,9 +19,9 @@
  */
 
 typedef struct {
-    TkCursor info;		/* Generic cursor info used by tkCursor.c */
-    HCURSOR winCursor;		/* Win32 cursor handle. */
-    int system;			/* 1 if cursor is a system cursor, else 0. */
+    TkCursor info;     /* Generic cursor info used by tkCursor.c */
+    HCURSOR winCursor; /* Win32 cursor handle. */
+    int system;        /* 1 if cursor is a system cursor, else 0. */
 } TkWinCursor;
 
 /*
@@ -32,35 +32,32 @@ typedef struct {
 static struct CursorName {
     char *name;
     LPCTSTR id;
-} cursorNames[] = {
-    {"starting",		IDC_APPSTARTING},
-    {"arrow",			IDC_ARROW},
-    {"ibeam",			IDC_IBEAM},
-    {"icon",			IDC_ICON},
-    {"no",			IDC_NO},
-    {"size",			IDC_SIZE},
-    {"size_ne_sw",		IDC_SIZENESW},
-    {"size_ns",			IDC_SIZENS},
-    {"size_nw_se",		IDC_SIZENWSE},
-    {"size_we",			IDC_SIZEWE},
-    {"uparrow",			IDC_UPARROW},
-    {"wait",			IDC_WAIT},
-    {"crosshair",		IDC_CROSS},
-    {"fleur",			IDC_SIZE},
-    {"sb_v_double_arrow",	IDC_SIZENS},
-    {"sb_h_double_arrow",	IDC_SIZEWE},
-    {"center_ptr",		IDC_UPARROW},
-    {"watch",			IDC_WAIT},
-    {"xterm",			IDC_IBEAM},
-    {NULL,			0}
-};
+} cursorNames[] = { { "starting", IDC_APPSTARTING },
+                    { "arrow", IDC_ARROW },
+                    { "ibeam", IDC_IBEAM },
+                    { "icon", IDC_ICON },
+                    { "no", IDC_NO },
+                    { "size", IDC_SIZE },
+                    { "size_ne_sw", IDC_SIZENESW },
+                    { "size_ns", IDC_SIZENS },
+                    { "size_nw_se", IDC_SIZENWSE },
+                    { "size_we", IDC_SIZEWE },
+                    { "uparrow", IDC_UPARROW },
+                    { "wait", IDC_WAIT },
+                    { "crosshair", IDC_CROSS },
+                    { "fleur", IDC_SIZE },
+                    { "sb_v_double_arrow", IDC_SIZENS },
+                    { "sb_h_double_arrow", IDC_SIZEWE },
+                    { "center_ptr", IDC_UPARROW },
+                    { "watch", IDC_WAIT },
+                    { "xterm", IDC_IBEAM },
+                    { NULL, 0 } };
 
 /*
  * The default cursor is used whenever no other cursor has been specified.
  */
 
-#define TK_DEFAULT_CURSOR	IDC_ARROW
-
+#define TK_DEFAULT_CURSOR IDC_ARROW
 
 /*
  *----------------------------------------------------------------------
@@ -78,8 +75,7 @@ static struct CursorName {
  *----------------------------------------------------------------------
  */
 
-TkCursor *
-TkGetCursorByName(Tcl_Interp * interp, Tk_Window tkwin, Tk_Uid string)
+TkCursor *TkGetCursorByName(Tcl_Interp *interp, Tk_Window tkwin, Tk_Uid string)
 {
     struct CursorName *namePtr;
     TkWinCursor *cursorPtr;
@@ -91,23 +87,23 @@ TkGetCursorByName(Tcl_Interp * interp, Tk_Window tkwin, Tk_Uid string)
      * Unix-compatability), even unadorned system cursor names.
      */
 
-    Tcl_Obj *tmp = Tcl_NewStringObj(string,-1);
+    Tcl_Obj *tmp = Tcl_NewStringObj(string, -1);
     if (Tcl_ListObjGetElements(interp, tmp, &argc, &objv) != TCL_OK) {
-	Tcl_DecrRefCount(tmp);
-	return NULL;
+        Tcl_DecrRefCount(tmp);
+        return NULL;
     }
     if (argc == 0) {
-	goto badCursorSpec;
+        goto badCursorSpec;
     }
-    string = (Tk_Uid) Tcl_GetString(objv[0]);
+    string = (Tk_Uid)Tcl_GetString(objv[0]);
 
-    cursorPtr = (TkWinCursor *) ckalloc(sizeof(TkWinCursor));
-    cursorPtr->info.cursor = (Tk_Cursor) cursorPtr;
+    cursorPtr = (TkWinCursor *)ckalloc(sizeof(TkWinCursor));
+    cursorPtr->info.cursor = (Tk_Cursor)cursorPtr;
     cursorPtr->winCursor = NULL;
     cursorPtr->system = 0;
 
     if (string[0] == '@') {
-	/*
+        /*
 	 * Check for system cursor of type @<filename>, where only
 	 * the name is allowed.  This accepts any of:
 	 *	-cursor @/winnt/cursors/globe.ani
@@ -117,49 +113,48 @@ TkGetCursorByName(Tcl_Interp * interp, Tk_Window tkwin, Tk_Uid string)
 	 *	-cursor [list @[file join "C:/Program Files" Cursors bart.ani]]
 	 */
 
-	if (Tcl_IsSafe(interp)) {
-	    Tcl_AppendResult(interp, "can't get cursor from a file in",
-		    " a safe interpreter", (char *) NULL);
-	    ckfree((char *) cursorPtr);
-	    return NULL;
-	}
-	cursorPtr->winCursor = LoadCursorFromFile(&(string[1]));
+        if (Tcl_IsSafe(interp)) {
+            Tcl_AppendResult(interp, "can't get cursor from a file in", " a safe interpreter",
+                             (char *)NULL);
+            ckfree((char *)cursorPtr);
+            return NULL;
+        }
+        cursorPtr->winCursor = LoadCursorFromFile(&(string[1]));
     } else {
-	/*
+        /*
 	 * Check for the cursor in the system cursor set.
 	 */
-	for (namePtr = cursorNames; namePtr->name != NULL; namePtr++) {
-	    if (strcmp(namePtr->name, string) == 0) {
-		cursorPtr->winCursor = LoadCursor(NULL, namePtr->id);
-		break;
-	    }
-	}
+        for (namePtr = cursorNames; namePtr->name != NULL; namePtr++) {
+            if (strcmp(namePtr->name, string) == 0) {
+                cursorPtr->winCursor = LoadCursor(NULL, namePtr->id);
+                break;
+            }
+        }
 
-	if (cursorPtr->winCursor == NULL) {
-	    /*
+        if (cursorPtr->winCursor == NULL) {
+            /*
 	     * Hmm, it is not in the system cursor set.  Check to see
 	     * if it is one of our application resources.
 	     */
 #ifdef __OPEN32__
-	    cursorPtr->winCursor = os2LoadCursor(TkWinGetTkModule(), string);
+            cursorPtr->winCursor = os2LoadCursor(TkWinGetTkModule(), string);
 #else
-	    cursorPtr->winCursor = LoadCursor(Tk_GetHINSTANCE(), string);
+            cursorPtr->winCursor = LoadCursor(Tk_GetHINSTANCE(), string);
 #endif
-	} else {
-	    cursorPtr->system = 1;
-	}
+        } else {
+            cursorPtr->system = 1;
+        }
     }
 
     if (cursorPtr->winCursor == NULL) {
-	ckfree((char *) cursorPtr);
+        ckfree((char *)cursorPtr);
     badCursorSpec:
-	Tcl_AppendResult(interp, "bad cursor spec \"", string, "\"",
-		(char *) NULL);
-	Tcl_DecrRefCount(tmp);
-	return NULL;
+        Tcl_AppendResult(interp, "bad cursor spec \"", string, "\"", (char *)NULL);
+        Tcl_DecrRefCount(tmp);
+        return NULL;
     } else {
-	Tcl_DecrRefCount(tmp);
-	return (TkCursor *) cursorPtr;
+        Tcl_DecrRefCount(tmp);
+        return (TkCursor *)cursorPtr;
     }
 }
 
@@ -179,16 +174,14 @@ TkGetCursorByName(Tcl_Interp * interp, Tk_Window tkwin, Tk_Uid string)
  *----------------------------------------------------------------------
  */
 
-TkCursor *
-TkCreateCursorFromData(tkwin, source, mask, width, height, xHot, yHot,
-	fgColor, bgColor)
-    Tk_Window tkwin;		/* Window in which cursor will be used. */
-    CONST char *source;		/* Bitmap data for cursor shape. */
-    CONST char *mask;		/* Bitmap data for cursor mask. */
-    int width, height;		/* Dimensions of cursor. */
-    int xHot, yHot;		/* Location of hot-spot in cursor. */
-    XColor fgColor;		/* Foreground color for cursor. */
-    XColor bgColor;		/* Background color for cursor. */
+TkCursor *TkCreateCursorFromData(tkwin, source, mask, width, height, xHot, yHot, fgColor, bgColor)
+Tk_Window tkwin;    /* Window in which cursor will be used. */
+CONST char *source; /* Bitmap data for cursor shape. */
+CONST char *mask;   /* Bitmap data for cursor mask. */
+int width, height;  /* Dimensions of cursor. */
+int xHot, yHot;     /* Location of hot-spot in cursor. */
+XColor fgColor;     /* Foreground color for cursor. */
+XColor bgColor;     /* Background color for cursor. */
 {
     return NULL;
 }
@@ -210,8 +203,7 @@ TkCreateCursorFromData(tkwin, source, mask, width, height, xHot, yHot,
  *----------------------------------------------------------------------
  */
 
-void
-TkpFreeCursor(TkCursor * cursorPtr)
+void TkpFreeCursor(TkCursor *cursorPtr)
 {
     /* TkWinCursor *winCursorPtr = (TkWinCursor *) cursorPtr; */
 }
@@ -233,20 +225,18 @@ TkpFreeCursor(TkCursor * cursorPtr)
  *----------------------------------------------------------------------
  */
 
-void
-TkpSetCursor(TkpCursor cursor)
+void TkpSetCursor(TkpCursor cursor)
 {
     HCURSOR hcursor;
-    TkWinCursor *winCursor = (TkWinCursor *) cursor;
+    TkWinCursor *winCursor = (TkWinCursor *)cursor;
 
     if (winCursor == NULL || winCursor->winCursor == NULL) {
-	hcursor = LoadCursor(NULL, TK_DEFAULT_CURSOR);
+        hcursor = LoadCursor(NULL, TK_DEFAULT_CURSOR);
     } else {
-	hcursor = winCursor->winCursor;
+        hcursor = winCursor->winCursor;
     }
 
     if (hcursor != NULL) {
-	SetCursor(hcursor);
+        SetCursor(hcursor);
     }
 }
-

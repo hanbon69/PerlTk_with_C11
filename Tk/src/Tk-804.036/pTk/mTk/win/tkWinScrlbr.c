@@ -17,7 +17,6 @@
 #include "tkScrollbar.h"
 #include "tkVMacro.h"
 
-
 /*
  * The following constant is used to specify the maximum scroll position.
  * This value is limited by the Win32 API to either 16-bits or 32-bits,
@@ -32,11 +31,11 @@
  */
 
 typedef struct WinScrollbar {
-    TkScrollbar info;		/* Generic scrollbar info. */
-    WNDPROC oldProc;		/* Old window procedure. */
-    int lastVertical;		/* 1 if was vertical at last refresh. */
-    HWND hwnd;			/* Current window handle. */
-    int winFlags;		/* Various flags; see below. */
+    TkScrollbar info; /* Generic scrollbar info. */
+    WNDPROC oldProc;  /* Old window procedure. */
+    int lastVertical; /* 1 if was vertical at last refresh. */
+    HWND hwnd;        /* Current window handle. */
+    int winFlags;     /* Various flags; see below. */
 } WinScrollbar;
 
 /*
@@ -48,15 +47,15 @@ typedef struct WinScrollbar {
  *				destroyed, but has not been cleaned up.
  */
 
-#define IN_MODAL_LOOP	1
-#define ALREADY_DEAD	2
+#define IN_MODAL_LOOP 1
+#define ALREADY_DEAD 2
 
 /*
  * Cached system metrics used to determine scrollbar geometry.
  */
 
 static int initialized = 0;
-static int hArrowWidth, hThumb; /* Horizontal control metrics. */
+static int hArrowWidth, hThumb;               /* Horizontal control metrics. */
 static int vArrowWidth, vArrowHeight, vThumb; /* Vertical control metrics. */
 
 TCL_DECLARE_MUTEX(winScrlbrMutex)
@@ -72,30 +71,25 @@ static char defWidth[TCL_INTEGER_SPACE];
  * Declarations for functions defined in this file.
  */
 
-static Window		CreateProc _ANSI_ARGS_((Tk_Window tkwin,
-			    Window parent, ClientData instanceData));
-static void		ModalLoopProc _ANSI_ARGS_((Tk_Window tkwin,
-			    XEvent *eventPtr));
-static int		ScrollbarBindProc _ANSI_ARGS_((ClientData clientData,
-			    Tcl_Interp *interp, XEvent *eventPtr,
-			    Tk_Window tkwin, KeySym keySym));
-static LRESULT CALLBACK	ScrollbarProc _ANSI_ARGS_((HWND hwnd, UINT message,
-			    WPARAM wParam, LPARAM lParam));
-static void		UpdateScrollbar _ANSI_ARGS_((
-    			    WinScrollbar *scrollPtr));
-static void		UpdateScrollbarMetrics _ANSI_ARGS_((void));
+static Window CreateProc _ANSI_ARGS_((Tk_Window tkwin, Window parent, ClientData instanceData));
+static void ModalLoopProc _ANSI_ARGS_((Tk_Window tkwin, XEvent *eventPtr));
+static int ScrollbarBindProc _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp,
+                                          XEvent *eventPtr, Tk_Window tkwin, KeySym keySym));
+static LRESULT CALLBACK ScrollbarProc _ANSI_ARGS_((HWND hwnd, UINT message, WPARAM wParam,
+                                                   LPARAM lParam));
+static void UpdateScrollbar _ANSI_ARGS_((WinScrollbar * scrollPtr));
+static void UpdateScrollbarMetrics _ANSI_ARGS_((void));
 
 /*
  * The class procedure table for the scrollbar widget.
  */
 
 Tk_ClassProcs tkpScrollbarProcs = {
-    sizeof(Tk_ClassProcs),	/* size */
-    NULL,			/* worldChangedProc */
-    CreateProc,			/* createProc */
-    ModalLoopProc,		/* modalProc */
+    sizeof(Tk_ClassProcs), /* size */
+    NULL,                  /* worldChangedProc */
+    CreateProc,            /* createProc */
+    ModalLoopProc,         /* modalProc */
 };
-
 
 /*
  *----------------------------------------------------------------------
@@ -113,37 +107,33 @@ Tk_ClassProcs tkpScrollbarProcs = {
  *----------------------------------------------------------------------
  */
 
-TkScrollbar *
-TkpCreateScrollbar(Tk_Window tkwin)
+TkScrollbar *TkpCreateScrollbar(Tk_Window tkwin)
 {
     WinScrollbar *scrollPtr;
     TkWindow *winPtr = (TkWindow *)tkwin;
 
     if (!initialized) {
         Tcl_MutexLock(&winScrlbrMutex);
-	UpdateScrollbarMetrics();
-	initialized = 1;
-	Tcl_MutexUnlock(&winScrlbrMutex);
+        UpdateScrollbarMetrics();
+        initialized = 1;
+        Tcl_MutexUnlock(&winScrlbrMutex);
     }
 
-    scrollPtr = (WinScrollbar *) ckalloc(sizeof(WinScrollbar));
+    scrollPtr = (WinScrollbar *)ckalloc(sizeof(WinScrollbar));
     scrollPtr->winFlags = 0;
     scrollPtr->hwnd = NULL;
 
-    Tk_CreateEventHandler(tkwin,
-	    ExposureMask|StructureNotifyMask|FocusChangeMask,
-	    TkScrollbarEventProc, (ClientData) scrollPtr);
+    Tk_CreateEventHandler(tkwin, ExposureMask | StructureNotifyMask | FocusChangeMask,
+                          TkScrollbarEventProc, (ClientData)scrollPtr);
 
     if (!Tcl_GetAssocData(winPtr->mainPtr->interp, "TkScrollbar", NULL)) {
-	Tcl_SetAssocData(winPtr->mainPtr->interp, "TkScrollbar", NULL,
-		(ClientData)1);
-	TkCreateBindingProcedure(winPtr->mainPtr->interp,
-		winPtr->mainPtr->bindingTable,
-		(ClientData)Tk_GetUid("Scrollbar"), "<ButtonPress>",
-		ScrollbarBindProc, NULL, NULL);
+        Tcl_SetAssocData(winPtr->mainPtr->interp, "TkScrollbar", NULL, (ClientData)1);
+        TkCreateBindingProcedure(winPtr->mainPtr->interp, winPtr->mainPtr->bindingTable,
+                                 (ClientData)Tk_GetUid("Scrollbar"), "<ButtonPress>",
+                                 ScrollbarBindProc, NULL, NULL);
     }
 
-    return (TkScrollbar*) scrollPtr;
+    return (TkScrollbar *)scrollPtr;
 }
 
 /*
@@ -163,8 +153,7 @@ TkpCreateScrollbar(Tk_Window tkwin)
  *----------------------------------------------------------------------
  */
 
-static void
-UpdateScrollbar(WinScrollbar * scrollPtr)
+static void UpdateScrollbar(WinScrollbar *scrollPtr)
 {
     SCROLLINFO scrollInfo;
     double thumbSize;
@@ -178,19 +167,18 @@ UpdateScrollbar(WinScrollbar * scrollPtr)
     scrollInfo.nMin = 0;
     scrollInfo.nMax = MAX_SCROLL;
     thumbSize = (scrollPtr->info.lastFraction - scrollPtr->info.firstFraction);
-    scrollInfo.nPage = ((UINT) (thumbSize * (double) MAX_SCROLL)) + 1;
+    scrollInfo.nPage = ((UINT)(thumbSize * (double)MAX_SCROLL)) + 1;
     if (thumbSize < 1.0) {
-	scrollInfo.nPos = (int)
-	    ((scrollPtr->info.firstFraction / (1.0-thumbSize))
-		    * (MAX_SCROLL - (scrollInfo.nPage - 1)));
+        scrollInfo.nPos = (int)((scrollPtr->info.firstFraction / (1.0 - thumbSize)) *
+                                (MAX_SCROLL - (scrollInfo.nPage - 1)));
     } else {
-	scrollInfo.nPos = 0;
-	/*
+        scrollInfo.nPos = 0;
+        /*
 	 * Disable the scrollbar when there is nothing to scroll.
 	 * This is standard Windows style (see eg Notepad).
 	 * Also prevents possible crash on XP+ systems [Bug #624116].
 	 */
-	scrollInfo.fMask |= SIF_DISABLENOSCROLL;
+        scrollInfo.fMask |= SIF_DISABLENOSCROLL;
     }
     SetScrollInfo(scrollPtr->hwnd, SB_CTL, &scrollInfo, TRUE);
 }
@@ -212,8 +200,7 @@ UpdateScrollbar(WinScrollbar * scrollPtr)
  *----------------------------------------------------------------------
  */
 
-static Window
-CreateProc(Tk_Window tkwin, Window parentWin, ClientData instanceData)
+static Window CreateProc(Tk_Window tkwin, Window parentWin, ClientData instanceData)
 {
     DWORD style;
     Window window;
@@ -224,41 +211,37 @@ CreateProc(Tk_Window tkwin, Window parentWin, ClientData instanceData)
     parent = Tk_GetHWND(parentWin);
 
     if (scrollPtr->info.vertical) {
-	style = WS_CHILD | WS_VISIBLE | WS_CLIPCHILDREN | WS_CLIPSIBLINGS
-	    | SBS_VERT | SBS_RIGHTALIGN;
+        style =
+            WS_CHILD | WS_VISIBLE | WS_CLIPCHILDREN | WS_CLIPSIBLINGS | SBS_VERT | SBS_RIGHTALIGN;
     } else {
-	style = WS_CHILD | WS_VISIBLE | WS_CLIPCHILDREN | WS_CLIPSIBLINGS
-	    | SBS_HORZ | SBS_BOTTOMALIGN;
+        style =
+            WS_CHILD | WS_VISIBLE | WS_CLIPCHILDREN | WS_CLIPSIBLINGS | SBS_HORZ | SBS_BOTTOMALIGN;
     }
 
-    scrollPtr->hwnd = CreateWindow("SCROLLBAR", NULL, style,
-	    Tk_X(tkwin), Tk_Y(tkwin), Tk_Width(tkwin), Tk_Height(tkwin),
-	    parent, NULL, Tk_GetHINSTANCE(), NULL);
+    scrollPtr->hwnd =
+        CreateWindow("SCROLLBAR", NULL, style, Tk_X(tkwin), Tk_Y(tkwin), Tk_Width(tkwin),
+                     Tk_Height(tkwin), parent, NULL, Tk_GetHINSTANCE(), NULL);
 
     /*
      * Ensure new window is inserted into the stacking order at the correct
      * place.
      */
 
-    SetWindowPos(scrollPtr->hwnd, HWND_TOP, 0, 0, 0, 0,
-		    SWP_NOACTIVATE | SWP_NOMOVE | SWP_NOSIZE);
+    SetWindowPos(scrollPtr->hwnd, HWND_TOP, 0, 0, 0, 0, SWP_NOACTIVATE | SWP_NOMOVE | SWP_NOSIZE);
 
-    for (winPtr = ((TkWindow*)tkwin)->nextPtr; winPtr != NULL;
-	 winPtr = winPtr->nextPtr) {
-	if ((winPtr->window != None) && !(winPtr->flags & TK_TOP_HIERARCHY)) {
-	    TkWinSetWindowPos(scrollPtr->hwnd, Tk_GetHWND(winPtr->window),
-		    Below);
-	    break;
-	}
+    for (winPtr = ((TkWindow *)tkwin)->nextPtr; winPtr != NULL; winPtr = winPtr->nextPtr) {
+        if ((winPtr->window != None) && !(winPtr->flags & TK_TOP_HIERARCHY)) {
+            TkWinSetWindowPos(scrollPtr->hwnd, Tk_GetHWND(winPtr->window), Below);
+            break;
+        }
     }
 
     scrollPtr->lastVertical = scrollPtr->info.vertical;
 #ifdef _WIN64
-    scrollPtr->oldProc = (WNDPROC)SetWindowLongPtr(scrollPtr->hwnd,
-	    GWLP_WNDPROC, (LONG_PTR) ScrollbarProc);
+    scrollPtr->oldProc =
+        (WNDPROC)SetWindowLongPtr(scrollPtr->hwnd, GWLP_WNDPROC, (LONG_PTR)ScrollbarProc);
 #else
-    scrollPtr->oldProc = (WNDPROC)SetWindowLong(scrollPtr->hwnd, GWL_WNDPROC,
-	    (DWORD) ScrollbarProc);
+    scrollPtr->oldProc = (WNDPROC)SetWindowLong(scrollPtr->hwnd, GWL_WNDPROC, (DWORD)ScrollbarProc);
 #endif
     window = Tk_AttachHWND(tkwin, scrollPtr->hwnd);
 
@@ -284,15 +267,14 @@ CreateProc(Tk_Window tkwin, Window parentWin, ClientData instanceData)
  *--------------------------------------------------------------
  */
 
-void
-TkpDisplayScrollbar(ClientData clientData)
+void TkpDisplayScrollbar(ClientData clientData)
 {
-    WinScrollbar *scrollPtr = (WinScrollbar *) clientData;
+    WinScrollbar *scrollPtr = (WinScrollbar *)clientData;
     Tk_Window tkwin = scrollPtr->info.tkwin;
 
     scrollPtr->info.flags &= ~REDRAW_PENDING;
     if ((tkwin == NULL) || !Tk_IsMapped(tkwin)) {
-	return;
+        return;
     }
 
     /*
@@ -301,19 +283,18 @@ TkpDisplayScrollbar(ClientData clientData)
      */
 
     if (scrollPtr->lastVertical != scrollPtr->info.vertical) {
-	HWND hwnd = Tk_GetHWND(Tk_WindowId(tkwin));
+        HWND hwnd = Tk_GetHWND(Tk_WindowId(tkwin));
 
 #ifdef _WIN64
-	SetWindowLongPtr(hwnd, GWLP_WNDPROC, (LONG_PTR) scrollPtr->oldProc);
+        SetWindowLongPtr(hwnd, GWLP_WNDPROC, (LONG_PTR)scrollPtr->oldProc);
 #else
-	SetWindowLong(hwnd, GWL_WNDPROC, (DWORD) scrollPtr->oldProc);
+        SetWindowLong(hwnd, GWL_WNDPROC, (DWORD)scrollPtr->oldProc);
 #endif
-	DestroyWindow(hwnd);
+        DestroyWindow(hwnd);
 
-	CreateProc(tkwin, Tk_WindowId(Tk_Parent(tkwin)),
-		(ClientData) scrollPtr);
+        CreateProc(tkwin, Tk_WindowId(Tk_Parent(tkwin)), (ClientData)scrollPtr);
     } else {
-	UpdateScrollbar(scrollPtr);
+        UpdateScrollbar(scrollPtr);
     }
 }
 
@@ -333,21 +314,20 @@ TkpDisplayScrollbar(ClientData clientData)
  *----------------------------------------------------------------------
  */
 
-void
-TkpDestroyScrollbar(TkScrollbar * scrollPtr)
+void TkpDestroyScrollbar(TkScrollbar *scrollPtr)
 {
     WinScrollbar *winScrollPtr = (WinScrollbar *)scrollPtr;
     HWND hwnd = winScrollPtr->hwnd;
     if (hwnd) {
 #ifdef _WIN64
-	SetWindowLongPtr(hwnd, GWLP_WNDPROC, (LONG_PTR) winScrollPtr->oldProc);
+        SetWindowLongPtr(hwnd, GWLP_WNDPROC, (LONG_PTR)winScrollPtr->oldProc);
 #else
-	SetWindowLong(hwnd, GWL_WNDPROC, (DWORD) winScrollPtr->oldProc);
+        SetWindowLong(hwnd, GWL_WNDPROC, (DWORD)winScrollPtr->oldProc);
 #endif
-	if (winScrollPtr->winFlags & IN_MODAL_LOOP) {
-	    ((TkWindow *)scrollPtr->tkwin)->flags |= TK_DONT_DESTROY_WINDOW;
-	    SetParent(hwnd, NULL);
-	}
+        if (winScrollPtr->winFlags & IN_MODAL_LOOP) {
+            ((TkWindow *)scrollPtr->tkwin)->flags |= TK_DONT_DESTROY_WINDOW;
+            SetParent(hwnd, NULL);
+        }
     }
     winScrollPtr->winFlags |= ALREADY_DEAD;
 }
@@ -369,8 +349,7 @@ TkpDestroyScrollbar(TkScrollbar * scrollPtr)
  *----------------------------------------------------------------------
  */
 
-void
-UpdateScrollbarMetrics()
+void UpdateScrollbarMetrics()
 {
     Tk_ConfigSpec *specPtr;
 
@@ -381,11 +360,10 @@ UpdateScrollbarMetrics()
     vThumb = GetSystemMetrics(SM_CYVTHUMB);
 
     sprintf(defWidth, "%d", vArrowWidth);
-    for (specPtr = tkpScrollbarConfigSpecs; specPtr->type != TK_CONFIG_END;
-	    specPtr++) {
-	if (specPtr->offset == Tk_Offset(TkScrollbar, width)) {
-	    specPtr->defValue = defWidth;
-	}
+    for (specPtr = tkpScrollbarConfigSpecs; specPtr->type != TK_CONFIG_END; specPtr++) {
+        if (specPtr->offset == Tk_Offset(TkScrollbar, width)) {
+            specPtr->defValue = defWidth;
+        }
     }
 }
 
@@ -407,8 +385,7 @@ UpdateScrollbarMetrics()
  *----------------------------------------------------------------------
  */
 
-void
-TkpComputeScrollbarGeometry(register TkScrollbar * scrollPtr)
+void TkpComputeScrollbarGeometry(register TkScrollbar *scrollPtr)
 {
     int fieldLength, minThumbSize;
 
@@ -418,26 +395,24 @@ TkpComputeScrollbarGeometry(register TkScrollbar * scrollPtr)
      */
 
     if (scrollPtr->highlightWidth < 0) {
-	scrollPtr->highlightWidth = 0;
+        scrollPtr->highlightWidth = 0;
     }
 
     if (scrollPtr->vertical) {
-	scrollPtr->arrowLength = vArrowHeight;
-	fieldLength = Tk_Height(scrollPtr->tkwin);
-	minThumbSize = vThumb;
+        scrollPtr->arrowLength = vArrowHeight;
+        fieldLength = Tk_Height(scrollPtr->tkwin);
+        minThumbSize = vThumb;
     } else {
-	scrollPtr->arrowLength = hArrowWidth;
-	fieldLength = Tk_Width(scrollPtr->tkwin);
-	minThumbSize = hThumb;
+        scrollPtr->arrowLength = hArrowWidth;
+        fieldLength = Tk_Width(scrollPtr->tkwin);
+        minThumbSize = hThumb;
     }
-    fieldLength -= 2*scrollPtr->arrowLength;
+    fieldLength -= 2 * scrollPtr->arrowLength;
     if (fieldLength < 0) {
-	fieldLength = 0;
+        fieldLength = 0;
     }
-    scrollPtr->sliderFirst = (int) ((double)fieldLength
-	    * scrollPtr->firstFraction);
-    scrollPtr->sliderLast = (int) ((double)fieldLength
-	    * scrollPtr->lastFraction);
+    scrollPtr->sliderFirst = (int)((double)fieldLength * scrollPtr->firstFraction);
+    scrollPtr->sliderLast = (int)((double)fieldLength * scrollPtr->lastFraction);
 
     /*
      * Adjust the slider so that some piece of it is always
@@ -446,17 +421,16 @@ TkpComputeScrollbarGeometry(register TkScrollbar * scrollPtr)
      */
 
     if (scrollPtr->sliderFirst > fieldLength) {
-	scrollPtr->sliderFirst = fieldLength;
+        scrollPtr->sliderFirst = fieldLength;
     }
     if (scrollPtr->sliderFirst < 0) {
-	scrollPtr->sliderFirst = 0;
+        scrollPtr->sliderFirst = 0;
     }
-    if (scrollPtr->sliderLast < (scrollPtr->sliderFirst
-	    + minThumbSize)) {
-	scrollPtr->sliderLast = scrollPtr->sliderFirst + minThumbSize;
+    if (scrollPtr->sliderLast < (scrollPtr->sliderFirst + minThumbSize)) {
+        scrollPtr->sliderLast = scrollPtr->sliderFirst + minThumbSize;
     }
     if (scrollPtr->sliderLast > fieldLength) {
-	scrollPtr->sliderLast = fieldLength;
+        scrollPtr->sliderLast = fieldLength;
     }
     scrollPtr->sliderFirst += scrollPtr->arrowLength;
     scrollPtr->sliderLast += scrollPtr->arrowLength;
@@ -469,11 +443,11 @@ TkpComputeScrollbarGeometry(register TkScrollbar * scrollPtr)
      */
 
     if (scrollPtr->vertical) {
-	Tk_GeometryRequest(scrollPtr->tkwin,
-		scrollPtr->width, 2*scrollPtr->arrowLength + minThumbSize);
+        Tk_GeometryRequest(scrollPtr->tkwin, scrollPtr->width,
+                           2 * scrollPtr->arrowLength + minThumbSize);
     } else {
-	Tk_GeometryRequest(scrollPtr->tkwin,
-		2*scrollPtr->arrowLength + minThumbSize, scrollPtr->width);
+        Tk_GeometryRequest(scrollPtr->tkwin, 2 * scrollPtr->arrowLength + minThumbSize,
+                           scrollPtr->width);
     }
     Tk_SetInternalBorder(scrollPtr->tkwin, 0);
 }
@@ -495,8 +469,7 @@ TkpComputeScrollbarGeometry(register TkScrollbar * scrollPtr)
  *----------------------------------------------------------------------
  */
 
-static LRESULT CALLBACK
-ScrollbarProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
+static LRESULT CALLBACK ScrollbarProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
 {
     LRESULT result;
     POINT point;
@@ -504,78 +477,76 @@ ScrollbarProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
     Tk_Window tkwin = Tk_HWNDToWindow(hwnd);
 
     if (tkwin == NULL) {
-	panic("ScrollbarProc called on an invalid HWND");
+        panic("ScrollbarProc called on an invalid HWND");
     }
-    scrollPtr = (WinScrollbar *)((TkWindow*)tkwin)->instanceData;
+    scrollPtr = (WinScrollbar *)((TkWindow *)tkwin)->instanceData;
 
-    switch(message) {
-	case WM_HSCROLL:
-	case WM_VSCROLL: {
-	    Tcl_Interp *interp;
-	    int command = LOWORD(wParam);
-	    int code;
+    switch (message) {
+    case WM_HSCROLL:
+    case WM_VSCROLL: {
+        Tcl_Interp *interp;
+        int command = LOWORD(wParam);
+        int code;
 
-	    GetCursorPos(&point);
-	    Tk_TranslateWinEvent(NULL, WM_MOUSEMOVE, 0,
-		    MAKELPARAM(point.x, point.y), &result);
+        GetCursorPos(&point);
+        Tk_TranslateWinEvent(NULL, WM_MOUSEMOVE, 0, MAKELPARAM(point.x, point.y), &result);
 
-	    if (command == SB_ENDSCROLL) {
-		return 0;
-	    }
+        if (command == SB_ENDSCROLL) {
+            return 0;
+        }
 
-	    /*
+        /*
 	     * Bail out immediately if there isn't a command to invoke.
 	     */
 
-	    if (!scrollPtr->info.command) {
-		Tcl_ServiceAll();
-		return 0;
-	    }
+        if (!scrollPtr->info.command) {
+            Tcl_ServiceAll();
+            return 0;
+        }
 
-	    interp = scrollPtr->info.interp;
+        interp = scrollPtr->info.interp;
 
-	    if (command == SB_LINELEFT || command == SB_LINERIGHT) {
-		code = LangDoCallback(interp, scrollPtr->info.command, 0, 3,
-                       "%s %d %s", "scroll", (command == SB_LINELEFT ) ? -1 : 1, "units");
-	    } else if (command == SB_PAGELEFT || command == SB_PAGERIGHT) {
-		code = LangDoCallback(interp, scrollPtr->info.command, 0, 3,
-                       "%s %d %s", "scroll", (command == SB_PAGELEFT ) ? -1 : 1, "pages");
-	    } else {
-		double pos = 0.0;
-		switch (command) {
-		    case SB_THUMBPOSITION:
-			pos = ((double)HIWORD(wParam)) / MAX_SCROLL;
-			break;
+        if (command == SB_LINELEFT || command == SB_LINERIGHT) {
+            code = LangDoCallback(interp, scrollPtr->info.command, 0, 3, "%s %d %s", "scroll",
+                                  (command == SB_LINELEFT) ? -1 : 1, "units");
+        } else if (command == SB_PAGELEFT || command == SB_PAGERIGHT) {
+            code = LangDoCallback(interp, scrollPtr->info.command, 0, 3, "%s %d %s", "scroll",
+                                  (command == SB_PAGELEFT) ? -1 : 1, "pages");
+        } else {
+            double pos = 0.0;
+            switch (command) {
+            case SB_THUMBPOSITION:
+                pos = ((double)HIWORD(wParam)) / MAX_SCROLL;
+                break;
 
-		    case SB_THUMBTRACK:
-			pos = ((double)HIWORD(wParam)) / MAX_SCROLL;
-			break;
+            case SB_THUMBTRACK:
+                pos = ((double)HIWORD(wParam)) / MAX_SCROLL;
+                break;
 
-		    case SB_TOP:
-			pos = 0.0;
-			break;
+            case SB_TOP:
+                pos = 0.0;
+                break;
 
-		    case SB_BOTTOM:
-			pos = 1.0;
-			break;
-		}
-		code = LangDoCallback(interp, scrollPtr->info.command, 0, 2,
-                       "%s %g", "moveto", pos);
-	    }
+            case SB_BOTTOM:
+                pos = 1.0;
+                break;
+            }
+            code = LangDoCallback(interp, scrollPtr->info.command, 0, 2, "%s %g", "moveto", pos);
+        }
 
-	    if (code != TCL_OK && code != TCL_CONTINUE && code != TCL_BREAK) {
-		Tcl_AddErrorInfo(interp, "\n    (scrollbar command)");
-		Tcl_BackgroundError(interp);
-	    }
+        if (code != TCL_OK && code != TCL_CONTINUE && code != TCL_BREAK) {
+            Tcl_AddErrorInfo(interp, "\n    (scrollbar command)");
+            Tcl_BackgroundError(interp);
+        }
 
-	    Tcl_ServiceAll();
-	    return 0;
-	}
+        Tcl_ServiceAll();
+        return 0;
+    }
 
-	default:
-	    if (Tk_TranslateWinEvent(hwnd, message, wParam, lParam, &result)) {
-		return result;
-	    }
+    default:
+        if (Tk_TranslateWinEvent(hwnd, message, wParam, lParam, &result)) {
+            return result;
+        }
     }
     return CallWindowProc(scrollPtr->oldProc, hwnd, message, wParam, lParam);
 }
@@ -598,10 +569,8 @@ ScrollbarProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
  *----------------------------------------------------------------------
  */
 
-void
-TkpConfigureScrollbar(register TkScrollbar * scrollPtr)
-{
-}
+void TkpConfigureScrollbar(register TkScrollbar *scrollPtr)
+{}
 
 /*
  *--------------------------------------------------------------
@@ -620,12 +589,12 @@ TkpConfigureScrollbar(register TkScrollbar * scrollPtr)
  *--------------------------------------------------------------
  */
 
-static int
-ScrollbarBindProc(ClientData clientData, Tcl_Interp * interp, XEvent * eventPtr, Tk_Window tkwin, KeySym keySym)
+static int ScrollbarBindProc(ClientData clientData, Tcl_Interp *interp, XEvent *eventPtr,
+                             Tk_Window tkwin, KeySym keySym)
 {
-    TkWindow *winPtr = (TkWindow*)tkwin;
+    TkWindow *winPtr = (TkWindow *)tkwin;
     if (eventPtr->type == ButtonPress) {
-	winPtr->flags |= TK_DEFER_MODAL;
+        winPtr->flags |= TK_DEFER_MODAL;
     }
     return TCL_OK;
 }
@@ -648,24 +617,23 @@ ScrollbarBindProc(ClientData clientData, Tcl_Interp * interp, XEvent * eventPtr,
  *----------------------------------------------------------------------
  */
 
-static void
-ModalLoopProc(Tk_Window tkwin, XEvent * eventPtr)
+static void ModalLoopProc(Tk_Window tkwin, XEvent *eventPtr)
 {
-    TkWindow *winPtr = (TkWindow*)tkwin;
-    WinScrollbar *scrollPtr = (WinScrollbar *) winPtr->instanceData;
+    TkWindow *winPtr = (TkWindow *)tkwin;
+    WinScrollbar *scrollPtr = (WinScrollbar *)winPtr->instanceData;
     int oldMode;
 
     if (scrollPtr->hwnd) {
-	Tcl_Preserve((ClientData)scrollPtr);
-	scrollPtr->winFlags |= IN_MODAL_LOOP;
-	oldMode = Tcl_SetServiceMode(TCL_SERVICE_ALL);
-	TkWinResendEvent(scrollPtr->oldProc, scrollPtr->hwnd, eventPtr);
-	(void) Tcl_SetServiceMode(oldMode);
-	scrollPtr->winFlags &= ~IN_MODAL_LOOP;
-	if (scrollPtr->hwnd && scrollPtr->winFlags & ALREADY_DEAD) {
-	    DestroyWindow(scrollPtr->hwnd);
-	}
-	Tcl_Release((ClientData)scrollPtr);
+        Tcl_Preserve((ClientData)scrollPtr);
+        scrollPtr->winFlags |= IN_MODAL_LOOP;
+        oldMode = Tcl_SetServiceMode(TCL_SERVICE_ALL);
+        TkWinResendEvent(scrollPtr->oldProc, scrollPtr->hwnd, eventPtr);
+        (void)Tcl_SetServiceMode(oldMode);
+        scrollPtr->winFlags &= ~IN_MODAL_LOOP;
+        if (scrollPtr->hwnd && scrollPtr->winFlags & ALREADY_DEAD) {
+            DestroyWindow(scrollPtr->hwnd);
+        }
+        Tcl_Release((ClientData)scrollPtr);
     }
 }
 
@@ -689,25 +657,24 @@ ModalLoopProc(Tk_Window tkwin, XEvent * eventPtr)
  *--------------------------------------------------------------
  */
 
-int
-TkpScrollbarPosition(register TkScrollbar * scrollPtr, int x, int y)
+int TkpScrollbarPosition(register TkScrollbar *scrollPtr, int x, int y)
 {
     int length, width, tmp;
 
     if (scrollPtr->vertical) {
-	length = Tk_Height(scrollPtr->tkwin);
-	width = Tk_Width(scrollPtr->tkwin);
+        length = Tk_Height(scrollPtr->tkwin);
+        width = Tk_Width(scrollPtr->tkwin);
     } else {
-	tmp = x;
-	x = y;
-	y = tmp;
-	length = Tk_Width(scrollPtr->tkwin);
-	width = Tk_Height(scrollPtr->tkwin);
+        tmp = x;
+        x = y;
+        y = tmp;
+        length = Tk_Width(scrollPtr->tkwin);
+        width = Tk_Height(scrollPtr->tkwin);
     }
 
-    if ((x < scrollPtr->inset) || (x >= (width - scrollPtr->inset))
-	    || (y < scrollPtr->inset) || (y >= (length - scrollPtr->inset))) {
-	return OUTSIDE;
+    if ((x < scrollPtr->inset) || (x >= (width - scrollPtr->inset)) || (y < scrollPtr->inset) ||
+        (y >= (length - scrollPtr->inset))) {
+        return OUTSIDE;
     }
 
     /*
@@ -716,17 +683,16 @@ TkpScrollbarPosition(register TkScrollbar * scrollPtr, int x, int y)
      */
 
     if (y < (scrollPtr->inset + scrollPtr->arrowLength)) {
-	return TOP_ARROW;
+        return TOP_ARROW;
     }
     if (y < scrollPtr->sliderFirst) {
-	return TOP_GAP;
+        return TOP_GAP;
     }
     if (y < scrollPtr->sliderLast) {
-	return SLIDER;
+        return SLIDER;
     }
     if (y >= (length - (scrollPtr->arrowLength + scrollPtr->inset))) {
-	return BOTTOM_ARROW;
+        return BOTTOM_ARROW;
     }
     return BOTTOM_GAP;
 }
-

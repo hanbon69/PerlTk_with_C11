@@ -19,27 +19,21 @@
 #include "tclInt.h"
 #include "tclCompile.h"
 #ifndef TCL_GENERIC_ONLY
-#   include "tclPort.h"
+#include "tclPort.h"
 #endif
 
 /*
  * Static procedures in this file:
  */
 
-static char *		CallCommandTraces _ANSI_ARGS_((Interp *iPtr,
-			    Command *cmdPtr, CONST char *oldName,
-			    CONST char* newName, int flags));
-static void		DeleteInterpProc _ANSI_ARGS_((Tcl_Interp *interp));
-static void		ProcessUnexpectedResult _ANSI_ARGS_((
-			    Tcl_Interp *interp, int returnCode));
-static int	        StringTraceProc _ANSI_ARGS_((ClientData clientData,
-						     Tcl_Interp* interp,
-						     int level,
-						     CONST char* command,
-						    Tcl_Command commandInfo,
-						    int objc,
-						    Tcl_Obj *CONST objv[]));
-static void           StringTraceDeleteProc _ANSI_ARGS_((ClientData clientData));
+static char *CallCommandTraces _ANSI_ARGS_((Interp * iPtr, Command *cmdPtr, CONST char *oldName,
+                                            CONST char *newName, int flags));
+static void DeleteInterpProc _ANSI_ARGS_((Tcl_Interp * interp));
+static void ProcessUnexpectedResult _ANSI_ARGS_((Tcl_Interp * interp, int returnCode));
+static int StringTraceProc _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int level,
+                                        CONST char *command, Tcl_Command commandInfo, int objc,
+                                        Tcl_Obj *CONST objv[]));
+static void StringTraceDeleteProc _ANSI_ARGS_((ClientData clientData));
 
 extern TclStubs tclStubs;
 
@@ -48,11 +42,11 @@ extern TclStubs tclStubs;
  */
 
 typedef struct {
-    char *name;			/* Name of object-based command. */
-    Tcl_CmdProc *proc;		/* String-based procedure for command. */
-    Tcl_ObjCmdProc *objProc;	/* Object-based procedure for command. */
-    CompileProc *compileProc;	/* Procedure called to compile command. */
-    int isSafe;			/* If non-zero, command will be present
+    char *name;               /* Name of object-based command. */
+    Tcl_CmdProc *proc;        /* String-based procedure for command. */
+    Tcl_ObjCmdProc *objProc;  /* Object-based procedure for command. */
+    CompileProc *compileProc; /* Procedure called to compile command. */
+    int isSafe;               /* If non-zero, command will be present
                                  * in safe interpreter. Otherwise it will
                                  * be hidden. */
 } CmdInfo;
@@ -70,184 +64,101 @@ static CmdInfo builtInCmds[] = {
      * compiled command.
      */
 
-    {"append",		(Tcl_CmdProc *) NULL,	Tcl_AppendObjCmd,
-	TclCompileAppendCmd,		1},
-    {"array",		(Tcl_CmdProc *) NULL,	Tcl_ArrayObjCmd,
-        (CompileProc *) NULL,		1},
-    {"binary",		(Tcl_CmdProc *) NULL,	Tcl_BinaryObjCmd,
-        (CompileProc *) NULL,		1},
-    {"break",		(Tcl_CmdProc *) NULL,	Tcl_BreakObjCmd,
-        TclCompileBreakCmd,		1},
-    {"case",		(Tcl_CmdProc *) NULL,	Tcl_CaseObjCmd,
-        (CompileProc *) NULL,		1},
-    {"catch",		(Tcl_CmdProc *) NULL,	Tcl_CatchObjCmd,
-        TclCompileCatchCmd,		1},
-    {"clock",		(Tcl_CmdProc *) NULL,	Tcl_ClockObjCmd,
-        (CompileProc *) NULL,		1},
-    {"concat",		(Tcl_CmdProc *) NULL,	Tcl_ConcatObjCmd,
-        (CompileProc *) NULL,		1},
-    {"continue",	(Tcl_CmdProc *) NULL,	Tcl_ContinueObjCmd,
-        TclCompileContinueCmd,		1},
-    {"encoding",	(Tcl_CmdProc *) NULL,	Tcl_EncodingObjCmd,
-        (CompileProc *) NULL,		0},
-    {"error",		(Tcl_CmdProc *) NULL,	Tcl_ErrorObjCmd,
-        (CompileProc *) NULL,		1},
-    {"eval",		(Tcl_CmdProc *) NULL,	Tcl_EvalObjCmd,
-        (CompileProc *) NULL,		1},
-    {"exit",		(Tcl_CmdProc *) NULL,	Tcl_ExitObjCmd,
-        (CompileProc *) NULL,		0},
-    {"expr",		(Tcl_CmdProc *) NULL,	Tcl_ExprObjCmd,
-        TclCompileExprCmd,		1},
-    {"fcopy",		(Tcl_CmdProc *) NULL,	Tcl_FcopyObjCmd,
-        (CompileProc *) NULL,		1},
-    {"fileevent",	(Tcl_CmdProc *) NULL,	Tcl_FileEventObjCmd,
-        (CompileProc *) NULL,		1},
-    {"for",		(Tcl_CmdProc *) NULL,	Tcl_ForObjCmd,
-        TclCompileForCmd,		1},
-    {"foreach",		(Tcl_CmdProc *) NULL,	Tcl_ForeachObjCmd,
-        TclCompileForeachCmd,		1},
-    {"format",		(Tcl_CmdProc *) NULL,	Tcl_FormatObjCmd,
-        (CompileProc *) NULL,		1},
-    {"global",		(Tcl_CmdProc *) NULL,	Tcl_GlobalObjCmd,
-        (CompileProc *) NULL,		1},
-    {"if",		(Tcl_CmdProc *) NULL,	Tcl_IfObjCmd,
-        TclCompileIfCmd,		1},
-    {"incr",		(Tcl_CmdProc *) NULL,	Tcl_IncrObjCmd,
-        TclCompileIncrCmd,		1},
-    {"info",		(Tcl_CmdProc *) NULL,	Tcl_InfoObjCmd,
-        (CompileProc *) NULL,		1},
-    {"join",		(Tcl_CmdProc *) NULL,	Tcl_JoinObjCmd,
-        (CompileProc *) NULL,		1},
-    {"lappend",		(Tcl_CmdProc *) NULL,	Tcl_LappendObjCmd,
-        TclCompileLappendCmd,		1},
-    {"lindex",		(Tcl_CmdProc *) NULL,	Tcl_LindexObjCmd,
-        TclCompileLindexCmd,		1},
-    {"linsert",		(Tcl_CmdProc *) NULL,	Tcl_LinsertObjCmd,
-        (CompileProc *) NULL,		1},
-    {"list",		(Tcl_CmdProc *) NULL,	Tcl_ListObjCmd,
-        TclCompileListCmd,		1},
-    {"llength",		(Tcl_CmdProc *) NULL,	Tcl_LlengthObjCmd,
-        TclCompileLlengthCmd,		1},
-    {"load",		(Tcl_CmdProc *) NULL,	Tcl_LoadObjCmd,
-        (CompileProc *) NULL,		0},
-    {"lrange",		(Tcl_CmdProc *) NULL,	Tcl_LrangeObjCmd,
-        (CompileProc *) NULL,		1},
-    {"lreplace",	(Tcl_CmdProc *) NULL,	Tcl_LreplaceObjCmd,
-        (CompileProc *) NULL,		1},
-    {"lsearch",		(Tcl_CmdProc *) NULL,	Tcl_LsearchObjCmd,
-        (CompileProc *) NULL,		1},
-    {"lset",            (Tcl_CmdProc *) NULL,   Tcl_LsetObjCmd,
-        TclCompileLsetCmd,           	1},
-    {"lsort",		(Tcl_CmdProc *) NULL,	Tcl_LsortObjCmd,
-        (CompileProc *) NULL,		1},
-    {"namespace",	(Tcl_CmdProc *) NULL,	Tcl_NamespaceObjCmd,
-        (CompileProc *) NULL,		1},
-    {"package",		(Tcl_CmdProc *) NULL,	Tcl_PackageObjCmd,
-        (CompileProc *) NULL,		1},
-    {"proc",		(Tcl_CmdProc *) NULL,	Tcl_ProcObjCmd,
-        (CompileProc *) NULL,		1},
-    {"regexp",		(Tcl_CmdProc *) NULL,	Tcl_RegexpObjCmd,
-        TclCompileRegexpCmd,		1},
-    {"regsub",		(Tcl_CmdProc *) NULL,	Tcl_RegsubObjCmd,
-        (CompileProc *) NULL,		1},
-    {"rename",		(Tcl_CmdProc *) NULL,	Tcl_RenameObjCmd,
-        (CompileProc *) NULL,		1},
-    {"return",		(Tcl_CmdProc *) NULL,	Tcl_ReturnObjCmd,
-        TclCompileReturnCmd,		1},
-    {"scan",		(Tcl_CmdProc *) NULL,	Tcl_ScanObjCmd,
-        (CompileProc *) NULL,		1},
-    {"set",		(Tcl_CmdProc *) NULL,	Tcl_SetObjCmd,
-        TclCompileSetCmd,		1},
-    {"split",		(Tcl_CmdProc *) NULL,	Tcl_SplitObjCmd,
-        (CompileProc *) NULL,		1},
-    {"string",		(Tcl_CmdProc *) NULL,	Tcl_StringObjCmd,
-        TclCompileStringCmd,		1},
-    {"subst",		(Tcl_CmdProc *) NULL,	Tcl_SubstObjCmd,
-        (CompileProc *) NULL,		1},
-    {"switch",		(Tcl_CmdProc *) NULL,	Tcl_SwitchObjCmd,
-        (CompileProc *) NULL,		1},
-    {"trace",		(Tcl_CmdProc *) NULL,	Tcl_TraceObjCmd,
-        (CompileProc *) NULL,		1},
-    {"unset",		(Tcl_CmdProc *) NULL,	Tcl_UnsetObjCmd,
-        (CompileProc *) NULL,		1},
-    {"uplevel",		(Tcl_CmdProc *) NULL,	Tcl_UplevelObjCmd,
-        (CompileProc *) NULL,		1},
-    {"upvar",		(Tcl_CmdProc *) NULL,	Tcl_UpvarObjCmd,
-        (CompileProc *) NULL,		1},
-    {"variable",	(Tcl_CmdProc *) NULL,	Tcl_VariableObjCmd,
-        (CompileProc *) NULL,		1},
-    {"while",		(Tcl_CmdProc *) NULL,	Tcl_WhileObjCmd,
-        TclCompileWhileCmd,		1},
+    { "append", (Tcl_CmdProc *)NULL, Tcl_AppendObjCmd, TclCompileAppendCmd, 1 },
+    { "array", (Tcl_CmdProc *)NULL, Tcl_ArrayObjCmd, (CompileProc *)NULL, 1 },
+    { "binary", (Tcl_CmdProc *)NULL, Tcl_BinaryObjCmd, (CompileProc *)NULL, 1 },
+    { "break", (Tcl_CmdProc *)NULL, Tcl_BreakObjCmd, TclCompileBreakCmd, 1 },
+    { "case", (Tcl_CmdProc *)NULL, Tcl_CaseObjCmd, (CompileProc *)NULL, 1 },
+    { "catch", (Tcl_CmdProc *)NULL, Tcl_CatchObjCmd, TclCompileCatchCmd, 1 },
+    { "clock", (Tcl_CmdProc *)NULL, Tcl_ClockObjCmd, (CompileProc *)NULL, 1 },
+    { "concat", (Tcl_CmdProc *)NULL, Tcl_ConcatObjCmd, (CompileProc *)NULL, 1 },
+    { "continue", (Tcl_CmdProc *)NULL, Tcl_ContinueObjCmd, TclCompileContinueCmd, 1 },
+    { "encoding", (Tcl_CmdProc *)NULL, Tcl_EncodingObjCmd, (CompileProc *)NULL, 0 },
+    { "error", (Tcl_CmdProc *)NULL, Tcl_ErrorObjCmd, (CompileProc *)NULL, 1 },
+    { "eval", (Tcl_CmdProc *)NULL, Tcl_EvalObjCmd, (CompileProc *)NULL, 1 },
+    { "exit", (Tcl_CmdProc *)NULL, Tcl_ExitObjCmd, (CompileProc *)NULL, 0 },
+    { "expr", (Tcl_CmdProc *)NULL, Tcl_ExprObjCmd, TclCompileExprCmd, 1 },
+    { "fcopy", (Tcl_CmdProc *)NULL, Tcl_FcopyObjCmd, (CompileProc *)NULL, 1 },
+    { "fileevent", (Tcl_CmdProc *)NULL, Tcl_FileEventObjCmd, (CompileProc *)NULL, 1 },
+    { "for", (Tcl_CmdProc *)NULL, Tcl_ForObjCmd, TclCompileForCmd, 1 },
+    { "foreach", (Tcl_CmdProc *)NULL, Tcl_ForeachObjCmd, TclCompileForeachCmd, 1 },
+    { "format", (Tcl_CmdProc *)NULL, Tcl_FormatObjCmd, (CompileProc *)NULL, 1 },
+    { "global", (Tcl_CmdProc *)NULL, Tcl_GlobalObjCmd, (CompileProc *)NULL, 1 },
+    { "if", (Tcl_CmdProc *)NULL, Tcl_IfObjCmd, TclCompileIfCmd, 1 },
+    { "incr", (Tcl_CmdProc *)NULL, Tcl_IncrObjCmd, TclCompileIncrCmd, 1 },
+    { "info", (Tcl_CmdProc *)NULL, Tcl_InfoObjCmd, (CompileProc *)NULL, 1 },
+    { "join", (Tcl_CmdProc *)NULL, Tcl_JoinObjCmd, (CompileProc *)NULL, 1 },
+    { "lappend", (Tcl_CmdProc *)NULL, Tcl_LappendObjCmd, TclCompileLappendCmd, 1 },
+    { "lindex", (Tcl_CmdProc *)NULL, Tcl_LindexObjCmd, TclCompileLindexCmd, 1 },
+    { "linsert", (Tcl_CmdProc *)NULL, Tcl_LinsertObjCmd, (CompileProc *)NULL, 1 },
+    { "list", (Tcl_CmdProc *)NULL, Tcl_ListObjCmd, TclCompileListCmd, 1 },
+    { "llength", (Tcl_CmdProc *)NULL, Tcl_LlengthObjCmd, TclCompileLlengthCmd, 1 },
+    { "load", (Tcl_CmdProc *)NULL, Tcl_LoadObjCmd, (CompileProc *)NULL, 0 },
+    { "lrange", (Tcl_CmdProc *)NULL, Tcl_LrangeObjCmd, (CompileProc *)NULL, 1 },
+    { "lreplace", (Tcl_CmdProc *)NULL, Tcl_LreplaceObjCmd, (CompileProc *)NULL, 1 },
+    { "lsearch", (Tcl_CmdProc *)NULL, Tcl_LsearchObjCmd, (CompileProc *)NULL, 1 },
+    { "lset", (Tcl_CmdProc *)NULL, Tcl_LsetObjCmd, TclCompileLsetCmd, 1 },
+    { "lsort", (Tcl_CmdProc *)NULL, Tcl_LsortObjCmd, (CompileProc *)NULL, 1 },
+    { "namespace", (Tcl_CmdProc *)NULL, Tcl_NamespaceObjCmd, (CompileProc *)NULL, 1 },
+    { "package", (Tcl_CmdProc *)NULL, Tcl_PackageObjCmd, (CompileProc *)NULL, 1 },
+    { "proc", (Tcl_CmdProc *)NULL, Tcl_ProcObjCmd, (CompileProc *)NULL, 1 },
+    { "regexp", (Tcl_CmdProc *)NULL, Tcl_RegexpObjCmd, TclCompileRegexpCmd, 1 },
+    { "regsub", (Tcl_CmdProc *)NULL, Tcl_RegsubObjCmd, (CompileProc *)NULL, 1 },
+    { "rename", (Tcl_CmdProc *)NULL, Tcl_RenameObjCmd, (CompileProc *)NULL, 1 },
+    { "return", (Tcl_CmdProc *)NULL, Tcl_ReturnObjCmd, TclCompileReturnCmd, 1 },
+    { "scan", (Tcl_CmdProc *)NULL, Tcl_ScanObjCmd, (CompileProc *)NULL, 1 },
+    { "set", (Tcl_CmdProc *)NULL, Tcl_SetObjCmd, TclCompileSetCmd, 1 },
+    { "split", (Tcl_CmdProc *)NULL, Tcl_SplitObjCmd, (CompileProc *)NULL, 1 },
+    { "string", (Tcl_CmdProc *)NULL, Tcl_StringObjCmd, TclCompileStringCmd, 1 },
+    { "subst", (Tcl_CmdProc *)NULL, Tcl_SubstObjCmd, (CompileProc *)NULL, 1 },
+    { "switch", (Tcl_CmdProc *)NULL, Tcl_SwitchObjCmd, (CompileProc *)NULL, 1 },
+    { "trace", (Tcl_CmdProc *)NULL, Tcl_TraceObjCmd, (CompileProc *)NULL, 1 },
+    { "unset", (Tcl_CmdProc *)NULL, Tcl_UnsetObjCmd, (CompileProc *)NULL, 1 },
+    { "uplevel", (Tcl_CmdProc *)NULL, Tcl_UplevelObjCmd, (CompileProc *)NULL, 1 },
+    { "upvar", (Tcl_CmdProc *)NULL, Tcl_UpvarObjCmd, (CompileProc *)NULL, 1 },
+    { "variable", (Tcl_CmdProc *)NULL, Tcl_VariableObjCmd, (CompileProc *)NULL, 1 },
+    { "while", (Tcl_CmdProc *)NULL, Tcl_WhileObjCmd, TclCompileWhileCmd, 1 },
 
-    /*
+/*
      * Commands in the UNIX core:
      */
 
 #ifndef TCL_GENERIC_ONLY
-    {"after",		(Tcl_CmdProc *) NULL,	Tcl_AfterObjCmd,
-        (CompileProc *) NULL,		1},
-    {"cd",		(Tcl_CmdProc *) NULL,	Tcl_CdObjCmd,
-        (CompileProc *) NULL,		0},
-    {"close",		(Tcl_CmdProc *) NULL,	Tcl_CloseObjCmd,
-        (CompileProc *) NULL,		1},
-    {"eof",		(Tcl_CmdProc *) NULL,	Tcl_EofObjCmd,
-        (CompileProc *) NULL,		1},
-    {"fblocked",	(Tcl_CmdProc *) NULL,	Tcl_FblockedObjCmd,
-        (CompileProc *) NULL,		1},
-    {"fconfigure",	(Tcl_CmdProc *) NULL,	Tcl_FconfigureObjCmd,
-        (CompileProc *) NULL,		0},
-    {"file",		(Tcl_CmdProc *) NULL,	Tcl_FileObjCmd,
-        (CompileProc *) NULL,		0},
-    {"flush",		(Tcl_CmdProc *) NULL,	Tcl_FlushObjCmd,
-        (CompileProc *) NULL,		1},
-    {"gets",		(Tcl_CmdProc *) NULL,	Tcl_GetsObjCmd,
-        (CompileProc *) NULL,		1},
-    {"glob",		(Tcl_CmdProc *) NULL,	Tcl_GlobObjCmd,
-        (CompileProc *) NULL,		0},
-    {"open",		(Tcl_CmdProc *) NULL,	Tcl_OpenObjCmd,
-        (CompileProc *) NULL,		0},
-    {"pid",		(Tcl_CmdProc *) NULL,	Tcl_PidObjCmd,
-        (CompileProc *) NULL,		1},
-    {"puts",		(Tcl_CmdProc *) NULL,	Tcl_PutsObjCmd,
-        (CompileProc *) NULL,		1},
-    {"pwd",		(Tcl_CmdProc *) NULL,	Tcl_PwdObjCmd,
-        (CompileProc *) NULL,		0},
-    {"read",		(Tcl_CmdProc *) NULL,	Tcl_ReadObjCmd,
-        (CompileProc *) NULL,		1},
-    {"seek",		(Tcl_CmdProc *) NULL,	Tcl_SeekObjCmd,
-        (CompileProc *) NULL,		1},
-    {"socket",		(Tcl_CmdProc *) NULL,	Tcl_SocketObjCmd,
-        (CompileProc *) NULL,		0},
-    {"tell",		(Tcl_CmdProc *) NULL,	Tcl_TellObjCmd,
-        (CompileProc *) NULL,		1},
-    {"time",		(Tcl_CmdProc *) NULL,	Tcl_TimeObjCmd,
-        (CompileProc *) NULL,		1},
-    {"update",		(Tcl_CmdProc *) NULL,	Tcl_UpdateObjCmd,
-        (CompileProc *) NULL,		1},
-    {"vwait",		(Tcl_CmdProc *) NULL,	Tcl_VwaitObjCmd,
-        (CompileProc *) NULL,		1},
+    { "after", (Tcl_CmdProc *)NULL, Tcl_AfterObjCmd, (CompileProc *)NULL, 1 },
+    { "cd", (Tcl_CmdProc *)NULL, Tcl_CdObjCmd, (CompileProc *)NULL, 0 },
+    { "close", (Tcl_CmdProc *)NULL, Tcl_CloseObjCmd, (CompileProc *)NULL, 1 },
+    { "eof", (Tcl_CmdProc *)NULL, Tcl_EofObjCmd, (CompileProc *)NULL, 1 },
+    { "fblocked", (Tcl_CmdProc *)NULL, Tcl_FblockedObjCmd, (CompileProc *)NULL, 1 },
+    { "fconfigure", (Tcl_CmdProc *)NULL, Tcl_FconfigureObjCmd, (CompileProc *)NULL, 0 },
+    { "file", (Tcl_CmdProc *)NULL, Tcl_FileObjCmd, (CompileProc *)NULL, 0 },
+    { "flush", (Tcl_CmdProc *)NULL, Tcl_FlushObjCmd, (CompileProc *)NULL, 1 },
+    { "gets", (Tcl_CmdProc *)NULL, Tcl_GetsObjCmd, (CompileProc *)NULL, 1 },
+    { "glob", (Tcl_CmdProc *)NULL, Tcl_GlobObjCmd, (CompileProc *)NULL, 0 },
+    { "open", (Tcl_CmdProc *)NULL, Tcl_OpenObjCmd, (CompileProc *)NULL, 0 },
+    { "pid", (Tcl_CmdProc *)NULL, Tcl_PidObjCmd, (CompileProc *)NULL, 1 },
+    { "puts", (Tcl_CmdProc *)NULL, Tcl_PutsObjCmd, (CompileProc *)NULL, 1 },
+    { "pwd", (Tcl_CmdProc *)NULL, Tcl_PwdObjCmd, (CompileProc *)NULL, 0 },
+    { "read", (Tcl_CmdProc *)NULL, Tcl_ReadObjCmd, (CompileProc *)NULL, 1 },
+    { "seek", (Tcl_CmdProc *)NULL, Tcl_SeekObjCmd, (CompileProc *)NULL, 1 },
+    { "socket", (Tcl_CmdProc *)NULL, Tcl_SocketObjCmd, (CompileProc *)NULL, 0 },
+    { "tell", (Tcl_CmdProc *)NULL, Tcl_TellObjCmd, (CompileProc *)NULL, 1 },
+    { "time", (Tcl_CmdProc *)NULL, Tcl_TimeObjCmd, (CompileProc *)NULL, 1 },
+    { "update", (Tcl_CmdProc *)NULL, Tcl_UpdateObjCmd, (CompileProc *)NULL, 1 },
+    { "vwait", (Tcl_CmdProc *)NULL, Tcl_VwaitObjCmd, (CompileProc *)NULL, 1 },
 
 #ifdef MAC_TCL
-    {"beep",		(Tcl_CmdProc *) NULL,	Tcl_BeepObjCmd,
-        (CompileProc *) NULL,		0},
-    {"echo",		Tcl_EchoCmd,		(Tcl_ObjCmdProc *) NULL,
-        (CompileProc *) NULL,		0},
-    {"ls",		(Tcl_CmdProc *) NULL, 	Tcl_LsObjCmd,
-        (CompileProc *) NULL,		0},
-    {"resource",	(Tcl_CmdProc *) NULL,	Tcl_ResourceObjCmd,
-        (CompileProc *) NULL,		1},
-    {"source",		(Tcl_CmdProc *) NULL,	Tcl_MacSourceObjCmd,
-        (CompileProc *) NULL,		0},
+    { "beep", (Tcl_CmdProc *)NULL, Tcl_BeepObjCmd, (CompileProc *)NULL, 0 },
+    { "echo", Tcl_EchoCmd, (Tcl_ObjCmdProc *)NULL, (CompileProc *)NULL, 0 },
+    { "ls", (Tcl_CmdProc *)NULL, Tcl_LsObjCmd, (CompileProc *)NULL, 0 },
+    { "resource", (Tcl_CmdProc *)NULL, Tcl_ResourceObjCmd, (CompileProc *)NULL, 1 },
+    { "source", (Tcl_CmdProc *)NULL, Tcl_MacSourceObjCmd, (CompileProc *)NULL, 0 },
 #else
-    {"exec",		(Tcl_CmdProc *) NULL,	Tcl_ExecObjCmd,
-        (CompileProc *) NULL,		0},
-    {"source",		(Tcl_CmdProc *) NULL,	Tcl_SourceObjCmd,
-        (CompileProc *) NULL,		0},
+    { "exec", (Tcl_CmdProc *)NULL, Tcl_ExecObjCmd, (CompileProc *)NULL, 0 },
+    { "source", (Tcl_CmdProc *)NULL, Tcl_SourceObjCmd, (CompileProc *)NULL, 0 },
 #endif /* MAC_TCL */
 
 #endif /* TCL_GENERIC_ONLY */
-    {NULL,		(Tcl_CmdProc *) NULL,	(Tcl_ObjCmdProc *) NULL,
-        (CompileProc *) NULL,		0}
+    { NULL, (Tcl_CmdProc *)NULL, (Tcl_ObjCmdProc *)NULL, (CompileProc *)NULL, 0 }
 };
 
 /*
@@ -256,8 +167,8 @@ static CmdInfo builtInCmds[] = {
  */
 
 typedef struct StringTraceData {
-    ClientData clientData;	/* Client data from Tcl_CreateTrace */
-    Tcl_CmdTraceProc* proc;	/* Trace procedure from Tcl_CreateTrace */
+    ClientData clientData;  /* Client data from Tcl_CreateTrace */
+    Tcl_CmdTraceProc *proc; /* Trace procedure from Tcl_CreateTrace */
 } StringTraceData;
 
 /*
@@ -279,8 +190,7 @@ typedef struct StringTraceData {
  *----------------------------------------------------------------------
  */
 
-Tcl_Interp *
-Tcl_CreateInterp()
+Tcl_Interp *Tcl_CreateInterp()
 {
     Interp *iPtr;
     Tcl_Interp *interp;
@@ -291,8 +201,8 @@ Tcl_CreateInterp()
     CmdInfo *cmdInfoPtr;
     int i;
     union {
-	char c[sizeof(short)];
-	short s;
+        char c[sizeof(short)];
+        short s;
     } order;
 #ifdef TCL_COMPILE_STATS
     ByteCodeStats *statsPtr;
@@ -306,7 +216,7 @@ Tcl_CreateInterp()
      */
 
     if (sizeof(Tcl_CallFrame) != sizeof(CallFrame)) {
-	/*NOTREACHED*/
+        /*NOTREACHED*/
         panic("Tcl_CallFrame and CallFrame are not the same size");
     }
 
@@ -316,18 +226,18 @@ Tcl_CreateInterp()
      * Tcl object type table and other object management code.
      */
 
-    iPtr = (Interp *) ckalloc(sizeof(Interp));
-    interp = (Tcl_Interp *) iPtr;
+    iPtr = (Interp *)ckalloc(sizeof(Interp));
+    interp = (Tcl_Interp *)iPtr;
 
-    iPtr->result		= iPtr->resultSpace;
-    iPtr->freeProc		= NULL;
-    iPtr->errorLine		= 0;
-    iPtr->objResultPtr		= Tcl_NewObj();
+    iPtr->result = iPtr->resultSpace;
+    iPtr->freeProc = NULL;
+    iPtr->errorLine = 0;
+    iPtr->objResultPtr = Tcl_NewObj();
     Tcl_IncrRefCount(iPtr->objResultPtr);
-    iPtr->handle		= TclHandleCreate(iPtr);
-    iPtr->globalNsPtr		= NULL;
-    iPtr->hiddenCmdTablePtr	= NULL;
-    iPtr->interpInfo		= NULL;
+    iPtr->handle = TclHandleCreate(iPtr);
+    iPtr->globalNsPtr = NULL;
+    iPtr->hiddenCmdTablePtr = NULL;
+    iPtr->interpInfo = NULL;
     Tcl_InitHashTable(&iPtr->mathFuncTable, TCL_STRING_KEYS);
 
     iPtr->numLevels = 0;
@@ -358,15 +268,15 @@ Tcl_CreateInterp()
     iPtr->tracesForbiddingInline = 0;
     iPtr->activeCmdTracePtr = NULL;
     iPtr->activeInterpTracePtr = NULL;
-    iPtr->assocData = (Tcl_HashTable *) NULL;
-    iPtr->execEnvPtr = NULL;	      /* set after namespaces initialized */
+    iPtr->assocData = (Tcl_HashTable *)NULL;
+    iPtr->execEnvPtr = NULL;          /* set after namespaces initialized */
     iPtr->emptyObjPtr = Tcl_NewObj(); /* another empty object */
     Tcl_IncrRefCount(iPtr->emptyObjPtr);
     iPtr->resultSpace[0] = 0;
 
-    iPtr->globalNsPtr = NULL;	/* force creation of global ns below */
-    iPtr->globalNsPtr = (Namespace *) Tcl_CreateNamespace(interp, "",
-	    (ClientData) NULL, (Tcl_NamespaceDeleteProc *) NULL);
+    iPtr->globalNsPtr = NULL; /* force creation of global ns below */
+    iPtr->globalNsPtr = (Namespace *)Tcl_CreateNamespace(interp, "", (ClientData)NULL,
+                                                         (Tcl_NamespaceDeleteProc *)NULL);
     if (iPtr->globalNsPtr == NULL) {
         panic("Tcl_CreateInterp: can't create global namespace");
     }
@@ -390,30 +300,26 @@ Tcl_CreateInterp()
     statsPtr->numExecutions = 0;
     statsPtr->numCompilations = 0;
     statsPtr->numByteCodesFreed = 0;
-    (VOID *) memset(statsPtr->instructionCount, 0,
-	    sizeof(statsPtr->instructionCount));
+    (VOID *)memset(statsPtr->instructionCount, 0, sizeof(statsPtr->instructionCount));
 
     statsPtr->totalSrcBytes = 0.0;
     statsPtr->totalByteCodeBytes = 0.0;
     statsPtr->currentSrcBytes = 0.0;
     statsPtr->currentByteCodeBytes = 0.0;
-    (VOID *) memset(statsPtr->srcCount, 0, sizeof(statsPtr->srcCount));
-    (VOID *) memset(statsPtr->byteCodeCount, 0,
-	    sizeof(statsPtr->byteCodeCount));
-    (VOID *) memset(statsPtr->lifetimeCount, 0,
-	    sizeof(statsPtr->lifetimeCount));
+    (VOID *)memset(statsPtr->srcCount, 0, sizeof(statsPtr->srcCount));
+    (VOID *)memset(statsPtr->byteCodeCount, 0, sizeof(statsPtr->byteCodeCount));
+    (VOID *)memset(statsPtr->lifetimeCount, 0, sizeof(statsPtr->lifetimeCount));
 
-    statsPtr->currentInstBytes   = 0.0;
-    statsPtr->currentLitBytes    = 0.0;
+    statsPtr->currentInstBytes = 0.0;
+    statsPtr->currentLitBytes = 0.0;
     statsPtr->currentExceptBytes = 0.0;
-    statsPtr->currentAuxBytes    = 0.0;
+    statsPtr->currentAuxBytes = 0.0;
     statsPtr->currentCmdMapBytes = 0.0;
 
-    statsPtr->numLiteralsCreated    = 0;
-    statsPtr->totalLitStringBytes   = 0.0;
+    statsPtr->numLiteralsCreated = 0;
+    statsPtr->totalLitStringBytes = 0.0;
     statsPtr->currentLitStringBytes = 0.0;
-    (VOID *) memset(statsPtr->literalCount, 0,
-            sizeof(statsPtr->literalCount));
+    (VOID *)memset(statsPtr->literalCount, 0, sizeof(statsPtr->literalCount));
 #endif /* TCL_COMPILE_STATS */
 
     /*
@@ -421,7 +327,6 @@ Tcl_CreateInterp()
      */
 
     iPtr->stubTable = &tclStubs;
-
 
     /*
      * Create the core commands. Do it here, rather than calling
@@ -434,47 +339,46 @@ Tcl_CreateInterp()
      * but no Tcl_CmdProc, set the Tcl_CmdProc to TclInvokeObjectCommand.
      */
 
-    for (cmdInfoPtr = builtInCmds;  cmdInfoPtr->name != NULL;
-	    cmdInfoPtr++) {
-	int new;
-	Tcl_HashEntry *hPtr;
+    for (cmdInfoPtr = builtInCmds; cmdInfoPtr->name != NULL; cmdInfoPtr++) {
+        int new;
+        Tcl_HashEntry *hPtr;
 
-	if ((cmdInfoPtr->proc == (Tcl_CmdProc *) NULL)
-	        && (cmdInfoPtr->objProc == (Tcl_ObjCmdProc *) NULL)
-	        && (cmdInfoPtr->compileProc == (CompileProc *) NULL)) {
-	    panic("Tcl_CreateInterp: builtin command with NULL string and object command procs and a NULL compile proc\n");
-	}
+        if ((cmdInfoPtr->proc == (Tcl_CmdProc *)NULL) &&
+            (cmdInfoPtr->objProc == (Tcl_ObjCmdProc *)NULL) &&
+            (cmdInfoPtr->compileProc == (CompileProc *)NULL)) {
+            panic("Tcl_CreateInterp: builtin command with NULL string and object command procs and "
+                  "a NULL compile proc\n");
+        }
 
-	hPtr = Tcl_CreateHashEntry(&iPtr->globalNsPtr->cmdTable,
-	        cmdInfoPtr->name, &new);
-	if (new) {
-	    cmdPtr = (Command *) ckalloc(sizeof(Command));
-	    cmdPtr->hPtr = hPtr;
-	    cmdPtr->nsPtr = iPtr->globalNsPtr;
-	    cmdPtr->refCount = 1;
-	    cmdPtr->cmdEpoch = 0;
-	    cmdPtr->compileProc = cmdInfoPtr->compileProc;
-	    if (cmdInfoPtr->proc == (Tcl_CmdProc *) NULL) {
-		cmdPtr->proc = TclInvokeObjectCommand;
-		cmdPtr->clientData = (ClientData) cmdPtr;
-	    } else {
-		cmdPtr->proc = cmdInfoPtr->proc;
-		cmdPtr->clientData = (ClientData) NULL;
-	    }
-	    if (cmdInfoPtr->objProc == (Tcl_ObjCmdProc *) NULL) {
-		cmdPtr->objProc = TclInvokeStringCommand;
-		cmdPtr->objClientData = (ClientData) cmdPtr;
-	    } else {
-		cmdPtr->objProc = cmdInfoPtr->objProc;
-		cmdPtr->objClientData = (ClientData) NULL;
-	    }
-	    cmdPtr->deleteProc = NULL;
-	    cmdPtr->deleteData = (ClientData) NULL;
-	    cmdPtr->flags = 0;
-	    cmdPtr->importRefPtr = NULL;
-	    cmdPtr->tracePtr = NULL;
-	    Tcl_SetHashValue(hPtr, cmdPtr);
-	}
+        hPtr = Tcl_CreateHashEntry(&iPtr->globalNsPtr->cmdTable, cmdInfoPtr->name, &new);
+        if (new) {
+            cmdPtr = (Command *)ckalloc(sizeof(Command));
+            cmdPtr->hPtr = hPtr;
+            cmdPtr->nsPtr = iPtr->globalNsPtr;
+            cmdPtr->refCount = 1;
+            cmdPtr->cmdEpoch = 0;
+            cmdPtr->compileProc = cmdInfoPtr->compileProc;
+            if (cmdInfoPtr->proc == (Tcl_CmdProc *)NULL) {
+                cmdPtr->proc = TclInvokeObjectCommand;
+                cmdPtr->clientData = (ClientData)cmdPtr;
+            } else {
+                cmdPtr->proc = cmdInfoPtr->proc;
+                cmdPtr->clientData = (ClientData)NULL;
+            }
+            if (cmdInfoPtr->objProc == (Tcl_ObjCmdProc *)NULL) {
+                cmdPtr->objProc = TclInvokeStringCommand;
+                cmdPtr->objClientData = (ClientData)cmdPtr;
+            } else {
+                cmdPtr->objProc = cmdInfoPtr->objProc;
+                cmdPtr->objClientData = (ClientData)NULL;
+            }
+            cmdPtr->deleteProc = NULL;
+            cmdPtr->deleteData = (ClientData)NULL;
+            cmdPtr->flags = 0;
+            cmdPtr->importRefPtr = NULL;
+            cmdPtr->tracePtr = NULL;
+            Tcl_SetHashValue(hPtr, cmdPtr);
+        }
     }
 
     /*
@@ -482,20 +386,18 @@ Tcl_CreateInterp()
      */
 
     i = 0;
-    for (builtinFuncPtr = tclBuiltinFuncTable;  builtinFuncPtr->name != NULL;
-	    builtinFuncPtr++) {
-	Tcl_CreateMathFunc((Tcl_Interp *) iPtr, builtinFuncPtr->name,
-		builtinFuncPtr->numArgs, builtinFuncPtr->argTypes,
-		(Tcl_MathProc *) NULL, (ClientData) 0);
-	hPtr = Tcl_FindHashEntry(&iPtr->mathFuncTable,
-		builtinFuncPtr->name);
-	if (hPtr == NULL) {
-	    panic("Tcl_CreateInterp: Tcl_CreateMathFunc incorrectly registered '%s'", builtinFuncPtr->name);
-	    return NULL;
-	}
-	mathFuncPtr = (MathFunc *) Tcl_GetHashValue(hPtr);
-	mathFuncPtr->builtinFuncIndex = i;
-	i++;
+    for (builtinFuncPtr = tclBuiltinFuncTable; builtinFuncPtr->name != NULL; builtinFuncPtr++) {
+        Tcl_CreateMathFunc((Tcl_Interp *)iPtr, builtinFuncPtr->name, builtinFuncPtr->numArgs,
+                           builtinFuncPtr->argTypes, (Tcl_MathProc *)NULL, (ClientData)0);
+        hPtr = Tcl_FindHashEntry(&iPtr->mathFuncTable, builtinFuncPtr->name);
+        if (hPtr == NULL) {
+            panic("Tcl_CreateInterp: Tcl_CreateMathFunc incorrectly registered '%s'",
+                  builtinFuncPtr->name);
+            return NULL;
+        }
+        mathFuncPtr = (MathFunc *)Tcl_GetHashValue(hPtr);
+        mathFuncPtr->builtinFuncIndex = i;
+        i++;
     }
     iPtr->flags |= EXPR_INITIALIZED;
 
@@ -539,11 +441,10 @@ Tcl_CreateInterp()
 
     order.s = 1;
     Tcl_SetVar2(interp, "tcl_platform", "byteOrder",
-	    ((order.c[0] == 1) ? "littleEndian" : "bigEndian"),
-	    TCL_GLOBAL_ONLY);
+                ((order.c[0] == 1) ? "littleEndian" : "bigEndian"), TCL_GLOBAL_ONLY);
 
-    Tcl_SetVar2Ex(interp, "tcl_platform", "wordSize",
-	    Tcl_NewLongObj((long) sizeof(long)), TCL_GLOBAL_ONLY);
+    Tcl_SetVar2Ex(interp, "tcl_platform", "wordSize", Tcl_NewLongObj((long)sizeof(long)),
+                  TCL_GLOBAL_ONLY);
 
     /*
      * Set up other variables such as tcl_version and tcl_library
@@ -551,9 +452,9 @@ Tcl_CreateInterp()
 
     Tcl_SetVar(interp, "tcl_patchLevel", TCL_PATCH_LEVEL, TCL_GLOBAL_ONLY);
     Tcl_SetVar(interp, "tcl_version", TCL_VERSION, TCL_GLOBAL_ONLY);
-    Tcl_TraceVar2(interp, "tcl_precision", (char *) NULL,
-	    TCL_GLOBAL_ONLY|TCL_TRACE_READS|TCL_TRACE_WRITES|TCL_TRACE_UNSETS,
-	    TclPrecTraceProc, (ClientData) NULL);
+    Tcl_TraceVar2(interp, "tcl_precision", (char *)NULL,
+                  TCL_GLOBAL_ONLY | TCL_TRACE_READS | TCL_TRACE_WRITES | TCL_TRACE_UNSETS,
+                  TclPrecTraceProc, (ClientData)NULL);
     TclpSetVariables(interp);
 
 #ifdef TCL_THREADS
@@ -564,16 +465,14 @@ Tcl_CreateInterp()
      * interpreter level of thread safety.
      */
 
-
-    Tcl_SetVar2(interp, "tcl_platform", "threaded", "1",
-	    TCL_GLOBAL_ONLY);
+    Tcl_SetVar2(interp, "tcl_platform", "threaded", "1", TCL_GLOBAL_ONLY);
 #endif
 
     /*
      * Register Tcl's version number.
      */
 
-    Tcl_PkgProvideEx(interp, "Tcl", TCL_VERSION, (ClientData) &tclStubs);
+    Tcl_PkgProvideEx(interp, "Tcl", TCL_VERSION, (ClientData)&tclStubs);
 
 #ifdef Tcl_InitStubs
 #undef Tcl_InitStubs
@@ -600,12 +499,11 @@ Tcl_CreateInterp()
  *----------------------------------------------------------------------
  */
 
-int
-TclHideUnsafeCommands(Tcl_Interp * interp)
+int TclHideUnsafeCommands(Tcl_Interp *interp)
 {
     register CmdInfo *cmdInfoPtr;
 
-    if (interp == (Tcl_Interp *) NULL) {
+    if (interp == (Tcl_Interp *)NULL) {
         return TCL_ERROR;
     }
     for (cmdInfoPtr = builtInCmds; cmdInfoPtr->name != NULL; cmdInfoPtr++) {
@@ -639,17 +537,16 @@ TclHideUnsafeCommands(Tcl_Interp * interp)
  *--------------------------------------------------------------
  */
 
-void
-Tcl_CallWhenDeleted(Tcl_Interp * interp, Tcl_InterpDeleteProc * proc, ClientData clientData)
+void Tcl_CallWhenDeleted(Tcl_Interp *interp, Tcl_InterpDeleteProc *proc, ClientData clientData)
 {
-    Interp *iPtr = (Interp *) interp;
+    Interp *iPtr = (Interp *)interp;
     static int assocDataCounter = 0;
 #ifdef TCL_THREADS
     static Tcl_Mutex assocMutex;
 #endif
     int new;
     char buffer[32 + TCL_INTEGER_SPACE];
-    AssocData *dPtr = (AssocData *) ckalloc(sizeof(AssocData));
+    AssocData *dPtr = (AssocData *)ckalloc(sizeof(AssocData));
     Tcl_HashEntry *hPtr;
 
     Tcl_MutexLock(&assocMutex);
@@ -657,8 +554,8 @@ Tcl_CallWhenDeleted(Tcl_Interp * interp, Tcl_InterpDeleteProc * proc, ClientData
     assocDataCounter++;
     Tcl_MutexUnlock(&assocMutex);
 
-    if (iPtr->assocData == (Tcl_HashTable *) NULL) {
-        iPtr->assocData = (Tcl_HashTable *) ckalloc(sizeof(Tcl_HashTable));
+    if (iPtr->assocData == (Tcl_HashTable *)NULL) {
+        iPtr->assocData = (Tcl_HashTable *)ckalloc(sizeof(Tcl_HashTable));
         Tcl_InitHashTable(iPtr->assocData, TCL_STRING_KEYS);
     }
     hPtr = Tcl_CreateHashEntry(iPtr->assocData, buffer, &new);
@@ -687,24 +584,23 @@ Tcl_CallWhenDeleted(Tcl_Interp * interp, Tcl_InterpDeleteProc * proc, ClientData
  *--------------------------------------------------------------
  */
 
-void
-Tcl_DontCallWhenDeleted(Tcl_Interp * interp, Tcl_InterpDeleteProc * proc, ClientData clientData)
+void Tcl_DontCallWhenDeleted(Tcl_Interp *interp, Tcl_InterpDeleteProc *proc, ClientData clientData)
 {
-    Interp *iPtr = (Interp *) interp;
+    Interp *iPtr = (Interp *)interp;
     Tcl_HashTable *hTablePtr;
     Tcl_HashSearch hSearch;
     Tcl_HashEntry *hPtr;
     AssocData *dPtr;
 
     hTablePtr = iPtr->assocData;
-    if (hTablePtr == (Tcl_HashTable *) NULL) {
+    if (hTablePtr == (Tcl_HashTable *)NULL) {
         return;
     }
     for (hPtr = Tcl_FirstHashEntry(hTablePtr, &hSearch); hPtr != NULL;
-	    hPtr = Tcl_NextHashEntry(&hSearch)) {
-        dPtr = (AssocData *) Tcl_GetHashValue(hPtr);
+         hPtr = Tcl_NextHashEntry(&hSearch)) {
+        dPtr = (AssocData *)Tcl_GetHashValue(hPtr);
         if ((dPtr->proc == proc) && (dPtr->clientData == clientData)) {
-            ckfree((char *) dPtr);
+            ckfree((char *)dPtr);
             Tcl_DeleteHashEntry(hPtr);
             return;
         }
@@ -730,23 +626,23 @@ Tcl_DontCallWhenDeleted(Tcl_Interp * interp, Tcl_InterpDeleteProc * proc, Client
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_SetAssocData(Tcl_Interp * interp, CONST char * name, Tcl_InterpDeleteProc * proc, ClientData clientData)
+void Tcl_SetAssocData(Tcl_Interp *interp, CONST char *name, Tcl_InterpDeleteProc *proc,
+                      ClientData clientData)
 {
-    Interp *iPtr = (Interp *) interp;
+    Interp *iPtr = (Interp *)interp;
     AssocData *dPtr;
     Tcl_HashEntry *hPtr;
     int new;
 
-    if (iPtr->assocData == (Tcl_HashTable *) NULL) {
-        iPtr->assocData = (Tcl_HashTable *) ckalloc(sizeof(Tcl_HashTable));
+    if (iPtr->assocData == (Tcl_HashTable *)NULL) {
+        iPtr->assocData = (Tcl_HashTable *)ckalloc(sizeof(Tcl_HashTable));
         Tcl_InitHashTable(iPtr->assocData, TCL_STRING_KEYS);
     }
     hPtr = Tcl_CreateHashEntry(iPtr->assocData, name, &new);
     if (new == 0) {
-        dPtr = (AssocData *) Tcl_GetHashValue(hPtr);
+        dPtr = (AssocData *)Tcl_GetHashValue(hPtr);
     } else {
-        dPtr = (AssocData *) ckalloc(sizeof(AssocData));
+        dPtr = (AssocData *)ckalloc(sizeof(AssocData));
     }
     dPtr->proc = proc;
     dPtr->clientData = clientData;
@@ -771,25 +667,24 @@ Tcl_SetAssocData(Tcl_Interp * interp, CONST char * name, Tcl_InterpDeleteProc * 
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_DeleteAssocData(Tcl_Interp * interp, CONST char * name)
+void Tcl_DeleteAssocData(Tcl_Interp *interp, CONST char *name)
 {
-    Interp *iPtr = (Interp *) interp;
+    Interp *iPtr = (Interp *)interp;
     AssocData *dPtr;
     Tcl_HashEntry *hPtr;
 
-    if (iPtr->assocData == (Tcl_HashTable *) NULL) {
+    if (iPtr->assocData == (Tcl_HashTable *)NULL) {
         return;
     }
     hPtr = Tcl_FindHashEntry(iPtr->assocData, name);
-    if (hPtr == (Tcl_HashEntry *) NULL) {
+    if (hPtr == (Tcl_HashEntry *)NULL) {
         return;
     }
-    dPtr = (AssocData *) Tcl_GetHashValue(hPtr);
+    dPtr = (AssocData *)Tcl_GetHashValue(hPtr);
     if (dPtr->proc != NULL) {
-        (dPtr->proc) (dPtr->clientData, interp);
+        (dPtr->proc)(dPtr->clientData, interp);
     }
-    ckfree((char *) dPtr);
+    ckfree((char *)dPtr);
     Tcl_DeleteHashEntry(hPtr);
 }
 
@@ -811,22 +706,21 @@ Tcl_DeleteAssocData(Tcl_Interp * interp, CONST char * name)
  *----------------------------------------------------------------------
  */
 
-ClientData
-Tcl_GetAssocData(Tcl_Interp * interp, CONST char * name, Tcl_InterpDeleteProc ** procPtr)
+ClientData Tcl_GetAssocData(Tcl_Interp *interp, CONST char *name, Tcl_InterpDeleteProc **procPtr)
 {
-    Interp *iPtr = (Interp *) interp;
+    Interp *iPtr = (Interp *)interp;
     AssocData *dPtr;
     Tcl_HashEntry *hPtr;
 
-    if (iPtr->assocData == (Tcl_HashTable *) NULL) {
-        return (ClientData) NULL;
+    if (iPtr->assocData == (Tcl_HashTable *)NULL) {
+        return (ClientData)NULL;
     }
     hPtr = Tcl_FindHashEntry(iPtr->assocData, name);
-    if (hPtr == (Tcl_HashEntry *) NULL) {
-        return (ClientData) NULL;
+    if (hPtr == (Tcl_HashEntry *)NULL) {
+        return (ClientData)NULL;
     }
-    dPtr = (AssocData *) Tcl_GetHashValue(hPtr);
-    if (procPtr != (Tcl_InterpDeleteProc **) NULL) {
+    dPtr = (AssocData *)Tcl_GetHashValue(hPtr);
+    if (procPtr != (Tcl_InterpDeleteProc **)NULL) {
         *procPtr = dPtr->proc;
     }
     return dPtr->clientData;
@@ -849,10 +743,9 @@ Tcl_GetAssocData(Tcl_Interp * interp, CONST char * name, Tcl_InterpDeleteProc **
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_InterpDeleted(Tcl_Interp * interp)
+int Tcl_InterpDeleted(Tcl_Interp *interp)
 {
-    return (((Interp *) interp)->flags & DELETED) ? 1 : 0;
+    return (((Interp *)interp)->flags & DELETED) ? 1 : 0;
 }
 
 /*
@@ -878,10 +771,9 @@ Tcl_InterpDeleted(Tcl_Interp * interp)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_DeleteInterp(Tcl_Interp * interp)
+void Tcl_DeleteInterp(Tcl_Interp *interp)
 {
-    Interp *iPtr = (Interp *) interp;
+    Interp *iPtr = (Interp *)interp;
 
     /*
      * If the interpreter has already been marked deleted, just punt.
@@ -901,8 +793,7 @@ Tcl_DeleteInterp(Tcl_Interp * interp)
      * Ensure that the interpreter is eventually deleted.
      */
 
-    Tcl_EventuallyFree((ClientData) interp,
-            (Tcl_FreeProc *) DeleteInterpProc);
+    Tcl_EventuallyFree((ClientData)interp, (Tcl_FreeProc *)DeleteInterpProc);
 }
 
 /*
@@ -926,10 +817,9 @@ Tcl_DeleteInterp(Tcl_Interp * interp)
  *----------------------------------------------------------------------
  */
 
-static void
-DeleteInterpProc(Tcl_Interp * interp)
+static void DeleteInterpProc(Tcl_Interp *interp)
 {
-    Interp *iPtr = (Interp *) interp;
+    Interp *iPtr = (Interp *)interp;
     Tcl_HashEntry *hPtr;
     Tcl_HashSearch search;
     Tcl_HashTable *hTablePtr;
@@ -971,29 +861,27 @@ DeleteInterpProc(Tcl_Interp * interp)
 
     hTablePtr = iPtr->hiddenCmdTablePtr;
     if (hTablePtr != NULL) {
-	/*
+        /*
 	 * Non-pernicious deletion.  The deletion callbacks will not be
 	 * allowed to create any new hidden or non-hidden commands.
 	 * Tcl_DeleteCommandFromToken() will remove the entry from the
 	 * hiddenCmdTablePtr.
 	 */
 
-	hPtr = Tcl_FirstHashEntry(hTablePtr, &search);
-	for ( ; hPtr != NULL; hPtr = Tcl_NextHashEntry(&search)) {
-	    Tcl_DeleteCommandFromToken(interp,
-		    (Tcl_Command) Tcl_GetHashValue(hPtr));
-	}
-	Tcl_DeleteHashTable(hTablePtr);
-	ckfree((char *) hTablePtr);
+        hPtr = Tcl_FirstHashEntry(hTablePtr, &search);
+        for (; hPtr != NULL; hPtr = Tcl_NextHashEntry(&search)) {
+            Tcl_DeleteCommandFromToken(interp, (Tcl_Command)Tcl_GetHashValue(hPtr));
+        }
+        Tcl_DeleteHashTable(hTablePtr);
+        ckfree((char *)hTablePtr);
     }
     /*
      * Tear down the math function table.
      */
 
-    for (hPtr = Tcl_FirstHashEntry(&iPtr->mathFuncTable, &search);
-	     hPtr != NULL;
-             hPtr = Tcl_NextHashEntry(&search)) {
-	ckfree((char *) Tcl_GetHashValue(hPtr));
+    for (hPtr = Tcl_FirstHashEntry(&iPtr->mathFuncTable, &search); hPtr != NULL;
+         hPtr = Tcl_NextHashEntry(&search)) {
+        ckfree((char *)Tcl_GetHashValue(hPtr));
     }
     Tcl_DeleteHashTable(&iPtr->mathFuncTable);
 
@@ -1002,30 +890,29 @@ DeleteInterpProc(Tcl_Interp * interp)
      * callbacks, so we iterate.
      */
 
-    while (iPtr->assocData != (Tcl_HashTable *) NULL) {
-	AssocData *dPtr;
+    while (iPtr->assocData != (Tcl_HashTable *)NULL) {
+        AssocData *dPtr;
 
         hTablePtr = iPtr->assocData;
-        iPtr->assocData = (Tcl_HashTable *) NULL;
-        for (hPtr = Tcl_FirstHashEntry(hTablePtr, &search);
-                 hPtr != NULL;
-                 hPtr = Tcl_FirstHashEntry(hTablePtr, &search)) {
-            dPtr = (AssocData *) Tcl_GetHashValue(hPtr);
+        iPtr->assocData = (Tcl_HashTable *)NULL;
+        for (hPtr = Tcl_FirstHashEntry(hTablePtr, &search); hPtr != NULL;
+             hPtr = Tcl_FirstHashEntry(hTablePtr, &search)) {
+            dPtr = (AssocData *)Tcl_GetHashValue(hPtr);
             Tcl_DeleteHashEntry(hPtr);
             if (dPtr->proc != NULL) {
                 (*dPtr->proc)(dPtr->clientData, interp);
             }
-            ckfree((char *) dPtr);
+            ckfree((char *)dPtr);
         }
         Tcl_DeleteHashTable(hTablePtr);
-        ckfree((char *) hTablePtr);
+        ckfree((char *)hTablePtr);
     }
 
     /*
      * Finish deleting the global namespace.
      */
 
-    Tcl_DeleteNamespace((Tcl_Namespace *) iPtr->globalNsPtr);
+    Tcl_DeleteNamespace((Tcl_Namespace *)iPtr->globalNsPtr);
 
     /*
      * Free up the result *after* deleting variables, since variable
@@ -1038,32 +925,32 @@ DeleteInterpProc(Tcl_Interp * interp)
     Tcl_DecrRefCount(iPtr->objResultPtr);
     iPtr->objResultPtr = NULL;
     if (iPtr->errorInfo != NULL) {
-	ckfree(iPtr->errorInfo);
+        ckfree(iPtr->errorInfo);
         iPtr->errorInfo = NULL;
     }
     if (iPtr->errorCode != NULL) {
-	ckfree(iPtr->errorCode);
+        ckfree(iPtr->errorCode);
         iPtr->errorCode = NULL;
     }
     if (iPtr->appendResult != NULL) {
-	ckfree(iPtr->appendResult);
+        ckfree(iPtr->appendResult);
         iPtr->appendResult = NULL;
     }
     TclFreePackageInfo(iPtr);
     while (iPtr->tracePtr != NULL) {
-	Tcl_DeleteTrace((Tcl_Interp*) iPtr, (Tcl_Trace) iPtr->tracePtr);
+        Tcl_DeleteTrace((Tcl_Interp *)iPtr, (Tcl_Trace)iPtr->tracePtr);
     }
     if (iPtr->execEnvPtr != NULL) {
-	TclDeleteExecEnv(iPtr->execEnvPtr);
+        TclDeleteExecEnv(iPtr->execEnvPtr);
     }
     Tcl_DecrRefCount(iPtr->emptyObjPtr);
     iPtr->emptyObjPtr = NULL;
 
     resPtr = iPtr->resolverPtr;
     while (resPtr) {
-	nextResPtr = resPtr->nextPtr;
-	ckfree(resPtr->name);
-	ckfree((char *) resPtr);
+        nextResPtr = resPtr->nextPtr;
+        ckfree(resPtr->name);
+        ckfree((char *)resPtr);
         resPtr = nextResPtr;
     }
 
@@ -1073,7 +960,7 @@ DeleteInterpProc(Tcl_Interp * interp)
      */
 
     TclDeleteLiteralTable(interp, &(iPtr->literalTable));
-    ckfree((char *) iPtr);
+    ckfree((char *)iPtr);
 }
 
 /*
@@ -1095,10 +982,9 @@ DeleteInterpProc(Tcl_Interp * interp)
  *---------------------------------------------------------------------------
  */
 
-int
-Tcl_HideCommand(Tcl_Interp * interp, CONST char * cmdName, CONST char * hiddenCmdToken)
+int Tcl_HideCommand(Tcl_Interp *interp, CONST char *cmdName, CONST char *hiddenCmdToken)
 {
-    Interp *iPtr = (Interp *) interp;
+    Interp *iPtr = (Interp *)interp;
     Tcl_Command cmd;
     Command *cmdPtr;
     Tcl_HashTable *hiddenCmdTablePtr;
@@ -1106,7 +992,6 @@ Tcl_HideCommand(Tcl_Interp * interp, CONST char * cmdName, CONST char * hiddenCm
     int new;
 
     if (iPtr->flags & DELETED) {
-
         /*
          * The interpreter is being deleted. Do not create any new
          * structures, because it is not safe to modify the interpreter.
@@ -1139,8 +1024,8 @@ Tcl_HideCommand(Tcl_Interp * interp, CONST char * cmdName, CONST char * hiddenCm
 
     if (strstr(hiddenCmdToken, "::") != NULL) {
         Tcl_AppendStringsToObj(Tcl_GetObjResult(interp),
-                "cannot use namespace qualifiers in hidden command",
-		" token (rename)", (char *) NULL);
+                               "cannot use namespace qualifiers in hidden command",
+                               " token (rename)", (char *)NULL);
         return TCL_ERROR;
     }
 
@@ -1150,21 +1035,20 @@ Tcl_HideCommand(Tcl_Interp * interp, CONST char * cmdName, CONST char * hiddenCm
      * Full path of the command must be given if using namespaces.
      */
 
-    cmd = Tcl_FindCommand(interp, cmdName, (Tcl_Namespace *) NULL,
-	    /*flags*/ TCL_LEAVE_ERR_MSG | TCL_GLOBAL_ONLY);
-    if (cmd == (Tcl_Command) NULL) {
-	return TCL_ERROR;
+    cmd = Tcl_FindCommand(interp, cmdName, (Tcl_Namespace *)NULL,
+                          /*flags*/ TCL_LEAVE_ERR_MSG | TCL_GLOBAL_ONLY);
+    if (cmd == (Tcl_Command)NULL) {
+        return TCL_ERROR;
     }
-    cmdPtr = (Command *) cmd;
+    cmdPtr = (Command *)cmd;
 
     /*
      * Check that the command is really in global namespace
      */
 
-    if ( cmdPtr->nsPtr != iPtr->globalNsPtr ) {
-        Tcl_AppendStringsToObj(Tcl_GetObjResult(interp),
-                "can only hide global namespace commands",
-		" (use rename then hide)", (char *) NULL);
+    if (cmdPtr->nsPtr != iPtr->globalNsPtr) {
+        Tcl_AppendStringsToObj(Tcl_GetObjResult(interp), "can only hide global namespace commands",
+                               " (use rename then hide)", (char *)NULL);
         return TCL_ERROR;
     }
 
@@ -1174,10 +1058,9 @@ Tcl_HideCommand(Tcl_Interp * interp, CONST char * cmdName, CONST char * hiddenCm
 
     hiddenCmdTablePtr = iPtr->hiddenCmdTablePtr;
     if (hiddenCmdTablePtr == NULL) {
-        hiddenCmdTablePtr = (Tcl_HashTable *)
-	        ckalloc((unsigned) sizeof(Tcl_HashTable));
+        hiddenCmdTablePtr = (Tcl_HashTable *)ckalloc((unsigned)sizeof(Tcl_HashTable));
         Tcl_InitHashTable(hiddenCmdTablePtr, TCL_STRING_KEYS);
-	iPtr->hiddenCmdTablePtr = hiddenCmdTablePtr;
+        iPtr->hiddenCmdTablePtr = hiddenCmdTablePtr;
     }
 
     /*
@@ -1188,9 +1071,8 @@ Tcl_HideCommand(Tcl_Interp * interp, CONST char * cmdName, CONST char * hiddenCm
 
     hPtr = Tcl_CreateHashEntry(hiddenCmdTablePtr, hiddenCmdToken, &new);
     if (!new) {
-        Tcl_AppendStringsToObj(Tcl_GetObjResult(interp),
-                "hidden command named \"", hiddenCmdToken, "\" already exists",
-                (char *) NULL);
+        Tcl_AppendStringsToObj(Tcl_GetObjResult(interp), "hidden command named \"", hiddenCmdToken,
+                               "\" already exists", (char *)NULL);
         return TCL_ERROR;
     }
 
@@ -1209,8 +1091,8 @@ Tcl_HideCommand(Tcl_Interp * interp, CONST char * cmdName, CONST char * hiddenCm
 
     if (cmdPtr->hPtr != NULL) {
         Tcl_DeleteHashEntry(cmdPtr->hPtr);
-        cmdPtr->hPtr = (Tcl_HashEntry *) NULL;
-	cmdPtr->cmdEpoch++;
+        cmdPtr->hPtr = (Tcl_HashEntry *)NULL;
+        cmdPtr->cmdEpoch++;
     }
 
     /*
@@ -1219,7 +1101,7 @@ Tcl_HideCommand(Tcl_Interp * interp, CONST char * cmdName, CONST char * hiddenCm
      */
 
     cmdPtr->hPtr = hPtr;
-    Tcl_SetHashValue(hPtr, (ClientData) cmdPtr);
+    Tcl_SetHashValue(hPtr, (ClientData)cmdPtr);
 
     /*
      * If the command being hidden has a compile procedure, increment the
@@ -1231,7 +1113,7 @@ Tcl_HideCommand(Tcl_Interp * interp, CONST char * cmdName, CONST char * hiddenCm
      */
 
     if (cmdPtr->compileProc != NULL) {
-	iPtr->compileEpoch++;
+        iPtr->compileEpoch++;
     }
     return TCL_OK;
 }
@@ -1254,10 +1136,9 @@ Tcl_HideCommand(Tcl_Interp * interp, CONST char * cmdName, CONST char * hiddenCm
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_ExposeCommand(Tcl_Interp * interp, CONST char * hiddenCmdToken, CONST char * cmdName)
+int Tcl_ExposeCommand(Tcl_Interp *interp, CONST char *hiddenCmdToken, CONST char *cmdName)
 {
-    Interp *iPtr = (Interp *) interp;
+    Interp *iPtr = (Interp *)interp;
     Command *cmdPtr;
     Namespace *nsPtr;
     Tcl_HashEntry *hPtr;
@@ -1280,10 +1161,8 @@ Tcl_ExposeCommand(Tcl_Interp * interp, CONST char * hiddenCmdToken, CONST char *
      */
 
     if (strstr(cmdName, "::") != NULL) {
-        Tcl_AppendStringsToObj(Tcl_GetObjResult(interp),
-                "can not expose to a namespace ",
-		"(use expose to toplevel, then rename)",
-                 (char *) NULL);
+        Tcl_AppendStringsToObj(Tcl_GetObjResult(interp), "can not expose to a namespace ",
+                               "(use expose to toplevel, then rename)", (char *)NULL);
         return TCL_ERROR;
     }
 
@@ -1294,16 +1173,14 @@ Tcl_ExposeCommand(Tcl_Interp * interp, CONST char * hiddenCmdToken, CONST char *
     hPtr = NULL;
     hiddenCmdTablePtr = iPtr->hiddenCmdTablePtr;
     if (hiddenCmdTablePtr != NULL) {
-	hPtr = Tcl_FindHashEntry(hiddenCmdTablePtr, hiddenCmdToken);
+        hPtr = Tcl_FindHashEntry(hiddenCmdTablePtr, hiddenCmdToken);
     }
-    if (hPtr == (Tcl_HashEntry *) NULL) {
-        Tcl_AppendStringsToObj(Tcl_GetObjResult(interp),
-                "unknown hidden command \"", hiddenCmdToken,
-                "\"", (char *) NULL);
+    if (hPtr == (Tcl_HashEntry *)NULL) {
+        Tcl_AppendStringsToObj(Tcl_GetObjResult(interp), "unknown hidden command \"",
+                               hiddenCmdToken, "\"", (char *)NULL);
         return TCL_ERROR;
     }
-    cmdPtr = (Command *) Tcl_GetHashValue(hPtr);
-
+    cmdPtr = (Command *)Tcl_GetHashValue(hPtr);
 
     /*
      * Check that we have a true global namespace
@@ -1311,14 +1188,14 @@ Tcl_ExposeCommand(Tcl_Interp * interp, CONST char * hiddenCmdToken, CONST char *
      * check. (If it was not, we would not really know how to
      * handle it).
      */
-    if ( cmdPtr->nsPtr != iPtr->globalNsPtr ) {
-	/*
+    if (cmdPtr->nsPtr != iPtr->globalNsPtr) {
+        /*
 	 * This case is theoritically impossible,
 	 * we might rather panic() than 'nicely' erroring out ?
 	 */
         Tcl_AppendStringsToObj(Tcl_GetObjResult(interp),
-                "trying to expose a non global command name space command",
-		(char *) NULL);
+                               "trying to expose a non global command name space command",
+                               (char *)NULL);
         return TCL_ERROR;
     }
 
@@ -1332,9 +1209,8 @@ Tcl_ExposeCommand(Tcl_Interp * interp, CONST char * hiddenCmdToken, CONST char *
 
     hPtr = Tcl_CreateHashEntry(&nsPtr->cmdTable, cmdName, &new);
     if (!new) {
-        Tcl_AppendStringsToObj(Tcl_GetObjResult(interp),
-                "exposed command \"", cmdName,
-                "\" already exists", (char *) NULL);
+        Tcl_AppendStringsToObj(Tcl_GetObjResult(interp), "exposed command \"", cmdName,
+                               "\" already exists", (char *)NULL);
         return TCL_ERROR;
     }
 
@@ -1356,7 +1232,7 @@ Tcl_ExposeCommand(Tcl_Interp * interp, CONST char * hiddenCmdToken, CONST char *
 
     cmdPtr->hPtr = hPtr;
 
-    Tcl_SetHashValue(hPtr, (ClientData) cmdPtr);
+    Tcl_SetHashValue(hPtr, (ClientData)cmdPtr);
 
     /*
      * Not needed as we are only in the global namespace
@@ -1364,7 +1240,6 @@ Tcl_ExposeCommand(Tcl_Interp * interp, CONST char * hiddenCmdToken, CONST char *
      *
      * TclResetShadowedCmdRefs(interp, cmdPtr);
      */
-
 
     /*
      * If the command being exposed has a compile procedure, increment
@@ -1376,7 +1251,7 @@ Tcl_ExposeCommand(Tcl_Interp * interp, CONST char * hiddenCmdToken, CONST char *
      */
 
     if (cmdPtr->compileProc != NULL) {
-	iPtr->compileEpoch++;
+        iPtr->compileEpoch++;
     }
     return TCL_OK;
 }
@@ -1404,10 +1279,10 @@ Tcl_ExposeCommand(Tcl_Interp * interp, CONST char * hiddenCmdToken, CONST char *
  *----------------------------------------------------------------------
  */
 
-Tcl_Command
-Tcl_CreateCommand(Tcl_Interp * interp, CONST char * cmdName, Tcl_CmdProc * proc, ClientData clientData, Tcl_CmdDeleteProc * deleteProc)
+Tcl_Command Tcl_CreateCommand(Tcl_Interp *interp, CONST char *cmdName, Tcl_CmdProc *proc,
+                              ClientData clientData, Tcl_CmdDeleteProc *deleteProc)
 {
-    Interp *iPtr = (Interp *) interp;
+    Interp *iPtr = (Interp *)interp;
     ImportRef *oldRefPtr = NULL;
     Namespace *nsPtr, *dummy1, *dummy2;
     Command *cmdPtr, *refCmdPtr;
@@ -1417,12 +1292,12 @@ Tcl_CreateCommand(Tcl_Interp * interp, CONST char * cmdName, Tcl_CmdProc * proc,
     ImportedCmdData *dataPtr;
 
     if (iPtr->flags & DELETED) {
-	/*
+        /*
 	 * The interpreter is being deleted.  Don't create any new
 	 * commands; it's not safe to muck with the interpreter anymore.
 	 */
 
-	return (Tcl_Command) NULL;
+        return (Tcl_Command)NULL;
     }
 
     /*
@@ -1432,50 +1307,50 @@ Tcl_CreateCommand(Tcl_Interp * interp, CONST char * cmdName, Tcl_CmdProc * proc,
      */
 
     if (strstr(cmdName, "::") != NULL) {
-       TclGetNamespaceForQualName(interp, cmdName, (Namespace *) NULL,
-           CREATE_NS_IF_UNKNOWN, &nsPtr, &dummy1, &dummy2, &tail);
-       if ((nsPtr == NULL) || (tail == NULL)) {
-	    return (Tcl_Command) NULL;
-	}
+        TclGetNamespaceForQualName(interp, cmdName, (Namespace *)NULL, CREATE_NS_IF_UNKNOWN, &nsPtr,
+                                   &dummy1, &dummy2, &tail);
+        if ((nsPtr == NULL) || (tail == NULL)) {
+            return (Tcl_Command)NULL;
+        }
     } else {
-	nsPtr = iPtr->globalNsPtr;
-	tail = cmdName;
+        nsPtr = iPtr->globalNsPtr;
+        tail = cmdName;
     }
 
     hPtr = Tcl_CreateHashEntry(&nsPtr->cmdTable, tail, &new);
     if (!new) {
-	/*
+        /*
 	 * Command already exists. Delete the old one.
 	 * Be careful to preserve any existing import links so we can
 	 * restore them down below.  That way, you can redefine a
 	 * command and its import status will remain intact.
 	 */
 
-	cmdPtr = (Command *) Tcl_GetHashValue(hPtr);
-	oldRefPtr = cmdPtr->importRefPtr;
-	cmdPtr->importRefPtr = NULL;
+        cmdPtr = (Command *)Tcl_GetHashValue(hPtr);
+        oldRefPtr = cmdPtr->importRefPtr;
+        cmdPtr->importRefPtr = NULL;
 
-	Tcl_DeleteCommandFromToken(interp, (Tcl_Command) cmdPtr);
-	hPtr = Tcl_CreateHashEntry(&nsPtr->cmdTable, tail, &new);
-	if (!new) {
-	    /*
+        Tcl_DeleteCommandFromToken(interp, (Tcl_Command)cmdPtr);
+        hPtr = Tcl_CreateHashEntry(&nsPtr->cmdTable, tail, &new);
+        if (!new) {
+            /*
 	     * If the deletion callback recreated the command, just throw
              * away the new command (if we try to delete it again, we
              * could get stuck in an infinite loop).
 	     */
 
-	     ckfree((char*) Tcl_GetHashValue(hPtr));
-	}
+            ckfree((char *)Tcl_GetHashValue(hPtr));
+        }
     }
-    cmdPtr = (Command *) ckalloc(sizeof(Command));
+    cmdPtr = (Command *)ckalloc(sizeof(Command));
     Tcl_SetHashValue(hPtr, cmdPtr);
     cmdPtr->hPtr = hPtr;
     cmdPtr->nsPtr = nsPtr;
     cmdPtr->refCount = 1;
     cmdPtr->cmdEpoch = 0;
-    cmdPtr->compileProc = (CompileProc *) NULL;
+    cmdPtr->compileProc = (CompileProc *)NULL;
     cmdPtr->objProc = TclInvokeStringCommand;
-    cmdPtr->objClientData = (ClientData) cmdPtr;
+    cmdPtr->objClientData = (ClientData)cmdPtr;
     cmdPtr->proc = proc;
     cmdPtr->clientData = clientData;
     cmdPtr->deleteProc = deleteProc;
@@ -1490,13 +1365,13 @@ Tcl_CreateCommand(Tcl_Interp * interp, CONST char * cmdName, Tcl_CmdProc * proc,
      */
 
     if (oldRefPtr != NULL) {
-	cmdPtr->importRefPtr = oldRefPtr;
-	while (oldRefPtr != NULL) {
-	    refCmdPtr = oldRefPtr->importedCmdPtr;
-	    dataPtr = (ImportedCmdData*)refCmdPtr->objClientData;
-	    dataPtr->realCmdPtr = cmdPtr;
-	    oldRefPtr = oldRefPtr->nextPtr;
-	}
+        cmdPtr->importRefPtr = oldRefPtr;
+        while (oldRefPtr != NULL) {
+            refCmdPtr = oldRefPtr->importedCmdPtr;
+            dataPtr = (ImportedCmdData *)refCmdPtr->objClientData;
+            dataPtr->realCmdPtr = cmdPtr;
+            oldRefPtr = oldRefPtr->nextPtr;
+        }
     }
 
     /*
@@ -1507,7 +1382,7 @@ Tcl_CreateCommand(Tcl_Interp * interp, CONST char * cmdName, Tcl_CmdProc * proc,
      */
 
     TclResetShadowedCmdRefs(interp, cmdPtr);
-    return (Tcl_Command) cmdPtr;
+    return (Tcl_Command)cmdPtr;
 }
 
 /*
@@ -1538,10 +1413,10 @@ Tcl_CreateCommand(Tcl_Interp * interp, CONST char * cmdName, Tcl_CmdProc * proc,
  *----------------------------------------------------------------------
  */
 
-Tcl_Command
-Tcl_CreateObjCommand(Tcl_Interp * interp, CONST char * cmdName, Tcl_ObjCmdProc * proc, ClientData clientData, Tcl_CmdDeleteProc * deleteProc)
+Tcl_Command Tcl_CreateObjCommand(Tcl_Interp *interp, CONST char *cmdName, Tcl_ObjCmdProc *proc,
+                                 ClientData clientData, Tcl_CmdDeleteProc *deleteProc)
 {
-    Interp *iPtr = (Interp *) interp;
+    Interp *iPtr = (Interp *)interp;
     ImportRef *oldRefPtr = NULL;
     Namespace *nsPtr, *dummy1, *dummy2;
     Command *cmdPtr, *refCmdPtr;
@@ -1551,12 +1426,12 @@ Tcl_CreateObjCommand(Tcl_Interp * interp, CONST char * cmdName, Tcl_ObjCmdProc *
     ImportedCmdData *dataPtr;
 
     if (iPtr->flags & DELETED) {
-	/*
+        /*
 	 * The interpreter is being deleted.  Don't create any new
 	 * commands;  it's not safe to muck with the interpreter anymore.
 	 */
 
-	return (Tcl_Command) NULL;
+        return (Tcl_Command)NULL;
     }
 
     /*
@@ -1566,67 +1441,67 @@ Tcl_CreateObjCommand(Tcl_Interp * interp, CONST char * cmdName, Tcl_ObjCmdProc *
      */
 
     if (strstr(cmdName, "::") != NULL) {
-       TclGetNamespaceForQualName(interp, cmdName, (Namespace *) NULL,
-           CREATE_NS_IF_UNKNOWN, &nsPtr, &dummy1, &dummy2, &tail);
-       if ((nsPtr == NULL) || (tail == NULL)) {
-	    return (Tcl_Command) NULL;
-	}
+        TclGetNamespaceForQualName(interp, cmdName, (Namespace *)NULL, CREATE_NS_IF_UNKNOWN, &nsPtr,
+                                   &dummy1, &dummy2, &tail);
+        if ((nsPtr == NULL) || (tail == NULL)) {
+            return (Tcl_Command)NULL;
+        }
     } else {
-	nsPtr = iPtr->globalNsPtr;
-	tail = cmdName;
+        nsPtr = iPtr->globalNsPtr;
+        tail = cmdName;
     }
 
     hPtr = Tcl_CreateHashEntry(&nsPtr->cmdTable, tail, &new);
     if (!new) {
-	cmdPtr = (Command *) Tcl_GetHashValue(hPtr);
+        cmdPtr = (Command *)Tcl_GetHashValue(hPtr);
 
-	/*
+        /*
 	 * Command already exists. If its object-based Tcl_ObjCmdProc is
 	 * TclInvokeStringCommand, we just set its Tcl_ObjCmdProc to the
 	 * argument "proc". Otherwise, we delete the old command.
 	 */
 
-	if (cmdPtr->objProc == TclInvokeStringCommand) {
-	    cmdPtr->objProc = proc;
-	    cmdPtr->objClientData = clientData;
+        if (cmdPtr->objProc == TclInvokeStringCommand) {
+            cmdPtr->objProc = proc;
+            cmdPtr->objClientData = clientData;
             cmdPtr->deleteProc = deleteProc;
             cmdPtr->deleteData = clientData;
-	    return (Tcl_Command) cmdPtr;
-	}
+            return (Tcl_Command)cmdPtr;
+        }
 
-	/*
+        /*
 	 * Otherwise, we delete the old command.  Be careful to preserve
 	 * any existing import links so we can restore them down below.
 	 * That way, you can redefine a command and its import status
 	 * will remain intact.
 	 */
 
-	oldRefPtr = cmdPtr->importRefPtr;
-	cmdPtr->importRefPtr = NULL;
+        oldRefPtr = cmdPtr->importRefPtr;
+        cmdPtr->importRefPtr = NULL;
 
-	Tcl_DeleteCommandFromToken(interp, (Tcl_Command) cmdPtr);
-	hPtr = Tcl_CreateHashEntry(&nsPtr->cmdTable, tail, &new);
-	if (!new) {
-	    /*
+        Tcl_DeleteCommandFromToken(interp, (Tcl_Command)cmdPtr);
+        hPtr = Tcl_CreateHashEntry(&nsPtr->cmdTable, tail, &new);
+        if (!new) {
+            /*
 	     * If the deletion callback recreated the command, just throw
 	     * away the new command (if we try to delete it again, we
 	     * could get stuck in an infinite loop).
 	     */
 
-	     ckfree((char *) Tcl_GetHashValue(hPtr));
-	}
+            ckfree((char *)Tcl_GetHashValue(hPtr));
+        }
     }
-    cmdPtr = (Command *) ckalloc(sizeof(Command));
+    cmdPtr = (Command *)ckalloc(sizeof(Command));
     Tcl_SetHashValue(hPtr, cmdPtr);
     cmdPtr->hPtr = hPtr;
     cmdPtr->nsPtr = nsPtr;
     cmdPtr->refCount = 1;
     cmdPtr->cmdEpoch = 0;
-    cmdPtr->compileProc = (CompileProc *) NULL;
+    cmdPtr->compileProc = (CompileProc *)NULL;
     cmdPtr->objProc = proc;
     cmdPtr->objClientData = clientData;
     cmdPtr->proc = TclInvokeObjectCommand;
-    cmdPtr->clientData = (ClientData) cmdPtr;
+    cmdPtr->clientData = (ClientData)cmdPtr;
     cmdPtr->deleteProc = deleteProc;
     cmdPtr->deleteData = clientData;
     cmdPtr->flags = 0;
@@ -1639,13 +1514,13 @@ Tcl_CreateObjCommand(Tcl_Interp * interp, CONST char * cmdName, Tcl_ObjCmdProc *
      */
 
     if (oldRefPtr != NULL) {
-	cmdPtr->importRefPtr = oldRefPtr;
-	while (oldRefPtr != NULL) {
-	    refCmdPtr = oldRefPtr->importedCmdPtr;
-	    dataPtr = (ImportedCmdData*)refCmdPtr->objClientData;
-	    dataPtr->realCmdPtr = cmdPtr;
-	    oldRefPtr = oldRefPtr->nextPtr;
-	}
+        cmdPtr->importRefPtr = oldRefPtr;
+        while (oldRefPtr != NULL) {
+            refCmdPtr = oldRefPtr->importedCmdPtr;
+            dataPtr = (ImportedCmdData *)refCmdPtr->objClientData;
+            dataPtr->realCmdPtr = cmdPtr;
+            oldRefPtr = oldRefPtr->nextPtr;
+        }
     }
 
     /*
@@ -1656,7 +1531,7 @@ Tcl_CreateObjCommand(Tcl_Interp * interp, CONST char * cmdName, Tcl_ObjCmdProc *
      */
 
     TclResetShadowedCmdRefs(interp, cmdPtr);
-    return (Tcl_Command) cmdPtr;
+    return (Tcl_Command)cmdPtr;
 }
 
 /*
@@ -1680,10 +1555,10 @@ Tcl_CreateObjCommand(Tcl_Interp * interp, CONST char * cmdName, Tcl_ObjCmdProc *
  *----------------------------------------------------------------------
  */
 
-int
-TclInvokeStringCommand(ClientData clientData, Tcl_Interp * interp, register int objc, Tcl_Obj *CONST objv[])
+int TclInvokeStringCommand(ClientData clientData, Tcl_Interp *interp, register int objc,
+                           Tcl_Obj *CONST objv[])
 {
-    register Command *cmdPtr = (Command *) clientData;
+    register Command *cmdPtr = (Command *)clientData;
     register int i;
     int result;
 
@@ -1704,11 +1579,11 @@ TclInvokeStringCommand(ClientData clientData, Tcl_Interp * interp, register int 
      */
 
     if ((objc + 1) > NUM_ARGS) {
-	argv = (CONST char **) ckalloc((unsigned)(objc + 1) * sizeof(char *));
+        argv = (CONST char **)ckalloc((unsigned)(objc + 1) * sizeof(char *));
     }
 
-    for (i = 0;  i < objc;  i++) {
-	argv[i] = Tcl_GetString(objv[i]);
+    for (i = 0; i < objc; i++) {
+        argv[i] = Tcl_GetString(objv[i]);
     }
     argv[objc] = 0;
 
@@ -1723,7 +1598,7 @@ TclInvokeStringCommand(ClientData clientData, Tcl_Interp * interp, register int 
      */
 
     if (argv != argStorage) {
-	ckfree((char *) argv);
+        ckfree((char *)argv);
     }
     return result;
 #undef NUM_ARGS
@@ -1750,10 +1625,10 @@ TclInvokeStringCommand(ClientData clientData, Tcl_Interp * interp, register int 
  *----------------------------------------------------------------------
  */
 
-int
-TclInvokeObjectCommand(ClientData clientData, Tcl_Interp * interp, int argc, register CONST char ** argv)
+int TclInvokeObjectCommand(ClientData clientData, Tcl_Interp *interp, int argc,
+                           register CONST char **argv)
 {
-    Command *cmdPtr = (Command *) clientData;
+    Command *cmdPtr = (Command *)clientData;
     register Tcl_Obj *objPtr;
     register int i;
     int length, result;
@@ -1775,16 +1650,15 @@ TclInvokeObjectCommand(ClientData clientData, Tcl_Interp * interp, int argc, reg
      */
 
     if (argc > NUM_ARGS) {
-	objv = (Tcl_Obj **)
-	    ckalloc((unsigned)(argc * sizeof(Tcl_Obj *)));
+        objv = (Tcl_Obj **)ckalloc((unsigned)(argc * sizeof(Tcl_Obj *)));
     }
 
-    for (i = 0;  i < argc;  i++) {
-	length = strlen(argv[i]);
-	TclNewObj(objPtr);
-	TclInitStringRep(objPtr, argv[i], length);
-	Tcl_IncrRefCount(objPtr);
-	objv[i] = objPtr;
+    for (i = 0; i < argc; i++) {
+        length = strlen(argv[i]);
+        TclNewObj(objPtr);
+        TclInitStringRep(objPtr, argv[i], length);
+        Tcl_IncrRefCount(objPtr);
+        objv[i] = objPtr;
     }
 
     /*
@@ -1798,20 +1672,19 @@ TclInvokeObjectCommand(ClientData clientData, Tcl_Interp * interp, int argc, reg
      * then reset the object result.
      */
 
-    Tcl_SetResult(interp, TclGetString(Tcl_GetObjResult(interp)),
-	    TCL_VOLATILE);
+    Tcl_SetResult(interp, TclGetString(Tcl_GetObjResult(interp)), TCL_VOLATILE);
 
     /*
      * Decrement the ref counts for the argument objects created above,
      * then free the objv array if malloc'ed storage was used.
      */
 
-    for (i = 0;  i < argc;  i++) {
-	objPtr = objv[i];
-	Tcl_DecrRefCount(objPtr);
+    for (i = 0; i < argc; i++) {
+        objPtr = objv[i];
+        Tcl_DecrRefCount(objPtr);
     }
     if (objv != argStorage) {
-	ckfree((char *) objv);
+        ckfree((char *)objv);
     }
     return result;
 #undef NUM_ARGS
@@ -1841,17 +1714,16 @@ TclInvokeObjectCommand(ClientData clientData, Tcl_Interp * interp, int argc, reg
  *----------------------------------------------------------------------
  */
 
-int
-TclRenameCommand(Tcl_Interp * interp, char * oldName, char * newName)
+int TclRenameCommand(Tcl_Interp *interp, char *oldName, char *newName)
 {
-    Interp *iPtr = (Interp *) interp;
+    Interp *iPtr = (Interp *)interp;
     CONST char *newTail;
     Namespace *cmdNsPtr, *newNsPtr, *dummy1, *dummy2;
     Tcl_Command cmd;
     Command *cmdPtr;
     Tcl_HashEntry *hPtr, *oldHPtr;
     int new, result;
-    Tcl_Obj* oldFullName;
+    Tcl_Obj *oldFullName;
     Tcl_DString newFullName;
 
     /*
@@ -1859,19 +1731,19 @@ TclRenameCommand(Tcl_Interp * interp, char * oldName, char * newName)
      * be found.
      */
 
-    cmd = Tcl_FindCommand(interp, oldName, (Tcl_Namespace *) NULL,
-	/*flags*/ 0);
-    cmdPtr = (Command *) cmd;
+    cmd = Tcl_FindCommand(interp, oldName, (Tcl_Namespace *)NULL,
+                          /*flags*/ 0);
+    cmdPtr = (Command *)cmd;
     if (cmdPtr == NULL) {
-	Tcl_AppendStringsToObj(Tcl_GetObjResult(interp), "can't ",
-                ((newName == NULL)||(*newName == '\0'))? "delete":"rename",
-                " \"", oldName, "\": command doesn't exist", (char *) NULL);
-	return TCL_ERROR;
+        Tcl_AppendStringsToObj(Tcl_GetObjResult(interp), "can't ",
+                               ((newName == NULL) || (*newName == '\0')) ? "delete" : "rename",
+                               " \"", oldName, "\": command doesn't exist", (char *)NULL);
+        return TCL_ERROR;
     }
     cmdNsPtr = cmdPtr->nsPtr;
     oldFullName = Tcl_NewObj();
-    Tcl_IncrRefCount( oldFullName );
-    Tcl_GetCommandFullName( interp, cmd, oldFullName );
+    Tcl_IncrRefCount(oldFullName);
+    Tcl_GetCommandFullName(interp, cmd, oldFullName);
 
     /*
      * If the new command name is NULL or empty, delete the command. Do this
@@ -1879,9 +1751,9 @@ TclRenameCommand(Tcl_Interp * interp, char * oldName, char * newName)
      */
 
     if ((newName == NULL) || (*newName == '\0')) {
-	Tcl_DeleteCommandFromToken(interp, cmd);
-	result = TCL_OK;
-	goto done;
+        Tcl_DeleteCommandFromToken(interp, cmd);
+        result = TCL_OK;
+        goto done;
     }
 
     /*
@@ -1891,22 +1763,20 @@ TclRenameCommand(Tcl_Interp * interp, char * oldName, char * newName)
      * Tcl_CreateCommand would.
      */
 
-    TclGetNamespaceForQualName(interp, newName, (Namespace *) NULL,
-       CREATE_NS_IF_UNKNOWN, &newNsPtr, &dummy1, &dummy2, &newTail);
+    TclGetNamespaceForQualName(interp, newName, (Namespace *)NULL, CREATE_NS_IF_UNKNOWN, &newNsPtr,
+                               &dummy1, &dummy2, &newTail);
 
     if ((newNsPtr == NULL) || (newTail == NULL)) {
-	Tcl_AppendStringsToObj(Tcl_GetObjResult(interp),
-		 "can't rename to \"", newName, "\": bad command name",
-    	    	 (char *) NULL);
-	result = TCL_ERROR;
-	goto done;
+        Tcl_AppendStringsToObj(Tcl_GetObjResult(interp), "can't rename to \"", newName,
+                               "\": bad command name", (char *)NULL);
+        result = TCL_ERROR;
+        goto done;
     }
     if (Tcl_FindHashEntry(&newNsPtr->cmdTable, newTail) != NULL) {
-	Tcl_AppendStringsToObj(Tcl_GetObjResult(interp),
-		 "can't rename to \"", newName,
-		 "\": command already exists", (char *) NULL);
-	result = TCL_ERROR;
-	goto done;
+        Tcl_AppendStringsToObj(Tcl_GetObjResult(interp), "can't rename to \"", newName,
+                               "\": command already exists", (char *)NULL);
+        result = TCL_ERROR;
+        goto done;
     }
 
     /*
@@ -1923,7 +1793,7 @@ TclRenameCommand(Tcl_Interp * interp, char * oldName, char * newName)
 
     oldHPtr = cmdPtr->hPtr;
     hPtr = Tcl_CreateHashEntry(&newNsPtr->cmdTable, newTail, &new);
-    Tcl_SetHashValue(hPtr, (ClientData) cmdPtr);
+    Tcl_SetHashValue(hPtr, (ClientData)cmdPtr);
     cmdPtr->hPtr = hPtr;
     cmdPtr->nsPtr = newNsPtr;
     TclResetShadowedCmdRefs(interp, cmdPtr);
@@ -1933,12 +1803,12 @@ TclRenameCommand(Tcl_Interp * interp, char * oldName, char * newName)
      * the way it was and report the error.
      */
 
-    result = TclPreventAliasLoop(interp, interp, (Tcl_Command) cmdPtr);
+    result = TclPreventAliasLoop(interp, interp, (Tcl_Command)cmdPtr);
     if (result != TCL_OK) {
         Tcl_DeleteHashEntry(cmdPtr->hPtr);
         cmdPtr->hPtr = oldHPtr;
         cmdPtr->nsPtr = cmdNsPtr;
-	goto done;
+        goto done;
     }
 
     /*
@@ -1953,18 +1823,16 @@ TclRenameCommand(Tcl_Interp * interp, char * oldName, char * newName)
      * command is being renamed!
      */
 
-    Tcl_DStringInit( &newFullName );
-    Tcl_DStringAppend( &newFullName, newNsPtr->fullName, -1 );
-    if ( newNsPtr != iPtr->globalNsPtr ) {
-	Tcl_DStringAppend( &newFullName, "::", 2 );
+    Tcl_DStringInit(&newFullName);
+    Tcl_DStringAppend(&newFullName, newNsPtr->fullName, -1);
+    if (newNsPtr != iPtr->globalNsPtr) {
+        Tcl_DStringAppend(&newFullName, "::", 2);
     }
-    Tcl_DStringAppend( &newFullName, newTail, -1 );
+    Tcl_DStringAppend(&newFullName, newTail, -1);
     cmdPtr->refCount++;
-    CallCommandTraces( iPtr, cmdPtr,
-		       Tcl_GetString( oldFullName ),
-		       Tcl_DStringValue( &newFullName ),
-		       TCL_TRACE_RENAME);
-    Tcl_DStringFree( &newFullName );
+    CallCommandTraces(iPtr, cmdPtr, Tcl_GetString(oldFullName), Tcl_DStringValue(&newFullName),
+                      TCL_TRACE_RENAME);
+    Tcl_DStringFree(&newFullName);
 
     /*
      * The new command name is okay, so remove the command from its
@@ -1983,7 +1851,7 @@ TclRenameCommand(Tcl_Interp * interp, char * oldName, char * newName)
      */
 
     if (cmdPtr->compileProc != NULL) {
-	iPtr->compileEpoch++;
+        iPtr->compileEpoch++;
     }
 
     /*
@@ -1993,8 +1861,8 @@ TclRenameCommand(Tcl_Interp * interp, char * oldName, char * newName)
     TclCleanupCommand(cmdPtr);
     result = TCL_OK;
 
-    done:
-    TclDecrRefCount( oldFullName );
+done:
+    TclDecrRefCount(oldFullName);
     return result;
 }
 
@@ -2020,16 +1888,14 @@ TclRenameCommand(Tcl_Interp * interp, char * oldName, char * newName)
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_SetCommandInfo(Tcl_Interp * interp, CONST char * cmdName, CONST Tcl_CmdInfo * infoPtr)
+int Tcl_SetCommandInfo(Tcl_Interp *interp, CONST char *cmdName, CONST Tcl_CmdInfo *infoPtr)
 {
     Tcl_Command cmd;
 
-    cmd = Tcl_FindCommand(interp, cmdName, (Tcl_Namespace *) NULL,
-            /*flags*/ 0);
+    cmd = Tcl_FindCommand(interp, cmdName, (Tcl_Namespace *)NULL,
+                          /*flags*/ 0);
 
-    return Tcl_SetCommandInfoFromToken( cmd, infoPtr );
-
+    return Tcl_SetCommandInfoFromToken(cmd, infoPtr);
 }
 
 /*
@@ -2054,28 +1920,27 @@ Tcl_SetCommandInfo(Tcl_Interp * interp, CONST char * cmdName, CONST Tcl_CmdInfo 
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_SetCommandInfoFromToken(Tcl_Command cmd, CONST Tcl_CmdInfo* infoPtr)
+int Tcl_SetCommandInfoFromToken(Tcl_Command cmd, CONST Tcl_CmdInfo *infoPtr)
 {
-    Command* cmdPtr;		/* Internal representation of the command */
+    Command *cmdPtr; /* Internal representation of the command */
 
-    if (cmd == (Tcl_Command) NULL) {
-	return 0;
+    if (cmd == (Tcl_Command)NULL) {
+        return 0;
     }
 
     /*
      * The isNativeObjectProc and nsPtr members of *infoPtr are ignored.
      */
 
-    cmdPtr = (Command *) cmd;
+    cmdPtr = (Command *)cmd;
     cmdPtr->proc = infoPtr->proc;
     cmdPtr->clientData = infoPtr->clientData;
-    if (infoPtr->objProc == (Tcl_ObjCmdProc *) NULL) {
-	cmdPtr->objProc = TclInvokeStringCommand;
-	cmdPtr->objClientData = (ClientData) cmdPtr;
+    if (infoPtr->objProc == (Tcl_ObjCmdProc *)NULL) {
+        cmdPtr->objProc = TclInvokeStringCommand;
+        cmdPtr->objClientData = (ClientData)cmdPtr;
     } else {
-	cmdPtr->objProc = infoPtr->objProc;
-	cmdPtr->objClientData = infoPtr->objClientData;
+        cmdPtr->objProc = infoPtr->objProc;
+        cmdPtr->objClientData = infoPtr->objClientData;
     }
     cmdPtr->deleteProc = infoPtr->deleteProc;
     cmdPtr->deleteData = infoPtr->deleteData;
@@ -2101,16 +1966,14 @@ Tcl_SetCommandInfoFromToken(Tcl_Command cmd, CONST Tcl_CmdInfo* infoPtr)
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_GetCommandInfo(Tcl_Interp * interp, CONST char * cmdName, Tcl_CmdInfo * infoPtr)
+int Tcl_GetCommandInfo(Tcl_Interp *interp, CONST char *cmdName, Tcl_CmdInfo *infoPtr)
 {
     Tcl_Command cmd;
 
-    cmd = Tcl_FindCommand(interp, cmdName, (Tcl_Namespace *) NULL,
-            /*flags*/ 0);
+    cmd = Tcl_FindCommand(interp, cmdName, (Tcl_Namespace *)NULL,
+                          /*flags*/ 0);
 
-    return Tcl_GetCommandInfoFromToken( cmd, infoPtr );
-
+    return Tcl_GetCommandInfoFromToken(cmd, infoPtr);
 }
 
 /*
@@ -2131,14 +1994,12 @@ Tcl_GetCommandInfo(Tcl_Interp * interp, CONST char * cmdName, Tcl_CmdInfo * info
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_GetCommandInfoFromToken(Tcl_Command cmd, Tcl_CmdInfo* infoPtr)
+int Tcl_GetCommandInfoFromToken(Tcl_Command cmd, Tcl_CmdInfo *infoPtr)
 {
+    Command *cmdPtr; /* Internal representation of the command */
 
-    Command* cmdPtr;		/* Internal representation of the command */
-
-    if ( cmd == (Tcl_Command) NULL ) {
-	return 0;
+    if (cmd == (Tcl_Command)NULL) {
+        return 0;
     }
 
     /*
@@ -2146,19 +2007,17 @@ Tcl_GetCommandInfoFromToken(Tcl_Command cmd, Tcl_CmdInfo* infoPtr)
      * Tcl_CreateObjCommand. Otherwise set it to 0.
      */
 
-    cmdPtr = (Command *) cmd;
-    infoPtr->isNativeObjectProc =
-	    (cmdPtr->objProc != TclInvokeStringCommand);
+    cmdPtr = (Command *)cmd;
+    infoPtr->isNativeObjectProc = (cmdPtr->objProc != TclInvokeStringCommand);
     infoPtr->objProc = cmdPtr->objProc;
     infoPtr->objClientData = cmdPtr->objClientData;
     infoPtr->proc = cmdPtr->proc;
     infoPtr->clientData = cmdPtr->clientData;
     infoPtr->deleteProc = cmdPtr->deleteProc;
     infoPtr->deleteData = cmdPtr->deleteData;
-    infoPtr->namespacePtr = (Tcl_Namespace *) cmdPtr->nsPtr;
+    infoPtr->namespacePtr = (Tcl_Namespace *)cmdPtr->nsPtr;
 
     return 1;
-
 }
 
 /*
@@ -2179,20 +2038,18 @@ Tcl_GetCommandInfoFromToken(Tcl_Command cmd, Tcl_CmdInfo* infoPtr)
  *----------------------------------------------------------------------
  */
 
-CONST char *
-Tcl_GetCommandName(Tcl_Interp * interp, Tcl_Command command)
+CONST char *Tcl_GetCommandName(Tcl_Interp *interp, Tcl_Command command)
 {
-    Command *cmdPtr = (Command *) command;
+    Command *cmdPtr = (Command *)command;
 
     if ((cmdPtr == NULL) || (cmdPtr->hPtr == NULL)) {
-
-	/*
+        /*
 	 * This should only happen if command was "created" after the
 	 * interpreter began to be deleted, so there isn't really any
 	 * command. Just return an empty string.
 	 */
 
-	return "";
+        return "";
     }
     return Tcl_GetHashKey(cmdPtr->hPtr->tablePtr, cmdPtr->hPtr);
 }
@@ -2217,18 +2074,17 @@ Tcl_GetCommandName(Tcl_Interp * interp, Tcl_Command command)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_GetCommandFullName(interp, command, objPtr)
-    Tcl_Interp *interp;		/* Interpreter containing the command. */
-    Tcl_Command command;	/* Token for command returned by a previous
+void Tcl_GetCommandFullName(interp, command,
+                            objPtr) Tcl_Interp *interp; /* Interpreter containing the command. */
+Tcl_Command command;                                    /* Token for command returned by a previous
 				 * call to Tcl_CreateCommand. The command
 				 * must not have been deleted. */
-    Tcl_Obj *objPtr;		/* Points to the object onto which the
+Tcl_Obj *objPtr;                                        /* Points to the object onto which the
 				 * command's full name is appended. */
 
 {
-    Interp *iPtr = (Interp *) interp;
-    register Command *cmdPtr = (Command *) command;
+    Interp *iPtr = (Interp *)interp;
+    register Command *cmdPtr = (Command *)command;
     char *name;
 
     /*
@@ -2237,16 +2093,16 @@ Tcl_GetCommandFullName(interp, command, objPtr)
      */
 
     if (cmdPtr != NULL) {
-	if (cmdPtr->nsPtr != NULL) {
-	    Tcl_AppendToObj(objPtr, cmdPtr->nsPtr->fullName, -1);
-	    if (cmdPtr->nsPtr != iPtr->globalNsPtr) {
-		Tcl_AppendToObj(objPtr, "::", 2);
-	    }
-	}
-	if (cmdPtr->hPtr != NULL) {
-	    name = Tcl_GetHashKey(cmdPtr->hPtr->tablePtr, cmdPtr->hPtr);
-	    Tcl_AppendToObj(objPtr, name, -1);
-	}
+        if (cmdPtr->nsPtr != NULL) {
+            Tcl_AppendToObj(objPtr, cmdPtr->nsPtr->fullName, -1);
+            if (cmdPtr->nsPtr != iPtr->globalNsPtr) {
+                Tcl_AppendToObj(objPtr, "::", 2);
+            }
+        }
+        if (cmdPtr->hPtr != NULL) {
+            name = Tcl_GetHashKey(cmdPtr->hPtr->tablePtr, cmdPtr->hPtr);
+            Tcl_AppendToObj(objPtr, name, -1);
+        }
     }
 }
 
@@ -2268,8 +2124,7 @@ Tcl_GetCommandFullName(interp, command, objPtr)
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_DeleteCommand(Tcl_Interp * interp, CONST char * cmdName)
+int Tcl_DeleteCommand(Tcl_Interp *interp, CONST char *cmdName)
 {
     Tcl_Command cmd;
 
@@ -2277,10 +2132,10 @@ Tcl_DeleteCommand(Tcl_Interp * interp, CONST char * cmdName)
      *  Find the desired command and delete it.
      */
 
-    cmd = Tcl_FindCommand(interp, cmdName, (Tcl_Namespace *) NULL,
-            /*flags*/ 0);
-    if (cmd == (Tcl_Command) NULL) {
-	return -1;
+    cmd = Tcl_FindCommand(interp, cmdName, (Tcl_Namespace *)NULL,
+                          /*flags*/ 0);
+    if (cmd == (Tcl_Command)NULL) {
+        return -1;
     }
     return Tcl_DeleteCommandFromToken(interp, cmd);
 }
@@ -2305,11 +2160,10 @@ Tcl_DeleteCommand(Tcl_Interp * interp, CONST char * cmdName)
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_DeleteCommandFromToken(Tcl_Interp * interp, Tcl_Command cmd)
+int Tcl_DeleteCommandFromToken(Tcl_Interp *interp, Tcl_Command cmd)
 {
-    Interp *iPtr = (Interp *) interp;
-    Command *cmdPtr = (Command *) cmd;
+    Interp *iPtr = (Interp *)interp;
+    Command *cmdPtr = (Command *)cmd;
     ImportRef *refPtr, *nextRefPtr;
     Tcl_Command importCmd;
 
@@ -2323,15 +2177,15 @@ Tcl_DeleteCommandFromToken(Tcl_Interp * interp, Tcl_Command cmd)
      */
 
     if (cmdPtr->flags & CMD_IS_DELETED) {
-	/*
+        /*
 	 * Another deletion is already in progress.  Remove the hash
 	 * table entry now, but don't invoke a callback or free the
 	 * command structure.
 	 */
 
         Tcl_DeleteHashEntry(cmdPtr->hPtr);
-	cmdPtr->hPtr = NULL;
-	return 0;
+        cmdPtr->hPtr = NULL;
+        return 0;
     }
 
     /*
@@ -2349,18 +2203,18 @@ Tcl_DeleteCommandFromToken(Tcl_Interp * interp, Tcl_Command cmd)
      */
 
     if (cmdPtr->tracePtr != NULL) {
-	CommandTrace *tracePtr;
-	CallCommandTraces(iPtr,cmdPtr,NULL,NULL,TCL_TRACE_DELETE);
-	/* Now delete these traces */
-	tracePtr = cmdPtr->tracePtr;
-	while (tracePtr != NULL) {
-	    CommandTrace *nextPtr = tracePtr->nextPtr;
-	    if ((--tracePtr->refCount) <= 0) {
-		ckfree((char*)tracePtr);
-	    }
-	    tracePtr = nextPtr;
-	}
-	cmdPtr->tracePtr = NULL;
+        CommandTrace *tracePtr;
+        CallCommandTraces(iPtr, cmdPtr, NULL, NULL, TCL_TRACE_DELETE);
+        /* Now delete these traces */
+        tracePtr = cmdPtr->tracePtr;
+        while (tracePtr != NULL) {
+            CommandTrace *nextPtr = tracePtr->nextPtr;
+            if ((--tracePtr->refCount) <= 0) {
+                ckfree((char *)tracePtr);
+            }
+            tracePtr = nextPtr;
+        }
+        cmdPtr->tracePtr = NULL;
     }
 
     /*
@@ -2377,14 +2231,14 @@ Tcl_DeleteCommandFromToken(Tcl_Interp * interp, Tcl_Command cmd)
     }
 
     if (cmdPtr->deleteProc != NULL) {
-	/*
+        /*
 	 * Delete the command's client data. If this was an imported command
 	 * created when a command was imported into a namespace, this client
 	 * data will be a pointer to a ImportedCmdData structure describing
 	 * the "real" command that this imported command refers to.
 	 */
 
-	/*
+        /*
 	 * If you are getting a crash during the call to deleteProc and
 	 * cmdPtr->deleteProc is a pointer to the function free(), the
 	 * most likely cause is that your extension allocated memory
@@ -2394,7 +2248,7 @@ Tcl_DeleteCommandFromToken(Tcl_Interp * interp, Tcl_Command cmd)
 	 * pass a pointer to your own method that calls ckfree().
 	 */
 
-	(*cmdPtr->deleteProc)(cmdPtr->deleteData);
+        (*cmdPtr->deleteProc)(cmdPtr->deleteData);
     }
 
     /*
@@ -2410,10 +2264,9 @@ Tcl_DeleteCommandFromToken(Tcl_Interp * interp, Tcl_Command cmd)
      * imported commands now.
      */
 
-    for (refPtr = cmdPtr->importRefPtr;  refPtr != NULL;
-            refPtr = nextRefPtr) {
-	nextRefPtr = refPtr->nextPtr;
-	importCmd = (Tcl_Command) refPtr->importedCmdPtr;
+    for (refPtr = cmdPtr->importRefPtr; refPtr != NULL; refPtr = nextRefPtr) {
+        nextRefPtr = refPtr->nextPtr;
+        importCmd = (Tcl_Command)refPtr->importedCmdPtr;
         Tcl_DeleteCommandFromToken(interp, importCmd);
     }
 
@@ -2425,7 +2278,7 @@ Tcl_DeleteCommandFromToken(Tcl_Interp * interp, Tcl_Command cmd)
      */
 
     if (cmdPtr->hPtr != NULL) {
-	Tcl_DeleteHashEntry(cmdPtr->hPtr);
+        Tcl_DeleteHashEntry(cmdPtr->hPtr);
     }
 
     /*
@@ -2451,19 +2304,19 @@ Tcl_DeleteCommandFromToken(Tcl_Interp * interp, Tcl_Command cmd)
     return 0;
 }
 
-static char *
-CallCommandTraces(Interp * iPtr, Command * cmdPtr, CONST char * oldName, CONST char * newName, int flags)
+static char *CallCommandTraces(Interp *iPtr, Command *cmdPtr, CONST char *oldName,
+                               CONST char *newName, int flags)
 {
     register CommandTrace *tracePtr;
     ActiveCommandTrace active;
     char *result;
     Tcl_Obj *oldNamePtr = NULL;
-    int mask = (TCL_TRACE_DELETE | TCL_TRACE_RENAME);	/* Safety */
+    int mask = (TCL_TRACE_DELETE | TCL_TRACE_RENAME); /* Safety */
 
     flags &= mask;
 
     if (cmdPtr->flags & CMD_TRACE_ACTIVE) {
-	/*
+        /*
 	 * While a rename trace is active, we will not process any more
 	 * rename traces; while a delete trace is active we will never
 	 * reach here -- because Tcl_DeleteCommandFromToken checks for the
@@ -2473,12 +2326,12 @@ CallCommandTraces(Interp * iPtr, Command * cmdPtr, CONST char * oldName, CONST c
 	 * will ensure that tracePtr->clientData is freed whenever the
 	 * command "oldName" is deleted.
 	 */
-	if (cmdPtr->flags & TCL_TRACE_RENAME) {
-	    flags &= ~TCL_TRACE_RENAME;
-	}
-	if (flags == 0) {
-	    return NULL;
-	}
+        if (cmdPtr->flags & TCL_TRACE_RENAME) {
+            flags &= ~TCL_TRACE_RENAME;
+        }
+        if (flags == 0) {
+            return NULL;
+        }
     }
     cmdPtr->flags |= CMD_TRACE_ACTIVE;
     cmdPtr->refCount++;
@@ -2488,35 +2341,32 @@ CallCommandTraces(Interp * iPtr, Command * cmdPtr, CONST char * oldName, CONST c
     iPtr->activeCmdTracePtr = &active;
 
     if (flags & TCL_TRACE_DELETE) {
-	flags |= TCL_TRACE_DESTROYED;
+        flags |= TCL_TRACE_DESTROYED;
     }
     active.cmdPtr = cmdPtr;
 
-    Tcl_Preserve((ClientData) iPtr);
+    Tcl_Preserve((ClientData)iPtr);
 
-    for (tracePtr = cmdPtr->tracePtr; tracePtr != NULL;
-	 tracePtr = active.nextTracePtr) {
-	int traceFlags = (tracePtr->flags & mask);
+    for (tracePtr = cmdPtr->tracePtr; tracePtr != NULL; tracePtr = active.nextTracePtr) {
+        int traceFlags = (tracePtr->flags & mask);
 
-	active.nextTracePtr = tracePtr->nextPtr;
-	if (!(traceFlags & flags)) {
-	    continue;
-	}
-	cmdPtr->flags |= traceFlags;
-	if (oldName == NULL) {
-	    TclNewObj(oldNamePtr);
-	    Tcl_IncrRefCount(oldNamePtr);
-	    Tcl_GetCommandFullName((Tcl_Interp *) iPtr,
-	            (Tcl_Command) cmdPtr, oldNamePtr);
-	    oldName = TclGetString(oldNamePtr);
-	}
-	tracePtr->refCount++;
-	(*tracePtr->traceProc)(tracePtr->clientData,
-		(Tcl_Interp *) iPtr, oldName, newName, flags);
-	cmdPtr->flags &= ~traceFlags;
-	if ((--tracePtr->refCount) <= 0) {
-	    ckfree((char*)tracePtr);
-	}
+        active.nextTracePtr = tracePtr->nextPtr;
+        if (!(traceFlags & flags)) {
+            continue;
+        }
+        cmdPtr->flags |= traceFlags;
+        if (oldName == NULL) {
+            TclNewObj(oldNamePtr);
+            Tcl_IncrRefCount(oldNamePtr);
+            Tcl_GetCommandFullName((Tcl_Interp *)iPtr, (Tcl_Command)cmdPtr, oldNamePtr);
+            oldName = TclGetString(oldNamePtr);
+        }
+        tracePtr->refCount++;
+        (*tracePtr->traceProc)(tracePtr->clientData, (Tcl_Interp *)iPtr, oldName, newName, flags);
+        cmdPtr->flags &= ~traceFlags;
+        if ((--tracePtr->refCount) <= 0) {
+            ckfree((char *)tracePtr);
+        }
     }
 
     /*
@@ -2525,7 +2375,7 @@ CallCommandTraces(Interp * iPtr, Command * cmdPtr, CONST char * oldName, CONST c
      */
 
     if (oldNamePtr != NULL) {
-	TclDecrRefCount(oldNamePtr);
+        TclDecrRefCount(oldNamePtr);
     }
 
     /*
@@ -2536,7 +2386,7 @@ CallCommandTraces(Interp * iPtr, Command * cmdPtr, CONST char * oldName, CONST c
     cmdPtr->flags &= ~CMD_TRACE_ACTIVE;
     cmdPtr->refCount--;
     iPtr->activeCmdTracePtr = active.nextPtr;
-    Tcl_Release((ClientData) iPtr);
+    Tcl_Release((ClientData)iPtr);
     return result;
 }
 
@@ -2561,12 +2411,11 @@ CallCommandTraces(Interp * iPtr, Command * cmdPtr, CONST char * oldName, CONST c
  *----------------------------------------------------------------------
  */
 
-void
-TclCleanupCommand(register Command * cmdPtr)
+void TclCleanupCommand(register Command *cmdPtr)
 {
     cmdPtr->refCount--;
     if (cmdPtr->refCount <= 0) {
-	ckfree((char *) cmdPtr);
+        ckfree((char *)cmdPtr);
     }
 }
 
@@ -2593,23 +2442,23 @@ TclCleanupCommand(register Command * cmdPtr)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_CreateMathFunc(Tcl_Interp * interp, CONST char * name, int numArgs, Tcl_ValueType * argTypes, Tcl_MathProc * proc, ClientData clientData)
+void Tcl_CreateMathFunc(Tcl_Interp *interp, CONST char *name, int numArgs, Tcl_ValueType *argTypes,
+                        Tcl_MathProc *proc, ClientData clientData)
 {
-    Interp *iPtr = (Interp *) interp;
+    Interp *iPtr = (Interp *)interp;
     Tcl_HashEntry *hPtr;
     MathFunc *mathFuncPtr;
     int new, i;
 
     hPtr = Tcl_CreateHashEntry(&iPtr->mathFuncTable, name, &new);
     if (new) {
-	Tcl_SetHashValue(hPtr, ckalloc(sizeof(MathFunc)));
+        Tcl_SetHashValue(hPtr, ckalloc(sizeof(MathFunc)));
     }
-    mathFuncPtr = (MathFunc *) Tcl_GetHashValue(hPtr);
+    mathFuncPtr = (MathFunc *)Tcl_GetHashValue(hPtr);
 
     if (!new) {
-	if (mathFuncPtr->builtinFuncIndex >= 0) {
-	    /*
+        if (mathFuncPtr->builtinFuncIndex >= 0) {
+            /*
 	     * We are redefining a builtin math function. Invalidate the
              * interpreter's existing code by incrementing its
              * compileEpoch member. This field is checked in Tcl_EvalObj
@@ -2618,27 +2467,27 @@ Tcl_CreateMathFunc(Tcl_Interp * interp, CONST char * name, int numArgs, Tcl_Valu
              * treat the function as builtin.
 	     */
 
-	    iPtr->compileEpoch++;
-	} else {
-	    /*
+            iPtr->compileEpoch++;
+        } else {
+            /*
 	     * A non-builtin function is being redefined. We must invalidate
              * existing code if the number of arguments has changed. This
 	     * is because existing code was compiled assuming that number.
 	     */
 
-	    if (numArgs != mathFuncPtr->numArgs) {
-		iPtr->compileEpoch++;
-	    }
-	}
+            if (numArgs != mathFuncPtr->numArgs) {
+                iPtr->compileEpoch++;
+            }
+        }
     }
 
-    mathFuncPtr->builtinFuncIndex = -1;	/* can't be a builtin function */
+    mathFuncPtr->builtinFuncIndex = -1; /* can't be a builtin function */
     if (numArgs > MAX_MATH_ARGS) {
-	numArgs = MAX_MATH_ARGS;
+        numArgs = MAX_MATH_ARGS;
     }
     mathFuncPtr->numArgs = numArgs;
-    for (i = 0;  i < numArgs;  i++) {
-	mathFuncPtr->argTypes[i] = argTypes[i];
+    for (i = 0; i < numArgs; i++) {
+        mathFuncPtr->argTypes[i] = argTypes[i];
     }
     mathFuncPtr->proc = proc;
     mathFuncPtr->clientData = clientData;
@@ -2668,47 +2517,43 @@ Tcl_CreateMathFunc(Tcl_Interp * interp, CONST char * name, int numArgs, Tcl_Valu
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_GetMathFuncInfo(interp, name, numArgsPtr, argTypesPtr, procPtr,
-		    clientDataPtr)
-    Tcl_Interp *interp;
-    CONST char *name;
-    int *numArgsPtr;
-    Tcl_ValueType **argTypesPtr;
-    Tcl_MathProc **procPtr;
-    ClientData *clientDataPtr;
+int Tcl_GetMathFuncInfo(interp, name, numArgsPtr, argTypesPtr, procPtr, clientDataPtr)
+Tcl_Interp *interp;
+CONST char *name;
+int *numArgsPtr;
+Tcl_ValueType **argTypesPtr;
+Tcl_MathProc **procPtr;
+ClientData *clientDataPtr;
 {
-    Interp *iPtr = (Interp *) interp;
+    Interp *iPtr = (Interp *)interp;
     Tcl_HashEntry *hPtr;
     MathFunc *mathFuncPtr;
     Tcl_ValueType *argTypes;
-    int i,numArgs;
+    int i, numArgs;
 
     hPtr = Tcl_FindHashEntry(&iPtr->mathFuncTable, name);
     if (hPtr == NULL) {
-        Tcl_AppendStringsToObj(Tcl_GetObjResult(interp),
-                "math function \"", name, "\" not known in this interpreter",
-		(char *) NULL);
-	return TCL_ERROR;
+        Tcl_AppendStringsToObj(Tcl_GetObjResult(interp), "math function \"", name,
+                               "\" not known in this interpreter", (char *)NULL);
+        return TCL_ERROR;
     }
-    mathFuncPtr = (MathFunc *) Tcl_GetHashValue(hPtr);
+    mathFuncPtr = (MathFunc *)Tcl_GetHashValue(hPtr);
 
     *numArgsPtr = numArgs = mathFuncPtr->numArgs;
     if (numArgs == 0) {
-	/* Avoid doing zero-sized allocs... */
-	numArgs = 1;
+        /* Avoid doing zero-sized allocs... */
+        numArgs = 1;
     }
-    *argTypesPtr = argTypes =
-	(Tcl_ValueType *)ckalloc(numArgs * sizeof(Tcl_ValueType));
+    *argTypesPtr = argTypes = (Tcl_ValueType *)ckalloc(numArgs * sizeof(Tcl_ValueType));
     for (i = 0; i < mathFuncPtr->numArgs; i++) {
-	argTypes[i] = mathFuncPtr->argTypes[i];
+        argTypes[i] = mathFuncPtr->argTypes[i];
     }
 
     if (mathFuncPtr->builtinFuncIndex == -1) {
-	*procPtr = (Tcl_MathProc *) NULL;
+        *procPtr = (Tcl_MathProc *)NULL;
     } else {
-	*procPtr = mathFuncPtr->proc;
-	*clientDataPtr = mathFuncPtr->clientData;
+        *procPtr = mathFuncPtr->proc;
+        *clientDataPtr = mathFuncPtr->clientData;
     }
 
     return TCL_OK;
@@ -2733,25 +2578,23 @@ Tcl_GetMathFuncInfo(interp, name, numArgsPtr, argTypesPtr, procPtr,
  *----------------------------------------------------------------------
  */
 
-Tcl_Obj *
-Tcl_ListMathFuncs(Tcl_Interp * interp, CONST char * pattern)
+Tcl_Obj *Tcl_ListMathFuncs(Tcl_Interp *interp, CONST char *pattern)
 {
-    Interp *iPtr = (Interp *) interp;
+    Interp *iPtr = (Interp *)interp;
     Tcl_Obj *resultList = Tcl_NewObj();
     register Tcl_HashEntry *hPtr;
     Tcl_HashSearch hSearch;
     CONST char *name;
 
-    for (hPtr = Tcl_FirstHashEntry(&iPtr->mathFuncTable, &hSearch);
-	 hPtr != NULL; hPtr = Tcl_NextHashEntry(&hSearch)) {
+    for (hPtr = Tcl_FirstHashEntry(&iPtr->mathFuncTable, &hSearch); hPtr != NULL;
+         hPtr = Tcl_NextHashEntry(&hSearch)) {
         name = Tcl_GetHashKey(&iPtr->mathFuncTable, hPtr);
-	if ((pattern == NULL || Tcl_StringMatch(name, pattern)) &&
-	    /* I don't expect this to fail, but... */
-	    Tcl_ListObjAppendElement(interp, resultList,
-				     Tcl_NewStringObj(name,-1)) != TCL_OK) {
-	    Tcl_DecrRefCount(resultList);
-	    return NULL;
-	}
+        if ((pattern == NULL || Tcl_StringMatch(name, pattern)) &&
+            /* I don't expect this to fail, but... */
+            Tcl_ListObjAppendElement(interp, resultList, Tcl_NewStringObj(name, -1)) != TCL_OK) {
+            Tcl_DecrRefCount(resultList);
+            return NULL;
+        }
     }
     return resultList;
 }
@@ -2775,10 +2618,9 @@ Tcl_ListMathFuncs(Tcl_Interp * interp, CONST char * pattern)
  *----------------------------------------------------------------------
  */
 
-int
-TclInterpReady(Tcl_Interp * interp)
+int TclInterpReady(Tcl_Interp *interp)
 {
-    register Interp *iPtr = (Interp *) interp;
+    register Interp *iPtr = (Interp *)interp;
 
     /*
      * Reset both the interpreter's string and object results and clear
@@ -2792,13 +2634,12 @@ TclInterpReady(Tcl_Interp * interp)
      */
 
     if (iPtr->flags & DELETED) {
-	Tcl_ResetResult(interp);
-	Tcl_AppendToObj(Tcl_GetObjResult(interp),
-	        "attempt to call eval in deleted interpreter", -1);
-	Tcl_SetErrorCode(interp, "CORE", "IDELETE",
-	        "attempt to call eval in deleted interpreter",
-		(char *) NULL);
-	return TCL_ERROR;
+        Tcl_ResetResult(interp);
+        Tcl_AppendToObj(Tcl_GetObjResult(interp), "attempt to call eval in deleted interpreter",
+                        -1);
+        Tcl_SetErrorCode(interp, "CORE", "IDELETE", "attempt to call eval in deleted interpreter",
+                         (char *)NULL);
+        return TCL_ERROR;
     }
 
     /*
@@ -2806,11 +2647,10 @@ TclInterpReady(Tcl_Interp * interp)
      * it's probably because of an infinite loop somewhere.
      */
 
-    if (((iPtr->numLevels) > iPtr->maxNestingDepth)
-	    || (TclpCheckStackSpace() == 0)) {
-	Tcl_AppendToObj(Tcl_GetObjResult(interp),
-		"too many nested evaluations (infinite loop?)", -1);
-	return TCL_ERROR;
+    if (((iPtr->numLevels) > iPtr->maxNestingDepth) || (TclpCheckStackSpace() == 0)) {
+        Tcl_AppendToObj(Tcl_GetObjResult(interp), "too many nested evaluations (infinite loop?)",
+                        -1);
+        return TCL_ERROR;
     }
 
     return TCL_OK;
@@ -2837,46 +2677,45 @@ TclInterpReady(Tcl_Interp * interp)
  *----------------------------------------------------------------------
  */
 
-int
-TclEvalObjvInternal(interp, objc, objv, command, length, flags)
-    Tcl_Interp *interp;		/* Interpreter in which to evaluate the
+int TclEvalObjvInternal(interp, objc, objv, command, length, flags)
+Tcl_Interp *interp;    /* Interpreter in which to evaluate the
 				 * command.  Also used for error
 				 * reporting. */
-    int objc;			/* Number of words in command. */
-    Tcl_Obj *CONST objv[];	/* An array of pointers to objects that are
+int objc;              /* Number of words in command. */
+Tcl_Obj *CONST objv[]; /* An array of pointers to objects that are
 				 * the words that make up the command. */
-    CONST char *command;	/* Points to the beginning of the string
+CONST char *command;   /* Points to the beginning of the string
 				 * representation of the command; this
 				 * is used for traces.  If the string
 				 * representation of the command is
 				 * unknown, an empty string should be
 				 * supplied. If it is NULL, no traces will
 				 * be called. */
-    int length;			/* Number of bytes in command; if -1, all
+int length;            /* Number of bytes in command; if -1, all
 				 * characters up to the first null byte are
 				 * used. */
-    int flags;			/* Collection of OR-ed bits that control
+int flags;             /* Collection of OR-ed bits that control
 				 * the evaluation of the script.  Only
 				 * TCL_EVAL_GLOBAL and TCL_EVAL_INVOKE are
 				 * currently supported. */
 
 {
     Command *cmdPtr;
-    Interp *iPtr = (Interp *) interp;
+    Interp *iPtr = (Interp *)interp;
     Tcl_Obj **newObjv;
     int i;
-    CallFrame *savedVarFramePtr;	/* Saves old copy of iPtr->varFramePtr
+    CallFrame *savedVarFramePtr; /* Saves old copy of iPtr->varFramePtr
 					 * in case TCL_EVAL_GLOBAL was set. */
     int code = TCL_OK;
     int traceCode = TCL_OK;
     int checkTraces = 1;
 
     if (TclInterpReady(interp) == TCL_ERROR) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
 
     if (objc == 0) {
-	return TCL_OK;
+        return TCL_OK;
     }
 
     /*
@@ -2884,7 +2723,6 @@ TclEvalObjvInternal(interp, objc, objv, command, length, flags)
      * we may need (at most) two passes here.
      */
     while (1) {
-
         /*
          * Find the procedure to execute this command. If there isn't one,
          * then see if there is a command "unknown".  If so, create a new
@@ -2897,35 +2735,33 @@ TclEvalObjvInternal(interp, objc, objv, command, length, flags)
 	 * name resolution in the global namespace.
          */
 
-	savedVarFramePtr = iPtr->varFramePtr;
-	if (flags & (TCL_EVAL_INVOKE | TCL_EVAL_GLOBAL)) {
-	    iPtr->varFramePtr = NULL;
-	}
-        cmdPtr = (Command *) Tcl_GetCommandFromObj(interp, objv[0]);
-	iPtr->varFramePtr = savedVarFramePtr;
+        savedVarFramePtr = iPtr->varFramePtr;
+        if (flags & (TCL_EVAL_INVOKE | TCL_EVAL_GLOBAL)) {
+            iPtr->varFramePtr = NULL;
+        }
+        cmdPtr = (Command *)Tcl_GetCommandFromObj(interp, objv[0]);
+        iPtr->varFramePtr = savedVarFramePtr;
 
         if (cmdPtr == NULL) {
-	    newObjv = (Tcl_Obj **) ckalloc((unsigned)
-		((objc + 1) * sizeof (Tcl_Obj *)));
-	    for (i = objc-1; i >= 0; i--) {
-	        newObjv[i+1] = objv[i];
-	    }
-	    newObjv[0] = Tcl_NewStringObj("::unknown", -1);
-	    Tcl_IncrRefCount(newObjv[0]);
-	    cmdPtr = (Command *) Tcl_GetCommandFromObj(interp, newObjv[0]);
-	    if (cmdPtr == NULL) {
-	        Tcl_AppendStringsToObj(Tcl_GetObjResult(interp),
-		    "invalid command name \"", Tcl_GetString(objv[0]), "\"",
-		    (char *) NULL);
-	        code = TCL_ERROR;
-	    } else {
-	        iPtr->numLevels++;
-	        code = TclEvalObjvInternal(interp, objc+1, newObjv, command, length, 0);
-	        iPtr->numLevels--;
-	    }
-	    Tcl_DecrRefCount(newObjv[0]);
-	    ckfree((char *) newObjv);
-	    goto done;
+            newObjv = (Tcl_Obj **)ckalloc((unsigned)((objc + 1) * sizeof(Tcl_Obj *)));
+            for (i = objc - 1; i >= 0; i--) {
+                newObjv[i + 1] = objv[i];
+            }
+            newObjv[0] = Tcl_NewStringObj("::unknown", -1);
+            Tcl_IncrRefCount(newObjv[0]);
+            cmdPtr = (Command *)Tcl_GetCommandFromObj(interp, newObjv[0]);
+            if (cmdPtr == NULL) {
+                Tcl_AppendStringsToObj(Tcl_GetObjResult(interp), "invalid command name \"",
+                                       Tcl_GetString(objv[0]), "\"", (char *)NULL);
+                code = TCL_ERROR;
+            } else {
+                iPtr->numLevels++;
+                code = TclEvalObjvInternal(interp, objc + 1, newObjv, command, length, 0);
+                iPtr->numLevels--;
+            }
+            Tcl_DecrRefCount(newObjv[0]);
+            ckfree((char *)newObjv);
+            goto done;
         }
 
         /*
@@ -2940,13 +2776,12 @@ TclEvalObjvInternal(interp, objc, objv, command, length, flags)
              * go through this while loop one more time.
              */
             if (iPtr->tracePtr != NULL && traceCode == TCL_OK) {
-                traceCode = TclCheckInterpTraces(interp, command, length,
-                               cmdPtr, code, TCL_TRACE_ENTER_EXEC, objc, objv);
+                traceCode = TclCheckInterpTraces(interp, command, length, cmdPtr, code,
+                                                 TCL_TRACE_ENTER_EXEC, objc, objv);
             }
-            if ((cmdPtr->flags & CMD_HAS_EXEC_TRACES)
-		    && (traceCode == TCL_OK)) {
-                traceCode = TclCheckExecutionTraces(interp, command, length,
-                               cmdPtr, code, TCL_TRACE_ENTER_EXEC, objc, objv);
+            if ((cmdPtr->flags & CMD_HAS_EXEC_TRACES) && (traceCode == TCL_OK)) {
+                traceCode = TclCheckExecutionTraces(interp, command, length, cmdPtr, code,
+                                                    TCL_TRACE_ENTER_EXEC, objc, objv);
             }
             cmdPtr->refCount--;
             if (cmdEpoch != cmdPtr->cmdEpoch) {
@@ -2963,35 +2798,34 @@ TclEvalObjvInternal(interp, objc, objv, command, length, flags)
      */
     cmdPtr->refCount++;
     iPtr->cmdCount++;
-    if ( code == TCL_OK && traceCode == TCL_OK) {
-	savedVarFramePtr = iPtr->varFramePtr;
-	if (flags & TCL_EVAL_GLOBAL) {
-	    iPtr->varFramePtr = NULL;
-	}
-	code = (*cmdPtr->objProc)(cmdPtr->objClientData, interp, objc, objv);
-	iPtr->varFramePtr = savedVarFramePtr;
+    if (code == TCL_OK && traceCode == TCL_OK) {
+        savedVarFramePtr = iPtr->varFramePtr;
+        if (flags & TCL_EVAL_GLOBAL) {
+            iPtr->varFramePtr = NULL;
+        }
+        code = (*cmdPtr->objProc)(cmdPtr->objClientData, interp, objc, objv);
+        iPtr->varFramePtr = savedVarFramePtr;
     }
     if (Tcl_AsyncReady()) {
-	code = Tcl_AsyncInvoke(interp, code);
+        code = Tcl_AsyncInvoke(interp, code);
     }
 
     /*
      * Call 'leave' command traces
      */
     if (!(cmdPtr->flags & CMD_IS_DELETED)) {
-	int saveErrFlags = iPtr->flags
-		& (ERR_IN_PROGRESS | ERR_ALREADY_LOGGED | ERROR_CODE_SET);
+        int saveErrFlags = iPtr->flags & (ERR_IN_PROGRESS | ERR_ALREADY_LOGGED | ERROR_CODE_SET);
         if ((cmdPtr->flags & CMD_HAS_EXEC_TRACES) && (traceCode == TCL_OK)) {
-            traceCode = TclCheckExecutionTraces (interp, command, length,
-                   cmdPtr, code, TCL_TRACE_LEAVE_EXEC, objc, objv);
+            traceCode = TclCheckExecutionTraces(interp, command, length, cmdPtr, code,
+                                                TCL_TRACE_LEAVE_EXEC, objc, objv);
         }
         if (iPtr->tracePtr != NULL && traceCode == TCL_OK) {
-            traceCode = TclCheckInterpTraces(interp, command, length,
-                   cmdPtr, code, TCL_TRACE_LEAVE_EXEC, objc, objv);
+            traceCode = TclCheckInterpTraces(interp, command, length, cmdPtr, code,
+                                             TCL_TRACE_LEAVE_EXEC, objc, objv);
         }
-	if (traceCode == TCL_OK) {
-	    iPtr->flags |= saveErrFlags;
-	}
+        if (traceCode == TCL_OK) {
+            iPtr->flags |= saveErrFlags;
+        }
     }
     TclCleanupCommand(cmdPtr);
 
@@ -3003,7 +2837,7 @@ TclEvalObjvInternal(interp, objc, objv, command, length, flags)
      */
 
     if (traceCode != TCL_OK) {
-	code = traceCode;
+        code = traceCode;
     }
 
     /*
@@ -3014,10 +2848,10 @@ TclEvalObjvInternal(interp, objc, objv, command, length, flags)
      */
 
     if (*(iPtr->result) != 0) {
-	(void) Tcl_GetObjResult(interp);
+        (void)Tcl_GetObjResult(interp);
     }
 
-    done:
+done:
     return code;
 }
 
@@ -3040,37 +2874,36 @@ TclEvalObjvInternal(interp, objc, objv, command, length, flags)
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_EvalObjv(Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[], int flags)
+int Tcl_EvalObjv(Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[], int flags)
 {
     Interp *iPtr = (Interp *)interp;
     Trace *tracePtr;
     Tcl_DString cmdBuf;
-    char *cmdString = "";	/* A command string is only necessary for
+    char *cmdString = ""; /* A command string is only necessary for
 				 * command traces or error logs; it will be
 				 * generated to replace this default value if
 				 * necessary. */
-    int cmdLen = 0;		/* a non-zero value indicates that a command
+    int cmdLen = 0;       /* a non-zero value indicates that a command
 				 * string was generated. */
     int code = TCL_OK;
     int i;
     int allowExceptions = (iPtr->evalFlags & TCL_ALLOW_EXCEPTIONS);
 
     for (tracePtr = iPtr->tracePtr; tracePtr; tracePtr = tracePtr->nextPtr) {
-	if ((tracePtr->level == 0) || (iPtr->numLevels <= tracePtr->level)) {
-	    /*
+        if ((tracePtr->level == 0) || (iPtr->numLevels <= tracePtr->level)) {
+            /*
 	     * The command may be needed for an execution trace.  Generate a
 	     * command string.
 	     */
 
-	    Tcl_DStringInit(&cmdBuf);
-	    for (i = 0; i < objc; i++) {
-		Tcl_DStringAppendElement(&cmdBuf, Tcl_GetString(objv[i]));
-	    }
-	    cmdString = Tcl_DStringValue(&cmdBuf);
-	    cmdLen = Tcl_DStringLength(&cmdBuf);
-	    break;
-	}
+            Tcl_DStringInit(&cmdBuf);
+            for (i = 0; i < objc; i++) {
+                Tcl_DStringAppendElement(&cmdBuf, Tcl_GetString(objv[i]));
+            }
+            cmdString = Tcl_DStringValue(&cmdBuf);
+            cmdLen = Tcl_DStringLength(&cmdBuf);
+            break;
+        }
     }
 
     iPtr->numLevels++;
@@ -3083,36 +2916,34 @@ Tcl_EvalObjv(Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[], int flags)
      */
 
     if (iPtr->numLevels == 0) {
-	if (code == TCL_RETURN) {
-	    code = TclUpdateReturnInfo(iPtr);
-	}
-	if ((code != TCL_OK) && (code != TCL_ERROR)
-	    && !allowExceptions) {
-	    ProcessUnexpectedResult(interp, code);
-	    code = TCL_ERROR;
-	}
+        if (code == TCL_RETURN) {
+            code = TclUpdateReturnInfo(iPtr);
+        }
+        if ((code != TCL_OK) && (code != TCL_ERROR) && !allowExceptions) {
+            ProcessUnexpectedResult(interp, code);
+            code = TCL_ERROR;
+        }
     }
 
     if ((code == TCL_ERROR) && !(flags & TCL_EVAL_INVOKE)) {
-
-	/*
+        /*
 	 * If there was an error, a command string will be needed for the
 	 * error log: generate it now if it was not done previously.
 	 */
 
-	if (cmdLen == 0) {
-	    Tcl_DStringInit(&cmdBuf);
-	    for (i = 0; i < objc; i++) {
-		Tcl_DStringAppendElement(&cmdBuf, Tcl_GetString(objv[i]));
-	    }
-	    cmdString = Tcl_DStringValue(&cmdBuf);
-	    cmdLen = Tcl_DStringLength(&cmdBuf);
-	}
-	Tcl_LogCommandInfo(interp, cmdString, cmdString, cmdLen);
+        if (cmdLen == 0) {
+            Tcl_DStringInit(&cmdBuf);
+            for (i = 0; i < objc; i++) {
+                Tcl_DStringAppendElement(&cmdBuf, Tcl_GetString(objv[i]));
+            }
+            cmdString = Tcl_DStringValue(&cmdBuf);
+            cmdLen = Tcl_DStringLength(&cmdBuf);
+        }
+        Tcl_LogCommandInfo(interp, cmdString, cmdString, cmdLen);
     }
 
     if (cmdLen != 0) {
-	Tcl_DStringFree(&cmdBuf);
+        Tcl_DStringFree(&cmdBuf);
     }
     return code;
 }
@@ -3139,21 +2970,20 @@ Tcl_EvalObjv(Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[], int flags)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_LogCommandInfo(Tcl_Interp * interp, CONST char * script, CONST char * command, int length)
+void Tcl_LogCommandInfo(Tcl_Interp *interp, CONST char *script, CONST char *command, int length)
 {
     char buffer[200];
     register CONST char *p;
     char *ellipsis = "";
-    Interp *iPtr = (Interp *) interp;
+    Interp *iPtr = (Interp *)interp;
 
     if (iPtr->flags & ERR_ALREADY_LOGGED) {
-	/*
+        /*
 	 * Someone else has already logged error information for this
 	 * command; we shouldn't add anything more.
 	 */
 
-	return;
+        return;
     }
 
     /*
@@ -3162,9 +2992,9 @@ Tcl_LogCommandInfo(Tcl_Interp * interp, CONST char * script, CONST char * comman
 
     iPtr->errorLine = 1;
     for (p = script; p != command; p++) {
-	if (*p == '\n') {
-	    iPtr->errorLine++;
-	}
+        if (*p == '\n') {
+            iPtr->errorLine++;
+        }
     }
 
     /*
@@ -3173,26 +3003,24 @@ Tcl_LogCommandInfo(Tcl_Interp * interp, CONST char * script, CONST char * comman
      */
 
     if (length < 0) {
-	length = strlen(command);
+        length = strlen(command);
     }
     if (length > 150) {
-	length = 150;
-	ellipsis = "...";
+        length = 150;
+        ellipsis = "...";
     }
-    while ( (command[length] & 0xC0) == 0x80 ) {
-	/*
+    while ((command[length] & 0xC0) == 0x80) {
+        /*
 	 * Back up truncation point so that we don't truncate in the
 	 * middle of a multi-byte character (in UTF-8)
 	 */
-	length--;
-	ellipsis = "...";
+        length--;
+        ellipsis = "...";
     }
     if (!(iPtr->flags & ERR_IN_PROGRESS)) {
-	sprintf(buffer, "\n    while executing\n\"%.*s%s\"",
-		length, command, ellipsis);
+        sprintf(buffer, "\n    while executing\n\"%.*s%s\"", length, command, ellipsis);
     } else {
-	sprintf(buffer, "\n    invoked from within\n\"%.*s%s\"",
-		length, command, ellipsis);
+        sprintf(buffer, "\n    invoked from within\n\"%.*s%s\"", length, command, ellipsis);
     }
     Tcl_AddObjErrorInfo(interp, buffer, -1);
     iPtr->flags &= ~ERR_ALREADY_LOGGED;
@@ -3219,19 +3047,18 @@ Tcl_LogCommandInfo(Tcl_Interp * interp, CONST char * script, CONST char * comman
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_EvalTokensStandard(Tcl_Interp * interp, Tcl_Token * tokenPtr, int count)
+int Tcl_EvalTokensStandard(Tcl_Interp *interp, Tcl_Token *tokenPtr, int count)
 {
     Tcl_Obj *resultPtr, *indexPtr, *valuePtr;
     char buffer[TCL_UTF_MAX];
 #ifdef TCL_MEM_DEBUG
-#   define  MAX_VAR_CHARS 5
+#define MAX_VAR_CHARS 5
 #else
-#   define  MAX_VAR_CHARS 30
+#define MAX_VAR_CHARS 30
 #endif
-    char nameBuffer[MAX_VAR_CHARS+1];
+    char nameBuffer[MAX_VAR_CHARS + 1];
     char *varName, *index;
-    CONST char *p = NULL;	/* Initialized to avoid compiler warning. */
+    CONST char *p = NULL; /* Initialized to avoid compiler warning. */
     int length, code;
 
     /*
@@ -3244,52 +3071,49 @@ Tcl_EvalTokensStandard(Tcl_Interp * interp, Tcl_Token * tokenPtr, int count)
     code = TCL_OK;
     resultPtr = NULL;
     Tcl_ResetResult(interp);
-    for ( ; count > 0; count--, tokenPtr++) {
-	valuePtr = NULL;
+    for (; count > 0; count--, tokenPtr++) {
+        valuePtr = NULL;
 
-	/*
+        /*
 	 * The switch statement below computes the next value to be
 	 * concat to the result, as either a range of text or an
 	 * object.
 	 */
 
-	switch (tokenPtr->type) {
-	    case TCL_TOKEN_TEXT:
-		p = tokenPtr->start;
-		length = tokenPtr->size;
-		break;
+        switch (tokenPtr->type) {
+        case TCL_TOKEN_TEXT:
+            p = tokenPtr->start;
+            length = tokenPtr->size;
+            break;
 
-	    case TCL_TOKEN_BS:
-		length = Tcl_UtfBackslash(tokenPtr->start, (int *) NULL,
-			buffer);
-		p = buffer;
-		break;
+        case TCL_TOKEN_BS:
+            length = Tcl_UtfBackslash(tokenPtr->start, (int *)NULL, buffer);
+            p = buffer;
+            break;
 
-	    case TCL_TOKEN_COMMAND:
-		code = Tcl_EvalEx(interp, tokenPtr->start+1, tokenPtr->size-2,
-			0);
-		if (code != TCL_OK) {
-		    goto done;
-		}
-		valuePtr = Tcl_GetObjResult(interp);
-		break;
+        case TCL_TOKEN_COMMAND:
+            code = Tcl_EvalEx(interp, tokenPtr->start + 1, tokenPtr->size - 2, 0);
+            if (code != TCL_OK) {
+                goto done;
+            }
+            valuePtr = Tcl_GetObjResult(interp);
+            break;
 
-	    case TCL_TOKEN_VARIABLE:
-		if (tokenPtr->numComponents == 1) {
-		    indexPtr = NULL;
-		    index = NULL;
-		} else {
-		    code = Tcl_EvalTokensStandard(interp, tokenPtr+2,
-			    tokenPtr->numComponents - 1);
-		    if (code != TCL_OK) {
-			goto done;
-		    }
-		    indexPtr = Tcl_GetObjResult(interp);
-		    Tcl_IncrRefCount(indexPtr);
-		    index = Tcl_GetString(indexPtr);
-		}
+        case TCL_TOKEN_VARIABLE:
+            if (tokenPtr->numComponents == 1) {
+                indexPtr = NULL;
+                index = NULL;
+            } else {
+                code = Tcl_EvalTokensStandard(interp, tokenPtr + 2, tokenPtr->numComponents - 1);
+                if (code != TCL_OK) {
+                    goto done;
+                }
+                indexPtr = Tcl_GetObjResult(interp);
+                Tcl_IncrRefCount(indexPtr);
+                index = Tcl_GetString(indexPtr);
+            }
 
-		/*
+            /*
 		 * We have to make a copy of the variable name in order
 		 * to have a null-terminated string.  We can't make a
 		 * temporary modification to the script to null-terminate
@@ -3297,70 +3121,68 @@ Tcl_EvalTokensStandard(Tcl_Interp * interp, Tcl_Token * tokenPtr, int count)
 		 * reuse the script and be affected by the null character.
 		 */
 
-		if (tokenPtr[1].size <= MAX_VAR_CHARS) {
-		    varName = nameBuffer;
-		} else {
-		    varName = ckalloc((unsigned) (tokenPtr[1].size + 1));
-		}
-		strncpy(varName, tokenPtr[1].start, (size_t) tokenPtr[1].size);
-		varName[tokenPtr[1].size] = 0;
-		valuePtr = Tcl_GetVar2Ex(interp, varName, index,
-			TCL_LEAVE_ERR_MSG);
-		if (varName != nameBuffer) {
-		    ckfree(varName);
-		}
-		if (indexPtr != NULL) {
-		    Tcl_DecrRefCount(indexPtr);
-		}
-		if (valuePtr == NULL) {
-		    code = TCL_ERROR;
-		    goto done;
-		}
-		count -= tokenPtr->numComponents;
-		tokenPtr += tokenPtr->numComponents;
-		break;
+            if (tokenPtr[1].size <= MAX_VAR_CHARS) {
+                varName = nameBuffer;
+            } else {
+                varName = ckalloc((unsigned)(tokenPtr[1].size + 1));
+            }
+            strncpy(varName, tokenPtr[1].start, (size_t)tokenPtr[1].size);
+            varName[tokenPtr[1].size] = 0;
+            valuePtr = Tcl_GetVar2Ex(interp, varName, index, TCL_LEAVE_ERR_MSG);
+            if (varName != nameBuffer) {
+                ckfree(varName);
+            }
+            if (indexPtr != NULL) {
+                Tcl_DecrRefCount(indexPtr);
+            }
+            if (valuePtr == NULL) {
+                code = TCL_ERROR;
+                goto done;
+            }
+            count -= tokenPtr->numComponents;
+            tokenPtr += tokenPtr->numComponents;
+            break;
 
-	    default:
-		panic("unexpected token type in Tcl_EvalTokensStandard");
-	}
+        default:
+            panic("unexpected token type in Tcl_EvalTokensStandard");
+        }
 
-	/*
+        /*
 	 * If valuePtr isn't NULL, the next piece of text comes from that
 	 * object; otherwise, take length bytes starting at p.
 	 */
 
-	if (resultPtr == NULL) {
-	    if (valuePtr != NULL) {
-		resultPtr = valuePtr;
-	    } else {
-		resultPtr = Tcl_NewStringObj(p, length);
-	    }
-	    Tcl_IncrRefCount(resultPtr);
-	} else {
-	    if (Tcl_IsShared(resultPtr)) {
-		Tcl_DecrRefCount(resultPtr);
-		resultPtr = Tcl_DuplicateObj(resultPtr);
-		Tcl_IncrRefCount(resultPtr);
-	    }
-	    if (valuePtr != NULL) {
-		p = Tcl_GetStringFromObj(valuePtr, &length);
-	    }
-	    Tcl_AppendToObj(resultPtr, p, length);
-	}
+        if (resultPtr == NULL) {
+            if (valuePtr != NULL) {
+                resultPtr = valuePtr;
+            } else {
+                resultPtr = Tcl_NewStringObj(p, length);
+            }
+            Tcl_IncrRefCount(resultPtr);
+        } else {
+            if (Tcl_IsShared(resultPtr)) {
+                Tcl_DecrRefCount(resultPtr);
+                resultPtr = Tcl_DuplicateObj(resultPtr);
+                Tcl_IncrRefCount(resultPtr);
+            }
+            if (valuePtr != NULL) {
+                p = Tcl_GetStringFromObj(valuePtr, &length);
+            }
+            Tcl_AppendToObj(resultPtr, p, length);
+        }
     }
     if (resultPtr != NULL) {
-	Tcl_SetObjResult(interp, resultPtr);
+        Tcl_SetObjResult(interp, resultPtr);
     } else {
-	code = TCL_ERROR;
+        code = TCL_ERROR;
     }
 
-    done:
+done:
     if (resultPtr != NULL) {
-	Tcl_DecrRefCount(resultPtr);
+        Tcl_DecrRefCount(resultPtr);
     }
     return code;
 }
-
 
 /*
  *----------------------------------------------------------------------
@@ -3389,23 +3211,21 @@ Tcl_EvalTokensStandard(Tcl_Interp * interp, Tcl_Token * tokenPtr, int count)
  * used in the core any longer. It is only kept for backward compatibility.
  */
 
-Tcl_Obj *
-Tcl_EvalTokens(Tcl_Interp * interp, Tcl_Token * tokenPtr, int count)
+Tcl_Obj *Tcl_EvalTokens(Tcl_Interp *interp, Tcl_Token *tokenPtr, int count)
 {
     int code;
     Tcl_Obj *resPtr;
 
     code = Tcl_EvalTokensStandard(interp, tokenPtr, count);
     if (code == TCL_OK) {
-	resPtr = Tcl_GetObjResult(interp);
-	Tcl_IncrRefCount(resPtr);
-	Tcl_ResetResult(interp);
-	return resPtr;
+        resPtr = Tcl_GetObjResult(interp);
+        Tcl_IncrRefCount(resPtr);
+        Tcl_ResetResult(interp);
+        return resPtr;
     } else {
-	return NULL;
+        return NULL;
     }
 }
-
 
 /*
  *----------------------------------------------------------------------
@@ -3428,17 +3248,16 @@ Tcl_EvalTokens(Tcl_Interp * interp, Tcl_Token * tokenPtr, int count)
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_EvalEx(Tcl_Interp * interp, CONST char * script, int numBytes, int flags)
+int Tcl_EvalEx(Tcl_Interp *interp, CONST char *script, int numBytes, int flags)
 {
-    Interp *iPtr = (Interp *) interp;
+    Interp *iPtr = (Interp *)interp;
     CONST char *p, *next;
     Tcl_Parse parse;
 #define NUM_STATIC_OBJS 20
     Tcl_Obj *staticObjArray[NUM_STATIC_OBJS], **objv;
     Tcl_Token *tokenPtr;
     int i, code, commandLength, bytesLeft, nested;
-    CallFrame *savedVarFramePtr;   /* Saves old copy of iPtr->varFramePtr
+    CallFrame *savedVarFramePtr; /* Saves old copy of iPtr->varFramePtr
 				    * in case TCL_EVAL_GLOBAL was set. */
     int allowExceptions = (iPtr->evalFlags & TCL_ALLOW_EXCEPTIONS);
 
@@ -3451,13 +3270,13 @@ Tcl_EvalEx(Tcl_Interp * interp, CONST char * script, int numBytes, int flags)
     int gotParse = 0, objectsUsed = 0;
 
     if (numBytes < 0) {
-	numBytes = strlen(script);
+        numBytes = strlen(script);
     }
     Tcl_ResetResult(interp);
 
     savedVarFramePtr = iPtr->varFramePtr;
     if (flags & TCL_EVAL_GLOBAL) {
-	iPtr->varFramePtr = NULL;
+        iPtr->varFramePtr = NULL;
     }
 
     /*
@@ -3469,112 +3288,107 @@ Tcl_EvalEx(Tcl_Interp * interp, CONST char * script, int numBytes, int flags)
     p = script;
     bytesLeft = numBytes;
     if (iPtr->evalFlags & TCL_BRACKET_TERM) {
-	nested = 1;
+        nested = 1;
     } else {
-	nested = 0;
+        nested = 0;
     }
     iPtr->evalFlags = 0;
     do {
-	if (Tcl_ParseCommand(interp, p, bytesLeft, nested, &parse)
-	        != TCL_OK) {
-	    code = TCL_ERROR;
-	    goto error;
-	}
-	gotParse = 1;
+        if (Tcl_ParseCommand(interp, p, bytesLeft, nested, &parse) != TCL_OK) {
+            code = TCL_ERROR;
+            goto error;
+        }
+        gotParse = 1;
 
-	if (nested && parse.term == (script + numBytes)) {
-	    /*
+        if (nested && parse.term == (script + numBytes)) {
+            /*
 	     * A nested script can only terminate in ']'. If
 	     * the parsing got terminated at the end of the script,
 	     * there was no closing ']'.  Report the syntax error.
 	     */
 
-	    code = TCL_ERROR;
-	    goto error;
-	}
+            code = TCL_ERROR;
+            goto error;
+        }
 
-	if (parse.numWords > 0) {
-	    /*
+        if (parse.numWords > 0) {
+            /*
 	     * Generate an array of objects for the words of the command.
 	     */
 
-	    if (parse.numWords <= NUM_STATIC_OBJS) {
-		objv = staticObjArray;
-	    } else {
-		objv = (Tcl_Obj **) ckalloc((unsigned)
-		    (parse.numWords * sizeof (Tcl_Obj *)));
-	    }
-	    for (objectsUsed = 0, tokenPtr = parse.tokenPtr;
-		    objectsUsed < parse.numWords;
-		    objectsUsed++, tokenPtr += (tokenPtr->numComponents + 1)) {
-		code = Tcl_EvalTokensStandard(interp, tokenPtr+1,
-		            tokenPtr->numComponents);
-		if (code == TCL_OK) {
-		    objv[objectsUsed] = Tcl_GetObjResult(interp);
-		    Tcl_IncrRefCount(objv[objectsUsed]);
-		} else {
-		    goto error;
-		}
-	    }
+            if (parse.numWords <= NUM_STATIC_OBJS) {
+                objv = staticObjArray;
+            } else {
+                objv = (Tcl_Obj **)ckalloc((unsigned)(parse.numWords * sizeof(Tcl_Obj *)));
+            }
+            for (objectsUsed = 0, tokenPtr = parse.tokenPtr; objectsUsed < parse.numWords;
+                 objectsUsed++, tokenPtr += (tokenPtr->numComponents + 1)) {
+                code = Tcl_EvalTokensStandard(interp, tokenPtr + 1, tokenPtr->numComponents);
+                if (code == TCL_OK) {
+                    objv[objectsUsed] = Tcl_GetObjResult(interp);
+                    Tcl_IncrRefCount(objv[objectsUsed]);
+                } else {
+                    goto error;
+                }
+            }
 
-	    /*
+            /*
 	     * Execute the command and free the objects for its words.
 	     */
 
-	    iPtr->numLevels++;
-	    code = TclEvalObjvInternal(interp, objectsUsed, objv,
-	            parse.commandStart, parse.commandSize, 0);
-	    iPtr->numLevels--;
-	    if (code != TCL_OK) {
-		if (iPtr->numLevels == 0) {
-		    if (code == TCL_RETURN) {
-			code = TclUpdateReturnInfo(iPtr);
-		    }
-		    if ((code != TCL_OK) && (code != TCL_ERROR)
-			&& !allowExceptions) {
-			ProcessUnexpectedResult(interp, code);
-			code = TCL_ERROR;
-		    }
-		}
-		goto error;
-	    }
-	    for (i = 0; i < objectsUsed; i++) {
-		Tcl_DecrRefCount(objv[i]);
-	    }
-	    objectsUsed = 0;
-	    if (objv != staticObjArray) {
-		ckfree((char *) objv);
-		objv = staticObjArray;
-	    }
-	}
+            iPtr->numLevels++;
+            code = TclEvalObjvInternal(interp, objectsUsed, objv, parse.commandStart,
+                                       parse.commandSize, 0);
+            iPtr->numLevels--;
+            if (code != TCL_OK) {
+                if (iPtr->numLevels == 0) {
+                    if (code == TCL_RETURN) {
+                        code = TclUpdateReturnInfo(iPtr);
+                    }
+                    if ((code != TCL_OK) && (code != TCL_ERROR) && !allowExceptions) {
+                        ProcessUnexpectedResult(interp, code);
+                        code = TCL_ERROR;
+                    }
+                }
+                goto error;
+            }
+            for (i = 0; i < objectsUsed; i++) {
+                Tcl_DecrRefCount(objv[i]);
+            }
+            objectsUsed = 0;
+            if (objv != staticObjArray) {
+                ckfree((char *)objv);
+                objv = staticObjArray;
+            }
+        }
 
-	/*
+        /*
 	 * Advance to the next command in the script.
 	 */
 
-	next = parse.commandStart + parse.commandSize;
-	bytesLeft -= next - p;
-	p = next;
-	Tcl_FreeParse(&parse);
-	gotParse = 0;
-	if (nested && (*parse.term == ']')) {
-	    /*
+        next = parse.commandStart + parse.commandSize;
+        bytesLeft -= next - p;
+        p = next;
+        Tcl_FreeParse(&parse);
+        gotParse = 0;
+        if (nested && (*parse.term == ']')) {
+            /*
 	     * We get here in the special case where the TCL_BRACKET_TERM
 	     * flag was set in the interpreter and the latest parsed command
 	     * was terminated by the matching close-bracket we seek.
 	     * Return immediately.
 	     */
 
-	    iPtr->termOffset = (p - 1) - script;
-	    iPtr->varFramePtr = savedVarFramePtr;
-	    return TCL_OK;
-	}
+            iPtr->termOffset = (p - 1) - script;
+            iPtr->varFramePtr = savedVarFramePtr;
+            return TCL_OK;
+        }
     } while (bytesLeft > 0);
     iPtr->termOffset = p - script;
     iPtr->varFramePtr = savedVarFramePtr;
     return TCL_OK;
 
-    error:
+error:
     /*
      * Generate various pieces of error information, such as the line
      * number where the error occurred and information to add to the
@@ -3583,28 +3397,28 @@ Tcl_EvalEx(Tcl_Interp * interp, CONST char * script, int numBytes, int flags)
      */
 
     if ((code == TCL_ERROR) && !(iPtr->flags & ERR_ALREADY_LOGGED)) {
-	commandLength = parse.commandSize;
-	if (parse.term == parse.commandStart + commandLength - 1) {
-	    /*
+        commandLength = parse.commandSize;
+        if (parse.term == parse.commandStart + commandLength - 1) {
+            /*
 	     * The terminator character (such as ; or ]) of the command where
 	     * the error occurred is the last character in the parsed command.
 	     * Reduce the length by one so that the error message doesn't
 	     * include the terminator character.
 	     */
 
-	    commandLength -= 1;
-	}
-	Tcl_LogCommandInfo(interp, script, parse.commandStart, commandLength);
+            commandLength -= 1;
+        }
+        Tcl_LogCommandInfo(interp, script, parse.commandStart, commandLength);
     }
 
     for (i = 0; i < objectsUsed; i++) {
-	Tcl_DecrRefCount(objv[i]);
+        Tcl_DecrRefCount(objv[i]);
     }
     if (gotParse) {
-	Tcl_FreeParse(&parse);
+        Tcl_FreeParse(&parse);
     }
     if (objv != staticObjArray) {
-	ckfree((char *) objv);
+        ckfree((char *)objv);
     }
     iPtr->varFramePtr = savedVarFramePtr;
 
@@ -3618,8 +3432,8 @@ Tcl_EvalEx(Tcl_Interp * interp, CONST char * script, int numBytes, int flags)
     p = next;
 
     if (!nested) {
-	iPtr->termOffset = p - script;
-	return code;
+        iPtr->termOffset = p - script;
+        return code;
     }
 
     /*
@@ -3636,55 +3450,53 @@ Tcl_EvalEx(Tcl_Interp * interp, CONST char * script, int numBytes, int flags)
 
     next = NULL;
     while (bytesLeft && (*parse.term != ']')) {
-	if (TCL_OK != Tcl_ParseCommand(NULL, p, bytesLeft, 1, &parse)) {
-	    /*
+        if (TCL_OK != Tcl_ParseCommand(NULL, p, bytesLeft, 1, &parse)) {
+            /*
 	     * Syntax error.  Set the termOffset to the beginning of
 	     * the last command parsed.
 	     */
 
-	    if (next == NULL) {
-	        iPtr->termOffset = (parse.commandStart - 1) - script;
-	    } else {
-	        iPtr->termOffset = (next - 1) - script;
-	    }
-	    return code;
-	}
-	next = parse.commandStart + parse.commandSize;
-	bytesLeft -= next - p;
-	p = next;
-	next = parse.commandStart;
-	Tcl_FreeParse(&parse);
+            if (next == NULL) {
+                iPtr->termOffset = (parse.commandStart - 1) - script;
+            } else {
+                iPtr->termOffset = (next - 1) - script;
+            }
+            return code;
+        }
+        next = parse.commandStart + parse.commandSize;
+        bytesLeft -= next - p;
+        p = next;
+        next = parse.commandStart;
+        Tcl_FreeParse(&parse);
     }
 
     if (bytesLeft) {
-	/*
+        /*
 	 * parse.term points to the close-bracket.
 	 */
 
-	iPtr->termOffset = parse.term - script;
+        iPtr->termOffset = parse.term - script;
     } else if (parse.term == script + numBytes) {
-	/*
+        /*
 	 * There was no close-bracket.  Syntax error.
 	 */
 
-	iPtr->termOffset = parse.term - script;
-	Tcl_SetObjResult(interp,
-		Tcl_NewStringObj("missing close-bracket", -1));
-	return TCL_ERROR;
+        iPtr->termOffset = parse.term - script;
+        Tcl_SetObjResult(interp, Tcl_NewStringObj("missing close-bracket", -1));
+        return TCL_ERROR;
     } else if (*parse.term != ']') {
-	/*
+        /*
 	 * There was no close-bracket.  Syntax error.
 	 */
 
-	iPtr->termOffset = (parse.term + 1) - script;
-	Tcl_SetObjResult(interp,
-		Tcl_NewStringObj("missing close-bracket", -1));
-	return TCL_ERROR;
+        iPtr->termOffset = (parse.term + 1) - script;
+        Tcl_SetObjResult(interp, Tcl_NewStringObj("missing close-bracket", -1));
+        return TCL_ERROR;
     } else {
-	/*
+        /*
 	 * parse.term points to the close-bracket.
 	 */
-	iPtr->termOffset = parse.term - script;
+        iPtr->termOffset = parse.term - script;
     }
     return code;
 }
@@ -3713,8 +3525,7 @@ Tcl_EvalEx(Tcl_Interp * interp, CONST char * script, int numBytes, int flags)
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_Eval(Tcl_Interp * interp, CONST char * string)
+int Tcl_Eval(Tcl_Interp *interp, CONST char *string)
 {
     int code = Tcl_EvalEx(interp, string, -1, 0);
 
@@ -3724,8 +3535,7 @@ Tcl_Eval(Tcl_Interp * interp, CONST char * string)
      * back into the string result (some callers may expect it there).
      */
 
-    Tcl_SetResult(interp, TclGetString(Tcl_GetObjResult(interp)),
-	    TCL_VOLATILE);
+    Tcl_SetResult(interp, TclGetString(Tcl_GetObjResult(interp)), TCL_VOLATILE);
     return code;
 }
 
@@ -3747,15 +3557,13 @@ Tcl_Eval(Tcl_Interp * interp, CONST char * string)
  */
 
 #undef Tcl_EvalObj
-int
-Tcl_EvalObj(Tcl_Interp * interp, Tcl_Obj * objPtr)
+int Tcl_EvalObj(Tcl_Interp *interp, Tcl_Obj *objPtr)
 {
     return Tcl_EvalObjEx(interp, objPtr, 0);
 }
 
 #undef Tcl_GlobalEvalObj
-int
-Tcl_GlobalEvalObj(Tcl_Interp * interp, Tcl_Obj * objPtr)
+int Tcl_GlobalEvalObj(Tcl_Interp *interp, Tcl_Obj *objPtr)
 {
     return Tcl_EvalObjEx(interp, objPtr, TCL_EVAL_GLOBAL);
 }
@@ -3786,21 +3594,20 @@ Tcl_GlobalEvalObj(Tcl_Interp * interp, Tcl_Obj * objPtr)
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_EvalObjEx(Tcl_Interp * interp, register Tcl_Obj * objPtr, int flags)
+int Tcl_EvalObjEx(Tcl_Interp *interp, register Tcl_Obj *objPtr, int flags)
 {
-    register Interp *iPtr = (Interp *) interp;
+    register Interp *iPtr = (Interp *)interp;
     char *script;
     int numSrcBytes;
     int result;
-    CallFrame *savedVarFramePtr;	/* Saves old copy of iPtr->varFramePtr
+    CallFrame *savedVarFramePtr; /* Saves old copy of iPtr->varFramePtr
 					 * in case TCL_EVAL_GLOBAL was set. */
     int allowExceptions = (iPtr->evalFlags & TCL_ALLOW_EXCEPTIONS);
 
     Tcl_IncrRefCount(objPtr);
 
     if ((iPtr->flags & USE_EVAL_DIRECT) || (flags & TCL_EVAL_DIRECT)) {
-	/*
+        /*
 	 * We're not supposed to use the compiler or byte-code interpreter.
 	 * Let Tcl_EvalEx evaluate the command directly (and probably
 	 * more slowly).
@@ -3814,57 +3621,54 @@ Tcl_EvalObjEx(Tcl_Interp * interp, register Tcl_Obj * objPtr, int flags)
 	 * USE_EVAL_DIRECT is a special flag used for testing purpose only
 	 * (ensure we go into the TCL_EVAL_DIRECT path, avoiding opt)
 	 */
-	if (!(iPtr->flags & USE_EVAL_DIRECT) &&
-		(objPtr->typePtr == &tclListType) && /* is a list... */
-		(objPtr->bytes == NULL) /* ...without a string rep */) {
-	    register List *listRepPtr =
-		(List *) objPtr->internalRep.twoPtrValue.ptr1;
-	    result = Tcl_EvalObjv(interp, listRepPtr->elemCount,
-		    listRepPtr->elements, flags);
-	} else {
-	    script = Tcl_GetStringFromObj(objPtr, &numSrcBytes);
-	    result = Tcl_EvalEx(interp, script, numSrcBytes, flags);
-	}
+        if (!(iPtr->flags & USE_EVAL_DIRECT) &&
+            (objPtr->typePtr == &tclListType) && /* is a list... */
+            (objPtr->bytes == NULL) /* ...without a string rep */) {
+            register List *listRepPtr = (List *)objPtr->internalRep.twoPtrValue.ptr1;
+            result = Tcl_EvalObjv(interp, listRepPtr->elemCount, listRepPtr->elements, flags);
+        } else {
+            script = Tcl_GetStringFromObj(objPtr, &numSrcBytes);
+            result = Tcl_EvalEx(interp, script, numSrcBytes, flags);
+        }
     } else {
-	/*
+        /*
 	 * Let the compiler/engine subsystem do the evaluation.
 	 */
 
-	savedVarFramePtr = iPtr->varFramePtr;
-	if (flags & TCL_EVAL_GLOBAL) {
-	    iPtr->varFramePtr = NULL;
-	}
+        savedVarFramePtr = iPtr->varFramePtr;
+        if (flags & TCL_EVAL_GLOBAL) {
+            iPtr->varFramePtr = NULL;
+        }
 
-	result = TclCompEvalObj(interp, objPtr);
+        result = TclCompEvalObj(interp, objPtr);
 
-	/*
+        /*
 	 * If we are again at the top level, process any unusual
 	 * return code returned by the evaluated code.
 	 */
 
-	if (iPtr->numLevels == 0) {
-	    if (result == TCL_RETURN) {
-		result = TclUpdateReturnInfo(iPtr);
-	    }
-	    if ((result != TCL_OK) && (result != TCL_ERROR)
-	        && !allowExceptions) {
-		ProcessUnexpectedResult(interp, result);
-		result = TCL_ERROR;
+        if (iPtr->numLevels == 0) {
+            if (result == TCL_RETURN) {
+                result = TclUpdateReturnInfo(iPtr);
+            }
+            if ((result != TCL_OK) && (result != TCL_ERROR) && !allowExceptions) {
+                ProcessUnexpectedResult(interp, result);
+                result = TCL_ERROR;
 
-		/*
+                /*
 		 * If an error was created here, record information about
 		 * what was being executed when the error occurred.
 		 */
 
-		if (!(iPtr->flags & ERR_ALREADY_LOGGED)) {
-		    script = Tcl_GetStringFromObj(objPtr, &numSrcBytes);
-		    Tcl_LogCommandInfo(interp, script, script, numSrcBytes);
-		    iPtr->flags &= ~ERR_ALREADY_LOGGED;
-		}
-	    }
-	}
-	iPtr->evalFlags = 0;
-	iPtr->varFramePtr = savedVarFramePtr;
+                if (!(iPtr->flags & ERR_ALREADY_LOGGED)) {
+                    script = Tcl_GetStringFromObj(objPtr, &numSrcBytes);
+                    Tcl_LogCommandInfo(interp, script, script, numSrcBytes);
+                    iPtr->flags &= ~ERR_ALREADY_LOGGED;
+                }
+            }
+        }
+        iPtr->evalFlags = 0;
+        iPtr->varFramePtr = savedVarFramePtr;
     }
 
     TclDecrRefCount(objPtr);
@@ -3891,21 +3695,18 @@ Tcl_EvalObjEx(Tcl_Interp * interp, register Tcl_Obj * objPtr, int flags)
  *----------------------------------------------------------------------
  */
 
-static void
-ProcessUnexpectedResult(Tcl_Interp * interp, int returnCode)
+static void ProcessUnexpectedResult(Tcl_Interp *interp, int returnCode)
 {
     Tcl_ResetResult(interp);
     if (returnCode == TCL_BREAK) {
-	Tcl_AppendToObj(Tcl_GetObjResult(interp),
-	        "invoked \"break\" outside of a loop", -1);
+        Tcl_AppendToObj(Tcl_GetObjResult(interp), "invoked \"break\" outside of a loop", -1);
     } else if (returnCode == TCL_CONTINUE) {
-	Tcl_AppendToObj(Tcl_GetObjResult(interp),
-		"invoked \"continue\" outside of a loop", -1);
+        Tcl_AppendToObj(Tcl_GetObjResult(interp), "invoked \"continue\" outside of a loop", -1);
     } else {
         char buf[30 + TCL_INTEGER_SPACE];
 
-	sprintf(buf, "command returned bad code: %d", returnCode);
-	Tcl_SetResult(interp, buf, TCL_VOLATILE);
+        sprintf(buf, "command returned bad code: %d", returnCode);
+        Tcl_SetResult(interp, buf, TCL_VOLATILE);
     }
 }
 
@@ -3930,8 +3731,7 @@ ProcessUnexpectedResult(Tcl_Interp * interp, int returnCode)
  *---------------------------------------------------------------------------
  */
 
-int
-Tcl_ExprLong(Tcl_Interp * interp, CONST char * string, long * ptr)
+int Tcl_ExprLong(Tcl_Interp *interp, CONST char *string, long *ptr)
 {
     register Tcl_Obj *exprPtr;
     Tcl_Obj *resultPtr;
@@ -3939,46 +3739,43 @@ Tcl_ExprLong(Tcl_Interp * interp, CONST char * string, long * ptr)
     int result = TCL_OK;
 
     if (length > 0) {
-	exprPtr = Tcl_NewStringObj(string, length);
-	Tcl_IncrRefCount(exprPtr);
-	result = Tcl_ExprObj(interp, exprPtr, &resultPtr);
-	if (result == TCL_OK) {
-	    /*
+        exprPtr = Tcl_NewStringObj(string, length);
+        Tcl_IncrRefCount(exprPtr);
+        result = Tcl_ExprObj(interp, exprPtr, &resultPtr);
+        if (result == TCL_OK) {
+            /*
 	     * Store an integer based on the expression result.
 	     */
 
-	    if (resultPtr->typePtr == &tclIntType) {
-		*ptr = resultPtr->internalRep.longValue;
-	    } else if (resultPtr->typePtr == &tclDoubleType) {
-		*ptr = (long) resultPtr->internalRep.doubleValue;
-	    } else {
-		Tcl_SetResult(interp,
-		        "expression didn't have numeric value", TCL_STATIC);
-		result = TCL_ERROR;
-	    }
-	    Tcl_DecrRefCount(resultPtr);  /* discard the result object */
-	} else {
-	    /*
+            if (resultPtr->typePtr == &tclIntType) {
+                *ptr = resultPtr->internalRep.longValue;
+            } else if (resultPtr->typePtr == &tclDoubleType) {
+                *ptr = (long)resultPtr->internalRep.doubleValue;
+            } else {
+                Tcl_SetResult(interp, "expression didn't have numeric value", TCL_STATIC);
+                result = TCL_ERROR;
+            }
+            Tcl_DecrRefCount(resultPtr); /* discard the result object */
+        } else {
+            /*
 	     * Move the interpreter's object result to the string result,
 	     * then reset the object result.
 	     */
 
-	    Tcl_SetResult(interp, TclGetString(Tcl_GetObjResult(interp)),
-	            TCL_VOLATILE);
-	}
-	Tcl_DecrRefCount(exprPtr);  /* discard the expression object */
+            Tcl_SetResult(interp, TclGetString(Tcl_GetObjResult(interp)), TCL_VOLATILE);
+        }
+        Tcl_DecrRefCount(exprPtr); /* discard the expression object */
     } else {
-	/*
+        /*
 	 * An empty string. Just set the result integer to 0.
 	 */
 
-	*ptr = 0;
+        *ptr = 0;
     }
     return result;
 }
 
-int
-Tcl_ExprDouble(Tcl_Interp * interp, CONST char * string, double * ptr)
+int Tcl_ExprDouble(Tcl_Interp *interp, CONST char *string, double *ptr)
 {
     register Tcl_Obj *exprPtr;
     Tcl_Obj *resultPtr;
@@ -3986,46 +3783,43 @@ Tcl_ExprDouble(Tcl_Interp * interp, CONST char * string, double * ptr)
     int result = TCL_OK;
 
     if (length > 0) {
-	exprPtr = Tcl_NewStringObj(string, length);
-	Tcl_IncrRefCount(exprPtr);
-	result = Tcl_ExprObj(interp, exprPtr, &resultPtr);
-	if (result == TCL_OK) {
-	    /*
+        exprPtr = Tcl_NewStringObj(string, length);
+        Tcl_IncrRefCount(exprPtr);
+        result = Tcl_ExprObj(interp, exprPtr, &resultPtr);
+        if (result == TCL_OK) {
+            /*
 	     * Store a double  based on the expression result.
 	     */
 
-	    if (resultPtr->typePtr == &tclIntType) {
-		*ptr = (double) resultPtr->internalRep.longValue;
-	    } else if (resultPtr->typePtr == &tclDoubleType) {
-		*ptr = resultPtr->internalRep.doubleValue;
-	    } else {
-		Tcl_SetResult(interp,
-		        "expression didn't have numeric value", TCL_STATIC);
-		result = TCL_ERROR;
-	    }
-	    Tcl_DecrRefCount(resultPtr);  /* discard the result object */
-	} else {
-	    /*
+            if (resultPtr->typePtr == &tclIntType) {
+                *ptr = (double)resultPtr->internalRep.longValue;
+            } else if (resultPtr->typePtr == &tclDoubleType) {
+                *ptr = resultPtr->internalRep.doubleValue;
+            } else {
+                Tcl_SetResult(interp, "expression didn't have numeric value", TCL_STATIC);
+                result = TCL_ERROR;
+            }
+            Tcl_DecrRefCount(resultPtr); /* discard the result object */
+        } else {
+            /*
 	     * Move the interpreter's object result to the string result,
 	     * then reset the object result.
 	     */
 
-	    Tcl_SetResult(interp, TclGetString(Tcl_GetObjResult(interp)),
-	            TCL_VOLATILE);
-	}
-	Tcl_DecrRefCount(exprPtr);  /* discard the expression object */
+            Tcl_SetResult(interp, TclGetString(Tcl_GetObjResult(interp)), TCL_VOLATILE);
+        }
+        Tcl_DecrRefCount(exprPtr); /* discard the expression object */
     } else {
-	/*
+        /*
 	 * An empty string. Just set the result double to 0.0.
 	 */
 
-	*ptr = 0.0;
+        *ptr = 0.0;
     }
     return result;
 }
 
-int
-Tcl_ExprBoolean(Tcl_Interp * interp, CONST char * string, int * ptr)
+int Tcl_ExprBoolean(Tcl_Interp *interp, CONST char *string, int *ptr)
 {
     register Tcl_Obj *exprPtr;
     Tcl_Obj *resultPtr;
@@ -4033,39 +3827,38 @@ Tcl_ExprBoolean(Tcl_Interp * interp, CONST char * string, int * ptr)
     int result = TCL_OK;
 
     if (length > 0) {
-	exprPtr = Tcl_NewStringObj(string, length);
-	Tcl_IncrRefCount(exprPtr);
-	result = Tcl_ExprObj(interp, exprPtr, &resultPtr);
-	if (result == TCL_OK) {
-	    /*
+        exprPtr = Tcl_NewStringObj(string, length);
+        Tcl_IncrRefCount(exprPtr);
+        result = Tcl_ExprObj(interp, exprPtr, &resultPtr);
+        if (result == TCL_OK) {
+            /*
 	     * Store a boolean based on the expression result.
 	     */
 
-	    if (resultPtr->typePtr == &tclIntType) {
-		*ptr = (resultPtr->internalRep.longValue != 0);
-	    } else if (resultPtr->typePtr == &tclDoubleType) {
-		*ptr = (resultPtr->internalRep.doubleValue != 0.0);
-	    } else {
-		result = Tcl_GetBooleanFromObj(interp, resultPtr, ptr);
-	    }
-	    Tcl_DecrRefCount(resultPtr);  /* discard the result object */
-	}
-	if (result != TCL_OK) {
-	    /*
+            if (resultPtr->typePtr == &tclIntType) {
+                *ptr = (resultPtr->internalRep.longValue != 0);
+            } else if (resultPtr->typePtr == &tclDoubleType) {
+                *ptr = (resultPtr->internalRep.doubleValue != 0.0);
+            } else {
+                result = Tcl_GetBooleanFromObj(interp, resultPtr, ptr);
+            }
+            Tcl_DecrRefCount(resultPtr); /* discard the result object */
+        }
+        if (result != TCL_OK) {
+            /*
 	     * Move the interpreter's object result to the string result,
 	     * then reset the object result.
 	     */
 
-	    Tcl_SetResult(interp, TclGetString(Tcl_GetObjResult(interp)),
-	            TCL_VOLATILE);
-	}
-	Tcl_DecrRefCount(exprPtr); /* discard the expression object */
+            Tcl_SetResult(interp, TclGetString(Tcl_GetObjResult(interp)), TCL_VOLATILE);
+        }
+        Tcl_DecrRefCount(exprPtr); /* discard the expression object */
     } else {
-	/*
+        /*
 	 * An empty string. Just set the result boolean to 0 (false).
 	 */
 
-	*ptr = 0;
+        *ptr = 0;
     }
     return result;
 }
@@ -4092,68 +3885,65 @@ Tcl_ExprBoolean(Tcl_Interp * interp, CONST char * string, int * ptr)
  *--------------------------------------------------------------
  */
 
-int
-Tcl_ExprLongObj(Tcl_Interp * interp, register Tcl_Obj * objPtr, long * ptr)
+int Tcl_ExprLongObj(Tcl_Interp *interp, register Tcl_Obj *objPtr, long *ptr)
 {
     Tcl_Obj *resultPtr;
     int result;
 
     result = Tcl_ExprObj(interp, objPtr, &resultPtr);
     if (result == TCL_OK) {
-	if (resultPtr->typePtr == &tclIntType) {
-	    *ptr = resultPtr->internalRep.longValue;
-	} else if (resultPtr->typePtr == &tclDoubleType) {
-	    *ptr = (long) resultPtr->internalRep.doubleValue;
-	} else {
-	    result = Tcl_GetLongFromObj(interp, resultPtr, ptr);
-	    if (result != TCL_OK) {
-		return result;
-	    }
-	}
-	Tcl_DecrRefCount(resultPtr);  /* discard the result object */
+        if (resultPtr->typePtr == &tclIntType) {
+            *ptr = resultPtr->internalRep.longValue;
+        } else if (resultPtr->typePtr == &tclDoubleType) {
+            *ptr = (long)resultPtr->internalRep.doubleValue;
+        } else {
+            result = Tcl_GetLongFromObj(interp, resultPtr, ptr);
+            if (result != TCL_OK) {
+                return result;
+            }
+        }
+        Tcl_DecrRefCount(resultPtr); /* discard the result object */
     }
     return result;
 }
 
-int
-Tcl_ExprDoubleObj(Tcl_Interp * interp, register Tcl_Obj * objPtr, double * ptr)
+int Tcl_ExprDoubleObj(Tcl_Interp *interp, register Tcl_Obj *objPtr, double *ptr)
 {
     Tcl_Obj *resultPtr;
     int result;
 
     result = Tcl_ExprObj(interp, objPtr, &resultPtr);
     if (result == TCL_OK) {
-	if (resultPtr->typePtr == &tclIntType) {
-	    *ptr = (double) resultPtr->internalRep.longValue;
-	} else if (resultPtr->typePtr == &tclDoubleType) {
-	    *ptr = resultPtr->internalRep.doubleValue;
-	} else {
-	    result = Tcl_GetDoubleFromObj(interp, resultPtr, ptr);
-	    if (result != TCL_OK) {
-		return result;
-	    }
-	}
-	Tcl_DecrRefCount(resultPtr);  /* discard the result object */
+        if (resultPtr->typePtr == &tclIntType) {
+            *ptr = (double)resultPtr->internalRep.longValue;
+        } else if (resultPtr->typePtr == &tclDoubleType) {
+            *ptr = resultPtr->internalRep.doubleValue;
+        } else {
+            result = Tcl_GetDoubleFromObj(interp, resultPtr, ptr);
+            if (result != TCL_OK) {
+                return result;
+            }
+        }
+        Tcl_DecrRefCount(resultPtr); /* discard the result object */
     }
     return result;
 }
 
-int
-Tcl_ExprBooleanObj(Tcl_Interp * interp, register Tcl_Obj * objPtr, int * ptr)
+int Tcl_ExprBooleanObj(Tcl_Interp *interp, register Tcl_Obj *objPtr, int *ptr)
 {
     Tcl_Obj *resultPtr;
     int result;
 
     result = Tcl_ExprObj(interp, objPtr, &resultPtr);
     if (result == TCL_OK) {
-	if (resultPtr->typePtr == &tclIntType) {
-	    *ptr = (resultPtr->internalRep.longValue != 0);
-	} else if (resultPtr->typePtr == &tclDoubleType) {
-	    *ptr = (resultPtr->internalRep.doubleValue != 0.0);
-	} else {
-	    result = Tcl_GetBooleanFromObj(interp, resultPtr, ptr);
-	}
-	Tcl_DecrRefCount(resultPtr);  /* discard the result object */
+        if (resultPtr->typePtr == &tclIntType) {
+            *ptr = (resultPtr->internalRep.longValue != 0);
+        } else if (resultPtr->typePtr == &tclDoubleType) {
+            *ptr = (resultPtr->internalRep.doubleValue != 0.0);
+        } else {
+            result = Tcl_GetBooleanFromObj(interp, resultPtr, ptr);
+        }
+        Tcl_DecrRefCount(resultPtr); /* discard the result object */
     }
     return result;
 }
@@ -4177,8 +3967,7 @@ Tcl_ExprBooleanObj(Tcl_Interp * interp, register Tcl_Obj * objPtr, int * ptr)
  *----------------------------------------------------------------------
  */
 
-int
-TclInvoke(Tcl_Interp * interp, int argc, register CONST char ** argv, int flags)
+int TclInvoke(Tcl_Interp *interp, int argc, register CONST char **argv, int flags)
 {
     register Tcl_Obj *objPtr;
     register int i;
@@ -4201,14 +3990,13 @@ TclInvoke(Tcl_Interp * interp, int argc, register CONST char ** argv, int flags)
      */
 
     if ((argc + 1) > NUM_ARGS) {
-	objv = (Tcl_Obj **)
-	    ckalloc((unsigned)(argc + 1) * sizeof(Tcl_Obj *));
+        objv = (Tcl_Obj **)ckalloc((unsigned)(argc + 1) * sizeof(Tcl_Obj *));
     }
 
-    for (i = 0;  i < argc;  i++) {
-	length = strlen(argv[i]);
-	objv[i] = Tcl_NewStringObj(argv[i], length);
-	Tcl_IncrRefCount(objv[i]);
+    for (i = 0; i < argc; i++) {
+        length = strlen(argv[i]);
+        objv[i] = Tcl_NewStringObj(argv[i], length);
+        Tcl_IncrRefCount(objv[i]);
     }
     objv[argc] = 0;
 
@@ -4223,17 +4011,16 @@ TclInvoke(Tcl_Interp * interp, int argc, register CONST char ** argv, int flags)
      * then reset the object result.
      */
 
-    Tcl_SetResult(interp, TclGetString(Tcl_GetObjResult(interp)),
-	    TCL_VOLATILE);
+    Tcl_SetResult(interp, TclGetString(Tcl_GetObjResult(interp)), TCL_VOLATILE);
 
     /*
      * Decrement the ref counts on the objv elements since we are done
      * with them.
      */
 
-    for (i = 0;  i < argc;  i++) {
-	objPtr = objv[i];
-	Tcl_DecrRefCount(objPtr);
+    for (i = 0; i < argc; i++) {
+        objPtr = objv[i];
+        Tcl_DecrRefCount(objPtr);
     }
 
     /*
@@ -4241,7 +4028,7 @@ TclInvoke(Tcl_Interp * interp, int argc, register CONST char ** argv, int flags)
      */
 
     if (objv != objStorage) {
-	ckfree((char *) objv);
+        ckfree((char *)objv);
     }
     return result;
 #undef NUM_ARGS
@@ -4267,10 +4054,9 @@ TclInvoke(Tcl_Interp * interp, int argc, register CONST char ** argv, int flags)
  *----------------------------------------------------------------------
  */
 
-int
-TclGlobalInvoke(Tcl_Interp * interp, int argc, register CONST char ** argv, int flags)
+int TclGlobalInvoke(Tcl_Interp *interp, int argc, register CONST char **argv, int flags)
 {
-    register Interp *iPtr = (Interp *) interp;
+    register Interp *iPtr = (Interp *)interp;
     int result;
     CallFrame *savedVarFramePtr;
 
@@ -4302,10 +4088,9 @@ TclGlobalInvoke(Tcl_Interp * interp, int argc, register CONST char ** argv, int 
  *----------------------------------------------------------------------
  */
 
-int
-TclObjInvokeGlobal(Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[], int flags)
+int TclObjInvokeGlobal(Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[], int flags)
 {
-    register Interp *iPtr = (Interp *) interp;
+    register Interp *iPtr = (Interp *)interp;
     int result;
     CallFrame *savedVarFramePtr;
 
@@ -4333,27 +4118,25 @@ TclObjInvokeGlobal(Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[], int fla
  *----------------------------------------------------------------------
  */
 
-int
-TclObjInvoke(Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[], int flags)
+int TclObjInvoke(Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[], int flags)
 {
-    register Interp *iPtr = (Interp *) interp;
-    Tcl_HashTable *hTblPtr;	/* Table of hidden commands. */
-    char *cmdName;		/* Name of the command from objv[0]. */
+    register Interp *iPtr = (Interp *)interp;
+    Tcl_HashTable *hTblPtr; /* Table of hidden commands. */
+    char *cmdName;          /* Name of the command from objv[0]. */
     register Tcl_HashEntry *hPtr;
     Tcl_Command cmd;
     Command *cmdPtr;
-    int localObjc;		/* Used to invoke "unknown" if the */
-    Tcl_Obj **localObjv = NULL;	/* command is not found. */
+    int localObjc;              /* Used to invoke "unknown" if the */
+    Tcl_Obj **localObjv = NULL; /* command is not found. */
     register int i;
     int result;
 
-    if (interp == (Tcl_Interp *) NULL) {
+    if (interp == (Tcl_Interp *)NULL) {
         return TCL_ERROR;
     }
 
-    if ((objc < 1) || (objv == (Tcl_Obj **) NULL)) {
-        Tcl_AppendToObj(Tcl_GetObjResult(interp),
-	        "illegal argument vector", -1);
+    if ((objc < 1) || (objv == (Tcl_Obj **)NULL)) {
+        Tcl_AppendToObj(Tcl_GetObjResult(interp), "illegal argument vector", -1);
         return TCL_ERROR;
     }
 
@@ -4363,41 +4146,38 @@ TclObjInvoke(Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[], int flags)
          * We never invoke "unknown" for hidden commands.
          */
 
-	hPtr = NULL;
-        hTblPtr = ((Interp *) interp)->hiddenCmdTablePtr;
+        hPtr = NULL;
+        hTblPtr = ((Interp *)interp)->hiddenCmdTablePtr;
         if (hTblPtr != NULL) {
-	    hPtr = Tcl_FindHashEntry(hTblPtr, cmdName);
-	}
-	if (hPtr == NULL) {
-	    Tcl_ResetResult(interp);
-	    Tcl_AppendStringsToObj(Tcl_GetObjResult(interp),
-		     "invalid hidden command name \"", cmdName, "\"",
-		     (char *) NULL);
+            hPtr = Tcl_FindHashEntry(hTblPtr, cmdName);
+        }
+        if (hPtr == NULL) {
+            Tcl_ResetResult(interp);
+            Tcl_AppendStringsToObj(Tcl_GetObjResult(interp), "invalid hidden command name \"",
+                                   cmdName, "\"", (char *)NULL);
             return TCL_ERROR;
         }
-	cmdPtr = (Command *) Tcl_GetHashValue(hPtr);
+        cmdPtr = (Command *)Tcl_GetHashValue(hPtr);
     } else {
-	cmdPtr = NULL;
-	cmd = Tcl_FindCommand(interp, cmdName,
-	        (Tcl_Namespace *) NULL, /*flags*/ TCL_GLOBAL_ONLY);
-        if (cmd != (Tcl_Command) NULL) {
-	    cmdPtr = (Command *) cmd;
+        cmdPtr = NULL;
+        cmd = Tcl_FindCommand(interp, cmdName, (Tcl_Namespace *)NULL, /*flags*/ TCL_GLOBAL_ONLY);
+        if (cmd != (Tcl_Command)NULL) {
+            cmdPtr = (Command *)cmd;
         }
-	if (cmdPtr == NULL) {
+        if (cmdPtr == NULL) {
             if (!(flags & TCL_INVOKE_NO_UNKNOWN)) {
-		cmd = Tcl_FindCommand(interp, "unknown",
-                        (Tcl_Namespace *) NULL, /*flags*/ TCL_GLOBAL_ONLY);
-		if (cmd != (Tcl_Command) NULL) {
-	            cmdPtr = (Command *) cmd;
+                cmd = Tcl_FindCommand(interp, "unknown", (Tcl_Namespace *)NULL,
+                                      /*flags*/ TCL_GLOBAL_ONLY);
+                if (cmd != (Tcl_Command)NULL) {
+                    cmdPtr = (Command *)cmd;
                 }
                 if (cmdPtr != NULL) {
                     localObjc = (objc + 1);
-                    localObjv = (Tcl_Obj **)
-			ckalloc((unsigned) (sizeof(Tcl_Obj *) * localObjc));
-		    localObjv[0] = Tcl_NewStringObj("unknown", -1);
-		    Tcl_IncrRefCount(localObjv[0]);
-                    for (i = 0;  i < objc;  i++) {
-                        localObjv[i+1] = objv[i];
+                    localObjv = (Tcl_Obj **)ckalloc((unsigned)(sizeof(Tcl_Obj *) * localObjc));
+                    localObjv[0] = Tcl_NewStringObj("unknown", -1);
+                    Tcl_IncrRefCount(localObjv[0]);
+                    for (i = 0; i < objc; i++) {
+                        localObjv[i + 1] = objv[i];
                     }
                     objc = localObjc;
                     objv = localObjv;
@@ -4411,10 +4191,9 @@ TclObjInvoke(Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[], int flags)
              */
 
             if (cmdPtr == NULL) {
-		Tcl_ResetResult(interp);
-		Tcl_AppendStringsToObj(Tcl_GetObjResult(interp),
-			"invalid command name \"",  cmdName, "\"",
-			 (char *) NULL);
+                Tcl_ResetResult(interp);
+                Tcl_AppendStringsToObj(Tcl_GetObjResult(interp), "invalid command name \"", cmdName,
+                                       "\"", (char *)NULL);
                 return TCL_ERROR;
             }
         }
@@ -4435,54 +4214,53 @@ TclObjInvoke(Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[], int flags)
      * executed when the error occurred.
      */
 
-    if ((result == TCL_ERROR)
-	    && ((flags & TCL_INVOKE_NO_TRACEBACK) == 0)
-	    && ((iPtr->flags & ERR_ALREADY_LOGGED) == 0)) {
-	Tcl_Obj *msg;
+    if ((result == TCL_ERROR) && ((flags & TCL_INVOKE_NO_TRACEBACK) == 0) &&
+        ((iPtr->flags & ERR_ALREADY_LOGGED) == 0)) {
+        Tcl_Obj *msg;
 
         if (!(iPtr->flags & ERR_IN_PROGRESS)) {
             msg = Tcl_NewStringObj("\n    while invoking\n\"", -1);
         } else {
             msg = Tcl_NewStringObj("\n    invoked from within\n\"", -1);
         }
-	Tcl_IncrRefCount(msg);
-        for (i = 0;  i < objc;  i++) {
-	    CONST char *bytes;
-	    int length;
+        Tcl_IncrRefCount(msg);
+        for (i = 0; i < objc; i++) {
+            CONST char *bytes;
+            int length;
 
-	    Tcl_AppendObjToObj(msg, objv[i]);
-	    bytes = Tcl_GetStringFromObj(msg, &length);
-	    if (length > 100) {
-		/*
+            Tcl_AppendObjToObj(msg, objv[i]);
+            bytes = Tcl_GetStringFromObj(msg, &length);
+            if (length > 100) {
+                /*
 		 * Back up truncation point so that we don't truncate
 		 * in the middle of a multi-byte character.
 		 */
-		length = 100;
-		while ( (bytes[length] & 0xC0) == 0x80 ) {
-		    length--;
-		}
-		Tcl_SetObjLength(msg, length);
-		Tcl_AppendToObj(msg, "...", -1);
-		break;
-	    }
-	    if (i != (objc - 1)) {
-		Tcl_AppendToObj(msg, " ", -1);
-	    }
+                length = 100;
+                while ((bytes[length] & 0xC0) == 0x80) {
+                    length--;
+                }
+                Tcl_SetObjLength(msg, length);
+                Tcl_AppendToObj(msg, "...", -1);
+                break;
+            }
+            if (i != (objc - 1)) {
+                Tcl_AppendToObj(msg, " ", -1);
+            }
         }
 
-	Tcl_AppendToObj(msg, "\"", -1);
+        Tcl_AppendToObj(msg, "\"", -1);
         Tcl_AddObjErrorInfo(interp, Tcl_GetString(msg), -1);
-	Tcl_DecrRefCount(msg);
-	iPtr->flags &= ~ERR_ALREADY_LOGGED;
+        Tcl_DecrRefCount(msg);
+        iPtr->flags &= ~ERR_ALREADY_LOGGED;
     }
 
     /*
      * Free any locally allocated storage used to call "unknown".
      */
 
-    if (localObjv != (Tcl_Obj **) NULL) {
-	Tcl_DecrRefCount(localObjv[0]);
-        ckfree((char *) localObjv);
+    if (localObjv != (Tcl_Obj **)NULL) {
+        Tcl_DecrRefCount(localObjv[0]);
+        ckfree((char *)localObjv);
     }
     return result;
 }
@@ -4508,8 +4286,7 @@ TclObjInvoke(Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[], int flags)
  *---------------------------------------------------------------------------
  */
 
-int
-Tcl_ExprString(Tcl_Interp * interp, CONST char * string)
+int Tcl_ExprString(Tcl_Interp *interp, CONST char *string)
 {
     register Tcl_Obj *exprPtr;
     Tcl_Obj *resultPtr;
@@ -4518,48 +4295,45 @@ Tcl_ExprString(Tcl_Interp * interp, CONST char * string)
     int result = TCL_OK;
 
     if (length > 0) {
-	TclNewObj(exprPtr);
-	TclInitStringRep(exprPtr, string, length);
-	Tcl_IncrRefCount(exprPtr);
+        TclNewObj(exprPtr);
+        TclInitStringRep(exprPtr, string, length);
+        Tcl_IncrRefCount(exprPtr);
 
-	result = Tcl_ExprObj(interp, exprPtr, &resultPtr);
-	if (result == TCL_OK) {
-	    /*
+        result = Tcl_ExprObj(interp, exprPtr, &resultPtr);
+        if (result == TCL_OK) {
+            /*
 	     * Set the interpreter's string result from the result object.
 	     */
 
-	    if (resultPtr->typePtr == &tclIntType) {
-		sprintf(buf, "%ld", resultPtr->internalRep.longValue);
-		Tcl_SetResult(interp, buf, TCL_VOLATILE);
-	    } else if (resultPtr->typePtr == &tclDoubleType) {
-		Tcl_PrintDouble((Tcl_Interp *) NULL,
-		        resultPtr->internalRep.doubleValue, buf);
-		Tcl_SetResult(interp, buf, TCL_VOLATILE);
-	    } else {
-		/*
+            if (resultPtr->typePtr == &tclIntType) {
+                sprintf(buf, "%ld", resultPtr->internalRep.longValue);
+                Tcl_SetResult(interp, buf, TCL_VOLATILE);
+            } else if (resultPtr->typePtr == &tclDoubleType) {
+                Tcl_PrintDouble((Tcl_Interp *)NULL, resultPtr->internalRep.doubleValue, buf);
+                Tcl_SetResult(interp, buf, TCL_VOLATILE);
+            } else {
+                /*
 		 * Set interpreter's string result from the result object.
 		 */
 
-		Tcl_SetResult(interp, TclGetString(resultPtr),
-		        TCL_VOLATILE);
-	    }
-	    Tcl_DecrRefCount(resultPtr);  /* discard the result object */
-	} else {
-	    /*
+                Tcl_SetResult(interp, TclGetString(resultPtr), TCL_VOLATILE);
+            }
+            Tcl_DecrRefCount(resultPtr); /* discard the result object */
+        } else {
+            /*
 	     * Move the interpreter's object result to the string result,
 	     * then reset the object result.
 	     */
 
-	    Tcl_SetResult(interp, TclGetString(Tcl_GetObjResult(interp)),
-	            TCL_VOLATILE);
-	}
-	Tcl_DecrRefCount(exprPtr); /* discard the expression object */
+            Tcl_SetResult(interp, TclGetString(Tcl_GetObjResult(interp)), TCL_VOLATILE);
+        }
+        Tcl_DecrRefCount(exprPtr); /* discard the expression object */
     } else {
-	/*
+        /*
 	 * An empty string. Just set the interpreter's result to 0.
 	 */
 
-	Tcl_SetResult(interp, "0", TCL_VOLATILE);
+        Tcl_SetResult(interp, "0", TCL_VOLATILE);
     }
     return result;
 }
@@ -4625,18 +4399,17 @@ Tcl_ExprString(Tcl_Interp * interp, CONST char * string)
  *----------------------------------------------------------------------
  */
 
-Tcl_Trace
-Tcl_CreateObjTrace(Tcl_Interp* interp, int level, int flags, Tcl_CmdObjTraceProc* proc, ClientData clientData, Tcl_CmdObjTraceDeleteProc* delProc)
+Tcl_Trace Tcl_CreateObjTrace(Tcl_Interp *interp, int level, int flags, Tcl_CmdObjTraceProc *proc,
+                             ClientData clientData, Tcl_CmdObjTraceDeleteProc *delProc)
 {
     register Trace *tracePtr;
-    register Interp *iPtr = (Interp *) interp;
+    register Interp *iPtr = (Interp *)interp;
 
     /* Test if this trace allows inline compilation of commands */
 
     if (!(flags & TCL_ALLOW_INLINE_COMPILATION)) {
-	if (iPtr->tracesForbiddingInline == 0) {
-
-	    /*
+        if (iPtr->tracesForbiddingInline == 0) {
+            /*
 	     * When the first trace forbidding inline compilation is
 	     * created, invalidate existing compiled code for this
 	     * interpreter and arrange (by setting the
@@ -4647,22 +4420,22 @@ Tcl_CreateObjTrace(Tcl_Interp* interp, int level, int flags, Tcl_CmdObjTraceProc
 	     * a command trace being called.
 	     */
 
-	    iPtr->compileEpoch++;
-	    iPtr->flags |= DONT_COMPILE_CMDS_INLINE;
-	}
-	iPtr->tracesForbiddingInline++;
+            iPtr->compileEpoch++;
+            iPtr->flags |= DONT_COMPILE_CMDS_INLINE;
+        }
+        iPtr->tracesForbiddingInline++;
     }
 
-    tracePtr = (Trace *) ckalloc(sizeof(Trace));
-    tracePtr->level		= level;
-    tracePtr->proc		= proc;
-    tracePtr->clientData	= clientData;
-    tracePtr->delProc           = delProc;
-    tracePtr->nextPtr		= iPtr->tracePtr;
-    tracePtr->flags		= flags;
-    iPtr->tracePtr		= tracePtr;
+    tracePtr = (Trace *)ckalloc(sizeof(Trace));
+    tracePtr->level = level;
+    tracePtr->proc = proc;
+    tracePtr->clientData = clientData;
+    tracePtr->delProc = delProc;
+    tracePtr->nextPtr = iPtr->tracePtr;
+    tracePtr->flags = flags;
+    iPtr->tracePtr = tracePtr;
 
-    return (Tcl_Trace) tracePtr;
+    return (Tcl_Trace)tracePtr;
 }
 
 /*
@@ -4708,15 +4481,15 @@ Tcl_CreateObjTrace(Tcl_Interp* interp, int level, int flags, Tcl_CmdObjTraceProc
  *----------------------------------------------------------------------
  */
 
-Tcl_Trace
-Tcl_CreateTrace(Tcl_Interp * interp, int level, Tcl_CmdTraceProc * proc, ClientData clientData)
+Tcl_Trace Tcl_CreateTrace(Tcl_Interp *interp, int level, Tcl_CmdTraceProc *proc,
+                          ClientData clientData)
 {
-    StringTraceData* data;
-    data = (StringTraceData*) ckalloc( sizeof( *data ));
+    StringTraceData *data;
+    data = (StringTraceData *)ckalloc(sizeof(*data));
     data->clientData = clientData;
     data->proc = proc;
-    return Tcl_CreateObjTrace( interp, level, 0, StringTraceProc,
-			       (ClientData) data, StringTraceDeleteProc );
+    return Tcl_CreateObjTrace(interp, level, 0, StringTraceProc, (ClientData)data,
+                              StringTraceDeleteProc);
 }
 
 /*
@@ -4736,13 +4509,14 @@ Tcl_CreateTrace(Tcl_Interp * interp, int level, Tcl_CmdTraceProc * proc, ClientD
  *----------------------------------------------------------------------
  */
 
-static int
-StringTraceProc(ClientData clientData, Tcl_Interp* interp, int level, CONST char* command, Tcl_Command commandInfo, int objc, Tcl_Obj *CONST * objv)
+static int StringTraceProc(ClientData clientData, Tcl_Interp *interp, int level,
+                           CONST char *command, Tcl_Command commandInfo, int objc,
+                           Tcl_Obj * CONST * objv)
 {
-    StringTraceData* data = (StringTraceData*) clientData;
-    Command* cmdPtr = (Command*) commandInfo;
+    StringTraceData *data = (StringTraceData *)clientData;
+    Command *cmdPtr = (Command *)commandInfo;
 
-    CONST char** argv;		/* Args to pass to string trace proc */
+    CONST char **argv; /* Args to pass to string trace proc */
 
     int i;
 
@@ -4751,10 +4525,9 @@ StringTraceProc(ClientData clientData, Tcl_Interp* interp, int level, CONST char
      * interface, which uses strings for everything.
      */
 
-    argv = (CONST char **) ckalloc((unsigned) ( (objc + 1)
-						* sizeof(CONST char *) ));
+    argv = (CONST char **)ckalloc((unsigned)((objc + 1) * sizeof(CONST char *)));
     for (i = 0; i < objc; i++) {
-	argv[i] = Tcl_GetString(objv[i]);
+        argv[i] = Tcl_GetString(objv[i]);
     }
     argv[objc] = 0;
 
@@ -4764,10 +4537,9 @@ StringTraceProc(ClientData clientData, Tcl_Interp* interp, int level, CONST char
      * MUST NOT modify either command or argv.
      */
 
-    ( data->proc )( data->clientData, interp, level,
-		    (char*) command, cmdPtr->proc, cmdPtr->clientData,
-		    objc, argv );
-    ckfree( (char*) argv );
+    (data->proc)(data->clientData, interp, level, (char *)command, cmdPtr->proc, cmdPtr->clientData,
+                 objc, argv);
+    ckfree((char *)argv);
 
     return TCL_OK;
 }
@@ -4788,10 +4560,9 @@ StringTraceProc(ClientData clientData, Tcl_Interp* interp, int level, CONST char
  *----------------------------------------------------------------------
  */
 
-static void
-StringTraceDeleteProc(ClientData clientData)
+static void StringTraceDeleteProc(ClientData clientData)
 {
-    ckfree( (char*) clientData );
+    ckfree((char *)clientData);
 }
 
 /*
@@ -4811,11 +4582,10 @@ StringTraceDeleteProc(ClientData clientData)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_DeleteTrace(Tcl_Interp * interp, Tcl_Trace trace)
+void Tcl_DeleteTrace(Tcl_Interp *interp, Tcl_Trace trace)
 {
-    Interp *iPtr = (Interp *) interp;
-    Trace *tracePtr = (Trace *) trace;
+    Interp *iPtr = (Interp *)interp;
+    Trace *tracePtr = (Trace *)trace;
     register Trace **tracePtr2 = &(iPtr->tracePtr);
 
     /*
@@ -4824,10 +4594,10 @@ Tcl_DeleteTrace(Tcl_Interp * interp, Tcl_Trace trace)
      */
 
     while ((*tracePtr2) != NULL && (*tracePtr2) != tracePtr) {
-	tracePtr2 = &((*tracePtr2)->nextPtr);
+        tracePtr2 = &((*tracePtr2)->nextPtr);
     }
     if (*tracePtr2 == NULL) {
-	return;
+        return;
     }
     (*tracePtr2) = (*tracePtr2)->nextPtr;
 
@@ -4839,11 +4609,11 @@ Tcl_DeleteTrace(Tcl_Interp * interp, Tcl_Trace trace)
      */
 
     if (!(tracePtr->flags & TCL_ALLOW_INLINE_COMPILATION)) {
-	iPtr->tracesForbiddingInline--;
-	if (iPtr->tracesForbiddingInline == 0) {
-	    iPtr->flags &= ~DONT_COMPILE_CMDS_INLINE;
-	    iPtr->compileEpoch++;
-	}
+        iPtr->tracesForbiddingInline--;
+        if (iPtr->tracesForbiddingInline == 0) {
+            iPtr->flags &= ~DONT_COMPILE_CMDS_INLINE;
+            iPtr->compileEpoch++;
+        }
     }
 
     /*
@@ -4851,12 +4621,12 @@ Tcl_DeleteTrace(Tcl_Interp * interp, Tcl_Trace trace)
      */
 
     if (tracePtr->delProc != NULL) {
-	(tracePtr->delProc)(tracePtr->clientData);
+        (tracePtr->delProc)(tracePtr->clientData);
     }
 
     /* Delete the trace object */
 
-    Tcl_EventuallyFree((char*)tracePtr, TCL_DYNAMIC);
+    Tcl_EventuallyFree((char *)tracePtr, TCL_DYNAMIC);
 }
 
 /*
@@ -4880,8 +4650,7 @@ Tcl_DeleteTrace(Tcl_Interp * interp, Tcl_Trace trace)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_AddErrorInfo(Tcl_Interp * interp, CONST char * message)
+void Tcl_AddErrorInfo(Tcl_Interp *interp, CONST char *message)
 {
     Tcl_AddObjErrorInfo(interp, message, -1);
 }
@@ -4909,10 +4678,9 @@ Tcl_AddErrorInfo(Tcl_Interp * interp, CONST char * message)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_AddObjErrorInfo(Tcl_Interp * interp, CONST char * message, int length)
+void Tcl_AddObjErrorInfo(Tcl_Interp *interp, CONST char *message, int length)
 {
-    register Interp *iPtr = (Interp *) interp;
+    register Interp *iPtr = (Interp *)interp;
     Tcl_Obj *messagePtr;
 
     /*
@@ -4921,25 +4689,25 @@ Tcl_AddObjErrorInfo(Tcl_Interp * interp, CONST char * message, int length)
      */
 
     if (!(iPtr->flags & ERR_IN_PROGRESS)) { /* just starting to log error */
-	iPtr->flags |= ERR_IN_PROGRESS;
+        iPtr->flags |= ERR_IN_PROGRESS;
 
-	if (iPtr->result[0] == 0) {
-	    Tcl_ObjSetVar2(interp, iPtr->execEnvPtr->errorInfo, NULL,
-	            iPtr->objResultPtr, TCL_GLOBAL_ONLY);
-	} else {		/* use the string result */
-	    Tcl_ObjSetVar2(interp, iPtr->execEnvPtr->errorInfo, NULL,
-	            Tcl_NewStringObj(interp->result, -1), TCL_GLOBAL_ONLY);
-	}
+        if (iPtr->result[0] == 0) {
+            Tcl_ObjSetVar2(interp, iPtr->execEnvPtr->errorInfo, NULL, iPtr->objResultPtr,
+                           TCL_GLOBAL_ONLY);
+        } else { /* use the string result */
+            Tcl_ObjSetVar2(interp, iPtr->execEnvPtr->errorInfo, NULL,
+                           Tcl_NewStringObj(interp->result, -1), TCL_GLOBAL_ONLY);
+        }
 
-	/*
+        /*
 	 * If the errorCode variable wasn't set by the code that generated
 	 * the error, set it to "NONE".
 	 */
 
-	if (!(iPtr->flags & ERROR_CODE_SET)) {
-	    Tcl_ObjSetVar2(interp, iPtr->execEnvPtr->errorCode, NULL,
-	            Tcl_NewStringObj("NONE", -1), TCL_GLOBAL_ONLY);
-	}
+        if (!(iPtr->flags & ERROR_CODE_SET)) {
+            Tcl_ObjSetVar2(interp, iPtr->execEnvPtr->errorCode, NULL, Tcl_NewStringObj("NONE", -1),
+                           TCL_GLOBAL_ONLY);
+        }
     }
 
     /*
@@ -4947,11 +4715,11 @@ Tcl_AddObjErrorInfo(Tcl_Interp * interp, CONST char * message, int length)
      */
 
     if (length != 0) {
-	messagePtr = Tcl_NewStringObj(message, length);
-	Tcl_IncrRefCount(messagePtr);
-	Tcl_ObjSetVar2(interp, iPtr->execEnvPtr->errorInfo, NULL,
-	        messagePtr, (TCL_GLOBAL_ONLY | TCL_APPEND_VALUE));
-	Tcl_DecrRefCount(messagePtr); /* free msg object appended above */
+        messagePtr = Tcl_NewStringObj(message, length);
+        Tcl_IncrRefCount(messagePtr);
+        Tcl_ObjSetVar2(interp, iPtr->execEnvPtr->errorInfo, NULL, messagePtr,
+                       (TCL_GLOBAL_ONLY | TCL_APPEND_VALUE));
+        Tcl_DecrRefCount(messagePtr); /* free msg object appended above */
     }
 }
 
@@ -4973,8 +4741,7 @@ Tcl_AddObjErrorInfo(Tcl_Interp * interp, CONST char * message, int length)
  *---------------------------------------------------------------------------
  */
 
-int
-Tcl_VarEvalVA (Tcl_Interp * interp, va_list argList)
+int Tcl_VarEvalVA(Tcl_Interp *interp, va_list argList)
 {
     Tcl_DString buf;
     char *string;
@@ -4989,11 +4756,11 @@ Tcl_VarEvalVA (Tcl_Interp * interp, va_list argList)
 
     Tcl_DStringInit(&buf);
     while (1) {
-	string = va_arg(argList, char *);
-	if (string == NULL) {
-	    break;
-	}
-	Tcl_DStringAppend(&buf, string, -1);
+        string = va_arg(argList, char *);
+        if (string == NULL) {
+            break;
+        }
+        Tcl_DStringAppend(&buf, string, -1);
     }
 
     result = Tcl_Eval(interp, Tcl_DStringValue(&buf));
@@ -5018,15 +4785,14 @@ Tcl_VarEvalVA (Tcl_Interp * interp, va_list argList)
  *
  *----------------------------------------------------------------------
  */
-	/* VARARGS2 */ /* ARGSUSED */
-int
-Tcl_VarEval TCL_VARARGS_DEF(Tcl_Interp *,arg1)
+/* VARARGS2 */ /* ARGSUSED */
+int Tcl_VarEval TCL_VARARGS_DEF(Tcl_Interp *, arg1)
 {
     Tcl_Interp *interp;
     va_list argList;
     int result;
 
-    interp = TCL_VARARGS_START(Tcl_Interp *,arg1,argList);
+    interp = TCL_VARARGS_START(Tcl_Interp *, arg1, argList);
     result = Tcl_VarEvalVA(interp, argList);
     va_end(argList);
 
@@ -5053,10 +4819,9 @@ Tcl_VarEval TCL_VARARGS_DEF(Tcl_Interp *,arg1)
  ---------------------------------------------------------------------------
  */
 
-int
-Tcl_GlobalEval(Tcl_Interp * interp, CONST char * command)
+int Tcl_GlobalEval(Tcl_Interp *interp, CONST char *command)
 {
-    register Interp *iPtr = (Interp *) interp;
+    register Interp *iPtr = (Interp *)interp;
     int result;
     CallFrame *savedVarFramePtr;
 
@@ -5084,15 +4849,14 @@ Tcl_GlobalEval(Tcl_Interp * interp, CONST char * command)
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_SetRecursionLimit(Tcl_Interp * interp, int depth)
+int Tcl_SetRecursionLimit(Tcl_Interp *interp, int depth)
 {
-    Interp *iPtr = (Interp *) interp;
+    Interp *iPtr = (Interp *)interp;
     int old;
 
     old = iPtr->maxNestingDepth;
     if (depth > 0) {
-	iPtr->maxNestingDepth = depth;
+        iPtr->maxNestingDepth = depth;
     }
     return old;
 }
@@ -5117,14 +4881,12 @@ Tcl_SetRecursionLimit(Tcl_Interp * interp, int depth)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_AllowExceptions(Tcl_Interp * interp)
+void Tcl_AllowExceptions(Tcl_Interp *interp)
 {
-    Interp *iPtr = (Interp *) interp;
+    Interp *iPtr = (Interp *)interp;
 
     iPtr->evalFlags |= TCL_ALLOW_EXCEPTIONS;
 }
-
 
 /*
  *----------------------------------------------------------------------
@@ -5144,8 +4906,7 @@ Tcl_AllowExceptions(Tcl_Interp * interp)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_GetVersion(int * majorV, int * minorV, int * patchLevelV, int * type)
+void Tcl_GetVersion(int *majorV, int *minorV, int *patchLevelV, int *type)
 {
     if (majorV != NULL) {
         *majorV = TCL_MAJOR_VERSION;
@@ -5160,4 +4921,3 @@ Tcl_GetVersion(int * majorV, int * minorV, int * patchLevelV, int * type)
         *type = TCL_RELEASE_LEVEL;
     }
 }
-

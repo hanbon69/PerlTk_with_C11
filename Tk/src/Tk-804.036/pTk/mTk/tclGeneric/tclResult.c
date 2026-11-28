@@ -17,10 +17,8 @@
  * Function prototypes for local procedures in this file:
  */
 
-static void             ResetObjResult _ANSI_ARGS_((Interp *iPtr));
-static void		SetupAppendBuffer _ANSI_ARGS_((Interp *iPtr,
-			    int newSpace));
-
+static void ResetObjResult _ANSI_ARGS_((Interp * iPtr));
+static void SetupAppendBuffer _ANSI_ARGS_((Interp * iPtr, int newSpace));
 
 /*
  *----------------------------------------------------------------------
@@ -46,10 +44,9 @@ static void		SetupAppendBuffer _ANSI_ARGS_((Interp *iPtr,
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_SaveResult(Tcl_Interp * interp, Tcl_SavedResult * statePtr)
+void Tcl_SaveResult(Tcl_Interp *interp, Tcl_SavedResult *statePtr)
 {
-    Interp *iPtr = (Interp *) interp;
+    Interp *iPtr = (Interp *)interp;
 
     /*
      * Move the result object into the save state.  Note that we don't need
@@ -67,32 +64,32 @@ Tcl_SaveResult(Tcl_Interp * interp, Tcl_SavedResult * statePtr)
 
     statePtr->freeProc = iPtr->freeProc;
     if (iPtr->result == iPtr->resultSpace) {
-	/*
+        /*
 	 * Copy the static string data out of the interp buffer.
 	 */
 
-	statePtr->result = statePtr->resultSpace;
-	strcpy(statePtr->result, iPtr->result);
-	statePtr->appendResult = NULL;
+        statePtr->result = statePtr->resultSpace;
+        strcpy(statePtr->result, iPtr->result);
+        statePtr->appendResult = NULL;
     } else if (iPtr->result == iPtr->appendResult) {
-	/*
+        /*
 	 * Move the append buffer out of the interp.
 	 */
 
-	statePtr->appendResult = iPtr->appendResult;
-	statePtr->appendAvl = iPtr->appendAvl;
-	statePtr->appendUsed = iPtr->appendUsed;
-	statePtr->result = statePtr->appendResult;
-	iPtr->appendResult = NULL;
-	iPtr->appendAvl = 0;
-	iPtr->appendUsed = 0;
+        statePtr->appendResult = iPtr->appendResult;
+        statePtr->appendAvl = iPtr->appendAvl;
+        statePtr->appendUsed = iPtr->appendUsed;
+        statePtr->result = statePtr->appendResult;
+        iPtr->appendResult = NULL;
+        iPtr->appendAvl = 0;
+        iPtr->appendUsed = 0;
     } else {
-	/*
+        /*
 	 * Move the dynamic or static string out of the interpreter.
 	 */
 
-	statePtr->result = iPtr->result;
-	statePtr->appendResult = NULL;
+        statePtr->result = iPtr->result;
+        statePtr->appendResult = NULL;
     }
 
     iPtr->result = iPtr->resultSpace;
@@ -118,10 +115,9 @@ Tcl_SaveResult(Tcl_Interp * interp, Tcl_SavedResult * statePtr)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_RestoreResult(Tcl_Interp* interp, Tcl_SavedResult * statePtr)
+void Tcl_RestoreResult(Tcl_Interp *interp, Tcl_SavedResult *statePtr)
 {
-    Interp *iPtr = (Interp *) interp;
+    Interp *iPtr = (Interp *)interp;
 
     Tcl_ResetResult(interp);
 
@@ -131,31 +127,31 @@ Tcl_RestoreResult(Tcl_Interp* interp, Tcl_SavedResult * statePtr)
 
     iPtr->freeProc = statePtr->freeProc;
     if (statePtr->result == statePtr->resultSpace) {
-	/*
+        /*
 	 * Copy the static string data into the interp buffer.
 	 */
 
-	iPtr->result = iPtr->resultSpace;
-	strcpy(iPtr->result, statePtr->result);
+        iPtr->result = iPtr->resultSpace;
+        strcpy(iPtr->result, statePtr->result);
     } else if (statePtr->result == statePtr->appendResult) {
-	/*
+        /*
 	 * Move the append buffer back into the interp.
 	 */
 
-	if (iPtr->appendResult != NULL) {
-	    ckfree((char *)iPtr->appendResult);
-	}
+        if (iPtr->appendResult != NULL) {
+            ckfree((char *)iPtr->appendResult);
+        }
 
-	iPtr->appendResult = statePtr->appendResult;
-	iPtr->appendAvl = statePtr->appendAvl;
-	iPtr->appendUsed = statePtr->appendUsed;
-	iPtr->result = iPtr->appendResult;
+        iPtr->appendResult = statePtr->appendResult;
+        iPtr->appendAvl = statePtr->appendAvl;
+        iPtr->appendUsed = statePtr->appendUsed;
+        iPtr->result = iPtr->appendResult;
     } else {
-	/*
+        /*
 	 * Move the dynamic or static string back into the interpreter.
 	 */
 
-	iPtr->result = statePtr->result;
+        iPtr->result = statePtr->result;
     }
 
     /*
@@ -185,19 +181,18 @@ Tcl_RestoreResult(Tcl_Interp* interp, Tcl_SavedResult * statePtr)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_DiscardResult(Tcl_SavedResult * statePtr)
+void Tcl_DiscardResult(Tcl_SavedResult *statePtr)
 {
     TclDecrRefCount(statePtr->objResultPtr);
 
     if (statePtr->result == statePtr->appendResult) {
-	ckfree(statePtr->appendResult);
+        ckfree(statePtr->appendResult);
     } else if (statePtr->freeProc) {
-	if (statePtr->freeProc == TCL_DYNAMIC) {
-	    ckfree(statePtr->result);
-	} else {
-	    (*statePtr->freeProc)(statePtr->result);
-	}
+        if (statePtr->freeProc == TCL_DYNAMIC) {
+            ckfree(statePtr->result);
+        } else {
+            (*statePtr->freeProc)(statePtr->result);
+        }
     }
 }
 
@@ -218,31 +213,30 @@ Tcl_DiscardResult(Tcl_SavedResult * statePtr)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_SetResult(Tcl_Interp * interp, register char * string, Tcl_FreeProc * freeProc)
+void Tcl_SetResult(Tcl_Interp *interp, register char *string, Tcl_FreeProc *freeProc)
 {
-    Interp *iPtr = (Interp *) interp;
+    Interp *iPtr = (Interp *)interp;
     int length;
     register Tcl_FreeProc *oldFreeProc = iPtr->freeProc;
     char *oldResult = iPtr->result;
 
     if (string == NULL) {
-	iPtr->resultSpace[0] = 0;
-	iPtr->result = iPtr->resultSpace;
-	iPtr->freeProc = 0;
+        iPtr->resultSpace[0] = 0;
+        iPtr->result = iPtr->resultSpace;
+        iPtr->freeProc = 0;
     } else if (freeProc == TCL_VOLATILE) {
-	length = strlen(string);
-	if (length > TCL_RESULT_SIZE) {
-	    iPtr->result = (char *) ckalloc((unsigned) length+1);
-	    iPtr->freeProc = TCL_DYNAMIC;
-	} else {
-	    iPtr->result = iPtr->resultSpace;
-	    iPtr->freeProc = 0;
-	}
-	strcpy(iPtr->result, string);
+        length = strlen(string);
+        if (length > TCL_RESULT_SIZE) {
+            iPtr->result = (char *)ckalloc((unsigned)length + 1);
+            iPtr->freeProc = TCL_DYNAMIC;
+        } else {
+            iPtr->result = iPtr->resultSpace;
+            iPtr->freeProc = 0;
+        }
+        strcpy(iPtr->result, string);
     } else {
-	iPtr->result = string;
-	iPtr->freeProc = freeProc;
+        iPtr->result = string;
+        iPtr->freeProc = freeProc;
     }
 
     /*
@@ -252,11 +246,11 @@ Tcl_SetResult(Tcl_Interp * interp, register char * string, Tcl_FreeProc * freePr
      */
 
     if (oldFreeProc != 0) {
-	if (oldFreeProc == TCL_DYNAMIC) {
-	    ckfree(oldResult);
-	} else {
-	    (*oldFreeProc)(oldResult);
-	}
+        if (oldFreeProc == TCL_DYNAMIC) {
+            ckfree(oldResult);
+        } else {
+            (*oldFreeProc)(oldResult);
+        }
     }
 
     /*
@@ -283,8 +277,7 @@ Tcl_SetResult(Tcl_Interp * interp, register char * string, Tcl_FreeProc * freePr
  *----------------------------------------------------------------------
  */
 
-CONST char *
-Tcl_GetStringResult(register Tcl_Interp * interp)
+CONST char *Tcl_GetStringResult(register Tcl_Interp *interp)
 {
     /*
      * If the string result is empty, move the object result to the
@@ -292,8 +285,7 @@ Tcl_GetStringResult(register Tcl_Interp * interp)
      */
 
     if (*(interp->result) == 0) {
-	Tcl_SetResult(interp, TclGetString(Tcl_GetObjResult(interp)),
-	        TCL_VOLATILE);
+        Tcl_SetResult(interp, TclGetString(Tcl_GetObjResult(interp)), TCL_VOLATILE);
     }
     return interp->result;
 }
@@ -318,14 +310,13 @@ Tcl_GetStringResult(register Tcl_Interp * interp)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_SetObjResult(Tcl_Interp * interp, register Tcl_Obj * objPtr)
+void Tcl_SetObjResult(Tcl_Interp *interp, register Tcl_Obj *objPtr)
 {
-    register Interp *iPtr = (Interp *) interp;
+    register Interp *iPtr = (Interp *)interp;
     register Tcl_Obj *oldObjResult = iPtr->objResultPtr;
 
     iPtr->objResultPtr = objPtr;
-    Tcl_IncrRefCount(objPtr);	/* since interp result is a reference */
+    Tcl_IncrRefCount(objPtr); /* since interp result is a reference */
 
     /*
      * We wait until the end to release the old object result, in case
@@ -339,12 +330,12 @@ Tcl_SetObjResult(Tcl_Interp * interp, register Tcl_Obj * objPtr)
      */
 
     if (iPtr->freeProc != NULL) {
-	if (iPtr->freeProc == TCL_DYNAMIC) {
-	    ckfree(iPtr->result);
-	} else {
-	    (*iPtr->freeProc)(iPtr->result);
-	}
-	iPtr->freeProc = 0;
+        if (iPtr->freeProc == TCL_DYNAMIC) {
+            ckfree(iPtr->result);
+        } else {
+            (*iPtr->freeProc)(iPtr->result);
+        }
+        iPtr->freeProc = 0;
     }
     iPtr->result = iPtr->resultSpace;
     iPtr->resultSpace[0] = 0;
@@ -371,10 +362,9 @@ Tcl_SetObjResult(Tcl_Interp * interp, register Tcl_Obj * objPtr)
  *----------------------------------------------------------------------
  */
 
-Tcl_Obj *
-Tcl_GetObjResult(Tcl_Interp * interp)
+Tcl_Obj *Tcl_GetObjResult(Tcl_Interp *interp)
 {
-    register Interp *iPtr = (Interp *) interp;
+    register Interp *iPtr = (Interp *)interp;
     Tcl_Obj *objResultPtr;
     int length;
 
@@ -384,22 +374,22 @@ Tcl_GetObjResult(Tcl_Interp * interp)
      */
 
     if (*(iPtr->result) != 0) {
-	ResetObjResult(iPtr);
+        ResetObjResult(iPtr);
 
-	objResultPtr = iPtr->objResultPtr;
-	length = strlen(iPtr->result);
-	TclInitStringRep(objResultPtr, iPtr->result, length);
+        objResultPtr = iPtr->objResultPtr;
+        length = strlen(iPtr->result);
+        TclInitStringRep(objResultPtr, iPtr->result, length);
 
-	if (iPtr->freeProc != NULL) {
-	    if (iPtr->freeProc == TCL_DYNAMIC) {
-		ckfree(iPtr->result);
-	    } else {
-		(*iPtr->freeProc)(iPtr->result);
-	    }
-	    iPtr->freeProc = 0;
-	}
-	iPtr->result = iPtr->resultSpace;
-	iPtr->resultSpace[0] = 0;
+        if (iPtr->freeProc != NULL) {
+            if (iPtr->freeProc == TCL_DYNAMIC) {
+                ckfree(iPtr->result);
+            } else {
+                (*iPtr->freeProc)(iPtr->result);
+            }
+            iPtr->freeProc = 0;
+        }
+        iPtr->result = iPtr->resultSpace;
+        iPtr->resultSpace[0] = 0;
     }
     return iPtr->objResultPtr;
 }
@@ -426,11 +416,10 @@ Tcl_GetObjResult(Tcl_Interp * interp)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_AppendResultVA (Tcl_Interp * interp, va_list argList)
+void Tcl_AppendResultVA(Tcl_Interp *interp, va_list argList)
 {
 #define STATIC_LIST_SIZE 16
-    Interp *iPtr = (Interp *) interp;
+    Interp *iPtr = (Interp *)interp;
     char *string, *static_list[STATIC_LIST_SIZE];
     char **args = static_list;
     int nargs_space = STATIC_LIST_SIZE;
@@ -442,9 +431,8 @@ Tcl_AppendResultVA (Tcl_Interp * interp, va_list argList)
      */
 
     if (*(iPtr->result) == 0) {
-	Tcl_SetResult((Tcl_Interp *) iPtr,
-	        TclGetString(Tcl_GetObjResult((Tcl_Interp *) iPtr)),
-	        TCL_VOLATILE);
+        Tcl_SetResult((Tcl_Interp *)iPtr, TclGetString(Tcl_GetObjResult((Tcl_Interp *)iPtr)),
+                      TCL_VOLATILE);
     }
 
     /*
@@ -456,27 +444,26 @@ Tcl_AppendResultVA (Tcl_Interp * interp, va_list argList)
     nargs = 0;
     newSpace = 0;
     while (1) {
- 	string = va_arg(argList, char *);
-	if (string == NULL) {
-	    break;
-	}
- 	if (nargs >= nargs_space) {
- 	    /*
+        string = va_arg(argList, char *);
+        if (string == NULL) {
+            break;
+        }
+        if (nargs >= nargs_space) {
+            /*
  	     * Expand the args buffer
  	     */
- 	    nargs_space += STATIC_LIST_SIZE;
- 	    if (args == static_list) {
- 	    	args = (void *)ckalloc(nargs_space * sizeof(char *));
- 		for (i = 0; i < nargs; ++i) {
- 		    args[i] = static_list[i];
- 		}
- 	    } else {
- 		args = (void *)ckrealloc((void *)args,
-			nargs_space * sizeof(char *));
- 	    }
- 	}
-  	newSpace += strlen(string);
-	args[nargs++] = string;
+            nargs_space += STATIC_LIST_SIZE;
+            if (args == static_list) {
+                args = (void *)ckalloc(nargs_space * sizeof(char *));
+                for (i = 0; i < nargs; ++i) {
+                    args[i] = static_list[i];
+                }
+            } else {
+                args = (void *)ckrealloc((void *)args, nargs_space * sizeof(char *));
+            }
+        }
+        newSpace += strlen(string);
+        args[nargs++] = string;
     }
 
     /*
@@ -484,10 +471,9 @@ Tcl_AppendResultVA (Tcl_Interp * interp, va_list argList)
      * the new data, set it up.
      */
 
-    if ((iPtr->result != iPtr->appendResult)
-	    || (iPtr->appendResult[iPtr->appendUsed] != 0)
-	    || ((newSpace + iPtr->appendUsed) >= iPtr->appendAvl)) {
-       SetupAppendBuffer(iPtr, newSpace);
+    if ((iPtr->result != iPtr->appendResult) || (iPtr->appendResult[iPtr->appendUsed] != 0) ||
+        ((newSpace + iPtr->appendUsed) >= iPtr->appendAvl)) {
+        SetupAppendBuffer(iPtr, newSpace);
     }
 
     /*
@@ -496,9 +482,9 @@ Tcl_AppendResultVA (Tcl_Interp * interp, va_list argList)
      */
 
     for (i = 0; i < nargs; ++i) {
- 	string = args[i];
-  	strcpy(iPtr->appendResult + iPtr->appendUsed, string);
-  	iPtr->appendUsed += strlen(string);
+        string = args[i];
+        strcpy(iPtr->appendResult + iPtr->appendUsed, string);
+        iPtr->appendUsed += strlen(string);
     }
 
     /*
@@ -507,7 +493,7 @@ Tcl_AppendResultVA (Tcl_Interp * interp, va_list argList)
      */
 
     if (args != static_list) {
-     	ckfree((void *)args);
+        ckfree((void *)args);
     }
 #undef STATIC_LIST_SIZE
 }
@@ -534,13 +520,12 @@ Tcl_AppendResultVA (Tcl_Interp * interp, va_list argList)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_AppendResult TCL_VARARGS_DEF(Tcl_Interp *,arg1)
+void Tcl_AppendResult TCL_VARARGS_DEF(Tcl_Interp *, arg1)
 {
     Tcl_Interp *interp;
     va_list argList;
 
-    interp = TCL_VARARGS_START(Tcl_Interp *,arg1,argList);
+    interp = TCL_VARARGS_START(Tcl_Interp *, arg1, argList);
     Tcl_AppendResultVA(interp, argList);
     va_end(argList);
 }
@@ -568,10 +553,9 @@ Tcl_AppendResult TCL_VARARGS_DEF(Tcl_Interp *,arg1)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_AppendElement(Tcl_Interp * interp, CONST char * string)
+void Tcl_AppendElement(Tcl_Interp *interp, CONST char *string)
 {
-    Interp *iPtr = (Interp *) interp;
+    Interp *iPtr = (Interp *)interp;
     char *dst;
     int size;
     int flags;
@@ -582,8 +566,7 @@ Tcl_AppendElement(Tcl_Interp * interp, CONST char * string)
      */
 
     if (*(iPtr->result) == 0) {
-	Tcl_SetResult(interp, TclGetString(Tcl_GetObjResult(interp)),
-	        TCL_VOLATILE);
+        Tcl_SetResult(interp, TclGetString(Tcl_GetObjResult(interp)), TCL_VOLATILE);
     }
 
     /*
@@ -592,10 +575,9 @@ Tcl_AppendElement(Tcl_Interp * interp, CONST char * string)
      */
 
     size = Tcl_ScanElement(string, &flags) + 1;
-    if ((iPtr->result != iPtr->appendResult)
-	    || (iPtr->appendResult[iPtr->appendUsed] != 0)
-	    || ((size + iPtr->appendUsed) >= iPtr->appendAvl)) {
-       SetupAppendBuffer(iPtr, size+iPtr->appendUsed);
+    if ((iPtr->result != iPtr->appendResult) || (iPtr->appendResult[iPtr->appendUsed] != 0) ||
+        ((size + iPtr->appendUsed) >= iPtr->appendAvl)) {
+        SetupAppendBuffer(iPtr, size + iPtr->appendUsed);
     }
 
     /*
@@ -605,9 +587,9 @@ Tcl_AppendElement(Tcl_Interp * interp, CONST char * string)
 
     dst = iPtr->appendResult + iPtr->appendUsed;
     if (TclNeedSpace(iPtr->appendResult, dst)) {
-	iPtr->appendUsed++;
-	*dst = ' ';
-	dst++;
+        iPtr->appendUsed++;
+        *dst = ' ';
+        dst++;
     }
     iPtr->appendUsed += Tcl_ConvertElement(string, dst, flags);
 }
@@ -631,8 +613,7 @@ Tcl_AppendElement(Tcl_Interp * interp, CONST char * string)
  *----------------------------------------------------------------------
  */
 
-static void
-SetupAppendBuffer(Interp * iPtr, int newSpace)
+static void SetupAppendBuffer(Interp *iPtr, int newSpace)
 {
     int totalSpace;
 
@@ -643,49 +624,49 @@ SetupAppendBuffer(Interp * iPtr, int newSpace)
      */
 
     if (iPtr->result != iPtr->appendResult) {
-	/*
+        /*
 	 * If an oversized buffer was used recently, then free it up
 	 * so we go back to a smaller buffer.  This avoids tying up
 	 * memory forever after a large operation.
 	 */
 
-	if (iPtr->appendAvl > 500) {
-	    ckfree(iPtr->appendResult);
-	    iPtr->appendResult = NULL;
-	    iPtr->appendAvl = 0;
-	}
-	iPtr->appendUsed = strlen(iPtr->result);
+        if (iPtr->appendAvl > 500) {
+            ckfree(iPtr->appendResult);
+            iPtr->appendResult = NULL;
+            iPtr->appendAvl = 0;
+        }
+        iPtr->appendUsed = strlen(iPtr->result);
     } else if (iPtr->result[iPtr->appendUsed] != 0) {
-	/*
+        /*
 	 * Most likely someone has modified a result created by
 	 * Tcl_AppendResult et al. so that it has a different size.
 	 * Just recompute the size.
 	 */
 
-	iPtr->appendUsed = strlen(iPtr->result);
+        iPtr->appendUsed = strlen(iPtr->result);
     }
 
     totalSpace = newSpace + iPtr->appendUsed;
     if (totalSpace >= iPtr->appendAvl) {
-	char *new;
+        char *new;
 
-	if (totalSpace < 100) {
-	    totalSpace = 200;
-	} else {
-	    totalSpace *= 2;
-	}
-	new = (char *) ckalloc((unsigned) totalSpace);
-	strcpy(new, iPtr->result);
-	if (iPtr->appendResult != NULL) {
-	    ckfree(iPtr->appendResult);
-	}
-	iPtr->appendResult = new;
-	iPtr->appendAvl = totalSpace;
+        if (totalSpace < 100) {
+            totalSpace = 200;
+        } else {
+            totalSpace *= 2;
+        }
+        new = (char *)ckalloc((unsigned)totalSpace);
+        strcpy(new, iPtr->result);
+        if (iPtr->appendResult != NULL) {
+            ckfree(iPtr->appendResult);
+        }
+        iPtr->appendResult = new;
+        iPtr->appendAvl = totalSpace;
     } else if (iPtr->result != iPtr->appendResult) {
-	strcpy(iPtr->appendResult, iPtr->result);
+        strcpy(iPtr->appendResult, iPtr->result);
     }
 
-    Tcl_FreeResult((Tcl_Interp *) iPtr);
+    Tcl_FreeResult((Tcl_Interp *)iPtr);
     iPtr->result = iPtr->appendResult;
 }
 
@@ -711,18 +692,17 @@ SetupAppendBuffer(Interp * iPtr, int newSpace)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_FreeResult(register Tcl_Interp * interp)
+void Tcl_FreeResult(register Tcl_Interp *interp)
 {
-    register Interp *iPtr = (Interp *) interp;
+    register Interp *iPtr = (Interp *)interp;
 
     if (iPtr->freeProc != NULL) {
-	if (iPtr->freeProc == TCL_DYNAMIC) {
-	    ckfree(iPtr->result);
-	} else {
-	    (*iPtr->freeProc)(iPtr->result);
-	}
-	iPtr->freeProc = 0;
+        if (iPtr->freeProc == TCL_DYNAMIC) {
+            ckfree(iPtr->result);
+        } else {
+            (*iPtr->freeProc)(iPtr->result);
+        }
+        iPtr->freeProc = 0;
     }
 
     ResetObjResult(iPtr);
@@ -748,19 +728,18 @@ Tcl_FreeResult(register Tcl_Interp * interp)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_ResetResult(register Tcl_Interp * interp)
+void Tcl_ResetResult(register Tcl_Interp *interp)
 {
-    register Interp *iPtr = (Interp *) interp;
+    register Interp *iPtr = (Interp *)interp;
 
     ResetObjResult(iPtr);
     if (iPtr->freeProc != NULL) {
-	if (iPtr->freeProc == TCL_DYNAMIC) {
-	    ckfree(iPtr->result);
-	} else {
-	    (*iPtr->freeProc)(iPtr->result);
-	}
-	iPtr->freeProc = 0;
+        if (iPtr->freeProc == TCL_DYNAMIC) {
+            ckfree(iPtr->result);
+        } else {
+            (*iPtr->freeProc)(iPtr->result);
+        }
+        iPtr->freeProc = 0;
     }
     iPtr->result = iPtr->resultSpace;
     iPtr->resultSpace[0] = 0;
@@ -785,28 +764,25 @@ Tcl_ResetResult(register Tcl_Interp * interp)
  *----------------------------------------------------------------------
  */
 
-static void
-ResetObjResult(register Interp * iPtr)
+static void ResetObjResult(register Interp *iPtr)
 {
     register Tcl_Obj *objResultPtr = iPtr->objResultPtr;
 
     if (Tcl_IsShared(objResultPtr)) {
-	TclDecrRefCount(objResultPtr);
-	TclNewObj(objResultPtr);
-	Tcl_IncrRefCount(objResultPtr);
-	iPtr->objResultPtr = objResultPtr;
+        TclDecrRefCount(objResultPtr);
+        TclNewObj(objResultPtr);
+        Tcl_IncrRefCount(objResultPtr);
+        iPtr->objResultPtr = objResultPtr;
     } else {
-	if ((objResultPtr->bytes != NULL)
-	        && (objResultPtr->bytes != tclEmptyStringRep)) {
-	    ckfree((char *) objResultPtr->bytes);
-	}
-	objResultPtr->bytes  = tclEmptyStringRep;
-	objResultPtr->length = 0;
-	if ((objResultPtr->typePtr != NULL)
-	        && (objResultPtr->typePtr->freeIntRepProc != NULL)) {
-	    objResultPtr->typePtr->freeIntRepProc(objResultPtr);
-	}
-	objResultPtr->typePtr = (Tcl_ObjType *) NULL;
+        if ((objResultPtr->bytes != NULL) && (objResultPtr->bytes != tclEmptyStringRep)) {
+            ckfree((char *)objResultPtr->bytes);
+        }
+        objResultPtr->bytes = tclEmptyStringRep;
+        objResultPtr->length = 0;
+        if ((objResultPtr->typePtr != NULL) && (objResultPtr->typePtr->freeIntRepProc != NULL)) {
+            objResultPtr->typePtr->freeIntRepProc(objResultPtr);
+        }
+        objResultPtr->typePtr = (Tcl_ObjType *)NULL;
     }
 }
 
@@ -831,12 +807,11 @@ ResetObjResult(register Interp * iPtr)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_SetErrorCodeVA (Tcl_Interp * interp, va_list argList)
+void Tcl_SetErrorCodeVA(Tcl_Interp *interp, va_list argList)
 {
     char *string;
     int flags;
-    Interp *iPtr = (Interp *) interp;
+    Interp *iPtr = (Interp *)interp;
 
     /*
      * Scan through the arguments one at a time, appending them to
@@ -845,13 +820,12 @@ Tcl_SetErrorCodeVA (Tcl_Interp * interp, va_list argList)
 
     flags = TCL_GLOBAL_ONLY | TCL_LIST_ELEMENT;
     while (1) {
-	string = va_arg(argList, char *);
-	if (string == NULL) {
-	    break;
-	}
-	(void) Tcl_SetVar2((Tcl_Interp *) iPtr, "errorCode",
-		(char *) NULL, string, flags);
-	flags |= TCL_APPEND_VALUE;
+        string = va_arg(argList, char *);
+        if (string == NULL) {
+            break;
+        }
+        (void)Tcl_SetVar2((Tcl_Interp *)iPtr, "errorCode", (char *)NULL, string, flags);
+        flags |= TCL_APPEND_VALUE;
     }
     iPtr->flags |= ERROR_CODE_SET;
 }
@@ -876,9 +850,8 @@ Tcl_SetErrorCodeVA (Tcl_Interp * interp, va_list argList)
  *
  *----------------------------------------------------------------------
  */
-	/* VARARGS2 */
-void
-Tcl_SetErrorCode TCL_VARARGS_DEF(Tcl_Interp *,arg1)
+/* VARARGS2 */
+void Tcl_SetErrorCode TCL_VARARGS_DEF(Tcl_Interp *, arg1)
 {
     Tcl_Interp *interp;
     va_list argList;
@@ -888,7 +861,7 @@ Tcl_SetErrorCode TCL_VARARGS_DEF(Tcl_Interp *,arg1)
      * $errorCode as list elements.
      */
 
-    interp = TCL_VARARGS_START(Tcl_Interp *,arg1,argList);
+    interp = TCL_VARARGS_START(Tcl_Interp *, arg1, argList);
     Tcl_SetErrorCodeVA(interp, argList);
     va_end(argList);
 }
@@ -914,12 +887,11 @@ Tcl_SetErrorCode TCL_VARARGS_DEF(Tcl_Interp *,arg1)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_SetObjErrorCode(Tcl_Interp * interp, Tcl_Obj * errorObjPtr)
+void Tcl_SetObjErrorCode(Tcl_Interp *interp, Tcl_Obj *errorObjPtr)
 {
     Interp *iPtr;
 
-    iPtr = (Interp *) interp;
+    iPtr = (Interp *)interp;
     Tcl_SetVar2Ex(interp, "errorCode", NULL, errorObjPtr, TCL_GLOBAL_ONLY);
     iPtr->flags |= ERROR_CODE_SET;
 }
@@ -953,25 +925,24 @@ Tcl_SetObjErrorCode(Tcl_Interp * interp, Tcl_Obj * errorObjPtr)
  *-------------------------------------------------------------------------
  */
 
-void
-TclTransferResult(Tcl_Interp * sourceInterp, int result, Tcl_Interp * targetInterp)
+void TclTransferResult(Tcl_Interp *sourceInterp, int result, Tcl_Interp *targetInterp)
 {
     Interp *iPtr;
     Tcl_Obj *objPtr;
 
     if (sourceInterp == targetInterp) {
-	return;
+        return;
     }
 
     if (result == TCL_ERROR) {
-	/*
+        /*
 	 * An error occurred, so transfer error information from the source
 	 * interpreter to the target interpreter.  Setting the flags tells
 	 * the target interp that it has inherited a partial traceback
 	 * chain, not just a simple error message.
 	 */
 
-	iPtr = (Interp *) sourceInterp;
+        iPtr = (Interp *)sourceInterp;
         if ((iPtr->flags & ERR_ALREADY_LOGGED) == 0) {
             Tcl_AddErrorInfo(sourceInterp, "");
         }
@@ -979,20 +950,16 @@ TclTransferResult(Tcl_Interp * sourceInterp, int result, Tcl_Interp * targetInte
 
         Tcl_ResetResult(targetInterp);
 
-	objPtr = Tcl_GetVar2Ex(sourceInterp, "errorInfo", NULL,
-		TCL_GLOBAL_ONLY);
-	Tcl_SetVar2Ex(targetInterp, "errorInfo", NULL, objPtr,
-		TCL_GLOBAL_ONLY);
+        objPtr = Tcl_GetVar2Ex(sourceInterp, "errorInfo", NULL, TCL_GLOBAL_ONLY);
+        Tcl_SetVar2Ex(targetInterp, "errorInfo", NULL, objPtr, TCL_GLOBAL_ONLY);
 
-	objPtr = Tcl_GetVar2Ex(sourceInterp, "errorCode", NULL,
-		TCL_GLOBAL_ONLY);
-	Tcl_SetVar2Ex(targetInterp, "errorCode", NULL, objPtr,
-		TCL_GLOBAL_ONLY);
+        objPtr = Tcl_GetVar2Ex(sourceInterp, "errorCode", NULL, TCL_GLOBAL_ONLY);
+        Tcl_SetVar2Ex(targetInterp, "errorCode", NULL, objPtr, TCL_GLOBAL_ONLY);
 
-	((Interp *) targetInterp)->flags |= (ERR_IN_PROGRESS | ERROR_CODE_SET);
+        ((Interp *)targetInterp)->flags |= (ERR_IN_PROGRESS | ERROR_CODE_SET);
     }
 
-    ((Interp *) targetInterp)->returnCode = ((Interp *) sourceInterp)->returnCode;
+    ((Interp *)targetInterp)->returnCode = ((Interp *)sourceInterp)->returnCode;
     Tcl_SetObjResult(targetInterp, Tcl_GetObjResult(sourceInterp));
     Tcl_ResetResult(sourceInterp);
 }

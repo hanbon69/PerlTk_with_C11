@@ -25,18 +25,18 @@
  */
 
 typedef struct TkSelectionInfo {
-    Atom selection;		/* Selection name, e.g. XA_PRIMARY. */
-    Tk_Window owner;		/* Current owner of this selection. */
-    int serial;			/* Serial number of last XSelectionSetOwner
+    Atom selection;            /* Selection name, e.g. XA_PRIMARY. */
+    Tk_Window owner;           /* Current owner of this selection. */
+    int serial;                /* Serial number of last XSelectionSetOwner
 				 * request made to server for this
 				 * selection (used to filter out redundant
 				 * SelectionClear events). */
-    Time time;			/* Timestamp used to acquire selection. */
-    Tk_LostSelProc *clearProc;	/* Procedure to call when owner loses
+    Time time;                 /* Timestamp used to acquire selection. */
+    Tk_LostSelProc *clearProc; /* Procedure to call when owner loses
 				 * selection. */
-    ClientData clearData;	/* Info to pass to clearProc. */
+    ClientData clearData;      /* Info to pass to clearProc. */
     struct TkSelectionInfo *nextPtr;
-				/* Next in list of current selections on
+    /* Next in list of current selections on
                                  * this display.  NULL means end of list */
 } TkSelectionInfo;
 
@@ -47,21 +47,21 @@ typedef struct TkSelectionInfo {
  */
 
 typedef struct TkSelHandler {
-    Atom selection;		/* Selection name, e.g. XA_PRIMARY */
-    Atom target;		/* Target type for selection
+    Atom selection;          /* Selection name, e.g. XA_PRIMARY */
+    Atom target;             /* Target type for selection
 				 * conversion, such as TARGETS or
 				 * STRING. */
-    Atom format;		/* Format in which selection
+    Atom format;             /* Format in which selection
 				 * info will be returned, such
 				 * as STRING or ATOM. */
-    Tk_XSelectionProc *proc;	/* Procedure to generate selection
+    Tk_XSelectionProc *proc; /* Procedure to generate selection
 				 * in this format. */
-    ClientData clientData;	/* Argument to pass to proc. */
-    int size;			/* Size of units returned by proc
+    ClientData clientData;   /* Argument to pass to proc. */
+    int size;                /* Size of units returned by proc
 				 * (8 for STRING, 32 for almost
 				 * anything else). */
     struct TkSelHandler *nextPtr;
-				/* Next selection handler associated
+    /* Next selection handler associated
 				 * with same window (NULL for end of
 				 * list). */
 } TkSelHandler;
@@ -78,28 +78,28 @@ typedef struct TkSelHandler {
  */
 
 typedef struct TkSelRetrievalInfo {
-    Tcl_Interp *interp;		/* Interpreter for error reporting. */
-    TkWindow *winPtr;		/* Window used as requestor for
+    Tcl_Interp *interp;         /* Interpreter for error reporting. */
+    TkWindow *winPtr;           /* Window used as requestor for
 				 * selection. */
-    Atom selection;		/* Selection being requested. */
-    Atom property;		/* Property where selection will appear. */
-    Atom target;		/* Desired form for selection. */
-    Tk_GetXSelProc *proc; 	/* Procedure to call to handle pieces
+    Atom selection;             /* Selection being requested. */
+    Atom property;              /* Property where selection will appear. */
+    Atom target;                /* Desired form for selection. */
+    Tk_GetXSelProc *proc;       /* Procedure to call to handle pieces
 				 * of selection. */
-    ClientData clientData;	/* Argument for proc. */
-    int result;			/* Initially -1.  Set to a Tcl
+    ClientData clientData;      /* Argument for proc. */
+    int result;                 /* Initially -1.  Set to a Tcl
 				 * return value once the selection
 				 * has been retrieved. */
-    Tcl_TimerToken timeout;	/* Token for current timeout procedure. */
-    int idleTime;		/* Number of seconds that have gone by
+    Tcl_TimerToken timeout;     /* Token for current timeout procedure. */
+    int idleTime;               /* Number of seconds that have gone by
 				 * without hearing anything from the
 				 * selection owner. */
-    Tcl_EncodingState encState;	/* Holds intermediate state during translations
+    Tcl_EncodingState encState; /* Holds intermediate state during translations
 				 * of data that cross buffer boundaries. */
-    int encFlags;		/* Encoding translation state flags. */
-    Tcl_DString buf;		/* Buffer to hold translation data. */
+    int encFlags;               /* Encoding translation state flags. */
+    Tcl_DString buf;            /* Buffer to hold translation data. */
     struct TkSelRetrievalInfo *nextPtr;
-				/* Next in list of all pending
+    /* Next in list of all pending
 				 * selection retrievals.  NULL means
 				 * end of list. */
 } TkSelRetrievalInfo;
@@ -114,19 +114,19 @@ typedef struct TkSelRetrievalInfo {
  */
 
 typedef struct TkClipboardBuffer {
-    char *buffer;			/* Null terminated data buffer. */
-    long length;			/* Length of string in buffer. */
-    struct TkClipboardBuffer *nextPtr;	/* Next in list of buffers.  NULL
+    char *buffer;                      /* Null terminated data buffer. */
+    long length;                       /* Length of string in buffer. */
+    struct TkClipboardBuffer *nextPtr; /* Next in list of buffers.  NULL
 					 * means end of list . */
 } TkClipboardBuffer;
 
 typedef struct TkClipboardTarget {
-    Atom type;				/* Type conversion supported. */
-    Atom format;			/* Representation used for data. */
-    TkClipboardBuffer *firstBufferPtr;	/* First in list of data buffers. */
-    TkClipboardBuffer *lastBufferPtr;	/* Last in list of clipboard buffers.
+    Atom type;                         /* Type conversion supported. */
+    Atom format;                       /* Representation used for data. */
+    TkClipboardBuffer *firstBufferPtr; /* First in list of data buffers. */
+    TkClipboardBuffer *lastBufferPtr;  /* Last in list of clipboard buffers.
 					 * Used to speed up appends. */
-    struct TkClipboardTarget *nextPtr;	/* Next in list of targets on
+    struct TkClipboardTarget *nextPtr; /* Next in list of targets on
 					 * clipboard.  NULL means end of
 					 * list. */
 } TkClipboardTarget;
@@ -142,10 +142,10 @@ typedef struct TkClipboardTarget {
  */
 
 typedef struct TkSelInProgress {
-    TkSelHandler *selPtr;	/* Handler being executed.  If this handler
+    TkSelHandler *selPtr; /* Handler being executed.  If this handler
 				 * is deleted, the field is set to NULL. */
     struct TkSelInProgress *nextPtr;
-				/* Next higher nested search. */
+    /* Next higher nested search. */
 } TkSelInProgress;
 
 /*
@@ -163,25 +163,18 @@ typedef struct TkSelInProgress {
  * but shouldn't be used anywhere else in Tk (or by Tk clients):
  */
 
-extern TkSelInProgress * 
-                        TkSelGetInProgress _ANSI_ARGS_((void));
-extern void             TkSelSetInProgress _ANSI_ARGS_((
-                            TkSelInProgress *pendingPtr));
+extern TkSelInProgress *TkSelGetInProgress _ANSI_ARGS_((void));
+extern void TkSelSetInProgress _ANSI_ARGS_((TkSelInProgress * pendingPtr));
 
-extern void		TkSelClearSelection _ANSI_ARGS_((Tk_Window tkwin,
-			    XEvent *eventPtr));
-extern int		TkSelDefaultSelection _ANSI_ARGS_((
-			    TkSelectionInfo *infoPtr, Atom target,
-			    long *lbuffer, int maxBytes, Atom *typePtr, int *formatPtr));
-extern int		TkSelGetSelection _ANSI_ARGS_((Tcl_Interp *interp,
-			    Tk_Window tkwin, Atom selection, Atom target,
-			    Tk_GetXSelProc *proc, ClientData clientData));
-char *		TkSelCvtFromX _ANSI_ARGS_((long *propPtr, int numValues,
-			    Atom type, Tk_Window tkwin));
-int		TkSelCvtToX _ANSI_ARGS_((long *buffer, char *string, Atom type,
-			    Tk_Window tkwin, int maxBytes));
+extern void TkSelClearSelection _ANSI_ARGS_((Tk_Window tkwin, XEvent *eventPtr));
+extern int TkSelDefaultSelection _ANSI_ARGS_((TkSelectionInfo * infoPtr, Atom target, long *lbuffer,
+                                              int maxBytes, Atom *typePtr, int *formatPtr));
+extern int TkSelGetSelection _ANSI_ARGS_((Tcl_Interp * interp, Tk_Window tkwin, Atom selection,
+                                          Atom target, Tk_GetXSelProc *proc,
+                                          ClientData clientData));
+char *TkSelCvtFromX _ANSI_ARGS_((long *propPtr, int numValues, Atom type, Tk_Window tkwin));
+int TkSelCvtToX _ANSI_ARGS_((long *buffer, char *string, Atom type, Tk_Window tkwin, int maxBytes));
 #ifndef TkSelUpdateClipboard
-extern void		TkSelUpdateClipboard _ANSI_ARGS_((TkWindow *winPtr,
-			    TkClipboardTarget *targetPtr));
+extern void TkSelUpdateClipboard _ANSI_ARGS_((TkWindow * winPtr, TkClipboardTarget *targetPtr));
 #endif
 #endif /* _TKSELECT */

@@ -30,17 +30,15 @@
  * The following declarations refer to internal Tk routines.  These
  * interfaces are available for use, but are not supported.
  */
-void	TkConsoleCreate _ANSI_ARGS_((void));
-int	TkConsoleInit _ANSI_ARGS_((Tcl_Interp *interp));
-void	TkConsolePrint _ANSI_ARGS_((Tcl_Interp *interp,
-			    int devId, char *buffer, long size));
+void TkConsoleCreate _ANSI_ARGS_((void));
+int TkConsoleInit _ANSI_ARGS_((Tcl_Interp * interp));
+void TkConsolePrint _ANSI_ARGS_((Tcl_Interp * interp, int devId, char *buffer, long size));
 
 /*
  * Forward declarations for procedures defined later in this file:
  */
 
-static void		WishPanic _ANSI_ARGS_(TCL_VARARGS(char *,format));
-
+static void WishPanic _ANSI_ARGS_(TCL_VARARGS(char *, format));
 
 /*
  *----------------------------------------------------------------------
@@ -59,8 +57,7 @@ static void		WishPanic _ANSI_ARGS_(TCL_VARARGS(char *,format));
  *----------------------------------------------------------------------
  */
 
-int APIENTRY
-WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpszCmdLine, int nCmdShow)
+int APIENTRY WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpszCmdLine, int nCmdShow)
 {
     char **argv, **argvlist, *p;
     int argc, size, i;
@@ -85,17 +82,17 @@ WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpszCmdLine, int nCm
      */
 
     for (size = 3, p = lpszCmdLine; *p != '\0'; p++) {
-	if (isspace(*p)) {
-	    size++;
-	    while (isspace(*p)) {
-		p++;
-	    }
-	    if (*p == '\0') {
-		break;
-	    }
-	}
+        if (isspace(*p)) {
+            size++;
+            while (isspace(*p)) {
+                p++;
+            }
+            if (*p == '\0') {
+                break;
+            }
+        }
     }
-    argvlist = (char **) ckalloc((unsigned) (size * sizeof(char *)));
+    argvlist = (char **)ckalloc((unsigned)(size * sizeof(char *)));
     argv = argvlist;
 
     /*
@@ -106,28 +103,28 @@ WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpszCmdLine, int nCm
      */
 
     for (i = 1, p = lpszCmdLine; *p != '\0'; i++) {
-	while (isspace(*p)) {
-	    p++;
-	}
-	if (*p == '\0') {
-	    break;
-	}
-	if (*p == '"') {
-	    p++;
-	    argv[i] = p;
-	    while ((*p != '\0') && (*p != '"')) {
-		p++;
-	    }
-	} else {
-	    argv[i] = p;
-	    while (*p != '\0' && !isspace(*p)) {
-		p++;
-	    }
-	}
-	if (*p != '\0') {
-	    *p = '\0';
-	    p++;
-	}
+        while (isspace(*p)) {
+            p++;
+        }
+        if (*p == '\0') {
+            break;
+        }
+        if (*p == '"') {
+            p++;
+            argv[i] = p;
+            while ((*p != '\0') && (*p != '"')) {
+                p++;
+            }
+        } else {
+            argv[i] = p;
+            while (*p != '\0' && !isspace(*p)) {
+                p++;
+            }
+        }
+        if (*p != '\0') {
+            *p = '\0';
+            p++;
+        }
     }
     argv[i] = NULL;
     argc = i;
@@ -143,7 +140,6 @@ WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpszCmdLine, int nCm
     Tk_Main(argc, argv, Tcl_AppInit);
     return 1;
 }
-
 
 /*
  *----------------------------------------------------------------------
@@ -164,8 +160,7 @@ WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpszCmdLine, int nCm
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_AppInit(Tcl_Interp * interp)
+int Tcl_AppInit(Tcl_Interp *interp)
 {
     /*
      * Set up the default locale to be standard "C" locale so parsing
@@ -191,92 +186,87 @@ Tcl_AppInit(Tcl_Interp * interp)
     TkConsoleCreate();
 
     if (Tcl_Init(interp) == TCL_ERROR) {
-	if (Tcl_GetVar(interp, "errorInfo", TCL_GLOBAL_ONLY)) {
-	    MessageBox(NULL, Tcl_GetVar(interp, "errorInfo", TCL_GLOBAL_ONLY),
-		"Tcl Init Error", MB_OK|MB_ICONSTOP);
-	} else {
-	    MessageBox(NULL, interp->result, "Tcl Init Error",
-		MB_OK|MB_ICONSTOP );
-	}
-	return TCL_ERROR;
+        if (Tcl_GetVar(interp, "errorInfo", TCL_GLOBAL_ONLY)) {
+            MessageBox(NULL, Tcl_GetVar(interp, "errorInfo", TCL_GLOBAL_ONLY), "Tcl Init Error",
+                       MB_OK | MB_ICONSTOP);
+        } else {
+            MessageBox(NULL, interp->result, "Tcl Init Error", MB_OK | MB_ICONSTOP);
+        }
+        return TCL_ERROR;
     }
 
     if (Tk_Init(interp) == TCL_ERROR) {
-	if (Tcl_GetVar(interp, "errorInfo", TCL_GLOBAL_ONLY)) {
-	    MessageBox(NULL, Tcl_GetVar(interp, "errorInfo", TCL_GLOBAL_ONLY),
-		"Tk Init Error", MB_OK|MB_ICONSTOP);
-	} else {
-	    MessageBox(NULL, interp->result, "Tk Init Error",
-		MB_OK|MB_ICONSTOP);
-	}
-	return TCL_ERROR;
+        if (Tcl_GetVar(interp, "errorInfo", TCL_GLOBAL_ONLY)) {
+            MessageBox(NULL, Tcl_GetVar(interp, "errorInfo", TCL_GLOBAL_ONLY), "Tk Init Error",
+                       MB_OK | MB_ICONSTOP);
+        } else {
+            MessageBox(NULL, interp->result, "Tk Init Error", MB_OK | MB_ICONSTOP);
+        }
+        return TCL_ERROR;
     }
-    Tcl_StaticPackage(interp, "Tk", Tk_Init, (Tcl_PackageInitProc *) NULL);
+    Tcl_StaticPackage(interp, "Tk", Tk_Init, (Tcl_PackageInitProc *)NULL);
 
 #ifdef ITCL_2
     if (Itcl_Init(interp) == TCL_ERROR) {
-	if (Tcl_GetVar(interp, "errorInfo", TCL_GLOBAL_ONLY)) {
-	    MessageBox(NULL, Tcl_GetVar(interp, "errorInfo", TCL_GLOBAL_ONLY),
-		"Itcl Init Error", MB_OK|MB_ICONSTOP);
-	} else {
-	    MessageBox(NULL, interp->result, "Itcl Init Error",
-		MB_OK|MB_ICONSTOP);
-	}
-	return TCL_ERROR;
+        if (Tcl_GetVar(interp, "errorInfo", TCL_GLOBAL_ONLY)) {
+            MessageBox(NULL, Tcl_GetVar(interp, "errorInfo", TCL_GLOBAL_ONLY), "Itcl Init Error",
+                       MB_OK | MB_ICONSTOP);
+        } else {
+            MessageBox(NULL, interp->result, "Itcl Init Error", MB_OK | MB_ICONSTOP);
+        }
+        return TCL_ERROR;
     }
-    Tcl_StaticPackage(interp, "Itcl", Itcl_Init, (Tcl_PackageInitProc *) NULL);
+    Tcl_StaticPackage(interp, "Itcl", Itcl_Init, (Tcl_PackageInitProc *)NULL);
 
     if (Itk_Init(interp) == TCL_ERROR) {
-	if (Tcl_GetVar(interp, "errorInfo", TCL_GLOBAL_ONLY)) {
-	    MessageBox(NULL, Tcl_GetVar(interp, "errorInfo", TCL_GLOBAL_ONLY),
-		"Itk Init Error", MB_OK|MB_ICONSTOP);
-	} else {
-	    MessageBox(NULL, interp->result, "Itk Init Error",
-		MB_OK|MB_ICONSTOP);
-	}
-	return TCL_ERROR;
+        if (Tcl_GetVar(interp, "errorInfo", TCL_GLOBAL_ONLY)) {
+            MessageBox(NULL, Tcl_GetVar(interp, "errorInfo", TCL_GLOBAL_ONLY), "Itk Init Error",
+                       MB_OK | MB_ICONSTOP);
+        } else {
+            MessageBox(NULL, interp->result, "Itk Init Error", MB_OK | MB_ICONSTOP);
+        }
+        return TCL_ERROR;
     }
-    Tcl_StaticPackage(interp, "Itk", Itk_Init, (Tcl_PackageInitProc *) NULL);
-
+    Tcl_StaticPackage(interp, "Itk", Itk_Init, (Tcl_PackageInitProc *)NULL);
 
     /*
      *  This is itclsh, so import all [incr Tcl] commands by
      *  default into the global namespace.  Fix up the autoloader
      *  to do the same.
      */
-    if (Tcl_Import(interp, Tcl_GetGlobalNamespace(interp),
-            "::itcl::*", /* allowOverwrite */ 1) != TCL_OK) {
+    if (Tcl_Import(interp, Tcl_GetGlobalNamespace(interp), "::itcl::*", /* allowOverwrite */ 1) !=
+        TCL_OK) {
         return TCL_ERROR;
     }
 
-    if (Tcl_Eval(interp, "auto_mkindex_parser::slavehook { _%@namespace import -force ::itcl::* }") != TCL_OK) {
+    if (Tcl_Eval(interp,
+                 "auto_mkindex_parser::slavehook { _%@namespace import -force ::itcl::* }") !=
+        TCL_OK) {
         return TCL_ERROR;
     }
 
 #endif
 
     if (Tix_Init(interp) == TCL_ERROR) {
-	if (Tcl_GetVar(interp, "errorInfo", TCL_GLOBAL_ONLY)) {
-	    MessageBox(NULL, Tcl_GetVar(interp, "errorInfo", TCL_GLOBAL_ONLY),
-		"Tix Init Error", MB_OK|MB_ICONSTOP);
-	} else {
-	    MessageBox(NULL, interp->result, "Tix Init Error",
-		MB_OK|MB_ICONSTOP);
-	}
-	return TCL_ERROR;
+        if (Tcl_GetVar(interp, "errorInfo", TCL_GLOBAL_ONLY)) {
+            MessageBox(NULL, Tcl_GetVar(interp, "errorInfo", TCL_GLOBAL_ONLY), "Tix Init Error",
+                       MB_OK | MB_ICONSTOP);
+        } else {
+            MessageBox(NULL, interp->result, "Tix Init Error", MB_OK | MB_ICONSTOP);
+        }
+        return TCL_ERROR;
     }
-    Tcl_StaticPackage(interp, "Tix", Tix_Init, (Tcl_PackageInitProc *) NULL);
+    Tcl_StaticPackage(interp, "Tix", Tix_Init, (Tcl_PackageInitProc *)NULL);
 
     /*
      * Initialize the console only if we are running as an interactive
      * application.
      */
 
-    if (strcmp(Tcl_GetVar(interp, "tcl_interactive", TCL_GLOBAL_ONLY), "1")
-	    == 0) {
-	if (TkConsoleInit(interp) == TCL_ERROR) {
-	    return TCL_ERROR;
-	}
+    if (strcmp(Tcl_GetVar(interp, "tcl_interactive", TCL_GLOBAL_ONLY), "1") == 0) {
+        if (TkConsoleInit(interp) == TCL_ERROR) {
+            return TCL_ERROR;
+        }
     }
 
     /* Now done in Tix.tcl */
@@ -300,19 +290,17 @@ Tcl_AppInit(Tcl_Interp * interp)
  *----------------------------------------------------------------------
  */
 
-void
-WishPanic TCL_VARARGS_DEF(char *,arg1)
+void WishPanic TCL_VARARGS_DEF(char *, arg1)
 {
     va_list argList;
     char buf[1024];
     char *format;
 
-    format = TCL_VARARGS_START(char *,arg1,argList);
+    format = TCL_VARARGS_START(char *, arg1, argList);
     vsprintf(buf, format, argList);
 
     MessageBeep(MB_ICONEXCLAMATION);
     MessageBox(NULL, buf, "Fatal Error in Wish",
-	MB_ICONSTOP | MB_OK | MB_TASKMODAL | MB_SETFOREGROUND);
+               MB_ICONSTOP | MB_OK | MB_TASKMODAL | MB_SETFOREGROUND);
     ExitProcess(1);
 }
-

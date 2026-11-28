@@ -41,15 +41,14 @@ TclPlatStubs *tclPlatStubsPtr = NULL;
 TclIntStubs *tclIntStubsPtr = NULL;
 TclIntPlatStubs *tclIntPlatStubsPtr = NULL;
 
-static TclStubs *	HasStubSupport _ANSI_ARGS_((Tcl_Interp *interp));
+static TclStubs *HasStubSupport _ANSI_ARGS_((Tcl_Interp * interp));
 
-static TclStubs *
-HasStubSupport (Tcl_Interp * interp)
+static TclStubs *HasStubSupport(Tcl_Interp *interp)
 {
-    Interp *iPtr = (Interp *) interp;
+    Interp *iPtr = (Interp *)interp;
 
     if (iPtr->stubTable && (iPtr->stubTable->magic == TCL_STUB_MAGIC)) {
-	return iPtr->stubTable;
+        return iPtr->stubTable;
     }
     interp->result = "This interpreter does not support stubs-enabled extensions.";
     interp->freeProc = TCL_STATIC;
@@ -79,8 +78,7 @@ HasStubSupport (Tcl_Interp * interp)
 #undef Tcl_InitStubs
 #endif
 
-CONST char *
-Tcl_InitStubs (Tcl_Interp * interp, CONST char * version, int exact)
+CONST char *Tcl_InitStubs(Tcl_Interp *interp, CONST char *version, int exact)
 {
     CONST char *actualVersion = NULL;
     TclStubs *tmp;
@@ -93,24 +91,23 @@ Tcl_InitStubs (Tcl_Interp * interp, CONST char * version, int exact)
 
     tclStubsPtr = HasStubSupport(interp);
     if (!tclStubsPtr) {
-	return NULL;
+        return NULL;
     }
 
-    actualVersion = Tcl_PkgRequireEx(interp, "Tcl", version, exact,
-	    (ClientData *) &tmp);
+    actualVersion = Tcl_PkgRequireEx(interp, "Tcl", version, exact, (ClientData *)&tmp);
     if (actualVersion == NULL) {
-	tclStubsPtr = NULL;
-	return NULL;
+        tclStubsPtr = NULL;
+        return NULL;
     }
 
     if (tclStubsPtr->hooks) {
-	tclPlatStubsPtr = tclStubsPtr->hooks->tclPlatStubs;
-	tclIntStubsPtr = tclStubsPtr->hooks->tclIntStubs;
-	tclIntPlatStubsPtr = tclStubsPtr->hooks->tclIntPlatStubs;
+        tclPlatStubsPtr = tclStubsPtr->hooks->tclPlatStubs;
+        tclIntStubsPtr = tclStubsPtr->hooks->tclIntStubs;
+        tclIntPlatStubsPtr = tclStubsPtr->hooks->tclIntPlatStubs;
     } else {
-	tclPlatStubsPtr = NULL;
-	tclIntStubsPtr = NULL;
-	tclIntPlatStubsPtr = NULL;
+        tclPlatStubsPtr = NULL;
+        tclIntStubsPtr = NULL;
+        tclIntPlatStubsPtr = NULL;
     }
 
     return actualVersion;

@@ -28,9 +28,8 @@ TCL_DECLARE_MUTEX(clockMutex)
  * Function prototypes for local procedures in this file:
  */
 
-static int		FormatClock _ANSI_ARGS_((Tcl_Interp *interp,
-			    unsigned long clockVal, int useGMT,
-			    char *format));
+static int FormatClock _ANSI_ARGS_((Tcl_Interp * interp, unsigned long clockVal, int useGMT,
+                                    char *format));
 
 /*
  *-------------------------------------------------------------------------
@@ -49,12 +48,11 @@ static int		FormatClock _ANSI_ARGS_((Tcl_Interp *interp,
  *-------------------------------------------------------------------------
  */
 
-int
-Tcl_ClockObjCmd (ClientData client, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+int Tcl_ClockObjCmd(ClientData client, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
     Tcl_Obj *resultPtr;
     int index;
-    Tcl_Obj *CONST *objPtr;
+    Tcl_Obj * CONST * objPtr;
     int useGMT = 0;
     char *format = "%a %b %d %X %Z %Y";
     int dummy;
@@ -64,170 +62,158 @@ Tcl_ClockObjCmd (ClientData client, Tcl_Interp * interp, int objc, Tcl_Obj *CONS
     char *scanStr;
     int n;
 
-    static CONST char *switches[] =
-	{"clicks", "format", "scan", "seconds", (char *) NULL};
-    enum command { COMMAND_CLICKS, COMMAND_FORMAT, COMMAND_SCAN,
-		       COMMAND_SECONDS
+    static CONST char *switches[] = { "clicks", "format", "scan", "seconds", (char *)NULL };
+    enum command {
+        COMMAND_CLICKS,
+        COMMAND_FORMAT,
+        COMMAND_SCAN,
+        COMMAND_SECONDS
     };
-    static CONST char *formatSwitches[] = {"-format", "-gmt", (char *) NULL};
-    static CONST char *scanSwitches[] = {"-base", "-gmt", (char *) NULL};
+    static CONST char *formatSwitches[] = { "-format", "-gmt", (char *)NULL };
+    static CONST char *scanSwitches[] = { "-base", "-gmt", (char *)NULL };
 
     resultPtr = Tcl_GetObjResult(interp);
     if (objc < 2) {
-	Tcl_WrongNumArgs(interp, 1, objv, "option ?arg ...?");
-	return TCL_ERROR;
+        Tcl_WrongNumArgs(interp, 1, objv, "option ?arg ...?");
+        return TCL_ERROR;
     }
 
-    if (Tcl_GetIndexFromObj(interp, objv[1], switches, "option", 0, &index)
-	    != TCL_OK) {
-	return TCL_ERROR;
+    if (Tcl_GetIndexFromObj(interp, objv[1], switches, "option", 0, &index) != TCL_OK) {
+        return TCL_ERROR;
     }
-    switch ((enum command) index) {
-	case COMMAND_CLICKS:	{		/* clicks */
-	    int forceMilli = 0;
+    switch ((enum command)index) {
+    case COMMAND_CLICKS: { /* clicks */
+        int forceMilli = 0;
 
-	    if (objc == 3) {
-		format = Tcl_GetStringFromObj(objv[2], &n);
-		if ( ( n >= 2 )
-		     && ( strncmp( format, "-milliseconds",
-				   (unsigned int) n) == 0 ) ) {
-		    forceMilli = 1;
-		} else {
-		    Tcl_AppendStringsToObj(resultPtr,
-			    "bad switch \"", format,
-			    "\": must be -milliseconds", (char *) NULL);
-		    return TCL_ERROR;
-		}
-	    } else if (objc != 2) {
-		Tcl_WrongNumArgs(interp, 2, objv, "?-milliseconds?");
-		return TCL_ERROR;
-	    }
-	    if (forceMilli) {
-		/*
+        if (objc == 3) {
+            format = Tcl_GetStringFromObj(objv[2], &n);
+            if ((n >= 2) && (strncmp(format, "-milliseconds", (unsigned int)n) == 0)) {
+                forceMilli = 1;
+            } else {
+                Tcl_AppendStringsToObj(resultPtr, "bad switch \"", format,
+                                       "\": must be -milliseconds", (char *)NULL);
+                return TCL_ERROR;
+            }
+        } else if (objc != 2) {
+            Tcl_WrongNumArgs(interp, 2, objv, "?-milliseconds?");
+            return TCL_ERROR;
+        }
+        if (forceMilli) {
+            /*
 		 * We can enforce at least millisecond granularity
 		 */
-		Tcl_Time time;
-		Tcl_GetTime(&time);
-		Tcl_SetLongObj(resultPtr,
-			(long) (time.sec*1000 + time.usec/1000));
-	    } else {
-		Tcl_SetLongObj(resultPtr, (long) TclpGetClicks());
-	    }
-	    return TCL_OK;
-	}
+            Tcl_Time time;
+            Tcl_GetTime(&time);
+            Tcl_SetLongObj(resultPtr, (long)(time.sec * 1000 + time.usec / 1000));
+        } else {
+            Tcl_SetLongObj(resultPtr, (long)TclpGetClicks());
+        }
+        return TCL_OK;
+    }
 
-	case COMMAND_FORMAT:			/* format */
-	    if ((objc < 3) || (objc > 7)) {
-		wrongFmtArgs:
-		Tcl_WrongNumArgs(interp, 2, objv,
-			"clockval ?-format string? ?-gmt boolean?");
-		return TCL_ERROR;
-	    }
+    case COMMAND_FORMAT: /* format */
+        if ((objc < 3) || (objc > 7)) {
+        wrongFmtArgs:
+            Tcl_WrongNumArgs(interp, 2, objv, "clockval ?-format string? ?-gmt boolean?");
+            return TCL_ERROR;
+        }
 
-	    if (Tcl_GetLongFromObj(interp, objv[2], (long*) &clockVal)
-		    != TCL_OK) {
-		return TCL_ERROR;
-	    }
+        if (Tcl_GetLongFromObj(interp, objv[2], (long *)&clockVal) != TCL_OK) {
+            return TCL_ERROR;
+        }
 
-	    objPtr = objv+3;
-	    objc -= 3;
-	    while (objc > 1) {
-		if (Tcl_GetIndexFromObj(interp, objPtr[0], formatSwitches,
-			"switch", 0, &index) != TCL_OK) {
-		    return TCL_ERROR;
-		}
-		switch (index) {
-		    case 0:		/* -format */
-			format = Tcl_GetStringFromObj(objPtr[1], &dummy);
-			break;
-		    case 1:		/* -gmt */
-			if (Tcl_GetBooleanFromObj(interp, objPtr[1],
-				&useGMT) != TCL_OK) {
-			    return TCL_ERROR;
-			}
-			break;
-		}
-		objPtr += 2;
-		objc -= 2;
-	    }
-	    if (objc != 0) {
-		goto wrongFmtArgs;
-	    }
-	    return FormatClock(interp, (unsigned long) clockVal, useGMT,
-		    format);
+        objPtr = objv + 3;
+        objc -= 3;
+        while (objc > 1) {
+            if (Tcl_GetIndexFromObj(interp, objPtr[0], formatSwitches, "switch", 0, &index) !=
+                TCL_OK) {
+                return TCL_ERROR;
+            }
+            switch (index) {
+            case 0: /* -format */
+                format = Tcl_GetStringFromObj(objPtr[1], &dummy);
+                break;
+            case 1: /* -gmt */
+                if (Tcl_GetBooleanFromObj(interp, objPtr[1], &useGMT) != TCL_OK) {
+                    return TCL_ERROR;
+                }
+                break;
+            }
+            objPtr += 2;
+            objc -= 2;
+        }
+        if (objc != 0) {
+            goto wrongFmtArgs;
+        }
+        return FormatClock(interp, (unsigned long)clockVal, useGMT, format);
 
-	case COMMAND_SCAN:			/* scan */
-	    if ((objc < 3) || (objc > 7)) {
-		wrongScanArgs:
-		Tcl_WrongNumArgs(interp, 2, objv,
-			"dateString ?-base clockValue? ?-gmt boolean?");
-		return TCL_ERROR;
-	    }
+    case COMMAND_SCAN: /* scan */
+        if ((objc < 3) || (objc > 7)) {
+        wrongScanArgs:
+            Tcl_WrongNumArgs(interp, 2, objv, "dateString ?-base clockValue? ?-gmt boolean?");
+            return TCL_ERROR;
+        }
 
-	    objPtr = objv+3;
-	    objc -= 3;
-	    while (objc > 1) {
-		if (Tcl_GetIndexFromObj(interp, objPtr[0], scanSwitches,
-			"switch", 0, &index) != TCL_OK) {
-		    return TCL_ERROR;
-		}
-		switch (index) {
-		    case 0:		/* -base */
-			baseObjPtr = objPtr[1];
-			break;
-		    case 1:		/* -gmt */
-			if (Tcl_GetBooleanFromObj(interp, objPtr[1],
-				&useGMT) != TCL_OK) {
-			    return TCL_ERROR;
-			}
-			break;
-		}
-		objPtr += 2;
-		objc -= 2;
-	    }
-	    if (objc != 0) {
-		goto wrongScanArgs;
-	    }
+        objPtr = objv + 3;
+        objc -= 3;
+        while (objc > 1) {
+            if (Tcl_GetIndexFromObj(interp, objPtr[0], scanSwitches, "switch", 0, &index) !=
+                TCL_OK) {
+                return TCL_ERROR;
+            }
+            switch (index) {
+            case 0: /* -base */
+                baseObjPtr = objPtr[1];
+                break;
+            case 1: /* -gmt */
+                if (Tcl_GetBooleanFromObj(interp, objPtr[1], &useGMT) != TCL_OK) {
+                    return TCL_ERROR;
+                }
+                break;
+            }
+            objPtr += 2;
+            objc -= 2;
+        }
+        if (objc != 0) {
+            goto wrongScanArgs;
+        }
 
-	    if (baseObjPtr != NULL) {
-		if (Tcl_GetLongFromObj(interp, baseObjPtr,
-			(long*) &baseClock) != TCL_OK) {
-		    return TCL_ERROR;
-		}
-	    } else {
-		baseClock = TclpGetSeconds();
-	    }
+        if (baseObjPtr != NULL) {
+            if (Tcl_GetLongFromObj(interp, baseObjPtr, (long *)&baseClock) != TCL_OK) {
+                return TCL_ERROR;
+            }
+        } else {
+            baseClock = TclpGetSeconds();
+        }
 
-	    if (useGMT) {
-		zone = -50000; /* Force GMT */
-	    } else {
-		zone = TclpGetTimeZone((unsigned long) baseClock);
-	    }
+        if (useGMT) {
+            zone = -50000; /* Force GMT */
+        } else {
+            zone = TclpGetTimeZone((unsigned long)baseClock);
+        }
 
-	    scanStr = Tcl_GetStringFromObj(objv[2], &dummy);
-	    Tcl_MutexLock(&clockMutex);
-	    if (TclGetDate(scanStr, (unsigned long) baseClock, zone,
-		    (unsigned long *) &clockVal) < 0) {
-		Tcl_MutexUnlock(&clockMutex);
-		Tcl_AppendStringsToObj(resultPtr,
-			"unable to convert date-time string \"",
-			scanStr, "\"", (char *) NULL);
-		return TCL_ERROR;
-	    }
-	    Tcl_MutexUnlock(&clockMutex);
+        scanStr = Tcl_GetStringFromObj(objv[2], &dummy);
+        Tcl_MutexLock(&clockMutex);
+        if (TclGetDate(scanStr, (unsigned long)baseClock, zone, (unsigned long *)&clockVal) < 0) {
+            Tcl_MutexUnlock(&clockMutex);
+            Tcl_AppendStringsToObj(resultPtr, "unable to convert date-time string \"", scanStr,
+                                   "\"", (char *)NULL);
+            return TCL_ERROR;
+        }
+        Tcl_MutexUnlock(&clockMutex);
 
-	    Tcl_SetLongObj(resultPtr, (long) clockVal);
-	    return TCL_OK;
+        Tcl_SetLongObj(resultPtr, (long)clockVal);
+        return TCL_OK;
 
-	case COMMAND_SECONDS:			/* seconds */
-	    if (objc != 2) {
-		Tcl_WrongNumArgs(interp, 2, objv, NULL);
-		return TCL_ERROR;
-	    }
-	    Tcl_SetLongObj(resultPtr, (long) TclpGetSeconds());
-	    return TCL_OK;
-	default:
-	    return TCL_ERROR;	/* Should never be reached. */
+    case COMMAND_SECONDS: /* seconds */
+        if (objc != 2) {
+            Tcl_WrongNumArgs(interp, 2, objv, NULL);
+            return TCL_ERROR;
+        }
+        Tcl_SetLongObj(resultPtr, (long)TclpGetSeconds());
+        return TCL_OK;
+    default:
+        return TCL_ERROR; /* Should never be reached. */
     }
 }
 
@@ -248,8 +234,7 @@ Tcl_ClockObjCmd (ClientData client, Tcl_Interp * interp, int objc, Tcl_Obj *CONS
  *-----------------------------------------------------------------------------
  */
 
-static int
-FormatClock(Tcl_Interp * interp, unsigned long clockVal, int useGMT, char * format)
+static int FormatClock(Tcl_Interp *interp, unsigned long clockVal, int useGMT, char *format)
 {
     struct tm *timeDataPtr;
     Tcl_DString buffer, uniBuffer;
@@ -258,15 +243,15 @@ FormatClock(Tcl_Interp * interp, unsigned long clockVal, int useGMT, char * form
     int result;
     time_t tclockVal;
 #if !defined(HAVE_TM_ZONE) && !defined(WIN32)
-    int savedTimeZone = 0;	/* lint. */
-    char *savedTZEnv = NULL;	/* lint. */
+    int savedTimeZone = 0;   /* lint. */
+    char *savedTZEnv = NULL; /* lint. */
 #endif
 
 #ifdef HAVE_TZSET
     /*
      * Some systems forgot to call tzset in localtime, make sure its done.
      */
-    static int  calledTzset = 0;
+    static int calledTzset = 0;
 
     Tcl_MutexLock(&clockMutex);
     if (!calledTzset) {
@@ -280,7 +265,7 @@ FormatClock(Tcl_Interp * interp, unsigned long clockVal, int useGMT, char * form
      * If the user gave us -format "", just return now
      */
     if (*format == '\0') {
-	return TCL_OK;
+        return TCL_OK;
     }
 
 #if !defined(HAVE_TM_ZONE) && !defined(WIN32)
@@ -292,16 +277,16 @@ FormatClock(Tcl_Interp * interp, unsigned long clockVal, int useGMT, char * form
      * threads at once.  Protect it with a the clock mutex.
      */
 
-    Tcl_MutexLock( &clockMutex );
+    Tcl_MutexLock(&clockMutex);
     if (useGMT) {
         CONST char *varValue;
 
         varValue = Tcl_GetVar2(interp, "env", "TZ", TCL_GLOBAL_ONLY);
         if (varValue != NULL) {
-	    savedTZEnv = strcpy(ckalloc(strlen(varValue) + 1), varValue);
+            savedTZEnv = strcpy(ckalloc(strlen(varValue) + 1), varValue);
         } else {
             savedTZEnv = NULL;
-	}
+        }
         Tcl_SetVar2(interp, "env", "TZ", "GMT", TCL_GLOBAL_ONLY);
         savedTimeZone = timezone;
         timezone = 0;
@@ -310,7 +295,7 @@ FormatClock(Tcl_Interp * interp, unsigned long clockVal, int useGMT, char * form
 #endif
 
     tclockVal = clockVal;
-    timeDataPtr = TclpGetDate((TclpTime_t) &tclockVal, useGMT);
+    timeDataPtr = TclpGetDate((TclpTime_t)&tclockVal, useGMT);
 
     /*
      * Make a guess at the upper limit on the substituted string size
@@ -318,11 +303,11 @@ FormatClock(Tcl_Interp * interp, unsigned long clockVal, int useGMT, char * form
      */
 
     for (bufSize = 1, p = format; *p != '\0'; p++) {
-	if (*p == '%') {
-	    bufSize += 40;
-	} else {
-	    bufSize++;
-	}
+        if (*p == '%') {
+            bufSize += 40;
+        } else {
+            bufSize++;
+        }
     }
     Tcl_DStringInit(&uniBuffer);
     Tcl_UtfToExternalDString(NULL, format, -1, &uniBuffer);
@@ -334,8 +319,8 @@ FormatClock(Tcl_Interp * interp, unsigned long clockVal, int useGMT, char * form
 #if defined(HAVE_TM_ZONE) || defined(WIN32)
     Tcl_MutexLock(&clockMutex);
 #endif
-    result = TclpStrftime(buffer.string, (unsigned int) bufSize,
-	    Tcl_DStringValue(&uniBuffer), timeDataPtr, useGMT);
+    result = TclpStrftime(buffer.string, (unsigned int)bufSize, Tcl_DStringValue(&uniBuffer),
+                          timeDataPtr, useGMT);
 #if defined(HAVE_TM_ZONE) || defined(WIN32)
     Tcl_MutexUnlock(&clockMutex);
 #endif
@@ -352,19 +337,19 @@ FormatClock(Tcl_Interp * interp, unsigned long clockVal, int useGMT, char * form
         timezone = savedTimeZone;
         tzset();
     }
-    Tcl_MutexUnlock( &clockMutex );
+    Tcl_MutexUnlock(&clockMutex);
 #endif
 
     if (result == 0) {
-	/*
+        /*
 	 * A zero return is the error case (can also mean the strftime
 	 * didn't get enough space to write into).  We know it doesn't
 	 * mean that we wrote zero chars because the check for an empty
 	 * format string is above.
 	 */
-	Tcl_AppendStringsToObj(Tcl_GetObjResult(interp),
-		"bad format string \"", format, "\"", (char *) NULL);
-	return TCL_ERROR;
+        Tcl_AppendStringsToObj(Tcl_GetObjResult(interp), "bad format string \"", format, "\"",
+                               (char *)NULL);
+        return TCL_ERROR;
     }
 
     /*
@@ -379,4 +364,3 @@ FormatClock(Tcl_Interp * interp, unsigned long clockVal, int useGMT, char * form
     Tcl_DStringFree(&buffer);
     return TCL_OK;
 }
-

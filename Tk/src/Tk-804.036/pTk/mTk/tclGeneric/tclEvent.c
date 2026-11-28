@@ -25,17 +25,17 @@
  */
 
 typedef struct BgError {
-    Tcl_Interp *interp;         /* Interpreter in which error occurred.  NULL
+    Tcl_Interp *interp;      /* Interpreter in which error occurred.  NULL
 				 * means this error report has been cancelled
 				 * (a previous report generated a break). */
-    char *errorMsg;             /* Copy of the error message (the interp's
+    char *errorMsg;          /* Copy of the error message (the interp's
 				 * result when the error occurred).
 				 * Malloc-ed. */
-    char *errorInfo;            /* Value of the errorInfo variable
+    char *errorInfo;         /* Value of the errorInfo variable
 				 * (malloc-ed). */
-    char *errorCode;            /* Value of the errorCode variable
+    char *errorCode;         /* Value of the errorCode variable
 				 * (malloc-ed). */
-    struct BgError *nextPtr;    /* Next in list of all pending error
+    struct BgError *nextPtr; /* Next in list of all pending error
 				 * reports for this interpreter, or NULL
 				 * for end of list. */
 } BgError;
@@ -47,10 +47,10 @@ typedef struct BgError {
  */
 
 typedef struct ErrAssocData {
-    BgError *firstBgPtr;        /* First in list of all background errors
+    BgError *firstBgPtr; /* First in list of all background errors
 				 * waiting to be processed for this
 				 * interpreter (NULL if none). */
-    BgError *lastBgPtr;         /* Last in list of all background errors
+    BgError *lastBgPtr;  /* Last in list of all background errors
 				 * waiting to be processed for this
 				 * interpreter (NULL if none). */
 } ErrAssocData;
@@ -61,9 +61,9 @@ typedef struct ErrAssocData {
  */
 
 typedef struct ExitHandler {
-    Tcl_ExitProc *proc;         /* Procedure to call when process exits. */
-    ClientData clientData;      /* One word of information to pass to proc. */
-    struct ExitHandler *nextPtr;/* Next in list of all exit handlers for
+    Tcl_ExitProc *proc;          /* Procedure to call when process exits. */
+    ClientData clientData;       /* One word of information to pass to proc. */
+    struct ExitHandler *nextPtr; /* Next in list of all exit handlers for
 				 * this application, or NULL for end of list. */
 } ExitHandler;
 
@@ -75,7 +75,7 @@ typedef struct ExitHandler {
  */
 
 static ExitHandler *firstExitPtr = NULL;
-				/* First in list of all exit handlers for
+/* First in list of all exit handlers for
 				 * application. */
 TCL_DECLARE_MUTEX(exitMutex)
 
@@ -90,12 +90,12 @@ static int inFinalize = 0;
 static int subsystemsInitialized = 0;
 
 typedef struct ThreadSpecificData {
-    ExitHandler *firstExitPtr;  /* First in list of all exit handlers for
+    ExitHandler *firstExitPtr; /* First in list of all exit handlers for
 				 * this thread. */
-    int inExit;                 /* True when this thread is exiting. This
+    int inExit;                /* True when this thread is exiting. This
 				 * is used as a hack to decide to close
 				 * the standard channels. */
-    Tcl_Obj *tclLibraryPath;    /* Path(s) to the Tcl library */
+    Tcl_Obj *tclLibraryPath;   /* Path(s) to the Tcl library */
 } ThreadSpecificData;
 static Tcl_ThreadDataKey dataKey;
 
@@ -109,13 +109,11 @@ char *tclLibraryPathStr;
  */
 
 #else
-static char *           VwaitVarProc _ANSI_ARGS_((ClientData clientData,
-			    Tcl_Interp *interp, Var name1, CONST char *name2,
-			    int flags));
+static char *VwaitVarProc _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, Var name1,
+                                       CONST char *name2, int flags));
 
 #endif
 #ifdef TCL_EVENT_IMPLEMENT
-
 
 #if 0
 /*
@@ -404,13 +402,11 @@ BgErrorDeleteProc(ClientData clientData, Tcl_Interp * interp)
  *----------------------------------------------------------------------
  */
 
-
-void
-Tcl_CreateExitHandler(Tcl_ExitProc * proc, ClientData clientData)
+void Tcl_CreateExitHandler(Tcl_ExitProc *proc, ClientData clientData)
 {
     ExitHandler *exitPtr;
 
-    exitPtr = (ExitHandler *) ckalloc(sizeof(ExitHandler));
+    exitPtr = (ExitHandler *)ckalloc(sizeof(ExitHandler));
     exitPtr->proc = proc;
     exitPtr->clientData = clientData;
     Tcl_MutexLock(&exitMutex);
@@ -438,24 +434,22 @@ Tcl_CreateExitHandler(Tcl_ExitProc * proc, ClientData clientData)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_DeleteExitHandler(Tcl_ExitProc * proc, ClientData clientData)
+void Tcl_DeleteExitHandler(Tcl_ExitProc *proc, ClientData clientData)
 {
     ExitHandler *exitPtr, *prevPtr;
 
     Tcl_MutexLock(&exitMutex);
     for (prevPtr = NULL, exitPtr = firstExitPtr; exitPtr != NULL;
-	    prevPtr = exitPtr, exitPtr = exitPtr->nextPtr) {
-	if ((exitPtr->proc == proc)
-		&& (exitPtr->clientData == clientData)) {
-	    if (prevPtr == NULL) {
-		firstExitPtr = exitPtr->nextPtr;
-	    } else {
-		prevPtr->nextPtr = exitPtr->nextPtr;
-	    }
-	    ckfree((char *) exitPtr);
-	    break;
-	}
+         prevPtr = exitPtr, exitPtr = exitPtr->nextPtr) {
+        if ((exitPtr->proc == proc) && (exitPtr->clientData == clientData)) {
+            if (prevPtr == NULL) {
+                firstExitPtr = exitPtr->nextPtr;
+            } else {
+                prevPtr->nextPtr = exitPtr->nextPtr;
+            }
+            ckfree((char *)exitPtr);
+            break;
+        }
     }
     Tcl_MutexUnlock(&exitMutex);
     return;
@@ -479,13 +473,12 @@ Tcl_DeleteExitHandler(Tcl_ExitProc * proc, ClientData clientData)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_CreateThreadExitHandler(Tcl_ExitProc * proc, ClientData clientData)
+void Tcl_CreateThreadExitHandler(Tcl_ExitProc *proc, ClientData clientData)
 {
     ExitHandler *exitPtr;
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
 
-    exitPtr = (ExitHandler *) ckalloc(sizeof(ExitHandler));
+    exitPtr = (ExitHandler *)ckalloc(sizeof(ExitHandler));
     exitPtr->proc = proc;
     exitPtr->clientData = clientData;
     exitPtr->nextPtr = tsdPtr->firstExitPtr;
@@ -511,24 +504,22 @@ Tcl_CreateThreadExitHandler(Tcl_ExitProc * proc, ClientData clientData)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_DeleteThreadExitHandler(Tcl_ExitProc * proc, ClientData clientData)
+void Tcl_DeleteThreadExitHandler(Tcl_ExitProc *proc, ClientData clientData)
 {
     ExitHandler *exitPtr, *prevPtr;
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
 
     for (prevPtr = NULL, exitPtr = tsdPtr->firstExitPtr; exitPtr != NULL;
-	    prevPtr = exitPtr, exitPtr = exitPtr->nextPtr) {
-	if ((exitPtr->proc == proc)
-		&& (exitPtr->clientData == clientData)) {
-	    if (prevPtr == NULL) {
-		tsdPtr->firstExitPtr = exitPtr->nextPtr;
-	    } else {
-		prevPtr->nextPtr = exitPtr->nextPtr;
-	    }
-	    ckfree((char *) exitPtr);
-	    return;
-	}
+         prevPtr = exitPtr, exitPtr = exitPtr->nextPtr) {
+        if ((exitPtr->proc == proc) && (exitPtr->clientData == clientData)) {
+            if (prevPtr == NULL) {
+                tsdPtr->firstExitPtr = exitPtr->nextPtr;
+            } else {
+                prevPtr->nextPtr = exitPtr->nextPtr;
+            }
+            ckfree((char *)exitPtr);
+            return;
+        }
     }
 }
 
@@ -549,8 +540,7 @@ Tcl_DeleteThreadExitHandler(Tcl_ExitProc * proc, ClientData clientData)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_Exit(int status)
+void Tcl_Exit(int status)
 {
     Tcl_Finalize();
     TclpExit(status);
@@ -579,16 +569,15 @@ Tcl_Exit(int status)
  */
 
 #ifndef _LANG
-void
-TclSetLibraryPath(Tcl_Obj * pathPtr)
+void TclSetLibraryPath(Tcl_Obj *pathPtr)
 {
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
 
     if (pathPtr != NULL) {
-	Tcl_IncrRefCount(pathPtr);
+        Tcl_IncrRefCount(pathPtr);
     }
     if (tsdPtr->tclLibraryPath != NULL) {
-	Tcl_DecrRefCount(tsdPtr->tclLibraryPath);
+        Tcl_DecrRefCount(tsdPtr->tclLibraryPath);
     }
     tsdPtr->tclLibraryPath = pathPtr;
 
@@ -618,20 +607,19 @@ TclSetLibraryPath(Tcl_Obj * pathPtr)
  */
 
 #ifndef _LANG
-Tcl_Obj *
-TclGetLibraryPath()
+Tcl_Obj *TclGetLibraryPath()
 {
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
 
     if (tsdPtr->tclLibraryPath == NULL) {
-	/*
+        /*
 	 * Grab the shared string and place it into a new thread specific
 	 * Tcl_Obj.
 	 */
-	tsdPtr->tclLibraryPath = Tcl_NewStringObj(tclLibraryPathStr, -1);
+        tsdPtr->tclLibraryPath = Tcl_NewStringObj(tclLibraryPathStr, -1);
 
-	/* take ownership */
-	Tcl_IncrRefCount(tsdPtr->tclLibraryPath);
+        /* take ownership */
+        Tcl_IncrRefCount(tsdPtr->tclLibraryPath);
     }
     return tsdPtr->tclLibraryPath;
 }
@@ -663,14 +651,12 @@ TclGetLibraryPath()
  *-------------------------------------------------------------------------
  */
 
-void
-TclInitSubsystems(CONST char * argv0)
+void TclInitSubsystems(CONST char *argv0)
 {
     ThreadSpecificData *tsdPtr;
 
-
     if (inFinalize != 0) {
-	panic("TclInitSubsystems called while finalizing");
+        panic("TclInitSubsystems called while finalizing");
     }
 
     /*
@@ -680,60 +666,60 @@ TclInitSubsystems(CONST char * argv0)
      * thread has created an interpreter.
      */
 
-    tsdPtr = (ThreadSpecificData *) TclThreadDataKeyGet(&dataKey);
+    tsdPtr = (ThreadSpecificData *)TclThreadDataKeyGet(&dataKey);
 
     if (subsystemsInitialized == 0) {
-	/*
+        /*
 	 * Double check inside the mutex.  There are definitly calls
 	 * back into this routine from some of the procedures below.
 	 */
 
-	TclpInitLock();
-	if (subsystemsInitialized == 0) {
-	    /*
+        TclpInitLock();
+        if (subsystemsInitialized == 0) {
+            /*
 	     * Have to set this bit here to avoid deadlock with the
 	     * routines below us that call into TclInitSubsystems.
 	     */
 
-	    subsystemsInitialized = 1;
+            subsystemsInitialized = 1;
 
 #ifndef _LANG
-	    tclExecutableName = NULL;
+            tclExecutableName = NULL;
 
-	    /*
+            /*
 	     * Initialize locks used by the memory allocators before anything
 	     * interesting happens so we can use the allocators in the
 	     * implementation of self-initializing locks.
 	     */
 #if USE_TCLALLOC
-	    TclInitAlloc(); /* process wide mutex init */
+            TclInitAlloc(); /* process wide mutex init */
 #endif
 #ifdef TCL_MEM_DEBUG
-	    TclInitDbCkalloc(); /* process wide mutex init */
+            TclInitDbCkalloc(); /* process wide mutex init */
 #endif
 
 #endif
-	    TclpInitPlatform(); /* creates signal handler(s) */
-	    TclInitObjSubsystem(); /* register obj types, create mutexes */
-	    TclInitIOSubsystem(); /* inits a tsd key (noop) */
+            TclpInitPlatform();    /* creates signal handler(s) */
+            TclInitObjSubsystem(); /* register obj types, create mutexes */
+            TclInitIOSubsystem();  /* inits a tsd key (noop) */
 #ifndef _LANG
-	    TclInitEncodingSubsystem(); /* process wide encoding init */
-	    TclInitNamespaceSubsystem(); /* register ns obj type (mutexed) */
+            TclInitEncodingSubsystem();  /* process wide encoding init */
+            TclInitNamespaceSubsystem(); /* register ns obj type (mutexed) */
 #endif
-	}
-	TclpInitUnlock();
+        }
+        TclpInitUnlock();
     }
 
     if (tsdPtr == NULL) {
-	/*
+        /*
 	 * First time this thread has created an interpreter.
 	 * We fetch the key again just in case no exit handlers were
 	 * registered by this point.
 	 */
 
-	(void) TCL_TSD_INIT(&dataKey);
-	TclInitNotifier();
-     }
+        (void)TCL_TSD_INIT(&dataKey);
+        TclInitNotifier();
+    }
 }
 
 /*
@@ -755,102 +741,100 @@ TclInitSubsystems(CONST char * argv0)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_Finalize()
+void Tcl_Finalize()
 {
     ExitHandler *exitPtr;
 
     TclpInitLock();
     if (subsystemsInitialized != 0) {
-	subsystemsInitialized = 0;
+        subsystemsInitialized = 0;
 
-	/*
+        /*
 	 * Ensure the thread-specific data is initialised as it is
 	 * used in Tcl_FinalizeThread()
 	 */
 
-	(void) TCL_TSD_INIT(&dataKey);
+        (void)TCL_TSD_INIT(&dataKey);
 
-	/*
+        /*
 	 * Invoke exit handlers first.
 	 */
 
-	Tcl_MutexLock(&exitMutex);
-	inFinalize = 1;
-	for (exitPtr = firstExitPtr; exitPtr != NULL; exitPtr = firstExitPtr) {
-	    /*
+        Tcl_MutexLock(&exitMutex);
+        inFinalize = 1;
+        for (exitPtr = firstExitPtr; exitPtr != NULL; exitPtr = firstExitPtr) {
+            /*
 	     * Be careful to remove the handler from the list before
 	     * invoking its callback.  This protects us against
 	     * double-freeing if the callback should call
 	     * Tcl_DeleteExitHandler on itself.
 	     */
 
-	    firstExitPtr = exitPtr->nextPtr;
-	    Tcl_MutexUnlock(&exitMutex);
-	    (*exitPtr->proc)(exitPtr->clientData);
-	    ckfree((char *) exitPtr);
-	    Tcl_MutexLock(&exitMutex);
-	}
-	firstExitPtr = NULL;
-	Tcl_MutexUnlock(&exitMutex);
+            firstExitPtr = exitPtr->nextPtr;
+            Tcl_MutexUnlock(&exitMutex);
+            (*exitPtr->proc)(exitPtr->clientData);
+            ckfree((char *)exitPtr);
+            Tcl_MutexLock(&exitMutex);
+        }
+        firstExitPtr = NULL;
+        Tcl_MutexUnlock(&exitMutex);
 
-
-	/*
+        /*
 	 * Clean up after the current thread now, after exit handlers.
 	 * In particular, the testexithandler command sets up something
 	 * that writes to standard output, which gets closed.
 	 * Note that there is no thread-local storage after this call.
 	 */
 
-	Tcl_FinalizeThread();
+        Tcl_FinalizeThread();
 
 #ifndef _LANG
-	/*
+        /*
 	 * Now finalize the Tcl execution environment.  Note that this
 	 * must be done after the exit handlers, because there are
 	 * order dependencies.
 	 */
 
-	TclFinalizeCompExecEnv();
-	TclFinalizeEnvironment();
+        TclFinalizeCompExecEnv();
+        TclFinalizeEnvironment();
 
-	/*
+        /*
 	 * Finalizing the filesystem must come after anything which
 	 * might conceivably interact with the 'Tcl_FS' API.
 	 */
-	TclFinalizeFilesystem();
+        TclFinalizeFilesystem();
 
-	/*
+        /*
 	 * We must be sure the encoding finalization doesn't need
 	 * to examine the filesystem in any way.  Since it only
 	 * needs to clean up internal data structures, this is
 	 * fine.
 	 */
-	TclFinalizeEncodingSubsystem();
+        TclFinalizeEncodingSubsystem();
 
-	if (tclExecutableName != NULL) {
-	    ckfree(tclExecutableName);
-	    tclExecutableName = NULL;
-	}
-	if (tclNativeExecutableName != NULL) {
-	    ckfree(tclNativeExecutableName);
-	    tclNativeExecutableName = NULL;
-	}
-	if (tclDefaultEncodingDir != NULL) {
-	    ckfree(tclDefaultEncodingDir);
-	    tclDefaultEncodingDir = NULL;
-	}
+        if (tclExecutableName != NULL) {
+            ckfree(tclExecutableName);
+            tclExecutableName = NULL;
+        }
+        if (tclNativeExecutableName != NULL) {
+            ckfree(tclNativeExecutableName);
+            tclNativeExecutableName = NULL;
+        }
+        if (tclDefaultEncodingDir != NULL) {
+            ckfree(tclDefaultEncodingDir);
+            tclDefaultEncodingDir = NULL;
+        }
 
-	Tcl_SetPanicProc(NULL);
+        Tcl_SetPanicProc(NULL);
 
-	/*
+        /*
 	 * Free synchronization objects.  There really should only be one
 	 * thread alive at this moment.
 	 */
 
-	TclFinalizeSynchronization();
+        TclFinalizeSynchronization();
 
-	/*
+        /*
 	 * We defer unloading of packages until very late
 	 * to avoid memory access issues.  Both exit callbacks and
 	 * synchronization variables may be stored in packages.
@@ -865,16 +849,16 @@ Tcl_Finalize()
 	 * reset the filesystem to its original state.
 	 */
 
-	TclFinalizeLoad();
-	TclResetFilesystem();
+        TclFinalizeLoad();
+        TclResetFilesystem();
 
-	/*
+        /*
 	 * There shouldn't be any malloc'ed memory after this.
 	 */
 
-	TclFinalizeMemorySubsystem();
+        TclFinalizeMemorySubsystem();
 #endif
-	inFinalize = 0;
+        inFinalize = 0;
     }
     TclpInitUnlock();
 }
@@ -896,45 +880,42 @@ Tcl_Finalize()
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_FinalizeThread()
+void Tcl_FinalizeThread()
 {
 #ifndef _LANG
     ExitHandler *exitPtr;
-    ThreadSpecificData *tsdPtr =
-	    (ThreadSpecificData *)TclThreadDataKeyGet(&dataKey);
+    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)TclThreadDataKeyGet(&dataKey);
 
     if (tsdPtr != NULL) {
-	tsdPtr->inExit = 1;
+        tsdPtr->inExit = 1;
 
-	/*
+        /*
 	 * Clean up the library path now, before we invalidate thread-local
 	 * storage or calling thread exit handlers.
 	 */
 
-	if (tsdPtr->tclLibraryPath != NULL) {
-	    Tcl_DecrRefCount(tsdPtr->tclLibraryPath);
-	    tsdPtr->tclLibraryPath = NULL;
-	}
+        if (tsdPtr->tclLibraryPath != NULL) {
+            Tcl_DecrRefCount(tsdPtr->tclLibraryPath);
+            tsdPtr->tclLibraryPath = NULL;
+        }
 
-	for (exitPtr = tsdPtr->firstExitPtr; exitPtr != NULL;
-		exitPtr = tsdPtr->firstExitPtr) {
-	    /*
+        for (exitPtr = tsdPtr->firstExitPtr; exitPtr != NULL; exitPtr = tsdPtr->firstExitPtr) {
+            /*
 	     * Be careful to remove the handler from the list before invoking
 	     * its callback.  This protects us against double-freeing if the
 	     * callback should call Tcl_DeleteThreadExitHandler on itself.
 	     */
 
-	    tsdPtr->firstExitPtr = exitPtr->nextPtr;
-	    (*exitPtr->proc)(exitPtr->clientData);
-	    ckfree((char *) exitPtr);
-	}
-	TclFinalizeIOSubsystem();
-	TclFinalizeNotifier();
-	TclFinalizeAsync();
+            tsdPtr->firstExitPtr = exitPtr->nextPtr;
+            (*exitPtr->proc)(exitPtr->clientData);
+            ckfree((char *)exitPtr);
+        }
+        TclFinalizeIOSubsystem();
+        TclFinalizeNotifier();
+        TclFinalizeAsync();
     }
 
-	/*
+    /*
 	 * Blow away all thread local storage blocks.
      *
      * Note that Tcl API allows creation of threads which do not use any
@@ -944,7 +925,7 @@ Tcl_FinalizeThread()
      * Fix [Bug #571002]
 	 */
 
-	TclFinalizeThreadData();
+    TclFinalizeThreadData();
 #endif
 }
 
@@ -964,8 +945,7 @@ Tcl_FinalizeThread()
  *----------------------------------------------------------------------
  */
 
-int
-TclInExit()
+int TclInExit()
 {
     return inFinalize;
 }
@@ -986,15 +966,13 @@ TclInExit()
  *----------------------------------------------------------------------
  */
 
-int
-TclInThreadExit()
+int TclInThreadExit()
 {
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-	    TclThreadDataKeyGet(&dataKey);
+    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)TclThreadDataKeyGet(&dataKey);
     if (tsdPtr == NULL) {
-	return 0;
+        return 0;
     } else {
-	return tsdPtr->inExit;
+        return tsdPtr->inExit;
     }
 }
 
@@ -1016,29 +994,26 @@ TclInThreadExit()
  *----------------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-int
-Tcl_VwaitObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+/* ARGSUSED */
+int Tcl_VwaitObjCmd(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
     int done, foundEvent;
 
     if (objc != 2) {
-	Tcl_WrongNumArgs(interp, 1, objv, "name");
-	return TCL_ERROR;
+        Tcl_WrongNumArgs(interp, 1, objv, "name");
+        return TCL_ERROR;
     }
-    if (Lang_TraceVar(interp, objv[1],
-	    TCL_GLOBAL_ONLY|TCL_TRACE_WRITES|TCL_TRACE_UNSETS,
-	    VwaitVarProc, (ClientData) &done) != TCL_OK) {
-	return TCL_ERROR;
+    if (Lang_TraceVar(interp, objv[1], TCL_GLOBAL_ONLY | TCL_TRACE_WRITES | TCL_TRACE_UNSETS,
+                      VwaitVarProc, (ClientData)&done) != TCL_OK) {
+        return TCL_ERROR;
     };
     done = 0;
     foundEvent = 1;
     while (!done && foundEvent) {
-	foundEvent = Tcl_DoOneEvent(TCL_ALL_EVENTS);
+        foundEvent = Tcl_DoOneEvent(TCL_ALL_EVENTS);
     }
-    Lang_UntraceVar(interp, objv[1],
-	    TCL_GLOBAL_ONLY|TCL_TRACE_WRITES|TCL_TRACE_UNSETS,
-	    VwaitVarProc, (ClientData) &done);
+    Lang_UntraceVar(interp, objv[1], TCL_GLOBAL_ONLY | TCL_TRACE_WRITES | TCL_TRACE_UNSETS,
+                    VwaitVarProc, (ClientData)&done);
 
     /*
      * Clear out the interpreter's result, since it may have been set
@@ -1047,21 +1022,21 @@ Tcl_VwaitObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *C
 
     Tcl_ResetResult(interp);
     if (!foundEvent) {
-	Tcl_AppendResult(interp, "can't wait for variable \"", Tcl_GetString(objv[1]),
-		"\":  would wait forever", (char *) NULL);
-	return TCL_ERROR;
+        Tcl_AppendResult(interp, "can't wait for variable \"", Tcl_GetString(objv[1]),
+                         "\":  would wait forever", (char *)NULL);
+        return TCL_ERROR;
     }
     return TCL_OK;
 }
 
-	/* ARGSUSED */
-static char *
-VwaitVarProc(ClientData clientData, Tcl_Interp * interp, Var name1, CONST char * name2, int flags)
+/* ARGSUSED */
+static char *VwaitVarProc(ClientData clientData, Tcl_Interp *interp, Var name1, CONST char *name2,
+                          int flags)
 {
-    int *donePtr = (int *) clientData;
+    int *donePtr = (int *)clientData;
 
     *donePtr = 1;
-    return (char *) NULL;
+    return (char *)NULL;
 }
 
 /*
@@ -1081,38 +1056,39 @@ VwaitVarProc(ClientData clientData, Tcl_Interp * interp, Var name1, CONST char *
  *----------------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-int
-Tcl_UpdateObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+/* ARGSUSED */
+int Tcl_UpdateObjCmd(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
     int optionIndex;
-    int flags = 0;              /* Initialized to avoid compiler warning. */
-    static CONST char *updateOptions[] = {"idletasks", (char *) NULL};
-    enum updateOptions {REGEXP_IDLETASKS};
+    int flags = 0; /* Initialized to avoid compiler warning. */
+    static CONST char *updateOptions[] = { "idletasks", (char *)NULL };
+    enum updateOptions {
+        REGEXP_IDLETASKS
+    };
 
     if (objc == 1) {
-	flags = TCL_ALL_EVENTS|TCL_DONT_WAIT;
+        flags = TCL_ALL_EVENTS | TCL_DONT_WAIT;
     } else if (objc == 2) {
-	if (Tcl_GetIndexFromObj(interp, objv[1], updateOptions,
-		"option", 0, &optionIndex) != TCL_OK) {
-	    return TCL_ERROR;
-	}
-	switch ((enum updateOptions) optionIndex) {
-	    case REGEXP_IDLETASKS: {
-		flags = TCL_WINDOW_EVENTS|TCL_IDLE_EVENTS|TCL_DONT_WAIT;
-		break;
-	    }
-	    default: {
-		panic("Tcl_UpdateObjCmd: bad option index to UpdateOptions");
-	    }
-	}
+        if (Tcl_GetIndexFromObj(interp, objv[1], updateOptions, "option", 0, &optionIndex) !=
+            TCL_OK) {
+            return TCL_ERROR;
+        }
+        switch ((enum updateOptions)optionIndex) {
+        case REGEXP_IDLETASKS: {
+            flags = TCL_WINDOW_EVENTS | TCL_IDLE_EVENTS | TCL_DONT_WAIT;
+            break;
+        }
+        default: {
+            panic("Tcl_UpdateObjCmd: bad option index to UpdateOptions");
+        }
+        }
     } else {
-	Tcl_WrongNumArgs(interp, 1, objv, "?idletasks?");
-	return TCL_ERROR;
+        Tcl_WrongNumArgs(interp, 1, objv, "?idletasks?");
+        return TCL_ERROR;
     }
 
     while (Tcl_DoOneEvent(flags) != 0) {
-	/* Empty loop body */
+        /* Empty loop body */
     }
 
     /*
@@ -1125,6 +1101,3 @@ Tcl_UpdateObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *
 }
 
 #endif /* TCL_EVENT_IMPLEMENT */
-
-
-

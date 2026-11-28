@@ -34,24 +34,22 @@
  - newcvec - allocate a new cvec
  ^ static struct cvec *newcvec(int, int, int);
  */
-static struct cvec *
-newcvec(int nchrs, int nranges, int nmcces)
+static struct cvec *newcvec(int nchrs, int nranges, int nmcces)
 {
     size_t n;
     size_t nc;
     struct cvec *cv;
 
-    nc = (size_t)nchrs + (size_t)nmcces*(MAXMCCE+1) + (size_t)nranges*2;
-    n = sizeof(struct cvec) + (size_t)(nmcces-1)*sizeof(chr *)
-	    + nc*sizeof(chr);
+    nc = (size_t)nchrs + (size_t)nmcces * (MAXMCCE + 1) + (size_t)nranges * 2;
+    n = sizeof(struct cvec) + (size_t)(nmcces - 1) * sizeof(chr *) + nc * sizeof(chr);
     cv = (struct cvec *)MALLOC(n);
     if (cv == NULL) {
-	return NULL;
+        return NULL;
     }
     cv->chrspace = nchrs;
-    cv->chrs = (chr *)&cv->mcces[nmcces];	/* chrs just after MCCE ptrs */
+    cv->chrs = (chr *)&cv->mcces[nmcces]; /* chrs just after MCCE ptrs */
     cv->mccespace = nmcces;
-    cv->ranges = cv->chrs + nchrs + nmcces*(MAXMCCE+1);
+    cv->ranges = cv->chrs + nchrs + nmcces * (MAXMCCE + 1);
     cv->rangespace = nranges;
     return clearcvec(cv);
 }
@@ -61,8 +59,7 @@ newcvec(int nchrs, int nranges, int nmcces)
  * Returns pointer as convenience.
  ^ static struct cvec *clearcvec(struct cvec *);
  */
-static struct cvec *
-clearcvec(struct cvec * cv)
+static struct cvec *clearcvec(struct cvec *cv)
 {
     int i;
 
@@ -73,7 +70,7 @@ clearcvec(struct cvec * cv)
     cv->nmccechrs = 0;
     cv->nranges = 0;
     for (i = 0; i < cv->mccespace; i++) {
-	cv->mcces[i] = NULL;
+        cv->mcces[i] = NULL;
     }
 
     return cv;
@@ -83,8 +80,7 @@ clearcvec(struct cvec * cv)
  - addchr - add a chr to a cvec
  ^ static VOID addchr(struct cvec *, pchr);
  */
-static VOID
-addchr(struct cvec * cv, pchr c)
+static VOID addchr(struct cvec *cv, pchr c)
 {
     assert(cv->nchrs < cv->chrspace - cv->nmccechrs);
     cv->chrs[cv->nchrs++] = (chr)c;
@@ -94,12 +90,11 @@ addchr(struct cvec * cv, pchr c)
  - addrange - add a range to a cvec
  ^ static VOID addrange(struct cvec *, pchr, pchr);
  */
-static VOID
-addrange(struct cvec * cv, pchr from, pchr to)
+static VOID addrange(struct cvec *cv, pchr from, pchr to)
 {
     assert(cv->nranges < cv->rangespace);
-    cv->ranges[cv->nranges*2] = (chr)from;
-    cv->ranges[cv->nranges*2 + 1] = (chr)to;
+    cv->ranges[cv->nranges * 2] = (chr)from;
+    cv->ranges[cv->nranges * 2 + 1] = (chr)to;
     cv->nranges++;
 }
 
@@ -107,8 +102,7 @@ addrange(struct cvec * cv, pchr from, pchr to)
  - addmcce - add an MCCE to a cvec
  ^ static VOID addmcce(struct cvec *, chr *, chr *);
  */
-static VOID
-addmcce(struct cvec * cv, chr * startp, chr * endp)
+static VOID addmcce(struct cvec *cv, chr *startp, chr *endp)
 {
     int len;
     int i;
@@ -116,7 +110,7 @@ addmcce(struct cvec * cv, chr * startp, chr * endp)
     chr *d;
 
     if (startp == NULL && endp == NULL) {
-	return;
+        return;
     }
     len = endp - startp;
     assert(len > 0);
@@ -125,9 +119,9 @@ addmcce(struct cvec * cv, chr * startp, chr * endp)
     d = &cv->chrs[cv->chrspace - cv->nmccechrs - len - 1];
     cv->mcces[cv->nmcces++] = d;
     for (s = startp, i = len; i > 0; s++, i--) {
-	*d++ = *s;
+        *d++ = *s;
     }
-    *d++ = 0;				/* endmarker */
+    *d++ = 0; /* endmarker */
     assert(d == &cv->chrs[cv->chrspace - cv->nmccechrs]);
     cv->nmccechrs += len + 1;
 }
@@ -136,21 +130,21 @@ addmcce(struct cvec * cv, chr * startp, chr * endp)
  - haschr - does a cvec contain this chr?
  ^ static int haschr(struct cvec *, pchr);
  */
-static int				/* predicate */
-haschr(struct cvec * cv, pchr c)
+static int /* predicate */
+haschr(struct cvec *cv, pchr c)
 {
     int i;
     chr *p;
 
     for (p = cv->chrs, i = cv->nchrs; i > 0; p++, i--) {
-	if (*p == c) {
-	    return 1;
-	}
+        if (*p == c) {
+            return 1;
+        }
     }
     for (p = cv->ranges, i = cv->nranges; i > 0; p += 2, i--) {
-	if ((*p <= c) && (c <= *(p+1))) {
-	    return 1;
-	}
+        if ((*p <= c) && (c <= *(p + 1))) {
+            return 1;
+        }
     }
     return 0;
 }
@@ -159,20 +153,19 @@ haschr(struct cvec * cv, pchr c)
  - getcvec - get a cvec, remembering it as v->cv
  ^ static struct cvec *getcvec(struct vars *, int, int, int);
  */
-static struct cvec *
-getcvec(struct vars * v, int nchrs, int nranges, int nmcces)
+static struct cvec *getcvec(struct vars *v, int nchrs, int nranges, int nmcces)
 {
-    if (v->cv != NULL && nchrs <= v->cv->chrspace &&
-	    nranges <= v->cv->rangespace && nmcces <= v->cv->mccespace) {
-	return clearcvec(v->cv);
+    if (v->cv != NULL && nchrs <= v->cv->chrspace && nranges <= v->cv->rangespace &&
+        nmcces <= v->cv->mccespace) {
+        return clearcvec(v->cv);
     }
 
     if (v->cv != NULL) {
-	freecvec(v->cv);
+        freecvec(v->cv);
     }
     v->cv = newcvec(nchrs, nranges, nmcces);
     if (v->cv == NULL) {
-	ERR(REG_ESPACE);
+        ERR(REG_ESPACE);
     }
 
     return v->cv;
@@ -182,8 +175,7 @@ getcvec(struct vars * v, int nchrs, int nranges, int nmcces)
  - freecvec - free a cvec
  ^ static VOID freecvec(struct cvec *);
  */
-static VOID
-freecvec(struct cvec * cv)
+static VOID freecvec(struct cvec *cv)
 {
     FREE(cv);
 }

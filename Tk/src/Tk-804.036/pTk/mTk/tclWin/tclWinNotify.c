@@ -23,9 +23,10 @@
  * The follwing static indicates whether this module has been initialized.
  */
 
-#define INTERVAL_TIMER 1        /* Handle of interval timer. */
+#define INTERVAL_TIMER 1 /* Handle of interval timer. */
 
-#define WM_WAKEUP WM_USER       /* Message that is send by
+#define WM_WAKEUP                                                                                  \
+    WM_USER /* Message that is send by
 				 * Tcl_AlertNotifier. */
 /*
  * The following static structure contains the state information for the
@@ -34,16 +35,16 @@
  */
 
 typedef struct ThreadSpecificData {
-    CRITICAL_SECTION crit;      /* Monitor for this notifier. */
-    DWORD thread;               /* Identifier for thread associated with this
+    CRITICAL_SECTION crit; /* Monitor for this notifier. */
+    DWORD thread;          /* Identifier for thread associated with this
 				 * notifier. */
-    HANDLE event;               /* Event object used to wake up the notifier
+    HANDLE event;          /* Event object used to wake up the notifier
 				 * thread. */
-    int pending;                /* Alert message pending, this field is
+    int pending;           /* Alert message pending, this field is
 				 * locked by the notifierMutex. */
-    HWND hwnd;                  /* Messaging window. */
-    int timeout;                /* Current timeout value. */
-    int timerActive;            /* 1 if interval timer is running. */
+    HWND hwnd;             /* Messaging window. */
+    int timeout;           /* Current timeout value. */
+    int timerActive;       /* 1 if interval timer is running. */
 } ThreadSpecificData;
 
 static Tcl_ThreadDataKey dataKey;
@@ -66,9 +67,7 @@ TCL_DECLARE_MUTEX(notifierMutex)
  * Static routines defined in this file.
  */
 
-static LRESULT CALLBACK NotifierProc(HWND hwnd, UINT message,
-			    WPARAM wParam, LPARAM lParam);
-
+static LRESULT CALLBACK NotifierProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam);
 
 /*
  *----------------------------------------------------------------------
@@ -86,8 +85,7 @@ static LRESULT CALLBACK NotifierProc(HWND hwnd, UINT message,
  *----------------------------------------------------------------------
  */
 
-ClientData
-Tcl_InitNotifier()
+ClientData Tcl_InitNotifier()
 {
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
     WNDCLASS class;
@@ -99,20 +97,20 @@ Tcl_InitNotifier()
 
     Tcl_MutexLock(&notifierMutex);
     if (notifierCount == 0) {
-	class.style = 0;
-	class.cbClsExtra = 0;
-	class.cbWndExtra = 0;
-	class.hInstance = TclWinGetTclInstance();
-	class.hbrBackground = NULL;
-	class.lpszMenuName = NULL;
-	class.lpszClassName = "TclNotifier";
-	class.lpfnWndProc = NotifierProc;
-	class.hIcon = NULL;
-	class.hCursor = NULL;
+        class.style = 0;
+        class.cbClsExtra = 0;
+        class.cbWndExtra = 0;
+        class.hInstance = TclWinGetTclInstance();
+        class.hbrBackground = NULL;
+        class.lpszMenuName = NULL;
+        class.lpszClassName = "TclNotifier";
+        class.lpfnWndProc = NotifierProc;
+        class.hIcon = NULL;
+        class.hCursor = NULL;
 
-	if (!RegisterClassA(&class)) {
-	    panic("Unable to register TclNotifier window class");
-	}
+        if (!RegisterClassA(&class)) {
+            panic("Unable to register TclNotifier window class");
+        }
     }
     notifierCount++;
     Tcl_MutexUnlock(&notifierMutex);
@@ -124,10 +122,9 @@ Tcl_InitNotifier()
 
     tsdPtr->hwnd = NULL;
     tsdPtr->thread = GetCurrentThreadId();
-    tsdPtr->event = CreateEvent(NULL, TRUE /* manual */,
-	    FALSE /* !signaled */, NULL);
+    tsdPtr->event = CreateEvent(NULL, TRUE /* manual */, FALSE /* !signaled */, NULL);
 
-    return (ClientData) tsdPtr;
+    return (ClientData)tsdPtr;
 }
 
 /*
@@ -147,10 +144,9 @@ Tcl_InitNotifier()
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_FinalizeNotifier(ClientData clientData)
+void Tcl_FinalizeNotifier(ClientData clientData)
 {
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *) clientData;
+    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)clientData;
 
     /*
      * Only finalize the notifier if a notifier was installed in the
@@ -163,7 +159,7 @@ Tcl_FinalizeNotifier(ClientData clientData)
      * Fixes Bug #217982 reported by Hugh Vu and Gene Leache.
      */
     if (tsdPtr == NULL) {
-	return;
+        return;
     }
 
     DeleteCriticalSection(&tsdPtr->crit);
@@ -174,8 +170,8 @@ Tcl_FinalizeNotifier(ClientData clientData)
      */
 
     if (tsdPtr->hwnd) {
-	KillTimer(tsdPtr->hwnd, INTERVAL_TIMER);
-	DestroyWindow(tsdPtr->hwnd);
+        KillTimer(tsdPtr->hwnd, INTERVAL_TIMER);
+        DestroyWindow(tsdPtr->hwnd);
     }
 
     /*
@@ -186,7 +182,7 @@ Tcl_FinalizeNotifier(ClientData clientData)
     Tcl_MutexLock(&notifierMutex);
     notifierCount--;
     if (notifierCount == 0) {
-	UnregisterClassA("TclNotifier", TclWinGetTclInstance());
+        UnregisterClassA("TclNotifier", TclWinGetTclInstance());
     }
     Tcl_MutexUnlock(&notifierMutex);
 }
@@ -214,10 +210,9 @@ Tcl_FinalizeNotifier(ClientData clientData)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_AlertNotifier(ClientData clientData)
+void Tcl_AlertNotifier(ClientData clientData)
 {
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *) clientData;
+    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)clientData;
 
     /*
      * Note that we do not need to lock around access to the hwnd
@@ -226,18 +221,18 @@ Tcl_AlertNotifier(ClientData clientData)
      */
 
     if (tsdPtr->hwnd) {
-	/*
+        /*
 	 * We do need to lock around access to the pending flag.
 	 */
 
-	EnterCriticalSection(&tsdPtr->crit);
-	if (!tsdPtr->pending) {
-	    PostMessage(tsdPtr->hwnd, WM_WAKEUP, 0, 0);
-	}
-	tsdPtr->pending = 1;
-	LeaveCriticalSection(&tsdPtr->crit);
+        EnterCriticalSection(&tsdPtr->crit);
+        if (!tsdPtr->pending) {
+            PostMessage(tsdPtr->hwnd, WM_WAKEUP, 0, 0);
+        }
+        tsdPtr->pending = 1;
+        LeaveCriticalSection(&tsdPtr->crit);
     } else {
-	SetEvent(tsdPtr->event);
+        SetEvent(tsdPtr->event);
     }
 }
 
@@ -259,9 +254,7 @@ Tcl_AlertNotifier(ClientData clientData)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_SetTimer(
-    Tcl_Time *timePtr)          /* Maximum block time, or NULL. */
+void Tcl_SetTimer(Tcl_Time *timePtr) /* Maximum block time, or NULL. */
 {
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
     UINT timeout;
@@ -273,8 +266,8 @@ Tcl_SetTimer(
 
 #ifndef _LANG
     if (tclStubs.tcl_SetTimer != tclOriginalNotifier.setTimerProc) {
-	tclStubs.tcl_SetTimer(timePtr);
-	return;
+        tclStubs.tcl_SetTimer(timePtr);
+        return;
     }
 #endif
 
@@ -286,30 +279,29 @@ Tcl_SetTimer(
      */
 
     if (!tsdPtr->hwnd) {
-	return;
+        return;
     }
 
     if (!timePtr) {
-	timeout = 0;
+        timeout = 0;
     } else {
-	/*
+        /*
 	 * Make sure we pass a non-zero value into the timeout argument.
 	 * Windows seems to get confused by zero length timers.
 	 */
 
-	timeout = timePtr->sec * 1000 + timePtr->usec / 1000;
-	if (timeout == 0) {
-	    timeout = 1;
-	}
+        timeout = timePtr->sec * 1000 + timePtr->usec / 1000;
+        if (timeout == 0) {
+            timeout = 1;
+        }
     }
     tsdPtr->timeout = timeout;
     if (timeout != 0) {
-	tsdPtr->timerActive = 1;
-	SetTimer(tsdPtr->hwnd, INTERVAL_TIMER,
-		    (unsigned long) tsdPtr->timeout, NULL);
+        tsdPtr->timerActive = 1;
+        SetTimer(tsdPtr->hwnd, INTERVAL_TIMER, (unsigned long)tsdPtr->timeout, NULL);
     } else {
-	tsdPtr->timerActive = 0;
-	KillTimer(tsdPtr->hwnd, INTERVAL_TIMER);
+        tsdPtr->timerActive = 0;
+        KillTimer(tsdPtr->hwnd, INTERVAL_TIMER);
     }
 }
 
@@ -330,8 +322,7 @@ Tcl_SetTimer(
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_ServiceModeHook(int mode)
+void Tcl_ServiceModeHook(int mode)
 {
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
 
@@ -346,16 +337,16 @@ Tcl_ServiceModeHook(int mode)
      */
 
     if (mode == TCL_SERVICE_ALL && !tsdPtr->hwnd) {
-	tsdPtr->hwnd = CreateWindowA("TclNotifier", "TclNotifier", WS_TILED,
-		0, 0, 0, 0, NULL, NULL, TclWinGetTclInstance(), NULL);
-	/*
+        tsdPtr->hwnd = CreateWindowA("TclNotifier", "TclNotifier", WS_TILED, 0, 0, 0, 0, NULL, NULL,
+                                     TclWinGetTclInstance(), NULL);
+        /*
 	 * Send an initial message to the window to ensure that we wake up the
 	 * notifier once we get into the modal loop.  This will force the
 	 * notifier to recompute the timeout value and schedule a timer
 	 * if one is needed.
 	 */
 
-	Tcl_AlertNotifier((ClientData)tsdPtr);
+        Tcl_AlertNotifier((ClientData)tsdPtr);
     }
 }
 
@@ -378,21 +369,16 @@ Tcl_ServiceModeHook(int mode)
  *----------------------------------------------------------------------
  */
 
-static LRESULT CALLBACK
-NotifierProc(
-    HWND hwnd,
-    UINT message,
-    WPARAM wParam,
-    LPARAM lParam)
+static LRESULT CALLBACK NotifierProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
 {
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
 
     if (message == WM_WAKEUP) {
-	EnterCriticalSection(&tsdPtr->crit);
-	tsdPtr->pending = 0;
-	LeaveCriticalSection(&tsdPtr->crit);
+        EnterCriticalSection(&tsdPtr->crit);
+        tsdPtr->pending = 0;
+        LeaveCriticalSection(&tsdPtr->crit);
     } else if (message != WM_TIMER) {
-	return DefWindowProc(hwnd, message, wParam, lParam);
+        return DefWindowProc(hwnd, message, wParam, lParam);
     }
 
     /*
@@ -423,9 +409,7 @@ NotifierProc(
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_WaitForEvent(
-    Tcl_Time *timePtr)          /* Maximum block time, or NULL. */
+int Tcl_WaitForEvent(Tcl_Time *timePtr) /* Maximum block time, or NULL. */
 {
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
     MSG msg;
@@ -439,7 +423,7 @@ Tcl_WaitForEvent(
 
 #ifndef _LANG
     if (tclStubs.tcl_WaitForEvent != tclOriginalNotifier.waitForEventProc) {
-	return tclStubs.tcl_WaitForEvent(timePtr);
+        return tclStubs.tcl_WaitForEvent(timePtr);
     }
 #endif
 
@@ -448,9 +432,9 @@ Tcl_WaitForEvent(
      */
 
     if (timePtr) {
-	timeout = timePtr->sec * 1000 + timePtr->usec / 1000;
+        timeout = timePtr->sec * 1000 + timePtr->usec / 1000;
     } else {
-	timeout = INFINITE;
+        timeout = INFINITE;
     }
 
     /*
@@ -460,13 +444,12 @@ Tcl_WaitForEvent(
      */
 
     if (!PeekMessage(&msg, NULL, 0, 0, PM_NOREMOVE)) {
-	/*
+        /*
 	 * Wait for something to happen (a signal from another thread, a
 	 * message, or timeout).
 	 */
 
-	result = MsgWaitForMultipleObjects(1, &tsdPtr->event, FALSE, timeout,
-		QS_ALLINPUT);
+        result = MsgWaitForMultipleObjects(1, &tsdPtr->event, FALSE, timeout, QS_ALLINPUT);
     }
 
     /*
@@ -474,33 +457,33 @@ Tcl_WaitForEvent(
      */
 
     if (PeekMessage(&msg, NULL, 0, 0, PM_NOREMOVE)) {
-	/*
+        /*
 	 * Retrieve and dispatch the first message.
 	 */
 
-	result = GetMessage(&msg, NULL, 0, 0);
-	if (result == 0) {
-	    /*
+        result = GetMessage(&msg, NULL, 0, 0);
+        if (result == 0) {
+            /*
 	     * We received a request to exit this thread (WM_QUIT), so
 	     * propagate the quit message and start unwinding.
 	     */
 
-	    PostQuitMessage((int) msg.wParam);
-	    status = -1;
-	} else if (result == -1) {
-	    /*
+            PostQuitMessage((int)msg.wParam);
+            status = -1;
+        } else if (result == -1) {
+            /*
 	     * We got an error from the system.  I have no idea why this would
 	     * happen, so we'll just unwind.
 	     */
 
-	    status = -1;
-	} else {
-	    TranslateMessage(&msg);
-	    DispatchMessage(&msg);
-	    status = 1;
-	}
+            status = -1;
+        } else {
+            TranslateMessage(&msg);
+            DispatchMessage(&msg);
+            status = 1;
+        }
     } else {
-	status = 0;
+        status = 0;
     }
 
     ResetEvent(tsdPtr->event);
@@ -523,8 +506,7 @@ Tcl_WaitForEvent(
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_Sleep(int ms)
+void Tcl_Sleep(int ms)
 {
     /*
      * Simply calling 'Sleep' for the requisite number of milliseconds
@@ -536,31 +518,28 @@ Tcl_Sleep(int ms)
      * as necessary to make the clock advance by the requisite amount.
      */
 
-    Tcl_Time now;               /* Current wall clock time */
-    Tcl_Time desired;           /* Desired wakeup time */
-    DWORD sleepTime = ms;       /* Time to sleep */
+    Tcl_Time now;         /* Current wall clock time */
+    Tcl_Time desired;     /* Desired wakeup time */
+    DWORD sleepTime = ms; /* Time to sleep */
 
-    Tcl_GetTime( &now );
-    desired.sec = now.sec + ( ms / 1000 );
-    desired.usec = now.usec + 1000 * ( ms % 1000 );
-    if ( desired.usec > 1000000 ) {
-	++desired.sec;
-	desired.usec -= 1000000;
+    Tcl_GetTime(&now);
+    desired.sec = now.sec + (ms / 1000);
+    desired.usec = now.usec + 1000 * (ms % 1000);
+    if (desired.usec > 1000000) {
+        ++desired.sec;
+        desired.usec -= 1000000;
     }
 
-    for ( ; ; ) {
-	Sleep( sleepTime );
-	Tcl_GetTime( &now );
-	if ( now.sec > desired.sec ) {
-	    break;
-	} else if ( ( now.sec == desired.sec )
-	     && ( now.usec >= desired.usec ) ) {
-	    break;
-	}
-	sleepTime = ( ( 1000 * ( desired.sec - now.sec ) )
-		      + ( ( desired.usec - now.usec ) / 1000 ) );
+    for (;;) {
+        Sleep(sleepTime);
+        Tcl_GetTime(&now);
+        if (now.sec > desired.sec) {
+            break;
+        } else if ((now.sec == desired.sec) && (now.usec >= desired.usec)) {
+            break;
+        }
+        sleepTime = ((1000 * (desired.sec - now.sec)) + ((desired.usec - now.usec) / 1000));
     }
-
 }
 
 #endif

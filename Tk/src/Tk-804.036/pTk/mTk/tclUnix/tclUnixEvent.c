@@ -22,7 +22,7 @@
 #ifdef TCL_EVENT_IMPLEMENT
 
 #ifdef __CYGWIN__
-#   include <sys/time.h>
+#include <sys/time.h>
 #endif
 
 /*
@@ -41,8 +41,7 @@
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_Sleep(int ms)
+void Tcl_Sleep(int ms)
 {
     struct timeval delay;
     Tcl_Time before, after;
@@ -56,34 +55,31 @@ Tcl_Sleep(int ms)
 
     Tcl_GetTime(&before);
     after = before;
-    after.sec += ms/1000;
-    after.usec += (ms%1000)*1000;
+    after.sec += ms / 1000;
+    after.usec += (ms % 1000) * 1000;
     if (after.usec > 1000000) {
-	after.usec -= 1000000;
-	after.sec += 1;
+        after.usec -= 1000000;
+        after.sec += 1;
     }
     while (1) {
-	delay.tv_sec = after.sec - before.sec;
-	delay.tv_usec = after.usec - before.usec;
-	if (delay.tv_usec < 0) {
-	    delay.tv_usec += 1000000;
-	    delay.tv_sec -= 1;
-	}
+        delay.tv_sec = after.sec - before.sec;
+        delay.tv_usec = after.usec - before.usec;
+        if (delay.tv_usec < 0) {
+            delay.tv_usec += 1000000;
+            delay.tv_sec -= 1;
+        }
 
-	/*
+        /*
 	 * Special note:  must convert delay.tv_sec to int before comparing
 	 * to zero, since delay.tv_usec is unsigned on some platforms.
 	 */
 
-	if ((((int) delay.tv_sec) < 0)
-		|| ((delay.tv_usec == 0) && (delay.tv_sec == 0))) {
-	    break;
-	}
-	(void) select(0, (SELECT_MASK *) 0, (SELECT_MASK *) 0,
-		(SELECT_MASK *) 0, &delay);
-	Tcl_GetTime(&before);
+        if ((((int)delay.tv_sec) < 0) || ((delay.tv_usec == 0) && (delay.tv_sec == 0))) {
+            break;
+        }
+        (void)select(0, (SELECT_MASK *)0, (SELECT_MASK *)0, (SELECT_MASK *)0, &delay);
+        Tcl_GetTime(&before);
     }
 }
 
 #endif
-

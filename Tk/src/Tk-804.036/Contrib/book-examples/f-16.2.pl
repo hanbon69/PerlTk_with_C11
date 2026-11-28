@@ -6,9 +6,9 @@
 
 use Tk;
 
-my $bitmaps = Tk->findINC("demos/images");
-my $mw = MainWindow->new;
-$mw->Label(-bitmap => "\@$ {bitmaps}/flagdown")->pack;
-$mw->Label(-text => 'No new mail')->pack;
+my $bitmaps = Tk->findINC ("demos/images");
+my $mw      = MainWindow->new;
+$mw->Label ( -bitmap => "\@$ {bitmaps}/flagdown" )->pack;
+$mw->Label ( -text   => 'No new mail' )->pack;
 
 MainLoop;

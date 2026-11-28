@@ -15,13 +15,13 @@
 #include <tk.h>
 
 #ifdef MAC_TCL
-#       include <Xutil.h>
-#       include <Xatom.h>
+#include <Xutil.h>
+#include <Xatom.h>
 #else
-#       include <X11/Xutil.h>
-#       include <X11/Xatom.h>
+#include <X11/Xutil.h>
+#include <X11/Xatom.h>
 #endif
-
+
 /*
  *----------------------------------------------------------------------
  *
@@ -41,15 +41,14 @@
  *----------------------------------------------------------------------
  */
 
-Atom
-XInternAtom(Display* display, _Xconst char* atom_name, Bool only_if_exists)
+Atom XInternAtom(Display *display, _Xconst char *atom_name, Bool only_if_exists)
 {
     static Atom atom = XA_LAST_PREDEFINED;
-    
+
     display->request++;
     return ++atom;
 }
-
+
 /*
  *----------------------------------------------------------------------
  *
@@ -66,8 +65,8 @@ XInternAtom(Display* display, _Xconst char* atom_name, Bool only_if_exists)
  *----------------------------------------------------------------------
  */
 
-XVisualInfo *
-XGetVisualInfo(Display* display, long vinfo_mask, XVisualInfo* vinfo_template, int* nitems_return)
+XVisualInfo *XGetVisualInfo(Display *display, long vinfo_mask, XVisualInfo *vinfo_template,
+                            int *nitems_return)
 {
     XVisualInfo *info = (XVisualInfo *)ckalloc(sizeof(XVisualInfo));
     info->visual = DefaultVisual(display, 0);
@@ -80,28 +79,20 @@ XGetVisualInfo(Display* display, long vinfo_mask, XVisualInfo* vinfo_template, i
     info->red_mask = info->visual->red_mask;
     info->green_mask = info->visual->green_mask;
     info->blue_mask = info->visual->blue_mask;
-    
-    if (((vinfo_mask & VisualIDMask)
-	    && (vinfo_template->visualid != info->visualid))
-	    || ((vinfo_mask & VisualScreenMask)
-		    && (vinfo_template->screen != info->screen))
-	    || ((vinfo_mask & VisualDepthMask)
-		    && (vinfo_template->depth != info->depth))
-	    || ((vinfo_mask & VisualClassMask)
-		    && (vinfo_template->class != info->class))
-	    || ((vinfo_mask & VisualColormapSizeMask)
-		    && (vinfo_template->colormap_size != info->colormap_size))
-	    || ((vinfo_mask & VisualBitsPerRGBMask)
-		    && (vinfo_template->bits_per_rgb != info->bits_per_rgb))
-	    || ((vinfo_mask & VisualRedMaskMask)
-		    && (vinfo_template->red_mask != info->red_mask))
-	    || ((vinfo_mask & VisualGreenMaskMask)
-		    && (vinfo_template->green_mask != info->green_mask))
-	    || ((vinfo_mask & VisualBlueMaskMask)
-		    && (vinfo_template->blue_mask != info->blue_mask))
-	) {
-	ckfree((char *) info);
-	return NULL;
+
+    if (((vinfo_mask & VisualIDMask) && (vinfo_template->visualid != info->visualid)) ||
+        ((vinfo_mask & VisualScreenMask) && (vinfo_template->screen != info->screen)) ||
+        ((vinfo_mask & VisualDepthMask) && (vinfo_template->depth != info->depth)) ||
+        ((vinfo_mask & VisualClassMask) && (vinfo_template->class != info->class)) ||
+        ((vinfo_mask & VisualColormapSizeMask) &&
+         (vinfo_template->colormap_size != info->colormap_size)) ||
+        ((vinfo_mask & VisualBitsPerRGBMask) &&
+         (vinfo_template->bits_per_rgb != info->bits_per_rgb)) ||
+        ((vinfo_mask & VisualRedMaskMask) && (vinfo_template->red_mask != info->red_mask)) ||
+        ((vinfo_mask & VisualGreenMaskMask) && (vinfo_template->green_mask != info->green_mask)) ||
+        ((vinfo_mask & VisualBlueMaskMask) && (vinfo_template->blue_mask != info->blue_mask))) {
+        ckfree((char *)info);
+        return NULL;
     }
 
     *nitems_return = 1;

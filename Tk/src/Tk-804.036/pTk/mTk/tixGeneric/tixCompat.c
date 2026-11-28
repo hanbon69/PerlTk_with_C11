@@ -16,7 +16,6 @@
 #include "tixPort.h"
 #include "tixInt.h"
 
-
 /*
  * strdup is not a POSIX call and is not supported on many platforms.
  * Also Tix code assumes it can ckfree() what has been strdup()'ed
@@ -24,43 +23,42 @@
  * equivalents fot ckalloc()/ckfree()
  */
 
-char * tixStrDup(CONST char * s)
+char *tixStrDup(CONST char *s)
 {
-    size_t len = strlen(s)+1;
-    char * new_string;
+    size_t len = strlen(s) + 1;
+    char *new_string;
 
-    new_string = (char*)ckalloc(len);
+    new_string = (char *)ckalloc(len);
     if (new_string)
-	strcpy(new_string, s);
+        strcpy(new_string, s);
 
     return new_string;
 }
 
-
-
 #ifdef NO_STRCASECMP
 
-int tixStrCaseCmp _ANSI_ARGS_((CONST char * a, CONST char * b));
+int tixStrCaseCmp _ANSI_ARGS_((CONST char *a, CONST char *b));
 
-int tixStrCaseCmp(CONST char * a, CONST char * b)
+int tixStrCaseCmp(CONST char *a, CONST char *b)
 {
     while (1) {
-	if (*a== 0 && *b==0) {
-	    return 0;
-	}
-	if (*a==0) {
-	    return (1);
-	}
-	if (*b==0) {
-	    return (-1);
-	}
-	if (tolower(*a)>tolower(*b)) {
-	    return (-1);
-	}
-	if (tolower(*b)>tolower(*a)) {
-	    return (1);
-	}
-	a++; b++;
+        if (*a == 0 && *b == 0) {
+            return 0;
+        }
+        if (*a == 0) {
+            return (1);
+        }
+        if (*b == 0) {
+            return (-1);
+        }
+        if (tolower(*a) > tolower(*b)) {
+            return (-1);
+        }
+        if (tolower(*b) > tolower(*a)) {
+            return (1);
+        }
+        a++;
+        b++;
     }
 }
 

@@ -15,13 +15,12 @@
 #include "Lang.h"
 
 #ifndef UCHAR
-#define UCHAR(x) ((unsigned char) (x))
+#define UCHAR(x) ((unsigned char)(x))
 #endif
 
 /*
  * This flag indicates whether this module has been initialized.
  */
-
 
 /*
  * For each timer callback that's pending there is one record of the following
@@ -30,12 +29,12 @@
  */
 
 typedef struct TimerHandler {
-    Tcl_Time time;			/* When timer is to fire. */
-    Tcl_TimerProc *proc;		/* Procedure to call. */
-    ClientData clientData;		/* Argument to pass to proc. */
-    Tcl_TimerToken token;		/* Identifies handler so it can be
+    Tcl_Time time;                /* When timer is to fire. */
+    Tcl_TimerProc *proc;          /* Procedure to call. */
+    ClientData clientData;        /* Argument to pass to proc. */
+    Tcl_TimerToken token;         /* Identifies handler so it can be
 					 * deleted. */
-    struct TimerHandler *nextPtr;	/* Next event in queue, or NULL for
+    struct TimerHandler *nextPtr; /* Next event in queue, or NULL for
 					 * end of queue. */
 } TimerHandler;
 
@@ -47,19 +46,19 @@ typedef struct TimerHandler {
 
 typedef struct AfterInfo {
     struct AfterAssocData *assocPtr;
-				/* Pointer to the "tclAfter" assocData for
+    /* Pointer to the "tclAfter" assocData for
 				 * the interp in which command will be
 				 * executed. */
-    Tcl_Obj *commandPtr;	/* Command to execute. */
-    int id;			/* Integer identifier for command;  used to
+    Tcl_Obj *commandPtr;       /* Command to execute. */
+    int id;                    /* Integer identifier for command;  used to
 				 * cancel it. */
-    Tcl_TimerToken token;	/* Used to cancel the "after" command.  NULL
+    Tcl_TimerToken token;      /* Used to cancel the "after" command.  NULL
 				 * means that the command is run as an
 				 * idle handler rather than as a timer
 				 * handler.  NULL means this is an "after
 				 * idle" handler rather than a
                                  * timer handler. */
-    struct AfterInfo *nextPtr;	/* Next in list of all "after" commands for
+    struct AfterInfo *nextPtr; /* Next in list of all "after" commands for
 				 * this interpreter. */
 } AfterInfo;
 
@@ -70,9 +69,9 @@ typedef struct AfterInfo {
  */
 
 typedef struct AfterAssocData {
-    Tcl_Interp *interp;		/* The interpreter for which this data is
+    Tcl_Interp *interp;       /* The interpreter for which this data is
 				 * registered. */
-    AfterInfo *firstAfterPtr;	/* First in list of all "after" commands
+    AfterInfo *firstAfterPtr; /* First in list of all "after" commands
 				 * still pending for this interpreter, or
 				 * NULL if none. */
 } AfterAssocData;
@@ -84,11 +83,11 @@ typedef struct AfterAssocData {
  */
 
 typedef struct IdleHandler {
-    Tcl_IdleProc (*proc);	/* Procedure to call. */
-    ClientData clientData;	/* Value to pass to proc. */
-    int generation;		/* Used to distinguish older handlers from
+    Tcl_IdleProc(*proc);         /* Procedure to call. */
+    ClientData clientData;       /* Value to pass to proc. */
+    int generation;              /* Used to distinguish older handlers from
 				 * recently-created ones. */
-    struct IdleHandler *nextPtr;/* Next in list of active handlers. */
+    struct IdleHandler *nextPtr; /* Next in list of active handlers. */
 } IdleHandler;
 
 /*
@@ -104,19 +103,19 @@ typedef struct IdleHandler {
  */
 
 typedef struct ThreadSpecificData {
-    TimerHandler *firstTimerHandlerPtr;	/* First event in queue. */
-    int lastTimerId;		/* Timer identifier of most recently
+    TimerHandler *firstTimerHandlerPtr; /* First event in queue. */
+    int lastTimerId;                    /* Timer identifier of most recently
 				 * created timer. */
-    int timerPending;		/* 1 if a timer event is in the queue. */
-    IdleHandler *idleList;	/* First in list of all idle handlers. */
-    IdleHandler *lastIdlePtr;	/* Last in list (or NULL for empty list). */
-    int idleGeneration;		/* Used to fill in the "generation" fields
+    int timerPending;                   /* 1 if a timer event is in the queue. */
+    IdleHandler *idleList;              /* First in list of all idle handlers. */
+    IdleHandler *lastIdlePtr;           /* Last in list (or NULL for empty list). */
+    int idleGeneration;                 /* Used to fill in the "generation" fields
 				 * of IdleHandler structures.  Increments
 				 * each time Tcl_DoOneEvent starts calling
 				 * idle handlers, so that all old handlers
 				 * can be called without calling any of the
 				 * new ones created by old ones. */
-    int afterId;		/* For unique identifiers of after events. */
+    int afterId;                        /* For unique identifiers of after events. */
 } ThreadSpecificData;
 
 #ifdef TCL_EVENT_IMPLEMENT
@@ -128,21 +127,16 @@ static Tcl_ThreadDataKey dataKey;
  */
 
 #ifndef TCL_EVENT_IMPLEMENT
-static void		AfterCleanupProc _ANSI_ARGS_((ClientData clientData,
-			    Tcl_Interp *interp));
-static void		AfterProc _ANSI_ARGS_((ClientData clientData));
-static void		FreeAfterPtr _ANSI_ARGS_((AfterInfo *afterPtr));
-static AfterInfo *	GetAfterEvent _ANSI_ARGS_((AfterAssocData *assocPtr,
-			    Tcl_Obj *commandPtr));
+static void AfterCleanupProc _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp));
+static void AfterProc _ANSI_ARGS_((ClientData clientData));
+static void FreeAfterPtr _ANSI_ARGS_((AfterInfo * afterPtr));
+static AfterInfo *GetAfterEvent _ANSI_ARGS_((AfterAssocData * assocPtr, Tcl_Obj *commandPtr));
 #else
 static ThreadSpecificData *InitTimer _ANSI_ARGS_((void));
-static void		TimerExitProc _ANSI_ARGS_((ClientData clientData));
-static int		TimerHandlerEventProc _ANSI_ARGS_((Tcl_Event *evPtr,
-			    int flags));
-static void		TimerCheckProc _ANSI_ARGS_((ClientData clientData,
-			    int flags));
-static void		TimerSetupProc _ANSI_ARGS_((ClientData clientData,
-			    int flags));
+static void TimerExitProc _ANSI_ARGS_((ClientData clientData));
+static int TimerHandlerEventProc _ANSI_ARGS_((Tcl_Event * evPtr, int flags));
+static void TimerCheckProc _ANSI_ARGS_((ClientData clientData, int flags));
+static void TimerSetupProc _ANSI_ARGS_((ClientData clientData, int flags));
 
 #endif
 #ifdef TCL_EVENT_IMPLEMENT
@@ -162,24 +156,21 @@ static void		TimerSetupProc _ANSI_ARGS_((ClientData clientData,
  *----------------------------------------------------------------------
  */
 
-static ThreadSpecificData *
-InitTimer()
+static ThreadSpecificData *InitTimer()
 {
-    ThreadSpecificData *tsdPtr =
-	(ThreadSpecificData *) TclThreadDataKeyGet(&dataKey);
+    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)TclThreadDataKeyGet(&dataKey);
 
     if (tsdPtr == NULL) {
-	tsdPtr = TCL_TSD_INIT(&dataKey);
-	Tcl_CreateEventSource(TimerSetupProc, TimerCheckProc, NULL);
-	Tcl_CreateThreadExitHandler(TimerExitProc, NULL);
+        tsdPtr = TCL_TSD_INIT(&dataKey);
+        Tcl_CreateEventSource(TimerSetupProc, TimerCheckProc, NULL);
+        Tcl_CreateThreadExitHandler(TimerExitProc, NULL);
     }
     return tsdPtr;
 }
 
-void *
-TkInitTimer()
+void *TkInitTimer()
 {
- return InitTimer();
+    return InitTimer();
 }
 /*
  *----------------------------------------------------------------------
@@ -198,21 +189,19 @@ TkInitTimer()
  *----------------------------------------------------------------------
  */
 
-static void
-TimerExitProc(ClientData clientData)
+static void TimerExitProc(ClientData clientData)
 {
-    ThreadSpecificData *tsdPtr =
-	(ThreadSpecificData *) TclThreadDataKeyGet(&dataKey);
+    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)TclThreadDataKeyGet(&dataKey);
 
     Tcl_DeleteEventSource(TimerSetupProc, TimerCheckProc, NULL);
     if (tsdPtr != NULL) {
-	register TimerHandler *timerHandlerPtr;
-	timerHandlerPtr = tsdPtr->firstTimerHandlerPtr;
-	while (timerHandlerPtr != NULL) {
-	    tsdPtr->firstTimerHandlerPtr = timerHandlerPtr->nextPtr;
-	    ckfree((char *) timerHandlerPtr);
-	    timerHandlerPtr = tsdPtr->firstTimerHandlerPtr;
-	}
+        register TimerHandler *timerHandlerPtr;
+        timerHandlerPtr = tsdPtr->firstTimerHandlerPtr;
+        while (timerHandlerPtr != NULL) {
+            tsdPtr->firstTimerHandlerPtr = timerHandlerPtr->nextPtr;
+            ckfree((char *)timerHandlerPtr);
+            timerHandlerPtr = tsdPtr->firstTimerHandlerPtr;
+        }
     }
 }
 
@@ -235,9 +224,7 @@ TimerExitProc(ClientData clientData)
  *--------------------------------------------------------------
  */
 
-
-Tcl_TimerToken
-Tcl_CreateTimerHandler(int milliseconds, Tcl_TimerProc * proc, ClientData clientData)
+Tcl_TimerToken Tcl_CreateTimerHandler(int milliseconds, Tcl_TimerProc *proc, ClientData clientData)
 {
     register TimerHandler *timerHandlerPtr, *tPtr2, *prevPtr;
     Tcl_Time time;
@@ -245,18 +232,18 @@ Tcl_CreateTimerHandler(int milliseconds, Tcl_TimerProc * proc, ClientData client
 
     tsdPtr = InitTimer();
 
-    timerHandlerPtr = (TimerHandler *) ckalloc(sizeof(TimerHandler));
+    timerHandlerPtr = (TimerHandler *)ckalloc(sizeof(TimerHandler));
 
     /*
      * Compute when the event should fire.
      */
 
     Tcl_GetTime(&time);
-    timerHandlerPtr->time.sec = time.sec + milliseconds/1000;
-    timerHandlerPtr->time.usec = time.usec + (milliseconds%1000)*1000;
+    timerHandlerPtr->time.sec = time.sec + milliseconds / 1000;
+    timerHandlerPtr->time.usec = time.usec + (milliseconds % 1000) * 1000;
     if (timerHandlerPtr->time.usec >= 1000000) {
-	timerHandlerPtr->time.usec -= 1000000;
-	timerHandlerPtr->time.sec += 1;
+        timerHandlerPtr->time.usec -= 1000000;
+        timerHandlerPtr->time.sec += 1;
     }
 
     /*
@@ -266,7 +253,7 @@ Tcl_CreateTimerHandler(int milliseconds, Tcl_TimerProc * proc, ClientData client
     timerHandlerPtr->proc = proc;
     timerHandlerPtr->clientData = clientData;
     tsdPtr->lastTimerId++;
-    timerHandlerPtr->token = (Tcl_TimerToken)(intptr_t) tsdPtr->lastTimerId;
+    timerHandlerPtr->token = (Tcl_TimerToken)(intptr_t)tsdPtr->lastTimerId;
 
     /*
      * Add the event to the queue in the correct position
@@ -274,18 +261,18 @@ Tcl_CreateTimerHandler(int milliseconds, Tcl_TimerProc * proc, ClientData client
      */
 
     for (tPtr2 = tsdPtr->firstTimerHandlerPtr, prevPtr = NULL; tPtr2 != NULL;
-	    prevPtr = tPtr2, tPtr2 = tPtr2->nextPtr) {
-	if ((tPtr2->time.sec > timerHandlerPtr->time.sec)
-		|| ((tPtr2->time.sec == timerHandlerPtr->time.sec)
-		&& (tPtr2->time.usec > timerHandlerPtr->time.usec))) {
-	    break;
-	}
+         prevPtr = tPtr2, tPtr2 = tPtr2->nextPtr) {
+        if ((tPtr2->time.sec > timerHandlerPtr->time.sec) ||
+            ((tPtr2->time.sec == timerHandlerPtr->time.sec) &&
+             (tPtr2->time.usec > timerHandlerPtr->time.usec))) {
+            break;
+        }
     }
     timerHandlerPtr->nextPtr = tPtr2;
     if (prevPtr == NULL) {
-	tsdPtr->firstTimerHandlerPtr = timerHandlerPtr;
+        tsdPtr->firstTimerHandlerPtr = timerHandlerPtr;
     } else {
-	prevPtr->nextPtr = timerHandlerPtr;
+        prevPtr->nextPtr = timerHandlerPtr;
     }
 
     TimerSetupProc(NULL, TCL_ALL_EVENTS);
@@ -312,26 +299,24 @@ Tcl_CreateTimerHandler(int milliseconds, Tcl_TimerProc * proc, ClientData client
  *--------------------------------------------------------------
  */
 
-void
-Tcl_DeleteTimerHandler(Tcl_TimerToken token)
+void Tcl_DeleteTimerHandler(Tcl_TimerToken token)
 {
     register TimerHandler *timerHandlerPtr, *prevPtr;
     ThreadSpecificData *tsdPtr;
 
     tsdPtr = InitTimer();
-    for (timerHandlerPtr = tsdPtr->firstTimerHandlerPtr, prevPtr = NULL;
-	    timerHandlerPtr != NULL; prevPtr = timerHandlerPtr,
-	    timerHandlerPtr = timerHandlerPtr->nextPtr) {
-	if (timerHandlerPtr->token != token) {
-	    continue;
-	}
-	if (prevPtr == NULL) {
-	    tsdPtr->firstTimerHandlerPtr = timerHandlerPtr->nextPtr;
-	} else {
-	    prevPtr->nextPtr = timerHandlerPtr->nextPtr;
-	}
-	ckfree((char *) timerHandlerPtr);
-	return;
+    for (timerHandlerPtr = tsdPtr->firstTimerHandlerPtr, prevPtr = NULL; timerHandlerPtr != NULL;
+         prevPtr = timerHandlerPtr, timerHandlerPtr = timerHandlerPtr->nextPtr) {
+        if (timerHandlerPtr->token != token) {
+            continue;
+        }
+        if (prevPtr == NULL) {
+            tsdPtr->firstTimerHandlerPtr = timerHandlerPtr->nextPtr;
+        } else {
+            prevPtr->nextPtr = timerHandlerPtr->nextPtr;
+        }
+        ckfree((char *)timerHandlerPtr);
+        return;
     }
 }
 
@@ -353,40 +338,38 @@ Tcl_DeleteTimerHandler(Tcl_TimerToken token)
  *----------------------------------------------------------------------
  */
 
-static void
-TimerSetupProc(ClientData data, int flags)
+static void TimerSetupProc(ClientData data, int flags)
 {
     Tcl_Time blockTime;
     ThreadSpecificData *tsdPtr = InitTimer();
 
-    if (((flags & TCL_IDLE_EVENTS) && tsdPtr->idleList)
-	    || ((flags & TCL_TIMER_EVENTS) && tsdPtr->timerPending)) {
-	/*
+    if (((flags & TCL_IDLE_EVENTS) && tsdPtr->idleList) ||
+        ((flags & TCL_TIMER_EVENTS) && tsdPtr->timerPending)) {
+        /*
 	 * There is an idle handler or a pending timer event, so just poll.
 	 */
 
-	blockTime.sec = 0;
-	blockTime.usec = 0;
+        blockTime.sec = 0;
+        blockTime.usec = 0;
 
     } else if ((flags & TCL_TIMER_EVENTS) && tsdPtr->firstTimerHandlerPtr) {
-	/*
+        /*
 	 * Compute the timeout for the next timer on the list.
 	 */
 
-	Tcl_GetTime(&blockTime);
-	blockTime.sec = tsdPtr->firstTimerHandlerPtr->time.sec - blockTime.sec;
-	blockTime.usec = tsdPtr->firstTimerHandlerPtr->time.usec -
-		blockTime.usec;
-	if (blockTime.usec < 0) {
-	    blockTime.sec -= 1;
-	    blockTime.usec += 1000000;
-	}
-	if (blockTime.sec < 0) {
-	    blockTime.sec = 0;
-	    blockTime.usec = 0;
-	}
+        Tcl_GetTime(&blockTime);
+        blockTime.sec = tsdPtr->firstTimerHandlerPtr->time.sec - blockTime.sec;
+        blockTime.usec = tsdPtr->firstTimerHandlerPtr->time.usec - blockTime.usec;
+        if (blockTime.usec < 0) {
+            blockTime.sec -= 1;
+            blockTime.usec += 1000000;
+        }
+        if (blockTime.sec < 0) {
+            blockTime.sec = 0;
+            blockTime.usec = 0;
+        }
     } else {
-	return;
+        return;
     }
 
     Tcl_SetMaxBlockTime(&blockTime);
@@ -410,42 +393,39 @@ TimerSetupProc(ClientData data, int flags)
  *----------------------------------------------------------------------
  */
 
-static void
-TimerCheckProc(ClientData data, int flags)
+static void TimerCheckProc(ClientData data, int flags)
 {
     Tcl_Event *timerEvPtr;
     Tcl_Time blockTime;
     ThreadSpecificData *tsdPtr = InitTimer();
 
     if ((flags & TCL_TIMER_EVENTS) && tsdPtr->firstTimerHandlerPtr) {
-	/*
+        /*
 	 * Compute the timeout for the next timer on the list.
 	 */
 
-	Tcl_GetTime(&blockTime);
-	blockTime.sec = tsdPtr->firstTimerHandlerPtr->time.sec - blockTime.sec;
-	blockTime.usec = tsdPtr->firstTimerHandlerPtr->time.usec -
-		blockTime.usec;
-	if (blockTime.usec < 0) {
-	    blockTime.sec -= 1;
-	    blockTime.usec += 1000000;
-	}
-	if (blockTime.sec < 0) {
-	    blockTime.sec = 0;
-	    blockTime.usec = 0;
-	}
+        Tcl_GetTime(&blockTime);
+        blockTime.sec = tsdPtr->firstTimerHandlerPtr->time.sec - blockTime.sec;
+        blockTime.usec = tsdPtr->firstTimerHandlerPtr->time.usec - blockTime.usec;
+        if (blockTime.usec < 0) {
+            blockTime.sec -= 1;
+            blockTime.usec += 1000000;
+        }
+        if (blockTime.sec < 0) {
+            blockTime.sec = 0;
+            blockTime.usec = 0;
+        }
 
-	/*
+        /*
 	 * If the first timer has expired, stick an event on the queue.
 	 */
 
-	if (blockTime.sec == 0 && blockTime.usec == 0 &&
-		!tsdPtr->timerPending) {
-	    tsdPtr->timerPending = 1;
-	    timerEvPtr = (Tcl_Event *) ckalloc(sizeof(Tcl_Event));
-	    timerEvPtr->proc = TimerHandlerEventProc;
-	    Tcl_QueueEvent(timerEvPtr, TCL_QUEUE_TAIL);
-	}
+        if (blockTime.sec == 0 && blockTime.usec == 0 && !tsdPtr->timerPending) {
+            tsdPtr->timerPending = 1;
+            timerEvPtr = (Tcl_Event *)ckalloc(sizeof(Tcl_Event));
+            timerEvPtr->proc = TimerHandlerEventProc;
+            Tcl_QueueEvent(timerEvPtr, TCL_QUEUE_TAIL);
+        }
     }
 }
 
@@ -471,8 +451,7 @@ TimerCheckProc(ClientData data, int flags)
  *----------------------------------------------------------------------
  */
 
-static int
-TimerHandlerEventProc(Tcl_Event * evPtr, int flags)
+static int TimerHandlerEventProc(Tcl_Event *evPtr, int flags)
 {
     TimerHandler *timerHandlerPtr, **nextPtrPtr;
     Tcl_Time time;
@@ -486,7 +465,7 @@ TimerHandlerEventProc(Tcl_Event * evPtr, int flags)
      */
 
     if (!(flags & TCL_TIMER_EVENTS)) {
-	return 0;
+        return 0;
     }
 
     /*
@@ -520,34 +499,33 @@ TimerHandlerEventProc(Tcl_Event * evPtr, int flags)
     currentTimerId = tsdPtr->lastTimerId;
     Tcl_GetTime(&time);
     while (1) {
-	nextPtrPtr = &tsdPtr->firstTimerHandlerPtr;
-	timerHandlerPtr = tsdPtr->firstTimerHandlerPtr;
-	if (timerHandlerPtr == NULL) {
-	    break;
-	}
+        nextPtrPtr = &tsdPtr->firstTimerHandlerPtr;
+        timerHandlerPtr = tsdPtr->firstTimerHandlerPtr;
+        if (timerHandlerPtr == NULL) {
+            break;
+        }
 
-	if ((timerHandlerPtr->time.sec > time.sec)
-		|| ((timerHandlerPtr->time.sec == time.sec)
-			&& (timerHandlerPtr->time.usec > time.usec))) {
-	    break;
-	}
+        if ((timerHandlerPtr->time.sec > time.sec) ||
+            ((timerHandlerPtr->time.sec == time.sec) && (timerHandlerPtr->time.usec > time.usec))) {
+            break;
+        }
 
-	/*
+        /*
 	 * Bail out if the next timer is of a newer generation.
 	 */
 
-	if ((currentTimerId - (int)(intptr_t)timerHandlerPtr->token) < 0) {
-	    break;
-	}
+        if ((currentTimerId - (int)(intptr_t)timerHandlerPtr->token) < 0) {
+            break;
+        }
 
-	/*
+        /*
 	 * Remove the handler from the queue before invoking it,
 	 * to avoid potential reentrancy problems.
 	 */
 
-	(*nextPtrPtr) = timerHandlerPtr->nextPtr;
-	(*timerHandlerPtr->proc)(timerHandlerPtr->clientData);
-	ckfree((char *) timerHandlerPtr);
+        (*nextPtrPtr) = timerHandlerPtr->nextPtr;
+        (*timerHandlerPtr->proc)(timerHandlerPtr->clientData);
+        ckfree((char *)timerHandlerPtr);
     }
     TimerSetupProc(NULL, TCL_TIMER_EVENTS);
     return 1;
@@ -572,22 +550,21 @@ TimerHandlerEventProc(Tcl_Event * evPtr, int flags)
  *--------------------------------------------------------------
  */
 
-void
-Tcl_DoWhenIdle(Tcl_IdleProc * proc, ClientData clientData)
+void Tcl_DoWhenIdle(Tcl_IdleProc *proc, ClientData clientData)
 {
     register IdleHandler *idlePtr;
     Tcl_Time blockTime;
     ThreadSpecificData *tsdPtr = InitTimer();
 
-    idlePtr = (IdleHandler *) ckalloc(sizeof(IdleHandler));
+    idlePtr = (IdleHandler *)ckalloc(sizeof(IdleHandler));
     idlePtr->proc = proc;
     idlePtr->clientData = clientData;
     idlePtr->generation = tsdPtr->idleGeneration;
     idlePtr->nextPtr = NULL;
     if (tsdPtr->lastIdlePtr == NULL) {
-	tsdPtr->idleList = idlePtr;
+        tsdPtr->idleList = idlePtr;
     } else {
-	tsdPtr->lastIdlePtr->nextPtr = idlePtr;
+        tsdPtr->lastIdlePtr->nextPtr = idlePtr;
     }
     tsdPtr->lastIdlePtr = idlePtr;
 
@@ -614,30 +591,28 @@ Tcl_DoWhenIdle(Tcl_IdleProc * proc, ClientData clientData)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_CancelIdleCall(Tcl_IdleProc * proc, ClientData clientData)
+void Tcl_CancelIdleCall(Tcl_IdleProc *proc, ClientData clientData)
 {
     register IdleHandler *idlePtr, *prevPtr;
     IdleHandler *nextPtr;
     ThreadSpecificData *tsdPtr = InitTimer();
 
     for (prevPtr = NULL, idlePtr = tsdPtr->idleList; idlePtr != NULL;
-	    prevPtr = idlePtr, idlePtr = idlePtr->nextPtr) {
-	while ((idlePtr->proc == proc)
-		&& (idlePtr->clientData == clientData)) {
-	    nextPtr = idlePtr->nextPtr;
-	    ckfree((char *) idlePtr);
-	    idlePtr = nextPtr;
-	    if (prevPtr == NULL) {
-		tsdPtr->idleList = idlePtr;
-	    } else {
-		prevPtr->nextPtr = idlePtr;
-	    }
-	    if (idlePtr == NULL) {
-		tsdPtr->lastIdlePtr = prevPtr;
-		return;
-	    }
-	}
+         prevPtr = idlePtr, idlePtr = idlePtr->nextPtr) {
+        while ((idlePtr->proc == proc) && (idlePtr->clientData == clientData)) {
+            nextPtr = idlePtr->nextPtr;
+            ckfree((char *)idlePtr);
+            idlePtr = nextPtr;
+            if (prevPtr == NULL) {
+                tsdPtr->idleList = idlePtr;
+            } else {
+                prevPtr->nextPtr = idlePtr;
+            }
+            if (idlePtr == NULL) {
+                tsdPtr->lastIdlePtr = prevPtr;
+                return;
+            }
+        }
     }
 }
 
@@ -661,8 +636,7 @@ Tcl_CancelIdleCall(Tcl_IdleProc * proc, ClientData clientData)
  *----------------------------------------------------------------------
  */
 
-int
-TclServiceIdle()
+int TclServiceIdle()
 {
     IdleHandler *idlePtr;
     int oldGeneration;
@@ -670,7 +644,7 @@ TclServiceIdle()
     ThreadSpecificData *tsdPtr = InitTimer();
 
     if (tsdPtr->idleList == NULL) {
-	return 0;
+        return 0;
     }
 
     oldGeneration = tsdPtr->idleGeneration;
@@ -696,20 +670,19 @@ TclServiceIdle()
      */
 
     for (idlePtr = tsdPtr->idleList;
-	    ((idlePtr != NULL)
-		    && ((oldGeneration - idlePtr->generation) >= 0));
-	    idlePtr = tsdPtr->idleList) {
-	tsdPtr->idleList = idlePtr->nextPtr;
-	if (tsdPtr->idleList == NULL) {
-	    tsdPtr->lastIdlePtr = NULL;
-	}
-	(*idlePtr->proc)(idlePtr->clientData);
-	ckfree((char *) idlePtr);
+         ((idlePtr != NULL) && ((oldGeneration - idlePtr->generation) >= 0));
+         idlePtr = tsdPtr->idleList) {
+        tsdPtr->idleList = idlePtr->nextPtr;
+        if (tsdPtr->idleList == NULL) {
+            tsdPtr->lastIdlePtr = NULL;
+        }
+        (*idlePtr->proc)(idlePtr->clientData);
+        ckfree((char *)idlePtr);
     }
     if (tsdPtr->idleList) {
-	blockTime.sec = 0;
-	blockTime.usec = 0;
-	Tcl_SetMaxBlockTime(&blockTime);
+        blockTime.sec = 0;
+        blockTime.usec = 0;
+        Tcl_SetMaxBlockTime(&blockTime);
     }
     return 1;
 }
@@ -733,33 +706,35 @@ TclServiceIdle()
  *----------------------------------------------------------------------
  */
 
-#if ((defined(__STDC__) || defined(SABER)) && !defined(NO_PROTOTYPE)) || defined(__cplusplus) || defined(USE_PROTOTYPE)
-#   define ICONST const
+#if ((defined(__STDC__) || defined(SABER)) && !defined(NO_PROTOTYPE)) || defined(__cplusplus) ||   \
+    defined(USE_PROTOTYPE)
+#define ICONST const
 #else
-#   define ICONST
+#define ICONST
 #endif
 
-	/* ARGSUSED */
-int
-Tcl_AfterObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *ICONST objv[])
+/* ARGSUSED */
+int Tcl_AfterObjCmd(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *ICONST objv[])
 {
     int ms;
     AfterInfo *afterPtr;
-    AfterAssocData *assocPtr = (AfterAssocData *) clientData;
+    AfterAssocData *assocPtr = (AfterAssocData *)clientData;
     Tcl_CmdInfo cmdInfo;
     int length;
     char *argString;
     int index;
     char buf[16 + TCL_INTEGER_SPACE];
-    static CONST char *afterSubCmds[] = {
-	"cancel", "idle", "info", (char *) NULL
+    static CONST char *afterSubCmds[] = { "cancel", "idle", "info", (char *)NULL };
+    enum afterSubCmds {
+        AFTER_CANCEL,
+        AFTER_IDLE,
+        AFTER_INFO
     };
-    enum afterSubCmds {AFTER_CANCEL, AFTER_IDLE, AFTER_INFO};
     ThreadSpecificData *tsdPtr = TkInitTimer();
 
     if (objc < 2) {
-	Tcl_WrongNumArgs(interp, 1, (Tcl_Obj **)objv, "option ?arg arg ...?");
-	return TCL_ERROR;
+        Tcl_WrongNumArgs(interp, 1, (Tcl_Obj **)objv, "option ?arg arg ...?");
+        return TCL_ERROR;
     }
 
     /*
@@ -770,19 +745,17 @@ Tcl_AfterObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *I
      */
 
     if (assocPtr == NULL) {
-	assocPtr = (AfterAssocData *) ckalloc(sizeof(AfterAssocData));
-	assocPtr->interp = interp;
-	assocPtr->firstAfterPtr = NULL;
-	Tcl_SetAssocData(interp, "tclAfter", AfterCleanupProc,
-		(ClientData) assocPtr);
-	cmdInfo.proc = NULL;
-	cmdInfo.clientData = (ClientData) NULL;
-	cmdInfo.objProc = (Tcl_ObjCmdProc *) Tcl_AfterObjCmd;
-	cmdInfo.objClientData = (ClientData) assocPtr;
-	cmdInfo.deleteProc = NULL;
-	cmdInfo.deleteData = (ClientData) assocPtr;
-	Tcl_SetCommandInfo(interp, Tcl_GetStringFromObj(objv[0], &length),
-		&cmdInfo);
+        assocPtr = (AfterAssocData *)ckalloc(sizeof(AfterAssocData));
+        assocPtr->interp = interp;
+        assocPtr->firstAfterPtr = NULL;
+        Tcl_SetAssocData(interp, "tclAfter", AfterCleanupProc, (ClientData)assocPtr);
+        cmdInfo.proc = NULL;
+        cmdInfo.clientData = (ClientData)NULL;
+        cmdInfo.objProc = (Tcl_ObjCmdProc *)Tcl_AfterObjCmd;
+        cmdInfo.objClientData = (ClientData)assocPtr;
+        cmdInfo.deleteProc = NULL;
+        cmdInfo.deleteData = (ClientData)assocPtr;
+        Tcl_SetCommandInfo(interp, Tcl_GetStringFromObj(objv[0], &length), &cmdInfo);
     }
 
     /*
@@ -790,32 +763,32 @@ Tcl_AfterObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *I
      */
 
     if (TclObjGetType(objv[1]) == &tclIntType) {
-	ms = (int) TclObjInternal(objv[1])->longValue;
-	goto processInteger;
+        ms = (int)TclObjInternal(objv[1])->longValue;
+        goto processInteger;
     }
     argString = Tcl_GetStringFromObj(objv[1], &length);
-    if (isdigit(UCHAR(argString[0]))) {	/* INTL: digit */
-	if (Tcl_GetIntFromObj(interp, objv[1], &ms) != TCL_OK) {
-	    return TCL_ERROR;
-	}
-processInteger:
-	if (ms < 0) {
-	    ms = 0;
-	}
-	if (objc == 2) {
-	    Tcl_Sleep(ms);
-	    return TCL_OK;
-	}
-	afterPtr = (AfterInfo *) ckalloc((unsigned) (sizeof(AfterInfo)));
-	afterPtr->assocPtr = assocPtr;
-	if (objc == 3) {
-	    afterPtr->commandPtr = LangMakeCallback(objv[2]);
-	} else {
-	    Tcl_Obj *objPtr = Tcl_ConcatObj(objc-2, (Tcl_Obj **)objv+2);
-	    afterPtr->commandPtr = LangMakeCallback(objPtr);
-	    Tcl_DecrRefCount(objPtr);
-	}
-	/*
+    if (isdigit(UCHAR(argString[0]))) { /* INTL: digit */
+        if (Tcl_GetIntFromObj(interp, objv[1], &ms) != TCL_OK) {
+            return TCL_ERROR;
+        }
+    processInteger:
+        if (ms < 0) {
+            ms = 0;
+        }
+        if (objc == 2) {
+            Tcl_Sleep(ms);
+            return TCL_OK;
+        }
+        afterPtr = (AfterInfo *)ckalloc((unsigned)(sizeof(AfterInfo)));
+        afterPtr->assocPtr = assocPtr;
+        if (objc == 3) {
+            afterPtr->commandPtr = LangMakeCallback(objv[2]);
+        } else {
+            Tcl_Obj *objPtr = Tcl_ConcatObj(objc - 2, (Tcl_Obj **)objv + 2);
+            afterPtr->commandPtr = LangMakeCallback(objPtr);
+            Tcl_DecrRefCount(objPtr);
+        }
+        /*
 	 * The variable below is used to generate unique identifiers for
 	 * after commands.  This id can wrap around, which can potentially
 	 * cause problems.  However, there are not likely to be problems
@@ -824,135 +797,131 @@ processInteger:
 	 * occur in less than about 1-10 years.  Thus it's unlikely that
 	 * any old ids will still be around when wrap-around occurs.
 	 */
-	afterPtr->id = tsdPtr->afterId;
-	tsdPtr->afterId += 1;
-	afterPtr->token = Tcl_CreateTimerHandler(ms, AfterProc,
-		(ClientData) afterPtr);
-	afterPtr->nextPtr = assocPtr->firstAfterPtr;
-	assocPtr->firstAfterPtr = afterPtr;
-	sprintf(buf, "after#%d", afterPtr->id);
-	Tcl_AppendResult(interp, buf, (char *) NULL);
-	return TCL_OK;
+        afterPtr->id = tsdPtr->afterId;
+        tsdPtr->afterId += 1;
+        afterPtr->token = Tcl_CreateTimerHandler(ms, AfterProc, (ClientData)afterPtr);
+        afterPtr->nextPtr = assocPtr->firstAfterPtr;
+        assocPtr->firstAfterPtr = afterPtr;
+        sprintf(buf, "after#%d", afterPtr->id);
+        Tcl_AppendResult(interp, buf, (char *)NULL);
+        return TCL_OK;
     }
 
     /*
      * If it's not a number it must be a subcommand.
      */
 
-    if (Tcl_GetIndexFromObj(NULL, objv[1], afterSubCmds, "argument",
-            0, &index) != TCL_OK) {
-	Tcl_AppendResult(interp, "bad argument \"", argString,
-		"\": must be cancel, idle, info, or a number",
-		(char *) NULL);
-	return TCL_ERROR;
+    if (Tcl_GetIndexFromObj(NULL, objv[1], afterSubCmds, "argument", 0, &index) != TCL_OK) {
+        Tcl_AppendResult(interp, "bad argument \"", argString,
+                         "\": must be cancel, idle, info, or a number", (char *)NULL);
+        return TCL_ERROR;
     }
-    switch ((enum afterSubCmds) index) {
-        case AFTER_CANCEL: {
-	    Tcl_Obj *commandPtr;
-	    char *command, *tempCommand;
-	    int tempLength;
+    switch ((enum afterSubCmds)index) {
+    case AFTER_CANCEL: {
+        Tcl_Obj *commandPtr;
+        char *command, *tempCommand;
+        int tempLength;
 
-	    if (objc < 3) {
-		Tcl_WrongNumArgs(interp, 2, (Tcl_Obj **)objv, "id|command");
-		return TCL_ERROR;
-	    }
-	    if (objc == 3) {
-		commandPtr = objv[2];
-		afterPtr = GetAfterEvent(assocPtr, commandPtr);
-		if (afterPtr != NULL) {
-		    goto got_after;
-		}
-	    } else {
-		commandPtr = Tcl_ConcatObj(objc-2, (Tcl_Obj **)objv+2);;
-	    }
-	    command = Tcl_GetStringFromObj(commandPtr, &length);
-	    for (afterPtr = assocPtr->firstAfterPtr;  afterPtr != NULL;
-		    afterPtr = afterPtr->nextPtr) {
-		tempCommand = Tcl_GetStringFromObj(afterPtr->commandPtr,
-			&tempLength);
-		if ((length == tempLength)
-		        && (memcmp((void*) command, (void*) tempCommand,
-			        (unsigned) length) == 0)) {
-		    break;
-		}
-	    }
-	    if (afterPtr == NULL) {
-		afterPtr = GetAfterEvent(assocPtr, commandPtr);
-	    }
-	    if (objc != 3) {
-		Tcl_DecrRefCount(commandPtr);
-	    }
-	got_after:
-	    if (afterPtr != NULL) {
-		if (afterPtr->token != NULL) {
-		    Tcl_DeleteTimerHandler(afterPtr->token);
-		} else {
-		    Tcl_CancelIdleCall(AfterProc, (ClientData) afterPtr);
-		}
-		FreeAfterPtr(afterPtr);
-	    }
-	    break;
-	}
-	case AFTER_IDLE:
-	    if (objc < 3) {
-		Tcl_WrongNumArgs(interp, 2, (Tcl_Obj **)objv, "script script ...");
-		return TCL_ERROR;
-	    }
-	    afterPtr = (AfterInfo *) ckalloc((unsigned) (sizeof(AfterInfo)));
-	    afterPtr->assocPtr = assocPtr;
-	    if (objc == 3) {
-		afterPtr->commandPtr = LangMakeCallback(objv[2]);
-	    } else {
-		Tcl_Obj *objPtr = Tcl_ConcatObj(objc-2, (Tcl_Obj **)objv+2);
-		afterPtr->commandPtr = LangMakeCallback(objPtr);
-		Tcl_DecrRefCount(objPtr);
-	    }
+        if (objc < 3) {
+            Tcl_WrongNumArgs(interp, 2, (Tcl_Obj **)objv, "id|command");
+            return TCL_ERROR;
+        }
+        if (objc == 3) {
+            commandPtr = objv[2];
+            afterPtr = GetAfterEvent(assocPtr, commandPtr);
+            if (afterPtr != NULL) {
+                goto got_after;
+            }
+        } else {
+            commandPtr = Tcl_ConcatObj(objc - 2, (Tcl_Obj **)objv + 2);
+            ;
+        }
+        command = Tcl_GetStringFromObj(commandPtr, &length);
+        for (afterPtr = assocPtr->firstAfterPtr; afterPtr != NULL; afterPtr = afterPtr->nextPtr) {
+            tempCommand = Tcl_GetStringFromObj(afterPtr->commandPtr, &tempLength);
+            if ((length == tempLength) &&
+                (memcmp((void *)command, (void *)tempCommand, (unsigned)length) == 0)) {
+                break;
+            }
+        }
+        if (afterPtr == NULL) {
+            afterPtr = GetAfterEvent(assocPtr, commandPtr);
+        }
+        if (objc != 3) {
+            Tcl_DecrRefCount(commandPtr);
+        }
+    got_after:
+        if (afterPtr != NULL) {
+            if (afterPtr->token != NULL) {
+                Tcl_DeleteTimerHandler(afterPtr->token);
+            } else {
+                Tcl_CancelIdleCall(AfterProc, (ClientData)afterPtr);
+            }
+            FreeAfterPtr(afterPtr);
+        }
+        break;
+    }
+    case AFTER_IDLE:
+        if (objc < 3) {
+            Tcl_WrongNumArgs(interp, 2, (Tcl_Obj **)objv, "script script ...");
+            return TCL_ERROR;
+        }
+        afterPtr = (AfterInfo *)ckalloc((unsigned)(sizeof(AfterInfo)));
+        afterPtr->assocPtr = assocPtr;
+        if (objc == 3) {
+            afterPtr->commandPtr = LangMakeCallback(objv[2]);
+        } else {
+            Tcl_Obj *objPtr = Tcl_ConcatObj(objc - 2, (Tcl_Obj **)objv + 2);
+            afterPtr->commandPtr = LangMakeCallback(objPtr);
+            Tcl_DecrRefCount(objPtr);
+        }
 #ifndef _LANG
-	    /* commandPtr already has refcnt==1 */
-	    Tcl_IncrRefCount(afterPtr->commandPtr);
+        /* commandPtr already has refcnt==1 */
+        Tcl_IncrRefCount(afterPtr->commandPtr);
 #endif
-	    afterPtr->id = tsdPtr->afterId;
-	    tsdPtr->afterId += 1;
-	    afterPtr->token = NULL;
-	    afterPtr->nextPtr = assocPtr->firstAfterPtr;
-	    assocPtr->firstAfterPtr = afterPtr;
-	    Tcl_DoWhenIdle(AfterProc, (ClientData) afterPtr);
-	    sprintf(buf, "after#%d", afterPtr->id);
-	    Tcl_AppendResult(interp, buf, (char *) NULL);
-	    break;
-	case AFTER_INFO: {
-	    Tcl_Obj *resultListPtr;
+        afterPtr->id = tsdPtr->afterId;
+        tsdPtr->afterId += 1;
+        afterPtr->token = NULL;
+        afterPtr->nextPtr = assocPtr->firstAfterPtr;
+        assocPtr->firstAfterPtr = afterPtr;
+        Tcl_DoWhenIdle(AfterProc, (ClientData)afterPtr);
+        sprintf(buf, "after#%d", afterPtr->id);
+        Tcl_AppendResult(interp, buf, (char *)NULL);
+        break;
+    case AFTER_INFO: {
+        Tcl_Obj *resultListPtr;
 
-	    if (objc == 2) {
-		for (afterPtr = assocPtr->firstAfterPtr; afterPtr != NULL;
-		     afterPtr = afterPtr->nextPtr) {
-		    if (assocPtr->interp == interp) {
-			sprintf(buf, "after#%d", afterPtr->id);
-			Tcl_AppendElement(interp, buf);
-		    }
-		}
-		return TCL_OK;
-	    }
-	    if (objc != 3) {
-		Tcl_WrongNumArgs(interp, 2, (Tcl_Obj **)objv, "?id?");
-		return TCL_ERROR;
-	    }
-	    afterPtr = GetAfterEvent(assocPtr, objv[2]);
-	    if (afterPtr == NULL) {
-		Tcl_AppendResult(interp, "event \"", Tcl_GetString(objv[2]),
-			"\" doesn't exist", (char *) NULL);
-		return TCL_ERROR;
-	    }
-	    resultListPtr = Tcl_GetObjResult(interp);
- 	    Tcl_ListObjAppendElement(interp, resultListPtr, LangCallbackObj(afterPtr->commandPtr));
- 	    Tcl_ListObjAppendElement(interp, resultListPtr, Tcl_NewStringObj(
- 		(afterPtr->token == NULL) ? "idle" : "timer", -1));
-	    Tcl_SetObjResult(interp, resultListPtr);
-	    break;
-	}
-	default: {
-	    panic("Tcl_AfterObjCmd: bad subcommand index to afterSubCmds");
-	}
+        if (objc == 2) {
+            for (afterPtr = assocPtr->firstAfterPtr; afterPtr != NULL;
+                 afterPtr = afterPtr->nextPtr) {
+                if (assocPtr->interp == interp) {
+                    sprintf(buf, "after#%d", afterPtr->id);
+                    Tcl_AppendElement(interp, buf);
+                }
+            }
+            return TCL_OK;
+        }
+        if (objc != 3) {
+            Tcl_WrongNumArgs(interp, 2, (Tcl_Obj **)objv, "?id?");
+            return TCL_ERROR;
+        }
+        afterPtr = GetAfterEvent(assocPtr, objv[2]);
+        if (afterPtr == NULL) {
+            Tcl_AppendResult(interp, "event \"", Tcl_GetString(objv[2]), "\" doesn't exist",
+                             (char *)NULL);
+            return TCL_ERROR;
+        }
+        resultListPtr = Tcl_GetObjResult(interp);
+        Tcl_ListObjAppendElement(interp, resultListPtr, LangCallbackObj(afterPtr->commandPtr));
+        Tcl_ListObjAppendElement(
+            interp, resultListPtr,
+            Tcl_NewStringObj((afterPtr->token == NULL) ? "idle" : "timer", -1));
+        Tcl_SetObjResult(interp, resultListPtr);
+        break;
+    }
+    default: {
+        panic("Tcl_AfterObjCmd: bad subcommand index to afterSubCmds");
+    }
     }
     return TCL_OK;
 }
@@ -976,10 +945,9 @@ processInteger:
  *----------------------------------------------------------------------
  */
 
-static AfterInfo *
-GetAfterEvent(AfterAssocData * assocPtr, Tcl_Obj * commandPtr)
+static AfterInfo *GetAfterEvent(AfterAssocData *assocPtr, Tcl_Obj *commandPtr)
 {
-    char *cmdString;		/* Textual identifier for after event, such
+    char *cmdString; /* Textual identifier for after event, such
 				 * as "after#6". */
     AfterInfo *afterPtr;
     int id;
@@ -987,18 +955,17 @@ GetAfterEvent(AfterAssocData * assocPtr, Tcl_Obj * commandPtr)
 
     cmdString = Tcl_GetString(commandPtr);
     if (strncmp(cmdString, "after#", 6) != 0) {
-	return NULL;
+        return NULL;
     }
     cmdString += 6;
     id = strtoul(cmdString, &end, 10);
     if ((end == cmdString) || (*end != 0)) {
-	return NULL;
+        return NULL;
     }
-    for (afterPtr = assocPtr->firstAfterPtr; afterPtr != NULL;
-	    afterPtr = afterPtr->nextPtr) {
-	if (afterPtr->id == id) {
-	    return afterPtr;
-	}
+    for (afterPtr = assocPtr->firstAfterPtr; afterPtr != NULL; afterPtr = afterPtr->nextPtr) {
+        if (afterPtr->id == id) {
+            return afterPtr;
+        }
     }
     return NULL;
 }
@@ -1023,10 +990,9 @@ GetAfterEvent(AfterAssocData * assocPtr, Tcl_Obj * commandPtr)
  *----------------------------------------------------------------------
  */
 
-static void
-AfterProc(ClientData clientData)
+static void AfterProc(ClientData clientData)
 {
-    AfterInfo *afterPtr = (AfterInfo *) clientData;
+    AfterInfo *afterPtr = (AfterInfo *)clientData;
     AfterAssocData *assocPtr = afterPtr->assocPtr;
     AfterInfo *prevPtr;
     int result;
@@ -1039,13 +1005,13 @@ AfterProc(ClientData clientData)
      */
 
     if (assocPtr->firstAfterPtr == afterPtr) {
-	assocPtr->firstAfterPtr = afterPtr->nextPtr;
+        assocPtr->firstAfterPtr = afterPtr->nextPtr;
     } else {
-	for (prevPtr = assocPtr->firstAfterPtr; prevPtr->nextPtr != afterPtr;
-		prevPtr = prevPtr->nextPtr) {
-	    /* Empty loop body. */
-	}
-	prevPtr->nextPtr = afterPtr->nextPtr;
+        for (prevPtr = assocPtr->firstAfterPtr; prevPtr->nextPtr != afterPtr;
+             prevPtr = prevPtr->nextPtr) {
+            /* Empty loop body. */
+        }
+        prevPtr->nextPtr = afterPtr->nextPtr;
     }
 
     /*
@@ -1053,20 +1019,20 @@ AfterProc(ClientData clientData)
      */
 
     interp = assocPtr->interp;
-    Tcl_Preserve((ClientData) interp);
+    Tcl_Preserve((ClientData)interp);
     result = LangDoCallback(interp, afterPtr->commandPtr, 0, 0);
     if (result != TCL_OK) {
-	Tcl_AddErrorInfo(interp, "\n    (\"after\" script)");
-	Tcl_BackgroundError(interp);
+        Tcl_AddErrorInfo(interp, "\n    (\"after\" script)");
+        Tcl_BackgroundError(interp);
     }
-    Tcl_Release((ClientData) interp);
+    Tcl_Release((ClientData)interp);
 
     /*
      * Free the memory for the callback.
      */
 
     Tcl_DecrRefCount(afterPtr->commandPtr);
-    ckfree((char *) afterPtr);
+    ckfree((char *)afterPtr);
 }
 
 /*
@@ -1088,23 +1054,22 @@ AfterProc(ClientData clientData)
  *----------------------------------------------------------------------
  */
 
-static void
-FreeAfterPtr(AfterInfo * afterPtr)
+static void FreeAfterPtr(AfterInfo *afterPtr)
 {
     AfterInfo *prevPtr;
     AfterAssocData *assocPtr = afterPtr->assocPtr;
 
     if (assocPtr->firstAfterPtr == afterPtr) {
-	assocPtr->firstAfterPtr = afterPtr->nextPtr;
+        assocPtr->firstAfterPtr = afterPtr->nextPtr;
     } else {
-	for (prevPtr = assocPtr->firstAfterPtr; prevPtr->nextPtr != afterPtr;
-		prevPtr = prevPtr->nextPtr) {
-	    /* Empty loop body. */
-	}
-	prevPtr->nextPtr = afterPtr->nextPtr;
+        for (prevPtr = assocPtr->firstAfterPtr; prevPtr->nextPtr != afterPtr;
+             prevPtr = prevPtr->nextPtr) {
+            /* Empty loop body. */
+        }
+        prevPtr->nextPtr = afterPtr->nextPtr;
     }
     Tcl_DecrRefCount(afterPtr->commandPtr);
-    ckfree((char *) afterPtr);
+    ckfree((char *)afterPtr);
 }
 
 /*
@@ -1124,26 +1089,24 @@ FreeAfterPtr(AfterInfo * afterPtr)
  *----------------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-static void
-AfterCleanupProc(ClientData clientData, Tcl_Interp * interp)
+/* ARGSUSED */
+static void AfterCleanupProc(ClientData clientData, Tcl_Interp *interp)
 {
-    AfterAssocData *assocPtr = (AfterAssocData *) clientData;
+    AfterAssocData *assocPtr = (AfterAssocData *)clientData;
     AfterInfo *afterPtr;
 
     while (assocPtr->firstAfterPtr != NULL) {
-	afterPtr = assocPtr->firstAfterPtr;
-	assocPtr->firstAfterPtr = afterPtr->nextPtr;
-	if (afterPtr->token != NULL) {
-	    Tcl_DeleteTimerHandler(afterPtr->token);
-	} else {
-	    Tcl_CancelIdleCall(AfterProc, (ClientData) afterPtr);
-	}
-	Tcl_DecrRefCount(afterPtr->commandPtr);
-	ckfree((char *) afterPtr);
+        afterPtr = assocPtr->firstAfterPtr;
+        assocPtr->firstAfterPtr = afterPtr->nextPtr;
+        if (afterPtr->token != NULL) {
+            Tcl_DeleteTimerHandler(afterPtr->token);
+        } else {
+            Tcl_CancelIdleCall(AfterProc, (ClientData)afterPtr);
+        }
+        Tcl_DecrRefCount(afterPtr->commandPtr);
+        ckfree((char *)afterPtr);
     }
-    ckfree((char *) assocPtr);
+    ckfree((char *)assocPtr);
 }
 
 #endif
-

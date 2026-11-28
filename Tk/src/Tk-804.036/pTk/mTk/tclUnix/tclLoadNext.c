@@ -35,8 +35,8 @@
  *----------------------------------------------------------------------
  */
 
-int
-TclpDlopen(Tcl_Interp * interp, Tcl_Obj * pathPtr, Tcl_LoadHandle * loadHandle, Tcl_FSUnloadFileProc ** unloadProcPtr)
+int TclpDlopen(Tcl_Interp *interp, Tcl_Obj *pathPtr, Tcl_LoadHandle *loadHandle,
+               Tcl_FSUnloadFileProc **unloadProcPtr)
 {
     struct mach_header *header;
     char *fileName;
@@ -44,7 +44,7 @@ TclpDlopen(Tcl_Interp * interp, Tcl_Obj * pathPtr, Tcl_LoadHandle * loadHandle, 
     CONST char *native;
     int result = 1;
 
-    NXStream *errorStream = NXOpenMemory(0,0,NX_READWRITE);
+    NXStream *errorStream = NXOpenMemory(0, 0, NX_READWRITE);
 
     fileName = Tcl_GetString(pathPtr);
 
@@ -54,31 +54,30 @@ TclpDlopen(Tcl_Interp * interp, Tcl_Obj * pathPtr, Tcl_LoadHandle * loadHandle, 
      * using a relative path.
      */
     native = Tcl_FSGetNativePath(pathPtr);
-    files = {native,NULL};
+    files = { native, NULL };
 
     result = rld_load(errorStream, &header, files, NULL);
 
     if (!result) {
-	/*
+        /*
 	 * Let the OS loader examine the binary search path for
 	 * whatever string the user gave us which hopefully refers
 	 * to a file on the binary path
 	 */
-	Tcl_DString ds;
-	native = Tcl_UtfToExternalDString(NULL, fileName, -1, &ds);
-	files = {native,NULL};
-	result = rld_load(errorStream, &header, files, NULL);
-	Tcl_DStringFree(&ds);
+        Tcl_DString ds;
+        native = Tcl_UtfToExternalDString(NULL, fileName, -1, &ds);
+        files = { native, NULL };
+        result = rld_load(errorStream, &header, files, NULL);
+        Tcl_DStringFree(&ds);
     }
 
     if (!result) {
-	char *data;
-	int len, maxlen;
-	NXGetMemoryBuffer(errorStream,&data,&len,&maxlen);
-	Tcl_AppendResult(interp, "couldn't load file \"",
-			 fileName, "\": ", data, NULL);
-	NXCloseMemory(errorStream, NX_FREEBUFFER);
-	return TCL_ERROR;
+        char *data;
+        int len, maxlen;
+        NXGetMemoryBuffer(errorStream, &data, &len, &maxlen);
+        Tcl_AppendResult(interp, "couldn't load file \"", fileName, "\": ", data, NULL);
+        NXCloseMemory(errorStream, NX_FREEBUFFER);
+        return TCL_ERROR;
     }
     NXCloseMemory(errorStream, NX_FREEBUFFER);
 
@@ -103,14 +102,16 @@ TclpDlopen(Tcl_Interp * interp, Tcl_Obj * pathPtr, Tcl_LoadHandle * loadHandle, 
  *
  *----------------------------------------------------------------------
  */
-Tcl_PackageInitProc*
-TclpFindSymbol(Tcl_Interp * interp, Tcl_LoadHandle loadHandle, CONST char * symbol)
+Tcl_PackageInitProc *TclpFindSymbol(Tcl_Interp *interp, Tcl_LoadHandle loadHandle,
+                                    CONST char *symbol)
 {
-    Tcl_PackageInitProc *proc=NULL;
-    if(symbol) {
-	char sym[strlen(symbol)+2];
-	sym[0]='_'; sym[1]=0; strcat(sym,symbol);
-	rld_lookup(NULL,sym,(unsigned long *)&proc);
+    Tcl_PackageInitProc *proc = NULL;
+    if (symbol) {
+        char sym[strlen(symbol) + 2];
+        sym[0] = '_';
+        sym[1] = 0;
+        strcat(sym, symbol);
+        rld_lookup(NULL, sym, (unsigned long *)&proc);
     }
     return proc;
 }
@@ -133,10 +134,8 @@ TclpFindSymbol(Tcl_Interp * interp, Tcl_LoadHandle loadHandle, CONST char * symb
  *----------------------------------------------------------------------
  */
 
-void
-TclpUnloadFile(Tcl_LoadHandle loadHandle)
-{
-}
+void TclpUnloadFile(Tcl_LoadHandle loadHandle)
+{}
 
 /*
  *----------------------------------------------------------------------
@@ -158,8 +157,7 @@ TclpUnloadFile(Tcl_LoadHandle loadHandle)
  *----------------------------------------------------------------------
  */
 
-int
-TclGuessPackageName(CONST char * fileName, Tcl_DString * bufPtr)
+int TclGuessPackageName(CONST char *fileName, Tcl_DString *bufPtr)
 {
     return 0;
 }

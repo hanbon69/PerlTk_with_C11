@@ -19,8 +19,8 @@
 #include "regex.h"
 
 #ifdef BUILD_tcl
-# undef TCL_STORAGE_CLASS
-# define TCL_STORAGE_CLASS DLLEXPORT
+#undef TCL_STORAGE_CLASS
+#define TCL_STORAGE_CLASS DLLEXPORT
 #endif
 
 /*
@@ -33,18 +33,18 @@
  */
 
 typedef struct TclRegexp {
-    int flags;			/* Regexp compile flags. */
-    regex_t re;			/* Compiled re, includes number of
+    int flags;           /* Regexp compile flags. */
+    regex_t re;          /* Compiled re, includes number of
 				 * subexpressions. */
-    CONST char *string;		/* Last string passed to Tcl_RegExpExec. */
-    Tcl_Obj *objPtr;		/* Last object passed to Tcl_RegExpExecObj. */
-    regmatch_t *matches;	/* Array of indices into the Tcl_UniChar
+    CONST char *string;  /* Last string passed to Tcl_RegExpExec. */
+    Tcl_Obj *objPtr;     /* Last object passed to Tcl_RegExpExecObj. */
+    regmatch_t *matches; /* Array of indices into the Tcl_UniChar
 				 * representation of the last string matched
 				 * with this regexp to indicate the location
 				 * of subexpressions. */
-    rm_detail_t details;	/* Detailed information on match (currently
+    rm_detail_t details; /* Detailed information on match (currently
 				 * used only for REG_EXPECT). */
-    int refCount;		/* Count of number of references to this
+    int refCount;        /* Count of number of references to this
 				 * compiled regexp. */
 } TclRegexp;
 

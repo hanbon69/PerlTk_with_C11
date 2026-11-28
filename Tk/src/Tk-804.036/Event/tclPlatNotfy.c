@@ -2,8 +2,7 @@
 #ifdef WIN32
 #include "../pTk/tclWinNotify.c"
 
-void
-Tcl_WatchHandle(HANDLE h, Tcl_HandleProc *proc, ClientData clientData)
+void Tcl_WatchHandle(HANDLE h, Tcl_HandleProc *proc, ClientData clientData)
 {
 #if 0
  int i = 0;
@@ -29,11 +28,9 @@ Tcl_WatchHandle(HANDLE h, Tcl_HandleProc *proc, ClientData clientData)
 #endif
 }
 
-
 #else
 #include "../pTk/tclUnixNotfy.c"
 #endif
-
 
 /*
  * Keep a record of the original Notifier procedures, created in the
@@ -42,20 +39,15 @@ Tcl_WatchHandle(HANDLE h, Tcl_HandleProc *proc, ClientData clientData)
  * new routines into the stub table.
  */
 
-Tcl_NotifierProcs tclOriginalNotifier = {
-    Tcl_SetTimer,
-    Tcl_WaitForEvent,
+Tcl_NotifierProcs tclOriginalNotifier = { Tcl_SetTimer,
+                                          Tcl_WaitForEvent,
 #if !defined(__WIN32__) && !defined(MAC_TCL) /* UNIX */
-    Tcl_CreateFileHandler,
-    Tcl_DeleteFileHandler,
+                                          Tcl_CreateFileHandler,
+                                          Tcl_DeleteFileHandler,
 #else
-    NULL,
-    NULL,
+                                          NULL,         NULL,
 #endif
-    NULL,
-    NULL,
-    NULL,
-    NULL
-};
-
-
+                                          NULL,
+                                          NULL,
+                                          NULL,
+                                          NULL };

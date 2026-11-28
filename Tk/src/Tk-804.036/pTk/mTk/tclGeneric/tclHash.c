@@ -20,8 +20,8 @@
  */
 
 #if TCL_PRESERVE_BINARY_COMPATABILITY
-#   undef Tcl_FindHashEntry
-#   undef Tcl_CreateHashEntry
+#undef Tcl_FindHashEntry
+#undef Tcl_CreateHashEntry
 #endif
 
 /*
@@ -29,7 +29,7 @@
  * the hash table to make it larger.
  */
 
-#define REBUILD_MULTIPLIER	3
+#define REBUILD_MULTIPLIER 3
 
 /*
  * The following macro takes a preliminary integer hash value and
@@ -39,21 +39,16 @@
  * from a random-number generator.
  */
 
-#define RANDOM_INDEX(tablePtr, i) \
-    (((((long) (i))*1103515245) >> (tablePtr)->downShift) & (tablePtr)->mask)
+#define RANDOM_INDEX(tablePtr, i)                                                                  \
+    (((((long)(i)) * 1103515245) >> (tablePtr)->downShift) & (tablePtr)->mask)
 
 /*
  * Prototypes for the array hash key methods.
  */
 
-static Tcl_HashEntry *	AllocArrayEntry _ANSI_ARGS_((
-			    Tcl_HashTable *tablePtr,
-			    VOID *keyPtr));
-static int		CompareArrayKeys _ANSI_ARGS_((
-			    VOID *keyPtr, Tcl_HashEntry *hPtr));
-static unsigned int	HashArrayKey _ANSI_ARGS_((
-			    Tcl_HashTable *tablePtr,
-			    VOID *keyPtr));
+static Tcl_HashEntry *AllocArrayEntry _ANSI_ARGS_((Tcl_HashTable * tablePtr, VOID *keyPtr));
+static int CompareArrayKeys _ANSI_ARGS_((VOID * keyPtr, Tcl_HashEntry *hPtr));
+static unsigned int HashArrayKey _ANSI_ARGS_((Tcl_HashTable * tablePtr, VOID *keyPtr));
 
 /*
  * Prototypes for the one word hash key methods.
@@ -74,55 +69,51 @@ static unsigned int	HashOneWordKey _ANSI_ARGS_((
  * Prototypes for the string hash key methods.
  */
 
-static Tcl_HashEntry *	AllocStringEntry _ANSI_ARGS_((
-			    Tcl_HashTable *tablePtr,
-			    VOID *keyPtr));
-static int		CompareStringKeys _ANSI_ARGS_((
-			    VOID *keyPtr, Tcl_HashEntry *hPtr));
-static unsigned int	HashStringKey _ANSI_ARGS_((
-			    Tcl_HashTable *tablePtr,
-			    VOID *keyPtr));
+static Tcl_HashEntry *AllocStringEntry _ANSI_ARGS_((Tcl_HashTable * tablePtr, VOID *keyPtr));
+static int CompareStringKeys _ANSI_ARGS_((VOID * keyPtr, Tcl_HashEntry *hPtr));
+static unsigned int HashStringKey _ANSI_ARGS_((Tcl_HashTable * tablePtr, VOID *keyPtr));
 
 /*
  * Procedure prototypes for static procedures in this file:
  */
 
 #if TCL_PRESERVE_BINARY_COMPATABILITY
-static Tcl_HashEntry *	BogusFind _ANSI_ARGS_((Tcl_HashTable *tablePtr,
-			    CONST char *key));
-static Tcl_HashEntry *	BogusCreate _ANSI_ARGS_((Tcl_HashTable *tablePtr,
-			    CONST char *key, int *newPtr));
+static Tcl_HashEntry *BogusFind _ANSI_ARGS_((Tcl_HashTable * tablePtr, CONST char *key));
+static Tcl_HashEntry *BogusCreate _ANSI_ARGS_((Tcl_HashTable * tablePtr, CONST char *key,
+                                               int *newPtr));
 #endif
 
-static void		RebuildTable _ANSI_ARGS_((Tcl_HashTable *tablePtr));
+static void RebuildTable _ANSI_ARGS_((Tcl_HashTable * tablePtr));
 
 Tcl_HashKeyType tclArrayHashKeyType = {
-    TCL_HASH_KEY_TYPE_VERSION,		/* version */
-    TCL_HASH_KEY_RANDOMIZE_HASH,	/* flags */
-    HashArrayKey,			/* hashKeyProc */
-    CompareArrayKeys,			/* compareKeysProc */
-    AllocArrayEntry,			/* allocEntryProc */
-    NULL				/* freeEntryProc */
+    TCL_HASH_KEY_TYPE_VERSION,   /* version */
+    TCL_HASH_KEY_RANDOMIZE_HASH, /* flags */
+    HashArrayKey,                /* hashKeyProc */
+    CompareArrayKeys,            /* compareKeysProc */
+    AllocArrayEntry,             /* allocEntryProc */
+    NULL                         /* freeEntryProc */
 };
 
 Tcl_HashKeyType tclOneWordHashKeyType = {
-    TCL_HASH_KEY_TYPE_VERSION,		/* version */
-    0,					/* flags */
-    NULL, /* HashOneWordKey, */		/* hashProc */
-    NULL, /* CompareOneWordKey, */	/* compareProc */
-    NULL, /* AllocOneWordKey, */	/* allocEntryProc */
-    NULL  /* FreeOneWordKey, */		/* freeEntryProc */
+    TCL_HASH_KEY_TYPE_VERSION, /* version */
+    0,                         /* flags */
+    NULL,
+    /* HashOneWordKey, */ /* hashProc */
+    NULL,
+    /* CompareOneWordKey, */ /* compareProc */
+    NULL,
+    /* AllocOneWordKey, */     /* allocEntryProc */
+    NULL /* FreeOneWordKey, */ /* freeEntryProc */
 };
 
 Tcl_HashKeyType tclStringHashKeyType = {
-    TCL_HASH_KEY_TYPE_VERSION,		/* version */
-    0,					/* flags */
-    HashStringKey,			/* hashKeyProc */
-    CompareStringKeys,			/* compareKeysProc */
-    AllocStringEntry,			/* allocEntryProc */
-    NULL				/* freeEntryProc */
+    TCL_HASH_KEY_TYPE_VERSION, /* version */
+    0,                         /* flags */
+    HashStringKey,             /* hashKeyProc */
+    CompareStringKeys,         /* compareKeysProc */
+    AllocStringEntry,          /* allocEntryProc */
+    NULL                       /* freeEntryProc */
 };
-
 
 /*
  *----------------------------------------------------------------------
@@ -143,8 +134,7 @@ Tcl_HashKeyType tclStringHashKeyType = {
  */
 
 #undef Tcl_InitHashTable
-void
-Tcl_InitHashTable(register Tcl_HashTable * tablePtr, int keyType)
+void Tcl_InitHashTable(register Tcl_HashTable *tablePtr, int keyType)
 {
     /*
      * Use a special value to inform the extended version that it must
@@ -152,7 +142,7 @@ Tcl_InitHashTable(register Tcl_HashTable * tablePtr, int keyType)
      * extension is rebuilt then any calls to this function will be
      * redirected to the extended version by a macro.
      */
-    Tcl_InitCustomHashTable(tablePtr, keyType, (Tcl_HashKeyType *) -1);
+    Tcl_InitCustomHashTable(tablePtr, keyType, (Tcl_HashKeyType *)-1);
 }
 
 /*
@@ -174,12 +164,11 @@ Tcl_InitHashTable(register Tcl_HashTable * tablePtr, int keyType)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_InitCustomHashTable(register Tcl_HashTable * tablePtr, int keyType, Tcl_HashKeyType * typePtr)
+void Tcl_InitCustomHashTable(register Tcl_HashTable *tablePtr, int keyType,
+                             Tcl_HashKeyType *typePtr)
 {
 #if (TCL_SMALL_HASH_TABLE != 4)
-    panic("Tcl_InitCustomHashTable: TCL_SMALL_HASH_TABLE is %d, not 4\n",
-	    TCL_SMALL_HASH_TABLE);
+    panic("Tcl_InitCustomHashTable: TCL_SMALL_HASH_TABLE is %d, not 4\n", TCL_SMALL_HASH_TABLE);
 #endif
 
     tablePtr->buckets = tablePtr->staticBuckets;
@@ -187,7 +176,7 @@ Tcl_InitCustomHashTable(register Tcl_HashTable * tablePtr, int keyType, Tcl_Hash
     tablePtr->staticBuckets[2] = tablePtr->staticBuckets[3] = 0;
     tablePtr->numBuckets = TCL_SMALL_HASH_TABLE;
     tablePtr->numEntries = 0;
-    tablePtr->rebuildSize = TCL_SMALL_HASH_TABLE*REBUILD_MULTIPLIER;
+    tablePtr->rebuildSize = TCL_SMALL_HASH_TABLE * REBUILD_MULTIPLIER;
     tablePtr->downShift = 28;
     tablePtr->mask = 3;
     tablePtr->keyType = keyType;
@@ -196,44 +185,44 @@ Tcl_InitCustomHashTable(register Tcl_HashTable * tablePtr, int keyType, Tcl_Hash
     tablePtr->createProc = Tcl_CreateHashEntry;
 
     if (typePtr == NULL) {
-	/*
+        /*
 	 * The caller has been rebuilt so the hash table is an extended
 	 * version.
 	 */
-    } else if (typePtr != (Tcl_HashKeyType *) -1) {
-	/*
+    } else if (typePtr != (Tcl_HashKeyType *)-1) {
+        /*
 	 * The caller is requesting a customized hash table so it must be
 	 * an extended version.
 	 */
-	tablePtr->typePtr = typePtr;
+        tablePtr->typePtr = typePtr;
     } else {
-	/*
+        /*
 	 * The caller has not been rebuilt so the hash table is not
 	 * extended.
 	 */
     }
 #else
     if (typePtr == NULL) {
-	/*
+        /*
 	 * Use the key type to decide which key type is needed.
 	 */
-	if (keyType == TCL_STRING_KEYS) {
-	    typePtr = &tclStringHashKeyType;
-	} else if (keyType == TCL_ONE_WORD_KEYS) {
-	    typePtr = &tclOneWordHashKeyType;
-	} else if (keyType == TCL_CUSTOM_TYPE_KEYS) {
-	    Tcl_Panic ("No type structure specified for TCL_CUSTOM_TYPE_KEYS");
-	} else if (keyType == TCL_CUSTOM_PTR_KEYS) {
-	    Tcl_Panic ("No type structure specified for TCL_CUSTOM_PTR_KEYS");
-	} else {
-	    typePtr = &tclArrayHashKeyType;
-	}
-    } else if (typePtr == (Tcl_HashKeyType *) -1) {
-	/*
+        if (keyType == TCL_STRING_KEYS) {
+            typePtr = &tclStringHashKeyType;
+        } else if (keyType == TCL_ONE_WORD_KEYS) {
+            typePtr = &tclOneWordHashKeyType;
+        } else if (keyType == TCL_CUSTOM_TYPE_KEYS) {
+            Tcl_Panic("No type structure specified for TCL_CUSTOM_TYPE_KEYS");
+        } else if (keyType == TCL_CUSTOM_PTR_KEYS) {
+            Tcl_Panic("No type structure specified for TCL_CUSTOM_PTR_KEYS");
+        } else {
+            typePtr = &tclArrayHashKeyType;
+        }
+    } else if (typePtr == (Tcl_HashKeyType *)-1) {
+        /*
 	 * If the caller has not been rebuilt then we cannot continue as
 	 * the hash table is not an extended version.
 	 */
-	Tcl_Panic ("Hash table is not compatible");
+        Tcl_Panic("Hash table is not compatible");
     }
     tablePtr->typePtr = typePtr;
 #endif
@@ -256,8 +245,7 @@ Tcl_InitCustomHashTable(register Tcl_HashTable * tablePtr, int keyType, Tcl_Hash
  *----------------------------------------------------------------------
  */
 
-Tcl_HashEntry *
-Tcl_FindHashEntry(Tcl_HashTable * tablePtr, CONST char * key)
+Tcl_HashEntry *Tcl_FindHashEntry(Tcl_HashTable *tablePtr, CONST char *key)
 {
     register Tcl_HashEntry *hPtr;
     Tcl_HashKeyType *typePtr;
@@ -266,33 +254,33 @@ Tcl_FindHashEntry(Tcl_HashTable * tablePtr, CONST char * key)
 
 #if TCL_PRESERVE_BINARY_COMPATABILITY
     if (tablePtr->keyType == TCL_STRING_KEYS) {
-	typePtr = &tclStringHashKeyType;
+        typePtr = &tclStringHashKeyType;
     } else if (tablePtr->keyType == TCL_ONE_WORD_KEYS) {
-	typePtr = &tclOneWordHashKeyType;
-    } else if (tablePtr->keyType == TCL_CUSTOM_TYPE_KEYS
-	       || tablePtr->keyType == TCL_CUSTOM_PTR_KEYS) {
-	typePtr = tablePtr->typePtr;
+        typePtr = &tclOneWordHashKeyType;
+    } else if (tablePtr->keyType == TCL_CUSTOM_TYPE_KEYS ||
+               tablePtr->keyType == TCL_CUSTOM_PTR_KEYS) {
+        typePtr = tablePtr->typePtr;
     } else {
-	typePtr = &tclArrayHashKeyType;
+        typePtr = &tclArrayHashKeyType;
     }
 #else
     typePtr = tablePtr->typePtr;
     if (typePtr == NULL) {
-	Tcl_Panic("called Tcl_FindHashEntry on deleted table");
-	return NULL;
+        Tcl_Panic("called Tcl_FindHashEntry on deleted table");
+        return NULL;
     }
 #endif
 
     if (typePtr->hashKeyProc) {
-	hash = typePtr->hashKeyProc (tablePtr, (VOID *) key);
-	if (typePtr->flags & TCL_HASH_KEY_RANDOMIZE_HASH) {
-	    index = RANDOM_INDEX (tablePtr, hash);
-	} else {
-	    index = hash & tablePtr->mask;
-	}
+        hash = typePtr->hashKeyProc(tablePtr, (VOID *)key);
+        if (typePtr->flags & TCL_HASH_KEY_RANDOMIZE_HASH) {
+            index = RANDOM_INDEX(tablePtr, hash);
+        } else {
+            index = hash & tablePtr->mask;
+        }
     } else {
-	hash = (unsigned int)(intptr_t) key;
-	index = RANDOM_INDEX (tablePtr, hash);
+        hash = (unsigned int)(intptr_t)key;
+        index = RANDOM_INDEX(tablePtr, hash);
     }
 
     /*
@@ -300,29 +288,27 @@ Tcl_FindHashEntry(Tcl_HashTable * tablePtr, CONST char * key)
      */
 
     if (typePtr->compareKeysProc) {
-	for (hPtr = tablePtr->buckets[index]; hPtr != NULL;
-	        hPtr = hPtr->nextPtr) {
+        for (hPtr = tablePtr->buckets[index]; hPtr != NULL; hPtr = hPtr->nextPtr) {
 #if TCL_HASH_KEY_STORE_HASH
-	    if (hash != (unsigned int)(intptr_t) hPtr->hash) {
-		continue;
-	    }
+            if (hash != (unsigned int)(intptr_t)hPtr->hash) {
+                continue;
+            }
 #endif
-	    if (typePtr->compareKeysProc ((VOID *) key, hPtr)) {
-		return hPtr;
-	    }
-	}
+            if (typePtr->compareKeysProc((VOID *)key, hPtr)) {
+                return hPtr;
+            }
+        }
     } else {
-	for (hPtr = tablePtr->buckets[index]; hPtr != NULL;
-	        hPtr = hPtr->nextPtr) {
+        for (hPtr = tablePtr->buckets[index]; hPtr != NULL; hPtr = hPtr->nextPtr) {
 #if TCL_HASH_KEY_STORE_HASH
-	    if (hash != (unsigned int)(intptr_t) hPtr->hash) {
-		continue;
-	    }
+            if (hash != (unsigned int)(intptr_t)hPtr->hash) {
+                continue;
+            }
 #endif
-	    if (key == hPtr->key.oneWordValue) {
-		return hPtr;
-	    }
-	}
+            if (key == hPtr->key.oneWordValue) {
+                return hPtr;
+            }
+        }
     }
 
     return NULL;
@@ -349,8 +335,7 @@ Tcl_FindHashEntry(Tcl_HashTable * tablePtr, CONST char * key)
  *----------------------------------------------------------------------
  */
 
-Tcl_HashEntry *
-Tcl_CreateHashEntry(Tcl_HashTable * tablePtr, CONST char * key, int * newPtr)
+Tcl_HashEntry *Tcl_CreateHashEntry(Tcl_HashTable *tablePtr, CONST char *key, int *newPtr)
 {
     register Tcl_HashEntry *hPtr;
     Tcl_HashKeyType *typePtr;
@@ -359,33 +344,33 @@ Tcl_CreateHashEntry(Tcl_HashTable * tablePtr, CONST char * key, int * newPtr)
 
 #if TCL_PRESERVE_BINARY_COMPATABILITY
     if (tablePtr->keyType == TCL_STRING_KEYS) {
-	typePtr = &tclStringHashKeyType;
+        typePtr = &tclStringHashKeyType;
     } else if (tablePtr->keyType == TCL_ONE_WORD_KEYS) {
-	typePtr = &tclOneWordHashKeyType;
-    } else if (tablePtr->keyType == TCL_CUSTOM_TYPE_KEYS
-	       || tablePtr->keyType == TCL_CUSTOM_PTR_KEYS) {
-	typePtr = tablePtr->typePtr;
+        typePtr = &tclOneWordHashKeyType;
+    } else if (tablePtr->keyType == TCL_CUSTOM_TYPE_KEYS ||
+               tablePtr->keyType == TCL_CUSTOM_PTR_KEYS) {
+        typePtr = tablePtr->typePtr;
     } else {
-	typePtr = &tclArrayHashKeyType;
+        typePtr = &tclArrayHashKeyType;
     }
 #else
     typePtr = tablePtr->typePtr;
     if (typePtr == NULL) {
-	Tcl_Panic("called Tcl_CreateHashEntry on deleted table");
-	return NULL;
+        Tcl_Panic("called Tcl_CreateHashEntry on deleted table");
+        return NULL;
     }
 #endif
 
     if (typePtr->hashKeyProc) {
-	hash = typePtr->hashKeyProc (tablePtr, (VOID *) key);
-	if (typePtr->flags & TCL_HASH_KEY_RANDOMIZE_HASH) {
-	    index = RANDOM_INDEX (tablePtr, hash);
-	} else {
-	    index = hash & tablePtr->mask;
-	}
+        hash = typePtr->hashKeyProc(tablePtr, (VOID *)key);
+        if (typePtr->flags & TCL_HASH_KEY_RANDOMIZE_HASH) {
+            index = RANDOM_INDEX(tablePtr, hash);
+        } else {
+            index = hash & tablePtr->mask;
+        }
     } else {
-	hash = (unsigned int)(intptr_t) key;
-	index = RANDOM_INDEX (tablePtr, hash);
+        hash = (unsigned int)(intptr_t)key;
+        index = RANDOM_INDEX(tablePtr, hash);
     }
 
     /*
@@ -393,31 +378,29 @@ Tcl_CreateHashEntry(Tcl_HashTable * tablePtr, CONST char * key, int * newPtr)
      */
 
     if (typePtr->compareKeysProc) {
-	for (hPtr = tablePtr->buckets[index]; hPtr != NULL;
-	        hPtr = hPtr->nextPtr) {
+        for (hPtr = tablePtr->buckets[index]; hPtr != NULL; hPtr = hPtr->nextPtr) {
 #if TCL_HASH_KEY_STORE_HASH
-	    if (hash != (unsigned int)(intptr_t) hPtr->hash) {
-		continue;
-	    }
+            if (hash != (unsigned int)(intptr_t)hPtr->hash) {
+                continue;
+            }
 #endif
-	    if (typePtr->compareKeysProc ((VOID *) key, hPtr)) {
-		*newPtr = 0;
-		return hPtr;
-	    }
-	}
+            if (typePtr->compareKeysProc((VOID *)key, hPtr)) {
+                *newPtr = 0;
+                return hPtr;
+            }
+        }
     } else {
-	for (hPtr = tablePtr->buckets[index]; hPtr != NULL;
-	        hPtr = hPtr->nextPtr) {
+        for (hPtr = tablePtr->buckets[index]; hPtr != NULL; hPtr = hPtr->nextPtr) {
 #if TCL_HASH_KEY_STORE_HASH
-	    if (hash != (unsigned int)(intptr_t) hPtr->hash) {
-		continue;
-	    }
+            if (hash != (unsigned int)(intptr_t)hPtr->hash) {
+                continue;
+            }
 #endif
-	    if (key == hPtr->key.oneWordValue) {
-		*newPtr = 0;
-		return hPtr;
-	    }
-	}
+            if (key == hPtr->key.oneWordValue) {
+                *newPtr = 0;
+                return hPtr;
+            }
+        }
     }
 
     /*
@@ -426,19 +409,19 @@ Tcl_CreateHashEntry(Tcl_HashTable * tablePtr, CONST char * key, int * newPtr)
 
     *newPtr = 1;
     if (typePtr->allocEntryProc) {
-	hPtr = typePtr->allocEntryProc (tablePtr, (VOID *) key);
+        hPtr = typePtr->allocEntryProc(tablePtr, (VOID *)key);
     } else {
-	hPtr = (Tcl_HashEntry *) ckalloc((unsigned) sizeof(Tcl_HashEntry));
-	hPtr->key.oneWordValue = (char *) key;
+        hPtr = (Tcl_HashEntry *)ckalloc((unsigned)sizeof(Tcl_HashEntry));
+        hPtr->key.oneWordValue = (char *)key;
     }
 
     hPtr->tablePtr = tablePtr;
 #if TCL_HASH_KEY_STORE_HASH
-#   if TCL_PRESERVE_BINARY_COMPATABILITY
-    hPtr->hash = (VOID *)(intptr_t) hash;
-#   else
+#if TCL_PRESERVE_BINARY_COMPATABILITY
+    hPtr->hash = (VOID *)(intptr_t)hash;
+#else
     hPtr->hash = hash;
-#   endif
+#endif
     hPtr->nextPtr = tablePtr->buckets[index];
     tablePtr->buckets[index] = hPtr;
 #else
@@ -455,7 +438,7 @@ Tcl_CreateHashEntry(Tcl_HashTable * tablePtr, CONST char * key, int * newPtr)
      */
 
     if (tablePtr->numEntries >= tablePtr->rebuildSize) {
-	RebuildTable(tablePtr);
+        RebuildTable(tablePtr);
     }
     return hPtr;
 }
@@ -479,8 +462,7 @@ Tcl_CreateHashEntry(Tcl_HashTable * tablePtr, CONST char * key, int * newPtr)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_DeleteHashEntry(Tcl_HashEntry * entryPtr)
+void Tcl_DeleteHashEntry(Tcl_HashEntry *entryPtr)
 {
     register Tcl_HashEntry *prevPtr;
     Tcl_HashKeyType *typePtr;
@@ -494,25 +476,24 @@ Tcl_DeleteHashEntry(Tcl_HashEntry * entryPtr)
 
 #if TCL_PRESERVE_BINARY_COMPATABILITY
     if (tablePtr->keyType == TCL_STRING_KEYS) {
-	typePtr = &tclStringHashKeyType;
+        typePtr = &tclStringHashKeyType;
     } else if (tablePtr->keyType == TCL_ONE_WORD_KEYS) {
-	typePtr = &tclOneWordHashKeyType;
-    } else if (tablePtr->keyType == TCL_CUSTOM_TYPE_KEYS
-	       || tablePtr->keyType == TCL_CUSTOM_PTR_KEYS) {
-	typePtr = tablePtr->typePtr;
+        typePtr = &tclOneWordHashKeyType;
+    } else if (tablePtr->keyType == TCL_CUSTOM_TYPE_KEYS ||
+               tablePtr->keyType == TCL_CUSTOM_PTR_KEYS) {
+        typePtr = tablePtr->typePtr;
     } else {
-	typePtr = &tclArrayHashKeyType;
+        typePtr = &tclArrayHashKeyType;
     }
 #else
     typePtr = tablePtr->typePtr;
 #endif
 
 #if TCL_HASH_KEY_STORE_HASH
-    if (typePtr->hashKeyProc == NULL
-	|| typePtr->flags & TCL_HASH_KEY_RANDOMIZE_HASH) {
-	index = RANDOM_INDEX (tablePtr, entryPtr->hash);
+    if (typePtr->hashKeyProc == NULL || typePtr->flags & TCL_HASH_KEY_RANDOMIZE_HASH) {
+        index = RANDOM_INDEX(tablePtr, entryPtr->hash);
     } else {
-	index = ((unsigned int)(intptr_t) entryPtr->hash) & tablePtr->mask;
+        index = ((unsigned int)(intptr_t)entryPtr->hash) & tablePtr->mask;
     }
 
     bucketPtr = &(tablePtr->buckets[index]);
@@ -521,24 +502,24 @@ Tcl_DeleteHashEntry(Tcl_HashEntry * entryPtr)
 #endif
 
     if (*bucketPtr == entryPtr) {
-	*bucketPtr = entryPtr->nextPtr;
+        *bucketPtr = entryPtr->nextPtr;
     } else {
-	for (prevPtr = *bucketPtr; ; prevPtr = prevPtr->nextPtr) {
-	    if (prevPtr == NULL) {
-		panic("malformed bucket chain in Tcl_DeleteHashEntry");
-	    }
-	    if (prevPtr->nextPtr == entryPtr) {
-		prevPtr->nextPtr = entryPtr->nextPtr;
-		break;
-	    }
-	}
+        for (prevPtr = *bucketPtr;; prevPtr = prevPtr->nextPtr) {
+            if (prevPtr == NULL) {
+                panic("malformed bucket chain in Tcl_DeleteHashEntry");
+            }
+            if (prevPtr->nextPtr == entryPtr) {
+                prevPtr->nextPtr = entryPtr->nextPtr;
+                break;
+            }
+        }
     }
 
     tablePtr->numEntries--;
     if (typePtr->freeEntryProc) {
-	typePtr->freeEntryProc (entryPtr);
+        typePtr->freeEntryProc(entryPtr);
     } else {
-	ckfree((char *) entryPtr);
+        ckfree((char *)entryPtr);
     }
 }
 
@@ -559,8 +540,7 @@ Tcl_DeleteHashEntry(Tcl_HashEntry * entryPtr)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_DeleteHashTable(register Tcl_HashTable * tablePtr)
+void Tcl_DeleteHashTable(register Tcl_HashTable *tablePtr)
 {
     register Tcl_HashEntry *hPtr, *nextPtr;
     Tcl_HashKeyType *typePtr;
@@ -568,14 +548,14 @@ Tcl_DeleteHashTable(register Tcl_HashTable * tablePtr)
 
 #if TCL_PRESERVE_BINARY_COMPATABILITY
     if (tablePtr->keyType == TCL_STRING_KEYS) {
-	typePtr = &tclStringHashKeyType;
+        typePtr = &tclStringHashKeyType;
     } else if (tablePtr->keyType == TCL_ONE_WORD_KEYS) {
-	typePtr = &tclOneWordHashKeyType;
-    } else if (tablePtr->keyType == TCL_CUSTOM_TYPE_KEYS
-	       || tablePtr->keyType == TCL_CUSTOM_PTR_KEYS) {
-	typePtr = tablePtr->typePtr;
+        typePtr = &tclOneWordHashKeyType;
+    } else if (tablePtr->keyType == TCL_CUSTOM_TYPE_KEYS ||
+               tablePtr->keyType == TCL_CUSTOM_PTR_KEYS) {
+        typePtr = tablePtr->typePtr;
     } else {
-	typePtr = &tclArrayHashKeyType;
+        typePtr = &tclArrayHashKeyType;
     }
 #else
     typePtr = tablePtr->typePtr;
@@ -586,16 +566,16 @@ Tcl_DeleteHashTable(register Tcl_HashTable * tablePtr)
      */
 
     for (i = 0; i < tablePtr->numBuckets; i++) {
-	hPtr = tablePtr->buckets[i];
-	while (hPtr != NULL) {
-	    nextPtr = hPtr->nextPtr;
-	    if (typePtr->freeEntryProc) {
-		typePtr->freeEntryProc (hPtr);
-	    } else {
-		ckfree((char *) hPtr);
-	    }
-	    hPtr = nextPtr;
-	}
+        hPtr = tablePtr->buckets[i];
+        while (hPtr != NULL) {
+            nextPtr = hPtr->nextPtr;
+            if (typePtr->freeEntryProc) {
+                typePtr->freeEntryProc(hPtr);
+            } else {
+                ckfree((char *)hPtr);
+            }
+            hPtr = nextPtr;
+        }
     }
 
     /*
@@ -603,7 +583,7 @@ Tcl_DeleteHashTable(register Tcl_HashTable * tablePtr)
      */
 
     if (tablePtr->buckets != tablePtr->staticBuckets) {
-	ckfree((char *) tablePtr->buckets);
+        ckfree((char *)tablePtr->buckets);
     }
 
     /*
@@ -641,8 +621,7 @@ Tcl_DeleteHashTable(register Tcl_HashTable * tablePtr)
  *----------------------------------------------------------------------
  */
 
-Tcl_HashEntry *
-Tcl_FirstHashEntry(Tcl_HashTable * tablePtr, Tcl_HashSearch * searchPtr)
+Tcl_HashEntry *Tcl_FirstHashEntry(Tcl_HashTable *tablePtr, Tcl_HashSearch *searchPtr)
 {
     searchPtr->tablePtr = tablePtr;
     searchPtr->nextIndex = 0;
@@ -669,18 +648,16 @@ Tcl_FirstHashEntry(Tcl_HashTable * tablePtr, Tcl_HashSearch * searchPtr)
  *----------------------------------------------------------------------
  */
 
-Tcl_HashEntry *
-Tcl_NextHashEntry(register Tcl_HashSearch * searchPtr)
+Tcl_HashEntry *Tcl_NextHashEntry(register Tcl_HashSearch *searchPtr)
 {
     Tcl_HashEntry *hPtr;
 
     while (searchPtr->nextEntryPtr == NULL) {
-	if (searchPtr->nextIndex >= searchPtr->tablePtr->numBuckets) {
-	    return NULL;
-	}
-	searchPtr->nextEntryPtr =
-		searchPtr->tablePtr->buckets[searchPtr->nextIndex];
-	searchPtr->nextIndex++;
+        if (searchPtr->nextIndex >= searchPtr->tablePtr->numBuckets) {
+            return NULL;
+        }
+        searchPtr->nextEntryPtr = searchPtr->tablePtr->buckets[searchPtr->nextIndex];
+        searchPtr->nextIndex++;
     }
     hPtr = searchPtr->nextEntryPtr;
     searchPtr->nextEntryPtr = hPtr->nextPtr;
@@ -706,8 +683,7 @@ Tcl_NextHashEntry(register Tcl_HashSearch * searchPtr)
  *----------------------------------------------------------------------
  */
 
-CONST char *
-Tcl_HashStats(Tcl_HashTable * tablePtr)
+CONST char *Tcl_HashStats(Tcl_HashTable *tablePtr)
 {
 #define NUM_COUNTERS 10
     int count[NUM_COUNTERS], overflow, i, j;
@@ -720,22 +696,22 @@ Tcl_HashStats(Tcl_HashTable * tablePtr)
      */
 
     for (i = 0; i < NUM_COUNTERS; i++) {
-	count[i] = 0;
+        count[i] = 0;
     }
     overflow = 0;
     average = 0.0;
     for (i = 0; i < tablePtr->numBuckets; i++) {
-	j = 0;
-	for (hPtr = tablePtr->buckets[i]; hPtr != NULL; hPtr = hPtr->nextPtr) {
-	    j++;
-	}
-	if (j < NUM_COUNTERS) {
-	    count[j]++;
-	} else {
-	    overflow++;
-	}
-	tmp = j;
-	average += (tmp+1.0)*(tmp/tablePtr->numEntries)/2.0;
+        j = 0;
+        for (hPtr = tablePtr->buckets[i]; hPtr != NULL; hPtr = hPtr->nextPtr) {
+            j++;
+        }
+        if (j < NUM_COUNTERS) {
+            count[j]++;
+        } else {
+            overflow++;
+        }
+        tmp = j;
+        average += (tmp + 1.0) * (tmp / tablePtr->numEntries) / 2.0;
     }
 
     /*
@@ -745,37 +721,36 @@ Tcl_HashStats(Tcl_HashTable * tablePtr)
     size_t resultSize, offset;
     int written;
 
-    resultSize = (size_t) ((NUM_COUNTERS*60) + 300);
-    result = (char *) ckalloc((unsigned) resultSize);
+    resultSize = (size_t)((NUM_COUNTERS * 60) + 300);
+    result = (char *)ckalloc((unsigned)resultSize);
     if (result == NULL) {
-	return NULL;
+        return NULL;
     }
     written = snprintf(result, resultSize, "%d entries in table, %d buckets\n",
-	    tablePtr->numEntries, tablePtr->numBuckets);
-    if ((written < 0) || ((size_t) written >= resultSize)) {
-	ckfree(result);
-	return NULL;
+                       tablePtr->numEntries, tablePtr->numBuckets);
+    if ((written < 0) || ((size_t)written >= resultSize)) {
+        ckfree(result);
+        return NULL;
     }
-    offset = (size_t) written;
+    offset = (size_t)written;
     for (i = 0; i < NUM_COUNTERS; i++) {
-	written = snprintf(result + offset, resultSize - offset,
-		"number of buckets with %d entries: %d\n", i, count[i]);
-	if ((written < 0) || ((size_t) written >= resultSize - offset)) {
-	    ckfree(result);
-	    return NULL;
-	}
-	offset += (size_t) written;
+        written = snprintf(result + offset, resultSize - offset,
+                           "number of buckets with %d entries: %d\n", i, count[i]);
+        if ((written < 0) || ((size_t)written >= resultSize - offset)) {
+            ckfree(result);
+            return NULL;
+        }
+        offset += (size_t)written;
     }
     written = snprintf(result + offset, resultSize - offset,
-	    "number of buckets with %d or more entries: %d\n",
-	    NUM_COUNTERS, overflow);
-    if ((written < 0) || ((size_t) written >= resultSize - offset)) {
-	ckfree(result);
-	return NULL;
+                       "number of buckets with %d or more entries: %d\n", NUM_COUNTERS, overflow);
+    if ((written < 0) || ((size_t)written >= resultSize - offset)) {
+        ckfree(result);
+        return NULL;
     }
-    offset += (size_t) written;
-    snprintf(result + offset, resultSize - offset,
-	    "average search distance for entry: %.1f", average);
+    offset += (size_t)written;
+    snprintf(result + offset, resultSize - offset, "average search distance for entry: %.1f",
+             average);
     return result;
 }
 
@@ -795,10 +770,9 @@ Tcl_HashStats(Tcl_HashTable * tablePtr)
  *----------------------------------------------------------------------
  */
 
-static Tcl_HashEntry *
-AllocArrayEntry(Tcl_HashTable * tablePtr, VOID * keyPtr)
+static Tcl_HashEntry *AllocArrayEntry(Tcl_HashTable *tablePtr, VOID *keyPtr)
 {
-    int *array = (int *) keyPtr;
+    int *array = (int *)keyPtr;
     register int *iPtr1, *iPtr2;
     Tcl_HashEntry *hPtr;
     int count;
@@ -806,14 +780,13 @@ AllocArrayEntry(Tcl_HashTable * tablePtr, VOID * keyPtr)
 
     count = tablePtr->keyType;
 
-    size = sizeof(Tcl_HashEntry) + (count*sizeof(int)) - sizeof(hPtr->key);
+    size = sizeof(Tcl_HashEntry) + (count * sizeof(int)) - sizeof(hPtr->key);
     if (size < sizeof(Tcl_HashEntry))
-	size = sizeof(Tcl_HashEntry);
-    hPtr = (Tcl_HashEntry *) ckalloc(size);
+        size = sizeof(Tcl_HashEntry);
+    hPtr = (Tcl_HashEntry *)ckalloc(size);
 
-    for (iPtr1 = array, iPtr2 = hPtr->key.words;
-	    count > 0; count--, iPtr1++, iPtr2++) {
-	*iPtr2 = *iPtr1;
+    for (iPtr1 = array, iPtr2 = hPtr->key.words; count > 0; count--, iPtr1++, iPtr2++) {
+        *iPtr2 = *iPtr1;
     }
 
     return hPtr;
@@ -836,21 +809,20 @@ AllocArrayEntry(Tcl_HashTable * tablePtr, VOID * keyPtr)
  *----------------------------------------------------------------------
  */
 
-static int
-CompareArrayKeys(VOID * keyPtr, Tcl_HashEntry * hPtr)
+static int CompareArrayKeys(VOID *keyPtr, Tcl_HashEntry *hPtr)
 {
-    register CONST int *iPtr1 = (CONST int *) keyPtr;
-    register CONST int *iPtr2 = (CONST int *) hPtr->key.words;
+    register CONST int *iPtr1 = (CONST int *)keyPtr;
+    register CONST int *iPtr2 = (CONST int *)hPtr->key.words;
     Tcl_HashTable *tablePtr = hPtr->tablePtr;
     int count;
 
-    for (count = tablePtr->keyType; ; count--, iPtr1++, iPtr2++) {
-	if (count == 0) {
-	    return 1;
-	}
-	if (*iPtr1 != *iPtr2) {
-	    break;
-	}
+    for (count = tablePtr->keyType;; count--, iPtr1++, iPtr2++) {
+        if (count == 0) {
+            return 1;
+        }
+        if (*iPtr1 != *iPtr2) {
+            break;
+        }
     }
     return 0;
 }
@@ -873,16 +845,14 @@ CompareArrayKeys(VOID * keyPtr, Tcl_HashEntry * hPtr)
  *----------------------------------------------------------------------
  */
 
-static unsigned int
-HashArrayKey(Tcl_HashTable * tablePtr, VOID * keyPtr)
+static unsigned int HashArrayKey(Tcl_HashTable *tablePtr, VOID *keyPtr)
 {
-    register CONST int *array = (CONST int *) keyPtr;
+    register CONST int *array = (CONST int *)keyPtr;
     register unsigned int result;
     int count;
 
-    for (result = 0, count = tablePtr->keyType; count > 0;
-	    count--, array++) {
-	result += *array;
+    for (result = 0, count = tablePtr->keyType; count > 0; count--, array++) {
+        result += *array;
     }
     return result;
 }
@@ -903,17 +873,16 @@ HashArrayKey(Tcl_HashTable * tablePtr, VOID * keyPtr)
  *----------------------------------------------------------------------
  */
 
-static Tcl_HashEntry *
-AllocStringEntry(Tcl_HashTable * tablePtr, VOID * keyPtr)
+static Tcl_HashEntry *AllocStringEntry(Tcl_HashTable *tablePtr, VOID *keyPtr)
 {
-    CONST char *string = (CONST char *) keyPtr;
+    CONST char *string = (CONST char *)keyPtr;
     Tcl_HashEntry *hPtr;
     unsigned int size;
 
     size = sizeof(Tcl_HashEntry) + strlen(string) + 1 - sizeof(hPtr->key);
     if (size < sizeof(Tcl_HashEntry))
         size = sizeof(Tcl_HashEntry);
-    hPtr = (Tcl_HashEntry *) ckalloc(size);
+    hPtr = (Tcl_HashEntry *)ckalloc(size);
     memcpy(hPtr->key.string, string, strlen(string) + 1);
     return hPtr;
 }
@@ -935,19 +904,18 @@ AllocStringEntry(Tcl_HashTable * tablePtr, VOID * keyPtr)
  *----------------------------------------------------------------------
  */
 
-static int
-CompareStringKeys(VOID * keyPtr, Tcl_HashEntry * hPtr)
+static int CompareStringKeys(VOID *keyPtr, Tcl_HashEntry *hPtr)
 {
-    register CONST char *p1 = (CONST char *) keyPtr;
-    register CONST char *p2 = (CONST char *) hPtr->key.string;
+    register CONST char *p1 = (CONST char *)keyPtr;
+    register CONST char *p2 = (CONST char *)hPtr->key.string;
 
     for (;; p1++, p2++) {
-	if (*p1 != *p2) {
-	    break;
-	}
-	if (*p1 == '\0') {
-	    return 1;
-	}
+        if (*p1 != *p2) {
+            break;
+        }
+        if (*p1 == '\0') {
+            return 1;
+        }
     }
     return 0;
 }
@@ -970,10 +938,9 @@ CompareStringKeys(VOID * keyPtr, Tcl_HashEntry * hPtr)
  *----------------------------------------------------------------------
  */
 
-static unsigned int
-HashStringKey(Tcl_HashTable * tablePtr, VOID * keyPtr)
+static unsigned int HashStringKey(Tcl_HashTable *tablePtr, VOID *keyPtr)
 {
-    register CONST char *string = (CONST char *) keyPtr;
+    register CONST char *string = (CONST char *)keyPtr;
     register unsigned int result;
     register int c;
 
@@ -995,12 +962,12 @@ HashStringKey(Tcl_HashTable * tablePtr, VOID * keyPtr)
 
     result = 0;
     while (1) {
-	c = *string;
-	if (c == 0) {
-	    break;
-	}
-	result += (result<<3) + c;
-	string++;
+        c = *string;
+        if (c == 0) {
+            break;
+        }
+        result += (result << 3) + c;
+        string++;
     }
     return result;
 }
@@ -1024,9 +991,8 @@ HashStringKey(Tcl_HashTable * tablePtr, VOID * keyPtr)
  *----------------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-static Tcl_HashEntry *
-BogusFind(Tcl_HashTable * tablePtr, CONST char * key)
+/* ARGSUSED */
+static Tcl_HashEntry *BogusFind(Tcl_HashTable *tablePtr, CONST char *key)
 {
     panic("called Tcl_FindHashEntry on deleted table");
     return NULL;
@@ -1050,9 +1016,8 @@ BogusFind(Tcl_HashTable * tablePtr, CONST char * key)
  *----------------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-static Tcl_HashEntry *
-BogusCreate(Tcl_HashTable * tablePtr, CONST char * key, int * newPtr)
+/* ARGSUSED */
+static Tcl_HashEntry *BogusCreate(Tcl_HashTable *tablePtr, CONST char *key, int *newPtr)
 {
     panic("called Tcl_CreateHashEntry on deleted table");
     return NULL;
@@ -1079,8 +1044,7 @@ BogusCreate(Tcl_HashTable * tablePtr, CONST char * key, int * newPtr)
  *----------------------------------------------------------------------
  */
 
-static void
-RebuildTable(register Tcl_HashTable * tablePtr)
+static void RebuildTable(register Tcl_HashTable *tablePtr)
 {
     int oldSize, count, index;
     Tcl_HashEntry **oldBuckets;
@@ -1100,11 +1064,11 @@ RebuildTable(register Tcl_HashTable * tablePtr)
      */
 
     tablePtr->numBuckets *= 4;
-    tablePtr->buckets = (Tcl_HashEntry **) ckalloc((unsigned)
-	    (tablePtr->numBuckets * sizeof(Tcl_HashEntry *)));
-    for (count = tablePtr->numBuckets, newChainPtr = tablePtr->buckets;
-	    count > 0; count--, newChainPtr++) {
-	*newChainPtr = NULL;
+    tablePtr->buckets =
+        (Tcl_HashEntry **)ckalloc((unsigned)(tablePtr->numBuckets * sizeof(Tcl_HashEntry *)));
+    for (count = tablePtr->numBuckets, newChainPtr = tablePtr->buckets; count > 0;
+         count--, newChainPtr++) {
+        *newChainPtr = NULL;
     }
     tablePtr->rebuildSize *= 4;
     tablePtr->downShift -= 2;
@@ -1112,14 +1076,14 @@ RebuildTable(register Tcl_HashTable * tablePtr)
 
 #if TCL_PRESERVE_BINARY_COMPATABILITY
     if (tablePtr->keyType == TCL_STRING_KEYS) {
-	typePtr = &tclStringHashKeyType;
+        typePtr = &tclStringHashKeyType;
     } else if (tablePtr->keyType == TCL_ONE_WORD_KEYS) {
-	typePtr = &tclOneWordHashKeyType;
-    } else if (tablePtr->keyType == TCL_CUSTOM_TYPE_KEYS
-	       || tablePtr->keyType == TCL_CUSTOM_PTR_KEYS) {
-	typePtr = tablePtr->typePtr;
+        typePtr = &tclOneWordHashKeyType;
+    } else if (tablePtr->keyType == TCL_CUSTOM_TYPE_KEYS ||
+               tablePtr->keyType == TCL_CUSTOM_PTR_KEYS) {
+        typePtr = tablePtr->typePtr;
     } else {
-	typePtr = &tclArrayHashKeyType;
+        typePtr = &tclArrayHashKeyType;
     }
 #else
     typePtr = tablePtr->typePtr;
@@ -1130,37 +1094,36 @@ RebuildTable(register Tcl_HashTable * tablePtr)
      */
 
     for (oldChainPtr = oldBuckets; oldSize > 0; oldSize--, oldChainPtr++) {
-	for (hPtr = *oldChainPtr; hPtr != NULL; hPtr = *oldChainPtr) {
-	    *oldChainPtr = hPtr->nextPtr;
+        for (hPtr = *oldChainPtr; hPtr != NULL; hPtr = *oldChainPtr) {
+            *oldChainPtr = hPtr->nextPtr;
 
 #if TCL_HASH_KEY_STORE_HASH
-	    if (typePtr->hashKeyProc == NULL
-		|| typePtr->flags & TCL_HASH_KEY_RANDOMIZE_HASH) {
-		index = RANDOM_INDEX (tablePtr, hPtr->hash);
-	    } else {
-		index = ((unsigned int)(intptr_t) hPtr->hash) & tablePtr->mask;
-	    }
-	    hPtr->nextPtr = tablePtr->buckets[index];
-	    tablePtr->buckets[index] = hPtr;
+            if (typePtr->hashKeyProc == NULL || typePtr->flags & TCL_HASH_KEY_RANDOMIZE_HASH) {
+                index = RANDOM_INDEX(tablePtr, hPtr->hash);
+            } else {
+                index = ((unsigned int)(intptr_t)hPtr->hash) & tablePtr->mask;
+            }
+            hPtr->nextPtr = tablePtr->buckets[index];
+            tablePtr->buckets[index] = hPtr;
 #else
-	    key = (VOID *) Tcl_GetHashKey (tablePtr, hPtr);
-	    if (typePtr->hashKeyProc) {
-		unsigned int hash;
-		hash = typePtr->hashKeyProc (tablePtr, (VOID *) key);
-		if (typePtr->flags & TCL_HASH_KEY_RANDOMIZE_HASH) {
-		    index = RANDOM_INDEX (tablePtr, hash);
-		} else {
-		    index = hash & tablePtr->mask;
-		}
-	    } else {
-		index = RANDOM_INDEX (tablePtr, key);
-	    }
+            key = (VOID *)Tcl_GetHashKey(tablePtr, hPtr);
+            if (typePtr->hashKeyProc) {
+                unsigned int hash;
+                hash = typePtr->hashKeyProc(tablePtr, (VOID *)key);
+                if (typePtr->flags & TCL_HASH_KEY_RANDOMIZE_HASH) {
+                    index = RANDOM_INDEX(tablePtr, hash);
+                } else {
+                    index = hash & tablePtr->mask;
+                }
+            } else {
+                index = RANDOM_INDEX(tablePtr, key);
+            }
 
-	    hPtr->bucketPtr = &(tablePtr->buckets[index]);
-	    hPtr->nextPtr = *hPtr->bucketPtr;
-	    *hPtr->bucketPtr = hPtr;
+            hPtr->bucketPtr = &(tablePtr->buckets[index]);
+            hPtr->nextPtr = *hPtr->bucketPtr;
+            *hPtr->bucketPtr = hPtr;
 #endif
-	}
+        }
     }
 
     /*
@@ -1168,7 +1131,6 @@ RebuildTable(register Tcl_HashTable * tablePtr)
      */
 
     if (oldBuckets != tablePtr->staticBuckets) {
-	ckfree((char *) oldBuckets);
+        ckfree((char *)oldBuckets);
     }
 }
-

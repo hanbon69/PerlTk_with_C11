@@ -16,14 +16,14 @@
 #ifdef TCL_EVENT_IMPLEMENT
 
 #if TIME_WITH_SYS_TIME
-#   include <sys/time.h>
-#   include <time.h>
+#include <sys/time.h>
+#include <time.h>
 #else
-#   if HAVE_SYS_TIME_H
-#       include <sys/time.h>
-#   else
-#       include <time.h>
-#   endif
+#if HAVE_SYS_TIME_H
+#include <sys/time.h>
+#else
+#include <time.h>
+#endif
 #endif
 
 #if 0
@@ -33,23 +33,23 @@
 #endif
 #ifdef TIMEOFDAY_NO_TZ
 #define Tk_timeofday(x) gettimeofday(x)
- extern int gettimeofday _ANSI_ARGS_((struct timeval *tp));
+extern int gettimeofday _ANSI_ARGS_((struct timeval * tp));
 #else
 #ifdef TIMEOFDAY_TZ
-#define Tk_timeofday(x) gettimeofday(x, (struct timezone *) 0)
-extern int gettimeofday _ANSI_ARGS_((struct timeval *tp ,struct timezone *tzp));
+#define Tk_timeofday(x) gettimeofday(x, (struct timezone *)0)
+extern int gettimeofday _ANSI_ARGS_((struct timeval * tp, struct timezone *tzp));
 #else
-#define Tk_timeofday(x) gettimeofday(x, (void *) 0)
+#define Tk_timeofday(x) gettimeofday(x, (void *)0)
 #ifdef TIMEOFDAY_DOTS
-extern int gettimeofday _ANSI_ARGS_((struct timeval *tp, ...));
+extern int gettimeofday _ANSI_ARGS_((struct timeval * tp, ...));
 #else
-extern int gettimeofday _ANSI_ARGS_((struct timeval *tp, void *));
+extern int gettimeofday _ANSI_ARGS_((struct timeval * tp, void *));
 #endif
 #endif
 #endif
 
 #define TM_YEAR_BASE 1900
-#define IsLeapYear(x)   ((x % 4 == 0) && (x % 100 != 0 || x % 400 == 0))
+#define IsLeapYear(x) ((x % 4 == 0) && (x % 100 != 0 || x % 400 == 0))
 
 /*
  * TclpGetDate is coded to return a pointer to a 'struct tm'.  For
@@ -72,8 +72,8 @@ TCL_DECLARE_MUTEX(tmMutex)
  * Forward declarations for procedures defined later in this file.
  */
 
-static struct tm *ThreadSafeGMTime _ANSI_ARGS_(( CONST time_t* ));
-static struct tm *ThreadSafeLocalTime _ANSI_ARGS_(( CONST time_t* ));
+static struct tm *ThreadSafeGMTime _ANSI_ARGS_((CONST time_t *));
+static struct tm *ThreadSafeLocalTime _ANSI_ARGS_((CONST time_t *));
 
 /*
  *-----------------------------------------------------------------------------
@@ -92,10 +92,9 @@ static struct tm *ThreadSafeLocalTime _ANSI_ARGS_(( CONST time_t* ));
  *-----------------------------------------------------------------------------
  */
 
-unsigned long
-TclpGetSeconds()
+unsigned long TclpGetSeconds()
 {
-    return time((time_t *) NULL);
+    return time((time_t *)NULL);
 }
 
 /*
@@ -117,17 +116,16 @@ TclpGetSeconds()
  *-----------------------------------------------------------------------------
  */
 
-unsigned long
-TclpGetClicks()
+unsigned long TclpGetClicks()
 {
     unsigned long now;
 #ifdef NO_GETTOD
     struct tms dummy;
-    now = (unsigned long) times(&dummy);
+    now = (unsigned long)times(&dummy);
 #else
     struct timeval date;
     Tk_timeofday(&date);
-    now = date.tv_sec*1000000 + date.tv_usec;
+    now = date.tv_sec * 1000000 + date.tv_usec;
 #endif
 
     return now;
@@ -165,7 +163,7 @@ TclpGetTimeZone (unsigned long currentTime)
      */
 
 #if defined(HAVE_TM_TZADJ)
-#   define TCL_GOT_TIMEZONE
+#define TCL_GOT_TIMEZONE
     time_t      curTime = (time_t) currentTime;
     struct tm  *timeDataPtr = ThreadSafeLocalTime(&curTime);
     int         timeZone;
@@ -178,8 +176,8 @@ TclpGetTimeZone (unsigned long currentTime)
     return timeZone;
 #endif
 
-#if defined(HAVE_TM_GMTOFF) && !defined (TCL_GOT_TIMEZONE)
-#   define TCL_GOT_TIMEZONE
+#if defined(HAVE_TM_GMTOFF) && !defined(TCL_GOT_TIMEZONE)
+#define TCL_GOT_TIMEZONE
     time_t     curTime = (time_t) currentTime;
     struct tm *timeDataPtr = ThreadSafeLocalTime(&curTime);
     int        timeZone;
@@ -216,8 +214,8 @@ TclpGetTimeZone (unsigned long currentTime)
      * information outside of the kernel.
      */
 
-#if defined(HAVE_TIMEZONE_VAR) && !defined (TCL_GOT_TIMEZONE)
-#   define TCL_GOT_TIMEZONE
+#if defined(HAVE_TIMEZONE_VAR) && !defined(TCL_GOT_TIMEZONE)
+#define TCL_GOT_TIMEZONE
     static int setTZ = 0;
 #ifdef TCL_THREADS
     static Tcl_Mutex tzMutex;
@@ -241,8 +239,8 @@ TclpGetTimeZone (unsigned long currentTime)
     return timeZone;
 #endif
 
-#if defined(HAVE_GETTIMEOFDAY) && !defined (TCL_GOT_TIMEZONE) && !defined (TIMEOFDAY_NO_TZ)
-#   define TCL_GOT_TIMEZONE
+#if defined(HAVE_GETTIMEOFDAY) && !defined(TCL_GOT_TIMEZONE) && !defined(TIMEOFDAY_NO_TZ)
+#define TCL_GOT_TIMEZONE
     struct timeval  tv;
     struct timezone tz;
     int timeZone;
@@ -283,13 +281,11 @@ TclpGetTimeZone (unsigned long currentTime)
  *----------------------------------------------------------------------
  */
 
-void
-Tcl_GetTime(Tcl_Time * timePtr)
+void Tcl_GetTime(Tcl_Time *timePtr)
 {
 #ifdef NO_GETTOD
     /* Do something with times() and epoch adjustment ? */
-    timePtr->sec = time((time_t *) NULL)
-    timePtr->usec = 0;
+    timePtr->sec = time((time_t *)NULL) timePtr->usec = 0;
 #else
     struct timeval tv;
     Tk_timeofday(&tv);
@@ -316,15 +312,14 @@ Tcl_GetTime(Tcl_Time * timePtr)
  *----------------------------------------------------------------------
  */
 
-struct tm *
-TclpGetDate(TclpTime_t time, int useGMT)
+struct tm *TclpGetDate(TclpTime_t time, int useGMT)
 {
     CONST time_t *tp = (CONST time_t *)time;
 
     if (useGMT) {
-	return ThreadSafeGMTime(tp);
+        return ThreadSafeGMTime(tp);
     } else {
-	return ThreadSafeLocalTime(tp);
+        return ThreadSafeLocalTime(tp);
     }
 }
 
@@ -346,17 +341,14 @@ TclpGetDate(TclpTime_t time, int useGMT)
  */
 
 #ifndef _LANG
-size_t
-TclpStrftime(char * s, size_t maxsize, CONST char * format, CONST struct tm * t, int useGMT)
+size_t TclpStrftime(char *s, size_t maxsize, CONST char *format, CONST struct tm *t, int useGMT)
 {
     if (format[0] == '%' && format[1] == 'Q') {
-	/* Format as a stardate */
-	sprintf(s, "Stardate %2d%03d.%01d",
-		(((t->tm_year + TM_YEAR_BASE) + 377) - 2323),
-		(((t->tm_yday + 1) * 1000) /
-			(365 + IsLeapYear((t->tm_year + TM_YEAR_BASE)))),
-		(((t->tm_hour * 60) + t->tm_min)/144));
-	return(strlen(s));
+        /* Format as a stardate */
+        sprintf(s, "Stardate %2d%03d.%01d", (((t->tm_year + TM_YEAR_BASE) + 377) - 2323),
+                (((t->tm_yday + 1) * 1000) / (365 + IsLeapYear((t->tm_year + TM_YEAR_BASE)))),
+                (((t->tm_hour * 60) + t->tm_min) / 144));
+        return (strlen(s));
     }
     setlocale(LC_TIME, "");
     return strftime(s, maxsize, format, t);
@@ -380,9 +372,8 @@ TclpStrftime(char * s, size_t maxsize, CONST char * format, CONST struct tm * t,
  *----------------------------------------------------------------------
  */
 
-static struct tm *
-ThreadSafeGMTime(timePtr)
-    CONST time_t *timePtr;	/* Pointer to the number of seconds
+static struct tm *ThreadSafeGMTime(timePtr)
+CONST time_t *timePtr; /* Pointer to the number of seconds
 				 * since the local system's epoch
 				 */
 
@@ -391,13 +382,12 @@ ThreadSafeGMTime(timePtr)
      * Get a thread-local buffer to hold the returned time.
      */
 
-    struct tm *tmPtr = (struct tm *)
-	    Tcl_GetThreadData(&tmKey, sizeof(struct tm));
+    struct tm *tmPtr = (struct tm *)Tcl_GetThreadData(&tmKey, sizeof(struct tm));
 #ifdef HAVE_GMTIME_R
     gmtime_r(timePtr, tmPtr);
 #else
     Tcl_MutexLock(&tmMutex);
-    memcpy((VOID *) tmPtr, (VOID *) gmtime(timePtr), sizeof(struct tm));
+    memcpy((VOID *)tmPtr, (VOID *)gmtime(timePtr), sizeof(struct tm));
     Tcl_MutexUnlock(&tmMutex);
 #endif
     return tmPtr;
@@ -420,9 +410,8 @@ ThreadSafeGMTime(timePtr)
  *----------------------------------------------------------------------
  */
 
-static struct tm *
-ThreadSafeLocalTime(timePtr)
-    CONST time_t *timePtr;	/* Pointer to the number of seconds
+static struct tm *ThreadSafeLocalTime(timePtr)
+CONST time_t *timePtr; /* Pointer to the number of seconds
 				 * since the local system's epoch
 				 */
 
@@ -431,20 +420,15 @@ ThreadSafeLocalTime(timePtr)
      * Get a thread-local buffer to hold the returned time.
      */
 
-    struct tm *tmPtr = (struct tm *)
-	    Tcl_GetThreadData(&tmKey, sizeof(struct tm));
+    struct tm *tmPtr = (struct tm *)Tcl_GetThreadData(&tmKey, sizeof(struct tm));
 #ifdef HAVE_LOCALTIME_R
     localtime_r(timePtr, tmPtr);
 #else
     Tcl_MutexLock(&tmMutex);
-    memcpy((VOID *) tmPtr, (VOID *) localtime(timePtr), sizeof(struct tm));
+    memcpy((VOID *)tmPtr, (VOID *)localtime(timePtr), sizeof(struct tm));
     Tcl_MutexUnlock(&tmMutex);
 #endif
     return tmPtr;
 }
 
 #endif
-
-
-
-

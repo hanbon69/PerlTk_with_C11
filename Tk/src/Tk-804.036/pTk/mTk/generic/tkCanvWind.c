@@ -20,99 +20,78 @@
  * The structure below defines the record for each window item.
  */
 
-typedef struct WindowItem  {
-    Tk_Item header;             /* Generic stuff that's the same for all
+typedef struct WindowItem {
+    Tk_Item header;   /* Generic stuff that's the same for all
 				 * types.  MUST BE FIRST IN STRUCTURE. */
-    double x, y;                /* Coordinates of positioning point for
+    double x, y;      /* Coordinates of positioning point for
 				 * window. */
-    Tk_Window tkwin;            /* Window associated with item.  NULL means
+    Tk_Window tkwin;  /* Window associated with item.  NULL means
 				 * window has been destroyed. */
-    int width;                  /* Width to use for window (<= 0 means use
+    int width;        /* Width to use for window (<= 0 means use
 				 * window's requested width). */
-    int height;                 /* Width to use for window (<= 0 means use
+    int height;       /* Width to use for window (<= 0 means use
 				 * window's requested width). */
-    Tk_Anchor anchor;           /* Where to anchor window relative to
+    Tk_Anchor anchor; /* Where to anchor window relative to
 				 * (x,y). */
-    Tk_Canvas canvas;           /* Canvas containing this item. */
+    Tk_Canvas canvas; /* Canvas containing this item. */
 } WindowItem;
 
 /*
  * Information used for parsing configuration specs:
  */
 
-static Tk_CustomOption stateOption = {
-    TkStateParseProc,
-    TkStatePrintProc, (ClientData) 2
-};
-static Tk_CustomOption tagsOption = {
-    Tk_CanvasTagsParseProc,
-    Tk_CanvasTagsPrintProc, (ClientData) NULL
-};
+static Tk_CustomOption stateOption = { TkStateParseProc, TkStatePrintProc, (ClientData)2 };
+static Tk_CustomOption tagsOption = { Tk_CanvasTagsParseProc, Tk_CanvasTagsPrintProc,
+                                      (ClientData)NULL };
 
 static Tk_ConfigSpec configSpecs[] = {
-    {TK_CONFIG_ANCHOR, "-anchor", (char *) NULL, (char *) NULL,
-	"center", Tk_Offset(WindowItem, anchor), TK_CONFIG_DONT_SET_DEFAULT},
-    {TK_CONFIG_PIXELS, "-height", (char *) NULL, (char *) NULL,
-	"0", Tk_Offset(WindowItem, height), TK_CONFIG_DONT_SET_DEFAULT},
-    {TK_CONFIG_CUSTOM, "-state", (char *) NULL, (char *) NULL,
-	(char *) NULL, Tk_Offset(Tk_Item, state), TK_CONFIG_NULL_OK,
-	&stateOption},
-    {TK_CONFIG_CUSTOM, "-tags", (char *) NULL, (char *) NULL,
-	(char *) NULL, 0, TK_CONFIG_NULL_OK, &tagsOption},
-    {TK_CONFIG_CALLBACK, "-updatecommand", (char *) NULL, (char *) NULL,
-	(char *) NULL, Tk_Offset(Tk_Item, updateCmd), TK_CONFIG_NULL_OK},
-    {TK_CONFIG_PIXELS, "-width", (char *) NULL, (char *) NULL,
-	"0", Tk_Offset(WindowItem, width), TK_CONFIG_DONT_SET_DEFAULT},
-    {TK_CONFIG_WINDOW, "-window", (char *) NULL, (char *) NULL,
-	(char *) NULL, Tk_Offset(WindowItem, tkwin), TK_CONFIG_NULL_OK},
-    {TK_CONFIG_END, (char *) NULL, (char *) NULL, (char *) NULL,
-	(char *) NULL, 0, 0}
+    { TK_CONFIG_ANCHOR, "-anchor", (char *)NULL, (char *)NULL, "center",
+      Tk_Offset(WindowItem, anchor), TK_CONFIG_DONT_SET_DEFAULT },
+    { TK_CONFIG_PIXELS, "-height", (char *)NULL, (char *)NULL, "0", Tk_Offset(WindowItem, height),
+      TK_CONFIG_DONT_SET_DEFAULT },
+    { TK_CONFIG_CUSTOM, "-state", (char *)NULL, (char *)NULL, (char *)NULL,
+      Tk_Offset(Tk_Item, state), TK_CONFIG_NULL_OK, &stateOption },
+    { TK_CONFIG_CUSTOM, "-tags", (char *)NULL, (char *)NULL, (char *)NULL, 0, TK_CONFIG_NULL_OK,
+      &tagsOption },
+    { TK_CONFIG_CALLBACK, "-updatecommand", (char *)NULL, (char *)NULL, (char *)NULL,
+      Tk_Offset(Tk_Item, updateCmd), TK_CONFIG_NULL_OK },
+    { TK_CONFIG_PIXELS, "-width", (char *)NULL, (char *)NULL, "0", Tk_Offset(WindowItem, width),
+      TK_CONFIG_DONT_SET_DEFAULT },
+    { TK_CONFIG_WINDOW, "-window", (char *)NULL, (char *)NULL, (char *)NULL,
+      Tk_Offset(WindowItem, tkwin), TK_CONFIG_NULL_OK },
+    { TK_CONFIG_END, (char *)NULL, (char *)NULL, (char *)NULL, (char *)NULL, 0, 0 }
 };
 
 /*
  * Prototypes for procedures defined in this file:
  */
 
-static void             ComputeWindowBbox _ANSI_ARGS_((Tk_Canvas canvas,
-			    WindowItem *winItemPtr));
-static int              ConfigureWinItem _ANSI_ARGS_((Tcl_Interp *interp,
-			    Tk_Canvas canvas, Tk_Item *itemPtr, int objc,
-			    Tcl_Obj *CONST objv[], int flags));
-static int              CreateWinItem _ANSI_ARGS_((Tcl_Interp *interp,
-			    Tk_Canvas canvas, struct Tk_Item *itemPtr,
-			    int objc, Tcl_Obj *CONST objv[]));
-static void             DeleteWinItem _ANSI_ARGS_((Tk_Canvas canvas,
-			    Tk_Item *itemPtr, Display *display));
-static void             DisplayWinItem _ANSI_ARGS_((Tk_Canvas canvas,
-			    Tk_Item *itemPtr, Display *display, Drawable dst,
-			    int x, int y, int width, int height));
-static void             ScaleWinItem _ANSI_ARGS_((Tk_Canvas canvas,
-			    Tk_Item *itemPtr, double originX, double originY,
-			    double scaleX, double scaleY));
-static void             TranslateWinItem _ANSI_ARGS_((Tk_Canvas canvas,
-			    Tk_Item *itemPtr, double deltaX, double deltaY));
-static int              WinItemCoords _ANSI_ARGS_((Tcl_Interp *interp,
-			    Tk_Canvas canvas, Tk_Item *itemPtr, int objc,
-			    Tcl_Obj *CONST objv[]));
-static void             WinItemLostSlaveProc _ANSI_ARGS_((
-			    ClientData clientData, Tk_Window tkwin));
-static void             WinItemRequestProc _ANSI_ARGS_((ClientData clientData,
-			    Tk_Window tkwin));
-static void             WinItemStructureProc _ANSI_ARGS_((
-			    ClientData clientData, XEvent *eventPtr));
-static int              WinItemToArea _ANSI_ARGS_((Tk_Canvas canvas,
-			    Tk_Item *itemPtr, double *rectPtr));
-static int              WinItemToPostscript _ANSI_ARGS_((Tcl_Interp *interp,
-			    Tk_Canvas canvas, Tk_Item *itemPtr, int prepass));
-static double           WinItemToPoint _ANSI_ARGS_((Tk_Canvas canvas,
-			    Tk_Item *itemPtr, double *pointPtr));
+static void ComputeWindowBbox _ANSI_ARGS_((Tk_Canvas canvas, WindowItem *winItemPtr));
+static int ConfigureWinItem _ANSI_ARGS_((Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item *itemPtr,
+                                         int objc, Tcl_Obj *CONST objv[], int flags));
+static int CreateWinItem _ANSI_ARGS_((Tcl_Interp * interp, Tk_Canvas canvas,
+                                      struct Tk_Item *itemPtr, int objc, Tcl_Obj *CONST objv[]));
+static void DeleteWinItem _ANSI_ARGS_((Tk_Canvas canvas, Tk_Item *itemPtr, Display *display));
+static void DisplayWinItem _ANSI_ARGS_((Tk_Canvas canvas, Tk_Item *itemPtr, Display *display,
+                                        Drawable dst, int x, int y, int width, int height));
+static void ScaleWinItem _ANSI_ARGS_((Tk_Canvas canvas, Tk_Item *itemPtr, double originX,
+                                      double originY, double scaleX, double scaleY));
+static void TranslateWinItem _ANSI_ARGS_((Tk_Canvas canvas, Tk_Item *itemPtr, double deltaX,
+                                          double deltaY));
+static int WinItemCoords _ANSI_ARGS_((Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item *itemPtr,
+                                      int objc, Tcl_Obj *CONST objv[]));
+static void WinItemLostSlaveProc _ANSI_ARGS_((ClientData clientData, Tk_Window tkwin));
+static void WinItemRequestProc _ANSI_ARGS_((ClientData clientData, Tk_Window tkwin));
+static void WinItemStructureProc _ANSI_ARGS_((ClientData clientData, XEvent *eventPtr));
+static int WinItemToArea _ANSI_ARGS_((Tk_Canvas canvas, Tk_Item *itemPtr, double *rectPtr));
+static int WinItemToPostscript _ANSI_ARGS_((Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item *itemPtr,
+                                            int prepass));
+static double WinItemToPoint _ANSI_ARGS_((Tk_Canvas canvas, Tk_Item *itemPtr, double *pointPtr));
 #ifdef X_GetImage
-static int              xerrorhandler _ANSI_ARGS_((ClientData clientData,
-			    XErrorEvent *e));
+static int xerrorhandler _ANSI_ARGS_((ClientData clientData, XErrorEvent *e));
 #endif
-static int              CanvasPsWindow _ANSI_ARGS_((Tcl_Interp *interp,
-			    Tk_Window tkwin, Tk_Canvas canvas, double x,
-			    double y, int width, int height));
+static int CanvasPsWindow _ANSI_ARGS_((Tcl_Interp * interp, Tk_Window tkwin, Tk_Canvas canvas,
+                                       double x, double y, int width, int height));
 
 /*
  * The structure below defines the window item type by means of procedures
@@ -120,28 +99,27 @@ static int              CanvasPsWindow _ANSI_ARGS_((Tcl_Interp *interp,
  */
 
 Tk_ItemType tkWindowType = {
-    "window",                           /* name */
-    sizeof(WindowItem),                 /* itemSize */
-    CreateWinItem,                      /* createProc */
-    configSpecs,                        /* configSpecs */
-    ConfigureWinItem,                   /* configureProc */
-    WinItemCoords,                      /* coordProc */
-    DeleteWinItem,                      /* deleteProc */
-    DisplayWinItem,                     /* displayProc */
-    1|TK_CONFIG_OBJS,                   /* flags */
-    WinItemToPoint,                     /* pointProc */
-    WinItemToArea,                      /* areaProc */
-    WinItemToPostscript,                /* postscriptProc */
-    ScaleWinItem,                       /* scaleProc */
-    TranslateWinItem,                   /* translateProc */
-    (Tk_ItemIndexProc *) NULL,          /* indexProc */
-    (Tk_ItemCursorProc *) NULL,         /* cursorProc */
-    (Tk_ItemSelectionProc *) NULL,      /* selectionProc */
-    (Tk_ItemInsertProc *) NULL,         /* insertProc */
-    (Tk_ItemDCharsProc *) NULL,         /* dTextProc */
-    (Tk_ItemType *) NULL,               /* nextPtr */
+    "window",                     /* name */
+    sizeof(WindowItem),           /* itemSize */
+    CreateWinItem,                /* createProc */
+    configSpecs,                  /* configSpecs */
+    ConfigureWinItem,             /* configureProc */
+    WinItemCoords,                /* coordProc */
+    DeleteWinItem,                /* deleteProc */
+    DisplayWinItem,               /* displayProc */
+    1 | TK_CONFIG_OBJS,           /* flags */
+    WinItemToPoint,               /* pointProc */
+    WinItemToArea,                /* areaProc */
+    WinItemToPostscript,          /* postscriptProc */
+    ScaleWinItem,                 /* scaleProc */
+    TranslateWinItem,             /* translateProc */
+    (Tk_ItemIndexProc *)NULL,     /* indexProc */
+    (Tk_ItemCursorProc *)NULL,    /* cursorProc */
+    (Tk_ItemSelectionProc *)NULL, /* selectionProc */
+    (Tk_ItemInsertProc *)NULL,    /* insertProc */
+    (Tk_ItemDCharsProc *)NULL,    /* dTextProc */
+    (Tk_ItemType *)NULL,          /* nextPtr */
 };
-
 
 /*
  * The structure below defines the official type record for the
@@ -149,9 +127,9 @@ Tk_ItemType tkWindowType = {
  */
 
 static Tk_GeomMgr canvasGeomType = {
-    "canvas",                           /* name */
-    WinItemRequestProc,                 /* requestProc */
-    WinItemLostSlaveProc,               /* lostSlaveProc */
+    "canvas",             /* name */
+    WinItemRequestProc,   /* requestProc */
+    WinItemLostSlaveProc, /* lostSlaveProc */
 };
 
 /*
@@ -175,14 +153,14 @@ static Tk_GeomMgr canvasGeomType = {
  *--------------------------------------------------------------
  */
 
-static int
-CreateWinItem(Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item * itemPtr, int objc, Tcl_Obj *CONST objv[])
+static int CreateWinItem(Tcl_Interp *interp, Tk_Canvas canvas, Tk_Item *itemPtr, int objc,
+                         Tcl_Obj *CONST objv[])
 {
-    WindowItem *winItemPtr = (WindowItem *) itemPtr;
+    WindowItem *winItemPtr = (WindowItem *)itemPtr;
     int i;
 
     if (objc == 0) {
-	panic("canvas did not pass any coords\n");
+        panic("canvas did not pass any coords\n");
     }
 
     /*
@@ -201,23 +179,22 @@ CreateWinItem(Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item * itemPtr, int objc
      */
 
     if (objc == 1) {
-	i = 1;
+        i = 1;
     } else {
-	char *arg = Tcl_GetString(objv[1]);
-	i = 2;
-	if ((arg[0] == '-') && (arg[1] >= 'a') && (arg[1] <= 'z')) {
-	    i = 1;
-	}
+        char *arg = Tcl_GetString(objv[1]);
+        i = 2;
+        if ((arg[0] == '-') && (arg[1] >= 'a') && (arg[1] <= 'z')) {
+            i = 1;
+        }
     }
     if (WinItemCoords(interp, canvas, itemPtr, i, objv) != TCL_OK) {
-	goto error;
+        goto error;
     }
-    if (ConfigureWinItem(interp, canvas, itemPtr, objc-i, objv+i, 0)
-	    == TCL_OK) {
-	return TCL_OK;
+    if (ConfigureWinItem(interp, canvas, itemPtr, objc - i, objv + i, 0) == TCL_OK) {
+        return TCL_OK;
     }
 
-    error:
+error:
     DeleteWinItem(canvas, itemPtr, Tk_Display(Tk_CanvasTkwin(canvas)));
     return TCL_ERROR;
 }
@@ -240,43 +217,41 @@ CreateWinItem(Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item * itemPtr, int objc
  *--------------------------------------------------------------
  */
 
-static int
-WinItemCoords(Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item * itemPtr, int objc, Tcl_Obj *CONST objv[])
+static int WinItemCoords(Tcl_Interp *interp, Tk_Canvas canvas, Tk_Item *itemPtr, int objc,
+                         Tcl_Obj *CONST objv[])
 {
-    WindowItem *winItemPtr = (WindowItem *) itemPtr;
+    WindowItem *winItemPtr = (WindowItem *)itemPtr;
 
     if (objc == 0) {
-	Tcl_Obj *obj = Tcl_NewObj();
-	Tcl_Obj *subobj = Tcl_NewDoubleObj(winItemPtr->x);
-	Tcl_ListObjAppendElement(interp, obj, subobj);
-	subobj = Tcl_NewDoubleObj(winItemPtr->y);
-	Tcl_ListObjAppendElement(interp, obj, subobj);
-	Tcl_SetObjResult(interp, obj);
+        Tcl_Obj *obj = Tcl_NewObj();
+        Tcl_Obj *subobj = Tcl_NewDoubleObj(winItemPtr->x);
+        Tcl_ListObjAppendElement(interp, obj, subobj);
+        subobj = Tcl_NewDoubleObj(winItemPtr->y);
+        Tcl_ListObjAppendElement(interp, obj, subobj);
+        Tcl_SetObjResult(interp, obj);
     } else if (objc < 3) {
-	if (objc==1) {
-	    if (Tcl_ListObjGetElements(interp, objv[0], &objc,
-		    (Tcl_Obj ***) &objv) != TCL_OK) {
-		return TCL_ERROR;
-	    } else if (objc != 2) {
-		char buf[64 + TCL_INTEGER_SPACE];
+        if (objc == 1) {
+            if (Tcl_ListObjGetElements(interp, objv[0], &objc, (Tcl_Obj ***)&objv) != TCL_OK) {
+                return TCL_ERROR;
+            } else if (objc != 2) {
+                char buf[64 + TCL_INTEGER_SPACE];
 
-		sprintf(buf, "wrong # coordinates: expected 2, got %d", objc);
-		Tcl_SetResult(interp, buf, TCL_VOLATILE);
-		return TCL_ERROR;
-	    }
-	}
-	if ((Tk_CanvasGetCoordFromObj(interp, canvas, objv[0], &winItemPtr->x)
-		!= TCL_OK) || (Tk_CanvasGetCoordFromObj(interp, canvas, objv[1],
-		&winItemPtr->y) != TCL_OK)) {
-	    return TCL_ERROR;
-	}
-	ComputeWindowBbox(canvas, winItemPtr);
+                sprintf(buf, "wrong # coordinates: expected 2, got %d", objc);
+                Tcl_SetResult(interp, buf, TCL_VOLATILE);
+                return TCL_ERROR;
+            }
+        }
+        if ((Tk_CanvasGetCoordFromObj(interp, canvas, objv[0], &winItemPtr->x) != TCL_OK) ||
+            (Tk_CanvasGetCoordFromObj(interp, canvas, objv[1], &winItemPtr->y) != TCL_OK)) {
+            return TCL_ERROR;
+        }
+        ComputeWindowBbox(canvas, winItemPtr);
     } else {
-	char buf[64 + TCL_INTEGER_SPACE];
+        char buf[64 + TCL_INTEGER_SPACE];
 
-	sprintf(buf, "wrong # coordinates: expected 0 or 2, got %d", objc);
-	Tcl_SetResult(interp, buf, TCL_VOLATILE);
-	return TCL_ERROR;
+        sprintf(buf, "wrong # coordinates: expected 0 or 2, got %d", objc);
+        Tcl_SetResult(interp, buf, TCL_VOLATILE);
+        return TCL_ERROR;
     }
     return TCL_OK;
 }
@@ -299,18 +274,19 @@ WinItemCoords(Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item * itemPtr, int objc
  *--------------------------------------------------------------
  */
 
-static int
-ConfigureWinItem(Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item * itemPtr, int objc, Tcl_Obj *CONST objv[], int flags)
+static int ConfigureWinItem(Tcl_Interp *interp, Tk_Canvas canvas, Tk_Item *itemPtr, int objc,
+                            Tcl_Obj *CONST objv[], int flags)
 {
-    WindowItem *winItemPtr = (WindowItem *) itemPtr;
+    WindowItem *winItemPtr = (WindowItem *)itemPtr;
     Tk_Window oldWindow;
     Tk_Window canvasTkwin;
 
     oldWindow = winItemPtr->tkwin;
     canvasTkwin = Tk_CanvasTkwin(canvas);
     if (TCL_OK != Tk_ConfigureWidget(interp, canvasTkwin, configSpecs, objc,
-	    (CONST84 Tcl_Obj *CONST *) objv, (char *) winItemPtr, flags|TK_CONFIG_OBJS)) {
-	return TCL_ERROR;
+                                     (CONST84 Tcl_Obj * CONST *)objv, (char *)winItemPtr,
+                                     flags | TK_CONFIG_OBJS)) {
+        return TCL_ERROR;
     }
 
     /*
@@ -318,58 +294,53 @@ ConfigureWinItem(Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item * itemPtr, int o
      */
 
     if (oldWindow != winItemPtr->tkwin) {
-	if (oldWindow != NULL) {
-	    Tk_DeleteEventHandler(oldWindow, StructureNotifyMask,
-		    WinItemStructureProc, (ClientData) winItemPtr);
-	    Tk_ManageGeometry(oldWindow, (Tk_GeomMgr *) NULL,
-		    (ClientData) NULL);
-	    Tk_UnmaintainGeometry(oldWindow, canvasTkwin);
-	    Tk_UnmapWindow(oldWindow);
-	}
-	if (winItemPtr->tkwin != NULL) {
-	    Tk_Window ancestor, parent;
+        if (oldWindow != NULL) {
+            Tk_DeleteEventHandler(oldWindow, StructureNotifyMask, WinItemStructureProc,
+                                  (ClientData)winItemPtr);
+            Tk_ManageGeometry(oldWindow, (Tk_GeomMgr *)NULL, (ClientData)NULL);
+            Tk_UnmaintainGeometry(oldWindow, canvasTkwin);
+            Tk_UnmapWindow(oldWindow);
+        }
+        if (winItemPtr->tkwin != NULL) {
+            Tk_Window ancestor, parent;
 
-	    /*
+            /*
 	     * Make sure that the canvas is either the parent of the
 	     * window associated with the item or a descendant of that
 	     * parent.  Also, don't allow a top-of-hierarchy window to be
 	     * managed inside a canvas.
 	     */
 
-	    parent = Tk_Parent(winItemPtr->tkwin);
-	    for (ancestor = canvasTkwin; ;
-		    ancestor = Tk_Parent(ancestor)) {
-		if (ancestor == parent) {
-		    break;
-		}
-		if (((Tk_FakeWin *) (ancestor))->flags & TK_TOP_HIERARCHY) {
-		    badWindow:
-		    Tcl_AppendResult(interp, "can't use ",
-			    Tk_PathName(winItemPtr->tkwin),
-			    " in a window item of this canvas", (char *) NULL);
-		    winItemPtr->tkwin = NULL;
-		    return TCL_ERROR;
-		}
-	    }
-	    if (((Tk_FakeWin *) (winItemPtr->tkwin))->flags & TK_TOP_HIERARCHY) {
-		goto badWindow;
-	    }
-	    if (winItemPtr->tkwin == canvasTkwin) {
-		goto badWindow;
-	    }
-	    Tk_CreateEventHandler(winItemPtr->tkwin, StructureNotifyMask,
-		    WinItemStructureProc, (ClientData) winItemPtr);
-	    Tk_ManageGeometry(winItemPtr->tkwin, &canvasGeomType,
-		    (ClientData) winItemPtr);
-	}
+            parent = Tk_Parent(winItemPtr->tkwin);
+            for (ancestor = canvasTkwin;; ancestor = Tk_Parent(ancestor)) {
+                if (ancestor == parent) {
+                    break;
+                }
+                if (((Tk_FakeWin *)(ancestor))->flags & TK_TOP_HIERARCHY) {
+                badWindow:
+                    Tcl_AppendResult(interp, "can't use ", Tk_PathName(winItemPtr->tkwin),
+                                     " in a window item of this canvas", (char *)NULL);
+                    winItemPtr->tkwin = NULL;
+                    return TCL_ERROR;
+                }
+            }
+            if (((Tk_FakeWin *)(winItemPtr->tkwin))->flags & TK_TOP_HIERARCHY) {
+                goto badWindow;
+            }
+            if (winItemPtr->tkwin == canvasTkwin) {
+                goto badWindow;
+            }
+            Tk_CreateEventHandler(winItemPtr->tkwin, StructureNotifyMask, WinItemStructureProc,
+                                  (ClientData)winItemPtr);
+            Tk_ManageGeometry(winItemPtr->tkwin, &canvasGeomType, (ClientData)winItemPtr);
+        }
     }
-    if ((winItemPtr->tkwin != NULL)
-	    && (itemPtr->state == TK_STATE_HIDDEN)) {
-	if (canvasTkwin == Tk_Parent(winItemPtr->tkwin)) {
-	    Tk_UnmapWindow(winItemPtr->tkwin);
-	} else {
-	    Tk_UnmaintainGeometry(winItemPtr->tkwin, canvasTkwin);
-	}
+    if ((winItemPtr->tkwin != NULL) && (itemPtr->state == TK_STATE_HIDDEN)) {
+        if (canvasTkwin == Tk_Parent(winItemPtr->tkwin)) {
+            Tk_UnmapWindow(winItemPtr->tkwin);
+        } else {
+            Tk_UnmaintainGeometry(winItemPtr->tkwin, canvasTkwin);
+        }
     }
 
     ComputeWindowBbox(canvas, winItemPtr);
@@ -394,21 +365,19 @@ ConfigureWinItem(Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item * itemPtr, int o
  *--------------------------------------------------------------
  */
 
-static void
-DeleteWinItem(Tk_Canvas canvas, Tk_Item * itemPtr, Display * display)
+static void DeleteWinItem(Tk_Canvas canvas, Tk_Item *itemPtr, Display *display)
 {
-    WindowItem *winItemPtr = (WindowItem *) itemPtr;
+    WindowItem *winItemPtr = (WindowItem *)itemPtr;
     Tk_Window canvasTkwin = Tk_CanvasTkwin(canvas);
 
     if (winItemPtr->tkwin != NULL) {
-	Tk_DeleteEventHandler(winItemPtr->tkwin, StructureNotifyMask,
-		WinItemStructureProc, (ClientData) winItemPtr);
-	Tk_ManageGeometry(winItemPtr->tkwin, (Tk_GeomMgr *) NULL,
-		(ClientData) NULL);
-	if (canvasTkwin != Tk_Parent(winItemPtr->tkwin)) {
-	    Tk_UnmaintainGeometry(winItemPtr->tkwin, canvasTkwin);
-	}
-	Tk_UnmapWindow(winItemPtr->tkwin);
+        Tk_DeleteEventHandler(winItemPtr->tkwin, StructureNotifyMask, WinItemStructureProc,
+                              (ClientData)winItemPtr);
+        Tk_ManageGeometry(winItemPtr->tkwin, (Tk_GeomMgr *)NULL, (ClientData)NULL);
+        if (canvasTkwin != Tk_Parent(winItemPtr->tkwin)) {
+            Tk_UnmaintainGeometry(winItemPtr->tkwin, canvasTkwin);
+        }
+        Tk_UnmapWindow(winItemPtr->tkwin);
     }
 }
 
@@ -432,28 +401,27 @@ DeleteWinItem(Tk_Canvas canvas, Tk_Item * itemPtr, Display * display)
  *--------------------------------------------------------------
  */
 
-static void
-ComputeWindowBbox(Tk_Canvas canvas, WindowItem * winItemPtr)
+static void ComputeWindowBbox(Tk_Canvas canvas, WindowItem *winItemPtr)
 {
     int width, height, x, y;
     Tk_State state = Tk_GetItemState(canvas, &winItemPtr->header);
 
-    x = (int) (winItemPtr->x + ((winItemPtr->x >= 0) ? 0.5 : - 0.5));
-    y = (int) (winItemPtr->y + ((winItemPtr->y >= 0) ? 0.5 : - 0.5));
+    x = (int)(winItemPtr->x + ((winItemPtr->x >= 0) ? 0.5 : -0.5));
+    y = (int)(winItemPtr->y + ((winItemPtr->y >= 0) ? 0.5 : -0.5));
 
     if ((winItemPtr->tkwin == NULL) || (state == TK_STATE_HIDDEN)) {
-	/*
+        /*
 	 * There is no window for this item yet.  Just give it a 1x1
 	 * bounding box.  Don't give it a 0x0 bounding box; there are
 	 * strange cases where this bounding box might be used as the
 	 * dimensions of the window, and 0x0 causes problems under X.
 	 */
 
-	winItemPtr->header.x1 = x;
-	winItemPtr->header.x2 = winItemPtr->header.x1 + 1;
-	winItemPtr->header.y1 = y;
-	winItemPtr->header.y2 = winItemPtr->header.y1 + 1;
-	return;
+        winItemPtr->header.x1 = x;
+        winItemPtr->header.x2 = winItemPtr->header.x1 + 1;
+        winItemPtr->header.y1 = y;
+        winItemPtr->header.y2 = winItemPtr->header.y1 + 1;
+        return;
     }
 
     /*
@@ -462,17 +430,17 @@ ComputeWindowBbox(Tk_Canvas canvas, WindowItem * winItemPtr)
 
     width = winItemPtr->width;
     if (width <= 0) {
-	width = Tk_ReqWidth(winItemPtr->tkwin);
-	if (width <= 0) {
-	    width = 1;
-	}
+        width = Tk_ReqWidth(winItemPtr->tkwin);
+        if (width <= 0) {
+            width = 1;
+        }
     }
     height = winItemPtr->height;
     if (height <= 0) {
-	height = Tk_ReqHeight(winItemPtr->tkwin);
-	if (height <= 0) {
-	    height = 1;
-	}
+        height = Tk_ReqHeight(winItemPtr->tkwin);
+        if (height <= 0) {
+            height = 1;
+        }
     }
 
     /*
@@ -480,36 +448,36 @@ ComputeWindowBbox(Tk_Canvas canvas, WindowItem * winItemPtr)
      */
 
     switch (winItemPtr->anchor) {
-	case TK_ANCHOR_N:
-	    x -= width/2;
-	    break;
-	case TK_ANCHOR_NE:
-	    x -= width;
-	    break;
-	case TK_ANCHOR_E:
-	    x -= width;
-	    y -= height/2;
-	    break;
-	case TK_ANCHOR_SE:
-	    x -= width;
-	    y -= height;
-	    break;
-	case TK_ANCHOR_S:
-	    x -= width/2;
-	    y -= height;
-	    break;
-	case TK_ANCHOR_SW:
-	    y -= height;
-	    break;
-	case TK_ANCHOR_W:
-	    y -= height/2;
-	    break;
-	case TK_ANCHOR_NW:
-	    break;
-	case TK_ANCHOR_CENTER:
-	    x -= width/2;
-	    y -= height/2;
-	    break;
+    case TK_ANCHOR_N:
+        x -= width / 2;
+        break;
+    case TK_ANCHOR_NE:
+        x -= width;
+        break;
+    case TK_ANCHOR_E:
+        x -= width;
+        y -= height / 2;
+        break;
+    case TK_ANCHOR_SE:
+        x -= width;
+        y -= height;
+        break;
+    case TK_ANCHOR_S:
+        x -= width / 2;
+        y -= height;
+        break;
+    case TK_ANCHOR_SW:
+        y -= height;
+        break;
+    case TK_ANCHOR_W:
+        y -= height / 2;
+        break;
+    case TK_ANCHOR_NW:
+        break;
+    case TK_ANCHOR_CENTER:
+        x -= width / 2;
+        y -= height / 2;
+        break;
     }
 
     /*
@@ -546,33 +514,31 @@ ComputeWindowBbox(Tk_Canvas canvas, WindowItem * winItemPtr)
  *--------------------------------------------------------------
  */
 
-static void
-DisplayWinItem(canvas, itemPtr, display, drawable, regionX, regionY,
-	regionWidth, regionHeight)
-    Tk_Canvas canvas;                   /* Canvas that contains item. */
-    Tk_Item *itemPtr;                   /* Item to be displayed. */
-    Display *display;                   /* Display on which to draw item. */
-    Drawable drawable;                  /* Pixmap or window in which to draw
+static void DisplayWinItem(canvas, itemPtr, display, drawable, regionX, regionY, regionWidth,
+                           regionHeight) Tk_Canvas canvas; /* Canvas that contains item. */
+Tk_Item *itemPtr;                                          /* Item to be displayed. */
+Display *display;                                          /* Display on which to draw item. */
+Drawable drawable;                                         /* Pixmap or window in which to draw
 					 * item. */
-    int regionX, regionY, regionWidth, regionHeight;
-					/* Describes region of canvas that
+int regionX, regionY, regionWidth, regionHeight;
+/* Describes region of canvas that
 					 * must be redisplayed (not used). */
 {
-    WindowItem *winItemPtr = (WindowItem *) itemPtr;
+    WindowItem *winItemPtr = (WindowItem *)itemPtr;
     int width, height;
     short x, y;
     Tk_Window canvasTkwin = Tk_CanvasTkwin(canvas);
     Tk_State state = Tk_GetItemState(canvas, itemPtr);
 
     if (winItemPtr->tkwin == NULL) {
-	return;
+        return;
     }
     if (state == TK_STATE_HIDDEN) {
-	Tk_UnmapWindow(winItemPtr->tkwin);
-	return;
+        Tk_UnmapWindow(winItemPtr->tkwin);
+        return;
     }
-    Tk_CanvasWindowCoords(canvas, (double) winItemPtr->header.x1,
-	    (double) winItemPtr->header.y1, &x, &y);
+    Tk_CanvasWindowCoords(canvas, (double)winItemPtr->header.x1, (double)winItemPtr->header.y1, &x,
+                          &y);
     width = winItemPtr->header.x2 - winItemPtr->header.x1;
     height = winItemPtr->header.y2 - winItemPtr->header.y1;
 
@@ -583,14 +549,14 @@ DisplayWinItem(canvas, itemPtr, display, drawable, regionX, regionY,
      * window to suddenly reappear if the canvas window got resized.
      */
 
-    if (((x + width) <= 0) || ((y + height) <= 0)
-	    || (x >= Tk_Width(canvasTkwin)) || (y >= Tk_Height(canvasTkwin))) {
-	if (canvasTkwin == Tk_Parent(winItemPtr->tkwin)) {
-	    Tk_UnmapWindow(winItemPtr->tkwin);
-	} else {
-	    Tk_UnmaintainGeometry(winItemPtr->tkwin, canvasTkwin);
-	}
-	return;
+    if (((x + width) <= 0) || ((y + height) <= 0) || (x >= Tk_Width(canvasTkwin)) ||
+        (y >= Tk_Height(canvasTkwin))) {
+        if (canvasTkwin == Tk_Parent(winItemPtr->tkwin)) {
+            Tk_UnmapWindow(winItemPtr->tkwin);
+        } else {
+            Tk_UnmaintainGeometry(winItemPtr->tkwin, canvasTkwin);
+        }
+        return;
     }
 
     /*
@@ -599,15 +565,13 @@ DisplayWinItem(canvas, itemPtr, display, drawable, regionX, regionY,
      */
 
     if (canvasTkwin == Tk_Parent(winItemPtr->tkwin)) {
-	if ((x != Tk_X(winItemPtr->tkwin)) || (y != Tk_Y(winItemPtr->tkwin))
-		|| (width != Tk_Width(winItemPtr->tkwin))
-		|| (height != Tk_Height(winItemPtr->tkwin))) {
-	    Tk_MoveResizeWindow(winItemPtr->tkwin, x, y, width, height);
-	}
-	Tk_MapWindow(winItemPtr->tkwin);
+        if ((x != Tk_X(winItemPtr->tkwin)) || (y != Tk_Y(winItemPtr->tkwin)) ||
+            (width != Tk_Width(winItemPtr->tkwin)) || (height != Tk_Height(winItemPtr->tkwin))) {
+            Tk_MoveResizeWindow(winItemPtr->tkwin, x, y, width, height);
+        }
+        Tk_MapWindow(winItemPtr->tkwin);
     } else {
-	Tk_MaintainGeometry(winItemPtr->tkwin, canvasTkwin, x, y,
-		width, height);
+        Tk_MaintainGeometry(winItemPtr->tkwin, canvasTkwin, x, y, width, height);
     }
 }
 
@@ -631,10 +595,9 @@ DisplayWinItem(canvas, itemPtr, display, drawable, regionX, regionY,
  *--------------------------------------------------------------
  */
 
-static double
-WinItemToPoint(Tk_Canvas canvas, Tk_Item * itemPtr, double * pointPtr)
+static double WinItemToPoint(Tk_Canvas canvas, Tk_Item *itemPtr, double *pointPtr)
 {
-    WindowItem *winItemPtr = (WindowItem *) itemPtr;
+    WindowItem *winItemPtr = (WindowItem *)itemPtr;
     double x1, x2, y1, y2, xDiff, yDiff;
 
     x1 = winItemPtr->header.x1;
@@ -647,19 +610,19 @@ WinItemToPoint(Tk_Canvas canvas, Tk_Item * itemPtr, double * pointPtr)
      */
 
     if (pointPtr[0] < x1) {
-	xDiff = x1 - pointPtr[0];
-    } else if (pointPtr[0] >= x2)  {
-	xDiff = pointPtr[0] + 1 - x2;
+        xDiff = x1 - pointPtr[0];
+    } else if (pointPtr[0] >= x2) {
+        xDiff = pointPtr[0] + 1 - x2;
     } else {
-	xDiff = 0;
+        xDiff = 0;
     }
 
     if (pointPtr[1] < y1) {
-	yDiff = y1 - pointPtr[1];
-    } else if (pointPtr[1] >= y2)  {
-	yDiff = pointPtr[1] + 1 - y2;
+        yDiff = y1 - pointPtr[1];
+    } else if (pointPtr[1] >= y2) {
+        yDiff = pointPtr[1] + 1 - y2;
     } else {
-	yDiff = 0;
+        yDiff = 0;
     }
 
     return hypot(xDiff, yDiff);
@@ -685,22 +648,17 @@ WinItemToPoint(Tk_Canvas canvas, Tk_Item * itemPtr, double * pointPtr)
  *--------------------------------------------------------------
  */
 
-static int
-WinItemToArea(Tk_Canvas canvas, Tk_Item * itemPtr, double * rectPtr)
+static int WinItemToArea(Tk_Canvas canvas, Tk_Item *itemPtr, double *rectPtr)
 {
-    WindowItem *winItemPtr = (WindowItem *) itemPtr;
+    WindowItem *winItemPtr = (WindowItem *)itemPtr;
 
-    if ((rectPtr[2] <= winItemPtr->header.x1)
-	    || (rectPtr[0] >= winItemPtr->header.x2)
-	    || (rectPtr[3] <= winItemPtr->header.y1)
-	    || (rectPtr[1] >= winItemPtr->header.y2)) {
-	return -1;
+    if ((rectPtr[2] <= winItemPtr->header.x1) || (rectPtr[0] >= winItemPtr->header.x2) ||
+        (rectPtr[3] <= winItemPtr->header.y1) || (rectPtr[1] >= winItemPtr->header.y2)) {
+        return -1;
     }
-    if ((rectPtr[0] <= winItemPtr->header.x1)
-	    && (rectPtr[1] <= winItemPtr->header.y1)
-	    && (rectPtr[2] >= winItemPtr->header.x2)
-	    && (rectPtr[3] >= winItemPtr->header.y2)) {
-	return 1;
+    if ((rectPtr[0] <= winItemPtr->header.x1) && (rectPtr[1] <= winItemPtr->header.y1) &&
+        (rectPtr[2] >= winItemPtr->header.x2) && (rectPtr[3] >= winItemPtr->header.y2)) {
+        return 1;
     }
     return 0;
 }
@@ -723,13 +681,11 @@ WinItemToArea(Tk_Canvas canvas, Tk_Item * itemPtr, double * rectPtr)
  */
 
 #ifdef X_GetImage
-static int
-xerrorhandler(ClientData clientData, XErrorEvent * e)
+static int xerrorhandler(ClientData clientData, XErrorEvent *e)
 {
-	return 0;
+    return 0;
 }
 #endif
-
 
 /*
  *--------------------------------------------------------------
@@ -752,8 +708,7 @@ xerrorhandler(ClientData clientData, XErrorEvent * e)
  *--------------------------------------------------------------
  */
 
-static int
-WinItemToPostscript(Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item * itemPtr, int prepass)
+static int WinItemToPostscript(Tcl_Interp *interp, Tk_Canvas canvas, Tk_Item *itemPtr, int prepass)
 {
     WindowItem *winItemPtr = (WindowItem *)itemPtr;
 
@@ -762,7 +717,7 @@ WinItemToPostscript(Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item * itemPtr, in
     Tk_Window tkwin = winItemPtr->tkwin;
 
     if (prepass || winItemPtr->tkwin == NULL) {
-	return TCL_OK;
+        return TCL_OK;
     }
 
     width = Tk_Width(tkwin);
@@ -777,36 +732,56 @@ WinItemToPostscript(Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item * itemPtr, in
     y = Tk_CanvasPsY(canvas, winItemPtr->y);
 
     switch (winItemPtr->anchor) {
-	case TK_ANCHOR_NW:                      y -= height;            break;
-	case TK_ANCHOR_N:       x -= width/2.0; y -= height;            break;
-	case TK_ANCHOR_NE:      x -= width;     y -= height;            break;
-	case TK_ANCHOR_E:       x -= width;     y -= height/2.0;        break;
-	case TK_ANCHOR_SE:      x -= width;                             break;
-	case TK_ANCHOR_S:       x -= width/2.0;                         break;
-	case TK_ANCHOR_SW:                                              break;
-	case TK_ANCHOR_W:                       y -= height/2.0;        break;
-	case TK_ANCHOR_CENTER:  x -= width/2.0; y -= height/2.0;        break;
+    case TK_ANCHOR_NW:
+        y -= height;
+        break;
+    case TK_ANCHOR_N:
+        x -= width / 2.0;
+        y -= height;
+        break;
+    case TK_ANCHOR_NE:
+        x -= width;
+        y -= height;
+        break;
+    case TK_ANCHOR_E:
+        x -= width;
+        y -= height / 2.0;
+        break;
+    case TK_ANCHOR_SE:
+        x -= width;
+        break;
+    case TK_ANCHOR_S:
+        x -= width / 2.0;
+        break;
+    case TK_ANCHOR_SW:
+        break;
+    case TK_ANCHOR_W:
+        y -= height / 2.0;
+        break;
+    case TK_ANCHOR_CENTER:
+        x -= width / 2.0;
+        y -= height / 2.0;
+        break;
     }
 
     return CanvasPsWindow(interp, tkwin, canvas, x, y, width, height);
 }
 
-static int
-CanvasPsWindow(Tcl_Interp * interp, Tk_Window tkwin, Tk_Canvas canvas, double x, double y, int width, int height)
+static int CanvasPsWindow(Tcl_Interp *interp, Tk_Window tkwin, Tk_Canvas canvas, double x, double y,
+                          int width, int height)
 {
     char buffer[256];
     XImage *ximage;
     int result;
     Tcl_Obj *savePtr, *buffer1;
 #ifdef X_GetImage
-    Tk_ErrorHandler     handle;
+    Tk_ErrorHandler handle;
 #endif
     Tcl_Obj *obj = NULL;
 
-    sprintf(buffer, "\n%%%% %s item (%s, %d x %d)\n%.15g %.15g translate\n",
-	    Tk_Class(tkwin), Tk_PathName(tkwin), width, height, x, y);
-    Tcl_AppendResult(interp, buffer, (char *) NULL);
-
+    sprintf(buffer, "\n%%%% %s item (%s, %d x %d)\n%.15g %.15g translate\n", Tk_Class(tkwin),
+            Tk_PathName(tkwin), width, height, x, y);
+    Tcl_AppendResult(interp, buffer, (char *)NULL);
 
     /* first try if the widget has its own "postscript" command. If it
      * exists, this will produce much better postscript than
@@ -817,33 +792,28 @@ CanvasPsWindow(Tcl_Interp * interp, Tk_Window tkwin, Tk_Canvas canvas, double x,
     Tcl_IncrRefCount(savePtr);
     Tcl_ResetResult(interp);
 #ifndef _LANG
-    sprintf (buffer, "%s postscript -prolog 0\n", Tk_PathName(tkwin));
+    sprintf(buffer, "%s postscript -prolog 0\n", Tk_PathName(tkwin));
     result = Tcl_Eval(interp, buffer);
 #else
-    obj = LangWidgetObj(interp,tkwin);
-    result = LangMethodCall(interp,obj,"postscript",1,2,"%s %d","-prolog",0);
+    obj = LangWidgetObj(interp, tkwin);
+    result = LangMethodCall(interp, obj, "postscript", 1, 2, "%s %d", "-prolog", 0);
     Tcl_DecrRefCount(obj);
 #endif /* _LANG */
     buffer1 = Tcl_GetObjResult(interp);
     Tcl_IncrRefCount(buffer1);
-    Tcl_SetObjResult(interp,savePtr);
+    Tcl_SetObjResult(interp, savePtr);
     Tcl_DecrRefCount(savePtr);
 
     if (result == TCL_OK) {
-	Tcl_AppendResult(interp,
-		"50 dict begin\nsave\ngsave\n",
-		(char *) NULL);
-	sprintf (buffer,
-		"0 %d moveto %d 0 rlineto 0 -%d rlineto -%d",
-		height, width, height, width);
-	Tcl_AppendResult(interp, buffer, (char *) NULL);
-	Tcl_AppendResult(interp, " 0 rlineto closepath\n",
-		"1.000 1.000 1.000 setrgbcolor AdjustColor\nfill\ngrestore\n",
-		Tcl_GetString(buffer1), "\nrestore\nend\n\n\n",
-		(char *) NULL);
-	Tcl_DStringFree(&buffer1);
+        Tcl_AppendResult(interp, "50 dict begin\nsave\ngsave\n", (char *)NULL);
+        sprintf(buffer, "0 %d moveto %d 0 rlineto 0 -%d rlineto -%d", height, width, height, width);
+        Tcl_AppendResult(interp, buffer, (char *)NULL);
+        Tcl_AppendResult(interp, " 0 rlineto closepath\n",
+                         "1.000 1.000 1.000 setrgbcolor AdjustColor\nfill\ngrestore\n",
+                         Tcl_GetString(buffer1), "\nrestore\nend\n\n\n", (char *)NULL);
+        Tcl_DStringFree(&buffer1);
 
-	return result;
+        return result;
     }
     Tcl_DecrRefCount(buffer1);
 
@@ -852,8 +822,8 @@ CanvasPsWindow(Tcl_Interp * interp, Tk_Window tkwin, Tk_Canvas canvas, double x,
      * We catch any BadMatch errors here
      */
 #ifdef X_GetImage
-    handle = Tk_CreateErrorHandler(Tk_Display(tkwin), BadMatch,
-	    X_GetImage, -1, xerrorhandler, (ClientData) tkwin);
+    handle = Tk_CreateErrorHandler(Tk_Display(tkwin), BadMatch, X_GetImage, -1, xerrorhandler,
+                                   (ClientData)tkwin);
 #endif
 
     /*
@@ -861,19 +831,19 @@ CanvasPsWindow(Tcl_Interp * interp, Tk_Window tkwin, Tk_Canvas canvas, double x,
      * values out of the XImage.
      */
 
-    ximage = XGetImage(Tk_Display(tkwin), Tk_WindowId(tkwin), 0, 0,
-	    (unsigned int)width, (unsigned int)height, AllPlanes, ZPixmap);
+    ximage = XGetImage(Tk_Display(tkwin), Tk_WindowId(tkwin), 0, 0, (unsigned int)width,
+                       (unsigned int)height, AllPlanes, ZPixmap);
 
 #ifdef X_GetImage
     Tk_DeleteErrorHandler(handle);
 #endif
 
-    if (ximage == (XImage*) NULL) {
-	return TCL_OK;
+    if (ximage == (XImage *)NULL) {
+        return TCL_OK;
     }
 
-    result = TkPostscriptImage(interp, tkwin,
-	    ((TkCanvas *)canvas)->psInfo, ximage, 0, 0, width, height);
+    result =
+        TkPostscriptImage(interp, tkwin, ((TkCanvas *)canvas)->psInfo, ximage, 0, 0, width, height);
 
     XDestroyImage(ximage);
     return result;
@@ -899,18 +869,18 @@ CanvasPsWindow(Tcl_Interp * interp, Tk_Window tkwin, Tk_Canvas canvas, double x,
  *--------------------------------------------------------------
  */
 
-static void
-ScaleWinItem(Tk_Canvas canvas, Tk_Item * itemPtr, double originX, double originY, double scaleX, double scaleY)
+static void ScaleWinItem(Tk_Canvas canvas, Tk_Item *itemPtr, double originX, double originY,
+                         double scaleX, double scaleY)
 {
-    WindowItem *winItemPtr = (WindowItem *) itemPtr;
+    WindowItem *winItemPtr = (WindowItem *)itemPtr;
 
-    winItemPtr->x = originX + scaleX*(winItemPtr->x - originX);
-    winItemPtr->y = originY + scaleY*(winItemPtr->y - originY);
+    winItemPtr->x = originX + scaleX * (winItemPtr->x - originX);
+    winItemPtr->y = originY + scaleY * (winItemPtr->y - originY);
     if (winItemPtr->width > 0) {
-	winItemPtr->width = (int) (scaleX*winItemPtr->width);
+        winItemPtr->width = (int)(scaleX * winItemPtr->width);
     }
     if (winItemPtr->height > 0) {
-	winItemPtr->height = (int) (scaleY*winItemPtr->height);
+        winItemPtr->height = (int)(scaleY * winItemPtr->height);
     }
     ComputeWindowBbox(canvas, winItemPtr);
 }
@@ -933,10 +903,9 @@ ScaleWinItem(Tk_Canvas canvas, Tk_Item * itemPtr, double originX, double originY
  *--------------------------------------------------------------
  */
 
-static void
-TranslateWinItem(Tk_Canvas canvas, Tk_Item * itemPtr, double deltaX, double deltaY)
+static void TranslateWinItem(Tk_Canvas canvas, Tk_Item *itemPtr, double deltaX, double deltaY)
 {
-    WindowItem *winItemPtr = (WindowItem *) itemPtr;
+    WindowItem *winItemPtr = (WindowItem *)itemPtr;
 
     winItemPtr->x += deltaX;
     winItemPtr->y += deltaY;
@@ -963,13 +932,12 @@ TranslateWinItem(Tk_Canvas canvas, Tk_Item * itemPtr, double deltaX, double delt
  *--------------------------------------------------------------
  */
 
-static void
-WinItemStructureProc(ClientData clientData, XEvent * eventPtr)
+static void WinItemStructureProc(ClientData clientData, XEvent *eventPtr)
 {
-    WindowItem *winItemPtr = (WindowItem *) clientData;
+    WindowItem *winItemPtr = (WindowItem *)clientData;
 
     if (eventPtr->type == DestroyNotify) {
-	winItemPtr->tkwin = NULL;
+        winItemPtr->tkwin = NULL;
     }
 }
 
@@ -991,14 +959,13 @@ WinItemStructureProc(ClientData clientData, XEvent * eventPtr)
  *--------------------------------------------------------------
  */
 
-static void
-WinItemRequestProc(ClientData clientData, Tk_Window tkwin)
+static void WinItemRequestProc(ClientData clientData, Tk_Window tkwin)
 {
-    WindowItem *winItemPtr = (WindowItem *) clientData;
+    WindowItem *winItemPtr = (WindowItem *)clientData;
 
     ComputeWindowBbox(winItemPtr->canvas, winItemPtr);
-    DisplayWinItem(winItemPtr->canvas, (Tk_Item *) winItemPtr,
-	    (Display *) NULL, (Drawable) None, 0, 0, 0, 0);
+    DisplayWinItem(winItemPtr->canvas, (Tk_Item *)winItemPtr, (Display *)NULL, (Drawable)None, 0, 0,
+                   0, 0);
 }
 
 /*
@@ -1018,19 +985,17 @@ WinItemRequestProc(ClientData clientData, Tk_Window tkwin)
  *--------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-static void
-WinItemLostSlaveProc(ClientData clientData, Tk_Window tkwin)
+/* ARGSUSED */
+static void WinItemLostSlaveProc(ClientData clientData, Tk_Window tkwin)
 {
-    WindowItem *winItemPtr = (WindowItem *) clientData;
+    WindowItem *winItemPtr = (WindowItem *)clientData;
     Tk_Window canvasTkwin = Tk_CanvasTkwin(winItemPtr->canvas);
 
-    Tk_DeleteEventHandler(winItemPtr->tkwin, StructureNotifyMask,
-	    WinItemStructureProc, (ClientData) winItemPtr);
+    Tk_DeleteEventHandler(winItemPtr->tkwin, StructureNotifyMask, WinItemStructureProc,
+                          (ClientData)winItemPtr);
     if (canvasTkwin != Tk_Parent(winItemPtr->tkwin)) {
-	Tk_UnmaintainGeometry(winItemPtr->tkwin, canvasTkwin);
+        Tk_UnmaintainGeometry(winItemPtr->tkwin, canvasTkwin);
     }
     Tk_UnmapWindow(winItemPtr->tkwin);
     winItemPtr->tkwin = NULL;
 }
-

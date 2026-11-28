@@ -15,8 +15,8 @@
 #include "tkWinInt.h"
 
 typedef struct ThreadSpecificData {
-    int initialized;            /* 0 means table below needs initializing. */
-    Tcl_HashTable windowTable;  /* The windowTable maps from HWND to
+    int initialized;           /* 0 means table below needs initializing. */
+    Tcl_HashTable windowTable; /* The windowTable maps from HWND to
 				 * Tk_Window handles. */
 } ThreadSpecificData;
 static Tcl_ThreadDataKey dataKey;
@@ -25,8 +25,7 @@ static Tcl_ThreadDataKey dataKey;
  * Forward declarations for procedures defined in this file:
  */
 
-static void		NotifyVisibility _ANSI_ARGS_((XEvent *eventPtr,
-			    TkWindow *winPtr));
+static void NotifyVisibility _ANSI_ARGS_((XEvent * eventPtr, TkWindow *winPtr));
 
 /*
  *----------------------------------------------------------------------
@@ -46,18 +45,17 @@ static void		NotifyVisibility _ANSI_ARGS_((XEvent *eventPtr,
  *----------------------------------------------------------------------
  */
 
-Window
-Tk_AttachHWND(Tk_Window tkwin, HWND hwnd)
+Window Tk_AttachHWND(Tk_Window tkwin, HWND hwnd)
 {
     int new;
     Tcl_HashEntry *entryPtr;
-    TkWinDrawable *twdPtr = (TkWinDrawable *) Tk_WindowId(tkwin);
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-            Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    TkWinDrawable *twdPtr = (TkWinDrawable *)Tk_WindowId(tkwin);
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
 
     if (!tsdPtr->initialized) {
-	Tcl_InitHashTable(&tsdPtr->windowTable, TCL_ONE_WORD_KEYS);
-	tsdPtr->initialized = 1;
+        Tcl_InitHashTable(&tsdPtr->windowTable, TCL_ONE_WORD_KEYS);
+        tsdPtr->initialized = 1;
     }
 
     /*
@@ -66,13 +64,12 @@ Tk_AttachHWND(Tk_Window tkwin, HWND hwnd)
      */
 
     if (twdPtr == NULL) {
-	twdPtr = (TkWinDrawable*) ckalloc(sizeof(TkWinDrawable));
-	twdPtr->type = TWD_WINDOW;
-	twdPtr->window.winPtr = (TkWindow *) tkwin;
+        twdPtr = (TkWinDrawable *)ckalloc(sizeof(TkWinDrawable));
+        twdPtr->type = TWD_WINDOW;
+        twdPtr->window.winPtr = (TkWindow *)tkwin;
     } else if (twdPtr->window.handle != NULL) {
-	entryPtr = Tcl_FindHashEntry(&tsdPtr->windowTable,
-		(char *)twdPtr->window.handle);
-	Tcl_DeleteHashEntry(entryPtr);
+        entryPtr = Tcl_FindHashEntry(&tsdPtr->windowTable, (char *)twdPtr->window.handle);
+        Tcl_DeleteHashEntry(entryPtr);
     }
 
     /*
@@ -82,7 +79,6 @@ Tk_AttachHWND(Tk_Window tkwin, HWND hwnd)
     twdPtr->window.handle = hwnd;
     entryPtr = Tcl_CreateHashEntry(&tsdPtr->windowTable, (char *)hwnd, &new);
     Tcl_SetHashValue(entryPtr, (ClientData)tkwin);
-
 
     return (Window)twdPtr;
 }
@@ -104,20 +100,19 @@ Tk_AttachHWND(Tk_Window tkwin, HWND hwnd)
  *----------------------------------------------------------------------
  */
 
-Tk_Window
-Tk_HWNDToWindow(HWND hwnd)
+Tk_Window Tk_HWNDToWindow(HWND hwnd)
 {
     Tcl_HashEntry *entryPtr;
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-            Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
 
     if (!tsdPtr->initialized) {
-	Tcl_InitHashTable(&tsdPtr->windowTable, TCL_ONE_WORD_KEYS);
-	tsdPtr->initialized = 1;
+        Tcl_InitHashTable(&tsdPtr->windowTable, TCL_ONE_WORD_KEYS);
+        tsdPtr->initialized = 1;
     }
-    entryPtr = Tcl_FindHashEntry(&tsdPtr->windowTable, (char*)hwnd);
+    entryPtr = Tcl_FindHashEntry(&tsdPtr->windowTable, (char *)hwnd);
     if (entryPtr != NULL) {
-	return (Tk_Window) Tcl_GetHashValue(entryPtr);
+        return (Tk_Window)Tcl_GetHashValue(entryPtr);
     }
     return NULL;
 }
@@ -138,15 +133,14 @@ Tk_HWNDToWindow(HWND hwnd)
  *----------------------------------------------------------------------
  */
 
-HWND
-Tk_GetHWND(Window window)
+HWND Tk_GetHWND(Window window)
 {
     if (window != None) {
-	TkWinDrawable *twdPtr = (TkWinDrawable *) window;
-	return twdPtr->window.handle;
+        TkWinDrawable *twdPtr = (TkWinDrawable *)window;
+        return twdPtr->window.handle;
     } else {
         /* None is returned for Root Window */
-	return GetDesktopWindow();
+        return GetDesktopWindow();
     }
 }
 
@@ -168,8 +162,7 @@ Tk_GetHWND(Window window)
  *----------------------------------------------------------------------
  */
 
-void
-TkpPrintWindowId(char * buf, Window window)
+void TkpPrintWindowId(char *buf, Window window)
 {
     HWND hwnd = (window) ? Tk_GetHWND(window) : 0;
     /*
@@ -201,8 +194,7 @@ TkpPrintWindowId(char * buf, Window window)
  *----------------------------------------------------------------------
  */
 
-int
-TkpScanWindowId(Tcl_Interp * interp, Tcl_Obj * string, Window * idPtr)
+int TkpScanWindowId(Tcl_Interp *interp, Tcl_Obj *string, Window *idPtr)
 {
     Tk_Window tkwin;
     Window number;
@@ -213,17 +205,17 @@ TkpScanWindowId(Tcl_Interp * interp, Tcl_Obj * string, Window * idPtr)
      */
     if (
 #ifdef _WIN64
-	(sscanf(string, "0x%p", &number) != 1) &&
+        (sscanf(string, "0x%p", &number) != 1) &&
 #endif
-	Tcl_GetIntFromObj(interp, string, (int *)&number) != TCL_OK) {
-	return TCL_ERROR;
+        Tcl_GetIntFromObj(interp, string, (int *)&number) != TCL_OK) {
+        return TCL_ERROR;
     }
 
     tkwin = Tk_HWNDToWindow((HWND)number);
     if (tkwin) {
-	*idPtr = Tk_WindowId(tkwin);
+        *idPtr = Tk_WindowId(tkwin);
     } else {
-	*idPtr = None;
+        *idPtr = None;
     }
     return TCL_OK;
 }
@@ -245,32 +237,29 @@ TkpScanWindowId(Tcl_Interp * interp, Tcl_Obj * string, Window * idPtr)
  *----------------------------------------------------------------------
  */
 
-Window
-TkpMakeWindow(TkWindow * winPtr, Window parent)
+Window TkpMakeWindow(TkWindow *winPtr, Window parent)
 {
     HWND parentWin;
     int style;
     HWND hwnd;
 
     if (parent != None) {
-	parentWin = Tk_GetHWND(parent);
-	style = WS_CHILD | WS_CLIPCHILDREN | WS_CLIPSIBLINGS;
+        parentWin = Tk_GetHWND(parent);
+        style = WS_CHILD | WS_CLIPCHILDREN | WS_CLIPSIBLINGS;
     } else {
 #ifdef __OPEN32__
-	/* Open32 treats topmost windows specially, so we keep any
+        /* Open32 treats topmost windows specially, so we keep any
 	   window as not a toplevel. */
-	if (tmpParent == NULL) {
-	    tmpParent = CreateWindow(TK_WIN_CHILD_CLASS_NAME, "", WS_POPUP,
-				     0, 0,
-				     0, 0,
-				     NULL, NULL, TkWinGetAppInstance(), NULL);
-	    ShowWindow(tmpParent, SW_HIDE);
-	}
-	parentWin = tmpParent;
-	style = WS_CHILD | WS_CLIPCHILDREN | WS_CLIPSIBLINGS;
+        if (tmpParent == NULL) {
+            tmpParent = CreateWindow(TK_WIN_CHILD_CLASS_NAME, "", WS_POPUP, 0, 0, 0, 0, NULL, NULL,
+                                     TkWinGetAppInstance(), NULL);
+            ShowWindow(tmpParent, SW_HIDE);
+        }
+        parentWin = tmpParent;
+        style = WS_CHILD | WS_CLIPCHILDREN | WS_CLIPSIBLINGS;
 #else
-	parentWin = NULL;
-	style = WS_POPUP | WS_CLIPCHILDREN;
+        parentWin = NULL;
+        style = WS_POPUP | WS_CLIPCHILDREN;
 #endif
     }
 
@@ -279,11 +268,10 @@ TkpMakeWindow(TkWindow * winPtr, Window parent)
      * stacking order.
      */
 
-    hwnd = CreateWindowEx(WS_EX_NOPARENTNOTIFY, TK_WIN_CHILD_CLASS_NAME, NULL,
-	    style, Tk_X(winPtr), Tk_Y(winPtr), Tk_Width(winPtr),
-	    Tk_Height(winPtr), parentWin, NULL, Tk_GetHINSTANCE(), NULL);
-    SetWindowPos(hwnd, HWND_TOP, 0, 0, 0, 0,
-		    SWP_NOACTIVATE | SWP_NOMOVE | SWP_NOSIZE);
+    hwnd = CreateWindowEx(WS_EX_NOPARENTNOTIFY, TK_WIN_CHILD_CLASS_NAME, NULL, style, Tk_X(winPtr),
+                          Tk_Y(winPtr), Tk_Width(winPtr), Tk_Height(winPtr), parentWin, NULL,
+                          Tk_GetHINSTANCE(), NULL);
+    SetWindowPos(hwnd, HWND_TOP, 0, 0, 0, 0, SWP_NOACTIVATE | SWP_NOMOVE | SWP_NOSIZE);
     return Tk_AttachHWND((Tk_Window)winPtr, hwnd);
 }
 
@@ -304,15 +292,14 @@ TkpMakeWindow(TkWindow * winPtr, Window parent)
  *----------------------------------------------------------------------
  */
 
-void
-XDestroyWindow(Display* display, Window w)
+void XDestroyWindow(Display *display, Window w)
 {
     Tcl_HashEntry *entryPtr;
     TkWinDrawable *twdPtr = (TkWinDrawable *)w;
     TkWindow *winPtr = TkWinGetWinPtr(w);
     HWND hwnd = Tk_GetHWND(w);
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-            Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
 
     display->request++;
 
@@ -323,9 +310,9 @@ XDestroyWindow(Display* display, Window w)
 
     TkPointerDeadWindow(winPtr);
 
-    entryPtr = Tcl_FindHashEntry(&tsdPtr->windowTable, (char*)hwnd);
+    entryPtr = Tcl_FindHashEntry(&tsdPtr->windowTable, (char *)hwnd);
     if (entryPtr != NULL) {
-	Tcl_DeleteHashEntry(entryPtr);
+        Tcl_DeleteHashEntry(entryPtr);
     }
 
     ckfree((char *)twdPtr);
@@ -336,7 +323,7 @@ XDestroyWindow(Display* display, Window w)
      */
 
     if (hwnd != NULL && !(winPtr->flags & TK_DONT_DESTROY_WINDOW)) {
-	DestroyWindow(hwnd);
+        DestroyWindow(hwnd);
     }
 }
 
@@ -357,8 +344,7 @@ XDestroyWindow(Display* display, Window w)
  *----------------------------------------------------------------------
  */
 
-void
-XMapWindow(Display* display, Window w)
+void XMapWindow(Display *display, Window w)
 {
     XEvent event;
     TkWindow *parentPtr;
@@ -376,24 +362,23 @@ XMapWindow(Display* display, Window w)
      */
 
     if (!(winPtr->flags & TK_TOP_HIERARCHY)) {
-	for (parentPtr = winPtr->parentPtr; ;
-	        parentPtr = parentPtr->parentPtr) {
-	    if ((parentPtr == NULL) || !(parentPtr->flags & TK_MAPPED)) {
-		return;
-	    }
-	    if (parentPtr->flags & TK_TOP_HIERARCHY) {
-		break;
-	    }
-	}
+        for (parentPtr = winPtr->parentPtr;; parentPtr = parentPtr->parentPtr) {
+            if ((parentPtr == NULL) || !(parentPtr->flags & TK_MAPPED)) {
+                return;
+            }
+            if (parentPtr->flags & TK_TOP_HIERARCHY) {
+                break;
+            }
+        }
     } else {
-	event.type = MapNotify;
-	event.xmap.serial = display->request;
-	event.xmap.send_event = False;
-	event.xmap.display = display;
-	event.xmap.event = winPtr->window;
-	event.xmap.window = winPtr->window;
-	event.xmap.override_redirect = winPtr->atts.override_redirect;
-	Tk_QueueWindowEvent(&event, TCL_QUEUE_TAIL);
+        event.type = MapNotify;
+        event.xmap.serial = display->request;
+        event.xmap.send_event = False;
+        event.xmap.display = display;
+        event.xmap.event = winPtr->window;
+        event.xmap.window = winPtr->window;
+        event.xmap.override_redirect = winPtr->atts.override_redirect;
+        Tk_QueueWindowEvent(&event, TCL_QUEUE_TAIL);
     }
 
     /*
@@ -430,18 +415,16 @@ XMapWindow(Display* display, Window w)
  *----------------------------------------------------------------------
  */
 
-static void
-NotifyVisibility(XEvent * eventPtr, TkWindow * winPtr)
+static void NotifyVisibility(XEvent *eventPtr, TkWindow *winPtr)
 {
     if (winPtr->atts.event_mask & VisibilityChangeMask) {
-	eventPtr->xvisibility.window = winPtr->window;
-	Tk_QueueWindowEvent(eventPtr, TCL_QUEUE_TAIL);
+        eventPtr->xvisibility.window = winPtr->window;
+        Tk_QueueWindowEvent(eventPtr, TCL_QUEUE_TAIL);
     }
-    for (winPtr = winPtr->childList; winPtr != NULL;
-	    winPtr = winPtr->nextPtr) {
-	if (winPtr->flags & TK_MAPPED) {
-	    NotifyVisibility(eventPtr, winPtr);
-	}
+    for (winPtr = winPtr->childList; winPtr != NULL; winPtr = winPtr->nextPtr) {
+        if (winPtr->flags & TK_MAPPED) {
+            NotifyVisibility(eventPtr, winPtr);
+        }
     }
 }
 
@@ -462,8 +445,7 @@ NotifyVisibility(XEvent * eventPtr, TkWindow * winPtr)
  *----------------------------------------------------------------------
  */
 
-void
-XUnmapWindow(Display* display, Window w)
+void XUnmapWindow(Display *display, Window w)
 {
     XEvent event;
     TkWindow *winPtr = TkWinGetWinPtr(w);
@@ -479,14 +461,14 @@ XUnmapWindow(Display* display, Window w)
     winPtr->flags &= ~TK_MAPPED;
 
     if (winPtr->flags & TK_WIN_MANAGED) {
-	event.type = UnmapNotify;
-	event.xunmap.serial = display->request;
-	event.xunmap.send_event = False;
-	event.xunmap.display = display;
-	event.xunmap.event = winPtr->window;
-	event.xunmap.window = winPtr->window;
-	event.xunmap.from_configure = False;
-	Tk_HandleEvent(&event);
+        event.type = UnmapNotify;
+        event.xunmap.serial = display->request;
+        event.xunmap.send_event = False;
+        event.xunmap.display = display;
+        event.xunmap.event = winPtr->window;
+        event.xunmap.window = winPtr->window;
+        event.xunmap.from_configure = False;
+        Tk_HandleEvent(&event);
     }
 }
 
@@ -506,8 +488,8 @@ XUnmapWindow(Display* display, Window w)
  *----------------------------------------------------------------------
  */
 
-void
-XMoveResizeWindow(Display* display, Window w, int x, int y, unsigned int width, unsigned int height)
+void XMoveResizeWindow(Display *display, Window w, int x, int y, unsigned int width,
+                       unsigned int height)
 {
     display->request++;
     MoveWindow(Tk_GetHWND(w), x, y, width, height, TRUE);
@@ -529,15 +511,13 @@ XMoveResizeWindow(Display* display, Window w, int x, int y, unsigned int width, 
  *----------------------------------------------------------------------
  */
 
-void
-XMoveWindow(Display* display, Window w, int x, int y)
+void XMoveWindow(Display *display, Window w, int x, int y)
 {
     TkWindow *winPtr = TkWinGetWinPtr(w);
 
     display->request++;
 
-    MoveWindow(Tk_GetHWND(w), x, y, winPtr->changes.width,
-	    winPtr->changes.height, TRUE);
+    MoveWindow(Tk_GetHWND(w), x, y, winPtr->changes.width, winPtr->changes.height, TRUE);
 }
 
 /*
@@ -556,15 +536,13 @@ XMoveWindow(Display* display, Window w, int x, int y)
  *----------------------------------------------------------------------
  */
 
-void
-XResizeWindow(Display* display, Window w, unsigned int width, unsigned int height)
+void XResizeWindow(Display *display, Window w, unsigned int width, unsigned int height)
 {
     TkWindow *winPtr = TkWinGetWinPtr(w);
 
     display->request++;
 
-    MoveWindow(Tk_GetHWND(w), winPtr->changes.x, winPtr->changes.y, width,
-	    height, TRUE);
+    MoveWindow(Tk_GetHWND(w), winPtr->changes.x, winPtr->changes.y, width, height, TRUE);
 }
 
 /*
@@ -583,8 +561,7 @@ XResizeWindow(Display* display, Window w, unsigned int width, unsigned int heigh
  *----------------------------------------------------------------------
  */
 
-void
-XRaiseWindow(Display* display, Window w)
+void XRaiseWindow(Display *display, Window w)
 {
     HWND window = Tk_GetHWND(w);
     TkWinSetWindowPos(window, NULL, Above);
@@ -605,8 +582,7 @@ XRaiseWindow(Display* display, Window w)
  *
  *----------------------------------------------------------------------
  */
-void
-XLowerWindow(Display* display, Window w)
+void XLowerWindow(Display *display, Window w)
 {
     HWND window = Tk_GetHWND(w);
     TkWinSetWindowPos(window, NULL, Below);
@@ -631,8 +607,7 @@ XLowerWindow(Display* display, Window w)
  *----------------------------------------------------------------------
  */
 
-void
-XConfigureWindow(Display* display, Window w, unsigned int value_mask, XWindowChanges* values)
+void XConfigureWindow(Display *display, Window w, unsigned int value_mask, XWindowChanges *values)
 {
     TkWindow *winPtr = TkWinGetWinPtr(w);
     HWND hwnd = Tk_GetHWND(w);
@@ -643,9 +618,9 @@ XConfigureWindow(Display* display, Window w, unsigned int value_mask, XWindowCha
      * Change the shape and/or position of the window.
      */
 
-    if (value_mask & (CWX|CWY|CWWidth|CWHeight)) {
-	MoveWindow(hwnd, winPtr->changes.x, winPtr->changes.y,
-		winPtr->changes.width, winPtr->changes.height, TRUE);
+    if (value_mask & (CWX | CWY | CWWidth | CWHeight)) {
+        MoveWindow(hwnd, winPtr->changes.x, winPtr->changes.y, winPtr->changes.width,
+                   winPtr->changes.height, TRUE);
     }
 
     /*
@@ -653,13 +628,13 @@ XConfigureWindow(Display* display, Window w, unsigned int value_mask, XWindowCha
      */
 
     if (value_mask & CWStackMode) {
-	HWND sibling;
-	if ((value_mask & CWSibling) && (values->sibling != None)) {
-	    sibling = Tk_GetHWND(values->sibling);
-	} else {
-	    sibling = NULL;
-	}
-	TkWinSetWindowPos(hwnd, sibling, values->stack_mode);
+        HWND sibling;
+        if ((value_mask & CWSibling) && (values->sibling != None)) {
+            sibling = Tk_GetHWND(values->sibling);
+        } else {
+            sibling = NULL;
+        }
+        TkWinSetWindowPos(hwnd, sibling, values->stack_mode);
     }
 }
 
@@ -679,8 +654,7 @@ XConfigureWindow(Display* display, Window w, unsigned int value_mask, XWindowCha
  *----------------------------------------------------------------------
  */
 
-void
-XClearWindow(Display* display, Window w)
+void XClearWindow(Display *display, Window w)
 {
     RECT rc;
     HBRUSH brush;
@@ -725,11 +699,11 @@ XClearWindow(Display* display, Window w)
  *----------------------------------------------------------------------
  */
 
-void
-XChangeWindowAttributes(Display* display, Window w, unsigned long valueMask, XSetWindowAttributes* attributes)
+void XChangeWindowAttributes(Display *display, Window w, unsigned long valueMask,
+                             XSetWindowAttributes *attributes)
 {
     if (valueMask & CWCursor) {
-	XDefineCursor(display, w, attributes->cursor);
+        XDefineCursor(display, w, attributes->cursor);
     }
 }
 
@@ -750,8 +724,7 @@ XChangeWindowAttributes(Display* display, Window w, unsigned long valueMask, XSe
  *----------------------------------------------------------------------
  */
 
-void
-TkWinSetWindowPos(HWND hwnd, HWND siblingHwnd, int pos)
+void TkWinSetWindowPos(HWND hwnd, HWND siblingHwnd, int pos)
 {
     HWND temp;
 
@@ -761,19 +734,17 @@ TkWinSetWindowPos(HWND hwnd, HWND siblingHwnd, int pos)
      */
 
     if (siblingHwnd) {
-	if (pos == Above) {
-	    SetWindowPos(hwnd, siblingHwnd, 0, 0, 0, 0,
-		    SWP_NOACTIVATE | SWP_NOMOVE | SWP_NOSIZE);
-	    temp = hwnd;
-	    hwnd = siblingHwnd;
-	    siblingHwnd = temp;
-	}
+        if (pos == Above) {
+            SetWindowPos(hwnd, siblingHwnd, 0, 0, 0, 0, SWP_NOACTIVATE | SWP_NOMOVE | SWP_NOSIZE);
+            temp = hwnd;
+            hwnd = siblingHwnd;
+            siblingHwnd = temp;
+        }
     } else {
-	siblingHwnd = (pos == Above) ? HWND_TOP : HWND_BOTTOM;
+        siblingHwnd = (pos == Above) ? HWND_TOP : HWND_BOTTOM;
     }
 
-    SetWindowPos(hwnd, siblingHwnd, 0, 0, 0, 0,
-	    SWP_NOACTIVATE | SWP_NOMOVE | SWP_NOSIZE);
+    SetWindowPos(hwnd, siblingHwnd, 0, 0, 0, 0, SWP_NOACTIVATE | SWP_NOMOVE | SWP_NOSIZE);
 }
 
 /*
@@ -794,28 +765,23 @@ TkWinSetWindowPos(HWND hwnd, HWND siblingHwnd, int pos)
  *----------------------------------------------------------------------
  */
 
-int
-TkpWindowWasRecentlyDeleted(Window win, TkDisplay * dispPtr)
+int TkpWindowWasRecentlyDeleted(Window win, TkDisplay *dispPtr)
 {
     return 0;
 }
 
-int
-XGetWindowAttributes(Display* display, Window w, XWindowAttributes* attrib)
+int XGetWindowAttributes(Display *display, Window w, XWindowAttributes *attrib)
 {
     HWND hwnd = Tk_GetHWND(w);
-    memset(attrib,0,sizeof(*attrib));
+    memset(attrib, 0, sizeof(*attrib));
     if (hwnd) {
-	RECT rc;
-	GetWindowRect(hwnd, &rc);
-	attrib->width  = rc.right - rc.left;
-	attrib->height = rc.bottom - rc.top;
-	attrib->x      = rc.left;
-	attrib->y      = rc.top;
-	return 1;
+        RECT rc;
+        GetWindowRect(hwnd, &rc);
+        attrib->width = rc.right - rc.left;
+        attrib->height = rc.bottom - rc.top;
+        attrib->x = rc.left;
+        attrib->y = rc.top;
+        return 1;
     }
     return 0;
 }
-
-
-

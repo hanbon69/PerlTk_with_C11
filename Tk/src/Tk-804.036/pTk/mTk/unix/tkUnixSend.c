@@ -25,17 +25,17 @@
  */
 
 typedef struct RegisteredInterp {
-    char *name;			/* Interpreter's name (malloc-ed). */
-    Tcl_Interp *interp;		/* Interpreter associated with name.  NULL
+    char *name;         /* Interpreter's name (malloc-ed). */
+    Tcl_Interp *interp; /* Interpreter associated with name.  NULL
 				 * means that the application was unregistered
 				 * or deleted while a send was in progress
 				 * to it. */
-    TkDisplay *dispPtr;		/* Display for the application.  Needed
+    TkDisplay *dispPtr; /* Display for the application.  Needed
 				 * because we may need to unregister the
 				 * interpreter after its main window has
 				 * been deleted. */
     struct RegisteredInterp *nextPtr;
-				/* Next in list of names associated
+    /* Next in list of names associated
 				 * with interps in this process.
 				 * NULL means end of list. */
 } RegisteredInterp;
@@ -55,19 +55,19 @@ typedef struct RegisteredInterp {
  */
 
 typedef struct NameRegistry {
-    TkDisplay *dispPtr;		/* Display from which the registry was
+    TkDisplay *dispPtr;       /* Display from which the registry was
 				 * read. */
-    int locked;			/* Non-zero means that the display was
+    int locked;               /* Non-zero means that the display was
 				 * locked when the property was read in. */
-    int modified;		/* Non-zero means that the property has
+    int modified;             /* Non-zero means that the property has
 				 * been modified, so it needs to be written
 				 * out when the NameRegistry is closed. */
-    unsigned long propLength;	/* Length of the property, in bytes. */
-    char *property;		/* The contents of the property, or NULL
+    unsigned long propLength; /* Length of the property, in bytes. */
+    char *property;           /* The contents of the property, or NULL
 				 * if none.  See format description above;
 				 * this is *not* terminated by the first
 				 * null character.  Dynamically allocated. */
-    int allocedByX;		/* Non-zero means must free property with
+    int allocedByX;           /* Non-zero means must free property with
 				 * XFree;  zero means use ckfree. */
 } NameRegistry;
 
@@ -82,36 +82,36 @@ typedef struct NameRegistry {
  */
 
 typedef struct PendingCommand {
-    int serial;			/* Serial number expected in
+    int serial;         /* Serial number expected in
 				 * result. */
-    TkDisplay *dispPtr;		/* Display being used for communication. */
-    CONST char *target;		/* Name of interpreter command is
+    TkDisplay *dispPtr; /* Display being used for communication. */
+    CONST char *target; /* Name of interpreter command is
 				 * being sent to. */
-    Window commWindow;		/* Target's communication window. */
-    Tcl_Interp *interp;		/* Interpreter from which the send
+    Window commWindow;  /* Target's communication window. */
+    Tcl_Interp *interp; /* Interpreter from which the send
 				 * was invoked. */
-    int code;			/* Tcl return code for command
+    int code;           /* Tcl return code for command
 				 * will be stored here. */
-    char *result;		/* String result for command (malloc'ed),
+    char *result;       /* String result for command (malloc'ed),
 				 * or NULL. */
-    char *errorInfo;		/* Information for "errorInfo" variable,
+    char *errorInfo;    /* Information for "errorInfo" variable,
 				 * or NULL (malloc'ed). */
-    char *errorCode;		/* Information for "errorCode" variable,
+    char *errorCode;    /* Information for "errorCode" variable,
 				 * or NULL (malloc'ed). */
-    int gotResponse;		/* 1 means a response has been received,
+    int gotResponse;    /* 1 means a response has been received,
 				 * 0 means the command is still outstanding. */
     struct PendingCommand *nextPtr;
-				/* Next in list of all outstanding
+    /* Next in list of all outstanding
 				 * commands.  NULL means end of
 				 * list. */
 } PendingCommand;
 
 typedef struct ThreadSpecificData {
     PendingCommand *pendingCommands;
-                                /* List of all commands currently
+    /* List of all commands currently
 				 * being waited for. */
     RegisteredInterp *interpListPtr;
-                                /* List of all interpreters registered
+    /* List of all interpreters registered
 				 * in the current process. */
 } ThreadSpecificData;
 static Tcl_ThreadDataKey dataKey;
@@ -217,31 +217,22 @@ static int sendDebug = 0;
  * Forward declarations for procedures defined later in this file:
  */
 
-static int		AppendErrorProc _ANSI_ARGS_((ClientData clientData,
-				XErrorEvent *errorPtr));
-static void		AppendPropCarefully _ANSI_ARGS_((Display *display,
-			    Window window, Atom property, char *value,
-			    int length, PendingCommand *pendingPtr));
-static void		DeleteProc _ANSI_ARGS_((ClientData clientData));
-static void		RegAddName _ANSI_ARGS_((NameRegistry *regPtr,
-			    CONST char *name, Window commWindow));
-static void		RegClose _ANSI_ARGS_((NameRegistry *regPtr));
-static void		RegDeleteName _ANSI_ARGS_((NameRegistry *regPtr,
-			    CONST char *name));
-static Window		RegFindName _ANSI_ARGS_((NameRegistry *regPtr,
-			    CONST char *name));
-static NameRegistry *	RegOpen _ANSI_ARGS_((Tcl_Interp *interp,
-			    TkDisplay *dispPtr, int lock));
-static void		SendEventProc _ANSI_ARGS_((ClientData clientData,
-			    XEvent *eventPtr));
-static int		SendInit _ANSI_ARGS_((Tcl_Interp *interp,
-			    TkDisplay *dispPtr));
-static Tk_RestrictAction SendRestrictProc _ANSI_ARGS_((ClientData clientData,
-			    XEvent *eventPtr));
-static int		ServerSecure _ANSI_ARGS_((TkDisplay *dispPtr));
-static void		UpdateCommWindow _ANSI_ARGS_((TkDisplay *dispPtr));
-static int		ValidateName _ANSI_ARGS_((TkDisplay *dispPtr,
-			    CONST char *name, Window commWindow, int oldOK));
+static int AppendErrorProc _ANSI_ARGS_((ClientData clientData, XErrorEvent *errorPtr));
+static void AppendPropCarefully _ANSI_ARGS_((Display * display, Window window, Atom property,
+                                             char *value, int length, PendingCommand *pendingPtr));
+static void DeleteProc _ANSI_ARGS_((ClientData clientData));
+static void RegAddName _ANSI_ARGS_((NameRegistry * regPtr, CONST char *name, Window commWindow));
+static void RegClose _ANSI_ARGS_((NameRegistry * regPtr));
+static void RegDeleteName _ANSI_ARGS_((NameRegistry * regPtr, CONST char *name));
+static Window RegFindName _ANSI_ARGS_((NameRegistry * regPtr, CONST char *name));
+static NameRegistry *RegOpen _ANSI_ARGS_((Tcl_Interp * interp, TkDisplay *dispPtr, int lock));
+static void SendEventProc _ANSI_ARGS_((ClientData clientData, XEvent *eventPtr));
+static int SendInit _ANSI_ARGS_((Tcl_Interp * interp, TkDisplay *dispPtr));
+static Tk_RestrictAction SendRestrictProc _ANSI_ARGS_((ClientData clientData, XEvent *eventPtr));
+static int ServerSecure _ANSI_ARGS_((TkDisplay * dispPtr));
+static void UpdateCommWindow _ANSI_ARGS_((TkDisplay * dispPtr));
+static int ValidateName _ANSI_ARGS_((TkDisplay * dispPtr, CONST char *name, Window commWindow,
+                                     int oldOK));
 
 /*
  *----------------------------------------------------------------------
@@ -263,8 +254,7 @@ static int		ValidateName _ANSI_ARGS_((TkDisplay *dispPtr,
  *----------------------------------------------------------------------
  */
 
-static NameRegistry *
-RegOpen(Tcl_Interp * interp, TkDisplay * dispPtr, int lock)
+static NameRegistry *RegOpen(Tcl_Interp *interp, TkDisplay *dispPtr, int lock)
 {
     NameRegistry *regPtr;
     int result, actualFormat;
@@ -272,48 +262,44 @@ RegOpen(Tcl_Interp * interp, TkDisplay * dispPtr, int lock)
     Atom actualType;
 
     if (dispPtr->commTkwin == NULL) {
-	SendInit(interp, dispPtr);
+        SendInit(interp, dispPtr);
     }
 
-    regPtr = (NameRegistry *) ckalloc(sizeof(NameRegistry));
+    regPtr = (NameRegistry *)ckalloc(sizeof(NameRegistry));
     regPtr->dispPtr = dispPtr;
     regPtr->locked = 0;
     regPtr->modified = 0;
     regPtr->allocedByX = 1;
 
     if (lock && !sendDebug) {
-	XGrabServer(dispPtr->display);
-	regPtr->locked = 1;
+        XGrabServer(dispPtr->display);
+        regPtr->locked = 1;
     }
 
     /*
      * Read the registry property.
      */
 
-    result = XGetWindowProperty(dispPtr->display,
-	    RootWindow(dispPtr->display, 0),
-	    dispPtr->registryProperty, 0, MAX_PROP_WORDS,
-	    False, XA_STRING, &actualType, &actualFormat,
-	    &regPtr->propLength, &bytesAfter,
-	    (unsigned char **) &regPtr->property);
+    result = XGetWindowProperty(dispPtr->display, RootWindow(dispPtr->display, 0),
+                                dispPtr->registryProperty, 0, MAX_PROP_WORDS, False, XA_STRING,
+                                &actualType, &actualFormat, &regPtr->propLength, &bytesAfter,
+                                (unsigned char **)&regPtr->property);
 
     if (actualType == None) {
-	regPtr->propLength = 0;
-	regPtr->property = NULL;
-    } else if ((result != Success) || (actualFormat != 8)
-	    || (actualType != XA_STRING)) {
-	/*
+        regPtr->propLength = 0;
+        regPtr->property = NULL;
+    } else if ((result != Success) || (actualFormat != 8) || (actualType != XA_STRING)) {
+        /*
 	 * The property is improperly formed;  delete it.
 	 */
 
-	if (regPtr->property != NULL) {
-	    XFree(regPtr->property);
-	    regPtr->propLength = 0;
-	    regPtr->property = NULL;
-	}
-	XDeleteProperty(dispPtr->display,
-		RootWindow(dispPtr->display, 0),
-		dispPtr->registryProperty);
+        if (regPtr->property != NULL) {
+            XFree(regPtr->property);
+            regPtr->propLength = 0;
+            regPtr->property = NULL;
+        }
+        XDeleteProperty(dispPtr->display, RootWindow(dispPtr->display, 0),
+                        dispPtr->registryProperty);
     }
 
     /*
@@ -324,9 +310,9 @@ RegOpen(Tcl_Interp * interp, TkDisplay * dispPtr, int lock)
      * like it shouldn't be).
      */
 
-    if ((regPtr->propLength > 0) && (regPtr->property != NULL)
-	    && (regPtr->property[regPtr->propLength-1] != 0)) {
-	regPtr->propLength++;
+    if ((regPtr->propLength > 0) && (regPtr->property != NULL) &&
+        (regPtr->property[regPtr->propLength - 1] != 0)) {
+        regPtr->propLength++;
     }
     return regPtr;
 }
@@ -351,31 +337,30 @@ RegOpen(Tcl_Interp * interp, TkDisplay * dispPtr, int lock)
  *----------------------------------------------------------------------
  */
 
-static Window
-RegFindName(NameRegistry * regPtr, CONST char * name)
+static Window RegFindName(NameRegistry *regPtr, CONST char *name)
 {
     char *p, *entry;
     unsigned int id;
 
-    for (p = regPtr->property; (p-regPtr->property) < (int) regPtr->propLength; ) {
-	entry = p;
-	while ((*p != 0) && (!isspace(UCHAR(*p)))) {
-	    p++;
-	}
-	if ((*p != 0) && (strcmp(name, p+1) == 0)) {
-	    if (sscanf(entry, "%x", &id) == 1) {
-		/*
+    for (p = regPtr->property; (p - regPtr->property) < (int)regPtr->propLength;) {
+        entry = p;
+        while ((*p != 0) && (!isspace(UCHAR(*p)))) {
+            p++;
+        }
+        if ((*p != 0) && (strcmp(name, p + 1) == 0)) {
+            if (sscanf(entry, "%x", &id) == 1) {
+                /*
 		 * Must cast from an unsigned int to a Window in case we
 		 * are on a 64-bit architecture.
 		 */
 
-		return (Window) id;
-	    }
-	}
-	while (*p != 0) {
-	    p++;
-	}
-	p++;
+                return (Window)id;
+            }
+        }
+        while (*p != 0) {
+            p++;
+        }
+        p++;
     }
     return None;
 }
@@ -399,43 +384,42 @@ RegFindName(NameRegistry * regPtr, CONST char * name)
  *----------------------------------------------------------------------
  */
 
-static void
-RegDeleteName(NameRegistry * regPtr, CONST char * name)
+static void RegDeleteName(NameRegistry *regPtr, CONST char *name)
 {
     char *p, *entry, *entryName;
     int count;
 
-    for (p = regPtr->property; (p-regPtr->property) < (int) regPtr->propLength; ) {
-	entry = p;
-	while ((*p != 0) && (!isspace(UCHAR(*p)))) {
-	    p++;
-	}
-	if (*p != 0) {
-	    p++;
-	}
-	entryName = p;
-	while (*p != 0) {
-	    p++;
-	}
-	p++;
-	if ((strcmp(name, entryName) == 0)) {
-	    /*
+    for (p = regPtr->property; (p - regPtr->property) < (int)regPtr->propLength;) {
+        entry = p;
+        while ((*p != 0) && (!isspace(UCHAR(*p)))) {
+            p++;
+        }
+        if (*p != 0) {
+            p++;
+        }
+        entryName = p;
+        while (*p != 0) {
+            p++;
+        }
+        p++;
+        if ((strcmp(name, entryName) == 0)) {
+            /*
 	     * Found the matching entry.  Copy everything after it
 	     * down on top of it.
 	     */
 
-	    count = regPtr->propLength - (p - regPtr->property);
-	    if (count > 0)  {
-		char *src, *dst;
+            count = regPtr->propLength - (p - regPtr->property);
+            if (count > 0) {
+                char *src, *dst;
 
-		for (src = p, dst = entry; count > 0; src++, dst++, count--) {
-		    *dst = *src;
-		}
-	    }
-	    regPtr->propLength -=  p - entry;
-	    regPtr->modified = 1;
-	    return;
-	}
+                for (src = p, dst = entry; count > 0; src++, dst++, count--) {
+                    *dst = *src;
+                }
+            }
+            regPtr->propLength -= p - entry;
+            regPtr->modified = 1;
+            return;
+        }
     }
 }
 
@@ -456,27 +440,25 @@ RegDeleteName(NameRegistry * regPtr, CONST char * name)
  *----------------------------------------------------------------------
  */
 
-static void
-RegAddName(NameRegistry * regPtr, CONST char * name, Window commWindow)
+static void RegAddName(NameRegistry *regPtr, CONST char *name, Window commWindow)
 {
     char id[30];
     char *newProp;
     int idLength, newBytes;
 
-    sprintf(id, "%x ", (unsigned int) commWindow);
+    sprintf(id, "%x ", (unsigned int)commWindow);
     idLength = strlen(id);
     newBytes = idLength + strlen(name) + 1;
-    newProp = (char *) ckalloc((unsigned) (regPtr->propLength + newBytes));
+    newProp = (char *)ckalloc((unsigned)(regPtr->propLength + newBytes));
     strcpy(newProp, id);
-    strcpy(newProp+idLength, name);
+    strcpy(newProp + idLength, name);
     if (regPtr->property != NULL) {
-	memcpy((VOID *) (newProp + newBytes), (VOID *) regPtr->property,
-		regPtr->propLength);
-	if (regPtr->allocedByX) {
-	    XFree(regPtr->property);
-	} else {
-	    ckfree(regPtr->property);
-	}
+        memcpy((VOID *)(newProp + newBytes), (VOID *)regPtr->property, regPtr->propLength);
+        if (regPtr->allocedByX) {
+            XFree(regPtr->property);
+        } else {
+            ckfree(regPtr->property);
+        }
     }
     regPtr->modified = 1;
     regPtr->propLength += newBytes;
@@ -504,22 +486,19 @@ RegAddName(NameRegistry * regPtr, CONST char * name, Window commWindow)
  *----------------------------------------------------------------------
  */
 
-static void
-RegClose(NameRegistry * regPtr)
+static void RegClose(NameRegistry *regPtr)
 {
     if (regPtr->modified) {
-	if (!regPtr->locked && !sendDebug) {
-	    panic("The name registry was modified without being locked!");
-	}
-	XChangeProperty(regPtr->dispPtr->display,
-		RootWindow(regPtr->dispPtr->display, 0),
-		regPtr->dispPtr->registryProperty, XA_STRING, 8,
-		PropModeReplace, (unsigned char *) regPtr->property,
-		(int) regPtr->propLength);
+        if (!regPtr->locked && !sendDebug) {
+            panic("The name registry was modified without being locked!");
+        }
+        XChangeProperty(regPtr->dispPtr->display, RootWindow(regPtr->dispPtr->display, 0),
+                        regPtr->dispPtr->registryProperty, XA_STRING, 8, PropModeReplace,
+                        (unsigned char *)regPtr->property, (int)regPtr->propLength);
     }
 
     if (regPtr->locked) {
-	XUngrabServer(regPtr->dispPtr->display);
+        XUngrabServer(regPtr->dispPtr->display);
     }
 
     /*
@@ -534,13 +513,13 @@ RegClose(NameRegistry * regPtr)
     XFlush(regPtr->dispPtr->display);
 
     if (regPtr->property != NULL) {
-	if (regPtr->allocedByX) {
-	    XFree(regPtr->property);
-	} else {
-	    ckfree(regPtr->property);
-	}
+        if (regPtr->allocedByX) {
+            XFree(regPtr->property);
+        } else {
+            ckfree(regPtr->property);
+        }
     }
-    ckfree((char *) regPtr);
+    ckfree((char *)regPtr);
 }
 
 /*
@@ -561,8 +540,7 @@ RegClose(NameRegistry * regPtr)
  *----------------------------------------------------------------------
  */
 
-static int
-ValidateName(TkDisplay * dispPtr, CONST char * name, Window commWindow, int oldOK)
+static int ValidateName(TkDisplay *dispPtr, CONST char *name, Window commWindow, int oldOK)
 {
     int result, actualFormat, argc, i;
     unsigned long length, bytesAfter;
@@ -579,17 +557,16 @@ ValidateName(TkDisplay * dispPtr, CONST char * name, Window commWindow, int oldO
      * value other than Success.
      */
 
-    handler = Tk_CreateErrorHandler(dispPtr->display, -1, -1, -1,
-	    (Tk_ErrorProc *) NULL, (ClientData) NULL);
-    result = XGetWindowProperty(dispPtr->display, commWindow,
-	    dispPtr->appNameProperty, 0, MAX_PROP_WORDS,
-	    False, XA_STRING, &actualType, &actualFormat,
-	    &length, &bytesAfter, (unsigned char **) &property);
+    handler =
+        Tk_CreateErrorHandler(dispPtr->display, -1, -1, -1, (Tk_ErrorProc *)NULL, (ClientData)NULL);
+    result = XGetWindowProperty(dispPtr->display, commWindow, dispPtr->appNameProperty, 0,
+                                MAX_PROP_WORDS, False, XA_STRING, &actualType, &actualFormat,
+                                &length, &bytesAfter, (unsigned char **)&property);
 
     if ((result == Success) && (actualType == None)) {
-	XWindowAttributes atts;
+        XWindowAttributes atts;
 
-	/*
+        /*
 	 * The comm. window exists but the property we're looking for
 	 * doesn't exist.  This probably means that the application
 	 * comes from an older version of Tk (< 4.0) that didn't set the
@@ -601,34 +578,30 @@ ValidateName(TkDisplay * dispPtr, CONST char * name, Window commWindow, int oldO
 	 * still "smells" like a commWindow.
 	 */
 
-	if (!oldOK
-		|| !XGetWindowAttributes(dispPtr->display, commWindow, &atts)
-		|| (atts.width != 1) || (atts.height != 1)
-		|| (atts.map_state != IsUnmapped)) {
-	    result = 0;
-	} else {
-	    result = 1;
-	}
-    } else if ((result == Success) && (actualFormat == 8)
-	   && (actualType == XA_STRING)) {
-	Tcl_Obj *temp = Tcl_NewStringObj(property,strlen(property));
-	result = 0;
-	if (Tcl_ListObjGetElements((Tcl_Interp *) NULL, temp, &argc, &objv)
-		== TCL_OK) {
-	    for (i = 0; i < argc; i++) {
-		if (strcmp(Tcl_GetStringFromObj(objv[i],NULL), name) == 0) {
-		    result = 1;
-		    break;
-		}
-	    }
-	}
-	Tcl_DecrRefCount(temp);
+        if (!oldOK || !XGetWindowAttributes(dispPtr->display, commWindow, &atts) ||
+            (atts.width != 1) || (atts.height != 1) || (atts.map_state != IsUnmapped)) {
+            result = 0;
+        } else {
+            result = 1;
+        }
+    } else if ((result == Success) && (actualFormat == 8) && (actualType == XA_STRING)) {
+        Tcl_Obj *temp = Tcl_NewStringObj(property, strlen(property));
+        result = 0;
+        if (Tcl_ListObjGetElements((Tcl_Interp *)NULL, temp, &argc, &objv) == TCL_OK) {
+            for (i = 0; i < argc; i++) {
+                if (strcmp(Tcl_GetStringFromObj(objv[i], NULL), name) == 0) {
+                    result = 1;
+                    break;
+                }
+            }
+        }
+        Tcl_DecrRefCount(temp);
     } else {
-       result = 0;
+        result = 0;
     }
     Tk_DeleteErrorHandler(handler);
     if (property != NULL) {
-	XFree(property);
+        XFree(property);
     }
     return result;
 }
@@ -654,8 +627,7 @@ ValidateName(TkDisplay * dispPtr, CONST char * name, Window commWindow, int oldO
  *----------------------------------------------------------------------
  */
 
-static int
-ServerSecure(TkDisplay * dispPtr)
+static int ServerSecure(TkDisplay *dispPtr)
 {
 #ifdef TK_NO_SECURITY
     return 1;
@@ -667,10 +639,10 @@ ServerSecure(TkDisplay * dispPtr)
     secure = 0;
     addrPtr = XListHosts(dispPtr->display, &numHosts, &enabled);
     if (enabled && (numHosts == 0)) {
-	secure = 1;
+        secure = 1;
     }
     if (addrPtr != NULL) {
-	XFree((char *) addrPtr);
+        XFree((char *)addrPtr);
     }
     return secure;
 #endif /* TK_NO_SECURITY */
@@ -701,24 +673,23 @@ ServerSecure(TkDisplay * dispPtr)
  *--------------------------------------------------------------
  */
 
-CONST char *
-Tk_SetAppName(Tk_Window tkwin, CONST char * name)
+CONST char *Tk_SetAppName(Tk_Window tkwin, CONST char *name)
 {
     RegisteredInterp *riPtr, *riPtr2;
     Window w;
-    TkWindow *winPtr = (TkWindow *) tkwin;
+    TkWindow *winPtr = (TkWindow *)tkwin;
     TkDisplay *dispPtr = winPtr->dispPtr;
     NameRegistry *regPtr;
     Tcl_Interp *interp;
     CONST char *actualName;
     Tcl_DString dString;
     int offset, i;
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-            Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
 
     interp = winPtr->mainPtr->interp;
     if (dispPtr->commTkwin == NULL) {
-	SendInit(interp, winPtr->dispPtr);
+        SendInit(interp, winPtr->dispPtr);
     }
 
     /*
@@ -727,40 +698,38 @@ Tk_SetAppName(Tk_Window tkwin, CONST char * name)
      */
 
     regPtr = RegOpen(interp, winPtr->dispPtr, 1);
-    for (riPtr = tsdPtr->interpListPtr; ; riPtr = riPtr->nextPtr) {
-	if (riPtr == NULL) {
-
-	    /*
+    for (riPtr = tsdPtr->interpListPtr;; riPtr = riPtr->nextPtr) {
+        if (riPtr == NULL) {
+            /*
 	     * This interpreter isn't currently registered;  create
 	     * the data structure that will be used to register it locally,
 	     * plus add the "send" command to the interpreter.
 	     */
 
-	    riPtr = (RegisteredInterp *) ckalloc(sizeof(RegisteredInterp));
-	    riPtr->interp = interp;
-	    riPtr->dispPtr = winPtr->dispPtr;
-	    riPtr->nextPtr = tsdPtr->interpListPtr;
-	    tsdPtr->interpListPtr = riPtr;
-	    riPtr->name = NULL;
-	    Tcl_CreateObjCommand(interp, "send", Tk_SendCmd, (ClientData) riPtr,
-		    DeleteProc);
+            riPtr = (RegisteredInterp *)ckalloc(sizeof(RegisteredInterp));
+            riPtr->interp = interp;
+            riPtr->dispPtr = winPtr->dispPtr;
+            riPtr->nextPtr = tsdPtr->interpListPtr;
+            tsdPtr->interpListPtr = riPtr;
+            riPtr->name = NULL;
+            Tcl_CreateObjCommand(interp, "send", Tk_SendCmd, (ClientData)riPtr, DeleteProc);
             if (Tcl_IsSafe(interp)) {
                 Tcl_HideCommand(interp, "send", "send");
             }
-	    break;
-	}
-	if (riPtr->interp == interp) {
-	    /*
+            break;
+        }
+        if (riPtr->interp == interp) {
+            /*
 	     * The interpreter is currently registered;  remove it from
 	     * the name registry.
 	     */
 
-	    if (riPtr->name) {
-		RegDeleteName(regPtr, riPtr->name);
-		ckfree(riPtr->name);
-	    }
-	    break;
-	}
+            if (riPtr->name) {
+                RegDeleteName(regPtr, riPtr->name);
+                ckfree(riPtr->name);
+            }
+            break;
+        }
     }
 
     /*
@@ -771,47 +740,45 @@ Tk_SetAppName(Tk_Window tkwin, CONST char * name)
      */
 
     actualName = name;
-    offset = 0;				/* Needed only to avoid "used before
+    offset = 0; /* Needed only to avoid "used before
 					 * set" compiler warnings. */
-    for (i = 1; ; i++) {
-	if (i > 1) {
-	    if (i == 2) {
-		Tcl_DStringInit(&dString);
-		Tcl_DStringAppend(&dString, name, -1);
-		Tcl_DStringAppend(&dString, " #", 2);
-		offset = Tcl_DStringLength(&dString);
-		Tcl_DStringSetLength(&dString, offset+TCL_INTEGER_SPACE);
-		actualName = Tcl_DStringValue(&dString);
-	    }
-	    sprintf(Tcl_DStringValue(&dString) + offset, "%d", i);
-	}
-	w = RegFindName(regPtr, actualName);
-	if (w == None) {
-	    break;
-	}
+    for (i = 1;; i++) {
+        if (i > 1) {
+            if (i == 2) {
+                Tcl_DStringInit(&dString);
+                Tcl_DStringAppend(&dString, name, -1);
+                Tcl_DStringAppend(&dString, " #", 2);
+                offset = Tcl_DStringLength(&dString);
+                Tcl_DStringSetLength(&dString, offset + TCL_INTEGER_SPACE);
+                actualName = Tcl_DStringValue(&dString);
+            }
+            sprintf(Tcl_DStringValue(&dString) + offset, "%d", i);
+        }
+        w = RegFindName(regPtr, actualName);
+        if (w == None) {
+            break;
+        }
 
-	/*
+        /*
 	 * The name appears to be in use already, but double-check to
 	 * be sure (perhaps the application died without removing its
 	 * name from the registry?).
 	 */
 
-	if (w == Tk_WindowId(dispPtr->commTkwin)) {
-	    for (riPtr2 = tsdPtr->interpListPtr; riPtr2 != NULL;
-                    riPtr2 = riPtr2->nextPtr) {
-		if ((riPtr2->interp != interp) &&
-			(strcmp(riPtr2->name, actualName) == 0)) {
-		    goto nextSuffix;
-		}
-	    }
-	    RegDeleteName(regPtr, actualName);
-	    break;
-	} else if (!ValidateName(winPtr->dispPtr, actualName, w, 1)) {
-	    RegDeleteName(regPtr, actualName);
-	    break;
-	}
-	nextSuffix:
-	continue;
+        if (w == Tk_WindowId(dispPtr->commTkwin)) {
+            for (riPtr2 = tsdPtr->interpListPtr; riPtr2 != NULL; riPtr2 = riPtr2->nextPtr) {
+                if ((riPtr2->interp != interp) && (strcmp(riPtr2->name, actualName) == 0)) {
+                    goto nextSuffix;
+                }
+            }
+            RegDeleteName(regPtr, actualName);
+            break;
+        } else if (!ValidateName(winPtr->dispPtr, actualName, w, 1)) {
+            RegDeleteName(regPtr, actualName);
+            break;
+        }
+    nextSuffix:
+        continue;
     }
 
     /*
@@ -822,10 +789,10 @@ Tk_SetAppName(Tk_Window tkwin, CONST char * name)
 
     RegAddName(regPtr, actualName, Tk_WindowId(dispPtr->commTkwin));
     RegClose(regPtr);
-    riPtr->name = (char *) ckalloc((unsigned) (strlen(actualName) + 1));
+    riPtr->name = (char *)ckalloc((unsigned)(strlen(actualName) + 1));
     strcpy(riPtr->name, actualName);
     if (actualName != name) {
-	Tcl_DStringFree(&dString);
+        Tcl_DStringFree(&dString);
     }
     UpdateCommWindow(dispPtr);
 
@@ -849,8 +816,7 @@ Tk_SetAppName(Tk_Window tkwin, CONST char * name)
  *--------------------------------------------------------------
  */
 
-int
-Tk_SendCmd(ClientData clientData, Tcl_Interp * interp, int argc, CONST char ** argv)
+int Tk_SendCmd(ClientData clientData, Tcl_Interp *interp, int argc, CONST char **argv)
 {
     TkWindow *winPtr;
     Window commWindow;
@@ -865,9 +831,9 @@ Tk_SendCmd(ClientData clientData, Tcl_Interp * interp, int argc, CONST char ** a
     Tcl_Time timeout;
     NameRegistry *regPtr;
     Tcl_DString request;
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-            Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
-    Tcl_Interp *localInterp;		/* Used when the interpreter to
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    Tcl_Interp *localInterp; /* Used when the interpreter to
                                          * send the command to is within
                                          * the same process. */
 
@@ -876,48 +842,46 @@ Tk_SendCmd(ClientData clientData, Tcl_Interp * interp, int argc, CONST char ** a
      */
 
     async = 0;
-    winPtr = (TkWindow *) Tk_MainWindow(interp);
+    winPtr = (TkWindow *)Tk_MainWindow(interp);
     if (winPtr == NULL) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
-    for (i = 1; i < (argc-1); ) {
-	if (argv[i][0] != '-') {
-	    break;
-	}
-	c = argv[i][1];
-	length = strlen(argv[i]);
-	if ((c == 'a') && (strncmp(argv[i], "-async", length) == 0)) {
-	    async = 1;
-	    i++;
-	} else if ((c == 'd') && (strncmp(argv[i], "-displayof",
-		length) == 0)) {
-	    winPtr = (TkWindow *) Tk_NameToWindow(interp, argv[i+1],
-		    (Tk_Window) winPtr);
-	    if (winPtr == NULL) {
-		return TCL_ERROR;
-	    }
-	    i += 2;
-	} else if (strcmp(argv[i], "--") == 0) {
-	    i++;
-	    break;
-	} else {
-	    Tcl_AppendResult(interp, "bad option \"", argv[i],
-		    "\": must be -async, -displayof, or --", (char *) NULL);
-	    return TCL_ERROR;
-	}
+    for (i = 1; i < (argc - 1);) {
+        if (argv[i][0] != '-') {
+            break;
+        }
+        c = argv[i][1];
+        length = strlen(argv[i]);
+        if ((c == 'a') && (strncmp(argv[i], "-async", length) == 0)) {
+            async = 1;
+            i++;
+        } else if ((c == 'd') && (strncmp(argv[i], "-displayof", length) == 0)) {
+            winPtr = (TkWindow *)Tk_NameToWindow(interp, argv[i + 1], (Tk_Window)winPtr);
+            if (winPtr == NULL) {
+                return TCL_ERROR;
+            }
+            i += 2;
+        } else if (strcmp(argv[i], "--") == 0) {
+            i++;
+            break;
+        } else {
+            Tcl_AppendResult(interp, "bad option \"", argv[i],
+                             "\": must be -async, -displayof, or --", (char *)NULL);
+            return TCL_ERROR;
+        }
     }
 
-    if (argc < (i+2)) {
-	Tcl_AppendResult(interp, "wrong # args: should be \"", argv[0],
-		" ?options? interpName arg ?arg ...?\"", (char *) NULL);
-	return TCL_ERROR;
+    if (argc < (i + 2)) {
+        Tcl_AppendResult(interp, "wrong # args: should be \"", argv[0],
+                         " ?options? interpName arg ?arg ...?\"", (char *)NULL);
+        return TCL_ERROR;
     }
     destName = argv[i];
-    firstArg = i+1;
+    firstArg = i + 1;
 
     dispPtr = winPtr->dispPtr;
     if (dispPtr->commTkwin == NULL) {
-	SendInit(interp, winPtr->dispPtr);
+        SendInit(interp, winPtr->dispPtr);
     }
 
     /*
@@ -928,32 +892,30 @@ Tk_SendCmd(ClientData clientData, Tcl_Interp * interp, int argc, CONST char ** a
      * could be the same!
      */
 
-    for (riPtr = tsdPtr->interpListPtr; riPtr != NULL;
-            riPtr = riPtr->nextPtr) {
-	if ((riPtr->dispPtr != dispPtr)
-		|| (strcmp(riPtr->name, destName) != 0)) {
-	    continue;
-	}
-	Tcl_Preserve((ClientData) riPtr);
+    for (riPtr = tsdPtr->interpListPtr; riPtr != NULL; riPtr = riPtr->nextPtr) {
+        if ((riPtr->dispPtr != dispPtr) || (strcmp(riPtr->name, destName) != 0)) {
+            continue;
+        }
+        Tcl_Preserve((ClientData)riPtr);
         localInterp = riPtr->interp;
-        Tcl_Preserve((ClientData) localInterp);
-	if (firstArg == (argc-1)) {
-	    result = Tcl_GlobalEval(localInterp, argv[firstArg]);
-	} else {
-	    Tcl_DStringInit(&request);
-	    Tcl_DStringAppend(&request, argv[firstArg], -1);
-	    for (i = firstArg+1; i < argc; i++) {
-		Tcl_DStringAppend(&request, " ", 1);
-		Tcl_DStringAppend(&request, argv[i], -1);
-	    }
-	    result = Tcl_GlobalEval(localInterp, Tcl_DStringValue(&request));
-	    Tcl_DStringFree(&request);
-	}
-	if (interp != localInterp) {
-	    if (result == TCL_ERROR) {
-		Tcl_Obj *errorObjPtr;
+        Tcl_Preserve((ClientData)localInterp);
+        if (firstArg == (argc - 1)) {
+            result = Tcl_GlobalEval(localInterp, argv[firstArg]);
+        } else {
+            Tcl_DStringInit(&request);
+            Tcl_DStringAppend(&request, argv[firstArg], -1);
+            for (i = firstArg + 1; i < argc; i++) {
+                Tcl_DStringAppend(&request, " ", 1);
+                Tcl_DStringAppend(&request, argv[i], -1);
+            }
+            result = Tcl_GlobalEval(localInterp, Tcl_DStringValue(&request));
+            Tcl_DStringFree(&request);
+        }
+        if (interp != localInterp) {
+            if (result == TCL_ERROR) {
+                Tcl_Obj *errorObjPtr;
 
-		/*
+                /*
 		 * An error occurred, so transfer error information from the
 		 * destination interpreter back to our interpreter.  Must clear
 		 * interp's result before calling Tcl_AddErrorInfo, since
@@ -962,19 +924,18 @@ Tk_SendCmd(ClientData clientData, Tcl_Interp * interp, int argc, CONST char ** a
 		 * everything we need in riPtr's $errorInfo.
 		 */
 
-		Tcl_ResetResult(interp);
-		Tcl_AddErrorInfo(interp, Tcl_GetVar2(localInterp,
-			"errorInfo", (char *) NULL, TCL_GLOBAL_ONLY));
-		errorObjPtr = Tcl_GetVar2Ex(localInterp, "errorCode", NULL,
-			TCL_GLOBAL_ONLY);
-		Tcl_SetObjErrorCode(interp, errorObjPtr);
-	    }
-	    Tcl_SetObjResult(interp, Tcl_GetObjResult(localInterp));
+                Tcl_ResetResult(interp);
+                Tcl_AddErrorInfo(
+                    interp, Tcl_GetVar2(localInterp, "errorInfo", (char *)NULL, TCL_GLOBAL_ONLY));
+                errorObjPtr = Tcl_GetVar2Ex(localInterp, "errorCode", NULL, TCL_GLOBAL_ONLY);
+                Tcl_SetObjErrorCode(interp, errorObjPtr);
+            }
+            Tcl_SetObjResult(interp, Tcl_GetObjResult(localInterp));
             Tcl_ResetResult(localInterp);
-	}
-	Tcl_Release((ClientData) riPtr);
-        Tcl_Release((ClientData) localInterp);
-	return result;
+        }
+        Tcl_Release((ClientData)riPtr);
+        Tcl_Release((ClientData)localInterp);
+        return result;
     }
 
     /*
@@ -985,9 +946,8 @@ Tk_SendCmd(ClientData clientData, Tcl_Interp * interp, int argc, CONST char ** a
     commWindow = RegFindName(regPtr, destName);
     RegClose(regPtr);
     if (commWindow == None) {
-	Tcl_AppendResult(interp, "no application named \"",
-		destName, "\"", (char *) NULL);
-	return TCL_ERROR;
+        Tcl_AppendResult(interp, "no application named \"", destName, "\"", (char *)NULL);
+        return TCL_ERROR;
     }
 
     /*
@@ -1000,32 +960,29 @@ Tk_SendCmd(ClientData clientData, Tcl_Interp * interp, int argc, CONST char ** a
     Tcl_DStringAppend(&request, "\0c\0-n ", 6);
     Tcl_DStringAppend(&request, destName, -1);
     if (!async) {
-	char buffer[TCL_INTEGER_SPACE * 2];
+        char buffer[TCL_INTEGER_SPACE * 2];
 
-	sprintf(buffer, "%x %d",
-		(unsigned int) Tk_WindowId(dispPtr->commTkwin),
-		tkSendSerial);
-	Tcl_DStringAppend(&request, "\0-r ", 4);
-	Tcl_DStringAppend(&request, buffer, -1);
+        sprintf(buffer, "%x %d", (unsigned int)Tk_WindowId(dispPtr->commTkwin), tkSendSerial);
+        Tcl_DStringAppend(&request, "\0-r ", 4);
+        Tcl_DStringAppend(&request, buffer, -1);
     }
     Tcl_DStringAppend(&request, "\0-s ", 4);
     Tcl_DStringAppend(&request, argv[firstArg], -1);
-    for (i = firstArg+1; i < argc; i++) {
-	Tcl_DStringAppend(&request, " ", 1);
-	Tcl_DStringAppend(&request, argv[i], -1);
+    for (i = firstArg + 1; i < argc; i++) {
+        Tcl_DStringAppend(&request, " ", 1);
+        Tcl_DStringAppend(&request, argv[i], -1);
     }
-    (void) AppendPropCarefully(dispPtr->display, commWindow,
-	    dispPtr->commProperty, Tcl_DStringValue(&request),
-	    Tcl_DStringLength(&request) + 1,
-	    (async) ? (PendingCommand *) NULL : &pending);
+    (void)AppendPropCarefully(dispPtr->display, commWindow, dispPtr->commProperty,
+                              Tcl_DStringValue(&request), Tcl_DStringLength(&request) + 1,
+                              (async) ? (PendingCommand *)NULL : &pending);
     Tcl_DStringFree(&request);
     if (async) {
-	/*
+        /*
 	 * This is an asynchronous send:  return immediately without
 	 * waiting for a response.
 	 */
 
-	return TCL_OK;
+        return TCL_OK;
     }
 
     /*
@@ -1056,38 +1013,35 @@ Tk_SendCmd(ClientData clientData, Tcl_Interp * interp, int argc, CONST char ** a
      * the application.
      */
 
-    prevRestrictProc = Tk_RestrictEvents(SendRestrictProc,
-	    (ClientData) NULL, &prevArg);
+    prevRestrictProc = Tk_RestrictEvents(SendRestrictProc, (ClientData)NULL, &prevArg);
     Tcl_GetTime(&timeout);
     timeout.sec += 2;
     while (!pending.gotResponse) {
-	if (!TkUnixDoOneXEvent(&timeout)) {
-	    /*
+        if (!TkUnixDoOneXEvent(&timeout)) {
+            /*
 	     * An unusually long amount of time has elapsed during the
 	     * processing of a sent command.  Check to make sure that the
 	     * target application still exists.  If it does, reset the timeout.
 	     */
 
-	    if (!ValidateName(pending.dispPtr, pending.target,
-		    pending.commWindow, 0)) {
-		char *msg;
-		if (ValidateName(pending.dispPtr, pending.target,
-			pending.commWindow, 1)) {
-		    msg = "target application died or uses a Tk version before 4.0";
-		} else {
-		    msg = "target application died";
-		}
-		pending.code = TCL_ERROR;
-		pending.result = (char *) ckalloc((unsigned) (strlen(msg) + 1));
-		strcpy(pending.result, msg);
-		pending.gotResponse = 1;
-	    } else {
-		Tcl_GetTime(&timeout);
-		timeout.sec += 2;
-	    }
-	}
+            if (!ValidateName(pending.dispPtr, pending.target, pending.commWindow, 0)) {
+                char *msg;
+                if (ValidateName(pending.dispPtr, pending.target, pending.commWindow, 1)) {
+                    msg = "target application died or uses a Tk version before 4.0";
+                } else {
+                    msg = "target application died";
+                }
+                pending.code = TCL_ERROR;
+                pending.result = (char *)ckalloc((unsigned)(strlen(msg) + 1));
+                strcpy(pending.result, msg);
+                pending.gotResponse = 1;
+            } else {
+                Tcl_GetTime(&timeout);
+                timeout.sec += 2;
+            }
+        }
     }
-    (void) Tk_RestrictEvents(prevRestrictProc, prevArg, &prevArg);
+    (void)Tk_RestrictEvents(prevRestrictProc, prevArg, &prevArg);
 
     /*
      * Unregister the information about the pending command
@@ -1095,26 +1049,26 @@ Tk_SendCmd(ClientData clientData, Tcl_Interp * interp, int argc, CONST char ** a
      */
 
     if (tsdPtr->pendingCommands != &pending) {
-	panic("Tk_SendCmd: corrupted send stack");
+        panic("Tk_SendCmd: corrupted send stack");
     }
     tsdPtr->pendingCommands = pending.nextPtr;
     if (pending.errorInfo != NULL) {
-	/*
+        /*
 	 * Special trick: must clear the interp's result before calling
 	 * Tcl_AddErrorInfo, since Tcl_AddErrorInfo will store the interp's
 	 * result in errorInfo before appending pending.errorInfo;  we've
 	 * already got everything we need in pending.errorInfo.
 	 */
 
-	Tcl_ResetResult(interp);
-	Tcl_AddErrorInfo(interp, pending.errorInfo);
-	ckfree(pending.errorInfo);
+        Tcl_ResetResult(interp);
+        Tcl_AddErrorInfo(interp, pending.errorInfo);
+        ckfree(pending.errorInfo);
     }
     if (pending.errorCode != NULL) {
-	Tcl_Obj *errorObjPtr;
-	errorObjPtr = Tcl_NewStringObj(pending.errorCode, -1);
-	Tcl_SetObjErrorCode(interp, errorObjPtr);
-	ckfree(pending.errorCode);
+        Tcl_Obj *errorObjPtr;
+        errorObjPtr = Tcl_NewStringObj(pending.errorCode, -1);
+        Tcl_SetObjErrorCode(interp, errorObjPtr);
+        ckfree(pending.errorCode);
     }
     Tcl_SetResult(interp, pending.result, TCL_VOLATILE);
     return pending.code;
@@ -1141,10 +1095,9 @@ Tk_SendCmd(ClientData clientData, Tcl_Interp * interp, int argc, CONST char ** a
  *----------------------------------------------------------------------
  */
 
-int
-TkGetInterpNames(Tcl_Interp * interp, Tk_Window tkwin)
+int TkGetInterpNames(Tcl_Interp *interp, Tk_Window tkwin)
 {
-    TkWindow *winPtr = (TkWindow *) tkwin;
+    TkWindow *winPtr = (TkWindow *)tkwin;
     char *p, *entry, *entryName;
     NameRegistry *regPtr;
     Window commWindow;
@@ -1157,48 +1110,48 @@ TkGetInterpNames(Tcl_Interp * interp, Tk_Window tkwin)
      */
 
     regPtr = RegOpen(interp, winPtr->dispPtr, 1);
-    for (p = regPtr->property; (p-regPtr->property) < (int) regPtr->propLength; ) {
-	entry = p;
-	if (sscanf(p,  "%x",(unsigned int *) &id) != 1) {
-	    commWindow =  None;
-	} else {
-	    commWindow = id;
-	}
-	while ((*p != 0) && (!isspace(UCHAR(*p)))) {
-	    p++;
-	}
-	if (*p != 0) {
-	    p++;
-	}
-	entryName = p;
-	while (*p != 0) {
-	    p++;
-	}
-	p++;
-	if (ValidateName(winPtr->dispPtr, entryName, commWindow, 1)) {
-	    /*
+    for (p = regPtr->property; (p - regPtr->property) < (int)regPtr->propLength;) {
+        entry = p;
+        if (sscanf(p, "%x", (unsigned int *)&id) != 1) {
+            commWindow = None;
+        } else {
+            commWindow = id;
+        }
+        while ((*p != 0) && (!isspace(UCHAR(*p)))) {
+            p++;
+        }
+        if (*p != 0) {
+            p++;
+        }
+        entryName = p;
+        while (*p != 0) {
+            p++;
+        }
+        p++;
+        if (ValidateName(winPtr->dispPtr, entryName, commWindow, 1)) {
+            /*
 	     * The application still exists; add its name to the result.
 	     */
 
-	    Tcl_AppendElement(interp, entryName);
-	} else {
-	    /*
+            Tcl_AppendElement(interp, entryName);
+        } else {
+            /*
 	     * This name is bogus (perhaps the application died without
 	     * cleaning up its entry in the registry?).  Delete the name.
 	     */
 
-	    count = regPtr->propLength - (p - regPtr->property);
-	    if (count > 0)  {
-		char *src, *dst;
+            count = regPtr->propLength - (p - regPtr->property);
+            if (count > 0) {
+                char *src, *dst;
 
-		for (src = p, dst = entry; count > 0; src++, dst++, count--) {
-		    *dst = *src;
-		}
-	    }
-	    regPtr->propLength -= p - entry;
-	    regPtr->modified = 1;
-	    p = entry;
-	}
+                for (src = p, dst = entry; count > 0; src++, dst++, count--) {
+                    *dst = *src;
+                }
+            }
+            regPtr->propLength -= p - entry;
+            regPtr->modified = 1;
+            p = entry;
+        }
     }
     RegClose(regPtr);
     return TCL_OK;
@@ -1222,15 +1175,14 @@ TkGetInterpNames(Tcl_Interp * interp, Tk_Window tkwin)
  *--------------------------------------------------------------
  */
 
-void
-TkSendCleanup(TkDisplay * dispPtr)
+void TkSendCleanup(TkDisplay *dispPtr)
 {
     if (dispPtr->commTkwin != NULL) {
-	Tk_DeleteEventHandler(dispPtr->commTkwin, PropertyChangeMask,
-		SendEventProc, (ClientData) dispPtr);
-	Tk_DestroyWindow(dispPtr->commTkwin);
-	Tcl_Release((ClientData) dispPtr->commTkwin);
-	dispPtr->commTkwin = NULL;
+        Tk_DeleteEventHandler(dispPtr->commTkwin, PropertyChangeMask, SendEventProc,
+                              (ClientData)dispPtr);
+        Tk_DestroyWindow(dispPtr->commTkwin);
+        Tcl_Release((ClientData)dispPtr->commTkwin);
+        dispPtr->commTkwin = NULL;
     }
 }
 
@@ -1252,8 +1204,7 @@ TkSendCleanup(TkDisplay * dispPtr)
  *--------------------------------------------------------------
  */
 
-static int
-SendInit(Tcl_Interp * interp, TkDisplay * dispPtr)
+static int SendInit(Tcl_Interp *interp, TkDisplay *dispPtr)
 {
     XSetWindowAttributes atts;
 
@@ -1262,17 +1213,16 @@ SendInit(Tcl_Interp * interp, TkDisplay * dispPtr)
      * event handler for it.
      */
 
-    dispPtr->commTkwin = Tk_CreateWindow(interp, (Tk_Window) NULL,
-	    "_comm", DisplayString(dispPtr->display));
+    dispPtr->commTkwin =
+        Tk_CreateWindow(interp, (Tk_Window)NULL, "_comm", DisplayString(dispPtr->display));
     if (dispPtr->commTkwin == NULL) {
-	panic("Tk_CreateWindow failed in SendInit!");
+        panic("Tk_CreateWindow failed in SendInit!");
     }
-    Tcl_Preserve((ClientData) dispPtr->commTkwin);
+    Tcl_Preserve((ClientData)dispPtr->commTkwin);
     atts.override_redirect = True;
-    Tk_ChangeWindowAttributes(dispPtr->commTkwin,
-	    CWOverrideRedirect, &atts);
-    Tk_CreateEventHandler(dispPtr->commTkwin, PropertyChangeMask,
-	    SendEventProc, (ClientData) dispPtr);
+    Tk_ChangeWindowAttributes(dispPtr->commTkwin, CWOverrideRedirect, &atts);
+    Tk_CreateEventHandler(dispPtr->commTkwin, PropertyChangeMask, SendEventProc,
+                          (ClientData)dispPtr);
     Tk_MakeWindowExist(dispPtr->commTkwin);
 
     /*
@@ -1280,10 +1230,8 @@ SendInit(Tcl_Interp * interp, TkDisplay * dispPtr)
      */
 
     dispPtr->commProperty = Tk_InternAtom(dispPtr->commTkwin, "Comm");
-    dispPtr->registryProperty = Tk_InternAtom(dispPtr->commTkwin,
-	    "InterpRegistry");
-    dispPtr->appNameProperty = Tk_InternAtom(dispPtr->commTkwin,
-	    "TK_APPLICATION");
+    dispPtr->registryProperty = Tk_InternAtom(dispPtr->commTkwin, "InterpRegistry");
+    dispPtr->appNameProperty = Tk_InternAtom(dispPtr->commTkwin, "TK_APPLICATION");
 
     return TCL_OK;
 }
@@ -1310,22 +1258,21 @@ SendInit(Tcl_Interp * interp, TkDisplay * dispPtr)
  *--------------------------------------------------------------
  */
 
-static void
-SendEventProc(ClientData clientData, XEvent * eventPtr)
+static void SendEventProc(ClientData clientData, XEvent *eventPtr)
 {
-    TkDisplay *dispPtr = (TkDisplay *) clientData;
+    TkDisplay *dispPtr = (TkDisplay *)clientData;
     char *propInfo;
     register char *p;
     int result, actualFormat;
     unsigned long numItems, bytesAfter;
     Atom actualType;
-    Tcl_Interp *remoteInterp;	/* Interp in which to execute the command. */
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-            Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    Tcl_Interp *remoteInterp; /* Interp in which to execute the command. */
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
 
-    if ((eventPtr->xproperty.atom != dispPtr->commProperty)
-	    || (eventPtr->xproperty.state != PropertyNewValue)) {
-	return;
+    if ((eventPtr->xproperty.atom != dispPtr->commProperty) ||
+        (eventPtr->xproperty.state != PropertyNewValue)) {
+        return;
     }
 
     /*
@@ -1333,23 +1280,21 @@ SendEventProc(ClientData clientData, XEvent * eventPtr)
      */
 
     propInfo = NULL;
-    result = XGetWindowProperty(dispPtr->display,
-	    Tk_WindowId(dispPtr->commTkwin),
-	    dispPtr->commProperty, 0, MAX_PROP_WORDS, True,
-	    XA_STRING, &actualType, &actualFormat,
-	    &numItems, &bytesAfter, (unsigned char **) &propInfo);
+    result =
+        XGetWindowProperty(dispPtr->display, Tk_WindowId(dispPtr->commTkwin), dispPtr->commProperty,
+                           0, MAX_PROP_WORDS, True, XA_STRING, &actualType, &actualFormat,
+                           &numItems, &bytesAfter, (unsigned char **)&propInfo);
 
     /*
      * If the property doesn't exist or is improperly formed
      * then ignore it.
      */
 
-    if ((result != Success) || (actualType != XA_STRING)
-	    || (actualFormat != 8)) {
-	if (propInfo != NULL) {
-	    XFree(propInfo);
-	}
-	return;
+    if ((result != Success) || (actualType != XA_STRING) || (actualFormat != 8)) {
+        if (propInfo != NULL) {
+            XFree(propInfo);
+        }
+        return;
     }
 
     /*
@@ -1358,26 +1303,26 @@ SendEventProc(ClientData clientData, XEvent * eventPtr)
      * single command or result.
      */
 
-    for (p = propInfo; (p-propInfo) < (int) numItems; ) {
-	/*
+    for (p = propInfo; (p - propInfo) < (int)numItems;) {
+        /*
 	 * Ignore leading NULLs; each command or result starts with a
 	 * NULL so that no matter how badly formed a preceding command
 	 * is, we'll be able to tell that a new command/result is
 	 * starting.
 	 */
 
-	if (*p == 0) {
-	    p++;
-	    continue;
-	}
+        if (*p == 0) {
+            p++;
+            continue;
+        }
 
-	if ((*p == 'c') && (p[1] == 0)) {
-	    Window commWindow;
-	    char *interpName, *script, *serial, *end;
-	    Tcl_DString reply;
-	    RegisteredInterp *riPtr;
+        if ((*p == 'c') && (p[1] == 0)) {
+            Window commWindow;
+            char *interpName, *script, *serial, *end;
+            Tcl_DString reply;
+            RegisteredInterp *riPtr;
 
-	    /*
+            /*
 	     *----------------------------------------------------------
 	     * This is an incoming command from some other application.
 	     * Iterate over all of its options.  Stop when we reach
@@ -1386,82 +1331,84 @@ SendEventProc(ClientData clientData, XEvent * eventPtr)
 	     *----------------------------------------------------------
 	     */
 
-	    p += 2;
-	    interpName = NULL;
-	    commWindow = None;
-	    serial = "";
-	    script = NULL;
-	    while (((p-propInfo) < (int) numItems) && (*p == '-')) {
-		switch (p[1]) {
-		    case 'r':
-			commWindow = (Window) strtoul(p+2, &end, 16);
-			if ((end == p+2) || (*end != ' ')) {
-			    commWindow = None;
-			} else {
-			    p = serial = end+1;
-			}
-			break;
-		    case 'n':
-			if (p[2] == ' ') {
-			    interpName = p+3;
-			}
-			break;
-		    case 's':
-			if (p[2] == ' ') {
-			    script = p+3;
-			}
-			break;
-		}
-		while (*p != 0) {
-		    p++;
-		}
-		p++;
-	    }
+            p += 2;
+            interpName = NULL;
+            commWindow = None;
+            serial = "";
+            script = NULL;
+            while (((p - propInfo) < (int)numItems) && (*p == '-')) {
+                switch (p[1]) {
+                case 'r':
+                    commWindow = (Window)strtoul(p + 2, &end, 16);
+                    if ((end == p + 2) || (*end != ' ')) {
+                        commWindow = None;
+                    } else {
+                        p = serial = end + 1;
+                    }
+                    break;
+                case 'n':
+                    if (p[2] == ' ') {
+                        interpName = p + 3;
+                    }
+                    break;
+                case 's':
+                    if (p[2] == ' ') {
+                        script = p + 3;
+                    }
+                    break;
+                }
+                while (*p != 0) {
+                    p++;
+                }
+                p++;
+            }
 
-	    if ((script == NULL) || (interpName == NULL)) {
-		continue;
-	    }
+            if ((script == NULL) || (interpName == NULL)) {
+                continue;
+            }
 
-	    /*
+            /*
 	     * Initialize the result property, so that we're ready at any
 	     * time if we need to return an error.
 	     */
 
-	    if (commWindow != None) {
-		Tcl_DStringInit(&reply);
-		Tcl_DStringAppend(&reply, "\0r\0-s ", 6);
-		Tcl_DStringAppend(&reply, serial, -1);
-		Tcl_DStringAppend(&reply, "\0-r ", 4);
-	    }
+            if (commWindow != None) {
+                Tcl_DStringInit(&reply);
+                Tcl_DStringAppend(&reply, "\0r\0-s ", 6);
+                Tcl_DStringAppend(&reply, serial, -1);
+                Tcl_DStringAppend(&reply, "\0-r ", 4);
+            }
 
-	    if (!ServerSecure(dispPtr)) {
-		if (commWindow != None) {
-		    Tcl_DStringAppend(&reply, "X server insecure (must use xauth-style authorization); command ignored", -1);
-		}
-		result = TCL_ERROR;
-		goto returnResult;
-	    }
+            if (!ServerSecure(dispPtr)) {
+                if (commWindow != None) {
+                    Tcl_DStringAppend(
+                        &reply,
+                        "X server insecure (must use xauth-style authorization); command ignored",
+                        -1);
+                }
+                result = TCL_ERROR;
+                goto returnResult;
+            }
 
-	    /*
+            /*
 	     * Locate the application, then execute the script.
 	     */
 
-	    for (riPtr = tsdPtr->interpListPtr; ; riPtr = riPtr->nextPtr) {
-		if (riPtr == NULL) {
-		    if (commWindow != None) {
-			Tcl_DStringAppend(&reply,
-				"receiver never heard of interpreter \"", -1);
-			Tcl_DStringAppend(&reply, interpName, -1);
-			Tcl_DStringAppend(&reply, "\"", 1);
-		    }
-		    result = TCL_ERROR;
-		    goto returnResult;
-		}
-		if (strcmp(riPtr->name, interpName) == 0) {
-		    break;
-		}
-	    }
-	    Tcl_Preserve((ClientData) riPtr);
+            for (riPtr = tsdPtr->interpListPtr;; riPtr = riPtr->nextPtr) {
+                if (riPtr == NULL) {
+                    if (commWindow != None) {
+                        Tcl_DStringAppend(&reply, "receiver never heard of interpreter \"", -1);
+                        Tcl_DStringAppend(&reply, interpName, -1);
+                        Tcl_DStringAppend(&reply, "\"", 1);
+                    }
+                    result = TCL_ERROR;
+                    goto returnResult;
+                }
+                if (strcmp(riPtr->name, interpName) == 0) {
+                    break;
+                }
+            }
+            Tcl_Preserve((ClientData)riPtr);
 
             /*
              * We must protect the interpreter because the script may
@@ -1469,7 +1416,7 @@ SendEventProc(ClientData clientData, XEvent * eventPtr)
              */
 
             remoteInterp = riPtr->interp;
-            Tcl_Preserve((ClientData) remoteInterp);
+            Tcl_Preserve((ClientData)remoteInterp);
 
             result = Tcl_GlobalEval(remoteInterp, script);
 
@@ -1480,56 +1427,54 @@ SendEventProc(ClientData clientData, XEvent * eventPtr)
              * riPtr->interp field to NULL, hence the check below for NULL.
              */
 
-	    if (commWindow != None) {
-		Tcl_DStringAppend(&reply, Tcl_GetStringResult(remoteInterp),
-			-1);
-		if (result == TCL_ERROR) {
-		    CONST char *varValue;
+            if (commWindow != None) {
+                Tcl_DStringAppend(&reply, Tcl_GetStringResult(remoteInterp), -1);
+                if (result == TCL_ERROR) {
+                    CONST char *varValue;
 
-		    varValue = Lang_GetErrorInfo(remoteInterp);
-		    if (varValue != NULL) {
-			Tcl_DStringAppend(&reply, "\0-i ", 4);
-			Tcl_DStringAppend(&reply, varValue, -1);
-		    }
-		    varValue = Lang_GetErrorCode(remoteInterp);
-		    if (varValue != NULL) {
-			Tcl_DStringAppend(&reply, "\0-e ", 4);
-			Tcl_DStringAppend(&reply, varValue, -1);
-		    }
-		}
-	    }
-            Tcl_Release((ClientData) remoteInterp);
-	    Tcl_Release((ClientData) riPtr);
+                    varValue = Lang_GetErrorInfo(remoteInterp);
+                    if (varValue != NULL) {
+                        Tcl_DStringAppend(&reply, "\0-i ", 4);
+                        Tcl_DStringAppend(&reply, varValue, -1);
+                    }
+                    varValue = Lang_GetErrorCode(remoteInterp);
+                    if (varValue != NULL) {
+                        Tcl_DStringAppend(&reply, "\0-e ", 4);
+                        Tcl_DStringAppend(&reply, varValue, -1);
+                    }
+                }
+            }
+            Tcl_Release((ClientData)remoteInterp);
+            Tcl_Release((ClientData)riPtr);
 
-	    /*
+            /*
 	     * Return the result to the sender if a commWindow was
 	     * specified (if none was specified then this is an asynchronous
 	     * call).  Right now reply has everything but the completion
 	     * code, but it needs the NULL to terminate the current option.
 	     */
 
-	    returnResult:
-	    if (commWindow != None) {
-		if (result != TCL_OK) {
-		    char buffer[TCL_INTEGER_SPACE];
+        returnResult:
+            if (commWindow != None) {
+                if (result != TCL_OK) {
+                    char buffer[TCL_INTEGER_SPACE];
 
-		    sprintf(buffer, "%d", result);
-		    Tcl_DStringAppend(&reply, "\0-c ", 4);
-		    Tcl_DStringAppend(&reply, buffer, -1);
-		}
-		(void) AppendPropCarefully(dispPtr->display, commWindow,
-			dispPtr->commProperty, Tcl_DStringValue(&reply),
-			Tcl_DStringLength(&reply) + 1,
-			(PendingCommand *) NULL);
-		XFlush(dispPtr->display);
-		Tcl_DStringFree(&reply);
-	    }
-	} else if ((*p == 'r') && (p[1] == 0)) {
-	    int serial, code, gotSerial;
-	    char *errorInfo, *errorCode, *resultString;
-	    PendingCommand *pcPtr;
+                    sprintf(buffer, "%d", result);
+                    Tcl_DStringAppend(&reply, "\0-c ", 4);
+                    Tcl_DStringAppend(&reply, buffer, -1);
+                }
+                (void)AppendPropCarefully(dispPtr->display, commWindow, dispPtr->commProperty,
+                                          Tcl_DStringValue(&reply), Tcl_DStringLength(&reply) + 1,
+                                          (PendingCommand *)NULL);
+                XFlush(dispPtr->display);
+                Tcl_DStringFree(&reply);
+            }
+        } else if ((*p == 'r') && (p[1] == 0)) {
+            int serial, code, gotSerial;
+            char *errorInfo, *errorCode, *resultString;
+            PendingCommand *pcPtr;
 
-	    /*
+            /*
 	     *----------------------------------------------------------
 	     * This is a reply to some command that we sent out.  Iterate
 	     * over all of its options.  Stop when we reach the end of the
@@ -1537,92 +1482,88 @@ SendEventProc(ClientData clientData, XEvent * eventPtr)
 	     *----------------------------------------------------------
 	     */
 
-	    p += 2;
-	    code = TCL_OK;
-	    gotSerial = 0;
-	    errorInfo = NULL;
-	    errorCode = NULL;
-	    resultString = "";
-	    while (((p-propInfo) < (int) numItems) && (*p == '-')) {
-		switch (p[1]) {
-		    case 'c':
-			if (sscanf(p+2, " %d", &code) != 1) {
-			    code = TCL_OK;
-			}
-			break;
-		    case 'e':
-			if (p[2] == ' ') {
-			    errorCode = p+3;
-			}
-			break;
-		    case 'i':
-			if (p[2] == ' ') {
-			    errorInfo = p+3;
-			}
-			break;
-		    case 'r':
-			if (p[2] == ' ') {
-			    resultString = p+3;
-			}
-			break;
-		    case 's':
-			if (sscanf(p+2, " %d", &serial) == 1) {
-			    gotSerial = 1;
-			}
-			break;
-		}
-		while (*p != 0) {
-		    p++;
-		}
-		p++;
-	    }
+            p += 2;
+            code = TCL_OK;
+            gotSerial = 0;
+            errorInfo = NULL;
+            errorCode = NULL;
+            resultString = "";
+            while (((p - propInfo) < (int)numItems) && (*p == '-')) {
+                switch (p[1]) {
+                case 'c':
+                    if (sscanf(p + 2, " %d", &code) != 1) {
+                        code = TCL_OK;
+                    }
+                    break;
+                case 'e':
+                    if (p[2] == ' ') {
+                        errorCode = p + 3;
+                    }
+                    break;
+                case 'i':
+                    if (p[2] == ' ') {
+                        errorInfo = p + 3;
+                    }
+                    break;
+                case 'r':
+                    if (p[2] == ' ') {
+                        resultString = p + 3;
+                    }
+                    break;
+                case 's':
+                    if (sscanf(p + 2, " %d", &serial) == 1) {
+                        gotSerial = 1;
+                    }
+                    break;
+                }
+                while (*p != 0) {
+                    p++;
+                }
+                p++;
+            }
 
-	    if (!gotSerial) {
-		continue;
-	    }
+            if (!gotSerial) {
+                continue;
+            }
 
-	    /*
+            /*
 	     * Give the result information to anyone who's
 	     * waiting for it.
 	     */
 
-	    for (pcPtr = tsdPtr->pendingCommands; pcPtr != NULL;
-		    pcPtr = pcPtr->nextPtr) {
-		if ((serial != pcPtr->serial) || (pcPtr->result != NULL)) {
-		    continue;
-		}
-		pcPtr->code = code;
-		if (resultString != NULL) {
-		    pcPtr->result = (char *) ckalloc((unsigned)
-			    (strlen(resultString) + 1));
-		    strcpy(pcPtr->result, resultString);
-		}
-		if (code == TCL_ERROR) {
-		    if (errorInfo != NULL) {
-			pcPtr->errorInfo = (char *) ckalloc((unsigned)
-				(strlen(errorInfo) + 1));
-			strcpy(pcPtr->errorInfo, errorInfo);
-		    }
-		    if (errorCode != NULL) {
-			pcPtr->errorCode = (char *) ckalloc((unsigned)
-				(strlen(errorCode) + 1));
-			strcpy(pcPtr->errorCode, errorCode);
-		    }
-		}
-		pcPtr->gotResponse = 1;
-		break;
-	    }
-	} else {
-	    /*
+            for (pcPtr = tsdPtr->pendingCommands; pcPtr != NULL; pcPtr = pcPtr->nextPtr) {
+                if ((serial != pcPtr->serial) || (pcPtr->result != NULL)) {
+                    continue;
+                }
+                pcPtr->code = code;
+                if (resultString != NULL) {
+                    pcPtr->result = (char *)ckalloc((unsigned)(strlen(resultString) + 1));
+                    strcpy(pcPtr->result, resultString);
+                }
+                if (code == TCL_ERROR) {
+                    if (errorInfo != NULL) {
+                        pcPtr->errorInfo = (char *)ckalloc((unsigned)(strlen(errorInfo) + 1));
+                        strcpy(pcPtr->errorInfo, errorInfo);
+                    }
+                    if (errorCode != NULL) {
+                        pcPtr->errorCode = (char *)ckalloc((unsigned)(strlen(errorCode) + 1));
+                        strcpy(pcPtr->errorCode, errorCode);
+                    }
+                }
+                pcPtr->gotResponse = 1;
+                break;
+            }
+        } else {
+            /*
 	     * Didn't recognize this thing.  Just skip through the next
 	     * null character and try again.
 	     */
 
-	    while (*p != 0) {
-		p++;
-	    }
-	    p++;
-	}
+            while (*p != 0) {
+                p++;
+            }
+            p++;
+        }
     }
     XFree(propInfo);
 }
@@ -1649,15 +1590,14 @@ SendEventProc(ClientData clientData, XEvent * eventPtr)
  *--------------------------------------------------------------
  */
 
-static void
-AppendPropCarefully(Display * display, Window window, Atom property, char * value, int length, PendingCommand * pendingPtr)
+static void AppendPropCarefully(Display *display, Window window, Atom property, char *value,
+                                int length, PendingCommand *pendingPtr)
 {
     Tk_ErrorHandler handler;
 
-    handler = Tk_CreateErrorHandler(display, -1, -1, -1, AppendErrorProc,
-	(ClientData) pendingPtr);
-    XChangeProperty(display, window, property, XA_STRING, 8,
-	    PropModeAppend, (unsigned char *) value, length);
+    handler = Tk_CreateErrorHandler(display, -1, -1, -1, AppendErrorProc, (ClientData)pendingPtr);
+    XChangeProperty(display, window, property, XA_STRING, 8, PropModeAppend, (unsigned char *)value,
+                    length);
     Tk_DeleteErrorHandler(handler);
 }
 
@@ -1666,34 +1606,30 @@ AppendPropCarefully(Display * display, Window window, Atom property, char * valu
  * the XChangeProperty operation above.
  */
 
-	/* ARGSUSED */
-static int
-AppendErrorProc(ClientData clientData, XErrorEvent * errorPtr)
+/* ARGSUSED */
+static int AppendErrorProc(ClientData clientData, XErrorEvent *errorPtr)
 {
-    PendingCommand *pendingPtr = (PendingCommand *) clientData;
+    PendingCommand *pendingPtr = (PendingCommand *)clientData;
     register PendingCommand *pcPtr;
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-            Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
 
     if (pendingPtr == NULL) {
-	return 0;
+        return 0;
     }
 
     /*
      * Make sure this command is still pending.
      */
 
-    for (pcPtr = tsdPtr->pendingCommands; pcPtr != NULL;
-	    pcPtr = pcPtr->nextPtr) {
-	if ((pcPtr == pendingPtr) && (pcPtr->result == NULL)) {
-	    pcPtr->result = (char *) ckalloc((unsigned)
-		    (strlen(pcPtr->target) + 50));
-	    sprintf(pcPtr->result, "no application named \"%s\"",
-		    pcPtr->target);
-	    pcPtr->code = TCL_ERROR;
-	    pcPtr->gotResponse = 1;
-	    break;
-	}
+    for (pcPtr = tsdPtr->pendingCommands; pcPtr != NULL; pcPtr = pcPtr->nextPtr) {
+        if ((pcPtr == pendingPtr) && (pcPtr->result == NULL)) {
+            pcPtr->result = (char *)ckalloc((unsigned)(strlen(pcPtr->target) + 50));
+            sprintf(pcPtr->result, "no application named \"%s\"", pcPtr->target);
+            pcPtr->code = TCL_ERROR;
+            pcPtr->gotResponse = 1;
+            break;
+        }
     }
     return 0;
 }
@@ -1715,34 +1651,32 @@ AppendErrorProc(ClientData clientData, XErrorEvent * errorPtr)
  *--------------------------------------------------------------
  */
 
-static void
-DeleteProc(ClientData clientData)
+static void DeleteProc(ClientData clientData)
 {
-    RegisteredInterp *riPtr = (RegisteredInterp *) clientData;
+    RegisteredInterp *riPtr = (RegisteredInterp *)clientData;
     register RegisteredInterp *riPtr2;
     NameRegistry *regPtr;
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-            Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
 
     regPtr = RegOpen(riPtr->interp, riPtr->dispPtr, 1);
     RegDeleteName(regPtr, riPtr->name);
     RegClose(regPtr);
 
     if (tsdPtr->interpListPtr == riPtr) {
-	tsdPtr->interpListPtr = riPtr->nextPtr;
+        tsdPtr->interpListPtr = riPtr->nextPtr;
     } else {
-	for (riPtr2 = tsdPtr->interpListPtr; riPtr2 != NULL;
-		riPtr2 = riPtr2->nextPtr) {
-	    if (riPtr2->nextPtr == riPtr) {
-		riPtr2->nextPtr = riPtr->nextPtr;
-		break;
-	    }
-	}
+        for (riPtr2 = tsdPtr->interpListPtr; riPtr2 != NULL; riPtr2 = riPtr2->nextPtr) {
+            if (riPtr2->nextPtr == riPtr) {
+                riPtr2->nextPtr = riPtr->nextPtr;
+                break;
+            }
+        }
     }
-    ckfree((char *) riPtr->name);
+    ckfree((char *)riPtr->name);
     riPtr->interp = NULL;
     UpdateCommWindow(riPtr->dispPtr);
-    Tcl_EventuallyFree((ClientData) riPtr, TCL_DYNAMIC);
+    Tcl_EventuallyFree((ClientData)riPtr, TCL_DYNAMIC);
 }
 
 /*
@@ -1764,22 +1698,19 @@ DeleteProc(ClientData clientData)
  *----------------------------------------------------------------------
  */
 
-    /* ARGSUSED */
-static Tk_RestrictAction
-SendRestrictProc(ClientData clientData, register XEvent * eventPtr)
+/* ARGSUSED */
+static Tk_RestrictAction SendRestrictProc(ClientData clientData, register XEvent *eventPtr)
 {
     TkDisplay *dispPtr;
 
     if (eventPtr->type != PropertyNotify) {
-	return TK_DEFER_EVENT;
+        return TK_DEFER_EVENT;
     }
-    for (dispPtr = TkGetDisplayList(); dispPtr != NULL;
-            dispPtr = dispPtr->nextPtr) {
-	if ((eventPtr->xany.display == dispPtr->display)
-		&& (eventPtr->xproperty.window
-		== Tk_WindowId(dispPtr->commTkwin))) {
-	    return TK_PROCESS_EVENT;
-	}
+    for (dispPtr = TkGetDisplayList(); dispPtr != NULL; dispPtr = dispPtr->nextPtr) {
+        if ((eventPtr->xany.display == dispPtr->display) &&
+            (eventPtr->xproperty.window == Tk_WindowId(dispPtr->commTkwin))) {
+            return TK_PROCESS_EVENT;
+        }
     }
     return TK_DEFER_EVENT;
 }
@@ -1802,25 +1733,19 @@ SendRestrictProc(ClientData clientData, register XEvent * eventPtr)
  *----------------------------------------------------------------------
  */
 
-static void
-UpdateCommWindow(TkDisplay * dispPtr)
+static void UpdateCommWindow(TkDisplay *dispPtr)
 {
     Tcl_DString names;
     RegisteredInterp *riPtr;
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-            Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
+    ThreadSpecificData *tsdPtr =
+        (ThreadSpecificData *)Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
 
     Tcl_DStringInit(&names);
-    for (riPtr = tsdPtr->interpListPtr; riPtr != NULL;
-            riPtr = riPtr->nextPtr) {
-	Tcl_DStringAppendElement(&names, riPtr->name);
+    for (riPtr = tsdPtr->interpListPtr; riPtr != NULL; riPtr = riPtr->nextPtr) {
+        Tcl_DStringAppendElement(&names, riPtr->name);
     }
-    XChangeProperty(dispPtr->display, Tk_WindowId(dispPtr->commTkwin),
-	    dispPtr->appNameProperty, XA_STRING, 8, PropModeReplace,
-	    (unsigned char *) Tcl_DStringValue(&names),
-	    Tcl_DStringLength(&names));
+    XChangeProperty(dispPtr->display, Tk_WindowId(dispPtr->commTkwin), dispPtr->appNameProperty,
+                    XA_STRING, 8, PropModeReplace, (unsigned char *)Tcl_DStringValue(&names),
+                    Tcl_DStringLength(&names));
     Tcl_DStringFree(&names);
 }
-
-
-

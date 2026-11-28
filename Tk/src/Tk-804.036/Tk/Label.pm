@@ -5,17 +5,14 @@
 package Tk::Label;
 require Tk;
 
-
 use vars qw($VERSION);
-$VERSION = '4.006'; # $Id: //depot/Tkutf8/Tk/Label.pm#6 $
+$VERSION = '4.006';    # $Id: //depot/Tkutf8/Tk/Label.pm#6 $
 
-use base  qw(Tk::Widget);
+use base qw(Tk::Widget);
 
 Construct Tk::Widget 'Label';
 
 sub Tk_cmd { \&Tk::label }
 
 1;
-
-
 

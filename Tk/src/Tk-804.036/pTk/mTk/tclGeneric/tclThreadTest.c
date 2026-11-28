@@ -29,11 +29,11 @@
  */
 
 typedef struct ThreadSpecificData {
-    Tcl_ThreadId  threadId;          /* Tcl ID for this thread */
-    Tcl_Interp *interp;              /* Main interpreter for this thread */
-    int flags;                       /* See the TP_ defines below... */
-    struct ThreadSpecificData *nextPtr;	/* List for "thread names" */
-    struct ThreadSpecificData *prevPtr;	/* List for "thread names" */
+    Tcl_ThreadId threadId;              /* Tcl ID for this thread */
+    Tcl_Interp *interp;                 /* Main interpreter for this thread */
+    int flags;                          /* See the TP_ defines below... */
+    struct ThreadSpecificData *nextPtr; /* List for "thread names" */
+    struct ThreadSpecificData *prevPtr; /* List for "thread names" */
 } ThreadSpecificData;
 static Tcl_ThreadDataKey dataKey;
 
@@ -48,7 +48,7 @@ static struct ThreadSpecificData *threadList;
  * The following bit-values are legal for the "flags" field of the
  * ThreadSpecificData structure.
  */
-#define TP_Dying               0x001 /* This thread is being cancelled */
+#define TP_Dying 0x001 /* This thread is being cancelled */
 
 /*
  * An instance of the following structure contains all information that is
@@ -57,8 +57,8 @@ static struct ThreadSpecificData *threadList;
  */
 
 typedef struct ThreadCtrl {
-    char *script;    /* The TCL command this thread should execute */
-    int flags;        /* Initial value of the "flags" field in the
+    char *script; /* The TCL command this thread should execute */
+    int flags;    /* Initial value of the "flags" field in the
                        * ThreadSpecificData structure for the new thread.
                        * Might contain TP_Detached or TP_TclThread. */
     Tcl_Condition condWait;
@@ -74,23 +74,23 @@ typedef struct ThreadCtrl {
  */
 
 typedef struct ThreadEvent {
-    Tcl_Event event;		/* Must be first */
-    char *script;		/* The script to execute. */
+    Tcl_Event event; /* Must be first */
+    char *script;    /* The script to execute. */
     struct ThreadEventResult *resultPtr;
-				/* To communicate the result.  This is
+    /* To communicate the result.  This is
 				 * NULL if we don't care about it. */
 } ThreadEvent;
 
 typedef struct ThreadEventResult {
-    Tcl_Condition done;		/* Signaled when the script completes */
-    int code;			/* Return value of Tcl_Eval */
-    char *result;		/* Result from the script */
-    char *errorInfo;		/* Copy of errorInfo variable */
-    char *errorCode;		/* Copy of errorCode variable */
-    Tcl_ThreadId srcThreadId;	/* Id of sending thread, in case it dies */
-    Tcl_ThreadId dstThreadId;	/* Id of target thread, in case it dies */
-    struct ThreadEvent *eventPtr;	/* Back pointer */
-    struct ThreadEventResult *nextPtr;	/* List for cleanup */
+    Tcl_Condition done;                /* Signaled when the script completes */
+    int code;                          /* Return value of Tcl_Eval */
+    char *result;                      /* Result from the script */
+    char *errorInfo;                   /* Copy of errorInfo variable */
+    char *errorCode;                   /* Copy of errorCode variable */
+    Tcl_ThreadId srcThreadId;          /* Id of sending thread, in case it dies */
+    Tcl_ThreadId dstThreadId;          /* Id of target thread, in case it dies */
+    struct ThreadEvent *eventPtr;      /* Back pointer */
+    struct ThreadEventResult *nextPtr; /* List for cleanup */
     struct ThreadEventResult *prevPtr;
 
 } ThreadEventResult;
@@ -114,28 +114,25 @@ TCL_DECLARE_MUTEX(threadMutex)
 #undef TCL_STORAGE_CLASS
 #define TCL_STORAGE_CLASS DLLEXPORT
 
-EXTERN int	TclThread_Init _ANSI_ARGS_((Tcl_Interp *interp));
-EXTERN int	Tcl_ThreadObjCmd _ANSI_ARGS_((ClientData clientData,
-	Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[]));
-EXTERN int	TclCreateThread _ANSI_ARGS_((Tcl_Interp *interp,
-	char *script, int joinable));
-EXTERN int	TclThreadList _ANSI_ARGS_((Tcl_Interp *interp));
-EXTERN int	TclThreadSend _ANSI_ARGS_((Tcl_Interp *interp, Tcl_ThreadId id,
-	char *script, int wait));
+EXTERN int TclThread_Init _ANSI_ARGS_((Tcl_Interp * interp));
+EXTERN int Tcl_ThreadObjCmd _ANSI_ARGS_((ClientData clientData, Tcl_Interp *interp, int objc,
+                                         Tcl_Obj *CONST objv[]));
+EXTERN int TclCreateThread _ANSI_ARGS_((Tcl_Interp * interp, char *script, int joinable));
+EXTERN int TclThreadList _ANSI_ARGS_((Tcl_Interp * interp));
+EXTERN int TclThreadSend _ANSI_ARGS_((Tcl_Interp * interp, Tcl_ThreadId id, char *script,
+                                      int wait));
 
 #undef TCL_STORAGE_CLASS
 #define TCL_STORAGE_CLASS DLLIMPORT
 
-Tcl_ThreadCreateType	NewTestThread _ANSI_ARGS_((ClientData clientData));
-static void	ListRemove _ANSI_ARGS_((ThreadSpecificData *tsdPtr));
-static void	ListUpdateInner _ANSI_ARGS_((ThreadSpecificData *tsdPtr));
-static int	ThreadEventProc _ANSI_ARGS_((Tcl_Event *evPtr, int mask));
-static void	ThreadErrorProc _ANSI_ARGS_((Tcl_Interp *interp));
-static void	ThreadFreeProc _ANSI_ARGS_((ClientData clientData));
-static int	ThreadDeleteEvent _ANSI_ARGS_((Tcl_Event *eventPtr,
-	ClientData clientData));
-static void	ThreadExitProc _ANSI_ARGS_((ClientData clientData));
-
+Tcl_ThreadCreateType NewTestThread _ANSI_ARGS_((ClientData clientData));
+static void ListRemove _ANSI_ARGS_((ThreadSpecificData * tsdPtr));
+static void ListUpdateInner _ANSI_ARGS_((ThreadSpecificData * tsdPtr));
+static int ThreadEventProc _ANSI_ARGS_((Tcl_Event * evPtr, int mask));
+static void ThreadErrorProc _ANSI_ARGS_((Tcl_Interp * interp));
+static void ThreadFreeProc _ANSI_ARGS_((ClientData clientData));
+static int ThreadDeleteEvent _ANSI_ARGS_((Tcl_Event * eventPtr, ClientData clientData));
+static void ThreadExitProc _ANSI_ARGS_((ClientData clientData));
 
 /*
  *----------------------------------------------------------------------
@@ -153,18 +150,14 @@ static void	ThreadExitProc _ANSI_ARGS_((ClientData clientData));
  *----------------------------------------------------------------------
  */
 
-int
-TclThread_Init(Tcl_Interp * interp)
+int TclThread_Init(Tcl_Interp *interp)
 {
-
-    Tcl_CreateObjCommand(interp,"testthread", Tcl_ThreadObjCmd,
-	    (ClientData)NULL ,NULL);
-    if (Tcl_PkgProvide(interp, "Thread", "1.0" ) != TCL_OK) {
-	return TCL_ERROR;
+    Tcl_CreateObjCommand(interp, "testthread", Tcl_ThreadObjCmd, (ClientData)NULL, NULL);
+    if (Tcl_PkgProvide(interp, "Thread", "1.0") != TCL_OK) {
+        return TCL_ERROR;
     }
     return TCL_OK;
 }
-
 
 /*
  *----------------------------------------------------------------------
@@ -192,25 +185,30 @@ TclThread_Init(Tcl_Interp * interp)
  *----------------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-int
-Tcl_ThreadObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
+/* ARGSUSED */
+int Tcl_ThreadObjCmd(ClientData dummy, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
     int option;
-    static CONST char *threadOptions[] = {"create", "exit", "id", "join", "names",
-				    "send", "wait", "errorproc",
-				    (char *) NULL};
-    enum options {THREAD_CREATE, THREAD_EXIT, THREAD_ID, THREAD_JOIN,
-		  THREAD_NAMES, THREAD_SEND, THREAD_WAIT, THREAD_ERRORPROC};
+    static CONST char *threadOptions[] = { "create", "exit", "id",        "join",      "names",
+                                           "send",   "wait", "errorproc", (char *)NULL };
+    enum options {
+        THREAD_CREATE,
+        THREAD_EXIT,
+        THREAD_ID,
+        THREAD_JOIN,
+        THREAD_NAMES,
+        THREAD_SEND,
+        THREAD_WAIT,
+        THREAD_ERRORPROC
+    };
 
     if (objc < 2) {
-	Tcl_WrongNumArgs(interp, 1, objv, "option ?args?");
-	return TCL_ERROR;
+        Tcl_WrongNumArgs(interp, 1, objv, "option ?args?");
+        return TCL_ERROR;
     }
-    if (Tcl_GetIndexFromObj(interp, objv[1], threadOptions,
-	    "option", 0, &option) != TCL_OK) {
-	return TCL_ERROR;
+    if (Tcl_GetIndexFromObj(interp, objv[1], threadOptions, "option", 0, &option) != TCL_OK) {
+        return TCL_ERROR;
     }
 
     /*
@@ -218,166 +216,163 @@ Tcl_ThreadObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST
      */
 
     if (tsdPtr->interp == NULL) {
-	Tcl_MutexLock(&threadMutex);
-	tsdPtr->interp = interp;
-	ListUpdateInner(tsdPtr);
-	Tcl_CreateThreadExitHandler(ThreadExitProc, NULL);
-	Tcl_MutexUnlock(&threadMutex);
+        Tcl_MutexLock(&threadMutex);
+        tsdPtr->interp = interp;
+        ListUpdateInner(tsdPtr);
+        Tcl_CreateThreadExitHandler(ThreadExitProc, NULL);
+        Tcl_MutexUnlock(&threadMutex);
     }
 
     switch ((enum options)option) {
-	case THREAD_CREATE: {
-	    char *script;
-	    int   joinable, len;
+    case THREAD_CREATE: {
+        char *script;
+        int joinable, len;
 
-	    if (objc == 2) {
-	        /* Neither joinable nor special script
+        if (objc == 2) {
+            /* Neither joinable nor special script
 		 */
 
-	        joinable = 0;
-		script   = "testthread wait";	/* Just enter the event loop */
+            joinable = 0;
+            script = "testthread wait"; /* Just enter the event loop */
 
-	    } else if (objc == 3) {
-	        /* Possibly -joinable, then no special script,
+        } else if (objc == 3) {
+            /* Possibly -joinable, then no special script,
 		 * no joinable, then its a script.
 		 */
 
-	        script = Tcl_GetString(objv[2]);
-		len    = strlen (script);
+            script = Tcl_GetString(objv[2]);
+            len = strlen(script);
 
-		if ((len > 1) &&
-		    (script [0] == '-') && (script [1] == 'j') &&
-		    (0 == strncmp (script, "-joinable", (size_t) len))) {
-		    joinable = 1;
-		    script   = "testthread wait"; /* Just enter the event loop
+            if ((len > 1) && (script[0] == '-') && (script[1] == 'j') &&
+                (0 == strncmp(script, "-joinable", (size_t)len))) {
+                joinable = 1;
+                script = "testthread wait"; /* Just enter the event loop
 						   */
-		} else {
-		    /* Remember the script */
-		    joinable = 0;
-		}
-	    } else if (objc == 4) {
-	        /* Definitely a script available, but is the flag
+            } else {
+                /* Remember the script */
+                joinable = 0;
+            }
+        } else if (objc == 4) {
+            /* Definitely a script available, but is the flag
 		 * -joinable ?
 		 */
 
-	        script = Tcl_GetString(objv[2]);
-		len    = strlen (script);
+            script = Tcl_GetString(objv[2]);
+            len = strlen(script);
 
-		joinable = ((len > 1) &&
-			    (script [0] == '-') && (script [1] == 'j') &&
-			    (0 == strncmp (script, "-joinable", (size_t) len)));
+            joinable = ((len > 1) && (script[0] == '-') && (script[1] == 'j') &&
+                        (0 == strncmp(script, "-joinable", (size_t)len)));
 
-		script = Tcl_GetString(objv[3]);
-	    } else {
-		Tcl_WrongNumArgs(interp, 2, objv, "?-joinable? ?script?");
-		return TCL_ERROR;
-	    }
-	    return TclCreateThread(interp, script, joinable);
-	}
-	case THREAD_EXIT: {
-	    if (objc > 2) {
-		Tcl_WrongNumArgs(interp, 1, objv, NULL);
-		return TCL_ERROR;
-	    }
-	    ListRemove(NULL);
-	    Tcl_ExitThread(0);
-	    return TCL_OK;
-	}
-	case THREAD_ID:
-	    if (objc == 2) {
-		Tcl_Obj *idObj = Tcl_NewLongObj((long)Tcl_GetCurrentThread());
-		Tcl_SetObjResult(interp, idObj);
-		return TCL_OK;
-	    } else {
-		Tcl_WrongNumArgs(interp, 2, objv, NULL);
-		return TCL_ERROR;
-	    }
-        case THREAD_JOIN: {
-	    long id;
-	    int result, status;
+            script = Tcl_GetString(objv[3]);
+        } else {
+            Tcl_WrongNumArgs(interp, 2, objv, "?-joinable? ?script?");
+            return TCL_ERROR;
+        }
+        return TclCreateThread(interp, script, joinable);
+    }
+    case THREAD_EXIT: {
+        if (objc > 2) {
+            Tcl_WrongNumArgs(interp, 1, objv, NULL);
+            return TCL_ERROR;
+        }
+        ListRemove(NULL);
+        Tcl_ExitThread(0);
+        return TCL_OK;
+    }
+    case THREAD_ID:
+        if (objc == 2) {
+            Tcl_Obj *idObj = Tcl_NewLongObj((long)Tcl_GetCurrentThread());
+            Tcl_SetObjResult(interp, idObj);
+            return TCL_OK;
+        } else {
+            Tcl_WrongNumArgs(interp, 2, objv, NULL);
+            return TCL_ERROR;
+        }
+    case THREAD_JOIN: {
+        long id;
+        int result, status;
 
-	    if (objc != 3) {
-		Tcl_WrongNumArgs(interp, 1, objv, "join id");
-		return TCL_ERROR;
-	    }
-	    if (Tcl_GetLongFromObj(interp, objv[2], &id) != TCL_OK) {
-		return TCL_ERROR;
-	    }
+        if (objc != 3) {
+            Tcl_WrongNumArgs(interp, 1, objv, "join id");
+            return TCL_ERROR;
+        }
+        if (Tcl_GetLongFromObj(interp, objv[2], &id) != TCL_OK) {
+            return TCL_ERROR;
+        }
 
-	    result = Tcl_JoinThread ((Tcl_ThreadId) id, &status);
-	    if (result == TCL_OK) {
-	        Tcl_SetIntObj (Tcl_GetObjResult (interp), status);
-	    } else {
-	        char buf [20];
-		sprintf (buf, "%ld", id);
-		Tcl_AppendResult (interp, "cannot join thread ", buf, NULL);
-	    }
-	    return result;
-	}
-	case THREAD_NAMES: {
-	    if (objc > 2) {
-		Tcl_WrongNumArgs(interp, 2, objv, NULL);
-		return TCL_ERROR;
-	    }
-	    return TclThreadList(interp);
-	}
-	case THREAD_SEND: {
-	    long id;
-	    char *script;
-	    int wait, arg;
+        result = Tcl_JoinThread((Tcl_ThreadId)id, &status);
+        if (result == TCL_OK) {
+            Tcl_SetIntObj(Tcl_GetObjResult(interp), status);
+        } else {
+            char buf[20];
+            sprintf(buf, "%ld", id);
+            Tcl_AppendResult(interp, "cannot join thread ", buf, NULL);
+        }
+        return result;
+    }
+    case THREAD_NAMES: {
+        if (objc > 2) {
+            Tcl_WrongNumArgs(interp, 2, objv, NULL);
+            return TCL_ERROR;
+        }
+        return TclThreadList(interp);
+    }
+    case THREAD_SEND: {
+        long id;
+        char *script;
+        int wait, arg;
 
-	    if ((objc != 4) && (objc != 5)) {
-		Tcl_WrongNumArgs(interp, 1, objv, "send ?-async? id script");
-		return TCL_ERROR;
-	    }
-	    if (objc == 5) {
-		if (strcmp("-async", Tcl_GetString(objv[2])) != 0) {
-		    Tcl_WrongNumArgs(interp, 1, objv, "send ?-async? id script");
-		    return TCL_ERROR;
-		}
-		wait = 0;
-		arg = 3;
-	    } else {
-		wait = 1;
-		arg = 2;
-	    }
-	    if (Tcl_GetLongFromObj(interp, objv[arg], &id) != TCL_OK) {
-		return TCL_ERROR;
-	    }
-	    arg++;
-	    script = Tcl_GetString(objv[arg]);
-	    return TclThreadSend(interp, (Tcl_ThreadId) id, script, wait);
-	}
-	case THREAD_WAIT: {
-	    while (1) {
-		(void) Tcl_DoOneEvent(TCL_ALL_EVENTS);
-	    }
-	}
-	case THREAD_ERRORPROC: {
-	    /*
+        if ((objc != 4) && (objc != 5)) {
+            Tcl_WrongNumArgs(interp, 1, objv, "send ?-async? id script");
+            return TCL_ERROR;
+        }
+        if (objc == 5) {
+            if (strcmp("-async", Tcl_GetString(objv[2])) != 0) {
+                Tcl_WrongNumArgs(interp, 1, objv, "send ?-async? id script");
+                return TCL_ERROR;
+            }
+            wait = 0;
+            arg = 3;
+        } else {
+            wait = 1;
+            arg = 2;
+        }
+        if (Tcl_GetLongFromObj(interp, objv[arg], &id) != TCL_OK) {
+            return TCL_ERROR;
+        }
+        arg++;
+        script = Tcl_GetString(objv[arg]);
+        return TclThreadSend(interp, (Tcl_ThreadId)id, script, wait);
+    }
+    case THREAD_WAIT: {
+        while (1) {
+            (void)Tcl_DoOneEvent(TCL_ALL_EVENTS);
+        }
+    }
+    case THREAD_ERRORPROC: {
+        /*
 	     * Arrange for this proc to handle thread death errors.
 	     */
 
-	    char *proc;
-	    if (objc != 3) {
-		Tcl_WrongNumArgs(interp, 1, objv, "errorproc proc");
-		return TCL_ERROR;
-	    }
-	    Tcl_MutexLock(&threadMutex);
-	    errorThreadId = Tcl_GetCurrentThread();
-	    if (errorProcString) {
-		ckfree(errorProcString);
-	    }
-	    proc = Tcl_GetString(objv[2]);
-	    errorProcString = ckalloc(strlen(proc)+1);
-	    strcpy(errorProcString, proc);
-	    Tcl_MutexUnlock(&threadMutex);
-	    return TCL_OK;
-	}
+        char *proc;
+        if (objc != 3) {
+            Tcl_WrongNumArgs(interp, 1, objv, "errorproc proc");
+            return TCL_ERROR;
+        }
+        Tcl_MutexLock(&threadMutex);
+        errorThreadId = Tcl_GetCurrentThread();
+        if (errorProcString) {
+            ckfree(errorProcString);
+        }
+        proc = Tcl_GetString(objv[2]);
+        errorProcString = ckalloc(strlen(proc) + 1);
+        strcpy(errorProcString, proc);
+        Tcl_MutexUnlock(&threadMutex);
+        return TCL_OK;
+    }
     }
     return TCL_OK;
 }
-
 
 /*
  *----------------------------------------------------------------------
@@ -396,9 +391,8 @@ Tcl_ThreadObjCmd(ClientData dummy, Tcl_Interp * interp, int objc, Tcl_Obj *CONST
  *----------------------------------------------------------------------
  */
 
-	/* ARGSUSED */
-int
-TclCreateThread(Tcl_Interp * interp, char * script, int joinable)
+/* ARGSUSED */
+int TclCreateThread(Tcl_Interp *interp, char *script, int joinable)
 {
     ThreadCtrl ctrl;
     Tcl_ThreadId id;
@@ -410,12 +404,12 @@ TclCreateThread(Tcl_Interp * interp, char * script, int joinable)
     joinable = joinable ? TCL_THREAD_JOINABLE : TCL_THREAD_NOFLAGS;
 
     Tcl_MutexLock(&threadMutex);
-    if (Tcl_CreateThread(&id, NewTestThread, (ClientData) &ctrl,
-		 TCL_THREAD_STACK_DEFAULT, joinable) != TCL_OK) {
-	Tcl_MutexUnlock(&threadMutex);
-        Tcl_AppendResult(interp,"can't create a new thread",0);
-	ckfree((void*)ctrl.script);
-	return TCL_ERROR;
+    if (Tcl_CreateThread(&id, NewTestThread, (ClientData)&ctrl, TCL_THREAD_STACK_DEFAULT,
+                         joinable) != TCL_OK) {
+        Tcl_MutexUnlock(&threadMutex);
+        Tcl_AppendResult(interp, "can't create a new thread", 0);
+        ckfree((void *)ctrl.script);
+        return TCL_ERROR;
     }
 
     /*
@@ -457,10 +451,9 @@ TclCreateThread(Tcl_Interp * interp, char * script, int joinable)
  *
  *------------------------------------------------------------------------
  */
-Tcl_ThreadCreateType
-NewTestThread(ClientData clientData)
+Tcl_ThreadCreateType NewTestThread(ClientData clientData)
 {
-    ThreadCtrl *ctrlPtr = (ThreadCtrl*)clientData;
+    ThreadCtrl *ctrlPtr = (ThreadCtrl *)clientData;
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
     int result;
     char *threadEvalScript;
@@ -483,10 +476,10 @@ NewTestThread(ClientData clientData)
      * We need to keep a pointer to the alloc'ed mem of the script
      * we are eval'ing, for the case that we exit during evaluation
      */
-    threadEvalScript = (char *) ckalloc(strlen(ctrlPtr->script)+1);
+    threadEvalScript = (char *)ckalloc(strlen(ctrlPtr->script) + 1);
     strcpy(threadEvalScript, ctrlPtr->script);
 
-    Tcl_CreateThreadExitHandler(ThreadExitProc, (ClientData) threadEvalScript);
+    Tcl_CreateThreadExitHandler(ThreadExitProc, (ClientData)threadEvalScript);
 
     /*
      * Notify the parent we are alive.
@@ -499,10 +492,10 @@ NewTestThread(ClientData clientData)
      * Run the script.
      */
 
-    Tcl_Preserve((ClientData) tsdPtr->interp);
+    Tcl_Preserve((ClientData)tsdPtr->interp);
     result = Tcl_Eval(tsdPtr->interp, threadEvalScript);
     if (result != TCL_OK) {
-	ThreadErrorProc(tsdPtr->interp);
+        ThreadErrorProc(tsdPtr->interp);
     }
 
     /*
@@ -510,7 +503,7 @@ NewTestThread(ClientData clientData)
      */
 
     ListRemove(tsdPtr);
-    Tcl_Release((ClientData) tsdPtr->interp);
+    Tcl_Release((ClientData)tsdPtr->interp);
     Tcl_DeleteInterp(tsdPtr->interp);
     Tcl_ExitThread(result);
 
@@ -532,33 +525,31 @@ NewTestThread(ClientData clientData)
  *
  *------------------------------------------------------------------------
  */
-static void
-ThreadErrorProc(Tcl_Interp * interp)
+static void ThreadErrorProc(Tcl_Interp *interp)
 {
     Tcl_Channel errChannel;
     CONST char *errorInfo, *argv[3];
     char *script;
-    char buf[TCL_DOUBLE_SPACE+1];
-    sprintf(buf, "%ld", (long) Tcl_GetCurrentThread());
+    char buf[TCL_DOUBLE_SPACE + 1];
+    sprintf(buf, "%ld", (long)Tcl_GetCurrentThread());
 
     errorInfo = Tcl_GetVar(interp, "errorInfo", TCL_GLOBAL_ONLY);
     if (errorProcString == NULL) {
-	errChannel = Tcl_GetStdChannel(TCL_STDERR);
-	Tcl_WriteChars(errChannel, "Error from thread ", -1);
-	Tcl_WriteChars(errChannel, buf, -1);
-	Tcl_WriteChars(errChannel, "\n", 1);
-	Tcl_WriteChars(errChannel, errorInfo, -1);
-	Tcl_WriteChars(errChannel, "\n", 1);
+        errChannel = Tcl_GetStdChannel(TCL_STDERR);
+        Tcl_WriteChars(errChannel, "Error from thread ", -1);
+        Tcl_WriteChars(errChannel, buf, -1);
+        Tcl_WriteChars(errChannel, "\n", 1);
+        Tcl_WriteChars(errChannel, errorInfo, -1);
+        Tcl_WriteChars(errChannel, "\n", 1);
     } else {
-	argv[0] = errorProcString;
-	argv[1] = buf;
-	argv[2] = errorInfo;
-	script = Tcl_Merge(3, argv);
-	TclThreadSend(interp, errorThreadId, script, 0);
-	ckfree(script);
+        argv[0] = errorProcString;
+        argv[1] = buf;
+        argv[2] = errorInfo;
+        script = Tcl_Merge(3, argv);
+        TclThreadSend(interp, errorThreadId, script, 0);
+        ckfree(script);
     }
 }
-
 
 /*
  *------------------------------------------------------------------------
@@ -576,16 +567,15 @@ ThreadErrorProc(Tcl_Interp * interp)
  *
  *------------------------------------------------------------------------
  */
-static void
-ListUpdateInner(ThreadSpecificData * tsdPtr)
+static void ListUpdateInner(ThreadSpecificData *tsdPtr)
 {
     if (tsdPtr == NULL) {
-	tsdPtr = TCL_TSD_INIT(&dataKey);
+        tsdPtr = TCL_TSD_INIT(&dataKey);
     }
     tsdPtr->threadId = Tcl_GetCurrentThread();
     tsdPtr->nextPtr = threadList;
     if (threadList) {
-	threadList->prevPtr = tsdPtr;
+        threadList->prevPtr = tsdPtr;
     }
     tsdPtr->prevPtr = NULL;
     threadList = tsdPtr;
@@ -607,25 +597,23 @@ ListUpdateInner(ThreadSpecificData * tsdPtr)
  *
  *------------------------------------------------------------------------
  */
-static void
-ListRemove(ThreadSpecificData * tsdPtr)
+static void ListRemove(ThreadSpecificData *tsdPtr)
 {
     if (tsdPtr == NULL) {
-	tsdPtr = TCL_TSD_INIT(&dataKey);
+        tsdPtr = TCL_TSD_INIT(&dataKey);
     }
     Tcl_MutexLock(&threadMutex);
     if (tsdPtr->prevPtr) {
-	tsdPtr->prevPtr->nextPtr = tsdPtr->nextPtr;
+        tsdPtr->prevPtr->nextPtr = tsdPtr->nextPtr;
     } else {
-	threadList = tsdPtr->nextPtr;
+        threadList = tsdPtr->nextPtr;
     }
     if (tsdPtr->nextPtr) {
-	tsdPtr->nextPtr->prevPtr = tsdPtr->prevPtr;
+        tsdPtr->nextPtr->prevPtr = tsdPtr->prevPtr;
     }
     tsdPtr->nextPtr = tsdPtr->prevPtr = 0;
     Tcl_MutexUnlock(&threadMutex);
 }
-
 
 /*
  *------------------------------------------------------------------------
@@ -642,23 +630,20 @@ ListRemove(ThreadSpecificData * tsdPtr)
  *
  *------------------------------------------------------------------------
  */
-int
-TclThreadList(Tcl_Interp * interp)
+int TclThreadList(Tcl_Interp *interp)
 {
     ThreadSpecificData *tsdPtr;
     Tcl_Obj *listPtr;
 
     listPtr = Tcl_NewListObj(0, NULL);
     Tcl_MutexLock(&threadMutex);
-    for (tsdPtr = threadList ; tsdPtr ; tsdPtr = tsdPtr->nextPtr) {
-	Tcl_ListObjAppendElement(interp, listPtr,
-		Tcl_NewLongObj((long)tsdPtr->threadId));
+    for (tsdPtr = threadList; tsdPtr; tsdPtr = tsdPtr->nextPtr) {
+        Tcl_ListObjAppendElement(interp, listPtr, Tcl_NewLongObj((long)tsdPtr->threadId));
     }
     Tcl_MutexUnlock(&threadMutex);
     Tcl_SetObjResult(interp, listPtr);
     return TCL_OK;
 }
-
 
 /*
  *------------------------------------------------------------------------
@@ -675,14 +660,13 @@ TclThreadList(Tcl_Interp * interp)
  *
  *------------------------------------------------------------------------
  */
-int
-TclThreadSend(Tcl_Interp * interp, Tcl_ThreadId id, char * script, int wait)
+int TclThreadSend(Tcl_Interp *interp, Tcl_ThreadId id, char *script, int wait)
 {
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
     ThreadEvent *threadEventPtr;
     ThreadEventResult *resultPtr;
     int found, code;
-    Tcl_ThreadId threadId = (Tcl_ThreadId) id;
+    Tcl_ThreadId threadId = (Tcl_ThreadId)id;
 
     /*
      * Verify the thread exists.
@@ -690,16 +674,16 @@ TclThreadSend(Tcl_Interp * interp, Tcl_ThreadId id, char * script, int wait)
 
     Tcl_MutexLock(&threadMutex);
     found = 0;
-    for (tsdPtr = threadList ; tsdPtr ; tsdPtr = tsdPtr->nextPtr) {
-	if (tsdPtr->threadId == threadId) {
-	    found = 1;
-	    break;
-	}
+    for (tsdPtr = threadList; tsdPtr; tsdPtr = tsdPtr->nextPtr) {
+        if (tsdPtr->threadId == threadId) {
+            found = 1;
+            break;
+        }
     }
     if (!found) {
-	Tcl_MutexUnlock(&threadMutex);
-	Tcl_AppendResult(interp, "invalid thread id", NULL);
-	return TCL_ERROR;
+        Tcl_MutexUnlock(&threadMutex);
+        Tcl_AppendResult(interp, "invalid thread id", NULL);
+        return TCL_ERROR;
     }
 
     /*
@@ -709,45 +693,45 @@ TclThreadSend(Tcl_Interp * interp, Tcl_ThreadId id, char * script, int wait)
 
     if (threadId == Tcl_GetCurrentThread()) {
         Tcl_MutexUnlock(&threadMutex);
-	return Tcl_GlobalEval(interp, script);
+        return Tcl_GlobalEval(interp, script);
     }
 
     /*
      * Create the event for its event queue.
      */
 
-    threadEventPtr = (ThreadEvent *) ckalloc(sizeof(ThreadEvent));
+    threadEventPtr = (ThreadEvent *)ckalloc(sizeof(ThreadEvent));
     threadEventPtr->script = ckalloc(strlen(script) + 1);
     strcpy(threadEventPtr->script, script);
     if (!wait) {
-	resultPtr = threadEventPtr->resultPtr = NULL;
+        resultPtr = threadEventPtr->resultPtr = NULL;
     } else {
-	resultPtr = (ThreadEventResult *) ckalloc(sizeof(ThreadEventResult));
-	threadEventPtr->resultPtr = resultPtr;
+        resultPtr = (ThreadEventResult *)ckalloc(sizeof(ThreadEventResult));
+        threadEventPtr->resultPtr = resultPtr;
 
-	/*
+        /*
 	 * Initialize the result fields.
 	 */
 
-	resultPtr->done = NULL;
-	resultPtr->code = 0;
-	resultPtr->result = NULL;
-	resultPtr->errorInfo = NULL;
-	resultPtr->errorCode = NULL;
+        resultPtr->done = NULL;
+        resultPtr->code = 0;
+        resultPtr->result = NULL;
+        resultPtr->errorInfo = NULL;
+        resultPtr->errorCode = NULL;
 
-	/*
+        /*
 	 * Maintain the cleanup list.
 	 */
 
-	resultPtr->srcThreadId = Tcl_GetCurrentThread();
-	resultPtr->dstThreadId = threadId;
-	resultPtr->eventPtr = threadEventPtr;
-	resultPtr->nextPtr = resultList;
-	if (resultList) {
-	    resultList->prevPtr = resultPtr;
-	}
-	resultPtr->prevPtr = NULL;
-	resultList = resultPtr;
+        resultPtr->srcThreadId = Tcl_GetCurrentThread();
+        resultPtr->dstThreadId = threadId;
+        resultPtr->eventPtr = threadEventPtr;
+        resultPtr->nextPtr = resultList;
+        if (resultList) {
+            resultList->prevPtr = resultPtr;
+        }
+        resultPtr->prevPtr = NULL;
+        resultList = resultPtr;
     }
 
     /*
@@ -755,13 +739,12 @@ TclThreadSend(Tcl_Interp * interp, Tcl_ThreadId id, char * script, int wait)
      */
 
     threadEventPtr->event.proc = ThreadEventProc;
-    Tcl_ThreadQueueEvent(threadId, (Tcl_Event *)threadEventPtr,
-	    TCL_QUEUE_TAIL);
+    Tcl_ThreadQueueEvent(threadId, (Tcl_Event *)threadEventPtr, TCL_QUEUE_TAIL);
     Tcl_ThreadAlert(threadId);
 
     if (!wait) {
-	Tcl_MutexUnlock(&threadMutex);
-	return TCL_OK;
+        Tcl_MutexUnlock(&threadMutex);
+        return TCL_OK;
     }
 
     /*
@@ -778,12 +761,12 @@ TclThreadSend(Tcl_Interp * interp, Tcl_ThreadId id, char * script, int wait)
      */
 
     if (resultPtr->prevPtr) {
-	resultPtr->prevPtr->nextPtr = resultPtr->nextPtr;
+        resultPtr->prevPtr->nextPtr = resultPtr->nextPtr;
     } else {
-	resultList = resultPtr->nextPtr;
+        resultList = resultPtr->nextPtr;
     }
     if (resultPtr->nextPtr) {
-	resultPtr->nextPtr->prevPtr = resultPtr->prevPtr;
+        resultPtr->nextPtr->prevPtr = resultPtr->prevPtr;
     }
     resultPtr->eventPtr = NULL;
     resultPtr->nextPtr = NULL;
@@ -792,24 +775,23 @@ TclThreadSend(Tcl_Interp * interp, Tcl_ThreadId id, char * script, int wait)
     Tcl_MutexUnlock(&threadMutex);
 
     if (resultPtr->code != TCL_OK) {
-	if (resultPtr->errorCode) {
-	    Tcl_SetErrorCode(interp, resultPtr->errorCode, NULL);
-	    ckfree(resultPtr->errorCode);
-	}
-	if (resultPtr->errorInfo) {
-	    Tcl_AddErrorInfo(interp, resultPtr->errorInfo);
-	    ckfree(resultPtr->errorInfo);
-	}
+        if (resultPtr->errorCode) {
+            Tcl_SetErrorCode(interp, resultPtr->errorCode, NULL);
+            ckfree(resultPtr->errorCode);
+        }
+        if (resultPtr->errorInfo) {
+            Tcl_AddErrorInfo(interp, resultPtr->errorInfo);
+            ckfree(resultPtr->errorInfo);
+        }
     }
     Tcl_SetResult(interp, resultPtr->result, TCL_DYNAMIC);
     Tcl_ConditionFinalize(&resultPtr->done);
     code = resultPtr->code;
 
-    ckfree((char *) resultPtr);
+    ckfree((char *)resultPtr);
 
     return code;
 }
-
 
 /*
  *------------------------------------------------------------------------
@@ -826,8 +808,7 @@ TclThreadSend(Tcl_Interp * interp, Tcl_ThreadId id, char * script, int wait)
  *
  *------------------------------------------------------------------------
  */
-static int
-ThreadEventProc(Tcl_Event * evPtr, int mask)
+static int ThreadEventProc(Tcl_Event *evPtr, int mask)
 {
     ThreadSpecificData *tsdPtr = TCL_TSD_INIT(&dataKey);
     ThreadEvent *threadEventPtr = (ThreadEvent *)evPtr;
@@ -837,45 +818,43 @@ ThreadEventProc(Tcl_Event * evPtr, int mask)
     CONST char *result, *errorCode, *errorInfo;
 
     if (interp == NULL) {
-	code = TCL_ERROR;
-	result = "no target interp!";
-	errorCode = "THREAD";
-	errorInfo = "";
+        code = TCL_ERROR;
+        result = "no target interp!";
+        errorCode = "THREAD";
+        errorInfo = "";
     } else {
-	Tcl_Preserve((ClientData) interp);
-	Tcl_ResetResult(interp);
-	Tcl_CreateThreadExitHandler(ThreadFreeProc,
-		(ClientData) threadEventPtr->script);
-	code = Tcl_GlobalEval(interp, threadEventPtr->script);
-	Tcl_DeleteThreadExitHandler(ThreadFreeProc,
-		(ClientData) threadEventPtr->script);
-	result = Tcl_GetStringResult(interp);
-	if (code != TCL_OK) {
-	    errorCode = Tcl_GetVar(interp, "errorCode", TCL_GLOBAL_ONLY);
-	    errorInfo = Tcl_GetVar(interp, "errorInfo", TCL_GLOBAL_ONLY);
-	} else {
-	    errorCode = errorInfo = NULL;
-	}
+        Tcl_Preserve((ClientData)interp);
+        Tcl_ResetResult(interp);
+        Tcl_CreateThreadExitHandler(ThreadFreeProc, (ClientData)threadEventPtr->script);
+        code = Tcl_GlobalEval(interp, threadEventPtr->script);
+        Tcl_DeleteThreadExitHandler(ThreadFreeProc, (ClientData)threadEventPtr->script);
+        result = Tcl_GetStringResult(interp);
+        if (code != TCL_OK) {
+            errorCode = Tcl_GetVar(interp, "errorCode", TCL_GLOBAL_ONLY);
+            errorInfo = Tcl_GetVar(interp, "errorInfo", TCL_GLOBAL_ONLY);
+        } else {
+            errorCode = errorInfo = NULL;
+        }
     }
     ckfree(threadEventPtr->script);
     if (resultPtr) {
-	Tcl_MutexLock(&threadMutex);
-	resultPtr->code = code;
-	resultPtr->result = ckalloc(strlen(result) + 1);
-	strcpy(resultPtr->result, result);
-	if (errorCode != NULL) {
-	    resultPtr->errorCode = ckalloc(strlen(errorCode) + 1);
-	    strcpy(resultPtr->errorCode, errorCode);
-	}
-	if (errorInfo != NULL) {
-	    resultPtr->errorInfo = ckalloc(strlen(errorInfo) + 1);
-	    strcpy(resultPtr->errorInfo, errorInfo);
-	}
-	Tcl_ConditionNotify(&resultPtr->done);
-	Tcl_MutexUnlock(&threadMutex);
+        Tcl_MutexLock(&threadMutex);
+        resultPtr->code = code;
+        resultPtr->result = ckalloc(strlen(result) + 1);
+        strcpy(resultPtr->result, result);
+        if (errorCode != NULL) {
+            resultPtr->errorCode = ckalloc(strlen(errorCode) + 1);
+            strcpy(resultPtr->errorCode, errorCode);
+        }
+        if (errorInfo != NULL) {
+            resultPtr->errorInfo = ckalloc(strlen(errorInfo) + 1);
+            strcpy(resultPtr->errorInfo, errorInfo);
+        }
+        Tcl_ConditionNotify(&resultPtr->done);
+        Tcl_MutexUnlock(&threadMutex);
     }
     if (interp != NULL) {
-	Tcl_Release((ClientData) interp);
+        Tcl_Release((ClientData)interp);
     }
     return 1;
 }
@@ -896,12 +875,11 @@ ThreadEventProc(Tcl_Event * evPtr, int mask)
  *
  *------------------------------------------------------------------------
  */
-     /* ARGSUSED */
-static void
-ThreadFreeProc(ClientData clientData)
+/* ARGSUSED */
+static void ThreadFreeProc(ClientData clientData)
 {
     if (clientData) {
-	ckfree((char *) clientData);
+        ckfree((char *)clientData);
     }
 }
 
@@ -921,13 +899,12 @@ ThreadFreeProc(ClientData clientData)
  *
  *------------------------------------------------------------------------
  */
-     /* ARGSUSED */
-static int
-ThreadDeleteEvent(Tcl_Event * eventPtr, ClientData clientData)
+/* ARGSUSED */
+static int ThreadDeleteEvent(Tcl_Event *eventPtr, ClientData clientData)
 {
     if (eventPtr->proc == ThreadEventProc) {
-	ckfree((char *) ((ThreadEvent *) eventPtr)->script);
-	return 1;
+        ckfree((char *)((ThreadEvent *)eventPtr)->script);
+        return 1;
     }
     /*
      * If it was NULL, we were in the middle of servicing the event
@@ -952,53 +929,52 @@ ThreadDeleteEvent(Tcl_Event * eventPtr, ClientData clientData)
  *
  *------------------------------------------------------------------------
  */
-     /* ARGSUSED */
-static void
-ThreadExitProc(ClientData clientData)
+/* ARGSUSED */
+static void ThreadExitProc(ClientData clientData)
 {
-    char *threadEvalScript = (char *) clientData;
+    char *threadEvalScript = (char *)clientData;
     ThreadEventResult *resultPtr, *nextPtr;
     Tcl_ThreadId self = Tcl_GetCurrentThread();
 
     Tcl_MutexLock(&threadMutex);
 
     if (threadEvalScript) {
-	ckfree((char *) threadEvalScript);
-	threadEvalScript = NULL;
+        ckfree((char *)threadEvalScript);
+        threadEvalScript = NULL;
     }
     Tcl_DeleteEvents((Tcl_EventDeleteProc *)ThreadDeleteEvent, NULL);
 
-    for (resultPtr = resultList ; resultPtr ; resultPtr = nextPtr) {
-	nextPtr = resultPtr->nextPtr;
-	if (resultPtr->srcThreadId == self) {
-	    /*
+    for (resultPtr = resultList; resultPtr; resultPtr = nextPtr) {
+        nextPtr = resultPtr->nextPtr;
+        if (resultPtr->srcThreadId == self) {
+            /*
 	     * We are going away.  By freeing up the result we signal
 	     * to the other thread we don't care about the result.
 	     */
-	    if (resultPtr->prevPtr) {
-		resultPtr->prevPtr->nextPtr = resultPtr->nextPtr;
-	    } else {
-		resultList = resultPtr->nextPtr;
-	    }
-	    if (resultPtr->nextPtr) {
-		resultPtr->nextPtr->prevPtr = resultPtr->prevPtr;
-	    }
-	    resultPtr->nextPtr = resultPtr->prevPtr = 0;
-	    resultPtr->eventPtr->resultPtr = NULL;
-	    ckfree((char *)resultPtr);
-	} else if (resultPtr->dstThreadId == self) {
-	    /*
+            if (resultPtr->prevPtr) {
+                resultPtr->prevPtr->nextPtr = resultPtr->nextPtr;
+            } else {
+                resultList = resultPtr->nextPtr;
+            }
+            if (resultPtr->nextPtr) {
+                resultPtr->nextPtr->prevPtr = resultPtr->prevPtr;
+            }
+            resultPtr->nextPtr = resultPtr->prevPtr = 0;
+            resultPtr->eventPtr->resultPtr = NULL;
+            ckfree((char *)resultPtr);
+        } else if (resultPtr->dstThreadId == self) {
+            /*
 	     * Dang.  The target is going away.  Unblock the caller.
 	     * The result string must be dynamically allocated because
 	     * the main thread is going to call free on it.
 	     */
 
-	    char *msg = "target thread died";
-	    resultPtr->result = ckalloc(strlen(msg)+1);
-	    strcpy(resultPtr->result, msg);
-	    resultPtr->code = TCL_ERROR;
-	    Tcl_ConditionNotify(&resultPtr->done);
-	}
+            char *msg = "target thread died";
+            resultPtr->result = ckalloc(strlen(msg) + 1);
+            strcpy(resultPtr->result, msg);
+            resultPtr->code = TCL_ERROR;
+            Tcl_ConditionNotify(&resultPtr->done);
+        }
     }
     Tcl_MutexUnlock(&threadMutex);
 }

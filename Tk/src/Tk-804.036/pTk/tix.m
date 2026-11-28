@@ -38,6 +38,10 @@
 #  define Tix_GetRenderBuffer (*TixVptr->V_Tix_GetRenderBuffer)
 #endif
 
+#ifndef Tix_GlobalVarEval
+#  define Tix_GlobalVarEval (*TixVptr->V_Tix_GlobalVarEval)
+#endif
+
 #ifndef Tix_HandleSubCmds
 #  define Tix_HandleSubCmds (*TixVptr->V_Tix_HandleSubCmds)
 #endif

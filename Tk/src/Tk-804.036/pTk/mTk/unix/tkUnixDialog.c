@@ -73,14 +73,12 @@ static int EvalArgv(Tcl_Interp * interp, char * cmdName, int argc, char ** argv)
 
     return (*cmdInfo.proc)(cmdInfo.clientData, interp, argc, argv);
 }
-
 
 #else
 
-#define EvalArgv(interp,sub,argc,args) Lang_CallWithArgs(interp,sub, argc, args)
+#define EvalArgv(interp, sub, argc, args) Lang_CallWithArgs(interp, sub, argc, args)
 
 #endif
-
 
 /*
  *----------------------------------------------------------------------
@@ -102,12 +100,11 @@ static int EvalArgv(Tcl_Interp * interp, char * cmdName, int argc, char ** argv)
  *----------------------------------------------------------------------
  */
 
-int
-Tk_ChooseColorCmd(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
+int Tk_ChooseColorCmd(ClientData clientData, Tcl_Interp *interp, int argc, char **argv)
 {
     return EvalArgv(interp, "tk::ColorDialog", argc, argv);
 }
-
+
 /*
  *----------------------------------------------------------------------
  *
@@ -129,18 +126,17 @@ Tk_ChooseColorCmd(ClientData clientData, Tcl_Interp * interp, int argc, char ** 
  *----------------------------------------------------------------------
  */
 
-int
-Tk_GetOpenFileCmd(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
+int Tk_GetOpenFileCmd(ClientData clientData, Tcl_Interp *interp, int argc, char **argv)
 {
     Tk_Window tkwin = (Tk_Window)clientData;
 
     if (Tk_StrictMotif(tkwin)) {
-	return EvalArgv(interp, "tk::MotifFDialog", argc, argv);
+        return EvalArgv(interp, "tk::MotifFDialog", argc, argv);
     } else {
-	return EvalArgv(interp, "tk::FDialog", argc, argv);
+        return EvalArgv(interp, "tk::FDialog", argc, argv);
     }
 }
-
+
 /*
  *----------------------------------------------------------------------
  *
@@ -158,18 +154,17 @@ Tk_GetOpenFileCmd(ClientData clientData, Tcl_Interp * interp, int argc, char ** 
  *----------------------------------------------------------------------
  */
 
-int
-Tk_GetSaveFileCmd(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
+int Tk_GetSaveFileCmd(ClientData clientData, Tcl_Interp *interp, int argc, char **argv)
 {
     Tk_Window tkwin = (Tk_Window)clientData;
 
     if (Tk_StrictMotif(tkwin)) {
-	return EvalArgv(interp, "tk::MotifFDialog", argc, argv);
+        return EvalArgv(interp, "tk::MotifFDialog", argc, argv);
     } else {
-	return EvalArgv(interp, "tk::FDialog", argc, argv);
+        return EvalArgv(interp, "tk::FDialog", argc, argv);
     }
 }
-
+
 /*
  *----------------------------------------------------------------------
  *
@@ -189,9 +184,7 @@ Tk_GetSaveFileCmd(ClientData clientData, Tcl_Interp * interp, int argc, char ** 
  *----------------------------------------------------------------------
  */
 
-int
-Tk_MessageBoxCmd(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
+int Tk_MessageBoxCmd(ClientData clientData, Tcl_Interp *interp, int argc, char **argv)
 {
     return EvalArgv(interp, "tk::MessageBox", argc, argv);
 }
-

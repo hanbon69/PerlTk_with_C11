@@ -12,7 +12,7 @@ extern "C" {
 #endif
 #include <sys/types.h>
 #define HOST_FILLORDER FILLORDER_LSB2MSB
-#define HOST_BIGENDIAN	0
+#define HOST_BIGENDIAN 0
 #define HAVE_MMAP 1
 #include <stdio.h>
 #include <unistd.h>
@@ -21,11 +21,11 @@ extern "C" {
 #include <fcntl.h>
 typedef double dblparam_t;
 #ifdef __STRICT_ANSI__
-#define	INLINE	__inline__
+#define INLINE __inline__
 #else
-#define	INLINE	inline
+#define INLINE inline
 #endif
-#define GLOBALDATA(TYPE,NAME)	extern TYPE NAME
+#define GLOBALDATA(TYPE, NAME) extern TYPE NAME
 #ifdef __cplusplus
 }
 #endif

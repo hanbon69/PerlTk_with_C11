@@ -24,25 +24,25 @@
  */
 
 typedef struct {
-    GC gc;			/* Graphics context. */
-    Display *display;		/* Display to which gc belongs. */
-    int refCount;		/* Number of active uses of gc. */
-    Tcl_HashEntry *valueHashPtr;/* Entry in valueTable (needed when deleting
+    GC gc;                       /* Graphics context. */
+    Display *display;            /* Display to which gc belongs. */
+    int refCount;                /* Number of active uses of gc. */
+    Tcl_HashEntry *valueHashPtr; /* Entry in valueTable (needed when deleting
 				 * this structure). */
 } TkGC;
 
 typedef struct {
-    XGCValues values;		/* Desired values for GC. */
-    Display *display;		/* Display for which GC is valid. */
-    int screenNum;		/* screen number of display */
-    int depth;			/* and depth for which GC is valid. */
+    XGCValues values; /* Desired values for GC. */
+    Display *display; /* Display for which GC is valid. */
+    int screenNum;    /* screen number of display */
+    int depth;        /* and depth for which GC is valid. */
 } ValueKey;
 
 /*
  * Forward declarations for procedures defined in this file:
  */
 
-static void		GCInit _ANSI_ARGS_((TkDisplay *dispPtr));
+static void GCInit _ANSI_ARGS_((TkDisplay * dispPtr));
 
 /*
  *----------------------------------------------------------------------
@@ -66,18 +66,17 @@ static void		GCInit _ANSI_ARGS_((TkDisplay *dispPtr));
  *----------------------------------------------------------------------
  */
 
-GC
-Tk_GetGC(Tk_Window tkwin, register unsigned long valueMask, register XGCValues * valuePtr)
+GC Tk_GetGC(Tk_Window tkwin, register unsigned long valueMask, register XGCValues *valuePtr)
 {
     ValueKey valueKey;
     Tcl_HashEntry *valueHashPtr, *idHashPtr;
     register TkGC *gcPtr;
     int new;
     Drawable d, freeDrawable;
-    TkDisplay *dispPtr = ((TkWindow *) tkwin)->dispPtr;
+    TkDisplay *dispPtr = ((TkWindow *)tkwin)->dispPtr;
 
     if (dispPtr->gcInit <= 0) {
-	GCInit(dispPtr);
+        GCInit(dispPtr);
     }
 
     /*
@@ -85,7 +84,7 @@ Tk_GetGC(Tk_Window tkwin, register unsigned long valueMask, register XGCValues *
      * part of structure on some systems.
      */
 
-    memset((VOID *) &valueKey, 0, sizeof(valueKey));
+    memset((VOID *)&valueKey, 0, sizeof(valueKey));
 
     /*
      * First, check to see if there's already a GC that will work
@@ -93,129 +92,128 @@ Tk_GetGC(Tk_Window tkwin, register unsigned long valueMask, register XGCValues *
      */
 
     if (valueMask & GCFunction) {
-	valueKey.values.function = valuePtr->function;
+        valueKey.values.function = valuePtr->function;
     } else {
-	valueKey.values.function = GXcopy;
+        valueKey.values.function = GXcopy;
     }
     if (valueMask & GCPlaneMask) {
-	valueKey.values.plane_mask = valuePtr->plane_mask;
+        valueKey.values.plane_mask = valuePtr->plane_mask;
     } else {
-	valueKey.values.plane_mask = (unsigned) ~0;
+        valueKey.values.plane_mask = (unsigned)~0;
     }
     if (valueMask & GCForeground) {
-	valueKey.values.foreground = valuePtr->foreground;
+        valueKey.values.foreground = valuePtr->foreground;
     } else {
-	valueKey.values.foreground = 0;
+        valueKey.values.foreground = 0;
     }
     if (valueMask & GCBackground) {
-	valueKey.values.background = valuePtr->background;
+        valueKey.values.background = valuePtr->background;
     } else {
-	valueKey.values.background = 1;
+        valueKey.values.background = 1;
     }
     if (valueMask & GCLineWidth) {
-	valueKey.values.line_width = valuePtr->line_width;
+        valueKey.values.line_width = valuePtr->line_width;
     } else {
-	valueKey.values.line_width = 0;
+        valueKey.values.line_width = 0;
     }
     if (valueMask & GCLineStyle) {
-	valueKey.values.line_style = valuePtr->line_style;
+        valueKey.values.line_style = valuePtr->line_style;
     } else {
-	valueKey.values.line_style = LineSolid;
+        valueKey.values.line_style = LineSolid;
     }
     if (valueMask & GCCapStyle) {
-	valueKey.values.cap_style = valuePtr->cap_style;
+        valueKey.values.cap_style = valuePtr->cap_style;
     } else {
-	valueKey.values.cap_style = CapButt;
+        valueKey.values.cap_style = CapButt;
     }
     if (valueMask & GCJoinStyle) {
-	valueKey.values.join_style = valuePtr->join_style;
+        valueKey.values.join_style = valuePtr->join_style;
     } else {
-	valueKey.values.join_style = JoinMiter;
+        valueKey.values.join_style = JoinMiter;
     }
     if (valueMask & GCFillStyle) {
-	valueKey.values.fill_style = valuePtr->fill_style;
+        valueKey.values.fill_style = valuePtr->fill_style;
     } else {
-	valueKey.values.fill_style = FillSolid;
+        valueKey.values.fill_style = FillSolid;
     }
     if (valueMask & GCFillRule) {
-	valueKey.values.fill_rule = valuePtr->fill_rule;
+        valueKey.values.fill_rule = valuePtr->fill_rule;
     } else {
-	valueKey.values.fill_rule = EvenOddRule;
+        valueKey.values.fill_rule = EvenOddRule;
     }
     if (valueMask & GCArcMode) {
-	valueKey.values.arc_mode = valuePtr->arc_mode;
+        valueKey.values.arc_mode = valuePtr->arc_mode;
     } else {
-	valueKey.values.arc_mode = ArcPieSlice;
+        valueKey.values.arc_mode = ArcPieSlice;
     }
     if (valueMask & GCTile) {
-	valueKey.values.tile = valuePtr->tile;
+        valueKey.values.tile = valuePtr->tile;
     } else {
-	valueKey.values.tile = None;
+        valueKey.values.tile = None;
     }
     if (valueMask & GCStipple) {
-	valueKey.values.stipple = valuePtr->stipple;
+        valueKey.values.stipple = valuePtr->stipple;
     } else {
-	valueKey.values.stipple = None;
+        valueKey.values.stipple = None;
     }
     if (valueMask & GCTileStipXOrigin) {
-	valueKey.values.ts_x_origin = valuePtr->ts_x_origin;
+        valueKey.values.ts_x_origin = valuePtr->ts_x_origin;
     } else {
-	valueKey.values.ts_x_origin = 0;
+        valueKey.values.ts_x_origin = 0;
     }
     if (valueMask & GCTileStipYOrigin) {
-	valueKey.values.ts_y_origin = valuePtr->ts_y_origin;
+        valueKey.values.ts_y_origin = valuePtr->ts_y_origin;
     } else {
-	valueKey.values.ts_y_origin = 0;
+        valueKey.values.ts_y_origin = 0;
     }
     if (valueMask & GCFont) {
-	valueKey.values.font = valuePtr->font;
+        valueKey.values.font = valuePtr->font;
     } else {
-	valueKey.values.font = None;
+        valueKey.values.font = None;
     }
     if (valueMask & GCSubwindowMode) {
-	valueKey.values.subwindow_mode = valuePtr->subwindow_mode;
+        valueKey.values.subwindow_mode = valuePtr->subwindow_mode;
     } else {
-	valueKey.values.subwindow_mode = ClipByChildren;
+        valueKey.values.subwindow_mode = ClipByChildren;
     }
     if (valueMask & GCGraphicsExposures) {
-	valueKey.values.graphics_exposures = valuePtr->graphics_exposures;
+        valueKey.values.graphics_exposures = valuePtr->graphics_exposures;
     } else {
-	valueKey.values.graphics_exposures = True;
+        valueKey.values.graphics_exposures = True;
     }
     if (valueMask & GCClipXOrigin) {
-	valueKey.values.clip_x_origin = valuePtr->clip_x_origin;
+        valueKey.values.clip_x_origin = valuePtr->clip_x_origin;
     } else {
-	valueKey.values.clip_x_origin = 0;
+        valueKey.values.clip_x_origin = 0;
     }
     if (valueMask & GCClipYOrigin) {
-	valueKey.values.clip_y_origin = valuePtr->clip_y_origin;
+        valueKey.values.clip_y_origin = valuePtr->clip_y_origin;
     } else {
-	valueKey.values.clip_y_origin = 0;
+        valueKey.values.clip_y_origin = 0;
     }
     if (valueMask & GCClipMask) {
-	valueKey.values.clip_mask = valuePtr->clip_mask;
+        valueKey.values.clip_mask = valuePtr->clip_mask;
     } else {
-	valueKey.values.clip_mask = None;
+        valueKey.values.clip_mask = None;
     }
     if (valueMask & GCDashOffset) {
-	valueKey.values.dash_offset = valuePtr->dash_offset;
+        valueKey.values.dash_offset = valuePtr->dash_offset;
     } else {
-	valueKey.values.dash_offset = 0;
+        valueKey.values.dash_offset = 0;
     }
     if (valueMask & GCDashList) {
-	valueKey.values.dashes = valuePtr->dashes;
+        valueKey.values.dashes = valuePtr->dashes;
     } else {
-	valueKey.values.dashes = 4;
+        valueKey.values.dashes = 4;
     }
     valueKey.display = Tk_Display(tkwin);
     valueKey.screenNum = Tk_ScreenNumber(tkwin);
     valueKey.depth = Tk_Depth(tkwin);
-    valueHashPtr = Tcl_CreateHashEntry(&dispPtr->gcValueTable,
-            (char *) &valueKey, &new);
+    valueHashPtr = Tcl_CreateHashEntry(&dispPtr->gcValueTable, (char *)&valueKey, &new);
     if (!new) {
-	gcPtr = (TkGC *) Tcl_GetHashValue(valueHashPtr);
-	gcPtr->refCount++;
-	return gcPtr->gc;
+        gcPtr = (TkGC *)Tcl_GetHashValue(valueHashPtr);
+        gcPtr->refCount++;
+        return gcPtr->gc;
     }
 
     /*
@@ -223,7 +221,7 @@ Tk_GetGC(Tk_Window tkwin, register unsigned long valueMask, register XGCValues *
      * new GC and add a new structure to the database.
      */
 
-    gcPtr = (TkGC *) ckalloc(sizeof(TkGC));
+    gcPtr = (TkGC *)ckalloc(sizeof(TkGC));
 
     /*
      * Find or make a drawable to use to specify the screen and depth
@@ -233,30 +231,27 @@ Tk_GetGC(Tk_Window tkwin, register unsigned long valueMask, register XGCValues *
 
     freeDrawable = None;
     if (Tk_WindowId(tkwin) != None) {
-	d = Tk_WindowId(tkwin);
-    } else if (valueKey.depth ==
-	    DefaultDepth(valueKey.display, valueKey.screenNum)) {
-	d = RootWindow(valueKey.display, valueKey.screenNum);
+        d = Tk_WindowId(tkwin);
+    } else if (valueKey.depth == DefaultDepth(valueKey.display, valueKey.screenNum)) {
+        d = RootWindow(valueKey.display, valueKey.screenNum);
     } else {
-	d = Tk_GetPixmap(valueKey.display,
-		RootWindow(valueKey.display, valueKey.screenNum),
-		1, 1, valueKey.depth);
-	freeDrawable = d;
+        d = Tk_GetPixmap(valueKey.display, RootWindow(valueKey.display, valueKey.screenNum), 1, 1,
+                         valueKey.depth);
+        freeDrawable = d;
     }
 
     gcPtr->gc = XCreateGC(valueKey.display, d, valueMask, &valueKey.values);
     gcPtr->display = valueKey.display;
     gcPtr->refCount = 1;
     gcPtr->valueHashPtr = valueHashPtr;
-    idHashPtr = Tcl_CreateHashEntry(&dispPtr->gcIdTable,
-            (char *) gcPtr->gc, &new);
+    idHashPtr = Tcl_CreateHashEntry(&dispPtr->gcIdTable, (char *)gcPtr->gc, &new);
     if (!new) {
-	panic("GC already registered in Tk_GetGC");
+        panic("GC already registered in Tk_GetGC");
     }
     Tcl_SetHashValue(valueHashPtr, gcPtr);
     Tcl_SetHashValue(idHashPtr, gcPtr);
     if (freeDrawable != None) {
-	Tk_FreePixmap(valueKey.display, freeDrawable);
+        Tk_FreePixmap(valueKey.display, freeDrawable);
     }
 
     return gcPtr->gc;
@@ -280,37 +275,36 @@ Tk_GetGC(Tk_Window tkwin, register unsigned long valueMask, register XGCValues *
  *----------------------------------------------------------------------
  */
 
-void
-Tk_FreeGC(Display * display, GC gc)
+void Tk_FreeGC(Display *display, GC gc)
 {
     Tcl_HashEntry *idHashPtr;
     register TkGC *gcPtr;
     TkDisplay *dispPtr = TkGetDisplay(display);
 
     if (!dispPtr->gcInit) {
-	panic("Tk_FreeGC called before Tk_GetGC");
+        panic("Tk_FreeGC called before Tk_GetGC");
     }
     if (dispPtr->gcInit < 0) {
-	/*
+        /*
 	 * The GCCleanup has been called, and remaining GCs have been
 	 * freed.  This may still get called by other things shutting
 	 * down, but the GCs should no longer be in use.
 	 */
-	return;
+        return;
     }
 
-    idHashPtr = Tcl_FindHashEntry(&dispPtr->gcIdTable, (char *) gc);
+    idHashPtr = Tcl_FindHashEntry(&dispPtr->gcIdTable, (char *)gc);
     if (idHashPtr == NULL) {
-	panic("Tk_FreeGC received unknown gc argument");
+        panic("Tk_FreeGC received unknown gc argument");
     }
-    gcPtr = (TkGC *) Tcl_GetHashValue(idHashPtr);
+    gcPtr = (TkGC *)Tcl_GetHashValue(idHashPtr);
     gcPtr->refCount--;
     if (gcPtr->refCount == 0) {
-	Tk_FreeXId(gcPtr->display, (XID) XGContextFromGC(gcPtr->gc));
-	XFreeGC(gcPtr->display, gcPtr->gc);
-	Tcl_DeleteHashEntry(gcPtr->valueHashPtr);
-	Tcl_DeleteHashEntry(idHashPtr);
-	ckfree((char *) gcPtr);
+        Tk_FreeXId(gcPtr->display, (XID)XGContextFromGC(gcPtr->gc));
+        XFreeGC(gcPtr->display, gcPtr->gc);
+        Tcl_DeleteHashEntry(gcPtr->valueHashPtr);
+        Tcl_DeleteHashEntry(idHashPtr);
+        ckfree((char *)gcPtr);
     }
 }
 
@@ -332,26 +326,24 @@ Tk_FreeGC(Display * display, GC gc)
  *----------------------------------------------------------------------
  */
 
-void
-TkGCCleanup(TkDisplay * dispPtr)
+void TkGCCleanup(TkDisplay *dispPtr)
 {
     Tcl_HashEntry *entryPtr;
     Tcl_HashSearch search;
     TkGC *gcPtr;
 
-    for (entryPtr = Tcl_FirstHashEntry(&dispPtr->gcIdTable, &search);
-	 entryPtr != NULL;
-	 entryPtr = Tcl_NextHashEntry(&search)) {
-	gcPtr = (TkGC *) Tcl_GetHashValue(entryPtr);
-	/*
+    for (entryPtr = Tcl_FirstHashEntry(&dispPtr->gcIdTable, &search); entryPtr != NULL;
+         entryPtr = Tcl_NextHashEntry(&search)) {
+        gcPtr = (TkGC *)Tcl_GetHashValue(entryPtr);
+        /*
 	 * This call is not needed, as it is only used on Unix to restore
 	 * the Id to the stack pool, and we don't want to use them anymore.
 	 *   Tk_FreeXId(gcPtr->display, (XID) XGContextFromGC(gcPtr->gc));
 	 */
-	XFreeGC(gcPtr->display, gcPtr->gc);
-	Tcl_DeleteHashEntry(gcPtr->valueHashPtr);
-	Tcl_DeleteHashEntry(entryPtr);
-	ckfree((char *) gcPtr);
+        XFreeGC(gcPtr->display, gcPtr->gc);
+        Tcl_DeleteHashEntry(gcPtr->valueHashPtr);
+        Tcl_DeleteHashEntry(entryPtr);
+        ckfree((char *)gcPtr);
     }
     Tcl_DeleteHashTable(&dispPtr->gcValueTable);
     Tcl_DeleteHashTable(&dispPtr->gcIdTable);
@@ -374,13 +366,12 @@ TkGCCleanup(TkDisplay * dispPtr)
  *----------------------------------------------------------------------
  */
 
-static void
-GCInit(TkDisplay * dispPtr)
+static void GCInit(TkDisplay *dispPtr)
 {
     if (dispPtr->gcInit < 0) {
-	panic("called GCInit after GCCleanup");
+        panic("called GCInit after GCCleanup");
     }
     dispPtr->gcInit = 1;
-    Tcl_InitHashTable(&dispPtr->gcValueTable, sizeof(ValueKey)/sizeof(int));
+    Tcl_InitHashTable(&dispPtr->gcValueTable, sizeof(ValueKey) / sizeof(int));
     Tcl_InitHashTable(&dispPtr->gcIdTable, TCL_ONE_WORD_KEYS);
 }

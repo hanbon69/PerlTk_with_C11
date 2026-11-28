@@ -22,8 +22,8 @@
  */
 
 extern int matherr();
-int *tclDummyMathPtr = (int *) matherr;
-
+int *tclDummyMathPtr = (int *)matherr;
+
 /*
  *----------------------------------------------------------------------
  *
@@ -41,13 +41,12 @@ int *tclDummyMathPtr = (int *) matherr;
  *----------------------------------------------------------------------
  */
 
-int
-main(int argc, char ** argv)
+int main(int argc, char **argv)
 {
     Tk_Main(argc, argv, Tcl_AppInit);
-    return 0;			/* Needed only to prevent compiler warning. */
+    return 0; /* Needed only to prevent compiler warning. */
 }
-
+
 /*
  *----------------------------------------------------------------------
  *
@@ -67,20 +66,19 @@ main(int argc, char ** argv)
  *----------------------------------------------------------------------
  */
 
-int
-Tcl_AppInit(Tcl_Interp * interp)
+int Tcl_AppInit(Tcl_Interp *interp)
 {
     if (Tcl_Init(interp) == TCL_ERROR) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
     if (Tk_Init(interp) == TCL_ERROR) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
-    Tcl_StaticPackage(interp, "Tk",  Tk_Init,  (Tcl_PackageInitProc *) NULL);
+    Tcl_StaticPackage(interp, "Tk", Tk_Init, (Tcl_PackageInitProc *)NULL);
     if (Tix_Init(interp) == TCL_ERROR) {
-	return TCL_ERROR;
+        return TCL_ERROR;
     }
-    Tcl_StaticPackage(interp, "Tix", Tix_Init, (Tcl_PackageInitProc *) NULL);
+    Tcl_StaticPackage(interp, "Tix", Tix_Init, (Tcl_PackageInitProc *)NULL);
 
     /*
      * Call the init procedures for included packages.  Each call should
@@ -108,7 +106,6 @@ Tcl_AppInit(Tcl_Interp * interp)
      the past behaviour, simply add the following line to that file:
 	 if {[file isfile [set file ~/.tixwishrc]]} {source $file}
      */
-
 
     return TCL_OK;
 }

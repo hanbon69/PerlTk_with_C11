@@ -17,57 +17,56 @@
 
 #include "imgInt.h"
 #include "X11/Xutil.h"
-#ifndef	__WIN32__
-#   include "X11/Xproto.h"
+#ifndef __WIN32__
+#include "X11/Xproto.h"
 #else
-#   include <windows.h>
-#   include "X11/Xlib.h"
-#   include "tkInt.h"
-#   include "tkWinInt.h"
-#   include "X11/Xfuncproto.h"
-#   undef X_GetImage
+#include <windows.h>
+#include "X11/Xlib.h"
+#include "tkInt.h"
+#include "tkWinInt.h"
+#include "X11/Xfuncproto.h"
+#undef X_GetImage
 #endif
 
 /*
  * The format record for the Win data format:
  */
 
-static int ChanMatchWin _ANSI_ARGS_((Tcl_Channel chan, Tcl_Obj *filename,
-	Tcl_Obj *format, int *widthPtr, int *heightPtr, Tcl_Interp *interp));
-static int ObjMatchWin _ANSI_ARGS_((Tcl_Obj *dataObj,
-	Tcl_Obj *format, int *widthPtr, int *heightPtr, Tcl_Interp *interp));
-static int ObjReadWin _ANSI_ARGS_((Tcl_Interp *interp, Tcl_Obj *dataObj,
-	Tcl_Obj *format, Tk_PhotoHandle imageHandle,
-	int destX, int destY, int width, int height, int srcX, int srcY));
+static int ChanMatchWin _ANSI_ARGS_((Tcl_Channel chan, Tcl_Obj *filename, Tcl_Obj *format,
+                                     int *widthPtr, int *heightPtr, Tcl_Interp *interp));
+static int ObjMatchWin _ANSI_ARGS_((Tcl_Obj * dataObj, Tcl_Obj *format, int *widthPtr,
+                                    int *heightPtr, Tcl_Interp *interp));
+static int ObjReadWin _ANSI_ARGS_((Tcl_Interp * interp, Tcl_Obj *dataObj, Tcl_Obj *format,
+                                   Tk_PhotoHandle imageHandle, int destX, int destY, int width,
+                                   int height, int srcX, int srcY));
 #ifdef X_GetImage
-static int		xerrorhandler _ANSI_ARGS_((ClientData clientData,
-			    XErrorEvent *e));
+static int xerrorhandler _ANSI_ARGS_((ClientData clientData, XErrorEvent *e));
 #endif
 
 Tk_PhotoImageFormat imgFmtWin = {
-    "window",					/* name */
-    ChanMatchWin,				/* fileMatchProc */
-    ObjMatchWin,				/* stringMatchProc */
-    (Tk_ImageFileReadProc *) NULL,		/* fileReadProc */
-    ObjReadWin,					/* stringReadProc */
-    (Tk_ImageFileWriteProc *) NULL,		/* fileWriteProc */
-    (Tk_ImageStringWriteProc *) NULL,		/* stringWriteProc */
+    "window",                        /* name */
+    ChanMatchWin,                    /* fileMatchProc */
+    ObjMatchWin,                     /* stringMatchProc */
+    (Tk_ImageFileReadProc *)NULL,    /* fileReadProc */
+    ObjReadWin,                      /* stringReadProc */
+    (Tk_ImageFileWriteProc *)NULL,   /* fileWriteProc */
+    (Tk_ImageStringWriteProc *)NULL, /* stringWriteProc */
 };
 
-typedef struct ColormapData {	/* Hold color information for a window */
-    int separated;		/* Whether to use separate color bands */
-    int color;			/* Whether window is color or black/white */
-    int ncolors;		/* Number of color values stored */
-    XColor *colors;		/* Pixel value -> RGB mappings */
-    int red_mask, green_mask, blue_mask;	/* Masks and shifts for each */
-    int red_shift, green_shift, blue_shift;	/* color band */
+typedef struct ColormapData {               /* Hold color information for a window */
+    int separated;                          /* Whether to use separate color bands */
+    int color;                              /* Whether window is color or black/white */
+    int ncolors;                            /* Number of color values stored */
+    XColor *colors;                         /* Pixel value -> RGB mappings */
+    int red_mask, green_mask, blue_mask;    /* Masks and shifts for each */
+    int red_shift, green_shift, blue_shift; /* color band */
 } ColormapData;
 
 /*
  * Prototypes for local procedures defined in this file:
  */
 
-#define UCHAR(c) ((unsigned char) (c))
+#define UCHAR(c) ((unsigned char)(c))
 /*
  *--------------------------------------------------------------
  *
@@ -86,8 +85,7 @@ typedef struct ColormapData {	/* Hold color information for a window */
  */
 
 #ifdef X_GetImage
-static int
-xerrorhandler(ClientData clientData, XErrorEvent * e)
+static int xerrorhandler(ClientData clientData, XErrorEvent *e)
 {
     return 0;
 }
@@ -111,7 +109,8 @@ xerrorhandler(ClientData clientData, XErrorEvent * e)
  *----------------------------------------------------------------------
  */
 
-static int ChanMatchWin(Tcl_Channel chan, Tcl_Obj * filename, Tcl_Obj * format, int * widthPtr, int * heightPtr, Tcl_Interp * interp)
+static int ChanMatchWin(Tcl_Channel chan, Tcl_Obj *filename, Tcl_Obj *format, int *widthPtr,
+                        int *heightPtr, Tcl_Interp *interp)
 {
     return 0;
 }
@@ -133,7 +132,8 @@ static int ChanMatchWin(Tcl_Channel chan, Tcl_Obj * filename, Tcl_Obj * format, 
  *----------------------------------------------------------------------
  */
 
-static int ObjMatchWin(Tcl_Obj * data, Tcl_Obj * format, int * widthPtr, int * heightPtr, Tcl_Interp * interp)
+static int ObjMatchWin(Tcl_Obj *data, Tcl_Obj *format, int *widthPtr, int *heightPtr,
+                       Tcl_Interp *interp)
 {
     Tk_Window tkwin;
     char *name;
@@ -143,18 +143,18 @@ static int ObjMatchWin(Tcl_Obj * data, Tcl_Obj * format, int * widthPtr, int * h
     name = ImgGetStringFromObj(data, NULL);
 
     if (interp && name && (name[0] == '.') && ((name[1] == 0) || islower(UCHAR(name[1])))) {
-	tkwin = Tk_MainWindow(interp);
-	if (tkwin == NULL) {
-	    return 0;
-	}
-	tkwin = Tk_NameToWindow(interp, name, tkwin);
-	if (tkwin == NULL) {
-	    *widthPtr = *heightPtr = 0;
-	    return 1;
-	}
-	*widthPtr =  Tk_Width(tkwin);
-	*heightPtr = Tk_Height(tkwin);
-	return 1;
+        tkwin = Tk_MainWindow(interp);
+        if (tkwin == NULL) {
+            return 0;
+        }
+        tkwin = Tk_NameToWindow(interp, name, tkwin);
+        if (tkwin == NULL) {
+            *widthPtr = *heightPtr = 0;
+            return 1;
+        }
+        *widthPtr = Tk_Width(tkwin);
+        *heightPtr = Tk_Height(tkwin);
+        return 1;
     }
     return 0;
 }
@@ -185,34 +185,33 @@ typedef struct myblock {
 
 #define block bl.ck
 
-static int ObjReadWin(interp, data, format, imageHandle,
-	destX, destY, width, height, srcX, srcY)
-    Tcl_Interp *interp;
-    Tcl_Obj *data;
-    Tcl_Obj *format;
-    Tk_PhotoHandle imageHandle;
-    int destX, destY;
-    int width, height;
-    int srcX, srcY;
+static int ObjReadWin(interp, data, format, imageHandle, destX, destY, width, height, srcX, srcY)
+Tcl_Interp *interp;
+Tcl_Obj *data;
+Tcl_Obj *format;
+Tk_PhotoHandle imageHandle;
+int destX, destY;
+int width, height;
+int srcX, srcY;
 {
     myblock bl;
     Tk_Window tkwin;
     int fileWidth, fileHeight, i, ncolors, nBytes, x, y;
     char *name;
-#ifndef	__WIN32__
+#ifndef __WIN32__
     XImage *ximage;
     ColormapData cdata;
 #else
-#   undef XGetPixel
-#   define XGetPixel(P,X,Y) GetPixel(P, X, Y)
+#undef XGetPixel
+#define XGetPixel(P, X, Y) GetPixel(P, X, Y)
     TkWinDCState DCi;
-    HDC			ximage;
+    HDC ximage;
 #endif
     Colormap cmap;
     Visual *visual;
     unsigned char *p;
 #ifdef X_GetImage
-    Tk_ErrorHandler	handle;
+    Tk_ErrorHandler handle;
 #endif
     int green, blue;
 
@@ -221,26 +220,26 @@ static int ObjReadWin(interp, data, format, imageHandle,
     tkwin = Tk_NameToWindow(interp, name, Tk_MainWindow(interp));
 
     if (!tkwin) {
-	Tcl_AppendResult(interp, "Window \"", name,"\" doesn't exist", (char *) NULL);
-	return TCL_ERROR;
+        Tcl_AppendResult(interp, "Window \"", name, "\" doesn't exist", (char *)NULL);
+        return TCL_ERROR;
     }
 
     if (!Tk_WindowId(tkwin)) {
-	Tcl_AppendResult(interp, "Window \"", name,"\" is not mapped", (char *) NULL);
-	return TCL_ERROR;
+        Tcl_AppendResult(interp, "Window \"", name, "\" is not mapped", (char *)NULL);
+        return TCL_ERROR;
     }
 
     fileWidth = Tk_Width(tkwin);
     fileHeight = Tk_Height(tkwin);
 
     if ((srcX + width) > fileWidth) {
-	width = fileWidth - srcX;
+        width = fileWidth - srcX;
     }
     if ((srcY + height) > fileHeight) {
-	height = fileHeight - srcY;
+        height = fileHeight - srcY;
     }
     if ((width <= 0) || (height <= 0)) {
-	return TCL_OK;
+        return TCL_OK;
     }
 
     /*
@@ -249,35 +248,35 @@ static int ObjReadWin(interp, data, format, imageHandle,
      */
 
 #ifdef X_GetImage
-    handle = Tk_CreateErrorHandler(Tk_Display(tkwin), BadMatch,
-	    X_GetImage, -1, xerrorhandler, (ClientData) tkwin);
+    handle = Tk_CreateErrorHandler(Tk_Display(tkwin), BadMatch, X_GetImage, -1, xerrorhandler,
+                                   (ClientData)tkwin);
 #endif
 
-#ifndef	__WIN32__
+#ifndef __WIN32__
     /*
      * Generate an XImage from the window.  We can then read pixel
      * values out of the XImage.
      */
 
-    ximage = XGetImage(Tk_Display(tkwin), Tk_WindowId(tkwin), srcX, srcY,
-	width, height, AllPlanes, ZPixmap);
+    ximage = XGetImage(Tk_Display(tkwin), Tk_WindowId(tkwin), srcX, srcY, width, height, AllPlanes,
+                       ZPixmap);
 
 #ifdef X_GetImage
     Tk_DeleteErrorHandler(handle);
 #endif
 
-    if (ximage == (XImage*) NULL) {
-	Tcl_AppendResult(interp, "Window \"", name,
-		"\" cannot be transformed into a pixmap (possibly obscured?)",
-		(char *) NULL);
-	return TCL_ERROR;
+    if (ximage == (XImage *)NULL) {
+        Tcl_AppendResult(interp, "Window \"", name,
+                         "\" cannot be transformed into a pixmap (possibly obscured?)",
+                         (char *)NULL);
+        return TCL_ERROR;
     }
 #else
     ximage = TkWinGetDrawableDC(Tk_Display(tkwin), Tk_WindowId(tkwin), &DCi);
 #endif
 
     visual = Tk_Visual(tkwin);
-#ifndef	__WIN32__
+#ifndef __WIN32__
     cmap = Tk_Colormap(tkwin);
 
     /*
@@ -287,30 +286,30 @@ static int ObjReadWin(interp, data, format, imageHandle,
      */
 
     ncolors = visual->map_entries;
-    cdata.colors = (XColor *) ckalloc(sizeof(XColor) * ncolors);
+    cdata.colors = (XColor *)ckalloc(sizeof(XColor) * ncolors);
     cdata.ncolors = ncolors;
     if (visual->class == DirectColor || visual->class == TrueColor) {
-	cdata.separated = 1;
-	cdata.red_mask = visual->red_mask;
-	cdata.green_mask = visual->green_mask;
-	cdata.blue_mask = visual->blue_mask;
-	cdata.red_shift = 0;
-	cdata.green_shift = 0;
-	cdata.blue_shift = 0;
-	while ((0x0001 & (cdata.red_mask >> cdata.red_shift)) == 0)
-	    cdata.red_shift ++;
-	while ((0x0001 & (cdata.green_mask >> cdata.green_shift)) == 0)
-	    cdata.green_shift ++;
-	while ((0x0001 & (cdata.blue_mask >> cdata.blue_shift)) == 0)
-	    cdata.blue_shift ++;
-	for (i = 0; i < ncolors; i ++)
-	    cdata.colors[i].pixel =
-		    ((i << cdata.red_shift) & cdata.red_mask) |
-		    ((i << cdata.green_shift) & cdata.green_mask) |
-		    ((i << cdata.blue_shift) & cdata.blue_mask);
+        cdata.separated = 1;
+        cdata.red_mask = visual->red_mask;
+        cdata.green_mask = visual->green_mask;
+        cdata.blue_mask = visual->blue_mask;
+        cdata.red_shift = 0;
+        cdata.green_shift = 0;
+        cdata.blue_shift = 0;
+        while ((0x0001 & (cdata.red_mask >> cdata.red_shift)) == 0)
+            cdata.red_shift++;
+        while ((0x0001 & (cdata.green_mask >> cdata.green_shift)) == 0)
+            cdata.green_shift++;
+        while ((0x0001 & (cdata.blue_mask >> cdata.blue_shift)) == 0)
+            cdata.blue_shift++;
+        for (i = 0; i < ncolors; i++)
+            cdata.colors[i].pixel = ((i << cdata.red_shift) & cdata.red_mask) |
+                                    ((i << cdata.green_shift) & cdata.green_mask) |
+                                    ((i << cdata.blue_shift) & cdata.blue_mask);
     } else {
-	cdata.separated=0;
-	for (i = 0; i < ncolors; i ++) cdata.colors[i].pixel = i;
+        cdata.separated = 0;
+        for (i = 0; i < ncolors; i++)
+            cdata.colors[i].pixel = i;
     }
     cdata.color = !(visual->class == StaticGray || visual->class == GrayScale);
 
@@ -320,65 +319,64 @@ static int ObjReadWin(interp, data, format, imageHandle,
     Tk_PhotoExpand(imageHandle, destX + width, destY + height);
     block.offset[0] = 0;
     block.offset[3] = 0;
-#ifndef	__WIN32__
+#ifndef __WIN32__
     if (cdata.color) {
 #endif
-	block.pixelSize = 3;
-	block.offset[1] = green = 1;
-	block.offset[2] = blue = 2;
-#ifndef	__WIN32__
+        block.pixelSize = 3;
+        block.offset[1] = green = 1;
+        block.offset[2] = blue = 2;
+#ifndef __WIN32__
     } else {
-	block.pixelSize = 1;
-	block.offset[1] = green = 0;
-	block.offset[2] = blue = 0;
+        block.pixelSize = 1;
+        block.offset[1] = green = 0;
+        block.offset[2] = blue = 0;
     }
 #endif
     block.width = width;
     block.height = height;
     block.pitch = block.pixelSize * width;
     nBytes = block.pitch * height;
-    block.pixelPtr = (unsigned char *) ckalloc((unsigned) nBytes);
+    block.pixelPtr = (unsigned char *)ckalloc((unsigned)nBytes);
 
     p = block.pixelPtr;
-    for (y = 0; y<height; y++) {
-	for (x = 0; x<width; x++) {
-	    unsigned long pixel = XGetPixel(ximage, x, y);
-#ifndef	__WIN32__
-	    if (cdata.separated) {
-		int r = (pixel & cdata.red_mask) >> cdata.red_shift;
-		p[0] = cdata.colors[r].red >> 8;
-		if (cdata.color) {
-		    int g = (pixel & cdata.green_mask) >> cdata.green_shift;
-		    int b = (pixel & cdata.blue_mask) >> cdata.blue_shift;
-		    p[1] = cdata.colors[g].green >> 8;
-		    p[2] = cdata.colors[b].blue >> 8;
-		}
-	    } else {
-		p[0] = cdata.colors[pixel].red >> 8;
-		if (cdata.color) {
-		    p[1] = cdata.colors[pixel].green >> 8;
-		    p[2] = cdata.colors[pixel].blue >> 8;
-		}
-	    }
+    for (y = 0; y < height; y++) {
+        for (x = 0; x < width; x++) {
+            unsigned long pixel = XGetPixel(ximage, x, y);
+#ifndef __WIN32__
+            if (cdata.separated) {
+                int r = (pixel & cdata.red_mask) >> cdata.red_shift;
+                p[0] = cdata.colors[r].red >> 8;
+                if (cdata.color) {
+                    int g = (pixel & cdata.green_mask) >> cdata.green_shift;
+                    int b = (pixel & cdata.blue_mask) >> cdata.blue_shift;
+                    p[1] = cdata.colors[g].green >> 8;
+                    p[2] = cdata.colors[b].blue >> 8;
+                }
+            } else {
+                p[0] = cdata.colors[pixel].red >> 8;
+                if (cdata.color) {
+                    p[1] = cdata.colors[pixel].green >> 8;
+                    p[2] = cdata.colors[pixel].blue >> 8;
+                }
+            }
 #else
-	    p[0] = GetRValue(pixel);
-	    p[1] = GetGValue(pixel);
-	    p[2] = GetBValue(pixel);
+            p[0] = GetRValue(pixel);
+            p[1] = GetGValue(pixel);
+            p[2] = GetBValue(pixel);
 #endif
-	    p += block.pixelSize;
-	}
+            p += block.pixelSize;
+        }
     }
 
     Tk_PhotoPutBlock(imageHandle, &block, destX, destY, width, height, TK_PHOTO_COMPOSITE_SET);
 
-#ifndef	__WIN32__
+#ifndef __WIN32__
     XDestroyImage(ximage);
-    ckfree((char *) cdata.colors);
+    ckfree((char *)cdata.colors);
 #else
-#   undef XGetPixel
+#undef XGetPixel
     TkWinReleaseDrawableDC(Tk_WindowId(tkwin), ximage, &DCi);
 #endif
-    ckfree((char *) block.pixelPtr);
+    ckfree((char *)block.pixelPtr);
     return TCL_OK;
 }
-

@@ -75,15 +75,13 @@ static char initScript[] = "if {[info proc tclInit]==\"\"} {\n\
 }\n\
 tclInit";
 
-
 /*
  * A pointer to a string that holds an initialization script that if non-NULL
  * is evaluated in Tcl_Init() prior to the the built-in initialization script
  * above.  This variable can be modified by the procedure below.
  */
 
-static char *          tclPreInitScript = NULL;
-
+static char *tclPreInitScript = NULL;
 
 /*
  *----------------------------------------------------------------------
@@ -102,11 +100,10 @@ static char *          tclPreInitScript = NULL;
  *----------------------------------------------------------------------
  */
 
-char *
-TclSetPreInitScript (string)
-    char *string;		/* Pointer to a script. */
+char *TclSetPreInitScript(string)
+char *string; /* Pointer to a script. */
 {
     char *prevString = tclPreInitScript;
     tclPreInitScript = string;
-    return(prevString);
+    return (prevString);
 }

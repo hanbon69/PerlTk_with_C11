@@ -15,7 +15,6 @@
 
 #include "tclWinInt.h"
 
-
 /*
  *----------------------------------------------------------------------
  *
@@ -34,8 +33,8 @@
  *----------------------------------------------------------------------
  */
 
-int
-TclpDlopen(Tcl_Interp * interp, Tcl_Obj * pathPtr, Tcl_LoadHandle * loadHandle, Tcl_FSUnloadFileProc ** unloadProcPtr)
+int TclpDlopen(Tcl_Interp *interp, Tcl_Obj *pathPtr, Tcl_LoadHandle *loadHandle,
+               Tcl_FSUnloadFileProc **unloadProcPtr)
 {
     HINSTANCE handle;
     CONST TCHAR *nativeName;
@@ -48,22 +47,22 @@ TclpDlopen(Tcl_Interp * interp, Tcl_Obj * pathPtr, Tcl_LoadHandle * loadHandle, 
     nativeName = Tcl_FSGetNativePath(pathPtr);
     handle = (*tclWinProcs->loadLibraryProc)(nativeName);
     if (handle == NULL) {
-	/*
+        /*
 	 * Let the OS loader examine the binary search path for
 	 * whatever string the user gave us which hopefully refers
 	 * to a file on the binary path
 	 */
-	Tcl_DString ds;
+        Tcl_DString ds;
         char *fileName = Tcl_GetString(pathPtr);
-	nativeName = Tcl_WinUtfToTChar(fileName, -1, &ds);
-	handle = (*tclWinProcs->loadLibraryProc)(nativeName);
-	Tcl_DStringFree(&ds);
+        nativeName = Tcl_WinUtfToTChar(fileName, -1, &ds);
+        handle = (*tclWinProcs->loadLibraryProc)(nativeName);
+        Tcl_DStringFree(&ds);
     }
 
-    *loadHandle = (Tcl_LoadHandle) handle;
+    *loadHandle = (Tcl_LoadHandle)handle;
 
     if (handle == NULL) {
-	DWORD lastError = GetLastError();
+        DWORD lastError = GetLastError();
 #if 0
 	/*
 	 * It would be ideal if the FormatMessage stuff worked better,
@@ -78,41 +77,37 @@ TclpDlopen(Tcl_Interp * interp, Tcl_Obj * pathPtr, Tcl_LoadHandle * loadHandle, 
 	buf = (char *) ckalloc((unsigned) TCL_INTEGER_SPACE + size + 1);
 	sprintf(buf, "%d %s", lastError, (char *)lpMsgBuf);
 #endif
-	Tcl_AppendResult(interp, "couldn't load library \"",
-			 Tcl_GetString(pathPtr), "\": ", (char *) NULL);
-	/*
+        Tcl_AppendResult(interp, "couldn't load library \"", Tcl_GetString(pathPtr),
+                         "\": ", (char *)NULL);
+        /*
 	 * Check for possible DLL errors.  This doesn't work quite right,
 	 * because Windows seems to only return ERROR_MOD_NOT_FOUND for
 	 * just about any problem, but it's better than nothing.  It'd be
 	 * even better if there was a way to get what DLLs
 	 */
-	switch (lastError) {
-	    case ERROR_MOD_NOT_FOUND:
-	    case ERROR_DLL_NOT_FOUND:
-		Tcl_AppendResult(interp, "this library or a dependent library",
-			" could not be found in library path",
-			(char *) NULL);
-		break;
-	    case ERROR_PROC_NOT_FOUND:
-		Tcl_AppendResult(interp, "could not find specified procedure",
-			(char *) NULL);
-		break;
-	    case ERROR_INVALID_DLL:
-		Tcl_AppendResult(interp, "this library or a dependent library",
-			" is damaged", (char *) NULL);
-		break;
-	    case ERROR_DLL_INIT_FAILED:
-		Tcl_AppendResult(interp, "the library initialization",
-			" routine failed", (char *) NULL);
-		break;
-	    default:
-		TclWinConvertError(lastError);
-		Tcl_AppendResult(interp, Tcl_PosixError(interp),
-			(char *) NULL);
-	}
-	return TCL_ERROR;
+        switch (lastError) {
+        case ERROR_MOD_NOT_FOUND:
+        case ERROR_DLL_NOT_FOUND:
+            Tcl_AppendResult(interp, "this library or a dependent library",
+                             " could not be found in library path", (char *)NULL);
+            break;
+        case ERROR_PROC_NOT_FOUND:
+            Tcl_AppendResult(interp, "could not find specified procedure", (char *)NULL);
+            break;
+        case ERROR_INVALID_DLL:
+            Tcl_AppendResult(interp, "this library or a dependent library", " is damaged",
+                             (char *)NULL);
+            break;
+        case ERROR_DLL_INIT_FAILED:
+            Tcl_AppendResult(interp, "the library initialization", " routine failed", (char *)NULL);
+            break;
+        default:
+            TclWinConvertError(lastError);
+            Tcl_AppendResult(interp, Tcl_PosixError(interp), (char *)NULL);
+        }
+        return TCL_ERROR;
     } else {
-	*unloadProcPtr = &TclpUnloadFile;
+        *unloadProcPtr = &TclpUnloadFile;
     }
     return TCL_OK;
 }
@@ -132,8 +127,8 @@ TclpDlopen(Tcl_Interp * interp, Tcl_Obj * pathPtr, Tcl_LoadHandle * loadHandle, 
  *
  *----------------------------------------------------------------------
  */
-Tcl_PackageInitProc*
-TclpFindSymbol(Tcl_Interp * interp, Tcl_LoadHandle loadHandle, CONST char * symbol)
+Tcl_PackageInitProc *TclpFindSymbol(Tcl_Interp *interp, Tcl_LoadHandle loadHandle,
+                                    CONST char *symbol)
 {
     Tcl_PackageInitProc *proc = NULL;
     HINSTANCE handle = (HINSTANCE)loadHandle;
@@ -143,14 +138,14 @@ TclpFindSymbol(Tcl_Interp * interp, Tcl_LoadHandle loadHandle, CONST char * symb
      * generates C symbols with a leading '_' by default.
      */
 
-    proc = (Tcl_PackageInitProc *) GetProcAddress(handle, symbol);
+    proc = (Tcl_PackageInitProc *)GetProcAddress(handle, symbol);
     if (proc == NULL) {
-	Tcl_DString ds;
-	Tcl_DStringInit(&ds);
-	Tcl_DStringAppend(&ds, "_", 1);
-	symbol = Tcl_DStringAppend(&ds, symbol, -1);
-	proc = (Tcl_PackageInitProc *) GetProcAddress(handle, symbol);
-	Tcl_DStringFree(&ds);
+        Tcl_DString ds;
+        Tcl_DStringInit(&ds);
+        Tcl_DStringAppend(&ds, "_", 1);
+        symbol = Tcl_DStringAppend(&ds, symbol, -1);
+        proc = (Tcl_PackageInitProc *)GetProcAddress(handle, symbol);
+        Tcl_DStringFree(&ds);
     }
     return proc;
 }
@@ -173,12 +168,11 @@ TclpFindSymbol(Tcl_Interp * interp, Tcl_LoadHandle loadHandle, CONST char * symb
  *----------------------------------------------------------------------
  */
 
-void
-TclpUnloadFile(Tcl_LoadHandle loadHandle)
+void TclpUnloadFile(Tcl_LoadHandle loadHandle)
 {
     HINSTANCE handle;
 
-    handle = (HINSTANCE) loadHandle;
+    handle = (HINSTANCE)loadHandle;
     FreeLibrary(handle);
 }
 
@@ -202,8 +196,7 @@ TclpUnloadFile(Tcl_LoadHandle loadHandle)
  *----------------------------------------------------------------------
  */
 
-int
-TclGuessPackageName(CONST char * fileName, Tcl_DString * bufPtr)
+int TclGuessPackageName(CONST char *fileName, Tcl_DString *bufPtr)
 {
     return 0;
 }

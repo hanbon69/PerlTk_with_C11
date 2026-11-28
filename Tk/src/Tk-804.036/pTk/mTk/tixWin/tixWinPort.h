@@ -30,9 +30,9 @@
 #include <fcntl.h>
 
 #define WIN32_LEAN_AND_MEAN
-#    ifndef __PM__
-#         include <windows.h>
-#    endif
+#ifndef __PM__
+#include <windows.h>
+#endif
 #undef WIN32_LEAN_AND_MEAN
 
 typedef unsigned char UNSIGNED_CHAR;

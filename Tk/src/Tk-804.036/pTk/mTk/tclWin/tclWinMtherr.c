@@ -15,7 +15,6 @@
 #include "tclWinInt.h"
 #include <math.h>
 
-
 /*
  *----------------------------------------------------------------------
  *
@@ -36,17 +35,16 @@
  *----------------------------------------------------------------------
  */
 
-int
-_matherr(struct exception * xPtr)
+int _matherr(struct exception *xPtr)
 {
     if ((xPtr->type == DOMAIN)
 #ifdef __BORLANDC__
-	    || (xPtr->type == TLOSS)
+        || (xPtr->type == TLOSS)
 #endif
-	    || (xPtr->type == SING)) {
-	errno = EDOM;
+        || (xPtr->type == SING)) {
+        errno = EDOM;
     } else {
-	errno = ERANGE;
+        errno = ERANGE;
     }
     return 1;
 }
