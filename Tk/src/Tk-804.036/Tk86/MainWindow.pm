@@ -56,8 +56,10 @@ sub mainLoop ($self) {
 
 sub destroy ($self) {
     return if $self->{_destroyed};
-    Tk::Tk86::invoke  ( 'destroy', '.' );
-    Tk::Tk86::destroy ();
+    $self->_clear_callbacks;
+    Tk::Tk86::invoke              ( 'destroy', '.' );
+    Tk::Tk86::destroy             ();
+    Tk::Tk86::resetAfterCallbacks ();
     $self->_mark_destroyed;
     $_->{_destroyed} = 1 for values %{ $self->{_images} };
     %{ $self->{_children} } = ();

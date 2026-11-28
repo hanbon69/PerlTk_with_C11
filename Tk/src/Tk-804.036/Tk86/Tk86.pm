@@ -1,5 +1,6 @@
 package Tk::Tk86;
 use v5.44;
+use Carp;
 use XSLoader;
 use Tk::Tk86::Binary ();
 
@@ -28,15 +29,38 @@ sub busyCurrent () {
     return splitList ( invoke ( 'tk', 'busy', 'current' ) );
 }
 
+sub call ( $cv, @args ) {
+    my $command = callback ($cv);
+    my $result;
+    my $ok    = eval { $result = invoke ( $command, @args ); 1 };
+    my $error = $@;
+    callbackDelete ($command);
+    croak          ($error) if !$ok;
+    return $result;
+}
+
 sub after ( $milliseconds, $callback ) {
-    my $command = callback ($callback);
-    my $id      = invoke ( 'after', $milliseconds, $command );
+    my $id;
+    my $command;
+    my $wrapped = sub {
+        delete $AFTER_CALLBACKS{$id} if defined($id);
+        return $callback-> (@_);
+    };
+    $command = callbackOnce ($wrapped);
+    my $ok = eval { $id = invoke ( 'after', $milliseconds, $command ); 1 };
+    if ( !$ok ) {
+        my $error = $@;
+        callbackDelete ($command);
+        croak          ($error);
+    }
     $AFTER_CALLBACKS{$id} = $command;
     return $id;
 }
 
 sub afterCancel ($id) {
-    invoke ( 'after', 'cancel', $id );
+    if ( afterInfo ($id) ne '' ) {
+        invoke ( 'after', 'cancel', $id );
+    }
     if ( my $command = delete( $AFTER_CALLBACKS{$id} ) ) {
         callbackDelete ($command);
     }
@@ -55,7 +79,8 @@ sub fontChooser (%args) {
 }
 
 sub mainLoop () {
-    return _main_loop ();
+    _main_loop ();
+    return;
 }
 
 sub resetAfterCallbacks () {

@@ -2133,11 +2133,13 @@ Tk86/Ttk/Treeview.pm
 Tk86/Ttk/Widget.pm
 Tk86/Widget.pm
 Tk86/t/basic.t
+Tk86/t/callback-lifecycle.t
 Tk86/t/exclusive-event.t
 Tk86/t/exclusive-tk-first.t
 Tk86/t/exclusive-tk86-first.t
 Tk86/t/features86.t
 Tk86/t/guard.t
+Tk86/t/pgm.t
 Tk86/t/photo86.t
 Tk86/t/tcl86.t
 Tk86/t/ttk.t

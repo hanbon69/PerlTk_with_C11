@@ -32,6 +32,38 @@ sub _options (%args) {
     return @options;
 }
 
+sub _delete_callback ( $self, $command ) {
+    Tk::Tk86::callbackDelete ($command) if defined($command);
+    return;
+}
+
+sub _clear_callbacks ($self) {
+    $_->_clear_callbacks for values %{ $self->{_children} // {} };
+    $self->_delete_callback ($_) for values %{ $self->{_option_callbacks} // {} };
+    $self->_delete_callback ($_) for values %{ $self->{_bind_callbacks}   // {} };
+    $self->{_option_callbacks} = {};
+    $self->{_bind_callbacks}   = {};
+    return;
+}
+
+sub _prepare_options ( $self, %args ) {
+    my @options;
+    for my $name ( sort keys %args ) {
+        my $value = $args{$name};
+        if ( ref($value) eq 'CODE' ) {
+            $self->_delete_callback ( delete $self->{_option_callbacks}{$name} );
+            my $command = Tk::Tk86::callback ($value);
+            $self->{_option_callbacks}{$name} = $command;
+            push @options, $name, $command;
+        }
+        else {
+            $self->_delete_callback ( delete $self->{_option_callbacks}{$name} );
+            push @options, $name, _tcl_value ($value);
+        }
+    }
+    return @options;
+}
+
 sub new ( $class, $parent, %args ) {
     croak ("parent must be a Tk::Tk86::Widget")
         unless blessed ($parent) && $parent->isa ('Tk::Tk86::Widget');
@@ -46,14 +78,22 @@ sub _create ( $class, $parent, $command, $pathName, %args ) {
     my $suffix = $count ? $count : '';
     my $base   = $parent->{_path};
     my $path   = $base eq '.' ? ".$pathName$suffix" : "$base.$pathName$suffix";
-
-    Tk::Tk86::invoke ( $command, $path, _options (%args) );
-    my $self = bless {
-        _parent    => $parent,
-        _path      => $path,
-        _command   => $command,
-        _destroyed => 0,
+    my $self   = bless {
+        _parent           => $parent,
+        _path             => $path,
+        _command          => $command,
+        _destroyed        => 0,
+        _option_callbacks => {},
+        _bind_callbacks   => {},
     }, $class;
+
+    my @options = $self->_prepare_options (%args);
+    my $ok      = eval { Tk::Tk86::invoke ( $command, $path, @options ); 1 };
+    if ( !$ok ) {
+        my $error = $@;
+        $self->_clear_callbacks;
+        croak ($error);
+    }
     $parent->{_children}{$path} = $self;
     return $self;
 }
@@ -96,7 +136,8 @@ sub _dispatch ( $self, $method, @args ) {
 
 sub configure ( $self, %args ) {
     $self->_require_alive;
-    Tk::Tk86::invoke ( $self->{_path}, 'configure', _options (%args) );
+    my @options = $self->_prepare_options (%args);
+    Tk::Tk86::invoke ( $self->{_path}, 'configure', @options );
     return $self;
 }
 
@@ -125,7 +166,12 @@ sub place ( $self, @args ) {
 
 sub bind ( $self, $sequence, $callback ) {
     $self->_require_alive;
-    my $command = defined($callback) ? Tk::Tk86::callback ($callback) : '';
+    $self->_delete_callback ( delete $self->{_bind_callbacks}{$sequence} );
+    my $command = '';
+    if ( defined($callback) ) {
+        $command = Tk::Tk86::callback ($callback);
+        $self->{_bind_callbacks}{$sequence} = $command;
+    }
     Tk::Tk86::invoke ( 'bind', $self->{_path}, $sequence, $command );
     return $self;
 }
@@ -197,6 +243,7 @@ sub _mark_destroyed ($self) {
 
 sub destroy ($self) {
     return if $self->{_destroyed};
+    $self->_clear_callbacks;
     Tk::Tk86::invoke ( 'destroy', $self->{_path} );
     delete $self->{_parent}{_children}{ $self->{_path} } if $self->{_parent};
     $self->_mark_destroyed;

@@ -9,11 +9,18 @@
 #include <tk.h>
 #include "../backendGuard.h"
 
+typedef struct Tk86Callback {
+    CV *cv;
+    char *name;
+    int oneShot;
+} Tk86Callback;
+
 static Tcl_Interp *tk86Interp;
-static CV **callbackCVs;
-static char **callbackNames;
+static Tk86Callback **callbacks;
 static int callbackCount;
 static unsigned long callbackNextID;
+static int tk86EvalDepth;
+static int tk86DestroyRequested;
 
 static SV *TclStringToSV(pTHX_ const char *value, int length) {
     SV *sv = newSVpvn(value, length);
@@ -36,6 +43,9 @@ static int SVFitsTclLength(pTHX_ SV *sv) {
     SV *value = IsBinarySV(sv) ? SvRV(sv) : sv;
     STRLEN length;
 
+    if (!SvOK(value)) {
+        return 1;
+    }
     if (IsBinarySV(sv)) {
         (void) SvPV(value, length);
     } else {
@@ -53,9 +63,13 @@ static void CheckSVLength(pTHX_ SV *sv) {
 static Tcl_Obj *SVToTclObj(pTHX_ SV *sv) {
     STRLEN length;
     const char *value;
+    SV *valueSV = IsBinarySV(sv) ? SvRV(sv) : sv;
 
+    if (!SvOK(valueSV)) {
+        return Tcl_NewStringObj("", 0);
+    }
     if (IsBinarySV(sv)) {
-        value = SvPV(SvRV(sv), length);
+        value = SvPV(valueSV, length);
         return Tcl_NewStringObj(value, (int) length);
     }
     value = SvPVutf8(sv, length);
@@ -68,16 +82,51 @@ static void RequireInterp(pTHX_) {
     }
 }
 
+static int DeleteCallback(const char *name);
+
+static void DeleteInterpNow(void) {
+    int i;
+
+    if (tk86Interp == NULL) {
+        tk86DestroyRequested = 0;
+        return;
+    }
+    for (i = 0; i < callbackCount; i++) {
+        Tcl_DeleteCommand(tk86Interp, callbacks[i]->name);
+        SvREFCNT_dec(callbacks[i]->cv);
+        Safefree(callbacks[i]->name);
+        Safefree(callbacks[i]);
+    }
+    Safefree(callbacks);
+    callbacks = NULL;
+    callbackCount = 0;
+    callbackNextID = 0;
+    Tcl_DeleteInterp(tk86Interp);
+    tk86Interp = NULL;
+    tk86EvalDepth = 0;
+    tk86DestroyRequested = 0;
+}
+
+static void FinishDeferredDestroy(void) {
+    if (tk86DestroyRequested && tk86EvalDepth == 0) {
+        DeleteInterpNow();
+    }
+}
+
 static int PerlCallbackCmd(ClientData clientData, Tcl_Interp *interp, int objc,
                            Tcl_Obj *CONST objv[]) {
     dTHX;
-    CV *cv = (CV *) clientData;
+    Tk86Callback *entry = (Tk86Callback *) clientData;
+    CV *cv = entry->cv;
+    char name[64];
+    int oneShot = entry->oneShot;
     dSP;
     int i;
     int count;
     int status = TCL_OK;
-    (void) objc;
 
+    snprintf(name, sizeof(name), "%s", entry->name);
+    SvREFCNT_inc(cv);
     ENTER;
     SAVETMPS;
     PUSHMARK(sp);
@@ -111,11 +160,16 @@ static int PerlCallbackCmd(ClientData clientData, Tcl_Interp *interp, int objc,
     PUTBACK;
     FREETMPS;
     LEAVE;
+    SvREFCNT_dec(cv);
+    if (oneShot) {
+        DeleteCallback(name);
+    }
     return status;
 }
 
-static SV *RegisterCallback(pTHX_ CV *cv) {
+static SV *RegisterCallback(pTHX_ CV *cv, int oneShot) {
     char name[64];
+    Tk86Callback *entry;
 
     RequireInterp(aTHX);
     if (callbackCount == INT_MAX || callbackNextID == ULONG_MAX) {
@@ -123,16 +177,19 @@ static SV *RegisterCallback(pTHX_ CV *cv) {
     }
     snprintf(name, sizeof(name), "::perlCallback%lu", callbackNextID++);
 
-    Renew(callbackCVs, callbackCount + 1, CV *);
-    Renew(callbackNames, callbackCount + 1, char *);
-    callbackCVs[callbackCount] = cv;
-    callbackNames[callbackCount] = savepv(name);
+    Newx(entry, 1, Tk86Callback);
+    entry->cv = cv;
+    entry->name = savepv(name);
+    entry->oneShot = oneShot;
     SvREFCNT_inc(cv);
-    if (Tcl_CreateObjCommand(tk86Interp, name, PerlCallbackCmd, (ClientData) cv,
+    Renew(callbacks, callbackCount + 1, Tk86Callback *);
+    callbacks[callbackCount] = entry;
+    if (Tcl_CreateObjCommand(tk86Interp, name, PerlCallbackCmd, (ClientData) entry,
                              NULL) == NULL) {
         SvREFCNT_dec(cv);
-        Safefree(callbackNames[callbackCount]);
-        callbackNames[callbackCount] = NULL;
+        Safefree(entry->name);
+        Safefree(entry);
+        callbacks[callbackCount] = NULL;
         croak("cannot register Tk86 callback: %s", Tcl_GetStringResult(tk86Interp));
     }
     callbackCount++;
@@ -146,22 +203,21 @@ static int DeleteCallback(const char *name) {
         return 0;
     }
     for (i = 0; i < callbackCount; i++) {
-        if (strcmp(callbackNames[i], name) == 0) {
+        if (strcmp(callbacks[i]->name, name) == 0) {
             int last = callbackCount - 1;
             Tcl_DeleteCommand(tk86Interp, name);
-            SvREFCNT_dec(callbackCVs[i]);
-            Safefree(callbackNames[i]);
-            callbackCVs[i] = callbackCVs[last];
-            callbackNames[i] = callbackNames[last];
+            SvREFCNT_dec(callbacks[i]->cv);
+            Safefree(callbacks[i]->name);
+            Safefree(callbacks[i]);
+            if (i != last) {
+                callbacks[i] = callbacks[last];
+            }
             callbackCount = last;
             if (callbackCount == 0) {
-                Safefree(callbackCVs);
-                Safefree(callbackNames);
-                callbackCVs = NULL;
-                callbackNames = NULL;
+                Safefree(callbacks);
+                callbacks = NULL;
             } else {
-                Renew(callbackCVs, callbackCount, CV *);
-                Renew(callbackNames, callbackCount, char *);
+                Renew(callbacks, callbackCount, Tk86Callback *);
             }
             return 1;
         }
@@ -192,7 +248,9 @@ static SV *EvalCommand(pTHX_ SV *command, SV **args, int first, int items,
         Tcl_IncrRefCount(objv[i - first + 1]);
     }
 
+    tk86EvalDepth++;
     code = Tcl_EvalObjv(tk86Interp, count, objv, 0);
+    tk86EvalDepth--;
     result = Tcl_GetObjResult(tk86Interp);
     if (code != TCL_OK) {
         SV *error = TclObjToSV(aTHX_ result);
@@ -200,6 +258,7 @@ static SV *EvalCommand(pTHX_ SV *command, SV **args, int first, int items,
             Tcl_DecrRefCount(objv[i]);
         }
         ckfree(objv);
+        FinishDeferredDestroy();
         sv_2mortal(error);
         croak("Tcl command error: %s", SvPV_nolen(error));
     }
@@ -214,6 +273,7 @@ static SV *EvalCommand(pTHX_ SV *command, SV **args, int first, int items,
         Tcl_DecrRefCount(objv[i]);
     }
     ckfree(objv);
+    FinishDeferredDestroy();
     return retval;
 }
 
@@ -226,6 +286,8 @@ CODE:
         croak("Tk::Tk86 interpreter is already initialized");
     }
     tk86Interp = Tcl_CreateInterp();
+    tk86EvalDepth = 0;
+    tk86DestroyRequested = 0;
     if (tk86Interp == NULL || Tcl_Init(tk86Interp) != TCL_OK ||
         Tk_Init(tk86Interp) != TCL_OK || Tcl_InitStubs(tk86Interp, "8.6", 0) == NULL ||
         Tk_InitStubs(tk86Interp, "8.6", 0) == NULL) {
@@ -243,20 +305,10 @@ void
 destroy()
 CODE:
     if (tk86Interp != NULL) {
-        int i;
-        for (i = 0; i < callbackCount; i++) {
-            Tcl_DeleteCommand(tk86Interp, callbackNames[i]);
-            SvREFCNT_dec(callbackCVs[i]);
-            Safefree(callbackNames[i]);
+        tk86DestroyRequested = 1;
+        if (tk86EvalDepth == 0) {
+            DeleteInterpNow();
         }
-        Safefree(callbackCVs);
-        Safefree(callbackNames);
-        callbackCVs = NULL;
-        callbackNames = NULL;
-        callbackCount = 0;
-        callbackNextID = 0;
-        Tcl_DeleteInterp(tk86Interp);
-        tk86Interp = NULL;
     }
     XSRETURN_EMPTY;
 
@@ -276,12 +328,18 @@ CODE:
             croak("Tcl script is too large");
         }
         scriptLength = (int) length;
+        tk86EvalDepth++;
         code = Tcl_EvalEx(tk86Interp, value, scriptLength, 0);
+        tk86EvalDepth--;
         result = Tcl_GetObjResult(tk86Interp);
         if (code != TCL_OK) {
-            croak("Tcl error: %s", Tcl_GetString(result));
+            SV *error = TclObjToSV(aTHX_ result);
+            FinishDeferredDestroy();
+            sv_2mortal(error);
+            croak("Tcl error: %s", SvPV_nolen(error));
         }
         RETVAL = TclObjToSV(aTHX_ result);
+        FinishDeferredDestroy();
     }
 OUTPUT:
     RETVAL
@@ -305,25 +363,20 @@ OUTPUT:
     RETVAL
 
 SV *
-call(cv, ...)
-    CV *cv
-CODE:
-    {
-        SV *command;
-        RequireInterp(aTHX);
-        command = RegisterCallback(aTHX_ cv);
-        sv_2mortal(command);
-        RETVAL = EvalCommand(aTHX_ command, &ST(0), 1, items, 0);
-    }
-OUTPUT:
-    RETVAL
-
-SV *
 callback(cv)
     CV *cv
 CODE:
     RequireInterp(aTHX);
-    RETVAL = RegisterCallback(aTHX_ cv);
+    RETVAL = RegisterCallback(aTHX_ cv, 0);
+OUTPUT:
+    RETVAL
+
+SV *
+callbackOnce(cv)
+    CV *cv
+CODE:
+    RequireInterp(aTHX);
+    RETVAL = RegisterCallback(aTHX_ cv, 1);
 OUTPUT:
     RETVAL
 
@@ -405,7 +458,10 @@ void
 _main_loop()
 CODE:
     RequireInterp(aTHX);
+    tk86EvalDepth++;
     Tk_MainLoop();
+    tk86EvalDepth--;
+    FinishDeferredDestroy();
     XSRETURN_EMPTY;
 
 BOOT:
