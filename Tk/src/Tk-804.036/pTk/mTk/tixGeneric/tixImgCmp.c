@@ -411,7 +411,6 @@ ImgCmpCreate(interp, name, argc, objv, typePtr, master, clientDataPtr)
 				 * it will be returned in later callbacks. */
 {
     CmpMaster *masterPtr;
-    int i;
 #ifndef _LANG
     char *argvbuf[10];
     char **args = argvbuf;

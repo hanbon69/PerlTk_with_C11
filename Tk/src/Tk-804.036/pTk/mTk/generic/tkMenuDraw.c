@@ -937,9 +937,6 @@ TkPostSubmenu(Tcl_Interp * interp, register TkMenu * menuPtr, register TkMenuEnt
     }
 
     if (menuPtr->postedCascade != NULL) {
-	char *name = Tcl_GetStringFromObj(menuPtr->postedCascade->namePtr,
-		NULL);
-
 	/*
 	 * Note: when unposting a submenu, we have to redraw the entire
 	 * parent menu.  This is because of a combination of the following
@@ -983,9 +980,7 @@ TkPostSubmenu(Tcl_Interp * interp, register TkMenu * menuPtr, register TkMenuEnt
 	 */
 
 	char string[TCL_INTEGER_SPACE * 2];
-	char *name;
 
-	name = Tcl_GetStringFromObj(mePtr->namePtr, NULL);
 	Tk_GetRootCoords(menuPtr->tkwin, &x, &y);
 	AdjustMenuCoords(menuPtr, mePtr, &x, &y, string);
 

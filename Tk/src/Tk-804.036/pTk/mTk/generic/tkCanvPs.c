@@ -737,7 +737,6 @@ int
 Tk_PostscriptFont(Tcl_Interp * interp, Tk_PostscriptInfo psInfo, Tk_Font tkfont)
 {
     TkPostscriptInfo *psInfoPtr = (TkPostscriptInfo *) psInfo;
-    char *end;
     char pointString[TCL_INTEGER_SPACE];
     Tcl_DString ds;
     int i, points;

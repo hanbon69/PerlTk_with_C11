@@ -10,8 +10,6 @@
 
 #if !defined(__WIN32__) && !defined(_WIN32) && !defined(__PM__)
 
-static char sccsid[] = "@(#) tkOption.c 1.41 95/06/25 15:30:42";
-
 #include "tkPort.h"
 #include "tkInt.h"
 #include "tkOption.h"

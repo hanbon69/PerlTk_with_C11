@@ -197,7 +197,7 @@ static int ObjReadWin(interp, data, format, imageHandle,
 {
     myblock bl;
     Tk_Window tkwin;
-    int fileWidth, fileHeight, i, depth, ncolors, nBytes, x, y;
+    int fileWidth, fileHeight, i, ncolors, nBytes, x, y;
     char *name;
 #ifndef	__WIN32__
     XImage *ximage;
@@ -276,7 +276,6 @@ static int ObjReadWin(interp, data, format, imageHandle,
     ximage = TkWinGetDrawableDC(Tk_Display(tkwin), Tk_WindowId(tkwin), &DCi);
 #endif
 
-    depth = Tk_Depth(tkwin);
     visual = Tk_Visual(tkwin);
 #ifndef	__WIN32__
     cmap = Tk_Colormap(tkwin);

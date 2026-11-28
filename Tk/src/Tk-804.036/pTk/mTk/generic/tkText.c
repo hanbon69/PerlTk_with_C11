@@ -18,8 +18,6 @@
  */
 #define NO_COREXT
 
-static char sccsid[] = "@(#) tkText.c 1.82 95/08/21 11:46:27";
-
 #include "default.h"
 #include "tkPort.h"
 #include "tkInt.h"
@@ -40,18 +38,6 @@ static Tk_CustomOption stateOption = {
     TkStateParseProc,
     TkStatePrintProc,
     (ClientData) NULL	/* only "normal" and "disabled" */
-};
-
-static Tk_CustomOption tileOption = {
-    Tk_TileParseProc,
-    Tk_TilePrintProc,
-    (ClientData) NULL
-};
-
-static Tk_CustomOption offsetOption = {
-    Tk_OffsetParseProc,
-    Tk_OffsetPrintProc,
-    (ClientData) NULL
 };
 
 
@@ -721,7 +707,6 @@ TextWidgetCmd(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv
 	}
 	if (TkTextDLineInfo(textPtr, &index1, &x, &y, &width, &height, &base)
 		== 0) {
-	    char buf[TCL_INTEGER_SPACE * 5];
 	    Tcl_Obj *el;
 	    el = Tcl_GetObjResult(interp);
 
@@ -1363,7 +1348,6 @@ InsertChars(TkText * textPtr, TkTextIndex * indexPtr, CONST char * string)
 {
     int lineIndex, resetView, offset;
     TkTextIndex newTop;
-    char indexBuffer[TK_POS_CHARS];
 
     /*
      * Don't allow insertions on the last (dummy) line of the text.
@@ -1492,7 +1476,6 @@ DeleteChars(TkText * textPtr, CONST char * index1String, CONST char * index2Stri
 {
     int line1, line2, line, byteIndex, resetView;
     TkTextIndex index1, index2;
-    char indexBuffer[TK_POS_CHARS];
 
     /*
      * Parse the starting and stopping indices.

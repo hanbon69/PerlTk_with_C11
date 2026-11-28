@@ -31,18 +31,6 @@ static Tk_CustomOption orientOption = {
     (ClientData) NULL
 };
 
-static Tk_CustomOption tileOption = {
-    Tk_TileParseProc,
-    Tk_TilePrintProc,
-    (ClientData) NULL
-};
-
-static Tk_CustomOption offsetOption = {
-    Tk_OffsetParseProc,
-    Tk_OffsetPrintProc,
-    (ClientData) NULL
-};
-
 /*
  * Information used for argv parsing.
  */
@@ -391,7 +379,6 @@ ScrollbarWidgetCmd(ClientData clientData, Tcl_Interp * interp, int argc, CONST c
 	    goto error;
 	}
 	if (scrollPtr->flags & NEW_STYLE_COMMANDS) {
-	    char first[TCL_DOUBLE_SPACE], last[TCL_DOUBLE_SPACE];
             Tcl_DoubleResults(interp, 2, 1, scrollPtr->firstFraction, scrollPtr->lastFraction);
 	} else {
             Tcl_IntResults(interp, 4, 1, scrollPtr->totalUnits,

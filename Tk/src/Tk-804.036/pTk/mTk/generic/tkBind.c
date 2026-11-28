@@ -724,7 +724,6 @@ static void		DeleteVirtualEventTable _ANSI_ARGS_((
 static void		ExpandPercents _ANSI_ARGS_((TkWindow *winPtr,
 			    CONST char *before, XEvent *eventPtr, KeySym keySym,
 			    Tcl_DString *dsPtr));
-static void		FreeTclBinding _ANSI_ARGS_((ClientData clientData));
 static PatSeq *		FindSequence _ANSI_ARGS_((Tcl_Interp *interp,
 			    Tcl_HashTable *patternTablePtr, ClientData object,
 			    CONST char *eventString, int create,
@@ -1267,7 +1266,6 @@ Tk_GetBinding(Tcl_Interp * interp, Tk_BindingTable bindingTable, ClientData obje
     BindingTable *bindPtr = (BindingTable *) bindingTable;
     PatSeq *psPtr;
     unsigned long eventMask;
-    Tcl_Obj *obj = NULL;
 
     psPtr = FindSequence(interp, &bindPtr->patternTable, object, eventString,
 	    0, 1, &eventMask);
@@ -2313,9 +2311,7 @@ extern char StashedKey;
 static void
 ExpandPercents(TkWindow * winPtr, CONST char * before, XEvent * eventPtr, KeySym keySym, Tcl_DString * dsPtr)
 {
-    int spaceNeeded, cvtFlags;	/* Used to substitute string as proper Tcl
-				 * list element. */
-    int number, flags, length;
+    int number, flags;
 #define NUM_SIZE 40
     CONST char *string;
     Tcl_DString buf;
@@ -2663,15 +2659,6 @@ ExpandPercents(TkWindow * winPtr, CONST char * before, XEvent * eventPtr, KeySym
 	string = numStorage;
 
 	doString:
-#if 0
-	spaceNeeded = Tcl_ScanElement(string, &cvtFlags);
-	length = Tcl_DStringLength(dsPtr);
-	Tcl_DStringSetLength(dsPtr, length + spaceNeeded);
-	spaceNeeded = Tcl_ConvertElement(string,
-		Tcl_DStringValue(dsPtr) + length,
-		cvtFlags | TCL_DONT_USE_BRACES);
-	Tcl_DStringSetLength(dsPtr, length + spaceNeeded);
-#endif
 	before += 2;
     }
     Tcl_DStringFree(&buf);
@@ -2683,7 +2670,6 @@ Tk_EventInfo(int letter, Tk_Window tkwin, XEvent * eventPtr, KeySym keySym, int 
 {
  TkWindow *winPtr = (TkWindow *) tkwin;	/* Window where event occurred:  needed to
 					 * get input context. */
- Tcl_Obj *arg = NULL;
  int number = 0;
  int flags  = 0;
  char *string = NULL;
@@ -2973,7 +2959,8 @@ Tk_EventInfo(int letter, Tk_Window tkwin, XEvent * eventPtr, KeySym keySym, int 
           TkDisplay *dispPtr = ((TkWindow *) tkwin)->dispPtr;
           ModInfo *modPtr = modArray;
           int mods = number;
-          *type = TK_EVENTTYPE_NUMBER;
+          if (type)
+           *type = TK_EVENTTYPE_NUMBER;
           string = numStorage;
           *string = '\0';
           if (dispPtr->metaModMask && mods & dispPtr->metaModMask)
@@ -3022,30 +3009,6 @@ Tk_EventInfo(int letter, Tk_Window tkwin, XEvent * eventPtr, KeySym keySym, int 
          return string;
 }
 
-
-/*
- *----------------------------------------------------------------------
- *
- * FreeScreenInfo --
- *
- *	This procedure is invoked when an interpreter is deleted in
- *	order to free the ScreenInfo structure associated with the
- *	"tkBind" AssocData.
- *
- * Results:
- *	None.
- *
- * Side effects:
- *	Storage is freed.
- *
- *----------------------------------------------------------------------
- */
-
-static void
-FreeScreenInfo(ClientData clientData, Tcl_Interp * interp)
-{
-    ckfree((char *) clientData);
-}
 
 #if 0
 /*
@@ -4879,30 +4842,6 @@ GetPatternString(PatSeq * psPtr, Tcl_DString * dsPtr)
 	}
 	Tcl_DStringAppend(dsPtr, ">", 1);
     }
-}
-
-/*
- *---------------------------------------------------------------------------
- *
- * EvalTclBinding --
- *
- *	The procedure that is invoked by Tk_BindEvent when a Tcl binding
- *	is fired.
- *
- * Results:
- *	A standard Tcl result code, the result of globally evaluating the
- *	percent-substitued binding string.
- *
- * Side effects:
- *	Normal side effects due to eval.
- *
- *---------------------------------------------------------------------------
- */
-
-static void
-FreeTclBinding(ClientData clientData)
-{
-    ckfree((char *) clientData);
 }
 
 /*

@@ -477,7 +477,6 @@ Tcl_Obj *
 TkCanvasDashPrintProc(ClientData clientData, Tk_Window tkwin, char * widgRec, int offset, Tcl_FreeProc ** freeProcPtr)
 {
     Tk_Dash *dash = (Tk_Dash *) (widgRec+offset);
-    char *buffer = NULL;
     char *p;
     int i = dash->number;
     Tcl_Obj * result = NULL;

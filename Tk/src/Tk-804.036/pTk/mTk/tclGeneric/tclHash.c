@@ -713,7 +713,7 @@ Tcl_HashStats(Tcl_HashTable * tablePtr)
     int count[NUM_COUNTERS], overflow, i, j;
     double average, tmp;
     register Tcl_HashEntry *hPtr;
-    char *result, *p;
+    char *result;
 
     /*
      * Compute a histogram of bucket usage.
@@ -742,19 +742,40 @@ Tcl_HashStats(Tcl_HashTable * tablePtr)
      * Print out the histogram and a few other pieces of information.
      */
 
-    result = (char *) ckalloc((unsigned) ((NUM_COUNTERS*60) + 300));
-    sprintf(result, "%d entries in table, %d buckets\n",
-	    tablePtr->numEntries, tablePtr->numBuckets);
-    p = result + strlen(result);
-    for (i = 0; i < NUM_COUNTERS; i++) {
-	sprintf(p, "number of buckets with %d entries: %d\n",
-		i, count[i]);
-	p += strlen(p);
+    size_t resultSize, offset;
+    int written;
+
+    resultSize = (size_t) ((NUM_COUNTERS*60) + 300);
+    result = (char *) ckalloc((unsigned) resultSize);
+    if (result == NULL) {
+	return NULL;
     }
-    sprintf(p, "number of buckets with %d or more entries: %d\n",
+    written = snprintf(result, resultSize, "%d entries in table, %d buckets\n",
+	    tablePtr->numEntries, tablePtr->numBuckets);
+    if ((written < 0) || ((size_t) written >= resultSize)) {
+	ckfree(result);
+	return NULL;
+    }
+    offset = (size_t) written;
+    for (i = 0; i < NUM_COUNTERS; i++) {
+	written = snprintf(result + offset, resultSize - offset,
+		"number of buckets with %d entries: %d\n", i, count[i]);
+	if ((written < 0) || ((size_t) written >= resultSize - offset)) {
+	    ckfree(result);
+	    return NULL;
+	}
+	offset += (size_t) written;
+    }
+    written = snprintf(result + offset, resultSize - offset,
+	    "number of buckets with %d or more entries: %d\n",
 	    NUM_COUNTERS, overflow);
-    p += strlen(p);
-    sprintf(p, "average search distance for entry: %.1f", average);
+    if ((written < 0) || ((size_t) written >= resultSize - offset)) {
+	ckfree(result);
+	return NULL;
+    }
+    offset += (size_t) written;
+    snprintf(result + offset, resultSize - offset,
+	    "average search distance for entry: %.1f", average);
     return result;
 }
 
@@ -1066,7 +1087,9 @@ RebuildTable(register Tcl_HashTable * tablePtr)
     register Tcl_HashEntry **oldChainPtr, **newChainPtr;
     register Tcl_HashEntry *hPtr;
     Tcl_HashKeyType *typePtr;
+#if !TCL_HASH_KEY_STORE_HASH
     VOID *key;
+#endif
 
     oldSize = tablePtr->numBuckets;
     oldBuckets = tablePtr->buckets;
@@ -1110,8 +1133,6 @@ RebuildTable(register Tcl_HashTable * tablePtr)
 	for (hPtr = *oldChainPtr; hPtr != NULL; hPtr = *oldChainPtr) {
 	    *oldChainPtr = hPtr->nextPtr;
 
-	    key = (VOID *) Tcl_GetHashKey (tablePtr, hPtr);
-
 #if TCL_HASH_KEY_STORE_HASH
 	    if (typePtr->hashKeyProc == NULL
 		|| typePtr->flags & TCL_HASH_KEY_RANDOMIZE_HASH) {
@@ -1122,6 +1143,7 @@ RebuildTable(register Tcl_HashTable * tablePtr)
 	    hPtr->nextPtr = tablePtr->buckets[index];
 	    tablePtr->buckets[index] = hPtr;
 #else
+	    key = (VOID *) Tcl_GetHashKey (tablePtr, hPtr);
 	    if (typePtr->hashKeyProc) {
 		unsigned int hash;
 		hash = typePtr->hashKeyProc (tablePtr, (VOID *) key);

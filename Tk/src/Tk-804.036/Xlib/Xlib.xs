@@ -352,6 +352,7 @@ Display *	dpy
 Window		win
 CODE:
   {unsigned long valuemask = 0;
+   (void) CLASS;
    XGCValues values;
    STRLEN na;
    int i;

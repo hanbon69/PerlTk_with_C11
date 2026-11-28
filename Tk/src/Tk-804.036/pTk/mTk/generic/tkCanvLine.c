@@ -158,10 +158,6 @@ static Tk_CustomOption dashOption = {
     TkCanvasDashParseProc,
     TkCanvasDashPrintProc, (ClientData) NULL
 };
-static Tk_CustomOption tileOption = {
-    Tk_TileParseProc,
-    Tk_TilePrintProc, (ClientData) NULL
-};
 static Tk_CustomOption offsetOption = {
     Tk_OffsetParseProc,
     Tk_OffsetPrintProc,
@@ -825,7 +821,6 @@ DisplayLine(Tk_Canvas canvas, Tk_Item * itemPtr, Display * display, Drawable dra
     double linewidth;
     int numPoints;
     Tk_State state = Tk_GetItemState(canvas, itemPtr);
-    Pixmap stipple = linePtr->outline.stipple;
 
     if ((!linePtr->numPoints)||(linePtr->outline.gc==None)) {
 	return;
@@ -833,16 +828,10 @@ DisplayLine(Tk_Canvas canvas, Tk_Item * itemPtr, Display * display, Drawable dra
 
     linewidth = linePtr->outline.width;
     if (((TkCanvas *)canvas)->currentItemPtr == itemPtr) {
-	if (linePtr->outline.activeStipple != None) {
-	    stipple = linePtr->outline.activeStipple;
-	}
 	if (linePtr->outline.activeWidth != linewidth) {
 	    linewidth = linePtr->outline.activeWidth;
 	}
     } else if (state==TK_STATE_DISABLED) {
-	if (linePtr->outline.disabledStipple != None) {
-	    stipple = linePtr->outline.disabledStipple;
-	}
 	if (linePtr->outline.disabledWidth != linewidth) {
 	    linewidth = linePtr->outline.disabledWidth;
 	}
@@ -1940,7 +1929,6 @@ static Tcl_Obj *
 ArrowPrintProc(ClientData clientData, Tk_Window tkwin, char * widgRec, int offset, Tcl_FreeProc ** freeProcPtr)
 {
     register Arrows *arrowPtr = (Arrows *) (widgRec + offset);
-    Tcl_Obj * result = NULL;
 
     switch (*arrowPtr) {
       case ARROWS_FIRST:

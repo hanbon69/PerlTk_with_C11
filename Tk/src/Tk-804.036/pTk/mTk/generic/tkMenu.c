@@ -1852,7 +1852,6 @@ PostProcessEntry(TkMenuEntry * mePtr)
     if ((mePtr->type == CHECK_BUTTON_ENTRY)
 	    || (mePtr->type == RADIO_BUTTON_ENTRY)) {
 	Tcl_Obj *valuePtr;
-	char *name;
 
 	if (mePtr->namePtr == NULL) {
 	    if (mePtr->labelPtr == NULL) {
@@ -2491,7 +2490,6 @@ MenuVarProc(ClientData clientData, Tcl_Interp * interp, Var name1, CONST char * 
     TkMenuEntry *mePtr = (TkMenuEntry *) clientData;
     TkMenu *menuPtr;
     CONST char *value;
-    char *name = Tcl_GetStringFromObj(mePtr->namePtr, NULL);
     char *onValue;
 
     menuPtr = mePtr->menuPtr;

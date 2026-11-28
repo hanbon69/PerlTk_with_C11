@@ -13,6 +13,7 @@
 #include "imgInt.h"
 #include <string.h>
 #include <stdlib.h>
+#include <limits.h>
 
 /*
  * The format record for the BMP file format:
@@ -117,6 +118,9 @@ static int CommonMatchBMP(MFile * handle, int * widthPtr, int * heightPtr, unsig
     if (colorMap) {
 	if (c > 36) ImgRead(handle, (char *) buf, c - 36);
 	if (!clrUsed && nBits != 24) {
+	    if (nBits < 1 || nBits > 8) {
+		return 0;
+	    }
 	    clrUsed = 1 << nBits;
 	}
 	if (nBits<24) {
@@ -206,11 +210,21 @@ static int CommonReadBMP(interp, handle, imageHandle, destX, destY,
     int numBits, bytesPerLine, numCols, comp, x, y;
     int fileWidth, fileHeight;
     unsigned char *colorMap = NULL;
-    char buf[10];
+    char buf[TCL_INTEGER_SPACE];
     unsigned char *line = NULL, *expline = NULL;
 
-    CommonMatchBMP(handle, &fileWidth, &fileHeight, &colorMap, &numBits,
-	    &numCols, &comp);
+    if (!CommonMatchBMP(handle, &fileWidth, &fileHeight, &colorMap, &numBits,
+	    &numCols, &comp)) {
+	goto error;
+    }
+    if ((fileWidth <= 0) || (fileHeight <= 0) || (numBits <= 0)
+	    || (srcX < 0) || (srcY < 0) || (srcX > fileWidth)
+	    || (srcY > fileHeight) || (width < 0) || (height < 0)
+	    || (width > fileWidth - srcX) || (height > fileHeight - srcY)
+	    || (fileWidth > (INT_MAX - 31) / numBits)
+	    || (((numBits * fileWidth + 31) / 32) > INT_MAX / 4)) {
+	goto error;
+    }
 
     /* printf("reading %d-bit BMP %dx%d\n", numBits, width, height); */
     if (comp != 0) {
@@ -293,7 +307,7 @@ static int CommonReadBMP(interp, handle, imageHandle, destX, destY,
 	    }
 	    break;
 	default:
-	    sprintf(buf,"%d", numBits);
+	    snprintf(buf, sizeof(buf), "%d", numBits);
 	    Tcl_AppendResult(interp, buf,
 		    "-bits BMP file not (yet) supported", (char *) NULL);
 	    goto error;

@@ -1536,10 +1536,8 @@ static char *
 ButtonVarProc(ClientData clientData, Tcl_Interp * interp, Var name1, CONST char * name2, int flags)
 {
     register TkButton *butPtr = (TkButton *) clientData;
-    char *name, *value;
+    char *value;
     Tcl_Obj *valuePtr;
-
-    name = Tcl_GetString(butPtr->selVarNamePtr);
 
     /*
      * If the variable is being unset, then just re-establish the
@@ -1610,14 +1608,11 @@ static char *
 ButtonTextVarProc(ClientData clientData, Tcl_Interp * interp, Var name1, CONST char * name2, int flags)
 {
     TkButton *butPtr = (TkButton *) clientData;
-    char *name;
     Tcl_Obj *valuePtr;
 
     if (butPtr->flags & BUTTON_DELETED) {
 	return (char *) NULL;
     }
-
-    name = Tcl_GetString(butPtr->textVarNamePtr);
 
     /*
      * If the variable is unset, then immediately recreate it unless

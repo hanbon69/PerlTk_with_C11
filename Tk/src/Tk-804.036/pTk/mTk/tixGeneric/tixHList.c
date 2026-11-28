@@ -902,7 +902,6 @@ Tix_HLGeometryInfo(ClientData clientData, Tcl_Interp * interp, int argc, char **
     WidgetPtr wPtr = (WidgetPtr) clientData;
     int qSize[2];
     double first[2], last[2];
-    char string[80];
 
     if (argc == 2) {
 	if (Tcl_GetIntFromObj(interp, argv[0], &qSize[0]) != TCL_OK) {
@@ -1393,7 +1392,6 @@ static int Tix_HLBBox(Tcl_Interp * interp, WidgetPtr wPtr, HListElement * chPtr)
     } else {
 	int x1;
 	int y1, y2;
-	char buff[100];
 
 	/*
 	 * The bounding box is clipped with the visible area of the widget.
@@ -2003,7 +2001,6 @@ static void
 SubWindowEventProc(ClientData clientData, XEvent * eventPtr)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
-    Tk_FakeWin * fw;
 
     switch (eventPtr->type) {
       case DestroyNotify:
@@ -2640,6 +2637,7 @@ NewElement(interp, wPtr, argc, argv, pathName, defParentName, newArgc, newArgv)
 {
 #define FIXED_SPACE 20
     char fixedSpace[FIXED_SPACE+1];
+    char buff[40];
     char *p, *parentName = NULL;
     char *name;				/* Last part of the name */
     int i, n, numChars;
@@ -2736,8 +2734,6 @@ NewElement(interp, wPtr, argc, argv, pathName, defParentName, newArgc, newArgv)
 	 *     a default name for the child
 	 *
 	 */
-	char buff[40];
-
 	parentName = defParentName;
 	if (parentName == NULL) {
 	    parent = wPtr->root;
@@ -2937,6 +2933,9 @@ static HListElement * FindElementAtPosition(WidgetPtr wPtr, int y)
 		}
 	    }
 	}
+	return NULL;
+    }
+    if (chPtr == NULL) {
 	return NULL;
     }
     if (y >= chPtr->allHeight) {
@@ -3170,6 +3169,10 @@ int Tix_HLElementLeftOffset(WidgetPtr wPtr, HListElement * chPtr)
 static int CurSelection(Tcl_Interp * interp, WidgetPtr wPtr, HListElement * chPtr)
 {
     HListElement * ptr;
+
+    if (chPtr == NULL) {
+	return TCL_OK;
+    }
 
     /* Since this recursion starts with wPtr->root, we determine
      * whether a node is selected when its *parent* is called. This
@@ -4155,7 +4158,7 @@ static int YScrollByUnits(WidgetPtr wPtr, int count)
 
     if ((chPtr = FindElementAtPosition(wPtr, 0))) {
 	height = chPtr->height;
-    } else if (wPtr->root->childHead) {
+    } else if ((wPtr->root != NULL) && (wPtr->root->childHead)) {
 	height = wPtr->root->childHead->height;
     } else {
 	height = 0;

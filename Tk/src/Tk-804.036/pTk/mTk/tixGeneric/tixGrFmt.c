@@ -679,7 +679,6 @@ static int Tix_GrSaveColor(WidgetPtr wPtr, int type, void * ptr)
     XColor * color = NULL;
     long pixel;
     Tix_ListIterator li;
-    int found;
     ColorInfo * cPtr;
 
     if (type == TK_CONFIG_COLOR) {
@@ -691,7 +690,7 @@ static int Tix_GrSaveColor(WidgetPtr wPtr, int type, void * ptr)
     }
 
     Tix_SimpleListIteratorInit(&li);
-    for (found = 0, Tix_SimpleListStart(&wPtr->colorInfo, &li);
+    for (Tix_SimpleListStart(&wPtr->colorInfo, &li);
 	 !Tix_SimpleListDone(&li);
 	 Tix_SimpleListNext (&wPtr->colorInfo, &li)) {
 

@@ -19,6 +19,7 @@
 #include "tkInt.h"
 #include "tkPort.h"
 
+#ifndef _LANG
 /*
  * One of these structures is created per thread to store
  * thread-specific data.  In this case, it is used to house the
@@ -33,6 +34,7 @@ typedef struct ThreadSpecificData {
 static Tcl_ThreadDataKey dataKey;
 
 static void	FreeUidThreadExitProc _ANSI_ARGS_((ClientData clientData));
+#endif
 
 /*
  * The following tables defines the string values for reliefs, which are
@@ -445,31 +447,6 @@ Tk_NameOfJustify(Tk_Justify justify)
 	case TK_JUSTIFY_CENTER: return "center";
     }
     return "unknown justification style";
-}
-
-/*
- *----------------------------------------------------------------------
- *
- * FreeUidThreadExitProc --
- *
- *	Cleans up memory used for Tk_Uids in the thread.
- *
- * Results:
- *	None.
- *
- * Side effects:
- *	All information in the identifier table is deleted.
- *
- *----------------------------------------------------------------------
- */
-
-static void
-FreeUidThreadExitProc(ClientData clientData)
-{
-    ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
-            Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
-    Tcl_DeleteHashTable(&tsdPtr->uidTable);
-    tsdPtr->initialized = 0;
 }
 
 /*

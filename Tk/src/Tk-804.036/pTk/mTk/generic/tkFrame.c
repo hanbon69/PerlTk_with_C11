@@ -432,8 +432,9 @@ Tk_LabelframeObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Ob
 int
 TkCreateFrame(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv, int toplevel, char * appName)
 {
-    int result, i;
+    int result;
 #ifndef _LANG
+    int i;
     Tcl_Obj **objv = (Tcl_Obj **) ckalloc((argc+1) * sizeof(Tcl_Obj **));
     for (i=0; i<argc; i++) {
 	objv[i] = Tcl_NewStringObj(args[i], -1);
@@ -714,7 +715,7 @@ FrameWidgetObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj 
     };
     register Frame *framePtr = (Frame *) clientData;
     int result = TCL_OK, index;
-    size_t length;
+    int length;
     int c, i;
     Tcl_Obj *objPtr;
 
@@ -763,7 +764,7 @@ FrameWidgetObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj 
 	     */
 
 	    for (i = 2; i < objc; i++) {
-		char *arg = Tcl_GetStringFromObj(objv[i], (int *) &length);
+		char *arg = Tcl_GetStringFromObj(objv[i], &length);
 		if (length < 2) {
 		    continue;
 		}

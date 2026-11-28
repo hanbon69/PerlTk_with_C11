@@ -39,7 +39,6 @@ SV *sv;
  if (sv)
   {
    dTHX;
-   AV *av;
    int old_taint = PL_tainted;
    if (SvTAINTED(sv))
     croak("Attempt to make callback from tainted %"SVf, sv);
@@ -155,8 +154,6 @@ SV *sv;
 int flags;
 {
  dTHX; /* FIXME */
- dSP;
- STRLEN na;
  I32 myframe = TOPMARK;
  I32 count;
  ENTER;
@@ -229,7 +226,6 @@ LangPushCallbackArgs(SV **svp)
  dTHX; /* FIXME */
  SV *sv = *svp;
  dSP;
- STRLEN na;
  if (SvTAINTED(sv))
   {
    croak("Tainted callback %"SVf,sv);

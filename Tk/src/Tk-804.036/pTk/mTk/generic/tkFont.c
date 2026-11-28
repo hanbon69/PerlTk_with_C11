@@ -517,8 +517,6 @@ Tk_FontObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CON
 	case FONT_SUBFONTS: {
 	    int skip;
 	    Tk_Font tkfont;
-	    Tcl_Obj *objPtr;
-	    CONST TkFontAttributes *faPtr;
 
 	    skip = TkGetDisplayOf(interp, objc - 3, objv + 3, &tkwin);
 	    if (skip < 0) {

@@ -192,41 +192,6 @@ static TkCmd commands[] = {
 };
 
 /*
- * The variables and table below are used to parse arguments from
- * the "argv" variable in Tk_Init.
- */
-
-static int synchronize = 0;
-static Tcl_Obj * name;
-static Tcl_Obj * display;
-static Tcl_Obj * geometry;
-static Tcl_Obj * colormap = NULL;
-static Tcl_Obj * visual = NULL;
-static Tcl_Obj * use = NULL;
-static int rest = 0;
-
-static Tk_ArgvInfo argTable[] = {
-    {"-colormap", TK_ARGV_STRING, (char *) NULL, (char *) &colormap,
-	"Colormap for main window"},
-    {"-display", TK_ARGV_STRING, (char *) NULL, (char *) &display,
-	"Display to use"},
-    {"-geometry", TK_ARGV_STRING, (char *) NULL, (char *) &geometry,
-	"Initial geometry for window"},
-    {"-name", TK_ARGV_STRING, (char *) NULL, (char *) &name,
-	"Name to use for application"},
-    {"-sync", TK_ARGV_CONSTANT, (char *) 1, (char *) &synchronize,
-	"Use synchronous mode for display server"},
-    {"-visual", TK_ARGV_STRING, (char *) NULL, (char *) &visual,
-	"Visual for main window"},
-    {"-use", TK_ARGV_STRING, (char *) NULL, (char *) &use,
-	"Id of window in which to embed application"},
-    {"--", TK_ARGV_REST, (char *) 1, (char *) &rest,
-	"Pass all remaining arguments through to script"},
-    {(char *) NULL, TK_ARGV_END, (char *) NULL, (char *) NULL,
-	(char *) NULL}
-};
-
-/*
  * Forward declarations to procedures defined later in this file:
  */
 
@@ -237,7 +202,6 @@ static void		DeleteWindowsExitProc _ANSI_ARGS_((
 			    ClientData clientData));
 static TkDisplay *	GetScreen _ANSI_ARGS_((Tcl_Interp *interp,
 			    CONST char *screenName, int *screenPtr));
-static int		Initialize _ANSI_ARGS_((Tcl_Interp *interp));
 static int		NameWindow _ANSI_ARGS_((Tcl_Interp *interp,
 			    TkWindow *winPtr, TkWindow *parentPtr,
 			    CONST char *name));
@@ -837,9 +801,7 @@ TkCreateMainWindow(Tcl_Interp * interp, CONST char * screenName, char * baseName
     Tcl_HashEntry *hPtr;
     register TkMainInfo *mainPtr;
     register TkWindow *winPtr;
-    Var variable;
     char *libDir = LangLibraryDir();
-    static char *argv[] = {(char *) NULL};
     register TkCmd *cmdPtr;
     ClientData clientData;
     ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
@@ -986,6 +948,11 @@ Tk_CreateWindow(Tcl_Interp * interp, Tk_Window parent, CONST char * name, CONST 
     TkWindow *parentPtr = (TkWindow *) parent;
     TkWindow *winPtr;
 
+    if ((parentPtr == NULL) && (screenName == NULL)) {
+	Tcl_AppendResult(interp, "can't create window: no parent or screen specified",
+		(char *) NULL);
+	return NULL;
+    }
     if ((parentPtr != NULL) && (parentPtr->flags & TK_ALREADY_DEAD)) {
 	Tcl_AppendResult(interp,
 		"can't create window: parent has been destroyed",
@@ -1043,6 +1010,11 @@ Tk_CreateAnonymousWindow(Tcl_Interp * interp, Tk_Window parent, CONST char * scr
     TkWindow *parentPtr = (TkWindow *) parent;
     TkWindow *winPtr;
 
+    if ((parentPtr == NULL) && (screenName == NULL)) {
+	Tcl_AppendResult(interp, "can't create window: no parent or screen specified",
+		(char *) NULL);
+	return NULL;
+    }
     if ((parentPtr != NULL) && (parentPtr->flags & TK_ALREADY_DEAD)) {
 	Tcl_AppendResult(interp,
 		"can't create window: parent has been destroyed",

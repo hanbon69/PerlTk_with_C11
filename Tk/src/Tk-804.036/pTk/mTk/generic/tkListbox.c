@@ -1099,7 +1099,6 @@ ListboxBboxSubCmd(Tcl_Interp * interp, Listbox * listPtr, int index)
 
     /* Only allow bbox requests for indices that are visible */
     if ((listPtr->topIndex <= index) && (index < lastVisibleIndex)) {
-	char buf[TCL_INTEGER_SPACE * 4];
 	Tcl_Obj *el;
 	char *stringRep;
 	int pixelWidth, stringLen, x, y, result;
@@ -2866,7 +2865,7 @@ NearestListboxElement(register Listbox * listPtr, int y)
 static int
 ListboxSelect(register Listbox * listPtr, int first, int last, int select)
 {
-    int i, firstRedisplay, increment, oldCount;
+    int i, firstRedisplay, oldCount;
     Tcl_HashEntry *entry;
     int new;
 
@@ -2886,7 +2885,6 @@ ListboxSelect(register Listbox * listPtr, int first, int last, int select)
     }
     oldCount = listPtr->numSelected;
     firstRedisplay = -1;
-    increment = select ? 1 : -1;
 
     /*
      * For each index in the range, find it in our selection hash table.
@@ -3093,7 +3091,6 @@ EventuallyRedrawRange(register Listbox * listPtr, int first, int last)
 static void
 ListboxUpdateVScrollbar(register Listbox * listPtr)
 {
-    char string[TCL_DOUBLE_SPACE * 2];
     double first, last;
     int result;
     Tcl_Interp *interp;
@@ -3151,7 +3148,6 @@ ListboxUpdateVScrollbar(register Listbox * listPtr)
 static void
 ListboxUpdateHScrollbar(register Listbox * listPtr)
 {
-    char string[TCL_DOUBLE_SPACE * 2];
     int result, windowWidth;
     double first, last;
     Tcl_Interp *interp;

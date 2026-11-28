@@ -12,7 +12,7 @@ usage() {
     cat <<'EOF'
 Usage: build-c11.sh [--clean] [--jobs N]
 
-  --clean     Run make realclean before configuring.
+  --clean     Run make realclean before configuring when a Makefile exists.
   --jobs N    Use N parallel make jobs (default: nproc).
   --help      Show this help.
 
@@ -60,7 +60,7 @@ fi
 
 cd "$SRC"
 
-if ((CLEAN)); then
+if ((CLEAN)) && [[ -f Makefile ]]; then
     make realclean
 fi
 

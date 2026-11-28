@@ -108,9 +108,6 @@ char *tclLibraryPathStr;
  * Prototypes for procedures referenced only in this file:
  */
 
-static void             BgErrorDeleteProc _ANSI_ARGS_((ClientData clientData,
-			    Tcl_Interp *interp));
-static void             HandleBgErrors _ANSI_ARGS_((ClientData clientData));
 #else
 static char *           VwaitVarProc _ANSI_ARGS_((ClientData clientData,
 			    Tcl_Interp *interp, Var name1, CONST char *name2,

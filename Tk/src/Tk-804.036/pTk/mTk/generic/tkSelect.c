@@ -71,9 +71,6 @@ static void             LostSelection _ANSI_ARGS_((ClientData clientData));
 static int              SelGetProc _ANSI_ARGS_((ClientData clientData,
 			    Tcl_Interp *interp, char *portion));
 
-static void             SelRcvIncrProc _ANSI_ARGS_((ClientData clientData,
-			    XEvent *eventPtr));
-static void             SelTimeoutProc _ANSI_ARGS_((ClientData clientData));
 static void             FreeHandler _ANSI_ARGS_((ClientData clientData));
 static int              HandleCompat _ANSI_ARGS_((ClientData clientData,
 			    int offset, long *buffer, int maxBytes,
@@ -895,8 +892,6 @@ Tk_SelectionObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj
 	}
 
 	case SELECTION_EXISTS: {
-	    Tcl_DString selBytes;
-	    int result;
 	    Window win;
 	    static CONST char *getOptionStrings[] = {
 		"-displayof", "-selection", (char *) NULL
@@ -1124,7 +1119,6 @@ Tk_SelectionObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj
 	case SELECTION_OWN: {
 	    register LostCommand *lostPtr;
 	    Tcl_Obj *script = NULL;
-	    int cmdLength;
 	    static CONST char *ownOptionStrings[] = {
 		"-command", "-displayof", "-selection", (char *) NULL
 	    };
@@ -1514,10 +1508,13 @@ static int
 HandleTclCommand(ClientData clientData, int offset, char * buffer, int maxBytes)
 {
     CommandInfo *cmdInfoPtr = (CommandInfo *) clientData;
-    int spaceNeeded, length;
+    int length;
+    char *string;
+#ifndef _LANG
 #define MAX_STATIC_SIZE 100
-    char staticSpace[MAX_STATIC_SIZE];
-    char *command, *string;
+    int spaceNeeded;
+    char *command;
+#endif
     Tcl_Interp *interp = cmdInfoPtr->interp;
     Tcl_Obj *savePtr;
     Tcl_Obj *objPtr;

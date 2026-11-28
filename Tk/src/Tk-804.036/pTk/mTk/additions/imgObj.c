@@ -23,12 +23,10 @@
  */
 
 static int initialized = 0;
-static Tcl_ObjType* byteArrayType = 0;
 
 int
 ImgObjInit(Tcl_Interp * interp)
 {
-    Tcl_CmdInfo cmdInfo;
 #ifdef _LANG
     return (initialized = IMG_PERL|IMG_OBJS);
 #else
@@ -210,13 +208,13 @@ ImgGetByteArrayFromObj(register Tcl_Obj * objPtr, register int * lengthPtr)
 int
 ImgListObjGetElements(Tcl_Interp * interp, Tcl_Obj * objPtr, int * objc, Tcl_Obj *** objv)
 {
-    static Tcl_Obj *staticObj = (Tcl_Obj *) NULL;
-
     if (objPtr == NULL) {
 	*objc = 0;
 	return TCL_OK;
     }
 #ifndef _LANG
+    static Tcl_Obj *staticObj = (Tcl_Obj *) NULL;
+
     if (!(initialized & IMG_OBJS)) {
 	if (staticObj != (Tcl_Obj *) NULL) {
 	    Tcl_DecrRefCount(staticObj);

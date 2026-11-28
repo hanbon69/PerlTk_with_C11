@@ -114,8 +114,6 @@ typedef struct Assoc_s
 static int initialized = 0;
 
 
-static I32 ec = 0;
-static SV *my_watch;
 
 static char XEVENT_KEY[]   = "_XEvent_";
 static char GEOMETRY_KEY[] = "_ManageGeometry_";
@@ -312,7 +310,6 @@ int
 LangNull(sv)
 Tcl_Obj * sv;
 {
- STRLEN len = 0;
  if (!sv || !SvOK(sv) || (SvPOK(sv) && !SvCUR(sv)))
   return 1;
  return 0;
@@ -521,7 +518,6 @@ int fatal;
  else if (fatal)
   {
    dTHX;
-   STRLEN na;
    warn("%p is not a hash", interp);
    abort();
   }
@@ -728,7 +724,6 @@ Tcl_InterpDeleteProc *proc;
 ClientData clientData;
 {
  dTHX;
- HV *hv = InterpHv(interp,1);
  AV *av = FindAv(aTHX_ interp, "Tcl_CallWhenDeleted", 1, "_When_Deleted_");
  av_push(av, newSViv(PTR2IV(proc)));
  av_push(av, newSViv(PTR2IV(clientData)));
@@ -736,7 +731,7 @@ ClientData clientData;
 
 XS(XS_Tk__Interp_DESTROY)
 {
- dXSARGS;
+ Stack_off_t ax = POPMARK;
  Tcl_Interp *interp = (Tcl_Interp *) SvRV(ST(0));
 #if 0
  fprintf(stderr,"InterpDestroy %ld\n",SvREFCNT((SV *) interp));
@@ -830,7 +825,6 @@ Tk_Window tkwin;
  HV *hv    = InterpHv(interp,1);
  HV *fonts = FindHv(aTHX_ interp, "Lang_DeadMainWindow", 0, FONTS_KEY);
  Display *dpy = Tk_Display(tkwin);
- STRLEN na;
  if (dpy)
   XSync(dpy,FALSE);
  if (0 && fonts)
@@ -883,7 +877,6 @@ STRLEN sz;
 static int
 TkGlue_mgFree(pTHX_ SV *sv, MAGIC *mg)
 {
- STRLEN na;
  return 0;
 }
 
@@ -1438,7 +1431,6 @@ char *name;
 {
  dTHX;
  HV *fonts = FindHv(aTHX_ interp, "LangFontArg", 1, FONTS_KEY);
- STRLEN na;
  SV *sv;
  SV **x;
  if (!name)
@@ -1450,7 +1442,6 @@ char *name;
   }
  else
   {
-   Tk_Window tkwin = Tk_MainWindow(interp);
    Lang_CmdInfo info;
    SV *isv;
    sv = newSVpv(name,0);
@@ -1470,7 +1461,6 @@ void
 Font_DESTROY(SV *arg)
 {
  dTHX;
- STRLEN na;
  SV *sv;
  Lang_CmdInfo *info = WindowCommand(arg,(HV **) &sv,0);
  if (info)
@@ -1502,7 +1492,6 @@ CONST char *message;
  if (InterpHv(interp,0))
   {
    AV *av = FindAv(aTHX_ interp, "Tcl_AddErrorInfo", 1, "_ErrorInfo_");
-   SV *sv;
    while (isspace(UCHAR(*message)))
     message++;
    if (*message)
@@ -1710,7 +1699,7 @@ EventAndKeySym *obj;
                  PUTBACK;
                  if ((code = PushObjCallbackArgs(interp,&arg,obj)) == TCL_OK)
                   {
-                   int count = LangCallCallback(arg,G_ARRAY|G_EVAL);
+                   (void) LangCallCallback(arg,G_ARRAY|G_EVAL);
                    if ((code = Check_Eval(interp)) != TCL_OK)
                     return code;
                    SPAGAIN;
@@ -1766,7 +1755,6 @@ SV **svp;
 {
  SV *sv = *svp;
  dTHX;
- dSP;
  if (0 && interp && !sv_isa(sv,"Tk::Callback") && !sv_isa(sv,"Tk::Ev"))
   {
    return EXPIRE((interp,"Not a Callback '%s'",SvPV_nolen(sv)));
@@ -2160,7 +2148,6 @@ Tk_CheckHash(SV *sv,struct pTkCheckChain *tail)
  struct pTkCheckChain chain;
  HE *he;
  HV *hv;
- SV **svp;
  if (SvROK(sv))
   sv = SvRV(sv);
  chain.link = tail;
@@ -2188,7 +2175,6 @@ Tk_CheckHash(SV *sv,struct pTkCheckChain *tail)
        if (SvTYPE((SV *) val) == SVt_PVHV /*  && SvOBJECT(val) */)
         {
          struct pTkCheckChain *p = &chain;
-         I32 len;
          while (p)
           {
            if (p->sv == val)
@@ -2451,7 +2437,6 @@ Tk_Window tkwin;
     }
    else
     {
-     const char *strType = Tk_GetAtomName(tkwin, type);
      /* Do NOT use NewStringObj on it that assumes UTF-8-ness
         and we have established it isn't
       */
@@ -3012,7 +2997,6 @@ int
 XSTkCommand (CV *cv, int mwcd, Tcl_ObjCmdProc *proc, int items, SV **args)
 {
  dTHX;
- STRLEN na;
  Lang_CmdInfo info;
  SV *name = NameFromCv(cv);
  if (InfoFromArgs(&info,proc,mwcd,items,args) != 0)
@@ -3063,12 +3047,10 @@ XS(XStoNoWindow)
  STRLEN na;
  Lang_CmdInfo info;
  SV *name = NameFromCv(cv);
- HV *cm;
  STRLEN sz;
  char *cmdName = SvPV(name,sz);
- SV **x  ;
  InfoFromArgs(&info,(Tcl_ObjCmdProc *) XSANY.any_ptr,0,items,&ST(0));
- cm = FindHv(aTHX_ info.interp, "XStoNoWindow", 0, CMD_KEY);
+ (void) FindHv(aTHX_ info.interp, "XStoNoWindow", 0, CMD_KEY);
  Tcl_GetCommandInfo(info.interp,cmdName,&info.Tk);
  if (items > 0 && (sv_isobject(ST(0)) || !strcmp(SvPV(ST(0),na),BASEEXT)))
   ST(0) = name;         /* Fill in command name */
@@ -3184,7 +3166,6 @@ Tcl_Interp *interp;
 Tk_Window tkwin;
 {
  dTHX;
- STRLEN na;
  HV *hv = InterpHv(interp,0);
  if (hv)
   {
@@ -3266,13 +3247,15 @@ Tcl_Command info;
    if (info->interp != interp)
     Tcl_Panic("%s->interp=%p expected %p", cmdName, info->interp, interp);
    if (hash)
-    hv_delete(hash, XEVENT_KEY, strlen(XEVENT_KEY), G_DISCARD);
-   /* Tk_CheckHash((SV *) hash, NULL); */
-   if (SvREFCNT(hash) < 2)
     {
-     LangDebug("%s %s has REFCNT=%d",__FUNCTION__,cmdName,(int) SvREFCNT(hash));
+     hv_delete(hash, XEVENT_KEY, strlen(XEVENT_KEY), G_DISCARD);
+     /* Tk_CheckHash((SV *) hash, NULL); */
+     if (SvREFCNT(hash) < 2)
+      {
+       LangDebug("%s %s has REFCNT=%d",__FUNCTION__,cmdName,(int) SvREFCNT(hash));
+      }
+     SvREFCNT_dec(hash);
     }
-   SvREFCNT_dec(hash);
   }
 }
 
@@ -3313,7 +3296,6 @@ Tcl_CmdDeleteProc *deleteProc;
  char *cmdName = (tkwin) ? Tk_PathName(tkwin) : ".";
  STRLEN cmdLen = strlen(cmdName);
  HV *hash = newHV();
- SV *tmp;
  Lang_CmdInfo info;
  SV *sv;
  do_watch();
@@ -3405,12 +3387,6 @@ Tcl_CmdDeleteProc *deleteProc;
  else
   {
    Tcl_CmdInfo info;
-   CV *cv;
-   char *kind = "NULL";
-   if (clientData)
-    {
-     kind = (clientData == (ClientData) mw) ? "mw" : "custom";
-    }
    memset(&info,0,sizeof(info));
    info.objProc = proc;
    info.objClientData = clientData;
@@ -3506,6 +3482,10 @@ Tcl_GetCommandInfo (Tcl_Interp *interp, CONST char *cmdName, Tcl_CmdInfo *infoPt
  if (svp && *svp)
   {
    Lang_CmdInfo *info = WindowCommand(*svp,NULL,0);
+   if (info == NULL)
+    {
+     return 0;
+    }
    *infoPtr = info->Tk;
    return 1;
   }
@@ -3689,9 +3669,6 @@ CONST SV *b;
 static I32
 Perl_Value(pTHX_ IV ix, SV *sv)
 {
- Tk_TraceInfo *p = INT2PTR(Tk_TraceInfo *, ix);
- char *result;
-
  /* We are a "magic" set processor, whether we like it or not
     because this is the hook we use to get called.
     So we are (I think) supposed to look at "private" flags
@@ -3797,7 +3774,6 @@ ClientData clientData;
  MAGIC **mgp;
  MAGIC *mg;
  MAGIC *mg_list;
- SV *exiting;
  int mgType = PERL_MAGIC_uvar;
 
  if (SvROK(sv))
@@ -4594,7 +4570,6 @@ XEvent *event;
     x = hv_fetch(cm,"any",3,0);
    if (x && (sv = *x))
     {
-     dSP;
      SV *data = struct_sv(NULL, sizeof(EventAndKeySym));
      EventAndKeySym *info = (EventAndKeySym *) SvPVX(data);
      SV *e  = Blessed("XEvent", MakeReference(data));
@@ -4671,7 +4646,6 @@ KeySym keySym;
  if (ewin && tkwin)
   {
    dSP;
-   int code;
    SV *data = struct_sv(NULL, sizeof(EventAndKeySym));
    EventAndKeySym *info = (EventAndKeySym *) SvPVX(data);
    SV *e = Blessed("XEvent", MakeReference(data));
@@ -4894,8 +4868,6 @@ ClientData clientData;
  dTHX;
  GenericInfo *p = (GenericInfo *) clientData;
  SV *sv = p->cb;
- dSP;
- int count = 0;
  int code = 0;
  ENTER;
  SAVETMPS;
@@ -5095,7 +5067,6 @@ Tcl_DString *bufferPtr;
 {
  dTHX;
  dSP;
- IV count;
  ENTER;
  SAVETMPS;
  PUSHMARK(sp);
@@ -5471,7 +5442,7 @@ size_t size;
 
 XS(XS_Tk_INIT)
 {
- dXSARGS;
+ Stack_off_t ax = POPMARK;
  InitVtabs();
  XSRETURN_EMPTY;
 }
@@ -5480,11 +5451,8 @@ void
 Boot_Glue
 _((pTHX))
 {
- dSP;
  /* A wonder how you call $e-># ? */
- char *XEventMethods = "abcdfhkmopstvwxyABDEKNRSTWXY#";
  char buf[128];
- CV *cv;
 #ifdef pWARN_NONE
  /* cop_warnings is STRLEN* on old Perls and char* on modern ones;
     void* keeps this independent of the exact Perl version. */
@@ -5493,7 +5461,7 @@ _((pTHX))
 #endif
 
  /* Arrange to call initialization code - an XSUB called INIT */
- cv = newXS("Tk::INIT", XS_Tk_INIT, __FILE__);
+ newXS("Tk::INIT", XS_Tk_INIT, __FILE__);
 
 #ifdef pWARN_NONE
  PL_curcop->cop_warnings = old_warn;
@@ -5508,15 +5476,15 @@ _((pTHX))
 #endif
 
  sprintf(buf, "%s::Widget::%s", BASEEXT, "BindClientMessage");
- cv = newXS(buf, XS_Tk__Widget_BindClientMessage, __FILE__);
+ newXS(buf, XS_Tk__Widget_BindClientMessage, __FILE__);
 
  sprintf(buf, "%s::Widget::%s", BASEEXT, "PassEvent");
- cv = newXS(buf, XS_Tk__Widget_PassEvent, __FILE__);
+ newXS(buf, XS_Tk__Widget_PassEvent, __FILE__);
 
  sprintf(buf, "%s::Widget::%s", BASEEXT, "SelectionGet");
- cv = newXS(buf, XS_Tk__Widget_SelectionGet, __FILE__);
+ newXS(buf, XS_Tk__Widget_SelectionGet, __FILE__);
 
- cv = newXS("Tk::MainWindow::Create", XS_Tk__MainWindow_Create, __FILE__);
+ newXS("Tk::MainWindow::Create", XS_Tk__MainWindow_Create, __FILE__);
 
 
  newXS("Tk::DoWhenIdle", XS_Tk_DoWhenIdle, __FILE__);
@@ -5524,9 +5492,9 @@ _((pTHX))
 
 
  sprintf(buf, "%s::Widget::%s", BASEEXT, "ManageGeometry");
- cv = newXS(buf, XS_Tk__Widget_ManageGeometry, __FILE__);
+ newXS(buf, XS_Tk__Widget_ManageGeometry, __FILE__);
 
- cv = newXS("Tk::Interp::DESTROY", XS_Tk__Interp_DESTROY, __FILE__);
+ newXS("Tk::Interp::DESTROY", XS_Tk__Interp_DESTROY, __FILE__);
 
 #define MkXSUB(str,name,xs,proc) \
  newXS(str, name, __FILE__);

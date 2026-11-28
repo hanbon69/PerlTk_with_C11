@@ -384,7 +384,6 @@ ScaleWidgetObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj 
         case COMMAND_COORDS: {
 	    int x, y ;
 	    double value;
-	    char buf[TCL_INTEGER_SPACE * 2];
 
 	    if ((objc != 2) && (objc != 3)) {
 	        Tcl_WrongNumArgs(interp, 1, objv, "coords ?value?");

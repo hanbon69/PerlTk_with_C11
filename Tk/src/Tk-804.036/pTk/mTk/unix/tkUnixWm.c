@@ -1749,8 +1749,9 @@ WmCommandCmd(
     Tcl_Obj *CONST objv[])	/* Argument objects. */
 {
     register WmInfo *wmPtr = winPtr->wmInfoPtr;
-    char *argv3;
+#ifndef _LANG
     int i;
+#endif
     int cmdArgc;
     Tcl_Obj **cmdArgv;
 
@@ -2994,7 +2995,9 @@ WmProtocolCmd(
     register WmInfo *wmPtr = winPtr->wmInfoPtr;
     register ProtocolHandler *protPtr, *prevPtr;
     Atom protocol;
+#ifndef _LANG
     char *cmd;
+#endif
     int cmdLength;
 
     if ((objc < 3) || (objc > 5)) {
@@ -3046,7 +3049,11 @@ WmProtocolCmd(
 	    break;
 	}
     }
+#ifndef _LANG
     cmd = Tcl_GetStringFromObj(objv[4], &cmdLength);
+#else
+    Tcl_GetStringFromObj(objv[4], &cmdLength);
+#endif
     if (cmdLength > 0) {
 #ifndef _LANG
 	protPtr = (ProtocolHandler *) ckalloc(HANDLER_SIZE(cmdLength));
@@ -5951,6 +5958,7 @@ Tk_GetVRootGeometry(
 	*yPtr = 0;
 	*widthPtr = 0;
 	*heightPtr = 0;
+	return;
     }
 
     /*
@@ -7044,9 +7052,13 @@ TkWindow *
 TkpGetWrapperWindow(
     TkWindow *winPtr)		/* A toplevel window pointer. */
 {
-    register WmInfo *wmPtr = winPtr->wmInfoPtr;
+    register WmInfo *wmPtr;
 
-    if ((winPtr == NULL) || (wmPtr == NULL)) {
+    if (winPtr == NULL) {
+	return NULL;
+    }
+    wmPtr = winPtr->wmInfoPtr;
+    if (wmPtr == NULL) {
 	return NULL;
     }
 
@@ -7343,8 +7355,6 @@ static int
 WmIconimageCmd(Tk_Window tkwin, TkWindow * winPtr, Tcl_Interp * interp, int objc, Tcl_Obj *CONST objv[])
 {
     register WmInfo *wmPtr = winPtr->wmInfoPtr;
-    Pixmap pixmap;
-    char *argv3;
 
     if ((objc != 3) && (objc != 4)) {
 	Tcl_WrongNumArgs(interp, 2, objv, "window ?image?");
@@ -7434,9 +7444,8 @@ WmCaptureCmd(Tk_Window tkwin, TkWindow * winPtr, Tcl_Interp * interp, int objc, 
     }
     else {
 	XEvent event;
-	unsigned long serial;
 	XSetWindowAttributes atts;
-	int i, done1 = 0, done2 = 0, count = 0;
+	int done1 = 0, done2 = 0, count = 0;
 	TkDisplay *dispPtr = winPtr->dispPtr;
 
 	/* wmDontReparent is set to 2 if it is determined that

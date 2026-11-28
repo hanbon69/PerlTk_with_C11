@@ -22,9 +22,10 @@ Perl::Tk **804.036(Tk 8.4 계열)**를 최신 **C11(ISO/IEC 9899:2011)** 기준�
 | 2 C 표준 현대화 | 완료 | K&R 함수 정의 변환, 암시적 `int` 제거 |
 | 3 Perl API 호환 | 완료 | Perl 5.44 정규식 API 단일화, int↔pointer 캐스트 정리 |
 | 4 X11 호환 | 완료 | `KeyCode` 시그니처, Xkb 키맵 래퍼, Xlib vtable 타입 정리 |
-| 5 클린 빌드 | 완료 | `-std=gnu11 -Wall`, `-Wno-*`·`-fcommon` 제거 |
-| 6 테스트/검증 | 완료 | 전체 4370건 통과, 데모 3종·JPEG/PNG·GUI 검증 |
-| 7 패키징 | 대기 | 패치셋·배포 문서 정리 |
+| 5 클린 빌드 | 완료 | `-std=gnu11 -Wall`, `-Wno-*`·`-fcommon` 제거, 전체 경고 0 |
+| 6 테스트/검증 | 완료 | 일반·ASan/UBSan 환경에서 4370건 통과 + GUI·이미지 스모크 |
+| 7 패키징 | 완료 | 재현 빌드 스크립트와 최종 이식 문서 정리 |
+| 8 메모리 안전 | 완료 | ASan/UBSan + Clang/GCC 정적 분석, 발견 결함 수정 |
 
 자세한 Phase별 변경 사항은 [`Tk/PORTING-PLAN.md`](Tk/PORTING-PLAN.md)에 기록되어 있습니다.
 
@@ -62,10 +63,14 @@ DISPLAY=:0 make test
 
 현재 검증 결과:
 
-- `-Wno-*` 및 `-fcommon` 없는 클린 빌드 성공
-- 타입·메모리·포맷 관련 실질 경고 0건
-- 레거시 dead-code/XSUB 생성물의 미사용 경고 252건만 허용
-- 전체 테스트 **4370건 모두 통과**
+- `-Wno-*` 및 `-fcommon` 없는 클린 빌드 성공, **오류·경고 0건**
+- 전체 `-Wall` 미사용 경고 252건을 제거해 레거시 dead-code·XSUB 생성물 경고도 0건
+- ASan/UBSan에서 주 테스트 **4370건**, Event·JPEG·PNG 하위 **53건**, GUI·한글·이미지 스모크 통과
+- Clang 정적 분석 46개 번역 단위와 GCC `-fanalyzer` 18개 번역 단위를 검토해
+  조치 가능한 메모리 안전 경고 0건으로 정리
+- 발견한 XS 이중 mortal화, BMP 헤더 미초기화, Tix/HList 수명·null 접근,
+  Photo 0크기 재할당, Frame 길이 타입 혼동 등을 수정
+- 32비트는 배제하지 않았지만 현재 검증은 x86_64 환경에서만 수행
 - `t/unicode.t`의 동기 키 이벤트 처리와 `Tk::Frame::AddScrollbars` 구현 복구로
   기존 실패·데모 실행 제한 해결
 - XBM 데이터의 C 주석 파싱과 명시적 오류 메시지 지원
@@ -118,6 +123,7 @@ GCC 빌드, Perl/X11 실행 테스트, 원본 Tk와의 비교 결과를 기준�
 ## 관련 문서
 
 - [`Tk/PORTING-PLAN.md`](Tk/PORTING-PLAN.md)
+- [`Tk/TEST-REPORT.md`](Tk/TEST-REPORT.md)
 - [`Tk/INVENTORY.md`](Tk/INVENTORY.md)
 - [`perl-tk-porting.md`](perl-tk-porting.md)
 - [`setup-env.sh`](setup-env.sh)

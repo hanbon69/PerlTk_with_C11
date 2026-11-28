@@ -700,7 +700,6 @@ DisplayRectOval(Tk_Canvas canvas, Tk_Item * itemPtr, Display * display, Drawable
     short x1, y1, x2, y2;
     Pixmap fillStipple;
     Tk_State state = Tk_GetItemState(canvas, itemPtr);
-    Tk_Tile fillTile;
 
     /*
      * Compute the screen coordinates of the bounding box for the item.
@@ -726,7 +725,6 @@ DisplayRectOval(Tk_Canvas canvas, Tk_Item * itemPtr, Display * display, Drawable
      * read-only.
      */
 
-    fillTile = rectOvalPtr->fillTile;
     fillStipple = rectOvalPtr->fillStipple;
     if (((TkCanvas *)canvas)->currentItemPtr == (Tk_Item *)rectOvalPtr) {
 	if (rectOvalPtr->activeFillStipple!=None) {
@@ -1211,7 +1209,6 @@ RectOvalToPostscript(Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item * itemPtr, i
     XColor *fillColor;
     Pixmap fillStipple;
     Tk_State state = Tk_GetItemState(canvas, itemPtr);
-    Tk_Tile tile;
 
     y1 = Tk_CanvasPsY(canvas, rectOvalPtr->bbox[1]);
     y2 = Tk_CanvasPsY(canvas, rectOvalPtr->bbox[3]);
@@ -1234,7 +1231,6 @@ RectOvalToPostscript(Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item * itemPtr, i
 		(rectOvalPtr->bbox[2] - rectOvalPtr->bbox[0])/2, (y1 - y2)/2);
     }
 
-    tile = rectOvalPtr->outline.tile;
     color = rectOvalPtr->outline.color;
     fillColor = rectOvalPtr->fillColor;
     fillStipple = rectOvalPtr->fillStipple;

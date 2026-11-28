@@ -391,7 +391,6 @@ Tix_WidgetConfigure2(interp, tkwin, entRec, entConfigSpecs, iPtr,
 {
     Tix_ArgumentList argList;
     Tk_ConfigSpec *specsList[2];
-    char *widgRecList[2];
     int code = TCL_OK;
     int dummy;
 
@@ -401,8 +400,6 @@ Tix_WidgetConfigure2(interp, tkwin, entRec, entConfigSpecs, iPtr,
 
     specsList[0] = entConfigSpecs;
     specsList[1] = Tix_DItemConfigSpecs(iPtr);
-    widgRecList[0] = (char*)entRec;
-    widgRecList[1] = (char*)iPtr;
 
     if (Tix_SplitConfig(interp, tkwin, specsList,
  	2, argc, argv, &argList) != TCL_OK) {

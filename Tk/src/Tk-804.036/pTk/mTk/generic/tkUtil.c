@@ -293,7 +293,6 @@ TkOffsetParseProc(ClientData clientData, Tcl_Interp * interp, Tk_Window tkwin, T
 {
     Tk_TSOffset *offsetPtr = (Tk_TSOffset *)(widgRec + offset);
     Tk_TSOffset tsoffset;
-    CONST char *q, *p;
     int result;
     Tcl_Obj **args;
     int argc;
@@ -309,7 +308,6 @@ TkOffsetParseProc(ClientData clientData, Tcl_Interp * interp, Tk_Window tkwin, T
 	goto goodTSOffset;
     }
     tsoffset.flags = 0;
-    p = value;
 
     switch(value[0]) {
 	case '#':
@@ -432,7 +430,6 @@ Tcl_Obj *
 TkOffsetPrintProc(ClientData clientData, Tk_Window tkwin, char * widgRec, int offset, Tcl_FreeProc ** freeProcPtr)
 {
     Tk_TSOffset *offsetPtr = (Tk_TSOffset *)(widgRec + offset);
-    char *p, *q;
 
     if ((offsetPtr->flags) & TK_OFFSET_INDEX) {
 	if ((offsetPtr->flags) >= INT_MAX) {

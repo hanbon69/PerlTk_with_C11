@@ -48,10 +48,6 @@ static Tk_CustomOption dashOption = {
     TkCanvasDashParseProc,
     TkCanvasDashPrintProc, (ClientData) NULL
 };
-static Tk_CustomOption tileOption = {
-    Tk_TileParseProc,
-    Tk_TilePrintProc, (ClientData) NULL
-};
 static Tk_CustomOption offsetOption = {
     Tk_OffsetParseProc,
     Tk_OffsetPrintProc, (ClientData) TK_OFFSET_RELATIVE
@@ -369,11 +365,6 @@ ConfigureGrid(interp, canvas, itemPtr, argc, args, flags)
     GC newGC;
     unsigned long mask;
     Tk_Window tkwin;
-    Tk_Tile tile;
-    XColor *color;
-    Pixmap stipple;
-    Tk_State state;
-    Pixmap pixmap;
 
     tkwin = Tk_CanvasTkwin(canvas);
 
@@ -500,7 +491,6 @@ DisplayGrid(canvas, itemPtr, display, drawable, x, y, width, height)
     TkCanvas *canvasPtr = (TkCanvas *) canvas;
     GridItem *gridPtr = (GridItem *) itemPtr;
     short x1, y1, x2, y2;
-    Tk_State state = Tk_GetItemState(canvas, itemPtr);
 
     double cx      = (double) x;
     double cy      = (double) y;
@@ -620,7 +610,6 @@ GridToPoint(canvas, itemPtr, pointPtr)
     Tk_Item *itemPtr;		/* Item to check against point. */
     double *pointPtr;		/* Pointer to x and y coordinates. */
 {
-    GridItem *gridPtr = (GridItem *) itemPtr;
     /* A grid is always a long way from anywhere */
     return 1.0e37;
 }
@@ -655,7 +644,6 @@ GridToArea(canvas, itemPtr, areaPtr)
 				 * (x1, y1, x2, y2) describing rectangular
 				 * area.  */
 {
-    GridItem *rectPtr = (GridItem *) itemPtr;
     /* A grid is never inside any area */
     return -1;
 }
@@ -764,7 +752,6 @@ GridToPostscript(interp, canvas, itemPtr, prepass)
 					 * collect font information;  0 means
 					 * final Postscript is being created. */
 {
-    GridItem *gridPtr = (GridItem *) itemPtr;
     return TCL_OK;
 }
 

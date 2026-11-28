@@ -149,29 +149,6 @@ Tk_ItemType ptkCanvGroupType = {
 };
 
 
-static void
-ShowMembers(char *f,GroupItem *groupPtr)
-{
- int i;
- LangDebug("%s gid=%d %d [",f,groupPtr->header.id, groupPtr->numMembers);
- if (groupPtr->numMembers > groupPtr->numSlots)
-  abort();
- for (i=0; i < groupPtr->numMembers; i++)
-  {
-   if (groupPtr->members[i])
-    {
-     LangDebug(" %d",groupPtr->members[i]->id);
-    }
-   else
-    {
-     LangDebug(" NULL",groupPtr->members[i]->id);
-    }
-  }
- LangDebug("]\n");
-}
-
-
-
 /*
  *--------------------------------------------------------------
  *
@@ -349,11 +326,7 @@ ConfigureGroup(interp, canvas, itemPtr, argc, args, flags)
     Tcl_Obj *CONST *args;	/* Arguments describing things to configure. */
     int flags;			/* Flags to pass to Tk_ConfigureWidget. */
 {
-    TkCanvas *canvasPtr = (TkCanvas *) canvas;
     GroupItem *groupPtr = (GroupItem *) itemPtr;
-    Tk_Item *saveGroup  = canvasPtr->activeGroup;
-    Tk_State state = Tk_GetItemState(canvas, itemPtr);
-    int i;
     Tk_Window tkwin = Tk_CanvasTkwin(canvas);
 
     if (Tk_ConfigureWidget(interp, tkwin, configSpecs, argc, args,
@@ -400,7 +373,6 @@ DeleteGroup(canvas, itemPtr, display)
     TkCanvas *canvasPtr = (TkCanvas *) canvas;
     GroupItem *groupPtr = (GroupItem *) itemPtr;
     Tk_Item *saveGroup  = canvasPtr->activeGroup;
-    Tk_State state = Tk_GetItemState(canvas, itemPtr);
     int i;
 
     canvasPtr->activeGroup = itemPtr;
@@ -442,7 +414,9 @@ Tk_Item *itemPtr;
 	}
     }
   itemPtr->group = NULL;
-  LangDebug("Cannot find %d in %d\n",itemPtr->id, groupPtr->header.id);
+  if (groupPtr != NULL) {
+   LangDebug("Cannot find %d in %d\n",itemPtr->id, groupPtr->header.id);
+  }
 }
 
 
@@ -474,7 +448,6 @@ ComputeGroupBbox(canvas, groupPtr)
 {
     TkCanvas *canvasPtr = (TkCanvas *) canvas;
     Tk_Item *saveGroup  = canvasPtr->activeGroup;
-    Tk_State state = Tk_GetItemState(canvas, &groupPtr->header);
     int seen = 0;
     int i;
 
@@ -749,7 +722,6 @@ ScaleGroup(canvas, itemPtr, originX, originY, scaleX, scaleY)
     TkCanvas *canvasPtr = (TkCanvas *) canvas;
     GroupItem *groupPtr = (GroupItem *) itemPtr;
     Tk_Item *saveGroup  = canvasPtr->activeGroup;
-    Tk_State state = Tk_GetItemState(canvas, itemPtr);
     int i;
 
     groupPtr->posn[0] = originX + scaleX*(groupPtr->posn[0] - originX);
@@ -881,7 +853,6 @@ int *indexPtr;
     TkCanvas *canvasPtr = (TkCanvas *) canvas;
     GroupItem *groupPtr = (GroupItem *) itemPtr;
     Tk_Item *saveGroup  = canvasPtr->activeGroup;
-    Tk_State state = Tk_GetItemState(canvas, itemPtr);
     int i;
     int length;
     int id;
@@ -966,8 +937,6 @@ Tcl_Obj *string;
 {
     TkCanvas *canvasPtr = (TkCanvas *) canvas;
     GroupItem *groupPtr = (GroupItem *) itemPtr;
-    Tk_Item *saveGroup  = canvasPtr->activeGroup;
-    Tk_State state = Tk_GetItemState(canvas, itemPtr);
     Tcl_Obj **objv;
     int argc;
     int i;
@@ -1064,10 +1033,7 @@ Tk_Item *itemPtr;
 int first;
 int last;
 {
-    TkCanvas *canvasPtr = (TkCanvas *) canvas;
     GroupItem *groupPtr = (GroupItem *) itemPtr;
-    Tk_Item *saveGroup  = canvasPtr->activeGroup;
-    Tk_State state = Tk_GetItemState(canvas, itemPtr);
     int i;
 
     if (first < 0) {

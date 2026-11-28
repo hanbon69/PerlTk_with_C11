@@ -28,10 +28,6 @@ static void		Tix_GrAdjustSelection _ANSI_ARGS_((
 			    WidgetPtr wPtr, SelectBlock * sbPtr));
 static void		Tix_GrMergeSelection _ANSI_ARGS_((
 			    WidgetPtr wPtr, SelectBlock * sbPtr));
-static int 		Intersect _ANSI_ARGS_((SelectBlock * s1,
-			    SelectBlock * s2));
-static int 		Include _ANSI_ARGS_((SelectBlock * s1,
-			    SelectBlock * s2));
 
 int
 Tix_GrSelection(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
@@ -145,16 +141,6 @@ Tix_GrSelIncludes(ClientData clientData, Tcl_Interp * interp, int argc, char ** 
    done:
     Tcl_SetIntObj(Tcl_GetObjResult(interp),value);
     return TCL_OK;
-}
-
-static int Intersect(SelectBlock * s1, SelectBlock * s2)
-{
-    return 0;
-}
-
-static int Include(SelectBlock * s1, SelectBlock * s2)
-{
-    return 0;
 }
 
 static void

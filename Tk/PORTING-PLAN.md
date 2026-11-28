@@ -5,7 +5,7 @@
 > **클린 빌드**되도록 한다. (컴파일 플래그 우회가 아닌 **소스 레벨 이식**)
 > — GCC 15는 기준이 아니라, C23 기본값·경고 에러화로 비준수를 **드러낸** 도구일 뿐이다.
 >
-> 참조 문서: [`perl-tk-porting.md`](../perl-tk-porting.md) — 현재까지의 우회 빌드 방법 정리
+> 참조 문서: [`perl-tk-porting.md`](../perl-tk-porting.md) — 현재까지의 C11 포팅 빌드 방법 정리
 
 ---
 
@@ -18,9 +18,10 @@
 | 2 C 표준 현대화 | ✅ 완료 | K&R→C11 변환 + 암시적 int 제거 |
 | 3 Perl API 호환 | ✅ 완료 | tkGlue 현대 API 단일화 + int↔pointer 캐스트 정리 |
 | 4 X11 호환 | ✅ 완료 | KeyCode 시그니처 정리 + Xkb 키맵 래퍼 + XlibVtab 타입 정합 |
-| 5 클린 빌드 | ✅ 완료 | `-std=gnu11 -Wall`, `-Wno-*`·`-fcommon` 제거, 실질 경고 0 |
-| 6 테스트/검증 | ✅ 완료 | 전체 4370건 통과 + 데모 3종·JPEG/PNG·GUI 검증 |
+| 5 클린 빌드 | ✅ 완료 | `-std=gnu11 -Wall`, `-Wno-*`·`-fcommon` 제거, 전체 경고 0 |
+| 6 테스트/검증 | ✅ 완료 | 일반·ASan/UBSan 환경에서 4370건 통과 + GUI·이미지 스모크 |
 | 7 패키징/릴리스 | ✅ 완료 | Phase별 커밋 + C11 빌드 스크립트 + 최종 이식 문서 |
+| 8 메모리 안전 | ✅ 완료 | ASan/UBSan + Clang/GCC 정적 분석, 발견 결함 수정 |
 
 ### Phase 1 완료 내역
 
@@ -270,21 +271,16 @@ Phase 7  패키징/릴리스  : 패치셋/포크 정리
   1. CCFLAGS에서 `-Wno-implicit-int -Wno-incompatible-pointer-types …` 제거.
   2. `-Wall -Wextra`로 남은 경고 정리(단계적으로).
   3. 필요 시 `-fcommon` 제거(전역 변수 중복 정의를 `extern`+단일 정의로 정리).
-- **완료 기준**: `CCFLAGS="-std=c11"`만으로 `make` 성공, `-Wall` 경고 0(허용선 명시).
+- **완료 기준**: `CCFLAGS="-std=gnu11 -Wall"` 클린 빌드 성공, `-Wall` 경고 0.
 
 #### Phase 5 완료 내역
 
 - **최종 빌드**: `CCFLAGS="-std=gnu11 -Wall"` 클린 빌드 성공.
   `-Wno-*`와 `-fcommon` 모두 제거했고 multiple-definition 오류는 없었다.
-- **실질 경고 0**: format/stringop overflow, array bounds, strict-aliasing,
-  pointer-sign, deprecated-declaration, maybe-uninitialized 등 모두 제거.
-- **허용 경고**: 레거시 dead-code·XSUB 생성물의 미사용 항목만 남았다.
-  ```text
-  -Wunused-variable        199
-  -Wunused-but-set-variable 27
-  -Wunused-function         26
-  ```
-  기능·타입·메모리 안전성 관련 경고는 없으며, 은폐를 위해 `-Wno-*`는 사용하지 않았다.
+- **전체 경고 0**: format/stringop overflow, array bounds, strict-aliasing,
+  pointer-sign, deprecated-declaration, maybe-uninitialized와 더불어
+  `-Wunused-variable`, `-Wunused-but-set-variable`, `-Wunused-function`까지 제거.
+  레거시 dead-code와 XSUB 생성물도 더 이상 허용 경고로 남기지 않았다.
 - **주요 수정**:
   - `Tcl_GetStringFromObj`/`SvPV` 길이 타입을 `int`/`STRLEN`에 맞춤.
   - `tkEntry`/`tkScale` 포맷 버퍼 확대 및 `snprintf` 사용.
@@ -293,6 +289,9 @@ Phase 7  패키징/릴리스  : 패치셋/포크 정리
   - Tix Form의 범위 초과 인덱스와 Grid Selection 버퍼 경고 수정.
   - Canvas/TkInt 배열 파라미터 선언을 포인터로 통일.
   - Event의 `cop_warnings` 타입과 `GIMME_V` 사용 정리.
+  - `Widget`/`_object` XS의 이중 mortal화를 제거해 Perl 참조계수 경고와
+    `autoload.t` 실패를 해결.
+  - 미사용 경고 252건을 dead-code 제거와 feature macro 정리로 제거.
 - **검증**: GUI·한글·정규식 스모크, `t/font.t`, `t/regexp.t`,
   `t/eventGenerate.t`, `t/entry.t`, `t/text.t`, `t/photo.t` 통과.
   JPEG/PNG 하위 테스트 52건 통과.
@@ -348,6 +347,26 @@ Phase 7  패키징/릴리스  : 패치셋/포크 정리
 - `README.md`에 목표·상태·빌드·검증·가지 전략·사용 LLM을 정리.
 - 기존 개발환경 문서는 `docs/ENVIRONMENT.md`로 보존.
 - CPAN 재배포/네임스페이스 변경은 선택 항목으로 남겨두고, 현재는 기존 `Tk` API 보존을 우선한다.
+
+### Phase 8 — 메모리 안전 검증
+
+- **목표**: 버퍼 오버플로·use-after-free·정렬·정수 오버플로를 런타임과 정적 분석으로 점검.
+- **ASan/UBSan**:
+  - `-fsanitize=address,undefined -fno-omit-frame-pointer`, `-O1 -g`로 클린 빌드.
+  - 주 테스트 76개 프로그램·4370건과 Event·JPEG·PNG 하위 53건 통과.
+  - 한글, Entry/Text/Canvas, JPEG/PNG, XBM C 주석, TixGrid 선택 스모크 통과.
+  - LeakSanitizer는 미계장 Perl 인터프리터의 할당 오탐을 피하기 위해 비활성화했다.
+- **정적 분석**:
+  - Clang Analyzer 46개 번역 단위, GCC `-fanalyzer` 18개 핵심 번역 단위 검토.
+  - dead-store와 API 불변식 기반 경보를 검토한 뒤 조치 가능한 경고 0건으로 정리.
+- **발견·수정**:
+  - XS 이중 mortal화, BMP 헤더 실패 시 미초기화 사용과 줄 크기 오버플로.
+  - TixGrid 잘못된 축 인자, 빈 HList null 접근, Tix 버퍼 수명.
+  - Photo 0크기 재할당, Canvas group 디버그 null 접근.
+  - Tcl 명령/Photo 형식/wrapper 창 조회의 null 반환 처리.
+  - `Tk_FreeSavedOptions`의 `items[-1]`, Frame 길이 타입 혼동.
+  - Tcl 할당 실패 처리와 HashStats 버퍼 경계 검사.
+- **32비트**: 64비트 전용으로 제한하지는 않았지만, 현재 검증은 x86_64만 수행했다.
 
 ---
 
@@ -434,5 +453,5 @@ Phase 0에서 확정하되, 현재 알려진 범위를 우선 정리한다.
   - `PORTING-PLAN.md` (본 문서)
   - `INVENTORY.md` (Phase 0 파일 인벤토리)
   - `BUILD.md` (C11 빌드 방법)
-  - `TEST-REPORT.md` (Phase 6 결과)
+  - `TEST-REPORT.md` (Phase 6/8 결과)
 - `perl-tk-porting.md` 갱신 (우회 → C11 포팅, 시스템 우선/폴백 반영)

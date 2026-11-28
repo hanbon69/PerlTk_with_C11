@@ -496,7 +496,6 @@ TkpDisplayScale(ClientData clientData)
     Tcl_Interp *interp = scalePtr->interp;
     Pixmap pixmap;
     int result;
-    char string[PRINT_CHARS];
     XRectangle drawnArea;
 
     scalePtr->flags &= ~REDRAW_PENDING;

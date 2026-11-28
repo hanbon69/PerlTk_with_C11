@@ -20,9 +20,7 @@
  * Forward declarations for procedures defined later in this file:
  */
 
-static void		Prompt _ANSI_ARGS_((Tcl_Interp *interp, int partial));
-static void		StdinProc _ANSI_ARGS_((ClientData clientData,
-			    int mask));
+#ifndef _LANG
 static int		 ReliefParseProc _ANSI_ARGS_((ClientData clientData,
 			    Tcl_Interp *interp,
 			    Tk_Window tkwin,
@@ -34,11 +32,10 @@ static Tcl_Obj *		 ReliefPrintProc _ANSI_ARGS_((ClientData clientData,
 			    char *widRec,
 			    int offset,
 			    Tcl_FreeProc **freeProcPtr));
+#endif
 /*
  * Global vars used in this file
  */
-static Tcl_DString command;	/* Used to assemble lines of terminal input
-				 * into Tcl commands. */
 
 
 #define WRONG_ARGC 1
@@ -633,6 +630,7 @@ TixGetHashTable(Tcl_Interp * interp, char * name)
  *----------------------------------------------------------------------
  */
 
+#ifndef _LANG
 /*----------------------------------------------------------------------
  *  ReliefParseProc --
  *
@@ -709,6 +707,7 @@ ReliefPrintProc(ClientData clientData, Tk_Window tkwin, char * widRec, int offse
     }
     return result;
 }
+#endif
 /*
  * The global data structures to use in widget configSpecs arrays
  *

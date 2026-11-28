@@ -221,7 +221,6 @@ Tix_FormCmd(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
  */
 static int TixFm_SetGrid(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
-    char buff[100];
     Tk_Window   topLevel = (Tk_Window) clientData;
     Tk_Window   master;
     MasterInfo* masterPtr;
@@ -648,6 +647,9 @@ static void MapClient(FormInfo * clientPtr, int x, int y, int width, int height)
 
 static void ArrangeWhenIdle(MasterInfo * masterPtr)
 {
+    if (masterPtr == NULL) {
+	return;
+    }
     if (!(masterPtr->flags.repackPending || masterPtr->flags.isDeleted)) {
 	masterPtr->flags.repackPending = 1;
 	Tcl_DoWhenIdle(ArrangeGeometry, (ClientData) masterPtr);
@@ -657,6 +659,9 @@ static void ArrangeWhenIdle(MasterInfo * masterPtr)
 static void
 CancelArrangeWhenIdle(MasterInfo * masterPtr)
 {
+    if (masterPtr == NULL) {
+	return;
+    }
     if (masterPtr->flags.repackPending) {
 	Tcl_CancelIdleCall(ArrangeGeometry, (ClientData) masterPtr);
 	masterPtr->flags.repackPending = 0;

@@ -91,10 +91,6 @@ static Tk_CustomOption tagsOption = {
     Tk_CanvasTagsParseProc,
     Tk_CanvasTagsPrintProc, (ClientData) NULL
 };
-static Tk_CustomOption tileOption = {
-    Tk_TileParseProc,
-    Tk_TilePrintProc, (ClientData) NULL
-};
 static Tk_CustomOption offsetOption = {
     Tk_OffsetParseProc,
     Tk_OffsetPrintProc, (ClientData) (TK_OFFSET_RELATIVE)
@@ -396,7 +392,6 @@ ConfigureText(Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item * itemPtr, int objc
     XColor *color;
     Pixmap stipple;
     Tk_State state;
-    Tk_Tile tile;
 
     tkwin = Tk_CanvasTkwin(canvas);
     if (TCL_OK != Tk_ConfigureWidget(interp, tkwin, configSpecs, objc,
@@ -418,7 +413,6 @@ ConfigureText(Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item * itemPtr, int objc
 	itemPtr->redraw_flags &= ~TK_ITEM_STATE_DEPENDANT;
     }
 
-    tile = textPtr->tile;
     color = textPtr->color;
     stipple = textPtr->stipple;
     if (((TkCanvas *)canvas)->currentItemPtr == itemPtr) {
@@ -701,7 +695,6 @@ DisplayCanvText(Tk_Canvas canvas, Tk_Item * itemPtr, Display * display, Drawable
     int selFirstChar, selLastChar;
     short drawableX, drawableY;
     Pixmap stipple;
-    Tk_Tile tile;
     Tk_State state = Tk_GetItemState(canvas, itemPtr);
 
     textPtr = (TextItem *) itemPtr;
@@ -1078,7 +1071,6 @@ static int
 TextToArea(Tk_Canvas canvas, Tk_Item * itemPtr, double * rectPtr)
 {
     TextItem *textPtr;
-    Tk_State state = Tk_GetItemState(canvas, itemPtr);
 
     textPtr = (TextItem *) itemPtr;
     return Tk_IntersectTextLayout(textPtr->textLayout,

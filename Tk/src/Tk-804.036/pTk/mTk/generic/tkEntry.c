@@ -702,14 +702,9 @@ static char *           EntryTextVarProc _ANSI_ARGS_((ClientData clientData,
 			    Tcl_Interp *interp, Tcl_Obj *name1,
 			    CONST char *name2, int flags));
 static void             EntryUpdateScrollbar _ANSI_ARGS_((Entry *entryPtr));
-static int              EntryValidate _ANSI_ARGS_((Entry *entryPtr,
-			    LangCallback *cmd,char *string));
 static int              EntryValidateChange _ANSI_ARGS_((Entry *entryPtr,
 			    char *change, CONST char *new, int index,
 			    int type));
-static void             ExpandPercents _ANSI_ARGS_((Entry *entryPtr,
-			    CONST char *before, char *change, CONST char *new,
-			    int index, int type, Tcl_DString *dsPtr));
 static void             EntryValueChanged _ANSI_ARGS_((Entry *entryPtr,
 			    CONST char *newValue));
 static void             EntryVisibleRange _ANSI_ARGS_((Entry *entryPtr,
@@ -900,7 +895,6 @@ EntryWidgetObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj 
     switch ((enum entryCmd) cmdIndex) {
 	case COMMAND_BBOX: {
 	    int index, x, y, width, height;
-	    char buf[TCL_INTEGER_SPACE * 4];
 
 	    if (objc != 3) {
 		Tcl_WrongNumArgs(interp, 2, objv, "index");
@@ -1228,7 +1222,6 @@ EntryWidgetObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj 
 
 	    if (objc == 2) {
 		double first, last;
-		char buf[TCL_DOUBLE_SPACE * 2];
 
 		EntryVisibleRange(entryPtr, &first, &last);
 		Tcl_DoubleResults(interp,2,0,first, last);
@@ -3105,7 +3098,6 @@ EntryVisibleRange(Entry * entryPtr, double * firstPtr, double * lastPtr)
 static void
 EntryUpdateScrollbar(Entry * entryPtr)
 {
-    char args[TCL_DOUBLE_SPACE * 2];
     int code;
     double first, last;
     Tcl_Interp *interp;
@@ -3365,9 +3357,7 @@ static int
 EntryValidateChange(register Entry * entryPtr, char * change, CONST char * new, int index, int type)
 {
     int code, varValidate = (entryPtr->flags & VALIDATE_VAR);
-    char *p;
     Tcl_Obj *result;
-    Tcl_DString script;
 
     if (entryPtr->validateCmd == NULL ||
 	entryPtr->validate == VALIDATE_NONE) {
@@ -3840,7 +3830,6 @@ SpinboxWidgetObjCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Ob
     switch ((enum sbCmd) cmdIndex) {
 	case SB_CMD_BBOX: {
 	    int index, x, y, width, height;
-	    char buf[TCL_INTEGER_SPACE * 4];
 
 	    if (objc != 3) {
 		Tcl_WrongNumArgs(interp, 2, objv, "index");
@@ -4367,7 +4356,6 @@ SpinboxInvoke(register Tcl_Interp * interp, register Spinbox * sbPtr, int elemen
     Entry *entryPtr = (Entry *) sbPtr;
     char *type;
     int code, up;
-    Tcl_DString script;
 
     switch (element) {
 	case SEL_BUTTONUP:

@@ -121,7 +121,6 @@ StringReadWindow(interp,dataObj,formatString,imageHandle,
   {
    int x;
    int y;
-   unsigned char *p;
    Tk_PhotoImageBlock block;
    Tk_Window tkwin = Tk_MainWindow(interp);
    Display *dpy = Tk_Display(tkwin);
@@ -154,7 +153,6 @@ StringReadWindow(interp,dataObj,formatString,imageHandle,
    block.height = height;
    block.pixelPtr = (unsigned char *)
                          ckalloc((unsigned) block.pixelSize * width * height);
-   p = block.pixelPtr;
    for (y = 0; y < height; y++)
     {
      for (x = 0; x < width; x++)

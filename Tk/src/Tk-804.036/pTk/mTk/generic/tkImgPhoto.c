@@ -719,7 +719,7 @@ ImgPhotoCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONST
 	 */
 
 	if (objc == 2) {
-	    Tcl_Obj *obj, *subobj;
+	    Tcl_Obj *subobj;
 	    result = Tk_ConfigureInfo(interp, Tk_MainWindow(interp),
 		    configSpecs, (char *) masterPtr, (char *) NULL, 0);
 	    if (result != TCL_OK) {
@@ -971,7 +971,6 @@ ImgPhotoCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *CONST
 	 * photo get command - first parse and check parameters.
 	 */
 
-	char string[TCL_INTEGER_SPACE * 3];
 
 	if (objc != 4) {
 	    Tcl_WrongNumArgs(interp, 2, objv, "x y");
@@ -1807,7 +1806,7 @@ ImgPhotoConfigureMaster(Tcl_Interp * interp, PhotoMaster * masterPtr, int objc, 
     PhotoInstance *instancePtr;
     Tcl_Obj *oldFileString;
     CONST char *oldPaletteString;
-    Tcl_Obj *oldData, *data = NULL, *oldFormat, *format = NULL;
+    Tcl_Obj *oldData, *data = NULL, *oldFormat;
     int length, i, j;
     double oldGamma;
     int result;
@@ -1835,7 +1834,6 @@ ImgPhotoConfigureMaster(Tcl_Interp * interp, PhotoMaster * masterPtr, int objc, 
 	    } else if ((args[j][1] == 'f') &&
 		    !strncmp(args[j], "-format", (size_t) length)) {
 		if (++i < objc) {
-		    format = objv[i];
 		    j--;
 		} else {
 		    Tcl_AppendResult(interp,
@@ -3124,31 +3122,28 @@ ImgPhotoInstanceSetSize(PhotoInstance * instancePtr)
 	}
 
 	if (instancePtr->error != NULL) {
+	    if (newError != NULL) {
+		/*
+		 * Copy the common area over to the new array.
+		 */
 
-	    /*
-	     * Copy the common area over to the new array
-	     * and free the old array.
-	     */
-
-	    if (masterPtr->width == instancePtr->width) {
-
-		offset = validBox.y * masterPtr->width * 3;
-		memcpy((VOID *) (newError + offset),
-			(VOID *) (instancePtr->error + offset),
-			(size_t) (validBox.height
-			* masterPtr->width * 3 * sizeof(schar)));
-
-	    } else if (validBox.width > 0 && validBox.height > 0) {
-
-		errDestPtr = newError
-			+ (validBox.y * masterPtr->width + validBox.x) * 3;
-		errSrcPtr = instancePtr->error
-			+ (validBox.y * instancePtr->width + validBox.x) * 3;
-		for (h = validBox.height; h > 0; --h) {
-		    memcpy((VOID *) errDestPtr, (VOID *) errSrcPtr,
-			    validBox.width * 3 * sizeof(schar));
-		    errDestPtr += masterPtr->width * 3;
-		    errSrcPtr += instancePtr->width * 3;
+		if (masterPtr->width == instancePtr->width) {
+		    offset = validBox.y * masterPtr->width * 3;
+		    memcpy((VOID *) (newError + offset),
+			    (VOID *) (instancePtr->error + offset),
+			    (size_t) (validBox.height
+			    * masterPtr->width * 3 * sizeof(schar)));
+		} else if (validBox.width > 0 && validBox.height > 0) {
+		    errDestPtr = newError
+			    + (validBox.y * masterPtr->width + validBox.x) * 3;
+		    errSrcPtr = instancePtr->error
+			    + (validBox.y * instancePtr->width + validBox.x) * 3;
+		    for (h = validBox.height; h > 0; --h) {
+			memcpy((VOID *) errDestPtr, (VOID *) errSrcPtr,
+				validBox.width * 3 * sizeof(schar));
+			errDestPtr += masterPtr->width * 3;
+			errSrcPtr += instancePtr->width * 3;
+		    }
 		}
 	    }
 	    ckfree((char *) instancePtr->error);
@@ -3937,6 +3932,9 @@ MatchFileFormat(interp, chan, fileName, formatObj, imageFormatPtr,
 
     if (formatObj) {
 	formatString = Tk_PhotoFormatName(interp, formatObj);
+	if (formatString == NULL) {
+	    return TCL_ERROR;
+	}
     }
 
     /*

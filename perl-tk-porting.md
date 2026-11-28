@@ -82,6 +82,9 @@ sudo apt install -y \
 - Tix Form 범위 초과 인덱스, Grid Selection 버퍼 경고 수정
 - Canvas/TkInt 배열 파라미터를 포인터 선언으로 통일
 - Event의 `GIMME_V` 및 `cop_warnings` 타입 정리
+- `Widget`/`_object` XS 이중 mortal화 제거로 Perl 참조계수 경고 해소
+- 미사용 경고 252건 제거: `-Wunused-variable`, `-Wunused-but-set-variable`,
+  `-Wunused-function` 모두 0건
 
 ### Phase 6 — 검증
 
@@ -96,27 +99,32 @@ sudo apt install -y \
 - GUI·한글·정규식·키보드·Entry·Text·Canvas 스모크 통과
 - JPEG/PNG 하위 테스트 52건 통과
 
+### Phase 8 — 메모리 안전
+
+- ASan/UBSan 클린 빌드와 주 테스트 4370건, Event·JPEG·PNG 하위 53건 통과
+- 한글·GUI·JPEG/PNG·XBM·TixGrid 스모크 통과
+- Clang Analyzer 46개 번역 단위와 GCC `-fanalyzer` 18개 번역 단위 검토
+- 버퍼 오버플로, null 역참조, 미초기화 사용, 수명 버그, XS 참조계수 결함 수정
+- 상세 결과는 `Tk/TEST-REPORT.md` 참조
+
 ---
 
-## 3. 남은 경고와 알려진 제한
+## 3. 경고 정리와 알려진 제한
 
-### 허용 경고
+### 경고 정리
 
-최종 `-Wall` 빌드에는 레거시 dead-code와 XSUB 생성물의 미사용 경고만 남았다.
+최종 `-std=gnu11 -Wall` 클린 빌드는 오류·경고 0건이다. 레거시 dead-code와
+XSUB 생성물의 미사용 경고 252건도 소스에서 제거했으며, `-Wno-*`로 숨기지 않았다.
 
-```text
--Wunused-variable        199
--Wunused-but-set-variable 27
--Wunused-function         26
-```
-
-타입·메모리·포맷·X11 관련 실질 경고는 0건이다. 이를 숨기기 위해 `-Wno-*`를 추가하지 않았다.
+ASan/UBSan과 Clang/GCC 정적 분석에서 발견한 실제 결함 경로는 Phase 8에서 수정했다.
+자세한 결과는 [`Tk/TEST-REPORT.md`](Tk/TEST-REPORT.md)에 정리한다.
 
 ### 알려진 제한
 
 - Windows/MSWin32는 현재 범위에서 제외한다.
 - D2Coding 전역 적용은 보류하고 Tcl/Tk 8.6 검토 때 함께 비교한다.
 - 다중 Perl 버전 빌드 매트릭스는 Perl 5.44 환경만 확보되어 미수행했다.
+- 32비트는 배제하지 않았지만 현재 빌드·런타임 검증은 x86_64에서만 수행했다.
 
 ---
 

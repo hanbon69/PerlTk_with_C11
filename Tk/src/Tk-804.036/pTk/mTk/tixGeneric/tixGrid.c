@@ -1532,8 +1532,7 @@ Tix_GrBdType(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
     Tk_Window tkwin = wPtr->dispData.tkwin;
-    int i, k, screenPos[2], bd[2], pos[2], in[2], bdWidth[2];
-    char buf[100];
+    int i, k, screenPos[2], bd[2], in[2], bdWidth[2];
     int inX = 0;
     int inY = 0;
 
@@ -1575,7 +1574,6 @@ Tix_GrBdType(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 
     for (i=0; i<2; i++) {
 	bd[i]  = -1;
-	pos[i] = 0;
 	in[i]  = 0;
 	for (k=0; k<wPtr->mainRB->size[i]; k++) {
 	    ElmDispSize * elm = &wPtr->mainRB->dispSize[i][k];
@@ -1583,26 +1581,16 @@ Tix_GrBdType(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
 		if (bdWidth[i] != -1) {
 		    if (screenPos[i] < bdWidth[i]) {
 			bd[i]  = k - 1;
-			pos[i] = k;
 		    }
 		    else if ((elm->total - screenPos[i]) <= bdWidth[i]) {
 			bd[i]  = k;
-			pos[i] = k + 1;
-		    }
-		    else {
-			pos[i] = k;
 		    }
 		} else {
 		    if (screenPos[i] < elm->preBorder) {
 			bd[i]  = k - 1;
-			pos[i] = k;
 		    }
 		    else if ((screenPos[i] - elm->preBorder - elm->size)>= 0) {
 			bd[i]  = k;
-			pos[i] = k + 1;
-		    }
-		    else {
-			pos[i] = k;
 		    }
 		}
 		in[i] = k;
@@ -1822,7 +1810,6 @@ Tix_GrEdit(clientData, interp, argc, argv)
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
     int x, y;
-    char buff[20];
     int len;
     int code = TCL_OK;
     Tcl_Obj *obj = NULL;
@@ -2051,7 +2038,6 @@ Tix_GrNearest(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv
     WidgetPtr wPtr = (WidgetPtr) clientData;
     Tk_Window tkwin = wPtr->dispData.tkwin;
     int i, k, screenPos[2], rbPos[2];
-    char buf[100];
     RenderBlockElem* rePtr;
 
     if (Tcl_GetIntFromObj(interp, argv[0], &screenPos[0]) != TCL_OK) {
@@ -2397,7 +2383,6 @@ Tix_GrView(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
     oldYOff = wPtr->scrollInfo[1].offset;
 
     if (argc == 0) {
-	char string[100];
 	double first, last;
 
 	GetScrollFractions(wPtr, &wPtr->scrollInfo[axis], &first, &last);
@@ -3128,7 +3113,14 @@ static int
 TranslateFromTo(Tcl_Interp * interp, WidgetPtr wPtr, int argc, char ** argv, int * from, int * to, int * which)
 {
     int dummy = 0;
-    size_t len = strlen(argv[0]);
+    size_t len;
+
+    if (argc < 2 || argc > 3) {
+	Tcl_AppendResult(interp, "wrong # of arguments: expected ",
+		"row|column from ?to?", NULL);
+	return TCL_ERROR;
+    }
+    len = strlen(argv[0]);
 
     if (strncmp(argv[0], "row", len) == 0) {
 	*which = 1;
@@ -3160,6 +3152,10 @@ TranslateFromTo(Tcl_Interp * interp, WidgetPtr wPtr, int argc, char ** argv, int
 	} else {
 	    *to = *from;
 	}
+    } else {
+	Tcl_AppendResult(interp, "bad axis \"", argv[0],
+		"\": must be row or column", NULL);
+	return TCL_ERROR;
     }
 
     return TCL_OK;

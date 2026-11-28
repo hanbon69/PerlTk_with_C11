@@ -844,7 +844,6 @@ DisplayPolygon(Tk_Canvas canvas, Tk_Item * itemPtr, Display * display, Drawable 
 {
     PolygonItem *polyPtr = (PolygonItem *) itemPtr;
     Tk_State state = Tk_GetItemState(canvas, itemPtr);
-    Tk_Tile tile = polyPtr->fillTile;
     Pixmap stipple = polyPtr->fillStipple;
     double linewidth = polyPtr->outline.width;
 

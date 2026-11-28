@@ -1186,7 +1186,6 @@ Tcl_WrongNumArgs(interp, objc, objv, message)
 					 * message may be NULL. */
 {
     Tcl_Obj *objPtr;
-    char **tablePtr;
     int i;
 
     objPtr = Tcl_GetObjResult(interp);
@@ -1461,16 +1460,6 @@ TclObj_set(pTHX_ SV *sv, MAGIC *mg)
  return 0;
 }
 
-static U32
-TclObj_len(pTHX_ SV *sv, MAGIC *mg)
-{
-#ifdef DEBUG_TCLOBJ
- TclObjMagic_t *info = (TclObjMagic_t *)SvPVX(mg->mg_obj);
- LangDebug("%s %s\n",__FUNCTION__,info->type->name);
-#endif
- return 0;
-}
-
 static int
 TclObj_clear(pTHX_ SV *sv, MAGIC *mg)
 {
@@ -1620,12 +1609,14 @@ Tcl_GetObjType(CONST char *name)
  return &perlDummyType;
 }
 
+#ifdef DEBUG_TCLOBJ
 static void
 NoFreeProc(Tcl_Obj *obj)
 {
  TclObjMagic_t *m = Tcl_ObjMagic(obj,1);
  LangDebug("%s %p %s\n",__FUNCTION__,obj,m->type->name);
 }
+#endif
 
 Tcl_ObjType *
 TclObjGetType(Tcl_Obj *obj)
@@ -1655,7 +1646,7 @@ TclObjLength(Tcl_Obj *obj)
 {
  dTHX;
  STRLEN len;
- char *s = SvPV(obj,len);
+ SvPV(obj,len);
  return len;
 }
 

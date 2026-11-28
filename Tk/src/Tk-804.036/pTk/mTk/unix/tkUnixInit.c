@@ -19,7 +19,9 @@
  * The Init script (common to Windows and Unix platforms) is
  * defined in tkInitScript.h
  */
+#ifndef _LANG
 #include "tkInitScript.h"
+#endif
 
 
 /*

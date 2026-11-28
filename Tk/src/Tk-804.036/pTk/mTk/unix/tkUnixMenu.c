@@ -944,13 +944,11 @@ TkpComputeMenubarGeometry(TkMenu * menuPtr)
     Tk_Font tkfont;
     Tk_FontMetrics menuMetrics, entryMetrics, *fmPtr;
     int width, height;
-    int i, j;
+    int i;
     int x, y, currentRowHeight, maxWidth;
     int maxWindowWidth;
-    int lastRowBreak  = 0;
     int helpMenuIndex = -1;
     TkMenuEntry *mePtr;
-    int lastEntry;
     Tk_Font menuFont;
     int borderWidth;
     int activeBorderWidth;
@@ -984,7 +982,6 @@ TkpComputeMenubarGeometry(TkMenu * menuPtr)
 	Tk_GetPixelsFromObj(NULL, menuPtr->tkwin, menuPtr->borderWidthPtr,
 		&borderWidth);
 	x = y = borderWidth;
-	lastRowBreak = 0;
 
 	/*
 	 * On the Mac especially, getting font metrics can be quite slow,

@@ -1024,7 +1024,6 @@ DoObjConfig(Tcl_Interp * interp, char * recordPtr, Option * optionPtr, Tcl_Obj *
 static int
 ObjectIsEmpty(Tcl_Obj * objPtr)
 {
-    int length;
 
     if (objPtr == NULL) {
 	return 1;
@@ -1632,12 +1631,18 @@ Tk_FreeSavedOptions(Tk_SavedOptions * savePtr)
     int count;
     Tk_SavedOption *savedOptionPtr;
 
+    if (savePtr == NULL) {
+	return;
+    }
     if (savePtr->nextPtr != NULL) {
 	Tk_FreeSavedOptions(savePtr->nextPtr);
 	ckfree((char *) savePtr->nextPtr);
     }
-    for (count = savePtr->numItems,
-	    savedOptionPtr = &savePtr->items[savePtr->numItems-1];
+    savedOptionPtr = NULL;
+    if (savePtr->numItems > 0) {
+	savedOptionPtr = &savePtr->items[savePtr->numItems-1];
+    }
+    for (count = savePtr->numItems;
 	    count > 0;  count--, savedOptionPtr--) {
 	if (savedOptionPtr->optionPtr->flags & OPTION_NEEDS_FREEING) {
 	    FreeResources(savedOptionPtr->optionPtr, savedOptionPtr->valuePtr,

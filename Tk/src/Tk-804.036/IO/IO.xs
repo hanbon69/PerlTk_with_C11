@@ -66,7 +66,7 @@ int mask;
       info->error = errno;
     }
    else
-    {STRLEN len;
+    {
      SvCUR_set(buf,SvCUR(buf)+count);
      info->len    -= count;
      info->count  += count;
@@ -161,7 +161,7 @@ MODULE = Tk::IO	PACKAGE = Tk::IO
 
 PROTOTYPES: ENABLE
 
-int
+SV *
 make_nonblock(f,mode,newmode)
 InputStream	f
 int	&mode = NO_INIT
@@ -171,21 +171,26 @@ CODE:
   mode = 0;
   newmode = 0;
   make_nonblock(aTHX_ f,&mode,&newmode);
+  RETVAL = ST(0);
  }
 OUTPUT:
   mode
   newmode
+  RETVAL ST(0) = RETVAL;
 
-int
+SV *
 restore_mode(f,mode)
 InputStream	f
 int	mode
 CODE:
  {
   restore_mode(aTHX_ f,mode);
+  RETVAL = ST(0);
  }
+OUTPUT:
+  RETVAL ST(0) = RETVAL;
 
-SV *
+void
 read(f,buf,len,offset = 0)
 InputStream	f
 SV *	buf
@@ -232,7 +237,7 @@ int	offset
     croak("Cannot make non-blocking");
   }
 
-SV *
+void
 readline(f)
 InputStream	f
  CODE:

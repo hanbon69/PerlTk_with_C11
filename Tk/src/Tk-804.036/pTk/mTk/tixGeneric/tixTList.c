@@ -1260,7 +1260,6 @@ Tix_TLInfo(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
     else if (strncmp(argv[0], "selection", len)==0) {
 	ListEntry *chPtr;
 	int i;
-	char buffer[32];
 
 	for (chPtr=(ListEntry*)wPtr->entList.head, i=0;
 	     chPtr;
@@ -1444,7 +1443,6 @@ Tix_TLGeometryInfo(ClientData clientData, Tcl_Interp * interp, int argc, char **
     WidgetPtr wPtr = (WidgetPtr) clientData;
     int qSize[2];
     double first[2], last[2];
-    char string[40];
     int i;
 
     if (argc == 2) {
@@ -1991,7 +1989,6 @@ Tix_TLView(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv)
     }
 
     if (argc == 0) {
-	char string[80];
 	double first, last;
 
 	Tix_GetScrollFractions((Tix_ScrollInfo*)&wPtr->scrollInfo[axis],

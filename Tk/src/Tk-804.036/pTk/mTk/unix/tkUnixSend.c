@@ -324,7 +324,7 @@ RegOpen(Tcl_Interp * interp, TkDisplay * dispPtr, int lock)
      * like it shouldn't be).
      */
 
-    if ((regPtr->propLength > 0)
+    if ((regPtr->propLength > 0) && (regPtr->property != NULL)
 	    && (regPtr->property[regPtr->propLength-1] != 0)) {
 	regPtr->propLength++;
     }
@@ -713,7 +713,6 @@ Tk_SetAppName(Tk_Window tkwin, CONST char * name)
     CONST char *actualName;
     Tcl_DString dString;
     int offset, i;
-    char *copy = NULL;
     ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
             Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
 

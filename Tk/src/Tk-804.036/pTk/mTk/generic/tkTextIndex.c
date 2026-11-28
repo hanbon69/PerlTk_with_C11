@@ -1052,7 +1052,7 @@ static CONST char *
 StartEnd(CONST char * string, TkTextIndex * indexPtr)
 {
     CONST char *p;
-    int c, offset;
+    int offset;
     size_t length;
     register TkTextSegment *segPtr;
 

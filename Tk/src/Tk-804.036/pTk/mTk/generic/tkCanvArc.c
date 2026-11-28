@@ -788,7 +788,6 @@ DisplayArc(Tk_Canvas canvas, Tk_Item * itemPtr, Display * display, Drawable draw
     double lineWidth;
     Tk_State state = Tk_GetItemState(canvas, itemPtr);
 
-    Tk_Tile tile;
     Pixmap stipple;
 
     lineWidth = arcPtr->outline.width;
@@ -1805,7 +1804,6 @@ ArcToPostscript(Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item * itemPtr, int pr
     XColor *fillColor;
     Pixmap fillStipple;
     Tk_State state = Tk_GetItemState(canvas, itemPtr);
-    Tk_Tile tile;
 
     y1 = Tk_CanvasPsY(canvas, arcPtr->bbox[1]);
     y2 = Tk_CanvasPsY(canvas, arcPtr->bbox[3]);
@@ -1816,7 +1814,6 @@ ArcToPostscript(Tcl_Interp * interp, Tk_Canvas canvas, Tk_Item * itemPtr, int pr
 	ang2 = arcPtr->start;
     }
 
-    tile = arcPtr->outline.tile;
     color = arcPtr->outline.color;
     stipple = arcPtr->outline.stipple;
     fillColor = arcPtr->fillColor;
@@ -2026,7 +2023,6 @@ StyleParseProc(ClientData clientData, Tcl_Interp * interp, Tk_Window tkwin, Tcl_
 static Tcl_Obj *
 StylePrintProc(ClientData clientData, Tk_Window tkwin, char * widgRec, int offset, Tcl_FreeProc ** freeProcPtr)
 {
-    Tcl_Obj * result = NULL;
     register Style *stylePtr = (Style *) (widgRec + offset);
 
     if (*stylePtr==ARC_STYLE) {

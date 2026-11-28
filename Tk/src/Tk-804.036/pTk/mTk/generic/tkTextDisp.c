@@ -3813,7 +3813,6 @@ static void
 GetXView(Tcl_Interp * interp, TkText * textPtr, int report)
 {
     TextDInfo *dInfoPtr = textPtr->dInfoPtr;
-    char buffer[TCL_DOUBLE_SPACE * 2 + 1];
     double first, last;
     int code;
 
@@ -3876,7 +3875,6 @@ static void
 GetYView(Tcl_Interp * interp, TkText * textPtr, int report)
 {
     TextDInfo *dInfoPtr = textPtr->dInfoPtr;
-    char buffer[TCL_DOUBLE_SPACE * 2 + 1];
     double first, last;
     DLine *dlPtr;
     int totalLines, code, count;

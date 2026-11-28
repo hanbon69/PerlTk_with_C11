@@ -475,7 +475,7 @@ NextBitmapWord(ParseInfo * parseInfoPtr)
 static int
 ReadXBMFileHeader(ParseInfo * pi, int * widthPtr, int * heightPtr)
 {
-    int width, height, hotX, hotY;
+    int width, height;
     char *end;
 
     /*
@@ -497,8 +497,6 @@ ReadXBMFileHeader(ParseInfo * pi, int * widthPtr, int * heightPtr)
 
     width = 0;
     height = 0;
-    hotX = -1;
-    hotY = -1;
     while (1) {
 	if (NextBitmapWord(pi) != TCL_OK) {
 	    return 0;
@@ -526,7 +524,7 @@ ReadXBMFileHeader(ParseInfo * pi, int * widthPtr, int * heightPtr)
 	    if (NextBitmapWord(pi) != TCL_OK) {
 		return 0;
 	    }
-	    hotX = strtol(pi->word, &end, 0);
+	    strtol(pi->word, &end, 0);
 	    if ((end == pi->word) || (*end != 0)) {
 		return 0;
 	    }
@@ -535,7 +533,7 @@ ReadXBMFileHeader(ParseInfo * pi, int * widthPtr, int * heightPtr)
 	    if (NextBitmapWord(pi) != TCL_OK) {
 		return 0;
 	    }
-	    hotY = strtol(pi->word, &end, 0);
+	    strtol(pi->word, &end, 0);
 	    if ((end == pi->word) || (*end != 0)) {
 		return 0;
 	    }

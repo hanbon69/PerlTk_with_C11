@@ -108,16 +108,6 @@ typedef struct {
 #define MESSAGE_DELETED		8
 
 /*
- * Custom option for handling "-tile"
- */
-
-static Tk_CustomOption tileOption = {
-    Tk_TileParseProc,
-    Tk_TilePrintProc,
-    (ClientData) NULL
-};
-
-/*
  * Information used for argv parsing.
  */
 

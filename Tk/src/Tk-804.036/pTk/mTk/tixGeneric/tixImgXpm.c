@@ -116,7 +116,6 @@ static int
 ImgXpmCreate(Tcl_Interp * interp, char * name, int argc, Tcl_Obj *CONST * objv, Tk_ImageType * typePtr, Tk_ImageMaster master, ClientData * clientDataPtr)
 {
     PixmapMaster *masterPtr;
-    int i;
 
 #ifndef _LANG
     char *argvbuf[10];
@@ -490,7 +489,6 @@ static char ** ImgXpmGetDataFromFile(Tcl_Interp * interp, char * fileName, int *
     Tcl_Channel chan;
     int size;
     char ** data;
-    struct stat statBuf;
     char *cmdBuffer = NULL;
     Tcl_DString buffer;			/* initialized by Tcl_TildeSubst */
 

@@ -100,16 +100,9 @@ static void             ConvertSelection _ANSI_ARGS_((TkWindow *winPtr,
 			    XSelectionRequestEvent *eventPtr));
 static void             IncrTimeoutProc _ANSI_ARGS_((ClientData clientData));
 static int              SelectionSize _ANSI_ARGS_((TkSelHandler *selPtr, Atom type, Tk_Window tkwin));
-static int              SelGetProc _ANSI_ARGS_((ClientData clientData,
-			    Tcl_Interp *interp, char *portion));
 static void             SelRcvIncrProc _ANSI_ARGS_((ClientData clientData,
 			    XEvent *eventPtr));
 static void             SelTimeoutProc _ANSI_ARGS_((ClientData clientData));
-
-static void             FreeHandler _ANSI_ARGS_((ClientData clientData));
-static int              HandleCompat _ANSI_ARGS_((ClientData clientData,
-			    int offset, long *buffer, int maxBytes,
-			    Atom type, Tk_Window tkwin));
 
 /*
  *----------------------------------------------------------------------

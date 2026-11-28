@@ -11,7 +11,6 @@
 
 #include "tkGlue.def"
 
-static STRLEN na; /* Quick and dirty fix */
 
 #include "pTk/tkPort.h"
 #include "pTk/tkInt.h"
@@ -72,8 +71,6 @@ DebugHook(SV *sv)
 #define Const_DISABLED()      (DISABLED)
 #define Const_BLACK()         (BLACK)
 #define Const_WHITE()         (WHITE)
-
-static XFontStruct * TkwinFont _((Tk_Window tkwin, Tk_Uid name));
 
 #define pTk_Synchronize(win,flag) \
    XSynchronize(Tk_Display(win), flag)
@@ -339,6 +336,10 @@ CODE:
 void
 XEvent_DESTROY(obj)
 SV *	obj
+CODE:
+ {
+  (void) obj;
+ }
 
 MODULE = Tk	PACKAGE = Tk::MainWindow	PREFIX = pTk_
 
@@ -354,8 +355,11 @@ Count(self)
 SV *	self
 CODE:
  {
-  ST(0) = sv_2mortal(newSViv(Tk_GetNumMainWindows()));
+  (void) self;
+  RETVAL = Tk_GetNumMainWindows();
  }
+OUTPUT:
+ RETVAL
 
 
 MODULE = Tk	PACKAGE = Tk::Callback	PREFIX = Callback_
@@ -427,11 +431,14 @@ void
 Preload(filename)
     char *		filename
     CODE:
+ {
+  (void) filename;
 #ifdef NEED_PRELOAD
     void *h = dlopen(filename, RTLD_LAZY|RTLD_GLOBAL) ;
     if (!h)
      croak("Cannot load %s",filename);
 #endif
+ }
 
 double
 timeofday()
@@ -484,6 +491,7 @@ SV *	widget;
 SV *	name;
 CODE:
  {
+  (void) name;
   Lang_CmdInfo *info = WindowCommand(widget, NULL, 1);
   TKXSRETURN(Call_Tk(info, items, &ST(0)));
  }
@@ -1028,6 +1036,8 @@ CODE:
   Lang_CmdInfo *info = WindowCommand(win,NULL,3);
   RETVAL = Tk_Grab(info->interp,info->tkwin,global);
  }
+OUTPUT:
+ RETVAL
 
 SV *
 Widget(win,path)
@@ -1036,8 +1046,10 @@ char *	path
 CODE:
  {
   Lang_CmdInfo *info = WindowCommand(win,NULL,1);
-  ST(0) = sv_mortalcopy(WidgetRef(info->interp,path));
+  RETVAL = sv_mortalcopy(WidgetRef(info->interp,path));
  }
+OUTPUT:
+ RETVAL ST(0) = RETVAL;
 
 SV *
 _object(win,name)
@@ -1046,8 +1058,10 @@ char *	name
 CODE:
  {
   Lang_CmdInfo *info = WindowCommand(win,NULL,1);
-  ST(0) = sv_mortalcopy(ObjectRef(info->interp,name));
+  RETVAL = sv_mortalcopy(ObjectRef(info->interp,name));
  }
+OUTPUT:
+ RETVAL ST(0) = RETVAL;
 
 Tk_Window
 Containing(win,X,Y)

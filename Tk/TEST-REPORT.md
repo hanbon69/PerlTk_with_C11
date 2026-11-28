@@ -1,0 +1,104 @@
+# Perl/Tk 804.036 C11 검증 보고서
+
+> 검증일: 2026-11-28
+> 대상: `tk-porting` 가지의 Perl::Tk 804.036(Tk 8.4 계열)
+> 환경: Ubuntu/WSL, GCC 15.2.0, Perl 5.44.0, Unix/X11, Weston WM
+
+## 1. 최종 C11 빌드
+
+```bash
+Tk/tools/build-c11.sh --clean --jobs 2
+```
+
+- 빌드 표준: `-std=gnu11 -Wall`
+- `-Wno-*`: 미사용
+- `-fcommon`: 미사용
+- 결과: **성공, 오류 0건, 경고 0건**
+- `-Wunused-variable`, `-Wunused-but-set-variable`, `-Wunused-function`도 0건
+
+## 2. 일반 런타임 테스트
+
+```bash
+DISPLAY=:0 make test
+```
+
+- 76개 테스트 프로그램·**4370개 테스트 모두 통과**
+- Event·JPEG·PNG 하위 테스트 포함
+- GUI·한글·정규식·키보드·Entry/Text/Canvas 스모크 통과
+- JPEG/PNG, XBM C 주석, TixGrid 선택·편집 경로 스모크 통과
+
+Weston WM 환경에서는 포커스·스택 순서에 민감한 GUI 테스트가 간헐적으로 재실행을
+요구했다. 최종 전체 실행과 실패했던 테스트의 단독 재실행은 모두 통과했다.
+
+## 3. ASan/UBSan
+
+### 빌드
+
+```bash
+make realclean
+PERL=/home/jtkim/localperl/bin/perl
+SAN_LDDLFLAGS="$($PERL -MConfig -e 'print $Config{lddlflags}') -fsanitize=address,undefined"
+"$PERL" Makefile.PL \
+  CCFLAGS="-std=gnu11 -Wall -fsanitize=address,undefined -fno-omit-frame-pointer" \
+  OPTIMIZE="-O1 -g" \
+  LDDLFLAGS="$SAN_LDDLFLAGS"
+make -j2
+```
+
+- 계장 빌드: **성공, 오류·경고 0건**
+- `Tk.so`, `JPEG.so`, `PNG.so`에 ASan/UBSan 런타임 링크 확인
+
+### 실행
+
+ASan 런타임은 Perl 프로세스에서만 적용했다. `make` 자체에 전역 `LD_PRELOAD`를
+적용하면 미계장 시스템 Make가 오탐을 낼 수 있기 때문이다.
+
+```bash
+ASAN_OPTIONS=detect_leaks=0:abort_on_error=1:strict_string_checks=1:symbolize=1
+UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1
+LD_PRELOAD="$(gcc -print-file-name=libasan.so):$(gcc -print-file-name=libubsan.so)"
+export ASAN_OPTIONS UBSAN_OPTIONS LD_PRELOAD
+
+DISPLAY=:0 /home/jtkim/localperl/bin/perl -It -MTkTest \
+  -e "checked_test_harness('./xt', 0, 'blib/lib', 'blib/arch')" t/*.t
+```
+
+- 주 테스트: **76개 프로그램·4370건 통과**
+- Event: 1건 통과
+- JPEG: 46건 통과
+- PNG: 6건 통과
+- GUI·한글·JPEG/PNG·XBM·TixGrid 스모크 통과
+- AddressSanitizer/UndefinedBehaviorSanitizer 오류 보고 0건
+
+LeakSanitizer는 Perl 인터프리터가 계장되지 않아 인터프리터 자체 할당을 오탐할 수
+있으므로 `detect_leaks=0`로 실행했다. 버퍼 오버플로·use-after-free·정렬·정수
+오버플로 검사는 활성화했다.
+
+## 4. 정적 분석
+
+- Clang Analyzer: 핵심/변경 C 번역 단위 **46개** 검토
+  - dead-store 67건과 API 불변식 기반 경보 32건을 검토
+  - 조치 가능한 메모리 안전 경고 **0건**
+- GCC `-fanalyzer`: 핵심 C 번역 단위 **18개** 검토
+  - `newSVsv()`가 유효한 Perl stack SV에서 NULL을 반환한다는 가정의 오탐 2건
+  - 조치 가능한 경고 **0건**
+
+## 5. 검증 중 발견해 수정한 결함
+
+- `Widget`/`_object` XS의 `sv_mortalcopy()` 이중 mortal화
+- BMP 헤더 실패 시 미초기화 값 사용, 비트맵 줄 크기 정수 오버플로
+- TixGrid의 잘못된 축 인자에서 미초기화 `which` 사용
+- 빈 HList의 null 역참조와 Tix 버퍼의 stack-use-after-scope
+- Photo 이미지 0크기 재할당 시 null `memcpy`
+- Canvas group 디버그 경로의 null 역참조
+- Tcl 명령 조회, Photo 형식 지정, wrapper 창 조회의 null 반환 처리
+- `Tk_FreeSavedOptions()`의 `items[-1]` 접근
+- Frame 옵션 길이의 `size_t`/`int` 타입 혼동
+- Tcl 할당·재할당 실패 처리와 HashStats 버퍼 경계 검사
+
+## 6. 남은 제한
+
+- Windows/MSWin32는 현재 범위에서 제외한다.
+- 32비트는 배제하지 않았지만 현재 빌드·런타임 검증은 **x86_64에서만** 수행했다.
+- 다중 Perl 버전 매트릭스는 Perl 5.44 환경만 확보되어 미수행했다.
+- LeakSanitizer 전수 누수 검사는 미계장 Perl 런타임의 제약으로 별도 과제로 남긴다.

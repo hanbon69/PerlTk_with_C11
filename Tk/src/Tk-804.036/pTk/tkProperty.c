@@ -26,7 +26,6 @@
  */
 
 #ifndef lint
-static char rcsid[] = "$Header$";
 #endif
 
 #include "tkPort.h"
@@ -48,7 +47,6 @@ long unsigned int *sizep;
  unsigned long bytes_after = 0;
  Atom type = None;
  unsigned long count = 0;
- unsigned long bytesafter = 0;
  unsigned char *prop = NULL;
  int format = 0;
  if (!sizep)
@@ -214,7 +212,6 @@ Tcl_Obj * *args;                        /* Argument strings. */
 
  Tk_Window tkwin = (Tk_Window) clientData;
  Tk_Window window;
- Atom atom;
  Window xid;
  int length;
  char c;

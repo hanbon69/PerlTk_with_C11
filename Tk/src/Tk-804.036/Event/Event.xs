@@ -25,9 +25,9 @@ static int parent_pid = 0;
 static SV *
 FindVarName(pTHX_ char *varName,int flags)
 {
- STRLEN len;
  SV *name = newSVpv("Tk",2);
  SV *sv;
+ STRLEN len;
  sv_catpv(name,"::");
  sv_catpv(name,varName);
  sv = perl_get_sv(SvPV(name,len),flags);
@@ -305,6 +305,8 @@ Tcl_Realloc(char *p, unsigned int size)
  if ((int) size < 0)
   abort();
  p = PerlMemShared_realloc(p,size*sizeof(char));
+ if (!p)
+  croak("Unable to reallocate %u bytes", size);
  return p;
 }
 
@@ -316,6 +318,8 @@ Tcl_Alloc(unsigned int size)
  if ((int) size < 0)
   abort();
  p = PerlMemShared_calloc(size, sizeof(char));
+ if (!p)
+  croak("Unable to allocate %u bytes", size);
  return p;
 }
 
@@ -399,7 +403,6 @@ install_vtab(pTHX_ char *name, void *table, size_t size)
 
 static void SetupProc _ANSI_ARGS_((ClientData clientData, int flags));
 static void CheckProc _ANSI_ARGS_((ClientData clientData, int flags));
-static int EventProc  _ANSI_ARGS_((Tcl_Event *evPtr, int flags));
 
 typedef struct PerlIOHandler
  {
@@ -650,8 +653,6 @@ char *s;
  dTHX; /* FIXME */
  PerlIO *ip = IoIFP(filePtr->io);
  PerlIO *op = IoOFP(filePtr->io);
- int ifd    = (ip) ? PerlIO_fileno(ip) : -1;
- int ofd    = (op) ? PerlIO_fileno(op) : -1;
  LangDebug("%s: ip=%p count=%d, op=%p count=%d\n",s,
            ip,PerlIO_get_cnt(ip),
            op,PerlIO_get_cnt(op));
@@ -923,7 +924,6 @@ int mask;
 LangCallback *cb;
 {
  dTHX; /* FIXME */
- STRLEN len;
  if (cb)
   {
    if (!SvROK(cb))
@@ -1074,48 +1074,12 @@ int flags;
  LEAVE;
 }
 
-typedef struct
-{
- Tcl_Event sv;
- SV *obj;
-} PerlEvent;
-
-static int
-EventProc(evPtr, flags)
-Tcl_Event *evPtr;
-int flags;
-{PerlEvent *pe = (PerlEvent *) evPtr;
- int code = 1;
- int count;
- dTHX; /* FIXME */
- dSP;
- ENTER;
- SAVETMPS;
- PUSHMARK(sp);
- XPUSHs(pe->obj);
- XPUSHs(sv_2mortal(newSViv(flags)));
- PUTBACK;
- count = perl_call_method("event",G_SCALAR);
- SPAGAIN;
- if (count)
-  {
-   SV *result = POPs;
-   code = SvIV(result);
-  }
- PUTBACK;
- FREETMPS;
- LEAVE;
- return code;
-}
-
 #ifndef NSIG
 #define NSIG 64
 #endif
 
 static Signal_t handle_signal _((int sig));
 static Signal_t (*old_handler) _((int sig)) = NULL;
-static char seen[NSIG];
-
 Tcl_AsyncHandler async[NSIG];
 
 static Signal_t
@@ -1149,7 +1113,6 @@ XS(XS_Tk__Callback_Call)
 #define GIMME_V GIMME
 #endif
  dXSARGS;
- STRLEN na;
  int i;
  int count;
  SV *cb = ST(0);
@@ -1236,6 +1199,7 @@ extern XSdec(XS_Tk__Event_INIT);
 XS(XS_Tk__Event_INIT)
 {
  dXSARGS;
+ (void) items;
  install_vtab(aTHX_ "TkeventVtab",TkeventVGet(),sizeof(TkeventVtab));
  XSRETURN_EMPTY;
 }
@@ -1383,11 +1347,21 @@ void
 Tcl_setup(obj,flags)
 SV *	obj
 int	flags
+CODE:
+ {
+  (void) obj;
+  (void) flags;
+ }
 
 void
 Tcl_check(obj,flags)
 SV *	obj
 int	flags
+CODE:
+ {
+  (void) obj;
+  (void) flags;
+ }
 
 void
 new(class,sv)

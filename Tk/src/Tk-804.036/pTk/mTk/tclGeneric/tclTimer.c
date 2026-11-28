@@ -22,7 +22,6 @@
  * This flag indicates whether this module has been initialized.
  */
 
-static int initialized = 0;
 
 /*
  * For each timer callback that's pending there is one record of the following
@@ -120,7 +119,9 @@ typedef struct ThreadSpecificData {
     int afterId;		/* For unique identifiers of after events. */
 } ThreadSpecificData;
 
+#ifdef TCL_EVENT_IMPLEMENT
 static Tcl_ThreadDataKey dataKey;
+#endif
 
 /*
  * Prototypes for procedures referenced only in this file:
@@ -1030,8 +1031,6 @@ AfterProc(ClientData clientData)
     AfterInfo *prevPtr;
     int result;
     Tcl_Interp *interp;
-    char *script;
-    int numBytes;
 
     /*
      * First remove the callback from our list of callbacks;  otherwise

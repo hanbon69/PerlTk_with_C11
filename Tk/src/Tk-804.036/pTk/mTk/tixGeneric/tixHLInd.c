@@ -235,7 +235,6 @@ Tix_HLIndSize(ClientData clientData, Tcl_Interp * interp, int argc, char ** argv
 {
     WidgetPtr wPtr = (WidgetPtr) clientData;
     HListElement * chPtr;
-    char buff[100];
 
     if ((chPtr = Tix_HLFindElement(interp, wPtr, argv[0])) == NULL) {
 	return TCL_ERROR;

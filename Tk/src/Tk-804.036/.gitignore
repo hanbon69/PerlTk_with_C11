@@ -23,6 +23,38 @@ config.cache
 pTk/tkConfig.h
 Tk/Config.pm
 
+# XSUB가 생성한 C 파일
+/Tk.c
+/Canvas/Canvas.c
+/Compound/Compound.c
+/Entry/Entry.c
+/Event/Event.c
+/HList/HList.c
+/IO/IO.c
+/InputO/InputO.c
+/JPEG/JPEG.c
+/Listbox/Listbox.c
+/Menubutton/Menubutton.c
+/Mwm/Mwm.c
+/NBFrame/NBFrame.c
+/PNG/PNG.c
+/Scale/Scale.c
+/Scrollbar/Scrollbar.c
+/TList/TList.c
+/Text/Text.c
+/TixGrid/TixGrid.c
+/TixPixmap/Pixmap.c
+/WinPhoto/WinPhoto.c
+/Xlib/Xlib.c
+/Xlib/X/X.c
+
+# pTk/mTk 원본에서 생성한 코어 C/H 파일과 백업
+/pTk/*.c
+/pTk/*.h
+*.mdmy~
+*.tdmy~
+*~
+
 # 번들 라이브러리(jpeg/png/zlib) 생성물
 JPEG/jpeg/Makefile
 JPEG/jpeg/jconfig.h

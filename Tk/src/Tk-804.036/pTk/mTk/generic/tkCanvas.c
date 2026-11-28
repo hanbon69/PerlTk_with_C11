@@ -837,7 +837,6 @@ CanvasWidgetCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *C
       case CANV_CANVASX: {
 	int x;
 	double grid;
-	char buf[TCL_DOUBLE_SPACE];
 
 	if ((objc < 3) || (objc > 4)) {
 	    Tcl_WrongNumArgs(interp, 2, objv, "screenx ?gridspacing?");
@@ -864,7 +863,6 @@ CanvasWidgetCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *C
       case CANV_CANVASY: {
 	int y;
 	double grid;
-	char buf[TCL_DOUBLE_SPACE];
 
 	if ((objc < 3) || (objc > 4)) {
 	    Tcl_WrongNumArgs(interp, 2, objv, "screeny ?gridspacing?");
@@ -950,7 +948,6 @@ CanvasWidgetCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *C
 	Tk_ItemType *typePtr;
 	Tk_ItemType *matchPtr = NULL;
 	Tk_Item *itemPtr;
-	char buf[TCL_INTEGER_SPACE];
 	int isNew = 0;
 	Tcl_HashEntry *entryPtr;
 	char *arg;
@@ -1329,7 +1326,6 @@ CanvasWidgetCmd(ClientData clientData, Tcl_Interp * interp, int objc, Tcl_Obj *C
       case CANV_INDEX: {
 
 	int index;
-	char buf[TCL_INTEGER_SPACE];
 
 	if (objc != 4) {
 	    Tcl_WrongNumArgs(interp, 2, objv, "tagOrId string");
@@ -5919,7 +5915,6 @@ CanvGroupParseProc(ClientData clientData, Tcl_Interp * interp, Tk_Window tkwin, 
 static Tcl_Obj *
 CanvGroupPrintProc(ClientData clientData, Tk_Window tkwin, char * widgRec, int offset, Tcl_FreeProc ** freeProcPtr)
 {
-    Tk_Canvas canvas = (Tk_Canvas) widgRec;
     Tk_Item **valp = (Tk_Item **) (widgRec+offset);
     Tcl_Obj *result = NULL;
     if (*valp) {
