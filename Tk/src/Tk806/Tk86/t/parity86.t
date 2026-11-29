@@ -211,11 +211,14 @@ is ( $entry->clipboardGet, 'clipboard text', 'Clipboard set and get round-trip' 
 $entry->clipboardPaste;
 is ( $entry->get, 'clipboard text', 'Clipboard paste inserts into Entry' );
 
-my $afterHits = 0;
-my $afterId   = $mw->after ( 1, sub { $afterHits++ } );
-for ( 1 .. 20 ) {
-    $mw->doOneEvent ( Tk::Tk86::ALL_EVENTS | Tk::Tk86::DONT_WAIT );
+my $afterHits  = 0;
+my $afterId    = $mw->after ( 1, sub { $afterHits++ } );
+my $afterFlags = Tk::Tk86::WINDOW_EVENTS | Tk::Tk86::FILE_EVENTS | Tk::Tk86::TIMER_EVENTS |
+    Tk::Tk86::IDLE_EVENTS | Tk::Tk86::DONT_WAIT;
+for ( 1 .. 100 ) {
+    $mw->doOneEvent ($afterFlags);
     last if $afterHits;
+    select undef, undef, undef, 0.005;
 }
 is ( $afterHits,                1,  'Widget after invokes its callback' );
 is ( $mw->afterInfo ($afterId), '', 'Widget afterInfo reports a completed timer' );

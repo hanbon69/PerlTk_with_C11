@@ -1,0 +1,420 @@
+package Tk::Tk86::FileSelect;
+use v5.44;
+use utf8;
+use Carp;
+use Cwd            qw(abs_path);
+use File::Basename qw(fileparse);
+use File::Spec;
+use Time::HiRes qw(sleep);
+use parent 'Tk::Tk86::Toplevel';
+use Tk::Tk86 ();
+
+our @EXPORT_OK = qw(glob_to_re);
+
+sub translate ( $prefix, $char ) {
+    return "\\$char" if length($prefix);
+    return '.*'      if $char eq '*';
+    return '.'       if $char eq '?';
+    return quotemeta($char);
+}
+
+sub glob_to_re ($glob) {
+    my $regex = quotemeta($glob);
+    $regex =~ s/\\\*/.*/g;
+    $regex =~ s/\\\?/./g;
+    return sub { return $_[0] =~ /^$regex\z/ };
+}
+
+sub new ( $class, $parent, %args ) {
+    my $directory   = delete $args{-directory}   // delete $args{-initialdir} // '.';
+    my $initialFile = delete $args{-initialfile} // '';
+    my $filter      = delete $args{-filter}      // '*';
+    my $regexp      = delete $args{-regexp};
+    my $create      = delete $args{-create} // 0;
+    my $verify      = delete $args{-verify} // ['!-d'];
+    my $accept      = delete $args{-accept};
+    my $command     = delete $args{-command};
+    my $transient   = delete $args{-transient} // 1;
+    my $self        = $class->_create ( $parent, 'toplevel', 'fileselect', %args );
+    $self->title ('File Selection');
+    $self->{_directory}   = $directory;
+    $self->{_initialfile} = $initialFile;
+    $self->{_filter}      = $filter;
+    $self->{_regexp}      = $regexp;
+    $self->{_create}      = $create;
+    $self->{_verify}      = $verify;
+    $self->{_accept}      = $accept;
+    $self->{_command}     = $command;
+    $self->{_transient}   = $transient;
+    $self->{_selected}    = undef;
+    $self->{_done}        = 0;
+    $self->{_dir_text}    = $directory;
+    $self->transient ( $parent->PathName );
+    $self->withdraw;
+
+    my $dirRow = $self->Frame;
+    $dirRow->pack ( -side => 'top', -fill => 'x' );
+    $self->Label ( -text => 'Directory:' )->pack ( -in => $dirRow, -side => 'left' );
+    my $dirEntry = $self->Entry ( -textvariable => \$self->{_dir_text} );
+    $dirEntry->pack ( -in => $dirRow, -side => 'right', -expand => 1, -fill => 'x' );
+    $dirEntry->bind ( '<Return>', sub { return $self->validateDir ( $self->{_dir_text} ) } );
+
+    my $middle = $self->Frame;
+    $middle->pack ( -side => 'top', -expand => 1, -fill => 'both' );
+    my $dirList = $self->Scrolled (
+        'Listbox',
+        -scrollbars      => 'se',
+        -width           => 24,
+        -height          => 14,
+        -exportselection => 0
+    );
+    $dirList->pack ( -in => $middle, -side => 'left', -expand => 1, -fill => 'both' );
+    my $fileList = $self->Scrolled (
+        'Listbox',
+        -scrollbars      => 'se',
+        -width           => 24,
+        -height          => 14,
+        -exportselection => 0
+    );
+    $fileList->pack ( -in => $middle, -side => 'right', -expand => 1, -fill => 'both' );
+    $dirList->bind (
+        '<Double-Button-1>',
+        sub {
+            my @selected = Tk::Tk86::splitList (
+                $dirList->Subwidget ('scrolled')->get ( 'sel.first', 'sel.last' ) );
+            return $self->Accept_dir ( $selected[0] ) if @selected;
+            return;
+        }
+    );
+    $fileList->bind ( '<Double-Button-1>', sub { return $self->Accept } );
+
+    my $buttons = $self->Frame;
+    $buttons->pack ( -side => 'right', -fill => 'y' );
+    for my $button (
+        [ 'Accept', sub { return $self->Accept } ],
+        [ 'Cancel', sub { return $self->Cancel } ],
+        [ 'Reset',  sub { return $self->directory ('.') } ],
+        [ 'Home',   sub { return $self->directory ( $ENV{HOME} // '.' ) } ]
+        )
+    {
+        $self->Button ( -text => $button->[0], -command => $button->[1] )
+            ->pack ( -in => $buttons, -side => 'top', -fill => 'x', -expand => 1 );
+    }
+
+    my $fileRow = $self->Frame;
+    $fileRow->pack ( -side => 'bottom', -fill => 'x' );
+    $self->Label ( -text => 'File:' )->pack ( -in => $fileRow, -side => 'left' );
+    my $fileEntry = $self->Entry ( -textvariable => \$self->{_initialfile} );
+    $fileEntry->pack ( -in => $fileRow, -side => 'right', -expand => 1, -fill => 'x' );
+    $fileEntry->bind ( '<Return>', sub { return $self->validateFile ( $self->{_initialfile} ) } );
+
+    $self->{_dir_list}   = $dirList;
+    $self->{_file_list}  = $fileList;
+    $self->{_dir_entry}  = $dirEntry;
+    $self->{_file_entry} = $fileEntry;
+    $self->Advertise ( 'dir_list'   => $dirList );
+    $self->Advertise ( 'file_list'  => $fileList );
+    $self->Advertise ( 'dir_entry'  => $dirEntry );
+    $self->Advertise ( 'file_entry' => $fileEntry );
+    my $errorDialog = $self->Dialog (
+        -title   => 'File Select Error',
+        -bitmap  => 'error',
+        -buttons => ['Dismiss']
+    );
+    $self->{_error_dialog} = $errorDialog;
+    $self->Advertise ( 'dialog' => $errorDialog );
+    $self->protocol  ( 'WM_DELETE_WINDOW', sub { return $self->Cancel } );
+    $self->directory ($directory);
+    return $self;
+}
+
+sub Advertise ( $self, $name, $widget = undef ) {
+    if ( defined($widget) ) {
+        $self->{_advertised}{$name} = $widget;
+    }
+    return $self->{_advertised}{$name};
+}
+
+sub Subwidget ( $self, $name ) {
+    return $self->{_advertised}{$name};
+}
+
+sub _matches ( $self, $name ) {
+    return $name =~ /^$self->{_regexp}\z/ if defined $self->{_regexp};
+    my $matcher = glob_to_re ( $self->{_filter} // '*' );
+    return $matcher-> ($name);
+}
+
+sub _accept_path ( $self, $path ) {
+    my $callback = $self->{_accept};
+    return 1 unless defined($callback);
+    return $callback-> ($path) if ref($callback) eq 'CODE';
+    if ( ref($callback) eq 'ARRAY' ) {
+        my ( $target, $method, @extra ) = @{$callback};
+        return $target->$method ( @extra, $path );
+    }
+    return $callback->Call ($path) if $callback->can ('Call');
+    croak ('invalid Tk86 FileSelect accept callback');
+}
+
+sub _verify_path ( $self, $path ) {
+    my %tests = (
+        '-e' => sub { return -e $_[0] },
+        '-f' => sub { return -f $_[0] },
+        '-d' => sub { return -d $_[0] },
+        '-r' => sub { return -r $_[0] },
+        '-w' => sub { return -w $_[0] },
+        '-x' => sub { return -x $_[0] },
+        '-s' => sub { return -s $_[0] },
+        '-z' => sub { return -z $_[0] },
+        '-l' => sub { return -l $_[0] },
+        '-T' => sub { return -T $_[0] },
+        '-B' => sub { return -B $_[0] },
+    );
+    for my $stored ( @{ $self->{_verify} } ) {
+        my $spec = $stored;
+        if ( ref($spec) eq 'ARRAY' && ref( $spec->[0] ) eq 'CODE' ) {
+            my ( $code, @extra ) = @{$spec};
+            return 'failed verification' unless $code-> ( $self, $path, @extra );
+            next;
+        }
+        if ( ref($spec) eq 'CODE' ) {
+            return 'failed verification' unless $spec-> ( $self, $path );
+            next;
+        }
+        my $negate = $spec =~ s/^!//;
+        my $test   = $tests{$spec};
+        return "failed '$spec' test" unless $test;
+        my $result = $test-> ($path);
+        $result = !$result if $negate;
+        return "failed '$spec' test" unless $result;
+    }
+    return;
+}
+
+sub _invoke_command ($self) {
+    my $callback = $self->{_command};
+    return unless defined($callback);
+    my @selected = @{ $self->{_selected} };
+    return $callback-> (@selected) if ref($callback) eq 'CODE';
+    if ( ref($callback) eq 'ARRAY' ) {
+        my ( $target, $method, @extra ) = @{$callback};
+        return $target->$method ( @extra, @selected );
+    }
+    return $callback->Call (@selected) if $callback->can ('Call');
+    croak ('invalid Tk86 FileSelect command callback');
+}
+
+sub Error ( $self, $message ) {
+    my $dialog = $self->Subwidget ('dialog');
+    $dialog->configure ( -text => $message );
+    return $dialog->Show;
+}
+
+sub Accept ($self) {
+    $self->_require_alive;
+    my $dir   = $self->{_directory};
+    my @names = ( $self->{_initialfile} );
+    my @selected;
+    for my $name (@names) {
+        next unless defined($name) && length($name);
+        my $path = File::Spec->file_name_is_absolute ($name) ? $name : "$dir/$name";
+        if ( !-e $path ) {
+            if ( $self->{_create} && -w $dir ) {
+                if ( !$self->_matches ($name) ) {
+                    $self->Error ("'$name' does not match the current filter");
+                    return;
+                }
+            }
+            else {
+                $self->Error ("'$name' does not exist");
+                return;
+            }
+        }
+        my $error = $self->_verify_path ($path);
+        if ($error) {
+            $self->Error ("'$name' $error");
+            return;
+        }
+        if ( !$self->_accept_path ($path) ) {
+            $self->Error ("'$name' is not acceptable");
+            return;
+        }
+        push @selected, $path;
+    }
+    if (@selected) {
+        $self->{_selected} = \@selected;
+        $self->{_done}     = 1;
+        $self->_invoke_command;
+    }
+    return;
+}
+
+sub Cancel ($self) {
+    $self->{_selected} = undef;
+    $self->{_done}     = 1;
+    $self->withdraw unless $self->{_transient};
+    return;
+}
+
+sub Accept_dir ( $self, $name = undef ) {
+    return unless defined($name);
+    return $self->directory ( File::Spec->catfile ( $self->{_directory}, $name ) );
+}
+
+sub directory ( $self, $dir = undef ) {
+    if ( defined($dir) ) {
+        if ( $dir eq '~' ) {
+            $dir = $ENV{HOME} // '.';
+        }
+        elsif ( $dir =~ m{^~/} ) {
+            $dir = ( $ENV{HOME} // '' ) . substr( $dir, 1 );
+        }
+        my $absolute = abs_path ($dir);
+        $dir = $absolute if defined($absolute);
+        croak ("cannot open Tk86 directory: $dir") unless defined($absolute) && -d $absolute;
+        $self->{_directory} = $absolute;
+        $self->{_dir_text}  = $absolute;
+        $self->reread;
+    }
+    return $self->{_directory};
+}
+
+sub filter ( $self, $glob = undef ) {
+    if ( defined($glob) ) {
+        $self->{_filter} = $glob;
+        $self->reread;
+    }
+    return $self->{_filter};
+}
+
+sub regexp ( $self, $regexp = undef ) {
+    if ( defined($regexp) ) {
+        $self->{_regexp} = $regexp;
+        $self->reread;
+    }
+    return $self->{_regexp};
+}
+
+sub defaultextension ( $self, $extension = undef ) {
+    if ( defined($extension) ) {
+        $extension = ".$extension" if $extension !~ /^\./;
+        $self->filter ("*$extension");
+    }
+    my ($ext) = ( $self->{_filter} // '' ) =~ /(\.[^.]*)\z/;
+    return $ext;
+}
+
+sub reread ($self) {
+    my $dir      = $self->{_directory};
+    my $dirList  = $self->{_dir_list}->Subwidget ('scrolled');
+    my $fileList = $self->{_file_list}->Subwidget ('scrolled');
+    $dirList->delete  ( 0, 'end' );
+    $fileList->delete ( 0, 'end' );
+    if ( opendir( my $dh, $dir ) ) {
+        my @entries = sort readdir($dh);
+        closedir($dh);
+        my ( @dirs, @files );
+        for my $name (@entries) {
+            next if $name eq '.' || $name eq '..';
+            my $path = "$dir/$name";
+            if ( -d $path ) {
+                push @dirs, $name;
+            }
+            elsif ( $self->_matches ($name) && $self->_accept_path ($path) ) {
+                push @files, $name;
+            }
+        }
+        $dirList->insert  ( 'end', @dirs )  if @dirs;
+        $fileList->insert ( 'end', @files ) if @files;
+        if ( $self->{_initialfile} ne '' && grep { $_ eq $self->{_initialfile} } @files ) {
+            my $index = 0;
+            $index++ while $files[$index] ne $self->{_initialfile};
+            $fileList->selection ( 'set', $index );
+            $fileList->see       ($index);
+        }
+    }
+    $self->{_dir_text} = $dir;
+    return;
+}
+
+sub validateDir ( $self, $name ) {
+    my ( $leaf, $base ) = fileparse ($name);
+    if ( $leaf =~ /[*?]/ ) {
+        $self->directory ($base);
+        $self->filter    ($leaf);
+    }
+    else {
+        $self->directory ($name);
+    }
+    return;
+}
+
+sub validateFile ( $self, $name ) {
+    my $count = $self->{_file_list}->Subwidget ('scrolled')->index ('end');
+    for my $index ( 0 .. $count - 1 ) {
+        if ( $self->{_file_list}->Subwidget ('scrolled')->get ($index) eq $name ) {
+            $self->{_file_list}->Subwidget ('scrolled')->selection ( 'set', $index );
+            return $self->Accept;
+        }
+    }
+    return $self->Accept;
+}
+
+sub Selected ($self) {
+    return unless defined $self->{_selected};
+    return wantarray ? @{ $self->{_selected} } : $self->{_selected}[0];
+}
+
+sub Show ( $self, @args ) {
+    $self->configure (@args) if @args;
+    $self->_require_alive;
+    $self->deiconify;
+    return $self unless $self->{_transient};
+    $self->{_selected} = undef;
+    $self->{_done}     = 0;
+    Tk::Tk86::invoke ( 'grab', $self->{_path} );
+    my $flags = Tk::Tk86::WINDOW_EVENTS | Tk::Tk86::FILE_EVENTS | Tk::Tk86::TIMER_EVENTS |
+        Tk::Tk86::DONT_WAIT;
+
+    while ( !$self->{_done} ) {
+        my $events = Tk::Tk86::doOneEvent ($flags);
+        sleep(0.005) unless $events;
+    }
+    Tk::Tk86::invoke ( 'grab', 'release', $self->{_path} ) if $self->Exists;
+    $self->withdraw                                        if $self->Exists;
+    return $self->Selected;
+}
+
+sub configure ( $self, %args ) {
+    $self->directory ( delete $args{-directory} )  if exists $args{-directory};
+    $self->directory ( delete $args{-initialdir} ) if exists $args{-initialdir};
+    $self->{_initialfile} = $args{-initialfile} if exists $args{-initialfile};
+    $self->filter ( delete $args{-filter} ) if exists $args{-filter};
+    $self->regexp ( delete $args{-regexp} ) if exists $args{-regexp};
+    $self->defaultextension ( delete $args{-defaultextension} )
+        if exists $args{-defaultextension};
+    $self->{_create}    = $args{-create}    if exists $args{-create};
+    $self->{_verify}    = $args{-verify}    if exists $args{-verify};
+    $self->{_accept}    = $args{-accept}    if exists $args{-accept};
+    $self->{_command}   = $args{-command}   if exists $args{-command};
+    $self->{_transient} = $args{-transient} if exists $args{-transient};
+    delete @args{qw(-initialfile -defaultextension)};
+    return $self->SUPER::configure (%args);
+}
+
+sub cget ( $self, $option ) {
+    return $self->directory        if $option eq '-directory' || $option eq '-initialdir';
+    return $self->{_initialfile}   if $option eq '-initialfile';
+    return $self->filter           if $option eq '-filter';
+    return $self->regexp           if $option eq '-regexp';
+    return $self->defaultextension if $option eq '-defaultextension';
+    return $self->{_create}        if $option eq '-create';
+    return $self->{_verify}        if $option eq '-verify';
+    return $self->{_accept}        if $option eq '-accept';
+    return $self->{_command}       if $option eq '-command';
+    return $self->{_transient}     if $option eq '-transient';
+    return $self->SUPER::cget ($option);
+}
+
+1;

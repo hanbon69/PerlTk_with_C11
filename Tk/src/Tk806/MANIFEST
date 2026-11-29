@@ -2100,6 +2100,7 @@ Tk86/DialogBox.pm
 Tk86/Entry.pm
 Tk86/ErrorDialog.pm
 Tk86/Event/IO.pm
+Tk86/FileSelect.pm
 Tk86/Font.pm
 Tk86/FontChooser.pm
 Tk86/Frame.pm
@@ -2160,6 +2161,7 @@ Tk86/t/exclusive-tk86-first.t
 Tk86/t/errordialog.t
 Tk86/t/features86.t
 Tk86/t/fileevent.t
+Tk86/t/fileselect.t
 Tk86/t/guard.t
 Tk86/t/io.t
 Tk86/t/parity86.t

@@ -131,7 +131,8 @@ DISPLAY=:0 make test
   - Phase 12: DialogBox·Dialog, Font, Clipboard·After 래퍼
   - Phase 13: ErrorDialog·스택 추적·오류 리포터·정리 콜백
   - Phase 14: ColorSelect·ColorDialog와 RGB/HSB/CMY 색상 편집
-  - 8.6.18·8.6.17 각각에서 Tk86 테스트 18개 프로그램·458건 통과
+  - Phase 15: FileSelect 디렉터리·파일 목록·필터·생성·모달 선택
+  - 8.6.18·8.6.17 각각에서 Tk86 테스트 19개 프로그램·469건 통과
   - 기존 Tk 8.4 API·자원 보존과 8.6 엔진을 분리해 검증
 
 ## 사용 LLM
