@@ -2093,8 +2093,11 @@ Tk86/Bitmap.pm
 Tk86/Button.pm
 Tk86/Canvas.pm
 Tk86/Checkbutton.pm
+Tk86/Dialog.pm
+Tk86/DialogBox.pm
 Tk86/Entry.pm
 Tk86/Event/IO.pm
+Tk86/Font.pm
 Tk86/FontChooser.pm
 Tk86/Frame.pm
 Tk86/IO.pm

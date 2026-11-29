@@ -1,6 +1,6 @@
 # Tk86 API 패리티 현황
 
-> 기준: `tk86-porting` Phase 11
+> 기준: `tk86-porting` Phase 12
 > 공개 네임스페이스: `Tk::Tk86`
 > 최종 `Tk` 승격 전까지 아래 표는 진행 상황이며 완전 호환을 의미하지 않는다.
 
@@ -14,6 +14,9 @@
 | Menu | 부분 구현 | `Menu::Item`, 항목 추가·삽입·삭제·콜백·invoke, Tcl 기본 키보드 동작 유지 |
 | Menubutton·Optionmenu | 구현 | 메뉴 생성·항목 추가, 선택 값·라벨·콜백·옵션 교체 |
 | Scrolled | 부분 구현 | 파생 프레임, 가로·세로 스크롤바, 배치 변경, 내부 위젯 메서드 위임 |
+| DialogBox·Dialog | 부분 구현 | 버튼·메시지·grab·선택 대기·명령 콜백 |
+| Font | 구현 | 생성·설정·실제 속성·metrics·measure·위젯 옵션 |
+| Clipboard·After | 구현 | Widget 메서드 래퍼와 타이머 등록·취소·조회 |
 | ttk | 구현 | 18개 위젯, Style·Treeview 태그·Notebook 등 |
 | Photo·Bitmap | 구현 | 공통 Image 기반, PNG Photo와 XBM Bitmap |
 | Canvas | 부분 구현 | 표준 아이템·태그·8.6 `imove`/`moveto`/`rChars`, scan/select/raise/lower |
@@ -26,7 +29,9 @@
 
 - `Menu::add`·`insert`의 저수준 API는 Tcl 숫자 인덱스를 반환하며, Perl 스타일 항목은 `Command`·`Cascade` 등이 `Menu::Item` 객체로 반환한다.
 - `Menu::clone`은 Tcl 경로 문자열을 반환하며 Perl 메뉴 항목 래퍼가 없다.
-- `Dialog`, `FileSelect`, `ColorSelect` 등 복합 위젯은 미구현이다.
+- `DialogBox`·`Dialog`는 기본 버튼·메시지·grab 흐름만 제공하며 원본의 모든 팝업·포커스 저장 옵션은 후속 과제다.
+- `ColorDialog`, `FileSelect`, `ErrorDialog` 등 고급 대화상자는 미구현이다.
+- `Tk::After` 객체 스타일 API는 제공하지 않고 Widget·전역 함수 스타일만 지원한다.
 - `ROText`는 읽기 전용 키·붙여넣기 바인딩과 복사만 제공하며 기존 Perl 메뉴 통합은 없다.
 - `TextUndo`는 텍스트 스냅샷 기반 기본 undo/redo이며 태그·마크 보존과 원본의 모든 편집 메서드는 후속 과제다.
 - `Scrolled`는 기본 스크롤바 배치와 내부 위젯 위임만 제공하며 `o` 자동 숨김·기존 위젯에 붙는 `AddScrollbars`는 후속 과제다.
@@ -40,11 +45,11 @@
 
 1. Canvas group/grid 호환 계층
 2. JPEG·XBM·PNG·TixPixmap 이미지 회귀
-3. Tix 및 남은 대화상자·복합 위젯
+3. ColorDialog·FileSelect·ErrorDialog 및 Tix
 4. 기존 Tk 테스트를 네임스페이스만 바꿔 실행하는 패리티 매트릭스
 
 ## 검증
 
-- Tcl/Tk 8.6.18: **16개 프로그램·422건 통과**
-- 시스템 Tcl/Tk 8.6.17: **16개 프로그램·422건 통과**
-- Tk86 ASan/UBSan: **16개 프로그램·422건 통과**
+- Tcl/Tk 8.6.18: **16개 프로그램·439건 통과**
+- 시스템 Tcl/Tk 8.6.17: **16개 프로그램·439건 통과**
+- Tk86 ASan/UBSan: **16개 프로그램·439건 통과**

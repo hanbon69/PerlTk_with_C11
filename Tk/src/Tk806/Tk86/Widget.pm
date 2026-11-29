@@ -15,6 +15,8 @@ sub _tcl_value ($value) {
         if blessed ($value) && $value->isa ('Tk::Tk86::Variable');
     return $value->Name
         if blessed ($value) && $value->isa ('Tk::Tk86::Image');
+    return $value->Name
+        if blessed ($value) && $value->isa ('Tk::Tk86::Font');
     return $value->PathName
         if blessed ($value) && $value->isa ('Tk::Tk86::Widget');
     return $value
@@ -160,6 +162,18 @@ sub AUTOLOAD ( $self, @args ) {
     if ( $method eq 'TextUndo' ) {
         require Tk::Tk86::TextUndo;
         return Tk::Tk86::TextUndo->new ( $self, @args );
+    }
+    if ( $method eq 'DialogBox' ) {
+        require Tk::Tk86::DialogBox;
+        return Tk::Tk86::DialogBox->new ( $self, @args );
+    }
+    if ( $method eq 'Dialog' ) {
+        require Tk::Tk86::Dialog;
+        return Tk::Tk86::Dialog->new ( $self, @args );
+    }
+    if ( $method eq 'Font' ) {
+        require Tk::Tk86::Font;
+        return Tk::Tk86::Font->new ( $self, @args );
     }
     if ( $WIDGETS{$method} ) {
         my $file = "Tk/Tk86/$method.pm";
@@ -313,6 +327,77 @@ sub fileeventInfo ( $self, $file ) {
 sub doOneEvent ( $self, $flags = Tk::Tk86::ALL_EVENTS ) {
     $self->_require_alive;
     return Tk::Tk86::doOneEvent ($flags);
+}
+
+sub after ( $self, $milliseconds, $callback ) {
+    $self->_require_alive;
+    return Tk::Tk86::after ( $milliseconds, sub { return $callback-> (@_) } );
+}
+
+sub afterCancel ( $self, $id ) {
+    $self->_require_alive;
+    return Tk::Tk86::afterCancel ($id);
+}
+
+sub afterInfo ( $self, $id = undef ) {
+    $self->_require_alive;
+    return Tk::Tk86::afterInfo ($id);
+}
+
+sub clipEvents ($self) { return qw(Copy Cut Paste) }
+
+sub clipboardClear ($self) {
+    Tk::Tk86::invoke ( 'clipboard', 'clear' );
+    return;
+}
+
+sub clipboardAppend ( $self, @data ) {
+    shift @data if @data && $data[0] eq '--';
+    Tk::Tk86::invoke ( 'clipboard', 'append', @data );
+    return;
+}
+
+sub clipboardSet ( $self, @data ) {
+    $self->clipboardClear;
+    $self->clipboardAppend (@data);
+    return;
+}
+
+sub SelectionGet ( $self, @args ) {
+    return Tk::Tk86::invoke ( 'selection', 'get', @args );
+}
+
+sub clipboardGet ( $self, @args ) {
+    return $self->SelectionGet ( '-selection', 'CLIPBOARD', @args );
+}
+
+sub getSelected ($self) {
+    my $value = eval { $self->get ( 'sel.first', 'sel.last' ) };
+    return $@ ? undef : $value;
+}
+
+sub deleteSelected ($self) {
+    eval { $self->delete ( 'sel.first', 'sel.last' ) };
+    return;
+}
+
+sub clipboardCopy ($self) {
+    my $value = $self->getSelected;
+    $self->clipboardSet ( '--', $value ) if defined($value);
+    return $value;
+}
+
+sub clipboardCut ($self) {
+    my $value = $self->clipboardCopy;
+    $self->deleteSelected if defined($value);
+    return $value;
+}
+
+sub clipboardPaste ($self) {
+    my $value = $self->clipboardGet;
+    $self->insert ( 'insert', $value );
+    $self->SeeInsert if $self->can ('SeeInsert');
+    return;
 }
 
 sub Scrolled ( $self, $type, @args ) {

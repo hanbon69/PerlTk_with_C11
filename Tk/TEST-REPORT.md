@@ -246,7 +246,17 @@ LeakSanitizer는 Perl 인터프리터가 계장되지 않아 인터프리터 자
 - Tk86 ASan/UBSan: **16개 프로그램·422건 통과**, 오류 보고 0건
 - Tk86 빌드: 오류·경고 0건
 
-## 18. 남은 제한
+## 18. Tk86 Phase 12
+
+- `DialogBox`·`Dialog` 버튼·메시지·grab·선택 대기·명령 콜백
+- `Font` 생성·설정·actual·metrics·measure와 위젯 글꼴 옵션
+- Widget Clipboard·SelectionGet·After 래퍼
+- Tcl/Tk 8.6.18 참조 빌드: **16개 프로그램·439건 통과**
+- 시스템 Tcl/Tk 8.6.17: **16개 프로그램·439건 통과**
+- Tk86 ASan/UBSan: **16개 프로그램·439건 통과**, 오류 보고 0건
+- Tk86 빌드: 오류·경고 0건
+
+## 19. 남은 제한
 
 - Windows/MSWin32는 현재 범위에서 제외한다.
 - 32비트는 배제하지 않았지만 현재 빌드·런타임 검증은 **x86_64에서만** 수행했다.

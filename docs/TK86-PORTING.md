@@ -381,7 +381,20 @@ Text 파생 위젯의 기본 API를 추가했다.
 - Tk86 ASan/UBSan: **16개 프로그램·422건 통과**, 오류 보고 0건
 - Tk86 빌드: 오류·경고 0건
 
-## 16. 재현 방법
+## 16. Phase 12 결과
+
+대화상자와 Font·Clipboard·After 래퍼를 추가했다.
+
+- `Tk::Tk86::DialogBox`의 버튼·서브위젯·grab·선택 대기·명령 콜백
+- `Tk::Tk86::Dialog`의 메시지·비트맵·이미지·글꼴 표시
+- `Tk::Tk86::Font` 생성·설정·actual·metrics·measure·위젯 옵션
+- Widget `clipboard*`·`SelectionGet`·`after`·`afterCancel`·`afterInfo`
+- Tcl/Tk 8.6.18 참조 빌드: **16개 프로그램·439건 통과**
+- 시스템 Tcl/Tk 8.6.17: **16개 프로그램·439건 통과**
+- Tk86 ASan/UBSan: **16개 프로그램·439건 통과**, 오류 보고 0건
+- Tk86 빌드: 오류·경고 0건
+
+## 17. 재현 방법
 
 ```bash
 # 업스트림 Tcl/Tk 8.6.x 독립 빌드(기본 참조 버전 8.6.18)
@@ -409,7 +422,7 @@ TK86_PREFIX="$TK86_PREFIX" DISPLAY=:0 \
 Perl `SV`로 변환한다. Tcl 명령에서는 Perl CV를 `ClientData`로 보관해 콜백을
 호출한다. Phase 2에서는 Tcl 리스트와 PNG 바이너리의 기본 왕복도 검증했다.
 
-## 17. 다음 단계
+## 18. 다음 단계
 
 - 기존 위젯에 스크롤바를 붙이는 `AddScrollbars` 완성
 - Tcl 채널 쓰기·변환 필터와 추가 `Tk::IO` API 확장
@@ -418,7 +431,7 @@ Perl `SV`로 변환한다. Tcl 명령에서는 Perl CV를 `ClientData`로 보관
 - API 패리티 검증 후 `Tk86`을 최종 `Tk` 네임스페이스로 승격
 - 기준선 4370건 테스트와 최종 네임스페이스에서 비교
 
-## 18. 기여 모델
+## 19. 기여 모델
 
 세션 기록에서 확인된 기여 LLM은 다음과 같다. 모델 ID는 OpenCode 세션 메타데이터를
 기준으로 한다.

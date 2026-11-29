@@ -176,6 +176,56 @@ is ( $scrolled->scrollbars, '', 'Scrolled can hide both scrollbars' );
 $scrolled->pack;
 $scrolled->destroy;
 
+my $dialogSelection;
+my $dialogCommand;
+my $dialog = $mw->Dialog (
+    -title         => 'Tk86 question',
+    -text          => 'Proceed?',
+    -buttons       => [ 'OK', 'Cancel' ],
+    -cancel_button => 'Cancel',
+    -command       => sub { $dialogSelection = shift }
+);
+isa_ok ( $dialog, 'Tk::Tk86::Dialog' );
+is     ( $dialog->cget ('-text'), 'Proceed?', 'Dialog exposes its message' );
+isa_ok ( $dialog->Subwidget ('message'), 'Tk::Tk86::Label', 'Dialog advertises its message label' );
+$mw->after ( 1, sub { return $dialog->SelectButton ('OK') } );
+is ( $dialog->Show,    'OK', 'Dialog Show waits for a button selection' );
+is ( $dialogSelection, 'OK', 'Dialog command receives the selected button' );
+$dialog->destroy;
+
+my $font = $mw->Font ( -family => 'fixed', -size => 10 );
+isa_ok ( $font, 'Tk::Tk86::Font' );
+like   ( "$font", qr/^font\d+\z/, 'Font stringifies to its Tcl name' );
+$font->configure ( -weight => 'bold' );
+is     ( $font->cget ('-weight'), 'bold', 'Font configure updates attributes' );
+cmp_ok ( $font->measure ('Tk86'), '>', 0, 'Font measure returns a pixel width' );
+my @fontActual = $font->actual;
+ok ( scalar grep { $_ eq '-family' } @fontActual, 'Font actual returns option/value pairs' );
+my $fontLabel = $mw->Label ( -text => 'font', -font => $font );
+is ( $fontLabel->cget ('-font'), $font->Name, 'Font is accepted as a widget option' );
+$font->delete;
+
+my $entry = $mw->Entry;
+$entry->clipboardSet ( '--', 'clipboard text' );
+is ( $entry->clipboardGet, 'clipboard text', 'Clipboard set and get round-trip' );
+$entry->clipboardPaste;
+is ( $entry->get, 'clipboard text', 'Clipboard paste inserts into Entry' );
+
+my $afterHits = 0;
+my $afterId   = $mw->after ( 1, sub { $afterHits++ } );
+for ( 1 .. 20 ) {
+    $mw->doOneEvent ( Tk::Tk86::ALL_EVENTS | Tk::Tk86::DONT_WAIT );
+    last if $afterHits;
+}
+is ( $afterHits,                1,  'Widget after invokes its callback' );
+is ( $mw->afterInfo ($afterId), '', 'Widget afterInfo reports a completed timer' );
+my $cancelledAfter = $mw->after ( 60000, sub { return } );
+$mw->afterCancel ($cancelledAfter);
+is ( $mw->afterInfo ($cancelledAfter), '', 'Widget afterCancel cancels a timer' );
+$entry->destroy;
+$fontLabel->destroy;
+is ( callback_count (), 0, 'Dialog, Font, Clipboard and After release callbacks' );
+
 my $bitmapData = <<'XBM';
 #define im_width 2
 #define im_height 2
