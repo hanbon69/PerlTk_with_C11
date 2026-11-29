@@ -153,6 +153,14 @@ sub AUTOLOAD ( $self, @args ) {
         require Tk::Tk86::Optionmenu;
         return Tk::Tk86::Optionmenu->new ( $self, @args );
     }
+    if ( $method eq 'ROText' ) {
+        require Tk::Tk86::ROText;
+        return Tk::Tk86::ROText->new ( $self, @args );
+    }
+    if ( $method eq 'TextUndo' ) {
+        require Tk::Tk86::TextUndo;
+        return Tk::Tk86::TextUndo->new ( $self, @args );
+    }
     if ( $WIDGETS{$method} ) {
         my $file = "Tk/Tk86/$method.pm";
         require $file;

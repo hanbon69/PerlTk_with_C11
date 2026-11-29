@@ -125,6 +125,35 @@ $menubutton->destroy;
 $optionmenu->destroy;
 is ( callback_count (), 0, 'Menubutton and Optionmenu destroy release menu callbacks' );
 
+my $readOnly = $mw->ROText ( -width => 20, -height => 3 );
+isa_ok    ( $readOnly, 'Tk::Tk86::ROText' );
+is_deeply ( [ $readOnly->clipEvents ], ['Copy'], 'ROText allows clipboard copy' );
+$readOnly->Insert ( 'end', 'read only' );
+is ( $readOnly->Get ( '1.0', 'end-1c' ), 'read only', 'ROText supports programmatic insert' );
+is ( Tk::Tk86::invoke ( 'bind', $readOnly->PathName, '<BackSpace>' ),
+    'break', 'ROText blocks editing key bindings' );
+
+my $undoText = $mw->TextUndo ( -width => 20, -height => 3 );
+isa_ok ( $undoText, 'Tk::Tk86::TextUndo' );
+$undoText->Insert ( 'end', 'one' );
+$undoText->Insert ( 'end', ' two' );
+is ( $undoText->Get ( '1.0', 'end-1c' ), 'one two', 'TextUndo records inserts' );
+is ( $undoText->numberChanges,           2,         'TextUndo counts changes' );
+$undoText->undo;
+is ( $undoText->Get ( '1.0', 'end-1c' ), 'one', 'TextUndo undo restores previous text' );
+is ( $undoText->SizeRedo,                1,     'TextUndo tracks redo changes' );
+$undoText->redo;
+is ( $undoText->Get ( '1.0', 'end-1c' ), 'one two', 'TextUndo redo restores text' );
+$undoText->Delete ( '1.0', '1.1' );
+is ( $undoText->Get ( '1.0', 'end-1c' ), 'ne two', 'TextUndo records deletes' );
+$undoText->eventGenerate ('<<Tk86TextUndo>>');
+is ( $undoText->Get ( '1.0', 'end-1c' ), 'one two', 'TextUndo virtual event invokes undo' );
+$undoText->ResetUndo;
+is ( $undoText->numberChanges, 0, 'TextUndo ResetUndo clears history' );
+$readOnly->destroy;
+$undoText->destroy;
+is ( callback_count (), 0, 'ROText and TextUndo destroy release bind callbacks' );
+
 my $bitmapData = <<'XBM';
 #define im_width 2
 #define im_height 2

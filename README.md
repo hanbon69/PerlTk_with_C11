@@ -126,7 +126,8 @@ DISPLAY=:0 make test
   - Phase 7: Tcl 채널 기반 비블로킹 버퍼 IO와 구세대 채널·콜백 정리
   - Phase 8: Toplevel·Menu·Bitmap·Image 기반 API와 Canvas 하위 명령 패리티
   - Phase 9: `Menu::Item`, Menubutton·Optionmenu과 메뉴 콜백 수명
-  - 8.6.18·8.6.17 각각에서 Tk86 테스트 16개 프로그램·400건 통과
+  - Phase 10: ROText 읽기 전용 바인딩과 TextUndo 기본 undo/redo
+  - 8.6.18·8.6.17 각각에서 Tk86 테스트 16개 프로그램·414건 통과
   - 기존 Tk 8.4 API·자원 보존과 8.6 엔진을 분리해 검증
 
 ## 사용 LLM

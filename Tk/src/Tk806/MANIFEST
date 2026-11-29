@@ -2112,10 +2112,12 @@ Tk86/Optionmenu.pm
 Tk86/Panedwindow.pm
 Tk86/Photo.pm
 Tk86/Radiobutton.pm
+Tk86/ROText.pm
 Tk86/Scale.pm
 Tk86/Scrollbar.pm
 Tk86/Spinbox.pm
 Tk86/Text.pm
+Tk86/TextUndo.pm
 Tk86/Toplevel.pm
 Tk86/Variable.pm
 Tk86/Tk86.pm
