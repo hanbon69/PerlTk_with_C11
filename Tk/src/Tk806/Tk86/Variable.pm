@@ -11,6 +11,7 @@ my $NEXT_ID = 0;
 
 sub new ( $class, $target ) {
     my $type = ref($target);
+    $type = 'SCALAR' if $type eq 'REF';
     my $implementation;
     if ( $type eq 'SCALAR' ) {
         $implementation = 'Tk::Tk86::Variable';
@@ -36,10 +37,10 @@ sub new ( $class, $target ) {
         $initial = $$target;
     }
     elsif ( $type eq 'ARRAY' ) {
-        $initial = Tk::Tk86::list ( @{$target} );
+        $initial = [ @{$target} ];
     }
     else {
-        $initial = Tk::Tk86::list ( map { ( $_, $target->{$_} ) } sort keys %{$target} );
+        $initial = { %{$target} };
     }
 
     my $self;
@@ -99,11 +100,15 @@ sub _tied_object ( $class, $target, $name, $value ) {
 sub _sync_to_tcl ($self) {
     return if $self->{_syncing} || $self->{_destroyed};
     $self->{_syncing} = 1;
-    my $ok    = eval { Tk::Tk86::variableSet ( $self->{_name}, $self->_tcl_value ); 1 };
+    my $ok    = eval { Tk::Tk86::variableSet ( $self->{_name}, $self->_tcl_argument ); 1 };
     my $error = $@;
     $self->{_syncing} = 0;
     croak ($error) if !$ok;
     return;
+}
+
+sub _tcl_argument ($self) {
+    return $self->_tcl_value;
 }
 
 sub _tcl_value ($self) {
@@ -162,7 +167,7 @@ sub Detach ($self) {
     my $type   = ref($target);
     {
         no warnings 'untie';
-        if ( $type eq 'SCALAR' ) {
+        if ( $type eq 'SCALAR' || $type eq 'REF' ) {
             untie($$target);
         }
         elsif ( $type eq 'ARRAY' ) {
@@ -172,7 +177,7 @@ sub Detach ($self) {
             untie( %{$target} );
         }
     }
-    if ( $type eq 'SCALAR' ) {
+    if ( $type eq 'SCALAR' || $type eq 'REF' ) {
         $$target = $self->{_value};
     }
     elsif ( $type eq 'ARRAY' ) {
@@ -305,14 +310,17 @@ sub SPLICE ( $self, $offset, $length, @values ) {
     return wantarray ? @removed : ( defined $removed[-1] ? $removed[-1] : undef );
 }
 
+sub _tcl_argument ($self) {
+    return $self->{_value};
+}
+
 sub _tcl_value ($self) {
     return Tk::Tk86::list ( @{ $self->{_value} } );
 }
 
 sub _store_from_tcl ( $self, $value ) {
     return if $self->{_syncing} || $self->{_destroyed};
-    my @values = Tk::Tk86::splitList ($value);
-    $self->{_value} = \@values;
+    $self->{_value} = ref($value) eq 'ARRAY' ? $value : [ Tk::Tk86::splitList ($value) ];
     return;
 }
 
@@ -378,16 +386,28 @@ sub SCALAR ($self) {
     return scalar keys %{ $self->{_value} };
 }
 
+sub _tcl_argument ($self) {
+    return $self->{_value};
+}
+
 sub _tcl_value ($self) {
-    return Tk::Tk86::list ( map { ( $_, $self->{_value}{$_} ) } sort keys %{ $self->{_value} } );
+    return Tk::Tk86::dict ( map { ( $_, $self->{_value}{$_} ) } sort keys %{ $self->{_value} } );
 }
 
 sub _store_from_tcl ( $self, $value ) {
     return if $self->{_syncing} || $self->{_destroyed};
-    my @items = Tk::Tk86::splitList ($value);
-    croak ("Tk86 hash variable requires an even Tcl list") if @items % 2;
-    my %value = @items;
-    $self->{_value} = \%value;
+    if ( ref($value) eq 'HASH' ) {
+        $self->{_value} = $value;
+    }
+    elsif ( ref($value) eq 'ARRAY' ) {
+        croak ("Tk86 hash variable requires an even Tcl list") if @{$value} % 2;
+        $self->{_value} = { @{$value} };
+    }
+    else {
+        my @items = Tk::Tk86::splitList ($value);
+        croak ("Tk86 hash variable requires an even Tcl list") if @items % 2;
+        $self->{_value} = {@items};
+    }
     return;
 }
 

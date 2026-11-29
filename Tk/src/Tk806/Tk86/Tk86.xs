@@ -4,6 +4,7 @@
 #include <XSUB.h>
 #include <limits.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <tcl.h>
 #include <tk.h>
@@ -87,6 +88,149 @@ static Tcl_Obj *SVToTclObj(pTHX_ SV *sv) {
     return Tcl_NewStringObj(value, (int) length);
 }
 
+static Tcl_Obj *SVToTclObjDeep(pTHX_ SV *sv, int depth);
+
+static Tcl_Obj *PerlArrayToTcl(pTHX_ SV *sv, int depth) {
+    AV *array = (AV *) SvRV(sv);
+    SSize_t count = av_count(array);
+    Tcl_Obj **objects;
+    Tcl_Obj *list;
+    SSize_t i;
+
+    if (count > INT_MAX) {
+        croak("Perl array is too large for Tcl");
+    }
+    objects = (Tcl_Obj **) ckalloc((size_t) (count ? count : 1) * sizeof(Tcl_Obj *));
+    for (i = 0; i < count; i++) {
+        SV **item = av_fetch(array, i, 0);
+        objects[i] = item ? SVToTclObjDeep(aTHX_ *item, depth + 1)
+                          : Tcl_NewStringObj("", 0);
+        Tcl_IncrRefCount(objects[i]);
+    }
+    list = Tcl_NewListObj((int) count, objects);
+    for (i = 0; i < count; i++) {
+        Tcl_DecrRefCount(objects[i]);
+    }
+    ckfree(objects);
+    return list;
+}
+
+static int CompareHashEntries(const void *left, const void *right) {
+    const HE *a = *(HE * const *) left;
+    const HE *b = *(HE * const *) right;
+    return strcmp(HeKEY(a), HeKEY(b));
+}
+
+static Tcl_Obj *PerlHashToTcl(pTHX_ SV *sv, int depth) {
+    HV *hash = (HV *) SvRV(sv);
+    Tcl_Obj *dict = Tcl_NewDictObj();
+    STRLEN count = HvUSEDKEYS(hash);
+    HE **entries;
+    STRLEN i;
+
+    if (count > (STRLEN) INT_MAX) {
+        Tcl_DecrRefCount(dict);
+        croak("Perl hash is too large for Tcl");
+    }
+    entries = (HE **) ckalloc((size_t) (count ? count : 1) * sizeof(HE *));
+    hv_iterinit(hash);
+    for (i = 0; i < count; i++) {
+        entries[i] = hv_iternext(hash);
+    }
+    qsort(entries, count, sizeof(HE *), CompareHashEntries);
+    for (i = 0; i < count; i++) {
+        HE *entry = entries[i];
+        Tcl_Obj *key = Tcl_NewStringObj(HeKEY(entry), HeKLEN(entry));
+        Tcl_Obj *value = SVToTclObjDeep(aTHX_ HeVAL(entry), depth + 1);
+        int code;
+        Tcl_IncrRefCount(key);
+        Tcl_IncrRefCount(value);
+        code = Tcl_DictObjPut(tk86Interp, dict, key, value);
+        Tcl_DecrRefCount(key);
+        Tcl_DecrRefCount(value);
+        if (code != TCL_OK) {
+            ckfree(entries);
+            Tcl_DecrRefCount(dict);
+            croak("cannot build Tcl dictionary: %s", Tcl_GetStringResult(tk86Interp));
+        }
+    }
+    ckfree(entries);
+    return dict;
+}
+
+static Tcl_Obj *SVToTclObjDeep(pTHX_ SV *sv, int depth) {
+    SV *value;
+
+    if (depth > 64) {
+        croak("Perl data structure nesting is too deep");
+    }
+    if (!SvROK(sv) || IsBinarySV(sv) || sv_isobject(sv)) {
+        return SVToTclObj(aTHX_ sv);
+    }
+    value = SvRV(sv);
+    if (SvTYPE(value) == SVt_PVAV) {
+        return PerlArrayToTcl(aTHX_ sv, depth);
+    }
+    if (SvTYPE(value) == SVt_PVHV) {
+        return PerlHashToTcl(aTHX_ sv, depth);
+    }
+    if (SvTYPE(value) == SVt_IV || SvTYPE(value) == SVt_NV ||
+        SvTYPE(value) == SVt_PV || SvTYPE(value) == SVt_PVIV ||
+        SvTYPE(value) == SVt_PVNV || SvTYPE(value) == SVt_PVMG) {
+        return SVToTclObjDeep(aTHX_ value, depth + 1);
+    }
+    return SVToTclObj(aTHX_ sv);
+}
+
+static SV *TclObjToPerlDeep(pTHX_ Tcl_Obj *obj, int depth) {
+    const Tcl_ObjType *type;
+    const Tcl_ObjType *dictType;
+    const Tcl_ObjType *listType;
+
+    if (depth > 64) {
+        croak("Tcl data structure nesting is too deep");
+    }
+    type = obj->typePtr;
+    dictType = Tcl_GetObjType("dict");
+    listType = Tcl_GetObjType("list");
+    if (dictType != NULL && type == dictType) {
+        HV *hash = newHV();
+        Tcl_DictSearch search;
+        Tcl_Obj *keyObj;
+        Tcl_Obj *valueObj;
+        int done;
+
+        Tcl_DictObjFirst(tk86Interp, obj, &search, &keyObj, &valueObj, &done);
+        while (!done) {
+            SV *key = TclObjToSV(aTHX_ keyObj);
+            STRLEN length;
+            char *bytes = SvPV(key, length);
+            SV *value = TclObjToPerlDeep(aTHX_ valueObj, depth + 1);
+            hv_store(hash, bytes, length, value, 0);
+            SvREFCNT_dec(key);
+            Tcl_DictObjNext(&search, &keyObj, &valueObj, &done);
+        }
+        return newRV_noinc((SV *) hash);
+    }
+    if (listType != NULL && type == listType) {
+        Tcl_Obj **objects;
+        int count;
+        int i;
+        AV *array;
+
+        if (Tcl_ListObjGetElements(tk86Interp, obj, &count, &objects) != TCL_OK) {
+            croak("invalid Tcl list: %s", Tcl_GetStringResult(tk86Interp));
+        }
+        array = newAV();
+        av_extend(array, count);
+        for (i = 0; i < count; i++) {
+            av_push(array, TclObjToPerlDeep(aTHX_ objects[i], depth + 1));
+        }
+        return newRV_noinc((SV *) array);
+    }
+    return TclObjToSV(aTHX_ obj);
+}
+
 static char *PerlVariableTrace(ClientData clientData, Tcl_Interp *interp,
                                const char *name1, const char *name2, int flags) {
     dTHX;
@@ -113,7 +257,7 @@ static char *PerlVariableTrace(ClientData clientData, Tcl_Interp *interp,
     XPUSHs(target);
     {
         Tcl_Obj *value = Tcl_GetVar2Ex(interp, name1, name2, TCL_GLOBAL_ONLY);
-        XPUSHs(sv_2mortal(value ? TclObjToSV(aTHX_ value) : newSV(0)));
+        XPUSHs(sv_2mortal(value ? TclObjToPerlDeep(aTHX_ value, 0) : newSV(0)));
     }
     PUTBACK;
     count = call_method("_store_from_tcl", G_SCALAR | G_EVAL);
@@ -727,7 +871,7 @@ CODE:
             croak("Tk86 variable trace target is invalid");
         }
         CheckSVLength(aTHX_ value);
-        valueObj = SVToTclObj(aTHX_ value);
+        valueObj = SVToTclObjDeep(aTHX_ value, 0);
         stored = Tcl_SetVar2Ex(tk86Interp, name, NULL, valueObj, TCL_GLOBAL_ONLY);
         if (stored == NULL) {
             Tcl_DecrRefCount(valueObj);
@@ -754,7 +898,7 @@ CODE:
         Tcl_Obj *stored;
         RequireInterp(aTHX);
         CheckSVLength(aTHX_ value);
-        valueObj = SVToTclObj(aTHX_ value);
+        valueObj = SVToTclObjDeep(aTHX_ value, 0);
         stored = Tcl_SetVar2Ex(tk86Interp, name, NULL, valueObj, TCL_GLOBAL_ONLY);
         if (stored == NULL) {
             Tcl_DecrRefCount(valueObj);
@@ -815,7 +959,7 @@ CODE:
         }
         objv = (Tcl_Obj **) ckalloc((size_t) (items ? items : 1) * sizeof(Tcl_Obj *));
         for (i = 0; i < items; i++) {
-            objv[i] = SVToTclObj(aTHX_ ST(i));
+            objv[i] = SVToTclObjDeep(aTHX_ ST(i), 0);
             Tcl_IncrRefCount(objv[i]);
         }
         listObj = Tcl_NewListObj(items, objv);
@@ -826,6 +970,43 @@ CODE:
         }
         Tcl_DecrRefCount(listObj);
         ckfree(objv);
+    }
+OUTPUT:
+    RETVAL
+
+SV *
+dict(...)
+CODE:
+    {
+        Tcl_Obj *dictObj;
+        int i;
+        int length = 0;
+        const char *value;
+        RequireInterp(aTHX);
+        if (items % 2 != 0) {
+            croak("Tcl dictionary requires key/value pairs");
+        }
+        for (i = 0; i < items; i++) {
+            CheckSVLength(aTHX_ ST(i));
+        }
+        dictObj = Tcl_NewDictObj();
+        for (i = 0; i < items; i += 2) {
+            Tcl_Obj *key = SVToTclObjDeep(aTHX_ ST(i), 0);
+            Tcl_Obj *item = SVToTclObjDeep(aTHX_ ST(i + 1), 0);
+            int code;
+            Tcl_IncrRefCount(key);
+            Tcl_IncrRefCount(item);
+            code = Tcl_DictObjPut(tk86Interp, dictObj, key, item);
+            Tcl_DecrRefCount(key);
+            Tcl_DecrRefCount(item);
+            if (code != TCL_OK) {
+                Tcl_DecrRefCount(dictObj);
+                croak("cannot build Tcl dictionary: %s", Tcl_GetStringResult(tk86Interp));
+            }
+        }
+        value = Tcl_GetStringFromObj(dictObj, &length);
+        RETVAL = TclStringToSV(aTHX_ value, length);
+        Tcl_DecrRefCount(dictObj);
     }
 OUTPUT:
     RETVAL

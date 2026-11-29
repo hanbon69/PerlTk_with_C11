@@ -139,6 +139,66 @@ is_deeply ( \%hash, { x => 9 }, 'invalid dictionary leaves Perl hash unchanged' 
 $hashVariable->Release;
 ok ( !tied(%hash), 'hash variable release unties hash' );
 
+is (
+    Tk::Tk86::dict ( 'a', 1, 'b', [ 2, 3 ] ),
+    'a 1 b {2 3}',
+    'dict builder converts nested Perl structures'
+);
+
+my $cycle = [];
+push @{$cycle}, $cycle;
+my $cycleError   = eval { Tk::Tk86::variable ( [$cycle] ); 1 };
+my $cycleMessage = $@;
+ok   ( !$cycleError, 'cyclic Perl structures are rejected' );
+like ( $cycleMessage, qr/nesting is too deep/, 'cyclic structures report the nesting limit' );
+
+my @nestedItems = ( [ 1, 2 ], { a => [ 3, 4 ] } );
+my $nestedList  = Tk::Tk86::variable ( \@nestedItems );
+my $nestedName  = $nestedList->Name;
+Tk::Tk86::eval ("set $nestedName [list [list x y] [dict create b [list 5 6]]]");
+is_deeply (
+    \@nestedItems,
+    [ [ 'x', 'y' ], { b => [ 5, 6 ] } ],
+    'Tcl nested list and dictionary update Perl array elements'
+);
+$nestedItems[0] = [ 7, 8 ];
+is (
+    Tk::Tk86::variableGet ($nestedName),
+    '{7 8} {b {5 6}}',
+    'Perl nested structures update the Tcl list'
+);
+
+my $nestedScalar = { a => [ 1, 2 ] };
+my $nestedValue  = Tk::Tk86::variable ( \$nestedScalar );
+my $scalarName   = $nestedValue->Name;
+Tk::Tk86::eval ("dict set $scalarName a [list 3 4]");
+is_deeply ( $nestedScalar, { a => [ 3, 4 ] }, 'Tcl dictionary updates a nested Perl scalar value' );
+$nestedScalar = { b => [ 5, 6 ] };
+is (
+    Tk::Tk86::variableGet ($scalarName),
+    'b {5 6}',
+    'Perl nested scalar value updates Tcl dictionary'
+);
+
+my %nestedHash   = ( a => [ 1, 2 ], b => { c => 3 } );
+my $deepHash     = Tk::Tk86::variable ( \%nestedHash );
+my $deepHashName = $deepHash->Name;
+Tk::Tk86::eval ("dict set $deepHashName a [list 7 8]");
+is_deeply (
+    \%nestedHash,
+    { a => [ 7, 8 ], b => { c => 3 } },
+    'Tcl dictionary preserves nested Perl hash values'
+);
+$nestedHash{b} = { c => 4 };
+is (
+    Tk::Tk86::variableGet ( $deepHash->Name ),
+    'a {7 8} b {c 4}',
+    'Perl nested hash value updates Tcl dictionary'
+);
+$deepHash->Release;
+$nestedList->Release;
+$nestedValue->Release;
+
 my $publicValue = 'A';
 my $variable    = Tk::Tk86::variable ( \$publicValue );
 isa_ok ( $variable, 'Tk::Tk86::Variable' );

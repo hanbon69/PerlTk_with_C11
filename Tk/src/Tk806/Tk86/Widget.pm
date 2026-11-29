@@ -65,7 +65,7 @@ sub _prepare_options ( $self, $newCallbacks, $newVariables, %args ) {
                 $newCallbacks->{$name} = $command;
                 push @options, $name, $command;
             }
-            elsif ( $name =~ /variable\z/i && ref($value) =~ /^(?:SCALAR|ARRAY|HASH)$/ ) {
+            elsif ( $name =~ /variable\z/i && ref($value) =~ /^(?:SCALAR|REF|ARRAY|HASH)$/ ) {
                 my $variable = Tk::Tk86::variable ($value);
                 $newVariables->{$name} = $variable;
                 push @options, $name, $variable->Name;
