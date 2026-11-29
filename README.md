@@ -130,7 +130,8 @@ DISPLAY=:0 make test
   - Phase 11: `Scrolled` 파생 프레임·스크롤바 배치·내부 위젯 위임
   - Phase 12: DialogBox·Dialog, Font, Clipboard·After 래퍼
   - Phase 13: ErrorDialog·스택 추적·오류 리포터·정리 콜백
-  - 8.6.18·8.6.17 각각에서 Tk86 테스트 17개 프로그램·446건 통과
+  - Phase 14: ColorSelect·ColorDialog와 RGB/HSB/CMY 색상 편집
+  - 8.6.18·8.6.17 각각에서 Tk86 테스트 18개 프로그램·458건 통과
   - 기존 Tk 8.4 API·자원 보존과 8.6 엔진을 분리해 검증
 
 ## 사용 LLM

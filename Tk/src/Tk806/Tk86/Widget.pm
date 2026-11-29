@@ -175,6 +175,14 @@ sub AUTOLOAD ( $self, @args ) {
         require Tk::Tk86::ErrorDialog;
         return Tk::Tk86::ErrorDialog->new ( $self, @args );
     }
+    if ( $method eq 'ColorSelect' ) {
+        require Tk::Tk86::ColorSelect;
+        return Tk::Tk86::ColorSelect->new ( $self, @args );
+    }
+    if ( $method eq 'ColorDialog' ) {
+        require Tk::Tk86::ColorDialog;
+        return Tk::Tk86::ColorDialog->new ( $self, @args );
+    }
     if ( $method eq 'Font' ) {
         require Tk::Tk86::Font;
         return Tk::Tk86::Font->new ( $self, @args );

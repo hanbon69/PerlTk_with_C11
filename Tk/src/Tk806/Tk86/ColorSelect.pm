@@ -1,0 +1,267 @@
+package Tk::Tk86::ColorSelect;
+use v5.44;
+use utf8;
+use Carp;
+use parent 'Tk::Tk86::Frame';
+use Tk::Tk86 ();
+
+sub new ( $class, $parent, %args ) {
+    my $color = delete $args{-color}       // delete $args{-initialcolor};
+    my $space = delete $args{-color_space} // 'hsb';
+    my $self  = $class->_create ( $parent, 'frame', 'colorselect', %args );
+    $self->{_color}       = defined($color) ? $color : $self->cget ('-background');
+    $self->{_entry}       = $self->{_color};
+    $self->{_color_space} = $space;
+    $self->{_labels}      = [qw(zero one two)];
+
+    my $left  = $self->Frame;
+    my $names = $self->Listbox (
+        -width           => 20,
+        -height          => 12,
+        -relief          => 'sunken',
+        -borderwidth     => 2,
+        -exportselection => 0
+    );
+    my $scroll = $self->Scrollbar (
+        -orient      => 'vertical',
+        -command     => [ 'yview', $names ],
+        -relief      => 'sunken',
+        -borderwidth => 2
+    );
+    $names->configure ( -yscrollcommand => [ 'set', $scroll ] );
+    $names->pack  ( -side => 'left' );
+    $scroll->pack ( -side => 'right', -fill => 'y' );
+    $left->pack   ( -side => 'left',  -padx => '0.25c', -pady => '0.25c' );
+    $self->{_names} = $names;
+
+    my $middle = $self->Frame;
+    $middle->pack ( -side => 'left', -expand => 1, -fill => 'y' );
+    my $spaces = $self->Optionmenu (
+        -variable => \$self->{_color_space},
+        -command  => sub { return $self->color_space (shift) },
+        -options  => [
+            [ 'HSB color space' => 'hsb' ],
+            [ 'RGB color space' => 'rgb' ],
+            [ 'CMY color space' => 'cmy' ],
+        ]
+    );
+    $spaces->pack ( -side => 'top', -fill => 'x' );
+    $self->{_scale_labels} = [];
+    $self->{_scales}       = [];
+
+    for my $i ( 0 .. 2 ) {
+        my $row = $self->Frame;
+        $row->pack ( -side => 'top', -expand => 1, -fill => 'x' );
+        my $label = $self->Label ( -textvariable => \$self->{_labels}[$i] );
+        my $scale = $self->Scale (
+            -from    => 0,
+            -to      => 1000,
+            -length  => '6c',
+            -orient  => 'horizontal',
+            -command => sub { return $self->scale_changed ( $i, @_ ) }
+        );
+        $label->pack ( -side => 'top', -anchor => 'w' );
+        $scale->pack ( -side => 'top', -anchor => 'w' );
+        push @{ $self->{_scale_labels} }, $label;
+        push @{ $self->{_scales} },       $scale;
+    }
+    my $nameRow = $self->Frame;
+    $nameRow->pack ( -side => 'top', -fill => 'x' );
+    $self->Label ( -text => 'Name:' )->pack ( -side => 'left' );
+    my $entry = $self->Entry (
+        -relief       => 'sunken',
+        -borderwidth  => 2,
+        -textvariable => \$self->{_entry},
+        -width        => 12
+    );
+    $entry->pack ( -side => 'right', -expand => 1, -fill => 'x' );
+    $entry->bind ( '<Return>', sub { return $self->color ( $self->{_entry} ) } );
+    $self->{_entry_widget} = $entry;
+
+    my $right = $self->Frame;
+    $right->pack ( -side => 'right', -padx => '0.25c', -pady => '0.25c' );
+    my $swatch     = $self->Canvas       ( -width => '2.5c', -height => '4c' );
+    my $swatchItem = $swatch->createOval ( '0.3c', '0.3c', '2.2c', '3.7c' );
+    $swatch->pack ( -side => 'top', -expand => 1, -fill => 'both' );
+    my $value = $self->Label ( -textvariable => \$self->{_color}, -width => 13 );
+    $value->pack ( -side => 'bottom', -pady => '0.25c' );
+    $self->{_swatch}      = $swatch;
+    $self->{_swatch_item} = $swatchItem;
+
+    $names->bind (
+        '<<ListboxSelect>>',
+        sub {
+            my @selected = Tk::Tk86::splitList ( $names->get ( 'sel.first', 'sel.last' ) );
+            $self->color ( $selected[0] ) if @selected;
+            return;
+        }
+    );
+    $self->_load_names;
+    $self->color ( $self->{_color} );
+    return $self;
+}
+
+sub _load_names ($self) {
+    my @paths = qw(
+        /usr/share/X11/rgb.txt /usr/lib/X11/rgb.txt /usr/local/lib/X11/rgb.txt
+        /etc/X11/rgb.txt
+    );
+    for my $path (@paths) {
+        next unless open( my $fh, '<', $path );
+        my @names;
+        while ( my $line = <$fh> ) {
+            next if $line =~ /^\s*!/;
+            my @fields = split ' ', $line;
+            next if @fields < 4;
+            my $name = join ' ', @fields[ 3 .. $#fields ];
+            my $ok   = eval { $self->rgb ($name); 1 };
+            push @names, $name if $ok;
+        }
+        close($fh);
+        $self->{_names}->insert ( 'end', @names ) if @names;
+        last;
+    }
+    return;
+}
+
+sub rgb ( $self, $name ) {
+    return Tk::Tk86::splitList ( Tk::Tk86::invoke ( 'winfo', 'rgb', $self->{_path}, $name ) );
+}
+
+sub Hex ( $self, @rgb ) {
+    @rgb = $self->rgb ( $rgb[0] ) if @rgb == 1;
+    return sprintf '#%04x%04x%04x', @rgb;
+}
+
+sub hsvToRgb ( $self, $hue, $sat, $value ) {
+    my $v = int( 65535 * $value );
+    return ( $v, $v, $v ) if $sat == 0;
+    $hue *= 6;
+    $hue = 0 if $hue >= 6;
+    my $i = int($hue);
+    my $f = $hue - $i;
+    my $p = int( 65535 * $value * ( 1 - $sat ) );
+    my $q = int( 65535 * $value * ( 1 - $sat * $f ) );
+    my $t = int( 65535 * $value * ( 1 - $sat * ( 1 - $f ) ) );
+    return ( $v, $t, $p ) if $i == 0;
+    return ( $q, $v, $p ) if $i == 1;
+    return ( $p, $v, $t ) if $i == 2;
+    return ( $p, $q, $v ) if $i == 3;
+    return ( $t, $p, $v ) if $i == 4;
+    return ( $v, $p, $q );
+}
+
+sub rgbToHsv ( $self, $red, $green, $blue ) {
+    my ( $r, $g, $b ) = map { $_ / 65535 } ( $red, $green, $blue );
+    my $max = $r > $g ? $r : $g;
+    $max = $b if $b > $max;
+    my $min = $r < $g ? $r : $g;
+    $min = $b if $b < $min;
+    my $delta = $max - $min;
+    return ( 0, 0, $max ) if $delta == 0;
+    my $hue;
+
+    if ( $max == $r ) {
+        $hue = ( $g - $b ) / $delta;
+    }
+    elsif ( $max == $g ) {
+        $hue = 2 + ( $b - $r ) / $delta;
+    }
+    else {
+        $hue = 4 + ( $r - $g ) / $delta;
+    }
+    $hue /= 6;
+    $hue++ if $hue < 0;
+    return ( $hue, $delta / $max, $max );
+}
+
+sub color_space ( $self, $space = undef ) {
+    if ( defined($space) ) {
+        $space = 'hsb' unless $space =~ /^(?:hsb|rgb|cmy)$/;
+        $self->{_color_space} = $space;
+        my %labels = (
+            hsb => [qw(Hue Saturation Brightness)],
+            rgb => [qw(Red Green Blue)],
+            cmy => [qw(Cyan Magenta Yellow)],
+        );
+        $self->{_labels} = [ @{ $labels{$space} } ];
+        $self->set_scales;
+    }
+    return $self->{_color_space};
+}
+
+sub set_scales ($self) {
+    return unless defined $self->{_color};
+    return unless ref( $self->{_scales} ) eq 'ARRAY' && @{ $self->{_scales} } == 3;
+    my @rgb = $self->rgb ( $self->{_color} );
+    my @values;
+    if ( $self->{_color_space} eq 'hsb' ) {
+        @values = $self->rgbToHsv (@rgb);
+    }
+    elsif ( $self->{_color_space} eq 'cmy' ) {
+        @values = map { 1 - $_ / 65535 } @rgb;
+    }
+    else {
+        @values = map { $_ / 65535 } @rgb;
+    }
+    for my $i ( 0 .. 2 ) {
+        $self->{_scales}[$i]->set ( int( $values[$i] * 1000 + 0.5 ) );
+    }
+    return;
+}
+
+sub scale_changed ( $self, $index, $value ) {
+    return unless defined $self->{_color};
+    my @rgb    = $self->rgb ( $self->{_color} );
+    my @values = map { $self->{_scales}[$_]->get / 1000 } 0 .. 2;
+    if ( $self->{_color_space} eq 'hsb' ) {
+        @rgb = $self->hsvToRgb (@values);
+    }
+    elsif ( $self->{_color_space} eq 'cmy' ) {
+        @rgb = map { int( ( 1 - $_ ) * 65535 ) } @values;
+    }
+    else {
+        @rgb = map { int( $_ * 65535 ) } @values;
+    }
+    $self->{_color} = $self->Hex (@rgb);
+    $self->{_entry} = $self->{_color};
+    $self->{_swatch}->itemConfigure ( $self->{_swatch_item}, -fill => $self->{_color} );
+    return;
+}
+
+sub color ( $self, $name = undef ) {
+    if ( defined($name) && length($name) ) {
+        if ( $name eq 'cancel' ) {
+            $self->{_color} = undef;
+            $self->{_entry} = '';
+            return;
+        }
+        my $ok = eval { $self->rgb ($name); 1 };
+        croak ("invalid Tk86 color: $name") unless $ok;
+        $self->{_color} = $name;
+        $self->{_entry} = $name;
+        $self->{_swatch}->itemConfigure (
+            $self->{_swatch_item},
+            -fill    => $name,
+            -outline => $name
+        );
+        $self->set_scales;
+    }
+    return $self->{_color};
+}
+
+sub configure ( $self, %args ) {
+    $self->color       ( $args{-color} )        if exists $args{-color};
+    $self->color       ( $args{-initialcolor} ) if exists $args{-initialcolor};
+    $self->color_space ( $args{-color_space} )  if exists $args{-color_space};
+    delete @args{qw(-color -initialcolor -color_space)};
+    return $self->SUPER::configure (%args);
+}
+
+sub cget ( $self, $option ) {
+    return $self->color       if $option eq '-color' || $option eq '-initialcolor';
+    return $self->color_space if $option eq '-color_space';
+    return $self->SUPER::cget ($option);
+}
+
+1;

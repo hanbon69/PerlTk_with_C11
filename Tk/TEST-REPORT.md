@@ -267,7 +267,17 @@ LeakSanitizer는 Perl 인터프리터가 계장되지 않아 인터프리터 자
 - Tk86 ASan/UBSan: **17개 프로그램·446건 통과**, 오류 보고 0건
 - Tk86 빌드: 오류·경고 0건
 
-## 20. 남은 제한
+## 20. Tk86 Phase 14
+
+- `ColorSelect` named color·RGB/HSB/CMY 스케일·미리보기
+- 색상 변환·16비트 RGB hex·색상 공간 전환 API
+- `ColorDialog` Accept·Cancel·grab·선택 대기
+- Tcl/Tk 8.6.18 참조 빌드: **18개 프로그램·458건 통과**
+- 시스템 Tcl/Tk 8.6.17: **18개 프로그램·458건 통과**
+- Tk86 ASan/UBSan: **18개 프로그램·458건 통과**, 오류 보고 0건
+- Tk86 빌드: 오류·경고 0건
+
+## 21. 남은 제한
 
 - Windows/MSWin32는 현재 범위에서 제외한다.
 - 32비트는 배제하지 않았지만 현재 빌드·런타임 검증은 **x86_64에서만** 수행했다.
