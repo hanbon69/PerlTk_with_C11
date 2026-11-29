@@ -2164,6 +2164,7 @@ Tk86/t/fileevent.t
 Tk86/t/fileselect.t
 Tk86/t/guard.t
 Tk86/t/io.t
+Tk86/t/jpeg.t
 Tk86/t/parity86.t
 Tk86/t/pgm.t
 Tk86/t/photo86.t

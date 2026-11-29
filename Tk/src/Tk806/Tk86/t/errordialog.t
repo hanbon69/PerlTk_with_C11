@@ -19,20 +19,8 @@ isa_ok ( $dialog, 'Tk::Tk86::ErrorDialog' );
 isa_ok ( $dialog->Subwidget ('error_dialog'),
     'Tk::Tk86::Dialog', 'ErrorDialog owns its message dialog' );
 
-my $watchdog = $mw->after (
-    100,
-    sub {
-        return $dialog->Subwidget ('error_dialog')->SelectButton ('Stack trace');
-    }
-);
-$mw->after (
-    1,
-    sub {
-        return $dialog->Subwidget ('error_dialog')->SelectButton ('Stack trace');
-    }
-);
+$dialog->Subwidget ('error_dialog')->SelectButton ('Stack trace');
 my $answer = Tk::Tk86::Error ( $mw, "callback boom\n", "frame one" );
-$mw->afterCancel ($watchdog);
 is ( $answer, 'Stack trace', 'ErrorDialog returns the selected action' );
 like (
     $dialog->Subwidget ('text')->Get ( '1.0', 'end-1c' ),

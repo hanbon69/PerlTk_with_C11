@@ -132,7 +132,8 @@ DISPLAY=:0 make test
   - Phase 13: ErrorDialog·스택 추적·오류 리포터·정리 콜백
   - Phase 14: ColorSelect·ColorDialog와 RGB/HSB/CMY 색상 편집
   - Phase 15: FileSelect 디렉터리·파일 목록·필터·생성·모달 선택
-  - 8.6.18·8.6.17 각각에서 Tk86 테스트 19개 프로그램·469건 통과
+  - Phase 16: 시스템 libjpeg 기반 JPEG 파일·바이너리 읽기
+  - 8.6.18·8.6.17 각각에서 Tk86 테스트 20개 프로그램·480건 통과
   - 기존 Tk 8.4 API·자원 보존과 8.6 엔진을 분리해 검증
 
 ## 사용 LLM

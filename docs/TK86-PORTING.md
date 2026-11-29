@@ -431,7 +431,20 @@ Text 파생 위젯의 기본 API를 추가했다.
 - Tk86 ASan/UBSan: **19개 프로그램·469건 통과**, 오류 보고 0건
 - Tk86 빌드: 오류·경고 0건
 
-## 20. 재현 방법
+## 20. Phase 16 결과
+
+시스템 libjpeg를 이용한 JPEG 읽기 경로를 추가했다.
+
+- `Tk::Tk86::jpegToPpm`으로 JPEG를 RGB PPM으로 디코딩
+- `Tk::Tk86::Photo`의 `-file`, `-data -format jpeg`, `read` 경로 연동
+- 그레이스케일 확장, 크기·오버플로 검사, libjpeg 오류 전달
+- 기존 PNG·PGM Photo 읽기 회귀 유지
+- Tcl/Tk 8.6.18 참조 빌드: **20개 프로그램·480건 통과**
+- 시스템 Tcl/Tk 8.6.17: **20개 프로그램·480건 통과**
+- Tk86 ASan/UBSan: **20개 프로그램·480건 통과**, 오류 보고 0건
+- Tk86 빌드: 오류·경고 0건
+
+## 21. 재현 방법
 
 ```bash
 # 업스트림 Tcl/Tk 8.6.x 독립 빌드(기본 참조 버전 8.6.18)
@@ -459,7 +472,7 @@ TK86_PREFIX="$TK86_PREFIX" DISPLAY=:0 \
 Perl `SV`로 변환한다. Tcl 명령에서는 Perl CV를 `ClientData`로 보관해 콜백을
 호출한다. Phase 2에서는 Tcl 리스트와 PNG 바이너리의 기본 왕복도 검증했다.
 
-## 21. 다음 단계
+## 22. 다음 단계
 
 - 기존 위젯에 스크롤바를 붙이는 `AddScrollbars` 완성
 - Tcl 채널 쓰기·변환 필터와 추가 `Tk::IO` API 확장
@@ -468,7 +481,7 @@ Perl `SV`로 변환한다. Tcl 명령에서는 Perl CV를 `ClientData`로 보관
 - API 패리티 검증 후 `Tk86`을 최종 `Tk` 네임스페이스로 승격
 - 기준선 4370건 테스트와 최종 네임스페이스에서 비교
 
-## 22. 기여 모델
+## 23. 기여 모델
 
 세션 기록에서 확인된 기여 LLM은 다음과 같다. 모델 ID는 OpenCode 세션 메타데이터를
 기준으로 한다.

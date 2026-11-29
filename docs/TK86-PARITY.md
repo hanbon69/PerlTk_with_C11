@@ -1,6 +1,6 @@
 # Tk86 API 패리티 현황
 
-> 기준: `tk86-porting` Phase 15
+> 기준: `tk86-porting` Phase 16
 > 공개 네임스페이스: `Tk::Tk86`
 > 최종 `Tk` 승격 전까지 아래 표는 진행 상황이며 완전 호환을 의미하지 않는다.
 
@@ -21,7 +21,7 @@
 | Font | 구현 | 생성·설정·실제 속성·metrics·measure·위젯 옵션 |
 | Clipboard·After | 구현 | Widget 메서드 래퍼와 타이머 등록·취소·조회 |
 | ttk | 구현 | 18개 위젯, Style·Treeview 태그·Notebook 등 |
-| Photo·Bitmap | 구현 | 공통 Image 기반, PNG Photo와 XBM Bitmap |
+| Photo·Bitmap | 부분 구현 | 공통 Image 기반, PNG/GIF/PPM, libjpeg JPEG 읽기, XBM Bitmap |
 | Canvas | 부분 구현 | 표준 아이템·태그·8.6 `imove`/`moveto`/`rChars`, scan/select/raise/lower |
 | Text·Entry | 부분 구현 | Tcl 8.6 명령, ROText 읽기 전용 바인딩, TextUndo 기본 undo/redo |
 | 이벤트·타이머 | 구현 | `fileevent`, `doOneEvent`, `after`, 가상 이벤트 |
@@ -40,7 +40,7 @@
 - `TextUndo`는 텍스트 스냅샷 기반 기본 undo/redo이며 태그·마크 보존과 원본의 모든 편집 메서드는 후속 과제다.
 - `Scrolled`는 기본 스크롤바 배치와 내부 위젯 위임만 제공하며 `o` 자동 숨김·기존 위젯에 붙는 `AddScrollbars`는 후속 과제다.
 - Canvas `group`/`grid`는 기존 Tk 8.4 포크의 사용자 정의 아이템이며 업스트림 Tcl/Tk 8.6에는 없다. 별도 이식이나 호환 에뮬레이션이 필요하다.
-- JPEG 이미지 지원은 Tcl 이미지 핸들러 로드에 의존하며 `Photo::formats`는 아직 정적 목록이다.
+- JPEG은 시스템 libjpeg로 PPM 디코딩해 Photo에 공급하며 JPEG 쓰기·`Photo::formats` 목록 반영은 후속 과제다.
 - Tix 위젯·TixPixmap은 아직 `Tk::Tk86`에 이식하지 않았다.
 - 기존 `Tk.xs`와 글루 함수를 새 백엔드로 교체하는 작업은 진행 중이다.
 - Perl/Tk의 컨텍스트별 리스트·배열 참조 반환과 모든 `Tk::Submethods` 이름을 완전히 재현하지는 못한다.
@@ -48,12 +48,12 @@
 ## 다음 우선순위
 
 1. Canvas group/grid 호환 계층
-2. JPEG·XBM·PNG·TixPixmap 이미지 회귀
+2. JPEG 쓰기와 TixPixmap 이미지 회귀
 3. Tix 및 TixPixmap
 4. 기존 Tk 테스트를 네임스페이스만 바꿔 실행하는 패리티 매트릭스
 
 ## 검증
 
-- Tcl/Tk 8.6.18: **16개 프로그램·469건 통과**
-- 시스템 Tcl/Tk 8.6.17: **16개 프로그램·469건 통과**
-- Tk86 ASan/UBSan: **16개 프로그램·469건 통과**
+- Tcl/Tk 8.6.18: **20개 프로그램·480건 통과**
+- 시스템 Tcl/Tk 8.6.17: **20개 프로그램·480건 통과**
+- Tk86 ASan/UBSan: **20개 프로그램·480건 통과**

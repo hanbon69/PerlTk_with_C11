@@ -10,7 +10,7 @@ die "Tcl/Tk 8.6 prefix not found: $prefix\n"
     unless -f "$prefix/include/tcl.h" && -f "$prefix/include/tk.h";
 
 my $libs =
-    "-L$prefix/lib -Wl,-rpath,$prefix/lib " . "-ltk8.6 -ltcl8.6 -lX11 -lXft -lfontconfig -lm";
+    "-L$prefix/lib -Wl,-rpath,$prefix/lib " . "-ltk8.6 -ltcl8.6 -ljpeg -lX11 -lXft -lfontconfig -lm";
 
 my %widget_pm = map { $_ => '$(INST_LIB)/Tk/Tk86/' . $_ } qw(
     Binary.pm Bitmap.pm Button.pm Canvas.pm Checkbutton.pm ColorDialog.pm
