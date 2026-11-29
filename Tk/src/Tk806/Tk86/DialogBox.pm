@@ -2,6 +2,7 @@ package Tk::Tk86::DialogBox;
 use v5.44;
 use utf8;
 use Carp;
+use Time::HiRes qw(sleep);
 use parent 'Tk::Tk86::Toplevel';
 use Tk::Tk86 ();
 
@@ -43,7 +44,14 @@ sub new ( $class, $parent, %args ) {
     }
     $self->bind ( '<Return>', sub { return $self->{_default_button}->invoke } )
         if $self->{_default_button};
-    $self->protocol  ( 'WM_DELETE_WINDOW', sub { return $self->Cancel } );
+    $self->protocol ( 'WM_DELETE_WINDOW', sub { return $self->Cancel } );
+    $self->bind (
+        '<Destroy>',
+        sub {
+            $self->{_dialog_done} = 1;
+            return;
+        }
+    );
     $self->transient ( $parent->PathName );
     $self->withdraw;
     return $self;
@@ -99,9 +107,14 @@ sub _invoke_dialog_callback ( $self, $key, @args ) {
 
 sub Wait ($self) {
     $self->_require_alive;
-    Tk::Tk86::doOneEvent (Tk::Tk86::ALL_EVENTS) until $self->{_dialog_done};
+    my $flags = Tk::Tk86::WINDOW_EVENTS | Tk::Tk86::FILE_EVENTS | Tk::Tk86::TIMER_EVENTS |
+        Tk::Tk86::IDLE_EVENTS | Tk::Tk86::DONT_WAIT;
+    while ( !$self->{_dialog_done} ) {
+        my $events = Tk::Tk86::doOneEvent ($flags);
+        sleep(0.005) unless $events;
+    }
     Tk::Tk86::invoke ( 'grab', 'release', $self->{_path} ) if $self->Exists;
-    $self->withdraw if $self->Exists;
+    $self->withdraw                                        if $self->Exists;
     my $selected = $self->{_selected_button};
     $self->{_dialog_done} = 0;
     $self->_invoke_dialog_callback ( '_dialog_command', $selected );

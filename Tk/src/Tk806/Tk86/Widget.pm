@@ -171,6 +171,10 @@ sub AUTOLOAD ( $self, @args ) {
         require Tk::Tk86::Dialog;
         return Tk::Tk86::Dialog->new ( $self, @args );
     }
+    if ( $method eq 'ErrorDialog' ) {
+        require Tk::Tk86::ErrorDialog;
+        return Tk::Tk86::ErrorDialog->new ( $self, @args );
+    }
     if ( $method eq 'Font' ) {
         require Tk::Tk86::Font;
         return Tk::Tk86::Font->new ( $self, @args );

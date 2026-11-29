@@ -129,7 +129,8 @@ DISPLAY=:0 make test
   - Phase 10: ROText 읽기 전용 바인딩과 TextUndo 기본 undo/redo
   - Phase 11: `Scrolled` 파생 프레임·스크롤바 배치·내부 위젯 위임
   - Phase 12: DialogBox·Dialog, Font, Clipboard·After 래퍼
-  - 8.6.18·8.6.17 각각에서 Tk86 테스트 16개 프로그램·439건 통과
+  - Phase 13: ErrorDialog·스택 추적·오류 리포터·정리 콜백
+  - 8.6.18·8.6.17 각각에서 Tk86 테스트 17개 프로그램·446건 통과
   - 기존 Tk 8.4 API·자원 보존과 8.6 엔진을 분리해 검증
 
 ## 사용 LLM

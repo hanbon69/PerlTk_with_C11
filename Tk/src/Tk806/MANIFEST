@@ -2096,6 +2096,7 @@ Tk86/Checkbutton.pm
 Tk86/Dialog.pm
 Tk86/DialogBox.pm
 Tk86/Entry.pm
+Tk86/ErrorDialog.pm
 Tk86/Event/IO.pm
 Tk86/Font.pm
 Tk86/FontChooser.pm
@@ -2153,6 +2154,7 @@ Tk86/t/callback-lifecycle.t
 Tk86/t/exclusive-event.t
 Tk86/t/exclusive-tk-first.t
 Tk86/t/exclusive-tk86-first.t
+Tk86/t/errordialog.t
 Tk86/t/features86.t
 Tk86/t/fileevent.t
 Tk86/t/guard.t

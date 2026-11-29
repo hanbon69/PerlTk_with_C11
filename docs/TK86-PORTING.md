@@ -394,7 +394,20 @@ Text 파생 위젯의 기본 API를 추가했다.
 - Tk86 ASan/UBSan: **16개 프로그램·439건 통과**, 오류 보고 0건
 - Tk86 빌드: 오류·경고 0건
 
-## 17. 재현 방법
+## 17. Phase 13 결과
+
+오류 보고 전용 `ErrorDialog`와 스택 추적 창을 추가했다.
+
+- `Tk::Tk86::ErrorDialog`의 오류 메시지 Dialog·스택 추적 Text·닫기 버튼
+- `Tk::Tk86::Error` 진입점과 MainWindow별 싱글톤 재사용
+- `-cleanupcode`, `-appendtraceback`, `Subwidget` 지원
+- 모달 Dialog 대기를 `DONT_WAIT` 이벤트 루프로 안정화
+- Tcl/Tk 8.6.18 참조 빌드: **17개 프로그램·446건 통과**
+- 시스템 Tcl/Tk 8.6.17: **17개 프로그램·446건 통과**
+- Tk86 ASan/UBSan: **17개 프로그램·446건 통과**, 오류 보고 0건
+- Tk86 빌드: 오류·경고 0건
+
+## 18. 재현 방법
 
 ```bash
 # 업스트림 Tcl/Tk 8.6.x 독립 빌드(기본 참조 버전 8.6.18)
@@ -422,7 +435,7 @@ TK86_PREFIX="$TK86_PREFIX" DISPLAY=:0 \
 Perl `SV`로 변환한다. Tcl 명령에서는 Perl CV를 `ClientData`로 보관해 콜백을
 호출한다. Phase 2에서는 Tcl 리스트와 PNG 바이너리의 기본 왕복도 검증했다.
 
-## 18. 다음 단계
+## 19. 다음 단계
 
 - 기존 위젯에 스크롤바를 붙이는 `AddScrollbars` 완성
 - Tcl 채널 쓰기·변환 필터와 추가 `Tk::IO` API 확장
@@ -431,7 +444,7 @@ Perl `SV`로 변환한다. Tcl 명령에서는 Perl CV를 `ClientData`로 보관
 - API 패리티 검증 후 `Tk86`을 최종 `Tk` 네임스페이스로 승격
 - 기준선 4370건 테스트와 최종 네임스페이스에서 비교
 
-## 19. 기여 모델
+## 20. 기여 모델
 
 세션 기록에서 확인된 기여 LLM은 다음과 같다. 모델 ID는 OpenCode 세션 메타데이터를
 기준으로 한다.
