@@ -2093,8 +2093,10 @@ Tk86/Button.pm
 Tk86/Canvas.pm
 Tk86/Checkbutton.pm
 Tk86/Entry.pm
+Tk86/Event/IO.pm
 Tk86/FontChooser.pm
 Tk86/Frame.pm
+Tk86/IO.pm
 Tk86/Label.pm
 Tk86/Labelframe.pm
 Tk86/Listbox.pm
@@ -2141,6 +2143,7 @@ Tk86/t/exclusive-tk86-first.t
 Tk86/t/features86.t
 Tk86/t/fileevent.t
 Tk86/t/guard.t
+Tk86/t/io.t
 Tk86/t/pgm.t
 Tk86/t/photo86.t
 Tk86/t/tcl86.t

@@ -1,6 +1,7 @@
 package Tk::Tk86;
 use v5.44;
 use Carp;
+use Symbol ();
 use XSLoader;
 use Tk::Tk86::Binary ();
 
@@ -45,11 +46,62 @@ sub busyCurrent () {
     return splitList ( invoke ( 'tk', 'busy', 'current' ) );
 }
 
+sub _file_reference ( $file, $package ) {
+    return $file if ref($file);
+    return undef if $file =~ /^\d+$/;
+    no strict 'refs';
+    $package = 'main' if $file =~ /^(?:STDIN|STDOUT|STDERR|ARGV|DATA)\z/;
+    my $name = Symbol::qualify ( $file, $package );
+    return \*{$name};
+}
+
 sub _file_descriptor ($file) {
-    my $fd = ref($file) ? fileno($file) : $file;
+    if ( ref($file) ) {
+        my $object = tied(*$file);
+        if ( $object && $object->isa ('Tk::Tk86::Event::IO') ) {
+            my $fd = $object->_tk86_fd;
+            croak ("Tk86 fileevent requires an open filehandle or file descriptor")
+                unless defined($fd);
+            return $fd;
+        }
+
+        my $fd = fileno($file);
+        croak ("Tk86 fileevent requires an open filehandle or file descriptor")
+            unless defined($fd) && $fd =~ /^\d+$/ && $fd >= 0;
+        $fd = 0 + $fd;
+        return $fd if $FILE_EVENTS{$fd};
+
+        require Tk::Tk86::Event::IO;
+        $object = tie( *$file, 'Tk::Tk86::Event::IO', $file );
+        return $object->_tk86_fd;
+    }
+
+    my $fd = $file;
     croak ("Tk86 fileevent requires an open filehandle or file descriptor")
         unless defined($fd) && $fd =~ /^\d+$/ && $fd >= 0;
-    return 0 + $fd;
+    $fd = 0 + $fd;
+    require Tk::Tk86::Event::IO;
+    if ( my $object = Tk::Tk86::Event::IO->FindByFd ($fd) ) {
+        return $object->_tk86_fd;
+    }
+    return $fd;
+}
+
+sub _untie_if_idle ( $file, $fd ) {
+    return if !ref($file) || $FILE_EVENTS{$fd};
+    my $object = tied(*$file);
+    untie(*$file) if $object && $object->isa ('Tk::Tk86::Event::IO');
+    return;
+}
+
+sub _prune_file_event ( $file, $fd, $mode, $index ) {
+    return if defined fileeventGet ( $fd, $index );
+    if ( my $old = delete $FILE_EVENTS{$fd}{$mode} ) {
+        callbackDelete ( $old->[0] );
+    }
+    delete $FILE_EVENTS{$fd} if !%{ $FILE_EVENTS{$fd} // {} };
+    _untie_if_idle ( $file, $fd );
+    return;
 }
 
 sub _file_callback ($callback) {
@@ -59,24 +111,33 @@ sub _file_callback ($callback) {
         croak ("invalid Tk86 fileevent callback") unless $method;
         return sub { return $target->$method (@args) };
     }
+    if ( ref($callback) && $callback->can ('Call') ) {
+        my $target = $callback;
+        return sub { return $target->Call (@_) };
+    }
     croak ("invalid Tk86 fileevent callback");
 }
 
 sub fileevent ( $file, $mode, $callback = undef ) {
     my $index = $FILE_MODE_INDEX{$mode};
     croak ("invalid Tk86 fileevent mode: $mode") unless defined($index);
-    my $fd = _file_descriptor ($file);
+    my $handle = _file_reference ( $file, (caller)[0] );
+    my $fd     = _file_descriptor ( defined($handle) ? $handle : $file );
 
     if ( !defined($callback) ) {
-        return ''
-            unless defined( fileeventGet ( $fd, $index ) );
-        return $FILE_EVENTS{$fd}{$mode}[1] // '';
+        if ( defined( fileeventGet ( $fd, $index ) ) ) {
+            return $FILE_EVENTS{$fd}{$mode}[1] // '';
+        }
+        _prune_file_event ( $handle, $fd, $mode, $index );
+        return '';
     }
     if ( $callback eq '' ) {
         fileeventSet ( $fd, $index, '' );
         if ( my $old = delete $FILE_EVENTS{$fd}{$mode} ) {
             callbackDelete ( $old->[0] );
         }
+        delete $FILE_EVENTS{$fd} if !%{ $FILE_EVENTS{$fd} // {} };
+        _untie_if_idle ( $handle, $fd );
         return '';
     }
 
@@ -85,7 +146,8 @@ sub fileevent ( $file, $mode, $callback = undef ) {
     if ( !$ok ) {
         my $error = $@;
         callbackDelete ($command);
-        croak          ($error);
+        _untie_if_idle ( $handle, $fd );
+        croak ($error);
     }
     if ( my $old = delete $FILE_EVENTS{$fd}{$mode} ) {
         callbackDelete ( $old->[0] );
@@ -95,26 +157,31 @@ sub fileevent ( $file, $mode, $callback = undef ) {
 }
 
 sub fileeventCancel ( $file, $mode = undef ) {
-    my $fd = _file_descriptor ($file);
+    my $handle = _file_reference ( $file, (caller)[0] );
+    my $fd     = _file_descriptor ( defined($handle) ? $handle : $file );
     if ( defined($mode) ) {
-        fileevent ( $file, $mode, '' );
+        fileevent ( defined($handle) ? $handle : $file, $mode, '' );
         return;
     }
     _fileevent_cancel_fd ($fd);
     if ( my $events = delete $FILE_EVENTS{$fd} ) {
         callbackDelete ( $_->[0] ) for values %{$events};
     }
+    _untie_if_idle ( $handle, $fd );
     return;
 }
 
 sub fileeventInfo ($file) {
-    my $fd = _file_descriptor ($file);
+    my $handle = _file_reference ( $file, (caller)[0] );
+    my $fd     = _file_descriptor ( defined($handle) ? $handle : $file );
     my %info;
     for my $mode ( keys %FILE_MODE_INDEX ) {
         my $index = $FILE_MODE_INDEX{$mode};
         $info{$mode} = $FILE_EVENTS{$fd}{$mode}[1]
             if defined( fileeventGet ( $fd, $index ) );
+        _prune_file_event ( $handle, $fd, $mode, $index );
     }
+    _untie_if_idle ( $handle, $fd );
     return \%info;
 }
 
@@ -124,6 +191,8 @@ sub resetFileEvents () {
         callbackDelete ( $_->[0] ) for values %{$events};
     }
     %FILE_EVENTS = ();
+    require Tk::Tk86::Event::IO;
+    Tk::Tk86::Event::IO->ResetAll;
     return;
 }
 

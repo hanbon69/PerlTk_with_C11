@@ -32,6 +32,8 @@ WriteMakefile (
     XS      => { 'Tk86.xs' => 'Tk86.c' },
     PM      => {
         '../TkBackendGuard.pm' => '$(INST_LIB)/TkBackendGuard.pm',
+        'Event/IO.pm'          => '$(INST_LIB)/Tk/Tk86/Event/IO.pm',
+        'IO.pm'                => '$(INST_LIB)/Tk/Tk86/IO.pm',
         'Tk86.pm'              => '$(INST_LIB)/Tk/Tk86.pm',
         'Ttk.pm'               => '$(INST_LIB)/Tk/Tk86/Ttk.pm',
         %widget_pm,

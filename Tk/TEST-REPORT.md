@@ -163,7 +163,22 @@ LeakSanitizer는 Perl 인터프리터가 계장되지 않아 인터프리터 자
 - Tk86 ASan/UBSan: **14개 프로그램·275건 통과**, 오류 보고 0건
 - 파일핸 닫기 감지·자동 취소와 Tcl 채널 버퍼 IO는 후속 과제
 
-## 11. 남은 제한
+## 11. Tk86 Phase 5
+
+- `Tk::Tk86::Event::IO`로 파일핸들 tie·fd 복제·close/untie/destroy 수명 관리
+- 파일핸들 close 시 네이티브 `fileevent` 자동 취소와 콜백 명령 해제 검증
+- 마지막 처리기 취소 시 자동 untie, 닫힌 핸들의 `fileno`가 `undef` 반환
+- 백엔드 파괴 후 tie·복제 fd 정리와 원본 핸들 재사용 검증
+- `Event::IO::fileevent`·`FindByFd`·`handler`·`is_readable`·`wait` 호환 API
+- `Tk::Tk86::IO`의 `exec`·`wait`·`close`·`kill`·`killpg`와 줄·자식 콜백
+- IO 반복 `wait`, 종료 상태 보존, 자식 PID 제거, 실행 전 인자 검증
+- 콜백 자기 교체 후 예외 시 새 콜백 보존, Perl 스택 `PUSHMARK`·`PUTBACK`·`SPAGAIN` 동기화
+- Tcl/Tk 8.6.18 참조 빌드: **15개 프로그램·324건 통과**
+- 시스템 Tcl/Tk 8.6.17: **15개 프로그램·324건 통과**
+- Tk86 ASan/UBSan: **15개 프로그램·324건 통과**, 오류 보고 0건
+- Tk86 빌드: 오류·경고 0건
+
+## 12. 남은 제한
 
 - Windows/MSWin32는 현재 범위에서 제외한다.
 - 32비트는 배제하지 않았지만 현재 빌드·런타임 검증은 **x86_64에서만** 수행했다.

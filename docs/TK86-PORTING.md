@@ -269,10 +269,33 @@ $mw->doOneEvent(Tk::Tk86::FILE_EVENTS);
 $mw->fileeventCancel($reader);
 ```
 
-현재 Unix raw fd 기반이므로 파일핸을 닫을 때 자동 취소되는 기능은 아직 구현하지
-않았다. 명시적 `fileeventCancel` 또는 백엔드 파괴로 정리해야 한다.
+Unix raw fd 기반이지만 파일핸들을 `Tk::Tk86::Event::IO`로 tie해 닫기를 감지하고
+처리기를 자동 취소한다.
 
-## 9. 재현 방법
+## 9. Phase 5 결과
+
+파일핸들 수명과 고수준 IO를 `Tk::Tk86::Event::IO`·`Tk::Tk86::IO`로 분리했다.
+
+- `fileevent`에 전달한 파일핸들을 자동으로 tie하고 `close`·`untie`·`DESTROY`에서
+  처리기와 복제 fd를 정리
+- 원본 fd와 `<&`·`>&`로 복제한 이벤트 fd를 분리해 Perl 핸들 수명과 Tcl 처리기를
+  독립적으로 관리
+- 마지막 처리기가 취소되면 자동 untie하고, 닫힌 뒤에는 `fileno`가 `undef` 반환
+- 백엔드 파괴 시 남은 tie·복제 fd를 정리하고 원본 파일핸들은 열어 둠
+- `Tk::Tk86::Event::IO::fileevent`·`FindByFd`·`handler`와 `is_readable`,
+  `is_writable`, `has_exception`, `wait` 호환 API 제공
+- `Tk::Tk86::IO`의 `exec`·`wait`·`close`·`kill`·`killpg`와 `-linecommand`,
+  `-childcommand`, `pending` 구현
+- IO 종료 상태를 보존해 반복 `wait`가 가능하고 종료된 자식 PID는 즉시 제거
+- 콜백이 자신을 교체한 뒤 예외를 던져도 새 콜백을 보존
+- `PerlFileHandler`의 `PUSHMARK`·`PUTBACK`·`SPAGAIN` 누락으로 인한 Perl 스택
+  오염 수정
+- Tcl/Tk 8.6.18 참조 빌드: **15개 프로그램·324건 통과**
+- 시스템 Tcl/Tk 8.6.17: **15개 프로그램·324건 통과**
+- Tk86 ASan/UBSan: **15개 프로그램·324건 통과**, 오류 보고 0건
+- Tk86 빌드: 오류·경고 0건
+
+## 10. 재현 방법
 
 ```bash
 # 업스트림 Tcl/Tk 8.6.x 독립 빌드(기본 참조 버전 8.6.18)
@@ -300,11 +323,23 @@ TK86_PREFIX="$TK86_PREFIX" DISPLAY=:0 \
 Perl `SV`로 변환한다. Tcl 명령에서는 Perl CV를 `ClientData`로 보관해 콜백을
 호출한다. Phase 2에서는 Tcl 리스트와 PNG 바이너리의 기본 왕복도 검증했다.
 
-## 10. 다음 단계
+## 11. 다음 단계
 
-- 파일핸 닫기 감지·자동 `fileevent` 취소와 기존 `Tk::Event::IO` 호환
-- Tcl 채널 기반 버퍼 IO와 Perl/Tk `Tk::IO` 연동
+- Tcl 채널 기반 버퍼 IO와 Perl/Tk `Tk::IO` 연동 확장
 - 기존 `Tk.xs`/글루 함수를 새 백엔드 구현으로 점진 교체
 - Tix·Canvas group/grid·XBM·JPEG/PNG 회귀 검증
 - API 패리티 검증 후 `Tk86`을 최종 `Tk` 네임스페이스로 승격
 - 기준선 4370건 테스트와 최종 네임스페이스에서 비교
+
+## 12. 기여 모델
+
+세션 기록에서 확인된 기여 LLM은 다음과 같다. 모델 ID는 OpenCode 세션 메타데이터를
+기준으로 한다.
+
+| LLM | 제공자 / 모델 ID | 역할 |
+|---|---|---|
+| HungerG Free | `opencode-go` / `hungerg-free` | 코드베이스 분석, C11 포팅, 빌드·테스트 자동화, Tk86 구현·검증, 문서 작성 |
+| DeepSeek V4.1 Flash Free | `opencode` / `deepseek-v4.1-flash-free` | Tk86 Phase 5 파일 이벤트·IO 계층 구현, 회귀 테스트·문서 검증 |
+
+LLM은 보조 도구이며, 최종 판단은 GCC 빌드와 Perl/X11 실행 테스트, 원본 Tk와의
+비교 결과를 기준으로 한다.

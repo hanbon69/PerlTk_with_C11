@@ -402,10 +402,12 @@ static Tk86FileHandler *FindFileHandler(int fd) {
 
 static void PerlFileHandler(ClientData clientData, int readyMask) {
     dTHX;
+    dSP;
     Tk86FileHandler *entry = (Tk86FileHandler *) clientData;
     static const int masks[3] = {TCL_READABLE, TCL_WRITABLE, TCL_EXCEPTION};
     CV *localCallbacks[3] = {NULL, NULL, NULL};
     char localNames[3][64] = {{0}, {0}, {0}};
+    int stillCurrent;
     int i;
 
     entry->refs++;
@@ -418,15 +420,22 @@ static void PerlFileHandler(ClientData clientData, int readyMask) {
     }
     ENTER;
     SAVETMPS;
+    PUSHMARK(sp);
     for (i = 0; i < 3; i++) {
         if ((readyMask & masks[i]) && localCallbacks[i] != NULL && entry->registered) {
+            PUTBACK;
             call_sv((SV *) localCallbacks[i], G_VOID | G_EVAL);
+            SPAGAIN;
             if (SvTRUE(ERRSV)) {
                 STRLEN length;
                 char *error = SvPVutf8(ERRSV, length);
-                entry->callbacks[i] = NULL;
-                DeleteCallback(localNames[i]);
-                UpdateFileHandler(entry);
+                stillCurrent = entry->callbacks[i] != NULL &&
+                    strcmp(entry->callbacks[i]->name, localNames[i]) == 0;
+                if (stillCurrent) {
+                    entry->callbacks[i] = NULL;
+                    DeleteCallback(localNames[i]);
+                    UpdateFileHandler(entry);
+                }
                 if (length > INT_MAX) {
                     Tcl_SetObjResult(tk86Interp,
                                      Tcl_NewStringObj("file event callback error is too large", -1));
@@ -437,6 +446,7 @@ static void PerlFileHandler(ClientData clientData, int readyMask) {
             }
         }
     }
+    PUTBACK;
     FREETMPS;
     LEAVE;
     for (i = 0; i < 3; i++) {

@@ -121,17 +121,20 @@ DISPLAY=:0 make test
   - Phase 2: Perl 위젯·Photo·ttk 18개 위젯과 Tcl/Tk 8.6 신규 기능 구현
   - Phase 3: Perl 스칼라·배열·해시 참조와 Tcl 변수 양방향 동기화
   - Phase 4: `fileevent`·`doOneEvent` 기반 파일 이벤트 연동
-  - 8.6.18·8.6.17 각각에서 Tk86 테스트 14개 프로그램·275건 통과
+  - Phase 5: 파일핸들 자동 취소·`Tk::Tk86::IO` 고수준 IO 계층
+  - 8.6.18·8.6.17 각각에서 Tk86 테스트 15개 프로그램·324건 통과
   - 기존 Tk 8.4 API·자원 보존과 8.6 엔진을 분리해 검증
 
 ## 사용 LLM
 
-| LLM | 역할 |
-|---|---|
-| **HungerG Free** | 코드베이스 분석, C11 포팅, 빌드·테스트 자동화, 문서 작성 및 검증 지원 |
+| LLM | 제공자 / 모델 ID | 역할 |
+|---|---|---|
+| **HungerG Free** | `opencode-go` / `hungerg-free` | 코드베이스 분석, C11 포팅, 빌드·테스트 자동화, Tk86 구현·검증, 문서 작성 |
+| **DeepSeek V4.1 Flash Free** | `opencode` / `deepseek-v4.1-flash-free` | Tk86 Phase 5 파일 이벤트·IO 계층 구현, 회귀 테스트·문서 검증 |
 
-프로젝트 기록에서 확인된 다른 LLM은 없습니다. LLM은 보조 도구이며 최종 판단은
-GCC 빌드, Perl/X11 실행 테스트, 원본 Tk와의 비교 결과를 기준으로 합니다.
+세션 기록에서 확인된 기여 모델은 위 두 개이며, 그 밖의 LLM은 확인되지 않았다.
+LLM은 보조 도구이며 최종 판단은 GCC 빌드, Perl/X11 실행 테스트, 원본 Tk와의
+비교 결과를 기준으로 한다.
 
 ## 관련 문서
 

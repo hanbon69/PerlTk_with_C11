@@ -129,6 +129,29 @@ $mw->updateIdletasks;
 is   ( $mw->fileevent ( $reader, 'readable' ), '', 'failed file callback is removed' );
 like ( Tk::Tk86::eval ('set ::perlBgError'), qr/file boom/, 'file callback error reaches bgerror' );
 
+my $reentrantReplacementHits = 0;
+my $reentrantReplacement     = sub { $reentrantReplacementHits++; return };
+$mw->fileevent (
+    $reader,
+    'readable',
+    sub {
+        $mw->fileevent ( $reader, 'readable', $reentrantReplacement );
+        die "replacement boom\n";
+    }
+);
+syswrite( $writer, "replace-error" );
+pump ($mw);
+$mw->updateIdletasks;
+is ( $mw->fileevent ( $reader, 'readable' ),
+    $reentrantReplacement, 'failing callback preserves its reentrant replacement' );
+syswrite( $writer, "replacement-data" );
+for ( 1 .. 3 ) {
+    pump_nowait ($mw);
+    last if $reentrantReplacementHits;
+}
+is ( $reentrantReplacementHits, 1, 'reentrant replacement remains callable' );
+$mw->fileeventCancel ($reader);
+
 my $fdCount = 0;
 $mw->fileevent ( fileno($reader), 'readable', sub { $fdCount++ } );
 syswrite( $writer, "fd" );
