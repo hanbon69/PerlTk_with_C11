@@ -14,7 +14,7 @@ sub _tcl_value ($value) {
     return $value->Name
         if blessed ($value) && $value->isa ('Tk::Tk86::Variable');
     return $value->Name
-        if blessed ($value) && $value->isa ('Tk::Tk86::Photo');
+        if blessed ($value) && $value->isa ('Tk::Tk86::Image');
     return $value->PathName
         if blessed ($value) && $value->isa ('Tk::Tk86::Widget');
     return $value
@@ -132,6 +132,18 @@ sub AUTOLOAD ( $self, @args ) {
     if ( $method eq 'Photo' ) {
         require Tk::Tk86::Photo;
         return Tk::Tk86::Photo->new ( $self, @args );
+    }
+    if ( $method eq 'Bitmap' ) {
+        require Tk::Tk86::Bitmap;
+        return Tk::Tk86::Bitmap->new ( $self, @args );
+    }
+    if ( $method eq 'Toplevel' ) {
+        require Tk::Tk86::Toplevel;
+        return Tk::Tk86::Toplevel->new ( $self, @args );
+    }
+    if ( $method eq 'Menu' ) {
+        require Tk::Tk86::Menu;
+        return Tk::Tk86::Menu->new ( $self, @args );
     }
     if ( $WIDGETS{$method} ) {
         my $file = "Tk/Tk86/$method.pm";
@@ -289,6 +301,14 @@ sub doOneEvent ( $self, $flags = Tk::Tk86::ALL_EVENTS ) {
 
 sub PathName   ($self) { return $self->{_path} }
 sub TkPathName ($self) { return $self->{_path} }
+
+sub imageNames ($self) {
+    return Tk::Tk86::splitList ( Tk::Tk86::invoke ( 'image', 'names' ) );
+}
+
+sub imageTypes ($self) {
+    return map { ucfirst($_) } Tk::Tk86::splitList ( Tk::Tk86::invoke ( 'image', 'types' ) );
+}
 
 sub Exists ($self) {
     return 0 if $self->{_destroyed};

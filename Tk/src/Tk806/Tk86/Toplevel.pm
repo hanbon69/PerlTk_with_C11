@@ -1,0 +1,100 @@
+package Tk::Tk86::Toplevel;
+use v5.44;
+use utf8;
+use parent 'Tk::Tk86::Widget';
+use Tk::Tk86 ();
+
+my %WM_METHODS = map { $_ => $_ } qw(
+    aspect client colormap command deiconify focusmodel frame geometry group
+    iconbitmap iconify iconimage iconmask iconname iconphoto iconwindow maxsize
+    minsize overrideredirect positionfrom resizable sizefrom stackorder state
+    title transient withdraw wrapper
+);
+
+sub new ( $class, $parent, %args ) {
+    my $title    = delete $args{-title};
+    my $geometry = delete $args{-geometry};
+    my $self     = $class->_create ( $parent, 'toplevel', 'toplevel', %args );
+    $self->title    ($title)    if defined($title);
+    $self->geometry ($geometry) if defined($geometry);
+    return $self;
+}
+
+sub title ( $self, @args ) {
+    $self->_require_alive;
+    return Tk::Tk86::invoke ( 'wm', 'title', $self->{_path}, @args );
+}
+
+sub geometry ( $self, @args ) {
+    $self->_require_alive;
+    return Tk::Tk86::invoke ( 'wm', 'geometry', $self->{_path}, @args );
+}
+
+sub wmAttributes ( $self, @args ) {
+    $self->_require_alive;
+    return Tk::Tk86::invoke ( 'wm', 'attributes', $self->{_path}, @args );
+}
+
+sub wm ( $self, @args ) {
+    $self->_require_alive;
+    return Tk::Tk86::invoke ( 'wm', $self->{_path},
+        map { Tk::Tk86::Widget::_tcl_value ($_) } @args );
+}
+
+sub protocol ( $self, $name, $callback = undef ) {
+    $self->_require_alive;
+    my $callbacks = $self->{_protocol_callbacks} //= {};
+    if ( !defined($callback) ) {
+        return $callbacks->{$name}[1] if $callbacks->{$name};
+        return Tk::Tk86::invoke ( 'wm', 'protocol', $self->{_path}, $name );
+    }
+    my $command =
+        ref($callback) eq 'CODE'
+        ? Tk::Tk86::callback ($callback)
+        : $callback;
+    my $ok = eval {
+        Tk::Tk86::invoke ( 'wm', 'protocol', $self->{_path}, $name, $command );
+        1;
+    };
+    if ( !$ok ) {
+        my $error = $@;
+        $self->_delete_callback ($command) if ref($callback) eq 'CODE';
+        croak ($error);
+    }
+    if ( my $old = delete $callbacks->{$name} ) {
+        $self->_delete_callback ( $old->[0] );
+    }
+    if ( ref($callback) eq 'CODE' ) {
+        $callbacks->{$name} = [ $command, $callback ];
+    }
+    return;
+}
+
+sub _clear_callbacks ($self) {
+    my $callbacks = delete $self->{_protocol_callbacks} // {};
+    $self->_delete_callback ( $_->[0] ) for values %{$callbacks};
+    return $self->SUPER::_clear_callbacks;
+}
+
+sub _dispatch ( $self, $method, @args ) {
+    if ( exists $WM_METHODS{$method} ) {
+        $self->_require_alive;
+        return Tk::Tk86::invoke ( 'wm', $WM_METHODS{$method}, $self->{_path},
+            map { Tk::Tk86::Widget::_tcl_value ($_) } @args );
+    }
+    return $self->SUPER::_dispatch ( $method, @args );
+}
+
+sub update ($self) {
+    $self->_require_alive;
+    Tk::Tk86::invoke ('update');
+    return $self;
+}
+
+sub updateIdletasks ($self) {
+    $self->_require_alive;
+    Tk::Tk86::invoke ( 'update', 'idletasks' );
+    return $self;
+}
+
+1;

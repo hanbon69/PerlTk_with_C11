@@ -186,7 +186,11 @@ ok ( $destroyIO->close, 'Tk::IO closes after its Tcl backend is destroyed' );
 is ( $destroyIO->wait,  0, 'Tk::IO retains child status after backend destroy' );
 is ( callback_count (), 1, 'old Tk::IO close does not delete a new backend callback' );
 syswrite( $reuseWriter, 'x' );
-$reuseWindow->doOneEvent (Tk::Tk86::FILE_EVENTS);
+
+for ( 1 .. 5 ) {
+    $reuseWindow->doOneEvent ( Tk::Tk86::FILE_EVENTS | Tk::Tk86::DONT_WAIT );
+    last if $reuseHits;
+}
 is ( $reuseHits, 1, 'new backend callback remains callable' );
 $reuseWindow->fileeventCancel ($reuseReader);
 close($reuseReader);

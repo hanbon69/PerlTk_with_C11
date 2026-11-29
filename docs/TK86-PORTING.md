@@ -325,7 +325,23 @@ Perl 배열·해시와 Tcl 리스트·딕셔너리를 중첩 구조까지 보존
 - Tk86 ASan/UBSan: **15개 프로그램·348건 통과**, 오류 보고 0건
 - Tk86 빌드: 오류·경고 0건
 
-## 12. 재현 방법
+## 12. Phase 8 결과
+
+Toplevel·Menu·Bitmap와 공통 Image 기반을 추가하고 Canvas 하위 명령 패리티를
+보완했다.
+
+- `Tk::Tk86::Toplevel`과 주요 Wm 하위 명령·`WM_DELETE_WINDOW` 콜백 관리
+- `Tk::Tk86::Menu`의 항목 추가·삽입·삭제·콜백 교체·invoke와 수명 정리
+- `Tk::Tk86::Image` 공통 기반과 `Tk::Tk86::Bitmap`의 XBM 데이터·위젯 이미지 연동
+- Photo를 Image 기반으로 통합하고 `imageNames`·`imageTypes` 제공
+- Canvas `raise`/`lower`, `scan mark`/`scan dragto`, `select` 하위 명령 매핑 수정
+- API 패리티 현황과 남은 격차를 `docs/TK86-PARITY.md`로 분리
+- Tcl/Tk 8.6.18 참조 빌드: **16개 프로그램·376건 통과**
+- 시스템 Tcl/Tk 8.6.17: **16개 프로그램·376건 통과**
+- Tk86 ASan/UBSan: **16개 프로그램·376건 통과**, 오류 보고 0건
+- Tk86 빌드: 오류·경고 0건
+
+## 13. 재현 방법
 
 ```bash
 # 업스트림 Tcl/Tk 8.6.x 독립 빌드(기본 참조 버전 8.6.18)
@@ -353,15 +369,16 @@ TK86_PREFIX="$TK86_PREFIX" DISPLAY=:0 \
 Perl `SV`로 변환한다. Tcl 명령에서는 Perl CV를 `ClientData`로 보관해 콜백을
 호출한다. Phase 2에서는 Tcl 리스트와 PNG 바이너리의 기본 왕복도 검증했다.
 
-## 13. 다음 단계
+## 14. 다음 단계
 
+- `Menu::Item`, Menubutton·Optionmenu 및 ROText·TextUndo·AddScrollbars
 - Tcl 채널 쓰기·변환 필터와 추가 `Tk::IO` API 확장
 - 기존 `Tk.xs`/글루 함수를 새 백엔드 구현으로 점진 교체
 - Tix·Canvas group/grid·XBM·JPEG/PNG 회귀 검증
 - API 패리티 검증 후 `Tk86`을 최종 `Tk` 네임스페이스로 승격
 - 기준선 4370건 테스트와 최종 네임스페이스에서 비교
 
-## 14. 기여 모델
+## 15. 기여 모델
 
 세션 기록에서 확인된 기여 LLM은 다음과 같다. 모델 ID는 OpenCode 세션 메타데이터를
 기준으로 한다.

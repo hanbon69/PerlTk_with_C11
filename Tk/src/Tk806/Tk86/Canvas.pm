@@ -21,12 +21,26 @@ my %ALIASES = (
     IMove           => ['imove'],
     itemCget        => ['itemcget'],
     itemConfigure   => ['itemconfigure'],
+    lower           => ['lower'],
     moveTo          => ['moveto'],
+    raise           => ['raise'],
     rChars          => ['rchars'],
-    scanDrag        => ['scandrag'],
-    scanMark        => ['scanmark'],
+    scanDrag        => [ 'scan',   'dragto' ],
+    scanMark        => [ 'scan',   'mark' ],
+    selectClear     => [ 'select', 'clear' ],
+    selectFrom      => [ 'select', 'from' ],
+    selectItem      => [ 'select', 'item' ],
+    selectTo        => [ 'select', 'to' ],
     tagBind         => ['tagbind'],
 );
+
+sub lower ( $self, @args ) {
+    return $self->_dispatch ( 'lower', @args );
+}
+
+sub raise ( $self, @args ) {
+    return $self->_dispatch ( 'raise', @args );
+}
 
 sub _dispatch ( $self, $method, @args ) {
     if ( my $command = $ALIASES{$method} ) {

@@ -13,10 +13,10 @@ my $libs =
     "-L$prefix/lib -Wl,-rpath,$prefix/lib " . "-ltk8.6 -ltcl8.6 -lX11 -lXft -lfontconfig -lm";
 
 my %widget_pm = map { $_ => '$(INST_LIB)/Tk/Tk86/' . $_ } qw(
-    Binary.pm Button.pm Canvas.pm Checkbutton.pm Entry.pm FontChooser.pm
-    Frame.pm Label.pm Labelframe.pm Listbox.pm MainWindow.pm Message.pm
-    Panedwindow.pm Photo.pm Radiobutton.pm Scale.pm Scrollbar.pm Spinbox.pm
-    Text.pm Variable.pm Widget.pm
+    Binary.pm Bitmap.pm Button.pm Canvas.pm Checkbutton.pm Entry.pm FontChooser.pm
+    Frame.pm Image.pm Label.pm Labelframe.pm Listbox.pm MainWindow.pm Menu.pm
+    Message.pm Panedwindow.pm Photo.pm Radiobutton.pm Scale.pm Scrollbar.pm
+    Spinbox.pm Text.pm Toplevel.pm Variable.pm Widget.pm
 );
 
 my @ttk_modules = qw(

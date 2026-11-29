@@ -201,7 +201,20 @@ LeakSanitizer는 Perl 인터프리터가 계장되지 않아 인터프리터 자
 - Tk86 ASan/UBSan: **15개 프로그램·348건 통과**, 오류 보고 0건
 - Tk86 빌드: 오류·경고 0건
 
-## 14. 남은 제한
+## 14. Tk86 Phase 8
+
+- `Tk::Tk86::Toplevel`과 주요 Wm 하위 명령·프로토콜 콜백 관리
+- `Tk::Tk86::Menu` 항목 추가·삽입·삭제·콜백 교체·invoke·정리
+- `Tk::Tk86::Image` 공통 기반과 XBM `Tk::Tk86::Bitmap` 구현
+- Photo의 Image 기반 통합과 `imageNames`·`imageTypes` 제공
+- Canvas `raise`/`lower` 및 scan/select 하위 명령 매핑 수정
+- `docs/TK86-PARITY.md`에 구현 범위·알려진 격차·우선순위 기록
+- Tcl/Tk 8.6.18 참조 빌드: **16개 프로그램·376건 통과**
+- 시스템 Tcl/Tk 8.6.17: **16개 프로그램·376건 통과**
+- Tk86 ASan/UBSan: **16개 프로그램·376건 통과**, 오류 보고 0건
+- Tk86 빌드: 오류·경고 0건
+
+## 15. 남은 제한
 
 - Windows/MSWin32는 현재 범위에서 제외한다.
 - 32비트는 배제하지 않았지만 현재 빌드·런타임 검증은 **x86_64에서만** 수행했다.

@@ -2089,6 +2089,7 @@ TixPixmap/Makefile.PL
 TixPixmap/Pixmap.pm
 TixPixmap/Pixmap.xs
 Tk86/Binary.pm
+Tk86/Bitmap.pm
 Tk86/Button.pm
 Tk86/Canvas.pm
 Tk86/Checkbutton.pm
@@ -2097,11 +2098,13 @@ Tk86/Event/IO.pm
 Tk86/FontChooser.pm
 Tk86/Frame.pm
 Tk86/IO.pm
+Tk86/Image.pm
 Tk86/Label.pm
 Tk86/Labelframe.pm
 Tk86/Listbox.pm
 Tk86/MainWindow.pm
 Tk86/Makefile.PL
+Tk86/Menu.pm
 Tk86/Message.pm
 Tk86/Panedwindow.pm
 Tk86/Photo.pm
@@ -2110,6 +2113,7 @@ Tk86/Scale.pm
 Tk86/Scrollbar.pm
 Tk86/Spinbox.pm
 Tk86/Text.pm
+Tk86/Toplevel.pm
 Tk86/Variable.pm
 Tk86/Tk86.pm
 Tk86/Tk86.xs
@@ -2144,6 +2148,7 @@ Tk86/t/features86.t
 Tk86/t/fileevent.t
 Tk86/t/guard.t
 Tk86/t/io.t
+Tk86/t/parity86.t
 Tk86/t/pgm.t
 Tk86/t/photo86.t
 Tk86/t/tcl86.t

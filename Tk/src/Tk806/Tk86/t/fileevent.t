@@ -155,7 +155,10 @@ $mw->fileeventCancel ($reader);
 my $fdCount = 0;
 $mw->fileevent ( fileno($reader), 'readable', sub { $fdCount++ } );
 syswrite( $writer, "fd" );
-pump ($mw);
+for ( 1 .. 5 ) {
+    pump_nowait ($mw);
+    last if $fdCount;
+}
 is ( $fdCount, 1, 'numeric file descriptor API works' );
 $mw->fileeventCancel ($reader);
 
