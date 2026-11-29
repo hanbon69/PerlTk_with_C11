@@ -154,6 +154,28 @@ $readOnly->destroy;
 $undoText->destroy;
 is ( callback_count (), 0, 'ROText and TextUndo destroy release bind callbacks' );
 
+my $scrolled = $mw->Scrolled (
+    'Text',
+    -scrollbars => 'se',
+    -width      => 20,
+    -height     => 3
+);
+isa_ok ( $scrolled, 'Tk::Tk86::Scrolled' );
+isa_ok ( $scrolled->Subwidget ('scrolled'), 'Tk::Tk86::Text', 'Scrolled exposes its inner widget' );
+isa_ok ( $scrolled->Subwidget ('xscrollbar'),
+    'Tk::Tk86::Scrollbar', 'Scrolled creates a horizontal scrollbar' );
+isa_ok ( $scrolled->Subwidget ('yscrollbar'),
+    'Tk::Tk86::Scrollbar', 'Scrolled creates a vertical scrollbar' );
+$scrolled->Insert ( 'end', 'scrolled text' );
+is ( $scrolled->Get ( '1.0', 'end-1c' ), 'scrolled text', 'Scrolled delegates text methods' );
+is ( $scrolled->cget ('-width'),         20,              'Scrolled delegates widget options' );
+$scrolled->scrollbars ('nw');
+is ( $scrolled->cget ('-scrollbars'), 'nw', 'Scrolled changes scrollbar placement' );
+$scrolled->configure ( -scrollbars => '' );
+is ( $scrolled->scrollbars, '', 'Scrolled can hide both scrollbars' );
+$scrolled->pack;
+$scrolled->destroy;
+
 my $bitmapData = <<'XBM';
 #define im_width 2
 #define im_height 2

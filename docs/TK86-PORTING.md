@@ -368,7 +368,20 @@ Text 파생 위젯의 기본 API를 추가했다.
 - Tk86 ASan/UBSan: **16개 프로그램·414건 통과**, 오류 보고 0건
 - Tk86 빌드: 오류·경고 0건
 
-## 15. 재현 방법
+## 15. Phase 11 결과
+
+`Scrolled` 파생 프레임으로 스크롤 가능한 위젯을 구성하는 공통 API를 추가했다.
+
+- `Tk::Tk86::Scrolled`의 내부 위젯·가로·세로 스크롤바 생성
+- `Subwidget`, `Advertise`, `scrollbars`, `configure`, `cget` 지원
+- `n`/`s`/`e`/`w` 배치 변경과 스크롤바 숨김
+- Text 등 내부 위젯 메서드·옵션 위임
+- Tcl/Tk 8.6.18 참조 빌드: **16개 프로그램·422건 통과**
+- 시스템 Tcl/Tk 8.6.17: **16개 프로그램·422건 통과**
+- Tk86 ASan/UBSan: **16개 프로그램·422건 통과**, 오류 보고 0건
+- Tk86 빌드: 오류·경고 0건
+
+## 16. 재현 방법
 
 ```bash
 # 업스트림 Tcl/Tk 8.6.x 독립 빌드(기본 참조 버전 8.6.18)
@@ -396,16 +409,16 @@ TK86_PREFIX="$TK86_PREFIX" DISPLAY=:0 \
 Perl `SV`로 변환한다. Tcl 명령에서는 Perl CV를 `ClientData`로 보관해 콜백을
 호출한다. Phase 2에서는 Tcl 리스트와 PNG 바이너리의 기본 왕복도 검증했다.
 
-## 16. 다음 단계
+## 17. 다음 단계
 
-- AddScrollbars·Scrolled 파생 프레임과 서브위젯 위임
+- 기존 위젯에 스크롤바를 붙이는 `AddScrollbars` 완성
 - Tcl 채널 쓰기·변환 필터와 추가 `Tk::IO` API 확장
 - 기존 `Tk.xs`/글루 함수를 새 백엔드 구현으로 점진 교체
 - Tix·Canvas group/grid·XBM·JPEG/PNG 회귀 검증
 - API 패리티 검증 후 `Tk86`을 최종 `Tk` 네임스페이스로 승격
 - 기준선 4370건 테스트와 최종 네임스페이스에서 비교
 
-## 17. 기여 모델
+## 18. 기여 모델
 
 세션 기록에서 확인된 기여 LLM은 다음과 같다. 모델 ID는 OpenCode 세션 메타데이터를
 기준으로 한다.

@@ -315,6 +315,11 @@ sub doOneEvent ( $self, $flags = Tk::Tk86::ALL_EVENTS ) {
     return Tk::Tk86::doOneEvent ($flags);
 }
 
+sub Scrolled ( $self, $type, @args ) {
+    require Tk::Tk86::Scrolled;
+    return Tk::Tk86::Scrolled->new ( $self, $type, @args );
+}
+
 sub PathName   ($self) { return $self->{_path} }
 sub TkPathName ($self) { return $self->{_path} }
 

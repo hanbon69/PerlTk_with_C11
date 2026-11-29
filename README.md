@@ -127,7 +127,8 @@ DISPLAY=:0 make test
   - Phase 8: Toplevel·Menu·Bitmap·Image 기반 API와 Canvas 하위 명령 패리티
   - Phase 9: `Menu::Item`, Menubutton·Optionmenu과 메뉴 콜백 수명
   - Phase 10: ROText 읽기 전용 바인딩과 TextUndo 기본 undo/redo
-  - 8.6.18·8.6.17 각각에서 Tk86 테스트 16개 프로그램·414건 통과
+  - Phase 11: `Scrolled` 파생 프레임·스크롤바 배치·내부 위젯 위임
+  - 8.6.18·8.6.17 각각에서 Tk86 테스트 16개 프로그램·422건 통과
   - 기존 Tk 8.4 API·자원 보존과 8.6 엔진을 분리해 검증
 
 ## 사용 LLM

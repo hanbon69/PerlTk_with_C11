@@ -2114,6 +2114,7 @@ Tk86/Photo.pm
 Tk86/Radiobutton.pm
 Tk86/ROText.pm
 Tk86/Scale.pm
+Tk86/Scrolled.pm
 Tk86/Scrollbar.pm
 Tk86/Spinbox.pm
 Tk86/Text.pm
