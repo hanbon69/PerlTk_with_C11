@@ -193,6 +193,8 @@ sub resetFileEvents () {
     %FILE_EVENTS = ();
     require Tk::Tk86::Event::IO;
     Tk::Tk86::Event::IO->ResetAll;
+    require Tk::Tk86::IO;
+    Tk::Tk86::IO->ResetAll;
     return;
 }
 

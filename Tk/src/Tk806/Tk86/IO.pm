@@ -2,9 +2,14 @@ package Tk::Tk86::IO;
 use v5.44;
 use utf8;
 use Carp;
-use Errno qw(EAGAIN EWOULDBLOCK EINTR);
+use Errno        qw(EAGAIN EWOULDBLOCK EINTR);
+use Scalar::Util qw(refaddr weaken);
 use parent 'IO::Handle';
 use Tk::Tk86 ();
+
+use constant { TCL_READABLE => 2 };
+
+my %IO_OBJECTS;
 
 sub new ( $class, %args ) {
     my $fh = $class->SUPER::new;
@@ -12,7 +17,29 @@ sub new ( $class, %args ) {
     ${*$fh} = '';
     @{*$fh} = ();
     $fh->configure (%args);
+    $IO_OBJECTS{ refaddr ($fh) } = $fh;
+    weaken ( $IO_OBJECTS{ refaddr ($fh) } );
     return $fh;
+}
+
+sub ResetAll ($class) {
+    my @objects = grep { defined($_) } values %IO_OBJECTS;
+    for my $fh (@objects) {
+        my $channel     = delete ${*$fh}{-channel};
+        my $commandName = delete ${*$fh}{-channelcommand};
+        delete ${*$fh}{_readable};
+        if ( defined($channel) ) {
+            eval { Tk::Tk86::invoke ( 'fileevent', $channel, 'readable', '' ) };
+            eval { Tk::Tk86::invoke ( 'close', $channel ) };
+        }
+        Tk::Tk86::callbackDelete ($commandName) if defined($commandName);
+    }
+    return;
+}
+
+sub _forget ($fh) {
+    delete $IO_OBJECTS{ refaddr ($fh) };
+    return;
 }
 
 sub pending ($fh) {
@@ -51,26 +78,67 @@ sub _invoke_callback ( $fh, $key, @args ) {
     croak ("invalid Tk86 IO callback: $key");
 }
 
+sub _dispatch_lines ($fh) {
+    while ( ( my $eol = index( ${*$fh}, "\n" ) ) >= 0 ) {
+        my $line = substr( ${*$fh}, 0, $eol + 1 );
+        substr( ${*$fh}, 0, $eol + 1 ) = '';
+        $fh->_invoke_callback ( '-linecommand', $line );
+    }
+    return;
+}
+
+sub _read_error ( $fh, $error ) {
+    if ( defined ${*$fh}{-errorcommand} ) {
+        $fh->_invoke_callback ( '-errorcommand', $error );
+    }
+    else {
+        warn "Cannot read $fh: $error";
+        $fh->close;
+    }
+    return;
+}
+
+sub _read_channel ($fh) {
+    my $channel = ${*$fh}{-channel};
+    my $char;
+    my $ok = eval { $char = Tk::Tk86::binaryInvoke ( 'read', $channel, 4096 ); 1 };
+    if ( !$ok ) {
+        my $error = $@;
+        $error =~ s/\s+\z//;
+        $fh->_read_error ($error);
+        return;
+    }
+    my $eof;
+    my $eofOk = eval { $eof = Tk::Tk86::invoke ( 'eof', $channel ); 1 };
+    if ( !$eofOk ) {
+        my $error = $@;
+        $error =~ s/\s+\z//;
+        $fh->_read_error ($error);
+        return;
+    }
+    return if $char eq '' && !$eof;
+    if ( $char eq '' ) {
+        $fh->close;
+        return;
+    }
+    ${*$fh} .= $char;
+    $fh->_dispatch_lines;
+    return;
+}
+
 sub readable ($fh) {
+    return unless ${*$fh}{_readable};
+    return $fh->_read_channel if defined ${*$fh}{-channel};
+
     my $count = sysread( $fh, ${*$fh}, 1, length( ${*$fh} ) );
     if ( !defined($count) ) {
         return if $! == EAGAIN || $! == EWOULDBLOCK || $! == EINTR;
-        if ( defined ${*$fh}{-errorcommand} ) {
-            $fh->_invoke_callback ( '-errorcommand', $! );
-        }
-        else {
-            warn "Cannot read $fh: $!";
-            $fh->close;
-        }
+        $fh->_read_error ($!);
         return;
     }
 
     if ($count) {
-        while ( ( my $eol = index( ${*$fh}, "\n" ) ) >= 0 ) {
-            my $line = substr( ${*$fh}, 0, $eol + 1 );
-            substr( ${*$fh}, 0, $eol + 1 ) = '';
-            $fh->_invoke_callback ( '-linecommand', $line );
-        }
+        $fh->_dispatch_lines;
         return;
     }
 
@@ -87,6 +155,22 @@ sub command ($fh) {
     return wantarray ? @{$command} : $command;
 }
 
+sub channel ($fh) {
+    return ${*$fh}{-channel};
+}
+
+sub channelConfigure ( $fh, %args ) {
+    my $channel = $fh->channel;
+    croak ('Tk::Tk86::IO channel is not open') unless defined($channel);
+    return Tk::Tk86::invoke ( 'chan', 'configure', $channel, %args );
+}
+
+sub channelCget ( $fh, $option ) {
+    my $channel = $fh->channel;
+    croak ('Tk::Tk86::IO channel is not open') unless defined($channel);
+    return Tk::Tk86::invoke ( 'chan', 'configure', $channel, $option );
+}
+
 sub exec ( $fh, @command ) {
     croak ('Tk::Tk86::IO requires a command') unless @command;
     croak ('Tk::Tk86::IO child is still running') if defined( $fh->pid );
@@ -101,17 +185,30 @@ sub exec ( $fh, @command ) {
         ${*$fh}{-exec} = [@command];
         ${*$fh}{-pid}  = $pid;
         delete ${*$fh}{-status};
+        my ( $channel, $commandName );
         my $ok = eval {
-            Tk::Tk86::fileevent ( $fh, 'readable', [ $fh, 'readable' ] );
+            $channel = Tk::Tk86::_channel_from_fd ( fileno($fh), TCL_READABLE );
+            Tk::Tk86::invoke (
+                'chan', 'configure',    $channel, '-blocking', 0, '-buffering',
+                'none', '-translation', 'binary'
+            );
+            $commandName = Tk::Tk86::callback ( sub { return $fh->readable } );
+            Tk::Tk86::invoke ( 'fileevent', $channel, 'readable', $commandName );
+            ${*$fh}{-channel}        = $channel;
+            ${*$fh}{-channelcommand} = $commandName;
             1;
         };
         if ( !$ok ) {
             my $error = $@;
+            Tk::Tk86::callbackDelete ($commandName)         if defined($commandName);
+            eval { Tk::Tk86::invoke ( 'close', $channel ) } if defined($channel);
             CORE::kill( 'TERM', $pid );
             close($fh);
             CORE::waitpid( $pid, 0 );
             delete ${*$fh}{-pid};
             delete ${*$fh}{_readable};
+            delete ${*$fh}{-channel};
+            delete ${*$fh}{-channelcommand};
             croak ($error);
         }
         ${*$fh}{_readable} = 1;
@@ -160,10 +257,20 @@ sub killpg ( $fh, $signal ) {
 }
 
 sub close ($fh) {
+    $fh->_forget;
     my $code;
     if ( defined fileno($fh) ) {
+        my $channel     = delete ${*$fh}{-channel};
+        my $commandName = delete ${*$fh}{-channelcommand};
         if ( delete ${*$fh}{_readable} ) {
-            Tk::Tk86::fileeventCancel ($fh);
+            if ( defined($channel) ) {
+                eval { Tk::Tk86::invoke ( 'fileevent', $channel, 'readable', '' ) };
+                Tk::Tk86::callbackDelete ($commandName) if defined($commandName);
+                eval { Tk::Tk86::invoke ( 'close', $channel ) };
+            }
+            else {
+                Tk::Tk86::fileeventCancel ($fh);
+            }
         }
         $code = close($fh);
         ${*$fh}{-status} = $?;
@@ -172,6 +279,11 @@ sub close ($fh) {
             if defined ${*$fh}{-childcommand};
     }
     return $code;
+}
+
+sub DESTROY ($fh) {
+    $fh->_forget;
+    return;
 }
 
 1;

@@ -108,12 +108,17 @@ my $io               = Tk::Tk86::IO->new (
     -childcommand => sub { $childStatus = shift; $childCommandHits++; }
 );
 my $pid = $io->exec ( $^X, '-E', 'say "alpha"; say "beta";' );
-cmp_ok    ( $pid, '>', 0, 'Tk::IO exec starts a child process' );
+cmp_ok ( $pid, '>', 0, 'Tk::IO exec starts a child process' );
+my $channelName = $io->channel;
+like      ( $channelName, qr/^file\d+\z/, 'Tk::IO exposes its Tcl channel' );
+is        ( $io->channelCget ('-blocking'), 0, 'Tk::IO channel is nonblocking' );
+ok        ( !tied(*$io), 'Tk::IO channel mode does not tie the Perl handle' );
 is        ( $io->wait,    0, 'Tk::IO wait returns child status' );
 is        ( $childStatus, 0, 'Tk::IO childcommand receives child status' );
 is_deeply ( \@childLines, [ "alpha\n", "beta\n" ], 'Tk::IO assembles complete lines' );
-ok        ( !defined fileno($io), 'Tk::IO closes its pipe at end of file' );
-ok        ( !defined $io->pid,    'Tk::IO clears a reaped child pid' );
+ok        ( !defined fileno($io),  'Tk::IO closes its pipe at end of file' );
+ok        ( !defined $io->channel, 'Tk::IO closes its Tcl channel at end of file' );
+ok        ( !defined $io->pid,     'Tk::IO clears a reaped child pid' );
 is        ( $io->wait,         0, 'Tk::IO wait is repeatable after completion' );
 is        ( $childCommandHits, 1, 'repeat wait does not repeat childcommand' );
 is        ( callback_count (), 0, 'Tk::IO EOF releases its fileevent callback' );
@@ -137,6 +142,14 @@ is ( $failureIO->wait, 3 << 8, 'Tk::IO returns a nonzero child status' );
 ok ( !defined $failureIO->pid, 'Tk::IO clears a nonzero child pid' );
 is ( $failureIO->wait, 3 << 8, 'Tk::IO repeats a nonzero child status' );
 
+my @binaryLines;
+my $binaryIO = Tk::Tk86::IO->new ( -linecommand => sub { push @binaryLines, shift } );
+$binaryIO->exec ( $^X, '-E', 'print pack("C*", 255, 10)' );
+is ( $binaryIO->wait,                        0,   'Tk::IO reads a binary child line' );
+is ( length( $binaryLines[0] ),              2,   'Tk::IO preserves binary line length' );
+is ( ord( substr( $binaryLines[0], 0, 1 ) ), 255, 'Tk::IO preserves a non-UTF-8 byte' );
+ok ( !utf8::is_utf8 ( $binaryLines[0] ), 'Tk::IO returns binary lines without UTF-8 flag' );
+
 pipe( my $resetReader, my $resetWriter ) or die "pipe: $!";
 $mw->fileevent ( $resetReader, 'readable', sub { return } );
 my $resetWrapper = tied(*$resetReader);
@@ -155,4 +168,28 @@ isa_ok ( tied(*$resetReader), 'Tk::Tk86::Event::IO' );
 ok     ( close($resetReader), 'new backend watches a fresh descriptor' );
 close($resetWriter);
 $nextWindow->destroy;
+
+my $channelWindow = Tk::Tk86::MainWindow->new;
+my $destroyIO     = Tk::Tk86::IO->new ( -linecommand => sub { return } );
+$destroyIO->exec ( $^X, '-E', '$SIG{TERM}=sub{exit 0}; sleep 5' );
+$channelWindow->destroy;
+ok ( defined $destroyIO->pid,      'Tk::IO retains child pid after backend destroy' );
+ok ( !defined $destroyIO->channel, 'Tk::IO releases channel state on backend destroy' );
+
+my $reuseWindow = Tk::Tk86::MainWindow->new;
+pipe( my $reuseReader, my $reuseWriter ) or die "pipe: $!";
+my $reuseHits = 0;
+$reuseWindow->fileevent ( $reuseReader, 'readable', sub { $reuseHits++ } );
+is ( callback_count (), 1, 'new backend registers a fresh callback' );
+$destroyIO->kill ('TERM');
+ok ( $destroyIO->close, 'Tk::IO closes after its Tcl backend is destroyed' );
+is ( $destroyIO->wait,  0, 'Tk::IO retains child status after backend destroy' );
+is ( callback_count (), 1, 'old Tk::IO close does not delete a new backend callback' );
+syswrite( $reuseWriter, 'x' );
+$reuseWindow->doOneEvent (Tk::Tk86::FILE_EVENTS);
+is ( $reuseHits, 1, 'new backend callback remains callable' );
+$reuseWindow->fileeventCancel ($reuseReader);
+close($reuseReader);
+close($reuseWriter);
+$reuseWindow->destroy;
 done_testing;

@@ -309,7 +309,23 @@ Perl 배열·해시와 Tcl 리스트·딕셔너리를 중첩 구조까지 보존
 - Tk86 ASan/UBSan: **15개 프로그램·333건 통과**, 오류 보고 0건
 - Tk86 빌드: 오류·경고 0건
 
-## 11. 재현 방법
+## 11. Phase 7 결과
+
+`Tk::Tk86::IO`의 자식 표준출력을 Tcl 파일 채널로 읽도록 전환했다.
+
+- 원본 Perl 파이프는 자식 상태·PID 관리에 유지하고, 복제 fd는 Tcl 채널이 소유
+- `-blocking 0`, `-buffering none`, `-translation binary`로 비블로킹 바이트 읽기
+- Tcl `fileevent`와 Perl 콜백을 연결하고 EOF·오류·수동 close에서 채널·콜백 정리
+- `channel`, `channelConfigure`, `channelCget` API 제공
+- 바이너리 줄은 UTF-8 플래그 없이 원본 바이트 보존
+- 백엔드 파괴 시 활성 IO 채널을 무효화하고 새 인터프리터의 콜백을 보호
+- 콜백 ID를 인터프리터 간 단조 증가시켜 구세대 명령 충돌 방지
+- Tcl/Tk 8.6.18 참조 빌드: **15개 프로그램·348건 통과**
+- 시스템 Tcl/Tk 8.6.17: **15개 프로그램·348건 통과**
+- Tk86 ASan/UBSan: **15개 프로그램·348건 통과**, 오류 보고 0건
+- Tk86 빌드: 오류·경고 0건
+
+## 12. 재현 방법
 
 ```bash
 # 업스트림 Tcl/Tk 8.6.x 독립 빌드(기본 참조 버전 8.6.18)
@@ -337,15 +353,15 @@ TK86_PREFIX="$TK86_PREFIX" DISPLAY=:0 \
 Perl `SV`로 변환한다. Tcl 명령에서는 Perl CV를 `ClientData`로 보관해 콜백을
 호출한다. Phase 2에서는 Tcl 리스트와 PNG 바이너리의 기본 왕복도 검증했다.
 
-## 12. 다음 단계
+## 13. 다음 단계
 
-- Tcl 채널 기반 버퍼 IO와 Perl/Tk `Tk::IO` 연동 확장
+- Tcl 채널 쓰기·변환 필터와 추가 `Tk::IO` API 확장
 - 기존 `Tk.xs`/글루 함수를 새 백엔드 구현으로 점진 교체
 - Tix·Canvas group/grid·XBM·JPEG/PNG 회귀 검증
 - API 패리티 검증 후 `Tk86`을 최종 `Tk` 네임스페이스로 승격
 - 기준선 4370건 테스트와 최종 네임스페이스에서 비교
 
-## 13. 기여 모델
+## 14. 기여 모델
 
 세션 기록에서 확인된 기여 LLM은 다음과 같다. 모델 ID는 OpenCode 세션 메타데이터를
 기준으로 한다.

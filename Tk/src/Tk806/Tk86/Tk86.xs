@@ -2,10 +2,13 @@
 #include <EXTERN.h>
 #include <perl.h>
 #include <XSUB.h>
+#include <errno.h>
 #include <limits.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <unistd.h>
 #include <tcl.h>
 #include <tk.h>
 #include "../backendGuard.h"
@@ -326,7 +329,6 @@ static void DeleteInterpNow(void) {
     Safefree(callbacks);
     callbacks = NULL;
     callbackCount = 0;
-    callbackNextID = 0;
     for (i = 0; i < variableTraceCount; i++) {
         SvREFCNT_dec(variableTraces[i]);
     }
@@ -767,6 +769,39 @@ callbackDelete(command)
     const char *command
 CODE:
     RETVAL = DeleteCallback(command);
+OUTPUT:
+    RETVAL
+
+SV *
+_channel_from_fd(fd, mode)
+    int fd
+    int mode
+CODE:
+    {
+        Tcl_Channel channel;
+        const char *name;
+        int duplicate;
+        RequireInterp(aTHX);
+        if (fd < 0 || (mode != TCL_READABLE && mode != TCL_WRITABLE)) {
+            croak("invalid Tk86 channel descriptor");
+        }
+        duplicate = dup(fd);
+        if (duplicate < 0) {
+            croak("cannot duplicate Tk86 channel descriptor: %s", strerror(errno));
+        }
+        channel = Tcl_MakeFileChannel((ClientData) (intptr_t) duplicate, mode);
+        if (channel == NULL) {
+            close(duplicate);
+            croak("cannot create Tk86 file channel");
+        }
+        Tcl_RegisterChannel(tk86Interp, channel);
+        name = Tcl_GetChannelName(channel);
+        if (name == NULL) {
+            Tcl_UnregisterChannel(tk86Interp, channel);
+            croak("cannot register Tk86 file channel");
+        }
+        RETVAL = newSVpv(name, 0);
+    }
 OUTPUT:
     RETVAL
 
