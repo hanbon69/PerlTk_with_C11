@@ -145,6 +145,14 @@ sub AUTOLOAD ( $self, @args ) {
         require Tk::Tk86::Menu;
         return Tk::Tk86::Menu->new ( $self, @args );
     }
+    if ( $method eq 'Menubutton' ) {
+        require Tk::Tk86::Menubutton;
+        return Tk::Tk86::Menubutton->new ( $self, @args );
+    }
+    if ( $method eq 'Optionmenu' ) {
+        require Tk::Tk86::Optionmenu;
+        return Tk::Tk86::Optionmenu->new ( $self, @args );
+    }
     if ( $WIDGETS{$method} ) {
         my $file = "Tk/Tk86/$method.pm";
         require $file;

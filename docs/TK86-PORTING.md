@@ -341,7 +341,22 @@ Toplevel·Menu·Bitmap와 공통 Image 기반을 추가하고 Canvas 하위 명�
 - Tk86 ASan/UBSan: **16개 프로그램·376건 통과**, 오류 보고 0건
 - Tk86 빌드: 오류·경고 0건
 
-## 13. 재현 방법
+## 13. Phase 9 결과
+
+메뉴를 Perl/Tk 스타일 항목 객체와 복합 위젯까지 확장했다.
+
+- `Tk::Tk86::Menu::Item`와 Button·Command·Separator·Cascade·Checkbutton·
+  Radiobutton 항목 클래스 구현
+- 삽입·삭제로 항목 인덱스가 바뀌어도 라벨을 추적하는 `Menu::Item` 수명 관리
+- Cascade 하위 메뉴 생성·조회와 항목별 콜백 교체·정리
+- `Tk::Tk86::Menubutton`의 메뉴 생성·`-menuitems`·invoke 지원
+- `Tk::Tk86::Optionmenu`의 선택 라벨·값·명령·옵션 교체 구현
+- Tcl/Tk 8.6.18 참조 빌드: **16개 프로그램·400건 통과**
+- 시스템 Tcl/Tk 8.6.17: **16개 프로그램·400건 통과**
+- Tk86 ASan/UBSan: **16개 프로그램·400건 통과**, 오류 보고 0건
+- Tk86 빌드: 오류·경고 0건
+
+## 14. 재현 방법
 
 ```bash
 # 업스트림 Tcl/Tk 8.6.x 독립 빌드(기본 참조 버전 8.6.18)
@@ -369,16 +384,16 @@ TK86_PREFIX="$TK86_PREFIX" DISPLAY=:0 \
 Perl `SV`로 변환한다. Tcl 명령에서는 Perl CV를 `ClientData`로 보관해 콜백을
 호출한다. Phase 2에서는 Tcl 리스트와 PNG 바이너리의 기본 왕복도 검증했다.
 
-## 14. 다음 단계
+## 15. 다음 단계
 
-- `Menu::Item`, Menubutton·Optionmenu 및 ROText·TextUndo·AddScrollbars
+- ROText·TextUndo·AddScrollbars
 - Tcl 채널 쓰기·변환 필터와 추가 `Tk::IO` API 확장
 - 기존 `Tk.xs`/글루 함수를 새 백엔드 구현으로 점진 교체
 - Tix·Canvas group/grid·XBM·JPEG/PNG 회귀 검증
 - API 패리티 검증 후 `Tk86`을 최종 `Tk` 네임스페이스로 승격
 - 기준선 4370건 테스트와 최종 네임스페이스에서 비교
 
-## 15. 기여 모델
+## 16. 기여 모델
 
 세션 기록에서 확인된 기여 LLM은 다음과 같다. 모델 ID는 OpenCode 세션 메타데이터를
 기준으로 한다.

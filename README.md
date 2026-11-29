@@ -125,7 +125,8 @@ DISPLAY=:0 make test
   - Phase 6: 중첩 Perl 리스트·딕셔너리와 Tcl 리스트·딕셔너리 구조 변환
   - Phase 7: Tcl 채널 기반 비블로킹 버퍼 IO와 구세대 채널·콜백 정리
   - Phase 8: Toplevel·Menu·Bitmap·Image 기반 API와 Canvas 하위 명령 패리티
-  - 8.6.18·8.6.17 각각에서 Tk86 테스트 16개 프로그램·376건 통과
+  - Phase 9: `Menu::Item`, Menubutton·Optionmenu과 메뉴 콜백 수명
+  - 8.6.18·8.6.17 각각에서 Tk86 테스트 16개 프로그램·400건 통과
   - 기존 Tk 8.4 API·자원 보존과 8.6 엔진을 분리해 검증
 
 ## 사용 LLM

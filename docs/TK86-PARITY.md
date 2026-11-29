@@ -1,6 +1,6 @@
 # Tk86 API 패리티 현황
 
-> 기준: `tk86-porting` Phase 8
+> 기준: `tk86-porting` Phase 9
 > 공개 네임스페이스: `Tk::Tk86`
 > 최종 `Tk` 승격 전까지 아래 표는 진행 상황이며 완전 호환을 의미하지 않는다.
 
@@ -11,9 +11,10 @@
 | MainWindow·Widget | 구현 | 창 생성·파괴, pack/grid/place, bind, 변수·콜백, winfo 일부 |
 | 핵심 위젯 | 구현 | Button, Canvas, Checkbutton, Entry, Frame, Label, Labelframe, Listbox, Message, Panedwindow, Radiobutton, Scale, Scrollbar, Spinbox, Text |
 | Toplevel·Wm | 부분 구현 | title/geometry/attributes, protocol, 주요 wm 하위 명령 |
-| Menu | 부분 구현 | 항목 추가·삽입·삭제·콜백·invoke, Tcl 기본 키보드 동작 유지 |
+| Menu | 부분 구현 | `Menu::Item`, 항목 추가·삽입·삭제·콜백·invoke, Tcl 기본 키보드 동작 유지 |
+| Menubutton·Optionmenu | 구현 | 메뉴 생성·항목 추가, 선택 값·라벨·콜백·옵션 교체 |
 | ttk | 구현 | 18개 위젯, Style·Treeview 태그·Notebook 등 |
-| Photo·Bitmap | 구현 | 공통 Image 기반, PNGPhoto와 XBM Bitmap |
+| Photo·Bitmap | 구현 | 공통 Image 기반, PNG Photo와 XBM Bitmap |
 | Canvas | 부분 구현 | 표준 아이템·태그·8.6 `imove`/`moveto`/`rChars`, scan/select/raise/lower |
 | Text·Entry | 구현 | Tcl 8.6 명령과 Perl 콜백·변수 옵션 |
 | 이벤트·타이머 | 구현 | `fileevent`, `doOneEvent`, `after`, 가상 이벤트 |
@@ -22,9 +23,9 @@
 
 ## 알려진 격차
 
-- `Menu::add`·`insert`가 Tcl 숫자 인덱스를 반환하며 `Tk::Menu::Item` 객체는 아직 없다.
+- `Menu::add`·`insert`의 저수준 API는 Tcl 숫자 인덱스를 반환하며, Perl 스타일 항목은 `Command`·`Cascade` 등이 `Menu::Item` 객체로 반환한다.
 - `Menu::clone`은 Tcl 경로 문자열을 반환하며 Perl 메뉴 항목 래퍼가 없다.
-- `Menubutton`, `Optionmenu`, `Dialog`, `FileSelect`, `ColorSelect` 등 복합 위젯은 미구현이다.
+- `Dialog`, `FileSelect`, `ColorSelect` 등 복합 위젯은 미구현이다.
 - `ROText`, `TextUndo`, `AddScrollbars` 같은 Perl 측 파생 widget은 미구현이다.
 - Canvas `group`/`grid`는 기존 Tk 8.4 포크의 사용자 정의 아이템이며 업스트림 Tcl/Tk 8.6에는 없다. 별도 이식이나 호환 에뮬레이션이 필요하다.
 - JPEG 이미지 지원은 Tcl 이미지 핸들러 로드에 의존하며 `Photo::formats`는 아직 정적 목록이다.
@@ -34,15 +35,14 @@
 
 ## 다음 우선순위
 
-1. `Menu::Item` 객체와 Menubutton/Optionmenu
-2. ROText·TextUndo·AddScrollbars
-3. Canvas group/grid 호환 계층
-4. JPEG·XBM·PNG·TixPixmap 이미지 회귀
-5. Tix 및 남은 대화상자·복합 위젯
-6. 기존 Tk 테스트를 네임스페이스만 바꿔 실행하는 패리티 매트릭스
+1. ROText·TextUndo·AddScrollbars
+2. Canvas group/grid 호환 계층
+3. JPEG·XBM·PNG·TixPixmap 이미지 회귀
+4. Tix 및 남은 대화상자·복합 위젯
+5. 기존 Tk 테스트를 네임스페이스만 바꿔 실행하는 패리티 매트릭스
 
 ## 검증
 
-- Tcl/Tk 8.6.18: **16개 프로그램·376건 통과**
-- 시스템 Tcl/Tk 8.6.17: **16개 프로그램·376건 통과**
-- Tk86 ASan/UBSan: **16개 프로그램·376건 통과**
+- Tcl/Tk 8.6.18: **16개 프로그램·400건 통과**
+- 시스템 Tcl/Tk 8.6.17: **16개 프로그램·400건 통과**
+- Tk86 ASan/UBSan: **16개 프로그램·400건 통과**

@@ -60,6 +60,71 @@ is ( $menu->entrycget ( $firstIndex, '-command' ),
 $menu->destroy;
 is ( callback_count (), 0, 'Menu destroy releases entry callbacks' );
 
+my $itemMenu = $mw->Menu ( -tearoff => 0 );
+my $itemHits = 0;
+my $menuItem = $itemMenu->Command (
+    -label   => '~First',
+    -command => sub { $itemHits++ }
+);
+isa_ok ( $menuItem, 'Tk::Tk86::Menu::Item' );
+isa_ok ( $menuItem, 'Tk::Tk86::Menu::Button' );
+is     ( $menuItem->cget ('-label'),     'First', 'Menu::Item supports tilde labels' );
+is     ( $menuItem->cget ('-underline'), 0,       'Menu::Item sets underline from tilde' );
+$itemMenu->invoke ( $menuItem->index );
+is ( $itemHits, 1, 'Menu::Item index can be invoked' );
+$menuItem->configure ( -label => 'Renamed' );
+is ( $menuItem->cget ('-label'), 'Renamed', 'Menu::Item configure updates its entry' );
+is ( $menuItem->parentMenu,      $itemMenu, 'Menu::Item retains its parent menu' );
+$itemMenu->insert ( 0, 'command', -label => 'Before' );
+is ( $menuItem->index, 1, 'Menu::Item follows index shifts after insert' );
+$menuItem->configure ( -label => 'Still first' );
+is ( $menuItem->cget ('-label'), 'Still first', 'Menu::Item configures the shifted entry' );
+my $cascade = $itemMenu->Cascade (
+    -label     => 'Child',
+    -menuitems => [ [ 'Command', 'Leaf', -command => sub { $itemHits++ } ] ]
+);
+isa_ok ( $cascade->menu, 'Tk::Tk86::Menu', 'Menu::Cascade creates a submenu' );
+$cascade->menu->invoke ('end');
+is ( $itemHits, 2, 'Cascade submenu command is callable' );
+$itemMenu->destroy;
+is ( callback_count (), 0, 'Menu::Item destroy releases item and submenu callbacks' );
+
+my $menubuttonHits = 0;
+my $menubutton     = $mw->Menubutton (
+    -text      => 'Menu',
+    -menuitems => [ [ 'Command', 'One', -command => sub { $menubuttonHits++ } ] ]
+);
+isa_ok ( $menubutton, 'Tk::Tk86::Menubutton' );
+isa_ok ( $menubutton->menu, 'Tk::Tk86::Menu', 'Menubutton creates its menu' );
+$menubutton->menu->invoke ('end');
+is ( $menubuttonHits, 1, 'Menubutton menu command is callable' );
+
+my $selected = '';
+my $optionCommand;
+my $optionmenu = $mw->Optionmenu (
+    -variable => \$selected,
+    -command  => sub { $optionCommand = shift },
+    -options  => [ [ 'One', 1 ], [ 'Two', 2 ] ]
+);
+isa_ok ( $optionmenu, 'Tk::Tk86::Optionmenu' );
+is     ( $selected,                   1,     'Optionmenu selects its first value' );
+is     ( $optionmenu->cget ('-text'), 'One', 'Optionmenu displays its first label' );
+is_deeply (
+    $optionmenu->cget ('-options'),
+    [ [ 'One', 1 ], [ 'Two', 2 ] ],
+    'Optionmenu returns its options'
+);
+$optionmenu->setOption ( 'Two', 2 );
+is ( $selected,      2, 'Optionmenu setOption updates its variable' );
+is ( $optionCommand, 2, 'Optionmenu setOption invokes its command' );
+$optionmenu->options ( [ [ 'Three', 3 ] ] );
+is ( $selected, 3, 'Optionmenu options replaces entries and selection' );
+$optionmenu->menu->invoke ('end');
+is ( $selected, 3, 'Optionmenu replacement entry is callable' );
+$menubutton->destroy;
+$optionmenu->destroy;
+is ( callback_count (), 0, 'Menubutton and Optionmenu destroy release menu callbacks' );
+
 my $bitmapData = <<'XBM';
 #define im_width 2
 #define im_height 2

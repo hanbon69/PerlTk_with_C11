@@ -2105,7 +2105,10 @@ Tk86/Listbox.pm
 Tk86/MainWindow.pm
 Tk86/Makefile.PL
 Tk86/Menu.pm
+Tk86/Menu/Item.pm
+Tk86/Menubutton.pm
 Tk86/Message.pm
+Tk86/Optionmenu.pm
 Tk86/Panedwindow.pm
 Tk86/Photo.pm
 Tk86/Radiobutton.pm

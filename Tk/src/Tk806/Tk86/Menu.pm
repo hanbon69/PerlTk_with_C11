@@ -163,6 +163,42 @@ sub AddItems ( $self, @items ) {
     return $self;
 }
 
+sub Button ( $self, @args ) {
+    require Tk::Tk86::Menu::Item;
+    my $class = 'Tk::Tk86::Menu::Button';
+    return $class->new ( $self, @args );
+}
+
+sub Command ( $self, @args ) {
+    require Tk::Tk86::Menu::Item;
+    my $class = 'Tk::Tk86::Menu::Button';
+    return $class->new ( $self, @args );
+}
+
+sub Separator ( $self, @args ) {
+    require Tk::Tk86::Menu::Item;
+    my $class = 'Tk::Tk86::Menu::Separator';
+    return $class->new ( $self, @args );
+}
+
+sub Cascade ( $self, @args ) {
+    require Tk::Tk86::Menu::Item;
+    my $class = 'Tk::Tk86::Menu::Cascade';
+    return $class->new ( $self, @args );
+}
+
+sub Checkbutton ( $self, @args ) {
+    require Tk::Tk86::Menu::Item;
+    my $class = 'Tk::Tk86::Menu::Checkbutton';
+    return $class->new ( $self, @args );
+}
+
+sub Radiobutton ( $self, @args ) {
+    require Tk::Tk86::Menu::Item;
+    my $class = 'Tk::Tk86::Menu::Radiobutton';
+    return $class->new ( $self, @args );
+}
+
 sub separator   ($self)          { return $self->add ('separator') }
 sub command     ( $self, %args ) { return $self->add ( 'command',     %args ) }
 sub checkbutton ( $self, %args ) { return $self->add ( 'checkbutton', %args ) }

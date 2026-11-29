@@ -15,8 +15,8 @@ my $libs =
 my %widget_pm = map { $_ => '$(INST_LIB)/Tk/Tk86/' . $_ } qw(
     Binary.pm Bitmap.pm Button.pm Canvas.pm Checkbutton.pm Entry.pm FontChooser.pm
     Frame.pm Image.pm Label.pm Labelframe.pm Listbox.pm MainWindow.pm Menu.pm
-    Message.pm Panedwindow.pm Photo.pm Radiobutton.pm Scale.pm Scrollbar.pm
-    Spinbox.pm Text.pm Toplevel.pm Variable.pm Widget.pm
+    Menubutton.pm Message.pm Optionmenu.pm Panedwindow.pm Photo.pm Radiobutton.pm
+    Scale.pm Scrollbar.pm Spinbox.pm Text.pm Toplevel.pm Variable.pm Widget.pm
 );
 
 my @ttk_modules = qw(
@@ -34,6 +34,7 @@ WriteMakefile (
         '../TkBackendGuard.pm' => '$(INST_LIB)/TkBackendGuard.pm',
         'Event/IO.pm'          => '$(INST_LIB)/Tk/Tk86/Event/IO.pm',
         'IO.pm'                => '$(INST_LIB)/Tk/Tk86/IO.pm',
+        'Menu/Item.pm'         => '$(INST_LIB)/Tk/Tk86/Menu/Item.pm',
         'Tk86.pm'              => '$(INST_LIB)/Tk/Tk86.pm',
         'Ttk.pm'               => '$(INST_LIB)/Tk/Tk86/Ttk.pm',
         %widget_pm,
