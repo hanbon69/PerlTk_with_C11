@@ -5,8 +5,9 @@ use Scalar::Util        qw(blessed);
 use Tk::Tk86::Configure ();
 
 sub InitObject ( $self, $args ) {
-    $self->Populate  ($args)  if $self->can ('Populate');
-    $self->configure (%$args) if %$args;
+    $self->Populate      ($args)  if $self->can ('Populate');
+    $self->ConfigDefault ($args)  if $self->can ('ConfigDefault');
+    $self->configure     (%$args) if %$args;
     return;
 }
 
@@ -23,8 +24,39 @@ sub ConfigSpecs ( $self, @args ) {
     return $self->{_config_specs} // {};
 }
 
-sub ConfigDefault ($self) {
+sub ConfigDefault ( $self, $args = undef ) {
+    my $specs = $self->ConfigSpecs;
+    if ( defined($args) && ref($args) eq 'HASH' ) {
+        for my $option ( keys %{$specs} ) {
+            next if $option eq 'DEFAULT';
+            next if exists $args->{$option};
+            my $spec = $specs->{$option};
+            if ( !ref($spec) ) {
+                $args->{$spec} //= $args->{$option};
+                delete $args->{$option};
+                next;
+            }
+            next unless ref($spec) eq 'ARRAY';
+            next unless defined $spec->[3];
+            $args->{$option} = $spec->[3];
+        }
+    }
     $self->{_config_defaults} = 1;
+    return $self;
+}
+
+sub ConfigAlias ( $self, @pairs ) {
+    my $specs = $self->ConfigSpecs;
+    while ( @pairs >= 2 ) {
+        my $alias = shift @pairs;
+        my $main  = shift @pairs;
+        if ( exists $specs->{$main} ) {
+            $specs->{$alias} = $specs->{$main};
+        }
+        elsif ( exists $specs->{$alias} ) {
+            $specs->{$main} = $specs->{$alias};
+        }
+    }
     return $self;
 }
 
@@ -38,8 +70,11 @@ sub Delegates ( $self, @args ) {
 }
 
 sub Component ( $self, $class, $name, @args ) {
-    my $widget = $self->$class ( Name => $name, @args );
+    my %args     = @args;
+    my $delegate = delete $args{-delegate};
+    my $widget   = $self->$class ( Name => $name, %args );
     $self->Advertise ( $name => $widget );
+    $self->Delegates ( map { $_ => $widget } @{$delegate} ) if ref($delegate) eq 'ARRAY';
     return $widget;
 }
 
@@ -65,12 +100,12 @@ sub _resolve_target ( $self, $target, $option ) {
     if ( ref($target) eq 'HASH' ) {
         my @pairs;
         for my $key ( keys %{$target} ) {
-            push @pairs, [ $target->{$key}, $key ];
+            push @pairs, [ $target->{$key}, $key, 'widget' ];
         }
         return @pairs;
     }
     if ( blessed ($target) ) {
-        return ( [ $target, $option ] );
+        return ( [ $target, $option, 'widget' ] );
     }
     if ( ref($target) eq 'ARRAY' ) {
         my @pairs;
@@ -79,13 +114,20 @@ sub _resolve_target ( $self, $target, $option ) {
         }
         return @pairs;
     }
-    return ( [ $self, $option ] ) if $target eq 'SELF'   || $target eq 'PASSIVE';
-    return ()                     if $target eq 'METHOD' || $target eq 'SETMETHOD';
+    return ( [ $self, $option, 'self' ] )    if $target eq 'SELF';
+    return ( [ $self, $option, 'passive' ] ) if $target eq 'PASSIVE';
+    if ( $target eq 'METHOD' || $target eq 'SETMETHOD' ) {
+        my $method = $option =~ s/\A-//r;
+        return ( [ $self, $method, lc($target) ] );
+    }
+    if ( $target eq 'CHILDREN' ) {
+        return map { [ $_, $option, 'widget' ] } $self->children;
+    }
     if ( $target eq 'ADVERTISED' ) {
-        return map { [ $_, $option ] } values %{ $self->{_advertised} // {} };
+        return map { [ $_, $option, 'widget' ] } values %{ $self->{_advertised} // {} };
     }
     if ( my $widget = $self->Subwidget ($target) ) {
-        return ( [ $widget, $option ] );
+        return ( [ $widget, $option, 'widget' ] );
     }
     return;
 }
@@ -94,14 +136,14 @@ sub _targets ( $self, $option ) {
     my $spec = $self->_config_spec ($option);
     if ( !defined($spec) ) {
         my $delegate = $self->_delegate_for ($option);
-        return ( [ $delegate, $option ] ) if $delegate;
-        return ( [ $self,     $option ] );
+        return ( [ $delegate, $option, 'widget' ] ) if $delegate;
+        return ( [ $self,     $option, 'widget' ] );
     }
     my $target = ref($spec) eq 'ARRAY' ? $spec->[0] : $spec;
     my @pairs  = $self->_resolve_target ( $target, $option );
     return @pairs if @pairs;
     my $delegate = $self->_delegate_for ($option);
-    return ( [ $delegate, $option ] ) if $delegate;
+    return ( [ $delegate, $option, 'widget' ] ) if $delegate;
     return;
 }
 
@@ -119,7 +161,7 @@ sub configure ( $self, @args ) {
             return [ $option, $spec->[1], $spec->[2], $spec->[3], $value ];
         }
         my ($pair) = $self->_targets ($option);
-        return $pair->[0]->configure ( $pair->[1] ) if $pair;
+        return $pair->[0]->configure ( $pair->[1] ) if $pair && $pair->[2] eq 'widget';
         return Tk::Tk86::Widget::configure ( $self, $option );
     }
     Carp::croak ('odd number of arguments to configure') if @args % 2;
@@ -128,7 +170,19 @@ sub configure ( $self, @args ) {
         my @targets = $self->_targets ($option);
         if (@targets) {
             for my $pair (@targets) {
-                $pair->[0]->configure ( $pair->[1] => $args{$option} );
+                my ( $target, $name, $kind ) = @{$pair};
+                if ( $kind eq 'passive' ) {
+                    $self->{_passive_config}{$name} = $args{$option};
+                }
+                elsif ( $kind eq 'method' || $kind eq 'setmethod' ) {
+                    $self->$name ( $args{$option} );
+                }
+                elsif ( $kind eq 'self' ) {
+                    Tk::Tk86::Widget::configure ( $self, $name => $args{$option} );
+                }
+                else {
+                    $target->configure ( $name => $args{$option} );
+                }
             }
         }
         else {
@@ -141,8 +195,17 @@ sub configure ( $self, @args ) {
 sub cget ( $self, $option ) {
     my @targets = $self->_targets ($option);
     if (@targets) {
-        my $pair = $targets[0];
-        return $pair->[0]->cget ( $pair->[1] );
+        my ( $target, $name, $kind ) = @{ $targets[0] };
+        if ( $kind eq 'passive' ) {
+            return $self->{_passive_config}{$name};
+        }
+        if ( $kind eq 'method' || $kind eq 'setmethod' ) {
+            return $self->$name ();
+        }
+        if ( $kind eq 'self' ) {
+            return Tk::Tk86::Widget::cget ( $self, $name );
+        }
+        return $target->cget ($name);
     }
     return Tk::Tk86::Widget::cget ( $self, $option );
 }

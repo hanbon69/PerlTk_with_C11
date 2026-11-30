@@ -16,10 +16,24 @@ plan skip_all => 'DISPLAY is required for Tk 8.6' if !$ENV{DISPLAY};
 
     sub Populate ( $self, $args ) {
         my $entry = $self->Component ( Entry => 'entry', -width => 20 );
-        $entry->pack       ( -expand => 1, -fill => 'both' );
-        $self->ConfigSpecs ( DEFAULT => [$entry] );
+        $entry->pack ( -expand => 1, -fill => 'both' );
+        $self->ConfigSpecs (
+            DEFAULT               => [$entry],
+            '-width'              => [ $entry,    'width',      'Width',      25 ],
+            '-foreground'         => [ $entry,    'foreground', 'Foreground', 'black' ],
+            '-passive'            => [ 'PASSIVE', 'passive',    'Passive',    'fallback' ],
+            '-mirrored'           => ['METHOD'],
+            '-highlightthickness' =>
+                [ [ 'SELF', 'CHILDREN' ], 'highlightThickness', 'HighlightThickness', 1 ],
+        );
+        $self->ConfigAlias ( '-fg' => '-foreground' );
         $self->Delegates   ( DEFAULT => $entry );
         return;
+    }
+
+    sub mirrored ( $self, $value = undef ) {
+        $self->{mirrored} = $value if defined($value);
+        return $self->{mirrored};
     }
 }
 
@@ -35,6 +49,22 @@ $box->Insert ( 'end', 'derived' );
 is ( $box->Get, 'derived', 'Delegates forwards unknown methods' );
 my $row = $box->configure ('-width');
 is ( $row->[0], '-width', 'configure query is delegated' );
+
+$box->configure ( -passive => 'stored' );
+is ( $box->cget ('-passive'), 'stored', 'PASSIVE ConfigSpecs stores a value' );
+$box->configure ( -mirrored => 'method-value' );
+is ( $box->cget ('-mirrored'), 'method-value', 'METHOD ConfigSpecs calls methods' );
+
+$box->configure ( -highlightthickness => 3 );
+is ( $box->cget ('-highlightthickness'), 3, 'multi-target SELF receives the option' );
+is ( $box->Subwidget ('entry')->cget ('-highlightthickness'),
+    3, 'multi-target CHILDREN receives the option' );
+
+is ( $box->cget ('-fg'), 'black', 'ConfigAlias resolves to the main option' );
+
+my $defaults = Local::EntryBox->new ($mw);
+is ( $defaults->cget ('-width'),   25,         'ConfigDefault applies the configured default' );
+is ( $defaults->cget ('-passive'), 'fallback', 'ConfigDefault applies passive defaults' );
 
 $mw->update;
 $mw->destroy;

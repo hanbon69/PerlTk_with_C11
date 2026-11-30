@@ -19,7 +19,7 @@
 | 영역 | 상태 | 비고 |
 |---|---|---|
 | MainWindow·Widget | 부분 구현 | 창 생성·파괴, pack/grid/place, bind, 변수·콜백, winfo 일부. `Derived`/`ConfigSpecs`/`Delegates` 없음 |
-| 공통 호환 계층 | 부분 구현 | `Configure`, `Submethods`, `winfo*`, `Derived` 기본형 추가. `ConfigSpecs`·`Delegates`·`Component`는 최소 동작만 지원 |
+| 공통 호환 계층 | 부분 구현 | `Configure`·`Submethods`·`winfo*`·`Derived` 확장. `PASSIVE`·`METHOD`·`SELF`·`CHILDREN`·다중 대상·`ConfigDefault`·`ConfigAlias` 지원, 수명·`SETMETHOD` 완전성은 미완 |
 | 핵심 위젯 | 부분 구현 | native Tcl 기본 동작은 가능하나 Button·Entry·Text 등의 전체 Perl/Tk API·클래스 바인딩은 미완 |
 | Toplevel·Wm | 부분 구현 | title/geometry/attributes, protocol, 주요 wm 하위 명령 |
 | Menu | 부분 구현 | `Menu::Item`, 항목 추가·삽입·삭제·콜백·invoke, Tcl 기본 키보드 동작 유지 |
@@ -50,7 +50,7 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 
 ## 알려진 격차
 
-- `Tk::Tk86::Derived` 기본형을 추가해 `DEFAULT` ConfigSpecs·Component·Delegates를 시험했지만, 원본의 `PASSIVE`·`METHOD`·`SETMETHOD`·다중 대상·파괴 수명까지 완전히 재현하지는 못했다.
+- `Tk::Tk86::Derived`는 `PASSIVE`·`METHOD`·`SELF`·`CHILDREN`·다중 대상·`ConfigDefault`·`ConfigAlias`까지 시험했지만, `SETMETHOD`·원본의 전체 파괴 수명·복잡한 ConfigSpecs 조합은 아직 완전히 재현하지 못했다.
 - `Menu::add`와 소문자 helper는 Tcl 숫자 인덱스를 반환하고, `Menu::insert`는 현재 `undef`를 반환한다. Perl 스타일 항목은 `Command`·`Cascade` 등만 `Menu::Item` 객체로 반환한다.
 - `Menu::clone`은 Tcl 경로 문자열을 반환하며 Perl 메뉴 항목 래퍼가 없다.
 - `DialogBox`·`Dialog`는 기본 버튼·메시지·grab 흐름만 제공하며 원본의 모든 팝업·포커스 저장 옵션은 필수 이식 항목이다.
@@ -83,7 +83,7 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 
 ## 필수 이식 우선순위
 
-1. `Derived` 원본 의미 완성: `PASSIVE`·`METHOD`·`SETMETHOD`·다중 대상·`ConfigDefault`·파괴 수명
+1. `Derived` 원본 의미 완성: `SETMETHOD`·복잡한 ConfigSpecs 조합·파괴 수명·`Configured`/`ConfigChanged`
 2. callback widget-first 인자, `Tk::Callback`/`Tk::Ev`, 배열 callback·tagBind 추적
 3. 컨텍스트별 리스트·배열 참조와 위젯 객체 반환, 전역 `MainWindow`/`MainLoop`/Exporter
 4. 핵심 위젯 옵션·오류 행렬과 WM·geometry manager 회귀
@@ -99,5 +99,5 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 - 번들 JPEG 6b: **20개 프로그램·581건 통과**, 동적 libjpeg 의존성 없음
 - Tk86 ASan/UBSan: **20개 프로그램·581건 통과**
 - Tk86 GCC `-fanalyzer`: 진단 0건
-- 위젯 공통 호환성·`Configure`·`Submethods`·`Derived` 기본형·Lab 위젯 추가 후 8.6.18 빌드: **25개 프로그램·657건 통과**
+- 위젯 공통 호환성·`Derived` 확장·Lab 위젯 추가 후 8.6.18 빌드: **25개 프로그램·664건 통과**
 - 기존 Tk 8.4 기준선: **76개 프로그램·4309건 통과**

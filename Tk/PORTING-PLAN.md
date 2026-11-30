@@ -510,8 +510,8 @@ Phase 7  패키징/릴리스  : 패치셋/포크 정리
 - `Frame::AddScrollbars`의 기본 가로·세로 부착과 `-scrollbars` 재배치를 구현했다.
 - `LabEntry`, `LabFrame`, `LabRadiobutton`을 이식하고 전체 위젯 1:1 인벤토리를 추가했다.
 - `Configure`·`Submethods`·`Derived` 기본형과 `winfo*` 서브메서드를 추가했다.
-- `Derived`는 `DEFAULT` ConfigSpecs·Component·Delegates 최소 동작을 검증했다.
-- 현재 8.6.18 빌드에서 Tk86 **25개 프로그램·657건 통과**.
+- `Derived`는 `PASSIVE`·`METHOD`·`SELF`·`CHILDREN`·다중 대상·`ConfigDefault`·`ConfigAlias`까지 검증했다.
+- 현재 8.6.18 빌드에서 Tk86 **25개 프로그램·664건 통과**.
 - Text/Canvas scrollcommand hang은 위 invoke/callback 변환 수정으로 해결됐다.
 - 전체 위젯 이식은 아직 완료하지 않았으며, 구현은 공통 위젯 기반과 `AddScrollbars`까지 진행했다.
 
