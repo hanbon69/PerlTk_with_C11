@@ -28,6 +28,18 @@ sub _tcl_value ($value) {
     return defined($value) ? $value : '';
 }
 
+sub _tcl_callback_value ($value) {
+    my @parts = @{$value};
+    return Tk::Tk86::list () unless @parts;
+    if ( !ref( $parts[0] ) && @parts > 1 ) {
+        my $target = $parts[1];
+        if ( blessed ($target) || ( !ref($target) && defined($target) && $target =~ /^\./ ) ) {
+            @parts = ( $target, $parts[0], @parts[ 2 .. $#parts ] );
+        }
+    }
+    return Tk::Tk86::list ( map { _tcl_value ($_) } @parts );
+}
+
 sub _options (%args) {
     my @options;
     for my $name ( sort keys %args ) {
@@ -71,6 +83,9 @@ sub _prepare_options ( $self, $newCallbacks, $newVariables, %args ) {
                 my $variable = Tk::Tk86::variable ($value);
                 $newVariables->{$name} = $variable;
                 push @options, $name, $variable->Name;
+            }
+            elsif ( ref($value) eq 'ARRAY' && $name =~ /(?:command|cmd)\z/i ) {
+                push @options, $name, _tcl_callback_value ($value);
             }
             else {
                 push @options, $name, _tcl_value ($value);

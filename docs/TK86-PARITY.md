@@ -54,7 +54,7 @@ Tcl 정수 표기, 중복 `-format`의 마지막 값 선택도 따른다.
 - `Tk::After` 객체 스타일 API는 제공하지 않고 Widget·전역 함수 스타일만 지원한다.
 - `ROText`는 읽기 전용 키·붙여넣기 바인딩과 복사만 제공하며 기존 Perl 메뉴 통합은 없다.
 - `TextUndo`는 텍스트 스냅샷 기반 기본 undo/redo이며 태그·마크 보존과 원본의 모든 편집 메서드는 필수 이식 항목이다.
-- `Scrolled`는 기본 스크롤바 배치와 내부 위젯 위임만 제공하며 `o` 자동 숨김·기존 위젯에 붙는 `AddScrollbars`는 필수 이식 항목이다.
+- `Scrolled`는 기본 스크롤바 배치와 내부 위젯 위임만 제공하며 `o` 자동 숨김은 필수 이식 항목이다. 기존 위젯에 붙는 `AddScrollbars`는 기본 부착·재배치까지 구현했고 자동 숨김·코너 처리는 남아 있다.
 - Canvas `group`/`grid`는 기존 Tk 8.4 포크의 사용자 정의 아이템이며 업스트림 Tcl/Tk 8.6에는 없다. 별도 이식이나 호환 에뮬레이션이 필요하다.
 - Tix 위젯·TixPixmap은 아직 `Tk::Tk86`에 이식하지 않았다.
 - 기존 `Tk.xs`·글루 함수가 제공하는 API를 Tk86에서 독립적으로 재현해야 하며, 기존 Tk 구현을 런타임에 호출하지 않는 것이 원칙이다.
@@ -74,7 +74,7 @@ Tcl 정수 표기, 중복 `-format`의 마지막 값 선택도 따른다.
 - Binary·bytearray·invalid UTF-8·NUL·non-BMP·taint 경계를 callback·bind·variable trace까지 검증해야 한다.
 - Image·Font wrapper는 백엔드 세대 교체 후 이전 자원을 새 자원으로 착각하지 않아야 한다.
 - Tcl/Tk 직접 링크 방식에서 8.6.0/8.6.17/8.6.18·prefix 이동·런타임 라이브러리 분리·fork/thread 정책을 검증해야 한다.
-- **[차단] Text/Canvas 계열의 `-xscrollcommand`·`-yscrollcommand` 설정 후 `update`/`update idletasks`가 멈춘다.** 8.6.18·8.6.17 라이브러리에서 모두 재현되며, 같은 Tcl 스크립트를 `wish8.6`과 최소 C 임베딩에서 실행하면 정상 반환한다. 따라서 `Scrolled`·`AddScrollbars` 완성 전에 Tcl notifier/Perl 임베딩 통합 원인을 해결해야 한다.
+- Text/Canvas 계열의 `-xscrollcommand`·`-yscrollcommand` 설정 후 `update`/`update idletasks`가 멈추던 문제는 `invoke`의 배열 인자 변환과 callback 배열 순서를 수정해 해결했다. 회귀 방지를 위해 `AddScrollbars`와 `Scrolled`의 실제 `update` 테스트를 포함한다.
 
 ## 필수 이식 우선순위
 
@@ -93,5 +93,5 @@ Tcl 정수 표기, 중복 `-format`의 마지막 값 선택도 따른다.
 - 번들 JPEG 6b: **20개 프로그램·581건 통과**, 동적 libjpeg 의존성 없음
 - Tk86 ASan/UBSan: **20개 프로그램·581건 통과**
 - Tk86 GCC `-fanalyzer`: 진단 0건
-- 위젯 공통 호환성 보강 후 8.6.18 빌드: **20개 프로그램·608건 통과**
+- 위젯 공통 호환성·`AddScrollbars`·scrollcommand 수정 후 8.6.18 빌드: **20개 프로그램·616건 통과**
 - 기존 Tk 8.4 기준선: **76개 프로그램·4309건 통과**

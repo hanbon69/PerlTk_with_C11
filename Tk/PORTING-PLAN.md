@@ -506,9 +506,11 @@ Phase 7  패키징/릴리스  : 패치셋/포크 정리
 - callback·widget·after·fileevent·IO·변수·이미지 수명과 실패 경로를 필수 회귀 항목으로 포함한다.
 - 현재 Tk86은 Tcl/Tk stubs가 아니라 외부 8.6 라이브러리에 직접 링크하므로 8.6.x 재배포·이동 정책을 함께 수립한다.
 - 위젯 공통 호환성으로 `Name`, `configure` 조회, `MainWindow`, `bindtags`, geometry manager 조회/해제, `afterIdle`, Scrollbar `get`/`set`/`Needed`를 보강했다.
-- 현재 8.6.18 빌드에서 Tk86 **20개 프로그램·608건 통과**.
-- **[차단]** Text/Canvas의 scrollcommand 설정 후 `update`/`update idletasks`가 멈춘다. `wish8.6`·최소 C 임베딩과 달리 Tk86에서만 재현되므로 Tcl notifier/Perl 임베딩 통합을 선행 해결한다.
-- 전체 위젯 이식은 아직 완료하지 않았으며, 구현은 공통 위젯 기반까지 진행했다.
+- `Tk86::invoke`가 Perl 배열을 깊은 Tcl 리스트로 변환하도록 수정하고, callback 배열의 `[method, target]` 순서를 Tcl 명령 순서로 정규화했다.
+- `Frame::AddScrollbars`의 기본 가로·세로 부착과 `-scrollbars` 재배치를 구현했다.
+- 현재 8.6.18 빌드에서 Tk86 **20개 프로그램·616건 통과**.
+- Text/Canvas scrollcommand hang은 위 invoke/callback 변환 수정으로 해결됐다.
+- 전체 위젯 이식은 아직 완료하지 않았으며, 구현은 공통 위젯 기반과 `AddScrollbars`까지 진행했다.
 
 ---
 

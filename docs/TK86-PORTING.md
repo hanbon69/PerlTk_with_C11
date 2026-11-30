@@ -524,11 +524,11 @@ Perl `SV`로 변환한다. Tcl 명령에서는 Perl CV를 `ClientData`로 보관
 - 기존 Tk 모듈·위젯·리소스 전체를 대상으로 하는 1:1 패리티 인벤토리 확정
 - `configure`/`cget`, callback, 전역 함수, 클래스 계층의 호환 계층 구현
 - 핵심 위젯 옵션·오류 행렬과 WM·geometry manager 회귀 확장
-- `AddScrollbars`와 기존 구현 복합위젯의 레거시 동작 완성
+- `AddScrollbars`의 자동 숨김·코너 처리와 기존 구현 복합위젯의 레거시 동작 완성
 - Tix·TixPixmap·Canvas `group`/`grid`·X11/XS 필수 계층 이식
 - Tcl 채널 쓰기·변환 필터와 추가 `Tk::IO` API 확장
 - callback·widget·after·fileevent·IO·변수·이미지 수명과 실패 경로 회귀
-- **[차단]** Text/Canvas scrollcommand 설정 후 `update`/`update idletasks`가 멈추는 Tcl notifier/Perl 임베딩 문제 해결
+- Text/Canvas scrollcommand·`AddScrollbars`·`Scrolled` 회귀 유지
 - Tk86 단독 설치·실행 및 두 백엔드 병행 설치에서의 별도 프로세스 검증
 - Tk86 전용 POD·데모·이미지 리소스 정비
 

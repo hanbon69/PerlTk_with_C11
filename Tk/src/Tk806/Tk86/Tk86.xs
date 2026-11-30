@@ -815,7 +815,7 @@ static SV *EvalCommand(pTHX_ SV *command, SV **args, int first, int items,
     objv[0] = SVToTclObj(aTHX_ command);
     Tcl_IncrRefCount(objv[0]);
     for (i = first; i < items; i++) {
-        objv[i - first + 1] = SVToTclObj(aTHX_ args[i]);
+        objv[i - first + 1] = SVToTclObjDeep(aTHX_ args[i], 0);
         Tcl_IncrRefCount(objv[i - first + 1]);
     }
 

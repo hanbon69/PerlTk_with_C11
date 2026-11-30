@@ -8,6 +8,8 @@ plan skip_all => 'DISPLAY is required for Tk 8.6' if !$ENV{DISPLAY};
 my $mw = Tk::Tk86::MainWindow->new ( -title => 'Tk86 widgets' );
 isa_ok ( $mw, 'Tk::Tk86::MainWindow' );
 is     ( $mw->PathName (), '.', 'main window path' );
+is     ( Tk::Tk86::invoke ( 'llength', [ 'a', 'b' ] ),
+    2, 'invoke converts nested Perl arrays to Tcl lists' );
 
 my $button = $mw->Button ( -text => '한글' )->pack;
 isa_ok ( $button, 'Tk::Tk86::Button' );
@@ -120,6 +122,26 @@ cmp_ok ( $range[1], '==', 0.5, 'scrollbar set/get second value' );
 is     ( $scrollbar->Needed, 1, 'partial scrollbar range is needed' );
 cmp_ok ( $scrollbar->ReqWidth,  '>', 0, 'scrollbar reports requested width' );
 cmp_ok ( $scrollbar->ReqHeight, '>', 0, 'scrollbar reports requested height' );
+
+my $scrollFrame  = $mw->Frame         ( Name => 'scrolls' );
+my $scrolledText = $scrollFrame->Text ( -width => 20, -height => 3 );
+$scrollFrame->AddScrollbars ($scrolledText);
+isa_ok ( $scrollFrame->Subwidget ('scrolled'),
+    'Tk::Tk86::Text', 'AddScrollbars advertises its widget' );
+isa_ok ( $scrollFrame->Subwidget ('xscrollbar'),
+    'Tk::Tk86::Scrollbar', 'AddScrollbars creates xscrollbar' );
+isa_ok ( $scrollFrame->Subwidget ('yscrollbar'),
+    'Tk::Tk86::Scrollbar', 'AddScrollbars creates yscrollbar' );
+is ( $scrollFrame->cget ('-scrollbars'), 'sw', 'AddScrollbars default placement' );
+$scrollFrame->scrollbars ('ne');
+is ( $scrollFrame->scrollbars, 'ne', 'AddScrollbars placement changes' );
+$scrollFrame->configure ( -scrollbars => 'sw' );
+is ( $scrollFrame->cget ('-scrollbars'), 'sw', 'AddScrollbars configure updates placement' );
+
+my $scrolled = $mw->Scrolled ( 'Text', -scrollbars => 'se', -width => 20, -height => 3 )->pack;
+$scrolled->insert ( 'end', 'scrolled' );
+$mw->update;
+is ( $scrolled->get ( '1.0', 'end-1c' ), 'scrolled', 'Scrolled updates with scrollcommands' );
 
 my $checkCalled = 0;
 my $check       = $mw->Checkbutton ( -command => sub { $checkCalled++ } )->pack;
