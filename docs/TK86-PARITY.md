@@ -2,7 +2,16 @@
 
 > 기준: `tk86-porting` Phase 17
 > 공개 네임스페이스: `Tk::Tk86`
-> 최종 `Tk` 승격 전까지 아래 표는 진행 상황이며 완전 호환을 의미하지 않는다.
+> `Tk::Tk86`은 기존 `Tk`를 대체하지 않는 영구 병렬 백엔드다.
+> 완성 조건은 기존 Tk의 모든 위젯·API·자원을 독립적으로 제공하는 것이다.
+
+## 공존과 독립성 전제
+
+- 같은 설치본에 `Tk`와 `Tk::Tk86`가 포함된다.
+- 두 백엔드는 서로 다른 프로세스에서 각각 독립적으로 사용한다.
+- Tk86은 기존 Tk 모듈을 런타임에 로드하거나 호출하지 않고 독립 동작해야 한다.
+- 같은 프로세스 혼용은 지원하지 않으며, `TkBackendGuard`는 미지원 혼용 방지용 안전장치로 유지한다.
+- 기존 Tk의 Tix·파생 위젯·Canvas 사용자 정의 아이템·문서·이미지 자원도 Tk86의 필수 이식 대상이다.
 
 ## 구현 범위
 
@@ -39,24 +48,43 @@ Tcl 정수 표기, 중복 `-format`의 마지막 값 선택도 따른다.
 
 - `Menu::add`·`insert`의 저수준 API는 Tcl 숫자 인덱스를 반환하며, Perl 스타일 항목은 `Command`·`Cascade` 등이 `Menu::Item` 객체로 반환한다.
 - `Menu::clone`은 Tcl 경로 문자열을 반환하며 Perl 메뉴 항목 래퍼가 없다.
-- `DialogBox`·`Dialog`는 기본 버튼·메시지·grab 흐름만 제공하며 원본의 모든 팝업·포커스 저장 옵션은 후속 과제다.
+- `DialogBox`·`Dialog`는 기본 버튼·메시지·grab 흐름만 제공하며 원본의 모든 팝업·포커스 저장 옵션은 필수 이식 항목이다.
 - `ColorSelect`는 named color·RGB/HSB/CMY·미리보기 하위 집합을 제공하며 원본의 모든 색상 변환·팔레트 기능은 아니다.
-- `FileSelect`는 엔트리 기반 선택과 기본 필터·검증을 제공하며 목록 선택 동기화·`FDialog` 래퍼는 후속 과제다.
+- `FileSelect`는 엔트리 기반 선택과 기본 필터·검증을 제공하며 목록 선택 동기화·`FDialog` 래퍼는 필수 이식 항목이다.
 - `Tk::After` 객체 스타일 API는 제공하지 않고 Widget·전역 함수 스타일만 지원한다.
 - `ROText`는 읽기 전용 키·붙여넣기 바인딩과 복사만 제공하며 기존 Perl 메뉴 통합은 없다.
-- `TextUndo`는 텍스트 스냅샷 기반 기본 undo/redo이며 태그·마크 보존과 원본의 모든 편집 메서드는 후속 과제다.
-- `Scrolled`는 기본 스크롤바 배치와 내부 위젯 위임만 제공하며 `o` 자동 숨김·기존 위젯에 붙는 `AddScrollbars`는 후속 과제다.
+- `TextUndo`는 텍스트 스냅샷 기반 기본 undo/redo이며 태그·마크 보존과 원본의 모든 편집 메서드는 필수 이식 항목이다.
+- `Scrolled`는 기본 스크롤바 배치와 내부 위젯 위임만 제공하며 `o` 자동 숨김·기존 위젯에 붙는 `AddScrollbars`는 필수 이식 항목이다.
 - Canvas `group`/`grid`는 기존 Tk 8.4 포크의 사용자 정의 아이템이며 업스트림 Tcl/Tk 8.6에는 없다. 별도 이식이나 호환 에뮬레이션이 필요하다.
 - Tix 위젯·TixPixmap은 아직 `Tk::Tk86`에 이식하지 않았다.
-- 기존 `Tk.xs`와 글루 함수를 새 백엔드로 교체하는 작업은 진행 중이다.
-- Perl/Tk의 컨텍스트별 리스트·배열 참조 반환과 모든 `Tk::Submethods` 이름을 완전히 재현하지는 못한다.
+- 기존 `Tk.xs`·글루 함수가 제공하는 API를 Tk86에서 독립적으로 재현해야 하며, 기존 Tk 구현을 런타임에 호출하지 않는 것이 원칙이다.
+- Perl/Tk의 컨텍스트별 리스트·배열 참조 반환과 모든 `Tk::Submethods` 이름은 필수 호환 항목이다.
+- callback 명령의 외부 rename/delete, 위젯 자동·외부 파괴, widget별 after 취소, tagBind 정리, PerlIO 버퍼링, IO 예외 정리는 별도 회귀 검증이 필요하다.
+- 현재 Tk86은 Tcl/Tk stubs가 아니라 외부 8.6 라이브러리에 직접 링크하므로, 8.6.x 간 이동·재배포 정책을 명시해야 한다.
 
-## 다음 우선순위
+## 런타임 호환성 필수 검증
 
-1. Canvas group/grid 호환 계층
-2. TixPixmap 이미지 회귀
-3. Tix 및 TixPixmap
-4. 기존 Tk 테스트를 네임스페이스만 바꿔 실행하는 패리티 매트릭스
+- callback 명령의 외부 rename/delete와 저수준 `callbackDelete` 조합에서 dangling `ClientData`가 없어야 한다.
+- 마지막 Perl 참조 해제·외부 Tcl `destroy`·부모 파괴 경로에서 위젯·callback·variable·자식 훅이 일관되게 정리되어야 한다.
+- widget별 `after`는 위젯 파괴 시 취소되고, 외부 Tcl 취소 시 Perl callback registry도 정리되어야 한다.
+- `tagBind`·item callback은 위젯 파괴 시 추적·정리되어야 한다.
+- `Event::IO`는 원본 PerlIO 버퍼와 혼합 읽기·재진입 읽기에서 블록하거나 데이터를 놓치지 않아야 한다.
+- `Tk::Tk86::IO`의 linecommand 예외는 채널·callback·버퍼·자식 프로세스 상태를 정리해야 한다.
+- 배열·해시 변수 동기화 실패 시 Perl/Tcl 상태가 일치해야 하고, 중첩 컨테이너의 직접 수정 정책을 명확히 해야 한다.
+- Binary·bytearray·invalid UTF-8·NUL·non-BMP·taint 경계를 callback·bind·variable trace까지 검증해야 한다.
+- Image·Font wrapper는 백엔드 세대 교체 후 이전 자원을 새 자원으로 착각하지 않아야 한다.
+- Tcl/Tk 직접 링크 방식에서 8.6.0/8.6.17/8.6.18·prefix 이동·런타임 라이브러리 분리·fork/thread 정책을 검증해야 한다.
+- **[차단] Text/Canvas 계열의 `-xscrollcommand`·`-yscrollcommand` 설정 후 `update`/`update idletasks`가 멈춘다.** 8.6.18·8.6.17 라이브러리에서 모두 재현되며, 같은 Tcl 스크립트를 `wish8.6`과 최소 C 임베딩에서 실행하면 정상 반환한다. 따라서 `Scrolled`·`AddScrollbars` 완성 전에 Tcl notifier/Perl 임베딩 통합 원인을 해결해야 한다.
+
+## 필수 이식 우선순위
+
+1. 기존 Tk 모듈·위젯·리소스의 1:1 인벤토리와 대응 상태표
+2. `configure`/`cget`, callback, 전역 함수, 클래스 계층을 포함하는 호환 계층
+3. 핵심 위젯 옵션·오류 행렬과 WM·geometry manager 회귀
+4. 모든 파생 위젯, Tix/TixPixmap, Canvas `group`/`grid`
+5. callback·widget·after·fileevent·IO·변수·이미지 수명과 실패 경로 회귀
+6. Tk86 단독 설치·실행과 두 백엔드 병행 설치에서의 별도 프로세스 검증
+7. Tk86 전용 POD·데모·이미지 리소스 정비
 
 ## 검증
 
@@ -65,4 +93,5 @@ Tcl 정수 표기, 중복 `-format`의 마지막 값 선택도 따른다.
 - 번들 JPEG 6b: **20개 프로그램·581건 통과**, 동적 libjpeg 의존성 없음
 - Tk86 ASan/UBSan: **20개 프로그램·581건 통과**
 - Tk86 GCC `-fanalyzer`: 진단 0건
+- 위젯 공통 호환성 보강 후 8.6.18 빌드: **20개 프로그램·608건 통과**
 - 기존 Tk 8.4 기준선: **76개 프로그램·4309건 통과**

@@ -96,12 +96,35 @@ sub new ( $class, $parent, %args ) {
     return $class->_create ( $parent, $command, $command, %args );
 }
 
+sub _unique_path ( $parent, $command, $pathName, $name ) {
+    my $leaf = defined($name) ? $name : $pathName;
+    $leaf =~ s/[^a-z0-9_#]+/_/ig;
+    $leaf = lcfirst($leaf);
+    my $index = $parent->{_name_counts}{$leaf} // 0;
+    my $base  = $parent->{_path};
+    my $path;
+    do {
+        $path = $base eq '.' ? ".$leaf" : "$base.$leaf";
+        $path .= $index if $index;
+        $index++;
+    } while ( $parent->{_children}{$path}
+        || Tk::Tk86::invoke ( 'winfo', 'exists', $path ) );
+    $parent->{_name_counts}{$leaf} = $index;
+    return $path;
+}
+
+sub _set_bindtags ($self) {
+    my $class = Tk::Tk86::invoke ( 'winfo', 'class',    $self->{_path} );
+    my $top   = Tk::Tk86::invoke ( 'winfo', 'toplevel', $self->{_path} );
+    Tk::Tk86::invoke ( 'bindtags', $self->{_path},
+        Tk::Tk86::list ( ref($self), $class, $self->{_path}, $top, 'all' ) );
+    return;
+}
+
 sub _create ( $class, $parent, $command, $pathName, %args ) {
-    my $count  = $parent->{_child_counts}{$command}++;
-    my $suffix = $count ? $count : '';
-    my $base   = $parent->{_path};
-    my $path   = $base eq '.' ? ".$pathName$suffix" : "$base.$pathName$suffix";
-    my $self   = bless {
+    my $name = delete $args{Name};
+    my $path = _unique_path ( $parent, $command, $pathName, $name );
+    my $self = bless {
         _parent           => $parent,
         _path             => $path,
         _command          => $command,
@@ -121,8 +144,9 @@ sub _create ( $class, $parent, $command, $pathName, %args ) {
         $_->Release for values %newVariables;
         croak ($error);
     }
-    $self->{_option_callbacks}  = \%newCallbacks;
-    $self->{_variables}         = \%newVariables;
+    $self->{_option_callbacks} = \%newCallbacks;
+    $self->{_variables}        = \%newVariables;
+    $self->_set_bindtags;
     $parent->{_children}{$path} = $self;
     return $self;
 }
@@ -219,8 +243,20 @@ sub _dispatch ( $self, $method, @args ) {
     return $self->_invoke_parts ( $method, @args );
 }
 
-sub configure ( $self, %args ) {
+sub configure ( $self, @args ) {
     $self->_require_alive;
+    if ( !@args ) {
+        my $raw   = Tk::Tk86::invoke ( $self->{_path}, 'configure' );
+        my @items = map { [ Tk::Tk86::splitList ($_) ] } Tk::Tk86::splitList ($raw);
+        return wantarray ? @items : \@items;
+    }
+    if ( @args == 1 ) {
+        my $raw  = Tk::Tk86::invoke ( $self->{_path}, 'configure', $args[0] );
+        my @item = Tk::Tk86::splitList ($raw);
+        return \@item;
+    }
+    croak ('odd number of arguments to configure') if @args % 2;
+    my %args = @args;
     my %newCallbacks;
     my %newVariables;
     my @options = $self->_prepare_options ( \%newCallbacks, \%newVariables, %args );
@@ -350,6 +386,11 @@ sub after ( $self, $milliseconds, $callback ) {
     return Tk::Tk86::after ( $milliseconds, sub { return $callback-> (@_) } );
 }
 
+sub afterIdle ( $self, $callback ) {
+    $self->_require_alive;
+    return Tk::Tk86::afterIdle ( sub { return $callback-> (@_) } );
+}
+
 sub afterCancel ( $self, $id ) {
     $self->_require_alive;
     return Tk::Tk86::afterCancel ($id);
@@ -421,8 +462,149 @@ sub Scrolled ( $self, $type, @args ) {
     return Tk::Tk86::Scrolled->new ( $self, $type, @args );
 }
 
+sub Advertise ( $self, $name, $widget = undef ) {
+    if ( defined($widget) ) {
+        $self->{_advertised}{$name} = $widget;
+    }
+    return $self->{_advertised}{$name};
+}
+
+sub Subwidget ( $self, $name ) {
+    return $self->{_advertised}{$name};
+}
+
 sub PathName   ($self) { return $self->{_path} }
 sub TkPathName ($self) { return $self->{_path} }
+
+sub MainWindow ($self) {
+    my $widget = $self;
+    $widget = $widget->{_parent} while defined $widget->{_parent};
+    return $widget;
+}
+
+sub _find_widget ( $self, $path ) {
+    return $self if $self->{_path} eq $path;
+    for my $child ( values %{ $self->{_children} // {} } ) {
+        my $found = $child->_find_widget ($path);
+        return $found if $found;
+    }
+    return;
+}
+
+sub Parent ($self) { return $self->{_parent} }
+sub parent ($self) { return $self->{_parent} }
+
+sub toplevel ($self) {
+    return $self
+        if $self->isa ('Tk::Tk86::MainWindow')
+        || $self->isa ('Tk::Tk86::Toplevel');
+    my $widget = $self;
+    while ( defined( $widget->{_parent} ) ) {
+        $widget = $widget->{_parent};
+        last
+            if $widget->isa ('Tk::Tk86::MainWindow')
+            || $widget->isa ('Tk::Tk86::Toplevel');
+    }
+    return $widget;
+}
+
+sub children ($self) {
+    my @children =
+        sort { $a->{_path} cmp $b->{_path} }
+        grep { $_->Exists } values %{ $self->{_children} // {} };
+    return wantarray ? @children : \@children;
+}
+
+sub manager ($self) {
+    $self->_require_alive;
+    return Tk::Tk86::invoke ( 'winfo', 'manager', $self->{_path} );
+}
+
+sub IsMapped ($self) {
+    $self->_require_alive;
+    return Tk::Tk86::invoke ( 'winfo', 'ismapped', $self->{_path} );
+}
+
+sub idletasks ($self) {
+    $self->_require_alive;
+    Tk::Tk86::invoke ( 'update', 'idletasks' );
+    return $self;
+}
+
+sub update ($self) {
+    $self->_require_alive;
+    Tk::Tk86::invoke ('update');
+    return $self;
+}
+
+sub updateIdletasks ($self) {
+    $self->_require_alive;
+    Tk::Tk86::invoke ( 'update', 'idletasks' );
+    return $self;
+}
+
+sub _geometry_info ( $self, $manager ) {
+    $self->_require_alive;
+    my @values = Tk::Tk86::splitList ( Tk::Tk86::invoke ( $manager, 'info', $self->{_path} ) );
+    for ( my $i = 0 ; $i < @values ; $i += 2 ) {
+        next unless $values[$i] eq '-in';
+        next unless defined $values[ $i + 1 ];
+        my $master = $self->MainWindow->_find_widget ( $values[ $i + 1 ] );
+        $values[ $i + 1 ] = $master if $master;
+    }
+    return wantarray ? @values : \@values;
+}
+
+sub _geometry_slaves ( $self, $manager ) {
+    $self->_require_alive;
+    my @slaves = map { $self->MainWindow->_find_widget ($_) // $_ }
+        Tk::Tk86::splitList ( Tk::Tk86::invoke ( $manager, 'slaves', $self->{_path} ) );
+    return wantarray ? @slaves : \@slaves;
+}
+
+sub _geometry_forget ( $self, $manager ) {
+    $self->_require_alive;
+    Tk::Tk86::invoke ( $manager, 'forget', $self->{_path} );
+    return $self;
+}
+
+sub _geometry_propagate ( $self, $manager, $value = undef ) {
+    $self->_require_alive;
+    if ( defined($value) ) {
+        Tk::Tk86::invoke ( $manager, 'propagate', $self->{_path}, $value );
+        return $self;
+    }
+    return Tk::Tk86::invoke ( $manager, 'propagate', $self->{_path} );
+}
+
+sub packInfo    ($self) { return $self->_geometry_info ('pack') }
+sub gridInfo    ($self) { return $self->_geometry_info ('grid') }
+sub placeInfo   ($self) { return $self->_geometry_info ('place') }
+sub packSlaves  ($self) { return $self->_geometry_slaves ('pack') }
+sub gridSlaves  ($self) { return $self->_geometry_slaves ('grid') }
+sub placeSlaves ($self) { return $self->_geometry_slaves ('place') }
+sub packForget  ($self) { return $self->_geometry_forget ('pack') }
+sub gridForget  ($self) { return $self->_geometry_forget ('grid') }
+sub placeForget ($self) { return $self->_geometry_forget ('place') }
+
+sub packPropagate ( $self, $value = undef ) {
+    return $self->_geometry_propagate ( 'pack', $value );
+}
+
+sub gridPropagate ( $self, $value = undef ) {
+    return $self->_geometry_propagate ( 'grid', $value );
+}
+
+sub bindtags ( $self, $tags = undef ) {
+    $self->_require_alive;
+    if ( defined($tags) ) {
+        my @tags = ref($tags) eq 'ARRAY' ? @{$tags} : ($tags);
+        Tk::Tk86::invoke ( 'bindtags', $self->{_path}, Tk::Tk86::list (@tags) );
+        return $self;
+    }
+    my @tags = Tk::Tk86::splitList ( Tk::Tk86::invoke ( 'bindtags', $self->{_path} ) );
+    return wantarray ? @tags : \@tags;
+}
 
 sub imageNames ($self) {
     return Tk::Tk86::splitList ( Tk::Tk86::invoke ( 'image', 'names' ) );
@@ -445,6 +627,16 @@ sub Width ($self) {
 sub Height ($self) {
     $self->_require_alive;
     return Tk::Tk86::invoke ( 'winfo', 'height', $self->{_path} );
+}
+
+sub ReqWidth ($self) {
+    $self->_require_alive;
+    return Tk::Tk86::invoke ( 'winfo', 'reqwidth', $self->{_path} );
+}
+
+sub ReqHeight ($self) {
+    $self->_require_alive;
+    return Tk::Tk86::invoke ( 'winfo', 'reqheight', $self->{_path} );
 }
 
 sub focus ($self) {

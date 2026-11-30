@@ -230,6 +230,24 @@ sub after ( $milliseconds, $callback ) {
     return $id;
 }
 
+sub afterIdle ($callback) {
+    my $id;
+    my $command;
+    my $wrapped = sub {
+        delete $AFTER_CALLBACKS{$id} if defined($id);
+        return $callback-> (@_);
+    };
+    $command = callbackOnce ($wrapped);
+    my $ok = eval { $id = invoke ( 'after', 'idle', $command ); 1 };
+    if ( !$ok ) {
+        my $error = $@;
+        callbackDelete ($command);
+        croak          ($error);
+    }
+    $AFTER_CALLBACKS{$id} = $command;
+    return $id;
+}
+
 sub afterCancel ($id) {
     if ( afterInfo ($id) ne '' ) {
         invoke ( 'after', 'cancel', $id );

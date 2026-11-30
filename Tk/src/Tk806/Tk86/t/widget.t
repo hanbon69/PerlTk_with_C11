@@ -16,6 +16,56 @@ is     ( $button->cget ('-text'), '한글',      'Unicode option round trip' );
 $button->configure ( -text => 'OK' );
 is ( $button->cget ('-text'), 'OK', 'configure updates widget' );
 
+my $configured = $button->configure ('-text');
+is_deeply (
+    [ @{$configured}[ 0, 1, 2, 4 ] ],
+    [ '-text', 'text', 'Text', 'OK' ],
+    'configure option query returns a Tk-compatible tuple'
+);
+my @configured = $button->configure;
+cmp_ok ( scalar(@configured), '>', 0, 'configure returns all options' );
+is     ( ref( $configured[0] ), 'ARRAY', 'each configure row is an array reference' );
+cmp_ok ( scalar( @{ $configured[0] } ), '>=', 4, 'configure rows retain option metadata' );
+
+my $named = $mw->Button ( Name => 'action_button', -text => 'named' );
+is ( $named->PathName, '.action_button', 'Name option controls widget path' );
+my $namedAgain = $mw->Button ( Name => 'action_button', -text => 'again' );
+is ( $namedAgain->PathName, '.action_button1', 'duplicate Name gets a unique suffix' );
+my $unnamed = $mw->Button ( -text => 'unnamed' );
+is ( $unnamed->PathName, '.button1', 'unnamed widget avoids a named path collision' );
+is ( $named->MainWindow, $mw,        'MainWindow resolves the root widget' );
+is_deeply (
+    [ $button->bindtags ],
+    [ 'Tk::Tk86::Button', 'Button', '.button', '.', 'all' ],
+    'bindtags include Perl and native Tk classes'
+);
+$button->bindtags ( [ 'Tk::Tk86::Button', '.button', '.', 'all' ] );
+is_deeply (
+    [ $button->bindtags ],
+    [ 'Tk::Tk86::Button', '.button', '.', 'all' ],
+    'bindtags can be replaced like Tk'
+);
+
+my $frame = $mw->Frame     ( Name => 'container' )->pack;
+my $child = $frame->Button ( Name => 'inside' )->pack;
+is        ( $child->Parent,             $frame, 'Parent returns the owning widget' );
+is        ( $child->toplevel->PathName, '.',    'toplevel resolves MainWindow' );
+is_deeply ( [ $frame->children ], [$child], 'children returns widget references' );
+is        ( $child->manager, 'pack', 'manager reports the geometry manager' );
+my @packInfo = $child->packInfo;
+is ( $packInfo[0], '-in',  'packInfo starts with -in' );
+is ( $packInfo[1], $frame, 'packInfo maps -in to its widget object' );
+is_deeply ( [ $frame->packSlaves ], [$child], 'packSlaves maps paths to widgets' );
+$child->packForget;
+is ( $child->manager, '', 'packForget clears the pack manager' );
+$frame->Advertise ( inside => $child );
+is ( $frame->Subwidget ('inside'), $child, 'Advertise and Subwidget expose components' );
+my $idle = 0;
+my $id   = $mw->afterIdle ( sub { $idle++ } );
+$mw->update;
+is ( $idle,                1,  'afterIdle runs its callback' );
+is ( $mw->afterInfo ($id), '', 'afterIdle callback is removed after firing' );
+
 my $called = 0;
 $button->configure ( -command => sub { $called++ } );
 $button->invoke;
@@ -59,6 +109,17 @@ is_deeply (
     [ $paneLabel->PathName ],
     'Panedwindow add/panes'
 );
+
+my $scrollbar = $mw->Scrollbar ( -orient => 'vertical' )->pack;
+$scrollbar->set ( 0, 1 );
+is ( $scrollbar->Needed, 0, 'scrollbar with full range is not needed' );
+$scrollbar->set ( 0, 0.5 );
+my @range = $scrollbar->get;
+cmp_ok ( $range[0], '==', 0,   'scrollbar set/get first value' );
+cmp_ok ( $range[1], '==', 0.5, 'scrollbar set/get second value' );
+is     ( $scrollbar->Needed, 1, 'partial scrollbar range is needed' );
+cmp_ok ( $scrollbar->ReqWidth,  '>', 0, 'scrollbar reports requested width' );
+cmp_ok ( $scrollbar->ReqHeight, '>', 0, 'scrollbar reports requested height' );
 
 my $checkCalled = 0;
 my $check       = $mw->Checkbutton ( -command => sub { $checkCalled++ } )->pack;

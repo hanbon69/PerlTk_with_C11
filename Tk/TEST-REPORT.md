@@ -314,7 +314,19 @@ LeakSanitizer는 Perl 인터프리터가 계장되지 않아 인터프리터 자
 - `Require.t`의 Tk86 배타성 예상 오류 처리 검증
 - Tk86 빌드: 오류·경고 0건
 
-## 24. 남은 제한
+## 24. Tk86 전제 변경
+
+- `Tk`와 `Tk::Tk86`을 같은 설치본에 공존시키고 서로 다른 프로세스에서 독립적으로 사용한다.
+- `Tk::Tk86`은 영구 병렬 백엔드이며 최종 `Tk`로 승격하지 않는다.
+- Tk86에는 기존 Tk의 모든 위젯·API·자원이 포함되어야 한다.
+- 동일 프로세스 혼용은 미지원이며, 기존 배타성 가드는 안전장치로 유지한다.
+- callback·widget·after·fileevent·IO·변수·이미지 수명과 실패 경로를 추가 회귀 대상으로 기록한다.
+- 위젯 공통 호환성으로 `Name`, `configure` 조회, `MainWindow`, `bindtags`, geometry manager 조회/해제, `afterIdle`, Scrollbar `get`/`set`/`Needed`를 보강했다.
+- 현재 8.6.18 빌드에서 Tk86 **20개 프로그램·608건 통과**.
+- **[차단]** Text/Canvas의 scrollcommand 설정 후 `update`/`update idletasks`가 멈추는 문제를 확인했다. `wish8.6`과 최소 C 임베딩에서는 재현되지 않아 Tcl notifier/Perl 임베딩 통합을 우선 조사해야 한다.
+- 코드·테스트 구현은 위 호환성 보강 범위까지만 진행했으며, 전체 위젯 이식은 아직 완료하지 않았다.
+
+## 25. 남은 제한
 
 - Windows/MSWin32는 현재 범위에서 제외한다.
 - 32비트는 배제하지 않았지만 현재 빌드·런타임 검증은 **x86_64에서만** 수행했다.
