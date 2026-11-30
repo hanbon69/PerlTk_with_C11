@@ -3,6 +3,14 @@ use v5.44;
 use utf8;
 use Carp;
 use Tk::Tk86 ();
+use Tk::Tk86::Submethods (
+    'winfo' => [
+        qw(
+            class depth exists geometry height id ismapped manager parent
+            reqheight reqwidth rootx rooty screen toplevel width x y
+        )
+    ]
+);
 
 my %WIDGETS = map { $_ => 1 } qw(
     Button Canvas Checkbutton Entry Frame Label Labelframe Listbox Message
@@ -540,6 +548,11 @@ sub children ($self) {
         sort { $a->{_path} cmp $b->{_path} }
         grep { $_->Exists } values %{ $self->{_children} // {} };
     return wantarray ? @children : \@children;
+}
+
+sub winfo ( $self, $subcommand, @args ) {
+    $self->_require_alive;
+    return Tk::Tk86::invoke ( 'winfo', $subcommand, $self->{_path}, map { _tcl_value ($_) } @args );
 }
 
 sub manager ($self) {

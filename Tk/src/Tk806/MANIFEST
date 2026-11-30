@@ -2095,6 +2095,7 @@ Tk86/Canvas.pm
 Tk86/Checkbutton.pm
 Tk86/ColorDialog.pm
 Tk86/ColorSelect.pm
+Tk86/Configure.pm
 Tk86/Dialog.pm
 Tk86/DialogBox.pm
 Tk86/Entry.pm
@@ -2127,6 +2128,7 @@ Tk86/Scale.pm
 Tk86/Scrolled.pm
 Tk86/Scrollbar.pm
 Tk86/Spinbox.pm
+Tk86/Submethods.pm
 Tk86/Text.pm
 Tk86/TextUndo.pm
 Tk86/Toplevel.pm
@@ -2158,6 +2160,7 @@ Tk86/Widget.pm
 Tk86/t/basic.t
 Tk86/t/callback-lifecycle.t
 Tk86/t/colordialog.t
+Tk86/t/compat.t
 Tk86/t/exclusive-event.t
 Tk86/t/exclusive-tk-first.t
 Tk86/t/exclusive-tk86-first.t
