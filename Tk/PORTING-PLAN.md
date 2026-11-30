@@ -502,7 +502,7 @@ Phase 7  패키징/릴리스  : 패치셋/포크 정리
 - `Tk::Tk86`은 영구 네임스페이스로 유지하며 최종 `Tk` 승격 계획은 폐기한다.
 - 같은 프로세스 혼용은 지원하지 않으며, 기존 배타성 가드는 미지원 혼용 방지용으로만 유지한다.
 - Tk86의 완성 조건은 기존 Tk의 모든 위젯·API·문서·이미지 자원을 독립적으로 제공하는 것이다.
-- 다음 단계는 인벤토리·호환 계층·핵심 회귀·파생/Tix 위젯·독립 설치 검증 순으로 진행한다.
+- 다음 단계는 `Derived`/`Configure`/`Submethods`/callback 호환 계층을 먼저 이식한 뒤, 인벤토리·핵심 회귀·파생/Tix 위젯·독립 설치 검증 순으로 진행한다.
 - callback·widget·after·fileevent·IO·변수·이미지 수명과 실패 경로를 필수 회귀 항목으로 포함한다.
 - 현재 Tk86은 Tcl/Tk stubs가 아니라 외부 8.6 라이브러리에 직접 링크하므로 8.6.x 재배포·이동 정책을 함께 수립한다.
 - 위젯 공통 호환성으로 `Name`, `configure` 조회, `MainWindow`, `bindtags`, geometry manager 조회/해제, `afterIdle`, Scrollbar `get`/`set`/`Needed`를 보강했다.

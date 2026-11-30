@@ -18,47 +18,49 @@
 
 | 영역 | 상태 | 비고 |
 |---|---|---|
-| MainWindow·Widget | 구현 | 창 생성·파괴, pack/grid/place, bind, 변수·콜백, winfo 일부 |
-| 핵심 위젯 | 구현 | Button, Canvas, Checkbutton, Entry, Frame, Label, Labelframe, Listbox, Message, Panedwindow, Radiobutton, Scale, Scrollbar, Spinbox, Text |
+| MainWindow·Widget | 부분 구현 | 창 생성·파괴, pack/grid/place, bind, 변수·콜백, winfo 일부. `Derived`/`ConfigSpecs`/`Delegates` 없음 |
+| 핵심 위젯 | 부분 구현 | native Tcl 기본 동작은 가능하나 Button·Entry·Text 등의 전체 Perl/Tk API·클래스 바인딩은 미완 |
 | Toplevel·Wm | 부분 구현 | title/geometry/attributes, protocol, 주요 wm 하위 명령 |
 | Menu | 부분 구현 | `Menu::Item`, 항목 추가·삽입·삭제·콜백·invoke, Tcl 기본 키보드 동작 유지 |
-| Menubutton·Optionmenu | 구현 | 메뉴 생성·항목 추가, 선택 값·라벨·콜백·옵션 교체 |
+| Menubutton·Optionmenu | 부분 구현 | 메뉴 생성·항목 추가, 선택 값·라벨·콜백·옵션 교체. Menubutton의 전체 Perl API는 미완 |
 | Scrolled | 부분 구현 | 파생 프레임, 가로·세로 스크롤바, 배치 변경, 내부 위젯 메서드 위임 |
 | DialogBox·Dialog | 부분 구현 | 버튼·메시지·grab·선택 대기·명령 콜백 |
 | ErrorDialog | 부분 구현 | 오류 대화상자·스택 추적·싱글톤·정리 콜백 |
 | ColorSelect·ColorDialog | 부분 구현 | named color, RGB/HSB/CMY 스케일, 미리보기, Accept/Cancel |
 | FileSelect | 부분 구현 | 디렉터리·파일 목록, 글로브/정규식 필터, 생성·검증·모달 선택 |
-| LabEntry·LabFrame·LabRadiobutton | 구현 | Label+Entry, Label+내부 Frame, 다중 Radiobutton과 옵션 위임 |
-| Font | 구현 | 생성·설정·실제 속성·metrics·measure·위젯 옵션 |
-| Clipboard·After | 구현 | Widget 메서드 래퍼와 타이머 등록·취소·조회 |
-| ttk | 구현 | 18개 위젯, Style·Treeview 태그·Notebook 등 |
+| LabEntry·LabFrame·LabRadiobutton | 부분 구현 | 기본 Label+Entry, Label+내부 Frame, 다중 Radiobutton. `ConfigSpecs`·조회·acrosstop 배치는 미완 |
+| Font | 부분 구현 | 생성·설정·metrics·measure 기본 경로. `Pattern`·X11 field·리스트 문맥은 미완 |
+| Clipboard·After | 부분 구현 | Widget 메서드와 함수형 타이머. `Tk::After` 객체·`repeat`·자동 취소는 없음 |
+| ttk | 부분 구현 | 18개 위젯 기본 생성·일부 동작. 전체 옵션·수명 의미는 미검증 |
 | Photo·Bitmap | 부분 구현 | 공통 Image 기반, PNG/GIF/PPM, libjpeg JPEG 읽기·쓰기, XBM Bitmap |
 | Canvas | 부분 구현 | 표준 아이템·태그·8.6 `imove`/`moveto`/`rChars`, scan/select/raise/lower |
 | Text·Entry | 부분 구현 | Tcl 8.6 명령, ROText 읽기 전용 바인딩, TextUndo 기본 undo/redo |
-| 이벤트·타이머 | 구현 | `fileevent`, `doOneEvent`, `after`, 가상 이벤트 |
-| 변수 | 구현 | 스칼라·배열·해시, 중첩 리스트·딕셔너리, `REF` 스칼라 |
-| IO | 구현 | Tcl 채널 기반 자식 출력, 줄 버퍼, 종료 상태, 반복 wait |
+| 이벤트·타이머 | 부분 구현 | `fileevent`, `doOneEvent`, `after`, 가상 이벤트. 외부 취소·widget별 자동 취소·tagBind 정리는 미완 |
+| 변수 | 부분 구현 | 스칼라·배열·해시, 중첩 리스트·딕셔너리, `REF` 스칼라. 실패 롤백·중첩 직접 수정은 미완 |
+| IO | 부분 구현 | Tcl 채널 기반 자식 출력, 줄 버퍼, 종료 상태, 반복 wait. linecommand 예외 정리는 미완 |
 
 JPEG는 시스템 libjpeg을 우선 사용하고, 없으면 C11/PIC로 빌드한 번들 JPEG 6b로
-폴백한다. `Photo::data`는 기존 Tk와 같은 base64 JPEG을 반환하고 `write`는 raw
-JPEG 파일을 기록한다. `read`·`put`은 raw·base64·`Tk::Tk86::Binary` 입력을 내용으로
-자동 감지하며, `-fast` 읽기 옵션과 `-quality`·`-smooth`·`-optimize`·`-progressive`·
-`-grayscale`·`-from`·`-background` 쓰기 옵션을 지원한다. Tcl 옵션 약어, 1~4개 좌표,
-Tcl 정수 표기, 중복 `-format`의 마지막 값 선택도 따른다.
+폴백한다. `Photo::data(-format => 'jpeg')`는 base64 JPEG을 반환하고 `write`는 raw
+JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk::Tk86::Binary`
+입력을 내용으로 자동 감지하며, 그 외 형식은 Tcl/Tk에 위임한다. `-fast` 읽기 옵션과
+`-quality`·`-smooth`·`-optimize`·`-progressive`·`-grayscale`·`-from`·`-background`
+쓰기 옵션을 지원한다. Tcl 옵션 약어, 1~4개 좌표, Tcl 정수 표기, 중복 `-format`의
+마지막 값 선택도 따른다.
 
 ## 알려진 격차
 
-- `Menu::add`·`insert`의 저수준 API는 Tcl 숫자 인덱스를 반환하며, Perl 스타일 항목은 `Command`·`Cascade` 등이 `Menu::Item` 객체로 반환한다.
+- `Tk::Derived`·`Tk::Configure`·`Tk::Submethods`에 해당하는 파생 위젯 기반이 없어 기존 `ConfigSpecs`·`Delegates`·`Component` 위젯을 그대로 이식할 수 없다.
+- `Menu::add`와 소문자 helper는 Tcl 숫자 인덱스를 반환하고, `Menu::insert`는 현재 `undef`를 반환한다. Perl 스타일 항목은 `Command`·`Cascade` 등만 `Menu::Item` 객체로 반환한다.
 - `Menu::clone`은 Tcl 경로 문자열을 반환하며 Perl 메뉴 항목 래퍼가 없다.
 - `DialogBox`·`Dialog`는 기본 버튼·메시지·grab 흐름만 제공하며 원본의 모든 팝업·포커스 저장 옵션은 필수 이식 항목이다.
 - `ColorSelect`는 named color·RGB/HSB/CMY·미리보기 하위 집합을 제공하며 원본의 모든 색상 변환·팔레트 기능은 아니다.
-- `FileSelect`는 엔트리 기반 선택과 기본 필터·검증을 제공하며 목록 선택 동기화·`FDialog` 래퍼는 필수 이식 항목이다.
+- `FileSelect`는 엔트리·목록 선택과 기본 필터·검증 일부를 제공하며 `FDialog`·`FBox` 래퍼와 모든 선택 동기화 의미는 아직 필수 이식 항목이다.
 - `Tk::After` 객체 스타일 API는 제공하지 않고 Widget·전역 함수 스타일만 지원한다.
 - `ROText`는 읽기 전용 키·붙여넣기 바인딩과 복사만 제공하며 기존 Perl 메뉴 통합은 없다.
 - `TextUndo`는 텍스트 스냅샷 기반 기본 undo/redo이며 태그·마크 보존과 원본의 모든 편집 메서드는 필수 이식 항목이다.
 - `Scrolled`는 기본 스크롤바 배치와 내부 위젯 위임만 제공하며 `o` 자동 숨김은 필수 이식 항목이다. 기존 위젯에 붙는 `AddScrollbars`는 기본 부착·재배치까지 구현했고 자동 숨김·코너 처리는 남아 있다.
 - Canvas `group`/`grid`는 기존 Tk 8.4 포크의 사용자 정의 아이템이며 업스트림 Tcl/Tk 8.6에는 없다. 별도 이식이나 호환 에뮬레이션이 필요하다.
-- Tix 위젯·TixPixmap은 아직 `Tk::Tk86`에 이식하지 않았다.
+- Tix 코어(HList·TList·TixGrid·TixPixmap·ItemStyle 등)는 아직 이식하지 않았다. Tixish 계열 중 LabFrame·DialogBox만 부분 제공한다.
 - 기존 `Tk.xs`·글루 함수가 제공하는 API를 Tk86에서 독립적으로 재현해야 하며, 기존 Tk 구현을 런타임에 호출하지 않는 것이 원칙이다.
 - Perl/Tk의 컨텍스트별 리스트·배열 참조 반환과 모든 `Tk::Submethods` 이름은 필수 호환 항목이다.
 - callback 명령의 외부 rename/delete, 위젯 자동·외부 파괴, widget별 after 취소, tagBind 정리, PerlIO 버퍼링, IO 예외 정리는 별도 회귀 검증이 필요하다.
@@ -80,13 +82,14 @@ Tcl 정수 표기, 중복 `-format`의 마지막 값 선택도 따른다.
 
 ## 필수 이식 우선순위
 
-1. 기존 Tk 모듈·위젯·리소스의 1:1 인벤토리와 대응 상태표
-2. `configure`/`cget`, callback, 전역 함수, 클래스 계층을 포함하는 호환 계층
-3. 핵심 위젯 옵션·오류 행렬과 WM·geometry manager 회귀
-4. 모든 파생 위젯, Tix/TixPixmap, Canvas `group`/`grid`
-5. callback·widget·after·fileevent·IO·변수·이미지 수명과 실패 경로 회귀
-6. Tk86 단독 설치·실행과 두 백엔드 병행 설치에서의 별도 프로세스 검증
-7. Tk86 전용 POD·데모·이미지 리소스 정비
+1. `Derived`·`Configure`·`Submethods`·`ConfigSpecs`·`Delegates`·`Component` 파생 위젯 기반
+2. callback widget-first 인자, `Tk::Callback`/`Tk::Ev`, 배열 callback·tagBind 추적
+3. 컨텍스트별 리스트·배열 참조와 위젯 객체 반환, 전역 `MainWindow`/`MainLoop`/Exporter
+4. 핵심 위젯 옵션·오류 행렬과 WM·geometry manager 회귀
+5. 누락 위젯·Tix/TixPixmap·Canvas `group`/`grid`
+6. callback·widget·after·fileevent·IO·변수·이미지 수명과 실패 경로 회귀
+7. Tk86 단독 설치·실행과 두 백엔드 병행 설치에서의 별도 프로세스 검증
+8. Tk86 전용 POD·데모·이미지 리소스 정비
 
 ## 검증
 
