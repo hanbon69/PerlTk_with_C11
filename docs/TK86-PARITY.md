@@ -12,6 +12,7 @@
 - Tk86은 기존 Tk 모듈을 런타임에 로드하거나 호출하지 않고 독립 동작해야 한다.
 - 같은 프로세스 혼용은 지원하지 않으며, `TkBackendGuard`는 미지원 혼용 방지용 안전장치로 유지한다.
 - 기존 Tk의 Tix·파생 위젯·Canvas 사용자 정의 아이템·문서·이미지 자원도 Tk86의 필수 이식 대상이다.
+- 전체 위젯 1:1 목록과 남은 항목은 [`TK86-WIDGETS.md`](TK86-WIDGETS.md)에서 관리한다.
 
 ## 구현 범위
 
@@ -27,6 +28,7 @@
 | ErrorDialog | 부분 구현 | 오류 대화상자·스택 추적·싱글톤·정리 콜백 |
 | ColorSelect·ColorDialog | 부분 구현 | named color, RGB/HSB/CMY 스케일, 미리보기, Accept/Cancel |
 | FileSelect | 부분 구현 | 디렉터리·파일 목록, 글로브/정규식 필터, 생성·검증·모달 선택 |
+| LabEntry·LabFrame·LabRadiobutton | 구현 | Label+Entry, Label+내부 Frame, 다중 Radiobutton과 옵션 위임 |
 | Font | 구현 | 생성·설정·실제 속성·metrics·measure·위젯 옵션 |
 | Clipboard·After | 구현 | Widget 메서드 래퍼와 타이머 등록·취소·조회 |
 | ttk | 구현 | 18개 위젯, Style·Treeview 태그·Notebook 등 |
@@ -93,5 +95,5 @@ Tcl 정수 표기, 중복 `-format`의 마지막 값 선택도 따른다.
 - 번들 JPEG 6b: **20개 프로그램·581건 통과**, 동적 libjpeg 의존성 없음
 - Tk86 ASan/UBSan: **20개 프로그램·581건 통과**
 - Tk86 GCC `-fanalyzer`: 진단 0건
-- 위젯 공통 호환성·`AddScrollbars`·scrollcommand 수정 후 8.6.18 빌드: **20개 프로그램·616건 통과**
+- 위젯 공통 호환성·`AddScrollbars`·`LabEntry`·`LabFrame`·`LabRadiobutton` 추가 후 8.6.18 빌드: **23개 프로그램·642건 통과**
 - 기존 Tk 8.4 기준선: **76개 프로그램·4309건 통과**

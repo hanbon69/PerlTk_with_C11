@@ -324,7 +324,8 @@ LeakSanitizer는 Perl 인터프리터가 계장되지 않아 인터프리터 자
 - 위젯 공통 호환성으로 `Name`, `configure` 조회, `MainWindow`, `bindtags`, geometry manager 조회/해제, `afterIdle`, Scrollbar `get`/`set`/`Needed`를 보강했다.
 - `Tk86::invoke`의 Perl 배열 → Tcl 리스트 변환과 callback 배열 순서를 수정해 scrollcommand 오류와 `update` 정지를 해결했다.
 - `Frame::AddScrollbars`의 기본 부착과 `-scrollbars` 재배치를 구현했다.
-- 현재 8.6.18 빌드에서 Tk86 **20개 프로그램·616건 통과**.
+- `LabEntry`, `LabFrame`, `LabRadiobutton`을 추가하고 전체 위젯 인벤토리를 문서화했다.
+- 현재 8.6.18 빌드에서 Tk86 **23개 프로그램·642건 통과**.
 - 코드·테스트 구현은 위 호환성 보강 범위까지만 진행했으며, 전체 위젯 이식은 아직 완료하지 않았다.
 
 ## 25. 남은 제한

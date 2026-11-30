@@ -230,6 +230,18 @@ sub AUTOLOAD ( $self, @args ) {
         require Tk::Tk86::Font;
         return Tk::Tk86::Font->new ( $self, @args );
     }
+    if ( $method eq 'LabEntry' ) {
+        require Tk::Tk86::LabEntry;
+        return Tk::Tk86::LabEntry->new ( $self, @args );
+    }
+    if ( $method eq 'LabRadiobutton' ) {
+        require Tk::Tk86::LabRadiobutton;
+        return Tk::Tk86::LabRadiobutton->new ( $self, @args );
+    }
+    if ( $method eq 'LabFrame' ) {
+        require Tk::Tk86::LabFrame;
+        return Tk::Tk86::LabFrame->new ( $self, @args );
+    }
     if ( $WIDGETS{$method} ) {
         my $file = "Tk/Tk86/$method.pm";
         require $file;

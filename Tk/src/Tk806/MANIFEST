@@ -2107,6 +2107,9 @@ Tk86/Frame.pm
 Tk86/IO.pm
 Tk86/Image.pm
 Tk86/Label.pm
+Tk86/LabEntry.pm
+Tk86/LabFrame.pm
+Tk86/LabRadiobutton.pm
 Tk86/Labelframe.pm
 Tk86/Listbox.pm
 Tk86/MainWindow.pm
@@ -2165,6 +2168,9 @@ Tk86/t/fileselect.t
 Tk86/t/guard.t
 Tk86/t/io.t
 Tk86/t/jpeg.t
+Tk86/t/labentry.t
+Tk86/t/labframe.t
+Tk86/t/labradiobutton.t
 Tk86/t/parity86.t
 Tk86/t/pgm.t
 Tk86/t/photo86.t
