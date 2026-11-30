@@ -80,7 +80,7 @@ Tix·파생 트리·파일 UI·특수 위젯이다.
 ## 5. 공통 지원 모듈
 
 - `Tk::Tk86::Configure`, `Submethods` — 기본형 추가
-- `Tk::Tk86::Derived`, `ConfigSpecs`, `Delegates`, `Component` — 미완
+- `Tk::Tk86::Derived`, `ConfigSpecs`, `Delegates`, `Component` — 기본형 추가, 전체 의미 미완
 - `Tk::Tk86::Wm`, `Trace`, `Region`
 - `Tk::Tk86::AddScrollbars`, `widgets`
 - `Tk::Tk86::X11Font`, `Xrm`
@@ -96,6 +96,6 @@ Tix·파생 트리·파일 UI·특수 위젯이다.
 
 ## 7. 현재 검증
 
-- Tcl/Tk 8.6.18: **24개 프로그램·650건 통과**
-- 시스템 Tcl/Tk 8.6.17: **24개 프로그램·650건 통과**
+- Tcl/Tk 8.6.18: **25개 프로그램·657건 통과**
+- 시스템 Tcl/Tk 8.6.17: **25개 프로그램·657건 통과**
 - 기존 Tk 8.4 기준선: **76개 프로그램·4309건 통과**

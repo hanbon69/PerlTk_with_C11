@@ -188,6 +188,7 @@ my %make_args = (
     PM      => {
         '../TkBackendGuard.pm' => '$(INST_LIB)/TkBackendGuard.pm',
         'Configure.pm'         => '$(INST_LIB)/Tk/Tk86/Configure.pm',
+        'Derived.pm'           => '$(INST_LIB)/Tk/Tk86/Derived.pm',
         'Event/IO.pm'          => '$(INST_LIB)/Tk/Tk86/Event/IO.pm',
         'IO.pm'                => '$(INST_LIB)/Tk/Tk86/IO.pm',
         'Menu/Item.pm'         => '$(INST_LIB)/Tk/Tk86/Menu/Item.pm',

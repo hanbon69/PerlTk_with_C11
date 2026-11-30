@@ -170,6 +170,7 @@ sub _create ( $class, $parent, $command, $pathName, %args ) {
     $self->{_option_callbacks} = \%newCallbacks;
     $self->{_variables}        = \%newVariables;
     $self->_set_bindtags;
+    $self->InitObject ( \%args ) if $self->isa ('Tk::Tk86::Derived');
     $parent->{_children}{$path} = $self;
     return $self;
 }
@@ -259,6 +260,10 @@ sub AUTOLOAD ( $self, @args ) {
         my $widget = $1;
         require "Tk/Tk86/Ttk/$widget.pm";
         return "Tk::Tk86::Ttk::$widget"->new ( $self, @args );
+    }
+    if ( $self->can ('_delegate_for') ) {
+        my $delegate = $self->_delegate_for ($method);
+        return $delegate->$method (@args) if $delegate && $delegate != $self;
     }
 
     return $self->_dispatch ( $method, @args );
