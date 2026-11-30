@@ -170,7 +170,7 @@ my %widget_pm = map { $_ => '$(INST_LIB)/Tk/Tk86/' . $_ } qw(
     Font.pm FontChooser.pm Frame.pm Image.pm Label.pm LabEntry.pm LabFrame.pm
     Labelframe.pm LabRadiobutton.pm Listbox.pm
     MainWindow.pm Menu.pm Menubutton.pm Message.pm Optionmenu.pm Panedwindow.pm
-    Photo.pm Radiobutton.pm ROText.pm Scale.pm Scrolled.pm Scrollbar.pm Spinbox.pm
+    Photo.pm ProgressBar.pm Radiobutton.pm ROText.pm Scale.pm Scrolled.pm Scrollbar.pm Spinbox.pm
     Text.pm TextUndo.pm Toplevel.pm Variable.pm Widget.pm
 );
 

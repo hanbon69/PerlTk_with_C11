@@ -328,7 +328,8 @@ LeakSanitizer는 Perl 인터프리터가 계장되지 않아 인터프리터 자
 - `Configure`·`Submethods`·`Derived` 기본형과 `winfo*` 서브메서드를 추가했다.
 - `Derived`의 `PASSIVE`·`METHOD`·`SETMETHOD`·`SELF`·`CHILDREN`·다중 대상·`ConfigDefault`·`ConfigAlias`·`Configured`를 검증했다.
 - `BrowseEntry`의 choices·목록 선택·listcmd/browsecmd·variable·state 기본 경로와 `Widget::lift` 수정 회귀를 추가했다.
-- 현재 8.6.18 빌드에서 Tk86 **26개 프로그램·681건 통과**.
+- `ProgressBar`의 variable·길이 변경·색상 구간·value API 회귀를 추가했다.
+- 현재 8.6.18 빌드에서 Tk86 **27개 프로그램·690건 통과**.
 - 코드·테스트 구현은 위 호환성 보강 범위까지만 진행했으며, 전체 위젯 이식은 아직 완료하지 않았다.
 
 ## 25. 남은 제한

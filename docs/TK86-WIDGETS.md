@@ -19,7 +19,7 @@
 - BrowseEntry
 - ColorDialog, ColorSelect, Dialog, DialogBox, ErrorDialog, FileSelect
 - LabEntry, LabFrame, LabRadiobutton
-- Optionmenu, ROText, Scrolled, TextUndo
+- Optionmenu, ProgressBar, ROText, Scrolled, TextUndo
 
 LabEntry·LabFrame·LabRadiobutton은 기본 생성과 옵션 위임까지만 구현됐다. `ConfigSpecs`·`Delegates` 기반 전체 동작은 아직 아니다.
 
@@ -54,7 +54,6 @@ LabEntry·LabFrame·LabRadiobutton은 기본 생성과 옵션 위임까지만 �
 
 | 패키지 | 기준 파일 | 필요한 작업 |
 |---|---|---|
-| `Tk::ProgressBar` | `Tk/ProgressBar.pm` | Canvas 기반 블록·색상 구간·variable 연동 |
 | `Tk::MsgBox` | `Tk/MsgBox.pm` | 4개 icon·7개 type·modal 버튼 선택 |
 | `Tk::Adjuster` | `Tk/Adjuster.pm` | pane 크기 조절, pack/grid 연동, 지연 drag |
 | `Tk::NoteBook` | `Tixish/NoteBook.pm` | page 관리·탭·page widget |
@@ -96,6 +95,6 @@ Tix·파생 트리·파일 UI·특수 위젯이다.
 
 ## 7. 현재 검증
 
-- Tcl/Tk 8.6.18: **26개 프로그램·681건 통과**
-- 시스템 Tcl/Tk 8.6.17: **26개 프로그램·681건 통과**
+- Tcl/Tk 8.6.18: **27개 프로그램·690건 통과**
+- 시스템 Tcl/Tk 8.6.17: **27개 프로그램·690건 통과**
 - 기존 Tk 8.4 기준선: **76개 프로그램·4309건 통과**

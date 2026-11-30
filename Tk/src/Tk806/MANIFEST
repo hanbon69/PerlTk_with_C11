@@ -2124,6 +2124,7 @@ Tk86/Message.pm
 Tk86/Optionmenu.pm
 Tk86/Panedwindow.pm
 Tk86/Photo.pm
+Tk86/ProgressBar.pm
 Tk86/Radiobutton.pm
 Tk86/ROText.pm
 Tk86/Scale.pm
@@ -2181,6 +2182,7 @@ Tk86/t/labradiobutton.t
 Tk86/t/parity86.t
 Tk86/t/pgm.t
 Tk86/t/photo86.t
+Tk86/t/progressbar.t
 Tk86/t/tcl86.t
 Tk86/t/ttk.t
 Tk86/t/variable.t

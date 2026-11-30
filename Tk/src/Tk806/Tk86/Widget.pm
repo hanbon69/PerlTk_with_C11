@@ -255,6 +255,10 @@ sub AUTOLOAD ( $self, @args ) {
         require Tk::Tk86::BrowseEntry;
         return Tk::Tk86::BrowseEntry->new ( $self, @args );
     }
+    if ( $method eq 'ProgressBar' ) {
+        require Tk::Tk86::ProgressBar;
+        return Tk::Tk86::ProgressBar->new ( $self, @args );
+    }
     if ( $WIDGETS{$method} ) {
         my $file = "Tk/Tk86/$method.pm";
         require $file;
