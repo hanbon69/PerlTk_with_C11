@@ -526,6 +526,7 @@ Perl `SV`로 변환한다. Tcl 명령에서는 Perl CV를 `ClientData`로 보관
 - [`TK86-WIDGETS.md`](TK86-WIDGETS.md)의 전체 위젯 1:1 인벤토리를 기준으로 남은 항목 이식
 - `configure`/`cget`, 전역 함수, 클래스 계층의 호환 계층 구현
 - 핵심 위젯 옵션·오류 행렬과 WM·geometry manager 회귀 확장
+- `BrowseEntry`의 grab·키보드 탐색·autolimitheight/style 세부 보완
 - `AddScrollbars`의 자동 숨김·코너 처리와 기존 구현 복합위젯의 레거시 동작 완성
 - Tix·TixPixmap·Canvas `group`/`grid`·X11/XS 필수 계층 이식
 - Tcl 채널 쓰기·변환 필터와 추가 `Tk::IO` API 확장

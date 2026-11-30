@@ -2090,6 +2090,7 @@ TixPixmap/Pixmap.pm
 TixPixmap/Pixmap.xs
 Tk86/Binary.pm
 Tk86/Bitmap.pm
+Tk86/BrowseEntry.pm
 Tk86/Button.pm
 Tk86/Canvas.pm
 Tk86/Checkbutton.pm
@@ -2159,6 +2160,7 @@ Tk86/Ttk/Treeview.pm
 Tk86/Ttk/Widget.pm
 Tk86/Widget.pm
 Tk86/t/basic.t
+Tk86/t/browseentry.t
 Tk86/t/callback-lifecycle.t
 Tk86/t/colordialog.t
 Tk86/t/compat.t

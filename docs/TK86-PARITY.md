@@ -29,6 +29,7 @@
 | ErrorDialog | 부분 구현 | 오류 대화상자·스택 추적·싱글톤·정리 콜백 |
 | ColorSelect·ColorDialog | 부분 구현 | named color, RGB/HSB/CMY 스케일, 미리보기, Accept/Cancel |
 | FileSelect | 부분 구현 | 디렉터리·파일 목록, 글로브/정규식 필터, 생성·검증·모달 선택 |
+| BrowseEntry | 부분 구현 | LabEntry·Button·popup Listbox, choices·insert/get·listcmd·browsecmd·variable·state |
 | LabEntry·LabFrame·LabRadiobutton | 부분 구현 | 기본 Label+Entry, Label+내부 Frame, 다중 Radiobutton. `ConfigSpecs`·조회·acrosstop 배치는 미완 |
 | Font | 부분 구현 | 생성·설정·metrics·measure 기본 경로. `Pattern`·X11 field·리스트 문맥은 미완 |
 | Clipboard·After | 부분 구현 | Widget 메서드와 함수형 타이머. `Tk::After` 객체·`repeat`·자동 취소는 없음 |
@@ -59,6 +60,7 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 - `Tk::After` 객체 스타일 API는 제공하지 않고 Widget·전역 함수 스타일만 지원한다.
 - `ROText`는 읽기 전용 키·붙여넣기 바인딩과 복사만 제공하며 기존 Perl 메뉴 통합은 없다.
 - `TextUndo`는 텍스트 스냅샷 기반 기본 undo/redo이며 태그·마크 보존과 원본의 모든 편집 메서드는 필수 이식 항목이다.
+- `BrowseEntry`는 choices·목록 선택·listcmd/browsecmd·variable·state 기본 경로를 제공한다. grab·키보드 탐색·autolimitheight의 전체 의미·레거시 style 세부는 남아 있다.
 - `Scrolled`는 기본 스크롤바 배치와 내부 위젯 위임만 제공하며 `o` 자동 숨김은 필수 이식 항목이다. 기존 위젯에 붙는 `AddScrollbars`는 기본 부착·재배치까지 구현했고 자동 숨김·코너 처리는 남아 있다.
 - Canvas `group`/`grid`는 기존 Tk 8.4 포크의 사용자 정의 아이템이며 업스트림 Tcl/Tk 8.6에는 없다. 별도 이식이나 호환 에뮬레이션이 필요하다.
 - Tix 코어(HList·TList·TixGrid·TixPixmap·ItemStyle 등)는 아직 이식하지 않았다. Tixish 계열 중 LabFrame·DialogBox만 부분 제공한다.
@@ -99,5 +101,5 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 - 번들 JPEG 6b: **20개 프로그램·581건 통과**, 동적 libjpeg 의존성 없음
 - Tk86 ASan/UBSan: **20개 프로그램·581건 통과**
 - Tk86 GCC `-fanalyzer`: 진단 0건
-- 위젯 공통 호환성·`Derived` 확장·Lab 위젯 추가 후 8.6.18 빌드: **25개 프로그램·666건 통과**
+- 위젯 공통 호환성·`Derived`·Lab 위젯·`BrowseEntry` 추가 후 8.6.18 빌드: **26개 프로그램·681건 통과**
 - 기존 Tk 8.4 기준선: **76개 프로그램·4309건 통과**

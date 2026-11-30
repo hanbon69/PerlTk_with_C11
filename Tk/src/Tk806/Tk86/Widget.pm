@@ -251,6 +251,10 @@ sub AUTOLOAD ( $self, @args ) {
         require Tk::Tk86::LabFrame;
         return Tk::Tk86::LabFrame->new ( $self, @args );
     }
+    if ( $method eq 'BrowseEntry' ) {
+        require Tk::Tk86::BrowseEntry;
+        return Tk::Tk86::BrowseEntry->new ( $self, @args );
+    }
     if ( $WIDGETS{$method} ) {
         my $file = "Tk/Tk86/$method.pm";
         require $file;
@@ -691,7 +695,7 @@ sub focus ($self) {
 
 sub lift ($self) {
     $self->_require_alive;
-    return Tk::Tk86::invoke ( 'lift', $self->{_path} );
+    return Tk::Tk86::invoke ( 'raise', $self->{_path} );
 }
 
 sub lower ($self) {
