@@ -23,6 +23,7 @@ plan skip_all => 'DISPLAY is required for Tk 8.6' if !$ENV{DISPLAY};
             '-foreground'         => [ $entry,    'foreground', 'Foreground', 'black' ],
             '-passive'            => [ 'PASSIVE', 'passive',    'Passive',    'fallback' ],
             '-mirrored'           => ['METHOD'],
+            '-set_late'           => [ 'SETMETHOD', undef, undef, undef ],
             '-highlightthickness' =>
                 [ [ 'SELF', 'CHILDREN' ], 'highlightThickness', 'HighlightThickness', 1 ],
         );
@@ -34,6 +35,16 @@ plan skip_all => 'DISPLAY is required for Tk 8.6' if !$ENV{DISPLAY};
     sub mirrored ( $self, $value = undef ) {
         $self->{mirrored} = $value if defined($value);
         return $self->{mirrored};
+    }
+
+    sub set_late ( $self, $value ) {
+        $self->{late} = $value;
+        return;
+    }
+
+    sub ConfigChanged ( $self, $args, $changed ) {
+        $self->{config_changes}++;
+        return;
     }
 }
 
@@ -65,6 +76,11 @@ is ( $box->cget ('-fg'), 'black', 'ConfigAlias resolves to the main option' );
 my $defaults = Local::EntryBox->new ($mw);
 is ( $defaults->cget ('-width'),   25,         'ConfigDefault applies the configured default' );
 is ( $defaults->cget ('-passive'), 'fallback', 'ConfigDefault applies passive defaults' );
+
+$box->configure ( -set_late => 'late-value' );
+is ( $box->cget ('-set_late'), 'late-value', 'SETMETHOD stores and returns its value' );
+$mw->update;
+cmp_ok ( $box->{config_changes}, '>', 0, 'Configured schedules ConfigChanged' );
 
 $mw->update;
 $mw->destroy;

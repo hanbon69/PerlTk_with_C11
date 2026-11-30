@@ -166,7 +166,9 @@ sub configure ( $self, @args ) {
     }
     Carp::croak ('odd number of arguments to configure') if @args % 2;
     my %args = @args;
+    my %changed;
     for my $option ( keys %args ) {
+        my $old     = $self->{_config_values}{$option};
         my @targets = $self->_targets ($option);
         if (@targets) {
             for my $pair (@targets) {
@@ -188,8 +190,22 @@ sub configure ( $self, @args ) {
         else {
             Tk::Tk86::Widget::configure ( $self, $option => $args{$option} );
         }
+        my $new = $args{$option};
+        $changed{$option} = 1
+            if !defined($old) || !defined($new) || "$old" ne "$new";
+        $self->{_config_values}{$option} = $new;
     }
+    $self->Configured ( \%args, \%changed ) if %changed;
     return $self;
+}
+
+sub Configured ( $self, $args, $changed ) {
+    $self->afterIdle ( sub { $self->ConfigChanged ( $args, $changed ) } ) if %{$changed};
+    return exists $self->{_config_specs};
+}
+
+sub ConfigChanged ( $self, $args, $changed ) {
+    return;
 }
 
 sub cget ( $self, $option ) {
@@ -199,7 +215,10 @@ sub cget ( $self, $option ) {
         if ( $kind eq 'passive' ) {
             return $self->{_passive_config}{$name};
         }
-        if ( $kind eq 'method' || $kind eq 'setmethod' ) {
+        if ( $kind eq 'setmethod' ) {
+            return $self->{_config_values}{$option};
+        }
+        if ( $kind eq 'method' ) {
             return $self->$name ();
         }
         if ( $kind eq 'self' ) {

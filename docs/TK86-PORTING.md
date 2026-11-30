@@ -521,7 +521,7 @@ Perl `SV`로 변환한다. Tcl 명령에서는 Perl CV를 `ClientData`로 보관
 
 ## 23. 다음 단계
 
-- `Derived` 원본 의미 완성: `SETMETHOD`·복잡한 ConfigSpecs·파괴 수명·`Configured`/`ConfigChanged` (`PASSIVE`·`METHOD`·`SELF`·`CHILDREN`·다중 대상·`ConfigDefault`는 완료)
+- `Derived` 원본 의미 완성: 복잡한 ConfigSpecs 조합·파괴 수명·`ConfigChanged` 전체 계약 (`PASSIVE`·`METHOD`·`SETMETHOD`·다중 대상·`Configured`는 완료)
 - widget-first callback, `Tk::Callback`/`Tk::Ev`, 배열 callback·tagBind 추적 호환 계층 구현
 - [`TK86-WIDGETS.md`](TK86-WIDGETS.md)의 전체 위젯 1:1 인벤토리를 기준으로 남은 항목 이식
 - `configure`/`cget`, 전역 함수, 클래스 계층의 호환 계층 구현
