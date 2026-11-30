@@ -2,6 +2,7 @@
 #include <EXTERN.h>
 #include <perl.h>
 #include <XSUB.h>
+#include <ctype.h>
 #include <errno.h>
 #include <jpeglib.h>
 #include <limits.h>
@@ -13,6 +14,10 @@
 #include <tcl.h>
 #include <tk.h>
 #include "../backendGuard.h"
+
+#if BITS_IN_JSAMPLE != 8
+#error "Tk86 requires an 8-bit libjpeg build"
+#endif
 
 typedef struct Tk86Callback {
     CV *cv;
@@ -44,6 +49,19 @@ typedef struct Tk86JpegError {
     char message[JMSG_LENGTH_MAX];
 } Tk86JpegError;
 
+typedef struct Tk86JpegDestination {
+    struct jpeg_destination_mgr pub;
+    unsigned char *data;
+    size_t size;
+    size_t capacity;
+} Tk86JpegDestination;
+
+typedef struct Tk86JpegSource {
+    struct jpeg_source_mgr pub;
+    const unsigned char *data;
+    size_t length;
+} Tk86JpegSource;
+
 static void Tk86JpegErrorExit(j_common_ptr cinfo) {
     Tk86JpegError *error = (Tk86JpegError *) cinfo->err;
     (*cinfo->err->format_message) (cinfo, error->message);
@@ -60,6 +78,150 @@ static void Tk86JpegFail(Tk86JpegError *error, const char *message) {
     snprintf(error->message, sizeof(error->message), "%s", message);
     longjmp(error->jump, 1);
     return;
+}
+
+static void Tk86JpegDestinationInit(j_compress_ptr cinfo) {
+    Tk86JpegDestination *destination = (Tk86JpegDestination *) cinfo->dest;
+    destination->size = 0;
+    destination->capacity = 16384;
+    destination->data = (unsigned char *) malloc(destination->capacity);
+    if (destination->data == NULL) {
+        Tk86JpegFail((Tk86JpegError *) cinfo->err,
+                     "cannot allocate Tk86 JPEG output buffer");
+    }
+    destination->pub.next_output_byte = destination->data;
+    destination->pub.free_in_buffer = destination->capacity;
+    return;
+}
+
+static boolean Tk86JpegDestinationEmpty(j_compress_ptr cinfo) {
+    Tk86JpegDestination *destination = (Tk86JpegDestination *) cinfo->dest;
+    size_t used = destination->capacity - destination->pub.free_in_buffer;
+    size_t capacity;
+    unsigned char *data;
+
+    destination->size = used;
+    if (destination->capacity > SIZE_MAX / 2) {
+        Tk86JpegFail((Tk86JpegError *) cinfo->err, "Tk86 JPEG output is too large");
+    }
+    capacity = destination->capacity * 2;
+    data = (unsigned char *) realloc(destination->data, capacity);
+    if (data == NULL) {
+        Tk86JpegFail((Tk86JpegError *) cinfo->err,
+                     "cannot grow Tk86 JPEG output buffer");
+    }
+    destination->data = data;
+    destination->capacity = capacity;
+    destination->pub.next_output_byte = destination->data + used;
+    destination->pub.free_in_buffer = capacity - used;
+    return TRUE;
+}
+
+static void Tk86JpegDestinationTerm(j_compress_ptr cinfo) {
+    Tk86JpegDestination *destination = (Tk86JpegDestination *) cinfo->dest;
+    destination->size = destination->capacity - destination->pub.free_in_buffer;
+    return;
+}
+
+static void Tk86JpegSourceInit(j_decompress_ptr cinfo) {
+    Tk86JpegSource *source = (Tk86JpegSource *) cinfo->src;
+    source->pub.next_input_byte = source->data;
+    source->pub.bytes_in_buffer = source->length;
+    return;
+}
+
+static boolean Tk86JpegSourceFill(j_decompress_ptr cinfo) {
+    static const unsigned char eoi[2] = { 0xff, JPEG_EOI };
+    Tk86JpegSource *source = (Tk86JpegSource *) cinfo->src;
+    source->pub.next_input_byte = eoi;
+    source->pub.bytes_in_buffer = 2;
+    return TRUE;
+}
+
+static void Tk86JpegSourceSkip(j_decompress_ptr cinfo, long bytes) {
+    Tk86JpegSource *source = (Tk86JpegSource *) cinfo->src;
+    if (bytes <= 0) {
+        return;
+    }
+    if ((size_t) bytes > source->pub.bytes_in_buffer) {
+        source->pub.bytes_in_buffer = 0;
+    }
+    else {
+        source->pub.next_input_byte += bytes;
+        source->pub.bytes_in_buffer -= (size_t) bytes;
+    }
+    return;
+}
+
+static void Tk86JpegSourceTerm(j_decompress_ptr cinfo) {
+    (void) cinfo;
+    return;
+}
+
+static int Tk86PpmSkipSpace(const unsigned char *data, size_t length, size_t *offset) {
+    while (*offset < length) {
+        if (isspace(data[*offset])) {
+            (*offset)++;
+        }
+        else if (data[*offset] == '#') {
+            while (*offset < length && data[*offset] != '\n' && data[*offset] != '\r') {
+                (*offset)++;
+            }
+        }
+        else {
+            break;
+        }
+    }
+    return *offset < length;
+}
+
+static int Tk86PpmNumber(const unsigned char *data, size_t length, size_t *offset,
+                         unsigned long maximum, unsigned long *value) {
+    unsigned long number = 0;
+    if (!Tk86PpmSkipSpace(data, length, offset) || !isdigit(data[*offset])) {
+        return 0;
+    }
+    while (*offset < length && isdigit(data[*offset])) {
+        unsigned int digit = (unsigned int) (data[*offset] - '0');
+        if (number > (maximum - digit) / 10) {
+            return 0;
+        }
+        number = number * 10 + digit;
+        (*offset)++;
+    }
+    if (*offset >= length || !isspace(data[*offset])) {
+        return 0;
+    }
+    *value = number;
+    return 1;
+}
+
+static int Tk86ParsePpm(const unsigned char *data, size_t length, JDIMENSION *width,
+                        JDIMENSION *height, size_t *pixelOffset) {
+    size_t offset = 0;
+    unsigned long columns;
+    unsigned long rows;
+    unsigned long maximum;
+
+    if (length < 3 || data[0] != 'P' || data[1] != '6' || !isspace(data[2])) {
+        return 0;
+    }
+    offset = 2;
+    if (!Tk86PpmNumber(data, length, &offset, ULONG_MAX, &columns) || columns == 0 ||
+        !Tk86PpmNumber(data, length, &offset, ULONG_MAX, &rows) || rows == 0 ||
+        !Tk86PpmNumber(data, length, &offset, 255, &maximum) || maximum != 255) {
+        return 0;
+    }
+    offset++;
+    if (columns > UINT_MAX || rows > UINT_MAX ||
+        (size_t) columns > SIZE_MAX / 3 || (size_t) rows > SIZE_MAX / ((size_t) columns * 3) ||
+        length - offset < (size_t) columns * (size_t) rows * 3) {
+        return 0;
+    }
+    *width = (JDIMENSION) columns;
+    *height = (JDIMENSION) rows;
+    *pixelOffset = offset;
+    return 1;
 }
 
 static SV *TclStringToSV(pTHX_ const char *value, int length) {
@@ -110,7 +272,7 @@ static Tcl_Obj *SVToTclObj(pTHX_ SV *sv) {
     }
     if (IsBinarySV(sv)) {
         value = SvPV(valueSV, length);
-        return Tcl_NewStringObj(value, (int) length);
+        return Tcl_NewByteArrayObj((const unsigned char *) value, (int) length);
     }
     value = SvPVutf8(sv, length);
     return Tcl_NewStringObj(value, (int) length);
@@ -1005,14 +1167,18 @@ CODE:
     XSRETURN_YES;
 
 SV *
-jpegToPpm(data)
+jpegToPpm(data, fast = 0, grayscale = 0)
     SV *data
+    int fast
+    int grayscale
 CODE:
     {
         STRLEN length;
-        const char *bytes = SvPV(data, length);
-        struct jpeg_decompress_struct cinfo;
-        Tk86JpegError error;
+        SV *input = IsBinarySV(data) ? SvRV(data) : data;
+        const char *bytes = SvPV(input, length);
+        j_decompress_ptr cinfo = NULL;
+        Tk86JpegError *error = NULL;
+        Tk86JpegSource *jpegSource = NULL;
         unsigned char *volatile pixels = NULL;
         unsigned char *volatile row = NULL;
         unsigned char *volatile ppm = NULL;
@@ -1020,7 +1186,7 @@ CODE:
         size_t rgbSize = 0;
         size_t ppmSize = 0;
         int headerSize = 0;
-        int created = 0;
+        volatile int created = 0;
         int components;
         JDIMENSION width;
         JDIMENSION height;
@@ -1028,70 +1194,99 @@ CODE:
         if (length == 0 || length > ULONG_MAX) {
             croak("invalid Tk86 JPEG data");
         }
-        memset(&cinfo, 0, sizeof(cinfo));
-        memset(&error, 0, sizeof(error));
-        error.message[0] = '\0';
-        cinfo.err = jpeg_std_error(&error.pub);
-        error.pub.error_exit = Tk86JpegErrorExit;
-        error.pub.output_message = Tk86JpegOutputMessage;
-        if (setjmp(error.jump)) {
+        cinfo = (j_decompress_ptr) calloc(1, sizeof(struct jpeg_decompress_struct));
+        error = (Tk86JpegError *) calloc(1, sizeof(Tk86JpegError));
+        jpegSource = (Tk86JpegSource *) calloc(1, sizeof(Tk86JpegSource));
+        if (cinfo == NULL || error == NULL || jpegSource == NULL) {
+            free(jpegSource);
+            free(error);
+            free(cinfo);
+            croak("cannot allocate Tk86 JPEG decompressor");
+        }
+        jpegSource->data = (const unsigned char *) bytes;
+        jpegSource->length = length;
+        jpegSource->pub.init_source = Tk86JpegSourceInit;
+        jpegSource->pub.fill_input_buffer = Tk86JpegSourceFill;
+        jpegSource->pub.skip_input_data = Tk86JpegSourceSkip;
+        jpegSource->pub.resync_to_restart = jpeg_resync_to_restart;
+        jpegSource->pub.term_source = Tk86JpegSourceTerm;
+        jpegSource->pub.bytes_in_buffer = 0;
+        jpegSource->pub.next_input_byte = NULL;
+        error->message[0] = '\0';
+        cinfo->err = jpeg_std_error(&error->pub);
+        error->pub.error_exit = Tk86JpegErrorExit;
+        error->pub.output_message = Tk86JpegOutputMessage;
+        if (setjmp(error->jump)) {
+            char message[JMSG_LENGTH_MAX];
             if (created) {
-                jpeg_destroy_decompress(&cinfo);
+                jpeg_destroy_decompress(cinfo);
             }
+            snprintf(message, sizeof(message), "%s",
+                     error->message[0] ? error->message : "unknown error");
             free(pixels);
             free(row);
             free(ppm);
-            croak("cannot decode Tk86 JPEG: %s", error.message[0] ? error.message : "unknown error");
+            free(jpegSource);
+            free(error);
+            free(cinfo);
+            croak("cannot decode Tk86 JPEG: %s", message);
         }
-        jpeg_create_decompress(&cinfo);
+        jpeg_create_decompress(cinfo);
         created = 1;
-        jpeg_mem_src(&cinfo, (const unsigned char *) bytes, (unsigned long) length);
-        if (jpeg_read_header(&cinfo, TRUE) != JPEG_HEADER_OK) {
-            Tk86JpegFail(&error, "cannot read Tk86 JPEG header");
+        cinfo->src = &jpegSource->pub;
+        if (jpeg_read_header(cinfo, TRUE) != JPEG_HEADER_OK) {
+            Tk86JpegFail(error, "cannot read Tk86 JPEG header");
         }
-        components = cinfo.jpeg_color_space == JCS_GRAYSCALE ? 1 : 3;
-        cinfo.out_color_space = components == 1 ? JCS_GRAYSCALE : JCS_RGB;
-        jpeg_start_decompress(&cinfo);
-        width = cinfo.output_width;
-        height = cinfo.output_height;
+        if (cinfo->data_precision != 8 || sizeof(JSAMPLE) != sizeof(unsigned char)) {
+            Tk86JpegFail(error, "unsupported Tk86 JPEG precision");
+        }
+        if (fast) {
+            cinfo->dct_method = JDCT_FASTEST;
+            cinfo->do_fancy_upsampling = FALSE;
+        }
+        components = grayscale || cinfo->jpeg_color_space == JCS_GRAYSCALE ? 1 : 3;
+        cinfo->out_color_space = components == 1 ? JCS_GRAYSCALE : JCS_RGB;
+        jpeg_start_decompress(cinfo);
+        width = cinfo->output_width;
+        height = cinfo->output_height;
         if (width == 0 || height == 0 || (size_t) width > SIZE_MAX / (size_t) components) {
-            Tk86JpegFail(&error, "invalid Tk86 JPEG dimensions");
+            Tk86JpegFail(error, "invalid Tk86 JPEG dimensions");
         }
         {
             size_t rowSize = (size_t) width * (size_t) components;
             if ( (size_t) height > SIZE_MAX / rowSize ) {
-                Tk86JpegFail(&error, "Tk86 JPEG is too large");
+                Tk86JpegFail(error, "Tk86 JPEG is too large");
             }
             pixelSize = rowSize * (size_t) height;
         }
         if (pixelSize > SIZE_MAX / 3) {
-            Tk86JpegFail(&error, "Tk86 JPEG is too large");
+            Tk86JpegFail(error, "Tk86 JPEG is too large");
         }
         rgbSize = components == 1 ? pixelSize * 3 : pixelSize;
         pixels = (unsigned char *) malloc(pixelSize);
         row = (unsigned char *) malloc((size_t) width * (size_t) components);
         if (pixels == NULL || row == NULL) {
-            Tk86JpegFail(&error, "cannot allocate Tk86 JPEG buffer");
+            Tk86JpegFail(error, "cannot allocate Tk86 JPEG buffer");
         }
-        while (cinfo.output_scanline < height) {
-            JDIMENSION y = cinfo.output_scanline;
+        while (cinfo->output_scanline < height) {
+            JDIMENSION y = cinfo->output_scanline;
             JSAMPROW rowPointer = row;
-            if (jpeg_read_scanlines(&cinfo, &rowPointer, 1) != 1) {
-                Tk86JpegFail(&error, "cannot read Tk86 JPEG scanline");
+            if (jpeg_read_scanlines(cinfo, &rowPointer, 1) != 1) {
+                Tk86JpegFail(error, "cannot read Tk86 JPEG scanline");
             }
             memcpy(pixels + (size_t) y * (size_t) width * (size_t) components,
                    row, (size_t) width * (size_t) components);
         }
-        jpeg_finish_decompress(&cinfo);
+        jpeg_finish_decompress(cinfo);
         headerSize = snprintf(NULL, 0, "P6\n%u %u\n255\n", (unsigned int) width,
                               (unsigned int) height);
         if (headerSize < 0 || rgbSize > SIZE_MAX - (size_t) headerSize) {
-            Tk86JpegFail(&error, "Tk86 JPEG is too large");
+            Tk86JpegFail(error, "Tk86 JPEG is too large");
         }
         ppmSize = (size_t) headerSize + rgbSize;
         ppm = (unsigned char *) malloc(ppmSize);
         if (ppm == NULL) {
-            Tk86JpegFail(&error, "cannot allocate Tk86 PPM buffer");
+            Tk86JpegFail(error, "cannot allocate Tk86 PPM buffer");
         }
         snprintf((char *) ppm, ppmSize, "P6\n%u %u\n255\n", (unsigned int) width,
                  (unsigned int) height);
@@ -1108,13 +1303,112 @@ CODE:
         }
         RETVAL = newSVpvn((const char *) ppm, ppmSize);
         SvUTF8_off(RETVAL);
-        jpeg_destroy_decompress(&cinfo);
+        jpeg_destroy_decompress(cinfo);
         created = 0;
         free(pixels);
         free(row);
         free(ppm);
+        free(jpegSource);
+        free(error);
+        free(cinfo);
     }
 OUTPUT:
+    RETVAL
+
+SV *
+jpegEncode(data, quality = 75, smooth = 0, optimize = 0, progressive = 0, grayscale = 0)
+    SV *data
+    int quality
+    int smooth
+    int optimize
+    int progressive
+    int grayscale
+    CODE:
+    {
+        STRLEN length;
+        const unsigned char *bytes;
+        SV *source = IsBinarySV(data) ? SvRV(data) : data;
+        j_compress_ptr cinfo = NULL;
+        Tk86JpegDestination *destination = NULL;
+        Tk86JpegError *error = NULL;
+        JDIMENSION width;
+        JDIMENSION height;
+        size_t pixelOffset;
+        size_t rowSize;
+        volatile int created = 0;
+
+        if (quality < 0 || quality > 100 || smooth < 0 || smooth > 100) {
+            croak("Tk86 JPEG quality and smoothing must be between 0 and 100");
+        }
+        bytes = (const unsigned char *) SvPV(source, length);
+        if (!Tk86ParsePpm(bytes, length, &width, &height, &pixelOffset)) {
+            croak("invalid Tk86 binary PPM data");
+        }
+        rowSize = (size_t) width * 3;
+        cinfo = (j_compress_ptr) calloc(1, sizeof(struct jpeg_compress_struct));
+        destination = (Tk86JpegDestination *) calloc(1, sizeof(Tk86JpegDestination));
+        error = (Tk86JpegError *) calloc(1, sizeof(Tk86JpegError));
+        if (cinfo == NULL || destination == NULL || error == NULL) {
+            free(error);
+            free(destination);
+            free(cinfo);
+            croak("cannot allocate Tk86 JPEG compressor");
+        }
+        cinfo->err = jpeg_std_error(&error->pub);
+        error->pub.error_exit = Tk86JpegErrorExit;
+        error->pub.output_message = Tk86JpegOutputMessage;
+        destination->pub.init_destination = Tk86JpegDestinationInit;
+        destination->pub.empty_output_buffer = Tk86JpegDestinationEmpty;
+        destination->pub.term_destination = Tk86JpegDestinationTerm;
+        if (setjmp(error->jump)) {
+            char message[JMSG_LENGTH_MAX];
+            if (created) {
+                jpeg_destroy_compress(cinfo);
+            }
+            snprintf(message, sizeof(message), "%s",
+                     error->message[0] ? error->message : "unknown error");
+            free(destination->data);
+            free(destination);
+            free(error);
+            free(cinfo);
+            croak("cannot encode Tk86 JPEG: %s", message);
+        }
+        jpeg_create_compress(cinfo);
+        created = 1;
+        cinfo->dest = &destination->pub;
+        cinfo->image_width = width;
+        cinfo->image_height = height;
+        cinfo->input_components = 3;
+        cinfo->in_color_space = JCS_RGB;
+        jpeg_set_defaults(cinfo);
+        if (grayscale) {
+            jpeg_set_colorspace(cinfo, JCS_GRAYSCALE);
+        }
+        jpeg_set_quality(cinfo, quality, FALSE);
+        cinfo->smoothing_factor = smooth;
+        cinfo->optimize_coding = optimize ? TRUE : FALSE;
+        if (progressive) {
+            jpeg_simple_progression(cinfo);
+        }
+        jpeg_start_compress(cinfo, TRUE);
+        while (cinfo->next_scanline < height) {
+            JSAMPROW row = (JSAMPROW) (bytes + pixelOffset +
+                                       (size_t) cinfo->next_scanline * rowSize);
+            if (jpeg_write_scanlines(cinfo, &row, 1) != 1) {
+                Tk86JpegFail(error, "cannot write Tk86 JPEG scanline");
+            }
+        }
+        jpeg_finish_compress(cinfo);
+        RETVAL = newSVpvn((const char *) destination->data, destination->size);
+        SvUTF8_off(RETVAL);
+        jpeg_destroy_compress(cinfo);
+        created = 0;
+        free(destination->data);
+        free(destination);
+        free(error);
+        free(cinfo);
+    }
+    OUTPUT:
     RETVAL
 
 SV *

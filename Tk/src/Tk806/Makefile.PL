@@ -90,6 +90,7 @@ Tk::MMutil::TkExtMakefile (
     'LIBS'   => \@libs,
     'OBJECT' => '$(O_FILES)',
     'PM'     => {
+        'Tk.pm'             => '$(INST_LIB)/Tk.pm',
         'TkBackendGuard.pm' => '$(INST_LIB)/TkBackendGuard.pm',
     },
     'PREREQ_PM' => {

@@ -19,8 +19,11 @@ foreach $file (@files) {
 
         # print "Tk/$file\n";
         eval { require "Tk/$file" };
-        if ($@) {
-            warn "Tk/$file: $@";
+        my $error          = $@;
+        my $expected_guard = $file eq 'Tk86.pm';
+        my $failed         = $expected_guard ? $error !~ /mutually exclusive/ : $error;
+        if ($failed) {
+            warn "Tk/$file: $error";
             print "not ";
         }
         print "ok ", $count++, "\n";

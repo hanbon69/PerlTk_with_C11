@@ -486,6 +486,16 @@ Phase 7  패키징/릴리스  : 패치셋/포크 정리
 - JPEG 파일·바이너리 데이터·`read` 경로와 그레이스케일·오류 처리.
 - 8.6.18과 시스템 8.6.17 각각에서 20개 프로그램·480건 통과.
 
+### Tk86 Phase 17 — JPEG 쓰기와 폴백
+
+- libjpeg 메모리 source/destination manager로 JPEG 읽기·쓰기 구현.
+- Photo `data`·`write`·`formats`, quality·smooth·optimize·progressive·grayscale·from·background 지원.
+- `read`·`put` 자동 감지, base64 JPEG 출력과 raw JPEG 파일 기록, 투명 배경 병합.
+- Tcl 옵션 약어·1~4좌표·중복 `-format` 호환과 임시 PPM 정리.
+- Binary raw 바이트 보존과 시스템 libjpeg 우선 검사·번들 JPEG 6b C11/PIC 폴백.
+- 8.6.18·시스템 8.6.17·번들 JPEG·ASan/UBSan 각각에서 20개 프로그램·581건 통과.
+- 기존 Tk 8.4 기준선은 76개 프로그램·4309건 통과.
+
 ---
 
 ## 5. 파일 분류 체크리스트 (인벤토리 기준)
@@ -524,7 +534,7 @@ Phase 0에서 확정하되, 현재 알려진 범위를 우선 정리한다.
 시스템에 jpeg/png/zlib가 없을 때만 사용한다.
 | 디렉토리 | 버전 | 조치 |
 |---|---|---|
-| `JPEG/` | 6b | C11 포팅 후 폴백 내장 |
+| `JPEG/` | 6b | Tk86에서 C11/PIC 폴백 빌드·회귀 검증 완료 |
 | `PNG/` | 1.2.12 | C11 포팅 후 폴백 내장 |
 | `zlib/` | 1.2.3 | C11 포팅 후 폴백 내장 |
 

@@ -26,6 +26,12 @@ is ( $eval-> ('set l {a}; lset l end+1 b; lindex $l 1'), 'b',        'Tcl 8.6 ls
 is ( $eval-> ('string is entier -strict 42'),            1,          'Tcl 8.6 string is entier' );
 is ( $eval-> ('binary encode base64 Tcl86'),             'VGNsODY=', 'Tcl 8.6 binary encode' );
 is ( $eval-> ('zlib crc32 abc'),                         891568578,  'Tcl 8.6 zlib command' );
+is ( Tk::Tk86::invoke ( 'binary', 'encode', 'hex', Tk::Tk86::binary ("\x00\x80\xff") ),
+    '0080ff', 'Binary wrapper preserves raw non-UTF-8 bytes' );
+my $unicode = "\x{80}";
+utf8::upgrade ($unicode);
+is ( Tk::Tk86::invoke ( 'binary', 'encode', 'hex', Tk::Tk86::binary ($unicode) ),
+    'c280', 'Binary wrapper encodes UTF-8 characters' );
 
 $eval-> (
     q{

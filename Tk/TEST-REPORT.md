@@ -1,6 +1,6 @@
 # Perl/Tk 804.036 C11 검증 보고서
 
-> 검증일: 2026-11-28
+> 검증일: 2026-11-30
 > 대상: `tk-porting` 가지의 Perl::Tk 804.036(Tk 8.4 계열)
 > 환경: Ubuntu/WSL, GCC 15.2.0, Perl 5.44.0, Unix/X11, Weston WM
 > 공식 빌드·검증 기준: **Perl 5.44 최신 버전**
@@ -297,7 +297,24 @@ LeakSanitizer는 Perl 인터프리터가 계장되지 않아 인터프리터 자
 - Tk86 ASan/UBSan: **20개 프로그램·480건 통과**, 오류 보고 0건
 - Tk86 빌드: 오류·경고 0건
 
-## 23. 남은 제한
+## 23. Tk86 Phase 17
+
+- libjpeg 메모리 source/destination manager 기반 JPEG 읽기·쓰기
+- `Photo::data`·`write`·`formats`와 JPEG 압축·크롭·배경 옵션
+- `read`·`put` 자동 감지, base64 JPEG 출력, raw JPEG 파일 기록
+- Tcl 옵션 약어·1~4좌표·중복 `-format` 호환과 임시 PPM 정리
+- raw/base64 입력, 그레이스케일 확장, 투명 픽셀 배경 병합
+- 시스템 libjpeg 우선 검사와 번들 JPEG 6b C11/PIC 폴백
+- Tcl/Tk 8.6.18 참조 빌드: **20개 프로그램·581건 통과**
+- 시스템 Tcl/Tk 8.6.17: **20개 프로그램·581건 통과**
+- 번들 JPEG 6b: **20개 프로그램·581건 통과**, 동적 libjpeg 의존성 없음
+- Tk86 ASan/UBSan: **20개 프로그램·581건 통과**, 오류 보고 0건
+- Tk86 GCC `-fanalyzer`: 진단 0건
+- 기존 Tk 8.4 기준선: **76개 프로그램·4309건 통과**
+- `Require.t`의 Tk86 배타성 예상 오류 처리 검증
+- Tk86 빌드: 오류·경고 0건
+
+## 24. 남은 제한
 
 - Windows/MSWin32는 현재 범위에서 제외한다.
 - 32비트는 배제하지 않았지만 현재 빌드·런타임 검증은 **x86_64에서만** 수행했다.

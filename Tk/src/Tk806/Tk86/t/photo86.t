@@ -34,9 +34,10 @@ ok     ( !utf8::is_utf8 ($data), 'PNG data remains binary' );
 cmp_ok ( length($data), '>', 0, 'PNG data returned' );
 
 my %formats = map { uc($_) => 1 } $photo->formats;
-ok ( $formats{PNG}, 'PNG format registered' );
-ok ( $formats{GIF}, 'GIF format registered' );
-ok ( $formats{PPM}, 'PPM format registered' );
+ok ( $formats{PNG},  'PNG format registered' );
+ok ( $formats{GIF},  'GIF format registered' );
+ok ( $formats{PPM},  'PPM format registered' );
+ok ( $formats{JPEG}, 'JPEG format registered' );
 
 my $copy = $mw->Photo ( -name => 'perl86PngCopy' );
 $copy->put ( Tk::Tk86::binary ($data), -format => 'png' );

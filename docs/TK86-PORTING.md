@@ -444,7 +444,30 @@ Text 파생 위젯의 기본 API를 추가했다.
 - Tk86 ASan/UBSan: **20개 프로그램·480건 통과**, 오류 보고 0건
 - Tk86 빌드: 오류·경고 0건
 
-## 21. 재현 방법
+## 21. Phase 17 결과
+
+JPEG 읽기·쓰기와 libjpeg 폴백을 완성했다.
+
+- `Tk::Tk86::jpegEncode`과 PPM 파서·메모리 source/destination manager 추가
+- `Photo::data(-format => 'jpeg')`는 base64 JPEG을 반환하고 `write`는 raw JPEG 파일을 기록
+- `read`·`put`의 raw·base64·Binary 자동 감지와 `-fast` 읽기 옵션
+- quality·smooth·optimize·progressive·grayscale·from·background 쓰기 옵션
+- 표준 `read`의 from·to·shrink와 Tcl list 형식 문자열 지원
+- Tcl 옵션 약어·1~4좌표·Tcl 정수 표기·중복 `-format`의 마지막 값 호환
+- 임시 PPM의 성공·오류 경로 즉시 정리
+- 투명 픽셀의 배경색 병합, 그레이스케일 확장, 8-bit libjpeg 요구
+- `Tk::Tk86::Binary`가 raw 바이트를 보존하고 Tcl bytearray로 전달
+- 시스템 libjpeg 검사와 번들 JPEG 6b의 C11/PIC 폴백 빌드
+- Tcl/Tk 8.6.18 참조 빌드: **20개 프로그램·581건 통과**
+- 시스템 Tcl/Tk 8.6.17: **20개 프로그램·581건 통과**
+- 번들 JPEG 6b: **20개 프로그램·581건 통과**, 동적 libjpeg 의존성 없음
+- Tk86 ASan/UBSan: **20개 프로그램·581건 통과**, 오류 보고 0건
+- Tk86 GCC `-fanalyzer`: 진단 0건
+- 기존 Tk 8.4 기준선: **76개 프로그램·4309건 통과**
+- `Require.t`가 `Tk::Tk86`의 의도적인 배타성 오류를 정상적으로 검증
+- Tk86 빌드: 오류·경고 0건
+
+## 22. 재현 방법
 
 ```bash
 # 업스트림 Tcl/Tk 8.6.x 독립 빌드(기본 참조 버전 8.6.18)
@@ -460,8 +483,26 @@ WITH_TK86=1 TK86_PREFIX="$TK86_PREFIX" \
 make -j2
 TK86_PREFIX="$TK86_PREFIX" DISPLAY=:0 make -C Tk86 test
 
+# Tk86 하위 빌드에서 시스템 libjpeg 강제
+# (기본 탐색 순서: pkg-config → TK86_JPEG_PREFIX/lib64·lib → Tcl/Tk prefix → 시스템)
+cd Tk86
+make clean
+WITH_TK86=1 TK86_SYSTEM_JPEG=1 TK86_PREFIX="$TK86_PREFIX" \
+  /home/jtkim/localperl/bin/perl Makefile.PL CCFLAGS="-std=gnu11 -Wall"
+make all INST_LIB=../blib/lib INST_ARCHLIB=../blib/arch
+TK86_PREFIX="$TK86_PREFIX" DISPLAY=:0 \
+  make test INST_LIB=../blib/lib INST_ARCHLIB=../blib/arch
+
+# 시스템 libjpeg 부재 환경을 재현하는 번들 폴백 강제
+make clean
+WITH_TK86=1 TK86_BUNDLED_JPEG=1 TK86_PREFIX="$TK86_PREFIX" \
+  /home/jtkim/localperl/bin/perl Makefile.PL CCFLAGS="-std=gnu11 -Wall"
+make all INST_LIB=../blib/lib INST_ARCHLIB=../blib/arch
+TK86_PREFIX="$TK86_PREFIX" DISPLAY=:0 \
+  make test INST_LIB=../blib/lib INST_ARCHLIB=../blib/arch
+
 # 독립 XS 왕복 프로브
-cd ../../tools/tk86-probe
+cd ../../../tools/tk86-probe
 TK86_PREFIX="$TK86_PREFIX" /home/jtkim/localperl/bin/perl Makefile.PL
 make
 TK86_PREFIX="$TK86_PREFIX" DISPLAY=:0 \
@@ -472,16 +513,16 @@ TK86_PREFIX="$TK86_PREFIX" DISPLAY=:0 \
 Perl `SV`로 변환한다. Tcl 명령에서는 Perl CV를 `ClientData`로 보관해 콜백을
 호출한다. Phase 2에서는 Tcl 리스트와 PNG 바이너리의 기본 왕복도 검증했다.
 
-## 22. 다음 단계
+## 23. 다음 단계
 
 - 기존 위젯에 스크롤바를 붙이는 `AddScrollbars` 완성
 - Tcl 채널 쓰기·변환 필터와 추가 `Tk::IO` API 확장
 - 기존 `Tk.xs`/글루 함수를 새 백엔드 구현으로 점진 교체
-- Tix·Canvas group/grid·XBM·JPEG/PNG 회귀 검증
+- Tix·Canvas group/grid·XBM·PNG 회귀 검증
 - API 패리티 검증 후 `Tk86`을 최종 `Tk` 네임스페이스로 승격
-- 기준선 4370건 테스트와 최종 네임스페이스에서 비교
+- 현재 기준선 4309건 테스트와 최종 네임스페이스에서 비교
 
-## 23. 기여 모델
+## 24. 기여 모델
 
 세션 기록에서 확인된 기여 LLM은 다음과 같다. 모델 ID는 OpenCode 세션 메타데이터를
 기준으로 한다.
