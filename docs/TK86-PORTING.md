@@ -528,6 +528,7 @@ Perl `SV`로 변환한다. Tcl 명령에서는 Perl CV를 `ClientData`로 보관
 - 핵심 위젯 옵션·오류 행렬과 WM·geometry manager 회귀 확장
 - `BrowseEntry`의 grab·키보드 탐색·autolimitheight/style 세부 보완
 - `ProgressBar`의 세밀한 블록·resolution·음수 범위·자동 크기 계산 보완
+- `MsgBox`의 bitmap 아이콘·키보드 가속기·focus/grab 세부 보완
 - `AddScrollbars`의 자동 숨김·코너 처리와 기존 구현 복합위젯의 레거시 동작 완성
 - Tix·TixPixmap·Canvas `group`/`grid`·X11/XS 필수 계층 이식
 - Tcl 채널 쓰기·변환 필터와 추가 `Tk::IO` API 확장

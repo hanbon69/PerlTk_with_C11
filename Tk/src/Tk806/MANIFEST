@@ -2121,6 +2121,7 @@ Tk86/Menu.pm
 Tk86/Menu/Item.pm
 Tk86/Menubutton.pm
 Tk86/Message.pm
+Tk86/MsgBox.pm
 Tk86/Optionmenu.pm
 Tk86/Panedwindow.pm
 Tk86/Photo.pm
@@ -2179,6 +2180,7 @@ Tk86/t/jpeg.t
 Tk86/t/labentry.t
 Tk86/t/labframe.t
 Tk86/t/labradiobutton.t
+Tk86/t/msgbox.t
 Tk86/t/parity86.t
 Tk86/t/pgm.t
 Tk86/t/photo86.t

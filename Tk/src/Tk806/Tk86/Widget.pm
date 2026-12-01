@@ -259,6 +259,10 @@ sub AUTOLOAD ( $self, @args ) {
         require Tk::Tk86::ProgressBar;
         return Tk::Tk86::ProgressBar->new ( $self, @args );
     }
+    if ( $method eq 'MsgBox' ) {
+        require Tk::Tk86::MsgBox;
+        return Tk::Tk86::MsgBox->new ( $self, @args );
+    }
     if ( $WIDGETS{$method} ) {
         my $file = "Tk/Tk86/$method.pm";
         require $file;
