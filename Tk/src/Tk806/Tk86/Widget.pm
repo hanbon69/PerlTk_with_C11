@@ -271,6 +271,10 @@ sub AUTOLOAD ( $self, @args ) {
         require Tk::Tk86::NoteBook;
         return Tk::Tk86::NoteBook->new ( $self, @args );
     }
+    if ( $method eq 'TextEdit' ) {
+        require Tk::Tk86::TextEdit;
+        return Tk::Tk86::TextEdit->new ( $self, @args );
+    }
     if ( $WIDGETS{$method} ) {
         my $file = "Tk/Tk86/$method.pm";
         require $file;
