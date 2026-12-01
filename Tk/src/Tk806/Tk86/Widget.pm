@@ -283,6 +283,10 @@ sub AUTOLOAD ( $self, @args ) {
         require Tk::Tk86::Adjuster;
         return Tk::Tk86::Adjuster->new ( $self, @args );
     }
+    if ( $method eq 'IconList' ) {
+        require Tk::Tk86::IconList;
+        return Tk::Tk86::IconList->new ( $self, @args );
+    }
     if ( $WIDGETS{$method} ) {
         my $file = "Tk/Tk86/$method.pm";
         require $file;

@@ -534,6 +534,7 @@ Perl `SV`로 변환한다. Tcl 명령에서는 Perl CV를 `ClientData`로 보관
 - `TextEdit`의 괄호 쌍 하이라이트·커서 강조·편집 메뉴 통합
 - `Tiler`의 geometry manager 요청·동적 셀 크기·`ScrlTiler` 통합
 - `Adjuster`의 실제 드래그 크기 조절·지연 drag·restore 동작
+- `IconList`의 이미지 아이콘·마우스/키보드 탐색·자동 스캔·다중 선택
 - `AddScrollbars`의 자동 숨김·코너 처리와 기존 구현 복합위젯의 레거시 동작 완성
 - Tix·TixPixmap·Canvas `group`/`grid`·X11/XS 필수 계층 이식
 - Tcl 채널 쓰기·변환 필터와 추가 `Tk::IO` API 확장
