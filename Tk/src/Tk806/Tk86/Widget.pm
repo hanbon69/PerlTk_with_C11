@@ -299,6 +299,10 @@ sub AUTOLOAD ( $self, @args ) {
         require Tk::Tk86::HList;
         return Tk::Tk86::HList->new ( $self, @args );
     }
+    if ( $method eq 'FloatEntry' ) {
+        require Tk::Tk86::FloatEntry;
+        return Tk::Tk86::FloatEntry->new ( $self, @args );
+    }
     if ( $WIDGETS{$method} ) {
         my $file = "Tk/Tk86/$method.pm";
         require $file;
