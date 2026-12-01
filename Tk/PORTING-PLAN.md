@@ -521,8 +521,9 @@ Phase 7  패키징/릴리스  : 패치셋/포크 정리
 - `Adjuster`의 separator/button·packAdjust·slave/side/vert 기본을 이식했다.
 - `IconList`의 Canvas+스크롤바·목록/선택/삭제 기본 API를 이식했다.
 - `ColorEditor`의 Toplevel+ColorSelect·Apply/Close/Show·widgets/command 기본 API를 이식했다.
+- `TList`의 Listbox 기반 엔트리·선택·anchor 기본 API를 이식했다.
 - `Widget::lift`가 `lift` 대신 Tcl `raise`를 호출하도록 수정했다.
-- 현재 8.6.18 빌드에서 Tk86 **35개 프로그램·774건 통과**.
+- 현재 8.6.18 빌드에서 Tk86 **36개 프로그램·784건 통과**.
 - Text/Canvas scrollcommand hang은 위 invoke/callback 변환 수정으로 해결됐다.
 - 전체 위젯 이식은 아직 완료하지 않았으며, 구현은 공통 위젯 기반과 `AddScrollbars`까지 진행했다.
 

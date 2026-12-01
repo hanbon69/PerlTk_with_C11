@@ -291,6 +291,10 @@ sub AUTOLOAD ( $self, @args ) {
         require Tk::Tk86::ColorEditor;
         return Tk::Tk86::ColorEditor->new ( $self, @args );
     }
+    if ( $method eq 'TList' ) {
+        require Tk::Tk86::TList;
+        return Tk::Tk86::TList->new ( $self, @args );
+    }
     if ( $WIDGETS{$method} ) {
         my $file = "Tk/Tk86/$method.pm";
         require $file;

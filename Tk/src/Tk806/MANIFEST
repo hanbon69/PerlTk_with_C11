@@ -2142,6 +2142,7 @@ Tk86/Text.pm
 Tk86/TextEdit.pm
 Tk86/TextUndo.pm
 Tk86/Tiler.pm
+Tk86/TList.pm
 Tk86/Toplevel.pm
 Tk86/Variable.pm
 Tk86/Tk86.pm
@@ -2200,6 +2201,7 @@ Tk86/t/table.t
 Tk86/t/tcl86.t
 Tk86/t/textedit.t
 Tk86/t/tiler.t
+Tk86/t/tlist.t
 Tk86/t/ttk.t
 Tk86/t/variable.t
 Tk86/t/widget.t
