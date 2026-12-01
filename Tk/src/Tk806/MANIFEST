@@ -2096,6 +2096,7 @@ Tk86/Button.pm
 Tk86/Canvas.pm
 Tk86/Checkbutton.pm
 Tk86/ColorDialog.pm
+Tk86/ColorEditor.pm
 Tk86/ColorSelect.pm
 Tk86/Configure.pm
 Tk86/Derived.pm
@@ -2172,6 +2173,7 @@ Tk86/t/basic.t
 Tk86/t/browseentry.t
 Tk86/t/callback-lifecycle.t
 Tk86/t/colordialog.t
+Tk86/t/coloreditor.t
 Tk86/t/compat.t
 Tk86/t/derived.t
 Tk86/t/exclusive-event.t

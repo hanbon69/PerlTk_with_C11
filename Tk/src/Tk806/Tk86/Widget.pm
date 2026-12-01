@@ -287,6 +287,10 @@ sub AUTOLOAD ( $self, @args ) {
         require Tk::Tk86::IconList;
         return Tk::Tk86::IconList->new ( $self, @args );
     }
+    if ( $method eq 'ColorEditor' ) {
+        require Tk::Tk86::ColorEditor;
+        return Tk::Tk86::ColorEditor->new ( $self, @args );
+    }
     if ( $WIDGETS{$method} ) {
         my $file = "Tk/Tk86/$method.pm";
         require $file;

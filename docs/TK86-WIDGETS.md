@@ -21,7 +21,7 @@
 - LabEntry, LabFrame, LabRadiobutton
 - MsgBox
 - NoteBook
-- Adjuster, IconList, Optionmenu, ProgressBar, ROText, Scrolled, Table, TextEdit, TextUndo, Tiler
+- Adjuster, ColorEditor, IconList, Optionmenu, ProgressBar, ROText, Scrolled, Table, TextEdit, TextUndo, Tiler
 
 LabEntry·LabFrame·LabRadiobutton은 기본 생성과 옵션 위임까지만 구현됐다. `ConfigSpecs`·`Delegates` 기반 전체 동작은 아직 아니다.
 
@@ -50,13 +50,9 @@ LabEntry·LabFrame·LabRadiobutton은 기본 생성과 옵션 위임까지만 �
 - 컨텍스트별 리스트·배열 참조·위젯 객체 반환
 - `MainWindow`/`MainLoop` export와 `Tk::Wm`·`winfo` 편의 API
 
-## 3. 남은 위젯 — 우선순위 1
+## 3. 우선순위 1 완료
 
-기존 Tk 테스트와 사용 빈도가 높은 복합 위젯이다.
-
-| 패키지 | 기준 파일 | 필요한 작업 |
-|---|---|---|
-| `Tk::ColorEditor` | `Tk/ColorEditor.pm` | 팔레트·RGB 편집 |
+기존 우선순위 1의 복합 위젯은 모두 기본 모듈·API가 추가되었다. 각 위젯의 세부 옵션과 수명 보완은 `TK86-PARITY.md`의 알려진 격차를 따른다.
 
 ## 4. 남은 위젯 — 우선순위 2
 
@@ -90,6 +86,6 @@ Tix·파생 트리·파일 UI·특수 위젯이다.
 
 ## 7. 현재 검증
 
-- Tcl/Tk 8.6.18: **34개 프로그램·764건 통과**
-- 시스템 Tcl/Tk 8.6.17: **34개 프로그램·764건 통과**
+- Tcl/Tk 8.6.18: **35개 프로그램·774건 통과**
+- 시스템 Tcl/Tk 8.6.17: **35개 프로그램·774건 통과**
 - 기존 Tk 8.4 기준선: **76개 프로그램·4309건 통과**

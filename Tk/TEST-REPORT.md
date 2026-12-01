@@ -336,7 +336,8 @@ LeakSanitizer는 Perl 인터프리터가 계장되지 않아 인터프리터 자
 - `Tiler`의 행/열 배치·moveto·yview 회귀를 추가했다.
 - `Adjuster`의 생성·pack·packAdjust 회귀를 추가했다.
 - `IconList`의 목록·선택·삭제·크기 회귀를 추가했다.
-- 현재 8.6.18 빌드에서 Tk86 **34개 프로그램·764건 통과**.
+- `ColorEditor`의 color/highlight·Apply/Close 회귀를 추가했다.
+- 현재 8.6.18 빌드에서 Tk86 **35개 프로그램·774건 통과**.
 - 코드·테스트 구현은 위 호환성 보강 범위까지만 진행했으며, 전체 위젯 이식은 아직 완료하지 않았다.
 
 ## 25. 남은 제한
