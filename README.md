@@ -143,7 +143,7 @@ DISPLAY=:0 make test
   - Phase 16: 시스템 libjpeg 기반 JPEG 파일·바이너리 읽기
   - Phase 17: JPEG 쓰기·base64 입출력·투명 배경 병합과 시스템/번들 libjpeg 폴백
   - 8.6.18·8.6.17·번들 JPEG 6b·ASan/UBSan 각각에서 Tk86 테스트 20개 프로그램·581건 통과
-  - 위젯 공통 호환성·`Derived`·Lab/BrowseEntry/ProgressBar/MsgBox/Table 추가 후 현재 8.6.18 빌드에서 29개 프로그램·716건 통과
+  - 위젯 공통 호환성·`Derived`·Lab/BrowseEntry/ProgressBar/MsgBox/Table/NoteBook 추가 후 현재 8.6.18 빌드에서 30개 프로그램·728건 통과
   - 기존 Tk 8.4 기준선: 76개 프로그램·4309건 통과
   - 기존 Tk 8.4 API·자원 보존과 8.6 엔진을 분리하고, Tk86 전체 위젯·API·자원 패리티를 완성 목표로 검증
 

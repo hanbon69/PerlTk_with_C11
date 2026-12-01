@@ -515,8 +515,9 @@ Phase 7  패키징/릴리스  : 패치셋/포크 정리
 - `ProgressBar`의 Canvas 렌더링·variable·길이/폭·색상 구간·value API를 이식했다.
 - `MsgBox`의 icon/type·message/detail·modal Show·Subwidget 버튼을 이식했다.
 - `Table`의 Frame+grid 셀·put/get·Posn/see/clear·지연 스크롤바를 이식했다.
+- `NoteBook`의 탭·페이지 Frame·add/pages/raise/delete/FindMenu를 이식했다.
 - `Widget::lift`가 `lift` 대신 Tcl `raise`를 호출하도록 수정했다.
-- 현재 8.6.18 빌드에서 Tk86 **29개 프로그램·716건 통과**.
+- 현재 8.6.18 빌드에서 Tk86 **30개 프로그램·728건 통과**.
 - Text/Canvas scrollcommand hang은 위 invoke/callback 변환 수정으로 해결됐다.
 - 전체 위젯 이식은 아직 완료하지 않았으며, 구현은 공통 위젯 기반과 `AddScrollbars`까지 진행했다.
 

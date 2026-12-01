@@ -33,6 +33,7 @@
 | ProgressBar | 부분 구현 | Canvas 기반 값·variable·from/to·길이/폭·색상 구간·블록 기본 경로 |
 | MsgBox | 부분 구현 | 4개 icon·6개 type·message/detail/title·modal Show·Subwidget 버튼 |
 | Table | 부분 구현 | Frame+grid 셀, put/get·totalRows/Columns·Posn·see·clear·지연 스크롤바 |
+| NoteBook | 부분 구현 | 탭 Button·페이지 Frame, add/pages/page_widget/pageconfigure/raise/delete/FindMenu |
 | LabEntry·LabFrame·LabRadiobutton | 부분 구현 | 기본 Label+Entry, Label+내부 Frame, 다중 Radiobutton. `ConfigSpecs`·조회·acrosstop 배치는 미완 |
 | Font | 부분 구현 | 생성·설정·metrics·measure 기본 경로. `Pattern`·X11 field·리스트 문맥은 미완 |
 | Clipboard·After | 부분 구현 | Widget 메서드와 함수형 타이머. `Tk::After` 객체·`repeat`·자동 취소는 없음 |
@@ -67,6 +68,7 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 - `ProgressBar`는 값·variable·길이/폭·색상 구간·기본 블록을 제공한다. 원본의 세밀한 블록·해상도·음수 범위·자동 크기 계산은 추가 검증이 필요하다.
 - `MsgBox`는 icon·type·message/detail·modal Show·버튼 Subwidget을 제공한다. 원본의 bitmap 아이콘·키보드 가속기·focus/grab 세부는 아직 단순화되어 있다.
 - `Table`은 셀 widget 배치와 기본 조회·스크롤바 생성만 제공한다. 고정 행/열, 실제 스크롤 연동, 가상 셀·대량 셀 최적화는 아직 아니다.
+- `NoteBook`은 탭 버튼과 페이지 전환 기본형을 제공한다. 키보드 탐색·동적 탭 크기·createcmd/raisecmd의 완전한 콜백 의미는 추가 보완이 필요하다.
 - `Scrolled`는 기본 스크롤바 배치와 내부 위젯 위임만 제공하며 `o` 자동 숨김은 필수 이식 항목이다. 기존 위젯에 붙는 `AddScrollbars`는 기본 부착·재배치까지 구현했고 자동 숨김·코너 처리는 남아 있다.
 - Canvas `group`/`grid`는 기존 Tk 8.4 포크의 사용자 정의 아이템이며 업스트림 Tcl/Tk 8.6에는 없다. 별도 이식이나 호환 에뮬레이션이 필요하다.
 - Tix 코어(HList·TList·TixGrid·TixPixmap·ItemStyle 등)는 아직 이식하지 않았다. Tixish 계열 중 LabFrame·DialogBox만 부분 제공한다.
@@ -107,5 +109,5 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 - 번들 JPEG 6b: **20개 프로그램·581건 통과**, 동적 libjpeg 의존성 없음
 - Tk86 ASan/UBSan: **20개 프로그램·581건 통과**
 - Tk86 GCC `-fanalyzer`: 진단 0건
-- 위젯 공통 호환성·`Derived`·Lab/BrowseEntry/ProgressBar/MsgBox/Table 추가 후 8.6.18 빌드: **29개 프로그램·716건 통과**
+- 위젯 공통 호환성·`Derived`·Lab/BrowseEntry/ProgressBar/MsgBox/Table/NoteBook 추가 후 8.6.18 빌드: **30개 프로그램·728건 통과**
 - 기존 Tk 8.4 기준선: **76개 프로그램·4309건 통과**

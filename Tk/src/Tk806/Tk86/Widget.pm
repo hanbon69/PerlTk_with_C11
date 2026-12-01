@@ -267,6 +267,10 @@ sub AUTOLOAD ( $self, @args ) {
         require Tk::Tk86::Table;
         return Tk::Tk86::Table->new ( $self, @args );
     }
+    if ( $method eq 'NoteBook' ) {
+        require Tk::Tk86::NoteBook;
+        return Tk::Tk86::NoteBook->new ( $self, @args );
+    }
     if ( $WIDGETS{$method} ) {
         my $file = "Tk/Tk86/$method.pm";
         require $file;
