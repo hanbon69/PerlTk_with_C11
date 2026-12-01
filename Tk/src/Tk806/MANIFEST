@@ -2109,6 +2109,7 @@ Tk86/FileSelect.pm
 Tk86/Font.pm
 Tk86/FontChooser.pm
 Tk86/Frame.pm
+Tk86/HList.pm
 Tk86/IconList.pm
 Tk86/IO.pm
 Tk86/Image.pm
@@ -2185,6 +2186,7 @@ Tk86/t/features86.t
 Tk86/t/fileevent.t
 Tk86/t/fileselect.t
 Tk86/t/guard.t
+Tk86/t/hlist.t
 Tk86/t/iconlist.t
 Tk86/t/io.t
 Tk86/t/jpeg.t

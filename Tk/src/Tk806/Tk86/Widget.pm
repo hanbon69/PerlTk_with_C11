@@ -295,6 +295,10 @@ sub AUTOLOAD ( $self, @args ) {
         require Tk::Tk86::TList;
         return Tk::Tk86::TList->new ( $self, @args );
     }
+    if ( $method eq 'HList' ) {
+        require Tk::Tk86::HList;
+        return Tk::Tk86::HList->new ( $self, @args );
+    }
     if ( $WIDGETS{$method} ) {
         my $file = "Tk/Tk86/$method.pm";
         require $file;

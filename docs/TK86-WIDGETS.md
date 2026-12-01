@@ -21,7 +21,7 @@
 - LabEntry, LabFrame, LabRadiobutton
 - MsgBox
 - NoteBook
-- Adjuster, ColorEditor, IconList, Optionmenu, ProgressBar, ROText, Scrolled, Table, TextEdit, TextUndo, Tiler, TList
+- Adjuster, ColorEditor, HList, IconList, Optionmenu, ProgressBar, ROText, Scrolled, Table, TextEdit, TextUndo, Tiler, TList
 
 LabEntry·LabFrame·LabRadiobutton은 기본 생성과 옵션 위임까지만 구현됐다. `ConfigSpecs`·`Delegates` 기반 전체 동작은 아직 아니다.
 
@@ -60,7 +60,7 @@ Tix·파생 트리·파일 UI·특수 위젯이다.
 
 | 영역 | 패키지 |
 |---|---|
-| Tix | `Tk::HList`, `Tk::TixGrid`, `Tk::FloatEntry`, `Tk::ItemStyle`, `Tk::Pixmap` |
+| Tix | `Tk::TixGrid`, `Tk::FloatEntry`, `Tk::ItemStyle`, `Tk::Pixmap` |
 | Tree/Dir | `Tk::Tree`, `Tk::DirTree`, `Tk::Dirlist` |
 | File UI | `Tk::FBox`, `Tk::FDialog`, `Tk::FileSelect`의 레거시 래퍼 |
 | Legacy composite | `Tk::Balloon`, `Tk::NBFrame`, `Tk::Pane`, `Tk::TextList`, `Tk::Reindex*` |
@@ -86,6 +86,6 @@ Tix·파생 트리·파일 UI·특수 위젯이다.
 
 ## 7. 현재 검증
 
-- Tcl/Tk 8.6.18: **36개 프로그램·784건 통과**
-- 시스템 Tcl/Tk 8.6.17: **36개 프로그램·784건 통과**
+- Tcl/Tk 8.6.18: **37개 프로그램·797건 통과**
+- 시스템 Tcl/Tk 8.6.17: **37개 프로그램·797건 통과**
 - 기존 Tk 8.4 기준선: **76개 프로그램·4309건 통과**

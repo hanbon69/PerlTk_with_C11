@@ -167,7 +167,7 @@ my $libs =
 my %widget_pm = map { $_ => '$(INST_LIB)/Tk/Tk86/' . $_ } qw(
     Adjuster.pm Binary.pm Bitmap.pm BrowseEntry.pm Button.pm Canvas.pm Checkbutton.pm ColorDialog.pm
     ColorEditor.pm ColorSelect.pm Dialog.pm DialogBox.pm Entry.pm ErrorDialog.pm FileSelect.pm
-    Font.pm FontChooser.pm Frame.pm IconList.pm Image.pm Label.pm LabEntry.pm LabFrame.pm
+    Font.pm FontChooser.pm Frame.pm HList.pm IconList.pm Image.pm Label.pm LabEntry.pm LabFrame.pm
     Labelframe.pm LabRadiobutton.pm Listbox.pm
     MainWindow.pm Menu.pm Menubutton.pm Message.pm MsgBox.pm NoteBook.pm Optionmenu.pm Panedwindow.pm
     Photo.pm ProgressBar.pm Radiobutton.pm ROText.pm Scale.pm Scrolled.pm Scrollbar.pm Spinbox.pm
