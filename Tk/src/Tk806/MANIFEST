@@ -2133,6 +2133,7 @@ Tk86/Scrolled.pm
 Tk86/Scrollbar.pm
 Tk86/Spinbox.pm
 Tk86/Submethods.pm
+Tk86/Table.pm
 Tk86/Text.pm
 Tk86/TextUndo.pm
 Tk86/Toplevel.pm
@@ -2185,6 +2186,7 @@ Tk86/t/parity86.t
 Tk86/t/pgm.t
 Tk86/t/photo86.t
 Tk86/t/progressbar.t
+Tk86/t/table.t
 Tk86/t/tcl86.t
 Tk86/t/ttk.t
 Tk86/t/variable.t

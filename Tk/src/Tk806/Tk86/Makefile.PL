@@ -171,7 +171,7 @@ my %widget_pm = map { $_ => '$(INST_LIB)/Tk/Tk86/' . $_ } qw(
     Labelframe.pm LabRadiobutton.pm Listbox.pm
     MainWindow.pm Menu.pm Menubutton.pm Message.pm MsgBox.pm Optionmenu.pm Panedwindow.pm
     Photo.pm ProgressBar.pm Radiobutton.pm ROText.pm Scale.pm Scrolled.pm Scrollbar.pm Spinbox.pm
-    Text.pm TextUndo.pm Toplevel.pm Variable.pm Widget.pm
+    Table.pm Text.pm TextUndo.pm Toplevel.pm Variable.pm Widget.pm
 );
 
 my @ttk_modules = qw(
