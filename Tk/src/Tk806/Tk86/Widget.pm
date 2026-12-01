@@ -275,6 +275,10 @@ sub AUTOLOAD ( $self, @args ) {
         require Tk::Tk86::TextEdit;
         return Tk::Tk86::TextEdit->new ( $self, @args );
     }
+    if ( $method eq 'Tiler' ) {
+        require Tk::Tk86::Tiler;
+        return Tk::Tk86::Tiler->new ( $self, @args );
+    }
     if ( $WIDGETS{$method} ) {
         my $file = "Tk/Tk86/$method.pm";
         require $file;

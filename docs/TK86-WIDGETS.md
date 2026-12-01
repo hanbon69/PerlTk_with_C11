@@ -21,7 +21,7 @@
 - LabEntry, LabFrame, LabRadiobutton
 - MsgBox
 - NoteBook
-- Optionmenu, ProgressBar, ROText, Scrolled, Table, TextEdit, TextUndo
+- Optionmenu, ProgressBar, ROText, Scrolled, Table, TextEdit, TextUndo, Tiler
 
 LabEntry·LabFrame·LabRadiobutton은 기본 생성과 옵션 위임까지만 구현됐다. `ConfigSpecs`·`Delegates` 기반 전체 동작은 아직 아니다.
 
@@ -59,7 +59,6 @@ LabEntry·LabFrame·LabRadiobutton은 기본 생성과 옵션 위임까지만 �
 | `Tk::Adjuster` | `Tk/Adjuster.pm` | pane 크기 조절, pack/grid 연동, 지연 drag |
 | `Tk::IconList` | `Tk/IconList.pm` | Canvas 아이콘·스크롤·선택 |
 | `Tk::ColorEditor` | `Tk/ColorEditor.pm` | 팔레트·RGB 편집 |
-| `Tk::Tiler` | `Tk/Tiler.pm` | 타일 배치 |
 
 ## 4. 남은 위젯 — 우선순위 2
 
@@ -93,6 +92,6 @@ Tix·파생 트리·파일 UI·특수 위젯이다.
 
 ## 7. 현재 검증
 
-- Tcl/Tk 8.6.18: **31개 프로그램·737건 통과**
-- 시스템 Tcl/Tk 8.6.17: **31개 프로그램·737건 통과**
+- Tcl/Tk 8.6.18: **32개 프로그램·748건 통과**
+- 시스템 Tcl/Tk 8.6.17: **32개 프로그램·748건 통과**
 - 기존 Tk 8.4 기준선: **76개 프로그램·4309건 통과**
