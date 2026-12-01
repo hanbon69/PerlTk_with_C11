@@ -279,6 +279,10 @@ sub AUTOLOAD ( $self, @args ) {
         require Tk::Tk86::Tiler;
         return Tk::Tk86::Tiler->new ( $self, @args );
     }
+    if ( $method eq 'Adjuster' ) {
+        require Tk::Tk86::Adjuster;
+        return Tk::Tk86::Adjuster->new ( $self, @args );
+    }
     if ( $WIDGETS{$method} ) {
         my $file = "Tk/Tk86/$method.pm";
         require $file;
@@ -364,6 +368,21 @@ sub pack ( $self, @args ) {
     $self->_require_alive;
     Tk::Tk86::invoke ( 'pack', $self->{_path}, map { _tcl_value ($_) } @args );
     return $self;
+}
+
+sub packAdjust ( $self, %args ) {
+    $self->_require_alive;
+    require Tk::Tk86::Adjuster;
+    my $parent   = $self->Parent;
+    my $adjuster = Tk::Tk86::Adjuster->new ( $parent, -widget => $self, %args );
+    $self->pack ( -side => 'top', -expand => 1, -fill => 'both' ) unless $self->manager;
+    $adjuster->pack ( -side => 'top', -fill => 'x' );
+    $self->{_adjuster} = $adjuster;
+    return $self;
+}
+
+sub adjuster ($self) {
+    return $self->{_adjuster};
 }
 
 sub grid ( $self, @args ) {

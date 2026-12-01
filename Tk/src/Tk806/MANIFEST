@@ -2088,6 +2088,7 @@ Tixish/Tree.pm
 TixPixmap/Makefile.PL
 TixPixmap/Pixmap.pm
 TixPixmap/Pixmap.xs
+Tk86/Adjuster.pm
 Tk86/Binary.pm
 Tk86/Bitmap.pm
 Tk86/BrowseEntry.pm
@@ -2165,6 +2166,7 @@ Tk86/Ttk/Style.pm
 Tk86/Ttk/Treeview.pm
 Tk86/Ttk/Widget.pm
 Tk86/Widget.pm
+Tk86/t/adjuster.t
 Tk86/t/basic.t
 Tk86/t/browseentry.t
 Tk86/t/callback-lifecycle.t

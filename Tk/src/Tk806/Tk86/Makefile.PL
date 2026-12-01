@@ -165,7 +165,7 @@ my $libs =
     . ( $system_jpeg_libs ? " $system_jpeg_libs" : '' ) . ' -lm';
 
 my %widget_pm = map { $_ => '$(INST_LIB)/Tk/Tk86/' . $_ } qw(
-    Binary.pm Bitmap.pm BrowseEntry.pm Button.pm Canvas.pm Checkbutton.pm ColorDialog.pm
+    Adjuster.pm Binary.pm Bitmap.pm BrowseEntry.pm Button.pm Canvas.pm Checkbutton.pm ColorDialog.pm
     ColorSelect.pm Dialog.pm DialogBox.pm Entry.pm ErrorDialog.pm FileSelect.pm
     Font.pm FontChooser.pm Frame.pm Image.pm Label.pm LabEntry.pm LabFrame.pm
     Labelframe.pm LabRadiobutton.pm Listbox.pm

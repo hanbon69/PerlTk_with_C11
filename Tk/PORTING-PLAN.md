@@ -518,8 +518,9 @@ Phase 7  패키징/릴리스  : 패치셋/포크 정리
 - `NoteBook`의 탭·페이지 Frame·add/pages/raise/delete/FindMenu를 이식했다.
 - `TextEdit`의 선택 줄 indent/unindent/comment/uncomment·GUI callback queue를 이식했다.
 - `Tiler`의 Frame+grid 배치·Manage/Layout/scroll/moveto/yview를 이식했다.
+- `Adjuster`의 separator/button·packAdjust·slave/side/vert 기본을 이식했다.
 - `Widget::lift`가 `lift` 대신 Tcl `raise`를 호출하도록 수정했다.
-- 현재 8.6.18 빌드에서 Tk86 **32개 프로그램·748건 통과**.
+- 현재 8.6.18 빌드에서 Tk86 **33개 프로그램·753건 통과**.
 - Text/Canvas scrollcommand hang은 위 invoke/callback 변환 수정으로 해결됐다.
 - 전체 위젯 이식은 아직 완료하지 않았으며, 구현은 공통 위젯 기반과 `AddScrollbars`까지 진행했다.
 
