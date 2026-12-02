@@ -2171,6 +2171,7 @@ Tk86/TextUndo.pm
 Tk86/Tiler.pm
 Tk86/TixGrid.pm
 Tk86/TixPixmap.pm
+Tk86/Tk.pm
 Tk86/TList.pm
 Tk86/Toplevel.pm
 Tk86/Trace.pm
@@ -2208,6 +2209,7 @@ Tk86/t/adjuster.t
 Tk86/t/basic.t
 Tk86/t/browseentry.t
 Tk86/t/callback-lifecycle.t
+Tk86/t/canvas-text-highlevel.t
 Tk86/t/colordialog.t
 Tk86/t/coloreditor.t
 Tk86/t/compat.t
@@ -2222,6 +2224,7 @@ Tk86/t/fileevent.t
 Tk86/t/fileselect.t
 Tk86/t/floatentry.t
 Tk86/t/guard.t
+Tk86/t/highlevel86.t
 Tk86/t/hlist.t
 Tk86/t/iconlist.t
 Tk86/t/io.t
@@ -2235,6 +2238,7 @@ Tk86/t/notebook.t
 Tk86/t/parity86.t
 Tk86/t/pgm.t
 Tk86/t/photo86.t
+Tk86/t/photo-highlevel.t
 Tk86/t/pixmap.t
 Tk86/t/progressbar.t
 Tk86/t/support.t
@@ -2244,6 +2248,7 @@ Tk86/t/textedit.t
 Tk86/t/tiler.t
 Tk86/t/tixgrid.t
 Tk86/t/tlist.t
+Tk86/t/ttk-highlevel.t
 Tk86/t/tree.t
 Tk86/t/ttk.t
 Tk86/t/variable.t

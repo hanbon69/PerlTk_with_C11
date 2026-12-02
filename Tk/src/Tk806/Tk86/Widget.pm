@@ -70,7 +70,9 @@ sub _clear_callbacks ($self) {
     $_->cancel           for values %{ $self->{_after_objects} // {} };
     $self->{_after_objects} = {};
     $self->_delete_callback ($_) for values %{ $self->{_option_callbacks} // {} };
-    $self->_delete_callback ($_) for values %{ $self->{_bind_callbacks}   // {} };
+    for my $stored ( values %{ $self->{_bind_callbacks} // {} } ) {
+        $self->_delete_callback ( ref($stored) eq 'ARRAY' ? $stored->[0] : $stored );
+    }
     $self->{_option_callbacks} = {};
     $self->{_bind_callbacks}   = {};
     return;
@@ -487,9 +489,17 @@ sub place ( $self, @args ) {
     return $self;
 }
 
-sub bind ( $self, $sequence, $callback ) {
+sub bind {
+    my ( $self, $sequence, @args ) = @_;
     $self->_require_alive;
-    my $oldCommand = $self->{_bind_callbacks}{$sequence};
+    if ( !@args ) {
+        my $original = $self->{_bind_callbacks}{$sequence};
+        return $original->[1] if ref($original) eq 'ARRAY';
+        return Tk::Tk86::invoke ( 'bind', $self->{_path}, $sequence );
+    }
+    my $callback   = $args[0];
+    my $old        = $self->{_bind_callbacks}{$sequence};
+    my $oldCommand = ref($old) eq 'ARRAY' ? $old->[0] : $old;
     my $command    = '';
     if ( defined($callback) ) {
         if ( ref($callback) eq 'CODE' ) {
@@ -513,7 +523,7 @@ sub bind ( $self, $sequence, $callback ) {
     }
     $self->_delete_callback ($oldCommand);
     if ( ref($callback) eq 'CODE' ) {
-        $self->{_bind_callbacks}{$sequence} = $command;
+        $self->{_bind_callbacks}{$sequence} = [ $command, $callback ];
     }
     else {
         delete $self->{_bind_callbacks}{$sequence};
@@ -527,6 +537,88 @@ sub eventGenerate ( $self, $event, %options ) {
     Tk::Tk86::invoke ( 'event', 'generate', $self->{_path}, $event,
         @eventOptions ? ( '--', @eventOptions ) : () );
     return $self;
+}
+
+sub event ( $self, @args ) {
+    $self->_require_alive;
+    return Tk::Tk86::invoke ( 'event', map { _tcl_value ($_) } @args );
+}
+
+sub tk ( $self, @args ) {
+    $self->_require_alive;
+    return Tk::Tk86::invoke ( 'tk', map { _tcl_value ($_) } @args );
+}
+
+sub option ( $self, @args ) {
+    $self->_require_alive;
+    return Tk::Tk86::invoke ( 'option', map { _tcl_value ($_) } @args );
+}
+
+sub optionAdd ( $self, @args ) {
+    $self->_require_alive;
+    return Tk::Tk86::invoke ( 'option', 'add', map { _tcl_value ($_) } @args );
+}
+
+sub optionGet ( $self, $name, $class_name = undef ) {
+    $self->_require_alive;
+    return Tk::Tk86::invoke ( 'option', 'get', $self->{_path}, $name,
+        defined($class_name) ? $class_name : $name );
+}
+
+sub optionClear ( $self, @args ) {
+    $self->_require_alive;
+    return Tk::Tk86::invoke ( 'option', 'clear' );
+}
+
+sub grab ( $self, @args ) {
+    $self->_require_alive;
+    return Tk::Tk86::invoke ( 'grab', @args ? map { _tcl_value ($_) } @args : $self->{_path} );
+}
+
+sub grabCurrent ( $self, $window = undef ) {
+    $self->_require_alive;
+    return Tk::Tk86::invoke ( 'grab', 'current', defined($window) ? _tcl_value ($window) : () );
+}
+
+sub grabRelease ( $self, @args ) {
+    $self->_require_alive;
+    return Tk::Tk86::invoke ( 'grab', 'release',
+        @args ? map { _tcl_value ($_) } @args : $self->{_path} );
+}
+
+sub grabSet ( $self, @args ) {
+    $self->_require_alive;
+    return Tk::Tk86::invoke ( 'grab', 'set',
+        @args ? map { _tcl_value ($_) } @args : $self->{_path} );
+}
+
+sub grabStatus ( $self, $window = undef ) {
+    $self->_require_alive;
+    return Tk::Tk86::invoke ( 'grab', 'status',
+        defined($window) ? _tcl_value ($window) : $self->{_path} );
+}
+
+sub focusNext ( $self, $window = undef ) {
+    $self->_require_alive;
+    return Tk::Tk86::invoke ( 'tk_focusNext',
+        defined($window) ? _tcl_value ($window) : $self->{_path} );
+}
+
+sub focusPrev ( $self, $window = undef ) {
+    $self->_require_alive;
+    return Tk::Tk86::invoke ( 'tk_focusPrev',
+        defined($window) ? _tcl_value ($window) : $self->{_path} );
+}
+
+sub focusFollowsMouse ($self) {
+    $self->_require_alive;
+    return Tk::Tk86::invoke ('tk_focusFollowsMouse');
+}
+
+sub focusForce ( $self, $window = undef ) {
+    $self->_require_alive;
+    return Tk::Tk86::invoke ( 'focus', '-force',
+        defined($window) ? _tcl_value ($window) : $self->{_path} );
 }
 
 sub busyHold ( $self, @windows ) {

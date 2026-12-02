@@ -526,9 +526,11 @@ Tix 계열의 `TixGrid`·`ItemStyle`·`Pixmap`·`TixPixmap`, Tixish 계열의
 위젯 `Pane`·`TextList`·`Reindex*`·`Animation`, 파일 UI `FBox`·`FDialog`의 기본
 모듈을 추가했다. 공통 지원 계층도 `After` 객체, `Wm`, `Trace`, `Region`,
 `X11Font`, `Xrm`, `AddScrollbars`, `widgets`, `Callback`, `Ev`, `Menu::clone`으로
-확장했다. 현재 Tk86 회귀는 8.6.18과 시스템 8.6.17에서 각각 **45개 프로그램·904건
-통과**한다. 각 위젯의 원본 세부 동작은 `TK86-PARITY.md`의 알려진 격차에 따라
-계속 보완한다.
+확장했다. 이어서 Tcl/Tk 8.6 고수준 계층으로 `Tk::Tk86::Tk`, `tk`·`wm`·`event`·
+`option`·`grab`, ttk theme/style/element/layout, Canvas·Text 전체 주요 명령,
+Photo get/copy/transparency/blank/redither, tk 대화상자 래퍼를 추가했다. 현재
+Tk86 회귀는 8.6.18과 시스템 8.6.17에서 각각 **49개 프로그램·992건 통과**한다.
+각 위젯의 원본 세부 동작은 `TK86-PARITY.md`의 알려진 격차에 따라 계속 보완한다.
 
 ## 24. 다음 단계
 

@@ -529,8 +529,13 @@ Phase 7  패키징/릴리스  : 패치셋/포크 정리
   `FBox`·`FDialog`의 기본 API를 이식했다.
 - `After` 객체·`Wm`·`Trace`·`Region`·`X11Font`·`Xrm`·`AddScrollbars`·`widgets`·
   `Callback`·`Ev`·`Menu::clone` 지원을 추가했다.
+- `Tk::Tk86::Tk`와 MainWindow/Widget의 `tk`·`event`·`option`·`grab`·focus 순회,
+  wm manage/forget/stackorder/iconphoto, tk 대화상자 래퍼를 추가했다.
+- ttk theme/style/element/layout와 Combobox·Notebook·Panedwindow·Treeview·
+  Progressbar·Spinbox·Scale 고수준 명령을 추가했다.
+- Canvas·Text 전체 주요 명령과 Photo get/copy/transparency/blank/redither를 추가했다.
 - `Widget::lift`가 `lift` 대신 Tcl `raise`를 호출하도록 수정했다.
-- 현재 8.6.18 빌드에서 Tk86 **45개 프로그램·904건 통과**.
+- 현재 8.6.18 빌드에서 Tk86 **49개 프로그램·992건 통과**.
 - Text/Canvas scrollcommand hang은 위 invoke/callback 변환 수정으로 해결됐다.
 - 전체 위젯 이식은 아직 완료하지 않았으며, 구현은 공통 위젯 기반과 `AddScrollbars`까지 진행했다.
 

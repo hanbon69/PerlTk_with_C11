@@ -30,6 +30,48 @@ sub style ( $class, $name ) {
     return Tk::Tk86::Ttk::Style->new ($name);
 }
 
+sub themeNames ($class) {
+    $class->require_ttk;
+    return Tk::Tk86::splitList ( Tk::Tk86::invoke ( 'ttk::style', 'theme', 'names' ) );
+}
+
+sub themeCreate ( $class, $name, $parent = undef ) {
+    $class->require_ttk;
+    Tk::Tk86::invoke ( 'ttk::style', 'theme', 'create', $name,
+        defined($parent) ? ( '-parent', $parent ) : () );
+    return $name;
+}
+
+sub themeSettings ( $class, $name ) {
+    $class->require_ttk;
+    Tk::Tk86::invoke ( 'ttk::style', 'theme', 'settings', $name, '' );
+    return $name;
+}
+
+sub elementNames ($class) {
+    $class->require_ttk;
+    return Tk::Tk86::splitList ( Tk::Tk86::invoke ( 'ttk::style', 'element', 'names' ) );
+}
+
+sub elementCreate ( $class, $name, @args ) {
+    $class->require_ttk;
+    Tk::Tk86::invoke ( 'ttk::style', 'element', 'create', $name,
+        map { Tk::Tk86::Widget::_tcl_value ($_) } @args );
+    return $name;
+}
+
+sub elementConfigure ( $class, $name, @args ) {
+    $class->require_ttk;
+    return Tk::Tk86::invoke ( 'ttk::style', 'element', 'configure', $name,
+        map { Tk::Tk86::Widget::_tcl_value ($_) } @args );
+}
+
+sub layout ( $class, $style, @args ) {
+    $class->require_ttk;
+    return Tk::Tk86::invoke ( 'ttk::style', 'layout', $style,
+        map { Tk::Tk86::Widget::_tcl_value ($_) } @args );
+}
+
 sub styleConfigure ( $class, $style, %args ) {
     return $class->style ($style)->configure (%args);
 }

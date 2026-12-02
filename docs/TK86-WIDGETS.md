@@ -70,6 +70,17 @@ Tix·파생 트리·파일 UI·특수 위젯의 기본 모듈과 주요 생성·
 | Animation | `Tk::Animation` | 기본 구현 |
 | 기타 | `Tk::Menu::clone` Perl 래퍼, `Tk::AddScrollbars` 모듈 별칭 | 기본 구현 |
 
+## 4.1 Tcl/Tk 8.6 고수준 계층
+
+- `Tk::Tk86::Tk` — scaling, appname, windowingsystem, inactive, caret,
+  useinputmethods, setPalette, tk 대화상자 래퍼
+- MainWindow/Widget — `tk`, `event`, `option`, `grab`, focus 순회,
+  wm manage/forget/stackorder/iconphoto
+- ttk — theme/style/element/layout와 위젯별 고수준 하위 명령
+- Canvas·Text — 전체 주요 Tcl 하위 명령과 Perl/Tk식 별칭
+- Photo — get/put/copy/transparency/blank/redither/read/write/data
+- 상세 계획·검증: [`TK86-HIGHLEVEL-PLAN.md`](TK86-HIGHLEVEL-PLAN.md)
+
 ## 5. 공통 지원 모듈
 
 - `Tk::Tk86::Configure`, `Submethods` — 기본형 추가
@@ -88,6 +99,6 @@ Tix·파생 트리·파일 UI·특수 위젯의 기본 모듈과 주요 생성·
 
 ## 7. 현재 검증
 
-- Tcl/Tk 8.6.18: **45개 프로그램·904건 통과**
-- 시스템 Tcl/Tk 8.6.17: **45개 프로그램·904건 통과**
+- Tcl/Tk 8.6.18: **49개 프로그램·992건 통과**
+- 시스템 Tcl/Tk 8.6.17: **49개 프로그램·992건 통과**
 - 기존 Tk 8.4 기준선: **76개 프로그램·4309건 통과**

@@ -3,7 +3,8 @@ use v5.44;
 use utf8;
 use Carp;
 use parent 'Tk::Tk86::Widget';
-use Tk::Tk86 ();
+use Tk::Tk86     ();
+use Tk::Tk86::Wm ();
 
 sub new ( $class, %args ) {
     Tk::Tk86::new                 ();
@@ -35,6 +36,102 @@ sub geometry ( $self, @args ) {
 sub wmAttributes ( $self, @args ) {
     croak ("cannot call wm attributes on a destroyed window") if $self->{_destroyed};
     return Tk::Tk86::invoke ( 'wm', 'attributes', '.', @args );
+}
+
+sub wmManage ($self) {
+    croak ("cannot manage a destroyed window") if $self->{_destroyed};
+    return Tk::Tk86::invoke ( 'wm', 'manage', '.' );
+}
+
+sub wmForget ($self) {
+    croak ("cannot forget a destroyed window") if $self->{_destroyed};
+    return Tk::Tk86::invoke ( 'wm', 'forget', '.' );
+}
+
+sub wmStackorder ( $self, @args ) {
+    croak ("cannot query stack order on a destroyed window") if $self->{_destroyed};
+    return Tk::Tk86::splitList ( Tk::Tk86::invoke ( 'wm', 'stackorder', '.', @args ) );
+}
+
+sub wmIconphoto ( $self, @args ) {
+    croak ("cannot set iconphoto on a destroyed window") if $self->{_destroyed};
+    return Tk::Tk86::invoke ( 'wm', 'iconphoto', '.',
+        map { Tk::Tk86::Widget::_tcl_value ($_) } @args );
+}
+
+sub tk ( $self, @args ) {
+    $self->_require_alive;
+    return Tk::Tk86::invoke ( 'tk', map { Tk::Tk86::Widget::_tcl_value ($_) } @args );
+}
+
+sub scaling ( $self, $factor = undef ) {
+    require Tk::Tk86::Tk;
+    return Tk::Tk86::Tk->scaling ($factor);
+}
+
+sub appname ( $self, $name = undef ) {
+    require Tk::Tk86::Tk;
+    return Tk::Tk86::Tk->appname ($name);
+}
+
+sub windowingsystem ($self) {
+    require Tk::Tk86::Tk;
+    return Tk::Tk86::Tk->windowingsystem;
+}
+
+sub inactive ( $self, $milliseconds = undef ) {
+    require Tk::Tk86::Tk;
+    return Tk::Tk86::Tk->inactive ($milliseconds);
+}
+
+sub useinputmethods ( $self, $value = undef ) {
+    require Tk::Tk86::Tk;
+    return Tk::Tk86::Tk->useinputmethods ($value);
+}
+
+sub caret ( $self, @args ) {
+    require Tk::Tk86::Tk;
+    return Tk::Tk86::Tk->caret ( $self->PathName, @args );
+}
+
+sub setPalette ( $self, @args ) {
+    require Tk::Tk86::Tk;
+    return Tk::Tk86::Tk->setPalette (@args);
+}
+
+sub messageBox ( $self, %args ) {
+    require Tk::Tk86::Tk;
+    $args{-parent} //= $self->PathName;
+    return Tk::Tk86::Tk->messageBox (%args);
+}
+
+sub getOpenFile ( $self, %args ) {
+    require Tk::Tk86::Tk;
+    $args{-parent} //= $self->PathName;
+    return Tk::Tk86::Tk->getOpenFile (%args);
+}
+
+sub getSaveFile ( $self, %args ) {
+    require Tk::Tk86::Tk;
+    $args{-parent} //= $self->PathName;
+    return Tk::Tk86::Tk->getSaveFile (%args);
+}
+
+sub chooseDirectory ( $self, %args ) {
+    require Tk::Tk86::Tk;
+    $args{-parent} //= $self->PathName;
+    return Tk::Tk86::Tk->chooseDirectory (%args);
+}
+
+sub chooseColor ( $self, %args ) {
+    require Tk::Tk86::Tk;
+    $args{-parent} //= $self->PathName;
+    return Tk::Tk86::Tk->chooseColor (%args);
+}
+
+sub dialog ( $self, @args ) {
+    require Tk::Tk86::Tk;
+    return Tk::Tk86::Tk->dialog ( $self->PathName, @args );
 }
 
 sub update ($self) {

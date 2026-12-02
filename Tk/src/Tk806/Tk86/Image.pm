@@ -61,6 +61,14 @@ sub data ( $self, @args ) {
     return Tk::Tk86::binaryInvoke ( $self->{_name}, 'data', map { _image_value ($_) } @args );
 }
 
+sub names ($class) {
+    return Tk::Tk86::splitList ( Tk::Tk86::invoke ( 'image', 'names' ) );
+}
+
+sub types ($class) {
+    return map { ucfirst($_) } Tk::Tk86::splitList ( Tk::Tk86::invoke ( 'image', 'types' ) );
+}
+
 sub Name ($self) { return $self->{_name} }
 sub type ($self) { return $self->{_type} }
 

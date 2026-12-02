@@ -15,4 +15,16 @@ sub new ( $class, $parent, %args ) {
     return $class->_create ( $parent, $command, $pathName, %args );
 }
 
+sub state ( $self, @args ) {
+    return $self->_invoke_parts ( 'state', @args );
+}
+
+sub instate ( $self, @args ) {
+    return $self->_invoke_parts ( 'instate', @args );
+}
+
+sub identify ( $self, @args ) {
+    return $self->_invoke_parts ( 'identify', @args );
+}
+
 1;

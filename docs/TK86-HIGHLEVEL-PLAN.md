@@ -1,0 +1,105 @@
+# Tcl/Tk 8.6 고수준 기능 이전 계획
+
+> 대상: `Tk::Tk86` 영구 병렬 백엔드
+> 기준 런타임: Tcl/Tk 8.6.x, 참조 8.6.18, 시스템 8.6.17
+> Perl 기준: 5.44
+> 원칙: 기존 `Tk`와 같은 프로세스에서 혼용하지 않고, `Tk::Tk86`은 기존 Tk 구현을
+> 런타임에 호출하지 않는다.
+
+## 1. 목표
+
+Tcl/Tk 8.6의 **고수준 명령 표면**을 Tk86에서 직접 사용할 수 있게 만든다.
+저수준 위젯 생성만이 아니라 다음 계층을 이식 대상으로 삼는다.
+
+1. `tk`·`wm`·`font`·`image`·`event`·`selection`·`grab`·`tk::*` 대화상자
+2. ttk의 theme/style/element/layout와 위젯별 상태·조회 명령
+3. Canvas·Text의 전체 Tcl 하위 명령과 Perl/Tk식 별칭
+4. Photo/Image의 읽기·쓰기·복사·투명도·데이터 고수준 API
+5. MainWindow/Widget 수준의 편의 메서드와 컨텍스트별 반환
+6. 문서·회귀 테스트·빌드 매니페스트 갱신
+
+## 2. 비목표
+
+- Tcl/Tk 8.7/9.x 전용 API
+- 같은 프로세스에서 `Tk`와 `Tk::Tk86` 동시 사용
+- Windows 전용 고수준 기능
+- Tcl C API 전체를 Perl API로 1:1 노출하는 것
+
+## 3. 단계
+
+### Phase H1 — Tcl/Tk 8.6 명령 표면
+
+- `Tk::Tk86::Tk` 유틸리티 모듈
+  - `scaling`, `appname`, `windowingsystem`, `inactive`
+  - `useinputmethods`, `caret`, `busy`, `fontchooser`
+  - `setPalette`
+- Widget/MainWindow 편의 메서드
+  - `tk`, `event`, `grab`, `selection`, `focusNext`, `focusPrev`
+  - `option add/get/clear`
+- `wm` 고수준 메서드 보강
+  - `wmManage`, `wmForget`, `wmStackorder`, `wmIconphoto`
+  - `wm` 인자 순서와 반환값 정리
+
+### Phase H2 — ttk 고수준 API
+
+- theme/style/element/layout 생성·조회
+- `ttk::style theme names`, `element names/create/configure`
+- Ttk Widget 공통 `state`, `instate`, `identify`
+- Combobox·Notebook·Panedwindow·Treeview·Progressbar·Spinbox·Scale의 주요 하위 명령
+
+### Phase H3 — Canvas·Text 전체 명령 표면
+
+- Canvas: postscript, coords, dchars, dcoords, focus, icursor, insert,
+  itemconfigure, move, scale, select, type, addtag, dtag, find, bbox, bind
+- Text: bbox, compare, count, debug, delete, dlineinfo, dump, edit,
+  image, index, insert, mark, peer, replace, scan, search, see, tag, window,
+  xview, yview
+- Perl/Tk식 CamelCase 별칭과 리스트 반환 문맥 정리
+
+### Phase H4 — Image·Photo 고수준 API
+
+- Photo: get, put, copy, transparency, blank, redither, data, read, write
+- Image: names/types, image create/delete, format·option 전달
+- 리스트·좌표·바이너리 반환 문맥 정리
+
+### Phase H5 — 대화상자·파일·색상 편의 계층
+
+- `tk_messageBox`, `tk_getOpenFile`, `tk_getSaveFile`,
+  `tk_chooseDirectory`, `tk_chooseColor`, `tk_dialog`
+- `Tk::Tk86::Tk`와 MainWindow/Widget에서 호출 가능한 래퍼
+- 기존 `MsgBox`·`FBox`·`ColorDialog`와의 역할 분리
+
+### Phase H6 — 검증·문서
+
+- 고수준 회귀 테스트 추가
+- 8.6.18·8.6.17·기존 Tk 8.4 기준선 실행
+- `TK86-PARITY.md`·`TK86-WIDGETS.md`·`TEST-REPORT.md` 수치 갱신
+
+## 4. 완료 기준
+
+- 각 Phase의 공개 메서드가 Tcl/Tk 8.6.18과 8.6.17에서 동작한다.
+- 메서드 부재로 인한 `unknown option`·`invalid command name` 오류가 없다.
+- 리스트·배열·위젯 객체 반환이 문맥에 맞는다.
+- 기존 Tk 8.4 기준선 테스트가 계속 통과한다.
+- 새 테스트가 Tk86 전체 회귀에 포함된다.
+- 변경 단위마다 커밋·푸시한다.
+
+## 5. 진행 상태
+
+- [x] Phase H1 — Tcl/Tk 8.6 명령 표면
+- [x] Phase H2 — ttk 고수준 API
+- [x] Phase H3 — Canvas·Text 전체 명령 표면
+- [x] Phase H4 — Image·Photo 고수준 API
+- [x] Phase H5 — 대화상자·파일·색상 편의 계층
+- [x] Phase H6 — 검증·문서
+
+### 완료 내용
+
+- `Tk::Tk86::Tk`, MainWindow/Widget `tk`·`event`·`grab`·`option`·`focusNext/Prev`,
+  wm manage/forget/stackorder/iconphoto
+- ttk theme/style/element/layout와 Combobox·Notebook·Panedwindow·Treeview·
+  Progressbar·Spinbox·Scale 고수준 명령
+- Canvas·Text 전체 주요 명령과 Photo get/copy/transparency/blank/redither
+- `tk_messageBox`·`tk_getOpenFile`·`tk_getSaveFile`·`tk_chooseDirectory`·
+  `tk_chooseColor`·`tk_dialog` 래퍼
+- 검증: Tcl/Tk 8.6.18과 시스템 8.6.17에서 **49개 프로그램·992건 통과**

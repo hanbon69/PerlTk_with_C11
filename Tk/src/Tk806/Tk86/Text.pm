@@ -45,6 +45,90 @@ my %ALIASES = (
     YView        => ['yview'],
 );
 
+sub bbox ( $self, @args ) {
+    return $self->_dispatch ( 'bbox', @args );
+}
+
+sub compare ( $self, @args ) {
+    return $self->_dispatch ( 'compare', @args );
+}
+
+sub count ( $self, @args ) {
+    return $self->_dispatch ( 'count', @args );
+}
+
+sub debug ( $self, @args ) {
+    return $self->_dispatch ( 'debug', @args );
+}
+
+sub dlineinfo ( $self, @args ) {
+    return $self->_dispatch ( 'dlineinfo', @args );
+}
+
+sub dump ( $self, @args ) {
+    return $self->_dispatch ( 'dump', @args );
+}
+
+sub edit ( $self, @args ) {
+    return $self->_dispatch ( 'edit', @args );
+}
+
+sub get ( $self, @args ) {
+    return $self->_dispatch ( 'get', @args );
+}
+
+sub image ( $self, @args ) {
+    return $self->_dispatch ( 'image', @args );
+}
+
+sub index ( $self, @args ) {
+    return $self->_dispatch ( 'index', @args );
+}
+
+sub insert ( $self, @args ) {
+    return $self->_dispatch ( 'insert', @args );
+}
+
+sub mark ( $self, @args ) {
+    return $self->_dispatch ( 'mark', @args );
+}
+
+sub peer ( $self, @args ) {
+    return $self->_dispatch ( 'peer', @args );
+}
+
+sub replace ( $self, @args ) {
+    return $self->_dispatch ( 'replace', @args );
+}
+
+sub scan ( $self, @args ) {
+    return $self->_dispatch ( 'scan', @args );
+}
+
+sub search ( $self, @args ) {
+    return $self->_dispatch ( 'search', @args );
+}
+
+sub see ( $self, @args ) {
+    return $self->_dispatch ( 'see', @args );
+}
+
+sub tag ( $self, @args ) {
+    return $self->_dispatch ( 'tag', @args );
+}
+
+sub window ( $self, @args ) {
+    return $self->_dispatch ( 'window', @args );
+}
+
+sub xview ( $self, @args ) {
+    return $self->_dispatch ( 'xview', @args );
+}
+
+sub yview ( $self, @args ) {
+    return $self->_dispatch ( 'yview', @args );
+}
+
 sub _dispatch ( $self, $method, @args ) {
     if ( my $command = $ALIASES{$method} ) {
         $self->_require_alive;

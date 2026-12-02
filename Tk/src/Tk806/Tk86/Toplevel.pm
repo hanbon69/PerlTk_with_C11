@@ -37,7 +37,33 @@ sub wmAttributes ( $self, @args ) {
 
 sub wm ( $self, @args ) {
     $self->_require_alive;
-    return Tk::Tk86::invoke ( 'wm', $self->{_path},
+    my $subcommand = shift @args;
+    return Tk::Tk86::invoke ( 'wm', $subcommand, $self->{_path},
+        map { Tk::Tk86::Widget::_tcl_value ($_) } @args );
+}
+
+sub wmManage ($self) {
+    $self->_require_alive;
+    return Tk::Tk86::invoke ( 'wm', 'manage', $self->{_path} );
+}
+
+sub wmForget ($self) {
+    $self->_require_alive;
+    return Tk::Tk86::invoke ( 'wm', 'forget', $self->{_path} );
+}
+
+sub wmStackorder ( $self, @args ) {
+    $self->_require_alive;
+    return Tk::Tk86::splitList (
+        Tk::Tk86::invoke (
+            'wm', 'stackorder', $self->{_path}, map { Tk::Tk86::Widget::_tcl_value ($_) } @args
+        )
+    );
+}
+
+sub wmIconphoto ( $self, @args ) {
+    $self->_require_alive;
+    return Tk::Tk86::invoke ( 'wm', 'iconphoto', $self->{_path},
         map { Tk::Tk86::Widget::_tcl_value ($_) } @args );
 }
 

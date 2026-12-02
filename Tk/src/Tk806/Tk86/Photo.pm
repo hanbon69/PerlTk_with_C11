@@ -462,6 +462,26 @@ sub write ( $self, @args ) {
     return $file;
 }
 
+sub get ( $self, @args ) {
+    return $self->_dispatch ( 'get', @args );
+}
+
+sub copy ( $self, @args ) {
+    return $self->_dispatch ( 'copy', map { Tk::Tk86::Image::_image_value ($_) } @args );
+}
+
+sub transparency ( $self, @args ) {
+    return $self->_dispatch ( 'transparency', @args );
+}
+
+sub blank ($self) {
+    return $self->_dispatch ('blank');
+}
+
+sub redither ($self) {
+    return $self->_dispatch ('redither');
+}
+
 sub formats ($self) {
     return qw(JPEG PNG GIF PPM);
 }
