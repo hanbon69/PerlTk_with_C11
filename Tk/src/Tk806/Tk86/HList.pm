@@ -314,4 +314,9 @@ sub _draw ($self) {
     return;
 }
 
+use Tk::Tk86::WidgetOptions ();
+Tk::Tk86::WidgetOptions::register ( __PACKAGE__,
+    qw( -browsecmd -command -columns -header -itemtype -separator -selectmode -selectbackground -selectforeground -deselect -draws -indicator -indent -width -height )
+);
+
 1;

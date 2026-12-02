@@ -2205,6 +2205,7 @@ Tk86/Ttk/Style.pm
 Tk86/Ttk/Treeview.pm
 Tk86/Ttk/Widget.pm
 Tk86/Widget.pm
+Tk86/WidgetOptions.pm
 Tk86/t/adjuster.t
 Tk86/t/basic.t
 Tk86/t/browseentry.t
@@ -2252,6 +2253,7 @@ Tk86/t/ttk-highlevel.t
 Tk86/t/tree.t
 Tk86/t/ttk.t
 Tk86/t/variable.t
+Tk86/t/widget-options.t
 Tk86/t/widget.t
 Tk86/t/widgets2.t
 Tk.pm				"Base" class/package

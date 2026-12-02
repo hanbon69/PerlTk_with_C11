@@ -57,4 +57,8 @@ sub gridded ( $self, @args ) {
     return;
 }
 
+use Tk::Tk86::WidgetOptions ();
+Tk::Tk86::WidgetOptions::register ( __PACKAGE__,
+    qw( -widget -side -delay -background -foreground -restore ) );
+
 1;

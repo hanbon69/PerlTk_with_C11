@@ -110,4 +110,8 @@ sub yview ( $self, @args ) {
     return ( $self->{_start} / $need, ( $self->{_start} + $rows ) / $need );
 }
 
+use Tk::Tk86::WidgetOptions ();
+Tk::Tk86::WidgetOptions::register ( __PACKAGE__,
+    qw( -takefocus -highlightthickness -yscrollcommand -columns -rows ) );
+
 1;

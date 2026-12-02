@@ -20,6 +20,7 @@
 |---|---|---|
 | MainWindow·Widget | 부분 구현 | 창 생성·파괴, pack/grid/place, bind, 변수·콜백, winfo 일부. `Derived`/`ConfigSpecs`/`Delegates` 없음 |
 | 공통 호환 계층 | 부분 구현 | `Configure`·`Submethods`·`winfo*`·`Derived` 확장. `PASSIVE`·`METHOD`·`SETMETHOD`·`SELF`·`CHILDREN`·다중 대상·`ConfigDefault`·`ConfigAlias`·`Configured` 지원, 복잡한 ConfigSpecs·파괴 수명은 미완 |
+| 위젯 옵션 노출 | 기본 완료 | 네이티브 옵션, Tk86 전용 옵션 registry, `configure`/`cget` 병합, `-bg`·`-bd` 별칭 5필드 정규화. 세부 동작 연결은 위젯별 보완 |
 | 핵심 위젯 | 부분 구현 | native Tcl 기본 동작은 가능하나 Button·Entry·Text 등의 전체 Perl/Tk API·클래스 바인딩은 미완 |
 | Toplevel·Wm | 부분 구현 | title/geometry/attributes, protocol, manage/forget/stackorder/iconphoto 포함 주요 wm 하위 명령 |
 | Tcl/Tk 8.6 고수준 | 부분 구현 | `tk` scaling/appname/windowingsystem/inactive/caret/useinputmethods, `event`, `grab`, `option`, focus 순회, tk 대화상자 래퍼 |
@@ -143,6 +144,6 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 - 번들 JPEG 6b: **20개 프로그램·581건 통과**, 동적 libjpeg 의존성 없음
 - Tk86 ASan/UBSan: **20개 프로그램·581건 통과**
 - Tk86 GCC `-fanalyzer`: 진단 0건
-- 위젯 공통 호환성·Lab/BrowseEntry/ProgressBar/MsgBox/Table/NoteBook/TextEdit/Tiler/Adjuster/IconList/ColorEditor/TList/HList/FloatEntry/TixGrid/Pixmap/Tree/DirTree/Dirlist/Balloon/NBFrame/Pane/TextList/Animation/FBox와 After/Wm/Trace/Region/X11Font/Xrm/Callback/Ev 추가 후 8.6.18 빌드: **49개 프로그램·992건 통과**
-- Tcl/Tk 8.6 고수준 `tk`·`wm`·`event`·`option`·`grab`, ttk theme/style/element/layout, Canvas·Text 전체 명령, Photo 고수준 API, tk 대화상자 래퍼 포함 8.6.18·8.6.17 빌드: **49개 프로그램·992건 통과**
+- 위젯 공통 호환성·Lab/BrowseEntry/ProgressBar/MsgBox/Table/NoteBook/TextEdit/Tiler/Adjuster/IconList/ColorEditor/TList/HList/FloatEntry/TixGrid/Pixmap/Tree/DirTree/Dirlist/Balloon/NBFrame/Pane/TextList/Animation/FBox와 After/Wm/Trace/Region/X11Font/Xrm/Callback/Ev 추가 후 8.6.18 빌드: **50개 프로그램·1763건 통과**
+- Tcl/Tk 8.6 고수준 `tk`·`wm`·`event`·`option`·`grab`, ttk theme/style/element/layout, Canvas·Text 전체 명령, Photo 고수준 API, tk 대화상자 래퍼 포함 8.6.18·8.6.17 빌드: **50개 프로그램·1763건 통과**
 - 기존 Tk 8.4 기준선: **76개 프로그램·4309건 통과**

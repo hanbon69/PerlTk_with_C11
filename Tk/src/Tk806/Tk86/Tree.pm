@@ -144,4 +144,9 @@ sub _open        { shift->_set_indicator ( shift, 'open' ) }
 sub _close       { shift->_set_indicator ( shift, 'close' ) }
 sub IndicatorCmd { return }
 
+use Tk::Tk86::WidgetOptions ();
+Tk::Tk86::WidgetOptions::register ( __PACKAGE__,
+    qw( -ignoreinvoke -opencmd -indicatorcmd -closecmd -indicator -indent -itemtype -width -foreground )
+);
+
 1;

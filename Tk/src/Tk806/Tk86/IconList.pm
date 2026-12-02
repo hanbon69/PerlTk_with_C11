@@ -211,4 +211,8 @@ sub _callback ( $self, $value ) {
     return;
 }
 
+use Tk::Tk86::WidgetOptions ();
+Tk::Tk86::WidgetOptions::register ( __PACKAGE__,
+    qw( -browsecmd -command -font -foreground -fg -multiple -selectmode -selectbackground ) );
+
 1;

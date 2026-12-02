@@ -122,4 +122,8 @@ sub focus ( $self, $name = undef ) {
     return $self->{_active};
 }
 
+use Tk::Tk86::WidgetOptions ();
+Tk::Tk86::WidgetOptions::register ( __PACKAGE__,
+    qw( -font -gap -underline -dynamiclayout -takefocus ) );
+
 1;

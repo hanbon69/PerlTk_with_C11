@@ -346,7 +346,8 @@ LeakSanitizer는 Perl 인터프리터가 계장되지 않아 인터프리터 자
 - Tcl/Tk 8.6 고수준 `tk`·`event`·`option`·`grab`, wm manage/stackorder/iconphoto 회귀를 추가했다.
 - ttk theme/style/element/layout와 위젯별 고수준 명령 회귀를 추가했다.
 - Canvas·Text 전체 명령과 Photo 고수준 API 회귀를 추가했다.
-- 현재 8.6.18 빌드에서 Tk86 **49개 프로그램·992건 통과**.
+- 위젯 옵션 registry·별칭 정규화·20종 위젯의 `configure`/`cget` 노출 회귀를 추가했다.
+- 현재 8.6.18 빌드에서 Tk86 **50개 프로그램·1763건 통과**.
 - 코드·테스트 구현은 위 호환성 보강 범위까지만 진행했으며, 전체 위젯 이식은 아직 완료하지 않았다.
 
 ## 25. 남은 제한

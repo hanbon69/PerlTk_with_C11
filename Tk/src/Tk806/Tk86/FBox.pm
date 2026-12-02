@@ -34,4 +34,9 @@ sub FDialog ( $class, $parent, @args ) {
     return $class->new ( $parent, @args );
 }
 
+use Tk::Tk86::WidgetOptions ();
+Tk::Tk86::WidgetOptions::register ( __PACKAGE__,
+    qw( -title -initialdir -initialfile -filetypes -multiple -defaultextension -confirmoverwrite -typevariable -create -filter -directory )
+);
+
 1;

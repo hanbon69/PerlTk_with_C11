@@ -407,20 +407,73 @@ sub _dispatch ( $self, $method, @args ) {
     return $self->_invoke_parts ( $method, @args );
 }
 
+sub _custom_option_names ($self) {
+    require Tk::Tk86::WidgetOptions;
+    return Tk::Tk86::WidgetOptions::names ( ref($self) );
+}
+
+sub _custom_option_registered ( $self, $option ) {
+    require Tk::Tk86::WidgetOptions;
+    return Tk::Tk86::WidgetOptions::registered ( ref($self), $option );
+}
+
+sub _custom_option_row ( $self, $option ) {
+    return unless $self->_custom_option_registered ($option);
+    my $value = eval { $self->cget ($option) };
+    $value = $self->{_exposed_options}{$option} if $@;
+    my $name = $option =~ s/\A-//r;
+    return [ $option, $name, ucfirst($name), undef, $value ];
+}
+
+sub _merge_custom_option_rows ( $self, @rows ) {
+    my %present = map { $_->[0] => 1 } grep { ref($_) eq 'ARRAY' } @rows;
+    for my $option ( $self->_custom_option_names ) {
+        next if $present{$option};
+        push @rows, $self->_custom_option_row ($option);
+    }
+    return @rows;
+}
+
+sub _exposed_option_set ( $self, $option, $value ) {
+    $self->{_exposed_options}{$option} = $value;
+    return $self;
+}
+
 sub configure ( $self, @args ) {
     $self->_require_alive;
     if ( !@args ) {
         my $raw   = Tk::Tk86::invoke ( $self->{_path}, 'configure' );
         my @items = map { [ Tk::Tk86::splitList ($_) ] } Tk::Tk86::splitList ($raw);
+        for my $row (@items) {
+            next if ref($row) ne 'ARRAY' || @{$row} >= 5;
+            next unless defined( $row->[0] ) && $row->[0] =~ /\A-/;
+            my $full = eval {
+                Tk::Tk86::splitList ( Tk::Tk86::invoke ( $self->{_path}, 'configure', $row->[0] ) );
+            };
+            @{$row} = @{$full} if ref($full) eq 'ARRAY' && @{$full} >= 5;
+        }
+        @items = $self->_merge_custom_option_rows (@items);
         return wantarray ? @items : \@items;
     }
     if ( @args == 1 ) {
+        if ( my $row = $self->_custom_option_row ( $args[0] ) ) {
+            return $row;
+        }
         my $raw  = Tk::Tk86::invoke ( $self->{_path}, 'configure', $args[0] );
         my @item = Tk::Tk86::splitList ($raw);
         return \@item;
     }
     croak ('odd number of arguments to configure') if @args % 2;
     my %args = @args;
+    for my $option ( keys %args ) {
+        next unless $self->_custom_option_registered ($option);
+        my $native = eval {
+            Tk::Tk86::invoke ( $self->{_path}, 'configure', $option );
+            1;
+        };
+        next if $native;
+        $self->_exposed_option_set ( $option, delete $args{$option} );
+    }
     my %newCallbacks;
     my %newVariables;
     my @options = $self->_prepare_options ( \%newCallbacks, \%newVariables, %args );
@@ -446,6 +499,11 @@ sub configure ( $self, @args ) {
 
 sub cget ( $self, $option ) {
     $self->_require_alive;
+    if ( $self->_custom_option_registered ($option) ) {
+        my $value = eval { Tk::Tk86::invoke ( $self->{_path}, 'cget', $option ) };
+        return $value unless $@;
+        return $self->{_exposed_options}{$option};
+    }
     my $value = Tk::Tk86::invoke ( $self->{_path}, 'cget', $option );
     if ( $option =~ /variable\z/i && defined($value) ) {
         require Tk::Tk86::Variable;

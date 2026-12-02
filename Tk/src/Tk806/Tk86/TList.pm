@@ -140,4 +140,9 @@ sub size ($self) {
     return scalar @{ $self->{_entries} };
 }
 
+use Tk::Tk86::WidgetOptions ();
+Tk::Tk86::WidgetOptions::register ( __PACKAGE__,
+    qw( -browsecmd -command -selectmode -selectbackground -selectforeground -font -foreground -height -width -itemtype -separator )
+);
+
 1;

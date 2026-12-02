@@ -1,0 +1,53 @@
+# Tk86 위젯 옵션 노출 정책
+
+> 목표: `Tk::Tk86`의 모든 위젯이 자신의 옵션을 `configure`·`cget`·생성자에서
+> 일관되게 노출한다.
+
+## 1. 노출 규칙
+
+- Tcl/Tk 네이티브 옵션은 Tcl `configure`/`cget` 결과를 그대로 노출한다.
+- `configure` 별칭(`-bg`, `-bd` 등)은 정식 옵션 행으로 정규화한다.
+- 복합·파생 위젯의 Tk86 전용 옵션은 `Tk::Tk86::WidgetOptions`에 등록한다.
+- 등록된 옵션은 다음 경로에서 모두 보여야 한다.
+  - `$widget->configure` 결과
+  - `$widget->configure($option)` 결과
+  - `$widget->cget($option)`
+  - `$widget->configure($option => $value)`
+
+## 2. 구현
+
+- `Tk::Tk86::WidgetOptions`
+  - 클래스별 옵션 이름 등록
+  - `@ISA`를 따라 상속된 옵션 수집
+- `Tk::Tk86::Widget`
+  - 네이티브 옵션 목록과 등록 옵션 병합
+  - 짧은 별칭 행을 정식 5필드 행으로 정규화
+  - 네이티브에 없는 등록 옵션의 저장 fallback
+- 복합 위젯
+  - 기존 `configure`/`cget`을 유지하면서 등록 옵션을 목록·조회에 병합
+  - 처리되지 않는 등록 옵션은 `_exposed_options`에 보존
+
+## 3. 검증
+
+- `t/widget-options.t`
+  - 대표 위젯 20종의 등록 옵션이 `configure` 목록에 존재
+  - 각 옵션의 `configure($option)` 조회
+  - 각 옵션의 `cget`
+  - 현재 값으로 재설정
+  - 네이티브 Frame 옵션과 5필드 행 구조 검증
+- Tcl/Tk 8.6.18: **50개 프로그램·1763건 통과**
+- 시스템 Tcl/Tk 8.6.17: **50개 프로그램·1763건 통과**
+
+## 4. 적용 위젯
+
+Balloon, BrowseEntry, ColorDialog, ColorEditor, ColorSelect, Dialog, DialogBox,
+DirTree, Dirlist, ErrorDialog, FBox, FDialog, FileSelect, FloatEntry, Frame,
+HList, IconList, LabEntry, LabFrame, LabRadiobutton, MsgBox, NBFrame, NoteBook,
+Optionmenu, Pane, ProgressBar, Scrolled, TList, Table, Tiler, TixGrid, Tree 등.
+
+## 5. 후속 보완
+
+- 생성 시점에만 설정 가능한 Tcl 옵션(`-class`, `-visual`, `-colormap` 등)은
+  조회·노출만 하고 생성 후 변경 오류는 Tcl 의미를 유지한다.
+- Tix 원본의 일부 옵션은 현재 값 보존 fallback으로 노출하며, 실제 렌더링·동작
+  연결은 위젯별 세부 이식에서 계속 보완한다.

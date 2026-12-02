@@ -69,4 +69,7 @@ sub directory ( $self, $value = undef ) {
     return $self->{_directory};
 }
 
+use Tk::Tk86::WidgetOptions ();
+Tk::Tk86::WidgetOptions::register ( __PACKAGE__, qw( -directory ) );
+
 1;

@@ -112,4 +112,7 @@ sub FindMenu ( $self, $char ) {
     return;
 }
 
+use Tk::Tk86::WidgetOptions ();
+Tk::Tk86::WidgetOptions::register ( __PACKAGE__, qw( -ipadx -ipady -takefocus -dynamicgeometry ) );
+
 1;

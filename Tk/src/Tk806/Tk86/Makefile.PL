@@ -177,7 +177,8 @@ my %widget_pm = map { $_ => '$(INST_LIB)/Tk/Tk86/' . $_ } qw(
     Photo.pm Pixmap.pm Pretty.pm ProgressBar.pm Radiobutton.pm ROText.pm Region.pm Reindex.pm
     ReindexedROText.pm ReindexedText.pm Scale.pm Scrolled.pm Scrollbar.pm Spinbox.pm
     Stats.pm Table.pm Text.pm TextEdit.pm TextList.pm TextUndo.pm Tiler.pm TixGrid.pm TixPixmap.pm
-    Tk.pm TList.pm Toplevel.pm Trace.pm Tree.pm Variable.pm Widget.pm Wm.pm X11Font.pm Xrm.pm widgets.pm
+    Tk.pm TList.pm Toplevel.pm Trace.pm Tree.pm Variable.pm Widget.pm WidgetOptions.pm Wm.pm
+    X11Font.pm Xrm.pm widgets.pm
 );
 
 my @ttk_modules = qw(

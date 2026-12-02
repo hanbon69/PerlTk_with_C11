@@ -126,4 +126,8 @@ sub update ($self) {
     return $self->SUPER::update;
 }
 
+use Tk::Tk86::WidgetOptions ();
+Tk::Tk86::WidgetOptions::register ( __PACKAGE__,
+    qw( -scrollbars -takefocus -rows -fixedrows -columns -fixedcolumns -highlightthickness ) );
+
 1;

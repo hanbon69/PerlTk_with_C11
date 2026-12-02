@@ -80,6 +80,7 @@ Tix·파생 트리·파일 UI·특수 위젯의 기본 모듈과 주요 생성·
 - Canvas·Text — 전체 주요 Tcl 하위 명령과 Perl/Tk식 별칭
 - Photo — get/put/copy/transparency/blank/redither/read/write/data
 - 상세 계획·검증: [`TK86-HIGHLEVEL-PLAN.md`](TK86-HIGHLEVEL-PLAN.md)
+- 위젯 옵션 노출 정책: [`TK86-OPTIONS.md`](TK86-OPTIONS.md)
 
 ## 5. 공통 지원 모듈
 
@@ -99,6 +100,6 @@ Tix·파생 트리·파일 UI·특수 위젯의 기본 모듈과 주요 생성·
 
 ## 7. 현재 검증
 
-- Tcl/Tk 8.6.18: **49개 프로그램·992건 통과**
-- 시스템 Tcl/Tk 8.6.17: **49개 프로그램·992건 통과**
+- Tcl/Tk 8.6.18: **50개 프로그램·1763건 통과**
+- 시스템 Tcl/Tk 8.6.17: **50개 프로그램·1763건 통과**
 - 기존 Tk 8.4 기준선: **76개 프로그램·4309건 통과**
