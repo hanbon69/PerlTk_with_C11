@@ -1,0 +1,159 @@
+package Tk::Tk86::Balloon;
+use v5.44;
+use Carp ();
+use parent 'Tk::Tk86::Toplevel';
+use Tk::Tk86        ();
+use Tk::Tk86::Label ();
+
+my @BALLOONS;
+
+sub new ( $class, $parent, %args ) {
+    my $initwait = delete $args{-initwait} // 350;
+    my $self     = $class->SUPER::new ( $parent, -background => 'black', %args );
+    $self->overrideredirect (1);
+    $self->withdraw;
+    my $label = Tk::Tk86::Label->new (
+        $self,
+        -bd      => 0,
+        -padx    => 10,
+        -pady    => 3,
+        -justify => 'left',
+        -relief  => 'flat',
+    );
+    $label->pack     ( -expand => 1, -fill => 'both' );
+    $self->Advertise ( message => $label );
+    $self->{_initwait} = $initwait;
+    $self->{_clients}  = {};
+    $self->{_client}   = undef;
+    $self->{_after}    = undef;
+    $self->{_options}  = {
+        -state           => 'both',
+        -statusmsg       => '',
+        -balloonmsg      => '',
+        -balloonposition => 'widget',
+        -postcommand     => undef,
+        -cancelcommand   => undef,
+        -motioncommand   => undef,
+        -installcolormap => 0,
+        -numscreens      => 1,
+    };
+    push @BALLOONS, $self;
+    return $self;
+}
+
+sub _get_client ( $self, $client ) {
+    if ( $client->can ('Subwidget') ) {
+        my $scrolled = $client->Subwidget ('scrolled');
+        return $scrolled if $scrolled;
+    }
+    return $client;
+}
+
+sub attach ( $self, $client, %args ) {
+    $client = $self->_get_client ($client);
+    my $msg = delete $args{-msg};
+    $args{-balloonmsg} //= $msg;
+    $args{-statusmsg}  //= $msg;
+    $self->{_clients}{$client} = \%args;
+    $client->bind (
+        '<Enter>',
+        sub {
+            $self->{_client} = $client;
+            $self->_schedule;
+            return;
+        }
+    );
+    $client->bind ( '<Leave>',       sub { $self->hide; return } );
+    $client->bind ( '<ButtonPress>', sub { $self->hide; return } );
+    return $self;
+}
+
+sub detach ( $self, $client ) {
+    $client = $self->_get_client ($client);
+    delete $self->{_clients}{$client};
+    $self->hide if $self->{_client} && $self->{_client} == $client;
+    return;
+}
+
+sub GetOption ( $self, $option, $client = undef ) {
+    $client //= $self->{_client};
+    if ( $client && $self->{_clients}{$client} ) {
+        my $value = $self->{_clients}{$client}{$option};
+        return $value if defined($value);
+    }
+    return $self->cget ($option);
+}
+
+sub _schedule ($self) {
+    return unless $self->{_client};
+    $self->hide;
+    $self->{_after} = Tk::Tk86::after (
+        $self->{_initwait},
+        sub {
+            delete $self->{_after};
+            $self->show;
+            return;
+        }
+    );
+    return;
+}
+
+sub show ($self) {
+    my $client = $self->{_client} or return;
+    my $msg    = $self->GetOption ( '-balloonmsg', $client );
+    return unless defined($msg) && length($msg);
+    my $callback = $self->GetOption ( '-postcommand', $client );
+    $callback-> ( $self, $client ) if ref($callback) eq 'CODE';
+    $self->Subwidget ('message')->configure ( -text => $msg );
+    my ( $x, $y ) = ( $client->rootx, $client->rooty + $client->ReqHeight );
+    $self->geometry ( '+' . $x . '+' . $y );
+    $self->deiconify;
+    $self->lift;
+    return;
+}
+
+sub hide ($self) {
+    if ( my $after = delete $self->{_after} ) {
+        Tk::Tk86::afterCancel ($after);
+    }
+    $self->withdraw if $self->Exists;
+    return;
+}
+
+sub Deactivate ($self) {
+    $self->hide;
+    $self->{_client} = undef;
+    return;
+}
+
+sub message ( $self, $text = undef ) {
+    $self->Subwidget ('message')->configure ( -text => $text ) if defined($text);
+    return $self->Subwidget ('message')->cget ('-text');
+}
+
+sub configure ( $self, @args ) {
+    if ( @args == 1 && !ref( $args[0] ) ) {
+        return [
+            $args[0], $args[0], ucfirst( substr( $args[0], 1 ) ),
+            undef,    $self->cget ( $args[0] )
+            ]
+            if exists $self->{_options}{ $args[0] };
+    }
+    Carp::croak ('odd number of arguments to configure') if @args % 2;
+    my %args = @args;
+    my %balloon;
+    for my $name ( keys %args ) {
+        $balloon{$name} = delete $args{$name}
+            if exists $self->{_options}{$name};
+    }
+    $self->{_options}{$_} = $balloon{$_} for keys %balloon;
+    $self->SUPER::configure (%args) if %args;
+    return $self;
+}
+
+sub cget ( $self, $option ) {
+    return $self->{_options}{$option} if exists $self->{_options}{$option};
+    return $self->SUPER::cget ($option);
+}
+
+1;

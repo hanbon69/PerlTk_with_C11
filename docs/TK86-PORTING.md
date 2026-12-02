@@ -519,7 +519,18 @@ TK86_PREFIX="$TK86_PREFIX" DISPLAY=:0 \
 Perl `SV`로 변환한다. Tcl 명령에서는 Perl CV를 `ClientData`로 보관해 콜백을
 호출한다. Phase 2에서는 Tcl 리스트와 PNG 바이너리의 기본 왕복도 검증했다.
 
-## 23. 다음 단계
+## 23. Tix·파생·지원 계층 기본 이식 완료
+
+Tix 계열의 `TixGrid`·`ItemStyle`·`Pixmap`·`TixPixmap`, Tixish 계열의
+`Tree`·`DirTree`·`Dirlist`·`DirTreeDialog`·`Balloon`·`NBFrame`, 레거시 복합
+위젯 `Pane`·`TextList`·`Reindex*`·`Animation`, 파일 UI `FBox`·`FDialog`의 기본
+모듈을 추가했다. 공통 지원 계층도 `After` 객체, `Wm`, `Trace`, `Region`,
+`X11Font`, `Xrm`, `AddScrollbars`, `widgets`, `Callback`, `Ev`, `Menu::clone`으로
+확장했다. 현재 Tk86 회귀는 8.6.18과 시스템 8.6.17에서 각각 **45개 프로그램·904건
+통과**한다. 각 위젯의 원본 세부 동작은 `TK86-PARITY.md`의 알려진 격차에 따라
+계속 보완한다.
+
+## 24. 다음 단계
 
 - `Derived` 원본 의미 완성: 복잡한 ConfigSpecs 조합·파괴 수명·`ConfigChanged` 전체 계약 (`PASSIVE`·`METHOD`·`SETMETHOD`·다중 대상·`Configured`는 완료)
 - widget-first callback, `Tk::Callback`/`Tk::Ev`, 배열 callback·tagBind 추적 호환 계층 구현
@@ -540,14 +551,14 @@ Perl `SV`로 변환한다. Tcl 명령에서는 Perl CV를 `ClientData`로 보관
 - `HList`의 계층 자식 배치·column resize·drag/drop·indicator·entry style
 - `FloatEntry`의 focus/grab·selection 세부와 TixGrid 통합
 - `AddScrollbars`의 자동 숨김·코너 처리와 기존 구현 복합위젯의 레거시 동작 완성
-- Tix·TixPixmap·Canvas `group`/`grid`·X11/XS 필수 계층 이식
+- Tix·TixPixmap 세부 옵션·이미지·drag/drop 보완과 Canvas `group`/`grid`·X11/XS 필수 계층 이식
 - Tcl 채널 쓰기·변환 필터와 추가 `Tk::IO` API 확장
 - callback·widget·after·fileevent·IO·변수·이미지 수명과 실패 경로 회귀
 - Text/Canvas scrollcommand·`AddScrollbars`·`Scrolled` 회귀 유지
 - Tk86 단독 설치·실행 및 두 백엔드 병행 설치에서의 별도 프로세스 검증
 - Tk86 전용 POD·데모·이미지 리소스 정비
 
-## 24. 기여 모델
+## 25. 기여 모델
 
 세션 기록에서 확인된 기여 LLM은 다음과 같다. 모델 ID는 OpenCode 세션 메타데이터를
 기준으로 한다.

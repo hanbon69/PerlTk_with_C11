@@ -29,6 +29,10 @@ sub _tcl_value ($value) {
         if blessed ($value) && $value->isa ('Tk::Tk86::Widget');
     return $value
         if blessed ($value) && $value->isa ('Tk::Tk86::Binary');
+    return $value->as_string
+        if blessed ($value) && $value->isa ('Tk::Tk86::Ev');
+    return $value->as_string
+        if blessed ($value) && $value->isa ('Tk::Tk86::Callback');
     return Tk::Tk86::callback ($value) if ref($value) eq 'CODE';
     return Tk::Tk86::list ( map { _tcl_value ($_) } @{$value} )
         if ref($value) eq 'ARRAY';
@@ -62,7 +66,9 @@ sub _delete_callback ( $self, $command ) {
 }
 
 sub _clear_callbacks ($self) {
-    $_->_clear_callbacks for values %{ $self->{_children} // {} };
+    $_->_clear_callbacks for values %{ $self->{_children}      // {} };
+    $_->cancel           for values %{ $self->{_after_objects} // {} };
+    $self->{_after_objects} = {};
     $self->_delete_callback ($_) for values %{ $self->{_option_callbacks} // {} };
     $self->_delete_callback ($_) for values %{ $self->{_bind_callbacks}   // {} };
     $self->{_option_callbacks} = {};
@@ -182,6 +188,10 @@ sub AUTOLOAD ( $self, @args ) {
     if ( $method eq 'Photo' ) {
         require Tk::Tk86::Photo;
         return Tk::Tk86::Photo->new ( $self, @args );
+    }
+    if ( $method eq 'Pixmap' || $method eq 'TixPixmap' ) {
+        require Tk::Tk86::Pixmap;
+        return Tk::Tk86::Pixmap->new ( $self, @args );
     }
     if ( $method eq 'Bitmap' ) {
         require Tk::Tk86::Bitmap;
@@ -303,6 +313,66 @@ sub AUTOLOAD ( $self, @args ) {
         require Tk::Tk86::FloatEntry;
         return Tk::Tk86::FloatEntry->new ( $self, @args );
     }
+    if ( $method eq 'ItemStyle' ) {
+        require Tk::Tk86::ItemStyle;
+        return Tk::Tk86::ItemStyle->new ( $self, @args );
+    }
+    if ( $method eq 'TixGrid' ) {
+        require Tk::Tk86::TixGrid;
+        return Tk::Tk86::TixGrid->new ( $self, @args );
+    }
+    if ( $method eq 'Tree' ) {
+        require Tk::Tk86::Tree;
+        return Tk::Tk86::Tree->new ( $self, @args );
+    }
+    if ( $method eq 'DirTree' ) {
+        require Tk::Tk86::DirTree;
+        return Tk::Tk86::DirTree->new ( $self, @args );
+    }
+    if ( $method eq 'Dirlist' ) {
+        require Tk::Tk86::Dirlist;
+        return Tk::Tk86::Dirlist->new ( $self, @args );
+    }
+    if ( $method eq 'DirTreeDialog' ) {
+        require Tk::Tk86::DirTreeDialog;
+        return Tk::Tk86::DirTreeDialog->new ( $self, @args );
+    }
+    if ( $method eq 'Balloon' ) {
+        require Tk::Tk86::Balloon;
+        return Tk::Tk86::Balloon->new ( $self, @args );
+    }
+    if ( $method eq 'NBFrame' ) {
+        require Tk::Tk86::NBFrame;
+        return Tk::Tk86::NBFrame->new ( $self, @args );
+    }
+    if ( $method eq 'Menubar' ) {
+        require Tk::Tk86::Menubar;
+        return Tk::Tk86::Menubar->new ( $self, @args );
+    }
+    if ( $method eq 'Pane' ) {
+        require Tk::Tk86::Pane;
+        return Tk::Tk86::Pane->new ( $self, @args );
+    }
+    if ( $method eq 'TextList' ) {
+        require Tk::Tk86::TextList;
+        return Tk::Tk86::TextList->new ( $self, @args );
+    }
+    if ( $method eq 'Animation' ) {
+        require Tk::Tk86::Animation;
+        return Tk::Tk86::Animation->new ( $self, @args );
+    }
+    if ( $method =~ /\AReindexed(?:RO)?Text\z/ ) {
+        require "Tk/Tk86/$method.pm";
+        return "Tk::Tk86::$method"->new ( $self, @args );
+    }
+    if ( $method eq 'FBox' || $method eq 'FDialog' ) {
+        require Tk::Tk86::FBox;
+        return Tk::Tk86::FBox->new ( $self, @args );
+    }
+    if ( $method eq 'X11Font' ) {
+        require Tk::Tk86::X11Font;
+        return Tk::Tk86::X11Font->new ( $self, @args );
+    }
     if ( $WIDGETS{$method} ) {
         my $file = "Tk/Tk86/$method.pm";
         require $file;
@@ -422,10 +492,18 @@ sub bind ( $self, $sequence, $callback ) {
     my $oldCommand = $self->{_bind_callbacks}{$sequence};
     my $command    = '';
     if ( defined($callback) ) {
-        $command =
-            ref($callback) eq 'CODE'
-            ? Tk::Tk86::callback ($callback)
-            : $callback;
+        if ( ref($callback) eq 'CODE' ) {
+            $command = Tk::Tk86::callback ($callback);
+        }
+        elsif ( ref($callback) eq 'ARRAY' ) {
+            $command = _tcl_callback_value ($callback);
+        }
+        elsif ( ref($callback) && $callback->can ('as_string') ) {
+            $command = $callback->as_string;
+        }
+        else {
+            $command = $callback;
+        }
     }
     my $ok = eval { Tk::Tk86::invoke ( 'bind', $self->{_path}, $sequence, $command ); 1 };
     if ( !$ok ) {
@@ -496,6 +574,19 @@ sub after ( $self, $milliseconds, $callback ) {
 sub afterIdle ( $self, $callback ) {
     $self->_require_alive;
     return Tk::Tk86::afterIdle ( sub { return $callback-> (@_) } );
+}
+
+sub repeat ( $self, $milliseconds, $callback ) {
+    $self->_require_alive;
+    require Tk::Tk86::After;
+    my $method = $callback;
+    if ( ref($callback) eq 'ARRAY' ) {
+        my ( $target, $name, @extra ) = @{$callback};
+        $method = [ $target, $name, @extra ];
+    }
+    my $after = Tk::Tk86::After->new ( $self, $milliseconds, $method );
+    $after->repeat;
+    return $after;
 }
 
 sub afterCancel ( $self, $id ) {
@@ -729,6 +820,41 @@ sub imageTypes ($self) {
 sub Exists ($self) {
     return 0 if $self->{_destroyed};
     return Tk::Tk86::invoke ( 'winfo', 'exists', $self->{_path} );
+}
+
+sub x ($self) {
+    $self->_require_alive;
+    return Tk::Tk86::invoke ( 'winfo', 'x', $self->{_path} );
+}
+
+sub y ($self) {
+    $self->_require_alive;
+    return Tk::Tk86::invoke ( 'winfo', 'y', $self->{_path} );
+}
+
+sub rootx ($self) {
+    $self->_require_alive;
+    return Tk::Tk86::invoke ( 'winfo', 'rootx', $self->{_path} );
+}
+
+sub rooty ($self) {
+    $self->_require_alive;
+    return Tk::Tk86::invoke ( 'winfo', 'rooty', $self->{_path} );
+}
+
+sub screenwidth ($self) {
+    $self->_require_alive;
+    return Tk::Tk86::invoke ( 'winfo', 'screenwidth', $self->{_path} );
+}
+
+sub screenheight ($self) {
+    $self->_require_alive;
+    return Tk::Tk86::invoke ( 'winfo', 'screenheight', $self->{_path} );
+}
+
+sub screen ($self) {
+    $self->_require_alive;
+    return Tk::Tk86::invoke ( 'winfo', 'screen', $self->{_path} );
 }
 
 sub Width ($self) {

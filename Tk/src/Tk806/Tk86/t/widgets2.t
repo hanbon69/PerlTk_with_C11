@@ -1,0 +1,104 @@
+use v5.44;
+use Test::More;
+use File::Temp qw(tempdir);
+use Tk::Tk86::MainWindow;
+
+plan skip_all => 'DISPLAY is required for Tk 8.6' if !$ENV{DISPLAY};
+
+my $mw = Tk::Tk86::MainWindow->new;
+
+{
+    my $pane = $mw->Pane ( -width => 200, -height => 120 );
+    isa_ok ( $pane, 'Tk::Tk86::Pane' );
+    my $inner = $pane->Subwidget ('frame');
+    isa_ok ( $inner, 'Tk::Tk86::Frame', 'Pane inner frame' );
+    my $label = $inner->Label ( -text => 'inside' );
+    $label->pack;
+    $mw->updateIdletasks;
+    is ( $pane->slave, $inner, 'Pane slave' );
+    $pane->configure ( -sticky => 'nw' );
+    is ( $pane->cget ('-sticky'), 'nw', 'Pane sticky option' );
+}
+
+{
+    my $menubar = $mw->Menubar;
+    isa_ok ( $menubar, 'Tk::Tk86::Menubar' );
+}
+
+{
+    my $nb = $mw->NBFrame;
+    isa_ok ( $nb, 'Tk::Tk86::NBFrame' );
+    my $one = $nb->add ( 'one', -label => 'One' );
+    my $two = $nb->add ( 'two', -label => 'Two' );
+    is_deeply ( [ $nb->pages ], [ 'one', 'two' ], 'NBFrame pages' );
+    is ( $nb->activate ('two'),             $two,  'NBFrame activate' );
+    is ( $nb->pagecget ( 'two', '-label' ), 'Two', 'NBFrame pagecget' );
+    $nb->pageconfigure ( 'one', -label => 'First' );
+    is ( $nb->pagecget ( 'one', '-label' ), 'First', 'NBFrame pageconfigure' );
+    $nb->move ( 'two', 'one' );
+    is_deeply ( [ $nb->pages ], [ 'two', 'one' ], 'NBFrame move' );
+}
+
+{
+    my $list = $mw->TextList;
+    isa_ok ( $list, 'Tk::Tk86::TextList' );
+    $list->insert ( 'end', 'alpha', 'beta' );
+    is ( $list->size,    2,       'TextList size' );
+    is ( $list->get (0), 'alpha', 'TextList get' );
+    $list->selection ( 'set', 1 );
+    is_deeply ( [ $list->curselection ], [1], 'TextList curselection' );
+    $list->delete (0);
+    is ( $list->size, 1, 'TextList delete' );
+}
+
+{
+    my $animation = $mw->Animation;
+    isa_ok ( $animation, 'Tk::Tk86::Animation' );
+    my $one = $mw->Photo;
+    my $two = $mw->Photo;
+    $animation->add_frame ( $one, $two );
+    is ( $animation->frame_count,   2, 'Animation frame count' );
+    is ( $animation->set_image (1), 1, 'Animation set image' );
+    is ( $animation->next_image,    0, 'Animation next image wraps' );
+    $animation->start_animation (20);
+    $animation->pause_animation;
+    is ( $animation->period, 20, 'Animation period' );
+}
+
+{
+    my $balloon = $mw->Balloon ( -initwait => 10 );
+    isa_ok ( $balloon, 'Tk::Tk86::Balloon' );
+    my $label = $mw->Label ( -text => 'target' );
+    $label->pack;
+    $mw->updateIdletasks;
+    $balloon->attach ( $label, -msg => 'hint' );
+    $balloon->{_client} = $label;
+    $balloon->show;
+    is ( $balloon->message, 'hint', 'Balloon message' );
+    $balloon->hide;
+    is ( $balloon->GetOption ( '-balloonmsg', $label ), 'hint', 'Balloon client option' );
+}
+
+{
+    my $dir  = tempdir ( CLEANUP => 1 );
+    my $list = $mw->Dirlist ( -directory => $dir );
+    isa_ok ( $list, 'Tk::Tk86::Dirlist' );
+    ok     ( $list->infoExists ( $list->fullpath ($dir) ), 'Dirlist root entry' );
+}
+
+{
+    my $box = $mw->FBox ( -title => 'Choose', -initialdir => '.' );
+    isa_ok ( $box, 'Tk::Tk86::FBox' );
+    isa_ok ( $box, 'Tk::Tk86::FileSelect' );
+    $box->destroy;
+}
+
+{
+    require Tk::Tk86::AddScrollbars;
+    require Tk::Tk86::widgets;
+    Tk::Tk86::widgets->import (qw(Button Label Menu));
+    ok ( Tk::Tk86::Button->can ('new'), 'widgets loader loaded Button' );
+}
+
+$mw->destroy;
+done_testing ();

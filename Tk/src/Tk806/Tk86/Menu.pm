@@ -150,6 +150,27 @@ sub invoke ( $self, $index ) {
     return Tk::Tk86::invoke ( $self->{_path}, 'invoke', $index );
 }
 
+sub clone ( $self, $parent = undef, %args ) {
+    $self->_require_alive;
+    $parent //= $self->Parent;
+    $args{-tearoff} //= 0;
+    my $new  = ref($self)->new ( $parent, %args );
+    my $last = $self->index ('end');
+    for my $index ( 0 .. $last ) {
+        my $type = eval { Tk::Tk86::invoke ( $self->{_path}, 'type', $index ) };
+        next unless defined($type) && length($type) && $type ne 'tearoff';
+        my %options;
+        for my $option (qw(-label -accelerator -underline -state -image -compound -columnbreak)) {
+            my $value = eval { Tk::Tk86::invoke ( $self->{_path}, 'entrycget', $index, $option ) };
+            $options{$option} = $value if defined($value) && length($value);
+        }
+        my $callback = $self->{_entry_callbacks}{$index}{-command};
+        $options{-command} = $callback->[1] if $callback;
+        $new->add ( $type, %options );
+    }
+    return $new;
+}
+
 sub AddItems ( $self, @items ) {
     for my $item (@items) {
         if ( !ref($item) ) {

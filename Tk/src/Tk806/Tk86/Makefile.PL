@@ -165,13 +165,19 @@ my $libs =
     . ( $system_jpeg_libs ? " $system_jpeg_libs" : '' ) . ' -lm';
 
 my %widget_pm = map { $_ => '$(INST_LIB)/Tk/Tk86/' . $_ } qw(
-    Adjuster.pm Binary.pm Bitmap.pm BrowseEntry.pm Button.pm Canvas.pm Checkbutton.pm ColorDialog.pm
-    ColorEditor.pm ColorSelect.pm Dialog.pm DialogBox.pm Entry.pm ErrorDialog.pm FileSelect.pm
-    FloatEntry.pm Font.pm FontChooser.pm Frame.pm HList.pm IconList.pm Image.pm Label.pm LabEntry.pm LabFrame.pm
+    AddScrollbars.pm Adjuster.pm After.pm Animation.pm Balloon.pm Binary.pm Bitmap.pm
+    BrowseEntry.pm Button.pm Callback.pm Canvas.pm Checkbutton.pm Clipboard.pm ColorDialog.pm
+    ColorEditor.pm ColorSelect.pm Dialog.pm DialogBox.pm DirTree.pm DirTreeDialog.pm Dirlist.pm
+    DummyEncode.pm Entry.pm ErrorDialog.pm Ev.pm FBox.pm FDialog.pm FileSelect.pm
+    FloatEntry.pm Font.pm FontChooser.pm Frame.pm HList.pm IconList.pm Image.pm ItemStyle.pm
+    Label.pm LabEntry.pm LabFrame.pm
     Labelframe.pm LabRadiobutton.pm Listbox.pm
-    MainWindow.pm Menu.pm Menubutton.pm Message.pm MsgBox.pm NoteBook.pm Optionmenu.pm Panedwindow.pm
-    Photo.pm ProgressBar.pm Radiobutton.pm ROText.pm Scale.pm Scrolled.pm Scrollbar.pm Spinbox.pm
-    Table.pm Text.pm TextEdit.pm TextUndo.pm Tiler.pm TList.pm Toplevel.pm Variable.pm Widget.pm
+    MainWindow.pm Menu.pm Menubar.pm Menubutton.pm Message.pm MsgBox.pm NBFrame.pm NoteBook.pm
+    Optionmenu.pm Pane.pm Panedwindow.pm
+    Photo.pm Pixmap.pm Pretty.pm ProgressBar.pm Radiobutton.pm ROText.pm Region.pm Reindex.pm
+    ReindexedROText.pm ReindexedText.pm Scale.pm Scrolled.pm Scrollbar.pm Spinbox.pm
+    Stats.pm Table.pm Text.pm TextEdit.pm TextList.pm TextUndo.pm Tiler.pm TixGrid.pm TixPixmap.pm
+    TList.pm Toplevel.pm Trace.pm Tree.pm Variable.pm Widget.pm Wm.pm X11Font.pm Xrm.pm widgets.pm
 );
 
 my @ttk_modules = qw(

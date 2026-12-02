@@ -3,9 +3,11 @@ use v5.44;
 use Carp;
 use Symbol ();
 use XSLoader;
+use Exporter         qw(import);
 use Tk::Tk86::Binary ();
 
-our $VERSION = '0.01';
+our $VERSION   = '0.01';
+our @EXPORT_OK = qw(MainLoop tkinit);
 my %AFTER_CALLBACKS;
 my %FILE_EVENTS;
 my %FILE_MODE_INDEX = ( readable => 0, writable => 1, exception => 2 );
@@ -272,6 +274,15 @@ sub fontChooser (%args) {
 sub mainLoop () {
     _main_loop ();
     return;
+}
+
+sub MainLoop {
+    return mainLoop ();
+}
+
+sub tkinit {
+    require Tk::Tk86::MainWindow;
+    return Tk::Tk86::MainWindow->new (@_);
 }
 
 sub resetAfterCallbacks () {

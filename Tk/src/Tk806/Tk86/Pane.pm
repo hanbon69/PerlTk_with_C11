@@ -1,0 +1,104 @@
+package Tk::Tk86::Pane;
+use v5.44;
+use Carp ();
+use parent 'Tk::Tk86::Frame';
+use Tk::Tk86            ();
+use Tk::Tk86::Canvas    ();
+use Tk::Tk86::Scrollbar ();
+use Tk::Tk86::Frame     ();
+
+sub new ( $class, $parent, %args ) {
+    my %frame_args;
+    for my $name ( keys %args ) {
+        $frame_args{$name} = delete $args{$name}
+            if $name =~ /\A-(?:background|borderwidth|relief|width|height)\z/;
+    }
+    my $self   = $class->_create ( $parent, 'frame', 'pane', %frame_args );
+    my $canvas = Tk::Tk86::Canvas->new    ( $self, -highlightthickness => 0 );
+    my $xsb    = Tk::Tk86::Scrollbar->new ( $self, -orient             => 'horizontal' );
+    my $ysb    = Tk::Tk86::Scrollbar->new ( $self, -orient             => 'vertical' );
+    my $inner  = Tk::Tk86::Frame->new ($canvas);
+    $canvas->pack      ( -side => 'top',    -expand => 1, -fill => 'both' );
+    $ysb->pack         ( -side => 'right',  -fill   => 'y' );
+    $xsb->pack         ( -side => 'bottom', -fill   => 'x' );
+    $canvas->configure ( -xscrollcommand => [ 'set',   $xsb ] );
+    $canvas->configure ( -yscrollcommand => [ 'set',   $ysb ] );
+    $xsb->configure    ( -command        => [ 'xview', $canvas ] );
+    $ysb->configure    ( -command        => [ 'yview', $canvas ] );
+    my $window = $canvas->createWindow ( 0, 0, -anchor => 'nw', -window => $inner );
+    $self->{_canvas}      = $canvas;
+    $self->{_inner}       = $inner;
+    $self->{_window}      = $window;
+    $self->{_options}     = {};
+    $self->{_options}{$_} = $args{$_} for keys %args;
+    $self->Advertise ( 'frame'      => $inner );
+    $self->Advertise ( 'canvas'     => $canvas );
+    $self->Advertise ( 'xscrollbar' => $xsb );
+    $self->Advertise ( 'yscrollbar' => $ysb );
+    $inner->bind     ( '<Configure>', sub { $self->_layout } );
+    $self->_layout;
+    return $self;
+}
+
+sub _layout ($self) {
+    return unless $self->{_inner} && $self->{_inner}->Exists;
+    my ( $width, $height ) = ( $self->{_inner}->ReqWidth, $self->{_inner}->ReqHeight );
+    $width  ||= 1;
+    $height ||= 1;
+    $self->{_canvas}->configure     ( -scrollregion => [ 0, 0, $width, $height ] );
+    $self->{_canvas}->itemconfigure ( $self->{_window}, -width => $width, -height => $height );
+    return;
+}
+
+sub slave ($self) { return $self->{_inner} }
+
+sub pack ( $self, @args ) {
+    if ( @args && $args[0] =~ /\A(?:propagate|slaves)\z/ ) {
+        return $self->{_inner}->pack (@args);
+    }
+    return $self->SUPER::pack (@args);
+}
+
+sub grid ( $self, @args ) {
+    if (   @args
+        && $args[0] =~ /\A(?:bbox|columnconfigure|location|propagate|rowconfigure|size|slaves)\z/ )
+    {
+        return $self->{_inner}->grid (@args);
+    }
+    return $self->SUPER::grid (@args);
+}
+
+sub xview ( $self, @args ) { return $self->{_canvas}->xview (@args) }
+sub yview ( $self, @args ) { return $self->{_canvas}->yview (@args) }
+
+sub see ( $self, @args ) {
+    return $self->{_inner}->see (@args) if $self->{_inner}->can ('see');
+    return;
+}
+
+sub configure ( $self, @args ) {
+    if ( @args == 1 && !ref( $args[0] ) ) {
+        return [
+            $args[0], $args[0], ucfirst( substr( $args[0], 1 ) ),
+            undef,    $self->cget ( $args[0] )
+            ]
+            if $args[0] =~ /\A-(?:sticky|gridded|xscrollcommand|yscrollcommand)\z/;
+    }
+    Carp::croak ('odd number of arguments to configure') if @args % 2;
+    my %args = @args;
+    my %pane;
+    for my $name ( keys %args ) {
+        $pane{$name} = delete $args{$name}
+            if $name =~ /\A-(?:sticky|gridded|xscrollcommand|yscrollcommand)\z/;
+    }
+    $self->{_options}{$_} = $pane{$_} for keys %pane;
+    $self->SUPER::configure (%args) if %args;
+    return $self;
+}
+
+sub cget ( $self, $option ) {
+    return $self->{_options}{$option} if exists $self->{_options}{$option};
+    return $self->SUPER::cget ($option);
+}
+
+1;

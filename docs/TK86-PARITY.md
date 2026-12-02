@@ -42,9 +42,16 @@
 | TList | 부분 구현 | Listbox 기반 엔트리 insert/delete/entrycget/selection/anchor/see 기본 |
 | HList | 부분 구현 | Canvas 기반 add/info/entrycget/hide/show/selection/anchor/header 기본 |
 | FloatEntry | 부분 구현 | Entry 기반 value·invoke·post/unpost·FocusIn 기본 |
+| TixGrid·ItemStyle | 부분 구현 | 2차원 셀 set/get/unset/size/selection/nearest·헤더 style 기본 |
+| Pixmap·TixPixmap | 부분 구현 | XPM 파서와 Photo 기반 Pixmap 이미지 |
+| Tree·DirTree·Dirlist | 부분 구현 | HList 기반 계층 트리·디렉터리 탐색·DirTreeDialog |
+| Balloon·NBFrame·Pane | 부분 구현 | 풍선 도움말·탭 프레임·스크롤 가능한 Pane |
+| TextList·Reindex* | 부분 구현 | Text 기반 목록 API와 Reindex 파생 클래스 |
+| Animation | 부분 구현 | Photo 프레임·재생·주기·중지 기본 |
+| FBox·FDialog | 부분 구현 | FileSelect 기반 파일 선택 래퍼 |
 | LabEntry·LabFrame·LabRadiobutton | 부분 구현 | 기본 Label+Entry, Label+내부 Frame, 다중 Radiobutton. `ConfigSpecs`·조회·acrosstop 배치는 미완 |
 | Font | 부분 구현 | 생성·설정·metrics·measure 기본 경로. `Pattern`·X11 field·리스트 문맥은 미완 |
-| Clipboard·After | 부분 구현 | Widget 메서드와 함수형 타이머. `Tk::After` 객체·`repeat`·자동 취소는 없음 |
+| Clipboard·After | 부분 구현 | Widget 메서드, 함수형 타이머, `Tk::Tk86::After` 객체·repeat·widget 파괴 시 취소 |
 | ttk | 부분 구현 | 18개 위젯 기본 생성·일부 동작. 전체 옵션·수명 의미는 미검증 |
 | Photo·Bitmap | 부분 구현 | 공통 Image 기반, PNG/GIF/PPM, libjpeg JPEG 읽기·쓰기, XBM Bitmap |
 | Canvas | 부분 구현 | 표준 아이템·태그·8.6 `imove`/`moveto`/`rChars`, scan/select/raise/lower |
@@ -65,11 +72,11 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 
 - `Tk::Tk86::Derived`는 `PASSIVE`·`METHOD`·`SETMETHOD`·`SELF`·`CHILDREN`·다중 대상·`ConfigDefault`·`ConfigAlias`·`Configured`까지 시험했지만, 원본의 전체 파괴 수명·복잡한 ConfigSpecs 조합은 아직 완전히 재현하지 못했다.
 - `Menu::add`와 소문자 helper는 Tcl 숫자 인덱스를 반환하고, `Menu::insert`는 현재 `undef`를 반환한다. Perl 스타일 항목은 `Command`·`Cascade` 등만 `Menu::Item` 객체로 반환한다.
-- `Menu::clone`은 Tcl 경로 문자열을 반환하며 Perl 메뉴 항목 래퍼가 없다.
+- `Menu::clone`은 새 Perl 메뉴 객체를 만들고 label·accelerator·state·callback을 복사하지만, 이미지·variable·compound 전체 의미와 완전한 항목 래퍼는 아직 단순화되어 있다.
 - `DialogBox`·`Dialog`는 기본 버튼·메시지·grab 흐름만 제공하며 원본의 모든 팝업·포커스 저장 옵션은 필수 이식 항목이다.
 - `ColorSelect`는 named color·RGB/HSB/CMY·미리보기 하위 집합을 제공하며 원본의 모든 색상 변환·팔레트 기능은 아니다.
-- `FileSelect`는 엔트리·목록 선택과 기본 필터·검증 일부를 제공하며 `FDialog`·`FBox` 래퍼와 모든 선택 동기화 의미는 아직 필수 이식 항목이다.
-- `Tk::After` 객체 스타일 API는 제공하지 않고 Widget·전역 함수 스타일만 지원한다.
+- `FileSelect`는 엔트리·목록 선택과 기본 필터·검증 일부를 제공한다. `FBox`·`FDialog`는 이를 감싸는 기본 래퍼이며, 원본의 모든 filetype·다중 선택·선택 동기화 의미는 아직 단순화되어 있다.
+- `Tk::Tk86::After`는 once/repeat·time·cancel·widget 자동 취소를 제공한다. 원본의 모든 `Tk::Callback` 문맥과 외부 취소 통지는 추가 검증이 필요하다.
 - `ROText`는 읽기 전용 키·붙여넣기 바인딩과 복사만 제공하며 기존 Perl 메뉴 통합은 없다.
 - `TextUndo`는 텍스트 스냅샷 기반 기본 undo/redo이며 태그·마크 보존과 원본의 모든 편집 메서드는 필수 이식 항목이다.
 - `BrowseEntry`는 choices·목록 선택·listcmd/browsecmd·variable·state 기본 경로를 제공한다. grab·키보드 탐색·autolimitheight의 전체 의미·레거시 style 세부는 남아 있다.
@@ -83,11 +90,18 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 - `IconList`는 아이콘/텍스트 목록과 선택의 기본 경로를 제공한다. 이미지 아이콘·마우스/키보드 탐색·자동 스캔·다중 선택 세부는 아직 단순화되어 있다.
 - `ColorEditor`는 ColorSelect 내장과 color/highlight/widgets/command·Apply/Close 기본 경로를 제공한다. 원본의 팔레트 메뉴·상태 창·전체 색상 attribute 메뉴는 아직 단순화되어 있다.
 - `TList`는 Listbox 기반의 평면 목록 API를 제공한다. Tix TList의 계층 entry·drag/drop·entry type·세밀한 selection 의미는 아직 아니다.
-- `HList`는 Canvas 기반의 평면 행 목록과 header 기본형을 제공한다. 계층형 자식 배치·column resize·drag/drop·indicator·entry style 전체는 아직 아니다.
+- `HList`는 Canvas 기반의 평면 행 목록, header, indicator와 Tree 확장 지점을 제공한다. column resize·drag/drop·entry style 전체는 아직 아니다.
 - `FloatEntry`는 Entry 기반 value·invoke·post/unpost를 제공한다. 원본의 focus/grab·selection 세부와 TixGrid 통합은 추가 보완이 필요하다.
+- `TixGrid`는 2차원 셀·selection·nearest·format 기본형을 제공한다. 셀 편집기·이미지 셀·drag/drop·세밀한 화면 스크롤은 아직 아니다.
+- `Tree`는 `OpenCmd`·`CloseCmd`·모드·indicator 기본형을 제공한다. 실제 이미지 indicator·키보드 탐색·동적 자식 로딩은 추가 보완이 필요하다.
+- `DirTree`·`Dirlist`는 디렉터리 탐색 기본 경로를 제공한다. 대량 디렉터리 지연 로딩·심볼릭 링크·정렬 옵션은 단순화되어 있다.
+- `Balloon`은 attach/message/show/hide 기본형을 제공한다. 화면 경계·다중 모니터 위치 보정과 상태바 통합은 아직 아니다.
+- `NBFrame`·`Pane`은 탭 페이지와 스크롤 가능한 내부 Frame 기본형을 제공한다. 동적 레이아웃·sticky/scroll 자동 숨김은 추가 보완이 필요하다.
+- `TextList`는 Text 기반 0기반 목록 API와 selection 기본형을 제공한다. 읽기 전용 바인딩·태그 보존·원본의 모든 편집 동작은 단순화되어 있다.
+- `Animation`은 Photo 프레임·재생·주기·중지 기본형을 제공한다. GIF 다중 프레임 자동 분해와 disposal 의미는 아직 아니다.
 - `Scrolled`는 기본 스크롤바 배치와 내부 위젯 위임만 제공하며 `o` 자동 숨김은 필수 이식 항목이다. 기존 위젯에 붙는 `AddScrollbars`는 기본 부착·재배치까지 구현했고 자동 숨김·코너 처리는 남아 있다.
 - Canvas `group`/`grid`는 기존 Tk 8.4 포크의 사용자 정의 아이템이며 업스트림 Tcl/Tk 8.6에는 없다. 별도 이식이나 호환 에뮬레이션이 필요하다.
-- Tix 코어(HList·TList·TixGrid·TixPixmap·ItemStyle 등)는 아직 이식하지 않았다. Tixish 계열 중 LabFrame·DialogBox만 부분 제공한다.
+- Tix 코어(HList·TList·TixGrid·TixPixmap·ItemStyle)와 Tixish 계열(Tree·DirTree·Balloon·NBFrame 등)은 기본 모듈·생성 경로를 제공한다. 원본 Tix의 모든 옵션·이미지·drag/drop·수명 의미는 아직 완전히 재현하지 못했다.
 - 기존 `Tk.xs`·글루 함수가 제공하는 API를 Tk86에서 독립적으로 재현해야 하며, 기존 Tk 구현을 런타임에 호출하지 않는 것이 원칙이다.
 - Perl/Tk의 컨텍스트별 리스트·배열 참조 반환과 모든 `Tk::Submethods` 이름은 필수 호환 항목이다.
 - callback 명령의 외부 rename/delete, 위젯 자동·외부 파괴, widget별 after 취소, tagBind 정리, PerlIO 버퍼링, IO 예외 정리는 별도 회귀 검증이 필요하다.
@@ -113,7 +127,7 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 2. callback widget-first 인자, `Tk::Callback`/`Tk::Ev`, 배열 callback·tagBind 추적
 3. 컨텍스트별 리스트·배열 참조와 위젯 객체 반환, 전역 `MainWindow`/`MainLoop`/Exporter
 4. 핵심 위젯 옵션·오류 행렬과 WM·geometry manager 회귀
-5. 누락 위젯·Tix/TixPixmap·Canvas `group`/`grid`
+5. Tix·TixPixmap 기본형 완료, Canvas `group`/`grid`와 각 위젯 세부 API 보완
 6. callback·widget·after·fileevent·IO·변수·이미지 수명과 실패 경로 회귀
 7. Tk86 단독 설치·실행과 두 백엔드 병행 설치에서의 별도 프로세스 검증
 8. Tk86 전용 POD·데모·이미지 리소스 정비
@@ -125,5 +139,5 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 - 번들 JPEG 6b: **20개 프로그램·581건 통과**, 동적 libjpeg 의존성 없음
 - Tk86 ASan/UBSan: **20개 프로그램·581건 통과**
 - Tk86 GCC `-fanalyzer`: 진단 0건
-- 위젯 공통 호환성·Lab/BrowseEntry/ProgressBar/MsgBox/Table/NoteBook/TextEdit/Tiler/Adjuster/IconList/ColorEditor/TList/HList/FloatEntry 추가 후 8.6.18 빌드: **38개 프로그램·803건 통과**
+- 위젯 공통 호환성·Lab/BrowseEntry/ProgressBar/MsgBox/Table/NoteBook/TextEdit/Tiler/Adjuster/IconList/ColorEditor/TList/HList/FloatEntry/TixGrid/Pixmap/Tree/DirTree/Dirlist/Balloon/NBFrame/Pane/TextList/Animation/FBox와 After/Wm/Trace/Region/X11Font/Xrm/Callback/Ev 추가 후 8.6.18 빌드: **45개 프로그램·904건 통과**
 - 기존 Tk 8.4 기준선: **76개 프로그램·4309건 통과**

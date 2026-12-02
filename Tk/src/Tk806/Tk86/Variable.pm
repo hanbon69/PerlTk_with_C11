@@ -117,6 +117,7 @@ sub _tcl_value ($self) {
 
 sub _store_from_tcl ( $self, $value ) {
     return if $self->{_syncing} || $self->{_destroyed};
+    $value = $self->_run_trace ( 'w', undef, $value );
     $self->{_value} = $value;
     return;
 }
@@ -126,11 +127,47 @@ sub TIESCALAR ( $class, $target, $name ) {
 }
 
 sub FETCH ($self) {
-    return $self->{_value};
+    return $self->_run_trace ( 'r', undef, $self->{_value} );
+}
+
+sub AddTrace ( $self, $operations, $callback ) {
+    for my $op ( split //, $operations ) {
+        croak ("invalid Tk86 trace operation: $op") unless $op =~ /[rwu]/;
+        push @{ $self->{_traces}{$op} }, $callback;
+    }
+    return $self;
+}
+
+sub RemoveTrace ( $self, $operations = 'rwu' ) {
+    for my $op ( split //, $operations ) {
+        delete $self->{_traces}{$op};
+    }
+    return $self;
+}
+
+sub TraceInfo ( $self, $operation = undef ) {
+    if ( defined($operation) ) {
+        return @{ $self->{_traces}{$operation} // [] };
+    }
+    return %{ $self->{_traces} // {} };
+}
+
+sub _run_trace ( $self, $op, $index, $value ) {
+    return $value if $self->{_syncing} || $self->{_destroyed};
+    my $traces = $self->{_traces}{$op} or return $value;
+    for my $stored ( reverse @{$traces} ) {
+        my @callback = ref($stored) eq 'ARRAY' ? @{$stored} : ($stored);
+        my $sub      = shift @callback;
+        next unless ref($sub) eq 'CODE';
+        my $result = $sub-> ( $index, $value, $op, @callback );
+        $value = $result if defined($result);
+    }
+    return $value;
 }
 
 sub STORE ( $self, $value ) {
     return $value if $self->{_syncing} || $self->{_destroyed};
+    $value = $self->_run_trace ( 'w', undef, $value );
     my $previous = $self->{_value};
     $self->{_value} = $value;
     my $ok    = eval { $self->_sync_to_tcl; 1 };
@@ -163,6 +200,7 @@ sub Release ($self) {
 
 sub Detach ($self) {
     return if $self->{_destroyed};
+    $self->_run_trace ( 'u', undef, $self->{_value} );
     my $target = $self->{_target};
     my $type   = ref($target);
     {
@@ -234,10 +272,11 @@ sub TIEARRAY ( $class, $target, $name ) {
 }
 
 sub FETCH ( $self, $index ) {
-    return $self->{_value}[$index];
+    return $self->_run_trace ( 'r', $index, $self->{_value}[$index] );
 }
 
 sub STORE ( $self, $index, $value ) {
+    $value = $self->_run_trace ( 'w', $index, $value );
     $self->{_value}[$index] = $value;
     $self->_sync_to_tcl;
     return $value;
@@ -320,7 +359,8 @@ sub _tcl_value ($self) {
 
 sub _store_from_tcl ( $self, $value ) {
     return if $self->{_syncing} || $self->{_destroyed};
-    $self->{_value} = ref($value) eq 'ARRAY' ? $value : [ Tk::Tk86::splitList ($value) ];
+    my $list = ref($value) eq 'ARRAY' ? $value : [ Tk::Tk86::splitList ($value) ];
+    $self->{_value} = [ map { $self->_run_trace ( 'w', undef, $_ ) } @{$list} ];
     return;
 }
 
@@ -345,10 +385,11 @@ sub TIEHASH ( $class, $target, $name ) {
 }
 
 sub FETCH ( $self, $key ) {
-    return $self->{_value}{$key};
+    return $self->_run_trace ( 'r', $key, $self->{_value}{$key} );
 }
 
 sub STORE ( $self, $key, $value ) {
+    $value = $self->_run_trace ( 'w', $key, $value );
     $self->{_value}{$key} = $value;
     $self->_sync_to_tcl;
     return $value;

@@ -75,12 +75,21 @@ sub entrycget ( $self, $name, $option ) {
 
 sub entryconfigure ( $self, $name, %args ) {
     my $entry = $self->_entry ($name) or return $self;
-    $entry->{text} = $args{-text} if exists $args{-text};
+    $self->_validate_style ( $args{-style} ) if exists $args{-style};
+    $entry->{text} = $args{-text}            if exists $args{-text};
     $self->_draw;
     return $self;
 }
 
+sub _validate_style ( $self, $style ) {
+    return unless defined($style);
+    return if ref($style)  && eval { $style->isa ('Tk::Tk86::ItemStyle') };
+    return if !ref($style) && $style =~ /\A(?:text|window|image)\z/;
+    Carp::croak (qq{Display style "$style" not found});
+}
+
 sub headerCreate ( $self, $index, %args ) {
+    $self->_validate_style ( $args{-style} ) if exists $args{-style};
     $self->{_headers}{$index} = {%args};
     $self->{_header} = 1;
     return $index;
@@ -102,6 +111,22 @@ sub infoBbox ( $self, $name ) {
     return wantarray ? @bbox : \@bbox;
 }
 
+sub _parent_name ($name) {
+    return '' unless defined($name) && $name =~ /\./;
+    $name =~ s/\.[^.]*\z//;
+    return $name;
+}
+
+sub _children_names ( $self, $name ) {
+    $name //= '';
+    my @children;
+    for my $entry ( @{ $self->{_entries} } ) {
+        next unless _parent_name ( $entry->{name} ) eq $name;
+        push @children, $entry->{name};
+    }
+    return @children;
+}
+
 sub info ( $self, $what, @args ) {
     if ( $what eq 'bbox' ) {
         my $entry = $self->_entry ( $args[0] ) or return;
@@ -117,13 +142,64 @@ sub info ( $self, $what, @args ) {
         my $entry = $self->_entry ( $args[0] ) or return 0;
         return $entry->{hidden};
     }
+    if ( $what eq 'exists' ) {
+        return $self->_entry ( $args[0] ) ? 1 : 0;
+    }
     if ( $what eq 'selection' ) {
         return map { $_->{name} } @{ $self->{_selection} };
     }
-    if ( $what eq 'children' || $what eq 'parent' ) {
-        return;
+    if ( $what eq 'children' ) {
+        return $self->_children_names ( $args[0] );
+    }
+    if ( $what eq 'parent' ) {
+        my $entry = $self->_entry ( $args[0] ) or return;
+        return _parent_name ( $entry->{name} );
     }
     return;
+}
+
+sub infoChildren ( $self, $name = undef ) {
+    return $self->info ( 'children', $name );
+}
+
+sub infoExists ( $self, $name ) {
+    return $self->info ( 'exists', $name );
+}
+
+sub infoHidden ( $self, $name ) {
+    return $self->info ( 'hidden', $name );
+}
+
+sub indicatorCreate ( $self, $name, %args ) {
+    my $entry = $self->_entry ($name) or return;
+    $entry->{indicator} = {%args};
+    $self->_draw;
+    return $name;
+}
+
+sub indicatorConfigure ( $self, $name, %args ) {
+    my $entry = $self->_entry ($name) or return;
+    $entry->{indicator} //= {};
+    @{ $entry->{indicator} }{ keys %args } = values %args;
+    $self->_draw;
+    return $self;
+}
+
+sub indicatorDelete ( $self, $name ) {
+    my $entry = $self->_entry ($name) or return;
+    delete $entry->{indicator};
+    $self->_draw;
+    return;
+}
+
+sub indicatorExists ( $self, $name ) {
+    my $entry = $self->_entry ($name) or return 0;
+    return $entry->{indicator} ? 1 : 0;
+}
+
+sub privateData ($self) {
+    $self->{_private_data} //= {};
+    return $self->{_private_data};
 }
 
 sub infoSelection ($self) {
@@ -207,13 +283,30 @@ sub see ( $self, $name ) {
     return;
 }
 
+sub _ancestor_hidden ( $self, $name ) {
+    my $parent = _parent_name ($name);
+    while ( defined($parent) && length($parent) ) {
+        my $entry = $self->_entry ($parent) or last;
+        return 1 if $entry->{hidden};
+        $parent = _parent_name ($parent);
+    }
+    return 0;
+}
+
 sub _draw ($self) {
     my $canvas = $self->Subwidget ('canvas');
     $canvas->delete ('all');
     my $y = 0;
     for my $entry ( @{ $self->{_entries} } ) {
-        next if $entry->{hidden};
-        my $item = $canvas->createText ( 4, $y + 2, -text => $entry->{text}, -anchor => 'nw' );
+        next if $entry->{hidden} || $self->_ancestor_hidden ( $entry->{name} );
+        my $depth = ( $entry->{name} =~ tr/././ );
+        my $x     = 4 + $depth * 16;
+        if ( $entry->{indicator} ) {
+            my $glyph = $entry->{indicator}{-text} // '+';
+            $canvas->createText ( $x, $y + 2, -text => $glyph, -anchor => 'nw' );
+            $x += 14;
+        }
+        my $item = $canvas->createText ( $x, $y + 2, -text => $entry->{text}, -anchor => 'nw' );
         $entry->{item} = $item;
         $y += 20;
     }

@@ -340,7 +340,10 @@ LeakSanitizer는 Perl 인터프리터가 계장되지 않아 인터프리터 자
 - `TList`의 엔트리·선택·anchor 기본 회귀를 추가했다.
 - `HList`의 entry·selection·header·hide/show 기본 회귀를 추가했다.
 - `FloatEntry`의 value·invoke·post/unpost 회귀를 추가했다.
-- 현재 8.6.18 빌드에서 Tk86 **38개 프로그램·803건 통과**.
+- `TixGrid`·`Pixmap`·`Tree`·`DirTree`·`Dirlist`·`ItemStyle` 회귀를 추가했다.
+- `Balloon`·`NBFrame`·`Pane`·`TextList`·`Animation`·`FBox` 회귀를 추가했다.
+- `After`·`Trace`·`Wm`·`Region`·`X11Font`·`Xrm`·`Callback`·`Ev` 회귀를 추가했다.
+- 현재 8.6.18 빌드에서 Tk86 **45개 프로그램·904건 통과**.
 - 코드·테스트 구현은 위 호환성 보강 범위까지만 진행했으며, 전체 위젯 이식은 아직 완료하지 않았다.
 
 ## 25. 남은 제한

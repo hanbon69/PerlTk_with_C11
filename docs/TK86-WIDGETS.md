@@ -16,12 +16,15 @@
 
 ### 복합·파생 위젯
 
-- BrowseEntry
-- ColorDialog, ColorSelect, Dialog, DialogBox, ErrorDialog, FileSelect
+- BrowseEntry, FBox, FDialog, FileSelect
+- ColorDialog, ColorSelect, Dialog, DialogBox, ErrorDialog
 - LabEntry, LabFrame, LabRadiobutton
-- MsgBox
-- NoteBook
-- Adjuster, ColorEditor, FloatEntry, HList, IconList, Optionmenu, ProgressBar, ROText, Scrolled, Table, TextEdit, TextUndo, Tiler, TList
+- MsgBox, NoteBook, NBFrame, Pane
+- Adjuster, ColorEditor, FloatEntry, HList, IconList, Optionmenu, ProgressBar, ROText,
+  Scrolled, Table, TextEdit, TextList, TextUndo, Tiler, TList
+- TixGrid, ItemStyle, Pixmap, TixPixmap
+- Tree, DirTree, Dirlist, DirTreeDialog
+- Balloon, Animation
 
 LabEntry·LabFrame·LabRadiobutton은 기본 생성과 옵션 위임까지만 구현됐다. `ConfigSpecs`·`Delegates` 기반 전체 동작은 아직 아니다.
 
@@ -54,27 +57,26 @@ LabEntry·LabFrame·LabRadiobutton은 기본 생성과 옵션 위임까지만 �
 
 기존 우선순위 1의 복합 위젯은 모두 기본 모듈·API가 추가되었다. 각 위젯의 세부 옵션과 수명 보완은 `TK86-PARITY.md`의 알려진 격차를 따른다.
 
-## 4. 남은 위젯 — 우선순위 2
+## 4. 우선순위 2 완료
 
-Tix·파생 트리·파일 UI·특수 위젯이다.
+Tix·파생 트리·파일 UI·특수 위젯의 기본 모듈과 주요 생성·조회 경로를 추가했다.
 
-| 영역 | 패키지 |
-|---|---|
-| Tix | `Tk::TixGrid`, `Tk::ItemStyle`, `Tk::Pixmap` |
-| Tree/Dir | `Tk::Tree`, `Tk::DirTree`, `Tk::Dirlist` |
-| File UI | `Tk::FBox`, `Tk::FDialog`, `Tk::FileSelect`의 레거시 래퍼 |
-| Legacy composite | `Tk::Balloon`, `Tk::NBFrame`, `Tk::Pane`, `Tk::TextList`, `Tk::Reindex*` |
-| Animation | `Tk::Animation` |
-| 기타 | `Tk::Menu::clone`의 Perl 래퍼, `Tk::AddScrollbars` 모듈 별칭 |
+| 영역 | 패키지 | 상태 |
+|---|---|---|
+| Tix | `Tk::TixGrid`, `Tk::ItemStyle`, `Tk::Pixmap`, `Tk::TixPixmap` | 기본 구현 |
+| Tree/Dir | `Tk::Tree`, `Tk::DirTree`, `Tk::Dirlist`, `Tk::DirTreeDialog` | 기본 구현 |
+| File UI | `Tk::FBox`, `Tk::FDialog`, `Tk::FileSelect` 레거시 래퍼 | 기본 구현 |
+| Legacy composite | `Tk::Balloon`, `Tk::NBFrame`, `Tk::Pane`, `Tk::TextList`, `Tk::Reindex*` | 기본 구현 |
+| Animation | `Tk::Animation` | 기본 구현 |
+| 기타 | `Tk::Menu::clone` Perl 래퍼, `Tk::AddScrollbars` 모듈 별칭 | 기본 구현 |
 
 ## 5. 공통 지원 모듈
 
 - `Tk::Tk86::Configure`, `Submethods` — 기본형 추가
 - `Tk::Tk86::Derived`, `ConfigSpecs`, `Delegates`, `Component` — `PASSIVE`·`METHOD`·`SETMETHOD`·`SELF`·`CHILDREN`·다중 대상·`ConfigDefault`·`Configured`까지 추가, 전체 수명 의미 미완
-- `Tk::Tk86::Wm`, `Trace`, `Region`
+- `Tk::Tk86::Wm`, `Trace`, `Region`, `X11Font`, `Xrm`
 - `Tk::Tk86::AddScrollbars`, `widgets`
-- `Tk::Tk86::X11Font`, `Xrm`
-- `Tk::After` 객체, `Tk::Callback`, `Tk::Ev`
+- `Tk::Tk86::After` 객체, `Tk::Callback`, `Tk::Ev`
 - `Tk::Tk86` 전용 POD·데모·이미지 자원
 
 ## 6. 완료 판정
@@ -86,6 +88,6 @@ Tix·파생 트리·파일 UI·특수 위젯이다.
 
 ## 7. 현재 검증
 
-- Tcl/Tk 8.6.18: **38개 프로그램·803건 통과**
-- 시스템 Tcl/Tk 8.6.17: **38개 프로그램·803건 통과**
+- Tcl/Tk 8.6.18: **45개 프로그램·904건 통과**
+- 시스템 Tcl/Tk 8.6.17: **45개 프로그램·904건 통과**
 - 기존 Tk 8.4 기준선: **76개 프로그램·4309건 통과**
