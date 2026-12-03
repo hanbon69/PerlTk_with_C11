@@ -535,8 +535,9 @@ Phase 7  패키징/릴리스  : 패치셋/포크 정리
   Progressbar·Spinbox·Scale 고수준 명령을 추가했다.
 - Canvas·Text 전체 주요 명령과 Photo get/copy/transparency/blank/redither를 추가했다.
 - `WidgetOptions` registry로 모든 위젯의 네이티브·Tk86 전용 옵션을 `configure`/`cget`에 노출하고, `-bg`·`-bd` 같은 Tcl 별칭 행을 5필드 정식 행으로 정규화했다.
+- `Scrolled`·`AddScrollbars`에 `o` 자동 숨김과 재표시 동작을 추가했다.
 - `Widget::lift`가 `lift` 대신 Tcl `raise`를 호출하도록 수정했다.
-- 현재 8.6.18 빌드에서 Tk86 **50개 프로그램·1763건 통과**.
+- 현재 8.6.18 빌드에서 Tk86 **51개 프로그램·1779건 통과**.
 - Text/Canvas scrollcommand hang은 위 invoke/callback 변환 수정으로 해결됐다.
 - 전체 위젯 이식은 아직 완료하지 않았으며, 구현은 공통 위젯 기반과 `AddScrollbars`까지 진행했다.
 

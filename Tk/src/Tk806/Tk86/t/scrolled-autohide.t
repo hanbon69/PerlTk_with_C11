@@ -1,0 +1,61 @@
+use v5.44;
+use Test::More;
+use Tk::Tk86::MainWindow;
+
+plan skip_all => 'DISPLAY is required for Tk 8.6' if !$ENV{DISPLAY};
+
+my $mw = Tk::Tk86::MainWindow->new ( -title => 'Tk86 scrollbars' );
+
+my $scrolled = $mw->Scrolled ( 'Text', -scrollbars => 'osoe' );
+my $xsb      = $scrolled->Subwidget ('xscrollbar');
+my $ysb      = $scrolled->Subwidget ('yscrollbar');
+
+$scrolled->_scrollbar_set ( 'x', 0, 1 );
+is ( $xsb->manager, '', 'optional horizontal scrollbar hides when not needed' );
+$scrolled->_scrollbar_set ( 'x', 0, 0.5 );
+is ( $xsb->manager, 'pack', 'optional horizontal scrollbar appears when needed' );
+$scrolled->_scrollbar_set ( 'x', 0, 1 );
+is ( $xsb->manager, '', 'optional horizontal scrollbar hides again' );
+
+$scrolled->_scrollbar_set ( 'y', 0, 0.25 );
+is ( $ysb->manager, 'pack', 'optional vertical scrollbar appears when needed' );
+$scrolled->_scrollbar_set ( 'y', 0, 1 );
+is ( $ysb->manager, '', 'optional vertical scrollbar hides when not needed' );
+
+$scrolled->scrollbars     ('se');
+$scrolled->_scrollbar_set ( 'x', 0, 1 );
+$scrolled->_scrollbar_set ( 'y', 0, 1 );
+is ( $xsb->manager, 'pack', 'non-optional horizontal scrollbar remains visible' );
+is ( $ysb->manager, 'pack', 'non-optional vertical scrollbar remains visible' );
+
+$scrolled->scrollbars ('');
+is ( $xsb->manager, '', 'disabled horizontal scrollbar is hidden' );
+is ( $ysb->manager, '', 'disabled vertical scrollbar is hidden' );
+$scrolled->destroy;
+
+my $frame = $mw->Frame;
+my $text  = $frame->Text ( -width => 10, -height => 3 );
+$frame->AddScrollbars ($text);
+my $fx = $frame->Subwidget ('xscrollbar');
+my $fy = $frame->Subwidget ('yscrollbar');
+ok ( $fx && $fy, 'AddScrollbars creates both bars' );
+
+$frame->scrollbars     ('osow');
+$frame->_scrollbar_set ( 'x', 0, 1 );
+is ( $fx->manager, '', 'AddScrollbars optional x bar hides' );
+$frame->_scrollbar_set ( 'x', 0, 0.5 );
+is ( $fx->manager, 'pack', 'AddScrollbars optional x bar appears' );
+$frame->_scrollbar_set ( 'y', 0, 1 );
+is ( $fy->manager, '', 'AddScrollbars optional y bar hides' );
+$frame->_scrollbar_set ( 'y', 0, 0.5 );
+is ( $fy->manager, 'pack', 'AddScrollbars optional y bar appears' );
+
+$frame->scrollbars     ('sw');
+$frame->_scrollbar_set ( 'x', 0, 1 );
+$frame->_scrollbar_set ( 'y', 0, 1 );
+is ( $fx->manager, 'pack', 'AddScrollbars non-optional x bar remains' );
+is ( $fy->manager, 'pack', 'AddScrollbars non-optional y bar remains' );
+
+$frame->destroy;
+$mw->destroy;
+done_testing;

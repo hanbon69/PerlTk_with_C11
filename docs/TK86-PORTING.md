@@ -529,7 +529,7 @@ Tix 계열의 `TixGrid`·`ItemStyle`·`Pixmap`·`TixPixmap`, Tixish 계열의
 확장했다. 이어서 Tcl/Tk 8.6 고수준 계층으로 `Tk::Tk86::Tk`, `tk`·`wm`·`event`·
 `option`·`grab`, ttk theme/style/element/layout, Canvas·Text 전체 주요 명령,
 Photo get/copy/transparency/blank/redither, tk 대화상자 래퍼를 추가했다. 현재
-Tk86 회귀는 8.6.18과 시스템 8.6.17에서 각각 **50개 프로그램·1763건 통과**한다.
+Tk86 회귀는 8.6.18과 시스템 8.6.17에서 각각 **51개 프로그램·1779건 통과**한다.
 `WidgetOptions` registry와 `configure`/`cget` 병합으로 네이티브·Tk86 전용 옵션을
 모두 노출하고 Tcl 별칭 행도 정식 5필드 행으로 정규화했다. 각 위젯의 원본 세부
 동작은 `TK86-PARITY.md`의 알려진 격차에 따라 계속 보완한다.
@@ -554,7 +554,7 @@ Tk86 회귀는 8.6.18과 시스템 8.6.17에서 각각 **50개 프로그램·176
 - `TList`의 계층 entry·drag/drop·entry type·세밀한 selection 의미
 - `HList`의 계층 자식 배치·column resize·drag/drop·indicator·entry style
 - `FloatEntry`의 focus/grab·selection 세부와 TixGrid 통합
-- `AddScrollbars`의 자동 숨김·코너 처리와 기존 구현 복합위젯의 레거시 동작 완성
+- `AddScrollbars`·`Scrolled`의 코너 위젯과 기존 구현 복합위젯의 레거시 동작 완성
 - Tix·TixPixmap 세부 옵션·이미지·drag/drop 보완과 Canvas `group`/`grid`·X11/XS 필수 계층 이식
 - Tcl 채널 쓰기·변환 필터와 추가 `Tk::IO` API 확장
 - callback·widget·after·fileevent·IO·변수·이미지 수명과 실패 경로 회귀

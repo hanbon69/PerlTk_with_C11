@@ -24,6 +24,8 @@ sub new ( $class, $parent, $type, %args ) {
     $self->{_xscrollbar} = $xscrollbar;
     $self->{_yscrollbar} = $yscrollbar;
     $self->{_scrollbars} = $scrollbars;
+    $self->{_needed}     = { x => 1, y => 1 };
+    $self->{_in_layout}  = 0;
     $self->Advertise ( 'scrolled'   => $widget );
     $self->Advertise ( 'xscrollbar' => $xscrollbar );
     $self->Advertise ( 'yscrollbar' => $yscrollbar );
@@ -47,36 +49,93 @@ sub _forget ( $self, $widget ) {
     return;
 }
 
+sub _scrollbar_set ( $self, $axis, @args ) {
+    my $scrollbar = $axis eq 'x' ? $self->{_xscrollbar} : $self->{_yscrollbar};
+    Tk::Tk86::invoke ( $scrollbar->PathName, 'set', @args );
+    my ( $first, $last ) = @args;
+    my $needed = 1;
+    if ( defined($first) && defined($last) && $first <= 0 && $last >= 1 ) {
+        $needed = 0;
+    }
+    $self->{_needed}{$axis} = $needed;
+    $self->_apply_visibility unless $self->{_in_layout};
+    return;
+}
+
+sub _pack_scrollbar ( $self, $axis ) {
+    my $option = $self->{_scrollbars};
+    if ( $axis eq 'x' ) {
+        $self->{_xscrollbar}->pack (
+            -side => ( $option =~ /n/ ? 'top' : 'bottom' ),
+            -fill => 'x'
+        );
+    }
+    else {
+        $self->{_yscrollbar}->pack (
+            -side => ( $option =~ /w/ ? 'left' : 'right' ),
+            -fill => 'y'
+        );
+    }
+    return;
+}
+
+sub _apply_visibility ($self) {
+    return if $self->{_in_layout};
+    my $option     = $self->{_scrollbars};
+    my $horizontal = $option =~ /[ns]/;
+    my $vertical   = $option =~ /[ew]/;
+    my $autohide   = $option =~ /o/;
+    my $xsb        = $self->{_xscrollbar};
+    my $ysb        = $self->{_yscrollbar};
+    for my $spec ( [ 'x', $horizontal, $xsb ], [ 'y', $vertical, $ysb ] ) {
+        my ( $axis, $enabled, $scrollbar ) = @{$spec};
+        next unless $enabled;
+        my $wanted  = !$autohide || $self->{_needed}{$axis};
+        my $managed = $scrollbar->manager;
+        if ($wanted) {
+            $self->_pack_scrollbar ($axis) if ( $managed // '' ) ne 'pack';
+        }
+        elsif ( ( $managed // '' ) eq 'pack' ) {
+            $self->_forget ($scrollbar);
+        }
+    }
+    return;
+}
+
 sub _layout ($self) {
     my $widget = $self->{_scrolled};
     my $xsb    = $self->{_xscrollbar};
     my $ysb    = $self->{_yscrollbar};
     my $option = $self->{_scrollbars};
+    $self->{_in_layout} = 1;
     $self->_forget ($_) for ( $widget, $xsb, $ysb );
     my $horizontal = $option =~ /[ns]/;
     my $vertical   = $option =~ /[ew]/;
     $widget->pack ( -side => 'top', -fill => 'both', -expand => 1 );
 
     if ($horizontal) {
-        $xsb->pack         ( -side => ( $option =~ /n/ ? 'top' : 'bottom' ), -fill => 'x' );
-        $widget->configure ( -xscrollcommand => [ 'set', $xsb ] );
+        $self->_pack_scrollbar ('x');
+        $widget->configure     ( -xscrollcommand => sub { $self->_scrollbar_set ( 'x', @_ ) } );
     }
     else {
         $widget->configure ( -xscrollcommand => '' );
     }
     if ($vertical) {
-        $ysb->pack         ( -side => ( $option =~ /w/ ? 'left' : 'right' ), -fill => 'y' );
-        $widget->configure ( -yscrollcommand => [ 'set', $ysb ] );
+        $self->_pack_scrollbar ('y');
+        $widget->configure     ( -yscrollcommand => sub { $self->_scrollbar_set ( 'y', @_ ) } );
     }
     else {
         $widget->configure ( -yscrollcommand => '' );
     }
+    $self->{_in_layout} = 0;
+    $self->{_needed}    = { x => 1, y => 1 };
+    $self->_apply_visibility;
     return;
 }
 
 sub scrollbars ( $self, $option = undef ) {
     if ( defined($option) ) {
-        croak ('invalid Tk86 scrollbar placement') unless $option =~ /\A[ns]?[ew]?\z/;
+        croak ('invalid Tk86 scrollbar placement') unless $option =~ /\A[nsweo]*\z/;
         $self->{_scrollbars} = $option;
         $self->_layout;
     }

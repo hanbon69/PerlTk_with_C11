@@ -2242,6 +2242,7 @@ Tk86/t/photo86.t
 Tk86/t/photo-highlevel.t
 Tk86/t/pixmap.t
 Tk86/t/progressbar.t
+Tk86/t/scrolled-autohide.t
 Tk86/t/support.t
 Tk86/t/table.t
 Tk86/t/tcl86.t
