@@ -2247,6 +2247,7 @@ Tk86/t/progressbar.t
 Tk86/t/scrolled-autohide.t
 Tk86/t/support.t
 Tk86/t/table.t
+Tk86/t/tagbind-lifecycle.t
 Tk86/t/tcl86.t
 Tk86/t/textedit.t
 Tk86/t/tiler.t

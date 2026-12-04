@@ -1,5 +1,6 @@
 package Tk::Tk86::Text;
 use v5.44;
+use Carp ();
 use parent 'Tk::Tk86::Widget';
 use Tk::Tk86 ();
 
@@ -115,6 +116,49 @@ sub see ( $self, @args ) {
 
 sub tag ( $self, @args ) {
     return $self->_dispatch ( 'tag', @args );
+}
+
+sub tagBind ( $self, $tag, @args ) {
+    $self->_require_alive;
+    my $key = $tag;
+    if ( !@args ) {
+        return Tk::Tk86::splitList ( $self->_dispatch ( 'tag', 'bind', $tag ) );
+    }
+    if ( @args == 1 ) {
+        my $entry = $self->{_tag_bind_callbacks}{"$key\0$args[0]"};
+        return $entry->[1] if ref($entry) eq 'ARRAY';
+        return $self->_dispatch ( 'tag', 'bind', $tag, $args[0] );
+    }
+    my $sequence   = $args[0];
+    my $callback   = $args[1];
+    my $stored_key = "$key\0$sequence";
+    my $old        = $self->{_tag_bind_callbacks}{$stored_key};
+    my $old_delete = Tk::Tk86::Widget::_callback_cleanup ($old);
+    my @cleanup;
+    my $command = $self->_bind_command ( $callback, \@cleanup );
+    my $ok      = eval { $self->_dispatch ( 'tag', 'bind', $tag, $sequence, $command ); 1 };
+
+    if ( !$ok ) {
+        my $error = $@;
+        $self->_delete_callback ($_) for @cleanup;
+        Carp::croak ($error);
+    }
+    $self->_delete_callback ($old_delete);
+    if ( ref($callback) eq 'CODE' || ref($callback) eq 'ARRAY' ) {
+        $self->{_tag_bind_callbacks}{$stored_key} = [ $command, $callback, $cleanup[0] ];
+    }
+    else {
+        delete $self->{_tag_bind_callbacks}{$stored_key};
+    }
+    return $self;
+}
+
+sub _clear_callbacks ($self) {
+    for my $entry ( values %{ $self->{_tag_bind_callbacks} // {} } ) {
+        $self->_delete_callback ( Tk::Tk86::Widget::_callback_cleanup ($entry) );
+    }
+    $self->{_tag_bind_callbacks} = {};
+    return $self->SUPER::_clear_callbacks;
 }
 
 sub window ( $self, @args ) {

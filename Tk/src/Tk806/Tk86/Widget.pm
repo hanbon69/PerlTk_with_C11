@@ -65,13 +65,53 @@ sub _delete_callback ( $self, $command ) {
     return;
 }
 
+sub _bind_command ( $self, $callback, $cleanup ) {
+    my $command = '';
+    my $delete;
+    if ( defined($callback) ) {
+        if ( ref($callback) eq 'CODE' ) {
+            $command = Tk::Tk86::callback ($callback);
+            $delete  = $command;
+        }
+        elsif ( ref($callback) eq 'ARRAY' ) {
+            if ( @{$callback} && ref( $callback->[0] ) eq 'CODE' ) {
+                my ( $code, @rest ) = @{$callback};
+                $delete  = Tk::Tk86::callback ($code);
+                $command = $delete;
+                $command .= ' ' . Tk::Tk86::list ( map { _tcl_value ($_) } @rest )
+                    if @rest;
+            }
+            else {
+                $command = _tcl_callback_value ($callback);
+            }
+        }
+        elsif ( ref($callback) && $callback->can ('as_string') ) {
+            $command = $callback->as_string;
+            $delete  = $command if blessed ($callback) && $callback->isa ('Tk::Tk86::Callback');
+        }
+        else {
+            $command = $callback;
+        }
+    }
+    push @{$cleanup}, $delete if $delete;
+    return $command;
+}
+
+sub _callback_cleanup ($entry) {
+    return unless ref($entry) eq 'ARRAY';
+    return $entry->[2] if defined( $entry->[2] );
+    return $entry->[0] if ref( $entry->[1] ) eq 'CODE';
+    return;
+}
+
 sub _clear_callbacks ($self) {
     $_->_clear_callbacks for values %{ $self->{_children}      // {} };
     $_->cancel           for values %{ $self->{_after_objects} // {} };
     $self->{_after_objects} = {};
     $self->_delete_callback ($_) for values %{ $self->{_option_callbacks} // {} };
     for my $stored ( values %{ $self->{_bind_callbacks} // {} } ) {
-        $self->_delete_callback ( ref($stored) eq 'ARRAY' ? $stored->[0] : $stored );
+        my $cleanup = _callback_cleanup ($stored);
+        $self->_delete_callback ($cleanup);
     }
     $self->{_option_callbacks} = {};
     $self->{_bind_callbacks}   = {};
@@ -557,31 +597,18 @@ sub bind {
     }
     my $callback   = $args[0];
     my $old        = $self->{_bind_callbacks}{$sequence};
-    my $oldCommand = ref($old) eq 'ARRAY' ? $old->[0] : $old;
-    my $command    = '';
-    if ( defined($callback) ) {
-        if ( ref($callback) eq 'CODE' ) {
-            $command = Tk::Tk86::callback ($callback);
-        }
-        elsif ( ref($callback) eq 'ARRAY' ) {
-            $command = _tcl_callback_value ($callback);
-        }
-        elsif ( ref($callback) && $callback->can ('as_string') ) {
-            $command = $callback->as_string;
-        }
-        else {
-            $command = $callback;
-        }
-    }
-    my $ok = eval { Tk::Tk86::invoke ( 'bind', $self->{_path}, $sequence, $command ); 1 };
+    my $oldCommand = _callback_cleanup ($old);
+    my @cleanup;
+    my $command = $self->_bind_command ( $callback, \@cleanup );
+    my $ok      = eval { Tk::Tk86::invoke ( 'bind', $self->{_path}, $sequence, $command ); 1 };
     if ( !$ok ) {
         my $error = $@;
-        $self->_delete_callback ($command) if ref($callback) eq 'CODE';
+        $self->_delete_callback ($_) for @cleanup;
         croak ($error);
     }
     $self->_delete_callback ($oldCommand);
-    if ( ref($callback) eq 'CODE' ) {
-        $self->{_bind_callbacks}{$sequence} = [ $command, $callback ];
+    if ( ref($callback) eq 'CODE' || ref($callback) eq 'ARRAY' ) {
+        $self->{_bind_callbacks}{$sequence} = [ $command, $callback, $cleanup[0] ];
     }
     else {
         delete $self->{_bind_callbacks}{$sequence};
