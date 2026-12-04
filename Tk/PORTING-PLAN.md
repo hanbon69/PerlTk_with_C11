@@ -539,8 +539,10 @@ Phase 7  패키징/릴리스  : 패치셋/포크 정리
 - 모달 대화상자 grab을 `safeGrab`/`safeGrabRelease`로 감싸 미표시 창·환경 지연에서 행업하지 않도록 보완했다.
 - `Derived`에 CALLBACK·DESCENDANTS·ADVERTISED 대상, 옵션 목록 노출, ConfigChanged idle 병합·파괴 취소를 추가했다.
 - Canvas·Text `tagBind`와 배열 bind의 callback 추적·조회·교체·파괴 정리를 추가했다.
+- HList의 separator·indent·indicator·selection 모드·callback·addchild·계층 삭제를 보강했다.
+- TList의 entry 옵션·anchor·주요 표시 옵션과 TixGrid의 nearest·grid line·이미지 셀·dragsite/dropsite를 보강했다.
 - `Widget::lift`가 `lift` 대신 Tcl `raise`를 호출하도록 수정했다.
-- 현재 8.6.18 빌드에서 Tk86 **54개 프로그램·1830건 통과**.
+- 현재 8.6.18 빌드에서 Tk86 **55개 프로그램·1851건 통과**.
 - Text/Canvas scrollcommand hang은 위 invoke/callback 변환 수정으로 해결됐다.
 - 전체 위젯 이식은 아직 완료하지 않았으며, 구현은 공통 위젯 기반과 `AddScrollbars`까지 진행했다.
 

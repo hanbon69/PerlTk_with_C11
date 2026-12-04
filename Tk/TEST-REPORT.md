@@ -351,7 +351,8 @@ LeakSanitizer는 Perl 인터프리터가 계장되지 않아 인터프리터 자
 - 모달 대화상자의 안전한 grab·release와 미표시 창 grab 실패 회귀를 추가했다.
 - `Derived`의 CALLBACK·DESCENDANTS·ADVERTISED·ConfigChanged 병합·파괴 취소 회귀를 추가했다.
 - Canvas·Text `tagBind`와 배열 bind의 원본 callback 보존·파괴 정리 회귀를 추가했다.
-- 현재 8.6.18 빌드에서 Tk86 **54개 프로그램·1830건 통과**.
+- HList separator/indent/selection/callback, TList entry 옵션·anchor, TixGrid nearest·grid·dragsite 회귀를 추가했다.
+- 현재 8.6.18 빌드에서 Tk86 **55개 프로그램·1851건 통과**.
 - 코드·테스트 구현은 위 호환성 보강 범위까지만 진행했으며, 전체 위젯 이식은 아직 완료하지 않았다.
 
 ## 25. 남은 제한

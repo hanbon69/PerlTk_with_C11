@@ -159,9 +159,12 @@ sub grid ($self) {
 }
 
 sub nearest ( $self, $x, $y ) {
-    my $gx = int( $x / 80 );
-    my $gy = int( $y / 20 );
-    return unless $self->_cell ( $gx, $gy );
+    my $gx    = int( $x / 80 );
+    my $gy    = int( $y / 20 );
+    my $max_x = $self->size ('column') - 1;
+    my $max_y = $self->size ('row') - 1;
+    return if $max_x < 0 || $max_y < 0;
+    return if $gx < 0 || $gy < 0 || $gx > $max_x || $gy > $max_y;
     return ( $gx, $gy );
 }
 
@@ -302,10 +305,18 @@ sub move ( $self, $what, $from, $to ) {
     return;
 }
 
-sub sort     ($self)          { return $self }
-sub dragsite ( $self, @args ) { $self->{_dragsite} = [@args]; return }
-sub dropsite ( $self, @args ) { $self->{_dropsite} = [@args]; return }
-sub bdtype   ( $self, @args ) { $self->{_bdtype}   = [@args]; return }
+sub sort ($self) { return $self }
+
+sub dragsite ( $self, @args ) {
+    $self->{_dragsite} = [@args] if @args;
+    return @{ $self->{_dragsite} // [] };
+}
+
+sub dropsite ( $self, @args ) {
+    $self->{_dropsite} = [@args] if @args;
+    return @{ $self->{_dropsite} // [] };
+}
+sub bdtype ( $self, @args ) { $self->{_bdtype} = [@args]; return }
 
 sub geometryinfo ( $self, @args ) {
     my $canvas = $self->{_grid_canvas};
@@ -367,15 +378,40 @@ sub _draw ($self) {
     my $max_x = 0;
     my $max_y = 0;
     for my $key ( sort keys %{ $self->{_cells} } ) {
-        my $cell    = $self->{_cells}{$key};
-        my $text    = $cell->{-text} // '';
-        my $fill    = $cell->{-background} // $cell->{-bg} // '';
-        my @options = ( -text => $text, -anchor => 'nw' );
-        push @options, ( -fill => $fill )          if defined($fill) && length($fill);
-        push @options, ( -font => $cell->{-font} ) if defined( $cell->{-font} );
-        $canvas->createText ( $cell->{x} * 80 + 4, $cell->{y} * 20 + 2, @options );
+        my $cell = $self->{_cells}{$key};
+        my $x    = $cell->{x} * 80;
+        my $y    = $cell->{y} * 20;
+        if ( defined( $cell->{-image} ) ) {
+            $canvas->createImage ( $x + 2, $y + 2, -image => $cell->{-image}, -anchor => 'nw' );
+        }
+        else {
+            my $text    = $cell->{-text} // '';
+            my $fill    = $cell->{-background} // $cell->{-bg} // '';
+            my @options = ( -text => $text, -anchor => 'nw' );
+            push @options, ( -fill => $fill )          if defined($fill) && length($fill);
+            push @options, ( -font => $cell->{-font} ) if defined( $cell->{-font} );
+            $canvas->createText ( $x + 4, $y + 2, @options );
+        }
         $max_x = $cell->{x} if $cell->{x} > $max_x;
         $max_y = $cell->{y} if $cell->{y} > $max_y;
+    }
+    if ( $self->{_options}{-gridded} ) {
+        my $color = $self->{_format}{grid}{-color} // '#d0d0d0';
+        for my $x ( 0 .. $max_x + 1 ) {
+            $canvas->createLine (
+                $x * 80, 0, $x * 80, ( $max_y + 1 ) * 20,
+                -fill => $color,
+                -tags => 'grid'
+            );
+        }
+        for my $y ( 0 .. $max_y + 1 ) {
+            $canvas->createLine (
+                0, $y * 20, ( $max_x + 1 ) * 80, $y * 20,
+                -fill => $color,
+                -tags => 'grid'
+            );
+        }
+        $canvas->lower ('grid');
     }
     $canvas->configure ( -scrollregion => [ 0, 0, ( $max_x + 1 ) * 80, ( $max_y + 1 ) * 20 ] );
     return;

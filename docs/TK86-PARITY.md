@@ -95,10 +95,10 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 - `Adjuster`는 기본 separator·button과 `packAdjust`를 제공한다. 드래그에 따른 pane 크기 조절·지연 drag·restore 동작은 아직 단순화되어 있다.
 - `IconList`는 아이콘/텍스트 목록과 선택의 기본 경로를 제공한다. 이미지 아이콘·마우스/키보드 탐색·자동 스캔·다중 선택 세부는 아직 단순화되어 있다.
 - `ColorEditor`는 ColorSelect 내장과 color/highlight/widgets/command·Apply/Close 기본 경로를 제공한다. 원본의 팔레트 메뉴·상태 창·전체 색상 attribute 메뉴는 아직 단순화되어 있다.
-- `TList`는 Listbox 기반의 평면 목록 API를 제공한다. Tix TList의 계층 entry·drag/drop·entry type·세밀한 selection 의미는 아직 아니다.
-- `HList`는 Canvas 기반의 평면 행 목록, header, indicator와 Tree 확장 지점을 제공한다. column resize·drag/drop·entry style 전체는 아직 아니다.
+- `TList`는 Listbox 기반 평면 목록과 entry itemconfigure·anchor·font/height/width/select 색상 옵션을 제공한다. Tix TList의 계층 entry·drag/drop·entry type 세부는 아직 아니다.
+- `HList`는 Canvas 기반 행 목록, 사용자 separator·indent·indicator·selection 모드·browse/command callback·addchild·계층 삭제를 제공한다. column resize·drag/drop·entry style 전체는 아직 아니다.
 - `FloatEntry`는 Entry 기반 value·invoke·post/unpost를 제공한다. 원본의 focus/grab·selection 세부와 TixGrid 통합은 추가 보완이 필요하다.
-- `TixGrid`는 2차원 셀·selection·nearest·format 기본형을 제공한다. 셀 편집기·이미지 셀·drag/drop·세밀한 화면 스크롤은 아직 아니다.
+- `TixGrid`는 2차원 셀·selection·nearest·format·이미지 셀·grid line·dragsite/dropsite 기본형을 제공한다. 셀 편집기·세밀한 drag/drop 동작은 아직 아니다.
 - `Tree`는 `OpenCmd`·`CloseCmd`·모드·indicator 기본형을 제공한다. 실제 이미지 indicator·키보드 탐색·동적 자식 로딩은 추가 보완이 필요하다.
 - `DirTree`·`Dirlist`는 디렉터리 탐색 기본 경로를 제공한다. 대량 디렉터리 지연 로딩·심볼릭 링크·정렬 옵션은 단순화되어 있다.
 - `Balloon`은 attach/message/show/hide 기본형을 제공한다. 화면 경계·다중 모니터 위치 보정과 상태바 통합은 아직 아니다.
@@ -145,6 +145,6 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 - 번들 JPEG 6b: **20개 프로그램·581건 통과**, 동적 libjpeg 의존성 없음
 - Tk86 ASan/UBSan: **20개 프로그램·581건 통과**
 - Tk86 GCC `-fanalyzer`: 진단 0건
-- 위젯 공통 호환성·Lab/BrowseEntry/ProgressBar/MsgBox/Table/NoteBook/TextEdit/Tiler/Adjuster/IconList/ColorEditor/TList/HList/FloatEntry/TixGrid/Pixmap/Tree/DirTree/Dirlist/Balloon/NBFrame/Pane/TextList/Animation/FBox와 After/Wm/Trace/Region/X11Font/Xrm/Callback/Ev 추가 후 8.6.18 빌드: **54개 프로그램·1830건 통과**
-- Tcl/Tk 8.6 고수준 `tk`·`wm`·`event`·`option`·`grab`, ttk theme/style/element/layout, Canvas·Text 전체 명령, Photo 고수준 API, tk 대화상자 래퍼 포함 8.6.18·8.6.17 빌드: **54개 프로그램·1830건 통과**
+- 위젯 공통 호환성·Lab/BrowseEntry/ProgressBar/MsgBox/Table/NoteBook/TextEdit/Tiler/Adjuster/IconList/ColorEditor/TList/HList/FloatEntry/TixGrid/Pixmap/Tree/DirTree/Dirlist/Balloon/NBFrame/Pane/TextList/Animation/FBox와 After/Wm/Trace/Region/X11Font/Xrm/Callback/Ev 추가 후 8.6.18 빌드: **55개 프로그램·1851건 통과**
+- Tcl/Tk 8.6 고수준 `tk`·`wm`·`event`·`option`·`grab`, ttk theme/style/element/layout, Canvas·Text 전체 명령, Photo 고수준 API, tk 대화상자 래퍼 포함 8.6.18·8.6.17 빌드: **55개 프로그램·1851건 통과**
 - 기존 Tk 8.4 기준선: **76개 프로그램·4309건 통과**

@@ -2251,6 +2251,7 @@ Tk86/t/tagbind-lifecycle.t
 Tk86/t/tcl86.t
 Tk86/t/textedit.t
 Tk86/t/tiler.t
+Tk86/t/tix-behavior.t
 Tk86/t/tixgrid.t
 Tk86/t/tlist.t
 Tk86/t/ttk-highlevel.t
