@@ -92,10 +92,39 @@ sub _delegate_for ( $self, $method ) {
 sub _config_spec ( $self, $option ) {
     my $specs = $self->ConfigSpecs;
     my $name  = $option =~ /\A-/ ? $option : "-$option";
-    return $specs->{$name} // $specs->{$option} // $specs->{DEFAULT};
+    my $spec  = $specs->{$name} // $specs->{$option} // $specs->{DEFAULT};
+    my %seen;
+    while ( defined($spec) && !ref($spec) && $spec =~ /\A-/ && !$seen{$spec}++ ) {
+        my $next = $specs->{$spec};
+        last unless defined($next);
+        $spec = $next;
+    }
+    return $spec;
 }
 
-sub _resolve_target ( $self, $target, $option ) {
+sub _config_option ( $self, $option ) {
+    my $specs     = $self->ConfigSpecs;
+    my $name      = $option =~ /\A-/ ? $option : "-$option";
+    my $canonical = $name;
+    my $spec      = $specs->{$name} // $specs->{$option};
+    my %seen;
+    while ( defined($spec) && !ref($spec) && $spec =~ /\A-/ && !$seen{$spec}++ ) {
+        $canonical = $spec;
+        $spec      = $specs->{$spec};
+    }
+    return $canonical;
+}
+
+sub _descendants ($self) {
+    my @descendants;
+    for my $child ( $self->children ) {
+        push @descendants, $child;
+        push @descendants, $child->_descendants if $child->can ('_descendants');
+    }
+    return @descendants;
+}
+
+sub _resolve_target ( $self, $target, $option, $name = undef ) {
     return () unless defined($target);
     if ( ref($target) eq 'HASH' ) {
         my @pairs;
@@ -104,61 +133,97 @@ sub _resolve_target ( $self, $target, $option ) {
         }
         return @pairs;
     }
+    my $widget_option = defined($name) ? lc( $name =~ s/\A-//r ) : $option =~ s/\A-//r;
+    $widget_option = "-$widget_option";
     if ( blessed ($target) ) {
-        return ( [ $target, $option, 'widget' ] );
+        return ( [ $target, $widget_option, 'widget' ] );
     }
     if ( ref($target) eq 'ARRAY' ) {
         my @pairs;
         for my $item ( @{$target} ) {
-            push @pairs, $self->_resolve_target ( $item, $option );
+            push @pairs, $self->_resolve_target ( $item, $option, $name );
         }
         return @pairs;
     }
-    return ( [ $self, $option, 'self' ] )    if $target eq 'SELF';
-    return ( [ $self, $option, 'passive' ] ) if $target eq 'PASSIVE';
+    my $self_name = defined($name) ? lc( $name =~ s/\A-//r ) : $option =~ s/\A-//r;
+    $self_name = "-$self_name";
+    return ( [ $self, $self_name, 'self' ] ) if $target eq 'SELF';
+    return ( [ $self, $name // $option, 'passive' ] )  if $target eq 'PASSIVE';
+    return ( [ $self, $name // $option, 'callback' ] ) if $target eq 'CALLBACK';
     if ( $target eq 'METHOD' || $target eq 'SETMETHOD' ) {
         my $method = $option =~ s/\A-//r;
         return ( [ $self, $method, lc($target) ] );
     }
     if ( $target eq 'CHILDREN' ) {
-        return map { [ $_, $option, 'widget' ] } $self->children;
+        return map { [ $_, $widget_option, 'widget' ] } $self->children;
+    }
+    if ( $target eq 'DESCENDANTS' ) {
+        return map { [ $_, $widget_option, 'widget' ] } $self->_descendants;
     }
     if ( $target eq 'ADVERTISED' ) {
-        return map { [ $_, $option, 'widget' ] } values %{ $self->{_advertised} // {} };
+        return map { [ $_, $widget_option, 'widget' ] } values %{ $self->{_advertised} // {} };
     }
     if ( my $widget = $self->Subwidget ($target) ) {
-        return ( [ $widget, $option, 'widget' ] );
+        return ( [ $widget, $widget_option, 'widget' ] );
     }
     return;
 }
 
 sub _targets ( $self, $option ) {
-    my $spec = $self->_config_spec ($option);
+    my $spec      = $self->_config_spec ($option);
+    my $canonical = $self->_config_option ($option);
     if ( !defined($spec) ) {
         my $delegate = $self->_delegate_for ($option);
         return ( [ $delegate, $option, 'widget' ] ) if $delegate;
-        return ( [ $self,     $option, 'widget' ] );
+        return;
     }
     my $target = ref($spec) eq 'ARRAY' ? $spec->[0] : $spec;
-    my @pairs  = $self->_resolve_target ( $target, $option );
+    my $name   = ref($spec) eq 'ARRAY' ? $spec->[1] : undef;
+    my @pairs  = $self->_resolve_target ( $target, $canonical, $name );
     return @pairs if @pairs;
     my $delegate = $self->_delegate_for ($option);
     return ( [ $delegate, $option, 'widget' ] ) if $delegate;
     return;
 }
 
+sub _spec_row ( $self, $option ) {
+    my $spec = $self->_config_spec ($option);
+    return unless defined($spec) && ref($spec) eq 'ARRAY';
+    my $value = eval { $self->cget ($option) };
+    return [ $option, $spec->[1], $spec->[2], $spec->[3], $value ];
+}
+
+sub _spec_rows ($self) {
+    my @rows;
+    my $specs = $self->ConfigSpecs;
+    for my $option ( sort keys %{$specs} ) {
+        next if $option eq 'DEFAULT';
+        my $row = $self->_spec_row ($option);
+        push @rows, $row if $row;
+    }
+    return @rows;
+}
+
 sub configure ( $self, @args ) {
     if ( !@args ) {
-        return Tk::Tk86::Widget::configure ($self);
+        my $native = Tk::Tk86::Widget::configure ($self);
+        my @rows   = ref($native) eq 'ARRAY' ? @{$native} : ();
+        my %index  = map { defined( $_->[0] ) ? ( $_->[0] => $_ ) : () } @rows;
+        for my $row ( $self->_spec_rows ) {
+            if ( my $old = $index{ $row->[0] } ) {
+                @{$old} = @{$row};
+            }
+            else {
+                push @rows, $row;
+            }
+        }
+        return wantarray ? @rows : \@rows;
     }
     if ( @args == 1 ) {
         my $option = $args[0];
-        my $name   = $option =~ /\A-/ ? $option : "-$option";
-        my $specs  = $self->ConfigSpecs;
-        my $spec   = $specs->{$name} // $specs->{$option};
+        my $spec   = $self->_config_spec ($option);
         if ( defined($spec) && ref($spec) eq 'ARRAY' ) {
-            my $value = $self->cget ($option);
-            return [ $option, $spec->[1], $spec->[2], $spec->[3], $value ];
+            return $self->_spec_row ($option);
         }
         my ($pair) = $self->_targets ($option);
         return $pair->[0]->configure ( $pair->[1] ) if $pair && $pair->[2] eq 'widget';
@@ -175,6 +240,9 @@ sub configure ( $self, @args ) {
                 my ( $target, $name, $kind ) = @{$pair};
                 if ( $kind eq 'passive' ) {
                     $self->{_passive_config}{$name} = $args{$option};
+                }
+                elsif ( $kind eq 'callback' ) {
+                    $self->{_callback_config}{$name} = $args{$option};
                 }
                 elsif ( $kind eq 'method' || $kind eq 'setmethod' ) {
                     $self->$name ( $args{$option} );
@@ -200,12 +268,51 @@ sub configure ( $self, @args ) {
 }
 
 sub Configured ( $self, $args, $changed ) {
-    $self->afterIdle ( sub { $self->ConfigChanged ( $args, $changed ) } ) if %{$changed};
+    return exists $self->{_config_specs} unless %{$changed};
+    $self->{_pending_args}    = { %{ $self->{_pending_args}    // {} }, %{$args} };
+    $self->{_pending_changed} = { %{ $self->{_pending_changed} // {} }, %{$changed} };
+    return exists $self->{_config_specs} if $self->{_config_changed_after};
+    $self->{_config_changed_after} = $self->afterIdle (
+        sub {
+            delete $self->{_config_changed_after};
+            return if $self->{_destroyed};
+            my $pending_args    = delete $self->{_pending_args}    // {};
+            my $pending_changed = delete $self->{_pending_changed} // {};
+            $self->ConfigChanged ( $pending_args, $pending_changed );
+            return;
+        }
+    );
     return exists $self->{_config_specs};
 }
 
 sub ConfigChanged ( $self, $args, $changed ) {
     return;
+}
+
+sub Callback ( $self, $option, @args ) {
+    my $spec = $self->_config_spec ($option);
+    return unless defined($spec) && ref($spec) eq 'ARRAY' && $spec->[0] eq 'CALLBACK';
+    my $callback = $self->{_callback_config}{ $spec->[1] // $option };
+    return unless defined($callback);
+    if ( ref($callback) eq 'CODE' ) {
+        return $callback-> ( $self, @args );
+    }
+    if ( ref($callback) eq 'ARRAY' ) {
+        my ( $target, $method, @extra ) = @{$callback};
+        return $target->$method ( @extra, @args );
+    }
+    if ( ref($callback) && $callback->can ('Call') ) {
+        return $callback->Call ( $self, @args );
+    }
+    return Tk::Tk86::call ( $callback, @args );
+}
+
+sub destroy ($self) {
+    if ( my $after = delete $self->{_config_changed_after} ) {
+        eval { $self->afterCancel ($after) };
+    }
+    delete @{$self}{qw(_pending_args _pending_changed _delegates _passive_config _callback_config)};
+    return Tk::Tk86::Widget::destroy ($self);
 }
 
 sub cget ( $self, $option ) {
@@ -214,6 +321,9 @@ sub cget ( $self, $option ) {
         my ( $target, $name, $kind ) = @{ $targets[0] };
         if ( $kind eq 'passive' ) {
             return $self->{_passive_config}{$name};
+        }
+        if ( $kind eq 'callback' ) {
+            return $self->{_callback_config}{$name};
         }
         if ( $kind eq 'setmethod' ) {
             return $self->{_config_values}{$option};

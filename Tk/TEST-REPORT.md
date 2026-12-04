@@ -349,7 +349,8 @@ LeakSanitizer는 Perl 인터프리터가 계장되지 않아 인터프리터 자
 - 위젯 옵션 registry·별칭 정규화·20종 위젯의 `configure`/`cget` 노출 회귀를 추가했다.
 - `Scrolled`·`AddScrollbars`의 `o` 자동 숨김·재표시·배치 변경 회귀를 추가했다.
 - 모달 대화상자의 안전한 grab·release와 미표시 창 grab 실패 회귀를 추가했다.
-- 현재 8.6.18 빌드에서 Tk86 **52개 프로그램·1785건 통과**.
+- `Derived`의 CALLBACK·DESCENDANTS·ADVERTISED·ConfigChanged 병합·파괴 취소 회귀를 추가했다.
+- 현재 8.6.18 빌드에서 Tk86 **53개 프로그램·1819건 통과**.
 - 코드·테스트 구현은 위 호환성 보강 범위까지만 진행했으며, 전체 위젯 이식은 아직 완료하지 않았다.
 
 ## 25. 남은 제한
