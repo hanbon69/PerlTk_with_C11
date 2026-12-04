@@ -52,7 +52,7 @@ sub Show ( $self, @args ) {
     $self->_require_alive;
     $self->{_done} = 0;
     $self->deiconify;
-    Tk::Tk86::invoke ( 'grab', $self->{_path} );
+    $self->safeGrab;
     $self->{_accept}->focus;
     my $flags = Tk::Tk86::WINDOW_EVENTS | Tk::Tk86::FILE_EVENTS | Tk::Tk86::TIMER_EVENTS |
         Tk::Tk86::IDLE_EVENTS | Tk::Tk86::DONT_WAIT;
@@ -60,8 +60,8 @@ sub Show ( $self, @args ) {
         my $events = Tk::Tk86::doOneEvent ($flags);
         sleep(0.005) unless $events;
     }
-    Tk::Tk86::invoke ( 'grab', 'release', $self->{_path} ) if $self->Exists;
-    $self->withdraw                                        if $self->Exists;
+    $self->safeGrabRelease;
+    $self->withdraw if $self->Exists;
     return $self->{_result};
 }
 

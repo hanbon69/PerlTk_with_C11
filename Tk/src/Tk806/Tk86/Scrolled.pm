@@ -111,18 +111,27 @@ sub _layout ($self) {
     $self->_forget ($_) for ( $widget, $xsb, $ysb );
     my $horizontal = $option =~ /[ns]/;
     my $vertical   = $option =~ /[ew]/;
+    my $autohide   = $option =~ /o/;
     $widget->pack ( -side => 'top', -fill => 'both', -expand => 1 );
 
     if ($horizontal) {
         $self->_pack_scrollbar ('x');
-        $widget->configure     ( -xscrollcommand => sub { $self->_scrollbar_set ( 'x', @_ ) } );
+        $widget->configure (
+            -xscrollcommand => $autohide
+            ? sub { $self->_scrollbar_set ( 'x', @_ ) }
+            : [ 'set', $xsb ]
+        );
     }
     else {
         $widget->configure ( -xscrollcommand => '' );
     }
     if ($vertical) {
         $self->_pack_scrollbar ('y');
-        $widget->configure     ( -yscrollcommand => sub { $self->_scrollbar_set ( 'y', @_ ) } );
+        $widget->configure (
+            -yscrollcommand => $autohide
+            ? sub { $self->_scrollbar_set ( 'y', @_ ) }
+            : [ 'set', $ysb ]
+        );
     }
     else {
         $widget->configure ( -yscrollcommand => '' );

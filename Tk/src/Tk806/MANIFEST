@@ -2215,6 +2215,7 @@ Tk86/t/colordialog.t
 Tk86/t/coloreditor.t
 Tk86/t/compat.t
 Tk86/t/derived.t
+Tk86/t/dialog-safe-grab.t
 Tk86/t/dirtree.t
 Tk86/t/exclusive-event.t
 Tk86/t/exclusive-tk-first.t

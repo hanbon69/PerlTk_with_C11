@@ -67,6 +67,21 @@ sub wmIconphoto ( $self, @args ) {
         map { Tk::Tk86::Widget::_tcl_value ($_) } @args );
 }
 
+sub safeGrab ($self) {
+    return $self unless $self->Exists;
+    $self->updateIdletasks;
+    my $ok = eval { Tk::Tk86::invoke ( 'grab', $self->{_path} ); 1 };
+    return $self if $ok;
+    eval { Tk::Tk86::invoke ('update') };
+    eval { Tk::Tk86::invoke ( 'grab', $self->{_path} ) };
+    return $self;
+}
+
+sub safeGrabRelease ($self) {
+    eval { Tk::Tk86::invoke ( 'grab', 'release', $self->{_path} ) } if $self->Exists;
+    return $self;
+}
+
 sub protocol ( $self, $name, $callback = undef ) {
     $self->_require_alive;
     my $callbacks = $self->{_protocol_callbacks} //= {};

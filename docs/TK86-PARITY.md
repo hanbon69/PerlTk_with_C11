@@ -82,6 +82,7 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 - `ColorSelect`는 named color·RGB/HSB/CMY·미리보기 하위 집합을 제공하며 원본의 모든 색상 변환·팔레트 기능은 아니다.
 - `FileSelect`는 엔트리·목록 선택과 기본 필터·검증 일부를 제공한다. `FBox`·`FDialog`는 이를 감싸는 기본 래퍼이며, 원본의 모든 filetype·다중 선택·선택 동기화 의미는 아직 단순화되어 있다.
 - `Tk::Tk86::After`는 once/repeat·time·cancel·widget 자동 취소를 제공한다. 원본의 모든 `Tk::Callback` 문맥과 외부 취소 통지는 추가 검증이 필요하다.
+- 모달 대화상자는 표시 전 idle 갱신과 안전한 grab/release를 사용한다. 표시 불가 창에서는 grab 실패를 무시하고 대화상자 루프 자체는 계속 동작한다.
 - `ROText`는 읽기 전용 키·붙여넣기 바인딩과 복사만 제공하며 기존 Perl 메뉴 통합은 없다.
 - `TextUndo`는 텍스트 스냅샷 기반 기본 undo/redo이며 태그·마크 보존과 원본의 모든 편집 메서드는 필수 이식 항목이다.
 - `BrowseEntry`는 choices·목록 선택·listcmd/browsecmd·variable·state 기본 경로를 제공한다. grab·키보드 탐색·autolimitheight의 전체 의미·레거시 style 세부는 남아 있다.
@@ -144,6 +145,6 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 - 번들 JPEG 6b: **20개 프로그램·581건 통과**, 동적 libjpeg 의존성 없음
 - Tk86 ASan/UBSan: **20개 프로그램·581건 통과**
 - Tk86 GCC `-fanalyzer`: 진단 0건
-- 위젯 공통 호환성·Lab/BrowseEntry/ProgressBar/MsgBox/Table/NoteBook/TextEdit/Tiler/Adjuster/IconList/ColorEditor/TList/HList/FloatEntry/TixGrid/Pixmap/Tree/DirTree/Dirlist/Balloon/NBFrame/Pane/TextList/Animation/FBox와 After/Wm/Trace/Region/X11Font/Xrm/Callback/Ev 추가 후 8.6.18 빌드: **51개 프로그램·1779건 통과**
-- Tcl/Tk 8.6 고수준 `tk`·`wm`·`event`·`option`·`grab`, ttk theme/style/element/layout, Canvas·Text 전체 명령, Photo 고수준 API, tk 대화상자 래퍼 포함 8.6.18·8.6.17 빌드: **51개 프로그램·1779건 통과**
+- 위젯 공통 호환성·Lab/BrowseEntry/ProgressBar/MsgBox/Table/NoteBook/TextEdit/Tiler/Adjuster/IconList/ColorEditor/TList/HList/FloatEntry/TixGrid/Pixmap/Tree/DirTree/Dirlist/Balloon/NBFrame/Pane/TextList/Animation/FBox와 After/Wm/Trace/Region/X11Font/Xrm/Callback/Ev 추가 후 8.6.18 빌드: **52개 프로그램·1785건 통과**
+- Tcl/Tk 8.6 고수준 `tk`·`wm`·`event`·`option`·`grab`, ttk theme/style/element/layout, Canvas·Text 전체 명령, Photo 고수준 API, tk 대화상자 래퍼 포함 8.6.18·8.6.17 빌드: **52개 프로그램·1785건 통과**
 - 기존 Tk 8.4 기준선: **76개 프로그램·4309건 통과**

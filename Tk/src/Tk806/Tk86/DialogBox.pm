@@ -113,8 +113,8 @@ sub Wait ($self) {
         my $events = Tk::Tk86::doOneEvent ($flags);
         sleep(0.005) unless $events;
     }
-    Tk::Tk86::invoke ( 'grab', 'release', $self->{_path} ) if $self->Exists;
-    $self->withdraw                                        if $self->Exists;
+    $self->safeGrabRelease;
+    $self->withdraw if $self->Exists;
     my $selected = $self->{_selected_button};
     $self->{_dialog_done} = 0;
     $self->_invoke_dialog_callback ( '_dialog_command', $selected );
@@ -125,7 +125,7 @@ sub Show ( $self, @args ) {
     $self->configure (@args) if @args;
     $self->_require_alive;
     $self->deiconify;
-    Tk::Tk86::invoke ( 'grab', $self->{_path} );
+    $self->safeGrab;
     $self->_invoke_dialog_callback ( '_show_command', $self );
     if ( $self->{_dialog_focus} ) {
         $self->{_dialog_focus}->focus;

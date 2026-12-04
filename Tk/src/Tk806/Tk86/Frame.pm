@@ -29,13 +29,9 @@ sub AddScrollbars ( $self, $widget ) {
     $self->{_needed}            = { x => 1, y => 1 };
     $self->{_in_layout}         = 0;
 
-    $self->Advertise   ( 'scrolled'   => $widget );
-    $self->Advertise   ( 'xscrollbar' => $xsb ) if $xsb;
-    $self->Advertise   ( 'yscrollbar' => $ysb ) if $ysb;
-    $widget->configure ( -xscrollcommand => sub { $self->_scrollbar_set ( 'x', @_ ) } )
-        if $xsb;
-    $widget->configure ( -yscrollcommand => sub { $self->_scrollbar_set ( 'y', @_ ) } )
-        if $ysb;
+    $self->Advertise ( 'scrolled'   => $widget );
+    $self->Advertise ( 'xscrollbar' => $xsb ) if $xsb;
+    $self->Advertise ( 'yscrollbar' => $ysb ) if $ysb;
     $self->_layout_scrollbars;
     return $self;
 }
@@ -110,11 +106,28 @@ sub _layout_scrollbars ($self) {
     $ysb->packForget    if $ysb;
     $xsb->packForget    if $xsb;
 
+    my $autohide = $option =~ /o/;
     if ( $ysb && $option =~ /[ew]/ ) {
         $self->_pack_scrollbar ('y');
+        $widget->configure (
+            -yscrollcommand => $autohide
+            ? sub { $self->_scrollbar_set ( 'y', @_ ) }
+            : [ 'set', $ysb ]
+        );
+    }
+    elsif ($ysb) {
+        $widget->configure ( -yscrollcommand => '' );
     }
     if ( $xsb && $option =~ /[ns]/ ) {
         $self->_pack_scrollbar ('x');
+        $widget->configure (
+            -xscrollcommand => $autohide
+            ? sub { $self->_scrollbar_set ( 'x', @_ ) }
+            : [ 'set', $xsb ]
+        );
+    }
+    elsif ($xsb) {
+        $widget->configure ( -xscrollcommand => '' );
     }
     $widget->pack ( -side => 'top', -fill => 'both', -expand => 1 );
     $self->{_in_layout} = 0;
