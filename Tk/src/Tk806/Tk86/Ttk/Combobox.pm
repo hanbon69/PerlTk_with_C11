@@ -24,4 +24,8 @@ sub get ($self) {
     return $self->_invoke_parts ('get');
 }
 
+sub popdownWindow ($self) {
+    return Tk::Tk86::invoke ( 'ttk::combobox::PopdownWindow', $self->PathName );
+}
+
 1;

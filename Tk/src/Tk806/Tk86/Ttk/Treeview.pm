@@ -94,6 +94,31 @@ sub see ( $self, $item ) {
     return $self->_invoke_parts ( 'see', $item );
 }
 
+sub exists ( $self, $item ) {
+    return $self->_invoke_parts ( 'exists', $item );
+}
+
+sub index ( $self, $item ) {
+    return $self->_invoke_parts ( 'index', $item );
+}
+
+sub tag ( $self, @args ) {
+    my $result = $self->_invoke_parts ( 'tag', @args );
+    if ( @args && $args[0] eq 'names' ) {
+        return () if !defined($result) || $result eq '';
+        return Tk::Tk86::splitList ($result);
+    }
+    return $result;
+}
+
+sub xview ( $self, @args ) {
+    return $self->_invoke_parts ( 'xview', @args );
+}
+
+sub yview ( $self, @args ) {
+    return $self->_invoke_parts ( 'yview', @args );
+}
+
 sub _dispatch ( $self, $method, @args ) {
     if ( my $command = $ALIASES{$method} ) {
         $self->_require_alive;

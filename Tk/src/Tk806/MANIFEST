@@ -2254,6 +2254,7 @@ Tk86/t/tiler.t
 Tk86/t/tix-behavior.t
 Tk86/t/tixgrid.t
 Tk86/t/tlist.t
+Tk86/t/ttk-detail.t
 Tk86/t/ttk-highlevel.t
 Tk86/t/tree.t
 Tk86/t/ttk.t

@@ -57,7 +57,8 @@ sub hide ( $self, $tab ) {
 }
 
 sub show ( $self, $tab ) {
-    return $self->_invoke_parts ( 'show', $tab );
+    $self->_invoke_parts ( 'tab', $tab, -state => 'normal' );
+    return $self;
 }
 
 sub bbox ( $self, @args ) {

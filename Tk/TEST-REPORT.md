@@ -352,7 +352,8 @@ LeakSanitizer는 Perl 인터프리터가 계장되지 않아 인터프리터 자
 - `Derived`의 CALLBACK·DESCENDANTS·ADVERTISED·ConfigChanged 병합·파괴 취소 회귀를 추가했다.
 - Canvas·Text `tagBind`와 배열 bind의 원본 callback 보존·파괴 정리 회귀를 추가했다.
 - HList separator/indent/selection/callback, TList entry 옵션·anchor, TixGrid nearest·grid·dragsite 회귀를 추가했다.
-- 현재 8.6.18 빌드에서 Tk86 **55개 프로그램·1851건 통과**.
+- ttk Treeview exists/index/tag, Notebook tab/hide/show, Panedwindow pane/identify, Combobox popdown 회귀를 추가했다.
+- 현재 8.6.18 빌드에서 Tk86 **56개 프로그램·1869건 통과**.
 - 코드·테스트 구현은 위 호환성 보강 범위까지만 진행했으며, 전체 위젯 이식은 아직 완료하지 않았다.
 
 ## 25. 남은 제한
