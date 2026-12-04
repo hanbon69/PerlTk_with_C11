@@ -67,16 +67,21 @@ sub _build ($self) {
         $self->Advertise ( detail => $detail );
     }
 
+    $self->{_cancel} = $self->{_type} eq 'ok' ? 'ok' : 'cancel';
     for my $spec ( @{ $TYPES{ $self->{_type} } } ) {
         my ( $name, $label ) = @{$spec};
         my $button = Tk::Tk86::Button->new ( $bot, -text => $label );
         $button->configure ( -command => sub { $self->{_selected} = $name } );
-        $button->pack      ( -side => 'left', -expand => 1, -fill => 'x', -padx => 4, -pady => 4 );
-        $self->Advertise   ( $name => $button );
+        $button->bind    ( '<Return>', sub { $self->{_selected} = $name } );
+        $button->bind    ( '<Escape>', sub { $self->{_selected} = $self->{_cancel} } );
+        $button->pack    ( -side => 'left', -expand => 1, -fill => 'x', -padx => 4, -pady => 4 );
+        $self->Advertise ( $name => $button );
     }
-    $self->{_cancel} = $self->{_type} eq 'ok' ? 'ok' : 'cancel';
     $self->protocol ( 'WM_DELETE_WINDOW', sub { $self->{_selected} = $self->{_cancel} } );
     $self->bind     ( '<Escape>', sub { $self->{_selected} = $self->{_cancel} } );
+    $self->bind     ( '<Return>', sub { $self->{_selected} = $self->{_default} } );
+    my $default = $self->Subwidget ( $self->{_default} );
+    $default->focus if $default;
     return;
 }
 
@@ -84,11 +89,13 @@ sub Show ($self) {
     $self->_build;
     $self->{_selected} = undef;
     $self->deiconify;
+    $self->safeGrab;
     $self->lift;
     while ( !defined( $self->{_selected} ) && $self->Exists ) {
         Tk::Tk86::doOneEvent (Tk::Tk86::ALL_EVENTS);
     }
     $self->withdraw if $self->Exists;
+    $self->safeGrabRelease;
     return $self->{_selected};
 }
 
@@ -100,7 +107,9 @@ sub configure ( $self, @args ) {
         $self->{_detail}  = $args{-detail}  if exists $args{-detail};
         $self->{_title}   = $args{-title}   if $has_title;
         $self->{_default} = $args{-default} if exists $args{-default};
-        delete @args{qw(-message -detail -title -default)};
+        $self->{_icon}    = $args{-icon}    if exists $args{-icon};
+        $self->{_type}    = $args{-type}    if exists $args{-type};
+        delete @args{qw(-message -detail -title -default -icon -type)};
         $self->SUPER::configure (%args)             if %args;
         $self->title            ( $self->{_title} ) if $has_title;
         return $self;

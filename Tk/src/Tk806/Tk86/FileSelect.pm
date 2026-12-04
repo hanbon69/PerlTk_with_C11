@@ -35,20 +35,29 @@ sub new ( $class, $parent, %args ) {
     my $accept      = delete $args{-accept};
     my $command     = delete $args{-command};
     my $transient   = delete $args{-transient} // 1;
+    my $multiple    = delete $args{-multiple}  // 0;
+    my $filetypes   = delete $args{-filetypes};
+    my $typevar     = delete $args{-typevariable};
+    my $confirm     = delete $args{-confirmoverwrite} // 0;
+    my $default_ext = delete $args{-defaultextension};
     my $self        = $class->_create ( $parent, 'toplevel', 'fileselect', %args );
     $self->title ('File Selection');
-    $self->{_directory}   = $directory;
-    $self->{_initialfile} = $initialFile;
-    $self->{_filter}      = $filter;
-    $self->{_regexp}      = $regexp;
-    $self->{_create}      = $create;
-    $self->{_verify}      = $verify;
-    $self->{_accept}      = $accept;
-    $self->{_command}     = $command;
-    $self->{_transient}   = $transient;
-    $self->{_selected}    = undef;
-    $self->{_done}        = 0;
-    $self->{_dir_text}    = $directory;
+    $self->{_directory}        = $directory;
+    $self->{_initialfile}      = $initialFile;
+    $self->{_filter}           = $filter;
+    $self->{_regexp}           = $regexp;
+    $self->{_create}           = $create;
+    $self->{_verify}           = $verify;
+    $self->{_accept}           = $accept;
+    $self->{_command}          = $command;
+    $self->{_transient}        = $transient;
+    $self->{_multiple}         = $multiple;
+    $self->{_filetypes}        = $filetypes;
+    $self->{_typevariable}     = $typevar;
+    $self->{_confirmoverwrite} = $confirm;
+    $self->{_selected}         = undef;
+    $self->{_done}             = 0;
+    $self->{_dir_text}         = $directory;
     $self->transient ( $parent->PathName );
     $self->withdraw;
 
@@ -74,7 +83,8 @@ sub new ( $class, $parent, %args ) {
         -scrollbars      => 'se',
         -width           => 24,
         -height          => 14,
-        -exportselection => 0
+        -exportselection => 0,
+        -selectmode      => $multiple ? 'extended' : 'browse'
     );
     $fileList->pack ( -in => $middle, -side => 'right', -expand => 1, -fill => 'both' );
     $dirList->bind (
@@ -122,9 +132,11 @@ sub new ( $class, $parent, %args ) {
         -buttons => ['Dismiss']
     );
     $self->{_error_dialog} = $errorDialog;
-    $self->Advertise ( 'dialog' => $errorDialog );
-    $self->protocol  ( 'WM_DELETE_WINDOW', sub { return $self->Cancel } );
-    $self->directory ($directory);
+    $self->Advertise        ( 'dialog' => $errorDialog );
+    $self->protocol         ( 'WM_DELETE_WINDOW', sub { return $self->Cancel } );
+    $self->filetypes        ($filetypes)   if defined($filetypes);
+    $self->defaultextension ($default_ext) if defined($default_ext);
+    $self->directory        ($directory);
     return $self;
 }
 
@@ -137,6 +149,38 @@ sub Advertise ( $self, $name, $widget = undef ) {
 
 sub Subwidget ( $self, $name ) {
     return $self->{_advertised}{$name};
+}
+
+sub filetypes ( $self, $types = undef ) {
+    if ( defined($types) ) {
+        Carp::croak ('-filetypes requires an array reference') unless ref($types) eq 'ARRAY';
+        $self->{_filetypes} = $types;
+        if ( @{$types} && ref( $types->[0] ) eq 'ARRAY' && @{ $types->[0] } > 1 ) {
+            my $patterns = $types->[0][1];
+            my $first    = ref($patterns) eq 'ARRAY' ? $patterns->[0] : $patterns;
+            $self->filter ($first) if defined($first) && !defined( $self->{_filter_set} );
+        }
+        $self->_update_typevariable;
+        $self->reread;
+    }
+    return $self->{_filetypes} // [];
+}
+
+sub _update_typevariable ($self) {
+    my $target = $self->{_typevariable};
+    return unless defined($target) && ref($target) eq 'SCALAR';
+    my $types = $self->{_filetypes} // [];
+    $$target = @{$types} && ref( $types->[0] ) eq 'ARRAY' ? $types->[0][0] : '';
+    return;
+}
+
+sub multiple ( $self, $value = undef ) {
+    if ( defined($value) ) {
+        $self->{_multiple} = $value ? 1 : 0;
+        $self->{_file_list}->Subwidget ('scrolled')
+            ->configure ( -selectmode => $self->{_multiple} ? 'extended' : 'browse' );
+    }
+    return $self->{_multiple};
 }
 
 sub _matches ( $self, $name ) {
@@ -215,9 +259,20 @@ sub Accept ($self) {
     $self->_require_alive;
     my $dir   = $self->{_directory};
     my @names = ( $self->{_initialfile} );
+    if ( $self->{_multiple} ) {
+        my $list     = $self->{_file_list}->Subwidget ('scrolled');
+        my @selected = $list->curselection;
+        if (@selected) {
+            @names = map { $list->get ($_) } @selected;
+        }
+    }
     my @selected;
     for my $name (@names) {
         next unless defined($name) && length($name);
+        if ( $self->{_create} ) {
+            my $ext = $self->defaultextension;
+            $name .= $ext if defined($ext) && $ext ne '' && $name !~ /\Q$ext\E\z/;
+        }
         my $path = File::Spec->file_name_is_absolute ($name) ? $name : "$dir/$name";
         if ( !-e $path ) {
             if ( $self->{_create} && -w $dir ) {
@@ -282,7 +337,8 @@ sub directory ( $self, $dir = undef ) {
 
 sub filter ( $self, $glob = undef ) {
     if ( defined($glob) ) {
-        $self->{_filter} = $glob;
+        $self->{_filter}     = $glob;
+        $self->{_filter_set} = 1;
         $self->reread;
     }
     return $self->{_filter};
@@ -399,27 +455,36 @@ sub configure ( $self, %args ) {
     $self->{_accept}    = $args{-accept}    if exists $args{-accept};
     $self->{_command}   = $args{-command}   if exists $args{-command};
     $self->{_transient} = $args{-transient} if exists $args{-transient};
-    delete @args{qw(-initialfile -defaultextension)};
+    $self->multiple  ( $args{-multiple} )  if exists $args{-multiple};
+    $self->filetypes ( $args{-filetypes} ) if exists $args{-filetypes};
+    $self->{_typevariable}     = $args{-typevariable}     if exists $args{-typevariable};
+    $self->{_confirmoverwrite} = $args{-confirmoverwrite} if exists $args{-confirmoverwrite};
+    delete @args{
+        qw(-initialfile -defaultextension -multiple -filetypes -typevariable -confirmoverwrite)};
     return $self->SUPER::configure (%args);
 }
 
 sub cget ( $self, $option ) {
-    return $self->directory        if $option eq '-directory' || $option eq '-initialdir';
-    return $self->{_initialfile}   if $option eq '-initialfile';
-    return $self->filter           if $option eq '-filter';
-    return $self->regexp           if $option eq '-regexp';
-    return $self->defaultextension if $option eq '-defaultextension';
-    return $self->{_create}        if $option eq '-create';
-    return $self->{_verify}        if $option eq '-verify';
-    return $self->{_accept}        if $option eq '-accept';
-    return $self->{_command}       if $option eq '-command';
-    return $self->{_transient}     if $option eq '-transient';
+    return $self->directory           if $option eq '-directory' || $option eq '-initialdir';
+    return $self->{_initialfile}      if $option eq '-initialfile';
+    return $self->filter              if $option eq '-filter';
+    return $self->regexp              if $option eq '-regexp';
+    return $self->defaultextension    if $option eq '-defaultextension';
+    return $self->{_create}           if $option eq '-create';
+    return $self->{_verify}           if $option eq '-verify';
+    return $self->{_accept}           if $option eq '-accept';
+    return $self->{_command}          if $option eq '-command';
+    return $self->{_transient}        if $option eq '-transient';
+    return $self->{_multiple}         if $option eq '-multiple';
+    return $self->filetypes           if $option eq '-filetypes';
+    return $self->{_typevariable}     if $option eq '-typevariable';
+    return $self->{_confirmoverwrite} if $option eq '-confirmoverwrite';
     return $self->SUPER::cget ($option);
 }
 
 use Tk::Tk86::WidgetOptions ();
 Tk::Tk86::WidgetOptions::register ( __PACKAGE__,
-    qw( -accept -command -create -defaultextension -directory -filter -initialdir -initialfile -regexp -transient -verify )
+    qw( -accept -command -confirmoverwrite -create -defaultextension -directory -filter -filetypes -initialdir -initialfile -multiple -regexp -transient -typevariable -verify )
 );
 
 # Tk86 option exposure wrapper

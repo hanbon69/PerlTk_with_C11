@@ -5,10 +5,7 @@ use parent 'Tk::Tk86::FileSelect';
 
 sub new ( $class, $parent, %args ) {
     my $title = delete $args{-title};
-    for my $unsupported (qw(-multiple -filetypes -typevariable -confirmoverwrite)) {
-        delete $args{$unsupported};
-    }
-    my $self = $class->SUPER::new ( $parent, %args );
+    my $self  = $class->SUPER::new ( $parent, %args );
     $self->title ($title) if defined($title);
     return $self;
 }
