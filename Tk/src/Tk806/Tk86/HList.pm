@@ -26,6 +26,11 @@ my %DEFAULT = (
     -deselect         => 1,
     -draws            => 1,
     -dropcommand      => undef,
+    -ignoreinvoke     => 0,
+    -opencmd          => undef,
+    -closecmd         => undef,
+    -indicatorcmd     => undef,
+    -foreground       => undef,
 );
 
 sub _options_from_args ($args) {

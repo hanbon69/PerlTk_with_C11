@@ -52,5 +52,52 @@ $tree->setmode       ( 'root.b', 'close' );
 is ( $tree->_entry ('root.b')->{indicator}{-image}->Name,
     $close_image->Name, 'path regex selects the image by entry path' );
 
+$tree->setmode   ( 'root', 'open' );
+$tree->selection ( 'set', 'root.a' );
+is ( $tree->UpDown (1),     'root.b', 'Down selects the next visible entry' );
+is ( $tree->UpDown (-1),    'root.a', 'Up selects the previous visible entry' );
+is ( $tree->LeftRight (-1), 'root',   'Left selects the parent entry' );
+is ( $tree->LeftRight (1),  'root.a', 'Right selects the first child' );
+$tree->selection ( 'set', 'root' );
+$tree->LeftRight (-1);
+is ( $tree->getmode ('root'), 'close', 'Left closes an open parent' );
+$tree->LeftRight (1);
+is ( $tree->getmode ('root'), 'open', 'Right opens a closed parent' );
+
+my ( $command_name, $return_name );
+$tree->configure ( -command => sub { $command_name = $_[1] } );
+$tree->selection ( 'set', 'root.b' );
+is ( $tree->ReturnKey, 'root.b', 'Return runs the command for the selected entry' );
+is ( $command_name,    'root.b', 'Return passes the entry name' );
+$tree->configure ( -ignoreinvoke => 1 );
+$return_name = $tree->ReturnKey;
+ok ( !defined($return_name), 'ignoreinvoke suppresses Return command' );
+$tree->configure ( -ignoreinvoke => 0 );
+
+my $canvas = $tree->Subwidget ('canvas');
+ok ( length( Tk::Tk86::invoke ( 'bind', $canvas->PathName, '<Up>' ) ),
+    'Up key is bound on the tree canvas' );
+ok ( length( Tk::Tk86::invoke ( 'bind', $canvas->PathName, '<Return>' ) ),
+    'Return key is bound on the tree canvas' );
+
+my ( $open_hits, $close_hits );
+my $dynamic = $mw->Tree (
+    -opencmd => sub {
+        my ( $widget, $entry ) = @_;
+        $open_hits++;
+        my $child = $entry . '.dyn';
+        $widget->add ( $child, -text => 'dyn' ) unless $widget->infoExists ($child);
+    },
+    -closecmd => sub { $close_hits++ },
+);
+$dynamic->add     ('r');
+$dynamic->setmode ( 'r', 'close' );
+$dynamic->open    ('r');
+is ( $open_hits, 1, 'opencmd runs when opening' );
+ok ( $dynamic->infoExists ('r.dyn'), 'opencmd can add a dynamic child' );
+is ( $dynamic->infoHidden ('r.dyn'), 0, 'dynamic child is shown after open' );
+$dynamic->close ('r');
+is ( $close_hits, 1, 'closecmd runs when closing' );
+
 $mw->destroy;
 done_testing ();

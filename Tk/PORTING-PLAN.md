@@ -565,8 +565,9 @@ Phase 7  패키징/릴리스  : 패치셋/포크 정리
 - Event::IO read/readline/getc가 PerlIO 버퍼를 공유하도록 보강하고 IO 비채널 읽기 청크를 4096바이트로 확대했다.
 - Table을 place 기반 고정 행/열 freeze 레이아웃과 xview/yview로 재구성했다.
 - HList multi-column item API·header 렌더링·dragsite/dropsite·header divider drag column resize를 보강했다.
+- Tree 키보드 탐색·opencmd 동적 자식·closecmd·ignoreinvoke를 보강했다.
 - `Widget::lift`가 `lift` 대신 Tcl `raise`를 호출하도록 수정했다.
-- 현재 8.6.18 빌드에서 Tk86 **63개 프로그램·2245건 통과**.
+- 현재 8.6.18 빌드에서 Tk86 **63개 프로그램·2260건 통과**.
 - Text/Canvas scrollcommand hang은 위 invoke/callback 변환 수정으로 해결됐다.
 - 전체 위젯 이식은 아직 완료하지 않았으며, 구현은 공통 위젯 기반과 `AddScrollbars`까지 진행했다.
 

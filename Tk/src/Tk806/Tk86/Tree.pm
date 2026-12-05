@@ -8,7 +8,83 @@ sub new ( $class, $parent, %args ) {
     my $self = $class->SUPER::new ( $parent, %args );
     $self->{Images}     = [];
     $self->{_tree_mode} = {};
+    my $canvas = $self->Subwidget ('canvas');
+    $canvas->bind ( '<Up>',     sub { $self->UpDown (-1) } );
+    $canvas->bind ( '<Down>',   sub { $self->UpDown (1) } );
+    $canvas->bind ( '<Left>',   sub { $self->LeftRight (-1) } );
+    $canvas->bind ( '<Right>',  sub { $self->LeftRight (1) } );
+    $canvas->bind ( '<Return>', sub { $self->ReturnKey } );
+    $canvas->bind ( '<space>',  sub { $self->ReturnKey } );
     return $self;
+}
+
+sub _selected_name ($self) {
+    my @selection = $self->info ('selection');
+    return $selection[0] if @selection;
+    my $anchor = $self->{_anchor};
+    return $anchor->{name} if $anchor;
+    return;
+}
+
+sub _select_name ( $self, $name ) {
+    return unless defined($name) && $self->infoExists ($name);
+    $self->selection ('clear');
+    $self->selection ( 'set', $name );
+    $self->anchor    ( 'set', $name );
+    $self->see       ($name);
+    return;
+}
+
+sub UpDown ( $self, $amount ) {
+    my @visible = $self->_visible_entries;
+    return unless @visible;
+    my $current = $self->_selected_name;
+    my $index   = 0;
+    for my $position ( 0 .. $#visible ) {
+        if ( defined($current) && $visible[$position]{name} eq $current ) {
+            $index = $position;
+            last;
+        }
+    }
+    $index += $amount;
+    $index = 0         if $index < 0;
+    $index = $#visible if $index > $#visible;
+    $self->_select_name ( $visible[$index]{name} );
+    return $visible[$index]{name};
+}
+
+sub LeftRight ( $self, $amount ) {
+    my $current = $self->_selected_name or return;
+    if ( $amount < 0 ) {
+        if ( $self->infoChildren ($current) && $self->getmode ($current) eq 'open' ) {
+            $self->Activate ( $current, 'open' );
+            return $current;
+        }
+        my $parent = $self->info ( 'parent', $current );
+        if ( defined($parent) && length($parent) ) {
+            $self->_select_name ($parent);
+            return $parent;
+        }
+        return $current;
+    }
+    my @children = $self->infoChildren ($current);
+    if (@children) {
+        if ( $self->getmode ($current) eq 'close' ) {
+            $self->Activate ( $current, 'close' );
+            return $current;
+        }
+        my $first = $children[0];
+        $self->_select_name ($first);
+        return $first;
+    }
+    return $current;
+}
+
+sub ReturnKey ($self) {
+    return if $self->_option ('-ignoreinvoke');
+    my $name = $self->_selected_name or return;
+    $self->_call_callback ( $self->_option ('-command'), $name );
+    return $name;
 }
 
 sub add_pathimage ( $self, $path, $imgopen, $imgclose ) {
@@ -123,15 +199,18 @@ sub close ( $self, $ent ) {
 
 sub Activate ( $self, $ent, $mode ) {
     if ( $mode eq 'open' ) {
-        $self->CloseCmd ($ent);
+        $self->_call_callback ( $self->_option ('-closecmd'), $ent );
+        $self->CloseCmd       ($ent);
     }
     elsif ( $mode eq 'close' ) {
-        $self->OpenCmd ($ent);
+        $self->_call_callback ( $self->_option ('-opencmd'), $ent );
+        $self->OpenCmd        ($ent);
     }
     return;
 }
 
 sub Command ( $self, $ent ) {
+    return if $self->_option ('-ignoreinvoke');
     my $mode = $self->getmode ($ent);
     $self->Activate ( $ent, $mode ) if $self->indicatorExists ($ent);
     return;

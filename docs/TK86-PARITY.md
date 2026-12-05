@@ -99,7 +99,7 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 - `HList`는 Canvas 기반 행 목록, separator·indent·indicator·selection·browse/command·addchild·계층 삭제, 다중 column item API, header 렌더링·header divider drag column resize·dragsite/dropsite를 제공한다. 실제 drag-and-drop 이벤트와 entry style 세부는 추가 보완 대상이다.
 - `FloatEntry`는 Entry 기반 value·invoke·post/unpost·FocusIn 전체 선택·configure value/command·array callback·Escape unpost·Return invoke를 제공한다. grab은 매핑된 위젯에서만 시도하며, TixGrid 편집기 통합은 추가 보완 대상이다.
 - `TixGrid`는 2차원 셀·selection 시각화·nearest·format·이미지 셀·grid line·dragsite/dropsite와 Entry 기반 셀 편집기·`editnotifycmd`/`editstartcmd`/`editdonecmd`·클릭 browse를 제공한다. 세밀한 drag/drop·다중 셀 편집기 이동은 추가 보완 대상이다.
-- `Tree`는 `OpenCmd`·`CloseCmd`·모드·`add_pathimage` regex 기반 image indicator·text fallback·HList 이미지 indicator 렌더링을 제공한다. 키보드 탐색과 비동기 동적 자식 로딩은 추가 보완 대상이다.
+- `Tree`는 `OpenCmd`·`CloseCmd`·모드·`add_pathimage` regex 기반 image indicator·text fallback·HList 이미지 indicator 렌더링, Up/Down/Left/Right/Return 키 탐색, `-opencmd` 동적 자식 추가·`-closecmd`·`-ignoreinvoke`를 제공한다. 비동기 로딩과 대량 노드 최적화는 추가 보완 대상이다.
 - `DirTree`·`Dirlist`는 디렉터리 탐색 기본 경로를 제공한다. `DirTreeDialog`는 mustexist·Return/Escape·선택 갱신·안전한 grab을 제공한다. 대량 디렉터리 지연 로딩·심볼릭 링크·정렬 옵션은 단순화되어 있다.
 - `Balloon`은 attach/message/show/hide 기본형을 제공한다. 화면 경계·다중 모니터 위치 보정과 상태바 통합은 아직 아니다.
 - `NBFrame`은 tab font/gap/underline/page state와 페이지 삭제 후 선택 복구를 제공한다. `Pane`은 sticky→canvas anchor, scrollregion, 내부 Frame 레이아웃을 제공한다. 동적 tab layout·scroll 자동 숨김은 추가 보완 대상이다.
@@ -145,7 +145,7 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 - 번들 JPEG 6b: **20개 프로그램·581건 통과**, 동적 libjpeg 의존성 없음
 - Tk86 ASan/UBSan: **20개 프로그램·581건 통과**
 - Tk86 GCC `-fanalyzer`: 진단 0건
-- 위젯 공통 호환성·Lab/BrowseEntry/ProgressBar/MsgBox/Table/NoteBook/TextEdit/Tiler/Adjuster/IconList/ColorEditor/TList/HList/FloatEntry/TixGrid/Pixmap/Tree/DirTree/Dirlist/Balloon/NBFrame/Pane/TextList/Animation/FBox와 After/Wm/Trace/Region/X11Font/Xrm/Callback/Ev 추가 후 8.6.18 빌드: **63개 프로그램·2245건 통과**
-- Tcl/Tk 8.6 고수준 `tk`·`wm`·`event`·`option`·`grab`, ttk theme/style/element/layout, Canvas·Text 전체 명령, Photo 고수준 API, tk 대화상자 래퍼 포함 8.6.18·8.6.17 빌드: **63개 프로그램·2245건 통과**
+- 위젯 공통 호환성·Lab/BrowseEntry/ProgressBar/MsgBox/Table/NoteBook/TextEdit/Tiler/Adjuster/IconList/ColorEditor/TList/HList/FloatEntry/TixGrid/Pixmap/Tree/DirTree/Dirlist/Balloon/NBFrame/Pane/TextList/Animation/FBox와 After/Wm/Trace/Region/X11Font/Xrm/Callback/Ev 추가 후 8.6.18 빌드: **63개 프로그램·2260건 통과**
+- Tcl/Tk 8.6 고수준 `tk`·`wm`·`event`·`option`·`grab`, ttk theme/style/element/layout, Canvas·Text 전체 명령, Photo 고수준 API, tk 대화상자 래퍼 포함 8.6.18·8.6.17 빌드: **63개 프로그램·2260건 통과**
 - DESTDIR 스테이징 설치본만으로 Tk86·기존 Tk 별도 프로세스 스모크 통과, 같은 프로세스 혼용은 배타성 가드로 차단
 - 기존 Tk 8.4 기준선: **76개 프로그램·4309건 통과**
