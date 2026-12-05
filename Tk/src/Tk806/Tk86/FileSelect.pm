@@ -174,6 +174,41 @@ sub _update_typevariable ($self) {
     return;
 }
 
+sub filetype ( $self, $which = undef ) {
+    my $types = $self->{_filetypes} // [];
+    return unless @{$types};
+    my $entry;
+    if ( !defined($which) ) {
+        $entry = $types->[0];
+    }
+    elsif ( $which =~ /\A\d+\z/ ) {
+        $entry = $types->[$which];
+    }
+    else {
+        ($entry) = grep { ref($_) eq 'ARRAY' && $_->[0] eq $which } @{$types};
+    }
+    return unless $entry && ref($entry) eq 'ARRAY';
+    my $patterns = $entry->[1];
+    my $first    = ref($patterns) eq 'ARRAY' ? $patterns->[0] : $patterns;
+    if ( defined($first) ) {
+        $self->{_filter}     = $first;
+        $self->{_filter_set} = 1;
+        $self->reread;
+    }
+    my $target = $self->{_typevariable};
+    $$target = $entry->[0] if defined($target) && ref($target) eq 'SCALAR';
+    return $entry->[0];
+}
+
+sub confirm_overwrite ( $self, $path ) {
+    return 1 unless $self->{_confirmoverwrite} && -e $path;
+    my $box = $self->MsgBox (
+        -type    => 'yesno',
+        -message => "File exists:\n$path\nOverwrite?",
+    );
+    return $box->Show eq 'yes';
+}
+
 sub multiple ( $self, $value = undef ) {
     if ( defined($value) ) {
         $self->{_multiple} = $value ? 1 : 0;
@@ -274,6 +309,9 @@ sub Accept ($self) {
             $name .= $ext if defined($ext) && $ext ne '' && $name !~ /\Q$ext\E\z/;
         }
         my $path = File::Spec->file_name_is_absolute ($name) ? $name : "$dir/$name";
+        if ( $self->{_create} && -e $path && !$self->confirm_overwrite ($path) ) {
+            return;
+        }
         if ( !-e $path ) {
             if ( $self->{_create} && -w $dir ) {
                 if ( !$self->_matches ($name) ) {

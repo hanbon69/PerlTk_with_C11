@@ -354,7 +354,7 @@ LeakSanitizer는 Perl 인터프리터가 계장되지 않아 인터프리터 자
 - HList separator/indent/selection/callback, TList entry 옵션·anchor, TixGrid nearest·grid·dragsite 회귀를 추가했다.
 - ttk Treeview exists/index/tag, Notebook tab/hide/show, Panedwindow pane/identify, Combobox popdown 회귀를 추가했다.
 - FileSelect 다중 선택·filetypes·기본 확장자, FBox 옵션 전달, MsgBox 키 바인딩 회귀를 추가했다.
-- 현재 8.6.18 빌드에서 Tk86 **57개 프로그램·1880건 통과**.
+- 현재 8.6.18 빌드에서 Tk86 **57개 프로그램·1884건 통과**.
 - 코드·테스트 구현은 위 호환성 보강 범위까지만 진행했으며, 전체 위젯 이식은 아직 완료하지 않았다.
 
 ## 25. 남은 제한

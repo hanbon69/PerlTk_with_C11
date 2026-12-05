@@ -42,6 +42,19 @@ $create->Accept;
 is ( $create->Selected, "$dir/new.txt", 'FileSelect appends its default extension' );
 $create->destroy;
 
+my $selected_type;
+my $typed = $mw->FileSelect (
+    -directory    => $dir,
+    -filetypes    => [ [ 'Log' => '*.log' ], [ 'Text' => '*.txt' ] ],
+    -typevariable => \$selected_type,
+);
+is ( $typed->filetype (1),     'Text',  'FileSelect selects a filetype by index' );
+is ( $selected_type,           'Text',  'FileSelect updates typevariable' );
+is ( $typed->cget ('-filter'), '*.txt', 'FileSelect applies the filetype filter' );
+is ( $typed->confirm_overwrite ("$dir/a.txt"),
+    1, 'FileSelect skips confirmation when the option is disabled' );
+$typed->destroy;
+
 my $fbox = $mw->FBox (
     -initialdir => $dir,
     -multiple   => 1,
