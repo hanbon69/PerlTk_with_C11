@@ -100,6 +100,66 @@ close($reader);
 is ( Tk::Tk86::fileeventGet ( $compatFd, 0 ), undef, 'Event::IO close cancels its handler' );
 close($writer);
 
+pipe( $reader, $writer ) or die "pipe: $!";
+nonblocking ($reader);
+nonblocking ($writer);
+my ( $bufferedLine, $bufferedRest );
+$mw->fileevent (
+    $reader,
+    'readable',
+    sub {
+        $bufferedLine = <$reader>;
+        read( $reader, $bufferedRest, 100 );
+        $mw->fileeventCancel ($reader);
+    }
+);
+syswrite( $writer, "first\nsecond\n" );
+$mw->doOneEvent (Tk::Tk86::FILE_EVENTS);
+is ( $bufferedLine, "first\n",  'readline then read preserves the first line' );
+is ( $bufferedRest, "second\n", 'readline then read preserves buffered data' );
+close($reader);
+close($writer);
+
+pipe( $reader, $writer ) or die "pipe: $!";
+nonblocking ($reader);
+nonblocking ($writer);
+my ( $rawPrefix, $lineAfterRead );
+$mw->fileevent (
+    $reader,
+    'readable',
+    sub {
+        read( $reader, $rawPrefix, 4 );
+        $lineAfterRead = <$reader>;
+        $mw->fileeventCancel ($reader);
+    }
+);
+syswrite( $writer, "abc\ndef\n" );
+$mw->doOneEvent (Tk::Tk86::FILE_EVENTS);
+is ( $rawPrefix,     "abc\n", 'read before readline reads exact bytes' );
+is ( $lineAfterRead, "def\n", 'readline after read sees the following line' );
+close($reader);
+close($writer);
+
+pipe( $reader, $writer ) or die "pipe: $!";
+nonblocking ($reader);
+nonblocking ($writer);
+my ( $firstChar, $secondChar );
+$mw->fileevent (
+    $reader,
+    'readable',
+    sub {
+        $firstChar  = getc($reader);
+        $secondChar = getc($reader);
+        $mw->fileeventCancel ($reader);
+    }
+);
+syswrite( $writer, 'xy' );
+$mw->doOneEvent (Tk::Tk86::FILE_EVENTS);
+is ( $firstChar,  'x', 'getc reads the first buffered character' );
+is ( $secondChar, 'y', 'getc reads the second buffered character' );
+close($reader);
+close($writer);
+
 my @childLines;
 my $childStatus;
 my $childCommandHits = 0;

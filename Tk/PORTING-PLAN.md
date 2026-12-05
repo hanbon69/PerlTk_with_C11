@@ -562,8 +562,9 @@ Phase 7  패키징/릴리스  : 패치셋/포크 정리
 - ColorEditor 메뉴·attribute 선택·status label·display_status·Set Palette·add/delete menu item을 보강했다.
 - Scrolled·AddScrollbars에 두 스크롤바가 동시에 보일 때의 코너 위젯을 보강했다.
 - TixGrid selection 시각화·Entry 셀 편집기·editnotify/editstart/editdone·클릭 browse를 보강했다.
+- Event::IO read/readline/getc가 PerlIO 버퍼를 공유하도록 보강하고 IO 비채널 읽기 청크를 4096바이트로 확대했다.
 - `Widget::lift`가 `lift` 대신 Tcl `raise`를 호출하도록 수정했다.
-- 현재 8.6.18 빌드에서 Tk86 **63개 프로그램·2192건 통과**.
+- 현재 8.6.18 빌드에서 Tk86 **63개 프로그램·2198건 통과**.
 - Text/Canvas scrollcommand hang은 위 invoke/callback 변환 수정으로 해결됐다.
 - 전체 위젯 이식은 아직 완료하지 않았으며, 구현은 공통 위젯 기반과 `AddScrollbars`까지 진행했다.
 

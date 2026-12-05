@@ -3,6 +3,7 @@ use v5.44;
 use utf8;
 use Carp;
 use Exporter     qw(import);
+use Errno        qw(EAGAIN EWOULDBLOCK EINTR);
 use Fcntl        qw(F_GETFL O_RDONLY O_WRONLY O_RDWR);
 use IO::Handle   ();
 use POSIX        ();
@@ -209,17 +210,43 @@ sub wait ( $self, $mode ) {
     return;
 }
 
+sub _would_block () {
+    return $! == EAGAIN || $! == EWOULDBLOCK || $! == EINTR;
+}
+
 sub READ {
     my ( $self, $buffer, $length, $offset ) = @_;
     $offset //= 0;
-    $self->wait (READABLE);
-    return sysread( $self->_read_handle, $_[1], $length, $offset );
+    my $handle = $self->_read_handle;
+    for ( 1 .. 2 ) {
+        my $count = read( $handle, $_[1], $length, $offset );
+        return $count if defined($count);
+        return undef unless _would_block;
+        $self->wait (READABLE);
+    }
+    return read( $handle, $_[1], $length, $offset );
 }
 
 sub READLINE ($self) {
-    $self->wait (READABLE);
     my $handle = $self->_read_handle;
-    return wantarray ? readline($handle) : scalar readline($handle);
+    if (wantarray) {
+        for ( 1 .. 2 ) {
+            my @lines = readline($handle);
+            return @lines if @lines;
+            return        if eof($handle);
+            return () unless _would_block;
+            $self->wait (READABLE);
+        }
+        return readline($handle);
+    }
+    for ( 1 .. 2 ) {
+        my $line = readline($handle);
+        return $line if defined($line);
+        return undef if eof($handle);
+        return undef unless _would_block;
+        $self->wait (READABLE);
+    }
+    return scalar readline($handle);
 }
 
 sub WRITE ( $self, $buffer, $length, $offset = 0 ) {
@@ -238,8 +265,15 @@ sub PRINTF ( $self, @args ) {
 }
 
 sub GETC ($self) {
-    $self->wait (READABLE);
-    return getc( $self->_read_handle );
+    my $handle = $self->_read_handle;
+    for ( 1 .. 2 ) {
+        my $char = getc($handle);
+        return $char if defined($char);
+        return undef if eof($handle);
+        return undef unless _would_block;
+        $self->wait (READABLE);
+    }
+    return getc($handle);
 }
 
 sub EOF ($self) {

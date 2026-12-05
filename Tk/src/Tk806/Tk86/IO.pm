@@ -130,7 +130,7 @@ sub readable ($fh) {
     return unless ${*$fh}{_readable};
     return $fh->_read_channel if defined ${*$fh}{-channel};
 
-    my $count = sysread( $fh, ${*$fh}, 1, length( ${*$fh} ) );
+    my $count = sysread( $fh, ${*$fh}, 4096, length( ${*$fh} ) );
     if ( !defined($count) ) {
         return if $! == EAGAIN || $! == EWOULDBLOCK || $! == EINTR;
         $fh->_read_error ($!);
