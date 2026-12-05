@@ -82,6 +82,45 @@ is (
     'insert shifts variable metadata'
 );
 
+{
+    my $wrapped_hits = 0;
+    my $wrapped      = $menu->Command (
+        -label   => 'Wrapped',
+        -command => sub { $wrapped_hits++ },
+    );
+    isa_ok ( $wrapped, 'Tk::Tk86::Menu::Button', 'Command returns an item wrapper' );
+    is     ( $wrapped->type, 'command', 'wrapper type' );
+    $wrapped->invoke;
+    is ( $wrapped_hits, 1, 'wrapper invoke calls the entry' );
+    $wrapped->configure ( -label => 'Wrapped2', -state => 'disabled' );
+    is ( $wrapped->cget ('-label'),       'Wrapped2', 'wrapper configure/cget' );
+    is ( $menu->type ( $wrapped->index ), 'command',  'Menu type reports the item type' );
+
+    my $check_wrapper = $menu->Checkbutton (
+        -label    => 'WrappedCheck',
+        -variable => \$check,
+        -onvalue  => 1,
+        -offvalue => 0,
+    );
+    isa_ok ( $check_wrapper, 'Tk::Tk86::Menu::Checkbutton', 'Checkbutton wrapper' );
+    is     ( $check_wrapper->type, 'checkbutton', 'Checkbutton wrapper type' );
+    $check = 0;
+    $check_wrapper->invoke;
+    is ( $check, 1, 'Checkbutton wrapper invoke writes the variable' );
+
+    my $cascade = $menu->Cascade ( -label => 'WrappedCascade' );
+    isa_ok ( $cascade,       'Tk::Tk86::Menu::Cascade', 'Cascade wrapper' );
+    isa_ok ( $cascade->menu, 'Tk::Tk86::Menu',          'Cascade wrapper menu' );
+
+    my $end_index = $menu->index ('end');
+    $wrapped->delete;
+    is ( $menu->index ('end'), $end_index - 1, 'wrapper delete removes the entry' );
+}
+
+ok ( $menu->can ('post'),     'Menu post is available' );
+ok ( $menu->can ('unpost'),   'Menu unpost is available' );
+ok ( $menu->can ('activate'), 'Menu activate is available' );
+
 $mw->destroy;
 ok ( !defined( tied($check) ), 'menu destroy releases the original variable' );
 done_testing;

@@ -27,7 +27,7 @@
 | ttk 고수준 | 부분 구현 | theme names/create/settings, element names/create/configure, style layout, state/instate/identify, Treeview exists/index/tag/xview/yview, Notebook tab/hide/show, Combobox popdown |
 | Canvas·Text 고수준 | 부분 구현 | 전체 주요 Tcl 하위 명령과 Perl/Tk식 별칭, tag/mark/edit/search/replace/peer/window/image |
 | Photo 고수준 | 부분 구현 | get/put/copy/transparency/blank/redither/read/write/data와 image names/types |
-| Menu | 부분 구현 | `Menu::Item`, 항목 추가·삽입(index 반환)·삭제·콜백·variable·invoke, image/compound/menu clone, Tcl 기본 키보드 동작 유지 |
+| Menu | 부분 구현 | `Menu::Item` wrapper invoke/configure/cget/delete/type, 항목 추가·삽입(index 반환)·삭제·콜백·variable·invoke·post/unpost/activate, image/compound/menu clone |
 | Menubutton·Optionmenu | 부분 구현 | 메뉴 생성·항목 추가, 선택 값·라벨·콜백·옵션 교체. Menubutton의 전체 Perl API는 미완 |
 | Scrolled | 부분 구현 | 파생 프레임, 가로·세로 스크롤바, `o` 자동 숨김, 코너 위젯, 배치 변경, 내부 위젯 메서드 위임 |
 | DialogBox·Dialog | 부분 구현 | 버튼·메시지·grab·선택 대기·명령 콜백 |
@@ -47,7 +47,7 @@
 | TList | 부분 구현 | Listbox 기반 계층 entry·indent/+/− indicator·open/close/toggle·addchild·entry insert/delete/entrycget/selection/anchor/nearest/see·command/browsecmd |
 | HList | 부분 구현 | Canvas 기반 add/info/entrycget/hide/show/selection/anchor, multi-column itemCreate/Configure/Cget/Delete, header 렌더링·dragsite/dropsite |
 | FloatEntry | 부분 구현 | Entry 기반 value·invoke·post/unpost·FocusIn·configure value/command·array callback·Escape/Return |
-| TixGrid·ItemStyle | 부분 구현 | 2차원 셀 set/get/unset/size/selection/nearest·selection 그리기·Entry 셀 편집기·editnotify/editstart/editdone·클릭 browse |
+| TixGrid·ItemStyle | 부분 구현 | 2차원 셀 set/get/unset/size/selection/nearest·selection 그리기·Entry 셀 편집기·Tab/Shift-Tab 이동·editnotify/editstart/editdone·클릭 browse |
 | Pixmap·TixPixmap | 부분 구현 | XPM 파서와 Photo 기반 Pixmap 이미지 |
 | Tree·DirTree·Dirlist | 부분 구현 | HList 기반 계층 트리·이미지 indicator·경로 regex·디렉터리 탐색·DirTreeDialog |
 | Balloon·NBFrame·Pane | 부분 구현 | 풍선 도움말·탭 프레임·스크롤 가능한 Pane |
@@ -77,7 +77,7 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 
 - `Tk::Tk86::Derived`는 `PASSIVE`·`METHOD`·`SETMETHOD`·`SELF`·`CHILDREN`·`DESCENDANTS`·`ADVERTISED`·`CALLBACK`·다중 대상·`ConfigDefault`·`ConfigAlias`·`Configured`를 지원한다. `ConfigChanged`는 idle 단위로 병합되고 파괴 시 취소된다. 원본의 모든 특수 ConfigSpecs 조합은 추가 검증 대상이다.
 - `Menu::add`와 `Menu::insert`는 Tcl 숫자 인덱스를 반환한다. Perl 스타일 항목은 `Command`·`Cascade` 등만 `Menu::Item` 객체로 반환한다.
-- `Menu::clone`은 label·accelerator·state·image·compound·variable·value/onvalue/offvalue·menu·색상/폰트와 command callback을 복사한다. clone과 원본은 같은 Perl variable·callback을 공유하며, 완전한 항목 래퍼 객체 반환은 추가 보완 대상이다.
+- `Menu::clone`은 label·accelerator·state·image·compound·variable·value/onvalue/offvalue·menu·색상/폰트와 command callback을 복사한다. clone과 원본은 같은 Perl variable·callback을 공유하며, `Menu::Item` wrapper는 invoke/configure/cget/delete/type을 제공한다.
 - `DialogBox`·`Dialog`는 기본 버튼·메시지·grab 흐름만 제공하며 원본의 모든 팝업·포커스 저장 옵션은 필수 이식 항목이다.
 - `ColorSelect`는 named color 팔레트·RGB/HSB/CMY·미리보기·hex 변환을 제공한다. `ColorDialog`는 color space를 전달하고 `ColorEditor`는 ApplyDefault·키 바인딩을 제공한다. 원본의 모든 팔레트 편집 UI는 추가 보완 대상이다.
 - `FileSelect`는 엔트리·목록 선택, 다중 선택, filetypes, typevariable, 기본 확장자, filter/regexp/verify, 명령 callback, overwrite 확인을 제공한다. `FBox`·`FDialog`는 `-multiple`·`-filetypes` 등 옵션을 전달한다. 완전한 filetype 메뉴 UI는 추가 보완 대상이다.
@@ -98,7 +98,7 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 - `TList`는 Listbox 기반 계층 entry·indent/indicator·open/close/toggle·addchild·entry index와 표시 row 매핑·selection/anchor/nearest/see·command/browsecmd·font/height/width/select 색상 옵션을 제공한다. drag/drop과 image entry type은 추가 보완 대상이다.
 - `HList`는 Canvas 기반 행 목록, separator·indent·indicator·selection·browse/command·addchild·계층 삭제, 다중 column item API, header 렌더링·header divider drag column resize·dragsite/dropsite를 제공한다. 실제 drag-and-drop 이벤트와 entry style 세부는 추가 보완 대상이다.
 - `FloatEntry`는 Entry 기반 value·invoke·post/unpost·FocusIn 전체 선택·configure value/command·array callback·Escape unpost·Return invoke를 제공한다. grab은 매핑된 위젯에서만 시도하며, TixGrid 편집기 통합은 추가 보완 대상이다.
-- `TixGrid`는 2차원 셀·selection 시각화·nearest·format·이미지 셀·grid line·dragsite/dropsite와 Entry 기반 셀 편집기·`editnotifycmd`/`editstartcmd`/`editdonecmd`·클릭 browse를 제공한다. 세밀한 drag/drop·다중 셀 편집기 이동은 추가 보완 대상이다.
+- `TixGrid`는 2차원 셀·selection 시각화·nearest·format·이미지 셀·grid line·dragsite/dropsite와 Entry 기반 셀 편집기·Tab/Shift-Tab 셀 이동·`editnotifycmd`/`editstartcmd`/`editdonecmd`·클릭 browse를 제공한다. 실제 drag/drop 이벤트는 추가 보완 대상이다.
 - `Tree`는 `OpenCmd`·`CloseCmd`·모드·`add_pathimage` regex 기반 image indicator·text fallback·HList 이미지 indicator 렌더링, Up/Down/Left/Right/Return 키 탐색, `-opencmd` 동적 자식 추가·`-closecmd`·`-ignoreinvoke`를 제공한다. 비동기 로딩과 대량 노드 최적화는 추가 보완 대상이다.
 - `DirTree`·`Dirlist`는 디렉터리 탐색 기본 경로를 제공한다. `DirTreeDialog`는 mustexist·Return/Escape·선택 갱신·안전한 grab을 제공한다. 대량 디렉터리 지연 로딩·심볼릭 링크·정렬 옵션은 단순화되어 있다.
 - `Balloon`은 attach/message/show/hide 기본형을 제공한다. 화면 경계·다중 모니터 위치 보정과 상태바 통합은 아직 아니다.
@@ -145,7 +145,7 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 - 번들 JPEG 6b: **20개 프로그램·581건 통과**, 동적 libjpeg 의존성 없음
 - Tk86 ASan/UBSan: **20개 프로그램·581건 통과**
 - Tk86 GCC `-fanalyzer`: 진단 0건
-- 위젯 공통 호환성·Lab/BrowseEntry/ProgressBar/MsgBox/Table/NoteBook/TextEdit/Tiler/Adjuster/IconList/ColorEditor/TList/HList/FloatEntry/TixGrid/Pixmap/Tree/DirTree/Dirlist/Balloon/NBFrame/Pane/TextList/Animation/FBox와 After/Wm/Trace/Region/X11Font/Xrm/Callback/Ev 추가 후 8.6.18 빌드: **63개 프로그램·2260건 통과**
-- Tcl/Tk 8.6 고수준 `tk`·`wm`·`event`·`option`·`grab`, ttk theme/style/element/layout, Canvas·Text 전체 명령, Photo 고수준 API, tk 대화상자 래퍼 포함 8.6.18·8.6.17 빌드: **63개 프로그램·2260건 통과**
+- 위젯 공통 호환성·Lab/BrowseEntry/ProgressBar/MsgBox/Table/NoteBook/TextEdit/Tiler/Adjuster/IconList/ColorEditor/TList/HList/FloatEntry/TixGrid/Pixmap/Tree/DirTree/Dirlist/Balloon/NBFrame/Pane/TextList/Animation/FBox와 After/Wm/Trace/Region/X11Font/Xrm/Callback/Ev 추가 후 8.6.18 빌드: **63개 프로그램·2280건 통과**
+- Tcl/Tk 8.6 고수준 `tk`·`wm`·`event`·`option`·`grab`, ttk theme/style/element/layout, Canvas·Text 전체 명령, Photo 고수준 API, tk 대화상자 래퍼 포함 8.6.18·8.6.17 빌드: **63개 프로그램·2280건 통과**
 - DESTDIR 스테이징 설치본만으로 Tk86·기존 Tk 별도 프로세스 스모크 통과, 같은 프로세스 혼용은 배타성 가드로 차단
 - 기존 Tk 8.4 기준선: **76개 프로그램·4309건 통과**

@@ -378,7 +378,8 @@ LeakSanitizer는 Perl 인터프리터가 계장되지 않아 인터프리터 자
 - HList multi-column item API·header 렌더링·header offset 좌표·dragsite/dropsite 회귀를 추가했다.
 - HList header divider drag column resize·최소 폭 clamp 회귀를 추가했다.
 - Tree 키보드 탐색·opencmd 동적 자식·closecmd·ignoreinvoke 회귀를 추가했다.
-- 현재 8.6.18 빌드에서 Tk86 **63개 프로그램·2260건 통과**.
+- TixGrid Tab/Shift-Tab 셀 편집 이동과 Menu::Item wrapper invoke/configure/cget/delete/type 회귀를 추가했다.
+- 현재 8.6.18 빌드에서 Tk86 **63개 프로그램·2280건 통과**.
 - 코드·테스트 구현은 위 호환성 보강 범위까지만 진행했으며, 전체 위젯 이식은 아직 완료하지 않았다.
 
 ## 25. Tk86 설치 검증

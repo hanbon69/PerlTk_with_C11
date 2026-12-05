@@ -104,5 +104,23 @@ is ( $browse_x, 0, 'single click reports the column' );
 is ( $browse_y, 0, 'single click reports the row' );
 ok ( $grid->selection ( 'includes', 0, 0 ), 'single click selects the cell' );
 
+$grid->delete  ('all');
+$grid->set     ( 0, 0, -text => 'a' );
+$grid->set     ( 1, 0, -text => 'b' );
+$grid->editSet ( 0, 0 );
+$grid->{_editor}{entry}->delete ( 0, 'end' );
+$grid->{_editor}{entry}->insert ( 0, 'A' );
+my @next_cell = $grid->_edit_next (1);
+is_deeply ( \@next_cell, [ 1, 0 ], 'Tab moves the editor to the next column' );
+is ( $grid->get ( 0, 0, '-text' ), 'A', 'Tab applies the previous cell' );
+is ( $grid->{_editor}{entry}->get, 'b', 'next cell starts with its text' );
+$grid->{_editor}{entry}->delete ( 0, 'end' );
+$grid->{_editor}{entry}->insert ( 0, 'B' );
+my @prev_cell = $grid->_edit_next (-1);
+is_deeply ( \@prev_cell, [ 0, 0 ], 'Shift-Tab moves the editor back' );
+is        ( $grid->get ( 1, 0, '-text' ), 'B', 'Shift-Tab applies the next cell' );
+ok        ( length( Tk::Tk86::invoke ( 'bind', $grid->{_editor}{entry}->PathName, '<Tab>' ) ),
+    'Tab is bound on the cell editor' );
+
 $mw->destroy;
 done_testing ();

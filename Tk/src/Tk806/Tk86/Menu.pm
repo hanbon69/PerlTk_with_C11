@@ -187,6 +187,26 @@ sub invoke ( $self, $index ) {
     return Tk::Tk86::invoke ( $self->{_path}, 'invoke', $index );
 }
 
+sub post ( $self, $x, $y ) {
+    $self->_require_alive;
+    return Tk::Tk86::invoke ( $self->{_path}, 'post', $x, $y );
+}
+
+sub unpost ($self) {
+    $self->_require_alive;
+    return Tk::Tk86::invoke ( $self->{_path}, 'unpost' );
+}
+
+sub activate ( $self, $index ) {
+    $self->_require_alive;
+    return Tk::Tk86::invoke ( $self->{_path}, 'activate', $self->index ($index) );
+}
+
+sub type ( $self, $index ) {
+    $self->_require_alive;
+    return Tk::Tk86::invoke ( $self->{_path}, 'type', $self->index ($index) );
+}
+
 sub clone ( $self, $parent = undef, %args ) {
     $self->_require_alive;
     $parent //= $self->Parent;

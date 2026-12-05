@@ -38,16 +38,37 @@ sub _current_index ($self) {
     return $stored;
 }
 
-sub configure ( $self, %args ) {
+sub configure ( $self, @args ) {
     my $menu  = $self->parentMenu;
     my $index = $self->_current_index;
+    Carp::croak ('odd number of arguments to configure') if @args % 2;
+    my %args = @args;
     $self->[2] = $args{-label} if exists $args{-label};
     $menu->entryconfigure ( $index, %args );
-    return;
+    return $self;
 }
 
 sub cget ( $self, $option ) {
     return $self->parentMenu->entrycget ( $self->_current_index, $option );
+}
+
+sub entrycget ( $self, $option ) {
+    return $self->cget ($option);
+}
+
+sub invoke ($self) {
+    my $menu = $self->parentMenu;
+    return $menu->invoke ( $self->_current_index );
+}
+
+sub delete ($self) {
+    my $menu = $self->parentMenu;
+    $menu->delete ( $self->_current_index );
+    return;
+}
+
+sub type ($self) {
+    return $self->kind // 'separator';
 }
 
 sub parentMenu ($self)  { return $self->[0] }

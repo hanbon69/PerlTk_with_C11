@@ -448,6 +448,31 @@ sub editCancel ($self) {
     return;
 }
 
+sub _edit_next ( $self, $direction ) {
+    my $editor = $self->{_editor} or return;
+    my ( $x, $y ) = ( $editor->{x}, $editor->{y} );
+    $self->editApply;
+    my $max_x = $self->size ('column') - 1;
+    my $max_y = $self->size ('row') - 1;
+    $max_x = $x if $max_x < $x;
+    $max_y = $y if $max_y < $y;
+    my $next_x = $x + $direction;
+    my $next_y = $y;
+
+    if ( $next_x < 0 ) {
+        $next_x = $max_x;
+        $next_y--;
+    }
+    elsif ( $next_x > $max_x ) {
+        $next_x = 0;
+        $next_y++;
+    }
+    $next_y = 0      if $next_y < 0;
+    $next_y = $max_y if $next_y > $max_y;
+    $self->editSet ( $next_x, $next_y );
+    return ( $next_x, $next_y );
+}
+
 sub edit ( $self, @args ) {
     my $operation = shift @args;
     if ( $operation eq 'apply' ) {
