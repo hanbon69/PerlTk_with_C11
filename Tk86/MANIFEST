@@ -327,6 +327,7 @@ t/list-dragdrop.t
 t/menu-clone.t
 t/msgbox.t
 t/notebook.t
+t/optionmenu.t
 t/parity86.t
 t/pgm.t
 t/photo-highlevel.t
@@ -350,6 +351,7 @@ t/ttk-detail.t
 t/ttk-highlevel.t
 t/ttk.t
 t/variable.t
+t/widget-api.t
 t/widget-options.t
 t/widget.t
 t/widgets2.t

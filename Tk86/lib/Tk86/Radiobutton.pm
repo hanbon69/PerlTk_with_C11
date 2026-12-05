@@ -7,4 +7,6 @@ sub invoke ($self) {
     return $self->_invoke_parts ('invoke');
 }
 
+sub Invoke ($self) { return $self->invoke }
+
 1;

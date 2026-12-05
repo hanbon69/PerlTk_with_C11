@@ -577,8 +577,9 @@ Phase 7  패키징/릴리스  : 패치셋/포크 정리
 - TextUndo undo/redo에 태그 범위·마크 보존을 추가하고 TextEdit KeyRelease 자동 쌍 강조를 연결했다.
 - Derived 해시 대상 ConfigSpecs, 변경 없는 configure의 ConfigChanged 억제, 파괴 시 내부 ConfigSpecs/값/advertised 정리를 보강했다.
 - TixGrid 이미지 셀 드래그/드롭과 대상 셀 보존 회귀를 보강했다.
+- Button·Checkbutton·Radiobutton `Invoke` 호환 메서드와 Optionmenu configure 조회·native 옵션 위임을 보강했다.
 - Tk86 ASan/UBSan 전체 회귀와 `make disttest`를 통과했다.
-- 현재 8.6.18 빌드에서 Tk86 **68개 프로그램·2397건 통과**.
+- 현재 8.6.18 빌드에서 Tk86 **70개 프로그램·2424건 통과**.
 - Text/Canvas scrollcommand hang은 위 invoke/callback 변환 수정으로 해결됐다.
 - 전체 위젯 이식은 아직 완료하지 않았으며, 구현은 공통 위젯 기반과 `AddScrollbars`까지 진행했다.
 

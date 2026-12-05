@@ -109,15 +109,43 @@ sub cget ( $self, $option ) {
     return $self->SUPER::cget ($option);
 }
 
-sub configure ( $self, %args ) {
+sub _option_row ( $self, $option ) {
+    my %value = (
+        '-command'      => $self->{_option_command},
+        '-options'      => $self->options,
+        '-textvariable' => $self->{_option_text_ref},
+        '-variable'     => $self->{_option_value_ref},
+    );
+    return unless exists $value{$option};
+    return [ $option, $option, 'Optionmenu', undef, $value{$option} ];
+}
+
+sub configure ( $self, @args ) {
     $self->_require_alive;
+    if ( !@args ) {
+        my $rows = $self->SUPER::configure;
+        my @rows = ref($rows) eq 'ARRAY' ? @{$rows} : ();
+        my %have = map { $_->[0] => 1 } @rows;
+        push @rows, $self->_option_row ($_) for grep { !$have{$_} } qw(
+            -command -options -textvariable -variable
+        );
+        return wantarray ? @rows : \@rows;
+    }
+    if ( @args == 1 ) {
+        my $option = $args[0];
+        my $row    = $self->_option_row ($option);
+        return $row if $row;
+        return $self->SUPER::configure ($option);
+    }
+    croak ('odd number of arguments to configure') if @args % 2;
+    my %args = @args;
     $self->{_option_command}   = $args{-command}      if exists $args{-command};
     $self->{_option_text_ref}  = $args{-textvariable} if exists $args{-textvariable};
     $self->{_option_value_ref} = $args{-variable}     if exists $args{-variable};
     delete $args{-command};
     delete $args{-variable};
     my $options = delete $args{-options};
-    $self->SUPER::configure (%args);
+    $self->SUPER::configure (%args)    if %args;
     $self->options          ($options) if defined($options);
     return $self;
 }
