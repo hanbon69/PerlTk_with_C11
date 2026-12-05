@@ -2222,6 +2222,7 @@ Tk86/t/derived-lifecycle.t
 Tk86/t/derived.t
 Tk86/t/dialog-file-detail.t
 Tk86/t/dialog-safe-grab.t
+Tk86/t/dirlist.t
 Tk86/t/dirtree.t
 Tk86/t/exclusive-event.t
 Tk86/t/exclusive-tk-first.t

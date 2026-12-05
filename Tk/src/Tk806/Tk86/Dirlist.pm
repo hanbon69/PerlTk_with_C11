@@ -12,8 +12,39 @@ sub new ( $class, $parent, %args ) {
     return $self;
 }
 
+sub _make_icon ( $self, $key ) {
+    require Tk::Tk86::Photo;
+    my $photo = Tk::Tk86::Photo->new ( $self, -width => 16, -height => 16 );
+    my $put   = sub { $photo->put ( $_[0], -to => @_[ 1 .. 4 ] ) };
+    if ( $key eq 'folder' || $key eq 'act_fold' ) {
+        my $base = $key eq 'act_fold' ? '#c08000' : '#f0c000';
+        $put-> ( '#806000', 1, 1, 8,  4 );
+        $put-> ( $base,     1, 4, 14, 14 );
+    }
+    elsif ( $key eq 'srcfile' ) {
+        $put-> ( 'gray',  1, 1, 14, 14 );
+        $put-> ( 'white', 2, 2, 13, 13 );
+        $put-> ( 'green', 4, 5, 11, 5 );
+        $put-> ( 'green', 4, 7, 11, 7 );
+        $put-> ( 'green', 4, 9, 9,  9 );
+    }
+    elsif ( $key eq 'textfile' ) {
+        $put-> ( 'gray',    1, 1, 14, 14 );
+        $put-> ( 'white',   2, 2, 13, 13 );
+        $put-> ( '#808080', 4, 5, 11, 5 );
+        $put-> ( '#808080', 4, 7, 11, 7 );
+        $put-> ( '#808080', 4, 9, 9,  9 );
+    }
+    else {
+        $put-> ( 'gray',  1, 1, 14, 14 );
+        $put-> ( 'white', 2, 2, 13, 13 );
+    }
+    return $photo;
+}
+
 sub getimage ( $self, $key ) {
-    return $self->{_images}{$key} //= { name => $key };
+    $self->{_icons} //= {};
+    return $self->{_icons}{$key} //= $self->_make_icon ($key);
 }
 
 sub fullpath ( $self, $path = undef ) {
@@ -39,7 +70,8 @@ sub AddDir ( $self, $dir ) {
             $path .= $prefix . $name;
             $prefix = '/';
         }
-        $self->add ( $path, -text => $name ) unless $self->infoExists ($path);
+        $self->add ( $path, -text => $name, -image => $self->getimage ('folder') )
+            unless $self->infoExists ($path);
     }
     return;
 }
@@ -61,8 +93,12 @@ sub directory ( $self, $value = undef ) {
             for my $name ( sort $handle->read ) {
                 next if $name =~ /^\.+$/;
                 my $path = "$full/$name";
-                $self->add ( $path, -text => $name ) unless $self->infoExists ($path);
+                $self->add ( $path, -text => $name, -image => $self->getimage ('folder') )
+                    unless $self->infoExists ($path);
             }
+        }
+        if ( $self->infoExists ($full) ) {
+            $self->itemConfigure ( $full, 0, -image => $self->getimage ('act_fold') );
         }
         $self->{_directory} = $full;
     }

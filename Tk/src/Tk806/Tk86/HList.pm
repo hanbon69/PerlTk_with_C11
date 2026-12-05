@@ -255,6 +255,8 @@ sub delete ( $self, $operation, @args ) {
 sub entrycget ( $self, $name, $option ) {
     my $entry = $self->_entry ($name) or return;
     return $entry->{text} if $option eq '-text';
+    return $entry->{items}{0}{$option}
+        if $entry->{items}{0} && exists $entry->{items}{0}{$option};
     return $entry->{args}{$option};
 }
 
@@ -691,15 +693,19 @@ sub _draw ($self) {
         for my $column ( 0 .. $columns - 1 ) {
             my $item = $entry->{items}{$column};
             next unless $item;
-            my $x = $column_x[$column];
-            if ( defined( $item->{-image} ) ) {
-                $canvas->createImage (
+            my $x         = $column_x[$column];
+            my $has_image = defined( $item->{-image} );
+            my $has_text  = defined( $item->{-text} ) && length( $item->{-text} );
+            if ($has_image) {
+                my $image_id = $canvas->createImage (
                     $x, $y + 2,
                     -image  => $item->{-image},
                     -anchor => 'nw',
                 );
+                $entry->{item} = $image_id if $column == 0;
+                $x += 18;
             }
-            else {
+            if ( $has_text || !$has_image ) {
                 my @options = ( -text => $item->{-text} // '', -anchor => 'nw' );
                 my $fill    = $item->{-foreground} // $item->{-fg};
                 $fill = $selectfg
