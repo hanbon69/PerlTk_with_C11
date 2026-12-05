@@ -554,8 +554,9 @@ Phase 7  패키징/릴리스  : 패치셋/포크 정리
 - MsgBox builtin bitmap/Image 아이콘·default 검증·underline·표시 후 기본 버튼 focus를 보강했다.
 - NoteBook underline/state·createcmd 1회·raisecmd·Next/Prev·FindPage/FindMenu·활성 페이지 삭제 후 자동 선택을 보강했다.
 - Tree `add_pathimage` regex·open/close image indicator·text fallback과 HList image indicator를 보강했다.
+- Menu clone image/compound/variable/menu/callback 공유, entryconfigure variable 교체, insert index 반환·메타데이터 이동을 보강했다.
 - `Widget::lift`가 `lift` 대신 Tcl `raise`를 호출하도록 수정했다.
-- 현재 8.6.18 빌드에서 Tk86 **62개 프로그램·2041건 통과**.
+- 현재 8.6.18 빌드에서 Tk86 **63개 프로그램·2057건 통과**.
 - Text/Canvas scrollcommand hang은 위 invoke/callback 변환 수정으로 해결됐다.
 - 전체 위젯 이식은 아직 완료하지 않았으며, 구현은 공통 위젯 기반과 `AddScrollbars`까지 진행했다.
 

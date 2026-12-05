@@ -31,18 +31,25 @@ sub _command_callback ( $self, $callback ) {
 }
 
 sub _entry_options ( $self, $args ) {
-    my ( @options, %callbacks );
+    my ( @options, %callbacks, %variables );
     for my $name ( keys %{$args} ) {
         my $value = $args->{$name};
         if ( $name eq '-command' && defined($value) && ref($value) ) {
             $callbacks{$name} = $self->_command_callback ($value);
             push @options, $name, $callbacks{$name}[0];
         }
+        elsif ( $name =~ /variable\z/
+            && ref($value) =~ /\A(?:SCALAR|REF|ARRAY|HASH)\z/ )
+        {
+            my $variable = Tk::Tk86::variable ($value);
+            $variables{$name} = $variable;
+            push @options, $name, $variable->Name;
+        }
         else {
             push @options, $name, Tk::Tk86::Widget::_tcl_value ($value);
         }
     }
-    return ( \@options, \%callbacks );
+    return ( \@options, \%callbacks, \%variables );
 }
 
 sub _delete_new_callbacks ( $self, $callbacks ) {
@@ -52,22 +59,24 @@ sub _delete_new_callbacks ( $self, $callbacks ) {
 
 sub add ( $self, $type, %args ) {
     $self->_require_alive;
-    my ( $options, $callbacks ) = $self->_entry_options ( \%args );
+    my ( $options, $callbacks, $variables ) = $self->_entry_options ( \%args );
     my $index;
     my $ok = eval { $index = Tk::Tk86::invoke ( $self->{_path}, 'add', $type, @{$options} ); 1 };
     if ( !$ok ) {
         my $error = $@;
         $self->_delete_new_callbacks ($callbacks);
+        $_->Release for values %{$variables};
         croak ($error);
     }
     $index                            = $self->index ('end') if !defined($index) || $index eq '';
     $self->{_entry_callbacks}{$index} = $callbacks           if %{$callbacks};
+    $self->{_entry_variables}{$index} = $variables           if %{$variables};
     return $index;
 }
 
 sub insert ( $self, $index, $type, %args ) {
     $self->_require_alive;
-    my ( $options, $callbacks ) = $self->_entry_options ( \%args );
+    my ( $options, $callbacks, $variables ) = $self->_entry_options ( \%args );
     my $ok = eval {
         Tk::Tk86::invoke ( $self->{_path}, 'insert', $index, $type, @{$options} );
         1;
@@ -75,17 +84,22 @@ sub insert ( $self, $index, $type, %args ) {
     if ( !$ok ) {
         my $error = $@;
         $self->_delete_new_callbacks ($callbacks);
+        $_->Release for values %{$variables};
         croak ($error);
     }
     my $numericIndex = $self->index ($index);
     if ( $numericIndex =~ /^\d+\z/ ) {
-        my $current = $self->{_entry_callbacks} // {};
-        my %shifted;
-        for my $key ( keys %{$current} ) {
-            $shifted{ $key >= $numericIndex ? $key + 1 : $key } = $current->{$key};
+        for my $slot (qw(_entry_callbacks _entry_variables)) {
+            my $current = $self->{$slot} // {};
+            my %shifted;
+            for my $key ( keys %{$current} ) {
+                $shifted{ $key >= $numericIndex ? $key + 1 : $key } = $current->{$key};
+            }
+            $self->{$slot} = \%shifted;
         }
-        $self->{_entry_callbacks} = \%shifted;
         $self->{_entry_callbacks}{$numericIndex} = $callbacks if %{$callbacks};
+        $self->{_entry_variables}{$numericIndex} = $variables if %{$variables};
+        return $numericIndex;
     }
     return;
 }
@@ -93,11 +107,12 @@ sub insert ( $self, $index, $type, %args ) {
 sub entryconfigure ( $self, $index, %args ) {
     $self->_require_alive;
     $index = $self->index ($index);
-    my ( $options, $callbacks ) = $self->_entry_options ( \%args );
+    my ( $options, $callbacks, $variables ) = $self->_entry_options ( \%args );
     my $ok = eval { Tk::Tk86::invoke ( $self->{_path}, 'entryconfigure', $index, @{$options} ); 1 };
     if ( !$ok ) {
         my $error = $@;
         $self->_delete_new_callbacks ($callbacks);
+        $_->Release for values %{$variables};
         croak ($error);
     }
     my $current = $self->{_entry_callbacks}{$index} //= {};
@@ -108,6 +123,14 @@ sub entryconfigure ( $self, $index, %args ) {
         $current->{$name} = $callbacks->{$name} if exists $callbacks->{$name};
     }
     delete $self->{_entry_callbacks}{$index} unless %{$current};
+    my $current_vars = $self->{_entry_variables}{$index} //= {};
+    for my $name ( keys %args ) {
+        if ( my $old = delete $current_vars->{$name} ) {
+            $old->Release;
+        }
+        $current_vars->{$name} = $variables->{$name} if exists $variables->{$name};
+    }
+    delete $self->{_entry_variables}{$index} unless %{$current_vars};
     return $self;
 }
 
@@ -117,6 +140,10 @@ sub entrycget ( $self, $index, $option ) {
     if ( $option eq '-command' ) {
         my $callback = $self->{_entry_callbacks}{$index}{-command};
         return $callback->[1] if $callback;
+    }
+    if ( $option =~ /variable\z/ ) {
+        my $variable = $self->{_entry_variables}{$index}{$option};
+        return $variable->Ref if $variable;
     }
     return Tk::Tk86::invoke ( $self->{_path}, 'entrycget', $index, $option );
 }
@@ -140,6 +167,16 @@ sub delete ( $self, $first, $last = undef ) {
             $shifted{ $key > $lastIndex ? $key - $removed : $key } = $current->{$key};
         }
         $self->{_entry_callbacks} = \%shifted;
+        my $vars = $self->{_entry_variables} // {};
+        for my $key ( grep { $_ >= $firstIndex && $_ <= $lastIndex } keys %{$vars} ) {
+            my $variables = delete $vars->{$key};
+            $_->Release for values %{$variables};
+        }
+        my %shifted_vars;
+        for my $key ( keys %{$vars} ) {
+            $shifted_vars{ $key > $lastIndex ? $key - $removed : $key } = $vars->{$key};
+        }
+        $self->{_entry_variables} = \%shifted_vars;
     }
     return;
 }
@@ -160,8 +197,14 @@ sub clone ( $self, $parent = undef, %args ) {
         my $type = eval { Tk::Tk86::invoke ( $self->{_path}, 'type', $index ) };
         next unless defined($type) && length($type) && $type ne 'tearoff';
         my %options;
-        for my $option (qw(-label -accelerator -underline -state -image -compound -columnbreak)) {
-            my $value = eval { Tk::Tk86::invoke ( $self->{_path}, 'entrycget', $index, $option ) };
+        for my $option (
+            qw(-label -accelerator -underline -state -image -compound -columnbreak
+            -variable -value -onvalue -offvalue -indicatoron -selectcolor -menu
+            -background -foreground -font -activebackground -activeforeground
+            -hidemargin -bitmap)
+            )
+        {
+            my $value = eval { $self->entrycget ( $index, $option ) };
             $options{$option} = $value if defined($value) && length($value);
         }
         my $callback = $self->{_entry_callbacks}{$index}{-command};
@@ -230,6 +273,10 @@ sub _clear_callbacks ($self) {
     my $entries = delete $self->{_entry_callbacks} // {};
     for my $callbacks ( values %{$entries} ) {
         $self->_delete_callback ( $_->[0] ) for values %{$callbacks};
+    }
+    my $variables = delete $self->{_entry_variables} // {};
+    for my $entry ( values %{$variables} ) {
+        $_->Release for values %{$entry};
     }
     return $self->SUPER::_clear_callbacks;
 }

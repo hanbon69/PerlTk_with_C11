@@ -2242,6 +2242,7 @@ Tk86/t/jpeg.t
 Tk86/t/labentry.t
 Tk86/t/labframe.t
 Tk86/t/labradiobutton.t
+Tk86/t/menu-clone.t
 Tk86/t/msgbox.t
 Tk86/t/notebook.t
 Tk86/t/parity86.t
