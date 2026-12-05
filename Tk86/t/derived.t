@@ -16,12 +16,15 @@ plan skip_all => 'DISPLAY is required for Tk 8.6' if !$ENV{DISPLAY};
 
     sub Populate ( $self, $args ) {
         my $entry = $self->Component ( Entry => 'entry', -width => 20 );
+        my $label = $self->Component ( Label => 'label', -text  => 'caption' );
         $entry->pack ( -expand => 1, -fill => 'both' );
+        $label->pack ( -fill   => 'x' );
         $self->ConfigSpecs (
-            DEFAULT               => [$entry],
-            '-width'              => [ $entry,    'width',      'Width',      25 ],
-            '-foreground'         => [ $entry,    'foreground', 'Foreground', 'black' ],
-            '-passive'            => [ 'PASSIVE', 'passive',    'Passive',    'fallback' ],
+            DEFAULT       => [$entry],
+            '-width'      => [ $entry,              'width',      'Width',      25 ],
+            '-foreground' => [ $entry,              'foreground', 'Foreground', 'black' ],
+            '-caption'    => [ { -text => $label }, 'text',       'Text',       'caption' ],
+            '-passive'    => [ 'PASSIVE',           'passive',    'Passive',    'fallback' ],
             '-mirrored'           => ['METHOD'],
             '-set_late'           => [ 'SETMETHOD', undef, undef, undef ],
             '-highlightthickness' =>
@@ -73,6 +76,15 @@ is ( $box->Subwidget ('entry')->cget ('-highlightthickness'),
 
 is ( $box->cget ('-fg'), 'black', 'ConfigAlias resolves to the main option' );
 
+is ( $box->cget ('-caption'), 'caption', 'hash-target ConfigSpecs cget delegates' );
+$box->configure ( -caption => 'changed caption' );
+is (
+    $box->Subwidget ('label')->cget ('-text'),
+    'changed caption',
+    'hash-target ConfigSpecs configures the target option'
+);
+is ( $box->configure ('-caption')->[0], '-caption', 'hash-target configure query' );
+
 my $defaults = Local::EntryBox->new ($mw);
 is ( $defaults->cget ('-width'),   25,         'ConfigDefault applies the configured default' );
 is ( $defaults->cget ('-passive'), 'fallback', 'ConfigDefault applies passive defaults' );
@@ -82,6 +94,16 @@ is ( $box->cget ('-set_late'), 'late-value', 'SETMETHOD stores and returns its v
 $mw->update;
 cmp_ok ( $box->{config_changes}, '>', 0, 'Configured schedules ConfigChanged' );
 
+my $unchanged_changes = $box->{config_changes};
+$box->configure ( -passive => 'stored' );
 $mw->update;
+is ( $box->{config_changes}, $unchanged_changes,
+    'unchanged configure does not fire ConfigChanged' );
+
+$mw->update;
+$box->destroy;
+ok ( !exists $box->{_config_specs},  'destroy clears ConfigSpecs' );
+ok ( !exists $box->{_config_values}, 'destroy clears ConfigSpecs values' );
+ok ( !exists $box->{_advertised},    'destroy clears advertised subwidgets' );
 $mw->destroy;
 done_testing ();

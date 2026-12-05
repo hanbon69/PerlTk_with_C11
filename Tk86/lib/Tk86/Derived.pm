@@ -1,7 +1,7 @@
 package Tk86::Derived;
 use v5.44;
-use Carp                ();
-use Scalar::Util        qw(blessed);
+use Carp            ();
+use Scalar::Util    qw(blessed);
 use Tk86::Configure ();
 
 sub InitObject ( $self, $args ) {
@@ -311,7 +311,10 @@ sub destroy ($self) {
     if ( my $after = delete $self->{_config_changed_after} ) {
         eval { $self->afterCancel ($after) };
     }
-    delete @{$self}{qw(_pending_args _pending_changed _delegates _passive_config _callback_config)};
+    delete @{$self}{
+        qw(_pending_args _pending_changed _delegates _passive_config _callback_config
+            _config_specs _config_values _advertised _config_defaults)
+    };
     return Tk86::Widget::destroy ($self);
 }
 

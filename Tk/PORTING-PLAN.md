@@ -575,7 +575,9 @@ Phase 7  패키징/릴리스  : 패치셋/포크 정리
 - TList/HList에 실제 dragsite/dropsite, 마우스 드래그/드롭 콜백, `<<TListDrag>>`·`<<TListDrop>>`·`<<HListDrag>>`·`<<HListDrop>>` 가상 이벤트를 추가했다.
 - 배열·해시 변수 연산 실패 롤백과 Tcl write trace 오류 뒤 값 객체 참조계수 정리를 추가했다.
 - TextUndo undo/redo에 태그 범위·마크 보존을 추가하고 TextEdit KeyRelease 자동 쌍 강조를 연결했다.
-- 현재 8.6.18 빌드에서 Tk86 **68개 프로그램·2386건 통과**.
+- Derived 해시 대상 ConfigSpecs, 변경 없는 configure의 ConfigChanged 억제, 파괴 시 내부 ConfigSpecs/값/advertised 정리를 보강했다.
+- TixGrid 이미지 셀 드래그/드롭과 대상 셀 보존 회귀를 보강했다.
+- 현재 8.6.18 빌드에서 Tk86 **68개 프로그램·2397건 통과**.
 - Text/Canvas scrollcommand hang은 위 invoke/callback 변환 수정으로 해결됐다.
 - 전체 위젯 이식은 아직 완료하지 않았으며, 구현은 공통 위젯 기반과 `AddScrollbars`까지 진행했다.
 

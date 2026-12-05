@@ -172,5 +172,29 @@ is ( $command_x, 0, 'double click command receives x' );
 is ( $command_y, 0, 'double click command receives y' );
 $grid->editCancel;
 
+$grid->delete ('all');
+my $photo = $mw->Photo ( -width => 4, -height => 4 );
+$grid->set ( 0, 0, -image => $photo );
+$grid->set ( 1, 1, -text  => 'target' );
+$mw->update;
+my @image_drag;
+my @image_drop;
+$grid->configure (
+    -dragcmd => sub { @image_drag = @_ },
+    -dropcmd => sub { @image_drop = @_ },
+);
+my $image_source_x = 40 - $canvas->canvasx (0);
+my $image_source_y = 10 - $canvas->canvasy (0);
+my $image_target_x = 120 - $canvas->canvasx (0);
+my $image_target_y = 30 - $canvas->canvasy (0);
+$grid->_button_press ( $image_source_x, $image_source_y );
+$grid->_drag_motion  ( $image_target_x, $image_target_y );
+$grid->_drag_release ( $image_target_x, $image_target_y );
+$mw->update;
+is_deeply ( \@image_drag, [ $grid, 0, 0, 1, 1 ], 'image cell drag reports source and target' );
+is_deeply ( \@image_drop, [ $grid, 0, 0, 1, 1 ], 'image cell drop reports source and target' );
+is        ( $grid->get ( 0, 0, '-image' ), $photo, 'image cell survives drag and drop' );
+is        ( $grid->get ( 1, 1, '-text' ), 'target', 'drop target keeps its text' );
+
 $mw->destroy;
 done_testing ();

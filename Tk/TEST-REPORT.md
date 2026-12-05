@@ -388,7 +388,9 @@ LeakSanitizer는 Perl 인터프리터가 계장되지 않아 인터프리터 자
 - 배열·해시 변수 PUSH·Set·STORE의 Tcl trace 실패 롤백과 trace 제거 후 재사용 회귀를 추가했다.
 - Tcl write trace 오류 뒤 값 객체 참조계수를 정리해 후속 variableSet 세그멘테이션을 수정했다.
 - TextUndo undo/redo의 태그 범위·마크 보존과 TextEdit KeyRelease 자동 쌍 강조 회귀를 추가했다.
-- 현재 8.6.18 빌드에서 Tk86 **68개 프로그램·2386건 통과**.
+- Derived 해시 대상 ConfigSpecs·변경 없는 configure의 ConfigChanged 억제·파괴 시 ConfigSpecs/값/advertised 정리 회귀를 추가했다.
+- TixGrid 이미지 셀 드래그/드롭과 대상 셀 보존 회귀를 추가했다.
+- 현재 8.6.18 빌드에서 Tk86 **68개 프로그램·2397건 통과**.
 - 코드·테스트 구현은 위 호환성 보강 범위까지만 진행했으며, 전체 위젯 이식은 아직 완료하지 않았다.
 
 ## 25. Tk86 설치 검증
