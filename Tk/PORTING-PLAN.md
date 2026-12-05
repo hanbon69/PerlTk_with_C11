@@ -548,8 +548,9 @@ Phase 7  패키징/릴리스  : 패치셋/포크 정리
 - Canvas `group`/`grid` 호환 계층과 항목 조회·이동·크기 조정·삭제 위임을 보강했다.
 - callback 명령의 외부 rename/delete를 token 기반으로 정리하고 외부 after 취소 registry prune을 보강했다.
 - Image·Font backend generation과 외부 delete 감지·idempotent delete를 보강했다.
+- IconList 이미지 셀·다중 선택·마우스/키보드 탐색·prefix 검색·실제 See 스크롤을 보강했다.
 - `Widget::lift`가 `lift` 대신 Tcl `raise`를 호출하도록 수정했다.
-- 현재 8.6.18 빌드에서 Tk86 **62개 프로그램·1968건 통과**.
+- 현재 8.6.18 빌드에서 Tk86 **62개 프로그램·1988건 통과**.
 - Text/Canvas scrollcommand hang은 위 invoke/callback 변환 수정으로 해결됐다.
 - 전체 위젯 이식은 아직 완료하지 않았으며, 구현은 공통 위젯 기반과 `AddScrollbars`까지 진행했다.
 

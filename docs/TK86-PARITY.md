@@ -93,7 +93,7 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 - `TextEdit`은 들여쓰기·주석·GUI callback queue 기본형을 제공한다. 원본의 괄호 쌍 하이라이트·커서 강조·전체 편집 메뉴 통합은 아직 단순화되어 있다.
 - `Tiler`는 Frame+grid 기반 행/열 배치와 기본 스크롤 이동을 제공한다. 원본의 geometry manager 요청·동적 셀 크기·`ScrlTiler` 통합은 아직 아니다.
 - `Adjuster`는 기본 separator·button과 `packAdjust`를 제공한다. 드래그에 따른 pane 크기 조절·지연 drag·restore 동작은 아직 단순화되어 있다.
-- `IconList`는 아이콘/텍스트 목록과 선택의 기본 경로를 제공한다. 이미지 아이콘·마우스/키보드 탐색·자동 스캔·다중 선택 세부는 아직 단순화되어 있다.
+- `IconList`는 이미지·텍스트 셀 레이아웃, 다중 선택, anchor·range clear, 마우스·Shift/Ctrl 클릭, 방향키·Home/End·Return, prefix 검색(`Goto`), 실제 `See` 스크롤, command/browsecmd callback을 제공한다. 자동 스캔과 drag 선택 세부는 아직 단순화되어 있다.
 - `ColorEditor`는 ColorSelect 내장과 color/highlight/widgets/command·Apply/Close 기본 경로를 제공한다. 원본의 팔레트 메뉴·상태 창·전체 색상 attribute 메뉴는 아직 단순화되어 있다.
 - `TList`는 Listbox 기반 평면 목록과 entry itemconfigure·anchor·font/height/width/select 색상 옵션을 제공한다. Tix TList의 계층 entry·drag/drop·entry type 세부는 아직 아니다.
 - `HList`는 Canvas 기반 행 목록, 사용자 separator·indent·indicator·selection 모드·browse/command callback·addchild·계층 삭제를 제공한다. column resize·drag/drop·entry style 전체는 아직 아니다.
@@ -145,7 +145,7 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 - 번들 JPEG 6b: **20개 프로그램·581건 통과**, 동적 libjpeg 의존성 없음
 - Tk86 ASan/UBSan: **20개 프로그램·581건 통과**
 - Tk86 GCC `-fanalyzer`: 진단 0건
-- 위젯 공통 호환성·Lab/BrowseEntry/ProgressBar/MsgBox/Table/NoteBook/TextEdit/Tiler/Adjuster/IconList/ColorEditor/TList/HList/FloatEntry/TixGrid/Pixmap/Tree/DirTree/Dirlist/Balloon/NBFrame/Pane/TextList/Animation/FBox와 After/Wm/Trace/Region/X11Font/Xrm/Callback/Ev 추가 후 8.6.18 빌드: **62개 프로그램·1968건 통과**
-- Tcl/Tk 8.6 고수준 `tk`·`wm`·`event`·`option`·`grab`, ttk theme/style/element/layout, Canvas·Text 전체 명령, Photo 고수준 API, tk 대화상자 래퍼 포함 8.6.18·8.6.17 빌드: **62개 프로그램·1968건 통과**
+- 위젯 공통 호환성·Lab/BrowseEntry/ProgressBar/MsgBox/Table/NoteBook/TextEdit/Tiler/Adjuster/IconList/ColorEditor/TList/HList/FloatEntry/TixGrid/Pixmap/Tree/DirTree/Dirlist/Balloon/NBFrame/Pane/TextList/Animation/FBox와 After/Wm/Trace/Region/X11Font/Xrm/Callback/Ev 추가 후 8.6.18 빌드: **62개 프로그램·1988건 통과**
+- Tcl/Tk 8.6 고수준 `tk`·`wm`·`event`·`option`·`grab`, ttk theme/style/element/layout, Canvas·Text 전체 명령, Photo 고수준 API, tk 대화상자 래퍼 포함 8.6.18·8.6.17 빌드: **62개 프로그램·1988건 통과**
 - DESTDIR 스테이징 설치본만으로 Tk86·기존 Tk 별도 프로세스 스모크 통과, 같은 프로세스 혼용은 배타성 가드로 차단
 - 기존 Tk 8.4 기준선: **76개 프로그램·4309건 통과**
