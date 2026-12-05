@@ -568,8 +568,9 @@ Phase 7  패키징/릴리스  : 패치셋/포크 정리
 - Tree 키보드 탐색·opencmd 동적 자식·closecmd·ignoreinvoke를 보강했다.
 - TixGrid Tab/Shift-Tab 셀 편집 이동과 Menu::Item wrapper API를 보강했다.
 - Dirlist Photo 아이콘과 HList image+text 렌더링을 보강했다.
+- ColorSelect palette 선택 동기화와 scale 변경 반영을 보강했다.
 - `Widget::lift`가 `lift` 대신 Tcl `raise`를 호출하도록 수정했다.
-- 현재 8.6.18 빌드에서 Tk86 **64개 프로그램·2294건 통과**.
+- 현재 8.6.18 빌드에서 Tk86 **64개 프로그램·2304건 통과**.
 - Text/Canvas scrollcommand hang은 위 invoke/callback 변환 수정으로 해결됐다.
 - 전체 위젯 이식은 아직 완료하지 않았으며, 구현은 공통 위젯 기반과 `AddScrollbars`까지 진행했다.
 

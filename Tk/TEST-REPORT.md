@@ -380,7 +380,8 @@ LeakSanitizer는 Perl 인터프리터가 계장되지 않아 인터프리터 자
 - Tree 키보드 탐색·opencmd 동적 자식·closecmd·ignoreinvoke 회귀를 추가했다.
 - TixGrid Tab/Shift-Tab 셀 편집 이동과 Menu::Item wrapper invoke/configure/cget/delete/type 회귀를 추가했다.
 - Dirlist Photo 아이콘·choose_image·HList image+text 렌더링 회귀를 추가했다.
-- 현재 8.6.18 빌드에서 Tk86 **64개 프로그램·2294건 통과**.
+- ColorSelect palette 선택 동기화·scale 변경·swatch 갱신·invalid color 회귀를 추가했다.
+- 현재 8.6.18 빌드에서 Tk86 **64개 프로그램·2304건 통과**.
 - 코드·테스트 구현은 위 호환성 보강 범위까지만 진행했으며, 전체 위젯 이식은 아직 완료하지 않았다.
 
 ## 25. Tk86 설치 검증

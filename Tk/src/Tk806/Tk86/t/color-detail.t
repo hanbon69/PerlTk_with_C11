@@ -13,6 +13,29 @@ ok ( ( grep { $_ eq 'red' } @palette ), 'ColorSelect palette contains red' );
 is ( $select->hex ( 65535, 0, 0 ), '#ffff00000000', 'ColorSelect lowercase hex alias' );
 $select->color_space ('cmy');
 is ( $select->color_space, 'cmy', 'ColorSelect cmy color space' );
+my $red_index = $select->{_palette_index}{red};
+ok ( defined($red_index), 'palette index contains red' );
+is_deeply ( [ $select->{_names}->curselection ],
+    [$red_index], 'initial color selects the palette entry' );
+my $blue_index = $select->{_palette_index}{blue};
+
+if ( defined($blue_index) ) {
+    $select->{_names}->selectionClear ( 0, 'end' );
+    $select->{_names}->selectionSet   ($blue_index);
+    is ( $select->_palette_selected, 'blue', 'palette selection returns the color name' );
+    is ( $select->color,             'blue', 'palette selection updates the color' );
+    is_deeply ( [ $select->{_names}->curselection ],
+        [$blue_index], 'palette selection remains selected' );
+}
+$select->color_space   ('rgb');
+$select->scale_changed ( 0, 500 );
+like ( $select->color, qr/^#/, 'scale changes produce a hex color' );
+like ( $select->{_swatch}->itemCget ( $select->{_swatch_item}, '-fill' ),
+    qr/^#/, 'scale changes update the swatch' );
+my $bad_color = eval { $select->color ('definitely-not-a-color'); 1 };
+ok   ( !$bad_color, 'invalid color is rejected' );
+like ( $@, qr/invalid Tk86 color/, 'invalid color reports an error' );
+is   ( $select->cget ('-color'), $select->color, 'cget color follows the selection' );
 $select->destroy;
 
 my $dialog = $mw->ColorDialog ( -initialcolor => 'red', -color_space => 'rgb' );

@@ -88,14 +88,8 @@ sub new ( $class, $parent, %args ) {
     $self->{_swatch}      = $swatch;
     $self->{_swatch_item} = $swatchItem;
 
-    $names->bind (
-        '<<ListboxSelect>>',
-        sub {
-            my @selected = Tk::Tk86::splitList ( $names->get ( 'sel.first', 'sel.last' ) );
-            $self->color ( $selected[0] ) if @selected;
-            return;
-        }
-    );
+    $names->bind ( '<ButtonRelease-1>', sub { return $self->_palette_selected } );
+    $names->bind ( '<<ListboxSelect>>', sub { return $self->_palette_selected } );
     $self->color_space ($space);
     $self->_load_names;
     $self->color ( $self->{_color} );
@@ -119,10 +113,47 @@ sub _load_names ($self) {
             push @names, $name if $ok;
         }
         close($fh);
-        $self->{_palette} = [@names];
+        $self->{_palette}                     = [@names];
+        $self->{_palette_index}               = {};
+        $self->{_palette_index}{ $names[$_] } = $_ for 0 .. $#names;
         $self->{_names}->insert ( 'end', @names ) if @names;
         last;
     }
+    unless ( @{ $self->{_palette} // [] } ) {
+        my @fallback = qw(
+            black white red green blue yellow cyan magenta gray grey
+            orange purple brown pink gold navy maroon olive teal silver
+            darkred darkgreen darkblue lightblue lightgreen lightyellow
+        );
+        $self->{_palette}                        = [@fallback];
+        $self->{_palette_index}                  = {};
+        $self->{_palette_index}{ $fallback[$_] } = $_ for 0 .. $#fallback;
+        $self->{_names}->insert ( 'end', @fallback );
+    }
+    return;
+}
+
+sub _palette_selected ( $self, $index = undef ) {
+    my $names = $self->{_names} or return;
+    unless ( defined($index) ) {
+        my @selected = $names->curselection;
+        $index = $selected[0];
+    }
+    return unless defined($index);
+    my ($name) = $names->get ($index);
+    return unless defined($name) && length($name);
+    $self->color ($name);
+    return $name;
+}
+
+sub _sync_palette_selection ( $self, $color ) {
+    my $names = $self->{_names} or return;
+    my $index = $self->{_palette_index}{$color};
+    $names->selectionClear ( 0, 'end' );
+    return unless defined($index);
+    $names->selectionSet ($index);
+    $names->see          ($index);
+    $names->activate     ($index);
     return;
 }
 
@@ -240,6 +271,7 @@ sub scale_changed ( $self, $index, $value ) {
     $self->{_color} = $self->Hex (@rgb);
     $self->{_entry} = $self->{_color};
     $self->{_swatch}->itemConfigure ( $self->{_swatch_item}, -fill => $self->{_color} );
+    $self->_sync_palette_selection ( $self->{_color} );
     return;
 }
 
@@ -259,6 +291,7 @@ sub color ( $self, $name = undef ) {
             -fill    => $name,
             -outline => $name
         );
+        $self->_sync_palette_selection ($name);
         $self->set_scales;
     }
     return $self->{_color};
