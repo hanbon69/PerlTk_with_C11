@@ -37,7 +37,7 @@ Perl::Tk **804.036(Tk 8.4 계열)**를 최신 **C11(ISO/IEC 9899:2011)** 기준�
 ### 기존 Tk (Tk 8.4 계열)
 
 ```bash
-cd Tk/src/Tk806
+cd Tk
 
 /home/jtkim/localperl/bin/perl Makefile.PL \
   CCFLAGS="-std=gnu11 -Wall"
@@ -107,11 +107,14 @@ DISPLAY=:0 make test
 │   └── ENVIRONMENT.md          # 기존 개발환경·Emacs 설정 문서
 ├── setup-env.sh                # Ubuntu/WSL 부트스트랩
 ├── perl-tk-porting.md           # Tk 이식 문제·해결 기록
-├── Tk/
-│   ├── INVENTORY.md            # 기존 Tk 소스 inventory
+├── Tk/                          # Tk 8.4 C11 배포판
+│   ├── Makefile.PL              # Tk 빌드 진입점
+│   ├── Tk.pm
+│   ├── pTk/                     # Tcl/Tk 코어와 XS
+│   ├── INVENTORY.md             # 기존 Tk 소스 inventory
 │   ├── PORTING-PLAN.md          # 기존 Tk Phase 계획
-│   ├── tools/                   # K&R 변환 등 포팅 도구
-│   └── src/Tk806/               # 기존 Tk 8.4 계열 소스
+│   ├── TEST-REPORT.md           # 기존 Tk 검증 보고서
+│   └── tools/                   # K&R 변환·포맷 등 포팅 도구
 └── Tk86/                        # 독립 Tcl/Tk 8.6 배포판
     ├── lib/Tk86.pm              # Tk86 본체·진입점과 POD
     ├── lib/Tk86/                # Tk86 위젯·지원 모듈
@@ -173,7 +176,7 @@ DISPLAY=:0 make test
   - Tcl/Tk 8.6 고수준 `tk`·`wm`·`event`·`option`·`grab`, ttk theme/style/element/layout, Canvas·Text 전체 명령, Photo 고수준 API, tk 대화상자 래퍼 추가
   - 모든 위젯의 네이티브·Tk86 전용 옵션을 `configure`·`cget`에 노출하고 별칭 행을 정규화한 뒤 현재 8.6.18 빌드에서 66개 프로그램·2335건 통과
   - TixGrid 실제 드래그/드롭 이벤트, POD·데모·이미지 패키징, Tk86 단독 설치와 GCC 15 경고·정적 분석 재검증 완료
-  - 기존 Tk 8.4 기준선: 76개 프로그램·4371건 통과
+  - 기존 Tk 8.4 기준선: 76개 프로그램·4370건 통과
   - 기존 Tk 8.4 API·자원 보존과 8.6 엔진을 분리하고, Tk86 전체 위젯·API·자원 패리티를 완성 목표로 검증
 
 ## 사용 LLM

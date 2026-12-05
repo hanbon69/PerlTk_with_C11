@@ -55,6 +55,10 @@ PNG/zlib/minigzip$
 bin/patchls$
 JPEG/jpeg/jconfig.h$
 prep_rel$
+^INVENTORY\.md$
+^PORTING-PLAN\.md$
+^TEST-REPORT\.md$
+^tools/
 Canvas/Canvas\.c$
 Compound/Compound\.c$
 DragDrop/Win32Site/Win32Site\.c$
@@ -332,3 +336,4 @@ pTk/xdraw\.c$
 pTk/xgc\.c$
 pTk/ximage\.c$
 pTk/xutil\.c$
+tools/tk86-probe/Tk86Probe\.c$

@@ -107,6 +107,10 @@ PNG/zlib/minigzip$
 bin/patchls$
 JPEG/jpeg/jconfig.h$
 prep_rel$
+^INVENTORY\.md$
+^PORTING-PLAN\.md$
+^TEST-REPORT\.md$
+^tools/
 EOF
     ;
 foreach ( sort keys %skip ) {

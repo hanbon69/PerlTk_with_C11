@@ -3,6 +3,7 @@ use 5.007;
 use open IO => ':bytes';
 use Cwd;
 use Config;
+use File::Find qw(find);
 no lib '.';
 
 BEGIN {
@@ -61,6 +62,24 @@ my $dir = Tk::MMutil::find_subdir ();
 delete $dir->{'pTk'};
 delete $dir->{'Tk86'};
 
+my %pm = (
+    'Tk.pm'             => '$(INST_LIB)/Tk.pm',
+    'TkBackendGuard.pm' => '$(INST_LIB)/TkBackendGuard.pm',
+);
+find (
+    {
+        no_chdir => 1,
+        wanted   => sub {
+            return unless /\.pm\z/;
+            my $path = $File::Find::name;
+            return unless $path =~ m{\ATk/};
+            return if $path eq 'Tk/Config.pm';
+            $pm{$path} = '$(INST_LIB)/' . $path;
+        },
+    },
+    'Tk'
+);
+
 my $eumm_recent_enough = $ExtUtils::MakeMaker::VERSION >= 6.54;
 
 if ( !$eumm_recent_enough ) {
@@ -88,10 +107,7 @@ Tk::MMutil::TkExtMakefile (
         ),
     'LIBS'   => \@libs,
     'OBJECT' => '$(O_FILES)',
-    'PM'     => {
-        'Tk.pm'             => '$(INST_LIB)/Tk.pm',
-        'TkBackendGuard.pm' => '$(INST_LIB)/TkBackendGuard.pm',
-    },
+    'PM'     => \%pm,
     'PREREQ_PM' => {
         'Encode'         => 0,
         'Test::More'     => 0,

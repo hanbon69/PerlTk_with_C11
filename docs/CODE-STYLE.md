@@ -14,9 +14,9 @@
 
 자동 포맷 제외:
 
-- `Tk/src/Tk806/JPEG/jpeg/`
-- `Tk/src/Tk806/PNG/libpng/`
-- `Tk/src/Tk806/PNG/zlib/`
+- `Tk/JPEG/jpeg/`
+- `Tk/PNG/libpng/`
+- `Tk/PNG/zlib/`
 - `pTk/*_f.c`, `pTk/*_f.h`, `tkGlue_f.c`, `tkGlue_f.h`처럼 mkVFunc/vtab이 생성하는 파일
 - `pTk/*.t` mkVFunc 템플릿과 `*.m`/`*.t` 생성 출력
 - `*.xs`의 `MODULE`, `PACKAGE`, `PREFIX`, alias/typemap 선언은 clang-format 비대상

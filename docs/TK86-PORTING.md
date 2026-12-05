@@ -212,7 +212,7 @@ $mw->destroy;
 - Tcl/Tk 8.6.18 참조 빌드: **14개 프로그램·275건 통과**
 - 시스템 Tcl/Tk 8.6.17: **14개 프로그램·275건 통과**
 - Tk86 ASan/UBSan: **14개 프로그램·275건 통과**, 오류 보고 0건
-- 기본 Tk 8.4 클린 빌드·전체 회귀: **76개 프로그램·4371건 통과**
+- 기본 Tk 8.4 클린 빌드·전체 회귀: **76개 프로그램·4370건 통과**
 - ttk 18개 위젯 생성·조작, PNG 바이너리 왕복, 한글 인자·콜백, 콜백 예외,
   Canvas/Text 8.6 API, Tcl 8.6 언어 기능 검증
 - raw PGM 그라데이션 읽기·확대 복사와 Tk84/Tk86 화면 캡처에서 R/G/B·회색 표시 검증
@@ -473,7 +473,7 @@ JPEG 읽기·쓰기와 libjpeg 폴백을 완성했다.
 - 번들 JPEG 6b: **20개 프로그램·581건 통과**, 동적 libjpeg 의존성 없음
 - Tk86 ASan/UBSan: **20개 프로그램·581건 통과**, 오류 보고 0건
 - Tk86 GCC `-fanalyzer`: 진단 0건
-- 기존 Tk 8.4 기준선: **76개 프로그램·4371건 통과**
+- 기존 Tk 8.4 기준선: **76개 프로그램·4370건 통과**
 - `Require.t`가 `Tk86`의 의도적인 배타성 오류를 정상적으로 검증
 - Tk86 빌드: 오류·경고 0건
 
@@ -508,7 +508,7 @@ make -j2
 TK86_PREFIX="$TK86_PREFIX" DISPLAY=:0 make test
 
 # 독립 XS 왕복 프로브
-cd ../../../tools/tk86-probe
+cd ../Tk/tools/tk86-probe
 TK86_PREFIX="$TK86_PREFIX" /home/jtkim/localperl/bin/perl Makefile.PL
 make
 TK86_PREFIX="$TK86_PREFIX" DISPLAY=:0 \

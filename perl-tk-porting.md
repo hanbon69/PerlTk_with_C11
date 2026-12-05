@@ -13,7 +13,7 @@ Perl/Tk 804.036은 2013년 이후 업데이트되지 않아 최신 GCC·Perl·X1
 ## 1. 최종 빌드
 
 ```bash
-cd Tk/src/Tk806
+cd Tk
 
 /home/jtkim/localperl/bin/perl Makefile.PL \
   CCFLAGS="-std=gnu11 -Wall"
@@ -148,7 +148,7 @@ ASan/UBSan과 Clang/GCC 정적 분석에서 발견한 실제 결함 경로는 Ph
 ## 4. 검증 명령
 
 ```bash
-cd Tk/src/Tk806
+cd Tk
 
 # 모듈 로드
 DISPLAY=:0 /home/jtkim/localperl/bin/perl -Iblib/arch -Iblib/lib -MTk \
