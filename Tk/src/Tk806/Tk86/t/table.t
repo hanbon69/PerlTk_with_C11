@@ -62,18 +62,19 @@ my @region = Tk::Tk86::splitList ( $canvas->cget ('-scrollregion') );
 cmp_ok ( $region[2], '>', $canvas->Width,  'scrollregion is wider than the viewport' );
 cmp_ok ( $region[3], '>', $canvas->Height, 'scrollregion is taller than the viewport' );
 
-my ( $x0,  $y0 )  = Tk::Tk86::splitList ( $canvas->xview );
-my ( $xd0, $yd0 ) = Tk::Tk86::splitList ( $canvas->yview );
+my ( $x0, $x0end ) = $scroll->xview;
+my ( $y0, $y0end ) = $scroll->yview;
 $scroll->see ( 19, 9 );
-my ( $x1,  $y1 )  = Tk::Tk86::splitList ( $canvas->xview );
-my ( $xd1, $yd1 ) = Tk::Tk86::splitList ( $canvas->yview );
-cmp_ok ( $x1,  '>', $x0,  'see scrolls horizontally' );
-cmp_ok ( $yd1, '>', $yd0, 'see scrolls vertically' );
-$scroll->see ( 0, 0 );
-my ( $x2,  $y2 )  = Tk::Tk86::splitList ( $canvas->xview );
-my ( $xd2, $yd2 ) = Tk::Tk86::splitList ( $canvas->yview );
-cmp_ok ( $x2,  '<=', $x1,  'see returns to the left edge' );
-cmp_ok ( $yd2, '<=', $yd1, 'see returns to the top edge' );
+my ( $x1, $x1end ) = $scroll->xview;
+my ( $y1, $y1end ) = $scroll->yview;
+cmp_ok ( $x1, '>', $x0, 'see scrolls horizontally' );
+cmp_ok ( $y1, '>', $y0, 'see scrolls vertically' );
+$scroll->xview ( 'moveto', 0 );
+$scroll->yview ( 'moveto', 0 );
+my ( $x2, $x2end ) = $scroll->xview;
+my ( $y2, $y2end ) = $scroll->yview;
+cmp_ok ( $x2, '<=', $x1, 'xview moveto returns to the left edge' );
+cmp_ok ( $y2, '<=', $y1, 'yview moveto returns to the top edge' );
 
 $scroll->configure ( -scrollbars => '' );
 ok ( !defined( $scroll->Subwidget ('xscrollbar') ), 'configure removes the x scrollbar' );
@@ -94,6 +95,48 @@ ok ( !defined( $plain->Subwidget ('yscrollbar') ), 'empty scrollbars create no y
 
 $scroll->clear;
 is ( $scroll->totalRows, 0, 'scroll table clear resets rows' );
+
+my $fixed = $mw->Table (
+    -rows         => 20,
+    -columns      => 20,
+    -scrollbars   => 'se',
+    -fixedrows    => 1,
+    -fixedcolumns => 1,
+);
+$fixed->Subwidget ('canvas')->configure ( -width => 300, -height => 150 );
+
+for my $row ( 0 .. 19 ) {
+    for my $column ( 0 .. 9 ) {
+        $fixed->put ( $row, $column, "cell-${row}-${column}-long" );
+    }
+}
+$mw->update;
+cmp_ok ( $fixed->{_scroll_x}, '==', 0, 'fixed table starts unscrolled horizontally' );
+cmp_ok ( $fixed->{_scroll_y}, '==', 0, 'fixed table starts unscrolled vertically' );
+my $corner = $fixed->get ( 0, 0 );
+my $top    = $fixed->get ( 0, 5 );
+my $left   = $fixed->get ( 5, 0 );
+cmp_ok ( $corner->x, '==', 0, 'corner cell starts at the left edge' );
+cmp_ok ( $corner->y, '==', 0, 'corner cell starts at the top edge' );
+
+$fixed->see ( 19, 9 );
+$mw->update;
+cmp_ok ( $fixed->{_scroll_x}, '>',  0, 'fixed table scrolls horizontally' );
+cmp_ok ( $fixed->{_scroll_y}, '>',  0, 'fixed table scrolls vertically' );
+cmp_ok ( $corner->x,          '==', 0, 'corner cell stays at the left edge' );
+cmp_ok ( $corner->y,          '==', 0, 'corner cell stays at the top edge' );
+cmp_ok ( $top->y,             '==', 0, 'fixed row stays at the top edge' );
+cmp_ok ( $left->x,            '==', 0, 'fixed column stays at the left edge' );
+cmp_ok ( $top->x,             '<',  0, 'fixed row scrolls horizontally' );
+cmp_ok ( $left->y,            '<',  0, 'fixed column scrolls vertically' );
+is     ( $fixed->{_top_mask}->manager,  'place', 'fixed row mask is placed' );
+is     ( $fixed->{_left_mask}->manager, 'place', 'fixed column mask is placed' );
+
+$fixed->xview ( 'moveto', 0 );
+$fixed->yview ( 'moveto', 0 );
+$mw->update;
+cmp_ok ( $fixed->{_scroll_x}, '==', 0, 'xview moveto returns the fixed table left edge' );
+cmp_ok ( $fixed->{_scroll_y}, '==', 0, 'yview moveto returns the fixed table top edge' );
 
 $mw->destroy;
 done_testing ();
