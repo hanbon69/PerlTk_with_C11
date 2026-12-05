@@ -63,7 +63,7 @@ Tix·파생 트리·파일 UI·특수 위젯의 기본 모듈과 주요 생성·
 
 | 영역 | 패키지 | 상태 |
 |---|---|---|
-| Tix | `Tk86::TixGrid`, `Tk86::ItemStyle`, `Tk86::Pixmap`, `Tk86::TixPixmap` | 기본 구현 |
+| Tix | `Tk86::TixGrid`(드래그/드롭 포함), `Tk86::ItemStyle`, `Tk86::Pixmap`, `Tk86::TixPixmap` | 기본 구현 |
 | Tree/Dir | `Tk86::Tree`, `Tk86::DirTree`, `Tk86::Dirlist`, `Tk86::DirTreeDialog` | 기본 구현 |
 | File UI | `Tk86::FBox`, `Tk86::FDialog`, `Tk86::FileSelect` 레거시 래퍼 | 기본 구현 |
 | Legacy composite | `Tk86::Balloon`, `Tk86::NBFrame`, `Tk86::Pane`, `Tk86::TextList`, `Tk86::Reindex*` | 기본 구현 |
@@ -100,6 +100,6 @@ Tix·파생 트리·파일 UI·특수 위젯의 기본 모듈과 주요 생성·
 
 ## 7. 현재 검증
 
-- Tcl/Tk 8.6.18: **65개 프로그램·2309건 통과**
-- 시스템 Tcl/Tk 8.6.17: **65개 프로그램·2309건 통과**
+- Tcl/Tk 8.6.18: **66개 프로그램·2335건 통과**
+- 시스템 Tcl/Tk 8.6.17: **66개 프로그램·2335건 통과**
 - 기존 Tk 8.4 기준선: **76개 프로그램·4371건 통과**

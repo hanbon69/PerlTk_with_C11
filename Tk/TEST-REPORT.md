@@ -382,7 +382,9 @@ LeakSanitizer는 Perl 인터프리터가 계장되지 않아 인터프리터 자
 - TixGrid Tab/Shift-Tab 셀 편집 이동과 Menu::Item wrapper invoke/configure/cget/delete/type 회귀를 추가했다.
 - Dirlist Photo 아이콘·choose_image·HList image+text 렌더링 회귀를 추가했다.
 - ColorSelect palette 선택 동기화·scale 변경·swatch 갱신·invalid color 회귀를 추가했다.
-- 현재 8.6.18 빌드에서 Tk86 **65개 프로그램·2309건 통과**.
+- TixGrid dragsite/dropsite get/set/clear·실제 ButtonPress/B1-Motion/ButtonRelease·dragcmd/dropcmd·가상 이벤트·드래그 피드백 제거 회귀를 추가했다.
+- Tk86·Tk86::TixGrid POD, demos/images 자원과 `Tk86::Resources` 경로 조회 회귀를 추가했다.
+- 현재 8.6.18 빌드에서 Tk86 **66개 프로그램·2335건 통과**.
 - 코드·테스트 구현은 위 호환성 보강 범위까지만 진행했으며, 전체 위젯 이식은 아직 완료하지 않았다.
 
 ## 25. Tk86 설치 검증
@@ -390,12 +392,22 @@ LeakSanitizer는 Perl 인터프리터가 계장되지 않아 인터프리터 자
 `make install DESTDIR=...`로 스테이징 설치한 뒤 소스 `blib`를 제외한 설치 경로만으로 검증했다.
 
 - 설치된 `Tk86/**/*.pm`, `Tk86.pm`, `Tk86.so`, `TkBackendGuard.pm` 누락 없음
+- `Tk86/demos/` 2개, `Tk86/images/` 6개, `Tk86.3pm`·`Tk86::TixGrid.3pm` man page 설치 확인
 - 설치본만으로 MainWindow·Canvas `grid`/`group`·Photo·Font·`Tk86::*` 클래스 스모크 통과
+- 설치된 `Tk86::Resources`로 데모·이미지 경로를 찾고 TixGrid 드래그/드롭 이벤트까지 스모크 통과
 - 같은 설치본에서 기존 Tk와 Tk86을 각각 별도 프로세스로 실행 성공
 - 같은 프로세스의 `Tk`/`Tk86` 혼용은 배타성 가드로 차단
 - 절차와 명령은 `docs/TK86-INSTALL.md`에 기록
 
-## 26. 남은 제한
+## 26. C11 경고·정적 분석
+
+- GCC 15.2.0에서 `-std=gnu11 -Wall -Wextra -Werror -O2` 빌드 통과
+- GCC `-fanalyzer`에서 경고 0건
+- `CancelAllFileHandlers`가 미등록 file handler 때문에 진행하지 못할 수 있던 경로를
+  목록 스냅샷 기반 정리로 바꿔 analyzer의 무한 루프·NULL 역참조 경고를 제거했다.
+- `TK86_CFLAGS`에 `-Wno-*`나 `-fcommon`을 사용하지 않는다.
+
+## 27. 남은 제한
 
 - Windows/MSWin32는 현재 범위에서 제외한다.
 - 32비트는 배제하지 않았지만 현재 빌드·런타임 검증은 **x86_64에서만** 수행했다.

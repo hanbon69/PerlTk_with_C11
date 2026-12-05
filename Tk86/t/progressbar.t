@@ -23,10 +23,10 @@ is ( $bar->value,           23, 'value follows the variable' );
 
 $bar->configure ( -colors => [ 0, 'red' ], -length => 100 );
 $mw->update;
-my $width1 = $bar->Width;
+my $width1 = $bar->ReqWidth;
 $bar->configure ( -length => 200 );
 $mw->update;
-cmp_ok ( $bar->Width, '>', $width1, 'length changes the widget width' );
+cmp_ok ( $bar->ReqWidth, '>', $width1, 'length changes the widget width' );
 
 my $percent;
 my $bar2 = $mw->ProgressBar (

@@ -184,8 +184,18 @@ WriteMakefile (%make_args);
 package MY;
 
 sub postamble {
-    return '' unless $use_bundled;
-    return <<'MAKE';
+    my $make = <<'MAKE';
+install :: tk86_install_resources
+
+tk86_install_resources :
+	$(NOECHO) $(MKPATH) $(DESTINSTALLSITELIB)/Tk86/demos
+	$(NOECHO) $(MKPATH) $(DESTINSTALLSITELIB)/Tk86/images
+	$(CP) demos/tk86-demo.pl demos/tixgrid-dragdrop.pl $(DESTINSTALLSITELIB)/Tk86/demos/
+	$(CP) images/README.md images/tk86-icon.gif images/*.xpm $(DESTINSTALLSITELIB)/Tk86/images/
+MAKE
+    return $make unless $use_bundled;
+    $make .= <<'MAKE';
+
 TK86_JPEG_CFLAGS = $(CCFLAGS) $(OPTIMIZE) $(CCCDLFLAGS)
 
 $(MYEXTLIB): JPEG/jpeg/Makefile FORCE
@@ -196,4 +206,5 @@ FORCE:
 clean ::
 	cd JPEG/jpeg && $(MAKE) clean
 MAKE
+    return $make;
 }

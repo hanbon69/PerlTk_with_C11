@@ -9,8 +9,9 @@ use Tk86::Ev        ();
 use Tk86::Scrollbar ();
 
 my %PASSIVE = map { $_ => 1 } qw(
-    -bordercolor -browsecmd -command -editdonecmd -editnotifycmd
-    -format -gridded -selectmode -selectunit -state -anchor -width -height
+    -bordercolor -browsecmd -command -dragcmd -dropcmd
+    -editdonecmd -editnotifycmd -format -gridded -selectmode -selectunit
+    -state -anchor -width -height
 );
 
 sub new ( $class, $parent, %args ) {
@@ -49,6 +50,8 @@ sub new ( $class, $parent, %args ) {
         -selectforeground => undef,
         -browsecmd        => undef,
         -command          => undef,
+        -dragcmd          => undef,
+        -dropcmd          => undef,
         -editnotifycmd    => undef,
         -editstartcmd     => undef,
         -editdonecmd      => undef,
@@ -65,7 +68,23 @@ sub new ( $class, $parent, %args ) {
     $canvas->bind (
         '<Button-1>',
         [
-            sub { my ( $widget, $x, $y ) = @_; $self->_single_click ( $x, $y ) },
+            sub { my ( $widget, $x, $y ) = @_; $self->_button_press ( $x, $y ) },
+            Tk86::Ev->new ('x'),
+            Tk86::Ev->new ('y')
+        ]
+    );
+    $canvas->bind (
+        '<B1-Motion>',
+        [
+            sub { my ( $widget, $x, $y ) = @_; $self->_drag_motion ( $x, $y ) },
+            Tk86::Ev->new ('x'),
+            Tk86::Ev->new ('y')
+        ]
+    );
+    $canvas->bind (
+        '<ButtonRelease-1>',
+        [
+            sub { my ( $widget, $x, $y ) = @_; $self->_drag_release ( $x, $y ) },
             Tk86::Ev->new ('x'),
             Tk86::Ev->new ('y')
         ]
@@ -332,15 +351,46 @@ sub move ( $self, $what, $from, $to ) {
 
 sub sort ($self) { return $self }
 
+sub _site ( $self, $name, @args ) {
+    my $label = $name =~ s/\A_//r;
+    my $operation;
+    if ( !@args ) {
+        $operation = 'get';
+    }
+    elsif ( $args[0] =~ /\A(?:get|set|clear)\z/ ) {
+        $operation = shift @args;
+    }
+    else {
+        $operation = 'set';
+    }
+    if ( $operation eq 'get' ) {
+        my $site = $self->{$name} or return;
+        return wantarray ? @{$site} : [ @{$site} ];
+    }
+    if ( $operation eq 'set' ) {
+        Carp::croak ("TixGrid $label set requires x and y") unless @args >= 2;
+        my $x = _check_coordinate ( "$label x coordinate", $args[0] );
+        my $y = _check_coordinate ( "$label y coordinate", $args[1] );
+        $self->{$name} = [ $x, $y ];
+        $self->_draw_drag_feedback;
+        return wantarray ? ( $x, $y ) : [ $x, $y ];
+    }
+    if ( $operation eq 'clear' ) {
+        delete $self->{$name};
+        $self->_draw_drag_feedback;
+        return;
+    }
+    Carp::croak ("TixGrid $label must be get, set or clear");
+}
+
 sub dragsite ( $self, @args ) {
-    $self->{_dragsite} = [@args] if @args;
-    return @{ $self->{_dragsite} // [] };
+    return $self->_site ( '_dragsite', @args );
 }
 
 sub dropsite ( $self, @args ) {
-    $self->{_dropsite} = [@args] if @args;
-    return @{ $self->{_dropsite} // [] };
+    return $self->_site ( '_dropsite', @args );
 }
+
 sub bdtype ( $self, @args ) { $self->{_bdtype} = [@args]; return }
 
 sub geometryinfo ( $self, @args ) {
@@ -379,6 +429,82 @@ sub _double_click ( $self, $x, $y ) {
     my ( $cx, $cy ) = $self->_cell_coordinates ( $x, $y );
     return unless defined($cx);
     $self->editSet ( $cx, $cy );
+    $self->_call   ( $self->{_options}{-command}, $cx, $cy );
+    return;
+}
+
+sub _disabled ($self) {
+    return ( $self->{_options}{-state} // 'normal' ) eq 'disabled';
+}
+
+sub _cell_span_rectangle ( $x1, $y1, $x2, $y2 ) {
+    my $left   = $x1 < $x2 ? $x1 : $x2;
+    my $top    = $y1 < $y2 ? $y1 : $y2;
+    my $right  = $x1 > $x2 ? $x1 : $x2;
+    my $bottom = $y1 > $y2 ? $y1 : $y2;
+    return ( $left * 80, $top * 20, ( $right + 1 ) * 80, ( $bottom + 1 ) * 20 );
+}
+
+sub _draw_drag_feedback ($self) {
+    my $canvas = $self->{_grid_canvas} or return;
+    $canvas->delete ('dragfeedback');
+    my $origin = $self->{_drag_origin} or return;
+    my $target = $self->{_dropsite} // $origin;
+    my ( $x1, $y1, $x2, $y2 ) =
+        _cell_span_rectangle ( $origin->[0], $origin->[1], $target->[0], $target->[1] );
+    $canvas->createRectangle (
+        $x1, $y1, $x2, $y2,
+        -outline => '#3070d0',
+        -width   => 2,
+        -dash    => [ 4, 2 ],
+        -tags    => 'dragfeedback',
+    );
+    return;
+}
+
+sub _generate_drag_event ( $self, $event ) {
+    my $canvas = $self->{_grid_canvas} or return;
+    eval { $canvas->eventGenerate ( $event, -when => 'now' ) };
+    return;
+}
+
+sub _button_press ( $self, $x, $y ) {
+    return if $self->_disabled;
+    my ( $cx, $cy ) = $self->_cell_coordinates ( $x, $y );
+    return unless defined($cx);
+    $self->{_drag_origin} = [ $cx, $cy ];
+    $self->{_dragsite}    = [ $cx, $cy ];
+    $self->{_dropsite}    = [ $cx, $cy ];
+    $self->_single_click ( $x, $y );
+    $self->_draw_drag_feedback;
+    return;
+}
+
+sub _drag_motion ( $self, $x, $y ) {
+    return if $self->_disabled;
+    my $origin = $self->{_drag_origin} or return;
+    my ( $cx, $cy ) = $self->_cell_coordinates ( $x, $y );
+    return unless defined($cx);
+    my $old = $self->{_dropsite} // [];
+    return if @{$old} && $old->[0] == $cx && $old->[1] == $cy;
+    $self->{_dropsite} = [ $cx, $cy ];
+    $self->_draw_drag_feedback;
+    $self->_call ( $self->{_options}{-dragcmd}, $origin->[0], $origin->[1], $cx, $cy );
+    $self->_generate_drag_event ('<<TixGridDrag>>');
+    return;
+}
+
+sub _drag_release ( $self, $x, $y ) {
+    return if $self->_disabled;
+    my $origin = delete $self->{_drag_origin} or return;
+    my ( $cx, $cy ) = $self->_cell_coordinates ( $x, $y );
+    $self->{_dropsite} = [ $cx, $cy ] if defined($cx);
+    $self->_draw_drag_feedback;
+    my $target = $self->{_dropsite} or return;
+    return if $target->[0] == $origin->[0] && $target->[1] == $origin->[1];
+    $self->_call ( $self->{_options}{-dropcmd},
+        $origin->[0], $origin->[1], $target->[0], $target->[1] );
+    $self->_generate_drag_event ('<<TixGridDrop>>');
     return;
 }
 
@@ -610,6 +736,7 @@ sub _draw ($self) {
     }
     $canvas->lower     ('selection') if keys %{ $self->{_selection} };
     $canvas->configure ( -scrollregion => [ 0, 0, ( $max_x + 1 ) * 80, ( $max_y + 1 ) * 20 ] );
+    $self->_draw_drag_feedback;
     return;
 }
 
@@ -617,7 +744,7 @@ use Tk86::WidgetOptions ();
 Tk86::WidgetOptions::register (
     __PACKAGE__,
     qw( -selectunit -selectmode -selectbackground -selectforeground -state -gridded
-        -bordercolor -format -height -width -browsecmd -command
+        -bordercolor -format -height -width -browsecmd -command -dragcmd -dropcmd
         -editnotifycmd -editstartcmd -editdonecmd )
 );
 
@@ -679,3 +806,147 @@ Tk86::WidgetOptions::register (
 }
 
 1;
+
+__END__
+
+=encoding utf8
+
+=head1 NAME
+
+Tk86::TixGrid - Tk86의 2차원 셀 그리드와 드래그·드롭
+
+=head1 SYNOPSIS
+
+    use v5.44;
+    use Tk86;
+
+    my $mw = Tk86::MainWindow->new;
+    my $grid = $mw->TixGrid ( -selectunit => 'cell' );
+    $grid->pack ( -expand => 1, -fill => 'both' );
+
+    for my $y ( 0 .. 3 ) {
+        for my $x ( 0 .. 4 ) {
+            $grid->set ( $x, $y, -text => "($x,$y)" );
+        }
+    }
+
+    $grid->configure (
+        -dragcmd => sub { say "drag @_[1,2] -> @_[3,4]" },
+        -dropcmd => sub { say "drop @_[1,2] -> @_[3,4]" },
+    );
+
+    MainLoop;
+
+=head1 DESCRIPTION
+
+C<Tk86::TixGrid>는 Tix 스타일의 2차원 셀 그리드다. 셀 값 설정·조회,
+선택, 셀 편집, 스크롤과 드래그·드롭을 지원한다.
+
+=head1 OPTIONS
+
+표준 Frame 옵션 외에 다음 옵션을 지원한다.
+
+=over 4
+
+=item C<-selectunit>
+
+C<cell>, C<column>, C<row> 중 하나.
+
+=item C<-selectmode>
+
+C<single>, C<browse>, C<multiple>, C<extended>. 현재 단일 선택과
+범위 선택 기본 동작을 제공한다.
+
+=item C<-browsecmd>
+
+셀을 한 번 클릭했을 때 C<($widget, $x, $y)>로 호출된다.
+
+=item C<-command>
+
+셀을 두 번 클릭했을 때 C<($widget, $x, $y)>로 호출된다.
+
+=item C<-dragcmd>
+
+드래그 중 대상 셀이 바뀔 때
+C<($widget, $source_x, $source_y, $target_x, $target_y)>로 호출된다.
+Tk86 확장 옵션이다.
+
+=item C<-dropcmd>
+
+드래그를 놓았을 때 대상 셀이 시작 셀과 다르면
+C<($widget, $source_x, $source_y, $target_x, $target_y)>로 호출된다.
+Tk86 확장 옵션이다.
+
+=item C<-editnotifycmd>, C<-editstartcmd>, C<-editdonecmd>
+
+셀 편집 시작·완료 알림 콜백.
+
+=item C<-format>, C<-gridded>, C<-bordercolor>
+
+격자선과 테두리 표시 설정.
+
+=back
+
+=head1 METHODS
+
+=over 4
+
+=item C<< $grid->set($x, $y, %options) >>
+
+=item C<< $grid->get($x, $y, $option) >>
+
+=item C<< $grid->entrycget($x, $y, $option) >>
+
+=item C<< $grid->entryconfigure($x, $y, %options) >>
+
+셀 값을 설정·조회한다.
+
+=item C<< $grid->selection('set'|'clear'|'includes'|'get', ...) >>
+
+선택 영역을 조작한다.
+
+=item C<< $grid->dragsite('get'|'set'|'clear', $x, $y) >>
+
+드래그 시작 셀을 조회·설정·해제한다. C<set>은 두 좌표가 필요하다.
+
+=item C<< $grid->dropsite('get'|'set'|'clear', $x, $y) >>
+
+드롭 대상 셀을 조회·설정·해제한다.
+
+=item C<< $grid->editSet($x, $y) >>
+
+=item C<< $grid->editApply >>
+
+=item C<< $grid->editCancel >>
+
+셀 편집기를 열고 적용·취소한다.
+
+=back
+
+=head1 DRAG AND DROP EVENTS
+
+마우스 왼쪽 버튼을 누르면 C<dragsite>가, 드래그 중에는 C<dropsite>가
+갱신된다. 드래그 중에는 C<< <B1-Motion> >>, 놓을 때는
+C<< <ButtonRelease-1> >> 이벤트가 사용된다. 드래그 중 대상 셀이 바뀌면
+가상 이벤트 C<< <<TixGridDrag>> >>가, 드롭이 완료되면
+C<< <<TixGridDrop>> >>가 캔버스에 생성된다.
+
+    my $canvas = $grid->Subwidget ('canvas');
+    $canvas->bind ( '<<TixGridDrop>>', sub {
+        my @source = $grid->dragsite ('get');
+        my @target = $grid->dropsite ('get');
+        say "drop @source -> @target";
+    } );
+
+드래그 중에는 반투명 대신 점선 테두리로 시작 셀과 대상 셀 범위를
+표시하며, 드롭이 끝나면 이 표시를 제거한다.
+
+=head1 SEE ALSO
+
+L<Tk86>, L<Tk86::Resources>
+
+=head1 LICENSE
+
+Perl과 동일한 조건으로 사용할 수 있다.
+
+=cut

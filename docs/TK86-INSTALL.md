@@ -31,7 +31,7 @@ DISPLAY=:0 TK86_PREFIX=/path/to/tcltk-8.6.18 make test
 ```
 
 이 저장소의 기준 검증 결과는 Tcl/Tk 8.6.18과 시스템 8.6.17에서 각각
-**65개 프로그램·2309건 통과**이다. 상세 이력은 `Tk/TEST-REPORT.md`를 본다.
+**66개 프로그램·2335건 통과**이다. 상세 이력은 `Tk/TEST-REPORT.md`를 본다.
 
 ## 3. DESTDIR 스테이징 설치
 
@@ -50,6 +50,8 @@ TK86_PREFIX=/path/to/tcltk-8.6.18 \
 - `Tk86.pm`과 실제 `Tk86::*` 위젯·지원 모듈 (`Tk86/**/*.pm`)
 - `auto/Tk86/Tk86.so`
 - `TkBackendGuard.pm`
+- `Tk86/demos/` 데모 2개와 `Tk86/images/` 이미지 자원
+- `Tk86.3pm`·`Tk86::TixGrid.3pm` man page
 
 설치 경로는 Perl의 `INSTALLSITELIB`·`INSTALLSITEARCH`를 따른다.
 아래 예시는 `DESTDIR` 아래의 사이트 경로를 그대로 사용한다.
@@ -108,6 +110,7 @@ perl -MTk -MTk86 -e 'say "unexpected"'
 ## 6. 확인된 결과
 
 - Tk86 설치본만으로 MainWindow·Canvas `grid`/`group`·Photo·Font·`Tk86::*` 클래스 생성 성공
+- 설치된 `Tk86::Resources`로 데모·이미지 경로 조회 성공
 - 같은 설치본에서 기존 Tk와 Tk86을 각각 별도 프로세스로 실행 성공
 - 같은 프로세스 혼용은 배타성 가드로 차단
 - 8.6.18 참조 프리픽스와 시스템 8.6.17 런타임 모두에서 회귀 통과

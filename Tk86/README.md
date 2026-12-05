@@ -43,5 +43,37 @@ TK86_PREFIX=/path/to/tcltk-8.6.18 make install
 
 - `lib/Tk86.pm` — `use Tk86;` 진입점과 백엔드 본체
 - `lib/Tk86/` — 실제 `Tk86::*` 위젯·지원 모듈
+- `lib/Tk86/Resources.pm` — 설치된 데모·이미지 경로 조회
+- `demos/` — 실행 가능한 예제 스크립트
+- `images/` — 데모·아이콘용 이미지 자원
 - `t/` — 회귀 테스트
 - `JPEG/jpeg/` — 시스템 JPEG가 없을 때 사용하는 번들 소스
+
+## 데모와 이미지
+
+소스 트리에서 바로 실행할 수 있다.
+
+```bash
+TK86_PREFIX=/path/to/tcltk-8.6.18 \
+  perl -Ilib demos/tk86-demo.pl
+TK86_PREFIX=/path/to/tcltk-8.6.18 \
+  perl -Ilib demos/tixgrid-dragdrop.pl
+```
+
+설치 후에는 `Tk86::Resources`로 자원 경로를 구한다.
+
+```perl
+use Tk86::Resources ();
+
+my $icon = Tk86::Resources::image_path ('tk86-icon.gif');
+my $demo = Tk86::Resources::demo_path  ('tk86-demo.pl');
+```
+
+`make install`은 데모와 이미지를 `INSTALLSITELIB/Tk86/demos`,
+`INSTALLSITELIB/Tk86/images` 아래에 함께 설치한다.
+
+## POD
+
+`Tk86`과 `Tk86::TixGrid`의 POD는 각 모듈에 포함되어 있으며
+`make install` 시 man page로 설치된다. `perldoc Tk86`,
+`perldoc Tk86::TixGrid`로 확인할 수 있다.

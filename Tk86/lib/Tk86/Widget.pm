@@ -619,8 +619,7 @@ sub bind {
 sub eventGenerate ( $self, $event, %options ) {
     $self->_require_alive;
     my @eventOptions = _options (%options);
-    Tk86::invoke ( 'event', 'generate', $self->{_path}, $event,
-        @eventOptions ? ( '--', @eventOptions ) : () );
+    Tk86::invoke ( 'event', 'generate', $self->{_path}, $event, @eventOptions );
     return $self;
 }
 
@@ -673,8 +672,7 @@ sub grabRelease ( $self, @args ) {
 
 sub grabSet ( $self, @args ) {
     $self->_require_alive;
-    return Tk86::invoke ( 'grab', 'set',
-        @args ? map { _tcl_value ($_) } @args : $self->{_path} );
+    return Tk86::invoke ( 'grab', 'set', @args ? map { _tcl_value ($_) } @args : $self->{_path} );
 }
 
 sub grabStatus ( $self, $window = undef ) {

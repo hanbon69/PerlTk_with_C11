@@ -121,6 +121,56 @@ is_deeply ( \@prev_cell, [ 0, 0 ], 'Shift-Tab moves the editor back' );
 is        ( $grid->get ( 1, 0, '-text' ), 'B', 'Shift-Tab applies the next cell' );
 ok        ( length( Tk86::invoke ( 'bind', $grid->{_editor}{entry}->PathName, '<Tab>' ) ),
     'Tab is bound on the cell editor' );
+$grid->editCancel;
+
+$grid->delete   ('all');
+$grid->set      ( 0, 0, -text => 'source' );
+$grid->set      ( 1, 1, -text => 'target' );
+$grid->dragsite ( 'set', 0, 0 );
+is_deeply ( [ $grid->dragsite ('get') ], [ 0, 0 ], 'dragsite set and get' );
+$grid->dropsite ( 'set', 1, 1 );
+is_deeply ( [ $grid->dropsite ('get') ], [ 1, 1 ], 'dropsite set and get' );
+$grid->dragsite ('clear');
+is_deeply ( [ $grid->dragsite ('get') ], [], 'dragsite clear' );
+
+my @drag_args;
+my @drop_args;
+my $drag_events = 0;
+my $drop_events = 0;
+$grid->configure (
+    -dragcmd => sub { @drag_args = @_ },
+    -dropcmd => sub { @drop_args = @_ },
+);
+$canvas->bind ( '<<TixGridDrag>>', sub { $drag_events++ } );
+$canvas->bind ( '<<TixGridDrop>>', sub { $drop_events++ } );
+$mw->update;
+
+my $source_x = 40 - $canvas->canvasx (0);
+my $source_y = 10 - $canvas->canvasy (0);
+my $target_x = 120 - $canvas->canvasx (0);
+my $target_y = 30 - $canvas->canvasy (0);
+$canvas->eventGenerate ( '<ButtonPress-1>', -x => $source_x, -y => $source_y );
+$mw->update;
+$canvas->eventGenerate ( '<B1-Motion>', -x => $target_x, -y => $target_y, -state => 256 );
+$mw->update;
+$canvas->eventGenerate ( '<ButtonRelease-1>', -x => $target_x, -y => $target_y, -state => 256 );
+$mw->update;
+is_deeply ( [ $grid->dragsite ('get') ], [ 0, 0 ], 'drag start sets dragsite' );
+is_deeply ( [ $grid->dropsite ('get') ], [ 1, 1 ], 'drag release sets dropsite' );
+is_deeply ( \@drag_args, [ $grid, 0, 0, 1, 1 ], 'dragcmd receives source and target cells' );
+is_deeply ( \@drop_args, [ $grid, 0, 0, 1, 1 ], 'dropcmd receives source and target cells' );
+is        ( $drag_events, 1, 'drag virtual event fires while dragging' );
+is        ( $drop_events, 1, 'drop virtual event fires on release' );
+my @drag_feedback =
+    Tk86::splitList ( $grid->Subwidget ('canvas')->find ( 'withtag', 'dragfeedback' ) );
+is ( scalar(@drag_feedback), 0, 'drag feedback is removed after the drop' );
+
+my ( $command_x, $command_y );
+$grid->configure     ( -command => sub { $command_x = $_[1]; $command_y = $_[2] } );
+$grid->_double_click ( $source_x, $source_y );
+is ( $command_x, 0, 'double click command receives x' );
+is ( $command_y, 0, 'double click command receives y' );
+$grid->editCancel;
 
 $mw->destroy;
 done_testing ();

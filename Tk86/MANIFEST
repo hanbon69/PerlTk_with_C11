@@ -153,9 +153,20 @@ JPEG/jpeg/wrjpgcom.c
 JPEG/jpeg/wrppm.c
 JPEG/jpeg/wrrle.c
 JPEG/jpeg/wrtarga.c
+MANIFEST
+MANIFEST.SKIP
 README.md
 Tk86.xs
 backendGuard.h
+demos/tixgrid-dragdrop.pl
+demos/tk86-demo.pl
+images/README.md
+images/act_folder.xpm
+images/folder.xpm
+images/srcfile.xpm
+images/textfile.xpm
+images/tk86-icon.gif
+images/tk86.xpm
 lib/Tk86.pm
 lib/Tk86/AddScrollbars.pm
 lib/Tk86/Adjuster.pm
@@ -225,6 +236,7 @@ lib/Tk86/Region.pm
 lib/Tk86/Reindex.pm
 lib/Tk86/ReindexedROText.pm
 lib/Tk86/ReindexedText.pm
+lib/Tk86/Resources.pm
 lib/Tk86/Scale.pm
 lib/Tk86/Scrollbar.pm
 lib/Tk86/Scrolled.pm
@@ -320,6 +332,7 @@ t/photo-highlevel.t
 t/photo86.t
 t/pixmap.t
 t/progressbar.t
+t/resources.t
 t/scrolled-autohide.t
 t/support.t
 t/table.t

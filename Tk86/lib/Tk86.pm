@@ -377,3 +377,75 @@ require Tk86::MainWindow;
 
 XSLoader::load ( __PACKAGE__, $VERSION );
 1;
+
+__END__
+
+=encoding utf8
+
+=head1 NAME
+
+Tk86 - Tcl/Tk 8.6 기반의 독립 Perl GUI 패키지
+
+=head1 SYNOPSIS
+
+    use v5.44;
+    use Tk86;
+
+    my $mw = Tk86::MainWindow->new ( -title => 'Tk86' );
+    my $button = $mw->Button ( -text => '확인' )->pack;
+    MainLoop;
+
+=head1 DESCRIPTION
+
+C<Tk86>은 Tcl/Tk 8.6 계열을 기반으로 하는 독립 Perl GUI 배포판이다.
+기존 C<Tk> 배포판과 같은 Perl 설치본에 공존할 수 있지만, 두 백엔드는
+서로 다른 프로세스에서 각각 사용해야 한다. 같은 프로세스에서 C<Tk>와
+C<Tk86>을 함께 로드하는 것은 지원하지 않는다.
+
+C<use Tk86;>은 C<Tk86::MainWindow>와 기본 위젯 클래스를 로드하고,
+C<MainWindow>, C<MainLoop>, C<DoOneEvent>, C<Exists>, C<Ev>, C<tkinit>를
+내보낸다. 기존 C<Tk> 코드는 패키지 이름을 C<Tk86>으로 바꾸는 방식으로
+이식할 수 있다.
+
+    use Tk;                       # 기존 Tk
+    my $mw = Tk::MainWindow->new;
+
+    use Tk86;                     # Tk86
+    my $mw = Tk86::MainWindow->new;
+    my $mw = MainWindow->new;     # Tk86 진입점에서도 동작
+
+=head1 ENVIRONMENT
+
+=over 4
+
+=item C<TK86_PREFIX>
+
+Tcl/Tk 8.6 개발 프리픽스 경로. 설정하면 C<TK_LIBRARY>와 C<TCL_LIBRARY>의
+기본값을 각각 C<$TK86_PREFIX/lib/tk8.6>, C<$TK86_PREFIX/lib/tcl8.6>으로
+지정한다.
+
+=item C<DISPLAY>
+
+Unix/X11에서 GUI를 표시할 때 필요한 X11 디스플레이 이름.
+
+=back
+
+=head1 RESOURCES
+
+배포판에는 C<demos/>와 C<images/> 자원이 포함된다. 설치 후에는
+C<Tk86::Resources>를 사용해 경로를 구할 수 있다.
+
+    use Tk86::Resources ();
+
+    my $icon = Tk86::Resources::image_path ('tk86-icon.gif');
+    my $demo = Tk86::Resources::demo_path  ('tk86-demo.pl');
+
+=head1 SEE ALSO
+
+L<Tk86::TixGrid>, L<Tk86::Resources>, L<Tk86::MainWindow>
+
+=head1 LICENSE
+
+Perl과 동일한 조건으로 사용할 수 있다.
+
+=cut

@@ -1,7 +1,7 @@
-^MANIFEST$
-^MANIFEST\.SKIP$
 ^Makefile$
 ^Makefile\.old$
+^Tk86-[0-9].*\.tar\.gz$
+^Tk86-[0-9].*/
 ^MYMETA\.
 ^blib/
 ^pm_to_blib$

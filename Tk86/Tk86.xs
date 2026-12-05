@@ -814,9 +814,29 @@ static void PerlFileHandler(ClientData clientData, int readyMask) {
 }
 
 static void CancelAllFileHandlers(void) {
-    while (fileHandlerCount > 0) {
-        RemoveFileHandler(fileHandlers[0]);
+    int count = fileHandlerCount;
+    Tk86FileHandler **entries = fileHandlers;
+    int i;
+    int j;
+
+    fileHandlers = NULL;
+    fileHandlerCount = 0;
+    if (entries == NULL) {
+        return;
     }
+    for (i = 0; i < count; i++) {
+        Tk86FileHandler *entry = entries[i];
+
+        if (entry->registered) {
+            entry->registered = 0;
+            Tcl_DeleteFileHandler(entry->fd);
+        }
+        for (j = 0; j < 3; j++) {
+            entry->callbacks[j] = NULL;
+        }
+        ReleaseFileHandler(entry);
+    }
+    Safefree(entries);
 }
 
 static SV *EvalCommand(pTHX_ SV *command, SV **args, int first, int items,
