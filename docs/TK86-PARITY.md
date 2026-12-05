@@ -39,7 +39,7 @@
 | MsgBox | 부분 구현 | 4개 builtin bitmap/Image icon·6개 type·message/detail/title·default 검증·modal Show·Subwidget 버튼·Return/Escape·underline |
 | Table | 부분 구현 | Frame+grid 셀, put/get·totalRows/Columns·Posn·see·clear·지연 스크롤바 |
 | NoteBook | 부분 구현 | 탭 Button·페이지 Frame, add/pages/page_widget/pageconfigure/raise/delete, underline/state, createcmd 1회·raisecmd, Next/Prev·Control-Tab·FindMenu |
-| TextEdit | 부분 구현 | TextUndo 상속, 선택 줄 indent/unindent/comment/uncomment, GUI callback queue |
+| TextEdit | 부분 구현 | TextUndo 상속, 선택 줄 indent/unindent/comment/uncomment, 괄호·중괄호·대괄호·따옴표 쌍 highlight tag, GUI callback queue |
 | Tiler | 부분 구현 | Frame+grid 행/열 배치, Manage·Layout·scroll·moveto·yview 기본 |
 | Adjuster | 부분 구현 | separator·button, packAdjust·slave·side·vert 기본. 드래그 크기 조절은 미완 |
 | IconList | 부분 구현 | Canvas+스크롤바, Add/Get/Delete/DeleteAll/Size/Selection/Curselection/Index/See/Arrange |
@@ -90,7 +90,7 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 - `MsgBox`는 builtin bitmap과 Image 아이콘·type·message/detail·default 검증·modal Show·버튼 Subwidget·Return/Escape·underline을 제공한다. 표시 후 기본 버튼 focus와 안전한 grab을 사용한다. 플랫폼별 버튼 순서 세부는 추가 검증 대상이다.
 - `Table`은 셀 widget 배치와 기본 조회·스크롤바 생성만 제공한다. 고정 행/열, 실제 스크롤 연동, 가상 셀·대량 셀 최적화는 아직 아니다.
 - `NoteBook`은 탭 버튼·페이지 전환·underline/state·createcmd 1회 실행·raisecmd·Next/Prev·Control-Tab·FindPage/FindMenu·활성 페이지 삭제 후 자동 선택을 제공한다. 동적 탭 크기와 마우스 drag 재배치는 추가 보완 대상이다.
-- `TextEdit`은 들여쓰기·주석·GUI callback queue 기본형을 제공한다. 원본의 괄호 쌍 하이라이트·커서 강조·전체 편집 메뉴 통합은 아직 단순화되어 있다.
+- `TextEdit`은 들여쓰기·주석·GUI callback queue와 커서 주변 `()`·`{}`·`[]`·`""`·`''` 쌍 highlight tag를 제공한다. 편집 메뉴 통합과 실시간 커서 강조 바인딩은 추가 보완 대상이다.
 - `Tiler`는 Frame+grid 기반 행/열 배치와 기본 스크롤 이동을 제공한다. 원본의 geometry manager 요청·동적 셀 크기·`ScrlTiler` 통합은 아직 아니다.
 - `Adjuster`는 기본 separator·button과 `packAdjust`를 제공한다. 드래그에 따른 pane 크기 조절·지연 drag·restore 동작은 아직 단순화되어 있다.
 - `IconList`는 이미지·텍스트 셀 레이아웃, 다중 선택, anchor·range clear, 마우스·Shift/Ctrl 클릭, 방향키·Home/End·Return, prefix 검색(`Goto`), 실제 `See` 스크롤, command/browsecmd callback을 제공한다. 자동 스캔과 drag 선택 세부는 아직 단순화되어 있다.
@@ -145,7 +145,7 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 - 번들 JPEG 6b: **20개 프로그램·581건 통과**, 동적 libjpeg 의존성 없음
 - Tk86 ASan/UBSan: **20개 프로그램·581건 통과**
 - Tk86 GCC `-fanalyzer`: 진단 0건
-- 위젯 공통 호환성·Lab/BrowseEntry/ProgressBar/MsgBox/Table/NoteBook/TextEdit/Tiler/Adjuster/IconList/ColorEditor/TList/HList/FloatEntry/TixGrid/Pixmap/Tree/DirTree/Dirlist/Balloon/NBFrame/Pane/TextList/Animation/FBox와 After/Wm/Trace/Region/X11Font/Xrm/Callback/Ev 추가 후 8.6.18 빌드: **63개 프로그램·2057건 통과**
-- Tcl/Tk 8.6 고수준 `tk`·`wm`·`event`·`option`·`grab`, ttk theme/style/element/layout, Canvas·Text 전체 명령, Photo 고수준 API, tk 대화상자 래퍼 포함 8.6.18·8.6.17 빌드: **63개 프로그램·2057건 통과**
+- 위젯 공통 호환성·Lab/BrowseEntry/ProgressBar/MsgBox/Table/NoteBook/TextEdit/Tiler/Adjuster/IconList/ColorEditor/TList/HList/FloatEntry/TixGrid/Pixmap/Tree/DirTree/Dirlist/Balloon/NBFrame/Pane/TextList/Animation/FBox와 After/Wm/Trace/Region/X11Font/Xrm/Callback/Ev 추가 후 8.6.18 빌드: **63개 프로그램·2067건 통과**
+- Tcl/Tk 8.6 고수준 `tk`·`wm`·`event`·`option`·`grab`, ttk theme/style/element/layout, Canvas·Text 전체 명령, Photo 고수준 API, tk 대화상자 래퍼 포함 8.6.18·8.6.17 빌드: **63개 프로그램·2067건 통과**
 - DESTDIR 스테이징 설치본만으로 Tk86·기존 Tk 별도 프로세스 스모크 통과, 같은 프로세스 혼용은 배타성 가드로 차단
 - 기존 Tk 8.4 기준선: **76개 프로그램·4309건 통과**

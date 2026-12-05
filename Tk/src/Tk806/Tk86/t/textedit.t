@@ -30,5 +30,62 @@ $edit->SetGUICallbacks ( [ sub { $called++ } ] );
 $edit->CallNextGUICallback;
 is ( $called, 1, 'GUI callback queue runs' );
 
+$edit->Delete  ( '1.0', 'end' );
+$edit->Insert  ( '1.0', "foo (bar) baz\n{x} [y]\n\"hi\" 'yo'" );
+$edit->markSet ( 'insert', '1.6' );
+$edit->HighlightParenthesisAroundCursor;
+is_deeply (
+    [ Tk::Tk86::splitList ( $edit->tagRanges ('CURSOR_HIGHLIGHT_PARENS') ) ],
+    [ '1.4', '1.5', '1.8', '1.9' ],
+    'parenthesis pair is highlighted'
+);
+
+$edit->markSet ( 'insert', '2.1' );
+$edit->HighlightCurlyBracesAroundCursor;
+is_deeply (
+    [ Tk::Tk86::splitList ( $edit->tagRanges ('CURSOR_HIGHLIGHT_CURLIES') ) ],
+    [ '2.0', '2.1', '2.2', '2.3' ],
+    'curly brace pair is highlighted'
+);
+
+$edit->markSet ( 'insert', '2.5' );
+$edit->HighlightBracesAroundCursor;
+is_deeply (
+    [ Tk::Tk86::splitList ( $edit->tagRanges ('CURSOR_HIGHLIGHT_BRACES') ) ],
+    [ '2.4', '2.5', '2.6', '2.7' ],
+    'square bracket pair is highlighted'
+);
+
+$edit->markSet ( 'insert', '3.1' );
+$edit->HighlightDoubleQuotesAroundCursor;
+is_deeply (
+    [ Tk::Tk86::splitList ( $edit->tagRanges ('CURSOR_HIGHLIGHT_DOUBLEQUOTE') ) ],
+    [ '3.0', '3.1', '3.3', '3.4' ],
+    'double quote pair is highlighted'
+);
+
+$edit->markSet ( 'insert', '3.6' );
+$edit->HighlightSingleQuotesAroundCursor;
+is_deeply (
+    [ Tk::Tk86::splitList ( $edit->tagRanges ('CURSOR_HIGHLIGHT_SINGLEQUOTE') ) ],
+    [ '3.5', '3.6', '3.8', '3.9' ],
+    'single quote pair is highlighted'
+);
+
+$edit->Insert  ( 'end', "\n(a) [b] {c} \"d\" 'e'" );
+$edit->markSet ( 'insert', '4.1' );
+$edit->HighlightAllPairsBracketingCursor;
+is_deeply (
+    [ Tk::Tk86::splitList ( $edit->tagRanges ('CURSOR_HIGHLIGHT_PARENS') ) ],
+    [ '4.0', '4.1', '4.2', '4.3' ],
+    'HighlightAllPairs highlights the bracketing pair'
+);
+ok ( defined( $edit->tagCget ( 'CURSOR_HIGHLIGHT_PARENS', '-background' ) ),
+    'highlight tag has a default background' );
+
+ok ( $edit->IndicesLookGood ( '1.4',  '1.8' ), 'ordered indices look good' );
+ok ( !$edit->IndicesLookGood ( '1.8', '1.4' ), 'reversed indices are rejected' );
+ok ( !$edit->IndicesLookGood ( '1.4', '2.0', 1 ), 'single-line pair across lines is rejected' );
+
 $mw->destroy;
 done_testing ();

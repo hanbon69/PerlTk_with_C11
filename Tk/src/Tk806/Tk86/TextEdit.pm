@@ -13,6 +13,24 @@ sub new ( $class, $parent, %args ) {
     $self->bind ( '<F6>', sub { $self->UnindentSelectedLines } );
     $self->bind ( '<F7>', sub { $self->CommentSelectedLines } );
     $self->bind ( '<F8>', sub { $self->UncommentSelectedLines } );
+    my %highlight = (
+        CURSOR_HIGHLIGHT_PARENS      => '#ffff99',
+        BLOCK_HIGHLIGHT_PARENS       => '#ff9999',
+        CURSOR_HIGHLIGHT_CURLIES     => '#ffff99',
+        BLOCK_HIGHLIGHT_CURLIES      => '#ff9999',
+        CURSOR_HIGHLIGHT_BRACES      => '#ffff99',
+        BLOCK_HIGHLIGHT_BRACES       => '#ff9999',
+        CURSOR_HIGHLIGHT_DOUBLEQUOTE => '#ccffcc',
+        BLOCK_HIGHLIGHT_DOUBLEQUOTE  => '#ff9999',
+        CURSOR_HIGHLIGHT_SINGLEQUOTE => '#ccffcc',
+        BLOCK_HIGHLIGHT_SINGLEQUOTE  => '#ff9999',
+    );
+
+    my %existing = map { $_ => 1 } Tk::Tk86::splitList ( $self->tagNames );
+    for my $tag ( keys %highlight ) {
+        $self->tagConfigure ( $tag, -background => $highlight{$tag} )
+            unless $existing{$tag};
+    }
     return $self;
 }
 
@@ -81,6 +99,8 @@ sub GetScreenWindowCoordinates {
 
 sub IndicesLookGood ( $self, $start, $end, $singleLine = 0 ) {
     return 0 unless defined($start) && defined($end);
+    my $ordered = eval { $self->compare ( $start, '<=', $end ) };
+    return 0 unless $ordered;
     my ($startLine) = split /\./, $start;
     my ($endLine)   = split /\./, $end;
     return 1 if $startLine == $endLine;
@@ -121,11 +141,74 @@ sub CallNextGUICallback ($self) {
     return;
 }
 
-sub HighlightParenthesisAroundCursor  ($self) { return }
-sub HighlightCurlyBracesAroundCursor  ($self) { return }
-sub HighlightBracesAroundCursor       ($self) { return }
-sub HighlightDoubleQuotesAroundCursor ($self) { return }
-sub HighlightSingleQuotesAroundCursor ($self) { return }
-sub HighlightAllPairsBracketingCursor ($self) { return }
+sub _pair_search ( $self, $char, $from, $stop, $direction ) {
+    my $result = eval {
+        $self->search ( $direction eq 'backward' ? '-backwards' : '-forwards',
+            '-exact', $char, $from, $stop );
+    };
+    return unless defined($result) && length($result);
+    return $result;
+}
+
+sub HighlightSinglePairBracketingCursor ( $self, $startchar, $endchar, $charpair, $good_tag,
+    $bad_tag, $single_line = 0 )
+{
+    $self->tagRemove ( $good_tag, '1.0', 'end' );
+    $self->tagRemove ( $bad_tag,  '1.0', 'end' );
+    my $cursor = $self->index ('insert');
+    my ( $top, $bottom );
+    if ($single_line) {
+        $top    = $self->index ( $cursor . ' linestart' );
+        $bottom = $self->index ( $cursor . ' lineend' );
+    }
+    else {
+        $self->GetScreenWindowCoordinates ( $top, $bottom );
+        $top    //= '1.0';
+        $bottom //= 'end';
+    }
+    my $start = $self->_pair_search ( $startchar, $cursor, $top,    'backward' );
+    my $end   = $self->_pair_search ( $endchar,   $cursor, $bottom, 'forward' );
+    return unless defined($start) && defined($end);
+    my $tag = $self->IndicesLookGood ( $start, $end, $single_line ) ? $good_tag : $bad_tag;
+    $self->tagAdd ( $tag, $start, $self->index ( $start . ' +1c' ) );
+    $self->tagAdd ( $tag, $end,   $self->index ( $end . ' +1c' ) );
+    return;
+}
+
+sub HighlightParenthesisAroundCursor ($self) {
+    return $self->HighlightSinglePairBracketingCursor ( '(', ')', '[()]',
+        'CURSOR_HIGHLIGHT_PARENS', 'BLOCK_HIGHLIGHT_PARENS', 0 );
+}
+
+sub HighlightCurlyBracesAroundCursor ($self) {
+    return $self->HighlightSinglePairBracketingCursor ( '{', '}', '[{}]',
+        'CURSOR_HIGHLIGHT_CURLIES', 'BLOCK_HIGHLIGHT_CURLIES', 0 );
+}
+
+sub HighlightBracesAroundCursor ($self) {
+    return $self->HighlightSinglePairBracketingCursor ( '[', ']', '[][]',
+        'CURSOR_HIGHLIGHT_BRACES', 'BLOCK_HIGHLIGHT_BRACES', 0 );
+}
+
+sub HighlightDoubleQuotesAroundCursor ($self) {
+    return $self->HighlightSinglePairBracketingCursor ( '"', '"', '"',
+        'CURSOR_HIGHLIGHT_DOUBLEQUOTE',
+        'BLOCK_HIGHLIGHT_DOUBLEQUOTE', 1 );
+}
+
+sub HighlightSingleQuotesAroundCursor ($self) {
+    return $self->HighlightSinglePairBracketingCursor ( "'", "'", "'",
+        'CURSOR_HIGHLIGHT_SINGLEQUOTE',
+        'BLOCK_HIGHLIGHT_SINGLEQUOTE', 1 );
+}
+
+sub HighlightAllPairsBracketingCursor ($self) {
+    $self->HighlightParenthesisAroundCursor;
+    $self->HighlightCurlyBracesAroundCursor;
+    $self->HighlightBracesAroundCursor;
+    $self->HighlightDoubleQuotesAroundCursor;
+    $self->HighlightSingleQuotesAroundCursor;
+    return;
+}
 
 1;
