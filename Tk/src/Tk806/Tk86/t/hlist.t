@@ -87,6 +87,18 @@ my @items  = Tk::Tk86::splitList ( $canvas->find ('all') );
 my @texts  = grep { $canvas->type ($_) eq 'text' } @items;
 cmp_ok ( scalar @texts, '>=', 5, 'headers and multi-column items are drawn' );
 
+my @before_offsets = @{ $multi->{_column_offsets} };
+$multi->_button1 ( $before_offsets[1], 5 );
+ok ( $multi->{_resize}, 'header divider starts a column resize' );
+$multi->_motion1 ( $before_offsets[1] + 30, 5 );
+is ( $multi->header ( 'cget', 0, '-width' ), 150, 'drag resizes the header column' );
+$multi->_release1;
+ok ( !$multi->{_resize}, 'release ends the column resize' );
+$multi->_button1 ( $multi->{_column_offsets}[2] - 2, 5 );
+$multi->_motion1 ( 0, 5 );
+is ( $multi->header ( 'cget', 1, '-width' ), 20, 'column width is clamped to 20' );
+$multi->_release1;
+
 $multi->header ( 'delete', 1 );
 ok ( !$multi->header ( 'exists', 1 ), 'header delete removes a header' );
 

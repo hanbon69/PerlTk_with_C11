@@ -376,7 +376,8 @@ LeakSanitizer는 Perl 인터프리터가 계장되지 않아 인터프리터 자
 - Event::IO readline→read, read→readline, getc 연속 읽기의 PerlIO 버퍼 보존 회귀를 추가했다.
 - Table 고정 행/열 corner/top/left 좌표 유지·mask·xview/yview 이동 회귀를 추가했다.
 - HList multi-column item API·header 렌더링·header offset 좌표·dragsite/dropsite 회귀를 추가했다.
-- 현재 8.6.18 빌드에서 Tk86 **63개 프로그램·2241건 통과**.
+- HList header divider drag column resize·최소 폭 clamp 회귀를 추가했다.
+- 현재 8.6.18 빌드에서 Tk86 **63개 프로그램·2245건 통과**.
 - 코드·테스트 구현은 위 호환성 보강 범위까지만 진행했으며, 전체 위젯 이식은 아직 완료하지 않았다.
 
 ## 25. Tk86 설치 검증

@@ -59,8 +59,24 @@ sub new ( $class, $parent, %args ) {
     $self->{_options}   = $options;
     $self->{_header}    = $options->{-header};
     $self->{_child_seq} = 0;
-    $canvas->bind ( '<ButtonPress-1>',
-        [ sub { return $self->_button1 ( $_[0] ) }, Tk::Tk86::Ev->new ('y') ] );
+    $canvas->bind (
+        '<ButtonPress-1>',
+        [
+            sub { my ( $widget, $x, $y ) = @_; return $self->_button1 ( $x, $y ) },
+            Tk::Tk86::Ev->new ('x'),
+            Tk::Tk86::Ev->new ('y')
+        ]
+    );
+    $canvas->bind (
+        '<B1-Motion>',
+        [
+            sub { my ( $widget, $x, $y ) = @_; return $self->_motion1 ( $x, $y ) },
+            Tk::Tk86::Ev->new ('x'),
+            Tk::Tk86::Ev->new ('y')
+        ]
+    );
+    $canvas->bind ( '<ButtonRelease-1>',
+        [ sub { my ( $widget, $x, $y ) = @_; return $self->_release1 ( $x, $y ) } ] );
     $canvas->bind ( '<Double-Button-1>',
         [ sub { return $self->_double1 ( $_[0] ) }, Tk::Tk86::Ev->new ('y') ] );
     return $self;
@@ -121,11 +137,52 @@ sub _select_entry ( $self, $entry ) {
     return;
 }
 
-sub _button1 ( $self, $y ) {
+sub _button1 ( $self, $x, $y = undef ) {
+    if ( !defined($y) ) {
+        $y = $x;
+        $x = 0;
+    }
+    my $header = $self->{_header} && keys %{ $self->{_headers} } ? 20 : 0;
+    if ( $header && $y >= 0 && $y < $header ) {
+        my $column = $self->_header_divider_at ($x);
+        if ( defined($column) ) {
+            $self->{_resize} = {
+                column => $column,
+                start  => $x,
+                width  => $self->{_headers}{$column}{-width} // 100,
+            };
+        }
+        return;
+    }
     my $entry = $self->_row_at_y ($y) or return;
     $self->_select_entry ($entry);
     $self->_draw;
     $self->_call_callback ( $self->_option ('-browsecmd'), $entry->{name} );
+    return;
+}
+
+sub _header_divider_at ( $self, $x ) {
+    my $offsets = $self->{_column_offsets} or return;
+    for my $column ( 0 .. $#$offsets - 1 ) {
+        my $edge = $offsets->[ $column + 1 ];
+        return $column if abs( $x - $edge ) <= 3;
+    }
+    return;
+}
+
+sub _motion1 ( $self, $x, $y = undef ) {
+    $x = 0  unless defined($x);
+    $y = $x unless defined($y);
+    my $resize = $self->{_resize} or return;
+    my $width  = $resize->{width} + $x - $resize->{start};
+    $width = 20 if $width < 20;
+    $self->{_headers}{ $resize->{column} }{-width} = $width;
+    $self->_draw;
+    return;
+}
+
+sub _release1 ( $self, $x = undef, $y = undef ) {
+    delete $self->{_resize};
     return;
 }
 
@@ -549,6 +606,8 @@ sub _draw ($self) {
     }
     my @x_offsets = (0);
     push @x_offsets, $x_offsets[-1] + $widths[$_] for 0 .. $#widths;
+    $self->{_column_widths}  = \@widths;
+    $self->{_column_offsets} = \@x_offsets;
     my $total_width = $x_offsets[-1] || 100;
 
     my %selected = map { $_->{name} => 1 } @{ $self->{_selection} };
