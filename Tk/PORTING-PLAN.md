@@ -560,8 +560,9 @@ Phase 7  패키징/릴리스  : 패치셋/포크 정리
 - Table Canvas viewport·scrollregion·see 실제 스크롤·방향별 scrollbar 생성/제거를 보강했다.
 - FloatEntry configure value/command·array callback·Escape/Return binding·idempotent unpost를 보강했다.
 - ColorEditor 메뉴·attribute 선택·status label·display_status·Set Palette·add/delete menu item을 보강했다.
+- Scrolled·AddScrollbars에 두 스크롤바가 동시에 보일 때의 코너 위젯을 보강했다.
 - `Widget::lift`가 `lift` 대신 Tcl `raise`를 호출하도록 수정했다.
-- 현재 8.6.18 빌드에서 Tk86 **63개 프로그램·2137건 통과**.
+- 현재 8.6.18 빌드에서 Tk86 **63개 프로그램·2148건 통과**.
 - Text/Canvas scrollcommand hang은 위 invoke/callback 변환 수정으로 해결됐다.
 - 전체 위젯 이식은 아직 완료하지 않았으며, 구현은 공통 위젯 기반과 `AddScrollbars`까지 진행했다.
 

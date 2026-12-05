@@ -22,6 +22,8 @@ sub AddScrollbars ( $self, $widget ) {
         ? $scrollbar->new ( $self, -orient => 'vertical', -command => [ 'yview', $widget ] )
         : undef;
 
+    my $corner = Tk::Tk86::Frame->new ( $self, -bd => 0, -highlightthickness => 0 );
+    $self->{_corner}            = $corner;
     $self->{_scrollbars_widget} = $widget;
     $self->{_xscrollbar}        = $xsb;
     $self->{_yscrollbar}        = $ysb;
@@ -32,6 +34,7 @@ sub AddScrollbars ( $self, $widget ) {
     $self->Advertise ( 'scrolled'   => $widget );
     $self->Advertise ( 'xscrollbar' => $xsb ) if $xsb;
     $self->Advertise ( 'yscrollbar' => $ysb ) if $ysb;
+    $self->Advertise ( 'corner'     => $corner );
     $self->_layout_scrollbars;
     return $self;
 }
@@ -46,6 +49,7 @@ sub _scrollbar_set ( $self, $axis, @args ) {
     }
     $self->{_needed}{$axis} = $needed;
     $self->_apply_scrollbar_visibility unless $self->{_in_layout};
+    $self->_place_corner               unless $self->{_in_layout};
     return;
 }
 
@@ -94,6 +98,48 @@ sub _forget_scrollbar ( $self, $scrollbar ) {
     return;
 }
 
+sub _place_corner ($self) {
+    my $corner = $self->{_corner} // return;
+    my $xsb    = $self->{_xscrollbar};
+    my $ysb    = $self->{_yscrollbar};
+    if (   !$xsb
+        || !$ysb
+        || ( $xsb->manager // '' ) ne 'pack'
+        || ( $ysb->manager // '' ) ne 'pack' )
+    {
+        Tk::Tk86::invoke ( 'place', 'forget', $corner->PathName )
+            if ( $corner->manager // '' ) eq 'place';
+        return;
+    }
+    my $option = $self->{_scrollbars} // '';
+    my $width  = $ysb->ReqWidth  || $ysb->Width  || 1;
+    my $height = $xsb->ReqHeight || $xsb->Height || 1;
+    my %place  = (
+        -in     => $self,
+        -width  => $width,
+        -height => $height,
+    );
+    if ( $option =~ /n/ ) {
+        $place{-rely} = 0;
+        $place{-y}    = 0;
+    }
+    else {
+        $place{-rely} = 1;
+        $place{-y}    = -$height;
+    }
+    if ( $option =~ /w/ ) {
+        $place{-relx} = 0;
+        $place{-x} = 0;
+    }
+    else {
+        $place{-relx} = 1;
+        $place{-x} = -$width;
+    }
+    $corner->place (%place);
+    $corner->lift;
+    return;
+}
+
 sub _layout_scrollbars ($self) {
     my $widget = $self->{_scrollbars_widget} or return;
     my $xsb    = $self->{_xscrollbar};
@@ -133,6 +179,7 @@ sub _layout_scrollbars ($self) {
     $self->{_in_layout} = 0;
     $self->{_needed}    = { x => 1, y => 1 };
     $self->_apply_scrollbar_visibility;
+    $self->_place_corner;
     return;
 }
 

@@ -29,7 +29,7 @@
 | Photo 고수준 | 부분 구현 | get/put/copy/transparency/blank/redither/read/write/data와 image names/types |
 | Menu | 부분 구현 | `Menu::Item`, 항목 추가·삽입(index 반환)·삭제·콜백·variable·invoke, image/compound/menu clone, Tcl 기본 키보드 동작 유지 |
 | Menubutton·Optionmenu | 부분 구현 | 메뉴 생성·항목 추가, 선택 값·라벨·콜백·옵션 교체. Menubutton의 전체 Perl API는 미완 |
-| Scrolled | 부분 구현 | 파생 프레임, 가로·세로 스크롤바, 배치 변경, 내부 위젯 메서드 위임 |
+| Scrolled | 부분 구현 | 파생 프레임, 가로·세로 스크롤바, `o` 자동 숨김, 코너 위젯, 배치 변경, 내부 위젯 메서드 위임 |
 | DialogBox·Dialog | 부분 구현 | 버튼·메시지·grab·선택 대기·명령 콜백 |
 | ErrorDialog | 부분 구현 | 오류 대화상자·스택 추적·싱글톤·정리 콜백 |
 | ColorSelect·ColorDialog | 부분 구현 | named color, RGB/HSB/CMY 스케일, 미리보기, Accept/Cancel |
@@ -105,7 +105,7 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 - `NBFrame`은 tab font/gap/underline/page state와 페이지 삭제 후 선택 복구를 제공한다. `Pane`은 sticky→canvas anchor, scrollregion, 내부 Frame 레이아웃을 제공한다. 동적 tab layout·scroll 자동 숨김은 추가 보완 대상이다.
 - `TextList`는 Text 기반 0기반 목록 API와 selection 기본형을 제공한다. 읽기 전용 바인딩·태그 보존·원본의 모든 편집 동작은 단순화되어 있다.
 - `Animation`은 Photo 프레임·재생·주기·중지 기본형을 제공한다. GIF 다중 프레임 자동 분해와 disposal 의미는 아직 아니다.
-- `Scrolled`와 `AddScrollbars`는 `o` 자동 숨김, 재표시, 배치 변경까지 지원한다. 두 스크롤바가 동시에 보일 때의 코너 위젯과 세밀한 자동 숨김 타이밍은 추가 보완 대상이다.
+- `Scrolled`와 `AddScrollbars`는 `o` 자동 숨김·재표시·배치 변경과 두 스크롤바가 동시에 보일 때의 코너 위젯을 지원한다. 세밀한 자동 숨김 타이밍과 코너 색상 상속은 추가 보완 대상이다.
 - Canvas `group`/`grid`는 업스트림 Tcl/Tk 8.6에 없는 기존 Tk 사용자 정의 아이템이다. Tk86은 투명 앵커 아이템, 부품 추적, `type`/`coords`/`bbox`/`itemconfigure`/`find`/`move`/`scale`/`delete` 위임으로 호환 계층을 제공한다. PostScript 출력과 스크롤 영역 자동 재계산은 단순화되어 있다.
 - Tix 코어(HList·TList·TixGrid·TixPixmap·ItemStyle)와 Tixish 계열(Tree·DirTree·Balloon·NBFrame 등)은 기본 모듈·생성 경로를 제공한다. 원본 Tix의 모든 옵션·이미지·drag/drop·수명 의미는 아직 완전히 재현하지 못했다.
 - 기존 `Tk.xs`·글루 함수가 제공하는 API를 Tk86에서 독립적으로 재현해야 하며, 기존 Tk 구현을 런타임에 호출하지 않는 것이 원칙이다.
@@ -145,7 +145,7 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 - 번들 JPEG 6b: **20개 프로그램·581건 통과**, 동적 libjpeg 의존성 없음
 - Tk86 ASan/UBSan: **20개 프로그램·581건 통과**
 - Tk86 GCC `-fanalyzer`: 진단 0건
-- 위젯 공통 호환성·Lab/BrowseEntry/ProgressBar/MsgBox/Table/NoteBook/TextEdit/Tiler/Adjuster/IconList/ColorEditor/TList/HList/FloatEntry/TixGrid/Pixmap/Tree/DirTree/Dirlist/Balloon/NBFrame/Pane/TextList/Animation/FBox와 After/Wm/Trace/Region/X11Font/Xrm/Callback/Ev 추가 후 8.6.18 빌드: **63개 프로그램·2137건 통과**
-- Tcl/Tk 8.6 고수준 `tk`·`wm`·`event`·`option`·`grab`, ttk theme/style/element/layout, Canvas·Text 전체 명령, Photo 고수준 API, tk 대화상자 래퍼 포함 8.6.18·8.6.17 빌드: **63개 프로그램·2137건 통과**
+- 위젯 공통 호환성·Lab/BrowseEntry/ProgressBar/MsgBox/Table/NoteBook/TextEdit/Tiler/Adjuster/IconList/ColorEditor/TList/HList/FloatEntry/TixGrid/Pixmap/Tree/DirTree/Dirlist/Balloon/NBFrame/Pane/TextList/Animation/FBox와 After/Wm/Trace/Region/X11Font/Xrm/Callback/Ev 추가 후 8.6.18 빌드: **63개 프로그램·2148건 통과**
+- Tcl/Tk 8.6 고수준 `tk`·`wm`·`event`·`option`·`grab`, ttk theme/style/element/layout, Canvas·Text 전체 명령, Photo 고수준 API, tk 대화상자 래퍼 포함 8.6.18·8.6.17 빌드: **63개 프로그램·2148건 통과**
 - DESTDIR 스테이징 설치본만으로 Tk86·기존 Tk 별도 프로세스 스모크 통과, 같은 프로세스 혼용은 배타성 가드로 차단
 - 기존 Tk 8.4 기준선: **76개 프로그램·4309건 통과**

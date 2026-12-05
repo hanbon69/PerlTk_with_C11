@@ -28,9 +28,27 @@ $scrolled->_scrollbar_set ( 'y', 0, 1 );
 is ( $xsb->manager, 'pack', 'non-optional horizontal scrollbar remains visible' );
 is ( $ysb->manager, 'pack', 'non-optional vertical scrollbar remains visible' );
 
+$scrolled->scrollbars     ('se');
+$scrolled->_scrollbar_set ( 'x', 0, 1 );
+$scrolled->_scrollbar_set ( 'y', 0, 1 );
+my $corner = $scrolled->Subwidget ('corner');
+ok ( $corner, 'Scrolled advertises a corner widget' );
+$mw->update;
+is     ( $corner->manager, 'place', 'corner fills the gap between both scrollbars' );
+cmp_ok ( $corner->Width,  '>', 0, 'corner has a width' );
+cmp_ok ( $corner->Height, '>', 0, 'corner has a height' );
+
+$scrolled->scrollbars     ('osoe');
+$scrolled->_scrollbar_set ( 'x', 0, 1 );
+$scrolled->_scrollbar_set ( 'y', 0, 0.5 );
+is ( $corner->manager, '', 'corner hides when only one optional scrollbar is shown' );
+$scrolled->_scrollbar_set ( 'x', 0, 0.5 );
+is ( $corner->manager, 'place', 'corner appears when both optional scrollbars are shown' );
+
 $scrolled->scrollbars ('');
-is ( $xsb->manager, '', 'disabled horizontal scrollbar is hidden' );
-is ( $ysb->manager, '', 'disabled vertical scrollbar is hidden' );
+is ( $xsb->manager,    '', 'disabled horizontal scrollbar is hidden' );
+is ( $ysb->manager,    '', 'disabled vertical scrollbar is hidden' );
+is ( $corner->manager, '', 'corner is hidden with disabled scrollbars' );
 $scrolled->destroy;
 
 my $frame = $mw->Frame;
@@ -55,6 +73,16 @@ $frame->_scrollbar_set ( 'x', 0, 1 );
 $frame->_scrollbar_set ( 'y', 0, 1 );
 is ( $fx->manager, 'pack', 'AddScrollbars non-optional x bar remains' );
 is ( $fy->manager, 'pack', 'AddScrollbars non-optional y bar remains' );
+my $fcorner = $frame->Subwidget ('corner');
+ok ( $fcorner, 'AddScrollbars advertises a corner widget' );
+$mw->update;
+is ( $fcorner->manager, 'place', 'AddScrollbars corner fills the gap' );
+$frame->scrollbars     ('osow');
+$frame->_scrollbar_set ( 'x', 0, 1 );
+$frame->_scrollbar_set ( 'y', 0, 0.5 );
+is ( $fcorner->manager, '', 'AddScrollbars corner hides with one bar' );
+$frame->_scrollbar_set ( 'x', 0, 0.5 );
+is ( $fcorner->manager, 'place', 'AddScrollbars corner appears with both bars' );
 
 $frame->destroy;
 $mw->destroy;
