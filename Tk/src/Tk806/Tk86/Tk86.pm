@@ -214,7 +214,19 @@ sub call ( $cv, @args ) {
     return $result;
 }
 
+sub _prune_after_callbacks () {
+    return unless %AFTER_CALLBACKS;
+    my %live = map { $_ => 1 } splitList ( invoke ( 'after', 'info' ) );
+    for my $id ( keys %AFTER_CALLBACKS ) {
+        next if $live{$id};
+        my $command = delete $AFTER_CALLBACKS{$id};
+        callbackDelete ($command) if defined($command);
+    }
+    return;
+}
+
 sub after ( $milliseconds, $callback ) {
+    _prune_after_callbacks ();
     my $id;
     my $command;
     my $wrapped = sub {
@@ -233,6 +245,7 @@ sub after ( $milliseconds, $callback ) {
 }
 
 sub afterIdle ($callback) {
+    _prune_after_callbacks ();
     my $id;
     my $command;
     my $wrapped = sub {
@@ -251,6 +264,7 @@ sub afterIdle ($callback) {
 }
 
 sub afterCancel ($id) {
+    _prune_after_callbacks ();
     if ( afterInfo ($id) ne '' ) {
         invoke ( 'after', 'cancel', $id );
     }
@@ -261,6 +275,7 @@ sub afterCancel ($id) {
 }
 
 sub afterInfo ( $id = undef ) {
+    _prune_after_callbacks ();
     return invoke ( 'after', 'info' ) if !defined($id);
     my $info = eval { invoke ( 'after', 'info', $id ) };
     return $@ ? '' : $info;

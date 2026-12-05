@@ -22,6 +22,7 @@
 typedef struct Tk86Callback {
     CV *cv;
     char *name;
+    Tcl_Command token;
     int oneShot;
 } Tk86Callback;
 
@@ -497,6 +498,7 @@ static void RequireInterp(pTHX_) {
 }
 
 static int DeleteCallback(const char *name);
+static void PerlCallbackDeleteProc(ClientData clientData);
 static void CancelAllFileHandlers(void);
 
 static void DeleteInterpNow(void) {
@@ -507,15 +509,23 @@ static void DeleteInterpNow(void) {
         return;
     }
     CancelAllFileHandlers();
-    for (i = 0; i < callbackCount; i++) {
-        Tcl_DeleteCommand(tk86Interp, callbacks[i]->name);
-        SvREFCNT_dec(callbacks[i]->cv);
-        Safefree(callbacks[i]->name);
-        Safefree(callbacks[i]);
+    while (callbackCount > 0) {
+        int before = callbackCount;
+        Tk86Callback *entry = callbacks[callbackCount - 1];
+        Tcl_DeleteCommandFromToken(tk86Interp, entry->token);
+        if (callbackCount == before) {
+            callbackCount--;
+            SvREFCNT_dec(entry->cv);
+            Safefree(entry->name);
+            Safefree(entry);
+            if (callbackCount == 0) {
+                Safefree(callbacks);
+                callbacks = NULL;
+            }
+        }
     }
     Safefree(callbacks);
     callbacks = NULL;
-    callbackCount = 0;
     for (i = 0; i < variableTraceCount; i++) {
         SvREFCNT_dec(variableTraces[i]);
     }
@@ -588,6 +598,31 @@ static int PerlCallbackCmd(ClientData clientData, Tcl_Interp *interp, int objc,
     return status;
 }
 
+static void PerlCallbackDeleteProc(ClientData clientData) {
+    dTHX;
+    Tk86Callback *entry = (Tk86Callback *) clientData;
+    int i;
+
+    for (i = 0; i < callbackCount; i++) {
+        if (callbacks[i] == entry) {
+            int last = --callbackCount;
+            if (i != last) {
+                callbacks[i] = callbacks[last];
+            }
+            if (callbackCount == 0) {
+                Safefree(callbacks);
+                callbacks = NULL;
+            } else {
+                Renew(callbacks, callbackCount, Tk86Callback *);
+            }
+            break;
+        }
+    }
+    SvREFCNT_dec(entry->cv);
+    Safefree(entry->name);
+    Safefree(entry);
+}
+
 static SV *RegisterCallback(pTHX_ CV *cv, int oneShot) {
     char name[64];
     Tk86Callback *entry;
@@ -601,12 +636,14 @@ static SV *RegisterCallback(pTHX_ CV *cv, int oneShot) {
     Newx(entry, 1, Tk86Callback);
     entry->cv = cv;
     entry->name = savepv(name);
+    entry->token = NULL;
     entry->oneShot = oneShot;
     SvREFCNT_inc(cv);
     Renew(callbacks, callbackCount + 1, Tk86Callback *);
     callbacks[callbackCount] = entry;
-    if (Tcl_CreateObjCommand(tk86Interp, name, PerlCallbackCmd, (ClientData) entry,
-                             NULL) == NULL) {
+    entry->token = Tcl_CreateObjCommand(tk86Interp, name, PerlCallbackCmd,
+                                        (ClientData) entry, PerlCallbackDeleteProc);
+    if (entry->token == NULL) {
         SvREFCNT_dec(cv);
         Safefree(entry->name);
         Safefree(entry);
@@ -636,21 +673,7 @@ static int DeleteCallback(const char *name) {
     }
     for (i = 0; i < callbackCount; i++) {
         if (strcmp(callbacks[i]->name, name) == 0) {
-            int last = callbackCount - 1;
-            Tcl_DeleteCommand(tk86Interp, name);
-            SvREFCNT_dec(callbacks[i]->cv);
-            Safefree(callbacks[i]->name);
-            Safefree(callbacks[i]);
-            if (i != last) {
-                callbacks[i] = callbacks[last];
-            }
-            callbackCount = last;
-            if (callbackCount == 0) {
-                Safefree(callbacks);
-                callbacks = NULL;
-            } else {
-                Renew(callbacks, callbackCount, Tk86Callback *);
-            }
+            Tcl_DeleteCommandFromToken(tk86Interp, callbacks[i]->token);
             return 1;
         }
     }

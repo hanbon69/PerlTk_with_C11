@@ -357,7 +357,8 @@ LeakSanitizer는 Perl 인터프리터가 계장되지 않아 인터프리터 자
 - ColorSelect palette/hex, ColorDialog color space, ColorEditor ApplyDefault·키 바인딩 회귀를 추가했다.
 - Pane sticky anchor, NBFrame gap/underline/page state/삭제 복구, DirTreeDialog mustexist·키 바인딩 회귀를 추가했다.
 - Canvas `group`/`grid` 호환 계층과 `find`/`bbox`/`move`/`scale`/`delete` 위임 회귀를 추가했다.
-- 현재 8.6.18 빌드에서 Tk86 **60개 프로그램·1936건 통과**.
+- callback 명령 외부 rename/delete의 token 기반 정리와 외부 Tcl after 취소 registry prune 회귀를 추가했다.
+- 현재 8.6.18 빌드에서 Tk86 **61개 프로그램·1952건 통과**.
 - 코드·테스트 구현은 위 호환성 보강 범위까지만 진행했으며, 전체 위젯 이식은 아직 완료하지 않았다.
 
 ## 25. 남은 제한
