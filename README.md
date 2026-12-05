@@ -166,6 +166,7 @@ LLM은 보조 도구이며 최종 판단은 GCC 빌드, Perl/X11 실행 테스�
 - [`Tk/TEST-REPORT.md`](Tk/TEST-REPORT.md)
 - [`docs/CODE-STYLE.md`](docs/CODE-STYLE.md)
 - [`docs/TK86-PORTING.md`](docs/TK86-PORTING.md)
+- [`docs/TK86-INSTALL.md`](docs/TK86-INSTALL.md)
 - [`docs/TK86-PARITY.md`](docs/TK86-PARITY.md)
 - [`docs/TK86-WIDGETS.md`](docs/TK86-WIDGETS.md)
 - [`Tk/INVENTORY.md`](Tk/INVENTORY.md)
