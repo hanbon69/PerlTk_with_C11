@@ -44,7 +44,7 @@
 | Adjuster | 부분 구현 | separator·button, packAdjust·slave·side·vert 기본. 드래그 크기 조절은 미완 |
 | IconList | 부분 구현 | Canvas+스크롤바, Add/Get/Delete/DeleteAll/Size/Selection/Curselection/Index/See/Arrange |
 | ColorEditor | 부분 구현 | Toplevel+ColorSelect, color/highlight/widgets/command·Apply/Close/Show |
-| TList | 부분 구현 | Listbox 기반 엔트리 insert/delete/entrycget/selection/anchor/see 기본 |
+| TList | 부분 구현 | Listbox 기반 계층 entry·indent/+/− indicator·open/close/toggle·addchild·entry insert/delete/entrycget/selection/anchor/nearest/see·command/browsecmd |
 | HList | 부분 구현 | Canvas 기반 add/info/entrycget/hide/show/selection/anchor/header 기본 |
 | FloatEntry | 부분 구현 | Entry 기반 value·invoke·post/unpost·FocusIn 기본 |
 | TixGrid·ItemStyle | 부분 구현 | 2차원 셀 set/get/unset/size/selection/nearest·헤더 style 기본 |
@@ -95,7 +95,7 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 - `Adjuster`는 기본 separator·button과 `packAdjust`를 제공한다. 드래그에 따른 pane 크기 조절·지연 drag·restore 동작은 아직 단순화되어 있다.
 - `IconList`는 이미지·텍스트 셀 레이아웃, 다중 선택, anchor·range clear, 마우스·Shift/Ctrl 클릭, 방향키·Home/End·Return, prefix 검색(`Goto`), 실제 `See` 스크롤, command/browsecmd callback을 제공한다. 자동 스캔과 drag 선택 세부는 아직 단순화되어 있다.
 - `ColorEditor`는 ColorSelect 내장과 color/highlight/widgets/command·Apply/Close 기본 경로를 제공한다. 원본의 팔레트 메뉴·상태 창·전체 색상 attribute 메뉴는 아직 단순화되어 있다.
-- `TList`는 Listbox 기반 평면 목록과 entry itemconfigure·anchor·font/height/width/select 색상 옵션을 제공한다. Tix TList의 계층 entry·drag/drop·entry type 세부는 아직 아니다.
+- `TList`는 Listbox 기반 계층 entry·indent/indicator·open/close/toggle·addchild·entry index와 표시 row 매핑·selection/anchor/nearest/see·command/browsecmd·font/height/width/select 색상 옵션을 제공한다. drag/drop과 image entry type은 추가 보완 대상이다.
 - `HList`는 Canvas 기반 행 목록, 사용자 separator·indent·indicator·selection 모드·browse/command callback·addchild·계층 삭제를 제공한다. column resize·drag/drop·entry style 전체는 아직 아니다.
 - `FloatEntry`는 Entry 기반 value·invoke·post/unpost를 제공한다. 원본의 focus/grab·selection 세부와 TixGrid 통합은 추가 보완이 필요하다.
 - `TixGrid`는 2차원 셀·selection·nearest·format·이미지 셀·grid line·dragsite/dropsite 기본형을 제공한다. 셀 편집기·세밀한 drag/drop 동작은 아직 아니다.
@@ -145,7 +145,7 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 - 번들 JPEG 6b: **20개 프로그램·581건 통과**, 동적 libjpeg 의존성 없음
 - Tk86 ASan/UBSan: **20개 프로그램·581건 통과**
 - Tk86 GCC `-fanalyzer`: 진단 0건
-- 위젯 공통 호환성·Lab/BrowseEntry/ProgressBar/MsgBox/Table/NoteBook/TextEdit/Tiler/Adjuster/IconList/ColorEditor/TList/HList/FloatEntry/TixGrid/Pixmap/Tree/DirTree/Dirlist/Balloon/NBFrame/Pane/TextList/Animation/FBox와 After/Wm/Trace/Region/X11Font/Xrm/Callback/Ev 추가 후 8.6.18 빌드: **63개 프로그램·2067건 통과**
-- Tcl/Tk 8.6 고수준 `tk`·`wm`·`event`·`option`·`grab`, ttk theme/style/element/layout, Canvas·Text 전체 명령, Photo 고수준 API, tk 대화상자 래퍼 포함 8.6.18·8.6.17 빌드: **63개 프로그램·2067건 통과**
+- 위젯 공통 호환성·Lab/BrowseEntry/ProgressBar/MsgBox/Table/NoteBook/TextEdit/Tiler/Adjuster/IconList/ColorEditor/TList/HList/FloatEntry/TixGrid/Pixmap/Tree/DirTree/Dirlist/Balloon/NBFrame/Pane/TextList/Animation/FBox와 After/Wm/Trace/Region/X11Font/Xrm/Callback/Ev 추가 후 8.6.18 빌드: **63개 프로그램·2091건 통과**
+- Tcl/Tk 8.6 고수준 `tk`·`wm`·`event`·`option`·`grab`, ttk theme/style/element/layout, Canvas·Text 전체 명령, Photo 고수준 API, tk 대화상자 래퍼 포함 8.6.18·8.6.17 빌드: **63개 프로그램·2091건 통과**
 - DESTDIR 스테이징 설치본만으로 Tk86·기존 Tk 별도 프로세스 스모크 통과, 같은 프로세스 혼용은 배타성 가드로 차단
 - 기존 Tk 8.4 기준선: **76개 프로그램·4309건 통과**

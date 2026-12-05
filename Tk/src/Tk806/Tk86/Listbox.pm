@@ -31,7 +31,9 @@ sub curselection ($self) {
 }
 
 sub get ( $self, @indices ) {
-    return Tk::Tk86::splitList ( $self->_invoke_parts ( 'get', @indices ) );
+    my $value = $self->_invoke_parts ( 'get', @indices );
+    return $value if @indices == 1;
+    return Tk::Tk86::splitList ($value);
 }
 
 sub _dispatch ( $self, $method, @args ) {

@@ -3,6 +3,7 @@ use v5.44;
 use Carp ();
 use parent 'Tk::Tk86::Frame';
 use Tk::Tk86            ();
+use Tk::Tk86::Ev        ();
 use Tk::Tk86::Listbox   ();
 use Tk::Tk86::Scrollbar ();
 
@@ -16,6 +17,8 @@ my %DEFAULT = (
     -width            => undef,
     -itemtype         => 'text',
     -separator        => '.',
+    -indent           => 2,
+    -indicator        => 1,
     -browsecmd        => undef,
     -command          => undef,
 );
@@ -45,11 +48,14 @@ sub new ( $class, $parent, %args ) {
     $self->Advertise ( sbar    => $sbar );
     $self->{_list}      = $list;
     $self->{_entries}   = [];
+    $self->{_visible}   = [];
     $self->{_options}   = $options;
     $self->{_anchor}    = undef;
     $self->{_browsecmd} = $options->{-browsecmd};
     $self->{_command}   = $options->{-command};
-    $list->bind ( '<<ListboxSelect>>', sub { return $self->_browse_selection } );
+    $list->bind ( '<ButtonRelease-1>', sub { return $self->_browse_selection } );
+    $list->bind ( '<Double-Button-1>', sub { return $self->_invoke_selection } );
+    $list->bind ( '<Return>',          sub { return $self->_invoke_selection } );
     return $self;
 }
 
@@ -68,26 +74,142 @@ sub _call_callback ( $self, $callback, @args ) {
     return;
 }
 
-sub _browse_selection ($self) {
-    my @selected = $self->{_list}->curselection;
-    return unless @selected;
-    my $index = $selected[0];
-    $self->_call_callback ( $self->{_browsecmd}, $index, $self->{_entries}[$index] );
+sub _entry ( $self, $index ) {
+    return unless defined($index);
+    $index = $self->_entry_index ($index);
+    return $self->{_entries}[$index];
+}
+
+sub _entry_index ( $self, $index ) {
+    my $size = scalar @{ $self->{_entries} };
+    return $size if defined($index) && $index eq 'end';
+    if ( defined($index) && $index =~ /\A-?\d+\z/ ) {
+        $index = 0         if $index < 0;
+        $index = $size - 1 if $index >= $size;
+        return $index;
+    }
+    if ( defined($index) && ( $index eq 'active' || $index eq 'anchor' ) ) {
+        my @rows = $self->{_list}->curselection;
+        return unless @rows;
+        return $self->{_visible}[ $rows[0] ]{entry_index};
+    }
+    Carp::croak ( "unrecognized TList index: " . ( defined($index) ? $index : 'undef' ) );
+}
+
+sub _parent_for ( $self, $path, $extra = undef ) {
+    my $separator = $self->_option ('-separator') // '.';
+    return '' unless length($separator) && index( $path, $separator ) >= 0;
+    my $parent = substr( $path, 0, rindex( $path, $separator ) );
+    return $parent if grep { $_->{path} eq $parent } @{ $self->{_entries} };
+    return $parent
+        if $extra && grep { $_->{path} eq $parent } @{$extra};
+    return '';
+}
+
+sub _visible_entries ($self) {
+    my @visible;
+    my $walk;
+    $walk = sub {
+        my ( $parent, $depth ) = @_;
+        for my $entry ( @{ $self->{_entries} } ) {
+            next unless $entry->{parent} eq $parent;
+            next if $entry->{hidden};
+            my $has_children =
+                scalar grep { $_->{parent} eq $entry->{path} } @{ $self->{_entries} };
+            $entry->{depth}        = $depth;
+            $entry->{has_children} = $has_children;
+            push @visible, $entry;
+            $walk-> ( $entry->{path}, $depth + 1 ) if $entry->{open} && $has_children;
+        }
+    };
+    $walk-> ( '', 0 );
+    return @visible;
+}
+
+sub _refresh ($self) {
+    my @selected_paths;
+    my @selected_rows = $self->{_list}->curselection;
+    for my $row (@selected_rows) {
+        my $entry = $self->{_visible}[$row] or next;
+        push @selected_paths, $entry->{path};
+    }
+    my @visible = $self->_visible_entries;
+    my %entry_index;
+    for my $index ( 0 .. $#{ $self->{_entries} } ) {
+        $entry_index{ $self->{_entries}[$index]{path} } //= $index;
+    }
+    $self->{_visible} = \@visible;
+    my $list      = $self->{_list};
+    my $indent    = $self->_option ('-indent')    // 2;
+    my $indicator = $self->_option ('-indicator') // 1;
+    $list->delete ( 0, 'end' );
+    for my $row ( 0 .. $#visible ) {
+        my $entry = $visible[$row];
+        $entry->{visible_index} = $row;
+        $entry->{entry_index}   = $entry_index{ $entry->{path} } // 0;
+        my $prefix = ' ' x ( $entry->{depth} * $indent );
+        my $glyph  = '';
+        if ( $indicator && $entry->{has_children} ) {
+            $glyph = $entry->{open} ? '-' : '+';
+        }
+        $list->insert ( 'end', $prefix . $glyph . $entry->{text} );
+        $list->itemconfigure ( $row, %{ $entry->{item_options} } )
+            if $entry->{item_options} && %{ $entry->{item_options} };
+    }
+    my %wanted = map { $_ => 1 } @selected_paths;
+    for my $row ( 0 .. $#visible ) {
+        next unless $wanted{ $visible[$row]{path} };
+        $list->selectionSet ($row);
+    }
+    if ( defined( $self->{_anchor} ) ) {
+        my $entry = $self->{_entries}[ $self->{_anchor} ];
+        $list->activate ( $entry->{visible_index} )
+            if $entry && defined( $entry->{visible_index} );
+    }
     return;
 }
 
+sub _new_entry ( $self, %entry ) {
+    $entry{parent}       //= '';
+    $entry{open}         //= 0;
+    $entry{hidden}       //= 0;
+    $entry{item_options} //= {};
+    return \%entry;
+}
+
 sub insert ( $self, $index, @items ) {
+    my @added;
+    for my $item (@items) {
+        my $text = ref($item) eq 'ARRAY' ? $item->[1] : $item;
+        my $path = ref($item) eq 'ARRAY' ? $item->[0] : $item;
+        push @added,
+            $self->_new_entry (
+            path   => $path,
+            text   => $text,
+            parent => $self->_parent_for ( $path, \@added ),
+            );
+    }
     if ( $index eq 'end' ) {
-        push @{ $self->{_entries} }, @items;
-        $self->{_list}->insert ( 'end', @items );
+        push @{ $self->{_entries} }, @added;
     }
     else {
-        the_index ($index);
-        my $at = $index =~ /\A\d+\z/ ? $index : scalar @{ $self->{_entries} };
-        splice @{ $self->{_entries} }, $at, 0, @items;
-        $self->{_list}->delete ( 0, 'end' );
-        $self->{_list}->insert ( 'end', @{ $self->{_entries} } ) if @{ $self->{_entries} };
+        my $at = $index =~ /\A-?\d+\z/ ? $index : scalar @{ $self->{_entries} };
+        $at = 0                             if $at < 0;
+        $at = scalar @{ $self->{_entries} } if $at > scalar @{ $self->{_entries} };
+        splice @{ $self->{_entries} }, $at, 0, @added;
     }
+    $self->_refresh;
+    return;
+}
+
+sub addchild ( $self, $parent, @items ) {
+    my $separator = $self->_option ('-separator') // '.';
+    for my $text (@items) {
+        my $path = length($parent) ? $parent . $separator . $text : $text;
+        push @{ $self->{_entries} },
+            $self->_new_entry ( path => $path, text => $text, parent => $parent );
+    }
+    $self->_refresh;
     return;
 }
 
@@ -100,87 +222,170 @@ sub the_index {
 sub delete ( $self, $operation, @args ) {
     if ( $operation eq 'all' ) {
         $self->{_entries} = [];
+        $self->{_anchor}  = undef;
         $self->{_list}->delete ( 0, 'end' );
+        $self->{_visible} = [];
+        return;
     }
-    elsif ( $operation eq 'entry' ) {
-        my $index = $args[0];
-        $index = $self->{_list}->Index ($index) // return;
-        splice @{ $self->{_entries} }, $index, 1;
-        $self->{_list}->delete ($index);
+    my $index =
+          $operation eq 'entry'
+        ? $self->_entry_index ( $args[0] )
+        : $self->_entry_index ($operation);
+    return unless defined($index);
+    my $entry = splice @{ $self->{_entries} }, $index, 1;
+    $self->{_list}->selectionClear ( 0, 'end' );
+    $self->{_anchor} = undef;
+    if ($entry) {
+        for my $child ( @{ $self->{_entries} } ) {
+            $child->{parent} = $entry->{parent} if $child->{parent} eq $entry->{path};
+        }
+        $self->{_anchor} = undef if defined( $self->{_anchor} ) && $self->{_anchor} == $index;
     }
-    else {
-        my $index = $operation;
-        splice @{ $self->{_entries} }, $index, 1;
-        $self->{_list}->delete ($index);
-    }
+    $self->_refresh;
     return;
 }
 
 sub entrycget ( $self, $index, $option ) {
-    $index = $self->{_list}->Index ($index);
-    return $self->{_entries}[$index] if $option eq '-text';
-    return $self->{_list}->itemcget ( $index, $option );
+    my $entry = $self->_entry ($index) or return;
+    return $entry->{text} if $option eq '-text';
+    my $row = $entry->{visible_index};
+    if ( defined($row) ) {
+        return $self->{_list}->itemcget ( $row, $option );
+    }
+    return $entry->{item_options}{$option};
 }
 
 sub entryconfigure ( $self, $index, %args ) {
-    $index = $self->{_list}->Index ($index);
+    my $entry = $self->_entry ($index) or return;
     if ( exists $args{-text} ) {
-        $self->{_entries}[$index] = delete $args{-text};
-        $self->{_list}->delete ($index);
-        $self->{_list}->insert ( $index, $self->{_entries}[$index] );
+        $entry->{text} = delete $args{-text};
     }
-    if (%args) {
-        $self->{_list}->itemconfigure ( $index, %args );
+    for my $name ( keys %args ) {
+        $entry->{item_options}{$name} = $args{$name};
     }
+    $self->_refresh;
     return $self;
+}
+
+sub open ( $self, $index ) {
+    my $entry = $self->_entry ($index) or return;
+    $entry->{open} = 1;
+    $self->_refresh;
+    return;
+}
+
+sub close ( $self, $index ) {
+    my $entry = $self->_entry ($index) or return;
+    $entry->{open} = 0;
+    $self->_refresh;
+    return;
+}
+
+sub toggle ( $self, $index ) {
+    my $entry = $self->_entry ($index) or return;
+    $entry->{open} = $entry->{open} ? 0 : 1;
+    $self->_refresh;
+    return;
 }
 
 sub anchor ( $self, $operation, @args ) {
     if ( $operation eq 'clear' ) {
+        $self->{_anchor} = undef;
         $self->{_list}->selectionClear ( 0, 'end' );
     }
     elsif ( $operation eq 'set' ) {
-        $self->{_list}->selectionSet ( $args[0] );
-        $self->{_list}->activate     ( $args[0] );
+        my $index = $self->_entry_index ( $args[0] );
+        $self->{_anchor} = $index;
+        my $entry = $self->{_entries}[$index];
+        if ( $entry && defined( $entry->{visible_index} ) ) {
+            $self->{_list}->selectionSet ( $entry->{visible_index} );
+            $self->{_list}->activate     ( $entry->{visible_index} );
+        }
     }
-    return $self->{_list}->index ('anchor');
+    return $self->{_anchor};
 }
 
 sub selection ( $self, $operation, @args ) {
     if ( $operation eq 'clear' ) {
-        $self->{_list}->selectionClear ( $args[0] // 0, $args[1] // 'end' );
+        my @rows;
+        if (@args) {
+            my $first = $self->_entry_index ( $args[0] );
+            my $last  = @args > 1 ? $self->_entry_index ( $args[1] ) : $first;
+            for my $index ( $first .. $last ) {
+                my $entry = $self->{_entries}[$index] or next;
+                push @rows, $entry->{visible_index} if defined( $entry->{visible_index} );
+            }
+        }
+        @rows = ( 0, 'end' ) unless @rows;
+        $self->{_list}->selectionClear (@rows);
     }
     elsif ( $operation eq 'set' ) {
-        $self->{_anchor} = $args[0] if @args;
-        $self->{_list}->selectionSet (@args);
+        my @rows;
+        for my $arg (@args) {
+            my $index = $self->_entry_index ($arg);
+            my $entry = $self->{_entries}[$index] or next;
+            push @rows, $entry->{visible_index} if defined( $entry->{visible_index} );
+        }
+        $self->{_anchor} = $self->_entry_index ( $args[0] ) if @args;
+        $self->{_list}->selectionSet (@rows);
     }
     elsif ( $operation eq 'get' ) {
-        return $self->{_list}->curselection;
+        return $self->_selected_entries;
     }
     elsif ( $operation eq 'includes' ) {
-        return $self->{_list}->selectionIncludes ( $args[0] );
+        my $index = $self->_entry_index ( $args[0] );
+        my $entry = $self->{_entries}[$index] or return 0;
+        return 0 unless defined( $entry->{visible_index} );
+        return $self->{_list}->selectionIncludes ( $entry->{visible_index} );
     }
+    return;
+}
+
+sub _selected_entries ($self) {
+    my @rows = $self->{_list}->curselection;
+    return map { $self->{_visible}[$_]{entry_index} } grep { $self->{_visible}[$_] } @rows;
+}
+
+sub _browse_selection ($self) {
+    my @selected = $self->_selected_entries;
+    return unless @selected;
+    my $index = $selected[0];
+    my $entry = $self->{_entries}[$index];
+    $self->_call_callback ( $self->{_browsecmd}, $index, $entry->{text} );
+    return;
+}
+
+sub _invoke_selection ($self) {
+    my $index =
+        @{ [ $self->_selected_entries ] } ? ( $self->_selected_entries )[0] : $self->{_anchor};
+    return unless defined($index);
+    my $entry = $self->{_entries}[$index] or return;
+    $self->_call_callback ( $self->{_command}, $index, $entry->{text} );
     return;
 }
 
 sub info ( $self, $what, @args ) {
     if ( $what eq 'selection' ) {
-        return $self->{_list}->curselection;
+        return $self->_selected_entries;
     }
     if ( $what eq 'anchor' || $what eq 'dragsite' || $what eq 'dropsite' ) {
         return $self->{_anchor} if defined $self->{_anchor};
-        my @selected = $self->{_list}->curselection;
+        my @selected = $self->_selected_entries;
         return $selected[0] // 0;
     }
     return;
 }
 
 sub nearest ( $self, $y ) {
-    return $self->{_list}->Nearest ($y);
+    my $row = $self->{_list}->Nearest ($y);
+    return unless defined($row);
+    return $self->{_visible}[$row]{entry_index};
 }
 
 sub see ( $self, $index ) {
-    $self->{_list}->See ($index);
+    my $entry = $self->_entry ($index) or return;
+    $self->{_list}->See ( $entry->{visible_index} )
+        if defined( $entry->{visible_index} );
     return;
 }
 
@@ -229,6 +434,8 @@ sub configure ( $self, @args ) {
         $list_options{$name} = $custom{$name} if exists $custom{$name};
     }
     $self->{_list}->configure (%list_options) if %list_options;
+    $self->_refresh
+        if grep { exists $custom{$_} } qw(-indent -indicator -separator);
     Tk::Tk86::Widget::configure ( $self, %args ) if %args;
     return $self;
 }
@@ -245,7 +452,7 @@ sub cget ( $self, $option ) {
 
 use Tk::Tk86::WidgetOptions ();
 Tk::Tk86::WidgetOptions::register ( __PACKAGE__,
-    qw( -browsecmd -command -selectmode -selectbackground -selectforeground -font -foreground -height -width -itemtype -separator )
+    qw( -browsecmd -command -selectmode -selectbackground -selectforeground -font -foreground -height -width -itemtype -separator -indent -indicator )
 );
 
 1;

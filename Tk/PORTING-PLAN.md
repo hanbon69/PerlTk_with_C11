@@ -556,8 +556,9 @@ Phase 7  패키징/릴리스  : 패치셋/포크 정리
 - Tree `add_pathimage` regex·open/close image indicator·text fallback과 HList image indicator를 보강했다.
 - Menu clone image/compound/variable/menu/callback 공유, entryconfigure variable 교체, insert index 반환·메타데이터 이동을 보강했다.
 - TextEdit 괄호·중괄호·대괄호·따옴표 쌍 highlight tag와 index 순서 검증을 보강했다.
+- TList 계층 entry·indicator·open/close·addchild·row/entry index 매핑·command/browsecmd·부모 삭제 시 자식 reparent를 보강했다.
 - `Widget::lift`가 `lift` 대신 Tcl `raise`를 호출하도록 수정했다.
-- 현재 8.6.18 빌드에서 Tk86 **63개 프로그램·2067건 통과**.
+- 현재 8.6.18 빌드에서 Tk86 **63개 프로그램·2091건 통과**.
 - Text/Canvas scrollcommand hang은 위 invoke/callback 변환 수정으로 해결됐다.
 - 전체 위젯 이식은 아직 완료하지 않았으며, 구현은 공통 위젯 기반과 `AddScrollbars`까지 진행했다.
 
