@@ -31,6 +31,66 @@ is ( $editor->state, 'normal', 'Show deiconifies the editor' );
 $editor->Close;
 is ( $editor->state, 'withdrawn', 'Close withdraws the editor' );
 
+isa_ok ( $editor->Subwidget ('menubar'),   'Tk::Tk86::Frame',      'menu bar' );
+isa_ok ( $editor->Subwidget ('filemenu'),  'Tk::Tk86::Menubutton', 'File menu' );
+isa_ok ( $editor->Subwidget ('colors'),    'Tk::Tk86::Menubutton', 'Colors menu' );
+isa_ok ( $editor->Subwidget ('colormenu'), 'Tk::Tk86::Menu',       'Colors submenu' );
+isa_ok ( $editor->Subwidget ('status'),    'Tk::Tk86::Label',      'status label' );
+
+my $color_menu = $editor->Subwidget ('colormenu');
+my ( $foreground_index, $apply_default_index );
+my $last = $color_menu->index ('end');
+for my $index ( 0 .. $last ) {
+    my $label = eval { $color_menu->entrycget ( $index, '-label' ) };
+    $foreground_index    = $index if defined($label) && $label eq 'foreground';
+    $apply_default_index = $index if defined($label) && $label eq 'Apply Default Colors';
+}
+ok ( defined($foreground_index),    'foreground attribute is in the menu' );
+ok ( defined($apply_default_index), 'Apply Default Colors is in the menu' );
+$color_menu->invoke ($foreground_index);
+is ( $editor->highlight, 'foreground', 'color menu changes the highlight' );
+
+$editor->color ('blue');
+$editor->Apply;
+like (
+    $editor->Subwidget ('status')->cget ('-text'),
+    qr/foreground: blue/,
+    'status label shows the current attribute and color'
+);
+
+is ( $editor->cget ('-display_status'), 0, 'display_status default' );
+$editor->configure ( -display_status => 1 );
+is ( $editor->cget ('-display_status'), 1, 'display_status configure' );
+
+$editor->setPalette ('green');
+is ( $editor->color,                'green',      'setPalette changes the color' );
+is ( $editor->highlight,            'background', 'setPalette selects background' );
+is ( $target->cget ('-background'), 'green',      'setPalette applies the target color' );
+like (
+    $editor->Subwidget ('status')->cget ('-text'),
+    qr/background: green/,
+    'status follows setPalette'
+);
+
+ok (
+    ( grep { $_ eq 'background' } $editor->highlight_list ),
+    'default highlight list contains standard attributes'
+);
+$editor->add_menu_item ('customColor');
+ok ( ( grep { $_ eq 'customColor' } $editor->highlight_list ),
+    'add_menu_item appends to the list' );
+my $custom_index = $color_menu->index ('end');
+my $found_custom;
+
+for my $index ( 0 .. $custom_index ) {
+    my $label = eval { $color_menu->entrycget ( $index, '-label' ) };
+    $found_custom = 1 if defined($label) && $label eq 'customColor';
+}
+ok ( $found_custom, 'add_menu_item adds a menu entry' );
+$editor->delete_menu_item ('customColor');
+ok ( !( grep { $_ eq 'customColor' } $editor->highlight_list ),
+    'delete_menu_item removes from the list' );
+
 $mw->update;
 $mw->destroy;
 done_testing ();
