@@ -3,7 +3,7 @@ use v5.44;
 use utf8;
 use Carp;
 use Scalar::Util qw(refaddr weaken);
-use Tk86     ();
+use Tk86         ();
 
 my %VARIABLES;
 my %NAMES;
@@ -284,14 +284,29 @@ sub TIEARRAY ( $class, $target, $name ) {
     return $class->_tied_object ( $target, $name, [ @{$target} ] );
 }
 
+sub _snapshot ($self) {
+    return [ @{ $self->{_value} } ];
+}
+
+sub _commit ( $self, $snapshot ) {
+    my $ok    = eval { $self->_sync_to_tcl; 1 };
+    my $error = $@;
+    if ( !$ok ) {
+        @{ $self->{_value} } = @{$snapshot};
+        croak ($error);
+    }
+    return;
+}
+
 sub FETCH ( $self, $index ) {
     return $self->_run_trace ( 'r', $index, $self->{_value}[$index] );
 }
 
 sub STORE ( $self, $index, $value ) {
     $value = $self->_run_trace ( 'w', $index, $value );
+    my $snapshot = $self->_snapshot;
     $self->{_value}[$index] = $value;
-    $self->_sync_to_tcl;
+    $self->_commit ($snapshot);
     return $value;
 }
 
@@ -301,8 +316,9 @@ sub FETCHSIZE ($self) {
 
 sub STORESIZE ( $self, $size ) {
     croak ("Tk86 array variable size must not be negative") if $size < 0;
+    my $snapshot = $self->_snapshot;
     $#{ $self->{_value} } = $size - 1;
-    $self->_sync_to_tcl;
+    $self->_commit ($snapshot);
     return $size;
 }
 
@@ -311,38 +327,44 @@ sub EXISTS ( $self, $index ) {
 }
 
 sub DELETE ( $self, $index ) {
-    my $value = delete $self->{_value}[$index];
-    $self->_sync_to_tcl;
+    my $snapshot = $self->_snapshot;
+    my $value    = delete $self->{_value}[$index];
+    $self->_commit ($snapshot);
     return $value;
 }
 
 sub CLEAR ($self) {
+    my $snapshot = $self->_snapshot;
     $self->{_value} = [];
-    $self->_sync_to_tcl;
+    $self->_commit ($snapshot);
     return;
 }
 
 sub PUSH ( $self, @values ) {
+    my $snapshot = $self->_snapshot;
     push @{ $self->{_value} }, @values;
-    $self->_sync_to_tcl;
+    $self->_commit ($snapshot);
     return scalar @{ $self->{_value} };
 }
 
 sub POP ($self) {
-    my $value = pop @{ $self->{_value} };
-    $self->_sync_to_tcl;
+    my $snapshot = $self->_snapshot;
+    my $value    = pop @{ $self->{_value} };
+    $self->_commit ($snapshot);
     return $value;
 }
 
 sub SHIFT ($self) {
-    my $value = shift @{ $self->{_value} };
-    $self->_sync_to_tcl;
+    my $snapshot = $self->_snapshot;
+    my $value    = shift @{ $self->{_value} };
+    $self->_commit ($snapshot);
     return $value;
 }
 
 sub UNSHIFT ( $self, @values ) {
+    my $snapshot = $self->_snapshot;
     unshift @{ $self->{_value} }, @values;
-    $self->_sync_to_tcl;
+    $self->_commit ($snapshot);
     return scalar @{ $self->{_value} };
 }
 
@@ -357,8 +379,9 @@ sub SPLICE ( $self, $offset, $length, @values ) {
     elsif ( $length < 0 ) {
         $length = $size - $offset;
     }
-    my @removed = splice @{ $self->{_value} }, $offset, $length, @values;
-    $self->_sync_to_tcl;
+    my $snapshot = $self->_snapshot;
+    my @removed  = splice @{ $self->{_value} }, $offset, $length, @values;
+    $self->_commit ($snapshot);
     return wantarray ? @removed : ( defined $removed[-1] ? $removed[-1] : undef );
 }
 
@@ -382,9 +405,10 @@ sub Get ($self) {
 }
 
 sub Set ( $self, @values ) {
-    my $list = @values == 1 && ref( $values[0] ) eq 'ARRAY' ? $values[0] : \@values;
+    my $list     = @values == 1 && ref( $values[0] ) eq 'ARRAY' ? $values[0] : \@values;
+    my $snapshot = $self->_snapshot;
     $self->{_value} = [ @{$list} ];
-    $self->_sync_to_tcl;
+    $self->_commit ($snapshot);
     return $self->Get;
 }
 
@@ -397,14 +421,29 @@ sub TIEHASH ( $class, $target, $name ) {
     return $class->_tied_object ( $target, $name, { %{$target} } );
 }
 
+sub _snapshot ($self) {
+    return { %{ $self->{_value} } };
+}
+
+sub _commit ( $self, $snapshot ) {
+    my $ok    = eval { $self->_sync_to_tcl; 1 };
+    my $error = $@;
+    if ( !$ok ) {
+        %{ $self->{_value} } = %{$snapshot};
+        croak ($error);
+    }
+    return;
+}
+
 sub FETCH ( $self, $key ) {
     return $self->_run_trace ( 'r', $key, $self->{_value}{$key} );
 }
 
 sub STORE ( $self, $key, $value ) {
     $value = $self->_run_trace ( 'w', $key, $value );
+    my $snapshot = $self->_snapshot;
     $self->{_value}{$key} = $value;
-    $self->_sync_to_tcl;
+    $self->_commit ($snapshot);
     return $value;
 }
 
@@ -413,14 +452,16 @@ sub EXISTS ( $self, $key ) {
 }
 
 sub DELETE ( $self, $key ) {
-    my $value = delete $self->{_value}{$key};
-    $self->_sync_to_tcl;
+    my $snapshot = $self->_snapshot;
+    my $value    = delete $self->{_value}{$key};
+    $self->_commit ($snapshot);
     return $value;
 }
 
 sub CLEAR ($self) {
+    my $snapshot = $self->_snapshot;
     $self->{_value} = {};
-    $self->_sync_to_tcl;
+    $self->_commit ($snapshot);
     return;
 }
 
@@ -478,8 +519,9 @@ sub Set ( $self, @values ) {
         croak ("Tk86 hash variable requires key/value pairs") if @values % 2;
         $hash = {@values};
     }
+    my $snapshot = $self->_snapshot;
     $self->{_value} = { %{$hash} };
-    $self->_sync_to_tcl;
+    $self->_commit ($snapshot);
     return $self->Get;
 }
 

@@ -33,11 +33,47 @@ sub _set_text ( $self, $text ) {
     return;
 }
 
+sub _capture_state ( $self, $text = undef ) {
+    $text //= $self->_text;
+    my %marks;
+    for my $mark ( Tk86::splitList ( $self->markNames ) ) {
+        next if $mark eq 'current';
+        my $index = eval { $self->index ($mark) };
+        $marks{$mark} = $index if defined($index) && length($index);
+    }
+    my %tags;
+    for my $tag ( Tk86::splitList ( $self->tagNames ) ) {
+        my @ranges = Tk86::splitList ( $self->tagRanges ($tag) );
+        $tags{$tag} = \@ranges if @ranges;
+    }
+    return {
+        text  => $text,
+        marks => \%marks,
+        tags  => \%tags,
+    };
+}
+
+sub _restore_state ( $self, $state ) {
+    $self->_set_text ( $state->{text} // '' );
+    for my $tag ( sort keys %{ $state->{tags} // {} } ) {
+        my @ranges = @{ $state->{tags}{$tag} };
+        for ( my $index = 0 ; $index + 1 < @ranges ; $index += 2 ) {
+            eval { $self->tagAdd ( $tag, $ranges[$index], $ranges[ $index + 1 ] ) };
+        }
+    }
+    for my $mark ( sort keys %{ $state->{marks} // {} } ) {
+        eval { $self->markSet ( $mark, $state->{marks}{$mark} ) };
+    }
+    return;
+}
+
 sub _record ( $self, $operation ) {
-    my $before = $self->_text;
-    my $result = $operation-> ();
-    my $after  = $self->_text;
-    push @{ $self->{UNDO} }, [ $before, $after ];
+    my $before_text  = $self->_text;
+    my $before_state = $self->_capture_state ($before_text);
+    my $result       = $operation-> ();
+    my $after_text   = $self->_text;
+    my $after_state  = $self->_capture_state ($after_text);
+    push @{ $self->{UNDO} }, [ $before_text, $after_text, $before_state, $after_state ];
     @{ $self->{REDO} } = ();
     return $result;
 }
@@ -87,7 +123,12 @@ sub getRedoAtIndex ( $self, $index ) { return $self->{REDO}[$index] }
 sub undo ($self) {
     $self->_require_alive;
     my $change = pop @{ $self->{UNDO} } or return;
-    $self->_set_text ( $change->[0] );
+    if ( $change->[2] ) {
+        $self->_restore_state ( $change->[2] );
+    }
+    else {
+        $self->_set_text ( $change->[0] );
+    }
     push @{ $self->{REDO} }, $change;
     return;
 }
@@ -95,7 +136,12 @@ sub undo ($self) {
 sub redo ($self) {
     $self->_require_alive;
     my $change = pop @{ $self->{REDO} } or return;
-    $self->_set_text ( $change->[1] );
+    if ( $change->[3] ) {
+        $self->_restore_state ( $change->[3] );
+    }
+    else {
+        $self->_set_text ( $change->[1] );
+    }
     push @{ $self->{UNDO} }, $change;
     return;
 }

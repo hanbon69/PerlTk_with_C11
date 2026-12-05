@@ -9,10 +9,12 @@ sub new ( $class, $parent, %args ) {
     $self->{LINE_COMMENT_STRING}      = '#';
     $self->{GUI_CALLBACK_ARRAY_REF}   = [];
     $self->{GUI_CALLBACK_ARRAY_INDEX} = 0;
-    $self->bind ( '<F5>', sub { $self->IndentSelectedLines } );
-    $self->bind ( '<F6>', sub { $self->UnindentSelectedLines } );
-    $self->bind ( '<F7>', sub { $self->CommentSelectedLines } );
-    $self->bind ( '<F8>', sub { $self->UncommentSelectedLines } );
+    $self->bind ( '<F5>',              sub { $self->IndentSelectedLines } );
+    $self->bind ( '<F6>',              sub { $self->UnindentSelectedLines } );
+    $self->bind ( '<F7>',              sub { $self->CommentSelectedLines } );
+    $self->bind ( '<F8>',              sub { $self->UncommentSelectedLines } );
+    $self->bind ( '<KeyRelease>',      sub { $self->HighlightAllPairsBracketingCursor } );
+    $self->bind ( '<ButtonRelease-1>', sub { $self->HighlightAllPairsBracketingCursor } );
     my %highlight = (
         CURSOR_HIGHLIGHT_PARENS      => '#ffff99',
         BLOCK_HIGHLIGHT_PARENS       => '#ff9999',

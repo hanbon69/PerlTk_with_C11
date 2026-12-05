@@ -1143,7 +1143,10 @@ CODE:
         valueObj = SVToTclObjDeep(aTHX_ value, 0);
         stored = Tcl_SetVar2Ex(tk86Interp, name, NULL, valueObj, TCL_GLOBAL_ONLY);
         if (stored == NULL) {
-            Tcl_DecrRefCount(valueObj);
+            Tcl_Obj *current = Tcl_GetVar2Ex(tk86Interp, name, NULL, TCL_GLOBAL_ONLY);
+            if (current != valueObj) {
+                Tcl_DecrRefCount(valueObj);
+            }
             croak("cannot create Tcl variable: %s", Tcl_GetStringResult(tk86Interp));
         }
         if (stored != valueObj) {
@@ -1170,7 +1173,10 @@ CODE:
         valueObj = SVToTclObjDeep(aTHX_ value, 0);
         stored = Tcl_SetVar2Ex(tk86Interp, name, NULL, valueObj, TCL_GLOBAL_ONLY);
         if (stored == NULL) {
-            Tcl_DecrRefCount(valueObj);
+            Tcl_Obj *current = Tcl_GetVar2Ex(tk86Interp, name, NULL, TCL_GLOBAL_ONLY);
+            if (current != valueObj) {
+                Tcl_DecrRefCount(valueObj);
+            }
             croak("cannot set Tcl variable: %s", Tcl_GetStringResult(tk86Interp));
         }
         if (stored != valueObj) {

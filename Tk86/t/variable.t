@@ -88,10 +88,10 @@ is ( $ttkEntry->get, 'ttk Perl', 'Perl scalar writes ttk Entry' );
 
 my $ttkName = variable_name ( \$ttkText );
 Tk86::eval ("unset $ttkName");
-is             ( Tk86::eval ("info exists $ttkName"), 0, 'Tcl variable can be unset manually' );
+is         ( Tk86::eval ("info exists $ttkName"), 0, 'Tcl variable can be unset manually' );
 Tk86::eval ("set $ttkName {다시 연결}");
-is             ( $ttkText,       '다시 연결', 'Tcl variable trace reconnects after unset' );
-is             ( $ttkEntry->get, '다시 연결', 'widget reconnects after manual unset' );
+is         ( $ttkText,       '다시 연결', 'Tcl variable trace reconnects after unset' );
+is         ( $ttkEntry->get, '다시 연결', 'widget reconnects after manual unset' );
 
 my $items = 'one two';
 my $list  = $mw->Listbox ( -listvariable => \$items )->pack;
@@ -114,18 +114,18 @@ is_deeply ( [ $arrayList->get (1) ], ['replacement'], 'Perl array splice updates
 
 my $arrayName = variable_name ( \@arrayItems );
 Tk86::eval ("set $arrayName {alpha beta gamma}");
-is_deeply      ( \@arrayItems, [ 'alpha', 'beta', 'gamma' ], 'Tcl list write updates Perl array' );
+is_deeply  ( \@arrayItems, [ 'alpha', 'beta', 'gamma' ], 'Tcl list write updates Perl array' );
 Tk86::eval ("unset $arrayName");
 Tk86::eval ("set $arrayName {delta epsilon}");
-is_deeply      ( \@arrayItems, [ 'delta', 'epsilon' ], 'array trace reconnects after unset' );
+is_deeply  ( \@arrayItems, [ 'delta', 'epsilon' ], 'array trace reconnects after unset' );
 
 my %hash         = ( a => 1, b => 2 );
 my $hashVariable = Tk86::variable ( \%hash );
 isa_ok ( $hashVariable, 'Tk86::HashVariable', 'hash variable implementation' );
 my $hashName = $hashVariable->Name;
-is ( Tk86::variableGet ($hashName), 'a 1 b 2', 'hash initializes Tcl dictionary' );
+is                ( Tk86::variableGet ($hashName), 'a 1 b 2', 'hash initializes Tcl dictionary' );
 Tk86::variableSet ( $hashName, 'c 3 a 1' );
-is_deeply             ( \%hash, { a => 1, c => 3 }, 'Tcl dictionary write updates Perl hash' );
+is_deeply         ( \%hash, { a => 1, c => 3 }, 'Tcl dictionary write updates Perl hash' );
 $hash{d} = 4;
 is ( Tk86::variableGet ($hashName), 'a 1 c 3 d 4', 'Perl hash write updates Tcl dictionary' );
 delete $hash{a};
@@ -174,11 +174,8 @@ my $scalarName   = $nestedValue->Name;
 Tk86::eval ("dict set $scalarName a [list 3 4]");
 is_deeply ( $nestedScalar, { a => [ 3, 4 ] }, 'Tcl dictionary updates a nested Perl scalar value' );
 $nestedScalar = { b => [ 5, 6 ] };
-is (
-    Tk86::variableGet ($scalarName),
-    'b {5 6}',
-    'Perl nested scalar value updates Tcl dictionary'
-);
+is ( Tk86::variableGet ($scalarName), 'b {5 6}',
+    'Perl nested scalar value updates Tcl dictionary' );
 
 my %nestedHash   = ( a => [ 1, 2 ], b => { c => 3 } );
 my $deepHash     = Tk86::variable ( \%nestedHash );
@@ -204,13 +201,43 @@ my $variable    = Tk86::variable ( \$publicValue );
 isa_ok ( $variable, 'Tk86::Variable' );
 my $publicName = $variable->Name;
 $publicValue = 'B';
-is                    ( Tk86::variableGet ($publicName), 'B', 'public variable Perl to Tcl' );
+is                ( Tk86::variableGet ($publicName), 'B', 'public variable Perl to Tcl' );
 Tk86::variableSet ( $publicName, 'C' );
-is                    ( $publicValue, 'C', 'public variable Tcl to Perl' );
+is                ( $publicValue, 'C', 'public variable Tcl to Perl' );
 $variable->Release;
 ok ( !tied($publicValue), 'public variable release unties scalar' );
-is ( Tk86::eval ("info exists $publicName"), 0,
-    'public variable release removes Tcl variable' );
+is ( Tk86::eval ("info exists $publicName"), 0, 'public variable release removes Tcl variable' );
+
+my @rollbackArray = ( 1, 2 );
+my $rollbackList  = Tk86::variable ( \@rollbackArray );
+my $rollbackName  = $rollbackList->Name;
+Tk86::eval ("trace add variable $rollbackName write {error rollback}");
+$ok = eval { push @rollbackArray, 3; 1 };
+ok        ( !$ok, 'failed array PUSH reports the Tcl trace error' );
+like      ( $@, qr/cannot set Tcl variable/, 'failed array PUSH preserves the Tcl error' );
+is_deeply ( \@rollbackArray, [ 1, 2 ], 'failed array PUSH rolls Perl data back' );
+$ok = eval { $rollbackList->Set ( [ 9, 9 ] ); 1 };
+ok         ( !$ok, 'failed array Set reports the Tcl trace error' );
+is_deeply  ( \@rollbackArray, [ 1, 2 ], 'failed array Set rolls Perl data back' );
+Tk86::eval ("trace remove variable $rollbackName write {error rollback}");
+$rollbackArray[0] = 5;
+is_deeply ( \@rollbackArray, [ 5, 2 ], 'array STORE works after the trace is removed' );
+$rollbackList->Release;
+
+my %rollbackHash     = ( a => 1 );
+my $rollbackVar      = Tk86::variable ( \%rollbackHash );
+my $rollbackHashName = $rollbackVar->Name;
+Tk86::eval ("trace add variable $rollbackHashName write {error rollback}");
+$ok = eval { $rollbackHash{b} = 2; 1 };
+ok        ( !$ok, 'failed hash STORE reports the Tcl trace error' );
+is_deeply ( \%rollbackHash, { a => 1 }, 'failed hash STORE rolls Perl data back' );
+$ok = eval { $rollbackVar->Set ( { z => 9 } ); 1 };
+ok         ( !$ok, 'failed hash Set reports the Tcl trace error' );
+is_deeply  ( \%rollbackHash, { a => 1 }, 'failed hash Set rolls Perl data back' );
+Tk86::eval ("trace remove variable $rollbackHashName write {error rollback}");
+$rollbackHash{c} = 3;
+is_deeply ( \%rollbackHash, { a => 1, c => 3 }, 'hash STORE works after the trace is removed' );
+$rollbackVar->Release;
 
 my $staleValue    = 'first';
 my $staleVariable = Tk86::variable ( \$staleValue );

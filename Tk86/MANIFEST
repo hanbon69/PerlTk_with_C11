@@ -340,6 +340,7 @@ t/table.t
 t/tagbind-lifecycle.t
 t/tcl86.t
 t/textedit.t
+t/textundo-state.t
 t/tiler.t
 t/tix-behavior.t
 t/tixgrid.t

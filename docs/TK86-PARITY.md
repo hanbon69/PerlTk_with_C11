@@ -39,7 +39,7 @@
 | MsgBox | 부분 구현 | 4개 builtin bitmap/Image icon·6개 type·message/detail/title·default 검증·modal Show·Subwidget 버튼·Return/Escape·underline |
 | Table | 부분 구현 | Canvas viewport+place 셀, put/get·totalRows/Columns·Posn·see·clear·x/y view·방향별 지연 스크롤바·고정 행/열 mask |
 | NoteBook | 부분 구현 | 탭 Button·페이지 Frame, add/pages/page_widget/pageconfigure/raise/delete, underline/state, createcmd 1회·raisecmd, Next/Prev·Control-Tab·FindMenu |
-| TextEdit | 부분 구현 | TextUndo 상속, 선택 줄 indent/unindent/comment/uncomment, 괄호·중괄호·대괄호·따옴표 쌍 highlight tag, GUI callback queue |
+| TextEdit | 부분 구현 | TextUndo 상속, 선택 줄 indent/unindent/comment/uncomment, 괄호·중괄호·대괄호·따옴표 쌍 highlight tag, KeyRelease/ButtonRelease 자동 강조, GUI callback queue |
 | Tiler | 부분 구현 | Frame+grid 행/열 배치, Manage·Layout·scroll·moveto·yview 기본 |
 | Adjuster | 부분 구현 | separator·button, packAdjust·slave·side·vert 기본. 드래그 크기 조절은 미완 |
 | IconList | 부분 구현 | Canvas+스크롤바, Add/Get/Delete/DeleteAll/Size/Selection/Curselection/Index/See/Arrange |
@@ -62,7 +62,7 @@
 | Canvas | 부분 구현 | 표준 아이템·태그·8.6 `imove`/`moveto`/`rChars`, scan/select/raise/lower, `group`/`grid` 호환 계층 |
 | Text·Entry | 부분 구현 | Tcl 8.6 명령, ROText 읽기 전용 바인딩, TextUndo 기본 undo/redo |
 | 이벤트·타이머 | 부분 구현 | `fileevent`, `doOneEvent`, `after`, 가상 이벤트. Canvas·Text tagBind와 배열 bind, 외부 callback rename/delete·after 취소 정리 완료 |
-| 변수 | 부분 구현 | 스칼라·배열·해시, 중첩 리스트·딕셔너리, `REF` 스칼라. 실패 롤백·중첩 직접 수정은 미완 |
+| 변수 | 부분 구현 | 스칼라·배열·해시, 중첩 리스트·딕셔너리, `REF` 스칼라. 배열·해시 연산 실패 롤백과 Tcl trace 오류 시 refcount 안전성 완료. 중첩 직접 수정 정책은 미완 |
 | IO | 부분 구현 | Tcl 채널 기반 자식 출력, 줄 버퍼, 종료 상태, 반복 wait, Event::IO PerlIO read/readline/getc 혼합 보존 |
 
 JPEG는 시스템 libjpeg을 우선 사용하고, 없으면 C11/PIC로 빌드한 번들 JPEG 6b로
@@ -84,13 +84,13 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 - `Tk86::After`는 once/repeat·time·cancel·widget 자동 취소를 제공한다. Canvas·Text `tagBind`와 배열 bind는 원본 callback을 보존하고 위젯 파괴 시 등록 callback을 해제한다. callback 명령은 Tcl command token으로 삭제하므로 외부 rename 뒤에도 안전하게 정리되며, 외부 Tcl `after cancel`은 다음 after/afterInfo/afterCancel 호출에서 registry를 정리한다. 외부 bind 교체 통지는 추가 검증 대상이다.
 - 모달 대화상자는 표시 전 idle 갱신과 안전한 grab/release를 사용한다. 표시 불가 창에서는 grab 실패를 무시하고 대화상자 루프 자체는 계속 동작한다.
 - `ROText`는 읽기 전용 키·붙여넣기 바인딩과 복사만 제공하며 기존 Perl 메뉴 통합은 없다.
-- `TextUndo`는 텍스트 스냅샷 기반 기본 undo/redo이며 태그·마크 보존과 원본의 모든 편집 메서드는 필수 이식 항목이다.
+- `TextUndo`는 텍스트 스냅샷 기반 undo/redo와 함께 태그 범위·마크 위치를 보존·복원한다. 원본의 모든 편집 메서드와 편집 메뉴 통합은 추가 보완 대상이다.
 - `BrowseEntry`는 choices·목록 선택·listcmd/browsecmd·variable·state(readonly 포함)·arrowimage·autolimitheight·autolistwidth·팝업 현재 값 선택·Return/Escape/클릭 바인딩을 제공한다. 전역 grab과 레거시 style별 hover/relief 세부는 남아 있다.
 - `ProgressBar`는 값·variable write trace·길이/폭·색상 구간·블록/gap·resolution·e/s 방향 채움·음수 범위를 제공한다. 원본의 자동 크기·pixel 단위 옵션 세부는 추가 검증이 필요하다.
 - `MsgBox`는 builtin bitmap과 Image 아이콘·type·message/detail·default 검증·modal Show·버튼 Subwidget·Return/Escape·underline을 제공한다. 표시 후 기본 버튼 focus와 안전한 grab을 사용한다. 플랫폼별 버튼 순서 세부는 추가 검증 대상이다.
 - `Table`은 Canvas viewport+inner Frame에 셀을 `place`로 배치하고 `xview`/`yview`·`see`·방향별 scrollbar·`-fixedrows`/`-fixedcolumns` 실제 freeze mask를 제공한다. 셀 크기는 현재 ReqWidth/ReqHeight에서 매 레이아웃마다 재계산하며, 가상 셀·대량 셀 최적화는 추가 보완 대상이다.
 - `NoteBook`은 탭 버튼·페이지 전환·underline/state·createcmd 1회 실행·raisecmd·Next/Prev·Control-Tab·FindPage/FindMenu·활성 페이지 삭제 후 자동 선택을 제공한다. 동적 탭 크기와 마우스 drag 재배치는 추가 보완 대상이다.
-- `TextEdit`은 들여쓰기·주석·GUI callback queue와 커서 주변 `()`·`{}`·`[]`·`""`·`''` 쌍 highlight tag를 제공한다. 편집 메뉴 통합과 실시간 커서 강조 바인딩은 추가 보완 대상이다.
+- `TextEdit`은 들여쓰기·주석·GUI callback queue와 커서 주변 `()`·`{}`·`[]`·`""`·`''` 쌍 highlight tag를 제공한다. `KeyRelease`·`ButtonRelease-1`에서 자동으로 쌍을 강조하며, 편집 메뉴 통합은 추가 보완 대상이다.
 - `Tiler`는 Frame+grid 기반 행/열 배치와 기본 스크롤 이동을 제공한다. 원본의 geometry manager 요청·동적 셀 크기·`ScrlTiler` 통합은 아직 아니다.
 - `Adjuster`는 기본 separator·button과 `packAdjust`를 제공한다. 드래그에 따른 pane 크기 조절·지연 drag·restore 동작은 아직 단순화되어 있다.
 - `IconList`는 이미지·텍스트 셀 레이아웃, 다중 선택, anchor·range clear, 마우스·Shift/Ctrl 클릭, 방향키·Home/End·Return, prefix 검색(`Goto`), 실제 `See` 스크롤, command/browsecmd callback을 제공한다. 자동 스캔과 drag 선택 세부는 아직 단순화되어 있다.
@@ -121,7 +121,7 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 - `tagBind`·item callback은 위젯 파괴 시 추적·정리되어야 한다.
 - `Event::IO`의 read/readline/getc 혼합 읽기는 PerlIO 버퍼를 공유해 데이터를 보존함을 검증했다.
 - `Tk86::IO`의 linecommand 예외는 채널·callback·버퍼·자식 프로세스 상태를 정리해야 한다.
-- 배열·해시 변수 동기화 실패 시 Perl/Tcl 상태가 일치해야 하고, 중첩 컨테이너의 직접 수정 정책을 명확히 해야 한다.
+- 배열·해시 변수 동기화 실패 시 Perl/Tcl 상태가 일치해야 한다. 배열·해시의 STORE·PUSH·Set·Clear 등에서 Perl 상태 롤백을 구현했고, Tcl write trace 오류 뒤 값 객체 참조계수를 안전하게 정리했다. 중첩 컨테이너의 직접 수정 정책은 추가 정리가 필요하다.
 - Binary·bytearray·invalid UTF-8·NUL·non-BMP·taint 경계를 callback·bind·variable trace까지 검증해야 한다.
 - Image·Font wrapper는 백엔드 generation을 기록해 이전 세대 자원 접근을 거부한다. 외부 Tcl `image delete`·`font delete`도 감지하고 `delete`는 idempotent하게 동작한다.
 - Tcl/Tk 직접 링크 방식에서 8.6.0/8.6.17/8.6.18·prefix 이동·런타임 라이브러리 분리·fork/thread 정책을 검증해야 한다.
@@ -145,8 +145,8 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 - 번들 JPEG 6b: **20개 프로그램·581건 통과**, 동적 libjpeg 의존성 없음
 - Tk86 ASan/UBSan: **20개 프로그램·581건 통과**
 - Tk86 GCC `-fanalyzer`: 진단 0건
-- 위젯 공통 호환성·Lab/BrowseEntry/ProgressBar/MsgBox/Table/NoteBook/TextEdit/Tiler/Adjuster/IconList/ColorEditor/TList/HList/FloatEntry/TixGrid/Pixmap/Tree/DirTree/Dirlist/Balloon/NBFrame/Pane/TextList/Animation/FBox와 After/Wm/Trace/Region/X11Font/Xrm/Callback/Ev 추가 후 8.6.18 빌드: **67개 프로그램·2365건 통과**
-- Tcl/Tk 8.6 고수준 `tk`·`wm`·`event`·`option`·`grab`, ttk theme/style/element/layout, Canvas·Text 전체 명령, Photo 고수준 API, tk 대화상자 래퍼 포함 8.6.18·8.6.17 빌드: **67개 프로그램·2365건 통과**
+- 위젯 공통 호환성·Lab/BrowseEntry/ProgressBar/MsgBox/Table/NoteBook/TextEdit/Tiler/Adjuster/IconList/ColorEditor/TList/HList/FloatEntry/TixGrid/Pixmap/Tree/DirTree/Dirlist/Balloon/NBFrame/Pane/TextList/Animation/FBox와 After/Wm/Trace/Region/X11Font/Xrm/Callback/Ev 추가 후 8.6.18 빌드: **68개 프로그램·2386건 통과**
+- Tcl/Tk 8.6 고수준 `tk`·`wm`·`event`·`option`·`grab`, ttk theme/style/element/layout, Canvas·Text 전체 명령, Photo 고수준 API, tk 대화상자 래퍼 포함 8.6.18·8.6.17 빌드: **68개 프로그램·2386건 통과**
 - DESTDIR 스테이징 설치본만으로 Tk86·기존 Tk 별도 프로세스 스모크 통과, 같은 프로세스 혼용은 배타성 가드로 차단
 - `Tk86`·`Tk86::TixGrid` POD man page, 데모 2개, 이미지 6개와 `Tk86::Resources` 경로 조회를 패키징·설치 검증
 - GCC 15.2.0 `-std=gnu11 -Wall -Wextra -Werror -O2` 빌드 및 `-fanalyzer` 정적 분석 경고 0건

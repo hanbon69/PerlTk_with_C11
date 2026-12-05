@@ -6,6 +6,8 @@ plan skip_all => 'DISPLAY is required for Tk 8.6' if !$ENV{DISPLAY};
 
 my $mw   = Tk86::MainWindow->new;
 my $edit = $mw->TextEdit ( -width => 30, -height => 5 );
+$edit->pack;
+$mw->update;
 isa_ok ( $edit, 'Tk86::TextEdit' );
 isa_ok ( $edit, 'Tk86::TextUndo' );
 
@@ -33,6 +35,13 @@ is ( $called, 1, 'GUI callback queue runs' );
 $edit->Delete  ( '1.0', 'end' );
 $edit->Insert  ( '1.0', "foo (bar) baz\n{x} [y]\n\"hi\" 'yo'" );
 $edit->markSet ( 'insert', '1.6' );
+Tk86::invoke ( 'focus', '-force', $edit->PathName );
+$edit->eventGenerate ( '<KeyRelease>', -keysym => 'a' );
+is_deeply (
+    [ Tk86::splitList ( $edit->tagRanges ('CURSOR_HIGHLIGHT_PARENS') ) ],
+    [ '1.4', '1.5', '1.8', '1.9' ],
+    'KeyRelease automatically highlights the bracketing pair'
+);
 $edit->HighlightParenthesisAroundCursor;
 is_deeply (
     [ Tk86::splitList ( $edit->tagRanges ('CURSOR_HIGHLIGHT_PARENS') ) ],
