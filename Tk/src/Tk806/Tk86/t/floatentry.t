@@ -19,6 +19,34 @@ is ( $entry->manager, 'place', 'post places the entry' );
 $entry->unpost;
 is ( $entry->manager, '', 'unpost removes the place manager' );
 
+{
+
+    package Local::FloatTarget;
+    sub new { return bless { value => undef }, shift }
+    sub set { my ( $self, $entry, $value ) = @_; $self->{value} = $value; return }
+}
+
+$entry->configure ( -value => 'configured' );
+is ( $entry->get,             'configured', 'configure value' );
+is ( $entry->cget ('-value'), 'configured', 'cget value' );
+
+my $target = Local::FloatTarget->new;
+$entry->configure ( -command => [ $target => 'set' ] );
+$entry->value     ('array');
+$entry->invoke;
+is ( $target->{value},                 'array', 'array command callback' );
+is ( ref( $entry->cget ('-command') ), 'ARRAY', 'cget command callback' );
+
+ok ( length( Tk::Tk86::invoke ( 'bind', $entry->PathName, '<Escape>' ) ),
+    'Escape is bound to unpost' );
+ok ( length( Tk::Tk86::invoke ( 'bind', $entry->PathName, '<Return>' ) ),
+    'Return is bound to invoke' );
+
+$entry->post ( 20, 20, 120, 24 );
+$entry->unpost;
+$entry->unpost;
+is ( $entry->manager, '', 'unpost is idempotent' );
+
 $mw->update;
 $mw->destroy;
 done_testing ();

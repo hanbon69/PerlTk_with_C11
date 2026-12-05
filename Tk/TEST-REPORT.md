@@ -369,7 +369,8 @@ LeakSanitizer는 Perl 인터프리터가 계장되지 않아 인터프리터 자
 - TextEdit 괄호·중괄호·대괄호·따옴표 쌍 highlight와 index 순서 검증 회귀를 추가했다.
 - TList 계층 entry·indicator·open/close·addchild·row/entry index 매핑·command/browsecmd·orpha reparent 회귀를 추가했다.
 - Table Canvas viewport·scrollregion·see 실제 스크롤·방향별 scrollbar 생성/제거·fixed 옵션 조회 회귀를 추가했다.
-- 현재 8.6.18 빌드에서 Tk86 **63개 프로그램·2111건 통과**.
+- FloatEntry configure value/command·array callback·Escape/Return binding·idempotent unpost 회귀를 추가했다.
+- 현재 8.6.18 빌드에서 Tk86 **63개 프로그램·2118건 통과**.
 - 코드·테스트 구현은 위 호환성 보강 범위까지만 진행했으며, 전체 위젯 이식은 아직 완료하지 않았다.
 
 ## 25. Tk86 설치 검증

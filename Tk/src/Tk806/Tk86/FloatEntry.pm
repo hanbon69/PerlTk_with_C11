@@ -1,5 +1,6 @@
 package Tk::Tk86::FloatEntry;
 use v5.44;
+use Carp ();
 use parent 'Tk::Tk86::Entry';
 use Tk::Tk86 ();
 
@@ -10,7 +11,8 @@ sub new ( $class, $parent, %args ) {
     my $self    = $class->_create ( $parent, 'entry', 'floatEntry', %args );
     $self->{_float_command} = $command;
     $self->value ($value) if defined($value);
-    $self->bind  ( '<Return>',  sub { $self->invoke } );
+    $self->bind  ( '<Return>',  sub { $self->invoke; $self->unpost } );
+    $self->bind  ( '<Escape>',  sub { $self->unpost } );
     $self->bind  ( '<FocusIn>', sub { $self->FocusIn } );
     return $self;
 }
@@ -25,15 +27,28 @@ sub value ( $self, $value = undef ) {
     return $self->get;
 }
 
-sub invoke ($self) {
-    my $value    = $self->get;
+sub _invoke_callback ( $self, $value ) {
     my $callback = $self->{_float_command};
+    return unless defined($callback);
     if ( ref($callback) eq 'CODE' ) {
         $callback-> ( $self, $value );
     }
-    elsif ( defined($callback) && length($callback) ) {
+    elsif ( ref($callback) eq 'ARRAY' ) {
+        my ( $target, $method, @extra ) = @{$callback};
+        $target->$method ( @extra, $self, $value );
+    }
+    elsif ( ref($callback) && $callback->can ('Call') ) {
+        $callback->Call ( $self, $value );
+    }
+    elsif ( !ref($callback) && length($callback) ) {
         Tk::Tk86::invoke ( $callback, $value );
     }
+    return;
+}
+
+sub invoke ($self) {
+    my $value = $self->get;
+    $self->_invoke_callback ($value);
     return $value;
 }
 
@@ -47,13 +62,21 @@ sub post ( $self, $x, $y, $width = undef, $height = undef ) {
         -height     => $height,
         -bordermode => 'ignore',
     );
+    $self->{_posted} = 1;
     $self->lift;
     $self->focus;
+    $self->selection ( 'from', 0 );
+    $self->selection ( 'to',   'end' );
+    $self->icursor   ('end');
+    eval { $self->grabSet } if $self->IsMapped;
     return $self;
 }
 
 sub unpost ($self) {
+    return $self unless $self->{_posted} || $self->manager eq 'place';
+    eval { $self->grabRelease };
     Tk::Tk86::invoke ( 'place', 'forget', $self->PathName );
+    $self->{_posted} = 0;
     return $self;
 }
 
@@ -63,6 +86,36 @@ sub FocusIn ($self) {
     $self->selection ( 'to',   'end' );
     $self->icursor   ('end');
     return;
+}
+
+sub configure ( $self, @args ) {
+    if ( !@args ) {
+        my $native = Tk::Tk86::Widget::configure ($self);
+        my @rows   = ref($native) eq 'ARRAY' ? @{$native} : ();
+        my %have   = map { $_->[0] => 1 } @rows;
+        push @rows, $self->_custom_option_row ('-value')
+            unless $have{-value};
+        push @rows, $self->_custom_option_row ('-command')
+            unless $have{-command};
+        return wantarray ? @rows : \@rows;
+    }
+    if ( @args == 1 ) {
+        return $self->_custom_option_row ( $args[0] )
+            if $args[0] eq '-value' || $args[0] eq '-command';
+        return Tk::Tk86::Widget::configure ( $self, $args[0] );
+    }
+    Carp::croak ('odd number of arguments to configure') if @args % 2;
+    my %args = @args;
+    $self->value ( delete $args{-value} )            if exists $args{-value};
+    $self->{_float_command} = delete $args{-command} if exists $args{-command};
+    Tk::Tk86::Widget::configure ( $self, %args )     if %args;
+    return $self;
+}
+
+sub cget ( $self, $option ) {
+    return $self->get              if $option eq '-value';
+    return $self->{_float_command} if $option eq '-command';
+    return Tk::Tk86::Widget::cget ( $self, $option );
 }
 
 use Tk::Tk86::WidgetOptions ();
