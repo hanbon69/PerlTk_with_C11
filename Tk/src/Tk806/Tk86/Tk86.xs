@@ -893,6 +893,10 @@ CODE:
         sv_2mortal(error);
         croak("Tcl/Tk 8.6 init failed: %s", SvPV_nolen(error));
     }
+    {
+        SV *generation = get_sv("Tk::Tk86::BACKEND_GENERATION", GV_ADD);
+        sv_setiv(generation, SvIV(generation) + 1);
+    }
     XSRETURN_YES;
 
 void

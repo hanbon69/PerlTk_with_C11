@@ -15,17 +15,33 @@ sub new ( $class, $parent, %args ) {
     my $name   = delete( $args{-name} ) // 'perl' . ucfirst($prefix) . ++$AUTO_NAME;
     Tk::Tk86::invoke ( 'image', 'create', $type, $name, Tk::Tk86::Widget::_options (%args) );
     my $self = bless {
-        _parent    => $parent,
-        _name      => $name,
-        _type      => $type,
-        _destroyed => 0,
+        _parent     => $parent,
+        _name       => $name,
+        _type       => $type,
+        _generation => $Tk::Tk86::BACKEND_GENERATION,
+        _destroyed  => 0,
     }, $class;
     $parent->{_images}{$name} = $self;
     return $self;
 }
 
+sub _image_exists ($self) {
+    return 0 if $self->{_destroyed};
+    return 0
+        unless defined( $self->{_generation} )
+        && $self->{_generation} == $Tk::Tk86::BACKEND_GENERATION;
+    my $names = eval { Tk::Tk86::invoke ( 'image', 'names' ) };
+    return 0 if !defined($names);
+    return scalar grep { $_ eq $self->{_name} } Tk::Tk86::splitList ($names);
+}
+
 sub _require_alive ($self) {
     croak ("cannot operate on a destroyed image") if $self->{_destroyed};
+    croak ("image belongs to a previous Tk86 backend generation")
+        unless defined( $self->{_generation} )
+        && $self->{_generation} == $Tk::Tk86::BACKEND_GENERATION;
+    croak ( "image \"" . $self->{_name} . "\" no longer exists" )
+        unless $self->_image_exists;
     return;
 }
 
@@ -84,7 +100,13 @@ sub height ($self) {
 
 sub delete ($self) {
     return if $self->{_destroyed};
-    Tk::Tk86::invoke ( 'image', 'delete', $self->{_name} );
+    if (   defined( $self->{_generation} )
+        && $self->{_generation} == $Tk::Tk86::BACKEND_GENERATION
+        && $self->_image_exists )
+    {
+        my $ok = eval { Tk::Tk86::invoke ( 'image', 'delete', $self->{_name} ); 1 };
+        croak ($@) unless $ok;
+    }
     delete $self->{_parent}{_images}{ $self->{_name} } if $self->{_parent};
     $self->{_destroyed} = 1;
     return;

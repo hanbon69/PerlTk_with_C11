@@ -2236,6 +2236,7 @@ Tk86/t/highlevel86.t
 Tk86/t/hlist.t
 Tk86/t/iconlist.t
 Tk86/t/io.t
+Tk86/t/image-font-lifetime.t
 Tk86/t/itemstyle.t
 Tk86/t/jpeg.t
 Tk86/t/labentry.t

@@ -24,13 +24,28 @@ sub new ( $class, $parent, @args ) {
         }
         $name = Tk::Tk86::invoke ( 'font', 'create', %options );
     }
-    return bless { _parent => $parent, _name => $name, _existing => $existing }, $class;
+    return bless {
+        _parent     => $parent,
+        _name       => $name,
+        _existing   => $existing,
+        _generation => $Tk::Tk86::BACKEND_GENERATION,
+        _deleted    => 0,
+    }, $class;
 }
 
 sub Name ($self) { return $self->{_name} }
 sub as_string    { return $_[0]->{_name} }
 
+sub _require_alive ($self) {
+    croak ("cannot operate on a deleted font") if $self->{_deleted};
+    croak ("font belongs to a previous Tk86 backend generation")
+        unless defined( $self->{_generation} )
+        && $self->{_generation} == $Tk::Tk86::BACKEND_GENERATION;
+    return;
+}
+
 sub configure ( $self, @args ) {
+    $self->_require_alive;
     if ( @args == 1 ) {
         return Tk::Tk86::invoke ( 'font', 'configure', $self->{_name}, $args[0] );
     }
@@ -44,15 +59,18 @@ sub cget ( $self, $option ) {
 }
 
 sub actual ( $self, @args ) {
+    $self->_require_alive;
     my $result = Tk::Tk86::invoke ( 'font', 'actual', $self->{_name}, @args );
     return wantarray ? Tk::Tk86::splitList ($result) : $result;
 }
 
 sub metrics ( $self, @args ) {
+    $self->_require_alive;
     return Tk::Tk86::invoke ( 'font', 'metrics', $self->{_name}, @args );
 }
 
 sub measure ( $self, $text ) {
+    $self->_require_alive;
     return Tk::Tk86::invoke ( 'font', 'measure', $self->{_name}, $text );
 }
 
@@ -86,7 +104,11 @@ sub descent ($self) { return $self->metrics ('-descent') }
 
 sub delete ($self) {
     return if $self->{_deleted} || $self->{_existing};
-    Tk::Tk86::invoke ( 'font', 'delete', $self->{_name} );
+    if ( defined( $self->{_generation} )
+        && $self->{_generation} == $Tk::Tk86::BACKEND_GENERATION )
+    {
+        eval { Tk::Tk86::invoke ( 'font', 'delete', $self->{_name} ) };
+    }
     $self->{_deleted} = 1;
     return;
 }

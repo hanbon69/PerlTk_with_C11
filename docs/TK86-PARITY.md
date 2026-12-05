@@ -110,7 +110,7 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 - Tix 코어(HList·TList·TixGrid·TixPixmap·ItemStyle)와 Tixish 계열(Tree·DirTree·Balloon·NBFrame 등)은 기본 모듈·생성 경로를 제공한다. 원본 Tix의 모든 옵션·이미지·drag/drop·수명 의미는 아직 완전히 재현하지 못했다.
 - 기존 `Tk.xs`·글루 함수가 제공하는 API를 Tk86에서 독립적으로 재현해야 하며, 기존 Tk 구현을 런타임에 호출하지 않는 것이 원칙이다.
 - Perl/Tk의 컨텍스트별 리스트·배열 참조 반환과 모든 `Tk::Submethods` 이름은 필수 호환 항목이다.
-- callback 명령의 외부 rename/delete는 command token 기반 삭제와 Tcl deleteProc로 dangling 없이 정리되고, 외부 Tcl after 취소는 registry prune으로 회수된다. 위젯 자동·외부 파괴와 Canvas·Text tagBind·배열 bind 정리도 제공한다. PerlIO 버퍼링과 IO 예외 정리는 별도 회귀 검증이 필요하다.
+- callback 명령의 외부 rename/delete는 command token 기반 삭제와 Tcl deleteProc로 dangling 없이 정리되고, 외부 Tcl after 취소는 registry prune으로 회수된다. 위젯 자동·외부 파괴와 Canvas·Text tagBind·배열 bind 정리, Image·Font generation/reference 정리도 제공한다. PerlIO 버퍼링과 IO 예외 정리는 별도 회귀 검증이 필요하다.
 - 현재 Tk86은 Tcl/Tk stubs가 아니라 외부 8.6 라이브러리에 직접 링크하므로, 8.6.x 간 이동·재배포 정책을 명시해야 한다.
 
 ## 런타임 호환성 필수 검증
@@ -123,7 +123,7 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 - `Tk::Tk86::IO`의 linecommand 예외는 채널·callback·버퍼·자식 프로세스 상태를 정리해야 한다.
 - 배열·해시 변수 동기화 실패 시 Perl/Tcl 상태가 일치해야 하고, 중첩 컨테이너의 직접 수정 정책을 명확히 해야 한다.
 - Binary·bytearray·invalid UTF-8·NUL·non-BMP·taint 경계를 callback·bind·variable trace까지 검증해야 한다.
-- Image·Font wrapper는 백엔드 세대 교체 후 이전 자원을 새 자원으로 착각하지 않아야 한다.
+- Image·Font wrapper는 백엔드 generation을 기록해 이전 세대 자원 접근을 거부한다. 외부 Tcl `image delete`·`font delete`도 감지하고 `delete`는 idempotent하게 동작한다.
 - Tcl/Tk 직접 링크 방식에서 8.6.0/8.6.17/8.6.18·prefix 이동·런타임 라이브러리 분리·fork/thread 정책을 검증해야 한다.
 - Text/Canvas 계열의 `-xscrollcommand`·`-yscrollcommand` 설정 후 `update`/`update idletasks`가 멈추던 문제는 `invoke`의 배열 인자 변환과 callback 배열 순서를 수정해 해결했다. 회귀 방지를 위해 `AddScrollbars`와 `Scrolled`의 실제 `update` 테스트를 포함한다.
 
@@ -145,6 +145,6 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 - 번들 JPEG 6b: **20개 프로그램·581건 통과**, 동적 libjpeg 의존성 없음
 - Tk86 ASan/UBSan: **20개 프로그램·581건 통과**
 - Tk86 GCC `-fanalyzer`: 진단 0건
-- 위젯 공통 호환성·Lab/BrowseEntry/ProgressBar/MsgBox/Table/NoteBook/TextEdit/Tiler/Adjuster/IconList/ColorEditor/TList/HList/FloatEntry/TixGrid/Pixmap/Tree/DirTree/Dirlist/Balloon/NBFrame/Pane/TextList/Animation/FBox와 After/Wm/Trace/Region/X11Font/Xrm/Callback/Ev 추가 후 8.6.18 빌드: **61개 프로그램·1952건 통과**
-- Tcl/Tk 8.6 고수준 `tk`·`wm`·`event`·`option`·`grab`, ttk theme/style/element/layout, Canvas·Text 전체 명령, Photo 고수준 API, tk 대화상자 래퍼 포함 8.6.18·8.6.17 빌드: **61개 프로그램·1952건 통과**
+- 위젯 공통 호환성·Lab/BrowseEntry/ProgressBar/MsgBox/Table/NoteBook/TextEdit/Tiler/Adjuster/IconList/ColorEditor/TList/HList/FloatEntry/TixGrid/Pixmap/Tree/DirTree/Dirlist/Balloon/NBFrame/Pane/TextList/Animation/FBox와 After/Wm/Trace/Region/X11Font/Xrm/Callback/Ev 추가 후 8.6.18 빌드: **62개 프로그램·1968건 통과**
+- Tcl/Tk 8.6 고수준 `tk`·`wm`·`event`·`option`·`grab`, ttk theme/style/element/layout, Canvas·Text 전체 명령, Photo 고수준 API, tk 대화상자 래퍼 포함 8.6.18·8.6.17 빌드: **62개 프로그램·1968건 통과**
 - 기존 Tk 8.4 기준선: **76개 프로그램·4309건 통과**

@@ -6,8 +6,9 @@ use XSLoader;
 use Exporter         qw(import);
 use Tk::Tk86::Binary ();
 
-our $VERSION   = '0.01';
-our @EXPORT_OK = qw(MainLoop tkinit);
+our $VERSION            = '0.01';
+our $BACKEND_GENERATION = 0;
+our @EXPORT_OK          = qw(MainLoop tkinit);
 my %AFTER_CALLBACKS;
 my %FILE_EVENTS;
 my %FILE_MODE_INDEX = ( readable => 0, writable => 1, exception => 2 );
