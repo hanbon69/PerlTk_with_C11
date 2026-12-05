@@ -40,5 +40,60 @@ $table->clear;
 ok ( !$second->Exists, 'clear destroys cell widgets' );
 is ( $table->totalRows, 0, 'clear resets rows' );
 
+is     ( $table->cget ('-rows'),         10, 'rows option' );
+is     ( $table->cget ('-columns'),      10, 'columns option' );
+is     ( $table->cget ('-fixedrows'),    1,  'fixedrows option' );
+is     ( $table->cget ('-fixedcolumns'), 1,  'fixedcolumns option' );
+isa_ok ( $table->Subwidget ('canvas'), 'Tk::Tk86::Canvas', 'canvas viewport' );
+
+my $scroll = $mw->Table (
+    -rows       => 20,
+    -columns    => 20,
+    -scrollbars => 'se',
+)->pack ( -fill => 'both', -expand => 1 );
+for my $row ( 0 .. 19 ) {
+    for my $column ( 0 .. 9 ) {
+        $scroll->put ( $row, $column, "r${row}c${column}" );
+    }
+}
+$mw->update;
+my $canvas = $scroll->Subwidget ('canvas');
+my @region = Tk::Tk86::splitList ( $canvas->cget ('-scrollregion') );
+cmp_ok ( $region[2], '>', $canvas->Width,  'scrollregion is wider than the viewport' );
+cmp_ok ( $region[3], '>', $canvas->Height, 'scrollregion is taller than the viewport' );
+
+my ( $x0,  $y0 )  = Tk::Tk86::splitList ( $canvas->xview );
+my ( $xd0, $yd0 ) = Tk::Tk86::splitList ( $canvas->yview );
+$scroll->see ( 19, 9 );
+my ( $x1,  $y1 )  = Tk::Tk86::splitList ( $canvas->xview );
+my ( $xd1, $yd1 ) = Tk::Tk86::splitList ( $canvas->yview );
+cmp_ok ( $x1,  '>', $x0,  'see scrolls horizontally' );
+cmp_ok ( $yd1, '>', $yd0, 'see scrolls vertically' );
+$scroll->see ( 0, 0 );
+my ( $x2,  $y2 )  = Tk::Tk86::splitList ( $canvas->xview );
+my ( $xd2, $yd2 ) = Tk::Tk86::splitList ( $canvas->yview );
+cmp_ok ( $x2,  '<=', $x1,  'see returns to the left edge' );
+cmp_ok ( $yd2, '<=', $yd1, 'see returns to the top edge' );
+
+$scroll->configure ( -scrollbars => '' );
+ok ( !defined( $scroll->Subwidget ('xscrollbar') ), 'configure removes the x scrollbar' );
+ok ( !defined( $scroll->Subwidget ('yscrollbar') ), 'configure removes the y scrollbar' );
+$scroll->configure ( -scrollbars => 's' );
+$scroll->update;
+ok ( defined( $scroll->Subwidget ('xscrollbar') ),  's scrollbar creates only x' );
+ok ( !defined( $scroll->Subwidget ('yscrollbar') ), 's scrollbar omits y' );
+$scroll->configure ( -scrollbars => 'e' );
+$scroll->update;
+ok ( !defined( $scroll->Subwidget ('xscrollbar') ), 'e scrollbar omits x' );
+ok ( defined( $scroll->Subwidget ('yscrollbar') ),  'e scrollbar creates only y' );
+
+my $plain = $mw->Table ( -scrollbars => '' );
+$plain->update;
+ok ( !defined( $plain->Subwidget ('xscrollbar') ), 'empty scrollbars create no x bar' );
+ok ( !defined( $plain->Subwidget ('yscrollbar') ), 'empty scrollbars create no y bar' );
+
+$scroll->clear;
+is ( $scroll->totalRows, 0, 'scroll table clear resets rows' );
+
 $mw->destroy;
 done_testing ();
