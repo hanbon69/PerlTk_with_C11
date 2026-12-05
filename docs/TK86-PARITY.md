@@ -34,7 +34,7 @@
 | ErrorDialog | 부분 구현 | 오류 대화상자·스택 추적·싱글톤·정리 콜백 |
 | ColorSelect·ColorDialog | 부분 구현 | named color, RGB/HSB/CMY 스케일, 미리보기, Accept/Cancel |
 | FileSelect | 부분 구현 | 디렉터리·파일 목록, 다중 선택, filetypes·typevariable, 기본 확장자, overwrite 확인, 글로브/정규식 필터, 생성·검증·모달 선택 |
-| BrowseEntry | 부분 구현 | LabEntry·Button·popup Listbox, choices·insert/get·listcmd·browsecmd·variable·state |
+| BrowseEntry | 부분 구현 | LabEntry·Button·popup Listbox, choices·insert/get·listcmd·browsecmd·variable·state·readonly·arrowimage·autolimit/autowidth·목록 키/클릭 바인딩 |
 | ProgressBar | 부분 구현 | Canvas 기반 값·variable·from/to·길이/폭·색상 구간·블록 기본 경로 |
 | MsgBox | 부분 구현 | 4개 icon·6개 type·message/detail/title·modal Show·Subwidget 버튼·Return/Escape 바인딩 |
 | Table | 부분 구현 | Frame+grid 셀, put/get·totalRows/Columns·Posn·see·clear·지연 스크롤바 |
@@ -85,7 +85,7 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 - 모달 대화상자는 표시 전 idle 갱신과 안전한 grab/release를 사용한다. 표시 불가 창에서는 grab 실패를 무시하고 대화상자 루프 자체는 계속 동작한다.
 - `ROText`는 읽기 전용 키·붙여넣기 바인딩과 복사만 제공하며 기존 Perl 메뉴 통합은 없다.
 - `TextUndo`는 텍스트 스냅샷 기반 기본 undo/redo이며 태그·마크 보존과 원본의 모든 편집 메서드는 필수 이식 항목이다.
-- `BrowseEntry`는 choices·목록 선택·listcmd/browsecmd·variable·state 기본 경로를 제공한다. grab·키보드 탐색·autolimitheight의 전체 의미·레거시 style 세부는 남아 있다.
+- `BrowseEntry`는 choices·목록 선택·listcmd/browsecmd·variable·state(readonly 포함)·arrowimage·autolimitheight·autolistwidth·팝업 현재 값 선택·Return/Escape/클릭 바인딩을 제공한다. 전역 grab과 레거시 style별 hover/relief 세부는 남아 있다.
 - `ProgressBar`는 값·variable·길이/폭·색상 구간·기본 블록을 제공한다. 원본의 세밀한 블록·해상도·음수 범위·자동 크기 계산은 추가 검증이 필요하다.
 - `MsgBox`는 icon·type·message/detail·modal Show·버튼 Subwidget을 제공한다. 원본의 bitmap 아이콘·키보드 가속기·focus/grab 세부는 아직 단순화되어 있다.
 - `Table`은 셀 widget 배치와 기본 조회·스크롤바 생성만 제공한다. 고정 행/열, 실제 스크롤 연동, 가상 셀·대량 셀 최적화는 아직 아니다.
@@ -145,7 +145,7 @@ JPEG 파일을 기록한다. `read`·`put`은 JPEG 경로에서 raw·base64·`Tk
 - 번들 JPEG 6b: **20개 프로그램·581건 통과**, 동적 libjpeg 의존성 없음
 - Tk86 ASan/UBSan: **20개 프로그램·581건 통과**
 - Tk86 GCC `-fanalyzer`: 진단 0건
-- 위젯 공통 호환성·Lab/BrowseEntry/ProgressBar/MsgBox/Table/NoteBook/TextEdit/Tiler/Adjuster/IconList/ColorEditor/TList/HList/FloatEntry/TixGrid/Pixmap/Tree/DirTree/Dirlist/Balloon/NBFrame/Pane/TextList/Animation/FBox와 After/Wm/Trace/Region/X11Font/Xrm/Callback/Ev 추가 후 8.6.18 빌드: **62개 프로그램·1988건 통과**
-- Tcl/Tk 8.6 고수준 `tk`·`wm`·`event`·`option`·`grab`, ttk theme/style/element/layout, Canvas·Text 전체 명령, Photo 고수준 API, tk 대화상자 래퍼 포함 8.6.18·8.6.17 빌드: **62개 프로그램·1988건 통과**
+- 위젯 공통 호환성·Lab/BrowseEntry/ProgressBar/MsgBox/Table/NoteBook/TextEdit/Tiler/Adjuster/IconList/ColorEditor/TList/HList/FloatEntry/TixGrid/Pixmap/Tree/DirTree/Dirlist/Balloon/NBFrame/Pane/TextList/Animation/FBox와 After/Wm/Trace/Region/X11Font/Xrm/Callback/Ev 추가 후 8.6.18 빌드: **62개 프로그램·2002건 통과**
+- Tcl/Tk 8.6 고수준 `tk`·`wm`·`event`·`option`·`grab`, ttk theme/style/element/layout, Canvas·Text 전체 명령, Photo 고수준 API, tk 대화상자 래퍼 포함 8.6.18·8.6.17 빌드: **62개 프로그램·2002건 통과**
 - DESTDIR 스테이징 설치본만으로 Tk86·기존 Tk 별도 프로세스 스모크 통과, 같은 프로세스 혼용은 배타성 가드로 차단
 - 기존 Tk 8.4 기준선: **76개 프로그램·4309건 통과**

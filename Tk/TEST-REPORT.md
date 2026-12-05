@@ -360,7 +360,8 @@ LeakSanitizer는 Perl 인터프리터가 계장되지 않아 인터프리터 자
 - callback 명령 외부 rename/delete의 token 기반 정리와 외부 Tcl after 취소 registry prune 회귀를 추가했다.
 - Image·Font backend generation, 외부 delete 감지, idempotent delete 회귀를 추가했다.
 - IconList 이미지 셀·다중 선택·anchor/range clear·마우스/키보드 탐색·prefix 검색·See·callback 회귀를 추가했다.
-- 현재 8.6.18 빌드에서 Tk86 **62개 프로그램·1988건 통과**.
+- BrowseEntry readonly·arrowimage·autolimit/autowidth·팝업 현재 값 선택·Return/Escape 바인딩·-command/-options 별칭 회귀를 추가했다.
+- 현재 8.6.18 빌드에서 Tk86 **62개 프로그램·2002건 통과**.
 - 코드·테스트 구현은 위 호환성 보강 범위까지만 진행했으며, 전체 위젯 이식은 아직 완료하지 않았다.
 
 ## 25. Tk86 설치 검증

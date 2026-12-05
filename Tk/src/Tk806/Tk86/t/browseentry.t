@@ -39,6 +39,51 @@ is ( $be->state, 'disabled', 'state can be configured' );
 $be->configure ( -choices => [ 'one', 'two' ] );
 is ( $be->size, 2, 'choices can be replaced' );
 
+my $image = $mw->Photo ( -width => 8, -height => 8 );
+$be->configure ( -arrowimage => $image );
+is ( $be->cget ('-arrowimage')->Name, $image->Name, 'arrowimage option is stored' );
+$be->configure ( -state => 'readonly' );
+is ( $be->state,                                'readonly', 'readonly state is supported' );
+is ( $be->Subwidget ('entry')->cget ('-state'), 'readonly', 'readonly state reaches the entry' );
+$be->configure ( -state => 'normal' );
+
+$be->configure ( -autolimitheight => 1, -autolistwidth => 1, -listwidth => 40 );
+$be->choices   ( [ map { "choice$_" } 1 .. 20 ] );
+is ( $be->size, 20, 'autolimit choices are retained' );
+$be->BtnDown;
+my $popup      = $be->Subwidget ('choices');
+my $popup_list = $be->Subwidget ('slistbox')->Subwidget ('listbox');
+is ( $popup_list->cget ('-height'), 10, 'autolimit caps the popup height' );
+$mw->update;
+my $geometry = $popup->geometry;
+my ($popup_width) = $geometry =~ /^(\d+)x/;
+ok ( defined($popup_width) && $popup_width > 40, 'autolistwidth grows the popup' );
+
+ok ( length( Tk::Tk86::invoke ( 'bind', $popup_list->PathName, '<Return>' ) ),
+    'Return is bound on the popup listbox' );
+ok ( length( Tk::Tk86::invoke ( 'bind', $popup_list->PathName, '<Escape>' ) ),
+    'Escape is bound on the popup listbox' );
+$popup_list->selectionClear ( 0, 'end' );
+$popup_list->selectionSet   (2);
+$be->LbChoose;
+is ( $be->Subwidget ('entry')->get, 'choice3', 'LbChoose uses the listbox selection' );
+ok ( !$be->{_popped}, 'LbChoose closes the popup' );
+
+$be->BtnDown;
+$be->ListboxRelease ( -1, -1 );
+ok ( !$be->{_popped}, 'click outside the listbox closes the popup' );
+
+$be->BtnDown;
+$be->LbClose;
+ok ( !$be->{_popped}, 'LbClose closes the popup' );
+
+my $command_hits = 0;
+$be->configure ( -command => sub { $command_hits++ } );
+$be->LbChoose  (0);
+is ( $command_hits, 1, '-command alias drives browsecmd' );
+$be->configure ( -options => [ 'red', 'green' ] );
+is ( $be->size, 2, '-options alias replaces choices' );
+
 $mw->update;
 $mw->destroy;
 done_testing ();
