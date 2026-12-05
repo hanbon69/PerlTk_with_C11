@@ -577,6 +577,7 @@ man page를 함께 설치한다.
 - Tk86 단독 설치·실행 및 두 백엔드 병행 설치에서의 별도 프로세스 검증 완료 ([`TK86-INSTALL.md`](TK86-INSTALL.md))
 - Tk86 전용 POD·데모·이미지 리소스 정비 완료 (`Tk86::Resources`, `demos/`, `images/`)
 - GCC 15 `-Wall -Wextra -Werror` 빌드·`-fanalyzer` 정적 분석 유지
+- Tk86 ASan/UBSan 전체 회귀와 `make disttest` 통과 유지
 
 ## 25. 기여 모델
 

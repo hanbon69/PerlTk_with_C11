@@ -412,6 +412,8 @@ LeakSanitizer는 Perl 인터프리터가 계장되지 않아 인터프리터 자
 - `CancelAllFileHandlers`가 미등록 file handler 때문에 진행하지 못할 수 있던 경로를
   목록 스냅샷 기반 정리로 바꿔 analyzer의 무한 루프·NULL 역참조 경고를 제거했다.
 - `TK86_CFLAGS`에 `-Wno-*`나 `-fcommon`을 사용하지 않는다.
+- Tk86 ASan/UBSan: **68개 프로그램·2397건 통과**, 오류 보고 0건
+- Tk86 `make disttest`: **68개 프로그램·2397건 통과**
 
 ## 27. 남은 제한
 
