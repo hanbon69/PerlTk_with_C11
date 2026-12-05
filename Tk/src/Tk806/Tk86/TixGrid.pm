@@ -4,6 +4,8 @@ use Carp ();
 use parent 'Tk::Tk86::Frame';
 use Tk::Tk86            ();
 use Tk::Tk86::Canvas    ();
+use Tk::Tk86::Entry     ();
+use Tk::Tk86::Ev        ();
 use Tk::Tk86::Scrollbar ();
 
 my %PASSIVE = map { $_ => 1 } qw(
@@ -37,14 +39,37 @@ sub new ( $class, $parent, %args ) {
     $self->{_selection}   = {};
     $self->{_anchor}      = undef;
     $self->{_options}     = {
-        -selectunit  => 'cell',
-        -selectmode  => 'single',
-        -state       => 'normal',
-        -gridded     => 1,
-        -bordercolor => 'black',
-        -format      => undef,
+        -selectunit       => 'cell',
+        -selectmode       => 'single',
+        -state            => 'normal',
+        -gridded          => 1,
+        -bordercolor      => 'black',
+        -format           => undef,
+        -selectbackground => '#a0a0ff',
+        -selectforeground => undef,
+        -browsecmd        => undef,
+        -command          => undef,
+        -editnotifycmd    => undef,
+        -editstartcmd     => undef,
+        -editdonecmd      => undef,
     };
     $self->{_options}{$_} = $args{$_} for keys %args;
+    $canvas->bind (
+        '<Double-Button-1>',
+        [
+            sub { my ( $widget, $x, $y ) = @_; $self->_double_click ( $x, $y ) },
+            Tk::Tk86::Ev->new ('x'),
+            Tk::Tk86::Ev->new ('y')
+        ]
+    );
+    $canvas->bind (
+        '<Button-1>',
+        [
+            sub { my ( $widget, $x, $y ) = @_; $self->_single_click ( $x, $y ) },
+            Tk::Tk86::Ev->new ('x'),
+            Tk::Tk86::Ev->new ('y')
+        ]
+    );
     $self->_draw;
     return $self;
 }
@@ -323,15 +348,123 @@ sub geometryinfo ( $self, @args ) {
     return ( $canvas->cget ('-width'), $canvas->cget ('-height') );
 }
 
+sub _call ( $self, $callback, @args ) {
+    return unless defined($callback);
+    return $callback-> ( $self, @args ) if ref($callback) eq 'CODE';
+    if ( ref($callback) eq 'ARRAY' ) {
+        my ( $target, $method, @extra ) = @{$callback};
+        return $target->$method ( @extra, $self, @args );
+    }
+    return $callback->Call ( $self, @args ) if $callback->can ('Call');
+    return;
+}
+
+sub _cell_coordinates ( $self, $x, $y ) {
+    my $canvas = $self->{_grid_canvas};
+    my $cx     = int( $canvas->canvasx ($x) );
+    my $cy     = int( $canvas->canvasy ($y) );
+    return $self->nearest ( $cx, $cy );
+}
+
+sub _single_click ( $self, $x, $y ) {
+    my ( $cx, $cy ) = $self->_cell_coordinates ( $x, $y );
+    return unless defined($cx);
+    $self->{_anchor} = [ $cx, $cy ];
+    $self->selection ( 'set', $cx, $cy );
+    $self->_call     ( $self->{_options}{-browsecmd}, $cx, $cy );
+    return;
+}
+
+sub _double_click ( $self, $x, $y ) {
+    my ( $cx, $cy ) = $self->_cell_coordinates ( $x, $y );
+    return unless defined($cx);
+    $self->editSet ( $cx, $cy );
+    return;
+}
+
+sub _close_editor ( $self, $apply ) {
+    my $editor = $self->{_editor} or return;
+    my $text   = $apply ? $editor->{entry}->get : undef;
+    my $canvas = $self->{_grid_canvas};
+    if ( defined( $editor->{window} ) ) {
+        eval { $canvas->delete ( $editor->{window} ) };
+    }
+    eval { $editor->{entry}->destroy };
+    delete $self->{_editor};
+    return $text;
+}
+
 sub editSet ( $self, $x, $y ) {
-    $self->{_edit_cell} = [ $x, $y ];
+    return unless ( $self->{_options}{-state} // 'normal' ) eq 'normal';
+    my $allowed = $self->_call ( $self->{_options}{-editnotifycmd}, $x, $y );
+    return if defined($allowed) && !$allowed;
+    $self->_close_editor (0);
+    my $cell   = $self->_cell ( $x, $y );
+    my $text   = $cell ? ( $cell->{-text} // '' ) : '';
+    my $canvas = $self->{_grid_canvas};
+    my $entry  = Tk::Tk86::Entry->new (
+        $canvas,
+        -bd     => 1,
+        -relief => 'solid',
+    );
+    $entry->insert    ( 0, $text );
+    $entry->selection ( 'from', 0 );
+    $entry->selection ( 'to',   'end' );
+    $entry->icursor   ('end');
+    $entry->bind      ( '<Return>', sub { $self->editApply } );
+    $entry->bind      ( '<Escape>', sub { $self->editCancel } );
+    $entry->bind      ( '<Tab>',    sub { $self->editApply } );
+    my $window = $canvas->createWindow (
+        $x * 80, $y * 20,
+        -anchor => 'nw',
+        -window => $entry,
+        -width  => 80,
+        -height => 20,
+    );
+    $entry->focus;
+    $self->{_editor} = { x => $x, y => $y, entry => $entry, window => $window };
+    $self->_call ( $self->{_options}{-editstartcmd}, $x, $y );
     return;
 }
 
 sub editApply ($self) {
-    return if !$self->{_edit_cell};
-    my ( $x, $y ) = @{ delete $self->{_edit_cell} };
+    my $editor = $self->{_editor} or return;
+    my ( $x, $y ) = ( $editor->{x}, $editor->{y} );
+    my $text = $self->_close_editor (1);
+    my $cell = $self->_cell ( $x, $y );
+    if ($cell) {
+        $cell->{-text} = $text;
+    }
+    else {
+        $self->{_cells}{ _key ( $x, $y ) } = { x => $x, y => $y, -text => $text };
+    }
+    $self->_draw;
+    $self->_call ( $self->{_options}{-editdonecmd}, $x, $y, $text );
     return ( $x, $y );
+}
+
+sub editCancel ($self) {
+    $self->_close_editor (0);
+    return;
+}
+
+sub edit ( $self, @args ) {
+    my $operation = shift @args;
+    if ( $operation eq 'apply' ) {
+        return $self->editApply;
+    }
+    if ( $operation eq 'cancel' || $operation eq 'end' ) {
+        return $self->editCancel;
+    }
+    if ( $operation eq 'cell' ) {
+        return unless $self->{_editor};
+        return ( $self->{_editor}{x}, $self->{_editor}{y} );
+    }
+    if ( $operation eq 'set' ) {
+        return $self->editSet ( @args[ 0, 1 ] ) if @args >= 2;
+    }
+    return $self->editSet ( $operation, $args[0] ) if defined($operation) && @args;
+    return;
 }
 
 sub configure ( $self, @args ) {
@@ -354,6 +487,10 @@ sub configure ( $self, @args ) {
         }
     }
     $self->{_options}{$_} = $grid{$_} for keys %grid;
+    if ( exists $grid{-selectunit} ) {
+        $self->{_selection} = {};
+        $self->{_anchor}    = undef;
+    }
     if ( exists $args{-width} ) {
         $self->{_grid_canvas}->configure ( -width => $args{-width} );
         delete $args{-width};
@@ -374,7 +511,40 @@ sub cget ( $self, $option ) {
 
 sub _draw ($self) {
     my $canvas = $self->{_grid_canvas};
-    $canvas->delete ('all');
+    $self->_close_editor (0);
+    $canvas->delete      ('all');
+    my $selectbackground = $self->{_options}{-selectbackground} // '#a0a0ff';
+    my $unit             = $self->{_options}{-selectunit}       // 'cell';
+    my $select_cols      = $self->size ('column') || 1;
+    my $select_rows      = $self->size ('row')    || 1;
+    for my $key ( keys %{ $self->{_selection} } ) {
+        my ( $x1, $y1, $x2, $y2 );
+        if ( $unit eq 'column' ) {
+            $x1 = $key * 80;
+            $y1 = 0;
+            $x2 = ( $key + 1 ) * 80;
+            $y2 = $select_rows * 20;
+        }
+        elsif ( $unit eq 'row' ) {
+            $x1 = 0;
+            $y1 = $key * 20;
+            $x2 = $select_cols * 80;
+            $y2 = ( $key + 1 ) * 20;
+        }
+        else {
+            my ( $sx, $sy ) = split /,/, $key;
+            $x1 = $sx * 80;
+            $y1 = $sy * 20;
+            $x2 = ( $sx + 1 ) * 80;
+            $y2 = ( $sy + 1 ) * 20;
+        }
+        $canvas->createRectangle (
+            $x1, $y1, $x2, $y2,
+            -fill    => $selectbackground,
+            -outline => $selectbackground,
+            -tags    => 'selection',
+        );
+    }
     my $max_x = 0;
     my $max_y = 0;
     for my $key ( sort keys %{ $self->{_cells} } ) {
@@ -413,13 +583,18 @@ sub _draw ($self) {
         }
         $canvas->lower ('grid');
     }
+    $canvas->lower     ('selection') if keys %{ $self->{_selection} };
     $canvas->configure ( -scrollregion => [ 0, 0, ( $max_x + 1 ) * 80, ( $max_y + 1 ) * 20 ] );
     return;
 }
 
 use Tk::Tk86::WidgetOptions ();
-Tk::Tk86::WidgetOptions::register ( __PACKAGE__,
-    qw( -selectunit -selectmode -state -gridded -bordercolor -format -height -width ) );
+Tk::Tk86::WidgetOptions::register (
+    __PACKAGE__,
+    qw( -selectunit -selectmode -selectbackground -selectforeground -state -gridded
+        -bordercolor -format -height -width -browsecmd -command
+        -editnotifycmd -editstartcmd -editdonecmd )
+);
 
 # Tk86 option exposure wrapper
 {

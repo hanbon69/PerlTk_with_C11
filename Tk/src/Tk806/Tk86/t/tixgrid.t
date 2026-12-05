@@ -47,5 +47,62 @@ is ( $grid->size ('row'), 2, 'delete row keeps remaining row index' );
 $grid->delete ('all');
 is ( $grid->size ('column'), 0, 'delete all' );
 
+$grid->pack ( -fill => 'both', -expand => 1 );
+$grid->set  ( 2, 1, -text => 'edit me' );
+$mw->update;
+$grid->editSet ( 2, 1 );
+ok        ( $grid->{_editor}, 'editSet starts an editor' );
+is_deeply ( [ $grid->edit ('cell') ], [ 2, 1 ], 'edit cell reports coordinates' );
+$grid->{_editor}{entry}->delete ( 0, 'end' );
+$grid->{_editor}{entry}->insert ( 0, 'changed' );
+my @applied = $grid->editApply;
+is_deeply ( \@applied, [ 2, 1 ], 'editApply returns the edited cell' );
+is        ( $grid->get ( 2, 1, '-text' ), 'changed', 'editApply updates the cell' );
+ok        ( !$grid->{_editor}, 'editApply removes the editor' );
+
+my $denied = 0;
+$grid->configure ( -editnotifycmd => sub { $denied++; return 0 } );
+$grid->editSet   ( 0, 0 );
+is ( $denied, 1, 'editnotifycmd runs' );
+ok ( !$grid->{_editor}, 'editnotifycmd can deny editing' );
+
+my ( $done_x, $done_y, $done_text );
+$grid->configure (
+    -editnotifycmd => sub { 1 },
+    -editdonecmd   => sub { $done_x = $_[1]; $done_y = $_[2]; $done_text = $_[3] },
+);
+$grid->edit ( 'set', 2, 1 );
+$grid->{_editor}{entry}->delete ( 0, 'end' );
+$grid->{_editor}{entry}->insert ( 0, 'done' );
+$grid->edit ('apply');
+is ( $done_text, 'done', 'editdonecmd receives the text' );
+is ( $done_x,    2,      'editdonecmd receives x' );
+is ( $done_y,    1,      'editdonecmd receives y' );
+
+$grid->editSet ( 2, 1 );
+$grid->{_editor}{entry}->delete ( 0, 'end' );
+$grid->{_editor}{entry}->insert ( 0, 'cancelled' );
+$grid->editCancel;
+is ( $grid->get ( 2, 1, '-text' ), 'done', 'editCancel keeps the old text' );
+
+$grid->selection ( 'set', 1, 1 );
+my @selection_items =
+    Tk::Tk86::splitList ( $grid->Subwidget ('canvas')->find ( 'withtag', 'selection' ) );
+ok ( scalar @selection_items, 'selection is drawn on the canvas' );
+is ( $grid->cget ('-selectbackground'), '#a0a0ff', 'selectbackground option' );
+
+my ( $browse_x, $browse_y );
+$grid->configure ( -browsecmd => sub { $browse_x = $_[1]; $browse_y = $_[2] } );
+my $canvas = $grid->Subwidget ('canvas');
+$grid->delete ('all');
+$grid->set    ( 0, 0, -text => 'click' );
+$mw->update;
+my $click_x = 40 - $canvas->canvasx (0);
+my $click_y = 10 - $canvas->canvasy (0);
+$grid->_single_click ( $click_x, $click_y );
+is ( $browse_x, 0, 'single click reports the column' );
+is ( $browse_y, 0, 'single click reports the row' );
+ok ( $grid->selection ( 'includes', 0, 0 ), 'single click selects the cell' );
+
 $mw->destroy;
 done_testing ();
