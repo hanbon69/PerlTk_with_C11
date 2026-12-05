@@ -28,6 +28,52 @@ is ( $nb->pagecget ( 'page2', '-label' ), 'renamed', 'pageconfigure updates labe
 $nb->delete ('page2');
 is_deeply ( [ $nb->pages ], ['page1'], 'delete removes a page' );
 
+my $create_hits = 0;
+my $raise_hits  = 0;
+my $page3       = $nb->add (
+    'page3',
+    -label     => 'Third',
+    -underline => 1,
+    -state     => 'disabled',
+    -createcmd => sub { $create_hits++ },
+    -raisecmd  => sub { $raise_hits++ },
+);
+is ( $nb->{_meta}{page3}{tab}->cget ('-underline'), 1, 'underline reaches the tab button' );
+is ( $nb->{_meta}{page3}{tab}->cget ('-state'),     'disabled', 'disabled state reaches the tab' );
+$nb->raise ('page3');
+is ( $nb->{_active}, 'page1', 'disabled page cannot be raised' );
+
+$nb->pageconfigure (
+    'page3',
+    -state     => 'normal',
+    -underline => 2,
+    -createcmd => sub { $create_hits++ },
+    -raisecmd  => sub { $raise_hits++ },
+);
+$nb->raise ('page3');
+$nb->raise ('page3');
+is ( $create_hits,                                  1, 'createcmd runs only once' );
+is ( $raise_hits,                                   2, 'raisecmd runs on each raise' );
+is ( $nb->{_meta}{page3}{tab}->cget ('-underline'), 2, 'pageconfigure updates underline' );
+
+my $page4 = $nb->add ( 'page4', -label => 'Fourth' );
+$nb->raise ('page3');
+$nb->Next;
+is ( $nb->{_active}, 'page4', 'Next selects the following page' );
+$nb->Next;
+is ( $nb->{_active}, 'page1', 'Next wraps to the first page' );
+$nb->Prev;
+is ( $nb->{_active}, 'page4', 'Prev wraps to the last page' );
+
+is ( $nb->FindPage ('i'), 'page3', 'FindPage matches the underlined character' );
+is ( $nb->FindMenu ('i'), $nb,     'FindMenu raises the matching page' );
+is ( $nb->{_active},      'page3', 'FindMenu changes the active page' );
+
+ok ( length( Tk::Tk86::invoke ( 'bind', $nb->PathName, '<Control-Tab>' ) ),
+    'Control-Tab is bound' );
+$nb->delete ('page3');
+is ( $nb->{_active}, 'page1', 'deleting the active page selects the next page' );
+
 $mw->update;
 $mw->destroy;
 done_testing ();
